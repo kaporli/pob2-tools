@@ -79,6 +79,8 @@ def _item_key(raw):
 
 def parse_xml(data: bytes) -> dict:
     """Project a PoB XML export to plain data. Absent parts become null."""
+    if b"\x00" in data:
+        raise InputError("xml", "expected UTF-8 XML")
     if b"<!DOCTYPE" in data or b"<!ENTITY" in data:
         raise InputError("xml", "DTD not allowed")
     try:

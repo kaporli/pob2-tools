@@ -399,3 +399,8 @@ def test_attribute_choices_survive_import(xml, facts, protocol):
                                       b'intNodes="900003"/></Overrides></Spec>')
     m = build_manifest(changed, facts, protocol, id="ci_twin")
     assert m["save"]["attribute_choices"] == {"900001": "dex", "900002": "dex", "900003": "int"}
+
+
+def test_reject_wide_xml(xml):
+    with pytest.raises(InputError, match="UTF-8"):
+        inputs.parse_xml(xml.decode().encode("utf-16"))
