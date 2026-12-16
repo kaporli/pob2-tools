@@ -1,0 +1,91 @@
+{
+ "schema": "chayula.catalog.normalized/1",
+ "versions": {
+  "client_build": "synthetic-client-1",
+  "game_patch": "synthetic-0.1",
+  "pob_tree": "synthetic-tree-1",
+  "worker_revision": "synthetic-worker-1"
+ },
+ "compatibility": "partial",
+ "inputs": [
+  {"id": "in.tree", "kind": "synthetic", "game_patch": "synthetic-0.1",
+   "sha256": "8be4763b5ae604d1716886fed3b9029b7d61ff010f1090a2c8b5906fdef17346"},
+  {"id": "in.gems", "kind": "synthetic", "game_patch": "synthetic-0.1",
+   "sha256": "56fb14569b04dc734ce4f4e214d60ce33788623f105bf1c7a8a0ef90da5a10a4"},
+  {"id": "in.items", "kind": "synthetic", "game_patch": "synthetic-0.1",
+   "sha256": "4f5251f078cd3cb2fe5adb55a91c34212bab4eb21d68664fc1093249bca05b50"},
+  {"id": "in.rules", "kind": "synthetic", "game_patch": "synthetic-0.1",
+   "sha256": "174d70e7b3274144e7d4be4c409232aceb03b556296530dfb854ed262894006f"}
+ ],
+ "tables": {
+  "nodes": [
+   {"id": "node.decay_small", "kind": "small", "name": "Synthetic Decay Damage",
+    "effects": [{"stat": "decay_damage", "value": 12, "unit": "pct"}],
+    "unknown_effects": []},
+   {"id": "node.notable_a", "kind": "notable", "name": "Synthetic Notable A",
+    "effects": [{"stat": "decay_duration", "value": 500, "unit": "ms"}],
+    "unknown_effects": ["Decay spreads to nearby enemies when this is unmodeled"]},
+   {"id": "node.small_b", "kind": "small", "name": "Synthetic Small B",
+    "effects": [{"stat": "max_life", "value": 8, "unit": "flat"}],
+    "unknown_effects": []}
+  ],
+  "edges": [
+   {"id": "edge.1", "a": "node.decay_small", "b": "node.notable_a"},
+   {"id": "edge.2", "a": "node.small_b", "b": "node.notable_a"}
+  ],
+  "gem_levels": [
+   {"id": "gem.herald_synth.l1", "gem": "gem.herald_synth", "level": 1,
+    "effects": [{"stat": "cost.mana", "value": 20, "unit": "flat"}],
+    "unknown_effects": []},
+   {"id": "gem.herald_synth.l2", "gem": "gem.herald_synth", "level": 2,
+    "effects": [{"stat": "cost.mana", "value": 24, "unit": "flat"},
+                {"stat": "herald_damage", "value": 7.5, "unit": "pct"}],
+    "unknown_effects": ["Herald triggers an unmodeled on-kill effect"]}
+  ],
+  "support_restrictions": [
+   {"id": "sup.1", "support": "gem.support_synth",
+    "requires": ["tag.spell"], "excludes": ["tag.attack"]}
+  ],
+  "grants": [
+   {"id": "grant.1", "source": "node.notable_a", "skill": "gem.herald_synth", "level": 1}
+  ],
+  "item_rolls": [
+   {"id": "roll.ring_res", "base": "base.ring_synth", "mod": "mod.chaos_res",
+    "value": 31, "min": 25, "max": 35, "unit": "pct"}
+  ],
+  "rules": [
+   {"id": "rule.support_sockets", "name": "max support sockets", "value": 5, "unit": "count"},
+   {"id": "rule.passive_points", "name": "regular passive points", "value": 38, "unit": "count"}
+  ]
+ },
+ "provenance": [
+  {"row": "nodes/node.decay_small", "input": "in.tree", "locator": "tree.nodes[0]",
+   "sha256": "ccdbfb03e322c90e4e2d4416176ceb6597ad271016d08ccbd89b252a1aec1c33"},
+  {"row": "nodes/node.notable_a", "input": "in.tree", "locator": "tree.nodes[1]",
+   "sha256": "8a7f847859d337d29360b060eba17a68380222670fe8eea8cfe7394fcf0e06e8"},
+  {"row": "nodes/node.small_b", "input": "in.tree", "locator": "tree.nodes[2]",
+   "sha256": "fcf739ce92533a9e493d3b84a5958dac350a61686be9e37eaaa3d90be7ac93b6"},
+  {"row": "edges/edge.1", "input": "in.tree", "locator": "tree.edges[0]",
+   "sha256": "bb69e31e258da1728c62f3c42ff4b2d8b6de2fb3aeb7b6ebfeb151a34c015d40"},
+  {"row": "edges/edge.2", "input": "in.tree", "locator": "tree.edges[1]",
+   "sha256": "a4d8b21e7cab3572096c634d548ff654041ce0caea21979e2bbf0adfdb0e6066"},
+  {"row": "gem_levels/gem.herald_synth.l1", "input": "in.gems",
+   "locator": "gems.herald_synth.levels[0]",
+   "sha256": "b127efa981d685543f7af25837362edb4ce76a105c5613c974ebee7f880f902c"},
+  {"row": "gem_levels/gem.herald_synth.l2", "input": "in.gems",
+   "locator": "gems.herald_synth.levels[1]",
+   "sha256": "21e95f4318dea4eee9afc4562f7e4472babb947c9d8732fc60223a66f858f94a"},
+  {"row": "support_restrictions/sup.1", "input": "in.gems",
+   "locator": "gems.support_synth.restrictions",
+   "sha256": "bde613e01406be771441eb7b29458c31077abb3c12698ae879b87b6f9f0c5153"},
+  {"row": "grants/grant.1", "input": "in.tree", "locator": "tree.nodes[1].grants[0]",
+   "sha256": "dcaa58e47767faa1da2e0600d16a53f7968ec2f1fc5a0e3fbd7c9006c4c4fea6"},
+  {"row": "item_rolls/roll.ring_res", "input": "in.items",
+   "locator": "items.ring_synth.mods[0]",
+   "sha256": "f0738d06745b7210af777f7e21d0fcc5cfd3db8e10846754251c083c6c5894ed"},
+  {"row": "rules/rule.support_sockets", "input": "in.rules", "locator": "rules[0]",
+   "sha256": "ac013445ed19ace32d5c166578a329d13e315a0dbf893d0c4d4919e0375ade71"},
+  {"row": "rules/rule.passive_points", "input": "in.rules", "locator": "rules[1]",
+   "sha256": "7f1f956356a7659a11567461f04dd55da25c76766eb6aace526482cba67ddbb6"}
+ ]
+}

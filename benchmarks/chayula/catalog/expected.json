@@ -1,0 +1,38 @@
+{
+ "note": "Hand-written expectations for synthetic.json. Never produced by the code under test.",
+ "table_sizes": {"nodes": 3, "edges": 2, "gem_levels": 2, "support_restrictions": 1,
+                 "grants": 1, "item_rolls": 1, "rules": 2},
+ "pins": {
+  "nodes/node.decay_small": {
+   "kind": "synthetic", "input": "in.tree", "locator": "tree.nodes[0]",
+   "sha256": "ccdbfb03e322c90e4e2d4416176ceb6597ad271016d08ccbd89b252a1aec1c33",
+   "input_sha256": "8be4763b5ae604d1716886fed3b9029b7d61ff010f1090a2c8b5906fdef17346",
+   "game_patch": "synthetic-0.1"},
+  "nodes/node.notable_a": {
+   "kind": "synthetic", "input": "in.tree", "locator": "tree.nodes[1]",
+   "sha256": "8a7f847859d337d29360b060eba17a68380222670fe8eea8cfe7394fcf0e06e8",
+   "input_sha256": "8be4763b5ae604d1716886fed3b9029b7d61ff010f1090a2c8b5906fdef17346",
+   "game_patch": "synthetic-0.1"},
+  "gem_levels/gem.herald_synth.l2": {
+   "kind": "synthetic", "input": "in.gems",
+   "locator": "gems.herald_synth.levels[1]",
+   "sha256": "21e95f4318dea4eee9afc4562f7e4472babb947c9d8732fc60223a66f858f94a",
+   "input_sha256": "56fb14569b04dc734ce4f4e214d60ce33788623f105bf1c7a8a0ef90da5a10a4",
+   "game_patch": "synthetic-0.1"},
+  "item_rolls/roll.ring_res": {
+   "kind": "synthetic", "input": "in.items",
+   "locator": "items.ring_synth.mods[0]",
+   "sha256": "f0738d06745b7210af777f7e21d0fcc5cfd3db8e10846754251c083c6c5894ed",
+   "input_sha256": "4f5251f078cd3cb2fe5adb55a91c34212bab4eb21d68664fc1093249bca05b50",
+   "game_patch": "synthetic-0.1"}
+ },
+ "unknown_effects": [
+  ["gem_levels/gem.herald_synth.l2", "Herald triggers an unmodeled on-kill effect"],
+  ["nodes/node.notable_a", "Decay spreads to nearby enemies when this is unmodeled"]
+ ],
+ "known_values": {
+  "nodes/node.decay_small": {"stat": "decay_damage", "value": 12, "unit": "pct"},
+  "gem_levels/gem.herald_synth.l2": {"stat": "herald_damage", "value": 7.5, "unit": "pct"},
+  "item_rolls/roll.ring_res": {"value": 31, "min": 25, "max": 35, "unit": "pct"}
+ }
+}
