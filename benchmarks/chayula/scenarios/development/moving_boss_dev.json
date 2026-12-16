@@ -1,0 +1,26 @@
+{
+  "version": "chayula.scenario/1",
+  "id": "moving_boss_dev",
+  "kind": "moving_boss",
+  "split": "development",
+  "units": {"length": "m", "speed": "m/s", "time": "ms", "life": "hp", "damage": "hp", "res": ["physical", "fire", "cold", "lightning", "chaos"], "res_unit": "pct"},
+  "seeds": [11, 23, 47],
+  "start": {"pos": [0, 0], "life": 2000, "mana": 200, "state": "idle"},
+  "actions": {"walk": {}, "attack": {}, "dash": {"range": 15, "ms": 300}},
+  "packs": [
+    {"id": "b1", "kind": "boss", "pos": [0, 20], "offsets": [[0, 0]],
+     "members": null,
+     "leader": {"life": 60000, "res": [25, 15, 15, 15, 10], "hit": {"damage": 120, "interval_ms": 2000, "type": "physical"}},
+     "trigger": {"type": "start"},
+     "move": [{"t": 0, "pos": [0, 20]}, {"t": 20000, "pos": [30, 20]}, {"t": 40000, "pos": [30, -10]}, {"t": 60000, "pos": [0, -10]}]}
+  ],
+  "obstacles": [
+    {"id": "pillar", "rect": [-12, 5, -8, 9], "blocks": ["walk", "dash"]}
+  ],
+  "finish": null,
+  "required": ["b1"],
+  "completion": "kill_or_survive",
+  "timeout_ms": 60000,
+  "stall_ms": 15000,
+  "jitter_ms": 500
+}
