@@ -1,0 +1,29 @@
+{
+  "version": "chayula.facts/1",
+  "patch": "synthetic-patch-1",
+  "regular_passives": 38,
+  "ascendancy_nodes": [900039, 900040],
+  "quests": {"act1_spirit_30": true, "act2_attribute": false},
+  "gem_stock": {"Herald of Chayula": 1, "Precision II": 1, "War Banner": 0, "Whirling Blades": 1},
+  "currency": {"exalted": 0},
+  "refund": {"passive_points_refunded": 0, "order": []},
+  "prices": {"gem.War Banner": 2},
+  "owned_options": [
+    {
+      "id": "enfolding_dawn",
+      "name": "Enfolding Dawn",
+      "lines": [
+        "Rarity: UNIQUE",
+        "Enfolding Dawn",
+        "Pilgrim Vestments",
+        "Implicits: 0",
+        "+100 to Spirit",
+        "+17% to all Elemental Resistances"
+      ],
+      "spirit": 100,
+      "quantity": 1,
+      "optional": true,
+      "cost": 0
+    }
+  ]
+}

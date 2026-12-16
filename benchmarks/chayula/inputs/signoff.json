@@ -1,0 +1,15 @@
+{
+  "generation": {
+    "A": "52d00e5deb3978c0be7d946570b4734f0475df5116b46c39c89a5971dcde2161",
+    "B": "1321ece6a0ba4ba9910f34f9c9f7bb1039bd27a511133522bc3e27ecaf2abb29"
+  },
+  "items": {
+    "item_1": "1fc6907b5647863f3fefe574fb49959f17b3c30e23867b1f69eca4783010e13a",
+    "item_2": "0b972835f548789ba3c43a2486266d550de0a5976e99058ff623f81d608ee31f",
+    "item_3": "1d23662f907364fe6e55ab63cf37f5e5d47dc3ff0100fcc00747aa9a57069b1a",
+    "option.enfolding_dawn": "814d12996b3ee6782e9db669e8bb45ab892509fb100ece817deb6d7bb2003003"
+  },
+  "manifest": "d4caf845a07c594825cf111fe7f86ee06aab22a8f2e66abd49ba99b358118cf4",
+  "patch": "synthetic-patch-1",
+  "version": "chayula.signoff/1"
+}

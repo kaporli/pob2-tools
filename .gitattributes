@@ -36,3 +36,6 @@ benchmarks/p09-flicker-v1-attribution/** -text
 docs/evidence/PR-18-22/** -text whitespace=cr-at-eol
 docs/evidence/PR-19-22-rereview/** -text whitespace=cr-at-eol
 docs/evidence/PR-19-22-final-review/** -text whitespace=cr-at-eol
+
+# Preserve the signed synthetic XML bytes on Windows.
+benchmarks/chayula/inputs/twin.xml -text

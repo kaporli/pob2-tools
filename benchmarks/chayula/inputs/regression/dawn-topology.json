@@ -1,0 +1,46 @@
+{
+  "version": "chayula.regression/1",
+  "purpose": "Regression only. Never an input to generation.",
+  "source": "docs/benchmarks/dreamers-wrath.md, follow-up passive comparison",
+  "spirit": {
+    "owned_option": 100,
+    "quest_reward": 30,
+    "total": 130,
+    "reserved": 130
+  },
+  "attributes": {
+    "required": {
+      "str": 32,
+      "dex": 32,
+      "int": 57
+    },
+    "profile": {
+      "str": 44,
+      "dex": 54,
+      "int": 61
+    }
+  },
+  "node_ids": {
+    "shared": [
+      58329,
+      31950,
+      8569,
+      47177
+    ],
+    "lingering": [
+      39987,
+      18913,
+      12419,
+      56063
+    ],
+    "decay": [
+      42064,
+      56176,
+      33104
+    ],
+    "chaos": [
+      32438
+    ]
+  },
+  "scope": "Historical final swap only. Keep Apostle of Decay. Use Intelligence at 8569 and Dexterity at the other shared nodes."
+}

@@ -1,0 +1,54 @@
+{
+  "ascendancy": "Acolyte of Chayula",
+  "cases": {
+    "A": {
+      "options": [],
+      "spend_cap_exalted": 0
+    },
+    "B": {
+      "options": [
+        {
+          "cost": 0,
+          "id": "enfolding_dawn",
+          "name": "Enfolding Dawn",
+          "optional": true,
+          "quantity": 1,
+          "spirit": 100
+        }
+      ],
+      "spend_cap_exalted": 5
+    }
+  },
+  "class": "Monk",
+  "counts": {
+    "allocations": 40,
+    "gem_links": 2,
+    "items": 3,
+    "passive_sockets": 1
+  },
+  "hashes": {
+    "allocations": "1a3ad18b3ec311224c05d7ebc46ac21637e6316990ff535934d081d853c9ac3b",
+    "gem_links": "f11c7fb8ff67741df1cdb13542c2d0c0f64357dc2034dd678ffb12a443b2e642",
+    "items": {
+      "item_1": "0e82265b21d49d1c6d0eebea2c3db3ccb412ec02b414f359c07406e9a76069b9",
+      "item_2": "e0f7522b2646e0e665a43e42ca9fa8bf40e26614674dfa508ae6bc6e105ee350",
+      "item_3": "235e4042d9f8d7b4d66eb713d089928ebde69f17055a7929b76d6249af7ef7ea"
+    },
+    "passive_sockets": "47c0b5612ea4fa0fde767db35c6da27ef9d25d0dfd17868d7f7252bac9f478d7"
+  },
+  "id": "ci_twin",
+  "kind": "synthetic_twin",
+  "level": 31,
+  "manifest": "d4caf845a07c594825cf111fe7f86ee06aab22a8f2e66abd49ba99b358118cf4",
+  "patch": "synthetic-patch-1",
+  "protocol": {
+    "hash": "060ee8a1069bc0c8d3751b3c8cc7e84fdfc1bce315b8e1299949f8fd26278a51",
+    "id": "chayula-compare-v1"
+  },
+  "regular_passives": 38,
+  "unresolved": {
+    "A": [],
+    "B": []
+  },
+  "version": "chayula.inputs.redacted/1"
+}
