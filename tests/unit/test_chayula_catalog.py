@@ -307,3 +307,12 @@ def test_synthetic_source_hashes():
                 assert content_hash(record) == pin["sha256"]
                 payload[pin["locator"]] = record
         assert content_hash(payload) == source["sha256"]
+
+
+@pytest.mark.parametrize("flag", [{"isJewelSocket": True}, {"type": "ClassStart"},
+                                   {"isMastery": True}, {"isAscendancyStart": True}])
+def test_special_nodes_are_not_small_passives(flag):
+    export = _export()
+    export.catalog.entities["passive_nodes"][0].raw_reference.update(flag)
+    export.catalog.catalog_hash = export.profile.catalog_hash = catalog_hash(export.catalog.entities)
+    assert _adapt(export)["tables"]["nodes"][0]["kind"] == "other"

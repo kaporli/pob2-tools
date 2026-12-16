@@ -79,7 +79,7 @@ versions are not in an export, so the caller states them.
 
 | Table | Source |
 |---|---|
-| nodes | `passive_nodes`; kind from `isNotable`/`isKeystone`; text from `sd` kept as unknown effects unless `parse_effect` returns a stat |
+| nodes | `passive_nodes`; starts, sockets and masteries map to other, then flags mark notables and keystones; text from `sd` kept as unknown effects unless `parse_effect` returns a stat |
 | edges | `passive_edges` (`from`, `to`) |
 | gem_levels | `granted_skills.costs` grouped by level, stat `cost.<resource>` |
 | other four | left empty |
@@ -90,6 +90,7 @@ The adapter checks profile ID, the shared catalog hash and a recomputed hash of 
 
 * Adapter row shapes (`sd`, `costs`) follow `catalog/entities.py` and the
   compatibility fixtures. They are unverified against a live export.
+* A skill without exported costs contributes no cost rows. Absence does not imply free use. Keep the upstream skill catalog for #149.
 * Grants, support restrictions, item rolls and rules have no adapter yet. They
   are covered by the synthetic fixture only.
 * The synthetic source rows are the raw JSON table records before normalization.

@@ -325,9 +325,11 @@ def from_export(export: Any, *, client_build: str, pob_tree: str,
     for e in entities.get("passive_nodes", ()):
         raw = e.raw_reference
         known, unknown = split(raw.get("sd"))
+        special = (raw.get("type") in {"ClassStart", "AscendClassStart", "Mastery", "Socket"}
+                   or any(raw.get(k) for k in ("isAscendancyStart", "isMastery", "isJewelSocket")))
         add("nodes", e, {
             "id": e.entity_id, "name": (e.display_names or [""])[0],
-            "kind": ("keystone" if raw.get("isKeystone")
+            "kind": ("other" if special else "keystone" if raw.get("isKeystone")
                      else "notable" if raw.get("isNotable") else "small"),
             "effects": known, "unknown_effects": unknown})
     for e in entities.get("passive_edges", ()):
