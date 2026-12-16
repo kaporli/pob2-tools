@@ -1,6 +1,6 @@
 # Path of Exile 2 optimizer specifications
 
-These documents define the technical behavior of a PoE 2 optimizer targeting maximum sustained Flicker Strike DPS, with clearing, bossing, survival and resource requirements. Implementation work and historical completion are tracked exclusively in the [GitHub delivery index](https://github.com/kaporli/pob2-tools/issues/23).
+The [mapping-first decision](../decisions/D09-mapping-first.md) defines the product direction. These versioned contracts describe the existing Flicker benchmark and shared system requirements. Implementation work and historical completion are tracked exclusively in the [GitHub delivery index](https://github.com/kaporli/pob2-tools/issues/23).
 
 Specification 1.1 retains its schema and objective contracts. [D07](../decisions/D07-flicker-strike-objective.md) records the Flicker objective and accepted PoB method; [D08](../decisions/D08-model-based-evidence.md) records the model-based evidence direction without owner gameplay recordings. This documentation migration changes no runtime schemas or numerical results.
 

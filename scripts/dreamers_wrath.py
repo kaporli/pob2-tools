@@ -1,6 +1,6 @@
 """Read-only, diagnostic-only Dreamer's Wrath experiment for PoB 0.26.0.
 
-Run in a separate process. See docs/dreamers-wrath.md for scope and assumptions.
+Run in a separate process. See docs/benchmarks/dreamers-wrath.md for scope and assumptions.
 """
 from __future__ import annotations
 

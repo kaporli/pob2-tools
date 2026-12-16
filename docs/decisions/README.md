@@ -11,4 +11,6 @@ Decision records preserve rationale, authority, dated sources, observations and 
 - [D07 Flicker objective](D07-flicker-strike-objective.md): accepted objective and method amendments.
 - [D08 Model-based evidence](D08-model-based-evidence.md): no owner recording prerequisite, separate model and empirical tiers.
 
+- [D09 Mapping-first product direction](D09-mapping-first.md) preserves the Flicker benchmark and separates the proposed mapping objective.
+
 Discuss proposals on the issue. Once settled, retain the durable technical decision here with sources, affected contracts, authority and date. Reviewer decisions address technical evidence; unresolved product preferences go to the owner as concrete alternatives.

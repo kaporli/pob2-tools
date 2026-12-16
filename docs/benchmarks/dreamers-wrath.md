@@ -86,4 +86,39 @@ Ranking runs offline when both export flags are omitted. Use `--blind`, `--life-
 
 [PoE2DB's Eclipse page](https://poe2db.tw/us/Eclipse) gives the grace period, accelerating drain, 100 Glory requirement, conversion and quality effects. The profile uses unmodified level-13 drain, assumes additive steps and treats cast events as completed activations. It does not simulate swap latency, cast interruption or stochastic retention. [Engulfed in Darkness](https://poe2db.tw/Engulfed_In_Darkness) limits the Impale source to 50 Darkness triggers per second. The replay approximates this with fixed one-second bins. [Belmund's Bane](https://poe2db.tw/us/Belmunds_Bane) specifies five Impales on hits with that weapon. The [Bloodmark data](https://poe2db.tw/us/Darkness) gives the amulet and dagger conditions. Feed qualifying hits, pickups and Impales once. Five Impales do not imply five Herald hits.
 
-Next, measure actual overlap by target size, observe one, two and ten confirmed hits followed by a detonation, and test the user-reported Decay Support and Bloodmark interactions as separate events. Bind the resulting evidence to a patch and add a coverage gate before promoting the diagnostic to a scored objective. Connect the Eclipse resource trace to the attack timeline only for eligible gear and levels. Compare ascendancies with their own legal skill sources and rotations under common encounter, budget and survival constraints. Use the bounded search as an oracle for testing learned candidate ranking.
+Offline checks should vary assumed overlap by target size, use fixtures with one, two and ten hits followed by a detonation and test the reported Decay Support and Bloodmark interactions as separate events. Bind the resulting evidence to a patch and add a coverage gate before promoting the diagnostic to a scored objective. Connect the Eclipse resource trace to the attack timeline only for eligible gear and levels. Compare ascendancies with their own legal skill sources and rotations under common encounter, budget and survival constraints. Use the bounded search as an oracle for testing learned candidate ranking.
+
+## Follow-up passive comparison
+
+The level 31 Dawn configuration used a 100 Spirit chest and 30 quest Spirit. The measured profile had 44 Strength, 54 Dexterity and 61 Intelligence against requirements of 32, 32 and 57. It reserved 130 Spirit. Its 238 life and weak elemental defenses are material limitations. The reference gear used Crown of the Victor, two 40% Ming's Hearts, two fast Moon Daggers, Horror Caress gloves, Rondel of Fragility, Miracle Shackle and Wondertrap. These were example rolls rather than purchased or guaranteed listings.
+
+The boss panel used Herald of Chayula with Chaos Mastery and Close Combat II, Whirling Blades level 7 with Rapid Attacks II, Efficiency II and Withering Touch, Withering Presence with Clarity II and Precision II, manual Despair with Heightened Curse and Efficiency II, Shroud with Conceal and Rapid Attacks I, Attrition and War Banner. Changing Ricochet II to Withering Touch reduced attack cost from 18 to 15. No terrain bounce or dynamic Wither advantage was assigned. Blasphemy with Despair alone could replace the two 30 Spirit buffs. Keeping Heightened Curse with that aura exceeded the budget by 24. Manual casting had a larger modeled curse effect. No additional damage was credited for planted banner uptime.
+
+A follow-up manually changed only passive allocations. These are diagnostic results from the 1.0 tree, with full-life and Blind assumptions off, one possible contact per pass and a mana flask. They are separate from the fixed route dictionary in the runner. The original XML, market responses and personal planner links remain local.
+
+| 38-point example | Decay per hit | 120-second modeled damage from consumed Decay |
+|---|---:|---:|
+| Dawn reference | 65.28 | 118,543 |
+| Lingering Horror branch in place of eight dagger points | 65.28 | 124,480 |
+| Necrolyte branch in place of eight dagger points | 82.62 | 128,179 |
+| Both complete branches | 82.62 | 145,769 |
+| Lingering Horror, three small Decay nodes, one extra Chaos node | 82.62 | 152,893 |
+
+To reconstruct the last swap, remove the nine nodes from 722 through Sharpened Storm and the three-node Killer Instinct branch. Allocate the shared path 58329, 31950, 8569, 47177, using Intelligence at 8569 and Dexterity for the others. Add 39987, 18913, 12419, 56063 for Lingering Horror, 42064, 56176, 33104 for Decay, and 32438 for Chaos. Keep Apostle of Decay. The next point can reach Pure Chaos (55149). Necrolyte (14799) is a separate option for packs. Do not copy these IDs into a generator as preferred choices.
+
+The final example gained about 29% over the reference in that model. When full life was forced, the reference rose to 137,663 and the advantage fell to about 11%. Losing Sharpened Storm can change contacts. A 20% chance to double projectile count cannot be assumed to produce 20% more hits on the same target. Despair duration rose from 8.415 to 10.923 seconds. The model has no deaths before the boss dies, so it cannot value Necrolyte's transfer. A synthetic 100-Decay target with one survivor inside three metres gives two distinct test cases, 20 transferred before consumption or zero after it. Neither case establishes server event order.
+
+## Eclipse hypotheses retained for later comparison
+
+These ideas came from the initial theorycrafting handoff. They were not verified by the level 31 experiment. Preserve patch-specific evidence separately from proposed interactions.
+
+| Candidate | Mechanism to distinguish |
+|---|---|
+| Acolyte of Chayula | Whirling Blades delivers Decay and Impales, Herald grants the explosion, and Dreamer's Wrath triggers it manually. Separate direct Ambush hits from Decay scaling. Check Decay Support eligibility, Wither, resistance reduction and any Benevolence Ignite independently. |
+| Oracle | Forced Outcome, Grim Bargain and Cast on Critical with projectile skills could change hit frequency and Darkness generation. Charge the critical reroll penalty, resource cost and Spirit. Verify legal access to the selected damage skill. |
+| Assassin or Infiltrator | Evaluate passive Darkness, critical effects, frozen Shade durations, Blind, damage redirection and Shade attacks. Compare uptime and incoming damage over the same map route. |
+| Knight | Check Glory generation, Valour from actual Glory spent, Strike eligibility, Squire actions and ownership of Immobilise and Impale events. Include passive travel, Darkness cap and weapon requirements. |
+
+For the Eclipse experiment distinguish counting attacks as from Stealth from entering Stealth. Test maximum-Darkness Ambush scaling, per-swing costs and Shade expiry separately. The proposed swap uses a 20% quality Eclipse and a mace with a maximum Runefather's Alloy roll. The hypothesis combines 25% and 75% chances to retain 40 Glory on a 100 Glory activation. Verify stacking, weapon-set restrictions, timing and the difference between retention and cost reduction.
+
+The two proposed Bloodmarks automate Engulf on Chaos hits and grant Darkness on Chaos hits. Verify qualifying damage tags before counting either. Model Remnant drops on kill or Immobilise separately from collection and potency, and apply the active Darkness penalty once. Test Belmund's Bane and Ethereal Knives as separate Impale sources. Dark Torture expenditure and Viper Strike extraction are alternatives with different costs and damage ownership. No endgame item, automatic sustain or permanent Eclipse uptime is assumed in the campaign case.

@@ -1,10 +1,12 @@
 # Autonomous build search
 
+See the [delivery index](https://github.com/kaporli/pob2-tools/issues/23) for active scope and dependencies. This document records design rationale and the original graph audit.
+
 ## What failed
 
 The Dreamer's Wrath runner iterates the supplied items and skill panels against a fixed route dictionary. A run defaults to the imported tree. The ladder of one through eight attacks per pop is another explicit restriction. The earlier Enfolding Dawn search left the tree topology fixed. Its result was a gear and rotation comparison. The later hand-authored swaps were a separate experiment. Neither measured passive search coverage.
 
-The catalog already derives undirected passive edges in `catalog/entities.py`. The legacy `lua/tree_lib.lua` optimizer grows a tree using local improvements. The general search package described in `specs/architecture.md` is missing on this branch. The evaluator also needs a second objective because a zero-kill boss trace cannot value spread on kill.
+The catalog already derives undirected passive edges in `catalog/entities.py`. The legacy `lua/tree_lib.lua` optimizer grows a tree using local improvements. The general search package described in the [architecture contract](../specs/architecture.md) was absent at the time of this audit. The evaluator also needs a second objective because a zero-kill boss trace cannot value spread on kill.
 
 ## Scope audit
 
@@ -14,7 +16,7 @@ On the Enfolding Dawn level 31 example, PoB 3d6df1a, tree 1_0, start 44683, 200 
 
 The counting experiment keeps ordinary and notable nodes, omits other class starts and special choices, and takes one deterministic breadth-first spanning tree. For each node multiply the branch polynomials (omit the child or include a rooted subtree), charging one point except at the free root. The degree-38 coefficient was 297,972,512,579,247,981,523. Dropping non-tree edges gives a lower bound on connected sets in this graph. This is **not a count of legal builds**. It ignores requirements, gear and game-specific traversal rules. No elapsed time or search quality follows from that number alone.
 
-## Recommended implementation order
+## Design and verification boundaries
 
 1. **P08 search with an exact reference.** Build a patch-indexed adjacency list from catalog IDs. Enumerate connected sets from class start on small graphs and enumerate all legal completions of a fixed core on the full tree within an explicit swap budget. Canonicalize allocated IDs and attribute selections. Compare against independent brute force on paths, branching trees, cycles, and disconnected fixtures. Generate candidates before looking at names. Require the Dawn regression to find both branches, their shared path, the three small Decay nodes alone and the fourth Chaos node while preserving Apostle and the point budget. Keep names and IDs in assertions only. Verify each finalist by reloading its exported XML.
 2. **P07 combat in parallel.** Define a stationary boss, a moving boss, a pack with a survivor in range and a spread-out pack. Track actual hits per pass, cooldowns, expiry, curse activation, deaths, target positions, remnant pickup and resource changes. Determine whether Herald consumption happens before or after kill transfer. Test equal initial Decay with a manual pop versus a killing blow. Compare projectile contacts with and without Sharpened Storm at fixed geometry. Until measured, report a range and any reversal in ranking. Do not assign an invented score to an unsupported event.
