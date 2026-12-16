@@ -1,0 +1,63 @@
+# Dreamer's Wrath benchmark
+
+An Acolyte of Chayula repeatedly uses Whirling Blades to build Decay on one boss and manually detonates it with Dreamer's Wrath. This is a second, diagnostic-only benchmark beside Flicker. It uses the same event queue, mana accounting and flask policy. The build score remains null because the conversion, overlap and timings need gameplay calibration.
+
+## Level 31 findings
+
+The input was a saved Monk with 38 ordinary passives, no Eclipse, one linked Herald and a duplicate bare tree grant. The experiment used PoB 0.26.0 [3d6df1a](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/tree/3d6df1a6600976d50131baa5698e606f31e51db5) in a separate checkout. The repository's default pin lacks these skills. The market sample was 10 amulets and 3 helmets listed at one Exalted Orb each in softcore Conquerors of Wraeclast on December 16, 2026. Treat names as examples for stat searches. No trades were made.
+
+Move the four points from the branch ending at **Distracted Target** (32721, 11836, 53471, 11871) into attribute 14446 off Dexterity 47976 and three 17% Decay passives (53756, 21377, 45922). Choose Dexterity unless the equipment needs Strength. Keep Chaos Mastery. Removing it in isolation drops the supported Herald from level 10 to 9 and base Decay per hit from 29 to 25. Stop before Apostle of Decay for this comparison because it also costs maximum life and ES.
+
+**Blind matters.** With owned gear, the Decay path raised expected Decay-derived damage per potential contact from 45.16 to 68.98 with Blind off, a 52.7% gain. With Blind continuously active it raised it from 65.81 to 72.90, a 10.8% gain. [Engulf blinds](https://poe2db.tw/Engulfed_In_Darkness), so the second comparison matters for a build maintaining Engulf. In the same test the alternative three 13% Chaos nodes (58022, 5186, 6800) beat the saved allocation only when Blind was off.
+
+| Window | Best one-exalt example | Best pair up to two exalts | Life with pair | Attacks before detonation |
+|---|---|---|---:|---|
+| 5 s burst | Rift Heart | Rift Heart + Rage Guardian | 574 | 5 |
+| 120 s, equipped flask | Brood Medallion | Rift Heart + Horror Visage | 576 | 4 and 8 tied |
+| 120 s, no flask | Brood Medallion | Brood Medallion + Horror Visage | 607 | 1 |
+
+Every winner uses the Decay route. All three pair choices survived the Blind sensitivity check. The comparison assumes the saved supports, one potential contact per Whirling Blades use, no kills and no defensive minimum. It compares windows from full mana. The horizon can favor landing a last pop just before time runs out. Try four uses for the sustained flask case and adjust based on actual hits. Avoid treating the cadence as a universal optimum.
+
+* **Brood Medallion** has 78 accuracy, 72 total life, 67 mana and 22% fire resistance. It improves sustain while restoring critical damage compared with Ungil's Harmony. **Rift Heart** has 112 accuracy, 37 life, 12 Strength, 17% increased crit chance and 28% increased mana regeneration rate.
+* **Horror Visage** has 121 accuracy, 93 life, 19 mana and 24% lightning resistance. It requires 22 Strength. With Brood Medallion, reassign 722 and 14446 to Strength to reach exactly 22. **Rage Guardian** has 165 accuracy, 91 life and 20% lightning resistance.
+* Both helmets lose the old helmet's 10% fire resistance. The sustained flask pair has −37% fire resistance in the saved configuration. Check actual campaign penalties and quest rewards. This damage-only comparison leaves room for a safer choice.
+* The captured Dense Colossal Mana Flask gives 165 mana over 1.7 seconds and spends 8 of 75 charges. The automated policy allows up to nine activations with no refills. The one-exalt sustained choice is unchanged if the flask is disabled.
+
+## What was measured
+
+[Wrath](https://poe2db.tw/us/Dreamers_Wrath) initiates the [Herald explosion](https://poe2db.tw/us/Herald_of_Chayula). The saved main group is Dagger Stab. Selecting Wrath produces zero average damage, and the linked Herald's Explosion gives 27.75 without any specified Decay. PoB [excludes Herald from automatic Decay generation](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/3d6df1a6600976d50131baa5698e606f31e51db5/src/Modules/ConfigOptions.lua#L1774).
+
+The capture reads the linked Herald's effective level, base Decay from its Buff table, Whirling Blades' Decay modifiers and hit chance. It estimates the response per Decay by adding 100 and 200 flat Chaos locally to the explosion stat set, subtracting the original average, checking both slopes and restoring the original. It assumes added Chaos scales like the missing one-Chaos-per-Decay conversion. This excludes the once-per-explosion flat intercept. The PoB Explosion stat set has a 14% crit entry while the gem page lists 7%. Treat crit-dependent ratios cautiously.
+
+Each simulated attack adds expected contacts × hit probability × Decay per landed hit. Wrath consumes the accrued amount once. Both actions spend mana at start and resolve on completion, counting only impacts before the horizon. The saved inputs give 1.211 attacks/s, 27 mana/attack and 0.391 seconds for a free detonation. Direct hits, Ignite, other sources of Decay, dynamic Wither, enemy movement, misses as random events and actual overlap remain outside the model. The JSON damage and DPS fields cover only the modeled contribution from consumed Decay. They have no standing as validated game damage.
+
+Three trees × eleven amulet choices × four helmet choices gave 132 combinations including owned gear. Initially 42 had insufficient Strength. All 42 met reported requirements after a minimal reallocation of flexible +5 Dexterity nodes and a fresh engine calculation. The search does not attempt every attribute distribution, more distant paths, or complete legality validation. Two Blind states gave 264 distinct observations. Eight fixed cadences and three windows or flask policies gave 6,336 rotation comparisons. The leading two-exalt examples and the one-exalt sustained example were exported, reloaded and remeasured.
+
+## Reproduce
+
+From the repository root in PowerShell, point POB2_ROOT at an existing checkout or clone the specified release once. Use a fresh output filename on each run.
+
+```powershell
+git clone --depth 1 --branch v0.26.0 https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2.git runs/wrath-runtime
+$env:POB2_ROOT = "$PWD/runs/wrath-runtime"
+$build = "$HOME/Documents/Path of Building (PoE2)/Builds/wrae.xml"
+py scripts/dreamers_wrath.py $build --routes original decay chaos --items runs/candidates.json --out runs/observations.json
+py scripts/rank_dreamer.py runs/observations.json --use-flask --seconds 120 --budget 2 --out runs/summary.json --build $build --export runs/winner.xml
+py -m pytest -q (Get-ChildItem tests/unit/test_dreamer*.py).FullName
+```
+
+Omit `--items` for owned gear only. Otherwise provide a JSON object with `Amulet` and `Helmet` arrays of pre-screened, uniquely named, level-appropriate one-exalt PoB rare item strings. Add `--helmet "Horror Visage"` or `--amulet "Brood Medallion"` at capture time to force an anchor. The default route is original. The named alternatives require the case study starting branch. Multiple captures from the same XML, pools, budget and anchors can be ranked together. Personal saves and listings stay outside version control.
+
+Ranking runs offline when both export flags are omitted. Use `--blind`, `--life-floor`, `--contacts`, `--seconds` and `--use-flask` to vary assumptions. The result includes a ranked list, winning observation and action trace. Export checks the source XML hash, rebuilds the assignment and refuses an observation mismatch after reload.
+
+## Individual reviews
+
+1. **Gear**. Verified budget pruning against the Cartesian product, anchored items against their full cost, and minimum repair counts against brute force including a 300 Strength shortfall. Integrated reallocation and remeasurement in PoB. An infeasible combination remains in the observation file with no ranking.
+2. **Rotation**. Reviewed timestamp ordering, costs, starvation and reset on detonation. Added checks for unrepresentable horizons and non-finite intermediate damage, integrated the shared flask policy, and compared the winning trace with the scalar result.
+3. **Eclipse**. The first implementation used constant drain and independent Glory input. Added a level-13 profile with three seconds of grace and drain stepping through 8, 16, 24 per second, the active gain penalty and Glory conversion from penalized Darkness. A 30 Darkness start without gains gives a modeled 5.25-second window. Explicit retention outcomes are 0 or 40. Counting overflow towards Glory is an explicit scenario switch. This standalone trace does not award uptime to the level-31 benchmark.
+
+## Evidence and next milestone
+
+[PoE2DB's Eclipse page](https://poe2db.tw/us/Eclipse) gives the grace period, accelerating drain, 100 Glory requirement, conversion and quality effects. The profile uses unmodified level-13 drain, assumes additive steps and treats cast events as completed activations. It does not simulate swap latency, cast interruption or stochastic retention. [Engulfed in Darkness](https://poe2db.tw/Engulfed_In_Darkness) limits the Impale source to 50 Darkness triggers per second. The replay approximates this with fixed one-second bins. [Belmund's Bane](https://poe2db.tw/us/Belmunds_Bane) specifies five Impales on hits with that weapon. The [Bloodmark data](https://poe2db.tw/us/Darkness) gives the amulet and dagger conditions. Feed qualifying hits, pickups and Impales once. Five Impales do not imply five Herald hits.
+
+Next, measure actual overlap by target size, observe one, two and ten confirmed hits followed by a detonation, and test the user-reported Decay Support and Bloodmark interactions as separate events. Bind the resulting evidence to a patch and add a coverage gate before promoting the diagnostic to a scored objective. Connect the Eclipse resource trace to the attack timeline only for eligible gear and levels. Compare ascendancies with their own legal skill sources and rotations under common encounter, budget and survival constraints. Use the bounded search as an oracle for testing learned candidate ranking.

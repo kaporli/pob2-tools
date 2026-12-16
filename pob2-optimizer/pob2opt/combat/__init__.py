@@ -1,4 +1,9 @@
-"""Flicker Strike cycle evaluation (P07, first slice).
+"""Combat evaluation for Flicker Strike and Dreamer's Wrath.
+
+``dreamer``      single-target attack and detonation diagnostic
+``dreamer_search`` bounded equipment combinations and passive attribute repairs
+``dreamer_rank`` rank diagnostic rotations within one encounter scenario
+``eclipse``      standalone Darkness and Glory trace replay
 
 ``values``       per-use engine values, frozen bundle or live capture
 ``events``       deterministic integer-microsecond event loop

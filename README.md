@@ -25,6 +25,13 @@ patched LuaJIT (`runtime/lua51.dll`) through `ctypes` and call into its Lua.
      © 2016 David Gowor, Path of Building Community license
 ```
 
+## Build optimization benchmarks
+
+The [Dreamer's Wrath case study](docs/dreamers-wrath.md) compares passive routes,
+gear, attribute repairs and attack rotations for a level 31 Chayula Monk.
+It reuses the Flicker combat event loop and mana model. Results are diagnostic
+until the missing Herald mechanics have been calibrated.
+
 ## Packages
 
 Work tracking and historical deliveries are in the [GitHub delivery index](https://github.com/kaporli/pob2-tools/issues/23). Technical requirements remain in [the specifications](docs/specs/README.md).
