@@ -1,7 +1,7 @@
 """Offline checks for the Dreamer's Wrath diagnostic."""
 import pytest
 
-from dreamers_wrath import HERALD, group_for, sensitivity
+from dreamers_wrath import HERALD, group_for, sensitivity, with_skills
 
 
 def group(enabled=True, linked=False):
@@ -30,3 +30,23 @@ def test_subtracts_flat_damage_and_checks_second_dose():
 def test_refuse_unusable_response(change):
     with pytest.raises(ValueError):
         sensitivity(dict(native=0, low=100, high=200, restored=0) | change)
+
+
+def test_extra_chaos_rounding_preserves_slope():
+    samples = dict(native=193.8145912, low=79208.5051096, high=158223.195628,
+                   restored=193.8145912, step=10000)
+    assert sensitivity(samples) == pytest.approx(7.901469)
+    with pytest.raises(ValueError):
+        sensitivity(samples | {"high": 159000})
+
+
+def test_skill_profile_preserves_gear_tree_and_configuration():
+    from xml.etree import ElementTree as ET
+
+    xml = '<PoB><Skills id="old"/><Items/><Tree/><Config/></PoB>'
+    assert with_skills(xml, None) == xml
+    result = ET.fromstring(with_skills(xml, '<Skills id="new"/>'))
+    assert sorted(n.tag for n in result) == ["Config", "Items", "Skills", "Tree"]
+    assert result.find("Skills").get("id") == "new"
+    with pytest.raises(ValueError):
+        with_skills(xml, "<Items/>")

@@ -6,10 +6,17 @@ from .dreamer import simulate
 from .values import FlaskValues
 
 
+def feasible(row):
+    """Old diagnostic captures may lack Spirit and support observations."""
+    return (row["changes"] is not None and not row["unmet"]
+            and row["stats"].get("SpiritUnreserved", 0) >= 0
+            and not row.get("inactive_supports"))
+
+
 def evaluate(row, contacts, seconds, attacks_per_pop, *, trace=False, use_flask=False):
     """Estimate only damage contributed by consumed Decay. No flat intercept."""
-    if row["changes"] is None or row["unmet"]:
-        raise ValueError("Unresolved equipment requirements")
+    if not feasible(row):
+        raise ValueError("Unresolved requirements, Spirit deficit or inactive damage support")
     stats = row["stats"]
     pop = row["trigger"]
     if use_flask and not row.get("flask"):
@@ -29,7 +36,7 @@ def compare(rows, *, contacts=1, seconds=120, blind=False, budget=2, life_floor=
     """One best cadence per feasible candidate, then rank within this scenario."""
     ranking = []
     for index, row in enumerate(rows):
-        if (row["blind"] != blind or row["changes"] is None or row["unmet"]
+        if (row["blind"] != blind or not feasible(row)
                 or len(row["items"]) > budget or row["stats"]["Life"] < life_floor):
             continue
         rotations = []
@@ -39,7 +46,7 @@ def compare(rows, *, contacts=1, seconds=120, blind=False, budget=2, life_floor=
             rotations.append(dict(attacks_per_pop=attacks, **result))
         # Equal delivered damage favors less idle time, then the shorter rotation.
         best = min(rotations, key=lambda r: (-round(r["damage"], 8), r["wait_seconds"]))
-        ranking.append(dict(index=index, route=row["route"], items=row["items"],
+        ranking.append(dict(index=index, route=row["route"], profile=row.get("profile", "source"), items=row["items"],
                             changes=row["changes"], life=row["stats"]["Life"], **best))
     ranking.sort(key=lambda r: (-round(r["damage"], 8), len(r["items"]), -r["life"], r["index"]))
     return ranking

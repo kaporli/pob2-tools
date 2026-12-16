@@ -10,16 +10,34 @@ import json
 import math
 from pathlib import Path
 import sys
+import xml.etree.ElementTree as ET
 
 HERALD = "HeraldOfChayulaPlayer"
 WRATH = "HeraldOfChayulaActivePlayer"
 BLADES = "WhirlingBladesPlayer"
 BLIND = {11871, 53471, 11836, 32721}
+MERIDIAN = {21227, 36290, 23046, 52971}
+SLOTS = {"Helmet", "Amulet", "Body Armour", "Belt", "Boots", "Gloves",
+         "Weapon 1", "Weapon 2", "Ring 1", "Ring 2"}
 ROUTES = {
     "original": (),
     "decay": (14446, 53756, 21377, 45922),
     "chaos": (14446, 58022, 5186, 6800),
+    "apostle": (14446, 53756, 21377, 45922, 2226, 58022, 5186, 6800),
 }
+
+
+def with_skills(xml, skills):
+    """Replace only the skill panel. Keep the source tree, gear and configuration."""
+    if skills is None:
+        return xml
+    root = ET.fromstring(xml)
+    replacement = ET.fromstring(skills)
+    if replacement.tag != "Skills" or root.find("Skills") is None:
+        raise ValueError("Expected a Skills panel")
+    root.remove(root.find("Skills"))
+    root.append(replacement)
+    return ET.tostring(root, encoding="unicode")
 
 
 def group_for(groups, effect):
@@ -47,9 +65,10 @@ def respec(engine, route):
         return
     before = engine.call("get_tree")
     original = {n["id"] for n in before["allocated"]}
-    if not BLIND <= original or original.intersection(path):
-        raise ValueError("This four-point swap requires the original blind branch")
-    engine.call("dealloc_nodes", {"ids": [11871]})
+    removed = BLIND | MERIDIAN if route == "apostle" else BLIND
+    if not removed <= original or original.intersection(path):
+        raise ValueError(f"{route} requires the original case study tree")
+    engine.call("dealloc_nodes", {"ids": [11871, 23046] if route == "apostle" else [11871]})
     engine.call("alloc_nodes", {"ids": list(path)})
     engine.eval_lua("""
         local spec = build.spec
@@ -59,7 +78,7 @@ def respec(engine, route):
     """)
     after = engine.call("get_tree")
     if (after["pointsUsed"] != before["pointsUsed"] or
-            {n["id"] for n in after["allocated"]} != (original - BLIND) | set(path)):
+            {n["id"] for n in after["allocated"]} != (original - removed) | set(path)):
         raise ValueError("Unexpected tree change")
 
 
@@ -96,7 +115,9 @@ local function dose(n)
 end
 local o = build.calcsTab.mainOutput
 local out = {level=a.level, base=base, native=o.AverageDamage, crit=o.CritChance, multi=o.CritMultiplier}
-local ok, err = pcall(function() out.low = dose(100) out.high = dose(200) end)
+-- Large probes limit the relative effect of integer rounding on extra chaos.
+out.step = 10000
+local ok, err = pcall(function() out.low = dose(out.step) out.high = dose(2 * out.step) end)
 set.baseMods = original
 out.restored = recalc()
 assert(ok, err)
@@ -105,12 +126,26 @@ return out
 
 
 def sensitivity(samples):
+    step = samples.get("step", 100)
     first = samples["low"] - samples["native"]
     second = samples["high"] - samples["low"]
-    if not (math.isfinite(first) and first > 0 and math.isclose(first, second, abs_tol=0.01)
+    if not (math.isfinite(step) and step > 0 and math.isfinite(first) and first > 0
+            and math.isclose(first, second, abs_tol=step * 0.0001)
             and math.isclose(samples["native"], samples["restored"], abs_tol=1e-6)):
         raise ValueError("Unstable, nonlinear or missing explosion response")
-    return first / 100
+    return (first + second) / (2 * step)
+
+
+def inactive_supports(engine, group):
+    # supportList includes candidates which fail the skill type check.
+    applied = engine.eval_lua("""
+        local names = {}
+        for _, v in ipairs(build.calcsTab.mainEnv.player.mainSkill.effectList) do
+            table.insert(names, v.grantedEffect.name)
+        end
+        return names
+    """)
+    return [g["name"] for g in group["gems"][1:] if g["enabled"] and g["name"] not in applied]
 
 
 def measure(engine):
@@ -118,10 +153,12 @@ def measure(engine):
     herald = group_for(groups, HERALD)
     select(engine, herald, WRATH)
     pop = engine.call("get_stats", {"keys": ["AverageDamage", "Time", "ManaCost"]})
-    select(engine, group_for(groups, BLADES), BLADES)
+    blades = group_for(groups, BLADES)
+    select(engine, blades, BLADES)
+    inactive = inactive_supports(engine, blades)
     stats = engine.call("get_stats", {"keys": [
         "HitChance", "Speed", "ManaRegen", "ManaUnreserved", "ManaCost", "Life", "EnergyShield", "Mana", "FireResist", "ColdResist",
-        "LightningResist", "Str", "Dex", "Int", "ReqStr", "ReqDex", "ReqInt",
+        "LightningResist", "Str", "Dex", "Int", "ReqStr", "ReqDex", "ReqInt", "SpiritUnreserved",
     ]})
     decay = engine.eval_lua("""
         local s = build.calcsTab.mainEnv.player.mainSkill
@@ -133,6 +170,7 @@ def measure(engine):
         gem.statSet.HeraldOfChayulaPlayer = 2
     """)
     select(engine, herald, HERALD)
+    inactive.extend(inactive_supports(engine, herald))
     response = engine.eval_lua(PROBE)
     per_hit = response["base"] * decay
     marginal = sensitivity(response)
@@ -149,7 +187,8 @@ def measure(engine):
             end
         end
     """)
-    return dict(stats=stats, flask=flask, unmet=[k for k in ("Str", "Dex", "Int") if stats[k] < stats["Req" + k]],
+    return dict(stats=stats, flask=flask, inactive_supports=inactive,
+                unmet=[k for k in ("Str", "Dex", "Int") if stats[k] < stats["Req" + k]],
                 trigger=pop, explosion=response, decay_per_hit=per_hit,
                 chaos_per_decay=marginal, proxy_per_contact=per_hit * marginal * stats["HitChance"] / 100)
 
@@ -193,7 +232,7 @@ def prepare(engine, xml, route, gear):
     return repair_tree(engine)
 
 
-def run(engine, xml, items, routes, budget, anchors):
+def run(engine, xml, items, routes, budget, anchors, panels=None):
     from pob2opt.combat.dreamer_search import combinations
 
     # This capture format is specifically for the one-exalt sample.
@@ -207,22 +246,26 @@ def run(engine, xml, items, routes, budget, anchors):
             pools[slot][name] = 1
             raws[slot, name] = raw
     rows = []
+    variants = {name: with_skills(xml, panel) for name, panel in (panels or {"source": None}).items()}
     for picks in combinations(pools, budget, anchors):
         names = {slot: name for slot, name in picks.items() if name != "owned"}
         gear = {slot: raws[slot, name] for slot, name in names.items()}
-        for route in routes:
-            changes = prepare(engine, xml, route, gear)
-            for blind in (False, True):
-                engine.call("set_config", {"name": "conditionEnemyBlinded", "value": blind})
-                rows.append(dict(route=route, items=names, changes=changes, blind=blind,
-                                 **measure(engine)))
+        for profile, build in variants.items():
+            for route in routes:
+                changes = prepare(engine, build, route, gear)
+                for blind in (False, True):
+                    engine.call("set_config", {"name": "conditionEnemyBlinded", "value": blind})
+                    rows.append(dict(route=route, items=names, changes=changes, blind=blind,
+                                     profile=profile, **measure(engine)))
     return rows
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("build", type=Path)
-    parser.add_argument("--items", type=Path, help="Pre-screened one-exalt PoB rares by slot")
+    parser.add_argument("--items", type=Path, help="Pre-screened one-exalt PoB items by slot")
+    parser.add_argument("--skills", type=Path, action="append", default=[],
+                        help="Also test the Skills panel from this PoB XML (repeatable)")
     parser.add_argument("--routes", nargs="+", choices=ROUTES, default=["original"])
     parser.add_argument("--budget", type=int, default=2)
     parser.add_argument("--helmet")
@@ -233,17 +276,23 @@ def main():
     out = args.out.resolve()
     xml = args.build.read_text(encoding="utf-8-sig")
     items = json.loads(args.items.read_text(encoding="utf-8")) if args.items else {}
-    if set(items) - {"Amulet", "Helmet"}:
-        parser.error("Supported slots are Amulet and Helmet")
+    if set(items) - SLOTS:
+        parser.error(f"Unsupported slots: {sorted(set(items) - SLOTS)}")
+    panels = {"source": None}
+    for path in args.skills:
+        panel = ET.parse(path).find("Skills")
+        if panel is None or path.stem in panels:
+            parser.error(f"Missing Skills panel or duplicate profile name: {path}")
+        panels[path.stem] = ET.tostring(panel, encoding="unicode")
     root = Path(__file__).resolve().parents[1]
     sys.path[:0] = [str(root / name) for name in ("pob2-mcp", "pob2-optimizer")]
     from pob2mcp.engine import Pob2Engine
 
     with Pob2Engine() as engine:
         engine.eval_lua("print = function() end")
-        rows = run(engine, xml, items, args.routes, args.budget, anchors)
+        rows = run(engine, xml, items, args.routes, args.budget, anchors, panels)
     report = dict(diagnostic_only=True, objective=None, budget=args.budget, anchors=anchors,
-                  xml_sha256=hashlib.sha256(xml.encode()).hexdigest(), candidates=items, rows=rows)
+                  xml_sha256=hashlib.sha256(xml.encode()).hexdigest(), candidates=items, panels=panels, rows=rows)
     with out.open("x", encoding="utf-8") as file:
         json.dump(report, file, indent=2, allow_nan=False)
 

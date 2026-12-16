@@ -11,7 +11,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / name) for name in ("pob2-mcp", "pob2-optimizer")]
 from pob2opt.combat.dreamer_rank import compare, evaluate
-from dreamers_wrath import BLADES, group_for, measure, prepare, select
+from dreamers_wrath import BLADES, group_for, measure, prepare, select, with_skills
 
 
 def export(report, row, xml):
@@ -19,6 +19,9 @@ def export(report, row, xml):
 
     if hashlib.sha256(xml.encode()).hexdigest() != report["xml_sha256"]:
         raise ValueError("Source XML changed since capture")
+    if "panels" not in report:
+        raise ValueError("Recapture with Spirit and support validation before exporting")
+    xml = with_skills(xml, report["panels"][row["profile"]])
     gear = {}
     for slot, name in row["items"].items():
         gear[slot], = [raw for raw in report["candidates"][slot] if raw.splitlines()[1] == name]
@@ -55,8 +58,8 @@ def main():
     out = args.out.resolve()
     reports = [json.loads(p.read_text(encoding="utf-8")) for p in args.capture]
     report = reports[0]
-    keys = ("xml_sha256", "candidates", "anchors", "budget")
-    if any(r[k] != report[k] for r in reports for k in keys):
+    keys = ("xml_sha256", "candidates", "anchors", "budget", "panels")
+    if any(r.get(k) != report.get(k) for r in reports for k in keys):
         parser.error("Capture inputs differ")
     rows = [row for r in reports for row in r["rows"]]
     scenario = dict(budget=min(args.budget, report["budget"]), seconds=args.seconds,

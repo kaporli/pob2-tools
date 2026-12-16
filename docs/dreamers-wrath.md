@@ -2,11 +2,21 @@
 
 An Acolyte of Chayula repeatedly uses Whirling Blades to build Decay on one boss and manually detonates it with Dreamer's Wrath. This is a second, diagnostic-only benchmark beside Flicker. It uses the same event queue, mana accounting and flask policy. The build score remains null because the conversion, overlap and timings need gameplay calibration.
 
-## Level 31 findings
+## Level 31 damage comparison
+
+The highest modeled contribution from consumed Decay used **Apostle of Decay**, the three 13% Chaos Damage nodes, Crown of the Victor, two 40% Ming's Hearts and the revised skill links. The apostle route reallocates the original four Blind points and the four points ending at The Soul Meridian. Total spending remains 38 regular and two ascendancy points. At Herald level 11, Apostle alone takes expected Decay per hit from 51.34 to 65.28 before rounding.
+
+The rerun crossed two skill panels (imported and revised), two trees (decay and apostle), two second rings (Ming's Heart and Empyrean Finger) and two Blind states. The rest of the equipment was fixed. Each state tested eight cadences. With Blind off, a one-metre distance, one potential contact per use, a mana flask and a 120-second window, the leader had 347 life. Replacing the second Ming's Heart with Empyrean Finger gave 486 life and 12.2% less modeled damage. The top cadence was six uses per detonation. The model assumes curse coverage and omits the time and mana to reapply it. The comparison cannot establish global best gear or in-game DPS.
+
+* Herald of Chayula uses Chaos Mastery and Close Combat II. Whirling Blades uses Rapid Attacks II, Efficiency II and Ricochet II. Actual terrain bounces remain unmeasured. PoB 0.26.0 left Decay Support inactive in both groups.
+* Withering Presence uses Clarity II and Precision II. Despair uses Heightened Curse and Efficiency II. Shroud uses Conceal and Rapid Attacks I.
+* The revised profile uses 70 of 72 Spirit, including 30 from the Act 1 reward. It has exactly 57 Intelligence for Despair. The original character capture had a Spirit deficit. The historical comparison below predates the reservation check.
+
+## Historical two-slot comparison
 
 The input was a saved Monk with 38 ordinary passives, no Eclipse, one linked Herald and a duplicate bare tree grant. The experiment used PoB 0.26.0 [3d6df1a](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/tree/3d6df1a6600976d50131baa5698e606f31e51db5) in a separate checkout. The repository's default pin lacks these skills. The market sample was 10 amulets and 3 helmets listed at one Exalted Orb each in softcore Conquerors of Wraeclast on December 16, 2026. Treat names as examples for stat searches. No trades were made.
 
-Move the four points from the branch ending at **Distracted Target** (32721, 11836, 53471, 11871) into attribute 14446 off Dexterity 47976 and three 17% Decay passives (53756, 21377, 45922). Choose Dexterity unless the equipment needs Strength. Keep Chaos Mastery. Removing it in isolation drops the supported Herald from level 10 to 9 and base Decay per hit from 29 to 25. Stop before Apostle of Decay for this comparison because it also costs maximum life and ES.
+Move the four points from the branch ending at **Distracted Target** (32721, 11836, 53471, 11871) into attribute 14446 off Dexterity 47976 and three 17% Decay passives (53756, 21377, 45922). Choose Dexterity unless the equipment needs Strength. Keep Chaos Mastery. Removing it in isolation drops the supported Herald from level 10 to 9 and base Decay per hit from 29 to 25. This initial search omitted Apostle of Decay and its life and ES penalties.
 
 **Blind matters.** With owned gear, the Decay path raised expected Decay-derived damage per potential contact from 45.16 to 68.98 with Blind off, a 52.7% gain. With Blind continuously active it raised it from 65.81 to 72.90, a 10.8% gain. [Engulf blinds](https://poe2db.tw/Engulfed_In_Darkness), so the second comparison matters for a build maintaining Engulf. In the same test the alternative three 13% Chaos nodes (58022, 5186, 6800) beat the saved allocation only when Blind was off.
 
@@ -27,7 +37,7 @@ Every winner uses the Decay route. All three pair choices survived the Blind sen
 
 [Wrath](https://poe2db.tw/us/Dreamers_Wrath) initiates the [Herald explosion](https://poe2db.tw/us/Herald_of_Chayula). The saved main group is Dagger Stab. Selecting Wrath produces zero average damage, and the linked Herald's Explosion gives 27.75 without any specified Decay. PoB [excludes Herald from automatic Decay generation](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/3d6df1a6600976d50131baa5698e606f31e51db5/src/Modules/ConfigOptions.lua#L1774).
 
-The capture reads the linked Herald's effective level, base Decay from its Buff table, Whirling Blades' Decay modifiers and hit chance. It estimates the response per Decay by adding 100 and 200 flat Chaos locally to the explosion stat set, subtracting the original average, checking both slopes and restoring the original. It assumes added Chaos scales like the missing one-Chaos-per-Decay conversion. This excludes the once-per-explosion flat intercept. The PoB Explosion stat set has a 14% crit entry while the gem page lists 7%. Treat crit-dependent ratios cautiously.
+The capture reads the linked Herald's effective level, base Decay from its Buff table, Whirling Blades' Decay modifiers and hit chance. It estimates the response per Decay by adding 10,000 and 20,000 flat Chaos locally to the explosion stat set, subtracting the original average, checking both slopes and restoring the original. It assumes added Chaos scales like the missing one-Chaos-per-Decay conversion. This excludes the once-per-explosion flat intercept. The PoB Explosion stat set has a 14% crit entry while the gem page lists 7%. Treat crit-dependent ratios cautiously.
 
 Each simulated attack adds expected contacts × hit probability × Decay per landed hit. Wrath consumes the accrued amount once. Both actions spend mana at start and resolve on completion, counting only impacts before the horizon. The saved inputs give 1.211 attacks/s, 27 mana/attack and 0.391 seconds for a free detonation. Direct hits, Ignite, other sources of Decay, dynamic Wither, enemy movement, misses as random events and actual overlap remain outside the model. The JSON damage and DPS fields cover only the modeled contribution from consumed Decay. They have no standing as validated game damage.
 
@@ -35,18 +45,22 @@ Three trees × eleven amulet choices × four helmet choices gave 132 combination
 
 ## Reproduce
 
-From the repository root in PowerShell, point POB2_ROOT at an existing checkout or clone the specified release once. Use a fresh output filename on each run.
+From the repository root in PowerShell, point POB2_ROOT at an existing checkout or clone the specified release once. Use a fresh output filename on each run. For the revised comparison prepare `source31.xml` with the original tree and skills, revised equipment, quest Spirit and enemy distance 10. Supply `damage.xml` with the revised links and `opts.json` with the alternative rare for Ring 2. These files are local inputs.
 
 ```powershell
 git clone --depth 1 --branch v0.26.0 https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2.git runs/wrath-runtime
 $env:POB2_ROOT = "$PWD/runs/wrath-runtime"
-$build = "$HOME/Documents/Path of Building (PoE2)/Builds/wrae.xml"
-py scripts/dreamers_wrath.py $build --routes original decay chaos --items runs/candidates.json --out runs/observations.json
+$build = "runs/source31.xml"
+py scripts/dreamers_wrath.py $build --routes decay apostle --skills runs/damage.xml --items runs/opts.json --out runs/observations.json
 py scripts/rank_dreamer.py runs/observations.json --use-flask --seconds 120 --budget 2 --out runs/summary.json --build $build --export runs/winner.xml
 py -m pytest -q (Get-ChildItem tests/unit/test_dreamer*.py).FullName
 ```
 
-Omit `--items` for owned gear only. Otherwise provide a JSON object with `Amulet` and `Helmet` arrays of pre-screened, uniquely named, level-appropriate one-exalt PoB rare item strings. Add `--helmet "Horror Visage"` or `--amulet "Brood Medallion"` at capture time to force an anchor. The default route is original. The named alternatives require the case study starting branch. Multiple captures from the same XML, pools, budget and anchors can be ranked together. Personal saves and listings stay outside version control.
+Omit `--items` for owned gear only. Otherwise provide a JSON object with arrays of pre-screened, uniquely named, level-appropriate one-exalt PoB item strings per slot. The supported slots are `Amulet`, `Helmet`, `Body Armour`, `Belt`, `Boots`, `Gloves`, `Weapon 1`, `Weapon 2`, `Ring 1` and `Ring 2`. Supply distinct physical items for each slot. The one-exalt cost model covers candidate gear only.
+
+Add `--skills revised.xml` to capture a second skill panel alongside the source panel. Repeat with distinct file stems for other link sets. Only the Skills element is copied. Include `apostle` in `--routes` when starting from the original case study tree. Each profile needs Whirling Blades and a linked Herald of Chayula. Set the source quest rewards and enemy distance before capture. The ranker skips negative unreserved Spirit, unmet attributes and supports missing from the active Whirling Blades or Herald explosion effects. Old captures remain readable for offline comparisons but need recapture before export.
+
+Add `--helmet "Horror Visage"` or `--amulet "Brood Medallion"` at capture time to force an anchor. The default route is original. The named alternatives require the case study starting branch. Multiple captures from the same XML, pools, budget and anchors can be ranked together. Personal saves and listings stay outside version control.
 
 Ranking runs offline when both export flags are omitted. Use `--blind`, `--life-floor`, `--contacts`, `--seconds` and `--use-flask` to vary assumptions. The result includes a ranked list, winning observation and action trace. Export checks the source XML hash, rebuilds the assignment and refuses an observation mismatch after reload.
 

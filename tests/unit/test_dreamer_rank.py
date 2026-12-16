@@ -38,3 +38,19 @@ def test_trace_recovers_winning_damage():
     assert sum(e["damage"] for e in replay["trace"] if e["event"] == "pop") == pytest.approx(best["damage"])
     with pytest.raises(ValueError):
         compare([row], use_flask=True)
+
+
+def test_damage_first_across_profiles_and_explicit_life_floor():
+    safe = candidate("rare", 100, 6.76, 268, 20.7, 486)
+    high = candidate("unique", 97.5, 7.9, 268, 20.7, 347)
+    high.update(profile="damage", route="apostle")
+    high["stats"]["SpiritUnreserved"] = 0
+    rows = [safe, high, dict(high, inactive_supports=["Decay"]),
+            dict(high, stats={**high["stats"], "SpiritUnreserved": -1})]
+    ranked = compare(rows)
+    assert [r["index"] for r in ranked] == [1, 0]
+    assert ranked[0]["profile"] == "damage"
+    assert [r["index"] for r in compare(rows, life_floor=400)] == [0]
+    for row in rows[2:]:
+        with pytest.raises(ValueError):
+            evaluate(row, 1, 5, 2)
