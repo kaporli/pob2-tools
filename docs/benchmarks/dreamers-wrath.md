@@ -53,7 +53,9 @@ Each simulated attack adds expected contacts × hit probability × Decay per lan
 
 Three trees × eleven amulet choices × four helmet choices gave 132 combinations including owned gear. Initially 42 had insufficient Strength. All 42 met reported requirements after a minimal reallocation of flexible +5 Dexterity nodes and a fresh engine calculation. The search does not attempt every attribute distribution, more distant paths, or complete legality validation. Two Blind states gave 264 distinct observations. Eight fixed cadences and three windows or flask policies gave 6,336 rotation comparisons. The leading two-exalt examples and the one-exalt sustained example were exported, reloaded and remeasured.
 
-## Reproduce
+## Reproduce the comparison workflow
+
+The commands below show the earlier two-ring and two-tree comparison. The exact character saves and trade snapshots are private, so this is a recipe for a comparable run. It cannot regenerate the historical totals from a fresh clone alone.
 
 From the repository root in PowerShell, point POB2_ROOT at an existing checkout or clone the specified release once. Use a fresh output filename on each run. For the revised comparison prepare `source31.xml` with the original tree and skills, revised equipment, quest Spirit and enemy distance 10. Supply `damage.xml` with the revised links and `opts.json` with the alternative rare for Ring 2. These files are local inputs.
 
@@ -68,13 +70,13 @@ py -m pytest -q (Get-ChildItem tests/unit/test_dreamer*.py).FullName
 
 Omit `--items` for equipped gear only. Otherwise provide a JSON object with arrays of PoB items per slot. The supported slots are `Amulet`, `Helmet`, `Body Armour`, `Belt`, `Boots`, `Gloves`, `Weapon 1`, `Weapon 2`, `Ring 1` and `Ring 2`. Supply distinct physical items for each slot. A raw string costs one unit. An object such as `{"raw":"Rarity: Unique\nEnfolding Dawn\nPilgrim Vestments\n+100 to Spirit","id":"my Dawn","cost":0}` represents an owned alternative. Use the full item text for real comparisons. Costs are nonnegative integers in a common unit and identifiers are unique within each slot. Equipped gear stays available for zero cost. Gem and respec costs are excluded.
 
-Use `--optional-gem "War Banner" --optional-gem "Precision II"` to try every subset of these reservations in each supplied panel. Removing a named primary skill also removes its links. The rank report includes `revert_one_slot` for individual substitutions and `unlocks` for blocked subsets of the winner. The latter lists the cheapest measured completions under the same route, skills and encounter, including alternate solutions when no single item is indispensable. The solver moves flexible +5 nodes among all three attributes after assembling the gear and checks the resulting requirements in PoB. Percentage modifiers, item self-requirements and possible equip orders still require independent validation.
+Use `--optional-gem "War Banner" --optional-gem "Precision II"` to try every subset of these reservations in each supplied panel. A name absent from all panels raises an error. Removing a named primary skill also removes its links. The rank report includes `revert_one_slot` for individual substitutions and `unlocks` for blocked subsets of the winner. The latter lists the cheapest measured completions under the same route, skills and encounter, including alternate solutions when no single item is indispensable. The solver moves flexible +5 nodes among all three attributes after assembling the gear and checks the resulting requirements in PoB. Percentage modifiers, item self-requirements and possible equip orders still require independent validation.
 
 Add `--skills revised.xml` to capture a second skill panel alongside the source panel. Repeat with distinct file stems for other link sets. Only the Skills element is copied. Include `apostle` in `--routes` when starting from the original case study tree. Each profile needs Whirling Blades and a linked Herald of Chayula. Set the source quest rewards and enemy distance before capture. The ranker skips negative unreserved Spirit, unmet attributes and supports missing from the active Whirling Blades or Herald explosion effects. Old captures remain readable for offline comparisons but need recapture before export.
 
-Add `--helmet "Horror Visage"` or `--amulet "Brood Medallion"` at capture time to force an anchor. The default route is original. The named alternatives require the case study starting branch. Multiple captures from the same XML, pools, budget and anchors can be ranked together. Personal saves and listings stay outside version control.
+Add `--helmet "Horror Visage"` or `--amulet "Brood Medallion"` at capture time to force an anchor. These item anchors are independent of passive routing. The default route is `original`. The `decay`, `chaos` and `apostle` alternatives require the case study starting branch. Multiple captures from the same XML, skill panels, pools, budget and anchors can be ranked together. Personal saves and listings stay outside version control.
 
-Ranking runs offline when both export flags are omitted. Use `--blind`, `--life-floor`, `--contacts`, `--seconds` and `--use-flask` to vary assumptions. The result includes a ranked list, winning observation and action trace. Export checks the source XML hash, rebuilds the assignment and refuses an observation mismatch after reload.
+The separate `scripts/rank_dreamer.py` command runs offline when both export flags are omitted. Use `--blind`, `--life-floor`, `--contacts`, `--seconds` and `--use-flask` to vary assumptions. The result includes a ranked list, winning observation and action trace. Export checks the source XML hash, rebuilds the assignment and refuses an observation mismatch after reload.
 
 ## Individual reviews
 
@@ -95,6 +97,8 @@ The level 31 Dawn configuration used a 100 Spirit chest and 30 quest Spirit. The
 The boss panel used Herald of Chayula with Chaos Mastery and Close Combat II, Whirling Blades level 7 with Rapid Attacks II, Efficiency II and Withering Touch, Withering Presence with Clarity II and Precision II, manual Despair with Heightened Curse and Efficiency II, Shroud with Conceal and Rapid Attacks I, Attrition and War Banner. Changing Ricochet II to Withering Touch reduced attack cost from 18 to 15. No terrain bounce or dynamic Wither advantage was assigned. Blasphemy with Despair alone could replace the two 30 Spirit buffs. Keeping Heightened Curse with that aura exceeded the budget by 24. Manual casting had a larger modeled curse effect. No additional damage was credited for planted banner uptime.
 
 A follow-up manually changed only passive allocations. These are diagnostic results from the 1.0 tree, with full-life and Blind assumptions off, one possible contact per pass and a mana flask. They are separate from the fixed route dictionary in the runner. The original XML, market responses and personal planner links remain local.
+
+> These are evaluation cases. Keep node IDs and winning combinations out of blind search inputs.
 
 | 38-point example | Decay per hit | 120-second modeled damage from consumed Decay |
 |---|---:|---:|

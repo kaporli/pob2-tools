@@ -2,7 +2,7 @@
 
 A local Path of Exile 2 build optimizer in development. The aim is to find playable builds that clear maps quickly, handle bosses and fit an inventory and budget. A player should be able to see what each upgrade buys, what it costs and which mechanics could change the result.
 
-**[Project hub and scope review](https://github.com/kaporli/pob2-tools/issues/23)** · [Documentation](docs/README.md) · [Mapping milestone](https://github.com/kaporli/pob2-tools/milestone/7) · [Setup](#setup)
+**[Project hub and scope review](https://github.com/kaporli/pob2-tools/issues/23)** · [Documentation](docs/README.md) · [Proposed mapping milestone](https://github.com/kaporli/pob2-tools/milestone/7) · [Setup](#setup)
 
 ## What works today
 
@@ -20,7 +20,7 @@ The Windows bridge drives a separate Path of Building 2 checkout. The repository
 | Package | What it is | Entry point |
 |---|---|---|
 | [`pob2-mcp`](pob2-mcp/) | ctypes bridge to PoB's headless engine, exposed as an MCP server; also a PoE2 trade client and GGG OAuth helper. | `pob2-mcp` |
-| [`pob2-optimizer`](pob2-optimizer/) | Search layer on top of the bridge: enumerates skills/supports/companions, scores single-target vs clear ("concentration" model), and ranks upgrades. | `pob2opt` |
+| [`pob2-optimizer`](pob2-optimizer/) | Catalog, legality checks, combat models, bounded comparison tools and the legacy phase runner. | `pob2opt` |
 
 ## Setup
 
