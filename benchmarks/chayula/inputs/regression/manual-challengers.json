@@ -1,0 +1,12 @@
+{
+  "version": "chayula.challengers/1",
+  "purpose": "Manual challengers for evaluation only. Never an input to generation.",
+  "source": "docs/benchmarks/dreamers-wrath.md, follow-up passive comparison",
+  "challengers": [
+    {"label": "Dawn reference", "decay_per_hit": "65.28", "modeled_damage_120s": 118543},
+    {"label": "Lingering Horror branch in place of eight dagger points", "decay_per_hit": "65.28", "modeled_damage_120s": 124480},
+    {"label": "Necrolyte branch in place of eight dagger points", "decay_per_hit": "82.62", "modeled_damage_120s": 128179},
+    {"label": "Both complete branches", "decay_per_hit": "82.62", "modeled_damage_120s": 145769},
+    {"label": "Lingering Horror, three small Decay nodes, one extra Chaos node", "decay_per_hit": "82.62", "modeled_damage_120s": 152893}
+  ]
+}

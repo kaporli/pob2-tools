@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PathOfBuilding2>
+  <Build level="31" className="Monk" ascendClassName="Acolyte of Chayula" targetVersion="0_1">
+    <PlayerStat stat="Str" value="27"/>
+    <PlayerStat stat="Dex" value="32"/>
+    <PlayerStat stat="Int" value="41"/>
+  </Build>
+  <Tree activeSpec="1">
+    <Spec title="synthetic" treeVersion="0_4" nodes="900001,900002,900003,900004,900005,900006,900007,900008,900009,900010,900011,900012,900013,900014,900015,900016,900017,900018,900019,900020,900021,900022,900023,900024,900025,900026,900027,900028,900029,900030,900031,900032,900033,900034,900035,900036,900037,900038,900039,900040">
+      <Sockets>
+        <Socket nodeId="900010" itemId="3"/>
+      </Sockets>
+    </Spec>
+  </Tree>
+  <Items activeItemSet="1">
+    <Item id="1">
+Rarity: RARE
+Synthetic Crown
+Iron Helm
+Implicits: 0
++40 to maximum Life
++12% to Fire Resistance
+    </Item>
+    <Item id="2">
+Rarity: RARE
+Synthetic Plate
+Plate Vest
+Implicits: 0
++60 to maximum Life
++14% to Cold Resistance
+    </Item>
+    <Item id="3">
+Rarity: RARE
+Synthetic Jewel
+Ruby
+Implicits: 0
+8% increased Fire Damage
+    </Item>
+    <ItemSet id="1">
+      <Slot name="Helmet" itemId="1"/>
+      <Slot name="Body Armour" itemId="2"/>
+    </ItemSet>
+  </Items>
+  <Skills activeSkillSet="1">
+    <SkillSet id="1">
+      <Skill slot="Helmet" enabled="true">
+        <Gem nameSpec="Whirling Blades" level="7" quality="0" enabled="true"/>
+        <Gem nameSpec="Rapid Attacks II" level="1" quality="0" enabled="true"/>
+        <Gem nameSpec="Efficiency II" level="1" quality="0" enabled="true"/>
+      </Skill>
+      <Skill slot="Body Armour" enabled="true">
+        <Gem nameSpec="Herald of Chayula" level="10" quality="0" enabled="true"/>
+        <Gem nameSpec="Chaos Mastery" level="1" quality="0" enabled="true"/>
+      </Skill>
+    </SkillSet>
+  </Skills>
+</PathOfBuilding2>
