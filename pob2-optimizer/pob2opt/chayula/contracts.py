@@ -171,7 +171,7 @@ def _unique(values, path):
         raise ValueError(f"duplicate {path}")
 
 
-def development(data: dict) -> Development:
+def _inputs(data: dict) -> Development:
     """Decode only the allowlisted generator input, without loading results."""
     dev = _decode(Development, data)
     i, cat = dev.input, dev.catalog
@@ -193,6 +193,31 @@ def development(data: dict) -> Development:
     return dev
 
 
+def _canonical(value):
+    """Use one representation for integral JSON numbers including signed zero."""
+    if isinstance(value, float) and value.is_integer():
+        return int(value)
+    if isinstance(value, list):
+        return [_canonical(x) for x in value]
+    if isinstance(value, dict):
+        return {k: _canonical(v) for k, v in value.items()}
+    return value
+
+
+# Approved synthetic source content. Only the validated development seed varies.
+# Real input manifests require a separately reviewed version under #147/#158.
+_SOURCE = '7f2021c75e9efa5a8f05372cefa02a6c6f75dce6f31c002c64c2a5e8851e1dfe'
+
+
+def development(data: dict) -> Development:
+    dev = _inputs(data)
+    source = to_jsonable(dev)
+    del source["input"]["seed"]
+    if content_hash(_canonical(source)) != _SOURCE:
+        raise ValueError("unapproved development content")
+    return dev
+
+
 def _ids(values):
     if any(not re.fullmatch(r"[a-z][a-z0-9_.-]{0,63}", v) for v in values):
         raise ValueError("invalid identifier")
@@ -201,7 +226,7 @@ def _ids(values):
 def validate(data: dict) -> Run:
     """Decode and check a complete synthetic handoff before hashing or use."""
     run = _decode(Run, data)
-    development({"input": data["input"], "catalog": data["catalog"]})
+    _inputs({"input": data["input"], "catalog": data["catalog"]})
     i, c, d = run.input, run.candidate, run.deficits
     t, o, f, r = run.timeline, run.outcome, run.frontier, run.report
     downstream = (c, d, t, o, f, r)
@@ -270,4 +295,4 @@ def validate(data: dict) -> Run:
 
 
 def digest(data: dict) -> str:
-    return content_hash(to_jsonable(validate(data)))
+    return content_hash(_canonical(to_jsonable(validate(data))))

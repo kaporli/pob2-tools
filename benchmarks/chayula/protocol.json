@@ -59,9 +59,10 @@
     }
   },
   "units": {
-    "cost": "exalted_orb_equivalent",
-    "dps": "damage_per_second",
-    "clear_time": "seconds"
+    "cost": "exalted",
+    "dps": "dps",
+    "clear_time": "seconds",
+    "timeline": "ms"
   },
   "rounding": {
     "mode": "half_even",

@@ -30,7 +30,7 @@ every route and survival through both boss windows or an earlier kill on each se
 2. Keep candidates with median stationary DPS >= 0.90 × T.
 3. Order by median clear time, p90 clear time, spend and canonical ID, ascending.
 
-Use one result per scenario seed, arithmetic midpoint median, nearest-rank p90
+Parse JSON fractions as decimals from their original text. Use one result per scenario seed, arithmetic midpoint median, nearest-rank p90
 and lexicographic canonical IDs. Compare unrounded decimal values, zero epsilon,
 inclusive thresholds and exact ties. Use half-even display rounding only, with
 precision from the settings. Missing metrics cannot win. Return no balanced pick
