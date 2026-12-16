@@ -1,39 +1,26 @@
 # pob2-tools
 
-Tooling that drives the **Path of Building 2** calculation engine headlessly to
-analyze and optimize Path of Exile 2 builds — with special focus on **minion /
-companion (summoner) DPS**, which the PoB UI does not surface in aggregate.
+A local Path of Exile 2 build optimizer in development. The aim is to find playable builds that clear maps quickly, handle bosses and fit an inventory and budget. A player should be able to see what each upgrade buys, what it costs and which mechanics could change the result.
 
-It is a **calculation & automation layer on top of PoB**. It does **not** fork
-or modify PoB — both packages here are external clients that load PoB's own
-patched LuaJIT (`runtime/lua51.dll`) through `ctypes` and call into its Lua.
+**[Project hub and scope review](https://github.com/kaporli/pob2-tools/issues/23)** · [Documentation](docs/README.md) · [Proposed mapping milestone](https://github.com/kaporli/pob2-tools/milestone/7) · [Setup](#setup)
 
-```
-┌─ pob2-optimizer  — exhaustive build-space search / optimization
-│    domain/  — validated records, canonical hashing, cache identity (P01)
-│    storage/ — SQLite repositories, immutable blobs, run bundles, task state
-│    schemas/v1/ — the JSON Schemas, generated from domain/records.py
-│    cli.py · engine_worker.py (one engine per worker process) · concentration.py
-│    policy.py · calibration.py · ladder.py · harvest.py · lua/opt_helpers.lua
-│    └── imports ▼
-├─ pob2-mcp        — the engine bridge + interfaces
-│    engine.py   → ctypes; loads PoB's runtime/lua51.dll, runs its Lua headless
-│    bootstrap.lua · server.py (MCP server) · trade.py (PoE2 trade API) · poe_api.py (GGG OAuth)
-│    └── drives, via POB2_ROOT ▼
-└─ external/PathOfBuilding-PoE2   — THIRD-PARTY, unmodified (git submodule)
-     the actual damage/defense engine + patched LuaJIT
-     © 2016 David Gowor, Path of Building Community license
-```
+## What works today
+
+The Windows bridge drives a separate Path of Building 2 checkout. The repository includes catalog and legality tools, offline tests, Flicker fixtures, bounded Dreamer comparisons and an Eclipse resource model. The Dreamer runner compares supplied alternatives. It cannot yet discover a complete optimal build from scratch. No gameplay validation or global optimum is claimed.
+
+| Question | Start here |
+|---|---|
+| Why optimize mapping and bossing separately? | [Product direction](docs/decisions/D09-mapping-first.md) |
+| What did the level 31 experiment miss? | [Dreamer's Wrath](docs/benchmarks/dreamers-wrath.md) and [passive search audit](docs/architecture/autonomous-search.md) |
+| What is the long-term role of PoB? | [Architecture](docs/architecture/autonomous-search.md) |
+| How are assumptions and verification handled? | [Model evidence](docs/decisions/D08-model-based-evidence.md) and [test manifest](tests/MANIFEST.md) |
 
 ## Packages
-
-Work tracking and historical deliveries are in the [GitHub delivery index](https://github.com/kaporli/pob2-tools/issues/23). Technical requirements remain in [the specifications](docs/specs/README.md).
-It includes project tasks, shared contracts, acceptance gates, and an engineering review process.
 
 | Package | What it is | Entry point |
 |---|---|---|
 | [`pob2-mcp`](pob2-mcp/) | ctypes bridge to PoB's headless engine, exposed as an MCP server; also a PoE2 trade client and GGG OAuth helper. | `pob2-mcp` |
-| [`pob2-optimizer`](pob2-optimizer/) | Search layer on top of the bridge: enumerates skills/supports/companions, scores single-target vs clear ("concentration" model), and ranks upgrades. | `pob2opt` |
+| [`pob2-optimizer`](pob2-optimizer/) | Catalog, legality checks, combat models, bounded comparison tools and the legacy phase runner. | `pob2opt` |
 
 ## Setup
 
@@ -42,7 +29,7 @@ Windows build; the ctypes bridge uses `os.add_dll_directory`).
 
 ```bash
 # clone with the PoB submodule
-git clone --recurse-submodules <this-repo-url>
+git clone --recurse-submodules https://github.com/kaporli/pob2-tools.git
 cd pob2-tools
 # or, if already cloned:  git submodule update --init
 
@@ -61,19 +48,14 @@ export POB2_ROOT="/path/to/PathOfBuilding-PoE2"   # must contain runtime/lua51.d
 ## Usage
 
 ```bash
-# run the optimizer over a build
+# legacy phase runner for an imported build
 pob2opt all --level 90 --out runs/mybuild --build "C:/…/Builds/My Build.xml"
 
 # run the MCP server (for use from an MCP client)
 pob2-mcp
 ```
 
-The trade client works anonymously for simple searches; weighted-sum ("weight2")
-searches are gated by GGG and need a session cookie:
-
-```bash
-export POESESSID="…"     # from your pathofexile.com session
-```
+Offline development needs no trade credentials. See [source capabilities](docs/decisions/D02-source-capabilities.md) before relying on live providers.
 
 ## Development
 
@@ -101,9 +83,6 @@ Engine tests skip with a reason when no PoB runtime is configured. **A skip is
 not a pass** — no gate that needs real engine behaviour may be accepted from a
 run where they skipped.
 
-## Notes
+## Data handling
 
-- No secrets are stored in-tree. GGG OAuth tokens (if you use `poe_api.py`) cache
-  to `~/.pob2-mcp/token.json`, outside this repo.
-- PoB is pinned as a submodule at a specific commit; bump it with
-  `git submodule update --remote external/PathOfBuilding-PoE2`.
+Keep local game files, account data, private build exports, trade responses and credentials outside commits. The default PoB submodule is pinned. Reproduce the Dreamer benchmark using its separate documented revision without changing that pin.

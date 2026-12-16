@@ -1,5 +1,7 @@
 # Scenarios and scoring
 
+> [D09](../decisions/D09-mapping-first.md) defines the mapping-first product direction. Existing Flicker objective, interface and evidence contracts below retain their versioned meaning.
+
 The optimizer must reward builds that can clear and boss with the same equipment. This document specifies ranking mechanics. The actual PoE 2 encounter data is selected and evidenced in P09, not invented here.
 
 ## Active objective in specification 1.1

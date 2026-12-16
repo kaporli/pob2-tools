@@ -1,5 +1,7 @@
 # System architecture
 
+> [D09](../decisions/D09-mapping-first.md) defines the mapping-first product direction. Existing Flicker objective, interface and evidence contracts below retain their versioned meaning.
+
 Use a local Python application with a coordinator process and isolated PoB worker processes. Keep the two existing packages. Avoid a rewrite of the Lua engine and avoid introducing a network service for internal calls.
 
 ## Data flow

@@ -1,5 +1,7 @@
 # Product requirements
 
+> [D09](../decisions/D09-mapping-first.md) defines the mapping-first product direction. Existing Flicker objective, interface and evidence contracts below retain their versioned meaning.
+
 Build a local tool that can spend hours searching PoE 2 configurations, return playable candidates strong in clearing and bossing, and explain exactly where its evidence is insufficient. Community builds supply examples and mechanics claims. They do not define the maximum possible performance.
 
 Specification 1.1, 2026-10-17: the first target is **maximum sustained single-target Flicker Strike DPS** under [D07](../decisions/D07-flicker-strike-objective.md). This replaces the Huntress-first scope and balanced-winner default. Clearing/bossing capability, survival and resource gates remain. See [GitHub Issues](https://github.com/kaporli/pob2-tools/issues/23) for implementation status.
