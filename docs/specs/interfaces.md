@@ -66,3 +66,5 @@ HTTP acquisition uses 10-second connection and 30-second read timeouts, size lim
 For compressed build codes, cap expanded payload at 20 MiB and reject malformed encoding or unsafe XML constructs. Follow only approved provider/link hosts; local imports remain possible. Never execute scripts, Lua or shell text contained in a guide or imported record.
 
 Engine evaluation default timeout is 120 seconds per detailed scenario and 30 seconds per screen, configurable and recorded. P00 measurement may justify revised defaults through review. Long provider waits and individual evaluation timeouts must not freeze coordinator cancellation or progress reporting.
+
+The [CH-00 handoff map](chayula-handoffs.md) defines the synthetic offline transport and comparison protocol for #145.

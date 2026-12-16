@@ -1,0 +1,209 @@
+{
+  "protocol_id": "chayula-compare-v1",
+  "issue": 146,
+  "spec": "docs/specs/chayula-protocol.md",
+  "status": "frozen",
+  "parents": {
+    "A": {
+      "source": "saved level 31 build",
+      "level": 31,
+      "regular_passives": 38,
+      "spend_cap_exalted": 0,
+      "owned_options": []
+    },
+    "B": {
+      "extends": "A",
+      "level": 31,
+      "regular_passives": 38,
+      "spend_cap_exalted": 5,
+      "owned_options": [
+        {
+          "item": "Enfolding Dawn",
+          "spirit": 100,
+          "cost": 0
+        }
+      ]
+    }
+  },
+  "access_check": {
+    "required_before_any_run": true,
+    "scope": [
+      "skills",
+      "supports",
+      "items",
+      "passive_nodes",
+      "quest_rewards",
+      "ascendancy"
+    ],
+    "on_fail": "inconclusive"
+  },
+  "encounter": {
+    "route": {
+      "kind": "continuous_pack_route",
+      "packs": 10,
+      "all_routes_must_complete": true
+    },
+    "bosses": [
+      {
+        "id": "stationary",
+        "movement": "none"
+      },
+      {
+        "id": "moving",
+        "movement": "scripted"
+      }
+    ],
+    "survival": {
+      "routes": "all_completed",
+      "bosses": "survived_or_killed_early"
+    }
+  },
+  "units": {
+    "cost": "exalted",
+    "dps": "dps",
+    "clear_time": "seconds",
+    "timeline": "ms"
+  },
+  "rounding": {
+    "mode": "half_even",
+    "dps_decimals": 0,
+    "clear_time_decimals": 3,
+    "p90_decimals": 3,
+    "cost_decimals": 3,
+    "ratio_decimals": 4,
+    "compare_on": "unrounded",
+    "absolute_tolerance": 0,
+    "relative_tolerance": 0
+  },
+  "ranking": {
+    "balanced": {
+      "eligibility": [
+        "legal",
+        "route_survival",
+        "boss_survival_or_early_kill",
+        "supported"
+      ],
+      "dps_window_fraction": 0.1,
+      "dps_basis": "top_eligible_stationary_dps",
+      "order": [
+        "median_clear_time_asc",
+        "p90_clear_time_asc",
+        "cost_asc",
+        "stable_id_asc"
+      ]
+    },
+    "unrestricted": {
+      "leaders": [
+        "stationary_dps",
+        "median_clear_time"
+      ],
+      "keeps": [
+        "legal",
+        "supported",
+        "case_budget"
+      ],
+      "requires_balanced_eligibility": false
+    }
+  },
+  "tiny_oracle": {
+    "scope": [
+      "shared_paths",
+      "conditional_links",
+      "enabling_gear"
+    ],
+    "bounded": true,
+    "seeds": [
+      11,
+      23,
+      47
+    ],
+    "per_seed": {
+      "frontier_id_recall_min": 0.9,
+      "extreme_abs_reference_regret_max_fraction": 0.05,
+      "reference_zero": "exact_zero_required",
+      "empty_result": "fail"
+    },
+    "extremes": [
+      "max_stationary_dps",
+      "min_median_clear_time"
+    ],
+    "budget": {
+      "max_expansions": 10000,
+      "max_seconds": 60
+    },
+    "exact": {
+      "legal_id_match": "exact_100_percent",
+      "ties": "exact",
+      "frontier_illegal_count": 0,
+      "all_frontier_ids": true,
+      "illegal_outputs": 0
+    }
+  },
+  "full": {
+    "seeds": [
+      11,
+      23,
+      47
+    ],
+    "budget": {
+      "max_expansions": 100000,
+      "max_seconds": 1800,
+      "basis": "best_observed",
+      "per": "method_seed_case"
+    }
+  },
+  "methods": [
+    "imported",
+    "greedy",
+    "hand_built",
+    "search"
+  ],
+  "tuning": {
+    "equal_budget_per_method": true,
+    "budget": {
+      "max_expansions": 10000,
+      "max_seconds": 60
+    },
+    "data": "development_only",
+    "separate_from": "#143"
+  },
+  "splits": {
+    "development": {
+      "geometry": "dev_set",
+      "seeds": [
+        11,
+        23,
+        47
+      ]
+    },
+    "sealed": {
+      "geometry": "sealed_set",
+      "disjoint_from_development": [
+        "geometry",
+        "seeds"
+      ],
+      "seeds_visibility": "private",
+      "seed_commitment": "sha256_hash_published_before_tuning",
+      "seed_count": 10
+    },
+    "retuning_after_sealed_run": false
+  },
+  "blind_audit": {
+    "applies_to": [
+      "A",
+      "B"
+    ],
+    "pass": {
+      "median_clear_gain_min": 0.01,
+      "imported_stationary_dps_min_fraction": 0.9,
+      "alt_pass_if_import_fails_route": "full_route_completion"
+    },
+    "illegal_import": "preregistered_minimal_repair",
+    "missing_comparator": "inconclusive"
+  },
+  "freeze": {
+    "independent_lead_review": true,
+    "frozen_fields": "all",
+    "post_freeze_change": "new_protocol_id"
+  }
+}
