@@ -14,6 +14,41 @@ from collections.abc import Iterator, Mapping
 
 NODE_VALUE = 5
 STAT_KEYS = ("Str", "Dex", "Int", "ReqStr", "ReqDex", "ReqInt")
+ATTRS = {"Dex": "Dexterity", "Int": "Intelligence", "Str": "Strength"}
+
+
+def reassign(stats, nodes):
+    """Find a minimum-edit assignment of interchangeable +5 nodes, in any direction.
+
+    Apply only to the assembled build. PoB must recheck the result for non-additive
+    attribute modifiers. Return None if the additive model cannot cover the deficit.
+    """
+    donors, needs = [], []
+    for key, name in ATTRS.items():
+        surplus = stats[key] - stats["Req" + key]
+        if surplus < 0:
+            needs.extend([name] * _nodes_for(-surplus))
+        else:
+            candidates = sorted(n for n, attr in nodes.items() if attr == name)
+            donors.extend(candidates[:surplus // NODE_VALUE])
+    return dict(zip(donors, needs)) if len(donors) >= len(needs) else None
+
+
+def item_pools(items):
+    """Allow owned alternatives, distinct rolls and prices in one currency unit."""
+    pools, raws = {}, {}
+    for slot, candidates in items.items():
+        pool = pools[slot] = {"owned": 0}
+        for entry in candidates:
+            spec = {"raw": entry} if isinstance(entry, str) else entry
+            raw = spec["raw"]
+            name = spec.get("id", raw.splitlines()[1])
+            if name in pool:
+                raise ValueError(f"Duplicate candidate name in {slot}: {name}")
+            pool[name] = spec.get("cost", 1)
+            raws[slot, name] = raw
+    _validate_pools(pools)
+    return pools, raws
 
 
 def _check_int(name: str, value: object) -> int:

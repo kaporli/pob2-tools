@@ -1,7 +1,7 @@
 """Offline checks for the Dreamer's Wrath diagnostic."""
 import pytest
 
-from dreamers_wrath import HERALD, group_for, sensitivity, with_skills
+from dreamers_wrath import HERALD, group_for, sensitivity, with_skills, expand_panels
 
 
 def group(enabled=True, linked=False):
@@ -50,3 +50,16 @@ def test_skill_profile_preserves_gear_tree_and_configuration():
     assert result.find("Skills").get("id") == "new"
     with pytest.raises(ValueError):
         with_skills(xml, "<Items/>")
+
+
+def test_optional_reservations_try_all_subsets_and_keep_other_links():
+    xml = """<PoB><Skills activeSkillSet="1"><SkillSet id="1">
+        <Skill><Gem nameSpec="Attrition"/></Skill>
+        <Skill><Gem nameSpec="Withering Presence"/><Gem nameSpec="Clarity II"/></Skill>
+    </SkillSet></Skills></PoB>"""
+    variants = expand_panels(xml, {"source": None}, ["Attrition", "Clarity II"])
+    assert len(variants) == 4
+    both = variants["source without Attrition, Clarity II"]
+    assert "Withering Presence" in both and "Attrition" not in both and "Clarity II" not in both
+    with pytest.raises(ValueError):
+        expand_panels(xml, {"source": None}, ["unknown"])

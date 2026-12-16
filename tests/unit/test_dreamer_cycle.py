@@ -36,6 +36,23 @@ def test_pop_inside_horizon_counts():
     assert r["remaining_decay"] == 0.0
 
 
+def test_attrition_ramps_at_impact_and_stops_at_cap():
+    # Impacts at 2, 4 and 6 seconds.
+    r = run(seconds=6.01, attrition_cap=2)
+    assert r["damage"] == pytest.approx(60 * (1.01 + 1.02 + 1.02))
+
+
+def test_manual_curse_consumes_time_mana_and_preserves_stacks():
+    curse = {"ManaCost": 60, "Time": 0.5, "Duration": 3.5}
+    r = run(seconds=9, curse=curse, trace=True)
+    assert [e["t"] for e in r["trace"] if e["event"] == "curse"] == [1.5]
+    assert [e["t"] for e in r["trace"] if e["event"] == "pop"] == [2.5, 4.5]
+    assert r["remaining_decay"] == 20
+    assert r["damage"] == 120
+    with pytest.raises(ValueError):
+        run(curse={**curse, "Duration": 1})
+
+
 def test_hit_chance_and_contacts_scale_decay():
     r = run(hit_chance=0.5, contacts=3.0, decay_per_hit=2.0, damage_per_decay=1.0)
     assert r["damage"] == pytest.approx(6.0)  # 2 attacks x 3 expected Decay

@@ -6,7 +6,7 @@ import itertools
 
 import pytest
 
-from pob2opt.combat.dreamer_search import combinations, repairs
+from pob2opt.combat.dreamer_search import combinations, repairs, reassign, item_pools
 
 
 def stats(s=0, d=0, i=0, rs=0, rd=0, ri=0):
@@ -26,6 +26,27 @@ def brute_minimal(st, flexible):
 
 def test_met_requirements_give_zero_move():
     assert repairs(stats(100, 100, 100, 100, 100, 100), 0) == [(0, 0)]
+
+
+def test_reassign_after_enabler_is_equipped():
+    nodes = {i: "Dexterity" for i in range(5)}
+    assert reassign(stats(12, 60, 46, 32, 32, 57), nodes) is None
+    assert reassign(stats(29, 60, 46, 32, 32, 57), nodes) == {
+        0: "Intelligence", 1: "Intelligence", 2: "Intelligence", 3: "Strength"}
+    assert reassign(stats(44, 54, 61, 32, 32, 57), nodes) == {}
+    assert reassign(stats(40, 20, 45, 35, 30, 40),
+                    {3: "Intelligence", 7: "Strength"}) == {3: "Dexterity", 7: "Dexterity"}
+
+
+def test_owned_alternatives_and_different_prices_for_same_unique():
+    raw = "Rarity: Unique\nEnfolding Dawn\nPilgrim Vestments"
+    pools, raws = item_pools({"Body Armour": [{"raw": raw, "cost": 0},
+                                             {"raw": raw, "cost": 4, "id": "other roll"}]})
+    assert raws["Body Armour", "other roll"] == raw
+    assert len(list(combinations(pools, 0))) == 2
+    assert len(list(combinations(pools, 4))) == 3
+    with pytest.raises(ValueError):
+        item_pools({"Body Armour": [raw, raw]})
 
 
 def test_rounds_shortfall_up_to_whole_nodes():

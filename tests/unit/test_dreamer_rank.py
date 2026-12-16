@@ -1,7 +1,7 @@
 """Offline regression for the level-31 benchmark, using only scalar observations."""
 import pytest
 
-from pob2opt.combat.dreamer_rank import compare, evaluate
+from pob2opt.combat.dreamer_rank import compare, evaluate, dependencies, unlocks
 
 
 def candidate(name, hit, damage, mana, regen, life):
@@ -28,6 +28,30 @@ def test_unresolved_rows_never_score():
         assert not compare([invalid])
         with pytest.raises(ValueError):
             evaluate(invalid, 1, 5, 2)
+
+
+def test_two_alternative_enablers_and_zero_cost_owned_gear():
+    base = candidate("Rondel", 90, 8, 221, 14, 238)
+    base.update(cost=1, items={"Body Armour": "Dawn", "Amulet": "Rondel"})
+    base["stats"].update(Str=12, ReqStr=32, Int=46, ReqInt=57)
+    def repaired(**items):
+        return dict(base, items={**base["items"], **items}, cost=1 + len(items),
+                    stats={**base["stats"], "Str": 34, "Int": 61})
+    rows = [dict(base, changes=None, unmet=["Str", "Int"]), repaired(Belt="mana"),
+            repaired(Boots="Wondertrap"), dict(repaired(Belt="mana", Boots="Wondertrap"),
+                                              chaos_per_decay=9)]
+    assert compare(rows, budget=1) == []
+    assert len(compare(rows, budget=2)) == 2
+    rank = compare(rows, budget=3)
+    assert rank[0]["index"] == 3
+    single = dependencies(rows, rows[3])
+    assert single["Belt"]["feasible"] and single["Boots"]["feasible"]
+    assert not single["Amulet"]["tested"]
+    fix, = unlocks(rows, rank)
+    assert fix["shortfalls"] == {"Str": 20, "Int": 11}
+    assert fix["total_cost"] == 2
+    assert [r["add"] for r in fix["cheapest_completions"]] == [
+        {"Belt": "mana"}, {"Boots": "Wondertrap"}]
 
 
 def test_trace_recovers_winning_damage():

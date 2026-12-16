@@ -20,7 +20,7 @@ from .events import DECIDE, IMPACT, US_PER_S, EventLoop, to_us
 from .mana import ManaState
 from .values import FlaskValues
 
-ATTACK, POP = "attack", "pop"
+ATTACK, POP, CURSE = "attack", "pop", "curse"
 
 
 def _check(name: str, value, *, positive: bool = False) -> float:
@@ -35,7 +35,10 @@ def _check(name: str, value, *, positive: bool = False) -> float:
 def simulate(*, attack_rate: float, hit_chance: float, contacts: float, decay_per_hit: float,
              damage_per_decay: float, mana: float, regen: float, attack_cost: float,
              pop_seconds: float, pop_cost: float, attacks_per_pop: int, seconds: float,
-             trace: bool = False, flask: FlaskValues | None = None) -> dict:
+             trace: bool = False, flask: FlaskValues | None = None,
+             curse=None, attrition_cap=0) -> dict:
+    """Keep manual Despair up for detonations and ramp Attrition in continuous presence."""
+    attrition_cap = _check("attrition_cap", attrition_cap)
     attack_rate = _check("attack_rate", attack_rate, positive=True)
     hit_chance = _check("hit_chance", hit_chance)
     if hit_chance > 1:
@@ -53,6 +56,12 @@ def simulate(*, attack_rate: float, hit_chance: float, contacts: float, decay_pe
         raise ValueError("attacks_per_pop must be an int >= 1, got %r" % (attacks_per_pop,))
 
     durations = {ATTACK: to_us(1.0 / attack_rate), POP: to_us(pop_seconds)}
+    if curse:
+        costs[CURSE] = _check("curse cost", curse["ManaCost"])
+        durations[CURSE] = to_us(_check("curse time", curse["Time"], positive=True))
+        curse_duration = to_us(_check("curse duration", curse["Duration"], positive=True))
+        if curse_duration <= durations[POP]:
+            raise ValueError("Curse would expire before detonation")
     for kind, us in durations.items():
         if us <= 0:
             raise ValueError("%s takes no time at microsecond resolution: no progress" % kind)
@@ -64,6 +73,7 @@ def simulate(*, attack_rate: float, hit_chance: float, contacts: float, decay_pe
     loop = EventLoop(limit)
     pool_state = ManaState.start(pool, regen, flask)
     state = {"decay": 0.0, "damage": 0.0, "attacks": 0, "pops": 0, "wait_us": 0, "in_cycle": 0}
+    state["curse_end"] = 0
     log: list[dict] = []
 
     def note(kind: str, **data) -> None:
@@ -74,6 +84,8 @@ def simulate(*, attack_rate: float, hit_chance: float, contacts: float, decay_pe
         t = loop.now_us
         pool_state.advance(t)
         kind = ATTACK if state["in_cycle"] < attacks_per_pop else POP
+        if curse and kind == POP and t + durations[POP] >= state["curse_end"]:
+            kind = CURSE
         cost = costs[kind]
         if pool_state.maybe_flask(cost):
             note("flask", charges=pool_state.charges)
@@ -92,20 +104,25 @@ def simulate(*, attack_rate: float, hit_chance: float, contacts: float, decay_pe
             loop.schedule(t + wait, DECIDE, "decide")
             return
         pool_state.pay(cost)
-        state["in_cycle"] = 0 if kind == POP else state["in_cycle"] + 1
+        if kind != CURSE:
+            state["in_cycle"] = 0 if kind == POP else state["in_cycle"] + 1
         note("start", action=kind, mana=pool_state.mana)
         loop.schedule(t + durations[kind], IMPACT, kind)
 
     def impact(kind: str) -> None:
         if loop.now_us >= limit:
             return  # Impacts at or after the horizon do not count.
-        if kind == ATTACK:
+        if kind == CURSE:
+            state["curse_end"] = loop.now_us + curse_duration
+            note("curse", expires=state["curse_end"] / US_PER_S)
+        elif kind == ATTACK:
             state["attacks"] += 1
             state["decay"] = _check("accumulated Decay", state["decay"] + decay_per_attack)
             note("attack", decay=state["decay"])
         else:
             state["pops"] += 1
             hit = state["decay"] * damage_per_decay
+            hit *= 1 + min(attrition_cap, loop.now_us // (2 * US_PER_S)) / 100
             state["damage"] = _check("total damage", state["damage"] + hit)
             note("pop", consumed=state["decay"], damage=hit)
             state["decay"] = 0.0

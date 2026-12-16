@@ -10,7 +10,8 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / name) for name in ("pob2-mcp", "pob2-optimizer")]
-from pob2opt.combat.dreamer_rank import compare, evaluate
+from pob2opt.combat.dreamer_rank import compare, dependencies, evaluate, unlocks
+from pob2opt.combat.dreamer_search import item_pools
 from dreamers_wrath import BLADES, group_for, measure, prepare, select, with_skills
 
 
@@ -22,9 +23,8 @@ def export(report, row, xml):
     if "panels" not in report:
         raise ValueError("Recapture with Spirit and support validation before exporting")
     xml = with_skills(xml, report["panels"][row["profile"]])
-    gear = {}
-    for slot, name in row["items"].items():
-        gear[slot], = [raw for raw in report["candidates"][slot] if raw.splitlines()[1] == name]
+    _, raws = item_pools(report["candidates"])
+    gear = {slot: raws[slot, name] for slot, name in row["items"].items()}
     with Pob2Engine() as engine:
         engine.eval_lua("print = function() end")
         changes = prepare(engine, xml, row["route"], gear)
@@ -71,6 +71,7 @@ def main():
     row = rows[best["index"]]
     trace = evaluate(row, args.contacts, args.seconds, best["attacks_per_pop"], trace=True, use_flask=args.use_flask)
     result = dict(objective=None, diagnostic_only=True, scenario=scenario,
+                  revert_one_slot=dependencies(rows, row), unlocks=unlocks(rows, ranking),
                   xml_sha256=report["xml_sha256"], ranking=ranking, winner=row, replay=trace)
     if args.export:
         target = args.export.resolve()
