@@ -1,0 +1,23 @@
+{
+  "version": "chayula.scenario/1",
+  "id": "trace_rare_solo",
+  "kind": "trace",
+  "split": "development",
+  "units": {"length": "m", "speed": "m/s", "time": "ms", "life": "hp", "damage": "hp", "res": ["physical", "fire", "cold", "lightning", "chaos"], "res_unit": "pct"},
+  "seeds": [11, 23, 47],
+  "start": {"pos": [0, 0], "life": 1000, "mana": 100, "state": "idle"},
+  "actions": {"walk": {}, "attack": {}},
+  "packs": [
+    {"id": "p1", "kind": "rare_solo", "pos": [30, 0], "offsets": [[0, 0]],
+     "members": null,
+     "leader": {"life": 3000, "res": [30, 20, 20, 20, 10], "hit": {"damage": 80, "interval_ms": 2500, "type": "chaos"}},
+     "trigger": {"type": "proximity", "radius": 10}, "move": null}
+  ],
+  "obstacles": [],
+  "finish": {"pos": [60, 0], "radius": 0},
+  "required": ["p1"],
+  "completion": "clear_route",
+  "timeout_ms": 60000,
+  "stall_ms": 30000,
+  "jitter_ms": 0
+}

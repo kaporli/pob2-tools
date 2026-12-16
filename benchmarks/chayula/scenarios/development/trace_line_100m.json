@@ -1,0 +1,18 @@
+{
+  "version": "chayula.scenario/1",
+  "id": "trace_line_100m",
+  "kind": "trace",
+  "split": "development",
+  "units": {"length": "m", "speed": "m/s", "time": "ms", "life": "hp", "damage": "hp", "res": ["physical", "fire", "cold", "lightning", "chaos"], "res_unit": "pct"},
+  "seeds": [11, 23, 47],
+  "start": {"pos": [0, 0], "life": 1000, "mana": 100, "state": "idle"},
+  "actions": {"walk": {}},
+  "packs": [],
+  "obstacles": [],
+  "finish": {"pos": [100, 0], "radius": 0},
+  "required": [],
+  "completion": "clear_route",
+  "timeout_ms": 60000,
+  "stall_ms": 30000,
+  "jitter_ms": 0
+}
