@@ -25,7 +25,12 @@ export function decayProjection(tables) {
   };
 
   const GameConstants = pick('GameConstants', decaySelect.GameConstants);
-  const BuffDefinitions = pick('BuffDefinitions', decaySelect.BuffDefinitions).map((b) => {
+  const resourceStat = id => /^(?:current_decay$|(?:base_)?decay_(?:gained|lost|inflicted|to_consume|to_inflict)_|trigger_herald_of_chayula_)/.test(id);
+  const BuffDefinitions = pick('BuffDefinitions', (b) => {
+    const id = String(b.Id ?? '');
+    if (id === 'herald_of_chayula') return true;
+    return decaySelect.BuffDefinitions(b) || statIds(b.Stats, id).some(resourceStat);
+  }).map((b) => {
     return { ...b, StatsIds: statIds(b.Stats, b.Id) };
   });
 

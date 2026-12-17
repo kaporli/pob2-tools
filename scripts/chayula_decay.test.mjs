@@ -139,3 +139,17 @@ test('combo indices and resolved values retain source positions', () => {
   assert.equal(parts[1].row, 1);
   assert.deepEqual(d.effects.HeraldOfChayulaPlayer.statSets[0].levels[0].FloatStatIds, ['s2']);
 });
+
+test('buff links reveal hit and depletion stats without matching unrelated timers', () => {
+  const t = decayTables();
+  t.Stats.push({Id: 'base_decay_lost_per_minute'}, {Id: 'rage_decay_delay_active'},
+    {Id: 'base_decay_inflicted_on_hit_with_non_herald_attacks'},
+    {Id: 'trigger_herald_of_chayula_explosion_with_skill_instance_id_on_killing_blow'});
+  t.BuffDefinitions.push({Id: 'source', Stats: [3]}, {Id: 'timer', Stats: [4]},
+    {Id: 'herald_of_chayula', Stats: [5, 6]}, {Id: 'another', Stats: [5]});
+  const buffs = decayProjection(t).BuffDefinitions;
+  assert.deepEqual(buffs.map(b => b.row), [0, 2, 4, 5]);
+  assert.deepEqual(buffs[2].StatsIds, [t.Stats[5].Id, t.Stats[6].Id]);
+  t.BuffDefinitions[2].Stats.push(999);
+  assert.throws(() => decayProjection(t), /bad stat index 999/);
+});

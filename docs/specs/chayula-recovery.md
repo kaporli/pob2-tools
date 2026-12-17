@@ -16,7 +16,7 @@ python -m pytest -q tests/unit/test_chayula_cadence.py
 ```
 
 Two extractions matched SHA-256
-`a8b2506e7c642502903b41017921b136793393802a136fa590cb94ff0c691511`.
+`5feb50de5b613db7b2966721882ec426e69355f09bc18ed4668de48db851f475`.
 Screen SHA-256 on Windows was
 `d35f03feb4ab36f22f300b5ce299458f6b3cb65a657a8d19ea7a1add6b12352f`.
 The capture includes bundle, DAT and schema digests. The normal client refresh
@@ -45,6 +45,23 @@ Compare against src/Data/Skills/other.lua in the experimental revision.
   The experimental PoB src/Modules/CalcPerform.lua lines 212–315 models
   per-second effects. ConfigOptions.lua line 1774 explicitly leaves the
   Herald contribution to manual input. It cannot validate our hit count.
+
+## Linked buffs (#194)
+
+Resolve BuffDefinitions.Stats against Stats.Id before interpreting names.
+The first reader matched six names. Following linked stats adds three rows
+and leaves the attack screen byte-identical. Inspect decay.BuffDefinitions.
+
+* Row 3360 herald_of_chayula links stat 27653 for Decay on non-Herald attack
+  hits and 28126 for the explosion trigger with a skill instance on a killing
+  blow. These are separate fields. They establish neither per-strike callbacks
+  nor whether the killing hit adds Decay before consumption.
+* Rows 1161 soulrend and 3011 blight_degen reference 27468 for Decay lost
+  per minute. Neither the Herald nor the tracker has that reference. Applying
+  this rate universally as natural expiry would be unjustified.
+* Legacy name matches and unrelated GameConstants remain raw leads only.
+  Reject broken foreign keys. Keep transfer, stacking, lifetime and event
+  order unresolved.
 
 ## Which uncertainty can change the choice?
 
@@ -76,9 +93,15 @@ recipient choice and the order of consumption, transfer and death.
 ## Offline REA feasibility
 
 [REA Windows provider](https://github.com/morluto/rea/blob/66c9d5a0e93385a1e6d436e5aa4b76bf5370dc1c/docs/providers/windows-ghidra-p0.md)
-was assessed separately. No rea or analyzeHeadless on PATH. The pinned
+was assessed separately. The pinned
 DAT Node 22.16.0 falls outside rea-agents 7.2.0 engine requirements.
-No provider execution claimed. A read-only local string count on
+A separate local Node 24.22.1 environment with REA 7.2.0, Ghidra 12.2
+and Temurin 25.0.5.1 passed the scoped provider health check. Offline
+string search timed out during import after 330 seconds, then exhausted
+the default 2 GiB Java heap with a longer deadline. A 5 GiB reduced
+analysis failed at the Ghidra database checkpoint with one locked buffer.
+The bridge returned no search result. This says nothing about whether
+the code implements the mechanic. A separate read-only local string count on
 PathOfExileSteam.exe SHA-256
 `56da1c396ec47d498d51139d908df72316128c760c0da226f691973699c3d679`
 found one UTF-16LE DecayTracker and two decay_tracker occurrences.
