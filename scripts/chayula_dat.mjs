@@ -45,7 +45,8 @@ async function unpack(name) {
   files[name] = sha(data)
   return data
 }
-const decay = process.argv[4] === '--decay'
+const order = process.argv[4] === '--order'
+const decay = order || process.argv[4] === '--decay'
 const select = decay ? {
   KeywordPopups: ['Id','Term','Definition'],
   GameConstants: ['Id','Value','Divisor'],
@@ -76,6 +77,7 @@ const select = decay ? {
   Mods: ['Id','Level','Domain','GrantedEffectsPerLevel',
          ...Array.from({length:8}, (_, i) => ['Stat'+(i+1),'Stat'+(i+1)+'Value']).flat()]
 }
+if (order) select.ActiveSkills.push('Id', 'Description')
 for (const [name, keys] of Object.entries(select)) {
   const data = await unpack('Data/Balance/' + name + '.datc64')
   const dat = readDatFile('.datc64', data)
@@ -93,7 +95,8 @@ for (const [name, keys] of Object.entries(select)) {
 }
 if (decay) {
   const {decayProjection, attackPool} = await import('./chayula_decay.mjs')
-  process.stdout.write(JSON.stringify({bundles, files, schema_hash:sha(schemaBytes),
+  const evidence = order ? (await import('./chayula_order.mjs')).orderEvidence(tables) : undefined
+  process.stdout.write(JSON.stringify({bundles, files, schema_hash:sha(schemaBytes), evidence,
     decay:decayProjection(tables), attacks:attackPool(tables)}))
 } else {
   const graph = tables.PassiveSkillTrees.find(r => r.Id === 'Default').PassiveSkillGraph + '.psg'

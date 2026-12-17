@@ -6,6 +6,7 @@ import pytest
 from pob2opt.chayula.chains import (MAX_TARGETS, ChainError, Ev, Target,
                                     alternatives, run)
 from pob2opt.chayula.contact import Stack
+from pob2opt.chayula.hit_order import all_orders, traces
 from pob2opt.chayula.rules import ORDERS
 
 F = Fraction
@@ -223,3 +224,88 @@ def test_corrupt_transfer_cannot_create_extra_decay(monkeypatch):
                         lambda *args: {"stored_final": 0, "per_survivor": 101})
     with pytest.raises(ChainError, match="inconsistent"):
         go([tg("A", 0, 0), tg("B", 1, 0)], [st("A", 100)], [kill("A")], ORDERS[0])
+
+
+def _blast_observation(tr, lethal=6):
+    ts = (tg("A", 0, 0, lethal), tg("B", 1, 0, 200))
+    ss = [st("A", 25, f"s{h}", at=h) for h in tr.applications]
+    ev = [Ev(t, "damage", "A", F(1)) for t in range(1, lethal + 1)]
+    r = go(ts, ss, ev, tr.order, transfer=F(1, 5), blast=F(1), blast_radius=10,
+           transfer_before_batch=tr.transfer_before_application)
+    assert [e.target for e in deaths(r)] == ["A"]
+    assert r.failure is None
+    outcome = dict(r.health)["B"], dict(r.stored)["B"]
+    assert outcome == (200 - tr.explosion, tr.received)
+    return outcome
+
+
+def test_lethal_six_all_eight_traces_distinct_through_run():
+    trs = traces((1, 1, 3, 1), lethal=6, amount=25)
+    assert len(trs) == 8
+    assert {tr.applications for tr in trs if tr.policy == "per_use"} == {
+        (1, 2, 3, 6), (1, 2, 3)}
+    assert {tr.applications for tr in trs if tr.policy == "per_hit"} == {
+        (1, 2, 3, 4, 5, 6), (1, 2, 3, 4, 5)}
+    outs = {(tr.policy, tr.include_lethal, tr.order): _blast_observation(tr) for tr in trs}
+    assert len(outs) == 8
+    assert len(set(outs.values())) == 8
+
+
+def test_lethal_five_has_fewer_distinguishable_outcomes():
+    five = traces((1, 1, 3, 1), lethal=5, amount=25)
+    assert len({_blast_observation(tr, 5) for tr in five}) == 6
+
+
+@pytest.mark.parametrize("lethal,expected", list(enumerate((3, 5, 5, 5, 7, 10), 1)))
+def test_all_hit_orders_including_split_reads(lethal, expected):
+    rows = all_orders((1, 1, 3, 1), lethal=lethal, amount=25)
+    assert len({_blast_observation(tr, lethal) for tr in rows}) == expected
+
+
+def test_transfer_before_batch_skips_same_tick_stacks():
+    ts = [tg("A", 0, 0), tg("B", 5, 0, 1000)]
+    ss = [st("A", 100, "s1"), st("A", 60, "s2", at=1)]
+    base = go(ts, ss, [kill("A")], ORDERS[0])
+    for r, moved in ((base, 80), (go(ts, ss, [kill("A")], ORDERS[0], transfer_before_batch=False), 80),
+                     (go(ts, ss, [kill("A")], ORDERS[0], transfer_before_batch=True), 50)):
+        (d,) = deaths(r)
+        assert (d.stored, d.moved, r.transferred) == (160, moved, moved)
+        assert dict(r.stored)["A"] == 0
+
+
+def test_transfer_before_batch_only_same_tick_stack_moves_nothing():
+    ts = [tg("A", 0, 0), tg("B", 5, 0, 1000)]
+    r = go(ts, [st("A", 100, at=1)], [kill("A")], ORDERS[0], transfer_before_batch=True)
+    (d,) = deaths(r)
+    assert (d.stored, d.moved, r.transferred) == (100, 0, 0)
+    assert dict(r.stored) == {"A": 0, "B": 0}
+
+
+def test_transfer_before_batch_preserves_per_stack_expiry():
+    ts = [tg("A", 0, 0), tg("B", 5, 0, 1000), tg("C", 8, 0, 1000)]
+    ss = [st("A", 100, "s1", exp=5), st("A", 60, "s2", at=1)]
+    live = go(ts, ss, [kill("A"), kill("B", 3)], ORDERS[0], transfer_before_batch=True)
+    gone = go(ts, ss, [kill("A"), kill("B", 6)], ORDERS[0], transfer_before_batch=True)
+    assert [(d.stored, d.moved) for d in deaths(live)][1] == (50, 25)
+    assert [(d.stored, d.moved) for d in deaths(gone)][1] == (0, 0)
+
+
+def test_transfer_before_batch_blast_death_transfers_same_tick_stack():
+    ts = [tg("A", 0, 0), tg("B", 5, 0), tg("C", 8, 0, 1000)]
+    ss = [st("A", 100, "s1"), st("A", 60, "s2", at=1)]
+    r = go(ts, ss, [kill("A")], ORDERS[0], blast=F(1), blast_radius=10, transfer_before_batch=True)
+    b = [d for d in deaths(r) if d.target == "B"]
+    assert len(b) == 1 and b[0].wave == 1
+    assert (b[0].other, b[0].moved) == ("C", 25)
+
+
+def test_split_order_ledger_and_invalid_pairing():
+    ts = [tg("A", 0, 0), tg("B", 1, 0, 200)]
+    ss = [st("A", 125), st("A", 25, "last", at=1)]
+    r = go(ts, ss, [kill("A")], ORDERS[0], transfer_before_batch=True,
+           transfer=F(1, 5), blast=1, blast_radius=1)
+    assert deaths(r)[0].steps == (("transfer", 125), ("apply", 150), ("consume", 0))
+    assert "transfer_before_batch" in r.flags
+    assert (dict(r.health)["B"], dict(r.stored)["B"]) == (50, 25)
+    with pytest.raises(ChainError):
+        go(ts, ss, [kill("A")], ORDERS[1], transfer_before_batch=True)
