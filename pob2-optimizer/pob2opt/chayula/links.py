@@ -103,11 +103,15 @@ class Entry:
     reasons: tuple = ()
     imported: Optional[bool] = None
     granting_instance_id: Optional[str] = None
+    socket_cost: int = 1
 
 
 @dataclass(frozen=True)
 class AvailabilityIndex:
     entries: tuple
+    # Active availability is independent of whether any support can link.
+    # Include zero-socket grantors and unsupported actives in the audit.
+    active: tuple = ()
 
     def _of(self, status: str) -> tuple:
         return tuple(e for e in self.entries if e.status == status)
@@ -253,5 +257,13 @@ def build_index(skills: Iterable[Skill], grants: Iterable[Grant],
                     granting_skill_id=via.skill_id if via else None,
                     effect_state=None if reasons or sup is None else effect_state(sup.effect),
                     reasons=tuple(reasons), imported=sup.imported if sup else None,
-                    granting_instance_id=grant.via if grant else None))
-    return AvailabilityIndex(tuple(entries))
+                    granting_instance_id=grant.via if grant else None,
+                    socket_cost=sup.socket_cost if sup else 1))
+    active = []
+    for skill in sorted(skills, key=lambda x: x.instance_id):
+        issue, blocked = _ancestry(skill, by_id, grant_map)
+        grant = grant_map.get(skill.grant_id)
+        if not issue and blocked and (patch is None or patch in blocked):
+            issue = PATCH_UNKNOWN if patch is None else PATCH_RESTRICTED
+        active.append((skill, grant.via if grant else None, issue))
+    return AvailabilityIndex(tuple(entries), tuple(active))
