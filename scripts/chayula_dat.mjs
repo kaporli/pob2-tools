@@ -45,7 +45,23 @@ async function unpack(name) {
   files[name] = sha(data)
   return data
 }
-const select = {
+const decay = process.argv[4] === '--decay'
+const select = decay ? {
+  KeywordPopups: ['Id','Term','Definition'],
+  GameConstants: ['Id','Value','Divisor'],
+  BuffDefinitions: ['Id','MergeMode','CancelOnDeath','Stats','BuffLimit','Implementation'],
+  Stats: ['Id'],
+  GrantedEffects: ['Id','IsSupport','ActiveSkill','StatSet','AdditionalStatSets'],
+  GrantedEffectsPerLevel: ['GrantedEffect','Level','Cooldown','AttackTime','AttackSpeedMultiplier','ActorLevel','CostAmounts'],
+  GrantedEffectStatSets: ['Id','ImplicitStats','ConstantStats','ConstantStatsValues'],
+  GrantedEffectStatSetsPerLevel: ['StatSet','GemLevel','AdditionalStats','AdditionalStatsValues','BaseResolvedValues','FloatStats','ActorLevel'],
+  ActiveSkills: ['ActiveSkillTypes','WeaponRequirements','IsManuallyCasted','IsGem'],
+  ActiveSkillWeaponRequirement: ['Id'],
+  ActiveSkillType: ['Id'],
+  SkillGems: ['GemEffects','ItemExperienceType','MinLevelReq'],
+  ItemExperiencePerLevel: ['ItemExperienceType','ItemCurrentLevel','Level'],
+  GemEffects: ['Id','GrantedEffect']
+} : {
   PassiveSkillTrees: ['Id','PassiveSkillGraph'],
   PassiveSkills: ['Id','PassiveSkillGraphId','Name','IsNotable','IsKeystone','IsJewelSocket',
                   'IsAscendancyStartingNode','Stats','Stat1Value','Stat2Value','Stat3Value','Stat4Value','Stat5Value','Stat6Value','Stat7Value','GrantedSkill'],
@@ -75,6 +91,12 @@ for (const [name, keys] of Object.entries(select)) {
   tables[name] = Array.from({length:dat.rowCount}, (_,i) =>
     Object.fromEntries(keys.map((k,j) => [k, cols[j][i]])))
 }
-const graph = tables.PassiveSkillTrees.find(r => r.Id === 'Default').PassiveSkillGraph + '.psg'
-const psg = Buffer.from(await unpack(graph)).toString('base64')
-process.stdout.write(JSON.stringify({bundles, files, tables, psg, schema_hash:sha(schemaBytes)}))
+if (decay) {
+  const {decayProjection, attackPool} = await import('./chayula_decay.mjs')
+  process.stdout.write(JSON.stringify({bundles, files, schema_hash:sha(schemaBytes),
+    decay:decayProjection(tables), attacks:attackPool(tables)}))
+} else {
+  const graph = tables.PassiveSkillTrees.find(r => r.Id === 'Default').PassiveSkillGraph + '.psg'
+  const psg = Buffer.from(await unpack(graph)).toString('base64')
+  process.stdout.write(JSON.stringify({bundles, files, tables, psg, schema_hash:sha(schemaBytes)}))
+}
