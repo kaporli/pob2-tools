@@ -1,0 +1,30 @@
+{
+  "patch": "synthetic-v1",
+  "problem": {
+    "trees": [{"id":"t0"},{"id":"t1","stats":{"attack.damage":-100,"dex":2}}],
+    "items": [
+      {"id":"i0","slot":"s0","attrs":{"dex":2,"attack.damage":-50}},
+      {"id":"i1","slot":"s1","requires":{"dex":2},"attrs":{"attack.damage":200,"dex":1},"cost":1}
+    ],
+    "weaponsets":[{"id":"w"}],
+    "loadouts":[{"id":"g0"},{"id":"g1","demands":{"dex":5}}],
+    "cap": 5
+  },
+  "kit": {
+    "specs":[
+      {"name":"attack","lock":500,"damage":1000,"reach":10,"duration":4000},
+      {"name":"pop","lock":500,"per_stack":110,"need":1,"reach":10},
+      {"name":"move","lock":500,"step":5},
+      {"name":"wait","lock":500},
+      {"name":"curse","lock":500,"duration":4000,"reach":10},
+      {"name":"buff","lock":500,"duration":4000},
+      {"name":"flask","lock":500,"uses":0}
+    ],
+    "mana_max":100,"max_stacks":10,"curse_pct":15
+  },
+  "links":{"g0":{},"g1":{"attack.damage":450}},
+  "rules":{"mitigation":70,"regen":80},
+  "policies":{"p0":{"pop_at":10,"prepare":[]},"p1":{"pop_at":6,"prepare":["curse"]}},
+  "anchors":["i0"],
+  "imported":{"tree":"t1","links":"g0","weapon":"w","items":["i1"],"policy":"p0"}
+}
