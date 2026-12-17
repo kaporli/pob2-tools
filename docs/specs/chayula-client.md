@@ -84,3 +84,17 @@ The diff digest is `101fd6a21225e62466794a002a8d524f61f5f9c16a7626452ef2aa6385e5
   paths. The live reader never assigns a patch based on version proximity.
   Any scoring consumer must use only the supported projection and still
   check mechanic coverage independently.
+
+## Synthetic checks
+
+Run the two test files above. All 43 cases passed locally.
+
+| Fixture or test | Expected and observed |
+|---|---|
+| test_steam_identity | Wrong app, directory, update state and missing build rejected |
+| test_pin_and_snapshot_guards | Wrong Node version, changed schema and changed build rejected |
+| test_dirty_runtime_rejected_and_closed | No rows read and adapter closed |
+| test_removed_edge_is_gap_on_both_fields | Two missing endpoint fields |
+| test_changed_value_is_a_field_level_conflict_and_quarantined | Changed field excluded from support |
+| test_renamed_identity_is_reported_not_merged | Identity suggestion only |
+| test_reconcile_rejects_drift_introduced_after_snapshot | Invalid schema rejected |

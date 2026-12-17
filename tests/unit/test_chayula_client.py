@@ -82,3 +82,70 @@ def test_untranslated_effect_is_a_gap():
     assert C.translated(["10% increased Attack Speed"]) == [["attack_speed_+%", 10]]
     assert C.translated(["10% increased Attack Speed", "unknown"]) is None
     assert C.translated(["+(3-8) to maximum Life"], True) == [["base_maximum_life", 3, 8]]
+
+
+@pytest.fixture
+def steam(tmp_path):
+    root = tmp_path / "common" / "Game"
+    (root / "Bundles2").mkdir(parents=True)
+    (root / "Bundles2/_.index.bin").touch()
+    (root / "PathOfExileSteam.exe").touch()
+    manifest = tmp_path / "appmanifest_2694490.acf"
+    manifest.write_text('"appid" "2694490" "installdir" "Game" "StateFlags" "4" "buildid" "123"')
+    assert C.installation(root) == "123"
+    return root, manifest
+
+
+@pytest.mark.parametrize("old,new", [("2694490", "1"), ("Game", "Other"), ('"4"', '"6"'),
+                                     ('"buildid"', '"other"')])
+def test_steam_identity(steam, old, new):
+    root, manifest = steam
+    manifest.write_text(manifest.read_text().replace(old, new))
+    with pytest.raises(ValueError, match="Steam"):
+        C.installation(root)
+
+
+@pytest.mark.parametrize("failure", ["expected node-win", "schema changed", "installation changed"])
+def test_pin_and_snapshot_guards(tmp_path, steam, monkeypatch, failure):
+    import json
+    from subprocess import CompletedProcess
+
+    root, manifest = steam
+    for name, version in (("node-win-x64", "22.16.0"), ("ooz-wasm", "2.0.0"),
+                          ("pathofexile-dat", "16.1.1"), ("pathofexile-dat-schema", "8.0.0")):
+        path = tmp_path / "node_modules" / name
+        path.mkdir(parents=True)
+        if failure.startswith("expected") and name == "node-win-x64":
+            version = "0"
+        (path / "package.json").write_text(json.dumps({"version": version}))
+    schema = tmp_path / "schema.json"
+    schema.write_bytes(b"{}")
+
+    def read(*args, **kwargs):
+        digest = C.document_hash(schema.read_bytes())
+        if failure == "schema changed":
+            schema.write_bytes(b"[]")
+        else:
+            manifest.write_text(manifest.read_text().replace("123", "124"))
+        return CompletedProcess([], 0, json.dumps({"schema_hash": digest}))
+
+    monkeypatch.setattr(C.subprocess, "run", read)
+    with pytest.raises(ValueError, match=failure):
+        C.extract(root, tmp_path, tmp_path)
+
+
+def test_dirty_runtime_rejected_and_closed(tmp_path, monkeypatch):
+    from unittest.mock import Mock
+    from pob2opt import evaluation
+    from pob2opt.catalog import reader
+
+    adapter = Mock()
+    monkeypatch.setattr(evaluation, "EngineAdapter", adapter)
+    monkeypatch.setattr(evaluation, "pob_worker_spec", Mock())
+    catalog = Mock()
+    catalog.return_value.describe.return_value = {"pob_dirty_hash": "dirty"}
+    monkeypatch.setattr(reader, "EngineCatalogReader", catalog)
+    with pytest.raises(ValueError, match="clean PoB"):
+        C.capture(tmp_path)
+    adapter.return_value.close.assert_called_once()
+    catalog.return_value.rows.assert_not_called()
