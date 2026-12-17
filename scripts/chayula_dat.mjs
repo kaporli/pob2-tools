@@ -1,0 +1,80 @@
+// Local-only DAT projection. Resolve the pinned runtime in the declared tools directory.
+import { readFile } from 'node:fs/promises'
+import { createHash } from 'node:crypto'
+import { createRequire } from 'node:module'
+import { resolve, sep } from 'node:path'
+import { pathToFileURL } from 'node:url'
+
+const [root, tools] = process.argv.slice(2)
+const sha = bytes => createHash('sha256').update(bytes).digest('hex')
+const schemaBytes = await readFile(resolve(tools, 'schema.json'))
+if (sha(schemaBytes) !== 'b7b9b258b4eab7631890c5d75814ca0b4b25aaea7470f6549ee0fbad80e0006c')
+  throw Error('unapproved DAT schema digest')
+const schema = JSON.parse(schemaBytes)
+const req = createRequire(resolve(tools, 'package.json'))
+const lib = name => import(pathToFileURL(req.resolve('pathofexile-dat/' + name + '.js')))
+const { FileLoader } = await lib('bundles')
+const { getHeaderLength, readDatFile, readColumn } = await lib('dat')
+const dir = resolve(root, 'Bundles2')
+const bundles = {}
+const loader = await FileLoader.create({
+  async fetchFile(name) {
+    const path = resolve(dir, name)
+    if (!path.startsWith(dir + sep)) throw Error('invalid bundle path')
+    const bytes = await readFile(path)
+    bundles[name] = sha(bytes)
+    return bytes
+  }
+})
+function descriptor({type, array, interval}) {
+  const shape = {array, interval}
+  if (type === 'array' && array) return shape
+  if (type === 'enumrow') type = 'i32'
+  if (/^[iu](16|32)$/.test(type))
+    shape.integer = {size: Number(type.slice(1))/8, unsigned: type[0] === 'u'}
+  else if (['row', 'foreignrow'].includes(type)) shape.key = {foreign: type === 'foreignrow'}
+  else if (type === 'f32') shape.decimal = {size: 4}
+  else if (type === 'string') shape.string = {}
+  else if (type === 'bool') shape.boolean = {}
+  else throw Error('unsupported column type ' + type)
+  return shape
+}
+const files = {}, tables = {}
+async function unpack(name) {
+  const data = await loader.getFileContents(name)
+  files[name] = sha(data)
+  return data
+}
+const select = {
+  PassiveSkillTrees: ['Id','PassiveSkillGraph'],
+  PassiveSkills: ['Id','PassiveSkillGraphId','Name','IsNotable','IsKeystone','IsJewelSocket',
+                  'IsAscendancyStartingNode','Stats','Stat1Value','Stat2Value','Stat3Value','Stat4Value','Stat5Value','Stat6Value','Stat7Value','GrantedSkill'],
+  Stats: ['Id'],
+  SkillGems: ['GemEffects','ItemExperienceType','MinLevelReq'],
+  ItemExperiencePerLevel: ['ItemExperienceType','ItemCurrentLevel','Level'],
+  GemEffects: ['Id','GrantedEffect'],
+  CostTypes: ['Id','Divisor'],
+  ActiveSkillType: ['Id'],
+  GrantedEffects: ['Id','IsSupport','CostTypes','AllowedActiveSkillTypes','ExcludedActiveSkillTypes'],
+  GrantedEffectsPerLevel: ['GrantedEffect','Level','CostAmounts','ActorLevel'],
+  Mods: ['Id','Level','Domain','GrantedEffectsPerLevel',
+         ...Array.from({length:8}, (_, i) => ['Stat'+(i+1),'Stat'+(i+1)+'Value']).flat()]
+}
+for (const [name, keys] of Object.entries(select)) {
+  const data = await unpack('Data/Balance/' + name + '.datc64')
+  const dat = readDatFile('.datc64', data)
+  const spec = schema.tables.find(t => t.name === name && (t.validFor & 2))
+  let offset = 0
+  const headers = spec.columns.map(c => {
+    const h = {name:c.name, offset, type:descriptor(c)}
+    offset += getHeaderLength(h, dat)
+    return h
+  })
+  if (offset !== dat.rowLength) throw Error(name + ' row width mismatch ' + offset + '/' + dat.rowLength)
+  const cols = keys.map(k => readColumn(headers.find(h => h.name === k), dat))
+  tables[name] = Array.from({length:dat.rowCount}, (_,i) =>
+    Object.fromEntries(keys.map((k,j) => [k, cols[j][i]])))
+}
+const graph = tables.PassiveSkillTrees.find(r => r.Id === 'Default').PassiveSkillGraph + '.psg'
+const psg = Buffer.from(await unpack(graph)).toString('base64')
+process.stdout.write(JSON.stringify({bundles, files, tables, psg, schema_hash:sha(schemaBytes)}))
