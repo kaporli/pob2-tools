@@ -1,0 +1,15 @@
+{
+  "schema": "chayula.inventory/1",
+  "league": "SYN-153",
+  "realm": "poe2",
+  "captured_at": "2026-12-01T12:00:00Z",
+  "synthetic": true,
+  "approved_source": false,
+  "source_label": "Generated budget diagnostic",
+  "entries": [
+    {"physical_id":"own","source":"owned","origin":"owned_character","slot":"ring","base":"Sample A","rarity":"rare","level":31,"mods":[{"text":"+# Life","values":[5]}]},
+    {"listing_id":"buy","source":"listing","slot":"ring","base":"Sample B","rarity":"unique","level":31,"requirements":{"int":120},"mods":[{"text":"+# Spirit","values":[15]}],"price":{"amount":"4","currency":"ex"}},
+    {"listing_id":"cut","source":"listing","kind":"gem","slot":"support","base":"Support","rarity":"normal","level":1,"mods":[],"price":{"amount":"0.75","currency":"ex"}},
+    {"listing_id":"slot","source":"listing","kind":"socket","slot":"upgrade","base":"Socket","rarity":"normal","level":0,"mods":[],"price":{"amount":"0.25","currency":"ex"}}
+  ]
+}
