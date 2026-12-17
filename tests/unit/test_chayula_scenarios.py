@@ -235,7 +235,13 @@ def test_public_manifest_tamper_is_detected(sealed):
 
 def test_private_tamper_is_detected(sealed):
     manifest, out = sealed
-    _edit_variant(out, lambda v: v["bundle"]["route"]["packs"][0]["members"].update(life=1))
+    def change_life(variant):
+        first = variant["bundle"]["route"]["packs"][0]
+        # Shuffled routes can start with a solo rare, which has no members.
+        target = first["leader"] or first["members"]
+        target["life"] += 1
+
+    _edit_variant(out, change_life)
     with pytest.raises(ValueError, match="commitment mismatch"):
         S.verify(manifest, private=out)
 
