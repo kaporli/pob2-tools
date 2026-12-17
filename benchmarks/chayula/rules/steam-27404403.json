@@ -1,0 +1,247 @@
+{
+  "schema_version": 1,
+  "patch": {
+    "id": "unresolved/steam-27404403",
+    "verified": false
+  },
+  "rules": {
+    "application": {
+      "status": "unknown",
+      "units": "Decay per hit",
+      "outcomes": [
+        "stored amount"
+      ],
+      "unknown": {
+        "field": "application",
+        "reason": "Exact source scaling per attack hit remains unobserved"
+      },
+      "references": [
+        {
+          "source_type": "readable_source",
+          "revision": "3d6df1a6600976d50131baa5698e606f31e51db5",
+          "path": "src/Data/Skills/other.lua",
+          "locator": "L27436"
+        },
+        {
+          "source_type": "readable_source",
+          "revision": "3d6df1a6600976d50131baa5698e606f31e51db5",
+          "path": "src/Data/Skills/other.lua",
+          "locator": "L27516"
+        },
+        {
+          "source_type": "client_table",
+          "revision": "0ff89f57ae19d1c6367ea0da5d46be78816ec7f8aa1dce5a9be6ff0fef86f5be",
+          "path": "client.json",
+          "locator": "/tables/nodes/2226"
+        }
+      ],
+      "assumptions": [],
+      "unresolved_orders": []
+    },
+    "duration": {
+      "status": "unknown",
+      "units": "seconds",
+      "outcomes": [
+        "expiry"
+      ],
+      "unknown": {
+        "field": "duration",
+        "reason": "Duration and skill duration interaction unknown"
+      },
+      "references": [
+        {
+          "source_type": "client_table",
+          "revision": "0ff89f57ae19d1c6367ea0da5d46be78816ec7f8aa1dce5a9be6ff0fef86f5be",
+          "path": "client.json",
+          "locator": "/tables/nodes/56063"
+        }
+      ],
+      "assumptions": [],
+      "unresolved_orders": []
+    },
+    "stacking": {
+      "status": "unknown",
+      "units": "Decay per target",
+      "outcomes": [
+        "stored amount"
+      ],
+      "unknown": {
+        "field": "stacking",
+        "reason": "Cap and refresh policy unknown"
+      },
+      "references": [],
+      "assumptions": [],
+      "unresolved_orders": []
+    },
+    "hits": {
+      "status": "unknown",
+      "units": "events",
+      "outcomes": [
+        "application count"
+      ],
+      "unknown": {
+        "field": "hits",
+        "reason": "Hit filtering and repeats per target unobserved"
+      },
+      "references": [
+        {
+          "source_type": "readable_source",
+          "revision": "3d6df1a6600976d50131baa5698e606f31e51db5",
+          "path": "src/Data/Skills/other.lua",
+          "locator": "L27436"
+        },
+        {
+          "source_type": "readable_source",
+          "revision": "3d6df1a6600976d50131baa5698e606f31e51db5",
+          "path": "src/Data/Skills/other.lua",
+          "locator": "L27596"
+        }
+      ],
+      "assumptions": [],
+      "unresolved_orders": []
+    },
+    "consumption": {
+      "status": "unknown",
+      "units": "Decay per event",
+      "outcomes": [
+        "explosion damage"
+      ],
+      "unknown": {
+        "field": "consumption",
+        "reason": "Unknown amount consumed and timing relative to transfer"
+      },
+      "references": [
+        {
+          "source_type": "readable_source",
+          "revision": "3d6df1a6600976d50131baa5698e606f31e51db5",
+          "path": "src/Data/Skills/other.lua",
+          "locator": "L27436"
+        },
+        {
+          "source_type": "readable_source",
+          "revision": "3d6df1a6600976d50131baa5698e606f31e51db5",
+          "path": "src/Data/Skills/other.lua",
+          "locator": "L27647"
+        }
+      ],
+      "assumptions": [],
+      "unresolved_orders": [
+        "transfer_then_consume",
+        "consume_then_transfer"
+      ]
+    },
+    "death": {
+      "status": "unknown",
+      "units": "event order",
+      "outcomes": [
+        "chain activation"
+      ],
+      "unknown": {
+        "field": "death",
+        "reason": "Killing blow credit and death callback order unknown"
+      },
+      "references": [
+        {
+          "source_type": "readable_source",
+          "revision": "3d6df1a6600976d50131baa5698e606f31e51db5",
+          "path": "src/Data/Skills/other.lua",
+          "locator": "L27436"
+        }
+      ],
+      "assumptions": [],
+      "unresolved_orders": []
+    },
+    "transfer": {
+      "status": "unknown",
+      "units": "percent of stored Decay",
+      "outcomes": [
+        "surviving target store"
+      ],
+      "unknown": {
+        "field": "transfer",
+        "reason": "Client coefficient 20 lacks evidence of which store is read"
+      },
+      "references": [
+        {
+          "source_type": "client_table",
+          "revision": "0ff89f57ae19d1c6367ea0da5d46be78816ec7f8aa1dce5a9be6ff0fef86f5be",
+          "path": "client.json",
+          "locator": "/tables/nodes/14799"
+        }
+      ],
+      "assumptions": [],
+      "unresolved_orders": [
+        "transfer_then_consume",
+        "consume_then_transfer"
+      ]
+    },
+    "explosions": {
+      "status": "unknown",
+      "units": "chaos damage per Decay",
+      "outcomes": [
+        "clear and boss damage"
+      ],
+      "unknown": {
+        "field": "explosions",
+        "reason": "Base coefficient, scaling and recursive triggers unverified"
+      },
+      "references": [
+        {
+          "source_type": "readable_source",
+          "revision": "3d6df1a6600976d50131baa5698e606f31e51db5",
+          "path": "src/Data/Skills/other.lua",
+          "locator": "L27574"
+        },
+        {
+          "source_type": "readable_source",
+          "revision": "3d6df1a6600976d50131baa5698e606f31e51db5",
+          "path": "src/Data/Skills/other.lua",
+          "locator": "L27647"
+        }
+      ],
+      "assumptions": [],
+      "unresolved_orders": []
+    },
+    "target_eligibility": {
+      "status": "unknown",
+      "units": "targets per event",
+      "outcomes": [
+        "secondary recipients"
+      ],
+      "unknown": {
+        "field": "target_eligibility",
+        "reason": "Range, recipient selection and repeat eligibility unknown"
+      },
+      "references": [
+        {
+          "source_type": "client_table",
+          "revision": "0ff89f57ae19d1c6367ea0da5d46be78816ec7f8aa1dce5a9be6ff0fef86f5be",
+          "path": "client.json",
+          "locator": "/tables/nodes/14799"
+        },
+        {
+          "source_type": "readable_source",
+          "revision": "3d6df1a6600976d50131baa5698e606f31e51db5",
+          "path": "src/Data/Skills/other.lua",
+          "locator": "L27647"
+        }
+      ],
+      "assumptions": [],
+      "unresolved_orders": []
+    },
+    "mitigation": {
+      "status": "unknown",
+      "units": "damage fraction",
+      "outcomes": [
+        "effective damage"
+      ],
+      "unknown": {
+        "field": "mitigation",
+        "reason": "Target resistance and mitigation order unverified"
+      },
+      "references": [],
+      "assumptions": [],
+      "unresolved_orders": []
+    }
+  }
+}
