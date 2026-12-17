@@ -129,7 +129,16 @@ class Alternatives:
 
 
 def run(targets, stacks, events, order, *, transfer, radius, blast,
-        blast_radius, until=None, max_waves=8, owner=OWNER):
+        blast_radius, until=None, max_waves=8, owner=OWNER,
+        transfer_before_batch=False):
+    """Optionally exclude this tick's applications from the first transfer read.
+
+    Only for transfer before consumption. All stacks still fuel the blast.
+    Later waves see transfers already made by earlier waves.
+    """
+    if type(transfer_before_batch) is not bool or (
+            transfer_before_batch and order != "transfer_then_consume"):
+        raise ChainError("early transfer requires transfer_then_consume")
     if not isinstance(owner, str) or not owner.strip():
         raise ChainError("owner required")
     if order not in ORDERS:
@@ -215,19 +224,24 @@ def run(targets, stacks, events, order, *, transfer, radius, blast,
             near = sorted((d2(d, r), r) for r in hp
                           if r not in dead and d2(d, r) <= r2)
             best = near[0] if near else None
-            tr = consumption_trace(s, frac, order, 1 if best else 0)
-            consumed = s - tr["stored_final"]
-            if consumed != s or not 0 <= tr["per_survivor"] <= s:
+            early = transfer_before_batch and n == 0
+            mine = sorted((x for x in book if x.target == d and
+                           (not early or x.applied < t)),
+                          key=lambda x: (x.expiry, x.instance))
+            basis = sum((x.magnitude for x in mine), _ZERO)
+            tr = consumption_trace(basis, frac, order, 1 if best else 0)
+            consumed = s
+            if tr["stored_final"] != 0 or not 0 <= tr["per_survivor"] <= basis:
                 raise ChainError("inconsistent transfer or partial consumption")
             power[d] = consumed * dmg
             fl = set()
+            if early:
+                fl.add("transfer_before_batch")
             if best and best[0] == r2:
                 fl.add("range_boundary")
             if best and len(near) > 1 and near[1][0] == best[0]:
                 fl.add("recipient_tie")
-            ratio = tr["per_survivor"] / s if s else _ZERO
-            mine = sorted((x for x in book if x.target == d),
-                          key=lambda x: (x.expiry, x.instance))
+            ratio = tr["per_survivor"] / basis if basis else _ZERO
             book[:] = [x for x in book if x.target != d]
             if best and ratio:
                 for index, x in enumerate(mine):
@@ -235,8 +249,11 @@ def run(targets, stacks, events, order, *, transfer, radius, blast,
                                       x.magnitude * ratio,
                                       f"{len(d)}:{d}:{index}:{x.instance}>{best[1]}"))
                 moved[0] += tr["per_survivor"]
+            steps = tuple(tr["steps"])
+            if early and basis != s:
+                steps = (steps[0], ("apply", s), steps[1])
             log(t, n, "death", d, best[1] if best else "", s,
-                tr["per_survivor"], consumed, steps=tuple(tr["steps"]), fl=fl)
+                tr["per_survivor"], consumed, steps=steps, fl=fl)
         for d in dying:
             if not power[d]:
                 continue
