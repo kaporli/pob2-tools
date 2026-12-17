@@ -31,7 +31,7 @@ def size(problem, policy_ids):
     return n
 
 
-def branches(problem, policy_ids, seed, imported=None, anchors=()):
+def branches(problem, policy_ids, seed, imported=None, anchors=(), charge=None):
     """Yield (origin, Branch), interleaving independent seed streams."""
     pol = list(dict.fromkeys(policy_ids))
     T = [t.id for t in problem.trees]
@@ -117,14 +117,16 @@ def branches(problem, policy_ids, seed, imported=None, anchors=()):
         streams.append(repair("repair:start", mk(T[0], L[0], W[0], (), pol[0]), ()))
     streams.append(swap())
 
-    return _interleave(streams)
+    return _interleave(streams, charge)
 
 
-def _interleave(streams):
+def _interleave(streams, charge):
     seen = set()
     while streams:
         for s in list(streams):
             for origin, b in s:
+                if charge is not None:
+                    charge()
                 if b not in seen:
                     seen.add(b)
                     yield origin, b

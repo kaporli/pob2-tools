@@ -95,7 +95,7 @@ def replay(locked, bundle):
                  for o in E.C.ORDERS for k in KINDS)
 
 
-def search(data, budget, seed, *, cache=None, repair_limit=500, telemetry=None, locks=None):
+def search(data, budget, seed, *, cache=None, repair_limit=500, telemetry=None, locks=None, charge=None):
     if any(type(n) is not int or n < 0 for n in (budget, seed, repair_limit)):
         raise ValueError("invalid limits or seed")
     start = perf_counter()
@@ -111,7 +111,7 @@ def search(data, budget, seed, *, cache=None, repair_limit=500, telemetry=None, 
     context = content_hash([VERSION, data, scenarios])
     imp = data.get("imported")
     imported = Branch(**{**imp, "items":tuple(imp["items"])}) if imp else None
-    stream = branches(problem, policies, seed, imported, data.get("anchors", ()))
+    stream = branches(problem, policies, seed, imported, data.get("anchors", ()), charge)
     total = size(problem, policies)
     rows, trace, best = [], [], {}
     counts, trees, links = Counter(), set(), set()
