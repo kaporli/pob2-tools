@@ -1,4 +1,6 @@
-"""Combat evaluation for Flicker Strike and Dreamer's Wrath.
+"""Combat simulation and evaluation.
+
+``encounter``    multi-target replay of resolved actions and periodic effects
 
 ``dreamer``      single-target attack and detonation diagnostic
 ``dreamer_search`` bounded equipment combinations and passive attribute repairs
