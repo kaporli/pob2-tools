@@ -50,10 +50,10 @@ class Locked:
         return _run(self.build, sc, seed, order)
 
 
-def develop(build, sc, seed, order):
+def develop(build, sc, seed, order, *, attack_times=None):
     if sc["split"] != "development":
         raise ValueError("development only")
-    return _run(build, sc, seed, order)
+    return _run(build, sc, seed, order, attack_times=attack_times)
 
 
 def lock(build, runs):
@@ -105,7 +105,7 @@ def _walk(sc, pos, goal):
     raise clock.ClockError("unreachable walk")
 
 
-def _run(b, sc, seed, order):
+def _run(b, sc, seed, order, *, attack_times=None):
     S.validate(sc)
     if order not in C.ORDERS:
         raise ValueError("unknown order")
@@ -218,6 +218,8 @@ def _run(b, sc, seed, order):
         if action not in ("attack", "pop") or hit.outcome != "ok":
             continue
 
+        if attack_times is not None and action == "attack":
+            attack_times.append(end)
         # Rotation expiry controls pop legality. Track transferred magnitude separately.
         stacks = tuple(s for s in stacks if s.expiry > end and s.target in hp)
         attack, pop = kit.specs[:2]

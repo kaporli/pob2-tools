@@ -77,6 +77,14 @@ const select = decay ? {
   Mods: ['Id','Level','Domain','GrantedEffectsPerLevel',
          ...Array.from({length:8}, (_, i) => ['Stat'+(i+1),'Stat'+(i+1)+'Value']).flat()]
 }
+if (process.argv[4] === '--mechanics') {
+  select.SkillGems.push('BaseItemType', 'CraftingLevel', 'CraftingTypes')
+  select.GrantedEffects.push('StatSet', 'AdditionalStatSets')
+  select.GrantedEffectStatSets = ['Id', 'ConstantStats', 'ConstantStatsValues']
+  select.GrantedEffectStatSetsPerLevel = ['StatSet', 'GemLevel', 'FloatStats', 'BaseResolvedValues',
+                                         'AdditionalStats', 'AdditionalStatsValues']
+  select.BaseItemTypes = ['Id', 'Name']
+}
 if (process.argv[4] === '--live') {
   select.PassiveSkills.push('Ascendancy')
   select.BaseItemTypes = ['Id', 'Name']

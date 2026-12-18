@@ -38,7 +38,9 @@ def build(hit, rate, mana, cost, regen):
         transfer=0, blast=0)
 
 
-def compare(hit, rate, mana, cost, regen, speed, life, *, mitigation=0):
+def compare(hit, rate, mana, cost, regen, speed, life, *, mitigation=0, capture_hits=False):
+    if capture_hits and mitigation != 100:
+        raise ValueError("incoming capture needs an uninterrupted trace")
     b = replace(build(round(hit), rate, round(mana), round(cost), round(regen)), life=round(life),
                 mitigation=mitigation)
     step = max(1, round(BASE_SPEED * speed * MOVE_LOCK / 1000))
@@ -47,13 +49,21 @@ def compare(hit, rate, mana, cost, regen, speed, life, *, mitigation=0):
     runs = []
     for path in sorted(S.DEV_DIR.glob("*_dev.json")):
         sc = S.load(path)
+        if capture_hits:
+            raw = {e["id"]: e["hit"]["damage"] for e in S.entities(sc)}
         for seed in S.DEV_SEEDS:
             for order in C.ORDERS:
-                r = E.develop(b, sc, seed, order)
+                attacks = [] if capture_hits else None
+                r = E.develop(b, sc, seed, order, attack_times=attacks)
                 row = {"scenario": r.scenario, "seed": seed, "order": str(order),
                        "status": r.status, "elapsed_ms": r.elapsed,
                        "kills": len(r.kills)}
                 row.update({f: _plain(getattr(r, f)) for f in FIELDS})
+                if capture_hits:
+                    row["attack_times"] = attacks
+                    row["kill_times"] = [t for _, t in r.kills]
+                    row["incoming"] = [{"id": e["id"], "t": e["t"], "raw": raw[e["id"]]}
+                                       for e in r.incoming]
                 runs.append(row)
     if {r["scenario"] for r in runs} != {"route_dev", "moving_boss_dev", "stationary_boss_dev"}:
         raise ValueError("unexpected development fixtures")
