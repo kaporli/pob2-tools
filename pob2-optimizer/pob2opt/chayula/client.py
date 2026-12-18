@@ -267,7 +267,7 @@ def capture(root):
         adapter.close()
 
 
-def extract(root, tools, pob):
+def read_tables(root, tools, *, mechanics=False):
     build = installation(root)
     node = tools / "node_modules/node-win-x64/bin/node.exe"
     versions = {"node-win-x64": "22.16.0", "ooz-wasm": "2.0.0",
@@ -276,7 +276,8 @@ def extract(root, tools, pob):
         meta = tools / "node_modules" / package / "package.json"
         if not meta.is_file() or json.loads(meta.read_bytes())["version"].removeprefix("v") != version:
             raise ValueError(f"expected {package}@{version} in tools directory")
-    result = subprocess.run([node, READER, root, tools], capture_output=True, timeout=300)
+    cmd = [node, READER, root, tools] + (["--mechanics"] if mechanics else [])
+    result = subprocess.run(cmd, capture_output=True, timeout=300)
     if result.returncode:
         raise ValueError("check Bundles2 and pinned schema: " + result.stderr.decode(errors="replace"))
     raw = json.loads(result.stdout)
@@ -285,6 +286,11 @@ def extract(root, tools, pob):
         raise ValueError("schema changed during extraction")
     if installation(root) != build:
         raise ValueError("Steam installation changed during extraction")
+    return build, versions, digest, raw
+
+
+def extract(root, tools, pob):
+    build, versions, digest, raw = read_tables(root, tools)
     tables = client_rows(raw)
     commit, exported = capture(pob)
     versions_file = (pob / "src/GameVersions.lua").read_text(encoding="utf-8-sig")
