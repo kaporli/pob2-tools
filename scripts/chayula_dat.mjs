@@ -77,6 +77,10 @@ const select = decay ? {
   Mods: ['Id','Level','Domain','GrantedEffectsPerLevel',
          ...Array.from({length:8}, (_, i) => ['Stat'+(i+1),'Stat'+(i+1)+'Value']).flat()]
 }
+if (process.argv[4] === '--live') {
+  select.PassiveSkills.push('Ascendancy')
+  select.BaseItemTypes = ['Id', 'Name']
+}
 if (order) select.ActiveSkills.push('Id', 'Description')
 for (const [name, keys] of Object.entries(select)) {
   const data = await unpack('Data/Balance/' + name + '.datc64')
