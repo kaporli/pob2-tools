@@ -3,7 +3,10 @@ from copy import deepcopy
 from dataclasses import dataclass
 
 from ..domain.identity import content_hash
+from ..catalog.implicits import weapon_ranges
 from .encounter import Action, Result
+from .mitigation import Enemy
+from .typed_hit import Breakdown, FollowUp, resolve_hit
 from .events import DEFAULT_MAX_EVENTS, EventLimitExceeded
 from .timed_replay import TimedReplay, TimedRequest, TimedReport
 
@@ -18,6 +21,9 @@ class HitRequest:
     speed_pct: int = 100
     recovery_pct: int = 100
     drain_during_action: bool = False
+    supports: tuple[tuple[str, int], ...] = ()
+    enemy: Enemy = Enemy()
+    followups: tuple[FollowUp, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -29,6 +35,7 @@ class BaseHit:
     low_bp: int
     high_bp: int
     damage: int
+    breakdown: Breakdown | None = None
 
 
 @dataclass(frozen=True)
@@ -106,7 +113,7 @@ class DamageReplay:
     def __init__(self, costs, cost_hash, timing, timing_hash, profiles, profile_hash,
                  damage, damage_hash):
         self._timed = TimedReplay(costs, cost_hash, timing, timing_hash, profiles, profile_hash)
-        if (not isinstance(damage, dict) or damage.get("schema") != "catalog.base_damage/1"
+        if (not isinstance(damage, dict) or damage.get("schema") not in ("catalog.base_damage/1", "catalog.typed_damage/1")
                 or content_hash(damage) != damage_hash):
             raise ValueError("invalid or stale damage snapshot")
         _check_sources(profiles, damage)
@@ -164,6 +171,31 @@ class DamageReplay:
         if len(self._levels) != expected:
             raise ValueError("extra damage levels")
 
+        self._typed = damage["schema"] == "catalog.typed_damage/1"
+        self._rule = "typed-hit/1" if self._typed else "primary-base-hit/1"
+        if self._typed:
+            self._supports = _index(damage.get("supports"), ("effect_id", "level"))
+            self._meta = _index(damage.get("offsets"), ("effect_id", "level"))
+            if self._meta.keys() != self._levels.keys():
+                raise ValueError("incomplete attack offsets")
+            self._fixed = {(r["effect_id"], r["level"]) for r in timing["levels"] if r["attack_time_raw"]}
+            for key, entry in self._meta.items():
+                if (_number(entry.get("level_row")) != self._levels[key]["level_row"]
+                        or type(entry.get("offset_ms")) is not int or type(entry.get("prohibited")) is not bool):
+                    raise ValueError("invalid level metadata")
+            self._mods = {}
+            if not isinstance(damage.get("implicits"), list):
+                raise ValueError("missing implicit catalog")
+            for mod in damage["implicits"]:
+                if not isinstance(mod, dict):
+                    raise ValueError("malformed implicit mod")
+                idx = _number(mod.get("mod_row"))
+                if idx in self._mods:
+                    raise ValueError("duplicate implicit mod")
+                self._mods[idx] = deepcopy(mod)
+            if set(self._mods) != {_number(i) for w in self._weapons.values() for i in w["implicit_rows"]}:
+                raise ValueError("implicit sources mismatch")
+
     def _resolve(self, req, weapon_id):
         if not isinstance(req, HitRequest) or not isinstance(req.skill, str) or not _number(req.level):
             raise ValueError("expected a positive primary skill level")
@@ -190,7 +222,7 @@ class DamageReplay:
                 raise ValueError("incompatible weapon class")
         multiplier = _number(row.get("multiplier_bp"))
         if attack:
-            if weapon["implicit_rows"] or row["spell"] or weapon["class_id"] in ("Crossbow", "Talisman", "TrapTool"):
+            if (weapon["implicit_rows"] and not self._typed) or row["spell"] or weapon["class_id"] in ("Crossbow", "Talisman", "TrapTool"):
                 raise ValueError("weapon or skill needs additional damage rules")
             lo, hi = _number(weapon["damage_min"]), _number(weapon["damage_max"])
             weapon_us = _number(weapon["speed_us"])
@@ -201,12 +233,32 @@ class DamageReplay:
                 raise ValueError("unresolved spell multiplier")
             lo, hi = _spell_range(row["spell"])
             weapon_us = 0
-        low, high = lo * multiplier, hi * multiplier
-        amount = (low + high) // 20000
-        if not amount:
+        details = before = None
+        if self._typed:
+            key = req.skill, req.level
+            meta = self._meta[key]
+            if meta["offset_ms"]:
+                if not attack or key in self._fixed or meta["offset_ms"] < 0:
+                    raise ValueError("unresolved attack-time offset")
+                weapon_us += meta["offset_ms"] * 1000
+            raw = weapon_ranges(weapon, self._mods) if attack else row["spell"]
+            ranges = {name: (x * multiplier, y * multiplier) for name, (x, y) in raw.items()}
+            details = resolve_hit(req, ranges, self._tags[req.skill], self._supports, meta,
+                                  weapon["implicit_rows"] if attack else ())
+            low = sum(x for x, _ in ranges.values())
+            high = sum(y for _, y in ranges.values())
+            before = int(sum(dict(details.before).values()))
+            amount = int(sum(dict(details.after).values()))
+        else:
+            if req.supports != () or req.followups != () or req.enemy != Enemy():
+                raise ValueError("typed hit requires extended client snapshot")
+            low, high = lo * multiplier, hi * multiplier
+            amount = (low + high) // 20000
+        if not (before if self._typed else amount):
             raise ValueError("no positive modeled base hit")
-        hit = BaseHit(req.skill, req.level, _number(row["stat_level_row"]), weapon_id, low, high, amount)
-        action = Action(req.at_us, req.skill, req.target, amount, 0, delay_us=req.delay_us)
+        hit = BaseHit(req.skill, req.level, _number(row["stat_level_row"]), weapon_id, low, high, amount, details)
+        action = Action(req.at_us, req.skill, req.target, amount, 0, delay_us=req.delay_us,
+                        secondary=details.secondary if details else (), before_mitigation=before)
         timed = TimedRequest(action, req.level, "attack" if attack else "cast", weapon_us,
                              req.speed_pct, req.recovery_pct, req.drain_during_action)
         return timed, hit
@@ -215,15 +267,26 @@ class DamageReplay:
         if not _number(max_events):
             raise ValueError("event budget must be positive")
         actions, hits = [], []
+        planned = 0
         for i, request in enumerate(requests):
             if i >= max_events:
                 raise EventLimitExceeded("request count exceeds event budget")
+            if isinstance(request, HitRequest) and isinstance(request.followups, tuple):
+                planned += len(request.followups)
+                if planned + i >= max_events:
+                    raise EventLimitExceeded("secondary plan exceeds event budget")
             try:
                 action, hit = self._resolve(request, weapon_id)
             except ValueError as exc:
-                return DamageReport("unsupported", (str(exc),), None, (), None, self._hash)
+                return DamageReport("unsupported", (str(exc),), None, (), None, self._hash, self._rule)
             actions.append(action)
             hits.append(hit)
+        if any(a.action.secondary for a in actions):
+            targets = tuple(targets)
+            known = {t.name for t in targets}
+            if any(s.target not in known for a in actions for s in a.action.secondary):
+                return DamageReport("unsupported", ("unknown secondary target",), None, (), None,
+                                    self._hash, self._rule)
         timed = self._timed.run(actor, targets, actions, limit_us, max_events=max_events)
         return DamageReport(timed.status, timed.gaps, timed.result,
-                            tuple(hits) if timed.result else (), timed, self._hash)
+                            tuple(hits) if timed.result else (), timed, self._hash, self._rule)

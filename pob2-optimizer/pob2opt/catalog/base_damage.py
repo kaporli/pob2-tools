@@ -9,7 +9,10 @@ from .weapons import project_requirements, project_weapons
 
 
 def capture(install, tools):
-    build, versions, digest, raw = read_tables(install, tools, damage=True)
+    return project(*read_tables(install, tools, damage=True))
+
+
+def project(build, versions, digest, raw):
     tables = raw["tables"]
     links = gem_links(tables)
     profiles = project_profiles(tables, links)
