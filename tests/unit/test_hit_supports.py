@@ -218,7 +218,7 @@ def _index2():
 def test_v1_default_and_explicit_catalog_match():
     assert project_supports(_tables()) == project_supports(_tables(), "v1")
     with pytest.raises(ValueError):
-        project_supports(_tables(), "v3")
+        project_supports(_tables(), "v4")
 
 
 def test_v2_models_only_unconditional_supports():
