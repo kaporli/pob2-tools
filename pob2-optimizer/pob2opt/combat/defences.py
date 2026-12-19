@@ -111,7 +111,7 @@ def item_defences(base, rows, quality=0):
 
 
 def defences(index, class_name, level, nodes, items, passives, gear, resistance_penalty=-60, rewards="all",
-             weapons=(), armour=None, conditions=frozenset(), counts=None):
+             weapons=(), armour=None, conditions=frozenset(), counts=None, jewels=(), jewel_index=None):
     """Life, Mana, EnergyShield, Spirit, Armour, Evasion, attributes and resistances of a character.
 
     index: the class base index (class_base.load). passives, gear: the passive and gear mod indexes.
@@ -134,6 +134,7 @@ def defences(index, class_name, level, nodes, items, passives, gear, resistance_
     counts: {counted wording: n}. A row that counts something ("per Frenzy Charge") takes its value times n; without the count
     it stays "conditional row".
     "enabled" lists the rows a condition enabled: (source, name, kind, value, requires).
+    jewels, jewel_index: jewels in allocated sockets and their catalog.jewels index (#247); their rows count like item rows.
     """
     counts = {} if counts is None else counts
     modifiers.check_inputs(conditions, counts)
@@ -141,7 +142,7 @@ def defences(index, class_name, level, nodes, items, passives, gear, resistance_
         raise ValueError(f"resistance_penalty must be one of {index.constants.resist_penalties}")
     c, k = index.constants, index.unsourced
     row, level = class_base._class(index, class_name), class_base._level(level, index)
-    got = modifiers.collect(passives, gear, weapons, nodes, items, scope="all")
+    got = modifiers.collect(passives, gear, weapons, nodes, items, scope="all", jewels=jewels, jewel_index=jewel_index)
     taken, reward_ignored = class_base.reward_rows(index, rewards)
     weapon_ids = {w["base_id"] for w in weapons}
     armour_slots = {it["slot"] for it in items
