@@ -171,13 +171,16 @@ def bucket(rows, tags, attack, extra=(), weapon_slots=()):
                 (b.inc if kind == "INC" else b.more).append((value, types if name != "Damage" else None))
         elif name in _FLAT:
             if kind != "BASE":
-                raise ValueError(f"{src}: unsupported {name} {kind}")
+                b.unapplied.append((src, name, kind, value, f"{kind} {name} not modeled"))
+                continue
             if not why:
                 t, end = _FLAT[name]
                 b.flat.setdefault(t, [0, 0])[end] += value
         elif name in _KINDS:
             if kind not in _KINDS[name]:
-                raise ValueError(f"{src}: unsupported {name} {kind}")
+                # e.g. "more Attack Speed" from the game text: listed, not guessed.
+                b.unapplied.append((src, name, kind, value, f"{kind} {name} not modeled"))
+                continue
             if name == "Accuracy" and not attack:
                 why = why or "spell hits cannot miss"
             if not why:

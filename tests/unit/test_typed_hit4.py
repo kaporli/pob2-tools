@@ -610,3 +610,12 @@ def test_weapon_without_mods_still_drops_zero_range_types():
         b = run(eng, True).hits[0].breakdown
         assert [k for k, _, _ in b.ranges] == (["fire"] if v4 else ["fire", "physical"])
         assert dict(b.after)["fire"] == dict(run(eng, True).hits[0].breakdown.after)["fire"]
+
+
+def test_unmodeled_kind_is_listed_not_raised():
+    from pob2opt.combat.modifiers import bucket
+    row = {"source": "passive:1", "stat": "x", "name": "Speed", "kind": "MORE", "value": 10,
+           "damage_types": None, "tags_required": (), "keywords_required": ()}
+    b = bucket([row], frozenset({"Attack"}), True)
+    assert b.speed_inc == 0
+    assert b.unapplied == [("passive:1", "Speed", "MORE", 10, "MORE Speed not modeled")]
