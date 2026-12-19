@@ -1,0 +1,229 @@
+"""Single connected base hits from validated client rows and timed actions."""
+from copy import deepcopy
+from dataclasses import dataclass
+
+from ..domain.identity import content_hash
+from .encounter import Action, Result
+from .events import DEFAULT_MAX_EVENTS, EventLimitExceeded
+from .timed_replay import TimedReplay, TimedRequest, TimedReport
+
+
+@dataclass(frozen=True)
+class HitRequest:
+    at_us: int
+    skill: str
+    level: int
+    target: str
+    delay_us: int = 0
+    speed_pct: int = 100
+    recovery_pct: int = 100
+    drain_during_action: bool = False
+
+
+@dataclass(frozen=True)
+class BaseHit:
+    skill: str
+    level: int
+    stat_level_row: int
+    weapon_id: str | None
+    low_bp: int
+    high_bp: int
+    damage: int
+
+
+@dataclass(frozen=True)
+class DamageReport:
+    status: str
+    gaps: tuple[str, ...]
+    result: Result | None
+    hits: tuple[BaseHit, ...]
+    timed: TimedReport | None
+    damage_hash: str
+    rule: str = "primary-base-hit/1"
+
+
+# Only individually understood class filters. No shield, offhand or dual rules.
+_SIMPLE = frozenset({
+    "Bow", "Quarterstaff", "One Hand Mace", "Two Hand Mace", "Any Mace",
+    "One Hand Sword", "Two Hand Sword", "Any Sword", "One Hand Axe", "Two Hand Axe",
+    "Any Axe", "Dagger", "Claw", "DaggerClaw", "Spear", "SpearBow", "Flail",
+    "Any Melee Weapon", "Any SwordAxe", "Any MaceSwordAxe", "Any MaceSwordAxeStaff",
+})
+
+
+def _number(value):
+    if type(value) is not int or value < 0:
+        raise ValueError("invalid nonnegative integer")
+    return value
+
+
+def _index(rows, fields):
+    if not isinstance(rows, list):
+        raise ValueError("expected catalog rows")
+    out = {}
+    for row in rows:
+        if not isinstance(row, dict):
+            raise ValueError("invalid row")
+        key = tuple(row.get(k) for k in fields)
+        if not isinstance(key[0], str) or not key[0]:
+            raise ValueError("missing identity")
+        if len(key) > 1:
+            _number(key[1])
+        if key in out:
+            raise ValueError("duplicate identity")
+        out[key] = deepcopy(row)
+    return out
+
+
+def _check_sources(profiles, damage):
+    sources = damage.get("sources")
+    if not isinstance(sources, dict):
+        raise ValueError("missing damage sources")
+    for key, value in profiles["sources"].items():
+        other = sources.get(key)
+        if key in ("files", "bundles"):
+            if not isinstance(other, dict) or any(other.get(k) != v for k, v in value.items()):
+                raise ValueError("different client inputs")
+        elif value != other:
+            raise ValueError("different damage and profile sources")
+
+
+def _spell_range(spell):
+    if not isinstance(spell, dict) or not spell:
+        raise ValueError("no resolved spell damage")
+    lo = hi = 0
+    for name, pair in spell.items():
+        if name not in ("physical", "fire", "cold", "lightning", "chaos"):
+            raise ValueError("unknown spell damage type")
+        if not isinstance(pair, list) or len(pair) != 2 or _number(pair[0]) > _number(pair[1]):
+            raise ValueError("invalid spell damage range")
+        lo += pair[0]
+        hi += pair[1]
+    return lo, hi
+
+
+class DamageReplay:
+    def __init__(self, costs, cost_hash, timing, timing_hash, profiles, profile_hash,
+                 damage, damage_hash):
+        self._timed = TimedReplay(costs, cost_hash, timing, timing_hash, profiles, profile_hash)
+        if (not isinstance(damage, dict) or damage.get("schema") != "catalog.base_damage/1"
+                or content_hash(damage) != damage_hash):
+            raise ValueError("invalid or stale damage snapshot")
+        _check_sources(profiles, damage)
+        self._hash = damage_hash
+        self._weapons = _index(damage.get("weapons"), ("base_id",))
+        self._reqs = _index(damage.get("requirements"), ("effect_id",))
+        self._levels = _index(damage.get("levels"), ("effect_id", "level"))
+        for weapon in self._weapons.values():
+            for field in ("weapon_row", "base_row", "class_row", "damage_min", "damage_max",
+                          "speed_us", "crit_raw"):
+                _number(weapon.get(field))
+            if (not isinstance(weapon.get("class_id"), str) or not weapon["class_id"]
+                    or not isinstance(weapon.get("implicit_rows"), list)
+                    or not weapon["speed_us"] or weapon["damage_min"] > weapon["damage_max"]):
+                raise ValueError("invalid weapon base")
+        self._tags = {}
+        for profile in profiles["profiles"]:
+            eid = profile["effect_id"]
+            self._tags[eid] = frozenset(profile["tags"])
+            req = self._reqs.get((eid,))
+            if req is None or any(_number(req.get(k)) != profile[k] for k in ("active_row", "effect_row")):
+                raise ValueError("weapon requirement source mismatch")
+            if not isinstance(req.get("allowed"), list) or "requirement_row" not in req:
+                raise ValueError("missing weapon restrictions")
+            if req["requirement_row"] is None:
+                if req.get("requirement_id", "") is not None or req["allowed"]:
+                    raise ValueError("inconsistent empty weapon restriction")
+            else:
+                _number(req["requirement_row"])
+                if not isinstance(req.get("requirement_id"), str) or not req["requirement_id"]:
+                    raise ValueError("missing requirement ID")
+            for choice in req["allowed"]:
+                if (not isinstance(choice, dict) or type(choice.get("two_slots")) is not bool
+                        or not isinstance(choice.get("class_id"), str) or not choice["class_id"]):
+                    raise ValueError("malformed wieldable class")
+                _number(choice.get("class_row"))
+                _number(choice.get("wield_row"))
+        if len(self._reqs) != len(self._tags):
+            raise ValueError("extra weapon requirement")
+        expected = 0
+        for row in costs["levels"]:
+            if row["effect_id"] not in self._tags:
+                continue
+            expected += 1
+            level = self._levels.get((row["effect_id"], row["level"]))
+            if level is None or any(_number(level.get(k)) != row[k] for k in ("effect_row", "level_row")):
+                raise ValueError("damage level source mismatch")
+            _number(level.get("set_row"))
+            if not isinstance(level.get("set_id"), str) or not isinstance(level.get("spell"), dict):
+                raise ValueError("invalid stat set")
+            if level.get("stat_level_row") is not None:
+                _number(level["stat_level_row"])
+                if type(level.get("multiplier_bp")) is not int:
+                    raise ValueError("invalid damage multiplier")
+        if len(self._levels) != expected:
+            raise ValueError("extra damage levels")
+
+    def _resolve(self, req, weapon_id):
+        if not isinstance(req, HitRequest) or not isinstance(req.skill, str) or not _number(req.level):
+            raise ValueError("expected a positive primary skill level")
+        row = self._levels.get((req.skill, req.level))
+        if row is None or row.get("stat_level_row") is None:
+            raise ValueError("unresolved primary stat level")
+        if _number(row.get("additional_sets")):
+            raise ValueError("multiple stat sets require ownership rules")
+        if "Hit" not in self._tags[req.skill]:
+            raise ValueError("no direct hit tag")
+        attack = "Attack" in self._tags[req.skill]
+        restriction = self._reqs[(req.skill,)]
+        name = restriction["requirement_id"]
+        if weapon_id is not None and not isinstance(weapon_id, str):
+            raise ValueError("invalid weapon ID")
+        weapon = self._weapons.get((weapon_id,))
+        if weapon_id is not None and weapon is None:
+            raise ValueError("unknown weapon base")
+        if attack or name is not None:
+            if name not in _SIMPLE or weapon is None:
+                raise ValueError("missing weapon or unsupported requirement")
+            if not any((_number(choice["class_row"]), choice["class_id"]) ==
+                       (_number(weapon["class_row"]), weapon["class_id"]) for choice in restriction["allowed"]):
+                raise ValueError("incompatible weapon class")
+        multiplier = _number(row.get("multiplier_bp"))
+        if attack:
+            if weapon["implicit_rows"] or row["spell"] or weapon["class_id"] in ("Crossbow", "Talisman", "TrapTool"):
+                raise ValueError("weapon or skill needs additional damage rules")
+            lo, hi = _number(weapon["damage_min"]), _number(weapon["damage_max"])
+            weapon_us = _number(weapon["speed_us"])
+            if not weapon_us or not lo or lo > hi:
+                raise ValueError("invalid base weapon")
+        else:
+            if multiplier != 10000:
+                raise ValueError("unresolved spell multiplier")
+            lo, hi = _spell_range(row["spell"])
+            weapon_us = 0
+        low, high = lo * multiplier, hi * multiplier
+        amount = (low + high) // 20000
+        if not amount:
+            raise ValueError("no positive modeled base hit")
+        hit = BaseHit(req.skill, req.level, _number(row["stat_level_row"]), weapon_id, low, high, amount)
+        action = Action(req.at_us, req.skill, req.target, amount, 0, delay_us=req.delay_us)
+        timed = TimedRequest(action, req.level, "attack" if attack else "cast", weapon_us,
+                             req.speed_pct, req.recovery_pct, req.drain_during_action)
+        return timed, hit
+
+    def run(self, actor, targets, requests, limit_us, *, weapon_id=None, max_events=DEFAULT_MAX_EVENTS):
+        if not _number(max_events):
+            raise ValueError("event budget must be positive")
+        actions, hits = [], []
+        for i, request in enumerate(requests):
+            if i >= max_events:
+                raise EventLimitExceeded("request count exceeds event budget")
+            try:
+                action, hit = self._resolve(request, weapon_id)
+            except ValueError as exc:
+                return DamageReport("unsupported", (str(exc),), None, (), None, self._hash)
+            actions.append(action)
+            hits.append(hit)
+        timed = self._timed.run(actor, targets, actions, limit_us, max_events=max_events)
+        return DamageReport(timed.status, timed.gaps, timed.result,
+                            tuple(hits) if timed.result else (), timed, self._hash)

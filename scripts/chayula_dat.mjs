@@ -77,7 +77,7 @@ const select = decay ? {
   Mods: ['Id','Level','Domain','GrantedEffectsPerLevel',
          ...Array.from({length:8}, (_, i) => ['Stat'+(i+1),'Stat'+(i+1)+'Value']).flat()]
 }
-const profiles = process.argv[4] === '--profiles'
+const profiles = ['--profiles', '--damage'].includes(process.argv[4])
 if (profiles) {
   select.GrantedEffects.push('ActiveSkill')
   select.ActiveSkills = ['Id', 'ActiveSkillTypes', 'IsManuallyCasted', 'IsGem']
@@ -95,6 +95,16 @@ if (profiles || timing || process.argv[4] === '--mechanics') {
   select.GrantedEffectStatSetsPerLevel = ['StatSet', 'GemLevel', 'FloatStats', 'BaseResolvedValues',
                                          'AdditionalStats', 'AdditionalStatsValues']
   select.BaseItemTypes = ['Id', 'Name']
+}
+if (process.argv[4] === '--damage') {
+  select.ActiveSkills.push('WeaponRequirements')
+  select.ActiveSkillWeaponRequirement = ['Id', 'WieldableClasses']
+  select.WieldableClasses = ['ItemClass', 'TwoWeaponSlots']
+  select.ItemClasses = ['Id']
+  select.WeaponClasses = ['ItemClass']
+  select.WeaponTypes = ['BaseItemType', 'WeaponClass', 'Speed', 'DamageMin', 'DamageMax', 'CritChance']
+  select.BaseItemTypes.push('ItemClass', 'Implicit_Mods')
+  select.GrantedEffectStatSetsPerLevel.push('BaseMultiplier', 'GrantedEffects')
 }
 if (process.argv[4] === '--live') {
   select.PassiveSkills.push('Ascendancy')
