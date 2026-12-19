@@ -1,6 +1,8 @@
 -- Dev-only PoB 0.26.0 oracle runner for keystones (#258). Runs each variant of KEYSTONE_IN (a JSON file) in the headless engine
 -- and writes KEYSTONE_OUT: the hit and defence outputs. A variant: {name, class, level, skill, skill_level, gem_id?, nodes,
--- items: [{text}], supports, config}. Every node of `nodes` is allocated, keystones included. Derived from pob_jewel_runner.lua.
+-- items: [{text}], supports, config, legality?}. Every node of `nodes` is allocated, keystones included. Derived from pob_jewel_runner.lua.
+-- legality (#276): {main, off} item texts. The main hand is worn in Weapon 1; res.legality says whether PoB lets the off-hand item into
+-- Weapon 2, and holds the attribute requirements PoB reads for the worn weapons (output "<Attr>RequirementsOn<slot>").
 local dkjson = require("dkjson")
 local function rc() build.buildFlag = true runCallback("OnFrame") end
 local function readAll(p) local f = assert(io.open(p, "rb")) local s = f:read("*a") f:close() return s end
@@ -9,7 +11,8 @@ local SKIP = { "Taken", "Pool", "Evade", "Block", "Ward", "Aegis", "Suppress", "
 local KEEP = { "Armour", "Evasion", "EnergyShield", "Life", "FireResist", "ColdResist", "LightningResist", "ChaosResist",
 	"FireResistTotal", "ColdResistTotal", "LightningResistTotal", "ChaosResistTotal", "FireResistMax", "ColdResistMax",
 	"LightningResistMax", "ChaosResistMax", "TotalEHP", "PhysicalMaximumHitTaken", "Mana", "Spirit", "Accuracy", "AccuracyHitChance",
-	"HitChance", "CritChance", "CritMultiplier", "PreEffectiveCritChance", "CritEffect", "ChaosInoculation" }
+	"HitChance", "CritChance", "CritMultiplier", "PreEffectiveCritChance", "CritEffect", "ChaosInoculation",
+	"ManaCost", "GlobalWeaponAttributeRequirements", "GlobalItemAttributeRequirements" }
 local function pick(o)
 	local r = {}
 	for k, v in pairs(o) do
@@ -77,8 +80,23 @@ function RunVariant(sc)
 	build.itemsTab:UpdateSockets()
 	rc()
 	rc()
+	local legality
+	if sc.legality then
+		local main = addItem(sc.legality.main, true)
+		build.itemsTab.slots["Weapon 1"]:SetSelItemId(main.id)
+		rc()
+		local off = addItem(sc.legality.off, true)
+		local valid = build.itemsTab:IsItemValidForSlot(off, "Weapon 2") and true or false
+		build.itemsTab.slots["Weapon 2"]:SetSelItemId(off.id)
+		rc()
+		rc()
+		legality = { valid = valid, req = {} }
+		for k, v in pairs(build.calcsTab.mainOutput) do
+			if type(v) == "number" and k:find("RequirementsOn") then legality.req[k] = v end
+		end
+	end
 	local o = build.calcsTab.mainOutput
-	local res = { out = pick(o), jewels = parsed, socketed = {}, resist_max = {} }
+	local res = { out = pick(o), jewels = parsed, socketed = {}, resist_max = {}, legality = legality }
 	if o.MainHand then res.out_mainhand = pick(o.MainHand) end
 	local mdb = build.calcsTab.mainEnv.modDB
 	for _, elem in ipairs({ "Fire", "Cold", "Lightning", "Chaos" }) do

@@ -19,7 +19,7 @@ from dataclasses import dataclass, field
 from ..chayula.client import graph, read_tables
 from ..domain.identity import content_hash
 
-__all__ = ["DEFENCE_FLAGS", "HIT_FLAGS", "Effects", "KeystoneIndex", "capture", "load", "read", "table"]
+__all__ = ["COST_FLAGS", "DEFENCE_FLAGS", "HIT_FLAGS", "LEGALITY_FLAGS", "Effects", "KeystoneIndex", "capture", "load", "read", "table"]
 
 SCHEMA = "catalog.keystones/1"
 PREFIX = "passive_keystone_"
@@ -30,7 +30,10 @@ NO_DEFINITION = "the client has no definition text for this keystone"
 # Engine flags. The hit reads HIT_FLAGS, `combat.defences` reads DEFENCE_FLAGS.
 HIT_FLAGS = frozenset({"accuracy_doubled", "never_crit", "damage_75_to_fire", "fire_spell_fire_to_chaos"})
 DEFENCE_FLAGS = frozenset({"life_is_1", "chaos_immune", "evasion_to_armour", "no_mana", "no_spirit",
-                           "strength_life_halved"})
+                           "strength_life_halved", "es_to_mana"})
+# The skill cost is paid by the timed replay (`mana_cost_doubled`), the item rules by the legality checks (#276).
+COST_FLAGS = frozenset({"mana_cost_doubled"})
+LEGALITY_FLAGS = frozenset({"two_handed_in_one_hand", "weapon_requirements_tripled"})
 
 # stat id -> (definition lines, [flag or None per line], {line index: reason a line has no flag}).
 # Lines are the client's text with CRLF turned into LF. A keystone whose lines all have flags is modeled.
@@ -66,9 +69,11 @@ MODELED = {
         ("You can wield [Two-Handed] [Axe|Axes], [Mace|Maces] and [Sword|Swords] in one hand",
          "Triple [Attributes|Attribute] requirements of weapons",
          "Inherent Life granted by [Strength] is halved"),
-        (None, None, "strength_life_halved"),
-        {0: "weapon pairing rule: the off-hand flag of slot rules is not wired to the build",
-         1: "attribute requirements of items are not checked"}),
+        ("two_handed_in_one_hand", "weapon_requirements_tripled", "strength_life_halved"), {}),
+    "keystone_eldritch_battery": (
+        ("[StatConversion|Converts] 100% of maximum [EnergyShield|Energy Shield] to maximum Mana",
+         "Doubles Mana Costs"),
+        ("es_to_mana", "mana_cost_doubled"), {}),
 }
 # stat id -> the mechanic the engine lacks. A keystone on the tree whose stat is in neither table is refused as stale.
 REFUSED = {
@@ -99,13 +104,12 @@ REFUSED = {
     "keystone_pain_attunement": "no low life or recently hit state, incoming crit bonus is not read from the character",
     "keystone_arcane_archery": "weapon pairing and wand bonus rules are not modeled",
     "keystone_bulwark": "no dodge roll model",
-    "keystone_eldritch_battery": "doubled mana costs have no slot",
     "keystone_withering_disintegration": "no damage over time or enemy debuff model",
     "keystone_lord_of_the_wilds": "no sceptre pairing or reservation efficiency model",
     "convert_all_life_leech_to_energy_shield_leech": "unused node, no leech model",
     "keystone_hollow_palm_technique": "no unarmed or quarterstaff replacement attack model",
 }
-FLAG_NAMES = HIT_FLAGS | DEFENCE_FLAGS
+FLAG_NAMES = HIT_FLAGS | DEFENCE_FLAGS | COST_FLAGS | LEGALITY_FLAGS
 
 
 def _lines(text):

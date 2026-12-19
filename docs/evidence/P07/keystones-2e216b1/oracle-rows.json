@@ -118,6 +118,12 @@
     true
    ],
    [
+    "ManaCost",
+    0,
+    0,
+    true
+   ],
+   [
     "CritChance",
     5,
     5.0,
@@ -252,6 +258,12 @@
     true
    ],
    [
+    "ManaCost",
+    0,
+    0,
+    true
+   ],
+   [
     "CritChance",
     0,
     0.0,
@@ -383,6 +395,12 @@
     "Spirit",
     100,
     100,
+    true
+   ],
+   [
+    "ManaCost",
+    0,
+    0,
     true
    ],
    [
@@ -520,6 +538,12 @@
     true
    ],
    [
+    "ManaCost",
+    0,
+    0,
+    true
+   ],
+   [
     "CritChance",
     5,
     5.0,
@@ -654,6 +678,12 @@
     true
    ],
    [
+    "ManaCost",
+    0,
+    0,
+    true
+   ],
+   [
     "CritChance",
     5,
     5.0,
@@ -785,6 +815,12 @@
     "Spirit",
     100,
     100,
+    true
+   ],
+   [
+    "ManaCost",
+    0,
+    0,
     true
    ],
    [
@@ -928,7 +964,9 @@
     true
    ]
   ],
-  "notes": [],
+  "notes": [
+   "ManaCost not compared: Blood Magic converts the cost to Life, which the engine does not model"
+  ],
   "rule": "typed-hit/6",
   "dps": [
    43.39125,
@@ -1051,6 +1089,12 @@
    ],
    [
     "Spirit",
+    0,
+    0,
+    true
+   ],
+   [
+    "ManaCost",
     0,
     0,
     true
@@ -1190,6 +1234,12 @@
     true
    ],
    [
+    "ManaCost",
+    0,
+    0,
+    true
+   ],
+   [
     "CritChance",
     5,
     5.0,
@@ -1202,7 +1252,147 @@
    43.39125,
    43.346739130434784
   ],
-  "coverage": 0.5,
+  "coverage": 1.0,
+  "status": "ok"
+ },
+ {
+  "scenario": "pob/mace_strike_phys_pct",
+  "config": "keystone_eldritch_battery",
+  "fields": [
+   [
+    "AverageHit",
+    29.925,
+    29.90925,
+    true
+   ],
+   [
+    "AverageDamage",
+    29.925,
+    29.90925,
+    true
+   ],
+   [
+    "Speed",
+    1.45,
+    1.4492753623188406,
+    true
+   ],
+   [
+    "TotalDPS",
+    43.39125,
+    43.346739130434784,
+    true
+   ],
+   [
+    "HitChance",
+    100,
+    100,
+    true
+   ],
+   [
+    "Life",
+    699,
+    699,
+    true
+   ],
+   [
+    "Armour",
+    0,
+    0,
+    true
+   ],
+   [
+    "Evasion",
+    7,
+    7,
+    true
+   ],
+   [
+    "EnergyShield",
+    0,
+    0,
+    true
+   ],
+   [
+    "FireResistTotal",
+    -50,
+    -50,
+    true
+   ],
+   [
+    "FireResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "ColdResistTotal",
+    -50,
+    -50,
+    true
+   ],
+   [
+    "ColdResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "LightningResistTotal",
+    -50,
+    -50,
+    true
+   ],
+   [
+    "LightningResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "ChaosResistTotal",
+    0,
+    0,
+    true
+   ],
+   [
+    "ChaosResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "Mana",
+    256,
+    256,
+    true
+   ],
+   [
+    "Spirit",
+    100,
+    100,
+    true
+   ],
+   [
+    "ManaCost",
+    0,
+    0,
+    true
+   ],
+   [
+    "CritChance",
+    5,
+    5.0,
+    true
+   ]
+  ],
+  "notes": [],
+  "rule": "typed-hit/6",
+  "dps": [
+   43.39125,
+   43.346739130434784
+  ],
+  "coverage": 1.0,
   "status": "ok"
  },
  {
@@ -1321,6 +1511,12 @@
     "Spirit",
     100,
     100,
+    true
+   ],
+   [
+    "ManaCost",
+    0,
+    0,
     true
    ],
    [
@@ -1458,6 +1654,12 @@
     true
    ],
    [
+    "ManaCost",
+    0,
+    0,
+    true
+   ],
+   [
     "CritChance",
     5,
     5.0,
@@ -1598,13 +1800,291 @@
     true
    ]
   ],
-  "notes": [],
+  "notes": [
+   "ManaCost not compared: Blood Magic converts the cost to Life, which the engine does not model"
+  ],
   "rule": "typed-hit/6",
   "dps": [
    43.39125,
    43.346739130434784
   ],
   "coverage": 0.5,
+  "status": "ok"
+ },
+ {
+  "scenario": "pob/mace_strike_phys_pct",
+  "config": "keystone_eldritch_battery+keystone_chaos_inoculation",
+  "fields": [
+   [
+    "AverageHit",
+    29.925,
+    29.90925,
+    true
+   ],
+   [
+    "AverageDamage",
+    29.925,
+    29.90925,
+    true
+   ],
+   [
+    "Speed",
+    1.45,
+    1.4492753623188406,
+    true
+   ],
+   [
+    "TotalDPS",
+    43.39125,
+    43.346739130434784,
+    true
+   ],
+   [
+    "HitChance",
+    100,
+    100,
+    true
+   ],
+   [
+    "Life",
+    1,
+    1,
+    true
+   ],
+   [
+    "Armour",
+    0,
+    0,
+    true
+   ],
+   [
+    "Evasion",
+    7,
+    7,
+    true
+   ],
+   [
+    "EnergyShield",
+    0,
+    0,
+    true
+   ],
+   [
+    "FireResistTotal",
+    -50,
+    -50,
+    true
+   ],
+   [
+    "FireResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "ColdResistTotal",
+    -50,
+    -50,
+    true
+   ],
+   [
+    "ColdResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "LightningResistTotal",
+    -50,
+    -50,
+    true
+   ],
+   [
+    "LightningResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "ChaosResistTotal",
+    0,
+    0,
+    true
+   ],
+   [
+    "ChaosResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "Mana",
+    256,
+    256,
+    true
+   ],
+   [
+    "Spirit",
+    100,
+    100,
+    true
+   ],
+   [
+    "ManaCost",
+    0,
+    0,
+    true
+   ],
+   [
+    "CritChance",
+    5,
+    5.0,
+    true
+   ]
+  ],
+  "notes": [],
+  "rule": "typed-hit/6",
+  "dps": [
+   43.39125,
+   43.346739130434784
+  ],
+  "coverage": 0.6666666666666666,
+  "status": "ok"
+ },
+ {
+  "scenario": "pob/mace_strike_phys_pct",
+  "config": "keystone_eldritch_battery+keystone_blood_magic",
+  "fields": [
+   [
+    "AverageHit",
+    29.925,
+    29.90925,
+    true
+   ],
+   [
+    "AverageDamage",
+    29.925,
+    29.90925,
+    true
+   ],
+   [
+    "Speed",
+    1.45,
+    1.4492753623188406,
+    true
+   ],
+   [
+    "TotalDPS",
+    43.39125,
+    43.346739130434784,
+    true
+   ],
+   [
+    "HitChance",
+    100,
+    100,
+    true
+   ],
+   [
+    "Life",
+    699,
+    699,
+    true
+   ],
+   [
+    "Armour",
+    0,
+    0,
+    true
+   ],
+   [
+    "Evasion",
+    7,
+    7,
+    true
+   ],
+   [
+    "EnergyShield",
+    0,
+    0,
+    true
+   ],
+   [
+    "FireResistTotal",
+    -50,
+    -50,
+    true
+   ],
+   [
+    "FireResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "ColdResistTotal",
+    -50,
+    -50,
+    true
+   ],
+   [
+    "ColdResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "LightningResistTotal",
+    -50,
+    -50,
+    true
+   ],
+   [
+    "LightningResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "ChaosResistTotal",
+    0,
+    0,
+    true
+   ],
+   [
+    "ChaosResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "Mana",
+    0,
+    0,
+    true
+   ],
+   [
+    "Spirit",
+    100,
+    100,
+    true
+   ],
+   [
+    "CritChance",
+    5,
+    5.0,
+    true
+   ]
+  ],
+  "notes": [
+   "ManaCost not compared: Blood Magic converts the cost to Life, which the engine does not model"
+  ],
+  "rule": "typed-hit/6",
+  "dps": [
+   43.39125,
+   43.346739130434784
+  ],
+  "coverage": 0.6666666666666666,
   "status": "ok"
  },
  {
@@ -1723,6 +2203,12 @@
     "Spirit",
     100,
     100,
+    true
+   ],
+   [
+    "ManaCost",
+    0,
+    0,
     true
    ],
    [
@@ -1860,6 +2346,12 @@
     true
    ],
    [
+    "ManaCost",
+    0,
+    0,
+    true
+   ],
+   [
     "CritChance",
     0,
     0.0,
@@ -1991,6 +2483,12 @@
     "Spirit",
     100,
     100,
+    true
+   ],
+   [
+    "ManaCost",
+    0,
+    0,
     true
    ],
    [
@@ -2128,6 +2626,12 @@
     true
    ],
    [
+    "ManaCost",
+    0,
+    0,
+    true
+   ],
+   [
     "CritChance",
     2.65,
     2.65,
@@ -2262,6 +2766,12 @@
     true
    ],
    [
+    "ManaCost",
+    0,
+    0,
+    true
+   ],
+   [
     "CritChance",
     2.65,
     2.65,
@@ -2393,6 +2903,12 @@
     "Spirit",
     100,
     100,
+    true
+   ],
+   [
+    "ManaCost",
+    0,
+    0,
     true
    ],
    [
@@ -2536,7 +3052,9 @@
     true
    ]
   ],
-  "notes": [],
+  "notes": [
+   "ManaCost not compared: Blood Magic converts the cost to Life, which the engine does not model"
+  ],
   "rule": "typed-hit/6",
   "dps": [
    22.482659625,
@@ -2659,6 +3177,12 @@
    ],
    [
     "Spirit",
+    0,
+    0,
+    true
+   ],
+   [
+    "ManaCost",
     0,
     0,
     true
@@ -2798,6 +3322,12 @@
     true
    ],
    [
+    "ManaCost",
+    0,
+    0,
+    true
+   ],
+   [
     "CritChance",
     2.65,
     2.65,
@@ -2810,7 +3340,147 @@
    22.482659625,
    22.459596847826088
   ],
-  "coverage": 0.5,
+  "coverage": 1.0,
+  "status": "ok"
+ },
+ {
+  "scenario": "pob/mace_strike_phys_pct+eva",
+  "config": "keystone_eldritch_battery",
+  "fields": [
+   [
+    "AverageHit",
+    29.25525,
+    29.2398525,
+    true
+   ],
+   [
+    "AverageDamage",
+    15.5052825,
+    15.497121825,
+    true
+   ],
+   [
+    "Speed",
+    1.45,
+    1.4492753623188406,
+    true
+   ],
+   [
+    "TotalDPS",
+    22.482659625,
+    22.459596847826088,
+    true
+   ],
+   [
+    "HitChance",
+    53,
+    53,
+    true
+   ],
+   [
+    "Life",
+    699,
+    699,
+    true
+   ],
+   [
+    "Armour",
+    0,
+    0,
+    true
+   ],
+   [
+    "Evasion",
+    7,
+    7,
+    true
+   ],
+   [
+    "EnergyShield",
+    0,
+    0,
+    true
+   ],
+   [
+    "FireResistTotal",
+    -50,
+    -50,
+    true
+   ],
+   [
+    "FireResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "ColdResistTotal",
+    -50,
+    -50,
+    true
+   ],
+   [
+    "ColdResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "LightningResistTotal",
+    -50,
+    -50,
+    true
+   ],
+   [
+    "LightningResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "ChaosResistTotal",
+    0,
+    0,
+    true
+   ],
+   [
+    "ChaosResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "Mana",
+    256,
+    256,
+    true
+   ],
+   [
+    "Spirit",
+    100,
+    100,
+    true
+   ],
+   [
+    "ManaCost",
+    0,
+    0,
+    true
+   ],
+   [
+    "CritChance",
+    2.65,
+    2.65,
+    true
+   ]
+  ],
+  "notes": [],
+  "rule": "typed-hit/6",
+  "dps": [
+   22.482659625,
+   22.459596847826088
+  ],
+  "coverage": 1.0,
   "status": "ok"
  },
  {
@@ -2929,6 +3599,12 @@
     "Spirit",
     100,
     100,
+    true
+   ],
+   [
+    "ManaCost",
+    0,
+    0,
     true
    ],
    [
@@ -3066,6 +3742,12 @@
     true
    ],
    [
+    "ManaCost",
+    0,
+    0,
+    true
+   ],
+   [
     "CritChance",
     2.65,
     2.65,
@@ -3206,13 +3888,291 @@
     true
    ]
   ],
-  "notes": [],
+  "notes": [
+   "ManaCost not compared: Blood Magic converts the cost to Life, which the engine does not model"
+  ],
   "rule": "typed-hit/6",
   "dps": [
    22.482659625,
    22.459596847826088
   ],
   "coverage": 0.5,
+  "status": "ok"
+ },
+ {
+  "scenario": "pob/mace_strike_phys_pct+eva",
+  "config": "keystone_eldritch_battery+keystone_chaos_inoculation",
+  "fields": [
+   [
+    "AverageHit",
+    29.25525,
+    29.2398525,
+    true
+   ],
+   [
+    "AverageDamage",
+    15.5052825,
+    15.497121825,
+    true
+   ],
+   [
+    "Speed",
+    1.45,
+    1.4492753623188406,
+    true
+   ],
+   [
+    "TotalDPS",
+    22.482659625,
+    22.459596847826088,
+    true
+   ],
+   [
+    "HitChance",
+    53,
+    53,
+    true
+   ],
+   [
+    "Life",
+    1,
+    1,
+    true
+   ],
+   [
+    "Armour",
+    0,
+    0,
+    true
+   ],
+   [
+    "Evasion",
+    7,
+    7,
+    true
+   ],
+   [
+    "EnergyShield",
+    0,
+    0,
+    true
+   ],
+   [
+    "FireResistTotal",
+    -50,
+    -50,
+    true
+   ],
+   [
+    "FireResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "ColdResistTotal",
+    -50,
+    -50,
+    true
+   ],
+   [
+    "ColdResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "LightningResistTotal",
+    -50,
+    -50,
+    true
+   ],
+   [
+    "LightningResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "ChaosResistTotal",
+    0,
+    0,
+    true
+   ],
+   [
+    "ChaosResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "Mana",
+    256,
+    256,
+    true
+   ],
+   [
+    "Spirit",
+    100,
+    100,
+    true
+   ],
+   [
+    "ManaCost",
+    0,
+    0,
+    true
+   ],
+   [
+    "CritChance",
+    2.65,
+    2.65,
+    true
+   ]
+  ],
+  "notes": [],
+  "rule": "typed-hit/6",
+  "dps": [
+   22.482659625,
+   22.459596847826088
+  ],
+  "coverage": 0.6666666666666666,
+  "status": "ok"
+ },
+ {
+  "scenario": "pob/mace_strike_phys_pct+eva",
+  "config": "keystone_eldritch_battery+keystone_blood_magic",
+  "fields": [
+   [
+    "AverageHit",
+    29.25525,
+    29.2398525,
+    true
+   ],
+   [
+    "AverageDamage",
+    15.5052825,
+    15.497121825,
+    true
+   ],
+   [
+    "Speed",
+    1.45,
+    1.4492753623188406,
+    true
+   ],
+   [
+    "TotalDPS",
+    22.482659625,
+    22.459596847826088,
+    true
+   ],
+   [
+    "HitChance",
+    53,
+    53,
+    true
+   ],
+   [
+    "Life",
+    699,
+    699,
+    true
+   ],
+   [
+    "Armour",
+    0,
+    0,
+    true
+   ],
+   [
+    "Evasion",
+    7,
+    7,
+    true
+   ],
+   [
+    "EnergyShield",
+    0,
+    0,
+    true
+   ],
+   [
+    "FireResistTotal",
+    -50,
+    -50,
+    true
+   ],
+   [
+    "FireResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "ColdResistTotal",
+    -50,
+    -50,
+    true
+   ],
+   [
+    "ColdResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "LightningResistTotal",
+    -50,
+    -50,
+    true
+   ],
+   [
+    "LightningResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "ChaosResistTotal",
+    0,
+    0,
+    true
+   ],
+   [
+    "ChaosResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "Mana",
+    0,
+    0,
+    true
+   ],
+   [
+    "Spirit",
+    100,
+    100,
+    true
+   ],
+   [
+    "CritChance",
+    2.65,
+    2.65,
+    true
+   ]
+  ],
+  "notes": [
+   "ManaCost not compared: Blood Magic converts the cost to Life, which the engine does not model"
+  ],
+  "rule": "typed-hit/6",
+  "dps": [
+   22.482659625,
+   22.459596847826088
+  ],
+  "coverage": 0.6666666666666666,
   "status": "ok"
  },
  {
@@ -3331,6 +4291,12 @@
     "Spirit",
     100,
     100,
+    true
+   ],
+   [
+    "ManaCost",
+    0,
+    0,
     true
    ],
    [
@@ -3468,6 +4434,12 @@
     true
    ],
    [
+    "ManaCost",
+    0,
+    0,
+    true
+   ],
+   [
     "CritChance",
     0,
     0.0,
@@ -3599,6 +4571,12 @@
     "Spirit",
     100,
     100,
+    true
+   ],
+   [
+    "ManaCost",
+    0,
+    0,
     true
    ],
    [
@@ -3736,6 +4714,12 @@
     true
    ],
    [
+    "ManaCost",
+    0,
+    0,
+    true
+   ],
+   [
     "CritChance",
     6.1272,
     6.1272,
@@ -3870,6 +4854,12 @@
     true
    ],
    [
+    "ManaCost",
+    0,
+    0,
+    true
+   ],
+   [
     "CritChance",
     6.1272,
     6.1272,
@@ -4001,6 +4991,12 @@
     "Spirit",
     100,
     100,
+    true
+   ],
+   [
+    "ManaCost",
+    0,
+    0,
     true
    ],
    [
@@ -4144,7 +5140,9 @@
     true
    ]
   ],
-  "notes": [],
+  "notes": [
+   "ManaCost not compared: Blood Magic converts the cost to Life, which the engine does not model"
+  ],
   "rule": "typed-hit/6",
   "dps": [
    15.854104683072,
@@ -4267,6 +5265,12 @@
    ],
    [
     "Spirit",
+    0,
+    0,
+    true
+   ],
+   [
+    "ManaCost",
     0,
     0,
     true
@@ -4406,6 +5410,12 @@
     true
    ],
    [
+    "ManaCost",
+    0,
+    0,
+    true
+   ],
+   [
     "CritChance",
     6.1272,
     6.1272,
@@ -4418,7 +5428,147 @@
    15.854104683072,
    15.863899796843508
   ],
-  "coverage": 0.75,
+  "coverage": 1.0,
+  "status": "ok"
+ },
+ {
+  "scenario": "pob/bow_shot_aspd_crit",
+  "config": "keystone_eldritch_battery",
+  "fields": [
+   [
+    "AverageHit",
+    12.867923,
+    12.87588254,
+    true
+   ],
+   [
+    "AverageDamage",
+    11.83848916,
+    11.8458119368,
+    true
+   ],
+   [
+    "Speed",
+    1.3392,
+    1.3391990250631098,
+    true
+   ],
+   [
+    "TotalDPS",
+    15.854104683072,
+    15.863899796843508,
+    true
+   ],
+   [
+    "HitChance",
+    92,
+    92,
+    true
+   ],
+   [
+    "Life",
+    683,
+    683,
+    true
+   ],
+   [
+    "Armour",
+    0,
+    0,
+    true
+   ],
+   [
+    "Evasion",
+    7,
+    7,
+    true
+   ],
+   [
+    "EnergyShield",
+    0,
+    0,
+    true
+   ],
+   [
+    "FireResistTotal",
+    -50,
+    -50,
+    true
+   ],
+   [
+    "FireResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "ColdResistTotal",
+    -50,
+    -50,
+    true
+   ],
+   [
+    "ColdResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "LightningResistTotal",
+    -50,
+    -50,
+    true
+   ],
+   [
+    "LightningResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "ChaosResistTotal",
+    0,
+    0,
+    true
+   ],
+   [
+    "ChaosResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "Mana",
+    256,
+    256,
+    true
+   ],
+   [
+    "Spirit",
+    100,
+    100,
+    true
+   ],
+   [
+    "ManaCost",
+    0,
+    0,
+    true
+   ],
+   [
+    "CritChance",
+    6.1272,
+    6.1272,
+    true
+   ]
+  ],
+  "notes": [],
+  "rule": "typed-hit/6",
+  "dps": [
+   15.854104683072,
+   15.863899796843508
+  ],
+  "coverage": 1.0,
   "status": "ok"
  },
  {
@@ -4537,6 +5687,12 @@
     "Spirit",
     100,
     100,
+    true
+   ],
+   [
+    "ManaCost",
+    0,
+    0,
     true
    ],
    [
@@ -4674,6 +5830,12 @@
     true
    ],
    [
+    "ManaCost",
+    0,
+    0,
+    true
+   ],
+   [
     "CritChance",
     6.1272,
     6.1272,
@@ -4814,13 +5976,291 @@
     true
    ]
   ],
-  "notes": [],
+  "notes": [
+   "ManaCost not compared: Blood Magic converts the cost to Life, which the engine does not model"
+  ],
   "rule": "typed-hit/6",
   "dps": [
    15.854104683072,
    15.863899796843508
   ],
   "coverage": 0.6666666666666666,
+  "status": "ok"
+ },
+ {
+  "scenario": "pob/bow_shot_aspd_crit",
+  "config": "keystone_eldritch_battery+keystone_chaos_inoculation",
+  "fields": [
+   [
+    "AverageHit",
+    12.867923,
+    12.87588254,
+    true
+   ],
+   [
+    "AverageDamage",
+    11.83848916,
+    11.8458119368,
+    true
+   ],
+   [
+    "Speed",
+    1.3392,
+    1.3391990250631098,
+    true
+   ],
+   [
+    "TotalDPS",
+    15.854104683072,
+    15.863899796843508,
+    true
+   ],
+   [
+    "HitChance",
+    92,
+    92,
+    true
+   ],
+   [
+    "Life",
+    1,
+    1,
+    true
+   ],
+   [
+    "Armour",
+    0,
+    0,
+    true
+   ],
+   [
+    "Evasion",
+    7,
+    7,
+    true
+   ],
+   [
+    "EnergyShield",
+    0,
+    0,
+    true
+   ],
+   [
+    "FireResistTotal",
+    -50,
+    -50,
+    true
+   ],
+   [
+    "FireResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "ColdResistTotal",
+    -50,
+    -50,
+    true
+   ],
+   [
+    "ColdResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "LightningResistTotal",
+    -50,
+    -50,
+    true
+   ],
+   [
+    "LightningResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "ChaosResistTotal",
+    0,
+    0,
+    true
+   ],
+   [
+    "ChaosResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "Mana",
+    256,
+    256,
+    true
+   ],
+   [
+    "Spirit",
+    100,
+    100,
+    true
+   ],
+   [
+    "ManaCost",
+    0,
+    0,
+    true
+   ],
+   [
+    "CritChance",
+    6.1272,
+    6.1272,
+    true
+   ]
+  ],
+  "notes": [],
+  "rule": "typed-hit/6",
+  "dps": [
+   15.854104683072,
+   15.863899796843508
+  ],
+  "coverage": 0.8,
+  "status": "ok"
+ },
+ {
+  "scenario": "pob/bow_shot_aspd_crit",
+  "config": "keystone_eldritch_battery+keystone_blood_magic",
+  "fields": [
+   [
+    "AverageHit",
+    12.867923,
+    12.87588254,
+    true
+   ],
+   [
+    "AverageDamage",
+    11.83848916,
+    11.8458119368,
+    true
+   ],
+   [
+    "Speed",
+    1.3392,
+    1.3391990250631098,
+    true
+   ],
+   [
+    "TotalDPS",
+    15.854104683072,
+    15.863899796843508,
+    true
+   ],
+   [
+    "HitChance",
+    92,
+    92,
+    true
+   ],
+   [
+    "Life",
+    683,
+    683,
+    true
+   ],
+   [
+    "Armour",
+    0,
+    0,
+    true
+   ],
+   [
+    "Evasion",
+    7,
+    7,
+    true
+   ],
+   [
+    "EnergyShield",
+    0,
+    0,
+    true
+   ],
+   [
+    "FireResistTotal",
+    -50,
+    -50,
+    true
+   ],
+   [
+    "FireResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "ColdResistTotal",
+    -50,
+    -50,
+    true
+   ],
+   [
+    "ColdResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "LightningResistTotal",
+    -50,
+    -50,
+    true
+   ],
+   [
+    "LightningResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "ChaosResistTotal",
+    0,
+    0,
+    true
+   ],
+   [
+    "ChaosResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "Mana",
+    0,
+    0,
+    true
+   ],
+   [
+    "Spirit",
+    100,
+    100,
+    true
+   ],
+   [
+    "CritChance",
+    6.1272,
+    6.1272,
+    true
+   ]
+  ],
+  "notes": [
+   "ManaCost not compared: Blood Magic converts the cost to Life, which the engine does not model"
+  ],
+  "rule": "typed-hit/6",
+  "dps": [
+   15.854104683072,
+   15.863899796843508
+  ],
+  "coverage": 0.8,
   "status": "ok"
  },
  {
@@ -4939,6 +6379,12 @@
     "Spirit",
     100,
     100,
+    true
+   ],
+   [
+    "ManaCost",
+    0,
+    0,
     true
    ],
    [
@@ -5076,6 +6522,12 @@
     true
    ],
    [
+    "ManaCost",
+    0,
+    0,
+    true
+   ],
+   [
     "CritChance",
     0,
     0.0,
@@ -5207,6 +6659,12 @@
     "Spirit",
     100,
     100,
+    true
+   ],
+   [
+    "ManaCost",
+    0,
+    0,
     true
    ],
    [
@@ -5344,6 +6802,12 @@
     true
    ],
    [
+    "ManaCost",
+    0,
+    0,
+    true
+   ],
+   [
     "CritChance",
     3.8628,
     3.8628,
@@ -5478,6 +6942,12 @@
     true
    ],
    [
+    "ManaCost",
+    0,
+    0,
+    true
+   ],
+   [
     "CritChance",
     3.8628,
     3.8628,
@@ -5609,6 +7079,12 @@
     "Spirit",
     100,
     100,
+    true
+   ],
+   [
+    "ManaCost",
+    0,
+    0,
     true
    ],
    [
@@ -5752,7 +7228,9 @@
     true
    ]
   ],
-  "notes": [],
+  "notes": [
+   "ManaCost not compared: Blood Magic converts the cost to Life, which the engine does not model"
+  ],
   "rule": "typed-hit/6",
   "dps": [
    9.781719568272,
@@ -5875,6 +7353,12 @@
    ],
    [
     "Spirit",
+    0,
+    0,
+    true
+   ],
+   [
+    "ManaCost",
     0,
     0,
     true
@@ -6014,6 +7498,12 @@
     true
    ],
    [
+    "ManaCost",
+    0,
+    0,
+    true
+   ],
+   [
     "CritChance",
     3.8628,
     3.8628,
@@ -6026,7 +7516,147 @@
    9.781719568272,
    9.787762990967103
   ],
-  "coverage": 0.75,
+  "coverage": 1.0,
+  "status": "ok"
+ },
+ {
+  "scenario": "pob/bow_shot_aspd_crit+eva",
+  "config": "keystone_eldritch_battery",
+  "fields": [
+   [
+    "AverageHit",
+    12.5933645,
+    12.60115421,
+    true
+   ],
+   [
+    "AverageDamage",
+    7.30415141,
+    7.3086694418,
+    true
+   ],
+   [
+    "Speed",
+    1.3392,
+    1.3391990250631098,
+    true
+   ],
+   [
+    "TotalDPS",
+    9.781719568272,
+    9.787762990967103,
+    true
+   ],
+   [
+    "HitChance",
+    58,
+    58,
+    true
+   ],
+   [
+    "Life",
+    683,
+    683,
+    true
+   ],
+   [
+    "Armour",
+    0,
+    0,
+    true
+   ],
+   [
+    "Evasion",
+    7,
+    7,
+    true
+   ],
+   [
+    "EnergyShield",
+    0,
+    0,
+    true
+   ],
+   [
+    "FireResistTotal",
+    -50,
+    -50,
+    true
+   ],
+   [
+    "FireResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "ColdResistTotal",
+    -50,
+    -50,
+    true
+   ],
+   [
+    "ColdResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "LightningResistTotal",
+    -50,
+    -50,
+    true
+   ],
+   [
+    "LightningResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "ChaosResistTotal",
+    0,
+    0,
+    true
+   ],
+   [
+    "ChaosResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "Mana",
+    256,
+    256,
+    true
+   ],
+   [
+    "Spirit",
+    100,
+    100,
+    true
+   ],
+   [
+    "ManaCost",
+    0,
+    0,
+    true
+   ],
+   [
+    "CritChance",
+    3.8628,
+    3.8628,
+    true
+   ]
+  ],
+  "notes": [],
+  "rule": "typed-hit/6",
+  "dps": [
+   9.781719568272,
+   9.787762990967103
+  ],
+  "coverage": 1.0,
   "status": "ok"
  },
  {
@@ -6145,6 +7775,12 @@
     "Spirit",
     100,
     100,
+    true
+   ],
+   [
+    "ManaCost",
+    0,
+    0,
     true
    ],
    [
@@ -6279,6 +7915,12 @@
     "Spirit",
     100,
     100,
+    true
+   ],
+   [
+    "ManaCost",
+    0,
+    0,
     true
    ],
    [
@@ -6422,13 +8064,291 @@
     true
    ]
   ],
-  "notes": [],
+  "notes": [
+   "ManaCost not compared: Blood Magic converts the cost to Life, which the engine does not model"
+  ],
   "rule": "typed-hit/6",
   "dps": [
    9.781719568272,
    9.787762990967103
   ],
   "coverage": 0.6666666666666666,
+  "status": "ok"
+ },
+ {
+  "scenario": "pob/bow_shot_aspd_crit+eva",
+  "config": "keystone_eldritch_battery+keystone_chaos_inoculation",
+  "fields": [
+   [
+    "AverageHit",
+    12.5933645,
+    12.60115421,
+    true
+   ],
+   [
+    "AverageDamage",
+    7.30415141,
+    7.3086694418,
+    true
+   ],
+   [
+    "Speed",
+    1.3392,
+    1.3391990250631098,
+    true
+   ],
+   [
+    "TotalDPS",
+    9.781719568272,
+    9.787762990967103,
+    true
+   ],
+   [
+    "HitChance",
+    58,
+    58,
+    true
+   ],
+   [
+    "Life",
+    1,
+    1,
+    true
+   ],
+   [
+    "Armour",
+    0,
+    0,
+    true
+   ],
+   [
+    "Evasion",
+    7,
+    7,
+    true
+   ],
+   [
+    "EnergyShield",
+    0,
+    0,
+    true
+   ],
+   [
+    "FireResistTotal",
+    -50,
+    -50,
+    true
+   ],
+   [
+    "FireResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "ColdResistTotal",
+    -50,
+    -50,
+    true
+   ],
+   [
+    "ColdResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "LightningResistTotal",
+    -50,
+    -50,
+    true
+   ],
+   [
+    "LightningResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "ChaosResistTotal",
+    0,
+    0,
+    true
+   ],
+   [
+    "ChaosResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "Mana",
+    256,
+    256,
+    true
+   ],
+   [
+    "Spirit",
+    100,
+    100,
+    true
+   ],
+   [
+    "ManaCost",
+    0,
+    0,
+    true
+   ],
+   [
+    "CritChance",
+    3.8628,
+    3.8628,
+    true
+   ]
+  ],
+  "notes": [],
+  "rule": "typed-hit/6",
+  "dps": [
+   9.781719568272,
+   9.787762990967103
+  ],
+  "coverage": 0.8,
+  "status": "ok"
+ },
+ {
+  "scenario": "pob/bow_shot_aspd_crit+eva",
+  "config": "keystone_eldritch_battery+keystone_blood_magic",
+  "fields": [
+   [
+    "AverageHit",
+    12.5933645,
+    12.60115421,
+    true
+   ],
+   [
+    "AverageDamage",
+    7.30415141,
+    7.3086694418,
+    true
+   ],
+   [
+    "Speed",
+    1.3392,
+    1.3391990250631098,
+    true
+   ],
+   [
+    "TotalDPS",
+    9.781719568272,
+    9.787762990967103,
+    true
+   ],
+   [
+    "HitChance",
+    58,
+    58,
+    true
+   ],
+   [
+    "Life",
+    683,
+    683,
+    true
+   ],
+   [
+    "Armour",
+    0,
+    0,
+    true
+   ],
+   [
+    "Evasion",
+    7,
+    7,
+    true
+   ],
+   [
+    "EnergyShield",
+    0,
+    0,
+    true
+   ],
+   [
+    "FireResistTotal",
+    -50,
+    -50,
+    true
+   ],
+   [
+    "FireResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "ColdResistTotal",
+    -50,
+    -50,
+    true
+   ],
+   [
+    "ColdResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "LightningResistTotal",
+    -50,
+    -50,
+    true
+   ],
+   [
+    "LightningResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "ChaosResistTotal",
+    0,
+    0,
+    true
+   ],
+   [
+    "ChaosResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "Mana",
+    0,
+    0,
+    true
+   ],
+   [
+    "Spirit",
+    100,
+    100,
+    true
+   ],
+   [
+    "CritChance",
+    3.8628,
+    3.8628,
+    true
+   ]
+  ],
+  "notes": [
+   "ManaCost not compared: Blood Magic converts the cost to Life, which the engine does not model"
+  ],
+  "rule": "typed-hit/6",
+  "dps": [
+   9.781719568272,
+   9.787762990967103
+  ],
+  "coverage": 0.8,
   "status": "ok"
  },
  {
@@ -6547,6 +8467,12 @@
     "Spirit",
     100,
     100,
+    true
+   ],
+   [
+    "ManaCost",
+    10,
+    10,
     true
    ],
    [
@@ -6684,6 +8610,12 @@
     true
    ],
    [
+    "ManaCost",
+    10,
+    10,
+    true
+   ],
+   [
     "CritChance",
     0,
     0.0,
@@ -6815,6 +8747,12 @@
     "Spirit",
     100,
     100,
+    true
+   ],
+   [
+    "ManaCost",
+    10,
+    10,
     true
    ],
    [
@@ -6952,6 +8890,12 @@
     true
    ],
    [
+    "ManaCost",
+    10,
+    10,
+    true
+   ],
+   [
     "CritChance",
     7,
     7.0,
@@ -7086,6 +9030,12 @@
     true
    ],
    [
+    "ManaCost",
+    10,
+    10,
+    true
+   ],
+   [
     "CritChance",
     7,
     7.0,
@@ -7217,6 +9167,12 @@
     "Spirit",
     100,
     100,
+    true
+   ],
+   [
+    "ManaCost",
+    10,
+    10,
     true
    ],
    [
@@ -7360,7 +9316,9 @@
     true
    ]
   ],
-  "notes": [],
+  "notes": [
+   "ManaCost not compared: Blood Magic converts the cost to Life, which the engine does not model"
+  ],
   "rule": "typed-hit/6",
   "dps": [
    12.0375,
@@ -7485,6 +9443,12 @@
     "Spirit",
     0,
     0,
+    true
+   ],
+   [
+    "ManaCost",
+    10,
+    10,
     true
    ],
    [
@@ -7622,6 +9586,12 @@
     true
    ],
    [
+    "ManaCost",
+    10,
+    10,
+    true
+   ],
+   [
     "CritChance",
     7,
     7.0,
@@ -7634,7 +9604,147 @@
    12.0375,
    12.162333333333333
   ],
-  "coverage": 0.75,
+  "coverage": 1.0,
+  "status": "ok"
+ },
+ {
+  "scenario": "pob/fireball_fire_nodes",
+  "config": "keystone_eldritch_battery",
+  "fields": [
+   [
+    "AverageHit",
+    14.445,
+    14.5948,
+    true
+   ],
+   [
+    "AverageDamage",
+    14.445,
+    14.5948,
+    true
+   ],
+   [
+    "Speed",
+    0.83333333333333,
+    0.8333333333333334,
+    true
+   ],
+   [
+    "TotalDPS",
+    12.0375,
+    12.162333333333333,
+    true
+   ],
+   [
+    "HitChance",
+    100,
+    100,
+    true
+   ],
+   [
+    "Life",
+    683,
+    683,
+    true
+   ],
+   [
+    "Armour",
+    0,
+    0,
+    true
+   ],
+   [
+    "Evasion",
+    7,
+    7,
+    true
+   ],
+   [
+    "EnergyShield",
+    0,
+    0,
+    true
+   ],
+   [
+    "FireResistTotal",
+    -50,
+    -50,
+    true
+   ],
+   [
+    "FireResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "ColdResistTotal",
+    -50,
+    -50,
+    true
+   ],
+   [
+    "ColdResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "LightningResistTotal",
+    -50,
+    -50,
+    true
+   ],
+   [
+    "LightningResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "ChaosResistTotal",
+    0,
+    0,
+    true
+   ],
+   [
+    "ChaosResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "Mana",
+    273,
+    273,
+    true
+   ],
+   [
+    "Spirit",
+    100,
+    100,
+    true
+   ],
+   [
+    "ManaCost",
+    20,
+    20,
+    true
+   ],
+   [
+    "CritChance",
+    7,
+    7.0,
+    true
+   ]
+  ],
+  "notes": [],
+  "rule": "typed-hit/6+9",
+  "dps": [
+   12.0375,
+   12.162333333333333
+  ],
+  "coverage": 1.0,
   "status": "ok"
  },
  {
@@ -7753,6 +9863,12 @@
     "Spirit",
     100,
     100,
+    true
+   ],
+   [
+    "ManaCost",
+    10,
+    10,
     true
    ],
    [
@@ -7887,6 +10003,12 @@
     "Spirit",
     100,
     100,
+    true
+   ],
+   [
+    "ManaCost",
+    10,
+    10,
     true
    ],
    [
@@ -8030,13 +10152,291 @@
     true
    ]
   ],
-  "notes": [],
+  "notes": [
+   "ManaCost not compared: Blood Magic converts the cost to Life, which the engine does not model"
+  ],
   "rule": "typed-hit/6",
   "dps": [
    12.0375,
    12.162333333333333
   ],
   "coverage": 0.6666666666666666,
+  "status": "ok"
+ },
+ {
+  "scenario": "pob/fireball_fire_nodes",
+  "config": "keystone_eldritch_battery+keystone_chaos_inoculation",
+  "fields": [
+   [
+    "AverageHit",
+    14.445,
+    14.5948,
+    true
+   ],
+   [
+    "AverageDamage",
+    14.445,
+    14.5948,
+    true
+   ],
+   [
+    "Speed",
+    0.83333333333333,
+    0.8333333333333334,
+    true
+   ],
+   [
+    "TotalDPS",
+    12.0375,
+    12.162333333333333,
+    true
+   ],
+   [
+    "HitChance",
+    100,
+    100,
+    true
+   ],
+   [
+    "Life",
+    1,
+    1,
+    true
+   ],
+   [
+    "Armour",
+    0,
+    0,
+    true
+   ],
+   [
+    "Evasion",
+    7,
+    7,
+    true
+   ],
+   [
+    "EnergyShield",
+    0,
+    0,
+    true
+   ],
+   [
+    "FireResistTotal",
+    -50,
+    -50,
+    true
+   ],
+   [
+    "FireResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "ColdResistTotal",
+    -50,
+    -50,
+    true
+   ],
+   [
+    "ColdResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "LightningResistTotal",
+    -50,
+    -50,
+    true
+   ],
+   [
+    "LightningResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "ChaosResistTotal",
+    0,
+    0,
+    true
+   ],
+   [
+    "ChaosResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "Mana",
+    273,
+    273,
+    true
+   ],
+   [
+    "Spirit",
+    100,
+    100,
+    true
+   ],
+   [
+    "ManaCost",
+    20,
+    20,
+    true
+   ],
+   [
+    "CritChance",
+    7,
+    7.0,
+    true
+   ]
+  ],
+  "notes": [],
+  "rule": "typed-hit/6+9",
+  "dps": [
+   12.0375,
+   12.162333333333333
+  ],
+  "coverage": 0.8,
+  "status": "ok"
+ },
+ {
+  "scenario": "pob/fireball_fire_nodes",
+  "config": "keystone_eldritch_battery+keystone_blood_magic",
+  "fields": [
+   [
+    "AverageHit",
+    14.445,
+    14.5948,
+    true
+   ],
+   [
+    "AverageDamage",
+    14.445,
+    14.5948,
+    true
+   ],
+   [
+    "Speed",
+    0.83333333333333,
+    0.8333333333333334,
+    true
+   ],
+   [
+    "TotalDPS",
+    12.0375,
+    12.162333333333333,
+    true
+   ],
+   [
+    "HitChance",
+    100,
+    100,
+    true
+   ],
+   [
+    "Life",
+    683,
+    683,
+    true
+   ],
+   [
+    "Armour",
+    0,
+    0,
+    true
+   ],
+   [
+    "Evasion",
+    7,
+    7,
+    true
+   ],
+   [
+    "EnergyShield",
+    0,
+    0,
+    true
+   ],
+   [
+    "FireResistTotal",
+    -50,
+    -50,
+    true
+   ],
+   [
+    "FireResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "ColdResistTotal",
+    -50,
+    -50,
+    true
+   ],
+   [
+    "ColdResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "LightningResistTotal",
+    -50,
+    -50,
+    true
+   ],
+   [
+    "LightningResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "ChaosResistTotal",
+    0,
+    0,
+    true
+   ],
+   [
+    "ChaosResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "Mana",
+    0,
+    0,
+    true
+   ],
+   [
+    "Spirit",
+    100,
+    100,
+    true
+   ],
+   [
+    "CritChance",
+    7,
+    7.0,
+    true
+   ]
+  ],
+  "notes": [
+   "ManaCost not compared: Blood Magic converts the cost to Life, which the engine does not model"
+  ],
+  "rule": "typed-hit/6+9",
+  "dps": [
+   12.0375,
+   12.162333333333333
+  ],
+  "coverage": 0.8,
   "status": "ok"
  },
  {
@@ -8155,6 +10555,12 @@
     "Spirit",
     100,
     100,
+    true
+   ],
+   [
+    "ManaCost",
+    0,
+    0,
     true
    ],
    [
@@ -8292,6 +10698,12 @@
     true
    ],
    [
+    "ManaCost",
+    0,
+    0,
+    true
+   ],
+   [
     "CritChance",
     0,
     0.0,
@@ -8423,6 +10835,12 @@
     "Spirit",
     100,
     100,
+    true
+   ],
+   [
+    "ManaCost",
+    0,
+    0,
     true
    ],
    [
@@ -8560,6 +10978,12 @@
     true
    ],
    [
+    "ManaCost",
+    0,
+    0,
+    true
+   ],
+   [
     "CritChance",
     12.08,
     12.08,
@@ -8694,6 +11118,12 @@
     true
    ],
    [
+    "ManaCost",
+    0,
+    0,
+    true
+   ],
+   [
     "CritChance",
     12.08,
     12.08,
@@ -8825,6 +11255,12 @@
     "Spirit",
     100,
     100,
+    true
+   ],
+   [
+    "ManaCost",
+    0,
+    0,
     true
    ],
    [
@@ -8968,7 +11404,9 @@
     true
    ]
   ],
-  "notes": [],
+  "notes": [
+   "ManaCost not compared: Blood Magic converts the cost to Life, which the engine does not model"
+  ],
   "rule": "typed-hit/6",
   "dps": [
    13.920133333333,
@@ -9091,6 +11529,12 @@
    ],
    [
     "Spirit",
+    0,
+    0,
+    true
+   ],
+   [
+    "ManaCost",
     0,
     0,
     true
@@ -9230,6 +11674,12 @@
     true
    ],
    [
+    "ManaCost",
+    0,
+    0,
+    true
+   ],
+   [
     "CritChance",
     12.08,
     12.08,
@@ -9242,7 +11692,147 @@
    13.920133333333,
    13.660712666666667
   ],
-  "coverage": 0.8333333333333334,
+  "coverage": 1.0,
+  "status": "ok"
+ },
+ {
+  "scenario": "pob/firebolt_crit_nodes",
+  "config": "keystone_eldritch_battery",
+  "fields": [
+   [
+    "AverageHit",
+    12.52812,
+    12.2946414,
+    true
+   ],
+   [
+    "AverageDamage",
+    12.52812,
+    12.2946414,
+    true
+   ],
+   [
+    "Speed",
+    1.1111111111111,
+    1.1111111111111112,
+    true
+   ],
+   [
+    "TotalDPS",
+    13.920133333333,
+    13.660712666666667,
+    true
+   ],
+   [
+    "HitChance",
+    100,
+    100,
+    true
+   ],
+   [
+    "Life",
+    683,
+    683,
+    true
+   ],
+   [
+    "Armour",
+    0,
+    0,
+    true
+   ],
+   [
+    "Evasion",
+    7,
+    7,
+    true
+   ],
+   [
+    "EnergyShield",
+    0,
+    0,
+    true
+   ],
+   [
+    "FireResistTotal",
+    -50,
+    -50,
+    true
+   ],
+   [
+    "FireResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "ColdResistTotal",
+    -50,
+    -50,
+    true
+   ],
+   [
+    "ColdResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "LightningResistTotal",
+    -50,
+    -50,
+    true
+   ],
+   [
+    "LightningResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "ChaosResistTotal",
+    0,
+    0,
+    true
+   ],
+   [
+    "ChaosResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "Mana",
+    273,
+    273,
+    true
+   ],
+   [
+    "Spirit",
+    100,
+    100,
+    true
+   ],
+   [
+    "ManaCost",
+    0,
+    0,
+    true
+   ],
+   [
+    "CritChance",
+    12.08,
+    12.08,
+    true
+   ]
+  ],
+  "notes": [],
+  "rule": "typed-hit/6",
+  "dps": [
+   13.920133333333,
+   13.660712666666667
+  ],
+  "coverage": 1.0,
   "status": "ok"
  },
  {
@@ -9361,6 +11951,12 @@
     "Spirit",
     100,
     100,
+    true
+   ],
+   [
+    "ManaCost",
+    0,
+    0,
     true
    ],
    [
@@ -9495,6 +12091,12 @@
     "Spirit",
     100,
     100,
+    true
+   ],
+   [
+    "ManaCost",
+    0,
+    0,
     true
    ],
    [
@@ -9638,13 +12240,291 @@
     true
    ]
   ],
-  "notes": [],
+  "notes": [
+   "ManaCost not compared: Blood Magic converts the cost to Life, which the engine does not model"
+  ],
   "rule": "typed-hit/6",
   "dps": [
    13.920133333333,
    13.660712666666667
   ],
   "coverage": 0.75,
+  "status": "ok"
+ },
+ {
+  "scenario": "pob/firebolt_crit_nodes",
+  "config": "keystone_eldritch_battery+keystone_chaos_inoculation",
+  "fields": [
+   [
+    "AverageHit",
+    12.52812,
+    12.2946414,
+    true
+   ],
+   [
+    "AverageDamage",
+    12.52812,
+    12.2946414,
+    true
+   ],
+   [
+    "Speed",
+    1.1111111111111,
+    1.1111111111111112,
+    true
+   ],
+   [
+    "TotalDPS",
+    13.920133333333,
+    13.660712666666667,
+    true
+   ],
+   [
+    "HitChance",
+    100,
+    100,
+    true
+   ],
+   [
+    "Life",
+    1,
+    1,
+    true
+   ],
+   [
+    "Armour",
+    0,
+    0,
+    true
+   ],
+   [
+    "Evasion",
+    7,
+    7,
+    true
+   ],
+   [
+    "EnergyShield",
+    0,
+    0,
+    true
+   ],
+   [
+    "FireResistTotal",
+    -50,
+    -50,
+    true
+   ],
+   [
+    "FireResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "ColdResistTotal",
+    -50,
+    -50,
+    true
+   ],
+   [
+    "ColdResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "LightningResistTotal",
+    -50,
+    -50,
+    true
+   ],
+   [
+    "LightningResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "ChaosResistTotal",
+    0,
+    0,
+    true
+   ],
+   [
+    "ChaosResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "Mana",
+    273,
+    273,
+    true
+   ],
+   [
+    "Spirit",
+    100,
+    100,
+    true
+   ],
+   [
+    "ManaCost",
+    0,
+    0,
+    true
+   ],
+   [
+    "CritChance",
+    12.08,
+    12.08,
+    true
+   ]
+  ],
+  "notes": [],
+  "rule": "typed-hit/6",
+  "dps": [
+   13.920133333333,
+   13.660712666666667
+  ],
+  "coverage": 0.8571428571428571,
+  "status": "ok"
+ },
+ {
+  "scenario": "pob/firebolt_crit_nodes",
+  "config": "keystone_eldritch_battery+keystone_blood_magic",
+  "fields": [
+   [
+    "AverageHit",
+    12.52812,
+    12.2946414,
+    true
+   ],
+   [
+    "AverageDamage",
+    12.52812,
+    12.2946414,
+    true
+   ],
+   [
+    "Speed",
+    1.1111111111111,
+    1.1111111111111112,
+    true
+   ],
+   [
+    "TotalDPS",
+    13.920133333333,
+    13.660712666666667,
+    true
+   ],
+   [
+    "HitChance",
+    100,
+    100,
+    true
+   ],
+   [
+    "Life",
+    683,
+    683,
+    true
+   ],
+   [
+    "Armour",
+    0,
+    0,
+    true
+   ],
+   [
+    "Evasion",
+    7,
+    7,
+    true
+   ],
+   [
+    "EnergyShield",
+    0,
+    0,
+    true
+   ],
+   [
+    "FireResistTotal",
+    -50,
+    -50,
+    true
+   ],
+   [
+    "FireResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "ColdResistTotal",
+    -50,
+    -50,
+    true
+   ],
+   [
+    "ColdResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "LightningResistTotal",
+    -50,
+    -50,
+    true
+   ],
+   [
+    "LightningResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "ChaosResistTotal",
+    0,
+    0,
+    true
+   ],
+   [
+    "ChaosResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "Mana",
+    0,
+    0,
+    true
+   ],
+   [
+    "Spirit",
+    100,
+    100,
+    true
+   ],
+   [
+    "CritChance",
+    12.08,
+    12.08,
+    true
+   ]
+  ],
+  "notes": [
+   "ManaCost not compared: Blood Magic converts the cost to Life, which the engine does not model"
+  ],
+  "rule": "typed-hit/6",
+  "dps": [
+   13.920133333333,
+   13.660712666666667
+  ],
+  "coverage": 0.8571428571428571,
   "status": "ok"
  },
  {
@@ -9763,6 +12643,12 @@
     "Spirit",
     100,
     100,
+    true
+   ],
+   [
+    "ManaCost",
+    5,
+    5,
     true
    ],
    [
@@ -9900,6 +12786,12 @@
     true
    ],
    [
+    "ManaCost",
+    5,
+    5,
+    true
+   ],
+   [
     "CritChance",
     0,
     0.0,
@@ -10031,6 +12923,12 @@
     "Spirit",
     100,
     100,
+    true
+   ],
+   [
+    "ManaCost",
+    5,
+    5,
     true
    ],
    [
@@ -10168,6 +13066,12 @@
     true
    ],
    [
+    "ManaCost",
+    5,
+    5,
+    true
+   ],
+   [
     "CritChance",
     9,
     9.0,
@@ -10302,6 +13206,12 @@
     true
    ],
    [
+    "ManaCost",
+    5,
+    5,
+    true
+   ],
+   [
     "CritChance",
     9,
     9.0,
@@ -10433,6 +13343,12 @@
     "Spirit",
     100,
     100,
+    true
+   ],
+   [
+    "ManaCost",
+    5,
+    5,
     true
    ],
    [
@@ -10576,7 +13492,9 @@
     true
    ]
   ],
-  "notes": [],
+  "notes": [
+   "ManaCost not compared: Blood Magic converts the cost to Life, which the engine does not model"
+  ],
   "rule": "typed-hit/6",
   "dps": [
    10.9,
@@ -10701,6 +13619,12 @@
     "Spirit",
     0,
     0,
+    true
+   ],
+   [
+    "ManaCost",
+    5,
+    5,
     true
    ],
    [
@@ -10838,6 +13762,12 @@
     true
    ],
    [
+    "ManaCost",
+    5,
+    5,
+    true
+   ],
+   [
     "CritChance",
     9,
     9.0,
@@ -10850,7 +13780,147 @@
    10.9,
    11.304857142857143
   ],
-  "coverage": 0.8,
+  "coverage": 1.0,
+  "status": "ok"
+ },
+ {
+  "scenario": "pob/spark_lightning_nodes",
+  "config": "keystone_eldritch_battery",
+  "fields": [
+   [
+    "AverageHit",
+    7.63,
+    7.9134,
+    true
+   ],
+   [
+    "AverageDamage",
+    7.63,
+    7.9134,
+    true
+   ],
+   [
+    "Speed",
+    1.4285714285714,
+    1.4285714285714286,
+    true
+   ],
+   [
+    "TotalDPS",
+    10.9,
+    11.304857142857143,
+    true
+   ],
+   [
+    "HitChance",
+    100,
+    100,
+    true
+   ],
+   [
+    "Life",
+    683,
+    683,
+    true
+   ],
+   [
+    "Armour",
+    0,
+    0,
+    true
+   ],
+   [
+    "Evasion",
+    7,
+    7,
+    true
+   ],
+   [
+    "EnergyShield",
+    0,
+    0,
+    true
+   ],
+   [
+    "FireResistTotal",
+    -50,
+    -50,
+    true
+   ],
+   [
+    "FireResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "ColdResistTotal",
+    -50,
+    -50,
+    true
+   ],
+   [
+    "ColdResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "LightningResistTotal",
+    -50,
+    -50,
+    true
+   ],
+   [
+    "LightningResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "ChaosResistTotal",
+    0,
+    0,
+    true
+   ],
+   [
+    "ChaosResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "Mana",
+    273,
+    273,
+    true
+   ],
+   [
+    "Spirit",
+    100,
+    100,
+    true
+   ],
+   [
+    "ManaCost",
+    10,
+    10,
+    true
+   ],
+   [
+    "CritChance",
+    9,
+    9.0,
+    true
+   ]
+  ],
+  "notes": [],
+  "rule": "typed-hit/6+9",
+  "dps": [
+   10.9,
+   11.304857142857143
+  ],
+  "coverage": 1.0,
   "status": "ok"
  },
  {
@@ -10969,6 +14039,12 @@
     "Spirit",
     100,
     100,
+    true
+   ],
+   [
+    "ManaCost",
+    5,
+    5,
     true
    ],
    [
@@ -11103,6 +14179,12 @@
     "Spirit",
     100,
     100,
+    true
+   ],
+   [
+    "ManaCost",
+    5,
+    5,
     true
    ],
    [
@@ -11246,13 +14328,291 @@
     true
    ]
   ],
-  "notes": [],
+  "notes": [
+   "ManaCost not compared: Blood Magic converts the cost to Life, which the engine does not model"
+  ],
   "rule": "typed-hit/6",
   "dps": [
    10.9,
    11.304857142857143
   ],
   "coverage": 0.7142857142857143,
+  "status": "ok"
+ },
+ {
+  "scenario": "pob/spark_lightning_nodes",
+  "config": "keystone_eldritch_battery+keystone_chaos_inoculation",
+  "fields": [
+   [
+    "AverageHit",
+    7.63,
+    7.9134,
+    true
+   ],
+   [
+    "AverageDamage",
+    7.63,
+    7.9134,
+    true
+   ],
+   [
+    "Speed",
+    1.4285714285714,
+    1.4285714285714286,
+    true
+   ],
+   [
+    "TotalDPS",
+    10.9,
+    11.304857142857143,
+    true
+   ],
+   [
+    "HitChance",
+    100,
+    100,
+    true
+   ],
+   [
+    "Life",
+    1,
+    1,
+    true
+   ],
+   [
+    "Armour",
+    0,
+    0,
+    true
+   ],
+   [
+    "Evasion",
+    7,
+    7,
+    true
+   ],
+   [
+    "EnergyShield",
+    0,
+    0,
+    true
+   ],
+   [
+    "FireResistTotal",
+    -50,
+    -50,
+    true
+   ],
+   [
+    "FireResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "ColdResistTotal",
+    -50,
+    -50,
+    true
+   ],
+   [
+    "ColdResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "LightningResistTotal",
+    -50,
+    -50,
+    true
+   ],
+   [
+    "LightningResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "ChaosResistTotal",
+    0,
+    0,
+    true
+   ],
+   [
+    "ChaosResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "Mana",
+    273,
+    273,
+    true
+   ],
+   [
+    "Spirit",
+    100,
+    100,
+    true
+   ],
+   [
+    "ManaCost",
+    10,
+    10,
+    true
+   ],
+   [
+    "CritChance",
+    9,
+    9.0,
+    true
+   ]
+  ],
+  "notes": [],
+  "rule": "typed-hit/6+9",
+  "dps": [
+   10.9,
+   11.304857142857143
+  ],
+  "coverage": 0.8333333333333334,
+  "status": "ok"
+ },
+ {
+  "scenario": "pob/spark_lightning_nodes",
+  "config": "keystone_eldritch_battery+keystone_blood_magic",
+  "fields": [
+   [
+    "AverageHit",
+    7.63,
+    7.9134,
+    true
+   ],
+   [
+    "AverageDamage",
+    7.63,
+    7.9134,
+    true
+   ],
+   [
+    "Speed",
+    1.4285714285714,
+    1.4285714285714286,
+    true
+   ],
+   [
+    "TotalDPS",
+    10.9,
+    11.304857142857143,
+    true
+   ],
+   [
+    "HitChance",
+    100,
+    100,
+    true
+   ],
+   [
+    "Life",
+    683,
+    683,
+    true
+   ],
+   [
+    "Armour",
+    0,
+    0,
+    true
+   ],
+   [
+    "Evasion",
+    7,
+    7,
+    true
+   ],
+   [
+    "EnergyShield",
+    0,
+    0,
+    true
+   ],
+   [
+    "FireResistTotal",
+    -50,
+    -50,
+    true
+   ],
+   [
+    "FireResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "ColdResistTotal",
+    -50,
+    -50,
+    true
+   ],
+   [
+    "ColdResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "LightningResistTotal",
+    -50,
+    -50,
+    true
+   ],
+   [
+    "LightningResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "ChaosResistTotal",
+    0,
+    0,
+    true
+   ],
+   [
+    "ChaosResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "Mana",
+    0,
+    0,
+    true
+   ],
+   [
+    "Spirit",
+    100,
+    100,
+    true
+   ],
+   [
+    "CritChance",
+    9,
+    9.0,
+    true
+   ]
+  ],
+  "notes": [
+   "ManaCost not compared: Blood Magic converts the cost to Life, which the engine does not model"
+  ],
+  "rule": "typed-hit/6+9",
+  "dps": [
+   10.9,
+   11.304857142857143
+  ],
+  "coverage": 0.8333333333333334,
   "status": "ok"
  },
  {
@@ -11371,6 +14731,12 @@
     "Spirit",
     100,
     100,
+    true
+   ],
+   [
+    "ManaCost",
+    0,
+    0,
     true
    ],
    [
@@ -11508,6 +14874,12 @@
     true
    ],
    [
+    "ManaCost",
+    0,
+    0,
+    true
+   ],
+   [
     "CritChance",
     0,
     0.0,
@@ -11639,6 +15011,12 @@
     "Spirit",
     100,
     100,
+    true
+   ],
+   [
+    "ManaCost",
+    0,
+    0,
     true
    ],
    [
@@ -11776,6 +15154,12 @@
     true
    ],
    [
+    "ManaCost",
+    0,
+    0,
+    true
+   ],
+   [
     "CritChance",
     5,
     5.0,
@@ -11910,6 +15294,12 @@
     true
    ],
    [
+    "ManaCost",
+    0,
+    0,
+    true
+   ],
+   [
     "CritChance",
     5,
     5.0,
@@ -12041,6 +15431,12 @@
     "Spirit",
     100,
     100,
+    true
+   ],
+   [
+    "ManaCost",
+    0,
+    0,
     true
    ],
    [
@@ -12184,7 +15580,9 @@
     true
    ]
   ],
-  "notes": [],
+  "notes": [
+   "ManaCost not compared: Blood Magic converts the cost to Life, which the engine does not model"
+  ],
   "rule": "typed-hit/6",
   "dps": [
    43.39125,
@@ -12307,6 +15705,12 @@
    ],
    [
     "Spirit",
+    0,
+    0,
+    true
+   ],
+   [
+    "ManaCost",
     0,
     0,
     true
@@ -12446,6 +15850,12 @@
     true
    ],
    [
+    "ManaCost",
+    0,
+    0,
+    true
+   ],
+   [
     "CritChance",
     5,
     5.0,
@@ -12458,7 +15868,147 @@
    43.39125,
    43.346739130434784
   ],
-  "coverage": 0.5,
+  "coverage": 1.0,
+  "status": "ok"
+ },
+ {
+  "scenario": "pob/mace_strike_phys_pct+body",
+  "config": "keystone_eldritch_battery",
+  "fields": [
+   [
+    "AverageHit",
+    29.925,
+    29.90925,
+    true
+   ],
+   [
+    "AverageDamage",
+    29.925,
+    29.90925,
+    true
+   ],
+   [
+    "Speed",
+    1.45,
+    1.4492753623188406,
+    true
+   ],
+   [
+    "TotalDPS",
+    43.39125,
+    43.346739130434784,
+    true
+   ],
+   [
+    "HitChance",
+    100,
+    100,
+    true
+   ],
+   [
+    "Life",
+    699,
+    699,
+    true
+   ],
+   [
+    "Armour",
+    216,
+    216,
+    true
+   ],
+   [
+    "Evasion",
+    194,
+    194,
+    true
+   ],
+   [
+    "EnergyShield",
+    0,
+    0,
+    true
+   ],
+   [
+    "FireResistTotal",
+    -50,
+    -50,
+    true
+   ],
+   [
+    "FireResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "ColdResistTotal",
+    -50,
+    -50,
+    true
+   ],
+   [
+    "ColdResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "LightningResistTotal",
+    -50,
+    -50,
+    true
+   ],
+   [
+    "LightningResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "ChaosResistTotal",
+    0,
+    0,
+    true
+   ],
+   [
+    "ChaosResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "Mana",
+    334,
+    334,
+    true
+   ],
+   [
+    "Spirit",
+    100,
+    100,
+    true
+   ],
+   [
+    "ManaCost",
+    0,
+    0,
+    true
+   ],
+   [
+    "CritChance",
+    5,
+    5.0,
+    true
+   ]
+  ],
+  "notes": [],
+  "rule": "typed-hit/6",
+  "dps": [
+   43.39125,
+   43.346739130434784
+  ],
+  "coverage": 1.0,
   "status": "ok"
  },
  {
@@ -12577,6 +16127,12 @@
     "Spirit",
     100,
     100,
+    true
+   ],
+   [
+    "ManaCost",
+    0,
+    0,
     true
    ],
    [
@@ -12711,6 +16267,12 @@
     "Spirit",
     100,
     100,
+    true
+   ],
+   [
+    "ManaCost",
+    0,
+    0,
     true
    ],
    [
@@ -12854,13 +16416,291 @@
     true
    ]
   ],
-  "notes": [],
+  "notes": [
+   "ManaCost not compared: Blood Magic converts the cost to Life, which the engine does not model"
+  ],
   "rule": "typed-hit/6",
   "dps": [
    43.39125,
    43.346739130434784
   ],
   "coverage": 0.5,
+  "status": "ok"
+ },
+ {
+  "scenario": "pob/mace_strike_phys_pct+body",
+  "config": "keystone_eldritch_battery+keystone_chaos_inoculation",
+  "fields": [
+   [
+    "AverageHit",
+    29.925,
+    29.90925,
+    true
+   ],
+   [
+    "AverageDamage",
+    29.925,
+    29.90925,
+    true
+   ],
+   [
+    "Speed",
+    1.45,
+    1.4492753623188406,
+    true
+   ],
+   [
+    "TotalDPS",
+    43.39125,
+    43.346739130434784,
+    true
+   ],
+   [
+    "HitChance",
+    100,
+    100,
+    true
+   ],
+   [
+    "Life",
+    1,
+    1,
+    true
+   ],
+   [
+    "Armour",
+    216,
+    216,
+    true
+   ],
+   [
+    "Evasion",
+    194,
+    194,
+    true
+   ],
+   [
+    "EnergyShield",
+    0,
+    0,
+    true
+   ],
+   [
+    "FireResistTotal",
+    -50,
+    -50,
+    true
+   ],
+   [
+    "FireResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "ColdResistTotal",
+    -50,
+    -50,
+    true
+   ],
+   [
+    "ColdResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "LightningResistTotal",
+    -50,
+    -50,
+    true
+   ],
+   [
+    "LightningResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "ChaosResistTotal",
+    0,
+    0,
+    true
+   ],
+   [
+    "ChaosResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "Mana",
+    334,
+    334,
+    true
+   ],
+   [
+    "Spirit",
+    100,
+    100,
+    true
+   ],
+   [
+    "ManaCost",
+    0,
+    0,
+    true
+   ],
+   [
+    "CritChance",
+    5,
+    5.0,
+    true
+   ]
+  ],
+  "notes": [],
+  "rule": "typed-hit/6",
+  "dps": [
+   43.39125,
+   43.346739130434784
+  ],
+  "coverage": 0.6666666666666666,
+  "status": "ok"
+ },
+ {
+  "scenario": "pob/mace_strike_phys_pct+body",
+  "config": "keystone_eldritch_battery+keystone_blood_magic",
+  "fields": [
+   [
+    "AverageHit",
+    29.925,
+    29.90925,
+    true
+   ],
+   [
+    "AverageDamage",
+    29.925,
+    29.90925,
+    true
+   ],
+   [
+    "Speed",
+    1.45,
+    1.4492753623188406,
+    true
+   ],
+   [
+    "TotalDPS",
+    43.39125,
+    43.346739130434784,
+    true
+   ],
+   [
+    "HitChance",
+    100,
+    100,
+    true
+   ],
+   [
+    "Life",
+    699,
+    699,
+    true
+   ],
+   [
+    "Armour",
+    216,
+    216,
+    true
+   ],
+   [
+    "Evasion",
+    194,
+    194,
+    true
+   ],
+   [
+    "EnergyShield",
+    0,
+    0,
+    true
+   ],
+   [
+    "FireResistTotal",
+    -50,
+    -50,
+    true
+   ],
+   [
+    "FireResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "ColdResistTotal",
+    -50,
+    -50,
+    true
+   ],
+   [
+    "ColdResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "LightningResistTotal",
+    -50,
+    -50,
+    true
+   ],
+   [
+    "LightningResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "ChaosResistTotal",
+    0,
+    0,
+    true
+   ],
+   [
+    "ChaosResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "Mana",
+    0,
+    0,
+    true
+   ],
+   [
+    "Spirit",
+    100,
+    100,
+    true
+   ],
+   [
+    "CritChance",
+    5,
+    5.0,
+    true
+   ]
+  ],
+  "notes": [
+   "ManaCost not compared: Blood Magic converts the cost to Life, which the engine does not model"
+  ],
+  "rule": "typed-hit/6",
+  "dps": [
+   43.39125,
+   43.346739130434784
+  ],
+  "coverage": 0.6666666666666666,
   "status": "ok"
  },
  {
@@ -12979,6 +16819,12 @@
     "Spirit",
     100,
     100,
+    true
+   ],
+   [
+    "ManaCost",
+    10,
+    10,
     true
    ],
    [
@@ -13116,6 +16962,12 @@
     true
    ],
    [
+    "ManaCost",
+    10,
+    10,
+    true
+   ],
+   [
     "CritChance",
     0,
     0.0,
@@ -13247,6 +17099,12 @@
     "Spirit",
     100,
     100,
+    true
+   ],
+   [
+    "ManaCost",
+    10,
+    10,
     true
    ],
    [
@@ -13384,6 +17242,12 @@
     true
    ],
    [
+    "ManaCost",
+    10,
+    10,
+    true
+   ],
+   [
     "CritChance",
     7,
     7.0,
@@ -13518,6 +17382,12 @@
     true
    ],
    [
+    "ManaCost",
+    10,
+    10,
+    true
+   ],
+   [
     "CritChance",
     7,
     7.0,
@@ -13649,6 +17519,12 @@
     "Spirit",
     100,
     100,
+    true
+   ],
+   [
+    "ManaCost",
+    10,
+    10,
     true
    ],
    [
@@ -13792,7 +17668,9 @@
     true
    ]
   ],
-  "notes": [],
+  "notes": [
+   "ManaCost not compared: Blood Magic converts the cost to Life, which the engine does not model"
+  ],
   "rule": "typed-hit/6",
   "dps": [
    12.0375,
@@ -13917,6 +17795,12 @@
     "Spirit",
     0,
     0,
+    true
+   ],
+   [
+    "ManaCost",
+    10,
+    10,
     true
    ],
    [
@@ -14054,6 +17938,12 @@
     true
    ],
    [
+    "ManaCost",
+    10,
+    10,
+    true
+   ],
+   [
     "CritChance",
     7,
     7.0,
@@ -14066,7 +17956,147 @@
    12.0375,
    12.162333333333333
   ],
-  "coverage": 0.75,
+  "coverage": 1.0,
+  "status": "ok"
+ },
+ {
+  "scenario": "pob/fireball_fire_nodes+body",
+  "config": "keystone_eldritch_battery",
+  "fields": [
+   [
+    "AverageHit",
+    14.445,
+    14.5948,
+    true
+   ],
+   [
+    "AverageDamage",
+    14.445,
+    14.5948,
+    true
+   ],
+   [
+    "Speed",
+    0.83333333333333,
+    0.8333333333333334,
+    true
+   ],
+   [
+    "TotalDPS",
+    12.0375,
+    12.162333333333333,
+    true
+   ],
+   [
+    "HitChance",
+    100,
+    100,
+    true
+   ],
+   [
+    "Life",
+    683,
+    683,
+    true
+   ],
+   [
+    "Armour",
+    216,
+    216,
+    true
+   ],
+   [
+    "Evasion",
+    194,
+    194,
+    true
+   ],
+   [
+    "EnergyShield",
+    0,
+    0,
+    true
+   ],
+   [
+    "FireResistTotal",
+    -50,
+    -50,
+    true
+   ],
+   [
+    "FireResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "ColdResistTotal",
+    -50,
+    -50,
+    true
+   ],
+   [
+    "ColdResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "LightningResistTotal",
+    -50,
+    -50,
+    true
+   ],
+   [
+    "LightningResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "ChaosResistTotal",
+    0,
+    0,
+    true
+   ],
+   [
+    "ChaosResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "Mana",
+    351,
+    351,
+    true
+   ],
+   [
+    "Spirit",
+    100,
+    100,
+    true
+   ],
+   [
+    "ManaCost",
+    20,
+    20,
+    true
+   ],
+   [
+    "CritChance",
+    7,
+    7.0,
+    true
+   ]
+  ],
+  "notes": [],
+  "rule": "typed-hit/6+9",
+  "dps": [
+   12.0375,
+   12.162333333333333
+  ],
+  "coverage": 1.0,
   "status": "ok"
  },
  {
@@ -14185,6 +18215,12 @@
     "Spirit",
     100,
     100,
+    true
+   ],
+   [
+    "ManaCost",
+    10,
+    10,
     true
    ],
    [
@@ -14319,6 +18355,12 @@
     "Spirit",
     100,
     100,
+    true
+   ],
+   [
+    "ManaCost",
+    10,
+    10,
     true
    ],
    [
@@ -14462,13 +18504,291 @@
     true
    ]
   ],
-  "notes": [],
+  "notes": [
+   "ManaCost not compared: Blood Magic converts the cost to Life, which the engine does not model"
+  ],
   "rule": "typed-hit/6",
   "dps": [
    12.0375,
    12.162333333333333
   ],
   "coverage": 0.6666666666666666,
+  "status": "ok"
+ },
+ {
+  "scenario": "pob/fireball_fire_nodes+body",
+  "config": "keystone_eldritch_battery+keystone_chaos_inoculation",
+  "fields": [
+   [
+    "AverageHit",
+    14.445,
+    14.5948,
+    true
+   ],
+   [
+    "AverageDamage",
+    14.445,
+    14.5948,
+    true
+   ],
+   [
+    "Speed",
+    0.83333333333333,
+    0.8333333333333334,
+    true
+   ],
+   [
+    "TotalDPS",
+    12.0375,
+    12.162333333333333,
+    true
+   ],
+   [
+    "HitChance",
+    100,
+    100,
+    true
+   ],
+   [
+    "Life",
+    1,
+    1,
+    true
+   ],
+   [
+    "Armour",
+    216,
+    216,
+    true
+   ],
+   [
+    "Evasion",
+    194,
+    194,
+    true
+   ],
+   [
+    "EnergyShield",
+    0,
+    0,
+    true
+   ],
+   [
+    "FireResistTotal",
+    -50,
+    -50,
+    true
+   ],
+   [
+    "FireResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "ColdResistTotal",
+    -50,
+    -50,
+    true
+   ],
+   [
+    "ColdResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "LightningResistTotal",
+    -50,
+    -50,
+    true
+   ],
+   [
+    "LightningResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "ChaosResistTotal",
+    0,
+    0,
+    true
+   ],
+   [
+    "ChaosResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "Mana",
+    351,
+    351,
+    true
+   ],
+   [
+    "Spirit",
+    100,
+    100,
+    true
+   ],
+   [
+    "ManaCost",
+    20,
+    20,
+    true
+   ],
+   [
+    "CritChance",
+    7,
+    7.0,
+    true
+   ]
+  ],
+  "notes": [],
+  "rule": "typed-hit/6+9",
+  "dps": [
+   12.0375,
+   12.162333333333333
+  ],
+  "coverage": 0.8,
+  "status": "ok"
+ },
+ {
+  "scenario": "pob/fireball_fire_nodes+body",
+  "config": "keystone_eldritch_battery+keystone_blood_magic",
+  "fields": [
+   [
+    "AverageHit",
+    14.445,
+    14.5948,
+    true
+   ],
+   [
+    "AverageDamage",
+    14.445,
+    14.5948,
+    true
+   ],
+   [
+    "Speed",
+    0.83333333333333,
+    0.8333333333333334,
+    true
+   ],
+   [
+    "TotalDPS",
+    12.0375,
+    12.162333333333333,
+    true
+   ],
+   [
+    "HitChance",
+    100,
+    100,
+    true
+   ],
+   [
+    "Life",
+    683,
+    683,
+    true
+   ],
+   [
+    "Armour",
+    216,
+    216,
+    true
+   ],
+   [
+    "Evasion",
+    194,
+    194,
+    true
+   ],
+   [
+    "EnergyShield",
+    0,
+    0,
+    true
+   ],
+   [
+    "FireResistTotal",
+    -50,
+    -50,
+    true
+   ],
+   [
+    "FireResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "ColdResistTotal",
+    -50,
+    -50,
+    true
+   ],
+   [
+    "ColdResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "LightningResistTotal",
+    -50,
+    -50,
+    true
+   ],
+   [
+    "LightningResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "ChaosResistTotal",
+    0,
+    0,
+    true
+   ],
+   [
+    "ChaosResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "Mana",
+    0,
+    0,
+    true
+   ],
+   [
+    "Spirit",
+    100,
+    100,
+    true
+   ],
+   [
+    "CritChance",
+    7,
+    7.0,
+    true
+   ]
+  ],
+  "notes": [
+   "ManaCost not compared: Blood Magic converts the cost to Life, which the engine does not model"
+  ],
+  "rule": "typed-hit/6+9",
+  "dps": [
+   12.0375,
+   12.162333333333333
+  ],
+  "coverage": 0.8,
   "status": "ok"
  },
  {
@@ -14587,6 +18907,12 @@
     "Spirit",
     100,
     100,
+    true
+   ],
+   [
+    "ManaCost",
+    0,
+    0,
     true
    ],
    [
@@ -14724,6 +19050,12 @@
     true
    ],
    [
+    "ManaCost",
+    0,
+    0,
+    true
+   ],
+   [
     "CritChance",
     0,
     0.0,
@@ -14855,6 +19187,12 @@
     "Spirit",
     100,
     100,
+    true
+   ],
+   [
+    "ManaCost",
+    0,
+    0,
     true
    ],
    [
@@ -14992,6 +19330,12 @@
     true
    ],
    [
+    "ManaCost",
+    0,
+    0,
+    true
+   ],
+   [
     "CritChance",
     4.7,
     4.7,
@@ -15126,6 +19470,12 @@
     true
    ],
    [
+    "ManaCost",
+    0,
+    0,
+    true
+   ],
+   [
     "CritChance",
     4.7,
     4.7,
@@ -15257,6 +19607,12 @@
     "Spirit",
     100,
     100,
+    true
+   ],
+   [
+    "ManaCost",
+    0,
+    0,
     true
    ],
    [
@@ -15400,7 +19756,9 @@
     true
    ]
   ],
-  "notes": [],
+  "notes": [
+   "ManaCost not compared: Blood Magic converts the cost to Life, which the engine does not model"
+  ],
   "rule": "typed-hit/6",
   "dps": [
    4.682565288931,
@@ -15523,6 +19881,12 @@
    ],
    [
     "Spirit",
+    0,
+    0,
+    true
+   ],
+   [
+    "ManaCost",
     0,
     0,
     true
@@ -15662,6 +20026,12 @@
     true
    ],
    [
+    "ManaCost",
+    0,
+    0,
+    true
+   ],
+   [
     "CritChance",
     4.7,
     4.7,
@@ -15674,7 +20044,147 @@
    4.682565288931,
    4.724991381125492
   ],
-  "coverage": 0.08333333333333333,
+  "coverage": 0.09090909090909091,
+  "status": "ok"
+ },
+ {
+  "scenario": "lexicon/mixed_02",
+  "config": "keystone_eldritch_battery",
+  "fields": [
+   [
+    "AverageHit",
+    4.1512103625275,
+    4.187146617529292,
+    true
+   ],
+   [
+    "AverageDamage",
+    3.9021377407758,
+    3.9359178204775347,
+    true
+   ],
+   [
+    "Speed",
+    1.2,
+    1.2004801920768307,
+    true
+   ],
+   [
+    "TotalDPS",
+    4.682565288931,
+    4.724991381125492,
+    true
+   ],
+   [
+    "HitChance",
+    94,
+    94,
+    true
+   ],
+   [
+    "Life",
+    569,
+    569,
+    true
+   ],
+   [
+    "Armour",
+    0,
+    0,
+    true
+   ],
+   [
+    "Evasion",
+    7,
+    7,
+    true
+   ],
+   [
+    "EnergyShield",
+    0,
+    0,
+    true
+   ],
+   [
+    "FireResistTotal",
+    -50,
+    -50,
+    true
+   ],
+   [
+    "FireResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "ColdResistTotal",
+    -50,
+    -50,
+    true
+   ],
+   [
+    "ColdResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "LightningResistTotal",
+    -50,
+    -50,
+    true
+   ],
+   [
+    "LightningResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "ChaosResistTotal",
+    0,
+    0,
+    true
+   ],
+   [
+    "ChaosResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "Mana",
+    228,
+    228,
+    true
+   ],
+   [
+    "Spirit",
+    100,
+    100,
+    true
+   ],
+   [
+    "ManaCost",
+    0,
+    0,
+    true
+   ],
+   [
+    "CritChance",
+    4.7,
+    4.7,
+    true
+   ]
+  ],
+  "notes": [],
+  "rule": "typed-hit/6",
+  "dps": [
+   4.682565288931,
+   4.724991381125492
+  ],
+  "coverage": 0.09090909090909091,
   "status": "ok"
  },
  {
@@ -15793,6 +20303,12 @@
     "Spirit",
     100,
     100,
+    true
+   ],
+   [
+    "ManaCost",
+    0,
+    0,
     true
    ],
    [
@@ -15927,6 +20443,12 @@
     "Spirit",
     100,
     100,
+    true
+   ],
+   [
+    "ManaCost",
+    0,
+    0,
     true
    ],
    [
@@ -16070,13 +20592,291 @@
     true
    ]
   ],
-  "notes": [],
+  "notes": [
+   "ManaCost not compared: Blood Magic converts the cost to Life, which the engine does not model"
+  ],
   "rule": "typed-hit/6",
   "dps": [
    4.682565288931,
    4.724991381125492
   ],
   "coverage": 0.14285714285714285,
+  "status": "ok"
+ },
+ {
+  "scenario": "lexicon/mixed_02",
+  "config": "keystone_eldritch_battery+keystone_chaos_inoculation",
+  "fields": [
+   [
+    "AverageHit",
+    4.1512103625275,
+    4.187146617529292,
+    true
+   ],
+   [
+    "AverageDamage",
+    3.9021377407758,
+    3.9359178204775347,
+    true
+   ],
+   [
+    "Speed",
+    1.2,
+    1.2004801920768307,
+    true
+   ],
+   [
+    "TotalDPS",
+    4.682565288931,
+    4.724991381125492,
+    true
+   ],
+   [
+    "HitChance",
+    94,
+    94,
+    true
+   ],
+   [
+    "Life",
+    1,
+    1,
+    true
+   ],
+   [
+    "Armour",
+    0,
+    0,
+    true
+   ],
+   [
+    "Evasion",
+    7,
+    7,
+    true
+   ],
+   [
+    "EnergyShield",
+    0,
+    0,
+    true
+   ],
+   [
+    "FireResistTotal",
+    -50,
+    -50,
+    true
+   ],
+   [
+    "FireResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "ColdResistTotal",
+    -50,
+    -50,
+    true
+   ],
+   [
+    "ColdResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "LightningResistTotal",
+    -50,
+    -50,
+    true
+   ],
+   [
+    "LightningResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "ChaosResistTotal",
+    0,
+    0,
+    true
+   ],
+   [
+    "ChaosResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "Mana",
+    228,
+    228,
+    true
+   ],
+   [
+    "Spirit",
+    100,
+    100,
+    true
+   ],
+   [
+    "ManaCost",
+    0,
+    0,
+    true
+   ],
+   [
+    "CritChance",
+    4.7,
+    4.7,
+    true
+   ]
+  ],
+  "notes": [],
+  "rule": "typed-hit/6",
+  "dps": [
+   4.682565288931,
+   4.724991381125492
+  ],
+  "coverage": 0.15384615384615385,
+  "status": "ok"
+ },
+ {
+  "scenario": "lexicon/mixed_02",
+  "config": "keystone_eldritch_battery+keystone_blood_magic",
+  "fields": [
+   [
+    "AverageHit",
+    4.1512103625275,
+    4.187146617529292,
+    true
+   ],
+   [
+    "AverageDamage",
+    3.9021377407758,
+    3.9359178204775347,
+    true
+   ],
+   [
+    "Speed",
+    1.2,
+    1.2004801920768307,
+    true
+   ],
+   [
+    "TotalDPS",
+    4.682565288931,
+    4.724991381125492,
+    true
+   ],
+   [
+    "HitChance",
+    94,
+    94,
+    true
+   ],
+   [
+    "Life",
+    569,
+    569,
+    true
+   ],
+   [
+    "Armour",
+    0,
+    0,
+    true
+   ],
+   [
+    "Evasion",
+    7,
+    7,
+    true
+   ],
+   [
+    "EnergyShield",
+    0,
+    0,
+    true
+   ],
+   [
+    "FireResistTotal",
+    -50,
+    -50,
+    true
+   ],
+   [
+    "FireResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "ColdResistTotal",
+    -50,
+    -50,
+    true
+   ],
+   [
+    "ColdResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "LightningResistTotal",
+    -50,
+    -50,
+    true
+   ],
+   [
+    "LightningResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "ChaosResistTotal",
+    0,
+    0,
+    true
+   ],
+   [
+    "ChaosResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "Mana",
+    0,
+    0,
+    true
+   ],
+   [
+    "Spirit",
+    100,
+    100,
+    true
+   ],
+   [
+    "CritChance",
+    4.7,
+    4.7,
+    true
+   ]
+  ],
+  "notes": [
+   "ManaCost not compared: Blood Magic converts the cost to Life, which the engine does not model"
+  ],
+  "rule": "typed-hit/6",
+  "dps": [
+   4.682565288931,
+   4.724991381125492
+  ],
+  "coverage": 0.15384615384615385,
   "status": "ok"
  },
  {
@@ -16195,6 +20995,12 @@
     "Spirit",
     100,
     100,
+    true
+   ],
+   [
+    "ManaCost",
+    0,
+    0,
     true
    ],
    [
@@ -16332,6 +21138,12 @@
     true
    ],
    [
+    "ManaCost",
+    0,
+    0,
+    true
+   ],
+   [
     "CritChance",
     4.2,
     4.2,
@@ -16344,7 +21156,7 @@
    5.90814,
    5.851399159663866
   ],
-  "coverage": 0.25,
+  "coverage": 0.375,
   "status": "ok"
  },
  {
@@ -16466,6 +21278,12 @@
     true
    ],
    [
+    "ManaCost",
+    10,
+    10,
+    true
+   ],
+   [
     "CritChance",
     7,
     7.0,
@@ -16478,7 +21296,7 @@
    9.8083333333333,
    9.808333333333334
   ],
-  "coverage": 0.2857142857142857,
+  "coverage": 0.3333333333333333,
   "status": "ok"
  },
  {
@@ -16597,6 +21415,12 @@
     "Spirit",
     100,
     100,
+    true
+   ],
+   [
+    "ManaCost",
+    0,
+    0,
     true
    ],
    [
@@ -16734,6 +21558,12 @@
     true
    ],
    [
+    "ManaCost",
+    0,
+    0,
+    true
+   ],
+   [
     "CritChance",
     0,
     0.0,
@@ -16865,6 +21695,12 @@
     "Spirit",
     100,
     100,
+    true
+   ],
+   [
+    "ManaCost",
+    0,
+    0,
     true
    ],
    [
@@ -17002,6 +21838,12 @@
     true
    ],
    [
+    "ManaCost",
+    0,
+    0,
+    true
+   ],
+   [
     "CritChance",
     8,
     8.0,
@@ -17136,6 +21978,12 @@
     true
    ],
    [
+    "ManaCost",
+    0,
+    0,
+    true
+   ],
+   [
     "CritChance",
     8,
     8.0,
@@ -17267,6 +22115,12 @@
     "Spirit",
     100,
     100,
+    true
+   ],
+   [
+    "ManaCost",
+    0,
+    0,
     true
    ],
    [
@@ -17410,7 +22264,9 @@
     true
    ]
   ],
-  "notes": [],
+  "notes": [
+   "ManaCost not compared: Blood Magic converts the cost to Life, which the engine does not model"
+  ],
   "rule": "typed-hit/6",
   "dps": [
    10.2,
@@ -17533,6 +22389,12 @@
    ],
    [
     "Spirit",
+    0,
+    0,
+    true
+   ],
+   [
+    "ManaCost",
     0,
     0,
     true
@@ -17672,6 +22534,12 @@
     true
    ],
    [
+    "ManaCost",
+    0,
+    0,
+    true
+   ],
+   [
     "CritChance",
     8,
     8.0,
@@ -17684,7 +22552,147 @@
    10.2,
    10.2
   ],
-  "coverage": 0.8666666666666667,
+  "coverage": 0.9285714285714286,
+  "status": "ok"
+ },
+ {
+  "scenario": "lexicon/def_es_evasion_armour",
+  "config": "keystone_eldritch_battery",
+  "fields": [
+   [
+    "AverageHit",
+    9.18,
+    9.18,
+    true
+   ],
+   [
+    "AverageDamage",
+    9.18,
+    9.18,
+    true
+   ],
+   [
+    "Speed",
+    1.1111111111111,
+    1.1111111111111112,
+    true
+   ],
+   [
+    "TotalDPS",
+    10.2,
+    10.2,
+    true
+   ],
+   [
+    "HitChance",
+    100,
+    100,
+    true
+   ],
+   [
+    "Life",
+    872,
+    872,
+    true
+   ],
+   [
+    "Armour",
+    14,
+    14,
+    true
+   ],
+   [
+    "Evasion",
+    12,
+    12,
+    true
+   ],
+   [
+    "EnergyShield",
+    0,
+    0,
+    true
+   ],
+   [
+    "FireResistTotal",
+    -50,
+    -50,
+    true
+   ],
+   [
+    "FireResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "ColdResistTotal",
+    -50,
+    -50,
+    true
+   ],
+   [
+    "ColdResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "LightningResistTotal",
+    -50,
+    -50,
+    true
+   ],
+   [
+    "LightningResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "ChaosResistTotal",
+    0,
+    0,
+    true
+   ],
+   [
+    "ChaosResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "Mana",
+    347,
+    347,
+    true
+   ],
+   [
+    "Spirit",
+    100,
+    100,
+    true
+   ],
+   [
+    "ManaCost",
+    0,
+    0,
+    true
+   ],
+   [
+    "CritChance",
+    8,
+    8.0,
+    true
+   ]
+  ],
+  "notes": [],
+  "rule": "typed-hit/6",
+  "dps": [
+   10.2,
+   10.2
+  ],
+  "coverage": 0.9285714285714286,
   "status": "ok"
  },
  {
@@ -17803,6 +22811,12 @@
     "Spirit",
     100,
     100,
+    true
+   ],
+   [
+    "ManaCost",
+    0,
+    0,
     true
    ],
    [
@@ -17937,6 +22951,12 @@
     "Spirit",
     100,
     100,
+    true
+   ],
+   [
+    "ManaCost",
+    0,
+    0,
     true
    ],
    [
@@ -18080,13 +23100,2733 @@
     true
    ]
   ],
-  "notes": [],
+  "notes": [
+   "ManaCost not compared: Blood Magic converts the cost to Life, which the engine does not model"
+  ],
   "rule": "typed-hit/6",
   "dps": [
    10.2,
    10.2
   ],
   "coverage": 0.8235294117647058,
+  "status": "ok"
+ },
+ {
+  "scenario": "lexicon/def_es_evasion_armour",
+  "config": "keystone_eldritch_battery+keystone_chaos_inoculation",
+  "fields": [
+   [
+    "AverageHit",
+    9.18,
+    9.18,
+    true
+   ],
+   [
+    "AverageDamage",
+    9.18,
+    9.18,
+    true
+   ],
+   [
+    "Speed",
+    1.1111111111111,
+    1.1111111111111112,
+    true
+   ],
+   [
+    "TotalDPS",
+    10.2,
+    10.2,
+    true
+   ],
+   [
+    "HitChance",
+    100,
+    100,
+    true
+   ],
+   [
+    "Life",
+    1,
+    1,
+    true
+   ],
+   [
+    "Armour",
+    14,
+    14,
+    true
+   ],
+   [
+    "Evasion",
+    12,
+    12,
+    true
+   ],
+   [
+    "EnergyShield",
+    0,
+    0,
+    true
+   ],
+   [
+    "FireResistTotal",
+    -50,
+    -50,
+    true
+   ],
+   [
+    "FireResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "ColdResistTotal",
+    -50,
+    -50,
+    true
+   ],
+   [
+    "ColdResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "LightningResistTotal",
+    -50,
+    -50,
+    true
+   ],
+   [
+    "LightningResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "ChaosResistTotal",
+    0,
+    0,
+    true
+   ],
+   [
+    "ChaosResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "Mana",
+    347,
+    347,
+    true
+   ],
+   [
+    "Spirit",
+    100,
+    100,
+    true
+   ],
+   [
+    "ManaCost",
+    0,
+    0,
+    true
+   ],
+   [
+    "CritChance",
+    8,
+    8.0,
+    true
+   ]
+  ],
+  "notes": [],
+  "rule": "typed-hit/6",
+  "dps": [
+   10.2,
+   10.2
+  ],
+  "coverage": 0.875,
+  "status": "ok"
+ },
+ {
+  "scenario": "lexicon/def_es_evasion_armour",
+  "config": "keystone_eldritch_battery+keystone_blood_magic",
+  "fields": [
+   [
+    "AverageHit",
+    9.18,
+    9.18,
+    true
+   ],
+   [
+    "AverageDamage",
+    9.18,
+    9.18,
+    true
+   ],
+   [
+    "Speed",
+    1.1111111111111,
+    1.1111111111111112,
+    true
+   ],
+   [
+    "TotalDPS",
+    10.2,
+    10.2,
+    true
+   ],
+   [
+    "HitChance",
+    100,
+    100,
+    true
+   ],
+   [
+    "Life",
+    872,
+    872,
+    true
+   ],
+   [
+    "Armour",
+    14,
+    14,
+    true
+   ],
+   [
+    "Evasion",
+    12,
+    12,
+    true
+   ],
+   [
+    "EnergyShield",
+    0,
+    0,
+    true
+   ],
+   [
+    "FireResistTotal",
+    -50,
+    -50,
+    true
+   ],
+   [
+    "FireResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "ColdResistTotal",
+    -50,
+    -50,
+    true
+   ],
+   [
+    "ColdResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "LightningResistTotal",
+    -50,
+    -50,
+    true
+   ],
+   [
+    "LightningResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "ChaosResistTotal",
+    0,
+    0,
+    true
+   ],
+   [
+    "ChaosResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "Mana",
+    0,
+    0,
+    true
+   ],
+   [
+    "Spirit",
+    100,
+    100,
+    true
+   ],
+   [
+    "CritChance",
+    8,
+    8.0,
+    true
+   ]
+  ],
+  "notes": [
+   "ManaCost not compared: Blood Magic converts the cost to Life, which the engine does not model"
+  ],
+  "rule": "typed-hit/6",
+  "dps": [
+   10.2,
+   10.2
+  ],
+  "coverage": 0.875,
+  "status": "ok"
+ },
+ {
+  "scenario": "lexicon/def_es_evasion_armour+body",
+  "config": "baseline",
+  "fields": [
+   [
+    "AverageHit",
+    9.18,
+    9.18,
+    true
+   ],
+   [
+    "AverageDamage",
+    9.18,
+    9.18,
+    true
+   ],
+   [
+    "Speed",
+    1.1111111111111,
+    1.1111111111111112,
+    true
+   ],
+   [
+    "TotalDPS",
+    10.2,
+    10.2,
+    true
+   ],
+   [
+    "HitChance",
+    100,
+    100,
+    true
+   ],
+   [
+    "Life",
+    872,
+    872,
+    true
+   ],
+   [
+    "Armour",
+    162,
+    162,
+    true
+   ],
+   [
+    "Evasion",
+    108,
+    108,
+    true
+   ],
+   [
+    "EnergyShield",
+    105,
+    105,
+    true
+   ],
+   [
+    "FireResistTotal",
+    -50,
+    -50,
+    true
+   ],
+   [
+    "FireResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "ColdResistTotal",
+    -50,
+    -50,
+    true
+   ],
+   [
+    "ColdResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "LightningResistTotal",
+    -50,
+    -50,
+    true
+   ],
+   [
+    "LightningResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "ChaosResistTotal",
+    0,
+    0,
+    true
+   ],
+   [
+    "ChaosResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "Mana",
+    336,
+    336,
+    true
+   ],
+   [
+    "Spirit",
+    100,
+    100,
+    true
+   ],
+   [
+    "ManaCost",
+    0,
+    0,
+    true
+   ],
+   [
+    "CritChance",
+    8,
+    8.0,
+    true
+   ]
+  ],
+  "notes": [],
+  "rule": "typed-hit/6",
+  "dps": [
+   10.2,
+   10.2
+  ],
+  "coverage": 0.9230769230769231,
+  "status": "ok"
+ },
+ {
+  "scenario": "lexicon/def_es_evasion_armour+body",
+  "config": "resolute_technique",
+  "fields": [
+   [
+    "AverageHit",
+    8.5,
+    8.5,
+    true
+   ],
+   [
+    "AverageDamage",
+    8.5,
+    8.5,
+    true
+   ],
+   [
+    "Speed",
+    1.1111111111111,
+    1.1111111111111112,
+    true
+   ],
+   [
+    "TotalDPS",
+    9.4444444444444,
+    9.444444444444445,
+    true
+   ],
+   [
+    "HitChance",
+    100,
+    100,
+    true
+   ],
+   [
+    "Life",
+    872,
+    872,
+    true
+   ],
+   [
+    "Armour",
+    162,
+    162,
+    true
+   ],
+   [
+    "Evasion",
+    108,
+    108,
+    true
+   ],
+   [
+    "EnergyShield",
+    105,
+    105,
+    true
+   ],
+   [
+    "FireResistTotal",
+    -50,
+    -50,
+    true
+   ],
+   [
+    "FireResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "ColdResistTotal",
+    -50,
+    -50,
+    true
+   ],
+   [
+    "ColdResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "LightningResistTotal",
+    -50,
+    -50,
+    true
+   ],
+   [
+    "LightningResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "ChaosResistTotal",
+    0,
+    0,
+    true
+   ],
+   [
+    "ChaosResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "Mana",
+    336,
+    336,
+    true
+   ],
+   [
+    "Spirit",
+    100,
+    100,
+    true
+   ],
+   [
+    "ManaCost",
+    0,
+    0,
+    true
+   ],
+   [
+    "CritChance",
+    0,
+    0.0,
+    true
+   ]
+  ],
+  "notes": [],
+  "rule": "typed-hit/6+9",
+  "dps": [
+   9.4444444444444,
+   9.444444444444445
+  ],
+  "coverage": 0.9285714285714286,
+  "status": "ok"
+ },
+ {
+  "scenario": "lexicon/def_es_evasion_armour+body",
+  "config": "keystone_iron_reflexes",
+  "fields": [
+   [
+    "AverageHit",
+    9.18,
+    9.18,
+    true
+   ],
+   [
+    "AverageDamage",
+    9.18,
+    9.18,
+    true
+   ],
+   [
+    "Speed",
+    1.1111111111111,
+    1.1111111111111112,
+    true
+   ],
+   [
+    "TotalDPS",
+    10.2,
+    10.2,
+    true
+   ],
+   [
+    "HitChance",
+    100,
+    100,
+    true
+   ],
+   [
+    "Life",
+    872,
+    872,
+    true
+   ],
+   [
+    "Armour",
+    306,
+    306,
+    true
+   ],
+   [
+    "Evasion",
+    0,
+    0,
+    true
+   ],
+   [
+    "EnergyShield",
+    105,
+    105,
+    true
+   ],
+   [
+    "FireResistTotal",
+    -50,
+    -50,
+    true
+   ],
+   [
+    "FireResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "ColdResistTotal",
+    -50,
+    -50,
+    true
+   ],
+   [
+    "ColdResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "LightningResistTotal",
+    -50,
+    -50,
+    true
+   ],
+   [
+    "LightningResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "ChaosResistTotal",
+    0,
+    0,
+    true
+   ],
+   [
+    "ChaosResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "Mana",
+    336,
+    336,
+    true
+   ],
+   [
+    "Spirit",
+    100,
+    100,
+    true
+   ],
+   [
+    "ManaCost",
+    0,
+    0,
+    true
+   ],
+   [
+    "CritChance",
+    8,
+    8.0,
+    true
+   ]
+  ],
+  "notes": [],
+  "rule": "typed-hit/6",
+  "dps": [
+   10.2,
+   10.2
+  ],
+  "coverage": 0.9285714285714286,
+  "status": "ok"
+ },
+ {
+  "scenario": "lexicon/def_es_evasion_armour+body",
+  "config": "keystone_avatar_of_fire",
+  "fields": [
+   [
+    "AverageHit",
+    9.18,
+    9.18,
+    true
+   ],
+   [
+    "AverageDamage",
+    9.18,
+    9.18,
+    true
+   ],
+   [
+    "Speed",
+    1.1111111111111,
+    1.1111111111111112,
+    true
+   ],
+   [
+    "TotalDPS",
+    10.2,
+    10.2,
+    true
+   ],
+   [
+    "HitChance",
+    100,
+    100,
+    true
+   ],
+   [
+    "Life",
+    872,
+    872,
+    true
+   ],
+   [
+    "Armour",
+    162,
+    162,
+    true
+   ],
+   [
+    "Evasion",
+    108,
+    108,
+    true
+   ],
+   [
+    "EnergyShield",
+    105,
+    105,
+    true
+   ],
+   [
+    "FireResistTotal",
+    -50,
+    -50,
+    true
+   ],
+   [
+    "FireResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "ColdResistTotal",
+    -50,
+    -50,
+    true
+   ],
+   [
+    "ColdResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "LightningResistTotal",
+    -50,
+    -50,
+    true
+   ],
+   [
+    "LightningResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "ChaosResistTotal",
+    0,
+    0,
+    true
+   ],
+   [
+    "ChaosResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "Mana",
+    336,
+    336,
+    true
+   ],
+   [
+    "Spirit",
+    100,
+    100,
+    true
+   ],
+   [
+    "ManaCost",
+    0,
+    0,
+    true
+   ],
+   [
+    "CritChance",
+    8,
+    8.0,
+    true
+   ]
+  ],
+  "notes": [],
+  "rule": "typed-hit/6+9",
+  "dps": [
+   10.2,
+   10.2
+  ],
+  "coverage": 0.9285714285714286,
+  "status": "ok"
+ },
+ {
+  "scenario": "lexicon/def_es_evasion_armour+body",
+  "config": "keystone_chaos_inoculation",
+  "fields": [
+   [
+    "AverageHit",
+    9.18,
+    9.18,
+    true
+   ],
+   [
+    "AverageDamage",
+    9.18,
+    9.18,
+    true
+   ],
+   [
+    "Speed",
+    1.1111111111111,
+    1.1111111111111112,
+    true
+   ],
+   [
+    "TotalDPS",
+    10.2,
+    10.2,
+    true
+   ],
+   [
+    "HitChance",
+    100,
+    100,
+    true
+   ],
+   [
+    "Life",
+    1,
+    1,
+    true
+   ],
+   [
+    "Armour",
+    162,
+    162,
+    true
+   ],
+   [
+    "Evasion",
+    108,
+    108,
+    true
+   ],
+   [
+    "EnergyShield",
+    105,
+    105,
+    true
+   ],
+   [
+    "FireResistTotal",
+    -50,
+    -50,
+    true
+   ],
+   [
+    "FireResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "ColdResistTotal",
+    -50,
+    -50,
+    true
+   ],
+   [
+    "ColdResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "LightningResistTotal",
+    -50,
+    -50,
+    true
+   ],
+   [
+    "LightningResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "ChaosResistTotal",
+    0,
+    0,
+    true
+   ],
+   [
+    "ChaosResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "Mana",
+    336,
+    336,
+    true
+   ],
+   [
+    "Spirit",
+    100,
+    100,
+    true
+   ],
+   [
+    "ManaCost",
+    0,
+    0,
+    true
+   ],
+   [
+    "CritChance",
+    8,
+    8.0,
+    true
+   ]
+  ],
+  "notes": [],
+  "rule": "typed-hit/6",
+  "dps": [
+   10.2,
+   10.2
+  ],
+  "coverage": 0.8666666666666667,
+  "status": "ok"
+ },
+ {
+  "scenario": "lexicon/def_es_evasion_armour+body",
+  "config": "keystone_fire_spells_become_chaos_spells",
+  "fields": [
+   [
+    "AverageHit",
+    9.18,
+    9.18,
+    true
+   ],
+   [
+    "AverageDamage",
+    9.18,
+    9.18,
+    true
+   ],
+   [
+    "Speed",
+    1.1111111111111,
+    1.1111111111111112,
+    true
+   ],
+   [
+    "TotalDPS",
+    10.2,
+    10.2,
+    true
+   ],
+   [
+    "HitChance",
+    100,
+    100,
+    true
+   ],
+   [
+    "Life",
+    872,
+    872,
+    true
+   ],
+   [
+    "Armour",
+    162,
+    162,
+    true
+   ],
+   [
+    "Evasion",
+    108,
+    108,
+    true
+   ],
+   [
+    "EnergyShield",
+    105,
+    105,
+    true
+   ],
+   [
+    "FireResistTotal",
+    -50,
+    -50,
+    true
+   ],
+   [
+    "FireResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "ColdResistTotal",
+    -50,
+    -50,
+    true
+   ],
+   [
+    "ColdResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "LightningResistTotal",
+    -50,
+    -50,
+    true
+   ],
+   [
+    "LightningResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "ChaosResistTotal",
+    0,
+    0,
+    true
+   ],
+   [
+    "ChaosResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "Mana",
+    336,
+    336,
+    true
+   ],
+   [
+    "Spirit",
+    100,
+    100,
+    true
+   ],
+   [
+    "ManaCost",
+    0,
+    0,
+    true
+   ],
+   [
+    "CritChance",
+    8,
+    8.0,
+    true
+   ]
+  ],
+  "notes": [],
+  "rule": "typed-hit/6+9",
+  "dps": [
+   10.2,
+   10.2
+  ],
+  "coverage": 0.8666666666666667,
+  "status": "ok"
+ },
+ {
+  "scenario": "lexicon/def_es_evasion_armour+body",
+  "config": "keystone_blood_magic",
+  "fields": [
+   [
+    "AverageHit",
+    9.18,
+    9.18,
+    true
+   ],
+   [
+    "AverageDamage",
+    9.18,
+    9.18,
+    true
+   ],
+   [
+    "Speed",
+    1.1111111111111,
+    1.1111111111111112,
+    true
+   ],
+   [
+    "TotalDPS",
+    10.2,
+    10.2,
+    true
+   ],
+   [
+    "HitChance",
+    100,
+    100,
+    true
+   ],
+   [
+    "Life",
+    872,
+    872,
+    true
+   ],
+   [
+    "Armour",
+    162,
+    162,
+    true
+   ],
+   [
+    "Evasion",
+    108,
+    108,
+    true
+   ],
+   [
+    "EnergyShield",
+    105,
+    105,
+    true
+   ],
+   [
+    "FireResistTotal",
+    -50,
+    -50,
+    true
+   ],
+   [
+    "FireResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "ColdResistTotal",
+    -50,
+    -50,
+    true
+   ],
+   [
+    "ColdResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "LightningResistTotal",
+    -50,
+    -50,
+    true
+   ],
+   [
+    "LightningResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "ChaosResistTotal",
+    0,
+    0,
+    true
+   ],
+   [
+    "ChaosResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "Mana",
+    0,
+    0,
+    true
+   ],
+   [
+    "Spirit",
+    100,
+    100,
+    true
+   ],
+   [
+    "CritChance",
+    8,
+    8.0,
+    true
+   ]
+  ],
+  "notes": [
+   "ManaCost not compared: Blood Magic converts the cost to Life, which the engine does not model"
+  ],
+  "rule": "typed-hit/6",
+  "dps": [
+   10.2,
+   10.2
+  ],
+  "coverage": 0.8666666666666667,
+  "status": "ok"
+ },
+ {
+  "scenario": "lexicon/def_es_evasion_armour+body",
+  "config": "keystone_darkness",
+  "fields": [
+   [
+    "AverageHit",
+    9.18,
+    9.18,
+    true
+   ],
+   [
+    "AverageDamage",
+    9.18,
+    9.18,
+    true
+   ],
+   [
+    "Speed",
+    1.1111111111111,
+    1.1111111111111112,
+    true
+   ],
+   [
+    "TotalDPS",
+    10.2,
+    10.2,
+    true
+   ],
+   [
+    "HitChance",
+    100,
+    100,
+    true
+   ],
+   [
+    "Life",
+    872,
+    872,
+    true
+   ],
+   [
+    "Armour",
+    162,
+    162,
+    true
+   ],
+   [
+    "Evasion",
+    108,
+    108,
+    true
+   ],
+   [
+    "EnergyShield",
+    105,
+    105,
+    true
+   ],
+   [
+    "FireResistTotal",
+    -50,
+    -50,
+    true
+   ],
+   [
+    "FireResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "ColdResistTotal",
+    -50,
+    -50,
+    true
+   ],
+   [
+    "ColdResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "LightningResistTotal",
+    -50,
+    -50,
+    true
+   ],
+   [
+    "LightningResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "ChaosResistTotal",
+    0,
+    0,
+    true
+   ],
+   [
+    "ChaosResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "Mana",
+    336,
+    336,
+    true
+   ],
+   [
+    "Spirit",
+    0,
+    0,
+    true
+   ],
+   [
+    "ManaCost",
+    0,
+    0,
+    true
+   ],
+   [
+    "CritChance",
+    8,
+    8.0,
+    true
+   ]
+  ],
+  "notes": [],
+  "rule": "typed-hit/6",
+  "dps": [
+   10.2,
+   10.2
+  ],
+  "coverage": 0.8666666666666667,
+  "status": "ok"
+ },
+ {
+  "scenario": "lexicon/def_es_evasion_armour+body",
+  "config": "keystone_giants_blood",
+  "fields": [
+   [
+    "AverageHit",
+    9.18,
+    9.18,
+    true
+   ],
+   [
+    "AverageDamage",
+    9.18,
+    9.18,
+    true
+   ],
+   [
+    "Speed",
+    1.1111111111111,
+    1.1111111111111112,
+    true
+   ],
+   [
+    "TotalDPS",
+    10.2,
+    10.2,
+    true
+   ],
+   [
+    "HitChance",
+    100,
+    100,
+    true
+   ],
+   [
+    "Life",
+    864,
+    864,
+    true
+   ],
+   [
+    "Armour",
+    162,
+    162,
+    true
+   ],
+   [
+    "Evasion",
+    108,
+    108,
+    true
+   ],
+   [
+    "EnergyShield",
+    105,
+    105,
+    true
+   ],
+   [
+    "FireResistTotal",
+    -50,
+    -50,
+    true
+   ],
+   [
+    "FireResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "ColdResistTotal",
+    -50,
+    -50,
+    true
+   ],
+   [
+    "ColdResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "LightningResistTotal",
+    -50,
+    -50,
+    true
+   ],
+   [
+    "LightningResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "ChaosResistTotal",
+    0,
+    0,
+    true
+   ],
+   [
+    "ChaosResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "Mana",
+    336,
+    336,
+    true
+   ],
+   [
+    "Spirit",
+    100,
+    100,
+    true
+   ],
+   [
+    "ManaCost",
+    0,
+    0,
+    true
+   ],
+   [
+    "CritChance",
+    8,
+    8.0,
+    true
+   ]
+  ],
+  "notes": [],
+  "rule": "typed-hit/6",
+  "dps": [
+   10.2,
+   10.2
+  ],
+  "coverage": 0.9285714285714286,
+  "status": "ok"
+ },
+ {
+  "scenario": "lexicon/def_es_evasion_armour+body",
+  "config": "keystone_eldritch_battery",
+  "fields": [
+   [
+    "AverageHit",
+    9.18,
+    9.18,
+    true
+   ],
+   [
+    "AverageDamage",
+    9.18,
+    9.18,
+    true
+   ],
+   [
+    "Speed",
+    1.1111111111111,
+    1.1111111111111112,
+    true
+   ],
+   [
+    "TotalDPS",
+    10.2,
+    10.2,
+    true
+   ],
+   [
+    "HitChance",
+    100,
+    100,
+    true
+   ],
+   [
+    "Life",
+    872,
+    872,
+    true
+   ],
+   [
+    "Armour",
+    162,
+    162,
+    true
+   ],
+   [
+    "Evasion",
+    108,
+    108,
+    true
+   ],
+   [
+    "EnergyShield",
+    0,
+    0,
+    true
+   ],
+   [
+    "FireResistTotal",
+    -50,
+    -50,
+    true
+   ],
+   [
+    "FireResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "ColdResistTotal",
+    -50,
+    -50,
+    true
+   ],
+   [
+    "ColdResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "LightningResistTotal",
+    -50,
+    -50,
+    true
+   ],
+   [
+    "LightningResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "ChaosResistTotal",
+    0,
+    0,
+    true
+   ],
+   [
+    "ChaosResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "Mana",
+    424,
+    424,
+    true
+   ],
+   [
+    "Spirit",
+    100,
+    100,
+    true
+   ],
+   [
+    "ManaCost",
+    0,
+    0,
+    true
+   ],
+   [
+    "CritChance",
+    8,
+    8.0,
+    true
+   ]
+  ],
+  "notes": [],
+  "rule": "typed-hit/6",
+  "dps": [
+   10.2,
+   10.2
+  ],
+  "coverage": 0.9285714285714286,
+  "status": "ok"
+ },
+ {
+  "scenario": "lexicon/def_es_evasion_armour+body",
+  "config": "resolute_technique+keystone_iron_reflexes",
+  "fields": [
+   [
+    "AverageHit",
+    8.5,
+    8.5,
+    true
+   ],
+   [
+    "AverageDamage",
+    8.5,
+    8.5,
+    true
+   ],
+   [
+    "Speed",
+    1.1111111111111,
+    1.1111111111111112,
+    true
+   ],
+   [
+    "TotalDPS",
+    9.4444444444444,
+    9.444444444444445,
+    true
+   ],
+   [
+    "HitChance",
+    100,
+    100,
+    true
+   ],
+   [
+    "Life",
+    872,
+    872,
+    true
+   ],
+   [
+    "Armour",
+    306,
+    306,
+    true
+   ],
+   [
+    "Evasion",
+    0,
+    0,
+    true
+   ],
+   [
+    "EnergyShield",
+    105,
+    105,
+    true
+   ],
+   [
+    "FireResistTotal",
+    -50,
+    -50,
+    true
+   ],
+   [
+    "FireResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "ColdResistTotal",
+    -50,
+    -50,
+    true
+   ],
+   [
+    "ColdResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "LightningResistTotal",
+    -50,
+    -50,
+    true
+   ],
+   [
+    "LightningResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "ChaosResistTotal",
+    0,
+    0,
+    true
+   ],
+   [
+    "ChaosResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "Mana",
+    336,
+    336,
+    true
+   ],
+   [
+    "Spirit",
+    100,
+    100,
+    true
+   ],
+   [
+    "ManaCost",
+    0,
+    0,
+    true
+   ],
+   [
+    "CritChance",
+    0,
+    0.0,
+    true
+   ]
+  ],
+  "notes": [],
+  "rule": "typed-hit/6+9",
+  "dps": [
+   9.4444444444444,
+   9.444444444444445
+  ],
+  "coverage": 0.9333333333333333,
+  "status": "ok"
+ },
+ {
+  "scenario": "lexicon/def_es_evasion_armour+body",
+  "config": "keystone_chaos_inoculation+keystone_iron_reflexes",
+  "fields": [
+   [
+    "AverageHit",
+    9.18,
+    9.18,
+    true
+   ],
+   [
+    "AverageDamage",
+    9.18,
+    9.18,
+    true
+   ],
+   [
+    "Speed",
+    1.1111111111111,
+    1.1111111111111112,
+    true
+   ],
+   [
+    "TotalDPS",
+    10.2,
+    10.2,
+    true
+   ],
+   [
+    "HitChance",
+    100,
+    100,
+    true
+   ],
+   [
+    "Life",
+    1,
+    1,
+    true
+   ],
+   [
+    "Armour",
+    306,
+    306,
+    true
+   ],
+   [
+    "Evasion",
+    0,
+    0,
+    true
+   ],
+   [
+    "EnergyShield",
+    105,
+    105,
+    true
+   ],
+   [
+    "FireResistTotal",
+    -50,
+    -50,
+    true
+   ],
+   [
+    "FireResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "ColdResistTotal",
+    -50,
+    -50,
+    true
+   ],
+   [
+    "ColdResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "LightningResistTotal",
+    -50,
+    -50,
+    true
+   ],
+   [
+    "LightningResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "ChaosResistTotal",
+    0,
+    0,
+    true
+   ],
+   [
+    "ChaosResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "Mana",
+    336,
+    336,
+    true
+   ],
+   [
+    "Spirit",
+    100,
+    100,
+    true
+   ],
+   [
+    "ManaCost",
+    0,
+    0,
+    true
+   ],
+   [
+    "CritChance",
+    8,
+    8.0,
+    true
+   ]
+  ],
+  "notes": [],
+  "rule": "typed-hit/6",
+  "dps": [
+   10.2,
+   10.2
+  ],
+  "coverage": 0.875,
+  "status": "ok"
+ },
+ {
+  "scenario": "lexicon/def_es_evasion_armour+body",
+  "config": "keystone_blood_magic+keystone_darkness",
+  "fields": [
+   [
+    "AverageHit",
+    9.18,
+    9.18,
+    true
+   ],
+   [
+    "AverageDamage",
+    9.18,
+    9.18,
+    true
+   ],
+   [
+    "Speed",
+    1.1111111111111,
+    1.1111111111111112,
+    true
+   ],
+   [
+    "TotalDPS",
+    10.2,
+    10.2,
+    true
+   ],
+   [
+    "HitChance",
+    100,
+    100,
+    true
+   ],
+   [
+    "Life",
+    872,
+    872,
+    true
+   ],
+   [
+    "Armour",
+    162,
+    162,
+    true
+   ],
+   [
+    "Evasion",
+    108,
+    108,
+    true
+   ],
+   [
+    "EnergyShield",
+    105,
+    105,
+    true
+   ],
+   [
+    "FireResistTotal",
+    -50,
+    -50,
+    true
+   ],
+   [
+    "FireResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "ColdResistTotal",
+    -50,
+    -50,
+    true
+   ],
+   [
+    "ColdResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "LightningResistTotal",
+    -50,
+    -50,
+    true
+   ],
+   [
+    "LightningResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "ChaosResistTotal",
+    0,
+    0,
+    true
+   ],
+   [
+    "ChaosResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "Mana",
+    0,
+    0,
+    true
+   ],
+   [
+    "Spirit",
+    0,
+    0,
+    true
+   ],
+   [
+    "CritChance",
+    8,
+    8.0,
+    true
+   ]
+  ],
+  "notes": [
+   "ManaCost not compared: Blood Magic converts the cost to Life, which the engine does not model"
+  ],
+  "rule": "typed-hit/6",
+  "dps": [
+   10.2,
+   10.2
+  ],
+  "coverage": 0.8235294117647058,
+  "status": "ok"
+ },
+ {
+  "scenario": "lexicon/def_es_evasion_armour+body",
+  "config": "keystone_eldritch_battery+keystone_chaos_inoculation",
+  "fields": [
+   [
+    "AverageHit",
+    9.18,
+    9.18,
+    true
+   ],
+   [
+    "AverageDamage",
+    9.18,
+    9.18,
+    true
+   ],
+   [
+    "Speed",
+    1.1111111111111,
+    1.1111111111111112,
+    true
+   ],
+   [
+    "TotalDPS",
+    10.2,
+    10.2,
+    true
+   ],
+   [
+    "HitChance",
+    100,
+    100,
+    true
+   ],
+   [
+    "Life",
+    1,
+    1,
+    true
+   ],
+   [
+    "Armour",
+    162,
+    162,
+    true
+   ],
+   [
+    "Evasion",
+    108,
+    108,
+    true
+   ],
+   [
+    "EnergyShield",
+    0,
+    0,
+    true
+   ],
+   [
+    "FireResistTotal",
+    -50,
+    -50,
+    true
+   ],
+   [
+    "FireResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "ColdResistTotal",
+    -50,
+    -50,
+    true
+   ],
+   [
+    "ColdResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "LightningResistTotal",
+    -50,
+    -50,
+    true
+   ],
+   [
+    "LightningResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "ChaosResistTotal",
+    0,
+    0,
+    true
+   ],
+   [
+    "ChaosResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "Mana",
+    424,
+    424,
+    true
+   ],
+   [
+    "Spirit",
+    100,
+    100,
+    true
+   ],
+   [
+    "ManaCost",
+    0,
+    0,
+    true
+   ],
+   [
+    "CritChance",
+    8,
+    8.0,
+    true
+   ]
+  ],
+  "notes": [],
+  "rule": "typed-hit/6",
+  "dps": [
+   10.2,
+   10.2
+  ],
+  "coverage": 0.875,
+  "status": "ok"
+ },
+ {
+  "scenario": "lexicon/def_es_evasion_armour+body",
+  "config": "keystone_eldritch_battery+keystone_blood_magic",
+  "fields": [
+   [
+    "AverageHit",
+    9.18,
+    9.18,
+    true
+   ],
+   [
+    "AverageDamage",
+    9.18,
+    9.18,
+    true
+   ],
+   [
+    "Speed",
+    1.1111111111111,
+    1.1111111111111112,
+    true
+   ],
+   [
+    "TotalDPS",
+    10.2,
+    10.2,
+    true
+   ],
+   [
+    "HitChance",
+    100,
+    100,
+    true
+   ],
+   [
+    "Life",
+    872,
+    872,
+    true
+   ],
+   [
+    "Armour",
+    162,
+    162,
+    true
+   ],
+   [
+    "Evasion",
+    108,
+    108,
+    true
+   ],
+   [
+    "EnergyShield",
+    0,
+    0,
+    true
+   ],
+   [
+    "FireResistTotal",
+    -50,
+    -50,
+    true
+   ],
+   [
+    "FireResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "ColdResistTotal",
+    -50,
+    -50,
+    true
+   ],
+   [
+    "ColdResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "LightningResistTotal",
+    -50,
+    -50,
+    true
+   ],
+   [
+    "LightningResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "ChaosResistTotal",
+    0,
+    0,
+    true
+   ],
+   [
+    "ChaosResistMax",
+    75,
+    75,
+    true
+   ],
+   [
+    "Mana",
+    0,
+    0,
+    true
+   ],
+   [
+    "Spirit",
+    100,
+    100,
+    true
+   ],
+   [
+    "CritChance",
+    8,
+    8.0,
+    true
+   ]
+  ],
+  "notes": [
+   "ManaCost not compared: Blood Magic converts the cost to Life, which the engine does not model"
+  ],
+  "rule": "typed-hit/6",
+  "dps": [
+   10.2,
+   10.2
+  ],
+  "coverage": 0.875,
+  "status": "ok"
+ },
+ {
+  "scenario": "legality/Aberrant Sledge+Akoyan Club",
+  "config": "baseline",
+  "fields": [
+   [
+    "OffHandValid",
+    false,
+    false,
+    true
+   ],
+   [
+    "Str requirement on Weapon 1 met at 163",
+    true,
+    true,
+    true
+   ],
+   [
+    "Str requirement on Weapon 1 not met at 162",
+    true,
+    true,
+    true
+   ],
+   [
+    "Str requirement on Weapon 2 met at 163",
+    true,
+    true,
+    true
+   ],
+   [
+    "Str requirement on Weapon 2 not met at 162",
+    true,
+    true,
+    true
+   ]
+  ],
+  "notes": [],
+  "rule": "legality/off-hand",
+  "status": "ok"
+ },
+ {
+  "scenario": "legality/Aberrant Sledge+Akoyan Club",
+  "config": "keystone_giants_blood",
+  "fields": [
+   [
+    "OffHandValid",
+    true,
+    true,
+    true
+   ],
+   [
+    "Str requirement on Weapon 1 met at 489",
+    true,
+    true,
+    true
+   ],
+   [
+    "Str requirement on Weapon 1 not met at 488",
+    true,
+    true,
+    true
+   ],
+   [
+    "Str requirement on Weapon 2 met at 489",
+    true,
+    true,
+    true
+   ],
+   [
+    "Str requirement on Weapon 2 not met at 488",
+    true,
+    true,
+    true
+   ]
+  ],
+  "notes": [],
+  "rule": "legality/off-hand",
+  "status": "ok"
+ },
+ {
+  "scenario": "legality/Akoyan Club+Aberrant Sledge",
+  "config": "baseline",
+  "fields": [
+   [
+    "OffHandValid",
+    false,
+    false,
+    true
+   ],
+   [
+    "Str requirement on Weapon 1 met at 163",
+    true,
+    true,
+    true
+   ],
+   [
+    "Str requirement on Weapon 1 not met at 162",
+    true,
+    true,
+    true
+   ],
+   [
+    "Str requirement on Weapon 2 met at 163",
+    true,
+    true,
+    true
+   ],
+   [
+    "Str requirement on Weapon 2 not met at 162",
+    true,
+    true,
+    true
+   ]
+  ],
+  "notes": [],
+  "rule": "legality/off-hand",
+  "status": "ok"
+ },
+ {
+  "scenario": "legality/Akoyan Club+Aberrant Sledge",
+  "config": "keystone_giants_blood",
+  "fields": [
+   [
+    "OffHandValid",
+    true,
+    true,
+    true
+   ],
+   [
+    "Str requirement on Weapon 1 met at 489",
+    true,
+    true,
+    true
+   ],
+   [
+    "Str requirement on Weapon 1 not met at 488",
+    true,
+    true,
+    true
+   ],
+   [
+    "Str requirement on Weapon 2 met at 489",
+    true,
+    true,
+    true
+   ],
+   [
+    "Str requirement on Weapon 2 not met at 488",
+    true,
+    true,
+    true
+   ]
+  ],
+  "notes": [],
+  "rule": "legality/off-hand",
+  "status": "ok"
+ },
+ {
+  "scenario": "legality/Akoyan Club+Aegis Buckler",
+  "config": "baseline",
+  "fields": [
+   [
+    "OffHandValid",
+    true,
+    true,
+    true
+   ],
+   [
+    "Dex requirement on Weapon 2 (a shield) is not tripled",
+    true,
+    true,
+    true
+   ],
+   [
+    "Str requirement on Weapon 1 met at 163",
+    true,
+    true,
+    true
+   ],
+   [
+    "Str requirement on Weapon 1 not met at 162",
+    true,
+    true,
+    true
+   ]
+  ],
+  "notes": [],
+  "rule": "legality/off-hand",
+  "status": "ok"
+ },
+ {
+  "scenario": "legality/Akoyan Club+Aegis Buckler",
+  "config": "keystone_giants_blood",
+  "fields": [
+   [
+    "OffHandValid",
+    true,
+    true,
+    true
+   ],
+   [
+    "Dex requirement on Weapon 2 (a shield) is not tripled",
+    true,
+    true,
+    true
+   ],
+   [
+    "Str requirement on Weapon 1 met at 489",
+    true,
+    true,
+    true
+   ],
+   [
+    "Str requirement on Weapon 1 not met at 488",
+    true,
+    true,
+    true
+   ]
+  ],
+  "notes": [],
+  "rule": "legality/off-hand",
+  "status": "ok"
+ },
+ {
+  "scenario": "legality/Aberrant Sledge+Aegis Buckler",
+  "config": "baseline",
+  "fields": [
+   [
+    "OffHandValid",
+    false,
+    false,
+    true
+   ],
+   [
+    "Dex requirement on Weapon 2 (a shield) is not tripled",
+    true,
+    true,
+    true
+   ],
+   [
+    "Str requirement on Weapon 1 met at 163",
+    true,
+    true,
+    true
+   ],
+   [
+    "Str requirement on Weapon 1 not met at 162",
+    true,
+    true,
+    true
+   ]
+  ],
+  "notes": [],
+  "rule": "legality/off-hand",
+  "status": "ok"
+ },
+ {
+  "scenario": "legality/Aberrant Sledge+Aegis Buckler",
+  "config": "keystone_giants_blood",
+  "fields": [
+   [
+    "OffHandValid",
+    true,
+    true,
+    true
+   ],
+   [
+    "Dex requirement on Weapon 2 (a shield) is not tripled",
+    true,
+    true,
+    true
+   ],
+   [
+    "Str requirement on Weapon 1 met at 489",
+    true,
+    true,
+    true
+   ],
+   [
+    "Str requirement on Weapon 1 not met at 488",
+    true,
+    true,
+    true
+   ]
+  ],
+  "notes": [],
+  "rule": "legality/off-hand",
+  "status": "ok"
+ },
+ {
+  "scenario": "legality/Long Quarterstaff+Aegis Buckler",
+  "config": "baseline",
+  "fields": [
+   [
+    "OffHandValid",
+    false,
+    false,
+    true
+   ],
+   [
+    "Dex requirement on Weapon 1 met at 9",
+    true,
+    true,
+    true
+   ],
+   [
+    "Dex requirement on Weapon 1 not met at 8",
+    true,
+    true,
+    true
+   ],
+   [
+    "Dex requirement on Weapon 2 (a shield) is not tripled",
+    true,
+    true,
+    true
+   ]
+  ],
+  "notes": [],
+  "rule": "legality/off-hand",
+  "status": "ok"
+ },
+ {
+  "scenario": "legality/Long Quarterstaff+Aegis Buckler",
+  "config": "keystone_giants_blood",
+  "fields": [
+   [
+    "OffHandValid",
+    false,
+    false,
+    true
+   ],
+   [
+    "Dex requirement on Weapon 1 met at 27",
+    true,
+    true,
+    true
+   ],
+   [
+    "Dex requirement on Weapon 1 not met at 26",
+    true,
+    true,
+    true
+   ],
+   [
+    "Dex requirement on Weapon 2 (a shield) is not tripled",
+    true,
+    true,
+    true
+   ]
+  ],
+  "notes": [],
+  "rule": "legality/off-hand",
   "status": "ok"
  }
 ]

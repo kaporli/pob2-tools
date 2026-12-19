@@ -15,14 +15,30 @@ lexicon's reading; nothing in the lexicon or `catalog.passives` changes). With a
 * a partly modeled keystone also lists its stat as partial (one unread unit in coverage).
 
 The hit reads `accuracy_doubled`, `never_crit`, `damage_75_to_fire` and `fire_spell_fire_to_chaos` (`combat.modifiers.bucket`, `damage_replay`).
-`combat.defences.defences(..., keystone_index=...)` reads `life_is_1`, `chaos_immune`, `evasion_to_armour`, `no_mana`, `no_spirit` and
-`strength_life_halved`. Chaos immunity removes chaos damage from the enemy hit in the survival numbers of `client_score`.
+`combat.defences.defences(..., keystone_index=...)` reads `life_is_1`, `chaos_immune`, `evasion_to_armour`, `no_mana`, `no_spirit`,
+`strength_life_halved` and `es_to_mana`. Chaos immunity removes chaos damage from the enemy hit in the survival numbers of `client_score`.
+The timed replay reads `mana_cost_doubled` (`catalog.keystones.COST_FLAGS`): `TimedRequest.cost_mult` multiplies the Mana and ManaPerMinute
+components, and the binding carries the paid amount. The legality checks read `two_handed_in_one_hand` and `weapon_requirements_tripled`
+(`LEGALITY_FLAGS`) from the build, not from modifier rows (below).
 Without the snapshot nothing changes and the result key `keystones` is absent.
 
 A hit applies a keystone flag only when the flag changes that hit: accuracy doubled needs an attack, never crit and Avatar of Fire always count, Blackflame
-Covenant needs a Fire spell. A keystone row no hit flag changes stays in the hit's `unapplied` list (reason "defences only" or "no effect on this hit"), so
+Covenant needs a Fire spell, doubled mana costs need a skill level that pays Mana or ManaPerMinute (else the row stays unapplied). A keystone row no hit flag changes stays in the hit's `unapplied` list (reason "defences only" or "no effect on this hit"), so
 defence-only keystones are visible in a hit-only run. A run with at least one applied keystone flag appends `+9` to its rule: `typed-hit/6+9`, `typed-hit/7+9`
 (conditions), `typed-hit/8+9`. The marker composes, so the condition marker is kept. Any other run keeps its rule.
+
+### Giant's Blood in legality
+
+`evaluation.legality` reads the flag state `GiantsBlood` of the off-hand rules (`catalog.slotrules.OFF_HAND_KEYSTONES`: the flag is the client keyword
+popup id, the keystone is `passive_keystone_giants_blood`). The build has it when an allocated keystone node of the catalog has that client id, or a worn
+item modifier text names Giant's Blood. A pairing only the flag allows (a two-handed axe, mace or sword in the off hand, or a shield next to one) is then legal.
+The build has no Giant's Blood only when the catalog holds the passive table, every allocated node resolves in it and every worn item is a complete record with
+resolved modifiers: such a pairing is then a violation (`off_hand_not_accepted`). Otherwise the state is unread and the pairing stays unknown
+(`off_hand_needs_keystone`), as do the other flags (`InstrumentsOfPower`, `LordOfTheWilds`), which are not read. A keystone from an ascendancy node is not read.
+With the flag, `check_item_requirements` triples the attribute requirement of a weapon (a base with weapon data), rounded down; a shield or other item is not tripled.
+When the flag state is not read the requirements are checked as before (not tripled). Two weapons worn together are refused by the hit
+(`two weapons worn: ambiguous`; dual wield is not modeled), with or without the keystone, so the weapon used, the damage per hand and the rate of a
+dual-wielded pair of two-handers are not modeled.
 
 A rule is written against the client definition lines of its keystone. A changed definition, a snapshot of another build than the passives
 snapshot, or a keystone on the tree that has no rule is refused as stale.
@@ -46,16 +62,26 @@ Each choice names what the client text says and what it does not settle. The ora
   (`fireball_fire_nodes+body`: Armour 216 to 410, Evasion 194 to 0).
 * Blood Magic and Embrace the Night: mana and spirit are 0; the cost conversion and the nightguard lines have no slot (partial). Rows `*/keystone_blood_magic`, `*/keystone_darkness`.
 * Giant's Blood: the text says the inherent life of Strength is halved. Engine model choice: half of the client constant `life_per_strength` (2 in this build), so exactly 1 life per
-  Strength; the text does not settle the rounding of an odd constant. Rows `*/keystone_giants_blood` (Life 699 to 684). The weapon pairing and attribute requirement lines have no slot (partial).
-  Slot rules already name the flag `GiantsBlood` for off-hand rules and still treat it as unknown: wiring the build's flags to them is open.
-* Eldritch Battery is refused: doubled mana costs have no slot.
+  Strength; the text does not settle the rounding of an odd constant. Rows `*/keystone_giants_blood` (Life 699 to 684). The other two lines act in the legality checks
+  (section above). Engine model choice: "triple" is a factor of 3 on the base requirement, rounded down, on every attribute of a weapon, whatever else changes requirements;
+  the text does not say how it combines with other requirement modifiers (none are modeled). Rows `legality/*` (PoB: Str 163 to 489, Dex 9 to 27, a shield's Dex unchanged;
+  an off-hand sledge, club or shield next to a sledge or club is valid only with the keystone; a shield next to a club is valid without it). The text says "weapons"; PoB
+  triples every weapon base, wands and bows included, and the engine agrees.
+* Eldritch Battery: the text says 100% of maximum Energy Shield converts to maximum Mana, and Mana Costs are doubled. Engine model choice for the conversion: the energy shield base
+  (each worn slot's value after its local modifiers, and the flat rows of the tree and items) joins the mana base before the mana modifiers, so mana increases and more rows scale
+  it; energy shield is 0, and its increases and more rows do not carry over. The text does not settle that order. Rows `*/keystone_eldritch_battery` (`lexicon/def_es_evasion_armour+body`:
+  ES 105 to 0, Mana 336 to 424; `pob/fireball_fire_nodes+body`: ES 74 to 0, Mana 273 to 351), checked with Blood Magic and Chaos Inoculation (their overrides come last). Survival
+  loses the energy shield and takes no mana (the engine has no mana pool in survival). Engine model choice for the cost: the Mana component is paid twice, and so is ManaPerMinute (a drain is a
+  mana cost); the oracle covers the flat cost only (rows `*/keystone_eldritch_battery`: Fireball 10 to 20, Spark 5 to 10). `client_score` runs the replay with an unlimited mana pool (no sustain check), so
+  the doubled cost shows in the cost the binding pays and not in the score. Combined with Blood Magic the cost conversion to life has no slot, so the ManaCost field is not compared for
+  rows with Blood Magic.
 
-Remaining uncertainty: a partial keystone applies only the quantities listed. The oracle agrees on those quantities in 135 variants and says nothing on the unmodeled
-lines. The rule table is hand-written engine code checked against the client text, not derived from it.
+Remaining uncertainty: a partial keystone applies only the quantities listed. The oracle agrees on those quantities in 193 rows (183 hit and defence variants, 10 legality rows)
+and says nothing on the unmodeled lines. The rule table is hand-written engine code checked against the client text, not derived from it.
 
 ## Table
 
-165 keystone nodes in the client. 38 are on the default passive tree: 3 modeled, 5 partial, 30 refused. 2 more carry a character keystone id and are
+165 keystone nodes in the client. 38 are on the default passive tree: 5 modeled, 4 partial, 29 refused. 2 more carry a character keystone id and are
 not on the tree. 125 are atlas, league or map nodes.
 
 | Keystone | Stat | Status | Flags | Missing mechanic |
@@ -69,12 +95,12 @@ not on the tree. 125 are atlas, league or map nodes.
 | Chaos Inoculation (56349) | `keystone_chaos_inoculation` | partial | life_is_1, chaos_immune | no bleed model (the bleed immunity is not read) |
 | Conduit (33979) | `keystone_conduit` | refused | - | no charge or ally model |
 | Crimson Assault (9085) | `keystone_crimson_assault` | refused | - | no bleed or aggravate model |
-| Eldritch Battery (57513) | `keystone_eldritch_battery` | refused | - | doubled mana costs have no slot |
+| Eldritch Battery (57513) | `keystone_eldritch_battery` | modeled | es_to_mana, mana_cost_doubled | - |
 | Elemental Equilibrium (46742) | `keystone_elemental_equilibrium` | refused | - | no elemental infusion remnant model |
 | Embrace the Night (14793) | `keystone_darkness` | partial | no_spirit | no nightguard model |
 | Emergency Aid (33255) | `keystone_emergency_aid` | refused | - | no companion or flask model |
 | Eternal Youth (33404) | `keystone_eternal_youth` | refused | - | no life recharge or flask model |
-| Giant's Blood (32349) | `keystone_giants_blood` | partial | strength_life_halved | attribute requirements of items are not checked; weapon pairing rule: the off-hand flag of slot rules is not wired to the build |
+| Giant's Blood (32349) | `keystone_giants_blood` | modeled | two_handed_in_one_hand, weapon_requirements_tripled, strength_life_halved | - |
 | Glancing Blows (19288) | `keystone_glancing_blows` | refused | - | no deflect model, and incoming rolls evade once (no unlucky roll) |
 | Heartstopper (34497) | `keystone_heartstopper` | refused | - | no damage over time taken model |
 | Hollow Palm Technique (64601) | `keystone_hollow_palm_technique` | refused | - | no unarmed or quarterstaff replacement attack model |

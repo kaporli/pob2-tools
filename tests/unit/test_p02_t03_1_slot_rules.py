@@ -48,9 +48,18 @@ DIAMOND = {"armour": [], "flask": [], "hidden": False, "implicit": None,
            "type": "Jewel", "weapon": []}
 
 
+#: The Giant's Blood keystone node (client id and graph id), added to the slice (#276); the slice keeps no such node.
+GIANTS_BLOOD = {"group": 1, "id": 32349, "isAscendancyStart": False, "isJewelSocket": False, "isKeystone": True,
+                "isMastery": False, "isNotable": False, "linked": [], "name": "Giant's Blood", "orbit": 0,
+                "orbitIndex": 0, "skill": 32349, "stats": [], "stringId": "passive_keystone_giants_blood",
+                "type": "Normal"}
+GB_NODE = "poe2/passive_nodes/32349"
+
+
 def _export(slot_acceptance):
     rows = json.loads(SLICE.read_text(encoding="utf-8"))
     rows["tables"]["item_bases"] = [*rows["tables"]["item_bases"], DIAMOND]
+    rows["tables"]["passive_nodes"] = [*rows["tables"]["passive_nodes"], GIANTS_BLOOD]
     rule_sources = dict(rows["rule_sources"])
     rule_sources.pop("slotAcceptance", None)
     if slot_acceptance is not None:
@@ -222,22 +231,22 @@ def test_a_main_hand_category_with_mixed_results_gets_an_undecided_rule(probe):
 
 # ------------------------------------------------------- legality
 
-def _item(export, item_hash, base, rarity="rare"):
+def _item(export, item_hash, base, rarity="rare", modifiers=()):
     return fixtures.make_item(item_hash, {
         "catalog_hash": export.catalog.catalog_hash, "base_id": base,
         "display_name": item_hash, "requirements": {"level": 1},
-        "rarity": rarity, "source_document_id": "source/invented"})
+        "rarity": rarity, "source_document_id": "source/invented", "modifiers": list(modifiers)})
 
 
-def _validate(export, equipment, rarity=None):
-    items = {h: _item(export, h, base, (rarity or {}).get(h, "rare"))
+def _validate(export, equipment, rarity=None, allocated=(), measured=None, modifiers=None):
+    items = {h: _item(export, h, base, (rarity or {}).get(h, "rare"), (modifiers or {}).get(h, ()))
              for h, (slot, base) in equipment.items()}
     build = fixtures.make_build(
-        {"class_id": "poe2/classes/8", "level": 5, "allocated": [],
+        {"class_id": "poe2/classes/8", "level": 5, "allocated": list(allocated),
          "equipment": {slot: {"item": h}
                        for h, (slot, base) in equipment.items()}},
         catalog_hash=export.catalog.catalog_hash)
-    return LegalityValidator(catalog=export.catalog, items=items).validate(
+    return LegalityValidator(catalog=export.catalog, items=items, measured=fixtures.make_measured(measured)).validate(
         build, export.profile)
 
 
@@ -266,12 +275,63 @@ def test_a_shield_next_to_a_quarterstaff_is_illegal(probed):
     assert "off_hand_not_accepted" in report.violation_codes
 
 
-def test_a_one_hand_mace_next_to_a_two_hand_mace_needs_a_keystone(probed):
+def test_a_one_hand_mace_next_to_a_two_hand_mace_is_illegal_without_giants_blood(probed):
     report = _validate(probed, {"maul": ("Weapon 1", "Aberrant Sledge"),
                                 "club": ("Weapon 2", "Akoyan Club")})
+    assert report.decision(CHECK_HANDS) is Legality.ILLEGAL
+    assert "off_hand_not_accepted" in report.violation_codes
+
+
+def test_a_one_hand_mace_next_to_a_two_hand_mace_is_legal_with_giants_blood(probed):
+    report = _validate(probed, {"maul": ("Weapon 1", "Aberrant Sledge"),
+                                "club": ("Weapon 2", "Akoyan Club")}, allocated=(GB_NODE,))
+    assert report.decision(CHECK_HANDS) is Legality.LEGAL
+
+
+def test_a_two_hand_mace_in_the_off_hand_is_legal_only_with_giants_blood(probed):
+    pair = {"club": ("Weapon 1", "Akoyan Club"), "maul": ("Weapon 2", "Aberrant Sledge")}
+    assert _validate(probed, pair).decision(CHECK_HANDS) is Legality.ILLEGAL
+    assert _validate(probed, pair, allocated=(GB_NODE,)).decision(CHECK_HANDS) is Legality.LEGAL
+
+
+def test_giants_blood_state_is_unknown_when_an_allocated_node_is_not_in_the_catalog(probed):
+    report = _validate(probed, {"maul": ("Weapon 1", "Aberrant Sledge"), "club": ("Weapon 2", "Akoyan Club")},
+                       allocated=("poe2/passive_nodes/999999",))
     assert report.decision(CHECK_HANDS) is Legality.UNKNOWN
     assert "off_hand_needs_keystone" in report.unknown_codes
     assert T031_OFF_HAND_FLAGS in report.cited_gap_ids
+
+
+def test_giants_blood_from_a_worn_item_counts_and_an_unresolved_item_leaves_the_state_unread(probed):
+    pair = {"maul": ("Weapon 1", "Aberrant Sledge"), "club": ("Weapon 2", "Akoyan Club")}
+    grants = {"club": [{"text": "Giant's Blood"}]}
+    assert _validate(probed, pair, modifiers=grants).decision(CHECK_HANDS) is Legality.LEGAL
+    unread = {"club": [{"text": "something", "parse_status": "unresolved"}]}
+    report = _validate(probed, pair, modifiers=unread)
+    assert report.decision(CHECK_HANDS) is Legality.UNKNOWN and "off_hand_needs_keystone" in report.unknown_codes
+
+
+def test_a_flag_the_build_does_not_show_stays_unknown(probed):
+    # A focus next to a quarterstaff needs Instruments of Power, which is not read from the build.
+    report = _validate(probed, {"staff": ("Weapon 1", "Long Quarterstaff"), "focus": ("Weapon 2", "Antler Focus")},
+                       allocated=(GB_NODE,))
+    assert report.decision(CHECK_HANDS) is Legality.UNKNOWN
+    assert "off_hand_needs_keystone" in report.unknown_codes
+
+
+def test_giants_blood_triples_the_attribute_requirement_of_a_weapon(probed):
+    # Aberrant Sledge requires 163 Strength. A weapon is tripled (489), a shield is not.
+    weapon = {"maul": ("Weapon 1", "Aberrant Sledge")}
+    stat = {"strength": 163, "dexterity": 500, "intelligence": 500}
+    code = "item_attribute_requirement_not_met"
+    assert code not in _validate(probed, weapon, measured=stat).violation_codes
+    assert code in _validate(probed, weapon, allocated=(GB_NODE,), measured=stat).violation_codes
+    assert code not in _validate(probed, weapon, allocated=(GB_NODE,), measured={**stat, "strength": 489}).violation_codes
+    assert code in _validate(probed, weapon, allocated=(GB_NODE,), measured={**stat, "strength": 488}).violation_codes
+    shield = {"shield": ("Weapon 2", "Aegis Buckler")}
+    # The P02 slice says Dex 91 (stale; the client AttributeRequirements row is 86). Untripled means exactly the slice value.
+    assert code not in _validate(probed, shield, allocated=(GB_NODE,), measured={**stat, "dexterity": 91}).violation_codes
+    assert code in _validate(probed, shield, allocated=(GB_NODE,), measured={**stat, "dexterity": 90}).violation_codes
 
 
 def test_a_focus_with_an_empty_main_hand_is_legal(probed):
