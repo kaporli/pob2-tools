@@ -16,7 +16,8 @@ unmodeled". Parts also inherit the primary set's hits. The command prints the nu
 level/parts and the stat ids. `typed-hit/1` to `/3` are unchanged.
 
 Under a `typed-hit/4` replay, a conversion skill is refused even with no nodes and no items,
-where `typed-hit/3` returned a value. This is intentional until #242 models conversion.
+where `typed-hit/3` returned a value. This is intentional: conversion is modeled by [typed-hit/5](typed-hit-5.md), selected by a
+`catalog.skill_conversions/2` snapshot.
 
 With no nodes and no items, apart from that refusal, the result equals `typed-hit/3` for every request (same hits,
 `Breakdown`, encounter result). `typed-hit/1`, `/2`, `/3` are unchanged.

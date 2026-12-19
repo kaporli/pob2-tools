@@ -67,3 +67,24 @@ def conversions(*rows):
     snap = {"schema": "catalog.skill_conversions/1", "sources": {},
             "rows": [{"effect_id": e, "level": lv, "part": pt, "stats": [st]} for e, lv, pt, st in rows]}
     return snap, content_hash(snap)
+
+
+def conversions2(*rows, area=False):
+    """(snapshot, digest) of catalog.skill_conversions/2 with rows (effect_id, level, part, mods, refused[, area]).
+
+    The primary level of "fire" is added with `area` unless a row names it.
+
+    mods: [(stat id, value)] mapped through the real stat map; refused: [(stat id, reason)].
+    """
+    from pob2opt.catalog.skill_conversions import STAT_MAP
+    from pob2opt.domain.identity import content_hash
+    rows = list(rows)
+    if not any(r[:3] == ("fire", 1, 1) for r in rows):
+        rows.append(("fire", 1, 1, [], [], area))
+    snap = {"schema": "catalog.skill_conversions/2", "sources": {}, "rows": [
+        {"effect_id": e, "level": lv, "part": pt, "area": (x[0] if x else area),
+         "stats": sorted([s for s, _ in mods] + [s for s, _ in refused]),
+         "mods": [{"stat": s, "name": STAT_MAP[s], "value": v} for s, v in sorted(mods)],
+         "refused": [{"stat": s, "reason": r} for s, r in sorted(refused)]}
+        for e, lv, pt, mods, refused, *x in rows]}
+    return snap, content_hash(snap)
