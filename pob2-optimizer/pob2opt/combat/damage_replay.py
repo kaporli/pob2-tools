@@ -353,8 +353,9 @@ class DamageReplay:
             low = sum(x for x, _ in ranges.values())
             high = sum(y for _, y in ranges.values())
             before = int(sum(dict(details.before).values()))
-            # Positivity is judged on the unscaled base range, before supports, hit chance and crit.
-            base = high > 0
+            # typed-hit/3 judges positivity on the unscaled range, before supports, hit chance and crit.
+            # Earlier rules keep their floored expected value so their results do not change.
+            base = high > 0 if self._crit else before
             amount = int(sum(dict(details.after).values()))
         else:
             if req.supports != () or req.followups != () or req.enemy != Enemy():
