@@ -122,10 +122,14 @@ def project_costs(tables: dict, links: Iterable[dict]) -> list:
 def capture(install, tools):
     """Read the pinned offline projection without level or character filters."""
     from ..chayula.client import read_tables
+    return cost_snapshot(*read_tables(install, tools, mechanics=True))
+
+
+def cost_snapshot(build, versions, digest, raw):
+    """Build the cost snapshot from one validated reader result."""
     from ..chayula.p12_lineage import gem_links
     from ..domain.identity import content_hash
 
-    build, versions, digest, raw = read_tables(install, tools, mechanics=True)
     links = gem_links(raw["tables"])
     rows = project_costs(raw["tables"], links)
     if not rows:

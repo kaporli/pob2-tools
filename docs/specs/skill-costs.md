@@ -82,3 +82,33 @@ The checker reads the client twice and compares each payment to its source
 row. It also checks that one point below every positive amount prevents casting.
 After a patch, review the new snapshot and rerun these checks before changing
 the pin. Preserve prior reports and hashes.
+
+## Companion timing catalog
+
+Run the following twice against the same installation. Compare snapshot hashes
+and check that cost_snapshot_sha256 equals the skill_costs snapshot digest.
+
+```powershell
+python -m pob2opt.catalog.skill_timing --install $steamGameDirectory --tools $toolsDirectory
+python -m pytest -q tests/unit/test_skill_timing.py tests/unit/test_skill_costs.py
+```
+
+The timing reader adds fields to a private mechanics read. Calling
+`pob2opt.catalog.skill_timing.capture(install, tools)` produces
+`catalog.skill_timing/1` with the same primary effect and level keys as
+the cost catalog. Verify the cost snapshot digest before joining. Source
+row indices are local to the same capture. The CLI reports aggregate
+counts only. Revisit the projection after patch, tool or schema changes.
+
+The [pinned exporter](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/ce566eac45ea8a86477f513c7ee65a1ebe60014e/src/Export/Scripts/skills.lua#L270-L283)
+divides Cooldown by 1,000 for seconds and does the same for
+[CastTime](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/ce566eac45ea8a86477f513c7ee65a1ebe60014e/src/Export/Scripts/skills.lua#L432).
+We convert both from integer milliseconds to microseconds. AttackTime,
+AttackSpeedMultiplier, cooldown group and bypass values retain their raw
+encoding. Stored uses and the flag for paused cooldown recovery are preserved.
+
+This catalog provides base inputs only. Never infer a zero-duration action
+from zero CastTime, use a raw attack multiplier as an action rate, or ignore
+stored uses and cooldown exceptions. Resolution of animation, weapon speed,
+triggers and modifiers remains separate. These fields do not certify
+eligibility, final timings or patch compatibility.
