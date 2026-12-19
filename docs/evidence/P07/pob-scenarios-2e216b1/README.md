@@ -1,0 +1,64 @@
+# PoB scenarios (PoB 0.26.0, commit 2e216b1)
+
+39 scenarios computed by Path of Building PoE2 0.26.0 at commit 2e216b1, passive tree 1_0, character level 50.
+pob_hits.json is the input to the `--pob-hits` option of `check_typed_v4.py` and `check_typed_v5.py`.
+
+Files:
+
+* `scenarios_in.json`: scenario definitions (class, skill, nodes, items, supports, enemy).
+* `gen_inputs.py`: generates `scenarios_in.json`. `BASE` env var points to a directory with `gear-excerpt/ModItem.lua` and `passive-excerpt/`.
+* `runner.lua`: runs the scenarios in the PoB engine, writes `pob_raw.json`. Reads the `SCEN_DIR` global or environment variable.
+* `assemble.py`: turns `pob_raw.json` into `pob_hits.json`. Needs `pob_nodes_1_0.json` and `passives.json` in `PASSIVE_DIR` (default `<dir>/passive-excerpt`). These are derived from PoB and client files and are not committed.
+* `pob_hits.json`: result.
+
+## Reproduce
+
+Run headless with the pob2-mcp engine class:
+
+```python
+from pob2mcp.engine import Pob2Engine
+e = Pob2Engine(r'<PoB checkout at 2e216b1>')
+e.eval_lua('SCEN_DIR = "<dir>" dofile("<dir>/runner.lua")')
+```
+
+Then `python assemble.py <dir>`.
+
+## Runner fixes
+
+* Gems that PoB marks `fromItem` are selected by exact name.
+* The field filter keeps Lightning fields. It used to skip names starting with "Light".
+
+## Node substitutions for tree 1_0
+
+Node 375 is replaced by 27144 and node 6554 by 22713.
+
+## Audits
+
+`$game` and `$tools` as in the specs. Repo root, PowerShell.
+
+typed-hit/4 (expected: records digest `664076cae151f765262f75be76e490f16e855a5fb2c9fd19deff9045863a60d8`):
+
+```powershell
+python scripts/check_typed_v4.py --install $game --tools $tools --conversions-hash 612515dd2d6226cfcc9ec61e160d9b921f1d11a5c6f073ebfe7392c2d5170d81 --cost-hash 449818cefcbd473b2c59d11bfa110c4af74493e074462e6486812f6a6a5c79d3 --timing-hash d5b9648eb2148c2d5ecf9b455fe4a9f79ec67da413bcd4429b5260136f01b895 --profile-hash 28f6885316bd90f7a37cedb396c44c47c6c057654950bef09e5f0255bb7efb77 --damage-hash 6a14155b19d40b406f2bf4921e5e223a403cac8bea13b49855dc55a332eb2cb7 --passives-hash a2767393b09f2e304ad48bebd9f96868445c2048d8ff505482368c82c17fd9e7 --gear-hash e7b55cc8446cace9653a3be96bbdd80adbd407b2159ff9b934f628acf49e3dbe --pob-hits docs/evidence/P07/pob-scenarios-2e216b1/pob_hits.json --allow mace_strike_flat_phys_and_pct,mace_strike_aspd_crit_acc,rolling_slam_ring_added_phys,armour_breaker_amulet_crit,boneshatter_bare,boneshatter_heavy_swing,armour_breaker_enemy_res_armour,bow_shot_aspd_crit,ice_shot_elemental_nodes,rain_of_arrows_ring_amulet,fireball_controlled_destruction,spark_added_lightning_amulet,frostbolt_cold_flat_res_pen,freezing_shards_controlled_destruction,lightning_arrow_phys_lightning,lightning_arrow_conc_area
+```
+
+typed-hit/5 (expected: 23 ok, 14 allowed, 2 skipped, exit 0, records digest `a12ee642954391e3d1932de870c99282c693598003c0b365123397f7faecfba1`):
+
+```powershell
+python scripts/check_typed_v5.py --install $game --tools $tools --conversions-hash 15d773ddae09da0d4245ac9b430d3e4a21d4882236aa35e764badfc95dff2526 --cost-hash 449818cefcbd473b2c59d11bfa110c4af74493e074462e6486812f6a6a5c79d3 --timing-hash d5b9648eb2148c2d5ecf9b455fe4a9f79ec67da413bcd4429b5260136f01b895 --profile-hash 28f6885316bd90f7a37cedb396c44c47c6c057654950bef09e5f0255bb7efb77 --damage-hash 6a14155b19d40b406f2bf4921e5e223a403cac8bea13b49855dc55a332eb2cb7 --passives-hash a2767393b09f2e304ad48bebd9f96868445c2048d8ff505482368c82c17fd9e7 --gear-hash e7b55cc8446cace9653a3be96bbdd80adbd407b2159ff9b934f628acf49e3dbe --pob-hits docs/evidence/P07/pob-scenarios-2e216b1/pob_hits.json --allow mace_strike_flat_phys_and_pct,mace_strike_aspd_crit_acc,rolling_slam_ring_added_phys,armour_breaker_amulet_crit,boneshatter_bare,boneshatter_heavy_swing,armour_breaker_enemy_res_armour,bow_shot_aspd_crit,ice_shot_elemental_nodes,rain_of_arrows_ring_amulet,fireball_controlled_destruction,spark_added_lightning_amulet,frostbolt_cold_flat_res_pen,freezing_shards_controlled_destruction
+```
+
+Under typed-hit/4 the dataset gives 21 of 39 exact. Under typed-hit/5, 23 of 39.
+
+## Allowed scenarios (typed-hit/5)
+
+| Scenarios | Cause |
+|---|---|
+| mace_strike_flat_phys_and_pct, mace_strike_aspd_crit_acc, rolling_slam_ring_added_phys, armour_breaker_amulet_crit, boneshatter_bare, boneshatter_heavy_swing, armour_breaker_enemy_res_armour | Client Morning Star base is newer than PoB's (PoB `mace.lua`: 34 to 51, rate 1.35, Sunder implicit). |
+| ice_shot_elemental_nodes | Passive `bow_damage_+%` (node 34612) is refused by the passives table. PoB applies 24% (12% elemental plus 12%), the engine 12%. Conversion itself matches. |
+| fireball_controlled_destruction, spark_added_lightning_amulet, frostbolt_cold_flat_res_pen, freezing_shards_controlled_destruction | Gear mods "adds X to Y damage to spells" are refused (#238). |
+| bow_shot_aspd_crit | Passive `bow_attack_speed_+%` is refused. |
+| rain_of_arrows_ring_amulet | Manual gem gate (#221). |
+
+Two scenarios are skipped (item quality 20, unmodeled).
+The two lightning_arrow scenarios are refused under typed-hit/4 (skill conversion, #242) and compared under /5.

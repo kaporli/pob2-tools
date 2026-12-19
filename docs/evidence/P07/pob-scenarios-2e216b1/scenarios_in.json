@@ -1,0 +1,1969 @@
+{
+ "scenarios": [
+  {
+   "gem_id": "Metadata/Items/Gems/SkillGemPlayerDefault1HMace",
+   "name": "mace_strike_bare_club",
+   "class": "Warrior",
+   "level": 50,
+   "skill": "Mace Strike",
+   "skill_level": 1,
+   "nodes": [],
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "base": "Wooden Club",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Wooden Club\nWooden Club\nQuality: 0\nItem Level: 60\nImplicits: 0",
+     "mods": []
+    }
+   ],
+   "supports": [],
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 50,
+    "enemyArmour": 0,
+    "enemyEvasion": 0
+   }
+  },
+  {
+   "gem_id": "Metadata/Items/Gems/SkillGemPlayerDefault1HMace",
+   "name": "mace_strike_phys_pct",
+   "class": "Warrior",
+   "level": 50,
+   "skill": "Mace Strike",
+   "skill_level": 1,
+   "nodes": [],
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "base": "Wooden Club",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Wooden Club\nWooden Club\nQuality: 0\nItem Level: 60\nImplicits: 0\n74% increased Physical Damage",
+     "mods": [
+      {
+       "id": "LocalIncreasedPhysicalDamagePercent3",
+       "values": [
+        [
+         74
+        ]
+       ],
+       "lines": [
+        "74% increased Physical Damage"
+       ],
+       "roll_fraction": 0.5,
+       "template": [
+        "(65-84)% increased Physical Damage"
+       ]
+      }
+     ]
+    }
+   ],
+   "supports": [],
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 50,
+    "enemyArmour": 0,
+    "enemyEvasion": 0
+   }
+  },
+  {
+   "gem_id": "Metadata/Items/Gems/SkillGemPlayerDefault1HMace",
+   "name": "mace_strike_flat_phys_and_pct",
+   "class": "Warrior",
+   "level": 50,
+   "skill": "Mace Strike",
+   "skill_level": 1,
+   "nodes": [
+    3027
+   ],
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "base": "Morning Star",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Morning Star\nMorning Star\nQuality: 0\nItem Level: 60\nImplicits: 0\nAdds 4 to 7 Physical Damage\n64% increased Physical Damage",
+     "mods": [
+      {
+       "id": "LocalAddedPhysicalDamage2",
+       "values": [
+        [
+         4,
+         7
+        ]
+       ],
+       "lines": [
+        "Adds 4 to 7 Physical Damage"
+       ],
+       "roll_fraction": 0.0,
+       "template": [
+        "Adds (4-6) to (7-11) Physical Damage"
+       ]
+      },
+      {
+       "id": "LocalIncreasedPhysicalDamagePercent2",
+       "values": [
+        [
+         64
+        ]
+       ],
+       "lines": [
+        "64% increased Physical Damage"
+       ],
+       "roll_fraction": 1.0,
+       "template": [
+        "(50-64)% increased Physical Damage"
+       ]
+      }
+     ]
+    }
+   ],
+   "supports": [],
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 50,
+    "enemyArmour": 0,
+    "enemyEvasion": 0
+   }
+  },
+  {
+   "gem_id": "Metadata/Items/Gems/SkillGemPlayerDefault1HMace",
+   "name": "mace_strike_aspd_crit_acc",
+   "class": "Warrior",
+   "level": 50,
+   "skill": "Mace Strike",
+   "skill_level": 1,
+   "nodes": [
+    9050,
+    378
+   ],
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "base": "Morning Star",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Morning Star\nMorning Star\nQuality: 0\nItem Level: 60\nImplicits: 0\n8% increased Attack Speed\n+1.38% to Critical Hit Chance\n+46 to Accuracy Rating",
+     "mods": [
+      {
+       "id": "LocalIncreasedAttackSpeed2",
+       "values": [
+        [
+         8
+        ]
+       ],
+       "lines": [
+        "8% increased Attack Speed"
+       ],
+       "roll_fraction": 0.25,
+       "template": [
+        "(8-10)% increased Attack Speed"
+       ]
+      },
+      {
+       "id": "LocalCriticalStrikeChance1",
+       "values": [
+        [
+         1.38
+        ]
+       ],
+       "lines": [
+        "+1.38% to Critical Hit Chance"
+       ],
+       "roll_fraction": 0.75,
+       "template": [
+        "+(1.01-1.5)% to Critical Hit Chance"
+       ]
+      },
+      {
+       "id": "LocalIncreasedAccuracy2",
+       "values": [
+        [
+         46
+        ]
+       ],
+       "lines": [
+        "+46 to Accuracy Rating"
+       ],
+       "roll_fraction": 0.5,
+       "template": [
+        "+(33-60) to Accuracy Rating"
+       ]
+      }
+     ]
+    }
+   ],
+   "supports": [
+    "Deep Cuts I"
+   ],
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 50,
+    "enemyArmour": 3000
+   }
+  },
+  {
+   "gem_id": null,
+   "name": "armour_breaker_flat_fire_nodes",
+   "class": "Warrior",
+   "level": 50,
+   "skill": "Armour Breaker",
+   "skill_level": 1,
+   "nodes": [
+    37608,
+    29270,
+    15427
+   ],
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "base": "Wooden Club",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Wooden Club\nWooden Club\nQuality: 0\nItem Level: 60\nImplicits: 0\nAdds 4 to 7 Fire Damage\n49% increased Physical Damage",
+     "mods": [
+      {
+       "id": "LocalAddedFireDamage2",
+       "values": [
+        [
+         4,
+         7
+        ]
+       ],
+       "lines": [
+        "Adds 4 to 7 Fire Damage"
+       ],
+       "roll_fraction": 0.0,
+       "template": [
+        "Adds (4-6) to (7-10) Fire Damage"
+       ]
+      },
+      {
+       "id": "LocalIncreasedPhysicalDamagePercent1",
+       "values": [
+        [
+         49
+        ]
+       ],
+       "lines": [
+        "49% increased Physical Damage"
+       ],
+       "roll_fraction": 1.0,
+       "template": [
+        "(40-49)% increased Physical Damage"
+       ]
+      }
+     ]
+    }
+   ],
+   "supports": [],
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 50,
+    "enemyArmour": 0,
+    "enemyEvasion": 0
+   }
+  },
+  {
+   "gem_id": null,
+   "name": "rolling_slam_ring_added_phys",
+   "class": "Warrior",
+   "level": 50,
+   "skill": "Rolling Slam",
+   "skill_level": 1,
+   "nodes": [
+    27144
+   ],
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "base": "Morning Star",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Morning Star\nMorning Star\nQuality: 0\nItem Level: 60\nImplicits: 0\nAdds 7 to 12 Physical Damage",
+     "mods": [
+      {
+       "id": "LocalAddedPhysicalDamage3",
+       "values": [
+        [
+         7,
+         12
+        ]
+       ],
+       "lines": [
+        "Adds 7 to 12 Physical Damage"
+       ],
+       "roll_fraction": 0.25,
+       "template": [
+        "Adds (6-9) to (11-16) Physical Damage"
+       ]
+      }
+     ]
+    },
+    {
+     "slot": "Ring 1",
+     "base": "Ring",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Ring\nRing\nQuality: 0\nItem Level: 60\nImplicits: 0\nAdds 3 to 6 Physical Damage to Attacks",
+     "mods": [
+      {
+       "id": "AddedPhysicalDamage2",
+       "values": [
+        [
+         3,
+         6
+        ]
+       ],
+       "lines": [
+        "Adds 3 to 6 Physical Damage to Attacks"
+       ],
+       "roll_fraction": 0.75,
+       "template": [
+        "Adds (2-3) to (4-6) Physical Damage to Attacks"
+       ]
+      }
+     ]
+    }
+   ],
+   "supports": [],
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 50,
+    "enemyArmour": 3000
+   }
+  },
+  {
+   "gem_id": null,
+   "name": "armour_breaker_amulet_crit",
+   "class": "Warrior",
+   "level": 50,
+   "skill": "Armour Breaker",
+   "skill_level": 1,
+   "nodes": [
+    630,
+    6010
+   ],
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "base": "Morning Star",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Morning Star\nMorning Star\nQuality: 0\nItem Level: 60\nImplicits: 0\n97% increased Physical Damage\n+2.11% to Critical Hit Chance",
+     "mods": [
+      {
+       "id": "LocalIncreasedPhysicalDamagePercent4",
+       "values": [
+        [
+         97
+        ]
+       ],
+       "lines": [
+        "97% increased Physical Damage"
+       ],
+       "roll_fraction": 0.5,
+       "template": [
+        "(85-109)% increased Physical Damage"
+       ]
+      },
+      {
+       "id": "LocalCriticalStrikeChance3",
+       "values": [
+        [
+         2.11
+        ]
+       ],
+       "lines": [
+        "+2.11% to Critical Hit Chance"
+       ],
+       "roll_fraction": 0.0,
+       "template": [
+        "+(2.11-2.7)% to Critical Hit Chance"
+       ]
+      }
+     ]
+    },
+    {
+     "slot": "Amulet",
+     "base": "Gold Amulet",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Amulet\nGold Amulet\nQuality: 0\nItem Level: 60\nImplicits: 0\n19% increased Critical Damage Bonus",
+     "mods": [
+      {
+       "id": "CriticalMultiplier2",
+       "values": [
+        [
+         19
+        ]
+       ],
+       "lines": [
+        "19% increased Critical Damage Bonus"
+       ],
+       "roll_fraction": 1.0,
+       "template": [
+        "(15-19)% increased Critical Damage Bonus"
+       ]
+      }
+     ]
+    }
+   ],
+   "supports": [],
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 50
+   }
+  },
+  {
+   "gem_id": null,
+   "name": "rolling_slam_acc_nodes_boss_default",
+   "class": "Warrior",
+   "level": 50,
+   "skill": "Rolling Slam",
+   "skill_level": 1,
+   "nodes": [
+    6010,
+    46071,
+    50588
+   ],
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "base": "Wooden Club",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Wooden Club\nWooden Club\nQuality: 0\nItem Level: 60\nImplicits: 0\nAdds 4 to 8 Physical Damage",
+     "mods": [
+      {
+       "id": "LocalAddedPhysicalDamage2",
+       "values": [
+        [
+         4,
+         8
+        ]
+       ],
+       "lines": [
+        "Adds 4 to 8 Physical Damage"
+       ],
+       "roll_fraction": 0.25,
+       "template": [
+        "Adds (4-6) to (7-11) Physical Damage"
+       ]
+      }
+     ]
+    }
+   ],
+   "supports": [],
+   "config": {}
+  },
+  {
+   "gem_id": null,
+   "name": "boneshatter_bare",
+   "class": "Warrior",
+   "level": 50,
+   "skill": "Boneshatter",
+   "skill_level": 1,
+   "nodes": [],
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "base": "Morning Star",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Morning Star\nMorning Star\nQuality: 0\nItem Level: 60\nImplicits: 0",
+     "mods": []
+    }
+   ],
+   "supports": [],
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 50,
+    "enemyArmour": 0,
+    "enemyEvasion": 0
+   }
+  },
+  {
+   "gem_id": null,
+   "name": "boneshatter_phys_aspd",
+   "class": "Warrior",
+   "level": 50,
+   "skill": "Boneshatter",
+   "skill_level": 1,
+   "nodes": [
+    55422,
+    3027
+   ],
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "base": "Wooden Club",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Wooden Club\nWooden Club\nQuality: 0\nItem Level: 60\nImplicits: 0\n60% increased Physical Damage\n6% increased Attack Speed",
+     "mods": [
+      {
+       "id": "LocalIncreasedPhysicalDamagePercent2",
+       "values": [
+        [
+         60
+        ]
+       ],
+       "lines": [
+        "60% increased Physical Damage"
+       ],
+       "roll_fraction": 0.75,
+       "template": [
+        "(50-64)% increased Physical Damage"
+       ]
+      },
+      {
+       "id": "LocalIncreasedAttackSpeed1",
+       "values": [
+        [
+         6
+        ]
+       ],
+       "lines": [
+        "6% increased Attack Speed"
+       ],
+       "roll_fraction": 0.5,
+       "template": [
+        "(5-7)% increased Attack Speed"
+       ]
+      }
+     ]
+    }
+   ],
+   "supports": [],
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 50,
+    "enemyArmour": 0,
+    "enemyEvasion": 0
+   }
+  },
+  {
+   "gem_id": null,
+   "name": "boneshatter_heavy_swing",
+   "class": "Warrior",
+   "level": 50,
+   "skill": "Boneshatter",
+   "skill_level": 1,
+   "nodes": [
+    58528
+   ],
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "base": "Morning Star",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Morning Star\nMorning Star\nQuality: 0\nItem Level: 60\nImplicits: 0\nAdds 4 to 7 Physical Damage\n84% increased Physical Damage",
+     "mods": [
+      {
+       "id": "LocalAddedPhysicalDamage2",
+       "values": [
+        [
+         4,
+         7
+        ]
+       ],
+       "lines": [
+        "Adds 4 to 7 Physical Damage"
+       ],
+       "roll_fraction": 0.0,
+       "template": [
+        "Adds (4-6) to (7-11) Physical Damage"
+       ]
+      },
+      {
+       "id": "LocalIncreasedPhysicalDamagePercent3",
+       "values": [
+        [
+         84
+        ]
+       ],
+       "lines": [
+        "84% increased Physical Damage"
+       ],
+       "roll_fraction": 1.0,
+       "template": [
+        "(65-84)% increased Physical Damage"
+       ]
+      }
+     ]
+    }
+   ],
+   "supports": [
+    "Heavy Swing"
+   ],
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 50,
+    "enemyArmour": 3000
+   }
+  },
+  {
+   "gem_id": null,
+   "name": "armour_breaker_enemy_res_armour",
+   "class": "Warrior",
+   "level": 50,
+   "skill": "Armour Breaker",
+   "skill_level": 1,
+   "nodes": [
+    29270
+   ],
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "base": "Morning Star",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Morning Star\nMorning Star\nQuality: 0\nItem Level: 60\nImplicits: 0\nAdds 8 to 14 Fire Damage\nAdds 4 to 8 Cold Damage",
+     "mods": [
+      {
+       "id": "LocalAddedFireDamage3",
+       "values": [
+        [
+         8,
+         14
+        ]
+       ],
+       "lines": [
+        "Adds 8 to 14 Fire Damage"
+       ],
+       "roll_fraction": 0.25,
+       "template": [
+        "Adds (7-11) to (13-19) Fire Damage"
+       ]
+      },
+      {
+       "id": "LocalAddedColdDamage2",
+       "values": [
+        [
+         4,
+         8
+        ]
+       ],
+       "lines": [
+        "Adds 4 to 8 Cold Damage"
+       ],
+       "roll_fraction": 0.75,
+       "template": [
+        "Adds (3-5) to (6-9) Cold Damage"
+       ]
+      }
+     ]
+    }
+   ],
+   "supports": [],
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 50,
+    "enemyFireResist": 30,
+    "enemyColdResist": 20,
+    "enemyArmour": 2000
+   }
+  },
+  {
+   "gem_id": null,
+   "name": "bow_shot_bare",
+   "class": "Ranger",
+   "level": 50,
+   "skill": "Bow Shot",
+   "skill_level": 1,
+   "nodes": [],
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "base": "Shortbow",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Shortbow\nShortbow\nQuality: 0\nItem Level: 60\nImplicits: 0",
+     "mods": []
+    }
+   ],
+   "supports": [],
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 50,
+    "enemyArmour": 0,
+    "enemyEvasion": 0
+   }
+  },
+  {
+   "gem_id": null,
+   "name": "bow_shot_phys_flat",
+   "class": "Ranger",
+   "level": 50,
+   "skill": "Bow Shot",
+   "skill_level": 1,
+   "nodes": [
+    3027
+   ],
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "base": "Crude Bow",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Crude Bow\nCrude Bow\nQuality: 0\nItem Level: 60\nImplicits: 0\nAdds 5 to 9 Physical Damage\n65% increased Physical Damage",
+     "mods": [
+      {
+       "id": "LocalAddedPhysicalDamage2",
+       "values": [
+        [
+         5,
+         9
+        ]
+       ],
+       "lines": [
+        "Adds 5 to 9 Physical Damage"
+       ],
+       "roll_fraction": 0.5,
+       "template": [
+        "Adds (4-6) to (7-11) Physical Damage"
+       ]
+      },
+      {
+       "id": "LocalIncreasedPhysicalDamagePercent3",
+       "values": [
+        [
+         65
+        ]
+       ],
+       "lines": [
+        "65% increased Physical Damage"
+       ],
+       "roll_fraction": 0.0,
+       "template": [
+        "(65-84)% increased Physical Damage"
+       ]
+      }
+     ]
+    }
+   ],
+   "supports": [],
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 50,
+    "enemyArmour": 0,
+    "enemyEvasion": 0
+   }
+  },
+  {
+   "gem_id": null,
+   "name": "bow_shot_aspd_crit",
+   "class": "Ranger",
+   "level": 50,
+   "skill": "Bow Shot",
+   "skill_level": 1,
+   "nodes": [
+    9050,
+    7066
+   ],
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "base": "Recurve Bow",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Recurve Bow\nRecurve Bow\nQuality: 0\nItem Level: 60\nImplicits: 0\n13% increased Attack Speed\n+1.66% to Critical Hit Chance",
+     "mods": [
+      {
+       "id": "LocalIncreasedAttackSpeed3",
+       "values": [
+        [
+         13
+        ]
+       ],
+       "lines": [
+        "13% increased Attack Speed"
+       ],
+       "roll_fraction": 1.0,
+       "template": [
+        "(11-13)% increased Attack Speed"
+       ]
+      },
+      {
+       "id": "LocalCriticalStrikeChance2",
+       "values": [
+        [
+         1.66
+        ]
+       ],
+       "lines": [
+        "+1.66% to Critical Hit Chance"
+       ],
+       "roll_fraction": 0.25,
+       "template": [
+        "+(1.51-2.1)% to Critical Hit Chance"
+       ]
+      }
+     ]
+    }
+   ],
+   "supports": [],
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 50,
+    "enemyArmour": 3000
+   }
+  },
+  {
+   "gem_id": null,
+   "name": "ice_shot_elemental_nodes",
+   "class": "Ranger",
+   "level": 50,
+   "skill": "Ice Shot",
+   "skill_level": 1,
+   "nodes": [
+    42794,
+    34612
+   ],
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "base": "Shortbow",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Shortbow\nShortbow\nQuality: 0\nItem Level: 60\nImplicits: 0\nAdds 1 to 18 Lightning Damage\n44% increased Physical Damage\n+61 to Accuracy Rating",
+     "mods": [
+      {
+       "id": "LocalAddedLightningDamage2",
+       "values": [
+        [
+         18
+        ]
+       ],
+       "lines": [
+        "Adds 1 to 18 Lightning Damage"
+       ],
+       "roll_fraction": 0.75,
+       "template": [
+        "Adds 1 to (13-19) Lightning Damage"
+       ]
+      },
+      {
+       "id": "LocalIncreasedPhysicalDamagePercent1",
+       "values": [
+        [
+         44
+        ]
+       ],
+       "lines": [
+        "44% increased Physical Damage"
+       ],
+       "roll_fraction": 0.5,
+       "template": [
+        "(40-49)% increased Physical Damage"
+       ]
+      },
+      {
+       "id": "LocalIncreasedAccuracy3",
+       "values": [
+        [
+         61
+        ]
+       ],
+       "lines": [
+        "+61 to Accuracy Rating"
+       ],
+       "roll_fraction": 0.0,
+       "template": [
+        "+(61-84) to Accuracy Rating"
+       ]
+      }
+     ]
+    }
+   ],
+   "supports": [],
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 50,
+    "enemyArmour": 0,
+    "enemyEvasion": 0
+   }
+  },
+  {
+   "gem_id": null,
+   "name": "rain_of_arrows_ring_amulet",
+   "class": "Ranger",
+   "level": 50,
+   "skill": "Rain of Arrows",
+   "skill_level": 1,
+   "nodes": [
+    630
+   ],
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "base": "Crude Bow",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Crude Bow\nCrude Bow\nQuality: 0\nItem Level: 60\nImplicits: 0\nAdds 9 to 16 Physical Damage",
+     "mods": [
+      {
+       "id": "LocalAddedPhysicalDamage3",
+       "values": [
+        [
+         9,
+         16
+        ]
+       ],
+       "lines": [
+        "Adds 9 to 16 Physical Damage"
+       ],
+       "roll_fraction": 1.0,
+       "template": [
+        "Adds (6-9) to (11-16) Physical Damage"
+       ]
+      }
+     ]
+    },
+    {
+     "slot": "Ring 1",
+     "base": "Ring",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Ring\nRing\nQuality: 0\nItem Level: 60\nImplicits: 0\nAdds 4 to 7 Fire damage to Attacks",
+     "mods": [
+      {
+       "id": "AddedFireDamage2",
+       "values": [
+        [
+         4,
+         7
+        ]
+       ],
+       "lines": [
+        "Adds 4 to 7 Fire damage to Attacks"
+       ],
+       "roll_fraction": 0.25,
+       "template": [
+        "Adds (3-5) to (6-9) Fire damage to Attacks"
+       ]
+      }
+     ]
+    },
+    {
+     "slot": "Amulet",
+     "base": "Gold Amulet",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Amulet\nGold Amulet\nQuality: 0\nItem Level: 60\nImplicits: 0\n18% increased Critical Hit Chance",
+     "mods": [
+      {
+       "id": "CriticalStrikeChance2",
+       "values": [
+        [
+         18
+        ]
+       ],
+       "lines": [
+        "18% increased Critical Hit Chance"
+       ],
+       "roll_fraction": 0.75,
+       "template": [
+        "(15-19)% increased Critical Hit Chance"
+       ]
+      }
+     ]
+    }
+   ],
+   "supports": [],
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 50,
+    "enemyArmour": 3000
+   }
+  },
+  {
+   "gem_id": null,
+   "name": "lightning_arrow_phys_lightning",
+   "class": "Ranger",
+   "level": 50,
+   "skill": "Lightning Arrow",
+   "skill_level": 1,
+   "nodes": [
+    64352,
+    29270
+   ],
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "base": "Recurve Bow",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Recurve Bow\nRecurve Bow\nQuality: 0\nItem Level: 60\nImplicits: 0\nAdds 5 to 9 Physical Damage\n5% increased Attack Speed",
+     "mods": [
+      {
+       "id": "LocalAddedPhysicalDamage2",
+       "values": [
+        [
+         5,
+         9
+        ]
+       ],
+       "lines": [
+        "Adds 5 to 9 Physical Damage"
+       ],
+       "roll_fraction": 0.5,
+       "template": [
+        "Adds (4-6) to (7-11) Physical Damage"
+       ]
+      },
+      {
+       "id": "LocalIncreasedAttackSpeed1",
+       "values": [
+        [
+         5
+        ]
+       ],
+       "lines": [
+        "5% increased Attack Speed"
+       ],
+       "roll_fraction": 0.0,
+       "template": [
+        "(5-7)% increased Attack Speed"
+       ]
+      }
+     ]
+    }
+   ],
+   "supports": [],
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 50,
+    "enemyArmour": 0,
+    "enemyEvasion": 0
+   }
+  },
+  {
+   "gem_id": null,
+   "name": "lightning_arrow_conc_area",
+   "class": "Ranger",
+   "level": 50,
+   "skill": "Lightning Arrow",
+   "skill_level": 1,
+   "nodes": [],
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "base": "Shortbow",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Shortbow\nShortbow\nQuality: 0\nItem Level: 60\nImplicits: 0\n84% increased Physical Damage",
+     "mods": [
+      {
+       "id": "LocalIncreasedPhysicalDamagePercent3",
+       "values": [
+        [
+         84
+        ]
+       ],
+       "lines": [
+        "84% increased Physical Damage"
+       ],
+       "roll_fraction": 1.0,
+       "template": [
+        "(65-84)% increased Physical Damage"
+       ]
+      }
+     ]
+    }
+   ],
+   "supports": [
+    "Concentrated Area"
+   ],
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 50
+   }
+  },
+  {
+   "gem_id": null,
+   "name": "tornado_shot_deadly_poison_pct_acc",
+   "class": "Ranger",
+   "level": 50,
+   "skill": "Tornado Shot",
+   "skill_level": 1,
+   "nodes": [
+    50588
+   ],
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "base": "Crude Bow",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Crude Bow\nCrude Bow\nQuality: 0\nItem Level: 60\nImplicits: 0\n27% increased Physical Damage\n+53 to Accuracy Rating",
+     "mods": [
+      {
+       "id": "LocalIncreasedPhysicalDamagePercentAndAccuracyRating3",
+       "values": [
+        [
+         27
+        ],
+        [
+         53
+        ]
+       ],
+       "lines": [
+        "27% increased Physical Damage",
+        "+53 to Accuracy Rating"
+       ],
+       "roll_fraction": 0.25,
+       "template": [
+        "(25-34)% increased Physical Damage",
+        "+(47-72) to Accuracy Rating"
+       ]
+      }
+     ]
+    }
+   ],
+   "supports": [
+    "Deadly Poison I"
+   ],
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 50
+   }
+  },
+  {
+   "gem_id": null,
+   "name": "fireball_bare",
+   "class": "Sorceress",
+   "level": 50,
+   "skill": "Fireball",
+   "skill_level": 1,
+   "nodes": [],
+   "items": [],
+   "supports": [],
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 50
+   }
+  },
+  {
+   "gem_id": null,
+   "name": "fireball_fire_nodes",
+   "class": "Sorceress",
+   "level": 50,
+   "skill": "Fireball",
+   "skill_level": 1,
+   "nodes": [
+    23450,
+    63021
+   ],
+   "items": [],
+   "supports": [],
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 50
+   }
+  },
+  {
+   "gem_id": null,
+   "name": "fireball_spell_dmg_weapon",
+   "class": "Sorceress",
+   "level": 50,
+   "skill": "Fireball",
+   "skill_level": 1,
+   "nodes": [
+    29652
+   ],
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "base": "Runic Fork",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Runic Fork\nRunic Fork\nQuality: 0\nItem Level: 60\nImplicits: 0\n52% increased Spell Damage\n40% increased Fire Damage",
+     "mods": [
+      {
+       "id": "SpellDamageOnWeapon3",
+       "values": [
+        [
+         52
+        ]
+       ],
+       "lines": [
+        "52% increased Spell Damage"
+       ],
+       "roll_fraction": 0.75,
+       "template": [
+        "(45-54)% increased Spell Damage"
+       ]
+      },
+      {
+       "id": "FireDamagePrefixOnWeapon2",
+       "values": [
+        [
+         40
+        ]
+       ],
+       "lines": [
+        "40% increased Fire Damage"
+       ],
+       "roll_fraction": 0.5,
+       "template": [
+        "(35-44)% increased Fire Damage"
+       ]
+      }
+     ]
+    }
+   ],
+   "supports": [],
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 50
+   }
+  },
+  {
+   "gem_id": null,
+   "name": "fireball_controlled_destruction",
+   "class": "Sorceress",
+   "level": 50,
+   "skill": "Fireball",
+   "skill_level": 1,
+   "nodes": [
+    23450
+   ],
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "base": "Runic Fork",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Runic Fork\nRunic Fork\nQuality: 0\nItem Level: 60\nImplicits: 0\nAdds 10 to 19 Fire Damage to Spells",
+     "mods": [
+      {
+       "id": "SpellAddedFireDamage3",
+       "values": [
+        [
+         10,
+         19
+        ]
+       ],
+       "lines": [
+        "Adds 10 to 19 Fire Damage to Spells"
+       ],
+       "roll_fraction": 0.0,
+       "template": [
+        "Adds (10-12) to (19-23) Fire Damage to Spells"
+       ]
+      }
+     ]
+    }
+   ],
+   "supports": [
+    "Controlled Destruction"
+   ],
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 50
+   }
+  },
+  {
+   "gem_id": null,
+   "name": "firebolt_crit_nodes",
+   "class": "Sorceress",
+   "level": 50,
+   "skill": "Firebolt",
+   "skill_level": 1,
+   "nodes": [
+    30117,
+    26682
+   ],
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "base": "Runic Fork",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Runic Fork\nRunic Fork\nQuality: 0\nItem Level: 60\nImplicits: 0\n39% increased Critical Hit Chance for Spells\n27% increased Spell Damage",
+     "mods": [
+      {
+       "id": "SpellCriticalStrikeChance2",
+       "values": [
+        [
+         39
+        ]
+       ],
+       "lines": [
+        "39% increased Critical Hit Chance for Spells"
+       ],
+       "roll_fraction": 1.0,
+       "template": [
+        "(34-39)% increased Critical Hit Chance for Spells"
+       ]
+      },
+      {
+       "id": "SpellDamageOnWeapon1",
+       "values": [
+        [
+         27
+        ]
+       ],
+       "lines": [
+        "27% increased Spell Damage"
+       ],
+       "roll_fraction": 0.25,
+       "template": [
+        "(25-34)% increased Spell Damage"
+       ]
+      }
+     ]
+    }
+   ],
+   "supports": [],
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 50
+   }
+  },
+  {
+   "gem_id": null,
+   "name": "firebolt_cast_speed_ring",
+   "class": "Sorceress",
+   "level": 50,
+   "skill": "Firebolt",
+   "skill_level": 1,
+   "nodes": [
+    52429,
+    54194
+   ],
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "base": "Runic Fork",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Runic Fork\nRunic Fork\nQuality: 0\nItem Level: 60\nImplicits: 0\n42% increased Spell Damage",
+     "mods": [
+      {
+       "id": "SpellDamageOnWeapon2",
+       "values": [
+        [
+         42
+        ]
+       ],
+       "lines": [
+        "42% increased Spell Damage"
+       ],
+       "roll_fraction": 0.75,
+       "template": [
+        "(35-44)% increased Spell Damage"
+       ]
+      }
+     ]
+    },
+    {
+     "slot": "Ring 1",
+     "base": "Ring",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Ring\nRing\nQuality: 0\nItem Level: 60\nImplicits: 0\n12% increased Spell Damage",
+     "mods": [
+      {
+       "id": "SpellDamageRing2",
+       "values": [
+        [
+         12
+        ]
+       ],
+       "lines": [
+        "12% increased Spell Damage"
+       ],
+       "roll_fraction": 0.5,
+       "template": [
+        "(10-13)% increased Spell Damage"
+       ]
+      }
+     ]
+    }
+   ],
+   "supports": [],
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 50
+   }
+  },
+  {
+   "gem_id": null,
+   "name": "firebolt_elemental_focus",
+   "class": "Sorceress",
+   "level": 50,
+   "skill": "Firebolt",
+   "skill_level": 1,
+   "nodes": [
+    9141
+   ],
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "base": "Runic Fork",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Runic Fork\nRunic Fork\nQuality: 0\nItem Level: 60\nImplicits: 0\n45% increased Fire Damage",
+     "mods": [
+      {
+       "id": "FireDamagePrefixOnWeapon3",
+       "values": [
+        [
+         45
+        ]
+       ],
+       "lines": [
+        "45% increased Fire Damage"
+       ],
+       "roll_fraction": 0.0,
+       "template": [
+        "(45-54)% increased Fire Damage"
+       ]
+      }
+     ]
+    }
+   ],
+   "supports": [
+    "Elemental Focus"
+   ],
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 50
+   }
+  },
+  {
+   "gem_id": null,
+   "name": "spark_bare",
+   "class": "Sorceress",
+   "level": 50,
+   "skill": "Spark",
+   "skill_level": 1,
+   "nodes": [],
+   "items": [],
+   "supports": [],
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 50
+   }
+  },
+  {
+   "gem_id": null,
+   "name": "spark_lightning_nodes",
+   "class": "Sorceress",
+   "level": 50,
+   "skill": "Spark",
+   "skill_level": 1,
+   "nodes": [
+    64352,
+    33292,
+    18822
+   ],
+   "items": [],
+   "supports": [],
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 50
+   }
+  },
+  {
+   "gem_id": null,
+   "name": "spark_added_lightning_amulet",
+   "class": "Sorceress",
+   "level": 50,
+   "skill": "Spark",
+   "skill_level": 1,
+   "nodes": [
+    29652
+   ],
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "base": "Runic Fork",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Runic Fork\nRunic Fork\nQuality: 0\nItem Level: 60\nImplicits: 0\nAdds 2 to 22 Lightning Damage to Spells\n16% increased Critical Spell Damage Bonus",
+     "mods": [
+      {
+       "id": "SpellAddedLightningDamage2",
+       "values": [
+        [
+         2,
+         22
+        ]
+       ],
+       "lines": [
+        "Adds 2 to 22 Lightning Damage to Spells"
+       ],
+       "roll_fraction": 1.0,
+       "template": [
+        "Adds (1-2) to (21-22) Lightning Damage to Spells"
+       ]
+      },
+      {
+       "id": "SpellCriticalStrikeMultiplier2",
+       "values": [
+        [
+         16
+        ]
+       ],
+       "lines": [
+        "16% increased Critical Spell Damage Bonus"
+       ],
+       "roll_fraction": 0.25,
+       "template": [
+        "(15-19)% increased Critical Spell Damage Bonus"
+       ]
+      }
+     ]
+    },
+    {
+     "slot": "Amulet",
+     "base": "Gold Amulet",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Amulet\nGold Amulet\nQuality: 0\nItem Level: 60\nImplicits: 0\n16% increased Lightning Damage",
+     "mods": [
+      {
+       "id": "LightningDamagePercent2",
+       "values": [
+        [
+         16
+        ]
+       ],
+       "lines": [
+        "16% increased Lightning Damage"
+       ],
+       "roll_fraction": 0.75,
+       "template": [
+        "(13-17)% increased Lightning Damage"
+       ]
+      }
+     ]
+    }
+   ],
+   "supports": [],
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 50
+   }
+  },
+  {
+   "gem_id": null,
+   "name": "spark_boss_default",
+   "class": "Sorceress",
+   "level": 50,
+   "skill": "Spark",
+   "skill_level": 1,
+   "nodes": [
+    55611,
+    63894
+   ],
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "base": "Runic Fork",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Runic Fork\nRunic Fork\nQuality: 0\nItem Level: 60\nImplicits: 0\n50% increased Spell Damage",
+     "mods": [
+      {
+       "id": "SpellDamageOnWeapon3",
+       "values": [
+        [
+         50
+        ]
+       ],
+       "lines": [
+        "50% increased Spell Damage"
+       ],
+       "roll_fraction": 0.5,
+       "template": [
+        "(45-54)% increased Spell Damage"
+       ]
+      }
+     ]
+    }
+   ],
+   "supports": [],
+   "config": {}
+  },
+  {
+   "gem_id": null,
+   "name": "arc_cold_fire_mix",
+   "class": "Sorceress",
+   "level": 50,
+   "skill": "Arc",
+   "skill_level": 1,
+   "nodes": [
+    9141,
+    25570
+   ],
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "base": "Runic Fork",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Runic Fork\nRunic Fork\nQuality: 0\nItem Level: 60\nImplicits: 0\n35% increased Spell Damage\n33% increased Critical Hit Chance for Spells",
+     "mods": [
+      {
+       "id": "SpellDamageOnWeapon2",
+       "values": [
+        [
+         35
+        ]
+       ],
+       "lines": [
+        "35% increased Spell Damage"
+       ],
+       "roll_fraction": 0.0,
+       "template": [
+        "(35-44)% increased Spell Damage"
+       ]
+      },
+      {
+       "id": "SpellCriticalStrikeChance1",
+       "values": [
+        [
+         33
+        ]
+       ],
+       "lines": [
+        "33% increased Critical Hit Chance for Spells"
+       ],
+       "roll_fraction": 1.0,
+       "template": [
+        "(27-33)% increased Critical Hit Chance for Spells"
+       ]
+      }
+     ]
+    }
+   ],
+   "supports": [],
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 50
+   }
+  },
+  {
+   "gem_id": null,
+   "name": "frostbolt_cold_nodes",
+   "class": "Sorceress",
+   "level": 50,
+   "skill": "Frostbolt",
+   "skill_level": 1,
+   "nodes": [
+    23455,
+    22713,
+    52429
+   ],
+   "items": [],
+   "supports": [],
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 50
+   }
+  },
+  {
+   "gem_id": null,
+   "name": "frostbolt_cold_flat_res_pen",
+   "class": "Sorceress",
+   "level": 50,
+   "skill": "Frostbolt",
+   "skill_level": 1,
+   "nodes": [
+    29652
+   ],
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "base": "Runic Fork",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Runic Fork\nRunic Fork\nQuality: 0\nItem Level: 60\nImplicits: 0\nAdds 8 to 16 Cold Damage to Spells\n42% increased Cold Damage",
+     "mods": [
+      {
+       "id": "SpellAddedColdDamage3",
+       "values": [
+        [
+         8,
+         16
+        ]
+       ],
+       "lines": [
+        "Adds 8 to 16 Cold Damage to Spells"
+       ],
+       "roll_fraction": 0.25,
+       "template": [
+        "Adds (8-10) to (16-18) Cold Damage to Spells"
+       ]
+      },
+      {
+       "id": "ColdDamagePrefixOnWeapon2",
+       "values": [
+        [
+         42
+        ]
+       ],
+       "lines": [
+        "42% increased Cold Damage"
+       ],
+       "roll_fraction": 0.75,
+       "template": [
+        "(35-44)% increased Cold Damage"
+       ]
+      }
+     ]
+    }
+   ],
+   "supports": [],
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 50,
+    "enemyColdResist": 40
+   }
+  },
+  {
+   "gem_id": null,
+   "name": "freezing_shards_nodes_weapon",
+   "class": "Sorceress",
+   "level": 50,
+   "skill": "Freezing Shards",
+   "skill_level": 1,
+   "nodes": [
+    22713,
+    63894
+   ],
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "base": "Runic Fork",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Runic Fork\nRunic Fork\nQuality: 0\nItem Level: 60\nImplicits: 0\n60% increased Spell Damage\n40% increased Critical Hit Chance for Spells",
+     "mods": [
+      {
+       "id": "SpellDamageOnWeapon4",
+       "values": [
+        [
+         60
+        ]
+       ],
+       "lines": [
+        "60% increased Spell Damage"
+       ],
+       "roll_fraction": 0.5,
+       "template": [
+        "(55-64)% increased Spell Damage"
+       ]
+      },
+      {
+       "id": "SpellCriticalStrikeChance3",
+       "values": [
+        [
+         40
+        ]
+       ],
+       "lines": [
+        "40% increased Critical Hit Chance for Spells"
+       ],
+       "roll_fraction": 0.0,
+       "template": [
+        "(40-46)% increased Critical Hit Chance for Spells"
+       ]
+      }
+     ]
+    }
+   ],
+   "supports": [],
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 50
+   }
+  },
+  {
+   "gem_id": null,
+   "name": "freezing_shards_controlled_destruction",
+   "class": "Witch",
+   "level": 50,
+   "skill": "Freezing Shards",
+   "skill_level": 1,
+   "nodes": [
+    23455
+   ],
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "base": "Runic Fork",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Runic Fork\nRunic Fork\nQuality: 0\nItem Level: 60\nImplicits: 0\nAdds 7 to 12 Cold Damage to Spells",
+     "mods": [
+      {
+       "id": "SpellAddedColdDamage2",
+       "values": [
+        [
+         7,
+         12
+        ]
+       ],
+       "lines": [
+        "Adds 7 to 12 Cold Damage to Spells"
+       ],
+       "roll_fraction": 1.0,
+       "template": [
+        "Adds (5-7) to (10-12) Cold Damage to Spells"
+       ]
+      }
+     ]
+    }
+   ],
+   "supports": [
+    "Controlled Destruction"
+   ],
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 50
+   }
+  },
+  {
+   "gem_id": null,
+   "name": "fireball_witch_ring_amulet",
+   "class": "Witch",
+   "level": 50,
+   "skill": "Fireball",
+   "skill_level": 1,
+   "nodes": [
+    63894
+   ],
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "base": "Runic Fork",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Runic Fork\nRunic Fork\nQuality: 0\nItem Level: 60\nImplicits: 0\n27% increased Fire Damage",
+     "mods": [
+      {
+       "id": "FireDamagePrefixOnWeapon1",
+       "values": [
+        [
+         27
+        ]
+       ],
+       "lines": [
+        "27% increased Fire Damage"
+       ],
+       "roll_fraction": 0.25,
+       "template": [
+        "(25-34)% increased Fire Damage"
+       ]
+      }
+     ]
+    },
+    {
+     "slot": "Ring 1",
+     "base": "Ring",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Ring\nRing\nQuality: 0\nItem Level: 60\nImplicits: 0\n12% increased Critical Hit Chance for Spells",
+     "mods": [
+      {
+       "id": "SpellCriticalStrikeChanceRing2",
+       "values": [
+        [
+         12
+        ]
+       ],
+       "lines": [
+        "12% increased Critical Hit Chance for Spells"
+       ],
+       "roll_fraction": 0.75,
+       "template": [
+        "(10-12)% increased Critical Hit Chance for Spells"
+       ]
+      }
+     ]
+    },
+    {
+     "slot": "Amulet",
+     "base": "Gold Amulet",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Amulet\nGold Amulet\nQuality: 0\nItem Level: 60\nImplicits: 0\n20% increased Fire Damage",
+     "mods": [
+      {
+       "id": "FireDamagePercent3",
+       "values": [
+        [
+         20
+        ]
+       ],
+       "lines": [
+        "20% increased Fire Damage"
+       ],
+       "roll_fraction": 0.5,
+       "template": [
+        "(18-22)% increased Fire Damage"
+       ]
+      }
+     ]
+    }
+   ],
+   "supports": [],
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 50
+   }
+  },
+  {
+   "gem_id": "Metadata/Items/Gems/SkillGemPlayerDefault1HMace",
+   "name": "mace_strike_phys_pct_quality20",
+   "class": "Warrior",
+   "level": 50,
+   "skill": "Mace Strike",
+   "skill_level": 1,
+   "nodes": [],
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "base": "Wooden Club",
+     "quality": 20,
+     "text": "Rarity: Rare\nParity Wooden Club\nWooden Club\nQuality: 20\nItem Level: 60\nImplicits: 0\n65% increased Physical Damage",
+     "mods": [
+      {
+       "id": "LocalIncreasedPhysicalDamagePercent3",
+       "values": [
+        [
+         65
+        ]
+       ],
+       "lines": [
+        "65% increased Physical Damage"
+       ],
+       "roll_fraction": 0.0,
+       "template": [
+        "(65-84)% increased Physical Damage"
+       ]
+      }
+     ]
+    }
+   ],
+   "supports": [],
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 50,
+    "enemyArmour": 0,
+    "enemyEvasion": 0
+   }
+  },
+  {
+   "gem_id": null,
+   "name": "bow_shot_phys_flat_quality20",
+   "class": "Ranger",
+   "level": 50,
+   "skill": "Bow Shot",
+   "skill_level": 1,
+   "nodes": [],
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "base": "Crude Bow",
+     "quality": 20,
+     "text": "Rarity: Rare\nParity Crude Bow\nCrude Bow\nQuality: 20\nItem Level: 60\nImplicits: 0\nAdds 6 to 11 Physical Damage",
+     "mods": [
+      {
+       "id": "LocalAddedPhysicalDamage2",
+       "values": [
+        [
+         6,
+         11
+        ]
+       ],
+       "lines": [
+        "Adds 6 to 11 Physical Damage"
+       ],
+       "roll_fraction": 1.0,
+       "template": [
+        "Adds (4-6) to (7-11) Physical Damage"
+       ]
+      }
+     ]
+    }
+   ],
+   "supports": [],
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 50,
+    "enemyArmour": 0,
+    "enemyEvasion": 0
+   }
+  }
+ ]
+}

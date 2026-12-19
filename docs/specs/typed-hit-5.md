@@ -79,6 +79,8 @@ scenarios (Lightning Arrow 80% physical to lightning: 10.4..20.8 gives 2.08..4.1
 
 ## PoB scenario findings (0.26.0)
 
+Dataset, runner and audit commands: `docs/evidence/P07/pob-scenarios-2e216b1/`.
+
 * `ice_shot_elemental_nodes`: conversion is right (80% physical to cold, physical 9.5..19 gives cold 7.6..15.2).
   PoB's 9..19 and 1..21 are the summed base x 1.24 (12% elemental plus 12% from node 34612, "increased damage
   with bows", `Damage` INC with the Bow weapon flag). The engine refuses `bow_damage_+%` (passive stat not modeled),
@@ -106,7 +108,7 @@ or part". `typed-hit/4` is unchanged. The audit compares every row's `area` with
 Conversions `catalog.skill_conversions/2` hash
 `15d773ddae09da0d4245ac9b430d3e4a21d4882236aa35e764badfc95dff2526`: 7643 level and part rows
 carry conversion or gain-as stats, 5402 of them convertible under typed-hit/5. Audit records
-digest `a12ee642954391e3d1932de870c99282c693598003c0b365123397f7f` (run with the allow list
+digest `a12ee642954391e3d1932de870c99282c693598003c0b365123397f7faecfba1` (run with the allow list
 below): 2079 converting rows recomputed independently from raw client tables. PoB 0.26.0
 (2e216b1) end-to-end: 23 of 39 exact; allowed: 7 Morning Star (client base newer than PoB),
 ice_shot_elemental_nodes (passive `bow_damage_+%` refused), 5 refused gear or passive mods

@@ -153,9 +153,11 @@ Speed folding is covered by the unit tests, not the audit. The real-data audit h
 run (no game install in this worktree); it is exercised on a synthetic world in
 `tests/unit/test_check_typed_v4.py`.
 
-## PoB end-to-end comparison (Steam 27491293)
+## PoB end-to-end comparison (Steam 27491293, historical)
 
-`runs/hit-excerpt/pob_hits.json`: 39 scenarios computed by the local PoB 0.23.1 engine
+Historical: the PoB 0.26.0 dataset in `docs/evidence/P07/pob-scenarios-2e216b1/` supersedes the 0.23.1 table below. Under typed-hit/4 it gives 21 of 39 exact; see that directory's README for the audit commands.
+
+The former `runs/hit-excerpt/pob_hits.json` (not committed): 39 scenarios computed by the local PoB 0.23.1 engine
 (class, level, skill, allocated nodes, crafted items, supports, enemy). Results:
 11 exact matches, 2 skipped (item quality 20, unmodeled), 4 refused, 22 allowed with
 verified causes. Hit chance is not independent here: base accuracy is back-solved from
