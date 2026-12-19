@@ -1,0 +1,6761 @@
+{
+ "pob": {
+  "results": [
+   {
+    "jewels": [],
+    "name": "pob/mace_strike_phys_pct/baseline",
+    "out": {
+     "AccuracyHitChance": 100,
+     "Armour": 0,
+     "AverageDamage": 29.925,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 5,
+     "CritMultiplier": 2,
+     "EnergyShield": 0,
+     "Evasion": 7,
+     "FireResistTotal": -50,
+     "HitChance": 100,
+     "Life": 699,
+     "LightningResistTotal": -50,
+     "Mana": 256,
+     "PreEffectiveCritChance": 5,
+     "Speed": 1.45,
+     "Spirit": 100,
+     "TotalDPS": 43.39125
+    },
+    "out_mainhand": {
+     "Accuracy": 336,
+     "AccuracyHitChance": 100,
+     "AverageDamage": 29.925,
+     "AverageHit": 29.925,
+     "CritChance": 5,
+     "CritEffect": 1.05,
+     "CritMultiplier": 2,
+     "HitChance": 100,
+     "PreEffectiveCritChance": 5,
+     "Speed": 1.45,
+     "TotalDPS": 43.39125
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/mace_strike_phys_pct/resolute_technique",
+    "out": {
+     "AccuracyHitChance": 100,
+     "Armour": 0,
+     "AverageDamage": 28.5,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 0,
+     "CritMultiplier": 0,
+     "EnergyShield": 0,
+     "Evasion": 7,
+     "FireResistTotal": -50,
+     "HitChance": 100,
+     "Life": 699,
+     "LightningResistTotal": -50,
+     "Mana": 256,
+     "PreEffectiveCritChance": 0,
+     "Speed": 1.45,
+     "Spirit": 100,
+     "TotalDPS": 41.325
+    },
+    "out_mainhand": {
+     "Accuracy": 672,
+     "AccuracyHitChance": 100,
+     "AverageDamage": 28.5,
+     "AverageHit": 28.5,
+     "CritChance": 0,
+     "CritEffect": 1,
+     "CritMultiplier": 0,
+     "HitChance": 100,
+     "PreEffectiveCritChance": 0,
+     "Speed": 1.45,
+     "TotalDPS": 41.325
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/mace_strike_phys_pct/keystone_iron_reflexes",
+    "out": {
+     "AccuracyHitChance": 100,
+     "Armour": 7,
+     "AverageDamage": 29.925,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 5,
+     "CritMultiplier": 2,
+     "EnergyShield": 0,
+     "Evasion": 0,
+     "FireResistTotal": -50,
+     "HitChance": 100,
+     "Life": 699,
+     "LightningResistTotal": -50,
+     "Mana": 256,
+     "PreEffectiveCritChance": 5,
+     "Speed": 1.45,
+     "Spirit": 100,
+     "TotalDPS": 43.39125
+    },
+    "out_mainhand": {
+     "Accuracy": 336,
+     "AccuracyHitChance": 100,
+     "AverageDamage": 29.925,
+     "AverageHit": 29.925,
+     "CritChance": 5,
+     "CritEffect": 1.05,
+     "CritMultiplier": 2,
+     "HitChance": 100,
+     "PreEffectiveCritChance": 5,
+     "Speed": 1.45,
+     "TotalDPS": 43.39125
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/mace_strike_phys_pct/keystone_avatar_of_fire",
+    "out": {
+     "AccuracyHitChance": 100,
+     "Armour": 0,
+     "AverageDamage": 22.575,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 5,
+     "CritMultiplier": 2,
+     "EnergyShield": 0,
+     "Evasion": 7,
+     "FireResistTotal": -50,
+     "HitChance": 100,
+     "Life": 699,
+     "LightningResistTotal": -50,
+     "Mana": 256,
+     "PreEffectiveCritChance": 5,
+     "Speed": 1.45,
+     "Spirit": 100,
+     "TotalDPS": 32.73375
+    },
+    "out_mainhand": {
+     "Accuracy": 336,
+     "AccuracyHitChance": 100,
+     "AverageDamage": 22.575,
+     "AverageHit": 22.575,
+     "CritChance": 5,
+     "CritEffect": 1.05,
+     "CritMultiplier": 2,
+     "HitChance": 100,
+     "PreEffectiveCritChance": 5,
+     "Speed": 1.45,
+     "TotalDPS": 32.73375
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/mace_strike_phys_pct/keystone_chaos_inoculation",
+    "out": {
+     "AccuracyHitChance": 100,
+     "Armour": 0,
+     "AverageDamage": 29.925,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 5,
+     "CritMultiplier": 2,
+     "EnergyShield": 0,
+     "Evasion": 7,
+     "FireResistTotal": -50,
+     "HitChance": 100,
+     "Life": 1,
+     "LightningResistTotal": -50,
+     "Mana": 256,
+     "PreEffectiveCritChance": 5,
+     "Speed": 1.45,
+     "Spirit": 100,
+     "TotalDPS": 43.39125
+    },
+    "out_mainhand": {
+     "Accuracy": 336,
+     "AccuracyHitChance": 100,
+     "AverageDamage": 29.925,
+     "AverageHit": 29.925,
+     "CritChance": 5,
+     "CritEffect": 1.05,
+     "CritMultiplier": 2,
+     "HitChance": 100,
+     "PreEffectiveCritChance": 5,
+     "Speed": 1.45,
+     "TotalDPS": 43.39125
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/mace_strike_phys_pct/keystone_fire_spells_become_chaos_spells",
+    "out": {
+     "AccuracyHitChance": 100,
+     "Armour": 0,
+     "AverageDamage": 29.925,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 5,
+     "CritMultiplier": 2,
+     "EnergyShield": 0,
+     "Evasion": 7,
+     "FireResistTotal": -50,
+     "HitChance": 100,
+     "Life": 699,
+     "LightningResistTotal": -50,
+     "Mana": 256,
+     "PreEffectiveCritChance": 5,
+     "Speed": 1.45,
+     "Spirit": 100,
+     "TotalDPS": 43.39125
+    },
+    "out_mainhand": {
+     "Accuracy": 336,
+     "AccuracyHitChance": 100,
+     "AverageDamage": 29.925,
+     "AverageHit": 29.925,
+     "CritChance": 5,
+     "CritEffect": 1.05,
+     "CritMultiplier": 2,
+     "HitChance": 100,
+     "PreEffectiveCritChance": 5,
+     "Speed": 1.45,
+     "TotalDPS": 43.39125
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/mace_strike_phys_pct/keystone_blood_magic",
+    "out": {
+     "AccuracyHitChance": 100,
+     "Armour": 0,
+     "AverageDamage": 29.925,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 5,
+     "CritMultiplier": 2,
+     "EnergyShield": 0,
+     "Evasion": 7,
+     "FireResistTotal": -50,
+     "HitChance": 100,
+     "Life": 699,
+     "LightningResistTotal": -50,
+     "Mana": 0,
+     "PreEffectiveCritChance": 5,
+     "Speed": 1.45,
+     "Spirit": 100,
+     "TotalDPS": 43.39125
+    },
+    "out_mainhand": {
+     "Accuracy": 336,
+     "AccuracyHitChance": 100,
+     "AverageDamage": 29.925,
+     "AverageHit": 29.925,
+     "CritChance": 5,
+     "CritEffect": 1.05,
+     "CritMultiplier": 2,
+     "HitChance": 100,
+     "PreEffectiveCritChance": 5,
+     "Speed": 1.45,
+     "TotalDPS": 43.39125
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/mace_strike_phys_pct/keystone_darkness",
+    "out": {
+     "AccuracyHitChance": 100,
+     "Armour": 0,
+     "AverageDamage": 29.925,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 5,
+     "CritMultiplier": 2,
+     "EnergyShield": 0,
+     "Evasion": 7,
+     "FireResistTotal": -50,
+     "HitChance": 100,
+     "Life": 699,
+     "LightningResistTotal": -50,
+     "Mana": 256,
+     "PreEffectiveCritChance": 5,
+     "Speed": 1.45,
+     "Spirit": 0,
+     "TotalDPS": 43.39125
+    },
+    "out_mainhand": {
+     "Accuracy": 336,
+     "AccuracyHitChance": 100,
+     "AverageDamage": 29.925,
+     "AverageHit": 29.925,
+     "CritChance": 5,
+     "CritEffect": 1.05,
+     "CritMultiplier": 2,
+     "HitChance": 100,
+     "PreEffectiveCritChance": 5,
+     "Speed": 1.45,
+     "TotalDPS": 43.39125
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/mace_strike_phys_pct/keystone_giants_blood",
+    "out": {
+     "AccuracyHitChance": 100,
+     "Armour": 0,
+     "AverageDamage": 29.925,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 5,
+     "CritMultiplier": 2,
+     "EnergyShield": 0,
+     "Evasion": 7,
+     "FireResistTotal": -50,
+     "HitChance": 100,
+     "Life": 684,
+     "LightningResistTotal": -50,
+     "Mana": 256,
+     "PreEffectiveCritChance": 5,
+     "Speed": 1.45,
+     "Spirit": 100,
+     "TotalDPS": 43.39125
+    },
+    "out_mainhand": {
+     "Accuracy": 336,
+     "AccuracyHitChance": 100,
+     "AverageDamage": 29.925,
+     "AverageHit": 29.925,
+     "CritChance": 5,
+     "CritEffect": 1.05,
+     "CritMultiplier": 2,
+     "HitChance": 100,
+     "PreEffectiveCritChance": 5,
+     "Speed": 1.45,
+     "TotalDPS": 43.39125
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/mace_strike_phys_pct/resolute_technique+keystone_iron_reflexes",
+    "out": {
+     "AccuracyHitChance": 100,
+     "Armour": 7,
+     "AverageDamage": 28.5,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 0,
+     "CritMultiplier": 0,
+     "EnergyShield": 0,
+     "Evasion": 0,
+     "FireResistTotal": -50,
+     "HitChance": 100,
+     "Life": 699,
+     "LightningResistTotal": -50,
+     "Mana": 256,
+     "PreEffectiveCritChance": 0,
+     "Speed": 1.45,
+     "Spirit": 100,
+     "TotalDPS": 41.325
+    },
+    "out_mainhand": {
+     "Accuracy": 672,
+     "AccuracyHitChance": 100,
+     "AverageDamage": 28.5,
+     "AverageHit": 28.5,
+     "CritChance": 0,
+     "CritEffect": 1,
+     "CritMultiplier": 0,
+     "HitChance": 100,
+     "PreEffectiveCritChance": 0,
+     "Speed": 1.45,
+     "TotalDPS": 41.325
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/mace_strike_phys_pct/keystone_chaos_inoculation+keystone_iron_reflexes",
+    "out": {
+     "AccuracyHitChance": 100,
+     "Armour": 7,
+     "AverageDamage": 29.925,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 5,
+     "CritMultiplier": 2,
+     "EnergyShield": 0,
+     "Evasion": 0,
+     "FireResistTotal": -50,
+     "HitChance": 100,
+     "Life": 1,
+     "LightningResistTotal": -50,
+     "Mana": 256,
+     "PreEffectiveCritChance": 5,
+     "Speed": 1.45,
+     "Spirit": 100,
+     "TotalDPS": 43.39125
+    },
+    "out_mainhand": {
+     "Accuracy": 336,
+     "AccuracyHitChance": 100,
+     "AverageDamage": 29.925,
+     "AverageHit": 29.925,
+     "CritChance": 5,
+     "CritEffect": 1.05,
+     "CritMultiplier": 2,
+     "HitChance": 100,
+     "PreEffectiveCritChance": 5,
+     "Speed": 1.45,
+     "TotalDPS": 43.39125
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/mace_strike_phys_pct/keystone_blood_magic+keystone_darkness",
+    "out": {
+     "AccuracyHitChance": 100,
+     "Armour": 0,
+     "AverageDamage": 29.925,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 5,
+     "CritMultiplier": 2,
+     "EnergyShield": 0,
+     "Evasion": 7,
+     "FireResistTotal": -50,
+     "HitChance": 100,
+     "Life": 699,
+     "LightningResistTotal": -50,
+     "Mana": 0,
+     "PreEffectiveCritChance": 5,
+     "Speed": 1.45,
+     "Spirit": 0,
+     "TotalDPS": 43.39125
+    },
+    "out_mainhand": {
+     "Accuracy": 336,
+     "AccuracyHitChance": 100,
+     "AverageDamage": 29.925,
+     "AverageHit": 29.925,
+     "CritChance": 5,
+     "CritEffect": 1.05,
+     "CritMultiplier": 2,
+     "HitChance": 100,
+     "PreEffectiveCritChance": 5,
+     "Speed": 1.45,
+     "TotalDPS": 43.39125
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/mace_strike_phys_pct+eva/baseline",
+    "out": {
+     "AccuracyHitChance": 53,
+     "Armour": 0,
+     "AverageDamage": 15.5052825,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 2.65,
+     "CritMultiplier": 2,
+     "EnergyShield": 0,
+     "Evasion": 7,
+     "FireResistTotal": -50,
+     "HitChance": 53,
+     "Life": 699,
+     "LightningResistTotal": -50,
+     "Mana": 256,
+     "PreEffectiveCritChance": 5,
+     "Speed": 1.45,
+     "Spirit": 100,
+     "TotalDPS": 22.482659625
+    },
+    "out_mainhand": {
+     "Accuracy": 336,
+     "AccuracyHitChance": 53,
+     "AverageDamage": 15.5052825,
+     "AverageHit": 29.25525,
+     "CritChance": 2.65,
+     "CritEffect": 1.0265,
+     "CritMultiplier": 2,
+     "HitChance": 53,
+     "PreEffectiveCritChance": 5,
+     "Speed": 1.45,
+     "TotalDPS": 22.482659625
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/mace_strike_phys_pct+eva/resolute_technique",
+    "out": {
+     "AccuracyHitChance": 75,
+     "Armour": 0,
+     "AverageDamage": 21.375,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 0,
+     "CritMultiplier": 0,
+     "EnergyShield": 0,
+     "Evasion": 7,
+     "FireResistTotal": -50,
+     "HitChance": 75,
+     "Life": 699,
+     "LightningResistTotal": -50,
+     "Mana": 256,
+     "PreEffectiveCritChance": 0,
+     "Speed": 1.45,
+     "Spirit": 100,
+     "TotalDPS": 30.99375
+    },
+    "out_mainhand": {
+     "Accuracy": 672,
+     "AccuracyHitChance": 75,
+     "AverageDamage": 21.375,
+     "AverageHit": 28.5,
+     "CritChance": 0,
+     "CritEffect": 1,
+     "CritMultiplier": 0,
+     "HitChance": 75,
+     "PreEffectiveCritChance": 0,
+     "Speed": 1.45,
+     "TotalDPS": 30.99375
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/mace_strike_phys_pct+eva/keystone_iron_reflexes",
+    "out": {
+     "AccuracyHitChance": 53,
+     "Armour": 7,
+     "AverageDamage": 15.5052825,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 2.65,
+     "CritMultiplier": 2,
+     "EnergyShield": 0,
+     "Evasion": 0,
+     "FireResistTotal": -50,
+     "HitChance": 53,
+     "Life": 699,
+     "LightningResistTotal": -50,
+     "Mana": 256,
+     "PreEffectiveCritChance": 5,
+     "Speed": 1.45,
+     "Spirit": 100,
+     "TotalDPS": 22.482659625
+    },
+    "out_mainhand": {
+     "Accuracy": 336,
+     "AccuracyHitChance": 53,
+     "AverageDamage": 15.5052825,
+     "AverageHit": 29.25525,
+     "CritChance": 2.65,
+     "CritEffect": 1.0265,
+     "CritMultiplier": 2,
+     "HitChance": 53,
+     "PreEffectiveCritChance": 5,
+     "Speed": 1.45,
+     "TotalDPS": 22.482659625
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/mace_strike_phys_pct+eva/keystone_avatar_of_fire",
+    "out": {
+     "AccuracyHitChance": 53,
+     "Armour": 0,
+     "AverageDamage": 11.6969675,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 2.65,
+     "CritMultiplier": 2,
+     "EnergyShield": 0,
+     "Evasion": 7,
+     "FireResistTotal": -50,
+     "HitChance": 53,
+     "Life": 699,
+     "LightningResistTotal": -50,
+     "Mana": 256,
+     "PreEffectiveCritChance": 5,
+     "Speed": 1.45,
+     "Spirit": 100,
+     "TotalDPS": 16.960602875
+    },
+    "out_mainhand": {
+     "Accuracy": 336,
+     "AccuracyHitChance": 53,
+     "AverageDamage": 11.6969675,
+     "AverageHit": 22.06975,
+     "CritChance": 2.65,
+     "CritEffect": 1.0265,
+     "CritMultiplier": 2,
+     "HitChance": 53,
+     "PreEffectiveCritChance": 5,
+     "Speed": 1.45,
+     "TotalDPS": 16.960602875
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/mace_strike_phys_pct+eva/keystone_chaos_inoculation",
+    "out": {
+     "AccuracyHitChance": 53,
+     "Armour": 0,
+     "AverageDamage": 15.5052825,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 2.65,
+     "CritMultiplier": 2,
+     "EnergyShield": 0,
+     "Evasion": 7,
+     "FireResistTotal": -50,
+     "HitChance": 53,
+     "Life": 1,
+     "LightningResistTotal": -50,
+     "Mana": 256,
+     "PreEffectiveCritChance": 5,
+     "Speed": 1.45,
+     "Spirit": 100,
+     "TotalDPS": 22.482659625
+    },
+    "out_mainhand": {
+     "Accuracy": 336,
+     "AccuracyHitChance": 53,
+     "AverageDamage": 15.5052825,
+     "AverageHit": 29.25525,
+     "CritChance": 2.65,
+     "CritEffect": 1.0265,
+     "CritMultiplier": 2,
+     "HitChance": 53,
+     "PreEffectiveCritChance": 5,
+     "Speed": 1.45,
+     "TotalDPS": 22.482659625
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/mace_strike_phys_pct+eva/keystone_fire_spells_become_chaos_spells",
+    "out": {
+     "AccuracyHitChance": 53,
+     "Armour": 0,
+     "AverageDamage": 15.5052825,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 2.65,
+     "CritMultiplier": 2,
+     "EnergyShield": 0,
+     "Evasion": 7,
+     "FireResistTotal": -50,
+     "HitChance": 53,
+     "Life": 699,
+     "LightningResistTotal": -50,
+     "Mana": 256,
+     "PreEffectiveCritChance": 5,
+     "Speed": 1.45,
+     "Spirit": 100,
+     "TotalDPS": 22.482659625
+    },
+    "out_mainhand": {
+     "Accuracy": 336,
+     "AccuracyHitChance": 53,
+     "AverageDamage": 15.5052825,
+     "AverageHit": 29.25525,
+     "CritChance": 2.65,
+     "CritEffect": 1.0265,
+     "CritMultiplier": 2,
+     "HitChance": 53,
+     "PreEffectiveCritChance": 5,
+     "Speed": 1.45,
+     "TotalDPS": 22.482659625
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/mace_strike_phys_pct+eva/keystone_blood_magic",
+    "out": {
+     "AccuracyHitChance": 53,
+     "Armour": 0,
+     "AverageDamage": 15.5052825,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 2.65,
+     "CritMultiplier": 2,
+     "EnergyShield": 0,
+     "Evasion": 7,
+     "FireResistTotal": -50,
+     "HitChance": 53,
+     "Life": 699,
+     "LightningResistTotal": -50,
+     "Mana": 0,
+     "PreEffectiveCritChance": 5,
+     "Speed": 1.45,
+     "Spirit": 100,
+     "TotalDPS": 22.482659625
+    },
+    "out_mainhand": {
+     "Accuracy": 336,
+     "AccuracyHitChance": 53,
+     "AverageDamage": 15.5052825,
+     "AverageHit": 29.25525,
+     "CritChance": 2.65,
+     "CritEffect": 1.0265,
+     "CritMultiplier": 2,
+     "HitChance": 53,
+     "PreEffectiveCritChance": 5,
+     "Speed": 1.45,
+     "TotalDPS": 22.482659625
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/mace_strike_phys_pct+eva/keystone_darkness",
+    "out": {
+     "AccuracyHitChance": 53,
+     "Armour": 0,
+     "AverageDamage": 15.5052825,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 2.65,
+     "CritMultiplier": 2,
+     "EnergyShield": 0,
+     "Evasion": 7,
+     "FireResistTotal": -50,
+     "HitChance": 53,
+     "Life": 699,
+     "LightningResistTotal": -50,
+     "Mana": 256,
+     "PreEffectiveCritChance": 5,
+     "Speed": 1.45,
+     "Spirit": 0,
+     "TotalDPS": 22.482659625
+    },
+    "out_mainhand": {
+     "Accuracy": 336,
+     "AccuracyHitChance": 53,
+     "AverageDamage": 15.5052825,
+     "AverageHit": 29.25525,
+     "CritChance": 2.65,
+     "CritEffect": 1.0265,
+     "CritMultiplier": 2,
+     "HitChance": 53,
+     "PreEffectiveCritChance": 5,
+     "Speed": 1.45,
+     "TotalDPS": 22.482659625
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/mace_strike_phys_pct+eva/keystone_giants_blood",
+    "out": {
+     "AccuracyHitChance": 53,
+     "Armour": 0,
+     "AverageDamage": 15.5052825,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 2.65,
+     "CritMultiplier": 2,
+     "EnergyShield": 0,
+     "Evasion": 7,
+     "FireResistTotal": -50,
+     "HitChance": 53,
+     "Life": 684,
+     "LightningResistTotal": -50,
+     "Mana": 256,
+     "PreEffectiveCritChance": 5,
+     "Speed": 1.45,
+     "Spirit": 100,
+     "TotalDPS": 22.482659625
+    },
+    "out_mainhand": {
+     "Accuracy": 336,
+     "AccuracyHitChance": 53,
+     "AverageDamage": 15.5052825,
+     "AverageHit": 29.25525,
+     "CritChance": 2.65,
+     "CritEffect": 1.0265,
+     "CritMultiplier": 2,
+     "HitChance": 53,
+     "PreEffectiveCritChance": 5,
+     "Speed": 1.45,
+     "TotalDPS": 22.482659625
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/mace_strike_phys_pct+eva/resolute_technique+keystone_iron_reflexes",
+    "out": {
+     "AccuracyHitChance": 75,
+     "Armour": 7,
+     "AverageDamage": 21.375,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 0,
+     "CritMultiplier": 0,
+     "EnergyShield": 0,
+     "Evasion": 0,
+     "FireResistTotal": -50,
+     "HitChance": 75,
+     "Life": 699,
+     "LightningResistTotal": -50,
+     "Mana": 256,
+     "PreEffectiveCritChance": 0,
+     "Speed": 1.45,
+     "Spirit": 100,
+     "TotalDPS": 30.99375
+    },
+    "out_mainhand": {
+     "Accuracy": 672,
+     "AccuracyHitChance": 75,
+     "AverageDamage": 21.375,
+     "AverageHit": 28.5,
+     "CritChance": 0,
+     "CritEffect": 1,
+     "CritMultiplier": 0,
+     "HitChance": 75,
+     "PreEffectiveCritChance": 0,
+     "Speed": 1.45,
+     "TotalDPS": 30.99375
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/mace_strike_phys_pct+eva/keystone_chaos_inoculation+keystone_iron_reflexes",
+    "out": {
+     "AccuracyHitChance": 53,
+     "Armour": 7,
+     "AverageDamage": 15.5052825,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 2.65,
+     "CritMultiplier": 2,
+     "EnergyShield": 0,
+     "Evasion": 0,
+     "FireResistTotal": -50,
+     "HitChance": 53,
+     "Life": 1,
+     "LightningResistTotal": -50,
+     "Mana": 256,
+     "PreEffectiveCritChance": 5,
+     "Speed": 1.45,
+     "Spirit": 100,
+     "TotalDPS": 22.482659625
+    },
+    "out_mainhand": {
+     "Accuracy": 336,
+     "AccuracyHitChance": 53,
+     "AverageDamage": 15.5052825,
+     "AverageHit": 29.25525,
+     "CritChance": 2.65,
+     "CritEffect": 1.0265,
+     "CritMultiplier": 2,
+     "HitChance": 53,
+     "PreEffectiveCritChance": 5,
+     "Speed": 1.45,
+     "TotalDPS": 22.482659625
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/mace_strike_phys_pct+eva/keystone_blood_magic+keystone_darkness",
+    "out": {
+     "AccuracyHitChance": 53,
+     "Armour": 0,
+     "AverageDamage": 15.5052825,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 2.65,
+     "CritMultiplier": 2,
+     "EnergyShield": 0,
+     "Evasion": 7,
+     "FireResistTotal": -50,
+     "HitChance": 53,
+     "Life": 699,
+     "LightningResistTotal": -50,
+     "Mana": 0,
+     "PreEffectiveCritChance": 5,
+     "Speed": 1.45,
+     "Spirit": 0,
+     "TotalDPS": 22.482659625
+    },
+    "out_mainhand": {
+     "Accuracy": 336,
+     "AccuracyHitChance": 53,
+     "AverageDamage": 15.5052825,
+     "AverageHit": 29.25525,
+     "CritChance": 2.65,
+     "CritEffect": 1.0265,
+     "CritMultiplier": 2,
+     "HitChance": 53,
+     "PreEffectiveCritChance": 5,
+     "Speed": 1.45,
+     "TotalDPS": 22.482659625
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/bow_shot_aspd_crit/baseline",
+    "out": {
+     "AccuracyHitChance": 92,
+     "Armour": 0,
+     "AverageDamage": 11.83848916,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 6.1272,
+     "CritMultiplier": 2,
+     "EnergyShield": 0,
+     "Evasion": 7,
+     "FireResistTotal": -50,
+     "HitChance": 92,
+     "Life": 683,
+     "LightningResistTotal": -50,
+     "Mana": 256,
+     "PreEffectiveCritChance": 6.66,
+     "Speed": 1.3392,
+     "Spirit": 100,
+     "TotalDPS": 15.854104683072
+    },
+    "out_mainhand": {
+     "Accuracy": 384,
+     "AccuracyHitChance": 92,
+     "AverageDamage": 11.83848916,
+     "AverageHit": 12.867923,
+     "CritChance": 6.1272,
+     "CritEffect": 1.061272,
+     "CritMultiplier": 2,
+     "HitChance": 92,
+     "PreEffectiveCritChance": 6.66,
+     "Speed": 1.3392,
+     "TotalDPS": 15.854104683072
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/bow_shot_aspd_crit/resolute_technique",
+    "out": {
+     "AccuracyHitChance": 100,
+     "Armour": 0,
+     "AverageDamage": 12.125,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 0,
+     "CritMultiplier": 0,
+     "EnergyShield": 0,
+     "Evasion": 7,
+     "FireResistTotal": -50,
+     "HitChance": 100,
+     "Life": 683,
+     "LightningResistTotal": -50,
+     "Mana": 256,
+     "PreEffectiveCritChance": 0,
+     "Speed": 1.3392,
+     "Spirit": 100,
+     "TotalDPS": 16.2378
+    },
+    "out_mainhand": {
+     "Accuracy": 768,
+     "AccuracyHitChance": 100,
+     "AverageDamage": 12.125,
+     "AverageHit": 12.125,
+     "CritChance": 0,
+     "CritEffect": 1,
+     "CritMultiplier": 0,
+     "HitChance": 100,
+     "PreEffectiveCritChance": 0,
+     "Speed": 1.3392,
+     "TotalDPS": 16.2378
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/bow_shot_aspd_crit/keystone_iron_reflexes",
+    "out": {
+     "AccuracyHitChance": 92,
+     "Armour": 7,
+     "AverageDamage": 11.83848916,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 6.1272,
+     "CritMultiplier": 2,
+     "EnergyShield": 0,
+     "Evasion": 0,
+     "FireResistTotal": -50,
+     "HitChance": 92,
+     "Life": 683,
+     "LightningResistTotal": -50,
+     "Mana": 256,
+     "PreEffectiveCritChance": 6.66,
+     "Speed": 1.3392,
+     "Spirit": 100,
+     "TotalDPS": 15.854104683072
+    },
+    "out_mainhand": {
+     "Accuracy": 384,
+     "AccuracyHitChance": 92,
+     "AverageDamage": 11.83848916,
+     "AverageHit": 12.867923,
+     "CritChance": 6.1272,
+     "CritEffect": 1.061272,
+     "CritMultiplier": 2,
+     "HitChance": 92,
+     "PreEffectiveCritChance": 6.66,
+     "Speed": 1.3392,
+     "TotalDPS": 15.854104683072
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/bow_shot_aspd_crit/keystone_avatar_of_fire",
+    "out": {
+     "AccuracyHitChance": 92,
+     "Armour": 0,
+     "AverageDamage": 35.63751376,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 6.1272,
+     "CritMultiplier": 2,
+     "EnergyShield": 0,
+     "Evasion": 7,
+     "FireResistTotal": -50,
+     "HitChance": 92,
+     "Life": 683,
+     "LightningResistTotal": -50,
+     "Mana": 256,
+     "PreEffectiveCritChance": 6.66,
+     "Speed": 1.3392,
+     "Spirit": 100,
+     "TotalDPS": 47.725758427392
+    },
+    "out_mainhand": {
+     "Accuracy": 384,
+     "AccuracyHitChance": 92,
+     "AverageDamage": 35.63751376,
+     "AverageHit": 38.736428,
+     "CritChance": 6.1272,
+     "CritEffect": 1.061272,
+     "CritMultiplier": 2,
+     "HitChance": 92,
+     "PreEffectiveCritChance": 6.66,
+     "Speed": 1.3392,
+     "TotalDPS": 47.725758427392
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/bow_shot_aspd_crit/keystone_chaos_inoculation",
+    "out": {
+     "AccuracyHitChance": 92,
+     "Armour": 0,
+     "AverageDamage": 11.83848916,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 6.1272,
+     "CritMultiplier": 2,
+     "EnergyShield": 0,
+     "Evasion": 7,
+     "FireResistTotal": -50,
+     "HitChance": 92,
+     "Life": 1,
+     "LightningResistTotal": -50,
+     "Mana": 256,
+     "PreEffectiveCritChance": 6.66,
+     "Speed": 1.3392,
+     "Spirit": 100,
+     "TotalDPS": 15.854104683072
+    },
+    "out_mainhand": {
+     "Accuracy": 384,
+     "AccuracyHitChance": 92,
+     "AverageDamage": 11.83848916,
+     "AverageHit": 12.867923,
+     "CritChance": 6.1272,
+     "CritEffect": 1.061272,
+     "CritMultiplier": 2,
+     "HitChance": 92,
+     "PreEffectiveCritChance": 6.66,
+     "Speed": 1.3392,
+     "TotalDPS": 15.854104683072
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/bow_shot_aspd_crit/keystone_fire_spells_become_chaos_spells",
+    "out": {
+     "AccuracyHitChance": 92,
+     "Armour": 0,
+     "AverageDamage": 11.83848916,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 6.1272,
+     "CritMultiplier": 2,
+     "EnergyShield": 0,
+     "Evasion": 7,
+     "FireResistTotal": -50,
+     "HitChance": 92,
+     "Life": 683,
+     "LightningResistTotal": -50,
+     "Mana": 256,
+     "PreEffectiveCritChance": 6.66,
+     "Speed": 1.3392,
+     "Spirit": 100,
+     "TotalDPS": 15.854104683072
+    },
+    "out_mainhand": {
+     "Accuracy": 384,
+     "AccuracyHitChance": 92,
+     "AverageDamage": 11.83848916,
+     "AverageHit": 12.867923,
+     "CritChance": 6.1272,
+     "CritEffect": 1.061272,
+     "CritMultiplier": 2,
+     "HitChance": 92,
+     "PreEffectiveCritChance": 6.66,
+     "Speed": 1.3392,
+     "TotalDPS": 15.854104683072
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/bow_shot_aspd_crit/keystone_blood_magic",
+    "out": {
+     "AccuracyHitChance": 92,
+     "Armour": 0,
+     "AverageDamage": 11.83848916,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 6.1272,
+     "CritMultiplier": 2,
+     "EnergyShield": 0,
+     "Evasion": 7,
+     "FireResistTotal": -50,
+     "HitChance": 92,
+     "Life": 683,
+     "LightningResistTotal": -50,
+     "Mana": 0,
+     "PreEffectiveCritChance": 6.66,
+     "Speed": 1.3392,
+     "Spirit": 100,
+     "TotalDPS": 15.854104683072
+    },
+    "out_mainhand": {
+     "Accuracy": 384,
+     "AccuracyHitChance": 92,
+     "AverageDamage": 11.83848916,
+     "AverageHit": 12.867923,
+     "CritChance": 6.1272,
+     "CritEffect": 1.061272,
+     "CritMultiplier": 2,
+     "HitChance": 92,
+     "PreEffectiveCritChance": 6.66,
+     "Speed": 1.3392,
+     "TotalDPS": 15.854104683072
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/bow_shot_aspd_crit/keystone_darkness",
+    "out": {
+     "AccuracyHitChance": 92,
+     "Armour": 0,
+     "AverageDamage": 11.83848916,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 6.1272,
+     "CritMultiplier": 2,
+     "EnergyShield": 0,
+     "Evasion": 7,
+     "FireResistTotal": -50,
+     "HitChance": 92,
+     "Life": 683,
+     "LightningResistTotal": -50,
+     "Mana": 256,
+     "PreEffectiveCritChance": 6.66,
+     "Speed": 1.3392,
+     "Spirit": 0,
+     "TotalDPS": 15.854104683072
+    },
+    "out_mainhand": {
+     "Accuracy": 384,
+     "AccuracyHitChance": 92,
+     "AverageDamage": 11.83848916,
+     "AverageHit": 12.867923,
+     "CritChance": 6.1272,
+     "CritEffect": 1.061272,
+     "CritMultiplier": 2,
+     "HitChance": 92,
+     "PreEffectiveCritChance": 6.66,
+     "Speed": 1.3392,
+     "TotalDPS": 15.854104683072
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/bow_shot_aspd_crit/keystone_giants_blood",
+    "out": {
+     "AccuracyHitChance": 92,
+     "Armour": 0,
+     "AverageDamage": 11.83848916,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 6.1272,
+     "CritMultiplier": 2,
+     "EnergyShield": 0,
+     "Evasion": 7,
+     "FireResistTotal": -50,
+     "HitChance": 92,
+     "Life": 675,
+     "LightningResistTotal": -50,
+     "Mana": 256,
+     "PreEffectiveCritChance": 6.66,
+     "Speed": 1.3392,
+     "Spirit": 100,
+     "TotalDPS": 15.854104683072
+    },
+    "out_mainhand": {
+     "Accuracy": 384,
+     "AccuracyHitChance": 92,
+     "AverageDamage": 11.83848916,
+     "AverageHit": 12.867923,
+     "CritChance": 6.1272,
+     "CritEffect": 1.061272,
+     "CritMultiplier": 2,
+     "HitChance": 92,
+     "PreEffectiveCritChance": 6.66,
+     "Speed": 1.3392,
+     "TotalDPS": 15.854104683072
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/bow_shot_aspd_crit/resolute_technique+keystone_iron_reflexes",
+    "out": {
+     "AccuracyHitChance": 100,
+     "Armour": 7,
+     "AverageDamage": 12.125,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 0,
+     "CritMultiplier": 0,
+     "EnergyShield": 0,
+     "Evasion": 0,
+     "FireResistTotal": -50,
+     "HitChance": 100,
+     "Life": 683,
+     "LightningResistTotal": -50,
+     "Mana": 256,
+     "PreEffectiveCritChance": 0,
+     "Speed": 1.3392,
+     "Spirit": 100,
+     "TotalDPS": 16.2378
+    },
+    "out_mainhand": {
+     "Accuracy": 768,
+     "AccuracyHitChance": 100,
+     "AverageDamage": 12.125,
+     "AverageHit": 12.125,
+     "CritChance": 0,
+     "CritEffect": 1,
+     "CritMultiplier": 0,
+     "HitChance": 100,
+     "PreEffectiveCritChance": 0,
+     "Speed": 1.3392,
+     "TotalDPS": 16.2378
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/bow_shot_aspd_crit/keystone_chaos_inoculation+keystone_iron_reflexes",
+    "out": {
+     "AccuracyHitChance": 92,
+     "Armour": 7,
+     "AverageDamage": 11.83848916,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 6.1272,
+     "CritMultiplier": 2,
+     "EnergyShield": 0,
+     "Evasion": 0,
+     "FireResistTotal": -50,
+     "HitChance": 92,
+     "Life": 1,
+     "LightningResistTotal": -50,
+     "Mana": 256,
+     "PreEffectiveCritChance": 6.66,
+     "Speed": 1.3392,
+     "Spirit": 100,
+     "TotalDPS": 15.854104683072
+    },
+    "out_mainhand": {
+     "Accuracy": 384,
+     "AccuracyHitChance": 92,
+     "AverageDamage": 11.83848916,
+     "AverageHit": 12.867923,
+     "CritChance": 6.1272,
+     "CritEffect": 1.061272,
+     "CritMultiplier": 2,
+     "HitChance": 92,
+     "PreEffectiveCritChance": 6.66,
+     "Speed": 1.3392,
+     "TotalDPS": 15.854104683072
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/bow_shot_aspd_crit/keystone_blood_magic+keystone_darkness",
+    "out": {
+     "AccuracyHitChance": 92,
+     "Armour": 0,
+     "AverageDamage": 11.83848916,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 6.1272,
+     "CritMultiplier": 2,
+     "EnergyShield": 0,
+     "Evasion": 7,
+     "FireResistTotal": -50,
+     "HitChance": 92,
+     "Life": 683,
+     "LightningResistTotal": -50,
+     "Mana": 0,
+     "PreEffectiveCritChance": 6.66,
+     "Speed": 1.3392,
+     "Spirit": 0,
+     "TotalDPS": 15.854104683072
+    },
+    "out_mainhand": {
+     "Accuracy": 384,
+     "AccuracyHitChance": 92,
+     "AverageDamage": 11.83848916,
+     "AverageHit": 12.867923,
+     "CritChance": 6.1272,
+     "CritEffect": 1.061272,
+     "CritMultiplier": 2,
+     "HitChance": 92,
+     "PreEffectiveCritChance": 6.66,
+     "Speed": 1.3392,
+     "TotalDPS": 15.854104683072
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/bow_shot_aspd_crit+eva/baseline",
+    "out": {
+     "AccuracyHitChance": 58,
+     "Armour": 0,
+     "AverageDamage": 7.30415141,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 3.8628,
+     "CritMultiplier": 2,
+     "EnergyShield": 0,
+     "Evasion": 7,
+     "FireResistTotal": -50,
+     "HitChance": 58,
+     "Life": 683,
+     "LightningResistTotal": -50,
+     "Mana": 256,
+     "PreEffectiveCritChance": 6.66,
+     "Speed": 1.3392,
+     "Spirit": 100,
+     "TotalDPS": 9.781719568272
+    },
+    "out_mainhand": {
+     "Accuracy": 384,
+     "AccuracyHitChance": 58,
+     "AverageDamage": 7.30415141,
+     "AverageHit": 12.5933645,
+     "CritChance": 3.8628,
+     "CritEffect": 1.038628,
+     "CritMultiplier": 2,
+     "HitChance": 58,
+     "PreEffectiveCritChance": 6.66,
+     "Speed": 1.3392,
+     "TotalDPS": 9.781719568272
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/bow_shot_aspd_crit+eva/resolute_technique",
+    "out": {
+     "AccuracyHitChance": 79,
+     "Armour": 0,
+     "AverageDamage": 9.57875,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 0,
+     "CritMultiplier": 0,
+     "EnergyShield": 0,
+     "Evasion": 7,
+     "FireResistTotal": -50,
+     "HitChance": 79,
+     "Life": 683,
+     "LightningResistTotal": -50,
+     "Mana": 256,
+     "PreEffectiveCritChance": 0,
+     "Speed": 1.3392,
+     "Spirit": 100,
+     "TotalDPS": 12.827862
+    },
+    "out_mainhand": {
+     "Accuracy": 768,
+     "AccuracyHitChance": 79,
+     "AverageDamage": 9.57875,
+     "AverageHit": 12.125,
+     "CritChance": 0,
+     "CritEffect": 1,
+     "CritMultiplier": 0,
+     "HitChance": 79,
+     "PreEffectiveCritChance": 0,
+     "Speed": 1.3392,
+     "TotalDPS": 12.827862
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/bow_shot_aspd_crit+eva/keystone_iron_reflexes",
+    "out": {
+     "AccuracyHitChance": 58,
+     "Armour": 7,
+     "AverageDamage": 7.30415141,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 3.8628,
+     "CritMultiplier": 2,
+     "EnergyShield": 0,
+     "Evasion": 0,
+     "FireResistTotal": -50,
+     "HitChance": 58,
+     "Life": 683,
+     "LightningResistTotal": -50,
+     "Mana": 256,
+     "PreEffectiveCritChance": 6.66,
+     "Speed": 1.3392,
+     "Spirit": 100,
+     "TotalDPS": 9.781719568272
+    },
+    "out_mainhand": {
+     "Accuracy": 384,
+     "AccuracyHitChance": 58,
+     "AverageDamage": 7.30415141,
+     "AverageHit": 12.5933645,
+     "CritChance": 3.8628,
+     "CritEffect": 1.038628,
+     "CritMultiplier": 2,
+     "HitChance": 58,
+     "PreEffectiveCritChance": 6.66,
+     "Speed": 1.3392,
+     "TotalDPS": 9.781719568272
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/bow_shot_aspd_crit+eva/keystone_avatar_of_fire",
+    "out": {
+     "AccuracyHitChance": 58,
+     "Armour": 0,
+     "AverageDamage": 21.98775476,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 3.8628,
+     "CritMultiplier": 2,
+     "EnergyShield": 0,
+     "Evasion": 7,
+     "FireResistTotal": -50,
+     "HitChance": 58,
+     "Life": 683,
+     "LightningResistTotal": -50,
+     "Mana": 256,
+     "PreEffectiveCritChance": 6.66,
+     "Speed": 1.3392,
+     "Spirit": 100,
+     "TotalDPS": 29.446001174592
+    },
+    "out_mainhand": {
+     "Accuracy": 384,
+     "AccuracyHitChance": 58,
+     "AverageDamage": 21.98775476,
+     "AverageHit": 37.909922,
+     "CritChance": 3.8628,
+     "CritEffect": 1.038628,
+     "CritMultiplier": 2,
+     "HitChance": 58,
+     "PreEffectiveCritChance": 6.66,
+     "Speed": 1.3392,
+     "TotalDPS": 29.446001174592
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/bow_shot_aspd_crit+eva/keystone_chaos_inoculation",
+    "out": {
+     "AccuracyHitChance": 58,
+     "Armour": 0,
+     "AverageDamage": 7.30415141,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 3.8628,
+     "CritMultiplier": 2,
+     "EnergyShield": 0,
+     "Evasion": 7,
+     "FireResistTotal": -50,
+     "HitChance": 58,
+     "Life": 1,
+     "LightningResistTotal": -50,
+     "Mana": 256,
+     "PreEffectiveCritChance": 6.66,
+     "Speed": 1.3392,
+     "Spirit": 100,
+     "TotalDPS": 9.781719568272
+    },
+    "out_mainhand": {
+     "Accuracy": 384,
+     "AccuracyHitChance": 58,
+     "AverageDamage": 7.30415141,
+     "AverageHit": 12.5933645,
+     "CritChance": 3.8628,
+     "CritEffect": 1.038628,
+     "CritMultiplier": 2,
+     "HitChance": 58,
+     "PreEffectiveCritChance": 6.66,
+     "Speed": 1.3392,
+     "TotalDPS": 9.781719568272
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/bow_shot_aspd_crit+eva/keystone_fire_spells_become_chaos_spells",
+    "out": {
+     "AccuracyHitChance": 58,
+     "Armour": 0,
+     "AverageDamage": 7.30415141,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 3.8628,
+     "CritMultiplier": 2,
+     "EnergyShield": 0,
+     "Evasion": 7,
+     "FireResistTotal": -50,
+     "HitChance": 58,
+     "Life": 683,
+     "LightningResistTotal": -50,
+     "Mana": 256,
+     "PreEffectiveCritChance": 6.66,
+     "Speed": 1.3392,
+     "Spirit": 100,
+     "TotalDPS": 9.781719568272
+    },
+    "out_mainhand": {
+     "Accuracy": 384,
+     "AccuracyHitChance": 58,
+     "AverageDamage": 7.30415141,
+     "AverageHit": 12.5933645,
+     "CritChance": 3.8628,
+     "CritEffect": 1.038628,
+     "CritMultiplier": 2,
+     "HitChance": 58,
+     "PreEffectiveCritChance": 6.66,
+     "Speed": 1.3392,
+     "TotalDPS": 9.781719568272
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/bow_shot_aspd_crit+eva/keystone_blood_magic",
+    "out": {
+     "AccuracyHitChance": 58,
+     "Armour": 0,
+     "AverageDamage": 7.30415141,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 3.8628,
+     "CritMultiplier": 2,
+     "EnergyShield": 0,
+     "Evasion": 7,
+     "FireResistTotal": -50,
+     "HitChance": 58,
+     "Life": 683,
+     "LightningResistTotal": -50,
+     "Mana": 0,
+     "PreEffectiveCritChance": 6.66,
+     "Speed": 1.3392,
+     "Spirit": 100,
+     "TotalDPS": 9.781719568272
+    },
+    "out_mainhand": {
+     "Accuracy": 384,
+     "AccuracyHitChance": 58,
+     "AverageDamage": 7.30415141,
+     "AverageHit": 12.5933645,
+     "CritChance": 3.8628,
+     "CritEffect": 1.038628,
+     "CritMultiplier": 2,
+     "HitChance": 58,
+     "PreEffectiveCritChance": 6.66,
+     "Speed": 1.3392,
+     "TotalDPS": 9.781719568272
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/bow_shot_aspd_crit+eva/keystone_darkness",
+    "out": {
+     "AccuracyHitChance": 58,
+     "Armour": 0,
+     "AverageDamage": 7.30415141,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 3.8628,
+     "CritMultiplier": 2,
+     "EnergyShield": 0,
+     "Evasion": 7,
+     "FireResistTotal": -50,
+     "HitChance": 58,
+     "Life": 683,
+     "LightningResistTotal": -50,
+     "Mana": 256,
+     "PreEffectiveCritChance": 6.66,
+     "Speed": 1.3392,
+     "Spirit": 0,
+     "TotalDPS": 9.781719568272
+    },
+    "out_mainhand": {
+     "Accuracy": 384,
+     "AccuracyHitChance": 58,
+     "AverageDamage": 7.30415141,
+     "AverageHit": 12.5933645,
+     "CritChance": 3.8628,
+     "CritEffect": 1.038628,
+     "CritMultiplier": 2,
+     "HitChance": 58,
+     "PreEffectiveCritChance": 6.66,
+     "Speed": 1.3392,
+     "TotalDPS": 9.781719568272
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/bow_shot_aspd_crit+eva/keystone_giants_blood",
+    "out": {
+     "AccuracyHitChance": 58,
+     "Armour": 0,
+     "AverageDamage": 7.30415141,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 3.8628,
+     "CritMultiplier": 2,
+     "EnergyShield": 0,
+     "Evasion": 7,
+     "FireResistTotal": -50,
+     "HitChance": 58,
+     "Life": 675,
+     "LightningResistTotal": -50,
+     "Mana": 256,
+     "PreEffectiveCritChance": 6.66,
+     "Speed": 1.3392,
+     "Spirit": 100,
+     "TotalDPS": 9.781719568272
+    },
+    "out_mainhand": {
+     "Accuracy": 384,
+     "AccuracyHitChance": 58,
+     "AverageDamage": 7.30415141,
+     "AverageHit": 12.5933645,
+     "CritChance": 3.8628,
+     "CritEffect": 1.038628,
+     "CritMultiplier": 2,
+     "HitChance": 58,
+     "PreEffectiveCritChance": 6.66,
+     "Speed": 1.3392,
+     "TotalDPS": 9.781719568272
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/bow_shot_aspd_crit+eva/resolute_technique+keystone_iron_reflexes",
+    "out": {
+     "AccuracyHitChance": 79,
+     "Armour": 7,
+     "AverageDamage": 9.57875,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 0,
+     "CritMultiplier": 0,
+     "EnergyShield": 0,
+     "Evasion": 0,
+     "FireResistTotal": -50,
+     "HitChance": 79,
+     "Life": 683,
+     "LightningResistTotal": -50,
+     "Mana": 256,
+     "PreEffectiveCritChance": 0,
+     "Speed": 1.3392,
+     "Spirit": 100,
+     "TotalDPS": 12.827862
+    },
+    "out_mainhand": {
+     "Accuracy": 768,
+     "AccuracyHitChance": 79,
+     "AverageDamage": 9.57875,
+     "AverageHit": 12.125,
+     "CritChance": 0,
+     "CritEffect": 1,
+     "CritMultiplier": 0,
+     "HitChance": 79,
+     "PreEffectiveCritChance": 0,
+     "Speed": 1.3392,
+     "TotalDPS": 12.827862
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/bow_shot_aspd_crit+eva/keystone_chaos_inoculation+keystone_iron_reflexes",
+    "out": {
+     "AccuracyHitChance": 58,
+     "Armour": 7,
+     "AverageDamage": 7.30415141,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 3.8628,
+     "CritMultiplier": 2,
+     "EnergyShield": 0,
+     "Evasion": 0,
+     "FireResistTotal": -50,
+     "HitChance": 58,
+     "Life": 1,
+     "LightningResistTotal": -50,
+     "Mana": 256,
+     "PreEffectiveCritChance": 6.66,
+     "Speed": 1.3392,
+     "Spirit": 100,
+     "TotalDPS": 9.781719568272
+    },
+    "out_mainhand": {
+     "Accuracy": 384,
+     "AccuracyHitChance": 58,
+     "AverageDamage": 7.30415141,
+     "AverageHit": 12.5933645,
+     "CritChance": 3.8628,
+     "CritEffect": 1.038628,
+     "CritMultiplier": 2,
+     "HitChance": 58,
+     "PreEffectiveCritChance": 6.66,
+     "Speed": 1.3392,
+     "TotalDPS": 9.781719568272
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/bow_shot_aspd_crit+eva/keystone_blood_magic+keystone_darkness",
+    "out": {
+     "AccuracyHitChance": 58,
+     "Armour": 0,
+     "AverageDamage": 7.30415141,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 3.8628,
+     "CritMultiplier": 2,
+     "EnergyShield": 0,
+     "Evasion": 7,
+     "FireResistTotal": -50,
+     "HitChance": 58,
+     "Life": 683,
+     "LightningResistTotal": -50,
+     "Mana": 0,
+     "PreEffectiveCritChance": 6.66,
+     "Speed": 1.3392,
+     "Spirit": 0,
+     "TotalDPS": 9.781719568272
+    },
+    "out_mainhand": {
+     "Accuracy": 384,
+     "AccuracyHitChance": 58,
+     "AverageDamage": 7.30415141,
+     "AverageHit": 12.5933645,
+     "CritChance": 3.8628,
+     "CritEffect": 1.038628,
+     "CritMultiplier": 2,
+     "HitChance": 58,
+     "PreEffectiveCritChance": 6.66,
+     "Speed": 1.3392,
+     "TotalDPS": 9.781719568272
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/fireball_fire_nodes/baseline",
+    "out": {
+     "Accuracy": 336,
+     "AccuracyHitChance": 100,
+     "Armour": 0,
+     "AverageDamage": 14.445,
+     "AverageHit": 14.445,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 7,
+     "CritEffect": 1.07,
+     "CritMultiplier": 2,
+     "EnergyShield": 0,
+     "Evasion": 7,
+     "FireResistTotal": -50,
+     "HitChance": 100,
+     "Life": 683,
+     "LightningResistTotal": -50,
+     "Mana": 273,
+     "PreEffectiveCritChance": 7,
+     "Speed": 0.83333333333333,
+     "Spirit": 100,
+     "TotalDPS": 12.0375
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/fireball_fire_nodes/resolute_technique",
+    "out": {
+     "Accuracy": 672,
+     "AccuracyHitChance": 100,
+     "Armour": 0,
+     "AverageDamage": 13.5,
+     "AverageHit": 13.5,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 0,
+     "CritEffect": 1,
+     "CritMultiplier": 0,
+     "EnergyShield": 0,
+     "Evasion": 7,
+     "FireResistTotal": -50,
+     "HitChance": 100,
+     "Life": 683,
+     "LightningResistTotal": -50,
+     "Mana": 273,
+     "PreEffectiveCritChance": 0,
+     "Speed": 0.83333333333333,
+     "Spirit": 100,
+     "TotalDPS": 11.25
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/fireball_fire_nodes/keystone_iron_reflexes",
+    "out": {
+     "Accuracy": 336,
+     "AccuracyHitChance": 100,
+     "Armour": 7,
+     "AverageDamage": 14.445,
+     "AverageHit": 14.445,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 7,
+     "CritEffect": 1.07,
+     "CritMultiplier": 2,
+     "EnergyShield": 0,
+     "Evasion": 0,
+     "FireResistTotal": -50,
+     "HitChance": 100,
+     "Life": 683,
+     "LightningResistTotal": -50,
+     "Mana": 273,
+     "PreEffectiveCritChance": 7,
+     "Speed": 0.83333333333333,
+     "Spirit": 100,
+     "TotalDPS": 12.0375
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/fireball_fire_nodes/keystone_avatar_of_fire",
+    "out": {
+     "Accuracy": 336,
+     "AccuracyHitChance": 100,
+     "Armour": 0,
+     "AverageDamage": 14.445,
+     "AverageHit": 14.445,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 7,
+     "CritEffect": 1.07,
+     "CritMultiplier": 2,
+     "EnergyShield": 0,
+     "Evasion": 7,
+     "FireResistTotal": -50,
+     "HitChance": 100,
+     "Life": 683,
+     "LightningResistTotal": -50,
+     "Mana": 273,
+     "PreEffectiveCritChance": 7,
+     "Speed": 0.83333333333333,
+     "Spirit": 100,
+     "TotalDPS": 12.0375
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/fireball_fire_nodes/keystone_chaos_inoculation",
+    "out": {
+     "Accuracy": 336,
+     "AccuracyHitChance": 100,
+     "Armour": 0,
+     "AverageDamage": 14.445,
+     "AverageHit": 14.445,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 7,
+     "CritEffect": 1.07,
+     "CritMultiplier": 2,
+     "EnergyShield": 0,
+     "Evasion": 7,
+     "FireResistTotal": -50,
+     "HitChance": 100,
+     "Life": 1,
+     "LightningResistTotal": -50,
+     "Mana": 273,
+     "PreEffectiveCritChance": 7,
+     "Speed": 0.83333333333333,
+     "Spirit": 100,
+     "TotalDPS": 12.0375
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/fireball_fire_nodes/keystone_fire_spells_become_chaos_spells",
+    "out": {
+     "Accuracy": 336,
+     "AccuracyHitChance": 100,
+     "Armour": 0,
+     "AverageDamage": 11.77,
+     "AverageHit": 11.77,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 7,
+     "CritEffect": 1.07,
+     "CritMultiplier": 2,
+     "EnergyShield": 0,
+     "Evasion": 7,
+     "FireResistTotal": -50,
+     "HitChance": 100,
+     "Life": 683,
+     "LightningResistTotal": -50,
+     "Mana": 273,
+     "PreEffectiveCritChance": 7,
+     "Speed": 0.83333333333333,
+     "Spirit": 100,
+     "TotalDPS": 9.8083333333333
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/fireball_fire_nodes/keystone_blood_magic",
+    "out": {
+     "Accuracy": 336,
+     "AccuracyHitChance": 100,
+     "Armour": 0,
+     "AverageDamage": 14.445,
+     "AverageHit": 14.445,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 7,
+     "CritEffect": 1.07,
+     "CritMultiplier": 2,
+     "EnergyShield": 0,
+     "Evasion": 7,
+     "FireResistTotal": -50,
+     "HitChance": 100,
+     "Life": 683,
+     "LightningResistTotal": -50,
+     "Mana": 0,
+     "PreEffectiveCritChance": 7,
+     "Speed": 0.83333333333333,
+     "Spirit": 100,
+     "TotalDPS": 12.0375
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/fireball_fire_nodes/keystone_darkness",
+    "out": {
+     "Accuracy": 336,
+     "AccuracyHitChance": 100,
+     "Armour": 0,
+     "AverageDamage": 14.445,
+     "AverageHit": 14.445,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 7,
+     "CritEffect": 1.07,
+     "CritMultiplier": 2,
+     "EnergyShield": 0,
+     "Evasion": 7,
+     "FireResistTotal": -50,
+     "HitChance": 100,
+     "Life": 683,
+     "LightningResistTotal": -50,
+     "Mana": 273,
+     "PreEffectiveCritChance": 7,
+     "Speed": 0.83333333333333,
+     "Spirit": 0,
+     "TotalDPS": 12.0375
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/fireball_fire_nodes/keystone_giants_blood",
+    "out": {
+     "Accuracy": 336,
+     "AccuracyHitChance": 100,
+     "Armour": 0,
+     "AverageDamage": 14.445,
+     "AverageHit": 14.445,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 7,
+     "CritEffect": 1.07,
+     "CritMultiplier": 2,
+     "EnergyShield": 0,
+     "Evasion": 7,
+     "FireResistTotal": -50,
+     "HitChance": 100,
+     "Life": 675,
+     "LightningResistTotal": -50,
+     "Mana": 273,
+     "PreEffectiveCritChance": 7,
+     "Speed": 0.83333333333333,
+     "Spirit": 100,
+     "TotalDPS": 12.0375
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/fireball_fire_nodes/resolute_technique+keystone_iron_reflexes",
+    "out": {
+     "Accuracy": 672,
+     "AccuracyHitChance": 100,
+     "Armour": 7,
+     "AverageDamage": 13.5,
+     "AverageHit": 13.5,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 0,
+     "CritEffect": 1,
+     "CritMultiplier": 0,
+     "EnergyShield": 0,
+     "Evasion": 0,
+     "FireResistTotal": -50,
+     "HitChance": 100,
+     "Life": 683,
+     "LightningResistTotal": -50,
+     "Mana": 273,
+     "PreEffectiveCritChance": 0,
+     "Speed": 0.83333333333333,
+     "Spirit": 100,
+     "TotalDPS": 11.25
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/fireball_fire_nodes/keystone_chaos_inoculation+keystone_iron_reflexes",
+    "out": {
+     "Accuracy": 336,
+     "AccuracyHitChance": 100,
+     "Armour": 7,
+     "AverageDamage": 14.445,
+     "AverageHit": 14.445,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 7,
+     "CritEffect": 1.07,
+     "CritMultiplier": 2,
+     "EnergyShield": 0,
+     "Evasion": 0,
+     "FireResistTotal": -50,
+     "HitChance": 100,
+     "Life": 1,
+     "LightningResistTotal": -50,
+     "Mana": 273,
+     "PreEffectiveCritChance": 7,
+     "Speed": 0.83333333333333,
+     "Spirit": 100,
+     "TotalDPS": 12.0375
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/fireball_fire_nodes/keystone_blood_magic+keystone_darkness",
+    "out": {
+     "Accuracy": 336,
+     "AccuracyHitChance": 100,
+     "Armour": 0,
+     "AverageDamage": 14.445,
+     "AverageHit": 14.445,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 7,
+     "CritEffect": 1.07,
+     "CritMultiplier": 2,
+     "EnergyShield": 0,
+     "Evasion": 7,
+     "FireResistTotal": -50,
+     "HitChance": 100,
+     "Life": 683,
+     "LightningResistTotal": -50,
+     "Mana": 0,
+     "PreEffectiveCritChance": 7,
+     "Speed": 0.83333333333333,
+     "Spirit": 0,
+     "TotalDPS": 12.0375
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/firebolt_crit_nodes/baseline",
+    "out": {
+     "Accuracy": 336,
+     "AccuracyHitChance": 100,
+     "Armour": 0,
+     "AverageDamage": 12.52812,
+     "AverageHit": 12.52812,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 12.08,
+     "CritEffect": 1.13892,
+     "CritMultiplier": 2.15,
+     "EnergyShield": 0,
+     "Evasion": 7,
+     "FireResistTotal": -50,
+     "HitChance": 100,
+     "Life": 683,
+     "LightningResistTotal": -50,
+     "Mana": 273,
+     "PreEffectiveCritChance": 12.08,
+     "Speed": 1.1111111111111,
+     "Spirit": 100,
+     "TotalDPS": 13.920133333333
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/firebolt_crit_nodes/resolute_technique",
+    "out": {
+     "Accuracy": 672,
+     "AccuracyHitChance": 100,
+     "Armour": 0,
+     "AverageDamage": 11,
+     "AverageHit": 11,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 0,
+     "CritEffect": 1,
+     "CritMultiplier": 0,
+     "EnergyShield": 0,
+     "Evasion": 7,
+     "FireResistTotal": -50,
+     "HitChance": 100,
+     "Life": 683,
+     "LightningResistTotal": -50,
+     "Mana": 273,
+     "PreEffectiveCritChance": 0,
+     "Speed": 1.1111111111111,
+     "Spirit": 100,
+     "TotalDPS": 12.222222222222
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/firebolt_crit_nodes/keystone_iron_reflexes",
+    "out": {
+     "Accuracy": 336,
+     "AccuracyHitChance": 100,
+     "Armour": 7,
+     "AverageDamage": 12.52812,
+     "AverageHit": 12.52812,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 12.08,
+     "CritEffect": 1.13892,
+     "CritMultiplier": 2.15,
+     "EnergyShield": 0,
+     "Evasion": 0,
+     "FireResistTotal": -50,
+     "HitChance": 100,
+     "Life": 683,
+     "LightningResistTotal": -50,
+     "Mana": 273,
+     "PreEffectiveCritChance": 12.08,
+     "Speed": 1.1111111111111,
+     "Spirit": 100,
+     "TotalDPS": 13.920133333333
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/firebolt_crit_nodes/keystone_avatar_of_fire",
+    "out": {
+     "Accuracy": 336,
+     "AccuracyHitChance": 100,
+     "Armour": 0,
+     "AverageDamage": 12.52812,
+     "AverageHit": 12.52812,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 12.08,
+     "CritEffect": 1.13892,
+     "CritMultiplier": 2.15,
+     "EnergyShield": 0,
+     "Evasion": 7,
+     "FireResistTotal": -50,
+     "HitChance": 100,
+     "Life": 683,
+     "LightningResistTotal": -50,
+     "Mana": 273,
+     "PreEffectiveCritChance": 12.08,
+     "Speed": 1.1111111111111,
+     "Spirit": 100,
+     "TotalDPS": 13.920133333333
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/firebolt_crit_nodes/keystone_chaos_inoculation",
+    "out": {
+     "Accuracy": 336,
+     "AccuracyHitChance": 100,
+     "Armour": 0,
+     "AverageDamage": 12.52812,
+     "AverageHit": 12.52812,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 12.08,
+     "CritEffect": 1.13892,
+     "CritMultiplier": 2.15,
+     "EnergyShield": 0,
+     "Evasion": 7,
+     "FireResistTotal": -50,
+     "HitChance": 100,
+     "Life": 1,
+     "LightningResistTotal": -50,
+     "Mana": 273,
+     "PreEffectiveCritChance": 12.08,
+     "Speed": 1.1111111111111,
+     "Spirit": 100,
+     "TotalDPS": 13.920133333333
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/firebolt_crit_nodes/keystone_fire_spells_become_chaos_spells",
+    "out": {
+     "Accuracy": 336,
+     "AccuracyHitChance": 100,
+     "Armour": 0,
+     "AverageDamage": 12.52812,
+     "AverageHit": 12.52812,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 12.08,
+     "CritEffect": 1.13892,
+     "CritMultiplier": 2.15,
+     "EnergyShield": 0,
+     "Evasion": 7,
+     "FireResistTotal": -50,
+     "HitChance": 100,
+     "Life": 683,
+     "LightningResistTotal": -50,
+     "Mana": 273,
+     "PreEffectiveCritChance": 12.08,
+     "Speed": 1.1111111111111,
+     "Spirit": 100,
+     "TotalDPS": 13.920133333333
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/firebolt_crit_nodes/keystone_blood_magic",
+    "out": {
+     "Accuracy": 336,
+     "AccuracyHitChance": 100,
+     "Armour": 0,
+     "AverageDamage": 12.52812,
+     "AverageHit": 12.52812,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 12.08,
+     "CritEffect": 1.13892,
+     "CritMultiplier": 2.15,
+     "EnergyShield": 0,
+     "Evasion": 7,
+     "FireResistTotal": -50,
+     "HitChance": 100,
+     "Life": 683,
+     "LightningResistTotal": -50,
+     "Mana": 0,
+     "PreEffectiveCritChance": 12.08,
+     "Speed": 1.1111111111111,
+     "Spirit": 100,
+     "TotalDPS": 13.920133333333
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/firebolt_crit_nodes/keystone_darkness",
+    "out": {
+     "Accuracy": 336,
+     "AccuracyHitChance": 100,
+     "Armour": 0,
+     "AverageDamage": 12.52812,
+     "AverageHit": 12.52812,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 12.08,
+     "CritEffect": 1.13892,
+     "CritMultiplier": 2.15,
+     "EnergyShield": 0,
+     "Evasion": 7,
+     "FireResistTotal": -50,
+     "HitChance": 100,
+     "Life": 683,
+     "LightningResistTotal": -50,
+     "Mana": 273,
+     "PreEffectiveCritChance": 12.08,
+     "Speed": 1.1111111111111,
+     "Spirit": 0,
+     "TotalDPS": 13.920133333333
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/firebolt_crit_nodes/keystone_giants_blood",
+    "out": {
+     "Accuracy": 336,
+     "AccuracyHitChance": 100,
+     "Armour": 0,
+     "AverageDamage": 12.52812,
+     "AverageHit": 12.52812,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 12.08,
+     "CritEffect": 1.13892,
+     "CritMultiplier": 2.15,
+     "EnergyShield": 0,
+     "Evasion": 7,
+     "FireResistTotal": -50,
+     "HitChance": 100,
+     "Life": 675,
+     "LightningResistTotal": -50,
+     "Mana": 273,
+     "PreEffectiveCritChance": 12.08,
+     "Speed": 1.1111111111111,
+     "Spirit": 100,
+     "TotalDPS": 13.920133333333
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/firebolt_crit_nodes/resolute_technique+keystone_iron_reflexes",
+    "out": {
+     "Accuracy": 672,
+     "AccuracyHitChance": 100,
+     "Armour": 7,
+     "AverageDamage": 11,
+     "AverageHit": 11,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 0,
+     "CritEffect": 1,
+     "CritMultiplier": 0,
+     "EnergyShield": 0,
+     "Evasion": 0,
+     "FireResistTotal": -50,
+     "HitChance": 100,
+     "Life": 683,
+     "LightningResistTotal": -50,
+     "Mana": 273,
+     "PreEffectiveCritChance": 0,
+     "Speed": 1.1111111111111,
+     "Spirit": 100,
+     "TotalDPS": 12.222222222222
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/firebolt_crit_nodes/keystone_chaos_inoculation+keystone_iron_reflexes",
+    "out": {
+     "Accuracy": 336,
+     "AccuracyHitChance": 100,
+     "Armour": 7,
+     "AverageDamage": 12.52812,
+     "AverageHit": 12.52812,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 12.08,
+     "CritEffect": 1.13892,
+     "CritMultiplier": 2.15,
+     "EnergyShield": 0,
+     "Evasion": 0,
+     "FireResistTotal": -50,
+     "HitChance": 100,
+     "Life": 1,
+     "LightningResistTotal": -50,
+     "Mana": 273,
+     "PreEffectiveCritChance": 12.08,
+     "Speed": 1.1111111111111,
+     "Spirit": 100,
+     "TotalDPS": 13.920133333333
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/firebolt_crit_nodes/keystone_blood_magic+keystone_darkness",
+    "out": {
+     "Accuracy": 336,
+     "AccuracyHitChance": 100,
+     "Armour": 0,
+     "AverageDamage": 12.52812,
+     "AverageHit": 12.52812,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 12.08,
+     "CritEffect": 1.13892,
+     "CritMultiplier": 2.15,
+     "EnergyShield": 0,
+     "Evasion": 7,
+     "FireResistTotal": -50,
+     "HitChance": 100,
+     "Life": 683,
+     "LightningResistTotal": -50,
+     "Mana": 0,
+     "PreEffectiveCritChance": 12.08,
+     "Speed": 1.1111111111111,
+     "Spirit": 0,
+     "TotalDPS": 13.920133333333
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/spark_lightning_nodes/baseline",
+    "out": {
+     "Accuracy": 336,
+     "AccuracyHitChance": 100,
+     "Armour": 0,
+     "AverageDamage": 7.63,
+     "AverageHit": 7.63,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 9,
+     "CritEffect": 1.09,
+     "CritMultiplier": 2,
+     "EnergyShield": 0,
+     "Evasion": 7,
+     "FireResistTotal": -50,
+     "HitChance": 100,
+     "Life": 683,
+     "LightningResistTotal": -50,
+     "Mana": 273,
+     "PreEffectiveCritChance": 9,
+     "Speed": 1.4285714285714,
+     "Spirit": 100,
+     "TotalDPS": 10.9
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/spark_lightning_nodes/resolute_technique",
+    "out": {
+     "Accuracy": 672,
+     "AccuracyHitChance": 100,
+     "Armour": 0,
+     "AverageDamage": 7,
+     "AverageHit": 7,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 0,
+     "CritEffect": 1,
+     "CritMultiplier": 0,
+     "EnergyShield": 0,
+     "Evasion": 7,
+     "FireResistTotal": -50,
+     "HitChance": 100,
+     "Life": 683,
+     "LightningResistTotal": -50,
+     "Mana": 273,
+     "PreEffectiveCritChance": 0,
+     "Speed": 1.4285714285714,
+     "Spirit": 100,
+     "TotalDPS": 10
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/spark_lightning_nodes/keystone_iron_reflexes",
+    "out": {
+     "Accuracy": 336,
+     "AccuracyHitChance": 100,
+     "Armour": 7,
+     "AverageDamage": 7.63,
+     "AverageHit": 7.63,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 9,
+     "CritEffect": 1.09,
+     "CritMultiplier": 2,
+     "EnergyShield": 0,
+     "Evasion": 0,
+     "FireResistTotal": -50,
+     "HitChance": 100,
+     "Life": 683,
+     "LightningResistTotal": -50,
+     "Mana": 273,
+     "PreEffectiveCritChance": 9,
+     "Speed": 1.4285714285714,
+     "Spirit": 100,
+     "TotalDPS": 10.9
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/spark_lightning_nodes/keystone_avatar_of_fire",
+    "out": {
+     "Accuracy": 336,
+     "AccuracyHitChance": 100,
+     "Armour": 0,
+     "AverageDamage": 4.905,
+     "AverageHit": 4.905,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 9,
+     "CritEffect": 1.09,
+     "CritMultiplier": 2,
+     "EnergyShield": 0,
+     "Evasion": 7,
+     "FireResistTotal": -50,
+     "HitChance": 100,
+     "Life": 683,
+     "LightningResistTotal": -50,
+     "Mana": 273,
+     "PreEffectiveCritChance": 9,
+     "Speed": 1.4285714285714,
+     "Spirit": 100,
+     "TotalDPS": 7.0071428571429
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/spark_lightning_nodes/keystone_chaos_inoculation",
+    "out": {
+     "Accuracy": 336,
+     "AccuracyHitChance": 100,
+     "Armour": 0,
+     "AverageDamage": 7.63,
+     "AverageHit": 7.63,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 9,
+     "CritEffect": 1.09,
+     "CritMultiplier": 2,
+     "EnergyShield": 0,
+     "Evasion": 7,
+     "FireResistTotal": -50,
+     "HitChance": 100,
+     "Life": 1,
+     "LightningResistTotal": -50,
+     "Mana": 273,
+     "PreEffectiveCritChance": 9,
+     "Speed": 1.4285714285714,
+     "Spirit": 100,
+     "TotalDPS": 10.9
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/spark_lightning_nodes/keystone_fire_spells_become_chaos_spells",
+    "out": {
+     "Accuracy": 336,
+     "AccuracyHitChance": 100,
+     "Armour": 0,
+     "AverageDamage": 7.63,
+     "AverageHit": 7.63,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 9,
+     "CritEffect": 1.09,
+     "CritMultiplier": 2,
+     "EnergyShield": 0,
+     "Evasion": 7,
+     "FireResistTotal": -50,
+     "HitChance": 100,
+     "Life": 683,
+     "LightningResistTotal": -50,
+     "Mana": 273,
+     "PreEffectiveCritChance": 9,
+     "Speed": 1.4285714285714,
+     "Spirit": 100,
+     "TotalDPS": 10.9
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/spark_lightning_nodes/keystone_blood_magic",
+    "out": {
+     "Accuracy": 336,
+     "AccuracyHitChance": 100,
+     "Armour": 0,
+     "AverageDamage": 7.63,
+     "AverageHit": 7.63,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 9,
+     "CritEffect": 1.09,
+     "CritMultiplier": 2,
+     "EnergyShield": 0,
+     "Evasion": 7,
+     "FireResistTotal": -50,
+     "HitChance": 100,
+     "Life": 683,
+     "LightningResistTotal": -50,
+     "Mana": 0,
+     "PreEffectiveCritChance": 9,
+     "Speed": 1.4285714285714,
+     "Spirit": 100,
+     "TotalDPS": 10.9
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/spark_lightning_nodes/keystone_darkness",
+    "out": {
+     "Accuracy": 336,
+     "AccuracyHitChance": 100,
+     "Armour": 0,
+     "AverageDamage": 7.63,
+     "AverageHit": 7.63,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 9,
+     "CritEffect": 1.09,
+     "CritMultiplier": 2,
+     "EnergyShield": 0,
+     "Evasion": 7,
+     "FireResistTotal": -50,
+     "HitChance": 100,
+     "Life": 683,
+     "LightningResistTotal": -50,
+     "Mana": 273,
+     "PreEffectiveCritChance": 9,
+     "Speed": 1.4285714285714,
+     "Spirit": 0,
+     "TotalDPS": 10.9
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/spark_lightning_nodes/keystone_giants_blood",
+    "out": {
+     "Accuracy": 336,
+     "AccuracyHitChance": 100,
+     "Armour": 0,
+     "AverageDamage": 7.63,
+     "AverageHit": 7.63,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 9,
+     "CritEffect": 1.09,
+     "CritMultiplier": 2,
+     "EnergyShield": 0,
+     "Evasion": 7,
+     "FireResistTotal": -50,
+     "HitChance": 100,
+     "Life": 675,
+     "LightningResistTotal": -50,
+     "Mana": 273,
+     "PreEffectiveCritChance": 9,
+     "Speed": 1.4285714285714,
+     "Spirit": 100,
+     "TotalDPS": 10.9
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/spark_lightning_nodes/resolute_technique+keystone_iron_reflexes",
+    "out": {
+     "Accuracy": 672,
+     "AccuracyHitChance": 100,
+     "Armour": 7,
+     "AverageDamage": 7,
+     "AverageHit": 7,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 0,
+     "CritEffect": 1,
+     "CritMultiplier": 0,
+     "EnergyShield": 0,
+     "Evasion": 0,
+     "FireResistTotal": -50,
+     "HitChance": 100,
+     "Life": 683,
+     "LightningResistTotal": -50,
+     "Mana": 273,
+     "PreEffectiveCritChance": 0,
+     "Speed": 1.4285714285714,
+     "Spirit": 100,
+     "TotalDPS": 10
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/spark_lightning_nodes/keystone_chaos_inoculation+keystone_iron_reflexes",
+    "out": {
+     "Accuracy": 336,
+     "AccuracyHitChance": 100,
+     "Armour": 7,
+     "AverageDamage": 7.63,
+     "AverageHit": 7.63,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 9,
+     "CritEffect": 1.09,
+     "CritMultiplier": 2,
+     "EnergyShield": 0,
+     "Evasion": 0,
+     "FireResistTotal": -50,
+     "HitChance": 100,
+     "Life": 1,
+     "LightningResistTotal": -50,
+     "Mana": 273,
+     "PreEffectiveCritChance": 9,
+     "Speed": 1.4285714285714,
+     "Spirit": 100,
+     "TotalDPS": 10.9
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/spark_lightning_nodes/keystone_blood_magic+keystone_darkness",
+    "out": {
+     "Accuracy": 336,
+     "AccuracyHitChance": 100,
+     "Armour": 0,
+     "AverageDamage": 7.63,
+     "AverageHit": 7.63,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 9,
+     "CritEffect": 1.09,
+     "CritMultiplier": 2,
+     "EnergyShield": 0,
+     "Evasion": 7,
+     "FireResistTotal": -50,
+     "HitChance": 100,
+     "Life": 683,
+     "LightningResistTotal": -50,
+     "Mana": 0,
+     "PreEffectiveCritChance": 9,
+     "Speed": 1.4285714285714,
+     "Spirit": 0,
+     "TotalDPS": 10.9
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/mace_strike_phys_pct+body/baseline",
+    "out": {
+     "AccuracyHitChance": 100,
+     "Armour": 216,
+     "AverageDamage": 29.925,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 5,
+     "CritMultiplier": 2,
+     "EnergyShield": 74,
+     "Evasion": 194,
+     "FireResistTotal": -50,
+     "HitChance": 100,
+     "Life": 699,
+     "LightningResistTotal": -50,
+     "Mana": 256,
+     "PreEffectiveCritChance": 5,
+     "Speed": 1.45,
+     "Spirit": 100,
+     "TotalDPS": 43.39125
+    },
+    "out_mainhand": {
+     "Accuracy": 336,
+     "AccuracyHitChance": 100,
+     "AverageDamage": 29.925,
+     "AverageHit": 29.925,
+     "CritChance": 5,
+     "CritEffect": 1.05,
+     "CritMultiplier": 2,
+     "HitChance": 100,
+     "PreEffectiveCritChance": 5,
+     "Speed": 1.45,
+     "TotalDPS": 43.39125
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/mace_strike_phys_pct+body/resolute_technique",
+    "out": {
+     "AccuracyHitChance": 100,
+     "Armour": 216,
+     "AverageDamage": 28.5,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 0,
+     "CritMultiplier": 0,
+     "EnergyShield": 74,
+     "Evasion": 194,
+     "FireResistTotal": -50,
+     "HitChance": 100,
+     "Life": 699,
+     "LightningResistTotal": -50,
+     "Mana": 256,
+     "PreEffectiveCritChance": 0,
+     "Speed": 1.45,
+     "Spirit": 100,
+     "TotalDPS": 41.325
+    },
+    "out_mainhand": {
+     "Accuracy": 672,
+     "AccuracyHitChance": 100,
+     "AverageDamage": 28.5,
+     "AverageHit": 28.5,
+     "CritChance": 0,
+     "CritEffect": 1,
+     "CritMultiplier": 0,
+     "HitChance": 100,
+     "PreEffectiveCritChance": 0,
+     "Speed": 1.45,
+     "TotalDPS": 41.325
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/mace_strike_phys_pct+body/keystone_iron_reflexes",
+    "out": {
+     "AccuracyHitChance": 100,
+     "Armour": 410,
+     "AverageDamage": 29.925,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 5,
+     "CritMultiplier": 2,
+     "EnergyShield": 74,
+     "Evasion": 0,
+     "FireResistTotal": -50,
+     "HitChance": 100,
+     "Life": 699,
+     "LightningResistTotal": -50,
+     "Mana": 256,
+     "PreEffectiveCritChance": 5,
+     "Speed": 1.45,
+     "Spirit": 100,
+     "TotalDPS": 43.39125
+    },
+    "out_mainhand": {
+     "Accuracy": 336,
+     "AccuracyHitChance": 100,
+     "AverageDamage": 29.925,
+     "AverageHit": 29.925,
+     "CritChance": 5,
+     "CritEffect": 1.05,
+     "CritMultiplier": 2,
+     "HitChance": 100,
+     "PreEffectiveCritChance": 5,
+     "Speed": 1.45,
+     "TotalDPS": 43.39125
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/mace_strike_phys_pct+body/keystone_avatar_of_fire",
+    "out": {
+     "AccuracyHitChance": 100,
+     "Armour": 216,
+     "AverageDamage": 22.575,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 5,
+     "CritMultiplier": 2,
+     "EnergyShield": 74,
+     "Evasion": 194,
+     "FireResistTotal": -50,
+     "HitChance": 100,
+     "Life": 699,
+     "LightningResistTotal": -50,
+     "Mana": 256,
+     "PreEffectiveCritChance": 5,
+     "Speed": 1.45,
+     "Spirit": 100,
+     "TotalDPS": 32.73375
+    },
+    "out_mainhand": {
+     "Accuracy": 336,
+     "AccuracyHitChance": 100,
+     "AverageDamage": 22.575,
+     "AverageHit": 22.575,
+     "CritChance": 5,
+     "CritEffect": 1.05,
+     "CritMultiplier": 2,
+     "HitChance": 100,
+     "PreEffectiveCritChance": 5,
+     "Speed": 1.45,
+     "TotalDPS": 32.73375
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/mace_strike_phys_pct+body/keystone_chaos_inoculation",
+    "out": {
+     "AccuracyHitChance": 100,
+     "Armour": 216,
+     "AverageDamage": 29.925,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 5,
+     "CritMultiplier": 2,
+     "EnergyShield": 74,
+     "Evasion": 194,
+     "FireResistTotal": -50,
+     "HitChance": 100,
+     "Life": 1,
+     "LightningResistTotal": -50,
+     "Mana": 256,
+     "PreEffectiveCritChance": 5,
+     "Speed": 1.45,
+     "Spirit": 100,
+     "TotalDPS": 43.39125
+    },
+    "out_mainhand": {
+     "Accuracy": 336,
+     "AccuracyHitChance": 100,
+     "AverageDamage": 29.925,
+     "AverageHit": 29.925,
+     "CritChance": 5,
+     "CritEffect": 1.05,
+     "CritMultiplier": 2,
+     "HitChance": 100,
+     "PreEffectiveCritChance": 5,
+     "Speed": 1.45,
+     "TotalDPS": 43.39125
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/mace_strike_phys_pct+body/keystone_fire_spells_become_chaos_spells",
+    "out": {
+     "AccuracyHitChance": 100,
+     "Armour": 216,
+     "AverageDamage": 29.925,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 5,
+     "CritMultiplier": 2,
+     "EnergyShield": 74,
+     "Evasion": 194,
+     "FireResistTotal": -50,
+     "HitChance": 100,
+     "Life": 699,
+     "LightningResistTotal": -50,
+     "Mana": 256,
+     "PreEffectiveCritChance": 5,
+     "Speed": 1.45,
+     "Spirit": 100,
+     "TotalDPS": 43.39125
+    },
+    "out_mainhand": {
+     "Accuracy": 336,
+     "AccuracyHitChance": 100,
+     "AverageDamage": 29.925,
+     "AverageHit": 29.925,
+     "CritChance": 5,
+     "CritEffect": 1.05,
+     "CritMultiplier": 2,
+     "HitChance": 100,
+     "PreEffectiveCritChance": 5,
+     "Speed": 1.45,
+     "TotalDPS": 43.39125
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/mace_strike_phys_pct+body/keystone_blood_magic",
+    "out": {
+     "AccuracyHitChance": 100,
+     "Armour": 216,
+     "AverageDamage": 29.925,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 5,
+     "CritMultiplier": 2,
+     "EnergyShield": 74,
+     "Evasion": 194,
+     "FireResistTotal": -50,
+     "HitChance": 100,
+     "Life": 699,
+     "LightningResistTotal": -50,
+     "Mana": 0,
+     "PreEffectiveCritChance": 5,
+     "Speed": 1.45,
+     "Spirit": 100,
+     "TotalDPS": 43.39125
+    },
+    "out_mainhand": {
+     "Accuracy": 336,
+     "AccuracyHitChance": 100,
+     "AverageDamage": 29.925,
+     "AverageHit": 29.925,
+     "CritChance": 5,
+     "CritEffect": 1.05,
+     "CritMultiplier": 2,
+     "HitChance": 100,
+     "PreEffectiveCritChance": 5,
+     "Speed": 1.45,
+     "TotalDPS": 43.39125
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/mace_strike_phys_pct+body/keystone_darkness",
+    "out": {
+     "AccuracyHitChance": 100,
+     "Armour": 216,
+     "AverageDamage": 29.925,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 5,
+     "CritMultiplier": 2,
+     "EnergyShield": 74,
+     "Evasion": 194,
+     "FireResistTotal": -50,
+     "HitChance": 100,
+     "Life": 699,
+     "LightningResistTotal": -50,
+     "Mana": 256,
+     "PreEffectiveCritChance": 5,
+     "Speed": 1.45,
+     "Spirit": 0,
+     "TotalDPS": 43.39125
+    },
+    "out_mainhand": {
+     "Accuracy": 336,
+     "AccuracyHitChance": 100,
+     "AverageDamage": 29.925,
+     "AverageHit": 29.925,
+     "CritChance": 5,
+     "CritEffect": 1.05,
+     "CritMultiplier": 2,
+     "HitChance": 100,
+     "PreEffectiveCritChance": 5,
+     "Speed": 1.45,
+     "TotalDPS": 43.39125
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/mace_strike_phys_pct+body/keystone_giants_blood",
+    "out": {
+     "AccuracyHitChance": 100,
+     "Armour": 216,
+     "AverageDamage": 29.925,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 5,
+     "CritMultiplier": 2,
+     "EnergyShield": 74,
+     "Evasion": 194,
+     "FireResistTotal": -50,
+     "HitChance": 100,
+     "Life": 684,
+     "LightningResistTotal": -50,
+     "Mana": 256,
+     "PreEffectiveCritChance": 5,
+     "Speed": 1.45,
+     "Spirit": 100,
+     "TotalDPS": 43.39125
+    },
+    "out_mainhand": {
+     "Accuracy": 336,
+     "AccuracyHitChance": 100,
+     "AverageDamage": 29.925,
+     "AverageHit": 29.925,
+     "CritChance": 5,
+     "CritEffect": 1.05,
+     "CritMultiplier": 2,
+     "HitChance": 100,
+     "PreEffectiveCritChance": 5,
+     "Speed": 1.45,
+     "TotalDPS": 43.39125
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/mace_strike_phys_pct+body/resolute_technique+keystone_iron_reflexes",
+    "out": {
+     "AccuracyHitChance": 100,
+     "Armour": 410,
+     "AverageDamage": 28.5,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 0,
+     "CritMultiplier": 0,
+     "EnergyShield": 74,
+     "Evasion": 0,
+     "FireResistTotal": -50,
+     "HitChance": 100,
+     "Life": 699,
+     "LightningResistTotal": -50,
+     "Mana": 256,
+     "PreEffectiveCritChance": 0,
+     "Speed": 1.45,
+     "Spirit": 100,
+     "TotalDPS": 41.325
+    },
+    "out_mainhand": {
+     "Accuracy": 672,
+     "AccuracyHitChance": 100,
+     "AverageDamage": 28.5,
+     "AverageHit": 28.5,
+     "CritChance": 0,
+     "CritEffect": 1,
+     "CritMultiplier": 0,
+     "HitChance": 100,
+     "PreEffectiveCritChance": 0,
+     "Speed": 1.45,
+     "TotalDPS": 41.325
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/mace_strike_phys_pct+body/keystone_chaos_inoculation+keystone_iron_reflexes",
+    "out": {
+     "AccuracyHitChance": 100,
+     "Armour": 410,
+     "AverageDamage": 29.925,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 5,
+     "CritMultiplier": 2,
+     "EnergyShield": 74,
+     "Evasion": 0,
+     "FireResistTotal": -50,
+     "HitChance": 100,
+     "Life": 1,
+     "LightningResistTotal": -50,
+     "Mana": 256,
+     "PreEffectiveCritChance": 5,
+     "Speed": 1.45,
+     "Spirit": 100,
+     "TotalDPS": 43.39125
+    },
+    "out_mainhand": {
+     "Accuracy": 336,
+     "AccuracyHitChance": 100,
+     "AverageDamage": 29.925,
+     "AverageHit": 29.925,
+     "CritChance": 5,
+     "CritEffect": 1.05,
+     "CritMultiplier": 2,
+     "HitChance": 100,
+     "PreEffectiveCritChance": 5,
+     "Speed": 1.45,
+     "TotalDPS": 43.39125
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/mace_strike_phys_pct+body/keystone_blood_magic+keystone_darkness",
+    "out": {
+     "AccuracyHitChance": 100,
+     "Armour": 216,
+     "AverageDamage": 29.925,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 5,
+     "CritMultiplier": 2,
+     "EnergyShield": 74,
+     "Evasion": 194,
+     "FireResistTotal": -50,
+     "HitChance": 100,
+     "Life": 699,
+     "LightningResistTotal": -50,
+     "Mana": 0,
+     "PreEffectiveCritChance": 5,
+     "Speed": 1.45,
+     "Spirit": 0,
+     "TotalDPS": 43.39125
+    },
+    "out_mainhand": {
+     "Accuracy": 336,
+     "AccuracyHitChance": 100,
+     "AverageDamage": 29.925,
+     "AverageHit": 29.925,
+     "CritChance": 5,
+     "CritEffect": 1.05,
+     "CritMultiplier": 2,
+     "HitChance": 100,
+     "PreEffectiveCritChance": 5,
+     "Speed": 1.45,
+     "TotalDPS": 43.39125
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/fireball_fire_nodes+body/baseline",
+    "out": {
+     "Accuracy": 336,
+     "AccuracyHitChance": 100,
+     "Armour": 216,
+     "AverageDamage": 14.445,
+     "AverageHit": 14.445,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 7,
+     "CritEffect": 1.07,
+     "CritMultiplier": 2,
+     "EnergyShield": 74,
+     "Evasion": 194,
+     "FireResistTotal": -50,
+     "HitChance": 100,
+     "Life": 683,
+     "LightningResistTotal": -50,
+     "Mana": 273,
+     "PreEffectiveCritChance": 7,
+     "Speed": 0.83333333333333,
+     "Spirit": 100,
+     "TotalDPS": 12.0375
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/fireball_fire_nodes+body/resolute_technique",
+    "out": {
+     "Accuracy": 672,
+     "AccuracyHitChance": 100,
+     "Armour": 216,
+     "AverageDamage": 13.5,
+     "AverageHit": 13.5,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 0,
+     "CritEffect": 1,
+     "CritMultiplier": 0,
+     "EnergyShield": 74,
+     "Evasion": 194,
+     "FireResistTotal": -50,
+     "HitChance": 100,
+     "Life": 683,
+     "LightningResistTotal": -50,
+     "Mana": 273,
+     "PreEffectiveCritChance": 0,
+     "Speed": 0.83333333333333,
+     "Spirit": 100,
+     "TotalDPS": 11.25
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/fireball_fire_nodes+body/keystone_iron_reflexes",
+    "out": {
+     "Accuracy": 336,
+     "AccuracyHitChance": 100,
+     "Armour": 410,
+     "AverageDamage": 14.445,
+     "AverageHit": 14.445,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 7,
+     "CritEffect": 1.07,
+     "CritMultiplier": 2,
+     "EnergyShield": 74,
+     "Evasion": 0,
+     "FireResistTotal": -50,
+     "HitChance": 100,
+     "Life": 683,
+     "LightningResistTotal": -50,
+     "Mana": 273,
+     "PreEffectiveCritChance": 7,
+     "Speed": 0.83333333333333,
+     "Spirit": 100,
+     "TotalDPS": 12.0375
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/fireball_fire_nodes+body/keystone_avatar_of_fire",
+    "out": {
+     "Accuracy": 336,
+     "AccuracyHitChance": 100,
+     "Armour": 216,
+     "AverageDamage": 14.445,
+     "AverageHit": 14.445,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 7,
+     "CritEffect": 1.07,
+     "CritMultiplier": 2,
+     "EnergyShield": 74,
+     "Evasion": 194,
+     "FireResistTotal": -50,
+     "HitChance": 100,
+     "Life": 683,
+     "LightningResistTotal": -50,
+     "Mana": 273,
+     "PreEffectiveCritChance": 7,
+     "Speed": 0.83333333333333,
+     "Spirit": 100,
+     "TotalDPS": 12.0375
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/fireball_fire_nodes+body/keystone_chaos_inoculation",
+    "out": {
+     "Accuracy": 336,
+     "AccuracyHitChance": 100,
+     "Armour": 216,
+     "AverageDamage": 14.445,
+     "AverageHit": 14.445,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 7,
+     "CritEffect": 1.07,
+     "CritMultiplier": 2,
+     "EnergyShield": 74,
+     "Evasion": 194,
+     "FireResistTotal": -50,
+     "HitChance": 100,
+     "Life": 1,
+     "LightningResistTotal": -50,
+     "Mana": 273,
+     "PreEffectiveCritChance": 7,
+     "Speed": 0.83333333333333,
+     "Spirit": 100,
+     "TotalDPS": 12.0375
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/fireball_fire_nodes+body/keystone_fire_spells_become_chaos_spells",
+    "out": {
+     "Accuracy": 336,
+     "AccuracyHitChance": 100,
+     "Armour": 216,
+     "AverageDamage": 11.77,
+     "AverageHit": 11.77,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 7,
+     "CritEffect": 1.07,
+     "CritMultiplier": 2,
+     "EnergyShield": 74,
+     "Evasion": 194,
+     "FireResistTotal": -50,
+     "HitChance": 100,
+     "Life": 683,
+     "LightningResistTotal": -50,
+     "Mana": 273,
+     "PreEffectiveCritChance": 7,
+     "Speed": 0.83333333333333,
+     "Spirit": 100,
+     "TotalDPS": 9.8083333333333
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/fireball_fire_nodes+body/keystone_blood_magic",
+    "out": {
+     "Accuracy": 336,
+     "AccuracyHitChance": 100,
+     "Armour": 216,
+     "AverageDamage": 14.445,
+     "AverageHit": 14.445,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 7,
+     "CritEffect": 1.07,
+     "CritMultiplier": 2,
+     "EnergyShield": 74,
+     "Evasion": 194,
+     "FireResistTotal": -50,
+     "HitChance": 100,
+     "Life": 683,
+     "LightningResistTotal": -50,
+     "Mana": 0,
+     "PreEffectiveCritChance": 7,
+     "Speed": 0.83333333333333,
+     "Spirit": 100,
+     "TotalDPS": 12.0375
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/fireball_fire_nodes+body/keystone_darkness",
+    "out": {
+     "Accuracy": 336,
+     "AccuracyHitChance": 100,
+     "Armour": 216,
+     "AverageDamage": 14.445,
+     "AverageHit": 14.445,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 7,
+     "CritEffect": 1.07,
+     "CritMultiplier": 2,
+     "EnergyShield": 74,
+     "Evasion": 194,
+     "FireResistTotal": -50,
+     "HitChance": 100,
+     "Life": 683,
+     "LightningResistTotal": -50,
+     "Mana": 273,
+     "PreEffectiveCritChance": 7,
+     "Speed": 0.83333333333333,
+     "Spirit": 0,
+     "TotalDPS": 12.0375
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/fireball_fire_nodes+body/keystone_giants_blood",
+    "out": {
+     "Accuracy": 336,
+     "AccuracyHitChance": 100,
+     "Armour": 216,
+     "AverageDamage": 14.445,
+     "AverageHit": 14.445,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 7,
+     "CritEffect": 1.07,
+     "CritMultiplier": 2,
+     "EnergyShield": 74,
+     "Evasion": 194,
+     "FireResistTotal": -50,
+     "HitChance": 100,
+     "Life": 675,
+     "LightningResistTotal": -50,
+     "Mana": 273,
+     "PreEffectiveCritChance": 7,
+     "Speed": 0.83333333333333,
+     "Spirit": 100,
+     "TotalDPS": 12.0375
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/fireball_fire_nodes+body/resolute_technique+keystone_iron_reflexes",
+    "out": {
+     "Accuracy": 672,
+     "AccuracyHitChance": 100,
+     "Armour": 410,
+     "AverageDamage": 13.5,
+     "AverageHit": 13.5,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 0,
+     "CritEffect": 1,
+     "CritMultiplier": 0,
+     "EnergyShield": 74,
+     "Evasion": 0,
+     "FireResistTotal": -50,
+     "HitChance": 100,
+     "Life": 683,
+     "LightningResistTotal": -50,
+     "Mana": 273,
+     "PreEffectiveCritChance": 0,
+     "Speed": 0.83333333333333,
+     "Spirit": 100,
+     "TotalDPS": 11.25
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/fireball_fire_nodes+body/keystone_chaos_inoculation+keystone_iron_reflexes",
+    "out": {
+     "Accuracy": 336,
+     "AccuracyHitChance": 100,
+     "Armour": 410,
+     "AverageDamage": 14.445,
+     "AverageHit": 14.445,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 7,
+     "CritEffect": 1.07,
+     "CritMultiplier": 2,
+     "EnergyShield": 74,
+     "Evasion": 0,
+     "FireResistTotal": -50,
+     "HitChance": 100,
+     "Life": 1,
+     "LightningResistTotal": -50,
+     "Mana": 273,
+     "PreEffectiveCritChance": 7,
+     "Speed": 0.83333333333333,
+     "Spirit": 100,
+     "TotalDPS": 12.0375
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/fireball_fire_nodes+body/keystone_blood_magic+keystone_darkness",
+    "out": {
+     "Accuracy": 336,
+     "AccuracyHitChance": 100,
+     "Armour": 216,
+     "AverageDamage": 14.445,
+     "AverageHit": 14.445,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 7,
+     "CritEffect": 1.07,
+     "CritMultiplier": 2,
+     "EnergyShield": 74,
+     "Evasion": 194,
+     "FireResistTotal": -50,
+     "HitChance": 100,
+     "Life": 683,
+     "LightningResistTotal": -50,
+     "Mana": 0,
+     "PreEffectiveCritChance": 7,
+     "Speed": 0.83333333333333,
+     "Spirit": 0,
+     "TotalDPS": 12.0375
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "lexicon/mixed_02/baseline",
+    "out": {
+     "AccuracyHitChance": 94,
+     "Armour": 0,
+     "AverageDamage": 3.9021377407758,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 4.7,
+     "CritMultiplier": 2,
+     "EnergyShield": 9,
+     "Evasion": 7,
+     "FireResistTotal": -50,
+     "HitChance": 94,
+     "Life": 569,
+     "LightningResistTotal": -50,
+     "Mana": 218,
+     "PreEffectiveCritChance": 5,
+     "Speed": 1.2,
+     "Spirit": 100,
+     "TotalDPS": 4.682565288931
+    },
+    "out_mainhand": {
+     "Accuracy": 330,
+     "AccuracyHitChance": 94,
+     "AverageDamage": 3.9021377407758,
+     "AverageHit": 4.1512103625275,
+     "CritChance": 4.7,
+     "CritEffect": 1.047,
+     "CritMultiplier": 2,
+     "HitChance": 94,
+     "PreEffectiveCritChance": 5,
+     "Speed": 1.2,
+     "TotalDPS": 4.682565288931
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "lexicon/mixed_02/resolute_technique",
+    "out": {
+     "AccuracyHitChance": 100,
+     "Armour": 0,
+     "AverageDamage": 3.7625418060201,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 0,
+     "CritMultiplier": 0,
+     "EnergyShield": 9,
+     "Evasion": 7,
+     "FireResistTotal": -50,
+     "HitChance": 100,
+     "Life": 569,
+     "LightningResistTotal": -50,
+     "Mana": 218,
+     "PreEffectiveCritChance": 0,
+     "Speed": 1.2,
+     "Spirit": 100,
+     "TotalDPS": 4.5150501672241
+    },
+    "out_mainhand": {
+     "Accuracy": 660,
+     "AccuracyHitChance": 100,
+     "AverageDamage": 3.7625418060201,
+     "AverageHit": 3.7625418060201,
+     "CritChance": 0,
+     "CritEffect": 1,
+     "CritMultiplier": 0,
+     "HitChance": 100,
+     "PreEffectiveCritChance": 0,
+     "Speed": 1.2,
+     "TotalDPS": 4.5150501672241
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "lexicon/mixed_02/keystone_iron_reflexes",
+    "out": {
+     "AccuracyHitChance": 94,
+     "Armour": 7,
+     "AverageDamage": 3.9021377407758,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 4.7,
+     "CritMultiplier": 2,
+     "EnergyShield": 9,
+     "Evasion": 0,
+     "FireResistTotal": -50,
+     "HitChance": 94,
+     "Life": 569,
+     "LightningResistTotal": -50,
+     "Mana": 218,
+     "PreEffectiveCritChance": 5,
+     "Speed": 1.2,
+     "Spirit": 100,
+     "TotalDPS": 4.682565288931
+    },
+    "out_mainhand": {
+     "Accuracy": 330,
+     "AccuracyHitChance": 94,
+     "AverageDamage": 3.9021377407758,
+     "AverageHit": 4.1512103625275,
+     "CritChance": 4.7,
+     "CritEffect": 1.047,
+     "CritMultiplier": 2,
+     "HitChance": 94,
+     "PreEffectiveCritChance": 5,
+     "Speed": 1.2,
+     "TotalDPS": 4.682565288931
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "lexicon/mixed_02/keystone_avatar_of_fire",
+    "out": {
+     "AccuracyHitChance": 94,
+     "Armour": 0,
+     "AverageDamage": 11.31807,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 4.7,
+     "CritMultiplier": 2,
+     "EnergyShield": 9,
+     "Evasion": 7,
+     "FireResistTotal": -50,
+     "HitChance": 94,
+     "Life": 569,
+     "LightningResistTotal": -50,
+     "Mana": 218,
+     "PreEffectiveCritChance": 5,
+     "Speed": 1.2,
+     "Spirit": 100,
+     "TotalDPS": 13.581684
+    },
+    "out_mainhand": {
+     "Accuracy": 330,
+     "AccuracyHitChance": 94,
+     "AverageDamage": 11.31807,
+     "AverageHit": 12.0405,
+     "CritChance": 4.7,
+     "CritEffect": 1.047,
+     "CritMultiplier": 2,
+     "HitChance": 94,
+     "PreEffectiveCritChance": 5,
+     "Speed": 1.2,
+     "TotalDPS": 13.581684
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "lexicon/mixed_02/keystone_chaos_inoculation",
+    "out": {
+     "AccuracyHitChance": 94,
+     "Armour": 0,
+     "AverageDamage": 3.9021377407758,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 4.7,
+     "CritMultiplier": 2,
+     "EnergyShield": 9,
+     "Evasion": 7,
+     "FireResistTotal": -50,
+     "HitChance": 94,
+     "Life": 1,
+     "LightningResistTotal": -50,
+     "Mana": 218,
+     "PreEffectiveCritChance": 5,
+     "Speed": 1.2,
+     "Spirit": 100,
+     "TotalDPS": 4.682565288931
+    },
+    "out_mainhand": {
+     "Accuracy": 330,
+     "AccuracyHitChance": 94,
+     "AverageDamage": 3.9021377407758,
+     "AverageHit": 4.1512103625275,
+     "CritChance": 4.7,
+     "CritEffect": 1.047,
+     "CritMultiplier": 2,
+     "HitChance": 94,
+     "PreEffectiveCritChance": 5,
+     "Speed": 1.2,
+     "TotalDPS": 4.682565288931
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "lexicon/mixed_02/keystone_fire_spells_become_chaos_spells",
+    "out": {
+     "AccuracyHitChance": 94,
+     "Armour": 0,
+     "AverageDamage": 3.9021377407758,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 4.7,
+     "CritMultiplier": 2,
+     "EnergyShield": 9,
+     "Evasion": 7,
+     "FireResistTotal": -50,
+     "HitChance": 94,
+     "Life": 569,
+     "LightningResistTotal": -50,
+     "Mana": 218,
+     "PreEffectiveCritChance": 5,
+     "Speed": 1.2,
+     "Spirit": 100,
+     "TotalDPS": 4.682565288931
+    },
+    "out_mainhand": {
+     "Accuracy": 330,
+     "AccuracyHitChance": 94,
+     "AverageDamage": 3.9021377407758,
+     "AverageHit": 4.1512103625275,
+     "CritChance": 4.7,
+     "CritEffect": 1.047,
+     "CritMultiplier": 2,
+     "HitChance": 94,
+     "PreEffectiveCritChance": 5,
+     "Speed": 1.2,
+     "TotalDPS": 4.682565288931
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "lexicon/mixed_02/keystone_blood_magic",
+    "out": {
+     "AccuracyHitChance": 94,
+     "Armour": 0,
+     "AverageDamage": 3.9021377407758,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 4.7,
+     "CritMultiplier": 2,
+     "EnergyShield": 9,
+     "Evasion": 7,
+     "FireResistTotal": -50,
+     "HitChance": 94,
+     "Life": 569,
+     "LightningResistTotal": -50,
+     "Mana": 0,
+     "PreEffectiveCritChance": 5,
+     "Speed": 1.2,
+     "Spirit": 100,
+     "TotalDPS": 4.682565288931
+    },
+    "out_mainhand": {
+     "Accuracy": 330,
+     "AccuracyHitChance": 94,
+     "AverageDamage": 3.9021377407758,
+     "AverageHit": 4.1512103625275,
+     "CritChance": 4.7,
+     "CritEffect": 1.047,
+     "CritMultiplier": 2,
+     "HitChance": 94,
+     "PreEffectiveCritChance": 5,
+     "Speed": 1.2,
+     "TotalDPS": 4.682565288931
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "lexicon/mixed_02/keystone_darkness",
+    "out": {
+     "AccuracyHitChance": 94,
+     "Armour": 0,
+     "AverageDamage": 3.9021377407758,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 4.7,
+     "CritMultiplier": 2,
+     "EnergyShield": 9,
+     "Evasion": 7,
+     "FireResistTotal": -50,
+     "HitChance": 94,
+     "Life": 569,
+     "LightningResistTotal": -50,
+     "Mana": 218,
+     "PreEffectiveCritChance": 5,
+     "Speed": 1.2,
+     "Spirit": 0,
+     "TotalDPS": 4.682565288931
+    },
+    "out_mainhand": {
+     "Accuracy": 330,
+     "AccuracyHitChance": 94,
+     "AverageDamage": 3.9021377407758,
+     "AverageHit": 4.1512103625275,
+     "CritChance": 4.7,
+     "CritEffect": 1.047,
+     "CritMultiplier": 2,
+     "HitChance": 94,
+     "PreEffectiveCritChance": 5,
+     "Speed": 1.2,
+     "TotalDPS": 4.682565288931
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "lexicon/mixed_02/keystone_giants_blood",
+    "out": {
+     "AccuracyHitChance": 94,
+     "Armour": 0,
+     "AverageDamage": 3.9021377407758,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 4.7,
+     "CritMultiplier": 2,
+     "EnergyShield": 9,
+     "Evasion": 7,
+     "FireResistTotal": -50,
+     "HitChance": 94,
+     "Life": 562,
+     "LightningResistTotal": -50,
+     "Mana": 218,
+     "PreEffectiveCritChance": 5,
+     "Speed": 1.2,
+     "Spirit": 100,
+     "TotalDPS": 4.682565288931
+    },
+    "out_mainhand": {
+     "Accuracy": 330,
+     "AccuracyHitChance": 94,
+     "AverageDamage": 3.9021377407758,
+     "AverageHit": 4.1512103625275,
+     "CritChance": 4.7,
+     "CritEffect": 1.047,
+     "CritMultiplier": 2,
+     "HitChance": 94,
+     "PreEffectiveCritChance": 5,
+     "Speed": 1.2,
+     "TotalDPS": 4.682565288931
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "lexicon/mixed_02/resolute_technique+keystone_iron_reflexes",
+    "out": {
+     "AccuracyHitChance": 100,
+     "Armour": 7,
+     "AverageDamage": 3.7625418060201,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 0,
+     "CritMultiplier": 0,
+     "EnergyShield": 9,
+     "Evasion": 0,
+     "FireResistTotal": -50,
+     "HitChance": 100,
+     "Life": 569,
+     "LightningResistTotal": -50,
+     "Mana": 218,
+     "PreEffectiveCritChance": 0,
+     "Speed": 1.2,
+     "Spirit": 100,
+     "TotalDPS": 4.5150501672241
+    },
+    "out_mainhand": {
+     "Accuracy": 660,
+     "AccuracyHitChance": 100,
+     "AverageDamage": 3.7625418060201,
+     "AverageHit": 3.7625418060201,
+     "CritChance": 0,
+     "CritEffect": 1,
+     "CritMultiplier": 0,
+     "HitChance": 100,
+     "PreEffectiveCritChance": 0,
+     "Speed": 1.2,
+     "TotalDPS": 4.5150501672241
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "lexicon/mixed_02/keystone_chaos_inoculation+keystone_iron_reflexes",
+    "out": {
+     "AccuracyHitChance": 94,
+     "Armour": 7,
+     "AverageDamage": 3.9021377407758,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 4.7,
+     "CritMultiplier": 2,
+     "EnergyShield": 9,
+     "Evasion": 0,
+     "FireResistTotal": -50,
+     "HitChance": 94,
+     "Life": 1,
+     "LightningResistTotal": -50,
+     "Mana": 218,
+     "PreEffectiveCritChance": 5,
+     "Speed": 1.2,
+     "Spirit": 100,
+     "TotalDPS": 4.682565288931
+    },
+    "out_mainhand": {
+     "Accuracy": 330,
+     "AccuracyHitChance": 94,
+     "AverageDamage": 3.9021377407758,
+     "AverageHit": 4.1512103625275,
+     "CritChance": 4.7,
+     "CritEffect": 1.047,
+     "CritMultiplier": 2,
+     "HitChance": 94,
+     "PreEffectiveCritChance": 5,
+     "Speed": 1.2,
+     "TotalDPS": 4.682565288931
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "lexicon/mixed_02/keystone_blood_magic+keystone_darkness",
+    "out": {
+     "AccuracyHitChance": 94,
+     "Armour": 0,
+     "AverageDamage": 3.9021377407758,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 4.7,
+     "CritMultiplier": 2,
+     "EnergyShield": 9,
+     "Evasion": 7,
+     "FireResistTotal": -50,
+     "HitChance": 94,
+     "Life": 569,
+     "LightningResistTotal": -50,
+     "Mana": 0,
+     "PreEffectiveCritChance": 5,
+     "Speed": 1.2,
+     "Spirit": 0,
+     "TotalDPS": 4.682565288931
+    },
+    "out_mainhand": {
+     "Accuracy": 330,
+     "AccuracyHitChance": 94,
+     "AverageDamage": 3.9021377407758,
+     "AverageHit": 4.1512103625275,
+     "CritChance": 4.7,
+     "CritEffect": 1.047,
+     "CritMultiplier": 2,
+     "HitChance": 94,
+     "PreEffectiveCritChance": 5,
+     "Speed": 1.2,
+     "TotalDPS": 4.682565288931
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "lexicon/mixed_09/baseline",
+    "out": {
+     "AccuracyHitChance": 81,
+     "Armour": 0,
+     "AverageDamage": 14.327685,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 4.05,
+     "CritMultiplier": 2,
+     "EnergyShield": 0,
+     "Evasion": 7,
+     "FireResistTotal": -50,
+     "HitChance": 81,
+     "Life": 1115,
+     "LightningResistTotal": -50,
+     "Mana": 395,
+     "PreEffectiveCritChance": 5,
+     "Speed": 1.45,
+     "Spirit": 100,
+     "TotalDPS": 20.77514325
+    },
+    "out_mainhand": {
+     "Accuracy": 534,
+     "AccuracyHitChance": 81,
+     "AverageDamage": 14.327685,
+     "AverageHit": 17.6885,
+     "CritChance": 4.05,
+     "CritEffect": 1.0405,
+     "CritMultiplier": 2,
+     "HitChance": 81,
+     "PreEffectiveCritChance": 5,
+     "Speed": 1.45,
+     "TotalDPS": 20.77514325
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "lexicon/mixed_10/baseline",
+    "out": {
+     "AccuracyHitChance": 84,
+     "Armour": 0,
+     "AverageDamage": 4.92345,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 4.2,
+     "CritMultiplier": 2,
+     "EnergyShield": 0,
+     "Evasion": 7,
+     "FireResistTotal": -50,
+     "HitChance": 84,
+     "Life": 1,
+     "LightningResistTotal": -50,
+     "Mana": 0,
+     "PreEffectiveCritChance": 5,
+     "Speed": 1.2,
+     "Spirit": 100,
+     "TotalDPS": 5.90814
+    },
+    "out_mainhand": {
+     "Accuracy": 618,
+     "AccuracyHitChance": 84,
+     "AverageDamage": 4.92345,
+     "AverageHit": 5.86125,
+     "CritChance": 4.2,
+     "CritEffect": 1.042,
+     "CritMultiplier": 2,
+     "HitChance": 84,
+     "PreEffectiveCritChance": 5,
+     "Speed": 1.2,
+     "TotalDPS": 5.90814
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "lexicon/mixed_11/baseline",
+    "out": {
+     "Accuracy": 246,
+     "AccuracyHitChance": 100,
+     "Armour": 7,
+     "AverageDamage": 11.77,
+     "AverageHit": 11.77,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 7,
+     "CritEffect": 1.07,
+     "CritMultiplier": 2,
+     "EnergyShield": 0,
+     "Evasion": 0,
+     "FireResistTotal": -50,
+     "HitChance": 100,
+     "Life": 486,
+     "LightningResistTotal": -50,
+     "Mana": 210,
+     "PreEffectiveCritChance": 7,
+     "Speed": 0.83333333333333,
+     "Spirit": 100,
+     "TotalDPS": 9.8083333333333
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "lexicon/def_es_evasion_armour/baseline",
+    "out": {
+     "Accuracy": 426,
+     "AccuracyHitChance": 100,
+     "Armour": 14,
+     "AverageDamage": 9.18,
+     "AverageHit": 9.18,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 8,
+     "CritEffect": 1.08,
+     "CritMultiplier": 2,
+     "EnergyShield": 13,
+     "Evasion": 12,
+     "FireResistTotal": -50,
+     "HitChance": 100,
+     "Life": 872,
+     "LightningResistTotal": -50,
+     "Mana": 336,
+     "PreEffectiveCritChance": 8,
+     "Speed": 1.1111111111111,
+     "Spirit": 100,
+     "TotalDPS": 10.2
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "lexicon/def_es_evasion_armour/resolute_technique",
+    "out": {
+     "Accuracy": 852,
+     "AccuracyHitChance": 100,
+     "Armour": 14,
+     "AverageDamage": 8.5,
+     "AverageHit": 8.5,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 0,
+     "CritEffect": 1,
+     "CritMultiplier": 0,
+     "EnergyShield": 13,
+     "Evasion": 12,
+     "FireResistTotal": -50,
+     "HitChance": 100,
+     "Life": 872,
+     "LightningResistTotal": -50,
+     "Mana": 336,
+     "PreEffectiveCritChance": 0,
+     "Speed": 1.1111111111111,
+     "Spirit": 100,
+     "TotalDPS": 9.4444444444444
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "lexicon/def_es_evasion_armour/keystone_iron_reflexes",
+    "out": {
+     "Accuracy": 426,
+     "AccuracyHitChance": 100,
+     "Armour": 29,
+     "AverageDamage": 9.18,
+     "AverageHit": 9.18,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 8,
+     "CritEffect": 1.08,
+     "CritMultiplier": 2,
+     "EnergyShield": 13,
+     "Evasion": 0,
+     "FireResistTotal": -50,
+     "HitChance": 100,
+     "Life": 872,
+     "LightningResistTotal": -50,
+     "Mana": 336,
+     "PreEffectiveCritChance": 8,
+     "Speed": 1.1111111111111,
+     "Spirit": 100,
+     "TotalDPS": 10.2
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "lexicon/def_es_evasion_armour/keystone_avatar_of_fire",
+    "out": {
+     "Accuracy": 426,
+     "AccuracyHitChance": 100,
+     "Armour": 14,
+     "AverageDamage": 9.18,
+     "AverageHit": 9.18,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 8,
+     "CritEffect": 1.08,
+     "CritMultiplier": 2,
+     "EnergyShield": 13,
+     "Evasion": 12,
+     "FireResistTotal": -50,
+     "HitChance": 100,
+     "Life": 872,
+     "LightningResistTotal": -50,
+     "Mana": 336,
+     "PreEffectiveCritChance": 8,
+     "Speed": 1.1111111111111,
+     "Spirit": 100,
+     "TotalDPS": 10.2
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "lexicon/def_es_evasion_armour/keystone_chaos_inoculation",
+    "out": {
+     "Accuracy": 426,
+     "AccuracyHitChance": 100,
+     "Armour": 14,
+     "AverageDamage": 9.18,
+     "AverageHit": 9.18,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 8,
+     "CritEffect": 1.08,
+     "CritMultiplier": 2,
+     "EnergyShield": 13,
+     "Evasion": 12,
+     "FireResistTotal": -50,
+     "HitChance": 100,
+     "Life": 1,
+     "LightningResistTotal": -50,
+     "Mana": 336,
+     "PreEffectiveCritChance": 8,
+     "Speed": 1.1111111111111,
+     "Spirit": 100,
+     "TotalDPS": 10.2
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "lexicon/def_es_evasion_armour/keystone_fire_spells_become_chaos_spells",
+    "out": {
+     "Accuracy": 426,
+     "AccuracyHitChance": 100,
+     "Armour": 14,
+     "AverageDamage": 9.18,
+     "AverageHit": 9.18,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 8,
+     "CritEffect": 1.08,
+     "CritMultiplier": 2,
+     "EnergyShield": 13,
+     "Evasion": 12,
+     "FireResistTotal": -50,
+     "HitChance": 100,
+     "Life": 872,
+     "LightningResistTotal": -50,
+     "Mana": 336,
+     "PreEffectiveCritChance": 8,
+     "Speed": 1.1111111111111,
+     "Spirit": 100,
+     "TotalDPS": 10.2
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "lexicon/def_es_evasion_armour/keystone_blood_magic",
+    "out": {
+     "Accuracy": 426,
+     "AccuracyHitChance": 100,
+     "Armour": 14,
+     "AverageDamage": 9.18,
+     "AverageHit": 9.18,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 8,
+     "CritEffect": 1.08,
+     "CritMultiplier": 2,
+     "EnergyShield": 13,
+     "Evasion": 12,
+     "FireResistTotal": -50,
+     "HitChance": 100,
+     "Life": 872,
+     "LightningResistTotal": -50,
+     "Mana": 0,
+     "PreEffectiveCritChance": 8,
+     "Speed": 1.1111111111111,
+     "Spirit": 100,
+     "TotalDPS": 10.2
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "lexicon/def_es_evasion_armour/keystone_darkness",
+    "out": {
+     "Accuracy": 426,
+     "AccuracyHitChance": 100,
+     "Armour": 14,
+     "AverageDamage": 9.18,
+     "AverageHit": 9.18,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 8,
+     "CritEffect": 1.08,
+     "CritMultiplier": 2,
+     "EnergyShield": 13,
+     "Evasion": 12,
+     "FireResistTotal": -50,
+     "HitChance": 100,
+     "Life": 872,
+     "LightningResistTotal": -50,
+     "Mana": 336,
+     "PreEffectiveCritChance": 8,
+     "Speed": 1.1111111111111,
+     "Spirit": 0,
+     "TotalDPS": 10.2
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "lexicon/def_es_evasion_armour/keystone_giants_blood",
+    "out": {
+     "Accuracy": 426,
+     "AccuracyHitChance": 100,
+     "Armour": 14,
+     "AverageDamage": 9.18,
+     "AverageHit": 9.18,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 8,
+     "CritEffect": 1.08,
+     "CritMultiplier": 2,
+     "EnergyShield": 13,
+     "Evasion": 12,
+     "FireResistTotal": -50,
+     "HitChance": 100,
+     "Life": 864,
+     "LightningResistTotal": -50,
+     "Mana": 336,
+     "PreEffectiveCritChance": 8,
+     "Speed": 1.1111111111111,
+     "Spirit": 100,
+     "TotalDPS": 10.2
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "lexicon/def_es_evasion_armour/resolute_technique+keystone_iron_reflexes",
+    "out": {
+     "Accuracy": 852,
+     "AccuracyHitChance": 100,
+     "Armour": 29,
+     "AverageDamage": 8.5,
+     "AverageHit": 8.5,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 0,
+     "CritEffect": 1,
+     "CritMultiplier": 0,
+     "EnergyShield": 13,
+     "Evasion": 0,
+     "FireResistTotal": -50,
+     "HitChance": 100,
+     "Life": 872,
+     "LightningResistTotal": -50,
+     "Mana": 336,
+     "PreEffectiveCritChance": 0,
+     "Speed": 1.1111111111111,
+     "Spirit": 100,
+     "TotalDPS": 9.4444444444444
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "lexicon/def_es_evasion_armour/keystone_chaos_inoculation+keystone_iron_reflexes",
+    "out": {
+     "Accuracy": 426,
+     "AccuracyHitChance": 100,
+     "Armour": 29,
+     "AverageDamage": 9.18,
+     "AverageHit": 9.18,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 8,
+     "CritEffect": 1.08,
+     "CritMultiplier": 2,
+     "EnergyShield": 13,
+     "Evasion": 0,
+     "FireResistTotal": -50,
+     "HitChance": 100,
+     "Life": 1,
+     "LightningResistTotal": -50,
+     "Mana": 336,
+     "PreEffectiveCritChance": 8,
+     "Speed": 1.1111111111111,
+     "Spirit": 100,
+     "TotalDPS": 10.2
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "lexicon/def_es_evasion_armour/keystone_blood_magic+keystone_darkness",
+    "out": {
+     "Accuracy": 426,
+     "AccuracyHitChance": 100,
+     "Armour": 14,
+     "AverageDamage": 9.18,
+     "AverageHit": 9.18,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 8,
+     "CritEffect": 1.08,
+     "CritMultiplier": 2,
+     "EnergyShield": 13,
+     "Evasion": 12,
+     "FireResistTotal": -50,
+     "HitChance": 100,
+     "Life": 872,
+     "LightningResistTotal": -50,
+     "Mana": 0,
+     "PreEffectiveCritChance": 8,
+     "Speed": 1.1111111111111,
+     "Spirit": 0,
+     "TotalDPS": 10.2
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   }
+  ],
+  "sockets": [
+   344,
+   2491,
+   3367,
+   6230,
+   7960,
+   11184,
+   11753,
+   13511,
+   15438,
+   15484,
+   16878,
+   17820,
+   19598,
+   20785,
+   21984,
+   22613,
+   23788,
+   23960,
+   24912,
+   25809,
+   25970,
+   26178,
+   26196,
+   26725,
+   27860,
+   28475,
+   28544,
+   29123,
+   31683,
+   32671,
+   32763,
+   33631,
+   33989,
+   34483,
+   36044,
+   36130,
+   36578,
+   36634,
+   38296,
+   38615,
+   39047,
+   39087,
+   40415,
+   41263,
+   42747,
+   42961,
+   45196,
+   46882,
+   47055,
+   48768,
+   50864,
+   51396,
+   53779,
+   54127,
+   54258,
+   55190,
+   57242,
+   58953,
+   59740,
+   60028,
+   60234,
+   60735,
+   61419,
+   61834,
+   62152,
+   63132
+  ]
+ },
+ "variants": [
+  {
+   "config": "baseline",
+   "key": [
+    "pob",
+    "mace_strike_phys_pct"
+   ],
+   "keystones": []
+  },
+  {
+   "config": "resolute_technique",
+   "key": [
+    "pob",
+    "mace_strike_phys_pct"
+   ],
+   "keystones": [
+    "resolute_technique"
+   ]
+  },
+  {
+   "config": "keystone_iron_reflexes",
+   "key": [
+    "pob",
+    "mace_strike_phys_pct"
+   ],
+   "keystones": [
+    "keystone_iron_reflexes"
+   ]
+  },
+  {
+   "config": "keystone_avatar_of_fire",
+   "key": [
+    "pob",
+    "mace_strike_phys_pct"
+   ],
+   "keystones": [
+    "keystone_avatar_of_fire"
+   ]
+  },
+  {
+   "config": "keystone_chaos_inoculation",
+   "key": [
+    "pob",
+    "mace_strike_phys_pct"
+   ],
+   "keystones": [
+    "keystone_chaos_inoculation"
+   ]
+  },
+  {
+   "config": "keystone_fire_spells_become_chaos_spells",
+   "key": [
+    "pob",
+    "mace_strike_phys_pct"
+   ],
+   "keystones": [
+    "keystone_fire_spells_become_chaos_spells"
+   ]
+  },
+  {
+   "config": "keystone_blood_magic",
+   "key": [
+    "pob",
+    "mace_strike_phys_pct"
+   ],
+   "keystones": [
+    "keystone_blood_magic"
+   ]
+  },
+  {
+   "config": "keystone_darkness",
+   "key": [
+    "pob",
+    "mace_strike_phys_pct"
+   ],
+   "keystones": [
+    "keystone_darkness"
+   ]
+  },
+  {
+   "config": "keystone_giants_blood",
+   "key": [
+    "pob",
+    "mace_strike_phys_pct"
+   ],
+   "keystones": [
+    "keystone_giants_blood"
+   ]
+  },
+  {
+   "config": "resolute_technique+keystone_iron_reflexes",
+   "key": [
+    "pob",
+    "mace_strike_phys_pct"
+   ],
+   "keystones": [
+    "resolute_technique",
+    "keystone_iron_reflexes"
+   ]
+  },
+  {
+   "config": "keystone_chaos_inoculation+keystone_iron_reflexes",
+   "key": [
+    "pob",
+    "mace_strike_phys_pct"
+   ],
+   "keystones": [
+    "keystone_chaos_inoculation",
+    "keystone_iron_reflexes"
+   ]
+  },
+  {
+   "config": "keystone_blood_magic+keystone_darkness",
+   "key": [
+    "pob",
+    "mace_strike_phys_pct"
+   ],
+   "keystones": [
+    "keystone_blood_magic",
+    "keystone_darkness"
+   ]
+  },
+  {
+   "config": "baseline",
+   "key": [
+    "pob",
+    "mace_strike_phys_pct+eva"
+   ],
+   "keystones": []
+  },
+  {
+   "config": "resolute_technique",
+   "key": [
+    "pob",
+    "mace_strike_phys_pct+eva"
+   ],
+   "keystones": [
+    "resolute_technique"
+   ]
+  },
+  {
+   "config": "keystone_iron_reflexes",
+   "key": [
+    "pob",
+    "mace_strike_phys_pct+eva"
+   ],
+   "keystones": [
+    "keystone_iron_reflexes"
+   ]
+  },
+  {
+   "config": "keystone_avatar_of_fire",
+   "key": [
+    "pob",
+    "mace_strike_phys_pct+eva"
+   ],
+   "keystones": [
+    "keystone_avatar_of_fire"
+   ]
+  },
+  {
+   "config": "keystone_chaos_inoculation",
+   "key": [
+    "pob",
+    "mace_strike_phys_pct+eva"
+   ],
+   "keystones": [
+    "keystone_chaos_inoculation"
+   ]
+  },
+  {
+   "config": "keystone_fire_spells_become_chaos_spells",
+   "key": [
+    "pob",
+    "mace_strike_phys_pct+eva"
+   ],
+   "keystones": [
+    "keystone_fire_spells_become_chaos_spells"
+   ]
+  },
+  {
+   "config": "keystone_blood_magic",
+   "key": [
+    "pob",
+    "mace_strike_phys_pct+eva"
+   ],
+   "keystones": [
+    "keystone_blood_magic"
+   ]
+  },
+  {
+   "config": "keystone_darkness",
+   "key": [
+    "pob",
+    "mace_strike_phys_pct+eva"
+   ],
+   "keystones": [
+    "keystone_darkness"
+   ]
+  },
+  {
+   "config": "keystone_giants_blood",
+   "key": [
+    "pob",
+    "mace_strike_phys_pct+eva"
+   ],
+   "keystones": [
+    "keystone_giants_blood"
+   ]
+  },
+  {
+   "config": "resolute_technique+keystone_iron_reflexes",
+   "key": [
+    "pob",
+    "mace_strike_phys_pct+eva"
+   ],
+   "keystones": [
+    "resolute_technique",
+    "keystone_iron_reflexes"
+   ]
+  },
+  {
+   "config": "keystone_chaos_inoculation+keystone_iron_reflexes",
+   "key": [
+    "pob",
+    "mace_strike_phys_pct+eva"
+   ],
+   "keystones": [
+    "keystone_chaos_inoculation",
+    "keystone_iron_reflexes"
+   ]
+  },
+  {
+   "config": "keystone_blood_magic+keystone_darkness",
+   "key": [
+    "pob",
+    "mace_strike_phys_pct+eva"
+   ],
+   "keystones": [
+    "keystone_blood_magic",
+    "keystone_darkness"
+   ]
+  },
+  {
+   "config": "baseline",
+   "key": [
+    "pob",
+    "bow_shot_aspd_crit"
+   ],
+   "keystones": []
+  },
+  {
+   "config": "resolute_technique",
+   "key": [
+    "pob",
+    "bow_shot_aspd_crit"
+   ],
+   "keystones": [
+    "resolute_technique"
+   ]
+  },
+  {
+   "config": "keystone_iron_reflexes",
+   "key": [
+    "pob",
+    "bow_shot_aspd_crit"
+   ],
+   "keystones": [
+    "keystone_iron_reflexes"
+   ]
+  },
+  {
+   "config": "keystone_avatar_of_fire",
+   "key": [
+    "pob",
+    "bow_shot_aspd_crit"
+   ],
+   "keystones": [
+    "keystone_avatar_of_fire"
+   ]
+  },
+  {
+   "config": "keystone_chaos_inoculation",
+   "key": [
+    "pob",
+    "bow_shot_aspd_crit"
+   ],
+   "keystones": [
+    "keystone_chaos_inoculation"
+   ]
+  },
+  {
+   "config": "keystone_fire_spells_become_chaos_spells",
+   "key": [
+    "pob",
+    "bow_shot_aspd_crit"
+   ],
+   "keystones": [
+    "keystone_fire_spells_become_chaos_spells"
+   ]
+  },
+  {
+   "config": "keystone_blood_magic",
+   "key": [
+    "pob",
+    "bow_shot_aspd_crit"
+   ],
+   "keystones": [
+    "keystone_blood_magic"
+   ]
+  },
+  {
+   "config": "keystone_darkness",
+   "key": [
+    "pob",
+    "bow_shot_aspd_crit"
+   ],
+   "keystones": [
+    "keystone_darkness"
+   ]
+  },
+  {
+   "config": "keystone_giants_blood",
+   "key": [
+    "pob",
+    "bow_shot_aspd_crit"
+   ],
+   "keystones": [
+    "keystone_giants_blood"
+   ]
+  },
+  {
+   "config": "resolute_technique+keystone_iron_reflexes",
+   "key": [
+    "pob",
+    "bow_shot_aspd_crit"
+   ],
+   "keystones": [
+    "resolute_technique",
+    "keystone_iron_reflexes"
+   ]
+  },
+  {
+   "config": "keystone_chaos_inoculation+keystone_iron_reflexes",
+   "key": [
+    "pob",
+    "bow_shot_aspd_crit"
+   ],
+   "keystones": [
+    "keystone_chaos_inoculation",
+    "keystone_iron_reflexes"
+   ]
+  },
+  {
+   "config": "keystone_blood_magic+keystone_darkness",
+   "key": [
+    "pob",
+    "bow_shot_aspd_crit"
+   ],
+   "keystones": [
+    "keystone_blood_magic",
+    "keystone_darkness"
+   ]
+  },
+  {
+   "config": "baseline",
+   "key": [
+    "pob",
+    "bow_shot_aspd_crit+eva"
+   ],
+   "keystones": []
+  },
+  {
+   "config": "resolute_technique",
+   "key": [
+    "pob",
+    "bow_shot_aspd_crit+eva"
+   ],
+   "keystones": [
+    "resolute_technique"
+   ]
+  },
+  {
+   "config": "keystone_iron_reflexes",
+   "key": [
+    "pob",
+    "bow_shot_aspd_crit+eva"
+   ],
+   "keystones": [
+    "keystone_iron_reflexes"
+   ]
+  },
+  {
+   "config": "keystone_avatar_of_fire",
+   "key": [
+    "pob",
+    "bow_shot_aspd_crit+eva"
+   ],
+   "keystones": [
+    "keystone_avatar_of_fire"
+   ]
+  },
+  {
+   "config": "keystone_chaos_inoculation",
+   "key": [
+    "pob",
+    "bow_shot_aspd_crit+eva"
+   ],
+   "keystones": [
+    "keystone_chaos_inoculation"
+   ]
+  },
+  {
+   "config": "keystone_fire_spells_become_chaos_spells",
+   "key": [
+    "pob",
+    "bow_shot_aspd_crit+eva"
+   ],
+   "keystones": [
+    "keystone_fire_spells_become_chaos_spells"
+   ]
+  },
+  {
+   "config": "keystone_blood_magic",
+   "key": [
+    "pob",
+    "bow_shot_aspd_crit+eva"
+   ],
+   "keystones": [
+    "keystone_blood_magic"
+   ]
+  },
+  {
+   "config": "keystone_darkness",
+   "key": [
+    "pob",
+    "bow_shot_aspd_crit+eva"
+   ],
+   "keystones": [
+    "keystone_darkness"
+   ]
+  },
+  {
+   "config": "keystone_giants_blood",
+   "key": [
+    "pob",
+    "bow_shot_aspd_crit+eva"
+   ],
+   "keystones": [
+    "keystone_giants_blood"
+   ]
+  },
+  {
+   "config": "resolute_technique+keystone_iron_reflexes",
+   "key": [
+    "pob",
+    "bow_shot_aspd_crit+eva"
+   ],
+   "keystones": [
+    "resolute_technique",
+    "keystone_iron_reflexes"
+   ]
+  },
+  {
+   "config": "keystone_chaos_inoculation+keystone_iron_reflexes",
+   "key": [
+    "pob",
+    "bow_shot_aspd_crit+eva"
+   ],
+   "keystones": [
+    "keystone_chaos_inoculation",
+    "keystone_iron_reflexes"
+   ]
+  },
+  {
+   "config": "keystone_blood_magic+keystone_darkness",
+   "key": [
+    "pob",
+    "bow_shot_aspd_crit+eva"
+   ],
+   "keystones": [
+    "keystone_blood_magic",
+    "keystone_darkness"
+   ]
+  },
+  {
+   "config": "baseline",
+   "key": [
+    "pob",
+    "fireball_fire_nodes"
+   ],
+   "keystones": []
+  },
+  {
+   "config": "resolute_technique",
+   "key": [
+    "pob",
+    "fireball_fire_nodes"
+   ],
+   "keystones": [
+    "resolute_technique"
+   ]
+  },
+  {
+   "config": "keystone_iron_reflexes",
+   "key": [
+    "pob",
+    "fireball_fire_nodes"
+   ],
+   "keystones": [
+    "keystone_iron_reflexes"
+   ]
+  },
+  {
+   "config": "keystone_avatar_of_fire",
+   "key": [
+    "pob",
+    "fireball_fire_nodes"
+   ],
+   "keystones": [
+    "keystone_avatar_of_fire"
+   ]
+  },
+  {
+   "config": "keystone_chaos_inoculation",
+   "key": [
+    "pob",
+    "fireball_fire_nodes"
+   ],
+   "keystones": [
+    "keystone_chaos_inoculation"
+   ]
+  },
+  {
+   "config": "keystone_fire_spells_become_chaos_spells",
+   "key": [
+    "pob",
+    "fireball_fire_nodes"
+   ],
+   "keystones": [
+    "keystone_fire_spells_become_chaos_spells"
+   ]
+  },
+  {
+   "config": "keystone_blood_magic",
+   "key": [
+    "pob",
+    "fireball_fire_nodes"
+   ],
+   "keystones": [
+    "keystone_blood_magic"
+   ]
+  },
+  {
+   "config": "keystone_darkness",
+   "key": [
+    "pob",
+    "fireball_fire_nodes"
+   ],
+   "keystones": [
+    "keystone_darkness"
+   ]
+  },
+  {
+   "config": "keystone_giants_blood",
+   "key": [
+    "pob",
+    "fireball_fire_nodes"
+   ],
+   "keystones": [
+    "keystone_giants_blood"
+   ]
+  },
+  {
+   "config": "resolute_technique+keystone_iron_reflexes",
+   "key": [
+    "pob",
+    "fireball_fire_nodes"
+   ],
+   "keystones": [
+    "resolute_technique",
+    "keystone_iron_reflexes"
+   ]
+  },
+  {
+   "config": "keystone_chaos_inoculation+keystone_iron_reflexes",
+   "key": [
+    "pob",
+    "fireball_fire_nodes"
+   ],
+   "keystones": [
+    "keystone_chaos_inoculation",
+    "keystone_iron_reflexes"
+   ]
+  },
+  {
+   "config": "keystone_blood_magic+keystone_darkness",
+   "key": [
+    "pob",
+    "fireball_fire_nodes"
+   ],
+   "keystones": [
+    "keystone_blood_magic",
+    "keystone_darkness"
+   ]
+  },
+  {
+   "config": "baseline",
+   "key": [
+    "pob",
+    "firebolt_crit_nodes"
+   ],
+   "keystones": []
+  },
+  {
+   "config": "resolute_technique",
+   "key": [
+    "pob",
+    "firebolt_crit_nodes"
+   ],
+   "keystones": [
+    "resolute_technique"
+   ]
+  },
+  {
+   "config": "keystone_iron_reflexes",
+   "key": [
+    "pob",
+    "firebolt_crit_nodes"
+   ],
+   "keystones": [
+    "keystone_iron_reflexes"
+   ]
+  },
+  {
+   "config": "keystone_avatar_of_fire",
+   "key": [
+    "pob",
+    "firebolt_crit_nodes"
+   ],
+   "keystones": [
+    "keystone_avatar_of_fire"
+   ]
+  },
+  {
+   "config": "keystone_chaos_inoculation",
+   "key": [
+    "pob",
+    "firebolt_crit_nodes"
+   ],
+   "keystones": [
+    "keystone_chaos_inoculation"
+   ]
+  },
+  {
+   "config": "keystone_fire_spells_become_chaos_spells",
+   "key": [
+    "pob",
+    "firebolt_crit_nodes"
+   ],
+   "keystones": [
+    "keystone_fire_spells_become_chaos_spells"
+   ]
+  },
+  {
+   "config": "keystone_blood_magic",
+   "key": [
+    "pob",
+    "firebolt_crit_nodes"
+   ],
+   "keystones": [
+    "keystone_blood_magic"
+   ]
+  },
+  {
+   "config": "keystone_darkness",
+   "key": [
+    "pob",
+    "firebolt_crit_nodes"
+   ],
+   "keystones": [
+    "keystone_darkness"
+   ]
+  },
+  {
+   "config": "keystone_giants_blood",
+   "key": [
+    "pob",
+    "firebolt_crit_nodes"
+   ],
+   "keystones": [
+    "keystone_giants_blood"
+   ]
+  },
+  {
+   "config": "resolute_technique+keystone_iron_reflexes",
+   "key": [
+    "pob",
+    "firebolt_crit_nodes"
+   ],
+   "keystones": [
+    "resolute_technique",
+    "keystone_iron_reflexes"
+   ]
+  },
+  {
+   "config": "keystone_chaos_inoculation+keystone_iron_reflexes",
+   "key": [
+    "pob",
+    "firebolt_crit_nodes"
+   ],
+   "keystones": [
+    "keystone_chaos_inoculation",
+    "keystone_iron_reflexes"
+   ]
+  },
+  {
+   "config": "keystone_blood_magic+keystone_darkness",
+   "key": [
+    "pob",
+    "firebolt_crit_nodes"
+   ],
+   "keystones": [
+    "keystone_blood_magic",
+    "keystone_darkness"
+   ]
+  },
+  {
+   "config": "baseline",
+   "key": [
+    "pob",
+    "spark_lightning_nodes"
+   ],
+   "keystones": []
+  },
+  {
+   "config": "resolute_technique",
+   "key": [
+    "pob",
+    "spark_lightning_nodes"
+   ],
+   "keystones": [
+    "resolute_technique"
+   ]
+  },
+  {
+   "config": "keystone_iron_reflexes",
+   "key": [
+    "pob",
+    "spark_lightning_nodes"
+   ],
+   "keystones": [
+    "keystone_iron_reflexes"
+   ]
+  },
+  {
+   "config": "keystone_avatar_of_fire",
+   "key": [
+    "pob",
+    "spark_lightning_nodes"
+   ],
+   "keystones": [
+    "keystone_avatar_of_fire"
+   ]
+  },
+  {
+   "config": "keystone_chaos_inoculation",
+   "key": [
+    "pob",
+    "spark_lightning_nodes"
+   ],
+   "keystones": [
+    "keystone_chaos_inoculation"
+   ]
+  },
+  {
+   "config": "keystone_fire_spells_become_chaos_spells",
+   "key": [
+    "pob",
+    "spark_lightning_nodes"
+   ],
+   "keystones": [
+    "keystone_fire_spells_become_chaos_spells"
+   ]
+  },
+  {
+   "config": "keystone_blood_magic",
+   "key": [
+    "pob",
+    "spark_lightning_nodes"
+   ],
+   "keystones": [
+    "keystone_blood_magic"
+   ]
+  },
+  {
+   "config": "keystone_darkness",
+   "key": [
+    "pob",
+    "spark_lightning_nodes"
+   ],
+   "keystones": [
+    "keystone_darkness"
+   ]
+  },
+  {
+   "config": "keystone_giants_blood",
+   "key": [
+    "pob",
+    "spark_lightning_nodes"
+   ],
+   "keystones": [
+    "keystone_giants_blood"
+   ]
+  },
+  {
+   "config": "resolute_technique+keystone_iron_reflexes",
+   "key": [
+    "pob",
+    "spark_lightning_nodes"
+   ],
+   "keystones": [
+    "resolute_technique",
+    "keystone_iron_reflexes"
+   ]
+  },
+  {
+   "config": "keystone_chaos_inoculation+keystone_iron_reflexes",
+   "key": [
+    "pob",
+    "spark_lightning_nodes"
+   ],
+   "keystones": [
+    "keystone_chaos_inoculation",
+    "keystone_iron_reflexes"
+   ]
+  },
+  {
+   "config": "keystone_blood_magic+keystone_darkness",
+   "key": [
+    "pob",
+    "spark_lightning_nodes"
+   ],
+   "keystones": [
+    "keystone_blood_magic",
+    "keystone_darkness"
+   ]
+  },
+  {
+   "config": "baseline",
+   "key": [
+    "pob",
+    "mace_strike_phys_pct+body"
+   ],
+   "keystones": []
+  },
+  {
+   "config": "resolute_technique",
+   "key": [
+    "pob",
+    "mace_strike_phys_pct+body"
+   ],
+   "keystones": [
+    "resolute_technique"
+   ]
+  },
+  {
+   "config": "keystone_iron_reflexes",
+   "key": [
+    "pob",
+    "mace_strike_phys_pct+body"
+   ],
+   "keystones": [
+    "keystone_iron_reflexes"
+   ]
+  },
+  {
+   "config": "keystone_avatar_of_fire",
+   "key": [
+    "pob",
+    "mace_strike_phys_pct+body"
+   ],
+   "keystones": [
+    "keystone_avatar_of_fire"
+   ]
+  },
+  {
+   "config": "keystone_chaos_inoculation",
+   "key": [
+    "pob",
+    "mace_strike_phys_pct+body"
+   ],
+   "keystones": [
+    "keystone_chaos_inoculation"
+   ]
+  },
+  {
+   "config": "keystone_fire_spells_become_chaos_spells",
+   "key": [
+    "pob",
+    "mace_strike_phys_pct+body"
+   ],
+   "keystones": [
+    "keystone_fire_spells_become_chaos_spells"
+   ]
+  },
+  {
+   "config": "keystone_blood_magic",
+   "key": [
+    "pob",
+    "mace_strike_phys_pct+body"
+   ],
+   "keystones": [
+    "keystone_blood_magic"
+   ]
+  },
+  {
+   "config": "keystone_darkness",
+   "key": [
+    "pob",
+    "mace_strike_phys_pct+body"
+   ],
+   "keystones": [
+    "keystone_darkness"
+   ]
+  },
+  {
+   "config": "keystone_giants_blood",
+   "key": [
+    "pob",
+    "mace_strike_phys_pct+body"
+   ],
+   "keystones": [
+    "keystone_giants_blood"
+   ]
+  },
+  {
+   "config": "resolute_technique+keystone_iron_reflexes",
+   "key": [
+    "pob",
+    "mace_strike_phys_pct+body"
+   ],
+   "keystones": [
+    "resolute_technique",
+    "keystone_iron_reflexes"
+   ]
+  },
+  {
+   "config": "keystone_chaos_inoculation+keystone_iron_reflexes",
+   "key": [
+    "pob",
+    "mace_strike_phys_pct+body"
+   ],
+   "keystones": [
+    "keystone_chaos_inoculation",
+    "keystone_iron_reflexes"
+   ]
+  },
+  {
+   "config": "keystone_blood_magic+keystone_darkness",
+   "key": [
+    "pob",
+    "mace_strike_phys_pct+body"
+   ],
+   "keystones": [
+    "keystone_blood_magic",
+    "keystone_darkness"
+   ]
+  },
+  {
+   "config": "baseline",
+   "key": [
+    "pob",
+    "fireball_fire_nodes+body"
+   ],
+   "keystones": []
+  },
+  {
+   "config": "resolute_technique",
+   "key": [
+    "pob",
+    "fireball_fire_nodes+body"
+   ],
+   "keystones": [
+    "resolute_technique"
+   ]
+  },
+  {
+   "config": "keystone_iron_reflexes",
+   "key": [
+    "pob",
+    "fireball_fire_nodes+body"
+   ],
+   "keystones": [
+    "keystone_iron_reflexes"
+   ]
+  },
+  {
+   "config": "keystone_avatar_of_fire",
+   "key": [
+    "pob",
+    "fireball_fire_nodes+body"
+   ],
+   "keystones": [
+    "keystone_avatar_of_fire"
+   ]
+  },
+  {
+   "config": "keystone_chaos_inoculation",
+   "key": [
+    "pob",
+    "fireball_fire_nodes+body"
+   ],
+   "keystones": [
+    "keystone_chaos_inoculation"
+   ]
+  },
+  {
+   "config": "keystone_fire_spells_become_chaos_spells",
+   "key": [
+    "pob",
+    "fireball_fire_nodes+body"
+   ],
+   "keystones": [
+    "keystone_fire_spells_become_chaos_spells"
+   ]
+  },
+  {
+   "config": "keystone_blood_magic",
+   "key": [
+    "pob",
+    "fireball_fire_nodes+body"
+   ],
+   "keystones": [
+    "keystone_blood_magic"
+   ]
+  },
+  {
+   "config": "keystone_darkness",
+   "key": [
+    "pob",
+    "fireball_fire_nodes+body"
+   ],
+   "keystones": [
+    "keystone_darkness"
+   ]
+  },
+  {
+   "config": "keystone_giants_blood",
+   "key": [
+    "pob",
+    "fireball_fire_nodes+body"
+   ],
+   "keystones": [
+    "keystone_giants_blood"
+   ]
+  },
+  {
+   "config": "resolute_technique+keystone_iron_reflexes",
+   "key": [
+    "pob",
+    "fireball_fire_nodes+body"
+   ],
+   "keystones": [
+    "resolute_technique",
+    "keystone_iron_reflexes"
+   ]
+  },
+  {
+   "config": "keystone_chaos_inoculation+keystone_iron_reflexes",
+   "key": [
+    "pob",
+    "fireball_fire_nodes+body"
+   ],
+   "keystones": [
+    "keystone_chaos_inoculation",
+    "keystone_iron_reflexes"
+   ]
+  },
+  {
+   "config": "keystone_blood_magic+keystone_darkness",
+   "key": [
+    "pob",
+    "fireball_fire_nodes+body"
+   ],
+   "keystones": [
+    "keystone_blood_magic",
+    "keystone_darkness"
+   ]
+  },
+  {
+   "config": "baseline",
+   "key": [
+    "lexicon",
+    "mixed_02"
+   ],
+   "keystones": []
+  },
+  {
+   "config": "resolute_technique",
+   "key": [
+    "lexicon",
+    "mixed_02"
+   ],
+   "keystones": [
+    "resolute_technique"
+   ]
+  },
+  {
+   "config": "keystone_iron_reflexes",
+   "key": [
+    "lexicon",
+    "mixed_02"
+   ],
+   "keystones": [
+    "keystone_iron_reflexes"
+   ]
+  },
+  {
+   "config": "keystone_avatar_of_fire",
+   "key": [
+    "lexicon",
+    "mixed_02"
+   ],
+   "keystones": [
+    "keystone_avatar_of_fire"
+   ]
+  },
+  {
+   "config": "keystone_chaos_inoculation",
+   "key": [
+    "lexicon",
+    "mixed_02"
+   ],
+   "keystones": [
+    "keystone_chaos_inoculation"
+   ]
+  },
+  {
+   "config": "keystone_fire_spells_become_chaos_spells",
+   "key": [
+    "lexicon",
+    "mixed_02"
+   ],
+   "keystones": [
+    "keystone_fire_spells_become_chaos_spells"
+   ]
+  },
+  {
+   "config": "keystone_blood_magic",
+   "key": [
+    "lexicon",
+    "mixed_02"
+   ],
+   "keystones": [
+    "keystone_blood_magic"
+   ]
+  },
+  {
+   "config": "keystone_darkness",
+   "key": [
+    "lexicon",
+    "mixed_02"
+   ],
+   "keystones": [
+    "keystone_darkness"
+   ]
+  },
+  {
+   "config": "keystone_giants_blood",
+   "key": [
+    "lexicon",
+    "mixed_02"
+   ],
+   "keystones": [
+    "keystone_giants_blood"
+   ]
+  },
+  {
+   "config": "resolute_technique+keystone_iron_reflexes",
+   "key": [
+    "lexicon",
+    "mixed_02"
+   ],
+   "keystones": [
+    "resolute_technique",
+    "keystone_iron_reflexes"
+   ]
+  },
+  {
+   "config": "keystone_chaos_inoculation+keystone_iron_reflexes",
+   "key": [
+    "lexicon",
+    "mixed_02"
+   ],
+   "keystones": [
+    "keystone_chaos_inoculation",
+    "keystone_iron_reflexes"
+   ]
+  },
+  {
+   "config": "keystone_blood_magic+keystone_darkness",
+   "key": [
+    "lexicon",
+    "mixed_02"
+   ],
+   "keystones": [
+    "keystone_blood_magic",
+    "keystone_darkness"
+   ]
+  },
+  {
+   "config": "baseline",
+   "key": [
+    "lexicon",
+    "mixed_09"
+   ],
+   "keystones": []
+  },
+  {
+   "config": "baseline",
+   "key": [
+    "lexicon",
+    "mixed_10"
+   ],
+   "keystones": []
+  },
+  {
+   "config": "baseline",
+   "key": [
+    "lexicon",
+    "mixed_11"
+   ],
+   "keystones": []
+  },
+  {
+   "config": "baseline",
+   "key": [
+    "lexicon",
+    "def_es_evasion_armour"
+   ],
+   "keystones": []
+  },
+  {
+   "config": "resolute_technique",
+   "key": [
+    "lexicon",
+    "def_es_evasion_armour"
+   ],
+   "keystones": [
+    "resolute_technique"
+   ]
+  },
+  {
+   "config": "keystone_iron_reflexes",
+   "key": [
+    "lexicon",
+    "def_es_evasion_armour"
+   ],
+   "keystones": [
+    "keystone_iron_reflexes"
+   ]
+  },
+  {
+   "config": "keystone_avatar_of_fire",
+   "key": [
+    "lexicon",
+    "def_es_evasion_armour"
+   ],
+   "keystones": [
+    "keystone_avatar_of_fire"
+   ]
+  },
+  {
+   "config": "keystone_chaos_inoculation",
+   "key": [
+    "lexicon",
+    "def_es_evasion_armour"
+   ],
+   "keystones": [
+    "keystone_chaos_inoculation"
+   ]
+  },
+  {
+   "config": "keystone_fire_spells_become_chaos_spells",
+   "key": [
+    "lexicon",
+    "def_es_evasion_armour"
+   ],
+   "keystones": [
+    "keystone_fire_spells_become_chaos_spells"
+   ]
+  },
+  {
+   "config": "keystone_blood_magic",
+   "key": [
+    "lexicon",
+    "def_es_evasion_armour"
+   ],
+   "keystones": [
+    "keystone_blood_magic"
+   ]
+  },
+  {
+   "config": "keystone_darkness",
+   "key": [
+    "lexicon",
+    "def_es_evasion_armour"
+   ],
+   "keystones": [
+    "keystone_darkness"
+   ]
+  },
+  {
+   "config": "keystone_giants_blood",
+   "key": [
+    "lexicon",
+    "def_es_evasion_armour"
+   ],
+   "keystones": [
+    "keystone_giants_blood"
+   ]
+  },
+  {
+   "config": "resolute_technique+keystone_iron_reflexes",
+   "key": [
+    "lexicon",
+    "def_es_evasion_armour"
+   ],
+   "keystones": [
+    "resolute_technique",
+    "keystone_iron_reflexes"
+   ]
+  },
+  {
+   "config": "keystone_chaos_inoculation+keystone_iron_reflexes",
+   "key": [
+    "lexicon",
+    "def_es_evasion_armour"
+   ],
+   "keystones": [
+    "keystone_chaos_inoculation",
+    "keystone_iron_reflexes"
+   ]
+  },
+  {
+   "config": "keystone_blood_magic+keystone_darkness",
+   "key": [
+    "lexicon",
+    "def_es_evasion_armour"
+   ],
+   "keystones": [
+    "keystone_blood_magic",
+    "keystone_darkness"
+   ]
+  }
+ ]
+}

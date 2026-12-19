@@ -11,7 +11,7 @@ both consumers (the hit and the defences). A build below the scorer's threshold 
 """
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from fractions import Fraction
 
 from ..catalog import armour_bases, class_base, client_constants, monster_stats
@@ -198,7 +198,7 @@ class ClientScorer:
             d = defences(self.index, build.class_name, build.level, tuple(build.nodes), tuple(build.items),
                          self.passives, self.gear, build.resistance_penalty, build.rewards, self.weapons,
                          self.armour, build.conditions, dict(build.counts), tuple(build.jewels),
-                         self.replay.jewel_index)
+                         self.replay.jewel_index, self.replay.keystone_index)
         except ValueError as exc:
             return self._finish(self._refused(["defences: " + str(exc)]))
         _, reward_ignored = class_base.reward_rows(self.index, build.rewards)
@@ -213,7 +213,13 @@ class ClientScorer:
         rate = Fraction(10 ** 6, max(bound.duration_us, bound.cooldown_us))
         resistances = tuple((_RESIST[n].lower(), r["capped"]) for n, r in d["resistances"].items() if r["capped"])
         pools = incoming.Defences(d["Life"], d["EnergyShield"], d["Armour"], d["Evasion"], resistances)
-        s = incoming.survival(pools, enemy.hit, enemy.window_s, rules=self.rules)
+        hit = enemy.hit
+        if "chaos" in d.get("keystones", {}).get("immune", ()):
+            # Chaos Inoculation (#258): chaos damage is not taken (PoB ChaosDamageTaken more -100%, not a resistance).
+            hit = replace(hit, damage=tuple((k, v) for k, v in hit.damage if k != "chaos"))
+            if not hit.damage:
+                return self._finish(self._refused(["survival: the enemy hit is chaos damage only and the build is immune"]))
+        s = incoming.survival(pools, hit, enemy.window_s, rules=self.rules)
         survival = {"life": d["Life"], "energy_shield": d["EnergyShield"], "armour": d["Armour"],
                     "evasion": d["Evasion"], "resistances": resistances, "ehp": _sig(s.ehp), "hits": _sig(s.hits),
                     "total_hits": _sig(s.total_hits), "time_to_death": _sig(s.time_to_death), "survives": not s.dies_before,
@@ -255,10 +261,11 @@ def rank(entries, seed=0):
 def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v2"):
     """A ClientScorer from a Steam install and the reader tools, every snapshot pinned to a given SHA-256.
 
-    hashes: {name: hash} for PIN_KEYS, and optionally "jewels" (catalog.jewels/1, #247): without it a build with jewels is
-    refused and every pin and digest is the same as before. Raises when a capture differs from its hash. supports: the support catalog of the
+    hashes: {name: hash} for PIN_KEYS, and optionally "jewels" (catalog.jewels/1, #247) and "keystones" (catalog.keystones/1,
+    #258): without "jewels" a build with jewels is refused, without "keystones" a keystone flag stays unapplied, and every pin
+    and digest is the same as before. Raises when a capture differs from its hash. supports: the support catalog of the
     damage snapshot ("v2" is typed-hit/6, "v3" typed-hit/8; the damage hash is that of the chosen snapshot)."""
-    from ..catalog import (action_profiles, gear, jewels, passives, skill_conversions, skill_costs, skill_timing, typed_v3)
+    from ..catalog import (action_profiles, gear, jewels, keystones, passives, skill_conversions, skill_costs, skill_timing, typed_v3)
     missing = [k for k in PIN_KEYS if k not in hashes]
     if missing:
         raise ValueError(f"missing snapshot hashes: {missing}")
@@ -272,15 +279,19 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v2"):
     conv = skill_conversions.capture(install, tools, skill_conversions.SCHEMA2)
     classes = class_base.capture(install, tools)
     jewel_snap = jewels.capture(install, tools) if "jewels" in hashes else None
+    keystone_snap = keystones.capture(install, tools) if "keystones" in hashes else None
     replay = DamageReplay(*inputs, passives=(pas, hashes["passives"]), gear=(gears, hashes["gear"]), constants=constants,
                           conversions=(conv, hashes["conversions"]), class_base=(classes, hashes["class_base"]),
-                          jewels=(jewel_snap, hashes["jewels"]) if jewel_snap is not None else None)
+                          jewels=(jewel_snap, hashes["jewels"]) if jewel_snap is not None else None,
+                          keystones=(keystone_snap, hashes["keystones"]) if keystone_snap is not None else None)
     armour = armour_bases.load(armour_bases.capture(install, tools), hashes["armour"])
     snap = monster_stats.capture(install, tools)
     if content_hash(snap) != hashes["monsters"]:
         raise ValueError("stale monster stats snapshot: " + content_hash(snap))
-    return ClientScorer(replay, costs, armour, {k: hashes[k] for k in PIN_KEYS + (("jewels",) if jewel_snap else ())},
+    extra = (("jewels",) if jewel_snap else ()) + (("keystones",) if keystone_snap else ())
+    return ClientScorer(replay, costs, armour, {k: hashes[k] for k in PIN_KEYS + extra},
                         threshold,
                         monster_stats.load(snap, hashes["monsters"]),
                         {"costs": costs, "profiles": inputs[4], "damage": inputs[6], "passives": pas, "gear": gears,
-                         **({"jewels": jewel_snap} if jewel_snap else {})})
+                         **({"jewels": jewel_snap} if jewel_snap else {}),
+                         **({"keystones": keystone_snap} if keystone_snap else {})})

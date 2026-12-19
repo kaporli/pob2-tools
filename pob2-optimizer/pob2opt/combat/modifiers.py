@@ -126,20 +126,30 @@ class Bucket:
     acc_base: int = 0
     acc_inc: int = 0
     speed_inc: int = 0
+    acc_more: list = field(default_factory=list)   # keystone flags (#258): MORE accuracy values
+    never_crit: bool = False                       # keystone flag: the hit cannot crit
     applied: list = field(default_factory=list)    # (source, name, kind, value)
     unapplied: list = field(default_factory=list)  # (source, name, kind, value, reason)
     enabled: list = field(default_factory=list)    # typed-hit/7: (source, name, kind, value, requires) applied by a condition
 
     def accuracy(self, base):
         """PoB CalcOffence.lua 2924: floor(base * (1 + inc / 100)). PoB clamps at 0, hit_chance maps negatives to 5."""
-        return (base + self.acc_base) * (100 + self.acc_inc) // 100
+        x = (base + self.acc_base) * (100 + self.acc_inc) // 100
+        for v in self.acc_more:
+            x = x * (100 + v) // 100
+        return x
 
     def accuracy_pob(self, base):
         """PoB 2924 in doubles: max(0, floor(base * (1 + inc / 100) * more)), more = 1 here. Used with a character."""
-        return max(math.floor((base + self.acc_base) * (1 + self.acc_inc / 100)), 0)
+        more = 1.0
+        for v in self.acc_more:
+            more *= 1 + v / 100
+        return max(math.floor((base + self.acc_base) * (1 + self.acc_inc / 100) * more), 0)
 
     def crit_chance(self, base):
         """PoB 4054-4094 (4083): round(base * (1 + inc / 100), 2), then the 100 cap. base in percent."""
+        if self.never_crit:
+            return Fraction(0)
         x = rnd((Fraction(base) + self.crit_base) * (100 + self.crit_inc) / 100, 2)
         return min(max(x, Fraction(0)), Fraction(100))
 
@@ -223,7 +233,8 @@ def conditions_hold(row, conditions, counts=None):
     return resolve(row, conditions, counts or {})[0] == ""
 
 
-def bucket(rows, tags, attack, extra=(), weapon_slots=(), weapon_flags=None, conditions=frozenset(), counts=None):
+def bucket(rows, tags, attack, extra=(), weapon_slots=(), weapon_flags=None, conditions=frozenset(), counts=None,
+           keystones=None):
     """Sort rows into the hit model's buckets. Every row ends up applied or unapplied with a reason.
 
     weapon_slots: worn weapon slots. Their converted global rows apply to attacks only.
@@ -232,6 +243,8 @@ def bucket(rows, tags, attack, extra=(), weapon_slots=(), weapon_flags=None, con
     conditions (typed-hit/7): the game's condition strings that hold. A row applies when every `requires` entry is in the
     set; any other row with `requires` stays unapplied. counts: {counted wording: n}; a counted row applies with its value
     times n, and stays unapplied as "count required" without it.
+    keystones (#258): `catalog.keystones.Effects` of the build. Its accuracy and crit flags set the bucket's fields and its rows
+    are applied; None changes nothing.
     """
     counts = counts or {}
     flags, keywords = context(tags, attack)
@@ -308,7 +321,20 @@ def bucket(rows, tags, attack, extra=(), weapon_slots=(), weapon_flags=None, con
             b.applied.append((src, name, kind, value))
             if row.get("requires"):
                 b.enabled.append((src, name, kind, value, tuple(row["requires"])))
+    if keystones is not None:
+        _keystones(b, keystones, attack)
     return b
+
+
+def _keystones(b, effects, attack):
+    """Keystone flags of the hit (#258): Accuracy doubled (a MORE of 100, once however many sources grant it) and never
+    critical. A spell has no accuracy, so the doubling has no effect on it; its rows are still applied."""
+    from ..catalog import keystones
+    if "accuracy_doubled" in effects.flags and attack:
+        b.acc_more.append(100)
+    if "never_crit" in effects.flags:
+        b.never_crit = True
+    b.applied += effects.applied(keystones.HIT_FLAGS)
 
 
 def local_ranges(ranges, block):
