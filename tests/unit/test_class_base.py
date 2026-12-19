@@ -213,3 +213,36 @@ def test_results_without_a_character_do_not_change():
 def test_class_base_needs_typed_hit_5():
     with pytest.raises(ValueError, match="typed-hit/5"):
         DamageReplay(*damage(True), class_base=snapshot())
+
+
+def test_attributes_round_in_doubles_as_pob_does():
+    # Dex 15 + 10 = 25 with 82% increased: 25 * 1.82 = 45.4999..., PoB rounds to 45 (exact arithmetic gives 46).
+    from fractions import Fraction as F
+    assert F(25) * F(182, 100) == F(91, 2)
+    out = class_base.attributes(index(), "Ranger", [row("Dex", 10), row("Dex", 82, "INC")])
+    assert out["Dex"] == 45
+    more = class_base.attributes(index(), "Witch", [row("Int", 5, "BASE"), row("Int", 7, "MORE"), row("Int", 9, "MORE")])
+    assert more["Int"] == int(20 * ((1 + 0 / 100) * ((1 * (1 + 7 / 100)) * (1 + 9 / 100))) + 0.5)
+
+
+def test_character_accuracy_floors_in_doubles():
+    # (base + 80) * 1.1 in doubles, as PoB's floor(base * (1 + inc / 100) * more)
+    enemy = Enemy(evasion=1000)
+    b = hit(engine(), character=("Ranger", 50), nodes=(11, 12), enemy=enemy).hits[0].breakdown
+    assert b.hit_pct == hit_chance(int((384 + 80) * (1 + 10 / 100)), 1000)
+
+
+def test_refused_attribute_sources_are_listed_with_the_base_accuracy():
+    nodes = NODES + ((31, [("base_strength_per_ten_dexterity", 1)]),)
+    out = hit(engine(nodes=nodes), character=("Ranger", 50), nodes=(21, 31), enemy=Enemy(evasion=1000))
+    b = out.hits[0].breakdown
+    assert dict(b.base)["accuracy"] == 6 * 49 + 6 * 25
+    assert dict(b.base)["incomplete"] == ("passive:31",)
+    assert any(r[0] == "passive:31" for r in b.refused)
+    assert hit(engine(), accuracy=500, enemy=Enemy(evasion=1000)).hits[0].breakdown.base == ()
+
+
+def test_incomplete_reads_refused_and_partial_attribute_stats_only():
+    refused = [("a", "base_strength_x", "why"), ("b", "other_stat", "why"), ("c", "x,intelligence_y", "why")]
+    partial = [("d", ("some_stat", "all_attributes_z")), ("e", ("some_stat",))]
+    assert class_base.incomplete(refused, partial) == ("a", "c", "d")

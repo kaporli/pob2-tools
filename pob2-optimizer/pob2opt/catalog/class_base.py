@@ -6,6 +6,7 @@ this reader does not load, so they are fixed here with their PoB key names and s
 """
 from __future__ import annotations
 
+import math
 from fractions import Fraction
 
 from ..chayula.client import read_tables
@@ -111,13 +112,15 @@ def _class(index, name):
 
 
 def _rnd(x):
-    """PoB round (Common.lua 732-738): floor(x + 0.5), exact."""
-    x = Fraction(x)
-    return (2 * x.numerator + x.denominator) // (2 * x.denominator)
+    """PoB round (Common.lua 732-738): floor(x + 0.5) on a double."""
+    return math.floor(x + 0.5)
 
 
 def attributes(index, class_name, rows=()):
-    """{Str, Dex, Int}: max(round(base * (1 + INC / 100) * MORE), 0), CalcPerform.lua 435-438.
+    """{Str, Dex, Int}: max(round(base * ((1 + INC / 100) * MORE)), 0), CalcPerform.lua 435-438.
+
+    Doubles in PoB's order: calcLib.val (CalcTools.lua 50-57) is base * calcLib.mod, calcLib.mod (16-19) is
+    inc * more with inc = 1 + sum / 100 (26-32), and More (ModDB.lua 214-252) multiplies 1 + value / 100 in row order.
 
     rows: modifier rows (source, name, kind, value, tags_required, keywords_required) as collected for
     typed-hit/4, where they stay unapplied. Only BASE, INC and MORE rows of Str, Dex and Int count.
@@ -126,7 +129,7 @@ def attributes(index, class_name, rows=()):
     row = _class(index, class_name)
     base = {a: row[_ATTRIBUTE_FIELD[a]] for a in ATTRIBUTES}
     inc = {a: 0 for a in ATTRIBUTES}
-    more = {a: Fraction(1) for a in ATTRIBUTES}
+    more = {a: 1.0 for a in ATTRIBUTES}
     for r in rows:
         name = r["name"]
         if name not in ATTRIBUTES:
@@ -139,10 +142,10 @@ def attributes(index, class_name, rows=()):
         elif r["kind"] == "INC":
             inc[name] += value
         elif r["kind"] == "MORE":
-            more[name] *= Fraction(100 + value, 100)
+            more[name] *= 1 + value / 100
         else:
             raise ValueError(f"{r['source']}: unsupported {name} {r['kind']}")
-    return {a: max(_rnd(Fraction(base[a]) * (100 + inc[a]) / 100 * more[a]), 0) for a in ATTRIBUTES}
+    return {a: max(_rnd(base[a] * ((1 + inc[a] / 100) * more[a])), 0) for a in ATTRIBUTES}
 
 
 def accuracy(index, class_name, level, rows=()):
@@ -152,10 +155,23 @@ def accuracy(index, class_name, level, rows=()):
         + c["accuracy_per_dexterity"] * attributes(index, class_name, rows)["Dex"]
 
 
+_ATTRIBUTE_WORDS = ("strength", "dexterity", "intelligence", "attribute")
+
+
+def incomplete(refused, partial):
+    """Sources of refused or partial stats that name an attribute: their rows are missing from `attributes`.
+
+    refused: (source, stat ids joined by commas, reason); partial: (source, stat ids), as on the hit breakdown.
+    """
+    return tuple(sorted({s for s, stats, *_ in list(refused) + list(partial)
+                         if any(w in (stats if isinstance(stats, str) else ",".join(stats)) for w in _ATTRIBUTE_WORDS)}))
+
+
 def character(index, class_name, level, rows=(), quests=True):
     """A naked character as PoB shows it: Life, Mana, EnergyShield, Str, Dex, Int, Accuracy, Evasion, Armour, Spirit.
 
-    Life and Mana are base * (1 + INC / 100), rounded (CalcDefence.lua 74-103); a result is at least 1.
+    Life and Mana are base * (1 + INC / 100) in doubles, rounded (CalcDefence.lua 74-103: no conversion, extra or
+    total, so (base * 1 + 0) * (1 + inc / 100) * 1 + 0); a result is at least 1.
     Life base = BaseMaxLife + 12 * level + 2 * Str; Mana base = BaseMaxMana + 4 * level + 2 * Int.
     PoB's 12 * level + 16 and 4 * level + 30 read 16 and 30 from the client bases.
     quests: PoB's default-on quest rewards (+20 Life, 5% increased Life and Mana, +100 Spirit).
@@ -166,8 +182,8 @@ def character(index, class_name, level, rows=(), quests=True):
     q = QUEST if quests else dict.fromkeys(QUEST, 0)
     life = row["base_life"] + c["life_per_level"] * level + c["life_per_strength"] * attrs["Str"] + q["life"]
     mana = row["base_mana"] + c["mana_per_level"] * level + c["mana_per_intelligence"] * attrs["Int"]
-    return {"Life": max(_rnd(Fraction(life) * (100 + q["life_inc_pct"]) / 100), 1),
-            "Mana": max(_rnd(Fraction(mana) * (100 + q["mana_inc_pct"]) / 100), 1),
+    return {"Life": max(_rnd(life * (1 + q["life_inc_pct"] / 100)), 1),
+            "Mana": max(_rnd(mana * (1 + q["mana_inc_pct"] / 100)), 1),
             "EnergyShield": 0, **attrs, "Accuracy": accuracy(index, class_name, level, rows),
             "Evasion": c["base_evasion_rating"], "Armour": 0, "Spirit": max(q["spirit"], 1)}
 

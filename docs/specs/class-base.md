@@ -39,7 +39,9 @@ maximum Life (255), 5% increased maximum Mana (156), Spirit +30, +30, +40 (26, 1
 
 ## Formulas
 
-Level is an integer in 1..100 (bool refused). `rnd` is PoB's `floor(x + 0.5)` (Common.lua 732), exact.
+Level is an integer in 1..100 (bool refused). `rnd` is PoB's `floor(x + 0.5)` (Common.lua 732). Attributes, Life, Mana and the character accuracy use IEEE doubles in PoB's
+order (`base * ((1 + INC / 100) * MORE)`, CalcTools.lua 16-32, 50-57, ModDB.lua 214-252; `(base) * (1 + INC / 100)` for Life and Mana, CalcDefence.lua 74-103; `floor(base * (1 + INC / 100))` for accuracy, CalcOffence.lua 2924),
+so values like 25 * 1.82 round to 45 as in PoB, not 46. Integer arithmetic (the base sums, per-level terms) is exact. An explicit `accuracy` keeps the exact integer floor of typed-hit/4.
 
 * Attribute: `max(rnd(base * (100 + INC) / 100 * MORE), 0)` (CalcPerform.lua 435-438), base = class attribute
   plus BASE rows. Class attributes do not scale with level.
@@ -53,7 +55,8 @@ Level is an integer in 1..100 (bool refused). `rnd` is PoB's `floor(x + 0.5)` (C
 
 `attributes`, `accuracy` and `character` take optional `rows`: modifier rows as `modifiers.collect` returns them
 (passives and gear). Only `Str`, `Dex`, `Int` rows of kind BASE, INC and MORE count; a conditional row or another
-kind is refused. These rows stay unapplied in `typed-hit/4` and `/5` results.
+kind is refused. Refused or partial stats that name an attribute are not rows: with a character they are listed in
+`Breakdown.base` as `("incomplete", sources)` next to the class, level and base accuracy, and stay in `refused` and `partial`. These rows stay unapplied in `typed-hit/4` and `/5` results.
 
 ## Hit model
 
@@ -73,7 +76,7 @@ accuracy is unused for them.
 
 1. Every client class has `BaseMaxLife = 16` and `BaseMaxMana = 30` (PoB constant terms) and the IntegerId of
    the PoB class of the same name.
-2. Every row of PoB 0.26.0 naked characters (5 levels, all classes) equals `character()` field by field: exact.
+2. Every row of PoB 0.26.0 naked characters (5 levels, all classes) equals `character()` field by field (integers, no tolerance).
 3. For the classes in the PoB excerpt (legacy client classes such as Marauder and Templar are listed, not compared), the unarmed weapon equals PoB Data.lua 638-649 (physical 2 to 5, 6 or 8, rate 1.65), reading WeaponSpeed as
    milliseconds (unverified).
 4. Per PoB hit scenario (level 50): class accuracy plus the scenario's accuracy rows equals PoB `Accuracy`, and the

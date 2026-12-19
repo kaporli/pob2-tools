@@ -38,6 +38,9 @@ class Breakdown:
     partial: tuple = ()
     local: tuple = ()
     conversion: tuple = ()  # typed-hit/5: (PoB mod name, value) of the skill's conversion and gain-as rows
+    # typed-hit/5 with a character: (("class", name), ("level", n), ("accuracy", base), ("incomplete", sources)).
+    # incomplete lists sources with refused or partial attribute stats: the base accuracy lacks their rows.
+    base: tuple = ()
 
 
 @dataclass(frozen=True)

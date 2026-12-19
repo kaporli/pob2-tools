@@ -293,12 +293,12 @@ class DamageReplay:
         evasion = req.enemy.evasion
         if attack:
             if req.accuracy is not None:
-                base = req.accuracy
+                final = req.accuracy if mods is None else mods.accuracy(req.accuracy)
             elif req.character is not None:
-                base = class_catalog.accuracy(self._class, *req.character, rows)
+                final = mods.accuracy_pob(class_catalog.accuracy(self._class, *req.character, rows))
             else:
                 raise ValueError("accuracy required")
-            hit = hit_chance(base if mods is None else mods.accuracy(base), evasion)
+            hit = hit_chance(final, evasion)
         else:
             hit = 100
         row = self._crits[req.skill, req.level, req.part]
@@ -457,6 +457,10 @@ class DamageReplay:
                 ranges = conversion.apply(ranges, conv_mods)
                 character["conversion"] = tuple(conv_mods)
             crit = self._crit_input(req, attack, weapon, mods, weapon_crit, char.rows if char else ()) if self._crit else None
+            if req.character is not None:
+                character["base"] = (("class", req.character[0]), ("level", req.character[1]),
+                                     ("accuracy", class_catalog.accuracy(self._class, *req.character, char.rows)),
+                                     ("incomplete", class_catalog.incomplete(char.refused, char.partial)))
             details = resolve_hit(req, ranges, self._tags[req.skill], self._supports, meta,
                                   weapon["implicit_rows"] if attack else (), crit,
                                   increased=tuple(mods.inc) if mods else (),

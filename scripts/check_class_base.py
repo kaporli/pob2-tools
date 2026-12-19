@@ -95,8 +95,9 @@ def compare_accuracy(world, engine, scn, maps):
     base = class_base.accuracy(engine._class, *char, rows)
     if attack:
         applied = [(n, k, v) for _, n, k, v in b.applied if n == "Accuracy"]
-        mine = (base + sum(v for _, k, v in applied if k == "BASE")) * (
-            100 + sum(v for _, k, v in applied if k == "INC")) // 100
+        b2 = modifiers.Bucket(acc_base=sum(v for _, k, v in applied if k == "BASE"),
+                              acc_inc=sum(v for _, k, v in applied if k == "INC"))
+        mine = b2.accuracy_pob(base)
         want = hit.get("AccuracyHitChance", hit["HitChance"])
         out["fields"].append(("hit_chance", want, b.hit_pct, want == b.hit_pct))
     else:
