@@ -60,7 +60,11 @@ enemy's armour and resistances (PoB runs two damage passes, `CalcOffence.lua`
 `after = hit * ((1 - c) * mitigated(mean) + c * mitigated(mean * m))` and
 `before = hit * (1 - c + c * m) * mean`. For elemental types this equals
 mitigating the expected value; physical armour is not linear, so it differs.
-The hit amount is the floored sum of `after`. Breakdown `before` and `after`
+The hit amount is the floored sum of `after`. Flooring an expected value per applied hit
+biases the total low by under 1 per hit (the encounter takes integer
+damage). A hit is refused as "no positive modeled base hit" only when the base
+hit, before hit chance and crit, is zero, so a 5% hit chance on a mean of 15
+still models (0.75 floors to 0). Breakdown `before` and `after`
 are these expected values.
 
 ## Inputs
@@ -93,8 +97,8 @@ python scripts/check_typed_v3.py --install $game --tools $tools --cost-hash $cos
 python -m pytest -q tests/unit/test_crit_accuracy.py tests/unit/test_typed_replay.py tests/unit/test_stat_sets.py
 ```
 
-The audit runs every modeled part with accuracy 700 against evasion 1000 and
-no armour or resistance, recomputes hit chance, base crit and expected damage
-from the raw tables, and requires an exact match. With `--exports` it compares
+The audit runs every modeled part with accuracy 700 against evasion 1000, armour 300 and
+25% fire, cold and lightning resistance, recomputes hit chance, base crit and expected damage
+from the raw tables, and requires an exact match, including the separate armour mitigation of crit and non-crit hits. With `--exports` it compares
 `crit_raw / 100` with `critChance` in `act_*.lua` (primary levels directly,
 later parts by set label as in the stat set parity).

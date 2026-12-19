@@ -10,7 +10,7 @@ from decimal import Decimal
 from fractions import Fraction
 from pathlib import Path
 
-from check_stat_sets import expected_range, level_index, raw_rows
+from check_stat_sets import level_index, raw_rows
 from compare_typed_exports import SKILL_FILES, _M, _blocks, _counts, _int, _read, _set_bodies, _str, set_labels
 from pob2opt.catalog import action_profiles, skill_costs, skill_timing, typed_v3
 from pob2opt.catalog.implicits import weapon_ranges
@@ -20,7 +20,9 @@ from pob2opt.combat.encounter import Actor, Target
 from pob2opt.combat.mitigation import Enemy
 from pob2opt.domain.identity import content_hash
 
-ACCURACY, EVASION = 700, 1000  # scenario inputs, not game data
+ACCURACY, EVASION, ARMOUR, RESIST = 700, 1000, 300, 25  # scenario inputs, not game data
+ELEMENTS = ("fire", "cold", "lightning")
+_SPELL = re.compile(r"spell_(minimum|maximum)_base_(physical|fire|cold|lightning|chaos)_damage")
 _CRIT = re.compile(r"\bcritChance = (-?\d+(?:\.\d+)?),")
 
 
@@ -36,8 +38,34 @@ def raw_crit(tables, rows, part):
     return None
 
 
-def expected_hit(tables, rows, part, total, attack, weapon_crit):
-    """(hit %, base crit %, expected damage sum) or the refusal text, from raw rows only."""
+def type_means(tables, rows, weapon):
+    """Per-type scaled mean of the hit. Attacks scale the weapon ranges, spells the merged spell rows."""
+    if weapon is not None:
+        ranges = {t: (Fraction(lo), Fraction(hi)) for t, (lo, hi) in weapon.items()}
+    else:
+        ranges = {}
+        for row in rows:
+            for ref, value in zip(row["FloatStats"], row["BaseResolvedValues"]):
+                m = _SPELL.fullmatch(tables["Stats"][ref]["Id"])
+                if m:
+                    lo_hi = ranges.setdefault(m[2], [Fraction(0), Fraction(0)])
+                    lo_hi[m[1] == "maximum"] += value
+    mult = Fraction(10000 + rows[-1]["BaseMultiplier"], 10000)
+    return {t: (lo + hi) / 2 * mult for t, (lo, hi) in ranges.items()}
+
+
+def mitigated(kind, amount):
+    """Scenario enemy: 300 armour (physical, capped at 3/4) and 25% elemental resistance."""
+    if kind == "physical":
+        return amount * (1 - min(Fraction(3, 4), Fraction(ARMOUR) / (ARMOUR + 10 * amount))) if amount else amount
+    return amount * Fraction(100 - RESIST, 100) if kind in ELEMENTS else amount
+
+
+def expected_hit(tables, rows, part, weapon, attack, weapon_crit):
+    """(hit %, base crit %, base mean, expected damage sum) or the refusal text, from raw rows only.
+
+    Non-crit and crit (x2) hits are mitigated apart, weighted by crit share, times hit chance.
+    """
     own = rows[-1]
     if own["AttackCritChance"] and own["SpellCritChance"] and own["AttackCritChance"] != own["SpellCritChance"]:
         return "crit source ambiguous"
@@ -48,9 +76,10 @@ def expected_hit(tables, rows, part, total, attack, weapon_crit):
     else:
         hit = 100
         raw = crit or 0
-    low, high = expected_range(tables, rows, total)
+    means = type_means(tables, rows, weapon if attack else None)
     c = Fraction(min(raw, 10000), 10000) * hit / 100
-    return hit, Fraction(min(raw, 10000), 100), Fraction(hit, 100) * (1 - c + 2 * c) * Fraction(low + high, 20000)
+    total = sum((1 - c) * mitigated(t, m) + c * mitigated(t, 2 * m) for t, m in means.items())
+    return hit, Fraction(min(raw, 10000), 100), sum(means.values()), Fraction(hit, 100) * total
 
 
 def _hit_pct(accuracy, evasion):
@@ -152,7 +181,7 @@ def check(args):
     levels = {(r["effect_id"], r["level"]): r for r in data["levels"]}
     index = level_index(tables)
     stats, records = Counter(), []
-    enemy = Enemy(evasion=EVASION)
+    enemy = Enemy(armour=ARMOUR, resistances=tuple((t, RESIST) for t in ELEMENTS), evasion=EVASION)
     for row in costs["levels"]:
         eid, level = row["effect_id"], row["level"]
         lv = levels.get((eid, level))
@@ -160,8 +189,6 @@ def check(args):
         options = [w for k in sorted(restrictions.get(eid, ())) for w in buckets.get(k, ())]
         weapon = options[0] if options else None
         total = weapon_ranges(weapon, by_mod) if attack and weapon else None
-        if total is not None:
-            total = (sum(x for x, _ in total.values()), sum(y for _, y in total.values()))
         rate = any(c["type_id"] == "ManaPerMinute" for c in row["components"])
         for part in range(1, 1 + (1 + lv["additional_sets"] if lv else 1)):
             request = HitRequest(0, eid, level, "target", drain_during_action=rate, part=part,
@@ -176,10 +203,12 @@ def check(args):
                                 attack, weapon["crit_raw"] if weapon else 0)
             if isinstance(want, str):
                 raise ValueError(f"engine modeled a part the raw rows refuse at level row {row['level_row']} part {part}")
-            hit, crit, damage = want
+            hit, crit, mean, damage = want
             b = out.hits[0].breakdown
             got = sum(dict(b.after).values())
-            if (b.hit_pct, b.base_crit_pct, got) != (hit, crit, damage) or got != sum(dict(b.before).values()):
+            effective = crit / 100 * hit / 100
+            if ((b.hit_pct, b.base_crit_pct, got) != (hit, crit, damage)
+                    or sum(dict(b.before).values()) != Fraction(hit, 100) * (1 + effective) * mean):
                 raise ValueError(f"expected value mismatch at level row {row['level_row']} part {part}")
             stats["attack" if attack else "spell"] += 1
             stats["with_crit"] += crit > 0

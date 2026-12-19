@@ -300,10 +300,37 @@ def test_audit_expected_value_from_raw_rows():
     tables = {"Stats": [{"Id": "spell_minimum_base_fire_damage"}, {"Id": "spell_maximum_base_fire_damage"}]}
     row = {"FloatStats": [0, 1], "BaseResolvedValues": [10, 20], "BaseMultiplier": 0,
            "AttackCritChance": 900, "SpellCritChance": 900}
-    hit, crit, damage = expected_hit(tables, [row], 1, None, False, 0)
-    assert (hit, crit, damage) == (100, 9, 15 * weight(F(9, 100)))
+    hit, crit, mean, damage = expected_hit(tables, [row], 1, None, False, 0)
+    assert (hit, crit, mean) == (100, 9, 15)
+    assert damage == 15 * F(3, 4) * weight(F(9, 100))  # 25% fire resistance
     assert expected_hit(tables, [{**row, "AttackCritChance": 500}], 1, None, False, 0) == "crit source ambiguous"
-    spell_only = expected_hit(tables, [{**row, "AttackCritChance": 0}], 1, None, False, 0)
-    assert spell_only[1] == 9
+    assert expected_hit(tables, [{**row, "AttackCritChance": 0}], 1, None, False, 0)[1] == 9
     two = [{**row, "AttackCritChance": 0, "SpellCritChance": 900}, {**row, "AttackCritChance": 0, "SpellCritChance": -300}]
     assert expected_hit(tables, two, 2, None, False, 0)[1] == 6
+
+
+def test_audit_mitigates_crit_and_normal_hits_apart_for_attacks():
+    from check_typed_v3 import expected_hit
+    row = {"FloatStats": [], "BaseResolvedValues": [], "BaseMultiplier": 5000,
+           "AttackCritChance": 0, "SpellCritChance": 0}
+    hit, crit, mean, damage = expected_hit({"Stats": []}, [row], 1, {"physical": (10, 20)}, True, 500)
+    assert (hit, crit, mean) == (88, 5, ATTACK_MEAN)
+
+    def kept(m):
+        return m * (1 - min(F(3, 4), F(300) / (300 + 10 * m)))
+    c = F(5, 100) * F(88, 100)
+    assert damage == F(88, 100) * ((1 - c) * kept(ATTACK_MEAN) + c * kept(2 * ATTACK_MEAN))
+
+
+def test_low_hit_chance_keeps_a_valid_hit():
+    # mean 15 at 5% hit chance is 0.75 and floors to 0, but the base hit is positive
+    args = v3(attack=True)
+    out = run(args, accuracy=1, enemy=Enemy(evasion=10**6), attack=True)
+    assert out.status == "modeled", out.gaps
+    b = out.hits[0].breakdown
+    assert b.hit_pct == 5 and out.hits[0].damage == 1  # 22.5 * 0.05 * 1.0025 = 1.13
+    tiny = run(v3(attack=True, mut=lambda d: d["weapons"][0].update(damage_min=1, damage_max=1)),
+               accuracy=1, enemy=Enemy(evasion=10**6), attack=True)
+    assert tiny.status == "modeled" and tiny.hits[0].damage == 0
+    empty = v3(spell={})
+    assert run(empty).status == "unsupported"

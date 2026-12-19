@@ -353,13 +353,15 @@ class DamageReplay:
             low = sum(x for x, _ in ranges.values())
             high = sum(y for _, y in ranges.values())
             before = int(sum(dict(details.before).values()))
+            # Positivity is judged on the base hit, before hit chance and crit.
+            base = int(sum((lo + hi) / 2 for _, lo, hi in details.ranges))
             amount = int(sum(dict(details.after).values()))
         else:
             if req.supports != () or req.followups != () or req.enemy != Enemy():
                 raise ValueError("typed hit requires extended client snapshot")
             low, high = lo * multiplier, hi * multiplier
             amount = (low + high) // 20000
-        if not (before if self._typed else amount):
+        if not (base if self._typed else amount):
             raise ValueError("no positive modeled base hit")
         hit = BaseHit(req.skill, req.level, _number(stat_row), weapon_id, low, high, amount, details, req.part)
         action = Action(req.at_us, req.skill, req.target, amount, 0, delay_us=req.delay_us,
