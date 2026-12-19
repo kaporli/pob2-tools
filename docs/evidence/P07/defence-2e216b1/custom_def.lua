@@ -17,7 +17,7 @@ local cases = {
 local out = {}
 local fields = { "Life", "Mana", "EnergyShield", "Armour", "Evasion",
   "FireResist", "ColdResist", "LightningResist", "ChaosResist", "FireResistTotal", "FireResistOverCap",
-  "PhysicalDamageReduction", "EvadeChance", "TotalEHP",
+  "PhysicalDamageReduction", "EvadeChance", "TotalEHP", "NumberOfDamagingHits", "NumberOfMitigatedDamagingHits", "TotalNumberOfHits", "EHPSurvivalTime", "EnemyCritEffect",
   "PhysicalMaximumHitTaken", "FireMaximumHitTaken", "ColdMaximumHitTaken", "LightningMaximumHitTaken", "ChaosMaximumHitTaken" }
 for _, enemy in ipairs({ "None", "Pinnacle" }) do
   for _, c in ipairs(cases) do

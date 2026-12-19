@@ -181,8 +181,15 @@ def max_hit(defences: Defences, kind: str, penetration: int = 0, overwhelm: floa
 
     Pool is life plus energy shield (halved for chaos). Armour makes physical a quadratic, solved as PoB does.
     """
+    if not isinstance(defences, Defences):
+        raise TypeError("defences must be a Defences")
     if kind not in TYPES:
         raise ValueError(f"unknown damage type: {kind}")
+    if _int(penetration, "penetration") > 100:
+        raise ValueError("penetration must be at most 100")
+    if kind == "physical" and penetration:
+        raise ValueError("physical has no penetration")
+    _num(overwhelm, "overwhelm", 0, 100)
     pool = defences.life + defences.energy_shield / (CHAOS_ES_MULTIPLIER if kind == "chaos" else 1)
     resist = 0 if kind == "physical" else dict(defences.resistances).get(kind, 0)
     res_mult = _resist_multiplier(resist, 0 if kind == "physical" else penetration)

@@ -156,6 +156,16 @@ def test_survival_needs_hit_rate_and_positive_duration():
     lambda: Hit((), 1, crit_chance=101),
     lambda: Hit((), 1, hit_rate=0),
     lambda: Hit((), 1, penetration=(("physical", 1),)),
+    lambda: max_hit(Defences(10), "fire", -1),
+    lambda: max_hit(Defences(10), "fire", True),
+    lambda: max_hit(Defences(10), "fire", 101),
+    lambda: max_hit(Defences(10), "fire", 1.5),
+    lambda: max_hit(Defences(10), "physical", 5),
+    lambda: max_hit(Defences(10, armour=5), "physical", overwhelm=-100),
+    lambda: max_hit(Defences(10, armour=5), "physical", overwhelm=101),
+    lambda: max_hit(Defences(10), "physical", overwhelm=True),
+    lambda: max_hit(Defences(10), "light"),
+    lambda: max_hit({}, "fire"),
 ])
 def test_invalid_inputs_are_refused(make):
     with pytest.raises((TypeError, ValueError)):

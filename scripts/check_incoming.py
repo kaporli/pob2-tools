@@ -6,9 +6,10 @@
 For each scenario, PoB's own Life (LifeUnreserved), EnergyShield, Armour, Evasion and capped resistances are the
 inputs, and the enemy hit is PoB's default one for its config (ConfigOptions.lua 2063-2068, 2146-2151: level
 damage table * 1.5 * DPS multiplier, chaos / 2.5, accuracy table, 5% crit, +30% crit damage, 700 ms, boss
-penetration 3). Compared: PhysicalDamageReduction, EvadeChance, TotalEHP, and the five MaximumHitTaken.
+penetration 3). Compared: PhysicalDamageReduction, EvadeChance, TotalEHP, NumberOfDamagingHits, NumberOfMitigatedDamagingHits, TotalNumberOfHits, EHPSurvivalTime,
+EnemyCritEffect and the five MaximumHitTaken.
 --custom rows (Witch level 1 with custom modifiers) use Life, and an enemy level equal to the character level for
-None or max(level, 82) for Pinnacle (ConfigOptions.lua 2056-2062, 2128-2134). Integers and EvadeChance must be equal. PhysicalDamageReduction and TotalEHP are floats: relative difference at most 1e-9
+None or max(level, 82) for Pinnacle (ConfigOptions.lua 2056-2062, 2128-2134). Integers and EvadeChance must be equal. The other fields are floats: relative difference at most 1e-9
 (PoB prints 14 significant digits). Any mismatch or unsupported config fails the run.
 """
 import argparse
@@ -76,6 +77,12 @@ def main() -> int:
         check("PhysicalDamageReduction", name, incoming.physical_reduction, out["PhysicalDamageReduction"], False)
         check("EvadeChance", name, incoming.evade_chance, out["EvadeChance"], True)
         check("TotalEHP", name, survival(defences, hit, 1).ehp, out["TotalEHP"], False)
+        result = survival(defences, hit, 1)
+        check("NumberOfDamagingHits", name, result.hits, out["NumberOfDamagingHits"], False)
+        check("NumberOfMitigatedDamagingHits", name, result.hits, out["NumberOfMitigatedDamagingHits"], False)
+        check("TotalNumberOfHits", name, result.total_hits, out["TotalNumberOfHits"], False)
+        check("EHPSurvivalTime", name, result.time_to_death, out["EHPSurvivalTime"], False)
+        check("EnemyCritEffect", name, incoming.crit_effect, out["EnemyCritEffect"], False)
         for kind in TYPES:
             pen = dict(hit.penetration).get(kind, 0)
             check(f"{kind.capitalize()}MaximumHitTaken", name, max_hit(defences, kind, pen), out[f"{kind.capitalize()}MaximumHitTaken"], True)

@@ -25,7 +25,7 @@ local DEF = { "Life", "Mana", "EnergyShield", "Spirit", "Armour", "Evasion", "St
   "FireResistOverCap", "ColdResistOverCap", "LightningResistOverCap", "ChaosResistOverCap",
   "FireResistTotal", "ColdResistTotal", "LightningResistTotal", "ChaosResistTotal",
   "PhysicalDamageReduction", "EvadeChance", "MeleeEvadeChance", "ProjectileEvadeChance",
-  "TotalEHP", "LifeUnreserved", "ManaUnreserved", "EnergyShieldRecoveryCap",
+  "TotalEHP", "NumberOfDamagingHits", "NumberOfMitigatedDamagingHits", "TotalNumberOfHits", "EHPSurvivalTime", "EnemyCritEffect", "LifeUnreserved", "ManaUnreserved", "EnergyShieldRecoveryCap",
   "PhysicalMaximumHitTaken", "FireMaximumHitTaken", "ColdMaximumHitTaken", "LightningMaximumHitTaken", "ChaosMaximumHitTaken",
   "BlockChance", "SpellBlockChance", "Ward" }
 local function pick(o)
