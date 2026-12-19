@@ -1,0 +1,238 @@
+"""Smoke search: one class, one skill, bounded node and item pools from the client catalogs, scored by the client engine.
+
+Candidates come from the existing branch generator (`chayula.branches.branches`: tree x items, a seeded permutation of the full
+product) and are checked by `chayula.completion.complete` (slot, stock, cap and requirement rules), then scored with
+`evaluation.client_score` and ranked with `chayula.frontier` (an unranked build is excluded, never scored low). Pools are drawn
+from the catalogs with a seeded RNG, never from PoB:
+
+  trees   `--trees` node sets of `--nodes` passive nodes each (any node of the passive snapshot that carries a stat)
+  items   `--items` candidates in each slot (`--weapons` in the weapon slot): a real base (weapon or armour snapshot; ring and amulet have no base table, so
+          their base id is a placeholder) with `--mods` mods from the gear snapshot that suit the slot, rolled at the middle
+  pool    `uniform`: any eligible node or mod. `readable`: only nodes and mods whose every stat the lexicon turns into a row. `scorable`:
+          only those whose rows a consumer reads once placed (hit or defence name, no condition, count, scale or weapon class)
+
+The node sets are not connected to the class start: path legality is outside this model, so a "tree" is a set of allocated
+nodes. The enemy is the client's natural monster of `--enemy-level` with a declared hit (`--multiplier`, damage over the five
+types in PoB's shape). Output is JSON: counts, the fraction ranked, the refusal reasons by rows, the top five.
+
+Run `python scripts/smoke_search_score.py --help`. Commands and the expected result are in docs/evidence/P07/score-2e216b1/README.md.
+"""
+import argparse
+import json
+import random
+import sys
+from collections import Counter
+from fractions import Fraction
+from itertools import islice
+from pathlib import Path
+
+from pob2opt.catalog import armour_bases, class_base, client_stats, gear
+from pob2opt.catalog.passives import DEFENCE_NAMES
+from pob2opt.combat import modifiers
+from pob2opt.chayula import repair as P
+from pob2opt.chayula.branches import branches, size
+from pob2opt.chayula.completion import complete
+from pob2opt.combat import enemy_presets
+from pob2opt.domain.identity import content_hash
+from pob2opt.evaluation import client_score as cs
+
+SLOTS = ("Weapon 1", "Helmet", "Body Armour", "Ring 1", "Amulet")
+SHARES = {"physical": 1, "fire": 1, "cold": 1, "lightning": 1, "chaos": Fraction(2, 5)}
+WEAPON_CLASS = "One Hand Mace"
+
+
+def norm(reason):
+    """A reason without the specifics that make every row unique."""
+    for head in ("requires ", "count required", "several counts", "scope: needs ", "weapon class: needs "):
+        if reason.startswith(head):
+            return head.strip() + " ..."
+    return reason
+
+
+def eligible(mod, slot):
+    stats = {s for s, _ in mod["stats"]}
+    if mod["granted"] or not mod["stats"]:
+        return False
+    if slot == "Weapon 1":
+        return not stats & set(gear._LOCAL_ARMOUR)
+    if slot in gear.ARMOUR_ITEM_SLOTS:
+        return not stats & set(gear._LOCAL)
+    return not stats & (set(gear._LOCAL) | set(gear._LOCAL_ARMOUR))
+
+
+def readable_mod(mod, derived):
+    return all((derived.get(s) or {}).get("templates") for s, _ in mod["stats"])
+
+
+def consumable(rows):
+    """Every row is one a consumer reads once placed: a hit or defence name, no condition, count, scale or weapon class."""
+    names = modifiers._DAMAGE_NAMES | set(modifiers._FLAT) | set(modifiers._KINDS) | DEFENCE_NAMES | set(class_base.ATTRIBUTES)
+    return bool(rows) and all(r["name"] in names and r["kind"] in ("INC", "MORE", "BASE") and not r.get("requires")
+                              and not r.get("scale") and not r.get("weapon_class") and not r.get("unapplied")
+                              for r in rows)
+
+
+def stat_rows(derived, stats, source):
+    out = []
+    for stat, value in stats:
+        r = derived.get(stat)
+        if not r or not r["templates"]:
+            return None
+        out += client_stats.rows(stat, value, source, r)
+    return out
+
+
+def modeled_bases(scorer, args, enemy):
+    """(weapon bases of the class, the ones the engine scores bare): a base whose implicit stats are unmodeled is refused
+    by the engine whatever else is worn, so the weapon pool draws from the others."""
+    every = sorted(w["base_id"] for w in scorer.snapshots["damage"]["weapons"] if w["class_id"] == WEAPON_CLASS)
+    ok = [b for b in every if scorer.score(cs.Build(args.class_name, args.level, args.skill, args.skill_level, (),
+                                                     ({"slot": "Weapon 1", "base_id": b, "mods": []},), rewards=None),
+                                           enemy).status == "scored"]
+    return every, ok
+
+
+def pools(scorer, args, enemy):
+    rng = random.Random(args.seed)
+    snaps = scorer.snapshots
+    derived = scorer.gear.derived
+    nodes = sorted(n["graph_id"] for n in snaps["passives"]["nodes"] if n["stats"])
+    pder = scorer.passives.derived
+    if args.pool == "readable":
+        nodes = [g for g in nodes if all((pder.get(s) or {}).get("templates") for s, _ in scorer.passives[g]["stats"])]
+    if args.pool == "scorable":
+        nodes = [g for g in nodes if (r := stat_rows(pder, scorer.passives[g]["stats"], "p")) is not None and consumable(r)]
+    trees = [sorted(rng.sample(nodes, args.nodes)) for _ in range(args.trees)]
+    mods = sorted((m for m in snaps["gear"]["mods"]), key=lambda m: m["id"])
+    if args.pool == "readable":
+        mods = [m for m in mods if readable_mod(m, derived)]
+    if args.pool == "scorable":
+        mods = [m for m in mods if (r := stat_rows(derived, [(s, hi) for s, (lo, hi) in m["stats"]], "m")) is not None
+                and consumable(r)]
+    every, modeled = modeled_bases(scorer, args, enemy)
+    bases = {"Weapon 1": modeled}
+    for slot in ("Helmet", "Body Armour"):
+        bases[slot] = sorted(b for b, row in scorer.armour.items() if row["item_class"] in armour_bases.SLOT_CLASSES[slot])
+    bases["Ring 1"], bases["Amulet"] = ["ring"], ["amulet"]
+    items = {}
+    for slot in SLOTS:
+        pool = [m for m in mods if eligible(m, slot)]
+        for k in range(args.weapons if slot == "Weapon 1" else args.items):
+            chosen = rng.sample(pool, args.mods)
+            base = rng.choice(bases[slot])
+            items[f"{slot}#{k}"] = {"slot": slot, "base_id": base, "mods": [
+                {"mod_id": m["id"], "values": [(lo + hi) // 2 for _, (lo, hi) in m["stats"]]} for m in chosen]}
+    return trees, items, (len(every), len(modeled))
+
+
+def build_problem(trees, items):
+    problem = P.Problem(
+        items=tuple(P.Item(i, v["slot"], cost=len(v["mods"]), weapon=v["slot"] == "Weapon 1") for i, v in items.items()),
+        trees=tuple(P.Tree(f"tree{k}") for k in range(len(trees))), loadouts=(P.Loadout("-"),),
+        weaponsets=(P.WeaponSet("set", slots=("Weapon 1",)),), weapon_slots=("Weapon 1",))
+    return problem
+
+
+def run(scorer, args):
+    preset = enemy_presets.natural(scorer.monsters, scorer.rules, args.enemy_level)
+    enemy = cs.profile(preset, SHARES, Fraction(args.multiplier), crit_chance=5, hit_rate=1 / 0.7, window_s=10.0)
+    trees, items, bases = pools(scorer, args, enemy)
+    problem = build_problem(trees, items)
+    total = size(problem, ["default"])
+    entries, refusals, rows, legal = [], Counter(), Counter(), 0
+    for origin, branch in islice(branches(problem, ["default"], args.seed), min(total, args.budget)):
+        result, why, _ = complete(problem, branch)
+        if result is None:
+            refusals["illegal: " + norm(why)] += 1
+            continue
+        if not any(items[i]["slot"] == "Weapon 1" for i in branch.items):
+            refusals["illegal: an attack skill needs a weapon"] += 1
+            continue
+        legal += 1
+        tree = int(branch.tree[4:])
+        worn = tuple(items[i] for i in branch.items)
+        build = cs.Build(args.class_name, args.level, args.skill, args.skill_level, tuple(trees[tree]), worn,
+                         rewards=None)
+        sc = scorer.score(build, enemy)
+        identity = content_hash([branch.tree, list(branch.items)])[:16]
+        entries.append((identity, result.cost, sc, branch))
+        if sc.status != "scored":
+            refusals["refused: " + norm(sc.reasons[0])] += 1
+            continue
+        if not sc.ranked:
+            refusals["unranked: coverage below threshold"] += 1
+        for u in sc.unapplied:
+            rows["unapplied: " + norm(u[4])] += 1
+        for r in sc.refused:
+            rows["refused: " + norm(r[2])] += 1
+    if args.dump:
+        args.dump.write_text(json.dumps({i: s.as_dict() for i, _, s, _ in entries}, indent=0, default=str), encoding="utf-8")
+    ranking, excluded, report = cs.rank([(i, c, s) for i, c, s, _ in entries])
+    scored = [e for e in entries if e[2].status == "scored"]
+    ranked = [e for e in entries if e[2].status == "scored" and e[2].ranked]
+    by_id = {i: b for i, _, _, b in entries}
+    top = [{"id": i, "dps": float(s.dps), "ehp": s.survival["ehp"], "survives": s.survival["survives"],
+            "coverage": float(s.coverage), "tree": by_id[i].tree, "items": list(by_id[i].items)}
+           for i, s in ranking[:5]]
+    return {
+        "scorer_pins": dict(scorer.pins), "class": args.class_name, "level": args.level, "skill": args.skill,
+        "skill_level": args.skill_level, "pool": args.pool, "seed": args.seed, "threshold": str(scorer.threshold),
+        "enemy": enemy.name, "weapon_bases_of_class_and_modeled": bases, "product_size": total, "enumerated": min(total, args.budget), "legal": legal,
+        "scored": len(scored), "ranked": len(ranked),
+        "coverage_min_median_max": ([str(c[0]), str(c[len(c) // 2]), str(c[-1])] if (c := sorted(
+            e[2].coverage for e in scored)) else None),
+        "ranked_fraction_of_legal": len(ranked) / legal if legal else None,
+        "ranked_fraction_of_scored": len(ranked) / len(scored) if scored else None,
+        "refusal_reasons_by_candidates": refusals.most_common(),
+        "refusal_reasons_by_rows": rows.most_common(5),
+        "top5": top,
+        "top1_applied": [list(r) for r in ranking[0][1].applied] if ranking else [],
+        "python": sys.version.split()[0],
+        "ranking_digest": content_hash([[i, str(s.dps), s.digest] for i, s in ranking]),
+        "scores_digest": content_hash([[i, s.digest] for i, _, s, _ in entries]),
+        "frontier": list(report.frontier)[:10],
+        "excluded": len(excluded),
+    }
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--install", type=Path, required=True)
+    ap.add_argument("--tools", type=Path, required=True)
+    for key in cs.PIN_KEYS:
+        ap.add_argument("--" + key.replace("_", "-") + "-hash", required=True)
+    ap.add_argument("--class-name", default="Warrior")
+    ap.add_argument("--level", type=int, default=50)
+    ap.add_argument("--skill", default="Melee1HMacePlayer")
+    ap.add_argument("--skill-level", type=int, default=12)
+    ap.add_argument("--enemy-level", type=int, default=50)
+    ap.add_argument("--multiplier", default="15/44", help="the declared enemy hit: level damage x this, per type")
+    ap.add_argument("--seed", type=int, default=7)
+    ap.add_argument("--budget", type=int, default=3000, help="candidates to enumerate (at most the product)")
+    ap.add_argument("--trees", type=int, default=4)
+    ap.add_argument("--nodes", type=int, default=6)
+    ap.add_argument("--items", type=int, default=2)
+    ap.add_argument("--weapons", type=int, default=6, help="weapon candidates (most weapon mods are unreadable)")
+    ap.add_argument("--mods", type=int, default=2)
+    ap.add_argument("--pool", choices=("uniform", "readable", "scorable"), default="uniform")
+    ap.add_argument("--threshold", default="9/10", help="coverage a build needs to be ranked")
+    ap.add_argument("--repeat", action="store_true", help="run twice and require the same digest")
+    ap.add_argument("--dump", type=Path, help="write every candidate's score here (for diffing two runs)")
+    ap.add_argument("--out", type=Path)
+    args = ap.parse_args(argv)
+    hashes = {k: getattr(args, k + "_hash") for k in cs.PIN_KEYS}
+    scorer = cs.from_client(args.install.resolve(), args.tools.resolve(), hashes, Fraction(args.threshold))
+    result = run(scorer, args)
+    if args.repeat:
+        again = run(scorer, args)
+        if again != result:
+            raise SystemExit("second run differs from the first")
+        result["repeat_identical"] = True
+    text = json.dumps(result, indent=1, default=str)
+    print(text)
+    if args.out:
+        args.out.write_text(text, encoding="utf-8")
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,5472 @@
+[
+ {
+  "set": "pob",
+  "name": "mace_strike_bare_club",
+  "kind": "attack",
+  "fields": [
+   [
+    "crit_chance_base",
+    5,
+    5.0,
+    true
+   ],
+   [
+    "crit_chance",
+    5,
+    5.0,
+    true
+   ],
+   [
+    "crit_multiplier",
+    2,
+    2.0,
+    true
+   ],
+   [
+    "speed",
+    1.45,
+    1.4492753623188406,
+    true
+   ],
+   [
+    "physical_hit_min_max",
+    [
+     13.0,
+     21.0
+    ],
+    [
+     12.66,
+     21.1
+    ],
+    true
+   ],
+   [
+    "AverageHit",
+    17.85,
+    17.724,
+    true
+   ],
+   [
+    "AverageDamage",
+    17.85,
+    17.724,
+    true
+   ],
+   [
+    "Speed",
+    1.45,
+    1.4492753623188406,
+    true
+   ],
+   [
+    "TotalDPS",
+    25.8825,
+    25.68695652173913,
+    true
+   ],
+   [
+    "HitChance",
+    100,
+    100,
+    true
+   ],
+   [
+    "TotalEHP",
+    513.85373247442,
+    513.853732474,
+    true
+   ]
+  ],
+  "notes": [
+   "weapon Wooden Club -> FourOneHandMace1 (1 candidate)"
+  ],
+  "coverage": 1.0,
+  "level": 50,
+  "digest": "753c73621d8a9a608f2b076611d3e94f087a8e8800f00f8931130a93f469a643",
+  "ranked": true,
+  "unread": 0,
+  "unapplied": 0,
+  "unapplied_rows": [],
+  "dps": [
+   25.8825,
+   25.68695652173913,
+   -0.00755504600640857
+  ],
+  "ehp": [
+   513.85373247442,
+   513.853732474,
+   -8.172737726772384e-13
+  ],
+  "status": "ok"
+ },
+ {
+  "set": "pob",
+  "name": "mace_strike_phys_pct",
+  "kind": "attack",
+  "fields": [
+   [
+    "crit_chance_base",
+    5,
+    5.0,
+    true
+   ],
+   [
+    "crit_chance",
+    5,
+    5.0,
+    true
+   ],
+   [
+    "crit_multiplier",
+    2,
+    2.0,
+    true
+   ],
+   [
+    "speed",
+    1.45,
+    1.4492753623188406,
+    true
+   ],
+   [
+    "physical_hit_min_max",
+    [
+     21.0,
+     36.0
+    ],
+    [
+     21.1,
+     35.87
+    ],
+    true
+   ],
+   [
+    "AverageHit",
+    29.925,
+    29.90925,
+    true
+   ],
+   [
+    "AverageDamage",
+    29.925,
+    29.90925,
+    true
+   ],
+   [
+    "Speed",
+    1.45,
+    1.4492753623188406,
+    true
+   ],
+   [
+    "TotalDPS",
+    43.39125,
+    43.346739130434784,
+    true
+   ],
+   [
+    "HitChance",
+    100,
+    100,
+    true
+   ],
+   [
+    "TotalEHP",
+    513.85373247442,
+    513.853732474,
+    true
+   ]
+  ],
+  "notes": [
+   "weapon Wooden Club -> FourOneHandMace1 (1 candidate)"
+  ],
+  "coverage": 1.0,
+  "level": 50,
+  "digest": "c1db7667adf9c0e4b434d8dc1916f3ee6e8f07564bbf7e57f34406f79193212a",
+  "ranked": true,
+  "unread": 0,
+  "unapplied": 0,
+  "unapplied_rows": [],
+  "dps": [
+   43.39125,
+   43.346739130434784,
+   -0.0010258028880296192
+  ],
+  "ehp": [
+   513.85373247442,
+   513.853732474,
+   -8.172737726772384e-13
+  ],
+  "status": "ok"
+ },
+ {
+  "set": "pob",
+  "name": "mace_strike_flat_phys_and_pct",
+  "kind": "attack",
+  "fields": [],
+  "notes": [
+   "weapon 'Morning Star': no client base of class One Hand Mace reproduces PoB's weapon block {'AttackRate': 1.35, 'CritChance': 6.5, 'PhysicalMax': 95, 'PhysicalMin': 62, 'type': 'One Hand Mace'}; closest client: FourOneHandMace10 ranges {'physical': (62, 103)} rate 1.401 crit 5.0 (has implicit); FourOneHandMace14 ranges {'physical': (61, 102)} rate 1.449 crit 5.0 (has implicit); FourOneHandMace3Cruel ranges {'physical': (66, 100)} rate 1.449 crit 5.0"
+  ],
+  "coverage": null,
+  "status": "allowed:unmapped",
+  "cause": "client Morning Star base is newer than PoB's (34 to 51 at 1.35, Sunder implicit)"
+ },
+ {
+  "set": "pob",
+  "name": "mace_strike_aspd_crit_acc",
+  "kind": "attack",
+  "fields": [],
+  "notes": [
+   "weapon 'Morning Star': no client base of class One Hand Mace reproduces PoB's weapon block {'AttackRate': 1.46, 'CritChance': 7.88, 'PhysicalMax': 51, 'PhysicalMin': 34, 'type': 'One Hand Mace'}; closest client: FourOneHandMace10 ranges {'physical': (34, 56)} rate 1.51 crit 6.38 (has implicit); FourOneHandMace14 ranges {'physical': (33, 55)} rate 1.57 crit 6.38 (has implicit); FourOneHandMace3Cruel ranges {'physical': (36, 54)} rate 1.57 crit 6.38"
+  ],
+  "coverage": null,
+  "status": "allowed:unmapped",
+  "cause": "client Morning Star base is newer than PoB's (34 to 51 at 1.35, Sunder implicit)"
+ },
+ {
+  "set": "pob",
+  "name": "armour_breaker_flat_fire_nodes",
+  "kind": "attack",
+  "fields": [
+   [
+    "crit_chance_base",
+    5,
+    5.0,
+    true
+   ],
+   [
+    "crit_chance",
+    5,
+    5.0,
+    true
+   ],
+   [
+    "crit_multiplier",
+    2,
+    2.0,
+    true
+   ],
+   [
+    "speed",
+    1.1909650924025,
+    1.1904761904761905,
+    true
+   ],
+   [
+    "physical_hit_min_max",
+    [
+     6.0,
+     10.0
+    ],
+    [
+     5.94,
+     9.9
+    ],
+    true
+   ],
+   [
+    "fire_hit_min_max",
+    [
+     2.0,
+     4.0
+    ],
+    [
+     2.44,
+     4.27
+    ],
+    true
+   ],
+   [
+    "AverageHit",
+    11.55,
+    11.83875,
+    true
+   ],
+   [
+    "AverageDamage",
+    11.55,
+    11.83875,
+    true
+   ],
+   [
+    "Speed",
+    1.1909650924025,
+    1.1904761904761905,
+    true
+   ],
+   [
+    "TotalDPS",
+    13.755646817248,
+    14.09375,
+    true
+   ],
+   [
+    "HitChance",
+    100,
+    100,
+    true
+   ],
+   [
+    "TotalEHP",
+    513.85373247442,
+    513.853732474,
+    true
+   ]
+  ],
+  "notes": [
+   "weapon Wooden Club -> FourOneHandMace1 (1 candidate)"
+  ],
+  "coverage": 1.0,
+  "level": 50,
+  "digest": "e5be636d46b3aafa1bd32037f389a09447349eb98154755336e94225608b038a",
+  "ranked": true,
+  "unread": 0,
+  "unapplied": 0,
+  "unapplied_rows": [],
+  "dps": [
+   13.755646817248,
+   14.09375,
+   0.02457922824305564
+  ],
+  "ehp": [
+   513.85373247442,
+   513.853732474,
+   -8.172737726772384e-13
+  ],
+  "status": "ok"
+ },
+ {
+  "set": "pob",
+  "name": "rolling_slam_ring_added_phys",
+  "kind": "attack",
+  "fields": [],
+  "notes": [
+   "weapon 'Morning Star': no client base of class One Hand Mace reproduces PoB's weapon block {'AttackRate': 1.35, 'CritChance': 6.5, 'PhysicalMax': 63, 'PhysicalMin': 41, 'type': 'One Hand Mace'}; closest client: FourOneHandMace10 ranges {'physical': (41, 68)} rate 1.401 crit 5.0 (has implicit); FourOneHandMace14 ranges {'physical': (40, 67)} rate 1.449 crit 5.0 (has implicit); FourOneHandMace3Cruel ranges {'physical': (43, 66)} rate 1.449 crit 5.0"
+  ],
+  "coverage": null,
+  "status": "allowed:unmapped",
+  "cause": "client Morning Star base is newer than PoB's (34 to 51 at 1.35, Sunder implicit)"
+ },
+ {
+  "set": "pob",
+  "name": "armour_breaker_amulet_crit",
+  "kind": "attack",
+  "fields": [],
+  "notes": [
+   "weapon 'Morning Star': no client base of class One Hand Mace reproduces PoB's weapon block {'AttackRate': 1.35, 'CritChance': 8.61, 'PhysicalMax': 100, 'PhysicalMin': 67, 'type': 'One Hand Mace'}; closest client: FourOneHandMace10 ranges {'physical': (67, 110)} rate 1.401 crit 7.11 (has implicit); FourOneHandMace14 ranges {'physical': (65, 108)} rate 1.449 crit 7.11 (has implicit); FourOneHandMace3Cruel ranges {'physical': (71, 106)} rate 1.449 crit 7.11"
+  ],
+  "coverage": null,
+  "status": "allowed:unmapped",
+  "cause": "client Morning Star base is newer than PoB's (34 to 51 at 1.35, Sunder implicit)"
+ },
+ {
+  "set": "pob",
+  "name": "rolling_slam_acc_nodes_boss_default",
+  "kind": "attack",
+  "fields": [],
+  "notes": [
+   "PoB enemy tier 'Pinnacle': no client preset"
+  ],
+  "coverage": null,
+  "status": "allowed:refused",
+  "cause": "PoB boss tier (default Boss config): no client preset"
+ },
+ {
+  "set": "pob",
+  "name": "boneshatter_bare",
+  "kind": "attack",
+  "fields": [],
+  "notes": [
+   "weapon 'Morning Star': no client base of class One Hand Mace reproduces PoB's weapon block {'AttackRate': 1.35, 'CritChance': 6.5, 'PhysicalMax': 51, 'PhysicalMin': 34, 'type': 'One Hand Mace'}; closest client: FourOneHandMace10 ranges {'physical': (34, 56)} rate 1.401 crit 5.0 (has implicit); FourOneHandMace14 ranges {'physical': (33, 55)} rate 1.449 crit 5.0 (has implicit); FourOneHandMace3Cruel ranges {'physical': (36, 54)} rate 1.449 crit 5.0"
+  ],
+  "coverage": null,
+  "status": "allowed:unmapped",
+  "cause": "client Morning Star base is newer than PoB's (34 to 51 at 1.35, Sunder implicit)"
+ },
+ {
+  "set": "pob",
+  "name": "boneshatter_phys_aspd",
+  "kind": "attack",
+  "fields": [
+   [
+    "crit_chance_base",
+    5,
+    5.0,
+    true
+   ],
+   [
+    "crit_chance",
+    5,
+    5.0,
+    true
+   ],
+   [
+    "crit_multiplier",
+    2,
+    2.0,
+    true
+   ],
+   [
+    "speed",
+    0.90962787950384,
+    0.9096275893686366,
+    true
+   ],
+   [
+    "physical_hit_min_max",
+    [
+     12.0,
+     20.0
+    ],
+    [
+     12.2,
+     19.52
+    ],
+    true
+   ],
+   [
+    "AverageHit",
+    16.8,
+    16.653,
+    true
+   ],
+   [
+    "AverageDamage",
+    16.8,
+    16.653,
+    true
+   ],
+   [
+    "Speed",
+    0.90962787950384,
+    0.9096275893686366,
+    true
+   ],
+   [
+    "TotalDPS",
+    15.281748375665,
+    15.148028245755905,
+    true
+   ],
+   [
+    "HitChance",
+    100,
+    100,
+    true
+   ],
+   [
+    "TotalEHP",
+    513.85373247442,
+    513.853732474,
+    true
+   ]
+  ],
+  "notes": [
+   "weapon Wooden Club -> FourOneHandMace1 (1 candidate)"
+  ],
+  "coverage": 1.0,
+  "level": 50,
+  "digest": "dac65506f1c6d9eb2043d3233b35be91734f9bb50d5aa3466862a45b4de395f2",
+  "ranked": true,
+  "unread": 0,
+  "unapplied": 0,
+  "unapplied_rows": [],
+  "dps": [
+   15.281748375665,
+   15.148028245755905,
+   -0.008750316169453114
+  ],
+  "ehp": [
+   513.85373247442,
+   513.853732474,
+   -8.172737726772384e-13
+  ],
+  "status": "ok"
+ },
+ {
+  "set": "pob",
+  "name": "boneshatter_heavy_swing",
+  "kind": "attack",
+  "fields": [],
+  "notes": [
+   "weapon 'Morning Star': no client base of class One Hand Mace reproduces PoB's weapon block {'AttackRate': 1.35, 'CritChance': 6.5, 'PhysicalMax': 107, 'PhysicalMin': 70, 'type': 'One Hand Mace'}; closest client: FourOneHandMace10 ranges {'physical': (70, 116)} rate 1.401 crit 5.0 (has implicit); FourOneHandMace14 ranges {'physical': (68, 114)} rate 1.449 crit 5.0 (has implicit); FourOneHandMace3Cruel ranges {'physical': (74, 112)} rate 1.449 crit 5.0"
+  ],
+  "coverage": null,
+  "status": "allowed:unmapped",
+  "cause": "client Morning Star base is newer than PoB's (34 to 51 at 1.35, Sunder implicit)"
+ },
+ {
+  "set": "pob",
+  "name": "armour_breaker_enemy_res_armour",
+  "kind": "attack",
+  "fields": [],
+  "notes": [
+   "weapon 'Morning Star': no client base of class One Hand Mace reproduces PoB's weapon block {'AttackRate': 1.35, 'ColdMax': 8, 'ColdMin': 4, 'CritChance': 6.5, 'FireMax': 14, 'FireMin': 8, 'PhysicalMax': 51, 'PhysicalMin': 34, 'type': 'One Hand Mace'}; closest client: FourOneHandMace10 ranges {'physical': (34, 56), 'fire': (8, 14), 'cold': (4, 8)} rate 1.401 crit 5.0 (has implicit); FourOneHandMace14 ranges {'physical': (33, 55), 'fire': (8, 14), 'cold': (4, 8)} rate 1.449 crit 5.0 (has implicit); FourOneHandMace3Cruel ranges {'physical': (36, 54), 'fire': (8, 14), 'cold': (4, 8)} rate 1.449 crit 5.0"
+  ],
+  "coverage": null,
+  "status": "allowed:unmapped",
+  "cause": "client Morning Star base is newer than PoB's (34 to 51 at 1.35, Sunder implicit)"
+ },
+ {
+  "set": "pob",
+  "name": "bow_shot_bare",
+  "kind": "attack",
+  "fields": [
+   [
+    "crit_chance_base",
+    5,
+    5.0,
+    true
+   ],
+   [
+    "crit_chance",
+    5,
+    5.0,
+    true
+   ],
+   [
+    "crit_multiplier",
+    2,
+    2.0,
+    true
+   ],
+   [
+    "speed",
+    1.25,
+    1.25,
+    true
+   ],
+   [
+    "physical_hit_min_max",
+    [
+     15.0,
+     30.0
+    ],
+    [
+     14.77,
+     29.54
+    ],
+    true
+   ],
+   [
+    "AverageHit",
+    23.625,
+    23.26275,
+    true
+   ],
+   [
+    "AverageDamage",
+    23.625,
+    23.26275,
+    true
+   ],
+   [
+    "Speed",
+    1.25,
+    1.25,
+    true
+   ],
+   [
+    "TotalDPS",
+    29.53125,
+    29.0784375,
+    true
+   ],
+   [
+    "HitChance",
+    100,
+    100,
+    true
+   ],
+   [
+    "TotalEHP",
+    502.09170140205,
+    502.091701402,
+    true
+   ]
+  ],
+  "notes": [
+   "weapon Shortbow -> FourBow2 (1 candidate)"
+  ],
+  "coverage": 1.0,
+  "level": 50,
+  "digest": "28db714168b3c8b363e8e287698f8ef33ce69bb831a4439429ec98681f17e8b7",
+  "ranked": true,
+  "unread": 0,
+  "unapplied": 0,
+  "unapplied_rows": [],
+  "dps": [
+   29.53125,
+   29.0784375,
+   -0.015333333333333343
+  ],
+  "ehp": [
+   502.09170140205,
+   502.091701402,
+   -9.951442144756835e-14
+  ],
+  "status": "ok"
+ },
+ {
+  "set": "pob",
+  "name": "bow_shot_phys_flat",
+  "kind": "attack",
+  "fields": [
+   [
+    "crit_chance_base",
+    5,
+    5.0,
+    true
+   ],
+   [
+    "crit_chance",
+    5,
+    5.0,
+    true
+   ],
+   [
+    "crit_multiplier",
+    2,
+    2.0,
+    true
+   ],
+   [
+    "speed",
+    1.2,
+    1.2004801920768307,
+    true
+   ],
+   [
+    "physical_hit_min_max",
+    [
+     42.0,
+     70.0
+    ],
+    [
+     41.778,
+     69.63
+    ],
+    true
+   ],
+   [
+    "AverageHit",
+    58.8,
+    58.4892,
+    true
+   ],
+   [
+    "AverageDamage",
+    58.8,
+    58.4892,
+    true
+   ],
+   [
+    "Speed",
+    1.2,
+    1.2004801920768307,
+    true
+   ],
+   [
+    "TotalDPS",
+    70.56,
+    70.21512605042017,
+    true
+   ],
+   [
+    "HitChance",
+    100,
+    100,
+    true
+   ],
+   [
+    "TotalEHP",
+    502.09170140205,
+    502.091701402,
+    true
+   ]
+  ],
+  "notes": [
+   "weapon Crude Bow -> FourBow1 (1 candidate)"
+  ],
+  "coverage": 1.0,
+  "level": 50,
+  "digest": "aed6806abdaf56009a6c41a8ed5fe4c82182ea8e61c53eadb259f48f038e7f4f",
+  "ranked": true,
+  "unread": 0,
+  "unapplied": 0,
+  "unapplied_rows": [],
+  "dps": [
+   70.56,
+   70.21512605042017,
+   -0.004887669353455711
+  ],
+  "ehp": [
+   502.09170140205,
+   502.091701402,
+   -9.951442144756835e-14
+  ],
+  "status": "ok"
+ },
+ {
+  "set": "pob",
+  "name": "bow_shot_aspd_crit",
+  "kind": "attack",
+  "fields": [
+   [
+    "crit_chance_base",
+    6.66,
+    6.66,
+    true
+   ],
+   [
+    "crit_chance",
+    6.1272,
+    6.1272,
+    true
+   ],
+   [
+    "crit_multiplier",
+    2,
+    2.0,
+    true
+   ],
+   [
+    "speed",
+    1.3392,
+    1.3391990250631098,
+    true
+   ],
+   [
+    "physical_hit_min_max",
+    [
+     32.0,
+     65.0
+    ],
+    [
+     31.65,
+     65.41
+    ],
+    true
+   ],
+   [
+    "AverageHit",
+    12.867923,
+    12.87588254,
+    true
+   ],
+   [
+    "AverageDamage",
+    11.83848916,
+    11.8458119368,
+    true
+   ],
+   [
+    "Speed",
+    1.3392,
+    1.3391990250631098,
+    true
+   ],
+   [
+    "TotalDPS",
+    15.854104683072,
+    15.863899796843508,
+    true
+   ],
+   [
+    "HitChance",
+    92,
+    92,
+    true
+   ],
+   [
+    "TotalEHP",
+    502.09170140205,
+    502.091701402,
+    true
+   ]
+  ],
+  "notes": [
+   "weapon Recurve Bow -> FourBow4 (1 candidate)"
+  ],
+  "coverage": 1.0,
+  "level": 50,
+  "digest": "4522fa79df25fbdcb60605295fa1b178d943b7d02e18ddbf02ca28b0d5e8b4a5",
+  "ranked": true,
+  "unread": 0,
+  "unapplied": 0,
+  "unapplied_rows": [],
+  "dps": [
+   15.854104683072,
+   15.863899796843508,
+   0.0006178282512519808
+  ],
+  "ehp": [
+   502.09170140205,
+   502.091701402,
+   -9.951442144756835e-14
+  ],
+  "status": "ok"
+ },
+ {
+  "set": "pob",
+  "name": "ice_shot_elemental_nodes",
+  "kind": "attack",
+  "fields": [
+   [
+    "crit_chance_base",
+    5,
+    5.0,
+    true
+   ],
+   [
+    "crit_chance",
+    5,
+    5.0,
+    true
+   ],
+   [
+    "crit_multiplier",
+    2,
+    2.0,
+    true
+   ],
+   [
+    "speed",
+    1.125,
+    1.1249998593750177,
+    true
+   ],
+   [
+    "physical_hit_min_max",
+    [
+     2.0,
+     4.0
+    ],
+    [
+     2.128,
+     4.256
+    ],
+    true
+   ],
+   [
+    "cold_hit_min_max",
+    [
+     9.0,
+     19.0
+    ],
+    [
+     9.424,
+     18.848
+    ],
+    true
+   ],
+   [
+    "lightning_hit_min_max",
+    [
+     1.0,
+     21.0
+    ],
+    [
+     1.178,
+     21.204
+    ],
+    true
+   ],
+   [
+    "AverageHit",
+    29.4,
+    29.94495,
+    true
+   ],
+   [
+    "AverageDamage",
+    29.4,
+    29.94495,
+    true
+   ],
+   [
+    "Speed",
+    1.125,
+    1.1249998593750177,
+    true
+   ],
+   [
+    "TotalDPS",
+    33.075,
+    33.68806453899193,
+    true
+   ],
+   [
+    "HitChance",
+    100,
+    100,
+    true
+   ],
+   [
+    "TotalEHP",
+    502.09170140205,
+    502.091701402,
+    true
+   ]
+  ],
+  "notes": [
+   "weapon Shortbow -> FourBow2 (1 candidate)"
+  ],
+  "coverage": 1.0,
+  "level": 50,
+  "digest": "5d5cfc9e1a9c3a8e081f6ba50acc2122c6e5560bdd8620c5f4741090ed6aa1ee",
+  "ranked": true,
+  "unread": 0,
+  "unapplied": 0,
+  "unapplied_rows": [],
+  "dps": [
+   33.075,
+   33.68806453899193,
+   0.018535586968765776
+  ],
+  "ehp": [
+   502.09170140205,
+   502.091701402,
+   -9.951442144756835e-14
+  ],
+  "status": "ok"
+ },
+ {
+  "set": "pob",
+  "name": "rain_of_arrows_ring_amulet",
+  "kind": "attack",
+  "fields": [],
+  "notes": [
+   "weapon Crude Bow -> FourBow1 (1 candidate)",
+   "hit: requires a manual gem without special timing or activation rules"
+  ],
+  "coverage": null,
+  "level": 50,
+  "status": "allowed:refused",
+  "cause": "manual gem gate (#221)"
+ },
+ {
+  "set": "pob",
+  "name": "lightning_arrow_phys_lightning",
+  "kind": "attack",
+  "fields": [
+   [
+    "crit_chance_base",
+    5,
+    5.0,
+    true
+   ],
+   [
+    "crit_chance",
+    5,
+    5.0,
+    true
+   ],
+   [
+    "crit_multiplier",
+    2,
+    2.0,
+    true
+   ],
+   [
+    "speed",
+    1.16,
+    1.1599999536000019,
+    true
+   ],
+   [
+    "physical_hit_min_max",
+    [
+     4.0,
+     7.0
+    ],
+    [
+     3.52,
+     7.04
+    ],
+    true
+   ],
+   [
+    "lightning_hit_min_max",
+    [
+     15.0,
+     31.0
+    ],
+    [
+     15.36,
+     30.72
+    ],
+    true
+   ],
+   [
+    "AverageHit",
+    29.925,
+    29.736,
+    true
+   ],
+   [
+    "AverageDamage",
+    29.925,
+    29.736,
+    true
+   ],
+   [
+    "Speed",
+    1.16,
+    1.1599999536000019,
+    true
+   ],
+   [
+    "TotalDPS",
+    34.713,
+    34.49375862024966,
+    true
+   ],
+   [
+    "HitChance",
+    100,
+    100,
+    true
+   ],
+   [
+    "TotalEHP",
+    502.09170140205,
+    502.091701402,
+    true
+   ]
+  ],
+  "notes": [
+   "weapon Recurve Bow -> FourBow4 (1 candidate)"
+  ],
+  "coverage": 1.0,
+  "level": 50,
+  "digest": "77e58ab0a60bbefa21f73f4529357b043f1d540f99a0f7d6bea6fb179f10e11b",
+  "ranked": true,
+  "unread": 0,
+  "unapplied": 0,
+  "unapplied_rows": [],
+  "dps": [
+   34.713,
+   34.49375862024966,
+   -0.0063158292210510015
+  ],
+  "ehp": [
+   502.09170140205,
+   502.091701402,
+   -9.951442144756835e-14
+  ],
+  "status": "ok"
+ },
+ {
+  "set": "pob",
+  "name": "lightning_arrow_conc_area",
+  "kind": "attack",
+  "fields": [
+   [
+    "crit_chance_base",
+    5,
+    5.0,
+    true
+   ],
+   [
+    "crit_chance",
+    4.6,
+    4.6,
+    true
+   ],
+   [
+    "crit_multiplier",
+    2,
+    2.0,
+    true
+   ],
+   [
+    "speed",
+    1.25,
+    1.25,
+    true
+   ],
+   [
+    "physical_hit_min_max",
+    [
+     2.0,
+     4.0
+    ],
+    [
+     2.08,
+     4.16
+    ],
+    true
+   ],
+   [
+    "lightning_hit_min_max",
+    [
+     8.0,
+     17.0
+    ],
+    [
+     8.32,
+     16.64
+    ],
+    true
+   ],
+   [
+    "AverageHit",
+    13.8595,
+    13.86996,
+    true
+   ],
+   [
+    "AverageDamage",
+    12.75074,
+    12.7603632,
+    true
+   ],
+   [
+    "Speed",
+    1.25,
+    1.25,
+    true
+   ],
+   [
+    "TotalDPS",
+    15.938425,
+    15.950454,
+    true
+   ],
+   [
+    "HitChance",
+    92,
+    92,
+    true
+   ],
+   [
+    "TotalEHP",
+    502.09170140205,
+    502.091701402,
+    true
+   ]
+  ],
+  "notes": [
+   "weapon Shortbow -> FourBow2 (1 candidate)"
+  ],
+  "coverage": 1.0,
+  "level": 50,
+  "digest": "dcc3b641b33a22eb160e2bdbb24dcac407047cd0a5f818952ce0c74f26beed97",
+  "ranked": true,
+  "unread": 0,
+  "unapplied": 0,
+  "unapplied_rows": [],
+  "dps": [
+   15.938425,
+   15.950454,
+   0.0007547169811320797
+  ],
+  "ehp": [
+   502.09170140205,
+   502.091701402,
+   -9.951442144756835e-14
+  ],
+  "status": "ok"
+ },
+ {
+  "set": "pob",
+  "name": "tornado_shot_deadly_poison_pct_acc",
+  "kind": "attack",
+  "fields": [
+   [
+    "crit_chance_base",
+    5,
+    5.0,
+    true
+   ],
+   [
+    "crit_chance",
+    4.85,
+    4.85,
+    true
+   ],
+   [
+    "crit_multiplier",
+    2,
+    2.0,
+    true
+   ],
+   [
+    "speed",
+    1.44,
+    1.4405755387392372,
+    true
+   ],
+   [
+    "physical_hit_min_max",
+    [
+     3.0,
+     4.0
+    ],
+    [
+     3.0,
+     4.125
+    ],
+    true
+   ],
+   [
+    "AverageHit",
+    0.9174375,
+    0.9338203125,
+    true
+   ],
+   [
+    "AverageDamage",
+    0.889914375,
+    0.905805703125,
+    true
+   ],
+   [
+    "Speed",
+    1.44,
+    1.4405755387392372,
+    true
+   ],
+   [
+    "TotalDPS",
+    1.2814767,
+    1.3048815387723702,
+    true
+   ],
+   [
+    "HitChance",
+    97,
+    97,
+    true
+   ],
+   [
+    "TotalEHP",
+    502.09170140205,
+    502.091701402,
+    true
+   ]
+  ],
+  "notes": [
+   "weapon Crude Bow -> FourBow1 (1 candidate)"
+  ],
+  "coverage": 1.0,
+  "level": 50,
+  "digest": "ee9989c6eb3b07ca6367f894409a53c4aa4c7f4974288e529dc5f79352dbbbd6",
+  "ranked": true,
+  "unread": 0,
+  "unapplied": 0,
+  "unapplied_rows": [],
+  "dps": [
+   1.2814767,
+   1.3048815387723702,
+   0.018263959674311835
+  ],
+  "ehp": [
+   502.09170140205,
+   502.091701402,
+   -9.951442144756835e-14
+  ],
+  "status": "ok"
+ },
+ {
+  "set": "pob",
+  "name": "fireball_bare",
+  "kind": "spell",
+  "fields": [
+   [
+    "crit_chance_base",
+    7,
+    7.0,
+    true
+   ],
+   [
+    "crit_chance",
+    7,
+    7.0,
+    true
+   ],
+   [
+    "crit_multiplier",
+    2,
+    2.0,
+    true
+   ],
+   [
+    "speed",
+    0.83333333333333,
+    0.8333333333333334,
+    true
+   ],
+   [
+    "fire_hit_min_max",
+    [
+     9.0,
+     13.0
+    ],
+    [
+     9.0,
+     13.0
+    ],
+    true
+   ],
+   [
+    "AverageHit",
+    11.77,
+    11.77,
+    true
+   ],
+   [
+    "AverageDamage",
+    11.77,
+    11.77,
+    true
+   ],
+   [
+    "Speed",
+    0.83333333333333,
+    0.8333333333333334,
+    true
+   ],
+   [
+    "TotalDPS",
+    9.8083333333333,
+    9.808333333333334,
+    true
+   ],
+   [
+    "HitChance",
+    100,
+    100,
+    true
+   ],
+   [
+    "TotalEHP",
+    502.09170140205,
+    502.091701402,
+    true
+   ]
+  ],
+  "notes": [],
+  "coverage": 1.0,
+  "level": 50,
+  "digest": "833f5e45acac995330f3fa9b71e3405ea3b2fe000dd4ad217e5fab3b47742865",
+  "ranked": true,
+  "unread": 0,
+  "unapplied": 0,
+  "unapplied_rows": [],
+  "dps": [
+   9.8083333333333,
+   9.808333333333334,
+   3.441031090766852e-15
+  ],
+  "ehp": [
+   502.09170140205,
+   502.091701402,
+   -9.951442144756835e-14
+  ],
+  "status": "ok"
+ },
+ {
+  "set": "pob",
+  "name": "fireball_fire_nodes",
+  "kind": "spell",
+  "fields": [
+   [
+    "crit_chance_base",
+    7,
+    7.0,
+    true
+   ],
+   [
+    "crit_chance",
+    7,
+    7.0,
+    true
+   ],
+   [
+    "crit_multiplier",
+    2,
+    2.0,
+    true
+   ],
+   [
+    "speed",
+    0.83333333333333,
+    0.8333333333333334,
+    true
+   ],
+   [
+    "fire_hit_min_max",
+    [
+     11.0,
+     16.0
+    ],
+    [
+     11.16,
+     16.12
+    ],
+    true
+   ],
+   [
+    "AverageHit",
+    14.445,
+    14.5948,
+    true
+   ],
+   [
+    "AverageDamage",
+    14.445,
+    14.5948,
+    true
+   ],
+   [
+    "Speed",
+    0.83333333333333,
+    0.8333333333333334,
+    true
+   ],
+   [
+    "TotalDPS",
+    12.0375,
+    12.162333333333333,
+    true
+   ],
+   [
+    "HitChance",
+    100,
+    100,
+    true
+   ],
+   [
+    "TotalEHP",
+    502.09170140205,
+    502.091701402,
+    true
+   ]
+  ],
+  "notes": [],
+  "coverage": 1.0,
+  "level": 50,
+  "digest": "5ae7dddfee813dbfaedf16ba3257841628527ad51ca4edeafc471a3454160bf6",
+  "ranked": true,
+  "unread": 0,
+  "unapplied": 0,
+  "unapplied_rows": [],
+  "dps": [
+   12.0375,
+   12.162333333333333,
+   0.010370370370370354
+  ],
+  "ehp": [
+   502.09170140205,
+   502.091701402,
+   -9.951442144756835e-14
+  ],
+  "status": "ok"
+ },
+ {
+  "set": "pob",
+  "name": "fireball_spell_dmg_weapon",
+  "kind": "spell",
+  "fields": [
+   [
+    "crit_chance_base",
+    7,
+    7.0,
+    true
+   ],
+   [
+    "crit_chance",
+    7,
+    7.0,
+    true
+   ],
+   [
+    "crit_multiplier",
+    2,
+    2.0,
+    true
+   ],
+   [
+    "speed",
+    0.83333333333333,
+    0.8333333333333334,
+    true
+   ],
+   [
+    "fire_hit_min_max",
+    [
+     18.0,
+     26.0
+    ],
+    [
+     18.18,
+     26.26
+    ],
+    true
+   ],
+   [
+    "AverageHit",
+    23.54,
+    23.7754,
+    true
+   ],
+   [
+    "AverageDamage",
+    23.54,
+    23.7754,
+    true
+   ],
+   [
+    "Speed",
+    0.83333333333333,
+    0.8333333333333334,
+    true
+   ],
+   [
+    "TotalDPS",
+    19.616666666667,
+    19.812833333333334,
+    true
+   ],
+   [
+    "HitChance",
+    100,
+    100,
+    true
+   ],
+   [
+    "TotalEHP",
+    502.09170140205,
+    502.091701402,
+    true
+   ]
+  ],
+  "notes": [],
+  "coverage": 1.0,
+  "level": 50,
+  "digest": "1459019c0ed7c467a8d11922c59ebabefaf3917ea9746e6e520ded570651a429",
+  "ranked": true,
+  "unread": 0,
+  "unapplied": 0,
+  "unapplied_rows": [],
+  "dps": [
+   19.616666666667,
+   19.812833333333334,
+   0.009999999999982802
+  ],
+  "ehp": [
+   502.09170140205,
+   502.091701402,
+   -9.951442144756835e-14
+  ],
+  "status": "ok"
+ },
+ {
+  "set": "pob",
+  "name": "fireball_controlled_destruction",
+  "kind": "spell",
+  "fields": [
+   [
+    "crit_chance_base",
+    0,
+    0.0,
+    true
+   ],
+   [
+    "crit_chance",
+    0,
+    0.0,
+    true
+   ],
+   [
+    "speed",
+    0.83333333333333,
+    0.8333333333333334,
+    true
+   ],
+   [
+    "fire_hit_min_max",
+    [
+     28.0,
+     47.0
+    ],
+    [
+     27.664,
+     46.592
+    ],
+    true
+   ],
+   [
+    "AverageHit",
+    37.5,
+    37.128,
+    true
+   ],
+   [
+    "AverageDamage",
+    37.5,
+    37.128,
+    true
+   ],
+   [
+    "Speed",
+    0.83333333333333,
+    0.8333333333333334,
+    true
+   ],
+   [
+    "TotalDPS",
+    31.25,
+    30.94,
+    true
+   ],
+   [
+    "HitChance",
+    100,
+    100,
+    true
+   ],
+   [
+    "TotalEHP",
+    502.09170140205,
+    502.091701402,
+    true
+   ]
+  ],
+  "notes": [],
+  "coverage": 1.0,
+  "level": 50,
+  "digest": "34b4c44f6d3a0111f92fc414d0bc10e8f69f1ed81903bb45257ff4d3a39fb2f2",
+  "ranked": true,
+  "unread": 0,
+  "unapplied": 0,
+  "unapplied_rows": [],
+  "dps": [
+   31.25,
+   30.94,
+   -0.009919999999999958
+  ],
+  "ehp": [
+   502.09170140205,
+   502.091701402,
+   -9.951442144756835e-14
+  ],
+  "status": "ok"
+ },
+ {
+  "set": "pob",
+  "name": "firebolt_crit_nodes",
+  "kind": "spell",
+  "fields": [
+   [
+    "crit_chance_base",
+    12.08,
+    12.08,
+    true
+   ],
+   [
+    "crit_chance",
+    12.08,
+    12.08,
+    true
+   ],
+   [
+    "crit_multiplier",
+    2.15,
+    2.15,
+    true
+   ],
+   [
+    "speed",
+    1.1111111111111,
+    1.1111111111111112,
+    true
+   ],
+   [
+    "fire_hit_min_max",
+    [
+     9.0,
+     13.0
+    ],
+    [
+     8.89,
+     12.7
+    ],
+    true
+   ],
+   [
+    "AverageHit",
+    12.52812,
+    12.2946414,
+    true
+   ],
+   [
+    "AverageDamage",
+    12.52812,
+    12.2946414,
+    true
+   ],
+   [
+    "Speed",
+    1.1111111111111,
+    1.1111111111111112,
+    true
+   ],
+   [
+    "TotalDPS",
+    13.920133333333,
+    13.660712666666667,
+    true
+   ],
+   [
+    "HitChance",
+    100,
+    100,
+    true
+   ],
+   [
+    "TotalEHP",
+    502.09170140205,
+    502.091701402,
+    true
+   ]
+  ],
+  "notes": [],
+  "coverage": 1.0,
+  "level": 50,
+  "digest": "0748a2a0dd4caa36434baaee3d28702036ef515ff757d991aa342e7766bf1006",
+  "ranked": true,
+  "unread": 0,
+  "unapplied": 0,
+  "unapplied_rows": [],
+  "dps": [
+   13.920133333333,
+   13.660712666666667,
+   -0.01863636363634013
+  ],
+  "ehp": [
+   502.09170140205,
+   502.091701402,
+   -9.951442144756835e-14
+  ],
+  "status": "ok"
+ },
+ {
+  "set": "pob",
+  "name": "firebolt_cast_speed_ring",
+  "kind": "spell",
+  "fields": [
+   [
+    "crit_chance_base",
+    8,
+    8.0,
+    true
+   ],
+   [
+    "crit_chance",
+    8,
+    8.0,
+    true
+   ],
+   [
+    "crit_multiplier",
+    2,
+    2.0,
+    true
+   ],
+   [
+    "speed",
+    1.2111111111111,
+    1.211109751976834,
+    true
+   ],
+   [
+    "fire_hit_min_max",
+    [
+     11.0,
+     15.0
+    ],
+    [
+     10.78,
+     15.4
+    ],
+    true
+   ],
+   [
+    "AverageHit",
+    14.04,
+    14.1372,
+    true
+   ],
+   [
+    "AverageDamage",
+    14.04,
+    14.1372,
+    true
+   ],
+   [
+    "Speed",
+    1.2111111111111,
+    1.211109751976834,
+    true
+   ],
+   [
+    "TotalDPS",
+    17.004,
+    17.121700785646897,
+    true
+   ],
+   [
+    "HitChance",
+    100,
+    100,
+    true
+   ],
+   [
+    "TotalEHP",
+    502.09170140205,
+    502.091701402,
+    true
+   ]
+  ],
+  "notes": [],
+  "coverage": 1.0,
+  "level": 50,
+  "digest": "d3995a941ccb1d004b9802d179cdf96123dc59610ab07625358c4d1dad8c0eb0",
+  "ranked": true,
+  "unread": 0,
+  "unapplied": 0,
+  "unapplied_rows": [],
+  "dps": [
+   17.004,
+   17.121700785646897,
+   0.006921946932892032
+  ],
+  "ehp": [
+   502.09170140205,
+   502.091701402,
+   -9.951442144756835e-14
+  ],
+  "status": "ok"
+ },
+ {
+  "set": "pob",
+  "name": "firebolt_elemental_focus",
+  "kind": "spell",
+  "fields": [
+   [
+    "crit_chance_base",
+    8,
+    8.0,
+    true
+   ],
+   [
+    "crit_chance",
+    8,
+    8.0,
+    true
+   ],
+   [
+    "crit_multiplier",
+    2,
+    2.0,
+    true
+   ],
+   [
+    "speed",
+    1.1111111111111,
+    1.1111111111111112,
+    true
+   ],
+   [
+    "fire_hit_min_max",
+    [
+     14.0,
+     19.0
+    ],
+    [
+     13.5625,
+     19.375
+    ],
+    true
+   ],
+   [
+    "AverageHit",
+    17.82,
+    17.78625,
+    true
+   ],
+   [
+    "AverageDamage",
+    17.82,
+    17.78625,
+    true
+   ],
+   [
+    "Speed",
+    1.1111111111111,
+    1.1111111111111112,
+    true
+   ],
+   [
+    "TotalDPS",
+    19.8,
+    19.7625,
+    true
+   ],
+   [
+    "HitChance",
+    100,
+    100,
+    true
+   ],
+   [
+    "TotalEHP",
+    502.09170140205,
+    502.091701402,
+    true
+   ]
+  ],
+  "notes": [],
+  "coverage": 1.0,
+  "level": 50,
+  "digest": "b3858f2c36f044a975c5c5cd68388fa450a8334e7f18d29c2eb81dd4c058a1f8",
+  "ranked": true,
+  "unread": 0,
+  "unapplied": 0,
+  "unapplied_rows": [],
+  "dps": [
+   19.8,
+   19.7625,
+   -0.0018939393939394655
+  ],
+  "ehp": [
+   502.09170140205,
+   502.091701402,
+   -9.951442144756835e-14
+  ],
+  "status": "ok"
+ },
+ {
+  "set": "pob",
+  "name": "spark_bare",
+  "kind": "spell",
+  "fields": [
+   [
+    "crit_chance_base",
+    9,
+    9.0,
+    true
+   ],
+   [
+    "crit_chance",
+    9,
+    9.0,
+    true
+   ],
+   [
+    "crit_multiplier",
+    2,
+    2.0,
+    true
+   ],
+   [
+    "speed",
+    1.4285714285714,
+    1.4285714285714286,
+    true
+   ],
+   [
+    "lightning_hit_min_max",
+    [
+     1.0,
+     10.0
+    ],
+    [
+     1.0,
+     10.0
+    ],
+    true
+   ],
+   [
+    "AverageHit",
+    5.995,
+    5.995,
+    true
+   ],
+   [
+    "AverageDamage",
+    5.995,
+    5.995,
+    true
+   ],
+   [
+    "Speed",
+    1.4285714285714,
+    1.4285714285714286,
+    true
+   ],
+   [
+    "TotalDPS",
+    8.5642857142857,
+    8.564285714285715,
+    true
+   ],
+   [
+    "HitChance",
+    100,
+    100,
+    true
+   ],
+   [
+    "TotalEHP",
+    502.09170140205,
+    502.091701402,
+    true
+   ]
+  ],
+  "notes": [],
+  "coverage": 1.0,
+  "level": 50,
+  "digest": "995ee463a622b178aaa5ffc301ecc7980b3de2d8cb5c8990438b60c1a1cd8d78",
+  "ranked": true,
+  "unread": 0,
+  "unapplied": 0,
+  "unapplied_rows": [],
+  "dps": [
+   8.5642857142857,
+   8.564285714285715,
+   1.6593158132846402e-15
+  ],
+  "ehp": [
+   502.09170140205,
+   502.091701402,
+   -9.951442144756835e-14
+  ],
+  "status": "ok"
+ },
+ {
+  "set": "pob",
+  "name": "spark_lightning_nodes",
+  "kind": "spell",
+  "fields": [
+   [
+    "crit_chance_base",
+    9,
+    9.0,
+    true
+   ],
+   [
+    "crit_chance",
+    9,
+    9.0,
+    true
+   ],
+   [
+    "crit_multiplier",
+    2,
+    2.0,
+    true
+   ],
+   [
+    "speed",
+    1.4285714285714,
+    1.4285714285714286,
+    true
+   ],
+   [
+    "lightning_hit_min_max",
+    [
+     1.0,
+     13.0
+    ],
+    [
+     1.32,
+     13.2
+    ],
+    true
+   ],
+   [
+    "AverageHit",
+    7.63,
+    7.9134,
+    true
+   ],
+   [
+    "AverageDamage",
+    7.63,
+    7.9134,
+    true
+   ],
+   [
+    "Speed",
+    1.4285714285714,
+    1.4285714285714286,
+    true
+   ],
+   [
+    "TotalDPS",
+    10.9,
+    11.304857142857143,
+    true
+   ],
+   [
+    "HitChance",
+    100,
+    100,
+    true
+   ],
+   [
+    "TotalEHP",
+    502.09170140205,
+    502.091701402,
+    true
+   ]
+  ],
+  "notes": [],
+  "coverage": 1.0,
+  "level": 50,
+  "digest": "ccfce9aa85dbc818f7f303957c27283d4f68d1450138fc5c6cdeb020717320f9",
+  "ranked": true,
+  "unread": 0,
+  "unapplied": 0,
+  "unapplied_rows": [],
+  "dps": [
+   10.9,
+   11.304857142857143,
+   0.03714285714285714
+  ],
+  "ehp": [
+   502.09170140205,
+   502.091701402,
+   -9.951442144756835e-14
+  ],
+  "status": "ok"
+ },
+ {
+  "set": "pob",
+  "name": "spark_added_lightning_amulet",
+  "kind": "spell",
+  "fields": [
+   [
+    "crit_chance_base",
+    9,
+    9.0,
+    true
+   ],
+   [
+    "crit_chance",
+    9,
+    9.0,
+    true
+   ],
+   [
+    "crit_multiplier",
+    2.16,
+    2.16,
+    true
+   ],
+   [
+    "speed",
+    1.4285714285714,
+    1.4285714285714286,
+    true
+   ],
+   [
+    "lightning_hit_min_max",
+    [
+     4.0,
+     40.0
+    ],
+    [
+     3.78,
+     40.32
+    ],
+    true
+   ],
+   [
+    "AverageHit",
+    24.2968,
+    24.35202,
+    true
+   ],
+   [
+    "AverageDamage",
+    24.2968,
+    24.35202,
+    true
+   ],
+   [
+    "Speed",
+    1.4285714285714,
+    1.4285714285714286,
+    true
+   ],
+   [
+    "TotalDPS",
+    34.709714285714,
+    34.7886,
+    true
+   ],
+   [
+    "HitChance",
+    100,
+    100,
+    true
+   ],
+   [
+    "TotalEHP",
+    502.09170140205,
+    502.091701402,
+    true
+   ]
+  ],
+  "notes": [],
+  "coverage": 1.0,
+  "level": 50,
+  "digest": "bf0bc2458515aa73b5dbfda322e8440dcbb0bf5feb49eb26b8af63cf3ec4e13f",
+  "ranked": true,
+  "unread": 0,
+  "unapplied": 0,
+  "unapplied_rows": [],
+  "dps": [
+   34.709714285714,
+   34.7886,
+   0.0022727272727355932
+  ],
+  "ehp": [
+   502.09170140205,
+   502.091701402,
+   -9.951442144756835e-14
+  ],
+  "status": "ok"
+ },
+ {
+  "set": "pob",
+  "name": "spark_boss_default",
+  "kind": "spell",
+  "fields": [],
+  "notes": [
+   "PoB enemy tier 'Pinnacle': no client preset"
+  ],
+  "coverage": null,
+  "status": "allowed:refused",
+  "cause": "PoB boss tier (default Boss config): no client preset"
+ },
+ {
+  "set": "pob",
+  "name": "arc_cold_fire_mix",
+  "kind": "spell",
+  "fields": [
+   [
+    "crit_chance_base",
+    11.97,
+    11.97,
+    true
+   ],
+   [
+    "crit_chance",
+    11.97,
+    11.97,
+    true
+   ],
+   [
+    "crit_multiplier",
+    2,
+    2.0,
+    true
+   ],
+   [
+    "speed",
+    0.90909090909091,
+    0.9090909090909091,
+    true
+   ],
+   [
+    "lightning_hit_min_max",
+    [
+     2.0,
+     31.0
+    ],
+    [
+     1.57,
+     31.4
+    ],
+    true
+   ],
+   [
+    "AverageHit",
+    18.47505,
+    18.4582545,
+    true
+   ],
+   [
+    "AverageDamage",
+    18.47505,
+    18.4582545,
+    true
+   ],
+   [
+    "Speed",
+    0.90909090909091,
+    0.9090909090909091,
+    true
+   ],
+   [
+    "TotalDPS",
+    16.7955,
+    16.780231363636364,
+    true
+   ],
+   [
+    "HitChance",
+    100,
+    100,
+    true
+   ],
+   [
+    "TotalEHP",
+    502.09170140205,
+    502.091701402,
+    true
+   ]
+  ],
+  "notes": [],
+  "coverage": 1.0,
+  "level": 50,
+  "digest": "07e5dd99da971822c1c42f615b573d32f66f8832865f100939e327f53499b30a",
+  "ranked": true,
+  "unread": 0,
+  "unapplied": 0,
+  "unapplied_rows": [],
+  "dps": [
+   16.7955,
+   16.780231363636364,
+   -0.0009090909090909046
+  ],
+  "ehp": [
+   502.09170140205,
+   502.091701402,
+   -9.951442144756835e-14
+  ],
+  "status": "ok"
+ },
+ {
+  "set": "pob",
+  "name": "frostbolt_cold_nodes",
+  "kind": "spell",
+  "fields": [
+   [
+    "crit_chance_base",
+    12,
+    12.0,
+    true
+   ],
+   [
+    "crit_chance",
+    12,
+    12.0,
+    true
+   ],
+   [
+    "crit_multiplier",
+    2,
+    2.0,
+    true
+   ],
+   [
+    "speed",
+    1.2875,
+    1.2874983906270117,
+    true
+   ],
+   [
+    "cold_hit_min_max",
+    [
+     6.0,
+     10.0
+    ],
+    [
+     6.1,
+     9.76
+    ],
+    true
+   ],
+   [
+    "AverageHit",
+    8.96,
+    8.8816,
+    true
+   ],
+   [
+    "AverageDamage",
+    8.96,
+    8.8816,
+    true
+   ],
+   [
+    "Speed",
+    1.2875,
+    1.2874983906270117,
+    true
+   ],
+   [
+    "TotalDPS",
+    11.536,
+    11.435045706192867,
+    true
+   ],
+   [
+    "HitChance",
+    100,
+    100,
+    true
+   ],
+   [
+    "TotalEHP",
+    502.09170140205,
+    502.091701402,
+    true
+   ]
+  ],
+  "notes": [],
+  "coverage": 1.0,
+  "level": 50,
+  "digest": "ca158bd0c015dc235dbeaae54dcb5495def95b5f41a3f05f80a6a021ebb8b06b",
+  "ranked": true,
+  "unread": 0,
+  "unapplied": 0,
+  "unapplied_rows": [],
+  "dps": [
+   11.536,
+   11.435045706192867,
+   -0.008751239060951202
+  ],
+  "ehp": [
+   502.09170140205,
+   502.091701402,
+   -9.951442144756835e-14
+  ],
+  "status": "ok"
+ },
+ {
+  "set": "pob",
+  "name": "frostbolt_cold_flat_res_pen",
+  "kind": "spell",
+  "fields": [
+   [
+    "crit_chance_base",
+    12,
+    12.0,
+    true
+   ],
+   [
+    "crit_chance",
+    12,
+    12.0,
+    true
+   ],
+   [
+    "crit_multiplier",
+    2,
+    2.0,
+    true
+   ],
+   [
+    "speed",
+    1.25,
+    1.25,
+    true
+   ],
+   [
+    "cold_hit_min_max",
+    [
+     20.0,
+     36.0
+    ],
+    [
+     19.76,
+     36.48
+    ],
+    true
+   ],
+   [
+    "AverageHit",
+    18.816,
+    18.89664,
+    true
+   ],
+   [
+    "AverageDamage",
+    18.816,
+    18.89664,
+    true
+   ],
+   [
+    "Speed",
+    1.25,
+    1.25,
+    true
+   ],
+   [
+    "TotalDPS",
+    23.52,
+    23.6208,
+    true
+   ],
+   [
+    "HitChance",
+    100,
+    100,
+    true
+   ],
+   [
+    "TotalEHP",
+    502.09170140205,
+    502.091701402,
+    true
+   ]
+  ],
+  "notes": [],
+  "coverage": 1.0,
+  "level": 50,
+  "digest": "ed1e7ecfbf64c4e745377dc36b4041164f9032f9e6b9c77a81bf08cbc4dd933b",
+  "ranked": true,
+  "unread": 0,
+  "unapplied": 0,
+  "unapplied_rows": [],
+  "dps": [
+   23.52,
+   23.6208,
+   0.004285714285714267
+  ],
+  "ehp": [
+   502.09170140205,
+   502.091701402,
+   -9.951442144756835e-14
+  ],
+  "status": "ok"
+ },
+ {
+  "set": "pob",
+  "name": "freezing_shards_nodes_weapon",
+  "kind": "spell",
+  "fields": [
+   [
+    "crit_chance_base",
+    15.4,
+    15.4,
+    true
+   ],
+   [
+    "crit_chance",
+    15.4,
+    15.4,
+    true
+   ],
+   [
+    "crit_multiplier",
+    2,
+    2.0,
+    true
+   ],
+   [
+    "speed",
+    0.83333333333333,
+    0.8333333333333334,
+    true
+   ],
+   [
+    "cold_hit_min_max",
+    [
+     4.0,
+     6.0
+    ],
+    [
+     3.68,
+     5.52
+    ],
+    true
+   ],
+   [
+    "AverageHit",
+    5.77,
+    5.3084,
+    true
+   ],
+   [
+    "AverageDamage",
+    5.77,
+    5.3084,
+    true
+   ],
+   [
+    "Speed",
+    0.83333333333333,
+    0.8333333333333334,
+    true
+   ],
+   [
+    "TotalDPS",
+    4.8083333333333,
+    4.423666666666667,
+    true
+   ],
+   [
+    "HitChance",
+    100,
+    100,
+    true
+   ],
+   [
+    "TotalEHP",
+    502.09170140205,
+    502.091701402,
+    true
+   ]
+  ],
+  "notes": [],
+  "coverage": 1.0,
+  "level": 50,
+  "digest": "83bcdd98780d2559d4cfbb1b8c096f6eac8cf04d5200e9b3238ef5027a469e82",
+  "ranked": true,
+  "unread": 0,
+  "unapplied": 0,
+  "unapplied_rows": [],
+  "dps": [
+   4.8083333333333,
+   4.423666666666667,
+   -0.07999999999999359
+  ],
+  "ehp": [
+   502.09170140205,
+   502.091701402,
+   -9.951442144756835e-14
+  ],
+  "status": "ok"
+ },
+ {
+  "set": "pob",
+  "name": "freezing_shards_controlled_destruction",
+  "kind": "spell",
+  "fields": [
+   [
+    "crit_chance_base",
+    0,
+    0.0,
+    true
+   ],
+   [
+    "crit_chance",
+    0,
+    0.0,
+    true
+   ],
+   [
+    "speed",
+    0.83333333333333,
+    0.8333333333333334,
+    true
+   ],
+   [
+    "cold_hit_min_max",
+    [
+     13.0,
+     21.0
+    ],
+    [
+     12.87,
+     21.45
+    ],
+    true
+   ],
+   [
+    "AverageHit",
+    17,
+    17.16,
+    true
+   ],
+   [
+    "AverageDamage",
+    17,
+    17.16,
+    true
+   ],
+   [
+    "Speed",
+    0.83333333333333,
+    0.8333333333333334,
+    true
+   ],
+   [
+    "TotalDPS",
+    14.166666666667,
+    14.3,
+    true
+   ],
+   [
+    "HitChance",
+    100,
+    100,
+    true
+   ],
+   [
+    "TotalEHP",
+    502.09170140205,
+    502.091701402,
+    true
+   ]
+  ],
+  "notes": [],
+  "coverage": 1.0,
+  "level": 50,
+  "digest": "433d4959987358365967a493e122d93e19c5107df5f77d79944187caa91f800e",
+  "ranked": true,
+  "unread": 0,
+  "unapplied": 0,
+  "unapplied_rows": [],
+  "dps": [
+   14.166666666667,
+   14.3,
+   0.00941176470585865
+  ],
+  "ehp": [
+   502.09170140205,
+   502.091701402,
+   -9.951442144756835e-14
+  ],
+  "status": "ok"
+ },
+ {
+  "set": "pob",
+  "name": "fireball_witch_ring_amulet",
+  "kind": "spell",
+  "fields": [
+   [
+    "crit_chance_base",
+    7.84,
+    7.84,
+    true
+   ],
+   [
+    "crit_chance",
+    7.84,
+    7.84,
+    true
+   ],
+   [
+    "crit_multiplier",
+    2,
+    2.0,
+    true
+   ],
+   [
+    "speed",
+    0.83333333333333,
+    0.8333333333333334,
+    true
+   ],
+   [
+    "fire_hit_min_max",
+    [
+     14.0,
+     21.0
+    ],
+    [
+     14.31,
+     20.67
+    ],
+    true
+   ],
+   [
+    "AverageHit",
+    18.872,
+    18.861216,
+    true
+   ],
+   [
+    "AverageDamage",
+    18.872,
+    18.861216,
+    true
+   ],
+   [
+    "Speed",
+    0.83333333333333,
+    0.8333333333333334,
+    true
+   ],
+   [
+    "TotalDPS",
+    15.726666666667,
+    15.71768,
+    true
+   ],
+   [
+    "HitChance",
+    100,
+    100,
+    true
+   ],
+   [
+    "TotalEHP",
+    502.09170140205,
+    502.091701402,
+    true
+   ]
+  ],
+  "notes": [],
+  "coverage": 1.0,
+  "level": 50,
+  "digest": "9c200f5c2ec2c3fbe8f2ba8ad3334b06221f53562221e2e41333e5af3589a09a",
+  "ranked": true,
+  "unread": 0,
+  "unapplied": 0,
+  "unapplied_rows": [],
+  "dps": [
+   15.726666666667,
+   15.71768,
+   -0.0005714285714498103
+  ],
+  "ehp": [
+   502.09170140205,
+   502.091701402,
+   -9.951442144756835e-14
+  ],
+  "status": "ok"
+ },
+ {
+  "set": "pob",
+  "name": "mace_strike_phys_pct_quality20",
+  "kind": "attack",
+  "fields": [],
+  "notes": [
+   "item quality is not modeled"
+  ],
+  "coverage": null,
+  "status": "allowed:skipped",
+  "cause": "item quality is not modeled"
+ },
+ {
+  "set": "pob",
+  "name": "bow_shot_phys_flat_quality20",
+  "kind": "attack",
+  "fields": [],
+  "notes": [
+   "item quality is not modeled"
+  ],
+  "coverage": null,
+  "status": "allowed:skipped",
+  "cause": "item quality is not modeled"
+ },
+ {
+  "set": "lexicon",
+  "name": "sword_one_hand",
+  "kind": "attack",
+  "fields": [],
+  "notes": [
+   "weapon 'Broadsword': no client base of class One Hand Sword reproduces PoB's weapon block {'AttackRate': 1.5, 'CritChance': 5, 'PhysicalMax': 12, 'PhysicalMin': 9, 'type': 'One Hand Sword'}; closest client: FourOneHandSwordDemigod ranges {'physical': (6, 9)} rate 1.55 crit 5.0"
+  ],
+  "coverage": null,
+  "status": "allowed:unmapped",
+  "cause": "weapon base tables differ (Broadsword 9 to 12 at 1.5)"
+ },
+ {
+  "set": "lexicon",
+  "name": "axe_two_hand",
+  "kind": "attack",
+  "fields": [],
+  "notes": [
+   "weapon Splitting Greataxe -> FourTwoHandAxe1 (1 candidate)",
+   "hit: missing weapon or unsupported requirement"
+  ],
+  "coverage": null,
+  "level": 60,
+  "status": "allowed:refused",
+  "cause": "skill requirement Any Martial Weapon refused (Guillotine Drop)"
+ },
+ {
+  "set": "lexicon",
+  "name": "flail_melee",
+  "kind": "attack",
+  "fields": [],
+  "notes": [
+   "weapon Chain Flail -> FourFlail2 (1 candidate)",
+   "hit: missing weapon or unsupported requirement"
+  ],
+  "coverage": null,
+  "level": 30,
+  "status": "allowed:refused",
+  "cause": "skill requirement Any Martial Weapon refused (Guillotine Drop)"
+ },
+ {
+  "set": "lexicon",
+  "name": "dagger_stab",
+  "kind": "attack",
+  "fields": [
+   [
+    "crit_chance_base",
+    15,
+    15.0,
+    true
+   ],
+   [
+    "crit_chance",
+    14.4,
+    14.4,
+    true
+   ],
+   [
+    "crit_multiplier",
+    2.2,
+    2.2,
+    true
+   ],
+   [
+    "speed",
+    1.9055,
+    1.9038806799900236,
+    true
+   ],
+   [
+    "physical_hit_min_max",
+    [
+     9.0,
+     16.0
+    ],
+    [
+     9.0048,
+     15.7584
+    ],
+    true
+   ],
+   [
+    "AverageHit",
+    3.9412790697674,
+    3.8875032319307596,
+    true
+   ],
+   [
+    "AverageDamage",
+    3.7836279069767,
+    3.6931280703342217,
+    true
+   ],
+   [
+    "Speed",
+    1.9055,
+    1.9038806799900236,
+    true
+   ],
+   [
+    "TotalDPS",
+    7.2097029767442,
+    7.031275181838161,
+    true
+   ],
+   [
+    "HitChance",
+    96,
+    95,
+    false
+   ],
+   [
+    "TotalEHP",
+    455.68193346936,
+    455.681933469,
+    true
+   ]
+  ],
+  "notes": [
+   "weapon Glass Shank -> FourDagger1 (1 candidate)",
+   "engine unapplied: [('passive:38969', 'gain_accuracy_rating_equal_to_intelligence', 'open subject')]",
+   "engine refused: []"
+  ],
+  "coverage": 0.8,
+  "level": 45,
+  "digest": "b2043e95db6a957cf8f9e2c7438d8f9a261511d1ed1ad1b53a128d7b424fc583",
+  "ranked": false,
+  "unread": 0,
+  "unapplied": 1,
+  "unapplied_rows": [
+   [
+    "passive:38969",
+    "gain_accuracy_rating_equal_to_intelligence",
+    "open subject"
+   ]
+  ],
+  "dps": [
+   7.2097029767442,
+   7.031275181838161,
+   -0.024748286507999023
+  ],
+  "ehp": [
+   455.68193346936,
+   455.681933469,
+   -7.900014137156983e-13
+  ],
+  "status": "allowed:mismatch",
+  "cause": "gain_accuracy_rating_equal_to_intelligence (open subject): accuracy"
+ },
+ {
+  "set": "lexicon",
+  "name": "spear_stab",
+  "kind": "attack",
+  "fields": [],
+  "notes": [
+   "weapon 'Hunting Spear': no client base of class Spear reproduces PoB's weapon block {'AttackRate': 1.55, 'CritChance': 5, 'PhysicalMax': 17, 'PhysicalMin': 10, 'type': 'Spear'}; closest client: "
+  ],
+  "coverage": null,
+  "status": "allowed:unmapped",
+  "cause": "weapon base tables differ (Hunting Spear 10 to 17)"
+ },
+ {
+  "set": "lexicon",
+  "name": "crossbow_shot",
+  "kind": "attack",
+  "fields": [],
+  "notes": [
+   "weapon Sturdy Crossbow -> FourCrossbow3 (1 candidate)",
+   "hit: missing weapon or unsupported requirement"
+  ],
+  "coverage": null,
+  "level": 50,
+  "status": "allowed:refused",
+  "cause": "crossbow attack time is not modeled (requirement gate)"
+ },
+ {
+  "set": "lexicon",
+  "name": "bow_shot_class",
+  "kind": "attack",
+  "fields": [
+   [
+    "crit_chance_base",
+    5,
+    5.0,
+    true
+   ],
+   [
+    "crit_chance",
+    4.7,
+    4.7,
+    true
+   ],
+   [
+    "crit_multiplier",
+    2.15,
+    2.15,
+    true
+   ],
+   [
+    "speed",
+    1.3125,
+    1.3124995898438783,
+    true
+   ],
+   [
+    "physical_hit_min_max",
+    [
+     19.0,
+     39.0
+    ],
+    [
+     19.4964,
+     38.9928
+    ],
+    true
+   ],
+   [
+    "AverageHit",
+    8.5757681265655,
+    8.699792082374701,
+    true
+   ],
+   [
+    "AverageDamage",
+    8.0612220389716,
+    8.17780455743222,
+    true
+   ],
+   [
+    "Speed",
+    1.3125,
+    1.3124995898438783,
+    true
+   ],
+   [
+    "TotalDPS",
+    10.58035392615,
+    10.733365127453187,
+    true
+   ],
+   [
+    "HitChance",
+    94,
+    94,
+    true
+   ],
+   [
+    "TotalEHP",
+    502.09170140205,
+    502.091701402,
+    true
+   ]
+  ],
+  "notes": [
+   "weapon Shortbow -> FourBow2 (1 candidate)"
+  ],
+  "coverage": 0.8333333333333334,
+  "level": 50,
+  "digest": "a3033d53bac9f58bae7179cfa0a1afc04731881b8739a2725c9046d465cd7c54",
+  "ranked": false,
+  "unread": 0,
+  "unapplied": 1,
+  "unapplied_rows": [
+   [
+    "passive:17894",
+    "bow_attacks_have_culling_strike",
+    "open subject"
+   ]
+  ],
+  "dps": [
+   10.58035392615,
+   10.733365127453187,
+   0.014461822579016959
+  ],
+  "ehp": [
+   502.09170140205,
+   502.091701402,
+   -9.951442144756835e-14
+  ],
+  "status": "ok"
+ },
+ {
+  "set": "lexicon",
+  "name": "rain_of_arrows_misc",
+  "kind": "attack",
+  "fields": [],
+  "notes": [
+   "weapon Crude Bow -> FourBow1 (1 candidate)",
+   "weapon Broadhead Quiver -> FourBow1 (1 candidate)",
+   "hit: two weapons worn: ambiguous"
+  ],
+  "coverage": null,
+  "level": 70,
+  "status": "allowed:refused",
+  "cause": "manual gem gate (#221)"
+ },
+ {
+  "set": "lexicon",
+  "name": "quarterstaff_strike",
+  "kind": "attack",
+  "fields": [],
+  "notes": [
+   "weapon 'Wrapped Quarterstaff': no client base of class Staff reproduces PoB's weapon block {'AttackRate': 1.4, 'CritChance': 10, 'PhysicalMax': 12, 'PhysicalMin': 7, 'type': 'Staff'}; closest client: "
+  ],
+  "coverage": null,
+  "status": "allowed:unmapped",
+  "cause": "weapon base tables differ (Wrapped Quarterstaff 7 to 12)"
+ },
+ {
+  "set": "lexicon",
+  "name": "spell_area_phys",
+  "kind": "spell",
+  "fields": [
+   [
+    "crit_chance_base",
+    7,
+    7.0,
+    true
+   ],
+   [
+    "crit_chance",
+    7,
+    7.0,
+    true
+   ],
+   [
+    "crit_multiplier",
+    2,
+    2.0,
+    true
+   ],
+   [
+    "speed",
+    0.83333333333333,
+    0.8333333333333334,
+    true
+   ],
+   [
+    "fire_hit_min_max",
+    [
+     11.0,
+     16.0
+    ],
+    [
+     10.98,
+     15.86
+    ],
+    true
+   ],
+   [
+    "AverageHit",
+    14.445,
+    14.3594,
+    true
+   ],
+   [
+    "AverageDamage",
+    14.445,
+    14.3594,
+    true
+   ],
+   [
+    "Speed",
+    0.83333333333333,
+    0.8333333333333334,
+    true
+   ],
+   [
+    "TotalDPS",
+    12.0375,
+    11.966166666666666,
+    true
+   ],
+   [
+    "HitChance",
+    100,
+    100,
+    true
+   ],
+   [
+    "TotalEHP",
+    502.09170140205,
+    502.091701402,
+    true
+   ]
+  ],
+  "notes": [],
+  "coverage": 0.2857142857142857,
+  "level": 50,
+  "digest": "5a6916e61de9072363ea54e49a0e819a5317ba23a08a19c1a2746d478c6df978",
+  "ranked": false,
+  "unread": 0,
+  "unapplied": 5,
+  "unapplied_rows": [
+   [
+    "item:Ring 1:SpellCooldownRecovery1",
+    "CooldownRecovery",
+    "no consumer for CooldownRecovery"
+   ],
+   [
+    "passive:12085",
+    "Duration",
+    "no consumer for Duration"
+   ],
+   [
+    "passive:1579",
+    "CooldownRecovery",
+    "no consumer for CooldownRecovery"
+   ],
+   [
+    "passive:17517",
+    "AreaOfEffect",
+    "no consumer for AreaOfEffect"
+   ],
+   [
+    "passive:8660",
+    "AreaOfEffect",
+    "no consumer for AreaOfEffect"
+   ]
+  ],
+  "dps": [
+   12.0375,
+   11.966166666666666,
+   -0.005925925925925938
+  ],
+  "ehp": [
+   502.09170140205,
+   502.091701402,
+   -9.951442144756835e-14
+  ],
+  "status": "ok"
+ },
+ {
+  "set": "lexicon",
+  "name": "spell_focus_final",
+  "kind": "spell",
+  "fields": [
+   [
+    "crit_chance_base",
+    9,
+    9.0,
+    true
+   ],
+   [
+    "crit_chance",
+    9,
+    9.0,
+    true
+   ],
+   [
+    "crit_multiplier",
+    2,
+    2.0,
+    true
+   ],
+   [
+    "speed",
+    1.4285714285714,
+    1.4285714285714286,
+    true
+   ],
+   [
+    "fire_hit_min_max",
+    [
+     0.0,
+     1.0
+    ],
+    [
+     0.0,
+     0.0
+    ],
+    false
+   ],
+   [
+    "cold_hit_min_max",
+    [
+     0.0,
+     1.0
+    ],
+    [
+     0.0,
+     0.0
+    ],
+    false
+   ],
+   [
+    "lightning_hit_min_max",
+    [
+     1.0,
+     12.0
+    ],
+    [
+     1.11,
+     11.1
+    ],
+    false
+   ],
+   [
+    "AverageHit",
+    8.175,
+    6.65445,
+    true
+   ],
+   [
+    "AverageDamage",
+    8.175,
+    6.65445,
+    true
+   ],
+   [
+    "Speed",
+    1.4285714285714,
+    1.4285714285714286,
+    true
+   ],
+   [
+    "TotalDPS",
+    11.678571428571,
+    9.506357142857143,
+    true
+   ],
+   [
+    "HitChance",
+    100,
+    100,
+    true
+   ],
+   [
+    "TotalEHP",
+    598.92594686263,
+    598.925946863,
+    true
+   ]
+  ],
+  "notes": [
+   "engine unapplied: [('passive:19715', 'ElementalDamageGainAsFire', 'no consumer for ElementalDamageGainAsFire'), ('passive:23907', 'ChillEffectOnYou', 'no consumer for ChillEffectOnYou'), ('passive:23907', 'ChillMagnitude', 'no consumer for ChillMagnitude'), ('passive:23907', 'ColdDamageGainAsLightning', 'no consumer for ColdDamageGainAsLightning'), ('passive:40073', 'LightningDamageGainAsCold', 'no consumer for LightningDamageGainAsCold'), ('passive:40073', 'ShockChance', 'no consumer for ShockChance')]",
+   "engine refused: [('passive:19715', 'base_reduce_enemy_fire_resistance_%', 'variants differ in wording'), ('passive:41972', 'base_reduce_enemy_cold_resistance_%', 'variants differ in wording'), ('passive:55708', 'base_reduce_enemy_lightning_resistance_%', 'variants differ in wording')]"
+  ],
+  "coverage": 0.08333333333333333,
+  "level": 60,
+  "digest": "f1f6f9c82b2f027301380392131da1481ff1a78b34c511fb6a7f641b25c8ed23",
+  "ranked": false,
+  "unread": 3,
+  "unapplied": 8,
+  "unapplied_rows": [
+   [
+    "passive:19715",
+    "ElementalDamageGainAsFire",
+    "no consumer for ElementalDamageGainAsFire"
+   ],
+   [
+    "passive:23907",
+    "ChillEffectOnYou",
+    "no consumer for ChillEffectOnYou"
+   ],
+   [
+    "passive:23907",
+    "ChillMagnitude",
+    "no consumer for ChillMagnitude"
+   ],
+   [
+    "passive:23907",
+    "ColdDamageGainAsLightning",
+    "no consumer for ColdDamageGainAsLightning"
+   ],
+   [
+    "passive:40073",
+    "LightningDamageGainAsCold",
+    "no consumer for LightningDamageGainAsCold"
+   ],
+   [
+    "passive:40073",
+    "ShockChance",
+    "no consumer for ShockChance"
+   ],
+   [
+    "passive:41972",
+    "ElementalDamageGainAsCold",
+    "no consumer for ElementalDamageGainAsCold"
+   ],
+   [
+    "passive:55708",
+    "ElementalDamageGainAsLightning",
+    "no consumer for ElementalDamageGainAsLightning"
+   ]
+  ],
+  "dps": [
+   11.678571428571,
+   9.506357142857143,
+   -0.18599999999997022
+  ],
+  "ehp": [
+   598.92594686263,
+   598.925946863,
+   6.178571135919332e-13
+  ],
+  "status": "allowed:mismatch",
+  "cause": "non-skill gain-as passive rows have no consumer (PoB fire and cold hit ends 0 to 1)"
+ },
+ {
+  "set": "lexicon",
+  "name": "spell_staff_final",
+  "kind": "spell",
+  "fields": [
+   [
+    "crit_chance_base",
+    12,
+    12.0,
+    true
+   ],
+   [
+    "crit_chance",
+    12,
+    12.0,
+    true
+   ],
+   [
+    "crit_multiplier",
+    2,
+    2.0,
+    true
+   ],
+   [
+    "speed",
+    1.25,
+    1.25,
+    true
+   ],
+   [
+    "cold_hit_min_max",
+    [
+     7.0,
+     11.0
+    ],
+    [
+     6.7,
+     10.72
+    ],
+    true
+   ],
+   [
+    "AverageHit",
+    10.08,
+    9.7552,
+    true
+   ],
+   [
+    "AverageDamage",
+    10.08,
+    9.7552,
+    true
+   ],
+   [
+    "Speed",
+    1.25,
+    1.25,
+    true
+   ],
+   [
+    "TotalDPS",
+    12.6,
+    12.194,
+    true
+   ],
+   [
+    "HitChance",
+    100,
+    100,
+    true
+   ],
+   [
+    "TotalEHP",
+    455.68193346936,
+    455.681933469,
+    true
+   ]
+  ],
+  "notes": [],
+  "coverage": 0.2,
+  "level": 45,
+  "digest": "9af0fa3a6d0417561b1c025dd1b7263eca7e00482a9ee54a81c92f16e28da59a",
+  "ranked": false,
+  "unread": 0,
+  "unapplied": 4,
+  "unapplied_rows": [
+   [
+    "item:Amulet:GenesisTreeAmuletColdDamageAsPortionOfDamageCrafted",
+    "PhysicalDamageGainAsCold",
+    "no consumer for PhysicalDamageGainAsCold"
+   ],
+   [
+    "passive:23738",
+    "PhysicalDamageGainAsChaos",
+    "no consumer for PhysicalDamageGainAsChaos"
+   ],
+   [
+    "passive:58197",
+    "PhysicalDamageGainAsLightning",
+    "no consumer for PhysicalDamageGainAsLightning"
+   ],
+   [
+    "passive:6544",
+    "PhysicalDamageGainAsFire",
+    "no consumer for PhysicalDamageGainAsFire"
+   ]
+  ],
+  "dps": [
+   12.6,
+   12.194,
+   -0.03222222222222213
+  ],
+  "ehp": [
+   455.68193346936,
+   455.681933469,
+   -7.900014137156983e-13
+  ],
+  "status": "ok"
+ },
+ {
+  "set": "lexicon",
+  "name": "spell_mana_arcane",
+  "kind": "spell",
+  "fields": [
+   [
+    "crit_chance_base",
+    9,
+    9.0,
+    true
+   ],
+   [
+    "crit_chance",
+    9,
+    9.0,
+    true
+   ],
+   [
+    "crit_multiplier",
+    2,
+    2.0,
+    true
+   ],
+   [
+    "speed",
+    1.0454545454545,
+    0.9090909090909091,
+    false
+   ],
+   [
+    "lightning_hit_min_max",
+    [
+     1.0,
+     20.0
+    ],
+    [
+     1.0,
+     20.0
+    ],
+    true
+   ],
+   [
+    "AverageHit",
+    11.445,
+    11.445,
+    true
+   ],
+   [
+    "AverageDamage",
+    11.445,
+    11.445,
+    true
+   ],
+   [
+    "Speed",
+    1.0454545454545,
+    0.9090909090909091,
+    false
+   ],
+   [
+    "TotalDPS",
+    11.965227272727,
+    10.404545454545454,
+    false
+   ],
+   [
+    "HitChance",
+    100,
+    100,
+    true
+   ],
+   [
+    "TotalEHP",
+    548.23895637105,
+    548.238956371,
+    true
+   ]
+  ],
+  "notes": [
+   "engine unapplied: [('passive:1468', 'ManaRegen', 'no consumer for ManaRegen'), ('passive:27049', 'text:mana_cost_efficiency_of_skills_used_by_totems', 'open subject'), ('passive:33570', 'no_inherent_mana_regeneration', 'open subject'), ('passive:33570', 'text:percent:damage_taken_bypasses_energy_shield', 'open subject'), ('passive:35762', 'RageMax', 'no consumer for RageMax'), ('passive:35762', 'mana_regeneration_rate_modifiers_apply_to_rage_regeneration', 'open subject')]",
+   "engine refused: [('passive:33570', 'regenerate_mana_equal_to_x%_of_life_per_minute', 'text is not a sentence shape the grammar reads'), ('passive:58215', 'life_regeneration_rate_per_minute_%', 'variants differ in wording'), ('passive:58932', 'ascendancy_lich_spell_damage_+%_final_when_sacrificing_energy_shield', 'description covers several stats'), ('passive:58932', 'spells_sacrifice_%_of_your_energy_shield', 'description covers several stats')]"
+  ],
+  "coverage": 0.1111111111111111,
+  "level": 55,
+  "digest": "9c9aa29e7c9a725c84d732b72e2dae69de158e16f432f983ff2b28d3b0acd8f9",
+  "ranked": false,
+  "unread": 4,
+  "unapplied": 12,
+  "unapplied_rows": [
+   [
+    "passive:1468",
+    "ManaRegen",
+    "no consumer for ManaRegen"
+   ],
+   [
+    "passive:27049",
+    "text:mana_cost_efficiency_of_skills_used_by_totems",
+    "open subject"
+   ],
+   [
+    "passive:33570",
+    "no_inherent_mana_regeneration",
+    "open subject"
+   ],
+   [
+    "passive:33570",
+    "text:percent:damage_taken_bypasses_energy_shield",
+    "open subject"
+   ],
+   [
+    "passive:35762",
+    "RageMax",
+    "no consumer for RageMax"
+   ],
+   [
+    "passive:35762",
+    "mana_regeneration_rate_modifiers_apply_to_rage_regeneration",
+    "open subject"
+   ],
+   [
+    "passive:35762",
+    "no_inherent_rage_loss",
+    "open subject"
+   ],
+   [
+    "passive:35762",
+    "text:rage_cost",
+    "open subject"
+   ],
+   [
+    "passive:35762",
+    "text:recover:your_maximum_rage",
+    "count required"
+   ],
+   [
+    "passive:58215",
+    "arcane_surge_mana_regen_modifier_on_you_applies_to_life_regen_instead",
+    "open subject"
+   ],
+   [
+    "passive:58932",
+    "sacrificing_energy_shield_does_not_interrupt_recharge",
+    "open subject"
+   ],
+   [
+    "passive:8867",
+    "base_should_have_arcane_surge_from_stat",
+    "open subject"
+   ]
+  ],
+  "dps": [
+   11.965227272727,
+   10.404545454545454,
+   -0.1304347826086759
+  ],
+  "ehp": [
+   548.23895637105,
+   548.238956371,
+   -9.124161648165668e-14
+  ],
+  "status": "allowed:mismatch",
+  "cause": "Arcane Surge cast speed (open subject base_should_have_arcane_surge_from_stat)"
+ },
+ {
+  "set": "lexicon",
+  "name": "def_resists",
+  "kind": "attack",
+  "fields": [
+   [
+    "crit_chance_base",
+    5,
+    5.0,
+    true
+   ],
+   [
+    "crit_chance",
+    4.4,
+    4.4,
+    true
+   ],
+   [
+    "crit_multiplier",
+    2,
+    2.0,
+    true
+   ],
+   [
+    "speed",
+    1.45,
+    1.4492753623188406,
+    true
+   ],
+   [
+    "physical_hit_min_max",
+    [
+     13.0,
+     21.0
+    ],
+    [
+     12.66,
+     21.1
+    ],
+    true
+   ],
+   [
+    "AverageHit",
+    4.5060662020906,
+    4.4720683798882686,
+    true
+   ],
+   [
+    "AverageDamage",
+    3.9653382578397,
+    3.935420174301676,
+    true
+   ],
+   [
+    "Speed",
+    1.45,
+    1.4492753623188406,
+    true
+   ],
+   [
+    "TotalDPS",
+    5.7497404738676,
+    5.703507498987936,
+    true
+   ],
+   [
+    "HitChance",
+    88,
+    88,
+    true
+   ],
+   [
+    "TotalEHP",
+    481.30978616381,
+    481.309786164,
+    true
+   ]
+  ],
+  "notes": [
+   "weapon Wooden Club -> FourOneHandMace1 (1 candidate)"
+  ],
+  "coverage": 1.0,
+  "level": 50,
+  "digest": "952e6c695a6b555fd64b985d113608ee22e12f65d2c0165f01a8405eef65687f",
+  "ranked": true,
+  "unread": 0,
+  "unapplied": 0,
+  "unapplied_rows": [],
+  "dps": [
+   5.7497404738676,
+   5.703507498987936,
+   -0.008040880295344013
+  ],
+  "ehp": [
+   481.30978616381,
+   481.309786164,
+   3.948133919450514e-13
+  ],
+  "status": "ok"
+ },
+ {
+  "set": "lexicon",
+  "name": "def_max_resists",
+  "kind": "attack",
+  "fields": [],
+  "notes": [
+   "weapon Wooden Club -> FourOneHandMace1 (1 candidate)",
+   "weapon Hardwood Targe -> FourOneHandMace1 (1 candidate)",
+   "hit: two weapons worn: ambiguous"
+  ],
+  "coverage": null,
+  "level": 70,
+  "status": "allowed:refused",
+  "cause": "build_scenario maps a shield in Weapon 2 to a weapon base (two weapons worn)"
+ },
+ {
+  "set": "lexicon",
+  "name": "def_life_mana",
+  "kind": "attack",
+  "fields": [],
+  "notes": [
+   "weapon Sturdy Crossbow -> FourCrossbow3 (1 candidate)",
+   "hit: missing weapon or unsupported requirement"
+  ],
+  "coverage": null,
+  "level": 80,
+  "status": "allowed:refused",
+  "cause": "crossbow attack time is not modeled (requirement gate)"
+ },
+ {
+  "set": "lexicon",
+  "name": "def_es_evasion_armour",
+  "kind": "spell",
+  "fields": [
+   [
+    "crit_chance_base",
+    8,
+    8.0,
+    true
+   ],
+   [
+    "crit_chance",
+    8,
+    8.0,
+    true
+   ],
+   [
+    "crit_multiplier",
+    2,
+    2.0,
+    true
+   ],
+   [
+    "speed",
+    1.1111111111111,
+    1.1111111111111112,
+    true
+   ],
+   [
+    "fire_hit_min_max",
+    [
+     7.0,
+     10.0
+    ],
+    [
+     7.0,
+     10.0
+    ],
+    true
+   ],
+   [
+    "AverageHit",
+    9.18,
+    9.18,
+    true
+   ],
+   [
+    "AverageDamage",
+    9.18,
+    9.18,
+    true
+   ],
+   [
+    "Speed",
+    1.1111111111111,
+    1.1111111111111112,
+    true
+   ],
+   [
+    "TotalDPS",
+    10.2,
+    10.2,
+    true
+   ],
+   [
+    "HitChance",
+    100,
+    100,
+    true
+   ],
+   [
+    "TotalEHP",
+    654.78073901412,
+    647.768829722,
+    false
+   ]
+  ],
+  "notes": [
+   "engine unapplied: [('passive:65173', 'evasion_rating_also_reduces_physical_damage', 'requires on your combined Armour and Evasion Rating')]",
+   "engine refused: []"
+  ],
+  "coverage": 0.9230769230769231,
+  "level": 65,
+  "digest": "0f0233723c7238c8e68df60712dc6de126d08fa6615cc2c8c8598a78c193bbe2",
+  "ranked": true,
+  "unread": 0,
+  "unapplied": 1,
+  "unapplied_rows": [
+   [
+    "passive:65173",
+    "evasion_rating_also_reduces_physical_damage",
+    "requires on your combined Armour and Evasion Rating"
+   ]
+  ],
+  "dps": [
+   10.2,
+   10.2,
+   0.0
+  ],
+  "ehp": [
+   654.78073901412,
+   647.768829722,
+   -0.010708789789201135
+  ],
+  "status": "allowed:mismatch",
+  "cause": "evasion_rating_also_reduces_physical_damage (conditional row, 1 of 13): EHP; coverage 0.923 is above the threshold"
+ },
+ {
+  "set": "lexicon",
+  "name": "def_spirit_misc",
+  "kind": "attack",
+  "fields": [],
+  "notes": [
+   "weapon 'Wrapped Quarterstaff': no client base of class Staff reproduces PoB's weapon block {'AttackRate': 1.4, 'CritChance': 10, 'PhysicalMax': 12, 'PhysicalMin': 7, 'type': 'Staff'}; closest client: "
+  ],
+  "coverage": null,
+  "status": "allowed:unmapped",
+  "cause": "weapon base tables differ (Wrapped Quarterstaff)"
+ },
+ {
+  "set": "lexicon",
+  "name": "def_immunities",
+  "kind": "attack",
+  "fields": [
+   [
+    "crit_chance_base",
+    5,
+    5.0,
+    true
+   ],
+   [
+    "crit_chance",
+    4.05,
+    4.05,
+    true
+   ],
+   [
+    "crit_multiplier",
+    2,
+    2.0,
+    true
+   ],
+   [
+    "speed",
+    1.45,
+    1.4492753623188406,
+    true
+   ],
+   [
+    "physical_hit_min_max",
+    [
+     18.0,
+     30.0
+    ],
+    [
+     17.82,
+     29.7
+    ],
+    true
+   ],
+   [
+    "AverageHit",
+    6.243,
+    6.18057,
+    true
+   ],
+   [
+    "AverageDamage",
+    5.05683,
+    5.0062617,
+    true
+   ],
+   [
+    "Speed",
+    1.45,
+    1.4492753623188406,
+    true
+   ],
+   [
+    "TotalDPS",
+    7.3324035,
+    7.255451739130435,
+    true
+   ],
+   [
+    "HitChance",
+    81,
+    81,
+    true
+   ],
+   [
+    "TotalEHP",
+    837.45755416328,
+    837.457554163,
+    true
+   ]
+  ],
+  "notes": [
+   "weapon Wooden Club -> FourOneHandMace1 (1 candidate)"
+  ],
+  "coverage": 0.0,
+  "level": 85,
+  "digest": "14de26e8e2efb2980930f4c1e150081b6b61599694d26225e4a9790ef4e6f68b",
+  "ranked": false,
+  "unread": 3,
+  "unapplied": 25,
+  "unapplied_rows": [
+   [
+    "item:Ring 1:CannotBePoisonedEssence1",
+    "cannot_be_poisoned",
+    "open subject"
+   ],
+   [
+    "passive:10169",
+    "Armour",
+    "conditional row"
+   ],
+   [
+    "passive:10169",
+    "MovementSpeed",
+    "requires while Sprinting"
+   ],
+   [
+    "passive:10169",
+    "base_unaffected_by_bleeding",
+    "open subject"
+   ],
+   [
+    "passive:2134",
+    "immune_to_poison",
+    "open subject"
+   ],
+   [
+    "passive:24868",
+    "slows_have_no_potency_on_you",
+    "open subject"
+   ],
+   [
+    "passive:25438",
+    "body_armour_grants_unaffected_by_damaging_ailments",
+    "open subject"
+   ],
+   [
+    "passive:32637",
+    "double_armour_effect",
+    "requires with 200% of Armour"
+   ],
+   [
+    "passive:32637",
+    "enemy_hits_against_you_have_distance_based_accuracy_falloff",
+    "requires against you based, on Distance"
+   ],
+   [
+    "passive:32637",
+    "maximum_chance_to_evade_is_50%",
+    "open subject"
+   ],
+   [
+    "passive:32637",
+    "maximum_physical_damage_reduction_is_50%",
+    "open subject"
+   ],
+   [
+    "passive:42347",
+    "LightRadius",
+    "no consumer for LightRadius"
+   ],
+   [
+    "passive:42347",
+    "cannot_be_blinded",
+    "open subject"
+   ],
+   [
+    "passive:55131",
+    "MovementSpeed",
+    "no consumer for MovementSpeed"
+   ],
+   [
+    "passive:55131",
+    "immune_to_hinder",
+    "open subject"
+   ],
+   [
+    "passive:55131",
+    "immune_to_maim",
+    "open subject"
+   ],
+   [
+    "passive:58894",
+    "ArmourAppliesToElemental",
+    "no consumer for ArmourAppliesToElemental"
+   ],
+   [
+    "passive:58894",
+    "CurseEffectOnYou",
+    "no consumer for CurseEffectOnYou"
+   ],
+   [
+    "passive:58894",
+    "immune_to_exposure",
+    "open subject"
+   ],
+   [
+    "passive:62804",
+    "LifeRecoveryRate",
+    "count required"
+   ]
+  ],
+  "dps": [
+   7.3324035,
+   7.255451739130435,
+   -0.010494752623688113
+  ],
+  "ehp": [
+   837.45755416328,
+   837.457554163,
+   -3.3422230545196905e-13
+  ],
+  "status": "ok"
+ },
+ {
+  "set": "lexicon",
+  "name": "mixed_01",
+  "kind": "attack",
+  "fields": [
+   [
+    "crit_chance_base",
+    5,
+    5.0,
+    true
+   ],
+   [
+    "crit_chance",
+    4.6,
+    4.6,
+    true
+   ],
+   [
+    "crit_multiplier",
+    2,
+    2.0,
+    true
+   ],
+   [
+    "speed",
+    1.45,
+    1.4492753623188406,
+    true
+   ],
+   [
+    "physical_hit_min_max",
+    [
+     11.0,
+     18.0
+    ],
+    [
+     10.92,
+     18.2
+    ],
+    true
+   ],
+   [
+    "AverageHit",
+    5.2199014180264,
+    5.255565727216988,
+    true
+   ],
+   [
+    "AverageDamage",
+    4.8023093045843,
+    4.835120469039629,
+    true
+   ],
+   [
+    "Speed",
+    1.45,
+    1.4492753623188406,
+    true
+   ],
+   [
+    "TotalDPS",
+    6.9633484916472,
+    7.00742096962265,
+    true
+   ],
+   [
+    "HitChance",
+    92,
+    92,
+    true
+   ],
+   [
+    "TotalEHP",
+    381.89941515389,
+    381.899415154,
+    true
+   ]
+  ],
+  "notes": [
+   "weapon Wooden Club -> FourOneHandMace1 (1 candidate)"
+  ],
+  "coverage": 0.0,
+  "level": 35,
+  "digest": "67fa4b9896db62f4baec83647eeb4fc351d8c5ad3195fc8d51b0f37a87f8a7cb",
+  "ranked": false,
+  "unread": 4,
+  "unapplied": 6,
+  "unapplied_rows": [
+   [
+    "item:Gloves:HandWrapsAbyssModGlovesUlamanSuffixBleedChance",
+    "base_bleed_chance_is_poison_chance_instead",
+    "open subject"
+   ],
+   [
+    "passive:28254",
+    "ascendancy_spirit_walker_sacred_notable_taken",
+    "open subject"
+   ],
+   [
+    "passive:36891",
+    "ascendancy_non_unique_jewel_radius_+%",
+    "open subject"
+   ],
+   [
+    "passive:54425",
+    "additive_modifiers_to_mana_regeneration_also_apply_to_mana_flask_recovery_amount",
+    "open subject"
+   ],
+   [
+    "passive:5571",
+    "ascendancy_oracle_can_allocate_additional_oracle_only_passives_display",
+    "open subject"
+   ],
+   [
+    "passive:56666",
+    "ascendancy_gemling_charge_generator_buff_display",
+    "open subject"
+   ]
+  ],
+  "dps": [
+   6.9633484916472,
+   7.00742096962265,
+   0.006329207568501968
+  ],
+  "ehp": [
+   381.89941515389,
+   381.899415154,
+   2.880130503769983e-13
+  ],
+  "status": "ok"
+ },
+ {
+  "set": "lexicon",
+  "name": "mixed_02",
+  "kind": "attack",
+  "fields": [
+   [
+    "crit_chance_base",
+    5,
+    5.0,
+    true
+   ],
+   [
+    "crit_chance",
+    4.7,
+    4.7,
+    true
+   ],
+   [
+    "crit_multiplier",
+    2,
+    2.0,
+    true
+   ],
+   [
+    "speed",
+    1.2,
+    1.2004801920768307,
+    true
+   ],
+   [
+    "physical_hit_min_max",
+    [
+     12.0,
+     18.0
+    ],
+    [
+     12.06,
+     18.09
+    ],
+    true
+   ],
+   [
+    "AverageHit",
+    4.1512103625275,
+    4.187146617529292,
+    true
+   ],
+   [
+    "AverageDamage",
+    3.9021377407758,
+    3.9359178204775347,
+    true
+   ],
+   [
+    "Speed",
+    1.2,
+    1.2004801920768307,
+    true
+   ],
+   [
+    "TotalDPS",
+    4.682565288931,
+    4.724991381125492,
+    true
+   ],
+   [
+    "HitChance",
+    94,
+    94,
+    true
+   ],
+   [
+    "TotalEHP",
+    421.52631167409,
+    421.526311674,
+    true
+   ]
+  ],
+  "notes": [
+   "weapon Crude Bow -> FourBow1 (1 candidate)"
+  ],
+  "coverage": 0.0,
+  "level": 41,
+  "digest": "eebf4cfa0ee94402a4454d8a4a445a427ecb88e1c3878add1b2c4b2c15be10e5",
+  "ranked": false,
+  "unread": 1,
+  "unapplied": 9,
+  "unapplied_rows": [
+   [
+    "item:Gloves:HandWrapsAbyssModGlovesUlamanSuffixPoisonChance",
+    "base_poison_chance_is_bleed_chance_instead",
+    "open subject"
+   ],
+   [
+    "passive:13482",
+    "broken_armour_enemies_cannot_regenerate_life",
+    "open subject"
+   ],
+   [
+    "passive:13482",
+    "maim_enemy_on_full_armour_break",
+    "open subject"
+   ],
+   [
+    "passive:35046",
+    "cascadable_spells_final_echo_also_cascades_to_sides",
+    "open subject"
+   ],
+   [
+    "passive:4367",
+    "consume_all_owl_feathers_on_dodge",
+    "open subject"
+   ],
+   [
+    "passive:4367",
+    "text:faster:gain_owl_feathers",
+    "open subject"
+   ],
+   [
+    "passive:4810",
+    "consume_nearby_corpse_every_3_seconds_to_gain_bones_buff",
+    "open subject"
+   ],
+   [
+    "passive:61586",
+    "can_gain_combo_from_any_attack_hit",
+    "open subject"
+   ],
+   [
+    "passive:61586",
+    "share_combo_across_weapon_sets_and_weapon_types",
+    "open subject"
+   ]
+  ],
+  "dps": [
+   4.682565288931,
+   4.724991381125492,
+   0.009060437938747352
+  ],
+  "ehp": [
+   421.52631167409,
+   421.526311674,
+   -2.1346978721041507e-13
+  ],
+  "status": "ok"
+ },
+ {
+  "set": "lexicon",
+  "name": "mixed_03",
+  "kind": "spell",
+  "fields": [
+   [
+    "crit_chance_base",
+    7,
+    7.0,
+    true
+   ],
+   [
+    "crit_chance",
+    7,
+    7.0,
+    true
+   ],
+   [
+    "crit_multiplier",
+    2,
+    2.0,
+    true
+   ],
+   [
+    "speed",
+    0.83333333333333,
+    0.8333333333333334,
+    true
+   ],
+   [
+    "fire_hit_min_max",
+    [
+     9.0,
+     13.0
+    ],
+    [
+     9.0,
+     13.0
+    ],
+    true
+   ],
+   [
+    "AverageHit",
+    11.77,
+    11.77,
+    true
+   ],
+   [
+    "AverageDamage",
+    11.77,
+    11.77,
+    true
+   ],
+   [
+    "Speed",
+    0.83333333333333,
+    0.8333333333333334,
+    true
+   ],
+   [
+    "TotalDPS",
+    9.8083333333333,
+    9.808333333333334,
+    true
+   ],
+   [
+    "HitChance",
+    100,
+    100,
+    true
+   ],
+   [
+    "TotalEHP",
+    473.90832428822,
+    473.908324288,
+    true
+   ]
+  ],
+  "notes": [],
+  "coverage": 0.0,
+  "level": 47,
+  "digest": "7ac41f7595de915b4d55d398878ab429e5b48b79cdd695cfc8b71726d61cb381",
+  "ranked": false,
+  "unread": 1,
+  "unapplied": 8,
+  "unapplied_rows": [
+   [
+    "passive:17646",
+    "decimating_strike",
+    "open subject"
+   ],
+   [
+    "passive:2349",
+    "create_2_brinerot_conduits",
+    "open subject"
+   ],
+   [
+    "passive:29322",
+    "dummy_description_black_venom_impales",
+    "open subject"
+   ],
+   [
+    "passive:29322",
+    "impales_are_spectral",
+    "open subject"
+   ],
+   [
+    "passive:29322",
+    "your_impale_explosions_apply_paralysis",
+    "requires when Extracting Impales inflicts Neurotoxin"
+   ],
+   [
+    "passive:30726",
+    "dummy_display_weaponmaster_youth",
+    "open subject"
+   ],
+   [
+    "passive:34566",
+    "dummy_display_weaponmaster_culture",
+    "open subject"
+   ],
+   [
+    "passive:46454",
+    "display_travellers_wisdom_extra_attribute_options",
+    "open subject"
+   ]
+  ],
+  "dps": [
+   9.8083333333333,
+   9.808333333333334,
+   3.441031090766852e-15
+  ],
+  "ehp": [
+   473.90832428822,
+   473.908324288,
+   -4.641911097926565e-13
+  ],
+  "status": "ok"
+ },
+ {
+  "set": "lexicon",
+  "name": "mixed_04",
+  "kind": "spell",
+  "fields": [
+   [
+    "crit_chance_base",
+    12,
+    12.0,
+    true
+   ],
+   [
+    "crit_chance",
+    12,
+    12.0,
+    true
+   ],
+   [
+    "crit_multiplier",
+    2,
+    2.0,
+    true
+   ],
+   [
+    "speed",
+    1.25,
+    1.25,
+    true
+   ],
+   [
+    "cold_hit_min_max",
+    [
+     5.0,
+     8.0
+    ],
+    [
+     5.0,
+     8.0
+    ],
+    true
+   ],
+   [
+    "AverageHit",
+    7.28,
+    7.28,
+    true
+   ],
+   [
+    "AverageDamage",
+    7.28,
+    7.28,
+    true
+   ],
+   [
+    "Speed",
+    1.25,
+    1.25,
+    true
+   ],
+   [
+    "TotalDPS",
+    9.1,
+    9.1,
+    true
+   ],
+   [
+    "HitChance",
+    100,
+    100,
+    true
+   ],
+   [
+    "TotalEHP",
+    532.57102018939,
+    532.571020189,
+    true
+   ]
+  ],
+  "notes": [],
+  "coverage": 0.0,
+  "level": 53,
+  "digest": "4d792210ba6c97f26dc901d9285cf4f5d62e58635e596f0597dc827741dc72e4",
+  "ranked": false,
+  "unread": 0,
+  "unapplied": 7,
+  "unapplied_rows": [
+   [
+    "item:Gloves:HandWrapsDecayInfluenceIgniteMagnitude1",
+    "enemies_explode_on_kill",
+    "open subject"
+   ],
+   [
+    "item:Gloves:HandWrapsDecayInfluenceIgniteMagnitude1",
+    "text:chance:to_explode_dealing_a_tenth_of_their_maximum_life_as_fire_damage",
+    "requires for Burning Enemies you kill"
+   ],
+   [
+    "item:Ring 1:EssenceAbyssPrefix",
+    "essence_abyss_guaranteed_pick",
+    "open subject"
+   ],
+   [
+    "passive:11184",
+    "dummy_stat_zarokhs_gift_jewel_slot",
+    "open subject"
+   ],
+   [
+    "passive:15287",
+    "hits_ignore_enemy_monster_physical_damage_reduction_against_pinned_enemies",
+    "open subject"
+   ],
+   [
+    "passive:21877",
+    "enemies_in_2m_of_your_shades_are_haunted",
+    "open subject"
+   ],
+   [
+    "passive:2714",
+    "dummy_master_at_arms_warband_required",
+    "open subject"
+   ]
+  ],
+  "dps": [
+   9.1,
+   9.1,
+   0.0
+  ],
+  "ehp": [
+   532.57102018939,
+   532.571020189,
+   -7.321950286488976e-13
+  ],
+  "status": "ok"
+ },
+ {
+  "set": "lexicon",
+  "name": "mixed_05",
+  "kind": "attack",
+  "fields": [],
+  "notes": [
+   "weapon 'Wrapped Quarterstaff': no client base of class Staff reproduces PoB's weapon block {'AttackRate': 1.4, 'CritChance': 10, 'PhysicalMax': 12, 'PhysicalMin': 7, 'type': 'Staff'}; closest client: "
+  ],
+  "coverage": null,
+  "status": "allowed:unmapped",
+  "cause": "weapon base tables differ (Wrapped Quarterstaff)"
+ },
+ {
+  "set": "lexicon",
+  "name": "mixed_06",
+  "kind": "attack",
+  "fields": [],
+  "notes": [
+   "weapon Sturdy Crossbow -> FourCrossbow3 (1 candidate)",
+   "hit: missing weapon or unsupported requirement"
+  ],
+  "coverage": null,
+  "level": 65,
+  "status": "allowed:refused",
+  "cause": "crossbow attack time is not modeled (requirement gate)"
+ },
+ {
+  "set": "lexicon",
+  "name": "mixed_07",
+  "kind": "attack",
+  "fields": [],
+  "notes": [
+   "weapon 'Hunting Spear': no client base of class Spear reproduces PoB's weapon block {'AttackRate': 1.55, 'CritChance': 5, 'PhysicalMax': 17, 'PhysicalMin': 10, 'type': 'Spear'}; closest client: "
+  ],
+  "coverage": null,
+  "status": "allowed:unmapped",
+  "cause": "weapon base tables differ (Hunting Spear)"
+ },
+ {
+  "set": "lexicon",
+  "name": "mixed_08",
+  "kind": "spell",
+  "fields": [
+   [
+    "crit_chance_base",
+    9,
+    9.0,
+    true
+   ],
+   [
+    "crit_chance",
+    9,
+    9.0,
+    true
+   ],
+   [
+    "crit_multiplier",
+    2,
+    2.0,
+    true
+   ],
+   [
+    "speed",
+    0.90909090909091,
+    0.9090909090909091,
+    true
+   ],
+   [
+    "lightning_hit_min_max",
+    [
+     1.0,
+     20.0
+    ],
+    [
+     1.0,
+     20.0
+    ],
+    true
+   ],
+   [
+    "AverageHit",
+    11.445,
+    11.445,
+    true
+   ],
+   [
+    "AverageDamage",
+    11.445,
+    11.445,
+    true
+   ],
+   [
+    "Speed",
+    0.90909090909091,
+    0.9090909090909091,
+    true
+   ],
+   [
+    "TotalDPS",
+    10.404545454545,
+    10.404545454545454,
+    true
+   ],
+   [
+    "HitChance",
+    100,
+    100,
+    true
+   ],
+   [
+    "TotalEHP",
+    757.68681503827,
+    757.686815038,
+    true
+   ]
+  ],
+  "notes": [],
+  "coverage": 0.0,
+  "level": 77,
+  "digest": "914ac5a4eeab3a4b7eed6bc5ee1249068eefed86d5d3b13e3c48e79ed2e49434",
+  "ranked": false,
+  "unread": 2,
+  "unapplied": 11,
+  "unapplied_rows": [
+   [
+    "passive:10371",
+    "skills_maximum_glory_is_double_required_glory",
+    "open subject"
+   ],
+   [
+    "passive:26563",
+    "CritChance",
+    "requires for Bone Spells remove 1 Defiler if able to"
+   ],
+   [
+    "passive:26563",
+    "skill_has_consumed_bones_buff_for_critical_strike_chance_+%",
+    "open subject"
+   ],
+   [
+    "passive:26959",
+    "tempest_of_the_mutewind_projectile_destroyed_tempests_release_snowball_nova",
+    "open subject"
+   ],
+   [
+    "passive:39887",
+    "Damage",
+    "requires for Unique Tamed Beasts"
+   ],
+   [
+    "passive:39887",
+    "MovementSpeed",
+    "requires for Unique Tamed Beasts"
+   ],
+   [
+    "passive:39887",
+    "Speed",
+    "requires for Unique Tamed Beasts"
+   ],
+   [
+    "passive:39887",
+    "tame_beast_can_target_unique_beasts",
+    "open subject"
+   ],
+   [
+    "passive:51820",
+    "SlowPotencyOnYou",
+    "requires while you have a Totem"
+   ],
+   [
+    "passive:51820",
+    "totems_action_speed_cannot_be_modified_below_base",
+    "open subject"
+   ],
+   [
+    "passive:60634",
+    "titan_expanded_main_inventory",
+    "open subject"
+   ]
+  ],
+  "dps": [
+   10.404545454545,
+   10.404545454545454,
+   4.370660427917277e-14
+  ],
+  "ehp": [
+   757.68681503827,
+   757.686815038,
+   -3.563559959469538e-13
+  ],
+  "status": "ok"
+ },
+ {
+  "set": "lexicon",
+  "name": "mixed_09",
+  "kind": "attack",
+  "fields": [
+   [
+    "crit_chance_base",
+    5,
+    5.0,
+    true
+   ],
+   [
+    "crit_chance",
+    4.05,
+    4.05,
+    true
+   ],
+   [
+    "crit_multiplier",
+    2,
+    2.0,
+    true
+   ],
+   [
+    "speed",
+    1.45,
+    1.4492753623188406,
+    true
+   ],
+   [
+    "physical_hit_min_max",
+    [
+     0.0,
+     0.0
+    ],
+    [
+     16.98,
+     28.3
+    ],
+    false
+   ],
+   [
+    "fire_hit_min_max",
+    [
+     13.0,
+     21.0
+    ],
+    [
+     0.0,
+     0.0
+    ],
+    false
+   ],
+   [
+    "AverageHit",
+    17.6885,
+    5.88923,
+    false
+   ],
+   [
+    "AverageDamage",
+    14.327685,
+    4.7702763,
+    false
+   ],
+   [
+    "Speed",
+    1.45,
+    1.4492753623188406,
+    true
+   ],
+   [
+    "TotalDPS",
+    20.77514325,
+    6.913443913043478,
+    false
+   ],
+   [
+    "HitChance",
+    81,
+    81,
+    true
+   ],
+   [
+    "TotalEHP",
+    819.38948558508,
+    819.389485585,
+    true
+   ]
+  ],
+  "notes": [
+   "weapon Wooden Club -> FourOneHandMace1 (1 candidate)",
+   "engine unapplied: [('passive:11230', 'keystone_auto_invocation', 'open subject'), ('passive:16498', 'keystone_add_mana_to_thresholds_instead_of_energy_shield', 'open subject'), ('passive:18684', 'keystone_avatar_of_fire', 'open subject'), ('passive:36776', 'your_shades_are_spectral', 'open subject'), ('passive:55208', 'keystone_arcane_archery', 'open subject'), ('passive:60955', 'warcries_cause_molten_fissures_to_aftershock', 'open subject')]",
+   "engine refused: []"
+  ],
+  "coverage": 0.0,
+  "level": 83,
+  "digest": "4ded4faa6eb81c657cd39d81185c76d9c95c23be54bf667b7b9900bf48be44f9",
+  "ranked": false,
+  "unread": 0,
+  "unapplied": 6,
+  "unapplied_rows": [
+   [
+    "passive:11230",
+    "keystone_auto_invocation",
+    "open subject"
+   ],
+   [
+    "passive:16498",
+    "keystone_add_mana_to_thresholds_instead_of_energy_shield",
+    "open subject"
+   ],
+   [
+    "passive:18684",
+    "keystone_avatar_of_fire",
+    "open subject"
+   ],
+   [
+    "passive:36776",
+    "your_shades_are_spectral",
+    "open subject"
+   ],
+   [
+    "passive:55208",
+    "keystone_arcane_archery",
+    "open subject"
+   ],
+   [
+    "passive:60955",
+    "warcries_cause_molten_fissures_to_aftershock",
+    "open subject"
+   ]
+  ],
+  "dps": [
+   20.77514325,
+   6.913443913043478,
+   -0.6672252109239498
+  ],
+  "ehp": [
+   819.38948558508,
+   819.389485585,
+   -9.767703291783004e-14
+  ],
+  "status": "allowed:mismatch",
+  "cause": "keystone_avatar_of_fire (open subject): damage conversion not modeled"
+ },
+ {
+  "set": "lexicon",
+  "name": "mixed_10",
+  "kind": "attack",
+  "fields": [
+   [
+    "crit_chance_base",
+    5,
+    5.0,
+    true
+   ],
+   [
+    "crit_chance",
+    4.2,
+    4.2,
+    true
+   ],
+   [
+    "crit_multiplier",
+    2,
+    2.0,
+    true
+   ],
+   [
+    "speed",
+    1.2,
+    1.2004801920768307,
+    true
+   ],
+   [
+    "physical_hit_min_max",
+    [
+     18.0,
+     27.0
+    ],
+    [
+     17.82,
+     26.73
+    ],
+    true
+   ],
+   [
+    "AverageHit",
+    5.86125,
+    5.8026375,
+    true
+   ],
+   [
+    "AverageDamage",
+    4.92345,
+    4.8742155,
+    true
+   ],
+   [
+    "Speed",
+    1.2,
+    1.2004801920768307,
+    true
+   ],
+   [
+    "TotalDPS",
+    5.90814,
+    5.851399159663866,
+    true
+   ],
+   [
+    "HitChance",
+    84,
+    84,
+    true
+   ],
+   [
+    "TotalEHP",
+    0.78763037436371,
+    862.43435841,
+    false
+   ]
+  ],
+  "notes": [
+   "weapon Crude Bow -> FourBow1 (1 candidate)",
+   "engine unapplied: [('passive:25520', 'keystone_charge_cycle', 'open subject'), ('passive:33979', 'keystone_conduit', 'open subject'), ('passive:51749', 'keystone_blood_magic', 'open subject'), ('passive:56349', 'keystone_chaos_inoculation', 'open subject'), ('passive:56605', 'keystone_bulwark', 'open subject'), ('passive:57513', 'keystone_eldritch_battery', 'open subject')]",
+   "engine refused: []"
+  ],
+  "coverage": 0.0,
+  "level": 85,
+  "digest": "d0e7107f2f0d71ecef1f03390779f1db0aebec3bfb48bf0b09c446da77292e06",
+  "ranked": false,
+  "unread": 0,
+  "unapplied": 6,
+  "unapplied_rows": [
+   [
+    "passive:25520",
+    "keystone_charge_cycle",
+    "open subject"
+   ],
+   [
+    "passive:33979",
+    "keystone_conduit",
+    "open subject"
+   ],
+   [
+    "passive:51749",
+    "keystone_blood_magic",
+    "open subject"
+   ],
+   [
+    "passive:56349",
+    "keystone_chaos_inoculation",
+    "open subject"
+   ],
+   [
+    "passive:56605",
+    "keystone_bulwark",
+    "open subject"
+   ],
+   [
+    "passive:57513",
+    "keystone_eldritch_battery",
+    "open subject"
+   ]
+  ],
+  "dps": [
+   5.90814,
+   5.851399159663866,
+   -0.009603841536614647
+  ],
+  "ehp": [
+   0.78763037436371,
+   862.43435841,
+   1093.9734627828702
+  ],
+  "status": "allowed:mismatch",
+  "cause": "keystones (open subjects) change life and damage; coverage below the threshold"
+ },
+ {
+  "set": "lexicon",
+  "name": "mixed_11",
+  "kind": "spell",
+  "fields": [
+   [
+    "crit_chance_base",
+    7,
+    7.0,
+    true
+   ],
+   [
+    "crit_chance",
+    7,
+    7.0,
+    true
+   ],
+   [
+    "crit_multiplier",
+    2,
+    2.0,
+    true
+   ],
+   [
+    "speed",
+    0.83333333333333,
+    0.8333333333333334,
+    true
+   ],
+   [
+    "fire_hit_min_max",
+    [
+     9.0,
+     13.0
+    ],
+    [
+     9.0,
+     13.0
+    ],
+    true
+   ],
+   [
+    "AverageHit",
+    11.77,
+    11.77,
+    true
+   ],
+   [
+    "AverageDamage",
+    11.77,
+    11.77,
+    true
+   ],
+   [
+    "Speed",
+    0.83333333333333,
+    0.8333333333333334,
+    true
+   ],
+   [
+    "TotalDPS",
+    9.8083333333333,
+    9.808333333333334,
+    true
+   ],
+   [
+    "HitChance",
+    100,
+    100,
+    true
+   ],
+   [
+    "TotalEHP",
+    513.99367242638,
+    366.682820381,
+    false
+   ]
+  ],
+  "notes": [
+   "engine unapplied: [('passive:19288', 'keystone_glancing_blows', 'open subject'), ('passive:28492', 'keystone_iron_reflexes', 'open subject'), ('passive:32349', 'keystone_giants_blood', 'open subject'), ('passive:33255', 'keystone_emergency_aid', 'open subject'), ('passive:33404', 'keystone_eternal_youth', 'open subject'), ('passive:45918', 'keystone_mana_shield', 'open subject')]",
+   "engine refused: []"
+  ],
+  "coverage": 0.0,
+  "level": 35,
+  "digest": "6decfe8335b901115361c91b70d5299e5f27644a1a070e8bd378d601033b50b3",
+  "ranked": false,
+  "unread": 0,
+  "unapplied": 6,
+  "unapplied_rows": [
+   [
+    "passive:19288",
+    "keystone_glancing_blows",
+    "open subject"
+   ],
+   [
+    "passive:28492",
+    "keystone_iron_reflexes",
+    "open subject"
+   ],
+   [
+    "passive:32349",
+    "keystone_giants_blood",
+    "open subject"
+   ],
+   [
+    "passive:33255",
+    "keystone_emergency_aid",
+    "open subject"
+   ],
+   [
+    "passive:33404",
+    "keystone_eternal_youth",
+    "open subject"
+   ],
+   [
+    "passive:45918",
+    "keystone_mana_shield",
+    "open subject"
+   ]
+  ],
+  "dps": [
+   9.8083333333333,
+   9.808333333333334,
+   3.441031090766852e-15
+  ],
+  "ehp": [
+   513.99367242638,
+   366.682820381,
+   -0.2866005165977594
+  ],
+  "status": "allowed:mismatch",
+  "cause": "keystones (open subjects) change the defences; coverage below the threshold"
+ },
+ {
+  "set": "lexicon",
+  "name": "mixed_12",
+  "kind": "spell",
+  "fields": [
+   [
+    "crit_chance_base",
+    0,
+    12.0,
+    false
+   ],
+   [
+    "crit_chance",
+    0,
+    12.0,
+    false
+   ],
+   [
+    "speed",
+    1.25,
+    1.25,
+    true
+   ],
+   [
+    "cold_hit_min_max",
+    [
+     5.0,
+     8.0
+    ],
+    [
+     5.0,
+     8.0
+    ],
+    true
+   ],
+   [
+    "AverageHit",
+    6.5,
+    7.28,
+    false
+   ],
+   [
+    "AverageDamage",
+    6.5,
+    7.28,
+    false
+   ],
+   [
+    "Speed",
+    1.25,
+    1.25,
+    true
+   ],
+   [
+    "TotalDPS",
+    8.125,
+    9.1,
+    false
+   ],
+   [
+    "HitChance",
+    100,
+    100,
+    true
+   ],
+   [
+    "TotalEHP",
+    418.21878176558,
+    418.218781766,
+    true
+   ]
+  ],
+  "notes": [
+   "engine unapplied: [('passive:33369', 'keystone_vaal_pact', 'open subject'), ('passive:33420', 'keystone_trarthan_rebellion_technique', 'open subject'), ('passive:44017', 'resolute_technique', 'open subject'), ('passive:55048', 'keystone_pain_attunement', 'open subject'), ('passive:59451', 'keystone_withering_disintegration', 'open subject')]",
+   "engine refused: []"
+  ],
+  "coverage": 0.0,
+  "level": 41,
+  "digest": "b91898a4fd710b46ce603c066b1c568f7ef1014a8d4f006a4bc832d380ba22a8",
+  "ranked": false,
+  "unread": 0,
+  "unapplied": 5,
+  "unapplied_rows": [
+   [
+    "passive:33369",
+    "keystone_vaal_pact",
+    "open subject"
+   ],
+   [
+    "passive:33420",
+    "keystone_trarthan_rebellion_technique",
+    "open subject"
+   ],
+   [
+    "passive:44017",
+    "resolute_technique",
+    "open subject"
+   ],
+   [
+    "passive:55048",
+    "keystone_pain_attunement",
+    "open subject"
+   ],
+   [
+    "passive:59451",
+    "keystone_withering_disintegration",
+    "open subject"
+   ]
+  ],
+  "dps": [
+   8.125,
+   9.1,
+   0.11999999999999995
+  ],
+  "ehp": [
+   418.21878176558,
+   418.218781766,
+   1.0042973684475457e-12
+  ],
+  "status": "allowed:mismatch",
+  "cause": "resolute_technique (open subject): crit chance 0; coverage below the threshold"
+ }
+]

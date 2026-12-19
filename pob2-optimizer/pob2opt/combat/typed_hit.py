@@ -2,7 +2,7 @@
 from dataclasses import dataclass, replace
 from fractions import Fraction
 
-from ..catalog.hit_supports import _STATS, scale
+from ..catalog.hit_supports import _STATS, is_v3, scale
 from .encounter import Secondary
 from .mitigation import Enemy, mitigate
 
@@ -80,7 +80,12 @@ def resolve_hit(req, ranges, tags, supports, meta, implicit_rows, crit=None, *, 
     trace = []
     for eid, level in req.supports:
         entry = supports[eid, level]
-        if "mods" in entry:  # v2 entry: one row per applied mod
+        if is_v3(entry):  # typed-hit/8: the support's rows are in the character trace (source support:<id>)
+            if entry.get("cannot_crit"):
+                trace.append((eid, level, "global_cannot_crit", "FLAG", 1))
+                if crit is not None:
+                    crit = replace(crit, base_crit_pct=Fraction(0))
+        elif "mods" in entry:  # v2 entry: one row per applied mod
             trace += [(eid, level, m["stat"], m["kind"], m["value"]) for m in entry["mods"]
                       if scope is None or set(_STATS[m["stat"]][2]) <= scope]
             if entry.get("cannot_crit"):

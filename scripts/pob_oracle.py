@@ -304,3 +304,68 @@ def pob_row(mod, bits):
     if t is None:
         raise ValueError(why)
     return rows("", [t], client, "")[0]
+
+
+# The hand-table oracle: one PoB mod in the hand row shape (moved here from catalog.passives and catalog.gear, #259: PoB
+# translations are test tooling, not shipped code).
+
+def tag_reason(tag):
+    kv = dict(p.split("=", 1) for p in tag.split(",") if "=" in p)
+    kind = kv.get("type", "")
+    if "actor" in kv or kind == "ActorCondition":
+        return "actor or enemy condition"
+    if kind == "Condition":
+        return "condition"
+    if kind == "Multiplier":
+        return "multiplier"
+    if kind == "PerStat":
+        return "per stat"
+    if kind == "MultiplierThreshold":
+        return "distance" if "istance" in kv.get("var", "") else "multiplier threshold"
+    return f"unknown tag {kind or tag}"
+
+
+def flag_tag_names(value, bits, table, ctx):
+    """Tag names for the set bits of a PoB flag word. Refuse any bit not translated."""
+    singles = {n: b for n, b in bits.items() if b & (b - 1) == 0}
+    tags, rest = set(), value
+    for name, bit in singles.items():
+        if value & bit:
+            if name not in table:
+                raise ValueError(f"{ctx} {name}")
+            tags.add(table[name])
+            rest &= ~bit
+    if rest:
+        raise ValueError(f"{ctx} bits {rest}")
+    return tags
+
+
+def pob_mod_row(mod, flag_bits):
+    """Translate one PoB mod to the hand row shape (name, kind, value, damage_types, tags_required, keywords_required).
+    Raises ValueError with the refusal reason."""
+    # {type = "Global"} marks a maximum as global (ModParser 2622); it does not condition the mod.
+    tags = [t for t in mod["tags"] if t != "type=Global"]
+    if tags:
+        raise ValueError(tag_reason(tags[0]))
+    if mod["type"] not in ("INC", "MORE", "BASE"):
+        raise ValueError(f"unsupported type {mod['type']}")
+    if mod["name"] not in _DAMAGE and mod["name"] not in _OTHER and mod["name"] not in DEFENCE_NAMES:
+        raise ValueError(f"unmodeled modifier {mod['name']}")
+    found = flag_tag_names(mod["flags"], flag_bits["ModFlag"], {**_FLAG_TAGS, **{w: w for w in WEAPON_FLAGS}},
+                           "unsupported flag")
+    keywords = flag_tag_names(mod["keywordFlags"], flag_bits["KeywordFlag"], _KEYWORD_TAGS, "unsupported keyword")
+    row = {"name": mod["name"], "kind": mod["type"], "value": mod["value"],
+           "damage_types": _DAMAGE.get(mod["name"]),
+           "tags_required": tuple(sorted(found.difference(WEAPON_FLAGS))),
+           "keywords_required": tuple(sorted(keywords))}
+    weapons = found.intersection(WEAPON_FLAGS)
+    if weapons:
+        row["weapon_class"] = tuple(sorted(weapons))
+    return row
+
+
+def pob_gear_mod_row(mod, flag_bits):
+    """pob_mod_row, also for the hybrid local names PoB reads in calcLocal (checked as Armour, renamed)."""
+    if mod["name"] in ("ArmourAndEnergyShield", "EvasionAndEnergyShield"):
+        return {**pob_mod_row({**mod, "name": "Armour"}, flag_bits), "name": mod["name"]}
+    return pob_mod_row(mod, flag_bits)

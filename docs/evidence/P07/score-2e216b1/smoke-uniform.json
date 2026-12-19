@@ -1,0 +1,78 @@
+{
+ "scorer_pins": {
+  "armour": "1b9e2eb9d2b44eb21ca3f4ea8ad4d5d9d4f2b039e932baa1e2f52f0d51f6155b",
+  "class_base": "01f0657d11f7ebf2140c910f52878de415a4b5ff0d8cca92c041a7aaf318b0cf",
+  "constants": "6eb8b1b7eb8c021a0fcf364441acbaf9d9274976a96a07da3cf2653ddad6ea5b",
+  "conversions": "15d773ddae09da0d4245ac9b430d3e4a21d4882236aa35e764badfc95dff2526",
+  "cost": "449818cefcbd473b2c59d11bfa110c4af74493e074462e6486812f6a6a5c79d3",
+  "damage": "6a14155b19d40b406f2bf4921e5e223a403cac8bea13b49855dc55a332eb2cb7",
+  "gear": "188fa6d2bc309a14a9ac403fc2868581c096bff8476d9123cda26a1155851af8",
+  "monsters": "896307cbabff01851c876ebff0f7f535841f89dc0cf50301e47e99c0d6e4e723",
+  "passives": "ae8a3f68bbc3e1efcede19f0215a233798367e9ac3d369afcfb6c03df3746e3a",
+  "profile": "28f6885316bd90f7a37cedb396c44c47c6c057654950bef09e5f0255bb7efb77",
+  "timing": "d5b9648eb2148c2d5ecf9b455fe4a9f79ec67da413bcd4429b5260136f01b895"
+ },
+ "class": "Warrior",
+ "level": 50,
+ "skill": "Melee1HMacePlayer",
+ "skill_level": 12,
+ "pool": "uniform",
+ "seed": 7,
+ "threshold": "9/10",
+ "enemy": "natural level 50",
+ "weapon_bases_of_class_and_modeled": [
+  44,
+  21
+ ],
+ "product_size": 2268,
+ "enumerated": 2268,
+ "legal": 1944,
+ "scored": 1944,
+ "ranked": 0,
+ "coverage_min_median_max": [
+  "0",
+  "1/7",
+  "7/15"
+ ],
+ "ranked_fraction_of_legal": 0.0,
+ "ranked_fraction_of_scored": 0.0,
+ "refusal_reasons_by_candidates": [
+  [
+   "unranked: coverage below threshold",
+   1944
+  ],
+  [
+   "illegal: an attack skill needs a weapon",
+   324
+  ]
+ ],
+ "refusal_reasons_by_rows": [
+  [
+   "unapplied: open subject",
+   3888
+  ],
+  [
+   "refused: no description text",
+   3564
+  ],
+  [
+   "refused: text is not a sentence shape the grammar reads",
+   2754
+  ],
+  [
+   "refused: item-local stat",
+   2592
+  ],
+  [
+   "unapplied: requires ...",
+   2430
+  ]
+ ],
+ "top5": [],
+ "top1_applied": [],
+ "python": "3.12.4",
+ "ranking_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+ "scores_digest": "6310feacb72863eec6486856f72bd2e0c0a8c6c9fff464ffd59896edd026f1ec",
+ "frontier": [],
+ "excluded": 1944
+}

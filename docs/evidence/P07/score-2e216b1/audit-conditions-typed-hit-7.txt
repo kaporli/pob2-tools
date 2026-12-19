@@ -1,0 +1,154 @@
+                ok  low_life  ['while on Low Life']
+                    hit: ok, PoB changes modeled fields: True, engine changes them: True
+                      on: enabled 1 rows by ['while on Low Life'], counts []
+                    defence: ok, PoB changes modeled fields: False, engine changes them: False
+                      PoB changes only unmodeled fields: ChaosMaximumHitTaken, ChaosTakenHitMult, ColdMaximumHitTaken, ColdTakenHitMult, FireMaximumHitTaken, FireTakenHitMult, LightningMaximumHitTaken, LightningTakenHitMult, PhysicalMaximumHitTaken, PhysicalTakenHitMult, TotalEHP
+                      on: enabled 0 rows
+                ok  full_life  ['while on Full Life', 'when on Full Life']
+                    hit: ok, PoB changes modeled fields: True, engine changes them: True
+                      on: enabled 1 rows by ['when on Full Life'], counts []
+                    defence: ok, PoB changes modeled fields: False, engine changes them: False
+                      PoB changes only unmodeled fields: ManaRegenRecovery
+                      on: enabled 0 rows
+                ok  low_mana  ['while on Low Mana']
+                    hit: ok, PoB changes modeled fields: True, engine changes them: True
+                      on: enabled 1 rows by ['while on Low Mana'], counts []
+                    defence: ok, PoB changes modeled fields: False, engine changes them: False
+                      on: enabled 0 rows
+                ok  enemy_bleeding  ['against Bleeding Enemies']
+                    hit: ok, PoB changes modeled fields: True, engine changes them: True
+                      on: enabled 2 rows by ['against Bleeding Enemies'], counts []
+                    defence: ok, PoB changes modeled fields: False, engine changes them: False
+                      on: enabled 0 rows
+  allowed:mismatch  enemy_blinded  ['against Blinded Enemies']
+                    hit: mismatch, PoB changes modeled fields: True, engine changes them: True
+                      on: enabled 2 rows by ['against Blinded Enemies'], counts []
+                      on hit_chance: PoB 94 engine 88
+                      on crit_chance: PoB 4.7 engine 4.4
+                      PoB hit chance 94 at accuracy 336 fits enemy evasion 362..377, the scenario's is 462
+                      engine on enabled: [('passive:11836', 'Damage', 'INC', 15), ('passive:61373', 'Damage', 'INC', 15)]
+                      engine on applied: [('passive:11836', 'Damage', 'INC', 15), ('passive:61373', 'Damage', 'INC', 15)]
+                      engine on unapplied: []
+                      engine refused: []
+                    defence: ok, PoB changes modeled fields: False, engine changes them: False
+                      on: enabled 0 rows
+                ok  enemy_immobilised  ['against Immobilised Enemies']
+                    hit: ok, PoB changes modeled fields: True, engine changes them: True
+                      on: enabled 3 rows by ['against Immobilised Enemies'], counts []
+                    defence: ok, PoB changes modeled fields: False, engine changes them: False
+                      on: enabled 0 rows
+                ok  enemy_low_life  ['against Enemies that are ; on Low Life']
+                    hit: ok, PoB changes modeled fields: True, engine changes them: True
+                      on: enabled 2 rows by ['against Enemies that are', 'on Low Life'], counts []
+                    defence: ok, PoB changes modeled fields: False, engine changes them: False
+                      on: enabled 0 rows
+                ok  crit_recently_spell  ["if you've dealt a Critical Hit Recently"]
+                    hit: ok, PoB changes modeled fields: True, engine changes them: True
+                      on: enabled 1 rows by ["if you've dealt a Critical Hit Recently"], counts []
+                    defence: ok, PoB changes modeled fields: False, engine changes them: False
+                      on: enabled 0 rows
+                ok  killed_recently  ["if you've Killed Recently"]
+                    hit: ok, PoB changes modeled fields: False, engine changes them: False
+                      on: enabled 0 rows by [], counts []
+                    defence: ok, PoB changes modeled fields: False, engine changes them: False
+                      PoB changes only unmodeled fields: EffectiveMovementSpeedMod, MovementSpeedMod
+                      on: enabled 0 rows
+                ok  hit_recently  ['if you have been Hit Recently']
+                    hit: ok, PoB changes modeled fields: False, engine changes them: False
+                      on: enabled 0 rows by [], counts []
+                    defence: ok, PoB changes modeled fields: True, engine changes them: True
+                      PoB also changes unmodeled fields: PhysicalDamageReduction, PhysicalMaximumHitTaken, PhysicalTakenHitMult, TotalEHP
+                      on: enabled 1 rows
+                ok  ignited  ['while Ignited']
+                    hit: ok, PoB changes modeled fields: True, engine changes them: True
+                      on: enabled 2 rows by ['while Ignited'], counts []
+                    defence: ok, PoB changes modeled fields: False, engine changes them: False
+                      PoB changes only unmodeled fields: MissingFireResist
+                      on: enabled 2 rows
+                ok  leeching  ['while Leeching']
+                    hit: ok, PoB changes modeled fields: True, engine changes them: True
+                      on: enabled 2 rows by ['while Leeching'], counts []
+                    defence: ok, PoB changes modeled fields: False, engine changes them: False
+                      on: enabled 0 rows
+                ok  moving  ['while moving']
+                    hit: ok, PoB changes modeled fields: True, engine changes them: True
+                      on: enabled 1 rows by ['while moving'], counts []
+                    defence: ok, PoB changes modeled fields: True, engine changes them: True
+                      on: enabled 1 rows
+                ok  stationary  ['while stationary']
+                    hit: ok, PoB changes modeled fields: False, engine changes them: False
+                      on: enabled 0 rows by [], counts []
+                    defence: ok, PoB changes modeled fields: False, engine changes them: False
+                      PoB changes only unmodeled fields: ColdMaximumHitTaken, ColdTakenHitMult, FireMaximumHitTaken, FireTakenHitMult, LightningMaximumHitTaken, LightningTakenHitMult, ManaRegenRecovery, TotalEHP
+                      on: enabled 0 rows
+                ok  surrounded  ['while Surrounded']
+                    hit: ok, PoB changes modeled fields: True, engine changes them: True
+                      on: enabled 1 rows by ['while Surrounded'], counts []
+                    defence: ok, PoB changes modeled fields: True, engine changes them: True
+                      PoB also changes unmodeled fields: PhysicalDamageReduction, PhysicalMaximumHitTaken, PhysicalTakenHitMult, TotalEHP
+                      on: enabled 2 rows
+                ok  frenzy_charges  ['per Frenzy Charge']
+                    hit: ok, PoB changes modeled fields: True, engine changes them: True
+                      on: enabled 2 rows by ['per Frenzy Charge'], counts [('per Frenzy Charge', 3)]
+                    defence: ok, PoB changes modeled fields: False, engine changes them: False
+                      on: enabled 0 rows
+                ok  power_charges  ['per Power Charge']
+                    hit: ok, PoB changes modeled fields: True, engine changes them: True
+                      on: enabled 1 rows by ['per Power Charge'], counts [('per Power Charge', 3)]
+                    defence: ok, PoB changes modeled fields: False, engine changes them: False
+                      on: enabled 0 rows
+  allowed:unmapped  endurance_charges  ['per Endurance Charge']
+                    note: item line without a client mod: ['4% increased Melee Damage per Endurance Charge']
+                ok  flask_effect  ['during any Flask Effect']
+                    hit: ok, PoB changes modeled fields: True, engine changes them: True
+                      on: enabled 1 rows by ['during any Flask Effect'], counts []
+                    defence: ok, PoB changes modeled fields: True, engine changes them: True
+                      PoB also changes unmodeled fields: ChaosMaximumHitTaken, ChaosTakenHitMult, MissingChaosResist, TotalEHP
+                      on: enabled 1 rows
+                ok  have_totem  ['while you have a Totem']
+                    hit: ok, PoB changes modeled fields: True, engine changes them: True
+                      on: enabled 1 rows by ['while you have a Totem'], counts []
+                    defence: ok, PoB changes modeled fields: False, engine changes them: False
+                      on: enabled 0 rows
+                ok  sprinting  ['while Sprinting']
+                    hit: ok, PoB changes modeled fields: False, engine changes them: False
+                      on: enabled 0 rows by [], counts []
+                    defence: ok, PoB changes modeled fields: True, engine changes them: True
+                      PoB also changes unmodeled fields: EffectiveMovementSpeedMod, MovementSpeedMod
+                      on: enabled 1 rows
+                ok  not_stunned_recently  ["if you haven't been Stunned Recently"]
+                    hit: ok, PoB changes modeled fields: False, engine changes them: False
+                      off: enabled 0 rows by [], counts []
+                    defence: ok, PoB changes modeled fields: False, engine changes them: False
+                      PoB changes only unmodeled fields: StunThreshold
+                      off: enabled 0 rows
+                ok  mana_flask_8s  ["if you've used a Mana Flask in the past 8 seconds"]
+                    hit: ok, PoB changes modeled fields: False, engine changes them: False
+                      on: enabled 0 rows by [], counts []
+                    defence: ok, PoB changes modeled fields: False, engine changes them: False
+                      PoB changes only unmodeled fields: ChaosMaximumHitTaken, ColdMaximumHitTaken, FireMaximumHitTaken, LightningMaximumHitTaken, PhysicalMaximumHitTaken, TotalEHP
+                      on: enabled 0 rows
+                ok  in_stealth  ['while in Stealth']
+                    hit: ok, PoB changes modeled fields: False, engine changes them: False
+                      on: enabled 0 rows by [], counts []
+                    defence: ok, PoB changes modeled fields: False, engine changes them: False
+                      PoB changes only unmodeled fields: EffectiveMovementSpeedMod, ManaRegenRecovery, MovementSpeedMod
+                      on: enabled 0 rows
+                ok  dodge_rolled_recently  ["if you've Dodge Rolled Recently"]
+                    hit: ok, PoB changes modeled fields: False, engine changes them: False
+                      on: enabled 0 rows by [], counts []
+                    defence: ok, PoB changes modeled fields: True, engine changes them: True
+                      on: enabled 1 rows
+                ok  shapeshifted  ['while Shapeshifted']
+                    hit: ok, PoB changes modeled fields: True, engine changes them: True
+                      on: enabled 3 rows by ['while Shapeshifted'], counts []
+                    defence: ok, PoB changes modeled fields: False, engine changes them: False
+                      on: enabled 0 rows
+                ok  enemy_ailments  ['against Enemies affected by Elemental Ailments']
+                    hit: ok, PoB changes modeled fields: True, engine changes them: True
+                      on: enabled 1 rows by ['against Enemies affected by Elemental Ailments'], counts []
+                    defence: ok, PoB changes modeled fields: False, engine changes them: False
+                      on: enabled 0 rows
+{'pob': {'ok (a modeled field changes)': 20, 'allowed:mismatch (a modeled field changes)': 1, 'ok': 5, 'allowed:unmapped': 1}}
+records 40aeb64f34c0eb8c6deab1569fa568ce9fd9ce178bb2aab9224a0ace05e5c6f3
+cond exit 0

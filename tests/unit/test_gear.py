@@ -4,12 +4,13 @@ from pathlib import Path
 
 import pytest
 
-from pob2opt.catalog.gear import (SCHEMA, classify, item_modifiers, load, pob_local, pob_row,
+from pob2opt.catalog.gear import (SCHEMA, classify, item_modifiers, load, pob_local,
                                   project_item_mods)
 from pob2opt.domain.identity import content_hash
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
 import check_gear  # noqa: E402
+from pob_oracle import pob_gear_mod_row  # noqa: E402
 
 FLAGS = {"ModFlag": {"Attack": 1, "Spell": 2, "Hit": 4, "Cast": 16, "Weapon2H": 34359738368},
          "KeywordFlag": {"Attack": 65536, "Spell": 131072, "Totem": 16384}}
@@ -207,12 +208,12 @@ def test_flag_translation_splits_flags_and_keywords():
     def mod(name, flags=0, keyword=0, tags=(), kind="INC"):
         return {"name": name, "type": kind, "value": 10, "flags": flags, "keywordFlags": keyword,
                 "tags": list(tags)}
-    assert pob_row(mod("Damage", 1), FLAGS)["tags_required"] == ("Attack",)
-    row = pob_row(mod("ElementalDamage", 0, 65536), FLAGS)
+    assert pob_gear_mod_row(mod("Damage", 1), FLAGS)["tags_required"] == ("Attack",)
+    row = pob_gear_mod_row(mod("ElementalDamage", 0, 65536), FLAGS)
     assert row["tags_required"] == () and row["keywords_required"] == ("Attack",)
-    row = pob_row(mod("Speed", 16), FLAGS)
+    row = pob_gear_mod_row(mod("Speed", 16), FLAGS)
     assert row["tags_required"] == ("Cast",) and row["keywords_required"] == ()
-    row = pob_row(mod("Damage", 34359738368 | 4), FLAGS)
+    row = pob_gear_mod_row(mod("Damage", 34359738368 | 4), FLAGS)
     assert (row["tags_required"], row["weapon_class"]) == (("Hit",), ("Weapon2H",))
     for bad, text in ((mod("Damage", 1 << 40), "unsupported flag bits"),
                       (mod("Damage", 0, 16384), "unsupported keyword Totem"),
@@ -220,7 +221,7 @@ def test_flag_translation_splits_flags_and_keywords():
                       (mod("Ward"), "unmodeled modifier Ward"),
                       (mod("Damage", kind="FLAG"), "unsupported type")):
         with pytest.raises(ValueError, match=text):
-            pob_row(bad, FLAGS)
+            pob_gear_mod_row(bad, FLAGS)
 
 
 def test_snapshot_roundtrip():

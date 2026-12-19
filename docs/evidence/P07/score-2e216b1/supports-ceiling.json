@@ -1,0 +1,8380 @@
+{
+ "steam_build": "27491293",
+ "client_stats_sha256": "0d1b66c89225b62f58f91bb30a200bf3145125942ff4613b7f8323b239f0ab9c",
+ "supports": 785,
+ "modeled_now": 22,
+ "stat_reachable": 245,
+ "stat_reachable_without_structural_blocker": 155,
+ "reachable_by_mechanic_supports": {
+  "totem": 22,
+  "trigger": 140,
+  "duration only": 87,
+  "chain, fork or pierce": 35,
+  "mine or trap": 11
+ },
+ "structural_blockers_of_reachable": {
+  "added skill": 34,
+  "weapon restriction": 1,
+  "cost or reservation multiplier": 74
+ },
+ "unmapped_stats_top": [
+  [
+   "base_skill_area_of_effect_+%",
+   6
+  ],
+  [
+   "cannot_consume_power_frenzy_endurance_charges",
+   5
+  ],
+  [
+   "base_maximum_seals_for_skill",
+   5
+  ],
+  [
+   "base_skill_is_sealed_skill",
+   5
+  ],
+  [
+   "support_double_barrel_number_of_crossbow_bolts_+",
+   5
+  ],
+  [
+   "terrain_arrow_attachment_chance_reduction_+%",
+   4
+  ],
+  [
+   "infernal_legion_minion_burning_effect_radius",
+   4
+  ],
+  [
+   "support_minions_ignite_for_%_max_life",
+   4
+  ],
+  [
+   "base_cooldown_speed_+%_final",
+   4
+  ],
+  [
+   "surpassing_chance_%_to_gain_endurance_charge_per_monster_power_on_full_armour_break",
+   4
+  ],
+  [
+   "support_lingering_mirage_damage_+%_final",
+   3
+  ],
+  [
+   "no_cost",
+   3
+  ],
+  [
+   "base_cooldown_speed_+%",
+   3
+  ],
+  [
+   "ignore_talisman_inherent_form_restriction",
+   3
+  ],
+  [
+   "disable_all_skill_indicators",
+   3
+  ],
+  [
+   "support_scattershot_skill_speed_+%_final",
+   3
+  ],
+  [
+   "base_projectile_speed_+%",
+   3
+  ],
+  [
+   "base_life_leech_from_physical_attack_damage_permyriad",
+   3
+  ],
+  [
+   "minion_fire_damage_%_of_maximum_life_taken_per_minute",
+   3
+  ],
+  [
+   "support_double_number_of_cooldown_uses",
+   3
+  ],
+  [
+   "support_ancestral_slam_big_hit_max_count",
+   3
+  ],
+  [
+   "support_executioner_damage_vs_enemies_on_low_life_+%_final",
+   3
+  ],
+  [
+   "support_pin_buildup_pin_instead_of_stun",
+   3
+  ],
+  [
+   "support_pin_physical_damage_can_pin",
+   3
+  ],
+  [
+   "support_pin_spell_pinned_art_variation",
+   3
+  ]
+ ],
+ "unmapped_stats": 656,
+ "supports_with_unmapped_stat": 531,
+ "supports_detail": {
+  "SupportAncestralWarriorTotemPlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "totem",
+    "trigger"
+   ],
+   "structural": [
+    "added skill type UsedByProxy",
+    "weapon restriction"
+   ],
+   "unmapped": []
+  },
+  "SupportMetaTotemSpellTotemPlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "totem",
+    "trigger"
+   ],
+   "structural": [
+    "added skill type UsedByProxy"
+   ],
+   "unmapped": []
+  },
+  "SupportMetaTotemBallistaPlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "totem",
+    "trigger"
+   ],
+   "structural": [
+    "added skill type UsedByProxy"
+   ],
+   "unmapped": []
+  },
+  "SupportFerociousRoarPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [
+    "trigger"
+   ],
+   "structural": [
+    "added skill type UsableWhileShapeshifted",
+    "weapon restriction",
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "base_skill_area_of_effect_+%",
+    "warcry_grant_damage_+%_to_exerted_attacks"
+   ]
+  },
+  "SupportExploitWeaknessPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "added skill type ConsumesFullyBrokenArmour",
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "support_gem_consume_enemy_fully_broken_armour_to_gain_damage_+%_final"
+   ]
+  },
+  "SupportDevastatePlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "fully_break_enemies_armour_on_heavy_stun"
+   ]
+  },
+  "SupportMetaCastOnShockPlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "trigger"
+   ],
+   "structural": [],
+   "unmapped": []
+  },
+  "SupportMetaCastOnFreezePlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "trigger"
+   ],
+   "structural": [],
+   "unmapped": []
+  },
+  "SupportMetaCastOnIgnitePlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "trigger"
+   ],
+   "structural": [],
+   "unmapped": []
+  },
+  "SupportMetaCastOnElementalAilmentPlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "trigger"
+   ],
+   "structural": [],
+   "unmapped": []
+  },
+  "SupportMetaCastOnMeleeKillPlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "trigger"
+   ],
+   "structural": [],
+   "unmapped": []
+  },
+  "SupportMetaCastOnDeathPlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "trigger"
+   ],
+   "structural": [],
+   "unmapped": []
+  },
+  "SupportMetaCastOnCritPlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "trigger"
+   ],
+   "structural": [],
+   "unmapped": []
+  },
+  "SupportMetaCastWhenDamageTakenPlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "trigger"
+   ],
+   "structural": [],
+   "unmapped": []
+  },
+  "SupportMetaCastWhenStunnedPlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "trigger"
+   ],
+   "structural": [],
+   "unmapped": []
+  },
+  "SupportBarrierInvocationPlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "trigger"
+   ],
+   "structural": [],
+   "unmapped": []
+  },
+  "SupportElementalInvocationPlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "trigger"
+   ],
+   "structural": [],
+   "unmapped": []
+  },
+  "SupportMetaCastOnDodgePlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "trigger"
+   ],
+   "structural": [],
+   "unmapped": []
+  },
+  "SupportMetaCastWhileChannellingPlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "trigger"
+   ],
+   "structural": [],
+   "unmapped": []
+  },
+  "SupportMetaCastOnMeleeStunPlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "trigger"
+   ],
+   "structural": [],
+   "unmapped": []
+  },
+  "SupportMinionInstabilityPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "added skill type Area"
+   ],
+   "unmapped": [
+    "explode_on_low_life_%_maximum_life_to_deal"
+   ]
+  },
+  "SupportFocusedCursePlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "support_focus_curse_curse_delay_+%_final"
+   ]
+  },
+  "SupportRitualisticCursePlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "curse_area_of_effect_+%",
+    "support_ritual_curse_curse_delay_+%_final"
+   ]
+  },
+  "SupportHandOfChayulaPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [
+    "duration only",
+    "trigger"
+   ],
+   "structural": [],
+   "unmapped": [
+    "mark_effect_+%"
+   ]
+  },
+  "SupportWolfPouncePlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "trigger"
+   ],
+   "structural": [],
+   "unmapped": []
+  },
+  "SupportReapersInvocationPlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "trigger"
+   ],
+   "structural": [],
+   "unmapped": []
+  },
+  "SupportMirageDeadeyePlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [
+    "trigger"
+   ],
+   "structural": [
+    "added skill type UsedByClone",
+    "added skill type UsedByProxy",
+    "weapon restriction"
+   ],
+   "unmapped": [
+    "cannot_consume_power_frenzy_endurance_charges",
+    "support_lingering_mirage_damage_+%_final"
+   ]
+  },
+  "SupportMirageArcherPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [
+    "trigger"
+   ],
+   "structural": [
+    "added skill type UsedByClone",
+    "added skill type UsedByProxy",
+    "weapon restriction"
+   ],
+   "unmapped": [
+    "cannot_consume_power_frenzy_endurance_charges",
+    "minion_treats_windstorms_as_owned_by_owner",
+    "support_lingering_mirage_damage_+%_final"
+   ]
+  },
+  "SupportMetaCastOnBlockPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [
+    "trigger"
+   ],
+   "structural": [],
+   "unmapped": [
+    "no_cost"
+   ]
+  },
+  "SupportMetaCastCurseOnBlockPlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "trigger"
+   ],
+   "structural": [],
+   "unmapped": []
+  },
+  "SupportMortarCannonPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [
+    "totem",
+    "trigger"
+   ],
+   "structural": [
+    "added skill type UsedByProxy"
+   ],
+   "unmapped": [
+    "base_cooldown_speed_+%",
+    "base_skill_is_ballistified",
+    "ignore_muzzle_flash_animation_name_override",
+    "muzzle_flash_animation_index",
+    "skill_base_cooldown_is_added_to_mortar_cannon"
+   ]
+  },
+  "SupportFeralInvocationPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [
+    "trigger"
+   ],
+   "structural": [
+    "added skill type UsedByClone",
+    "added skill type UsedByProxy"
+   ],
+   "unmapped": [
+    "ignore_skill_weapon_restrictions",
+    "ignore_talisman_inherent_form_restriction",
+    "shapeshift_ignore_form_check",
+    "skill_does_not_pathfind"
+   ]
+  },
+  "SpiritVesselSupport": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [
+    "trigger"
+   ],
+   "structural": [],
+   "unmapped": [
+    "disable_all_skill_indicators",
+    "ignore_shapeshift_talisman_requirement",
+    "ignore_talisman_inherent_form_restriction",
+    "used_by_spirit_vessel"
+   ]
+  },
+  "SupportConcussiveRunesPlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "trigger"
+   ],
+   "structural": [],
+   "unmapped": []
+  },
+  "SupportAnimusSplintersPlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [],
+   "structural": [
+    "added skill type UsedByClone",
+    "added skill type UsedByProxy"
+   ],
+   "unmapped": []
+  },
+  "SupportEnduringLegacyReservationPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "enduring_legacy_aura_effect_+%_final",
+    "enduring_legacy_banner_area_of_effect_+%_final"
+   ]
+  },
+  "ChayulaCloneSupport": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [
+    "trigger"
+   ],
+   "structural": [
+    "weapon restriction"
+   ],
+   "unmapped": [
+    "disable_all_skill_indicators",
+    "used_by_chayula_clone"
+   ]
+  },
+  "SupportCulturalBannerEzomytePlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [
+    "trigger"
+   ],
+   "structural": [
+    "added skill type Aura",
+    "added skill type AuraAffectsEnemies"
+   ],
+   "unmapped": [
+    "curse_apply_as_aura",
+    "support_blasphemy_curse_effect_+%_final"
+   ]
+  },
+  "SupportDarkInvocationPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [
+    "trigger"
+   ],
+   "structural": [
+    "added skill type UsedByClone",
+    "added skill type UsedByProxy"
+   ],
+   "unmapped": [
+    "ignore_skill_weapon_restrictions",
+    "ignore_talisman_inherent_form_restriction",
+    "shapeshift_ignore_form_check",
+    "skill_does_not_pathfind"
+   ]
+  },
+  "SupportDeadRingerPlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "totem",
+    "trigger"
+   ],
+   "structural": [
+    "added skill type UsedByProxy"
+   ],
+   "unmapped": []
+  },
+  "SupportCreepingChillPlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "trigger"
+   ],
+   "structural": [
+    "added skill type ConsumesCharges",
+    "added skill type SkillConsumesPowerChargesOnUse",
+    "added skill type DamageOverTime"
+   ],
+   "unmapped": []
+  },
+  "SupportAddedFireDamagePlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "non_skill_base_all_damage_%_to_gain_as_fire"
+   ]
+  },
+  "SupportRapidAttacksPlayer": {
+   "modeled": true,
+   "stat_reachable": true,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": []
+  },
+  "SupportRapidAttacksPlayerTwo": {
+   "modeled": true,
+   "stat_reachable": true,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": []
+  },
+  "SupportRapidAttacksPlayerThree": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "support_faster_attacks_damage_+%_final"
+   ]
+  },
+  "SupportMultishotPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [
+    "chain, fork or pierce"
+   ],
+   "structural": [],
+   "unmapped": [
+    "support_scattershot_skill_speed_+%_final",
+    "terrain_arrow_attachment_chance_reduction_+%"
+   ]
+  },
+  "SupportMultishotPlayerTwo": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [
+    "chain, fork or pierce"
+   ],
+   "structural": [],
+   "unmapped": [
+    "support_scattershot_skill_speed_+%_final",
+    "terrain_arrow_attachment_chance_reduction_+%"
+   ]
+  },
+  "SupportNovaProjectilesPlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "chain, fork or pierce"
+   ],
+   "structural": [],
+   "unmapped": []
+  },
+  "SupportSpiralProjectilesPlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "chain, fork or pierce"
+   ],
+   "structural": [],
+   "unmapped": []
+  },
+  "SupportProjectileAccelerationPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "base_projectile_speed_+%"
+   ]
+  },
+  "SupportProjectileAccelerationPlayerTwo": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "base_projectile_speed_+%",
+    "enemies_within_x_units_avoid_your_projectiles"
+   ]
+  },
+  "SupportProjectileAccelerationPlayerThree": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "base_projectile_speed_+%",
+    "projectile_speed_additive_modifiers_also_apply_to_projectile_damage"
+   ]
+  },
+  "SupportAddedColdDamagePlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "non_skill_base_all_damage_%_to_gain_as_cold"
+   ]
+  },
+  "SupportHeightenedAccuracyPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "support_additional_accurary_rating_+%_final"
+   ]
+  },
+  "SupportHeightenedAccuracyPlayerTwo": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "cannot_miss_against_full_life_enemies",
+    "support_additional_accurary_rating_+%_final"
+   ]
+  },
+  "SupportMagnifiedAreaPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "base_skill_area_of_effect_+%"
+   ]
+  },
+  "SupportMagnifiedAreaPlayerTwo": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "base_skill_area_of_effect_+%"
+   ]
+  },
+  "SupportAddedLightningDamagePlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "non_skill_base_all_damage_%_to_gain_as_lightning"
+   ]
+  },
+  "SupportEfficiencyPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "support_inspiration_cost_+%_final"
+   ]
+  },
+  "SupportEfficiencyPlayerTwo": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "support_inspiration_cost_+%_final"
+   ]
+  },
+  "SupportIncreasedCriticalDamagePlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "base_critical_strike_multiplier_+"
+   ]
+  },
+  "SupportKnockbackPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "generic_knockback_distance_limit",
+    "global_knockback",
+    "support_arms_length_knockback_distance_+%_final"
+   ]
+  },
+  "SupportLifeLeechPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "base_life_leech_from_physical_attack_damage_permyriad"
+   ]
+  },
+  "SupportLifeLeechPlayerTwo": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "base_life_leech_from_physical_attack_damage_permyriad"
+   ]
+  },
+  "SupportLifeLeechPlayerThree": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "base_life_leech_from_physical_attack_damage_permyriad",
+    "life_leech_from_source_not_removed_at_full_life"
+   ]
+  },
+  "SupportManaLeechPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "base_mana_leech_from_physical_attack_damage_permyriad"
+   ]
+  },
+  "SupportOisinsOathPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "mana_leech_from_elemental_instead"
+   ]
+  },
+  "SupportAddedChaosDamagePlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "unreadable levels (SupportAddedChaosDamagePlayer level 2: expected one stat level row, found 0)"
+   ],
+   "unmapped": []
+  },
+  "SupportPiercePlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "chain, fork or pierce"
+   ],
+   "structural": [],
+   "unmapped": []
+  },
+  "SupportPiercePlayerTwo": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "chain, fork or pierce"
+   ],
+   "structural": [],
+   "unmapped": []
+  },
+  "SupportPiercePlayerThree": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "chain, fork or pierce"
+   ],
+   "structural": [],
+   "unmapped": []
+  },
+  "SupportMeleePhysicalDamagePlayer": {
+   "modeled": true,
+   "stat_reachable": true,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": []
+  },
+  "SupportRapidCastingPlayer": {
+   "modeled": true,
+   "stat_reachable": true,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": []
+  },
+  "SupportRapidCastingPlayerTwo": {
+   "modeled": true,
+   "stat_reachable": true,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": []
+  },
+  "SupportRapidCastingPlayerThree": {
+   "modeled": true,
+   "stat_reachable": true,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": []
+  },
+  "SupportConcentratedAreaPlayer": {
+   "modeled": true,
+   "stat_reachable": true,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": []
+  },
+  "SupportBlindPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "blind_on_hit_vs_enemies_on_full_life"
+   ]
+  },
+  "SupportBlindPlayerTwo": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "blind_effect_+%"
+   ]
+  },
+  "SupportFirePenetrationPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "base_reduce_enemy_fire_resistance_%"
+   ]
+  },
+  "SupportFirePenetrationPlayerTwo": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "hits_ignore_enemy_fire_resistance"
+   ]
+  },
+  "SupportColdPenetrationPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "base_reduce_enemy_cold_resistance_%"
+   ]
+  },
+  "SupportLightningPenetrationPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "base_reduce_enemy_lightning_resistance_%"
+   ]
+  },
+  "SupportChainPlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "chain, fork or pierce"
+   ],
+   "structural": [],
+   "unmapped": []
+  },
+  "SupportChainPlayerTwo": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "chain, fork or pierce"
+   ],
+   "structural": [],
+   "unmapped": []
+  },
+  "SupportChainPlayerThree": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "chain, fork or pierce"
+   ],
+   "structural": [],
+   "unmapped": []
+  },
+  "SupportForkPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [
+    "chain, fork or pierce"
+   ],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "terrain_arrow_attachment_chance_reduction_+%"
+   ]
+  },
+  "SupportSpellEchoPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "echoed_spell_area_of_effect_+%",
+    "support_multicast_cast_speed_+%_final",
+    "support_spell_echo_number_of_echo_cascades"
+   ]
+  },
+  "SupportElementalArmyPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "minion_elemental_resistance_%"
+   ]
+  },
+  "SupportProjectileDecelerationPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [
+    "chain, fork or pierce"
+   ],
+   "structural": [],
+   "unmapped": [
+    "support_deceleration_projectile_damage_+%_final"
+   ]
+  },
+  "SupportProjectileDecelerationPlayerTwo": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [
+    "chain, fork or pierce"
+   ],
+   "structural": [],
+   "unmapped": [
+    "support_deceleration_projectile_damage_+%_final"
+   ]
+  },
+  "SupportVilentasPropulsionPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "cast_speed_additive_modifiers_also_apply_to_projectile_speed_at_%_value"
+   ]
+  },
+  "CompressedDurationSupportPlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "duration only"
+   ],
+   "structural": [],
+   "unmapped": []
+  },
+  "CompressedDurationSupportPlayerTwo": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "duration only"
+   ],
+   "structural": [],
+   "unmapped": []
+  },
+  "SupportBlasphemyPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [
+    "totem",
+    "trigger"
+   ],
+   "structural": [
+    "added skill type HasReservation",
+    "added skill type Aura",
+    "added skill type AuraAffectsEnemies",
+    "added skill type CanHaveBlessing"
+   ],
+   "unmapped": [
+    "active_skill_base_area_of_effect_radius",
+    "curse_apply_as_aura",
+    "support_blasphemy_curse_effect_+%_final"
+   ]
+  },
+  "SupportBloodlustPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "support_bloodlust_melee_physical_damage_+%_final_vs_bleeding_enemies"
+   ]
+  },
+  "SupportIceBitePlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [
+    "duration only"
+   ],
+   "structural": [],
+   "unmapped": [
+    "support_ice_bite_buff_grant_%_added_cold_attack_damage"
+   ]
+  },
+  "SupportIceBitePlayerTwo": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [
+    "duration only"
+   ],
+   "structural": [],
+   "unmapped": [
+    "support_ice_bite_buff_grant_%_added_cold_attack_damage"
+   ]
+  },
+  "SupportBhatairsVengeancePlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": []
+  },
+  "SupportFreezePlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "support_hypothermia_hit_damage_freeze_multiplier_+%_final"
+   ]
+  },
+  "SupportShockPlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": []
+  },
+  "SupportControlledDestructionPlayer": {
+   "modeled": true,
+   "stat_reachable": true,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": []
+  },
+  "SupportElementalFocusPlayer": {
+   "modeled": true,
+   "stat_reachable": true,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": []
+  },
+  "SupportWildfirePlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "unreadable levels (SupportWildfirePlayer level 2: expected one stat level row, found 0)"
+   ],
+   "unmapped": []
+  },
+  "SupportBleedPlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": []
+  },
+  "SupportBleedPlayerTwo": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": []
+  },
+  "SupportBleedPlayerThree": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": []
+  },
+  "SupportBleedPlayerFour": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "apply_X_incision_on_hit",
+    "support_bloodlust_melee_physical_damage_+%_final_vs_bleeding_enemies"
+   ]
+  },
+  "SupportPoisonPlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": []
+  },
+  "SupportPoisonPlayerTwo": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": []
+  },
+  "SupportPoisonPlayerThree": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "mixed_maladies_poison_effect_+%_final_vs_bleeding"
+   ]
+  },
+  "SupportMaimPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "unreadable levels (SupportMaimPlayer level 2: expected one stat level row, found 0)"
+   ],
+   "unmapped": []
+  },
+  "SupportImmolatePlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "non_skill_base_all_damage_%_to_gain_as_fire_with_attacks_vs_burning_enemies"
+   ]
+  },
+  "SupportLastingShockPlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": []
+  },
+  "SupportBrutalityPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "non_skill_base_all_damage_%_to_gain_as_physical"
+   ]
+  },
+  "SupportBrutalityPlayerTwo": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "non_skill_base_all_damage_%_to_gain_as_physical"
+   ]
+  },
+  "SupportBrutalityPlayerThree": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "base_deal_no_chaos_damage",
+    "deal_no_elemental_damage",
+    "support_brutality_physical_damage_+%_final"
+   ]
+  },
+  "RuthlessSupportPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "support_ruthless_big_hit_max_count",
+    "support_ruthless_big_hit_stun_damage_+%_final"
+   ]
+  },
+  "SupportArcaneSurgePlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [
+    "duration only"
+   ],
+   "structural": [],
+   "unmapped": [
+    "support_arcane_surge_gain_buff_on_%_of_maximum_mana_use_threshold"
+   ]
+  },
+  "SupportWitheringTouchPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [
+    "duration only"
+   ],
+   "structural": [],
+   "unmapped": [
+    "wither_on_hit_chance_rollovercapped"
+   ]
+  },
+  "SupportExpandPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [
+    "duration only"
+   ],
+   "structural": [
+    "added skill type HasSeals",
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "base_maximum_seals_for_skill",
+    "base_skill_is_sealed_skill",
+    "skill_area_of_effect_+%_per_broken_seal"
+   ]
+  },
+  "SupportUnleashPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [
+    "duration only"
+   ],
+   "structural": [
+    "added skill type HasSeals",
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "base_maximum_seals_for_skill",
+    "base_skill_is_sealed_skill",
+    "skill_rapid_fire_repeats_per_broken_seal",
+    "support_spell_rapid_fire_repeat_use_damage_+%_final"
+   ]
+  },
+  "SupportZarokhsRevoltPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [
+    "duration only"
+   ],
+   "structural": [
+    "added skill type HasSeals",
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "base_maximum_seals_for_skill",
+    "base_skill_is_sealed_skill",
+    "skill_rapid_fire_repeats_per_broken_seal",
+    "support_spell_rapid_fire_repeat_use_damage_+%_final"
+   ]
+  },
+  "SupportCloseCombatPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "support_close_combat_attack_damage_+%_final_from_distance"
+   ]
+  },
+  "SupportCloseCombatPlayerTwo": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "support_close_combat_attack_damage_+%_final_from_distance"
+   ]
+  },
+  "SupportRagePlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "unreadable levels (SupportRagePlayer level 2: expected one stat level row, found 0)"
+   ],
+   "unmapped": []
+  },
+  "SupportRagePlayerTwo": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "gain_x_rage_on_melee_hit",
+    "support_rage_attack_damage_+%_final"
+   ]
+  },
+  "SupportRagePlayerThree": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "gain_x_rage_on_melee_hit",
+    "support_rage_attack_damage_+%_final"
+   ]
+  },
+  "SupportFeedingFrenzyPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "feeding_frenzy_minion_damage_+%_final",
+    "feeding_frenzy_minion_damage_taken_+%_final"
+   ]
+  },
+  "SupportFeedingFrenzyPlayerTwo": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "feeding_frenzy_minion_damage_+%_final",
+    "feeding_frenzy_minion_damage_taken_+%_final"
+   ]
+  },
+  "SupportMeatShieldPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "support_meat_shield_minion_damage_+%_final",
+    "support_minion_defensive_stance_minion_damage_taken_+%_final"
+   ]
+  },
+  "SupportMeatShieldPlayerTwo": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "support_meat_shield_minion_damage_+%_final",
+    "support_minion_defensive_stance_minion_damage_taken_+%_final"
+   ]
+  },
+  "SupportBrutusBrainPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "added skill type MinionsAreUndamagable"
+   ],
+   "unmapped": [
+    "minions_cannot_be_damaged",
+    "minions_deal_no_damage"
+   ]
+  },
+  "SupportInfernalLegionPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "added skill type CausesBurning"
+   ],
+   "unmapped": [
+    "infernal_legion_minion_burning_effect_radius",
+    "minion_fire_damage_%_of_maximum_life_taken_per_minute",
+    "support_minions_ignite_for_%_max_life"
+   ]
+  },
+  "SupportInfernalLegionPlayerTwo": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "added skill type CausesBurning"
+   ],
+   "unmapped": [
+    "infernal_legion_minion_burning_effect_radius",
+    "minion_fire_damage_%_of_maximum_life_taken_per_minute",
+    "minion_fire_damage_resistance_%",
+    "support_minions_ignite_for_%_max_life"
+   ]
+  },
+  "SupportInfernalLegionPlayerThree": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "added skill type CausesBurning"
+   ],
+   "unmapped": [
+    "infernal_legion_minion_burning_effect_radius",
+    "minion_fire_damage_%_of_maximum_life_taken_per_minute",
+    "support_minions_ignite_for_%_max_life"
+   ]
+  },
+  "SupportSecondWindPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "base_cooldown_speed_+%_final",
+    "support_double_number_of_cooldown_uses"
+   ]
+  },
+  "SupportSecondWindPlayerTwo": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "base_cooldown_speed_+%_final",
+    "support_double_number_of_cooldown_uses"
+   ]
+  },
+  "SupportSecondWindPlayerThree": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "base_cooldown_speed_+%_final",
+    "restore_%_life_on_skill_use_per_1000_ms_cooldown",
+    "support_double_number_of_cooldown_uses"
+   ]
+  },
+  "FistOfWarSupportPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [
+    "duration only"
+   ],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "support_ancestral_slam_big_hit_max_count"
+   ]
+  },
+  "FistOfWarSupportPlayerTwo": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [
+    "duration only"
+   ],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "support_ancestral_slam_big_hit_max_count"
+   ]
+  },
+  "FistOfWarSupportPlayerThree": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [
+    "duration only"
+   ],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "double_ancestral_boost_effect",
+    "support_ancestral_slam_big_hit_max_count"
+   ]
+  },
+  "ViciousHexSupportPlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "trigger"
+   ],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": []
+  },
+  "SupportBloodMagicPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "base_skill_cost_life_instead_of_mana_%",
+    "blood_magic_skill_life_cost_+%_final"
+   ]
+  },
+  "SupportAtaluiBloodlettingPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "base_skill_cost_life_instead_of_mana_%",
+    "blood_magic_skill_life_cost_+%_final",
+    "gain_%_of_damage_as_physical_per_20_life_cost_up_to_40_%"
+   ]
+  },
+  "SupportBeheadPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "support_executioner_gain_one_rare_monster_mod_on_kill_ms"
+   ]
+  },
+  "SupportBeheadPlayerTwo": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "support_executioner_gain_two_rare_monster_mod_on_kill_ms"
+   ]
+  },
+  "SupportEinharsBeastritePlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "can_only_damage_low_life_enemies",
+    "support_executioner_gain_two_rare_monster_mod_on_kill_ms"
+   ]
+  },
+  "SupportExecutePlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "support_executioner_damage_vs_enemies_on_low_life_+%_final"
+   ]
+  },
+  "SupportExecutePlayerTwo": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "support_executioner_damage_vs_enemies_on_low_life_+%_final"
+   ]
+  },
+  "SupportExecutePlayerThree": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "support_executioner_damage_+%_final_while_on_low_life",
+    "support_executioner_damage_vs_enemies_on_low_life_+%_final"
+   ]
+  },
+  "SupportOverchargePlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": []
+  },
+  "SupportDemonMagusPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [
+    "totem",
+    "trigger"
+   ],
+   "structural": [
+    "added skill type UsedByProxy"
+   ],
+   "unmapped": [
+    "used_by_demon_magus"
+   ]
+  },
+  "SupportJaggedGroundPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [
+    "duration only"
+   ],
+   "structural": [
+    "added skill type Area",
+    "added skill type CreatesGroundEffect",
+    "added skill type ConsumesCharges",
+    "added skill type SkillConsumesEnduranceChargesOnUse",
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "can_create_jagged_ground",
+    "support_consume_X_endurance_charges_on_use",
+    "support_create_jagged_ground_if_consumed_endurance_charge"
+   ]
+  },
+  "SupportJaggedGroundPlayerTwo": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [
+    "duration only"
+   ],
+   "structural": [
+    "added skill type Area",
+    "added skill type CreatesGroundEffect",
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "aftershocks_create_jagged_ground",
+    "can_create_jagged_ground"
+   ]
+  },
+  "SupportInevitableCriticalsPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [
+    "trigger"
+   ],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "support_inevitable_criticals_critical_strike_chance_+%_cap"
+   ]
+  },
+  "SupportInevitableCriticalsPlayerTwo": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [
+    "trigger"
+   ],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "support_inevitable_criticals_critical_strike_chance_+%_cap",
+    "support_inevitable_criticals_critical_strike_multiplier_+%_final_cap",
+    "support_inevitable_criticals_critical_strike_multiplier_+%_final_per_second"
+   ]
+  },
+  "UnbreakableSupportPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "support_stability_heavy_stun_threshold_+%_final_while_performing_action",
+    "support_unbreakable_light_stun_threshold_+%_final_while_performing_action"
+   ]
+  },
+  "ProlongedDurationSupportPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "unreadable levels (ProlongedDurationSupportPlayer level 2: expected one stat level row, found 0)"
+   ],
+   "unmapped": []
+  },
+  "ProlongedDurationSupportPlayerTwo": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "duration only"
+   ],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": []
+  },
+  "ProlongedDurationSupportPlayerThree": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "duration only"
+   ],
+   "structural": [],
+   "unmapped": []
+  },
+  "ImpactShockwaveSupportPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "unreadable levels (ImpactShockwaveSupportPlayer level 2: expected one stat level row, found 0)"
+   ],
+   "unmapped": []
+  },
+  "SupportHexBloomPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "added skill type Area",
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "transfer_hexes_to_X_nearby_enemies_on_kill"
+   ]
+  },
+  "SupportChillingIcePlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [],
+   "structural": [
+    "added skill type CreatesGroundEffect",
+    "cost or reservation multiplier"
+   ],
+   "unmapped": []
+  },
+  "SupportFrozenVortexPlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "trigger"
+   ],
+   "structural": [
+    "added skill type DamageOverTime",
+    "added skill type Area",
+    "cost or reservation multiplier"
+   ],
+   "unmapped": []
+  },
+  "SupportShockManaRegenerationPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "support_regenerate_mana_per_minute_on_shock"
+   ]
+  },
+  "SupportEnergyShieldOnShockKillPlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "trigger"
+   ],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": []
+  },
+  "SupportShockConductionPlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": []
+  },
+  "SupportShockConductionPlayerTwo": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "always_shock_wet_enemies"
+   ]
+  },
+  "SupportLastingFrostPlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": []
+  },
+  "SupportChanceToFreezePlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": []
+  },
+  "SupportIgnitePlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": []
+  },
+  "SupportIgnitePlayerTwo": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": []
+  },
+  "SupportIgnitePlayerThree": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": []
+  },
+  "SupportDeadlyIgnitesPlayer": {
+   "modeled": true,
+   "stat_reachable": true,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": []
+  },
+  "SupportDeadlyIgnitesPlayerTwo": {
+   "modeled": true,
+   "stat_reachable": true,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": []
+  },
+  "SupportDeadlyIgnitesPlayerThree": {
+   "modeled": true,
+   "stat_reachable": true,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": []
+  },
+  "SupportIgniteDurationPlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": []
+  },
+  "SupportIgniteDurationPlayerTwo": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": []
+  },
+  "SupportIgniteDurationPlayerThree": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "duration only"
+   ],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": []
+  },
+  "SupportEssenceHarvestPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "recoup_mana_%_on_minion_death"
+   ]
+  },
+  "SupportInvocationPlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": []
+  },
+  "SupportEnragedWarcryPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "added skill type ConsumesRage"
+   ],
+   "unmapped": [
+    "warcry_bypass_cooldown_spending_X_rage_instead_of_endurance_charge"
+   ]
+  },
+  "SupportEnragedWarcryPlayerTwo": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "warcry_bypass_cooldown_spending_X_rage_instead_of_endurance_charge"
+   ]
+  },
+  "SupportMomentumPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "support_momentum_distance_travelled_to_gain_momentum",
+    "support_momnetum_damage_+%_final_with_momentum"
+   ]
+  },
+  "SupportSpreadingFrostPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "base_freezing_enemy_chills_enemies_in_radius"
+   ]
+  },
+  "SupportNeuralOverloadPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "active_skill_can_overload",
+    "active_skill_show_overload_range"
+   ]
+  },
+  "SupportPinpointCriticalPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "unreadable levels (SupportPinpointCriticalPlayer level 2: expected one stat level row, found 0)"
+   ],
+   "unmapped": []
+  },
+  "SupportPerpetualChargePlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "unreadable levels (SupportPerpetualChargePlayer level 2: expected one stat level row, found 0)"
+   ],
+   "unmapped": []
+  },
+  "SupportCorrosionPlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": []
+  },
+  "SupportBurstingPlaguePlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "support_bursting_plague_max_value_%_of_max_life"
+   ]
+  },
+  "SupportWallFortressPlayer": {
+   "modeled": true,
+   "stat_reachable": true,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": []
+  },
+  "SupportWallFortressPlayerTwo": {
+   "modeled": true,
+   "stat_reachable": true,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": []
+  },
+  "SupportAhnsCitadelPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "added skill type CreatesFissure"
+   ],
+   "unmapped": [
+    "wall_is_created_along_a_fissure_instead"
+   ]
+  },
+  "SupportElementalDischargePlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "trigger"
+   ],
+   "structural": [
+    "added skill type SkillConsumesFreeze",
+    "added skill type SkillConsumesIgnite",
+    "added skill type SkillConsumesShock"
+   ],
+   "unmapped": []
+  },
+  "SupportHourglassPlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "duration only"
+   ],
+   "structural": [],
+   "unmapped": []
+  },
+  "SupportFieryDeathPlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": []
+  },
+  "SupportCombustionPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [
+    "duration only"
+   ],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "support_fiery_demise_buff_grant_maximum_added_fire_damage",
+    "support_fiery_demise_buff_grant_minimum_added_fire_damage"
+   ]
+  },
+  "SupportDeadlyHeraldsPlayer": {
+   "modeled": true,
+   "stat_reachable": true,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": []
+  },
+  "SupportBuffedHeraldPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "support_buffed_heralds_buff_effect_+%_final"
+   ]
+  },
+  "SupportManaFlarePlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "trigger"
+   ],
+   "structural": [],
+   "unmapped": []
+  },
+  "SupportManaFlareTwoPlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "trigger"
+   ],
+   "structural": [],
+   "unmapped": []
+  },
+  "SupportLockdownPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "support_lockdown_distance_based_pin_damage_+%_final"
+   ]
+  },
+  "SupportPinPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "support_pin_buildup_pin_instead_of_stun",
+    "support_pin_physical_damage_can_pin",
+    "support_pin_spell_pinned_art_variation"
+   ]
+  },
+  "SupportPinPlayerTwo": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "pinned_enemies_have_enemy_critical_strike_chance_+%_against_self",
+    "support_pin_buildup_pin_instead_of_stun",
+    "support_pin_physical_damage_can_pin",
+    "support_pin_spell_pinned_art_variation"
+   ]
+  },
+  "SupportPinPlayerThree": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [
+    "duration only"
+   ],
+   "structural": [],
+   "unmapped": [
+    "support_pin_buildup_pin_instead_of_stun",
+    "support_pin_physical_damage_can_pin",
+    "support_pin_pin_buildup_+%_final",
+    "support_pin_spell_pinned_art_variation"
+   ]
+  },
+  "SupportAmbushPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "apply_X_stacks_of_critical_weakness_on_hit_vs_enemies_on_full_life"
+   ]
+  },
+  "SupportMinionPactPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "support_minion_pact_damage_+%_final",
+    "support_minion_pact_user_life_%_removed_from_nearby_minion"
+   ]
+  },
+  "SupportMinionPactPlayerTwo": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "support_minion_pact_damage_+%_final",
+    "support_minion_pact_user_life_%_removed_from_nearby_minion"
+   ]
+  },
+  "SupportLastGaspPlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "duration only"
+   ],
+   "structural": [],
+   "unmapped": []
+  },
+  "SupportTecrodsRevengePlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [
+    "duration only"
+   ],
+   "structural": [],
+   "unmapped": [
+    "support_last_gasp_attack_and_cast_speed_+%_while_undying",
+    "support_last_gasp_minion_soul_eater_while_undying"
+   ]
+  },
+  "SupportLifeOnCullPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "recover_%_maximum_life_on_cull"
+   ]
+  },
+  "SupportManaOnCullPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "recover_%_maximum_mana_on_cull"
+   ]
+  },
+  "SupportInnervatePlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [
+    "duration only"
+   ],
+   "structural": [],
+   "unmapped": [
+    "support_innervate_buff_grant_%_added_lightning_attack_damage"
+   ]
+  },
+  "SupportEscalatingPoisonPlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": []
+  },
+  "SupportChargeProfusionPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "chance_to_gain_1_more_charge_%"
+   ]
+  },
+  "SupportChargeProfusionPlayerTwo": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "chance_to_gain_1_more_charge_%",
+    "chance_to_gain_1_more_random_charge_%"
+   ]
+  },
+  "SupportEmpoweredDamagePlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "support_empowered_damage_+%_final"
+   ]
+  },
+  "SupportEmpoweredCullPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "support_empowered_culling_strike"
+   ]
+  },
+  "SupportHydraPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "unreadable levels (SupportHydraPlayer level 8: expected one stat level row, found 0)"
+   ],
+   "unmapped": []
+  },
+  "SupportRagingCryPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "warcry_grant_X_rage_per_5_power"
+   ]
+  },
+  "SupportArmourDemolisherPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "support_increased_armour_break_armour_break_amount_+%_final"
+   ]
+  },
+  "SupportArmourDemolisherPlayerTwo": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "support_increased_armour_break_armour_break_amount_+%_final"
+   ]
+  },
+  "SupportUruksSmeltingPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "support_demolisher_physical_damage_taken_+%_on_fully_armour_breaking_up_to_20%",
+    "support_increased_armour_break_armour_break_amount_+%_final"
+   ]
+  },
+  "SupportRageforgedPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "added skill type ConsumesRage"
+   ],
+   "unmapped": [
+    "support_rageforged_consumes_X_rage_to_enrage_skill_use",
+    "support_rageforged_enraged_damage_+%_final"
+   ]
+  },
+  "SupportRageforgedPlayerTwo": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "added skill type ConsumesRage"
+   ],
+   "unmapped": [
+    "rage_skip_consume_chance_%",
+    "support_rageforged_consumes_X_rage_to_enrage_skill_use",
+    "support_rageforged_enraged_damage_+%_final"
+   ]
+  },
+  "SupportArmourExplosionPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "support_armour_explosion"
+   ]
+  },
+  "SupportArmourImplosionPlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "trigger"
+   ],
+   "structural": [
+    "added skill type ConsumesFullyBrokenArmour"
+   ],
+   "unmapped": []
+  },
+  "SupportStompingGroundPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "weapon restriction"
+   ],
+   "unmapped": [
+    "support_stomping_ground"
+   ]
+  },
+  "SupportSwiftAfflictionPlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": []
+  },
+  "SupportSwiftAfflictionPlayerTwo": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": []
+  },
+  "SupportSwiftAfflictionPlayerThree": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "duration only"
+   ],
+   "structural": [],
+   "unmapped": []
+  },
+  "SupportIntenseAgonyPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [
+    "duration only"
+   ],
+   "structural": [],
+   "unmapped": [
+    "support_chaotic_assassination_damage_over_time_+%_final_against_full_life_enemies"
+   ]
+  },
+  "SupportDrainedAilmentPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "added skill type SkillConsumesFreeze",
+    "added skill type SkillConsumesIgnite",
+    "added skill type SkillConsumesShock",
+    "added skill type SkillConsumesBleeding",
+    "added skill type SkillConsumesPoison"
+   ],
+   "unmapped": [
+    "support_drained_ailment_damage_over_time_+%_final_if_ailment_consumed"
+   ]
+  },
+  "SupportChaoticFreezePlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "support_chaotic_freeze_dots_allow_enemies_to_be_frozen_by_chaos_damage"
+   ]
+  },
+  "SupportHinderPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "support_hinder_dots_also_apply_hinder"
+   ]
+  },
+  "SupportFusilladePlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [
+    "chain, fork or pierce"
+   ],
+   "structural": [
+    "added skill type GroundTargetedProjectile"
+   ],
+   "unmapped": [
+    "skill_can_only_use_bow",
+    "skill_is_rain_skill"
+   ]
+  },
+  "SupportComboFinisherPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "added skill type ComboStacking",
+    "added skill type HasUsageCondition"
+   ],
+   "unmapped": [
+    "support_combo_finisher_damage_+%_final",
+    "support_combo_finisher_required_number_of_combo_stacks"
+   ]
+  },
+  "SupportComboFinisherPlayerTwo": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "added skill type ComboStacking",
+    "added skill type HasUsageCondition"
+   ],
+   "unmapped": [
+    "support_combo_finisher_damage_+%_final",
+    "support_combo_finisher_required_number_of_combo_stacks"
+   ]
+  },
+  "SupportAilithLineagePlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "added skill type GeneratesCharges"
+   ],
+   "unmapped": [
+    "chance_%_to_gain_a_power_charge_per_combo_spent"
+   ]
+  },
+  "SupportSlowPotencyPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "base_debuff_slow_magnitude_+%"
+   ]
+  },
+  "SupportPrecisionPlayer": {
+   "modeled": true,
+   "stat_reachable": true,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": []
+  },
+  "SupportPrecisionPlayerTwo": {
+   "modeled": true,
+   "stat_reachable": true,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": []
+  },
+  "SupportClarityPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "support_clarity_mana_regeneration_rate_+%"
+   ]
+  },
+  "SupportClarityPlayerTwo": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "support_clarity_mana_regeneration_rate_+%"
+   ]
+  },
+  "SupportVitalityPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "support_vitality_life_regeneration_rate_per_minute_%"
+   ]
+  },
+  "SupportVitalityPlayerTwo": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "support_vitality_life_regeneration_rate_per_minute_%"
+   ]
+  },
+  "SupportHerbalismPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "support_herbalism_life_recovery_+%_from_life_flasks"
+   ]
+  },
+  "SupportHerbalismPlayerTwo": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "support_herbalism_life_recovery_+%_from_life_flasks"
+   ]
+  },
+  "SupportCannibalismPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "support_cannibalism_recover_%_maximum_life_on_kill"
+   ]
+  },
+  "SupportCannibalismPlayerTwo": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "support_cannibalism_recover_%_maximum_life_on_kill"
+   ]
+  },
+  "SupportSoulbreakerPlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "trigger"
+   ],
+   "structural": [],
+   "unmapped": []
+  },
+  "SupportRupturePlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": []
+  },
+  "SupportCullingStrikePlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "culling_strike_vs_rare_or_unique_enemy"
+   ]
+  },
+  "SupportCullingStrikePlayerTwo": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "culling_strike_vs_rare_or_unique_enemy",
+    "support_culling_strike_threshold_+%_on_cull_for_seconds_from_code"
+   ]
+  },
+  "SupportSpellCascadePlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "support_spell_cascade_area_of_effect_+%_final",
+    "support_spell_cascade_area_of_effect_+%_for_cascade",
+    "support_spell_cascade_number_of_cascades_per_side"
+   ]
+  },
+  "SupportArmourBreakPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "added skill type GeneratesCharges"
+   ],
+   "unmapped": [
+    "surpassing_chance_%_to_gain_endurance_charge_per_monster_power_on_full_armour_break"
+   ]
+  },
+  "SupportArmourBreakPlayerTwo": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "added skill type GeneratesCharges"
+   ],
+   "unmapped": [
+    "surpassing_chance_%_to_gain_endurance_charge_per_monster_power_on_full_armour_break"
+   ]
+  },
+  "SupportArmourBreakPlayerThree": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "added skill type GeneratesCharges"
+   ],
+   "unmapped": [
+    "surpassing_chance_%_to_gain_endurance_charge_per_monster_power_on_full_armour_break"
+   ]
+  },
+  "SupportFarCombatPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "support_far_combat_attack_damage_+%_final_from_distance"
+   ]
+  },
+  "SupportFarCombatPlayerTwo": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "support_far_combat_attack_damage_+%_final_from_distance"
+   ]
+  },
+  "SupportDazePlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": []
+  },
+  "SupportDazedBreakPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [
+    "duration only"
+   ],
+   "structural": [],
+   "unmapped": [
+    "support_apply_daze_on_armour_break"
+   ]
+  },
+  "SupportDazingCryPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [
+    "duration only"
+   ],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "support_apply_daze_on_warcry"
+   ]
+  },
+  "SupportCursedGroundPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "added skill type Limit"
+   ],
+   "unmapped": [
+    "curse_apply_as_curse_zone",
+    "maximum_curse_zones_allowed"
+   ]
+  },
+  "SupportDoedresUndoingPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [
+    "duration only"
+   ],
+   "structural": [
+    "added skill type Limit"
+   ],
+   "unmapped": [
+    "curse_apply_as_curse_zone",
+    "max_toads_per_doedre_cursed_ground",
+    "maximum_curse_zones_allowed",
+    "spawn_doedre_toads_on_cursed_ground"
+   ]
+  },
+  "SupportElementalArmamentPlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": []
+  },
+  "SupportElementalArmamentPlayerTwo": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": []
+  },
+  "SupportElementalArmamentPlayerThree": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "support_elemental_armament_attack_damage_+%_final_per_elemental_ailment_on_target"
+   ]
+  },
+  "SupportCooldownRecoveryPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "support_cooldown_reduction_cooldown_recovery_+%"
+   ]
+  },
+  "SupportCooldownRecoveryPlayerTwo": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "support_cooldown_reduction_cooldown_recovery_+%"
+   ]
+  },
+  "SupportBloodFountainPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "allies_in_font_of_blood_radius_leech_%_of_my_physical_damage_as_life",
+    "font_of_blood_radius"
+   ]
+  },
+  "SupportManaFountainPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "allies_in_font_of_mana_radius_leech_%_of_my_physical_damage_as_mana",
+    "font_of_mana_radius"
+   ]
+  },
+  "SupportRageFountainPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "font_of_rage_radius"
+   ]
+  },
+  "SupportHolyDescentPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [
+    "duration only"
+   ],
+   "structural": [
+    "added skill type CreatesGroundEffect",
+    "added skill type Area"
+   ],
+   "unmapped": [
+    "support_holy_descent_consecrated_ground_on_landing",
+    "support_holy_descent_consecrated_ground_on_landing_radius"
+   ]
+  },
+  "SupportBurningRunesPlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": []
+  },
+  "SupportDoubleBarrelPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "support_double_barrel_crossbow_reload_speed_-%_final",
+    "support_double_barrel_number_of_crossbow_bolts_+"
+   ]
+  },
+  "SupportDoubleBarrelPlayerTwo": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "support_double_barrel_crossbow_reload_speed_-%_final",
+    "support_double_barrel_number_of_crossbow_bolts_+"
+   ]
+  },
+  "SupportDoubleBarrelPlayerThree": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "support_double_barrel_number_of_crossbow_bolts_+"
+   ]
+  },
+  "SupportCombatReloadPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "active_skill_cannot_manually_reload",
+    "crossbow_load_x_bolts_on_dodge",
+    "support_double_barrel_number_of_crossbow_bolts_+"
+   ]
+  },
+  "SupportAutoReloadPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "crossbow_reload_on_heavy_stun"
+   ]
+  },
+  "SupportAmmoConservationPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "crossbow_attack_%_chance_to_not_consume_ammo"
+   ]
+  },
+  "SupportAmmoConservationPlayerTwo": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "crossbow_attack_%_chance_to_not_consume_ammo"
+   ]
+  },
+  "SupportAmmoConservationPlayerThree": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "crossbow_attack_%_chance_to_not_consume_ammo",
+    "support_ammo_conservation_crossbow_reload_speed_+%_final"
+   ]
+  },
+  "SupportAmmoConservationPlayerFour": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "chance_to_load_a_bolt_on_killing_an_enemy_%"
+   ]
+  },
+  "SupportNimbleReloadPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "reload_speed_+%"
+   ]
+  },
+  "SupportFreshClipPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "support_damage_+%_final_per_crossbow_bolt_reloaded_in_past_8_seconds"
+   ]
+  },
+  "SupportFreshClipPlayerTwo": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "support_damage_+%_final_per_crossbow_bolt_reloaded_in_past_4_seconds"
+   ]
+  },
+  "SupportSacrificialLambPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "support_sacrificial_lamb",
+    "support_sacrificial_lamb_base_radius"
+   ]
+  },
+  "SupportSacrificialLambPlayerTwo": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [
+    "mine or trap"
+   ],
+   "structural": [],
+   "unmapped": [
+    "support_sacrificial_lamb",
+    "support_sacrificial_lamb_base_radius"
+   ]
+  },
+  "SupportIronWillPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "iron_will_damage_modifier_effectiveness_%"
+   ]
+  },
+  "SupportIronGripPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "iron_grip_damage_modifier_effectiveness_%"
+   ]
+  },
+  "SupportBranchingFissuresPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "branching_fissure_area_of_effect_+%_final",
+    "branching_fissure_damage_+%_final",
+    "number_of_branching_fissures"
+   ]
+  },
+  "SupportBranchingFissuresPlayerTwo": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "branching_fissure_area_of_effect_+%_final",
+    "branching_fissure_damage_+%_final",
+    "number_of_branching_fissures"
+   ]
+  },
+  "SupportUpheavalPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "base_number_of_additional_fissures",
+    "support_additional_fissures_skill_speed_+%_final"
+   ]
+  },
+  "SupportUpheavalPlayerTwo": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "base_number_of_additional_fissures",
+    "support_additional_fissures_skill_speed_+%_final"
+   ]
+  },
+  "SupportKaomsMadnessPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "base_number_of_additional_fissures",
+    "support_additional_fissures_skill_speed_+%_final",
+    "support_upheaval_area_of_effect_+%_final"
+   ]
+  },
+  "SupportAftershockChancePlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "slam_aftershock_chance_%"
+   ]
+  },
+  "SupportAftershockChancePlayerTwo": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "slam_aftershock_chance_%"
+   ]
+  },
+  "SupportAftershockChancePlayerThree": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "chance_to_aftershock_+%_per_250_ms_attack_time",
+    "slam_aftershock_chance_%"
+   ]
+  },
+  "SupportSlamAftershocksPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "aftershock_area_of_effect_+%_final_from_support_dual_cascade_aftershocks",
+    "aftershock_damage_+%_final_from_support_dual_cascade_aftershocks",
+    "number_of_dual_cascade_aftershocks",
+    "support_dual_cascade_aftershocks_attack_speed_+%_final"
+   ]
+  },
+  "SupportLastingGroundPlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "duration only"
+   ],
+   "structural": [],
+   "unmapped": []
+  },
+  "SupportRicochetPlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "chain, fork or pierce"
+   ],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": []
+  },
+  "SupportRicochetPlayerTwo": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "chain, fork or pierce"
+   ],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": []
+  },
+  "SupportRicochetPlayerThree": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "chain, fork or pierce"
+   ],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": []
+  },
+  "SupportUrgentTotemsPlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "totem"
+   ],
+   "structural": [],
+   "unmapped": []
+  },
+  "SupportUrgentTotemsPlayerTwo": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "totem"
+   ],
+   "structural": [],
+   "unmapped": []
+  },
+  "SupportUrgentTotemsPlayerThree": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "totem"
+   ],
+   "structural": [],
+   "unmapped": []
+  },
+  "SupportLongFusePlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "mine or trap"
+   ],
+   "structural": [],
+   "unmapped": []
+  },
+  "SupportLongFusePlayerTwo": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "mine or trap"
+   ],
+   "structural": [],
+   "unmapped": []
+  },
+  "SupportPayloadPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "base_cooldown_speed_+%",
+    "grenade_skill_%_chance_to_explode_twice"
+   ]
+  },
+  "SupportPotentExposurePlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "exposure_effect_+%"
+   ]
+  },
+  "SupportReinforcedTotemsPlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "totem"
+   ],
+   "structural": [],
+   "unmapped": []
+  },
+  "SupportReinforcedTotemsPlayerTwo": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "totem"
+   ],
+   "structural": [],
+   "unmapped": []
+  },
+  "SupportConsideredCastingPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "support_slow_cast_cast_speed_+%_final"
+   ]
+  },
+  "SupportWildshardsPlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "chain, fork or pierce"
+   ],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": []
+  },
+  "SupportWildshardsPlayerTwo": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "chain, fork or pierce"
+   ],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": []
+  },
+  "SupportWildshardsPlayerThree": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [
+    "chain, fork or pierce"
+   ],
+   "structural": [],
+   "unmapped": [
+    "gain_X_wildshard_stacks_on_cast"
+   ]
+  },
+  "SupportIciclePlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "support_icicle_ice_crystal_maximum_life_+%_final"
+   ]
+  },
+  "SupportGlacierPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "support_glacier_ice_crystal_maximum_life_+%_final"
+   ]
+  },
+  "SupportHeftPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "support_heft_maximum_physical_damage_+%_final"
+   ]
+  },
+  "SupportTempestuousTempoPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "support_elemental_damage_+%_final_per_different_elemental_skill_used_in_the_past_8_seconds"
+   ]
+  },
+  "SupportExtractionPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "non_skill_base_all_damage_%_to_gain_as_chaos",
+    "sacrifice_%_life_on_skill_use"
+   ]
+  },
+  "SupportAstralProjectionPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "nova_skills_cast_at_target_location"
+   ]
+  },
+  "SupportPracticedComboPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "additional_combo_gain_chance_%"
+   ]
+  },
+  "SupportLeveragePlayer": {
+   "modeled": true,
+   "stat_reachable": true,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": []
+  },
+  "SupportCulminationPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "added skill type ComboStacking",
+    "added skill type HasUsageCondition"
+   ],
+   "unmapped": [
+    "skill_maximum_number_of_combo_stacks",
+    "support_culmination_damage_+%_final_per_combo_stack"
+   ]
+  },
+  "SupportCulminationPlayerTwo": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "added skill type ComboStacking",
+    "added skill type HasUsageCondition"
+   ],
+   "unmapped": [
+    "skill_maximum_number_of_combo_stacks",
+    "support_culmination_damage_+%_final_per_combo_stack"
+   ]
+  },
+  "SupportPotentialPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "added skill type ConsumesCharges",
+    "added skill type SkillConsumesPowerChargesOnUse"
+   ],
+   "unmapped": [
+    "skill_cannot_generate_power_charges",
+    "skill_consume_power_charge_to_gain_critical_strike_chance_+%_final"
+   ]
+  },
+  "SupportExpansePlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [
+    "duration only"
+   ],
+   "structural": [],
+   "unmapped": [
+    "base_skill_area_of_effect_+%"
+   ]
+  },
+  "SupportExcisePlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [
+    "duration only"
+   ],
+   "structural": [],
+   "unmapped": [
+    "support_crit_cooldown_crit_chance_+%_final"
+   ]
+  },
+  "SupportExecratePlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "duration only"
+   ],
+   "structural": [],
+   "unmapped": []
+  },
+  "SupportEnergyRetentionPlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "trigger"
+   ],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": []
+  },
+  "SupportFerocityPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "added skill type ConsumesCharges",
+    "added skill type SkillConsumesFrenzyChargesOnUse"
+   ],
+   "unmapped": [
+    "skill_cannot_generate_frenzy_charges",
+    "skill_consume_frenzy_charge_to_gain_skill_speed_+%_final"
+   ]
+  },
+  "SupportSacrificalOfferingPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "offering_spells_effect_+%",
+    "sacrifice_%_life_on_skill_use",
+    "support_ablation_offering_skill_damage_+%_final"
+   ]
+  },
+  "SupportGuatelitzisAblationPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [
+    "duration only"
+   ],
+   "structural": [
+    "added skill type GeneratesCharges"
+   ],
+   "unmapped": [
+    "sacrifice_%_life_on_skill_use",
+    "supported_offerings_grant_you_a_powercharge_every_x_ms"
+   ]
+  },
+  "SupportDanseMacabrePlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "offering_spells_effect_+%_if_consumed_additional_skeleton",
+    "skill_offering_targets_an_additional_skeleton",
+    "support_danse_macabre_offering_skill_damage_+%_final_if_consumed_additional_skeleton"
+   ]
+  },
+  "SupportEnergyCapacitorPlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "trigger"
+   ],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": []
+  },
+  "SupportBoundlessEnergyPlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "trigger"
+   ],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": []
+  },
+  "SupportBoundlessEnergyPlayerTwo": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "trigger"
+   ],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": []
+  },
+  "SupportFleetingRemnantsPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "remnant_pickup_range_+%"
+   ]
+  },
+  "SupportFleetingRemnantsPlayerTwo": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "remnant_pickup_range_+%"
+   ]
+  },
+  "SupportFlukePlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "support_randomise_higher_damage_+%_final",
+    "support_randomise_higher_recover_%_cost_on_use",
+    "support_randomise_lower_damage_+%_final",
+    "support_randomise_lower_recover_%_cost_on_use"
+   ]
+  },
+  "SupportFlukePlayerTwo": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "support_randomise_higher_aoe_+%_final",
+    "support_randomise_higher_damage_+%_final",
+    "support_randomise_higher_projectile_speed_+%_final",
+    "support_randomise_higher_recover_%_cost_on_use",
+    "support_randomise_lower_aoe_+%_final",
+    "support_randomise_lower_damage_+%_final",
+    "support_randomise_lower_projectile_speed_+%_final",
+    "support_randomise_lower_recover_%_cost_on_use"
+   ]
+  },
+  "SupportZenithPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "support_spell_damage_+%_final_while_above_90%_maximum_mana"
+   ]
+  },
+  "SupportZenithPlayerTwo": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "base_mana_cost_efficiency_+%",
+    "support_spell_damage_+%_final_while_above_90%_maximum_mana"
+   ]
+  },
+  "SupportBiddingPlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "trigger"
+   ],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": []
+  },
+  "SupportBiddingPlayerTwo": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "trigger"
+   ],
+   "structural": [],
+   "unmapped": []
+  },
+  "SupportBiddingPlayerThree": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "trigger"
+   ],
+   "structural": [],
+   "unmapped": []
+  },
+  "SupportCommandment": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "trigger"
+   ],
+   "structural": [],
+   "unmapped": []
+  },
+  "SupportFlowPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "combo_falloff_speed_+%"
+   ]
+  },
+  "SupportAdhesiveGrenadesPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "grenade_skill_does_not_bounce_off_ground"
+   ]
+  },
+  "SupportAdhesiveGrenadesPlayerTwo": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "grenade_hit_damage_+%_final_per_500_ms_stopped_cap",
+    "grenade_hit_damage_+%_final_per_500_ms_stopped_up_to_cap",
+    "grenade_skill_does_not_bounce_off_ground"
+   ]
+  },
+  "SupportAdhesiveGrenadesPlayerThree": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "grenade_skill_%_chance_to_explode_twice",
+    "grenade_skill_cooldown_speed_+%",
+    "grenade_skill_does_not_bounce_off_ground"
+   ]
+  },
+  "SupportRetaliatePlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "support_max_attack_damage_+%_final_if_current_poise_is_nonzero"
+   ]
+  },
+  "SupportRetaliatePlayerTwo": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "support_hit_damage_stun_multiplier_+%_final_from_current_poise",
+    "support_max_attack_damage_+%_final_if_current_poise_is_nonzero"
+   ]
+  },
+  "SupportTremorsPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "support_slam_chance_for_one_additional_aftershock_%",
+    "support_slam_chance_for_three_additional_aftershocks_%",
+    "support_slam_chance_for_two_additional_aftershocks_%",
+    "support_unstable_earth_damage_+%_final"
+   ]
+  },
+  "SupportSalvoPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [
+    "chain, fork or pierce",
+    "duration only"
+   ],
+   "structural": [
+    "added skill type HasSeals"
+   ],
+   "unmapped": [
+    "base_maximum_seals_for_skill",
+    "base_skill_is_sealed_skill",
+    "random_projectile_direction"
+   ]
+  },
+  "SupportCadencePlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "support_measured_speed_attack_speed_+%_final_per_stack",
+    "support_measured_speed_disabled_ms",
+    "support_measured_speed_maximum_stacks"
+   ]
+  },
+  "SupportVoltPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [
+    "chain, fork or pierce"
+   ],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "support_static_charge_%_damage_gained_as_lightning_per_10_charge",
+    "support_static_charge_charge_gain_per_metre",
+    "support_static_charge_maximum_charge"
+   ]
+  },
+  "SupportBoneShrapnelPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [
+    "trigger"
+   ],
+   "structural": [],
+   "unmapped": [
+    "cannot_pin"
+   ]
+  },
+  "SupportAlignmentPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [
+    "duration only"
+   ],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "called_shot_angle_allowance_degs",
+    "support_called_shots_enable_directional_buff",
+    "support_called_shots_projectile_damage_+%_final_when_matching_direction"
+   ]
+  },
+  "SupportAlignmentPlayerTwo": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [
+    "duration only"
+   ],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "called_shot_angle_allowance_degs",
+    "support_called_shots_enable_directional_buff",
+    "support_called_shots_projectile_damage_+%_final_when_matching_direction"
+   ]
+  },
+  "SupportAlignmentPlayerThree": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [
+    "chain, fork or pierce",
+    "duration only"
+   ],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "called_shot_angle_allowance_degs",
+    "support_called_shots_enable_directional_buff"
+   ]
+  },
+  "SupportDerangePlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "base_skill_gain_es_cost_%_of_mana_cost"
+   ]
+  },
+  "SupportChargedShotsPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "support_charged_shots_%_damage_to_gain_as_lightning",
+    "support_charged_shots_applies_every_X_shots",
+    "support_charged_shots_recover_%_mana_cost_on_use"
+   ]
+  },
+  "SupportChargedShotsPlayerTwo": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "support_charged_shots_%_damage_to_gain_as_lightning",
+    "support_charged_shots_applies_every_X_shots"
+   ]
+  },
+  "SupportProfanityPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "skill_consume_corpse_within_X_units_on_use",
+    "skill_consume_up_to_X_corpses_on_use",
+    "support_chaos_damage_+%_final_if_corpse_consumed_on_use"
+   ]
+  },
+  "SupportProfanityPlayerTwo": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "skill_consume_corpse_within_X_units_on_use",
+    "skill_consume_up_to_X_corpses_on_use",
+    "support_chaos_damage_+%_final_per_corpse_consumed_on_use"
+   ]
+  },
+  "SupportBurgeonPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "support_chanelling_damage_+%_final_per_second_channelling",
+    "support_channelling_damage_cap"
+   ]
+  },
+  "SupportBurgeonPlayerTwo": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "support_chanelling_damage_+%_final_per_second_channelling",
+    "support_channelling_damage_cap"
+   ]
+  },
+  "SupportSteadfastPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "support_steadfast_stun_threshold_+%_final_while_channelling"
+   ]
+  },
+  "SupportSteadfastPlayerTwo": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "support_steadfast_ailment_threshold_+%_final_while_channelling",
+    "support_steadfast_stun_threshold_+%_final_while_channelling"
+   ]
+  },
+  "SupportFlamepiercePlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": []
+  },
+  "SupportFreezeforkPlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": []
+  },
+  "SupportStormchainPlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "chain, fork or pierce"
+   ],
+   "structural": [],
+   "unmapped": []
+  },
+  "SupportVerglasPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [
+    "duration only"
+   ],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "support_crystalshatter_buff_damage_%_gained_as_extra_cold_per_2000_crystal_life"
+   ]
+  },
+  "SupportEmbitterPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "all_damage_gained_as_cold_instead"
+   ]
+  },
+  "SupportBattershoutPlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "trigger"
+   ],
+   "structural": [
+    "added skill type ConsumesFullyBrokenArmour",
+    "cost or reservation multiplier"
+   ],
+   "unmapped": []
+  },
+  "SupportNadirPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "skill_X_fewer_maximum_stages",
+    "skill_X_minimum_stages"
+   ]
+  },
+  "SupportAbidingHexPlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "duration only"
+   ],
+   "structural": [
+    "added skill type ConsumesCharges",
+    "added skill type SkillConsumesPowerChargesOnUse"
+   ],
+   "unmapped": []
+  },
+  "SupportRustedSpikesPlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": []
+  },
+  "SupportCrazedMinionsPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "support_crazed_minions_minion_damage_+%_final_if_revived_recently",
+    "support_crazed_minions_revived_recently_visual"
+   ]
+  },
+  "SupportCrazedMinionsTwoPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "support_crazed_minions_minion_hit_damage_freeze_multiplier_+%_final_if_revived_recently",
+    "support_crazed_minions_minion_non_skill_base_physical_damage_%_to_convert_to_cold_if_revived_recently",
+    "support_crazed_minions_non_skill_base_all_damage_%_to_gain_as_cold_if_revived_recently",
+    "support_crazed_minions_two_revived_recently_visual"
+   ]
+  },
+  "SupportSpectralVolleyPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [
+    "chain, fork or pierce",
+    "duration only"
+   ],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "skill_has_spectral_arrows",
+    "support_spectral_arrows_damage_+%_final_with_non_spectral_projectiles",
+    "support_spectral_arrows_damage_+%_final_with_spectral_projectiles",
+    "support_spectral_arrows_maximum_spectral_arrows"
+   ]
+  },
+  "SupportRallyPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "added skill type ConsumesCharges",
+    "added skill type SkillConsumesEnduranceChargesOnUse"
+   ],
+   "unmapped": [
+    "consume_endurance_charges_on_use_to_recover_%_maximum_life_per_charge",
+    "skill_cannot_generate_endurance_charges"
+   ]
+  },
+  "SupportHoarfrostPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "added skill type Hit",
+    "added skill type Cold",
+    "added skill type DamageOverTime"
+   ],
+   "unmapped": [
+    "hoarfrost_cold_damage_to_deal_per_minute_per_1000_ice_crystal_life",
+    "ice_crystals_are_hoarfrost"
+   ]
+  },
+  "SupportDeathmarchPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "minion_on_death_heal_nearby_minions_for_%_of_life_and_remove_ailments",
+    "minion_on_death_heal_radius"
+   ]
+  },
+  "SupportAcrimonyPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "skill_enemies_affected_by_non_ailment_damage_over_time_life_regeneration_rate_+%"
+   ]
+  },
+  "SupportConcoctPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "consume_%_of_maximum_life_flask_charges_on_skill_use",
+    "support_concoct_bleed_effect_+%_final_per_life_flask_charge_consumed"
+   ]
+  },
+  "SupportConcoctPlayerTwo": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "consume_%_of_maximum_life_flask_charges_on_skill_use",
+    "support_concoct_bleed_effect_+%_final_per_life_flask_charge_consumed"
+   ]
+  },
+  "SupportAmbrosiaPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "consume_%_of_maximum_mana_flask_charges_on_skill_use",
+    "gain_%_damage_as_lighting_per_mana_flask_charge_consumed"
+   ]
+  },
+  "SupportAmbrosiaPlayerTwo": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "consume_%_of_maximum_mana_flask_charges_on_skill_use",
+    "gain_%_damage_as_lighting_per_mana_flask_charge_consumed"
+   ]
+  },
+  "SupportPersistentGroundPlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "duration only"
+   ],
+   "structural": [],
+   "unmapped": []
+  },
+  "SupportPersistentGroundPlayerTwo": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "duration only",
+    "trigger"
+   ],
+   "structural": [],
+   "unmapped": []
+  },
+  "SupportPersistentGroundPlayerThree": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "duration only",
+    "trigger"
+   ],
+   "structural": [],
+   "unmapped": []
+  },
+  "SupportSelflessRemnantsPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "remnants_affect_allies_in_presence_instead"
+   ]
+  },
+  "SupportInterludePlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "remnant_effect_+%"
+   ]
+  },
+  "SupportInterludePlayerTwo": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "remnant_delay_X_ms",
+    "remnant_effect_+%"
+   ]
+  },
+  "SupportInterludePlayerThree": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "remnant_delay_X_ms",
+    "remnant_effect_+%"
+   ]
+  },
+  "SupportReveberatePlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "chance_to_aftershock_+%_per_250_ms_attack_time"
+   ]
+  },
+  "SupportClashPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "support_melee_damage_+%_final_vs_higher_percent_life_target",
+    "support_melee_damage_+%_final_vs_lower_percent_life_target"
+   ]
+  },
+  "SupportMaladyPlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": []
+  },
+  "SupportDazzlePlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "added skill type SkillConsumesDazed"
+   ],
+   "unmapped": [
+    "cannot_daze",
+    "consume_enemy_daze_to_always_hit"
+   ]
+  },
+  "SupportSyzygyPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "active_skill_show_stars_aligned",
+    "crushing_blow_vs_ignited_and_fully_armour_broken",
+    "intimidate_on_heavy_stun_vs_ignited_and_fully_armour_broken"
+   ]
+  },
+  "SupportUnyieldingPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "damage_taken_%_recouped_as_life_while_performing_attack_per_250_ms_attack_time"
+   ]
+  },
+  "SupportDesperationPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "skills_are_usable_without_mana_cost_while_surrounded"
+   ]
+  },
+  "SupportOverextendPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "daze_self_on_critical_hit_for_X_ms",
+    "support_overextend_critical_strike_multiplier_+%_final"
+   ]
+  },
+  "SupportExcoriatePlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "support_elemental_assault_melee_damage_+%_final_per_elemental_ailment_on_target"
+   ]
+  },
+  "SupportUnbendingPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "damage_taken_%_recouped_as_mana_while_performing_spell_per_250_ms_cast_time"
+   ]
+  },
+  "SupportRetreatPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "support_retreating_assault_projectile_damage_+%_final_if_melee_hit_in_past_8_seconds"
+   ]
+  },
+  "SupportRetreatPlayerTwo": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "support_retreating_assault_projectile_damage_+%_final_if_melee_hit_in_past_8_seconds"
+   ]
+  },
+  "SupportRetreatPlayerThree": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "support_retreating_assault_projectile_damage_+%_final_if_melee_hit_in_past_4_seconds"
+   ]
+  },
+  "SupportPursuitPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "support_advancing_assault_melee_damage_+%_final_if_projectile_attack_damage_hit_in_past_8_seconds"
+   ]
+  },
+  "SupportPursuitPlayerTwo": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "support_advancing_assault_melee_damage_+%_final_if_projectile_attack_damage_hit_in_past_8_seconds"
+   ]
+  },
+  "SupportPursuitPlayerThree": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "support_advancing_assault_melee_damage_+%_final_if_projectile_attack_damage_hit_in_past_4_seconds"
+   ]
+  },
+  "SupportOverreachPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "base_skill_area_of_effect_+%",
+    "support_reach_accuracy_within_2m_+%_final"
+   ]
+  },
+  "SupportCommiseratePlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "support_ailment_effect_+%_final_while_afflicted_by_relevant_ailment"
+   ]
+  },
+  "SupportBlindsidePlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "cannot_inflict_blind",
+    "support_unseen_critical_damage_multiplier_+%_final_vs_blinded_enemies",
+    "support_unseen_critical_strike_chance_+%_final_vs_blinded_enemies"
+   ]
+  },
+  "SupportHitAndRunPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [
+    "trigger"
+   ],
+   "structural": [
+    "added skill type HasUsageCondition"
+   ],
+   "unmapped": [
+    "support_mobile_assault_skill_speed_+%_final"
+   ]
+  },
+  "SupportCracklingBarrierPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "return_%_of_maximum_mana_as_lightning_damage_to_attacker_while_channelling"
+   ]
+  },
+  "SupportDefyPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "attack_damage_is_lucky_if_surrounded"
+   ]
+  },
+  "SupportDefyPlayerTwo": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "attack_damage_is_lucky_if_surrounded",
+    "skills_are_usable_without_mana_cost_while_surrounded"
+   ]
+  },
+  "SupportVolatilityPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "instability_on_critical_%_chance"
+   ]
+  },
+  "SupportMusterPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "support_undead_minion_damage_+%_final_per_different_persistent_undead_minion"
+   ]
+  },
+  "SupportHulkingMinionsPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "minions_are_gigantic"
+   ]
+  },
+  "SupportCaltropsPlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "trigger"
+   ],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": []
+  },
+  "SupportHaemocrystalsPlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "trigger"
+   ],
+   "structural": [],
+   "unmapped": []
+  },
+  "SupportSparPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "support_hit_damage_stun_multiplier_+%_final_from_current_poise"
+   ]
+  },
+  "SupportDauntlessPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "added skill type HasUsageCondition",
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "skill_cannot_be_used_unless_stationary_for_X_ms",
+    "support_unmoving_damage_+%_final_per_250_ms_stationary",
+    "support_unmoving_damage_multiplier_cap"
+   ]
+  },
+  "SupportMagneticRemnantsPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "remnant_pickup_range_+%"
+   ]
+  },
+  "SupportAncestralCallPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [
+    "duration only"
+   ],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "support_ancestral_call_strike_is_ancestral_boosted"
+   ]
+  },
+  "SupportAncestralCallPlayerTwo": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [
+    "duration only"
+   ],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "support_ancestral_call_strike_is_ancestral_boosted"
+   ]
+  },
+  "SupportAncestralCallPlayerThree": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "strikes_are_ancestrally_boosted",
+    "support_ancestral_call_damage_+%_final"
+   ]
+  },
+  "SupportQuillburstPlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "trigger"
+   ],
+   "structural": [],
+   "unmapped": []
+  },
+  "SupportUnsteadyTempoPlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": []
+  },
+  "SupportAncestralAidPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "added skill type HasUsageCondition"
+   ],
+   "unmapped": [
+    "ancestral_aid_required_count_of_recent_blocks",
+    "strikes_are_ancestrally_boosted"
+   ]
+  },
+  "SupportTitanicArrowsPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [
+    "trigger"
+   ],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "support_titanic_arrows_projectile_speed_+%_final"
+   ]
+  },
+  "SupportShockingLeapPlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [],
+   "structural": [
+    "added skill type CreatesGroundEffect",
+    "added skill type Area"
+   ],
+   "unmapped": []
+  },
+  "SupportBarbsPlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "trigger"
+   ],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": []
+  },
+  "SupportBarbsPlayerTwo": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "trigger"
+   ],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": []
+  },
+  "SupportBarbsPlayerThree": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "trigger"
+   ],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": []
+  },
+  "SupportRimePlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": []
+  },
+  "SupportArmsLengthPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "support_arms_length_knockback_distance_+%_final"
+   ]
+  },
+  "SupportCharmBountyPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "support_charm_charges_gained_+%_final_from_killing_blow"
+   ]
+  },
+  "SupportThornskinPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "support_thorns_spirit_cost_thorns_damage_+%"
+   ]
+  },
+  "SupportThornskinPlayerTwo": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "support_thorns_spirit_cost_thorns_damage_+%"
+   ]
+  },
+  "SupportMysticismPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [
+    "trigger"
+   ],
+   "structural": [],
+   "unmapped": [
+    "skill_mysticism_lingers_x_ms"
+   ]
+  },
+  "SupportMysticismPlayerTwo": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [
+    "trigger"
+   ],
+   "structural": [],
+   "unmapped": [
+    "skill_mysticism_effect_+%",
+    "skill_mysticism_lingers_x_ms"
+   ]
+  },
+  "SupportDirestrikePlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "support_attack_damage_spirit_cost_attack_damage_+%_on_low_life"
+   ]
+  },
+  "SupportDirestrikePlayerTwo": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "support_attack_damage_spirit_cost_attack_damage_+%_on_low_life"
+   ]
+  },
+  "SupportUpwellingPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "support_minion_damage_spirit_cost_minion_damage_+%_while_missing_mana"
+   ]
+  },
+  "SupportUpwellingPlayerTwo": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "support_minion_damage_spirit_cost_minion_damage_+%_while_missing_mana"
+   ]
+  },
+  "SupportWarmbloodedPlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": []
+  },
+  "SupportCoolheadedPlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": []
+  },
+  "SupportStrongHeartedPlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": []
+  },
+  "SupportUntouchablePlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "evasion_+%_while_performing_action_per_250_ms_attack_time"
+   ]
+  },
+  "SupportRefractionPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "support_tempered_valour_%_armour_to_apply_to_elemental_damage",
+    "support_tempered_valour_deflection_rating_%_of_evasion_rating"
+   ]
+  },
+  "SupportRefractionPlayerTwo": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "support_tempered_valour_%_armour_to_apply_to_elemental_damage",
+    "support_tempered_valour_deflection_rating_%_of_evasion_rating"
+   ]
+  },
+  "SupportRefractionPlayerThree": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "support_tempered_valour_banner_applies_%_elemental_exposure_per_1000_armour"
+   ]
+  },
+  "SupportCirelsCultivationPlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "totem",
+    "trigger"
+   ],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": []
+  },
+  "SupportGreatwoodPlayerTwo": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [
+    "totem",
+    "trigger"
+   ],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "support_greatwood_maximum_life_+%_final"
+   ]
+  },
+  "SupportSplinteringTotemPlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "totem"
+   ],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": []
+  },
+  "SupportSplinteringTotemPlayerTwo": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "totem"
+   ],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": []
+  },
+  "SupportUnabatingPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "armour_+%_while_performing_action_per_250_ms_attack_time"
+   ]
+  },
+  "SupportTimerotPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [
+    "duration only"
+   ],
+   "structural": [],
+   "unmapped": [
+    "support_timerot_stacks_gained_per_500_ms"
+   ]
+  },
+  "SupportPunchThroughPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "apply_attack_projectile_weakness_%_on_knockback"
+   ]
+  },
+  "SupportRipPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [
+    "duration only"
+   ],
+   "structural": [
+    "added skill type GeneratesRemnants",
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "rip_support_life_regeneration_rate_+%",
+    "rip_support_life_remnant_creation_radius"
+   ]
+  },
+  "SupportTearPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "on_kill_effect_occur_twice_chance_%_vs_bleeding_enemies"
+   ]
+  },
+  "SupportBrinkPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "cannot_cause_stun_but_allow_stun_buildup",
+    "support_brink_hit_damage_stun_multiplier_+%_final"
+   ]
+  },
+  "SupportBrinkPlayerTwo": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "cannot_cause_stun_but_allow_stun_buildup",
+    "support_brink_hit_damage_stun_multiplier_+%_final"
+   ]
+  },
+  "SupportTirelessPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "chance_for_exerted_attacks_to_not_reduce_count_%"
+   ]
+  },
+  "SupportVolcanicEruptionPlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "trigger"
+   ],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": []
+  },
+  "SupportFirstBloodPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "bleed_chance_+%_vs_full_life_enemy"
+   ]
+  },
+  "SupportFrenziedRipostePlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "added skill type SkillConsumesParried",
+    "added skill type GeneratesCharges"
+   ],
+   "unmapped": [
+    "base_cannot_apply_parried",
+    "consume_parry_debuff_on_hit_to_gain_X_frenzy_charges"
+   ]
+  },
+  "SupportHobblePlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": []
+  },
+  "SupportHeightenedChargesPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "chance_%_to_double_effect_of_removing_charges"
+   ]
+  },
+  "SupportIncisionPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "apply_X_incision_on_hit",
+    "support_incision_bleeding_effect_+%_final_per_incision_consumed_recently_up_to_30%"
+   ]
+  },
+  "SupportCatharsisPlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [],
+   "structural": [
+    "added skill type HasUsageCondition"
+   ],
+   "unmapped": []
+  },
+  "SupportDelayedGratificationPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [
+    "duration only"
+   ],
+   "structural": [],
+   "unmapped": [
+    "conditional_skill_additional_usages_after_meeting_requirement",
+    "difficulty_of_meeting_conditional_requirement_+%"
+   ]
+  },
+  "SupportLoyaltyPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "support_loyalty_parent_damage_takes_%_from_companion_life",
+    "support_trusty_companion_minion_life_+%_final"
+   ]
+  },
+  "SupportRomirasRequitalPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "loyalty_%_of_redirected_damage_recouped_as_life_for_owner",
+    "support_loyalty_parent_damage_takes_%_from_companion_life",
+    "support_trusty_companion_minion_life_+%_final"
+   ]
+  },
+  "SupportRearmPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "hazard_rearm_surpassing_%_chance"
+   ]
+  },
+  "SupportRearmPlayerTwo": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "hazard_rearm_surpassing_%_chance"
+   ]
+  },
+  "SupportDelayedReactionPlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "duration only",
+    "trigger"
+   ],
+   "structural": [],
+   "unmapped": []
+  },
+  "SupportSpectralPalmPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "palm_skill_number_of_spirit_strikes"
+   ]
+  },
+  "SupportVolatilePowerPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "gain_X_volatility_on_empowered_skill_use"
+   ]
+  },
+  "SupportGambleshotPlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "chain, fork or pierce"
+   ],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": []
+  },
+  "SupportUnerringPowerPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "support_discount_accuracy_rating_+%_final_if_empowered",
+    "support_discount_skill_cost_+%_final_if_empowered"
+   ]
+  },
+  "SupportImpalePlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "inflict_impale_X_times_on_hit"
+   ]
+  },
+  "SupportPerfectionPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "gain_X_perfection_on_successful_perfect_timing"
+   ]
+  },
+  "SupportDeliberationPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "support_deliberation_movement_speed_penalty_+%_final_while_performing_action"
+   ]
+  },
+  "SupportSeeRedPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "bleeding_monsters_attack_speed_+%"
+   ]
+  },
+  "SupportShortFusePlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "mine or trap"
+   ],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": []
+  },
+  "SupportShortFusePlayerTwo": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [
+    "mine or trap"
+   ],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "support_short_fuse_damage_+%_final"
+   ]
+  },
+  "SupportUnderminePlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "cannot_inflict_maim",
+    "consume_maim_on_hit_to_break_%_armour"
+   ]
+  },
+  "SupportOutmaneuverPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "armour_break_physical_damage_%_dealt_as_armour_break_vs_parried_enemies"
+   ]
+  },
+  "SupportMarkForDeathPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "marked_enemy_armour_break_taken_+%"
+   ]
+  },
+  "SupportMarkForDeathPlayerTwo": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "marked_enemy_armour_break_taken_+%"
+   ]
+  },
+  "SupporTekarusSnare": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [
+    "trigger"
+   ],
+   "structural": [
+    "added skill type Hit",
+    "added skill type Physical"
+   ],
+   "unmapped": [
+    "support_tekarus_snare_marked_enemies_can_be_pinned_by_physical_damage"
+   ]
+  },
+  "SupportTumultPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "added skill type SkillConsumesFrenzyChargesOnUse",
+    "added skill type ConsumesCharges"
+   ],
+   "unmapped": [
+    "skill_consume_frenzy_charge_to_armour_break_for_%_of_physical_damage"
+   ]
+  },
+  "SupportAdmixturePlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "mixed_maladies_bleed_effect_+%_final_vs_poisoned",
+    "mixed_maladies_poison_effect_+%_final_vs_bleeding"
+   ]
+  },
+  "SupportStoicismPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "skill_using_no_fear",
+    "support_no_fear_damage_+%_final_per_second_up_to_30%"
+   ]
+  },
+  "SupportStoicismPlayerTwo": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "skill_using_no_fear",
+    "support_no_fear_damage_+%_final_per_second_up_to_30%"
+   ]
+  },
+  "SupportRelentlessRagePlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "support_relentless_rage_gain_X_rage_on_skill_use_if_enough_was_spent",
+    "support_relentless_rage_spending_X_rage_grants_rage_on_next_skill_use"
+   ]
+  },
+  "SupportBrambleslamPlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "trigger"
+   ],
+   "structural": [],
+   "unmapped": []
+  },
+  "SupportChargeInhibitionPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "added skill type CannotConsumeCharges"
+   ],
+   "unmapped": [
+    "cannot_consume_power_frenzy_endurance_charges",
+    "support_charge_inhibitor_damage_+%_final_if_you_have_charge"
+   ]
+  },
+  "SupportInfusionInhibitionPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "cannot_consume_infusions",
+    "support_infusion_inhibitor_damage_+%_final_if_you_have_infusion"
+   ]
+  },
+  "SupportFireInhibitionPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "cannot_consume_fire_infusions",
+    "support_fire_inhibitor_cold_and_lightning_damage_+%_final_if_you_have_a_fire_infusion"
+   ]
+  },
+  "SupportColdInhibitionPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "cannot_consume_cold_infusions",
+    "support_cold_inhibitor_fire_and_lightning_damage_+%_final_if_you_have_a_cold_infusion"
+   ]
+  },
+  "SupportLightningInhibitionPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "cannot_consume_lightning_infusions",
+    "support_lightning_inhibitor_fire_and_cold_damage_+%_final_if_you_have_a_lightning_infusion"
+   ]
+  },
+  "SupportStaticShocksPlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": []
+  },
+  "SupportHardyTotemsPlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "totem"
+   ],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": []
+  },
+  "SupportHardyTotemsPlayerTwo": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "totem"
+   ],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": []
+  },
+  "SupportHardyTotemsPlayerThree": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "totem",
+    "trigger"
+   ],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": []
+  },
+  "SupportEncroachingGroundPlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "duration only"
+   ],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": []
+  },
+  "SupportLivingLightningPlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "trigger"
+   ],
+   "structural": [],
+   "unmapped": []
+  },
+  "SupportLivingLightningPlayerTwo": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "trigger"
+   ],
+   "structural": [],
+   "unmapped": []
+  },
+  "SupportStoneSlamAegisPlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "duration only"
+   ],
+   "structural": [],
+   "unmapped": []
+  },
+  "SupportTotemicAegisPlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "duration only"
+   ],
+   "structural": [],
+   "unmapped": []
+  },
+  "SupportFromTheGravePlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [
+    "chain, fork or pierce",
+    "mine or trap",
+    "trigger"
+   ],
+   "structural": [],
+   "unmapped": [
+    "active_skill_base_area_of_effect_radius",
+    "base_is_projectile",
+    "base_number_of_projectiles",
+    "ice_fragments_%_enemy_maximum_life_dealt_as_secondary_cold_damage",
+    "is_area_damage",
+    "skill_fragment_auto_aim_roll_fudge",
+    "skill_fragment_firing_cone_angle",
+    "skill_fragment_max_firing_distance",
+    "skill_fragment_min_firing_distance"
+   ]
+  },
+  "SupportFrozenSpitePlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "trigger"
+   ],
+   "structural": [],
+   "unmapped": []
+  },
+  "SupportShockingRiftPlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "trigger"
+   ],
+   "structural": [],
+   "unmapped": []
+  },
+  "SupportPietysMercyPlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "chain, fork or pierce"
+   ],
+   "structural": [],
+   "unmapped": []
+  },
+  "SupportFlamePillarPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "added skill type SkillConsumesIgnite",
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "flame_pillar_support_maximum_pillars_per_skill_use",
+    "pillar_of_flame_consume_ignite_to_create_X_pillars"
+   ]
+  },
+  "SupportStreamlinedRoundsPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [
+    "chain, fork or pierce"
+   ],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "support_auto_shotgun_attack_speed_+%_final",
+    "support_auto_shotgun_reload_speed_+%_final",
+    "support_double_barrel_number_of_crossbow_bolts_+"
+   ]
+  },
+  "SupportPerfectEndurancePlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "added skill type GeneratesCharges"
+   ],
+   "unmapped": [
+    "chance_to_gain_endurance_charge_on_perfect_timing_hit_%"
+   ]
+  },
+  "SupportHeavyStunEndurancePlayerOne": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "added skill type GeneratesCharges"
+   ],
+   "unmapped": [
+    "surpassing_chance_x%_to_gain_endurance_charge_per_monster_power_on_heavy_stun"
+   ]
+  },
+  "SupportHeavyStunEndurancePlayerTwo": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "added skill type GeneratesCharges"
+   ],
+   "unmapped": [
+    "surpassing_chance_x%_to_gain_endurance_charge_per_monster_power_on_heavy_stun"
+   ]
+  },
+  "SupportCraterPlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "trigger"
+   ],
+   "structural": [],
+   "unmapped": []
+  },
+  "SupportVanguardPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [
+    "duration only"
+   ],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "gain_X_guard_on_heavy_stun",
+    "gain_X_guard_on_stun"
+   ]
+  },
+  "SupportVanguardPlayerTwo": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [
+    "duration only"
+   ],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "gain_X_guard_on_heavy_stun",
+    "gain_X_guard_on_stun"
+   ]
+  },
+  "SupportCrystallineShardsPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "cannot_extract_impale",
+    "ice_crystal_explosion_cold_damage_can_impale",
+    "ice_crystal_explosion_impales_X_times_on_hit",
+    "impale_visuals_are_ice"
+   ]
+  },
+  "SupportSkitteringStonePlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "trigger"
+   ],
+   "structural": [],
+   "unmapped": []
+  },
+  "SupportSkitteringStonePlayerTwo": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "trigger"
+   ],
+   "structural": [],
+   "unmapped": []
+  },
+  "SupportDiallasDesirePlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "supported_active_skill_gem_level_+",
+    "supported_active_skill_gem_quality_%"
+   ]
+  },
+  "SupportKalisasCrescendoPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [
+    "duration only"
+   ],
+   "structural": [],
+   "unmapped": [
+    "apply_unaffected_by_pacifying_curses_for_x_ms_on_curse_expiry"
+   ]
+  },
+  "SupportDurabilityPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "support_number_of_additional_uses_before_expiry"
+   ]
+  },
+  "SupportXophsPyrePlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "non_skill_base_fire_damage_%_to_gain_as_chaos"
+   ]
+  },
+  "SupportEshsRadiancePlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "non_skill_base_lightning_damage_%_to_gain_as_chaos"
+   ]
+  },
+  "SupportTulsStillnessPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "non_skill_base_cold_damage_%_to_gain_as_chaos"
+   ]
+  },
+  "SupportUulNetolsEmbracePlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "chaos_damage_%_dealt_as_armour_break",
+    "non_skill_base_physical_damage_%_to_gain_as_chaos"
+   ]
+  },
+  "SupportRakiatasFlowPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "empowered_skills_treat_enemy_resistances_as_negated_on_elemental_damage_hit_%_chance"
+   ]
+  },
+  "SupportRigwaldsFerocityPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "support_rigwald_damage_+%_final_in_weapon_set_one",
+    "support_rigwald_damage_+%_final_in_weapon_set_two"
+   ]
+  },
+  "SupportUhtredExodusPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "supported_active_skill_gem_level_+_if_no_other_supports"
+   ]
+  },
+  "SupportUhtredOmenPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "supported_active_skill_gem_level_+_if_one_other_support"
+   ]
+  },
+  "SupportUhtredAuguryPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "supported_active_skill_gem_level_+_if_two_other_supports"
+   ]
+  },
+  "SupportDaressosPassionPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "support_glory_required_+%_final"
+   ]
+  },
+  "SupportAtzirisAllurePlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "curse_ignores_curse_limit",
+    "curses_reflected_to_self"
+   ]
+  },
+  "SupportAtzirisCallPlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": []
+  },
+  "SupportAtzirisCommunionPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "skill_reserves_X_life_permyriad_per_spirit_instead_of_spirit"
+   ]
+  },
+  "SupportAtzirisImpatiencePlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "lose_%_of_life_es_and_mana_when_skill_is_used",
+    "support_cooldown_reduction_cooldown_recovery_+%"
+   ]
+  },
+  "SupportTacatisIrePlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "faster_poison_%_per_current_rage"
+   ]
+  },
+  "SupportZarokhsRefrainPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "echoed_spell_area_of_effect_+%",
+    "support_spell_echo_number_of_echo_cascades"
+   ]
+  },
+  "SupportGarukhansResolvePlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "added skill type ComboStacking",
+    "added skill type HasUsageCondition"
+   ],
+   "unmapped": [
+    "attacks_roll_crits_twice",
+    "maximum_critical_strike_chance_is_%_from_support_garukhans_resolve",
+    "support_combo_finisher_required_number_of_combo_stacks"
+   ]
+  },
+  "SupportKurgalsLeashPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "gain_unholy_might_for_X_ms_on_command",
+    "minion_gain_unholy_might_for_X_ms_on_command"
+   ]
+  },
+  "SupportKulemaksDominionPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "cascadeable_offering_support_offering_casted_spell_damage_+%_final",
+    "cascadeable_spells_occur_from_offering"
+   ]
+  },
+  "SupportAmanamusTithePlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "chance_%_to_gain_abyssal_modifier_for_20_sec_on_cull"
+   ]
+  },
+  "SupportVarashtasBlessingPlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "trigger"
+   ],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": []
+  },
+  "SupportArbitersIgnitionPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "gain_archon_elemental_when_you_ignite_enemy_chance_%"
+   ]
+  },
+  "SupportArakaalisLustPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "support_debilitate_hit_damage_+%_final_max",
+    "support_debilitate_hit_damage_+%_final_per_poison_stack"
+   ]
+  },
+  "SupportDreamersKnellPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "create_mini_bell_on_expending_combo_per_X_combo_expended"
+   ]
+  },
+  "SupportTasaliosRhythmPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "gain_X_tasalios_perfection_on_perfect_timing",
+    "perfect_timing_window_ms_+%"
+   ]
+  },
+  "SupportXibaquasRendingPlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "trigger"
+   ],
+   "structural": [
+    "added skill type Area",
+    "added skill type Fire",
+    "added skill type Hit",
+    "cost or reservation multiplier"
+   ],
+   "unmapped": []
+  },
+  "SupportKhatalsRejuvenationPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "support_lineage_remnants_grant_cdr_buff_on_collection"
+   ]
+  },
+  "SupportTangmazuLineagePlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "support_tangmazu_light_radius_+%",
+    "support_tangmazu_slow_potency_+%",
+    "support_tangmazu_sprint_speed_+%"
+   ]
+  },
+  "SupportMorganasTempestPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "self_targeted_storm_skills_target_a_location_instead",
+    "storm_skills_spawn_at_initiator_location",
+    "support_approaching_storms_area_of_effect_+%_final",
+    "support_approaching_storms_movement_speed_+%_final",
+    "support_storm_base_movement_speed",
+    "support_storm_skill_limit_+"
+   ]
+  },
+  "SupportSpellslingerPlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "trigger"
+   ],
+   "structural": [],
+   "unmapped": []
+  },
+  "SupportMarkOfSiphoningPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "marked_enemies_leech_physical_attack_damage_taken_as_mana_to_you_permyriad"
+   ]
+  },
+  "SupportMarkOfSiphoningPlayerTwo": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "marked_enemies_leech_physical_attack_damage_taken_as_life_to_you_permyriad",
+    "marked_enemies_leech_physical_attack_damage_taken_as_mana_to_you_permyriad"
+   ]
+  },
+  "SupportThrillOfTheKillPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [
+    "duration only"
+   ],
+   "structural": [],
+   "unmapped": [
+    "support_thrill_of_the_kill_buff_grant_%_added_lightning_damage"
+   ]
+  },
+  "SupportThrillOfTheKillPlayerTwo": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [
+    "duration only"
+   ],
+   "structural": [],
+   "unmapped": [
+    "support_thrill_of_the_kill_buff_grant_%_added_lightning_damage"
+   ]
+  },
+  "SupportExposingCryPlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "duration only"
+   ],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": []
+  },
+  "SupportOpeningMovePlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "daze_on_hit_vs_enemies_at_full_life"
+   ]
+  },
+  "SupportExplosiveGrowthPlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "trigger"
+   ],
+   "structural": [],
+   "unmapped": []
+  },
+  "SupportExplosiveGrowthPlayerTwo": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "trigger"
+   ],
+   "structural": [],
+   "unmapped": []
+  },
+  "SupportFanTheFlamesPlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "trigger"
+   ],
+   "structural": [],
+   "unmapped": []
+  },
+  "SupportFanTheFlamesPlayerTwo": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "trigger"
+   ],
+   "structural": [],
+   "unmapped": []
+  },
+  "SupportDeadlyCurrentPlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": []
+  },
+  "SupportPoisonSporesPlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": []
+  },
+  "SupportDeadlyResolvePlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [
+    "duration only"
+   ],
+   "structural": [],
+   "unmapped": [
+    "dangerous_resolve_explosion_cooldown_ms",
+    "gain_dangerous_resolve_stack_per_X_ms_channeling",
+    "maximum_dangerous_resolve_stacks"
+   ]
+  },
+  "SupportAdvancingStormPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "self_targeted_storm_skills_target_a_location_instead",
+    "storm_skills_spawn_at_initiator_location",
+    "support_storm_base_movement_speed"
+   ]
+  },
+  "SupportEchoingCryPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [
+    "duration only",
+    "trigger"
+   ],
+   "structural": [
+    "added skill type HasUsageCondition",
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "base_warcry_echo_X_times",
+    "support_echoing_cry_area_of_effect_+%_final",
+    "support_echoing_cry_damage_+%_final",
+    "support_echoing_cry_warcry_monster_power_+%_final",
+    "warcry_echo_area_of_effect_+%_final_per_repeat"
+   ]
+  },
+  "SupportGorgePlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "gain_X_life_flask_charges_on_using_corpse",
+    "gain_X_mana_flask_charges_on_using_corpse"
+   ]
+  },
+  "SupportEmpoweredSparksPlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "trigger"
+   ],
+   "structural": [],
+   "unmapped": []
+  },
+  "SupportEmpoweredSparksPlayerTwo": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "trigger"
+   ],
+   "structural": [],
+   "unmapped": []
+  },
+  "SupportBrittleArmourPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "fully_broken_armour_and_sundered_armour_you_inflict_also_applies_to_cold_damage"
+   ]
+  },
+  "SupportRendingApexPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "final_strike_apply_X_armour_break_on_hit"
+   ]
+  },
+  "SupportPracticalMagicPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [
+    "duration only"
+   ],
+   "structural": [],
+   "unmapped": [
+    "support_stunning_magic_grant_spell_damage_+%_final_buff_on_heavy_stunning"
+   ]
+  },
+  "SupportPracticalMagicPlayerTwo": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [
+    "duration only"
+   ],
+   "structural": [],
+   "unmapped": [
+    "support_stunning_magic_grant_spell_damage_+%_final_buff_on_heavy_stunning"
+   ]
+  },
+  "SupportBlazingCriticalPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [
+    "duration only"
+   ],
+   "structural": [],
+   "unmapped": [
+    "support_blazing_crits_gain_%_fire_damage_with_attacks_on_critical_hit"
+   ]
+  },
+  "SupportConcussiveSpellsPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "spell_daze_on_critical_hit_dealing_physical_damage"
+   ]
+  },
+  "SupportEternalMarkPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "marks_avoid_consumption_when_first_activated"
+   ]
+  },
+  "SupportCatalysingElementsPlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "trigger"
+   ],
+   "structural": [],
+   "unmapped": []
+  },
+  "SupportChargedMarkPlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": []
+  },
+  "SupportMinionMeleeSplashPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "minion_melee_splash"
+   ]
+  },
+  "SupportMinionMeleeSplashPlayerTwo": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "minion_melee_splash",
+    "minion_skill_area_of_effect_+%"
+   ]
+  },
+  "SupportRunicInfusionPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "added_physical_damage_%_ward_cost",
+    "base_ward_cost_+_%_of_maximum_ward"
+   ]
+  },
+  "SupportRuneforgedBladesPlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "trigger"
+   ],
+   "structural": [
+    "added skill type ConsumesFullyBrokenArmour"
+   ],
+   "unmapped": []
+  },
+  "SupportRunicExtractionPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [
+    "duration only"
+   ],
+   "structural": [],
+   "unmapped": [
+    "base_skill_ward_cost_as_%_of_life_and_mana_cost",
+    "create_verisium_remmant_on_kill_enemy_%"
+   ]
+  },
+  "SupportFistOfKalguurPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "base_number_of_runic_aftershocks_allowed",
+    "runic_boosted_attack_damage_%_gained_as_physical",
+    "support_slam_spend_%_supported_skill_cost_as_ward_for_runic_boost"
+   ]
+  },
+  "SupportScouringFlamePlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "base_skill_ward_cost_as_%_of_life_and_mana_cost"
+   ]
+  },
+  "SupportHealingRunesPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [
+    "duration only"
+   ],
+   "structural": [],
+   "unmapped": [
+    "support_healing_runes_healing_per_ward_spent_%",
+    "support_healing_runes_maximum_ward_spent_per_pulse_%"
+   ]
+  },
+  "SupportOlrothsConvictionPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "base_ward_cost_+",
+    "support_empowers_x_additional_other_skills"
+   ]
+  },
+  "SupportOlrothsHubrisPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "added_cold_damage_%_ward_cost",
+    "added_physical_damage_%_ward_cost",
+    "base_ward_cost_+_%_of_maximum_ward"
+   ]
+  },
+  "SupportMaelstromOfBladesPlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "trigger"
+   ],
+   "structural": [],
+   "unmapped": []
+  },
+  "SupportElementalPenetrationPlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": []
+  },
+  "SupportSharpenedBladesPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [
+    "duration only"
+   ],
+   "structural": [
+    "weapon restriction"
+   ],
+   "unmapped": [
+    "sharpened_blades_gain_%_of_damage_as_physical_on_slicing",
+    "sharpened_blades_max_stacks"
+   ]
+  },
+  "SupportBloodCoatingPlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": []
+  },
+  "SupportParryArmourBreakPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "apply_X_armour_break_to_targets_when_applying_parry_with_supported_skills"
+   ]
+  },
+  "SupportOpenWoundPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "support_physical_damage_taken_while_bleeding_+%"
+   ]
+  },
+  "SupportErodingSandsPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "support_sand_disk_break_X_armour_on_hit"
+   ]
+  },
+  "SupportVampirismPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "support_vampiric_strikes_empower_after_x_ms"
+   ]
+  },
+  "SupportSandstormPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "sand_disk_non_skill_physical_damage_%_to_gain_as_lightning",
+    "supported_sand_disks_are_imbued_with_lightning"
+   ]
+  },
+  "SupportWindBladesPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "weapon restriction",
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "apply_x_wind_blade_stacks_on_hit"
+   ]
+  },
+  "SupportBladeEruptionPlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "trigger"
+   ],
+   "structural": [
+    "added skill type CreatesBuriedBlades"
+   ],
+   "unmapped": []
+  },
+  "SupportOverchannelPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "overflowing_channel_support_area_of_effect_+%",
+    "support_overflowing_channel_become_prepared_after_X_ms_of_channel_time",
+    "support_overflowing_channel_damage_+%_final"
+   ]
+  },
+  "SupportAncestralAdvantagePlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [
+    "duration only"
+   ],
+   "structural": [],
+   "unmapped": [
+    "ancestral_advantage_ancestrally_boost_next_X_attacks_on_consuming_parried",
+    "ancestral_advantage_cooldown_ms"
+   ]
+  },
+  "SupportDefensiveStancePlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [
+    "duration only"
+   ],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "gain_%_of_maximum_life_as_guard_on_entering_readied_stance",
+    "gain_X_guard_on_entering_readied_stance"
+   ]
+  },
+  "SupportAdditionalRemnantPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "chance_%_to_create_additional_remnant"
+   ]
+  },
+  "SupportAdditionalRemnantTwoPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "chance_%_to_create_additional_remnant"
+   ]
+  },
+  "SupportImpendingDoomTwoPlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "duration only",
+    "trigger"
+   ],
+   "structural": [],
+   "unmapped": []
+  },
+  "SupportImpalingBladePlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "trigger"
+   ],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": []
+  },
+  "SupportAtmosphericManaPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "support_atmospheric_mana_spells_usable_without_mana_cost_for_X_ms_on_reaching_low_mana"
+   ]
+  },
+  "SupportSpectralTwinshotPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [
+    "chain, fork or pierce",
+    "duration only"
+   ],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "skill_has_spectral_arrows",
+    "support_spectral_arrows_damage_+%_final_with_non_spectral_projectiles",
+    "support_spectral_arrows_damage_+%_final_with_spectral_projectiles",
+    "support_spectral_arrows_maximum_spectral_arrows"
+   ]
+  },
+  "SupportSpectralStaggershotPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [
+    "chain, fork or pierce",
+    "duration only"
+   ],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "skill_has_spectral_arrows",
+    "support_spectral_arrows_damage_+%_final_with_non_spectral_projectiles",
+    "support_spectral_arrows_damage_+%_final_with_spectral_projectiles",
+    "support_spectral_arrows_maximum_spectral_arrows"
+   ]
+  },
+  "SupportDurabilityTwoPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "support_number_of_additional_uses_before_expiry"
+   ]
+  },
+  "SupportDecayPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "support_decay_damage_+%_final",
+    "support_decay_decay_inflicted_+%_final"
+   ]
+  },
+  "SupportHyrrisDrawPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [
+    "chain, fork or pierce"
+   ],
+   "structural": [
+    "weapon restriction"
+   ],
+   "unmapped": [
+    "support_multiple_arrows_projectile_speed_+%_final",
+    "support_scattershot_skill_speed_+%_final",
+    "terrain_arrow_attachment_chance_reduction_+%"
+   ]
+  },
+  "SupportPinnedPlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "duration only"
+   ],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": []
+  },
+  "SupportGloryOnKillPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "gain_X_glory_when_an_enemy_is_killed"
+   ]
+  },
+  "SupportBloodRagePlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "gain_x_rage_on_hit_bleeding_enemy"
+   ]
+  },
+  "SupportWideStancePlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "support_next_skill_used_from_readied_gains_area_of_effect_+%"
+   ]
+  },
+  "SupportAdditionalMaximumStagePlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": []
+  },
+  "SupportReprievePlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "trigger"
+   ],
+   "structural": [],
+   "unmapped": []
+  },
+  "SupportEmpowerForBladesPlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": []
+  },
+  "SupportGougePlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": []
+  },
+  "SupportDismemberPlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "trigger"
+   ],
+   "structural": [],
+   "unmapped": []
+  },
+  "SupportDismemberPlayerTwo": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "trigger"
+   ],
+   "structural": [],
+   "unmapped": []
+  },
+  "SupportGrowingStormsPlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "duration only"
+   ],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": []
+  },
+  "SupportPuppetMasterPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "support_puppet_master_surpassing_chance_%_to_gain_1_puppeteer_stack_when_one_of_your_minions_is_revived"
+   ]
+  },
+  "SupportPuppetMasterTwoPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "support_puppet_master_surpassing_chance_%_to_gain_1_puppeteer_stack_when_one_of_your_minions_is_revived"
+   ]
+  },
+  "SupportJaggedGroundThreePlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "jagged_ground_enemy_damage_taken_+%"
+   ]
+  },
+  "SupportEscalatingTotemsPlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "totem"
+   ],
+   "structural": [],
+   "unmapped": []
+  },
+  "SupportFontofAngerPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "allies_in_font_of_anger_radius_non_skill_base_all_damage_%_to_gain_as_fire_with_attacks",
+    "font_of_anger_radius"
+   ]
+  },
+  "SupportInfernalEmpowermentPlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "trigger"
+   ],
+   "structural": [],
+   "unmapped": []
+  },
+  "SupportQuenchPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [
+    "duration only"
+   ],
+   "structural": [
+    "added skill type CreatesGroundEffect"
+   ],
+   "unmapped": [
+    "support_buried_blade_%_damage_to_gain_as_cold_when_consuming_frenzy_charges_for_chilled_ground",
+    "support_consume_X_frenzy_charge_to_create_chilled_ground_around_buried_blades"
+   ]
+  },
+  "SupportGalvanisingBladesPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "buried_blade_damage_font_radius",
+    "support_buried_blade_fountain_melee_weapon_damage_+%_final"
+   ]
+  },
+  "SupportGalvanisingBladesPlayerTwo": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "buried_blade_damage_font_radius",
+    "support_buried_blade_fountain_melee_weapon_damage_+%_final"
+   ]
+  },
+  "SupportSurpriseAttackPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "support_surprise_attack_ambushing_critical_strike_chance_+%_final",
+    "support_surprise_attack_ambushing_critical_strike_multiplier_+%_final"
+   ]
+  },
+  "SupportImpalingBladePlayerTwo": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "trigger"
+   ],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": []
+  },
+  "SupportImpalingBladePlayerThree": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "trigger"
+   ],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": []
+  },
+  "SupportOpenWoundPlayerTwo": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "support_physical_damage_taken_while_bleeding_+%"
+   ]
+  },
+  "SupportSplinteringIcePlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "support_frozen_fragments_create_ice_fragment_every_X_life_lost"
+   ]
+  },
+  "SupportProlongedElectrocutionPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [
+    "duration only"
+   ],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "jolt_lightning_damage_taken_+%_per_stack",
+    "targets_electrocuted_by_you_gain_1_jolt_per_second"
+   ]
+  },
+  "SupportLunarBombardmentPlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "trigger"
+   ],
+   "structural": [],
+   "unmapped": []
+  },
+  "SupportViridisFangPlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "trigger"
+   ],
+   "structural": [],
+   "unmapped": []
+  },
+  "SupportPlannedFusePlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [
+    "mine or trap"
+   ],
+   "structural": [
+    "added skill type Limit"
+   ],
+   "unmapped": [
+    "base_grenade_limit"
+   ]
+  },
+  "SupportVolatileShadesPlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "trigger"
+   ],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": []
+  },
+  "SupportBeguilingShadesPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "support_sacrificial_shades_detection_immunity_ms"
+   ]
+  },
+  "SupportResilientShadesPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "support_shade_maximum_life_+%_final"
+   ]
+  },
+  "SupportResilientShadesPlayerTwo": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "support_shade_all_elemental_resistance_%",
+    "support_shade_maximum_life_+%_final"
+   ]
+  },
+  "SupportDeatheaterPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "support_deatheater_consume_up_to_X_corpses_on_entering_stealth",
+    "support_deatheater_corpse_search_radius",
+    "support_deatheater_recover_%_maximum_life_per_corpse",
+    "support_deatheater_recover_%_maximum_mana_per_corpse"
+   ]
+  },
+  "SupportExcisionPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "extract_up_to_X_additional_impale_stacks_on_hit"
+   ]
+  },
+  "SupportConcealPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "support_enter_shadow_gain_darkness_on_entering_stealth"
+   ]
+  },
+  "SupportSevirasMalicePlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "added skill type SkillConsumesFreeze"
+   ],
+   "unmapped": [
+    "consume_freeze_on_hit_to_inflict_corrupted_blood_%_damage_dealt",
+    "hits_cannot_consume_corrupted_blood"
+   ]
+  },
+  "SupportOverchargeTwoPlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": []
+  },
+  "SupportNgamahusFirePlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "spells_consume_x_endurance_charges_to_become_ancestrally_boosted"
+   ]
+  },
+  "SupportAncestralInfernoPlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "duration only"
+   ],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": []
+  },
+  "SupportBloodNovaPlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "trigger"
+   ],
+   "structural": [],
+   "unmapped": []
+  },
+  "SupportBreakingPinPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "pinned_enemies_take_X_armour_break_when_hit"
+   ]
+  },
+  "SupportSittingDuckPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "pinned_enemies_have_physical_damage_taken_+%"
+   ]
+  },
+  "SupportViridisLeadPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "minion_critical_strike_chance_+%_per_recent_attack_crit_cap",
+    "minion_critical_strike_chance_+%_per_recent_attack_crit_up_to_cap",
+    "minion_critical_strike_multiplier_+_per_recent_attack_crit_cap",
+    "minion_critical_strike_multiplier_+_per_recent_attack_crit_up_to_cap"
+   ]
+  },
+  "SupportBoneSpirePlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [
+    "trigger"
+   ],
+   "structural": [],
+   "unmapped": [
+    "cannot_pin"
+   ]
+  },
+  "SupportExplosiveRetreatPlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "trigger"
+   ],
+   "structural": [],
+   "unmapped": []
+  },
+  "SupportSevirasWrathPlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "trigger"
+   ],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": []
+  },
+  "SupportDeathsFuryPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "support_deaths_fury_gain_x%_of_darkness_consumed_as_rage"
+   ]
+  },
+  "SupportSoleraisSpitePlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "trigger"
+   ],
+   "structural": [
+    "added skill type SkillConsumesIgnite"
+   ],
+   "unmapped": []
+  },
+  "SupportDarkTorturePlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "skill_count_as_consuming_darkness_amount_+%_final",
+    "support_dark_torture_darkness_cost"
+   ]
+  },
+  "SupportStunforgedPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "added skill type AffectedByCooldownRate"
+   ],
+   "unmapped": [
+    "support_stunforged_forged_in_flame_base_gain_cooldown_ms",
+    "support_stunforged_gain_X_forged_in_flame_on_striking_anvil_enemy",
+    "support_stunforged_gain_X_forged_in_flame_on_striking_rare_anvil_enemy",
+    "support_stunforged_gain_X_forged_in_flame_on_striking_unique_anvil_enemy"
+   ]
+  },
+  "SupportCalculatedTrapsPlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "mine or trap",
+    "trigger"
+   ],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": []
+  },
+  "SupportMultiTrapPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [
+    "mine or trap"
+   ],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "support_clustertrap_damage_+%_final"
+   ]
+  },
+  "SupportSevirasHungerPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "gain_corrupted_blood_%_maximum_life_on_hit",
+    "your_strikes_are_vampirically_boosted"
+   ]
+  },
+  "SupportFrenzyOnDismemberPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "added skill type GeneratesCharges",
+    "weapon restriction"
+   ],
+   "unmapped": [
+    "support_gain_X_frenzy_charges_on_dismembering_killing_blow"
+   ]
+  },
+  "SupportChainReactionPlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "chain, fork or pierce",
+    "trigger"
+   ],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": []
+  },
+  "SupportCloudOfVipersPlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": []
+  },
+  "SupportWeaverTrapPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "base_cooldown_speed_+%"
+   ]
+  },
+  "SupportSkitterbotsPlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "mine or trap"
+   ],
+   "structural": [],
+   "unmapped": []
+  },
+  "SupportSandCoatedPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "apply_coated_in_sand_on_killing_a_blinded_enemy",
+    "cannot_inflict_blind"
+   ]
+  },
+  "PlayerSupportqwe_NEW_ENTRIES_GO_ABOVE_ME": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": []
+  },
+  "SupportHandOfChayulaRogueExileWitch2": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [
+    "duration only",
+    "trigger"
+   ],
+   "structural": [],
+   "unmapped": [
+    "mark_effect_+%"
+   ]
+  },
+  "SummonMercenaryCompanionSupportPlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": []
+  },
+  "SupportFrostfirePlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "added skill type SkillConsumesFreeze"
+   ],
+   "unmapped": [
+    "consume_all_freeze_on_ignite",
+    "ignite_effect_+%_final_against_frozen_enemies",
+    "support_frostfire_ignite_effect_+%_final_per_freeze_consumption"
+   ]
+  },
+  "SupportStormfirePlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": []
+  },
+  "SupportIncreaseLimitPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [
+    "duration only"
+   ],
+   "structural": [],
+   "unmapped": [
+    "base_limit_+"
+   ]
+  },
+  "SupportIncreaseLimitPlayerTwo": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [
+    "duration only"
+   ],
+   "structural": [],
+   "unmapped": [
+    "base_limit_+"
+   ]
+  },
+  "SupportIncreaseLimitPlayerThree": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "randomly_curse_self_on_skill_use",
+    "skill_has_double_limit"
+   ]
+  },
+  "SupportElectrocutePlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "base_lightning_damage_can_electrocute"
+   ]
+  },
+  "SupportEonyrsThunderPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [
+    "trigger"
+   ],
+   "structural": [],
+   "unmapped": [
+    "base_lightning_damage_can_electrocute"
+   ]
+  },
+  "SupportEnergyBarrierPlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "trigger"
+   ],
+   "structural": [],
+   "unmapped": []
+  },
+  "SupportKnockbackWavePlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "support_knockback_wave_on_stunned"
+   ]
+  },
+  "SupportBitingFrostPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "added skill type SkillConsumesFreeze",
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "support_active_skill_consume_enemy_freeze_to_gain_damage_+%_final"
+   ]
+  },
+  "SupportBitingFrostPlayerTwo": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "added skill type SkillConsumesFreeze",
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "support_active_skill_consume_enemy_freeze_to_apply_chill",
+    "support_active_skill_consume_enemy_freeze_to_gain_damage_+%_final"
+   ]
+  },
+  "SupportStunPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "support_overpower_hit_damage_stun_multiplier_+%_final"
+   ]
+  },
+  "SupportStunPlayerTwo": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "support_overpower_hit_damage_stun_multiplier_+%_final"
+   ]
+  },
+  "SupportStunPlayerThree": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "support_overpower_damage_+%_final",
+    "support_overpower_hit_damage_stun_multiplier_+%_final"
+   ]
+  },
+  "SupportMobilityPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "support_mobility_damage_+%_final",
+    "support_mobility_movement_speed_penalty_+%_final_while_performing_action"
+   ]
+  },
+  "SupportBountyPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "gain_X_flask_and_charm_charges_after_4_seconds_after_on_kill",
+    "gain_X_flask_and_charm_charges_on_kill"
+   ]
+  },
+  "SupportBountyPlayerTwo": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "support_charm_charges_gained_+%_final_from_killing_blow",
+    "support_life_flask_charges_gained_+%_final_from_killing_blow",
+    "support_mana_flask_charges_gained_+%_final_from_killing_blow"
+   ]
+  },
+  "SupportManaFlaskPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "support_mana_flask_charges_gained_+%_final_from_killing_blow"
+   ]
+  },
+  "SupportLifeFlaskPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "support_life_flask_charges_gained_+%_final_from_killing_blow"
+   ]
+  },
+  "SupportEnduranceChargeOnArmourBreak": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "added skill type GeneratesCharges"
+   ],
+   "unmapped": [
+    "surpassing_chance_%_to_gain_endurance_charge_per_monster_power_on_full_armour_break"
+   ]
+  },
+  "SupportCurseEffectPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "curse_effect_+%"
+   ]
+  },
+  "SupportCorpseConservationPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "base_chance_to_not_consume_corpse_%"
+   ]
+  },
+  "SupportDecayingHexPlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "trigger"
+   ],
+   "structural": [
+    "added skill type Chaos",
+    "added skill type AppliesDecay",
+    "cost or reservation multiplier"
+   ],
+   "unmapped": []
+  },
+  "SupportWastingHexPlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "trigger"
+   ],
+   "structural": [
+    "added skill type Chaos",
+    "added skill type AppliesDecay",
+    "cost or reservation multiplier"
+   ],
+   "unmapped": []
+  },
+  "SupportMetaCastOnMinionDeathPlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "trigger"
+   ],
+   "structural": [],
+   "unmapped": []
+  },
+  "SupportCrescendoPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "repeat_last_step_of_combo_attack"
+   ]
+  },
+  "SupportCrescendoPlayerTwo": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "repeat_last_step_of_combo_attack",
+    "support_crescendo_non_final_strike_attack_speed_+%"
+   ]
+  },
+  "SupportCrescendoPlayerThree": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "final_strike_is_ancestrally_boosted"
+   ]
+  },
+  "SupportFireExposurePlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": []
+  },
+  "SupportLightningExposurePlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": []
+  },
+  "SupportColdExposurePlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": []
+  },
+  "SupportDeadlyPoisonPlayer": {
+   "modeled": true,
+   "stat_reachable": true,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": []
+  },
+  "SupportDeadlyPoisonPlayerTwo": {
+   "modeled": true,
+   "stat_reachable": true,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": []
+  },
+  "SupportDeepCutsPlayer": {
+   "modeled": true,
+   "stat_reachable": true,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": []
+  },
+  "SupportDeepCutsPlayerTwo": {
+   "modeled": true,
+   "stat_reachable": true,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": []
+  },
+  "SupportCorruptingCryPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [
+    "trigger"
+   ],
+   "structural": [
+    "added skill type DamageOverTime"
+   ],
+   "unmapped": [
+    "support_corrupting_cry_area_of_effect_+%_final"
+   ]
+  },
+  "SupportCorruptingCryPlayerTwo": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "trigger"
+   ],
+   "structural": [
+    "added skill type DamageOverTime"
+   ],
+   "unmapped": []
+  },
+  "SupportCorruptingCryPlayerThree": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "trigger"
+   ],
+   "structural": [
+    "added skill type DamageOverTime"
+   ],
+   "unmapped": []
+  },
+  "SupportWindowOfOpportunityPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "perfect_timing_window_ms_+%",
+    "support_window_of_opportunity_perfect_timing_damage_+%_final"
+   ]
+  },
+  "SupportWindowOfOpportunityPlayerTwo": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "perfect_timing_window_ms_+%",
+    "support_window_of_opportunity_perfect_timing_damage_+%_final"
+   ]
+  },
+  "SupportFireMasteryPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "supported_fire_skill_gem_level_+"
+   ]
+  },
+  "SupportColdMasteryPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "supported_cold_skill_gem_level_+"
+   ]
+  },
+  "SupportLightningMasteryPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "supported_lightning_skill_gem_level_+"
+   ]
+  },
+  "SupportChaosMasteryPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "supported_chaos_skill_gem_level_+"
+   ]
+  },
+  "SupportPhysicalMasteryPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "supported_physical_skill_gem_level_+"
+   ]
+  },
+  "SupportMinionMasteryPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "supported_minion_skill_gem_level_+"
+   ]
+  },
+  "SupportHollowFormPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [
+    "trigger"
+   ],
+   "structural": [
+    "added skill type UsedByClone",
+    "added skill type UsedByProxy"
+   ],
+   "unmapped": [
+    "cannot_consume_power_frenzy_endurance_charges",
+    "is_mantra_illusion_skill"
+   ]
+  },
+  "SupportMetaRangedAttackOnIgnitePlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "trigger"
+   ],
+   "structural": [],
+   "unmapped": []
+  },
+  "SupportMetaRangedAttackOnShockPlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "trigger"
+   ],
+   "structural": [],
+   "unmapped": []
+  },
+  "SupportMetaRangedAttackOnFreezePlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "trigger"
+   ],
+   "structural": [],
+   "unmapped": []
+  },
+  "SupportMetaArcaneArcheryPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [
+    "trigger"
+   ],
+   "structural": [],
+   "unmapped": [
+    "support_arcane_archery_damage_+%_final"
+   ]
+  },
+  "SupportMetaDeadeyeMarksPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [
+    "trigger"
+   ],
+   "structural": [],
+   "unmapped": [
+    "your_marks_spread_to_a_nearby_enemies_on_consume_%_chance"
+   ]
+  },
+  "SupportMetaCastOnCharmUsePlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "trigger"
+   ],
+   "structural": [],
+   "unmapped": []
+  },
+  "SupportMirageArcherRogueExileHuntress2": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [
+    "trigger"
+   ],
+   "structural": [
+    "added skill type UsedByClone",
+    "added skill type UsedByProxy",
+    "weapon restriction"
+   ],
+   "unmapped": [
+    "cannot_consume_power_frenzy_endurance_charges",
+    "minion_treats_windstorms_as_owned_by_owner",
+    "support_lingering_mirage_damage_+%_final"
+   ]
+  },
+  "SupportMetaCastLightningSpellOnHitPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [
+    "trigger"
+   ],
+   "structural": [],
+   "unmapped": [
+    "no_cost"
+   ]
+  },
+  "SupportMetaCastFireSpellOnHitPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [
+    "trigger"
+   ],
+   "structural": [],
+   "unmapped": [
+    "no_cost"
+   ]
+  },
+  "SupportHayoxisBindingPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [
+    "trigger"
+   ],
+   "structural": [
+    "added skill type Limit"
+   ],
+   "unmapped": [
+    "curse_apply_as_curse_zone",
+    "maximum_curse_zones_allowed"
+   ]
+  },
+  "SupportZerphisLegacyPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "added skill type CanGainGlory"
+   ],
+   "unmapped": [
+    "active_skill_generates_%_of_life_spent_as_glory",
+    "active_skill_requires_X_glory",
+    "support_zerphis_legacy_area_of_effect_+%",
+    "support_zerphis_legacy_damage_+%_final"
+   ]
+  },
+  "SupportMeginordsPridePlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "added skill type CanGainGlory"
+   ],
+   "unmapped": [
+    "active_skill_generates_mp_%_glory_per_attack_hit",
+    "active_skill_requires_X_glory",
+    "support_hits_inflict_sundered_armour_on_hit",
+    "support_meginord_damage_+%_final"
+   ]
+  },
+  "SupportHelbrymsHidePlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [
+    "duration only"
+   ],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "support_hide_of_helbrym_gain_guard_from_%_of_damage_taken",
+    "support_hide_of_helbrym_gain_rage_from_%_of_damage_taken"
+   ]
+  },
+  "SupportControlledHazardPlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "trigger"
+   ],
+   "structural": [],
+   "unmapped": []
+  },
+  "SupportNovaProjectilesTwoPlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "chain, fork or pierce"
+   ],
+   "structural": [],
+   "unmapped": []
+  },
+  "SupportHerDeclarationPlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "duration only"
+   ],
+   "structural": [],
+   "unmapped": []
+  },
+  "SupportPrototypeSeventeenPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "lose_%_of_maximum_rage_on_dealing_critical_strike"
+   ]
+  },
+  "SupportSeraphsHeartPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "support_seraphs_heart_enemy_hits_%_chance_to_treat_all_resistances_as_90%"
+   ]
+  },
+  "SupportArbitersCallingPlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": []
+  },
+  "SupportUhtredsRitePlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [
+    "duration only"
+   ],
+   "structural": [
+    "added skill type Buff"
+   ],
+   "unmapped": [
+    "base_mana_cost_efficiency_+%_if_used_mana_flask_in_past_8_seconds",
+    "support_uhtreds_chalice_damage_+%_final_if_used_life_flask_in_past_8_seconds"
+   ]
+  },
+  "SupportWendigosAuthorityPlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": []
+  },
+  "SupportTrickstersShardPlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "totem",
+    "trigger"
+   ],
+   "structural": [],
+   "unmapped": []
+  },
+  "ArbitersReachWardPlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "duration only"
+   ],
+   "structural": [],
+   "unmapped": []
+  },
+  "SupportTangMazusThuriblePlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "companion_deflection_rating_+_per_10_summoner_deflection_rating",
+    "companion_evasion_rating_+_per_10_summoner_evasion_rating",
+    "companion_tangmazu_thurible_visual_effect",
+    "companions_are_gigantic"
+   ]
+  },
+  "SupportWendigosPareidoliaPlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": []
+  },
+  "SupportEshsProwess": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "lightning_damage_roll_always_min_or_max",
+    "supported_lightning_skill_gem_level_+"
+   ]
+  },
+  "SupportBreachlordsRift": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "fully_broken_armour_and_sundered_armour_you_inflict_also_applies_to_cold_and_lightning_damage"
+   ]
+  },
+  "SupportBreachlordsAmalgam": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "chain, fork or pierce"
+   ],
+   "structural": [],
+   "unmapped": []
+  },
+  "SupportVruunsAftermath": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [
+    "mine or trap"
+   ],
+   "structural": [],
+   "unmapped": [
+    "support_warcries_empower_x_additional_per_5_total_ice_crystals_or_fragments_destroyed",
+    "support_warcries_explode_ice_crystals"
+   ]
+  },
+  "SupportVruunsInevitability": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "added skill type ComboStacking",
+    "added skill type HasUsageCondition"
+   ],
+   "unmapped": [
+    "area_of_effect_+%_per_combo_stack",
+    "skill_maximum_number_of_combo_stacks"
+   ]
+  },
+  "SupportUhtredsConstellation": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "added_cooldown_count_if_not_instant",
+    "base_cooldown_speed_+%_final",
+    "support_uhtred_damage_+%_final_per_different_cooldown_skill_in_last_8_seconds"
+   ]
+  },
+  "SupportMedvedsFelling": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "support_medveds_felling_gain_x%_of_maximum_rage_on_melee_hit",
+    "support_medveds_felling_lose_x%_of_life_per_5_rage_on_skill_use"
+   ]
+  },
+  "SupportVoranasSiege": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "base_skill_area_of_effect_+%",
+    "support_voranas_siege_hit_damage_+%_final_vs_isolated_enemies"
+   ]
+  },
+  "SupportVoranasTouch": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": []
+  },
+  "SupportStyrnsMountain": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "knights_legacy_non_active_blocking_melee_skill_damage_+%_final_to_grant_if_active_blocked_with_supported_skills_recently",
+    "support_knights_legacy_heavy_stun_threshold_+%_final_while_performing_action"
+   ]
+  },
+  "SupportStyrnsFerocity": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "crushed_target_%_physical_damage_taken_as_armour_break",
+    "support_knights_ferocity_crush_on_hit_ms"
+   ]
+  },
+  "SupportKnightsAnthem": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": []
+  },
+  "SupportCathasBrilliance": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": [
+    "infernal_legion_minion_burning_effect_radius",
+    "minion_cathas_brilliance_blind_aura_radius",
+    "support_minions_ignite_for_%_max_life"
+   ]
+  },
+  "SupportMorrigansInsight": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [
+    "trigger"
+   ],
+   "structural": [
+    "added skill type SkillConsumesFreeze"
+   ],
+   "unmapped": [
+    "support_morrigans_refuge_damage_+%_final_vs_frozen_enemies"
+   ]
+  },
+  "SupportMhachasGuidance": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [
+    "totem"
+   ],
+   "structural": [],
+   "unmapped": [
+    "support_mhachas_guidance_maximum_life_+%_final"
+   ]
+  },
+  "SupportGreybeardsFuse": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": []
+  },
+  "SupportTulsAvalanche": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [
+    "added skill type HasSeals"
+   ],
+   "unmapped": [
+    "base_maximum_seals_for_skill",
+    "base_skill_is_sealed_skill",
+    "skill_echoes_per_seal_broken",
+    "skill_gain_seal_every_x_hits_blocked"
+   ]
+  },
+  "SupportManaforgedInvocationPlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "trigger"
+   ],
+   "structural": [],
+   "unmapped": []
+  },
+  "SquireCompanionSupport": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [
+    "trigger"
+   ],
+   "structural": [
+    "weapon restriction"
+   ],
+   "unmapped": [
+    "disable_all_skill_indicators",
+    "used_by_squire"
+   ]
+  },
+  "SupportOverpoweringFuryPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [
+    "duration only"
+   ],
+   "structural": [],
+   "unmapped": [
+    "support_fury_buff_grant_%_added_physical_damage",
+    "support_fury_hit_damage_stun_multiplier_+%_final"
+   ]
+  },
+  "SupportLundarasGalePlayer": {
+   "modeled": false,
+   "stat_reachable": true,
+   "mechanics": [
+    "duration only"
+   ],
+   "structural": [
+    "cost or reservation multiplier"
+   ],
+   "unmapped": []
+  },
+  "SupportGroundingRodPlayer": {
+   "modeled": false,
+   "stat_reachable": false,
+   "mechanics": [],
+   "structural": [],
+   "unmapped": [
+    "grounding_rod_create_rod_on_electrocuting_enemy"
+   ]
+  }
+ }
+}

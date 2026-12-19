@@ -710,11 +710,48 @@ def _used(entry):
     return names | set(entry["required"])
 
 
+def is_v3(entry):
+    """A v3 entry: its mods carry their own name, kind, types, tags and requires (the id grammar), not a `_STATS` stat."""
+    ms = entry.get("mods")
+    return isinstance(ms, list) and bool(ms) and all(isinstance(m, dict) and "name" in m for m in ms)
+
+
+def v3_rows(key, entry):
+    """Modifier rows (the shape of `combat.modifiers` rows, source `support:<effect id>`) of a v3 entry. Damage rows are
+    split per type name (Damage, ElementalDamage or <Type>Damage); added damage becomes <Type>Min and <Type>Max BASE rows;
+    `requires` are the id words with spaces (not the game's wording). A row's scope tags and conditions are the character
+    model's to judge (`modifiers.bucket`)."""
+    eid = key[0]
+    out = []
+    for m in entry["mods"]:
+        base = {"source": f"support:{eid}", "stat": m["stat"], "kind": m["kind"], "value": m["value"],
+                "keywords_required": (), "requires": tuple(r.replace("_", " ") for r in m["requires"]),
+                "tags_required": tuple(sorted(m["tags"]))}
+        types = tuple(m["types"]) if m["types"] else None
+        if m["name"] == "Damage":
+            if types is None:
+                out.append({**base, "name": "Damage", "damage_types": None})
+            elif set(types) == set(_ELEMENTAL):
+                out.append({**base, "name": "ElementalDamage", "damage_types": _ELEMENTAL})
+            else:
+                out += [{**base, "name": t.capitalize() + "Damage", "damage_types": (t,)} for t in types]
+        elif m["name"] == "AddedDamage":
+            end = "Min" if m["part"] == "minimum" else "Max"
+            out += [{**base, "name": t.capitalize() + end, "damage_types": (t,)} for t in types]
+        else:
+            out.append({**base, "name": m["name"], "damage_types": types})
+    return out
+
+
 def _mods(key, entry, tags, scope=None):
     """Check an index entry against this module's tables and return (kind, types, value) rows."""
     eid = entry.get("effect_id")
     if (eid, entry.get("level")) != key:
         raise ValueError(f"malformed index entry for {key}")
+    if is_v3(entry):  # typed-hit/8: the rows go through the character model (`v3_rows`); only the skill match is checked here
+        if not _matches(entry.get("allowed"), entry.get("excluded"), tags, str(key)):
+            raise ValueError(f"{eid} does not support this skill")
+        return []
     if "mods" not in entry:
         if eid not in _SPECS or entry.get("stat_id") != _SPECS[eid][1]:
             raise ValueError(f"malformed index entry for {key}")
@@ -743,6 +780,8 @@ def _mods(key, entry, tags, scope=None):
 
 def _requires(entry, eid):
     """Required tags of each row of an index entry, in row order."""
+    if is_v3(entry):
+        return [set(m["tags"]) for m in entry["mods"]]
     if "mods" not in entry:
         return [set(_SPECS[eid][0])]
     return [set(_STATS[m["stat"]][2]) for m in entry["mods"]]

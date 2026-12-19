@@ -6,6 +6,7 @@ from fractions import Fraction
 from ..domain.identity import content_hash
 from ..catalog import class_base as class_catalog, client_constants, gear as gear_catalog, passives as passives_catalog, skill_conversions
 from ..catalog.implicits import weapon_ranges
+from ..catalog.hit_supports import is_v3, v3_rows
 from ..catalog.stat_sets import DAMAGE_STATS, STATUSES
 from .encounter import Action, Result
 from .mitigation import Enemy
@@ -37,6 +38,9 @@ class HitRequest:
     conditions: frozenset = frozenset()
     # typed-hit/7: {counted wording: n} for rows that count something ("per Frenzy Charge"): value x n.
     counts: dict = field(default_factory=dict)
+    # Campaign rewards taken ("all", a collection of reward ids, or None for none): their attribute rows (Dex) join the
+    # base accuracy of a `character` hit, as `class_base.character` does. Default None keeps every earlier result.
+    rewards: object = None
 
 
 @dataclass(frozen=True)
@@ -75,8 +79,8 @@ _SIMPLE = frozenset({
 # The player critical damage bonus is Character.ot base_critical_hit_damage_bonus, from the client constants.
 
 
-_V5 = ("typed-hit/5", "typed-hit/6")
-_V6 = ("typed-hit/6",)
+_V5 = ("typed-hit/5", "typed-hit/6", "typed-hit/8")
+_V6 = ("typed-hit/6", "typed-hit/8")
 
 
 def _two_slots(requirements):
@@ -221,10 +225,11 @@ class DamageReplay:
         if self._sets:
             self._parts = self._load_parts(damage.get("parts"))
         if self._crit:
-            if damage.get("supports_catalog") not in ("v1", "v2"):
+            if damage.get("supports_catalog") not in ("v1", "v2", "v3"):
                 raise ValueError("unknown support catalog")
             self._crits = self._load_crit(damage.get("crit"))
         self._v4 = False
+        self._v3 = self._crit and damage.get("supports_catalog") == "v3"
         if passives is not None or gear is not None:
             # A snapshot that is not supplied contributes no modifiers.
             self._passives = passives_catalog.load(*passives) if passives is not None else {}
@@ -245,6 +250,12 @@ class DamageReplay:
                     self._rule = "typed-hit/6"
                     self._two_slots = _two_slots(damage["requirements"])
                 self._weapon_rows = list(damage["weapons"])
+        if self._v3:
+            # Support catalog v3 (typed-hit/8): /6 plus supports read by the stat id grammar, their rows going through the
+            # character model, so supplied conditions and counts apply to them too.
+            if self._rule != "typed-hit/6":
+                raise ValueError("support catalog v3 needs typed-hit/6 snapshots (typed-hit/8)")
+            self._rule = "typed-hit/8"
         self._class = None
         if class_base is not None:
             if self._rule not in _V5:
@@ -281,9 +292,21 @@ class DamageReplay:
             if set(self._mods) != {_number(i) for w in self._weapons.values() for i in w["implicit_rows"]}:
                 raise ValueError("implicit sources mismatch")
 
+    @property
+    def rule(self):
+        """The rule of the engine's snapshots (typed-hit/7 is chosen per run, by the request)."""
+        return self._rule
+
+    @property
+    def inputs(self):
+        """The loaded indexes a whole-build score reads next to the hit: (class index, passives, gear, constants,
+        weapon rows). Any of the first three is None when the engine was built without it."""
+        return (self._class, getattr(self, "_passives", None), getattr(self, "_gear", None), self._rules,
+                list(getattr(self, "_weapon_rows", ())))
+
     def weapon_flags(self, weapon, attack):
         """typed-hit/6: the flag names of the worn weapon for an attack, an empty set for a spell. None before /6."""
-        if self._rule != "typed-hit/6":
+        if self._rule not in _V6:
             return None
         if not attack or weapon is None:
             return frozenset()
@@ -326,6 +349,11 @@ class DamageReplay:
                     raise ValueError("invalid crit row")
         return crits
 
+    def _reward_attributes(self, req):
+        """The attribute rows of the campaign rewards a request takes (none for rewards=None)."""
+        taken, _ = class_catalog.reward_rows(self._class, req.rewards)
+        return [r for r in taken if r["name"] in class_catalog.ATTRIBUTES]
+
     def _crit_input(self, req, attack, weapon, mods=None, weapon_crit=None, rows=()):
         """Hit and base crit chance for one request. Attacks need an accuracy, spells always hit.
 
@@ -337,7 +365,8 @@ class DamageReplay:
             if req.accuracy is not None:
                 final = req.accuracy if mods is None else mods.accuracy(req.accuracy)
             elif req.character is not None:
-                final = mods.accuracy_pob(class_catalog.accuracy(self._class, *req.character, rows))
+                final = mods.accuracy_pob(class_catalog.accuracy(
+                    self._class, *req.character, list(rows) + self._reward_attributes(req)))
             else:
                 raise ValueError("accuracy required")
             hit = hit_chance(final, evasion)
@@ -382,6 +411,9 @@ class DamageReplay:
                     or not isinstance(req.character[0], str)):
                 raise ValueError("character must be (class name, level)")
             class_catalog.accuracy(self._class, *req.character)  # unknown class or level refuses here
+            self._reward_attributes(req)  # unknown or conflicting reward ids refuse here
+        elif req.rewards is not None:
+            raise ValueError("rewards need a character")
         modifiers.check_inputs(req.conditions, req.counts)
         if (req.conditions or req.counts) and self._rule not in _V6:
             raise ValueError("conditions need typed-hit/6 snapshots (typed-hit/7)")
@@ -459,6 +491,12 @@ class DamageReplay:
             lo, hi = _spell_range(spell)
             weapon_us = 0
         details = before = None
+        support_rows = []
+        if self._v3:
+            for key in req.supports:
+                entry = self._supports.get(key)
+                if entry is not None and is_v3(entry):
+                    support_rows += v3_rows(key, entry)
         if self._typed:
             key = req.skill, req.level
             meta = self._meta[key]
@@ -474,7 +512,7 @@ class DamageReplay:
                     raw = modifiers.local_ranges(raw, block or modifiers.NO_LOCAL)
                 if local:
                     weapon_crit = modifiers.local_crit(weapon["crit_raw"], block)
-                mods = modifiers.bucket(char.rows, scope if scope is not None else self._tags[req.skill], attack,
+                mods = modifiers.bucket(char.rows + support_rows, scope if scope is not None else self._tags[req.skill], attack,
                                         modifiers.local_accuracy_row(block) if local else (),
                                         tuple(char.local), self.weapon_flags(weapon, attack), req.conditions, req.counts)
                 skipped = [] if local or block is None else [
@@ -510,7 +548,8 @@ class DamageReplay:
             crit = self._crit_input(req, attack, weapon, mods, weapon_crit, char.rows if char else ()) if self._crit else None
             if req.character is not None:
                 character["base"] = (("class", req.character[0]), ("level", req.character[1]),
-                                     ("accuracy", class_catalog.accuracy(self._class, *req.character, char.rows)),
+                                     ("accuracy", class_catalog.accuracy(
+                                         self._class, *req.character, list(char.rows) + self._reward_attributes(req))),
                                      ("incomplete", class_catalog.incomplete(char.refused, char.partial)))
             details = resolve_hit(req, ranges, self._tags[req.skill], self._supports, meta,
                                   weapon["implicit_rows"] if attack else (), crit,

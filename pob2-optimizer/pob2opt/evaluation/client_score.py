@@ -1,0 +1,275 @@
+"""Whole-build score from client data: expected damage per second, survival against an enemy hit, coverage.
+
+A build is a class, a level, allocated nodes, worn items, a skill with its level and supports, campaign rewards and the
+conditions and counts that hold. `ClientScorer.score(build, enemy)` runs the connected hit (typed-hit/7 rows, expected
+hit with hit chance and crit), the timed action rate, `defences()` and `incoming.survival()` on one set of client
+snapshots. Path of Building is not read. See docs/specs/client-score.md.
+
+Coverage is applied / (applied + unapplied + refused + partial unread), counted once per modifier row or stat id over
+both consumers (the hit and the defences). A build below the scorer's threshold is not ranked: `Score.ranked` is False and
+`to_candidate` marks it unsupported for `chayula.frontier`. Everything is deterministic and carries the snapshot hashes.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from fractions import Fraction
+
+from ..catalog import armour_bases, class_base, client_constants, monster_stats
+from ..catalog.passives import DEFENCE_NAMES
+from ..combat import incoming
+from ..combat.damage_replay import DamageReplay, HitRequest
+from ..combat.defences import defences
+from ..combat.encounter import Actor, Target
+from ..combat.enemy_presets import EnemyPreset
+from ..combat.mitigation import Enemy
+from ..domain.identity import content_hash
+
+RULE = "client-score/1"
+THRESHOLD = Fraction(9, 10)  # declared default: a build below it is refused from ranking
+MANA = 100_000  # the replay's actor has unlimited mana for a single skill: payment is not scored
+WINDOW_US = 120_000_000
+PIN_KEYS = ("cost", "timing", "profile", "damage", "passives", "gear", "conversions", "constants", "class_base",
+            "armour", "monsters")
+_RESIST = {"Fire": "fire", "Cold": "cold", "Lightning": "lightning", "Chaos": "chaos"}
+
+
+@dataclass(frozen=True)
+class Build:
+    """class_name, level, skill (client effect id) and skill_level are required. nodes: graph ids; items: worn items as
+    `catalog.gear.item_modifiers` takes them (slot, base_id, mods, quality); supports: ((effect id, level), ...);
+    rewards: "all" (the client preset), None or reward ids; conditions, counts: as `HitRequest`."""
+
+    class_name: str
+    level: int
+    skill: str
+    skill_level: int
+    nodes: tuple = ()
+    items: tuple = ()
+    supports: tuple = ()
+    rewards: object = "all"
+    conditions: frozenset = frozenset()
+    counts: dict = field(default_factory=dict)
+    part: int = 1
+    resistance_penalty: int = -60
+
+
+@dataclass(frozen=True)
+class EnemyProfile:
+    """The enemy a build is scored against: the hit side (`Enemy`: armour, evasion, resistances), the enemy's hit on the
+    player and the survival window in seconds. All explicit; `profile()` builds one from a client preset."""
+
+    name: str
+    enemy: Enemy
+    hit: incoming.Hit
+    window_s: float = 10.0
+
+
+def profile(preset: EnemyPreset, shares, multiplier, *, window_s=10.0, **hit):
+    """EnemyProfile of a client preset: shares and multiplier turn the level's damage into one hit (see EnemyPreset.hit)."""
+    return EnemyProfile(preset.name, preset.enemy, preset.hit(shares, multiplier, **hit), window_s)
+
+
+@dataclass(frozen=True)
+class Score:
+    status: str  # "scored" or "refused"
+    reasons: tuple  # why refused, else why not ranked (coverage below the threshold)
+    ranked: bool
+    dps: Fraction | None = None  # expected damage per second: expected damage of one use x uses per second
+    damage: Fraction | None = None  # expected damage of one use (hit chance and crit included)
+    average_hit: Fraction | None = None  # expected damage of one hit that lands (damage / hit chance)
+    rate: Fraction | None = None  # uses per second from the timed replay
+    hit_pct: int | None = None
+    survival: dict | None = None  # life, energy_shield, armour, evasion, resistances, ehp, total_hits, time_to_death, survives
+    coverage: Fraction = Fraction(0)
+    threshold: Fraction = THRESHOLD
+    applied: tuple = ()
+    unapplied: tuple = ()
+    refused: tuple = ()
+    partial: tuple = ()
+    rule: str = ""
+    pins: tuple = ()
+    digest: str = ""
+
+    def as_dict(self):
+        def plain(x):
+            if isinstance(x, Fraction) or (isinstance(x, float) and x != x or x in (float("inf"), float("-inf"))):
+                return str(x)
+            if isinstance(x, dict):
+                return {k: plain(v) for k, v in x.items()}
+            if isinstance(x, (tuple, list)):
+                return [plain(i) for i in x]
+            return x
+        return {k: plain(getattr(self, k)) for k in self.__dataclass_fields__}
+
+
+def _sig(x, digits=12):
+    """A float to `digits` significant digits. Python 3.12 sums floats with compensation and 3.10 does not, so the survival
+    numbers of `incoming` differ in the last bit between interpreters; rounding keeps the digest and the ranking the same."""
+    return float(f"{x:.{digits}g}") if x == x and x not in (float("inf"), float("-inf")) else x
+
+
+def _unread(refused, partial):
+    """Unread units: one per (source, stat id) of the refused and partial lists (partial stats are usually also refused)."""
+    out = set()
+    for entry in list(refused) + list(partial):
+        source, stats = entry[0], entry[1]
+        for stat in (stats.split(",") if isinstance(stats, str) else stats):
+            out.add((source, stat))
+    return out
+
+
+def coverage_of(hit_lists, defence_lists, reward_ignored):
+    """(coverage, applied, unapplied, refused, partial, units): one unit per modifier row or per unread stat id.
+
+    A row is applied when either consumer applied it. A row neither applied is unapplied with the hit's reason, and the
+    defences' reason when it is a defence or attribute row. The defences' "not a defence stat" entries and the hit's
+    "name not used by the hit" entries for defence rows are not failures of the other consumer and are dropped.
+    A build with no row and no unread stat has nothing unread: coverage 1."""
+    h_applied, h_unapplied, refused, partial = hit_lists
+    d_applied, d_ignored, d_refused, d_partial = defence_lists
+    applied = {tuple(r[:4]) for r in h_applied} | {tuple(r[:4]) for r in d_applied}
+    why_defence = {}
+    for source, name, reason in d_ignored:
+        if reason != "not a defence stat":
+            why_defence.setdefault((source, name), reason)
+    unapplied = {}
+    for src, name, kind, value, reason in h_unapplied:
+        key = (src, name, kind, value)
+        if key in applied:
+            continue
+        if name in DEFENCE_NAMES or name in class_base.ATTRIBUTES:
+            reason = why_defence.get((src, name), reason if "not used by the hit" not in reason else "not applied")
+        unapplied[key] = reason
+    unapplied = sorted(k + (v,) for k, v in unapplied.items())
+    unapplied += [(s, st, "", 0, why) for s, st, why in sorted(reward_ignored)]
+    all_refused = sorted({tuple(r) for r in list(refused) + list(d_refused)})
+    all_partial = sorted({(s, tuple(st)) for s, st in list(partial) + list(d_partial)})
+    unread = _unread(all_refused, all_partial)
+    units = len(applied) + len(unapplied) + len(unread)
+    return (Fraction(len(applied), units) if units else Fraction(1), tuple(sorted(applied)), tuple(unapplied),
+            tuple(all_refused), tuple(all_partial), (len(applied), len(unapplied), len(unread)))
+
+
+class ClientScorer:
+    """Scores builds on one set of client snapshots. Build it once (a client capture takes seconds).
+
+    replay: a DamageReplay with class base, passives, gear and conversions (typed-hit/5 or later). costs: its cost
+    snapshot (which skill levels drain mana per minute). armour: armour_bases.load() index or None (armour pieces are then
+    refused). pins: {name: snapshot hash}, recorded in every score. threshold: the coverage a build needs to be ranked."""
+
+    def __init__(self, replay: DamageReplay, costs: dict, armour=None, pins=None, threshold=THRESHOLD, monsters=None,
+                 snapshots=None):
+        index, passives, gear, rules, weapon_rows = replay.inputs
+        if index is None or passives is None or gear is None or replay.rule not in ("typed-hit/5", "typed-hit/6", "typed-hit/8"):
+            raise ValueError("a whole-build score needs an engine with class base, passives and gear (typed-hit/5 or later)")
+        if not isinstance(threshold, Fraction) or not 0 <= threshold <= 1:
+            raise ValueError("threshold must be a Fraction in 0..1")
+        self.replay, self.index, self.passives, self.gear = replay, index, passives, gear
+        self.rules, self.weapons, self.armour, self.threshold = rules, weapon_rows, armour, threshold
+        self.pins = tuple(sorted((pins or {}).items()))
+        self.monsters, self.snapshots = monsters, snapshots
+        self._drain = {(r["effect_id"], r["level"]): any(c["type_id"] == "ManaPerMinute" for c in r["components"])
+                       for r in costs["levels"]}
+
+    def _refused(self, reasons, **extra):
+        return Score("refused", tuple(reasons), False, threshold=self.threshold, rule=RULE, pins=self.pins, **extra)
+
+    def _finish(self, score):
+        return Score(**{**score.__dict__, "digest": content_hash(Score(**{**score.__dict__, "digest": ""}).as_dict())})
+
+    def score(self, build: Build, enemy: EnemyProfile) -> Score:
+        if not isinstance(build, Build) or not isinstance(enemy, EnemyProfile):
+            raise TypeError("expected a Build and an EnemyProfile")
+        key = (build.skill, build.skill_level)
+        request = HitRequest(0, build.skill, build.skill_level, "target", drain_during_action=self._drain.get(key, False),
+                             supports=tuple(build.supports), enemy=enemy.enemy, part=build.part,
+                             character=(build.class_name, build.level), nodes=tuple(build.nodes),
+                             items=tuple(build.items), conditions=build.conditions, counts=dict(build.counts),
+                             rewards=build.rewards)
+        try:
+            res = self.replay.run(Actor(MANA), [Target("target", 10 ** 12)], [request], WINDOW_US)
+        except ValueError as exc:
+            return self._finish(self._refused(["hit: " + str(exc)]))
+        if not res.result:
+            return self._finish(self._refused(["hit: " + g for g in res.gaps]))
+        b = res.hits[0].breakdown
+        try:
+            d = defences(self.index, build.class_name, build.level, tuple(build.nodes), tuple(build.items),
+                         self.passives, self.gear, build.resistance_penalty, build.rewards, self.weapons,
+                         self.armour, build.conditions, dict(build.counts))
+        except ValueError as exc:
+            return self._finish(self._refused(["defences: " + str(exc)]))
+        _, reward_ignored = class_base.reward_rows(self.index, build.rewards)
+        cov, applied, unapplied, refused, partial, _ = coverage_of(
+            (b.applied, b.unapplied, b.refused, b.partial), (d["applied"], d["ignored"], d["refused"], d["partial"]),
+            [(s, st, why) for s, st, why in reward_ignored])
+        damage = sum(dict(b.after).values(), Fraction(0))
+        rate = Fraction(10 ** 6, res.timed.bindings[0].duration_us)
+        resistances = tuple((_RESIST[n].lower(), r["capped"]) for n, r in d["resistances"].items() if r["capped"])
+        pools = incoming.Defences(d["Life"], d["EnergyShield"], d["Armour"], d["Evasion"], resistances)
+        s = incoming.survival(pools, enemy.hit, enemy.window_s, rules=self.rules)
+        survival = {"life": d["Life"], "energy_shield": d["EnergyShield"], "armour": d["Armour"],
+                    "evasion": d["Evasion"], "resistances": resistances, "ehp": _sig(s.ehp), "hits": _sig(s.hits),
+                    "total_hits": _sig(s.total_hits), "time_to_death": _sig(s.time_to_death), "survives": not s.dies_before,
+                    "window_s": enemy.window_s}
+        ranked = cov >= self.threshold
+        reasons = () if ranked else (f"coverage {float(cov):.4f} below threshold {float(self.threshold):.4f}",)
+        return self._finish(Score(
+            "scored", reasons, ranked, damage * rate, damage, damage * 100 / b.hit_pct if b.hit_pct else None, rate,
+            b.hit_pct, survival, cov, self.threshold, applied, unapplied, refused, partial, RULE, self.pins))
+
+
+def to_candidate(identity, spend, score: Score, seed=0):
+    """A `chayula.frontier.Candidate` for one scored build. An unranked or refused build is unsupported (`Report.excluded`),
+    never a low score. Only damage, survival and spend are measured: route, boss and clear axes stay unmeasured, and setup is
+    zero because this model has no setup."""
+    from ..chayula import frontier as F
+    ok = score.status == "scored"
+    live = ok and score.ranked
+    survives = bool(live and score.survival["survives"])
+    return F.Candidate(identity, spend, (F.Obs(
+        seed, legal=True, supported=live, ok=ok, route_survived=survives, route_done=False, stat_ok=survives,
+        mob_ok=survives, stat_dps=score.dps if live else None, setup=0 if live else None),))
+
+
+def rank(entries, seed=0):
+    """Deterministic ranking of [(identity, spend, Score)]: ranked builds by dps (descending), then identity; the rest are
+    excluded with their reasons. Returns (ranking, excluded, frontier report)."""
+    from ..chayula import frontier as F
+    ids = [e[0] for e in entries]
+    if len(set(ids)) != len(ids):
+        raise ValueError("duplicate candidate id")
+    report = F.compare([to_candidate(i, s, sc, seed) for i, s, sc in entries], (seed,), F.Settings(cap=10 ** 9))
+    ranking = sorted(((i, sc) for i, _, sc in entries if sc.status == "scored" and sc.ranked),
+                     key=lambda e: (-e[1].dps, e[0]))
+    excluded = {i: (sc.reasons or ("not scored",)) for i, _, sc in entries if not (sc.status == "scored" and sc.ranked)}
+    return ranking, excluded, report
+
+
+def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v2"):
+    """A ClientScorer from a Steam install and the reader tools, every snapshot pinned to a given SHA-256.
+
+    hashes: {name: hash} for PIN_KEYS. Raises when a capture differs from its hash. supports: the support catalog of the
+    damage snapshot ("v2" is typed-hit/6, "v3" typed-hit/8; the damage hash is that of the chosen snapshot)."""
+    from ..catalog import (action_profiles, gear, passives, skill_conversions, skill_costs, skill_timing, typed_v3)
+    missing = [k for k in PIN_KEYS if k not in hashes]
+    if missing:
+        raise ValueError(f"missing snapshot hashes: {missing}")
+    constants = client_constants.capture_pinned(install, tools, hashes["constants"])
+    inputs = []
+    for module, key in ((skill_costs, "cost"), (skill_timing, "timing"), (action_profiles, "profile"), (typed_v3, "damage")):
+        inputs.extend((module.capture(install, tools, supports) if module is typed_v3 else module.capture(install, tools),
+                       hashes[key]))
+    costs = inputs[0]
+    pas, gears = passives.capture(install, tools), gear.capture(install, tools, gear.SCHEMA2)
+    conv = skill_conversions.capture(install, tools, skill_conversions.SCHEMA2)
+    classes = class_base.capture(install, tools)
+    replay = DamageReplay(*inputs, passives=(pas, hashes["passives"]), gear=(gears, hashes["gear"]), constants=constants,
+                          conversions=(conv, hashes["conversions"]), class_base=(classes, hashes["class_base"]))
+    armour = armour_bases.load(armour_bases.capture(install, tools), hashes["armour"])
+    snap = monster_stats.capture(install, tools)
+    if content_hash(snap) != hashes["monsters"]:
+        raise ValueError("stale monster stats snapshot: " + content_hash(snap))
+    return ClientScorer(replay, costs, armour, {k: hashes[k] for k in PIN_KEYS}, threshold,
+                        monster_stats.load(snap, hashes["monsters"]),
+                        {"costs": costs, "profiles": inputs[4], "damage": inputs[6], "passives": pas, "gear": gears})

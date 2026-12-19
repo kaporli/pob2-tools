@@ -57,14 +57,22 @@ def project_crit(tables, levels, parts):
     return out
 
 
-def capture(install, tools):
+def capture(install, tools, supports=SUPPORTS_CATALOG):
+    """The typed_damage/3 snapshot. supports: "v2" (the default, the pinned snapshot) or "v3" (typed-hit/8: supports read by
+    the stat id grammar, with the client stat text where a scope word needs it)."""
+    if supports not in ("v2", "v3"):
+        raise ValueError(f"unknown support catalog {supports!r}")
     inputs = read_tables(install, tools, typed3=True)
     data = build(inputs, "catalog.typed_damage/3")
     tables = inputs[-1]["tables"]
-    data["supports"] = project_supports(tables, catalog=SUPPORTS_CATALOG)
+    client = None
+    if supports == "v3":
+        from . import client_stats
+        client = client_stats.load(client_stats.capture(install, tools))
+    data["supports"] = project_supports(tables, catalog=supports, client=client)
     data["parts"] = project_parts(tables, data["levels"])
     data["crit"] = project_crit(tables, data["levels"], data["parts"])
-    data["supports_catalog"] = SUPPORTS_CATALOG
+    data["supports_catalog"] = supports
     return data
 
 

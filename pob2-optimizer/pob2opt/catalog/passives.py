@@ -14,7 +14,7 @@ from ..domain.identity import content_hash
 from .weapons import _field, _idx, _int, _row, _str, _table
 
 __all__ = ["PassiveIndex", "all_templates", "capture", "classify", "comparable", "derive_all", "load", "make_rows", "node_modifiers",
-           "pob_row", "project_passives"]
+           "project_passives"]
 
 _ELEMENTAL = ("fire", "cold", "lightning")
 # PoB damage modifier name -> damage types (None: all types).
@@ -304,61 +304,6 @@ def node_modifiers(index: dict, allocated) -> dict:
             else:
                 refusals.append({"source": source, "stat": stat, "value": value, "reason": result["reason"]})
     return {"rows": rows, "refusals": refusals}
-
-
-def _tag_reason(tag: str) -> str:
-    kv = dict(p.split("=", 1) for p in tag.split(",") if "=" in p)
-    kind = kv.get("type", "")
-    if "actor" in kv or kind == "ActorCondition":
-        return "actor or enemy condition"
-    if kind == "Condition":
-        return "condition"
-    if kind == "Multiplier":
-        return "multiplier"
-    if kind == "PerStat":
-        return "per stat"
-    if kind == "MultiplierThreshold":
-        return "distance" if "istance" in kv.get("var", "") else "multiplier threshold"
-    return f"unknown tag {kind or tag}"
-
-
-def _bits(value, bits, table, ctx):
-    """Tag names for the set bits of a PoB flag word. Refuse any bit not translated."""
-    singles = {n: b for n, b in bits.items() if b & (b - 1) == 0}
-    tags, rest = set(), value
-    for name, bit in singles.items():
-        if value & bit:
-            if name not in table:
-                raise ValueError(f"{ctx} {name}")
-            tags.add(table[name])
-            rest &= ~bit
-    if rest:
-        raise ValueError(f"{ctx} bits {rest}")
-    return tags
-
-
-def pob_row(mod: dict, flag_bits: dict) -> dict:
-    """Translate one PoB mod to the row shape (name, kind, value, damage_types,
-    tags_required, keywords_required). Raises ValueError with the refusal reason."""
-    # {type = "Global"} marks a maximum as global (ModParser 2622); it does not condition the mod.
-    tags = [t for t in mod["tags"] if t != "type=Global"]
-    if tags:
-        raise ValueError(_tag_reason(tags[0]))
-    if mod["type"] not in ("INC", "MORE", "BASE"):
-        raise ValueError(f"unsupported type {mod['type']}")
-    if mod["name"] not in _DAMAGE and mod["name"] not in _OTHER and mod["name"] not in DEFENCE_NAMES:
-        raise ValueError(f"unmodeled modifier {mod['name']}")
-    found = _bits(mod["flags"], flag_bits["ModFlag"], {**_FLAG_TAGS, **{w: w for w in WEAPON_FLAGS}},
-                  "unsupported flag")
-    keywords = _bits(mod["keywordFlags"], flag_bits["KeywordFlag"], _KEYWORD_TAGS, "unsupported keyword")
-    row = {"name": mod["name"], "kind": mod["type"], "value": mod["value"],
-           "damage_types": _DAMAGE.get(mod["name"]),
-           "tags_required": tuple(sorted(found.difference(WEAPON_FLAGS))),
-           "keywords_required": tuple(sorted(keywords))}
-    weapons = found.intersection(WEAPON_FLAGS)
-    if weapons:
-        row["weapon_class"] = tuple(sorted(weapons))
-    return row
 
 
 SCHEMA = "catalog.passives/2"

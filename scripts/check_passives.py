@@ -198,7 +198,7 @@ def compare(index, pob, flags):
         found, refused = [], []
         for mod in theirs["mods"]:
             try:
-                found.append((passives.comparable(passives.pob_row(mod, flags)), mod))
+                found.append((passives.comparable(pob_oracle.pob_mod_row(mod, flags)), mod))
             except ValueError:
                 refused.append(mod)
         bad = []
