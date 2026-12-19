@@ -1,7 +1,7 @@
 # Character defences (#252)
 
 `combat/defences.py` `defences(index, class_name, level, nodes, items, passives, gear, resistance_penalty=-60,
-quests=True, weapons=())` returns Life, Mana, EnergyShield, Spirit, Armour, Evasion, `attributes`, `resistances` and
+rewards="all", weapons=())` returns Life, Mana, EnergyShield, Spirit, Armour, Evasion, `attributes`, `resistances` and
 the source lists. It reads the shared stat tables with scope `"all"` (`collect`) and nothing in the hit model.
 `index` is `class_base.load`; `passives` and `gear` are the passive and gear mod indexes; `weapons` is the
 `project_weapons` list (needed when a weapon slot carries local stats).
@@ -15,15 +15,16 @@ weapon-class rows), `refused` `(source, stat, reason)` and `partial` `(source, s
 
 * Attributes: `class_base.attributes` (CalcPerform.lua 435-438; Str gives 2 Life, Int 2 Mana, 695-715).
 * Life and Mana (CalcDefence.lua 74-103): `max(rnd(base * (1 + inc / 100)), 1)` in doubles. Life base = client
-  base + 12 * level + 2 * Str + BASE rows + 20 (quest); inc = INC rows + 5 (quest). Mana base = client base +
-  4 * level + 2 * Int + BASE rows; inc = INC rows + 5 (quest). Spirit: base = BASE rows + 100 (quests), INC rows.
+  base + 12 * level + 2 * Str + BASE rows; inc = INC rows. Mana base = client base +
+  4 * level + 2 * Int + BASE rows; inc = INC rows. Spirit: base = BASE rows, INC rows. The taken campaign rewards
+  (`rewards`, docs/specs/campaign-rewards.md) are BASE and INC rows in these sums.
 * Armour, Evasion, EnergyShield (1378-1457, no conversion, gain-as, total or more): `max(rnd(base * (1 + inc / 100)), 0)`;
   Armour base = Armour and ArmourAndEvasion BASE, inc = their INC; Evasion also starts at 7 (CalcSetup.lua 976);
   EnergyShield uses EnergyShield rows.
 * Resistances (925-973): total = `trunc(base * max(1 + inc / 100, 0))`, base = element BASE + ElementalResist BASE
-  (elements) + penalty (CalcSetup.lua 980-982, default -60, ConfigOptions.lua 113) + 10 per element from the three
-  default quest rewards (QuestRewards.lua 7, 86, 127; `quests=True`). max = `trunc(min(90, 75 + <Type>ResistMax +
-  ElementalResistMax))`; capped = `max(min(total, max), -200)`; overcap = `max(0, total - max)`. Chaos has no penalty or quest.
+  (elements) + penalty (CalcSetup.lua 980-982, default -60, ConfigOptions.lua 113) + the taken reward rows (resistance
+  rewards are BASE rows). max = `trunc(min(90, 75 + <Type>ResistMax +
+  ElementalResistMax))`; capped = `max(min(total, max), -200)`; overcap = `max(0, total - max)`. Chaos has no penalty.
 * The penalty is one of 0, -10, ..., -60; anything else, a bool or a float is refused.
 
 ## Local defence mods on armour slots

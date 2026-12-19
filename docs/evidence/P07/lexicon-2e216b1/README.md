@@ -32,7 +32,7 @@ python -I scripts/assemble_lex.py $runs/lexicon-excerpt $runs/passive-excerpt   
 ## Audits
 
 `$game`, `$tools` as in the specs; repo root; hashes for build 27491293: constants `6eb8b1b7eb8c021a0fcf364441acbaf9d9274976a96a07da3cf2653ddad6ea5b`,
-class base `47187066512830bb51c9d9b03cf096c5ba9e899f0159072df37a77b98ce6d188`, passives
+class base `01f0657d11f7ebf2140c910f52878de415a4b5ff0d8cca92c041a7aaf318b0cf`, passives
 `ae8a3f68bbc3e1efcede19f0215a233798367e9ac3d369afcfb6c03df3746e3a`, gear `e7b55cc8446cace9653a3be96bbdd80adbd407b2159ff9b934f628acf49e3dbe`, armour bases
 `1b9e2eb9d2b44eb21ca3f4ea8ad4d5d9d4f2b039e932baa1e2f52f0d51f6155b`. Both audits print the ok and mismatch counts and, with `--targets`,
 the coverage per targeted stat: applied (a row reached the hit or the defence totals), unapplied (a row exists; the consumer leaves it
@@ -41,7 +41,7 @@ out, with the reason), refused (no row: the lexicon cannot read the stat, with t
 Defences (`check_defences.py`, expected: 28 ok, 3 allowed, exit 0; records `505cba5d70c832217aa36b54d8fcab4804b519957b3c07ea40f432d1fc4abe26` with the allow list):
 
 ```powershell
-python scripts/check_defences.py --install $game --tools $tools --class-base-hash 47187066512830bb51c9d9b03cf096c5ba9e899f0159072df37a77b98ce6d188 --passives-hash ae8a3f68bbc3e1efcede19f0215a233798367e9ac3d369afcfb6c03df3746e3a --gear-hash e7b55cc8446cace9653a3be96bbdd80adbd407b2159ff9b934f628acf49e3dbe --armour-hash 1b9e2eb9d2b44eb21ca3f4ea8ad4d5d9d4f2b039e932baa1e2f52f0d51f6155b --constants-hash 6eb8b1b7eb8c021a0fcf364441acbaf9d9274976a96a07da3cf2653ddad6ea5b --class-stats docs/evidence/P07/defence-2e216b1/class_stats.json --pob-defences docs/evidence/P07/lexicon-2e216b1/pob_lex_def.json --scenarios docs/evidence/P07/lexicon-2e216b1/scenarios_lex_in.json --targets docs/evidence/P07/lexicon-2e216b1/targets.json --allow def_max_resists,mixed_10,mixed_11
+python scripts/check_defences.py --install $game --tools $tools --class-base-hash 01f0657d11f7ebf2140c910f52878de415a4b5ff0d8cca92c041a7aaf318b0cf --passives-hash ae8a3f68bbc3e1efcede19f0215a233798367e9ac3d369afcfb6c03df3746e3a --gear-hash e7b55cc8446cace9653a3be96bbdd80adbd407b2159ff9b934f628acf49e3dbe --armour-hash 1b9e2eb9d2b44eb21ca3f4ea8ad4d5d9d4f2b039e932baa1e2f52f0d51f6155b --constants-hash 6eb8b1b7eb8c021a0fcf364441acbaf9d9274976a96a07da3cf2653ddad6ea5b --class-stats docs/evidence/P07/defence-2e216b1/class_stats.json --pob-defences docs/evidence/P07/lexicon-2e216b1/pob_lex_def.json --scenarios docs/evidence/P07/lexicon-2e216b1/scenarios_lex_in.json --targets docs/evidence/P07/lexicon-2e216b1/targets.json --allow def_max_resists,mixed_10,mixed_11
 ```
 
 Hit (typed-hit/5, expected: 10 ok, 21 allowed, exit 0; the first line is the unchanged typed-hit/5 scenario digest `a12ee642954391e3d1932de870c99282c693598003c0b365123397f7faecfba1`):

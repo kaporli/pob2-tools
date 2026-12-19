@@ -16,8 +16,6 @@ from . import modifiers
 # Resistance penalties and the base maximum (75) come from the client constants on the class index
 # (HideoutResistPenalties, Character.ot). No client source found yet: PoB Data.lua 256-257 ResistFloor, MaxResistCap.
 RESIST_FLOOR, RESIST_CAP = -200, 90
-# Quest rewards on by default (ConfigOptions.lua 56-80, QuestRewards.lua 7, 86, 127): +10% to each element.
-QUEST_RESISTANCE = 10
 ELEMENTS = ("Fire", "Cold", "Lightning")
 RESISTS = ELEMENTS + ("Chaos",)
 # Slots whose base type has built-in armour, evasion or energy shield (item:GetArmourDataValue, 1264-1292).
@@ -112,20 +110,20 @@ def item_defences(base, rows, quality=0):
     return out
 
 
-def defences(index, class_name, level, nodes, items, passives, gear, resistance_penalty=-60, quests=True,
+def defences(index, class_name, level, nodes, items, passives, gear, resistance_penalty=-60, rewards="all",
              weapons=(), armour=None):
     """Life, Mana, EnergyShield, Spirit, Armour, Evasion, attributes and resistances of a character.
 
     index: the class base index (class_base.load). passives, gear: the passive and gear mod indexes.
     nodes: tuple of graph ids. items: tuple of worn items as catalog.gear.item_modifiers takes them, with
     weapons the project_weapons list (a base listed there is a weapon). resistance_penalty: one of the
-    ConfigOptions list (0, -10, ..., -60). quests: PoB's default quest rewards (class_base, plus +10% to
-    each element resistance).
+    ConfigOptions list (0, -10, ..., -60). rewards: the campaign rewards taken ("all" is the client preset,
+    None takes none, else a collection of reward ids; catalog.campaign_rewards). Their rows count like node rows.
 
     Returns {"Life", "Mana", "EnergyShield", "Spirit", "Armour", "Evasion", "attributes": {Str, Dex, Int},
     "resistances": {"Fire": {"total", "max", "capped", "overcap"}, ...}, "applied": [(source, name, kind,
     value)], "ignored": [(source, name, reason)], "refused": [(source, stats, reason)], "partial":
-    [(source, stats)]}. total is the uncapped value (PoB ResistTotal), capped is PoB Resist, overcap is
+    [(source, stats)]}. "ignored" also lists the reward stats no total reads. total is the uncapped value (PoB ResistTotal), capped is PoB Resist, overcap is
     PoB ResistOverCap. refused covers stats no row stands for and items with base defences (not modeled).
     armour: the armour bases index (armour_bases.load). With it, a worn armour piece adds its base defences with
     its local defence rows applied (item_defences); an item may carry "quality", which must be 0. A base not in
@@ -134,11 +132,10 @@ def defences(index, class_name, level, nodes, items, passives, gear, resistance_
     """
     if type(resistance_penalty) is not int or resistance_penalty not in index.constants.resist_penalties:
         raise ValueError(f"resistance_penalty must be one of {index.constants.resist_penalties}")
-    if type(quests) is not bool:
-        raise ValueError("quests must be a bool")
     c, k = index.constants, index.unsourced
     row, level = class_base._class(index, class_name), class_base._level(level, index)
     got = modifiers.collect(passives, gear, weapons, nodes, items, scope="all")
+    taken, reward_ignored = class_base.reward_rows(index, rewards)
     weapon_ids = {w["base_id"] for w in weapons}
     armour_slots = {it["slot"] for it in items
                     if it["slot"] in BASE_DEFENCE_SLOTS or (it["slot"] == "Weapon 2" and it["base_id"] not in weapon_ids)}
@@ -180,16 +177,17 @@ def defences(index, class_name, level, nodes, items, passives, gear, resistance_
         for name, value in item_defences(base, rows, it.get("quality", 0)).items():
             slot_values[name].append(value)
         applied_local += [(r["source"], r["name"], r["kind"], r["value"]) for r in rows]
-    attrs = class_base.attributes(index, class_name, [r for r in use if r["name"] in class_base.ATTRIBUTES])
-    s = _sums([r for r in use if r["name"] in DEFENCE_NAMES], skip_more=True)
+    counted = use + taken
+    attrs = class_base.attributes(index, class_name, [r for r in counted if r["name"] in class_base.ATTRIBUTES])
+    s = _sums([r for r in counted if r["name"] in DEFENCE_NAMES], skip_more=True)
     mo = _mores([r for r in use if r["name"] in DEFENCE_NAMES])
-    q = class_base.QUEST if quests else dict.fromkeys(class_base.QUEST, 0)
-    # Base Life and Mana: 12 / 4 per level on the client base, Str and Int bonuses (CalcPerform.lua 706, 717), quest +20.
+    # Base Life and Mana: 12 / 4 per level on the client base, Str and Int bonuses (CalcPerform.lua 706, 717).
+    # Campaign reward rows are in `s` with the node and item rows.
     life = _pool(s, ("Life",), row["base_life"] + c.life_per_level * level
-                 + k["life_per_strength"] * attrs["Str"] + q["life"], q["life_inc_pct"], 1, mores=mo)
+                 + k["life_per_strength"] * attrs["Str"], 0, 1, mores=mo)
     mana = _pool(s, ("Mana",), row["base_mana"] + c.mana_per_level * level
-                 + k["mana_per_intelligence"] * attrs["Int"], q["mana_inc_pct"], 1, mores=mo)
-    spirit = _pool(s, ("Spirit",), q["spirit"], 0, 1, mores=mo)
+                 + k["mana_per_intelligence"] * attrs["Int"], 0, 1, mores=mo)
+    spirit = _pool(s, ("Spirit",), 0, 0, 1, mores=mo)
     # 1378-1457: BASE of Armour and ArmourAndEvasion, INC of the same names (Defences is not a modeled name).
     armour_total = _pool(s, ("Armour", "ArmourAndEvasion"), 0, 0, 0, slot_values["Armour"], mo)
     evasion = _pool(s, ("Evasion", "ArmourAndEvasion"), c.base_evasion_rating, 0, 0, slot_values["Evasion"], mo)
@@ -201,7 +199,7 @@ def defences(index, class_name, level, nodes, items, passives, gear, resistance_
         maxes = (f"{name}ResistMax",) + (("ElementalResistMax",) if elemental else ())
         base = sum(s.get((n, "BASE"), 0) for n in names)
         if elemental:
-            base += resistance_penalty + (QUEST_RESISTANCE if quests else 0)
+            base += resistance_penalty
         # 934-948: total = base * max(1 + inc / 100, 0), truncated toward zero (m_modf); 951-967: max, floor, overcap.
         inc = max(1 + sum(s.get((n, "INC"), 0) for n in names) / 100, 0)
         total = math.trunc(base * inc)
@@ -211,4 +209,4 @@ def defences(index, class_name, level, nodes, items, passives, gear, resistance_
     applied = [(r["source"], r["name"], r["kind"], r["value"]) for r in use] + applied_local
     return {"Life": life, "Mana": mana, "EnergyShield": shield, "Spirit": spirit, "Armour": armour_total,
             "Evasion": evasion, "attributes": attrs, "resistances": res, "applied": applied,
-            "ignored": ignored, "refused": refused, "partial": list(got.partial)}
+            "ignored": ignored + reward_ignored, "refused": refused, "partial": list(got.partial)}

@@ -13,6 +13,7 @@ from pob2opt.domain.identity import content_hash
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
 import check_defences  # noqa: E402
+import campaign_fixture as camp  # noqa: E402
 import client_constants_fixture as cc  # noqa: E402
 import hand_stat_text  # noqa: E402
 
@@ -27,7 +28,7 @@ def index():
     snap = {"schema": class_base.SCHEMA, "sources": {},
             "client_constants": cc.SNAPSHOT, "client_constants_sha256": cc.HASH,
             "constants": {k: v for k, (v, _) in class_base.UNSOURCED.items()},
-            "quest": dict(class_base.QUEST), "classes": rows}
+            "campaign_rewards": camp.SNAPSHOT, "campaign_rewards_sha256": camp.HASH, "classes": rows}
     return class_base.load(snap, content_hash(snap))
 
 
@@ -99,10 +100,10 @@ def test_naked_resistances_have_the_endgame_penalty_and_quest_bonus():
     r = run()["resistances"]
     assert {k: r[k]["capped"] for k in r} == {"Fire": -50, "Cold": -50, "Lightning": -50, "Chaos": 0}
     assert r["Fire"] == {"total": -50, "max": 75, "capped": -50, "overcap": 0}
-    r = run(quests=False, resistance_penalty=-30)["resistances"]
+    r = run(rewards=None, resistance_penalty=-30)["resistances"]
     assert {k: r[k]["total"] for k in r} == {"Fire": -30, "Cold": -30, "Lightning": -30, "Chaos": 0}
-    assert run(quests=False)["Spirit"] == 1 and run(quests=False)["Life"] == class_base.character(
-        index(), "Witch", 50, quests=False)["Life"]
+    assert run(rewards=None)["Spirit"] == 1 and run(rewards=None)["Life"] == class_base.character(
+        index(), "Witch", 50, rewards=None)["Life"]
 
 
 def test_pools_follow_pob_arithmetic():
@@ -199,7 +200,7 @@ def test_applied_refused_partial_and_ignored_lists():
 
 def test_inputs_are_validated():
     for kw in ({"resistance_penalty": -55}, {"resistance_penalty": True}, {"resistance_penalty": -60.0},
-               {"quests": 1}):
+               {"rewards": 1}, {"rewards": True}, {"rewards": "most"}, {"rewards": ["nope"]}):
         with pytest.raises(ValueError):
             run(**kw)
     for bad in (0, 101, True, 50.0):
@@ -241,7 +242,10 @@ def test_audit_against_pob_excerpts(capsys, tmp_path):
     pas_path, mods_path, stats_path, pob_path, scn_path, text_path = EXCERPTS
     constants = tmp_path / "constants.json"
     constants.write_text(json.dumps(cc.SNAPSHOT), encoding="utf-8")
+    rewards = tmp_path / "rewards.json"
+    rewards.write_text(json.dumps(camp.FULL), encoding="utf-8")
     check_defences.main(["--constants-snapshot", str(constants), "--constants-hash", cc.HASH,
+                         "--campaign-snapshot", str(rewards), "--campaign-hash", camp.FULL_HASH,
                          "--passives-excerpt", str(pas_path), "--client-stats", str(text_path), "--gear-excerpt", str(mods_path),
                          "--class-stats", str(stats_path), "--pob-defences", str(pob_path),
                          "--scenarios", str(scn_path)])
@@ -250,7 +254,8 @@ def test_audit_against_pob_excerpts(capsys, tmp_path):
 
 
 def test_audit_reports_a_mismatch_with_evidence():
-    idx = check_defences.excerpt_class_index([{"class": "Witch", "class_id": 1, "Str": 7, "Dex": 7, "Int": 15}], cc.RULES)
+    idx = check_defences.excerpt_class_index([{"class": "Witch", "class_id": 1, "Str": 7, "Dex": 7, "Int": 15}], cc.RULES,
+                                            index().rewards)
     scn = {"name": "s", "class": "Witch", "level": 50, "nodes": [1], "items": []}
     ok = {"name": "s", "out": check_defences.flat(defences(idx, "Witch", 50, (1,), (), PASSIVES, GEAR))}
     bad = {"name": "s", "out": {**ok["out"], "Life": ok["out"]["Life"] + 1}}
@@ -289,7 +294,8 @@ def test_local_defence_mods_on_armour_slots_are_refused_not_applied():
 
 
 def test_audit_fails_a_field_pob_does_not_report():
-    idx = check_defences.excerpt_class_index([{"class": "Witch", "class_id": 1, "Str": 7, "Dex": 7, "Int": 15}], cc.RULES)
+    idx = check_defences.excerpt_class_index([{"class": "Witch", "class_id": 1, "Str": 7, "Dex": 7, "Int": 15}], cc.RULES,
+                                            index().rewards)
     scn = {"name": "s", "class": "Witch", "level": 50, "nodes": [], "items": []}
     full = check_defences.flat(defences(idx, "Witch", 50, (), (), PASSIVES, GEAR))
     pob = {"name": "s", "out": {k: v for k, v in full.items() if k != "Spirit"}}

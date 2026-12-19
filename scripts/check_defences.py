@@ -26,7 +26,8 @@ import check_gear
 import check_passives
 import check_typed_v4 as v4
 import lexicon_targets
-from pob2opt.catalog import armour_bases, class_base, client_constants, gear, passives
+from pob_oracle import POB_DEFAULT_REWARDS
+from pob2opt.catalog import armour_bases, campaign_rewards, class_base, client_constants, gear, passives
 from pob2opt.combat import modifiers
 from pob2opt.combat.defences import RESISTS, defences
 from pob2opt.domain.identity import content_hash
@@ -46,12 +47,13 @@ def flat(result):
     return out
 
 
-def excerpt_class_index(rows, constants):
+def excerpt_class_index(rows, constants, rewards):
     """Class rows standing in for the client Characters table, from naked PoB rows (levels share attributes).
 
-    constants: client_constants.Constants (the excerpt carries no client values)."""
+    constants: client_constants.Constants, rewards: campaign_rewards.Rewards (the excerpt carries no client values)."""
     index = class_base.ClassIndex()
     index.constants = constants
+    index.rewards = rewards
     index.unsourced = {k: v for k, (v, _) in class_base.UNSOURCED.items()}
     for r in rows:
         index.setdefault(r["class"], {
@@ -67,7 +69,7 @@ def naked_failures(index, rows):
         if r["class"] not in index:
             out.append(f"{r['class']}: not in the class index")
             continue
-        mine = flat(defences(index, r["class"], r["level"], (), (), {}, {}))
+        mine = flat(defences(index, r["class"], r["level"], (), (), {}, {}, rewards=POB_DEFAULT_REWARDS))
         out += [f"{r['class']} level {r['level']} {k}: PoB {r[k]} engine {mine[k]}" for k in NAKED if r[k] != mine[k]]
     return out
 
@@ -119,7 +121,7 @@ def compare(index, pas, mods, scn, pob, not_reported=(), armour=None):
     try:
         nodes, items = build(scn, pas, mods, armour)
         got = defences(index, scn["class"], scn["level"], nodes, items, pas, mods, weapons=[{"base_id": PROBE}],
-                       armour=armour)
+                       armour=armour, rewards=POB_DEFAULT_REWARDS)
     except v4.Unmapped as exc:
         return {**out, "status": "unmapped", "notes": [str(exc)]}
     except ValueError as exc:
@@ -156,7 +158,7 @@ def def_coverage(index, pas, mods, scenarios, armour=None):
         targets = scn.get("targets", [])
         try:
             nodes, items = build(scn, pas, mods, armour)
-            got = defences(index, scn["class"], scn["level"], nodes, items, pas, mods, weapons=weapons, armour=armour)
+            got = defences(index, scn["class"], scn["level"], nodes, items, pas, mods, weapons=weapons, armour=armour, rewards=POB_DEFAULT_REWARDS)
         except (v4.Unmapped, ValueError):
             for t in targets:
                 cov.setdefault(t, []).append((scn["name"], "not run", ""))
@@ -205,6 +207,9 @@ def main(argv=None):
         ap.add_argument("--" + key + "-hash")
     ap.add_argument("--constants-snapshot", type=Path,
                     help="client_constants snapshot JSON, for the excerpt mode (hash: --constants-hash)")
+    ap.add_argument("--campaign-snapshot", type=Path,
+                    help="campaign_rewards snapshot JSON, for the excerpt mode (hash: --campaign-hash)")
+    ap.add_argument("--campaign-hash")
     ap.add_argument("--passives-excerpt", type=Path, help="passives.json instead of the client (needs --client-stats)")
     ap.add_argument("--client-stats", type=Path, help="client_stats.py --out snapshot: the stat text for the excerpt")
     ap.add_argument("--gear-excerpt", type=Path, help="mods.json instead of the client (optional with --passives-excerpt)")
@@ -222,7 +227,10 @@ def main(argv=None):
             ap.error("excerpts need --constants-snapshot and --constants-hash for the client constants")
         constants = client_constants.load(json.loads(args.constants_snapshot.read_text(encoding="utf-8")),
                                           args.constants_hash)
-        index = excerpt_class_index(rows, constants)
+        if not (args.campaign_snapshot and args.campaign_hash):
+            ap.error("excerpts need --campaign-snapshot and --campaign-hash for the campaign rewards")
+        index = excerpt_class_index(rows, constants, campaign_rewards.load(
+            json.loads(args.campaign_snapshot.read_text(encoding="utf-8")), args.campaign_hash))
         if not args.client_stats:
             ap.error("--passives-excerpt needs --client-stats (the stat text the lexicon reads)")
         pas = check_passives.excerpt_index(args.passives_excerpt, args.client_stats)

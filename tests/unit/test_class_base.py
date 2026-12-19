@@ -3,6 +3,7 @@ import copy
 
 import pytest
 
+import campaign_fixture as camp
 import client_constants_fixture as cc
 
 from pob2opt.catalog import class_base
@@ -30,7 +31,7 @@ def snapshot(classes=CLASSES):
     snap = {"schema": class_base.SCHEMA, "sources": {},
             "client_constants": cc.SNAPSHOT, "client_constants_sha256": cc.HASH,
             "constants": {k: v for k, (v, _) in class_base.UNSOURCED.items()},
-            "quest": dict(class_base.QUEST), "classes": rows}
+            "campaign_rewards": camp.SNAPSHOT, "campaign_rewards_sha256": camp.HASH, "classes": rows}
     return snap, content_hash(snap)
 
 
@@ -92,7 +93,7 @@ def test_conditional_or_unknown_attribute_rows_are_refused():
 
 
 def test_quest_rewards_can_be_switched_off():
-    out = class_base.character(index(), "Witch", 1, quests=False)
+    out = class_base.character(index(), "Witch", 1, rewards=None)
     assert (out["Life"], out["Mana"], out["Spirit"]) == (42, 64, 1)  # PoB keeps Spirit at least 1
 
 
