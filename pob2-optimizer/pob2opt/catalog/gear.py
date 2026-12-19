@@ -8,7 +8,8 @@ from __future__ import annotations
 
 from ..chayula.client import read_tables
 from ..domain.identity import content_hash
-from .passives import DEFENCE_NAMES, _exact_int, _list, classify as _classify, make_rows, pob_row
+from .passives import DEFENCE_NAMES, _exact_int, _list, classify as _classify, make_rows
+from .passives import pob_row as _pob_row
 from .weapons import _field, _idx, _row, _str, _table
 
 __all__ = ["capture", "classify", "item_modifiers", "load", "pob_local", "pob_row", "project_item_mods"]
@@ -37,6 +38,22 @@ _LOCAL_POB = {"physical_increase": ("PhysicalDamage", "INC", 0), "crit_bp": ("Cr
               "crit_increase": ("CritChance", "INC", 0), "attack_speed_increase": ("Speed", "INC", 1),
               "accuracy": ("Accuracy", "BASE", 0)}
 
+# Local armour stats (Item.lua calcLocal 2748-2763): each is the PoB name and kind PoB parses for the same line, on
+# an armour piece. Rows with these names on an armour slot are local to the item (combat.defences.item_defences).
+ARMOUR_ITEM_SLOTS = ("Helmet", "Body Armour", "Gloves", "Boots")
+_LOCAL_ARMOUR = {
+    "local_base_physical_damage_reduction_rating": (("Armour", "BASE"),),
+    "local_base_evasion_rating": (("Evasion", "BASE"),),
+    "local_energy_shield": (("EnergyShield", "BASE"),),
+    "local_physical_damage_reduction_rating_+%": (("Armour", "INC"),),
+    "local_evasion_rating_+%": (("Evasion", "INC"),),
+    "local_energy_shield_+%": (("EnergyShield", "INC"),),
+    "local_armour_and_evasion_+%": (("ArmourAndEvasion", "INC"),),
+    "local_armour_and_energy_shield_+%": (("ArmourAndEnergyShield", "INC"),),
+    "local_evasion_and_energy_shield_+%": (("EvasionAndEnergyShield", "INC"),),
+    "local_armour_and_evasion_and_energy_shield_+%": tuple((n, "INC") for n in ("Armour", "Evasion", "EnergyShield")),
+}
+
 
 # A refused stat in one of these reasons can change damage: its mod is refused whole.
 DAMAGE_REASONS = frozenset({
@@ -47,9 +64,16 @@ PARTIAL_DAMAGE = "partly modeled damage mod"
 
 def classify(stat_id: str, scope: str = "all") -> str:
     """Reason a stat is refused, or "" when it is modeled (global or local) in this scope ("all" or "hit")."""
-    if stat_id in _LOCAL:
+    if stat_id in _LOCAL or (stat_id in _LOCAL_ARMOUR and scope == "all"):
         return ""
     return _classify(stat_id, scope)
+
+
+def pob_row(mod: dict, flag_bits: dict) -> dict:
+    """passives.pob_row, also for the hybrid local names PoB reads in calcLocal (checked as Armour, renamed)."""
+    if mod["name"] in ("ArmourAndEnergyShield", "EvasionAndEnergyShield"):
+        return {**_pob_row({**mod, "name": "Armour"}, flag_bits), "name": mod["name"]}
+    return _pob_row(mod, flag_bits)
 
 
 def project_item_mods(tables: dict) -> dict:
@@ -122,6 +146,7 @@ def item_modifiers(items, index: dict, weapons, scope: str = "all") -> dict:
         slots.add(slot)
         base_id = _str(_field(item, "base_id", ctx), ctx + ".base_id")
         is_weapon = slot in WEAPON_SLOTS and base_id in weapon_ids
+        is_armour = slot in ARMOUR_ITEM_SLOTS or (slot == "Weapon 2" and not is_weapon)
         block = local[slot] = _block(slot, base_id) if is_weapon else None
         seen = set()
         for k, mod in enumerate(_list(_field(item, "mods", ctx), ctx + ".mods")):
@@ -144,7 +169,13 @@ def item_modifiers(items, index: dict, weapons, scope: str = "all") -> dict:
                 _exact_int(value, f"{mctx}.values")
                 if not lo <= value <= hi:
                     raise ValueError(f"{mctx}: {stat} value {value} outside {lo}..{hi}")
-                if stat in _LOCAL:
+                if stat in _LOCAL_ARMOUR and scope == "all":
+                    if not is_armour:
+                        raise ValueError(f"{mctx}: local armour stat {stat} on non-armour {slot} ({base_id})")
+                    mod_rows += [{"source": source, "stat": stat, "name": name, "kind": kind, "value": value,
+                                  "damage_types": None, "tags_required": (), "keywords_required": ()}
+                                 for name, kind in _LOCAL_ARMOUR[stat]]
+                elif stat in _LOCAL:
                     if block is None:
                         raise ValueError(f"{mctx}: local stat {stat} on non-weapon {slot} ({base_id})")
                     mod_local.append((stat, value))

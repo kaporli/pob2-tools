@@ -38,6 +38,8 @@ def group(stat):
     """Which table models a stat: local (weapon block), hit, defence or weapon-class."""
     if stat in gear._LOCAL:
         return "local"
+    if stat in gear._LOCAL_ARMOUR:
+        return "local armour"
     return "weapon-class" if stat in passives._WEAPON_STATS else "defence" if stat in passives._DEFENCE_STATS         else "hit"
 
 
@@ -64,10 +66,12 @@ def coverage(index):
 
 def compare_roll(entry, end, theirs, index, flags, seen):
     """Problems for one mod at one roll: list of (kind, stat, value), plus compared counts."""
-    item = [{"slot": SLOT, "base_id": "probe",
+    armour = any(s in gear._LOCAL_ARMOUR for s, _ in entry["stats"])
+    slot = "Body Armour" if armour else SLOT
+    item = [{"slot": slot, "base_id": "probe",
              "mods": [{"mod_id": entry["id"], "values": [s[1][end] for s in entry["stats"]]}]}]
     got = gear.item_modifiers(item, index, WEAPONS)
-    block = got["local"][SLOT]
+    block = got["local"].get(slot) or gear._block(slot, "probe")
     if not got["rows"] and not block["sources"]:
         return None
     raw = theirs["min" if end == 0 else "max"]
