@@ -34,6 +34,9 @@ ARMOUR_SLOTS = ("Helmet", "Gloves", "Boots", "Body Armour", "Weapon 2")
 LOCAL_NAMES = frozenset({"Armour", "ArmourAndEvasion", "Evasion", "EnergyShield", "ArmourAndEnergyShield",
                          "EvasionAndEnergyShield"})
 GLOBAL_ON_ITEMS = frozenset({"maximum_energy_shield_+%", "global_armour_evasion_energy_shield_+%"})
+# Names whose MORE rows are summed: pools (CalcDefence.lua 85, 1431-1442) and attributes (CalcPerform.lua 436).
+MORE_NAMES = frozenset({"Life", "Mana", "Spirit", "EnergyShield", "Evasion", "Armour", "ArmourAndEvasion"}
+                       | set(class_base.ATTRIBUTES))
 # Row names a stat on an item or node can have: kind -> what PoB sums.
 _KINDS = {"BASE": "base", "INC": "inc"}
 
@@ -43,27 +46,48 @@ def _rnd(x):
     return math.floor(x + 0.5)
 
 
-def _sums(rows):
-    """{(name, kind): sum} of the applicable defence rows."""
+def _sums(rows, skip_more=False):
+    """{(name, kind): sum} of the applicable defence rows. skip_more: MORE rows go to _mores instead."""
     out = {}
     for r in rows:
         key = (r["name"], r["kind"])
+        if skip_more and r["kind"] == "MORE":
+            continue
         if r["kind"] not in _KINDS:
             raise ValueError(f"{r['source']}: unsupported {r['name']} {r['kind']}")
         out[key] = out.get(key, 0) + r["value"]
     return out
 
 
-def _pool(sums, names, base, inc, minimum, slots=()):
-    """CalcDefence.lua 74-103 and 1378-1457 with no conversion, extra, total or more:
-    max(round(sum(slot * mult) + base * mult), minimum), mult = 1 + inc / 100 (1431-1442, one product per slot,
-    unrounded). Names are the PoB names whose BASE and INC are summed. slots: the item defences in slot order."""
+def _mores(rows):
+    """{name: product of 1 + value / 100} of the MORE rows, in row order (ModDB.lua 254-290 modResult)."""
+    out = {}
+    for r in rows:
+        if r["kind"] == "MORE":
+            out[r["name"]] = out.get(r["name"], 1.0) * (1 + r["value"] / 100)
+    return out
+
+
+def more_factor(mores, names):
+    """ModDB:MoreInternalMulti (ModDB.lua 254-290): the product over the names of round(product, 2), each name
+    rounded on its own (288, Common.lua 732-734). No high-precision names are modeled."""
+    result = 1.0
+    for n in names:
+        result *= math.floor(mores.get(n, 1.0) * 10 ** 2 + 0.5) / 10 ** 2
+    return result
+
+
+def _pool(sums, names, base, inc, minimum, slots=(), mores=None):
+    """CalcDefence.lua 74-103 and 1378-1457 with no conversion, extra or total:
+    max(round(sum(slot * mult * more) + base * mult * more), minimum), mult = 1 + inc / 100 (1431-1442, one product
+    per slot, unrounded), more = more_factor over names (calcLib.mods, CalcTools.lua 21-45). Names are the PoB
+    names whose BASE, INC and MORE are summed. slots: the item defences in slot order."""
     base += sum(sums.get((n, "BASE"), 0) for n in names)
     inc += sum(sums.get((n, "INC"), 0) for n in names)
-    mult, total = 1 + inc / 100, 0
+    mult, more, total = 1 + inc / 100, more_factor(mores or {}, names), 0
     for value in slots:
-        total += value * mult
-    return max(_rnd(total + base * mult), minimum)
+        total += value * mult * more
+    return max(_rnd(total + base * mult * more), minimum)
 
 
 def item_defences(base, rows, quality=0):
@@ -132,7 +156,8 @@ def defences(index, class_name, level, nodes, items, passives, gear, resistance_
             ignored.append((r["source"], r["name"], "unapplied row"))
         elif r["tags_required"] or r["keywords_required"] or r.get("weapon_class") or r.get("requires"):
             ignored.append((r["source"], r["name"], "conditional row"))
-        elif r["kind"] not in _KINDS:  # a defence row the totals cannot take (MORE, OVERRIDE): not silently dropped
+        elif r["kind"] not in _KINDS and not (r["kind"] == "MORE" and r["name"] in MORE_NAMES):
+            # a defence row the totals cannot take (OVERRIDE, MORE on a resistance): not silently dropped
             unsummed.append((r["source"], r["stat"], f"{r['name']} {r['kind']} not summed"))
         else:
             use.append(r)
@@ -156,18 +181,19 @@ def defences(index, class_name, level, nodes, items, passives, gear, resistance_
             slot_values[name].append(value)
         applied_local += [(r["source"], r["name"], r["kind"], r["value"]) for r in rows]
     attrs = class_base.attributes(index, class_name, [r for r in use if r["name"] in class_base.ATTRIBUTES])
-    s = _sums([r for r in use if r["name"] in DEFENCE_NAMES])
+    s = _sums([r for r in use if r["name"] in DEFENCE_NAMES], skip_more=True)
+    mo = _mores([r for r in use if r["name"] in DEFENCE_NAMES])
     q = class_base.QUEST if quests else dict.fromkeys(class_base.QUEST, 0)
     # Base Life and Mana: 12 / 4 per level on the client base, Str and Int bonuses (CalcPerform.lua 706, 717), quest +20.
     life = _pool(s, ("Life",), row["base_life"] + c.life_per_level * level
-                 + k["life_per_strength"] * attrs["Str"] + q["life"], q["life_inc_pct"], 1)
+                 + k["life_per_strength"] * attrs["Str"] + q["life"], q["life_inc_pct"], 1, mores=mo)
     mana = _pool(s, ("Mana",), row["base_mana"] + c.mana_per_level * level
-                 + k["mana_per_intelligence"] * attrs["Int"], q["mana_inc_pct"], 1)
-    spirit = _pool(s, ("Spirit",), q["spirit"], 0, 1)
+                 + k["mana_per_intelligence"] * attrs["Int"], q["mana_inc_pct"], 1, mores=mo)
+    spirit = _pool(s, ("Spirit",), q["spirit"], 0, 1, mores=mo)
     # 1378-1457: BASE of Armour and ArmourAndEvasion, INC of the same names (Defences is not a modeled name).
-    armour_total = _pool(s, ("Armour", "ArmourAndEvasion"), 0, 0, 0, slot_values["Armour"])
-    evasion = _pool(s, ("Evasion", "ArmourAndEvasion"), c.base_evasion_rating, 0, 0, slot_values["Evasion"])
-    shield = _pool(s, ("EnergyShield",), 0, 0, 0, slot_values["EnergyShield"])
+    armour_total = _pool(s, ("Armour", "ArmourAndEvasion"), 0, 0, 0, slot_values["Armour"], mo)
+    evasion = _pool(s, ("Evasion", "ArmourAndEvasion"), c.base_evasion_rating, 0, 0, slot_values["Evasion"], mo)
+    shield = _pool(s, ("EnergyShield",), 0, 0, 0, slot_values["EnergyShield"], mo)
     res = {}
     for name in RESISTS:
         elemental = name in ELEMENTS

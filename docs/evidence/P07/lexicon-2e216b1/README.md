@@ -37,10 +37,10 @@ class base `47187066512830bb51c9d9b03cf096c5ba9e899f0159072df37a77b98ce6d188`, p
 the coverage per targeted stat: applied (a row reached the hit or the defence totals), unapplied (a row exists; the consumer leaves it
 out, with the reason), refused (no row: the lexicon cannot read the stat, with the reason) and not run (the scenario could not be mapped).
 
-Defences (`check_defences.py`, expected: 26 ok, 5 allowed, exit 0; records `b3a1d2ba0c35e8e769dc9f1b21c4b7dc226e409825bfcfb67437e7ea1af756bd` with the allow list):
+Defences (`check_defences.py`, expected: 28 ok, 3 allowed, exit 0; records `505cba5d70c832217aa36b54d8fcab4804b519957b3c07ea40f432d1fc4abe26` with the allow list):
 
 ```powershell
-python scripts/check_defences.py --install $game --tools $tools --class-base-hash 47187066512830bb51c9d9b03cf096c5ba9e899f0159072df37a77b98ce6d188 --passives-hash ae8a3f68bbc3e1efcede19f0215a233798367e9ac3d369afcfb6c03df3746e3a --gear-hash e7b55cc8446cace9653a3be96bbdd80adbd407b2159ff9b934f628acf49e3dbe --armour-hash 1b9e2eb9d2b44eb21ca3f4ea8ad4d5d9d4f2b039e932baa1e2f52f0d51f6155b --constants-hash 6eb8b1b7eb8c021a0fcf364441acbaf9d9274976a96a07da3cf2653ddad6ea5b --class-stats docs/evidence/P07/defence-2e216b1/class_stats.json --pob-defences docs/evidence/P07/lexicon-2e216b1/pob_lex_def.json --scenarios docs/evidence/P07/lexicon-2e216b1/scenarios_lex_in.json --targets docs/evidence/P07/lexicon-2e216b1/targets.json --allow def_max_resists,def_life_mana,def_es_evasion_armour,mixed_10,mixed_11
+python scripts/check_defences.py --install $game --tools $tools --class-base-hash 47187066512830bb51c9d9b03cf096c5ba9e899f0159072df37a77b98ce6d188 --passives-hash ae8a3f68bbc3e1efcede19f0215a233798367e9ac3d369afcfb6c03df3746e3a --gear-hash e7b55cc8446cace9653a3be96bbdd80adbd407b2159ff9b934f628acf49e3dbe --armour-hash 1b9e2eb9d2b44eb21ca3f4ea8ad4d5d9d4f2b039e932baa1e2f52f0d51f6155b --constants-hash 6eb8b1b7eb8c021a0fcf364441acbaf9d9274976a96a07da3cf2653ddad6ea5b --class-stats docs/evidence/P07/defence-2e216b1/class_stats.json --pob-defences docs/evidence/P07/lexicon-2e216b1/pob_lex_def.json --scenarios docs/evidence/P07/lexicon-2e216b1/scenarios_lex_in.json --targets docs/evidence/P07/lexicon-2e216b1/targets.json --allow def_max_resists,mixed_10,mixed_11
 ```
 
 Hit (typed-hit/5, expected: 10 ok, 21 allowed, exit 0; the first line is the unchanged typed-hit/5 scenario digest `a12ee642954391e3d1932de870c99282c693598003c0b365123397f7faecfba1`):
@@ -51,21 +51,18 @@ python scripts/check_typed_v5.py --install $game --tools $tools --conversions-ha
 
 ## Results
 
-### Defences: 26 ok, 5 mismatch
+### Defences: 28 ok, 3 mismatch
 
-Every mismatch is a row the engine lists as `ignored` or `refused` (none is a wrong value on an applied row). None is allowed without a cause:
+Every mismatch is a row the engine lists as `ignored` or `refused` (none is a wrong value on an applied row). def_life_mana and def_es_evasion_armour now equal PoB: MORE rows of Life, Mana, Armour and Evasion are summed. None is allowed without a cause:
 
 | Scenario | Difference | Cause |
 |---|---|---|
 | def_max_resists | Chaos resistance 51 against PoB 85 (total 102) | Node 59759 `chaos_damage_resistance_is_doubled` is a FLAG row (ignored: not a defence stat). The doubling rule is not modeled. |
-| def_life_mana | Life 1121 against 1099, Mana 382 against 325 | Nodes 12000 (Life MORE 15) and 30904 (Life and Mana MORE -15) are MORE rows, refused as `not summed`. Mana: 364 x 1.05 x 0.85 = 324.9, PoB 325. Life: 1121.04 x 1.15 x 0.85 = 1095.8, PoB 1099; 1121.04 x 0.98 (the product 0.9775 rounded to two places) = 1098.6 fits PoB. Unverified: PoB's rounding of MORE products was not read in its source (no checkout here). |
-| def_es_evasion_armour | Armour 27 against 14, Evasion 32 against 12 | Node 38601 (ArmourAndEvasion MORE -50) and node 65173 (Evasion MORE -25) are refused as `not summed`. |
 | mixed_10 | Life 1174 against 1, Mana 420 against 0 | Six keystones are FLAG rows, listed as ignored (`keystone_chaos_inoculation`, `keystone_eldritch_battery`, `keystone_blood_magic`, `keystone_charge_cycle`, `keystone_conduit`, `keystone_bulwark`); PoB's Life 1 is Chaos Inoculation's. Keystone rules are not modeled. Which keystone gives Mana 0 is unverified. |
 | mixed_11 | Life 494 against 486, Armour 0 against 7, Evasion 7 against 0 | Six keystones are FLAG rows, listed as ignored (`keystone_iron_reflexes` converts evasion to armour, which fits the swap; `keystone_glancing_blows`, `keystone_giants_blood`, `keystone_emergency_aid`, `keystone_eternal_youth`, `keystone_mana_shield`). Their rules are not modeled. The Life difference is attributed to them by exclusion, unverified. |
 
-Defence coverage of the 195 targets: 28 applied, 148 unapplied, 19 refused. Applied are 28 of the `pob_has_template` stats (life, mana, energy shield,
-evasion, armour, resistances, maximum resistances, spirit). Unapplied: hit stats and flags (the defence consumer reads defence names only: 'not a defence stat'),
-and the 5 MORE stats (`not summed`). Refused: 10 `pob_has_template` and 9 `no_pob_template` stats the lexicon cannot read.
+Defence coverage of the 195 targets: 33 applied, 143 unapplied, 19 refused. Applied are 33 of the `pob_has_template` stats (life, mana, energy shield,
+evasion, armour, resistances, maximum resistances, spirit, and their MORE stats). Unapplied: hit stats and flags (the defence consumer reads defence names only: 'not a defence stat'). Refused: 10 `pob_has_template` and 9 `no_pob_template` stats the lexicon cannot read.
 
 ### Hit (typed-hit/5): 10 ok, 21 allowed
 
