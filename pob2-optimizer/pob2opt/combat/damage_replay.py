@@ -390,11 +390,13 @@ class DamageReplay:
             mods = character = weapon_crit = None
             if self._v4:
                 local = block is not None and attack
+                if attack:
+                    raw = modifiers.local_ranges(raw, block or modifiers.NO_LOCAL)
                 if local:
-                    raw = modifiers.local_ranges(raw, block)
                     weapon_crit = modifiers.local_crit(weapon["crit_raw"], block)
                 mods = modifiers.bucket(char.rows, self._tags[req.skill], attack,
-                                        modifiers.local_accuracy_row(block) if local else ())
+                                        modifiers.local_accuracy_row(block) if local else (),
+                                        tuple(char.local))
                 skipped = [] if local or block is None else [
                     (s, "local weapon block", "LOCAL", 0, "spell hit does not use the weapon")
                     for s in block["sources"]]

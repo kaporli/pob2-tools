@@ -313,9 +313,17 @@ def test_crit_multiplier_base_inc_and_more(monkeypatch):
     monkeypatch.setitem(passive_catalog._STATS, "t_cmm", (("CritMultiplier", "MORE", None, (), ()),))
     nodes = ((1, [("t_cm", 30)]), (2, [("t_cmm", 10)]), (3, [("base_critical_strike_multiplier_+", 20)]))
     b = hit(engine(True, nodes=nodes), True, nodes=(1, 2, 3)).breakdown
-    assert b.crit_multiplier == 1 + F(130, 100) * F(120, 100) * F(110, 100)
+    assert b.crit_multiplier == F(272, 100)        # 1.716 rounds to 1.72 (PoB 4223)
     c = F(1, 20)
     assert dict(b.before)["physical"] == F(45, 2) * (1 - c + c * b.crit_multiplier)
+
+
+def test_crit_extra_damage_is_rounded_to_two_places_and_floored_at_zero():
+    from pob2opt.combat.modifiers import Bucket
+    assert Bucket(mult_inc=7).multiplier(100) == F(207, 100)
+    assert Bucket(mult_base=-1, mult_inc=-5).multiplier(100) == 1 + F(94, 100)      # 0.99 x 0.95 = 0.9405
+    assert Bucket(mult_base=1, mult_inc=-5, mult_more=[-3]).multiplier(100) == F(193, 100)   # 1.01 x .95 x .97 = .9307
+    assert Bucket(mult_base=-200).multiplier(100) == 1                              # floored at 0
 
 
 def test_cannot_crit_support_beats_character_crit():
@@ -568,3 +576,35 @@ def test_conversions_snapshot_validation():
     for bad in ({"schema": "x"}, {**snap, "rows": [{"effect_id": "a"}]}, {**snap, "rows": snap["rows"] * 2}):
         with pytest.raises(ValueError):
             load(bad, content_hash(bad))
+
+
+# weapon-slot conditions (Item.lua 2543-2552)
+
+def test_weapon_crit_damage_and_accuracy_apply_to_attacks_not_spells():
+    worn = (wear(SLOT, "bow1", ("WeaponCritMult", [20]), ("WeaponAcc", [30])),)
+    spell = hit(engine(False, spell=SPELL), False, items=worn).breakdown
+    assert spell.crit_multiplier == 2
+    assert {u[1]: u[4] for u in spell.unapplied} == {
+        "CritMultiplier": "weapon condition: needs an attack with this weapon",
+        "Accuracy": "weapon condition: needs an attack with this weapon"}
+    attack = hit(engine(True), True, items=worn).breakdown
+    assert attack.crit_multiplier == 2 + F(20, 100) and attack.unapplied == ()
+    assert [a[1] for a in attack.applied] == ["CritMultiplier", "Accuracy"]
+    # the same mods on a ring are ordinary globals and do apply to a spell
+    ring = (wear("Ring 1", "ring", ("WeaponCritMult", [20])),)
+    assert hit(engine(False, spell=SPELL), False, items=ring).breakdown.crit_multiplier == F(22, 10)
+
+
+def test_weapon_without_mods_still_drops_zero_range_types():
+    args = list(damage(True))
+    dmg = args[-2]
+    dmg["implicits"] = [{"mod_row": 0, "mod_id": "conv", "granted": False, "stats": [
+        {"stat_id": "local_weapon_implicit_hidden_%_base_damage_is_fire", "min": 100, "max": 100}]}]
+    dmg["weapons"][0]["implicit_rows"] = [0]
+    args[-1] = content_hash(dmg)
+    for v4 in (False, True):
+        eng = DamageReplay(*args) if not v4 else DamageReplay(
+            *args, passives=(passive_snapshot(), content_hash(passive_snapshot())), conversions=conversions())
+        b = run(eng, True).hits[0].breakdown
+        assert [k for k, _, _ in b.ranges] == (["fire"] if v4 else ["fire", "physical"])
+        assert dict(b.after)["fire"] == dict(run(eng, True).hits[0].breakdown.after)["fire"]

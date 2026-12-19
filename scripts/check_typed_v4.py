@@ -135,6 +135,16 @@ def item_rolls(world, item):
     return out
 
 
+# Item.lua 2543-2552: on a weapon these unflagged global mods apply to attacks with that weapon only.
+WEAPON_CONDITION = frozenset({"base_critical_strike_multiplier_+", "accuracy_rating", "accuracy_rating_+%"})
+
+
+def worn_weapon(world, scn):
+    """The worn item in a weapon slot whose base is a weapon, or None."""
+    found = [i for i in scn["items"] if i["slot"] in gear.WEAPON_SLOTS and i["base_id"] in world["weapons"]]
+    return found[0] if found else None
+
+
 def expect(world, scn):
     """Expected hit values from stat ids and PoB's formulas. Returns a dict of exact values."""
     eid, level = scn["skill"], scn["level"]
@@ -142,46 +152,51 @@ def expect(world, scn):
     stats = [s for g in scn["nodes"] for s in world["nodes"][g]["stats"]]
     local = Counter()
     weapon_id = scn.get("weapon_id")
+    held = worn_weapon(world, scn)
+    stats = [(s, v, False) for s, v in stats]
     for item in scn["items"]:
-        rolls = item_rolls(world, item)
-        if item["slot"] == "Weapon 1":
-            weapon_id = item["base_id"]
-            for stat, v in rolls:
-                if stat in LOCAL:
-                    local[LOCAL[stat]] += v
-                else:
-                    stats.append([stat, v])
-        else:
-            stats += [list(r) for r in rolls]
+        for stat, v in item_rolls(world, item):
+            if stat not in DAMAGE and stat not in OTHER and stat not in LOCAL and stat not in ATTRIBUTES:
+                raise ValueError(f"unlisted stat {stat} on worn item {item['slot']}")
+            if item is held and stat in LOCAL:
+                local[LOCAL[stat]] += v
+            else:
+                stats.append((stat, v, item is held and stat in WEAPON_CONDITION))
+    if held:
+        weapon_id = held["base_id"]
     inc = {t: 0 for t in TYPES}
     other = Counter()
-    for stat, value in stats:
+    applied = []
+    for stat, value, conditional in stats:
         if stat in DAMAGE:
             types, needs = DAMAGE[stat]
             if set(needs) <= have:
+                applied.append(value)
                 for t in (types or TYPES):
                     inc[t] += value
         elif stat in OTHER:
             bucket, needs = OTHER[stat]
-            if set(needs) <= have:
+            if set(needs) | ({"attack"} if conditional else set()) <= have:
+                applied.append(value)
                 other[bucket] += value
     if attack:
         other["acc_base"] += local["accuracy"]
+        if local["accuracy"]:
+            applied.append(local["accuracy"])
     lv = world["levels"][eid, level]
     if attack:
         w = world["weapons"][weapon_id]
         base = {t: tuple(map(Fraction, p)) for t, p in weapon_ranges(w, world["implicits"]).items()}
-        if scn["items"] and any(i["slot"] == "Weapon 1" for i in scn["items"]):
-            kept = {}
-            for t in TYPES:
-                lo, hi = base.get(t, (0, 0))
-                lo, hi = lo + local[f"minimum_{t}"], hi + local[f"maximum_{t}"]
-                if t == "physical":
-                    f = Fraction(100 + local["phys_inc"], 100)
-                    lo, hi = half_up(lo * f), half_up(hi * f)
-                if lo > 0 and hi > 0:
-                    kept[t] = (lo, hi)
-            base = kept
+        kept = {}  # Item.lua 2515-2530, also for a weapon without mods
+        for t in TYPES:
+            lo, hi = base.get(t, (0, 0))
+            lo, hi = lo + local[f"minimum_{t}"], hi + local[f"maximum_{t}"]
+            if t == "physical":
+                f = Fraction(100 + local["phys_inc"], 100)
+                lo, hi = half_up(lo * f), half_up(hi * f)
+            if lo > 0 and hi > 0:
+                kept[t] = (lo, hi)
+        base = kept
         mult = Fraction(lv["multiplier_bp"], 10000)
     else:
         base = {t: (Fraction(a), Fraction(b)) for t, (a, b) in lv["spell"].items()}
@@ -191,14 +206,14 @@ def expect(world, scn):
     own = row["crit_raw"]
     if attack:
         crit = Fraction(own, 100) if own is not None else Fraction(w["crit_raw"], 100)
-        if own is None and any(i["slot"] == "Weapon 1" for i in scn["items"]):
+        if own is None and held:
             crit = half_up((crit + Fraction(local["crit_bp"], 100)) * Fraction(100 + local["crit_inc"], 100), 2)
         hit = hit_pct(((scn["accuracy"] + other["acc_base"]) * (100 + other["acc_inc"])) // 100,
                       scn["enemy"]["evasion"])
     else:
         crit, hit = Fraction(own or 0, 100), 100
     crit = min(max(half_up(crit * (100 + other["crit_inc"]) / 100, 2), Fraction(0)), Fraction(100))
-    multiplier = 1 + Fraction(100 + other["mult_inc"], 100)
+    multiplier = 1 + max(half_up(Fraction(100 + other["mult_inc"], 100) * 1, 2), Fraction(0))  # PoB 4223, 4232
     h = Fraction(hit, 100)
     c = crit / 100 * h
     mean = {t: (lo + hi) / 2 for t, (lo, hi) in ranges.items()}
@@ -206,7 +221,7 @@ def expect(world, scn):
     after = {t: h * ((1 - c) * mitigate(t, m, scn["enemy"]) + c * mitigate(t, m * multiplier, scn["enemy"]))
              for t, m in mean.items()}
     return {"hit": hit, "crit": crit, "multiplier": multiplier, "ranges": ranges, "before": before,
-            "after": after, "refused": {
+            "after": after, "applied": sorted(applied), "refused": {
                 (f"passive:{g}", s) for g in scn["nodes"] for s, _ in world["nodes"][g]["stats"]
                 if s not in DAMAGE and s not in OTHER and s not in ATTRIBUTES}}
 
@@ -244,6 +259,9 @@ def compare(world, engine, scn):
     if {k: (lo + hi) / 2 for k, (lo, hi) in got["ranges"].items()} != {
             k: (lo + hi) / 2 for k, (lo, hi) in want["ranges"].items()}:
         raise ValueError(f"scenario {scn['name']}: scaled ranges differ")
+    if sorted(v for _, _, _, v in b.applied) != want["applied"]:
+        raise ValueError(f"scenario {scn['name']}: applied rows differ: engine "
+                         f"{sorted(v for _, _, _, v in b.applied)} vs {want['applied']}")
     missing = want["refused"] - {(s, st) for s, st, _ in b.refused}
     if missing:
         raise ValueError(f"scenario {scn['name']}: stats silently dropped {sorted(missing)}")

@@ -14,6 +14,8 @@ GEAR_MODS = {
     "RingFire": [("fire_damage_+%", (10, 20))],
     "Hybrid": [("base_cast_speed_+%", (5, 9)), ("base_maximum_mana", (10, 20))],
     "BadHybrid": [("local_accuracy_rating", (3, 4)), ("some_new_stat", (1, 2))],
+    "WeaponCritMult": [("base_critical_strike_multiplier_+", (15, 25))],
+    "WeaponAcc": [("accuracy_rating", (30, 40))],
     "Life": [("base_maximum_life", (10, 20))],
 }
 

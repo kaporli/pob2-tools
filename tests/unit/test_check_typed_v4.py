@@ -157,3 +157,26 @@ def test_pob_crit_multiplier_is_not_compared_when_the_hit_cannot_crit():
     world, _, e4 = world_and_engines(None)
     res = audit.compare_scenario(world, e4, pob_scenario(hit={"PreEffectiveCritChance": 0}), {})
     assert "crit_multiplier" not in {f[0] for f in res["fields"]}
+
+
+def test_expect_follows_any_weapon_slot_and_rejects_unlisted_item_stats():
+    world, _, e4 = world_and_engines(None)
+    base = {"name": "x", "skill": "fire", "level": 1, "weapon_id": "bow1", "nodes": [],
+            "accuracy": 500, "enemy": {"armour": 0, "evasion": 0, "resistances": {}}}
+    mods = [{"mod_id": "PhysInc", "values": [40]}, {"mod_id": "WeaponCritMult", "values": [20]}]
+    for slot in ("Weapon 1", "Weapon 2"):
+        scn = {**base, "weapon_id": "bow2", "items": [{"slot": slot, "base_id": "bow2", "mods": mods}]}
+        want = audit.expect(world, scn)
+        assert want["ranges"]["physical"] == (F(21), F(42)) and want["multiplier"] == F(22, 10)
+        assert audit.compare(world, e4, scn)
+    bad = {**base, "items": [{"slot": "Ring 1", "base_id": "ring", "mods": [{"mod_id": "Life", "values": [12]}]}]}
+    with pytest.raises(ValueError, match="unlisted stat"):
+        audit.expect(world, bad)
+
+
+def test_audit_compares_applied_rows():
+    world, _, e4 = world_and_engines(None)
+    scn = {"name": "x", "skill": "fire", "level": 1, "weapon_id": "bow1", "nodes": [13], "items": [],
+           "accuracy": 500, "enemy": {"armour": 0, "evasion": 0, "resistances": {}}}
+    assert audit.compare(world, e4, scn)           # attack speed row is applied but not otherwise compared
+    assert audit.expect(world, scn)["applied"] == [20]

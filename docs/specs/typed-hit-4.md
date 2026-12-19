@@ -15,6 +15,9 @@ holds a stat id containing `convert` or `gain_as`/`gained_as`: "skill damage con
 unmodeled". Parts also inherit the primary set's hits. The command prints the number of refused
 level/parts and the stat ids. `typed-hit/1` to `/3` are unchanged.
 
+Under a `typed-hit/4` replay, a conversion skill is refused even with no nodes and no items,
+where `typed-hit/3` returned a value. This is intentional until #242 models conversion.
+
 With no nodes and no items, apart from that refusal, the result equals `typed-hit/3` for every request (same hits,
 `Breakdown`, encounter result). `typed-hit/1`, `/2`, `/3` are unchanged.
 
@@ -62,7 +65,8 @@ weapon, `weapon_id` is used as before.
    at 0 (4083). Base is the weapon crit after step 2 for attacks, unless the skill has its own
    crit, which replaces the weapon and its local block (2739, 2763); the skill crit for
    spells. A `cannot_crit` support forces 0. Crit multiplier (4187-4196):
-   `1 + (100 + sum BASE) / 100 * (1 + sum INC / 100) * product MORE`. The catalog rows
+   `extra = (100 + sum BASE) / 100 * (1 + sum INC / 100) * product MORE`, rounded to 2 places and
+   floored at 0, multiplier `1 + extra` (4223, 4232; no enemy crit modifiers are modeled). The catalog rows
    (`base_critical_strike_multiplier_+` and the attack and spell variants) are INC rows
    as PoB parses them, so with the player base of 100 they scale it.
 8. Accuracy (2924): `floor((base + sum BASE) * (1 + sum INC / 100))`, then hit chance as in
@@ -75,6 +79,17 @@ weapon, `weapon_id` is used as before.
 
 Arithmetic is exact (`int` and `Fraction`). Damage is not rounded to integers per end as PoB
 does at 4422; the audit tolerance covers it.
+
+## Weapon-slot conditions
+
+`Item.lua` 2543-2552 gives these mods on a weapon a `MainHandAttack` or `OffHandAttack` condition
+(no flags, keyword none or Attack): `Accuracy`, `CritMultiplier`, `ImpaleChance` (not Spell),
+`LifeOnHit` and `ManaOnHit` (Attack), `PhysicalDamageLifeLeech` and `PhysicalDamageManaLeech`
+(Attack); `PoisonChance` and `BleedChance` (not Spell) get the condition added. Only `Accuracy` and
+`CritMultiplier` are modeled rows: from a worn weapon slot they apply to attacks only and are
+"unapplied: weapon condition" on a spell. The same mods on other slots stay ordinary globals.
+The weapon type filter (both ends positive, 2530) runs for every attack under `typed-hit/4`, with or
+without a local block.
 
 ## Row scope
 

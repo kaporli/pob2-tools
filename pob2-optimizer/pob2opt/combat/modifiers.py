@@ -99,11 +99,12 @@ class Bucket:
         return min(max(x, Fraction(0)), Fraction(100))
 
     def multiplier(self, bonus):
-        """PoB 4187-4196: 1 + (100 + BASE) / 100 * (1 + INC / 100) * product of MORE."""
+        """PoB 4187-4232: extra = (100 + BASE) / 100 * (1 + INC / 100) * product of MORE, then
+        round(extra, 2) (4223, no enemy modifiers) and 1 + max(0, extra) (4232)."""
         extra = Fraction(bonus + self.mult_base, 100) * Fraction(100 + self.mult_inc, 100)
         for v in self.mult_more:
             extra *= Fraction(100 + v, 100)
-        return 1 + extra
+        return 1 + max(rnd(extra, 2), Fraction(0))
 
     def speed_factor_pct(self):
         """PoB 3177-3182: speed = 1 / (time / round(1 + inc / 100, 2)), as a whole percent."""
@@ -116,8 +117,17 @@ def _scope(row, flags, keywords):
     return "scope: needs " + "+".join(need) if need else ""
 
 
-def bucket(rows, tags, attack, extra=()):
-    """Sort rows into the hit model's buckets. Every row ends up applied or unapplied with a reason."""
+# Item.lua 2543-2552: on a weapon, these global mods get a MainHandAttack or OffHandAttack condition
+# (no tags, keyword none or Attack): Accuracy and CritMultiplier with no flags. The other mods the block
+# converts (ImpaleChance, Life/ManaOnHit, physical leech, Poison/BleedChance) are not modeled rows.
+_WEAPON_CONDITION = frozenset({"Accuracy", "CritMultiplier"})
+
+
+def bucket(rows, tags, attack, extra=(), weapon_slots=()):
+    """Sort rows into the hit model's buckets. Every row ends up applied or unapplied with a reason.
+
+    weapon_slots: worn weapon slots. Their converted global rows apply to attacks only.
+    """
     flags, keywords = context(tags, attack)
     b = Bucket()
     for row in list(rows) + list(extra):
@@ -125,6 +135,10 @@ def bucket(rows, tags, attack, extra=()):
         if type(value) is not int:
             raise ValueError(f"{src}: modifier value must be an int")
         miss = _scope(row, flags, keywords)
+        if (not miss and not attack and name in _WEAPON_CONDITION and not row["tags_required"]
+                and set(row["keywords_required"]) <= {"Attack"}
+                and any(src.startswith(f"item:{s}:") for s in weapon_slots)):
+            miss = "weapon condition: needs an attack with this weapon"
         why = miss
         if name in _ATTRIBUTES:
             why = why or "attribute: no effect on the hit"
@@ -192,6 +206,11 @@ def local_ranges(ranges, block):
         if lo > 0 and hi > 0:
             out[t] = (lo, hi)
     return out
+
+
+# A weapon without a local block still goes through Item.lua 2515-2530: PoB keeps a type only when
+# both ends are positive. Ends are integers and the local increases are zero, so no rounding changes.
+NO_LOCAL = {"added": {}, "physical_increase": 0}
 
 
 def local_rate_us(speed_us, block):
