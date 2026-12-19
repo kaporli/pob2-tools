@@ -1,21 +1,16 @@
-"""Modifier templates derived from PoB's own parse of the tree nodes (#246).
+"""PoB test oracle (#246): the templates PoB's own parse gives the tree nodes. Development only, never shipped.
 
-A client stat line is aligned with the PoB mods of the sd line it produced. A stat becomes a template only when
-every aligned occurrence gives the same mods (name, type, flags, keyword flags, tags) and each mod value is the
-client value, its negation or a flag. Anything else is a refusal with the evidence. Tags and flags the hit model
-does not read become `requires` entries on the row: the row is unapplied unless the scenario supplies them.
-Hand-written `passives._STATS` entries stay authoritative; `table()` is only consulted for other stats.
+A client stat line is aligned with the PoB mods of the sd line it produced. A stat gets a PoB template only when
+every aligned occurrence gives the same mods and each value is the client value, its negation or a flag.
+`check_client_stats.py` compares these with the templates derived from the client's own data.
 """
 from __future__ import annotations
 
 import json
 from collections import defaultdict
-from pathlib import Path
 
-from .passives import _DAMAGE, _FLAG_TAGS, _KEYWORD_TAGS, _OTHER, DEFENCE_NAMES, WEAPON_FLAGS
+from pob2opt.catalog.passives import _DAMAGE, _FLAG_TAGS, _KEYWORD_TAGS, _OTHER, DEFENCE_NAMES, WEAPON_FLAGS
 
-TABLE_PATH = Path(__file__).with_name("fixtures") / "derived_stats.json"
-SCHEMA = "catalog.derived_stats/1"
 TYPES = ("INC", "MORE", "BASE", "FLAG", "OVERRIDE")
 VALUES = ("client", "negated", "flag", "fixed")
 CONFLICT = "conflicting PoB parse"
@@ -38,19 +33,9 @@ def flag_names(value, bits):
 
 
 def requirement(tag):
-    """Readable `requires` entry for one PoB tag. {type = "Global"} is not a condition: None."""
-    kv = dict(p.split("=", 1) for p in tag.split(",") if "=" in p)
-    kind, var = kv.get("type"), kv.get("var")
-    keys = set(kv) - {"type"}
-    if kind == "Global" and not keys:
-        return None
-    if kind == "Condition" and var and keys <= {"var", "neg"}:
-        return ("!" if kv.get("neg") == "true" else "") + f"condition:{var}"
-    if kind == "ActorCondition" and var and keys <= {"var", "actor", "neg"}:
-        return ("!" if kv.get("neg") == "true" else "") + f"{kv.get('actor', 'self')}:{var}"
-    if kind == "Multiplier" and var and keys == {"var"}:
-        return f"multiplier:{var}"
-    return f"tag:{tag}"
+    """The `requires` entry of one PoB tag: PoB's own serialisation (sorted `key=value` pairs, e.g.
+    `type=Condition,var=LowLife`). {type = "Global"} is not a condition: None."""
+    return None if tag == "type=Global" else tag
 
 
 def _is_flag(value):
@@ -297,40 +282,3 @@ def pob_row(mod, bits):
     if t is None:
         raise ValueError(why)
     return rows("", [t], client, "")[0]
-
-
-_TABLE: dict | None = None
-
-
-def table() -> dict:
-    """The committed table: {"templates": {stat: [template]}, "refused": {stat: {reason, evidence}}, ...}."""
-    global _TABLE
-    if _TABLE is None:
-        _TABLE = load(json.loads(TABLE_PATH.read_text(encoding="utf-8")))
-    return _TABLE
-
-
-def load(data):
-    """Validate a table and return it."""
-    if not isinstance(data, dict) or data.get("schema") != SCHEMA:
-        raise ValueError("invalid derived stats table")
-    for stat, ts in data["templates"].items():
-        for t in ts:
-            if t["type"] not in TYPES or t["value"] not in VALUES or t["name"] is None:
-                raise ValueError(f"{stat}: malformed template")
-    for stat, r in data["refused"].items():
-        if r["reason"] not in REASONS:
-            raise ValueError(f"{stat}: unknown refusal reason")
-    return data
-
-
-def keystone_detail(stat):
-    """Name, reason and PoB mod names of a refused keystone."""
-    e = table()["refused"][stat]["evidence"]
-    return f"{e['name']}: {e['why']}; PoB mods: {', '.join(e['mods']) or 'none'}"
-
-
-def build_table(result, source):
-    return {"schema": SCHEMA, "source": source, "templates": result["templates"],
-            "refused": {s: {"reason": r["reason"], "evidence": r["evidence"]} for s, r in result["refused"].items()},
-            "occurrences": result["occurrences"]}

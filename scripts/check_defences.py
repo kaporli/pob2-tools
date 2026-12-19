@@ -165,7 +165,7 @@ def main(argv=None):
     for key in ("class-base", "passives", "gear", "armour"):
         ap.add_argument("--" + key + "-hash")
     ap.add_argument("--passives-excerpt", type=Path, help="passives.json instead of the client")
-    ap.add_argument("--gear-excerpt", type=Path, help="mods.json instead of the client")
+    ap.add_argument("--gear-excerpt", type=Path, help="mods.json instead of the client (optional with --passives-excerpt)")
     ap.add_argument("--class-stats", type=Path, required=True)
     ap.add_argument("--pob-defences", type=Path)
     ap.add_argument("--scenarios", type=Path)
@@ -174,10 +174,12 @@ def main(argv=None):
     args = ap.parse_args(argv)
     rows = json.loads(args.class_stats.read_text(encoding="utf-8"))["rows"]
     armour = None
-    if args.passives_excerpt and args.gear_excerpt:
+    if args.passives_excerpt:
         index = excerpt_class_index(rows)
         pas = passives.project_passives(check_passives.excerpt_tables(args.passives_excerpt))
-        mods = gear.project_item_mods(check_gear.excerpt_tables(args.gear_excerpt))
+        # Without --gear-excerpt the item table is empty: only scenarios without items can run.
+        mods = gear.project_item_mods(check_gear.excerpt_tables(args.gear_excerpt) if args.gear_excerpt
+                                      else {"Stats": [], "Mods": []})
         print("excerpts (no client build)")
     elif (args.install and args.tools and args.class_base_hash and args.passives_hash and args.gear_hash
             and args.armour_hash):

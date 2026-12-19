@@ -1,78 +1,57 @@
-# Ascendancy and keystone coverage (#246)
+# Stat templates from client data (#246)
 
-Hand-writing one stat at a time does not scale to the ascendancy nodes, so the stat table gains a derived source:
-the templates PoB itself parses for the tree nodes. `catalog/derived_stats.py` holds the derivation and the committed
-table `catalog/fixtures/derived_stats.json`; `scripts/derive_stats.py` writes and checks it.
+The engine takes its data and rules from the game client. PoB is a development reference and a test oracle only:
+nothing shipped or committed is derived from PoB's parse.
 
-## Derivation
+## What the client provides
 
-Inputs: the client passives, `pob_lines.json` (PoB's mods per sd line of every tree node, `scripts/dump_pob_lines.py`)
-and `pob_flags.json`. PoB 0.26.0, tree 1_0.
+`python -m pob2opt.catalog.client_stats --install $game --tools $tools --out client_stats.json` (reader flag `--stats`
+in `scripts/chayula_dat.mjs`; the other flags are unchanged). Build 27491293, schema pinned.
 
-1. A node's client stats (without `display_` and `dummy_` stats; zero values dropped when the counts differ) and its sd
-   lines must correspond one to one. Other nodes, and nodes whose lines PoB merged, are skipped.
-2. Stats are paired with lines by value: a line fits a stat when it has no mod (unparsed) or a mod whose value is the
-   client value, its negation or a flag (flag stats carry the value 1). A unique pairing is used. When several fit
-   (same values), the pairing is the one whose lines equal the templates other nodes agree on; when that is not unique
-   the node is listed as ambiguous and adds nothing. A stat whose value no line of its node carries is recorded as
-   refused for its value, wherever it is paired.
-3. A stat is accepted when every paired occurrence gives the same mods (name, type, flags, keyword flags, tags; the
-   `{type = "Global"}` tag is dropped) and every value is `client`, `negated` or `flag`. Otherwise it is refused with the
-   variants and example nodes as evidence: `conflicting PoB parse`, `PoB parses no modifier`, `PoB value is not the client
-   value`, `PoB modifier type is not modeled`.
+* `Stats` (30151 rows): `Id`, `IsLocal`, `IsWeaponLocal`, `Semantic` (1 PERCENT, 2 OVERRIDE_VALUE, 3 VALUE, 4 FLAG,
+  5 OVERRIDE_PERCENT, 6 PERMYRIAD, 7 OVERRIDE_PERMYRIAD), `IsVirtual`, `Category` (PassiveSkillStatCategories, 20 rows),
+  `IsScalable`, `ContextFlags` and `DotFlag` (rows into `VirtualStatContextFlags`, 42 rows).
+  `Semantic` does not decide the kind: `attack_damage_+%` is VALUE, the resistance stats are PERCENT, crit damage bonus
+  is VALUE with text "increased". `ContextFlags` are set on virtual stats only, not on passive stats (empty for
+  `axe_damage_+%`, `attack_damage_+%`), so they give no hit tags.
+* Stat description files are readable: `data/statdescriptions/*.csd` (UTF-16, 847 files incl. `stat_descriptions`
+  1.9 MB of English text, `passive_skill_stat_descriptions`, `advanced_mod_stat_descriptions`, aura and variant files, per
+  skill files). Each entry gives the stat ids, conditions on the value and the game's text with handlers
+  (`negate 1`, unit conversions): "{0}% increased [Attack] Damage with Bows". The reader keeps the English text of
+  the first three files. 11879 stats have a description; 1951 of the 2522 tree stats appear in the descriptions.
 
-`passives._STATS` and the defence and weapon tables stay authoritative. Of the 88 hand-written stats seen on the tree,
-all derive to the same rows except six where PoB adds a mod the hand table omits on purpose (`All`, `StrDex`, `StrInt`,
-`DexInt`, `WarcrySpeed`, `TotemPlacementSpeed`; `EXTRA_OK` in `check_passives.py`).
+## Derivation (`catalog/client_stats.py`)
 
-## Rows
+A stat is accepted only from this evidence: its `Stats` row (not local, semantic not FLAG or OVERRIDE_VALUE), one
+description with no value handler, a kind phrase (`{0}% increased` INC, `{0}% more` MORE, `{0:+d} to` BASE), a subject
+in the lexicon (the game's nouns: damage types and qualifiers, speeds, crit, accuracy, life, attributes, resistances)
+and a tail that is a hit tag (`for Spells`), a skill keyword (`with Attacks`), a weapon class (`with Axes`) or a
+condition (`while`, `if`, `when`, `per`, `against`, `for each`, `during`, `after`). A condition becomes a `requires`
+entry in the game's words ("while on Low Life"). Everything else is refused with its reason: `text is not a kind
+phrase`, `semantic is flag or override`, `no description text`, `subject not in the lexicon`, `description scales the
+value`, `unrecognised tail`, `description covers several stats`, `several different descriptions`, `item-local stat`.
+Names, kinds and tags are the engine's row vocabulary. Not wired into `node_modifiers` yet: the hand tables stay the
+source of the rows until the derivation is trusted. `modifiers.bucket` and `defences()` already leave rows with
+`requires` (and kinds they cannot sum) unapplied or refused.
 
-`node_modifiers(..., scope="all")` and `passives.make_rows(..., node=True)` give derived rows in the hit-row shape plus
-`requires`, a sorted tuple (empty when unconditional). Flags and keyword flags the hit model reads become
-`tags_required`, `keywords_required` and `weapon_class` as before. Everything else becomes a requirement:
-`condition:<var>`, `!condition:<var>`, `<actor>:<var>`, `multiplier:<var>`, `flag:<Name>`, `keyword:<Name>`, or
-`tag:<raw PoB tag>` (per-stat, skill-type and counted tags). A row with `requires` is unapplied unless the scenario
-supplies each entry. Kinds are `INC`, `MORE`, `BASE`, `FLAG` (value 1), `OVERRIDE`. Row values are PoB's (`negated` keeps
-PoB's sign). Scope `"hit"` is untouched: derived rows are never read there, so typed-hit/4 and /5 do not change.
+## Measured (`scripts/check_client_stats.py`, passive excerpt, PoB 0.26.0 oracle)
 
-`combat/defences.py` ignores rows with `requires` ("conditional row") and refuses an unconditional defence row of a kind
-it cannot sum (`Life MORE not summed`), so a derived `MORE` or `OVERRIDE` is reported, not dropped. `classify(stat,
-scope, node=True)` includes the table; its derived reason replaces the pattern reason when PoB's parse conflicts or
-no pattern applies. A refused keystone's refusal carries `detail` (name, reason, PoB mod names).
+* Tree stats 2522: 289 accepted (111 unconditional, 178 with `requires`). Refused: 771 text not a kind phrase, 522
+  semantic flag or override, 415 no description, 372 subject, 68 scaled, 43 tail, 37 several stats, 3 several
+  descriptions, 2 local.
+* Hand tables (passives `_STATS`, defence, weapon-class; 97 stats, 93 on the tree): 66 reproduced exactly, 27 differ
+  and only by the PoB `Hit` tag on weapon-class rows (the text says "with Axes", nothing says Hit), 0 refused.
+  Gear's global stats use these tables; gear local stats and supports are not measured.
+* Oracle (`pob_oracle.py`, `docs/evidence/P07/ascendancy-2e216b1/`): of 227 stats with both a client-derived and a PoB template,
+  185 agree, 42 disagree: 32 PoB `Hit` tags, 10 PoB-only rows: alias mods (`All`, `StrDex`, `StrInt`, `DexInt`,
+  `WarcrySpeed`, `TotemPlacementSpeed`) and five copies of `damage_+%_per_enemy_elemental_ailment`, one per ailment.
+  514 stats have a PoB template where the client derivation refused (mostly text shapes the lexicon does not read).
+  62 client-derived stats have no PoB template.
+* Ascendancy nodes (all modeled / partly / none / no stats): small 88/3/127/5 -> 90/5/123/5, notable 0/2/204/54 ->
+  4/9/193/54, keystone 0/0/38 unchanged (keystone stats are FLAG semantics with prose text).
 
-## Keystones
+## Next
 
-A keystone has one client stat and several sd lines, so lines cannot be paired with stats. It is modeled only when
-PoB parsed every sd line without merging lines, and every mod is an unconditional `INC`, `MORE` or `BASE` of a name the
-engine reads (hit and defence names) or the `NeverCrit` flag. PoB's own values are kept (`fixed`). On the 1_0 tree none
-qualifies: 0 of 38. 38 are refused, each with its reason and PoB mod names (`check_passives.py` prints them):
-no sd line parsed (Conduit, Elemental Equilibrium, Emergency Aid, Heartstopper, Indomitable Will, Necromantic Talisman,
-Resonance, Ritual Cadence), some lines unparsed (Ancestral Bond, Bulwark, Embrace the Night, Pain Attunement, Primal
-Hunger, Scarred Faith, Trarthan Ingenuity, Trusted Kinship, Unwavering Stance), lines merged (Hollow Palm Technique,
-Wildsurge Incantation), a list or tagged mod (Blackflame Covenant, Crimson Assault, Resolute Technique, Zealot's Oath),
-or no engine slot for a parsed mod (Arcane Archery, Avatar of Fire, Blood Magic, Chaos Inoculation, Eldritch Battery,
-Eternal Youth, Giant's Blood, Glancing Blows, Iron Reflexes, Lord of the Wilds, Mind Over Matter, Oasis, Vaal Pact,
-Whispers of Doom, Withering Disintegration). `NeverCrit` appears only in Resolute Technique, with a tagged `Accuracy`.
-
-## Offline result (passive excerpt, PoB 0.26.0 tree 1_0)
-
-* Table: 741 templates (338 unconditional, 403 with `requires`; 300 seen on one node only), 521 refusals (297 PoB parses no
-  modifier, 179 value not the client value, 38 keystones, 6 conflicts, 1 type). 78 nodes ambiguous.
-* Nodes in PoB's tree, ascendancy nodes only (all modeled / partly / none / no stats), typed-hit/4 table, then with the
-  defence and weapon tables, then with the derived table:
-  small 46/2/170/5, 88/3/127/5, 185/5/28/5; notable 0/0/206/54, 0/2/204/54, 42/26/138/54; start nodes 26 with no stats.
-  Of the 227 all-modeled nodes, 40 have a conditional row. All 5443 nodes: keystone 0/0/38 at every step.
-* Parity (`check_passives.py --pob-lines`): 3638 comparable nodes, 4955 compared rows, 0 mismatches, the derived table
-  equals a fresh derivation.
-* `runs/asc-excerpt/run_asc.py` (PoB, `SelectClass`, `SelectAscendClass`, every ascendancy node allocated): 26
-  ascendancies, 483 nodes. PoB includes 467 in its calculation and each derived row is among the mods it applies
-  (`--pob-asc`, 316 rows). The other 16 are Master at Arms weapon options a selection enables. With another
-  ascendancy selected PoB includes none of the nodes.
-
-## Limits
-
-* 300 templates rest on a single node. Two stats conflict because PoB gives one node's line no mod or another's value.
-* `FLAG` and `OVERRIDE` rows and rows with names no consumer reads (charms, flasks, ailments) exist, nothing applies them.
-* Values scaled by PoB (per minute, per N) are refused as `PoB value is not the client value`.
-* The client in use is the excerpt; on the live client run `check_passives.py --install ... --pob-lines` and
-  `derive_stats.py` again.
+The lexicon and tail rules are the lever: the 771 refused "not a kind phrase" texts ("X Skills have {0}% increased Y",
+"{0}% chance to ...", "gain as extra") need more shapes, each checked against the oracle. Engine row names for stats
+PoB models with a dedicated name remain an engine decision.

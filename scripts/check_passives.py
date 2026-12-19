@@ -2,8 +2,8 @@
 
 Input is the client (--install, --tools) or a public excerpt (--excerpt). With
 --pob the modeled rows of each node are checked against PoB's modifiers. --pob-lines (dump_pob_lines.py)
-replaces --pob, adds coverage per ascendancy and per node kind, and checks the derived table
-(docs/specs/ascendancy.md). --pob-asc checks PoB scenarios with an ascendancy selected.
+replaces --pob and adds coverage per ascendancy and per node kind (docs/specs/ascendancy.md). With --client-stats
+(client_stats.py --out) a third column counts the stats whose template derives from client data. --pob-asc checks PoB scenarios with an ascendancy selected.
 """
 import argparse
 import json
@@ -11,7 +11,8 @@ import sys
 from collections import Counter
 from pathlib import Path
 
-from pob2opt.catalog import derived_stats, passives
+import pob_oracle
+from pob2opt.catalog import client_stats, passives
 from pob2opt.domain.identity import content_hash
 
 
@@ -56,33 +57,40 @@ def pob_from_lines(lines):
 
 
 def group(stat):
-    """Which stat table models it: hit, defence, weapon-class, or derived (None when it is not modeled)."""
+    """Which stat table models it: hit, defence or weapon-class (None when it is not modeled)."""
     t = passives.all_templates()
     if stat not in t:
-        return "derived, requires" if passives.requires(stat) else "derived"             if passives.classify(stat, node=True) == "" else None
+        return None
     return "weapon-class" if stat in passives._WEAPON_STATS else "defence" if stat in passives._DEFENCE_STATS else "hit"
 
 
-# (label, scope, derived templates read): typed-hit/4 table, + defence and weapon-class tables, + derived table.
-MODES = (("hit", "hit", False), ("all", "all", False), ("all+derived", "all", True))
+# (label, scope, client-derived templates read): typed-hit/4 table, + defence and weapon-class tables, + client data.
+MODES = (("hit", "hit", False), ("all", "all", False), ("all+client", "all", True))
+CLIENT = {}  # stat id -> "" when its template derives from client data (filled by main with --client-stats)
 
 
-def coverage(index, scope="all", derived=True):
+def reason(stat, scope, client):
+    """Refusal reason of a stat, or "" when modeled; client=True also accepts the client-derived templates."""
+    why = passives.classify(stat, scope)
+    return "" if why and client and CLIENT.get(stat) == "" else why
+
+
+def coverage(index, scope="all", derived=False):
     """(nodes by reason, stat occurrences by reason, node state, modeled stat occurrences by table).
 
-    Scope "hit" is the typed-hit/4 table; "all" adds the defence and weapon-class tables, derived the derived table.
+    Scope "hit" is the typed-hit/4 table; "all" adds the defence and weapon-class tables, derived the client data.
     """
     nodes, stats, state, groups = Counter(), Counter(), Counter(), Counter()
     for graph, node in index.items():
         reasons = set()
         for stat, _ in node["stats"]:
-            reason = passives.classify(stat, scope, node=derived) or "modeled"
-            stats[reason] += 1
-            reasons.add(reason)
-            if reason == "modeled":
-                groups[group(stat) if derived or scope == "hit" or stat in passives.all_templates() else None] += 1
-        for reason in reasons:
-            nodes[reason] += 1
+            why = reason(stat, scope, derived) or "modeled"
+            stats[why] += 1
+            reasons.add(why)
+            if why == "modeled":
+                groups[group(stat) or "client-derived"] += 1
+        for why in reasons:
+            nodes[why] += 1
         state["no stats" if not node["stats"] else "all modeled" if reasons == {"modeled"}
               else "none modeled" if "modeled" not in reasons else "partly modeled"] += 1
     return nodes, stats, state, groups
@@ -126,10 +134,7 @@ def compare(index, pob, flags):
             try:
                 found.append((passives.comparable(passives.pob_row(mod, flags)), mod))
             except ValueError:
-                try:
-                    found.append((passives.comparable(derived_stats.pob_row(mod, flags)), mod))
-                except ValueError:
-                    refused.append(mod)
+                refused.append(mod)
         bad = []
         for row in expected:
             want = passives.comparable(row)
@@ -159,13 +164,23 @@ def compare(index, pob, flags):
         out["compared rows"] += len(expected) - len(bad)
         # A leftover PoB mod carrying the value of a modeled line, and of no unmodeled
         # line on the node, is attributed to the modeled line.
-        other = {v for st, v in node["stats"] if passives.classify(st, node=True) != ""}
+        other = {v for st, v in node["stats"] if passives.classify(st) != ""}
         for mod in [f[1] for f in found] + refused:
             stats = sorted({r["stat"] for r in expected if r["value"] == mod["value"]})
             if stats and mod["value"] not in other:
                 ok = any(mod["name"] in EXTRA_OK.get(st, ()) for st in stats)
                 extras.append((graph, stats[0], mod["name"], ok))
     return out, problems, missing, verified, extras
+
+
+def client_derivations(index, path):
+    """{stat id: "" or refusal reason} for every stat on the nodes, derived from the client snapshot alone."""
+    data = client_stats.load(json.loads(Path(path).read_text(encoding="utf-8")))
+    out = {}
+    for stat in {s for n in index.values() for s, _ in n["stats"]}:
+        _, _, why = client_stats.derive(stat, data["stats"].get(stat), data["text"].get(stat))
+        out[stat] = why
+    return out
 
 
 def kind_of(node, tree):
@@ -178,8 +193,8 @@ def kind_of(node, tree):
 STATES = ("all modeled", "partly modeled", "none modeled", "no stats")
 
 
-def node_state(node, scope, derived=True):
-    reasons = {passives.classify(s, scope, node=derived) or "modeled" for s, _ in node["stats"]}
+def node_state(node, scope, derived=False):
+    reasons = {reason(s, scope, derived) or "modeled" for s, _ in node["stats"]}
     return ("no stats" if not node["stats"] else "all modeled" if reasons == {"modeled"}
             else "none modeled" if "modeled" not in reasons else "partly modeled")
 
@@ -198,54 +213,20 @@ def tables_by_group(index, lines):
             if g:
                 for key in ((g, kind), (g, "any kind")):
                     for label, scope, derived in MODES:
-                        out.setdefault(key, {}).setdefault(label, Counter())[node_state(node, scope, derived)] += 1
+                        state = node_state(node, scope, derived)
+                        c = out.setdefault(key, {}).setdefault(label, Counter())
+                        c[state] += 1
     return out
 
 
 def print_tables(tables):
     """Coverage per ascendancy and per kind: states as all/partly/none/no-stats for each of MODES."""
     print("coverage by ascendancy and node kind (all modeled/partly/none/no stats): "
-          + " -> ".join(m[0] for m in MODES))
+          + " -> ".join(m[0] for m in MODES if m[0] != "all+client" or CLIENT))
     for (g, kind), by in sorted(tables.items(), key=lambda kv: (kv[0][0].startswith("("), kv[0][0] != "(any)",
                                                                 kv[0])):
-        cells = ["/".join(str(by[m[0]][s]) for s in STATES) for m in MODES]
+        cells = ["/".join(str(by[m[0]][s]) for s in STATES) for m in MODES if m[0] in by]
         print(f"  {g} | {kind} | {sum(by['hit'].values())} nodes | " + " -> ".join(cells))
-
-
-def derived_report(index, lines, flags, table):
-    """Table counts, the hand-written stats it disagrees with, and the derivation made again."""
-    t = table["templates"]
-    conditional = sorted(s for s, ts in t.items() if any(derived_stats.split_flags(x)[3] for x in ts))
-    single = sum(1 for s in t if table["occurrences"].get(s) == 1)
-    print(f"derived table: {len(t)} templates ({len(t) - len(conditional)} unconditional, {len(conditional)} "
-          f"with requires, {single} seen once); refused {len(table['refused'])} "
-          f"{dict(Counter(r['reason'] for r in table['refused'].values()))}")
-    for stat, r in sorted(table["refused"].items()):
-        if r["reason"] == derived_stats.CONFLICT:
-            print("  conflict", stat, json.dumps(r["evidence"]))
-    kinds = {n["id"]: n["kind"] for n in lines["nodes"]}
-    modeled = sorted(n["name"] for g, n in index.items()
-                     if kinds.get(g) == "keystone" and any(st in t for st, _ in n["stats"]))
-    print(f"keystones modeled ({len(modeled)}, rows exist; applied only where the engine reads the row name):",
-          ", ".join(modeled))
-    for stat, r in sorted(table["refused"].items(), key=lambda kv: kv[1]["evidence"].get("name", "")
-                          if isinstance(kv[1]["evidence"], dict) else ""):
-        if r["reason"] == derived_stats.KEYSTONE:
-            print("  keystone refused", derived_stats.keystone_detail(stat))
-    differs = 0
-    for stat, ts in sorted(t.items()):
-        if stat in passives.all_templates():
-            mine = sorted(map(str, (passives.comparable(r) for r in passives.make_rows(stat, 7, "x"))))
-            derived = sorted(map(str, (passives.comparable(r) for r in derived_stats.rows(stat, ts, 7, "x"))))
-            if mine != derived:
-                differs += 1
-                names = sorted({x["name"] for x in ts} - {r["name"] for r in passives.make_rows(stat, 7, "x")})
-                print(f"  hand-written differs from derived: {stat}, derived adds {names}")
-    print(f"  hand-written stats seen on the tree: {sum(1 for s in t if s in passives.all_templates())} derived, "
-          f"{differs} differ")
-    fresh = derived_stats.build_table(derived_stats.derive(index, lines, flags), table["source"])
-    print("  committed table", "equals" if fresh == table else "DIFFERS FROM", "the derivation from these inputs")
-    return fresh == table
 
 
 def asc_scenarios(path, index, flags):
@@ -272,7 +253,7 @@ def asc_scenarios(path, index, flags):
                 got = []
                 for m in n["mods"]:
                     try:
-                        got.append(passives.comparable(derived_stats.pob_row(m, flags)))
+                        got.append(passives.comparable(pob_oracle.pob_row(m, flags)))
                     except ValueError:
                         pass
                 for row in passives.node_modifiers(index, [n["id"]])["rows"]:
@@ -296,6 +277,7 @@ def main(argv=None):
     ap.add_argument("--pob", type=Path, help="pob_nodes.json")
     ap.add_argument("--pob-lines", type=Path, help="pob_lines.json: PoB's parse per sd line (replaces --pob)")
     ap.add_argument("--pob-flags", type=Path, help="pob_flags.json (default: next to --pob)")
+    ap.add_argument("--client-stats", type=Path, help="client_stats.py --out snapshot")
     ap.add_argument("--pob-asc", type=Path, help="pob_asc.json: PoB scenarios with an ascendancy selected")
     ap.add_argument("--allow-drift", action="store_true",
                     help="do not fail on value or stat drift (client newer than PoB)")
@@ -307,13 +289,17 @@ def main(argv=None):
     index, label = read_index(args, ap)
     print(label)
     print("records digest", content_hash([index[g] for g in sorted(index)]))
+    if args.client_stats:
+        CLIENT.update(client_derivations(index, args.client_stats))
     for label, scope, derived in MODES:
+        if derived and not CLIENT:
+            continue
         nodes, stats, state, groups = coverage(index, scope, derived)
         print(f"scope {label}: nodes", len(index), dict(state))
         print("  modeled stat occurrences by table", dict(groups))
         print("  coverage by reason (nodes with the reason, stat occurrences)")
-        for reason, n in stats.most_common(args.top):
-            print(f"    {reason}: {nodes[reason]} nodes, {n} stats")
+        for why, n in stats.most_common(args.top):
+            print(f"    {why}: {nodes[why]} nodes, {n} stats")
     source = args.pob_lines or args.pob
     if not source:
         return 0
@@ -322,7 +308,6 @@ def main(argv=None):
     fail = False
     if args.pob_lines:
         print_tables(tables_by_group(index, pob))
-        fail |= not derived_report(index, pob, flags, derived_stats.table())
         pob = pob_from_lines(pob)
     print("PoB", pob["pob_version"], "tree", pob["tree_version"])
     result, problems, missing, verified, extras = compare(index, pob, flags)

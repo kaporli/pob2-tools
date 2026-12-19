@@ -1,10 +1,12 @@
 """Dump PoB's per-line parse of every passive tree node (pob_lines.json) and its flag bits (pob_flags.json).
 
-Usage: python dump_pob_lines.py <PoB checkout> <output dir>. Needs pob2-mcp on the path. Each sd line of a node
+Usage: python dump_pob_lines.py <PoB checkout> <output dir>. Needs pob2-mcp on the path. The checkout's git
+commit is recorded as pob_commit. Each sd line of a node
 lists the mods PoB parsed from it, with `extra` when text was left unparsed and `combined` when the line was
 merged with the next ones.
 """
 import json
+import subprocess
 import sys
 from pathlib import Path
 
@@ -44,7 +46,9 @@ def main(root, out):
     r = e.eval_lua(LUA)
     out = Path(out)
     (out / "pob_lines.json").write_text(json.dumps(
-        {"pob_version": r["pob"], "tree_version": r["version"], "nodes": r["nodes"]}), encoding="utf-8")
+        {"pob_version": r["pob"], "pob_commit": subprocess.check_output(
+            ["git", "-C", str(root), "rev-parse", "HEAD"], text=True).strip(),
+         "tree_version": r["version"], "nodes": r["nodes"]}), encoding="utf-8")
     flags = e.eval_lua("return {ModFlag = ModFlag, KeywordFlag = KeywordFlag}")
     (out / "pob_flags.json").write_text(json.dumps(flags), encoding="utf-8")
 
