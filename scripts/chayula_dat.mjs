@@ -77,7 +77,7 @@ const select = decay ? {
   Mods: ['Id','Level','Domain','GrantedEffectsPerLevel',
          ...Array.from({length:8}, (_, i) => ['Stat'+(i+1),'Stat'+(i+1)+'Value']).flat()]
 }
-const profiles = ['--profiles', '--damage'].includes(process.argv[4])
+const profiles = ['--profiles', '--damage', '--extended'].includes(process.argv[4])
 if (profiles) {
   select.GrantedEffects.push('ActiveSkill')
   select.ActiveSkills = ['Id', 'ActiveSkillTypes', 'IsManuallyCasted', 'IsGem']
@@ -96,7 +96,14 @@ if (profiles || timing || process.argv[4] === '--mechanics') {
                                          'AdditionalStats', 'AdditionalStatsValues']
   select.BaseItemTypes = ['Id', 'Name']
 }
-if (process.argv[4] === '--damage') {
+const extended = process.argv[4] === '--extended'
+if (extended) {
+  select.GrantedEffects.push('AddedActiveSkillTypes', 'SupportsGemsOnly', 'CannotBeSupported',
+                             'SupportWeaponRestrictions', 'AddedMinionActiveSkillTypes')
+  // Schema SHA pinned above. Column 23 is unnamed, matched against exported level data.
+  select.GrantedEffectsPerLevel.push('CostMultiplier', 'ReservationMultiplier', 'offsetMs')
+}
+if (extended || process.argv[4] === '--damage') {
   select.ActiveSkills.push('WeaponRequirements')
   select.ActiveSkillWeaponRequirement = ['Id', 'WieldableClasses']
   select.WieldableClasses = ['ItemClass', 'TwoWeaponSlots']
@@ -116,8 +123,11 @@ for (const [name, keys] of Object.entries(select)) {
   const dat = readDatFile('.datc64', data)
   const spec = schema.tables.find(t => t.name === name && (t.validFor & 2))
   let offset = 0
-  const headers = spec.columns.map(c => {
-    const h = {name:c.name, offset, type:descriptor(c)}
+  const headers = spec.columns.map((c, i) => {
+    const recovered = extended && name === 'GrantedEffectsPerLevel' && i === 23
+    if (recovered && (c.name || c.type !== 'i32' || c.array || c.interval))
+      throw Error('revalidate additional attack time column')
+    const h = {name:recovered ? 'offsetMs' : c.name, offset, type:descriptor(c)}
     offset += getHeaderLength(h, dat)
     return h
   })

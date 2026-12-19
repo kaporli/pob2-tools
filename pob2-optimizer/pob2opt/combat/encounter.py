@@ -3,11 +3,21 @@
 The caller supplies damage, costs and timing. Buff requirements gate casting.
 An optional flat impact bonus checks a named buff at impact time. Neither
 mechanism infers rules from a skill name. Timed states have exclusive ends.
+
+An action may carry an explicit finite plan of secondary hits. A ``contact``
+follows an accepted primary impact. An ``on_hit`` explosion follows the
+primary and every connected contact. An ``on_kill`` explosion follows the
+primary or a contact that kills its target. Explosions never trigger anything
+and contacts never trigger contacts. Secondary events run in the impact phase,
+ordered by scheduling: contacts in plan order, then explosions in plan order.
+Records of an action with a plan carry unique event ids and the id of the
+event that triggered them. Each secondary hit is counted once in the totals.
 """
 from __future__ import annotations
 
 from collections import deque
 from dataclasses import dataclass, replace
+from itertools import count
 
 from .events import DEFAULT_MAX_EVENTS, DECIDE, IMPACT, EventLimitExceeded, EventLoop
 from .payment import Balance
@@ -15,6 +25,7 @@ from .periodic import PeriodicEffects
 
 Pairs = tuple[tuple[str, int], ...]
 SCORE_WINDOW_US = 120_000_000
+SECONDARY_KINDS = ("contact", "on_hit", "on_kill")
 
 
 @dataclass(frozen=True)
@@ -41,6 +52,16 @@ class Target:
 
 
 @dataclass(frozen=True)
+class Secondary:
+    kind: str
+    target: str
+    damage: int
+    delay_us: int = 0
+    source: str = ""
+    before_mitigation: int | None = None
+
+
+@dataclass(frozen=True)
 class Action:
     at_us: int
     skill: str
@@ -60,6 +81,8 @@ class Action:
     effect_mode: str = "stack"
     stored_uses: int = 1
     mana_per_minute: int = 0
+    secondary: tuple[Secondary, ...] = ()
+    before_mitigation: int | None = None
 
 
 @dataclass(frozen=True)
@@ -72,6 +95,10 @@ class Record:
     effective: int = 0
     mana_spent: int = 0
     effect_id: str = ""
+    before_mitigation: int | None = None
+    event_id: int = 0   # unique and positive when the action has a secondary plan
+    parent_id: int = 0  # event_id of the triggering record, 0 for a primary impact
+    owner: str = ""     # skill that owns the damage of a secondary hit
 
 
 @dataclass(frozen=True)
@@ -120,6 +147,32 @@ def _live(state, end):
     return tuple((n, e) for n, e in state.items() if e > end)
 
 
+def _secondaries(plan, hp):
+    """Validate a plan. Return the most events it can schedule."""
+    if not isinstance(plan, tuple):
+        raise ValueError("invalid secondary plan")
+    contacts = explosions = 0
+    for s in plan:
+        if not isinstance(s, Secondary):
+            raise ValueError("secondary must be a Secondary")
+        if type(s.kind) is not str or s.kind not in SECONDARY_KINDS:
+            raise ValueError("invalid secondary kind: %r" % (s.kind,))
+        if _str(s.target, "secondary target") not in hp:
+            raise ValueError("unknown secondary target %r" % (s.target,))
+        if s.source != "":
+            _str(s.source, "source")
+        if s.before_mitigation is not None:
+            _int(s.before_mitigation, "pre-mitigation hit")
+        _int(s.damage, "secondary damage")
+        _int(s.delay_us, "secondary delay_us")
+        if s.kind == "contact":
+            contacts += 1
+        else:
+            explosions += 1
+    # Each explosion can follow the primary and every contact.
+    return contacts + explosions * (contacts + 1)
+
+
 def simulate(actor, targets, actions, limit_us, *, max_events=DEFAULT_MAX_EVENTS) -> Result:
     """Replay once. Process limit effects. Score effective damage in [0, 120s)."""
     _int(limit_us, "limit_us")
@@ -160,6 +213,8 @@ def simulate(actor, targets, actions, limit_us, *, max_events=DEFAULT_MAX_EVENTS
         raise ValueError("expected at least one target")
     loop = EventLoop(limit_us, max_events=max_events)
     effects = PeriodicEffects(loop)
+    explosions = {}
+    planned = 0
     for index, a in enumerate(actions):
         if index >= max_events:
             raise EventLimitExceeded("action script exceeds event budget")
@@ -192,7 +247,14 @@ def simulate(actor, targets, actions, limit_us, *, max_events=DEFAULT_MAX_EVENTS
                 raise ValueError("too many pending recharges")
         elif a.skill in pending:
             raise ValueError("single-use skill with pending recharges")
+        if a.before_mitigation is not None:
+            _int(a.before_mitigation, "pre-mitigation hit")
         effects.validate(a)
+        planned += _secondaries(a.secondary, hp)
+        if index + 1 + planned > max_events:
+            raise EventLimitExceeded("secondary plans exceed event budget")
+        if a.secondary:
+            explosions[id(a)] = tuple(s for s in a.secondary if s.kind != "contact")
         if a.at_us < limit_us:
             loop.schedule(a.at_us, DECIDE, "decide", a)
 
@@ -200,14 +262,16 @@ def simulate(actor, targets, actions, limit_us, *, max_events=DEFAULT_MAX_EVENTS
     trace = []
     raw = effective = scored = 0
     living = len(hp)
+    ids = count(1)
 
-    def hit(now, kind, skill, target, damage, effect_id):
+    def hit(now, kind, skill, target, damage, effect_id, event_id=0, parent_id=0, owner="", before=None):
         nonlocal living, raw, effective, scored
         if hp[target] <= 0:
             return False
         eff = min(damage, hp[target])
         hp[target] -= eff
-        trace.append(Record(now, kind, skill, target, damage, eff, effect_id=effect_id))
+        trace.append(Record(now, kind, skill, target, damage, eff, effect_id=effect_id,
+                            event_id=event_id, parent_id=parent_id, owner=owner, before_mitigation=before))
         raw += damage
         effective += eff
         if now < SCORE_WINDOW_US:
@@ -217,6 +281,15 @@ def simulate(actor, targets, actions, limit_us, *, max_events=DEFAULT_MAX_EVENTS
             if not living:
                 raise _Done
         return hp[target] > 0
+
+    def follow(now, a, parent, killed, contacts):
+        """Schedule the secondaries triggered by one connected hit."""
+        for s in (a.secondary if contacts else ()):
+            if s.kind == "contact":
+                loop.schedule(now + s.delay_us, IMPACT, "secondary", (a, s, next(ids), parent))
+        for s in explosions[id(a)]:
+            if s.kind == "on_hit" or (killed and s.kind == "on_kill"):
+                loop.schedule(now + s.delay_us, IMPACT, "secondary", (a, s, next(ids), parent))
 
     def handle(event):
         nonlocal ready
@@ -242,9 +315,19 @@ def simulate(actor, targets, actions, limit_us, *, max_events=DEFAULT_MAX_EVENTS
             loop.schedule(now + a.duration_us + a.delay_us, IMPACT, "impact", a)
         elif event.kind == "impact":
             bonus = p.impact_bonus if buffs.get(p.impact_buff, 0) > now else 0
-            alive = hit(now, "impact", p.skill, p.target, p.damage + bonus, p.effect_id)
+            accepted = hp[p.target] > 0
+            eid = next(ids) if p.secondary else 0
+            alive = hit(now, "impact", p.skill, p.target, p.damage + bonus, p.effect_id, eid, before=p.before_mitigation)
+            if accepted and eid:
+                follow(now, p, eid, hp[p.target] == 0, True)
             if alive and p.ticks > 0:
                 effects.apply(p)
+        elif event.kind == "secondary":
+            a, s, eid, parent = p
+            accepted = hp[s.target] > 0
+            hit(now, s.kind, a.skill, s.target, s.damage, "", eid, parent, s.source or a.skill, s.before_mitigation)
+            if accepted and s.kind == "contact":
+                follow(now, a, eid, hp[s.target] == 0, False)
         else:
             effects.tick(p, hit)
 
