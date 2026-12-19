@@ -433,7 +433,7 @@ def _used(entry):
     return names | set(entry["required"])
 
 
-def _mods(key, entry, tags):
+def _mods(key, entry, tags, scope=None):
     """Check an index entry against this module's tables and return (kind, types, value) rows."""
     eid = entry.get("effect_id")
     if (eid, entry.get("level")) != key:
@@ -456,9 +456,19 @@ def _mods(key, entry, tags):
         if not _matches(entry.get("allowed"), entry.get("excluded"), tags, str(key)):
             raise ValueError(f"{eid} does not support this skill")
         rows = [(_STATS[m["stat"]], m.get("value")) for m in ms]
+    if scope is not None:  # typed-hit/5: a row whose tag the hit's flags lack does not apply, as in PoB
+        keep = [r for r, req in zip(rows, _requires(entry, eid)) if req <= scope]
+        return [(spec[0], spec[1], _int_exact(v, f"{key}.value")) for spec, v in keep]
     if not need <= tags:
         raise ValueError(f"{eid} requires {sorted(need)}")
     return [(spec[0], spec[1], _int_exact(v, f"{key}.value")) for spec, v in rows]
+
+
+def _requires(entry, eid):
+    """Required tags of each row of an index entry, in row order."""
+    if "mods" not in entry:
+        return [set(_SPECS[eid][0])]
+    return [set(_STATS[m["stat"]][2]) for m in entry["mods"]]
 
 
 def _typed(entries, name):
@@ -473,10 +483,11 @@ def _typed(entries, name):
 
 
 def scale(ranges: dict, tags: set, selected: tuple, index: dict, *,
-          increased: tuple = (), more: tuple = ()) -> dict:
+          increased: tuple = (), more: tuple = (), scope: set | None = None) -> dict:
     """Apply summed increased once, then each more multiplier separately, by damage type.
 
-    ``increased`` entries are ints (all types) or (value, types) pairs; ``more`` entries are
+    ``tags`` are the skill's types. ``scope`` (typed-hit/5) are the hit's own flags: rows needing a tag
+    outside it are skipped instead of refusing the skill. ``ranges`` ends are non-negative ints or Fractions (typed-hit/5 conversion). ``increased`` entries are ints (all types) or (value, types) pairs; ``more`` entries are
     (value, types) pairs, applied after the supports' own more multipliers.
     """
     if type(selected) is not tuple or type(increased) is not tuple or type(more) is not tuple:
@@ -493,7 +504,7 @@ def scale(ranges: dict, tags: set, selected: tuple, index: dict, *,
     for name, rng in ranges.items():
         if not isinstance(name, str) or not isinstance(rng, tuple) or len(rng) != 2:
             raise ValueError(f"range {name!r}: expected (min, max) tuple")
-        lo, hi = (_int(v, f"range {name}") for v in rng)
+        lo, hi = (v if isinstance(v, Fraction) and v >= 0 else _int(v, f"range {name}") for v in rng)  # converted ranges are exact
         if hi < lo:
             raise ValueError(f"range {name}: invalid {lo}..{hi}")
         base[name] = (lo, hi)
@@ -511,7 +522,7 @@ def scale(ranges: dict, tags: set, selected: tuple, index: dict, *,
         entry = index.get(key)
         if entry is None:
             raise ValueError(f"unresolved support {key}")
-        mods += _mods(key, entry, tags)
+        mods += _mods(key, entry, tags, scope)
         added[key[0]] = set(entry.get("added", ())) if "mods" in entry else set()
         used[key[0]] = _used(entry) if "mods" in entry else set()
     for a, types in added.items():

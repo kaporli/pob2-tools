@@ -10,7 +10,7 @@ from ..catalog.stat_sets import DAMAGE_STATS, STATUSES
 from .encounter import Action, Result
 from .mitigation import Enemy
 from .typed_hit import Breakdown, CritInput, FollowUp, resolve_hit
-from . import modifiers
+from . import conversion, modifiers
 from .events import DEFAULT_MAX_EVENTS, EventLimitExceeded
 from .timed_replay import TimedReplay, TimedRequest, TimedReport
 
@@ -215,7 +215,10 @@ class DamageReplay:
                 if conversions is None:
                     raise ValueError("typed-hit/4 needs a skill conversions snapshot")
                 self._conv = skill_conversions.load(*conversions)
-                self._rule = "typed-hit/4"
+                # A /2 snapshot (mods mapped to PoB names) selects typed-hit/5, a /1 snapshot typed-hit/4.
+                self._conv_mods = skill_conversions.details(conversions[0])
+                self._area = skill_conversions.areas(conversions[0])
+                self._rule = "typed-hit/5" if conversions[0]["schema"] == skill_conversions.SCHEMA2 else "typed-hit/4"
                 self._weapon_rows = list(damage["weapons"])
         if self._typed:
             self._supports = _index(damage.get("supports"), ("effect_id", "level"))
@@ -321,9 +324,22 @@ class DamageReplay:
         if (req.nodes or req.items) and not self._v4:
             raise ValueError("nodes and items require typed-hit/4")
         char = block = mods = None
+        conv_mods = []
+        scope = None
         if self._v4:
-            if (req.skill, req.level, req.part) in self._conv:
-                raise ValueError("skill damage conversion unmodeled")
+            key = req.skill, req.level, req.part
+            if self._rule == "typed-hit/5":
+                # The hit's Area flag comes from the stat set (is_area_damage), not the skill types.
+                if key not in self._area:
+                    raise ValueError("no area flag for this level or part")
+                scope = (self._tags[req.skill] - {"Area"}) | ({"Area"} if self._area[key] else set())
+            if key in self._conv:
+                if self._rule != "typed-hit/5":
+                    raise ValueError("skill damage conversion unmodeled")
+                conv_mods, refused = self._conv_mods[key]
+                if refused:
+                    raise ValueError("skill damage conversion refused: "
+                                     + "; ".join(f"{s} ({why})" for s, why in refused))
             char = modifiers.collect(self._passives, self._gear, self._weapon_rows, req.nodes, req.items)
             if len(char.local) > 1:
                 raise ValueError("two weapons worn: ambiguous")
@@ -394,7 +410,7 @@ class DamageReplay:
                     raw = modifiers.local_ranges(raw, block or modifiers.NO_LOCAL)
                 if local:
                     weapon_crit = modifiers.local_crit(weapon["crit_raw"], block)
-                mods = modifiers.bucket(char.rows, self._tags[req.skill], attack,
+                mods = modifiers.bucket(char.rows, scope if scope is not None else self._tags[req.skill], attack,
                                         modifiers.local_accuracy_row(block) if local else (),
                                         tuple(char.local))
                 skipped = [] if local or block is None else [
@@ -415,13 +431,17 @@ class DamageReplay:
                     if raw[kind][0] < 0 or raw[kind][0] > raw[kind][1]:
                         raise ValueError(f"invalid flat added {kind} damage")
             ranges = {name: (x * multiplier, y * multiplier) for name, (x, y) in raw.items()}
+            low = sum(x for x, _ in ranges.values())
+            high = sum(y for _, y in ranges.values())
+            if conv_mods:
+                # Conversion and gain-as act on the base by type, before INC and MORE (CalcOffence.lua 4381-4390).
+                ranges = conversion.apply(ranges, conv_mods)
+                character["conversion"] = tuple(conv_mods)
             crit = self._crit_input(req, attack, weapon, mods, weapon_crit) if self._crit else None
             details = resolve_hit(req, ranges, self._tags[req.skill], self._supports, meta,
                                   weapon["implicit_rows"] if attack else (), crit,
                                   increased=tuple(mods.inc) if mods else (),
-                                  more=tuple(mods.more) if mods else (), character=character)
-            low = sum(x for x, _ in ranges.values())
-            high = sum(y for _, y in ranges.values())
+                                  more=tuple(mods.more) if mods else (), character=character, scope=scope)
             before = int(sum(dict(details.before).values()))
             # typed-hit/3 judges positivity on the unscaled range, before supports, hit chance and crit.
             # Earlier rules keep their floored expected value so their results do not change.

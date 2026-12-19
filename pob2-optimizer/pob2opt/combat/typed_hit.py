@@ -2,7 +2,7 @@
 from dataclasses import dataclass, replace
 from fractions import Fraction
 
-from ..catalog.hit_supports import scale
+from ..catalog.hit_supports import _STATS, scale
 from .encounter import Secondary
 from .mitigation import Enemy, mitigate
 
@@ -37,6 +37,7 @@ class Breakdown:
     refused: tuple = ()
     partial: tuple = ()
     local: tuple = ()
+    conversion: tuple = ()  # typed-hit/5: (PoB mod name, value) of the skill's conversion and gain-as rows
 
 
 @dataclass(frozen=True)
@@ -63,17 +64,18 @@ def expected(before, enemy, crit):
 
 
 def resolve_hit(req, ranges, tags, supports, meta, implicit_rows, crit=None, *, increased=(), more=(),
-                character=None):
+                character=None, scope=None):
     if not isinstance(req.enemy, Enemy) or not isinstance(req.followups, tuple):
         raise ValueError("unresolved enemy or secondary hit plan")
     if meta["prohibited"] and req.supports:
         raise ValueError("active effect cannot be supported")
-    scaled = scale(ranges, tags, req.supports, supports, increased=increased, more=more)
+    scaled = scale(ranges, tags, req.supports, supports, increased=increased, more=more, scope=scope)
     trace = []
     for eid, level in req.supports:
         entry = supports[eid, level]
         if "mods" in entry:  # v2 entry: one row per applied mod
-            trace += [(eid, level, m["stat"], m["kind"], m["value"]) for m in entry["mods"]]
+            trace += [(eid, level, m["stat"], m["kind"], m["value"]) for m in entry["mods"]
+                      if scope is None or set(_STATS[m["stat"]][2]) <= scope]
             if entry.get("cannot_crit"):
                 trace.append((eid, level, "global_cannot_crit", "FLAG", 1))
                 if crit is not None:

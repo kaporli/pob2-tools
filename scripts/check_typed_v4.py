@@ -495,7 +495,7 @@ def compare_scenario(world, engine, scn, maps):
                 if hit.get(f"{t.capitalize()}MaxBase")),
             f"PoB weapon: {scn['pob'].get('weapon')}",
             f"PoB Accuracy {hit['Accuracy']}, evasion {scn['pob']['enemy']['Evasion']}",
-            f"engine refused: {[r for r in b.refused if r[2] in gear.DAMAGE_REASONS or 'damage' in r[2]]}",
+            f"engine refused: {list(b.refused)}",
             f"engine unapplied: {[u[:2] + (u[4],) for u in b.unapplied]}",
             f"engine applied: {[a[:2] for a in b.applied]}",
             f"engine timing: {timing_evidence(world, engine, args, scn, duration)}"]
@@ -641,7 +641,7 @@ def check(args):
     gears = gear.capture(args.install, args.tools)
     costs, _, _, _, profiles, _, data, _ = inputs
     engine3 = DamageReplay(*inputs)
-    conv = skill_conversions.capture(args.install, args.tools)
+    conv = skill_conversions.capture(args.install, args.tools, schema=skill_conversions.SCHEMA)  # typed-hit/4 reads /1
     engine4 = DamageReplay(*inputs, passives=(pas, args.passives_hash), gear=(gears, args.gear_hash),
                            conversions=(conv, args.conversions_hash))
     world = make_world(costs, profiles, data, pas, gears)
