@@ -1,6 +1,7 @@
 """Character modifiers of the typed hit (typed-hit/4): collect rows, bucket them, apply the local block."""
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass, field
 from fractions import Fraction
 
@@ -92,6 +93,10 @@ class Bucket:
     def accuracy(self, base):
         """PoB CalcOffence.lua 2924: floor(base * (1 + inc / 100)). PoB clamps at 0, hit_chance maps negatives to 5."""
         return (base + self.acc_base) * (100 + self.acc_inc) // 100
+
+    def accuracy_pob(self, base):
+        """PoB 2924 in doubles: max(0, floor(base * (1 + inc / 100) * more)), more = 1 here. Used with a character."""
+        return max(math.floor((base + self.acc_base) * (1 + self.acc_inc / 100)), 0)
 
     def crit_chance(self, base):
         """PoB 4054-4094 (4083): round(base * (1 + inc / 100), 2), then the 100 cap. base in percent."""
