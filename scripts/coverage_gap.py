@@ -19,7 +19,7 @@ asserted. Verdicts:
   inside-open        inside the model (it changes the hit or the survival the model computes) and not implemented
   unclassified       no rule matches (printed so a rule can be added; nothing is hidden in it)
 
-Two numbers besides the headline: `decided`, the share of units that are applied or judged, and `in-model`, applied or
+Two numbers besides the headline: `decided`, the share of units that are applied (by either consumer) or judged, and `in-model`, applied or
 judged or condition over all units that are not outside. Neither counts toward the 9/10 threshold.
 
 Usage: python scripts/coverage_gap.py --install <game> --tools <reader tools> <hash flags of smoke_search_score.py>

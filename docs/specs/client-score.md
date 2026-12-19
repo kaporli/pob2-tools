@@ -153,11 +153,11 @@ choice that is never assumed), `--coverage rows|defence-read`. The defaults repr
 sorts it with an ordered rule table. Verdicts: `applied-elsewhere`, `judged` (inside the model, the row does not touch this hit), `condition` (inside the model,
 needs `HitRequest.conditions`), `outside` (a named mechanic outside one connected hit and the declared survival), `inside-open` (inside the model, not
 implemented), `unclassified`. Result and the per-stat audit are in `docs/evidence/P07/coverage-gap-cfbc04d/README.md`. The row-count
-metric is untouched; the script adds two reported numbers that do not count toward the threshold: `decided` (applied or judged) and `in-model` (applied,
+metric is untouched; the script adds two reported numbers that do not count toward the threshold: `decided` (applied, applied elsewhere or judged) and `in-model` (applied,
 judged or condition, over the units that are not outside).
 
 Finding: a vocabulary entry such as `melee attack speed` changes the pinned lexicon scenarios (`lexicon:melee_attack_speed_+%` expects it unapplied, digest
-`5cfb8bdaaf68...`), so lexicon additions need their own versioned rule and were not made.
+`6b58dd84...`), so lexicon additions need their own versioned rule and were not made.
 
 ## Supports ceiling
 
