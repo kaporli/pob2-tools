@@ -98,7 +98,7 @@ The README line now gives `6b58dd84...` and cites cfbc04d.
 
 ## Tests
 
-`python -m pytest -q tests/unit` on 3.12 and 3.10: results in the PR. New: `tests/unit/test_round3.py` (each consumer, the lexicon version, incoming), `tests/unit/test_coverage_gap.py` (ward, deflection, attribute choice).
+`python -m pytest -q tests/unit` after merging origin/main (keystones 2, #278): 3.12 5604 passed, 1 xfailed; 3.10 5604 passed, 1 xfailed. The digest checks and the smoke `scores_digest` (`6310feac`, `3807b883`) were rerun after the merge and are unchanged. New: `tests/unit/test_round3.py` (each consumer, the lexicon version, incoming), `tests/unit/test_coverage_gap.py` (ward, deflection, attribute choice).
 
 ## Model choices for #135
 
