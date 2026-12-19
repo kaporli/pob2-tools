@@ -3,7 +3,8 @@
 Two client sources, both read from the Data/Balance tables with the pinned schema:
 
 * `QuestStaticRewards`: stats granted when the quest flag is set (`RewardStats`, `RewardStatsValues`). Every row is
-  permanent. The client has no group column for the Seven Pillars boons (flags `QimahBoon*`), which exclude each other
+  permanent; phase `campaign` with a `QuestKey`, else `unplaced` (no quest, gate or item in the
+  client). The client has no group column for the Seven Pillars boons (flags `QimahBoon*`), which exclude each other
   in the game; they are grouped by that flag prefix (`CHOICE_PREFIXES`).
 * `PassiveSkillQuestStaticRewards`: the `QuestFlagReward*` rows of `PassiveSkills`. `PassiveSkill2` names the group
   row of a choice (Medallion, Venom Draught, the tattoos, Goddess of Justice); a row without it is permanent.
@@ -12,7 +13,8 @@ Two client sources, both read from the Data/Balance tables with the pinned schem
 
 A reward is `{id, table, flag, quest, act, name, kind, phase, group, gates, stats}`, kind `permanent`, `choice` or
 `penalty` (every value negative: the Act 3 resistance penalty, which the engine models as `resistance_penalty`).
-The preset "all" is every permanent, non-endgame reward. A scenario takes a set of reward ids instead
+The preset "all" is every permanent reward with campaign evidence (phase `campaign`); `unplaced` and `endgame` rewards are
+selected by id. A scenario takes a set of reward ids instead
 (`select`). Rows come from the client stat lexicon (`client_stats.derive`) over the description text of the stats.
 """
 from __future__ import annotations
@@ -135,7 +137,7 @@ def load(snapshot, digest):
             raise ValueError(f"{where}: malformed reward")
         index[r["id"]] = r
     index.derived = passives.derive_all(snapshot["stat_text"])
-    index.preset = frozenset(i for i, r in index.items() if r["kind"] == "permanent" and r["phase"] != "endgame")
+    index.preset = frozenset(i for i, r in index.items() if r["kind"] == "permanent" and r["phase"] == "campaign")
     return index
 
 

@@ -233,7 +233,7 @@ def character(index, class_name, level, rows=(), rewards="all"):
     spirit = _sum(taken, "Spirit", "BASE")
     return {"Life": max(_rnd(life * (1 + _sum(taken, "Life", "INC") / 100)), 1),
             "Mana": max(_rnd(mana * (1 + _sum(taken, "Mana", "INC") / 100)), 1),
-            "EnergyShield": 0, **attrs, "Accuracy": accuracy(index, class_name, level, rows),
+            "EnergyShield": 0, **attrs, "Accuracy": accuracy(index, class_name, level, list(rows) + [r for r in taken if r["name"] in ATTRIBUTES]),
             "Evasion": c.base_evasion_rating, "Armour": 0,
             "Spirit": max(_rnd(spirit * (1 + _sum(taken, "Spirit", "INC") / 100)), 1)}
 

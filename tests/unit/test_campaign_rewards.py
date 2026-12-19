@@ -43,10 +43,12 @@ def test_projection_kinds_phases_and_dropped_markers():
     assert camp.FULL["markers"] == 1
 
 
-def test_preset_is_the_permanent_non_endgame_rewards():
+def test_preset_is_the_permanent_campaign_rewards():
     index = campaign_rewards.load(*camp.FULL_PAIR)
-    assert index.preset == set(POB) | {"static:FinnPotionUsed", "static:QuadrillaBossDropUsed",
-                                       "static:ScarecrowDropUsed"}
+    # Unplaced statics (no quest link) and endgame rewards are selectable by id but not in the preset.
+    assert index.preset == set(POB) | {"static:FinnPotionUsed"}
+    assert index["static:QuadrillaBossDropUsed"]["phase"] == "unplaced"
+    assert campaign_rewards.select(index, ["static:QuadrillaBossDropUsed"]) == {"static:QuadrillaBossDropUsed"}
     assert campaign_rewards.load(*camp.PAIR).preset == set(POB)
 
 
@@ -86,8 +88,8 @@ def test_rows_come_from_the_client_lexicon_and_unmodeled_stats_are_listed():
 def test_preset_differs_from_pob_by_the_extra_client_rewards():
     idx = class_index()
     pob, full = class_base.character(idx, "Witch", 30, rewards=POB), class_base.character(idx, "Witch", 30)
-    # Finn +10 Life and Quadrilla +10 Strength (2 Life each); PoB has neither.
-    assert full["Str"] == pob["Str"] + 10 and full["Life"] > pob["Life"]
+    # Finn +10 Life is the only preset reward PoB lacks.
+    assert full["Str"] == pob["Str"] and full["Life"] == pob["Life"] + 10
     assert (pob["Life"], pob["Mana"], pob["Spirit"]) == (431, 189, 100)
     assert full["Mana"] == pob["Mana"] and full["Spirit"] == 100
     assert class_base.character(idx, "Witch", 30, rewards=camp.POB_DEFAULT)["Life"] == 431
@@ -101,6 +103,9 @@ def test_rewards_are_a_scenario_input():
     assert one["Spirit"] == 30 and one["Life"] == none["Life"]
     # Strength from a reward feeds Life like any Strength row.
     assert class_base.character(idx, "Witch", 30, rewards=["static:QuadrillaBossDropUsed"])["Life"] == none["Life"] + 20
+    # Dexterity from a reward feeds Accuracy (6 per Dex) like a Dexterity row.
+    dex = class_base.character(idx, "Witch", 30, rewards=["passive:QuestFlagRewardPassiveTattoo1Used"])
+    assert dex["Dex"] == none["Dex"] + 5 and dex["Accuracy"] == none["Accuracy"] + 30
     with pytest.raises(ValueError, match="unknown campaign reward"):
         class_base.character(idx, "Witch", 30, rewards=["static:nope"])
 

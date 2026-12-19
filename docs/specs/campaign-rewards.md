@@ -24,25 +24,38 @@ or refused, never dropped silently.
 
 `class_base.character(..., rewards=)` and `defences(..., rewards=)`: `"all"` (default), `None`, or a collection of reward
 ids (`campaign_rewards.select`: unknown ids, repeats and two rewards of one choice group are refused). The preset "all"
-is every permanent reward that is not endgame (14 in this build): `class_base.reward_rows` gives the rows and what is
+is every permanent reward with campaign evidence, phase `campaign` (10 in this build): `class_base.reward_rows` gives the rows and what is
 left out. `quests=True|False` no longer exists.
 
 ## Difference from PoB's default
 
 PoB applies nine (`scripts/pob_oracle.py` `POB_DEFAULT_REWARDS`). All nine are client permanent campaign rewards and
 produce the same Life, Mana, Spirit, attribute and resistance totals (`scripts/check_campaign_rewards.py`, 22 PoB rows
-with options on, off and each off alone: `docs/evidence/campaign-rewards/`). The client preset adds five rewards PoB
-does not apply:
+with options on, off and each off alone: `docs/evidence/campaign-rewards/`). The preset adds one reward PoB does not
+apply: `static:FinnPotionUsed` (quest `TheOutcast`, Act 1), +10 maximum Life (Witch 30: Life 441 against PoB's 431).
 
-| Reward | Stat |
-|---|---|
-| `static:FinnPotionUsed` (The Outcast, Act 1) | +10 maximum Life |
-| `static:QuadrillaBossDropUsed` | +10 Strength |
-| `static:MedicineWomanConsumableUsed` | 5% increased maximum Life |
-| `static:DominusEstateLibraryBookUsed` | +5% Chaos Resistance |
-| `static:ScarecrowDropUsed` | 10% increased Area of Effect (no row) |
+## Unplaced rewards (selectable, not in the preset)
 
-The static rows have no gate or act in the client (only Finn has a quest), so "campaign" cannot be told from endgame for
-them. PoB's "Molten Shrine" 5% Life option is mapped to `QuestFlagRewardPassiveWaterWheelVial-TitansHeadUsed`
-(Mysterious Vial); the client also has `MedicineWomanConsumableUsed` with the same stat, PoB lists one.
+A static reward without a `QuestKey` has no quest, gate, quest item or quest state in the client (checked in `Quest`,
+`QuestRewardOffers`, `QuestRewards`, `QuestItems`, `QuestStates`), so nothing shows that the campaign grants it. They are
+phase `unplaced` and taken by id:
+
+| Reward | Stat | Evidence |
+|---|---|---|
+| `static:QuadrillaBossDropUsed` | +10 Strength | no quest link; flag only |
+| `static:MedicineWomanConsumableUsed` | 5% increased maximum Life | flags `MedicineWomanConsumableHeld/Used`; no quest item or state uses them |
+| `static:DominusEstateLibraryBookUsed` | +5% Chaos Resistance | no quest link |
+| `static:ScarecrowDropUsed` | 10% increased Area of Effect (no row) | no quest link |
+
+Medicine Woman against the Mysterious Vial: not one reward delivered twice. The Vial is `QuestItems`
+`WaterWheelVial` (flags `WaterWheelVialHeld/Used`, completion `WaterWheelVial-TitansHeadUsed`), offered by `Act5IceCistern`
+of quest `Act5WaterWheel`, with a campaign gate. The Act 4 Medicine Woman quest (`Act4RescueMedicineWoman`) offers the Kaom and
+Rakiata totems; `MedicineWomanConsumableUsed` is attached to neither. They stay separate; only the Vial is in the preset,
+so Life is not counted twice.
+
+Also not in the preset: `static:PoEM_ACT3_CutsceneComplete` (penalty), `static:QimahBoon*` (choices) and the logbook
+boons (endgame gate `ExpeditionHubFirstVisited`).
+
+Change against the earlier 14-reward preset (Witch 30 / Warrior 60): Life 484 to 441 / 898 to 836, Strength 17 to 7 /
+25 to 15, Chaos resistance 5 to 0. Mana, Spirit, Accuracy and the elemental resistances are unchanged.
 The PoB-pinned audits pass `POB_DEFAULT_REWARDS`; the engine default is the client preset.
