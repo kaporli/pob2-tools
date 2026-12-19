@@ -1,5 +1,6 @@
 """Compare a typed-export snapshot against literal PoB Lua data (upstream 2e216b1)."""
 import re
+from collections import Counter
 from decimal import Decimal
 from pathlib import Path
 from typing import Any, Dict, List
@@ -119,10 +120,79 @@ def _supports(texts, rows, out):
         c["mismatched"] += Decimal(lit.group(1)) != pct
 
 
+def _set_bodies(block: str):
+    sets = re.search(r"^\tstatSets = \{\n(.*?)^\t\},?$", block, _M)
+    return re.findall(r"^\t\t\[(\d+)\] = \{\n(.*?)^\t\t\},$", sets.group(1) if sets else "", _M)
+
+
+def set_labels(block: str) -> Dict[int, Any]:
+    """Per statSets index, the set's label text or None when it has none."""
+    out = {}
+    for index, body in _set_bodies(block):
+        m = re.search(r'^\t\t\tlabel = "(.*)",$', body, re.M)
+        out[int(index)] = m.group(1) if m else None
+    return out
+
+
+def set_multipliers(block: str) -> Dict[int, Dict[int, Any]]:
+    """Per statSets index and level, the exported baseMultiplier (Decimal) or None when absent."""
+    out: Dict[int, Dict[int, Any]] = {}
+    for index, body in _set_bodies(block):
+        levels = re.search(r"^\t\t\tlevels = \{\n(.*?)^\t\t\t\},$", body, _M)
+        rows = {}
+        for level, line in re.findall(r"^\t\t\t\t\[(\d+)\] = \{(.*)\},$", levels.group(1) if levels else "", re.M):
+            m = re.search(r"\bbaseMultiplier = (-?\d+(?:\.\d+)?),", line)
+            rows[int(level)] = Decimal(m.group(1)) if m else None
+        out[int(index)] = rows
+    return out
+
+
+def _sets(texts, rows, out):
+    c, cache = out["sets"], {}
+    # Client parts of one effect that share a label cannot be told apart in PoB either.
+    mine = Counter((r["effect_id"], r["level"], r["label"]) for r in rows)
+    c["unresolved"] = 0
+    for row in rows:
+        eid, level = _str(row["effect_id"], "effect_id"), _int(row["level"], "level")
+        want, label = row["multiplier_bp"], row["label"]
+        _int(row["part"], "part")
+        # Only ok parts carry a claim. PoB's set order is its own, so match by label.
+        if row["status"] != "ok":
+            c["unresolved"] += 1
+            continue
+        _int(want, "multiplier_bp")
+        if eid not in cache:
+            blocks = _blocks(texts, SKILL_FILES, "skills", eid)
+            cache[eid] = ((set_labels(blocks[0]), set_multipliers(blocks[0]))
+                          if len(blocks) == 1 else len(blocks))
+        found = cache[eid]
+        if isinstance(found, int):
+            c["ambiguous" if found else "missing"] += 1
+            continue
+        labels, multipliers = found
+        if label is None or label == "Hidden":
+            c["ambiguous"] += 1
+            continue
+        same = [i for i, text in labels.items() if text == label]
+        if len(same) != 1 or mine[eid, level, label] != 1:
+            c["ambiguous" if same else "missing"] += 1
+            continue
+        levels = multipliers[same[0]]
+        if level not in levels:
+            c["missing"] += 1
+            continue
+        c["comparable"] += 1
+        # Absent baseMultiplier means no multiplier (10000 bp).
+        c["mismatched"] += (Decimal(10000) if levels[level] is None else levels[level] * 10000) != want
+
+
 def compare(root: Path, snapshot: dict) -> Dict[str, Any]:
     texts = {n: _read(root / f"{n}.lua") for n in SKILL_FILES + BASE_FILES + ("sup_int",)}
     out: Dict[str, Any] = {k: _counts() for k in ("offsets", "weapons", "supports")}
     _offsets(texts, snapshot["offsets"], out)
     _weapons(texts, snapshot, out)
     _supports(texts, snapshot["supports"], out)
+    if "parts" in snapshot:
+        out["sets"] = _counts()
+        _sets(texts, snapshot["parts"], out)
     return out

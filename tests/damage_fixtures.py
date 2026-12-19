@@ -31,3 +31,22 @@ def go(args, weapon_id="bow1", reqs=None, **kw):
 
 def spell(**kw):
     return make(("Spell",), NULL_REQ, **{"multiplier_bp": 10000, **kw})
+
+
+def part(n=2, **kw):
+    return {"effect_id": "fire", "level": 1, "part": n, "set_row": 5 + n, "set_id": f"s{n}", "label": f"Set {n}",
+            "use_set_attack_multi": True, "ignored": [], "stat_level_row": 10 + n, "multiplier_bp": 12000,
+            "spell": {}, "status": "ok", **kw}
+
+
+def sets(*parts, attack=False, mut=None, **level):
+    """typed_damage/2 snapshot whose level carries one additional set per entry in parts."""
+    def conv(d):
+        d.update(schema="catalog.typed_damage/2", supports=[], implicits=[], parts=copy.deepcopy(list(parts)),
+                 offsets=[{"effect_id": "fire", "level": 1, "level_row": 7, "offset_ms": 0, "prohibited": False}])
+        d["levels"][0]["additional_sets"] = len(parts)
+        if mut:
+            mut(d)
+    if attack:
+        return make(mut=conv, **level)
+    return make(("Spell",), NULL_REQ, mut=conv, **{"multiplier_bp": 10000, **level})
