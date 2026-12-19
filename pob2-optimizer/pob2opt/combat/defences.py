@@ -122,7 +122,9 @@ def defences(index, class_name, level, nodes, items, passives, gear, resistance_
     use, ignored, local, local_rows, applied_local = [], [], {}, {}, []
     for r in got.rows:
         if (r["source"].startswith("item:") and r["source"].split(":", 2)[1] in armour_slots
-                and r["name"] in LOCAL_NAMES and r["stat"] not in GLOBAL_ON_ITEMS):
+                and r["name"] in LOCAL_NAMES and r["stat"] not in GLOBAL_ON_ITEMS
+                # PoB calcLocal takes only untagged, flag-free mods of these names as local.
+                and not r["tags_required"] and not r["keywords_required"] and not r.get("weapon_class")):
             local.setdefault(r["source"], []).append(r["stat"])
             local_rows.setdefault(r["source"].split(":", 2)[1], []).append(r)
         elif r["name"] not in DEFENCE_NAMES and r["name"] not in class_base.ATTRIBUTES:
