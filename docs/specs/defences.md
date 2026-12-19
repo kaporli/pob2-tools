@@ -26,6 +26,16 @@ weapon-class rows), `refused` `(source, stat, reason)` and `partial` `(source, s
   ElementalResistMax))`; capped = `max(min(total, max), -200)`; overcap = `max(0, total - max)`. Chaos has no penalty or quest.
 * The penalty is one of 0, -10, ..., -60; anything else, a bool or a float is refused.
 
+## Local defence mods on armour slots
+
+On an item with armour data (Helmet, Body Armour, Gloves, Boots, a shield in Weapon 2) PoB's `calcLocal` takes the untagged
+Armour, ArmourAndEvasion, Evasion and EnergyShield BASE and INC mods as local to the item (Item.lua 2610-2613, 2749-2763).
+They scale its base defences, which are not modeled, so they produce no row: one `refused` entry per mod, reason
+`item base defences not modeled`, stats joined by commas. `maximum_energy_shield_+%` and
+`global_armour_evasion_energy_shield_+%` carry `{type = "Global"}` on items (ModParser 2622) and stay global. Defence mods on
+rings, amulets and belts apply as global rows. `check_defences.py` fails a field PoB does not report unless
+`--not-reported` lists it.
+
 ## Not modeled, reported
 
 Base armour, evasion and energy shield of worn armour pieces and shields (client base items are not read): each

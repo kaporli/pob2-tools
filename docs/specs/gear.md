@@ -80,6 +80,10 @@ stat). It is listed in `refused_mods` as `partly modeled damage mod`. With only 
 refusals (defence, ailment, minion, ...) its modeled stats apply and `partial` maps its
 source to the refused stats.
 
+In scope `"all"` the same rule holds when the mod also has hit rows or local stats: a hybrid mod with a refused damage
+stat is refused whole, including its defence part (conservative). A mod whose modeled stats are all defence stats is never
+refused whole: its defence rows apply and an unmodeled stat of any reason makes it `partial`.
+
 ## Refusals
 
 A stat outside both tables is refused with the passives reason labels (`classify`):

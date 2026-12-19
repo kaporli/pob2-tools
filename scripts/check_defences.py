@@ -78,7 +78,7 @@ def build(scn, pas, mods):
     return tuple(scn["nodes"]), tuple(items)
 
 
-def compare(index, pas, mods, scn, pob):
+def compare(index, pas, mods, scn, pob, not_reported=()):
     """{"name", "status", "fields", "notes", "evidence"} for one scenario."""
     out = {"name": scn["name"], "fields": [], "notes": [], "evidence": []}
     if "error" in pob:
@@ -91,7 +91,9 @@ def compare(index, pas, mods, scn, pob):
     except ValueError as exc:
         return {**out, "status": "refused", "notes": [str(exc)]}
     mine = flat(got)
-    out["fields"] = [(k, pob["out"][k], mine[k], pob["out"][k] == mine[k]) for k in mine if k in pob["out"]]
+    # A field PoB does not report fails unless it is listed in not_reported.
+    out["fields"] = [(k, pob["out"].get(k), mine[k], k in pob["out"] and pob["out"][k] == mine[k])
+                     for k in mine if k in pob["out"] or k not in not_reported]
     out["status"] = "ok" if all(f[3] for f in out["fields"]) else "mismatch"
     if out["status"] != "ok":
         out["evidence"] = [f"{k}: {got[k]}" for k in ("applied", "ignored", "refused", "partial")]
@@ -112,13 +114,13 @@ def report(results):
     print({"pob": dict(counts)})
 
 
-def run(index, pas, mods, class_rows, scenarios, pob, allow):
+def run(index, pas, mods, class_rows, scenarios, pob, allow, not_reported=()):
     """Returns (failures, results)."""
     failures = naked_failures(index, class_rows)
     by_name = {r["name"]: r for r in pob["results"]}
     results = []
     for scn in scenarios["scenarios"]:
-        r = compare(index, pas, mods, scn, by_name[scn["name"]]) if scn["name"] in by_name else \
+        r = compare(index, pas, mods, scn, by_name[scn["name"]], not_reported) if scn["name"] in by_name else \
             {"name": scn["name"], "status": "unmapped", "fields": [], "notes": ["no PoB result"], "evidence": []}
         if r["status"] in ("mismatch", "refused", "unmapped") and r["name"] in allow:
             r["status"] = "allowed:" + r["status"]
@@ -140,6 +142,7 @@ def main(argv=None):
     ap.add_argument("--pob-defences", type=Path)
     ap.add_argument("--scenarios", type=Path)
     ap.add_argument("--allow", action="append", help="comma list of scenario names classed as PoB drift")
+    ap.add_argument("--not-reported", help="comma list of output fields PoB does not report (else a failure)")
     args = ap.parse_args(argv)
     rows = json.loads(args.class_stats.read_text(encoding="utf-8"))["rows"]
     if args.passives_excerpt and args.gear_excerpt:
@@ -160,7 +163,8 @@ def main(argv=None):
     if args.pob_defences and args.scenarios:
         scenarios = json.loads(args.scenarios.read_text(encoding="utf-8"))
         pob = json.loads(args.pob_defences.read_text(encoding="utf-8"))
-    failures, results = run(index, pas, mods, rows, scenarios, pob, allow)
+    failures, results = run(index, pas, mods, rows, scenarios, pob, allow,
+                            set((args.not_reported or "").split(",")) - {""})
     print(len(rows), "naked rows", sorted(index))
     report(results)
     print("records", content_hash([[r["name"], r["status"], r["fields"], r["notes"]] for r in results]))

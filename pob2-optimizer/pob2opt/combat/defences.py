@@ -25,6 +25,12 @@ RESISTS = ELEMENTS + ("Chaos",)
 # The client base items are not read here, so those values are not modeled.
 BASE_DEFENCE_SLOTS = ("Helmet", "Body Armour", "Gloves", "Boots")
 BASE_DEFENCES = "item base defences not modeled"
+# Item.lua 2610-2613, 2749-2763: on an item with armour data, calcLocal takes the untagged BASE and INC mods named
+# Armour, ArmourAndEvasion, Evasion, EnergyShield (flags 0, no tags) as local to the item, so they scale its base
+# defences, not the character. PoB tags `maximum_energy_shield_+%` and `global_armour_evasion_energy_shield_+%` with
+# {type = "Global"} on items (ModParser 2622; check_gear), which keeps them global.
+LOCAL_NAMES = frozenset({"Armour", "ArmourAndEvasion", "Evasion", "EnergyShield"})
+GLOBAL_ON_ITEMS = frozenset({"maximum_energy_shield_+%", "global_armour_evasion_energy_shield_+%"})
 # Row names a stat on an item or node can have: kind -> what PoB sums.
 _KINDS = {"BASE": "base", "INC": "inc"}
 
@@ -76,18 +82,24 @@ def defences(index, class_name, level, nodes, items, passives, gear, resistance_
     c = {k: v for k, (v, _) in class_base.CONSTANTS.items()}
     row, level = class_base._class(index, class_name), class_base._level(level)
     got = modifiers.collect(passives, gear, weapons, nodes, items, scope="all")
-    use, ignored = [], []
+    weapon_ids = {w["base_id"] for w in weapons}
+    armour_slots = {it["slot"] for it in items
+                    if it["slot"] in BASE_DEFENCE_SLOTS or (it["slot"] == "Weapon 2" and it["base_id"] not in weapon_ids)}
+    use, ignored, local = [], [], {}
     for r in got.rows:
-        if r["name"] not in DEFENCE_NAMES and r["name"] not in class_base.ATTRIBUTES:
+        if (r["source"].startswith("item:") and r["source"].split(":", 2)[1] in armour_slots
+                and r["name"] in LOCAL_NAMES and r["stat"] not in GLOBAL_ON_ITEMS):
+            local.setdefault(r["source"], []).append(r["stat"])
+        elif r["name"] not in DEFENCE_NAMES and r["name"] not in class_base.ATTRIBUTES:
             ignored.append((r["source"], r["name"], "not a defence stat"))
         elif r["tags_required"] or r["keywords_required"] or r.get("weapon_class"):
             ignored.append((r["source"], r["name"], "conditional row"))
         else:
             use.append(r)
     refused = list(got.refused)
-    weapon_ids = {w["base_id"] for w in weapons}
+    refused += [(src, ",".join(dict.fromkeys(stats)), BASE_DEFENCES) for src, stats in local.items()]
     for it in items:
-        if it["slot"] in BASE_DEFENCE_SLOTS or (it["slot"] == "Weapon 2" and it["base_id"] not in weapon_ids):
+        if it["slot"] in armour_slots:
             refused.append((f"item:{it['slot']}", it["base_id"], BASE_DEFENCES))
     attrs = class_base.attributes(index, class_name, [r for r in use if r["name"] in class_base.ATTRIBUTES])
     s = _sums([r for r in use if r["name"] in DEFENCE_NAMES])

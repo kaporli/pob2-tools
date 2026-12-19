@@ -225,3 +225,33 @@ def test_audit_reports_a_mismatch_with_evidence():
     assert failures == ["scenario s: mismatch"]
     unmapped = check_defences.compare(idx, PASSIVES, mods, {**scn, "nodes": [4040]}, ok)
     assert unmapped["status"] == "unmapped"
+
+
+def test_local_defence_mods_on_armour_slots_are_refused_not_applied():
+    index_ = {**GEAR, "Eva1": {"id": "Eva1", "level": 1, "granted": False, "stats": [
+        ["base_evasion_rating", [1, 99]], ["evasion_rating_+%", [1, 99]]]},
+        "Es1": {"id": "Es1", "level": 1, "granted": False, "stats": [["maximum_energy_shield_+%", [1, 99]]]}}
+    mods = [("Eva1", [30, 40])]
+    naked = defences(index(), "Witch", 50, (), (), PASSIVES, index_)
+    for slot in ("Helmet", "Body Armour", "Gloves", "Boots", "Weapon 2"):
+        got = defences(index(), "Witch", 50, (), (wear(slot, "Base", *mods),), PASSIVES, index_)
+        assert got["Evasion"] == naked["Evasion"] and got["applied"] == []
+        assert (f"item:{slot}:Eva1", "base_evasion_rating,evasion_rating_+%", D.BASE_DEFENCES) in got["refused"]
+        assert sum(1 for r in got["refused"] if r[0] == f"item:{slot}:Eva1") == 1
+    ring = defences(index(), "Witch", 50, (), (wear("Ring 1", "R", *mods),), PASSIVES, index_)
+    assert ring["Evasion"] == int((7 + 30) * 1.4 + 0.5) and len(ring["applied"]) == 2
+    # A Global-tagged mod stays global on an armour slot.
+    es = defences(index(), "Witch", 50, (5,), (wear("Helmet", "Hat", ("Es1", [50])),), PASSIVES, index_)
+    assert es["EnergyShield"] == int(30 * 1.5 + 0.5)
+    # A shield-less Weapon 2 that is a weapon base is not an armour slot.
+    bow = defences(index(), "Witch", 50, (), (wear("Weapon 2", "Bow1", *mods),), PASSIVES, index_, weapons=WEAPONS)
+    assert bow["Evasion"] == int(37 * 1.4 + 0.5)
+
+
+def test_audit_fails_a_field_pob_does_not_report():
+    idx = check_defences.excerpt_class_index([{"class": "Witch", "class_id": 1, "Str": 7, "Dex": 7, "Int": 15}])
+    scn = {"name": "s", "class": "Witch", "level": 50, "nodes": [], "items": []}
+    full = check_defences.flat(defences(idx, "Witch", 50, (), (), PASSIVES, GEAR))
+    pob = {"name": "s", "out": {k: v for k, v in full.items() if k != "Spirit"}}
+    assert check_defences.compare(idx, PASSIVES, GEAR, scn, pob)["status"] == "mismatch"
+    assert check_defences.compare(idx, PASSIVES, GEAR, scn, pob, {"Spirit"})["status"] == "ok"
