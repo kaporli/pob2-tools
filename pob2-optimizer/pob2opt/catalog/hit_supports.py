@@ -192,7 +192,6 @@ _IMPLICIT_NEUTRAL = frozenset({
     "never_ignite", "never_freeze", "cannot_cause_bleeding",  # same, one ailment each
     "wall_is_created_in_a_circle_instead",  # wall shape
     "cannot_break_armour",  # removes armour break, which the replay never applies
-    "cannot_consume_power_frenzy_endurance_charges",  # removes charge consumption, not modeled
 })
 # Applied flag: the supported skill cannot crit. typed-hit/3 forces crit chance to 0.
 _IMPLICIT_APPLIED = frozenset({"global_cannot_crit"})

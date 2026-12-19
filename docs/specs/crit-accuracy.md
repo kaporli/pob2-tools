@@ -95,8 +95,7 @@ marker types, `neutral` and `ignored` stats. A snapshot with
   replay never applies, or change geometry: `cannot_inflict_elemental_ailments`,
   `never_ignite`, `never_freeze`, `cannot_cause_bleeding` (no ailment
   application), `wall_is_created_in_a_circle_instead` (wall shape),
-  `cannot_break_armour` (no armour break), and
-  `cannot_consume_power_frenzy_endurance_charges` (no charge consumption).
+  `cannot_break_armour` (no armour break), and.
   `global_cannot_crit` is applied: the entry has `cannot_crit` true, a selected
   support with it sets the crit chance to 0 and adds the row
   `(effect_id, level, "global_cannot_crit", "FLAG", 1)` to
@@ -135,6 +134,14 @@ python -m pob2opt.catalog.typed_v3 --install $game --tools $tools
 python scripts/check_typed_v3.py --install $game --tools $tools --cost-hash $costHash --timing-hash $timingHash --profile-hash $profileHash --damage-hash $v3Hash --exports $pobDir
 python -m pytest -q tests/unit/test_crit_accuracy.py tests/unit/test_typed_replay.py tests/unit/test_stat_sets.py
 ```
+
+Steam build 27491293: typed/3 hash
+`6a14155b19d40b406f2bf4921e5e223a403cac8bea13b49855dc55a332eb2cb7`, audit
+records digest `f5165de770b1890481d5e39ca2b90895608069bc6b13542146e3bc3719de291b`:
+9123 modeled parts (6723 attack, 2400 spell), 89184 single-support and 9123
+paired-support runs. PoB 2e216b1: crit 18988 comparable, supports 13
+comparable, 0 mismatched. The audit derives each support's implicit flags from
+the raw client rows, not from the snapshot.
 
 The audit runs every modeled part with accuracy 700 against evasion 1000, armour 300 and
 25% fire, cold and lightning resistance, recomputes hit chance, base crit and expected damage

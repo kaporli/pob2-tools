@@ -408,8 +408,7 @@ def _entry(t):
 
 def test_v2_neutral_implicit_flags_are_allowed():
     for flag in ("cannot_inflict_elemental_ailments", "never_ignite", "never_freeze", "cannot_cause_bleeding",
-                 "wall_is_created_in_a_circle_instead", "cannot_break_armour",
-                 "cannot_consume_power_frenzy_endurance_charges"):
+                 "wall_is_created_in_a_circle_instead", "cannot_break_armour"):
         d = _entry(_implicit(flag))
         assert d["implicit"] == [flag] and d["cannot_crit"] is False
 

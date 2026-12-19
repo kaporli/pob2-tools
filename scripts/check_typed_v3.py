@@ -26,6 +26,15 @@ _SPELL = re.compile(r"spell_(minimum|maximum)_base_(physical|fire|cold|lightning
 _CRIT = re.compile(r"\bcritChance = (-?\d+(?:\.\d+)?),")
 
 
+
+def raw_implicits(tables, effect_id):
+    """Implicit stat ids of a support's primary stat set, read straight from client rows."""
+    rows = [e for e in tables["GrantedEffects"] if e["Id"] == effect_id]
+    if len(rows) != 1:
+        raise ValueError(f"support {effect_id} not unique in GrantedEffects")
+    stat_set = tables["GrantedEffectStatSets"][rows[0]["StatSet"]]
+    return [tables["Stats"][i]["Id"] for i in stat_set["ImplicitStats"]]
+
 def raw_crit(tables, rows, part):
     """PoB critChance on raw rows (base row first), hundredths or None.
 
@@ -315,7 +324,8 @@ def check(args):
                 if invalid(mods):
                     stats["support_invalid"] += 1
                     continue
-                no_crit = any("global_cannot_crit" in x["implicit"] for x in chosen)
+                # Flags come from the raw client rows, not the snapshot under test.
+                no_crit = any("global_cannot_crit" in raw_implicits(tables, x["effect_id"]) for x in chosen)
                 with_support = expected_hit(tables, raw_rows(tables, index, lv["effect_row"], level, part), part,
                                             total, attack, weapon["crit_raw"] if weapon else 0, mods, no_crit)
                 out = engine.run(Actor(100000), [Target("target", 10**12)], [request], 120000000,
