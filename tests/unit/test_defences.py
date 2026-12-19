@@ -49,8 +49,8 @@ NODES = {
     16: [("base_chaos_damage_resistance_%", -10)], 17: [("additional_maximum_all_elemental_resistances_%", 5)],
     18: [("base_maximum_fire_damage_resistance_%", 2)], 19: [("base_spirit", 30)], 20: [("spirit_+%", 10)],
     21: [("base_strength", 10), ("strength_+%", 10)], 22: [("bow_damage_+%", 20), ("damage_+%", 10)],
-    23: [("base_deflection_rating_%_of_evasion_rating", 10), ("base_maximum_life", 5)],
-    24: [("additional_block_%", 3)], 25: [("base_lightning_damage_resistance_%", 80)],
+    23: [("synthetic_unmodeled_deflection_rating", 10), ("base_maximum_life", 5)],
+    24: [("synthetic_unmodeled_block_%", 3)], 25: [("base_lightning_damage_resistance_%", 80)],
 }
 PASSIVES = passives.project_passives(passive_tables(sorted(NODES.items())))
 MODS = {"Life1": [("base_maximum_life", (10, 20))], "Fire1": [("base_fire_damage_resistance_%", (10, 40))],
@@ -154,8 +154,8 @@ def test_applied_refused_partial_and_ignored_lists():
     assert ("item:Weapon 1:Dmg1", "Mana", "BASE", 4) in got["applied"]
     assert got["partial"] == [("item:Ring 1:Junk1", ("some_new_stat",))]
     refused = {(s, st) for s, st, _ in got["refused"]}
-    assert ("passive:24", "additional_block_%") in refused
-    assert ("passive:23", "base_deflection_rating_%_of_evasion_rating") in refused
+    assert ("passive:24", "synthetic_unmodeled_block_%") in refused
+    assert ("passive:23", "synthetic_unmodeled_deflection_rating") in refused
     assert ("item:Helmet", "Hat") in refused
     assert got["ignored"].count(("passive:22", "Damage", "not a defence stat")) == 2
     assert ("item:Weapon 1:Dmg1", "PhysicalDamage", "not a defence stat") in got["ignored"]

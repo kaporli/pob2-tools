@@ -184,7 +184,7 @@ def make_rows(stat, value, source, scope="all"):
 
 def comparable(row):
     """The fields a modeled row and a PoB mod must share (weapon_class is None when absent)."""
-    return {k: row.get(k) for k in COMPARE_KEYS}
+    return {**{k: row.get(k) for k in COMPARE_KEYS}, "requires": row.get("requires") or None}
 
 
 # Reason for a stat that is not in the table, by stat id. First match wins.
@@ -211,14 +211,18 @@ _REASONS = (
 UNMODELED = "unmodeled stat"
 
 
-def classify(stat_id: str, scope: str = "all") -> str:
-    """Reason a stat is refused, or "" when it is modeled in this scope ("all", or the hit model's "hit")."""
-    if _templates(stat_id, scope) is not None:
-        return ""
+def _reason(stat_id):
     for reason, pattern in _REASONS:
         if re.search(pattern, stat_id):
             return reason
     return UNMODELED
+
+
+def classify(stat_id: str, scope: str = "all") -> str:
+    """Reason a stat is refused, or "" when it is modeled in this scope ("all", or the hit model's "hit")."""
+    if _templates(stat_id, scope) is not None:
+        return ""
+    return _reason(stat_id)
 
 
 def _list(v, ctx):

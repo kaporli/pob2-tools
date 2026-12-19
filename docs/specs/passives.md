@@ -145,3 +145,8 @@ The three attribute templates never compared on tree nodes (`additional_strength
 `additional_dexterity`, `additional_intelligence` as `Str`, `Dex`, `Int` BASE) match
 PoB's parse of the item mods `Strength1`, `Dexterity1` and `Intelligence1`, which use
 the same client stat ids. The audit runs with `--allow-uncompared` for them.
+
+## Client-derived stats (#246)
+
+`catalog/client_stats.py` derives templates from the client's Stats table and stat descriptions. It is measured against these
+hand tables and PoB but not yet wired into `node_modifiers`. See `ascendancy.md`.

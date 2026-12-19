@@ -119,7 +119,7 @@ def defences(index, class_name, level, nodes, items, passives, gear, resistance_
     weapon_ids = {w["base_id"] for w in weapons}
     armour_slots = {it["slot"] for it in items
                     if it["slot"] in BASE_DEFENCE_SLOTS or (it["slot"] == "Weapon 2" and it["base_id"] not in weapon_ids)}
-    use, ignored, local, local_rows, applied_local = [], [], {}, {}, []
+    use, ignored, local, local_rows, applied_local, unsummed = [], [], {}, {}, [], []
     for r in got.rows:
         if (r["source"].startswith("item:") and r["source"].split(":", 2)[1] in armour_slots
                 and r["name"] in LOCAL_NAMES and r["stat"] not in GLOBAL_ON_ITEMS
@@ -129,11 +129,13 @@ def defences(index, class_name, level, nodes, items, passives, gear, resistance_
             local_rows.setdefault(r["source"].split(":", 2)[1], []).append(r)
         elif r["name"] not in DEFENCE_NAMES and r["name"] not in class_base.ATTRIBUTES:
             ignored.append((r["source"], r["name"], "not a defence stat"))
-        elif r["tags_required"] or r["keywords_required"] or r.get("weapon_class"):
+        elif r["tags_required"] or r["keywords_required"] or r.get("weapon_class") or r.get("requires"):
             ignored.append((r["source"], r["name"], "conditional row"))
+        elif r["kind"] not in _KINDS:  # a defence row the totals cannot take (MORE, OVERRIDE): not silently dropped
+            unsummed.append((r["source"], r["stat"], f"{r['name']} {r['kind']} not summed"))
         else:
             use.append(r)
-    refused = list(got.refused)
+    refused = list(got.refused) + unsummed
     slot_values = {"Armour": [], "Evasion": [], "EnergyShield": []}
     worn = {it["slot"]: it for it in items if it["slot"] in armour_slots}
     for slot in ARMOUR_SLOTS:

@@ -137,6 +137,13 @@ if (armour) {
   // Superset of --base: base defences of armour, evasion, energy shield and ward items.
   select.ArmourTypes = ['BaseItemType', 'Armour', 'Evasion', 'EnergyShield', 'Ward']
 }
+const stats = process.argv[4] === '--stats'
+if (stats) {
+  // Stat semantics and context flags, with the stat description files (English text only).
+  select.Stats = ['Id', 'IsLocal', 'IsWeaponLocal', 'Semantic', 'IsVirtual', 'Category', 'IsScalable', 'ContextFlags', 'DotFlag']
+  select.VirtualStatContextFlags = ['Id']
+  select.PassiveSkillStatCategories = ['Id', 'Name']
+}
 if (process.argv[4] === '--live') {
   select.PassiveSkills.push('Ascendancy')
   select.BaseItemTypes = ['Id', 'Name']
@@ -166,7 +173,21 @@ if (decay) {
   process.stdout.write(JSON.stringify({bundles, files, schema_hash:sha(schemaBytes), evidence,
     decay:decayProjection(tables), attacks:attackPool(tables)}))
 } else {
+  let descriptions
+  if (stats) {
+    descriptions = {}
+    for (const n of ['stat_descriptions', 'passive_skill_stat_descriptions', 'advanced_mod_stat_descriptions']) {
+      const text = Buffer.from(await unpack('data/statdescriptions/' + n + '.csd')).toString('utf16le').replace(/^\uFEFF/, '')
+      // Keep the default (English) text: drop every `lang "..."` block up to the next description.
+      let skip = false
+      descriptions[n] = text.split(/\r?\n/).filter(line => {
+        if (/^\tlang /.test(line)) skip = true
+        else if (!line.startsWith('\t')) skip = false
+        return !skip
+      }).join('\n')
+    }
+  }
   const graph = tables.PassiveSkillTrees.find(r => r.Id === 'Default').PassiveSkillGraph + '.psg'
   const psg = Buffer.from(await unpack(graph)).toString('base64')
-  process.stdout.write(JSON.stringify({bundles, files, tables, psg, schema_hash:sha(schemaBytes)}))
+  process.stdout.write(JSON.stringify({bundles, files, tables, psg, descriptions, schema_hash:sha(schemaBytes)}))
 }

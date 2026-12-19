@@ -141,6 +141,12 @@ def bucket(rows, tags, attack, extra=(), weapon_slots=()):
     b = Bucket()
     for row in list(rows) + list(extra):
         src, name, kind, value = row["source"], row["name"], row["kind"], row["value"]
+        # Rows with a requirement nobody supplies, or a kind the hit lacks.
+        skip = ("requires " + ", ".join(row["requires"]) if row.get("requires")
+                else "kind not used by the hit" if kind not in ("INC", "MORE", "BASE") else "")
+        if skip:
+            b.unapplied.append((src, name, kind, value, skip))
+            continue
         if type(value) is not int:
             raise ValueError(f"{src}: modifier value must be an int")
         miss = _scope(row, flags, keywords)

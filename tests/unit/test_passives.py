@@ -124,13 +124,13 @@ def test_negative_value_kept():
 
 
 def test_refusals_report_reason_and_keep_modeled_stats():
-    index = project_passives(_tables([(7, [("damage_+%", 5), ("damage_+%_while_shapeshifted", 9),
+    index = project_passives(_tables([(7, [("damage_+%", 5), ("damage_+%_while_synthetic_state", 9),
                                            ("display_passive_attribute_text", 2),
                                            ("some_new_stat", 1)])]))
     out = node_modifiers(index, [7])
     assert [r["stat"] for r in out["rows"]] == ["damage_+%"]
     assert [(r["stat"], r["reason"]) for r in out["refusals"]] == [
-        ("damage_+%_while_shapeshifted", "condition or enemy state"),
+        ("damage_+%_while_synthetic_state", "condition or enemy state"),
         ("display_passive_attribute_text", "display only"),
         ("some_new_stat", "unmodeled stat")]
     assert classify("damage_+%") == ""
