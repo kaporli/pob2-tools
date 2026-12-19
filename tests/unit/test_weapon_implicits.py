@@ -1,6 +1,8 @@
+import re
+
 import pytest
 
-from pob2opt.catalog.implicits import project_implicits, weapon_ranges
+from pob2opt.catalog.implicits import project_implicits, weapon_ignored_stats, weapon_ranges
 
 FIRE = "local_weapon_implicit_hidden_%_base_damage_is_fire"
 COLD = "local_weapon_implicit_hidden_%_base_damage_is_cold"
@@ -158,6 +160,74 @@ def test_fixed_local_added_damage_and_ambiguous_values():
               for k, n in (("minimum", 1), ("maximum", 35))]
     w = _w(6, 23, [1])
     assert weapon_ranges(w, {1: _m(1, [lo, hi])}) == {"physical": (6, 23), "lightning": (1, 35)}
-    for stats in ([hi, lo], [dict(lo, max=2), hi], [lo, dict(hi, min=0, max=0)]):
+    assert weapon_ranges(w, {1: _m(1, [hi, lo])}) == {"physical": (6, 23), "lightning": (1, 35)}
+    for stats in ([dict(lo, max=2), hi], [lo, dict(hi, min=0, max=0)]):
         with pytest.raises(ValueError):
             weapon_ranges(w, {1: _m(1, stats)})
+
+
+def _added(kind, lo, hi, prefix="local_weapon_implicit_hidden_added_"):
+    if prefix == "local_":
+        names = (f"local_minimum_added_{kind}_damage", f"local_maximum_added_{kind}_damage")
+    else:
+        names = (f"{prefix}minimum_{kind}_damage", f"{prefix}maximum_{kind}_damage")
+    return [_st(names[0], lo), _st(names[1], hi)]
+
+
+def test_plain_added_pair_refused():
+    with pytest.raises(ValueError, match="plain added damage"):
+        weapon_ranges(_w(6, 23, [0]), {0: _m(0, _added("lightning", 0, 0, "local_"))})
+
+
+@pytest.mark.parametrize("stat", ["local_crush_on_hit", "local_apply_X_armour_break_on_hit"])
+def test_enemy_debuff_refused(stat):
+    with pytest.raises(ValueError, match="unmodeled hit modifier"):
+        weapon_ranges(_w(6, 23, [0]), {0: _m(0, [_st(stat, 1)])})
+
+
+def test_neutral_recorded_and_not_applied():
+    stats = [_st("local_+%_weapon_range", 3), _st("local_has_X_sockets", 3),
+             _st("local_maim_on_hit_%", 10, 20)]
+    w = _w(6, 23, [0])
+    mods = {0: _m(0, stats)}
+    assert weapon_ranges(w, mods) == {"physical": (6, 23)}
+    assert weapon_ignored_stats(w, mods) == ("local_+%_weapon_range", "local_has_X_sockets",
+                                             "local_maim_on_hit_%")
+
+
+def test_multi_mod_conversion_with_neutral():
+    mods = {0: _m(0, [_st("faster_burn_%", 20), _st(FIRE, 50)]),
+            1: _m(1, [_st("base_spirit_from_equipment", 8)])}
+    w = _w(10, 21, [0, 1])
+    assert weapon_ranges(w, mods) == {"physical": (5, 10), "fire": (5, 10)}
+    assert weapon_ignored_stats(w, mods) == ("faster_burn_%", "base_spirit_from_equipment")
+
+
+def test_added_applies_after_conversion():
+    # 11..25 at 33% cold: physical 7..16, cold 3..8, then +2..5 cold added
+    mods = {0: _m(0, [_st(COLD, 33)]), 1: _m(1, _added("cold", 2, 5))}
+    assert weapon_ranges(_w(11, 25, [0, 1]), mods) == {"physical": (7, 16), "cold": (5, 13)}
+
+
+def test_mixed_hand_calculated():
+    # 10..30 at 25% lightning: physical 7..22, lightning 2..7;
+    # + hidden fire 1..4 and hidden lightning 3..6 -> lightning 5..13
+    mods = {0: _m(0, [_st(LIGHT, 25), _st("local_projectile_speed_+%", 10)]),
+            1: _m(1, _added("fire", 1, 4) + _added("lightning", 3, 6))}
+    r = weapon_ranges(_w(10, 30, [0, 1]), mods)
+    assert r == {"physical": (7, 22), "lightning": (5, 13), "fire": (1, 4)}
+
+
+@pytest.mark.parametrize("mods,msg", [
+    ({0: _m(0, [_st(FIRE, 5)]), 1: _m(1, [_st(COLD, 5)])}, "multiple base damage conversions"),
+    ({0: _m(0, [_st(FIRE, 5)] + [_st(FIRE, 5)])}, "multiple base damage conversions"),
+    ({0: _m(0, _added("fire", 1, 2)), 1: _m(1, _added("fire", 1, 2))}, "duplicate added"),
+    ({0: _m(0, [_st("local_critical_strike_multiplier_+", 5, 9)])}, "crit modifier deferred to #232"),
+    ({0: _m(0, [_st("attack_area_of_effect_+%", 25)])}, "unmodeled hit modifier stat attack_area_of_effect_+%"),
+    ({0: _m(0, [_st("melee_splash", 1)])}, "unmodeled hit modifier"),
+    ({0: _m(0, [_st("brand_new_stat", 1)])}, "unknown stat brand_new_stat"),
+    ({0: _m(0, [_st("local_+%_weapon_range", 5)] + _added("fire", 1, 2)[:1])}, "ambiguous local added damage"),
+])
+def test_multi_mod_refusals(mods, msg):
+    with pytest.raises(ValueError, match=re.escape(msg)):
+        weapon_ranges(_w(10, 20, sorted(mods)), mods)

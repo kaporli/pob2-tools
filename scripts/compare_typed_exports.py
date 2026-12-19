@@ -80,7 +80,12 @@ def _weapons(texts, snap, out):
             c["ambiguous" if blocks else "missing"] += 1
             continue
         wl = re.search(r"^\tweapon = \{(.*)\},$", blocks[0], re.M)
-        lua = dict(re.findall(r"(\w+) = (-?\d+(?:\.\d+)?)", wl.group(1))) if wl else {}
+        pairs = re.findall(r"(\w+) = (-?\d+(?:\.\d+)?)", wl.group(1)) if wl else []
+        lua = dict(pairs)
+        if len(lua) != len(pairs):
+            # PoB bases.lua writes a key twice when a type is both converted and added.
+            c["ambiguous"] += 1
+            continue
         names = [(t + "Min", t + "Max") for t in ("Physical", "Cold", "Lightning", "Fire", "Chaos")]
         if not lua:
             c["missing"] += 1

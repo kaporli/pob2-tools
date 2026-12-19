@@ -4,12 +4,66 @@ from typing import Any
 
 from .weapons import _field, _idx, _int, _row, _str, _table
 
-__all__ = ["project_implicits", "weapon_ranges"]
+__all__ = ["project_implicits", "weapon_ignored_stats", "weapon_ranges"]
 
 _STAT_COUNT = 8
 _PREFIX = "local_weapon_implicit_hidden_%_base_damage_is_"
 _ELEMENTS = ("fire", "cold", "lightning", "chaos")
 _CONVERSIONS = {f"{_PREFIX}{e}": e for e in _ELEMENTS}
+
+# Applied: fixed hidden added pairs, the only added form PoB bases.lua reads.
+_ADDED = {f"local_weapon_implicit_hidden_added_{end}_{e}_damage": (end, e)
+          for e in _ELEMENTS for end in ("minimum", "maximum")}
+# Plain pairs occur only on Storm Blade bases at 0..0 and PoB ignores them.
+_PLAIN_ADDED = frozenset(f"local_{end}_added_{e}_damage"
+                         for e in _ELEMENTS for end in ("minimum", "maximum"))
+
+# Neutral: cannot change the base hit range of one connected, unconditional hit
+# (range, stun, leech, ward, block, spirit, sockets, ailment and on-kill chances,
+# aura grants, display). Recorded on the result, never applied.
+_NEUTRAL = frozenset({
+    "local_+%_weapon_range",
+    "local_hit_damage_stun_multiplier_+%",
+    "local_life_leech_from_physical_damage_permyriad",
+    "dummy_display_stat_bejewelled_base",
+    "local_item_max_sockets_+",
+    "base_maximum_ward",
+    "additional_block_%",
+    "base_spirit_from_equipment",
+    "local_maim_on_hit_%",
+    "local_projectile_speed_+%",
+    "faster_burn_%",
+    "faster_bleed_%",
+    "parry_duration_ms_+",
+    "local_refresh_bleeding_duration_on_hit_%_chance",
+    "local_chance_to_inflict_bleeding_%_with_ambushing_skills",
+    "local_weapon_purifies_corpse_on_killing_blow_chance_%",
+    "chance_to_intimidate_enemies_in_presence_on_killing_blow_%",
+    "base_life_gained_on_enemy_death",
+    "local_aura_grant_%_base_attack_damage_to_nearby_allies",
+    "local_has_X_sockets",  # X is part of the client stat id
+    "gain_X_glory_when_an_enemy_is_killed",
+})
+
+# Known hit modifiers not modeled: refused so the base is excluded, not mis-scored.
+_CRIT = frozenset({"local_critical_strike_multiplier_+"})
+_UNMODELED = frozenset({
+    "attack_area_of_effect_+%",
+    "local_additional_attack_chain_chance_%",
+    "chance_to_fire_1_additional_projectile_%_with_rollover_with_bow_attacks",
+    "local_damage_lucky_with_ambushing_skills",
+    "local_weapon_implicit_strikes_are_vampirically_boosted_once_every_x_ms",
+    "local_weapon_implicit_strikes_are_ancestral_boosted_once_every_x_ms",
+    "buried_blade_is_ancestrally_boosted",
+    "ambushing_strikes_are_lunaris_boosted",
+    "repeat_last_step_of_combo_attack",
+    "melee_splash",
+    "empowered_slam_aftershock_chance_%",
+    "base_damage_%_deflected",
+    # Lower enemy mitigation for later hits, which the replay models.
+    "local_crush_on_hit",
+    "local_apply_X_armour_break_on_hit",
+})
 
 
 def _sint(v: Any, ctx: str) -> int:
@@ -62,51 +116,86 @@ def project_implicits(tables: dict, weapons: list) -> list:
     return [_project_mod(mods, stats, r) for r in sorted(rows)]
 
 
-def weapon_ranges(weapon: dict, mods: dict) -> dict:
+
+
+def _resolve(weapon: dict, mods: dict) -> tuple:
     ctx = "weapon"
     dmin = _int(_field(weapon, "damage_min", ctx), ctx + ".damage_min")
     dmax = _int(_field(weapon, "damage_max", ctx), ctx + ".damage_max")
     if dmax < dmin:
         raise ValueError(f"{ctx}: invalid damage range {dmin}..{dmax}")
-    rows = _list(_field(weapon, "implicit_rows", ctx), ctx + ".implicit_rows")
-    if not rows:
-        return {"physical": (dmin, dmax)}
-    if len(rows) > 1:
-        raise ValueError(f"{ctx}: multiple implicit mods unsupported")
-    row = _int(rows[0], ctx + ".implicit_rows")
-    if not isinstance(mods, dict) or row not in mods:
-        raise ValueError(f"{ctx}: unknown implicit mod {row}")
-    mod = mods[row]
-    mctx = f"mod[{row}]"
-    if _field(mod, "mod_row", mctx) != row or isinstance(mod["mod_row"], bool):
-        raise ValueError(f"{mctx}: mod_row mismatch")
-    granted = _field(mod, "granted", mctx)
-    if not isinstance(granted, bool):
-        raise ValueError(mctx + ".granted must be a bool")
-    if granted:
-        raise ValueError(f"{mctx}: granted effects unsupported")
-    stats = _list(_field(mod, "stats", mctx), mctx + ".stats")
-    if len(stats) == 2:
-        for element in _ELEMENTS:
-            names = [f"local_weapon_implicit_hidden_added_{end}_{element}_damage"
-                     for end in ("minimum", "maximum")]
-            if [_field(x, "stat_id", mctx) for x in stats] == names:
-                values = [_int(_field(x, "min", mctx), mctx) for x in stats]
-                if (values != [_int(_field(x, "max", mctx), mctx) for x in stats]
-                        or values[0] > values[1]):
+    rows = [_int(r, ctx + ".implicit_rows") for r in _list(_field(weapon, "implicit_rows", ctx), ctx + ".implicit_rows")]
+    if len(set(rows)) != len(rows):
+        raise ValueError(f"{ctx}: duplicate implicit mod")
+    percent = None
+    element = None
+    added: dict = {}
+    ignored: list = []
+    for row in rows:
+        if not isinstance(mods, dict) or row not in mods:
+            raise ValueError(f"{ctx}: unknown implicit mod {row}")
+        mod = mods[row]
+        mctx = f"mod[{row}]"
+        if _field(mod, "mod_row", mctx) != row or isinstance(mod["mod_row"], bool):
+            raise ValueError(f"{mctx}: mod_row mismatch")
+        granted = _field(mod, "granted", mctx)
+        if not isinstance(granted, bool):
+            raise ValueError(mctx + ".granted must be a bool")
+        if granted:
+            raise ValueError(f"{mctx}: granted effects unsupported")
+        stats = _list(_field(mod, "stats", mctx), mctx + ".stats")
+        if not stats:
+            raise ValueError(f"{mctx}: no stats")
+        for x in stats:
+            stat_id = _str(_field(x, "stat_id", mctx), mctx + ".stat_id")
+            lo = _sint(_field(x, "min", mctx), mctx + ".min")
+            hi = _sint(_field(x, "max", mctx), mctx + ".max")
+            if hi < lo:
+                raise ValueError(f"{mctx}: invalid range {lo}..{hi}")
+            if stat_id in _CONVERSIONS:
+                if element is not None:
+                    raise ValueError(f"{mctx}: multiple base damage conversions unsupported")
+                if lo != hi:
+                    raise ValueError(f"{mctx}: ambiguous roll {lo}..{hi}")
+                if not 1 <= lo <= 100:
+                    raise ValueError(f"{mctx}: percent {lo} outside 1..100")
+                element, percent = _CONVERSIONS[stat_id], lo
+            elif stat_id in _ADDED:
+                end, kind = _ADDED[stat_id]
+                if lo != hi or lo < 0:
                     raise ValueError("ambiguous local added damage")
-                return {"physical": (dmin, dmax), element: tuple(values)}
-    if len(stats) != 1:
-        raise ValueError(f"{mctx}: expected exactly one stat")
-    stat_id = _str(_field(stats[0], "stat_id", mctx), mctx + ".stat_id")
-    element = _CONVERSIONS.get(stat_id)
-    if element is None:
-        raise ValueError(f"{mctx}: unsupported stat {stat_id}")
-    lo = _sint(_field(stats[0], "min", mctx), mctx + ".min")
-    hi = _sint(_field(stats[0], "max", mctx), mctx + ".max")
-    if lo != hi:
-        raise ValueError(f"{mctx}: ambiguous roll {lo}..{hi}")
-    if not 1 <= lo <= 100:
-        raise ValueError(f"{mctx}: percent {lo} outside 1..100")
-    cmin, cmax = dmin * lo // 100, dmax * lo // 100
-    return {"physical": (dmin * (100 - lo) // 100, dmax * (100 - lo) // 100), element: (cmin, cmax)}
+                if (kind, end) in added:
+                    raise ValueError(f"{mctx}: duplicate added {kind} damage")
+                added[(kind, end)] = lo
+            elif stat_id in _PLAIN_ADDED:
+                raise ValueError(f"{mctx}: plain added damage not read by PoB")
+            elif stat_id in _NEUTRAL:
+                ignored.append(stat_id)
+            elif stat_id in _CRIT:
+                raise ValueError(f"{mctx}: crit modifier deferred to #232")
+            elif stat_id in _UNMODELED:
+                raise ValueError(f"{mctx}: unmodeled hit modifier stat {stat_id}")
+            else:
+                raise ValueError(f"{mctx}: unknown stat {stat_id}")
+    out = {"physical": (dmin, dmax)}
+    if element is not None:
+        out = {"physical": (dmin * (100 - percent) // 100, dmax * (100 - percent) // 100),
+               element: (dmin * percent // 100, dmax * percent // 100)}
+    for kind in _ELEMENTS:
+        pair = [added.get((kind, end)) for end in ("minimum", "maximum")]
+        if pair == [None, None]:
+            continue
+        if None in pair or pair[0] > pair[1]:
+            raise ValueError("ambiguous local added damage")
+        base = out.get(kind, (0, 0))
+        out[kind] = (base[0] + pair[0], base[1] + pair[1])
+    return out, tuple(ignored)
+
+
+def weapon_ranges(weapon: dict, mods: dict) -> dict:
+    return _resolve(weapon, mods)[0]
+
+
+def weapon_ignored_stats(weapon: dict, mods: dict) -> tuple:
+    """Neutral stat ids skipped for the base hit, in mod order."""
+    return _resolve(weapon, mods)[1]
