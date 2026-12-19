@@ -1,18 +1,56 @@
 """Project the hit-damage supports and scale damage ranges with them."""
 from __future__ import annotations
 
+import re
 from fractions import Fraction
 
 from .weapons import _field, _idx, _int, _row, _str, _table
 
-__all__ = ["project_supports", "scale"]
+__all__ = ["classify", "project_supports", "scale"]
 
+# v1 catalog: the two supports of typed-hit/1.
 _SPECS = {
     "SupportElementalFocusPlayer": (("Hit",), "support_gem_elemental_damage_+%_final"),
     "SupportControlledDestructionPlayer": (
         ("Hit", "Spell"), "support_controlled_destruction_spell_damage_+%_final"),
 }
 _ELEMENTAL = ("fire", "cold", "lightning")
+# v2 stat table: stat id -> (kind, damage types or None for all, required skill tags).
+# Mirrors PoB's statMap for unconditional MORE and INC damage modifiers.
+_STATS = {
+    "support_gem_elemental_damage_+%_final": ("MORE", _ELEMENTAL, ()),
+    "support_controlled_destruction_spell_damage_+%_final": ("MORE", None, ("Hit",)),
+    "support_steel_infusion_elemental_damage_+%_final": ("MORE", _ELEMENTAL, ()),
+    "support_attack_skills_elemental_damage_+%_final": ("MORE", _ELEMENTAL, ("Attack",)),
+    "support_melee_physical_damage_+%_final": ("MORE", ("physical",), ("Melee",)),
+    "support_cold_and_fire_damage_+%_final": ("MORE", ("cold", "fire"), ()),
+    "support_cold_and_lightning_damage_+%_final": ("MORE", ("cold", "lightning"), ()),
+    "support_fire_and_lightning_damage_+%_final": ("MORE", ("fire", "lightning"), ()),
+    "support_area_concentrate_area_damage_+%_final": ("MORE", None, ("Area",)),
+    "support_advancing_assault_projectile_damage_+%_final": ("MORE", None, ("Projectile",)),
+    "support_retreating_assault_melee_damage_+%_final": ("MORE", None, ("Melee",)),
+    "support_additional_fissures_damage_+%_final": ("MORE", None, ("Hit",)),
+    "support_deadly_poison_hit_damage_+%_final": ("MORE", None, ("Hit",)),
+    "support_deep_cuts_hit_damage_+%_final": ("MORE", None, ("Hit",)),
+    "support_stronger_ignites_hit_damage_+%_final": ("MORE", None, ("Hit",)),
+    "support_auto_shotgun_damage_+%_final": ("MORE", None, ()),
+    "support_deliberation_damage_+%_final": ("MORE", None, ()),
+    "support_hourglass_damage_+%_final": ("MORE", None, ()),
+    "support_multiple_damage_+%_final": ("MORE", None, ()),
+    "support_nova_projectiles_damage_+%_final": ("MORE", None, ()),
+    "support_slow_cast_spell_damage_+%_final": ("MORE", None, ()),
+    "support_spell_cascade_damage_+%_final": ("MORE", None, ()),
+    "support_sunblast_hazard_hazard_damage_+%_final": ("MORE", None, ()),
+    "support_wall_fortress_hit_damage_+%_final": ("MORE", None, ()),
+    "trigger_meta_gem_damage_+%_final": ("MORE", None, ()),
+    "damage_+%": ("INC", None, ()),
+}
+# Stats that do not change the damage of one hit.
+_NEUTRAL = frozenset({
+    "support_melee_physical_damage_attack_speed_+%_final",
+    "support_concentrated_effect_skill_area_of_effect_+%_final",
+    "wall_maximum_length_+%",
+})
 _EFFECT_EMPTY = ("ExcludedActiveSkillTypes", "AddedActiveSkillTypes", "AddedMinionActiveSkillTypes",
                  "SupportWeaponRestrictions", "AdditionalStatSets", "CostTypes")
 _LEVEL_EMPTY = ("FloatStats", "BaseResolvedValues", "AdditionalStats", "AdditionalStatsValues")
@@ -62,7 +100,7 @@ def _effect(tables, name, i, row, tags, stat_id):
     return stat_set, _int_exact(vals[0], sctx + ".ConstantStatsValues")
 
 
-def project_supports(tables: dict) -> list:
+def _project_v1(tables: dict) -> list:
     effects = _table(tables, "GrantedEffects")
     rows: dict = {}
     for i in range(len(effects)):
@@ -132,9 +170,285 @@ def project_supports(tables: dict) -> list:
     return sorted(out, key=lambda d: (d["effect_id"], d["level"]))
 
 
+# Reasons by stat name for supports with a stat that is not modeled (survey labels).
+_REASONS = (
+    ("added damage", r"added_|_added|minimum_.*damage|maximum_.*damage"),
+    ("gained or converted damage", r"gain_as|gained_as|to_gain|convert"),
+    ("minion damage or stats", r"minion|command"),
+    ("ailment or damage over time", r"over_time|ignite|poison|bleed|ailment|shock|freeze|chill|burn|"
+                                    r"impale|wither|decay"),
+    ("critical strikes", r"critical|crit"),
+    ("speed or rate", r"speed|cooldown|interval|rate"),
+    ("projectiles, chains or area", r"projectile|chain|fork|pierce|area_of_effect|radius"),
+    ("conditional or scaled damage", r"damage|hit"),
+)
+_BASIC = (("weapons", "weapon restriction"),
+          ("sets", "additional stat sets"), ("cost_types", "cost types"), ("implicit", "implicit stats"))
+
+
+# Ailment and damage-over-time stats change what a hit applies, not the hit itself.
+# Stats that also name a hit, attack, spell, count or enemy state are not ignored.
+_AILMENT = re.compile(r"poison|bleed|ignite|ailment|(?<!after)shock|freeze|chill|burn|over_time|_dot_")
+_AILMENT_NOT = re.compile(r"hit_damage|hits?_and|attack|spell|per_|_vs_|against|while|_if_|enemies|consume|"
+                          r"full_life|minion|gain|added|critical|crit|aftershock")
+
+
+def _ailment(stat):
+    return bool(_AILMENT.search(stat)) and not _AILMENT_NOT.search(stat)
+
+
+def _marker(name):
+    """Added skill types that cannot change one hit: Duration (duration scaling only), Cooldown
+    (recovery only) and SupportedBy* (stacking markers). Anything else stays refused."""
+    return name in ("Duration", "Cooldown") or name.startswith("SupportedBy")
+
+
+def _reason(stat):
+    for label, pat in _REASONS:
+        if re.search(pat, stat):
+            return label
+    return "other unmodeled stat"
+
+
+def _expr(tokens, ctx):
+    """Parse a postfix type list into operand nodes. Leftover operands are OR'd (PoB CalcTools.lua:99-103)."""
+    stack = []
+    for tok in _list(tokens, ctx):
+        if not isinstance(tok, str) or not tok:
+            raise ValueError(f"{ctx}: bad token {tok!r}")
+        if tok == "NOT":
+            if not stack:
+                raise ValueError(f"{ctx}: NOT without operand")
+            stack.append(("NOT", stack.pop()))
+        elif tok in ("AND", "OR"):
+            if len(stack) < 2:
+                raise ValueError(f"{ctx}: {tok} without two operands")
+            b, a = stack.pop(), stack.pop()
+            stack.append((tok, a, b))
+        else:
+            stack.append(("T", tok))
+    return stack
+
+
+def _holds(node, tags):
+    op = node[0]
+    if op == "T":
+        return node[1] in tags
+    if op == "NOT":
+        return not _holds(node[1], tags)
+    return (all if op == "AND" else any)(_holds(n, tags) for n in node[1:])
+
+
+def _matches(allowed, excluded, tags, ctx):
+    # PoB CalcTools.lua:132 (2e216b1): an empty require list supports any skill.
+    pos = _expr(allowed, ctx + ".allowed")
+    excluded_hit = any(_holds(n, tags) for n in _expr(excluded, ctx + ".excluded"))
+    return (not pos or any(_holds(n, tags) for n in pos)) and not excluded_hit
+
+
+def classify(rec):
+    """Return ({level: mods}, neutral ids, ignored ids) for a modeled support, else (None, reasons, [])."""
+    reasons = [label for key, label in _BASIC if rec[key]]
+    if any(not _marker(t) for t in rec["added"]):
+        reasons.append("added skill types")
+    try:
+        _expr(rec["allowed"], "allowed")
+        _expr(rec["excluded"], "excluded")
+    except ValueError as e:
+        reasons.append(f"unparseable skill types ({e})")
+    base = [tuple(p) for p in rec["constants"]]
+    levels = {}
+    ids = None
+    for lv in rec["levels"]:
+        pairs = base + [tuple(p) for p in lv["float_stats"] + lv["additional_stats"]]
+        names = [k for k, _ in pairs]
+        if len(set(names)) != len(names):
+            reasons.append("duplicate stat")
+        if ids not in (None, set(names)):
+            reasons.append("stat set varies by level")
+        ids = set(names)
+        if lv["base_multiplier"] != 0:
+            reasons.append("base multiplier")
+        if any(isinstance(v, bool) or not isinstance(v, int) for _, v in pairs):
+            reasons.append("non-integer stat value")
+        levels[lv["level"]] = pairs
+    if not levels:
+        reasons.append("no levels")
+    ids = ids or set()
+    reasons += sorted({_reason(k) for k in ids if k not in _STATS and k not in _NEUTRAL and not _ailment(k)})
+    if levels and not any(k in _STATS for k in ids):
+        reasons.append("no modeled damage stat")
+    if any(tuple(p) != (100, 100) for p in rec["cost_reservation"]):
+        reasons.append("cost or reservation multiplier")
+    if reasons:
+        return None, list(dict.fromkeys(reasons)), []
+    mods = {lv: [{"stat": k, "kind": _STATS[k][0], "value": v} for k, v in sorted(pairs) if k in _STATS]
+            for lv, pairs in levels.items()}
+    return mods, sorted(k for k in ids if k in _NEUTRAL), sorted(k for k in ids if k not in _STATS and _ailment(k))
+
+
+def _pairs(stats, refs, values, ctx):
+    refs, values = _list(refs, ctx), _list(values, ctx + " values")
+    if len(refs) != len(values):
+        raise ValueError(f"{ctx}: stat and value counts differ")
+    return [[_str(_field(_row(stats, _idx(r, len(stats), ctx), "Stats"), "Id", "Stats"), "Stats.Id"), v]
+            for r, v in zip(refs, values)]
+
+
+def _record(tables, er):
+    """Normalize one support effect and its levels into the shape `classify` reads."""
+    effects = _table(tables, "GrantedEffects")
+    row = effects[er]
+    ctx = f"GrantedEffects[{er}]"
+    types = _table(tables, "ActiveSkillType")
+    stats = _table(tables, "Stats")
+
+    def names(key):
+        return [_str(_field(_row(types, _idx(r, len(types), f"{ctx}.{key}"), "ActiveSkillType"), "Id",
+                            "ActiveSkillType"), "ActiveSkillType.Id")
+                for r in _list(_field(row, key, ctx), f"{ctx}.{key}")]
+
+    sets = _table(tables, "GrantedEffectStatSets")
+    stat_set = _idx(_field(row, "StatSet", ctx), len(sets), ctx + ".StatSet")
+    srow = _row(sets, stat_set, "GrantedEffectStatSets")
+    sctx = f"GrantedEffectStatSets[{stat_set}]"
+    rec = {
+        "id": row["Id"], "allowed": names("AllowedActiveSkillTypes"), "excluded": names("ExcludedActiveSkillTypes"),
+        "added": names("AddedActiveSkillTypes") + names("AddedMinionActiveSkillTypes"),
+        "weapons": _list(_field(row, "SupportWeaponRestrictions", ctx), ctx),
+        "sets": _list(_field(row, "AdditionalStatSets", ctx), ctx),
+        "cost_types": _list(_field(row, "CostTypes", ctx), ctx),
+        "implicit": _list(_field(srow, "ImplicitStats", sctx), sctx + ".ImplicitStats"),
+        "constants": _pairs(stats, _field(srow, "ConstantStats", sctx), _field(srow, "ConstantStatsValues", sctx), sctx),
+        "levels": [],
+    }
+    costs, seen = set(), set()
+    per_level = _table(tables, "GrantedEffectsPerLevel")
+    for i in range(len(per_level)):
+        lctx = f"GrantedEffectsPerLevel[{i}]"
+        lrow = _row(per_level, i, "GrantedEffectsPerLevel")
+        if _idx(_field(lrow, "GrantedEffect", lctx), len(effects), lctx + ".GrantedEffect") != er:
+            continue
+        level = _int(_field(lrow, "Level", lctx), lctx + ".Level")
+        if level < 1 or level in seen:
+            raise ValueError(f"{lctx}: invalid or duplicate level {level}")
+        seen.add(level)
+        costs.add(tuple(_int_exact(_field(lrow, k, lctx), f"{lctx}.{k}")
+                        for k in ("CostMultiplier", "ReservationMultiplier")))
+        rec["levels"].append({"level": level, "level_row": i})
+    rec["cost_reservation"] = sorted(costs)
+    stat_levels = _table(tables, "GrantedEffectStatSetsPerLevel")
+    matches: dict = {}
+    for i in range(len(stat_levels)):
+        mctx = f"GrantedEffectStatSetsPerLevel[{i}]"
+        mrow = _row(stat_levels, i, "GrantedEffectStatSetsPerLevel")
+        if _int(_field(mrow, "StatSet", mctx), mctx + ".StatSet") == stat_set:
+            matches.setdefault(_int(_field(mrow, "GemLevel", mctx), mctx + ".GemLevel"), []).append(i)
+    for lv in rec["levels"]:
+        hits = matches.get(lv["level"], [])
+        if len(hits) != 1:
+            raise ValueError(f"{rec['id']} level {lv['level']}: expected one stat level row, found {len(hits)}")
+        mctx = f"GrantedEffectStatSetsPerLevel[{hits[0]}]"
+        mrow = stat_levels[hits[0]]
+        refs = _list(_field(mrow, "GrantedEffects", mctx), mctx)
+        if [_idx(r, len(effects), mctx) for r in refs].count(er) != 1:
+            raise ValueError(f"{mctx}: does not list effect row {er}")
+        lv["stat_level_row"] = hits[0]
+        lv["float_stats"] = _pairs(stats, _field(mrow, "FloatStats", mctx), _field(mrow, "BaseResolvedValues", mctx), mctx)
+        lv["additional_stats"] = _pairs(stats, _field(mrow, "AdditionalStats", mctx),
+                                        _field(mrow, "AdditionalStatsValues", mctx), mctx)
+        lv["base_multiplier"] = _int_exact(_field(mrow, "BaseMultiplier", mctx), mctx + ".BaseMultiplier")
+    return rec
+
+
+def _may_model(tables, er):
+    """True unless the effect's constant stats are readable and none is a modeled stat."""
+    try:
+        row = tables["GrantedEffects"][er]
+        srow = tables["GrantedEffectStatSets"][row["StatSet"]]
+        ids = [p[0] for p in _pairs(tables["Stats"], srow["ConstantStats"], srow["ConstantStatsValues"], "stats")]
+    except (ValueError, KeyError, IndexError, TypeError):
+        return False
+    return any(k in _STATS for k in ids)
+
+
+def _project_v2(tables: dict) -> list:
+    effects = _table(tables, "GrantedEffects")
+    out, ids = [], set()
+    for er in range(len(effects)):
+        ctx = f"GrantedEffects[{er}]"
+        row = _row(effects, er, "GrantedEffects")
+        if _field(row, "IsSupport", ctx) is not True:
+            continue
+        eid = _str(_field(row, "Id", ctx), ctx + ".Id")
+        if eid in ids:
+            raise ValueError(f"duplicate effect {eid}")
+        ids.add(eid)
+        try:
+            rec = _record(tables, er)
+        except ValueError:
+            if _may_model(tables, er):
+                raise
+            continue  # unreadable support that cannot be modeled
+        mods, neutral, ignored = classify(rec)
+        if mods is None:
+            continue
+        for lv in rec["levels"]:
+            ms = mods[lv["level"]]
+            out.append({
+                "effect_id": eid, "level": lv["level"], "effect_row": er, "level_row": lv["level_row"],
+                "stat_level_row": lv["stat_level_row"],
+                "required": sorted({t for m in ms for t in _STATS[m["stat"]][2]}),
+                "allowed": rec["allowed"], "excluded": rec["excluded"], "added": rec["added"], "mods": ms, "neutral": neutral, "ignored": ignored,
+            })
+    return sorted(out, key=lambda d: (d["effect_id"], d["level"]))
+
+
+def project_supports(tables: dict, catalog: str = "v1") -> list:
+    if catalog == "v1":
+        return _project_v1(tables)
+    if catalog == "v2":
+        return _project_v2(tables)
+    raise ValueError(f"unknown support catalog {catalog!r}")
+
+
+def _used(entry):
+    """Skill types an entry filters on."""
+    names = {n for n in entry["allowed"] + entry["excluded"] if n not in ("AND", "OR", "NOT")}
+    return names | set(entry["required"])
+
+
+def _mods(key, entry, tags):
+    """Check an index entry against this module's tables and return (kind, types, value) rows."""
+    eid = entry.get("effect_id")
+    if (eid, entry.get("level")) != key:
+        raise ValueError(f"malformed index entry for {key}")
+    if "mods" not in entry:
+        if eid not in _SPECS or entry.get("stat_id") != _SPECS[eid][1]:
+            raise ValueError(f"malformed index entry for {key}")
+        need = set(_SPECS[eid][0])
+        rows = [(_STATS[entry["stat_id"]], entry.get("percent"))]
+    else:
+        ms = entry["mods"]
+        if not isinstance(ms, list) or not ms or any(
+                not isinstance(m, dict) or m.get("stat") not in _STATS or m.get("kind") != _STATS[m["stat"]][0]
+                for m in ms):
+            raise ValueError(f"malformed index entry for {key}")
+        need = {t for m in ms for t in _STATS[m["stat"]][2]}
+        if entry.get("required") != sorted(need) or not isinstance(entry.get("added"), list) or any(
+                not isinstance(t, str) or not _marker(t) for t in entry["added"]):
+            raise ValueError(f"malformed index entry for {key}")
+        if not _matches(entry.get("allowed"), entry.get("excluded"), tags, str(key)):
+            raise ValueError(f"{eid} does not support this skill")
+        rows = [(_STATS[m["stat"]], m.get("value")) for m in ms]
+    if not need <= tags:
+        raise ValueError(f"{eid} requires {sorted(need)}")
+    return [(spec[0], spec[1], _int_exact(v, f"{key}.value")) for spec, v in rows]
+
+
 def scale(ranges: dict, tags: set, selected: tuple, index: dict, *,
           increased: tuple = ()) -> dict:
-    """Apply summed increased, then each selected support's more multiplier separately."""
+    """Apply summed increased once, then each more multiplier separately, by damage type."""
     if type(selected) is not tuple or type(increased) is not tuple:
         raise ValueError("expected modifier tuples")
     total = 100
@@ -142,16 +456,17 @@ def scale(ranges: dict, tags: set, selected: tuple, index: dict, *,
         total += _int_exact(v, f"increased[{n}]")
     if total < 0:
         raise ValueError("increased total below -100")
-    factor = Fraction(total, 100)
-    out = {}
+    base = {}
     for name, rng in ranges.items():
         if not isinstance(name, str) or not isinstance(rng, tuple) or len(rng) != 2:
             raise ValueError(f"range {name!r}: expected (min, max) tuple")
         lo, hi = (_int(v, f"range {name}") for v in rng)
         if hi < lo:
             raise ValueError(f"range {name}: invalid {lo}..{hi}")
-        out[name] = (lo * factor, hi * factor)
+        base[name] = (lo, hi)
     seen = set()
+    mods = []
+    added, used = {}, {}
     for key in selected:
         if not isinstance(key, tuple) or len(key) != 2:
             raise ValueError(f"selected entry {key!r}: expected (effect_id, level)")
@@ -163,16 +478,23 @@ def scale(ranges: dict, tags: set, selected: tuple, index: dict, *,
         entry = index.get(key)
         if entry is None:
             raise ValueError(f"unresolved support {key}")
-        eid = entry["effect_id"]
-        if eid not in _SPECS or (eid, entry["level"]) != key or entry["stat_id"] != _SPECS[eid][1]:
-            raise ValueError(f"malformed index entry for {key}")
-        if not set(_SPECS[eid][0]) <= tags:
-            raise ValueError(f"{eid} requires {sorted(_SPECS[eid][0])}")
-        more = Fraction(100 + _int_exact(entry["percent"], f"{key}.percent"), 100)
-        if more <= 0:
-            raise ValueError("invalid support multiplier")
-        for name, (lo, hi) in out.items():
-            if eid == "SupportElementalFocusPlayer" and name not in _ELEMENTAL:
-                continue
-            out[name] = (lo * more, hi * more)
+        mods += _mods(key, entry, tags)
+        added[key[0]] = set(entry.get("added", ())) if "mods" in entry else set()
+        used[key[0]] = _used(entry) if "mods" in entry else set()
+    for a, types in added.items():
+        if any(types & u for b, u in used.items() if b != a):
+            raise ValueError(f"{a} adds a skill type that another selected support filters on")
+    out = {}
+    for name, (lo, hi) in base.items():
+        sub = total + sum(v for kind, types, v in mods if kind == "INC" and (types is None or name in types))
+        if sub < 0:
+            raise ValueError("increased total below -100")
+        lo, hi = lo * Fraction(sub, 100), hi * Fraction(sub, 100)
+        for kind, types, v in mods:
+            if kind == "MORE" and (types is None or name in types):
+                more = Fraction(100 + v, 100)
+                if more <= 0:
+                    raise ValueError("invalid support multiplier")
+                lo, hi = lo * more, hi * more
+        out[name] = (lo, hi)
     return out
