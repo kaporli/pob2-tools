@@ -1,0 +1,44 @@
+keystones snapshot 7501e7ae297df0cab7c58714325a978121d65f8fe40679c028ce07903d6bed72 steam build 27491293
+keystone nodes 165; on the default tree 38; off the tree with a keystone id 2; other (atlas, league, map) 125
+tree keystones by status {'refused': 30, 'modeled': 3, 'partial': 5}
+all keystones by status {'refused': 157, 'modeled': 3, 'partial': 5}
+refused by reason {'no totem model': 1, 'weapon pairing and wand bonus rules are not modeled': 1, 'no dodge roll model': 1, 'no charge or ally model': 1, 'no bleed or aggravate model': 1, 'doubled mana costs have no slot': 1, 'no elemental infusion remnant model': 1, 'no companion or flask model': 1, 'no life recharge or flask model': 1, 'no deflect model, and incoming rolls evade once (no unlucky roll)': 1, 'no damage over time taken model': 1, 'no unarmed or quarterstaff replacement attack model': 1, 'no stun or ailment threshold model': 1, 'no sceptre pairing or reservation efficiency model': 1, 'no damage path from mana before life in survival, no mana recovery model': 1, 'no minion model: the amulet bonuses would move to minions': 1, 'no flask or charm model': 1, 'no low life or recently hit state, incoming crit bonus is not read from the character': 1, 'no rage model': 1, 'no charge model': 1, 'no invocation or trigger model': 1, 'no recoup, recharge or energy shield recovery model': 1, 'no grenade skill or mana flask model': 1, 'no companion or reservation efficiency model': 1, 'no stun or sprint model': 1, 'no life leech or life recovery model': 1, 'no curse model': 1, 'no storm or plant spell rule': 1, 'no damage over time or enemy debuff model': 1, 'no life regeneration or energy shield recharge model': 1, 'not on the default passive tree; no parry or heavy stun model': 1, 'not on the default passive tree; unused node, no leech model': 1, 'not a character passive (atlas, league or map node)': 125}
+ refused   45202  Ancestral Bond             keystone_ancestral_bond    no totem model
+ refused   55208  Arcane Archery             keystone_arcane_archery    weapon pairing and wand bonus rules are not modeled
+ modeled   18684  Avatar of Fire             keystone_avatar_of_fire  damage_75_to_fire  
+ partial   42680  Blackflame Covenant        keystone_fire_spells_become_chaos_spells  fire_spell_fire_to_chaos  no ignite or flammability model
+ partial   51749  Blood Magic                keystone_blood_magic  no_mana  skill costs are not converted to life costs (no life cost slot)
+ refused   56605  Bulwark                    keystone_bulwark    no dodge roll model
+ partial   56349  Chaos Inoculation          keystone_chaos_inoculation  life_is_1,chaos_immune  no bleed model (the bleed immunity is not read)
+ refused   33979  Conduit                    keystone_conduit    no charge or ally model
+ refused    9085  Crimson Assault            keystone_crimson_assault    no bleed or aggravate model
+ refused   57513  Eldritch Battery           keystone_eldritch_battery    doubled mana costs have no slot
+ refused   46742  Elemental Equilibrium      keystone_elemental_equilibrium    no elemental infusion remnant model
+ partial   14793  Embrace the Night          keystone_darkness  no_spirit  no nightguard model
+ refused   33255  Emergency Aid              keystone_emergency_aid    no companion or flask model
+ refused   33404  Eternal Youth              keystone_eternal_youth    no life recharge or flask model
+ partial   32349  Giant's Blood              keystone_giants_blood  strength_life_halved  attribute requirements of items are not checked; weapon pairing rule: the off-hand flag of slot rules is not wired to the build
+ refused   19288  Glancing Blows             keystone_glancing_blows    no deflect model, and incoming rolls evade once (no unlucky roll)
+ refused   34497  Heartstopper               keystone_heartstopper    no damage over time taken model
+ refused   64601  Hollow Palm Technique      keystone_hollow_palm_technique    no unarmed or quarterstaff replacement attack model
+ refused   16498  Indomitable Will           keystone_add_mana_to_thresholds_instead_of_energy_shield    no stun or ailment threshold model
+ modeled   28492  Iron Reflexes              keystone_iron_reflexes  evasion_to_armour  
+ refused   61942  Lord of the Wilds          keystone_lord_of_the_wilds    no sceptre pairing or reservation efficiency model
+ refused   45918  Mind Over Matter           keystone_mana_shield    no damage path from mana before life in survival, no mana recovery model
+ refused   39935  Necromantic Talisman       minions_get_amulet_stats_instead_of_you    no minion model: the amulet bonuses would move to minions
+ refused   25100  Oasis                      keystone_oasis    no flask or charm model
+ refused   55048  Pain Attunement            keystone_pain_attunement    no low life or recently hit state, incoming crit bonus is not read from the character
+ refused   37484  Primal Hunger              keystone_druidic_rage    no rage model
+ modeled   44017  Resolute Technique         resolute_technique  accuracy_doubled,never_crit  
+ refused   25520  Resonance                  keystone_charge_cycle    no charge model
+ refused   11230  Ritual Cadence             keystone_auto_invocation    no invocation or trigger model
+ refused   49547  Scarred Faith              keystone_alternate_es_recovery    no recoup, recharge or energy shield recovery model
+ refused   33420  Trarthan Ingenuity         keystone_trarthan_rebellion_technique    no grenade skill or mana flask model
+ refused   41861  Trusted Kinship            keystone_2_companions    no companion or reservation efficiency model
+ refused   14540  Unwavering Stance          keystone_unwavering_stance    no stun or sprint model
+ refused   33369  Vaal Pact                  keystone_vaal_pact    no life leech or life recovery model
+ refused   47759  Whispers of Doom           keystone_hex_master    no curse model
+ refused   49363  Wildsurge Incantation      keystone_wildsurge_incantation    no storm or plant spell rule
+ refused   59451  Withering Disintegration   keystone_withering_disintegration    no damage over time or enemy debuff model
+ refused      52  Zealot's Oath              keystone_zealots_oath    no life regeneration or energy shield recharge model
+records 981cf5db33e15eee78202406525f9a40995af682997fe4ab893279402de49a4d

@@ -1,0 +1,468 @@
+rows with requires, by source: applicable once the conditions hold (consumer, scope tags aside)
+tree: 8879 rows, 2097 with requires, 1129 applicable (838 hit, 291 defence), 63 need more than one string, 56 of them are counted (per, for each: need a count)
+item: 6928 rows, 1563 with requires, 657 applicable (546 hit, 111 defence), 61 need more than one string, 155 of them are counted (per, for each: need a count)
+single-string rows by condition (tree hit, tree defence, item hit, item defence)
+  263   126   69   39   29  for Minions
+  170    12    1  151    6  for Allies in your Presence
+   49    42    7    0    0  while Shapeshifted
+   45    22   22    0    1  for Companions
+   45    15   30    0    0  while your Companion is in your Presence
+   35    35    0    0    0  for Fragment Skills
+   28    14   13    1    0  while Surrounded
+   24    18    0    6    0  with Ambushing Skills
+   23    10    0   13    0  for Hits against you
+   18    12    6    0    0  while moving
+   16     0   15    0    1  if you've Dodge Rolled Recently
+   15    15    0    0    0  for Empowered Attacks
+   15    10    0    5    0  against Bleeding Enemies
+   14     0    0   11    3  for You and Allies in your Presence
+   13     9    0    4    0  against Blinded Enemies
+   12    12    0    0    0  while wielding a Wand
+   12    12    0    0    0  if you have consumed an Elemental Infusion Recently
+   12    11    0    1    0  with Shades
+   12    11    0    1    0  for Triggered Spells
+   12     2    4    5    1  while Leeching
+   12    12    0    0    0  with Lightning Skills
+   12     0    0   10    2  during any Flask Effect
+   12     0    0   12    0  while on Low Mana
+   11    11    0    0    0  against Enemies affected by Elemental Ailments
+   11     7    0    4    0  if you've dealt a Critical Hit Recently
+   11     0   11    0    0  for Shades
+   10     9    0    1    0  for Channelling Skills
+   10     9    0    1    0  while Dual Wielding
+   10     3    0    4    3  while on Low Life
+   10     0    8    0    2  if you have been Hit Recently
+    9     8    0    1    0  if you have used a skill from Ready Stance Recently
+    9     7    0    2    0  while holding a Shield
+    9     0    9    0    0  if you have at least 100 Tribute
+    9     9    0    0    0  if you've consumed a Frenzy Charge in the past 8 seconds
+    9     9    0    0    0  with Plant Skills
+    9     7    0    2    0  against Immobilised Enemies
+    8     8    0    0    0  against Enemies further than 6m
+    8     3    5    0    0  if you've consumed an Endurance Charge in the past 8 seconds
+    8     8    0    0    0  while a Buried Blade is in your Presence
+    8     2    1    4    1  when on Full Life
+    8     8    0    0    0  with Elemental Skills
+    8     8    0    0    0  for Spells Cast by Totems
+    8     2    2    4    0  while Ignited
+    8     3    0    5    0  against Ignited Enemies
+    7     7    0    0    0  for Skills which create Fissures
+    7     1    1    4    1  when on Low Life
+    7     7    0    0    0  for Ancestrally Boosted Attacks
+    7     0    7    0    0  for Totems
+    7     6    0    1    0  for Opening Blows
+    6     5    0    1    0  for Herald Skills
+    6     0    6    0    0  for Offerings
+    6     0    5    1    0  if you haven't been Hit Recently
+    6     6    0    0    0  while wielding a Martial Weapon
+    6     3    0    3    0  with Warcries
+    6     6    0    0    0  while wielding a Staff
+    6     0    5    0    1  while Sprinting
+    6     6    0    0    0  while you have an Ally in your Presence
+    6     6    0    0    0  if you have Shapeshifted to an Animal form Recently
+    6     4    0    2    0  for Enemies you Mark
+    6     6    0    0    0  for Attacks used by Totems
+    6     0    0    6    0  and Attacks
+    6     0    0    6    0  to Unarmed Melee Hits
+    6     0    0    6    0  with Bow Skills
+    5     0    5    0    0  while stationary
+    5     5    0    0    0  for Invocated Spells
+    5     0    5    0    0  while Bleeding
+    5     5    0    0    0  against Enemies within 2m
+    5     5    0    0    0  against Rare and Unique Enemies
+    5     5    0    0    0  for Enemies Blinded by you
+    5     5    0    0    0  with Spells that cost Life
+    5     0    0    5    0  with Movement Skills
+    4     2    0    2    0  if you've summoned a Totem Recently
+    4     4    0    0    0  if you've consumed a Power Charge in the past 8 seconds
+    4     0    4    0    0  if you have Hit an Enemy Recently
+    4     3    1    0    0  if you've used a Life Flask in the past 8 seconds
+    4     4    0    0    0  against Enemies that have exited your Presence Recently
+    4     4    0    0    0  if you have Consumed a Corpse Recently
+    4     4    0    0    0  if you've used a Mana Flask in the past 8 seconds
+    4     3    0    1    0  if you've dealt a Projectile Attack Hit in the past eight seconds
+    4     4    0    0    0  against Pinned Enemies
+    4     4    0    0    0  against Stunned Enemies
+    4     0    4    0    0  for Body Armour
+    4     1    0    1    2  while affected by Herald of Thunder
+    4     1    0    1    2  while affected by Herald of Ice
+    4     1    0    1    2  while affected by Herald of Ash
+    4     3    0    1    0  if you've dealt a Critical Hit in the past 8 seconds
+    4     3    0    1    0  if you've dealt a Melee Hit in the past eight seconds
+    4     4    0    0    0  against Burning Enemies
+    4     2    0    2    0  against Hindered Enemies
+    4     0    0    4    0  while you have a Bestial Minion
+    4     0    0    4    0  while you have Avian's Might
+    4     0    0    4    0  during any Mana Flask Effect
+    4     0    0    0    4  while you have no Endurance Charges
+    3     3    0    0    0  against Undead enemies
+    3     3    0    0    0  against Heavy Stunned Enemies
+    3     0    2    1    0  if you've consumed a Power Charge Recently
+    3     3    0    0    0  with Cold Skills
+    3     3    0    0    0  for Link Skills
+    3     3    0    0    0  if you've used a Flask in the past 8 seconds
+    3     3    0    0    0  on targets within 2 metres
+    3     3    0    0    0  against Maimed Enemies
+    3     2    0    1    0  if you haven't dealt a Critical Hit Recently
+    3     3    0    0    0  while you have a Totem
+    3     3    0    0    0  while you have Arcane Surge
+    3     3    0    0    0  against Unique Enemies
+    3     3    0    0    0  while at least 5 Buried Blades are in your Presence
+    3     3    0    0    0  against Dazed Enemies
+    3     0    3    0    0  while wielding a Quarterstaff
+    3     1    0    2    0  while on Full Mana
+    3     3    0    0    0  for Skills used while Readied
+    3     1    0    0    2  while on Full Life
+    3     0    0    3    0  for Curse Skills
+    3     0    0    0    3  while you have at least 200 Strength
+    3     0    0    0    3  while you have at least 200 Intelligence
+    3     0    0    0    3  while you have at least 200 Dexterity
+    2     2    0    0    0  if you have been Heavy Stunned Recently
+    2     2    0    0    0  while you have no Life Flask uses left
+    2     0    1    1    0  for Enemies you Curse
+    2     2    0    0    0  if you've Triggered a Skill Recently
+    2     2    0    0    0  against Demons
+    2     0    1    1    0  while Frozen
+    2     2    0    0    0  while Leeching Life
+    2     2    0    0    0  if you've Killed Recently
+    2     2    0    0    0  if you've been Hit Recently
+    2     1    1    0    0  for Archon Buffs
+    2     2    0    0    0  while on Full Energy Shield
+    2     0    2    0    0  for Enemies affected by your Hazards Recently
+    2     2    0    0    0  for Invocation Spells
+    2     0    2    0    0  for Enemies Frozen by you
+    2     0    2    0    0  while you have Energy Shield
+    2     1    0    1    0  against Frozen Enemies
+    2     0    2    0    0  while Parrying
+    2     2    0    0    0  while affected by a Herald
+    2     2    0    0    0  against Enemies affected by Ailments
+    2     2    0    0    0  for Unique Tamed Beasts
+    2     1    0    1    0  against Chilled Enemies
+    2     2    0    0    0  against High Alert Enemies
+    2     1    0    1    0  against Shocked Enemies
+    2     0    0    2    0  if you've Blocked Recently
+    2     0    0    2    0  while Unarmed
+    2     0    0    2    0  if you've used a Movement Skill Recently
+    2     0    0    2    0  to Counterattacks
+    2     0    0    2    0  if you've dealt a Non-Critical Hit Recently
+    2     0    0    2    0  against Marked Enemies
+    2     0    0    2    0  against Marked Enemy
+    2     0    0    1    1  while affected by Herald of Agony
+    2     0    0    2    0  with Ranged Weapons
+    2     0    0    1    1  for Raised Zombies
+    1     1    0    0    0  for Body Armour grants Hits against you
+    1     1    0    0    0  for Spells which do not already consume Power Charges consume a Power Charge if able to
+    1     1    0    0    0  for Enemies Pinned by you
+    1     0    1    0    0  if Stealth has broken Recently
+    1     1    0    0    0  for Enemies in Jagged Ground you create
+    1     0    1    0    0  if you have at least 5 Red Support Gems Socketed
+    1     0    1    0    0  if you have at least 5 Blue Support Gems Socketed
+    1     1    0    0    0  if you've Chilled an Enemy Recently
+    1     1    0    0    0  if you've Shocked an Enemy Recently
+    1     1    0    0    0  if a Minion has been killed Recently
+    1     1    0    0    0  while there are no Enemies within 3m
+    1     1    0    0    0  against Rare and Unique enemies
+    1     1    0    0    0  if you've inflicted a Damaging Ailment in the past 8 seconds
+    1     1    0    0    0  if your Hits have Extracted Impale in the past 8 seconds
+    1     1    0    0    0  if you've killed Recently
+    1     0    1    0    0  if Energy Shield Recharge has started in the past 2 seconds
+    1     1    0    0    0  for Detonator skills
+    1     1    0    0    0  for Bone Spells remove 1 Defiler if able to
+    1     0    1    0    0  if you have at least 5 Red, Green and Blue Support Gems Socketed
+    1     0    1    0    0  if you have at least 10 Red Support Gems Socketed
+    1     0    1    0    0  if you have at least 10 Blue Support Gems Socketed
+    1     1    0    0    0  while Chilled
+    1     1    0    0    0  against Enemies affected by Blood Boils
+    1     1    0    0    0  for Enemies standing on Ignited Ground
+    1     1    0    0    0  for Enemies standing on Chilled Ground
+    1     1    0    0    0  if you've killed a Bleeding Enemy Recently
+    1     1    0    0    0  while affected by Herald of Plague
+    1     1    0    0    0  while affected by Herald of Blood
+    1     1    0    0    0  against Unique enemies
+    1     1    0    0    0  with Shield Skills
+    1     1    0    0    0  while a single Rare or Unique enemy is in your Presence
+    1     1    0    0    0  for Skills detonated by Detonators
+    1     0    1    0    0  if you have at least 5 Green Support Gems Socketed
+    1     0    1    0    0  for Enemies Ignited by you
+    1     1    0    0    0  while you have an active Charm
+    1     1    0    0    0  if you've Ignited an Enemy Recently
+    1     1    0    0    0  if you've Cast a Spell Recently
+    1     1    0    0    0  if you've Attacked Recently
+    1     1    0    0    0  if you've successfully Parried Recently
+    1     0    0    1    0  while at Maximum Frenzy Charges
+    1     0    0    1    0  while missing Runic Ward
+    1     0    0    0    1  while Phasing
+    1     0    0    1    0  with arrows that Fork
+    1     0    0    1    0  if you've collected a Cold Infusion in the past 8 seconds
+    1     0    0    1    0  if you've collected a Fire Infusion in the past 8 seconds
+    1     0    0    1    0  if you've collected a Lightning Infusion in the past 8 seconds
+    1     0    0    1    0  for Sentinels of Purity
+    1     0    0    1    0  while affected by Herald of Purity
+    1     0    0    0    1  if you've killed a Taunted Enemy Recently
+    1     0    0    0    1  while Chilled or Frozen
+    1     0    0    1    0  if you have used a Fire Skill Recently
+    1     0    0    1    0  while your Off Hand is empty
+    1     0    0    1    0  while you have no Frenzy Charges
+    1     0    0    1    0  if you've Frozen an Enemy Recently
+    1     0    0    1    0  if you have Shocked an Enemy Recently
+    1     0    0    1    0  if you've Killed a Cursed Enemy Recently
+    1     0    0    0    1  during Onslaught
+    1     0    0    1    0  if you have used a Cold Skill Recently
+    1     0    0    0    1  if no Equipped Items are Corrupted
+    1     0    0    1    0  while Shocked
+    1     0    0    1    0  with Arrow Hits at Close Range
+    1     0    0    1    0  for Projectile Attack Skills
+    1     0    0    1    0  for Movement Attack Skills
+    1     0    0    1    0  for Enemies you Shock
+    1     0    0    0    1  for Spectres
+    1     0    0    1    0  if you have Blocked Recently
+    1     0    0    0    1  for Enemies in your Presence
+    1     0    0    1    0  against targets in your Presence
+    1     0    0    1    0  for Enemies Immobilised by you
+217 condition strings with at least one applicable single-string row
+single-string counted rows by wording (apply with counts=): tree hit, tree defence, item hit, item defence
+   20     0    0   19    1  per Power Charge
+   19     0    0   17    2  per Frenzy Charge
+   13     0    0    9    4  per Endurance Charge
+    4     1    2    0    1  for Every Rage
+    4     2    0    2    0  for each time they have Pierced
+    4     0    0    4    0  per 25 Strength
+    4     0    0    4    0  per Level
+    4     0    0    3    1  per 10 Dexterity
+    4     0    0    4    0  per 20 Dexterity
+    3     0    1    1    1  per 10 Intelligence
+    3     0    0    2    1  per 10 Devotion
+    3     0    0    0    3  per socketed Grand Spectrum
+    2     1    0    1    0  per 5 of your lowest Attribute
+    2     0    2    0    0  per {0} Maximum Life
+    2     2    0    0    0  for each different Spell you've Cast in the last eight seconds
+    2     1    0    1    0  per Connected Red Support Gem
+    2     1    0    1    0  per Connected Green Support Gem
+    2     1    0    1    0  per Connected Blue Support Gem
+    2     0    0    2    0  per 25 Dexterity
+    2     0    0    2    0  for each Shocked Enemy you've Killed Recently
+    2     0    0    2    0  per 1% Chance to Block Attack Damage
+    2     0    0    2    0  per 15 Dexterity
+    2     0    0    2    0  per 20 Spirit
+    2     0    0    2    0  for each 200 total Mana you have Spent Recently
+    2     0    0    2    0  per 20 Intelligence
+    2     0    0    1    1  for each Corrupted Item Equipped
+    1     1    0    0    0  per 10 Strength
+    1     1    0    0    0  for each different Non-Instant Spell you've used in the past 8 seconds
+    1     1    0    0    0  for Every 10 Rage
+    1     0    1    0    0  for each of your empty Charm slots
+    1     1    0    0    0  per 100 maximum Mana
+    1     1    0    0    0  for each Minion in your Presence, up to a maximum of 80%
+    1     1    0    0    0  per Combo consumed, up to 40%
+    1     1    0    0    0  per 20 Dexterity, up to a maximum of 12%
+    1     1    0    0    0  for each type of Ammunition fired in the past 10 seconds
+    1     0    1    0    0  per Red Support Gem Socketed
+    1     0    1    0    0  per Green Support Gem Socketed
+    1     0    1    0    0  per Blue Support Gem Socketed
+    1     1    0    0    0  for each time you've Warcried Recently
+    1     1    0    0    0  for each Hazard triggered in the last 8 seconds, up to 50%
+    1     1    0    0    0  per 1% Chance to Block
+    1     1    0    0    0  per 15 Strength
+    1     1    0    0    0  per Blinded Enemy in your Presence
+    1     1    0    0    0  for each different Non-Instant Attack you've used in the past 8 seconds
+    1     0    1    0    0  per non-Idol Augment in your Equipment
+    1     1    0    0    0  for Every 2 Rage
+    1     1    0    0    0  per Enemy killed Recently
+    1     1    0    0    0  per Enemy within 2 metres
+    1     0    0    1    0  per 200 of the lowest of Armour and Evasion Rating
+    1     0    0    1    0  per 1% Cold Resistance above 75%
+    1     0    0    1    0  per 8 Strength
+    1     0    0    1    0  per 450 Evasion Rating
+    1     0    0    1    0  per 20 Strength
+    1     0    0    1    0  per 10% of target's Armour that is Broken
+    1     0    0    0    1  for each Unique Item Equipped
+    1     0    0    1    0  per 5% Chance to Block Attack Damage
+    1     0    0    1    0  per 1% Lightning Resistance above 75%
+    1     0    0    1    0  for each Warcry Empowering them
+    1     0    0    0    1  per Undead Minion
+    1     0    0    1    0  per Overcapped Block chance
+    1     0    0    1    0  per Power of target
+    1     0    0    1    0  per Combo consumed
+    1     0    0    1    0  for each time they have Chained
+    1     0    0    0    1  per Charm
+    1     0    0    1    0  for each different Non-Instant Spell you've Cast Recently
+    1     0    0    1    0  per 10 Unreserved Spirit
+    1     0    0    1    0  per 10 Spirit
+67 counted wordings with at least one applicable single-string row
+ascendancy notables with stats: 206; fully read without conditions: 2; fully read once their conditions are supplied: 6; partly: 17
+  Lich: Price of Power (2516): ['for Spells which do not already consume Power Charges consume a Power Charge if able to']
+  Shaman: Sacred Flow (16204) [counted: needs a count]: ['for each of your empty Charm slots']
+  Gemling Legionnaire: Thaumaturgical Infusion (36728) [counted: needs a count]: ['per Blue Support Gem Socketed', 'per Green Support Gem Socketed', 'per Red Support Gem Socketed']
+  Ritualist: Corrupted Lifeforce (37046): ['against Enemies affected by Blood Boils']
+  Shaman: Druidic Champion (56933) [counted: needs a count]: ['for Every 2 Rage']
+  Gemling Legionnaire: Integrated Efficiency (57819) [counted: needs a count]: ['per Connected Blue Support Gem', 'per Connected Green Support Gem', 'per Connected Red Support Gem']
+  partial Smith of Kitava: Internal Layer (110): 1 more rows read, 1 still not
+  partial Invoker: Lead me through Grace... (8143): 2 more rows read, 1 still not
+  partial Assassin: Reaper's Touch (12799): 1 more rows read, 1 still not
+  partial Smith of Kitava: Tribute to Utula (22908): 1 more rows read, 1 still not
+  partial Infernalist: Beidat's Hand (24039): 1 more rows read, 1 still not
+  partial Infiltrator: Stolen Sight (27091): 1 more rows read, 1 still not
+  partial Spirit Walker: The Catha's Guidance (27773): 1 more rows read, 2 still not
+  partial Amazon: In for the Kill (35187): 1 more rows read, 1 still not
+  partial Infernalist: Beidat's Gaze (36564): 1 more rows read, 1 still not
+  partial Spirit Walker: The Natural Order (39887): 2 more rows read, 3 still not
+  partial Smith of Kitava: Support Straps (49340): 1 more rows read, 1 still not
+  partial Infiltrator: Leave No Trace (52001): 1 more rows read, 1 still not
+  partial Amazon: Predatory Instinct (55796): 1 more rows read, 1 still not
+  partial Spirit Walker: Idolatry (56489): 2 more rows read, 1 still not
+  partial Titan: Crushing Impacts (59372): 1 more rows read, 1 still not
+  partial Smith of Kitava: Kitavan Engraving (60913): 1 more rows read, 1 still not
+  partial Smith of Kitava: Tantalum Alloy (61039): 1 more rows read, 1 still not
+                ok  low_life  ['while on Low Life']
+                    hit: ok, PoB changes modeled fields: True, engine changes them: True
+                      on: enabled 1 rows by ['while on Low Life'], counts []
+                    defence: ok, PoB changes modeled fields: False, engine changes them: False
+                      PoB changes only unmodeled fields: ChaosMaximumHitTaken, ChaosTakenHitMult, ColdMaximumHitTaken, ColdTakenHitMult, FireMaximumHitTaken, FireTakenHitMult, LightningMaximumHitTaken, LightningTakenHitMult, PhysicalMaximumHitTaken, PhysicalTakenHitMult, TotalEHP
+                      on: enabled 0 rows
+                ok  full_life  ['while on Full Life', 'when on Full Life']
+                    hit: ok, PoB changes modeled fields: True, engine changes them: True
+                      on: enabled 1 rows by ['when on Full Life'], counts []
+                    defence: ok, PoB changes modeled fields: False, engine changes them: False
+                      PoB changes only unmodeled fields: ManaRegenRecovery
+                      on: enabled 0 rows
+                ok  low_mana  ['while on Low Mana']
+                    hit: ok, PoB changes modeled fields: True, engine changes them: True
+                      on: enabled 1 rows by ['while on Low Mana'], counts []
+                    defence: ok, PoB changes modeled fields: False, engine changes them: False
+                      on: enabled 0 rows
+                ok  enemy_bleeding  ['against Bleeding Enemies']
+                    hit: ok, PoB changes modeled fields: True, engine changes them: True
+                      on: enabled 2 rows by ['against Bleeding Enemies'], counts []
+                    defence: ok, PoB changes modeled fields: False, engine changes them: False
+                      on: enabled 0 rows
+  allowed:mismatch  enemy_blinded  ['against Blinded Enemies']
+                    hit: mismatch, PoB changes modeled fields: True, engine changes them: True
+                      on: enabled 2 rows by ['against Blinded Enemies'], counts []
+                      on hit_chance: PoB 94 engine 88
+                      on crit_chance: PoB 4.7 engine 4.4
+                      PoB hit chance 94 at accuracy 336 fits enemy evasion 362..377, the scenario's is 462
+                      engine on enabled: [('passive:11836', 'Damage', 'INC', 15), ('passive:61373', 'Damage', 'INC', 15)]
+                      engine on applied: [('passive:11836', 'Damage', 'INC', 15), ('passive:61373', 'Damage', 'INC', 15)]
+                      engine on unapplied: []
+                      engine refused: []
+                    defence: ok, PoB changes modeled fields: False, engine changes them: False
+                      on: enabled 0 rows
+                ok  enemy_immobilised  ['against Immobilised Enemies']
+                    hit: ok, PoB changes modeled fields: True, engine changes them: True
+                      on: enabled 3 rows by ['against Immobilised Enemies'], counts []
+                    defence: ok, PoB changes modeled fields: False, engine changes them: False
+                      on: enabled 0 rows
+                ok  enemy_low_life  ['against Enemies that are ; on Low Life']
+                    hit: ok, PoB changes modeled fields: True, engine changes them: True
+                      on: enabled 2 rows by ['against Enemies that are', 'on Low Life'], counts []
+                    defence: ok, PoB changes modeled fields: False, engine changes them: False
+                      on: enabled 0 rows
+                ok  crit_recently_spell  ["if you've dealt a Critical Hit Recently"]
+                    hit: ok, PoB changes modeled fields: True, engine changes them: True
+                      on: enabled 1 rows by ["if you've dealt a Critical Hit Recently"], counts []
+                    defence: ok, PoB changes modeled fields: False, engine changes them: False
+                      on: enabled 0 rows
+                ok  killed_recently  ["if you've Killed Recently"]
+                    hit: ok, PoB changes modeled fields: False, engine changes them: False
+                      on: enabled 0 rows by [], counts []
+                    defence: ok, PoB changes modeled fields: False, engine changes them: False
+                      PoB changes only unmodeled fields: EffectiveMovementSpeedMod, MovementSpeedMod
+                      on: enabled 0 rows
+                ok  hit_recently  ['if you have been Hit Recently']
+                    hit: ok, PoB changes modeled fields: False, engine changes them: False
+                      on: enabled 0 rows by [], counts []
+                    defence: ok, PoB changes modeled fields: True, engine changes them: True
+                      PoB also changes unmodeled fields: PhysicalDamageReduction, PhysicalMaximumHitTaken, PhysicalTakenHitMult, TotalEHP
+                      on: enabled 1 rows
+                ok  ignited  ['while Ignited']
+                    hit: ok, PoB changes modeled fields: True, engine changes them: True
+                      on: enabled 2 rows by ['while Ignited'], counts []
+                    defence: ok, PoB changes modeled fields: False, engine changes them: False
+                      PoB changes only unmodeled fields: MissingFireResist
+                      on: enabled 2 rows
+                ok  leeching  ['while Leeching']
+                    hit: ok, PoB changes modeled fields: True, engine changes them: True
+                      on: enabled 2 rows by ['while Leeching'], counts []
+                    defence: ok, PoB changes modeled fields: False, engine changes them: False
+                      on: enabled 0 rows
+                ok  moving  ['while moving']
+                    hit: ok, PoB changes modeled fields: True, engine changes them: True
+                      on: enabled 1 rows by ['while moving'], counts []
+                    defence: ok, PoB changes modeled fields: True, engine changes them: True
+                      on: enabled 1 rows
+                ok  stationary  ['while stationary']
+                    hit: ok, PoB changes modeled fields: False, engine changes them: False
+                      on: enabled 0 rows by [], counts []
+                    defence: ok, PoB changes modeled fields: False, engine changes them: False
+                      PoB changes only unmodeled fields: ColdMaximumHitTaken, ColdTakenHitMult, FireMaximumHitTaken, FireTakenHitMult, LightningMaximumHitTaken, LightningTakenHitMult, ManaRegenRecovery, TotalEHP
+                      on: enabled 0 rows
+                ok  surrounded  ['while Surrounded']
+                    hit: ok, PoB changes modeled fields: True, engine changes them: True
+                      on: enabled 1 rows by ['while Surrounded'], counts []
+                    defence: ok, PoB changes modeled fields: True, engine changes them: True
+                      PoB also changes unmodeled fields: PhysicalDamageReduction, PhysicalMaximumHitTaken, PhysicalTakenHitMult, TotalEHP
+                      on: enabled 2 rows
+                ok  frenzy_charges  ['per Frenzy Charge']
+                    hit: ok, PoB changes modeled fields: True, engine changes them: True
+                      on: enabled 2 rows by ['per Frenzy Charge'], counts [('per Frenzy Charge', 3)]
+                    defence: ok, PoB changes modeled fields: False, engine changes them: False
+                      on: enabled 0 rows
+                ok  power_charges  ['per Power Charge']
+                    hit: ok, PoB changes modeled fields: True, engine changes them: True
+                      on: enabled 1 rows by ['per Power Charge'], counts [('per Power Charge', 3)]
+                    defence: ok, PoB changes modeled fields: False, engine changes them: False
+                      on: enabled 0 rows
+  allowed:unmapped  endurance_charges  ['per Endurance Charge']
+                    note: item line without a client mod: ['4% increased Melee Damage per Endurance Charge']
+                ok  flask_effect  ['during any Flask Effect']
+                    hit: ok, PoB changes modeled fields: True, engine changes them: True
+                      on: enabled 1 rows by ['during any Flask Effect'], counts []
+                    defence: ok, PoB changes modeled fields: True, engine changes them: True
+                      PoB also changes unmodeled fields: ChaosMaximumHitTaken, ChaosTakenHitMult, MissingChaosResist, TotalEHP
+                      on: enabled 1 rows
+                ok  have_totem  ['while you have a Totem']
+                    hit: ok, PoB changes modeled fields: True, engine changes them: True
+                      on: enabled 1 rows by ['while you have a Totem'], counts []
+                    defence: ok, PoB changes modeled fields: False, engine changes them: False
+                      on: enabled 0 rows
+                ok  sprinting  ['while Sprinting']
+                    hit: ok, PoB changes modeled fields: False, engine changes them: False
+                      on: enabled 0 rows by [], counts []
+                    defence: ok, PoB changes modeled fields: True, engine changes them: True
+                      PoB also changes unmodeled fields: EffectiveMovementSpeedMod, MovementSpeedMod
+                      on: enabled 1 rows
+                ok  not_stunned_recently  ["if you haven't been Stunned Recently"]
+                    hit: ok, PoB changes modeled fields: False, engine changes them: False
+                      off: enabled 0 rows by [], counts []
+                    defence: ok, PoB changes modeled fields: False, engine changes them: False
+                      PoB changes only unmodeled fields: StunThreshold
+                      off: enabled 0 rows
+                ok  mana_flask_8s  ["if you've used a Mana Flask in the past 8 seconds"]
+                    hit: ok, PoB changes modeled fields: False, engine changes them: False
+                      on: enabled 0 rows by [], counts []
+                    defence: ok, PoB changes modeled fields: False, engine changes them: False
+                      PoB changes only unmodeled fields: ChaosMaximumHitTaken, ColdMaximumHitTaken, FireMaximumHitTaken, LightningMaximumHitTaken, PhysicalMaximumHitTaken, TotalEHP
+                      on: enabled 0 rows
+                ok  in_stealth  ['while in Stealth']
+                    hit: ok, PoB changes modeled fields: False, engine changes them: False
+                      on: enabled 0 rows by [], counts []
+                    defence: ok, PoB changes modeled fields: False, engine changes them: False
+                      PoB changes only unmodeled fields: EffectiveMovementSpeedMod, ManaRegenRecovery, MovementSpeedMod
+                      on: enabled 0 rows
+                ok  dodge_rolled_recently  ["if you've Dodge Rolled Recently"]
+                    hit: ok, PoB changes modeled fields: False, engine changes them: False
+                      on: enabled 0 rows by [], counts []
+                    defence: ok, PoB changes modeled fields: True, engine changes them: True
+                      on: enabled 1 rows
+                ok  shapeshifted  ['while Shapeshifted']
+                    hit: ok, PoB changes modeled fields: True, engine changes them: True
+                      on: enabled 3 rows by ['while Shapeshifted'], counts []
+                    defence: ok, PoB changes modeled fields: False, engine changes them: False
+                      on: enabled 0 rows
+                ok  enemy_ailments  ['against Enemies affected by Elemental Ailments']
+                    hit: ok, PoB changes modeled fields: True, engine changes them: True
+                      on: enabled 1 rows by ['against Enemies affected by Elemental Ailments'], counts []
+                    defence: ok, PoB changes modeled fields: False, engine changes them: False
+                      on: enabled 0 rows
+{'pob': {'ok (a modeled field changes)': 20, 'allowed:mismatch (a modeled field changes)': 1, 'ok': 5, 'allowed:unmapped': 1}}
+records 40aeb64f34c0eb8c6deab1569fa568ce9fd9ce178bb2aab9224a0ace05e5c6f3

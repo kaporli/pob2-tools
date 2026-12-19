@@ -4,7 +4,7 @@ from dataclasses import dataclass, field, replace
 from fractions import Fraction
 
 from ..domain.identity import content_hash
-from ..catalog import class_base as class_catalog, client_constants, gear as gear_catalog, jewels as jewels_catalog, passives as passives_catalog, skill_conversions
+from ..catalog import class_base as class_catalog, client_constants, gear as gear_catalog, jewels as jewels_catalog, keystones as keystones_catalog, passives as passives_catalog, skill_conversions
 from ..catalog.implicits import weapon_ranges
 from ..catalog.hit_supports import is_v3, v3_rows
 from ..catalog.stat_sets import DAMAGE_STATS, STATUSES
@@ -163,7 +163,7 @@ def _spell_range(spell):
 class DamageReplay:
     def __init__(self, costs, cost_hash, timing, timing_hash, profiles, profile_hash,
                  damage, damage_hash, passives=None, gear=None, conversions=None, class_base=None, constants=None, jewels=None,
-                 round3=False):
+                 keystones=None, round3=False):
         # Opt-in coverage round 3 (`combat.round3`, stat lexicon version 2): gain-as, skill level and attribute choice rows are
         # read, and a report's rule gains "+r3". Without it every result and digest is the same as before.
         self._round3 = bool(round3)
@@ -272,6 +272,15 @@ class DamageReplay:
                 raise ValueError("a jewels snapshot needs typed-hit/6 snapshots with passives")
             self._jewels = jewels_catalog.load(*jewels, lexicon=lexicon)
             jewels_catalog.check_pairing(self._jewels, self._passives, passives[0].get("sources"))
+        # A keystones snapshot (catalog.keystones/1, hash-pinned) lets keystone flags from allocated nodes, worn items and jewels
+        # reach the hit (#258). Without it a keystone row stays unapplied as before. A run whose hits applied a keystone flag
+        # appends +9 to its rule (typed-hit/6+9, typed-hit/7+9, typed-hit/8+9).
+        self._keystones = None
+        if keystones is not None:
+            if self._rule != "typed-hit/6" or passives is None:
+                raise ValueError("a keystones snapshot needs typed-hit/6 snapshots with passives")
+            self._keystones = keystones_catalog.load(*keystones)
+            keystones_catalog.check_pairing(self._keystones, self._passives, passives[0].get("sources"))
         if self._v3:
             # Support catalog v3 (typed-hit/8): /6 plus supports read by the stat id grammar, their rows going through the
             # character model, so supplied conditions and counts apply to them too.
@@ -313,6 +322,11 @@ class DamageReplay:
                 self._mods[idx] = deepcopy(mod)
             if set(self._mods) != {_number(i) for w in self._weapons.values() for i in w["implicit_rows"]}:
                 raise ValueError("implicit sources mismatch")
+
+    @property
+    def keystone_index(self):
+        """The loaded catalog.keystones index, or None when the engine has no keystones snapshot."""
+        return self._keystones
 
     @property
     def jewel_index(self):
@@ -418,6 +432,33 @@ class DamageReplay:
         base = weapon_crit if attack and own is None and weapon_crit is not None else Fraction(raw, 100)
         return CritInput(hit, mods.crit_chance(base), mods.multiplier(self._rules.player_crit_bonus))
 
+    def _rule_with_keystones(self, rule, hits):
+        """+9 (#258) when a keystone flag changed a hit: the hit's applied rows then hold a keystone FLAG row (rows no hit flag
+        changes are listed as unapplied). The marker composes with the run's rule, so typed-hit/7 (conditions) survives."""
+        if self._keystones is not None and any(
+                kind == "FLAG" and name in self._keystones and set(self._keystones[name].flags) & keystones_catalog.HIT_FLAGS
+                for h in hits for _, name, kind, _ in (h.breakdown.applied if h.breakdown else ())):
+            return rule + "+9"
+        return rule
+
+    @staticmethod
+    def _keystone_conversion(ks, own, tags):
+        """Conversion rows of the keystone flags (#258): Avatar of Fire converts 75% of every other type to fire, Blackflame
+        Covenant converts all fire of a fire spell to chaos. The skill pass and the global pass of conversion are one table here,
+        so a skill with a conversion of its own is refused: the two passes share a budget that this table does not split."""
+        if ks is None:
+            return []
+        out = []
+        if "damage_75_to_fire" in ks.flags:
+            out += [(f"Skill{t.capitalize()}DamageConvertToFire", 75) for t in ("physical", "lightning", "cold", "chaos")]
+        if "fire_spell_fire_to_chaos" in ks.flags and "Fire" in tags and "Spell" in tags:
+            out.append(("SkillFireDamageConvertToChaos", 100))
+        if out and own:
+            raise ValueError("keystone damage conversion with a skill that converts damage itself is not modeled")
+        if "damage_75_to_fire" in ks.flags and "fire_spell_fire_to_chaos" in ks.flags and "Spell" in tags:
+            raise ValueError("Avatar of Fire with Blackflame Covenant is not modeled")
+        return out
+
     def _resolve(self, req, weapon_id):
         if not isinstance(req, HitRequest) or not isinstance(req.skill, str) or not _number(req.level):
             raise ValueError("expected a positive primary skill level")
@@ -455,7 +496,7 @@ class DamageReplay:
             raise ValueError("jewels need typed-hit/6 snapshots and a jewels snapshot")
         if req.choices and not self._round3:
             raise ValueError("attribute choices need an engine built with round3")
-        char = block = mods = r3 = None
+        char = block = mods = ks = r3 = None
         conv_mods = []
         scope = None
         if self._v4:
@@ -474,6 +515,10 @@ class DamageReplay:
                                      + "; ".join(f"{s} ({why})" for s, why in refused))
             char = modifiers.collect(self._passives, self._gear, self._weapon_rows, req.nodes, req.items,
                                       jewels=req.jewels, jewel_index=self._jewels)
+            if self._keystones is not None:
+                ks = keystones_catalog.read(self._keystones, char.rows)
+                char.rows = ks.rows
+                char.partial = list(char.partial) + ks.partial
             if self._round3:
                 r3 = round3_module.take(char.rows, self._tags[req.skill], "Attack" in self._tags[req.skill], req.conditions,
                                         req.counts, req.choices)
@@ -555,7 +600,8 @@ class DamageReplay:
                     weapon_crit = modifiers.local_crit(weapon["crit_raw"], block)
                 mods = modifiers.bucket(char.rows + support_rows, scope if scope is not None else self._tags[req.skill], attack,
                                         modifiers.local_accuracy_row(block) if local else (),
-                                        tuple(char.local), self.weapon_flags(weapon, attack), req.conditions, req.counts)
+                                        tuple(char.local), self.weapon_flags(weapon, attack), req.conditions, req.counts,
+                                        ks)
                 if r3 is not None:
                     mods.applied += r3.applied
                     mods.unapplied += r3.unapplied
@@ -585,11 +631,19 @@ class DamageReplay:
             ranges = {name: (x * multiplier, y * multiplier) for name, (x, y) in raw.items()}
             low = sum(x for x, _ in ranges.values())
             high = sum(y for _, y in ranges.values())
+            keystone_conv = self._keystone_conversion(ks, bool(conv_mods), self._tags[req.skill])
+            if keystone_conv:
+                conv_mods = list(conv_mods) + keystone_conv
             if r3 is not None and r3.gain:
                 conv_mods = list(conv_mods) + r3.gain
             if conv_mods:
                 # Conversion and gain-as act on the base by type, before INC and MORE (CalcOffence.lua 4381-4390).
                 ranges = conversion.apply(ranges, conv_mods)
+                if ks is not None and "damage_75_to_fire" in ks.flags:
+                    # Deal no non-fire damage: the unconverted rest of every other type is not dealt.
+                    ranges = {t: r for t, r in ranges.items() if t == "fire"}
+                    if not ranges:
+                        raise ValueError("no fire damage after Avatar of Fire")
                 character["conversion"] = tuple(conv_mods)
             crit = self._crit_input(req, attack, weapon, mods, weapon_crit, char.rows if char else ()) if self._crit else None
             if req.character is not None:
@@ -673,5 +727,6 @@ class DamageReplay:
                 return DamageReport("unsupported", ("unknown secondary target",), None, (), None,
                                     self._hash, rule)
         timed = self._timed.run(actor, targets, actions, limit_us, max_events=max_events)
+        rule = self._rule_with_keystones(rule, hits)
         return DamageReport(timed.status, timed.gaps, timed.result,
                             tuple(hits) if timed.result else (), timed, self._hash, rule)
