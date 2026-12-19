@@ -30,3 +30,55 @@ an upfront payment. Preserve both until a versioned resource rule specifies
 when to pay, how to scale percentages, and how to round. The extraction
 cannot establish final supported costs, triggered skill behavior, eligibility
 or patch parity. Do not feed a raw rate into the encounter's flat cast cost.
+
+## Base mana replay under #80
+
+Use `combat.catalog_replay.CatalogReplay(snapshot, expected_hash)` once per
+pinned snapshot. Supply the previously reviewed snapshot digest from the
+catalog command. The immutable index detaches the payment amounts from later
+changes to the input. The one-shot `replay` API reports unsupported snapshots
+as gaps. Direct construction raises on invalid snapshots.
+
+```python
+from pob2opt.combat.catalog_replay import CatalogReplay
+from pob2opt.combat.encounter import Actor, Action, Target
+
+engine = CatalogReplay(snapshot, expected_hash)
+actor = Actor(10, mana_max=20, mana_reserved=5, mana_regen_per_s=2)
+requests = [(Action(t, effect_id, "target", 1, 100_000), level)
+            for t in (0, 500_000, 1_000_000)]
+report = engine.run(actor, [Target("target", 100)], requests, 2_000_000)
+```
+
+The example supplies synthetic timing and damage. Rule `base-flat-mana/1`
+uses exact primary non-support IDs and levels. It checks every request before
+simulation. It accepts a single explicit Mana amount with divisor 1, including
+an explicit zero. Missing, mixed, percentage and per-minute components,
+support effects and caller-supplied nonzero costs stop the entire script.
+The returned bindings follow request order. The trace records actual spending
+in event order. An unaffordable attempt skips without payment. A later
+decision may try again. Payment occurs once at cast start. Travel, impact
+and periodic ticks never repeat the payment.
+
+Regeneration uses an integer rate per second, carrying millionths of a point
+through every decision. The pool caps at maximum less the fixed reservation.
+Supply maximum mana whenever using these options. Recovery ends at last
+target death or the duration limit.
+
+The pinned [PoB exporter](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/ce566eac45ea8a86477f513c7ee65a1ebe60014e/src/Export/Scripts/skills.lua#L246-L248)
+pairs amounts with resources. [CalcOffence](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/ce566eac45ea8a86477f513c7ee65a1ebe60014e/src/Modules/CalcOffence.lua#L2219-L2223)
+also processes modifiers and conversions. This base-only model excludes those,
+support multipliers, dynamic reservation, charge consumption, trigger rules and
+eligibility. A modeled result cannot certify a build or change ranking coverage.
+
+### Offline verification
+
+```powershell
+python -m pytest -q tests/unit/test_catalog_replay.py tests/unit/test_encounter_recovery.py tests/unit/test_encounter.py tests/unit/test_skill_costs.py
+python scripts/check_catalog_replay.py --install $steamGameDirectory --tools $toolsDirectory --expected-hash $expectedHash
+```
+
+The checker reads the client twice and compares each payment to its source
+row. It also checks that one point below every positive amount prevents casting.
+After a patch, review the new snapshot and rerun these checks before changing
+the pin. Preserve prior reports and hashes.

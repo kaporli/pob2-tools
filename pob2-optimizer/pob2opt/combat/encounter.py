@@ -6,9 +6,9 @@ mechanism infers rules from a skill name. Timed states have exclusive ends.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
-from .events import DEFAULT_MAX_EVENTS, DECIDE, IMPACT, PERIODIC, EventLimitExceeded, EventLoop
+from .events import DEFAULT_MAX_EVENTS, DECIDE, IMPACT, PERIODIC, EventLimitExceeded, EventLoop, US_PER_S
 
 Pairs = tuple[tuple[str, int], ...]
 SCORE_WINDOW_US = 120_000_000
@@ -22,6 +22,10 @@ class Actor:
     weapon_set: int = 1
     buffs: Pairs = ()
     summons: Pairs = ()
+    mana_max: int | None = None
+    mana_reserved: int = 0
+    mana_regen_per_s: int = 0
+    mana_remainder: int = 0  # millionths of a mana point
 
 
 @dataclass(frozen=True)
@@ -57,6 +61,7 @@ class Record:
     target: str
     raw: int = 0
     effective: int = 0
+    mana_spent: int = 0
 
 
 @dataclass(frozen=True)
@@ -111,6 +116,18 @@ def simulate(actor, targets, actions, limit_us, *, max_events=DEFAULT_MAX_EVENTS
     if not isinstance(actor, Actor):
         raise ValueError("actor must be an Actor")
     _int(actor.mana, "mana")
+    _int(actor.mana_reserved, "mana_reserved")
+    _int(actor.mana_regen_per_s, "mana_regen_per_s")
+    _int(actor.mana_remainder, "mana_remainder")
+    if actor.mana_remainder >= US_PER_S:
+        raise ValueError("invalid fractional mana")
+    if actor.mana_max is None and (actor.mana_reserved or actor.mana_regen_per_s or actor.mana_remainder):
+        raise ValueError("mana_max required for recovery or reservation")
+    maximum = actor.mana if actor.mana_max is None else _int(actor.mana_max, "mana_max")
+    cap = (maximum - actor.mana_reserved) * US_PER_S
+    balance = actor.mana * US_PER_S + actor.mana_remainder
+    if balance > cap:
+        raise ValueError("starting mana exceeds unreserved pool")
     _int(actor.ready_us, "ready_us")
     _int(actor.weapon_set, "weapon_set", 1)
     cooldowns = _pairs(actor.cooldowns, "cooldown")
@@ -150,7 +167,15 @@ def simulate(actor, targets, actions, limit_us, *, max_events=DEFAULT_MAX_EVENTS
         if a.at_us < limit_us:
             loop.schedule(a.at_us, DECIDE, "decide", a)
 
-    state = {"mana": actor.mana, "ready": actor.ready_us}
+    ready = actor.ready_us
+    last_us = 0
+
+    def recover(now):
+        # Linear recovery. Intermediate decisions never discard fractional points.
+        nonlocal balance, last_us
+        balance = min(cap, balance + (now - last_us) * actor.mana_regen_per_s)
+        last_us = now
+
     trace = []
     raw = effective = scored = 0
     living = len(hp)
@@ -173,21 +198,23 @@ def simulate(actor, targets, actions, limit_us, *, max_events=DEFAULT_MAX_EVENTS
         return hp[target] > 0
 
     def handle(event):
+        nonlocal balance, ready
         now, p = loop.now_us, event.payload
         if event.kind == "decide":
+            recover(now)
             a = p
-            ok = (hp[a.target] > 0 and now >= state["ready"]
+            ok = (hp[a.target] > 0 and now >= ready
                   and now >= cooldowns.get(a.skill, 0)
-                  and state["mana"] >= a.cost
+                  and balance >= a.cost * US_PER_S
                   and (not a.required_buff or buffs.get(a.required_buff, 0) > now))
             if not ok:
                 trace.append(Record(now, "skip", a.skill, a.target))
                 return
-            state["mana"] -= a.cost
-            state["ready"] = now + a.duration_us
+            balance -= a.cost * US_PER_S
+            ready = now + a.duration_us
             if a.cooldown_us:
                 cooldowns[a.skill] = now + a.cooldown_us
-            trace.append(Record(now, "cast", a.skill, a.target))
+            trace.append(Record(now, "cast", a.skill, a.target, mana_spent=a.cost))
             loop.schedule(now + a.duration_us + a.delay_us, IMPACT, "impact", a)
         elif event.kind == "impact":
             bonus = p.impact_bonus if buffs.get(p.impact_buff, 0) > now else 0
@@ -204,9 +231,12 @@ def simulate(actor, targets, actions, limit_us, *, max_events=DEFAULT_MAX_EVENTS
         loop.run(handle)
     except _Done:
         end = loop.now_us
+    recover(end)
+    whole, remainder = divmod(balance, US_PER_S)
     return Result(
         trace=tuple(trace),
-        actor=Actor(state["mana"], state["ready"], _live(cooldowns, end),
-                    actor.weapon_set, _live(buffs, end), _live(summons, end)),
+        actor=replace(actor, mana=whole, mana_remainder=remainder, ready_us=ready,
+                      cooldowns=_live(cooldowns, end), buffs=_live(buffs, end),
+                      summons=_live(summons, end)),
         targets=tuple(Target(name, health, _live(debuffs[name], end)) for name, health in hp.items()),
         end_us=end, raw=raw, effective=effective, scored=scored)
