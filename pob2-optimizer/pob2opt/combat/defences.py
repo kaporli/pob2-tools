@@ -260,6 +260,6 @@ def defences(index, class_name, level, nodes, items, passives, gear, resistance_
     return {"Life": life, "Mana": mana, "EnergyShield": shield, "Spirit": spirit, "Armour": armour_total,
             "Evasion": evasion, "attributes": attrs, "resistances": res, "applied": applied,
             "ignored": ignored + reward_ignored, "refused": refused, "partial": list(got.partial) + (ks.partial if ks is not None else []),
-            "enabled": enabled,
+            "enabled": enabled, **({} if r3 is None else {"armour_elemental": r3.armour_elemental}),
             **({} if ks is None else {"keystones": {"flags": sorted(flags),
                                                     "immune": ["chaos"] if "chaos_immune" in flags else []}})}

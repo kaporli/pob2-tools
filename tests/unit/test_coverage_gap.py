@@ -120,3 +120,18 @@ def test_units_join_rows_and_unread_stats_once():
                      ("unapplied", "passive:1", "damage_+%", "Damage", "scope: needs Spell"),
                      ("unread", "item:A:m", "some_stat", "", "no description text"),
                      ("unread", "item:A:m", "other_stat", "", "partly read")]
+
+
+def test_ward_and_deflection_are_outside_by_the_survival_spec():
+    ward = cg.rule(ev("ward_+_per_maximum_energy_shield_on_body_armour",
+                      "to maximum Runic Ward per 5 Energy Shield on Equipped Body Armour"))
+    assert ward[0] == "outside" and "engine:survival omits ward" in ward[2]
+    deflect = cg.rule(ev("base_deflection_rating_%_of_evasion_rating", "Gain Deflection Rating equal to {0}% of Evasion Rating"))
+    assert deflect[0] == "outside" and "engine:survival omits deflect" in deflect[2]
+
+
+def test_an_attribute_node_without_a_choice_is_an_input_and_without_a_consumer_is_open():
+    text = "+5 to any Attribute"
+    asked = cg.rule(ev("display_passive_attribute_text", text, reason="attribute choice required"))
+    assert asked[0] == "condition" and "engine:attribute choice required" in asked[2]
+    assert cg.rule(ev("display_passive_attribute_text", text, reason="no consumer for AnyAttribute"))[0] == "inside-open"

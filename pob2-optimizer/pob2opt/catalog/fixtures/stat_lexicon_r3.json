@@ -6,6 +6,11 @@
     "global evasion rating": [["Evasion", []]]
   },
   "stat_rows": {
+    "display_passive_attribute_text": {
+      "text": "+5 to any Attribute",
+      "factor": 5,
+      "rows": [["AnyAttribute", "BASE", []]]
+    },
     "override_maximum_damage_resistance_%": {
       "text": "Your Maximum Resistances are {0}%",
       "rows": [["FireResistMax", "OVERRIDE", []], ["ColdResistMax", "OVERRIDE", []],

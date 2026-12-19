@@ -178,10 +178,11 @@ def taken_per_hit(defences: Defences, hit: Hit, *, rules: Constants) -> Incoming
         else:
             after = max(damage * _resist_multiplier(resist.get(kind, 0), pen.get(kind, 0)), 0)
             if defences.armour_elemental and defences.armour > 0 and kind != "chaos":
-                # Armour reduces the elemental damage left after resistance, with its share of the armour and the physical cap.
+                # Armour reduces the elemental hit as it reduces a physical one (the hit before resistance, with its share of the
+                # armour and the physical cap); resistance then applies to what is left.
                 reduct = min(rules.player_physical_cap,
-                             armour_reduction(defences.armour * defences.armour_elemental / 100, after))
-                after *= 1 - reduct / 100
+                             armour_reduction(defences.armour * defences.armour_elemental / 100, damage))
+                after = max(damage * (1 - reduct / 100) * _resist_multiplier(resist.get(kind, 0), pen.get(kind, 0)), 0)
             taken[kind] = after
     expected = sum(taken.values()) * (1 - evade / 100)
     return Incoming(evade, crit_effect, physical_reduction, taken, expected)

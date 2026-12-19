@@ -183,7 +183,8 @@ class ClientScorer:
             raise ValueError(f"unknown coverage {coverage!r}")
         self.coverage_rule = coverage
         # The rule id names every opt-in that changes what a score means: the coverage rule and the v3 support wording.
-        self.rule = COVERAGES[coverage] + ("+support-wording" if getattr(replay, "support_wording", None) else "") \n            + ("+round3" if getattr(replay, "round3", False) else "")
+        self.rule = (COVERAGES[coverage] + ("+support-wording" if getattr(replay, "support_wording", None) else "")
+                     + ("+round3" if getattr(replay, "round3", False) else ""))
         self._drain = {(r["effect_id"], r["level"]): any(c["type_id"] == "ManaPerMinute" for c in r["components"])
                        for r in costs["levels"]}
 

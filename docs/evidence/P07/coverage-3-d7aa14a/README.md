@@ -1,0 +1,108 @@
+# Coverage round 3: evidence
+
+Base d7aa14a (origin/main with keystones #275, jewels #273, coverage round 2 #274). Steam build 27491293. Spec: `docs/specs/client-score.md` (Coverage round 3).
+Python 3.12 (`.venv/pr2-validation/py312-a`) and 3.10 (`py310-a`). Repo root, PowerShell, `PYTHONPATH` set. `$game`, `$tools`, `$H`, `$V2`, `$SP`, `$E` are those of
+`docs/evidence/P07/coverage-gap-cfbc04d/README.md`.
+
+```powershell
+$env:PYTHONPATH = "$PWD\pob2-optimizer;$PWD\scripts"
+$D = 'docs/evidence/P07/coverage-3-d7aa14a'
+```
+
+## Result
+
+Done criterion: every remaining refusal of `scripts/coverage_gap.py` is classified outside the single-hit model, zero `inside-open`.
+Before (`coverage-gap-cfbc04d`): 8 inside-open stats and 3 vocabulary entries. After, on the uniform pools with `--round3`: **0 inside-open, 0 unclassified** for both builds
+(`gap-r3.md`). The same script on the default-rule dumps (`gap-default.md`) lists 5 inside-open stats: the ones the round 3 rules implement (a stat is open only until its rule is on).
+On the client-filtered pool the script shows 1 inside-open stat that is not in the uniform draw (`base_reduce_enemy_fire_resistance_%`, penetration, open item below).
+
+## Per-stat decision (client basis)
+
+| Stat | Client Stats row and text | Decision |
+|---|---|---|
+| `non_skill_base_all_damage_%_to_gain_as_lightning_with_attacks` | Category Damage, not local. `[Attack\|Attacks] [Gain] {0}% of Damage as Extra [Lightning] Damage` | implemented: the Attack keyword reads from the text; joins the skill gain table. Oracle equal (attack; a spell is unaffected) |
+| `melee_skill_gem_level_+` | Semantic 3, not local. `{0:+d} to Level of all [Melee] Skills` | implemented: replay at skill level + sum when the skill has the Melee tag. Oracle equal (+1, +2) |
+| `override_maximum_damage_resistance_%` | Semantic 1, no category. `Your Maximum Resistances are {0}%` (only on `UniqueMaximumResistancesOverride1` and `...BigRange`: unique mods) | implemented: lexicon v2 `stat_rows` entry guarded by the exact text, four maximum resistances. Oracle equal (value 80) |
+| `armour_%_applies_to_fire_cold_lightning_damage` | Category Defences. `{0:+d}% of Armour also applies to Elemental Damage` (11 rollable mods, 43 nodes) | implemented in `incoming.taken_per_hit` (opt-in `Defences.armour_elemental`). Oracle: TotalEHP equal to 1e-9 on one mod and two nodes |
+| `display_passive_attribute_text` | Category Attributes, Semantic 3. `+5 to any [Attributes\|Attribute]`. `PassiveSkills.IsAttribute` is the node flag; there are no option nodes (`IsMultipleChoiceOption`), so the attribute is chosen at allocation | implemented as an input: `Build.choices` / `HitRequest.choices` (graph id, attribute). Without a choice the unit is `condition` (`attribute choice required`). The 5 is in the text (stat value 1): `factor` in the lexicon entry. Unit tests, no PoB oracle (a UI choice) |
+| `base_deflection_rating_%_of_evasion_rating` | Category Defences. `Gain [Deflect\|Deflection Rating] equal to {0}% of [Evasion\|Evasion Rating]` | outside: `engine:survival omits deflect` (`docs/specs/survival.md`, Omitted). No deflection in the survival model |
+| `ward_+_per_armour_and_evasion_rating_on_body_armour`, `ward_+_per_maximum_energy_shield_on_body_armour` | no category. `to maximum [Ward\|Runic Ward] per 5 Armour and Evasion on Equipped Body Armour`. Carried by ascendancy nodes only (`AscendancyShadow2Notable3`) | outside: `engine:survival omits ward`. No ward pool |
+| vocabulary `melee attack speed`, `melee critical damage bonus`, `global evasion rating` | `melee_attack_speed_+%`: `{0}% increased Melee Attack Speed`; `melee_weapon_critical_strike_multiplier_+`: `{0:+d}% to Melee Critical Damage Bonus`; the evasion entry is on conditional stats (`when on Low Life`, `while moving`) | lexicon v2 subjects (Speed with Attack and Melee, CritMultiplier with Melee, Evasion). Oracle: attack speed equal on two nodes. The other two have no unconditional node or item stat in the snapshots to test |
+
+Deflection and ward are decided outside for every run (the gap script, `gap-default.md` too). The filtered pool draws more families, now classified outside in the script: block (`engine:survival omits block`), thorns and
+damage over time, pierce and grenades, and the words daze, intimidate, wither, exposure, curse, debuff.
+
+## Rule ids and pins
+
+`client-score/1+round3` (score), `typed-hit/<base>+r3` (hit report; composes with `+9`). Off by default. Digests unchanged on this branch (`audit-*.txt`, exit codes in `audit-exit.txt`):
+typed4 `664076ca...` (lexicon line `6b58dd84...`, 3468 scenarios), typed5 `a12ee642...faecfba1`, typed6 `1a7ef8f6...`, defences 48/48 `462c994a...`, 39/39 `d6f2bea7...`, lexicon defences `505cba5d...`,
+conditions `40aeb64f...`, scoring parity `cdcf7014...`. Smoke `scores_digest` of the original uniform runs: Warrior `6310feac`, Sorceress `3807b883` (`smoke-uniform.json`, `smoke-arc-uniform.json`).
+
+```powershell
+python scripts/check_round3_pob.py --install $game --tools $tools $H $V2 `
+  --set pob $E/pob-scenarios-2e216b1/pob_hits.json $E/defence-2e216b1/pob_def_raw.json `
+  --set lexicon $E/lexicon-2e216b1/pob_lex_hits.json $E/lexicon-2e216b1/pob_lex_def.json `
+  --inputs pob $E/pob-scenarios-2e216b1/scenarios_in.json --inputs lexicon $E/lexicon-2e216b1/scenarios_lex_in.json `
+  --pob-results $D/pob_round3.json --json $D/oracle-rows.json
+```
+
+Replays the saved PoB 0.26.0 results (`pob_round3.json`, no PoB needed): 12 ok, 2 variants on nodes that PoB's tree lacks (`oracle.txt`, records `20ea3453...`). To rerun PoB, drop `--pob-results` and pass
+`--pob-root runs/p12-dev --save-pob $D/pob_round3.json` (`scripts/pob_jewel_runner.lua` now also reports the maximum resistance override).
+
+## Smoke numbers
+
+Warrior `Melee1HMacePlayer` 12 and Sorceress `ArcPlayer` 12, `--pool uniform`, seed 7. Ranked is 0 of legal in every row (the 9/10 threshold stays out of reach). Coverage is min / median / max of the row-count metric.
+
+| Build | Pool | Rule | Legal | Coverage min / median / max | scores_digest |
+|---|---|---|---|---|---|
+| Warrior | original uniform | default | 1944 | 0 / 1/7 / 7/15 | 6310feac |
+| Warrior | client-filtered | default | 1944 | 0 / 5/22 / 1/2 | c287b3b0 |
+| Warrior | original uniform | round3 (attribute choice Str) | 1944 | 0 / 3/16 / 6/11 | cb0216e0 |
+| Warrior | client-filtered | round3 | 1944 | 1/19 / 4/15 / 5/8 | 63fb3d02 |
+| Sorceress | original uniform | default | 324 | 0 / 1/5 / 7/19 | 3807b883 |
+| Sorceress | client-filtered | default | 324 | 0 / 1/6 / 6/13 | 1c26e7aa |
+| Sorceress | original uniform | round3 (Int) | 324 | 0 / 3/10 / 9/17 | 3c2a6643 |
+| Sorceress | client-filtered | round3 | 324 | 1/17 / 1/5 / 6/13 | 1b731f3c |
+
+```powershell
+python scripts/smoke_search_score.py --install $game --tools $tools $H $V2 --pool uniform --dump $D/dump-warrior.json --out $D/smoke-uniform.json   # original
+python scripts/smoke_search_score.py --install $game --tools $tools $H $V2 --pool uniform --pool-filter client --out $D/smoke-filtered.json
+python scripts/smoke_search_score.py --install $game --tools $tools $H $V2 --pool uniform --round3 --attribute-choice Str --dump $D/dump-warrior-r3.json --out $D/smoke-r3.json
+python scripts/smoke_search_score.py --install $game --tools $tools $H $V2 --pool uniform --pool-filter client --round3 --attribute-choice Str --dump $D/dump-warrior-r3f.json --out $D/smoke-r3-filtered.json
+# Sorceress: add $SP and use --attribute-choice Int; files smoke-arc-*.json and dump-sorceress-*.json
+python scripts/coverage_gap.py --install $game --tools $tools $H $V2 --round3 --dump warrior=$D/dump-warrior-r3.json --dump sorceress=$D/dump-sorceress-r3.json --json $D/gap-r3.json --md $D/gap-r3.md
+```
+
+`gap-default.*` is the same script without `--round3` on the dumps of the original runs; `gap-r3-filtered.*` on the filtered round 3 dumps. The dumps (7 MB each) are not committed.
+
+## Pool filter
+
+`--pool-filter client` (`scripts/pool_fields.py`, DAT columns read with `read_files`): a node must be on the default passive graph and have no `Ascendancy`, `AtlasNodeGroup`, `AtlasSubTree`, `IsRootOfAtlasTree`,
+`BrequelTree`, `IsProxyPassive`, `IsAnointmentOnly`, `IsJewelSocket` or `IsAscendancyStartingNode`; a mod must have `Domain` ITEM, `GenerationType` PREFIX or SUFFIX (enum read from the pinned schema) and a `SpawnWeight_Values` entry above 0.
+Of 10948 nodes, 5615 are on the default graph and 4852 pass. Of 18698 mods, 1590 pass. The filter changes the draw, so the filtered digests differ from the original ones. It does not check that a mod suits the slot (the gear snapshot has no spawn tags)
+or that the nodes connect to the class start. The median coverage rises (Warrior 1/7 to 5/22) and nothing ranks, as before.
+
+## Stale digest
+
+`pob-scenarios-2e216b1/README.md` line 39 gave `5cfb8bda...` for the typed-hit/4 lexicon line. `check_typed_v4.py` with the same arguments at dfb5066, 76f66bf (#266) and c3e1ba4 (#269) prints `5cfb8bda...`; at cfbc04d (merge of #272, scoring)
+it prints `6b58dd84...`. The counts are the same (3468 scenarios, applied 91), so the records moved with #272 (campaign rewards, typed-hit/7, the scoring work). Which commit inside #272 moved it was not isolated (unverified).
+The README line now gives `6b58dd84...` and cites cfbc04d.
+
+## Tests
+
+`python -m pytest -q tests/unit` on 3.12 and 3.10: results in the PR. New: `tests/unit/test_round3.py` (each consumer, the lexicon version, incoming), `tests/unit/test_coverage_gap.py` (ward, deflection, attribute choice).
+
+## Model choices for #135
+
+* Maximum resistance override: all four maximums take the value; two different overrides refuse the build; the value is not capped at 90 (the oracle value 80 is below it).
+* Armour on elemental damage: the share of the armour (percent, summed, at most 100) reduces fire, cold and lightning hits before resistance, with the physical cap and rounding; chaos is excluded; `max_hit` refuses it. The oracle fixes the order (before resistance).
+* Skill level: only the active skill is replayed at the higher level; supports keep theirs; a level missing from the snapshots refuses the hit. Rows apply by the skill's tags (Melee) and the supplied conditions.
+* Gain as extra from items and nodes: attack scope from the text; added to the skill's own gain table before conversion; a spell is unaffected.
+* Attribute choice: one attribute per node, 5 per node from the text; no choice leaves the row unapplied.
+* Deflection and ward: outside the model (survival omits them).
+
+## Open items
+
+* `base_reduce_enemy_fire_resistance_%` (penetration, two wordings in the client): inside the model, not implemented; seen only in the filtered draw.
+* `global evasion rating` and `melee critical damage bonus` have no oracle (no unconditional node or item stat in the snapshots).
+* The commit inside #272 that moved the lexicon digest.

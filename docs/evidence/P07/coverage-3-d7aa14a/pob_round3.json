@@ -1,0 +1,778 @@
+{
+ "pob": {
+  "results": [
+   {
+    "jewels": [],
+    "name": "fireball_fire_nodes+body/baseline",
+    "out": {
+     "AccuracyHitChance": 100,
+     "Armour": 216,
+     "AverageDamage": 14.445,
+     "AverageHit": 14.445,
+     "ChaosResistTotal": 0,
+     "ChaosStoredHitMax": 0,
+     "ColdResistTotal": -50,
+     "ColdStoredHitMax": 0,
+     "CritChance": 7,
+     "CritMultiplier": 2,
+     "EnergyShield": 74,
+     "Evasion": 194,
+     "FireResistTotal": -50,
+     "FireStoredHitMax": 16,
+     "HitChance": 100,
+     "Life": 683,
+     "LightningResistTotal": -50,
+     "LightningStoredHitMax": 0,
+     "PhysicalStoredHitMax": 0,
+     "Speed": 0.83333333333333,
+     "TotalDPS": 12.0375,
+     "TotalEHP": 619.13160541661
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "mace_strike_phys_pct+body/baseline",
+    "out": {
+     "AccuracyHitChance": 100,
+     "Armour": 216,
+     "AverageDamage": 29.925,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 5,
+     "CritMultiplier": 2,
+     "EnergyShield": 74,
+     "Evasion": 194,
+     "FireResistTotal": -50,
+     "HitChance": 100,
+     "Life": 699,
+     "LightningResistTotal": -50,
+     "Speed": 1.45,
+     "TotalDPS": 43.39125,
+     "TotalEHP": 632.54090550039
+    },
+    "out_mainhand": {
+     "AccuracyHitChance": 100,
+     "AverageDamage": 29.925,
+     "AverageHit": 29.925,
+     "ChaosStoredHitMax": 0,
+     "ColdStoredHitMax": 0,
+     "CritChance": 5,
+     "CritMultiplier": 2,
+     "FireStoredHitMax": 0,
+     "HitChance": 100,
+     "LightningStoredHitMax": 0,
+     "PhysicalStoredHitMax": 36,
+     "Speed": 1.45,
+     "TotalDPS": 43.39125
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "error": "...pob2-tools/runs/engine-cov3/scripts/pob_jewel_runner.lua:87: no node 8184",
+    "name": "mace_strike_phys_pct+body/melee_attack_speed_node_8184"
+   },
+   {
+    "jewels": [],
+    "name": "mace_strike_phys_pct+body/melee_attack_speed_node_13987",
+    "out": {
+     "AccuracyHitChance": 100,
+     "Armour": 216,
+     "AverageDamage": 29.925,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 5,
+     "CritMultiplier": 2,
+     "EnergyShield": 74,
+     "Evasion": 194,
+     "FireResistTotal": -50,
+     "HitChance": 100,
+     "Life": 699,
+     "LightningResistTotal": -50,
+     "Speed": 1.4935,
+     "TotalDPS": 44.6929875,
+     "TotalEHP": 632.54090550039
+    },
+    "out_mainhand": {
+     "AccuracyHitChance": 100,
+     "AverageDamage": 29.925,
+     "AverageHit": 29.925,
+     "ChaosStoredHitMax": 0,
+     "ColdStoredHitMax": 0,
+     "CritChance": 5,
+     "CritMultiplier": 2,
+     "FireStoredHitMax": 0,
+     "HitChance": 100,
+     "LightningStoredHitMax": 0,
+     "PhysicalStoredHitMax": 36,
+     "Speed": 1.4935,
+     "TotalDPS": 44.6929875
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "mace_strike_phys_pct+body/melee_attack_speed_node_48531",
+    "out": {
+     "AccuracyHitChance": 100,
+     "Armour": 216,
+     "AverageDamage": 29.925,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 5,
+     "CritMultiplier": 2,
+     "EnergyShield": 74,
+     "Evasion": 194,
+     "FireResistTotal": -50,
+     "HitChance": 100,
+     "Life": 699,
+     "LightningResistTotal": -50,
+     "Speed": 1.4935,
+     "TotalDPS": 44.6929875,
+     "TotalEHP": 632.54090550039
+    },
+    "out_mainhand": {
+     "AccuracyHitChance": 100,
+     "AverageDamage": 29.925,
+     "AverageHit": 29.925,
+     "ChaosStoredHitMax": 0,
+     "ColdStoredHitMax": 0,
+     "CritChance": 5,
+     "CritMultiplier": 2,
+     "FireStoredHitMax": 0,
+     "HitChance": 100,
+     "LightningStoredHitMax": 0,
+     "PhysicalStoredHitMax": 36,
+     "Speed": 1.4935,
+     "TotalDPS": 44.6929875
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "mace_strike_phys_pct+body/gain_as_lightning_mod",
+    "out": {
+     "AccuracyHitChance": 100,
+     "Armour": 216,
+     "AverageDamage": 33.075,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 5,
+     "CritMultiplier": 2,
+     "EnergyShield": 74,
+     "Evasion": 194,
+     "FireResistTotal": -50,
+     "HitChance": 100,
+     "Life": 699,
+     "LightningResistTotal": -50,
+     "Speed": 1.45,
+     "TotalDPS": 47.95875,
+     "TotalEHP": 632.54090550039
+    },
+    "out_mainhand": {
+     "AccuracyHitChance": 100,
+     "AverageDamage": 33.075,
+     "AverageHit": 33.075,
+     "ChaosStoredHitMax": 0,
+     "ColdStoredHitMax": 0,
+     "CritChance": 5,
+     "CritMultiplier": 2,
+     "FireStoredHitMax": 0,
+     "HitChance": 100,
+     "LightningStoredHitMax": 4,
+     "PhysicalStoredHitMax": 36,
+     "Speed": 1.45,
+     "TotalDPS": 47.95875
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "fireball_fire_nodes+body/gain_as_lightning_spell_mod",
+    "out": {
+     "AccuracyHitChance": 100,
+     "Armour": 216,
+     "AverageDamage": 14.445,
+     "AverageHit": 14.445,
+     "ChaosResistTotal": 0,
+     "ChaosStoredHitMax": 0,
+     "ColdResistTotal": -50,
+     "ColdStoredHitMax": 0,
+     "CritChance": 7,
+     "CritMultiplier": 2,
+     "EnergyShield": 74,
+     "Evasion": 194,
+     "FireResistTotal": -50,
+     "FireStoredHitMax": 16,
+     "HitChance": 100,
+     "Life": 683,
+     "LightningResistTotal": -50,
+     "LightningStoredHitMax": 0,
+     "PhysicalStoredHitMax": 0,
+     "Speed": 0.83333333333333,
+     "TotalDPS": 12.0375,
+     "TotalEHP": 619.13160541661
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "mace_strike_phys_pct+body/melee_gem_level_mod",
+    "out": {
+     "AccuracyHitChance": 100,
+     "Armour": 216,
+     "AverageDamage": 31.5,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 5,
+     "CritMultiplier": 2,
+     "EnergyShield": 74,
+     "Evasion": 194,
+     "FireResistTotal": -50,
+     "HitChance": 100,
+     "Life": 699,
+     "LightningResistTotal": -50,
+     "Speed": 1.45,
+     "TotalDPS": 45.675,
+     "TotalEHP": 632.54090550039
+    },
+    "out_mainhand": {
+     "AccuracyHitChance": 100,
+     "AverageDamage": 31.5,
+     "AverageHit": 31.5,
+     "ChaosStoredHitMax": 0,
+     "ColdStoredHitMax": 0,
+     "CritChance": 5,
+     "CritMultiplier": 2,
+     "FireStoredHitMax": 0,
+     "HitChance": 100,
+     "LightningStoredHitMax": 0,
+     "PhysicalStoredHitMax": 38,
+     "Speed": 1.45,
+     "TotalDPS": 45.675
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "mace_strike_phys_pct+body/melee_gem_level_two_mod",
+    "out": {
+     "AccuracyHitChance": 100,
+     "Armour": 216,
+     "AverageDamage": 33.075,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 5,
+     "CritMultiplier": 2,
+     "EnergyShield": 74,
+     "Evasion": 194,
+     "FireResistTotal": -50,
+     "HitChance": 100,
+     "Life": 699,
+     "LightningResistTotal": -50,
+     "Speed": 1.45,
+     "TotalDPS": 47.95875,
+     "TotalEHP": 632.54090550039
+    },
+    "out_mainhand": {
+     "AccuracyHitChance": 100,
+     "AverageDamage": 33.075,
+     "AverageHit": 33.075,
+     "ChaosStoredHitMax": 0,
+     "ColdStoredHitMax": 0,
+     "CritChance": 5,
+     "CritMultiplier": 2,
+     "FireStoredHitMax": 0,
+     "HitChance": 100,
+     "LightningStoredHitMax": 0,
+     "PhysicalStoredHitMax": 40,
+     "Speed": 1.45,
+     "TotalDPS": 47.95875
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "fireball_fire_nodes+body/max_resist_override_mod",
+    "out": {
+     "AccuracyHitChance": 100,
+     "Armour": 216,
+     "AverageDamage": 14.445,
+     "AverageHit": 14.445,
+     "ChaosResistTotal": 0,
+     "ChaosStoredHitMax": 0,
+     "ColdResistTotal": -50,
+     "ColdStoredHitMax": 0,
+     "CritChance": 7,
+     "CritMultiplier": 2,
+     "EnergyShield": 74,
+     "Evasion": 194,
+     "FireResistTotal": -50,
+     "FireStoredHitMax": 16,
+     "HitChance": 100,
+     "Life": 683,
+     "LightningResistTotal": -50,
+     "LightningStoredHitMax": 0,
+     "PhysicalStoredHitMax": 0,
+     "Speed": 0.83333333333333,
+     "TotalDPS": 12.0375,
+     "TotalEHP": 619.13160541661
+    },
+    "resist_max": {
+     "Chaos": 80,
+     "Cold": 80,
+     "Fire": 80,
+     "Lightning": 80
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "fireball_fire_nodes+body/armour_elemental_mod",
+    "out": {
+     "AccuracyHitChance": 100,
+     "Armour": 216,
+     "AverageDamage": 14.445,
+     "AverageHit": 14.445,
+     "ChaosResistTotal": 0,
+     "ChaosStoredHitMax": 0,
+     "ColdResistTotal": -50,
+     "ColdStoredHitMax": 0,
+     "CritChance": 7,
+     "CritMultiplier": 2,
+     "EnergyShield": 74,
+     "Evasion": 194,
+     "FireResistTotal": -50,
+     "FireStoredHitMax": 16,
+     "HitChance": 100,
+     "Life": 683,
+     "LightningResistTotal": -50,
+     "LightningStoredHitMax": 0,
+     "PhysicalStoredHitMax": 0,
+     "Speed": 0.83333333333333,
+     "TotalDPS": 12.0375,
+     "TotalEHP": 661.8377743323
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "fireball_fire_nodes+body/armour_elemental_node_32764",
+    "out": {
+     "AccuracyHitChance": 100,
+     "Armour": 216,
+     "AverageDamage": 14.445,
+     "AverageHit": 14.445,
+     "ChaosResistTotal": 0,
+     "ChaosStoredHitMax": 0,
+     "ColdResistTotal": -50,
+     "ColdStoredHitMax": 0,
+     "CritChance": 7,
+     "CritMultiplier": 2,
+     "EnergyShield": 74,
+     "Evasion": 194,
+     "FireResistTotal": -50,
+     "FireStoredHitMax": 16,
+     "HitChance": 100,
+     "Life": 683,
+     "LightningResistTotal": -50,
+     "LightningStoredHitMax": 0,
+     "PhysicalStoredHitMax": 0,
+     "Speed": 0.83333333333333,
+     "TotalDPS": 12.0375,
+     "TotalEHP": 639.77280054584
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "error": "...pob2-tools/runs/engine-cov3/scripts/pob_jewel_runner.lua:87: no node 35907",
+    "name": "fireball_fire_nodes+body/armour_elemental_node_35907"
+   },
+   {
+    "jewels": [],
+    "name": "fireball_fire_nodes+body/armour_elemental_node_62034",
+    "out": {
+     "AccuracyHitChance": 100,
+     "Armour": 216,
+     "AverageDamage": 14.445,
+     "AverageHit": 14.445,
+     "ChaosResistTotal": 0,
+     "ChaosStoredHitMax": 0,
+     "ColdResistTotal": -50,
+     "ColdStoredHitMax": 0,
+     "CritChance": 7,
+     "CritMultiplier": 2,
+     "EnergyShield": 74,
+     "Evasion": 194,
+     "FireResistTotal": -50,
+     "FireStoredHitMax": 16,
+     "HitChance": 100,
+     "Life": 683,
+     "LightningResistTotal": -50,
+     "LightningStoredHitMax": 0,
+     "PhysicalStoredHitMax": 0,
+     "Speed": 0.83333333333333,
+     "TotalDPS": 12.0375,
+     "TotalEHP": 691.65571355998
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   }
+  ],
+  "sockets": [
+   344,
+   2491,
+   3367,
+   6230,
+   7960,
+   11184,
+   11753,
+   13511,
+   15438,
+   15484,
+   16878,
+   17820,
+   19598,
+   20785,
+   21984,
+   22613,
+   23788,
+   23960,
+   24912,
+   25809,
+   25970,
+   26178,
+   26196,
+   26725,
+   27860,
+   28475,
+   28544,
+   29123,
+   31683,
+   32671,
+   32763,
+   33631,
+   33989,
+   34483,
+   36044,
+   36130,
+   36578,
+   36634,
+   38296,
+   38615,
+   39047,
+   39087,
+   40415,
+   41263,
+   42747,
+   42961,
+   45196,
+   46882,
+   47055,
+   48768,
+   50864,
+   51396,
+   53779,
+   54127,
+   54258,
+   55190,
+   57242,
+   58953,
+   59740,
+   60028,
+   60234,
+   60735,
+   61419,
+   61834,
+   62152,
+   63132
+  ]
+ },
+ "variants": [
+  {
+   "key": [
+    "pob",
+    "fireball_fire_nodes+body"
+   ],
+   "lines": [],
+   "mods": [],
+   "name": "baseline",
+   "nodes": [],
+   "stat": ""
+  },
+  {
+   "key": [
+    "pob",
+    "mace_strike_phys_pct+body"
+   ],
+   "lines": [],
+   "mods": [],
+   "name": "baseline",
+   "nodes": [],
+   "stat": ""
+  },
+  {
+   "key": [
+    "pob",
+    "mace_strike_phys_pct+body"
+   ],
+   "lines": [],
+   "mods": [],
+   "name": "melee_attack_speed_node_8184",
+   "nodes": [
+    8184
+   ],
+   "stat": "melee_attack_speed_+%"
+  },
+  {
+   "key": [
+    "pob",
+    "mace_strike_phys_pct+body"
+   ],
+   "lines": [],
+   "mods": [],
+   "name": "melee_attack_speed_node_13987",
+   "nodes": [
+    13987
+   ],
+   "stat": "melee_attack_speed_+%"
+  },
+  {
+   "key": [
+    "pob",
+    "mace_strike_phys_pct+body"
+   ],
+   "lines": [],
+   "mods": [],
+   "name": "melee_attack_speed_node_48531",
+   "nodes": [
+    48531
+   ],
+   "stat": "melee_attack_speed_+%"
+  },
+  {
+   "key": [
+    "pob",
+    "mace_strike_phys_pct+body"
+   ],
+   "lines": [
+    "Attacks Gain 10% of Damage as Extra Lightning Damage"
+   ],
+   "mods": [
+    {
+     "mod_id": "HandWrapsAddedLightningDamage1",
+     "values": [
+      10
+     ]
+    }
+   ],
+   "name": "gain_as_lightning_mod",
+   "nodes": [],
+   "stat": "non_skill_base_all_damage_%_to_gain_as_lightning_with_attacks"
+  },
+  {
+   "key": [
+    "pob",
+    "fireball_fire_nodes+body"
+   ],
+   "lines": [
+    "Attacks Gain 10% of Damage as Extra Lightning Damage"
+   ],
+   "mods": [
+    {
+     "mod_id": "HandWrapsAddedLightningDamage1",
+     "values": [
+      10
+     ]
+    }
+   ],
+   "name": "gain_as_lightning_spell_mod",
+   "nodes": [],
+   "stat": "non_skill_base_all_damage_%_to_gain_as_lightning_with_attacks"
+  },
+  {
+   "key": [
+    "pob",
+    "mace_strike_phys_pct+body"
+   ],
+   "lines": [
+    "+1 to Level of all Melee Skills"
+   ],
+   "mods": [
+    {
+     "mod_id": "GlobalMeleeSkillGemLevel1",
+     "values": [
+      1
+     ]
+    }
+   ],
+   "name": "melee_gem_level_mod",
+   "nodes": [],
+   "stat": "melee_skill_gem_level_+"
+  },
+  {
+   "key": [
+    "pob",
+    "mace_strike_phys_pct+body"
+   ],
+   "lines": [
+    "+2 to Level of all Melee Skills"
+   ],
+   "mods": [
+    {
+     "mod_id": "CorruptionUpgradeGlobalMeleeSkillGemsLevel1",
+     "values": [
+      2
+     ]
+    }
+   ],
+   "name": "melee_gem_level_two_mod",
+   "nodes": [],
+   "stat": "melee_skill_gem_level_+"
+  },
+  {
+   "key": [
+    "pob",
+    "fireball_fire_nodes+body"
+   ],
+   "lines": [
+    "Your Maximum Resistances are 80%"
+   ],
+   "mods": [
+    {
+     "mod_id": "UniqueMaximumResistancesOverride1",
+     "values": [
+      80
+     ]
+    }
+   ],
+   "name": "max_resist_override_mod",
+   "nodes": [],
+   "stat": "override_maximum_damage_resistance_%"
+  },
+  {
+   "key": [
+    "pob",
+    "fireball_fire_nodes+body"
+   ],
+   "lines": [
+    "+19% of Armour also applies to Elemental Damage"
+   ],
+   "mods": [
+    {
+     "mod_id": "ArmourAppliesToElementalDamage1",
+     "values": [
+      19
+     ]
+    }
+   ],
+   "name": "armour_elemental_mod",
+   "nodes": [],
+   "stat": "armour_%_applies_to_fire_cold_lightning_damage"
+  },
+  {
+   "key": [
+    "pob",
+    "fireball_fire_nodes+body"
+   ],
+   "lines": [],
+   "mods": [],
+   "name": "armour_elemental_node_32764",
+   "nodes": [
+    32764
+   ],
+   "stat": "armour_%_applies_to_fire_cold_lightning_damage"
+  },
+  {
+   "key": [
+    "pob",
+    "fireball_fire_nodes+body"
+   ],
+   "lines": [],
+   "mods": [],
+   "name": "armour_elemental_node_35907",
+   "nodes": [
+    35907
+   ],
+   "stat": "armour_%_applies_to_fire_cold_lightning_damage"
+  },
+  {
+   "key": [
+    "pob",
+    "fireball_fire_nodes+body"
+   ],
+   "lines": [],
+   "mods": [],
+   "name": "armour_elemental_node_62034",
+   "nodes": [
+    62034
+   ],
+   "stat": "armour_%_applies_to_fire_cold_lightning_damage"
+  }
+ ]
+}

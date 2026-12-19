@@ -1,0 +1,18 @@
+                ok  fireball_fire_nodes+body/baseline
+                ok  mace_strike_phys_pct+body/baseline
+node not in PoB tree  mace_strike_phys_pct+body/melee_attack_speed_node_8184
+                    note: no node 8184
+                ok  mace_strike_phys_pct+body/melee_attack_speed_node_13987
+                ok  mace_strike_phys_pct+body/melee_attack_speed_node_48531
+                ok  mace_strike_phys_pct+body/gain_as_lightning_mod
+                ok  fireball_fire_nodes+body/gain_as_lightning_spell_mod
+                ok  mace_strike_phys_pct+body/melee_gem_level_mod
+                ok  mace_strike_phys_pct+body/melee_gem_level_two_mod
+                ok  fireball_fire_nodes+body/max_resist_override_mod
+                ok  fireball_fire_nodes+body/armour_elemental_mod
+                ok  fireball_fire_nodes+body/armour_elemental_node_32764
+node not in PoB tree  fireball_fire_nodes+body/armour_elemental_node_35907
+                    note: no node 35907
+                ok  fireball_fire_nodes+body/armour_elemental_node_62034
+{'ok': 12, 'node not in PoB tree': 2}
+records 20ea3453d34ee7787a1e545a4083b981efd9bec49625f802672ac7ee184472db

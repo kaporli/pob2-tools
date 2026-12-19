@@ -160,7 +160,29 @@ metric is untouched; the script adds two reported numbers that do not count towa
 judged or condition, over the units that are not outside).
 
 Finding: a vocabulary entry such as `melee attack speed` changes the pinned lexicon scenarios (`lexicon:melee_attack_speed_+%` expects it unapplied, digest
-`6b58dd84...`), so lexicon additions need their own versioned rule and were not made.
+`6b58dd84...`), so lexicon additions need their own versioned rule: lexicon version 2 (Coverage round 3).
+
+## Coverage round 3 (opt-in)
+
+`from_client(..., round3=True)` (`DamageReplay(..., round3=True)`, `defences(..., round3=True)`): rule id `client-score/1+round3`, hit reports gain `+r3`
+(composes with `+9`). The default engine and every pinned digest are unchanged. It selects stat lexicon version 2 (`catalog/fixtures/stat_lexicon_r3.json`, read by
+`client_stats.lexicon(2)`, passed through `passives.load`, `gear.load` and `jewels.load` as `lexicon=2`) and the consumers in `combat/round3.py`. Each rule reads the
+client's wording of the stat; the oracle (`scripts/check_round3_pob.py`, saved PoB results `pob_round3.json`) compares the engine with PoB 0.26.0.
+
+| Stat (client text) | Rule | Oracle |
+|---|---|---|
+| `melee_attack_speed_+%` (`Melee Attack Speed`), `melee_weapon_critical_strike_multiplier_+` (`Melee Critical Damage Bonus`), `global_evasion_rating_...` (`Global Evasion Rating`) | vocabulary v2: Speed (Attack, Melee), CritMultiplier (Melee), Evasion | attack speed on two nodes equal to PoB; the two others have no unconditional item or node stat in the snapshots |
+| `non_skill_base_all_damage_%_to_gain_as_lightning_with_attacks` (`Attacks Gain {0}% of Damage as Extra Lightning Damage`) | the row joins the skill's gain table when the hit is an attack | attack and spell, equal |
+| `melee_skill_gem_level_+` (`{0:+d} to Level of all Melee Skills`) | the request is replayed at skill level plus the sum when the skill has the Melee tag; the level must exist in the snapshots, else the hit is refused | +1 and +2, equal |
+| `override_maximum_damage_resistance_%` (`Your Maximum Resistances are {0}%`, no sentence shape: a `stat_rows` entry keyed by the stat id and its exact text) | the four maximum resistances are that value; different overrides are refused | equal |
+| `armour_%_applies_to_fire_cold_lightning_damage` (`{0:+d}% of Armour also applies to Elemental Damage`) | `incoming.Defences.armour_elemental`: fire, cold and lightning damage is reduced by the armour reduction of that share of the armour against the hit before resistance (cap: the physical cap) | TotalEHP equal to 1e-9 on one mod and two nodes |
+| `display_passive_attribute_text` (`+5 to any Attribute`, stat value 1, the 5 is in the text: `factor`) | `Build.choices` / `HitRequest.choices`: ((graph id, "Str"\|"Dex"\|"Int"), ...); without a choice the row stays unapplied as `attribute choice required` | unit tests only (PoB's attribute node is a UI choice) |
+
+Outside the model: `base_deflection_rating_%_of_evasion_rating` and the two `ward_+_per_...` stats. The survival model lists deflect and ward as omitted (`docs/specs/survival.md`),
+so they are outside with basis `engine:survival omits deflect` and `engine:survival omits ward`. `max_hit` refuses a build with `armour_elemental`.
+
+Pool filter: `scripts/smoke_search_score.py --pool-filter client` (fields in `scripts/pool_fields.py`): nodes on the default passive graph with no `Ascendancy`, atlas, Brequel, proxy,
+anointment-only, jewel socket or ascendancy start flag; mods with `Domain` ITEM, `GenerationType` PREFIX or SUFFIX and a spawn weight above 0.
 
 ## Supports ceiling
 

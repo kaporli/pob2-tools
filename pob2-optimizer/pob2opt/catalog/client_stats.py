@@ -216,7 +216,8 @@ def _stat_rows(stat, entry, lex):
     shown = [v for v in entry["variants"] if not NON_DISPLAY & set(v["modes"])]
     if given is None or len(shown) != 1 or stat_text.clean(shown[0]["text"]) != given["text"]:
         return None
-    return _result([_template(name, kind, tags) for name, kind, tags in given["rows"]])
+    # `factor`: the number the text states for a stat whose value is 1 ("+5 to any Attribute"); it multiplies the row value.
+    return _result([_template(name, kind, tags) for name, kind, tags in given["rows"]], sign=given.get("factor", 1))
 
 
 def _single(stat, entry, lex):
