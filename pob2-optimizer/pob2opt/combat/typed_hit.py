@@ -51,7 +51,7 @@ class CritInput:
     multiplier: Fraction
 
 
-def expected(before, enemy, crit):
+def expected(before, enemy, crit, rules):
     """Expected per-type damage before and after mitigation (typed-hit/3).
 
     PoB confirms a crit with a second accuracy check (crit chance x hit chance), mitigates the
@@ -59,15 +59,15 @@ def expected(before, enemy, crit):
     """
     h = Fraction(crit.hit_pct, 100)
     c = crit.base_crit_pct / 100 * h
-    plain = mitigate(before, enemy)
-    heavy = mitigate({k: v * crit.multiplier for k, v in before.items()}, enemy)
+    plain = mitigate(before, enemy, rules)
+    heavy = mitigate({k: v * crit.multiplier for k, v in before.items()}, enemy, rules)
     weight = 1 - c + c * crit.multiplier
     return ({k: h * weight * v for k, v in before.items()},
             {k: h * ((1 - c) * plain[k] + c * heavy[k]) for k in before}, c * 100)
 
 
 def resolve_hit(req, ranges, tags, supports, meta, implicit_rows, crit=None, *, increased=(), more=(),
-                character=None, scope=None):
+                character=None, scope=None, rules):
     if not isinstance(req.enemy, Enemy) or not isinstance(req.followups, tuple):
         raise ValueError("unresolved enemy or secondary hit plan")
     if meta["prohibited"] and req.supports:
@@ -87,10 +87,10 @@ def resolve_hit(req, ranges, tags, supports, meta, implicit_rows, crit=None, *, 
             trace.append((eid, level, entry["stat_id"], entry["percent"]))
     trace = tuple(trace)
     before = {name: (lo + hi) / 20000 for name, (lo, hi) in scaled.items()}
-    after = mitigate(before, req.enemy)
+    after = mitigate(before, req.enemy, rules)
     effective = Fraction(0)
     if crit is not None:
-        before, after, effective = expected(before, req.enemy, crit)
+        before, after, effective = expected(before, req.enemy, crit, rules)
     amount = int(sum(after.values()))
     plan = []
     for item in req.followups:
@@ -107,7 +107,7 @@ def resolve_hit(req, ranges, tags, supports, meta, implicit_rows, crit=None, *, 
                     or not isinstance(item.damage_type, str) or item.amount <= 0):
                 raise ValueError("unresolved explosion source or damage")
             # A separate source has its own hit, never the active gem's supports.
-            value = int(sum(mitigate({item.damage_type: item.amount}, req.enemy).values()))
+            value = int(sum(mitigate({item.damage_type: item.amount}, req.enemy, rules).values()))
             owner, raw = item.source, item.amount
         else:
             raise ValueError("unresolved secondary trigger")

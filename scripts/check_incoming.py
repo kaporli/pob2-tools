@@ -1,4 +1,4 @@
-"""Parity of combat/incoming.py against PoB 0.26.0 (2e216b1) defence outputs. Needs no client data.
+"""Parity of combat/incoming.py against PoB 0.26.0 (2e216b1) defence outputs. Needs the client constants (--install, --tools, --constants-hash).
 
     check_incoming.py --raw runs/defence-excerpt/pob_def_raw.json --pob-src runs/p12-dev/src \
         [--custom runs/defence-excerpt/pob_def_custom.json]
@@ -18,7 +18,9 @@ import re
 import sys
 from pathlib import Path
 
-from pob2opt.combat.incoming import TYPES, Defences, Hit, max_hit, pob_round, survival, taken_per_hit
+from pob2opt.catalog import client_constants
+from pob2opt.combat import incoming as inc
+from pob2opt.combat.incoming import TYPES, Defences, Hit, pob_round
 
 REL_TOL = 1e-9
 MULT = {"None": 1 / 4.40, "Pinnacle": 8 / 4.40}  # Data.lua normalEnemyDPSMult, pinnacleBossDPSMult
@@ -34,14 +36,14 @@ def table(src: Path, name: str) -> list[float]:
     return [float(x) for x in match.group(1).replace(",", " ").split()]
 
 
-def inputs(name: str, out: dict, boss: str, level: int, life: int, damage_table: list[float], accuracy_table: list[float]) -> tuple[Defences, Hit]:
+def inputs(name: str, out: dict, boss: str, level: int, life: int, damage_table: list[float], accuracy_table: list[float], crit_bonus: int) -> tuple[Defences, Hit]:
     if boss not in MULT:
         raise SystemExit(f"{name}: unsupported enemy boss setting {boss!r}")
     base = pob_round(damage_table[level - 1] * 1.5 * MULT[boss])
     damage = tuple((t, base) for t in TYPES if t != "chaos") + (("chaos", pob_round(base / 2.5)),)
     resist = tuple((t, int(out[t.capitalize() + "Resist"])) for t in ("fire", "cold", "lightning", "chaos"))
     defences = Defences(life, int(out["EnergyShield"]), int(out["Armour"]), int(out["Evasion"]), resist)
-    hit = Hit(damage, int(accuracy_table[level - 1]), 5, 30, tuple((t, PEN[boss]) for t in ELEMENTS), 0, 1 / 0.7)
+    hit = Hit(damage, int(accuracy_table[level - 1]), 5, crit_bonus, tuple((t, PEN[boss]) for t in ELEMENTS), 0, 1 / 0.7)
     return defences, hit
 
 
@@ -50,7 +52,11 @@ def main() -> int:
     ap.add_argument("--raw", type=Path, required=True)
     ap.add_argument("--custom", type=Path)
     ap.add_argument("--pob-src", type=Path, required=True)
+    ap.add_argument("--install", type=Path, required=True)
+    ap.add_argument("--tools", type=Path, required=True)
+    ap.add_argument("--constants-hash", required=True)
     args = ap.parse_args()
+    rules = client_constants.load(*client_constants.capture_pinned(args.install.resolve(), args.tools.resolve(), args.constants_hash))
     results = json.loads(args.raw.read_text(encoding="utf-8"))["results"]
     damage_table = table(args.pob_src, "monsterDamageTable")
     accuracy_table = table(args.pob_src, "monsterAccuracyTable")
@@ -72,12 +78,12 @@ def main() -> int:
             level = row["level"] if boss == "None" else max(row["level"], 82)
             cases.append((row["name"], row, boss, level, int(row["Life"])))
     for name, out, boss, level, life in cases:
-        defences, hit = inputs(name, out, boss, level, life, damage_table, accuracy_table)
-        incoming = taken_per_hit(defences, hit)
+        defences, hit = inputs(name, out, boss, level, life, damage_table, accuracy_table, rules.monster_crit_bonus)
+        incoming = inc.taken_per_hit(defences, hit, rules=rules)
         check("PhysicalDamageReduction", name, incoming.physical_reduction, out["PhysicalDamageReduction"], False)
         check("EvadeChance", name, incoming.evade_chance, out["EvadeChance"], True)
-        check("TotalEHP", name, survival(defences, hit, 1).ehp, out["TotalEHP"], False)
-        result = survival(defences, hit, 1)
+        check("TotalEHP", name, inc.survival(defences, hit, 1, rules=rules).ehp, out["TotalEHP"], False)
+        result = inc.survival(defences, hit, 1, rules=rules)
         check("NumberOfDamagingHits", name, result.hits, out["NumberOfDamagingHits"], False)
         check("NumberOfMitigatedDamagingHits", name, result.hits, out["NumberOfMitigatedDamagingHits"], False)
         check("TotalNumberOfHits", name, result.total_hits, out["TotalNumberOfHits"], False)
@@ -85,7 +91,7 @@ def main() -> int:
         check("EnemyCritEffect", name, incoming.crit_effect, out["EnemyCritEffect"], False)
         for kind in TYPES:
             pen = dict(hit.penetration).get(kind, 0)
-            check(f"{kind.capitalize()}MaximumHitTaken", name, max_hit(defences, kind, pen), out[f"{kind.capitalize()}MaximumHitTaken"], True)
+            check(f"{kind.capitalize()}MaximumHitTaken", name, inc.max_hit(defences, kind, pen, rules=rules), out[f"{kind.capitalize()}MaximumHitTaken"], True)
     print(f"{'field':26} compared matched")
     for field, (total, ok) in counts.items():
         print(f"{field:26} {total:8} {ok:7}")

@@ -3,7 +3,13 @@ from fractions import Fraction as F
 
 import pytest
 
-from pob2opt.combat.mitigation import Enemy, mitigate
+from functools import partial
+
+from client_constants_fixture import RULES
+from pob2opt.combat import mitigation
+from pob2opt.combat.mitigation import Enemy
+
+mitigate = partial(mitigation.mitigate, rules=RULES)
 
 ALL = {"physical": F(10), "fire": F(20), "cold": F(30), "lightning": F(40), "chaos": F(50)}
 
@@ -77,7 +83,6 @@ def test_int_damage_accepted_and_returns_fractions():
 @pytest.mark.parametrize(
     ("kwargs", "exc"),
     [
-        ({"resistances": (("fire", 76),)}, ValueError),
         ({"armour": True}, TypeError),
         ({"armour": 1.0}, TypeError),
         ({"armour": F(1)}, TypeError),
@@ -91,7 +96,6 @@ def test_int_damage_accepted_and_returns_fractions():
         ({"resistances": (("physical", 10),)}, ValueError),
         ({"resistances": (("light", 10),)}, ValueError),
         ({"resistances": (("fire", 1), ("fire", 2))}, ValueError),
-        ({"resistances": (("fire", 101),)}, ValueError),
         ({"resistances": (("fire", -201),)}, ValueError),
     ],
 )

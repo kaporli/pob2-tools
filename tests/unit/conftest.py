@@ -41,3 +41,22 @@ def _no_network(monkeypatch):
     monkeypatch.setattr(socket.socket, "connect_ex", deny)
     monkeypatch.setattr(socket, "create_connection", deny)
     yield
+
+
+@pytest.fixture(autouse=True)
+def _client_constants(monkeypatch):
+    """DamageReplay takes the client constants explicitly. Tests that do not pass any get a synthetic snapshot
+    with the shipped client's values (tests/client_constants_fixture.py). `test_client_constants.py` checks the
+    refusal without it through `DamageReplay.__wrapped_init__`."""
+    from client_constants_fixture import PAIR
+    from pob2opt.combat.damage_replay import DamageReplay
+
+    original = DamageReplay.__init__
+
+    def init(self, *args, **kwargs):
+        if kwargs.get("class_base") is None:
+            kwargs.setdefault("constants", PAIR)
+        original(self, *args, **kwargs)
+
+    monkeypatch.setattr(DamageReplay, "__init__", init)
+    monkeypatch.setattr(DamageReplay, "__wrapped_init__", original, raising=False)

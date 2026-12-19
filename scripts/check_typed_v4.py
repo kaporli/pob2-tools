@@ -28,7 +28,7 @@ from collections import Counter
 from fractions import Fraction
 from pathlib import Path
 
-from pob2opt.catalog import action_profiles, gear, passives, skill_conversions, skill_costs, skill_timing, typed_v3
+from pob2opt.catalog import action_profiles, client_constants, gear, passives, skill_conversions, skill_costs, skill_timing, typed_v3
 from pob2opt.catalog.implicits import weapon_ranges
 from pob2opt.combat import modifiers
 from pob2opt.combat.damage_replay import DamageReplay, HitRequest
@@ -633,6 +633,7 @@ def audit(engine3, engine4, world, levels, kinds=(True, False)):
 
 
 def check(args):
+    constants = client_constants.capture_pinned(args.install, args.tools, args.constants_hash)
     inputs = []
     for module, digest in ((skill_costs, args.cost_hash), (skill_timing, args.timing_hash),
                            (action_profiles, args.profile_hash), (typed_v3, args.damage_hash)):
@@ -640,9 +641,9 @@ def check(args):
     pas = passives.capture(args.install, args.tools)
     gears = gear.capture(args.install, args.tools)
     costs, _, _, _, profiles, _, data, _ = inputs
-    engine3 = DamageReplay(*inputs)
+    engine3 = DamageReplay(*inputs, constants=constants)
     conv = skill_conversions.capture(args.install, args.tools, schema=skill_conversions.SCHEMA)  # typed-hit/4 reads /1
-    engine4 = DamageReplay(*inputs, passives=(pas, args.passives_hash), gear=(gears, args.gear_hash),
+    engine4 = DamageReplay(*inputs, constants=constants, passives=(pas, args.passives_hash), gear=(gears, args.gear_hash),
                            conversions=(conv, args.conversions_hash))
     world = make_world(costs, profiles, data, pas, gears)
     levels = []
@@ -672,6 +673,6 @@ if __name__ == "__main__":
     parser.add_argument("--allow", action="append", help="comma list of scenario names classed as PoB drift")
     for kind in ("weapon", "support", "skill"):
         parser.add_argument(f"--{kind}-map", action="append", metavar="POB_NAME=CLIENT_ID")
-    for key in ("cost", "timing", "profile", "damage", "passives", "gear", "conversions"):
+    for key in ("cost", "timing", "profile", "damage", "passives", "gear", "conversions", "constants"):
         parser.add_argument("--" + key + "-hash", required=True)
     check(parser.parse_args())

@@ -25,7 +25,7 @@ from pathlib import Path
 import check_gear
 import check_passives
 import check_typed_v4 as v4
-from pob2opt.catalog import armour_bases, class_base, gear, passives
+from pob2opt.catalog import armour_bases, class_base, client_constants, gear, passives
 from pob2opt.combat.defences import RESISTS, defences
 from pob2opt.domain.identity import content_hash
 
@@ -44,9 +44,13 @@ def flat(result):
     return out
 
 
-def excerpt_class_index(rows):
-    """Class rows standing in for the client Characters table, from naked PoB rows (levels share attributes)."""
-    index = {}
+def excerpt_class_index(rows, constants):
+    """Class rows standing in for the client Characters table, from naked PoB rows (levels share attributes).
+
+    constants: client_constants.Constants (the excerpt carries no client values)."""
+    index = class_base.ClassIndex()
+    index.constants = constants
+    index.unsourced = {k: v for k, (v, _) in class_base.UNSOURCED.items()}
     for r in rows:
         index.setdefault(r["class"], {
             "id": r["class"], "name": r["class"], "integer_id": r["class_id"], "base_life": 16, "base_mana": 30,
@@ -162,8 +166,10 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--install", type=Path)
     ap.add_argument("--tools", type=Path)
-    for key in ("class-base", "passives", "gear", "armour"):
+    for key in ("class-base", "passives", "gear", "armour", "constants"):
         ap.add_argument("--" + key + "-hash")
+    ap.add_argument("--constants-snapshot", type=Path,
+                    help="client_constants snapshot JSON, for the excerpt mode (hash: --constants-hash)")
     ap.add_argument("--passives-excerpt", type=Path, help="passives.json instead of the client")
     ap.add_argument("--gear-excerpt", type=Path, help="mods.json instead of the client (optional with --passives-excerpt)")
     ap.add_argument("--class-stats", type=Path, required=True)
@@ -175,7 +181,11 @@ def main(argv=None):
     rows = json.loads(args.class_stats.read_text(encoding="utf-8"))["rows"]
     armour = None
     if args.passives_excerpt:
-        index = excerpt_class_index(rows)
+        if not (args.constants_snapshot and args.constants_hash):
+            ap.error("excerpts need --constants-snapshot and --constants-hash for the client constants")
+        constants = client_constants.load(json.loads(args.constants_snapshot.read_text(encoding="utf-8")),
+                                          args.constants_hash)
+        index = excerpt_class_index(rows, constants)
         pas = passives.project_passives(check_passives.excerpt_tables(args.passives_excerpt))
         # Without --gear-excerpt the item table is empty: only scenarios without items can run.
         mods = gear.project_item_mods(check_gear.excerpt_tables(args.gear_excerpt) if args.gear_excerpt

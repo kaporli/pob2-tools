@@ -12,7 +12,7 @@ from pathlib import Path
 
 from check_stat_sets import level_index, raw_rows
 from compare_typed_exports import SKILL_FILES, SUPPORT_FILES, _M, _supports, _blocks, _counts, _int, _read, _set_bodies, _str, set_labels
-from pob2opt.catalog import action_profiles, skill_costs, skill_timing, typed_v3
+from pob2opt.catalog import action_profiles, client_constants, skill_costs, skill_timing, typed_v3
 from pob2opt.catalog.implicits import weapon_ranges
 from pob2opt.chayula.client import read_tables
 from pob2opt.combat.damage_replay import DamageReplay, HitRequest
@@ -250,11 +250,12 @@ def support_sets(first, tags):
 
 
 def check(args):
+    constants = client_constants.capture_pinned(args.install, args.tools, args.constants_hash)
     inputs = []
     for module, digest in ((skill_costs, args.cost_hash), (skill_timing, args.timing_hash),
                            (action_profiles, args.profile_hash), (typed_v3, args.damage_hash)):
         inputs.extend((module.capture(args.install, args.tools), digest))
-    engine = DamageReplay(*inputs)
+    engine = DamageReplay(*inputs, constants=constants)
     costs, _, _, _, profiles, _, data, _ = inputs
     build, _, _, raw = read_tables(args.install, args.tools, typed3=True)
     if build != data["sources"]["steam_build"] or raw["files"] != data["sources"]["files"]:
@@ -347,6 +348,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for key in ("install", "tools", "exports"):
         parser.add_argument("--" + key, type=Path, required=key != "exports")
-    for key in ("cost", "timing", "profile", "damage"):
+    for key in ("cost", "timing", "profile", "damage", "constants"):
         parser.add_argument("--" + key + "-hash", required=True)
     check(parser.parse_args())

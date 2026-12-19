@@ -1,0 +1,184 @@
+"""Game constants read from the client: Character.ot, Monster.ot, GameConstants, ExperienceLevels, HideoutResistPenalties.
+
+The object files hold the player and monster stat blocks (life per level, damage reduction cap, critical damage
+bonus and so on). Path of Building copies the same blocks into Data/Misc.lua; nothing here reads PoB.
+See docs/specs/client-constants.md for what the client holds and what it does not.
+"""
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass
+
+from ..chayula.client import read_files
+from ..domain.identity import content_hash
+
+SCHEMA = "catalog.client_constants/1"
+CHARACTER = "Metadata/Characters/Character.ot"
+MONSTER = "Metadata/Monsters/Monster.ot"
+TABLES = (("GameConstants", ("Id", "Value", "Divisor")), ("ExperienceLevels", ("Level",)),
+          ("HideoutResistPenalties", ("Id", "Penalty")))
+GAME_CONSTANTS = ("DefaultMaxEvadeChancePercent",)
+
+# Stat ids each consumer reads, per object file.
+CHARACTER_STATS = ("life_per_level", "mana_per_level", "accuracy_rating_per_level", "base_evasion_rating",
+                   "maximum_physical_damage_reduction_%", "base_maximum_all_resistances_%",
+                   "base_critical_hit_damage_bonus")
+MONSTER_STATS = ("maximum_physical_damage_reduction_%", "base_maximum_all_resistances_%",
+                 "base_critical_hit_damage_bonus")
+
+_NUMBER = re.compile(r"-?\d+(\.\d+)?")
+
+
+def _value(text, where):
+    if text in ("true", "false"):
+        return text == "true"
+    if text.startswith('"') and text.endswith('"') and len(text) >= 2:
+        return text[1:-1]
+    if _NUMBER.fullmatch(text):
+        return float(text) if "." in text else int(text)
+    raise ValueError(f"{where}: unreadable value {text!r}")
+
+
+def parse_ot(text, where="object file"):
+    """{"abstract", "extends", "stats"} of one .ot file. Only the Stats block is read, the other blocks are skipped.
+
+    Refuses a file that extends anything but "nothing" (a parent file would have to be merged), a repeated stat
+    and a Stats block that does not close.
+    """
+    abstract, extends, stats, state = False, None, {}, "head"
+    for number, raw in enumerate(text.replace("\r", "").split("\n"), 1):
+        line = raw.split("//", 1)[0].strip()
+        if not line:
+            continue
+        here = f"{where}:{number}"
+        if state == "head":
+            if line == "abstract":
+                abstract = True
+            elif line.startswith("extends "):
+                extends = _value(line[len("extends "):].strip(), here)
+            elif line == "Stats":
+                state = "open"
+        elif state == "open":
+            if line != "{":
+                raise ValueError(f"{here}: expected '{{' after Stats")
+            state = "stats"
+        elif state == "stats":
+            if line == "}":
+                state = "done"
+                break
+            key, sep, value = line.partition("=")
+            if not sep or not key.strip():
+                raise ValueError(f"{here}: expected 'stat = value'")
+            key = key.strip()
+            if key in stats:
+                raise ValueError(f"{here}: repeated stat {key}")
+            stats[key] = _value(value.strip(), here)
+    if state != "done":
+        raise ValueError(f"{where}: no closed Stats block")
+    if extends != "nothing":
+        raise ValueError(f"{where}: extends {extends!r}, only 'nothing' is supported")
+    return {"abstract": abstract, "extends": extends, "stats": stats}
+
+
+def capture(install, tools):
+    build, versions, digest, raw = read_files(install, tools, (CHARACTER, MONSTER), TABLES)
+    parsed = {}
+    for key, path in (("character", CHARACTER), ("monster", MONSTER)):
+        text = raw["contents"].get(path)
+        if text is None:
+            raise ValueError(f"{path} not found in the client")
+        parsed[key] = parse_ot(text, path)
+    rows = raw["tables"]["GameConstants"]
+    ids = [r["Id"] for r in rows]
+    if len(set(ids)) != len(ids):
+        raise ValueError("GameConstants: duplicate Id")
+    wanted = {r["Id"]: {"value": r["Value"], "divisor": r["Divisor"]} for r in rows if r["Id"] in GAME_CONSTANTS}
+    levels = sorted(r["Level"] for r in raw["tables"]["ExperienceLevels"])
+    if levels != list(range(1, len(levels) + 1)):
+        raise ValueError("ExperienceLevels: levels are not 1..n")
+    return {"schema": SCHEMA,
+            "sources": {"steam_build": build, "tools": versions, "schema_sha256": digest,
+                        "files": raw["files"], "bundles": raw["bundles"]},
+            **parsed, "game_constants": wanted, "max_level": levels[-1],
+            "resist_penalties": [{"id": r["Id"], "penalty": r["Penalty"]}
+                                 for r in raw["tables"]["HideoutResistPenalties"]]}
+
+
+def capture_pinned(install, tools, digest):
+    """(snapshot, hash) of a fresh capture, refused when its hash is not `digest` (the audits' pinning)."""
+    snapshot = capture(install, tools)
+    if content_hash(snapshot) != digest:
+        raise SystemExit("stale client constants snapshot: " + content_hash(snapshot))
+    return snapshot, digest
+
+
+@dataclass(frozen=True)
+class Constants:
+    """The client values the engine reads. Percent values are whole percent as the client states them."""
+
+    life_per_level: int
+    mana_per_level: int
+    accuracy_rating_per_level: int
+    base_evasion_rating: int
+    max_level: int
+    player_physical_cap: int  # maximum_physical_damage_reduction_% in Character.ot
+    monster_physical_cap: int  # the same stat in Monster.ot
+    player_max_resist: int  # base_maximum_all_resistances_% in Character.ot
+    monster_max_resist: int
+    player_crit_bonus: int  # base_critical_hit_damage_bonus: extra damage percent on a critical hit
+    monster_crit_bonus: int
+    evade_cap: int  # GameConstants DefaultMaxEvadeChancePercent
+    resist_penalties: tuple  # distinct HideoutResistPenalties values, 0 down to the endgame penalty
+
+
+def _int(value, where):
+    if type(value) is not int:
+        raise ValueError(f"{where}: expected integer, got {value!r}")
+    return value
+
+
+def load(snapshot, digest):
+    """Validate a captured snapshot against its hash and return Constants."""
+    if (not isinstance(snapshot, dict) or snapshot.get("schema") != SCHEMA
+            or content_hash(snapshot) != digest):
+        raise ValueError("invalid or stale client constants snapshot")
+    side = {}
+    for key, names in (("character", CHARACTER_STATS), ("monster", MONSTER_STATS)):
+        block = snapshot.get(key)
+        stats = block.get("stats") if isinstance(block, dict) else None
+        if not isinstance(stats, dict) or block.get("extends") != "nothing":
+            raise ValueError(f"client constants: invalid {key} block")
+        for name in names:
+            if name not in stats:
+                raise ValueError(f"client constants: {key} lacks {name}")
+            _int(stats[name], f"{key}.{name}")
+        side[key] = stats
+    ch, mo = side["character"], side["monster"]
+    evade = (snapshot.get("game_constants") or {}).get("DefaultMaxEvadeChancePercent")
+    if not isinstance(evade, dict) or evade.get("divisor") != 1:
+        raise ValueError("client constants: invalid DefaultMaxEvadeChancePercent")
+    penalties = tuple(sorted({_int(r.get("penalty"), "resist penalty")
+                              for r in snapshot.get("resist_penalties") or []}, reverse=True))
+    if not penalties or penalties[0] != 0:
+        raise ValueError("client constants: resist penalties must include 0")
+    return Constants(
+        life_per_level=ch["life_per_level"], mana_per_level=ch["mana_per_level"],
+        accuracy_rating_per_level=ch["accuracy_rating_per_level"], base_evasion_rating=ch["base_evasion_rating"],
+        max_level=_int(snapshot.get("max_level"), "max_level"),
+        player_physical_cap=ch["maximum_physical_damage_reduction_%"],
+        monster_physical_cap=mo["maximum_physical_damage_reduction_%"],
+        player_max_resist=ch["base_maximum_all_resistances_%"], monster_max_resist=mo["base_maximum_all_resistances_%"],
+        player_crit_bonus=ch["base_critical_hit_damage_bonus"], monster_crit_bonus=mo["base_critical_hit_damage_bonus"],
+        evade_cap=_int(evade.get("value"), "DefaultMaxEvadeChancePercent"), resist_penalties=penalties)
+
+
+if __name__ == "__main__":
+    import argparse
+    from pathlib import Path
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--install", type=Path, required=True)
+    parser.add_argument("--tools", type=Path, required=True)
+    args = parser.parse_args()
+    snapshot = capture(args.install.resolve(), args.tools.resolve())
+    print(snapshot["sources"]["steam_build"], content_hash(snapshot))
