@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import math
+import re
 from dataclasses import dataclass, field
 from fractions import Fraction
 
@@ -115,6 +116,7 @@ class Bucket:
     speed_inc: int = 0
     applied: list = field(default_factory=list)    # (source, name, kind, value)
     unapplied: list = field(default_factory=list)  # (source, name, kind, value, reason)
+    enabled: list = field(default_factory=list)    # typed-hit/7: (source, name, kind, value, requires) applied by a condition
 
     def accuracy(self, base):
         """PoB CalcOffence.lua 2924: floor(base * (1 + inc / 100)). PoB clamps at 0, hit_chance maps negatives to 5."""
@@ -170,20 +172,64 @@ def _class_skip(row, flags):
     return reason + (", worn " + "+".join(sorted(flags)) if flags else ", a spell hit has no weapon flags")
 
 
-def bucket(rows, tags, attack, extra=(), weapon_slots=(), weapon_flags=None):
+# typed-hit/7: a `requires` entry that counts something ("per Frenzy Charge", "for each of your empty Charm slots") gives its
+# value per unit. It applies as value x count when the caller supplies the count for that wording.
+COUNTED = re.compile(r"\b(per|for each|for every)\b", re.I)
+
+
+def is_counted(entry):
+    return COUNTED.search(entry) is not None
+
+
+def check_inputs(conditions, counts):
+    """Raise ValueError unless conditions is a frozenset of strings and counts a dict of string -> int >= 0."""
+    if not isinstance(conditions, frozenset) or not all(type(c) is str for c in conditions):
+        raise ValueError("conditions must be a frozenset of strings")
+    if (not isinstance(counts, dict) or not all(type(k) is str and type(v) is int and v >= 0 for k, v in counts.items())):
+        raise ValueError("counts must be a dict of string to a nonnegative int")
+
+
+def resolve(row, conditions, counts):
+    """(reason, factor): why the row's `requires` keep it out ("" when none), and the factor on its value.
+
+    Plain entries must be in `conditions` (verbatim). One counted entry needs its count in `counts`: the factor is the
+    count. A row with several counted entries is not modeled (their combination is not known)."""
+    req = row.get("requires") or ()
+    plain = [c for c in req if not is_counted(c)]
+    counted = [c for c in req if is_counted(c)]
+    if any(c not in conditions for c in plain):
+        return "requires " + ", ".join(req), 1
+    if len(counted) > 1:
+        return "several counts not modeled: " + ", ".join(counted), 1
+    if counted:
+        return ("", counts[counted[0]]) if counted[0] in counts else ("count required", 1)
+    return "", 1
+
+
+def conditions_hold(row, conditions, counts=None):
+    """typed-hit/7: the row's `requires` are met by the supplied conditions and counts."""
+    return resolve(row, conditions, counts or {})[0] == ""
+
+
+def bucket(rows, tags, attack, extra=(), weapon_slots=(), weapon_flags=None, conditions=frozenset(), counts=None):
     """Sort rows into the hit model's buckets. Every row ends up applied or unapplied with a reason.
 
     weapon_slots: worn weapon slots. Their converted global rows apply to attacks only.
     weapon_flags (typed-hit/6): the flag names of the worn weapon (`weapon_flags()`), an empty set for a spell. A row
     with a weapon class applies when the weapon has every class it names. None (typed-hit/4 and /5): they stay unapplied.
+    conditions (typed-hit/7): the game's condition strings that hold. A row applies when every `requires` entry is in the
+    set; any other row with `requires` stays unapplied. counts: {counted wording: n}; a counted row applies with its value
+    times n, and stays unapplied as "count required" without it.
     """
+    counts = counts or {}
     flags, keywords = context(tags, attack)
     b = Bucket()
     for row in list(rows) + list(extra):
         src, name, kind, value = row["source"], row["name"], row["kind"], row["value"]
         # Rows with a requirement nobody supplies (a condition, a weapon class), a unit the hit does not convert, a name no
         # consumer reads, or a kind the hit lacks.
-        skip = ("requires " + ", ".join(row["requires"]) if row.get("requires")
+        why_req, factor = resolve(row, conditions, counts)
+        skip = (why_req if why_req
                 else row["unapplied"] if row.get("unapplied") and not _flat_consumed(row, weapon_flags)
                 else _class_skip(row, weapon_flags) or (
                     "value scale " + row["scale"] + " not converted" if row.get("scale")
@@ -193,6 +239,7 @@ def bucket(rows, tags, attack, extra=(), weapon_slots=(), weapon_flags=None):
             continue
         if type(value) is not int:
             raise ValueError(f"{src}: modifier value must be an int")
+        value *= factor
         miss = _scope(row, flags, keywords)
         if (not miss and not attack and name in _WEAPON_CONDITION and not row["tags_required"]
                 and set(row["keywords_required"]) <= {"Attack"}
@@ -247,6 +294,8 @@ def bucket(rows, tags, attack, extra=(), weapon_slots=(), weapon_flags=None):
             b.unapplied.append((src, name, kind, value, why))
         else:
             b.applied.append((src, name, kind, value))
+            if row.get("requires"):
+                b.enabled.append((src, name, kind, value, tuple(row["requires"])))
     return b
 
 
