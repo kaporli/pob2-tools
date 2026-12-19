@@ -21,14 +21,14 @@ _DAMAGE = {
     "ChaosDamage": ("chaos",), "ElementalDamage": _ELEMENTAL,
 }
 _OTHER = frozenset({"CritChance", "CritMultiplier", "Accuracy", "Speed", "Str", "Dex", "Int"})
-# PoB ModFlag and KeywordFlag names -> skill tag. Any other set bit is refused.
+# PoB ModFlag names -> hit tags, KeywordFlag names -> skill keywords. Any other set bit is refused.
 _FLAG_TAGS = {"Attack": "Attack", "Spell": "Spell", "Hit": "Hit", "Cast": "Cast",
               "Melee": "Melee", "Area": "Area", "Projectile": "Projectile"}
 _KEYWORD_TAGS = {"Attack": "Attack", "Spell": "Spell", "Hit": "Hit"}
 
 
-def _t(name, tags=(), kind="INC"):
-    return (name, kind, _DAMAGE.get(name), tuple(sorted(tags)))
+def _t(name, tags=(), kind="INC", keywords=()):
+    return (name, kind, _DAMAGE.get(name), tuple(sorted(tags)), tuple(sorted(keywords)))
 
 
 _DAMAGE_STATS = {
@@ -48,12 +48,13 @@ _DAMAGE_STATS = {
     "spell_area_damage_+%": ("Damage", ("Spell", "Area")),
     "physical_attack_damage_+%": ("PhysicalDamage", ("Attack",)),
     "cold_attack_damage_+%": ("ColdDamage", ("Attack",)),
-    "elemental_damage_with_attack_skills_+%": ("ElementalDamage", ("Attack",)),
 }
-# Client stat id -> modifier templates (name, kind, damage_types, tags_required).
+# Client stat id -> templates (name, kind, damage_types, tags_required, keywords_required).
 # Names, kinds and tags are the ones PoB 0.23.1 parses for the same unconditional stat.
 _STATS = {k: (_t(n, tags),) for k, (n, tags) in _DAMAGE_STATS.items()}
 _STATS.update({
+    # KeywordFlag Attack: the skill has the Attack keyword (the others are ModFlag: the hit is one).
+    "elemental_damage_with_attack_skills_+%": (_t("ElementalDamage", keywords=("Attack",)),),
     "critical_strike_chance_+%": (_t("CritChance"),),
     "spell_critical_strike_chance_+%": (_t("CritChance", ("Spell",)),),
     "base_critical_strike_multiplier_+": (_t("CritMultiplier"),),
@@ -172,9 +173,10 @@ def node_modifiers(index: dict, allocated) -> dict:
         for stat, value in index[graph]["stats"]:
             source = f"passive:{graph}"
             if stat in _STATS:
-                for name, kind, types, tags in _STATS[stat]:
+                for name, kind, types, tags, keywords in _STATS[stat]:
                     rows.append({"source": source, "stat": stat, "name": name, "kind": kind,
-                                 "value": value, "damage_types": types, "tags_required": tags})
+                                 "value": value, "damage_types": types, "tags_required": tags,
+                                 "keywords_required": keywords})
             else:
                 refusals.append({"source": source, "stat": stat, "value": value,
                                  "reason": classify(stat)})
@@ -214,7 +216,7 @@ def _bits(value, bits, table, ctx):
 
 def pob_row(mod: dict, flag_bits: dict) -> dict:
     """Translate one PoB mod to the row shape (name, kind, value, damage_types,
-    tags_required). Raises ValueError with the refusal reason."""
+    tags_required, keywords_required). Raises ValueError with the refusal reason."""
     if mod["tags"]:
         raise ValueError(_tag_reason(mod["tags"][0]))
     if mod["type"] not in ("INC", "MORE", "BASE"):
@@ -222,9 +224,10 @@ def pob_row(mod: dict, flag_bits: dict) -> dict:
     if mod["name"] not in _DAMAGE and mod["name"] not in _OTHER:
         raise ValueError(f"unmodeled modifier {mod['name']}")
     tags = _bits(mod["flags"], flag_bits["ModFlag"], _FLAG_TAGS, "unsupported flag")
-    tags |= _bits(mod["keywordFlags"], flag_bits["KeywordFlag"], _KEYWORD_TAGS, "unsupported keyword")
+    keywords = _bits(mod["keywordFlags"], flag_bits["KeywordFlag"], _KEYWORD_TAGS, "unsupported keyword")
     return {"name": mod["name"], "kind": mod["type"], "value": mod["value"],
-            "damage_types": _DAMAGE.get(mod["name"]), "tags_required": tuple(sorted(tags))}
+            "damage_types": _DAMAGE.get(mod["name"]), "tags_required": tuple(sorted(tags)),
+            "keywords_required": tuple(sorted(keywords))}
 
 
 SCHEMA = "catalog.passives/1"
@@ -244,7 +247,23 @@ def load(snapshot, digest):
     if (not isinstance(snapshot, dict) or snapshot.get("schema") != SCHEMA
             or not isinstance(snapshot.get("nodes"), list) or content_hash(snapshot) != digest):
         raise ValueError("invalid or stale passives snapshot")
-    return {n["graph_id"]: n for n in snapshot["nodes"]}
+    index = {}
+    for i, n in enumerate(snapshot["nodes"]):
+        ctx = f"nodes[{i}]"
+        if not isinstance(n, dict) or not isinstance(n.get("stats"), list):
+            raise ValueError(f"{ctx}: malformed node")
+        g = n.get("graph_id")
+        _exact_int(g, ctx + ".graph_id")
+        if g in index:
+            raise ValueError(f"{ctx}: duplicate graph id {g}")
+        _text(n.get("id"), ctx + ".id")
+        _text(n.get("name"), ctx + ".name")
+        for s in n["stats"]:
+            if not (isinstance(s, list) and len(s) == 2 and isinstance(s[0], str)):
+                raise ValueError(f"{ctx}: stats must be [str, int]")
+            _exact_int(s[1], ctx + ".stats")
+        index[g] = n
+    return index
 
 
 if __name__ == "__main__":

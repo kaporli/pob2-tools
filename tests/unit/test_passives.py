@@ -46,7 +46,15 @@ def _rows(stat, value=10):
 ])
 def test_inc_stats(stat, name, types, tags):
     assert _rows(stat) == [{"source": "passive:1", "stat": stat, "name": name, "kind": "INC",
-                            "value": 10, "damage_types": types, "tags_required": tags}]
+                            "value": 10, "damage_types": types, "tags_required": tags,
+                            "keywords_required": ()}]
+
+
+def test_keyword_stat_is_not_a_hit_tag():
+    row = _rows("elemental_damage_with_attack_skills_+%")[0]
+    assert (row["tags_required"], row["keywords_required"]) == ((), ("Attack",))
+    row = _rows("attack_damage_+%")[0]
+    assert (row["tags_required"], row["keywords_required"]) == (("Attack",), ())
 
 
 def test_base_and_multi_row_stats():
@@ -107,7 +115,10 @@ def _mod(name="Damage", flags=0, kw=0, tags=(), type="INC", value=10):
 
 def test_flag_translation():
     assert pob_row(_mod(flags=513), FLAGS)["tags_required"] == ("Area", "Attack")
-    assert pob_row(_mod("ElementalDamage", kw=65536), FLAGS)["tags_required"] == ("Attack",)
+    kw = pob_row(_mod("ElementalDamage", kw=65536), FLAGS)
+    assert (kw["tags_required"], kw["keywords_required"]) == ((), ("Attack",))
+    both = pob_row(_mod(flags=2, kw=262144), FLAGS)
+    assert (both["tags_required"], both["keywords_required"]) == (("Spell",), ("Hit",))
     assert pob_row(_mod("FireDamage"), FLAGS)["damage_types"] == ("fire",)
     for bad, msg in ((_mod(flags=34359738368), "unsupported flag Weapon2H"),
                      (_mod(kw=16384), "unsupported keyword Totem"),
@@ -140,12 +151,30 @@ def test_compare_classifies_drift_and_shape():
         {"id": 2, "name": "Node 2", "mods": [_mod(value=7)]},
         {"id": 3, "name": "Node 3", "mods": [_mod(flags=1)]},
         {"id": 4, "name": "Other", "mods": []}]}
-    result, problems, missing = check_passives.compare(index, pob, FLAGS)
+    result, problems, missing, verified, extras = check_passives.compare(index, pob, FLAGS)
     assert result["comparable nodes"] == 1
     assert result["mismatch: drift: value differs"] == 1
     assert result["mismatch: kind or tags differ"] == 1
     assert result["not comparable: node name differs (tree drift)"] == 1
     assert len(problems) == 2
+    assert verified == {("damage_+%", "Damage")}
+
+
+def test_compare_flag_vs_keyword_and_extras():
+    index = project_passives(_tables([(1, [("elemental_damage_with_attack_skills_+%", 10)]),
+                                      (2, [("skill_speed_+%", 5)]),
+                                      (3, [("damage_+%", 4), ("some_new_stat", 9)])]))
+    pob = {"nodes": [
+        {"id": 1, "name": "Node 1", "mods": [_mod("ElementalDamage", flags=1)]},
+        {"id": 2, "name": "Node 2", "mods": [_mod("Speed", value=5), _mod("WarcrySpeed", value=5),
+                                             _mod("Mystery", value=5)]},
+        {"id": 3, "name": "Node 3", "mods": [_mod(value=4), _mod("Armour", value=9)]}]}
+    result, problems, _, verified, extras = check_passives.compare(index, pob, FLAGS)
+    assert result["mismatch: kind or tags differ"] == 1
+    assert verified == {("skill_speed_+%", "Speed"), ("damage_+%", "Damage")}
+    assert sorted((n, ok) for _, _, n, ok in extras) == [
+        ("ElementalDamage", False), ("Mystery", False), ("WarcrySpeed", True)]
+    assert ("elemental_damage_with_attack_skills_+%", "ElementalDamage") in check_passives.uncompared(verified)
 
 
 EXCERPT = Path(__file__).resolve().parents[3] / "passive-excerpt" / "passives.json"
@@ -168,3 +197,16 @@ def test_load_checks_schema_and_digest():
                    (snap, "0" * 64), ([], digest)):
         with pytest.raises(ValueError, match="invalid or stale passives snapshot"):
             load(bad, d)
+
+
+def test_load_validates_entries():
+    good = {"graph_id": 1, "id": "a", "name": "A", "stats": [["damage_+%", 5]]}
+    for node in ({"graph_id": True}, {**good, "graph_id": "1"}, {**good, "stats": [["x"]]},
+                 {**good, "stats": [["x", 1.5]]}, {**good, "stats": [[1, 1]]}, {**good, "id": None},
+                 {k: v for k, v in good.items() if k != "stats"}, 5):
+        snap = {"schema": SCHEMA, "nodes": [node]}
+        with pytest.raises(ValueError):
+            load(snap, content_hash(snap))
+    snap = {"schema": SCHEMA, "nodes": [good, dict(good)]}
+    with pytest.raises(ValueError, match="duplicate"):
+        load(snap, content_hash(snap))

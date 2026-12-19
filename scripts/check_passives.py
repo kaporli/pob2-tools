@@ -42,11 +42,23 @@ def coverage(index):
     return nodes, stats, state
 
 
+KEYS = ("name", "kind", "value", "damage_types", "tags_required", "keywords_required")
+# PoB mods that come with a modeled stat line and are deliberately not modeled.
+EXTRA_OK = {
+    "skill_speed_+%": {"WarcrySpeed", "TotemPlacementSpeed"},
+    "base_all_attributes": {"All"},
+    "additional_all_attributes": {"All"},
+    "base_strength_and_dexterity": {"StrDex"},
+    "base_strength_and_intelligence": {"StrInt"},
+    "base_dexterity_and_intelligence": {"DexInt"},
+}
+
+
 def compare(index, pob, flags):
+    """Return (counts, problems, missing-by-prefix, verified (stat, name) pairs, extras)."""
     by_id = {n["id"]: n for n in pob["nodes"]}
-    out = Counter()
-    problems = []
-    missing = Counter()
+    out, missing, verified = Counter(), Counter(), set()
+    problems, extras = [], []
     for graph, node in sorted(index.items()):
         expected = passives.node_modifiers(index, [graph])["rows"]
         if not expected:
@@ -59,22 +71,24 @@ def compare(index, pob, flags):
         if theirs["name"] != node["name"]:
             out["not comparable: node name differs (tree drift)"] += 1
             continue
-        found, refused = [], Counter()
+        found, refused = [], []
         for mod in theirs["mods"]:
             try:
-                found.append(passives.pob_row(mod, flags))
-            except ValueError as exc:
-                refused[mod["name"]] += 1
+                found.append((passives.pob_row(mod, flags), mod))
+            except ValueError:
+                refused.append(mod)
         bad = []
         for row in expected:
-            want = {k: row[k] for k in ("name", "kind", "value", "damage_types", "tags_required")}
-            if want in found:
-                found.remove(want)
+            want = {k: row[k] for k in KEYS}
+            hit = next((f for f in found if f[0] == want), None)
+            if hit:
+                found.remove(hit)
+                verified.add((row["stat"], row["name"]))
                 continue
-            same = [f for f in found if f["name"] == row["name"]]
+            same = [f[0] for f in found if f[0]["name"] == row["name"]]
             if same and any(f["value"] != row["value"] for f in same):
                 bad.append(("drift: value differs", row, same))
-            elif refused[row["name"]]:
+            elif any(m["name"] == row["name"] for m in refused):
                 bad.append(("PoB parse is conditional or unmodeled", row, []))
             elif same:
                 bad.append(("kind or tags differ", row, same))
@@ -89,7 +103,20 @@ def compare(index, pob, flags):
         else:
             out["comparable nodes"] += 1
         out["compared rows"] += len(expected) - len(bad)
-    return out, problems, missing
+        # A leftover PoB mod carrying the value of a modeled line, and of no unmodeled
+        # line on the node, is attributed to the modeled line.
+        other = {v for st, v in node["stats"] if not passives.classify(st) == ""}
+        for mod in [f[1] for f in found] + refused:
+            stats = sorted({r["stat"] for r in expected if r["value"] == mod["value"]})
+            if stats and mod["value"] not in other:
+                ok = any(mod["name"] in EXTRA_OK.get(st, ()) for st in stats)
+                extras.append((graph, stats[0], mod["name"], ok))
+    return out, problems, missing, verified, extras
+
+
+def uncompared(verified):
+    """Modeled (stat, name) templates never matched on a PoB node."""
+    return sorted({(st, t[0]) for st, ts in passives._STATS.items() for t in ts} - verified)
 
 
 def main(argv=None):
@@ -102,6 +129,8 @@ def main(argv=None):
     ap.add_argument("--pob-flags", type=Path, help="pob_flags.json (default: next to --pob)")
     ap.add_argument("--allow-drift", action="store_true",
                     help="do not fail on value or stat drift (client newer than PoB)")
+    ap.add_argument("--allow-uncompared", action="store_true",
+                    help="do not fail when a modeled stat was never compared with PoB")
     ap.add_argument("--top", type=int, default=15)
     ap.add_argument("--show", type=int, default=10, help="mismatch examples to print")
     args = ap.parse_args(argv)
@@ -128,14 +157,26 @@ def main(argv=None):
     flags = json.loads((args.pob_flags or args.pob.with_name("pob_flags.json"))
                        .read_text(encoding="utf-8"))
     print("PoB", pob["pob_version"], "tree", pob["tree_version"])
-    result, problems, missing = compare(index, pob, flags)
+    result, problems, missing, verified, extras = compare(index, pob, flags)
     for key, n in sorted(result.items()):
         print(f"  {key}: {n}")
     print("  missing from PoB tree by node id prefix:", dict(missing.most_common()))
+    skipped = uncompared(verified)
+    print(f"  modeled stat templates compared: {len(verified)}, never compared: {len(skipped)}")
+    for st, name in skipped:
+        print("    never compared", st, name)
+    by_stat = {}
+    for _, stat, name, ok in extras:
+        by_stat.setdefault((stat, name, ok), 0)
+        by_stat[stat, name, ok] += 1
+    print("  PoB extra mods (stat, mod, allowlisted): count")
+    for (stat, name, ok), n in sorted(by_stat.items()):
+        print(f"    {stat} {name} {'allowed' if ok else 'NOT ALLOWED'}: {n}")
     for p in problems[:args.show]:
         print("  mismatch", *p)
     fatal = [p for p in problems if not (args.allow_drift and p[2].startswith("drift:"))]
-    return 1 if fatal else 0
+    bad_extra = any(not e[3] for e in extras)
+    return 1 if fatal or bad_extra or (skipped and not args.allow_uncompared) else 0
 
 
 if __name__ == "__main__":

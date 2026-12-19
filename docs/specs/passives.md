@@ -18,7 +18,7 @@ Values must be exact integers (bool refused). Nothing is wired into `combat/*`.
 
 ## Row shape
 
-`{source, stat, name, kind, value, damage_types, tags_required}`
+`{source, stat, name, kind, value, damage_types, tags_required, keywords_required}`
 
 * `source`: `passive:<graph_id>`. `stat`: client stat id.
 * `name`: PoB modifier name (`Damage`, `FireDamage`, `ElementalDamage`, `CritChance`,
@@ -26,8 +26,11 @@ Values must be exact integers (bool refused). Nothing is wired into `combat/*`.
 * `kind`: `INC`, `MORE` or `BASE`. `value`: the client value, sign kept.
 * `damage_types`: tuple for typed names (`ElementalDamage` is fire, cold, lightning),
   `None` for generic damage and for non-damage names.
-* `tags_required`: sorted skill tags from `Attack, Spell, Hit, Cast, Melee, Area, Projectile`.
-  `Cast` is PoB's cast flag (cast speed), kept apart from `Spell`.
+* `tags_required`: from PoB ModFlag: the hit must have these (`Attack, Spell, Hit, Cast,
+  Melee, Area, Projectile`). `Cast` is PoB's cast flag, kept apart from `Spell`.
+* `keywords_required`: from PoB KeywordFlag: the skill must have these keywords
+  (`Attack, Spell, Hit`). A keyword also covers damage over time, a hit tag does not.
+  `elemental_damage_with_attack_skills_+%` is a keyword row, `attack_damage_+%` a tag row.
 
 ## Stat table
 
@@ -45,8 +48,9 @@ kind, flags and keyword flags with no tags. `check_passives.py` re-verifies this
 
 ## PoB flag translation
 
-PoB ModFlag names `Attack, Spell, Hit, Cast, Melee, Area, Projectile` and KeywordFlag
-names `Attack, Spell, Hit` map to the tag of the same name. Any other set bit
+PoB ModFlag names `Attack, Spell, Hit, Cast, Melee, Area, Projectile` map to
+`tags_required` and KeywordFlag names `Attack, Spell, Hit` to `keywords_required`,
+kept separate. Any other set bit
 (weapon, totem, damage type, dot, composite masks) is refused as
 `unsupported flag <name>` or `unsupported keyword <name>`.
 
@@ -69,8 +73,9 @@ or `unmodeled modifier <name>`.
 `python -m pob2opt.catalog.passives --install $game --tools $tools` prints the
 build and the content hash of a `catalog.passives/1` snapshot (`schema`,
 `sources` as in `catalog.typed_damage`, `nodes` sorted by graph id).
-`load(snapshot, digest)` returns `{graph_id: node}` and refuses a wrong schema or
-hash with `invalid or stale passives snapshot`.
+`load(snapshot, digest)` returns `{graph_id: node}`. It refuses a wrong schema or hash
+with `invalid or stale passives snapshot`, and malformed or duplicate entries (node
+object, int graph id, `[str, int]` stats) with `ValueError`.
 
 ## Parity check
 
@@ -82,7 +87,16 @@ python scripts/check_passives.py --excerpt passives.json --pob pob_nodes_1_0.jso
 For each node with a modeled stat, the rows are compared with PoB's mods (name,
 kind, value, damage types, translated tags). The script prints the build, coverage
 by reason (nodes and stat occurrences), a records digest, and comparable, missing,
-name-differs and mismatched counts. It exits 1 on any mismatch.
+name-differs and mismatched counts. It also checks, and exits 1 on:
+
+* any mismatch;
+* a modeled stat template with no identical PoB match on any node (listed;
+  `--allow-uncompared` waives it). Currently `additional_strength`,
+  `additional_dexterity`, `additional_intelligence`, whose nodes are not in PoB's tree;
+* a PoB mod that carries the value of a modeled stat line (and of no unmodeled line on
+  the node) but has no row, unless allowlisted in `EXTRA_OK`: `WarcrySpeed` and
+  `TotemPlacementSpeed` (`skill_speed_+%`), `All`, `DexInt`, `StrDex`, `StrInt`
+  (attribute aggregates). Attribution by value is a heuristic.
 
 **Parity source.** PoB's 1_0 tree from `2e216b1` (the client is 1.0), parsed with
 PoB 0.23.1's parser: 914 comparable nodes, 1028 rows, 0 mismatched. 396 modeled
@@ -102,3 +116,7 @@ digest `58ce0ea1526ea383b02a4118de27dc0ab66fc82286f1418d5471a2fe94680245`.
 The 396 modeled nodes absent from PoB's 1_0 tree have legacy or class-start ids
 (for example `physical_witch`, `*_class_start`) and three `QuestFlagRewardPassiveTattoo*`
 rows; whether any is placed on the live tree is unconfirmed.
+The three attribute templates never compared on tree nodes (`additional_strength`,
+`additional_dexterity`, `additional_intelligence` as `Str`, `Dex`, `Int` BASE) match
+PoB's parse of the item mods `Strength1`, `Dexterity1` and `Intelligence1`, which use
+the same client stat ids. The audit runs with `--allow-uncompared` for them.
