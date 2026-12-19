@@ -143,6 +143,10 @@ if (stats) {
   select.Stats = ['Id', 'IsLocal', 'IsWeaponLocal', 'Semantic', 'IsVirtual', 'Category', 'IsScalable', 'ContextFlags', 'DotFlag']
   select.VirtualStatContextFlags = ['Id']
   select.PassiveSkillStatCategories = ['Id', 'Name']
+  // Stat ids of support effects (their stat sets), to measure the stat vocabulary against.
+  select.GrantedEffects.push('StatSet', 'AdditionalStatSets')
+  select.GrantedEffectStatSets = ['Id', 'ConstantStats', 'ImplicitStats']
+  select.GrantedEffectStatSetsPerLevel = ['StatSet', 'GemLevel', 'AdditionalStats', 'FloatStats']
 }
 if (process.argv[4] === '--live') {
   select.PassiveSkills.push('Ascendancy')
