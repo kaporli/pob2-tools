@@ -77,7 +77,13 @@ const select = decay ? {
   Mods: ['Id','Level','Domain','GrantedEffectsPerLevel',
          ...Array.from({length:8}, (_, i) => ['Stat'+(i+1),'Stat'+(i+1)+'Value']).flat()]
 }
-if (process.argv[4] === '--mechanics') {
+const timing = process.argv[4] === '--timing'
+if (timing) {
+  select.GrantedEffects.push('CastTime', 'CooldownNotRecoverDuringActive')
+  select.GrantedEffectsPerLevel.push('Cooldown', 'CooldownBypassType', 'CooldownGroup',
+                                     'StoredUses', 'AttackSpeedMultiplier', 'AttackTime')
+}
+if (timing || process.argv[4] === '--mechanics') {
   select.SkillGems.push('BaseItemType', 'CraftingLevel', 'CraftingTypes')
   select.GrantedEffects.push('StatSet', 'AdditionalStatSets')
   select.GrantedEffectStatSets = ['Id', 'ConstantStats', 'ConstantStatsValues']

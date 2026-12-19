@@ -267,7 +267,7 @@ def capture(root):
         adapter.close()
 
 
-def read_tables(root, tools, *, mechanics=False):
+def read_tables(root, tools, *, mechanics=False, timing=False):
     build = installation(root)
     node = tools / "node_modules/node-win-x64/bin/node.exe"
     versions = {"node-win-x64": "22.16.0", "ooz-wasm": "2.0.0",
@@ -276,7 +276,11 @@ def read_tables(root, tools, *, mechanics=False):
         meta = tools / "node_modules" / package / "package.json"
         if not meta.is_file() or json.loads(meta.read_bytes())["version"].removeprefix("v") != version:
             raise ValueError(f"expected {package}@{version} in tools directory")
-    cmd = [node, READER, root, tools] + (["--mechanics"] if mechanics else [])
+    cmd = [node, READER, root, tools]
+    if timing:
+        cmd.append("--timing")
+    elif mechanics:
+        cmd.append("--mechanics")
     result = subprocess.run(cmd, capture_output=True, timeout=300)
     if result.returncode:
         raise ValueError("check Bundles2 and pinned schema: " + result.stderr.decode(errors="replace"))
