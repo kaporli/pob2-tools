@@ -1,0 +1,1321 @@
+{
+ "builds": {
+  "warrior": {
+   "candidates": 1944,
+   "ranked_original_metric": 0,
+   "decided_at_9_10": 0,
+   "in_model_at_9_10": 324,
+   "units": {
+    "outside": 21222,
+    "inside-open": 3078,
+    "applied": 5508,
+    "applied-elsewhere": 648,
+    "judged": 1134,
+    "condition": 1296
+   }
+  },
+  "sorceress": {
+   "candidates": 324,
+   "ranked_original_metric": 0,
+   "decided_at_9_10": 0,
+   "in_model_at_9_10": 54,
+   "units": {
+    "outside": 2511,
+    "inside-open": 513,
+    "applied": 972,
+    "condition": 162,
+    "judged": 459,
+    "applied-elsewhere": 216
+   }
+  }
+ },
+ "buckets": [
+  {
+   "verdict": "outside",
+   "mechanic": "ailments, status and debuffs (Stats.Category Ailments, or ignite, shock, freeze, stun, poison, bleed, pin, slow, armour break)",
+   "rows": {
+    "warrior": 4212,
+    "sorceress": 648
+   },
+   "distinct_stats": {
+    "warrior": 8,
+    "sorceress": 7
+   },
+   "example": "broken_armour_and_sundered_armour_debuff_effect_+%"
+  },
+  {
+   "verdict": "outside",
+   "mechanic": "content, league or build-slot mechanic (heist, chest, rogue, fish, gold, brequel, ritual, jewel socket)",
+   "rows": {
+    "warrior": 3564,
+    "sorceress": 378
+   },
+   "distinct_stats": {
+    "warrior": 7,
+    "sorceress": 4
+   },
+   "example": "map_heist_npc_perks_effect_+%_final"
+  },
+  {
+   "verdict": "outside",
+   "mechanic": "recovery, leech, regeneration, recoup, on-kill or on-block gains (not scored: no recovery over time)",
+   "rows": {
+    "warrior": 3402,
+    "sorceress": 351
+   },
+   "distinct_stats": {
+    "warrior": 5,
+    "sorceress": 4
+   },
+   "example": "base_life_leech_rate_+%"
+  },
+  {
+   "verdict": "outside",
+   "mechanic": "item property: quality, sockets, synthesis (Stats.IsLocal, no hit or defence quantity)",
+   "rows": {
+    "warrior": 1944,
+    "sorceress": 108
+   },
+   "distinct_stats": {
+    "warrior": 4,
+    "sorceress": 1
+   },
+   "example": "jewellery_speed_quality"
+  },
+  {
+   "verdict": "outside",
+   "mechanic": "map, atlas, league or monster content: described only in a content file (not a character stat file)",
+   "rows": {
+    "warrior": 1620,
+    "sorceress": 162
+   },
+   "distinct_stats": {
+    "warrior": 3,
+    "sorceress": 2
+   },
+   "example": "heist_contract_lockdown_timer_+%"
+  },
+  {
+   "verdict": "outside",
+   "mechanic": "minions, companions, allies, totems, traps, mines, banners, extra hits and triggers (Stats.Category or the words)",
+   "rows": {
+    "warrior": 1458,
+    "sorceress": 243
+   },
+   "distinct_stats": {
+    "warrior": 3,
+    "sorceress": 3
+   },
+   "example": "your_mace_slam_aftershock_chance_%"
+  },
+  {
+   "verdict": "outside",
+   "mechanic": "display or art only: no description in any .csd file and the id says dummy, display or art",
+   "rows": {
+    "warrior": 1620
+   },
+   "distinct_stats": {
+    "warrior": 1
+   },
+   "example": "dummy_stat_display_nothing"
+  },
+  {
+   "verdict": "judged",
+   "mechanic": "row scope or weapon class does not match this hit: the model's own verdict",
+   "rows": {
+    "warrior": 1134,
+    "sorceress": 459
+   },
+   "distinct_stats": {
+    "warrior": 2,
+    "sorceress": 4
+   },
+   "example": "base_spell_critical_strike_multiplier_+"
+  },
+  {
+   "verdict": "outside",
+   "mechanic": "skill cost, reservation, efficiency (payment is not scored)",
+   "rows": {
+    "warrior": 972,
+    "sorceress": 378
+   },
+   "distinct_stats": {
+    "warrior": 2,
+    "sorceress": 4
+   },
+   "example": "infilitrator_stolen_kalguuran_skill_no_reservation"
+  },
+  {
+   "verdict": "inside-open",
+   "mechanic": "maximum resistances and defence conversions of the survival model, not implemented",
+   "rows": {
+    "warrior": 972,
+    "sorceress": 270
+   },
+   "distinct_stats": {
+    "warrior": 2,
+    "sorceress": 3
+   },
+   "example": "armour_%_applies_to_fire_cold_lightning_damage"
+  },
+  {
+   "verdict": "inside-open",
+   "mechanic": "Runic Ward: a defence pool the survival model has no pool for",
+   "rows": {
+    "warrior": 972,
+    "sorceress": 162
+   },
+   "distinct_stats": {
+    "warrior": 2,
+    "sorceress": 2
+   },
+   "example": "ward_+_per_armour_and_evasion_rating_on_body_armour"
+  },
+  {
+   "verdict": "outside",
+   "mechanic": "utility with no effect on one hit's damage or the survival model: movement, area, range, duration, cooldown, projectile, light, requirements, swap speed, resources",
+   "rows": {
+    "warrior": 972,
+    "sorceress": 162
+   },
+   "distinct_stats": {
+    "warrior": 2,
+    "sorceress": 2
+   },
+   "example": "weapon_swap_speed_+%"
+  },
+  {
+   "verdict": "outside",
+   "mechanic": "charges: generation, consumption and maximum (no charge economy in a single hit)",
+   "rows": {
+    "warrior": 810,
+    "sorceress": 81
+   },
+   "distinct_stats": {
+    "warrior": 2,
+    "sorceress": 1
+   },
+   "example": "quarterstaff_skills_that_consume_power_charges_count_as_consuming_x_additional_power_charges"
+  },
+  {
+   "verdict": "applied-elsewhere",
+   "mechanic": "local armour, evasion or energy shield: the defences applied it (Stats.IsLocal, gear._LOCAL_ARMOUR)",
+   "rows": {
+    "warrior": 648,
+    "sorceress": 216
+   },
+   "distinct_stats": {
+    "warrior": 1,
+    "sorceress": 2
+   },
+   "example": "local_base_physical_damage_reduction_rating"
+  },
+  {
+   "verdict": "outside",
+   "mechanic": "reflect and damage over time taken (not the declared hit)",
+   "rows": {
+    "warrior": 648
+   },
+   "distinct_stats": {
+    "warrior": 1
+   },
+   "example": "self_chaos_damage_taken_per_minute_per_endurance_charge"
+  },
+  {
+   "verdict": "condition",
+   "mechanic": "a condition the caller must supply (HitRequest.conditions): requires against Hindered Enemies",
+   "rows": {
+    "warrior": 486,
+    "sorceress": 81
+   },
+   "distinct_stats": {
+    "warrior": 1,
+    "sorceress": 1
+   },
+   "example": "damage_+%_vs_hindered_enemies"
+  },
+  {
+   "verdict": "condition",
+   "mechanic": "a condition the caller must supply (HitRequest.conditions): requires while moving",
+   "rows": {
+    "warrior": 486,
+    "sorceress": 81
+   },
+   "distinct_stats": {
+    "warrior": 1,
+    "sorceress": 1
+   },
+   "example": "attack_damage_+%_while_moving"
+  },
+  {
+   "verdict": "inside-open",
+   "mechanic": "attribute choice node (`+5 to any Attribute`): the chosen attribute is a build input the Build does not carry",
+   "rows": {
+    "warrior": 486,
+    "sorceress": 81
+   },
+   "distinct_stats": {
+    "warrior": 1,
+    "sorceress": 1
+   },
+   "example": "display_passive_attribute_text"
+  },
+  {
+   "verdict": "condition",
+   "mechanic": "a condition the caller must supply (HitRequest.conditions): requires while Ignited",
+   "rows": {
+    "warrior": 324
+   },
+   "distinct_stats": {
+    "warrior": 1
+   },
+   "example": "attack_speed_+%_while_ignited"
+  },
+  {
+   "verdict": "inside-open",
+   "mechanic": "penetration, conversion, gain as extra: changes the hit, not implemented",
+   "rows": {
+    "warrior": 324
+   },
+   "distinct_stats": {
+    "warrior": 1
+   },
+   "example": "non_skill_base_all_damage_%_to_gain_as_lightning_with_attacks"
+  },
+  {
+   "verdict": "inside-open",
+   "mechanic": "skill gem level: changes the skill's level row, not implemented",
+   "rows": {
+    "warrior": 324
+   },
+   "distinct_stats": {
+    "warrior": 1
+   },
+   "example": "melee_skill_gem_level_+"
+  }
+ ],
+ "no_description_text_in_the_snapshots": {
+  "described only in content files": {
+   "occurrences": 874,
+   "stat_ids": 383
+  },
+  "in no .csd file": {
+   "occurrences": 446,
+   "stat_ids": 80
+  },
+  "described in a skill, gem or character file": {
+   "occurrences": 54,
+   "stat_ids": 6
+  }
+ },
+ "stats": {
+  "outside: recovery, leech, regeneration, recoup, on-kill or on-block gains (not scored: no recovery over time)": {
+   "base_life_leech_rate_+%": {
+    "rows": {
+     "warrior": 648
+    },
+    "reasons": [
+     "no consumer for LifeLeechSpeed"
+    ],
+    "text": "Leech Life {0}% faster",
+    "category": "Life",
+    "files": [
+     "stat_descriptions.csd"
+    ],
+    "is_local": false
+   },
+   "base_life_leech_from_physical_attack_damage_permyriad": {
+    "rows": {
+     "warrior": 648
+    },
+    "reasons": [
+     "text is not a sentence shape the grammar reads"
+    ],
+    "text": "Leech {0}% of Physical Attack Damage as Life",
+    "category": "Life",
+    "files": [
+     "gem_stat_descriptions.csd",
+     "skill_stat_descriptions.csd",
+     "stat_descriptions.csd"
+    ],
+    "is_local": false
+   },
+   "mana_regeneration_rate_+%": {
+    "rows": {
+     "warrior": 1134,
+     "sorceress": 81
+    },
+    "reasons": [
+     "no consumer for ManaRegen"
+    ],
+    "text": "{0}% increased Mana Regeneration Rate",
+    "category": "Mana",
+    "files": [
+     "stat_descriptions.csd"
+    ],
+    "is_local": false
+   },
+   "base_life_gained_on_enemy_death": {
+    "rows": {
+     "warrior": 486,
+     "sorceress": 81
+    },
+    "reasons": [
+     "variants differ in wording"
+    ],
+    "text": "Gain {0} Life per enemy killed",
+    "category": "Misc",
+    "files": [
+     "stat_descriptions.csd"
+    ],
+    "is_local": false
+   },
+   "life_regeneration_rate_per_minute_%": {
+    "rows": {
+     "warrior": 486,
+     "sorceress": 81
+    },
+    "reasons": [
+     "variants differ in wording"
+    ],
+    "text": "Regenerate {0}% of maximum Life per second",
+    "category": "Life",
+    "files": [
+     "passive_skill_aura_stat_descriptions.csd",
+     "skill_stat_descriptions.csd",
+     "stat_descriptions.csd"
+    ],
+    "is_local": false
+   },
+   "base_life_regeneration_rate_per_minute": {
+    "rows": {
+     "sorceress": 108
+    },
+    "reasons": [
+     "text is not a sentence shape the grammar reads"
+    ],
+    "text": "{0} Life Regeneration per second",
+    "category": "Life",
+    "files": [
+     "skill_stat_descriptions.csd",
+     "stat_descriptions.csd"
+    ],
+    "is_local": false
+   }
+  },
+  "outside: content, league or build-slot mechanic (heist, chest, rogue, fish, gold, brequel, ritual, jewel socket)": {
+   "map_heist_npc_perks_effect_+%_final": {
+    "rows": {
+     "warrior": 648
+    },
+    "reasons": [
+     "requires ..."
+    ],
+    "text": "Rogue Perks are doubled",
+    "category": null,
+    "files": [
+     "stat_descriptions.csd"
+    ],
+    "is_local": false
+   },
+   "display_heist_contract_lockdown_timer_+%": {
+    "rows": {
+     "warrior": 648
+    },
+    "reasons": [
+     "open subject"
+    ],
+    "text": "{0}% increased time before Lockdown",
+    "category": null,
+    "files": [
+     "stat_descriptions.csd"
+    ],
+    "is_local": false
+   },
+   "gold_+%_from_enemies": {
+    "rows": {
+     "warrior": 648
+    },
+    "reasons": [
+     "no consumer for GoldDropped"
+    ],
+    "text": "{0}% increased Quantity of Gold Dropped by Slain Enemies",
+    "category": null,
+    "files": [
+     "stat_descriptions.csd"
+    ],
+    "is_local": false
+   },
+   "fish_rarity_+%": {
+    "rows": {
+     "warrior": 324
+    },
+    "reasons": [
+     "open subject"
+    ],
+    "text": "{0}% increased Rarity of Fish Caught",
+    "category": null,
+    "files": [
+     "stat_descriptions.csd"
+    ],
+    "is_local": false
+   },
+   "chest_drop_reliquary_items": {
+    "rows": {
+     "warrior": 324,
+     "sorceress": 108
+    },
+    "reasons": [
+     "no description text"
+    ],
+    "text": "",
+    "category": null,
+    "files": [],
+    "is_local": false
+   },
+   "brequel_reward_additional_item_chance_%": {
+    "rows": {
+     "warrior": 486,
+     "sorceress": 81
+    },
+    "reasons": [
+     "no consumer for BirthItemChance"
+    ],
+    "text": "{0}% Surpassing chance to Birth an additional Item",
+    "category": "Misc",
+    "files": [
+     "stat_descriptions.csd"
+    ],
+    "is_local": false
+   },
+   "dummy_stat_zarokhs_gift_jewel_slot": {
+    "rows": {
+     "warrior": 486,
+     "sorceress": 81
+    },
+    "reasons": [
+     "open subject"
+    ],
+    "text": "Sinister Jewel Socket",
+    "category": "Misc",
+    "files": [
+     "stat_descriptions.csd"
+    ],
+    "is_local": false
+   },
+   "lineage_support_gem_limit_+": {
+    "rows": {
+     "sorceress": 108
+    },
+    "reasons": [
+     "text is not a sentence shape the grammar reads"
+    ],
+    "text": "You can Socket an additional copy of each Lineage Support Gem, in different Skills",
+    "category": null,
+    "files": [
+     "stat_descriptions.csd"
+    ],
+    "is_local": false
+   }
+  },
+  "inside-open: penetration, conversion, gain as extra: changes the hit, not implemented": {
+   "non_skill_base_all_damage_%_to_gain_as_lightning_with_attacks": {
+    "rows": {
+     "warrior": 324
+    },
+    "reasons": [
+     "no consumer for DamageGainAsLightning"
+    ],
+    "text": "Attacks Gain {0}% of Damage as Extra Lightning Damage",
+    "category": "Damage",
+    "files": [
+     "gem_stat_descriptions.csd",
+     "stat_descriptions.csd"
+    ],
+    "is_local": false
+   }
+  },
+  "outside: minions, companions, allies, totems, traps, mines, banners, extra hits and triggers (Stats.Category or the words)": {
+   "your_mace_slam_aftershock_chance_%": {
+    "rows": {
+     "warrior": 486,
+     "sorceress": 81
+    },
+    "reasons": [
+     "open subject"
+    ],
+    "text": "{0}% Surpassing chance for Mace Slam Skills you use yourself to cause an Aftershock",
+    "category": "Misc",
+    "files": [
+     "stat_descriptions.csd"
+    ],
+    "is_local": false
+   },
+   "keystone_2_companions": {
+    "rows": {
+     "warrior": 486,
+     "sorceress": 81
+    },
+    "reasons": [
+     "open subject"
+    ],
+    "text": "Trusted Kinship",
+    "category": null,
+    "files": [
+     "passive_skill_stat_descriptions.csd",
+     "stat_descriptions.csd"
+    ],
+    "is_local": false
+   },
+   "banner_aura_effect_+%": {
+    "rows": {
+     "warrior": 486,
+     "sorceress": 81
+    },
+    "reasons": [
+     "requires ..."
+    ],
+    "text": "Banner Skills have {0}% increased Aura Magnitudes",
+    "category": "Misc",
+    "files": [
+     "stat_descriptions.csd"
+    ],
+    "is_local": false
+   }
+  },
+  "inside-open: attribute choice node (`+5 to any Attribute`): the chosen attribute is a build input the Build does not carry": {
+   "display_passive_attribute_text": {
+    "rows": {
+     "warrior": 486,
+     "sorceress": 81
+    },
+    "reasons": [
+     "no consumer for AnyAttribute"
+    ],
+    "text": "+5 to any Attribute",
+    "category": "Attributes",
+    "files": [
+     "stat_descriptions.csd"
+    ],
+    "is_local": false
+   }
+  },
+  "outside: reflect and damage over time taken (not the declared hit)": {
+   "self_chaos_damage_taken_per_minute_per_endurance_charge": {
+    "rows": {
+     "warrior": 648
+    },
+    "reasons": [
+     "text is not a sentence shape the grammar reads"
+    ],
+    "text": "Take {0} Chaos damage per second per Endurance Charge",
+    "category": null,
+    "files": [
+     "stat_descriptions.csd"
+    ],
+    "is_local": false
+   }
+  },
+  "outside: map, atlas, league or monster content: described only in a content file (not a character stat file)": {
+   "heist_contract_lockdown_timer_+%": {
+    "rows": {
+     "warrior": 648
+    },
+    "reasons": [
+     "no description text"
+    ],
+    "text": "",
+    "category": null,
+    "files": [
+     "heist_equipment_stat_descriptions.csd"
+    ],
+    "is_local": false
+   },
+   "map_pack_size_+%": {
+    "rows": {
+     "warrior": 486,
+     "sorceress": 81
+    },
+    "reasons": [
+     "no description text"
+    ],
+    "text": "",
+    "category": null,
+    "files": [
+     "atlas_stat_descriptions.csd",
+     "endgame_map_stat_descriptions.csd",
+     "expedition_relic_stat_descriptions.csd",
+     "map_stat_descriptions.csd",
+     "tablet_stat_descriptions.csd"
+    ],
+    "is_local": false
+   },
+   "map_rare_strongboxes_have_+X_maximum_prefixes_mods": {
+    "rows": {
+     "warrior": 486,
+     "sorceress": 81
+    },
+    "reasons": [
+     "no description text"
+    ],
+    "text": "",
+    "category": null,
+    "files": [
+     "atlas_stat_descriptions.csd"
+    ],
+    "is_local": false
+   }
+  },
+  "outside: display or art only: no description in any .csd file and the id says dummy, display or art": {
+   "dummy_stat_display_nothing": {
+    "rows": {
+     "warrior": 1620
+    },
+    "reasons": [
+     "no description text"
+    ],
+    "text": "",
+    "category": "Misc",
+    "files": [],
+    "is_local": false
+   }
+  },
+  "outside: item property: quality, sockets, synthesis (Stats.IsLocal, no hit or defence quantity)": {
+   "jewellery_speed_quality": {
+    "rows": {
+     "warrior": 648
+    },
+    "reasons": [
+     "item-local stat"
+    ],
+    "text": "",
+    "category": null,
+    "files": [],
+    "is_local": true
+   },
+   "local_display_socketed_gems_supported_by_level_x_endurance_charge_on_stun": {
+    "rows": {
+     "warrior": 648
+    },
+    "reasons": [
+     "item-local stat"
+    ],
+    "text": "Socketed Gems are Supported by Level {0} Endurance Charge on Melee Stun",
+    "category": null,
+    "files": [
+     "stat_descriptions.csd"
+    ],
+    "is_local": true
+   },
+   "local_elemental_damage_+%_per_2%_quality": {
+    "rows": {
+     "warrior": 324
+    },
+    "reasons": [
+     "item-local stat"
+    ],
+    "text": "Grants {0}% increased Elemental Damage per 2% Quality",
+    "category": null,
+    "files": [
+     "stat_descriptions.csd"
+    ],
+    "is_local": true
+   },
+   "local_quality_does_not_increase_damage": {
+    "rows": {
+     "warrior": 324
+    },
+    "reasons": [
+     "item-local stat"
+    ],
+    "text": "Quality does not increase Damage",
+    "category": null,
+    "files": [
+     "stat_descriptions.csd"
+    ],
+    "is_local": true
+   },
+   "local_apply_extra_herald_mod_when_synthesised": {
+    "rows": {
+     "sorceress": 108
+    },
+    "reasons": [
+     "item-local stat"
+    ],
+    "text": "When used in the Synthesiser, the new item will have an additional Herald Modifier",
+    "category": null,
+    "files": [
+     "stat_descriptions.csd"
+    ],
+    "is_local": true
+   }
+  },
+  "outside: charges: generation, consumption and maximum (no charge economy in a single hit)": {
+   "quarterstaff_skills_that_consume_power_charges_count_as_consuming_x_additional_power_charges": {
+    "rows": {
+     "warrior": 486,
+     "sorceress": 81
+    },
+    "reasons": [
+     "text is not a sentence shape the grammar reads"
+    ],
+    "text": "Quarterstaff Skills that consume Power Charges count as consuming an additional Power Charge",
+    "category": "Charges",
+    "files": [
+     "stat_descriptions.csd"
+    ],
+    "is_local": false
+   },
+   "max_frenzy_charges": {
+    "rows": {
+     "warrior": 324
+    },
+    "reasons": [
+     "no consumer for FrenzyChargesMax"
+    ],
+    "text": "{0:+d} to Maximum Frenzy Charges",
+    "category": "Charges",
+    "files": [
+     "passive_skill_stat_descriptions.csd",
+     "stat_descriptions.csd"
+    ],
+    "is_local": false
+   }
+  },
+  "outside: ailments, status and debuffs (Stats.Category Ailments, or ignite, shock, freeze, stun, poison, bleed, pin, slow, armour break)": {
+   "broken_armour_and_sundered_armour_debuff_effect_+%": {
+    "rows": {
+     "warrior": 648
+    },
+    "reasons": [
+     "no consumer for BrokenArmourEffect"
+    ],
+    "text": "{0}% increased effect of Fully Broken Armour",
+    "category": "Misc",
+    "files": [
+     "stat_descriptions.csd"
+    ],
+    "is_local": false
+   },
+   "stun_threshold_+": {
+    "rows": {
+     "warrior": 648
+    },
+    "reasons": [
+     "no consumer for StunThreshold"
+    ],
+    "text": "{0:+d} to Stun Threshold",
+    "category": null,
+    "files": [
+     "stat_descriptions.csd"
+    ],
+    "is_local": false
+   },
+   "avoid_all_elemental_status_%": {
+    "rows": {
+     "warrior": 324,
+     "sorceress": 108
+    },
+    "reasons": [
+     "no consumer for AvoidElementalAilmentChance"
+    ],
+    "text": "{0}% chance to Avoid Elemental Ailments",
+    "category": "Other Survivability Stats",
+    "files": [
+     "stat_descriptions.csd"
+    ],
+    "is_local": false
+   },
+   "frozen_monsters_take_increased_damage": {
+    "rows": {
+     "warrior": 648
+    },
+    "reasons": [
+     "negative variant has no negate handler"
+    ],
+    "text": "Enemies Frozen by you take {0}% increased Damage",
+    "category": null,
+    "files": [
+     "skill_stat_descriptions.csd",
+     "stat_descriptions.csd"
+    ],
+    "is_local": false
+   },
+   "base_poison_effect_+%": {
+    "rows": {
+     "warrior": 486,
+     "sorceress": 81
+    },
+    "reasons": [
+     "no consumer for PoisonMagnitude"
+    ],
+    "text": "{0}% increased Magnitude of Poison you inflict",
+    "category": "Damage",
+    "files": [
+     "skill_stat_descriptions.csd",
+     "stat_descriptions.csd"
+    ],
+    "is_local": false
+   },
+   "armour_break_and_sundered_armour_duration_+%": {
+    "rows": {
+     "warrior": 486,
+     "sorceress": 81
+    },
+    "reasons": [
+     "open subject"
+    ],
+    "text": "{0}% increased Armour Break Duration",
+    "category": "Other Offensive Stats",
+    "files": [
+     "stat_descriptions.csd"
+    ],
+    "is_local": false
+   },
+   "projectile_hit_damage_stun_multiplier_+%": {
+    "rows": {
+     "warrior": 486,
+     "sorceress": 81
+    },
+    "reasons": [
+     "open subject"
+    ],
+    "text": "{0}% increased Projectile Stun Buildup",
+    "category": "Misc",
+    "files": [
+     "stat_descriptions.csd"
+    ],
+    "is_local": false
+   },
+   "base_debuff_slow_magnitude_+%": {
+    "rows": {
+     "warrior": 486,
+     "sorceress": 81
+    },
+    "reasons": [
+     "no consumer for SlowMagnitude"
+    ],
+    "text": "Debuffs you inflict have {0}% increased Slow Magnitude",
+    "category": "Other Survivability Stats",
+    "files": [
+     "gem_stat_descriptions.csd",
+     "skill_stat_descriptions.csd",
+     "stat_descriptions.csd"
+    ],
+    "is_local": false
+   },
+   "hit_damage_freeze_multiplier_+%": {
+    "rows": {
+     "sorceress": 108
+    },
+    "reasons": [
+     "no consumer for FreezeBuildup"
+    ],
+    "text": "{0}% increased Freeze Buildup",
+    "category": "Ailments",
+    "files": [
+     "expedition_relic_stat_descriptions.csd",
+     "stat_descriptions.csd"
+    ],
+    "is_local": false
+   },
+   "corrupted_blood_%_max_life_removal_per_minute": {
+    "rows": {
+     "sorceress": 108
+    },
+    "reasons": [
+     "text is not a sentence shape the grammar reads"
+    ],
+    "text": "Remove Corrupted Blood equal to {0}% of your maximum Life per second",
+    "category": "Other Survivability Stats",
+    "files": [
+     "passive_skill_stat_descriptions.csd",
+     "stat_descriptions.csd"
+    ],
+    "is_local": false
+   }
+  },
+  "inside-open: skill gem level: changes the skill's level row, not implemented": {
+   "melee_skill_gem_level_+": {
+    "rows": {
+     "warrior": 324
+    },
+    "reasons": [
+     "no consumer for SkillLevel"
+    ],
+    "text": "{0:+d} to Level of all Melee Skills",
+    "category": null,
+    "files": [
+     "stat_descriptions.csd"
+    ],
+    "is_local": false
+   }
+  },
+  "applied-elsewhere: local armour, evasion or energy shield: the defences applied it (Stats.IsLocal, gear._LOCAL_ARMOUR)": {
+   "local_base_physical_damage_reduction_rating": {
+    "rows": {
+     "warrior": 648
+    },
+    "reasons": [
+     "item-local stat"
+    ],
+    "text": "{0:+d} to Armour",
+    "category": null,
+    "files": [
+     "stat_descriptions.csd"
+    ],
+    "is_local": true
+   },
+   "local_base_evasion_rating": {
+    "rows": {
+     "sorceress": 108
+    },
+    "reasons": [
+     "item-local stat"
+    ],
+    "text": "{0:+d} to Evasion Rating",
+    "category": null,
+    "files": [
+     "stat_descriptions.csd"
+    ],
+    "is_local": true
+   },
+   "local_energy_shield": {
+    "rows": {
+     "sorceress": 108
+    },
+    "reasons": [
+     "item-local stat"
+    ],
+    "text": "{0:+d} to maximum Energy Shield",
+    "category": null,
+    "files": [
+     "stat_descriptions.csd"
+    ],
+    "is_local": true
+   }
+  },
+  "judged: row scope or weapon class does not match this hit: the model's own verdict": {
+   "base_spell_critical_strike_multiplier_+": {
+    "rows": {
+     "warrior": 648
+    },
+    "reasons": [
+     "scope ..."
+    ],
+    "text": "{0}% increased Critical Spell Damage Bonus",
+    "category": "Critical Hits",
+    "files": [
+     "stat_descriptions.csd"
+    ],
+    "is_local": false
+   },
+   "projectile_damage_+%": {
+    "rows": {
+     "warrior": 486
+    },
+    "reasons": [
+     "scope ..."
+    ],
+    "text": "{0}% increased Projectile Damage",
+    "category": "Damage",
+    "files": [
+     "active_skill_gem_stat_descriptions.csd",
+     "gem_stat_descriptions.csd",
+     "stat_descriptions.csd"
+    ],
+    "is_local": false
+   },
+   "attack_speed_+%": {
+    "rows": {
+     "sorceress": 189
+    },
+    "reasons": [
+     "scope ..."
+    ],
+    "text": "{0}% increased Attack Speed",
+    "category": "Skill Speed",
+    "files": [
+     "active_skill_gem_stat_descriptions.csd",
+     "expedition_relic_stat_descriptions.csd",
+     "gem_stat_descriptions.csd",
+     "skill_stat_descriptions.csd",
+     "stat_descriptions.csd"
+    ],
+    "is_local": false
+   },
+   "attack_damage_+%": {
+    "rows": {
+     "sorceress": 81
+    },
+    "reasons": [
+     "scope ..."
+    ],
+    "text": "{0}% increased Attack Damage",
+    "category": "Damage",
+    "files": [
+     "gem_stat_descriptions.csd",
+     "skill_stat_descriptions.csd",
+     "stat_descriptions.csd"
+    ],
+    "is_local": false
+   },
+   "melee_damage_+%": {
+    "rows": {
+     "sorceress": 81
+    },
+    "reasons": [
+     "scope ..."
+    ],
+    "text": "{0}% increased Melee Damage",
+    "category": "Damage",
+    "files": [
+     "active_skill_gem_stat_descriptions.csd",
+     "gem_stat_descriptions.csd",
+     "heist_equipment_stat_descriptions.csd",
+     "stat_descriptions.csd"
+    ],
+    "is_local": false
+   },
+   "attack_critical_strike_chance_+%": {
+    "rows": {
+     "sorceress": 108
+    },
+    "reasons": [
+     "scope ..."
+    ],
+    "text": "{0}% increased Critical Hit Chance for Attacks",
+    "category": "Critical Hits",
+    "files": [
+     "gem_stat_descriptions.csd",
+     "stat_descriptions.csd"
+    ],
+    "is_local": false
+   }
+  },
+  "condition: a condition the caller must supply (HitRequest.conditions): requires while Ignited": {
+   "attack_speed_+%_while_ignited": {
+    "rows": {
+     "warrior": 324
+    },
+    "reasons": [
+     "requires ..."
+    ],
+    "text": "{0}% increased Attack Speed while Ignited",
+    "category": null,
+    "files": [
+     "stat_descriptions.csd"
+    ],
+    "is_local": false
+   }
+  },
+  "outside: utility with no effect on one hit's damage or the survival model: movement, area, range, duration, cooldown, projectile, light, requirements, swap speed, resources": {
+   "weapon_swap_speed_+%": {
+    "rows": {
+     "warrior": 486,
+     "sorceress": 81
+    },
+    "reasons": [
+     "no consumer for WeaponSwapSpeed"
+    ],
+    "text": "{0}% increased Weapon Swap Speed",
+    "category": "Misc",
+    "files": [
+     "stat_descriptions.csd"
+    ],
+    "is_local": false
+   },
+   "attack_area_of_effect_+%": {
+    "rows": {
+     "warrior": 486,
+     "sorceress": 81
+    },
+    "reasons": [
+     "no consumer for AreaOfEffect"
+    ],
+    "text": "{0}% increased Area of Effect for Attacks",
+    "category": "Other Offensive Stats",
+    "files": [
+     "stat_descriptions.csd"
+    ],
+    "is_local": false
+   }
+  },
+  "condition: a condition the caller must supply (HitRequest.conditions): requires while moving": {
+   "attack_damage_+%_while_moving": {
+    "rows": {
+     "warrior": 486,
+     "sorceress": 81
+    },
+    "reasons": [
+     "requires ..."
+    ],
+    "text": "{0}% increased Attack Damage while moving",
+    "category": "Misc",
+    "files": [
+     "stat_descriptions.csd"
+    ],
+    "is_local": false
+   }
+  },
+  "outside: skill cost, reservation, efficiency (payment is not scored)": {
+   "infilitrator_stolen_kalguuran_skill_no_reservation": {
+    "rows": {
+     "warrior": 486,
+     "sorceress": 81
+    },
+    "reasons": [
+     "open subject"
+    ],
+    "text": "\u2022 Chosen Skill has {0}% increased Runic Ward Cost Efficiency and no Reservation",
+    "category": null,
+    "files": [
+     "passive_skill_stat_descriptions.csd",
+     "passive_skill_variant_stat_descriptions.csd"
+    ],
+    "is_local": false
+   },
+   "infilitrator_stolen_kalguuran_skill_ward_cost_efficiency_+%": {
+    "rows": {
+     "warrior": 486,
+     "sorceress": 81
+    },
+    "reasons": [
+     "description covers several stats"
+    ],
+    "text": "\u2022 Chosen Skill has {0}% increased Runic Ward Cost Efficiency and no Reservation",
+    "category": null,
+    "files": [
+     "passive_skill_stat_descriptions.csd",
+     "passive_skill_variant_stat_descriptions.csd"
+    ],
+    "is_local": false
+   },
+   "elemental_weakness_no_reservation": {
+    "rows": {
+     "sorceress": 108
+    },
+    "reasons": [
+     "requires ..."
+    ],
+    "text": "Elemental Weakness has no Reservation if Cast as an Aura",
+    "category": null,
+    "files": [
+     "stat_descriptions.csd"
+    ],
+    "is_local": false
+   },
+   "base_life_cost_efficiency_+%": {
+    "rows": {
+     "sorceress": 108
+    },
+    "reasons": [
+     "open subject"
+    ],
+    "text": "{0}% increased Life Cost Efficiency",
+    "category": "Life",
+    "files": [
+     "stat_descriptions.csd"
+    ],
+    "is_local": false
+   }
+  },
+  "condition: a condition the caller must supply (HitRequest.conditions): requires against Hindered Enemies": {
+   "damage_+%_vs_hindered_enemies": {
+    "rows": {
+     "warrior": 486,
+     "sorceress": 81
+    },
+    "reasons": [
+     "requires ..."
+    ],
+    "text": "{0}% increased Damage with Hits against Hindered Enemies",
+    "category": "Damage",
+    "files": [
+     "stat_descriptions.csd"
+    ],
+    "is_local": false
+   }
+  },
+  "inside-open: Runic Ward: a defence pool the survival model has no pool for": {
+   "ward_+_per_armour_and_evasion_rating_on_body_armour": {
+    "rows": {
+     "warrior": 486,
+     "sorceress": 81
+    },
+    "reasons": [
+     "text is not a sentence shape the grammar reads"
+    ],
+    "text": "\u2022 {0:+d} to maximum Runic Ward per 5 Armour and Evasion on Equipped Body Armour",
+    "category": null,
+    "files": [
+     "passive_skill_stat_descriptions.csd",
+     "passive_skill_variant_stat_descriptions.csd"
+    ],
+    "is_local": false
+   },
+   "ward_+_per_maximum_energy_shield_on_body_armour": {
+    "rows": {
+     "warrior": 486,
+     "sorceress": 81
+    },
+    "reasons": [
+     "text is not a sentence shape the grammar reads"
+    ],
+    "text": "\u2022 {0:+d} to maximum Runic Ward per 5 Energy Shield on Equipped Body Armour",
+    "category": null,
+    "files": [
+     "passive_skill_stat_descriptions.csd",
+     "passive_skill_variant_stat_descriptions.csd"
+    ],
+    "is_local": false
+   }
+  },
+  "inside-open: maximum resistances and defence conversions of the survival model, not implemented": {
+   "armour_%_applies_to_fire_cold_lightning_damage": {
+    "rows": {
+     "warrior": 486,
+     "sorceress": 81
+    },
+    "reasons": [
+     "no consumer for ArmourAppliesToElemental"
+    ],
+    "text": "{0:+d}% of Armour also applies to Elemental Damage",
+    "category": "Defences",
+    "files": [
+     "stat_descriptions.csd"
+    ],
+    "is_local": false
+   },
+   "base_deflection_rating_%_of_evasion_rating": {
+    "rows": {
+     "warrior": 486,
+     "sorceress": 81
+    },
+    "reasons": [
+     "no consumer for DeflectionFromEvasion"
+    ],
+    "text": "Gain Deflection Rating equal to {0}% of Evasion Rating",
+    "category": "Defences",
+    "files": [
+     "stat_descriptions.csd"
+    ],
+    "is_local": false
+   },
+   "override_maximum_damage_resistance_%": {
+    "rows": {
+     "sorceress": 108
+    },
+    "reasons": [
+     "text is not a sentence shape the grammar reads"
+    ],
+    "text": "Your Maximum Resistances are {0}%",
+    "category": null,
+    "files": [
+     "stat_descriptions.csd"
+    ],
+    "is_local": false
+   }
+  }
+ }
+}

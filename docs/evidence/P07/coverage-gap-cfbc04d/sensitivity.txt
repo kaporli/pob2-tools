@@ -1,0 +1,9 @@
+--pool uniform --seed 1 | legal 1944 scored 1944 ranked 0 cov ['0', '1/7', '5/11'] 2
+--pool uniform --seed 2 | legal 1944 scored 1944 ranked 0 cov ['0', '5/19', '3/5'] 3
+--pool uniform --seed 3 | legal 1944 scored 1944 ranked 0 cov ['1/23', '1/6', '5/14'] 2
+--pool uniform --seed 1 --class-name Sorceress --skill ArcPlayer --weapon-class Wand --weapon-optional --trees 16 | legal 1296 scored 1296 ranked 0 cov ['0', '2/13', '3/7'] 2
+--pool uniform --seed 2 --class-name Sorceress --skill ArcPlayer --weapon-class Wand --weapon-optional --trees 16 | legal 1296 scored 1296 ranked 0 cov ['0', '1/12', '2/5'] 2
+--pool uniform --condition "while moving" --condition "against Hindered Enemies" --condition "while Ignited" | legal 1944 scored 1944 ranked 0 cov ['0', '1/5', '6/11'] 3
+--pool uniform --coverage defence-read --condition "while moving" --condition "against Hindered Enemies" --condition "while Ignited" | legal 1944 scored 1944 ranked 0 cov ['0', '1/5', '6/11'] 3
+--pool uniform --class-name Sorceress --skill ArcPlayer --weapon-class Wand --weapon-optional --coverage defence-read --condition "while moving" --condition "against Hindered Enemies" --condition "while Ignited" | legal 324 scored 324 ranked 0 cov ['0', '2/9', '7/17'] 0
+--pool uniform --class-name Sorceress --skill ArcPlayer --weapon-class Wand --weapon-optional --trees 16 | legal 1296 scored 1296 ranked 0 cov ['0', '2/13', '7/10'] 2

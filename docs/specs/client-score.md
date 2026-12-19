@@ -58,6 +58,11 @@ paths.
   counts once, as unapplied;
 * a build with no unit has nothing unread: coverage 1.
 
+Opt-in `coverage="defence-read"` (`ClientScorer(..., coverage=)`, `from_client(..., coverage=)`, rule `client-score/1+defence-read`): a local
+armour, evasion or energy shield stat (`gear._LOCAL_ARMOUR`) that the defences applied is not an unread unit. The hit's scope lists it as
+item-local and refused, the defences apply it, so the pinned rule counts one stat as applied and unread. The default `rows` rule is unchanged (parity
+digest `cdcf7014...`); on the Warrior uniform smoke it moves the maximum from 7/15 to 8/17 and no candidate across the 0.9 line.
+
 All four lists are in the result. The threshold is declared per scorer (`THRESHOLD = 9/10`). A build below it is `scored` but not
 `ranked`, with a reason. `to_candidate` turns it into an unsupported `frontier.Obs`, so `chayula.frontier` excludes it (`Report.excluded`)
 and never ranks it low. `rank()` returns the ranked list (dps descending, then identity), the exclusions and the frontier report;
@@ -111,9 +116,14 @@ Because a v3 support row is a listed row, it is a coverage unit; a v2 support ro
 build with supports is not comparable between the catalogs: in the parity set `lightning_arrow_conc_area` goes from 1.0 to 0.0 (the Area-scoped row of Concentrated Effect is
 `scope: needs Area` on a non-area hit, hit and DPS unchanged). More generally a row the engine judged not to apply to this skill (`scope: needs ...`) counts as unapplied.
 
-A v3 `requires` entry is a stat id word (`vs_immobilised_enemies`), not the game's wording. The engine takes the words with spaces
+A v3 `requires` entry is a stat id word (`vs_immobilised_enemies`), not the game's wording. By default the engine takes the words with spaces
 (`vs immobilised enemies`, `per num unique spells cast in last 8 seconds`; counted when it says `per`) as the condition strings: the caller supplies
-them as they are. Joining them to the description text is open. Of the 22 supports v3 models (the v2 catalog models 13 entries), two carry a `requires`.
+them as they are. Opt-in `from_client(..., supports="v3", support_wording=True)` sets `DamageReplay.support_wording`
+(`hit_supports.game_requires`): the stat's client description gives the condition in the game's words (`against Immobilised enemies`, as the
+description spells it) and the v3 row carries those, so a caller's lexicon conditions match. A stat with no description text, or whose text gives
+another number of conditions than the id, keeps the id words. Of the 22 supports v3 models (the v2 catalog models 13 entries), two carry a
+`requires`: one is mapped, `support_cast_speed_+%_per_num_unique_spells_cast_in_last_8_seconds` has no description text and keeps its id words.
+The supports ceiling is unchanged (245 of 785 reachable, 22 modeled): the matching changes which rows a caller's conditions reach, not which supports are modeled.
 
 ## Parity (PoB 0.26.0, 2e216b1)
 
@@ -131,6 +141,23 @@ chaos / 2.5) is oracle configuration in the script, never engine data. Results a
 `repair.Problem`. A hook there would let it take this evaluator. Mods are drawn by stat locality only (the gear snapshot has no
 spawn tags: a mod for a two-handed weapon can land on a helmet), `slotrules` decides base categories per slot, not mods. The node sets
 are not connected to the class start.
+
+Options for other builds: `--class-name`, `--skill`, `--weapon-class` (a class with no captured base, such as `Wand`, leaves the weapon slot out),
+`--weapon-optional` (a spell needs no weapon), `--condition WORDS` (repeatable: conditions that hold for every build, default none: a model
+choice that is never assumed), `--coverage rows|defence-read`. The defaults reproduce the earlier runs (`scores_digest` unchanged).
+
+## Coverage gap
+
+`scripts/coverage_gap.py` reads the `--dump` of a smoke run, joins every unapplied and unread unit to its stat id and to the client's evidence for it
+(`Stats.IsLocal`, `Stats.Category`, every `Data/StatDescriptions/**/*.csd` file that describes the stat via `scripts/client_csd_files.mjs`, the English text) and
+sorts it with an ordered rule table. Verdicts: `applied-elsewhere`, `judged` (inside the model, the row does not touch this hit), `condition` (inside the model,
+needs `HitRequest.conditions`), `outside` (a named mechanic outside one connected hit and the declared survival), `inside-open` (inside the model, not
+implemented), `unclassified`. Result and the per-stat audit are in `docs/evidence/P07/coverage-gap-cfbc04d/README.md`. The row-count
+metric is untouched; the script adds two reported numbers that do not count toward the threshold: `decided` (applied or judged) and `in-model` (applied,
+judged or condition, over the units that are not outside).
+
+Finding: a vocabulary entry such as `melee attack speed` changes the pinned lexicon scenarios (`lexicon:melee_attack_speed_+%` expects it unapplied, digest
+`5cfb8bdaaf68...`), so lexicon additions need their own versioned rule and were not made.
 
 ## Supports ceiling
 
@@ -152,8 +179,10 @@ Reviewed limits:
 
 * Coverage counts rows, not effect. One refused major "more" stat among nine applied rows still gives 0.9 and passes the threshold, while
   its effect on the damage can be large. Read the `refused` and `unapplied` lists, not only the number.
-* A v3 support `requires` entry is a stat id word (`vs_immobilised_enemies`), never the game's lexicon wording, so a caller's lexicon
-  conditions never match it. The engine matches the id words with spaces, verbatim; joining them to the description text is open.
+* A v3 support `requires` entry is a stat id word (`vs_immobilised_enemies`) unless the scorer is built with `support_wording=True`, which
+  reads the game's wording from the stat description (one of the two stats with a `requires` has none and keeps its id words).
+* The 9/10 threshold on a random pool is out of reach by construction: most stat occurrences of the passive tree and the item mods are outside a
+  single hit (see Coverage gap). Read the buckets, not the ranked count.
 
 Rate: `rate = 1e6 / max(action time, cooldown)`, the cooldown as the timed replay binds it (scaled by recovery, rounded to the 33 ms
 tick for a single use). Stored uses add an opening burst only: recharge is serial, so the sustained rate stays one use per cooldown.

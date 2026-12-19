@@ -716,16 +716,41 @@ def is_v3(entry):
     return isinstance(ms, list) and bool(ms) and all(isinstance(m, dict) and "name" in m for m in ms)
 
 
-def v3_rows(key, entry):
+def game_requires(entries, client):
+    """{stat id: tuple of the game's own condition words} for the v3 support stats that carry a `requires`.
+
+    The v3 entry keeps the stat id words (`vs_immobilised_enemies`). The stat's client description says the same condition in
+    the game's words ("against Immobilised Enemies"), which is what a caller's lexicon conditions hold: this reads them with
+    `client_stats.derive` (`client` is `client_stats.load()` output). A stat whose description does not give as many
+    conditions as the id (after the "for Supported Skills" lead-in) keeps its id words: it is left out of the result."""
+    from . import client_stats
+    out = {}
+    for entry in entries:
+        if not is_v3(entry):
+            continue
+        for m in entry["mods"]:
+            stat = m["stat"]
+            if not m["requires"] or stat in out or stat not in client["text"]:
+                continue
+            derived = client_stats.derive(stat, client["stats"].get(stat), client["text"].get(stat))
+            words = tuple(r for r in derived["requires"] if r != _SUPPORTED)
+            if derived["templates"] and len(words) == len(m["requires"]):
+                out[stat] = words
+    return out
+
+
+def v3_rows(key, entry, wording=None):
     """Modifier rows (the shape of `combat.modifiers` rows, source `support:<effect id>`) of a v3 entry. Damage rows are
     split per type name (Damage, ElementalDamage or <Type>Damage); added damage becomes <Type>Min and <Type>Max BASE rows;
-    `requires` are the id words with spaces (not the game's wording). A row's scope tags and conditions are the character
-    model's to judge (`modifiers.bucket`)."""
+    `requires` are the id words with spaces (not the game's wording) unless `wording` ({stat id: game words}, from
+    `game_requires`) names the stat. A row's scope tags and conditions are the character model's to judge
+    (`modifiers.bucket`)."""
     eid = key[0]
     out = []
     for m in entry["mods"]:
         base = {"source": f"support:{eid}", "stat": m["stat"], "kind": m["kind"], "value": m["value"],
-                "keywords_required": (), "requires": tuple(r.replace("_", " ") for r in m["requires"]),
+                "keywords_required": (), "requires": (tuple(wording[m["stat"]]) if wording and m["stat"] in wording
+                             else tuple(r.replace("_", " ") for r in m["requires"])),
                 "tags_required": tuple(sorted(m["tags"]))}
         types = tuple(m["types"]) if m["types"] else None
         if m["name"] == "Damage":
