@@ -71,7 +71,7 @@ def test_attack_part_with_damage_stats_refused():
     refused(sets(part(2, spell={"fire": [1, 2]}), **ATTACK), 2, "additional damage rules")
 
 
-@pytest.mark.parametrize("status", ["no damage evidence", "invalid damage stats", "no stat level",
+@pytest.mark.parametrize("status", ["no damage evidence", "invalid damage stats", "no stat level", "level list differs",
                                     "unlisted stat level", "unresolved primary level"])
 def test_unusable_part_refused_with_its_status(status):
     args = sets(part(2, status=status, stat_level_row=None, multiplier_bp=None), **ATTACK)
@@ -261,3 +261,10 @@ def test_set_parity_skips_unresolved_and_ambiguous_labels():
     # one PoB label, two client parts with it
     c = compared(lua_sets("Drill"), [prow(2, "Drill", 11000), prow(3, "Drill", 11000)])
     assert (c["comparable"], c["ambiguous"]) == (0, 2)
+
+
+def test_project_parts_level_list_differs():
+    # Set 2 has an extra gem level the primary lacks; PoB pairs rows by position.
+    t = tables()
+    t["GrantedEffectStatSetsPerLevel"].append({**t["GrantedEffectStatSetsPerLevel"][1], "GemLevel": 6})
+    assert parts(t)[0]["status"] == "level list differs"

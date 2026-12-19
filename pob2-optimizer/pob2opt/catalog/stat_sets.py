@@ -6,7 +6,7 @@ from .typed_damage import build
 
 DAMAGE_STATS = frozenset(_STAT)
 STATUSES = ("ok", "no damage evidence", "no stat level", "unlisted stat level",
-            "unresolved primary level", "invalid damage stats")
+            "unresolved primary level", "invalid damage stats", "level list differs")
 
 
 def _bool(v, what):
@@ -43,6 +43,11 @@ def project_parts(tables, levels):
     per_level = _level_rows(_table(tables, "GrantedEffectStatSetsPerLevel"), len(sets), len(stats), len(effects))
     ids = [_s(_get(s, "Id", f"Stats[{i}]"), f"Stats[{i}].Id") for i, s in enumerate(stats)]
     base_rows = {i: (refs, vals) for i, _, refs, vals, _ in per_level.values()}
+    # PoB pairs set rows with primary rows by position, so the level lists must agree.
+    gem_levels = {}
+    for set_row, level in per_level:
+        gem_levels.setdefault(set_row, []).append(level)
+    gem_levels = {k: sorted(v) for k, v in gem_levels.items()}
     parts = []
     for lv in levels:
         if not lv["additional_sets"]:
@@ -65,6 +70,8 @@ def project_parts(tables, levels):
             hit = per_level.get((set_row, lv["level"]))
             if hit is None:
                 entry["status"] = "no stat level"
+            elif gem_levels[set_row] != gem_levels.get(lv["set_row"]):
+                entry["status"] = "level list differs"
             elif lv["effect_row"] not in hit[4]:
                 entry["status"] = "unlisted stat level"
             elif lv["stat_level_row"] is None:

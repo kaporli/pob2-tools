@@ -83,9 +83,19 @@ python scripts/check_stat_sets.py --install $game --tools $tools --cost-hash $co
 python -m pytest -q tests/unit/test_stat_sets.py tests/unit/test_typed_replay.py tests/unit/test_damage_replay.py
 ```
 
-Steam build 27491293: `parts` statuses are ok 6704, no damage evidence 2074,
-invalid damage stats 760, no stat level 273, unresolved primary level 39.
-typed/2 digest `4db011a4c700088a1eb3f1fe9b7f542a7eda6484a06e91e118bb94cfad886d16`.
+Steam build 27491293: `parts` statuses are ok 6702, no damage evidence 2068,
+invalid damage stats 760, no stat level 273, level list differs 47.
+typed/2 digest `29c13dcfbf208eb15029a83e9d5774ba1e196d0894679b0d8762180b7afc4526`.
+Audit records digest `48b27b93a58625b9b4d9d7f4702e8f8a54b9c224b97725023c8e08578da6d718`:
+3235 of 6889 multi-set levels have a modeled part (4664 attack, 1080 spell
+parts). PoB 2e216b1 by label: 4346 comparable, 0 mismatched, 80 ambiguous,
+2276 missing, 3148 unresolved.
+
+A part is refused when its gem level list differs from the primary set's:
+PoB pairs set rows with primary rows by position, the model by gem level, and
+the two agree only when the lists match. Parts whose `IgnoredStats` (PoB
+`RemoveStats`) touch a damage stat are refused. PoB parity covers multipliers
+only, not spell ranges; the audit recomputes ranges from the raw tables.
 
 The audit runs part 1 and every later part of each level with the first bare
 in-class weapon, recomputes the base range from the raw tables (primary and set
