@@ -13,7 +13,7 @@ and refuses typed inputs.
 Reuse the three [timed replay digests](timed-replay.md). Capture the typed
 snapshot and keep its digest with the other inputs. Fetch the PoB comparison
 files from PathOfBuilding-PoE2 `2e216b11fc941eb494bbd5ac59c4d72723766a0d`
-(`src/Data/Skills/act_*.lua`, `src/Data/Bases/{mace,axe,staff,bow,flail,dagger,crossbow}.lua`)
+(`src/Data/Skills/act_*.lua`, `src/Data/Skills/sup_int.lua`, `src/Data/Bases/{mace,axe,staff,bow,flail,dagger,crossbow}.lua`)
 into one directory. The comparison is separate from the client evidence.
 
 ```powershell
