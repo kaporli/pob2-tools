@@ -48,7 +48,11 @@ def test_statuses_and_counts():
     idx = index()
     states = {r[3]: r[4] for r in K.table(idx)}
     assert states["resolute_technique"] == "modeled" and states["keystone_blood_magic"] == "partial"
-    assert states["keystone_eldritch_battery"] == "refused" and states["dummy_display_x"] == "refused"
+    assert states["keystone_eldritch_battery"] == "modeled" and states["keystone_giants_blood"] == "modeled"
+    assert states["dummy_display_x"] == "refused"
+    assert idx["keystone_eldritch_battery"].flags == ("es_to_mana", "mana_cost_doubled")
+    assert idx["keystone_giants_blood"].flags == ("two_handed_in_one_hand", "weapon_requirements_tripled",
+                                                  "strength_life_halved")
     assert idx["resolute_technique"].flags == ("accuracy_doubled", "never_crit")
     assert "keystone_dance_with_death" not in idx  # not on the tree
 
@@ -144,7 +148,18 @@ def test_defence_flags():
     gb = defend(["keystone_giants_blood"], level=60)
     assert gb["Life"] < TD.run(level=60, nodes=(1, 5, 7, 9))["Life"]
     assert ("passive:900", "keystone_iron_reflexes", "FLAG", 1) in ir["applied"]
-    assert ("passive:900", ("keystone_giants_blood",)) in gb["partial"]
+    assert gb["partial"] == [] and ("passive:900", "keystone_giants_blood", "FLAG", 1) in gb["applied"]
+
+
+def test_eldritch_battery_moves_the_energy_shield_base_to_mana():
+    base = TD.run(nodes=(1, 5, 7, 9))
+    eb = defend(["keystone_eldritch_battery"])
+    assert base["EnergyShield"] > 0 and eb["EnergyShield"] == 0
+    assert eb["Mana"] > base["Mana"] and eb["Life"] == base["Life"] and eb["Armour"] == base["Armour"]
+    assert eb["partial"] == [] and ("passive:900", "keystone_eldritch_battery", "FLAG", 1) in eb["applied"]
+    # the rest of the pool is untouched: Blood Magic (no mana) and Chaos Inoculation (life 1) override it
+    assert defend(["keystone_eldritch_battery", "keystone_blood_magic"])["Mana"] == 0
+    assert defend(["keystone_eldritch_battery", "keystone_chaos_inoculation"])["Life"] == 1
 
 
 def test_unmodeled_keystone_changes_nothing():
@@ -206,3 +221,23 @@ def test_a_flag_from_an_item_or_a_jewel_row_acts_like_a_node_flag(source):
     assert got["Evasion"] == 0 and (source, "keystone_iron_reflexes", "FLAG", 1) in got["applied"]
     e = K.read(index(), [row("resolute_technique", source)])
     assert e.applied(K.HIT_FLAGS) == [(source, "resolute_technique", "FLAG", 1)]
+
+
+def test_the_cost_keystone_counts_for_a_hit_that_pays_mana():
+    class Engine(DamageReplay):
+        def __init__(self, ks):
+            self._keystones = ks
+    idx = index()
+    e = Engine(idx)
+    ks = K.read(idx, [row("keystone_eldritch_battery")])
+    reason = "keystone keystone_eldritch_battery: defences only"
+    left = ("passive:1", "keystone_eldritch_battery", "FLAG", 1, reason)
+    other = ("passive:2", "damage", "INC", 10, "not used by the hit")
+    mult, applied, unapplied = e._cost_keystone(ks, [], [left, other], True)
+    assert mult == 2 and applied == (("passive:1", "keystone_eldritch_battery", "FLAG", 1),) and unapplied == (other,)
+    assert e._rule_with_keystones("typed-hit/6", [Hits(*applied)]) == "typed-hit/6+9"
+    # a skill with no mana cost, no keystone, and a keystone without the flag leave the hit as it was
+    assert e._cost_keystone(ks, [], [left], False) == (1, (), (left,))
+    assert e._cost_keystone(None, [], [left], True) == (1, (), (left,))
+    ir = K.read(idx, [row("keystone_iron_reflexes")])
+    assert e._cost_keystone(ir, [], [left], True) == (1, (), (left,))

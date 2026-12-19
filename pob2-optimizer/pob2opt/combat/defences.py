@@ -137,7 +137,7 @@ def defences(index, class_name, level, nodes, items, passives, gear, resistance_
     "enabled" lists the rows a condition enabled: (source, name, kind, value, requires).
     jewels, jewel_index: jewels in allocated sockets and their catalog.jewels index (#247); their rows count like item rows.
     keystone_index (#258): a catalog.keystones index. The keystone flags of the nodes, items and jewels then change the pools
-    (Chaos Inoculation, Iron Reflexes, Blood Magic, Embrace the Night, Giant's Blood) and the result gains "keystones":
+    (Chaos Inoculation, Iron Reflexes, Blood Magic, Embrace the Night, Giant's Blood, Eldritch Battery) and the result gains "keystones":
     {"flags": [...], "immune": [...]}. Without it nothing changes and the key is absent.
     round3 (opt-in, `combat.round3`): attribute choices (`choices`: ((graph id, attribute), ...)), maximum resistance overrides and
     the share of armour that applies to elemental damage (result key "armour_elemental", percent) are read. Without it nothing changes.
@@ -209,8 +209,14 @@ def defences(index, class_name, level, nodes, items, passives, gear, resistance_
     # constant. Checked by the oracle: oracle.txt rows */keystone_giants_blood (Life 699 to 684 on mace_strike_phys_pct).
     per_strength = k["life_per_strength"] / 2 if "strength_life_halved" in flags else k["life_per_strength"]
     life = _pool(s, ("Life",), row["base_life"] + c.life_per_level * level + per_strength * attrs["Str"], 0, 1, mores=mo)
-    mana = _pool(s, ("Mana",), row["base_mana"] + c.mana_per_level * level
-                 + k["mana_per_intelligence"] * attrs["Int"], 0, 1, mores=mo)
+    mana_base = row["base_mana"] + c.mana_per_level * level + k["mana_per_intelligence"] * attrs["Int"]
+    if "es_to_mana" in flags:
+        # Eldritch Battery (engine model choice): the client text says 100% of maximum Energy Shield converts to maximum Mana.
+        # The energy shield base (each worn slot's value and the flat rows) joins the mana base before the mana modifiers, so
+        # mana increases and more rows scale it, and energy shield increases and more rows do not carry over; the text does
+        # not settle that order. Checked by the oracle: oracle.txt rows */keystone_eldritch_battery (Mana 336 to 347).
+        mana_base += sum(slot_values["EnergyShield"]) + s.get(("EnergyShield", "BASE"), 0)
+    mana = _pool(s, ("Mana",), mana_base, 0, 1, mores=mo)
     spirit = _pool(s, ("Spirit",), 0, 0, 1, mores=mo)
     # 1378-1457: BASE of Armour and ArmourAndEvasion, INC of the same names (Defences is not a modeled name).
     if "evasion_to_armour" in flags:
@@ -225,7 +231,7 @@ def defences(index, class_name, level, nodes, items, passives, gear, resistance_
     else:
         armour_total = _pool(s, ("Armour", "ArmourAndEvasion"), 0, 0, 0, slot_values["Armour"], mo)
         evasion = _pool(s, ("Evasion", "ArmourAndEvasion"), c.base_evasion_rating, 0, 0, slot_values["Evasion"], mo)
-    shield = _pool(s, ("EnergyShield",), 0, 0, 0, slot_values["EnergyShield"], mo)
+    shield = 0 if "es_to_mana" in flags else _pool(s, ("EnergyShield",), 0, 0, 0, slot_values["EnergyShield"], mo)
     res = {}
     for name in RESISTS:
         elemental = name in ELEMENTS

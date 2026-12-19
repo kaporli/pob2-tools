@@ -436,10 +436,21 @@ class DamageReplay:
         """+9 (#258) when a keystone flag changed a hit: the hit's applied rows then hold a keystone FLAG row (rows no hit flag
         changes are listed as unapplied). The marker composes with the run's rule, so typed-hit/7 (conditions) survives."""
         if self._keystones is not None and any(
-                kind == "FLAG" and name in self._keystones and set(self._keystones[name].flags) & keystones_catalog.HIT_FLAGS
+                kind == "FLAG" and name in self._keystones
+                and set(self._keystones[name].flags) & (keystones_catalog.HIT_FLAGS | keystones_catalog.COST_FLAGS)
                 for h in hits for _, name, kind, _ in (h.breakdown.applied if h.breakdown else ())):
             return rule + "+9"
         return rule
+
+    def _cost_keystone(self, ks, applied, unapplied, pays):
+        """(cost multiplier, applied rows, unapplied rows) of a hit (#276). Eldritch Battery doubles the Mana cost: its row counts
+        for a hit whose skill level pays mana (and leaves the hit's unapplied list), else it stays unapplied as before."""
+        if ks is None or "mana_cost_doubled" not in ks.flags or not pays:
+            return 1, tuple(applied), tuple(unapplied)
+        cost = keystones_catalog.COST_FLAGS
+        return 2, tuple(applied) + tuple(ks.applied(cost)), tuple(
+            u for u in unapplied if not (u[1] in self._keystones and u[4].startswith("keystone ")
+                                         and set(self._keystones[u[1]].flags) & cost))
 
     @staticmethod
     def _keystone_conversion(ks, own, tags):
@@ -497,6 +508,7 @@ class DamageReplay:
         if req.choices and not self._round3:
             raise ValueError("attribute choices need an engine built with round3")
         char = block = mods = ks = r3 = None
+        cost_mult = 1
         conv_mods = []
         scope = None
         if self._v4:
@@ -609,8 +621,10 @@ class DamageReplay:
                 skipped = [] if local or block is None else [
                     (s, "local weapon block", "LOCAL", 0, "spell hit does not use the weapon")
                     for s in block["sources"]]
+                cost_mult, applied, unapplied = self._cost_keystone(
+                    ks, mods.applied, mods.unapplied + skipped, self._timed.pays_mana(req.skill, req.level))
                 character = dict(
-                    applied=tuple(mods.applied), unapplied=tuple(mods.unapplied + skipped),
+                    applied=applied, unapplied=tuple(unapplied),
                     refused=tuple(char.refused), partial=tuple(char.partial),
                     local=(("slot", block["slot"]), ("sources", tuple(block["sources"])),
                            ("ranges", tuple(sorted(raw.items()))), ("attack_time_us", weapon_us),
@@ -679,7 +693,7 @@ class DamageReplay:
                 raise ValueError("speed must stay a positive whole percent")
             speed = speed * factor // 100
         timed = TimedRequest(action, req.level, "attack" if attack else "cast", weapon_us,
-                             speed, req.recovery_pct, req.drain_during_action)
+                             speed, req.recovery_pct, req.drain_during_action, cost_mult)
         return timed, hit
 
     def _releveled(self, req):
