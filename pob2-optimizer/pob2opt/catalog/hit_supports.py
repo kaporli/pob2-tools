@@ -183,7 +183,19 @@ _REASONS = (
     ("conditional or scaled damage", r"damage|hit"),
 )
 _BASIC = (("weapons", "weapon restriction"),
-          ("sets", "additional stat sets"), ("cost_types", "cost types"), ("implicit", "implicit stats"))
+          ("sets", "additional stat sets"), ("cost_types", "cost types"))
+# Implicit flags that cannot change one hit's damage. Each only removes a side effect the replay
+# does not model, or changes geometry. Anything else (triggers, totems, no_cost, sealed, curse
+# zones, spectral arrows) changes how or whether the skill hits and stays refused.
+_IMPLICIT_NEUTRAL = frozenset({
+    "cannot_inflict_elemental_ailments",  # no elemental ailment application
+    "never_ignite", "never_freeze", "cannot_cause_bleeding",  # same, one ailment each
+    "wall_is_created_in_a_circle_instead",  # wall shape
+    "cannot_break_armour",  # removes armour break, which the replay never applies
+    "cannot_consume_power_frenzy_endurance_charges",  # removes charge consumption, not modeled
+})
+# Applied flag: the supported skill cannot crit. typed-hit/3 forces crit chance to 0.
+_IMPLICIT_APPLIED = frozenset({"global_cannot_crit"})
 
 
 # Ailment and damage-over-time stats change what a hit applies, not the hit itself.
@@ -249,6 +261,8 @@ def _matches(allowed, excluded, tags, ctx):
 def classify(rec):
     """Return ({level: mods}, neutral ids, ignored ids) for a modeled support, else (None, reasons, [])."""
     reasons = [label for key, label in _BASIC if rec[key]]
+    if any(i not in _IMPLICIT_NEUTRAL and i not in _IMPLICIT_APPLIED for i in rec["implicit"]):
+        reasons.append("implicit stats")
     if any(not _marker(t) for t in rec["added"]):
         reasons.append("added skill types")
     try:
@@ -318,7 +332,8 @@ def _record(tables, er):
         "weapons": _list(_field(row, "SupportWeaponRestrictions", ctx), ctx),
         "sets": _list(_field(row, "AdditionalStatSets", ctx), ctx),
         "cost_types": _list(_field(row, "CostTypes", ctx), ctx),
-        "implicit": _list(_field(srow, "ImplicitStats", sctx), sctx + ".ImplicitStats"),
+        "implicit": [_str(_field(_row(stats, _idx(r, len(stats), sctx + ".ImplicitStats"), "Stats"), "Id", "Stats"),
+                          "Stats.Id") for r in _list(_field(srow, "ImplicitStats", sctx), sctx + ".ImplicitStats")],
         "constants": _pairs(stats, _field(srow, "ConstantStats", sctx), _field(srow, "ConstantStatsValues", sctx), sctx),
         "levels": [],
     }
@@ -400,6 +415,7 @@ def _project_v2(tables: dict) -> list:
                 "stat_level_row": lv["stat_level_row"],
                 "required": sorted({t for m in ms for t in _STATS[m["stat"]][2]}),
                 "allowed": rec["allowed"], "excluded": rec["excluded"], "added": rec["added"], "mods": ms, "neutral": neutral, "ignored": ignored,
+                "implicit": sorted(rec["implicit"]), "cannot_crit": "global_cannot_crit" in rec["implicit"],
             })
     return sorted(out, key=lambda d: (d["effect_id"], d["level"]))
 

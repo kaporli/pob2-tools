@@ -123,6 +123,8 @@ if (sets) {
 if (typed3) {
   // Superset of --sets: base critical chance columns of each stat level row.
   select.GrantedEffectStatSetsPerLevel.push('SpellCritChance', 'AttackCritChance')
+  // The v2 support catalog reads the implicit stats of support stat sets.
+  select.GrantedEffectStatSets.push('ImplicitStats')
 }
 if (process.argv[4] === '--live') {
   select.PassiveSkills.push('Ascendancy')

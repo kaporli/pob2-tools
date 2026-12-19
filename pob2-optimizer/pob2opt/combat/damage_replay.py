@@ -198,7 +198,7 @@ class DamageReplay:
         if self._sets:
             self._parts = self._load_parts(damage.get("parts"))
         if self._crit:
-            if damage.get("supports_catalog") != "v1":
+            if damage.get("supports_catalog") not in ("v1", "v2"):
                 raise ValueError("unknown support catalog")
             self._crits = self._load_crit(damage.get("crit"))
         if self._typed:
@@ -353,8 +353,8 @@ class DamageReplay:
             low = sum(x for x, _ in ranges.values())
             high = sum(y for _, y in ranges.values())
             before = int(sum(dict(details.before).values()))
-            # Positivity is judged on the base hit, before hit chance and crit.
-            base = int(sum((lo + hi) / 2 for _, lo, hi in details.ranges))
+            # Positivity is judged on the unscaled base range, before supports, hit chance and crit.
+            base = high > 0
             amount = int(sum(dict(details.after).values()))
         else:
             if req.supports != () or req.followups != () or req.enemy != Enemy():

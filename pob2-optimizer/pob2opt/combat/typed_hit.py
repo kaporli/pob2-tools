@@ -1,5 +1,5 @@
 """Scenario-only typed connected hits. Contact counts and explosion inputs are explicit."""
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from fractions import Fraction
 
 from ..catalog.hit_supports import scale
@@ -61,8 +61,18 @@ def resolve_hit(req, ranges, tags, supports, meta, implicit_rows, crit=None):
     if meta["prohibited"] and req.supports:
         raise ValueError("active effect cannot be supported")
     scaled = scale(ranges, tags, req.supports, supports)
-    trace = tuple((eid, level, supports[eid, level]["stat_id"], supports[eid, level]["percent"])
-                  for eid, level in req.supports)
+    trace = []
+    for eid, level in req.supports:
+        entry = supports[eid, level]
+        if "mods" in entry:  # v2 entry: one row per applied mod
+            trace += [(eid, level, m["stat"], m["kind"], m["value"]) for m in entry["mods"]]
+            if entry.get("cannot_crit"):
+                trace.append((eid, level, "global_cannot_crit", "FLAG", 1))
+                if crit is not None:
+                    crit = replace(crit, base_crit_pct=Fraction(0))
+        else:
+            trace.append((eid, level, entry["stat_id"], entry["percent"]))
+    trace = tuple(trace)
     before = {name: (lo + hi) / 20000 for name, (lo, hi) in scaled.items()}
     after = mitigate(before, req.enemy)
     effective = Fraction(0)

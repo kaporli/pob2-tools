@@ -2,10 +2,11 @@
 from ..chayula.client import read_tables
 from ..domain.identity import content_hash
 from .damage_levels import _get, _table
+from .hit_supports import project_supports
 from .stat_sets import project_parts
 from .typed_damage import build
 
-SUPPORTS_CATALOG = "v1"  # placeholder: the lead wires a wider support list later
+SUPPORTS_CATALOG = "v2"
 
 
 def _raw(row, key, what, signed=False):
@@ -60,6 +61,7 @@ def capture(install, tools):
     inputs = read_tables(install, tools, typed3=True)
     data = build(inputs, "catalog.typed_damage/3")
     tables = inputs[-1]["tables"]
+    data["supports"] = project_supports(tables, catalog=SUPPORTS_CATALOG)
     data["parts"] = project_parts(tables, data["levels"])
     data["crit"] = project_crit(tables, data["levels"], data["parts"])
     data["supports_catalog"] = SUPPORTS_CATALOG

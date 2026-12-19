@@ -8,6 +8,7 @@ import pytest
 from pob2opt.catalog.typed_v3 import project_crit
 from pob2opt.combat.damage_replay import DamageReplay, HitRequest, hit_chance
 from pob2opt.combat.mitigation import Enemy
+from pob2opt.combat.typed_hit import FollowUp
 from pob2opt.domain.identity import content_hash
 from damage_fixtures import go, part, sets
 
@@ -24,7 +25,7 @@ def v3(*parts, attack=False, crit=None, extra=None, mut=None, **level):
     """typed_damage/3 snapshot. crit holds the part 1 row, extra the rows of later parts."""
     def conv(d):
         d["schema"] = "catalog.typed_damage/3"
-        d["supports_catalog"] = "v1"
+        d["supports_catalog"] = "v2"
         d["crit"] = [crit or crit_row(attack=0, spell=0)] + list(extra or [])
         if mut:
             mut(d)
@@ -202,11 +203,85 @@ def test_stale_hash_and_bad_rows_refused():
     dmg["crit"][0]["crit_raw"] = 1
     with pytest.raises(ValueError):
         DamageReplay(*rest, dmg, content_hash(v3(attack=True)[-2]))
-    for mut in (lambda d: d.update(supports_catalog="v2"), lambda d: d.update(crit=[]),
+    for mut in (lambda d: d.update(supports_catalog="v3"), lambda d: d.update(crit=[]),
                 lambda d: d["crit"][0].update(crit_raw=True), lambda d: d["crit"][0].update(crit_raw=-1)):
         *rest, dmg, _ = v3(attack=True, mut=mut)
         with pytest.raises(ValueError):
             DamageReplay(*rest, dmg, content_hash(dmg))
+
+
+def support(eid, *mods, allowed=(), excluded=(), level=1):
+    need = {"support_melee_physical_damage_+%_final": ["Melee"]}
+    required = sorted({t for stat, _, _ in mods for t in need.get(stat, [])})
+    return {"effect_id": eid, "level": level, "effect_row": 1, "level_row": 1, "stat_level_row": 1,
+            "required": required, "allowed": list(allowed), "excluded": list(excluded), "added": [],
+            "mods": [{"stat": st, "kind": k, "value": v} for st, k, v in mods], "neutral": [], "ignored": []}
+
+
+FOCUS = support("SupA", ("support_gem_elemental_damage_+%_final", "MORE", 30))
+INC = support("SupB", ("damage_+%", "INC", 40), ("support_auto_shotgun_damage_+%_final", "MORE", -10))
+
+
+def with_supports(*entries, **kw):
+    return v3(spell={"fire": [10, 20]}, mut=lambda d: d.update(supports=list(entries)), **kw)
+
+
+def hit_with(args, *keys, **kw):
+    out = go(args, None, [HitRequest(0, "fire", 1, "t", supports=keys, **kw)])
+    return out
+
+
+def test_v2_supports_apply_inc_once_and_each_more_and_trace_every_mod():
+    args = with_supports(FOCUS, INC)
+    out = hit_with(args, ("SupA", 1), ("SupB", 1))
+    assert out.status == "modeled", out.gaps
+    b = out.hits[0].breakdown
+    assert dict(b.after)["fire"] == 15 * F(140, 100) * F(130, 100) * F(90, 100)
+    assert b.modifiers == (("SupA", 1, "support_gem_elemental_damage_+%_final", "MORE", 30),
+                           ("SupB", 1, "damage_+%", "INC", 40),
+                           ("SupB", 1, "support_auto_shotgun_damage_+%_final", "MORE", -10))
+    single = hit_with(args, ("SupA", 1)).hits[0].breakdown
+    assert dict(single.after)["fire"] == 15 * F(130, 100) and len(single.modifiers) == 1
+
+
+@pytest.mark.parametrize("entry,reason", [
+    (support("SupA", ("support_gem_elemental_damage_+%_final", "MORE", 30), allowed=("Attack",)), "does not support"),
+    (support("SupA", ("support_gem_elemental_damage_+%_final", "MORE", 30), excluded=("Spell",)), "does not support"),
+    (support("SupA", ("support_melee_physical_damage_+%_final", "MORE", 30), allowed=("Spell",)), "requires"),
+])
+def test_v2_eligibility_uses_active_skill_types(entry, reason):
+    out = hit_with(with_supports(entry), ("SupA", 1))
+    assert out.status == "unsupported" and reason in out.gaps[0]
+    ok = support("SupA", ("support_gem_elemental_damage_+%_final", "MORE", 30), allowed=("Spell",), excluded=("Attack",))
+    assert hit_with(with_supports(ok), ("SupA", 1)).status == "modeled"
+
+
+def test_v2_supports_scale_primary_and_contacts_but_not_explosions():
+    plan = (FollowUp("contact", "t"), FollowUp("on_hit", "t", source="other", damage_type="fire", amount=10))
+    out = hit_with(with_supports(FOCUS), ("SupA", 1), followups=plan)
+    assert out.status == "modeled", out.gaps
+    contact, boom = out.hits[0].breakdown.secondary
+    assert out.hits[0].damage == 19 and contact.damage == 19  # 15 x 1.3 floored
+    assert (boom.damage, boom.before_mitigation, boom.source) == (10, 10, "other")
+
+
+def test_cannot_crit_support_zeroes_crit_and_is_traced():
+    quiet = {**support("SupC", ("support_gem_elemental_damage_+%_final", "MORE", 30)), "cannot_crit": True,
+             "implicit": ["global_cannot_crit"]}
+    args = with_supports(quiet, FOCUS, crit=crit_row(attack=900, spell=900, crit=900))
+    plain = hit_with(args, ("SupA", 1)).hits[0].breakdown
+    assert plain.base_crit_pct == 9
+    b = hit_with(args, ("SupC", 1)).hits[0].breakdown
+    assert (b.base_crit_pct, b.crit_pct) == (0, 0)
+    assert dict(b.after)["fire"] == 15 * F(130, 100)
+    assert b.modifiers[-1] == ("SupC", 1, "global_cannot_crit", "FLAG", 1)
+    both = hit_with(args, ("SupA", 1), ("SupC", 1)).hits[0].breakdown
+    assert both.crit_pct == 0
+
+
+def test_v2_catalog_accepted_with_v2_entries_and_unselected_supports_are_inert():
+    args = with_supports(FOCUS)
+    assert go(args, None, [HitRequest(0, "fire", 1, "t")]).hits[0].damage == 15
 
 
 def raw_tables(base=0, spell=0, set_spell=0, set_attack=0):
@@ -334,3 +409,49 @@ def test_low_hit_chance_keeps_a_valid_hit():
     assert tiny.status == "modeled" and tiny.hits[0].damage == 0
     empty = v3(spell={})
     assert run(empty).status == "unsupported"
+
+
+def test_audit_support_eligibility_and_scaling_are_independent_of_the_catalog():
+    from check_typed_v3 import eligible, invalid, scale_means, support_sets
+    e = support("A", ("support_gem_elemental_damage_+%_final", "MORE", 30), allowed=("Hit", "Spell", "AND"), excluded=("Minion",))
+    assert eligible(e, {"Hit", "Spell"}) and not eligible(e, {"Hit"}) and not eligible(e, {"Hit", "Spell", "Minion"})
+    assert eligible({**e, "allowed": [], "excluded": []}, {"Attack"})
+    assert not eligible(support("B", ("support_melee_physical_damage_+%_final", "MORE", 10)), {"Attack"})
+    means = {"physical": F(10), "fire": F(10)}
+    out = scale_means(means, [{"stat": "damage_+%", "kind": "INC", "value": 40},
+                              {"stat": "support_gem_elemental_damage_+%_final", "kind": "MORE", "value": 30},
+                              {"stat": "support_x_damage_+%_final", "kind": "MORE", "value": -10}])
+    assert out == {"physical": 10 * F(140, 100) * F(90, 100), "fire": 10 * F(140, 100) * F(130, 100) * F(90, 100)}
+    assert invalid([{"kind": "MORE", "value": -100}]) and not invalid([{"kind": "MORE", "value": -50}])
+    a, b = support("A"), support("B")
+    assert support_sets([a, b], set()) == [(a,), (b,), (a, b)]
+    clash = ({**a, "added": ["Cold"]}, {**b, "allowed": ["Cold"]})
+    assert support_sets(list(clash), {"Cold"}) == [(clash[0],), (clash[1],)]
+
+
+SUP_LUA = """	statSets = {
+		[1] = {
+			constantStats = {
+				{ "support_gem_elemental_damage_+%_final", 30 },
+			},
+			stats = {
+				"damage_+%",
+			},
+			levels = {
+				[1] = { 40, actorLevel = 1, },
+			},
+		},
+	}
+"""
+
+
+def test_support_parity_reads_constants_and_level_values_from_each_support_file():
+    from compare_typed_exports import SUPPORT_FILES, _counts, _supports
+    assert set(SUPPORT_FILES) == {"sup_int", "sup_str", "sup_dex"}
+    texts = {"sup_int": {}, "sup_str": {}, "sup_dex": {("skills", "SupA"): [SUP_LUA]}}
+    ok = support("SupA", ("support_gem_elemental_damage_+%_final", "MORE", 30), ("damage_+%", "INC", 40))
+    bad = support("SupA", ("support_gem_elemental_damage_+%_final", "MORE", 31))
+    gone = support("SupA", ("support_gem_elemental_damage_+%_final", "MORE", 30), ("damage_+%", "INC", 40), level=2)
+    out = {"supports": _counts()}
+    _supports(texts, [ok, bad, gone, support("Other")], out)
+    assert out["supports"] == {"comparable": 2, "missing": 2, "ambiguous": 0, "mismatched": 1}

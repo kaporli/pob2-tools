@@ -11,7 +11,7 @@ from fractions import Fraction
 from pathlib import Path
 
 from check_stat_sets import level_index, raw_rows
-from compare_typed_exports import SKILL_FILES, _M, _blocks, _counts, _int, _read, _set_bodies, _str, set_labels
+from compare_typed_exports import SKILL_FILES, SUPPORT_FILES, _M, _supports, _blocks, _counts, _int, _read, _set_bodies, _str, set_labels
 from pob2opt.catalog import action_profiles, skill_costs, skill_timing, typed_v3
 from pob2opt.catalog.implicits import weapon_ranges
 from pob2opt.chayula.client import read_tables
@@ -38,6 +38,65 @@ def raw_crit(tables, rows, part):
     return None
 
 
+_ELEM = ("fire", "cold", "lightning")
+# Damage types of each modeled support stat (PoB statMap). Unlisted stats apply to every type.
+STAT_TYPES = {
+    "support_gem_elemental_damage_+%_final": _ELEM,
+    "support_steel_infusion_elemental_damage_+%_final": _ELEM,
+    "support_attack_skills_elemental_damage_+%_final": _ELEM,
+    "support_melee_physical_damage_+%_final": ("physical",),
+    "support_cold_and_fire_damage_+%_final": ("cold", "fire"),
+    "support_cold_and_lightning_damage_+%_final": ("cold", "lightning"),
+    "support_fire_and_lightning_damage_+%_final": ("fire", "lightning"),
+}
+
+
+def postfix(tokens):
+    """Operand nodes of a postfix skill type list. Leftover operands are OR'd."""
+    stack = []
+    for tok in tokens:
+        if tok == "NOT":
+            stack.append(("NOT", stack.pop()))
+        elif tok in ("AND", "OR"):
+            b, a = stack.pop(), stack.pop()
+            stack.append((tok, a, b))
+        else:
+            stack.append(("T", tok))
+    return stack
+
+
+def holds(node, tags):
+    if node[0] == "T":
+        return node[1] in tags
+    if node[0] == "NOT":
+        return not holds(node[1], tags)
+    return (all if node[0] == "AND" else any)(holds(n, tags) for n in node[1:])
+
+
+def eligible(entry, tags):
+    """Allowed (empty means any) and not excluded by skill types, and every required tag present."""
+    allowed, excluded = postfix(entry["allowed"]), postfix(entry["excluded"])
+    return ((not allowed or any(holds(n, tags) for n in allowed)) and not any(holds(n, tags) for n in excluded)
+            and set(entry["required"]) <= set(tags))
+
+
+def filter_names(entry):
+    return {n for n in entry["allowed"] + entry["excluded"] if n not in ("AND", "OR", "NOT")} | set(entry["required"])
+
+
+def scale_means(means, mods):
+    """INC summed once, then each MORE separately, per damage type."""
+    out = {}
+    for t, m in means.items():
+        hit = [x for x in mods if t in STAT_TYPES.get(x["stat"], (t,))]
+        m = m * (100 + sum(x["value"] for x in hit if x["kind"] == "INC")) / 100
+        for x in hit:
+            if x["kind"] == "MORE":
+                m = m * (100 + x["value"]) / 100
+        out[t] = m
+    return out
+
+
 def type_means(tables, rows, weapon):
     """Per-type scaled mean of the hit. Attacks scale the weapon ranges, spells the merged spell rows."""
     if weapon is not None:
@@ -61,7 +120,7 @@ def mitigated(kind, amount):
     return amount * Fraction(100 - RESIST, 100) if kind in ELEMENTS else amount
 
 
-def expected_hit(tables, rows, part, weapon, attack, weapon_crit):
+def expected_hit(tables, rows, part, weapon, attack, weapon_crit, mods=(), no_crit=False):
     """(hit %, base crit %, base mean, expected damage sum) or the refusal text, from raw rows only.
 
     Non-crit and crit (x2) hits are mitigated apart, weighted by crit share, times hit chance.
@@ -76,7 +135,9 @@ def expected_hit(tables, rows, part, weapon, attack, weapon_crit):
     else:
         hit = 100
         raw = crit or 0
-    means = type_means(tables, rows, weapon if attack else None)
+    if no_crit:  # a selected support with the global_cannot_crit implicit
+        raw = 0
+    means = scale_means(type_means(tables, rows, weapon if attack else None), mods)
     c = Fraction(min(raw, 10000), 10000) * hit / 100
     total = sum((1 - c) * mitigated(t, m) + c * mitigated(t, 2 * m) for t, m in means.items())
     return hit, Fraction(min(raw, 10000), 100), sum(means.values()), Fraction(hit, 100) * total
@@ -152,6 +213,33 @@ def compare_crit(texts, snapshot):
     return c
 
 
+def verify(out, want, where):
+    hit, crit, mean, damage = want
+    b = out.hits[0].breakdown
+    got = sum(dict(b.after).values())
+    effective = crit / 100 * hit / 100
+    if ((b.hit_pct, b.base_crit_pct, got) != (hit, crit, damage)
+            or sum(dict(b.before).values()) != Fraction(hit, 100) * (1 + effective) * mean):
+        raise ValueError(f"expected value mismatch at {where}")
+
+
+def invalid(mods):
+    """A MORE factor at or below zero, or an increased total below -100, makes scaling undefined."""
+    return (any(m["kind"] == "MORE" and m["value"] <= -100 for m in mods)
+            or 100 + sum(m["value"] for m in mods if m["kind"] == "INC") < 0)
+
+
+def support_sets(first, tags):
+    """Each eligible support alone, plus one pair of two eligible supports whose added types do not clash."""
+    fit = [e for e in first if eligible(e, tags)]
+    sets = [(e,) for e in fit]
+    for i, a in enumerate(fit):
+        for b in fit[i + 1:]:
+            if not (set(a["added"]) & filter_names(b)) and not (set(b["added"]) & filter_names(a)):
+                return sets + [(a, b)]
+    return sets
+
+
 def check(args):
     inputs = []
     for module, digest in ((skill_costs, args.cost_hash), (skill_timing, args.timing_hash),
@@ -169,6 +257,11 @@ def check(args):
         print({"crit": parity})
         if not parity["comparable"] or parity["mismatched"]:
             raise ValueError("PoB crit comparison failed")
+        supports = {"supports": _counts()}
+        _supports({n: _read(args.exports / f"{n}.lua") for n in SUPPORT_FILES}, data["supports"], supports)
+        print(supports)
+        if not supports["supports"]["comparable"] or supports["supports"]["mismatched"]:
+            raise ValueError("PoB support comparison failed")
     tags = {p["effect_id"]: p["tags"] for p in profiles["profiles"]}
     restrictions = {r["effect_id"]: {x["class_id"] for x in r["allowed"]} for r in data["requirements"]}
     by_mod = {m["mod_row"]: m for m in data["implicits"]}
@@ -179,6 +272,12 @@ def check(args):
             continue
         buckets.setdefault(w["class_id"], []).append(w)
     levels = {(r["effect_id"], r["level"]): r for r in data["levels"]}
+    lowest = {}
+    for entry in data["supports"]:
+        if entry["effect_id"] not in lowest or entry["level"] < lowest[entry["effect_id"]]["level"]:
+            lowest[entry["effect_id"]] = entry
+    prohibited = {(o["effect_id"], o["level"]): o["prohibited"] for o in data["offsets"]}
+    first = [lowest[k] for k in sorted(lowest)]
     index = level_index(tables)
     stats, records = Counter(), []
     enemy = Enemy(armour=ARMOUR, resistances=tuple((t, RESIST) for t in ELEMENTS), evasion=EVASION)
@@ -203,16 +302,34 @@ def check(args):
                                 attack, weapon["crit_raw"] if weapon else 0)
             if isinstance(want, str):
                 raise ValueError(f"engine modeled a part the raw rows refuse at level row {row['level_row']} part {part}")
-            hit, crit, mean, damage = want
-            b = out.hits[0].breakdown
-            got = sum(dict(b.after).values())
-            effective = crit / 100 * hit / 100
-            if ((b.hit_pct, b.base_crit_pct, got) != (hit, crit, damage)
-                    or sum(dict(b.before).values()) != Fraction(hit, 100) * (1 + effective) * mean):
-                raise ValueError(f"expected value mismatch at level row {row['level_row']} part {part}")
+            verify(out, want, f"level row {row['level_row']} part {part}")
             stats["attack" if attack else "spell"] += 1
-            stats["with_crit"] += crit > 0
-            records.append([row["level_row"], part, str(hit), str(crit), str(damage)])
+            stats["with_crit"] += want[1] > 0
+            records.append([row["level_row"], part, str(want[0]), str(want[1]), str(want[3])])
+            if prohibited[eid, level]:
+                continue
+            for chosen in support_sets(first, tags[eid]):
+                request = HitRequest(0, eid, level, "target", drain_during_action=rate, part=part, accuracy=ACCURACY,
+                                     enemy=enemy, supports=tuple((s["effect_id"], s["level"]) for s in chosen))
+                mods = [m for s in chosen for m in s["mods"]]
+                if invalid(mods):
+                    stats["support_invalid"] += 1
+                    continue
+                no_crit = any("global_cannot_crit" in x["implicit"] for x in chosen)
+                with_support = expected_hit(tables, raw_rows(tables, index, lv["effect_row"], level, part), part,
+                                            total, attack, weapon["crit_raw"] if weapon else 0, mods, no_crit)
+                out = engine.run(Actor(100000), [Target("target", 10**12)], [request], 120000000,
+                                 weapon_id=weapon["base_id"] if weapon else None)
+                if not out.result:
+                    raise ValueError(f"engine refused an eligible support at level row {row['level_row']} part {part}: {out.gaps}")
+                verify(out, with_support, f"supports {request.supports} at level row {row['level_row']} part {part}")
+                traced = [(m["stat"], m["kind"], m["value"]) for x in chosen
+                          for m in x["mods"] + ([{"stat": "global_cannot_crit", "kind": "FLAG", "value": 1}]
+                                                if "global_cannot_crit" in x["implicit"] else [])]
+                if [m[2:] for m in out.hits[0].breakdown.modifiers] != traced:
+                    raise ValueError(f"modifier trace mismatch for {request.supports}")
+                stats["support_pairs" if len(chosen) > 1 else "support_singles"] += 1
+                records.append([row["level_row"], part, request.supports, str(with_support[3])])
     print(build, len(records), dict(stats), content_hash(records))
 
 

@@ -2,8 +2,8 @@
 
 Rule `typed-hit/3` on schema `catalog.typed_damage/3` turns the connected typed
 hit into an expected value per hit. It keeps every `catalog.typed_damage/2`
-field (including `parts`) and adds `crit` and `supports_catalog` (placeholder
-`"v1"`, the support list is unchanged). `typed_damage/1` and `/2` snapshots
+field (including `parts`) and adds `crit` and `supports_catalog` (`"v2"`:
+`supports` comes from `project_supports(tables, catalog="v2")`). `typed_damage/1` and `/2` snapshots
 behave as before and refuse the new inputs ("accuracy requires a
 typed_damage/3 snapshot", "enemy evasion requires a typed_damage/3 snapshot").
 
@@ -11,7 +11,9 @@ typed_damage/3 snapshot", "enemy evasion requires a typed_damage/3 snapshot").
 
 `chayula_dat.mjs --typed3` is a superset of `--sets` and also selects
 `GrantedEffectStatSetsPerLevel` `SpellCritChance` and `AttackCritChance` (i32,
-hundredths of a percent). Other flags are unchanged. Capture with
+hundredths of a percent) and `GrantedEffectStatSets` `ImplicitStats`, which the v2
+support catalog reads. Other flags, `--extended` and `--sets` included, are
+unchanged. Capture with
 `python -m pob2opt.catalog.typed_v3 --install $game --tools $tools`.
 
 ## Crit source
@@ -67,6 +69,43 @@ hit, before hit chance and crit, is zero, so a 5% hit chance on a mean of 15
 still models (0.75 floors to 0). Breakdown `before` and `after`
 are these expected values.
 
+## Supports
+
+Under `typed-hit/3` the `supports` entries are the v2 catalog (see
+`hit_supports.py`): a `mods` list (`stat`, `kind` INC or MORE, `value`),
+`required` tags, `allowed` and `excluded` postfix skill type lists, `added`
+marker types, `neutral` and `ignored` stats. A snapshot with
+`supports_catalog` "v1" and v1 entries still replays. Selection is
+`HitRequest.supports`, as before.
+
+* Eligibility: the active skill's profile tags must satisfy `allowed` (empty
+  means any) and not `excluded`, and cover `required`. Otherwise the request is
+  refused ("does not support this skill" or "requires ..."). A selection where
+  one support adds a type another filters on is refused.
+* Scaling per damage type: all applicable INC mods are summed once, then each
+  MORE applies separately. Mods name their types by stat (elemental only,
+  physical only, and so on).
+* Supports scale the primary hit and its repeated contacts. Explosions from
+  other sources never inherit them.
+* `Breakdown.modifiers` lists every applied mod as
+  `(effect_id, level, stat, kind, value)`, one row per mod. v1 entries keep the
+  four-field row `(effect_id, level, stat_id, percent)`.
+* Implicit stats (`ImplicitStats` of the support's stat set) are classified in
+  v2. Neutral flags are allowed because they only remove a side effect the
+  replay never applies, or change geometry: `cannot_inflict_elemental_ailments`,
+  `never_ignite`, `never_freeze`, `cannot_cause_bleeding` (no ailment
+  application), `wall_is_created_in_a_circle_instead` (wall shape),
+  `cannot_break_armour` (no armour break), and
+  `cannot_consume_power_frenzy_endurance_charges` (no charge consumption).
+  `global_cannot_crit` is applied: the entry has `cannot_crit` true, a selected
+  support with it sets the crit chance to 0 and adds the row
+  `(effect_id, level, "global_cannot_crit", "FLAG", 1)` to
+  `Breakdown.modifiers`. Any other implicit stat (triggers, totems, `no_cost`,
+  sealed, curse zones, spectral arrows) refuses the support. v1 ignores
+  implicit stats as before.
+* Order of operations: supports scale the mean, then crit and mitigation as
+  above.
+
 ## Inputs
 
 `HitRequest.accuracy` (int or None) and `Enemy.evasion` (int, default 0) are
@@ -102,3 +141,10 @@ The audit runs every modeled part with accuracy 700 against evasion 1000, armour
 from the raw tables, and requires an exact match, including the separate armour mitigation of crit and non-crit hits. With `--exports` it compares
 `crit_raw / 100` with `critChance` in `act_*.lua` (primary levels directly,
 later parts by set label as in the stat set parity).
+
+Support scenarios: for each level the audit takes every eligible v2 support
+(lowest level of each effect, decided by its own postfix evaluator) alone, plus
+one pair of two eligible supports, and recomputes the scaled expected value
+with INC summed once and each MORE separate per type. It checks the modifier
+trace too. Support parity with PoB reads `sup_int.lua`, `sup_str.lua` and
+`sup_dex.lua`: constant stats directly and per-level values by position.
