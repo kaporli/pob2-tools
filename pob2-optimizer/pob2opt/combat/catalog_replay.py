@@ -24,6 +24,7 @@ class Binding:
     level: int
     level_row: int
     amount: int
+    rate_per_minute: int | None = None
 
 
 @dataclass(frozen=True)
@@ -40,7 +41,7 @@ def _isint(v, low):
     return type(v) is int and v >= low
 
 
-def _index(snapshot, expected_hash):
+def _index(snapshot, expected_hash, *, allow_rate=False):
     if not isinstance(snapshot, dict):
         raise ValueError("snapshot is not a mapping")
     if content_hash(snapshot) != expected_hash:
@@ -79,16 +80,27 @@ def _index(snapshot, expected_hash):
         comps = row.get("components")
         if primary[eid][1]:
             index[key] = "support effect"
-        elif not isinstance(comps, list) or len(comps) != 1 or not isinstance(comps[0], dict):
-            index[key] = "expected exactly one cost component"
+        elif not isinstance(comps, list) or not comps:
+            index[key] = "missing payment components"
         else:
-            c = comps[0]
-            if (c.get("type_id") != "Mana" or not _isint(c.get("type_row"), 0)
-                    or not _isint(c.get("divisor"), 1) or c["divisor"] != 1
-                    or not _isint(c.get("amount"), 0)):
-                index[key] = "expected a flat Mana amount with divisor 1"
+            amounts = {}
+            units = {"Mana": 1, "ManaPerMinute": 60} if allow_rate else {"Mana": 1}
+            for component in comps:
+                if not isinstance(component, dict):
+                    index[key] = "invalid cost component"
+                    break
+                name = component.get("type_id")
+                if (not isinstance(name, str) or name not in units or name in amounts
+                        or not _isint(component.get("type_row"), 0)
+                        or not _isint(component.get("divisor"), 1)
+                        or component["divisor"] != units[name]
+                        or not _isint(component.get("amount"), 0)):
+                    index[key] = "unsupported cost type, unit or amount"
+                    break
+                amounts[name] = component["amount"]
             else:
-                index[key] = Binding(eid, level, source, c["amount"])
+                index[key] = Binding(eid, level, source, amounts.get("Mana", 0),
+                                     amounts.get("ManaPerMinute"))
     return MappingProxyType(index)
 
 
@@ -102,7 +114,8 @@ def _bind(index, reqs):
             raise ValueError("request %d: not an Action" % n)
         if not _isint(level, 1):
             raise ValueError("request %d: invalid level %r" % (n, level))
-        if not _isint(action.cost, 0) or action.cost != 0:
+        if (not _isint(action.cost, 0) or action.cost != 0
+                or not _isint(action.mana_per_minute, 0) or action.mana_per_minute):
             raise ValueError("request %d: cost override %r not allowed" % (n, action.cost))
         binding = index.get((action.skill, level), "missing level")
         if isinstance(binding, str):

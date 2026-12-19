@@ -174,3 +174,7 @@ def test_catalog_does_not_charge_again_on_refresh_ticks():
         (2000, 0), (3000, 0)]
     assert r.result.effective == 30
     unsupported(run(seal(base()), [(a, 1), (replace(a, at_us=1000, effect_mode="stack"), 1)]))
+
+
+def test_flat_catalog_cannot_inject_drain():
+    unsupported(run(seal(base()), [(act(mana_per_minute=60), 1)]))
