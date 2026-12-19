@@ -1,6 +1,6 @@
 """Single connected base hits from validated client rows and timed actions."""
 from copy import deepcopy
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from fractions import Fraction
 
 from ..domain.identity import content_hash
@@ -11,7 +11,7 @@ from ..catalog.stat_sets import DAMAGE_STATS, STATUSES
 from .encounter import Action, Result
 from .mitigation import Enemy
 from .typed_hit import Breakdown, CritInput, FollowUp, resolve_hit
-from . import conversion, modifiers
+from . import conversion, modifiers, round3 as round3_module
 from .events import DEFAULT_MAX_EVENTS, EventLimitExceeded
 from .timed_replay import TimedReplay, TimedRequest, TimedReport
 
@@ -44,6 +44,9 @@ class HitRequest:
     # Jewels in allocated passive sockets, as catalog.jewels.resolve takes them (needs a jewels snapshot). Default () keeps
     # every earlier result.
     jewels: tuple = ()
+    # Round 3 (engine built with round3=True): ((passive graph id, "Str" | "Dex" | "Int"), ...), the attribute each "+5 to any
+    # Attribute" node gives. Default () leaves those rows unapplied.
+    choices: tuple = ()
 
 
 @dataclass(frozen=True)
@@ -159,7 +162,12 @@ def _spell_range(spell):
 
 class DamageReplay:
     def __init__(self, costs, cost_hash, timing, timing_hash, profiles, profile_hash,
-                 damage, damage_hash, passives=None, gear=None, conversions=None, class_base=None, constants=None, jewels=None):
+                 damage, damage_hash, passives=None, gear=None, conversions=None, class_base=None, constants=None, jewels=None,
+                 round3=False):
+        # Opt-in coverage round 3 (`combat.round3`, stat lexicon version 2): gain-as, skill level and attribute choice rows are
+        # read, and a report's rule gains "+r3". Without it every result and digest is the same as before.
+        self._round3 = bool(round3)
+        lexicon = 2 if self._round3 else 1
         self._timed = TimedReplay(costs, cost_hash, timing, timing_hash, profiles, profile_hash)
         # Opt-in (typed-hit/8): {support stat id: the game's condition words} so v3 support rows match a caller's lexicon
         # conditions (`hit_supports.game_requires`). None keeps the stat id words.
@@ -238,8 +246,8 @@ class DamageReplay:
         self._v3 = self._crit and damage.get("supports_catalog") == "v3"
         if passives is not None or gear is not None:
             # A snapshot that is not supplied contributes no modifiers.
-            self._passives = passives_catalog.load(*passives) if passives is not None else {}
-            self._gear = gear_catalog.load(*gear) if gear is not None else {}
+            self._passives = passives_catalog.load(*passives, lexicon=lexicon) if passives is not None else {}
+            self._gear = gear_catalog.load(*gear, lexicon=lexicon) if gear is not None else {}
             self._v4 = self._crit
             if self._v4:
                 if conversions is None:
@@ -262,7 +270,7 @@ class DamageReplay:
         if jewels is not None:
             if self._rule != "typed-hit/6" or passives is None:
                 raise ValueError("a jewels snapshot needs typed-hit/6 snapshots with passives")
-            self._jewels = jewels_catalog.load(*jewels)
+            self._jewels = jewels_catalog.load(*jewels, lexicon=lexicon)
             jewels_catalog.check_pairing(self._jewels, self._passives, passives[0].get("sources"))
         if self._v3:
             # Support catalog v3 (typed-hit/8): /6 plus supports read by the stat id grammar, their rows going through the
@@ -310,6 +318,11 @@ class DamageReplay:
     def jewel_index(self):
         """The loaded catalog.jewels index, or None when the engine has no jewels snapshot."""
         return self._jewels
+
+    @property
+    def round3(self):
+        """True when the engine was built with the round 3 rules (`combat.round3`)."""
+        return self._round3
 
     @property
     def rule(self):
@@ -440,7 +453,9 @@ class DamageReplay:
             raise ValueError("nodes and items require typed-hit/4")
         if req.jewels and (not self._v4 or self._jewels is None):
             raise ValueError("jewels need typed-hit/6 snapshots and a jewels snapshot")
-        char = block = mods = None
+        if req.choices and not self._round3:
+            raise ValueError("attribute choices need an engine built with round3")
+        char = block = mods = r3 = None
         conv_mods = []
         scope = None
         if self._v4:
@@ -459,6 +474,10 @@ class DamageReplay:
                                      + "; ".join(f"{s} ({why})" for s, why in refused))
             char = modifiers.collect(self._passives, self._gear, self._weapon_rows, req.nodes, req.items,
                                       jewels=req.jewels, jewel_index=self._jewels)
+            if self._round3:
+                r3 = round3_module.take(char.rows, self._tags[req.skill], "Attack" in self._tags[req.skill], req.conditions,
+                                        req.counts, req.choices)
+                char.rows = r3.rest
             if len(char.local) > 1:
                 raise ValueError("two weapons worn: ambiguous")
             block = next(iter(char.local.values()), None)
@@ -537,6 +556,9 @@ class DamageReplay:
                 mods = modifiers.bucket(char.rows + support_rows, scope if scope is not None else self._tags[req.skill], attack,
                                         modifiers.local_accuracy_row(block) if local else (),
                                         tuple(char.local), self.weapon_flags(weapon, attack), req.conditions, req.counts)
+                if r3 is not None:
+                    mods.applied += r3.applied
+                    mods.unapplied += r3.unapplied
                 skipped = [] if local or block is None else [
                     (s, "local weapon block", "LOCAL", 0, "spell hit does not use the weapon")
                     for s in block["sources"]]
@@ -563,6 +585,8 @@ class DamageReplay:
             ranges = {name: (x * multiplier, y * multiplier) for name, (x, y) in raw.items()}
             low = sum(x for x, _ in ranges.values())
             high = sum(y for _, y in ranges.values())
+            if r3 is not None and r3.gain:
+                conv_mods = list(conv_mods) + r3.gain
             if conv_mods:
                 # Conversion and gain-as act on the base by type, before INC and MORE (CalcOffence.lua 4381-4390).
                 ranges = conversion.apply(ranges, conv_mods)
@@ -603,6 +627,21 @@ class DamageReplay:
                              speed, req.recovery_pct, req.drain_during_action)
         return timed, hit
 
+    def _releveled(self, req):
+        """Round 3: the request at the skill level plus the gem level rows that apply (`+1 to Level of all Melee Skills`). A request
+        the level prepass cannot read is returned as it is: `_resolve` refuses it with its own reason."""
+        if (not self._round3 or not isinstance(req, HitRequest) or not self._v4 or req.skill not in self._tags
+                or not (req.nodes or req.items)):
+            return req
+        try:
+            rows = modifiers.collect(self._passives, self._gear, self._weapon_rows, req.nodes, req.items, jewels=req.jewels,
+                                     jewel_index=self._jewels).rows
+            bonus = round3_module.take(rows, self._tags[req.skill], "Attack" in self._tags[req.skill], req.conditions,
+                                       req.counts, req.choices).level
+        except (ValueError, TypeError):
+            return req
+        return replace(req, level=req.level + bonus) if bonus else req
+
     def run(self, actor, targets, requests, limit_us, *, weapon_id=None, max_events=DEFAULT_MAX_EVENTS):
         if not _number(max_events):
             raise ValueError("event budget must be positive")
@@ -611,6 +650,8 @@ class DamageReplay:
         # typed-hit/7 is /6 plus conditions: a request with a condition selects it, every other run keeps the engine's rule.
         rule = "typed-hit/7" if self._rule == "typed-hit/6" and any(
             isinstance(r, HitRequest) and (r.conditions or r.counts) for r in requests) else self._rule
+        if self._round3:
+            rule += round3_module.SUFFIX
         planned = 0
         for i, request in enumerate(requests):
             if i >= max_events:
@@ -620,7 +661,7 @@ class DamageReplay:
                 if planned + i >= max_events:
                     raise EventLimitExceeded("secondary plan exceeds event budget")
             try:
-                action, hit = self._resolve(request, weapon_id)
+                action, hit = self._resolve(self._releveled(request), weapon_id)
             except ValueError as exc:
                 return DamageReport("unsupported", (str(exc),), None, (), None, self._hash, rule)
             actions.append(action)

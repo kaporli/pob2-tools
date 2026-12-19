@@ -153,8 +153,9 @@ class JewelIndex(dict):
     source: dict
 
 
-def load(snapshot, digest):
-    """Validate a captured snapshot and return its JewelIndex. A changed or hand-edited snapshot is refused as stale."""
+def load(snapshot, digest, lexicon=1):
+    """Validate a captured snapshot and return its JewelIndex. A changed or hand-edited snapshot is refused as stale.
+    lexicon: the stat lexicon version (1 is the pinned default)."""
     keys = ("sources", "class", "domain", "radius_none", "rarity", "bases", "mods", "sockets", "stat_text")
     if (not isinstance(snapshot, dict) or snapshot.get("schema") != SCHEMA or any(k not in snapshot for k in keys)
             or content_hash(snapshot) != digest):
@@ -162,7 +163,7 @@ def load(snapshot, digest):
     index = JewelIndex((m["id"], m) for m in snapshot["mods"])
     if len(index) != len(snapshot["mods"]):
         raise ValueError("duplicate jewel mod id")
-    index.derived = passives.derive_all(snapshot["stat_text"])
+    index.derived = passives.derive_all(snapshot["stat_text"], None, lexicon)
     index.bases = {b["id"]: b for b in snapshot["bases"]}
     index.sockets = {s["graph_id"]: s for s in snapshot["sockets"]}
     index.rarity, index.radius_none, index.source = snapshot["rarity"], snapshot["radius_none"], snapshot["sources"]

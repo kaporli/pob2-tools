@@ -11,7 +11,7 @@ import math
 
 from ..catalog import armour_bases, class_base
 from ..catalog.passives import DEFENCE_NAMES
-from . import modifiers
+from . import modifiers, round3 as round3_module
 
 # Resistance penalties and the base maximum (75) come from the client constants on the class index
 # (HideoutResistPenalties, Character.ot). No client source found yet: PoB Data.lua 256-257 ResistFloor, MaxResistCap.
@@ -111,7 +111,8 @@ def item_defences(base, rows, quality=0):
 
 
 def defences(index, class_name, level, nodes, items, passives, gear, resistance_penalty=-60, rewards="all",
-             weapons=(), armour=None, conditions=frozenset(), counts=None, jewels=(), jewel_index=None):
+             weapons=(), armour=None, conditions=frozenset(), counts=None, jewels=(), jewel_index=None, round3=False,
+             choices=()):
     """Life, Mana, EnergyShield, Spirit, Armour, Evasion, attributes and resistances of a character.
 
     index: the class base index (class_base.load). passives, gear: the passive and gear mod indexes.
@@ -135,6 +136,8 @@ def defences(index, class_name, level, nodes, items, passives, gear, resistance_
     it stays "conditional row".
     "enabled" lists the rows a condition enabled: (source, name, kind, value, requires).
     jewels, jewel_index: jewels in allocated sockets and their catalog.jewels index (#247); their rows count like item rows.
+    round3 (opt-in, `combat.round3`): attribute choices (`choices`: ((graph id, attribute), ...)), maximum resistance overrides and
+    the share of armour that applies to elemental damage (result key "armour_elemental", percent) are read. Without it nothing changes.
     """
     counts = {} if counts is None else counts
     modifiers.check_inputs(conditions, counts)
@@ -143,12 +146,13 @@ def defences(index, class_name, level, nodes, items, passives, gear, resistance_
     c, k = index.constants, index.unsourced
     row, level = class_base._class(index, class_name), class_base._level(level, index)
     got = modifiers.collect(passives, gear, weapons, nodes, items, scope="all", jewels=jewels, jewel_index=jewel_index)
+    r3 = round3_module.defence_rows(got.rows, conditions, counts, choices) if round3 else None
     taken, reward_ignored = class_base.reward_rows(index, rewards)
     weapon_ids = {w["base_id"] for w in weapons}
     armour_slots = {it["slot"] for it in items
                     if it["slot"] in BASE_DEFENCE_SLOTS or (it["slot"] == "Weapon 2" and it["base_id"] not in weapon_ids)}
     use, ignored, local, local_rows, applied_local, unsummed = [], [], {}, {}, [], []
-    for r in got.rows:
+    for r in (got.rows if r3 is None else r3.rest):
         if (r["source"].startswith("item:") and r["source"].split(":", 2)[1] in armour_slots
                 and r["name"] in LOCAL_NAMES and r["stat"] not in GLOBAL_ON_ITEMS
                 # PoB calcLocal takes only untagged, flag-free mods of these names as local.
@@ -216,11 +220,16 @@ def defences(index, class_name, level, nodes, items, passives, gear, resistance_
         inc = max(1 + sum(s.get((n, "INC"), 0) for n in names) / 100, 0)
         total = math.trunc(base * inc)
         top = math.trunc(min(RESIST_CAP, c.player_max_resist + sum(s.get((n, "BASE"), 0) for n in maxes)))
+        if r3 is not None and f"{name}ResistMax" in r3.max_resist:
+            top = r3.max_resist[f"{name}ResistMax"]
         res[name] = {"total": total, "max": top, "capped": max(min(total, top), RESIST_FLOOR),
                      "overcap": max(0, total - top)}
     applied = [(r["source"], r["name"], r["kind"], r["value"]) for r in use] + applied_local
+    if r3 is not None:
+        applied += r3.applied
+        ignored += r3.ignored
     enabled = [(r["source"], r["name"], r["kind"], r["value"], tuple(r["requires"])) for r in use if r.get("requires")]
     return {"Life": life, "Mana": mana, "EnergyShield": shield, "Spirit": spirit, "Armour": armour_total,
             "Evasion": evasion, "attributes": attrs, "resistances": res, "applied": applied,
             "ignored": ignored + reward_ignored, "refused": refused, "partial": list(got.partial),
-            "enabled": enabled}
+            "enabled": enabled, **({} if r3 is None else {"armour_elemental": r3.armour_elemental})}

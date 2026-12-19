@@ -1,0 +1,15 @@
+{
+  "doc": "Lexicon version 2 (coverage round 3). Subjects are client wording phrases, tags as in stat_lexicon.json. stat_rows lists the rows of a stat id whose client text equals `text` (the sentence has no shape the grammar reads).",
+  "subjects": {
+    "melee attack speed": [["Speed", ["Attack", "Melee"]]],
+    "melee critical damage bonus": [["CritMultiplier", ["Melee"]]],
+    "global evasion rating": [["Evasion", []]]
+  },
+  "stat_rows": {
+    "override_maximum_damage_resistance_%": {
+      "text": "Your Maximum Resistances are {0}%",
+      "rows": [["FireResistMax", "OVERRIDE", []], ["ColdResistMax", "OVERRIDE", []],
+               ["LightningResistMax", "OVERRIDE", []], ["ChaosResistMax", "OVERRIDE", []]]
+    }
+  }
+}
