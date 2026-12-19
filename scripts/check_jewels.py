@@ -81,8 +81,12 @@ def main(argv=None):
     for why, n in stat_reasons.most_common():
         print(f"    {n:4d} {why}")
     sockets = snapshot["sockets"]
-    odd = [s for s in sockets if not s["id"].startswith("jewel_slot")]
-    print(f"sockets (IsJewelSocket): {len(sockets)}; ids not named jewel_slot*: {[(s['graph_id'], s['id']) for s in odd]}")
+    restricted = [s for s in sockets if s["anointment_only"] or s["sinister"]]
+    print(f"sockets (IsJewelSocket): {len(sockets)}; tree sockets {len(sockets) - len(restricted)}; refused as sinister or "
+          f"anointment-only (PassiveJewelSlots.SinisterJewelSocket, PassiveSkills.IsAnointmentOnly): "
+          f"{[(s['graph_id'], s['id'], s['sinister'], s['anointment_only']) for s in restricted]}")
+    asc = [s["id"] for s in sockets if s["id"].startswith("Ascendancy")]
+    print(f"ascendancy nodes flagged as sockets (ascendancy allocation is not checked here): {asc}")
     if args.passives_hash:
         snap = passives.capture(args.install.resolve(), args.tools.resolve())
         pidx = passives.load(snap, args.passives_hash)

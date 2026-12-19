@@ -20,6 +20,7 @@ from pob2opt.domain.identity import content_hash  # noqa: E402
 from pob2opt.evaluation import client_score as cs  # noqa: E402
 
 SOCKET_A, SOCKET_B, PLAIN, MISSING = 100, 101, 102, 999
+ANOINT, SINISTER = 103, 104
 TAGS = ["jewel", "strjewel", "dexjewel", "radius_jewel", "not_for_sale", "default", "str_radius_jewel"]
 STATS = ["damage_+%", "attack_damage_+%", "attack_speed_+%", "base_critical_strike_multiplier_+",
          "physical_damage_reduction_rating_+%", "base_maximum_fire_damage_resistance_%", "maximum_life_+%",
@@ -72,9 +73,12 @@ def tables():
                            "Tags": [TAGS.index(t) for t in tags], "Implicit_Mods": [[m[0] for m in MODS].index(i) for i in imp]}
                           for n, tags, imp in BASES] + [{"Id": "Ring1", "ItemClass": 0, "Name": "Ring", "DropLevel": 1,
                                                          "ModDomain": 1, "Tags": [], "Implicit_Mods": []}],
-        "PassiveSkills": [{"Id": "a", "PassiveSkillGraphId": SOCKET_A, "Name": "S", "IsJewelSocket": True},
-                          {"Id": "b", "PassiveSkillGraphId": SOCKET_B, "Name": "S", "IsJewelSocket": True},
-                          {"Id": "c", "PassiveSkillGraphId": PLAIN, "Name": "N", "IsJewelSocket": False}],
+        "PassiveSkills": [{"Id": "a", "PassiveSkillGraphId": SOCKET_A, "Name": "S", "IsJewelSocket": True, "IsAnointmentOnly": False},
+                          {"Id": "b", "PassiveSkillGraphId": SOCKET_B, "Name": "S", "IsJewelSocket": True, "IsAnointmentOnly": False},
+                          {"Id": "c", "PassiveSkillGraphId": PLAIN, "Name": "N", "IsJewelSocket": False, "IsAnointmentOnly": False},
+                          {"Id": "d", "PassiveSkillGraphId": ANOINT, "Name": "A", "IsJewelSocket": True, "IsAnointmentOnly": True},
+                          {"Id": "e", "PassiveSkillGraphId": SINISTER, "Name": "V", "IsJewelSocket": True, "IsAnointmentOnly": False}],
+        "PassiveJewelSlots": [{"Slot": 0, "SinisterJewelSocket": False}, {"Slot": 4, "SinisterJewelSocket": True}],
     }
 
 
@@ -87,7 +91,7 @@ def snapshot(mutate=None, build_no="27491293"):
     return snap, content_hash(snap)
 
 
-def passives_with(build_no=None, sockets=(SOCKET_A, SOCKET_B), extra=()):
+def passives_with(build_no=None, sockets=(SOCKET_A, SOCKET_B, ANOINT, SINISTER), extra=()):
     snap = passive_snapshot(*NODES, *((s, []) for s in sockets), (PLAIN, [("damage_+%", 1)]), *extra)
     if build_no:
         snap["sources"] = {"steam_build": build_no}
@@ -134,14 +138,15 @@ def test_project_reads_bases_mods_limits_and_sockets():
     assert [b["name"] for b in body["bases"]] == ["Emerald", "Ruby", "Time-Lost Ruby", "Timeless Jewel"]
     assert len(body["mods"]) == len(MODS)  # the domain-1 mod and the ring are not jewel data
     assert body["rarity"]["Rare"] == {"min_mods": 4, "max_mods": 6, "max_prefix": 3, "max_suffix": 3}
-    assert [s["graph_id"] for s in body["sockets"]] == [SOCKET_A, SOCKET_B]
+    assert [s["graph_id"] for s in body["sockets"]] == [SOCKET_A, SOCKET_B, ANOINT, SINISTER]
+    assert [(s["anointment_only"], s["sinister"]) for s in body["sockets"]] == [(False, False)] * 2 + [(True, False), (False, True)]
     assert next(m for m in body["mods"] if m["id"] == "JAttack")["generation"] == "PREFIX"
 
 
 def test_load_pins_the_digest():
     snap, digest = snapshot()
     index = jewels.load(snap, digest)
-    assert index.bases["Metadata/Items/Jewels/Ruby"]["tags"] == ["jewel", "strjewel"] and set(index.sockets) == {100, 101}
+    assert index.bases["Metadata/Items/Jewels/Ruby"]["tags"] == ["jewel", "strjewel"] and set(index.sockets) == {100, 101, 103, 104}
     for bad in ("0" * 64, content_hash({})):
         with pytest.raises(ValueError, match="stale"):
             jewels.load(snap, bad)
@@ -179,6 +184,8 @@ def test_a_jewel_in_an_allocated_socket_counts():
     (SOCKET_B, (SOCKET_A,), "socket 101 is not allocated"),
     (PLAIN, (PLAIN, SOCKET_A), "node 102 is not a jewel socket"),
     (MISSING, (SOCKET_A,), "node 999 is unknown"),
+    (ANOINT, (ANOINT, SOCKET_A), "socket 103 is not a tree socket"),
+    (SINISTER, (SINISTER, SOCKET_A), "socket 104 is not a tree socket"),
 ])
 def test_a_jewel_in_a_bad_socket_is_refused_with_the_reason(node, nodes, text):
     refused_with(scorer(), text, [jewel(node)], nodes)
@@ -215,6 +222,11 @@ def test_two_sockets_two_jewels_add_up():
 ])
 def test_out_of_scope_jewels_are_refused_with_a_reason(j, text):
     refused_with(scorer(), text, [j])
+
+
+def test_minimum_mods_are_not_enforced_but_maximums_are():
+    one = jewel(rarity="Rare", mods=(("JAttack", [10]),))  # Rare lists 4 to 6 mods in the client: an under-rolled rare is legal
+    assert score(scorer(), [one]).status == "scored"
 
 
 def test_a_value_outside_the_client_range_is_refused():

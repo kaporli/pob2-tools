@@ -1,4 +1,5 @@
-jewel sockets: client 68 PoB tree 66 differ: client only [17788, 43398], PoB only []
+jewel sockets: client 68 flagged, 62 tree sockets (not sinister or anointment-only); PoB tree 66
+  client tree sockets PoB lacks [17788, 43398]; PoB sockets that are client sinister or anointment-only [3367, 11184, 23960, 26178, 39087, 62152]; PoB sockets the client does not flag []
                 ok  pob/mace_strike_phys_pct/baseline  dps PoB 43.3912 engine 43.3467  coverage 1.000
                 ok  pob/mace_strike_phys_pct/attack_damage_speed  dps PoB 50.6688 engine 50.4902  coverage 1.000
                 ok  pob/mace_strike_phys_pct/physical_melee_damage  dps PoB 57.0938 engine 57.2177  coverage 1.000

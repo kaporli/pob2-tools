@@ -8,10 +8,10 @@ $game = 'C:/Program Files (x86)/Steam/steamapps/common/Path of Exile 2'
 $tools = 'C:\Users\Elias\AppData\Local\pob2-chayula-audit\client-v1'
 $E = 'docs/evidence/P07'; $D = "$E/jewels-2e216b1"
 $H = '--cost-hash 449818cefcbd473b2c59d11bfa110c4af74493e074462e6486812f6a6a5c79d3 --timing-hash d5b9648eb2148c2d5ecf9b455fe4a9f79ec67da413bcd4429b5260136f01b895 --profile-hash 28f6885316bd90f7a37cedb396c44c47c6c057654950bef09e5f0255bb7efb77 --passives-hash ae8a3f68bbc3e1efcede19f0215a233798367e9ac3d369afcfb6c03df3746e3a --gear-hash 188fa6d2bc309a14a9ac403fc2868581c096bff8476d9123cda26a1155851af8 --conversions-hash 15d773ddae09da0d4245ac9b430d3e4a21d4882236aa35e764badfc95dff2526 --constants-hash 6eb8b1b7eb8c021a0fcf364441acbaf9d9274976a96a07da3cf2653ddad6ea5b --class-base-hash 01f0657d11f7ebf2140c910f52878de415a4b5ff0d8cca92c041a7aaf318b0cf --armour-hash 1b9e2eb9d2b44eb21ca3f4ea8ad4d5d9d4f2b039e932baa1e2f52f0d51f6155b --monsters-hash 896307cbabff01851c876ebff0f7f535841f89dc0cf50301e47e99c0d6e4e723 --damage-hash 6a14155b19d40b406f2bf4921e5e223a403cac8bea13b49855dc55a332eb2cb7'
-$J = '--jewels-hash 8056c00b3012f2f9530ddb4ddeb618650754c4a0d604838275ece0d8ee14f6ef'
+$J = '--jewels-hash 23184289b9b7305c429ad3b5ed66d5eb3c7cdd02f4e8007f3eb7798a965ebbed'
 ```
 
-New snapshot hash: `catalog.jewels/1` `8056c00b3012f2f9530ddb4ddeb618650754c4a0d604838275ece0d8ee14f6ef`
+New snapshot hash: `catalog.jewels/1` `23184289b9b7305c429ad3b5ed66d5eb3c7cdd02f4e8007f3eb7798a965ebbed`
 (`python -m pob2opt.catalog.jewels --install $game --tools $tools`). Every other hash is unchanged.
 
 | File | Content |
@@ -33,7 +33,8 @@ Exit 0. Two captures give the same digest. Counts:
 * jewel-domain mods (domain 11, from the bases' `ModDomain`): 906 = 472 unique-generation (refused), 214 radius (refused), 158 modeled, 51 that no plain base rolls (spawn weight 0), 11 corrupted-generation (refused).
 * the 158 modeled mods: 148 with every stat read by the client lexicon, 10 with the one stat refused (8 `variants differ in wording`, 2 `text is not a sentence shape the grammar reads`). Row kinds of the read stats: INC 127, BASE 6, CHANCE 6, RECOVER 5, PERCENT 2, FASTER 2.
 * rarity limits from `Rarity`: Magic 1 prefix, 1 suffix, 1 to 2 mods; Rare 3 and 3, 4 to 6 mods; Normal and Unique 0.
-* sockets (`IsJewelSocket`): 68, all passive nodes of the passives snapshot. 66 have `jewel_slot` in their id; the other two are `DeliriumAnoint_ZarokhsGift_` and `AscendancyWitch3Notable1`.
+* sockets (`IsJewelSocket`): 68, all passive nodes of the passives snapshot. 6 are sinister (`PassiveJewelSlots.SinisterJewelSocket`) and anointment-only (`PassiveSkills.IsAnointmentOnly`): `voices_jewel_slot1` to `5` (62152 26178 23960 39087 3367) and `DeliriumAnoint_ZarokhsGift_` (11184). They come from the Voices unique or an anoint, and jewels there are refused. 62 tree sockets remain. `AscendancyWitch3Notable1` is an ascendancy notable flagged as a socket; it stays a socket and its ascendancy is not checked here.
+* the audit's `records` line (a digest of bases, reason counts, reading states and socket ids): `188581af33546d372b6d457118cda4c8fce2e0152d752060609eb7a46f778e06`.
 
 ## 2. PoB comparison
 
@@ -71,7 +72,7 @@ The mismatch: `pob/fireball_fire_nodes+res/refused_penetration`. "Damage Penetra
 (coverage 0.75) and does not apply it, so the hit is 8.00 against PoB's 9.23 DPS against an enemy with 40% fire resistance. Against an enemy with 0% resistance PoB does not apply it either (the same jewel in the
 other scenarios is equal). No other variant differs. Baselines: all 8 scenarios and their `+body` and `+res` copies are equal to PoB within the same bounds as the whole-build parity.
 
-Socket sets: the client flags 68 nodes, PoB's tree 1_0 has 66 jewel sockets; the client-only ones are `AscendancyWitch3Notable1` (a notable) and `jewel_slot2019`. Everything PoB has, the client has.
+Socket sets (printed first in `oracle.txt`): the client has 62 tree sockets. PoB's tree 1_0 has 66 jewel sockets: the 6 sinister and anointment-only nodes above (PoB does not exclude them) and 60 of the 62 client tree sockets. The two client tree sockets PoB lacks are `AscendancyWitch3Notable1` and `jewel_slot2019`. Every comparison socket (26725, 36634) is a tree socket in both.
 
 Not compared: maximum life, flat resistances and critical chance on plain jewels (the client has no such mod on Ruby, Emerald or Sapphire in this build), radius and timeless jewels (refused), and anything with a stat the lexicon
 refuses besides the one case above. The unit tests apply life and unread stats with synthetic mods.
@@ -100,4 +101,4 @@ The gear snapshot (`gear_mods/2`) hash `188fa6d2...` is unchanged: the gear chan
 python -m pytest tests -q
 ```
 
-3.12 and 3.10 (`py312-a`, `py310-a`): 5552 passed, 185 skipped, 1 xfailed on each. `tests/unit/test_jewels.py`: 33 tests (socket legality, refusals with reasons, opt-in identity, a stat of each kind, pinned and stale snapshots).
+3.12 and 3.10 (`py312-a`, `py310-a`): 5555 passed, 185 skipped, 1 xfailed on each. `tests/unit/test_jewels.py`: 36 tests (socket legality, refusals with reasons, opt-in identity, a stat of each kind, pinned and stale snapshots).

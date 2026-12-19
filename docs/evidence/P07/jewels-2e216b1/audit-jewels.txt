@@ -1,4 +1,4 @@
-steam build 27491293 jewels digest 8056c00b3012f2f9530ddb4ddeb618650754c4a0d604838275ece0d8ee14f6ef
+steam build 27491293 jewels digest 23184289b9b7305c429ad3b5ed66d5eb3c7cdd02f4e8007f3eb7798a965ebbed
 item class Jewel, mod domain 11 (from the bases' ModDomain), radius value of a plain mod 3
   rarity Magic: prefixes 1, suffixes 1, mods 1 to 2
   rarity Normal: prefixes 0, suffixes 0, mods 0 to 0
@@ -22,6 +22,7 @@ modeled mods by stat reading: {'all stats read': 148, 'no stat read': 10}
   stats refused by lexicon reason (10; they count against coverage):
        8 variants differ in wording
        2 text is not a sentence shape the grammar reads
-sockets (IsJewelSocket): 68; ids not named jewel_slot*: [(3367, 'voices_jewel_slot5'), (11184, 'DeliriumAnoint_ZarokhsGift_'), (17788, 'AscendancyWitch3Notable1'), (23960, 'voices_jewel_slot3__'), (26178, 'voices_jewel_slot2'), (39087, 'voices_jewel_slot4'), (62152, 'voices_jewel_slot1')]
+sockets (IsJewelSocket): 68; tree sockets 62; refused as sinister or anointment-only (PassiveJewelSlots.SinisterJewelSocket, PassiveSkills.IsAnointmentOnly): [(3367, 'voices_jewel_slot5', True, True), (11184, 'DeliriumAnoint_ZarokhsGift_', True, True), (23960, 'voices_jewel_slot3__', True, True), (26178, 'voices_jewel_slot2', True, True), (39087, 'voices_jewel_slot4', True, True), (62152, 'voices_jewel_slot1', True, True)]
+ascendancy nodes flagged as sockets (ascendancy allocation is not checked here): ['AscendancyWitch3Notable1']
 pairing with passives ae8a3f68: same build, all 68 sockets are passive nodes
 records 188581af33546d372b6d457118cda4c8fce2e0152d752060609eb7a46f778e06

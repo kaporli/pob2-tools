@@ -15,7 +15,7 @@ Read by `read_files` from the pinned client tables (schema digest pinned like th
 * mods of that domain (`Mods`): 906. generation (`ModGenerationType` enumeration), families, spawn weights by tag, `RadiusJewelType`,
   granted effects, stats `[[stat id, [min, max]]]`.
 * rarity limits (`Rarity`): prefixes, suffixes and mods of Normal, Magic, Rare, Unique.
-* sockets: every `PassiveSkills` row with `IsJewelSocket` (68), by graph id.
+* sockets: every `PassiveSkills` row with `IsJewelSocket` (68), by graph id, with `IsAnointmentOnly` and `PassiveJewelSlots.SinisterJewelSocket`.
 * `stat_text`: the client text of every stat on those mods, as in `gear_mods/2`.
 
 `jewels.load(snapshot, digest)` refuses a snapshot whose digest differs ("invalid or stale jewels snapshot"). `DamageReplay(..., jewels=(snapshot, digest))`
@@ -34,14 +34,16 @@ without jewels gives the same results with or without a jewels snapshot (the sam
 
 ## Legality (each failure is a refusal with the reason, never a zero)
 
-* socket: the node is a passive node, flagged `IsJewelSocket`, in the allocated nodes, and holds one jewel. Reasons: `node N is unknown`,
-  `node N is not a jewel socket`, `socket N is not allocated`, `socket N holds more than one jewel`.
+* socket: the node is a passive node, flagged `IsJewelSocket`, not sinister and not anointment-only, in the allocated nodes, and holds one jewel. Reasons: `node N is unknown`,
+  `node N is not a jewel socket`, `socket N is not a tree socket (sinister or anointment-only ...)`, `socket N is not allocated`, `socket N holds more than one jewel`.
+  Six flagged nodes are both sinister and anointment-only (`voices_jewel_slot1` to `5`, graph ids 62152 26178 23960 39087 3367, and `DeliriumAnoint_ZarokhsGift_` 11184): they come from the Voices unique or an anoint,
+  not from the tree, and are refused. 62 tree sockets remain.
 * base: a plain base only. Refused: a base with an implicit mod or a `*radius_jewel` tag (Time-Lost jewels: radius), and a base tagged
   `not_for_sale` (Timeless and Diamond: timeless, unique-only).
 * rarity: Normal, Magic or Rare. Unique is refused (its stats, radius and conversion effects are out of scope).
 * mod: must be in the jewel domain, a prefix or suffix, not radius-tied (`RadiusJewelType` other than the value every plain-base mod has), without granted effects, with a
   positive spawn weight on the base (first listed tag the base has, `default` always matches), no family twice, values inside the client range.
-* counts: at most the prefixes, suffixes and total mods of the `Rarity` row of the jewel's rarity. Minimums (`MinMods`) are not enforced: an under-rolled rare is a subset of a legal one.
+* counts: at most the prefixes, suffixes and total mods of the `Rarity` row of the jewel's rarity. Minimums (`MinMods`) are not enforced: a scenario may list only some of a jewel's mods, and an under-rolled rare is a subset of a legal one (tested).
 * worn items cannot use the slot `Jewel <node>`: `item_modifiers` refuses it unless `catalog.jewels` passes `jewel_slots=True` ("jewel slots go in jewels, not items").
 
 A mod is modeled when some plain base can roll it: 158 of 906. The rest: 472 unique-generation mods, 214 radius mods, 51 that spawn on no plain base,
@@ -50,9 +52,9 @@ A mod is modeled when some plain base can roll it: 158 of 906. The rest: 472 uni
 
 ## Model choices and uncertainty (#117, #135)
 
-* The socket rule is the client flag only. 66 of the 68 flagged nodes are sockets in PoB's tree 1_0; `AscendancyWitch3Notable1` (Crystalline Phylactery, a notable) and
-  `jewel_slot2019` are flagged by the client and absent as sockets from PoB's tree. `DeliriumAnoint_ZarokhsGift_` is flagged and is a socket in both. Whether the ascendancy notable's socket works in
-  game is unverified.
+* The socket rule is the client fields above. PoB's tree 1_0 has 66 sockets: the 6 restricted nodes (PoB does not exclude them) and 60 of the 62 client tree sockets. The two client tree sockets PoB lacks are
+  `AscendancyWitch3Notable1` and `jewel_slot2019`. `AscendancyWitch3Notable1` (Crystalline Phylactery) is an ascendancy notable flagged `IsJewelSocket`: it stays a socket here, and whether its ascendancy is taken is
+  the passives layer's job, not checked here (the node must only be in the allocated nodes). Whether its socket works in game is unverified.
 * PoB comparison (`docs/evidence/P07/jewels-2e216b1/README.md`): 102 of 103 variants equal PoB. The one difference is a refused stat: Damage Penetrates Fire Resistance has no row (it is listed and counted against coverage), so an enemy with fire resistance takes more damage in PoB than in the engine.
 * Connectivity of the allocated nodes is not checked here, as for every node list in the engine.
 * The `Rarity` table gives 3 prefixes, 3 suffixes and 6 mods for Rare. It is not jewel specific. If the game limits jewels more tightly (not read from a client table), the engine accepts more than the game does.

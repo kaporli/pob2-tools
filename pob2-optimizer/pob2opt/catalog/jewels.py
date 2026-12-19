@@ -30,7 +30,8 @@ TABLES = (
     ("Stats", ("Id",)),
     ("ModFamily", ("Id",)),
     ("Rarity", ("Id", "MinMods", "MaxMods", "MaxPrefix", "MaxSuffix")),
-    ("PassiveSkills", ("Id", "PassiveSkillGraphId", "Name", "IsJewelSocket")),
+    ("PassiveSkills", ("Id", "PassiveSkillGraphId", "Name", "IsJewelSocket", "IsAnointmentOnly")),
+    ("PassiveJewelSlots", ("Slot", "SinisterJewelSocket")),
 )
 
 
@@ -108,8 +109,13 @@ def project(tables: dict, generation: dict) -> dict:
                         "max_suffix": r["MaxSuffix"]} for r in tables["Rarity"]}
     if set(rarity) != set(_RARITIES):
         raise ValueError("unexpected rarities")
-    sockets = [{"graph_id": p["PassiveSkillGraphId"], "id": p["Id"], "name": p["Name"]}
-               for p in tables["PassiveSkills"] if p["IsJewelSocket"]]
+    skills = tables["PassiveSkills"]
+    sinister = {_ref(skills, r["Slot"], "PassiveJewelSlots")["PassiveSkillGraphId"]
+                for r in tables["PassiveJewelSlots"] if r["SinisterJewelSocket"]}
+    sockets = [{"graph_id": p["PassiveSkillGraphId"], "id": p["Id"], "name": p["Name"],
+                "anointment_only": bool(p["IsAnointmentOnly"]),
+                "sinister": p["PassiveSkillGraphId"] in sinister}
+               for p in skills if p["IsJewelSocket"]]
     graph = [s["graph_id"] for s in sockets]
     if len(set(graph)) != len(graph):
         raise ValueError("duplicate socket graph id")
@@ -207,7 +213,7 @@ def resolve(jewels, index: JewelIndex, passive_index, nodes) -> list:
     """The jewels as items for `gear.item_modifiers` (slot "Jewel <node>"), every problem refused with its reason.
 
     jewels: [{node, base_id, rarity, mods: [{mod_id, values}]}]. nodes: the allocated graph ids. A socket must be a node of
-    the passives, allocated and flagged a jewel socket, and holds one jewel. A jewel must be a magic or rare jewel of a
+    the passives, flagged a jewel socket and neither sinister nor anointment-only, allocated, and holds one jewel. A jewel must be a magic or rare jewel of a
     plain base, with mods that roll on the base, no family twice and no more prefixes, suffixes or mods than its rarity
     allows (Rarity table)."""
     if type(jewels) is not tuple:
@@ -226,6 +232,8 @@ def resolve(jewels, index: JewelIndex, passive_index, nodes) -> list:
             why.append(f"node {node} is unknown")
         elif node not in index.sockets:
             why.append(f"node {node} is not a jewel socket")
+        elif index.sockets[node]["anointment_only"] or index.sockets[node]["sinister"]:
+            why.append(f"socket {node} is not a tree socket (sinister or anointment-only: Voices or an anoint), out of scope")
         elif node not in allocated:
             why.append(f"socket {node} is not allocated")
         if node in used:

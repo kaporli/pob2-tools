@@ -255,10 +255,12 @@ def main(argv=None):
     for v in variants:
         v["key"] = tuple(v["key"])
     results = {r["name"]: r for r in pob["results"]}
-    client_sockets = set(scorer.replay.jewel_index.sockets)
-    print("jewel sockets: client", len(client_sockets), "PoB tree", len(pob["sockets"]),
-          "equal" if client_sockets == set(pob["sockets"]) else "differ: client only %s, PoB only %s" % (
-              sorted(client_sockets - set(pob["sockets"])), sorted(set(pob["sockets"]) - client_sockets)))
+    nodes = scorer.replay.jewel_index.sockets
+    tree = {g for g, s in nodes.items() if not (s["anointment_only"] or s["sinister"])}
+    pob_sockets = set(pob["sockets"])
+    print(f"jewel sockets: client {len(nodes)} flagged, {len(tree)} tree sockets (not sinister or anointment-only); PoB tree {len(pob_sockets)}")
+    print(f"  client tree sockets PoB lacks {sorted(tree - pob_sockets)}; PoB sockets that are client sinister or "
+          f"anointment-only {sorted(pob_sockets & (set(nodes) - tree))}; PoB sockets the client does not flag {sorted(pob_sockets - set(nodes))}")
     rewards = POB_DEFAULT_REWARDS
     rows, base_ok = [], {}
     for v in variants:
