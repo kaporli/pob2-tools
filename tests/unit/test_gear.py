@@ -1,0 +1,197 @@
+import json
+import sys
+from pathlib import Path
+
+import pytest
+
+from pob2opt.catalog.gear import (SCHEMA, classify, item_modifiers, load, pob_local, pob_row,
+                                  project_item_mods)
+from pob2opt.domain.identity import content_hash
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
+import check_gear  # noqa: E402
+
+FLAGS = {"ModFlag": {"Attack": 1, "Spell": 2, "Hit": 4, "Cast": 16, "Weapon2H": 34359738368},
+         "KeywordFlag": {"Attack": 65536, "Spell": 131072, "Totem": 16384}}
+WEAPONS = [{"base_id": "Bow1"}]
+MODS = {
+    "Str1": [("additional_strength", (5, 8))],
+    "AttackDmg1": [("attack_damage_+%", (10, 20))],
+    "EleAttack1": [("elemental_damage_with_attack_skills_+%", (10, 20))],
+    "AddFire1": [("local_minimum_added_fire_damage", (1, 2)), ("local_maximum_added_fire_damage", (3, 5))],
+    "AddPhys1": [("local_minimum_added_physical_damage", (4, 6)),
+                 ("local_maximum_added_physical_damage", (8, 10))],
+    "PhysInc1": [("local_physical_damage_+%", (40, 49))],
+    "PhysInc2": [("local_physical_damage_+%", (10, 19))],
+    "Speed1": [("local_attack_speed_+%", (5, 7))],
+    "Crit1": [("local_critical_strike_chance", (101, 150))],
+    "CritInc1": [("local_critical_strike_chance_+%", (10, 15))],
+    "Acc1": [("local_accuracy_rating", (11, 20))],
+    "Life1": [("base_maximum_life", (10, 20))],
+    "Cond1": [("damage_+%_while_dual_wielding", (5, 9))],
+    "Mix1": [("additional_strength", (1, 2)), ("local_accuracy_rating", (3, 4)),
+             ("base_maximum_life", (1, 1))],
+    "Grant1": [("additional_strength", (1, 2))],
+}
+
+
+def _tables(domain_of=None):
+    ids = sorted({s for stats in MODS.values() for s, _ in stats})
+    rows = []
+    for mod_id, stats in MODS.items():
+        row = {"Id": mod_id, "Level": 1, "Domain": (domain_of or {}).get(mod_id, 1),
+               "GrantedEffectsPerLevel": [0] if mod_id == "Grant1" else []}
+        for k in range(1, 9):
+            stat = stats[k - 1] if k <= len(stats) else None
+            row[f"Stat{k}"] = ids.index(stat[0]) if stat else None
+            row[f"Stat{k}Value"] = list(stat[1]) if stat else None
+        rows.append(row)
+    return {"Stats": [{"Id": s} for s in ids], "Mods": rows}
+
+
+INDEX = project_item_mods(_tables())
+
+
+def _wear(slot, base, *mods):
+    return {"slot": slot, "base_id": base, "mods": [{"mod_id": m, "values": v} for m, v in mods]}
+
+
+def test_projection_keeps_item_domain_only():
+    index = project_item_mods(_tables({"Life1": 3}))
+    assert "Life1" not in index and "Str1" in index
+    assert index["AddFire1"]["stats"][1] == ["local_maximum_added_fire_damage", [3, 5]]
+
+
+def test_projection_rejects_bool_and_bad_range():
+    bad = _tables()
+    bad["Mods"][0]["Stat1Value"] = [True, 8]
+    with pytest.raises(ValueError, match="expected integer"):
+        project_item_mods(bad)
+    bad = _tables()
+    bad["Mods"][0]["Stat1Value"] = [9, 8]
+    with pytest.raises(ValueError, match="invalid range"):
+        project_item_mods(bad)
+
+
+def test_global_affix_row():
+    got = item_modifiers([_wear("Ring 1", "Ring1", ("Str1", [6]), ("AttackDmg1", [12]))], INDEX, WEAPONS)
+    assert got["local"] == {}
+    assert got["rows"][0] == {"source": "item:Ring 1:Str1", "stat": "additional_strength", "name": "Str",
+                              "kind": "BASE", "value": 6, "damage_types": None,
+                              "tags_required": (), "keywords_required": ()}
+    assert got["rows"][1]["name"] == "Damage" and got["rows"][1]["tags_required"] == ("Attack",)
+
+
+def test_keyword_scope_row():
+    row = item_modifiers([_wear("Amulet", "A", ("EleAttack1", [15]))], INDEX, WEAPONS)["rows"][0]
+    assert row["tags_required"] == () and row["keywords_required"] == ("Attack",)
+    assert row["damage_types"] == ("fire", "cold", "lightning")
+
+
+def test_local_weapon_block():
+    items = [_wear("Weapon 1", "Bow1", ("AddFire1", [2, 4]), ("AddPhys1", [5, 9]), ("PhysInc1", [45]),
+                   ("PhysInc2", [10]), ("Speed1", [6]), ("Crit1", [120]), ("CritInc1", [12]),
+                   ("Acc1", [15]), ("Str1", [5]))]
+    got = item_modifiers(items, INDEX, WEAPONS)
+    block = got["local"]["Weapon 1"]
+    assert block["added"] == {"fire": [2, 4], "physical": [5, 9]}
+    assert (block["physical_increase"], block["attack_speed_increase"], block["accuracy"]) == (55, 6, 15)
+    assert (block["crit_base"], block["crit_increase"]) == (120, 12)
+    assert [r["stat"] for r in got["rows"]] == ["additional_strength"]
+    assert ("PhysicalMin", "BASE", 0, 5) in pob_local(block)
+    assert ("CritChance", "BASE", 0, 1.2) in pob_local(block)
+
+
+def test_local_mod_is_not_global_on_second_weapon():
+    items = [_wear("Weapon 1", "Bow1", ("PhysInc1", [45])), _wear("Weapon 2", "Bow1")]
+    got = item_modifiers(items, INDEX, WEAPONS)
+    assert got["rows"] == []
+    assert got["local"]["Weapon 1"]["physical_increase"] == 45
+    assert got["local"]["Weapon 2"]["physical_increase"] == 0
+
+
+def test_local_mod_on_ring_refused():
+    with pytest.raises(ValueError, match="local stat .* on non-weapon Ring 1"):
+        item_modifiers([_wear("Ring 1", "Ring1", ("PhysInc1", [45]))], INDEX, WEAPONS)
+    with pytest.raises(ValueError, match="non-weapon Weapon 2"):  # a shield is not a weapon base
+        item_modifiers([_wear("Weapon 2", "Shield1", ("Acc1", [12]))], INDEX, WEAPONS)
+
+
+def test_roll_outside_range_refused():
+    for mod, value in (("Str1", 9), ("Str1", 4), ("PhysInc1", 50)):
+        with pytest.raises(ValueError, match="outside"):
+            item_modifiers([_wear("Weapon 1", "Bow1", (mod, [value]))], INDEX, WEAPONS)
+    for bad in (True, 6.0):
+        with pytest.raises(ValueError, match="expected integer"):
+            item_modifiers([_wear("Ring 1", "R", ("Str1", [bad]))], INDEX, WEAPONS)
+
+
+def test_unknown_and_malformed_input_refused():
+    for item, text in ((_wear("Ring 1", "R", ("Nope1", [1])), "unknown mod"),
+                       (_wear("Ring 1", "R", ("Grant1", [1])), "grants effects"),
+                       (_wear("Hat", "R"), "unknown slot"),
+                       (_wear("Ring 1", "R", ("Str1", [5, 6])), "takes 1 values"),
+                       (_wear("Ring 1", "R", ("Str1", [5]), ("Str1", [6])), "repeats")):
+        with pytest.raises(ValueError, match=text):
+            item_modifiers([item], INDEX, WEAPONS)
+    with pytest.raises(ValueError, match="worn twice"):
+        item_modifiers([_wear("Ring 1", "R"), _wear("Ring 1", "R")], INDEX, WEAPONS)
+
+
+def test_unknown_and_unmodeled_stats_are_refusals():
+    got = item_modifiers([_wear("Weapon 1", "Bow1", ("Life1", [15]), ("Cond1", [6]), ("Mix1", [1, 3, 1]))],
+                         INDEX, WEAPONS)
+    assert [(r["stat"], r["reason"]) for r in got["refusals"]] == [
+        ("base_maximum_life", "defence, resource or recovery"),
+        ("damage_+%_while_dual_wielding", "condition or enemy state"),
+        ("base_maximum_life", "defence, resource or recovery")]
+    assert classify("some_new_stat") == "unmodeled stat"
+    assert classify("local_accuracy_rating") == ""
+
+
+def test_unpaired_added_damage_refused():
+    index = project_item_mods(_tables())
+    index["AddFire1"] = dict(index["AddFire1"], stats=index["AddFire1"]["stats"][:1])
+    with pytest.raises(ValueError, match="unpaired added fire"):
+        item_modifiers([_wear("Weapon 1", "Bow1", ("AddFire1", [1]))], index, WEAPONS)
+
+
+def test_flag_translation_splits_flags_and_keywords():
+    def mod(name, flags=0, keyword=0, tags=(), kind="INC"):
+        return {"name": name, "type": kind, "value": 10, "flags": flags, "keywordFlags": keyword,
+                "tags": list(tags)}
+    assert pob_row(mod("Damage", 1), FLAGS)["tags_required"] == ("Attack",)
+    row = pob_row(mod("ElementalDamage", 0, 65536), FLAGS)
+    assert row["tags_required"] == () and row["keywords_required"] == ("Attack",)
+    row = pob_row(mod("Speed", 16), FLAGS)
+    assert row["tags_required"] == ("Cast",) and row["keywords_required"] == ()
+    for bad, text in ((mod("Damage", 34359738368), "unsupported flag Weapon2H"),
+                      (mod("Damage", 0, 16384), "unsupported keyword Totem"),
+                      (mod("Damage", tags=["type=Condition,var=X"]), "condition"),
+                      (mod("Life"), "unmodeled modifier Life"),
+                      (mod("Damage", kind="FLAG"), "unsupported type")):
+        with pytest.raises(ValueError, match=text):
+            pob_row(bad, FLAGS)
+
+
+def test_snapshot_roundtrip():
+    snap = {"schema": SCHEMA, "sources": {}, "mods": [INDEX[m] for m in sorted(INDEX)]}
+    assert load(snap, content_hash(snap))["Str1"] == INDEX["Str1"]
+    with pytest.raises(ValueError, match="invalid or stale"):
+        load(snap, "0" * 64)
+    with pytest.raises(ValueError, match="invalid or stale"):
+        load(dict(snap, schema="x"), content_hash(dict(snap, schema="x")))
+
+
+EXCERPT = Path(r"C:\Users\Elias\PycharmProjects\pob2-tools\runs\gear-excerpt")
+FLAGS_FILE = Path(r"C:\Users\Elias\PycharmProjects\pob2-tools\runs\passive-excerpt\pob_flags.json")
+
+
+def test_excerpt_parity_with_pob():
+    if not (EXCERPT / "mods.json").is_file() or not FLAGS_FILE.is_file():
+        pytest.skip("gear excerpt not present")
+    index = project_item_mods(check_gear.excerpt_tables(EXCERPT / "mods.json"))
+    pob = json.loads((EXCERPT / "pob_item_mods.json").read_text(encoding="utf-8"))
+    out, problems, _ = check_gear.compare(index, pob, json.loads(FLAGS_FILE.read_text(encoding="utf-8")))
+    assert not problems
+    assert out["comparable rolls"] > 0 and out["compared local entries"] > 0

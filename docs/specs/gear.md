@@ -1,0 +1,97 @@
+# Gear affix modifiers (#238)
+
+`pob2opt/catalog/gear.py` turns worn items into modifier rows (same shape as the
+passives, #237) and per-weapon local blocks that the hit model (#239) applies to
+the weapon base. It reads the client `Mods` and `Stats` tables only. Values must be
+exact integers (bool refused). Nothing is wired into `combat/*`.
+
+## API
+
+* `project_item_mods(tables)`: `{mod_id: {id, level, granted, stats: [[stat_id, [min, max]]]}}`
+  for `Domain == 1` mods (every mod in PoB's item list has domain 1). Stats come
+  from `Stat1..Stat8` and `Stat1Value..Stat8Value` (`[min, max]`).
+* `item_modifiers(items, index, weapons)`: `{"rows", "local", "refusals"}`.
+  `items` is `[{slot, base_id, mods: [{mod_id, values: [int per stat]}]}]`.
+  `weapons` is the `project_weapons` list; a base is a weapon when its `base_id` is listed
+  and its slot is `Weapon 1` or `Weapon 2`.
+* `classify(stat_id)`: refusal reason, or `""` when modeled (global or local).
+* `pob_row(mod, flag_bits)`, `pob_local(block)`: PoB-side translation for parity checks.
+
+Slots: `Weapon 1, Weapon 2, Helmet, Body Armour, Gloves, Boots, Amulet, Ring 1, Ring 2, Belt`.
+
+Input errors raise `ValueError`: unknown slot or mod, a slot worn twice, a mod repeated on
+an item, a granted-effect mod, a wrong value count, a value outside the client range,
+an unpaired added-damage min/max, and a modeled local stat on a non-weapon (a ring,
+or a shield in `Weapon 2`). Unmodeled stats are returned as refusals.
+
+## Global rows
+
+`{source, stat, name, kind, value, damage_types, tags_required, keywords_required}`.
+`source` is `item:<slot>:<mod_id>`. The stat table is the passives `_STATS`, unchanged.
+`tags_required` is derived from PoB ModFlag bits, `keywords_required` from KeywordFlag
+bits (skill must have the keyword). Only `elemental_damage_with_attack_skills_+%` is a
+keyword stat (`_KEYWORD_STATS`); every other passives template tag is a ModFlag tag.
+
+## Local weapon block
+
+One per weapon slot in `local[slot]`, built only from client `local_*` stat ids, summed
+over the item's mods, in client units:
+
+| field | stat |
+| --- | --- |
+| `added[type] = [min, max]` | `local_minimum/maximum_added_<physical, fire, cold, lightning, chaos>_damage` |
+| `physical_increase` (%) | `local_physical_damage_+%` |
+| `crit_base` (hundredths of %) | `local_critical_strike_chance` |
+| `crit_increase` (%) | `local_critical_strike_chance_+%` |
+| `attack_speed_increase` (%) | `local_attack_speed_+%` |
+| `accuracy` | `local_accuracy_rating` |
+
+`sources` lists the contributing `item:<slot>:<mod_id>`. Local stats never produce
+global rows.
+
+### Order #239 must follow (PoB `Classes/Item.lua`, `BuildModListForSlotNum`)
+
+1. Attack rate (2505-2506): `AttackSpeedInc` = sum of local Speed INC; rate =
+   `round(base rate * (1 + inc / 100), 2)`.
+2. Damage per type (2515-2516): `min = base min + added min`, same for max. Base ranges
+   come from the weapon base (`catalog/implicits.py` `weapon_ranges`).
+3. Physical only (2518-2529): `round(min * (1 + physical_increase / 100) * (1 + quality / 100))`,
+   same for max. Elemental types would scale by local elemental increases (2526, not modeled);
+   chaos is not scaled.
+4. Crit (2540): `round((base crit + crit_base) * (1 + crit_increase / 100), 2)` in percent.
+5. Accuracy (2545-2553): PoB keeps local accuracy as a global BASE mod conditional on the
+   weapon attacking (`MainHandAttack` or `OffHandAttack`). It is not folded into the weapon.
+
+Quality is item state, not an affix, and is not modeled here.
+
+## Refusals
+
+A stat outside both tables is refused with the passives reason labels (`classify`):
+display only, map or league mechanic, condition or enemy state, scaled per count or
+stat, weapon specific, minion companion or ally, conversion extra or added damage,
+ailment buildup or status, defence resource or recovery, penetration, area duration
+cooldown or movement, critical or damage with unmodeled scope, else `unmodeled stat`.
+Local stats not in the table (local crit multiplier, armour, evasion, energy shield,
+requirements, block, sockets, leech) land in those reasons. PoB-side refusals match
+passives (`condition`, `multiplier`, `per stat`, `unsupported flag/keyword`, ...).
+
+## Snapshot
+
+`python -m pob2opt.catalog.gear --install $game --tools $tools` prints the build and the
+content hash of a `catalog.gear_mods/1` snapshot (`schema`, `sources`, `mods` sorted by id).
+`load(snapshot, digest)` returns `{mod_id: mod}` and refuses a wrong schema or hash with
+`invalid or stale gear mods snapshot`.
+
+## Parity check
+
+```powershell
+python scripts/check_gear.py --excerpt mods.json --pob pob_item_mods.json --pob-flags pob_flags.json
+python scripts/check_gear.py --install $game --tools $tools --gear-hash $hash --pob pob_item_mods.json
+```
+
+Prints the records digest, coverage by reason (mods and stat occurrences) and, with
+`--pob`, rolls each modeled mod at minimum and maximum and compares: global rows by
+name, kind, value, damage types, tags and keywords; local entries against PoB mods that
+`calcLocal` would take as local (exact flags, no keyword flags, no tags). Exits 1 on any
+mismatch; `--allow-drift` excuses value and absent-stat drift only. Stats that modeled
+mods use but PoB's item list never exercises are listed as not compared.
