@@ -11,6 +11,7 @@ from types import MappingProxyType
 
 from ..domain.identity import content_hash
 from .encounter import Action, Result, simulate
+from .periodic import UnsupportedEffect
 from .events import DEFAULT_MAX_EVENTS, EventLimitExceeded
 
 RULE = "base-flat-mana/1"
@@ -128,7 +129,10 @@ class CatalogReplay:
             actions, bindings = _bind(self._index, reqs)
         except (ValueError, TypeError) as exc:
             return Replay("unsupported", (str(exc),), None, ())
-        result = simulate(actor, targets, actions, limit_us, max_events=max_events)
+        try:
+            result = simulate(actor, targets, actions, limit_us, max_events=max_events)
+        except UnsupportedEffect as exc:
+            return Replay("unsupported", (str(exc),), None, ())
         return Replay("modeled", (), result, bindings, self._hash)
 
 
