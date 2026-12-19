@@ -17,31 +17,41 @@ lexicon's reading; nothing in the lexicon or `catalog.passives` changes). With a
 The hit reads `accuracy_doubled`, `never_crit`, `damage_75_to_fire` and `fire_spell_fire_to_chaos` (`combat.modifiers.bucket`, `damage_replay`).
 `combat.defences.defences(..., keystone_index=...)` reads `life_is_1`, `chaos_immune`, `evasion_to_armour`, `no_mana`, `no_spirit` and
 `strength_life_halved`. Chaos immunity removes chaos damage from the enemy hit in the survival numbers of `client_score`.
-Without the snapshot nothing changes and the result key `keystones` is absent. A run whose hits applied a keystone flag reports rule `typed-hit/9`
-(`typed-hit/6` or `/8` plus keystone flags); every other run keeps its rule.
+Without the snapshot nothing changes and the result key `keystones` is absent.
+
+A hit applies a keystone flag only when the flag changes that hit: accuracy doubled needs an attack, never crit and Avatar of Fire always count, Blackflame
+Covenant needs a Fire spell. A keystone row no hit flag changes stays in the hit's `unapplied` list (reason "defences only" or "no effect on this hit"), so
+defence-only keystones are visible in a hit-only run. A run with at least one applied keystone flag appends `+9` to its rule: `typed-hit/6+9`, `typed-hit/7+9`
+(conditions), `typed-hit/8+9`. The marker composes, so the condition marker is kept. Any other run keeps its rule.
 
 A rule is written against the client definition lines of its keystone. A changed definition, a snapshot of another build than the passives
 snapshot, or a keystone on the tree that has no rule is refused as stale.
 
 ## Model choices (#135)
 
-* Resolute Technique: the client definition is "Accuracy Rating is Doubled" and "Never deal Critical Hits". Doubling is one MORE of 100 on
-  accuracy, applied once however many sources grant it; a spell has no accuracy, so it has no effect there. Never crit sets the crit chance to 0.
-  "Hits cannot be evaded" (the issue text) is not in the client definition and is not modeled. PoB reports `CritMultiplier` 0 for a build that never
-  crits; the engine keeps its multiplier and an effective crit of 0, and the comparison reads the crit chance.
-* Avatar of Fire: 75% of the damage of every other type converts to fire and the rest of the other types is not dealt. Skill conversion and this
-  conversion share one table here, so a skill that converts damage itself is refused (the two passes share a budget this table does not split).
-* Blackflame Covenant: all fire damage of a fire spell converts to chaos. The ignite and flammability lines have no slot (partial).
-* Chaos Inoculation: life 1, chaos damage not taken (not a resistance: penetration does not lower it). The bleed immunity has no slot (partial).
-* Iron Reflexes: the evasion base (items and global) joins the armour base before the armour modifiers; evasion is 0.
-* Blood Magic and Embrace the Night: mana and spirit are 0; the cost conversion and the nightguard lines have no slot (partial).
-* Giant's Blood: the life of Strength is halved. The weapon pairing and attribute requirement lines have no slot (partial). Slot rules already name
-  the flag `GiantsBlood` for off-hand rules and still treat it as unknown: wiring the build's flags to them is open.
-* Eldritch Battery is refused: doubled mana costs have no slot and the client wording of the energy shield conversion has no rounding source
-  (PoB does not parse that wording, so it cannot confirm one).
+Each choice names what the client text says and what it does not settle. The oracle rows are in `docs/evidence/P07/keystones-2e216b1/oracle.txt`.
 
-Remaining uncertainty: a partial keystone applies only the quantities listed. PoB agrees on those quantities in 135 variants (see the evidence)
-and says nothing on the unmodeled lines. The rule table is hand-written engine code checked against the client text, not derived from it.
+* Resolute Technique: the client definition is "Accuracy Rating is Doubled" and "Never deal Critical Hits". Doubling is one MORE of 100 on accuracy, applied once
+  however many sources grant it (engine choice; the text does not say whether sources stack; rows `*/resolute_technique`, `*+eva/resolute_technique`: accuracy 336 to 672,
+  hit chance 53 to 75). A spell has no accuracy, so doubling has no effect there. Never crit sets the crit chance to 0.
+  "Hits cannot be evaded" (the issue text) is not in the client definition and is not modeled. The oracle reports `CritMultiplier` 0 for a build that never
+  crits; the engine keeps its multiplier and an effective crit of 0, and the comparison reads the crit chance.
+* Avatar of Fire: 75% of the damage of every other type converts to fire and the rest of the other types is not dealt. Skill conversion and this conversion
+  share one table here, so a skill that converts damage itself is refused: the text does not say how the two share the 100% budget. Rows `*/keystone_avatar_of_fire`.
+* Blackflame Covenant: all fire damage of a fire spell converts to chaos. The ignite and flammability lines have no slot (partial). Rows `fireball*/keystone_fire_spells_become_chaos_spells`.
+* Chaos Inoculation: life 1 and chaos damage removed from the enemy hit in survival. Engine model choice: immunity is not a resistance, so penetration does not lower
+  it; the text only says "Immune to Chaos Damage". The oracle rows `*/keystone_chaos_inoculation` check the pools (Life 1), not survival. Bleed immunity has no slot (partial).
+* Iron Reflexes: the text says all Evasion Rating converts to Armour. Engine model choice: the evasion base (items and global) joins the armour base before the armour
+  modifiers, so armour increases and more rows scale it, and evasion is 0. The text does not settle that order. Rows `*/keystone_iron_reflexes`
+  (`fireball_fire_nodes+body`: Armour 216 to 410, Evasion 194 to 0).
+* Blood Magic and Embrace the Night: mana and spirit are 0; the cost conversion and the nightguard lines have no slot (partial). Rows `*/keystone_blood_magic`, `*/keystone_darkness`.
+* Giant's Blood: the text says the inherent life of Strength is halved. Engine model choice: half of the client constant `life_per_strength` (2 in this build), so exactly 1 life per
+  Strength; the text does not settle the rounding of an odd constant. Rows `*/keystone_giants_blood` (Life 699 to 684). The weapon pairing and attribute requirement lines have no slot (partial).
+  Slot rules already name the flag `GiantsBlood` for off-hand rules and still treat it as unknown: wiring the build's flags to them is open.
+* Eldritch Battery is refused: doubled mana costs have no slot.
+
+Remaining uncertainty: a partial keystone applies only the quantities listed. The oracle agrees on those quantities in 135 variants and says nothing on the unmodeled
+lines. The rule table is hand-written engine code checked against the client text, not derived from it.
 
 ## Table
 
@@ -59,7 +69,7 @@ not on the tree. 125 are atlas, league or map nodes.
 | Chaos Inoculation (56349) | `keystone_chaos_inoculation` | partial | life_is_1, chaos_immune | no bleed model (the bleed immunity is not read) |
 | Conduit (33979) | `keystone_conduit` | refused | - | no charge or ally model |
 | Crimson Assault (9085) | `keystone_crimson_assault` | refused | - | no bleed or aggravate model |
-| Eldritch Battery (57513) | `keystone_eldritch_battery` | refused | - | doubled mana costs have no slot, and the energy shield to mana conversion has no rounding source |
+| Eldritch Battery (57513) | `keystone_eldritch_battery` | refused | - | doubled mana costs have no slot |
 | Elemental Equilibrium (46742) | `keystone_elemental_equilibrium` | refused | - | no elemental infusion remnant model |
 | Embrace the Night (14793) | `keystone_darkness` | partial | no_spirit | no nightguard model |
 | Emergency Aid (33255) | `keystone_emergency_aid` | refused | - | no companion or flask model |

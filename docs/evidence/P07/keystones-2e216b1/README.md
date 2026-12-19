@@ -52,7 +52,7 @@ TotalDPS, HitChance, CritChance, Life, Mana, Spirit, Armour, Evasion, Energy Shi
 Result: 135 ok, 0 mismatch, 0 refused. The effects PoB shows against the keystone-free baseline: Resolute Technique (Accuracy 336 to 672, hit chance 53 to 75 against
 1500 evasion, crit chance to 0, DPS 22.48 to 30.99), Avatar of Fire (damage 29.9 to 22.6 on an attack), Blackflame Covenant (fire spell hit 14.4 to 11.8), Chaos
 Inoculation (Life 1), Iron Reflexes (Armour and Evasion swap), Blood Magic (Mana 0), Embrace the Night (Spirit 0), Giant's Blood (Life 699 to 684). The engine rule is
-`typed-hit/9` exactly where a hit flag applied.
+The rule id gains `+9` (for example `typed-hit/6+9`) exactly where a hit flag changed the hit; defence-only keystones stay in the hit report as unapplied.
 
 Two scenarios were dropped (`mace_strike_aspd_crit_acc`, `armour_breaker_amulet_crit`): their baseline is unmapped because their weapon is not reproducible by a client base. That is an earlier limit, not a keystone one.
 Whole-build `mixed_09` (Avatar of Fire), `mixed_10` and `mixed_11` (Iron Reflexes, Chaos Inoculation and others) match PoB on the compared fields with keystones read; their coverage stays low
@@ -83,4 +83,4 @@ Each audit script, run as in its README with the new code (outputs `audit-*.txt`
 python -m pytest tests -q
 ```
 
-3.12 and 3.10 (`py312-a`, `py310-a`): 5564 passed, 185 skipped, 1 xfailed, 0 failed on each. `tests/unit/test_keystones.py`: 9 tests.
+3.12 and 3.10 (`py312-a`, `py310-a`): 5570 passed, 185 skipped, 1 xfailed, 0 failed on each. `tests/unit/test_keystones.py`: 12 tests, plus one in `test_client_score.py`.

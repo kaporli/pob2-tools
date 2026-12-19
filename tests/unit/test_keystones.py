@@ -92,7 +92,7 @@ def test_bucket_flags_accuracy_once_and_never_crit():
     assert b.crit_chance(5) == 0
     assert len(b.applied) == 2
     spell = modifiers.bucket([], {"Hit", "Spell"}, False, keystones=e)
-    assert spell.acc_more == [] and spell.never_crit
+    assert spell.acc_more == [] and spell.never_crit and len(spell.applied) == 2  # never crit still changes a spell
     plain = modifiers.bucket([], {"Hit", "Attack"}, True)
     assert plain.acc_more == [] and not plain.never_crit and plain.crit_chance(5) == 5 and plain.accuracy(1000) == 1000
 
@@ -135,7 +135,8 @@ def test_defence_flags():
     base = TD.run(nodes=(1, 5, 7, 9))
     ir = defend(["keystone_iron_reflexes"])
     assert ir["Evasion"] == 0 and ir["Armour"] > base["Armour"]
-    assert ir["Armour"] == D._pool({("Armour", "BASE"): 100}, ("Armour",), base["Evasion"], 0, 0) or ir["Armour"] >= 100 + base["Evasion"] - 1
+    # the evasion base joins the armour base before the modifiers: no armour or evasion rows here, so the sum is exact
+    assert ir["Armour"] == base["Armour"] + base["Evasion"]
     ci = defend(["keystone_chaos_inoculation"])
     assert ci["Life"] == 1 and ci["keystones"]["immune"] == ["chaos"] and ci["EnergyShield"] == base["EnergyShield"]
     assert defend(["keystone_blood_magic"])["Mana"] == 0
@@ -151,3 +152,57 @@ def test_unmodeled_keystone_changes_nothing():
     got = defend(["keystone_vaal_pact", "resolute_technique"])
     assert {k: got[k] for k in ("Life", "Mana", "Armour", "Evasion", "EnergyShield")} == {
         k: base[k] for k in ("Life", "Mana", "Armour", "Evasion", "EnergyShield")}
+
+
+def test_a_flag_is_applied_only_when_it_changes_the_hit():
+    bc = K.read(index(), [row("keystone_fire_spells_become_chaos_spells")])
+    cold = modifiers.bucket([], {"Hit", "Spell", "Cold"}, False, keystones=bc)
+    assert cold.applied == [] and cold.unapplied[0][4] == "keystone keystone_fire_spells_become_chaos_spells: no effect on this hit"
+    fire = modifiers.bucket([], {"Hit", "Spell", "Fire"}, False, keystones=bc)
+    assert len(fire.applied) == 1 and fire.unapplied == []
+    ir = K.read(index(), [row("keystone_iron_reflexes"), row("keystone_chaos_inoculation", "item:Amulet:X")])
+    got = modifiers.bucket([], {"Hit", "Attack"}, True, keystones=ir)
+    assert got.applied == []
+    assert {u[1] for u in got.unapplied} == {"keystone_iron_reflexes", "keystone_chaos_inoculation"}
+    assert all(u[4].endswith("defences only") for u in got.unapplied)
+    rt = K.read(index(), [row("resolute_technique")])
+    assert modifiers.bucket([], {"Hit", "Attack"}, True, keystones=rt).unapplied == []
+
+
+class Hits:
+    def __init__(self, *applied):
+        self.breakdown = type("B", (), {"applied": applied})()
+
+
+def test_rule_marker_composes_with_the_runs_rule():
+    class Engine(DamageReplay):
+        def __init__(self, ks):
+            self._keystones = ks
+    e = Engine(index())
+    flag = Hits(("passive:1", "resolute_technique", "FLAG", 1))
+    plain = Hits(("passive:1", "damage", "INC", 10))
+    defence_only = Hits(("passive:1", "keystone_iron_reflexes", "FLAG", 1))
+    assert e._rule_with_keystones("typed-hit/6", [flag]) == "typed-hit/6+9"
+    assert e._rule_with_keystones("typed-hit/7", [flag]) == "typed-hit/7+9"
+    assert e._rule_with_keystones("typed-hit/8", [plain, flag]) == "typed-hit/8+9"
+    assert e._rule_with_keystones("typed-hit/7", [plain]) == "typed-hit/7"
+    assert e._rule_with_keystones("typed-hit/6", [defence_only]) == "typed-hit/6"  # no hit flag: no marker
+    assert Engine(None)._rule_with_keystones("typed-hit/6", [flag]) == "typed-hit/6"
+
+
+@pytest.mark.parametrize("source", ["item:Amulet:UniqueIronReflexes1", "item:Jewel 100:J1", "passive:5"])
+def test_a_flag_from_an_item_or_a_jewel_row_acts_like_a_node_flag(source):
+    real = modifiers.collect
+
+    def collect(*a, **k):
+        c = real(*a, **k)
+        c.rows = c.rows + [row("keystone_iron_reflexes", source)]
+        return c
+    modifiers.collect = collect
+    try:
+        got = TD.run(nodes=(1, 7), keystone_index=index())
+    finally:
+        modifiers.collect = real
+    assert got["Evasion"] == 0 and (source, "keystone_iron_reflexes", "FLAG", 1) in got["applied"]
+    e = K.read(index(), [row("resolute_technique", source)])
+    assert e.applied(K.HIT_FLAGS) == [(source, "resolute_technique", "FLAG", 1)]

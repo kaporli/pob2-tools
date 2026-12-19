@@ -264,7 +264,7 @@ class DamageReplay:
             jewels_catalog.check_pairing(self._jewels, self._passives, passives[0].get("sources"))
         # A keystones snapshot (catalog.keystones/1, hash-pinned) lets keystone flags from allocated nodes, worn items and jewels
         # reach the hit (#258). Without it a keystone row stays unapplied as before. A run whose hits applied a keystone flag
-        # reports typed-hit/9.
+        # appends +9 to its rule (typed-hit/6+9, typed-hit/7+9, typed-hit/8+9).
         self._keystones = None
         if keystones is not None:
             if self._rule != "typed-hit/6" or passives is None:
@@ -416,6 +416,15 @@ class DamageReplay:
             return CritInput(hit, Fraction(min(raw, 10000), 100), Fraction(100 + self._rules.player_crit_bonus, 100))
         base = weapon_crit if attack and own is None and weapon_crit is not None else Fraction(raw, 100)
         return CritInput(hit, mods.crit_chance(base), mods.multiplier(self._rules.player_crit_bonus))
+
+    def _rule_with_keystones(self, rule, hits):
+        """+9 (#258) when a keystone flag changed a hit: the hit's applied rows then hold a keystone FLAG row (rows no hit flag
+        changes are listed as unapplied). The marker composes with the run's rule, so typed-hit/7 (conditions) survives."""
+        if self._keystones is not None and any(
+                kind == "FLAG" and name in self._keystones and set(self._keystones[name].flags) & keystones_catalog.HIT_FLAGS
+                for h in hits for _, name, kind, _ in (h.breakdown.applied if h.breakdown else ())):
+            return rule + "+9"
+        return rule
 
     @staticmethod
     def _keystone_conversion(ks, own, tags):
@@ -675,9 +684,6 @@ class DamageReplay:
                 return DamageReport("unsupported", ("unknown secondary target",), None, (), None,
                                     self._hash, rule)
         timed = self._timed.run(actor, targets, actions, limit_us, max_events=max_events)
-        if self._keystones is not None and any(
-                kind == "FLAG" and name in self._keystones and self._keystones[name].flags
-                for h in hits for _, name, kind, _ in (h.breakdown.applied if h.breakdown else ())):
-            rule = "typed-hit/9"  # /6 or /8 plus keystone flags (#258)
+        rule = self._rule_with_keystones(rule, hits)
         return DamageReport(timed.status, timed.gaps, timed.result,
                             tuple(hits) if timed.result else (), timed, self._hash, rule)

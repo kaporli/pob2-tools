@@ -322,19 +322,33 @@ def bucket(rows, tags, attack, extra=(), weapon_slots=(), weapon_flags=None, con
             if row.get("requires"):
                 b.enabled.append((src, name, kind, value, tuple(row["requires"])))
     if keystones is not None:
-        _keystones(b, keystones, attack)
+        _keystones(b, keystones, attack, tags)
     return b
 
 
-def _keystones(b, effects, attack):
-    """Keystone flags of the hit (#258): Accuracy doubled (a MORE of 100, once however many sources grant it) and never
-    critical. A spell has no accuracy, so the doubling has no effect on it; its rows are still applied."""
+def _keystones(b, effects, attack, tags):
+    """Keystone flags of the hit (#258). A flag is applied only when it changes this hit:
+    accuracy doubled (a MORE of 100, once however many sources grant it) needs an attack, never crit always counts,
+    the 75% fire conversion always counts, the fire to chaos conversion needs a Fire spell. A keystone row none of its
+    hit flags changes stays visible in `unapplied` with the reason (defences only, or no effect on this hit)."""
     from ..catalog import keystones
+    effective = set()
     if "accuracy_doubled" in effects.flags and attack:
         b.acc_more.append(100)
+        effective.add("accuracy_doubled")
     if "never_crit" in effects.flags:
         b.never_crit = True
-    b.applied += effects.applied(keystones.HIT_FLAGS)
+        effective.add("never_crit")
+    if "damage_75_to_fire" in effects.flags:
+        effective.add("damage_75_to_fire")
+    if "fire_spell_fire_to_chaos" in effects.flags and "Fire" in tags and "Spell" in tags:
+        effective.add("fire_spell_fire_to_chaos")
+    b.applied += effects.applied(frozenset(effective))
+    for r, rule in effects.keystone_rows:
+        if not set(rule.flags) & effective:
+            why = ("defences only" if not set(rule.flags) & keystones.HIT_FLAGS
+                   else "no effect on this hit")
+            b.unapplied.append((r["source"], r["name"], r["kind"], r["value"], f"keystone {rule.name}: {why}"))
 
 
 def local_ranges(ranges, block):

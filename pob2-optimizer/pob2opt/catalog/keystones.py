@@ -99,8 +99,7 @@ REFUSED = {
     "keystone_pain_attunement": "no low life or recently hit state, incoming crit bonus is not read from the character",
     "keystone_arcane_archery": "weapon pairing and wand bonus rules are not modeled",
     "keystone_bulwark": "no dodge roll model",
-    "keystone_eldritch_battery": "doubled mana costs have no slot, and the energy shield to mana conversion has no "
-                                 "rounding source",
+    "keystone_eldritch_battery": "doubled mana costs have no slot",
     "keystone_withering_disintegration": "no damage over time or enemy debuff model",
     "keystone_lord_of_the_wilds": "no sceptre pairing or reservation efficiency model",
     "convert_all_life_leech_to_energy_shield_leech": "unused node, no leech model",

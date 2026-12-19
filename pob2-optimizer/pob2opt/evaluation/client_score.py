@@ -215,7 +215,9 @@ class ClientScorer:
         pools = incoming.Defences(d["Life"], d["EnergyShield"], d["Armour"], d["Evasion"], resistances)
         hit = enemy.hit
         if "chaos" in d.get("keystones", {}).get("immune", ()):
-            # Chaos Inoculation (#258): chaos damage is not taken (PoB ChaosDamageTaken more -100%, not a resistance).
+            # Chaos Inoculation (#258, engine model choice): the client text says immune to Chaos Damage. Immunity is not a
+            # resistance, so penetration does not lower it: the chaos part of the enemy hit is removed. The text does not settle
+            # that; the oracle agrees on the pools (oracle.txt rows */keystone_chaos_inoculation), survival has no oracle row.
             hit = replace(hit, damage=tuple((k, v) for k, v in hit.damage if k != "chaos"))
             if not hit.damage:
                 return self._finish(self._refused(["survival: the enemy hit is chaos damage only and the build is immune"]))
