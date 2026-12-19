@@ -85,8 +85,11 @@ class Collected:
     partial: list = field(default_factory=list)
 
 
-def collect(passive_index, gear_index, weapons, nodes, items, scope="hit"):
+def collect(passive_index, gear_index, weapons, nodes, items, scope="hit", jewels=(), jewel_index=None):
     """Rows from allocated nodes and worn items, local blocks and everything refused.
+
+    jewels: jewels in allocated sockets (catalog.jewels.resolve), read with jewel_index. Their rows, refusals and partial
+    lists join the items'; without jewels nothing changes.
 
     scope applies to gear only (the typed-hit/4 table, or "all" with defence and weapon-class stats). Passive rows
     are the client lexicon's in either scope; `bucket` and `defences` decide which of them apply.
@@ -95,6 +98,15 @@ def collect(passive_index, gear_index, weapons, nodes, items, scope="hit"):
         raise ValueError("nodes and items must be tuples")
     node_out = passives.node_modifiers(passive_index, nodes)
     item_out = gear.item_modifiers(list(items), gear_index, weapons, scope)
+    if jewels:
+        if jewel_index is None:
+            raise ValueError("jewels need a catalog.jewels snapshot")
+        from ..catalog import jewels as jewel_catalog
+        extra = jewel_catalog.jewel_modifiers(jewels, jewel_index, passive_index, nodes, weapons, scope)
+        item_out = {"rows": item_out["rows"] + extra["rows"], "local": item_out["local"],
+                    "refusals": item_out["refusals"] + extra["refusals"],
+                    "refused_mods": item_out["refused_mods"] + extra["refused_mods"],
+                    "partial": {**item_out["partial"], **extra["partial"]}}
     refused = [(r["source"], r["stat"], r["reason"]) for r in node_out["refusals"] + item_out["refusals"]]
     refused += [(r["source"], ",".join(r["stats"]), r["reason"]) for r in item_out["refused_mods"]]
     return Collected(node_out["rows"] + item_out["rows"], item_out["local"], refused,

@@ -55,6 +55,7 @@ class Build:
     counts: dict = field(default_factory=dict)
     part: int = 1
     resistance_penalty: int = -60
+    jewels: tuple = ()  # jewels in allocated sockets as catalog.jewels.resolve takes them (needs a jewels snapshot)
 
 
 @dataclass(frozen=True)
@@ -199,7 +200,7 @@ class ClientScorer:
                              supports=tuple(build.supports), enemy=enemy.enemy, part=build.part,
                              character=(build.class_name, build.level), nodes=tuple(build.nodes),
                              items=tuple(build.items), conditions=build.conditions, counts=dict(build.counts),
-                             rewards=build.rewards)
+                             rewards=build.rewards, jewels=tuple(build.jewels))
         try:
             res = self.replay.run(Actor(MANA), [Target("target", 10 ** 12)], [request], WINDOW_US)
         except ValueError as exc:
@@ -210,7 +211,8 @@ class ClientScorer:
         try:
             d = defences(self.index, build.class_name, build.level, tuple(build.nodes), tuple(build.items),
                          self.passives, self.gear, build.resistance_penalty, build.rewards, self.weapons,
-                         self.armour, build.conditions, dict(build.counts))
+                         self.armour, build.conditions, dict(build.counts), tuple(build.jewels),
+                         self.replay.jewel_index)
         except ValueError as exc:
             return self._finish(self._refused(["defences: " + str(exc)]))
         _, reward_ignored = class_base.reward_rows(self.index, build.rewards)
@@ -272,13 +274,14 @@ def support_wording_hash(wording):
 def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v2", coverage="rows", support_wording=None):
     """A ClientScorer from a Steam install and the reader tools, every snapshot pinned to a given SHA-256.
 
-    hashes: {name: hash} for PIN_KEYS. Raises when a capture differs from its hash. supports: the support catalog of the
+    hashes: {name: hash} for PIN_KEYS, and optionally "jewels" (catalog.jewels/1, #247): without it a build with jewels is
+    refused and every pin and digest is the same as before. Raises when a capture differs from its hash. supports: the support catalog of the
     damage snapshot ("v2" is typed-hit/6, "v3" typed-hit/8; the damage hash is that of the chosen snapshot). coverage: "rows" (the pinned rule) or "defence-read".
     support_wording (supports "v3" only): the SHA-256 of the wording map (`support_wording_hash`). v3 support rows then carry
     the game's condition words ("against Immobilised enemies") from the stat's client description instead of the stat id
     words, so a caller's lexicon conditions match them. The map is rebuilt from the client and must equal the hash; the score
     rule id gains `+support-wording` and the pins list the hash."""
-    from ..catalog import (action_profiles, gear, passives, skill_conversions, skill_costs, skill_timing, typed_v3)
+    from ..catalog import (action_profiles, gear, jewels, passives, skill_conversions, skill_costs, skill_timing, typed_v3)
     missing = [k for k in PIN_KEYS if k not in hashes]
     if missing:
         raise ValueError(f"missing snapshot hashes: {missing}")
@@ -291,8 +294,10 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v2", cove
     pas, gears = passives.capture(install, tools), gear.capture(install, tools, gear.SCHEMA2)
     conv = skill_conversions.capture(install, tools, skill_conversions.SCHEMA2)
     classes = class_base.capture(install, tools)
+    jewel_snap = jewels.capture(install, tools) if "jewels" in hashes else None
     replay = DamageReplay(*inputs, passives=(pas, hashes["passives"]), gear=(gears, hashes["gear"]), constants=constants,
-                          conversions=(conv, hashes["conversions"]), class_base=(classes, hashes["class_base"]))
+                          conversions=(conv, hashes["conversions"]), class_base=(classes, hashes["class_base"]),
+                          jewels=(jewel_snap, hashes["jewels"]) if jewel_snap is not None else None)
     if support_wording:
         if supports != "v3":
             raise ValueError("support_wording needs the v3 support catalog")
@@ -305,10 +310,11 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v2", cove
     snap = monster_stats.capture(install, tools)
     if content_hash(snap) != hashes["monsters"]:
         raise ValueError("stale monster stats snapshot: " + content_hash(snap))
-    pins = {k: hashes[k] for k in PIN_KEYS}
+    pins = {k: hashes[k] for k in PIN_KEYS + (("jewels",) if jewel_snap else ())}
     if support_wording:
         pins["support_wording"] = support_wording
     return ClientScorer(replay, costs, armour, pins, threshold,
                         monster_stats.load(snap, hashes["monsters"]),
-                        {"costs": costs, "profiles": inputs[4], "damage": inputs[6], "passives": pas, "gear": gears},
+                        {"costs": costs, "profiles": inputs[4], "damage": inputs[6], "passives": pas, "gear": gears,
+                         **({"jewels": jewel_snap} if jewel_snap else {})},
                         coverage)

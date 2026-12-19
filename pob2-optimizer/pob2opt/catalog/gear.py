@@ -12,13 +12,18 @@ from . import passives
 from .passives import DEFENCE_NAMES, _exact_int, _list, classify as _classify, make_rows
 from .weapons import _field, _idx, _row, _str, _table
 
-__all__ = ["GearIndex", "SCHEMA", "SCHEMA2", "capture", "classify", "item_modifiers", "load", "pob_local",
+__all__ = ["GearIndex", "SCHEMA", "SCHEMA2", "capture", "classify", "is_jewel_slot", "item_modifiers", "load", "pob_local",
            "project_item_mods"]
 
 ITEM_DOMAIN = 1  # every mod in PoB's item list has Domain 1
 _STAT_COUNT = 8
 WEAPON_SLOTS = ("Weapon 1", "Weapon 2")
 SLOTS = WEAPON_SLOTS + ("Helmet", "Body Armour", "Gloves", "Boots", "Amulet", "Ring 1", "Ring 2", "Belt")
+JEWEL_SLOT_PREFIX = "Jewel "  # a jewel in a passive socket is the slot "Jewel <graph id>": any number of them (#247)
+
+
+def is_jewel_slot(slot) -> bool:
+    return isinstance(slot, str) and slot.startswith(JEWEL_SLOT_PREFIX) and slot[len(JEWEL_SLOT_PREFIX):].isdigit()
 _TYPES = ("physical", "fire", "cold", "lightning", "chaos")
 _TYPE_NAME = {"physical": "Physical", "fire": "Fire", "cold": "Cold", "lightning": "Lightning",
               "chaos": "Chaos"}
@@ -109,7 +114,7 @@ def _block(slot, base_id):
             "crit_increase": 0, "attack_speed_increase": 0, "accuracy": 0, "sources": []}
 
 
-def item_modifiers(items, index: dict, weapons, scope: str = "all") -> dict:
+def item_modifiers(items, index: dict, weapons, scope: str = "all", jewel_slots: bool = False) -> dict:
     """Modifier rows, local weapon blocks and refusals for a list of worn items.
 
     items: [{slot, base_id, mods: [{mod_id, values: [int per stat]}]}]. weapons: the
@@ -119,6 +124,8 @@ def item_modifiers(items, index: dict, weapons, scope: str = "all") -> dict:
     A mod with modeled and refused stats is refused whole (``refused_mods``, no rows) when a
     refused stat has a damage reason; otherwise its modeled stats apply and it is in ``partial``.
     A mod whose modeled stats are all defence stats is never refused whole: no hit can change.
+    jewel_slots: only `catalog.jewels` passes True (slots "Jewel <node>", checked there against the allocated sockets);
+    in worn items such a slot is refused.
     Scope "hit" is the typed-hit/4 table: defence and weapon-class stats are refused with their old reasons.
     An index with `derived` (a gear_mods/2 snapshot, typed-hit/6) gives every other stat's rows from the client stat
     lexicon, whatever the scope: the consumers decide which apply.
@@ -137,7 +144,9 @@ def item_modifiers(items, index: dict, weapons, scope: str = "all") -> dict:
         if not isinstance(item, dict):
             raise ValueError(f"{ctx}: expected an object")
         slot = _field(item, "slot", ctx)
-        if slot not in SLOTS:
+        if is_jewel_slot(slot) and not jewel_slots:
+            raise ValueError(f"{ctx}: jewel slots go in jewels, not items")
+        if slot not in SLOTS and not (jewel_slots and is_jewel_slot(slot)):
             raise ValueError(f"{ctx}: unknown slot {slot!r}")
         if slot in slots:
             raise ValueError(f"{ctx}: slot {slot} worn twice")

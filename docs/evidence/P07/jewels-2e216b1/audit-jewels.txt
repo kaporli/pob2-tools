@@ -1,0 +1,28 @@
+steam build 27491293 jewels digest 23184289b9b7305c429ad3b5ed66d5eb3c7cdd02f4e8007f3eb7798a965ebbed
+item class Jewel, mod domain 11 (from the bases' ModDomain), radius value of a plain mod 3
+  rarity Magic: prefixes 1, suffixes 1, mods 1 to 2
+  rarity Normal: prefixes 0, suffixes 0, mods 0 to 0
+  rarity Rare: prefixes 3, suffixes 3, mods 4 to 6
+  rarity Unique: prefixes 0, suffixes 0, mods 0 to 0
+bases: 9, plain 3 (Emerald, Sapphire, Ruby), refused 6
+  refused: Diamond: not a regular drop base (timeless or unique-only jewel), out of scope
+  refused: Time-Lost Emerald: radius jewel, out of scope
+  refused: Time-Lost Diamond: radius jewel, out of scope
+  refused: Time-Lost Sapphire: radius jewel, out of scope
+  refused: Time-Lost Ruby: radius jewel, out of scope
+  refused: Timeless Jewel: not a regular drop base (timeless or unique-only jewel), out of scope
+mods in the jewel domain: 906; by generation {'UNIQUE': 495, 'CORRUPTED': 11, 'SUFFIX': 225, 'PREFIX': 175}
+   472 unique mod, not a prefix or suffix
+   214 radius mod, out of scope
+   158 modeled
+    51 cannot roll on a plain base (spawn weight 0)
+    11 corrupted mod, not a prefix or suffix
+modeled mods by stat reading: {'all stats read': 148, 'no stat read': 10}
+  stats read by row kind: {'INC': 127, 'RECOVER': 5, 'CHANCE': 6, 'PERCENT': 2, 'FASTER': 2, 'BASE': 6}
+  stats refused by lexicon reason (10; they count against coverage):
+       8 variants differ in wording
+       2 text is not a sentence shape the grammar reads
+sockets (IsJewelSocket): 68; tree sockets 62; refused as sinister or anointment-only (PassiveJewelSlots.SinisterJewelSocket, PassiveSkills.IsAnointmentOnly): [(3367, 'voices_jewel_slot5', True, True), (11184, 'DeliriumAnoint_ZarokhsGift_', True, True), (23960, 'voices_jewel_slot3__', True, True), (26178, 'voices_jewel_slot2', True, True), (39087, 'voices_jewel_slot4', True, True), (62152, 'voices_jewel_slot1', True, True)]
+ascendancy nodes flagged as sockets (ascendancy allocation is not checked here): ['AscendancyWitch3Notable1']
+pairing with passives ae8a3f68: same build, all 68 sockets are passive nodes
+records 188581af33546d372b6d457118cda4c8fce2e0152d752060609eb7a46f778e06
