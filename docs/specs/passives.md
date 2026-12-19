@@ -199,7 +199,7 @@ from PoB's side only when the client row lacks it): 1347 comparable nodes, 1569 
 126), 0 mismatched; 26 ascendancy scenarios, 0 problems. Any other difference blocks the switch.
 
 The hit-table stat list `PINNED` of `check_typed_v4.py` (its own independent tables) equals `passives._STATS` (test). The
-hand table stays in `passives.py` because gear reads it; it moves out when gear moves to the lexicon.
+hand table stays in `passives.py`: typed-hit/4 and /5 gear read it, and tests and audits use it as the reference. typed-hit/6 reads gear from the lexicon (`typed-hit-6.md`).
 
 ### What the switch changes
 
@@ -239,7 +239,7 @@ weapon-class rows left unapplied: with them applied both equal PoB. The others a
 `--targets targets.json` prints per targeted stat whether its rows were applied, unapplied (with the reason) or refused. In the hit, 0
 of the 195 are applied (154 unapplied, 22 refused, 19 not run); in the defences, 28 are applied (existing defence stats), 148 unapplied and 19 refused.
 
-### Gear and supports (measured, not switched)
+### Gear and supports (measured; gear switched in typed-hit/6, see `typed-hit-6.md`)
 
 `check_client_stats.py` (build 27491293): gear keeps the hand table and its local tables. Of the 97 hand-table stats, 58 are on
 item mods: the lexicon reproduces 57 exactly and 1 differs only by the `Hit` tag. The 25 stats of the local tables (weapon and

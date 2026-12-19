@@ -80,6 +80,7 @@ ATTRIBUTES = frozenset({"base_strength", "base_dexterity", "base_intelligence", 
                         "additional_intelligence", "strength_+%", "dexterity_+%", "intelligence_+%"})
 # The stat list of the old hand table (typed-hit/4 scope): the stats the pinned audit applies.
 PINNED = frozenset(DAMAGE) | frozenset(OTHER) | ATTRIBUTES
+CLIENT_CLASS = {"Staff": "Warstaff"}
 NON_WEAPON_SLOTS = ("Helmet", "Body Armour", "Gloves", "Boots", "Amulet", "Ring 1", "Ring 2", "Belt")
 
 
@@ -541,7 +542,8 @@ def hit_coverage(world, engine, doc, maps):
             # A weapon base the client does not reproduce: the rows do not depend on which base of the class is worn.
             kinds = {i["base"]: scn["pob"]["weapon"]["type"] for i in scn["items"]
                      if i["slot"] in gear.WEAPON_SLOTS and scn["pob"].get("weapon")}
-            plain = {b: next((w["base_id"] for w in world["weapons"].values() if w["class_id"] == k), None)
+            # PoB's quarterstaff type Staff is the client class Warstaff.
+            plain = {b: next((w["base_id"] for w in world["weapons"].values() if w["class_id"] == CLIENT_CLASS.get(k, k)), None)
                      for b, k in kinds.items()}
             args = None
             if all(plain.values()):
@@ -556,10 +558,12 @@ def hit_coverage(world, engine, doc, maps):
         char = modifiers.collect(engine._passives, engine._gear, engine._weapon_rows, args["nodes"], args["items"])
         tags = world["tags"][args["skill"]]
         slots = [i["slot"] for i in args["items"] if i["slot"] in gear.WEAPON_SLOTS]
+        # typed-hit/6: the engine's weapon flags for the scenario (None before /6).
+        flags = engine.weapon_flags(engine._weapons.get((args["weapon_id"],)), "Attack" in tags)
 
         def outcome(row):
             try:
-                b = modifiers.bucket([row], tags, "Attack" in tags, weapon_slots=slots)
+                b = modifiers.bucket([row], tags, "Attack" in tags, weapon_slots=slots, weapon_flags=flags)
             except ValueError as exc:
                 return "unapplied", str(exc)
             return ("applied", "") if b.applied else ("unapplied", b.unapplied[0][4])

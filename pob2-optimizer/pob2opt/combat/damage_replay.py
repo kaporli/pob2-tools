@@ -71,6 +71,19 @@ _SIMPLE = frozenset({
 # The player critical damage bonus is Character.ot base_critical_hit_damage_bonus, from the client constants.
 
 
+_V5 = ("typed-hit/5", "typed-hit/6")
+
+
+def _two_slots(requirements):
+    """{client weapon class: needs two slots} from the skill requirements' wieldable classes."""
+    out = {}
+    for req in requirements:
+        for choice in req["allowed"]:
+            if out.setdefault(choice["class_id"], choice["two_slots"]) != choice["two_slots"]:
+                raise ValueError(f"weapon class {choice['class_id']} is both one and two handed")
+    return out
+
+
 def hit_chance(accuracy, evasion):
     """PoB calcs.hitChance in whole percent: round(1.25 acc / (acc + 0.3 evasion)), within 5..100."""
     if accuracy < 0:
@@ -220,10 +233,16 @@ class DamageReplay:
                 self._conv_mods = skill_conversions.details(conversions[0])
                 self._area = skill_conversions.areas(conversions[0])
                 self._rule = "typed-hit/5" if conversions[0]["schema"] == skill_conversions.SCHEMA2 else "typed-hit/4"
+                # A gear_mods/2 snapshot (rows from the client stat lexicon) selects typed-hit/6: /5 plus weapon-class rows.
+                if getattr(self._gear, "derived", None) is not None:
+                    if self._rule != "typed-hit/5":
+                        raise ValueError("a gear_mods/2 snapshot needs a skill conversions /2 snapshot (typed-hit/6)")
+                    self._rule = "typed-hit/6"
+                    self._two_slots = _two_slots(damage["requirements"])
                 self._weapon_rows = list(damage["weapons"])
         self._class = None
         if class_base is not None:
-            if self._rule != "typed-hit/5":
+            if self._rule not in _V5:
                 raise ValueError("class base needs typed-hit/5")
             self._class = class_catalog.load(*class_base)
         # Client constants (Character.ot, Monster.ot) as (snapshot, hash); a class base carries its own copy.
@@ -256,6 +275,16 @@ class DamageReplay:
                 self._mods[idx] = deepcopy(mod)
             if set(self._mods) != {_number(i) for w in self._weapons.values() for i in w["implicit_rows"]}:
                 raise ValueError("implicit sources mismatch")
+
+    def weapon_flags(self, weapon, attack):
+        """typed-hit/6: the flag names of the worn weapon for an attack, an empty set for a spell. None before /6."""
+        if self._rule != "typed-hit/6":
+            return None
+        if not attack or weapon is None:
+            return frozenset()
+        if weapon["class_id"] not in self._two_slots:
+            raise ValueError(f"weapon class {weapon['class_id']} is in no skill requirement")
+        return modifiers.weapon_flags(weapon["class_id"], self._two_slots[weapon["class_id"]])
 
     def _load_parts(self, rows):
         parts = _index(rows, ("effect_id", "level", "part"))
@@ -355,13 +384,13 @@ class DamageReplay:
         scope = None
         if self._v4:
             key = req.skill, req.level, req.part
-            if self._rule == "typed-hit/5":
+            if self._rule in _V5:
                 # The hit's Area flag comes from the stat set (is_area_damage), not the skill types.
                 if key not in self._area:
                     raise ValueError("no area flag for this level or part")
                 scope = (self._tags[req.skill] - {"Area"}) | ({"Area"} if self._area[key] else set())
             if key in self._conv:
-                if self._rule != "typed-hit/5":
+                if self._rule not in _V5:
                     raise ValueError("skill damage conversion unmodeled")
                 conv_mods, refused = self._conv_mods[key]
                 if refused:
@@ -439,7 +468,7 @@ class DamageReplay:
                     weapon_crit = modifiers.local_crit(weapon["crit_raw"], block)
                 mods = modifiers.bucket(char.rows, scope if scope is not None else self._tags[req.skill], attack,
                                         modifiers.local_accuracy_row(block) if local else (),
-                                        tuple(char.local))
+                                        tuple(char.local), self.weapon_flags(weapon, attack))
                 skipped = [] if local or block is None else [
                     (s, "local weapon block", "LOCAL", 0, "spell hit does not use the weapon")
                     for s in block["sources"]]

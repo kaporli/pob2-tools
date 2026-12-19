@@ -9,8 +9,9 @@ None at the character level, quality 0. Default weapon skills run above gem leve
 | File | Content |
 |---|---|
 | `scenarios_lex_in.json` | The scenario definitions (class, level, skill, nodes, items with mod ids and PoB roll lines, targets). Same shape as `../pob-scenarios-2e216b1/scenarios_in.json`. |
-| `pob_lex_hits.json` | PoB hit outputs, in the `--pob-hits` format of `check_typed_v4.py` and `check_typed_v5.py`. Each scenario carries `targets` and `carried_node_stats`. |
+| `pob_lex_hits.json` | PoB hit outputs, in the `--pob-hits` format of `check_typed_v4.py`, `check_typed_v5.py` and `check_typed_v6.py`. Each scenario carries `targets` and `carried_node_stats`. |
 | `pob_lex_def.json` | PoB defence outputs (`pob_def` per scenario), read by `check_defences.py` (it also reads the `pob_def_items.json` shape). |
+| `typed6_hit_output.txt` | Output of the typed-hit/6 hit command below: the scenario results, the coverage summary and one line per target stat (`--detail`). |
 | `targets.json` | Per targeted stat: scenarios, carrier (node or item mod), PoB template, class and why it was chosen. |
 | `pob_lex_raw.json`, `pob_lex_def_raw.json` | Runner output before `assemble_lex.py`. |
 | `scripts/` | `list_targets.py`, `gen_lex_inputs.py` (build the inputs), `runner_lex.lua`, `runner_lex_def.lua`, `run_lex.py` (run them), `assemble_lex.py` (build the result files). Paths are arguments. |
@@ -83,7 +84,62 @@ Allowed scenarios and why. Both mismatches marked verified were rerun with the w
 The causes of spell_area_phys, spell_staff_final, spell_focus_final, spell_mana_arcane, mixed_09 and mixed_12 are read from the engine's refused and
 unapplied lists; a rerun with those rows applied was not done (unverified). No wrong value comes from an applied lexicon row.
 
-Hit coverage of the 195 targets: 0 applied (no unconditional named row of these stats reaches the hit), 154 unapplied, 22 refused, 19 not run (no scenario could be built: item quality, or no client base for the weapon class). The command prints the per-reason lists.
+Hit coverage of the 195 targets: 0 applied (no unconditional named row of these stats reaches the hit), 170 unapplied, 25 refused, 0 not run. The command prints the per-reason lists. (Before `hit_coverage` mapped PoB's quarterstaff type `Staff` to the client class `Warstaff`, 19 targets were `not run` and the others 154 and 22.)
 Unapplied are the weapon-class stats (`weapon class: needs <class>`), defence names (`modifier name not used by the hit`), names with no consumer
 (`AreaOfEffect`, `Duration`, `ManaRegen`, ...) and open subjects. This is the list of rows the next round turns on: applying a weapon-class row when
 the worn weapon matches is what fixes `dagger_stab` and `bow_shot_class`.
+
+## Hit (typed-hit/6)
+
+`--gear-hash` is the `catalog.gear_mods/2` snapshot (`python -m pob2opt.catalog.gear --install $game --tools $tools --schema catalog.gear_mods/2`), which selects the rule.
+Expected: 14 ok, 17 allowed, exit 0. The first three output lines are the ones of the typed-hit/6 command in `../pob-scenarios-2e216b1/README.md` (digests
+`a12ee642...`, `723790ed...`, `1a7ef8f6...`). `--detail` prints one line per target stat: its status, the reason and the scenarios that carry it.
+
+```powershell
+python scripts/check_typed_v6.py --install $game --tools $tools --conversions-hash 15d773ddae09da0d4245ac9b430d3e4a21d4882236aa35e764badfc95dff2526 --cost-hash 449818cefcbd473b2c59d11bfa110c4af74493e074462e6486812f6a6a5c79d3 --timing-hash d5b9648eb2148c2d5ecf9b455fe4a9f79ec67da413bcd4429b5260136f01b895 --profile-hash 28f6885316bd90f7a37cedb396c44c47c6c057654950bef09e5f0255bb7efb77 --damage-hash 6a14155b19d40b406f2bf4921e5e223a403cac8bea13b49855dc55a332eb2cb7 --passives-hash ae8a3f68bbc3e1efcede19f0215a233798367e9ac3d369afcfb6c03df3746e3a --gear-hash 188fa6d2bc309a14a9ac403fc2868581c096bff8476d9123cda26a1155851af8 --constants-hash 6eb8b1b7eb8c021a0fcf364441acbaf9d9274976a96a07da3cf2653ddad6ea5b --pob-hits docs/evidence/P07/lexicon-2e216b1/pob_lex_hits.json --targets docs/evidence/P07/lexicon-2e216b1/targets.json --detail --allow sword_one_hand,spear_stab,quarterstaff_strike,def_spirit_misc,mixed_05,mixed_07,axe_two_hand,flail_melee,crossbow_shot,mixed_06,def_life_mana,rain_of_arrows_misc,def_max_resists,spell_focus_final,spell_mana_arcane,mixed_09,mixed_12
+```
+
+Result: `dagger_stab` and `bow_shot_class` are ok (the weapon-class rows apply), and so are `spell_area_phys` and `spell_staff_final` (the weapon and focus
+mods `spell_physical_damage_+%`, `wand_mod_all_spell_damage_+%_final`, `staff_mod_all_spell_damage_+%_final` now come from the gear lexicon). The other
+mismatches and the refused and unmapped scenarios are as below.
+
+Hit coverage of the 195 targets: 40 applied, 155 unapplied, 0 refused, 0 not run. Applied are 35 weapon-class stats (the quarterstaff ones included),
+`attack_critical_strike_chance_+%`, `foci_mod_all_spell_damage_+%_final`, `wand_mod_all_spell_damage_+%_final`, `staff_mod_all_spell_damage_+%_final` and
+`spell_physical_damage_+%`. Unapplied are defence names (`modifier name not used by the hit`, 33), names with no consumer (`AreaOfEffect`, `ManaRegen`,
+gain-as names with a non-skill source, ...), open subjects (97) and one scaled stat. The full list is in `typed6_hit_output.txt`.
+
+### Causes of the 17 allowed scenarios, rechecked by rerun
+
+Each cause was checked by rerunning the scenario with the blamed input changed (experiments on a copy of the engine, not committed), not by reading the unapplied lists.
+
+| Scenarios | Rerun | Result |
+|---|---|---|
+| sword_one_hand, spear_stab, quarterstaff_strike, def_spirit_misc, mixed_05, mixed_07 (unmapped) | Weapon base replaced by a copy of a client base of the class with PoB's damage, rate and crit | All six equal PoB, including the weapon-class rows of the quarterstaff and spear. The cause is the weapon base tables (Broadsword 9 to 12 at 1.5, Hunting Spear 10 to 17, Wrapped Quarterstaff 7 to 12), nothing else. |
+| axe_two_hand, flail_melee (Guillotine Drop, requirement `Any Martial Weapon`) | Requirement accepted | Still mismatch: hit chance 100 against 90 and 97, crit 5 against 4.5 and 10 against 9.7, speed 0.0997 against 0.618 and 0.769. The requirement refusal hides the skill's own timing and hit rules. |
+| crossbow_shot, def_life_mana, mixed_06 | Requirement `Crossbow` and the crossbow class gate lifted | Only the speed differs (PoB 1.067 and 1.255, engine 1.2325 and 1.45). Damage, crit and hit chance equal PoB. Crossbow attack time is the next gap. |
+| def_max_resists | A shield in Weapon 2 no longer mapped to a weapon base | ok. The cause is `build_scenario`, which maps every item in a weapon slot to a weapon base ("two weapons worn"). |
+| rain_of_arrows_misc | The same | Refused by the manual gem gate (#221) next. |
+| spell_focus_final | Gain-as rows applied (`Elemental` as a source expands to fire, cold and lightning) | ok. `conversion.py` has no consumer for the passives' non-skill gain-as rows. |
+| spell_mana_arcane | +15% cast speed for `base_should_have_arcane_surge_from_stat` | ok. 15 is back-solved (PoB 1.0455 over engine 0.9091 is 1.15); what the Arcane Surge buff gives is unverified. |
+| mixed_12 | Crit chance 0 for `resolute_technique` | ok. |
+| mixed_09 | All damage converted to fire (100%) for `keystone_avatar_of_fire` | Not equal: fire 16.98 to 28.3 against PoB 13 to 21. The keystone rule is not modeled and the forced rule is a guess. |
+
+### Why the 320 named tree stats changed nothing
+
+The vocabulary round names more stats, but a named row only reaches the hit when the hit reads its name. Rows per scenario under typed-hit/6:
+
+| Scenario | Rows | Outcome |
+|---|---|---|
+| sword_one_hand, axe_two_hand, spear_stab, crossbow_shot | 8, 6, 5, 4 | All applied (weapon-class and damage rows that were already named). Nothing new to apply. |
+| flail_melee, dagger_stab, bow_shot_class | 7, 5, 6 | 5, 4, 5 applied; the rest open subjects (`melee_splash`, `gain_accuracy_rating_equal_to_...`, `bow_attacks_have_culling_strike`). |
+| quarterstaff_strike | 5 | 4 applied, 1 attribute (no effect on the hit). |
+| rain_of_arrows_misc | 6 | 2 applied; `ProjectileSpeed` and `AreaOfEffect` have no consumer; 1 open subject; 1 scaled (`additional_base_critical_strike_chance`, 1/100). |
+| spell_area_phys, spell_staff_final | 7, 5 | 2 and 1 applied; `AreaOfEffect`, `CooldownRecovery`, `Duration` and the gain-as names have no consumer. |
+| spell_focus_final | 9 | 1 applied; 8 no consumer (gain-as names, `ChillMagnitude`, `ShockChance`, ...); 3 refused (`base_reduce_enemy_*_resistance_%`, variants differ in wording). |
+| spell_mana_arcane | 14 | 0 applied; `ManaRegen` has no consumer, 9 open subjects (Arcane Surge, ...), `Mana` is a defence name, 4 refused. |
+| def_* scenarios | 5 to 25 | Defence names (not used by the hit), open subjects, conditions (`requires ...`), no consumer. None applied. |
+| mixed_01 to mixed_12 | 5 to 11 | Almost all open subjects (keystones and flags, `resolute_technique`, `keystone_avatar_of_fire`), a few conditions, `no consumer` names. 0 applied. |
+
+A row changes the hit only when the hit reads its name (damage, crit, accuracy and speed names). The names seen above without a consumer are `AreaOfEffect`, `ManaRegen`,
+`CooldownRecovery`, `Duration`, `ProjectileSpeed`, `StunThreshold`, `MovementSpeed`, the charge names and the non-skill gain-as names. Which of these are the 320 stats of the
+vocabulary round was not diffed row by row (unverified); the table is the state under typed-hit/6.
