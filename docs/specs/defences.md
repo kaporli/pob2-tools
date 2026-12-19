@@ -30,7 +30,7 @@ weapon-class rows), `refused` `(source, stat, reason)` and `partial` `(source, s
 
 On an item with armour data (Helmet, Body Armour, Gloves, Boots, a shield in Weapon 2) PoB's `calcLocal` takes the untagged
 Armour, ArmourAndEvasion, Evasion and EnergyShield BASE and INC mods as local to the item (Item.lua 2610-2613, 2749-2763).
-They scale its base defences, which are not modeled, so they produce no row: one `refused` entry per mod, reason
+They scale its base defences. With the armour bases snapshot (`armour=`, docs/specs/armour-bases.md, #256) they are applied to the base; without it they are not modeled and produce no row: one `refused` entry per mod, reason
 `item base defences not modeled`, stats joined by commas. `maximum_energy_shield_+%` and
 `global_armour_evasion_energy_shield_+%` carry `{type = "Global"}` on items (ModParser 2622) and stay global. Defence mods on
 rings, amulets and belts apply as global rows. `check_defences.py` fails a field PoB does not report unless
@@ -38,7 +38,7 @@ rings, amulets and belts apply as global rows. `check_defences.py` fails a field
 
 ## Not modeled, reported
 
-Base armour, evasion and energy shield of worn armour pieces and shields (client base items are not read): each
+Without `armour=` (#256 adds it): base armour, evasion and energy shield of worn armour pieces and shields (client base items are not read): each
 Helmet, Gloves, Boots, Body Armour, and a Weapon 2 whose base is not a weapon, is in `refused` as
 `item base defences not modeled`, with local defence stats. Also refused: block, deflection, conversion, gain-as,
 regeneration, flasks, charms, conditional and per-count stats, `fire_and_cold`, `cold_and_lightning`,
