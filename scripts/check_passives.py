@@ -143,6 +143,9 @@ EXTRA_OK = {
     "skill_speed_+%": {"WarcrySpeed", "TotemPlacementSpeed"},
     "base_all_attributes": {"All"},
     "additional_all_attributes": {"All"},
+    # "Attributes" in the text names all three; the lexicon gives Str, Dex and Int rows, PoB one `All` alias mod.
+    "all_attributes_+%": {"All"},
+    "gemling_all_attributes_+%_final": {"All"},
     "base_strength_and_dexterity": {"StrDex"},
     "base_strength_and_intelligence": {"StrInt"},
     "base_dexterity_and_intelligence": {"DexInt"},

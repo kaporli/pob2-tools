@@ -147,8 +147,10 @@ def open_subjects(results, carriers):
 def explain(mine, pob):
     """Class of a disagreement between client rows and PoB rows (key() JSON lists); the rules are explicit."""
     a, b = [json.loads(x) for x in mine], [json.loads(x) for x in pob]
-    if any(x["name"].startswith("text:") or x["kind"] not in ("INC", "MORE", "BASE", "FLAG") for x in a):
+    if any(x["name"].startswith("text:") for x in a):
         return "client subject open or shape not a modifier"
+    if any(x["kind"] not in ("INC", "MORE", "BASE", "FLAG") for x in a):
+        return "client sentence shape has no modifier kind (PoB reads it as INC or BASE)"
     names_a, names_b = sorted(x["name"] for x in a), sorted(x["name"] for x in b)
     if len(a) == len(b):
         for x, y in zip(sorted(a, key=lambda r: r["name"]), sorted(b, key=lambda r: r["name"])):
@@ -157,6 +159,12 @@ def explain(mine, pob):
             if not fields:
                 continue
             extra = set(y["tags_required"]) - set(x["tags_required"])
+            if fields == ["name"]:
+                return "engine name differs from PoB's name (same kind, tags and condition)"
+            if (set(fields) == {"name", "requires"} and not x["requires"] and y["requires"]
+                    and y["name"] in ("Damage", "Duration", "AreaOfEffect", "CooldownRecovery", "AilmentMagnitude",
+                                      "Magnitude", "ReservationEfficiency")):
+                return "PoB reads the subject as a generic name under a condition (engine names the subject)"
             if fields == ["tags_required"] and extra == {"Hit"} and set(x["tags_required"]) <= set(y["tags_required"]):
                 return "PoB adds the Hit tag to hit-scoped rows"
             if x["requires"] and y["requires"] != x["requires"] and ("name" in fields or "keywords_required" in fields

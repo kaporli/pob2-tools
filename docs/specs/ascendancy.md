@@ -65,3 +65,7 @@ are missing rows, not wrong ones. Invoker node 65173: `master_of_elements_evasio
 Gemling nodes 1442 and 36822 `all_attributes_+%` (INC 3 each) and 58591 `gemling_all_attributes_+%_final` (MORE -20) change
 Str 11 (Mercenary base) to 11 * 1.06 * 0.8 = 9.3. Node 58591 also has `gemling_double_basic_attribute_bonuses`; PoB's Life
 1279, Mana 435 and Evasion 8 against 1195, 424 and 7 follow from it, but the exact arithmetic is unverified.
+
+## Vocabulary round (#261)
+
+Named subjects grew from 496 to 816 tree stats, 390 to 820 item stats and 20 to 55 support stats; every subject on the top-30 open lists is named. New shapes: added damage ranges, "up to a maximum of", gain as extra with and without a source type, penetration, faster and slower, "gain X equal to Y% of Z", armour break. `attributes` names Str, Dex and Int rows. PoB oracle: 318 agree, 181 disagree; the 127 new disagreements are classified by `scripts/check_client_stats.py` (engine name vs PoB name, shapes without a modifier kind that PoB reads as INC or BASE, PoB generic names under a condition, PoB aliases such as `All` and a single `Speed`), none resolved toward PoB. Shipped results on the PoB sets are unchanged except the ascendancy set, where Gemling Legionnaire attributes now match.
