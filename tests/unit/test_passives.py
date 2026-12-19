@@ -50,6 +50,61 @@ def test_inc_stats(stat, name, types, tags):
                             "keywords_required": ()}]
 
 
+@pytest.mark.parametrize("stat,name,kind", [
+    ("base_maximum_life", "Life", "BASE"), ("maximum_life_+%", "Life", "INC"),
+    ("base_maximum_mana", "Mana", "BASE"), ("maximum_energy_shield_+%", "EnergyShield", "INC"),
+    ("base_evasion_rating", "Evasion", "BASE"), ("base_physical_damage_reduction_rating", "Armour", "BASE"),
+    ("evasion_and_physical_damage_reduction_rating_+%", "ArmourAndEvasion", "INC"),
+    ("base_fire_damage_resistance_%", "FireResist", "BASE"),
+    ("base_chaos_damage_resistance_%", "ChaosResist", "BASE"),
+    ("base_resist_all_elements_%", "ElementalResist", "BASE"),
+    ("base_maximum_cold_damage_resistance_%", "ColdResistMax", "BASE"),
+    ("additional_maximum_all_elemental_resistances_%", "ElementalResistMax", "BASE"),
+    ("base_spirit", "Spirit", "BASE"), ("spirit_+%", "Spirit", "INC"),
+])
+def test_defence_stats(stat, name, kind):
+    assert _rows(stat) == [{"source": "passive:1", "stat": stat, "name": name, "kind": kind, "value": 10,
+                            "damage_types": None, "tags_required": (), "keywords_required": ()}]
+    assert classify(stat) == "" and classify(stat, "hit") != ""
+    assert node_modifiers(project_passives(_tables([(1, [(stat, 10)])])), [1], scope="hit")["rows"] == []
+
+
+def test_multi_row_defence_stats():
+    assert [(r["name"], r["kind"]) for r in _rows("global_armour_evasion_energy_shield_+%")] == [
+        ("Armour", "INC"), ("Evasion", "INC"), ("EnergyShield", "INC")]
+    assert [r["name"] for r in _rows("fire_and_chaos_damage_resistance_%")] == ["FireResist", "ChaosResist"]
+
+
+def test_conditional_and_unverified_defence_stats_stay_refused():
+    for stat in ("life_regeneration_rate_per_minute_%", "additional_block_%", "armour_if_you_have_blocked_recently",
+                 "base_deflection_rating_%_of_evasion_rating", "base_additional_physical_damage_reduction_%",
+                 "fire_and_cold_damage_resistance_%", "additional_maximum_all_resistances_%", "resist_all_%"):
+        assert classify(stat) != ""
+
+
+def test_weapon_class_rows_carry_the_requirement():
+    row = _rows("bow_damage_+%")[0]
+    assert (row["name"], row["kind"], row["tags_required"], row["weapon_class"]) == (
+        "Damage", "INC", ("Hit",), ("Bow",))
+    row = _rows("bow_attack_speed_+%")[0]
+    assert (row["name"], row["tags_required"], row["weapon_class"]) == ("Speed", ("Attack", "Hit"), ("Bow",))
+    assert _rows("damage_+%_with_one_handed_melee_weapons")[0]["weapon_class"] == ("Weapon1H", "WeaponMelee")
+    assert "weapon_class" not in _rows("damage_+%")[0]
+    assert classify("bow_damage_+%") == "" and classify("bow_damage_+%", "hit") == "weapon specific"
+    assert node_modifiers(project_passives(_tables([(1, [("bow_damage_+%", 10)])])), [1], scope="hit") == {
+        "rows": [], "refusals": [{"source": "passive:1", "stat": "bow_damage_+%", "value": 10,
+                                  "reason": "weapon specific"}]}
+
+
+def test_tables_do_not_overlap():
+    from pob2opt.catalog import passives
+    hit, defence, weapon = set(passives._STATS), set(passives._DEFENCE_STATS), set(passives._WEAPON_STATS)
+    assert not (hit & defence or hit & weapon or defence & weapon)
+    assert all(t[0] in passives.DEFENCE_NAMES for ts in passives._DEFENCE_STATS.values() for t in ts)
+    assert all(len(t) == 6 and set(t[5]) <= set(passives.WEAPON_FLAGS)
+               for ts in passives._WEAPON_STATS.values() for t in ts)
+
+
 def test_keyword_stat_is_not_a_hit_tag():
     row = _rows("elemental_damage_with_attack_skills_+%")[0]
     assert (row["tags_required"], row["keywords_required"]) == ((), ("Attack",))
@@ -113,6 +168,15 @@ def _mod(name="Damage", flags=0, kw=0, tags=(), type="INC", value=10):
             "tags": list(tags)}
 
 
+def test_weapon_flags_and_global_tag():
+    row = pob_row(_mod(flags=34359738368 | 4), FLAGS)
+    assert (row["tags_required"], row["weapon_class"]) == (("Hit",), ("Weapon2H",))
+    assert "weapon_class" not in pob_row(_mod(flags=4), FLAGS)
+    assert pob_row(_mod("EnergyShield", tags=["type=Global"]), FLAGS)["name"] == "EnergyShield"
+    with pytest.raises(ValueError, match="condition"):
+        pob_row(_mod("Life", tags=["type=Global", "type=Condition,var=X"]), FLAGS)
+
+
 def test_flag_translation():
     assert pob_row(_mod(flags=513), FLAGS)["tags_required"] == ("Area", "Attack")
     kw = pob_row(_mod("ElementalDamage", kw=65536), FLAGS)
@@ -120,11 +184,10 @@ def test_flag_translation():
     both = pob_row(_mod(flags=2, kw=262144), FLAGS)
     assert (both["tags_required"], both["keywords_required"]) == (("Spell",), ("Hit",))
     assert pob_row(_mod("FireDamage"), FLAGS)["damage_types"] == ("fire",)
-    for bad, msg in ((_mod(flags=34359738368), "unsupported flag Weapon2H"),
-                     (_mod(kw=16384), "unsupported keyword Totem"),
+    for bad, msg in ((_mod(kw=16384), "unsupported keyword Totem"),
                      (_mod(flags=1 << 40), "unsupported flag bits"),
                      (_mod(type="LIST"), "unsupported type"),
-                     (_mod("Armour"), "unmodeled modifier Armour")):
+                     (_mod("Ward"), "unmodeled modifier Ward")):
         with pytest.raises(ValueError, match=msg):
             pob_row(bad, FLAGS)
 

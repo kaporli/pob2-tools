@@ -27,22 +27,32 @@ def excerpt_tables(path):
     return {"Stats": [{"Id": s} for s in ids], "PassiveSkills": rows}
 
 
+def group(stat):
+    """Which stat table models it: hit, defence or weapon-class (None when it is not modeled)."""
+    t = passives.all_templates()
+    if stat not in t:
+        return None
+    return "weapon-class" if stat in passives._WEAPON_STATS else "defence" if stat in passives._DEFENCE_STATS else "hit"
+
+
 def coverage(index):
-    nodes, stats, state = Counter(), Counter(), Counter()
+    """(nodes by reason, stat occurrences by reason, node state, modeled stat occurrences by table)."""
+    nodes, stats, state, groups = Counter(), Counter(), Counter(), Counter()
     for graph, node in index.items():
         reasons = set()
         for stat, _ in node["stats"]:
             reason = passives.classify(stat) or "modeled"
             stats[reason] += 1
             reasons.add(reason)
+            if reason == "modeled":
+                groups[group(stat)] += 1
         for reason in reasons:
             nodes[reason] += 1
         state["no stats" if not node["stats"] else "all modeled" if reasons == {"modeled"}
               else "none modeled" if "modeled" not in reasons else "partly modeled"] += 1
-    return nodes, stats, state
+    return nodes, stats, state, groups
 
 
-KEYS = ("name", "kind", "value", "damage_types", "tags_required", "keywords_required")
 # PoB mods that come with a modeled stat line and are deliberately not modeled.
 EXTRA_OK = {
     "skill_speed_+%": {"WarcrySpeed", "TotemPlacementSpeed"},
@@ -51,6 +61,9 @@ EXTRA_OK = {
     "base_strength_and_dexterity": {"StrDex"},
     "base_strength_and_intelligence": {"StrInt"},
     "base_dexterity_and_intelligence": {"DexInt"},
+    # Node 50062: ArmourDefense 20 comes from `defend_with_%_of_armour_while_not_on_low_energy_shield` (120),
+    # a stat that is refused; its value only coincides with the energy shield line.
+    "maximum_energy_shield_+%": {"ArmourDefense"},
 }
 
 
@@ -74,16 +87,17 @@ def compare(index, pob, flags):
         found, refused = [], []
         for mod in theirs["mods"]:
             try:
-                found.append((passives.pob_row(mod, flags), mod))
+                found.append((passives.comparable(passives.pob_row(mod, flags)), mod))
             except ValueError:
                 refused.append(mod)
         bad = []
         for row in expected:
-            want = {k: row[k] for k in KEYS}
+            want = passives.comparable(row)
             hit = next((f for f in found if f[0] == want), None)
             if hit:
                 found.remove(hit)
                 verified.add((row["stat"], row["name"]))
+                out[f"compared {group(row['stat'])} rows"] += 1
                 continue
             same = [f[0] for f in found if f[0]["name"] == row["name"]]
             if same and any(f["value"] != row["value"] for f in same):
@@ -116,7 +130,7 @@ def compare(index, pob, flags):
 
 def uncompared(verified):
     """Modeled (stat, name) templates never matched on a PoB node."""
-    return sorted({(st, t[0]) for st, ts in passives._STATS.items() for t in ts} - verified)
+    return sorted({(st, t[0]) for st, ts in passives.all_templates().items() for t in ts} - verified)
 
 
 def main(argv=None):
@@ -146,8 +160,9 @@ def main(argv=None):
     else:
         ap.error("give --excerpt or both --install and --tools")
     print("records digest", content_hash([index[g] for g in sorted(index)]))
-    nodes, stats, state = coverage(index)
+    nodes, stats, state, groups = coverage(index)
     print("nodes", len(index), dict(state))
+    print("modeled stat occurrences by table", dict(groups))
     print("coverage by reason (nodes with the reason, stat occurrences)")
     for reason, n in stats.most_common(args.top):
         print(f"  {reason}: {nodes[reason]} nodes, {n} stats")

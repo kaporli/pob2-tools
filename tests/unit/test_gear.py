@@ -143,7 +143,7 @@ def test_unknown_and_malformed_input_refused():
 
 def test_unknown_and_unmodeled_stats_are_refusals():
     got = item_modifiers([_wear("Weapon 1", "Bow1", ("Life1", [15]), ("Cond1", [6]), ("Mix1", [1, 3, 1]))],
-                         INDEX, WEAPONS)
+                         INDEX, WEAPONS, scope="hit")
     assert [(r["stat"], r["reason"]) for r in got["refusals"]] == [
         ("base_maximum_life", "defence, resource or recovery"),
         ("damage_+%_while_dual_wielding", "condition or enemy state"),
@@ -163,10 +163,37 @@ def test_hybrid_with_damage_refusal_is_refused_whole():
 
 
 def test_hybrid_with_other_refusal_applies_and_is_partial():
-    got = item_modifiers([_wear("Ring 1", "R", ("Hyb2", [6, 15]))], INDEX, WEAPONS)
+    got = item_modifiers([_wear("Ring 1", "R", ("Hyb2", [6, 15]))], INDEX, WEAPONS, scope="hit")
     assert [r["name"] for r in got["rows"]] == ["Speed"]
     assert got["partial"] == {"item:Ring 1:Hyb2": ["base_maximum_mana"]}
     assert got["refused_mods"] == []
+
+
+def test_defence_stats_are_rows_in_scope_all_and_refused_in_scope_hit():
+    items = [_wear("Weapon 1", "Bow1", ("Life1", [15]), ("Mix1", [1, 3, 1])),
+             _wear("Ring 1", "R", ("Hyb2", [6, 15]))]
+    got = item_modifiers(items, INDEX, WEAPONS)
+    assert [(r["source"], r["name"], r["kind"], r["value"]) for r in got["rows"]] == [
+        ("item:Weapon 1:Life1", "Life", "BASE", 15), ("item:Weapon 1:Mix1", "Str", "BASE", 1),
+        ("item:Weapon 1:Mix1", "Life", "BASE", 1), ("item:Ring 1:Hyb2", "Speed", "INC", 6),
+        ("item:Ring 1:Hyb2", "Mana", "BASE", 15)]
+    assert got["refusals"] == [] and got["partial"] == {}
+    assert classify("base_maximum_life") == ""
+    assert classify("base_maximum_life", "hit") == "defence, resource or recovery"
+    hit = item_modifiers(items, INDEX, WEAPONS, scope="hit")
+    assert [r["name"] for r in hit["rows"]] == ["Str", "Speed"]
+    with pytest.raises(ValueError, match="unknown scope"):
+        item_modifiers(items, INDEX, WEAPONS, scope="x")
+
+
+def test_pure_defence_mod_with_a_damage_refusal_is_not_refused_whole():
+    index = {**INDEX, "LifeJunk": {"id": "LifeJunk", "level": 1, "granted": False,
+                                    "stats": [["base_maximum_life", [1, 9]], ["some_new_stat", [1, 2]]]}}
+    got = item_modifiers([_wear("Ring 1", "R", ("LifeJunk", [5, 1]))], index, WEAPONS)
+    assert [r["name"] for r in got["rows"]] == ["Life"] and got["refused_mods"] == []
+    assert got["partial"] == {"item:Ring 1:LifeJunk": ["some_new_stat"]}
+    got = item_modifiers([_wear("Ring 1", "R", ("LifeJunk", [5, 1]))], index, WEAPONS, scope="hit")
+    assert got["rows"] == [] and got["partial"] == {}
 
 
 def test_unpaired_added_damage_refused():
@@ -185,10 +212,12 @@ def test_flag_translation_splits_flags_and_keywords():
     assert row["tags_required"] == () and row["keywords_required"] == ("Attack",)
     row = pob_row(mod("Speed", 16), FLAGS)
     assert row["tags_required"] == ("Cast",) and row["keywords_required"] == ()
-    for bad, text in ((mod("Damage", 34359738368), "unsupported flag Weapon2H"),
+    row = pob_row(mod("Damage", 34359738368 | 4), FLAGS)
+    assert (row["tags_required"], row["weapon_class"]) == (("Hit",), ("Weapon2H",))
+    for bad, text in ((mod("Damage", 1 << 40), "unsupported flag bits"),
                       (mod("Damage", 0, 16384), "unsupported keyword Totem"),
                       (mod("Damage", tags=["type=Condition,var=X"]), "condition"),
-                      (mod("Life"), "unmodeled modifier Life"),
+                      (mod("Ward"), "unmodeled modifier Ward"),
                       (mod("Damage", kind="FLAG"), "unsupported type")):
         with pytest.raises(ValueError, match=text):
             pob_row(bad, FLAGS)

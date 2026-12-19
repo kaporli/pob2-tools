@@ -1,0 +1,48 @@
+# Character defences (#252)
+
+`combat/defences.py` `defences(index, class_name, level, nodes, items, passives, gear, resistance_penalty=-60,
+quests=True, weapons=())` returns Life, Mana, EnergyShield, Spirit, Armour, Evasion, `attributes`, `resistances` and
+the source lists. It reads the shared stat tables with scope `"all"` (`collect`) and nothing in the hit model.
+`index` is `class_base.load`; `passives` and `gear` are the passive and gear mod indexes; `weapons` is the
+`project_weapons` list (needed when a weapon slot carries local stats).
+
+Result: `Life, Mana, EnergyShield, Spirit, Armour, Evasion` (ints), `attributes {Str, Dex, Int}`,
+`resistances {Fire, Cold, Lightning, Chaos: {total, max, capped, overcap}}` (PoB `ResistTotal`, max, `Resist`,
+`ResistOverCap`), `applied` `(source, name, kind, value)`, `ignored` `(source, name, reason)` (hit rows and
+weapon-class rows), `refused` `(source, stat, reason)` and `partial` `(source, stats)`.
+
+## PoB formulas (2e216b1)
+
+* Attributes: `class_base.attributes` (CalcPerform.lua 435-438; Str gives 2 Life, Int 2 Mana, 695-715).
+* Life and Mana (CalcDefence.lua 74-103): `max(rnd(base * (1 + inc / 100)), 1)` in doubles. Life base = client
+  base + 12 * level + 2 * Str + BASE rows + 20 (quest); inc = INC rows + 5 (quest). Mana base = client base +
+  4 * level + 2 * Int + BASE rows; inc = INC rows + 5 (quest). Spirit: base = BASE rows + 100 (quests), INC rows.
+* Armour, Evasion, EnergyShield (1378-1457, no conversion, gain-as, total or more): `max(rnd(base * (1 + inc / 100)), 0)`;
+  Armour base = Armour and ArmourAndEvasion BASE, inc = their INC; Evasion also starts at 7 (CalcSetup.lua 976);
+  EnergyShield uses EnergyShield rows.
+* Resistances (925-973): total = `trunc(base * max(1 + inc / 100, 0))`, base = element BASE + ElementalResist BASE
+  (elements) + penalty (CalcSetup.lua 980-982, default -60, ConfigOptions.lua 113) + 10 per element from the three
+  default quest rewards (QuestRewards.lua 7, 86, 127; `quests=True`). max = `trunc(min(90, 75 + <Type>ResistMax +
+  ElementalResistMax))`; capped = `max(min(total, max), -200)`; overcap = `max(0, total - max)`. Chaos has no penalty or quest.
+* The penalty is one of 0, -10, ..., -60; anything else, a bool or a float is refused.
+
+## Not modeled, reported
+
+Base armour, evasion and energy shield of worn armour pieces and shields (client base items are not read): each
+Helmet, Gloves, Boots, Body Armour, and a Weapon 2 whose base is not a weapon, is in `refused` as
+`item base defences not modeled`, with local defence stats. Also refused: block, deflection, conversion, gain-as,
+regeneration, flasks, charms, conditional and per-count stats, `fire_and_cold`, `cold_and_lightning`,
+`fire_and_lightning` resistance pairs, `resist_all_%` and `additional_maximum_all_resistances_%` (no PoB parse to
+compare). PoB also gives Armour INC -25 to `armour_break_taken_+%` (node 50062); that stat stays refused here. Evade
+chance, EHP, maximum hit and `PhysicalDamageReduction` are not computed.
+
+## Audit
+
+`python scripts/check_defences.py --install $game --tools $tools --class-base-hash H --passives-hash H --gear-hash H
+--class-stats class_stats.json --pob-defences pob_def_raw.json --scenarios scenarios_in.json [--allow a,b]`.
+Offline: `--passives-excerpt passives.json --gear-excerpt mods.json` instead of the client (class rows are then
+stand-ins built from the naked PoB rows). Checks the 50 naked rows and the 39 scenarios of `runs/defence-excerpt`
+(fields in the script docstring), exactly; a failure prints the applied, ignored, refused and partial sources.
+Weapons are placeholders (no defence depends on the base). Offline result: 50 naked rows and 39 of 39 scenarios equal.
+None of the 39 scenarios has a defence source, so item and node defence stats are covered by the stat parity checks
+(`check_passives.py`, `check_gear.py`) and unit tests, not by PoB totals.

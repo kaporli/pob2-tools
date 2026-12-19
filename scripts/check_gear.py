@@ -10,12 +10,11 @@ import sys
 from collections import Counter
 from pathlib import Path
 
-from pob2opt.catalog import gear
+from pob2opt.catalog import gear, passives
 from pob2opt.domain.identity import content_hash
 
 SLOT = "Weapon 1"
 WEAPONS = [{"base_id": "probe"}]
-ROW_KEYS = ("name", "kind", "value", "damage_types", "tags_required", "keywords_required")
 
 
 def excerpt_tables(path):
@@ -35,8 +34,16 @@ def excerpt_tables(path):
     return {"Stats": [{"Id": s} for s in ids], "Mods": rows}
 
 
+def group(stat):
+    """Which table models a stat: local (weapon block), hit, defence or weapon-class."""
+    if stat in gear._LOCAL:
+        return "local"
+    return "weapon-class" if stat in passives._WEAPON_STATS else "defence" if stat in passives._DEFENCE_STATS         else "hit"
+
+
 def coverage(index):
-    mods, stats, state = Counter(), Counter(), Counter()
+    """(mods by reason, stat occurrences by reason, mod state, modeled stat occurrences by table)."""
+    mods, stats, state, groups = Counter(), Counter(), Counter(), Counter()
     for entry in index.values():
         if entry["granted"]:
             state["granted effects (refused)"] += 1
@@ -46,11 +53,13 @@ def coverage(index):
             reason = gear.classify(stat) or "modeled"
             stats[reason] += 1
             reasons.add(reason)
+            if reason == "modeled":
+                groups[group(stat)] += 1
         for reason in reasons:
             mods[reason] += 1
         state["no stats" if not entry["stats"] else "all modeled" if reasons == {"modeled"}
               else "none modeled" if "modeled" not in reasons else "partly modeled"] += 1
-    return mods, stats, state
+    return mods, stats, state, groups
 
 
 def compare_roll(entry, end, theirs, index, flags, seen):
@@ -65,14 +74,14 @@ def compare_roll(entry, end, theirs, index, flags, seen):
     found, refused, refused_mods = [], Counter(), []
     for mod in raw:
         try:
-            found.append((gear.pob_row(mod, flags), mod))
+            found.append((passives.comparable(gear.pob_row(mod, flags)), mod))
         except ValueError:
             refused[mod["name"]] += 1
             refused_mods.append(mod)
     bad, rows_ok, local_ok, consumed = [], 0, 0, []
     for row in got["rows"]:
         seen[row["stat"]] += 1
-        want = {k: row[k] for k in ROW_KEYS}
+        want = passives.comparable(row)
         hit = next((f for f in found if f[0] == want), None)
         if hit:
             found.remove(hit)
@@ -170,8 +179,9 @@ def main(argv=None):
     else:
         ap.error("give --excerpt or both --install and --tools")
     print("records digest", content_hash([index[m] for m in sorted(index)]))
-    mods, stats, state = coverage(index)
+    mods, stats, state, groups = coverage(index)
     print("item-domain mods", len(index), dict(state))
+    print("modeled stat occurrences by table", dict(groups))
     print("coverage by reason (mods with the reason, stat occurrences)")
     for reason, n in stats.most_common(args.top):
         print(f"  {reason}: {mods[reason]} mods, {n} stats")
@@ -186,6 +196,7 @@ def main(argv=None):
         print(f"  {key}: {n}")
     modeled = {s for e in index.values() if not e["granted"] for s, _ in e["stats"]
                if gear.classify(s) == ""}
+    print("  compared stat occurrences by table:", dict(Counter(g for s, n in seen.items() for g in [group(s)] * n)))
     print("  modeled global stats never compared with PoB:", sorted(modeled - set(seen)))
     for p in problems[: args.show]:
         print("  mismatch", *p)
