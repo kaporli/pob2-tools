@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import math
 from typing import Any
 
 from .weapons import _field, _idx, _int, _row, _str, _table
@@ -179,11 +180,13 @@ def _resolve(weapon: dict, mods: dict) -> tuple:
                 raise ValueError(f"{mctx}: unknown stat {stat_id}")
     out = {"physical": (dmin, dmax)}
     if element is not None:
-        out = {"physical": (dmin * (100 - percent) // 100, dmax * (100 - percent) // 100),
-               element: (dmin * percent // 100, dmax * percent // 100)}
+        # Same double arithmetic as PoB bases.lua, so 29% of 100 floors to 28.
+        rest, part = 1 - min(percent / 100, 1), percent / 100
+        out = {"physical": (math.floor(dmin * rest), math.floor(dmax * rest)),
+               element: (math.floor(dmin * part), math.floor(dmax * part))}
     for kind in _ELEMENTS:
         pair = [added.get((kind, end)) for end in ("minimum", "maximum")]
-        if pair == [None, None]:
+        if pair == [None, None] or pair == [0, 0]:  # PoB writes no key for zero values
             continue
         if None in pair or pair[0] > pair[1]:
             raise ValueError("ambiguous local added damage")

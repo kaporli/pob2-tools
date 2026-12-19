@@ -231,3 +231,15 @@ def test_mixed_hand_calculated():
 def test_multi_mod_refusals(mods, msg):
     with pytest.raises(ValueError, match=re.escape(msg)):
         weapon_ranges(_w(10, 20, sorted(mods)), mods)
+
+
+def test_conversion_uses_pob_double_floor():
+    # PoB: floor(100 * 0.29) = 28 and floor(90 * (1 - 0.3)) = 62.
+    assert weapon_ranges(_w(100, 100, [0]), {0: _m(0, [_st(FIRE, 29)])}) == {
+        "physical": (71, 71), "fire": (28, 28)}
+    assert weapon_ranges(_w(90, 90, [0]), {0: _m(0, [_st(COLD, 30)])}) == {
+        "physical": (62, 62), "cold": (27, 27)}
+
+
+def test_zero_added_pair_adds_no_type():
+    assert weapon_ranges(_w(6, 23, [0]), {0: _m(0, _added("fire", 0, 0))}) == {"physical": (6, 23)}
