@@ -204,7 +204,11 @@ class ClientScorer:
             (b.applied, b.unapplied, b.refused, b.partial), (d["applied"], d["ignored"], d["refused"], d["partial"]),
             [(s, st, why) for s, st, why in reward_ignored])
         damage = sum(dict(b.after).values(), Fraction(0))
-        rate = Fraction(10 ** 6, res.timed.bindings[0].duration_us)
+        bound = res.timed.bindings[0]
+        # Steady-state uses per second as the replay schedules them (encounter.py): a use takes the action time, and the
+        # cooldown (scaled by recovery) holds the next one back. Stored uses only add an opening burst, serial recharge keeps one
+        # use per cooldown, so the period is the longer of the two.
+        rate = Fraction(10 ** 6, max(bound.duration_us, bound.cooldown_us))
         resistances = tuple((_RESIST[n].lower(), r["capped"]) for n, r in d["resistances"].items() if r["capped"])
         pools = incoming.Defences(d["Life"], d["EnergyShield"], d["Armour"], d["Evasion"], resistances)
         s = incoming.survival(pools, enemy.hit, enemy.window_s, rules=self.rules)

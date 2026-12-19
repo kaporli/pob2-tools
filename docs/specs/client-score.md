@@ -32,7 +32,7 @@ paths.
 ## What is computed
 
 * `damage` is the expected damage of one use: the typed-hit breakdown's `after` summed (hit chance, crit and the enemy's armour
-  and resistances included). `rate` is uses per second from the timed replay (`1e6 / duration_us`). `dps = damage x rate`.
+  and resistances included). `rate` is sustained uses per second from the timed replay (`1e6 / max(duration_us, cooldown_us)`). `dps = damage x rate`.
   `average_hit = damage / hit chance`. The actor has unlimited mana: payment is not scored.
 * Survival: `combat.defences.defences()` gives Life, energy shield, armour, evasion and capped resistances;
   `combat.incoming.survival()` runs the enemy hit against them (`ehp`, `time_to_death`, `survives` = does not die inside
@@ -147,6 +147,16 @@ The hand tables `passives._STATS` and `_EXTRA` stay: shipped `catalog.gear` read
 /5, gear hash `e7b55cc8...`). Moving them to a test fixture ends those two rules; they go when the rules do.
 
 ## Limits
+
+Reviewed limits:
+
+* Coverage counts rows, not effect. One refused major "more" stat among nine applied rows still gives 0.9 and passes the threshold, while
+  its effect on the damage can be large. Read the `refused` and `unapplied` lists, not only the number.
+* A v3 support `requires` entry is a stat id word (`vs_immobilised_enemies`), never the game's lexicon wording, so a caller's lexicon
+  conditions never match it. The engine matches the id words with spaces, verbatim; joining them to the description text is open.
+
+Rate: `rate = 1e6 / max(action time, cooldown)`, the cooldown as the timed replay binds it (scaled by recovery, rounded to the 33 ms
+tick for a single use). Stored uses add an opening burst only: recharge is serial, so the sustained rate stays one use per cooldown.
 
 One connected hit with the supports modeled above: no ailments, damage over time, minions, totems, mines, triggers, chain, fork, pierce,
 multiple projectiles, quality, flasks, charges unless supplied as conditions and counts. Item quality, boss tiers, reservation, mana payment,

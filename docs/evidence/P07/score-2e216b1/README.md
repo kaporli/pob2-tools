@@ -212,6 +212,12 @@ After `HitRequest.rewards`, the v3 wiring and the `pob_row` move: conditions rec
 1 allowed mismatch, 1 allowed unmapped), typed-hit/6 digest `1a7ef8f654f0b4a4ce56180c64b19e5db39cc48a3dc05931bee7bec3dd9130c7` (29 ok, 8 allowed, 2 skipped), weapon-class
 line `723790ed...`, damage snapshot v2 `6a14155b...` (the v3 snapshot, `ba3a7bdc...`, is opt-in). Logs: `audit-*.txt`.
 
+## 4b. Rate fix (review of PR #272)
+
+The score's rate was `1e6 / duration_us`; it is now `1e6 / max(duration_us, cooldown_us)` (the replay's cooldown rule; stored uses only add an opening burst).
+Parity and smoke search were rerun: 0 of the 70 parity scenarios and 0 of the 1944 candidates per pool change (none of the skills has a cooldown), so every
+digest above stands (records `cdcf7014...`, smoke `615cca95...` / `d801d482...`). New tests: a 4 s cooldown skill and a stored-uses skill, checked against the replay's own casts.
+
 ## 5. Tests
 
 3.12: `python -m pytest tests -q -p no:cacheprovider`. 3.10: `C:\Users\Elias\PycharmProjects\pob2-tools\.venv\pr2-validation\py310-a\Scripts\python.exe -m pytest tests -q -p no:cacheprovider`.

@@ -42,14 +42,25 @@ def monsters(top=60):
     return snap, content_hash(snap)
 
 
-def attack_engine(supports=(), catalog="v2", campaign=camp.SNAPSHOT):
+def attack_engine(supports=(), catalog="v2", campaign=camp.SNAPSHOT, cooldown=None):
     def conv(d):
         d["schema"] = "catalog.typed_damage/3"
         d["supports_catalog"] = catalog
         d["crit"] = [{"effect_id": "fire", "level": 1, "part": 1, "attack_raw": 0, "spell_raw": 0, "crit_raw": None}]
         d["supports"] = list(supports)
         d["weapons"].append({**BOW, "base_id": "bow2", "weapon_row": 1, "base_row": 4})
-    args = sets(attack=True, mut=conv)
+    if cooldown:
+        import damage_fixtures
+        import timed_fixtures
+        real = timed_fixtures.build
+        damage_fixtures.build = lambda: real(tamper=lambda t: t["levels"][0].update(
+            cooldown_us=cooldown[0], stored_uses=cooldown[1]))
+        try:
+            args = sets(attack=True, mut=conv)
+        finally:
+            damage_fixtures.build = real
+    else:
+        args = sets(attack=True, mut=conv)
     pas, gears = passive_snapshot(*NODES), gear2()
     engine = DamageReplay(*args, passives=(pas, content_hash(pas)), gear=(gears, content_hash(gears)),
                           conversions=conversions2(), class_base=class_with(campaign))
@@ -320,3 +331,32 @@ def test_survival_floats_are_rounded_so_interpreters_agree():
     got = scorer().score(build(), profile())
     for key in ("ehp", "hits", "total_hits", "time_to_death"):
         assert got.survival[key] == cs._sig(got.survival[key])
+
+
+def replayed_uses(s, seconds):
+    """Casts the replay itself makes when the skill is requested every 100 ms for `seconds`."""
+    reqs = [HitRequest(i * 100_000, "fire", 1, "t", character=("Ranger", 50), items=(wear("Weapon 1", "bow1"),))
+            for i in range(seconds * 10)]
+    out = s.replay.run(Actor(cs.MANA), (Target("t", 10 ** 12),), reqs, seconds * 1_000_000 + 1)
+    assert out.status == "modeled", out.gaps
+    return sum(1 for r in out.result.trace if r.kind == "cast")
+
+
+def test_a_cooldown_sets_the_rate_not_the_action_time():
+    s = scorer(cooldown=(4_000_000, 1))
+    got = s.score(build(), bare())
+    # one use holds the next back for the cooldown, rounded up to the 33 ms tick (4.026 s), not 1 / action time (0.5 s)
+    assert got.rate == F(10 ** 6, 4_026_000)
+    assert replayed_uses(s, 40) == 10  # 40 s / 4.026 s, the first at 0
+    assert replayed_uses(s, 200) / 200 == pytest.approx(float(got.rate), abs=0.005)
+    free = scorer().score(build(), bare())
+    assert free.rate == 2 and got.dps == got.damage * got.rate
+
+
+def test_stored_uses_do_not_raise_the_sustained_rate():
+    s = scorer(cooldown=(4_000_000, 3))
+    got = s.score(build(), bare())
+    assert got.rate == F(1, 4)
+    # the opening burst (3 stored uses) is the only difference from one use per cooldown
+    assert replayed_uses(s, 40) > 40 // 4
+    assert replayed_uses(s, 400) / 400 == pytest.approx(0.25, abs=0.01)
