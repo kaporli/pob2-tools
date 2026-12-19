@@ -1,0 +1,549 @@
+{
+ "while on Low Life": {
+  "pob_vars": [
+   "conditionLowLife"
+  ],
+  "on": {
+   "conditionLowLife": true
+  },
+  "var_types": {
+   "conditionLowLife": "check"
+  },
+  "inverted": false,
+  "scenarios": [
+   "low_life"
+  ],
+  "scenarios_kept": [
+   "low_life"
+  ],
+  "status": "verified"
+ },
+ "while on Full Life": {
+  "pob_vars": [
+   "conditionFullLife"
+  ],
+  "on": {
+   "conditionFullLife": true
+  },
+  "var_types": {
+   "conditionFullLife": "check"
+  },
+  "inverted": false,
+  "scenarios": [
+   "full_life"
+  ],
+  "scenarios_kept": [
+   "full_life"
+  ],
+  "status": "verified"
+ },
+ "when on Full Life": {
+  "pob_vars": [
+   "conditionFullLife"
+  ],
+  "on": {
+   "conditionFullLife": true
+  },
+  "var_types": {
+   "conditionFullLife": "check"
+  },
+  "inverted": false,
+  "scenarios": [
+   "full_life"
+  ],
+  "scenarios_kept": [
+   "full_life"
+  ],
+  "status": "verified"
+ },
+ "while on Low Mana": {
+  "pob_vars": [
+   "conditionLowMana"
+  ],
+  "on": {
+   "conditionLowMana": true
+  },
+  "var_types": {
+   "conditionLowMana": "check"
+  },
+  "inverted": false,
+  "scenarios": [
+   "low_mana"
+  ],
+  "scenarios_kept": [
+   "low_mana"
+  ],
+  "status": "verified"
+ },
+ "against Bleeding Enemies": {
+  "pob_vars": [
+   "conditionEnemyBleeding"
+  ],
+  "on": {
+   "conditionEnemyBleeding": true
+  },
+  "var_types": {
+   "conditionEnemyBleeding": "check"
+  },
+  "inverted": false,
+  "scenarios": [
+   "enemy_bleeding"
+  ],
+  "scenarios_kept": [
+   "enemy_bleeding"
+  ],
+  "status": "verified"
+ },
+ "against Blinded Enemies": {
+  "pob_vars": [
+   "conditionEnemyBlinded"
+  ],
+  "on": {
+   "conditionEnemyBlinded": true
+  },
+  "var_types": {
+   "conditionEnemyBlinded": "check"
+  },
+  "inverted": false,
+  "scenarios": [
+   "enemy_blinded"
+  ],
+  "scenarios_kept": [
+   "enemy_blinded"
+  ],
+  "status": "verified"
+ },
+ "against Immobilised Enemies": {
+  "pob_vars": [
+   "conditionEnemyImmobilised"
+  ],
+  "on": {
+   "conditionEnemyImmobilised": true
+  },
+  "var_types": {
+   "conditionEnemyImmobilised": "check"
+  },
+  "inverted": false,
+  "scenarios": [
+   "enemy_immobilised"
+  ],
+  "scenarios_kept": [
+   "enemy_immobilised"
+  ],
+  "status": "verified"
+ },
+ "against Enemies that are ; on Low Life": {
+  "pob_vars": [
+   "conditionEnemyLowLife"
+  ],
+  "on": {
+   "conditionEnemyLowLife": true
+  },
+  "var_types": {
+   "conditionEnemyLowLife": "check"
+  },
+  "inverted": false,
+  "scenarios": [
+   "enemy_low_life"
+  ],
+  "scenarios_kept": [
+   "enemy_low_life"
+  ],
+  "status": "verified"
+ },
+ "if you've dealt a Critical Hit Recently": {
+  "pob_vars": [
+   "conditionCritRecently"
+  ],
+  "on": {
+   "conditionCritRecently": true
+  },
+  "var_types": {
+   "conditionCritRecently": "check"
+  },
+  "inverted": false,
+  "scenarios": [
+   "crit_recently_spell"
+  ],
+  "scenarios_kept": [
+   "crit_recently_spell"
+  ],
+  "status": "verified"
+ },
+ "if you've Killed Recently": {
+  "pob_vars": [
+   "conditionKilledRecently"
+  ],
+  "on": {
+   "conditionKilledRecently": true
+  },
+  "var_types": {
+   "conditionKilledRecently": "check"
+  },
+  "inverted": false,
+  "scenarios": [
+   "killed_recently"
+  ],
+  "scenarios_kept": [
+   "killed_recently"
+  ],
+  "status": "verified"
+ },
+ "if you have been Hit Recently": {
+  "pob_vars": [
+   "conditionBeenHitRecently"
+  ],
+  "on": {
+   "conditionBeenHitRecently": true
+  },
+  "var_types": {
+   "conditionBeenHitRecently": "check"
+  },
+  "inverted": false,
+  "scenarios": [
+   "hit_recently"
+  ],
+  "scenarios_kept": [
+   "hit_recently"
+  ],
+  "status": "verified"
+ },
+ "while Ignited": {
+  "pob_vars": [
+   "conditionIgnited"
+  ],
+  "on": {
+   "conditionIgnited": true
+  },
+  "var_types": {
+   "conditionIgnited": "check"
+  },
+  "inverted": false,
+  "scenarios": [
+   "ignited"
+  ],
+  "scenarios_kept": [
+   "ignited"
+  ],
+  "status": "verified"
+ },
+ "while Leeching": {
+  "pob_vars": [
+   "conditionLeeching"
+  ],
+  "on": {
+   "conditionLeeching": true
+  },
+  "var_types": {
+   "conditionLeeching": "check"
+  },
+  "inverted": false,
+  "scenarios": [
+   "leeching"
+  ],
+  "scenarios_kept": [
+   "leeching"
+  ],
+  "status": "verified"
+ },
+ "while moving": {
+  "pob_vars": [
+   "conditionMoving"
+  ],
+  "on": {
+   "conditionMoving": true
+  },
+  "var_types": {
+   "conditionMoving": "check"
+  },
+  "inverted": false,
+  "scenarios": [
+   "moving"
+  ],
+  "scenarios_kept": [
+   "moving"
+  ],
+  "status": "verified"
+ },
+ "while stationary": {
+  "pob_vars": [
+   "conditionStationary"
+  ],
+  "on": {
+   "conditionStationary": 1
+  },
+  "var_types": {
+   "conditionStationary": "count"
+  },
+  "inverted": false,
+  "scenarios": [
+   "stationary"
+  ],
+  "scenarios_kept": [
+   "stationary"
+  ],
+  "status": "verified"
+ },
+ "while Surrounded": {
+  "pob_vars": [
+   "conditionSurrounded"
+  ],
+  "on": {
+   "conditionSurrounded": true
+  },
+  "var_types": {
+   "conditionSurrounded": "check"
+  },
+  "inverted": false,
+  "scenarios": [
+   "surrounded"
+  ],
+  "scenarios_kept": [
+   "surrounded"
+  ],
+  "status": "verified"
+ },
+ "per Frenzy Charge": {
+  "pob_vars": [
+   "useFrenzyCharges"
+  ],
+  "on": {
+   "useFrenzyCharges": true
+  },
+  "var_types": {
+   "useFrenzyCharges": "check"
+  },
+  "inverted": false,
+  "scenarios": [
+   "frenzy_charges"
+  ],
+  "scenarios_kept": [
+   "frenzy_charges"
+  ],
+  "status": "verified"
+ },
+ "per Power Charge": {
+  "pob_vars": [
+   "usePowerCharges"
+  ],
+  "on": {
+   "usePowerCharges": true
+  },
+  "var_types": {
+   "usePowerCharges": "check"
+  },
+  "inverted": false,
+  "scenarios": [
+   "power_charges"
+  ],
+  "scenarios_kept": [
+   "power_charges"
+  ],
+  "status": "verified"
+ },
+ "per Endurance Charge": {
+  "pob_vars": [
+   "useEnduranceCharges"
+  ],
+  "on": {
+   "useEnduranceCharges": true
+  },
+  "var_types": {
+   "useEnduranceCharges": "check"
+  },
+  "inverted": false,
+  "scenarios": [
+   "endurance_charges"
+  ],
+  "scenarios_kept": [
+   "endurance_charges"
+  ],
+  "status": "verified"
+ },
+ "during any Flask Effect": {
+  "pob_vars": [
+   "conditionUsingFlask"
+  ],
+  "on": {
+   "conditionUsingFlask": true
+  },
+  "var_types": {
+   "conditionUsingFlask": "check"
+  },
+  "inverted": false,
+  "scenarios": [
+   "flask_effect"
+  ],
+  "scenarios_kept": [
+   "flask_effect"
+  ],
+  "status": "verified"
+ },
+ "while you have a Totem": {
+  "pob_vars": [
+   "conditionHaveTotem"
+  ],
+  "on": {
+   "conditionHaveTotem": true
+  },
+  "var_types": {
+   "conditionHaveTotem": "check"
+  },
+  "inverted": false,
+  "scenarios": [
+   "have_totem"
+  ],
+  "scenarios_kept": [
+   "have_totem"
+  ],
+  "status": "verified"
+ },
+ "while Sprinting": {
+  "pob_vars": [
+   "conditionSprinting"
+  ],
+  "on": {
+   "conditionSprinting": true
+  },
+  "var_types": {
+   "conditionSprinting": "check"
+  },
+  "inverted": false,
+  "scenarios": [
+   "sprinting"
+  ],
+  "scenarios_kept": [
+   "sprinting"
+  ],
+  "status": "verified"
+ },
+ "if you haven't been Stunned Recently": {
+  "pob_vars": [
+   "conditionStunnedRecently"
+  ],
+  "on": {
+   "conditionStunnedRecently": true
+  },
+  "var_types": {
+   "conditionStunnedRecently": "check"
+  },
+  "inverted": true,
+  "scenarios": [
+   "not_stunned_recently"
+  ],
+  "scenarios_kept": [
+   "not_stunned_recently"
+  ],
+  "status": "verified"
+ },
+ "if you've used a Mana Flask in the past 8 seconds": {
+  "pob_vars": [
+   "conditionUsingManaFlask"
+  ],
+  "on": {
+   "conditionUsingManaFlask": true
+  },
+  "var_types": {
+   "conditionUsingManaFlask": "check"
+  },
+  "inverted": false,
+  "scenarios": [
+   "mana_flask_8s"
+  ],
+  "scenarios_kept": [
+   "mana_flask_8s"
+  ],
+  "status": "verified"
+ },
+ "while in Stealth": {
+  "pob_vars": [
+   "conditionInStealth"
+  ],
+  "on": {
+   "conditionInStealth": true
+  },
+  "var_types": {
+   "conditionInStealth": "check"
+  },
+  "inverted": false,
+  "scenarios": [
+   "in_stealth"
+  ],
+  "scenarios_kept": [
+   "in_stealth"
+  ],
+  "status": "verified"
+ },
+ "if you've Dodge Rolled Recently": {
+  "pob_vars": [
+   "conditionDodgeRolledRecently"
+  ],
+  "on": {
+   "conditionDodgeRolledRecently": true
+  },
+  "var_types": {
+   "conditionDodgeRolledRecently": "check"
+  },
+  "inverted": false,
+  "scenarios": [
+   "dodge_rolled_recently"
+  ],
+  "scenarios_kept": [
+   "dodge_rolled_recently"
+  ],
+  "status": "verified"
+ },
+ "while Shapeshifted": {
+  "pob_vars": [
+   "conditionShapeshifted"
+  ],
+  "on": {
+   "conditionShapeshifted": true
+  },
+  "var_types": {
+   "conditionShapeshifted": "check"
+  },
+  "inverted": false,
+  "scenarios": [
+   "shapeshifted"
+  ],
+  "scenarios_kept": [
+   "shapeshifted"
+  ],
+  "status": "verified"
+ },
+ "against Enemies affected by Elemental Ailments": {
+  "pob_vars": [
+   "conditionEnemyIgnited"
+  ],
+  "on": {
+   "conditionEnemyIgnited": true
+  },
+  "var_types": {
+   "conditionEnemyIgnited": "check"
+  },
+  "inverted": false,
+  "scenarios": [
+   "enemy_ailments"
+  ],
+  "scenarios_kept": [
+   "enemy_ailments"
+  ],
+  "status": "verified"
+ },
+ "when on Low Life": {
+  "pob_vars": [
+   "conditionLowLife"
+  ],
+  "on": {
+   "conditionLowLife": true
+  },
+  "var_types": {
+   "conditionLowLife": "check"
+  },
+  "inverted": false,
+  "scenarios": [],
+  "scenarios_kept": [],
+  "status": "mapped, no scenario"
+ }
+}

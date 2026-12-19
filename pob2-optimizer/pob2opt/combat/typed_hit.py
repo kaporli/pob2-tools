@@ -41,6 +41,10 @@ class Breakdown:
     # typed-hit/5 with a character: (("class", name), ("level", n), ("accuracy", base), ("incomplete", sources)).
     # incomplete lists sources with refused or partial attribute stats: the base accuracy lacks their rows.
     base: tuple = ()
+    # typed-hit/7: the conditions supplied that enabled a row, and the rows they enabled (source, name, kind, value, requires).
+    conditions: tuple = ()
+    enabled: tuple = ()  # values are already times the count
+    counts: tuple = ()  # (counted wording, count) of the enabled counted rows
 
 
 @dataclass(frozen=True)
