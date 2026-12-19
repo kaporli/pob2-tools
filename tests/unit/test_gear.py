@@ -96,7 +96,7 @@ def test_local_weapon_block():
     block = got["local"]["Weapon 1"]
     assert block["added"] == {"fire": [2, 4], "physical": [5, 9]}
     assert (block["physical_increase"], block["attack_speed_increase"], block["accuracy"]) == (55, 6, 15)
-    assert (block["crit_base"], block["crit_increase"]) == (120, 12)
+    assert (block["crit_bp"], block["crit_increase"]) == (120, 12)
     assert [r["stat"] for r in got["rows"]] == ["additional_strength"]
     assert ("PhysicalMin", "BASE", 0, 5) in pob_local(block)
     assert ("CritChance", "BASE", 0, 1.2) in pob_local(block)

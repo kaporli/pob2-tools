@@ -28,9 +28,8 @@ or a shield in `Weapon 2`). Unmodeled stats are returned as refusals.
 
 `{source, stat, name, kind, value, damage_types, tags_required, keywords_required}`.
 `source` is `item:<slot>:<mod_id>`. The stat table is the passives `_STATS`, unchanged.
-`tags_required` is derived from PoB ModFlag bits, `keywords_required` from KeywordFlag
-bits (skill must have the keyword). Only `elemental_damage_with_attack_skills_+%` is a
-keyword stat (`_KEYWORD_STATS`); every other passives template tag is a ModFlag tag.
+Templates and `pob_row` (ModFlag to `tags_required`, KeywordFlag to `keywords_required`)
+are the passives ones, reused as is.
 
 ## Local weapon block
 
@@ -41,7 +40,7 @@ over the item's mods, in client units:
 | --- | --- |
 | `added[type] = [min, max]` | `local_minimum/maximum_added_<physical, fire, cold, lightning, chaos>_damage` |
 | `physical_increase` (%) | `local_physical_damage_+%` |
-| `crit_base` (hundredths of %) | `local_critical_strike_chance` |
+| `crit_bp` (basis points, hundredths of %; #239 converts) | `local_critical_strike_chance` |
 | `crit_increase` (%) | `local_critical_strike_chance_+%` |
 | `attack_speed_increase` (%) | `local_attack_speed_+%` |
 | `accuracy` | `local_accuracy_rating` |
@@ -58,7 +57,7 @@ global rows.
 3. Physical only (2518-2529): `round(min * (1 + physical_increase / 100) * (1 + quality / 100))`,
    same for max. Elemental types would scale by local elemental increases (2526, not modeled);
    chaos is not scaled.
-4. Crit (2540): `round((base crit + crit_base) * (1 + crit_increase / 100), 2)` in percent.
+4. Crit (2540): `round((base crit + crit_bp / 100) * (1 + crit_increase / 100), 2)` in percent.
 5. Accuracy (2545-2553): PoB keeps local accuracy as a global BASE mod conditional on the
    weapon attacking (`MainHandAttack` or `OffHandAttack`). It is not folded into the weapon.
 
@@ -95,3 +94,11 @@ name, kind, value, damage types, tags and keywords; local entries against PoB mo
 `calcLocal` would take as local (exact flags, no keyword flags, no tags). Exits 1 on any
 mismatch; `--allow-drift` excuses value and absent-stat drift only. Stats that modeled
 mods use but PoB's item list never exercises are listed as not compared.
+
+## Reviewed snapshot
+
+Steam build 27491293: gear mods hash
+`e7b55cc8446cace9653a3be96bbdd80adbd407b2159ff9b934f628acf49e3dbe`, audit records digest
+`95d7ae8ba3b199d13ab6fe61f4ff0cf32017fb5236084148a072e6c1476b7cdd`. The seven modeled global
+stats that PoB's item list never exercises share their templates with passive stats compared
+against PoB's tree parse (#237).

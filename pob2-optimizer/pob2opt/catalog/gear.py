@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from ..chayula.client import read_tables
 from ..domain.identity import content_hash
-from .passives import _DAMAGE, _OTHER, _STATS, _exact_int, _list, _tag_reason, classify as _classify
+from .passives import _STATS, _exact_int, _list, classify as _classify, pob_row
 from .weapons import _field, _idx, _row, _str, _table
 
 __all__ = ["capture", "classify", "item_modifiers", "load", "pob_local", "pob_row", "project_item_mods"]
@@ -21,12 +21,9 @@ _TYPES = ("physical", "fire", "cold", "lightning", "chaos")
 _TYPE_NAME = {"physical": "Physical", "fire": "Fire", "cold": "Cold", "lightning": "Lightning",
               "chaos": "Chaos"}
 
-# Global stats whose PoB flag is a KeywordFlag: the skill must have the keyword.
-_KEYWORD_STATS = frozenset({"elemental_damage_with_attack_skills_+%"})
-
 # Local stat id -> (block field, damage type or None). Applies to that weapon only.
 _LOCAL = {"local_physical_damage_+%": ("physical_increase", None),
-          "local_critical_strike_chance": ("crit_base", None),
+          "local_critical_strike_chance": ("crit_bp", None),
           "local_critical_strike_chance_+%": ("crit_increase", None),
           "local_attack_speed_+%": ("attack_speed_increase", None),
           "local_accuracy_rating": ("accuracy", None)}
@@ -36,7 +33,7 @@ for _t in _TYPES:
 del _t
 
 # PoB name, type and flags for each local field, as calcLocal reads them (Item.lua).
-_LOCAL_POB = {"physical_increase": ("PhysicalDamage", "INC", 0), "crit_base": ("CritChance", "BASE", 0),
+_LOCAL_POB = {"physical_increase": ("PhysicalDamage", "INC", 0), "crit_bp": ("CritChance", "BASE", 0),
               "crit_increase": ("CritChance", "INC", 0), "attack_speed_increase": ("Speed", "INC", 1),
               "accuracy": ("Accuracy", "BASE", 0)}
 
@@ -83,7 +80,7 @@ def project_item_mods(tables: dict) -> dict:
 
 
 def _block(slot, base_id):
-    return {"slot": slot, "base_id": base_id, "added": {}, "physical_increase": 0, "crit_base": 0,
+    return {"slot": slot, "base_id": base_id, "added": {}, "physical_increase": 0, "crit_bp": 0,
             "crit_increase": 0, "attack_speed_increase": 0, "accuracy": 0, "sources": []}
 
 
@@ -94,7 +91,7 @@ def item_modifiers(items, index: dict, weapons) -> dict:
     ``project_weapons`` list (a worn base is a weapon when its base_id is listed).
     Returns {"rows", "local": {slot: block}, "refusals": [{source, stat, value, reason}]}.
     A modeled local stat on a non-weapon, an unknown mod or slot, or a value outside the
-    client range raises. Local blocks carry sums in client units (crit_base in
+    client range raises. Local blocks carry sums in client units (crit_bp in
     hundredths of a percent, increases in percent, added damage as [min, max]).
     """
     weapon_ids = {_str(w.get("base_id") if isinstance(w, dict) else None, "weapon.base_id")
@@ -138,12 +135,10 @@ def item_modifiers(items, index: dict, weapons) -> dict:
                         raise ValueError(f"{mctx}: local stat {stat} on non-weapon {slot} ({base_id})")
                     _add_local(block, stat, value, source)
                 elif stat in _STATS:
-                    keyword = stat in _KEYWORD_STATS
-                    for name, kind, types, tags in _STATS[stat]:
+                    for name, kind, types, tags, keywords in _STATS[stat]:
                         rows.append({"source": source, "stat": stat, "name": name, "kind": kind,
                                      "value": value, "damage_types": types,
-                                     "tags_required": () if keyword else tags,
-                                     "keywords_required": tags if keyword else ()})
+                                     "tags_required": tags, "keywords_required": keywords})
                 else:
                     refusals.append({"source": source, "stat": stat, "value": value,
                                      "reason": _classify(stat)})
@@ -175,43 +170,8 @@ def pob_local(block: dict) -> list:
     for field, (name, kind, flags) in _LOCAL_POB.items():
         if block[field]:
             # PoB reads local crit base as percent: client hundredths / 100.
-            out.append((name, kind, flags, block[field] / 100 if field == "crit_base" else block[field]))
+            out.append((name, kind, flags, block[field] / 100 if field == "crit_bp" else block[field]))
     return out
-
-
-def _bits(value, bits, table, ctx):
-    """Tag names for the set bits of a PoB flag word. Refuse any bit not translated."""
-    tags, rest = set(), value
-    for name, bit in bits.items():
-        if bit & (bit - 1) == 0 and value & bit:
-            if name not in table:
-                raise ValueError(f"{ctx} {name}")
-            tags.add(table[name])
-            rest &= ~bit
-    if rest:
-        raise ValueError(f"{ctx} bits {rest}")
-    return tuple(sorted(tags))
-
-
-_FLAG_TAGS = {"Attack": "Attack", "Spell": "Spell", "Hit": "Hit", "Cast": "Cast",
-              "Melee": "Melee", "Area": "Area", "Projectile": "Projectile"}
-_KEYWORD_TAGS = {"Attack": "Attack", "Spell": "Spell", "Hit": "Hit"}
-
-
-def pob_row(mod: dict, flag_bits: dict) -> dict:
-    """Translate one PoB mod to the row shape. ModFlag bits give tags_required and
-    KeywordFlag bits give keywords_required. Raises ValueError with the refusal reason."""
-    if mod["tags"]:
-        raise ValueError(_tag_reason(mod["tags"][0]))
-    if mod["type"] not in ("INC", "MORE", "BASE"):
-        raise ValueError(f"unsupported type {mod['type']}")
-    if mod["name"] not in _DAMAGE and mod["name"] not in _OTHER:
-        raise ValueError(f"unmodeled modifier {mod['name']}")
-    return {"name": mod["name"], "kind": mod["type"], "value": mod["value"],
-            "damage_types": _DAMAGE.get(mod["name"]),
-            "tags_required": _bits(mod["flags"], flag_bits["ModFlag"], _FLAG_TAGS, "unsupported flag"),
-            "keywords_required": _bits(mod["keywordFlags"], flag_bits["KeywordFlag"], _KEYWORD_TAGS,
-                                       "unsupported keyword")}
 
 
 SCHEMA = "catalog.gear_mods/1"
