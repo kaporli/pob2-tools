@@ -1,75 +1,68 @@
-"""Stat templates from client data only (#246): the Stats table and the game's stat description files.
+"""Stat templates from client data only (#246, #261): the Stats table and the game's stat description files.
 
 Evidence per stat id: its `Stats` row (Semantic, IsLocal, ...) and the English text of its description
-(Data/StatDescriptions/*.csd). The text says what the stat does ("{0}% increased [Attack] Damage with Bows");
-a template is accepted only when that text parses completely: a kind phrase, a subject the lexicon knows and a
-tail that is a flag, a weapon class or a condition. A condition becomes a `requires` entry holding the game's words.
+(Data/StatDescriptions/*.csd, parsed by `stat_text`). The text says what the stat does ("{0}% increased [Attack]
+Damage with Bows"); `stat_text.phrase` gives verb, subject and tails, and the vocabulary in
+`fixtures/stat_lexicon.json` (the engine's own nouns) maps the subject to row names, damage types and tags. A tail is a hit
+tag, a skill keyword, a weapon class or a condition; a condition becomes a `requires` entry holding the game's words.
+A subject the vocabulary does not know still gives a template with an open name (`text:<subject>`): no consumer
+exists for it, so its rows are unapplied. FLAG stats give boolean rows named by the vocabulary or by the stat id.
 Nothing here reads PoB. Names, kinds and flags use the engine's row vocabulary (catalog.passives).
 """
 from __future__ import annotations
 
+import json
 import re
+from pathlib import Path
 
 from ..chayula.client import read_tables
-from .passives import _DAMAGE, WEAPON_FLAGS
+from . import stat_text
+from .passives import _DAMAGE, _OTHER, DEFENCE_NAMES, WEAPON_FLAGS
 
-__all__ = ["SEMANTICS", "capture", "derive", "parse_descriptions", "project", "rows"]
+__all__ = ["SEMANTICS", "capture", "derive", "lexicon", "load", "project", "rows"]
 
-# Enum StatSemantics (schema order, 1-based in the table).
-SEMANTICS = {1: "PERCENT", 2: "OVERRIDE_VALUE", 3: "VALUE", 4: "FLAG", 5: "OVERRIDE_PERCENT", 6: "PERMYRIAD",
-             7: "OVERRIDE_PERMYRIAD"}
+# Enum StatSemantics as the table stores it: 4 is FLAG (7576 stats, "cannot_*", "immune_*"), 7 PERMYRIAD (212 of 217
+# ids say permyriad), 2, 5 and 6 are limits and caps ("max_endurance_charges", "maximum_fire_damage_resistance_%").
+SEMANTICS = {1: "PERCENT", 2: "LIMIT_VALUE", 3: "VALUE", 4: "FLAG", 5: "LIMIT_PERCENT", 6: "LIMIT_PERMYRIAD",
+             7: "PERMYRIAD"}
 # The aura and variant files word the same stat for other contexts ("Nearby Allies deal ..."): not read here.
 FILES = ("stat_descriptions", "passive_skill_stat_descriptions", "advanced_mod_stat_descriptions")
+LEXICON_PATH = Path(__file__).with_name("fixtures") / "stat_lexicon.json"
 
 NO_TEXT = "no description text"
 NOT_STAT = "stat not in the Stats table"
 LOCAL = "item-local stat"
-SEMANTIC = "semantic is flag or override"
 MULTI = "description covers several stats"
-SCALED = "description scales the value"
-SHAPE = "text is not a kind phrase"
-SUBJECT = "subject not in the lexicon"
-TAIL = "unrecognised tail"
+SHAPE = "text is not a sentence shape the grammar reads"
 SEVERAL = "several different descriptions"
+HANDLER = "unknown value handler"
+SIGNS = "variants differ in wording"
+NO_NEGATE = "negative variant has no negate handler"
+# Row names the engine reads (hit model and defences) plus flags with a consumer: other names are unapplied.
+CONSUMED = frozenset(_DAMAGE) | _OTHER | DEFENCE_NAMES
+
+_LEXICON = None
 
 
-def _add(out, stat, entry):
-    """Keep the first description of a stat; a later one with other text marks it `alt` (the game says it twice)."""
-    old = out.setdefault(stat, entry)
-    if old is not entry and old and entry and _wording(old) != _wording(entry):
-        old["alt"] = True
-
-
-def _wording(entry):
-    """The wording of an entry, without markup, case or the word "Global"."""
-    return [(c, clean(t).lower().replace("global ", ""), h) for c, t, h in entry["lines"]]
-
-
-def parse_descriptions(text):
-    """{stat id: {"stats": [ids], "lines": [(condition, text, handlers)]} or None for `no_description`}.
-
-    `text` is the English part of a .csd file (the reader drops the other languages)."""
-    out, cur, entries = {}, None, []
-    for raw in text.split("\n"):
-        if raw.startswith("no_description"):
-            for stat in raw.split()[1:]:
-                _add(out, stat, None)
-            cur = None
-        elif raw.startswith("description"):
-            cur = {"stats": None, "lines": []}
-            entries.append(cur)
-        elif cur is not None:
-            m = re.match(r"^\t(\d+) (.+)$", raw)
-            if m and cur["stats"] is None:
-                cur["stats"] = m[2].split()
-                continue
-            m = re.match(r'^\t\t(.*?) "(.*)"(.*)$', raw)
-            if m:
-                cur["lines"].append((m[1], m[2], m[3].split()))
-    for entry in entries:
-        for stat in entry["stats"] or ():
-            _add(out, stat, entry)
-    return out
+def lexicon():
+    """The vocabulary file as {"subjects": {phrase: [(name, tags)]}, ...} with the damage phrases generated."""
+    global _LEXICON
+    if _LEXICON is None:
+        raw = json.loads(LEXICON_PATH.read_text(encoding="utf-8"))
+        subjects = {k: [(n, tuple(t)) for n, t in v] for k, v in raw["subjects"].items()}
+        dmg = raw["damage"]
+        for q, tags in dmg["qualifiers"].items():
+            for t, label in dmg["types"].items():
+                words = " ".join(w for w in (q, t, "damage") if w)
+                subjects[words] = [(f"{label}Damage", tuple(tags))]
+                if t in dmg["global_prefix_types"] and not q:
+                    subjects["global " + words] = subjects[words]
+        for q in ("attack", "spell", "melee", "projectile"):
+            for t, label in dmg["types"].items():
+                if t:
+                    subjects[f"{t} {q} damage"] = [(f"{label}Damage", tuple(dmg["qualifiers"][q]))]
+        _LEXICON = {**raw, "subjects": subjects, "by_length": sorted(subjects, key=len, reverse=True)}
+    return _LEXICON
 
 
 def project(raw):
@@ -77,19 +70,43 @@ def project(raw):
     stats = {r["Id"]: r for r in raw["tables"]["Stats"]}
     text = {}
     for name in FILES:  # the first file that describes a stat wins
-        for stat, entry in parse_descriptions(raw["descriptions"][name]).items():
-            _add(text, stat, entry)
+        for stat, entry in stat_text.parse_csd(raw["descriptions"][name]).items():
+            stat_text._add(text, stat, entry)
     return {"stats": stats, "text": text}
+
+
+def _ids(tables, refs):
+    stats = tables["Stats"]
+    return {stats[r]["Id"] for r in refs if isinstance(r, int) and 0 <= r < len(stats)}
 
 
 def capture(install, tools):
     build, versions, digest, raw = read_tables(install, tools, stats=True)
+    t = raw["tables"]
     keep = ("Id", "IsLocal", "IsWeaponLocal", "Semantic", "IsVirtual", "Category", "IsScalable", "ContextFlags",
             "DotFlag")
+    item = set()
+    for mod in t["Mods"]:
+        if mod["Domain"] == 1:  # gear.ITEM_DOMAIN
+            item |= _ids(t, [mod[f"Stat{k}"] for k in range(1, 9)])
+    sets = {}
+    for effect in t["GrantedEffects"]:
+        if effect["IsSupport"]:
+            for ref in [effect["StatSet"]] + list(effect["AdditionalStatSets"] or ()):
+                sets[ref] = True
+    support = set()
+    for ref in sets:
+        if isinstance(ref, int) and ref < len(t["GrantedEffectStatSets"]):
+            row = t["GrantedEffectStatSets"][ref]
+            support |= _ids(t, list(row["ConstantStats"] or ()) + list(row["ImplicitStats"] or ()))
+    for row in t["GrantedEffectStatSetsPerLevel"]:
+        if row["StatSet"] in sets:
+            support |= _ids(t, list(row["AdditionalStats"] or ()) + list(row["FloatStats"] or ()))
     return {"schema": "catalog.client_stats/1", "steam_build": build, "schema_sha256": digest,
-            "stats": [{k: r[k] for k in keep} for r in raw["tables"]["Stats"]],
-            "context_flags": [r["Id"] for r in raw["tables"]["VirtualStatContextFlags"]],
-            "categories": raw["tables"]["PassiveSkillStatCategories"],
+            "stats": [{k: r[k] for k in keep} for r in t["Stats"]],
+            "context_flags": [r["Id"] for r in t["VirtualStatContextFlags"]],
+            "categories": t["PassiveSkillStatCategories"],
+            "item_stats": sorted(item), "support_stats": sorted(support),
             "descriptions": raw["descriptions"]}
 
 
@@ -100,144 +117,138 @@ def load(snapshot):
     return project({"tables": {"Stats": snapshot["stats"]}, "descriptions": snapshot["descriptions"]})
 
 
-def clean(text):
-    """The text with `[Key|Label]` and `[Label]` markup reduced to the label."""
-    return re.sub(r"\[([^\]|]*\|)?([^\]]*)\]", r"\2", text).replace("\\n", " ").strip()
+def _slug(words):
+    return re.sub(r"[^a-z0-9]+", "_", words.lower()).strip("_")
 
 
-_TYPES = {"": None, "physical": "Physical", "fire": "Fire", "cold": "Cold", "lightning": "Lightning",
-          "chaos": "Chaos", "elemental": "Elemental"}
-_QUALIFIERS = {"": (), "attack": ("Attack",), "spell": ("Spell",), "melee": ("Melee",), "projectile": ("Projectile",),
-               "area": ("Area",), "attack area": ("Attack", "Area"), "spell area": ("Spell", "Area")}
-_RESISTS = ("Fire", "Cold", "Lightning", "Chaos")
-# Subject phrase (lowercase) -> rows (name, tags). Phrases are the game's words; names are the engine's.
-LEXICON = {}
-for _q, _tags in _QUALIFIERS.items():
-    for _t, _label in _TYPES.items():
-        _words = " ".join(w for w in (_q, _t, "damage") if w)
-        LEXICON[_words] = ((f"{_label or ''}Damage", _tags),)
-        if _t == "physical" and not _q:
-            LEXICON["global physical damage"] = LEXICON[_words]
-# "attack cold damage" and "cold attack damage" are both written in the game's text.
-for _q in ("attack", "spell", "melee", "projectile"):
-    for _t, _label in _TYPES.items():
-        if _t:
-            LEXICON[f"{_t} {_q} damage"] = ((f"{_label}Damage", _QUALIFIERS[_q]),)
-LEXICON.update({
-    "critical hit chance": (("CritChance", ()),),
-    "critical damage bonus": (("CritMultiplier", ()),),
-    "critical spell damage bonus": (("CritMultiplier", ("Spell",)),),
-    "attack speed": (("Speed", ("Attack",)),),
-    "cast speed": (("Speed", ("Cast",)),),
-    "skill speed": (("Speed", ()),),
-    "accuracy rating": (("Accuracy", ()),),
-    "maximum life": (("Life", ()),), "maximum mana": (("Mana", ()),),
-    "maximum energy shield": (("EnergyShield", ()),),
-    "evasion rating": (("Evasion", ()),), "evasion": (("Evasion", ()),), "armour": (("Armour", ()),),
-    "armour and evasion rating": (("ArmourAndEvasion", ()),),
-    "global armour, evasion and energy shield": tuple((n, ()) for n in ("Armour", "Evasion", "EnergyShield")),
-    "spirit": (("Spirit", ()),),
-    "strength": (("Str", ()),), "dexterity": (("Dex", ()),), "intelligence": (("Int", ()),),
-    "all attributes": tuple((n, ()) for n in ("Str", "Dex", "Int")),
-    "strength and dexterity": (("Str", ()), ("Dex", ())),
-    "strength and intelligence": (("Str", ()), ("Int", ())),
-    "dexterity and intelligence": (("Dex", ()), ("Int", ())),
-    "all elemental resistances": (("ElementalResist", ()),),
-    "all maximum elemental resistances": (("ElementalResistMax", ()),),
-    "maximum elemental resistances": (("ElementalResistMax", ()),),
-})
-for _r in _RESISTS:
-    LEXICON[f"{_r.lower()} resistance"] = ((f"{_r}Resist", ()),)
-    LEXICON[f"maximum {_r.lower()} resistance"] = ((f"{_r}ResistMax", ()),)
-    LEXICON[f"{_r.lower()} and chaos resistances"] = ((f"{_r}Resist", ()), ("ChaosResist", ()))
-_BY_LENGTH = sorted(LEXICON, key=len, reverse=True)
-
-_WEAPONS = {"axes": "Axe", "bows": "Bow", "claws": "Claw", "crossbow": "Crossbow", "crossbows": "Crossbow",
-            "daggers": "Dagger", "dagger": "Dagger", "flails": "Flail", "maces": "Mace", "spears": "Spear",
-            "quarterstaves": "Staff", "swords": "Sword", "wands": "Wand", "flail": "Flail", "talismans": "Talisman",
-            "one handed weapons": "Weapon1H", "two handed weapons": "Weapon2H",
-            "one handed melee weapons": ("Weapon1H", "WeaponMelee"),
-            "two handed melee weapons": ("Weapon2H", "WeaponMelee"), "melee weapons": "WeaponMelee"}
-# Tails that are a hit tag or a skill keyword rather than a condition.
-_TAGS = {"for spells": ("Spell",), "for attack damage": ("Attack",), "for attacks": ("Attack",)}
-_KEYWORDS = {"with attacks": ("Attack",), "with attack skills": ("Attack",), "with spells": ("Spell",)}
-_KINDS = ((re.compile(r"^\{0\}% increased (.+)$"), "INC"), (re.compile(r"^\{0\}% more (.+)$"), "MORE"),
-          (re.compile(r"^\{0:\+d\}%? to (.+)$"), "BASE"))
+def _template(name, kind, tags=(), keywords=(), weapons=(), open_=False):
+    return {"name": name, "kind": kind, "tags": sorted(tags), "keywords": sorted(keywords),
+            "weapons": sorted(weapons), "open": open_}
 
 
-def _subject(rest):
+def _subject(rest, lex):
+    """(rows [(name, tags)] or None, open subject words, tail text): the vocabulary phrase the text starts with
+    (it must be followed by nothing or by a tail marker), else the words up to the first condition."""
     low = rest.lower()
-    for phrase in _BY_LENGTH:
+    markers = lex["condition_markers"]
+    for phrase in lex["by_length"]:
         if low == phrase or low.startswith(phrase + " "):
-            return phrase, rest[len(phrase):].strip()
-    return None, rest
+            tail = rest[len(phrase):].strip()
+            if not tail or re.match(r"(?:" + "|".join(markers) + r") ", tail, re.I):
+                return lex["subjects"][phrase], phrase, tail
+    m = re.search(r"\b(while|if|when|per|against|during|after|for each) ", rest, re.I)
+    return None, (rest[:m.start()] if m else rest).strip(), rest[m.start():] if m else ""
 
 
-def _template(name, kind, tags, keywords=(), weapons=()):
-    return {"name": name, "kind": kind, "tags": sorted(tags), "keywords": sorted(keywords), "weapons": sorted(weapons)}
+def _tails(tail, lex):
+    """(tags, keywords, weapons, requires) from tail clauses such as "with Bows while on Low Life"."""
+    tags, keywords, weapons, needs = [], [], [], []
+    _, pieces = stat_text.split_tails(tail, lex["condition_markers"])
+    for marker, words in pieces:
+        key = f"{marker} {words}".lower()
+        if key in lex["tails"]:
+            tags += lex["tails"][key].get("tags", [])
+            keywords += lex["tails"][key].get("keywords", [])
+        elif marker == "with" and words.lower() in lex["weapons"]:
+            weapons += lex["weapons"][words.lower()]
+        else:
+            needs.append(f"{marker} {words}")
+    return tags, keywords, weapons, needs
+
+
+def _result(templates=None, requires=(), reason="", scale="", signed=False):
+    return {"templates": templates, "requires": tuple(requires), "reason": reason, "scale": scale, "signed": signed}
 
 
 def derive(stat, row, entry):
-    """(templates, requires, "") or (None, (), reason) for one stat from its Stats row and description entry.
+    """What the client says one stat is: {"templates", "requires", "reason", "scale", "signed"}.
 
-    A template is {name, kind, tags, keywords, weapons}; `requires` is a tuple of the game's own condition words."""
+    templates is a list of {name, kind, tags, keywords, weapons, open} or None with the refusal `reason`. `requires`
+    holds the game's own condition words. `scale` is the handlers' display factor as a fraction ("1/60", "" when none):
+    the stat value stays in the stat's own unit. `signed` says the game words negative values with an opposite verb.
+    kind is INC, MORE, BASE, EXTRA (gain as extra), CHANCE, RECOVER, PERCENT or FLAG."""
+    lex = lexicon()
     if row is None:
-        return None, (), NOT_STAT
+        return _result(reason=NOT_STAT)
     if row["IsLocal"] or row["IsWeaponLocal"]:
-        return None, (), LOCAL
-    if SEMANTICS.get(row["Semantic"]) in ("FLAG", "OVERRIDE_VALUE"):
-        return None, (), SEMANTIC
+        return _result(reason=LOCAL)
+    if SEMANTICS.get(row["Semantic"]) == "FLAG":
+        name = lex["flags"].get(stat)
+        needs = []
+        if entry and entry["variants"]:
+            _, pieces = stat_text.split_tails(stat_text.clean(entry["variants"][0]["text"]), ["while", "if", "when"])
+            needs = [f"{m} {w}" for m, w in pieces]
+        return _result([_template(name or stat, "FLAG", open_=name is None)], needs)
     if not entry:
-        return None, (), NO_TEXT
+        return _result(reason=NO_TEXT)
     if entry.get("alt"):
-        return None, (), SEVERAL
+        return _result(reason=SEVERAL)
     if len(entry["stats"]) > 1:
-        return None, (), MULTI
-    first = next((ln for ln in entry["lines"] if ln[0] in ("#", "1|#")), None)
-    if first is None:
-        return None, (), SHAPE
-    if first[2]:
-        return None, (), SCALED + " (" + " ".join(first[2]) + ")"
-    text = clean(first[1])
-    for pattern, kind in _KINDS:
-        m = pattern.match(text)
-        if m:
-            break
-    else:
-        return None, (), SHAPE
-    phrase, tail = _subject(m[1])
-    if phrase is None:
-        return None, (), f"{SUBJECT}: {m[1]}"
+        return _result(reason=MULTI)
+    pos = next((v for v in entry["variants"] if stat_text.admits(v["conds"][0], 1)), None)
+    neg = next((v for v in entry["variants"] if stat_text.admits(v["conds"][0], -1)), None)
+    if pos is None:
+        return _result(reason=SHAPE)
+    factor, _, unknown = stat_text.scale(pos["handlers"])
+    if unknown:
+        return _result(reason=f"{HANDLER} ({' '.join(unknown)})")
+    markers = lex["condition_markers"]
+    parsed = stat_text.phrase(pos["text"], markers)
+    if parsed is None or parsed["kind"] is None:
+        return _result(reason=SHAPE)
+    scale = "" if factor == 1 else f"{factor.numerator}/{factor.denominator}"
+    signed = False
+    if neg is not None and neg is not pos:
+        other = stat_text.phrase(neg["text"], markers)
+        opposite = {"increased": "reduced", "more": "less", "reduced": "increased", "less": "more"}
+        _, nsign, nunknown = stat_text.scale(neg["handlers"])
+        if (other is None or nunknown or other["rest"] != parsed["rest"] or other["scope"] != parsed["scope"]
+                or opposite.get(parsed["verb"]) != other["verb"]):
+            return _result(reason=SIGNS)
+        if nsign != -1:
+            return _result(reason=NO_NEGATE)
+        signed = True
+    kind, scope = parsed["kind"], parsed["scope"]
     tags, keywords, weapons, needs = [], [], [], []
-    low = tail.lower()
-    if low:
-        if low in _TAGS:
-            tags = _TAGS[low]
-        elif low in _KEYWORDS:
-            keywords = _KEYWORDS[low]
-        elif low.startswith("with ") and low[5:] in _WEAPONS:
-            w = _WEAPONS[low[5:]]
-            weapons = (w,) if isinstance(w, str) else w
-        elif low.startswith(("while ", "if ", "when ", "per ", "against ", "for each ", "during ", "after ")):
-            needs = [tail]
+    if scope:
+        s = lex["scopes"].get(scope.lower())
+        if s is None:
+            needs.append(f"for {scope}")
         else:
-            return None, (), f"{TAIL}: {tail}"
-    out = [_template(n, kind, set(t) | set(tags), keywords, weapons) for n, t in LEXICON[phrase]]
-    return out, tuple(needs), ""
+            tags += s.get("tags", [])
+            keywords += s.get("keywords", [])
+    if kind == "EXTRA":
+        name = f"{parsed['src'].title().replace(' ', '')}DamageGainAs{parsed['dst'].title().replace(' ', '')}"
+        return _result([_template(name, "EXTRA", tags, keywords, open_=True)], needs, scale=scale, signed=signed)
+    rows_, subject, tail = _subject(parsed["rest"], lex)
+    t2, k2, w2, n2 = _tails(tail, lex)
+    tags, keywords, weapons, needs = tags + t2, keywords + k2, w2, needs + n2
+    if rows_ is None or kind not in ("INC", "MORE", "BASE"):
+        name = f"text:{kind.lower()}:{_slug(subject)}" if kind not in ("INC", "MORE", "BASE") else f"text:{_slug(subject)}"
+        return _result([_template(name, kind, tags, keywords, weapons, open_=True)], needs, scale=scale, signed=signed)
+    return _result([_template(n, kind, set(t) | set(tags), keywords, weapons) for n, t in rows_], needs, scale=scale,
+                   signed=signed)
 
 
-def rows(stat, value, source, templates, requires):
-    """Rows (the passives row shape plus `requires`) of one stat line from derive()'s templates."""
+def rows(stat, value, source, result):
+    """Rows (the passives row shape plus `requires`, `scale`, and `unapplied` when no consumer reads the name) of one
+    stat line from derive()'s result."""
     out = []
-    for t in templates:
+    for t in result["templates"]:
         row = {"source": source, "stat": stat, "name": t["name"], "kind": t["kind"], "value": value,
                "damage_types": _DAMAGE.get(t["name"]), "tags_required": tuple(t["tags"]),
-               "keywords_required": tuple(t["keywords"]), "requires": tuple(requires)}
+               "keywords_required": tuple(t["keywords"]), "requires": result["requires"]}
+        if result["scale"]:
+            row["scale"] = result["scale"]
         if t["weapons"]:
             assert set(t["weapons"]) <= set(WEAPON_FLAGS)
             row["weapon_class"] = tuple(t["weapons"])
+        consumed = t["name"] in CONSUMED or t["name"] in lexicon()["consumers"]
+        if t["open"] or not consumed or t["kind"] not in ("INC", "MORE", "BASE", "FLAG"):
+            row["unapplied"] = "open subject" if t["open"] else f"no consumer for {t['name']}"
         out.append(row)
     return out
+
 
 
 if __name__ == "__main__":

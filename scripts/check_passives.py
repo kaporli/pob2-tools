@@ -178,8 +178,8 @@ def client_derivations(index, path):
     data = client_stats.load(json.loads(Path(path).read_text(encoding="utf-8")))
     out = {}
     for stat in {s for n in index.values() for s, _ in n["stats"]}:
-        _, _, why = client_stats.derive(stat, data["stats"].get(stat), data["text"].get(stat))
-        out[stat] = why
+        r = client_stats.derive(stat, data["stats"].get(stat), data["text"].get(stat))
+        out[stat] = "" if r["templates"] else r["reason"]
     return out
 
 

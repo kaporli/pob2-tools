@@ -20,38 +20,46 @@ in `scripts/chayula_dat.mjs`; the other flags are unchanged). Build 27491293, sc
   (`negate 1`, unit conversions): "{0}% increased [Attack] Damage with Bows". The reader keeps the English text of
   the first three files. 11879 stats have a description; 1951 of the 2522 tree stats appear in the descriptions.
 
-## Derivation (`catalog/client_stats.py`)
+## Parser and derivation (#261)
 
-A stat is accepted only from this evidence: its `Stats` row (not local, semantic not FLAG or OVERRIDE_VALUE), one
-description with no value handler, a kind phrase (`{0}% increased` INC, `{0}% more` MORE, `{0:+d} to` BASE), a subject
-in the lexicon (the game's nouns: damage types and qualifiers, speeds, crit, accuracy, life, attributes, resistances)
-and a tail that is a hit tag (`for Spells`), a skill keyword (`with Attacks`), a weapon class (`with Axes`) or a
-condition (`while`, `if`, `when`, `per`, `against`, `for each`, `during`, `after`). A condition becomes a `requires`
-entry in the game's words ("while on Low Life"). Everything else is refused with its reason: `text is not a kind
-phrase`, `semantic is flag or override`, `no description text`, `subject not in the lexicon`, `description scales the
-value`, `unrecognised tail`, `description covers several stats`, `several different descriptions`, `item-local stat`.
-Names, kinds and tags are the engine's row vocabulary. Not wired into `node_modifiers` yet: the hand tables stay the
-source of the rows until the derivation is trusted. `modifiers.bucket` and `defences()` already leave rows with
-`requires` (and kinds they cannot sum) unapplied or refused.
+* `catalog/stat_text.py` parses `.csd` entries: stat ids, one variant per line with a value condition per stat
+  (`#`, `N`, `N|#`, `#|N`, `N|M`, `!N`), the format string with placeholders (`{0}`, `{0:+d}`, `{}`) and handlers
+  (`negate`, `per_minute_to_per_second`, `milliseconds_to_seconds`, `divide_by_*`, `double`, ...). Handlers give a display
+  scale (a fraction, kept as `scale`; the value stays in the stat's unit) and a sign; an unknown handler refuses the stat.
+  It then reads the English text of a variant: verbs increased, more, reduced, less ("{0}% increased X"), "+X to", "gain X%
+  of A as extra B", "X% chance", "recover or gain X of", "X% of", an optional scope before have or deal ("Herald Skills
+  have"), and tails after the subject (`while`, `if`, `when`, `per`, `against`, `during`, `after`, `with`, `for`, `on`).
+* A negative variant (`#|-1`) must repeat the positive one with the opposite verb and a negate handler (the game's own
+  sign rule); otherwise `variants differ in wording` or `negative variant has no negate handler`.
+* `catalog/fixtures/stat_lexicon.json` is the engine-authored vocabulary in one file: subject phrases to row names, damage
+  types and qualifiers, scopes, tails that are tags or keywords, weapon nouns, flag names and consumers.
+* `client_stats.derive` combines them. A subject outside the vocabulary gives an open name (`text:<subject>`) and its rows
+  are `unapplied: open subject`; a name no consumer reads is `unapplied: no consumer for <name>`. A condition becomes
+  `requires` in the game's words. FLAG semantics give a boolean row named by the vocabulary or by the stat id. Stats
+  that are FLAG, `Semantic` 4; 2, 5 and 6 are limits (max charges, maximum resistance) and read by their text.
+* Not wired into `node_modifiers`.
 
-## Measured (`scripts/check_client_stats.py`, passive excerpt, PoB 0.26.0 oracle)
+## Measured (`scripts/check_client_stats.py`, build 27491293, PoB 0.26.0 oracle)
 
-* Tree stats 2522: 289 accepted (111 unconditional, 178 with `requires`). Refused: 771 text not a kind phrase, 522
-  semantic flag or override, 415 no description, 372 subject, 68 scaled, 43 tail, 37 several stats, 3 several
-  descriptions, 2 local.
-* Hand tables (passives `_STATS`, defence, weapon-class; 97 stats, 93 on the tree): 66 reproduced exactly, 27 differ
-  and only by the PoB `Hit` tag on weapon-class rows (the text says "with Axes", nothing says Hit), 0 refused.
-  Gear's global stats use these tables; gear local stats and supports are not measured.
-* Oracle (`pob_oracle.py`, `docs/evidence/P07/ascendancy-2e216b1/`): of 227 stats with both a client-derived and a PoB template,
-  185 agree, 42 disagree: 32 PoB `Hit` tags, 10 PoB-only rows: alias mods (`All`, `StrDex`, `StrInt`, `DexInt`,
-  `WarcrySpeed`, `TotemPlacementSpeed`) and five copies of `damage_+%_per_enemy_elemental_ailment`, one per ailment.
-  514 stats have a PoB template where the client derivation refused (mostly text shapes the lexicon does not read).
-  62 client-derived stats have no PoB template.
-* Ascendancy nodes (all modeled / partly / none / no stats): small 88/3/127/5 -> 90/5/123/5, notable 0/2/204/54 ->
-  4/9/193/54, keystone 0/0/38 unchanged (keystone stats are FLAG semantics with prose text).
+* Passive tree, 2522 stats: 1686 accepted (495 named by the vocabulary, 675 open subject, 516 flags; 758 with
+  `requires`, 20 scaled). Refused: 415 no description, 324 shape, 37 several stats, 34 variants differ in wording,
+  21 negative variant without negate, 3 several descriptions, 2 local. Before: 289.
+* Item-domain mods, 3085 stats: 1869 accepted (390 named), refused 566 local, 385 shape, 141 several stats, 56 no
+  description, 50 sign wording, 13 unknown handler. Support effects, 1036 stats: 329 accepted (20 named, 242 flags),
+  667 refused for no description (their stats are not described: support text lives in other files).
+* Hand tables (97 stats, 93 on the tree): 66 exact, 27 differ only by PoB's `Hit` tag on weapon rows, 0 refused.
+* Oracle on the tree: 277 agree, 54 disagree, 322 client open subject, 1033 client only, 88 where PoB has a template and the
+  client refuses (58 shape, 28 sign wording, 1 several descriptions, ...). Disagreements: 34 PoB adds `Hit` to hit-scoped
+  rows, 10 PoB alias mods (`All`, `StrDex`, `WarcrySpeed`, ...), 5 keyword differences (PoB's `Spell` or `Hit` keyword
+  for a game state: invocated, triggered, opening blows, "with Spells that cost Life"), 2 game state phrases the
+  vocabulary lacks, 3 other tag or name differences.
+* Not measured: gear's local stats and the support hand table (supports use stat sets, not these texts).
 
-## Next
+## Ascendancy rows where the engine exceeds PoB
 
-The lexicon and tail rules are the lever: the 771 refused "not a kind phrase" texts ("X Skills have {0}% increased Y",
-"{0}% chance to ...", "gain as extra") need more shapes, each checked against the oracle. Engine row names for stats
-PoB models with a dedicated name remain an engine decision.
+`check_defences.py` on `pob_asc_def.json`: Invoker Evasion 9 vs 7 and Gemling Legionnaire Str 11 vs 9, Dex 11 vs 9, Int 7 vs 6
+are missing rows, not wrong ones. Invoker node 65173: `master_of_elements_evasion_rating_+%_final` is Evasion MORE -25
+(7 * 1.35 * 0.75 = 7.09; without it 9.45); the stat is not in the hand tables and `defences()` does not sum MORE.
+Gemling nodes 1442 and 36822 `all_attributes_+%` (INC 3 each) and 58591 `gemling_all_attributes_+%_final` (MORE -20) change
+Str 11 (Mercenary base) to 11 * 1.06 * 0.8 = 9.3. Node 58591 also has `gemling_double_basic_attribute_bonuses`; PoB's Life
+1279, Mana 435 and Evasion 8 against 1195, 424 and 7 follow from it, but the exact arithmetic is unverified.

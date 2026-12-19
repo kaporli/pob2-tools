@@ -1,0 +1,541 @@
+{
+ "doc": "Engine-authored vocabulary for client stat texts (#261). Phrases are the game's words (lowercase, markup removed); names, tags and keywords are the engine's row vocabulary.",
+ "damage": {
+  "types": {
+   "": "",
+   "physical": "Physical",
+   "fire": "Fire",
+   "cold": "Cold",
+   "lightning": "Lightning",
+   "chaos": "Chaos",
+   "elemental": "Elemental"
+  },
+  "qualifiers": {
+   "": [],
+   "attack": [
+    "Attack"
+   ],
+   "spell": [
+    "Spell"
+   ],
+   "melee": [
+    "Melee"
+   ],
+   "projectile": [
+    "Projectile"
+   ],
+   "area": [
+    "Area"
+   ],
+   "attack area": [
+    "Attack",
+    "Area"
+   ],
+   "spell area": [
+    "Spell",
+    "Area"
+   ]
+  },
+  "global_prefix_types": [
+   "physical"
+  ]
+ },
+ "subjects": {
+  "critical hit chance": [
+   [
+    "CritChance",
+    []
+   ]
+  ],
+  "critical damage bonus": [
+   [
+    "CritMultiplier",
+    []
+   ]
+  ],
+  "critical spell damage bonus": [
+   [
+    "CritMultiplier",
+    [
+     "Spell"
+    ]
+   ]
+  ],
+  "attack speed": [
+   [
+    "Speed",
+    [
+     "Attack"
+    ]
+   ]
+  ],
+  "cast speed": [
+   [
+    "Speed",
+    [
+     "Cast"
+    ]
+   ]
+  ],
+  "skill speed": [
+   [
+    "Speed",
+    []
+   ]
+  ],
+  "accuracy rating": [
+   [
+    "Accuracy",
+    []
+   ]
+  ],
+  "maximum life": [
+   [
+    "Life",
+    []
+   ]
+  ],
+  "maximum mana": [
+   [
+    "Mana",
+    []
+   ]
+  ],
+  "maximum energy shield": [
+   [
+    "EnergyShield",
+    []
+   ]
+  ],
+  "evasion rating": [
+   [
+    "Evasion",
+    []
+   ]
+  ],
+  "evasion": [
+   [
+    "Evasion",
+    []
+   ]
+  ],
+  "armour": [
+   [
+    "Armour",
+    []
+   ]
+  ],
+  "armour and evasion rating": [
+   [
+    "ArmourAndEvasion",
+    []
+   ]
+  ],
+  "global armour, evasion and energy shield": [
+   [
+    "Armour",
+    []
+   ],
+   [
+    "Evasion",
+    []
+   ],
+   [
+    "EnergyShield",
+    []
+   ]
+  ],
+  "armour, evasion and energy shield": [
+   [
+    "Armour",
+    []
+   ],
+   [
+    "Evasion",
+    []
+   ],
+   [
+    "EnergyShield",
+    []
+   ]
+  ],
+  "spirit": [
+   [
+    "Spirit",
+    []
+   ]
+  ],
+  "strength": [
+   [
+    "Str",
+    []
+   ]
+  ],
+  "dexterity": [
+   [
+    "Dex",
+    []
+   ]
+  ],
+  "intelligence": [
+   [
+    "Int",
+    []
+   ]
+  ],
+  "all attributes": [
+   [
+    "Str",
+    []
+   ],
+   [
+    "Dex",
+    []
+   ],
+   [
+    "Int",
+    []
+   ]
+  ],
+  "strength and dexterity": [
+   [
+    "Str",
+    []
+   ],
+   [
+    "Dex",
+    []
+   ]
+  ],
+  "strength and intelligence": [
+   [
+    "Str",
+    []
+   ],
+   [
+    "Int",
+    []
+   ]
+  ],
+  "dexterity and intelligence": [
+   [
+    "Dex",
+    []
+   ],
+   [
+    "Int",
+    []
+   ]
+  ],
+  "all elemental resistances": [
+   [
+    "ElementalResist",
+    []
+   ]
+  ],
+  "all maximum elemental resistances": [
+   [
+    "ElementalResistMax",
+    []
+   ]
+  ],
+  "maximum elemental resistances": [
+   [
+    "ElementalResistMax",
+    []
+   ]
+  ],
+  "fire resistance": [
+   [
+    "FireResist",
+    []
+   ]
+  ],
+  "cold resistance": [
+   [
+    "ColdResist",
+    []
+   ]
+  ],
+  "lightning resistance": [
+   [
+    "LightningResist",
+    []
+   ]
+  ],
+  "chaos resistance": [
+   [
+    "ChaosResist",
+    []
+   ]
+  ],
+  "maximum fire resistance": [
+   [
+    "FireResistMax",
+    []
+   ]
+  ],
+  "maximum cold resistance": [
+   [
+    "ColdResistMax",
+    []
+   ]
+  ],
+  "maximum lightning resistance": [
+   [
+    "LightningResistMax",
+    []
+   ]
+  ],
+  "maximum chaos resistance": [
+   [
+    "ChaosResistMax",
+    []
+   ]
+  ],
+  "fire and chaos resistances": [
+   [
+    "FireResist",
+    []
+   ],
+   [
+    "ChaosResist",
+    []
+   ]
+  ],
+  "cold and chaos resistances": [
+   [
+    "ColdResist",
+    []
+   ],
+   [
+    "ChaosResist",
+    []
+   ]
+  ],
+  "lightning and chaos resistances": [
+   [
+    "LightningResist",
+    []
+   ],
+   [
+    "ChaosResist",
+    []
+   ]
+  ],
+  "area of effect": [
+   [
+    "AreaOfEffect",
+    []
+   ]
+  ],
+  "projectile speed": [
+   [
+    "ProjectileSpeed",
+    []
+   ]
+  ],
+  "stun threshold": [
+   [
+    "StunThreshold",
+    []
+   ]
+  ],
+  "movement speed": [
+   [
+    "MovementSpeed",
+    []
+   ]
+  ],
+  "mana regeneration rate": [
+   [
+    "ManaRegen",
+    []
+   ]
+  ],
+  "life regeneration rate": [
+   [
+    "LifeRegen",
+    []
+   ]
+  ],
+  "flask charges gained": [
+   [
+    "FlaskChargesGained",
+    []
+   ]
+  ],
+  "charm charges gained": [
+   [
+    "CharmChargesGained",
+    []
+   ]
+  ],
+  "skill effect duration": [
+   [
+    "Duration",
+    []
+   ]
+  ],
+  "duration": [
+   [
+    "Duration",
+    []
+   ]
+  ],
+  "cooldown recovery rate": [
+   [
+    "CooldownRecovery",
+    []
+   ]
+  ]
+ },
+ "scopes": {
+  "attack skills": {
+   "keywords": [
+    "Attack"
+   ]
+  },
+  "spell skills": {
+   "keywords": [
+    "Spell"
+   ]
+  },
+  "attacks": {
+   "keywords": [
+    "Attack"
+   ]
+  },
+  "spells": {
+   "tags": [
+    "Spell"
+   ]
+  },
+  "projectiles": {
+   "tags": [
+    "Projectile"
+   ]
+  },
+  "skills": {}
+ },
+ "tails": {
+  "for spells": {
+   "tags": [
+    "Spell"
+   ]
+  },
+  "for attack damage": {
+   "tags": [
+    "Attack"
+   ]
+  },
+  "for attacks": {
+   "tags": [
+    "Attack"
+   ]
+  },
+  "with attacks": {
+   "keywords": [
+    "Attack"
+   ]
+  },
+  "with attack skills": {
+   "keywords": [
+    "Attack"
+   ]
+  },
+  "with spells": {
+   "keywords": [
+    "Spell"
+   ]
+  },
+  "with hits": {
+   "keywords": [
+    "Hit"
+   ]
+  }
+ },
+ "weapons": {
+  "axes": [
+   "Axe"
+  ],
+  "bows": [
+   "Bow"
+  ],
+  "claws": [
+   "Claw"
+  ],
+  "crossbow": [
+   "Crossbow"
+  ],
+  "crossbows": [
+   "Crossbow"
+  ],
+  "daggers": [
+   "Dagger"
+  ],
+  "dagger": [
+   "Dagger"
+  ],
+  "flails": [
+   "Flail"
+  ],
+  "flail": [
+   "Flail"
+  ],
+  "maces": [
+   "Mace"
+  ],
+  "spears": [
+   "Spear"
+  ],
+  "quarterstaves": [
+   "Staff"
+  ],
+  "swords": [
+   "Sword"
+  ],
+  "wands": [
+   "Wand"
+  ],
+  "talismans": [
+   "Talisman"
+  ],
+  "one handed weapons": [
+   "Weapon1H"
+  ],
+  "two handed weapons": [
+   "Weapon2H"
+  ],
+  "one handed melee weapons": [
+   "Weapon1H",
+   "WeaponMelee"
+  ],
+  "two handed melee weapons": [
+   "Weapon2H",
+   "WeaponMelee"
+  ],
+  "melee weapons": [
+   "WeaponMelee"
+  ]
+ },
+ "condition_markers": [
+  "while",
+  "if",
+  "when",
+  "per",
+  "against",
+  "for each",
+  "during",
+  "after",
+  "with",
+  "for",
+  "on"
+ ],
+ "flags": {
+  "global_cannot_crit": "NeverCrit"
+ },
+ "consumers": [
+  "NeverCrit"
+ ]
+}
