@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from fractions import Fraction
 
 from ..domain.identity import content_hash
-from ..catalog import gear as gear_catalog, passives as passives_catalog, skill_conversions
+from ..catalog import class_base as class_catalog, gear as gear_catalog, passives as passives_catalog, skill_conversions
 from ..catalog.implicits import weapon_ranges
 from ..catalog.stat_sets import DAMAGE_STATS, STATUSES
 from .encounter import Action, Result
@@ -32,6 +32,7 @@ class HitRequest:
     accuracy: int | None = None
     nodes: tuple[int, ...] = ()  # allocated passive graph ids (typed-hit/4)
     items: tuple = ()  # worn items as catalog.gear.item_modifiers takes them (typed-hit/4)
+    character: tuple | None = None  # (class name, level) for the base accuracy when accuracy is None (typed-hit/5)
 
 
 @dataclass(frozen=True)
@@ -133,7 +134,7 @@ def _spell_range(spell):
 
 class DamageReplay:
     def __init__(self, costs, cost_hash, timing, timing_hash, profiles, profile_hash,
-                 damage, damage_hash, passives=None, gear=None, conversions=None):
+                 damage, damage_hash, passives=None, gear=None, conversions=None, class_base=None):
         self._timed = TimedReplay(costs, cost_hash, timing, timing_hash, profiles, profile_hash)
         if (not isinstance(damage, dict) or damage.get("schema") not in ("catalog.base_damage/1", "catalog.typed_damage/1",
                                                                 "catalog.typed_damage/2", "catalog.typed_damage/3")
@@ -220,6 +221,11 @@ class DamageReplay:
                 self._area = skill_conversions.areas(conversions[0])
                 self._rule = "typed-hit/5" if conversions[0]["schema"] == skill_conversions.SCHEMA2 else "typed-hit/4"
                 self._weapon_rows = list(damage["weapons"])
+        self._class = None
+        if class_base is not None:
+            if self._rule != "typed-hit/5":
+                raise ValueError("class base needs typed-hit/5")
+            self._class = class_catalog.load(*class_base)
         if self._typed:
             self._supports = _index(damage.get("supports"), ("effect_id", "level"))
             self._meta = _index(damage.get("offsets"), ("effect_id", "level"))
@@ -278,7 +284,7 @@ class DamageReplay:
                     raise ValueError("invalid crit row")
         return crits
 
-    def _crit_input(self, req, attack, weapon, mods=None, weapon_crit=None):
+    def _crit_input(self, req, attack, weapon, mods=None, weapon_crit=None, rows=()):
         """Hit and base crit chance for one request. Attacks need an accuracy, spells always hit.
 
         mods (typed-hit/4): the character's bucketed rows. weapon_crit: the weapon's crit in percent
@@ -286,9 +292,13 @@ class DamageReplay:
         """
         evasion = req.enemy.evasion
         if attack:
-            if req.accuracy is None:
+            if req.accuracy is not None:
+                base = req.accuracy
+            elif req.character is not None:
+                base = class_catalog.accuracy(self._class, *req.character, rows)
+            else:
                 raise ValueError("accuracy required")
-            hit = hit_chance(req.accuracy if mods is None else mods.accuracy(req.accuracy), evasion)
+            hit = hit_chance(base if mods is None else mods.accuracy(base), evasion)
         else:
             hit = 100
         row = self._crits[req.skill, req.level, req.part]
@@ -321,6 +331,15 @@ class DamageReplay:
             raise ValueError("enemy evasion requires a typed_damage/3 snapshot")
         if not isinstance(req.nodes, tuple) or not isinstance(req.items, tuple):
             raise ValueError("nodes and items must be tuples")
+        if req.character is not None:
+            if self._class is None:
+                raise ValueError("character requires typed-hit/5 with a class base snapshot")
+            if req.accuracy is not None:
+                raise ValueError("accuracy and character are exclusive")
+            if (not isinstance(req.character, tuple) or len(req.character) != 2
+                    or not isinstance(req.character[0], str)):
+                raise ValueError("character must be (class name, level)")
+            class_catalog.accuracy(self._class, *req.character)  # unknown class or level refuses here
         if (req.nodes or req.items) and not self._v4:
             raise ValueError("nodes and items require typed-hit/4")
         char = block = mods = None
@@ -437,7 +456,7 @@ class DamageReplay:
                 # Conversion and gain-as act on the base by type, before INC and MORE (CalcOffence.lua 4381-4390).
                 ranges = conversion.apply(ranges, conv_mods)
                 character["conversion"] = tuple(conv_mods)
-            crit = self._crit_input(req, attack, weapon, mods, weapon_crit) if self._crit else None
+            crit = self._crit_input(req, attack, weapon, mods, weapon_crit, char.rows if char else ()) if self._crit else None
             details = resolve_hit(req, ranges, self._tags[req.skill], self._supports, meta,
                                   weapon["implicit_rows"] if attack else (), crit,
                                   increased=tuple(mods.inc) if mods else (),

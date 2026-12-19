@@ -1,0 +1,93 @@
+# Character base stats from class and level (#244)
+
+`catalog.class_base/1` gives a naked character's Life, Mana, EnergyShield, Str, Dex, Int, Accuracy,
+Evasion, Armour and Spirit from a class and a level, and lets `typed-hit/5` derive an attack's base
+accuracy from them. `typed-hit/1` to `/5` results are unchanged when no `character` is given.
+
+## Snapshot
+
+`python -m pob2opt.catalog.class_base --install $game --tools $tools` prints the build and the snapshot digest.
+The reader flag `--base` is a superset of `--typed3` (other flags' output is unchanged) and adds the client
+`Characters` table. Per class: `id`, `name`, `integer_id`, `base_life` (BaseMaxLife), `base_mana` (BaseMaxMana),
+`strength`, `dexterity`, `intelligence` (BaseStrength, BaseDexterity, BaseIntelligence) and the unarmed weapon
+`unarmed_min`, `unarmed_max`, `unarmed_speed` (MinDamage, MaxDamage, WeaponSpeed, raw). The snapshot also carries
+the constants below, and `load(snapshot, digest)` refuses a stale digest or constants that differ from the code.
+A class is addressed by its client `Name`. Duplicate ids or names are refused.
+
+## Constants (PoB 2e216b1)
+
+PoB reads them from `Metadata/Characters/Character.ot` (`Data/Misc.lua` `characterConstants`). The client has no
+table with them (`Characters` only has the per-class bases), so they stay fixed in the code.
+
+| Key | Value | PoB source |
+|---|---|---|
+| `life_per_level` | 12 | Misc.lua 293 |
+| `mana_per_level` | 4 | Misc.lua 294 |
+| `accuracy_rating_per_level` | 6 | Misc.lua 295, CalcSetup.lua 977 |
+| `base_evasion_rating` | 7 | Misc.lua 292, CalcSetup.lua 976 |
+| `life_per_strength` | 2 | CalcPerform.lua 706 |
+| `mana_per_intelligence` | 2 | CalcPerform.lua 717 |
+| `accuracy_per_dexterity` | 6 | Data.lua 250 `AccuracyPerDexBase`, CalcPerform.lua 712 |
+| `max_level` | 100 | CalcSetup.lua 967 |
+
+`strength_per_level`, `dexterity_per_level` and `intelligence_per_level` (Misc.lua 298-300) are 0 and unread.
+Dexterity gives no Evasion and Strength no Armour in this PoB.
+
+Quest rewards (default on in PoB, ConfigOptions.lua 56-80): +20 maximum Life (QuestRewards.lua 45), 5% increased
+maximum Life (255), 5% increased maximum Mana (156), Spirit +30, +30, +40 (26, 105, 281). Their option lists
+(charms, thresholds) default to "Nothing". `quests=False` drops them.
+
+## Formulas
+
+Level is an integer in 1..100 (bool refused). `rnd` is PoB's `floor(x + 0.5)` (Common.lua 732), exact.
+
+* Attribute: `max(rnd(base * (100 + INC) / 100 * MORE), 0)` (CalcPerform.lua 435-438), base = class attribute
+  plus BASE rows. Class attributes do not scale with level.
+* Life: `max(rnd((BaseMaxLife + 12 * level + 2 * Str + 20) * 1.05), 1)` (CalcDefence.lua 74-103).
+  PoB's own term is `12 * level + 16`: the 16 is the client BaseMaxLife (verified on the real client).
+* Mana: `max(rnd((BaseMaxMana + 4 * level + 2 * Int) * 1.05), 1)`. PoB `4 * level + 30`: the 30 is BaseMaxMana.
+* Spirit: `max(100, 1)` with quests, else 1 (PoB keeps Spirit at least 1). EnergyShield and Armour: 0.
+  Evasion: 7.
+* Accuracy: `6 * (level - 1) + 6 * Dex` (CalcSetup.lua 977, CalcPerform.lua 712). Skill and gear modifiers then
+  apply as in the hit: `floor((base + BASE) * (1 + INC / 100))` (CalcOffence.lua 2924).
+
+`attributes`, `accuracy` and `character` take optional `rows`: modifier rows as `modifiers.collect` returns them
+(passives and gear). Only `Str`, `Dex`, `Int` rows of kind BASE, INC and MORE count; a conditional row or another
+kind is refused. These rows stay unapplied in `typed-hit/4` and `/5` results.
+
+## Hit model
+
+`HitRequest.accuracy` stays the explicit override. `HitRequest.character = (class name, level)` replaces it for an
+attack when `accuracy` is None, under `typed-hit/5` with `DamageReplay(..., class_base=(snapshot, digest))`. The
+base is `class_base.accuracy(class, level, rows)` with the worn items' and allocated nodes' attribute rows; the
+bucketed accuracy rows then apply as for an explicit accuracy. Refused with a reason: `character` without a class
+snapshot or under `/1` to `/4`, `character` together with `accuracy`, a malformed tuple, an unknown class, a level
+outside 1..100. `class_base` on an engine below `/5` is refused at construction. Spells never miss, so the class
+accuracy is unused for them.
+
+## Audit
+
+`scripts/check_class_base.py --install $game --tools $tools --class-base-hash H --class-stats class_stats.json
+[--pob-hits pob_hits.json --cost-hash ... ]` (needs the install; flags as `check_typed_v5.py` plus
+`--class-base-hash`). Fails on any mismatch:
+
+1. Every client class has `BaseMaxLife = 16` and `BaseMaxMana = 30` (PoB constant terms) and the IntegerId of
+   the PoB class of the same name.
+2. Every row of PoB 0.26.0 naked characters (5 levels, all classes) equals `character()` field by field: exact.
+3. For the classes in the PoB excerpt (legacy client classes such as Marauder and Templar are listed, not compared), the unarmed weapon equals PoB Data.lua 638-649 (physical 2 to 5, 6 or 8, rate 1.65), reading WeaponSpeed as
+   milliseconds (unverified).
+4. Per PoB hit scenario (level 50): class accuracy plus the scenario's accuracy rows equals PoB `Accuracy`, and the
+   engine's hit chance with `character` equals `AccuracyHitChance`.
+
+Reproduce (class base digest `264c6d97d63a2e66c4d3b7531801dacebead3dd0335b185ac1063d8601a438d2`; the other
+hashes as for `check_typed_v5.py`):
+
+```
+python scripts/check_class_base.py --install $game --tools $tools --class-stats class_stats.json   --pob-hits pob_hits.json --class-base-hash 264c6d97d63a2e66c4d3b7531801dacebead3dd0335b185ac1063d8601a438d2   --cost-hash ... --timing-hash ... --profile-hash ... --damage-hash ... --passives-hash ... --gear-hash ...   --conversions-hash ...   --allow mace_strike_flat_phys_and_pct,mace_strike_aspd_crit_acc,rolling_slam_ring_added_phys,armour_breaker_amulet_crit,boneshatter_bare,boneshatter_heavy_swing,armour_breaker_enemy_res_armour,rain_of_arrows_ring_amulet
+```
+
+`--allow` classes the named scenarios as `allowed:<status>` and exits 0 (as in `check_typed_v4.py`). Expected: every naked
+row passes; of 39 scenarios 29 ok, 7 `allowed:unmapped` (the Morning Star weapon has no client mapping),
+1 `allowed:refused` (`rain_of_arrows_ring_amulet`), 2 skipped (quality 20). The last line is `records 9a8c6cce4f04fb421275624a2c556163119eafd3ed61d896e2791674393beca6`.
+
+Not run offline: the checks need the client. The unit tests cover the formulas on a synthetic snapshot.
