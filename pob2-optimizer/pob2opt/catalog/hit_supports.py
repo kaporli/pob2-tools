@@ -461,16 +461,34 @@ def _mods(key, entry, tags):
     return [(spec[0], spec[1], _int_exact(v, f"{key}.value")) for spec, v in rows]
 
 
+def _typed(entries, name):
+    """(value, types) pairs: types None means every damage type."""
+    out = []
+    for n, e in enumerate(entries):
+        if not isinstance(e, tuple) or len(e) != 2 or not (
+                e[1] is None or (isinstance(e[1], tuple) and all(isinstance(t, str) for t in e[1]))):
+            raise ValueError(f"{name}[{n}]: expected (value, types)")
+        out.append((_int_exact(e[0], f"{name}[{n}]"), e[1]))
+    return out
+
+
 def scale(ranges: dict, tags: set, selected: tuple, index: dict, *,
-          increased: tuple = ()) -> dict:
-    """Apply summed increased once, then each more multiplier separately, by damage type."""
-    if type(selected) is not tuple or type(increased) is not tuple:
+          increased: tuple = (), more: tuple = ()) -> dict:
+    """Apply summed increased once, then each more multiplier separately, by damage type.
+
+    ``increased`` entries are ints (all types) or (value, types) pairs; ``more`` entries are
+    (value, types) pairs, applied after the supports' own more multipliers.
+    """
+    if type(selected) is not tuple or type(increased) is not tuple or type(more) is not tuple:
         raise ValueError("expected modifier tuples")
     total = 100
+    typed_inc = _typed([v for v in increased if isinstance(v, tuple)], "increased")
     for n, v in enumerate(increased):
-        total += _int_exact(v, f"increased[{n}]")
+        if not isinstance(v, tuple):
+            total += _int_exact(v, f"increased[{n}]")
     if total < 0:
         raise ValueError("increased total below -100")
+    extra_more = _typed(more, "more")
     base = {}
     for name, rng in ranges.items():
         if not isinstance(name, str) or not isinstance(rng, tuple) or len(rng) != 2:
@@ -501,7 +519,8 @@ def scale(ranges: dict, tags: set, selected: tuple, index: dict, *,
             raise ValueError(f"{a} adds a skill type that another selected support filters on")
     out = {}
     for name, (lo, hi) in base.items():
-        sub = total + sum(v for kind, types, v in mods if kind == "INC" and (types is None or name in types))
+        sub = (total + sum(v for kind, types, v in mods if kind == "INC" and (types is None or name in types))
+               + sum(v for v, types in typed_inc if types is None or name in types))
         if sub < 0:
             raise ValueError("increased total below -100")
         lo, hi = lo * Fraction(sub, 100), hi * Fraction(sub, 100)
@@ -511,5 +530,10 @@ def scale(ranges: dict, tags: set, selected: tuple, index: dict, *,
                 if more <= 0:
                     raise ValueError("invalid support multiplier")
                 lo, hi = lo * more, hi * more
+        for v, types in extra_more:
+            if types is None or name in types:
+                if v <= -100:
+                    raise ValueError("invalid more multiplier")
+                lo, hi = lo * Fraction(100 + v, 100), hi * Fraction(100 + v, 100)
         out[name] = (lo, hi)
     return out

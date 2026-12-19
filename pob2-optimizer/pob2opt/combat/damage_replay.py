@@ -4,11 +4,13 @@ from dataclasses import dataclass
 from fractions import Fraction
 
 from ..domain.identity import content_hash
+from ..catalog import gear as gear_catalog, passives as passives_catalog, skill_conversions
 from ..catalog.implicits import weapon_ranges
 from ..catalog.stat_sets import DAMAGE_STATS, STATUSES
 from .encounter import Action, Result
 from .mitigation import Enemy
 from .typed_hit import Breakdown, CritInput, FollowUp, resolve_hit
+from . import modifiers
 from .events import DEFAULT_MAX_EVENTS, EventLimitExceeded
 from .timed_replay import TimedReplay, TimedRequest, TimedReport
 
@@ -28,6 +30,8 @@ class HitRequest:
     followups: tuple[FollowUp, ...] = ()
     part: int = 1
     accuracy: int | None = None
+    nodes: tuple[int, ...] = ()  # allocated passive graph ids (typed-hit/4)
+    items: tuple = ()  # worn items as catalog.gear.item_modifiers takes them (typed-hit/4)
 
 
 @dataclass(frozen=True)
@@ -129,7 +133,7 @@ def _spell_range(spell):
 
 class DamageReplay:
     def __init__(self, costs, cost_hash, timing, timing_hash, profiles, profile_hash,
-                 damage, damage_hash):
+                 damage, damage_hash, passives=None, gear=None, conversions=None):
         self._timed = TimedReplay(costs, cost_hash, timing, timing_hash, profiles, profile_hash)
         if (not isinstance(damage, dict) or damage.get("schema") not in ("catalog.base_damage/1", "catalog.typed_damage/1",
                                                                 "catalog.typed_damage/2", "catalog.typed_damage/3")
@@ -201,6 +205,18 @@ class DamageReplay:
             if damage.get("supports_catalog") not in ("v1", "v2"):
                 raise ValueError("unknown support catalog")
             self._crits = self._load_crit(damage.get("crit"))
+        self._v4 = False
+        if passives is not None or gear is not None:
+            # A snapshot that is not supplied contributes no modifiers.
+            self._passives = passives_catalog.load(*passives) if passives is not None else {}
+            self._gear = gear_catalog.load(*gear) if gear is not None else {}
+            self._v4 = self._crit
+            if self._v4:
+                if conversions is None:
+                    raise ValueError("typed-hit/4 needs a skill conversions snapshot")
+                self._conv = skill_conversions.load(*conversions)
+                self._rule = "typed-hit/4"
+                self._weapon_rows = list(damage["weapons"])
         if self._typed:
             self._supports = _index(damage.get("supports"), ("effect_id", "level"))
             self._meta = _index(damage.get("offsets"), ("effect_id", "level"))
@@ -259,13 +275,17 @@ class DamageReplay:
                     raise ValueError("invalid crit row")
         return crits
 
-    def _crit_input(self, req, attack, weapon):
-        """Hit and base crit chance for one request. Attacks need an accuracy, spells always hit."""
+    def _crit_input(self, req, attack, weapon, mods=None, weapon_crit=None):
+        """Hit and base crit chance for one request. Attacks need an accuracy, spells always hit.
+
+        mods (typed-hit/4): the character's bucketed rows. weapon_crit: the weapon's crit in percent
+        after its local block.
+        """
         evasion = req.enemy.evasion
         if attack:
             if req.accuracy is None:
                 raise ValueError("accuracy required")
-            hit = hit_chance(req.accuracy, evasion)
+            hit = hit_chance(req.accuracy if mods is None else mods.accuracy(req.accuracy), evasion)
         else:
             hit = 100
         row = self._crits[req.skill, req.level, req.part]
@@ -277,7 +297,10 @@ class DamageReplay:
             raw = weapon["crit_raw"] if own is None else own
         else:
             raw = own or 0
-        return CritInput(hit, Fraction(min(raw, 10000), 100), Fraction(100 + CRIT_BONUS, 100))
+        if mods is None:
+            return CritInput(hit, Fraction(min(raw, 10000), 100), Fraction(100 + CRIT_BONUS, 100))
+        base = weapon_crit if attack and own is None and weapon_crit is not None else Fraction(raw, 100)
+        return CritInput(hit, mods.crit_chance(base), mods.multiplier(CRIT_BONUS))
 
     def _resolve(self, req, weapon_id):
         if not isinstance(req, HitRequest) or not isinstance(req.skill, str) or not _number(req.level):
@@ -293,6 +316,22 @@ class DamageReplay:
             raise ValueError("accuracy requires a typed_damage/3 snapshot")
         if isinstance(req.enemy, Enemy) and req.enemy.evasion and not self._crit:
             raise ValueError("enemy evasion requires a typed_damage/3 snapshot")
+        if not isinstance(req.nodes, tuple) or not isinstance(req.items, tuple):
+            raise ValueError("nodes and items must be tuples")
+        if (req.nodes or req.items) and not self._v4:
+            raise ValueError("nodes and items require typed-hit/4")
+        char = block = mods = None
+        if self._v4:
+            if (req.skill, req.level, req.part) in self._conv:
+                raise ValueError("skill damage conversion unmodeled")
+            char = modifiers.collect(self._passives, self._gear, self._weapon_rows, req.nodes, req.items)
+            if len(char.local) > 1:
+                raise ValueError("two weapons worn: ambiguous")
+            block = next(iter(char.local.values()), None)
+            if block is not None:
+                if weapon_id is not None and weapon_id != block["base_id"]:
+                    raise ValueError("weapon_id disagrees with the worn weapon")
+                weapon_id = block["base_id"]
         stat_row, multiplier, spell = row["stat_level_row"], row.get("multiplier_bp"), row["spell"]
         if not self._sets:
             if req.part != 1:
@@ -330,6 +369,8 @@ class DamageReplay:
                 raise ValueError("weapon or skill needs additional damage rules")
             lo, hi = _number(weapon["damage_min"]), _number(weapon["damage_max"])
             weapon_us = _number(weapon["speed_us"])
+            if block is not None:
+                weapon_us = modifiers.local_rate_us(weapon_us, block)
             if not weapon_us or not lo or lo > hi:
                 raise ValueError("invalid base weapon")
         else:
@@ -346,10 +387,39 @@ class DamageReplay:
                     raise ValueError("unresolved attack-time offset")
                 weapon_us += meta["offset_ms"] * 1000
             raw = weapon_ranges(weapon, self._mods) if attack else spell
+            mods = character = weapon_crit = None
+            if self._v4:
+                local = block is not None and attack
+                if attack:
+                    raw = modifiers.local_ranges(raw, block or modifiers.NO_LOCAL)
+                if local:
+                    weapon_crit = modifiers.local_crit(weapon["crit_raw"], block)
+                mods = modifiers.bucket(char.rows, self._tags[req.skill], attack,
+                                        modifiers.local_accuracy_row(block) if local else (),
+                                        tuple(char.local))
+                skipped = [] if local or block is None else [
+                    (s, "local weapon block", "LOCAL", 0, "spell hit does not use the weapon")
+                    for s in block["sources"]]
+                character = dict(
+                    applied=tuple(mods.applied), unapplied=tuple(mods.unapplied + skipped),
+                    refused=tuple(char.refused), partial=tuple(char.partial),
+                    local=(("slot", block["slot"]), ("sources", tuple(block["sources"])),
+                           ("ranges", tuple(sorted(raw.items()))), ("attack_time_us", weapon_us),
+                           ("crit_pct", weapon_crit)) if local else ())
+            if mods is not None and mods.flat:
+                # Flat added damage joins the base before the skill multiplier (CalcOffence.lua 4351-4356).
+                raw = dict(raw)
+                for kind, (x, y) in mods.flat.items():
+                    lo, hi = raw.get(kind, (0, 0))
+                    raw[kind] = (lo + x, hi + y)
+                    if raw[kind][0] < 0 or raw[kind][0] > raw[kind][1]:
+                        raise ValueError(f"invalid flat added {kind} damage")
             ranges = {name: (x * multiplier, y * multiplier) for name, (x, y) in raw.items()}
-            crit = self._crit_input(req, attack, weapon) if self._crit else None
+            crit = self._crit_input(req, attack, weapon, mods, weapon_crit) if self._crit else None
             details = resolve_hit(req, ranges, self._tags[req.skill], self._supports, meta,
-                                  weapon["implicit_rows"] if attack else (), crit)
+                                  weapon["implicit_rows"] if attack else (), crit,
+                                  increased=tuple(mods.inc) if mods else (),
+                                  more=tuple(mods.more) if mods else (), character=character)
             low = sum(x for x, _ in ranges.values())
             high = sum(y for _, y in ranges.values())
             before = int(sum(dict(details.before).values()))
@@ -367,8 +437,14 @@ class DamageReplay:
         hit = BaseHit(req.skill, req.level, _number(stat_row), weapon_id, low, high, amount, details, req.part)
         action = Action(req.at_us, req.skill, req.target, amount, 0, delay_us=req.delay_us,
                         secondary=details.secondary if details else (), before_mitigation=before)
+        speed = req.speed_pct
+        if mods is not None and mods.speed_inc:
+            factor = mods.speed_factor_pct()
+            if factor <= 0 or type(speed) is not int or speed * factor % 100:
+                raise ValueError("speed must stay a positive whole percent")
+            speed = speed * factor // 100
         timed = TimedRequest(action, req.level, "attack" if attack else "cast", weapon_us,
-                             req.speed_pct, req.recovery_pct, req.drain_during_action)
+                             speed, req.recovery_pct, req.drain_during_action)
         return timed, hit
 
     def run(self, actor, targets, requests, limit_us, *, weapon_id=None, max_events=DEFAULT_MAX_EVENTS):

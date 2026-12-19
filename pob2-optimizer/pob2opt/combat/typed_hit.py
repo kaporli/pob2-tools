@@ -30,6 +30,13 @@ class Breakdown:
     base_crit_pct: Fraction = Fraction(0)
     crit_pct: Fraction = Fraction(0)
     crit_multiplier: Fraction = Fraction(1)
+    # typed-hit/4 trace. applied: (source, name, kind, value); unapplied adds a reason; refused:
+    # (source, stat, reason); partial: (source, refused stats); local: (name, value) weapon block.
+    applied: tuple = ()
+    unapplied: tuple = ()
+    refused: tuple = ()
+    partial: tuple = ()
+    local: tuple = ()
 
 
 @dataclass(frozen=True)
@@ -55,12 +62,13 @@ def expected(before, enemy, crit):
             {k: h * ((1 - c) * plain[k] + c * heavy[k]) for k in before}, c * 100)
 
 
-def resolve_hit(req, ranges, tags, supports, meta, implicit_rows, crit=None):
+def resolve_hit(req, ranges, tags, supports, meta, implicit_rows, crit=None, *, increased=(), more=(),
+                character=None):
     if not isinstance(req.enemy, Enemy) or not isinstance(req.followups, tuple):
         raise ValueError("unresolved enemy or secondary hit plan")
     if meta["prohibited"] and req.supports:
         raise ValueError("active effect cannot be supported")
-    scaled = scale(ranges, tags, req.supports, supports)
+    scaled = scale(ranges, tags, req.supports, supports, increased=increased, more=more)
     trace = []
     for eid, level in req.supports:
         entry = supports[eid, level]
@@ -102,4 +110,5 @@ def resolve_hit(req, ranges, tags, supports, meta, implicit_rows, crit=None):
     return Breakdown(tuple((k, lo / 10000, hi / 10000) for k, (lo, hi) in sorted(scaled.items())),
                      tuple(sorted(before.items())), tuple(sorted(after.items())), trace,
                      meta["offset_ms"], tuple(implicit_rows), tuple(plan),
-                     *((crit.hit_pct, crit.base_crit_pct, effective, crit.multiplier) if crit else ()))
+                     *((crit.hit_pct, crit.base_crit_pct, effective, crit.multiplier) if crit else ()),
+                     **(character or {}))
