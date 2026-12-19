@@ -25,7 +25,9 @@ from pathlib import Path
 import check_gear
 import check_passives
 import check_typed_v4 as v4
+import lexicon_targets
 from pob2opt.catalog import armour_bases, class_base, client_constants, gear, passives
+from pob2opt.combat import modifiers
 from pob2opt.combat.defences import RESISTS, defences
 from pob2opt.domain.identity import content_hash
 
@@ -146,6 +148,39 @@ def report(results):
     print({"pob": dict(counts)})
 
 
+def def_coverage(index, pas, mods, scenarios, armour=None):
+    """{target stat: [(scenario, class, reason)]} for the targets of a scenario document (lexicon_targets)."""
+    cov = {}
+    weapons = [{"base_id": PROBE}]
+    for scn in scenarios["scenarios"]:
+        targets = scn.get("targets", [])
+        try:
+            nodes, items = build(scn, pas, mods, armour)
+            got = defences(index, scn["class"], scn["level"], nodes, items, pas, mods, weapons=weapons, armour=armour)
+        except (v4.Unmapped, ValueError):
+            for t in targets:
+                cov.setdefault(t, []).append((scn["name"], "not run", ""))
+            continue
+        rows = modifiers.collect(pas, mods, weapons, nodes, items, scope="all")
+        applied = Counter(got["applied"])
+        ignored = {(src, name): why for src, name, why in got["ignored"]}
+
+        def outcome(row):
+            key = (row["source"], row["name"], row["kind"], row["value"])
+            if applied[key]:
+                return "applied", ""
+            if key[:2] in ignored:
+                return "unapplied", ignored[key[:2]]
+            for src, stats, why in got["refused"]:
+                if src == row["source"] and row["stat"] in stats.split(","):
+                    return "unapplied", why
+            return "unapplied", "not used"
+
+        for t in targets:
+            cov.setdefault(t, []).append((scn["name"], *lexicon_targets.status(rows.rows, got["refused"], t, outcome)))
+    return cov
+
+
 def run(index, pas, mods, class_rows, scenarios, pob, allow, not_reported=(), armour=None):
     """Returns (failures, results)."""
     failures = naked_failures(index, class_rows)
@@ -170,11 +205,13 @@ def main(argv=None):
         ap.add_argument("--" + key + "-hash")
     ap.add_argument("--constants-snapshot", type=Path,
                     help="client_constants snapshot JSON, for the excerpt mode (hash: --constants-hash)")
-    ap.add_argument("--passives-excerpt", type=Path, help="passives.json instead of the client")
+    ap.add_argument("--passives-excerpt", type=Path, help="passives.json instead of the client (needs --client-stats)")
+    ap.add_argument("--client-stats", type=Path, help="client_stats.py --out snapshot: the stat text for the excerpt")
     ap.add_argument("--gear-excerpt", type=Path, help="mods.json instead of the client (optional with --passives-excerpt)")
     ap.add_argument("--class-stats", type=Path, required=True)
     ap.add_argument("--pob-defences", type=Path)
     ap.add_argument("--scenarios", type=Path)
+    ap.add_argument("--targets", type=Path, help="targets.json of the lexicon set: report coverage per target stat")
     ap.add_argument("--allow", action="append", help="comma list of scenario names classed as PoB drift")
     ap.add_argument("--not-reported", help="comma list of output fields PoB does not report (else a failure)")
     args = ap.parse_args(argv)
@@ -186,7 +223,9 @@ def main(argv=None):
         constants = client_constants.load(json.loads(args.constants_snapshot.read_text(encoding="utf-8")),
                                           args.constants_hash)
         index = excerpt_class_index(rows, constants)
-        pas = passives.project_passives(check_passives.excerpt_tables(args.passives_excerpt))
+        if not args.client_stats:
+            ap.error("--passives-excerpt needs --client-stats (the stat text the lexicon reads)")
+        pas = check_passives.excerpt_index(args.passives_excerpt, args.client_stats)
         # Without --gear-excerpt the item table is empty: only scenarios without items can run.
         mods = gear.project_item_mods(check_gear.excerpt_tables(args.gear_excerpt) if args.gear_excerpt
                                       else {"Stats": [], "Mods": []})
@@ -207,10 +246,15 @@ def main(argv=None):
     if args.pob_defences and args.scenarios:
         scenarios = json.loads(args.scenarios.read_text(encoding="utf-8"))
         pob = json.loads(args.pob_defences.read_text(encoding="utf-8"))
+        if "results" not in pob:  # pob_lex_def.json: one entry per scenario, PoB's outputs under "pob_def"
+            pob = {"results": [{"name": r["name"], "out": r["pob_def"]} for r in pob["scenarios"]]}
     failures, results = run(index, pas, mods, rows, scenarios, pob, allow,
                             set((args.not_reported or "").split(",")) - {""}, armour)
     print(len(rows), "naked rows", sorted(index))
     report(results)
+    if args.targets:
+        lexicon_targets.summarize("defence", def_coverage(index, pas, mods, scenarios, armour),
+                                  lexicon_targets.load_targets(args.targets))
     print("records", content_hash([[r["name"], r["status"], r["fields"], r["notes"]] for r in results]))
     if failures:
         raise SystemExit("defence audit failed:\n" + "\n".join(failures))

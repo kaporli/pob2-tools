@@ -61,7 +61,7 @@ Exact arithmetic (`Fraction`); PoB rounds each end to an integer at 4422, covere
 
 ```powershell
 python -m pob2opt.catalog.skill_conversions --install $game --tools $tools
-python scripts/check_typed_v5.py --install $game --tools $tools --cost-hash $c --timing-hash $t --profile-hash $p --damage-hash $d --passives-hash $pa --gear-hash $g --conversions-hash $cv --pob-hits pob_hits.json
+python scripts/check_typed_v5.py --install $game --tools $tools --cost-hash $c --timing-hash $t --profile-hash $p --damage-hash $d --passives-hash $pa --gear-hash $g --conversions-hash $cv --constants-hash $k --pob-hits pob_hits.json [--targets targets.json]
 python -m pytest -q tests/unit/test_typed_hit5.py tests/unit/test_check_typed_v5.py
 ```
 

@@ -6,6 +6,14 @@
    snapshots (one scenario per modeled stat, plus a combined one) on one attack and one spell.
    Each is recomputed here from stat ids and PoB's formulas without the catalog row tables,
    and must equal the engine exactly (hit chance, crit chance, crit multiplier, per-type damage).
+   The set is pinned to the stat list of the old hand table (PINNED: the tables below): its passive rows
+   are read through a pinned passives index, so these records reproduce the earlier digests. The independent
+   recomputation covers only that stat set.
+2b. Lexicon scenarios: one scenario per tree stat the client lexicon reads that is not in PINNED (a node
+   carrying it, an attack and a spell), run on the engine with the full lexicon. The result must equal the
+   recomputation over the pinned stats of the node (a lexicon-only row may not change the hit), and every
+   row and refusal of the node must be applied, unapplied (with its reason) or refused. Its records have
+   their own digest.
 3. --pob-hits FILE: PoB 0.23.1 end-to-end scenarios (runs/hit-excerpt/pob_hits.json format: a
    {"scenarios": [...]} document). Each scenario is mapped to client data (skill from
    pob_skill_data.skill_id, supports by name, weapon base by fingerprint, mods by id and roll),
@@ -28,6 +36,7 @@ from collections import Counter
 from fractions import Fraction
 from pathlib import Path
 
+import lexicon_targets
 from pob2opt.catalog import action_profiles, client_constants, gear, passives, skill_conversions, skill_costs, skill_timing, typed_v3
 from pob2opt.catalog.implicits import weapon_ranges
 from pob2opt.combat import modifiers
@@ -69,6 +78,8 @@ ATTRIBUTES = frozenset({"base_strength", "base_dexterity", "base_intelligence", 
                         "base_strength_and_intelligence", "base_dexterity_and_intelligence", "base_all_attributes",
                         "additional_all_attributes", "additional_strength", "additional_dexterity",
                         "additional_intelligence", "strength_+%", "dexterity_+%", "intelligence_+%"})
+# The stat list of the old hand table (typed-hit/4 scope): the stats the pinned audit applies.
+PINNED = frozenset(DAMAGE) | frozenset(OTHER) | ATTRIBUTES
 NON_WEAPON_SLOTS = ("Helmet", "Body Armour", "Gloves", "Boots", "Amulet", "Ring 1", "Ring 2", "Belt")
 
 
@@ -515,6 +526,54 @@ def compare_pob(world, engine, doc, maps=None, allow=()):
     return results, failed
 
 
+def hit_coverage(world, engine, doc, maps):
+    """{target stat: [(scenario, class, reason)]} for the targets of a PoB scenario document (lexicon_targets)."""
+    cov = {}
+    for scn in doc["scenarios"]:
+        targets = scn.get("targets", [])
+        try:
+            args, _ = build_scenario(world, scn, maps)
+        except Skip:
+            for t in targets:
+                cov.setdefault(t, []).append((scn["name"], "not run", ""))
+            continue
+        except Unmapped:
+            # A weapon base the client does not reproduce: the rows do not depend on which base of the class is worn.
+            kinds = {i["base"]: scn["pob"]["weapon"]["type"] for i in scn["items"]
+                     if i["slot"] in gear.WEAPON_SLOTS and scn["pob"].get("weapon")}
+            plain = {b: next((w["base_id"] for w in world["weapons"].values() if w["class_id"] == k), None)
+                     for b, k in kinds.items()}
+            args = None
+            if all(plain.values()):
+                try:
+                    args, _ = build_scenario(world, scn, {**maps, "weapon": {**maps.get("weapon", {}), **plain}})
+                except (Skip, Unmapped):
+                    pass
+            if args is None:
+                for t in targets:
+                    cov.setdefault(t, []).append((scn["name"], "not run", ""))
+                continue
+        char = modifiers.collect(engine._passives, engine._gear, engine._weapon_rows, args["nodes"], args["items"])
+        tags = world["tags"][args["skill"]]
+        slots = [i["slot"] for i in args["items"] if i["slot"] in gear.WEAPON_SLOTS]
+
+        def outcome(row):
+            try:
+                b = modifiers.bucket([row], tags, "Attack" in tags, weapon_slots=slots)
+            except ValueError as exc:
+                return "unapplied", str(exc)
+            return ("applied", "") if b.applied else ("unapplied", b.unapplied[0][4])
+
+        for t in targets:
+            cov.setdefault(t, []).append((scn["name"], *lexicon_targets.status(char.rows, char.refused, t, outcome)))
+    return cov
+
+
+def report_coverage(world, engine, doc, maps, targets_path):
+    targets = lexicon_targets.load_targets(targets_path)
+    lexicon_targets.summarize("hit", hit_coverage(world, engine, doc, maps), targets)
+
+
 def report(results):
     counts = Counter(r["status"] for r in results)
     for r in results:
@@ -632,6 +691,69 @@ def audit(engine3, engine4, world, levels, kinds=(True, False)):
     return stats, records
 
 
+def lexicon_scenarios(world, index, eid, level, weapon):
+    """One scenario per tree stat the lexicon reads and PINNED lacks: the first node (in id order) carrying it."""
+    enemy = {"armour": ARMOUR, "evasion": EVASION, "resistances": {t: RESIST for t in _E}}
+    base = {"skill": eid, "level": level, "weapon_id": weapon, "accuracy": ACCURACY, "enemy": enemy}
+    chosen = {}
+    for g in sorted(world["nodes"]):
+        for stat, _ in world["nodes"][g]["stats"]:
+            r = index.derived.get(stat)
+            if stat not in PINNED and r and r["templates"]:
+                chosen.setdefault(stat, g)
+    return [{**base, "name": f"lexicon:{stat}", "nodes": [g], "items": []} for stat, g in sorted(chosen.items())]
+
+
+def compare_lexicon(world, engine, index, scn):
+    """A lexicon scenario: the engine's hit equals the recomputation over the pinned stats of the node, and every row
+    and refusal of the node is accounted. Returns the record [name, hit, crit, after, outcomes]."""
+    out = run(engine, world, scn)
+    if not out.result:
+        raise ValueError(f"engine refused scenario {scn['name']}: {out.gaps}")
+    b, want = out.hits[0].breakdown, expect(world, scn)
+    if (b.hit_pct, b.base_crit_pct, b.crit_multiplier, dict(b.before), dict(b.after)) != (
+            want["hit"], want["crit"], want["multiplier"], want["before"], want["after"]):
+        raise ValueError(f"scenario {scn['name']}: a lexicon row changed the hit")
+    if sorted(v for _, _, _, v in b.applied) != want["applied"]:
+        raise ValueError(f"scenario {scn['name']}: applied rows differ: engine "
+                         f"{sorted(v for _, _, _, v in b.applied)} vs {want['applied']}")
+    got = passives.node_modifiers(index, scn["nodes"])
+    applied, unapplied = Counter(b.applied), {}
+    for u in b.unapplied:
+        unapplied.setdefault(u[:4], []).append(u[4])
+    outcomes = []
+    for r in got["rows"]:
+        key = (r["source"], r["name"], r["kind"], r["value"])
+        if applied[key]:
+            applied[key] -= 1
+            outcomes.append([r["stat"], r["name"], "applied"])
+        elif unapplied.get(key):
+            outcomes.append([r["stat"], r["name"], unapplied[key].pop(0)])
+        else:
+            raise ValueError(f"scenario {scn['name']}: row {key} is neither applied nor unapplied")
+    for r in got["refusals"]:
+        if (r["source"], r["stat"], r["reason"]) not in b.refused:
+            raise ValueError(f"scenario {scn['name']}: refusal of {r['stat']} not reported")
+        outcomes.append([r["stat"], None, "refused: " + r["reason"]])
+    if any(applied.values()) or any(unapplied.values()):
+        raise ValueError(f"scenario {scn['name']}: rows the node does not produce")
+    return [scn["name"], str(want["hit"]), str(want["crit"]), str(sum(want["after"].values())), outcomes]
+
+
+def audit_lexicon(engine, world, index, kinds=(True, False)):
+    """Lexicon-only scenarios on an attack and a spell. Returns (counts, records)."""
+    stats, records = Counter(), []
+    for attack in kinds:
+        eid, level, weapon = pick(world, engine, attack)
+        for scn in lexicon_scenarios(world, index, eid, level, weapon):
+            rec = compare_lexicon(world, engine, index, scn)
+            records.append(rec)
+            stats["attack" if attack else "spell"] += 1
+            for _, name, outcome in rec[4]:
+                stats["applied" if outcome == "applied" else "refused" if name is None else "unapplied"] += 1
+    return stats, records
+
+
 def check(args):
     constants = client_constants.capture_pinned(args.install, args.tools, args.constants_hash)
     inputs = []
@@ -643,6 +765,9 @@ def check(args):
     costs, _, _, _, profiles, _, data, _ = inputs
     engine3 = DamageReplay(*inputs, constants=constants)
     conv = skill_conversions.capture(args.install, args.tools, schema=skill_conversions.SCHEMA)  # typed-hit/4 reads /1
+    # The scenario audit reads the pinned stat list; the PoB scenarios and the lexicon group read the full lexicon.
+    pinned = DamageReplay(*inputs, constants=constants, passives=(pas, args.passives_hash, PINNED),
+                          gear=(gears, args.gear_hash), conversions=(conv, args.conversions_hash))
     engine4 = DamageReplay(*inputs, constants=constants, passives=(pas, args.passives_hash), gear=(gears, args.gear_hash),
                            conversions=(conv, args.conversions_hash))
     world = make_world(costs, profiles, data, pas, gears)
@@ -654,13 +779,18 @@ def check(args):
         options = weapon_options(world, row["effect_id"])
         weapon = options[0] if options else None
         levels += [(row["effect_id"], row["level"], p, weapon) for p in range(1, 2 + lv["additional_sets"])]
-    stats, records = audit(engine3, engine4, world, levels)
+    stats, records = audit(engine3, pinned, world, levels)
     print(data["sources"]["steam_build"], len(records), dict(stats), content_hash(records))
+    lex_stats, lex_records = audit_lexicon(engine4, world, passives.load(pas, args.passives_hash))
+    print("lexicon scenarios", len(lex_records), dict(lex_stats), content_hash(lex_records))
     if args.pob_hits:
         allow = {n for chunk in args.allow or [] for n in chunk.split(",") if n}
         results, failed = compare_pob(world, engine4, json.loads(args.pob_hits.read_text(encoding="utf-8")),
                                       parse_maps(args), allow)
         report(results)
+        if args.targets:
+            report_coverage(world, engine4, json.loads(args.pob_hits.read_text(encoding="utf-8")), parse_maps(args),
+                            args.targets)
         if failed:
             raise SystemExit(f"PoB scenario comparison failed: {failed}")
 
@@ -670,6 +800,7 @@ if __name__ == "__main__":
     for key in ("install", "tools"):
         parser.add_argument("--" + key, type=Path, required=True)
     parser.add_argument("--pob-hits", type=Path)
+    parser.add_argument("--targets", type=Path, help="targets.json of the lexicon set: report coverage per target stat")
     parser.add_argument("--allow", action="append", help="comma list of scenario names classed as PoB drift")
     for kind in ("weapon", "support", "skill"):
         parser.add_argument(f"--{kind}-map", action="append", metavar="POB_NAME=CLIENT_ID")

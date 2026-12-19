@@ -1,0 +1,3127 @@
+{
+ "sword_damage_+%": {
+  "scenarios": [
+   "sword_one_hand"
+  ],
+  "carrier": [
+   [
+    "node",
+    15855
+   ]
+  ],
+  "templates": [
+   "Damage/INC"
+  ],
+  "class": "pob_has_template",
+  "why": "named stat the lexicon derives, not in _STATS; PoB parses its carrier, so lexicon rows and PoB rows can be compared"
+ },
+ "sword_attack_speed_+%": {
+  "scenarios": [
+   "sword_one_hand"
+  ],
+  "carrier": [
+   [
+    "node",
+    54138
+   ]
+  ],
+  "templates": [
+   "Speed/INC"
+  ],
+  "class": "pob_has_template",
+  "why": "named stat the lexicon derives, not in _STATS; PoB parses its carrier, so lexicon rows and PoB rows can be compared"
+ },
+ "one_handed_attack_speed_+%": {
+  "scenarios": [
+   "sword_one_hand"
+  ],
+  "carrier": [
+   [
+    "node",
+    24871
+   ]
+  ],
+  "templates": [
+   "Speed/INC"
+  ],
+  "class": "pob_has_template",
+  "why": "named stat the lexicon derives, not in _STATS; PoB parses its carrier, so lexicon rows and PoB rows can be compared"
+ },
+ "one_handed_melee_attack_speed_+%": {
+  "scenarios": [
+   "sword_one_hand"
+  ],
+  "carrier": [
+   [
+    "node",
+    46688
+   ]
+  ],
+  "templates": [
+   "Speed/INC"
+  ],
+  "class": "pob_has_template",
+  "why": "named stat the lexicon derives, not in _STATS; PoB parses its carrier, so lexicon rows and PoB rows can be compared"
+ },
+ "one_handed_melee_accuracy_rating_+%": {
+  "scenarios": [
+   "sword_one_hand"
+  ],
+  "carrier": [
+   [
+    "node",
+    13356
+   ]
+  ],
+  "templates": [
+   "Accuracy/INC"
+  ],
+  "class": "pob_has_template",
+  "why": "named stat the lexicon derives, not in _STATS; PoB parses its carrier, so lexicon rows and PoB rows can be compared"
+ },
+ "one_handed_melee_critical_strike_multiplier_+": {
+  "scenarios": [
+   "sword_one_hand"
+  ],
+  "carrier": [
+   [
+    "node",
+    6229
+   ]
+  ],
+  "templates": [
+   "CritMultiplier/INC"
+  ],
+  "class": "pob_has_template",
+  "why": "named stat the lexicon derives, not in _STATS; PoB parses its carrier, so lexicon rows and PoB rows can be compared"
+ },
+ "damage_+%_with_one_handed_melee_weapons": {
+  "scenarios": [
+   "sword_one_hand"
+  ],
+  "carrier": [
+   [
+    "node",
+    12751
+   ]
+  ],
+  "templates": [
+   "Damage/INC"
+  ],
+  "class": "pob_has_template",
+  "why": "named stat the lexicon derives, not in _STATS; PoB parses its carrier, so lexicon rows and PoB rows can be compared"
+ },
+ "damage_+%_with_one_handed_weapons": {
+  "scenarios": [
+   "sword_one_hand"
+  ],
+  "carrier": [
+   [
+    "node",
+    9217
+   ]
+  ],
+  "templates": [
+   "Damage/INC"
+  ],
+  "class": "pob_has_template",
+  "why": "named stat the lexicon derives, not in _STATS; PoB parses its carrier, so lexicon rows and PoB rows can be compared"
+ },
+ "axe_damage_+%": {
+  "scenarios": [
+   "axe_two_hand"
+  ],
+  "carrier": [
+   [
+    "node",
+    57880
+   ]
+  ],
+  "templates": [
+   "Damage/INC"
+  ],
+  "class": "pob_has_template",
+  "why": "named stat the lexicon derives, not in _STATS; PoB parses its carrier, so lexicon rows and PoB rows can be compared"
+ },
+ "axe_attack_speed_+%": {
+  "scenarios": [
+   "axe_two_hand"
+  ],
+  "carrier": [
+   [
+    "node",
+    6269
+   ]
+  ],
+  "templates": [
+   "Speed/INC"
+  ],
+  "class": "pob_has_template",
+  "why": "named stat the lexicon derives, not in _STATS; PoB parses its carrier, so lexicon rows and PoB rows can be compared"
+ },
+ "damage_+%_with_two_handed_weapons": {
+  "scenarios": [
+   "axe_two_hand"
+  ],
+  "carrier": [
+   [
+    "node",
+    6923
+   ]
+  ],
+  "templates": [
+   "Damage/INC"
+  ],
+  "class": "pob_has_template",
+  "why": "named stat the lexicon derives, not in _STATS; PoB parses its carrier, so lexicon rows and PoB rows can be compared"
+ },
+ "two_handed_melee_accuracy_rating_+%": {
+  "scenarios": [
+   "axe_two_hand"
+  ],
+  "carrier": [
+   [
+    "node",
+    1509
+   ]
+  ],
+  "templates": [
+   "Accuracy/INC"
+  ],
+  "class": "pob_has_template",
+  "why": "named stat the lexicon derives, not in _STATS; PoB parses its carrier, so lexicon rows and PoB rows can be compared"
+ },
+ "two_handed_melee_critical_strike_multiplier_+": {
+  "scenarios": [
+   "axe_two_hand"
+  ],
+  "carrier": [
+   [
+    "node",
+    10048
+   ]
+  ],
+  "templates": [
+   "CritMultiplier/BASE"
+  ],
+  "class": "pob_has_template",
+  "why": "named stat the lexicon derives, not in _STATS; PoB parses its carrier, so lexicon rows and PoB rows can be compared"
+ },
+ "damage_+%_with_two_handed_melee_weapons": {
+  "scenarios": [
+   "axe_two_hand"
+  ],
+  "carrier": [
+   [
+    "node",
+    29997
+   ]
+  ],
+  "templates": [
+   "Damage/INC"
+  ],
+  "class": "pob_has_template",
+  "why": "named stat the lexicon derives, not in _STATS; PoB parses its carrier, so lexicon rows and PoB rows can be compared"
+ },
+ "flail_damage_+%": {
+  "scenarios": [
+   "flail_melee"
+  ],
+  "carrier": [
+   [
+    "node",
+    1130
+   ]
+  ],
+  "templates": [
+   "Damage/INC"
+  ],
+  "class": "pob_has_template",
+  "why": "named stat the lexicon derives, not in _STATS; PoB parses its carrier, so lexicon rows and PoB rows can be compared"
+ },
+ "flail_attack_speed_+%": {
+  "scenarios": [
+   "flail_melee"
+  ],
+  "carrier": [
+   [
+    "node",
+    42914
+   ]
+  ],
+  "templates": [
+   "Speed/INC"
+  ],
+  "class": "pob_has_template",
+  "why": "named stat the lexicon derives, not in _STATS; PoB parses its carrier, so lexicon rows and PoB rows can be compared"
+ },
+ "melee_accuracy_rating_+%": {
+  "scenarios": [
+   "flail_melee"
+  ],
+  "carrier": [
+   [
+    "node",
+    9941
+   ]
+  ],
+  "templates": [
+   "Accuracy/INC"
+  ],
+  "class": "pob_has_template",
+  "why": "named stat the lexicon derives, not in _STATS; PoB parses its carrier, so lexicon rows and PoB rows can be compared"
+ },
+ "melee_splash": {
+  "scenarios": [
+   "flail_melee"
+  ],
+  "carrier": [
+   [
+    "node",
+    750
+   ]
+  ],
+  "templates": [
+   "melee_splash/FLAG"
+  ],
+  "class": "pob_has_template",
+  "why": "named stat the lexicon derives, not in _STATS; PoB parses its carrier, so lexicon rows and PoB rows can be compared"
+ },
+ "gain_accuracy_rating_equal_to_strength": {
+  "scenarios": [
+   "flail_melee"
+  ],
+  "carrier": [
+   [
+    "node",
+    40292
+   ]
+  ],
+  "templates": [
+   "gain_accuracy_rating_equal_to_strength/FLAG"
+  ],
+  "class": "pob_has_template",
+  "why": "named stat the lexicon derives, not in _STATS; PoB parses its carrier, so lexicon rows and PoB rows can be compared"
+ },
+ "dagger_damage_+%": {
+  "scenarios": [
+   "dagger_stab"
+  ],
+  "carrier": [
+   [
+    "node",
+    3419
+   ]
+  ],
+  "templates": [
+   "Damage/INC"
+  ],
+  "class": "pob_has_template",
+  "why": "named stat the lexicon derives, not in _STATS; PoB parses its carrier, so lexicon rows and PoB rows can be compared"
+ },
+ "dagger_attack_speed_+%": {
+  "scenarios": [
+   "dagger_stab"
+  ],
+  "carrier": [
+   [
+    "node",
+    632
+   ]
+  ],
+  "templates": [
+   "Speed/INC"
+  ],
+  "class": "pob_has_template",
+  "why": "named stat the lexicon derives, not in _STATS; PoB parses its carrier, so lexicon rows and PoB rows can be compared"
+ },
+ "critical_strike_multiplier_with_dagger_+": {
+  "scenarios": [
+   "dagger_stab"
+  ],
+  "carrier": [
+   [
+    "node",
+    35755
+   ]
+  ],
+  "templates": [
+   "CritMultiplier/INC"
+  ],
+  "class": "pob_has_template",
+  "why": "named stat the lexicon derives, not in _STATS; PoB parses its carrier, so lexicon rows and PoB rows can be compared"
+ },
+ "gain_accuracy_rating_equal_to_intelligence": {
+  "scenarios": [
+   "dagger_stab"
+  ],
+  "carrier": [
+   [
+    "node",
+    38969
+   ]
+  ],
+  "templates": [
+   "gain_accuracy_rating_equal_to_intelligence/FLAG"
+  ],
+  "class": "pob_has_template",
+  "why": "named stat the lexicon derives, not in _STATS; PoB parses its carrier, so lexicon rows and PoB rows can be compared"
+ },
+ "spear_damage_+%": {
+  "scenarios": [
+   "spear_stab"
+  ],
+  "carrier": [
+   [
+    "node",
+    9240
+   ]
+  ],
+  "templates": [
+   "Damage/INC"
+  ],
+  "class": "pob_has_template",
+  "why": "named stat the lexicon derives, not in _STATS; PoB parses its carrier, so lexicon rows and PoB rows can be compared"
+ },
+ "spear_attack_speed_+%": {
+  "scenarios": [
+   "spear_stab"
+  ],
+  "carrier": [
+   [
+    "node",
+    35223
+   ]
+  ],
+  "templates": [
+   "Speed/INC"
+  ],
+  "class": "pob_has_template",
+  "why": "named stat the lexicon derives, not in _STATS; PoB parses its carrier, so lexicon rows and PoB rows can be compared"
+ },
+ "spear_critical_strike_multiplier_+": {
+  "scenarios": [
+   "spear_stab"
+  ],
+  "carrier": [
+   [
+    "node",
+    10265
+   ]
+  ],
+  "templates": [
+   "CritMultiplier/INC"
+  ],
+  "class": "pob_has_template",
+  "why": "named stat the lexicon derives, not in _STATS; PoB parses its carrier, so lexicon rows and PoB rows can be compared"
+ },
+ "spear_accuracy_rating_+%": {
+  "scenarios": [
+   "spear_stab"
+  ],
+  "carrier": [
+   [
+    "node",
+    13895
+   ]
+  ],
+  "templates": [
+   "Accuracy/INC"
+  ],
+  "class": "pob_has_template",
+  "why": "named stat the lexicon derives, not in _STATS; PoB parses its carrier, so lexicon rows and PoB rows can be compared"
+ },
+ "crossbow_damage_+%": {
+  "scenarios": [
+   "crossbow_shot"
+  ],
+  "carrier": [
+   [
+    "node",
+    3717
+   ]
+  ],
+  "templates": [
+   "Damage/INC"
+  ],
+  "class": "pob_has_template",
+  "why": "named stat the lexicon derives, not in _STATS; PoB parses its carrier, so lexicon rows and PoB rows can be compared"
+ },
+ "crossbow_attack_speed_+%": {
+  "scenarios": [
+   "crossbow_shot"
+  ],
+  "carrier": [
+   [
+    "node",
+    6178
+   ]
+  ],
+  "templates": [
+   "Speed/INC"
+  ],
+  "class": "pob_has_template",
+  "why": "named stat the lexicon derives, not in _STATS; PoB parses its carrier, so lexicon rows and PoB rows can be compared"
+ },
+ "crossbow_critical_strike_multiplier_+": {
+  "scenarios": [
+   "crossbow_shot"
+  ],
+  "carrier": [
+   [
+    "node",
+    31763
+   ]
+  ],
+  "templates": [
+   "CritMultiplier/INC"
+  ],
+  "class": "pob_has_template",
+  "why": "named stat the lexicon derives, not in _STATS; PoB parses its carrier, so lexicon rows and PoB rows can be compared"
+ },
+ "bow_damage_+%": {
+  "scenarios": [
+   "bow_shot_class"
+  ],
+  "carrier": [
+   [
+    "node",
+    8573
+   ]
+  ],
+  "templates": [
+   "Damage/INC"
+  ],
+  "class": "pob_has_template",
+  "why": "named stat the lexicon derives, not in _STATS; PoB parses its carrier, so lexicon rows and PoB rows can be compared"
+ },
+ "bow_attack_speed_+%": {
+  "scenarios": [
+   "bow_shot_class"
+  ],
+  "carrier": [
+   [
+    "node",
+    7066
+   ]
+  ],
+  "templates": [
+   "Speed/INC"
+  ],
+  "class": "pob_has_template",
+  "why": "named stat the lexicon derives, not in _STATS; PoB parses its carrier, so lexicon rows and PoB rows can be compared"
+ },
+ "bow_critical_strike_multiplier_+": {
+  "scenarios": [
+   "bow_shot_class"
+  ],
+  "carrier": [
+   [
+    "node",
+    25586
+   ]
+  ],
+  "templates": [
+   "CritMultiplier/INC"
+  ],
+  "class": "pob_has_template",
+  "why": "named stat the lexicon derives, not in _STATS; PoB parses its carrier, so lexicon rows and PoB rows can be compared"
+ },
+ "bow_accuracy_rating_+%": {
+  "scenarios": [
+   "bow_shot_class"
+  ],
+  "carrier": [
+   [
+    "node",
+    328
+   ]
+  ],
+  "templates": [
+   "Accuracy/INC"
+  ],
+  "class": "pob_has_template",
+  "why": "named stat the lexicon derives, not in _STATS; PoB parses its carrier, so lexicon rows and PoB rows can be compared"
+ },
+ "physical_bow_damage_+%": {
+  "scenarios": [
+   "bow_shot_class"
+  ],
+  "carrier": [
+   [
+    "node",
+    17894
+   ]
+  ],
+  "templates": [
+   "PhysicalDamage/INC"
+  ],
+  "class": "pob_has_template",
+  "why": "named stat the lexicon derives, not in _STATS; PoB parses its carrier, so lexicon rows and PoB rows can be compared"
+ },
+ "attack_critical_strike_chance_+%": {
+  "scenarios": [
+   "rain_of_arrows_misc"
+  ],
+  "carrier": [
+   [
+    "item",
+    "AttackCriticalStrikeChance1"
+   ]
+  ],
+  "templates": [
+   "CritChance/INC"
+  ],
+  "class": "pob_has_template",
+  "why": "named stat the lexicon derives, not in _STATS; PoB parses its carrier, so lexicon rows and PoB rows can be compared"
+ },
+ "base_projectile_speed_+%": {
+  "scenarios": [
+   "rain_of_arrows_misc"
+  ],
+  "carrier": [
+   [
+    "node",
+    30701
+   ]
+  ],
+  "templates": [
+   "ProjectileSpeed/INC"
+  ],
+  "class": "pob_has_template",
+  "why": "named stat the lexicon derives, not in _STATS; PoB parses its carrier, so lexicon rows and PoB rows can be compared"
+ },
+ "bow_attacks_have_culling_strike": {
+  "scenarios": [
+   "rain_of_arrows_misc"
+  ],
+  "carrier": [
+   [
+    "node",
+    17894
+   ]
+  ],
+  "templates": [
+   "bow_attacks_have_culling_strike/FLAG"
+  ],
+  "class": "pob_has_template",
+  "why": "named stat the lexicon derives, not in _STATS; PoB parses its carrier, so lexicon rows and PoB rows can be compared"
+ },
+ "attack_area_of_effect_+%": {
+  "scenarios": [
+   "rain_of_arrows_misc"
+  ],
+  "carrier": [
+   [
+    "node",
+    4577
+   ]
+  ],
+  "templates": [
+   "AreaOfEffect/INC"
+  ],
+  "class": "pob_has_template",
+  "why": "named stat the lexicon derives, not in _STATS; PoB parses its carrier, so lexicon rows and PoB rows can be compared"
+ },
+ "additional_base_critical_strike_chance": {
+  "scenarios": [
+   "rain_of_arrows_misc"
+  ],
+  "carrier": [
+   [
+    "item",
+    "HandWrapsCriticalMultiplier1"
+   ]
+  ],
+  "templates": [
+   "CritChance/BASE"
+  ],
+  "class": "pob_has_template",
+  "why": "named stat the lexicon derives, not in _STATS; PoB parses its carrier, so lexicon rows and PoB rows can be compared"
+ },
+ "quarterstaff_attack_speed_+%": {
+  "scenarios": [
+   "quarterstaff_strike"
+  ],
+  "carrier": [
+   [
+    "node",
+    4536
+   ]
+  ],
+  "templates": [
+   "Speed/INC"
+  ],
+  "class": "pob_has_template",
+  "why": "named stat the lexicon derives, not in _STATS; PoB parses its carrier, so lexicon rows and PoB rows can be compared"
+ },
+ "quarterstaff_critical_strike_multiplier_+": {
+  "scenarios": [
+   "quarterstaff_strike"
+  ],
+  "carrier": [
+   [
+    "node",
+    59694
+   ]
+  ],
+  "templates": [
+   "CritMultiplier/INC"
+  ],
+  "class": "pob_has_template",
+  "why": "named stat the lexicon derives, not in _STATS; PoB parses its carrier, so lexicon rows and PoB rows can be compared"
+ },
+ "quarterstaff_accuracy_rating_+%": {
+  "scenarios": [
+   "quarterstaff_strike"
+  ],
+  "carrier": [
+   [
+    "node",
+    2113
+   ]
+  ],
+  "templates": [
+   "Accuracy/INC"
+  ],
+  "class": "pob_has_template",
+  "why": "named stat the lexicon derives, not in _STATS; PoB parses its carrier, so lexicon rows and PoB rows can be compared"
+ },
+ "spell_area_of_effect_+%": {
+  "scenarios": [
+   "spell_area_phys"
+  ],
+  "carrier": [
+   [
+    "node",
+    8660
+   ]
+  ],
+  "templates": [
+   "AreaOfEffect/INC"
+  ],
+  "class": "pob_has_template",
+  "why": "named stat the lexicon derives, not in _STATS; PoB parses its carrier, so lexicon rows and PoB rows can be compared"
+ },
+ "spell_physical_damage_+%": {
+  "scenarios": [
+   "spell_area_phys"
+  ],
+  "carrier": [
+   [
+    "item",
+    "PhysicalDamagePrefixOnTwoHandWeapon1"
+   ]
+  ],
+  "templates": [
+   "PhysicalDamage/INC"
+  ],
+  "class": "pob_has_template",
+  "why": "named stat the lexicon derives, not in _STATS; PoB parses its carrier, so lexicon rows and PoB rows can be compared"
+ },
+ "wand_mod_all_spell_damage_+%_final": {
+  "scenarios": [
+   "spell_area_phys"
+  ],
+  "carrier": [
+   [
+    "item",
+    "MoreSpellDamageOnWeapon1"
+   ]
+  ],
+  "templates": [
+   "Damage/MORE"
+  ],
+  "class": "pob_has_template",
+  "why": "named stat the lexicon derives, not in _STATS; PoB parses its carrier, so lexicon rows and PoB rows can be compared"
+ },
+ "base_cooldown_speed_+%": {
+  "scenarios": [
+   "spell_area_phys"
+  ],
+  "carrier": [
+   [
+    "node",
+    1579
+   ]
+  ],
+  "templates": [
+   "CooldownRecovery/INC"
+  ],
+  "class": "pob_has_template",
+  "why": "named stat the lexicon derives, not in _STATS; PoB parses its carrier, so lexicon rows and PoB rows can be compared"
+ },
+ "base_spell_cooldown_speed_+%": {
+  "scenarios": [
+   "spell_area_phys"
+  ],
+  "carrier": [
+   [
+    "item",
+    "SpellCooldownRecovery1"
+   ]
+  ],
+  "templates": [
+   "CooldownRecovery/INC"
+  ],
+  "class": "pob_has_template",
+  "why": "named stat the lexicon derives, not in _STATS; PoB parses its carrier, so lexicon rows and PoB rows can be compared"
+ },
+ "skill_effect_duration_+%": {
+  "scenarios": [
+   "spell_area_phys"
+  ],
+  "carrier": [
+   [
+    "node",
+    12085
+   ]
+  ],
+  "templates": [
+   "Duration/INC"
+  ],
+  "class": "pob_has_template",
+  "why": "named stat the lexicon derives, not in _STATS; PoB parses its carrier, so lexicon rows and PoB rows can be compared"
+ },
+ "base_skill_area_of_effect_+%": {
+  "scenarios": [
+   "spell_area_phys"
+  ],
+  "carrier": [
+   [
+    "node",
+    17517
+   ]
+  ],
+  "templates": [
+   "AreaOfEffect/INC"
+  ],
+  "class": "pob_has_template",
+  "why": "named stat the lexicon derives, not in _STATS; PoB parses its carrier, so lexicon rows and PoB rows can be compared"
+ },
+ "foci_mod_all_spell_damage_+%_final": {
+  "scenarios": [
+   "spell_focus_final"
+  ],
+  "carrier": [
+   [
+    "item",
+    "MoreSpellDamageOnFocus1"
+   ]
+  ],
+  "templates": [
+   "Damage/MORE"
+  ],
+  "class": "pob_has_template",
+  "why": "named stat the lexicon derives, not in _STATS; PoB parses its carrier, so lexicon rows and PoB rows can be compared"
+ },
+ "non_skill_base_elemental_damage_%_to_gain_as_fire": {
+  "scenarios": [
+   "spell_focus_final"
+  ],
+  "carrier": [
+   [
+    "node",
+    19715
+   ]
+  ],
+  "templates": [
+   "ElementalDamageGainAsFire/EXTRA"
+  ],
+  "class": "pob_has_template",
+  "why": "named stat the lexicon derives, not in _STATS; PoB parses its carrier, so lexicon rows and PoB rows can be compared"
+ },
+ "non_skill_base_elemental_damage_%_to_gain_as_cold": {
+  "scenarios": [
+   "spell_focus_final"
+  ],
+  "carrier": [
+   [
+    "node",
+    41972
+   ]
+  ],
+  "templates": [
+   "ElementalDamageGainAsCold/EXTRA"
+  ],
+  "class": "pob_has_template",
+  "why": "named stat the lexicon derives, not in _STATS; PoB parses its carrier, so lexicon rows and PoB rows can be compared"
+ },
+ "non_skill_base_elemental_damage_%_to_gain_as_lightning": {
+  "scenarios": [
+   "spell_focus_final"
+  ],
+  "carrier": [
+   [
+    "node",
+    55708
+   ]
+  ],
+  "templates": [
+   "ElementalDamageGainAsLightning/EXTRA"
+  ],
+  "class": "pob_has_template",
+  "why": "named stat the lexicon derives, not in _STATS; PoB parses its carrier, so lexicon rows and PoB rows can be compared"
+ },
+ "non_skill_base_cold_damage_%_to_gain_as_lightning": {
+  "scenarios": [
+   "spell_focus_final"
+  ],
+  "carrier": [
+   [
+    "node",
+    23907
+   ]
+  ],
+  "templates": [
+   "ColdDamageGainAsLightning/EXTRA"
+  ],
+  "class": "pob_has_template",
+  "why": "named stat the lexicon derives, not in _STATS; PoB parses its carrier, so lexicon rows and PoB rows can be compared"
+ },
+ "non_skill_base_lightning_damage_%_to_gain_as_cold": {
+  "scenarios": [
+   "spell_focus_final"
+  ],
+  "carrier": [
+   [
+    "node",
+    40073
+   ]
+  ],
+  "templates": [
+   "LightningDamageGainAsCold/EXTRA"
+  ],
+  "class": "pob_has_template",
+  "why": "named stat the lexicon derives, not in _STATS; PoB parses its carrier, so lexicon rows and PoB rows can be compared"
+ },
+ "staff_mod_all_spell_damage_+%_final": {
+  "scenarios": [
+   "spell_staff_final"
+  ],
+  "carrier": [
+   [
+    "item",
+    "MoreSpellDamageOnTwoHandWeapon1"
+   ]
+  ],
+  "templates": [
+   "Damage/MORE"
+  ],
+  "class": "pob_has_template",
+  "why": "named stat the lexicon derives, not in _STATS; PoB parses its carrier, so lexicon rows and PoB rows can be compared"
+ },
+ "non_skill_base_physical_damage_%_to_gain_as_chaos": {
+  "scenarios": [
+   "spell_staff_final"
+  ],
+  "carrier": [
+   [
+    "node",
+    23738
+   ]
+  ],
+  "templates": [
+   "PhysicalDamageGainAsChaos/EXTRA"
+  ],
+  "class": "pob_has_template",
+  "why": "named stat the lexicon derives, not in _STATS; PoB parses its carrier, so lexicon rows and PoB rows can be compared"
+ },
+ "non_skill_base_physical_damage_%_to_gain_as_cold": {
+  "scenarios": [
+   "spell_staff_final"
+  ],
+  "carrier": [
+   [
+    "item",
+    "GenesisTreeAmuletColdDamageAsPortionOfDamageCrafted"
+   ]
+  ],
+  "templates": [
+   "PhysicalDamageGainAsCold/EXTRA"
+  ],
+  "class": "pob_has_template",
+  "why": "named stat the lexicon derives, not in _STATS; PoB parses its carrier, so lexicon rows and PoB rows can be compared"
+ },
+ "non_skill_base_physical_damage_%_to_gain_as_fire": {
+  "scenarios": [
+   "spell_staff_final"
+  ],
+  "carrier": [
+   [
+    "node",
+    6544
+   ]
+  ],
+  "templates": [
+   "PhysicalDamageGainAsFire/EXTRA"
+  ],
+  "class": "pob_has_template",
+  "why": "named stat the lexicon derives, not in _STATS; PoB parses its carrier, so lexicon rows and PoB rows can be compared"
+ },
+ "non_skill_base_physical_damage_%_to_gain_as_lightning": {
+  "scenarios": [
+   "spell_staff_final"
+  ],
+  "carrier": [
+   [
+    "node",
+    58197
+   ]
+  ],
+  "templates": [
+   "PhysicalDamageGainAsLightning/EXTRA"
+  ],
+  "class": "pob_has_template",
+  "why": "named stat the lexicon derives, not in _STATS; PoB parses its carrier, so lexicon rows and PoB rows can be compared"
+ },
+ "base_should_have_arcane_surge_from_stat": {
+  "scenarios": [
+   "spell_mana_arcane"
+  ],
+  "carrier": [
+   [
+    "node",
+    8867
+   ]
+  ],
+  "templates": [
+   "base_should_have_arcane_surge_from_stat/FLAG"
+  ],
+  "class": "pob_has_template",
+  "why": "named stat the lexicon derives, not in _STATS; PoB parses its carrier, so lexicon rows and PoB rows can be compared"
+ },
+ "arcane_surge_mana_regen_modifier_on_you_applies_to_life_regen_instead": {
+  "scenarios": [
+   "spell_mana_arcane"
+  ],
+  "carrier": [
+   [
+    "node",
+    58215
+   ]
+  ],
+  "templates": [
+   "arcane_surge_mana_regen_modifier_on_you_applies_to_life_regen_instead/FLAG"
+  ],
+  "class": "pob_has_template",
+  "why": "named stat the lexicon derives, not in _STATS; PoB parses its carrier, so lexicon rows and PoB rows can be compared"
+ },
+ "mana_regeneration_rate_+%": {
+  "scenarios": [
+   "spell_mana_arcane"
+  ],
+  "carrier": [
+   [
+    "node",
+    1468
+   ]
+  ],
+  "templates": [
+   "ManaRegen/INC"
+  ],
+  "class": "pob_has_template",
+  "why": "named stat the lexicon derives, not in _STATS; PoB parses its carrier, so lexicon rows and PoB rows can be compared"
+ },
+ "mana_regeneration_rate_modifiers_apply_to_rage_regeneration": {
+  "scenarios": [
+   "spell_mana_arcane"
+  ],
+  "carrier": [
+   [
+    "node",
+    35762
+   ]
+  ],
+  "templates": [
+   "mana_regeneration_rate_modifiers_apply_to_rage_regeneration/FLAG"
+  ],
+  "class": "pob_has_template",
+  "why": "named stat the lexicon derives, not in _STATS; PoB parses its carrier, so lexicon rows and PoB rows can be compared"
+ },
+ "no_inherent_mana_regeneration": {
+  "scenarios": [
+   "spell_mana_arcane"
+  ],
+  "carrier": [
+   [
+    "node",
+    33570
+   ]
+  ],
+  "templates": [
+   "no_inherent_mana_regeneration/FLAG"
+  ],
+  "class": "pob_has_template",
+  "why": "named stat the lexicon derives, not in _STATS; PoB parses its carrier, so lexicon rows and PoB rows can be compared"
+ },
+ "no_inherent_rage_loss": {
+  "scenarios": [
+   "spell_mana_arcane"
+  ],
+  "carrier": [
+   [
+    "node",
+    35762
+   ]
+  ],
+  "templates": [
+   "no_inherent_rage_loss/FLAG"
+  ],
+  "class": "pob_has_template",
+  "why": "named stat the lexicon derives, not in _STATS; PoB parses its carrier, so lexicon rows and PoB rows can be compared"
+ },
+ "sacrificing_energy_shield_does_not_interrupt_recharge": {
+  "scenarios": [
+   "spell_mana_arcane"
+  ],
+  "carrier": [
+   [
+    "node",
+    58932
+   ]
+  ],
+  "templates": [
+   "sacrificing_energy_shield_does_not_interrupt_recharge/FLAG"
+  ],
+  "class": "pob_has_template",
+  "why": "named stat the lexicon derives, not in _STATS; PoB parses its carrier, so lexicon rows and PoB rows can be compared"
+ },
+ "maximum_mana_+%": {
+  "scenarios": [
+   "spell_mana_arcane"
+  ],
+  "carrier": [
+   [
+    "node",
+    9654
+   ]
+  ],
+  "templates": [
+   "Mana/INC"
+  ],
+  "class": "pob_has_template",
+  "why": "named stat the lexicon derives, not in _STATS; PoB parses its carrier, so lexicon rows and PoB rows can be compared"
+ },
+ "base_maximum_mana": {
+  "scenarios": [
+   "spell_mana_arcane"
+  ],
+  "carrier": [
+   [
+    "node",
+    27049
+   ]
+  ],
+  "templates": [
+   "Mana/BASE"
+  ],
+  "class": "pob_has_template",
+  "why": "named stat the lexicon derives, not in _STATS; PoB parses its carrier, so lexicon rows and PoB rows can be compared"
+ },
+ "base_fire_damage_resistance_%": {
+  "scenarios": [
+   "def_resists"
+  ],
+  "carrier": [
+   [
+    "node",
+    14960
+   ]
+  ],
+  "templates": [
+   "FireResist/BASE"
+  ],
+  "class": "pob_has_template",
+  "why": "named stat the lexicon derives, not in _STATS; PoB parses its carrier, so lexicon rows and PoB rows can be compared"
+ },
+ "base_cold_damage_resistance_%": {
+  "scenarios": [
+   "def_resists"
+  ],
+  "carrier": [
+   [
+    "node",
+    8421
+   ]
+  ],
+  "templates": [
+   "ColdResist/BASE"
+  ],
+  "class": "pob_has_template",
+  "why": "named stat the lexicon derives, not in _STATS; PoB parses its carrier, so lexicon rows and PoB rows can be compared"
+ },
+ "base_lightning_damage_resistance_%": {
+  "scenarios": [
+   "def_resists"
+  ],
+  "carrier": [
+   [
+    "node",
+    5862
+   ]
+  ],
+  "templates": [
+   "LightningResist/BASE"
+  ],
+  "class": "pob_has_template",
+  "why": "named stat the lexicon derives, not in _STATS; PoB parses its carrier, so lexicon rows and PoB rows can be compared"
+ },
+ "base_chaos_damage_resistance_%": {
+  "scenarios": [
+   "def_resists"
+  ],
+  "carrier": [
+   [
+    "node",
+    9663
+   ]
+  ],
+  "templates": [
+   "ChaosResist/BASE"
+  ],
+  "class": "pob_has_template",
+  "why": "named stat the lexicon derives, not in _STATS; PoB parses its carrier, so lexicon rows and PoB rows can be compared"
+ },
+ "base_resist_all_elements_%": {
+  "scenarios": [
+   "def_resists"
+  ],
+  "carrier": [
+   [
+    "node",
+    17058
+   ]
+  ],
+  "templates": [
+   "ElementalResist/BASE"
+  ],
+  "class": "pob_has_template",
+  "why": "named stat the lexicon derives, not in _STATS; PoB parses its carrier, so lexicon rows and PoB rows can be compared"
+ },
+ "additional_maximum_all_elemental_resistances_%": {
+  "scenarios": [
+   "def_max_resists"
+  ],
+  "carrier": [
+   [
+    "item",
+    "MaximumElementalResistance1"
+   ]
+  ],
+  "templates": [
+   "ElementalResistMax/BASE"
+  ],
+  "class": "pob_has_template",
+  "why": "named stat the lexicon derives, not in _STATS; PoB parses its carrier, so lexicon rows and PoB rows can be compared"
+ },
+ "base_maximum_fire_damage_resistance_%": {
+  "scenarios": [
+   "def_max_resists"
+  ],
+  "carrier": [
+   [
+    "item",
+    "MaximumFireResist1"
+   ]
+  ],
+  "templates": [
+   "FireResistMax/BASE"
+  ],
+  "class": "pob_has_template",
+  "why": "named stat the lexicon derives, not in _STATS; PoB parses its carrier, so lexicon rows and PoB rows can be compared"
+ },
+ "base_maximum_cold_damage_resistance_%": {
+  "scenarios": [
+   "def_max_resists"
+  ],
+  "carrier": [
+   [
+    "node",
+    9928
+   ]
+  ],
+  "templates": [
+   "ColdResistMax/BASE"
+  ],
+  "class": "pob_has_template",
+  "why": "named stat the lexicon derives, not in _STATS; PoB parses its carrier, so lexicon rows and PoB rows can be compared"
+ },
+ "base_maximum_lightning_damage_resistance_%": {
+  "scenarios": [
+   "def_max_resists"
+  ],
+  "carrier": [
+   [
+    "node",
+    56988
+   ]
+  ],
+  "templates": [
+   "LightningResistMax/BASE"
+  ],
+  "class": "pob_has_template",
+  "why": "named stat the lexicon derives, not in _STATS; PoB parses its carrier, so lexicon rows and PoB rows can be compared"
+ },
+ "base_maximum_chaos_damage_resistance_%": {
+  "scenarios": [
+   "def_max_resists"
+  ],
+  "carrier": [
+   [
+    "node",
+    59759
+   ]
+  ],
+  "templates": [
+   "ChaosResistMax/BASE"
+  ],
+  "class": "pob_has_template",
+  "why": "named stat the lexicon derives, not in _STATS; PoB parses its carrier, so lexicon rows and PoB rows can be compared"
+ },
+ "chaos_damage_resistance_is_doubled": {
+  "scenarios": [
+   "def_max_resists"
+  ],
+  "carrier": [
+   [
+    "node",
+    59759
+   ]
+  ],
+  "templates": [
+   "chaos_damage_resistance_is_doubled/FLAG"
+  ],
+  "class": "pob_has_template",
+  "why": "named stat the lexicon derives, not in _STATS; PoB parses its carrier, so lexicon rows and PoB rows can be compared"
+ },
+ "cold_and_chaos_damage_resistance_%": {
+  "scenarios": [
+   "def_max_resists"
+  ],
+  "carrier": [
+   [
+    "item",
+    "SoulInfluenceColdAndChaosResistance"
+   ]
+  ],
+  "templates": [
+   "ColdResist/BASE",
+   "ChaosResist/BASE"
+  ],
+  "class": "pob_has_template",
+  "why": "named stat the lexicon derives, not in _STATS; PoB parses its carrier, so lexicon rows and PoB rows can be compared"
+ },
+ "fire_and_chaos_damage_resistance_%": {
+  "scenarios": [
+   "def_max_resists"
+  ],
+  "carrier": [
+   [
+    "item",
+    "SoulInfluenceFireAndChaosResistance"
+   ]
+  ],
+  "templates": [
+   "FireResist/BASE",
+   "ChaosResist/BASE"
+  ],
+  "class": "pob_has_template",
+  "why": "named stat the lexicon derives, not in _STATS; PoB parses its carrier, so lexicon rows and PoB rows can be compared"
+ },
+ "lightning_and_chaos_damage_resistance_%": {
+  "scenarios": [
+   "def_max_resists"
+  ],
+  "carrier": [
+   [
+    "item",
+    "SoulInfluenceLightningAndChaosResistance"
+   ]
+  ],
+  "templates": [
+   "LightningResist/BASE",
+   "ChaosResist/BASE"
+  ],
+  "class": "pob_has_template",
+  "why": "named stat the lexicon derives, not in _STATS; PoB parses its carrier, so lexicon rows and PoB rows can be compared"
+ },
+ "modifiers_to_maximum_fire_resistance_apply_to_maximum_cold_and_lightning_resistance": {
+  "scenarios": [
+   "def_max_resists"
+  ],
+  "carrier": [
+   [
+    "node",
+    48537
+   ]
+  ],
+  "templates": [
+   "modifiers_to_maximum_fire_resistance_apply_to_maximum_cold_and_lightning_resistance/FLAG"
+  ],
+  "class": "pob_has_template",
+  "why": "named stat the lexicon derives, not in _STATS; PoB parses its carrier, so lexicon rows and PoB rows can be compared"
+ },
+ "maximum_life_+%": {
+  "scenarios": [
+   "def_life_mana"
+  ],
+  "carrier": [
+   [
+    "node",
+    3165
+   ]
+  ],
+  "templates": [
+   "Life/INC"
+  ],
+  "class": "pob_has_template",
+  "why": "named stat the lexicon derives, not in _STATS; PoB parses its carrier, so lexicon rows and PoB rows can be compared"
+ },
+ "base_maximum_life": {
+  "scenarios": [
+   "def_life_mana"
+  ],
+  "carrier": [
+   [
+    "node",
+    17386
+   ]
+  ],
+  "templates": [
+   "Life/BASE"
+  ],
+  "class": "pob_has_template",
+  "why": "named stat the lexicon derives, not in _STATS; PoB parses its carrier, so lexicon rows and PoB rows can be compared"
+ },
+ "life_regeneration_rate_+%": {
+  "scenarios": [
+   "def_life_mana"
+  ],
+  "carrier": [
+   [
+    "node",
+    1499
+   ]
+  ],
+  "templates": [
+   "LifeRegen/INC"
+  ],
+  "class": "pob_has_template",
+  "why": "named stat the lexicon derives, not in _STATS; PoB parses its carrier, so lexicon rows and PoB rows can be compared"
+ },
+ "oracle_maximum_life_+%_final": {
+  "scenarios": [
+   "def_life_mana"
+  ],
+  "carrier": [
+   [
+    "node",
+    30904
+   ]
+  ],
+  "templates": [
+   "Life/MORE"
+  ],
+  "class": "pob_has_template",
+  "why": "named stat the lexicon derives, not in _STATS; PoB parses its carrier, so lexicon rows and PoB rows can be compared"
+ },
+ "oracle_maximum_mana_+%_final": {
+  "scenarios": [
+   "def_life_mana"
+  ],
+  "carrier": [
+   [
+    "node",
+    30904
+   ]
+  ],
+  "templates": [
+   "Mana/MORE"
+  ],
+  "class": "pob_has_template",
+  "why": "named stat the lexicon derives, not in _STATS; PoB parses its carrier, so lexicon rows and PoB rows can be compared"
+ },
+ "titan_maximum_life_+%_final": {
+  "scenarios": [
+   "def_life_mana"
+  ],
+  "carrier": [
+   [
+    "node",
+    12000
+   ]
+  ],
+  "templates": [
+   "Life/MORE"
+  ],
+  "class": "pob_has_template",
+  "why": "named stat the lexicon derives, not in _STATS; PoB parses its carrier, so lexicon rows and PoB rows can be compared"
+ },
+ "maximum_energy_shield_+%": {
+  "scenarios": [
+   "def_es_evasion_armour"
+  ],
+  "carrier": [
+   [
+    "node",
+    4061
+   ]
+  ],
+  "templates": [
+   "EnergyShield/INC"
+  ],
+  "class": "pob_has_template",
+  "why": "named stat the lexicon derives, not in _STATS; PoB parses its carrier, so lexicon rows and PoB rows can be compared"
+ },
+ "base_maximum_energy_shield": {
+  "scenarios": [
+   "def_es_evasion_armour"
+  ],
+  "carrier": [
+   [
+    "node",
+    30346
+   ]
+  ],
+  "templates": [
+   "EnergyShield/BASE"
+  ],
+  "class": "pob_has_template",
+  "why": "named stat the lexicon derives, not in _STATS; PoB parses its carrier, so lexicon rows and PoB rows can be compared"
+ },
+ "evasion_rating_+%": {
+  "scenarios": [
+   "def_es_evasion_armour"
+  ],
+  "carrier": [
+   [
+    "node",
+    1841
+   ]
+  ],
+  "templates": [
+   "Evasion/INC"
+  ],
+  "class": "pob_has_template",
+  "why": "named stat the lexicon derives, not in _STATS; PoB parses its carrier, so lexicon rows and PoB rows can be compared"
+ },
+ "base_evasion_rating": {
+  "scenarios": [
+   "def_es_evasion_armour"
+  ],
+  "carrier": [
+   [
+    "node",
+    13828
+   ]
+  ],
+  "templates": [
+   "Evasion/BASE"
+  ],
+  "class": "pob_has_template",
+  "why": "named stat the lexicon derives, not in _STATS; PoB parses its carrier, so lexicon rows and PoB rows can be compared"
+ },
+ "physical_damage_reduction_rating_+%": {
+  "scenarios": [
+   "def_es_evasion_armour"
+  ],
+  "carrier": [
+   [
+    "node",
+    4128
+   ]
+  ],
+  "templates": [
+   "Armour/INC"
+  ],
+  "class": "pob_has_template",
+  "why": "named stat the lexicon derives, not in _STATS; PoB parses its carrier, so lexicon rows and PoB rows can be compared"
+ },
+ "base_physical_damage_reduction_rating": {
+  "scenarios": [
+   "def_es_evasion_armour"
+  ],
+  "carrier": [
+   [
+    "node",
+    1913
+   ]
+  ],
+  "templates": [
+   "Armour/BASE"
+  ],
+  "class": "pob_has_template",
+  "why": "named stat the lexicon derives, not in _STATS; PoB parses its carrier, so lexicon rows and PoB rows can be compared"
+ },
+ "evasion_and_physical_damage_reduction_rating_+%": {
+  "scenarios": [
+   "def_es_evasion_armour"
+  ],
+  "carrier": [
+   [
+    "node",
+    1019
+   ]
+  ],
+  "templates": [
+   "ArmourAndEvasion/INC"
+  ],
+  "class": "pob_has_template",
+  "why": "named stat the lexicon derives, not in _STATS; PoB parses its carrier, so lexicon rows and PoB rows can be compared"
+ },
+ "global_armour_evasion_energy_shield_+%": {
+  "scenarios": [
+   "def_es_evasion_armour"
+  ],
+  "carrier": [
+   [
+    "node",
+    33824
+   ]
+  ],
+  "templates": [
+   "Armour/INC",
+   "Evasion/INC",
+   "EnergyShield/INC"
+  ],
+  "class": "pob_has_template",
+  "why": "named stat the lexicon derives, not in _STATS; PoB parses its carrier, so lexicon rows and PoB rows can be compared"
+ },
+ "witchhunter_armour_evasion_+%_final": {
+  "scenarios": [
+   "def_es_evasion_armour"
+  ],
+  "carrier": [
+   [
+    "node",
+    38601
+   ]
+  ],
+  "templates": [
+   "ArmourAndEvasion/MORE"
+  ],
+  "class": "pob_has_template",
+  "why": "named stat the lexicon derives, not in _STATS; PoB parses its carrier, so lexicon rows and PoB rows can be compared"
+ },
+ "master_of_elements_evasion_rating_+%_final": {
+  "scenarios": [
+   "def_es_evasion_armour"
+  ],
+  "carrier": [
+   [
+    "node",
+    65173
+   ]
+  ],
+  "templates": [
+   "Evasion/MORE"
+  ],
+  "class": "pob_has_template",
+  "why": "named stat the lexicon derives, not in _STATS; PoB parses its carrier, so lexicon rows and PoB rows can be compared"
+ },
+ "base_spirit": {
+  "scenarios": [
+   "def_spirit_misc"
+  ],
+  "carrier": [
+   [
+    "node",
+    5733
+   ]
+  ],
+  "templates": [
+   "Spirit/BASE"
+  ],
+  "class": "pob_has_template",
+  "why": "named stat the lexicon derives, not in _STATS; PoB parses its carrier, so lexicon rows and PoB rows can be compared"
+ },
+ "spirit_+%": {
+  "scenarios": [
+   "def_spirit_misc"
+  ],
+  "carrier": [
+   [
+    "node",
+    29162
+   ]
+  ],
+  "templates": [
+   "Spirit/INC"
+  ],
+  "class": "pob_has_template",
+  "why": "named stat the lexicon derives, not in _STATS; PoB parses its carrier, so lexicon rows and PoB rows can be compared"
+ },
+ "base_spirit_from_equipment": {
+  "scenarios": [
+   "def_spirit_misc"
+  ],
+  "carrier": [
+   [
+    "item",
+    "AlloySpiritOnBoots1"
+   ]
+  ],
+  "templates": [
+   "Spirit/BASE"
+  ],
+  "class": "pob_has_template",
+  "why": "named stat the lexicon derives, not in _STATS; PoB parses its carrier, so lexicon rows and PoB rows can be compared"
+ },
+ "stun_threshold_+%": {
+  "scenarios": [
+   "def_spirit_misc"
+  ],
+  "carrier": [
+   [
+    "node",
+    917
+   ]
+  ],
+  "templates": [
+   "StunThreshold/INC"
+  ],
+  "class": "pob_has_template",
+  "why": "named stat the lexicon derives, not in _STATS; PoB parses its carrier, so lexicon rows and PoB rows can be compared"
+ },
+ "stun_threshold_+": {
+  "scenarios": [
+   "def_spirit_misc"
+  ],
+  "carrier": [
+   [
+    "item",
+    "StunThreshold1"
+   ]
+  ],
+  "templates": [
+   "StunThreshold/BASE"
+  ],
+  "class": "pob_has_template",
+  "why": "named stat the lexicon derives, not in _STATS; PoB parses its carrier, so lexicon rows and PoB rows can be compared"
+ },
+ "base_movement_velocity_+%": {
+  "scenarios": [
+   "def_spirit_misc"
+  ],
+  "carrier": [
+   [
+    "node",
+    9745
+   ]
+  ],
+  "templates": [
+   "MovementSpeed/INC"
+  ],
+  "class": "pob_has_template",
+  "why": "named stat the lexicon derives, not in _STATS; PoB parses its carrier, so lexicon rows and PoB rows can be compared"
+ },
+ "chance_to_avoid_death_%": {
+  "scenarios": [
+   "def_spirit_misc"
+  ],
+  "carrier": [
+   [
+    "node",
+    49769
+   ]
+  ],
+  "templates": [
+   "chance_to_avoid_death_%/FLAG"
+  ],
+  "class": "no_pob_template",
+  "why": "named stat the lexicon derives; PoB has no template for it on its carriers (oracle cannot see it)"
+ },
+ "charm_charges_gained_+%": {
+  "scenarios": [
+   "def_spirit_misc"
+  ],
+  "carrier": [
+   [
+    "node",
+    20049
+   ]
+  ],
+  "templates": [
+   "CharmChargesGained/INC"
+  ],
+  "class": "pob_has_template",
+  "why": "named stat the lexicon derives, not in _STATS; PoB parses its carrier, so lexicon rows and PoB rows can be compared"
+ },
+ "flask_charges_gained_+%": {
+  "scenarios": [
+   "def_spirit_misc"
+  ],
+  "carrier": [
+   [
+    "node",
+    1494
+   ]
+  ],
+  "templates": [
+   "FlaskChargesGained/INC"
+  ],
+  "class": "pob_has_template",
+  "why": "named stat the lexicon derives, not in _STATS; PoB parses its carrier, so lexicon rows and PoB rows can be compared"
+ },
+ "primalist_charm_charges_gained_+%_final": {
+  "scenarios": [
+   "def_spirit_misc"
+  ],
+  "carrier": [
+   [
+    "node",
+    4891
+   ]
+  ],
+  "templates": [
+   "CharmChargesGained/MORE"
+  ],
+  "class": "pob_has_template",
+  "why": "named stat the lexicon derives, not in _STATS; PoB parses its carrier, so lexicon rows and PoB rows can be compared"
+ },
+ "immune_to_poison": {
+  "scenarios": [
+   "def_immunities"
+  ],
+  "carrier": [
+   [
+    "node",
+    2134
+   ]
+  ],
+  "templates": [
+   "immune_to_poison/FLAG"
+  ],
+  "class": "pob_has_template",
+  "why": "named stat the lexicon derives, not in _STATS; PoB parses its carrier, so lexicon rows and PoB rows can be compared"
+ },
+ "immune_to_hinder": {
+  "scenarios": [
+   "def_immunities"
+  ],
+  "carrier": [
+   [
+    "node",
+    55131
+   ]
+  ],
+  "templates": [
+   "immune_to_hinder/FLAG"
+  ],
+  "class": "pob_has_template",
+  "why": "named stat the lexicon derives, not in _STATS; PoB parses its carrier, so lexicon rows and PoB rows can be compared"
+ },
+ "immune_to_maim": {
+  "scenarios": [
+   "def_immunities"
+  ],
+  "carrier": [
+   [
+    "node",
+    55131
+   ]
+  ],
+  "templates": [
+   "immune_to_maim/FLAG"
+  ],
+  "class": "pob_has_template",
+  "why": "named stat the lexicon derives, not in _STATS; PoB parses its carrier, so lexicon rows and PoB rows can be compared"
+ },
+ "immune_to_exposure": {
+  "scenarios": [
+   "def_immunities"
+  ],
+  "carrier": [
+   [
+    "node",
+    58894
+   ]
+  ],
+  "templates": [
+   "immune_to_exposure/FLAG"
+  ],
+  "class": "pob_has_template",
+  "why": "named stat the lexicon derives, not in _STATS; PoB parses its carrier, so lexicon rows and PoB rows can be compared"
+ },
+ "cannot_be_blinded": {
+  "scenarios": [
+   "def_immunities"
+  ],
+  "carrier": [
+   [
+    "node",
+    42347
+   ]
+  ],
+  "templates": [
+   "cannot_be_blinded/FLAG"
+  ],
+  "class": "pob_has_template",
+  "why": "named stat the lexicon derives, not in _STATS; PoB parses its carrier, so lexicon rows and PoB rows can be compared"
+ },
+ "immune_to_corrupted_blood": {
+  "scenarios": [
+   "def_immunities"
+  ],
+  "carrier": [
+   [
+    "node",
+    62804
+   ]
+  ],
+  "templates": [
+   "immune_to_corrupted_blood/FLAG"
+  ],
+  "class": "pob_has_template",
+  "why": "named stat the lexicon derives, not in _STATS; PoB parses its carrier, so lexicon rows and PoB rows can be compared"
+ },
+ "base_cannot_be_electrocuted": {
+  "scenarios": [
+   "def_immunities"
+  ],
+  "carrier": [
+   [
+    "node",
+    64770
+   ]
+  ],
+  "templates": [
+   "base_cannot_be_electrocuted/FLAG"
+  ],
+  "class": "pob_has_template",
+  "why": "named stat the lexicon derives, not in _STATS; PoB parses its carrier, so lexicon rows and PoB rows can be compared"
+ },
+ "base_unaffected_by_bleeding": {
+  "scenarios": [
+   "def_immunities"
+  ],
+  "carrier": [
+   [
+    "node",
+    10169
+   ]
+  ],
+  "templates": [
+   "base_unaffected_by_bleeding/FLAG"
+  ],
+  "class": "pob_has_template",
+  "why": "named stat the lexicon derives, not in _STATS; PoB parses its carrier, so lexicon rows and PoB rows can be compared"
+ },
+ "cannot_be_poisoned": {
+  "scenarios": [
+   "def_immunities"
+  ],
+  "carrier": [
+   [
+    "item",
+    "CannotBePoisonedEssence1"
+   ]
+  ],
+  "templates": [
+   "cannot_be_poisoned/FLAG"
+  ],
+  "class": "pob_has_template",
+  "why": "named stat the lexicon derives, not in _STATS; PoB parses its carrier, so lexicon rows and PoB rows can be compared"
+ },
+ "body_armour_grants_unaffected_by_damaging_ailments": {
+  "scenarios": [
+   "def_immunities"
+  ],
+  "carrier": [
+   [
+    "node",
+    25438
+   ]
+  ],
+  "templates": [
+   "body_armour_grants_unaffected_by_damaging_ailments/FLAG"
+  ],
+  "class": "pob_has_template",
+  "why": "named stat the lexicon derives, not in _STATS; PoB parses its carrier, so lexicon rows and PoB rows can be compared"
+ },
+ "maximum_chance_to_evade_is_50%": {
+  "scenarios": [
+   "def_immunities"
+  ],
+  "carrier": [
+   [
+    "node",
+    32637
+   ]
+  ],
+  "templates": [
+   "maximum_chance_to_evade_is_50%/FLAG"
+  ],
+  "class": "pob_has_template",
+  "why": "named stat the lexicon derives, not in _STATS; PoB parses its carrier, so lexicon rows and PoB rows can be compared"
+ },
+ "maximum_physical_damage_reduction_is_50%": {
+  "scenarios": [
+   "def_immunities"
+  ],
+  "carrier": [
+   [
+    "node",
+    32637
+   ]
+  ],
+  "templates": [
+   "maximum_physical_damage_reduction_is_50%/FLAG"
+  ],
+  "class": "pob_has_template",
+  "why": "named stat the lexicon derives, not in _STATS; PoB parses its carrier, so lexicon rows and PoB rows can be compared"
+ },
+ "slows_have_no_potency_on_you": {
+  "scenarios": [
+   "def_immunities"
+  ],
+  "carrier": [
+   [
+    "node",
+    24868
+   ]
+  ],
+  "templates": [
+   "slows_have_no_potency_on_you/FLAG"
+  ],
+  "class": "pob_has_template",
+  "why": "named stat the lexicon derives, not in _STATS; PoB parses its carrier, so lexicon rows and PoB rows can be compared"
+ },
+ "additive_modifiers_to_mana_regeneration_also_apply_to_mana_flask_recovery_amount": {
+  "scenarios": [
+   "mixed_01"
+  ],
+  "carrier": [
+   [
+    "node",
+    54425
+   ]
+  ],
+  "templates": [
+   "additive_modifiers_to_mana_regeneration_also_apply_to_mana_flask_recovery_amount/FLAG"
+  ],
+  "class": "no_pob_template",
+  "why": "named stat the lexicon derives; PoB has no template for it on its carriers (oracle cannot see it)"
+ },
+ "ascendancy_gemling_charge_generator_buff_display": {
+  "scenarios": [
+   "mixed_01"
+  ],
+  "carrier": [
+   [
+    "node",
+    56666
+   ]
+  ],
+  "templates": [
+   "ascendancy_gemling_charge_generator_buff_display/FLAG"
+  ],
+  "class": "no_pob_template",
+  "why": "named stat the lexicon derives; PoB has no template for it on its carriers (oracle cannot see it)"
+ },
+ "ascendancy_non_unique_jewel_radius_+%": {
+  "scenarios": [
+   "mixed_01"
+  ],
+  "carrier": [
+   [
+    "node",
+    36891
+   ]
+  ],
+  "templates": [
+   "ascendancy_non_unique_jewel_radius_+%/FLAG"
+  ],
+  "class": "no_pob_template",
+  "why": "named stat the lexicon derives; PoB has no template for it on its carriers (oracle cannot see it)"
+ },
+ "ascendancy_oracle_can_allocate_additional_oracle_only_passives_display": {
+  "scenarios": [
+   "mixed_01"
+  ],
+  "carrier": [
+   [
+    "node",
+    5571
+   ]
+  ],
+  "templates": [
+   "ascendancy_oracle_can_allocate_additional_oracle_only_passives_display/FLAG"
+  ],
+  "class": "no_pob_template",
+  "why": "named stat the lexicon derives; PoB has no template for it on its carriers (oracle cannot see it)"
+ },
+ "ascendancy_spirit_walker_sacred_notable_taken": {
+  "scenarios": [
+   "mixed_01"
+  ],
+  "carrier": [
+   [
+    "node",
+    28254
+   ]
+  ],
+  "templates": [
+   "ascendancy_spirit_walker_sacred_notable_taken/FLAG"
+  ],
+  "class": "no_pob_template",
+  "why": "named stat the lexicon derives; PoB has no template for it on its carriers (oracle cannot see it)"
+ },
+ "base_bleed_chance_is_poison_chance_instead": {
+  "scenarios": [
+   "mixed_01"
+  ],
+  "carrier": [
+   [
+    "item",
+    "HandWrapsAbyssModGlovesUlamanSuffixBleedChance"
+   ]
+  ],
+  "templates": [
+   "base_bleed_chance_is_poison_chance_instead/FLAG"
+  ],
+  "class": "no_pob_template",
+  "why": "named stat the lexicon derives; PoB has no template for it on its carriers (oracle cannot see it)"
+ },
+ "base_poison_chance_is_bleed_chance_instead": {
+  "scenarios": [
+   "mixed_02"
+  ],
+  "carrier": [
+   [
+    "item",
+    "HandWrapsAbyssModGlovesUlamanSuffixPoisonChance"
+   ]
+  ],
+  "templates": [
+   "base_poison_chance_is_bleed_chance_instead/FLAG"
+  ],
+  "class": "no_pob_template",
+  "why": "named stat the lexicon derives; PoB has no template for it on its carriers (oracle cannot see it)"
+ },
+ "broken_armour_enemies_cannot_regenerate_life": {
+  "scenarios": [
+   "mixed_02"
+  ],
+  "carrier": [
+   [
+    "node",
+    13482
+   ]
+  ],
+  "templates": [
+   "broken_armour_enemies_cannot_regenerate_life/FLAG"
+  ],
+  "class": "no_pob_template",
+  "why": "named stat the lexicon derives; PoB has no template for it on its carriers (oracle cannot see it)"
+ },
+ "can_gain_combo_from_any_attack_hit": {
+  "scenarios": [
+   "mixed_02"
+  ],
+  "carrier": [
+   [
+    "node",
+    61586
+   ]
+  ],
+  "templates": [
+   "can_gain_combo_from_any_attack_hit/FLAG"
+  ],
+  "class": "no_pob_template",
+  "why": "named stat the lexicon derives; PoB has no template for it on its carriers (oracle cannot see it)"
+ },
+ "cascadable_spells_final_echo_also_cascades_to_sides": {
+  "scenarios": [
+   "mixed_02"
+  ],
+  "carrier": [
+   [
+    "node",
+    35046
+   ]
+  ],
+  "templates": [
+   "cascadable_spells_final_echo_also_cascades_to_sides/FLAG"
+  ],
+  "class": "no_pob_template",
+  "why": "named stat the lexicon derives; PoB has no template for it on its carriers (oracle cannot see it)"
+ },
+ "consume_all_owl_feathers_on_dodge": {
+  "scenarios": [
+   "mixed_02"
+  ],
+  "carrier": [
+   [
+    "node",
+    4367
+   ]
+  ],
+  "templates": [
+   "consume_all_owl_feathers_on_dodge/FLAG"
+  ],
+  "class": "no_pob_template",
+  "why": "named stat the lexicon derives; PoB has no template for it on its carriers (oracle cannot see it)"
+ },
+ "consume_nearby_corpse_every_3_seconds_to_gain_bones_buff": {
+  "scenarios": [
+   "mixed_02"
+  ],
+  "carrier": [
+   [
+    "node",
+    4810
+   ]
+  ],
+  "templates": [
+   "consume_nearby_corpse_every_3_seconds_to_gain_bones_buff/FLAG"
+  ],
+  "class": "no_pob_template",
+  "why": "named stat the lexicon derives; PoB has no template for it on its carriers (oracle cannot see it)"
+ },
+ "create_2_brinerot_conduits": {
+  "scenarios": [
+   "mixed_03"
+  ],
+  "carrier": [
+   [
+    "node",
+    2349
+   ]
+  ],
+  "templates": [
+   "create_2_brinerot_conduits/FLAG"
+  ],
+  "class": "no_pob_template",
+  "why": "named stat the lexicon derives; PoB has no template for it on its carriers (oracle cannot see it)"
+ },
+ "decimating_strike": {
+  "scenarios": [
+   "mixed_03"
+  ],
+  "carrier": [
+   [
+    "node",
+    17646
+   ]
+  ],
+  "templates": [
+   "decimating_strike/FLAG"
+  ],
+  "class": "no_pob_template",
+  "why": "named stat the lexicon derives; PoB has no template for it on its carriers (oracle cannot see it)"
+ },
+ "display_travellers_wisdom_extra_attribute_options": {
+  "scenarios": [
+   "mixed_03"
+  ],
+  "carrier": [
+   [
+    "node",
+    46454
+   ]
+  ],
+  "templates": [
+   "display_travellers_wisdom_extra_attribute_options/FLAG"
+  ],
+  "class": "no_pob_template",
+  "why": "named stat the lexicon derives; PoB has no template for it on its carriers (oracle cannot see it)"
+ },
+ "dummy_description_black_venom_impales": {
+  "scenarios": [
+   "mixed_03"
+  ],
+  "carrier": [
+   [
+    "node",
+    29322
+   ]
+  ],
+  "templates": [
+   "dummy_description_black_venom_impales/FLAG"
+  ],
+  "class": "no_pob_template",
+  "why": "named stat the lexicon derives; PoB has no template for it on its carriers (oracle cannot see it)"
+ },
+ "dummy_display_weaponmaster_culture": {
+  "scenarios": [
+   "mixed_03"
+  ],
+  "carrier": [
+   [
+    "node",
+    34566
+   ]
+  ],
+  "templates": [
+   "dummy_display_weaponmaster_culture/FLAG"
+  ],
+  "class": "no_pob_template",
+  "why": "named stat the lexicon derives; PoB has no template for it on its carriers (oracle cannot see it)"
+ },
+ "dummy_display_weaponmaster_youth": {
+  "scenarios": [
+   "mixed_03"
+  ],
+  "carrier": [
+   [
+    "node",
+    30726
+   ]
+  ],
+  "templates": [
+   "dummy_display_weaponmaster_youth/FLAG"
+  ],
+  "class": "no_pob_template",
+  "why": "named stat the lexicon derives; PoB has no template for it on its carriers (oracle cannot see it)"
+ },
+ "dummy_master_at_arms_warband_required": {
+  "scenarios": [
+   "mixed_04"
+  ],
+  "carrier": [
+   [
+    "node",
+    2714
+   ]
+  ],
+  "templates": [
+   "dummy_master_at_arms_warband_required/FLAG"
+  ],
+  "class": "no_pob_template",
+  "why": "named stat the lexicon derives; PoB has no template for it on its carriers (oracle cannot see it)"
+ },
+ "dummy_stat_zarokhs_gift_jewel_slot": {
+  "scenarios": [
+   "mixed_04"
+  ],
+  "carrier": [
+   [
+    "node",
+    11184
+   ]
+  ],
+  "templates": [
+   "dummy_stat_zarokhs_gift_jewel_slot/FLAG"
+  ],
+  "class": "no_pob_template",
+  "why": "named stat the lexicon derives; PoB has no template for it on its carriers (oracle cannot see it)"
+ },
+ "enemies_explode_on_kill": {
+  "scenarios": [
+   "mixed_04"
+  ],
+  "carrier": [
+   [
+    "item",
+    "HandWrapsDecayInfluenceIgniteMagnitude1"
+   ]
+  ],
+  "templates": [
+   "enemies_explode_on_kill/FLAG"
+  ],
+  "class": "no_pob_template",
+  "why": "named stat the lexicon derives; PoB has no template for it on its carriers (oracle cannot see it)"
+ },
+ "enemies_in_2m_of_your_shades_are_haunted": {
+  "scenarios": [
+   "mixed_04"
+  ],
+  "carrier": [
+   [
+    "node",
+    21877
+   ]
+  ],
+  "templates": [
+   "enemies_in_2m_of_your_shades_are_haunted/FLAG"
+  ],
+  "class": "no_pob_template",
+  "why": "named stat the lexicon derives; PoB has no template for it on its carriers (oracle cannot see it)"
+ },
+ "essence_abyss_guaranteed_pick": {
+  "scenarios": [
+   "mixed_04"
+  ],
+  "carrier": [
+   [
+    "item",
+    "EssenceAbyssPrefix"
+   ]
+  ],
+  "templates": [
+   "essence_abyss_guaranteed_pick/FLAG"
+  ],
+  "class": "no_pob_template",
+  "why": "named stat the lexicon derives; PoB has no template for it on its carriers (oracle cannot see it)"
+ },
+ "hits_ignore_enemy_monster_physical_damage_reduction_against_pinned_enemies": {
+  "scenarios": [
+   "mixed_04"
+  ],
+  "carrier": [
+   [
+    "node",
+    15287
+   ]
+  ],
+  "templates": [
+   "hits_ignore_enemy_monster_physical_damage_reduction_against_pinned_enemies/FLAG"
+  ],
+  "class": "no_pob_template",
+  "why": "named stat the lexicon derives; PoB has no template for it on its carriers (oracle cannot see it)"
+ },
+ "ignore_attribute_requirements_for_gloves": {
+  "scenarios": [
+   "mixed_05"
+  ],
+  "carrier": [
+   [
+    "node",
+    39595
+   ]
+  ],
+  "templates": [
+   "ignore_attribute_requirements_for_gloves/FLAG"
+  ],
+  "class": "no_pob_template",
+  "why": "named stat the lexicon derives; PoB has no template for it on its carriers (oracle cannot see it)"
+ },
+ "impales_are_spectral": {
+  "scenarios": [
+   "mixed_05"
+  ],
+  "carrier": [
+   [
+    "node",
+    29322
+   ]
+  ],
+  "templates": [
+   "impales_are_spectral/FLAG"
+  ],
+  "class": "no_pob_template",
+  "why": "named stat the lexicon derives; PoB has no template for it on its carriers (oracle cannot see it)"
+ },
+ "life_leech_can_overcap_life": {
+  "scenarios": [
+   "mixed_05"
+  ],
+  "carrier": [
+   [
+    "item",
+    "HandWrapsAbyssModGlovesAmanamuSuffixPercentOfLifeLeechInstant"
+   ]
+  ],
+  "templates": [
+   "life_leech_can_overcap_life/FLAG"
+  ],
+  "class": "no_pob_template",
+  "why": "named stat the lexicon derives; PoB has no template for it on its carriers (oracle cannot see it)"
+ },
+ "life_leeched_from_hits_also_leeches_same_amount_to_companions": {
+  "scenarios": [
+   "mixed_05"
+  ],
+  "carrier": [
+   [
+    "node",
+    17600
+   ]
+  ],
+  "templates": [
+   "life_leeched_from_hits_also_leeches_same_amount_to_companions/FLAG"
+  ],
+  "class": "no_pob_template",
+  "why": "named stat the lexicon derives; PoB has no template for it on its carriers (oracle cannot see it)"
+ },
+ "life_mana_flasks_restore_mana_life": {
+  "scenarios": [
+   "mixed_05"
+  ],
+  "carrier": [
+   [
+    "node",
+    47312
+   ]
+  ],
+  "templates": [
+   "life_mana_flasks_restore_mana_life/FLAG"
+  ],
+  "class": "no_pob_template",
+  "why": "named stat the lexicon derives; PoB has no template for it on its carriers (oracle cannot see it)"
+ },
+ "life_recovery_from_flasks_applies_to_companions": {
+  "scenarios": [
+   "mixed_05"
+  ],
+  "carrier": [
+   [
+    "node",
+    60992
+   ]
+  ],
+  "templates": [
+   "life_recovery_from_flasks_applies_to_companions/FLAG"
+  ],
+  "class": "no_pob_template",
+  "why": "named stat the lexicon derives; PoB has no template for it on its carriers (oracle cannot see it)"
+ },
+ "lightning_damage_can_ignite": {
+  "scenarios": [
+   "mixed_06"
+  ],
+  "carrier": [
+   [
+    "item",
+    "AlloyLightningDamageIgnites1"
+   ]
+  ],
+  "templates": [
+   "lightning_damage_can_ignite/FLAG"
+  ],
+  "class": "no_pob_template",
+  "why": "named stat the lexicon derives; PoB has no template for it on its carriers (oracle cannot see it)"
+ },
+ "maim_enemy_on_full_armour_break": {
+  "scenarios": [
+   "mixed_06"
+  ],
+  "carrier": [
+   [
+    "node",
+    13482
+   ]
+  ],
+  "templates": [
+   "maim_enemy_on_full_armour_break/FLAG"
+  ],
+  "class": "no_pob_template",
+  "why": "named stat the lexicon derives; PoB has no template for it on its carriers (oracle cannot see it)"
+ },
+ "melee_attack_hits_grant_your_clone_chayulas_teachings": {
+  "scenarios": [
+   "mixed_06"
+  ],
+  "carrier": [
+   [
+    "node",
+    41076
+   ]
+  ],
+  "templates": [
+   "melee_attack_hits_grant_your_clone_chayulas_teachings/FLAG"
+  ],
+  "class": "no_pob_template",
+  "why": "named stat the lexicon derives; PoB has no template for it on its carriers (oracle cannot see it)"
+ },
+ "melee_totems_can_be_overgrown": {
+  "scenarios": [
+   "mixed_06"
+  ],
+  "carrier": [
+   [
+    "node",
+    23557
+   ]
+  ],
+  "templates": [
+   "melee_totems_can_be_overgrown/FLAG"
+  ],
+  "class": "no_pob_template",
+  "why": "named stat the lexicon derives; PoB has no template for it on its carriers (oracle cannot see it)"
+ },
+ "minion_melee_splash": {
+  "scenarios": [
+   "mixed_06"
+  ],
+  "carrier": [
+   [
+    "item",
+    "GenesisTreeBeltMinionMeleeSplashCrafted"
+   ]
+  ],
+  "templates": [
+   "minion_melee_splash/FLAG"
+  ],
+  "class": "no_pob_template",
+  "why": "named stat the lexicon derives; PoB has no template for it on its carriers (oracle cannot see it)"
+ },
+ "minions_get_amulet_stats_instead_of_you": {
+  "scenarios": [
+   "mixed_06"
+  ],
+  "carrier": [
+   [
+    "node",
+    39935
+   ]
+  ],
+  "templates": [
+   "minions_get_amulet_stats_instead_of_you/FLAG"
+  ],
+  "class": "no_pob_template",
+  "why": "named stat the lexicon derives; PoB has no template for it on its carriers (oracle cannot see it)"
+ },
+ "molten_fissures_aftershock_every_4_seconds": {
+  "scenarios": [
+   "mixed_07"
+  ],
+  "carrier": [
+   [
+    "node",
+    54603
+   ]
+  ],
+  "templates": [
+   "molten_fissures_aftershock_every_4_seconds/FLAG"
+  ],
+  "class": "no_pob_template",
+  "why": "named stat the lexicon derives; PoB has no template for it on its carriers (oracle cannot see it)"
+ },
+ "non_persistent_area_fire_skills_are_detonators": {
+  "scenarios": [
+   "mixed_07"
+  ],
+  "carrier": [
+   [
+    "node",
+    52001
+   ]
+  ],
+  "templates": [
+   "non_persistent_area_fire_skills_are_detonators/FLAG"
+  ],
+  "class": "no_pob_template",
+  "why": "named stat the lexicon derives; PoB has no template for it on its carriers (oracle cannot see it)"
+ },
+ "poison_reflected_to_self": {
+  "scenarios": [
+   "mixed_07"
+  ],
+  "carrier": [
+   [
+    "item",
+    "HandWrapsUniqueMutatedVaalPoisonDurationIfConsumedFrenzyChargeRecently"
+   ]
+  ],
+  "templates": [
+   "poison_reflected_to_self/FLAG"
+  ],
+  "class": "no_pob_template",
+  "why": "named stat the lexicon derives; PoB has no template for it on its carriers (oracle cannot see it)"
+ },
+ "projectile_speed_additive_modifiers_also_apply_to_projectile_damage": {
+  "scenarios": [
+   "mixed_07"
+  ],
+  "carrier": [
+   [
+    "item",
+    "HandWrapsMarksmanInfluenceSurpassingChanceAdditionalProjectiles1"
+   ]
+  ],
+  "templates": [
+   "projectile_speed_additive_modifiers_also_apply_to_projectile_damage/FLAG"
+  ],
+  "class": "no_pob_template",
+  "why": "named stat the lexicon derives; PoB has no template for it on its carriers (oracle cannot see it)"
+ },
+ "redblade_forge_stack_consumption_creates_forged_mirage": {
+  "scenarios": [
+   "mixed_07"
+  ],
+  "carrier": [
+   [
+    "node",
+    15479
+   ]
+  ],
+  "templates": [
+   "redblade_forge_stack_consumption_creates_forged_mirage/FLAG"
+  ],
+  "class": "no_pob_template",
+  "why": "named stat the lexicon derives; PoB has no template for it on its carriers (oracle cannot see it)"
+ },
+ "share_combo_across_weapon_sets_and_weapon_types": {
+  "scenarios": [
+   "mixed_07"
+  ],
+  "carrier": [
+   [
+    "node",
+    61586
+   ]
+  ],
+  "templates": [
+   "share_combo_across_weapon_sets_and_weapon_types/FLAG"
+  ],
+  "class": "no_pob_template",
+  "why": "named stat the lexicon derives; PoB has no template for it on its carriers (oracle cannot see it)"
+ },
+ "skill_has_consumed_bones_buff_for_critical_strike_chance_+%": {
+  "scenarios": [
+   "mixed_08"
+  ],
+  "carrier": [
+   [
+    "node",
+    26563
+   ]
+  ],
+  "templates": [
+   "skill_has_consumed_bones_buff_for_critical_strike_chance_+%/FLAG"
+  ],
+  "class": "no_pob_template",
+  "why": "named stat the lexicon derives; PoB has no template for it on its carriers (oracle cannot see it)"
+ },
+ "skills_maximum_glory_is_double_required_glory": {
+  "scenarios": [
+   "mixed_08"
+  ],
+  "carrier": [
+   [
+    "node",
+    10371
+   ]
+  ],
+  "templates": [
+   "skills_maximum_glory_is_double_required_glory/FLAG"
+  ],
+  "class": "no_pob_template",
+  "why": "named stat the lexicon derives; PoB has no template for it on its carriers (oracle cannot see it)"
+ },
+ "tame_beast_can_target_unique_beasts": {
+  "scenarios": [
+   "mixed_08"
+  ],
+  "carrier": [
+   [
+    "node",
+    39887
+   ]
+  ],
+  "templates": [
+   "tame_beast_can_target_unique_beasts/FLAG"
+  ],
+  "class": "no_pob_template",
+  "why": "named stat the lexicon derives; PoB has no template for it on its carriers (oracle cannot see it)"
+ },
+ "tempest_of_the_mutewind_projectile_destroyed_tempests_release_snowball_nova": {
+  "scenarios": [
+   "mixed_08"
+  ],
+  "carrier": [
+   [
+    "node",
+    26959
+   ]
+  ],
+  "templates": [
+   "tempest_of_the_mutewind_projectile_destroyed_tempests_release_snowball_nova/FLAG"
+  ],
+  "class": "no_pob_template",
+  "why": "named stat the lexicon derives; PoB has no template for it on its carriers (oracle cannot see it)"
+ },
+ "titan_expanded_main_inventory": {
+  "scenarios": [
+   "mixed_08"
+  ],
+  "carrier": [
+   [
+    "node",
+    60634
+   ]
+  ],
+  "templates": [
+   "titan_expanded_main_inventory/FLAG"
+  ],
+  "class": "no_pob_template",
+  "why": "named stat the lexicon derives; PoB has no template for it on its carriers (oracle cannot see it)"
+ },
+ "totems_action_speed_cannot_be_modified_below_base": {
+  "scenarios": [
+   "mixed_08"
+  ],
+  "carrier": [
+   [
+    "node",
+    51820
+   ]
+  ],
+  "templates": [
+   "totems_action_speed_cannot_be_modified_below_base/FLAG"
+  ],
+  "class": "no_pob_template",
+  "why": "named stat the lexicon derives; PoB has no template for it on its carriers (oracle cannot see it)"
+ },
+ "warcries_cause_molten_fissures_to_aftershock": {
+  "scenarios": [
+   "mixed_09"
+  ],
+  "carrier": [
+   [
+    "node",
+    60955
+   ]
+  ],
+  "templates": [
+   "warcries_cause_molten_fissures_to_aftershock/FLAG"
+  ],
+  "class": "no_pob_template",
+  "why": "named stat the lexicon derives; PoB has no template for it on its carriers (oracle cannot see it)"
+ },
+ "your_shades_are_spectral": {
+  "scenarios": [
+   "mixed_09"
+  ],
+  "carrier": [
+   [
+    "node",
+    36776
+   ]
+  ],
+  "templates": [
+   "your_shades_are_spectral/FLAG"
+  ],
+  "class": "no_pob_template",
+  "why": "named stat the lexicon derives; PoB has no template for it on its carriers (oracle cannot see it)"
+ },
+ "keystone_add_mana_to_thresholds_instead_of_energy_shield": {
+  "scenarios": [
+   "mixed_09"
+  ],
+  "carrier": [
+   [
+    "node",
+    16498
+   ]
+  ],
+  "templates": [
+   "keystone_add_mana_to_thresholds_instead_of_energy_shield/FLAG"
+  ],
+  "class": "no_pob_template",
+  "why": "named stat the lexicon derives; PoB has no template for it on its carriers (oracle cannot see it)"
+ },
+ "keystone_arcane_archery": {
+  "scenarios": [
+   "mixed_09"
+  ],
+  "carrier": [
+   [
+    "node",
+    55208
+   ]
+  ],
+  "templates": [
+   "keystone_arcane_archery/FLAG"
+  ],
+  "class": "no_pob_template",
+  "why": "named stat the lexicon derives; PoB has no template for it on its carriers (oracle cannot see it)"
+ },
+ "keystone_auto_invocation": {
+  "scenarios": [
+   "mixed_09"
+  ],
+  "carrier": [
+   [
+    "node",
+    11230
+   ]
+  ],
+  "templates": [
+   "keystone_auto_invocation/FLAG"
+  ],
+  "class": "no_pob_template",
+  "why": "named stat the lexicon derives; PoB has no template for it on its carriers (oracle cannot see it)"
+ },
+ "keystone_avatar_of_fire": {
+  "scenarios": [
+   "mixed_09"
+  ],
+  "carrier": [
+   [
+    "node",
+    18684
+   ]
+  ],
+  "templates": [
+   "keystone_avatar_of_fire/FLAG"
+  ],
+  "class": "pob_has_template",
+  "why": "named stat the lexicon derives, not in _STATS; PoB parses its carrier, so lexicon rows and PoB rows can be compared"
+ },
+ "keystone_blood_magic": {
+  "scenarios": [
+   "mixed_10"
+  ],
+  "carrier": [
+   [
+    "node",
+    51749
+   ]
+  ],
+  "templates": [
+   "keystone_blood_magic/FLAG"
+  ],
+  "class": "pob_has_template",
+  "why": "named stat the lexicon derives, not in _STATS; PoB parses its carrier, so lexicon rows and PoB rows can be compared"
+ },
+ "keystone_bulwark": {
+  "scenarios": [
+   "mixed_10"
+  ],
+  "carrier": [
+   [
+    "node",
+    56605
+   ]
+  ],
+  "templates": [
+   "keystone_bulwark/FLAG"
+  ],
+  "class": "pob_has_template",
+  "why": "named stat the lexicon derives, not in _STATS; PoB parses its carrier, so lexicon rows and PoB rows can be compared"
+ },
+ "keystone_chaos_inoculation": {
+  "scenarios": [
+   "mixed_10"
+  ],
+  "carrier": [
+   [
+    "node",
+    56349
+   ]
+  ],
+  "templates": [
+   "keystone_chaos_inoculation/FLAG"
+  ],
+  "class": "pob_has_template",
+  "why": "named stat the lexicon derives, not in _STATS; PoB parses its carrier, so lexicon rows and PoB rows can be compared"
+ },
+ "keystone_charge_cycle": {
+  "scenarios": [
+   "mixed_10"
+  ],
+  "carrier": [
+   [
+    "node",
+    25520
+   ]
+  ],
+  "templates": [
+   "keystone_charge_cycle/FLAG"
+  ],
+  "class": "no_pob_template",
+  "why": "named stat the lexicon derives; PoB has no template for it on its carriers (oracle cannot see it)"
+ },
+ "keystone_conduit": {
+  "scenarios": [
+   "mixed_10"
+  ],
+  "carrier": [
+   [
+    "node",
+    33979
+   ]
+  ],
+  "templates": [
+   "keystone_conduit/FLAG"
+  ],
+  "class": "no_pob_template",
+  "why": "named stat the lexicon derives; PoB has no template for it on its carriers (oracle cannot see it)"
+ },
+ "keystone_eldritch_battery": {
+  "scenarios": [
+   "mixed_10"
+  ],
+  "carrier": [
+   [
+    "node",
+    57513
+   ]
+  ],
+  "templates": [
+   "keystone_eldritch_battery/FLAG"
+  ],
+  "class": "pob_has_template",
+  "why": "named stat the lexicon derives, not in _STATS; PoB parses its carrier, so lexicon rows and PoB rows can be compared"
+ },
+ "keystone_emergency_aid": {
+  "scenarios": [
+   "mixed_11"
+  ],
+  "carrier": [
+   [
+    "node",
+    33255
+   ]
+  ],
+  "templates": [
+   "keystone_emergency_aid/FLAG"
+  ],
+  "class": "no_pob_template",
+  "why": "named stat the lexicon derives; PoB has no template for it on its carriers (oracle cannot see it)"
+ },
+ "keystone_eternal_youth": {
+  "scenarios": [
+   "mixed_11"
+  ],
+  "carrier": [
+   [
+    "node",
+    33404
+   ]
+  ],
+  "templates": [
+   "keystone_eternal_youth/FLAG"
+  ],
+  "class": "pob_has_template",
+  "why": "named stat the lexicon derives, not in _STATS; PoB parses its carrier, so lexicon rows and PoB rows can be compared"
+ },
+ "keystone_giants_blood": {
+  "scenarios": [
+   "mixed_11"
+  ],
+  "carrier": [
+   [
+    "node",
+    32349
+   ]
+  ],
+  "templates": [
+   "keystone_giants_blood/FLAG"
+  ],
+  "class": "pob_has_template",
+  "why": "named stat the lexicon derives, not in _STATS; PoB parses its carrier, so lexicon rows and PoB rows can be compared"
+ },
+ "keystone_glancing_blows": {
+  "scenarios": [
+   "mixed_11"
+  ],
+  "carrier": [
+   [
+    "node",
+    19288
+   ]
+  ],
+  "templates": [
+   "keystone_glancing_blows/FLAG"
+  ],
+  "class": "pob_has_template",
+  "why": "named stat the lexicon derives, not in _STATS; PoB parses its carrier, so lexicon rows and PoB rows can be compared"
+ },
+ "keystone_iron_reflexes": {
+  "scenarios": [
+   "mixed_11"
+  ],
+  "carrier": [
+   [
+    "node",
+    28492
+   ]
+  ],
+  "templates": [
+   "keystone_iron_reflexes/FLAG"
+  ],
+  "class": "pob_has_template",
+  "why": "named stat the lexicon derives, not in _STATS; PoB parses its carrier, so lexicon rows and PoB rows can be compared"
+ },
+ "keystone_mana_shield": {
+  "scenarios": [
+   "mixed_11"
+  ],
+  "carrier": [
+   [
+    "node",
+    45918
+   ]
+  ],
+  "templates": [
+   "keystone_mana_shield/FLAG"
+  ],
+  "class": "pob_has_template",
+  "why": "named stat the lexicon derives, not in _STATS; PoB parses its carrier, so lexicon rows and PoB rows can be compared"
+ },
+ "keystone_pain_attunement": {
+  "scenarios": [
+   "mixed_12"
+  ],
+  "carrier": [
+   [
+    "node",
+    55048
+   ]
+  ],
+  "templates": [
+   "keystone_pain_attunement/FLAG"
+  ],
+  "class": "pob_has_template",
+  "why": "named stat the lexicon derives, not in _STATS; PoB parses its carrier, so lexicon rows and PoB rows can be compared"
+ },
+ "keystone_trarthan_rebellion_technique": {
+  "scenarios": [
+   "mixed_12"
+  ],
+  "carrier": [
+   [
+    "node",
+    33420
+   ]
+  ],
+  "templates": [
+   "keystone_trarthan_rebellion_technique/FLAG"
+  ],
+  "class": "no_pob_template",
+  "why": "named stat the lexicon derives; PoB has no template for it on its carriers (oracle cannot see it)"
+ },
+ "keystone_vaal_pact": {
+  "scenarios": [
+   "mixed_12"
+  ],
+  "carrier": [
+   [
+    "node",
+    33369
+   ]
+  ],
+  "templates": [
+   "keystone_vaal_pact/FLAG"
+  ],
+  "class": "pob_has_template",
+  "why": "named stat the lexicon derives, not in _STATS; PoB parses its carrier, so lexicon rows and PoB rows can be compared"
+ },
+ "keystone_withering_disintegration": {
+  "scenarios": [
+   "mixed_12"
+  ],
+  "carrier": [
+   [
+    "node",
+    59451
+   ]
+  ],
+  "templates": [
+   "keystone_withering_disintegration/FLAG"
+  ],
+  "class": "no_pob_template",
+  "why": "named stat the lexicon derives; PoB has no template for it on its carriers (oracle cannot see it)"
+ },
+ "resolute_technique": {
+  "scenarios": [
+   "mixed_12"
+  ],
+  "carrier": [
+   [
+    "node",
+    44017
+   ]
+  ],
+  "templates": [
+   "resolute_technique/FLAG"
+  ],
+  "class": "pob_has_template",
+  "why": "named stat the lexicon derives, not in _STATS; PoB parses its carrier, so lexicon rows and PoB rows can be compared"
+ }
+}

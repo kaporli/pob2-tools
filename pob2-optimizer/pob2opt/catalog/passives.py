@@ -1,7 +1,9 @@
-"""Project passive node stats into character modifier rows (#237).
+"""Project passive node stats into character modifier rows (#237, #259).
 
-Reads client rows only. A node yields one row per modeled stat. Every other
-stat is reported as a refusal with a reason, never dropped silently.
+Reads client rows only. The rows of a node stat come from the client stat lexicon (`client_stats.derive`: the Stats
+table and the stat description text of the snapshot). A stat the lexicon cannot read is reported as a refusal with its
+reason, never dropped silently. The hand tables below (`_STATS` and the others) are PoB-derived: passives no longer read
+them. Gear (`catalog.gear`) still does, and tests and audits use them as the reference set.
 """
 from __future__ import annotations
 
@@ -11,7 +13,7 @@ from ..chayula.client import read_tables
 from ..domain.identity import content_hash
 from .weapons import _field, _idx, _int, _row, _str, _table
 
-__all__ = ["all_templates", "capture", "classify", "comparable", "load", "make_rows", "node_modifiers",
+__all__ = ["PassiveIndex", "all_templates", "capture", "classify", "comparable", "derive_all", "load", "make_rows", "node_modifiers",
            "pob_row", "project_passives"]
 
 _ELEMENTAL = ("fire", "cold", "lightning")
@@ -61,8 +63,8 @@ _DAMAGE_STATS = {
     "physical_attack_damage_+%": ("PhysicalDamage", ("Attack",)),
     "cold_attack_damage_+%": ("ColdDamage", ("Attack",)),
 }
-# Client stat id -> templates (name, kind, damage_types, tags_required, keywords_required).
-# Names, kinds and tags are the ones PoB 0.23.1 parses for the same unconditional stat.
+# Hand table, used by gear and as the audit reference: client stat id -> templates (name, kind, damage_types,
+# tags_required, keywords_required). Names, kinds and tags are the ones PoB 0.23.1 parses for the same unconditional stat.
 _STATS = {k: (_t(n, tags),) for k, (n, tags) in _DAMAGE_STATS.items()}
 _STATS.update({
     # KeywordFlag Attack: the skill has the Attack keyword (the others are ModFlag: the hit is one).
@@ -148,6 +150,8 @@ _WEAPON_STATS.update({
 })
 _EXTRA = {**_DEFENCE_STATS, **_WEAPON_STATS}
 SCOPES = ("all", "hit")
+NO_STAT_TEXT = "stat has no entry in the snapshot text"
+PINNED = "not in the pinned stat set"
 
 
 def _scope(scope):
@@ -267,13 +271,22 @@ def project_passives(tables: dict) -> dict:
     return out
 
 
-def node_modifiers(index: dict, allocated, scope: str = "all") -> dict:
+class PassiveIndex(dict):
+    """{graph_id: node} plus `derived`: {stat id: client_stats.derive() result} for the stats on the nodes."""
+
+    derived: dict
+
+
+def node_modifiers(index: dict, allocated) -> dict:
     """Modifier rows and refusals for a set of allocated graph ids.
 
-    Returns {"rows": [...], "refusals": [{source, stat, value, reason}]}. A refused
-    stat is not modeled: its node still contributes the stats that are. Scope "hit" is the
-    typed-hit/4 table: defence and weapon-class stats are refused with their old reasons.
+    Returns {"rows": [...], "refusals": [{source, stat, value, reason}]}. A row is the client lexicon's
+    (`client_stats.rows`: the shape of the hand rows plus `requires`, and `scale` or `unapplied` when set). A stat the
+    lexicon refuses is reported with its reason; its node still contributes the stats that are read. The consumers
+    decide which rows apply (conditions, weapon classes, scales and names they do not read stay unapplied).
     """
+    from . import client_stats
+    derived = getattr(index, "derived", None)
     ids = list(allocated)
     if len(set(ids)) != len(ids):
         raise ValueError("allocated ids repeat")
@@ -283,12 +296,13 @@ def node_modifiers(index: dict, allocated, scope: str = "all") -> dict:
             raise ValueError(f"unknown passive node {graph!r}")
         for stat, value in index[graph]["stats"]:
             source = f"passive:{graph}"
-            made = make_rows(stat, value, source, scope)
-            if made is not None:
-                rows += made
+            if derived is None:
+                raise ValueError("passive index has no client stat text (use catalog.passives.load)")
+            result = derived.get(stat) or {"templates": None, "reason": NO_STAT_TEXT}
+            if result["templates"]:
+                rows += client_stats.rows(stat, value, source, result)
             else:
-                refusals.append({"source": source, "stat": stat, "value": value,
-                                 "reason": classify(stat, scope)})
+                refusals.append({"source": source, "stat": stat, "value": value, "reason": result["reason"]})
     return {"rows": rows, "refusals": refusals}
 
 
@@ -347,24 +361,35 @@ def pob_row(mod: dict, flag_bits: dict) -> dict:
     return row
 
 
-SCHEMA = "catalog.passives/1"
+SCHEMA = "catalog.passives/2"
+_ROW_KEYS = ("Id", "IsLocal", "IsWeaponLocal", "Semantic")
 
 
 def capture(install, tools):
+    from . import client_stats
     build, versions, digest, raw = read_tables(install, tools, extended=True)
     index = project_passives(raw["tables"])
+    _, _, _, wide = read_tables(install, tools, stats=True)
+    data = client_stats.project(wide)
+    wanted = sorted({s for n in index.values() for s, _ in n["stats"]})
+    stat_text = {s: {"row": ({k: data["stats"][s][k] for k in _ROW_KEYS} if s in data["stats"] else None),
+                     "entry": data["text"].get(s)} for s in wanted}
     return {"schema": SCHEMA,
             "sources": {"steam_build": build, "tools": versions, "schema_sha256": digest,
                         "files": raw["files"], "bundles": raw["bundles"]},
-            "nodes": [index[g] for g in sorted(index)]}
+            "nodes": [index[g] for g in sorted(index)], "stat_text": stat_text}
 
 
-def load(snapshot, digest):
-    """Validate a captured snapshot and return its index {graph_id: node}."""
+def load(snapshot, digest, only=None):
+    """Validate a captured snapshot and return its index (a PassiveIndex: {graph_id: node}, `derived` rows by stat).
+
+    only: a set of stat ids. Any other stat is refused as not pinned (an audit reproducing an older stat list)."""
+    from . import client_stats
     if (not isinstance(snapshot, dict) or snapshot.get("schema") != SCHEMA
-            or not isinstance(snapshot.get("nodes"), list) or content_hash(snapshot) != digest):
+            or not isinstance(snapshot.get("nodes"), list) or not isinstance(snapshot.get("stat_text"), dict)
+            or content_hash(snapshot) != digest):
         raise ValueError("invalid or stale passives snapshot")
-    index = {}
+    index = PassiveIndex()
     for i, n in enumerate(snapshot["nodes"]):
         ctx = f"nodes[{i}]"
         if not isinstance(n, dict) or not isinstance(n.get("stats"), list):
@@ -380,7 +405,22 @@ def load(snapshot, digest):
                 raise ValueError(f"{ctx}: stats must be [str, int]")
             _exact_int(s[1], ctx + ".stats")
         index[g] = n
+    index.derived = derive_all(snapshot["stat_text"], only)
     return index
+
+
+def derive_all(stat_text, only=None):
+    """{stat: client_stats.derive() result} for a snapshot's `stat_text`; `only` pins the stat set."""
+    from . import client_stats
+    out = {}
+    for stat, item in stat_text.items():
+        if not isinstance(item, dict) or set(item) != {"row", "entry"}:
+            raise ValueError(f"stat_text[{stat!r}]: malformed")
+        if only is not None and stat not in only:
+            out[stat] = {"templates": None, "requires": (), "reason": PINNED, "scale": "", "signed": False, "sign": 1}
+        else:
+            out[stat] = client_stats.derive(stat, item["row"], item["entry"])
+    return out
 
 
 if __name__ == "__main__":

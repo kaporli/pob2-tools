@@ -1,0 +1,1684 @@
+{
+ "scenarios": [
+  {
+   "gem_id": "Metadata/Items/Gems/SkillGemPlayerDefault1HSword",
+   "name": "sword_one_hand",
+   "class": "Mercenary",
+   "level": 40,
+   "skill": "Sword Slash",
+   "skill_level": 1,
+   "nodes": [
+    15855,
+    54138,
+    24871,
+    46688,
+    13356,
+    6229,
+    12751,
+    9217
+   ],
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "base": "Broadsword",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Broadsword\nBroadsword\nQuality: 0\nItem Level: 60\nImplicits: 0",
+     "mods": []
+    }
+   ],
+   "supports": [],
+   "targets": [
+    "sword_damage_+%",
+    "sword_attack_speed_+%",
+    "one_handed_attack_speed_+%",
+    "one_handed_melee_attack_speed_+%",
+    "one_handed_melee_accuracy_rating_+%",
+    "one_handed_melee_critical_strike_multiplier_+",
+    "damage_+%_with_one_handed_melee_weapons",
+    "damage_+%_with_one_handed_weapons"
+   ],
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 40
+   }
+  },
+  {
+   "gem_id": null,
+   "name": "axe_two_hand",
+   "class": "Warrior",
+   "level": 60,
+   "skill": "Guillotine",
+   "skill_level": 1,
+   "nodes": [
+    57880,
+    6269,
+    6923,
+    1509,
+    10048,
+    29997
+   ],
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "base": "Splitting Greataxe",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Splitting Greataxe\nSplitting Greataxe\nQuality: 0\nItem Level: 60\nImplicits: 0",
+     "mods": []
+    }
+   ],
+   "supports": [],
+   "targets": [
+    "axe_damage_+%",
+    "axe_attack_speed_+%",
+    "damage_+%_with_two_handed_weapons",
+    "two_handed_melee_accuracy_rating_+%",
+    "two_handed_melee_critical_strike_multiplier_+",
+    "damage_+%_with_two_handed_melee_weapons"
+   ],
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 60
+   }
+  },
+  {
+   "gem_id": null,
+   "name": "flail_melee",
+   "class": "Warrior",
+   "level": 30,
+   "skill": "Guillotine",
+   "skill_level": 1,
+   "nodes": [
+    1130,
+    42914,
+    9941,
+    750,
+    40292
+   ],
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "base": "Chain Flail",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Chain Flail\nChain Flail\nQuality: 0\nItem Level: 60\nImplicits: 0",
+     "mods": []
+    }
+   ],
+   "supports": [],
+   "targets": [
+    "flail_damage_+%",
+    "flail_attack_speed_+%",
+    "melee_accuracy_rating_+%",
+    "melee_splash",
+    "gain_accuracy_rating_equal_to_strength"
+   ],
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 30
+   }
+  },
+  {
+   "gem_id": "Metadata/Items/Gems/SkillGemPlayerDefaultDagger",
+   "name": "dagger_stab",
+   "class": "Ranger",
+   "level": 45,
+   "skill": "Dagger Stab",
+   "skill_level": 1,
+   "nodes": [
+    3419,
+    632,
+    35755,
+    38969
+   ],
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "base": "Glass Shank",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Glass Shank\nGlass Shank\nQuality: 0\nItem Level: 60\nImplicits: 0",
+     "mods": []
+    }
+   ],
+   "supports": [],
+   "targets": [
+    "dagger_damage_+%",
+    "dagger_attack_speed_+%",
+    "critical_strike_multiplier_with_dagger_+",
+    "gain_accuracy_rating_equal_to_intelligence"
+   ],
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 45
+   }
+  },
+  {
+   "gem_id": "Metadata/Items/Gems/SkillGemPlayerDefaultSpear",
+   "name": "spear_stab",
+   "class": "Huntress",
+   "level": 55,
+   "skill": "Spear Stab",
+   "skill_level": 1,
+   "nodes": [
+    9240,
+    35223,
+    10265,
+    13895
+   ],
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "base": "Hunting Spear",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Hunting Spear\nHunting Spear\nQuality: 0\nItem Level: 60\nImplicits: 0",
+     "mods": []
+    }
+   ],
+   "supports": [],
+   "targets": [
+    "spear_damage_+%",
+    "spear_attack_speed_+%",
+    "spear_critical_strike_multiplier_+",
+    "spear_accuracy_rating_+%"
+   ],
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 55
+   }
+  },
+  {
+   "gem_id": "Metadata/Items/Gems/SkillGemPlayerDefaultCrossbow",
+   "name": "crossbow_shot",
+   "class": "Mercenary",
+   "level": 50,
+   "skill": "Crossbow Shot",
+   "skill_level": 1,
+   "nodes": [
+    3717,
+    6178,
+    31763
+   ],
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "base": "Sturdy Crossbow",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Sturdy Crossbow\nSturdy Crossbow\nQuality: 0\nItem Level: 60\nImplicits: 0",
+     "mods": []
+    }
+   ],
+   "supports": [],
+   "targets": [
+    "crossbow_damage_+%",
+    "crossbow_attack_speed_+%",
+    "crossbow_critical_strike_multiplier_+"
+   ],
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 50
+   }
+  },
+  {
+   "gem_id": "Metadata/Items/Gems/SkillGemPlayerDefaultBow",
+   "name": "bow_shot_class",
+   "class": "Ranger",
+   "level": 50,
+   "skill": "Bow Shot",
+   "skill_level": 1,
+   "nodes": [
+    8573,
+    7066,
+    25586,
+    328,
+    17894
+   ],
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "base": "Shortbow",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Shortbow\nShortbow\nQuality: 0\nItem Level: 60\nImplicits: 0",
+     "mods": []
+    }
+   ],
+   "supports": [],
+   "targets": [
+    "bow_damage_+%",
+    "bow_attack_speed_+%",
+    "bow_critical_strike_multiplier_+",
+    "bow_accuracy_rating_+%",
+    "physical_bow_damage_+%"
+   ],
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 50
+   }
+  },
+  {
+   "gem_id": null,
+   "name": "rain_of_arrows_misc",
+   "class": "Ranger",
+   "level": 70,
+   "skill": "Rain of Arrows",
+   "skill_level": 1,
+   "nodes": [
+    30701,
+    17894,
+    4577
+   ],
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "base": "Crude Bow",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Crude Bow\nCrude Bow\nQuality: 0\nItem Level: 60\nImplicits: 0",
+     "mods": []
+    },
+    {
+     "slot": "Weapon 2",
+     "base": "Broadhead Quiver",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Broadhead Quiver\nBroadhead Quiver\nQuality: 0\nItem Level: 60\nImplicits: 0\n12% increased Critical Hit Chance for Attacks",
+     "mods": [
+      {
+       "id": "AttackCriticalStrikeChance1",
+       "values": [
+        [
+         12
+        ]
+       ],
+       "lines": [
+        "12% increased Critical Hit Chance for Attacks"
+       ],
+       "roll_fraction": 0.5,
+       "template": [
+        "(10-14)% increased Critical Hit Chance for Attacks"
+       ]
+      }
+     ]
+    },
+    {
+     "slot": "Gloves",
+     "base": "Torn Gloves",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Torn Gloves\nTorn Gloves\nQuality: 0\nItem Level: 60\nImplicits: 0\n+0.65% to Critical Hit Chance",
+     "mods": [
+      {
+       "id": "HandWrapsCriticalMultiplier1",
+       "values": [
+        [
+         0.65
+        ]
+       ],
+       "lines": [
+        "+0.65% to Critical Hit Chance"
+       ],
+       "roll_fraction": 0.5,
+       "template": [
+        "+(0.5-0.8)% to Critical Hit Chance"
+       ]
+      }
+     ]
+    }
+   ],
+   "supports": [],
+   "targets": [
+    "attack_critical_strike_chance_+%",
+    "base_projectile_speed_+%",
+    "bow_attacks_have_culling_strike",
+    "attack_area_of_effect_+%",
+    "additional_base_critical_strike_chance"
+   ],
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 70
+   }
+  },
+  {
+   "gem_id": "Metadata/Items/Gems/SkillGemPlayerDefaultQuarterstaff",
+   "name": "quarterstaff_strike",
+   "class": "Monk",
+   "level": 35,
+   "skill": "Quarterstaff Strike",
+   "skill_level": 1,
+   "nodes": [
+    4536,
+    59694,
+    2113
+   ],
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "base": "Wrapped Quarterstaff",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Wrapped Quarterstaff\nWrapped Quarterstaff\nQuality: 0\nItem Level: 60\nImplicits: 0",
+     "mods": []
+    }
+   ],
+   "supports": [],
+   "targets": [
+    "quarterstaff_attack_speed_+%",
+    "quarterstaff_critical_strike_multiplier_+",
+    "quarterstaff_accuracy_rating_+%"
+   ],
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 35
+   }
+  },
+  {
+   "gem_id": null,
+   "name": "spell_area_phys",
+   "class": "Sorceress",
+   "level": 50,
+   "skill": "Fireball",
+   "skill_level": 1,
+   "nodes": [
+    8660,
+    1579,
+    12085,
+    17517
+   ],
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "base": "Withered Wand",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Withered Wand\nWithered Wand\nQuality: 0\nItem Level: 60\nImplicits: 0\n59% increased Spell Physical Damage\n22% more Spell Damage",
+     "mods": [
+      {
+       "id": "PhysicalDamagePrefixOnTwoHandWeapon1",
+       "values": [
+        [
+         59
+        ]
+       ],
+       "lines": [
+        "59% increased Spell Physical Damage"
+       ],
+       "roll_fraction": 0.5,
+       "template": [
+        "(50-68)% increased Spell Physical Damage"
+       ]
+      },
+      {
+       "id": "MoreSpellDamageOnWeapon1",
+       "values": [
+        [
+         22
+        ]
+       ],
+       "lines": [
+        "22% more Spell Damage"
+       ],
+       "roll_fraction": 0.5,
+       "template": [
+        "(20-23)% more Spell Damage"
+       ]
+      }
+     ]
+    },
+    {
+     "slot": "Ring 1",
+     "base": "Ring",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Ring\nRing\nQuality: 0\nItem Level: 60\nImplicits: 0\nSpells have 3% increased Cooldown Recovery Rate",
+     "mods": [
+      {
+       "id": "SpellCooldownRecovery1",
+       "values": [
+        [
+         3
+        ]
+       ],
+       "lines": [
+        "Spells have 3% increased Cooldown Recovery Rate"
+       ],
+       "roll_fraction": 0.5,
+       "template": [
+        "Spells have (2-4)% increased Cooldown Recovery Rate"
+       ]
+      }
+     ]
+    }
+   ],
+   "supports": [],
+   "targets": [
+    "spell_area_of_effect_+%",
+    "spell_physical_damage_+%",
+    "wand_mod_all_spell_damage_+%_final",
+    "base_cooldown_speed_+%",
+    "base_spell_cooldown_speed_+%",
+    "skill_effect_duration_+%",
+    "base_skill_area_of_effect_+%"
+   ],
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 50
+   }
+  },
+  {
+   "gem_id": null,
+   "name": "spell_focus_final",
+   "class": "Sorceress",
+   "level": 60,
+   "skill": "Spark",
+   "skill_level": 1,
+   "nodes": [
+    19715,
+    41972,
+    55708,
+    23907,
+    40073
+   ],
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "base": "Withered Wand",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Withered Wand\nWithered Wand\nQuality: 0\nItem Level: 60\nImplicits: 0",
+     "mods": []
+    },
+    {
+     "slot": "Weapon 2",
+     "base": "Twig Focus",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Twig Focus\nTwig Focus\nQuality: 0\nItem Level: 60\nImplicits: 0\n11% more Spell Damage",
+     "mods": [
+      {
+       "id": "MoreSpellDamageOnFocus1",
+       "values": [
+        [
+         11
+        ]
+       ],
+       "lines": [
+        "11% more Spell Damage"
+       ],
+       "roll_fraction": 0.5,
+       "template": [
+        "(10-12)% more Spell Damage"
+       ]
+      }
+     ]
+    }
+   ],
+   "supports": [],
+   "targets": [
+    "foci_mod_all_spell_damage_+%_final",
+    "non_skill_base_elemental_damage_%_to_gain_as_fire",
+    "non_skill_base_elemental_damage_%_to_gain_as_cold",
+    "non_skill_base_elemental_damage_%_to_gain_as_lightning",
+    "non_skill_base_cold_damage_%_to_gain_as_lightning",
+    "non_skill_base_lightning_damage_%_to_gain_as_cold"
+   ],
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 60
+   }
+  },
+  {
+   "gem_id": null,
+   "name": "spell_staff_final",
+   "class": "Witch",
+   "level": 45,
+   "skill": "Frostbolt",
+   "skill_level": 1,
+   "nodes": [
+    23738,
+    6544,
+    58197
+   ],
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "base": "Ashen Staff",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Ashen Staff\nAshen Staff\nQuality: 0\nItem Level: 60\nImplicits: 0\n34% more Spell Damage",
+     "mods": [
+      {
+       "id": "MoreSpellDamageOnTwoHandWeapon1",
+       "values": [
+        [
+         34
+        ]
+       ],
+       "lines": [
+        "34% more Spell Damage"
+       ],
+       "roll_fraction": 0.5,
+       "template": [
+        "(32-37)% more Spell Damage"
+       ]
+      }
+     ]
+    },
+    {
+     "slot": "Amulet",
+     "base": "Amber Amulet",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Amber Amulet\nAmber Amulet\nQuality: 0\nItem Level: 60\nImplicits: 0\nGain 15% of Physical Damage as Extra Cold Damage",
+     "mods": [
+      {
+       "id": "GenesisTreeAmuletColdDamageAsPortionOfDamageCrafted",
+       "values": [
+        [
+         15
+        ]
+       ],
+       "lines": [
+        "Gain 15% of Physical Damage as Extra Cold Damage"
+       ],
+       "roll_fraction": 0.5,
+       "template": [
+        "Gain (10-20)% of Physical Damage as Extra Cold Damage"
+       ]
+      }
+     ]
+    }
+   ],
+   "supports": [],
+   "targets": [
+    "staff_mod_all_spell_damage_+%_final",
+    "non_skill_base_physical_damage_%_to_gain_as_chaos",
+    "non_skill_base_physical_damage_%_to_gain_as_cold",
+    "non_skill_base_physical_damage_%_to_gain_as_fire",
+    "non_skill_base_physical_damage_%_to_gain_as_lightning"
+   ],
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 45
+   }
+  },
+  {
+   "gem_id": null,
+   "name": "spell_mana_arcane",
+   "class": "Witch",
+   "level": 55,
+   "skill": "Arc",
+   "skill_level": 1,
+   "nodes": [
+    8867,
+    58215,
+    1468,
+    35762,
+    33570,
+    58932,
+    9654,
+    27049
+   ],
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "base": "Withered Wand",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Withered Wand\nWithered Wand\nQuality: 0\nItem Level: 60\nImplicits: 0",
+     "mods": []
+    }
+   ],
+   "supports": [],
+   "targets": [
+    "base_should_have_arcane_surge_from_stat",
+    "arcane_surge_mana_regen_modifier_on_you_applies_to_life_regen_instead",
+    "mana_regeneration_rate_+%",
+    "mana_regeneration_rate_modifiers_apply_to_rage_regeneration",
+    "no_inherent_mana_regeneration",
+    "no_inherent_rage_loss",
+    "sacrificing_energy_shield_does_not_interrupt_recharge",
+    "maximum_mana_+%",
+    "base_maximum_mana"
+   ],
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 55
+   }
+  },
+  {
+   "gem_id": "Metadata/Items/Gems/SkillGemPlayerDefault1HMace",
+   "name": "def_resists",
+   "class": "Warrior",
+   "level": 50,
+   "skill": "Mace Strike",
+   "skill_level": 1,
+   "nodes": [
+    14960,
+    8421,
+    5862,
+    9663,
+    17058
+   ],
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "base": "Wooden Club",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Wooden Club\nWooden Club\nQuality: 0\nItem Level: 60\nImplicits: 0",
+     "mods": []
+    }
+   ],
+   "supports": [],
+   "targets": [
+    "base_fire_damage_resistance_%",
+    "base_cold_damage_resistance_%",
+    "base_lightning_damage_resistance_%",
+    "base_chaos_damage_resistance_%",
+    "base_resist_all_elements_%"
+   ],
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 50
+   }
+  },
+  {
+   "gem_id": "Metadata/Items/Gems/SkillGemPlayerDefault1HMace",
+   "name": "def_max_resists",
+   "class": "Warrior",
+   "level": 70,
+   "skill": "Mace Strike",
+   "skill_level": 1,
+   "nodes": [
+    9928,
+    56988,
+    59759,
+    48537
+   ],
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "base": "Wooden Club",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Wooden Club\nWooden Club\nQuality: 0\nItem Level: 60\nImplicits: 0",
+     "mods": []
+    },
+    {
+     "slot": "Weapon 2",
+     "base": "Hardwood Targe",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Hardwood Targe\nHardwood Targe\nQuality: 0\nItem Level: 60\nImplicits: 0\n+1% to all Maximum Elemental Resistances\n+1% to Maximum Fire Resistance",
+     "mods": [
+      {
+       "id": "MaximumElementalResistance1",
+       "values": [
+        [
+         1.0
+        ]
+       ],
+       "lines": [
+        "+1% to all Maximum Elemental Resistances"
+       ],
+       "roll_fraction": 0.5,
+       "template": [
+        "+1% to all Maximum Elemental Resistances"
+       ]
+      },
+      {
+       "id": "MaximumFireResist1",
+       "values": [
+        [
+         1.0
+        ]
+       ],
+       "lines": [
+        "+1% to Maximum Fire Resistance"
+       ],
+       "roll_fraction": 0.5,
+       "template": [
+        "+1% to Maximum Fire Resistance"
+       ]
+      }
+     ]
+    },
+    {
+     "slot": "Ring 1",
+     "base": "Ring",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Ring\nRing\nQuality: 0\nItem Level: 60\nImplicits: 0\n+17% to Cold and Chaos Resistances\n+17% to Fire and Chaos Resistances\n+17% to Lightning and Chaos Resistances",
+     "mods": [
+      {
+       "id": "SoulInfluenceColdAndChaosResistance",
+       "values": [
+        [
+         17
+        ]
+       ],
+       "lines": [
+        "+17% to Cold and Chaos Resistances"
+       ],
+       "roll_fraction": 0.5,
+       "template": [
+        "+(3-31)% to Cold and Chaos Resistances"
+       ]
+      },
+      {
+       "id": "SoulInfluenceFireAndChaosResistance",
+       "values": [
+        [
+         17
+        ]
+       ],
+       "lines": [
+        "+17% to Fire and Chaos Resistances"
+       ],
+       "roll_fraction": 0.5,
+       "template": [
+        "+(3-31)% to Fire and Chaos Resistances"
+       ]
+      },
+      {
+       "id": "SoulInfluenceLightningAndChaosResistance",
+       "values": [
+        [
+         17
+        ]
+       ],
+       "lines": [
+        "+17% to Lightning and Chaos Resistances"
+       ],
+       "roll_fraction": 0.5,
+       "template": [
+        "+(3-31)% to Lightning and Chaos Resistances"
+       ]
+      }
+     ]
+    }
+   ],
+   "supports": [],
+   "targets": [
+    "additional_maximum_all_elemental_resistances_%",
+    "base_maximum_fire_damage_resistance_%",
+    "base_maximum_cold_damage_resistance_%",
+    "base_maximum_lightning_damage_resistance_%",
+    "base_maximum_chaos_damage_resistance_%",
+    "chaos_damage_resistance_is_doubled",
+    "cold_and_chaos_damage_resistance_%",
+    "fire_and_chaos_damage_resistance_%",
+    "lightning_and_chaos_damage_resistance_%",
+    "modifiers_to_maximum_fire_resistance_apply_to_maximum_cold_and_lightning_resistance"
+   ],
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 70
+   }
+  },
+  {
+   "gem_id": "Metadata/Items/Gems/SkillGemPlayerDefaultCrossbow",
+   "name": "def_life_mana",
+   "class": "Mercenary",
+   "level": 80,
+   "skill": "Crossbow Shot",
+   "skill_level": 1,
+   "nodes": [
+    3165,
+    17386,
+    1499,
+    30904,
+    12000
+   ],
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "base": "Sturdy Crossbow",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Sturdy Crossbow\nSturdy Crossbow\nQuality: 0\nItem Level: 60\nImplicits: 0",
+     "mods": []
+    }
+   ],
+   "supports": [],
+   "targets": [
+    "maximum_life_+%",
+    "base_maximum_life",
+    "life_regeneration_rate_+%",
+    "oracle_maximum_life_+%_final",
+    "oracle_maximum_mana_+%_final",
+    "titan_maximum_life_+%_final"
+   ],
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 80
+   }
+  },
+  {
+   "gem_id": null,
+   "name": "def_es_evasion_armour",
+   "class": "Witch",
+   "level": 65,
+   "skill": "Firebolt",
+   "skill_level": 1,
+   "nodes": [
+    4061,
+    30346,
+    1841,
+    13828,
+    4128,
+    1913,
+    1019,
+    33824,
+    38601,
+    65173
+   ],
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "base": "Withered Wand",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Withered Wand\nWithered Wand\nQuality: 0\nItem Level: 60\nImplicits: 0",
+     "mods": []
+    }
+   ],
+   "supports": [],
+   "targets": [
+    "maximum_energy_shield_+%",
+    "base_maximum_energy_shield",
+    "evasion_rating_+%",
+    "base_evasion_rating",
+    "physical_damage_reduction_rating_+%",
+    "base_physical_damage_reduction_rating",
+    "evasion_and_physical_damage_reduction_rating_+%",
+    "global_armour_evasion_energy_shield_+%",
+    "witchhunter_armour_evasion_+%_final",
+    "master_of_elements_evasion_rating_+%_final"
+   ],
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 65
+   }
+  },
+  {
+   "gem_id": "Metadata/Items/Gems/SkillGemPlayerDefaultQuarterstaff",
+   "name": "def_spirit_misc",
+   "class": "Druid",
+   "level": 75,
+   "skill": "Quarterstaff Strike",
+   "skill_level": 1,
+   "nodes": [
+    5733,
+    29162,
+    917,
+    9745,
+    49769,
+    20049,
+    1494,
+    4891
+   ],
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "base": "Wrapped Quarterstaff",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Wrapped Quarterstaff\nWrapped Quarterstaff\nQuality: 0\nItem Level: 60\nImplicits: 0",
+     "mods": []
+    },
+    {
+     "slot": "Ring 1",
+     "base": "Ring",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Ring\nRing\nQuality: 0\nItem Level: 60\nImplicits: 0\n+12 to Spirit",
+     "mods": [
+      {
+       "id": "AlloySpiritOnBoots1",
+       "values": [
+        [
+         12
+        ]
+       ],
+       "lines": [
+        "+12 to Spirit"
+       ],
+       "roll_fraction": 0.5,
+       "template": [
+        "+(10-15) to Spirit"
+       ]
+      }
+     ]
+    },
+    {
+     "slot": "Belt",
+     "base": "Rawhide Belt",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Rawhide Belt\nRawhide Belt\nQuality: 0\nItem Level: 60\nImplicits: 0\n+8 to Stun Threshold",
+     "mods": [
+      {
+       "id": "StunThreshold1",
+       "values": [
+        [
+         8
+        ]
+       ],
+       "lines": [
+        "+8 to Stun Threshold"
+       ],
+       "roll_fraction": 0.5,
+       "template": [
+        "+(6-11) to Stun Threshold"
+       ]
+      }
+     ]
+    }
+   ],
+   "supports": [],
+   "targets": [
+    "base_spirit",
+    "spirit_+%",
+    "base_spirit_from_equipment",
+    "stun_threshold_+%",
+    "stun_threshold_+",
+    "base_movement_velocity_+%",
+    "chance_to_avoid_death_%",
+    "charm_charges_gained_+%",
+    "flask_charges_gained_+%",
+    "primalist_charm_charges_gained_+%_final"
+   ],
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 75
+   }
+  },
+  {
+   "gem_id": "Metadata/Items/Gems/SkillGemPlayerDefault1HMace",
+   "name": "def_immunities",
+   "class": "Warrior",
+   "level": 85,
+   "skill": "Mace Strike",
+   "skill_level": 1,
+   "nodes": [
+    2134,
+    55131,
+    58894,
+    42347,
+    62804,
+    64770,
+    10169,
+    25438,
+    32637,
+    24868
+   ],
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "base": "Wooden Club",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Wooden Club\nWooden Club\nQuality: 0\nItem Level: 60\nImplicits: 0",
+     "mods": []
+    },
+    {
+     "slot": "Ring 1",
+     "base": "Ring",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Ring\nRing\nQuality: 0\nItem Level: 60\nImplicits: 0\nCannot be Poisoned",
+     "mods": [
+      {
+       "id": "CannotBePoisonedEssence1",
+       "values": [
+        []
+       ],
+       "lines": [
+        "Cannot be Poisoned"
+       ],
+       "roll_fraction": 0.5,
+       "template": [
+        "Cannot be Poisoned"
+       ]
+      }
+     ]
+    }
+   ],
+   "supports": [],
+   "targets": [
+    "immune_to_poison",
+    "immune_to_hinder",
+    "immune_to_maim",
+    "immune_to_exposure",
+    "cannot_be_blinded",
+    "immune_to_corrupted_blood",
+    "base_cannot_be_electrocuted",
+    "base_unaffected_by_bleeding",
+    "cannot_be_poisoned",
+    "body_armour_grants_unaffected_by_damaging_ailments",
+    "maximum_chance_to_evade_is_50%",
+    "maximum_physical_damage_reduction_is_50%",
+    "slows_have_no_potency_on_you"
+   ],
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 85
+   }
+  },
+  {
+   "gem_id": "Metadata/Items/Gems/SkillGemPlayerDefault1HMace",
+   "name": "mixed_01",
+   "class": "Warrior",
+   "level": 35,
+   "skill": "Mace Strike",
+   "skill_level": 1,
+   "nodes": [
+    54425,
+    56666,
+    36891,
+    5571,
+    28254
+   ],
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "base": "Wooden Club",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Wooden Club\nWooden Club\nQuality: 0\nItem Level: 60\nImplicits: 0",
+     "mods": []
+    },
+    {
+     "slot": "Gloves",
+     "base": "Torn Gloves",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Torn Gloves\nTorn Gloves\nQuality: 0\nItem Level: 60\nImplicits: 0\nChance to inflict Bleeding is calculated from your base chance to Poison instead",
+     "mods": [
+      {
+       "id": "HandWrapsAbyssModGlovesUlamanSuffixBleedChance",
+       "values": [
+        []
+       ],
+       "lines": [
+        "Chance to inflict Bleeding is calculated from your base chance to Poison instead"
+       ],
+       "roll_fraction": 0.5,
+       "template": [
+        "Chance to inflict Bleeding is calculated from your base chance to Poison instead"
+       ]
+      }
+     ]
+    }
+   ],
+   "supports": [],
+   "targets": [
+    "additive_modifiers_to_mana_regeneration_also_apply_to_mana_flask_recovery_amount",
+    "ascendancy_gemling_charge_generator_buff_display",
+    "ascendancy_non_unique_jewel_radius_+%",
+    "ascendancy_oracle_can_allocate_additional_oracle_only_passives_display",
+    "ascendancy_spirit_walker_sacred_notable_taken",
+    "base_bleed_chance_is_poison_chance_instead"
+   ],
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 35
+   }
+  },
+  {
+   "gem_id": "Metadata/Items/Gems/SkillGemPlayerDefaultBow",
+   "name": "mixed_02",
+   "class": "Ranger",
+   "level": 41,
+   "skill": "Bow Shot",
+   "skill_level": 1,
+   "nodes": [
+    13482,
+    61586,
+    35046,
+    4367,
+    4810
+   ],
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "base": "Crude Bow",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Crude Bow\nCrude Bow\nQuality: 0\nItem Level: 60\nImplicits: 0",
+     "mods": []
+    },
+    {
+     "slot": "Gloves",
+     "base": "Torn Gloves",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Torn Gloves\nTorn Gloves\nQuality: 0\nItem Level: 60\nImplicits: 0\nChance to Poison is calculated from your base chance to inflict Bleeding instead",
+     "mods": [
+      {
+       "id": "HandWrapsAbyssModGlovesUlamanSuffixPoisonChance",
+       "values": [
+        []
+       ],
+       "lines": [
+        "Chance to Poison is calculated from your base chance to inflict Bleeding instead"
+       ],
+       "roll_fraction": 0.5,
+       "template": [
+        "Chance to Poison is calculated from your base chance to inflict Bleeding instead"
+       ]
+      }
+     ]
+    }
+   ],
+   "supports": [],
+   "targets": [
+    "base_poison_chance_is_bleed_chance_instead",
+    "broken_armour_enemies_cannot_regenerate_life",
+    "can_gain_combo_from_any_attack_hit",
+    "cascadable_spells_final_echo_also_cascades_to_sides",
+    "consume_all_owl_feathers_on_dodge",
+    "consume_nearby_corpse_every_3_seconds_to_gain_bones_buff"
+   ],
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 41
+   }
+  },
+  {
+   "gem_id": null,
+   "name": "mixed_03",
+   "class": "Sorceress",
+   "level": 47,
+   "skill": "Fireball",
+   "skill_level": 1,
+   "nodes": [
+    2349,
+    17646,
+    46454,
+    29322,
+    34566,
+    30726
+   ],
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "base": "Withered Wand",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Withered Wand\nWithered Wand\nQuality: 0\nItem Level: 60\nImplicits: 0",
+     "mods": []
+    }
+   ],
+   "supports": [],
+   "targets": [
+    "create_2_brinerot_conduits",
+    "decimating_strike",
+    "display_travellers_wisdom_extra_attribute_options",
+    "dummy_description_black_venom_impales",
+    "dummy_display_weaponmaster_culture",
+    "dummy_display_weaponmaster_youth"
+   ],
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 47
+   }
+  },
+  {
+   "gem_id": null,
+   "name": "mixed_04",
+   "class": "Witch",
+   "level": 53,
+   "skill": "Frostbolt",
+   "skill_level": 1,
+   "nodes": [
+    2714,
+    11184,
+    21877,
+    15287
+   ],
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "base": "Withered Wand",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Withered Wand\nWithered Wand\nQuality: 0\nItem Level: 60\nImplicits: 0",
+     "mods": []
+    },
+    {
+     "slot": "Gloves",
+     "base": "Torn Gloves",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Torn Gloves\nTorn Gloves\nQuality: 0\nItem Level: 60\nImplicits: 0\nEnemies killed by your Hits are destroyed\nBurning Enemies you kill have a 12% chance to Explode, dealing a\ntenth of their maximum Life as Fire Damage",
+     "mods": [
+      {
+       "id": "HandWrapsDecayInfluenceIgniteMagnitude1",
+       "values": [
+        [],
+        [
+         12
+        ],
+        []
+       ],
+       "lines": [
+        "Enemies killed by your Hits are destroyed",
+        "Burning Enemies you kill have a 12% chance to Explode, dealing a",
+        "tenth of their maximum Life as Fire Damage"
+       ],
+       "roll_fraction": 0.5,
+       "template": [
+        "Enemies killed by your Hits are destroyed",
+        "Burning Enemies you kill have a (10-15)% chance to Explode, dealing a",
+        "tenth of their maximum Life as Fire Damage"
+       ]
+      }
+     ]
+    },
+    {
+     "slot": "Ring 1",
+     "base": "Ring",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Ring\nRing\nQuality: 0\nItem Level: 60\nImplicits: 0\nBears the Mark of the Abyssal Lord",
+     "mods": [
+      {
+       "id": "EssenceAbyssPrefix",
+       "values": [
+        []
+       ],
+       "lines": [
+        "Bears the Mark of the Abyssal Lord"
+       ],
+       "roll_fraction": 0.5,
+       "template": [
+        "Bears the Mark of the Abyssal Lord"
+       ]
+      }
+     ]
+    }
+   ],
+   "supports": [],
+   "targets": [
+    "dummy_master_at_arms_warband_required",
+    "dummy_stat_zarokhs_gift_jewel_slot",
+    "enemies_explode_on_kill",
+    "enemies_in_2m_of_your_shades_are_haunted",
+    "essence_abyss_guaranteed_pick",
+    "hits_ignore_enemy_monster_physical_damage_reduction_against_pinned_enemies"
+   ],
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 53
+   }
+  },
+  {
+   "gem_id": "Metadata/Items/Gems/SkillGemPlayerDefaultQuarterstaff",
+   "name": "mixed_05",
+   "class": "Monk",
+   "level": 59,
+   "skill": "Quarterstaff Strike",
+   "skill_level": 1,
+   "nodes": [
+    39595,
+    29322,
+    17600,
+    47312,
+    60992
+   ],
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "base": "Wrapped Quarterstaff",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Wrapped Quarterstaff\nWrapped Quarterstaff\nQuality: 0\nItem Level: 60\nImplicits: 0",
+     "mods": []
+    },
+    {
+     "slot": "Gloves",
+     "base": "Torn Gloves",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Torn Gloves\nTorn Gloves\nQuality: 0\nItem Level: 60\nImplicits: 0\nLife Leech can Overflow maximum Life",
+     "mods": [
+      {
+       "id": "HandWrapsAbyssModGlovesAmanamuSuffixPercentOfLifeLeechInstant",
+       "values": [
+        []
+       ],
+       "lines": [
+        "Life Leech can Overflow maximum Life"
+       ],
+       "roll_fraction": 0.5,
+       "template": [
+        "Life Leech can Overflow maximum Life"
+       ]
+      }
+     ]
+    }
+   ],
+   "supports": [],
+   "targets": [
+    "ignore_attribute_requirements_for_gloves",
+    "impales_are_spectral",
+    "life_leech_can_overcap_life",
+    "life_leeched_from_hits_also_leeches_same_amount_to_companions",
+    "life_mana_flasks_restore_mana_life",
+    "life_recovery_from_flasks_applies_to_companions"
+   ],
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 59
+   }
+  },
+  {
+   "gem_id": "Metadata/Items/Gems/SkillGemPlayerDefaultCrossbow",
+   "name": "mixed_06",
+   "class": "Mercenary",
+   "level": 65,
+   "skill": "Crossbow Shot",
+   "skill_level": 1,
+   "nodes": [
+    13482,
+    41076,
+    23557,
+    39935
+   ],
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "base": "Sturdy Crossbow",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Sturdy Crossbow\nSturdy Crossbow\nQuality: 0\nItem Level: 60\nImplicits: 0",
+     "mods": []
+    },
+    {
+     "slot": "Ring 1",
+     "base": "Ring",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Ring\nRing\nQuality: 0\nItem Level: 60\nImplicits: 0\nLightning Damage from Hits also Contributes to Flammability and Ignite Magnitudes",
+     "mods": [
+      {
+       "id": "AlloyLightningDamageIgnites1",
+       "values": [
+        []
+       ],
+       "lines": [
+        "Lightning Damage from Hits also Contributes to Flammability and Ignite Magnitudes"
+       ],
+       "roll_fraction": 0.5,
+       "template": [
+        "Lightning Damage from Hits also Contributes to Flammability and Ignite Magnitudes"
+       ]
+      }
+     ]
+    },
+    {
+     "slot": "Belt",
+     "base": "Rawhide Belt",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Rawhide Belt\nRawhide Belt\nQuality: 0\nItem Level: 60\nImplicits: 0\nMinions' Strikes have Melee Splash",
+     "mods": [
+      {
+       "id": "GenesisTreeBeltMinionMeleeSplashCrafted",
+       "values": [
+        []
+       ],
+       "lines": [
+        "Minions' Strikes have Melee Splash"
+       ],
+       "roll_fraction": 0.5,
+       "template": [
+        "Minions' Strikes have Melee Splash"
+       ]
+      }
+     ]
+    }
+   ],
+   "supports": [],
+   "targets": [
+    "lightning_damage_can_ignite",
+    "maim_enemy_on_full_armour_break",
+    "melee_attack_hits_grant_your_clone_chayulas_teachings",
+    "melee_totems_can_be_overgrown",
+    "minion_melee_splash",
+    "minions_get_amulet_stats_instead_of_you"
+   ],
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 65
+   }
+  },
+  {
+   "gem_id": "Metadata/Items/Gems/SkillGemPlayerDefaultSpear",
+   "name": "mixed_07",
+   "class": "Huntress",
+   "level": 71,
+   "skill": "Spear Stab",
+   "skill_level": 1,
+   "nodes": [
+    54603,
+    52001,
+    15479,
+    61586
+   ],
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "base": "Hunting Spear",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Hunting Spear\nHunting Spear\nQuality: 0\nItem Level: 60\nImplicits: 0",
+     "mods": []
+    },
+    {
+     "slot": "Gloves",
+     "base": "Torn Gloves",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Torn Gloves\nTorn Gloves\nQuality: 0\nItem Level: 60\nImplicits: 0\n28% increased Damage for each Poison on you up to a maximum of 75%\nPoison you inflict is Reflected to you\nIncreases and reductions to Projectile speed also apply to Projectile Damage",
+     "mods": [
+      {
+       "id": "HandWrapsUniqueMutatedVaalPoisonDurationIfConsumedFrenzyChargeRecently",
+       "values": [
+        [
+         28
+        ],
+        []
+       ],
+       "lines": [
+        "28% increased Damage for each Poison on you up to a maximum of 75%",
+        "Poison you inflict is Reflected to you"
+       ],
+       "roll_fraction": 0.5,
+       "template": [
+        "(20-35)% increased Damage for each Poison on you up to a maximum of 75%",
+        "Poison you inflict is Reflected to you"
+       ]
+      },
+      {
+       "id": "HandWrapsMarksmanInfluenceSurpassingChanceAdditionalProjectiles1",
+       "values": [
+        []
+       ],
+       "lines": [
+        "Increases and reductions to Projectile speed also apply to Projectile Damage"
+       ],
+       "roll_fraction": 0.5,
+       "template": [
+        "Increases and reductions to Projectile speed also apply to Projectile Damage"
+       ]
+      }
+     ]
+    }
+   ],
+   "supports": [],
+   "targets": [
+    "molten_fissures_aftershock_every_4_seconds",
+    "non_persistent_area_fire_skills_are_detonators",
+    "poison_reflected_to_self",
+    "projectile_speed_additive_modifiers_also_apply_to_projectile_damage",
+    "redblade_forge_stack_consumption_creates_forged_mirage",
+    "share_combo_across_weapon_sets_and_weapon_types"
+   ],
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 71
+   }
+  },
+  {
+   "gem_id": null,
+   "name": "mixed_08",
+   "class": "Druid",
+   "level": 77,
+   "skill": "Arc",
+   "skill_level": 1,
+   "nodes": [
+    26563,
+    10371,
+    39887,
+    26959,
+    60634,
+    51820
+   ],
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "base": "Withered Wand",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Withered Wand\nWithered Wand\nQuality: 0\nItem Level: 60\nImplicits: 0",
+     "mods": []
+    }
+   ],
+   "supports": [],
+   "targets": [
+    "skill_has_consumed_bones_buff_for_critical_strike_chance_+%",
+    "skills_maximum_glory_is_double_required_glory",
+    "tame_beast_can_target_unique_beasts",
+    "tempest_of_the_mutewind_projectile_destroyed_tempests_release_snowball_nova",
+    "titan_expanded_main_inventory",
+    "totems_action_speed_cannot_be_modified_below_base"
+   ],
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 77
+   }
+  },
+  {
+   "gem_id": "Metadata/Items/Gems/SkillGemPlayerDefault1HMace",
+   "name": "mixed_09",
+   "class": "Warrior",
+   "level": 83,
+   "skill": "Mace Strike",
+   "skill_level": 1,
+   "nodes": [
+    60955,
+    36776,
+    16498,
+    55208,
+    11230,
+    18684
+   ],
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "base": "Wooden Club",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Wooden Club\nWooden Club\nQuality: 0\nItem Level: 60\nImplicits: 0",
+     "mods": []
+    }
+   ],
+   "supports": [],
+   "targets": [
+    "warcries_cause_molten_fissures_to_aftershock",
+    "your_shades_are_spectral",
+    "keystone_add_mana_to_thresholds_instead_of_energy_shield",
+    "keystone_arcane_archery",
+    "keystone_auto_invocation",
+    "keystone_avatar_of_fire"
+   ],
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 83
+   }
+  },
+  {
+   "gem_id": "Metadata/Items/Gems/SkillGemPlayerDefaultBow",
+   "name": "mixed_10",
+   "class": "Ranger",
+   "level": 89,
+   "skill": "Bow Shot",
+   "skill_level": 1,
+   "nodes": [
+    51749,
+    56605,
+    56349,
+    25520,
+    33979,
+    57513
+   ],
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "base": "Crude Bow",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Crude Bow\nCrude Bow\nQuality: 0\nItem Level: 60\nImplicits: 0",
+     "mods": []
+    }
+   ],
+   "supports": [],
+   "targets": [
+    "keystone_blood_magic",
+    "keystone_bulwark",
+    "keystone_chaos_inoculation",
+    "keystone_charge_cycle",
+    "keystone_conduit",
+    "keystone_eldritch_battery"
+   ],
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 89
+   }
+  },
+  {
+   "gem_id": null,
+   "name": "mixed_11",
+   "class": "Sorceress",
+   "level": 35,
+   "skill": "Fireball",
+   "skill_level": 1,
+   "nodes": [
+    33255,
+    33404,
+    32349,
+    19288,
+    28492,
+    45918
+   ],
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "base": "Withered Wand",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Withered Wand\nWithered Wand\nQuality: 0\nItem Level: 60\nImplicits: 0",
+     "mods": []
+    }
+   ],
+   "supports": [],
+   "targets": [
+    "keystone_emergency_aid",
+    "keystone_eternal_youth",
+    "keystone_giants_blood",
+    "keystone_glancing_blows",
+    "keystone_iron_reflexes",
+    "keystone_mana_shield"
+   ],
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 35
+   }
+  },
+  {
+   "gem_id": null,
+   "name": "mixed_12",
+   "class": "Witch",
+   "level": 41,
+   "skill": "Frostbolt",
+   "skill_level": 1,
+   "nodes": [
+    55048,
+    33420,
+    33369,
+    59451,
+    44017
+   ],
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "base": "Withered Wand",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Withered Wand\nWithered Wand\nQuality: 0\nItem Level: 60\nImplicits: 0",
+     "mods": []
+    }
+   ],
+   "supports": [],
+   "targets": [
+    "keystone_pain_attunement",
+    "keystone_trarthan_rebellion_technique",
+    "keystone_vaal_pact",
+    "keystone_withering_disintegration",
+    "resolute_technique"
+   ],
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 41
+   }
+  }
+ ]
+}

@@ -2,7 +2,7 @@
 
 Rule `typed-hit/4` adds allocated passives, worn gear and supports to the connected typed
 hit. It applies when the damage snapshot is `catalog.typed_damage/3` and `DamageReplay` got
-`passives=(snapshot, digest)` (`catalog.passives/1`, #237) or `gear=(snapshot, digest)`
+`passives=(snapshot, digest)` (`catalog.passives/2`, #237, #259; a third element pins the stat set) or `gear=(snapshot, digest)`
 (`catalog.gear_mods/1`, #238); each is validated with its `load()`. A snapshot that is not
 supplied contributes no modifiers (its nodes or mods are then unknown and refused). With an older damage snapshot the rule stays `typed-hit/1` or `/2` and
 `HitRequest.nodes` or `items` are refused ("nodes and items require typed-hit/4").
@@ -127,17 +127,18 @@ that would go negative) refuses the request.
 ## Audit
 
 ```powershell
-python scripts/check_typed_v4.py --install $game --tools $tools --cost-hash $c --timing-hash $t --profile-hash $p --damage-hash $d --passives-hash $pa --gear-hash $g --conversions-hash $cv [--pob-hits pob_hits.json]
+python scripts/check_typed_v4.py --install $game --tools $tools --cost-hash $c --timing-hash $t --profile-hash $p --damage-hash $d --passives-hash $pa --gear-hash $g --conversions-hash $cv --constants-hash $k [--pob-hits pob_hits.json] [--targets targets.json]
 python -m pytest -q tests/unit/test_typed_hit4.py tests/unit/test_check_typed_v4.py
 ```
 
 1. Regression: every modeled level and part with no nodes and items equals `typed-hit/3`, except
    conversion refusals (counted as `conversion_refused`).
-2. Scenarios from the real snapshots on one attack and one spell: one per modeled stat (lowest
+2. Scenarios (pinned to the old hand-table stat list: `PINNED`, read through a pinned passives index; the recomputation covers only that set; since #259 passive rows come from the client lexicon, see passives.md) from the real snapshots on one attack and one spell: one per modeled stat (lowest
    node id, first item mod at its top roll) plus a combined one, recomputed from stat ids with
    separate tables and exact arithmetic. Hit chance, base crit, crit multiplier, per-type
    before and after, scaled ranges must be equal, and every unmodeled node stat must be in
    `refused`.
+2b. Lexicon scenarios: one per tree stat the lexicon reads and `PINNED` lacks (attack and spell), on the full lexicon. The hit equals the recomputation over the pinned stats of the node and every row and refusal is applied, unapplied (with the reason) or refused. Second output line, own records digest.
 3. `--pob-hits`: JSON list of PoB scenarios (format in the script docstring). Hit chance and
    base crit exact, effective crit within 1e-9, damage per type (non-crit, before
    mitigation) each end within 1/2.
@@ -173,7 +174,7 @@ PoB's final accuracy.
 
 A rerun of these scenarios on a PoB build matching the client would remove the drift rows.
 
-Reviewed inputs: typed/3 `6a14155b...`, passives `a2767393...`, gear `e7b55cc8...`, skill
+Reviewed inputs: typed/3 `6a14155b...`, passives `a2767393...` (since #259 `ae8a3f68...`, schema `/2`), gear `e7b55cc8...`, skill
 conversions `612515dd2d6226cfcc9ec61e160d9b921f1d11a5c6f073ebfe7392c2d5170d81` (7002 level and
 part rows refused). Audit records digest
 `664076cae151f765262f75be76e490f16e855a5fb2c9fd19deff9045863a60d8`: 6725 parts identical to

@@ -3,7 +3,12 @@
 `pob2opt/catalog/passives.py` turns client passive rows into modifier rows that
 gear (#238) and the hit model (#239) can share. It reads `PassiveSkills`
 (`PassiveSkillGraphId`, `Stats` refs, `Stat1Value..Stat7Value`) and `Stats`.
-Values must be exact integers (bool refused). Nothing is wired into `combat/*`.
+Values must be exact integers (bool refused).
+
+Since #259 the rows of a node stat come from the client stat lexicon (see "Rows from the client lexicon" below), not
+from the hand table `_STATS`. The hand table is PoB-derived: gear still reads it, and tests and audits use it as the
+reference set and as the pinned stat list. The sections below that describe `_STATS`, `_DEFENCE_STATS` and
+`_WEAPON_STATS` describe that table.
 
 ## API
 
@@ -11,8 +16,9 @@ Values must be exact integers (bool refused). Nothing is wired into `combat/*`.
   A duplicate graph id or a bad reference is refused.
 * `node_modifiers(index, allocated)`: `{"rows": [...], "refusals": [...]}` for a set of
   graph ids, in id order. An unknown or repeated id raises. A refused stat is
-  reported, not raised, and does not hide the modeled stats of the same node.
-* `classify(stat_id)`: refusal reason, or `""` when modeled.
+  reported, not raised, and does not hide the modeled stats of the same node. The index must come from `load` (it
+  carries the derived stat results); a plain dict raises when a node has stats.
+* `classify(stat_id)`: refusal reason of the hand table (gear), or `""` when modeled.
 * `pob_row(mod, flag_bits)`: translate one PoB mod to the row shape, or raise
   `ValueError` with the refusal reason.
 
@@ -96,11 +102,15 @@ or `unmodeled modifier <name>`.
 ## Snapshot
 
 `python -m pob2opt.catalog.passives --install $game --tools $tools` prints the
-build and the content hash of a `catalog.passives/1` snapshot (`schema`,
-`sources` as in `catalog.typed_damage`, `nodes` sorted by graph id).
-`load(snapshot, digest)` returns `{graph_id: node}`. It refuses a wrong schema or hash
-with `invalid or stale passives snapshot`, and malformed or duplicate entries (node
-object, int graph id, `[str, int]` stats) with `ValueError`.
+build and the content hash of a `catalog.passives/2` snapshot (`schema`,
+`sources` as in `catalog.typed_damage`, `nodes` sorted by graph id, `stat_text`). `stat_text` holds, for every stat on a
+node, its `Stats` row fields (`Id`, `IsLocal`, `IsWeaponLocal`, `Semantic`; null when the stat is not in the table) and its
+parsed English description entry (null when it has none), from a second reader pass (`--stats`).
+`load(snapshot, digest, only=None)` returns a `PassiveIndex`: `{graph_id: node}` plus `.derived`, the `client_stats.derive`
+result of every stat (computed at load with the vocabulary in `fixtures/stat_lexicon.json`). It refuses a wrong schema or
+hash with `invalid or stale passives snapshot`, and malformed or duplicate entries (node object, int graph id, `[str, int]`
+stats, `stat_text` items) with `ValueError`. `only` (a set of stat ids) pins the stat set: every other stat is refused as
+`not in the pinned stat set`. Audits use it to reproduce an older stat list.
 
 ## Parity check
 
@@ -149,4 +159,166 @@ the same client stat ids. The audit runs with `--allow-uncompared` for them.
 ## Client-derived stats (#246)
 
 `catalog/client_stats.py` derives templates from the client's Stats table and stat descriptions. It is measured against these
-hand tables and PoB but not yet wired into `node_modifiers`. See `ascendancy.md`.
+hand tables and PoB. Since #259 passive rows come from it (see "Rows from the client lexicon" below); gear and supports still use the hand tables. See `ascendancy.md`.
+
+
+## Rows from the client lexicon (#259)
+
+Rule: engine data and rules come from the game client; PoB is a development reference and a test oracle only.
+
+A node stat gives the rows of `client_stats.derive` (docs/specs/ascendancy.md): the stat's `Stats` row and the English text of
+its description, read with the engine's vocabulary. Row shape as above plus `requires` (the game's condition words), and
+`scale` (the display factor of the text's handlers, when not 1) or `unapplied` (`open subject`, `no consumer for <name>`)
+when set. A stat the lexicon cannot read is a refusal with the lexicon's reason (`no description text`, `text is not a
+sentence shape the grammar reads`, ...). The engine's tags are what the game text says: the lexicon rows carry no `Hit`
+tag (PoB adds `Hit` to weapon-class and some hit-scoped rows; the text does not).
+
+Which rows apply is decided by the consumers, not by the table:
+
+* Hit (`combat.modifiers.bucket`): a row with `requires`, `unapplied`, a `weapon_class` or a `scale` stays unapplied with
+  that reason; so does a kind other than INC, MORE or BASE (FLAG, EXTRA, CHANCE, ...) and a name the hit does not read.
+  Only unconditional named rows (no condition, no weapon class, no scale) are applied. Defence names on a node are
+  unapplied (`modifier name not used by the hit`) where the old hit scope refused them.
+* Defences (`combat.defences.defences`): `requires`, `weapon_class`, `scale` and `unapplied` rows are ignored (listed);
+  an unconditional MORE row of a defence name is refused as `<name> MORE not summed`, as before.
+* Scope: `collect(..., scope)` and `node_modifiers` no longer take a scope for passives (the rows are the same in both).
+  Gear keeps its scopes.
+
+Rows with `requires`, FLAG rows and open-subject names are therefore listed and unapplied. A scaled row is unapplied
+because the consumers do not convert units: the one such row on the tree is
+`attack_additional_critical_strike_chance_permyriad` (CritChance BASE, scale 1/100).
+
+### The hand table as a reference
+
+A unit test (`test_lexicon_rows_equal_the_hand_rows`, with the wording fixture `tests/hand_stat_text.json`: the
+`Stats` row fields and parsed description entries of the 97 hand-table stats, from build 27491293) asserts that the lexicon
+rows equal the hand rows for every hand-table stat. The one permitted difference is PoB's `Hit` tag (27 stats: weapon-class and
+attack-speed rows). `check_client_stats.py` repeats the comparison on the real client (66 exact, 27 `Hit` only, 0 other) and
+`check_passives.py` compares the lexicon rows with PoB's parse on the tree with the same single allowance (`Hit` is dropped
+from PoB's side only when the client row lacks it): 1347 comparable nodes, 1569 rows (hit 1028, defence 415, weapon-class
+126), 0 mismatched; 26 ascendancy scenarios, 0 problems. Any other difference blocks the switch.
+
+The hit-table stat list `PINNED` of `check_typed_v4.py` (its own independent tables) equals `passives._STATS` (test). The
+hand table stays in `passives.py` because gear reads it; it moves out when gear moves to the lexicon.
+
+### What the switch changes
+
+Unconditional named rows on the tree that the hand table did not have (`check_passives.py`): 39 rows of 19 stats. None reaches
+the hit: 33 carry a weapon class (`claw_damage_+%`, `mace_damage_+%`, `physical_bow_damage_+%`, ...) and stay unapplied; 1 is
+scaled (`attack_additional_critical_strike_chance_permyriad`); 5 are MORE rows of defence names
+(`oracle_maximum_life_+%_final`, `oracle_maximum_mana_+%_final`, `titan_maximum_life_+%_final`,
+`master_of_elements_evasion_rating_+%_final`, `witchhunter_armour_evasion_+%_final`) and are refused as not summed. So 0 rows
+enter the hit scope and 0 enter the defence totals; 0 applied rows changed value.
+
+### Audits and digests
+
+`catalog.passives/2` has a new snapshot hash, `ae8a3f68bbc3e1efcede19f0215a233798367e9ac3d369afcfb6c03df3746e3a` (build 27491293).
+The nodes, and so the `check_passives.py` records digest, are unchanged:
+`58ce0ea1526ea383b02a4118de27dc0ab66fc82286f1418d5471a2fe94680245`.
+
+* The typed-hit/4 and /5 scenario audits are pinned to the old hand-table stat list (`check_typed_v4.PINNED`) through a pinned
+  passives index. Their records digests reproduce: typed-hit/4
+  `664076cae151f765262f75be76e490f16e855a5fb2c9fd19deff9045863a60d8`, typed-hit/5
+  `a12ee642954391e3d1932de870c99282c693598003c0b365123397f7faecfba1`. `expect()` recomputes only the pinned stat set; the PoB
+  scenario sets (run on the full lexicon) carry the new rows.
+* New group (`check_typed_v4.py`, "lexicon scenarios"): one scenario per tree stat the lexicon reads and `PINNED` lacks, on an
+  attack and a spell (3294 scenarios, 1647 stats). The engine's hit must equal the recomputation over the pinned stats of the
+  node, and every row and refusal of the node must be applied, unapplied (with the reason) or refused. Records digest
+  `4bfd2fc749c7a2c7ed3a28d2e1e3c6bcbd23d45e53a8e623bd1f243680d709a2` (88 applied rows, all of pinned stats on the same nodes;
+  4952 unapplied; 378 refused).
+* `check_defences.py` runs on the full lexicon: 48 of 48 (records `462c994a1447808c76e77ae7f50f16a69c3a829fce3c3932de17ed534532e8e2`)
+  and 39 of 39 (`d6f2bea7a405eaa4e23c000016e8ac276935a2cd0dbbc8c7435e29a50597fda1`) reproduce.
+* typed-hit/4 over the 39 PoB hit scenarios: 21 exact, 16 allowed (same causes), 2 skipped; /5: 23 exact, 14 allowed, 2 skipped.
+
+### PoB scenario set for lexicon stats
+
+`docs/evidence/P07/lexicon-2e216b1/` (PoB 0.26.0, 31 scenarios, 195 targeted stats; README there has the commands and the cause of each allowed
+scenario). `check_defences.py`: 26 ok, 5 mismatch (all five are rows listed as ignored or refused: MORE rows not summed, keystone and doubling
+FLAG rows). `check_typed_v5.py --pob-hits`: 10 ok, 8 mismatch, 7 refused, 6 unmapped. Two mismatches (a dagger and a bow scenario) are the
+weapon-class rows left unapplied: with them applied both equal PoB. The others are gear refusals, passive gain-as and keystone FLAG rows.
+`--targets targets.json` prints per targeted stat whether its rows were applied, unapplied (with the reason) or refused. In the hit, 0
+of the 195 are applied (154 unapplied, 22 refused, 19 not run); in the defences, 28 are applied (existing defence stats), 148 unapplied and 19 refused.
+
+### Gear and supports (measured, not switched)
+
+`check_client_stats.py` (build 27491293): gear keeps the hand table and its local tables. Of the 97 hand-table stats, 58 are on
+item mods: the lexicon reproduces 57 exactly and 1 differs only by the `Hit` tag. The 25 stats of the local tables (weapon and
+armour local blocks) are refused by the lexicon as item-local. The v2 support table (`hit_supports._STATS`, 26 stats): the
+lexicon reproduces 2 exactly; 23 have no description text (support text is not in the three description files read) and 1
+has a negative variant without a negate handler.
+
+### Open subjects for the next vocabulary round
+
+Subjects the vocabulary lacks (rows named `text:<subject>`, unapplied), the top 30 by node count on the tree and by mod count
+on items (`check_client_stats.py --open-subjects 30`; the stats column is the number of stat ids with that subject; a
+`kind:` prefix is a sentence shape other than increased, more or "+X to"):
+
+Tree, by nodes:
+
+```
+    583 nodes    1 stats  any_attribute
+    117 nodes    6 stats  stun_buildup
+     90 nodes    2 stats  freeze_buildup
+     83 nodes    2 stats  block_chance
+     80 nodes    1 stats  fishing_range
+     53 nodes    1 stats  chance:to_birth_an_additional_item
+     50 nodes    4 stats  percent:armour_also_applies_to_elemental_damage
+     49 nodes    2 stats  slowing_potency_of_debuffs_on_you
+     48 nodes    1 stats  chance_to_shock
+     47 nodes    1 stats  flammability_magnitude
+     46 nodes    1 stats  fishing_line_strength
+     44 nodes    7 stats  effect
+     43 nodes    4 stats  chance_to_inflict_ailments
+     41 nodes    1 stats  elemental_ailment_threshold
+     40 nodes    2 stats  magnitude_of_poison_you_inflict
+     35 nodes    4 stats  amount_of_life_leeched
+     35 nodes    1 stats  presence_area_of_effect
+     28 nodes    1 stats  knockback_distance
+     28 nodes    1 stats  mana_recovery_from_flasks
+     27 nodes    1 stats  life_recovery_from_flasks
+     27 nodes    1 stats  magnitude_of_jagged_ground_you_create
+     25 nodes    2 stats  poison_duration
+     24 nodes    2 stats  movement_speed_penalty_from_using_skills
+     24 nodes    1 stats  totem_damage
+     23 nodes    1 stats  chance_to_contain_strongboxes
+     23 nodes    2 stats  percent:damage_is_taken_from_mana_before_life
+     23 nodes    1 stats  recover:maximum_energy_shield_to_your_stun_threshold
+     22 nodes    2 stats  magnitude_of_ailments_you_inflict
+     22 nodes    3 stats  recover:rage_on_melee_hit
+     22 nodes    1 stats  warcry_cooldown_recovery_rate
+```
+
+Items (item-domain mods), by mods:
+
+```
+     80 mods    1 stats  global_evasion_rating_and_energy_shield
+     58 mods    1 stats  light_radius
+     49 mods    3 stats  rarity_of_items_found
+     39 mods   19 stats  recover:maximum_life
+     38 mods    1 stats  percent:damage_taken_recouped_as_life_mana_and_energy_shield
+     31 mods    1 stats  level_of_all_spell_skills
+     30 mods    3 stats  recover:damage_as_extra_fire_damage
+     28 mods    1 stats  level_of_all_cold_spell_skills
+     27 mods    7 stats  damage_taken
+     27 mods    1 stats  level_of_all_fire_spell_skills
+     27 mods    1 stats  level_of_all_physical_spell_skills
+     27 mods    3 stats  recover:damage_as_extra_cold_damage
+     26 mods    1 stats  level_of_all_chaos_spell_skills
+     26 mods    1 stats  level_of_all_lightning_spell_skills
+     26 mods    3 stats  recover:damage_as_extra_lightning_damage
+     25 mods    3 stats  chance:to_fire_an_additional_projectile
+     25 mods    2 stats  recover:damage_as_extra_chaos_damage
+     24 mods    8 stats  attack_and_cast_speed
+     23 mods    1 stats  flask_life_recovery_rate
+     21 mods    1 stats  level_of_all_minion_skills
+     20 mods    3 stats  energy_shield_recharge_rate
+     20 mods    1 stats  level_of_all_melee_skills
+     18 mods    2 stats  curse_magnitudes
+     18 mods    1 stats  presence_area_of_effect
+     17 mods   15 stats  recover:life
+     16 mods    1 stats  level_of_all_projectile_skills
+     16 mods    4 stats  mana_reservation_efficiency_of_skills
+     16 mods    2 stats  percent:damage_is_taken_from_mana_before_life
+     15 mods    6 stats  block_chance
+     15 mods    1 stats  flask_mana_recovery_rate
+```

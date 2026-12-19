@@ -61,4 +61,4 @@ No client value differs from the PoB value for any replaced constant.
   supplies its own copy and the two must be equal.
 * Audits: `check_typed_replay`, `check_stat_sets`, `check_typed_v3`, `check_typed_v4`, `check_typed_v5` and
   `check_incoming` take `--constants-hash`; `check_incoming` and `check_defences` need `--install` and `--tools`
-  for it. `check_defences` with excerpts takes `--constants-snapshot` and `--constants-hash` instead.
+  for it. `check_defences` with excerpts takes `--constants-snapshot` and `--constants-hash` instead (`python -m pob2opt.catalog.client_constants --install $game --tools $tools --out constants.json` writes the snapshot).

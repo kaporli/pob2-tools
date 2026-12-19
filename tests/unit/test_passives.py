@@ -4,10 +4,12 @@ from pathlib import Path
 
 import pytest
 
+from pob2opt.catalog import passives
 from pob2opt.catalog.passives import SCHEMA, classify, load, node_modifiers, pob_row, project_passives
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
 import check_passives  # noqa: E402
+import hand_stat_text  # noqa: E402
 from pob2opt.domain.identity import content_hash  # noqa: E402
 
 FLAGS = {"ModFlag": {"Attack": 1, "Spell": 2, "Hit": 4, "Cast": 16, "Melee": 256, "Area": 512,
@@ -26,8 +28,12 @@ def _tables(nodes):
     return {"Stats": [{"Id": s} for s in ids], "PassiveSkills": rows}
 
 
+def _index(nodes, extra=None):
+    return hand_stat_text.index(project_passives(_tables(nodes)), extra=extra)
+
+
 def _rows(stat, value=10):
-    return node_modifiers(project_passives(_tables([(1, [(stat, value)])])), [1])["rows"]
+    return node_modifiers(_index([(1, [(stat, value)])]), [1])["rows"]
 
 
 @pytest.mark.parametrize("stat,name,types,tags", [
@@ -47,7 +53,7 @@ def _rows(stat, value=10):
 def test_inc_stats(stat, name, types, tags):
     assert _rows(stat) == [{"source": "passive:1", "stat": stat, "name": name, "kind": "INC",
                             "value": 10, "damage_types": types, "tags_required": tags,
-                            "keywords_required": ()}]
+                            "keywords_required": (), "requires": ()}]
 
 
 @pytest.mark.parametrize("stat,name,kind", [
@@ -64,9 +70,8 @@ def test_inc_stats(stat, name, types, tags):
 ])
 def test_defence_stats(stat, name, kind):
     assert _rows(stat) == [{"source": "passive:1", "stat": stat, "name": name, "kind": kind, "value": 10,
-                            "damage_types": None, "tags_required": (), "keywords_required": ()}]
-    assert classify(stat) == "" and classify(stat, "hit") != ""
-    assert node_modifiers(project_passives(_tables([(1, [(stat, 10)])])), [1], scope="hit")["rows"] == []
+                            "damage_types": None, "tags_required": (), "keywords_required": (), "requires": ()}]
+    assert classify(stat) == "" and classify(stat, "hit") != ""  # the gear table
 
 
 def test_multi_row_defence_stats():
@@ -75,7 +80,7 @@ def test_multi_row_defence_stats():
     assert [r["name"] for r in _rows("fire_and_chaos_damage_resistance_%")] == ["FireResist", "ChaosResist"]
 
 
-def test_conditional_and_unverified_defence_stats_stay_refused():
+def test_conditional_and_unverified_defence_stats_stay_refused_in_the_gear_table():
     for stat in ("life_regeneration_rate_per_minute_%", "additional_block_%", "armour_if_you_have_blocked_recently",
                  "base_deflection_rating_%_of_evasion_rating", "base_additional_physical_damage_reduction_%",
                  "fire_and_cold_damage_resistance_%", "additional_maximum_all_resistances_%", "resist_all_%"):
@@ -83,17 +88,14 @@ def test_conditional_and_unverified_defence_stats_stay_refused():
 
 
 def test_weapon_class_rows_carry_the_requirement():
+    # The game text does not say "Hit": the lexicon rows leave PoB's Hit tag out.
     row = _rows("bow_damage_+%")[0]
-    assert (row["name"], row["kind"], row["tags_required"], row["weapon_class"]) == (
-        "Damage", "INC", ("Hit",), ("Bow",))
+    assert (row["name"], row["kind"], row["tags_required"], row["weapon_class"]) == ("Damage", "INC", (), ("Bow",))
     row = _rows("bow_attack_speed_+%")[0]
-    assert (row["name"], row["tags_required"], row["weapon_class"]) == ("Speed", ("Attack", "Hit"), ("Bow",))
+    assert (row["name"], row["tags_required"], row["weapon_class"]) == ("Speed", ("Attack",), ("Bow",))
     assert _rows("damage_+%_with_one_handed_melee_weapons")[0]["weapon_class"] == ("Weapon1H", "WeaponMelee")
     assert "weapon_class" not in _rows("damage_+%")[0]
-    assert classify("bow_damage_+%") == "" and classify("bow_damage_+%", "hit") == "weapon specific"
-    assert node_modifiers(project_passives(_tables([(1, [("bow_damage_+%", 10)])])), [1], scope="hit") == {
-        "rows": [], "refusals": [{"source": "passive:1", "stat": "bow_damage_+%", "value": 10,
-                                  "reason": "weapon specific"}]}
+    assert classify("bow_damage_+%") == "" and classify("bow_damage_+%", "hit") == "weapon specific"  # the gear table
 
 
 def test_tables_do_not_overlap():
@@ -124,21 +126,36 @@ def test_negative_value_kept():
 
 
 def test_refusals_report_reason_and_keep_modeled_stats():
-    index = project_passives(_tables([(7, [("damage_+%", 5), ("damage_+%_while_synthetic_state", 9),
-                                           ("display_passive_attribute_text", 2),
-                                           ("some_new_stat", 1)])]))
+    index = _index([(7, [("damage_+%", 5), ("damage_+%_while_synthetic_state", 9),
+                         ("display_passive_attribute_text", 2), ("some_new_stat", 1)])],
+                   extra={"damage_+%_while_synthetic_state": hand_stat_text.entry(
+                       "damage_+%_while_synthetic_state", "{0}% increased Damage while on [LowLife|Low Life]")})
     out = node_modifiers(index, [7])
-    assert [r["stat"] for r in out["rows"]] == ["damage_+%"]
+    assert [(r["stat"], r["requires"]) for r in out["rows"]] == [
+        ("damage_+%", ()), ("damage_+%_while_synthetic_state", ("while on Low Life",))]
     assert [(r["stat"], r["reason"]) for r in out["refusals"]] == [
-        ("damage_+%_while_synthetic_state", "condition or enemy state"),
-        ("display_passive_attribute_text", "display only"),
-        ("some_new_stat", "unmodeled stat")]
-    assert classify("damage_+%") == ""
+        ("display_passive_attribute_text", "stat not in the Stats table"),
+        ("some_new_stat", "stat not in the Stats table")]
+
+
+def test_rows_need_the_client_stat_text():
+    with pytest.raises(ValueError, match="no client stat text"):
+        node_modifiers(project_passives(_tables([(1, [("damage_+%", 5)])])), [1])
+    index = _index([(1, [("damage_+%", 5)])])
+    del index.derived["damage_+%"]
+    assert node_modifiers(index, [1])["refusals"][0]["reason"] == passives.NO_STAT_TEXT
+
+
+def test_pinned_stat_set_refuses_the_others():
+    index = hand_stat_text.index(project_passives(_tables([(1, [("damage_+%", 5), ("bow_damage_+%", 6)])])),
+                                 only={"damage_+%"})
+    out = node_modifiers(index, [1])
+    assert [r["stat"] for r in out["rows"]] == ["damage_+%"]
+    assert out["refusals"] == [{"source": "passive:1", "stat": "bow_damage_+%", "value": 6, "reason": passives.PINNED}]
 
 
 def test_allocated_set_aggregates_and_refuses_unknown():
-    index = project_passives(_tables([(1, [("damage_+%", 5)]), (2, [("damage_+%", 7)]),
-                                      (3, [("base_strength", 5)])]))
+    index = _index([(1, [("damage_+%", 5)]), (2, [("damage_+%", 7)]), (3, [("base_strength", 5)])])
     rows = node_modifiers(index, [3, 1, 2])["rows"]
     assert [(r["source"], r["value"]) for r in rows] == [("passive:1", 5), ("passive:2", 7), ("passive:3", 5)]
     assert node_modifiers(index, [])["rows"] == []
@@ -207,8 +224,8 @@ def test_tag_refusals(tag, reason):
 
 
 def test_compare_classifies_drift_and_shape():
-    index = project_passives(_tables([(1, [("damage_+%", 10)]), (2, [("damage_+%", 10)]),
-                                      (3, [("spell_damage_+%", 10)]), (4, [("damage_+%", 10)])]))
+    index = _index([(1, [("damage_+%", 10)]), (2, [("damage_+%", 10)]),
+                    (3, [("spell_damage_+%", 10)]), (4, [("damage_+%", 10)])])
     pob = {"nodes": [
         {"id": 1, "name": "Node 1", "mods": [_mod()]},
         {"id": 2, "name": "Node 2", "mods": [_mod(value=7)]},
@@ -224,9 +241,8 @@ def test_compare_classifies_drift_and_shape():
 
 
 def test_compare_flag_vs_keyword_and_extras():
-    index = project_passives(_tables([(1, [("elemental_damage_with_attack_skills_+%", 10)]),
-                                      (2, [("skill_speed_+%", 5)]),
-                                      (3, [("damage_+%", 4), ("some_new_stat", 9)])]))
+    index = _index([(1, [("elemental_damage_with_attack_skills_+%", 10)]), (2, [("skill_speed_+%", 5)]),
+                    (3, [("damage_+%", 4), ("some_new_stat", 9)])])
     pob = {"nodes": [
         {"id": 1, "name": "Node 1", "mods": [_mod("ElementalDamage", flags=1)]},
         {"id": 2, "name": "Node 2", "mods": [_mod("Speed", value=5), _mod("WarcrySpeed", value=5),
@@ -237,7 +253,7 @@ def test_compare_flag_vs_keyword_and_extras():
     assert verified == {("skill_speed_+%", "Speed"), ("damage_+%", "Damage")}
     assert sorted((n, ok) for _, _, n, ok in extras) == [
         ("ElementalDamage", False), ("Mystery", False), ("WarcrySpeed", True)]
-    assert ("elemental_damage_with_attack_skills_+%", "ElementalDamage") in check_passives.uncompared(verified)
+    assert ("elemental_damage_with_attack_skills_+%", "ElementalDamage") in check_passives.uncompared(index, verified)
 
 
 EXCERPT = Path(__file__).resolve().parents[3] / "passive-excerpt" / "passives.json"
@@ -251,12 +267,17 @@ def test_excerpt_projects():
 
 def test_load_checks_schema_and_digest():
     index = project_passives(_tables([(2, [("damage_+%", 5)]), (1, [("base_strength", 5)])]))
-    snap = {"schema": SCHEMA, "sources": {"steam_build": 1}, "nodes": [index[g] for g in sorted(index)]}
+    snap = {"schema": SCHEMA, "sources": {"steam_build": 1}, "nodes": [index[g] for g in sorted(index)],
+            "stat_text": hand_stat_text.stat_text(["damage_+%", "base_strength"])}
     digest = content_hash(snap)
-    assert load(snap, digest) == index
+    loaded = load(snap, digest)
+    assert loaded == index and sorted(loaded.derived) == ["base_strength", "damage_+%"]
+    assert [r["name"] for r in node_modifiers(loaded, [1, 2])["rows"]] == ["Str", "Damage"]
+    assert sorted(load(snap, digest, only={"damage_+%"}).derived["base_strength"]["reason"]) == sorted(passives.PINNED)
     stale = json.loads(json.dumps(snap))
     stale["nodes"][0]["stats"][0][1] = 6
     for bad, d in ((stale, digest), ({**snap, "schema": "catalog.passives/0"}, digest),
+                   ({k: v for k, v in snap.items() if k != "stat_text"}, digest),
                    (snap, "0" * 64), ([], digest)):
         with pytest.raises(ValueError, match="invalid or stale passives snapshot"):
             load(bad, d)
@@ -267,9 +288,45 @@ def test_load_validates_entries():
     for node in ({"graph_id": True}, {**good, "graph_id": "1"}, {**good, "stats": [["x"]]},
                  {**good, "stats": [["x", 1.5]]}, {**good, "stats": [[1, 1]]}, {**good, "id": None},
                  {k: v for k, v in good.items() if k != "stats"}, 5):
-        snap = {"schema": SCHEMA, "nodes": [node]}
+        snap = {"schema": SCHEMA, "nodes": [node], "stat_text": {}}
         with pytest.raises(ValueError):
             load(snap, content_hash(snap))
-    snap = {"schema": SCHEMA, "nodes": [good, dict(good)]}
+    snap = {"schema": SCHEMA, "nodes": [good, dict(good)], "stat_text": {}}
     with pytest.raises(ValueError, match="duplicate"):
         load(snap, content_hash(snap))
+
+
+def test_malformed_stat_text_is_refused():
+    snap = {"schema": SCHEMA, "nodes": [], "stat_text": {"damage_+%": {"row": None}}}
+    with pytest.raises(ValueError, match="malformed"):
+        load(snap, content_hash(snap))
+
+
+def _strip_hit(row):
+    return {**passives.comparable(row), "tags_required": tuple(t for t in row["tags_required"] if t != "Hit")}
+
+
+def test_lexicon_rows_equal_the_hand_rows():
+    """Every hand-table stat: the client lexicon gives the hand rows. The one difference allowed is PoB's `Hit` tag
+    (on weapon-class and attack speed rows): the game text does not carry it."""
+    from pob2opt.catalog import client_stats
+    assert len(passives.all_templates()) == 97
+    differs, hit_only = [], 0
+    for stat in sorted(passives.all_templates()):
+        item = hand_stat_text.HAND_TEXT[stat]
+        got = client_stats.rows(stat, 7, "x", client_stats.derive(stat, item["row"], item["entry"]))
+        mine = passives.make_rows(stat, 7, "x")
+        if sorted(map(repr, map(passives.comparable, got))) == sorted(map(repr, map(passives.comparable, mine))):
+            continue
+        if sorted(map(repr, map(_strip_hit, got))) == sorted(map(repr, map(_strip_hit, mine))) and all(
+                "Hit" in m["tags_required"] for m in mine) and not any("Hit" in g["tags_required"] for g in got):
+            hit_only += 1
+        else:
+            differs.append(stat)
+    assert differs == []
+    assert hit_only == 27
+
+
+def test_hit_table_is_the_typed_v4_stat_list():
+    import check_typed_v4 as v4
+    assert set(passives._STATS) == set(v4.DAMAGE) | set(v4.OTHER) | set(v4.ATTRIBUTES)

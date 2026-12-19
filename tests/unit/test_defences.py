@@ -14,6 +14,7 @@ from pob2opt.domain.identity import content_hash
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
 import check_defences  # noqa: E402
 import client_constants_fixture as cc  # noqa: E402
+import hand_stat_text  # noqa: E402
 
 # name, integer id, Str, Dex, Int (bases 16 and 30 as in the client).
 CLASSES = (("Witch", 1, 7, 7, 15), ("Ranger", 2, 7, 15, 7), ("Duelist", 3, 11, 11, 7), ("Warrior", 6, 15, 7, 7))
@@ -54,7 +55,7 @@ NODES = {
     23: [("synthetic_unmodeled_deflection_rating", 10), ("base_maximum_life", 5)],
     24: [("synthetic_unmodeled_block_%", 3)], 25: [("base_lightning_damage_resistance_%", 80)],
 }
-PASSIVES = passives.project_passives(passive_tables(sorted(NODES.items())))
+PASSIVES = hand_stat_text.index(passives.project_passives(passive_tables(sorted(NODES.items()))))
 MODS = {"Life1": [("base_maximum_life", (10, 20))], "Fire1": [("base_fire_damage_resistance_%", (10, 40))],
         "Dmg1": [("physical_damage_+%", (1, 9)), ("base_maximum_mana", (1, 9))],
         "Junk1": [("base_maximum_life", (1, 9)), ("some_new_stat", (1, 2))],
@@ -140,9 +141,9 @@ def test_resistance_total_max_and_capped():
 
 
 def test_cap_90_floor_200_and_overcap():
-    index_ = {**PASSIVES, 90: {"graph_id": 90, "id": "n90", "name": "N", "stats": [
+    index_ = hand_stat_text.index({**PASSIVES, 90: {"graph_id": 90, "id": "n90", "name": "N", "stats": [
         ["base_maximum_fire_damage_resistance_%", 30], ["base_fire_damage_resistance_%", 150]]},
-        91: {"graph_id": 91, "id": "n91", "name": "N", "stats": [["base_chaos_damage_resistance_%", -400]]}}
+        91: {"graph_id": 91, "id": "n91", "name": "N", "stats": [["base_chaos_damage_resistance_%", -400]]}})
     got = defences(index(), "Witch", 50, (90, 91), (), index_, GEAR)
     assert got["resistances"]["Fire"] == {"total": 100, "max": 90, "capped": 90, "overcap": 10}
     assert got["resistances"]["Chaos"] == {"total": -400, "max": 75, "capped": -200, "overcap": 0}
@@ -183,13 +184,16 @@ def test_inputs_are_validated():
         run(items=(wear("Ring 1", "R", ("Loc1", [2])),))
 
 
-def test_attribute_conditions_and_hit_scope_are_untouched():
+def test_passive_rows_are_the_lexicons_in_both_scopes():
+    """Every readable passive stat is a row in either scope; the consumers decide. A weapon-class row carries its
+    class (the lexicon leaves out PoB's Hit tag), and gear in scope "hit" still refuses defence stats."""
     rows = modifiers.collect(PASSIVES, GEAR, WEAPONS, (1, 22, 24), (wear("Ring 1", "R", ("Life1", [12])),))
-    assert [(r["source"], r["name"]) for r in rows.rows] == [("passive:22", "Damage")]
-    assert [(s, st, r) for s, st, r in rows.refused if st in ("base_maximum_life", "bow_damage_+%")] == [
-        ("passive:1", "base_maximum_life", "defence, resource or recovery"),
-        ("passive:22", "bow_damage_+%", "weapon specific"),
-        ("item:Ring 1:Life1", "base_maximum_life", "defence, resource or recovery")]
+    assert [(r["source"], r["name"]) for r in rows.rows] == [
+        ("passive:1", "Life"), ("passive:22", "Damage"), ("passive:22", "Damage")]
+    assert [r.get("weapon_class") for r in rows.rows if r["source"] == "passive:22"] == [("Bow",), None]
+    assert [(s, st, r) for s, st, r in rows.refused if st in ("synthetic_unmodeled_block_%",)] == [
+        ("passive:24", "synthetic_unmodeled_block_%", "stat not in the Stats table")]
+    assert ("item:Ring 1:Life1", "base_maximum_life", "defence, resource or recovery") in rows.refused
     both = modifiers.collect(PASSIVES, GEAR, WEAPONS, (22,), (), scope="all")
     assert [(r["name"], r["weapon_class"]) for r in both.rows if r["name"] == "Damage" and "weapon_class" in r] == [
         ("Damage", ("Bow",))]
@@ -198,16 +202,16 @@ def test_attribute_conditions_and_hit_scope_are_untouched():
 RUNS = Path(__file__).resolve().parents[3]
 EXCERPTS = (RUNS / "passive-excerpt" / "passives.json", RUNS / "gear-excerpt" / "mods.json",
             RUNS / "base-excerpt" / "class_stats.json", RUNS / "defence-excerpt" / "pob_def_raw.json",
-            RUNS / "defence-excerpt" / "scenarios_in.json")
+            RUNS / "defence-excerpt" / "scenarios_in.json", RUNS / "lexicon-excerpt" / "client_stats_snapshot.json")
 
 
 @pytest.mark.skipif(not all(p.is_file() for p in EXCERPTS), reason="defence excerpts not present")
 def test_audit_against_pob_excerpts(capsys, tmp_path):
-    pas_path, mods_path, stats_path, pob_path, scn_path = EXCERPTS
+    pas_path, mods_path, stats_path, pob_path, scn_path, text_path = EXCERPTS
     constants = tmp_path / "constants.json"
     constants.write_text(json.dumps(cc.SNAPSHOT), encoding="utf-8")
     check_defences.main(["--constants-snapshot", str(constants), "--constants-hash", cc.HASH,
-                         "--passives-excerpt", str(pas_path), "--gear-excerpt", str(mods_path),
+                         "--passives-excerpt", str(pas_path), "--client-stats", str(text_path), "--gear-excerpt", str(mods_path),
                          "--class-stats", str(stats_path), "--pob-defences", str(pob_path),
                          "--scenarios", str(scn_path)])
     out = capsys.readouterr().out

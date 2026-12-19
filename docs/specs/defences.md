@@ -48,9 +48,9 @@ chance, EHP, maximum hit and `PhysicalDamageReduction` are not computed.
 
 ## Audit
 
-`python scripts/check_defences.py --install $game --tools $tools --class-base-hash H --passives-hash H --gear-hash H
---class-stats class_stats.json --pob-defences pob_def_raw.json --scenarios scenarios_in.json [--allow a,b]`.
-Offline: `--passives-excerpt passives.json --gear-excerpt mods.json` instead of the client (class rows are then
+`python scripts/check_defences.py --install $game --tools $tools --class-base-hash H --passives-hash H --gear-hash H --armour-hash H --constants-hash H
+--class-stats class_stats.json --pob-defences pob_def_raw.json --scenarios scenarios_in.json [--allow a,b] [--targets targets.json]`. Passive rows are the client lexicon's (passives.md); `--targets` reports per-stat coverage for the lexicon set.
+Offline: `--passives-excerpt passives.json --client-stats client_stats.json --constants-snapshot constants.json --constants-hash H --gear-excerpt mods.json` instead of the client (class rows are then
 stand-ins built from the naked PoB rows). Checks the 50 naked rows and the 39 scenarios of `runs/defence-excerpt`
 (fields in the script docstring), exactly; a failure prints the applied, ignored, refused and partial sources.
 Weapons are placeholders (no defence depends on the base). Offline result: 50 naked rows and 39 of 39 scenarios equal.
