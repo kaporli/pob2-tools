@@ -15,7 +15,7 @@ exact integers (bool refused). Nothing is wired into `combat/*`.
   `weapons` is the `project_weapons` list; a base is a weapon when its `base_id` is listed
   and its slot is `Weapon 1` or `Weapon 2`.
 * `classify(stat_id)`: refusal reason, or `""` when modeled (global or local).
-* `pob_row(mod, flag_bits)`, `pob_local(block)`: PoB-side translation for parity checks.
+* `pob_local(block)`: PoB-side translation for parity checks. The PoB mod translation `pob_row` moved to `scripts/pob_oracle.py` as `pob_gear_mod_row` (#259, #267).
 
 Slots: `Weapon 1, Weapon 2, Helmet, Body Armour, Gloves, Boots, Amulet, Ring 1, Ring 2, Belt`.
 
@@ -28,7 +28,7 @@ or a shield in `Weapon 2`). Unmodeled stats are returned as refusals.
 
 `{source, stat, name, kind, value, damage_types, tags_required, keywords_required}`.
 `source` is `item:<slot>:<mod_id>`. The stat table is the passives `_STATS`, unchanged.
-Templates and `pob_row` (ModFlag to `tags_required`, KeywordFlag to `keywords_required`)
+Templates (ModFlag to `tags_required`, KeywordFlag to `keywords_required`)
 are the passives ones, reused as is.
 
 ## Local weapon block

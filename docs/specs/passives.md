@@ -19,8 +19,10 @@ reference set and as the pinned stat list. The sections below that describe `_ST
   reported, not raised, and does not hide the modeled stats of the same node. The index must come from `load` (it
   carries the derived stat results); a plain dict raises when a node has stats.
 * `classify(stat_id)`: refusal reason of the hand table (gear), or `""` when modeled.
-* `pob_row(mod, flag_bits)`: translate one PoB mod to the row shape, or raise
-  `ValueError` with the refusal reason.
+* `pob_row(mod, flag_bits)` moved to `scripts/pob_oracle.py` as `pob_mod_row` (#259, #267): translating a PoB mod is test
+  tooling, not shipped code. The hand tables (`_STATS`, `_EXTRA`) stay in `catalog.passives`: shipped `catalog.gear` reads
+  them through `make_rows` on the `catalog.gear_mods/1` path (typed-hit/4 and /5, gear hash `e7b55cc8...`), so moving them
+  to a test fixture would end those rules. They go when those rules do.
 
 ## Row shape
 

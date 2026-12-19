@@ -14,6 +14,13 @@ not gameplay observations or proof of current-patch compatibility. Storage
 tests use a temporary closed fixture corpus. No provider or PoB runtime is
 required. Review and replay evidence is in `docs/evidence/PR-11-12/`.
 
+## #267 whole-build client score
+
+Run `python -m pytest tests/unit/test_client_score.py tests/unit/test_supports_ceiling.py -q`. Offline, synthetic snapshots
+(`hit4_fixtures`, `campaign_fixture`, a synthetic monster table): reward Dexterity in the base accuracy, enemy presets, the score
+(dps, survival, coverage, threshold, ranking), support catalog v3 (typed-hit/8) with conditions and counts, and the support
+ceiling classifier. The client runs (parity, smoke search, ceiling) are commands in `docs/evidence/P07/score-2e216b1/README.md`.
+
 ## Prerequisites
 
 Create and activate a clean venv for your interpreter. Install the explicitly

@@ -10,6 +10,7 @@ import sys
 from collections import Counter
 from pathlib import Path
 
+import pob_oracle
 from pob2opt.catalog import gear, passives
 from pob2opt.domain.identity import content_hash
 
@@ -78,7 +79,7 @@ def compare_roll(entry, end, theirs, index, flags, seen):
     found, refused, refused_mods = [], Counter(), []
     for mod in raw:
         try:
-            found.append((passives.comparable(gear.pob_row(mod, flags)), mod))
+            found.append((passives.comparable(pob_oracle.pob_gear_mod_row(mod, flags)), mod))
         except ValueError:
             refused[mod["name"]] += 1
             refused_mods.append(mod)

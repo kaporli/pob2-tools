@@ -1,0 +1,201 @@
+                  ok  pob/mace_strike_bare_club  dps PoB 25.8825 engine 25.6870 (-0.7555%)  ehp PoB 513.8537 engine 513.8537 (-8.17e-13)  coverage 1.000
+                      note: weapon Wooden Club -> FourOneHandMace1 (1 candidate)
+                  ok  pob/mace_strike_phys_pct  dps PoB 43.3912 engine 43.3467 (-0.1026%)  ehp PoB 513.8537 engine 513.8537 (-8.17e-13)  coverage 1.000
+                      note: weapon Wooden Club -> FourOneHandMace1 (1 candidate)
+    allowed:unmapped  pob/mace_strike_flat_phys_and_pct
+                      note: weapon 'Morning Star': no client base of class One Hand Mace reproduces PoB's weapon block {'AttackRate': 1.35, 'CritChance': 6.5, 'PhysicalMax': 95, 'PhysicalMin': 62, 'type': 'One Hand Mace'}; closest client: FourOneHandMace10 ranges {'physical': (62, 103)} rate 1.401 crit 5.0 (has implicit); FourOneHandMace14 ranges {'physical': (61, 102)} rate 1.449 crit 5.0 (has implicit); FourOneHandMace3Cruel ranges {'physical': (66, 100)} rate 1.449 crit 5.0
+                      cause: client Morning Star base is newer than PoB's (34 to 51 at 1.35, Sunder implicit)
+    allowed:unmapped  pob/mace_strike_aspd_crit_acc
+                      note: weapon 'Morning Star': no client base of class One Hand Mace reproduces PoB's weapon block {'AttackRate': 1.46, 'CritChance': 7.88, 'PhysicalMax': 51, 'PhysicalMin': 34, 'type': 'One Hand Mace'}; closest client: FourOneHandMace10 ranges {'physical': (34, 56)} rate 1.51 crit 6.38 (has implicit); FourOneHandMace14 ranges {'physical': (33, 55)} rate 1.57 crit 6.38 (has implicit); FourOneHandMace3Cruel ranges {'physical': (36, 54)} rate 1.57 crit 6.38
+                      cause: client Morning Star base is newer than PoB's (34 to 51 at 1.35, Sunder implicit)
+                  ok  pob/armour_breaker_flat_fire_nodes  dps PoB 13.7556 engine 14.0938 (+2.4579%)  ehp PoB 513.8537 engine 513.8537 (-8.17e-13)  coverage 1.000
+                      note: weapon Wooden Club -> FourOneHandMace1 (1 candidate)
+    allowed:unmapped  pob/rolling_slam_ring_added_phys
+                      note: weapon 'Morning Star': no client base of class One Hand Mace reproduces PoB's weapon block {'AttackRate': 1.35, 'CritChance': 6.5, 'PhysicalMax': 63, 'PhysicalMin': 41, 'type': 'One Hand Mace'}; closest client: FourOneHandMace10 ranges {'physical': (41, 68)} rate 1.401 crit 5.0 (has implicit); FourOneHandMace14 ranges {'physical': (40, 67)} rate 1.449 crit 5.0 (has implicit); FourOneHandMace3Cruel ranges {'physical': (43, 66)} rate 1.449 crit 5.0
+                      cause: client Morning Star base is newer than PoB's (34 to 51 at 1.35, Sunder implicit)
+    allowed:unmapped  pob/armour_breaker_amulet_crit
+                      note: weapon 'Morning Star': no client base of class One Hand Mace reproduces PoB's weapon block {'AttackRate': 1.35, 'CritChance': 8.61, 'PhysicalMax': 100, 'PhysicalMin': 67, 'type': 'One Hand Mace'}; closest client: FourOneHandMace10 ranges {'physical': (67, 110)} rate 1.401 crit 7.11 (has implicit); FourOneHandMace14 ranges {'physical': (65, 108)} rate 1.449 crit 7.11 (has implicit); FourOneHandMace3Cruel ranges {'physical': (71, 106)} rate 1.449 crit 7.11
+                      cause: client Morning Star base is newer than PoB's (34 to 51 at 1.35, Sunder implicit)
+     allowed:refused  pob/rolling_slam_acc_nodes_boss_default
+                      note: PoB enemy tier 'Pinnacle': no client preset
+                      cause: PoB boss tier (default Boss config): no client preset
+    allowed:unmapped  pob/boneshatter_bare
+                      note: weapon 'Morning Star': no client base of class One Hand Mace reproduces PoB's weapon block {'AttackRate': 1.35, 'CritChance': 6.5, 'PhysicalMax': 51, 'PhysicalMin': 34, 'type': 'One Hand Mace'}; closest client: FourOneHandMace10 ranges {'physical': (34, 56)} rate 1.401 crit 5.0 (has implicit); FourOneHandMace14 ranges {'physical': (33, 55)} rate 1.449 crit 5.0 (has implicit); FourOneHandMace3Cruel ranges {'physical': (36, 54)} rate 1.449 crit 5.0
+                      cause: client Morning Star base is newer than PoB's (34 to 51 at 1.35, Sunder implicit)
+                  ok  pob/boneshatter_phys_aspd  dps PoB 15.2817 engine 15.1480 (-0.8750%)  ehp PoB 513.8537 engine 513.8537 (-8.17e-13)  coverage 1.000
+                      note: weapon Wooden Club -> FourOneHandMace1 (1 candidate)
+    allowed:unmapped  pob/boneshatter_heavy_swing
+                      note: weapon 'Morning Star': no client base of class One Hand Mace reproduces PoB's weapon block {'AttackRate': 1.35, 'CritChance': 6.5, 'PhysicalMax': 107, 'PhysicalMin': 70, 'type': 'One Hand Mace'}; closest client: FourOneHandMace10 ranges {'physical': (70, 116)} rate 1.401 crit 5.0 (has implicit); FourOneHandMace14 ranges {'physical': (68, 114)} rate 1.449 crit 5.0 (has implicit); FourOneHandMace3Cruel ranges {'physical': (74, 112)} rate 1.449 crit 5.0
+                      cause: client Morning Star base is newer than PoB's (34 to 51 at 1.35, Sunder implicit)
+    allowed:unmapped  pob/armour_breaker_enemy_res_armour
+                      note: weapon 'Morning Star': no client base of class One Hand Mace reproduces PoB's weapon block {'AttackRate': 1.35, 'ColdMax': 8, 'ColdMin': 4, 'CritChance': 6.5, 'FireMax': 14, 'FireMin': 8, 'PhysicalMax': 51, 'PhysicalMin': 34, 'type': 'One Hand Mace'}; closest client: FourOneHandMace10 ranges {'physical': (34, 56), 'fire': (8, 14), 'cold': (4, 8)} rate 1.401 crit 5.0 (has implicit); FourOneHandMace14 ranges {'physical': (33, 55), 'fire': (8, 14), 'cold': (4, 8)} rate 1.449 crit 5.0 (has implicit); FourOneHandMace3Cruel ranges {'physical': (36, 54), 'fire': (8, 14), 'cold': (4, 8)} rate 1.449 crit 5.0
+                      cause: client Morning Star base is newer than PoB's (34 to 51 at 1.35, Sunder implicit)
+                  ok  pob/bow_shot_bare  dps PoB 29.5312 engine 29.0784 (-1.5333%)  ehp PoB 502.0917 engine 502.0917 (-9.95e-14)  coverage 1.000
+                      note: weapon Shortbow -> FourBow2 (1 candidate)
+                  ok  pob/bow_shot_phys_flat  dps PoB 70.5600 engine 70.2151 (-0.4888%)  ehp PoB 502.0917 engine 502.0917 (-9.95e-14)  coverage 1.000
+                      note: weapon Crude Bow -> FourBow1 (1 candidate)
+                  ok  pob/bow_shot_aspd_crit  dps PoB 15.8541 engine 15.8639 (+0.0618%)  ehp PoB 502.0917 engine 502.0917 (-9.95e-14)  coverage 1.000
+                      note: weapon Recurve Bow -> FourBow4 (1 candidate)
+                  ok  pob/ice_shot_elemental_nodes  dps PoB 33.0750 engine 33.6881 (+1.8536%)  ehp PoB 502.0917 engine 502.0917 (-9.95e-14)  coverage 1.000
+                      note: weapon Shortbow -> FourBow2 (1 candidate)
+     allowed:refused  pob/rain_of_arrows_ring_amulet
+                      note: weapon Crude Bow -> FourBow1 (1 candidate)
+                      note: hit: requires a manual gem without special timing or activation rules
+                      cause: manual gem gate (#221)
+                  ok  pob/lightning_arrow_phys_lightning  dps PoB 34.7130 engine 34.4938 (-0.6316%)  ehp PoB 502.0917 engine 502.0917 (-9.95e-14)  coverage 1.000
+                      note: weapon Recurve Bow -> FourBow4 (1 candidate)
+                  ok  pob/lightning_arrow_conc_area  dps PoB 15.9384 engine 15.9505 (+0.0755%)  ehp PoB 502.0917 engine 502.0917 (-9.95e-14)  coverage 0.000
+                      note: weapon Shortbow -> FourBow2 (1 candidate)
+                  ok  pob/tornado_shot_deadly_poison_pct_acc  dps PoB 1.2815 engine 1.3049 (+1.8264%)  ehp PoB 502.0917 engine 502.0917 (-9.95e-14)  coverage 1.000
+                      note: weapon Crude Bow -> FourBow1 (1 candidate)
+                  ok  pob/fireball_bare  dps PoB 9.8083 engine 9.8083 (+0.0000%)  ehp PoB 502.0917 engine 502.0917 (-9.95e-14)  coverage 1.000
+                  ok  pob/fireball_fire_nodes  dps PoB 12.0375 engine 12.1623 (+1.0370%)  ehp PoB 502.0917 engine 502.0917 (-9.95e-14)  coverage 1.000
+                  ok  pob/fireball_spell_dmg_weapon  dps PoB 19.6167 engine 19.8128 (+1.0000%)  ehp PoB 502.0917 engine 502.0917 (-9.95e-14)  coverage 1.000
+                  ok  pob/fireball_controlled_destruction  dps PoB 31.2500 engine 30.9400 (-0.9920%)  ehp PoB 502.0917 engine 502.0917 (-9.95e-14)  coverage 1.000
+                  ok  pob/firebolt_crit_nodes  dps PoB 13.9201 engine 13.6607 (-1.8636%)  ehp PoB 502.0917 engine 502.0917 (-9.95e-14)  coverage 1.000
+                  ok  pob/firebolt_cast_speed_ring  dps PoB 17.0040 engine 17.1217 (+0.6922%)  ehp PoB 502.0917 engine 502.0917 (-9.95e-14)  coverage 1.000
+                  ok  pob/firebolt_elemental_focus  dps PoB 19.8000 engine 19.7625 (-0.1894%)  ehp PoB 502.0917 engine 502.0917 (-9.95e-14)  coverage 1.000
+                  ok  pob/spark_bare  dps PoB 8.5643 engine 8.5643 (+0.0000%)  ehp PoB 502.0917 engine 502.0917 (-9.95e-14)  coverage 1.000
+                  ok  pob/spark_lightning_nodes  dps PoB 10.9000 engine 11.3049 (+3.7143%)  ehp PoB 502.0917 engine 502.0917 (-9.95e-14)  coverage 1.000
+                  ok  pob/spark_added_lightning_amulet  dps PoB 34.7097 engine 34.7886 (+0.2273%)  ehp PoB 502.0917 engine 502.0917 (-9.95e-14)  coverage 1.000
+     allowed:refused  pob/spark_boss_default
+                      note: PoB enemy tier 'Pinnacle': no client preset
+                      cause: PoB boss tier (default Boss config): no client preset
+                  ok  pob/arc_cold_fire_mix  dps PoB 16.7955 engine 16.7802 (-0.0909%)  ehp PoB 502.0917 engine 502.0917 (-9.95e-14)  coverage 1.000
+                  ok  pob/frostbolt_cold_nodes  dps PoB 11.5360 engine 11.4350 (-0.8751%)  ehp PoB 502.0917 engine 502.0917 (-9.95e-14)  coverage 1.000
+                  ok  pob/frostbolt_cold_flat_res_pen  dps PoB 23.5200 engine 23.6208 (+0.4286%)  ehp PoB 502.0917 engine 502.0917 (-9.95e-14)  coverage 1.000
+                  ok  pob/freezing_shards_nodes_weapon  dps PoB 4.8083 engine 4.4237 (-8.0000%)  ehp PoB 502.0917 engine 502.0917 (-9.95e-14)  coverage 1.000
+                  ok  pob/freezing_shards_controlled_destruction  dps PoB 14.1667 engine 14.3000 (+0.9412%)  ehp PoB 502.0917 engine 502.0917 (-9.95e-14)  coverage 1.000
+                  ok  pob/fireball_witch_ring_amulet  dps PoB 15.7267 engine 15.7177 (-0.0571%)  ehp PoB 502.0917 engine 502.0917 (-9.95e-14)  coverage 1.000
+     allowed:skipped  pob/mace_strike_phys_pct_quality20
+                      note: item quality is not modeled
+                      cause: item quality is not modeled
+     allowed:skipped  pob/bow_shot_phys_flat_quality20
+                      note: item quality is not modeled
+                      cause: item quality is not modeled
+    allowed:unmapped  lexicon/sword_one_hand
+                      note: weapon 'Broadsword': no client base of class One Hand Sword reproduces PoB's weapon block {'AttackRate': 1.5, 'CritChance': 5, 'PhysicalMax': 12, 'PhysicalMin': 9, 'type': 'One Hand Sword'}; closest client: FourOneHandSwordDemigod ranges {'physical': (6, 9)} rate 1.55 crit 5.0
+                      cause: weapon base tables differ (Broadsword 9 to 12 at 1.5)
+     allowed:refused  lexicon/axe_two_hand
+                      note: weapon Splitting Greataxe -> FourTwoHandAxe1 (1 candidate)
+                      note: hit: missing weapon or unsupported requirement
+                      cause: skill requirement Any Martial Weapon refused (Guillotine Drop)
+     allowed:refused  lexicon/flail_melee
+                      note: weapon Chain Flail -> FourFlail2 (1 candidate)
+                      note: hit: missing weapon or unsupported requirement
+                      cause: skill requirement Any Martial Weapon refused (Guillotine Drop)
+    allowed:mismatch  lexicon/dagger_stab  dps PoB 7.2097 engine 7.0313 (-2.4748%)  ehp PoB 455.6819 engine 455.6819 (-7.90e-13)  coverage 0.800
+                      note: weapon Glass Shank -> FourDagger1 (1 candidate)
+                      note: engine unapplied: [('passive:38969', 'gain_accuracy_rating_equal_to_intelligence', 'open subject')]
+                      note: engine refused: []
+                      HitChance: PoB 96 engine 95
+                      cause: gain_accuracy_rating_equal_to_intelligence (open subject): accuracy
+    allowed:unmapped  lexicon/spear_stab
+                      note: weapon 'Hunting Spear': no client base of class Spear reproduces PoB's weapon block {'AttackRate': 1.55, 'CritChance': 5, 'PhysicalMax': 17, 'PhysicalMin': 10, 'type': 'Spear'}; closest client: 
+                      cause: weapon base tables differ (Hunting Spear 10 to 17)
+     allowed:refused  lexicon/crossbow_shot
+                      note: weapon Sturdy Crossbow -> FourCrossbow3 (1 candidate)
+                      note: hit: missing weapon or unsupported requirement
+                      cause: crossbow attack time is not modeled (requirement gate)
+                  ok  lexicon/bow_shot_class  dps PoB 10.5804 engine 10.7334 (+1.4462%)  ehp PoB 502.0917 engine 502.0917 (-9.95e-14)  coverage 0.833
+                      note: weapon Shortbow -> FourBow2 (1 candidate)
+     allowed:refused  lexicon/rain_of_arrows_misc
+                      note: weapon Crude Bow -> FourBow1 (1 candidate)
+                      note: weapon Broadhead Quiver -> FourBow1 (1 candidate)
+                      note: hit: two weapons worn: ambiguous
+                      cause: manual gem gate (#221)
+    allowed:unmapped  lexicon/quarterstaff_strike
+                      note: weapon 'Wrapped Quarterstaff': no client base of class Staff reproduces PoB's weapon block {'AttackRate': 1.4, 'CritChance': 10, 'PhysicalMax': 12, 'PhysicalMin': 7, 'type': 'Staff'}; closest client: 
+                      cause: weapon base tables differ (Wrapped Quarterstaff 7 to 12)
+                  ok  lexicon/spell_area_phys  dps PoB 12.0375 engine 11.9662 (-0.5926%)  ehp PoB 502.0917 engine 502.0917 (-9.95e-14)  coverage 0.286
+    allowed:mismatch  lexicon/spell_focus_final  dps PoB 11.6786 engine 9.5064 (-18.6000%)  ehp PoB 598.9259 engine 598.9259 (+6.18e-13)  coverage 0.083
+                      note: engine unapplied: [('passive:19715', 'ElementalDamageGainAsFire', 'no consumer for ElementalDamageGainAsFire'), ('passive:23907', 'ChillEffectOnYou', 'no consumer for ChillEffectOnYou'), ('passive:23907', 'ChillMagnitude', 'no consumer for ChillMagnitude'), ('passive:23907', 'ColdDamageGainAsLightning', 'no consumer for ColdDamageGainAsLightning'), ('passive:40073', 'LightningDamageGainAsCold', 'no consumer for LightningDamageGainAsCold'), ('passive:40073', 'ShockChance', 'no consumer for ShockChance')]
+                      note: engine refused: [('passive:19715', 'base_reduce_enemy_fire_resistance_%', 'variants differ in wording'), ('passive:41972', 'base_reduce_enemy_cold_resistance_%', 'variants differ in wording'), ('passive:55708', 'base_reduce_enemy_lightning_resistance_%', 'variants differ in wording')]
+                      fire_hit_min_max: PoB [0.0, 1.0] engine [0.0, 0.0]
+                      cold_hit_min_max: PoB [0.0, 1.0] engine [0.0, 0.0]
+                      lightning_hit_min_max: PoB [1.0, 12.0] engine [1.11, 11.1]
+                      cause: non-skill gain-as passive rows have no consumer (PoB fire and cold hit ends 0 to 1)
+                  ok  lexicon/spell_staff_final  dps PoB 12.6000 engine 12.1940 (-3.2222%)  ehp PoB 455.6819 engine 455.6819 (-7.90e-13)  coverage 0.200
+    allowed:mismatch  lexicon/spell_mana_arcane  dps PoB 11.9652 engine 10.4045 (-13.0435%)  ehp PoB 548.2390 engine 548.2390 (-9.12e-14)  coverage 0.111
+                      note: engine unapplied: [('passive:1468', 'ManaRegen', 'no consumer for ManaRegen'), ('passive:27049', 'text:mana_cost_efficiency_of_skills_used_by_totems', 'open subject'), ('passive:33570', 'no_inherent_mana_regeneration', 'open subject'), ('passive:33570', 'text:percent:damage_taken_bypasses_energy_shield', 'open subject'), ('passive:35762', 'RageMax', 'no consumer for RageMax'), ('passive:35762', 'mana_regeneration_rate_modifiers_apply_to_rage_regeneration', 'open subject')]
+                      note: engine refused: [('passive:33570', 'regenerate_mana_equal_to_x%_of_life_per_minute', 'text is not a sentence shape the grammar reads'), ('passive:58215', 'life_regeneration_rate_per_minute_%', 'variants differ in wording'), ('passive:58932', 'ascendancy_lich_spell_damage_+%_final_when_sacrificing_energy_shield', 'description covers several stats'), ('passive:58932', 'spells_sacrifice_%_of_your_energy_shield', 'description covers several stats')]
+                      speed: PoB 1.0454545454545 engine 0.9090909090909091
+                      Speed: PoB 1.0454545454545 engine 0.9090909090909091
+                      TotalDPS: PoB 11.965227272727 engine 10.404545454545454
+                      cause: Arcane Surge cast speed (open subject base_should_have_arcane_surge_from_stat)
+                  ok  lexicon/def_resists  dps PoB 5.7497 engine 5.7035 (-0.8041%)  ehp PoB 481.3098 engine 481.3098 (+3.95e-13)  coverage 1.000
+                      note: weapon Wooden Club -> FourOneHandMace1 (1 candidate)
+     allowed:refused  lexicon/def_max_resists
+                      note: weapon Wooden Club -> FourOneHandMace1 (1 candidate)
+                      note: weapon Hardwood Targe -> FourOneHandMace1 (1 candidate)
+                      note: hit: two weapons worn: ambiguous
+                      cause: build_scenario maps a shield in Weapon 2 to a weapon base (two weapons worn)
+     allowed:refused  lexicon/def_life_mana
+                      note: weapon Sturdy Crossbow -> FourCrossbow3 (1 candidate)
+                      note: hit: missing weapon or unsupported requirement
+                      cause: crossbow attack time is not modeled (requirement gate)
+    allowed:mismatch  lexicon/def_es_evasion_armour  dps PoB 10.2000 engine 10.2000 (+0.0000%)  ehp PoB 654.7807 engine 647.7688 (-1.07e-02)  coverage 0.923
+                      note: engine unapplied: [('passive:65173', 'evasion_rating_also_reduces_physical_damage', 'requires on your combined Armour and Evasion Rating')]
+                      note: engine refused: []
+                      TotalEHP: PoB 654.78073901412 engine 647.768829722
+                      cause: evasion_rating_also_reduces_physical_damage (conditional row, 1 of 13): EHP; coverage 0.923 is above the threshold
+    allowed:unmapped  lexicon/def_spirit_misc
+                      note: weapon 'Wrapped Quarterstaff': no client base of class Staff reproduces PoB's weapon block {'AttackRate': 1.4, 'CritChance': 10, 'PhysicalMax': 12, 'PhysicalMin': 7, 'type': 'Staff'}; closest client: 
+                      cause: weapon base tables differ (Wrapped Quarterstaff)
+                  ok  lexicon/def_immunities  dps PoB 7.3324 engine 7.2555 (-1.0495%)  ehp PoB 837.4576 engine 837.4576 (-3.34e-13)  coverage 0.000
+                      note: weapon Wooden Club -> FourOneHandMace1 (1 candidate)
+                  ok  lexicon/mixed_01  dps PoB 6.9633 engine 7.0074 (+0.6329%)  ehp PoB 381.8994 engine 381.8994 (+2.88e-13)  coverage 0.000
+                      note: weapon Wooden Club -> FourOneHandMace1 (1 candidate)
+                  ok  lexicon/mixed_02  dps PoB 4.6826 engine 4.7250 (+0.9060%)  ehp PoB 421.5263 engine 421.5263 (-2.13e-13)  coverage 0.000
+                      note: weapon Crude Bow -> FourBow1 (1 candidate)
+                  ok  lexicon/mixed_03  dps PoB 9.8083 engine 9.8083 (+0.0000%)  ehp PoB 473.9083 engine 473.9083 (-4.64e-13)  coverage 0.000
+                  ok  lexicon/mixed_04  dps PoB 9.1000 engine 9.1000 (+0.0000%)  ehp PoB 532.5710 engine 532.5710 (-7.32e-13)  coverage 0.000
+    allowed:unmapped  lexicon/mixed_05
+                      note: weapon 'Wrapped Quarterstaff': no client base of class Staff reproduces PoB's weapon block {'AttackRate': 1.4, 'CritChance': 10, 'PhysicalMax': 12, 'PhysicalMin': 7, 'type': 'Staff'}; closest client: 
+                      cause: weapon base tables differ (Wrapped Quarterstaff)
+     allowed:refused  lexicon/mixed_06
+                      note: weapon Sturdy Crossbow -> FourCrossbow3 (1 candidate)
+                      note: hit: missing weapon or unsupported requirement
+                      cause: crossbow attack time is not modeled (requirement gate)
+    allowed:unmapped  lexicon/mixed_07
+                      note: weapon 'Hunting Spear': no client base of class Spear reproduces PoB's weapon block {'AttackRate': 1.55, 'CritChance': 5, 'PhysicalMax': 17, 'PhysicalMin': 10, 'type': 'Spear'}; closest client: 
+                      cause: weapon base tables differ (Hunting Spear)
+                  ok  lexicon/mixed_08  dps PoB 10.4045 engine 10.4045 (+0.0000%)  ehp PoB 757.6868 engine 757.6868 (-3.56e-13)  coverage 0.000
+    allowed:mismatch  lexicon/mixed_09  dps PoB 20.7751 engine 6.9134 (-66.7225%)  ehp PoB 819.3895 engine 819.3895 (-9.77e-14)  coverage 0.000
+                      note: weapon Wooden Club -> FourOneHandMace1 (1 candidate)
+                      note: engine unapplied: [('passive:11230', 'keystone_auto_invocation', 'open subject'), ('passive:16498', 'keystone_add_mana_to_thresholds_instead_of_energy_shield', 'open subject'), ('passive:18684', 'keystone_avatar_of_fire', 'open subject'), ('passive:36776', 'your_shades_are_spectral', 'open subject'), ('passive:55208', 'keystone_arcane_archery', 'open subject'), ('passive:60955', 'warcries_cause_molten_fissures_to_aftershock', 'open subject')]
+                      note: engine refused: []
+                      physical_hit_min_max: PoB [0.0, 0.0] engine [16.98, 28.3]
+                      fire_hit_min_max: PoB [13.0, 21.0] engine [0.0, 0.0]
+                      AverageHit: PoB 17.6885 engine 5.88923
+                      AverageDamage: PoB 14.327685 engine 4.7702763
+                      TotalDPS: PoB 20.77514325 engine 6.913443913043478
+                      cause: keystone_avatar_of_fire (open subject): damage conversion not modeled
+    allowed:mismatch  lexicon/mixed_10  dps PoB 5.9081 engine 5.8514 (-0.9604%)  ehp PoB 0.7876 engine 862.4344 (+1.09e+03)  coverage 0.000
+                      note: weapon Crude Bow -> FourBow1 (1 candidate)
+                      note: engine unapplied: [('passive:25520', 'keystone_charge_cycle', 'open subject'), ('passive:33979', 'keystone_conduit', 'open subject'), ('passive:51749', 'keystone_blood_magic', 'open subject'), ('passive:56349', 'keystone_chaos_inoculation', 'open subject'), ('passive:56605', 'keystone_bulwark', 'open subject'), ('passive:57513', 'keystone_eldritch_battery', 'open subject')]
+                      note: engine refused: []
+                      TotalEHP: PoB 0.78763037436371 engine 862.43435841
+                      cause: keystones (open subjects) change life and damage; coverage below the threshold
+    allowed:mismatch  lexicon/mixed_11  dps PoB 9.8083 engine 9.8083 (+0.0000%)  ehp PoB 513.9937 engine 366.6828 (-2.87e-01)  coverage 0.000
+                      note: engine unapplied: [('passive:19288', 'keystone_glancing_blows', 'open subject'), ('passive:28492', 'keystone_iron_reflexes', 'open subject'), ('passive:32349', 'keystone_giants_blood', 'open subject'), ('passive:33255', 'keystone_emergency_aid', 'open subject'), ('passive:33404', 'keystone_eternal_youth', 'open subject'), ('passive:45918', 'keystone_mana_shield', 'open subject')]
+                      note: engine refused: []
+                      TotalEHP: PoB 513.99367242638 engine 366.682820381
+                      cause: keystones (open subjects) change the defences; coverage below the threshold
+    allowed:mismatch  lexicon/mixed_12  dps PoB 8.1250 engine 9.1000 (+12.0000%)  ehp PoB 418.2188 engine 418.2188 (+1.00e-12)  coverage 0.000
+                      note: engine unapplied: [('passive:33369', 'keystone_vaal_pact', 'open subject'), ('passive:33420', 'keystone_trarthan_rebellion_technique', 'open subject'), ('passive:44017', 'resolute_technique', 'open subject'), ('passive:55048', 'keystone_pain_attunement', 'open subject'), ('passive:59451', 'keystone_withering_disintegration', 'open subject')]
+                      note: engine refused: []
+                      crit_chance_base: PoB 0 engine 12.0
+                      crit_chance: PoB 0 engine 12.0
+                      AverageHit: PoB 6.5 engine 7.28
+                      AverageDamage: PoB 6.5 engine 7.28
+                      TotalDPS: PoB 8.125 engine 9.1
+                      cause: resolute_technique (open subject): crit chance 0; coverage below the threshold
+{'ok': 37, 'allowed:unmapped': 13, 'allowed:refused': 10, 'allowed:skipped': 2, 'allowed:mismatch': 8}
+TotalEHP equal to 1e-9 on 42 scenarios; enemy levels [35, 41, 45, 47, 50, 53, 55, 60, 77, 83, 85]
+ranked (coverage at least the threshold): 28 of 45 scored
+records cdcf70147649642d66773b6749ca41c5430710f19572cf6f9bdd2f78d0c62ce5
+enemy differs rolling_slam_acc_nodes_boss_default level 82: PoB armour 8063 evasion 1175, client 5375 941
+enemy differs spark_boss_default level 82: PoB armour 8063 evasion 1175, client 5375 941
+enemy check: 50 scenarios equal, 2 differ
+exit 0

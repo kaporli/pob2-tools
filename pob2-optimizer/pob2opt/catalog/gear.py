@@ -10,10 +10,9 @@ from ..chayula.client import read_tables
 from ..domain.identity import content_hash
 from . import passives
 from .passives import DEFENCE_NAMES, _exact_int, _list, classify as _classify, make_rows
-from .passives import pob_row as _pob_row
 from .weapons import _field, _idx, _row, _str, _table
 
-__all__ = ["GearIndex", "SCHEMA", "SCHEMA2", "capture", "classify", "item_modifiers", "load", "pob_local", "pob_row",
+__all__ = ["GearIndex", "SCHEMA", "SCHEMA2", "capture", "classify", "item_modifiers", "load", "pob_local",
            "project_item_mods"]
 
 ITEM_DOMAIN = 1  # every mod in PoB's item list has Domain 1
@@ -69,13 +68,6 @@ def classify(stat_id: str, scope: str = "all") -> str:
     if stat_id in _LOCAL or (stat_id in _LOCAL_ARMOUR and scope == "all"):
         return ""
     return _classify(stat_id, scope)
-
-
-def pob_row(mod: dict, flag_bits: dict) -> dict:
-    """passives.pob_row, also for the hybrid local names PoB reads in calcLocal (checked as Armour, renamed)."""
-    if mod["name"] in ("ArmourAndEnergyShield", "EvasionAndEnergyShield"):
-        return {**_pob_row({**mod, "name": "Armour"}, flag_bits), "name": mod["name"]}
-    return _pob_row(mod, flag_bits)
 
 
 def project_item_mods(tables: dict) -> dict:

@@ -1,0 +1,164 @@
+# Whole-build score from the client (#267)
+
+Rule: engine data and rules come from the game client. Path of Building (PoB) is a test oracle only.
+`pob2opt.evaluation.client_score` scores one build against one enemy on the client snapshots: expected damage per second,
+survival against an explicit enemy hit, and a coverage number that says how much of the build the engine read.
+Reproduce with `docs/evidence/P07/score-2e216b1/README.md`.
+
+## API
+
+```python
+scorer = client_score.from_client(install, tools, hashes)           # every snapshot pinned to a SHA-256, ~75 s
+build = Build("Warrior", 50, "Melee1HMacePlayer", 12, nodes=(...), items=(...), supports=(("SupportX", 1),),
+              rewards="all", conditions=frozenset({...}), counts={...})
+enemy = client_score.profile(enemy_presets.natural(scorer.monsters, scorer.rules, 50), shares, multiplier,
+                             crit_chance=5, hit_rate=1 / 0.7, window_s=10)
+score = scorer.score(build, enemy)
+```
+
+`ClientScorer(replay, costs, armour, pins, threshold, monsters, snapshots)` takes a built `DamageReplay` (typed-hit/5 or
+later: class base, passives, gear, conversions); tests build it from fixtures. A score needs the engine bundle, never install
+paths.
+
+* `Build`: class, level, skill (client effect id) and level, allocated node ids, worn items (as `catalog.gear.item_modifiers`
+  takes them), supports `((effect id, level), ...)`, campaign rewards (`"all"` is the client preset, `None`, or reward ids),
+  `conditions` and `counts` (typed-hit/7 wording), stat set `part`, resistance penalty.
+* `EnemyProfile(name, enemy, hit, window_s)`: the hit side (`Enemy`: armour, evasion, resistances), the enemy's hit on the player
+  (`incoming.Hit`) and the survival window. All explicit.
+* `Score`: `status` (`scored` or `refused`), `ranked`, `dps`, `damage`, `average_hit`, `rate`, `hit_pct`, `survival`
+  (`life`, `energy_shield`, `armour`, `evasion`, `resistances`, `ehp`, `hits`, `total_hits`, `time_to_death`, `survives`),
+  `coverage`, `applied`, `unapplied`, `refused`, `partial`, `threshold`, `rule`, `pins`, `digest`.
+
+## What is computed
+
+* `damage` is the expected damage of one use: the typed-hit breakdown's `after` summed (hit chance, crit and the enemy's armour
+  and resistances included). `rate` is sustained uses per second from the timed replay (`1e6 / max(duration_us, cooldown_us)`). `dps = damage x rate`.
+  `average_hit = damage / hit chance`. The actor has unlimited mana: payment is not scored.
+* Survival: `combat.defences.defences()` gives Life, energy shield, armour, evasion and capped resistances;
+  `combat.incoming.survival()` runs the enemy hit against them (`ehp`, `time_to_death`, `survives` = does not die inside
+  `window_s`). One repeating hit, no recovery, as in `docs/specs/survival.md`.
+* A hit or defence refusal (`ValueError` from the engine, an unsupported skill, two weapons, an unknown base) gives
+  `status = "refused"` with the reasons and no numbers. Nothing is guessed.
+* Deterministic: no clock, no randomness. `digest` is the SHA-256 of the whole result with the snapshot hashes (`pins`) inside.
+  The survival floats come from `incoming` and differ in the last bit between Python 3.10 and 3.12 (3.12 sums floats with compensation), so the score
+  rounds them to 12 significant digits. A value within one ulp of a rounding boundary could still differ between interpreters; none did over the three smoke pools
+  (about 8000 values). Ranking uses the exact `Fraction` dps and does not depend on these floats.
+
+## Coverage
+
+`coverage = applied / (applied + unapplied + refused + partial unread)`, counted once per unit over both consumers:
+
+* unit: one modifier row `(source, name, kind, value)`, or one unread stat id `(source, stat)`;
+* applied: a row the hit or the defences used; a row is never counted twice because both consumers list it;
+* unapplied: a row neither used, including a row read correctly but out of scope for this skill (`scope: needs Spell` on an attack). The reason is the hit's, and the defences' for a defence or attribute row. The hit's "modifier
+  name not used by the hit" for a defence row and the defences' "not a defence stat" for a hit row are not failures and are
+  dropped. Campaign reward stats that no total reads (`class_base.reward_rows` ignored) are unapplied rows;
+* refused and partial: stat ids no row stands for (refusals of passives and items, and mods read in part). `partial` stat ids
+  are usually also refused; each `(source, stat)` is one unit. A defence "not summed" row that the hit also lists as unapplied
+  counts once, as unapplied;
+* a build with no unit has nothing unread: coverage 1.
+
+All four lists are in the result. The threshold is declared per scorer (`THRESHOLD = 9/10`). A build below it is `scored` but not
+`ranked`, with a reason. `to_candidate` turns it into an unsupported `frontier.Obs`, so `chayula.frontier` excludes it (`Report.excluded`)
+and never ranks it low. `rank()` returns the ranked list (dps descending, then identity), the exclusions and the frontier report;
+only damage, survival and spend are measured, the route, boss and clear axes stay unmeasured and setup is 0.
+
+Coverage counts rows, not effect. A unit that matters (a keystone) weighs as much as a +1 life row: of the 8 PoB mismatches of
+the parity set that are not boss tier, the threshold refuses 7 and lets one through (`def_es_evasion_armour`, coverage 0.923,
+EHP 1% off through one conditional row). The converse holds too: nine scenarios equal to PoB are not ranked, six of them at coverage 0 (`def_immunities`, `mixed_01` to `mixed_04`, `mixed_08`), because every node row is unread. Coverage 1 does not mean equal to PoB either: the two
+boss-tier scenarios have coverage 1 (the enemy, not the build, differs).
+
+## Enemy presets
+
+`catalog.monster_stats/1` reads `Data/Balance/DefaultMonsterStats.datc64` (damage, accuracy, evasion, armour, life, the two
+"more damage" columns, difficulty per level 1 to 100). It is a separate snapshot: `catalog.client_constants/1` and its hash
+`6eb8b1b7...` do not change. `combat.enemy_presets.natural(levels, rules, level)` gives the natural monster of a level:
+`Enemy(armour, evasion)` for the hit side; `hit(shares, multiplier, ...)` for the defence side, with the level's damage and accuracy
+and the crit bonus of `Monster.ot` (`rules.monster_crit_bonus`). The monster caps (75 physical reduction, 75 maximum resistance) are
+`Monster.ot` values the mitigation already reads.
+
+What the client does not state stays an argument: resistances (0 by default), the multiplier from a level's damage to one hit, the
+split over damage types (`shares`), crit chance, hit rate, penetration. The two "more damage" columns are listed by
+`EnemyPreset.unapplied()` and not applied. There is no boss preset: a Pinnacle or Boss tier is PoB configuration (its armour
+and evasion at level 82 are 8063 and 1175 against the client's natural 5375 and 941), so a scenario with a boss tier is refused
+in the parity run, as `check_incoming` refuses it.
+
+Equivalence with PoB's monster tables was not read from PoB's data files. It is shown by use: the natural armour and evasion equal
+PoB's enemy in 50 scenarios (`--enemy-check`), and `TotalEHP` equals PoB's to 1e-9 on 42 scenarios at the enemy levels of the parity
+README, which uses the client's damage and accuracy of each level.
+
+## Campaign rewards in the accuracy
+
+`HitRequest.rewards` (default `None`) names the campaign rewards taken. Their attribute rows (Dexterity) join the base accuracy of a
+`character` hit as `class_base.character` already did. Without it the base accuracy lacked reward Dexterity. The default keeps every
+earlier result and digest (typed-hit/7 conditions records `40aeb64f...`, typed-hit/6 `1a7ef8f6...`: unchanged). `rewards` without a
+`character`, or an unknown or conflicting reward id, refuses the request. No client reward preset and none of PoB's nine defaults carries
+Dexterity (the Dexterity tattoo is a choice), so the PoB parity cannot exercise the path; a unit test does. `Score` takes the build's
+`rewards` for both the accuracy and `defences()`. PoB's runner had its nine default rewards on: with
+`POB_DEFAULT_REWARDS` the 42 `TotalEHP` rows match, with no rewards or the client preset they do not.
+
+## Support catalog v3 (typed-hit/8)
+
+`typed_v3.capture(install, tools, supports="v3")` builds the damage snapshot with the support catalog v3 (stat id grammar plus the
+client stat text for scope words); the default `"v2"` and its hash `6a14155b...` are unchanged. A v3 snapshot on a typed-hit/6 engine selects
+**typed-hit/8**: typed-hit/6 plus supports read from v3 entries. `hit_supports.v3_rows` turns each v3 mod into a modifier row (source
+`support:<effect id>`: `Damage`, `ElementalDamage` or `<Type>Damage` INC and MORE, `<Type>Min` and `<Type>Max` BASE for added damage, Speed,
+Accuracy, CritChance; Penetration stays unapplied as a name the hit does not read) and `modifiers.bucket` applies them with the character's
+rows. So the hit tags, `conditions` and `counts` judge a support row like any other, and `Breakdown.applied` and `unapplied` list
+them. `scale()` only checks that the support suits the skill for a v3 entry.
+
+Because a v3 support row is a listed row, it is a coverage unit; a v2 support row that the scope skipped left no trace and was never counted. So the coverage of a
+build with supports is not comparable between the catalogs: in the parity set `lightning_arrow_conc_area` goes from 1.0 to 0.0 (the Area-scoped row of Concentrated Effect is
+`scope: needs Area` on a non-area hit, hit and DPS unchanged). More generally a row the engine judged not to apply to this skill (`scope: needs ...`) counts as unapplied.
+
+A v3 `requires` entry is a stat id word (`vs_immobilised_enemies`), not the game's wording. The engine takes the words with spaces
+(`vs immobilised enemies`, `per num unique spells cast in last 8 seconds`; counted when it says `per`) as the condition strings: the caller supplies
+them as they are. Joining them to the description text is open. Of the 22 supports v3 models (the v2 catalog models 13 entries), two carry a `requires`.
+
+## Parity (PoB 0.26.0, 2e216b1)
+
+`scripts/check_client_score.py` scores every scenario of the 39 hit scenarios and the 31 lexicon scenarios (hits, and
+`pob_def_raw.json`, `pob_lex_def.json` for `TotalEHP`) as a whole build and compares: the audited per-end fields (`check_typed_v4`:
+crit, speed, per-type hit ends), hit chance from the computed accuracy, `AverageHit`, `AverageDamage`, `Speed`, `TotalDPS` (inside the bound
+of PoB's integer hit ends and rounded speed) and `TotalEHP` (1e-9 relative). PoB's enemy hit (level damage x 1.5 / 4.40,
+chaos / 2.5) is oracle configuration in the script, never engine data. Results and causes per scenario are in the evidence README.
+
+## Smoke search
+
+`scripts/smoke_search_score.py`: one class and one skill, pools drawn from the catalogs with a seeded RNG, candidates from
+`chayula.branches.branches` (seeded permutation of the product), `chayula.completion.complete` for legality, `client_score` for the score and
+`chayula.frontier` for the ranking. `chayula.search.search()` is not called: it scores through `E.develop` over a synthetic
+`repair.Problem`. A hook there would let it take this evaluator. Mods are drawn by stat locality only (the gear snapshot has no
+spawn tags: a mod for a two-handed weapon can land on a helmet), `slotrules` decides base categories per slot, not mods. The node sets
+are not connected to the class start.
+
+## Supports ceiling
+
+`scripts/supports_ceiling.py`. A support is reachable when every stat it carries is modeled, neutral or ignored by catalog v3, or refused only
+for a mechanic a single hit cannot represent: trigger, totem, mine (and trap), duration only, chain, fork or pierce. The mapping is an explicit
+table of regexes on the stat id (and on added skill types); a stat that matches none is `unmapped` and keeps the support out. Implicit stats,
+added skill types that are not markers, weapon restrictions and cost or reservation multipliers are structural and counted apart. The
+regexes are the argument to have: the `trigger` and `duration only` ones are broad. Result in the evidence README.
+
+## #259 cleanup
+
+`pob_row` (passives and gear) moved to `scripts/pob_oracle.py` as `pob_mod_row` and `pob_gear_mod_row`: only scripts and tests called them.
+The hand tables `passives._STATS` and `_EXTRA` stay: shipped `catalog.gear` reads them through `make_rows` on the `gear_mods/1` path (typed-hit/4 and
+/5, gear hash `e7b55cc8...`). Moving them to a test fixture ends those two rules; they go when the rules do.
+
+## Limits
+
+Reviewed limits:
+
+* Coverage counts rows, not effect. One refused major "more" stat among nine applied rows still gives 0.9 and passes the threshold, while
+  its effect on the damage can be large. Read the `refused` and `unapplied` lists, not only the number.
+* A v3 support `requires` entry is a stat id word (`vs_immobilised_enemies`), never the game's lexicon wording, so a caller's lexicon
+  conditions never match it. The engine matches the id words with spaces, verbatim; joining them to the description text is open.
+
+Rate: `rate = 1e6 / max(action time, cooldown)`, the cooldown as the timed replay binds it (scaled by recovery, rounded to the 33 ms
+tick for a single use). Stored uses add an opening burst only: recharge is serial, so the sustained rate stays one use per cooldown.
+
+One connected hit with the supports modeled above: no ailments, damage over time, minions, totems, mines, triggers, chain, fork, pierce,
+multiple projectiles, quality, flasks, charges unless supplied as conditions and counts. Item quality, boss tiers, reservation, mana payment,
+block, suppression, recovery and regeneration are not scored. Keystones and the rows the lexicon calls open subjects are unapplied, so they
+lower the coverage but not the damage.

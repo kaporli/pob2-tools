@@ -5,10 +5,11 @@ from pathlib import Path
 import pytest
 
 from pob2opt.catalog import passives
-from pob2opt.catalog.passives import SCHEMA, classify, load, node_modifiers, pob_row, project_passives
+from pob2opt.catalog.passives import SCHEMA, classify, load, node_modifiers, project_passives
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
 import check_passives  # noqa: E402
+from pob_oracle import pob_mod_row  # noqa: E402
 import hand_stat_text  # noqa: E402
 from pob2opt.domain.identity import content_hash  # noqa: E402
 
@@ -186,27 +187,27 @@ def _mod(name="Damage", flags=0, kw=0, tags=(), type="INC", value=10):
 
 
 def test_weapon_flags_and_global_tag():
-    row = pob_row(_mod(flags=34359738368 | 4), FLAGS)
+    row = pob_mod_row(_mod(flags=34359738368 | 4), FLAGS)
     assert (row["tags_required"], row["weapon_class"]) == (("Hit",), ("Weapon2H",))
-    assert "weapon_class" not in pob_row(_mod(flags=4), FLAGS)
-    assert pob_row(_mod("EnergyShield", tags=["type=Global"]), FLAGS)["name"] == "EnergyShield"
+    assert "weapon_class" not in pob_mod_row(_mod(flags=4), FLAGS)
+    assert pob_mod_row(_mod("EnergyShield", tags=["type=Global"]), FLAGS)["name"] == "EnergyShield"
     with pytest.raises(ValueError, match="condition"):
-        pob_row(_mod("Life", tags=["type=Global", "type=Condition,var=X"]), FLAGS)
+        pob_mod_row(_mod("Life", tags=["type=Global", "type=Condition,var=X"]), FLAGS)
 
 
 def test_flag_translation():
-    assert pob_row(_mod(flags=513), FLAGS)["tags_required"] == ("Area", "Attack")
-    kw = pob_row(_mod("ElementalDamage", kw=65536), FLAGS)
+    assert pob_mod_row(_mod(flags=513), FLAGS)["tags_required"] == ("Area", "Attack")
+    kw = pob_mod_row(_mod("ElementalDamage", kw=65536), FLAGS)
     assert (kw["tags_required"], kw["keywords_required"]) == ((), ("Attack",))
-    both = pob_row(_mod(flags=2, kw=262144), FLAGS)
+    both = pob_mod_row(_mod(flags=2, kw=262144), FLAGS)
     assert (both["tags_required"], both["keywords_required"]) == (("Spell",), ("Hit",))
-    assert pob_row(_mod("FireDamage"), FLAGS)["damage_types"] == ("fire",)
+    assert pob_mod_row(_mod("FireDamage"), FLAGS)["damage_types"] == ("fire",)
     for bad, msg in ((_mod(kw=16384), "unsupported keyword Totem"),
                      (_mod(flags=1 << 40), "unsupported flag bits"),
                      (_mod(type="LIST"), "unsupported type"),
                      (_mod("Ward"), "unmodeled modifier Ward")):
         with pytest.raises(ValueError, match=msg):
-            pob_row(bad, FLAGS)
+            pob_mod_row(bad, FLAGS)
 
 
 @pytest.mark.parametrize("tag,reason", [
@@ -219,7 +220,7 @@ def test_flag_translation():
 ])
 def test_tag_refusals(tag, reason):
     with pytest.raises(ValueError) as exc:
-        pob_row(_mod(tags=[tag]), FLAGS)
+        pob_mod_row(_mod(tags=[tag]), FLAGS)
     assert str(exc.value) == reason
 
 

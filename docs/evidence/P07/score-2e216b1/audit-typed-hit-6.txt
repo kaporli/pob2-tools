@@ -1,0 +1,68 @@
+27491293 2079 {'regression_modeled': 6645, 'regression_refused': 22812, 'attack': 78, 'spell': 65} {'area': 13459, 'not_area': 23641, 'no_plain_weapon': 2920, 'refused': 1841, 'other_refusal': 803, 'modeled': 2079} a12ee642954391e3d1932de870c99282c693598003c0b365123397f7faecfba1
+weapon-class scenarios 348 29 stats 11 classes {'unapplied': 275, 'attack': 319, 'applied': 73, 'spell': 29} 723790eda91b3da555aa22414e9ea5ae3431df8afae8d24b6a649b77b60bb715
+gear: hand table 97 stats, 58 on items: lexicon reproduces 57 exactly, 1 differ by the Hit tag only, differs []
+typed-hit/6 digest 1a7ef8f654f0b4a4ce56180c64b19e5db39cc48a3dc05931bee7bec3dd9130c7
+                ok  mace_strike_bare_club
+                    note: weapon Wooden Club -> FourOneHandMace1 (1 candidate)
+                ok  mace_strike_phys_pct
+                    note: weapon Wooden Club -> FourOneHandMace1 (1 candidate)
+  allowed:unmapped  mace_strike_flat_phys_and_pct
+                    note: weapon 'Morning Star': no client base of class One Hand Mace reproduces PoB's weapon block {'AttackRate': 1.35, 'CritChance': 6.5, 'PhysicalMax': 95, 'PhysicalMin': 62, 'type': 'One Hand Mace'}; closest client: FourOneHandMace10 ranges {'physical': (62, 103)} rate 1.401 crit 5.0 (has implicit); FourOneHandMace14 ranges {'physical': (61, 102)} rate 1.449 crit 5.0 (has implicit); FourOneHandMace3Cruel ranges {'physical': (66, 100)} rate 1.449 crit 5.0
+  allowed:unmapped  mace_strike_aspd_crit_acc
+                    note: weapon 'Morning Star': no client base of class One Hand Mace reproduces PoB's weapon block {'AttackRate': 1.46, 'CritChance': 7.88, 'PhysicalMax': 51, 'PhysicalMin': 34, 'type': 'One Hand Mace'}; closest client: FourOneHandMace10 ranges {'physical': (34, 56)} rate 1.51 crit 6.38 (has implicit); FourOneHandMace14 ranges {'physical': (33, 55)} rate 1.57 crit 6.38 (has implicit); FourOneHandMace3Cruel ranges {'physical': (36, 54)} rate 1.57 crit 6.38
+                ok  armour_breaker_flat_fire_nodes
+                    note: weapon Wooden Club -> FourOneHandMace1 (1 candidate)
+  allowed:unmapped  rolling_slam_ring_added_phys
+                    note: weapon 'Morning Star': no client base of class One Hand Mace reproduces PoB's weapon block {'AttackRate': 1.35, 'CritChance': 6.5, 'PhysicalMax': 63, 'PhysicalMin': 41, 'type': 'One Hand Mace'}; closest client: FourOneHandMace10 ranges {'physical': (41, 68)} rate 1.401 crit 5.0 (has implicit); FourOneHandMace14 ranges {'physical': (40, 67)} rate 1.449 crit 5.0 (has implicit); FourOneHandMace3Cruel ranges {'physical': (43, 66)} rate 1.449 crit 5.0
+  allowed:unmapped  armour_breaker_amulet_crit
+                    note: weapon 'Morning Star': no client base of class One Hand Mace reproduces PoB's weapon block {'AttackRate': 1.35, 'CritChance': 8.61, 'PhysicalMax': 100, 'PhysicalMin': 67, 'type': 'One Hand Mace'}; closest client: FourOneHandMace10 ranges {'physical': (67, 110)} rate 1.401 crit 7.11 (has implicit); FourOneHandMace14 ranges {'physical': (65, 108)} rate 1.449 crit 7.11 (has implicit); FourOneHandMace3Cruel ranges {'physical': (71, 106)} rate 1.449 crit 7.11
+                ok  rolling_slam_acc_nodes_boss_default
+                    note: weapon Wooden Club -> FourOneHandMace1 (1 candidate)
+  allowed:unmapped  boneshatter_bare
+                    note: weapon 'Morning Star': no client base of class One Hand Mace reproduces PoB's weapon block {'AttackRate': 1.35, 'CritChance': 6.5, 'PhysicalMax': 51, 'PhysicalMin': 34, 'type': 'One Hand Mace'}; closest client: FourOneHandMace10 ranges {'physical': (34, 56)} rate 1.401 crit 5.0 (has implicit); FourOneHandMace14 ranges {'physical': (33, 55)} rate 1.449 crit 5.0 (has implicit); FourOneHandMace3Cruel ranges {'physical': (36, 54)} rate 1.449 crit 5.0
+                ok  boneshatter_phys_aspd
+                    note: weapon Wooden Club -> FourOneHandMace1 (1 candidate)
+  allowed:unmapped  boneshatter_heavy_swing
+                    note: weapon 'Morning Star': no client base of class One Hand Mace reproduces PoB's weapon block {'AttackRate': 1.35, 'CritChance': 6.5, 'PhysicalMax': 107, 'PhysicalMin': 70, 'type': 'One Hand Mace'}; closest client: FourOneHandMace10 ranges {'physical': (70, 116)} rate 1.401 crit 5.0 (has implicit); FourOneHandMace14 ranges {'physical': (68, 114)} rate 1.449 crit 5.0 (has implicit); FourOneHandMace3Cruel ranges {'physical': (74, 112)} rate 1.449 crit 5.0
+  allowed:unmapped  armour_breaker_enemy_res_armour
+                    note: weapon 'Morning Star': no client base of class One Hand Mace reproduces PoB's weapon block {'AttackRate': 1.35, 'ColdMax': 8, 'ColdMin': 4, 'CritChance': 6.5, 'FireMax': 14, 'FireMin': 8, 'PhysicalMax': 51, 'PhysicalMin': 34, 'type': 'One Hand Mace'}; closest client: FourOneHandMace10 ranges {'physical': (34, 56), 'fire': (8, 14), 'cold': (4, 8)} rate 1.401 crit 5.0 (has implicit); FourOneHandMace14 ranges {'physical': (33, 55), 'fire': (8, 14), 'cold': (4, 8)} rate 1.449 crit 5.0 (has implicit); FourOneHandMace3Cruel ranges {'physical': (36, 54), 'fire': (8, 14), 'cold': (4, 8)} rate 1.449 crit 5.0
+                ok  bow_shot_bare
+                    note: weapon Shortbow -> FourBow2 (1 candidate)
+                ok  bow_shot_phys_flat
+                    note: weapon Crude Bow -> FourBow1 (1 candidate)
+                ok  bow_shot_aspd_crit
+                    note: weapon Recurve Bow -> FourBow4 (1 candidate)
+                ok  ice_shot_elemental_nodes
+                    note: weapon Shortbow -> FourBow2 (1 candidate)
+   allowed:refused  rain_of_arrows_ring_amulet
+                    note: weapon Crude Bow -> FourBow1 (1 candidate)
+                    note: requires a manual gem without special timing or activation rules
+                ok  lightning_arrow_phys_lightning
+                    note: weapon Recurve Bow -> FourBow4 (1 candidate)
+                ok  lightning_arrow_conc_area
+                    note: weapon Shortbow -> FourBow2 (1 candidate)
+                ok  tornado_shot_deadly_poison_pct_acc
+                    note: weapon Crude Bow -> FourBow1 (1 candidate)
+                ok  fireball_bare
+                ok  fireball_fire_nodes
+                ok  fireball_spell_dmg_weapon
+                ok  fireball_controlled_destruction
+                ok  firebolt_crit_nodes
+                ok  firebolt_cast_speed_ring
+                ok  firebolt_elemental_focus
+                ok  spark_bare
+                ok  spark_lightning_nodes
+                ok  spark_added_lightning_amulet
+                ok  spark_boss_default
+                ok  arc_cold_fire_mix
+                ok  frostbolt_cold_nodes
+                ok  frostbolt_cold_flat_res_pen
+                ok  freezing_shards_nodes_weapon
+                ok  freezing_shards_controlled_destruction
+                ok  fireball_witch_ring_amulet
+           skipped  mace_strike_phys_pct_quality20
+                    note: item quality is not modeled
+           skipped  bow_shot_phys_flat_quality20
+                    note: item quality is not modeled
+{'pob': {'ok': 29, 'allowed:unmapped': 7, 'allowed:refused': 1, 'skipped': 2}}
+v6 exit 0
