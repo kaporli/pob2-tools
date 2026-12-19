@@ -28,8 +28,8 @@ from __future__ import annotations
 from collections import deque
 from typing import Iterable, Sequence
 
-from ...catalog.slotrules import (ACCEPTED, NO_FLAG, REFUSED, UNARMED,
-                                  UNDECIDED, base_category, decide, rule_gaps)
+from ...catalog.slotrules import (ACCEPTED, NO_FLAG, OFF_HAND_KEYSTONES, REFUSED, UNARMED,
+                                  UNDECIDED, base_category, decide, rule_gaps, scaled_requirement)
 from ...domain.absent import ABSENT, Absent
 from ...domain.enums import Legality, ModifierParseStatus, RecordParseStatus
 from ...domain.records import SkillEntry
@@ -807,10 +807,13 @@ def _check_off_hands(ctx: Context, out: ReportBuilder, rules) -> None:
 
     The engine decides this from the main-hand base category and three
     keystone flags (P02-T03.1). A pairing the no-flag rule allows passes; one
-    only a keystone allows is unknown, because the build's flag state is not
-    read here; one no rule allows is a violation.
+    only a keystone allows passes when the build has the keystone (Giant's
+    Blood is read from the allocation and the worn items, #276), is a violation
+    when the build has none, and is unknown for the flags that are not read;
+    one no rule allows is a violation.
     """
     by_slot = {entry.slot_id: entry for entry in ctx.equipped}
+    state = _flag_state(ctx)
     pairs = sorted({(r.off_hand_slot_id, r.main_hand_slot_id) for r in rules})
     examined = 0
     for off_slot, main_slot in pairs:
@@ -844,7 +847,7 @@ def _check_off_hands(ctx: Context, out: ReportBuilder, rules) -> None:
             continue
         rarity = _rarity(off)
         raw = _base_raw(ctx, off)
-        plain = [r for r in applicable if r.required_flag == NO_FLAG]
+        plain = [r for r in applicable if r.required_flag == NO_FLAG or state.get(r.required_flag) is True]
         verdicts = [decide(r, raw, rarity) for r in plain]
         if ACCEPTED in verdicts:
             continue
@@ -859,7 +862,7 @@ def _check_off_hands(ctx: Context, out: ReportBuilder, rules) -> None:
                 or _slot_rule_gaps(ctx))
             continue
         flags = sorted(r.required_flag for r in applicable
-                       if r.required_flag != NO_FLAG
+                       if r.required_flag != NO_FLAG and state.get(r.required_flag) is None
                        and decide(r, raw, rarity) != REFUSED)
         evidence = tuple(sorted({e for r in applicable for e in r.evidence_ids}))
         if flags:
@@ -885,11 +888,45 @@ def _check_off_hands(ctx: Context, out: ReportBuilder, rules) -> None:
                          "engine's off-hand rules" % examined)
 
 
+def _flag_state(ctx: Context) -> dict:
+    """{off-hand flag: True (the build has the keystone), False (it has not), None (not readable)} for the flags
+    `catalog.slotrules.OFF_HAND_KEYSTONES` names. A keystone is held when an allocated keystone node, or a worn item
+    modifier, names it. It is absent only when the allocation resolves in the catalog and every worn item is a record with
+    resolved modifiers; otherwise the state is not readable."""
+    out: dict = {}
+    if not ctx.catalog.has_table("passive_nodes"):
+        return {flag: None for flag in OFF_HAND_KEYSTONES}
+    held, readable = set(), True
+    for node in dict.fromkeys(ctx.allocated):
+        entity = ctx.catalog.get("passive_nodes", node)
+        raw = getattr(entity, "raw_reference", None)
+        if not isinstance(raw, dict):
+            readable = False
+        elif raw.get("isKeystone"):
+            held.add(raw.get("stringId"))
+    texts = []
+    for entry in ctx.equipped:
+        record = entry.record
+        if record is None or record.parse_status != RecordParseStatus.COMPLETE or any(
+                m.parse_status != ModifierParseStatus.RESOLVED for m in record.modifiers):
+            readable = False
+        if record is not None:
+            texts += [m.text.casefold() for m in record.modifiers]
+    for flag, (node_id, name) in OFF_HAND_KEYSTONES.items():
+        if node_id in held or any(name.casefold() in t for t in texts):
+            out[flag] = True
+        else:
+            out[flag] = False if readable else None
+    return out
+
+
 def check_item_requirements(ctx: Context, out: ReportBuilder) -> None:
     if not ctx.equipped:
         out.ran(CHECK_ITEM_REQUIREMENTS, "the build equips nothing")
         return
     level = ctx.level
+    # Giant's Blood triples the attribute requirements of weapons; read only when the build has it.
+    tripled = _flag_state(ctx).get("GiantsBlood") is True
     for entry in ctx.equipped:
         path = "/equipment/%s" % entry.slot_id
         required = entry.requirement("level")
@@ -918,6 +955,7 @@ def check_item_requirements(ctx: Context, out: ReportBuilder) -> None:
                 needed = _base_requirement(ctx, entry, key)
             if not needed:
                 continue
+            needed = scaled_requirement(needed, bool(_base_raw(ctx, entry).get("weapon")), tripled)
             have = ctx.measured.attribute(attribute) if ctx.measured else None
             if have is None:
                 out.unknown(

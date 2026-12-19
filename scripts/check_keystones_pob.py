@@ -10,6 +10,10 @@ the rounding bounds of PoB's integer hit ends), the crit chance, and the defence
 Shield, resistance totals and maxima, exact). A variant is `ok`, `mismatch` (with each differing field), `refused` (the engine
 refused it, with its reason) or `allowed:...`. The keystone-free baseline of a scenario must be ok for its variants to count.
 With --pob-results the PoB side is read from a saved file; without, PoB is run (needs --pob2-mcp, --pob-root).
+
+#276 adds Eldritch Battery (Mana and Energy Shield pools, the mana cost the replay pays against PoB's ManaCost) and the Giant's Blood legality
+rows of scripts/keystone_legality.py (off-hand pairings and weapon attribute requirements, engine legality checks against PoB's
+IsItemValidForSlot and requirement outputs).
 """
 import argparse
 import json
@@ -21,6 +25,7 @@ from pathlib import Path
 import check_client_score as ccs
 import check_jewels_pob as cj
 import check_typed_v4 as v4
+import keystone_legality as kl
 from pob_oracle import POB_DEFAULT_REWARDS
 from pob2opt.combat import enemy_presets
 from pob2opt.combat.defences import defences
@@ -29,20 +34,25 @@ from pob2opt.evaluation import client_score as cs
 # stat id -> client graph id (PassiveSkills.PassiveSkillGraphId)
 KEYSTONES = {"resolute_technique": 44017, "keystone_iron_reflexes": 28492, "keystone_avatar_of_fire": 18684,
              "keystone_chaos_inoculation": 56349, "keystone_fire_spells_become_chaos_spells": 42680,
-             "keystone_blood_magic": 51749, "keystone_darkness": 14793, "keystone_giants_blood": 32349}
+             "keystone_blood_magic": 51749, "keystone_darkness": 14793, "keystone_giants_blood": 32349,
+             "keystone_eldritch_battery": 57513}
 # Two keystones at once.
 PAIRS = (("resolute_technique", "keystone_iron_reflexes"), ("keystone_chaos_inoculation", "keystone_iron_reflexes"),
-         ("keystone_blood_magic", "keystone_darkness"))
+         ("keystone_blood_magic", "keystone_darkness"), ("keystone_eldritch_battery", "keystone_chaos_inoculation"),
+         ("keystone_eldritch_battery", "keystone_blood_magic"))
 SCENARIOS = (("pob", "mace_strike_phys_pct"), ("pob", "mace_strike_phys_pct+eva"), ("pob", "bow_shot_aspd_crit"),
              ("pob", "bow_shot_aspd_crit+eva"), ("pob", "fireball_fire_nodes"), ("pob", "firebolt_crit_nodes"),
              ("pob", "spark_lightning_nodes"), ("pob", "mace_strike_phys_pct+body"), ("pob", "fireball_fire_nodes+body"),
              ("lexicon", "mixed_02"), ("lexicon", "mixed_09"), ("lexicon", "mixed_10"), ("lexicon", "mixed_11"),
-             ("lexicon", "def_es_evasion_armour"))
+             ("lexicon", "def_es_evasion_armour"), ("lexicon", "def_es_evasion_armour+body"))
 # Scenarios scored as they are (their own nodes already hold keystones in PoB): only the baseline variant.
 AS_IS = (("lexicon", "mixed_09"), ("lexicon", "mixed_10"), ("lexicon", "mixed_11"))
 # Attack scenarios also run against an enemy with evasion (`<name>+eva`): the hit chance shows only below 100%.
 WITH_EVASION = (("pob", "mace_strike_phys_pct"), ("pob", "bow_shot_aspd_crit"))
 ENEMY_EVASION = 1500
+# Scenarios also run with a body armour worn (`<name>+body`): Golden Mantle has energy shield, so Eldritch Battery moves a slot value
+# next to the tree's energy shield with its increases (#276).
+WITH_BODY = (("lexicon", "def_es_evasion_armour"),)
 # Variants that differ from PoB with a known cause (status becomes `allowed:mismatch`). Empty until a cause is documented.
 ALLOWED = {}
 
@@ -57,12 +67,18 @@ def _with_evasion(out):
     return out
 
 
+def _with_body(out):
+    for key in WITH_BODY:
+        out[(key[0], key[1] + "+body")] = {**out[key], "name": key[1] + "+body", "items": out[key]["items"] + [cj.BODY]}
+    return out
+
+
 def load_scenarios(sets):
-    return _with_evasion(cj.load_scenarios(sets))
+    return _with_body(_with_evasion(cj.load_scenarios(sets)))
 
 
 def load_inputs(inputs):
-    return _with_evasion(cj.load_inputs(inputs))
+    return _with_body(_with_evasion(cj.load_inputs(inputs)))
 
 
 def variants_for(scenarios):
@@ -74,7 +90,7 @@ def variants_for(scenarios):
             continue
         out += [{"key": key, "config": s, "keystones": [s]} for s in KEYSTONES]
         out += [{"key": key, "config": "+".join(p), "keystones": list(p)} for p in PAIRS]
-    return out
+    return out + kl.variants()
 
 
 def nodes_of(scn, variant):
@@ -82,6 +98,13 @@ def nodes_of(scn, variant):
 
 
 def pob_input(scn, variant):
+    if "legality" in variant:
+        # Giant's Blood legality (#276): the host scenario with no items, the main hand and the off-hand base as item texts.
+        legal = {k: kl.item_text(v) for k, v in variant["legality"].items()}
+        return {"name": f"{variant['key'][0]}/{variant['key'][1]}/{variant['config']}", "class": scn["class"],
+                "level": scn["level"], "skill": scn["skill"], "gem_id": scn.get("gem_id"), "skill_level": scn["skill_level"],
+                "nodes": nodes_of(scn, variant), "items": [], "supports": scn["supports"], "config": scn["config"],
+                "legality": legal}
     return {"name": f"{variant['key'][0]}/{variant['key'][1]}/{variant['config']}", "class": scn["class"],
             "level": scn["level"], "skill": scn["skill"], "gem_id": scn.get("gem_id"), "skill_level": scn["skill_level"],
             "nodes": nodes_of(scn, variant), "items": [{"text": i["text"]} for i in scn["items"]],
@@ -101,7 +124,8 @@ def run_pob(inputs, pob2_mcp, pob_root, runner):
 
 
 _KEPT = re.compile(r"^(AverageHit|AverageDamage|Speed|TotalDPS|HitChance|AccuracyHitChance|Accuracy|CritMultiplier|CritChance|"
-                   r"PreEffectiveCritChance|CritEffect|Life|Mana|Spirit|Armour|Evasion|EnergyShield|(Fire|Cold|Lightning|Chaos)ResistTotal)$")
+                   r"PreEffectiveCritChance|CritEffect|Life|Mana|ManaCost|Spirit|Armour|Evasion|EnergyShield|GlobalWeaponAttributeRequirements|GlobalItemAttributeRequirements|"
+                   r"(Fire|Cold|Lightning|Chaos)ResistTotal)$")
 
 
 def slim(pob):
@@ -130,15 +154,18 @@ def engine_run(scorer, world, scn, variant, rewards):
                      dict(build.counts), (), None, scorer.replay.keystone_index)
     rule = res.rule
     crit = res.hits[0].breakdown if res.result and res.hits else None
-    return score, d, rule, crit
+    cost = res.timed.bindings[0].amount if res.result else None   # the mana cost the replay pays (Eldritch Battery doubles it)
+    return score, d, rule, crit, cost
 
 
-def compare(scn, score, d, res, crit):
-    """Fields (name, PoB, engine, ok): cj.compare plus Mana, Spirit and the crit chance."""
+def compare(scn, score, d, res, crit, cost=None):
+    """Fields (name, PoB, engine, ok): cj.compare plus Mana, Spirit, the crit chance and the mana cost of the skill."""
     fields = cj.compare(scn, score, d, res)
     out = res["out"]
     for name in ("Mana", "Spirit"):
         fields.append([name, out.get(name), d[name], out.get(name) == d[name]])
+    if "ManaCost" in out and cost is not None:
+        fields.append(["ManaCost", out["ManaCost"], cost, out["ManaCost"] == cost])
     hit = res.get("out_mainhand") or out
     if crit is not None and "CritChance" in hit:
         want, got = hit["CritChance"], float(crit.crit_pct)
@@ -177,23 +204,36 @@ def main(argv=None):
     else:
         variants = variants_for(scenarios)
         pob_in = load_inputs(args.inputs)
-        pob = run_pob([pob_input(pob_in[tuple(v["key"])], v) for v in variants], args.pob2_mcp, args.pob_root, args.runner)
+        pob = run_pob([pob_input(pob_in[kl.HOST if "legality" in v else tuple(v["key"])], v) for v in variants], args.pob2_mcp, args.pob_root, args.runner)
         if args.save_pob:
             args.save_pob.write_text(json.dumps({"variants": variants, "pob": slim(pob)}, indent=1, sort_keys=True) + "\n",
                                      encoding="utf-8", newline="\n")
     results = {r["name"]: r for r in pob["results"]}
     rows, base_ok = [], {}
+    legal_exp = None
     for v in variants:
         key = tuple(v["key"])
-        scn = scenarios[key]
         name = f"{key[0]}/{key[1]}/{v['config']}"
+        if "legality" in v:
+            res = results.get(name)
+            if res is None or "error" in res:
+                rows.append({"scenario": f"{key[0]}/{key[1]}", "config": v["config"], "fields": [], "status": "pob error",
+                             "notes": [(res or {}).get("error", "missing")]})
+                continue
+            legal_exp = legal_exp or kl.export()
+            baseline = results.get(f"{key[0]}/{key[1]}/baseline")
+            rows.append(kl.rows_for(v, res["legality"], legal_exp, baseline["legality"] if baseline else None))
+            if v["config"] == "baseline":
+                base_ok[rows[-1]["scenario"]] = rows[-1]["status"] == "ok"
+            continue
+        scn = scenarios[key]
         row = {"scenario": f"{key[0]}/{key[1]}", "config": v["config"], "fields": [], "notes": []}
         res = results.get(name)
         if res is None or "error" in res:
             rows.append({**row, "status": "pob error", "notes": [(res or {}).get("error", "missing")]})
             continue
         try:
-            score, d, rule, crit = engine_run(scorer, world, scn, v, POB_DEFAULT_REWARDS)
+            score, d, rule, crit, cost = engine_run(scorer, world, scn, v, POB_DEFAULT_REWARDS)
         except (v4.Skip, v4.Unmapped) as exc:
             rows.append({**row, "status": "unmapped", "notes": [str(exc)]})
             continue
@@ -201,7 +241,11 @@ def main(argv=None):
         if score.status != "scored":
             rows.append({**row, "status": "refused", "notes": list(score.reasons)})
             continue
-        row["fields"] = compare(scn, score, d, res, crit)
+        # Blood Magic pays the cost in Life (PoB shows ManaCost 0): the engine has no life cost slot (partial line), so not compared.
+        paid_in_life = "keystone_blood_magic" in v["keystones"]
+        row["fields"] = compare(scn, score, d, res, crit, None if paid_in_life else cost)
+        if paid_in_life:
+            row["notes"].append("ManaCost not compared: Blood Magic converts the cost to Life, which the engine does not model")
         row.update(dps=((res.get("out_mainhand") or res["out"])["TotalDPS"], float(score.dps)), coverage=float(score.coverage))
         bad = [f for f in row["fields"] if not f[3]]
         row["status"] = "mismatch" if bad else "ok"

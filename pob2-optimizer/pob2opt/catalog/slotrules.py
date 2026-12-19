@@ -31,6 +31,18 @@ from typing import Any, Iterable, Mapping
 UNARMED = "Unarmed"
 #: Flag value of an off-hand rule that assumes no keystone.
 NO_FLAG = "none"
+#: Off-hand rule flag (the client keyword popup id) -> (client id of the keystone passive that sets it, its name). Only the
+#: flags listed here are read from the build; the others stay unknown (#276).
+OFF_HAND_KEYSTONES = {"GiantsBlood": ("passive_keystone_giants_blood", "Giant's Blood")}
+#: Giant's Blood: "Triple Attribute requirements of weapons".
+WEAPON_REQUIREMENT_FACTOR = 3
+
+
+def scaled_requirement(needed, weapon, tripled):
+    """The attribute requirement of an item once Giant's Blood is read: a weapon's is tripled and rounded down."""
+    return float(int(needed * WEAPON_REQUIREMENT_FACTOR)) if tripled and weapon else needed
+
+
 #: In ``undecided_categories``: every category the rule does not accept is
 #: undecided (an off-hand slot with a main hand whose bases disagree).
 ANY_OTHER = "*"

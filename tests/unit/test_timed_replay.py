@@ -124,3 +124,22 @@ def test_timed_replay_rejects_profile_tampering():
     assert engine.run(Actor(10), (Target("t", 100),), [TimedRequest(act(), 1, "cast")], LIMIT).result
     with pytest.raises(ValueError):
         TimedReplay(*args)
+
+
+def test_cost_multiplier_pays_the_mana_cost_and_the_drain_that_many_times():
+    # Eldritch Battery (#276): the bound cost is the paid cost.
+    plain = go(build(), [TimedRequest(act(), 1, "cast")])
+    double = go(build(), [TimedRequest(act(), 1, "cast", cost_mult=2)])
+    assert plain.bindings[0].amount == 3 and double.bindings[0].amount == 6
+    assert double.result.actor.mana == 24 and plain.result.actor.mana == 27
+    args = build((RATE,), cast_us=2_000_000)
+    rate = go(args, [TimedRequest(act(delay_us=900_000), 1, "cast", drain_during_action=True)]).bindings[0].rate_per_minute
+    doubled = go(args, [TimedRequest(act(delay_us=900_000), 1, "cast", drain_during_action=True, cost_mult=2)])
+    assert doubled.bindings[0].rate_per_minute == 2 * rate
+    for bad in (0, -1, 1.5, True):
+        assert go(build(), [TimedRequest(act(), 1, "cast", cost_mult=bad)]).status == "unsupported"
+
+
+def test_pays_mana_reads_the_cost_components():
+    replay = TimedReplay(*build())
+    assert replay.pays_mana("fire", 1) and not replay.pays_mana("fire", 99) and not replay.pays_mana("none", 1)

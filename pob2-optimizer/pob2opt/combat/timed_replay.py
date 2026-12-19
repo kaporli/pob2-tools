@@ -22,6 +22,7 @@ class TimedRequest:
     speed_pct: int = 100
     recovery_pct: int = 100
     drain_during_action: bool = False
+    cost_mult: int = 1   # Eldritch Battery (#276): the Mana and ManaPerMinute components are paid this many times
 
 
 @dataclass(frozen=True)
@@ -116,6 +117,11 @@ class TimedReplay:
         self._profiles = _profiles(costs, profiles, profile_hash)
         self._profile_hash = profile_hash
 
+    def pays_mana(self, skill, level):
+        """True when the skill level has a Mana or ManaPerMinute cost (False for an unknown level)."""
+        cost = self._costs.get((skill, level))
+        return not isinstance(cost, str) and cost is not None and bool(cost.amount or cost.rate_per_minute)
+
     def _bind(self, request):
         if not isinstance(request, TimedRequest) or not isinstance(request.action, Action):
             raise ValueError("expected TimedRequest with Action")
@@ -142,10 +148,14 @@ class TimedReplay:
             raise ValueError("rate components require an explicit action-length drain")
         duration, cooldown, uses = resolve(self._timing[key], request.kind, request.weapon_us,
                                            request.speed_pct, request.recovery_pct)
+        if type(request.cost_mult) is not int or request.cost_mult < 1:
+            raise ValueError("invalid cost multiplier")
+        amount = cost.amount * request.cost_mult
+        rate = None if cost.rate_per_minute is None else cost.rate_per_minute * request.cost_mult
         bound = replace(a, duration_us=duration, cooldown_us=cooldown, stored_uses=uses,
-                        cost=cost.amount, mana_per_minute=cost.rate_per_minute or 0)
-        return bound, TimedBinding(a.skill, request.level, cost.level_row, cost.amount,
-                                   cost.rate_per_minute, duration, cooldown, uses)
+                        cost=amount, mana_per_minute=rate or 0)
+        return bound, TimedBinding(a.skill, request.level, cost.level_row, amount,
+                                   rate, duration, cooldown, uses)
 
     def run(self, actor, targets, requests, limit_us, *, max_events=DEFAULT_MAX_EVENTS):
         if not _isint(max_events, 1):
