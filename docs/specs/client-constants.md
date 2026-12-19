@@ -41,7 +41,7 @@ Build 27491293, hash `6eb8b1b7eb8c021a0fcf364441acbaf9d9274976a96a07da3cf2653dda
 | `strength_per_level` etc. 0 | Misc.lua 298-300 | Character.ot, all 0 | not used |
 | weapon sets (`base_number_of_weapon_sets` 2, `enable_weapon_sets`, `base_weapon_swap_duration_ms`) | `catalog/rules.py` reads `characterConstants` from the PoB export | Character.ot has all three | not replaced: part of the PoB export pipeline (`catalog.export`), outside this change |
 | `life_per_strength` 2, `mana_per_intelligence` 2, `accuracy_per_dexterity` 6 | CalcPerform 706, 717, 712; Data.lua 250 | none in Character.ot, Monster.ot or GameConstants. Candidate: attribute stat definitions, unverified | no client source found, kept in `class_base.UNSOURCED` |
-| quest rewards (+20 Life, 5% Life, 5% Mana, +100 Spirit, +10% resistances) | QuestRewards.lua, ConfigOptions 56-80 | tables `QuestRewards`, `QuestStaticRewards` hold per-quest rewards; which are taken is a campaign choice | not replaced: needs a decoded reward table and a rule for the default set |
+| quest rewards (+20 Life, 5% Life, 5% Mana, +100 Spirit, +10% resistances) | QuestRewards.lua, ConfigOptions 56-80 | `QuestStaticRewards`, `PassiveSkillQuestStaticRewards` and the `QuestFlagReward*` passive rows | replaced: `catalog.campaign_rewards/1`, see docs/specs/campaign-rewards.md; the client set is larger than PoB's default |
 | `ARMOUR_RATIO` 10 | Data.lua 270 | none found | no client source found, kept in `incoming` |
 | `RESIST_FLOOR` -200, `RESIST_CAP` 90 (maximum maximum resistance) | Data.lua 256-257 | none found | no client source found, kept in `defences`, `incoming` |
 | `HITS_SPEEDUP` 8, `HITS_MAX_DAMAGE` 1e8, `HITS_MAX_ITERATIONS` 50 | Data.lua 312-316 | none: PoB's own EHP solver limits | PoB tuning, kept |
@@ -54,7 +54,7 @@ No client value differs from the PoB value for any replaced constant.
 ## Engine inputs
 
 * `class_base.capture(install, tools, constants=None)` embeds the snapshot; `load` returns a `ClassIndex` with
-  `.constants` (`Constants`). `defences`, `character`, `accuracy` read it. Schema is now `catalog.class_base/2`.
+  `.constants` (`Constants`). `defences`, `character`, `accuracy` read it. Schema is now `catalog.class_base/3` (campaign rewards embedded).
 * `incoming.evade_chance`, `taken_per_hit`, `max_hit`, `survival` take a keyword `rules` (`Constants`).
 * `mitigation.mitigate(damage, enemy, rules)`; `typed_hit.resolve_hit(..., rules=)`.
 * `DamageReplay(..., constants=(snapshot, hash))`; required for typed hits (`typed-hit/1` and up). A class base

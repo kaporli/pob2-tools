@@ -30,6 +30,7 @@ from pathlib import Path
 
 import check_defences
 import check_typed_v4 as v4
+from pob_oracle import POB_DEFAULT_REWARDS
 from pob2opt.catalog import (action_profiles, armour_bases, class_base, client_constants, client_stats, gear, passives,
                              skill_conversions, skill_costs, skill_timing, typed_v3)
 from pob2opt.catalog.passives import DEFENCE_NAMES
@@ -234,7 +235,8 @@ def compare_def(index, pas, mods, armour, scn, pob, items, states):
     for state, (conditions, counts) in states.items():
         try:
             got = defences_mod.defences(index, scn["class"], scn["level"], nodes, worn, pas, mods, weapons=weapons,
-                                        armour=armour, conditions=conditions, counts=counts)
+                                        armour=armour, conditions=conditions, counts=counts,
+                                        rewards=POB_DEFAULT_REWARDS)
         except ValueError as exc:
             return {**out, "status": "refused", "notes": [f"{state}: {exc}"]}
         mine = check_defences.flat(got)

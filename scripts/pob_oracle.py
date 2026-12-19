@@ -11,6 +11,28 @@ from collections import defaultdict
 
 from pob2opt.catalog.passives import _DAMAGE, _FLAG_TAGS, _KEYWORD_TAGS, _OTHER, DEFENCE_NAMES, WEAPON_FLAGS
 
+# Campaign rewards PoB 0.26.0 turns on by default (Data/QuestRewards.lua useConfig entries with a Stat, ConfigOptions.lua
+# 56-80; the list options default to Nothing), as client reward ids (catalog.campaign_rewards). Oracle side only: the
+# engine's own preset is the client's (see docs/specs/campaign-rewards.md for the difference). The PoB option each
+# stands for is in the comment.
+POB_DEFAULT_REWARDS = (
+    "passive:QuestFlagRewardPassiveCroneDropUsed",  # Act 1 Clearfell Beira: +10% Cold Resistance
+    "passive:QuestFlagRewardPassiveSpiritDraught1Used",  # Act 1 Freythorn King In The Mists: +30 Spirit
+    "passive:QuestFlagRewardPassiveManorGargoyleUsed",  # Act 1 Ogham Manor Candlemass: +20 maximum Life
+    "passive:QuestFlagRewardPassiveKinarhaShrineActivated",  # Act 2 Sisters of Garukhan Shrine: +10% Lightning
+    "passive:QuestFlagRewardPassiveSpiritDraught2Used",  # Act 3 Azak Bog Ignagduk: +30 Spirit
+    "passive:QuestFlagRewardPassiveSoulCoreConsumableUsed",  # Act 3 Jiquani's Machinarium Blackjaw: +10% Fire
+    "passive:QuestFlagRewardPassiveNavaliCorpseActivated",  # Act 4 Silent Hall: 5% increased Maximum Mana
+    "passive:QuestFlagRewardPassiveWaterWheelVial-TitansHeadUsed",  # Interlude 2 Molten Shrine: 5% increased Life
+    "passive:QuestFlagRewardPassiveGemcrustSkullUsed",  # Interlude 3 Lythara: +40 Spirit
+)
+# PoB config variable of each default option, in the same order (ConfigOptions.lua: "quest" .. Description .. Area .. Info).
+POB_DEFAULT_OPTIONS = (
+    "questAct 1ClearfellBeira", "questAct 1FreythornKing In The Mists", "questAct 1Ogham ManorCandlemass",
+    "questAct 2Spires of DesharSisters of Garukhan Shrine", "questAct 3Azak BogIgnagduk",
+    "questAct 3Jiquani's MachinariumBlackjaw", "questAct 4Eye of HinekoraSilent Hall",
+    "questInterlude 2Khari CrossingMolten Shrine", "questInterlude 3Kriar VillageLythara")
+
 TYPES = ("INC", "MORE", "BASE", "FLAG", "OVERRIDE")
 VALUES = ("client", "negated", "flag", "fixed")
 CONFLICT = "conflicting PoB parse"

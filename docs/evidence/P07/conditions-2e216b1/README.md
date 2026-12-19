@@ -33,7 +33,7 @@ python -I $ds/scripts/assemble_cond.py $ds                                  # po
 ## Audit
 
 `$game`, `$tools` as in the specs; run from the repository root. Hashes for build 27491293: constants `6eb8b1b7eb8c021a0fcf364441acbaf9d9274976a96a07da3cf2653ddad6ea5b`,
-class base `47187066512830bb51c9d9b03cf096c5ba9e899f0159072df37a77b98ce6d188`, armour bases `1b9e2eb9d2b44eb21ca3f4ea8ad4d5d9d4f2b039e932baa1e2f52f0d51f6155b`,
+class base `01f0657d11f7ebf2140c910f52878de415a4b5ff0d8cca92c041a7aaf318b0cf`, armour bases `1b9e2eb9d2b44eb21ca3f4ea8ad4d5d9d4f2b039e932baa1e2f52f0d51f6155b`,
 passives `ae8a3f68bbc3e1efcede19f0215a233798367e9ac3d369afcfb6c03df3746e3a`, gear (`catalog.gear_mods/2`) `188fa6d2bc309a14a9ac403fc2868581c096bff8476d9123cda26a1155851af8`,
 conversions `15d773ddae09da0d4245ac9b430d3e4a21d4882236aa35e764badfc95dff2526`, cost `449818cefcbd473b2c59d11bfa110c4af74493e074462e6486812f6a6a5c79d3`, timing
 `d5b9648eb2148c2d5ecf9b455fe4a9f79ec67da413bcd4429b5260136f01b895`, profile `28f6885316bd90f7a37cedb396c44c47c6c057654950bef09e5f0255bb7efb77`, damage
@@ -45,7 +45,7 @@ python scripts/check_conditions.py --install $game --tools $tools --coverage `
   --profile-hash 28f6885316bd90f7a37cedb396c44c47c6c057654950bef09e5f0255bb7efb77 --damage-hash 6a14155b19d40b406f2bf4921e5e223a403cac8bea13b49855dc55a332eb2cb7 `
   --passives-hash ae8a3f68bbc3e1efcede19f0215a233798367e9ac3d369afcfb6c03df3746e3a --gear-hash 188fa6d2bc309a14a9ac403fc2868581c096bff8476d9123cda26a1155851af8 `
   --conversions-hash 15d773ddae09da0d4245ac9b430d3e4a21d4882236aa35e764badfc95dff2526 --constants-hash 6eb8b1b7eb8c021a0fcf364441acbaf9d9274976a96a07da3cf2653ddad6ea5b `
-  --class-base-hash 47187066512830bb51c9d9b03cf096c5ba9e899f0159072df37a77b98ce6d188 --armour-hash 1b9e2eb9d2b44eb21ca3f4ea8ad4d5d9d4f2b039e932baa1e2f52f0d51f6155b `
+  --class-base-hash 01f0657d11f7ebf2140c910f52878de415a4b5ff0d8cca92c041a7aaf318b0cf --armour-hash 1b9e2eb9d2b44eb21ca3f4ea8ad4d5d9d4f2b039e932baa1e2f52f0d51f6155b `
   --allow enemy_blinded,endurance_charges
 ```
 

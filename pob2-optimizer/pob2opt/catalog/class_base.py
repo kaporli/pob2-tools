@@ -2,9 +2,10 @@
 
 The client `Characters` table gives each class its base life, mana, attributes and unarmed weapon.
 Life, mana and accuracy per level, base evasion and the level cap come from the client constants snapshot
-(catalog.client_constants: Character.ot, ExperienceLevels), embedded in this snapshot. The attribute bonuses
-and the quest rewards have no client source found yet and stay fixed below with their PoB lines
-(commit 2e216b1); see docs/specs/client-constants.md.
+(catalog.client_constants: Character.ot, ExperienceLevels), embedded in this snapshot. The campaign quest rewards
+come from the embedded campaign rewards snapshot (catalog.campaign_rewards); a scenario names the rewards taken
+(`rewards`: "all" for the client preset, None, or a set of reward ids). The attribute bonuses have no client source
+found yet and stay fixed below with their PoB lines (commit 2e216b1); see docs/specs/client-constants.md.
 """
 from __future__ import annotations
 
@@ -13,9 +14,10 @@ from fractions import Fraction
 
 from ..chayula.client import read_tables
 from ..domain.identity import content_hash
-from . import client_constants
+from . import campaign_rewards, client_constants
+from .passives import DEFENCE_NAMES
 
-SCHEMA = "catalog.class_base/2"
+SCHEMA = "catalog.class_base/3"
 _FIELDS = (("id", "Id"), ("name", "Name"), ("integer_id", "IntegerId"), ("base_life", "BaseMaxLife"),
            ("base_mana", "BaseMaxMana"), ("strength", "BaseStrength"), ("dexterity", "BaseDexterity"),
            ("intelligence", "BaseIntelligence"), ("unarmed_min", "MinDamage"), ("unarmed_max", "MaxDamage"),
@@ -29,18 +31,15 @@ UNSOURCED = {
     "mana_per_intelligence": (2, "CalcPerform.lua 717"),
     "accuracy_per_dexterity": (6, "Data.lua 250 AccuracyPerDexBase; CalcPerform.lua 712"),
 }
-# Quest rewards PoB turns on by default (ConfigOptions.lua 56-70, defaultState = true). Data/QuestRewards.lua.
-QUEST = {"life": 20, "life_inc_pct": 5, "mana_inc_pct": 5, "spirit": 100}
-QUEST_SOURCE = ("QuestRewards.lua: +20 maximum Life (45), 5% increased maximum Life (255), "
-                "5% increased Maximum Mana (156), Spirit +30 (26), +30 (105), +40 (281)")
 # Character.ot strength_per_level, dexterity_per_level and intelligence_per_level are 0 and not read here.
 # Dexterity gives no Evasion and Strength gives no Armour in this PoB (CalcPerform.lua 700-720).
 
 
 class ClassIndex(dict):
-    """{class name: row} with the client constants the snapshot was captured with (`constants`)."""
+    """{class name: row} with the client constants (`constants`) and campaign rewards (`rewards`) it was captured with."""
 
     constants: client_constants.Constants
+    rewards: campaign_rewards.Rewards
     unsourced: dict
 
 
@@ -78,18 +77,21 @@ def project(tables):
     return sorted(out, key=lambda r: r["integer_id"])
 
 
-def capture(install, tools, constants=None):
-    """constants: a client_constants snapshot; read from the client when omitted."""
+def capture(install, tools, constants=None, rewards=None):
+    """constants, rewards: client_constants and campaign_rewards snapshots; read from the client when omitted."""
     build, versions, digest, raw = read_tables(install, tools, base=True)
     client = client_constants.capture(install, tools) if constants is None else constants
     if client.get("sources", {}).get("steam_build") != build:
         raise ValueError("client constants snapshot is from another Steam build")
+    campaign = campaign_rewards.capture(install, tools) if rewards is None else rewards
+    if campaign.get("sources", {}).get("steam_build") != build:
+        raise ValueError("class base campaign rewards snapshot is from another Steam build")
     return {"schema": SCHEMA,
             "sources": {"steam_build": build, "tools": versions, "schema_sha256": digest,
                         "files": raw["files"], "bundles": raw["bundles"]},
             "client_constants": client, "client_constants_sha256": content_hash(client),
-            "constants": {k: v for k, (v, _) in UNSOURCED.items()},
-            "quest": dict(QUEST), "classes": project(raw["tables"])}
+            "campaign_rewards": campaign, "campaign_rewards_sha256": content_hash(campaign),
+            "constants": {k: v for k, (v, _) in UNSOURCED.items()}, "classes": project(raw["tables"])}
 
 
 def load(snapshot, digest):
@@ -97,14 +99,17 @@ def load(snapshot, digest):
     if (not isinstance(snapshot, dict) or snapshot.get("schema") != SCHEMA
             or not isinstance(snapshot.get("classes"), list) or content_hash(snapshot) != digest):
         raise ValueError("invalid or stale class base snapshot")
-    if (snapshot.get("constants") != {k: v for k, (v, _) in UNSOURCED.items()}
-            or snapshot.get("quest") != QUEST):
+    if snapshot.get("constants") != {k: v for k, (v, _) in UNSOURCED.items()}:
         raise ValueError("class base snapshot constants differ from this code")
     client = snapshot.get("client_constants")
     if not isinstance(client, dict) or content_hash(client) != snapshot.get("client_constants_sha256"):
         raise ValueError("class base snapshot client constants do not match their hash")
+    campaign = snapshot.get("campaign_rewards")
+    if not isinstance(campaign, dict) or content_hash(campaign) != snapshot.get("campaign_rewards_sha256"):
+        raise ValueError("class base snapshot campaign rewards do not match their hash")
     index = ClassIndex()
     index.constants = client_constants.load(client, snapshot["client_constants_sha256"])
+    index.rewards = campaign_rewards.load(campaign, snapshot["campaign_rewards_sha256"])
     index.unsourced = {k: v for k, (v, _) in UNSOURCED.items()}
     for row in snapshot["classes"]:
         if not isinstance(row, dict) or set(row) != {k for k, _ in _FIELDS} or row["name"] in index:
@@ -184,25 +189,53 @@ def incomplete(refused, partial):
                          if any(w in (stats if isinstance(stats, str) else ",".join(stats)) for w in _ATTRIBUTE_WORDS)}))
 
 
-def character(index, class_name, level, rows=(), quests=True):
+def reward_rows(index, rewards="all"):
+    """Rows of the taken campaign rewards that the character totals read, and the stats they leave out.
+
+    rewards: "all" (the client preset), None, or a collection of reward ids (campaign_rewards.select).
+    Returns (rows, ignored): rows are plain BASE or INC rows of a defence or attribute name; ignored is
+    [(source, stat, reason)] for every other stat (no row, a condition, or a name no total reads)."""
+    got = campaign_rewards.rows(index.rewards, campaign_rewards.select(index.rewards, rewards))
+    rows = []
+    ignored = [(r["source"], r["stat"], r["reason"]) for r in got["refusals"]]
+    for r in got["rows"]:
+        if r["name"] not in DEFENCE_NAMES and r["name"] not in ATTRIBUTES:
+            ignored.append((r["source"], r["stat"], "not a defence stat"))
+        elif r.get("unapplied") or r.get("scale") or r["tags_required"] or r["keywords_required"]                 or r.get("weapon_class") or r.get("requires"):
+            ignored.append((r["source"], r["stat"], "unapplied or conditional row"))
+        elif r["kind"] not in ("BASE", "INC"):
+            ignored.append((r["source"], r["stat"], f"{r['name']} {r['kind']} not summed"))
+        else:
+            rows.append(r)
+    return rows, ignored
+
+
+def _sum(rows, name, kind):
+    return sum(r["value"] for r in rows if r["name"] == name and r["kind"] == kind)
+
+
+def character(index, class_name, level, rows=(), rewards="all"):
     """A naked character as PoB shows it: Life, Mana, EnergyShield, Str, Dex, Int, Accuracy, Evasion, Armour, Spirit.
 
     Life and Mana are base * (1 + INC / 100) in doubles, rounded (CalcDefence.lua 74-103: no conversion, extra or
     total, so (base * 1 + 0) * (1 + inc / 100) * 1 + 0); a result is at least 1.
-    Life base = BaseMaxLife + 12 * level + 2 * Str; Mana base = BaseMaxMana + 4 * level + 2 * Int.
+    Life base = BaseMaxLife + 12 * level + 2 * Str + BASE rows; Mana base = BaseMaxMana + 4 * level + 2 * Int + BASE rows.
     PoB's 12 * level + 16 and 4 * level + 30 read 16 and 30 from the client bases.
-    quests: PoB's default-on quest rewards (+20 Life, 5% increased Life and Mana, +100 Spirit).
+    rewards: the campaign rewards taken ("all", None or reward ids), applied as modifier rows (`reward_rows`).
     """
     c, k = index.constants, index.unsourced
     row, level = _class(index, class_name), _level(level, index)
-    attrs = attributes(index, class_name, rows)
-    q = QUEST if quests else dict.fromkeys(QUEST, 0)
-    life = row["base_life"] + c.life_per_level * level + k["life_per_strength"] * attrs["Str"] + q["life"]
-    mana = row["base_mana"] + c.mana_per_level * level + k["mana_per_intelligence"] * attrs["Int"]
-    return {"Life": max(_rnd(life * (1 + q["life_inc_pct"] / 100)), 1),
-            "Mana": max(_rnd(mana * (1 + q["mana_inc_pct"] / 100)), 1),
-            "EnergyShield": 0, **attrs, "Accuracy": accuracy(index, class_name, level, rows),
-            "Evasion": c.base_evasion_rating, "Armour": 0, "Spirit": max(q["spirit"], 1)}
+    taken, _ = reward_rows(index, rewards)
+    attrs = attributes(index, class_name, list(rows) + [r for r in taken if r["name"] in ATTRIBUTES])
+    life = row["base_life"] + c.life_per_level * level + k["life_per_strength"] * attrs["Str"] + _sum(taken, "Life", "BASE")
+    mana = (row["base_mana"] + c.mana_per_level * level + k["mana_per_intelligence"] * attrs["Int"]
+            + _sum(taken, "Mana", "BASE"))
+    spirit = _sum(taken, "Spirit", "BASE")
+    return {"Life": max(_rnd(life * (1 + _sum(taken, "Life", "INC") / 100)), 1),
+            "Mana": max(_rnd(mana * (1 + _sum(taken, "Mana", "INC") / 100)), 1),
+            "EnergyShield": 0, **attrs, "Accuracy": accuracy(index, class_name, level, list(rows) + [r for r in taken if r["name"] in ATTRIBUTES]),
+            "Evasion": c.base_evasion_rating, "Armour": 0,
+            "Spirit": max(_rnd(spirit * (1 + _sum(taken, "Spirit", "INC") / 100)), 1)}
 
 
 if __name__ == "__main__":

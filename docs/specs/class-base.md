@@ -1,6 +1,6 @@
 # Character base stats from class and level (#244)
 
-`catalog.class_base/2` gives a naked character's Life, Mana, EnergyShield, Str, Dex, Int, Accuracy,
+`catalog.class_base/3` gives a naked character's Life, Mana, EnergyShield, Str, Dex, Int, Accuracy,
 Evasion, Armour and Spirit from a class and a level, and lets `typed-hit/5` derive an attack's base
 accuracy from them. `typed-hit/1` to `/5` results are unchanged when no `character` is given.
 
@@ -16,7 +16,7 @@ A class is addressed by its client `Name`. Duplicate ids or names are refused.
 
 ## Constants
 
-`catalog.class_base/2` embeds a `catalog.client_constants/1` snapshot (`client_constants`, with its hash) and
+`catalog.class_base/3` embeds a `catalog.campaign_rewards/1` snapshot (`campaign_rewards`, with its hash) and a `catalog.client_constants/1` snapshot (`client_constants`, with its hash) and
 `load` returns a `ClassIndex` whose `constants` are those client values: `life_per_level` 12, `mana_per_level` 4,
 `accuracy_rating_per_level` 6, `base_evasion_rating` 7 (Character.ot) and `max_level` 100 (ExperienceLevels).
 See [client-constants.md](client-constants.md). The values below have no client source found yet and stay fixed in
@@ -31,9 +31,8 @@ the code with their PoB lines (PoB 2e216b1); `load` refuses a snapshot whose cop
 `strength_per_level`, `dexterity_per_level` and `intelligence_per_level` (Character.ot) are 0 and unread.
 Dexterity gives no Evasion and Strength no Armour in this PoB.
 
-Quest rewards (default on in PoB, ConfigOptions.lua 56-80): +20 maximum Life (QuestRewards.lua 45), 5% increased
-maximum Life (255), 5% increased maximum Mana (156), Spirit +30, +30, +40 (26, 105, 281). Their option lists
-(charms, thresholds) default to "Nothing". `quests=False` drops them.
+Quest rewards come from the client (docs/specs/campaign-rewards.md). `rewards` is "all" (the client preset, the
+default), None, or a set of reward ids; their rows add to Life, Mana, Spirit and the attributes like node rows.
 
 ## Formulas
 
@@ -43,10 +42,10 @@ so values like 25 * 1.82 round to 45 as in PoB, not 46. Integer arithmetic (the 
 
 * Attribute: `max(rnd(base * (100 + INC) / 100 * MORE), 0)` (CalcPerform.lua 435-438), base = class attribute
   plus BASE rows. Class attributes do not scale with level.
-* Life: `max(rnd((BaseMaxLife + 12 * level + 2 * Str + 20) * 1.05), 1)` (CalcDefence.lua 74-103).
+* Life: `max(rnd((BaseMaxLife + 12 * level + 2 * Str + BASE rows) * (1 + INC rows / 100)), 1)` (CalcDefence.lua 74-103).
   PoB's own term is `12 * level + 16`: the 16 is the client BaseMaxLife (verified on the real client).
-* Mana: `max(rnd((BaseMaxMana + 4 * level + 2 * Int) * 1.05), 1)`. PoB `4 * level + 30`: the 30 is BaseMaxMana.
-* Spirit: `max(100, 1)` with quests, else 1 (PoB keeps Spirit at least 1). EnergyShield and Armour: 0.
+* Mana: `max(rnd((BaseMaxMana + 4 * level + 2 * Int + BASE rows) * (1 + INC rows / 100)), 1)`. PoB `4 * level + 30`: the 30 is BaseMaxMana.
+* Spirit: `max(BASE rows, 1)` (PoB keeps Spirit at least 1). EnergyShield and Armour: 0.
   Evasion: 7.
 * Accuracy: `6 * (level - 1) + 6 * Dex` (CalcSetup.lua 977, CalcPerform.lua 712). Skill and gear modifiers then
   apply as in the hit: `floor((base + BASE) * (1 + INC / 100))` (CalcOffence.lua 2924).

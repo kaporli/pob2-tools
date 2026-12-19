@@ -2,7 +2,8 @@
 import sys
 from pathlib import Path
 
-from pob2opt.catalog import passives
+import campaign_fixture as camp
+from pob2opt.catalog import campaign_rewards, passives
 from pob2opt.combat import modifiers
 from pob2opt.combat.defences import defences
 
@@ -45,7 +46,8 @@ def test_defences_list_weapon_class_and_scaled_rows_as_ignored():
              2: {"graph_id": 2, "id": "b", "name": "B", "stats": [["synthetic_life_bow", 10]]},
              3: {"graph_id": 3, "id": "c", "name": "C", "stats": [["synthetic_life_scaled", 1000]]}}
     index = hand_stat_text.index(nodes, extra=texts)
-    classes = check_defences.excerpt_class_index([{"class": "Witch", "class_id": 1, "Str": 7, "Dex": 7, "Int": 15}], cc.RULES)
+    classes = check_defences.excerpt_class_index([{"class": "Witch", "class_id": 1, "Str": 7, "Dex": 7, "Int": 15}], cc.RULES,
+                                            campaign_rewards.load(*camp.PAIR))
     got = defences(classes, "Witch", 50, (1, 2, 3), (), index, {})
     assert [a[0] for a in got["applied"]] == ["passive:1"]
     assert {(s, why) for s, _, why in got["ignored"]} == {("passive:2", "conditional row"), ("passive:3", "unapplied row")}

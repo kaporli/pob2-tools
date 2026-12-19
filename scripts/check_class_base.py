@@ -3,7 +3,7 @@
 1. Constants: every client class has BaseMaxLife 16 and BaseMaxMana 30 (the constant terms of PoB's
    12 * Level + 16 and 4 * Level + 30), and its IntegerId equals the PoB class id of the same name in --class-stats.
 2. Naked characters: every row of --class-stats (runs/base-excerpt/class_stats.json) equals
-   class_base.character(class, level) for Life, Mana, EnergyShield, Str, Dex, Int, Evasion, Armour and Spirit.
+   class_base.character(class, level, rewards=PoB's default set) for Life, Mana, EnergyShield, Str, Dex, Int, Evasion, Armour and Spirit.
    Exact: PoB's rounding (floor(x + 0.5)) is part of the function. Accuracy is absent from the excerpt (no skill).
 3. Unarmed weapon: PoB Data.lua 638-649 (physical 2 to 5, 6 or 8, rate 1.65), for the classes in --class-stats only (legacy client classes are listed, not compared), against the client MinDamage, MaxDamage
    and WeaponSpeed (assumed to be milliseconds per attack, so rate = round(1000 / speed, 2)).
@@ -19,6 +19,7 @@ from pathlib import Path
 
 import check_typed_v4 as v4
 import check_typed_v5 as v5
+from pob_oracle import POB_DEFAULT_REWARDS
 from pob2opt.catalog import (action_profiles, class_base, gear, passives, skill_conversions, skill_costs,
                              skill_timing, typed_v3)
 from pob2opt.combat import modifiers
@@ -52,7 +53,7 @@ def naked_failures(index, rows):
             continue
         if cls["integer_id"] != r["class_id"]:
             out.append(f"{name}: client IntegerId {cls['integer_id']} != PoB class id {r['class_id']}")
-        mine = class_base.character(index, name, level)
+        mine = class_base.character(index, name, level, rewards=POB_DEFAULT_REWARDS)
         out += [f"{name} level {level} {k}: PoB {r[k]} engine {mine[k]}" for k in NAKED if r[k] != mine[k]]
         seen.add(name)
     return out, seen
