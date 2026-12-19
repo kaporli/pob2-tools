@@ -77,10 +77,11 @@ const select = decay ? {
   Mods: ['Id','Level','Domain','GrantedEffectsPerLevel',
          ...Array.from({length:8}, (_, i) => ['Stat'+(i+1),'Stat'+(i+1)+'Value']).flat()]
 }
-const base = process.argv[4] === '--base'
+const armour = process.argv[4] === '--armour'
+const base = process.argv[4] === '--base' || armour
 const typed3 = process.argv[4] === '--typed3' || base
 const sets = process.argv[4] === '--sets' || typed3
-const profiles = ['--profiles', '--damage', '--extended', '--sets', '--typed3', '--base'].includes(process.argv[4])
+const profiles = ['--profiles', '--damage', '--extended', '--sets', '--typed3', '--base', '--armour'].includes(process.argv[4])
 if (profiles) {
   select.GrantedEffects.push('ActiveSkill')
   select.ActiveSkills = ['Id', 'ActiveSkillTypes', 'IsManuallyCasted', 'IsGem']
@@ -131,6 +132,10 @@ if (base) {
   // Superset of --typed3: per-class base life, mana, attributes and unarmed weapon.
   select.Characters = ['Id','Name','BaseMaxLife','BaseMaxMana','WeaponSpeed','MinDamage','MaxDamage',
                        'MaxAttackDistance','IntegerId','BaseStrength','BaseDexterity','BaseIntelligence']
+}
+if (armour) {
+  // Superset of --base: base defences of armour, evasion, energy shield and ward items.
+  select.ArmourTypes = ['BaseItemType', 'Armour', 'Evasion', 'EnergyShield', 'Ward']
 }
 if (process.argv[4] === '--live') {
   select.PassiveSkills.push('Ascendancy')

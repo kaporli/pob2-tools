@@ -8,6 +8,9 @@
    equal PoB's, exactly. A weapon is a placeholder base: no defence depends on which weapon base it is, so no
    weapon is "unmapped" here. Item quality is not an input to these fields, so quality scenarios run too.
    A failure prints the sources that were applied, ignored, refused and partial.
+   With the client, the armour bases snapshot (--armour-hash) gives every worn armour piece its base defences and
+   a shield in Weapon 2 is not a weapon; the 8 local_* scenarios (armour pieces with local defence mods) are
+   then expected to match. Without it (excerpts) they are refused or mismatch.
 Any mismatch, refusal or unmapped scenario not named in --allow fails the run (PoB-version drift only).
 
 Input is the client (--install, --tools, the three hashes) or the excerpts (--passives-excerpt, --gear-excerpt;
@@ -15,13 +18,14 @@ the class index is then built from --class-stats, which is a stand-in: no unarme
 """
 import argparse
 import json
+import re
 from collections import Counter
 from pathlib import Path
 
 import check_gear
 import check_passives
 import check_typed_v4 as v4
-from pob2opt.catalog import class_base, gear, passives
+from pob2opt.catalog import armour_bases, class_base, gear, passives
 from pob2opt.combat.defences import RESISTS, defences
 from pob2opt.domain.identity import content_hash
 
@@ -62,30 +66,54 @@ def naked_failures(index, rows):
     return out
 
 
-def build(scn, pas, mods):
-    """Engine inputs for a scenario: (nodes, items) or raise v4.Unmapped."""
+def in_stat_order(entry, mod):
+    """The PoB roll values of a scenario mod in client stat order. PoB lists lines in display order, the client in
+    stat order (LocalIncreasedArmourAndBase3: percent first, flat second); lines are matched to stats by their
+    template range, and left in place when a range is missing or not unique."""
+    lines, ranges = mod["values"], []
+    for t in mod.get("template", ()):
+        found = re.findall(r"\((\d+)-(\d+)\)", t)
+        ranges.append(tuple(map(int, found[0])) if len(found) == 1 else None)
+    stats = [tuple(r) for _, r in entry["stats"]]
+    if len(lines) != len(stats) or len(ranges) != len(stats) or any(len(x) != 1 for x in lines):
+        return lines
+    order = [[k for k, r in enumerate(stats) if r == want] for want in ranges]
+    if any(len(o) != 1 for o in order) or sorted(o[0] for o in order) != list(range(len(stats))):
+        return lines
+    out = [None] * len(stats)
+    for line, (k,) in zip(lines, order):
+        out[k] = line
+    return out
+
+
+def build(scn, pas, mods, armour=None):
+    """Engine inputs for a scenario: (nodes, items) or raise v4.Unmapped. A weapon slot holds the placeholder
+    weapon unless its base is a known armour base (a shield)."""
     for n in scn["nodes"]:
         if n not in pas:
             raise v4.Unmapped(f"passive node {n} is not in the client snapshot")
     items = []
     for it in scn["items"]:
         try:
-            m = [{"mod_id": x["id"], "values": v4.roll_values(mods[x["id"]], x["values"])} for x in it["mods"]]
+            m = [{"mod_id": x["id"], "values": v4.roll_values(mods[x["id"]], in_stat_order(mods[x["id"]], x))}
+                 for x in it["mods"]]
         except KeyError as exc:
             raise v4.Unmapped(f"unknown client mod {exc}") from None
-        items.append({"slot": it["slot"], "base_id": PROBE if it["slot"] in gear.WEAPON_SLOTS else it["base"],
-                      "mods": m})
+        weapon = it["slot"] in gear.WEAPON_SLOTS and not (armour and armour_bases.find(armour, it["base"]))
+        items.append({"slot": it["slot"], "base_id": PROBE if weapon else it["base"],
+                      "quality": it.get("quality", 0), "mods": m})
     return tuple(scn["nodes"]), tuple(items)
 
 
-def compare(index, pas, mods, scn, pob, not_reported=()):
+def compare(index, pas, mods, scn, pob, not_reported=(), armour=None):
     """{"name", "status", "fields", "notes", "evidence"} for one scenario."""
     out = {"name": scn["name"], "fields": [], "notes": [], "evidence": []}
     if "error" in pob:
         return {**out, "status": "skipped", "notes": ["PoB run failed: " + pob["error"]]}
     try:
-        nodes, items = build(scn, pas, mods)
-        got = defences(index, scn["class"], scn["level"], nodes, items, pas, mods, weapons=[{"base_id": PROBE}])
+        nodes, items = build(scn, pas, mods, armour)
+        got = defences(index, scn["class"], scn["level"], nodes, items, pas, mods, weapons=[{"base_id": PROBE}],
+                       armour=armour)
     except v4.Unmapped as exc:
         return {**out, "status": "unmapped", "notes": [str(exc)]}
     except ValueError as exc:
@@ -114,13 +142,13 @@ def report(results):
     print({"pob": dict(counts)})
 
 
-def run(index, pas, mods, class_rows, scenarios, pob, allow, not_reported=()):
+def run(index, pas, mods, class_rows, scenarios, pob, allow, not_reported=(), armour=None):
     """Returns (failures, results)."""
     failures = naked_failures(index, class_rows)
     by_name = {r["name"]: r for r in pob["results"]}
     results = []
     for scn in scenarios["scenarios"]:
-        r = compare(index, pas, mods, scn, by_name[scn["name"]], not_reported) if scn["name"] in by_name else \
+        r = compare(index, pas, mods, scn, by_name[scn["name"]], not_reported, armour) if scn["name"] in by_name else \
             {"name": scn["name"], "status": "unmapped", "fields": [], "notes": ["no PoB result"], "evidence": []}
         if r["status"] in ("mismatch", "refused", "unmapped") and r["name"] in allow:
             r["status"] = "allowed:" + r["status"]
@@ -134,7 +162,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--install", type=Path)
     ap.add_argument("--tools", type=Path)
-    for key in ("class-base", "passives", "gear"):
+    for key in ("class-base", "passives", "gear", "armour"):
         ap.add_argument("--" + key + "-hash")
     ap.add_argument("--passives-excerpt", type=Path, help="passives.json instead of the client")
     ap.add_argument("--gear-excerpt", type=Path, help="mods.json instead of the client")
@@ -145,26 +173,30 @@ def main(argv=None):
     ap.add_argument("--not-reported", help="comma list of output fields PoB does not report (else a failure)")
     args = ap.parse_args(argv)
     rows = json.loads(args.class_stats.read_text(encoding="utf-8"))["rows"]
+    armour = None
     if args.passives_excerpt and args.gear_excerpt:
         index = excerpt_class_index(rows)
         pas = passives.project_passives(check_passives.excerpt_tables(args.passives_excerpt))
         mods = gear.project_item_mods(check_gear.excerpt_tables(args.gear_excerpt))
         print("excerpts (no client build)")
-    elif args.install and args.tools and args.class_base_hash and args.passives_hash and args.gear_hash:
+    elif (args.install and args.tools and args.class_base_hash and args.passives_hash and args.gear_hash
+            and args.armour_hash):
         snapshot = class_base.capture(args.install.resolve(), args.tools.resolve())
         index = class_base.load(snapshot, args.class_base_hash)
         pas = passives.load(passives.capture(args.install.resolve(), args.tools.resolve()), args.passives_hash)
         mods = gear.load(gear.capture(args.install.resolve(), args.tools.resolve()), args.gear_hash)
+        armour = armour_bases.load(armour_bases.capture(args.install.resolve(), args.tools.resolve()),
+                                   args.armour_hash)
         print("steam build", snapshot["sources"]["steam_build"])
     else:
-        ap.error("give the excerpts, or --install, --tools and the three hashes")
+        ap.error("give the excerpts, or --install, --tools and the four hashes")
     allow = {n for chunk in args.allow or [] for n in chunk.split(",") if n}
     scenarios = pob = {"scenarios": [], "results": []}
     if args.pob_defences and args.scenarios:
         scenarios = json.loads(args.scenarios.read_text(encoding="utf-8"))
         pob = json.loads(args.pob_defences.read_text(encoding="utf-8"))
     failures, results = run(index, pas, mods, rows, scenarios, pob, allow,
-                            set((args.not_reported or "").split(",")) - {""})
+                            set((args.not_reported or "").split(",")) - {""}, armour)
     print(len(rows), "naked rows", sorted(index))
     report(results)
     print("records", content_hash([[r["name"], r["status"], r["fields"], r["notes"]] for r in results]))

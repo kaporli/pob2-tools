@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import math
 
-from ..catalog import class_base
+from ..catalog import armour_bases, class_base
 from ..catalog.passives import DEFENCE_NAMES
 from . import modifiers
 
@@ -22,14 +22,18 @@ QUEST_RESISTANCE = 10
 ELEMENTS = ("Fire", "Cold", "Lightning")
 RESISTS = ELEMENTS + ("Chaos",)
 # Slots whose base type has built-in armour, evasion or energy shield (item:GetArmourDataValue, 1264-1292).
-# The client base items are not read here, so those values are not modeled.
+# Their values come from the armour bases snapshot (`armour=`); without it they are not modeled.
 BASE_DEFENCE_SLOTS = ("Helmet", "Body Armour", "Gloves", "Boots")
 BASE_DEFENCES = "item base defences not modeled"
+UNKNOWN_BASE = "item base not in the armour bases snapshot"
+# CalcDefence.lua 1377: slots whose item defences are added in this order (Weapon 3 does not exist here).
+ARMOUR_SLOTS = ("Helmet", "Gloves", "Boots", "Body Armour", "Weapon 2")
 # Item.lua 2610-2613, 2749-2763: on an item with armour data, calcLocal takes the untagged BASE and INC mods named
 # Armour, ArmourAndEvasion, Evasion, EnergyShield (flags 0, no tags) as local to the item, so they scale its base
 # defences, not the character. PoB tags `maximum_energy_shield_+%` and `global_armour_evasion_energy_shield_+%` with
 # {type = "Global"} on items (ModParser 2622; check_gear), which keeps them global.
-LOCAL_NAMES = frozenset({"Armour", "ArmourAndEvasion", "Evasion", "EnergyShield"})
+LOCAL_NAMES = frozenset({"Armour", "ArmourAndEvasion", "Evasion", "EnergyShield", "ArmourAndEnergyShield",
+                         "EvasionAndEnergyShield"})
 GLOBAL_ON_ITEMS = frozenset({"maximum_energy_shield_+%", "global_armour_evasion_energy_shield_+%"})
 # Row names a stat on an item or node can have: kind -> what PoB sums.
 _KINDS = {"BASE": "base", "INC": "inc"}
@@ -51,16 +55,42 @@ def _sums(rows):
     return out
 
 
-def _pool(sums, names, base, inc, minimum):
+def _pool(sums, names, base, inc, minimum, slots=()):
     """CalcDefence.lua 74-103 and 1378-1457 with no conversion, extra, total or more:
-    max(round(base * (1 + inc / 100)), minimum). Names are the PoB names whose BASE and INC are summed."""
+    max(round(sum(slot * mult) + base * mult), minimum), mult = 1 + inc / 100 (1431-1442, one product per slot,
+    unrounded). Names are the PoB names whose BASE and INC are summed. slots: the item defences in slot order."""
     base += sum(sums.get((n, "BASE"), 0) for n in names)
     inc += sum(sums.get((n, "INC"), 0) for n in names)
-    return max(_rnd(base * (1 + inc / 100)), minimum)
+    mult, total = 1 + inc / 100, 0
+    for value in slots:
+        total += value * mult
+    return max(_rnd(total + base * mult), minimum)
+
+
+def item_defences(base, rows, quality=0):
+    """{"Armour", "Evasion", "EnergyShield"} of one armour piece: Item.lua calcLocal 2749-2785.
+
+    base: an armour_bases row. rows: the item's local rows (names in LOCAL_NAMES, BASE or INC; Defences, Ward and
+    the per-level names have no row here and count 0). Each defence is round(flat * (1 + inc / 100) * (1 + q / 100)),
+    flat = base + its BASE + the hybrid BASE it shares, inc = its INC + the hybrid INC it shares: Armour with
+    ArmourAndEvasion and ArmourAndEnergyShield, Evasion with ArmourAndEvasion and EvasionAndEnergyShield, Energy
+    Shield with ArmourAndEnergyShield and EvasionAndEnergyShield (2749-2781). Quality must be 0 (2766, 2773).
+    """
+    if type(quality) is not int or quality != 0:
+        raise ValueError(f"item quality {quality!r} is not modeled (must be 0)")
+    s = _sums(rows)
+    out = {}
+    for name, key, hybrids in (("Armour", "armour", ("ArmourAndEvasion", "ArmourAndEnergyShield")),
+                               ("Evasion", "evasion", ("ArmourAndEvasion", "EvasionAndEnergyShield")),
+                               ("EnergyShield", "energy_shield", ("ArmourAndEnergyShield", "EvasionAndEnergyShield"))):
+        flat = base[key] + s.get((name, "BASE"), 0) + sum(s.get((h, "BASE"), 0) for h in hybrids)
+        inc = s.get((name, "INC"), 0) + sum(s.get((h, "INC"), 0) for h in hybrids)
+        out[name] = _rnd(flat * (1 + inc / 100) * (1 + quality / 100))
+    return out
 
 
 def defences(index, class_name, level, nodes, items, passives, gear, resistance_penalty=-60, quests=True,
-             weapons=()):
+             weapons=(), armour=None):
     """Life, Mana, EnergyShield, Spirit, Armour, Evasion, attributes and resistances of a character.
 
     index: the class base index (class_base.load). passives, gear: the passive and gear mod indexes.
@@ -74,6 +104,10 @@ def defences(index, class_name, level, nodes, items, passives, gear, resistance_
     value)], "ignored": [(source, name, reason)], "refused": [(source, stats, reason)], "partial":
     [(source, stats)]}. total is the uncapped value (PoB ResistTotal), capped is PoB Resist, overcap is
     PoB ResistOverCap. refused covers stats no row stands for and items with base defences (not modeled).
+    armour: the armour bases index (armour_bases.load). With it, a worn armour piece adds its base defences with
+    its local defence rows applied (item_defences); an item may carry "quality", which must be 0. A base not in
+    the index (by id, else unique name) or of a class the slot cannot hold stays refused. Without it every
+    armour piece is refused as before.
     """
     if type(resistance_penalty) is not int or resistance_penalty not in PENALTIES:
         raise ValueError(f"resistance_penalty must be one of {PENALTIES}")
@@ -85,11 +119,12 @@ def defences(index, class_name, level, nodes, items, passives, gear, resistance_
     weapon_ids = {w["base_id"] for w in weapons}
     armour_slots = {it["slot"] for it in items
                     if it["slot"] in BASE_DEFENCE_SLOTS or (it["slot"] == "Weapon 2" and it["base_id"] not in weapon_ids)}
-    use, ignored, local = [], [], {}
+    use, ignored, local, local_rows, applied_local = [], [], {}, {}, []
     for r in got.rows:
         if (r["source"].startswith("item:") and r["source"].split(":", 2)[1] in armour_slots
                 and r["name"] in LOCAL_NAMES and r["stat"] not in GLOBAL_ON_ITEMS):
             local.setdefault(r["source"], []).append(r["stat"])
+            local_rows.setdefault(r["source"].split(":", 2)[1], []).append(r)
         elif r["name"] not in DEFENCE_NAMES and r["name"] not in class_base.ATTRIBUTES:
             ignored.append((r["source"], r["name"], "not a defence stat"))
         elif r["tags_required"] or r["keywords_required"] or r.get("weapon_class"):
@@ -97,10 +132,24 @@ def defences(index, class_name, level, nodes, items, passives, gear, resistance_
         else:
             use.append(r)
     refused = list(got.refused)
-    refused += [(src, ",".join(dict.fromkeys(stats)), BASE_DEFENCES) for src, stats in local.items()]
-    for it in items:
-        if it["slot"] in armour_slots:
-            refused.append((f"item:{it['slot']}", it["base_id"], BASE_DEFENCES))
+    slot_values = {"Armour": [], "Evasion": [], "EnergyShield": []}
+    worn = {it["slot"]: it for it in items if it["slot"] in armour_slots}
+    for slot in ARMOUR_SLOTS:
+        it = worn.get(slot)
+        if it is None:
+            continue
+        base = None if armour is None else armour_bases.find(armour, it["base_id"])
+        if base is None:
+            refused += [(src, ",".join(dict.fromkeys(stats)), BASE_DEFENCES) for src, stats in local.items()
+                        if src.split(":", 2)[1] == slot]
+            refused.append((f"item:{slot}", it["base_id"], BASE_DEFENCES if armour is None else UNKNOWN_BASE))
+            continue
+        if base["item_class"] not in armour_bases.SLOT_CLASSES[slot]:
+            raise ValueError(f"item:{slot}: {it['base_id']} is a {base['item_class']}, not valid in {slot}")
+        rows = local_rows.get(slot, [])
+        for name, value in item_defences(base, rows, it.get("quality", 0)).items():
+            slot_values[name].append(value)
+        applied_local += [(r["source"], r["name"], r["kind"], r["value"]) for r in rows]
     attrs = class_base.attributes(index, class_name, [r for r in use if r["name"] in class_base.ATTRIBUTES])
     s = _sums([r for r in use if r["name"] in DEFENCE_NAMES])
     q = class_base.QUEST if quests else dict.fromkeys(class_base.QUEST, 0)
@@ -111,9 +160,9 @@ def defences(index, class_name, level, nodes, items, passives, gear, resistance_
                  + c["mana_per_intelligence"] * attrs["Int"], q["mana_inc_pct"], 1)
     spirit = _pool(s, ("Spirit",), q["spirit"], 0, 1)
     # 1378-1457: BASE of Armour and ArmourAndEvasion, INC of the same names (Defences is not a modeled name).
-    armour = _pool(s, ("Armour", "ArmourAndEvasion"), 0, 0, 0)
-    evasion = _pool(s, ("Evasion", "ArmourAndEvasion"), c["base_evasion_rating"], 0, 0)
-    shield = _pool(s, ("EnergyShield",), 0, 0, 0)
+    armour_total = _pool(s, ("Armour", "ArmourAndEvasion"), 0, 0, 0, slot_values["Armour"])
+    evasion = _pool(s, ("Evasion", "ArmourAndEvasion"), c["base_evasion_rating"], 0, 0, slot_values["Evasion"])
+    shield = _pool(s, ("EnergyShield",), 0, 0, 0, slot_values["EnergyShield"])
     res = {}
     for name in RESISTS:
         elemental = name in ELEMENTS
@@ -128,7 +177,7 @@ def defences(index, class_name, level, nodes, items, passives, gear, resistance_
         top = math.trunc(min(RESIST_CAP, RESIST_MAX + sum(s.get((n, "BASE"), 0) for n in maxes)))
         res[name] = {"total": total, "max": top, "capped": max(min(total, top), RESIST_FLOOR),
                      "overcap": max(0, total - top)}
-    applied = [(r["source"], r["name"], r["kind"], r["value"]) for r in use]
-    return {"Life": life, "Mana": mana, "EnergyShield": shield, "Spirit": spirit, "Armour": armour,
+    applied = [(r["source"], r["name"], r["kind"], r["value"]) for r in use] + applied_local
+    return {"Life": life, "Mana": mana, "EnergyShield": shield, "Spirit": spirit, "Armour": armour_total,
             "Evasion": evasion, "attributes": attrs, "resistances": res, "applied": applied,
             "ignored": ignored, "refused": refused, "partial": list(got.partial)}
