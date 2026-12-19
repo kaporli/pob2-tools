@@ -1,6 +1,6 @@
 """Single connected base hits from validated client rows and timed actions."""
 from copy import deepcopy
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from fractions import Fraction
 
 from ..domain.identity import content_hash
@@ -33,6 +33,10 @@ class HitRequest:
     nodes: tuple[int, ...] = ()  # allocated passive graph ids (typed-hit/4)
     items: tuple = ()  # worn items as catalog.gear.item_modifiers takes them (typed-hit/4)
     character: tuple | None = None  # (class name, level) for the base accuracy when accuracy is None (typed-hit/5)
+    # typed-hit/7: the game's condition strings that hold, matched verbatim against the rows' `requires` entries.
+    conditions: frozenset = frozenset()
+    # typed-hit/7: {counted wording: n} for rows that count something ("per Frenzy Charge"): value x n.
+    counts: dict = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
@@ -72,6 +76,7 @@ _SIMPLE = frozenset({
 
 
 _V5 = ("typed-hit/5", "typed-hit/6")
+_V6 = ("typed-hit/6",)
 
 
 def _two_slots(requirements):
@@ -377,6 +382,9 @@ class DamageReplay:
                     or not isinstance(req.character[0], str)):
                 raise ValueError("character must be (class name, level)")
             class_catalog.accuracy(self._class, *req.character)  # unknown class or level refuses here
+        modifiers.check_inputs(req.conditions, req.counts)
+        if (req.conditions or req.counts) and self._rule not in _V6:
+            raise ValueError("conditions need typed-hit/6 snapshots (typed-hit/7)")
         if (req.nodes or req.items) and not self._v4:
             raise ValueError("nodes and items require typed-hit/4")
         char = block = mods = None
@@ -468,7 +476,7 @@ class DamageReplay:
                     weapon_crit = modifiers.local_crit(weapon["crit_raw"], block)
                 mods = modifiers.bucket(char.rows, scope if scope is not None else self._tags[req.skill], attack,
                                         modifiers.local_accuracy_row(block) if local else (),
-                                        tuple(char.local), self.weapon_flags(weapon, attack))
+                                        tuple(char.local), self.weapon_flags(weapon, attack), req.conditions, req.counts)
                 skipped = [] if local or block is None else [
                     (s, "local weapon block", "LOCAL", 0, "spell hit does not use the weapon")
                     for s in block["sources"]]
@@ -478,6 +486,12 @@ class DamageReplay:
                     local=(("slot", block["slot"]), ("sources", tuple(block["sources"])),
                            ("ranges", tuple(sorted(raw.items()))), ("attack_time_us", weapon_us),
                            ("crit_pct", weapon_crit)) if local else ())
+                if req.conditions or req.counts:
+                    # typed-hit/7: the supplied conditions that enabled an applied row, and those rows.
+                    character["enabled"] = tuple(mods.enabled)
+                    character["conditions"] = tuple(sorted({c for e in mods.enabled for c in e[4]}))
+                    character["counts"] = tuple(sorted({(c, req.counts[c]) for e in mods.enabled for c in e[4]
+                                                        if modifiers.is_counted(c)}))
             if mods is not None and mods.flat:
                 # Flat added damage joins the base before the skill multiplier (CalcOffence.lua 4351-4356).
                 raw = dict(raw)
@@ -532,6 +546,10 @@ class DamageReplay:
         if not _number(max_events):
             raise ValueError("event budget must be positive")
         actions, hits = [], []
+        requests = tuple(requests)
+        # typed-hit/7 is /6 plus conditions: a request with a condition selects it, every other run keeps the engine's rule.
+        rule = "typed-hit/7" if self._rule == "typed-hit/6" and any(
+            isinstance(r, HitRequest) and (r.conditions or r.counts) for r in requests) else self._rule
         planned = 0
         for i, request in enumerate(requests):
             if i >= max_events:
@@ -543,7 +561,7 @@ class DamageReplay:
             try:
                 action, hit = self._resolve(request, weapon_id)
             except ValueError as exc:
-                return DamageReport("unsupported", (str(exc),), None, (), None, self._hash, self._rule)
+                return DamageReport("unsupported", (str(exc),), None, (), None, self._hash, rule)
             actions.append(action)
             hits.append(hit)
         if any(a.action.secondary for a in actions):
@@ -551,7 +569,7 @@ class DamageReplay:
             known = {t.name for t in targets}
             if any(s.target not in known for a in actions for s in a.action.secondary):
                 return DamageReport("unsupported", ("unknown secondary target",), None, (), None,
-                                    self._hash, self._rule)
+                                    self._hash, rule)
         timed = self._timed.run(actor, targets, actions, limit_us, max_events=max_events)
         return DamageReport(timed.status, timed.gaps, timed.result,
-                            tuple(hits) if timed.result else (), timed, self._hash, self._rule)
+                            tuple(hits) if timed.result else (), timed, self._hash, rule)

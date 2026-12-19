@@ -111,7 +111,7 @@ def item_defences(base, rows, quality=0):
 
 
 def defences(index, class_name, level, nodes, items, passives, gear, resistance_penalty=-60, rewards="all",
-             weapons=(), armour=None):
+             weapons=(), armour=None, conditions=frozenset(), counts=None):
     """Life, Mana, EnergyShield, Spirit, Armour, Evasion, attributes and resistances of a character.
 
     index: the class base index (class_base.load). passives, gear: the passive and gear mod indexes.
@@ -129,7 +129,14 @@ def defences(index, class_name, level, nodes, items, passives, gear, resistance_
     its local defence rows applied (item_defences); an item may carry "quality", which must be 0. A base not in
     the index (by id, else unique name) or of a class the slot cannot hold stays refused. Without it every
     armour piece is refused as before.
+    conditions: the game's condition strings that hold (typed-hit/7), matched verbatim against the rows' `requires`.
+    A row whose every `requires` entry is in the set is taken as an unconditional row; the others stay "conditional row".
+    counts: {counted wording: n}. A row that counts something ("per Frenzy Charge") takes its value times n; without the count
+    it stays "conditional row".
+    "enabled" lists the rows a condition enabled: (source, name, kind, value, requires).
     """
+    counts = {} if counts is None else counts
+    modifiers.check_inputs(conditions, counts)
     if type(resistance_penalty) is not int or resistance_penalty not in index.constants.resist_penalties:
         raise ValueError(f"resistance_penalty must be one of {index.constants.resist_penalties}")
     c, k = index.constants, index.unsourced
@@ -144,20 +151,24 @@ def defences(index, class_name, level, nodes, items, passives, gear, resistance_
         if (r["source"].startswith("item:") and r["source"].split(":", 2)[1] in armour_slots
                 and r["name"] in LOCAL_NAMES and r["stat"] not in GLOBAL_ON_ITEMS
                 # PoB calcLocal takes only untagged, flag-free mods of these names as local.
-                and not r["tags_required"] and not r["keywords_required"] and not r.get("weapon_class")):
+                # A condition is a tag in PoB too: such a row is global, whether or not the condition holds.
+                and not r["tags_required"] and not r["keywords_required"] and not r.get("weapon_class")
+                and not r.get("requires")):
             local.setdefault(r["source"], []).append(r["stat"])
             local_rows.setdefault(r["source"].split(":", 2)[1], []).append(r)
         elif r["name"] not in DEFENCE_NAMES and r["name"] not in class_base.ATTRIBUTES:
             ignored.append((r["source"], r["name"], "not a defence stat"))
         elif r.get("unapplied") or r.get("scale"):
             ignored.append((r["source"], r["name"], "unapplied row"))
-        elif r["tags_required"] or r["keywords_required"] or r.get("weapon_class") or r.get("requires"):
+        elif (r["tags_required"] or r["keywords_required"] or r.get("weapon_class")
+              or not modifiers.conditions_hold(r, conditions, counts)):
             ignored.append((r["source"], r["name"], "conditional row"))
         elif r["kind"] not in _KINDS and not (r["kind"] == "MORE" and r["name"] in MORE_NAMES):
             # a defence row the totals cannot take (OVERRIDE, MORE on a resistance): not silently dropped
             unsummed.append((r["source"], r["stat"], f"{r['name']} {r['kind']} not summed"))
         else:
-            use.append(r)
+            factor = modifiers.resolve(r, conditions, counts)[1]
+            use.append({**r, "value": r["value"] * factor} if factor != 1 else r)
     refused = list(got.refused) + unsummed
     slot_values = {"Armour": [], "Evasion": [], "EnergyShield": []}
     worn = {it["slot"]: it for it in items if it["slot"] in armour_slots}
@@ -207,6 +218,8 @@ def defences(index, class_name, level, nodes, items, passives, gear, resistance_
         res[name] = {"total": total, "max": top, "capped": max(min(total, top), RESIST_FLOOR),
                      "overcap": max(0, total - top)}
     applied = [(r["source"], r["name"], r["kind"], r["value"]) for r in use] + applied_local
+    enabled = [(r["source"], r["name"], r["kind"], r["value"], tuple(r["requires"])) for r in use if r.get("requires")]
     return {"Life": life, "Mana": mana, "EnergyShield": shield, "Spirit": spirit, "Armour": armour_total,
             "Evasion": evasion, "attributes": attrs, "resistances": res, "applied": applied,
-            "ignored": ignored + reward_ignored, "refused": refused, "partial": list(got.partial)}
+            "ignored": ignored + reward_ignored, "refused": refused, "partial": list(got.partial),
+            "enabled": enabled}
