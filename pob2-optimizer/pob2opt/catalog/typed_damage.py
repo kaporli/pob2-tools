@@ -7,10 +7,13 @@ from .implicits import project_implicits
 
 
 def capture(install, tools):
-    inputs = read_tables(install, tools, extended=True)
+    return build(read_tables(install, tools, extended=True), "catalog.typed_damage/1")
+
+
+def build(inputs, schema):
     data = project(*inputs)
     tables = inputs[-1]["tables"]
-    data["schema"] = "catalog.typed_damage/1"
+    data["schema"] = schema
     data["implicits"] = project_implicits(tables, data["weapons"])
     data["supports"] = project_supports(tables)
     offsets = []

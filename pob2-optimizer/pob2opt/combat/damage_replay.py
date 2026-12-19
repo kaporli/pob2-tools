@@ -4,6 +4,7 @@ from dataclasses import dataclass
 
 from ..domain.identity import content_hash
 from ..catalog.implicits import weapon_ranges
+from ..catalog.stat_sets import DAMAGE_STATS, STATUSES
 from .encounter import Action, Result
 from .mitigation import Enemy
 from .typed_hit import Breakdown, FollowUp, resolve_hit
@@ -24,6 +25,7 @@ class HitRequest:
     supports: tuple[tuple[str, int], ...] = ()
     enemy: Enemy = Enemy()
     followups: tuple[FollowUp, ...] = ()
+    part: int = 1
 
 
 @dataclass(frozen=True)
@@ -36,6 +38,7 @@ class BaseHit:
     high_bp: int
     damage: int
     breakdown: Breakdown | None = None
+    part: int = 1
 
 
 @dataclass(frozen=True)
@@ -113,7 +116,8 @@ class DamageReplay:
     def __init__(self, costs, cost_hash, timing, timing_hash, profiles, profile_hash,
                  damage, damage_hash):
         self._timed = TimedReplay(costs, cost_hash, timing, timing_hash, profiles, profile_hash)
-        if (not isinstance(damage, dict) or damage.get("schema") not in ("catalog.base_damage/1", "catalog.typed_damage/1")
+        if (not isinstance(damage, dict) or damage.get("schema") not in ("catalog.base_damage/1", "catalog.typed_damage/1",
+                                                                "catalog.typed_damage/2")
                 or content_hash(damage) != damage_hash):
             raise ValueError("invalid or stale damage snapshot")
         _check_sources(profiles, damage)
@@ -171,8 +175,11 @@ class DamageReplay:
         if len(self._levels) != expected:
             raise ValueError("extra damage levels")
 
-        self._typed = damage["schema"] == "catalog.typed_damage/1"
-        self._rule = "typed-hit/1" if self._typed else "primary-base-hit/1"
+        self._sets = damage["schema"] == "catalog.typed_damage/2"
+        self._typed = self._sets or damage["schema"] == "catalog.typed_damage/1"
+        self._rule = "typed-hit/2" if self._sets else "typed-hit/1" if self._typed else "primary-base-hit/1"
+        if self._sets:
+            self._parts = self._load_parts(damage.get("parts"))
         if self._typed:
             self._supports = _index(damage.get("supports"), ("effect_id", "level"))
             self._meta = _index(damage.get("offsets"), ("effect_id", "level"))
@@ -196,14 +203,49 @@ class DamageReplay:
             if set(self._mods) != {_number(i) for w in self._weapons.values() for i in w["implicit_rows"]}:
                 raise ValueError("implicit sources mismatch")
 
+    def _load_parts(self, rows):
+        parts = _index(rows, ("effect_id", "level", "part"))
+        expected = {(k[0], k[1], n) for k, lv in self._levels.items()
+                    for n in range(2, _number(lv.get("additional_sets")) + 2)}
+        if parts.keys() != expected:
+            raise ValueError("incomplete stat set parts")
+        for part in parts.values():
+            if (_number(part["part"]) < 2 or _number(part.get("set_row")) < 0 or not isinstance(part.get("set_id"), str)
+                    or not (part.get("label") is None or isinstance(part["label"], str))
+                    or type(part.get("use_set_attack_multi")) is not bool
+                    or not isinstance(part.get("ignored"), list)
+                    or not all(isinstance(i, str) for i in part["ignored"])
+                    or part.get("status") not in STATUSES):
+                raise ValueError("invalid stat set part")
+            if part["status"] == "ok":
+                _number(part.get("stat_level_row"))
+                if type(part.get("multiplier_bp")) is not int or not isinstance(part.get("spell"), dict):
+                    raise ValueError("invalid stat set part")
+        return parts
+
     def _resolve(self, req, weapon_id):
         if not isinstance(req, HitRequest) or not isinstance(req.skill, str) or not _number(req.level):
             raise ValueError("expected a positive primary skill level")
         row = self._levels.get((req.skill, req.level))
         if row is None or row.get("stat_level_row") is None:
             raise ValueError("unresolved primary stat level")
-        if _number(row.get("additional_sets")):
-            raise ValueError("multiple stat sets require ownership rules")
+        if type(req.part) is not int or req.part < 1:
+            raise ValueError("invalid stat set part")
+        stat_row, multiplier, spell = row["stat_level_row"], row.get("multiplier_bp"), row["spell"]
+        if not self._sets:
+            if req.part != 1:
+                raise ValueError("stat set parts require a typed_damage/2 snapshot")
+            if _number(row.get("additional_sets")):
+                raise ValueError("multiple stat sets require ownership rules")
+        elif req.part > 1:
+            part = self._parts.get((req.skill, req.level, req.part))
+            if part is None:
+                raise ValueError("unknown stat set part")
+            if part["status"] != "ok":
+                raise ValueError("stat set part: " + part["status"])
+            if DAMAGE_STATS.intersection(part["ignored"]):
+                raise ValueError("stat set part ignores damage stats")
+            stat_row, multiplier, spell = part["stat_level_row"], part["multiplier_bp"], part["spell"]
         if "Hit" not in self._tags[req.skill]:
             raise ValueError("no direct hit tag")
         attack = "Attack" in self._tags[req.skill]
@@ -220,9 +262,9 @@ class DamageReplay:
             if not any((_number(choice["class_row"]), choice["class_id"]) ==
                        (_number(weapon["class_row"]), weapon["class_id"]) for choice in restriction["allowed"]):
                 raise ValueError("incompatible weapon class")
-        multiplier = _number(row.get("multiplier_bp"))
+        multiplier = _number(multiplier)
         if attack:
-            if (weapon["implicit_rows"] and not self._typed) or row["spell"] or weapon["class_id"] in ("Crossbow", "Talisman", "TrapTool"):
+            if (weapon["implicit_rows"] and not self._typed) or spell or weapon["class_id"] in ("Crossbow", "Talisman", "TrapTool"):
                 raise ValueError("weapon or skill needs additional damage rules")
             lo, hi = _number(weapon["damage_min"]), _number(weapon["damage_max"])
             weapon_us = _number(weapon["speed_us"])
@@ -231,7 +273,7 @@ class DamageReplay:
         else:
             if multiplier != 10000:
                 raise ValueError("unresolved spell multiplier")
-            lo, hi = _spell_range(row["spell"])
+            lo, hi = _spell_range(spell)
             weapon_us = 0
         details = before = None
         if self._typed:
@@ -241,7 +283,7 @@ class DamageReplay:
                 if not attack or key in self._fixed or meta["offset_ms"] < 0:
                     raise ValueError("unresolved attack-time offset")
                 weapon_us += meta["offset_ms"] * 1000
-            raw = weapon_ranges(weapon, self._mods) if attack else row["spell"]
+            raw = weapon_ranges(weapon, self._mods) if attack else spell
             ranges = {name: (x * multiplier, y * multiplier) for name, (x, y) in raw.items()}
             details = resolve_hit(req, ranges, self._tags[req.skill], self._supports, meta,
                                   weapon["implicit_rows"] if attack else ())
@@ -256,7 +298,7 @@ class DamageReplay:
             amount = (low + high) // 20000
         if not (before if self._typed else amount):
             raise ValueError("no positive modeled base hit")
-        hit = BaseHit(req.skill, req.level, _number(row["stat_level_row"]), weapon_id, low, high, amount, details)
+        hit = BaseHit(req.skill, req.level, _number(stat_row), weapon_id, low, high, amount, details, req.part)
         action = Action(req.at_us, req.skill, req.target, amount, 0, delay_us=req.delay_us,
                         secondary=details.secondary if details else (), before_mitigation=before)
         timed = TimedRequest(action, req.level, "attack" if attack else "cast", weapon_us,

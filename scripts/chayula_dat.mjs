@@ -77,7 +77,8 @@ const select = decay ? {
   Mods: ['Id','Level','Domain','GrantedEffectsPerLevel',
          ...Array.from({length:8}, (_, i) => ['Stat'+(i+1),'Stat'+(i+1)+'Value']).flat()]
 }
-const profiles = ['--profiles', '--damage', '--extended'].includes(process.argv[4])
+const sets = process.argv[4] === '--sets'
+const profiles = ['--profiles', '--damage', '--extended', '--sets'].includes(process.argv[4])
 if (profiles) {
   select.GrantedEffects.push('ActiveSkill')
   select.ActiveSkills = ['Id', 'ActiveSkillTypes', 'IsManuallyCasted', 'IsGem']
@@ -96,7 +97,7 @@ if (profiles || timing || process.argv[4] === '--mechanics') {
                                          'AdditionalStats', 'AdditionalStatsValues']
   select.BaseItemTypes = ['Id', 'Name']
 }
-const extended = process.argv[4] === '--extended'
+const extended = process.argv[4] === '--extended' || sets
 if (extended) {
   select.GrantedEffects.push('AddedActiveSkillTypes', 'SupportsGemsOnly', 'CannotBeSupported',
                              'SupportWeaponRestrictions', 'AddedMinionActiveSkillTypes')
@@ -112,6 +113,11 @@ if (extended || process.argv[4] === '--damage') {
   select.WeaponTypes = ['BaseItemType', 'WeaponClass', 'Speed', 'DamageMin', 'DamageMax', 'CritChance']
   select.BaseItemTypes.push('ItemClass', 'Implicit_Mods')
   select.GrantedEffectStatSetsPerLevel.push('BaseMultiplier', 'GrantedEffects')
+}
+if (sets) {
+  // Superset of --extended: set labels, per-set attack multiplier flag and ignored stats.
+  select.GrantedEffectStatSets.push('Label', 'UseSetAttackMulti', 'IgnoredStats')
+  select.GrantedEffectLabels = ['Id', 'Text']
 }
 if (process.argv[4] === '--live') {
   select.PassiveSkills.push('Ascendancy')
