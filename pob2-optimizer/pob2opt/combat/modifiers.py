@@ -1,0 +1,223 @@
+"""Character modifiers of the typed hit (typed-hit/4): collect rows, bucket them, apply the local block."""
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from fractions import Fraction
+
+from ..catalog import gear, passives
+
+TYPES = ("physical", "fire", "cold", "lightning", "chaos")
+# PoB CalcOffence.lua 57-70 damageStatsForTypes: calcDamage (193-232) sums INC and MORE over "Damage"
+# plus <Type>Damage for every flag of the type, and flag Elemental (0x0E) covers fire, cold, lightning.
+INC_NAMES = {
+    "physical": ("Damage", "PhysicalDamage"),
+    "lightning": ("Damage", "LightningDamage", "ElementalDamage"),
+    "cold": ("Damage", "ColdDamage", "ElementalDamage"),
+    "fire": ("Damage", "FireDamage", "ElementalDamage"),
+    "chaos": ("Damage", "ChaosDamage"),
+}
+_DAMAGE_NAMES = frozenset(n for names in INC_NAMES.values() for n in names)
+# PoB CalcOffence.lua 4351-4356: flat added damage is read as <Type>Min and <Type>Max BASE and
+# joins the base before the base multiplier.
+_FLAT = {f"{t.capitalize()}{end}": (t, i) for t in TYPES for i, end in enumerate(("Min", "Max"))}
+_ATTRIBUTES = frozenset({"Str", "Dex", "Int"})
+_KINDS = {"CritChance": ("INC", "BASE"), "CritMultiplier": ("BASE", "INC", "MORE"),
+          "Accuracy": ("BASE", "INC"), "Speed": ("INC",)}
+
+
+def rnd(x, places=0):
+    """PoB round: floor(x * 10^places + 0.5) / 10^places, exact."""
+    scale = 10 ** places
+    n = Fraction(x) * scale
+    return Fraction((2 * n.numerator + n.denominator) // (2 * n.denominator), scale)
+
+
+def context(tags, attack):
+    """Mod flags and keyword flags of an active skill from its types (CalcActiveSkill.lua 566-648).
+
+    A direct hit resolves both tags_required and keywords_required against these sets.
+    """
+    flags = {"Hit"} if "Hit" in tags else set()
+    if attack:
+        flags.add("Attack")
+    else:
+        flags.add("Cast")
+        if "Spell" in tags:
+            flags.add("Spell")
+    if "Melee" in tags:
+        flags.add("Melee")
+    elif "Projectile" in tags:
+        flags.add("Projectile")
+    if "Area" in tags:
+        flags.add("Area")
+    return flags, {k for k in ("Hit", "Attack", "Spell") if k in tags}
+
+
+@dataclass
+class Collected:
+    rows: list
+    local: dict
+    refused: list = field(default_factory=list)
+    partial: list = field(default_factory=list)
+
+
+def collect(passive_index, gear_index, weapons, nodes, items):
+    """Rows from allocated nodes and worn items, local blocks and everything refused."""
+    if type(nodes) is not tuple or type(items) is not tuple:
+        raise ValueError("nodes and items must be tuples")
+    node_out = passives.node_modifiers(passive_index, nodes)
+    item_out = gear.item_modifiers(list(items), gear_index, weapons)
+    refused = [(r["source"], r["stat"], r["reason"]) for r in node_out["refusals"] + item_out["refusals"]]
+    refused += [(r["source"], ",".join(r["stats"]), r["reason"]) for r in item_out["refused_mods"]]
+    return Collected(node_out["rows"] + item_out["rows"], item_out["local"], refused,
+                     [(s, tuple(v)) for s, v in item_out["partial"].items()])
+
+
+@dataclass
+class Bucket:
+    inc: list = field(default_factory=list)        # (value, types) damage INC
+    more: list = field(default_factory=list)       # (value, types) damage MORE
+    flat: dict = field(default_factory=dict)       # type -> [min, max]
+    crit_base: int = 0
+    crit_inc: int = 0
+    mult_base: int = 0
+    mult_inc: int = 0
+    mult_more: list = field(default_factory=list)
+    acc_base: int = 0
+    acc_inc: int = 0
+    speed_inc: int = 0
+    applied: list = field(default_factory=list)    # (source, name, kind, value)
+    unapplied: list = field(default_factory=list)  # (source, name, kind, value, reason)
+
+    def accuracy(self, base):
+        """PoB CalcOffence.lua 2924: floor(base * (1 + inc / 100)). PoB clamps at 0, hit_chance maps negatives to 5."""
+        return (base + self.acc_base) * (100 + self.acc_inc) // 100
+
+    def crit_chance(self, base):
+        """PoB 4054-4094 (4083): round(base * (1 + inc / 100), 2), then the 100 cap. base in percent."""
+        x = rnd((Fraction(base) + self.crit_base) * (100 + self.crit_inc) / 100, 2)
+        return min(max(x, Fraction(0)), Fraction(100))
+
+    def multiplier(self, bonus):
+        """PoB 4187-4196: 1 + (100 + BASE) / 100 * (1 + INC / 100) * product of MORE."""
+        extra = Fraction(bonus + self.mult_base, 100) * Fraction(100 + self.mult_inc, 100)
+        for v in self.mult_more:
+            extra *= Fraction(100 + v, 100)
+        return 1 + extra
+
+    def speed_factor_pct(self):
+        """PoB 3177-3182: speed = 1 / (time / round(1 + inc / 100, 2)), as a whole percent."""
+        return 100 + self.speed_inc
+
+
+def _scope(row, flags, keywords):
+    need = [t for t in row["tags_required"] if t not in flags] + [k for k in row["keywords_required"]
+                                                                if k not in keywords]
+    return "scope: needs " + "+".join(need) if need else ""
+
+
+def bucket(rows, tags, attack, extra=()):
+    """Sort rows into the hit model's buckets. Every row ends up applied or unapplied with a reason."""
+    flags, keywords = context(tags, attack)
+    b = Bucket()
+    for row in list(rows) + list(extra):
+        src, name, kind, value = row["source"], row["name"], row["kind"], row["value"]
+        if type(value) is not int:
+            raise ValueError(f"{src}: modifier value must be an int")
+        miss = _scope(row, flags, keywords)
+        why = miss
+        if name in _ATTRIBUTES:
+            why = why or "attribute: no effect on the hit"
+        elif name in _DAMAGE_NAMES:
+            if kind not in ("INC", "MORE"):
+                raise ValueError(f"{src}: unsupported {name} {kind}")
+            types = tuple(t for t in TYPES if name in INC_NAMES[t])
+            if row["damage_types"] is not None and tuple(row["damage_types"]) != types and name != "Damage":
+                raise ValueError(f"{src}: {name} types disagree with PoB")
+            if not why:
+                (b.inc if kind == "INC" else b.more).append((value, types if name != "Damage" else None))
+        elif name in _FLAT:
+            if kind != "BASE":
+                raise ValueError(f"{src}: unsupported {name} {kind}")
+            if not why:
+                t, end = _FLAT[name]
+                b.flat.setdefault(t, [0, 0])[end] += value
+        elif name in _KINDS:
+            if kind not in _KINDS[name]:
+                raise ValueError(f"{src}: unsupported {name} {kind}")
+            if name == "Accuracy" and not attack:
+                why = why or "spell hits cannot miss"
+            if not why:
+                if name == "CritChance":
+                    b.crit_inc, b.crit_base = (b.crit_inc + value, b.crit_base) if kind == "INC" \
+                        else (b.crit_inc, b.crit_base + value)
+                elif name == "CritMultiplier":
+                    if kind == "MORE":
+                        b.mult_more.append(value)
+                    elif kind == "INC":
+                        b.mult_inc += value
+                    else:
+                        b.mult_base += value
+                elif name == "Accuracy":
+                    if kind == "INC":
+                        b.acc_inc += value
+                    else:
+                        b.acc_base += value
+                else:
+                    b.speed_inc += value
+        else:
+            why = why or "modifier name not used by the hit"
+        if why:
+            b.unapplied.append((src, name, kind, value, why))
+        else:
+            b.applied.append((src, name, kind, value))
+    return b
+
+
+def local_ranges(ranges, block):
+    """Weapon ranges after the local block (Item.lua 2515-2529). ranges: post-implicit {type: (min, max)}.
+
+    Physical is the base after any implicit conversion, so a converted weapon's remaining physical
+    takes the local physical increase and the converted element does not. A type is kept only when
+    both ends are positive (Item.lua 2530).
+    """
+    out = {}
+    for t in TYPES:
+        lo, hi = ranges.get(t, (0, 0))
+        alo, ahi = block["added"].get(t, (0, 0))
+        lo, hi = lo + alo, hi + ahi
+        if t == "physical":
+            f = Fraction(100 + block["physical_increase"], 100)
+            lo, hi = int(rnd(lo * f)), int(rnd(hi * f))
+        if lo > 0 and hi > 0:
+            out[t] = (lo, hi)
+    return out
+
+
+def local_rate_us(speed_us, block):
+    """Base attack time in microseconds after local attack speed (Item.lua 2505-2506, bases.lua 320).
+
+    rate = round(round(1000 / time_ms, 2) * (1 + inc / 100), 2). A zero increase keeps the exact time.
+    """
+    inc = block["attack_speed_increase"]
+    if not inc:
+        return speed_us
+    rate = rnd(rnd(Fraction(10**6, speed_us), 2) * Fraction(100 + inc, 100), 2)
+    if rate <= 0:
+        raise ValueError("local attack rate must be positive")
+    return int(rnd(Fraction(10**6) / rate))
+
+
+def local_crit(crit_raw, block):
+    """Weapon crit chance in percent after the local block (Item.lua 2540)."""
+    return rnd((Fraction(crit_raw, 100) + Fraction(block["crit_bp"], 100))
+               * Fraction(100 + block["crit_increase"], 100), 2)
+
+
+def local_accuracy_row(block):
+    """Local accuracy stays a BASE accuracy row for this weapon's attacks (Item.lua 2545-2553)."""
+    if not block["accuracy"]:
+        return []
+    return [{"source": "+".join(block["sources"]), "stat": "local_accuracy_rating", "name": "Accuracy",
+             "kind": "BASE", "value": block["accuracy"], "damage_types": None,
+             "tags_required": ("Attack",), "keywords_required": ()}]

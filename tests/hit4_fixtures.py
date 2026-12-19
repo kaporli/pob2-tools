@@ -1,0 +1,67 @@
+"""Synthetic snapshots for the typed-hit/4 tests."""
+from pob2opt.catalog import passives as passive_catalog
+from damage_fixtures import BOW, sets
+
+SLOT = "Weapon 1"
+GEAR_MODS = {
+    "AddPhys": [("local_minimum_added_physical_damage", (4, 6)), ("local_maximum_added_physical_damage", (8, 10))],
+    "AddFire": [("local_minimum_added_fire_damage", (1, 2)), ("local_maximum_added_fire_damage", (3, 5))],
+    "PhysInc": [("local_physical_damage_+%", (40, 49))],
+    "AtkSpeed": [("local_attack_speed_+%", (5, 7))],
+    "CritBase": [("local_critical_strike_chance", (101, 150))],
+    "CritInc": [("local_critical_strike_chance_+%", (10, 15))],
+    "Acc": [("local_accuracy_rating", (11, 20))],
+    "RingFire": [("fire_damage_+%", (10, 20))],
+    "Hybrid": [("base_cast_speed_+%", (5, 9)), ("base_maximum_mana", (10, 20))],
+    "BadHybrid": [("local_accuracy_rating", (3, 4)), ("some_new_stat", (1, 2))],
+    "Life": [("base_maximum_life", (10, 20))],
+}
+
+
+def passive_snapshot(*nodes):
+    return {"schema": passive_catalog.SCHEMA, "nodes": [
+        {"graph_id": g, "id": f"n{g}", "name": f"Node {g}", "stats": [list(s) for s in stats]}
+        for g, stats in nodes]}
+
+
+def gear_snapshot():
+    return {"schema": "catalog.gear_mods/1", "mods": [
+        {"id": k, "level": 1, "granted": False, "stats": [[s, list(r)] for s, r in v]}
+        for k, v in GEAR_MODS.items()]}
+
+
+def wear(slot, base, *mods):
+    return {"slot": slot, "base_id": base, "mods": [{"mod_id": m, "values": v} for m, v in mods]}
+
+
+def crit_row(crit=None):
+    return {"effect_id": "fire", "level": 1, "part": 1, "attack_raw": 0, "spell_raw": 0, "crit_raw": crit}
+
+
+def damage(attack, crit=None, supports=(), spell=None):
+    def conv(d):
+        d["schema"] = "catalog.typed_damage/3"
+        d["supports_catalog"] = "v2"
+        d["crit"] = [crit_row(crit)]
+        d["supports"] = list(supports)
+        d["weapons"].append({**BOW, "base_id": "bow2", "weapon_row": 1, "base_row": 4})
+    return sets(attack=attack, mut=conv, **({"spell": spell} if spell else {}))
+
+
+NODES = (
+    (1, [("damage_+%", 30)]), (2, [("fire_damage_+%", 10)]), (3, [("elemental_damage_+%", 20)]),
+    (4, [("physical_damage_+%", 5)]), (5, [("attack_damage_+%", 15)]), (6, [("spell_damage_+%", 25)]),
+    (7, [("elemental_damage_with_attack_skills_+%", 12)]), (8, [("critical_strike_chance_+%", 40)]),
+    (9, [("spell_critical_strike_chance_+%", 50)]), (10, [("base_critical_strike_multiplier_+", 20)]),
+    (11, [("accuracy_rating", 80)]), (12, [("accuracy_rating_+%", 10)]), (13, [("attack_speed_+%", 20)]),
+    (14, [("base_cast_speed_+%", 30)]), (15, [("skill_speed_+%", 10)]), (16, [("base_strength", 10)]),
+    (17, [("some_unknown_stat", 3), ("damage_+%", 1)]), (18, [("base_maximum_life", 5)]),
+)
+
+
+def conversions(*rows):
+    """(snapshot, digest) of catalog.skill_conversions/1 with rows (effect_id, level, part, stat)."""
+    from pob2opt.domain.identity import content_hash
+    snap = {"schema": "catalog.skill_conversions/1", "sources": {},
+            "rows": [{"effect_id": e, "level": lv, "part": pt, "stats": [st]} for e, lv, pt, st in rows]}
+    return snap, content_hash(snap)
