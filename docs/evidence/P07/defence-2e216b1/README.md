@@ -28,4 +28,4 @@ The 39 end-to-end scenarios (`pob_def_raw.json` with `../pob-scenarios-2e216b1/s
 
 Without `--armour-hash` (#256) the 8 `local_*` scenarios were allowed; with it nothing is allowed. Both counts and digests are the same before and after the
 passive rows moved to the client lexicon (#259): the rows of the stats these scenarios carry are equal, and the new rows (conditional, weapon-class, scaled,
-MORE) are listed and not applied.
+MORE) are listed; MORE rows of the pools and attributes are summed, the others are not applied.
