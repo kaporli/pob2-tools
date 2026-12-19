@@ -17,16 +17,16 @@ Checks:
     python scripts/check_passives.py --excerpt passives.json --pob-lines docs/evidence/P07/ascendancy-2e216b1/pob_lines.json --pob-asc docs/evidence/P07/ascendancy-2e216b1/pob_asc.json --client-stats client_stats.json --allow-uncompared
     python scripts/check_defences.py --passives-excerpt passives.json --client-stats client_stats.json --constants-snapshot constants.json --constants-hash 6eb8b1b7eb8c021a0fcf364441acbaf9d9274976a96a07da3cf2653ddad6ea5b --class-stats docs/evidence/P07/defence-2e216b1/class_stats.json --pob-defences docs/evidence/P07/ascendancy-2e216b1/pob_asc_def.json --scenarios docs/evidence/P07/ascendancy-2e216b1/scenarios_asc_in.json --allow "asc Acolyte of Chayula,asc Gemling Legionnaire,asc Infernalist,asc Smith of Kitava"
 
-Defence result (class rows are the excerpt stand-ins; records digest of the run without `--allow` `1b822545ecdd93d99e3083a6f8610280c0ce734fa63fb2f7fe0d7ee227f7d562`): 22 of 26 equal PoB exactly, 4 differ and are named in `--allow`
+Defence result (class rows are the excerpt stand-ins; records digest of the run without `--allow` `3d4ec5fa2efd5365744e577175b83c8e8d31ddba82582144148d5ef857a06f66`): 22 of 26 equal PoB exactly, 4 differ and are named in `--allow`
 (each prints its applied, ignored and refused sources):
 
 | Ascendancy | Why `defences()` differs from PoB |
 |---|---|
-| Gemling Legionnaire | Nodes 1442, 36822 (`all_attributes_+%`, INC 3) and 58591 (`gemling_all_attributes_+%_final`, MORE -20) come as open-subject `text:attributes` rows, which no consumer reads; `gemling_double_basic_attribute_bonuses` is a FLAG row, unapplied. `defences()` sums attribute INC and MORE rows (Str 11 x 1.06 x 0.8 = 9.3, PoB 9; unit test), so this scenario needs the lexicon to name those rows Str, Dex and Int. |
+| Gemling Legionnaire | Attributes match PoB (nodes 1442, 36822 `all_attributes_+%` INC 3 and 58591 `gemling_all_attributes_+%_final` MORE -20 are named Str, Dex and Int rows). Life, Mana and Evasion still differ: `gemling_double_basic_attribute_bonuses` (node 58591) is a FLAG with no consumer, so the doubled attribute bonuses are not applied. |
 | Acolyte of Chayula | `ChaosResist MORE 100` carries a Multiplier tag, so it is conditional. |
 | Infernalist | Life-scaled Mana, Energy Shield and Spirit rows are PerStat tags, so conditional. |
 | Smith of Kitava | Item-condition, multiplier and fire resistance conversion rows are conditional or unmodeled. |
 
 MORE rows of Life, Mana, Spirit, Energy Shield, Armour, Evasion, ArmourAndEvasion and the attributes are summed (Titan, Oracle, Witchhunter and Invoker now equal PoB). Every remaining difference is a row the engine reports in `ignored` or `refused`; none is a wrong value on an applied row.
 
-Expected output of the commands above, run from the repository root after creating the three inputs (`passives.json` from the client excerpt, `client_stats.json` and `constants.json` with `--out`): `check_client_stats` tree 2522 stats, 1688 accepted, PoB oracle 277 agree, 54 disagree; `check_passives` records `90e02549fbfda743f817b547dfb2e00bb97d39cbc941c2018bbb87a72109850d`; `check_defences` with the allow list 22 ok, 4 allowed, records `eba9e5022d70b7cfd458a91642f6bbe4c46cfb431365085afae9a58a1e5f57f9`.
+Expected output of the commands above, run from the repository root after creating the three inputs (`passives.json` from the client excerpt, `client_stats.json` and `constants.json` with `--out`): `check_client_stats` tree 2522 stats (named 816), PoB oracle 318 agree, 181 disagree (classified); `check_passives` records `90e02549fbfda743f817b547dfb2e00bb97d39cbc941c2018bbb87a72109850d`; `check_defences` with the allow list 22 ok, 4 allowed, records `e705f1ce6b2530bd64d56e959489caa0551a65f9b37fb04ba0a28e1f3cb18124`.
