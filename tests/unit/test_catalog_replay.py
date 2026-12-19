@@ -164,3 +164,13 @@ def test_resolved_action_time_applies_once(duration, expected):
     result = replay(s, h, Actor(30), [Target("t", 500)], script, 1_000_000).result
     assert result.effective == expected
     assert result.actor.mana == 30 - 3 * (expected // 10)
+
+
+def test_catalog_does_not_charge_again_on_refresh_ticks():
+    a = act(ticks=2, interval_us=1000, tick_damage=5, effect_id="burn", effect_mode="refresh")
+    r = run(seal(base()), [(a, 1), (replace(a, at_us=1000), 1)], mana=6)
+    assert r.result.actor.mana == 0
+    assert [(x.time_us, x.mana_spent) for x in r.result.trace if x.kind == "tick"] == [
+        (2000, 0), (3000, 0)]
+    assert r.result.effective == 30
+    unsupported(run(seal(base()), [(a, 1), (replace(a, at_us=1000, effect_mode="stack"), 1)]))

@@ -8,7 +8,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass, replace
 
-from .events import DEFAULT_MAX_EVENTS, DECIDE, IMPACT, PERIODIC, EventLimitExceeded, EventLoop, US_PER_S
+from .events import DEFAULT_MAX_EVENTS, DECIDE, IMPACT, EventLimitExceeded, EventLoop, US_PER_S
+from .periodic import PeriodicEffects
 
 Pairs = tuple[tuple[str, int], ...]
 SCORE_WINDOW_US = 120_000_000
@@ -51,6 +52,8 @@ class Action:
     required_buff: str = ""
     impact_buff: str = ""
     impact_bonus: int = 0
+    effect_id: str = ""
+    effect_mode: str = "stack"
 
 
 @dataclass(frozen=True)
@@ -62,6 +65,7 @@ class Record:
     raw: int = 0
     effective: int = 0
     mana_spent: int = 0
+    effect_id: str = ""
 
 
 @dataclass(frozen=True)
@@ -144,6 +148,7 @@ def simulate(actor, targets, actions, limit_us, *, max_events=DEFAULT_MAX_EVENTS
     if not hp:
         raise ValueError("expected at least one target")
     loop = EventLoop(limit_us, max_events=max_events)
+    effects = PeriodicEffects(loop)
     for index, a in enumerate(actions):
         if index >= max_events:
             raise EventLimitExceeded("action script exceeds event budget")
@@ -164,6 +169,7 @@ def simulate(actor, targets, actions, limit_us, *, max_events=DEFAULT_MAX_EVENTS
         _int(a.duration_us, "duration_us", 1)
         _int(a.interval_us, "interval_us", 1 if a.ticks > 0 else 0)
 
+        effects.validate(a)
         if a.at_us < limit_us:
             loop.schedule(a.at_us, DECIDE, "decide", a)
 
@@ -180,13 +186,13 @@ def simulate(actor, targets, actions, limit_us, *, max_events=DEFAULT_MAX_EVENTS
     raw = effective = scored = 0
     living = len(hp)
 
-    def hit(now, kind, skill, target, damage):
+    def hit(now, kind, skill, target, damage, effect_id):
         nonlocal living, raw, effective, scored
         if hp[target] <= 0:
             return False
         eff = min(damage, hp[target])
         hp[target] -= eff
-        trace.append(Record(now, kind, skill, target, damage, eff))
+        trace.append(Record(now, kind, skill, target, damage, eff, effect_id=effect_id))
         raw += damage
         effective += eff
         if now < SCORE_WINDOW_US:
@@ -218,13 +224,11 @@ def simulate(actor, targets, actions, limit_us, *, max_events=DEFAULT_MAX_EVENTS
             loop.schedule(now + a.duration_us + a.delay_us, IMPACT, "impact", a)
         elif event.kind == "impact":
             bonus = p.impact_bonus if buffs.get(p.impact_buff, 0) > now else 0
-            alive = hit(now, "impact", p.skill, p.target, p.damage + bonus)
+            alive = hit(now, "impact", p.skill, p.target, p.damage + bonus, p.effect_id)
             if alive and p.ticks > 0:
-                loop.schedule(now + p.interval_us, PERIODIC, "tick", (p, 1))
+                effects.apply(p)
         else:
-            a, n = p
-            if hit(now, "tick", a.skill, a.target, a.tick_damage) and n < a.ticks:
-                loop.schedule(now + a.interval_us, PERIODIC, "tick", (a, n + 1))
+            effects.tick(p, hit)
 
     end = limit_us
     try:
