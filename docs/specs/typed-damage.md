@@ -61,7 +61,7 @@ ids, owners and totals with independent arithmetic.
 ## Rules
 
 **Weapon implicits (#223).** `Mods` rows linked from `BaseItemTypes` are
-projected with their stats. One mod is supported per base, in one of two forms:
+projected with their stats. Supported forms:
 
 * `local_weapon_implicit_hidden_%_base_damage_is_<type>`: a fixed percent
   1..100 moves base physical damage to that type. Each type floors
@@ -71,9 +71,31 @@ projected with their stats. One mod is supported per base, in one of two forms:
 * paired `local_weapon_implicit_hidden_added_{minimum,maximum}_<type>_damage`
   with fixed values: added flat damage of that type.
 
-Rejected: granted effects, rolled ranges, unknown stats, multiple implicit
-mods and classes outside the base replay. The skill multiplier applies to
-every type after the weapon ranges are built.
+Several implicit mods per base are allowed when every stat is applied or
+neutral (#230). Stats fall into three classes:
+
+* applied: the conversion and hidden added forms above. Conversion floors per
+  type first, then added flat damage is summed per type. The plain
+  `local_{minimum,maximum}_added_<type>_damage` pair is refused: it occurs only
+  on Storm Blade bases at 0 to 0 and PoB `bases.lua` does not read it.
+* neutral: an allowlist in `implicits.py` of stats that cannot change the base
+  hit range of one connected hit (range, stun, leech, ward, block, spirit,
+  sockets, ailment and on-kill chances, aura grants, display). Crush and
+  armour break are refused instead, since they lower enemy mitigation for
+  later hits. Neutral stats are not
+  applied and are listed by `weapon_ignored_stats`.
+* refused: known hit modifiers (crit modifier deferred to #232, area, chain,
+  extra projectiles, lucky damage, boosted strikes, repeat combo, splash,
+  aftershock, deflect) and any unknown stat.
+
+PoB `bases.lua` writes a type twice when it is both converted and added
+(Verisium crossbow: `LightningMax` 230 and 67, the last wins). The comparison
+counts such bases as ambiguous. The model sums both parts.
+
+Rejected: granted effects, rolled conversion or added values, more than one
+conversion, duplicate added pairs of one type, and classes outside the base
+replay. The skill multiplier applies to every type after the weapon ranges are
+built.
 
 **Supports (#225).** Only `SupportElementalFocusPlayer` (requires Hit) and
 `SupportControlledDestructionPlayer` (requires Hit and Spell) are projected.
