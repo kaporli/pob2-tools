@@ -63,6 +63,15 @@ global rows.
 
 Quality is item state, not an affix, and is not modeled here.
 
+## Hybrid mods
+
+A mod with modeled and refused stats is refused whole (no rows, no local entries) when a
+refused stat has a damage reason (conversion, extra or added damage; critical or damage with
+unmodeled scope; condition or enemy state; scaled per count or stat; penetration; unmodeled
+stat). It is listed in `refused_mods` as `partly modeled damage mod`. With only other
+refusals (defence, ailment, minion, ...) its modeled stats apply and `partial` maps its
+source to the refused stats.
+
 ## Refusals
 
 A stat outside both tables is refused with the passives reason labels (`classify`):
@@ -92,7 +101,9 @@ Prints the records digest, coverage by reason (mods and stat occurrences) and, w
 `--pob`, rolls each modeled mod at minimum and maximum and compares: global rows by
 name, kind, value, damage types, tags and keywords; local entries against PoB mods that
 `calcLocal` would take as local (exact flags, no keyword flags, no tags). Exits 1 on any
-mismatch; `--allow-drift` excuses value and absent-stat drift only. Stats that modeled
+mismatch; a mod PoB could not parse is counted as `PoB unparsed` and fails, never as drift.
+The reverse check lists PoB mods left over on fully modeled mods; each needs an `EXTRA_OK`
+entry (only the `All` attribute sum) or the run fails. `--allow-drift` excuses value and absent-stat drift only. Stats that modeled
 mods use but PoB's item list never exercises are listed as not compared.
 
 ## Reviewed snapshot

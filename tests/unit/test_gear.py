@@ -31,6 +31,9 @@ MODS = {
     "Cond1": [("damage_+%_while_dual_wielding", (5, 9))],
     "Mix1": [("additional_strength", (1, 2)), ("local_accuracy_rating", (3, 4)),
              ("base_maximum_life", (1, 1))],
+    "Hyb1": [("base_cast_speed_+%", (5, 9)), ("gain_as_cold_damage_x", (1, 2))],
+    "Hyb2": [("base_cast_speed_+%", (5, 9)), ("base_maximum_mana", (10, 20))],
+    "Hyb3": [("local_accuracy_rating", (3, 4)), ("some_new_stat", (1, 2))],
     "Grant1": [("additional_strength", (1, 2))],
 }
 
@@ -149,6 +152,23 @@ def test_unknown_and_unmodeled_stats_are_refusals():
     assert classify("local_accuracy_rating") == ""
 
 
+def test_hybrid_with_damage_refusal_is_refused_whole():
+    got = item_modifiers([_wear("Weapon 1", "Bow1", ("Hyb1", [6, 1]), ("Hyb3", [3, 1]))], INDEX, WEAPONS)
+    assert got["rows"] == [] and got["local"]["Weapon 1"]["accuracy"] == 0
+    assert got["refused_mods"] == [
+        {"source": "item:Weapon 1:Hyb1", "reason": "partly modeled damage mod",
+         "stats": ["gain_as_cold_damage_x"]},
+        {"source": "item:Weapon 1:Hyb3", "reason": "partly modeled damage mod", "stats": ["some_new_stat"]}]
+    assert got["partial"] == {} and len(got["refusals"]) == 2
+
+
+def test_hybrid_with_other_refusal_applies_and_is_partial():
+    got = item_modifiers([_wear("Ring 1", "R", ("Hyb2", [6, 15]))], INDEX, WEAPONS)
+    assert [r["name"] for r in got["rows"]] == ["Speed"]
+    assert got["partial"] == {"item:Ring 1:Hyb2": ["base_maximum_mana"]}
+    assert got["refused_mods"] == []
+
+
 def test_unpaired_added_damage_refused():
     index = project_item_mods(_tables())
     index["AddFire1"] = dict(index["AddFire1"], stats=index["AddFire1"]["stats"][:1])
@@ -192,6 +212,6 @@ def test_excerpt_parity_with_pob():
         pytest.skip("gear excerpt not present")
     index = project_item_mods(check_gear.excerpt_tables(EXCERPT / "mods.json"))
     pob = json.loads((EXCERPT / "pob_item_mods.json").read_text(encoding="utf-8"))
-    out, problems, _ = check_gear.compare(index, pob, json.loads(FLAGS_FILE.read_text(encoding="utf-8")))
-    assert not problems
+    out, problems, _, extras = check_gear.compare(index, pob, json.loads(FLAGS_FILE.read_text(encoding="utf-8")))
+    assert not problems and not [e for e in extras if not e[4]]
     assert out["comparable rolls"] > 0 and out["compared local entries"] > 0

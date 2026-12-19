@@ -62,22 +62,26 @@ def compare_roll(entry, end, theirs, index, flags, seen):
     if not got["rows"] and not block["sources"]:
         return None
     raw = theirs["min" if end == 0 else "max"]
-    found, refused = [], Counter()
+    found, refused, refused_mods = [], Counter(), []
     for mod in raw:
         try:
-            found.append(gear.pob_row(mod, flags))
+            found.append((gear.pob_row(mod, flags), mod))
         except ValueError:
             refused[mod["name"]] += 1
-    bad, rows_ok, local_ok = [], 0, 0
+            refused_mods.append(mod)
+    bad, rows_ok, local_ok, consumed = [], 0, 0, []
     for row in got["rows"]:
         seen[row["stat"]] += 1
         want = {k: row[k] for k in ROW_KEYS}
-        if want in found:
-            found.remove(want)
+        hit = next((f for f in found if f[0] == want), None)
+        if hit:
+            found.remove(hit)
             rows_ok += 1
             continue
-        same = [f for f in found if f["name"] == want["name"]]
-        if same and any(f["value"] != want["value"] for f in same):
+        same = [f[0] for f in found if f[0]["name"] == want["name"]]
+        if theirs["unparsed"]:
+            kind = "PoB unparsed"
+        elif same and any(f["value"] != want["value"] for f in same):
             kind = "drift: value differs"
         elif refused[want["name"]]:
             kind = "PoB parse is conditional or unmodeled"
@@ -92,13 +96,31 @@ def compare_roll(entry, end, theirs, index, flags, seen):
                and m["keywordFlags"] == 0 and not m["tags"]]
         if any(round(m["value"], 2) == round(value, 2) for m in hit):
             local_ok += 1
+            consumed.append(hit[0])
+        elif theirs["unparsed"]:
+            bad.append(("PoB unparsed", name, value))
         else:
             bad.append(("local entry differs or is not local in PoB", name, value))
-    return bad, rows_ok, local_ok
+    if not any(b[0].startswith("local") or b[1] in {n for n, *_ in gear.pob_local(block)} for b in bad):
+        for stat, _ in entry["stats"]:
+            if stat in gear._LOCAL:
+                seen[stat] += 1
+    # Reverse check: PoB mods nothing modeled explains. A mod with refused client stats
+    # owns its leftovers; on a fully modeled mod each leftover needs an allowlist entry.
+    left = [f[1] for f in found] + refused_mods
+    left = [m for m in left if not any(m is c for c in consumed)]
+    owned = any(not gear.classify(s) == "" for s, _ in entry["stats"])
+    extras = [] if owned else [(m["name"], m["value"]) for m in left]
+    return bad, rows_ok, local_ok, extras
+
+
+# Deliberately omitted PoB mods: (client stat id, PoB name) pairs PoB adds that gear leaves out.
+# PoB also keeps an `All` mod as the all-attributes sum next to Str, Dex and Int.
+EXTRA_OK = {"additional_all_attributes": ("All",), "base_all_attributes": ("All",)}
 
 
 def compare(index, pob, flags):
-    out, problems, seen = Counter(), [], Counter()
+    out, problems, seen, extras = Counter(), [], Counter(), []
     for theirs in pob["mods"]:
         entry = index.get(theirs["id"])
         if entry is None:
@@ -110,14 +132,17 @@ def compare(index, pob, flags):
             result = compare_roll(entry, end, theirs, index, flags, seen)
             if result is None:
                 continue
-            bad, rows_ok, local_ok = result
+            bad, rows_ok, local_ok, left = result
+            for name, value in left:
+                ok = any(name in EXTRA_OK.get(s, ()) for s, _ in entry["stats"])
+                extras.append((entry["id"], label, name, value, ok))
             out["compared rows"] += rows_ok
             out["compared local entries"] += local_ok
             out["mismatched rolls" if bad else "comparable rolls"] += 1
             for kind, stat, value in bad:
                 out["mismatch: " + kind] += 1
                 problems.append((entry["id"], label, kind, stat, value))
-    return out, problems, seen
+    return out, problems, seen, extras
 
 
 def main(argv=None):
@@ -156,16 +181,20 @@ def main(argv=None):
     flags = json.loads((args.pob_flags or args.pob.with_name("pob_flags.json"))
                        .read_text(encoding="utf-8"))
     print("PoB", pob["source"])
-    result, problems, seen = compare(index, pob, flags)
+    result, problems, seen, extras = compare(index, pob, flags)
     for key, n in sorted(result.items()):
         print(f"  {key}: {n}")
     modeled = {s for e in index.values() if not e["granted"] for s, _ in e["stats"]
-               if gear.classify(s) == "" and s not in gear._LOCAL}
+               if gear.classify(s) == ""}
     print("  modeled global stats never compared with PoB:", sorted(modeled - set(seen)))
     for p in problems[: args.show]:
         print("  mismatch", *p)
+    print("  PoB extra mods on fully modeled mods (mod, roll, PoB mod, value, allowlisted):",
+          len(extras))
+    for e in extras[: args.show]:
+        print("   ", *e[:4], "allowed" if e[4] else "NOT ALLOWED")
     fatal = [p for p in problems if not (args.allow_drift and p[2].startswith("drift:"))]
-    return 1 if fatal else 0
+    return 1 if fatal or any(not e[4] for e in extras) else 0
 
 
 if __name__ == "__main__":

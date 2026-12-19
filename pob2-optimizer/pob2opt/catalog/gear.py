@@ -38,6 +38,13 @@ _LOCAL_POB = {"physical_increase": ("PhysicalDamage", "INC", 0), "crit_bp": ("Cr
               "accuracy": ("Accuracy", "BASE", 0)}
 
 
+# A refused stat in one of these reasons can change damage: its mod is refused whole.
+DAMAGE_REASONS = frozenset({
+    "conversion, extra or added damage", "critical or damage with unmodeled scope",
+    "condition or enemy state", "scaled per count or stat", "penetration", "unmodeled stat"})
+PARTIAL_DAMAGE = "partly modeled damage mod"
+
+
 def classify(stat_id: str) -> str:
     """Reason a stat is refused, or "" when it is modeled (global or local)."""
     if stat_id in _LOCAL:
@@ -89,7 +96,10 @@ def item_modifiers(items, index: dict, weapons) -> dict:
 
     items: [{slot, base_id, mods: [{mod_id, values: [int per stat]}]}]. weapons: the
     ``project_weapons`` list (a worn base is a weapon when its base_id is listed).
-    Returns {"rows", "local": {slot: block}, "refusals": [{source, stat, value, reason}]}.
+    Returns {"rows", "local": {slot: block}, "refusals": [{source, stat, value, reason}],
+    "refused_mods": [{source, reason, stats}], "partial": {source: [refused stats]}}.
+    A mod with modeled and refused stats is refused whole (``refused_mods``, no rows) when a
+    refused stat has a damage reason; otherwise its modeled stats apply and it is in ``partial``.
     A modeled local stat on a non-weapon, an unknown mod or slot, or a value outside the
     client range raises. Local blocks carry sums in client units (crit_bp in
     hundredths of a percent, increases in percent, added damage as [min, max]).
@@ -97,6 +107,7 @@ def item_modifiers(items, index: dict, weapons) -> dict:
     weapon_ids = {_str(w.get("base_id") if isinstance(w, dict) else None, "weapon.base_id")
                   for w in _list(weapons, "weapons")}
     rows, refusals, local, slots = [], [], {}, set()
+    refused_mods, partial = [], {}
     for n, item in enumerate(_list(items, "items")):
         ctx = f"items[{n}]"
         if not isinstance(item, dict):
@@ -126,6 +137,7 @@ def item_modifiers(items, index: dict, weapons) -> dict:
             if len(values) != len(entry["stats"]):
                 raise ValueError(f"{mctx}: {mod_id} takes {len(entry['stats'])} values")
             source = f"item:{slot}:{mod_id}"
+            mod_rows, mod_local, mod_refused = [], [], []
             for (stat, (lo, hi)), value in zip(entry["stats"], values):
                 _exact_int(value, f"{mctx}.values")
                 if not lo <= value <= hi:
@@ -133,22 +145,34 @@ def item_modifiers(items, index: dict, weapons) -> dict:
                 if stat in _LOCAL:
                     if block is None:
                         raise ValueError(f"{mctx}: local stat {stat} on non-weapon {slot} ({base_id})")
-                    _add_local(block, stat, value, source)
+                    mod_local.append((stat, value))
                 elif stat in _STATS:
                     for name, kind, types, tags, keywords in _STATS[stat]:
-                        rows.append({"source": source, "stat": stat, "name": name, "kind": kind,
-                                     "value": value, "damage_types": types,
-                                     "tags_required": tags, "keywords_required": keywords})
+                        mod_rows.append({"source": source, "stat": stat, "name": name, "kind": kind,
+                                         "value": value, "damage_types": types,
+                                         "tags_required": tags, "keywords_required": keywords})
                 else:
-                    refusals.append({"source": source, "stat": stat, "value": value,
-                                     "reason": _classify(stat)})
+                    mod_refused.append({"source": source, "stat": stat, "value": value,
+                                        "reason": _classify(stat)})
+            refusals += mod_refused
+            if not mod_rows and not mod_local:
+                continue
+            bad = sorted({r["stat"] for r in mod_refused if r["reason"] in DAMAGE_REASONS})
+            if bad:
+                refused_mods.append({"source": source, "reason": PARTIAL_DAMAGE, "stats": bad})
+                continue
+            if mod_refused:
+                partial[source] = [r["stat"] for r in mod_refused]
+            rows += mod_rows
+            for stat, value in mod_local:
+                _add_local(block, stat, value, source)
         if block is not None:
             for t, pair in block["added"].items():
                 if None in pair:
                     raise ValueError(f"{ctx}: unpaired added {t} damage")
             block["added"] = {t: list(block["added"][t]) for t in sorted(block["added"])}
     return {"rows": rows, "local": {s: b for s, b in local.items() if b is not None},
-            "refusals": refusals}
+            "refusals": refusals, "refused_mods": refused_mods, "partial": partial}
 
 
 def _add_local(block, stat, value, source):
