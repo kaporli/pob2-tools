@@ -12,7 +12,7 @@ from ..domain.identity import content_hash
 from .weapons import _field, _idx, _int, _row, _str, _table
 
 __all__ = ["all_templates", "capture", "classify", "comparable", "load", "make_rows", "node_modifiers",
-           "pob_row", "project_passives"]
+           "pob_row", "project_passives", "requires"]
 
 _ELEMENTAL = ("fire", "cold", "lightning")
 # PoB damage modifier name -> damage types (None: all types).
@@ -167,11 +167,26 @@ def _templates(stat, scope):
     return t if t is not None or _scope(scope) == "hit" else _EXTRA.get(stat)
 
 
-def make_rows(stat, value, source, scope="all"):
-    """Rows of one stat line, or None when the stat is not modeled in this scope."""
+def _derived(stat, scope, node):
+    """Derived templates (derived_stats) of a passive node stat. Only scope "all" reads them."""
+    if not node or _scope(scope) == "hit":
+        return None
+    from . import derived_stats
+    return derived_stats.table()["templates"].get(stat)
+
+
+def make_rows(stat, value, source, scope="all", node=False):
+    """Rows of one stat line, or None when the stat is not modeled in this scope.
+
+    node=True (passive nodes) also reads the templates derived from PoB's parse of the tree, scope "all" only.
+    """
     templates = _templates(stat, scope)
     if templates is None:
-        return None
+        derived = _derived(stat, scope, node)
+        if derived is None:
+            return None
+        from . import derived_stats
+        return derived_stats.rows(stat, derived, value, source)
     out = []
     for name, kind, types, tags, keywords, *weapons in templates:
         row = {"source": source, "stat": stat, "name": name, "kind": kind, "value": value,
@@ -184,7 +199,7 @@ def make_rows(stat, value, source, scope="all"):
 
 def comparable(row):
     """The fields a modeled row and a PoB mod must share (weapon_class is None when absent)."""
-    return {k: row.get(k) for k in COMPARE_KEYS}
+    return {**{k: row.get(k) for k in COMPARE_KEYS}, "requires": row.get("requires") or None}
 
 
 # Reason for a stat that is not in the table, by stat id. First match wins.
@@ -211,14 +226,37 @@ _REASONS = (
 UNMODELED = "unmodeled stat"
 
 
-def classify(stat_id: str, scope: str = "all") -> str:
-    """Reason a stat is refused, or "" when it is modeled in this scope ("all", or the hit model's "hit")."""
-    if _templates(stat_id, scope) is not None:
-        return ""
+def _reason(stat_id):
     for reason, pattern in _REASONS:
         if re.search(pattern, stat_id):
             return reason
     return UNMODELED
+
+
+def classify(stat_id: str, scope: str = "all", node: bool = False) -> str:
+    """Reason a stat is refused, or "" when it is modeled in this scope ("all", or the hit model's "hit").
+
+    node=True (passive nodes, scope "all") also counts the derived templates. A derived refusal replaces the
+    reason when PoB's parse conflicts or when no other reason applies.
+    """
+    if _templates(stat_id, scope) is not None:
+        return ""
+    reason = _reason(stat_id)
+    if not node or _scope(scope) == "hit":
+        return reason
+    from . import derived_stats
+    t = derived_stats.table()
+    if stat_id in t["templates"]:
+        return ""
+    why = t["refused"].get(stat_id, {}).get("reason")
+    return why if why == derived_stats.CONFLICT or (why and reason == UNMODELED) else reason
+
+
+def requires(stat_id: str) -> tuple:
+    """The `requires` entries of a passive node stat modeled from the derived table (empty when unconditional)."""
+    from . import derived_stats
+    ts = derived_stats.table()["templates"].get(stat_id, ())
+    return tuple(sorted({r for t in ts for r in derived_stats.split_flags(t)[3]}))
 
 
 def _list(v, ctx):
@@ -279,12 +317,16 @@ def node_modifiers(index: dict, allocated, scope: str = "all") -> dict:
             raise ValueError(f"unknown passive node {graph!r}")
         for stat, value in index[graph]["stats"]:
             source = f"passive:{graph}"
-            made = make_rows(stat, value, source, scope)
+            made = make_rows(stat, value, source, scope, node=True)
             if made is not None:
                 rows += made
             else:
-                refusals.append({"source": source, "stat": stat, "value": value,
-                                 "reason": classify(stat, scope)})
+                refusal = {"source": source, "stat": stat, "value": value,
+                           "reason": classify(stat, scope, node=True)}
+                if refusal["reason"] == "keystone not modeled":
+                    from . import derived_stats
+                    refusal["detail"] = derived_stats.keystone_detail(stat)
+                refusals.append(refusal)
     return {"rows": rows, "refusals": refusals}
 
 
