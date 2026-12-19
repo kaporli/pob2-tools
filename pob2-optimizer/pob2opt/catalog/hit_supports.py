@@ -188,9 +188,9 @@ _BASIC = (("weapons", "weapon restriction"),
 
 # Ailment and damage-over-time stats change what a hit applies, not the hit itself.
 # Stats that also name a hit, attack, spell, count or enemy state are not ignored.
-_AILMENT = re.compile(r"poison|bleed|ignite|ailment|shock|freeze|chill|burn|over_time|_dot_")
-_AILMENT_NOT = re.compile(r"hit_damage|attack|spell|per_|_vs_|against|while|_if_|enemies|consume|full_life|"
-                          r"minion|gain|added|critical|crit")
+_AILMENT = re.compile(r"poison|bleed|ignite|ailment|(?<!after)shock|freeze|chill|burn|over_time|_dot_")
+_AILMENT_NOT = re.compile(r"hit_damage|hits?_and|attack|spell|per_|_vs_|against|while|_if_|enemies|consume|"
+                          r"full_life|minion|gain|added|critical|crit|aftershock")
 
 
 def _ailment(stat):
@@ -211,7 +211,7 @@ def _reason(stat):
 
 
 def _expr(tokens, ctx):
-    """Parse a postfix type list into operand nodes. Leftover operands are OR'd, as in a plain list."""
+    """Parse a postfix type list into operand nodes. Leftover operands are OR'd (PoB CalcTools.lua:99-103)."""
     stack = []
     for tok in _list(tokens, ctx):
         if not isinstance(tok, str) or not tok:
@@ -240,10 +240,10 @@ def _holds(node, tags):
 
 
 def _matches(allowed, excluded, tags, ctx):
+    # PoB CalcTools.lua:132 (2e216b1): an empty require list supports any skill.
     pos = _expr(allowed, ctx + ".allowed")
-    if not pos:
-        raise ValueError(f"{ctx}: empty allowed types")
-    return any(_holds(n, tags) for n in pos) and not any(_holds(n, tags) for n in _expr(excluded, ctx + ".excluded"))
+    excluded_hit = any(_holds(n, tags) for n in _expr(excluded, ctx + ".excluded"))
+    return (not pos or any(_holds(n, tags) for n in pos)) and not excluded_hit
 
 
 def classify(rec):
@@ -252,8 +252,7 @@ def classify(rec):
     if any(not _marker(t) for t in rec["added"]):
         reasons.append("added skill types")
     try:
-        if not _expr(rec["allowed"], "allowed"):
-            reasons.append("empty allowed types")
+        _expr(rec["allowed"], "allowed")
         _expr(rec["excluded"], "excluded")
     except ValueError as e:
         reasons.append(f"unparseable skill types ({e})")

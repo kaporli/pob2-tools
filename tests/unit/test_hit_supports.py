@@ -235,7 +235,6 @@ def test_v2_models_only_unconditional_supports():
 @pytest.mark.parametrize("mutate", [
     _set(("GrantedEffects", 0, "SupportWeaponRestrictions"), [0]),
     _set(("GrantedEffects", 0, "AddedActiveSkillTypes"), [1]),
-    _set(("GrantedEffects", 0, "AllowedActiveSkillTypes"), []),
     _set(("GrantedEffectStatSets", 0, "ConstantStats"), [0, 4]),
     _set(("GrantedEffectStatSets", 0, "ConstantStatsValues"), [35, True]),
     _set(("GrantedEffectStatSetsPerLevel", 0, "BaseMultiplier"), 1),
@@ -316,7 +315,7 @@ def test_v2_skill_type_expressions(allowed, excluded, tags, ok):
 
 
 @pytest.mark.parametrize("change", [
-    {"allowed": []}, {"allowed": ["AND"]}, {"allowed": None}, {"excluded": [3]},
+    {"allowed": ["AND"]}, {"allowed": None}, {"excluded": [3]},
     {"mods": [{"stat": "damage_+%", "kind": "MORE", "value": 20}]},
     {"mods": [{"stat": "damage_+%", "kind": "INC", "value": True}]},
     {"mods": [{"stat": "unknown_stat", "kind": "INC", "value": 20}]},
@@ -378,3 +377,17 @@ def test_v2_skips_unreadable_unmodeled_support_but_raises_for_modeled():
     t["GrantedEffects"][0]["AllowedActiveSkillTypes"] = [99]
     with pytest.raises(ValueError):
         project_supports(t, "v2")
+
+
+def test_v2_empty_allowed_list_is_unrestricted():
+    # PoB CalcTools.lua:132: an empty require list supports any skill.
+    t = _tables2()
+    t["GrantedEffects"][0]["AllowedActiveSkillTypes"] = []
+    assert "SupportMeleePhysicalDamagePlayer" in {e["effect_id"] for e in project_supports(t, catalog="v2")}
+
+
+@pytest.mark.parametrize("stat", ["aftershock_damage_+%_final_from_support_dual_cascade_aftershocks",
+                                  "damage_+%_with_hits_and_ailments"])
+def test_hit_relevant_stats_are_not_ignored_as_ailments(stat):
+    from pob2opt.catalog.hit_supports import _ailment
+    assert not _ailment(stat)
