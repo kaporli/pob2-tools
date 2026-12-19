@@ -20,6 +20,7 @@
  "pool_filter": "client",
  "round3": true,
  "attribute_choice": "Str",
+ "enemy_states": [],
  "seed": 7,
  "conditions": [],
  "coverage_rule": "rows",

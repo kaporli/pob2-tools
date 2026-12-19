@@ -16,6 +16,7 @@ reads the client's own wording of the stat (`catalog/fixtures/stat_lexicon_r3.js
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from fractions import Fraction
 
 from . import conversion, modifiers
 from .mitigation import Enemy
@@ -28,6 +29,9 @@ FLOOR = "PenetrationFloorElemental"
 GAIN = conversion.NAMES - {n for n in conversion.NAMES if n.startswith("Skill")}
 RESIST_MAX = frozenset({"FireResistMax", "ColdResistMax", "LightningResistMax", "ChaosResistMax"})
 NEEDS_CHOICE = "attribute choice required"
+NEEDS_STATE = "enemy state required"
+SUNDERED = "SunderedArmourEffect"  # `{0}% increased effect of Fully Broken Armour`
+FULLY_BROKEN = "Fully Broken Armour"
 
 
 def choices_dict(choices):
@@ -61,6 +65,7 @@ class PenEnemy(Enemy):
 
     penetration: tuple = ()
     elemental_floor: int = 0
+    physical_taken_pct: Fraction = Fraction(0)  # increased physical damage taken (the Fully Broken Armour state)
 
 
 @dataclass
@@ -72,24 +77,35 @@ class Taken:
     level: int = 0
     pen: dict = field(default_factory=dict)
     elemental_floor: int = 0
+    sundered_inc: int = 0
+    sundered: bool = False
 
-    def enemy(self, enemy):
-        """The enemy with this hit's penetration, or the enemy itself when no row applied."""
-        if not self.pen:
+    def enemy(self, enemy, sundered_base=None):
+        """The enemy with this hit's penetration and enemy state, or the enemy itself when none applies. sundered_base: the client's
+        increased physical damage taken of fully broken armour (percent), scaled by the effect rows."""
+        if not self.pen and not self.sundered:
             return enemy
-        return PenEnemy(enemy.armour, enemy.resistances, enemy.evasion, tuple(sorted(self.pen.items())), self.elemental_floor)
+        if not isinstance(enemy, Enemy):
+            raise ValueError("penetration and enemy states need an Enemy")
+        taken = Fraction(0)
+        if self.sundered:
+            if sundered_base is None:
+                raise ValueError("the Fully Broken Armour state needs an enemy states snapshot")
+            taken = Fraction(sundered_base) * (100 + self.sundered_inc) / 100
+        return PenEnemy(enemy.armour, enemy.resistances, enemy.evasion, tuple(sorted(self.pen.items())), self.elemental_floor, taken)
 
 
 def _key(r, value):
     return (r["source"], r["name"], r["kind"], value)
 
 
-def take(rows, tags, attack, conditions=frozenset(), counts=None, choices=()):
+def take(rows, tags, attack, conditions=frozenset(), counts=None, choices=(), states=()):
     """Split the hit rows: gain-as and skill-level rows are decided here, the rest go on to `modifiers.bucket`.
 
     tags: the skill's tags. A row applies when its scope words are met by the skill, every `requires` entry holds and it names no weapon
     class. Rows of attribute choices are expanded first (`choose`); an unchosen one is listed unapplied."""
     counts = counts or {}
+    states = check_states(states)
     flags, keywords = modifiers.context(tags, attack)
     rows, unchosen = choose(rows, choices)
     out = Taken([])
@@ -97,13 +113,15 @@ def take(rows, tags, attack, conditions=frozenset(), counts=None, choices=()):
     for r in rows:
         mine = ((r["name"] in GAIN and r["kind"] == "EXTRA") or (r["name"] == "SkillLevel" and r["kind"] == "BASE")
                 or (r["name"] in PENETRATION and r["kind"] == "PENETRATE") or (r["name"] == FLOOR and r["kind"] == "OVERRIDE")
-                ) and r.get("unapplied", "").startswith("no consumer")
+                or (r["name"] == SUNDERED and r["kind"] == "INC")) and r.get("unapplied", "").startswith("no consumer")
         if not mine:
             out.rest.append(r)
             continue
         why, factor = modifiers.resolve(r, conditions, counts)
         why = why or modifiers._scope(r, flags, keywords) or (
             "weapon class: needs " + "+".join(r["weapon_class"]) if r.get("weapon_class") else "")
+        if r["name"] == SUNDERED and not why and FULLY_BROKEN not in states:
+            why = NEEDS_STATE
         value = r["value"] * factor
         if not why and type(value) is not int:
             raise ValueError(f"{r['source']}: modifier value must be an int")
@@ -111,6 +129,9 @@ def take(rows, tags, attack, conditions=frozenset(), counts=None, choices=()):
             out.unapplied.append((r["source"], r["name"], r["kind"], r["value"], why))
         elif r["name"] == "SkillLevel":
             out.level += value
+            out.applied.append(_key(r, r["value"]))
+        elif r["name"] == SUNDERED:
+            out.sundered_inc += value
             out.applied.append(_key(r, r["value"]))
         elif r["name"] == FLOOR:
             out.elemental_floor = min(out.elemental_floor, value)
@@ -122,7 +143,16 @@ def take(rows, tags, attack, conditions=frozenset(), counts=None, choices=()):
         else:
             out.gain.append((r["name"], value))
             out.applied.append(_key(r, r["value"]))
+    out.sundered = FULLY_BROKEN in states
     return out
+
+
+def check_states(states):
+    """The enemy states a request names: a frozenset of known state names."""
+    states = frozenset(states)
+    if not states <= {FULLY_BROKEN}:
+        raise ValueError(f"unknown enemy state {sorted(states - {FULLY_BROKEN})}; the engine models {FULLY_BROKEN!r}")
+    return states
 
 
 @dataclass

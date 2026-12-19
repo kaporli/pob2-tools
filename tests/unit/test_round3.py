@@ -133,3 +133,73 @@ def test_penetration_stat_rows_need_the_exact_client_text():
     assert [t["name"] for t in got["templates"]] == ["FirePenetration"]
     entry["variants"][1]["text"] = "changed"
     assert client_stats.derive(stat, r_, entry, lex)["templates"] is None
+
+
+def test_negative_penetration_only_raises_resistance_within_the_cap():
+    from fractions import Fraction
+    from pob2opt.combat.mitigation import mitigate
+    higher = round3.take([row("FirePenetration", "PENETRATE", -20)], {"Hit"}, False)
+    assert mitigate({"fire": Fraction(100)}, higher.enemy(round3.Enemy(0, (("fire", -30),))), RULES) == {"fire": Fraction(110)}
+    capped = mitigate({"fire": Fraction(100)}, higher.enemy(round3.Enemy(0, (("fire", 70),))), RULES)
+    assert capped == {"fire": Fraction(100 - RULES.monster_max_resist)}
+
+
+def test_fully_broken_armour_state_scales_with_the_effect_rows():
+    from fractions import Fraction
+    from pob2opt.combat.mitigation import mitigate
+    effect = row("SunderedArmourEffect", "INC", 40)
+    without = round3.take([effect], {"Hit"}, True)
+    assert without.unapplied[0][4] == round3.NEEDS_STATE and not without.sundered
+    got = round3.take([effect], {"Hit"}, True, states=(round3.FULLY_BROKEN,))
+    assert got.sundered and got.sundered_inc == 40 and len(got.applied) == 1
+    enemy = got.enemy(round3.Enemy(), 25)
+    assert enemy.physical_taken_pct == Fraction(35)
+    assert mitigate({"physical": Fraction(100)}, enemy, RULES) == {"physical": Fraction(135)}
+    with pytest.raises(ValueError):
+        got.enemy(round3.Enemy(), None)
+    with pytest.raises(ValueError):
+        round3.take([], {"Hit"}, True, states=("Exposed",))
+
+
+def _engine(mods, nodes=()):
+    import client_constants_fixture as cc
+    from pob2opt.catalog import gear
+    from pob2opt.domain.identity import content_hash
+    from hand_stat_text import entry, stat_text
+    from hit4_fixtures import gear_snapshot
+    import sys
+    from pathlib import Path
+    sys.path.insert(0, str(Path(__file__).parent))
+    from test_typed_hit6 import engine
+    snap = gear_snapshot()
+    snap = {**snap, "mods": snap["mods"] + [{"id": k, "level": 1, "granted": False, "stats": [[s, [v, v]]]} for k, (s, v, *_t) in mods.items()]}
+    extra = {s: entry(s, *t[2]) for _k, t in mods.items() for s in [t[0]]}
+    gears = {**snap, "schema": gear.SCHEMA2, "stat_text": stat_text({s for m in snap["mods"] for s, _ in m["stats"]}, extra)}
+    eng = engine(gears=gears, constants=(cc.SNAPSHOT, cc.HASH), round3=True)
+    eng._tags["fire"] = frozenset({"Attack", "Hit", "Melee"})
+    return eng
+
+
+def _run(eng, mod, enemy=None, value=1):
+    from pob2opt.combat.damage_replay import HitRequest
+    from pob2opt.combat.encounter import Actor, Target
+    from damage_fixtures import LIMIT
+    from hit4_fixtures import wear
+    items = (wear("Weapon 1", "bow1", (mod, [value])),)
+    kw = {} if enemy is None else {"enemy": enemy}
+    return eng.run(Actor(30), (Target("t", 10 ** 6),), [HitRequest(0, "fire", 1, "t", accuracy=700, items=items, **kw)], LIMIT,
+                   weapon_id="bow1")
+
+
+def test_gem_level_missing_from_the_snapshots_refuses_the_hit():
+    eng = _engine({"MeleeLvl": ("melee_skill_gem_level_+", 1, ["{0:+d} to Level of all [Melee|Melee] Skills"])})
+    out = _run(eng, "MeleeLvl")
+    assert out.status == "unsupported" and "unresolved primary stat level" in out.gaps[0]
+    assert out.rule.endswith("+r3")
+
+
+def test_penetration_with_a_request_enemy_that_is_not_an_enemy_is_a_clean_refusal():
+    texts = ["Damage Penetrates {0}% Fire Resistance", "Your Hits treat Fire Resistance as {0}% higher than actual value"]
+    eng = _engine({"Pen": ("base_reduce_enemy_fire_resistance_%", 10, texts)})
+    out = _run(eng, "Pen", enemy=object(), value=10)
+    assert out.status == "unsupported" and "need an Enemy" in out.gaps[0]

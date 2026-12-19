@@ -172,7 +172,8 @@ def run(scorer, args):
         choices = tuple((g, args.attribute_choice) for g in trees[tree] if g in attribute_nodes) if args.attribute_choice else ()
         build = cs.Build(args.class_name, args.level, args.skill, args.skill_level, tuple(trees[tree]), worn,
                          rewards=None,
-                         conditions=frozenset(args.condition), choices=choices)
+                         conditions=frozenset(args.condition), choices=choices,
+                         enemy_states=tuple(args.enemy_state))
         sc = scorer.score(build, enemy)
         identity = content_hash([branch.tree, list(branch.items)])[:16]
         entries.append((identity, result.cost, sc, branch))
@@ -196,7 +197,7 @@ def run(scorer, args):
            for i, s in ranking[:5]]
     return {
         "scorer_pins": dict(scorer.pins), "class": args.class_name, "level": args.level, "skill": args.skill,
-        "skill_level": args.skill_level, "pool": args.pool, "pool_filter": args.pool_filter, "round3": args.round3, "attribute_choice": args.attribute_choice, "seed": args.seed, "conditions": sorted(args.condition), "coverage_rule": scorer.coverage_rule, "threshold": str(scorer.threshold),
+        "skill_level": args.skill_level, "pool": args.pool, "pool_filter": args.pool_filter, "round3": args.round3, "attribute_choice": args.attribute_choice, "enemy_states": args.enemy_state, "seed": args.seed, "conditions": sorted(args.condition), "coverage_rule": scorer.coverage_rule, "threshold": str(scorer.threshold),
         "enemy": enemy.name, "weapon_bases_of_class_and_modeled": bases, "product_size": total, "enumerated": min(total, args.budget), "legal": legal,
         "scored": len(scored), "ranked": len(ranked),
         "coverage_min_median_max": ([str(c[0]), str(c[len(c) // 2]), str(c[-1])] if (c := sorted(
@@ -241,6 +242,9 @@ def parser():
                     help="client: only character-tree nodes and rollable (prefix or suffix, item domain, spawnable) mods, from client fields")
     ap.add_argument("--round3", action="store_true", help="the round 3 rules (rule id gains +round3)")
     ap.add_argument("--attribute-choice", choices=("Str", "Dex", "Int"), help="attribute of every '+5 to any Attribute' node (round 3)")
+    ap.add_argument("--states-hash", help="SHA-256 of the catalog.enemy_states/1 snapshot (round 3): needed for --enemy-state")
+    ap.add_argument("--enemy-state", action="append", default=[], choices=("Fully Broken Armour",),
+                    help="an enemy state that holds for every build (round 3, needs --states-hash); repeatable")
     ap.add_argument("--threshold", default="9/10", help="coverage a build needs to be ranked")
     ap.add_argument("--condition", action="append", default=[], metavar="WORDS",
                     help="a condition that holds for every build (the game's words, e.g. 'while on Low Life'); repeatable. "
@@ -256,6 +260,8 @@ def parser():
 def main(argv=None):
     args = parser().parse_args(argv)
     hashes = {k: getattr(args, k + "_hash") for k in cs.PIN_KEYS}
+    if args.states_hash:
+        hashes["enemy_states"] = args.states_hash
     scorer = cs.from_client(args.install.resolve(), args.tools.resolve(), hashes, Fraction(args.threshold),
                             coverage=args.coverage, round3=args.round3)
     if args.pool_filter == "client":

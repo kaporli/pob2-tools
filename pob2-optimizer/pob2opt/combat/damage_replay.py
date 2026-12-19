@@ -4,6 +4,7 @@ from dataclasses import dataclass, field, replace
 from fractions import Fraction
 
 from ..domain.identity import content_hash
+from ..catalog import enemy_states as enemy_states_catalog
 from ..catalog import class_base as class_catalog, client_constants, gear as gear_catalog, jewels as jewels_catalog, keystones as keystones_catalog, passives as passives_catalog, skill_conversions
 from ..catalog.implicits import weapon_ranges
 from ..catalog.hit_supports import is_v3, v3_rows
@@ -47,6 +48,8 @@ class HitRequest:
     # Round 3 (engine built with round3=True): ((passive graph id, "Str" | "Dex" | "Int"), ...), the attribute each "+5 to any
     # Attribute" node gives. Default () leaves those rows unapplied.
     choices: tuple = ()
+    # Round 3: the enemy states that hold ("Fully Broken Armour"), as names; their base effect is read from the client.
+    enemy_states: tuple = ()
 
 
 @dataclass(frozen=True)
@@ -163,10 +166,15 @@ def _spell_range(spell):
 class DamageReplay:
     def __init__(self, costs, cost_hash, timing, timing_hash, profiles, profile_hash,
                  damage, damage_hash, passives=None, gear=None, conversions=None, class_base=None, constants=None, jewels=None,
-                 keystones=None, round3=False):
+                 keystones=None, round3=False, enemy_states=None):
         # Opt-in coverage round 3 (`combat.round3`, stat lexicon version 2): gain-as, skill level and attribute choice rows are
         # read, and a report's rule gains "+r3". Without it every result and digest is the same as before.
         self._round3 = bool(round3)
+        # catalog.enemy_states/1 (hash-pinned): the client's base effect of the Fully Broken Armour enemy state (round 3 only).
+        if enemy_states is not None and not self._round3:
+            raise ValueError("an enemy states snapshot needs round3")
+        self._sundered_base = (enemy_states_catalog.load(*enemy_states)["fully_broken_armour_physical_taken_pct"]
+                               if enemy_states is not None else None)
         lexicon = 2 if self._round3 else 1
         self._timed = TimedReplay(costs, cost_hash, timing, timing_hash, profiles, profile_hash)
         # Opt-in (typed-hit/8): {support stat id: the game's condition words} so v3 support rows match a caller's lexicon
@@ -505,8 +513,8 @@ class DamageReplay:
             raise ValueError("nodes and items require typed-hit/4")
         if req.jewels and (not self._v4 or self._jewels is None):
             raise ValueError("jewels need typed-hit/6 snapshots and a jewels snapshot")
-        if req.choices and not self._round3:
-            raise ValueError("attribute choices need an engine built with round3")
+        if (req.choices or req.enemy_states) and not self._round3:
+            raise ValueError("attribute choices and enemy states need an engine built with round3")
         char = block = mods = ks = r3 = None
         cost_mult = 1
         conv_mods = []
@@ -533,9 +541,9 @@ class DamageReplay:
                 char.partial = list(char.partial) + ks.partial
             if self._round3:
                 r3 = round3_module.take(char.rows, self._tags[req.skill], "Attack" in self._tags[req.skill], req.conditions,
-                                        req.counts, req.choices)
+                                        req.counts, req.choices, req.enemy_states)
                 char.rows = r3.rest
-                req = replace(req, enemy=r3.enemy(req.enemy))
+                req = replace(req, enemy=r3.enemy(req.enemy, self._sundered_base))
             if len(char.local) > 1:
                 raise ValueError("two weapons worn: ambiguous")
             block = next(iter(char.local.values()), None)
@@ -706,7 +714,7 @@ class DamageReplay:
             rows = modifiers.collect(self._passives, self._gear, self._weapon_rows, req.nodes, req.items, jewels=req.jewels,
                                      jewel_index=self._jewels).rows
             bonus = round3_module.take(rows, self._tags[req.skill], "Attack" in self._tags[req.skill], req.conditions,
-                                       req.counts, req.choices).level
+                                       req.counts, req.choices, req.enemy_states).level
         except (ValueError, TypeError):
             return req
         return replace(req, level=req.level + bonus) if bonus else req

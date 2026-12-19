@@ -4,26 +4,26 @@
    "candidates": 1944,
    "ranked_original_metric": 0,
    "decided_at_9_10": 0,
-   "in_model_at_9_10": 763,
+   "in_model_at_9_10": 489,
    "units": {
-    "outside": 20898,
-    "inside-open": 1620,
+    "outside": 21384,
+    "inside-open": 2268,
     "applied": 5508,
-    "condition": 3078,
     "applied-elsewhere": 648,
-    "judged": 1134
+    "judged": 1134,
+    "condition": 1944
    }
   },
   "sorceress": {
    "candidates": 324,
    "ranked_original_metric": 0,
    "decided_at_9_10": 0,
-   "in_model_at_9_10": 138,
+   "in_model_at_9_10": 135,
    "units": {
-    "outside": 2673,
+    "outside": 2754,
     "inside-open": 270,
     "applied": 972,
-    "condition": 243,
+    "condition": 162,
     "judged": 459,
     "applied-elsewhere": 216
    }
@@ -176,22 +176,6 @@
    "example": "infilitrator_stolen_kalguuran_skill_no_reservation"
   },
   {
-   "verdict": "condition",
-   "mechanic": "enemy-state wording (Intimidate, Withered, Exposure, curse, hex, mark on the enemy): a condition the caller supplies; the client text states no duration, stacking or other entity",
-   "rows": {
-    "warrior": 1134,
-    "sorceress": 81
-   },
-   "distinct_stats": {
-    "warrior": 2,
-    "sorceress": 1
-   },
-   "basis": [
-    "wording"
-   ],
-   "example": "broken_armour_and_sundered_armour_debuff_effect_+%"
-  },
-  {
    "verdict": "outside",
    "mechanic": "Runic Ward: the survival model has no ward pool",
    "rows": {
@@ -287,6 +271,20 @@
    "example": "frozen_monsters_take_increased_damage"
   },
   {
+   "verdict": "inside-open",
+   "mechanic": "armour break state effect: not implemented (the round 3 rule reads it)",
+   "rows": {
+    "warrior": 648
+   },
+   "distinct_stats": {
+    "warrior": 1
+   },
+   "basis": [
+    "wording"
+   ],
+   "example": "broken_armour_and_sundered_armour_debuff_effect_+%"
+  },
+  {
    "verdict": "outside",
    "mechanic": "reflect and damage over time taken (not the declared hit)",
    "rows": {
@@ -347,6 +345,22 @@
     "wording"
    ],
    "example": "display_passive_attribute_text"
+  },
+  {
+   "verdict": "outside",
+   "mechanic": "armour break duration: duration only",
+   "rows": {
+    "warrior": 486,
+    "sorceress": 81
+   },
+   "distinct_stats": {
+    "warrior": 1,
+    "sorceress": 1
+   },
+   "basis": [
+    "wording"
+   ],
+   "example": "armour_break_and_sundered_armour_duration_+%"
   },
   {
    "verdict": "outside",
@@ -3255,7 +3269,7 @@
     ]
    }
   },
-  "condition: enemy-state wording (Intimidate, Withered, Exposure, curse, hex, mark on the enemy): a condition the caller supplies; the client text states no duration, stacking or other entity": {
+  "inside-open: armour break state effect: not implemented (the round 3 rule reads it)": {
    "broken_armour_and_sundered_armour_debuff_effect_+%": {
     "rows": {
      "warrior": 648
@@ -3270,27 +3284,7 @@
     ],
     "is_local": false,
     "basis": [
-     "wording:'debuff'"
-    ]
-   },
-   "base_debuff_slow_magnitude_+%": {
-    "rows": {
-     "warrior": 486,
-     "sorceress": 81
-    },
-    "reasons": [
-     "no consumer for SlowMagnitude"
-    ],
-    "text": "Debuffs you inflict have {0}% increased Slow Magnitude",
-    "category": "Other Survivability Stats",
-    "files": [
-     "gem_stat_descriptions.csd",
-     "skill_stat_descriptions.csd",
-     "stat_descriptions.csd"
-    ],
-    "is_local": false,
-    "basis": [
-     "wording:'debuff'"
+     "wording:'sundered_armour_debuff_effect'"
     ]
    }
   },
@@ -3537,24 +3531,6 @@
      "wording:'poison'"
     ]
    },
-   "armour_break_and_sundered_armour_duration_+%": {
-    "rows": {
-     "warrior": 486,
-     "sorceress": 81
-    },
-    "reasons": [
-     "open subject"
-    ],
-    "text": "{0}% increased Armour Break Duration",
-    "category": "Other Offensive Stats",
-    "files": [
-     "stat_descriptions.csd"
-    ],
-    "is_local": false,
-    "basis": [
-     "wording:'armour_break'"
-    ]
-   },
    "projectile_hit_damage_stun_multiplier_+%": {
     "rows": {
      "warrior": 486,
@@ -3571,6 +3547,26 @@
     "is_local": false,
     "basis": [
      "wording:'stun'"
+    ]
+   },
+   "base_debuff_slow_magnitude_+%": {
+    "rows": {
+     "warrior": 486,
+     "sorceress": 81
+    },
+    "reasons": [
+     "no consumer for SlowMagnitude"
+    ],
+    "text": "Debuffs you inflict have {0}% increased Slow Magnitude",
+    "category": "Other Survivability Stats",
+    "files": [
+     "gem_stat_descriptions.csd",
+     "skill_stat_descriptions.csd",
+     "stat_descriptions.csd"
+    ],
+    "is_local": false,
+    "basis": [
+     "wording:'slow'"
     ]
    },
    "hit_damage_freeze_multiplier_+%": {
@@ -3704,6 +3700,26 @@
     "is_local": false,
     "basis": [
      "wording:requires while moving"
+    ]
+   }
+  },
+  "outside: armour break duration: duration only": {
+   "armour_break_and_sundered_armour_duration_+%": {
+    "rows": {
+     "warrior": 486,
+     "sorceress": 81
+    },
+    "reasons": [
+     "open subject"
+    ],
+    "text": "{0}% increased Armour Break Duration",
+    "category": "Other Offensive Stats",
+    "files": [
+     "stat_descriptions.csd"
+    ],
+    "is_local": false,
+    "basis": [
+     "wording:'armour_break_and_sundered_armour_duration'"
     ]
    }
   },

@@ -12,9 +12,17 @@ $D = 'docs/evidence/P07/coverage-3-d7aa14a'
 ## Result
 
 Done criterion: every remaining refusal of `scripts/coverage_gap.py` is classified outside the single-hit model, zero `inside-open`.
-Before (`coverage-gap-cfbc04d`): 8 inside-open stats and 3 vocabulary entries. After, on the uniform pools with `--round3`: **0 inside-open, 0 unclassified** for both builds
-(`gap-r3.md`). The same script on the default-rule dumps (`gap-default.md`) lists 5 inside-open stats: the ones the round 3 rules implement (a stat is open only until its rule is on).
-On the client-filtered pool with `--round3` it is also **0 inside-open, 0 unclassified** (`gap-r3-filtered.md`). Penetration, first open on the filtered pool, is implemented (below).
+Before (`coverage-gap-cfbc04d`): 8 inside-open stats and 3 vocabulary entries. After, with `--round3`:
+
+| Pool | inside-open | unclassified | File |
+|---|---|---|---|
+| uniform (both builds) | **0** | 0 | `gap-r3.md` |
+| client-filtered (both builds) | **3 stats**: `base_intimidate_effect_+%`, `exposure_effect_+%`, `withered_magnitude_+%` | 0 | `gap-r3-filtered.md` |
+| client-filtered, `Fully Broken Armour` state supplied | the same 3 | 0 | `gap-r3-filtered-state.md` |
+| uniform, default rules (no round 3) | 6 stats, the ones round 3 implements | 0 | `gap-default.md` |
+
+The three open stats are enemy states whose base effect is not in the client data the engine reads (below). They are inside the model (they change one hit) and not implemented, so the
+filtered pool does not meet the criterion; the uniform pool does. Penetration and the Fully Broken Armour state are implemented.
 
 ## Per-stat decision (client basis)
 
@@ -28,13 +36,16 @@ On the client-filtered pool with `--round3` it is also **0 inside-open, 0 unclas
 | `base_deflection_rating_%_of_evasion_rating` | Category Defences. `Gain [Deflect\|Deflection Rating] equal to {0}% of [Evasion\|Evasion Rating]` | outside: `engine:survival omits deflect` (`docs/specs/survival.md`, Omitted). No deflection in the survival model |
 | `ward_+_per_armour_and_evasion_rating_on_body_armour`, `ward_+_per_maximum_energy_shield_on_body_armour` | no category. `to maximum [Ward\|Runic Ward] per 5 Armour and Evasion on Equipped Body Armour`. Carried by ascendancy nodes only (`AscendancyShadow2Notable3`) | outside: `engine:survival omits ward`. No ward pool |
 | `base_reduce_enemy_{fire,cold,lightning}_resistance_%`, `reduce_enemy_elemental_resistance_%`, `base_penetrate_elemental_resistances_%`, `base_attack_damage_penetrates_elemental_resist_%`, `reduce_enemy_chaos_resistance_with_weapons_%`, `elemental_penetration_can_go_down_to_override` (and the conditional ones the lexicon already read) | `Damage [Penetrates] {0}% Fire Resistance`; for the three per-type stats a second variant for negative values: `Your Hits treat Fire Resistance as {0}% higher than actual value` (the reason the lexicon refused them). The flag: `Your Hits can Penetrate Elemental Resistances down to a minimum of -50%` | implemented: lexicon v2 `stat_rows` (exact texts; negative value = enemy resists more), `round3.PenEnemy`, `mitigation._effective`. Oracle equal on 5 variants at 40% enemy fire resistance (below) |
+| `broken_armour_and_sundered_armour_debuff_effect_+%` | `{0}% increased effect of Fully Broken Armour`. `GameConstants.SunderedArmourIncreasedPhysicalDamageTaken` = 25 (client data) | implemented as an enemy-state input (below). No PoB oracle: PoB 0.26.0 has no armour break state in its calculations |
+| `base_intimidate_effect_+%`, `withered_magnitude_+%`, `exposure_effect_+%` (and the stats `Inflict Exposure on Hit`) | `{0}% increased effect of Intimidate`, `{0}% increased Withered Magnitude`, `{0}% increased Exposure Effect`. `BuffDefinitions`: `intimidated` lists `base_damage_taken_+%` and `damage_+%`, `withered` lists `fire_damage_taken_+%_from_hits`, `chaos_damage_taken_+%_from_hits`, `damage_+%` (limit 10 stacks), `exposure_fire` lists `exposure_-_to_total_fire_resistance`: all without values. `BuffTemplates` holds values only for monster auras (`MonsterNearbyEnemiesAreIntimidated` 10 and -10). The exposure magnitude is a stat of the skill that applies it (`all_exposure_on_hit_magnitude` 50, `skill_base_oil_exposure_-_to_total_elemental_resistance` 30, `active_skill_all_elemental_exposure_magnitude` 30); Wither and Intimidate skills carry only durations (`warcry_intimidate_for_ms`, `active_skill_withered_base_duration_ms`) | **not implemented, inside-open** (fallback): no base value for the state in client data. Needs a caller-given magnitude per state, a model choice the client does not settle |
 | vocabulary `melee attack speed`, `melee critical damage bonus`, `global evasion rating` | `melee_attack_speed_+%`: `{0}% increased Melee Attack Speed`; `melee_weapon_critical_strike_multiplier_+`: `{0:+d}% to Melee Critical Damage Bonus`; the evasion entry is on conditional stats (`when on Low Life`, `while moving`) | lexicon v2 subjects (Speed with Attack and Melee, CritMultiplier with Melee, Evasion). Oracle: attack speed equal on two nodes. The other two have no unconditional node or item stat in the snapshots to test |
 
 Deflection and ward are decided outside for every run (the gap script, `gap-default.md` too).
 
 ### Families the filtered pool draws (gap script rules)
 
-* Enemy-state conditions (verdict `condition`, caller supplies the state): `base_intimidate_effect_+%`, `exposure_effect_+%`, `withered_magnitude_+%` and any curse, hex or debuff on the enemy. The client text of these stats states no duration, stacking or other entity (`{0}% increased effect of Intimidate`, `{0}% increased Exposure Effect`, `{0}% increased Withered Magnitude`). Limit: these are magnitude modifiers of a state, and the engine has no input for the state itself, so a caller cannot supply it yet; the unit is classified as a condition by the instruction, not implemented.
+* Enemy states: `Fully Broken Armour` is an input (`HitRequest.enemy_states`, `Build.enemy_states`; its base effect is read from a pinned `catalog.enemy_states/1` snapshot, hash `4a887b33...`, `--states-hash`). Without the state the unit is `condition` (`enemy state required`). Exposure, Intimidate and Withered are inside-open (above). `base_debuff_slow_magnitude_+%` (slow) is outside with the ailments (no ailment is simulated). `armour_break_and_sundered_armour_duration_+%` is outside (duration only).
+* Rule wording, tightened: the broad words `debuffs?`, `curses?`, `hex`, `targets?` are no longer a rule (a stat with them is `unclassified` until a rule names it). `chain*` skips `Temporal Chains`; the player rule reads `ailments, curses, debuffs, buffs, bleeding, poison ... on you`, `on_self`, `expire*`, not any `on you`. `rule-matches.md` lists, for every stat id on a passive node or item mod, the first rule that matches (rows that carry a condition are `condition` in the gap table whatever the wording rule says). The first listing showed two swallowed stats, now unmatched: `enemy_hits_roll_low_damage` (`Enemy hits on you roll low Damage`: a survival input) and `curse_on_hit_%_temporal_chains` (a curse on hit).
 * Outside, acts on the player or lasts over time: `curse_effect_on_self_+%` (`Curses on you`), `debuff_time_passed_+%` (`Debuffs on you expire {0}% faster`: duration only).
 * Outside, basis stated: block (`engine:survival omits block`), thorns (`to Physical Thorns damage`: damage dealt back to attackers, the declared enemy hit is the only incoming damage), damage over time multiplier, daze (an ailment with a duration, no ailment is simulated), `arrow_base_number_of_targets_to_pierce` (extra targets) and grenades (a separate area skill).
 
@@ -65,12 +76,14 @@ Warrior `Melee1HMacePlayer` 12 and Sorceress `ArcPlayer` 12, `--pool uniform`, s
 |---|---|---|---|---|---|
 | Warrior | original uniform | default | 1944 | 0 / 1/7 / 7/15 | 6310feac |
 | Warrior | client-filtered | default | 1944 | 0 / 5/22 / 1/2 | c287b3b0 |
-| Warrior | original uniform | round3 (attribute choice Str) | 1944 | 0 / 3/16 / 6/11 | cb0216e0 |
+| Warrior | original uniform | round3 (attribute choice Str) | 1944 | 0 / 3/16 / 6/11 | 0380d037 |
 | Warrior | client-filtered | round3 | 1944 | 1/19 / 5/18 / 11/16 | 3682a7c1 |
 | Sorceress | original uniform | default | 324 | 0 / 1/5 / 7/19 | 3807b883 |
 | Sorceress | client-filtered | default | 324 | 0 / 1/6 / 6/13 | 1c26e7aa |
 | Sorceress | original uniform | round3 (Int) | 324 | 0 / 3/10 / 9/17 | 3c2a6643 |
 | Sorceress | client-filtered | round3 | 324 | 1/17 / 2/9 / 7/13 | 063cd8ce |
+
+With the state supplied (`--states-hash 4a887b332c52f57a102519d567b9a9cc343b38266d349a203ba6d0c9187e9fae --enemy-state "Fully Broken Armour"`, filtered, round3) the coverage is the same and the digests differ: Warrior `ee5cab93`, Sorceress `79a2c1b7` (`smoke-*-r3-filtered-state.json`).
 
 ```powershell
 python scripts/smoke_search_score.py --install $game --tools $tools $H $V2 --pool uniform --dump $D/dump-warrior.json --out $D/smoke-uniform.json   # original
@@ -92,13 +105,12 @@ or that the nodes connect to the class start. The median coverage rises (Warrior
 
 ## Stale digest
 
-`pob-scenarios-2e216b1/README.md` line 39 gave `5cfb8bda...` for the typed-hit/4 lexicon line. `check_typed_v4.py` with the same arguments at dfb5066, 76f66bf (#266) and c3e1ba4 (#269) prints `5cfb8bda...`; at cfbc04d (merge of #272, scoring)
-it prints `6b58dd84...`. The counts are the same (3468 scenarios, applied 91), so the records moved with #272 (campaign rewards, typed-hit/7, the scoring work). Which commit inside #272 moved it was not isolated (unverified).
-The README line now gives `6b58dd84...` and cites cfbc04d.
+`pob-scenarios-2e216b1/README.md` line 39 gave `5cfb8bda...` for the typed-hit/4 lexicon line. `check_typed_v4.py` with the same arguments at dfb5066, 76f66bf (#266) and c3e1ba4 (#269) prints `5cfb8bda...`; at d536adf, the tip of #270 (typed-hit/7 conditions, a child of c3e1ba4; merged as 3ea957f),
+and at every merge after it (cfbc04d, the merge of #272, included) it prints `6b58dd84...`. The counts are the same (3468 scenarios, applied 91). The README line now gives `6b58dd84...` and cites #270.
 
 ## Tests
 
-`python -m pytest -q tests/unit` after merging origin/main (keystones 2, #278): 3.12 5604 passed, 1 xfailed; 3.10 5604 passed, 1 xfailed. The digest checks and the smoke `scores_digest` (`6310feac`, `3807b883`) were rerun after the merge and are unchanged. New: `tests/unit/test_round3.py` (each consumer, the lexicon version, incoming), `tests/unit/test_coverage_gap.py` (ward, deflection, attribute choice).
+`python -m pytest -q tests/unit` (see the PR for the counts). The digest checks and the smoke `scores_digest` (`6310feac`, `3807b883`) were rerun after the merge and are unchanged. New: `tests/unit/test_round3.py` (each consumer, the lexicon version, incoming), `tests/unit/test_coverage_gap.py` (ward, deflection, attribute choice).
 
 ## Model choices for #135
 
@@ -108,11 +120,12 @@ The README line now gives `6b58dd84...` and cites cfbc04d.
 * Gain as extra from items and nodes: attack scope from the text; added to the skill's own gain table before conversion; a spell is unaffected.
 * Attribute choice: one attribute per node, 5 per node from the text; no choice leaves the row unapplied.
 * Deflection and ward: outside the model (survival omits them).
-* Penetration: a hit's enemy resists less by the summed penetration of its type (elemental adds to fire, cold, lightning); positive resistance is never taken below 0, or below -50 with the override row; negative resistance is not penetrated; a negative value raises resistance up to the monster maximum; the PoB oracle fixed the floor at 0.
+* Fully Broken Armour (engine model choice, no oracle): the state is a request input. Its base effect is the client's 25 percent increased physical damage taken; the effect stat adds to it (`25 x (100 + sum) / 100`); it multiplies the physical damage after armour; the partial armour break amount and its duration are not modeled; any other state name is refused.
+* Negative penetration (`Your Hits treat Fire Resistance as {0}% higher than actual value`) is an **unsettled engine model choice with no oracle row**: it adds percentage points to the enemy's resistance, `max(res, min(res - pen, cap))` with the monster cap, so it never lowers a resistance. The percentage-point reading and the cap are not settled by the client text.
+* Penetration: a hit's enemy resists less by the summed penetration of its type (elemental adds to fire, cold, lightning); positive resistance is never taken below 0, or below -50 with the override row; negative resistance is not penetrated; a negative value is the unsettled choice above; the PoB oracle fixed the floor at 0 (positive values only).
 
 ## Open items
 
-* The state itself of Intimidate, Withered and Exposure is not an input (see the families above).
+* Intimidate, Withered and Exposure: no client base value, not implemented, 3 stats inside-open on the filtered pool.
 * Not drawn, not implemented: `critical_strikes_penetrates_%_elemental_resistances_while_affected_by_zealotry` (crit-only penetration, no sentence shape).
 * `global evasion rating` and `melee critical damage bonus` have no oracle (no unconditional node or item stat in the snapshots).
-* The commit inside #272 that moved the lexicon digest.

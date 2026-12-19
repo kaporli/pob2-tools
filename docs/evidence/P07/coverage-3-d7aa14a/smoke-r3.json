@@ -20,6 +20,7 @@
  "pool_filter": "none",
  "round3": true,
  "attribute_choice": "Str",
+ "enemy_states": [],
  "seed": 7,
  "conditions": [],
  "coverage_rule": "rows",
@@ -77,7 +78,7 @@
  "top1_applied": [],
  "python": "3.12.4",
  "ranking_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
- "scores_digest": "cb0216e0a45bd4319289b02d7025bc0a019870b7b2e4703726bec80119e69e90",
+ "scores_digest": "0380d037386da74325e9d6d9b2828471c1c0a8493313287dae5007598e8390bd",
  "frontier": [],
  "excluded": 1944
 }

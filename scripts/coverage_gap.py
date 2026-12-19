@@ -137,11 +137,19 @@ RULES = (
     ("condition", "enemy-state wording (frozen, hindered, ignited ... enemies): a condition the caller supplies, no ailment is simulated",
      _has(_STATE + "[ _](monsters|enemies)", "(monsters|enemies) (that are |affected by |which are )?" + _STATE,
           "vs_" + _STATE, "against " + _STATE)),
+    ("outside", "armour break duration: duration only",
+     _has("armour_break_and_sundered_armour_duration", "armour break duration")),
+    ("condition", "enemy state Fully Broken Armour: the caller names it (HitRequest.enemy_states); the base effect is the client's "
+                  "GameConstants SunderedArmourIncreasedPhysicalDamageTaken",
+     _both(_has("fully broken armour", "sundered_armour_debuff_effect"), _reason("enemy state required", "engine:enemy state required"))),
+    ("inside-open", "armour break state effect: not implemented (the round 3 rule reads it)",
+     _has("fully broken armour", "sundered_armour_debuff_effect")),
     ("outside", "debuffs and curses on the player (`on you`, expiry): they act on another entity or last over time, not on the declared hit",
-     _has("on you", "on_self", "expire*", "self_curse")),
-    ("condition", "enemy-state wording (Intimidate, Withered, Exposure, curse, hex, mark on the enemy): a condition the caller supplies; "
-                  "the client text states no duration, stacking or other entity",
-     _has("intimidat*", "wither*", "exposure", "curses?", "hexes", "hex", "debuffs?", "vulnerab*", "enfeeble")),
+     _has("(ailments?|curses?|debuffs?|buffs?|bleeding|poison|ignite|shock|chill|freeze|stun|arcane surge|archon buffs?) on you",
+          "on_self", "self_curse", "expire*")),
+    ("inside-open", "enemy state with no base effect in the client data: the magnitude of Exposure is a stat of the skill that applies it "
+                    "(GrantedEffectStatSets), BuffDefinitions lists the stats of Intimidated and Withered without values",
+     _both(_has("intimidat*", "wither*", "exposure"), _engine("no client base value for the state"))),
     ("outside", "ailments, status and debuffs (Stats.Category Ailments, or ignite, shock, freeze, stun, poison, bleed, pin, slow, "
                 "armour break)",
      _either(_category("Ailments"),
@@ -153,8 +161,8 @@ RULES = (
           "thorns", "dot_multiplier", "damage over time")),
     ("outside", "block: the survival model has no block chance",
      _both(_has("block*"), _engine("survival omits block (docs/specs/survival.md, Omitted)"))),
-    ("outside", "extra targets, grenades and area skills: no pierce, chain, fork or grenade in a single hit",
-     _has("pierce", "grenade*", "chain*", "fork*", "targets?")),
+    ("outside", "pierce, chain, fork and grenades: no extra target in a single hit",
+     _has("pierce", "fork*", "(?<!temporal[ _])chain(?:s|ing)?", "grenade*")),
     ("outside", "charges: generation, consumption and maximum (no charge economy in a single hit)",
      _has("charges?")),
     ("outside", "recovery, leech, regeneration, recoup, on-kill or on-block gains (not scored: no recovery over time)",
@@ -271,6 +279,7 @@ def main(argv=None):
         ap.add_argument("--" + key.replace("_", "-") + "-hash", required=True)
     ap.add_argument("--dump", action="append", required=True, metavar="LABEL=PATH")
     ap.add_argument("--round3", action="store_true", help="the dumps are of a round 3 run (stat lexicon version 2)")
+    ap.add_argument("--audit-rules", type=Path, help="write the stats of both snapshots each wording rule matches (to read for a hit-affecting stat a rule swallows)")
     ap.add_argument("--json", type=Path)
     ap.add_argument("--md", type=Path)
     args = ap.parse_args(argv)
@@ -402,6 +411,21 @@ def main(argv=None):
                                          "basis": sorted(e["basis"])}
                                      for k, e in per.items()} for (v, m), per in audit.items()}
     text_out += NL + NL.join(detail)
+    if args.audit_rules:
+        every = {s for side in ("p", "g") for s in derived[side]}
+        used = {s for n in nodes.values() for s, _ in n["stats"]} | {s for m in mods.values() for s, _ in m["stats"]}
+        all_files, _ = csd_index(args.tools.resolve(), args.install.resolve(), used & every)
+        files.update(all_files)
+        matched = defaultdict(list)
+        for s in sorted(used & every):
+            found = rule(evidence(s, "", ""))
+            if found:
+                matched[(found[0], found[1])].append((s, text.get(s, "")))
+        out = ["# Stats of the two snapshots by the first wording rule that matches", "",
+               "Every stat id on a passive node or item mod (not only the drawn ones). Read a bucket for a stat that changes one hit or the survival numbers.", ""]
+        for (v, mech), items in sorted(matched.items()):
+            out += [f"## {v}: {mech} ({len(items)})", ""] + [f"* `{s}`: {t[:110]}" for s, t in items] + [""]
+        args.audit_rules.write_text(NL.join(out) + NL, encoding="utf-8")
     print(text_out)
     print(json.dumps({"builds": report["builds"], "no_description_text": report_silent}, indent=1))
     if args.json:

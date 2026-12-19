@@ -137,10 +137,31 @@ def test_an_attribute_node_without_a_choice_is_an_input_and_without_a_consumer_i
     assert cg.rule(ev("display_passive_attribute_text", text, reason="no consumer for AnyAttribute"))[0] == "inside-open"
 
 
-def test_enemy_state_debuffs_are_conditions_and_debuffs_on_the_player_are_outside():
-    assert cg.rule(ev("exposure_effect_+%", "{0}% increased Exposure Effect", reason="no consumer for ExposureEffect"))[0] == "condition"
-    assert cg.rule(ev("base_intimidate_effect_+%", "{0}% increased effect of Intimidate"))[0] == "condition"
-    assert cg.rule(ev("withered_magnitude_+%", "{0}% increased Withered Magnitude"))[0] == "condition"
+def test_enemy_states_without_a_client_base_value_are_open_and_armour_break_is_an_input():
+    for stat, text in (("exposure_effect_+%", "{0}% increased Exposure Effect"), ("base_intimidate_effect_+%", "{0}% increased effect of Intimidate"),
+                       ("withered_magnitude_+%", "{0}% increased Withered Magnitude")):
+        got = cg.rule(ev(stat, text, reason="no consumer for X"))
+        assert got[0] == "inside-open" and "engine:no client base value" in got[2]
+    sundered = "{0}% increased effect of Fully Broken Armour"
+    asked = cg.rule(ev("broken_armour_and_sundered_armour_debuff_effect_+%", sundered, reason="enemy state required"))
+    assert asked[0] == "condition" and "engine:enemy state required" in asked[2]
+    assert cg.rule(ev("broken_armour_and_sundered_armour_debuff_effect_+%", sundered, reason="no consumer for X"))[0] == "inside-open"
+    assert cg.rule(ev("armour_break_and_sundered_armour_duration_+%", "{0}% increased Armour Break Duration"))[0] == "outside"
     assert cg.rule(ev("curse_effect_on_self_+%", "{0}% increased effect of Curses on you"))[0] == "outside"
     assert cg.rule(ev("debuff_time_passed_+%", "Debuffs on you expire {0}% faster"))[0] == "outside"
     assert cg.rule(ev("daze_magnitude_+%", "{0}% increased Magnitude of Daze"))[0] == "outside"
+
+
+def test_hit_affecting_wording_is_not_swallowed_by_the_broad_rules():
+    for stat, text in (("spells_gain_%_of_damage_as_extra_chaos_per_curse_on_target", "Spell Hits Gain {0}% of Damage as Extra Chaos Damage per Curse on target"),
+                       ("damage_+%_vs_cursed_enemies", "{0}% increased Damage against Cursed Enemies")):
+        got = cg.rule(ev(stat, text))
+        assert got is None or got[0] not in ("outside", "condition"), got
+
+
+def test_enemy_hit_and_curse_on_hit_wording_is_not_swallowed_by_the_player_and_chain_rules():
+    low = cg.rule(ev("enemy_hits_roll_low_damage", "Enemy hits on you roll low Damage"))
+    assert low is None or low[0] == "inside-open"
+    temporal = cg.rule(ev("curse_on_hit_%_temporal_chains", "Curse Enemies with Temporal Chains on Hit"))
+    assert temporal is None or "chain, fork" not in temporal[1]
+    assert cg.rule(ev("number_of_chains", "Skills Chain {0:+d} times"))[0] == "outside"

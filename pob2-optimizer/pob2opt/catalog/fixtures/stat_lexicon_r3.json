@@ -123,6 +123,16 @@
           ]
         ]
       ]
+    },
+    "broken_armour_and_sundered_armour_debuff_effect_+%": {
+      "text": "{0}% increased effect of Fully Broken Armour",
+      "rows": [
+        [
+          "SunderedArmourEffect",
+          "INC",
+          []
+        ]
+      ]
     }
   }
 }
