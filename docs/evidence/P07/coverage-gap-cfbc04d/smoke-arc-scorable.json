@@ -1,0 +1,222 @@
+{
+ "scorer_pins": {
+  "armour": "1b9e2eb9d2b44eb21ca3f4ea8ad4d5d9d4f2b039e932baa1e2f52f0d51f6155b",
+  "class_base": "01f0657d11f7ebf2140c910f52878de415a4b5ff0d8cca92c041a7aaf318b0cf",
+  "constants": "6eb8b1b7eb8c021a0fcf364441acbaf9d9274976a96a07da3cf2653ddad6ea5b",
+  "conversions": "15d773ddae09da0d4245ac9b430d3e4a21d4882236aa35e764badfc95dff2526",
+  "cost": "449818cefcbd473b2c59d11bfa110c4af74493e074462e6486812f6a6a5c79d3",
+  "damage": "6a14155b19d40b406f2bf4921e5e223a403cac8bea13b49855dc55a332eb2cb7",
+  "gear": "188fa6d2bc309a14a9ac403fc2868581c096bff8476d9123cda26a1155851af8",
+  "monsters": "896307cbabff01851c876ebff0f7f535841f89dc0cf50301e47e99c0d6e4e723",
+  "passives": "ae8a3f68bbc3e1efcede19f0215a233798367e9ac3d369afcfb6c03df3746e3a",
+  "profile": "28f6885316bd90f7a37cedb396c44c47c6c057654950bef09e5f0255bb7efb77",
+  "timing": "d5b9648eb2148c2d5ecf9b455fe4a9f79ec67da413bcd4429b5260136f01b895"
+ },
+ "class": "Sorceress",
+ "level": 50,
+ "skill": "ArcPlayer",
+ "skill_level": 12,
+ "pool": "scorable",
+ "seed": 7,
+ "conditions": [],
+ "coverage_rule": "rows",
+ "threshold": "9/10",
+ "enemy": "natural level 50",
+ "weapon_bases_of_class_and_modeled": [
+  0,
+  0
+ ],
+ "product_size": 324,
+ "enumerated": 324,
+ "legal": 324,
+ "scored": 144,
+ "ranked": 64,
+ "coverage_min_median_max": [
+  "5/8",
+  "7/8",
+  "15/16"
+ ],
+ "ranked_fraction_of_legal": 0.19753086419753085,
+ "ranked_fraction_of_scored": 0.4444444444444444,
+ "refusal_reasons_by_candidates": [
+  [
+   "refused: defences: item:Helmet:HandWrapsUniqueLocalIncreasedPhysicalDamageReductionRatingPercent6: unsupported Evasion MORE",
+   108
+  ],
+  [
+   "unranked: coverage below threshold",
+   80
+  ],
+  [
+   "refused: defences: item:Body Armour:HandWrapsUniqueLocalIncreasedEvasionRatingPercent8: unsupported Evasion MORE",
+   72
+  ]
+ ],
+ "refusal_reasons_by_rows": [
+  [
+   "unapplied: scope: needs ...",
+   192
+  ],
+  [
+   "unapplied: spell hits cannot miss",
+   36
+  ]
+ ],
+ "top5": [
+  {
+   "id": "d6530add3feb702c",
+   "dps": 324.34374147273223,
+   "ehp": 474.418375394,
+   "survives": false,
+   "coverage": 0.9285714285714286,
+   "tree": "tree3",
+   "items": [
+    "Amulet#0",
+    "Helmet#1",
+    "Ring 1#0"
+   ]
+  },
+  {
+   "id": "e58a65c3b78c5c33",
+   "dps": 324.34374147273223,
+   "ehp": 582.329063229,
+   "survives": false,
+   "coverage": 0.9375,
+   "tree": "tree3",
+   "items": [
+    "Amulet#0",
+    "Body Armour#1",
+    "Helmet#1",
+    "Ring 1#0"
+   ]
+  },
+  {
+   "id": "3fcbc22fc470da37",
+   "dps": 295.29799032873433,
+   "ehp": 474.418375394,
+   "survives": false,
+   "coverage": 0.9166666666666666,
+   "tree": "tree3",
+   "items": [
+    "Helmet#1",
+    "Ring 1#0"
+   ]
+  },
+  {
+   "id": "e77671a45cb0795f",
+   "dps": 295.29799032873433,
+   "ehp": 582.329063229,
+   "survives": false,
+   "coverage": 0.9285714285714286,
+   "tree": "tree3",
+   "items": [
+    "Body Armour#1",
+    "Helmet#1",
+    "Ring 1#0"
+   ]
+  },
+  {
+   "id": "0d07988027943419",
+   "dps": 292.75718239582113,
+   "ehp": 607.500643415,
+   "survives": false,
+   "coverage": 0.9375,
+   "tree": "tree1",
+   "items": [
+    "Amulet#0",
+    "Body Armour#1",
+    "Helmet#1",
+    "Ring 1#0"
+   ]
+  }
+ ],
+ "top1_applied": [
+  [
+   "item:Amulet:CorruptionUpgradePercentageDexterity",
+   "Dex",
+   "INC",
+   7
+  ],
+  [
+   "item:Amulet:UniqueIncreasedCastSpeed23",
+   "Speed",
+   "INC",
+   12
+  ],
+  [
+   "item:Helmet:UniqueIncreasedCastSpeed14",
+   "Speed",
+   "INC",
+   7
+  ],
+  [
+   "item:Helmet:UniqueIncreasedCastSpeed8",
+   "Speed",
+   "INC",
+   15
+  ],
+  [
+   "item:Ring 1:FireDamagePrefixOnWeapon4",
+   "FireDamage",
+   "INC",
+   59
+  ],
+  [
+   "item:Ring 1:SpellDamageOnWeapon8_",
+   "Damage",
+   "INC",
+   112
+  ],
+  [
+   "passive:12777",
+   "Armour",
+   "INC",
+   12
+  ],
+  [
+   "passive:12777",
+   "EnergyShield",
+   "INC",
+   12
+  ],
+  [
+   "passive:55596",
+   "CritMultiplier",
+   "INC",
+   15
+  ],
+  [
+   "passive:56845",
+   "CritMultiplier",
+   "INC",
+   0
+  ],
+  [
+   "passive:56845",
+   "Damage",
+   "INC",
+   10
+  ],
+  [
+   "passive:5936",
+   "ElementalDamage",
+   "INC",
+   10
+  ],
+  [
+   "passive:9405",
+   "Evasion",
+   "INC",
+   15
+  ]
+ ],
+ "python": "3.12.4",
+ "ranking_digest": "ab10daee790398846c070b74f4007d7d5db4f861b00a370f655af08d293af1c4",
+ "scores_digest": "ede68dbb9d1d80f2a1a88abf1458a7027e6d69ebe210e7538c582d97a30b85db",
+ "frontier": [
+  "3fcbc22fc470da37",
+  "d6530add3feb702c",
+  "dd4125caada77410"
+ ],
+ "excluded": 260
+}

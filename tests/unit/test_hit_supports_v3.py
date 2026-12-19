@@ -143,6 +143,32 @@ def test_support_with_requires_is_modeled_with_its_words():
          "source": "grammar"}]
 
 
+def test_v3_requires_can_carry_the_games_words():
+    from pob2opt.catalog.hit_supports import game_requires, v3_rows
+    stat = "support_foo_critical_strike_chance_+%_vs_immobilised_enemies"
+    v = _verdict((stat, 20))
+    entry = {"mods": v["mods"][1]}
+    client = _client(stat, "{0}% increased Critical Hit Chance against Immobilised enemies")
+    words = game_requires([entry], client)
+    assert words == {stat: ("against Immobilised enemies",)}
+    assert v3_rows(("SupportFooPlayer", 1), entry)[0]["requires"] == ("vs immobilised enemies",)  # the id words
+    assert v3_rows(("SupportFooPlayer", 1), entry, words)[0]["requires"] == ("against Immobilised enemies",)
+    # a stat without text, or whose text gives another number of conditions, keeps the id words
+    assert game_requires([entry], {"stats": {}, "text": {}}) == {}
+    assert game_requires([entry], _client(stat, "{0}% increased Critical Hit Chance")) == {}
+    # one condition in the text, but not the id's: same count, other content, so the id words stay
+    assert game_requires([entry], _client(stat, "{0}% increased Critical Hit Chance against Frozen enemies")) == {}
+
+
+def test_v3_conditions_are_paired_by_content_not_order():
+    from pob2opt.catalog.hit_supports import game_requires
+    stat = "support_foo_damage_+%_final_vs_bleeding_enemies_while_on_low_life"
+    entry = {"mods": [{"stat": stat, "requires": ["vs_bleeding_enemies", "while_on_low_life"], "name": "Damage",
+                       "kind": "MORE", "value": 1, "types": None, "tags": [], "part": None}]}
+    text = "{0}% more Damage while on Low Life against Bleeding Enemies"
+    assert game_requires([entry], _client(stat, text)) == {stat: ("against Bleeding Enemies", "while on Low Life")}
+
+
 def test_damage_without_scope_or_text_is_refused():
     v = _verdict(("support_zerphis_legacy_damage_+%_final", 50))
     assert not v["modeled"] and v["reasons"][0] == "scope unknown without description text"

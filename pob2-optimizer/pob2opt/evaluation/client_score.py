@@ -14,7 +14,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from fractions import Fraction
 
-from ..catalog import armour_bases, class_base, client_constants, monster_stats
+from ..catalog import armour_bases, class_base, client_constants, gear, monster_stats
 from ..catalog.passives import DEFENCE_NAMES
 from ..combat import incoming
 from ..combat.damage_replay import DamageReplay, HitRequest
@@ -25,6 +25,10 @@ from ..combat.mitigation import Enemy
 from ..domain.identity import content_hash
 
 RULE = "client-score/1"
+# Opt-in coverage (`coverage="defence-read"`): a stat the hit refuses as item-local but the defences apply (local armour,
+# evasion and energy shield on an armour piece) is not counted unread. The default rule counts it, as in the pinned parity.
+RULE_DEFENCE_READ = "client-score/1+defence-read"
+COVERAGES = {"rows": RULE, "defence-read": RULE_DEFENCE_READ}
 THRESHOLD = Fraction(9, 10)  # declared default: a build below it is refused from ranking
 MANA = 100_000  # the replay's actor has unlimited mana for a single skill: payment is not scored
 WINDOW_US = 120_000_000
@@ -119,13 +123,14 @@ def _unread(refused, partial):
     return out
 
 
-def coverage_of(hit_lists, defence_lists, reward_ignored):
+def coverage_of(hit_lists, defence_lists, reward_ignored, defence_read=False):
     """(coverage, applied, unapplied, refused, partial, units): one unit per modifier row or per unread stat id.
 
     A row is applied when either consumer applied it. A row neither applied is unapplied with the hit's reason, and the
     defences' reason when it is a defence or attribute row. The defences' "not a defence stat" entries and the hit's
     "name not used by the hit" entries for defence rows are not failures of the other consumer and are dropped.
-    A build with no row and no unread stat has nothing unread: coverage 1."""
+    A build with no row and no unread stat has nothing unread: coverage 1. defence_read (opt-in): a local armour stat
+    (`gear._LOCAL_ARMOUR`) whose rows the defences applied is not an unread unit."""
     h_applied, h_unapplied, refused, partial = hit_lists
     d_applied, d_ignored, d_refused, d_partial = defence_lists
     applied = {tuple(r[:4]) for r in h_applied} | {tuple(r[:4]) for r in d_applied}
@@ -146,6 +151,10 @@ def coverage_of(hit_lists, defence_lists, reward_ignored):
     all_refused = sorted({tuple(r) for r in list(refused) + list(d_refused)})
     all_partial = sorted({(s, tuple(st)) for s, st in list(partial) + list(d_partial)})
     unread = _unread(all_refused, all_partial)
+    if defence_read:
+        unread = {(src, st) for src, st in unread if not (
+            st in gear._LOCAL_ARMOUR
+            and any((src, name, kind) == a[:3] for name, kind in gear._LOCAL_ARMOUR[st] for a in applied))}
     units = len(applied) + len(unapplied) + len(unread)
     return (Fraction(len(applied), units) if units else Fraction(1), tuple(sorted(applied)), tuple(unapplied),
             tuple(all_refused), tuple(all_partial), (len(applied), len(unapplied), len(unread)))
@@ -159,7 +168,7 @@ class ClientScorer:
     refused). pins: {name: snapshot hash}, recorded in every score. threshold: the coverage a build needs to be ranked."""
 
     def __init__(self, replay: DamageReplay, costs: dict, armour=None, pins=None, threshold=THRESHOLD, monsters=None,
-                 snapshots=None):
+                 snapshots=None, coverage="rows"):
         index, passives, gear, rules, weapon_rows = replay.inputs
         if index is None or passives is None or gear is None or replay.rule not in ("typed-hit/5", "typed-hit/6", "typed-hit/8"):
             raise ValueError("a whole-build score needs an engine with class base, passives and gear (typed-hit/5 or later)")
@@ -169,11 +178,16 @@ class ClientScorer:
         self.rules, self.weapons, self.armour, self.threshold = rules, weapon_rows, armour, threshold
         self.pins = tuple(sorted((pins or {}).items()))
         self.monsters, self.snapshots = monsters, snapshots
+        if coverage not in COVERAGES:
+            raise ValueError(f"unknown coverage {coverage!r}")
+        self.coverage_rule = coverage
+        # The rule id names every opt-in that changes what a score means: the coverage rule and the v3 support wording.
+        self.rule = COVERAGES[coverage] + ("+support-wording" if getattr(replay, "support_wording", None) else "")
         self._drain = {(r["effect_id"], r["level"]): any(c["type_id"] == "ManaPerMinute" for c in r["components"])
                        for r in costs["levels"]}
 
     def _refused(self, reasons, **extra):
-        return Score("refused", tuple(reasons), False, threshold=self.threshold, rule=RULE, pins=self.pins, **extra)
+        return Score("refused", tuple(reasons), False, threshold=self.threshold, rule=self.rule, pins=self.pins, **extra)
 
     def _finish(self, score):
         return Score(**{**score.__dict__, "digest": content_hash(Score(**{**score.__dict__, "digest": ""}).as_dict())})
@@ -204,7 +218,7 @@ class ClientScorer:
         _, reward_ignored = class_base.reward_rows(self.index, build.rewards)
         cov, applied, unapplied, refused, partial, _ = coverage_of(
             (b.applied, b.unapplied, b.refused, b.partial), (d["applied"], d["ignored"], d["refused"], d["partial"]),
-            [(s, st, why) for s, st, why in reward_ignored])
+            [(s, st, why) for s, st, why in reward_ignored], self.coverage_rule == "defence-read")
         damage = sum(dict(b.after).values(), Fraction(0))
         bound = res.timed.bindings[0]
         # Steady-state uses per second as the replay schedules them (encounter.py): a use takes the action time, and the
@@ -222,7 +236,7 @@ class ClientScorer:
         reasons = () if ranked else (f"coverage {float(cov):.4f} below threshold {float(self.threshold):.4f}",)
         return self._finish(Score(
             "scored", reasons, ranked, damage * rate, damage, damage * 100 / b.hit_pct if b.hit_pct else None, rate,
-            b.hit_pct, survival, cov, self.threshold, applied, unapplied, refused, partial, RULE, self.pins))
+            b.hit_pct, survival, cov, self.threshold, applied, unapplied, refused, partial, self.rule, self.pins))
 
 
 def to_candidate(identity, spend, score: Score, seed=0):
@@ -252,12 +266,21 @@ def rank(entries, seed=0):
     return ranking, excluded, report
 
 
-def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v2"):
+def support_wording_hash(wording):
+    """SHA-256 of a `hit_supports.game_requires` map."""
+    return content_hash({k: list(v) for k, v in sorted(wording.items())})
+
+
+def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v2", coverage="rows", support_wording=None):
     """A ClientScorer from a Steam install and the reader tools, every snapshot pinned to a given SHA-256.
 
     hashes: {name: hash} for PIN_KEYS, and optionally "jewels" (catalog.jewels/1, #247): without it a build with jewels is
     refused and every pin and digest is the same as before. Raises when a capture differs from its hash. supports: the support catalog of the
-    damage snapshot ("v2" is typed-hit/6, "v3" typed-hit/8; the damage hash is that of the chosen snapshot)."""
+    damage snapshot ("v2" is typed-hit/6, "v3" typed-hit/8; the damage hash is that of the chosen snapshot). coverage: "rows" (the pinned rule) or "defence-read".
+    support_wording (supports "v3" only): the SHA-256 of the wording map (`support_wording_hash`). v3 support rows then carry
+    the game's condition words ("against Immobilised enemies") from the stat's client description instead of the stat id
+    words, so a caller's lexicon conditions match them. The map is rebuilt from the client and must equal the hash; the score
+    rule id gains `+support-wording` and the pins list the hash."""
     from ..catalog import (action_profiles, gear, jewels, passives, skill_conversions, skill_costs, skill_timing, typed_v3)
     missing = [k for k in PIN_KEYS if k not in hashes]
     if missing:
@@ -275,12 +298,23 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v2"):
     replay = DamageReplay(*inputs, passives=(pas, hashes["passives"]), gear=(gears, hashes["gear"]), constants=constants,
                           conversions=(conv, hashes["conversions"]), class_base=(classes, hashes["class_base"]),
                           jewels=(jewel_snap, hashes["jewels"]) if jewel_snap is not None else None)
+    if support_wording:
+        if supports != "v3":
+            raise ValueError("support_wording needs the v3 support catalog")
+        from ..catalog import client_stats, hit_supports
+        wording = hit_supports.game_requires(inputs[6]["supports"], client_stats.load(client_stats.capture(install, tools)))
+        if support_wording_hash(wording) != support_wording:
+            raise ValueError("stale support wording: " + support_wording_hash(wording))
+        replay.support_wording = wording
     armour = armour_bases.load(armour_bases.capture(install, tools), hashes["armour"])
     snap = monster_stats.capture(install, tools)
     if content_hash(snap) != hashes["monsters"]:
         raise ValueError("stale monster stats snapshot: " + content_hash(snap))
-    return ClientScorer(replay, costs, armour, {k: hashes[k] for k in PIN_KEYS + (("jewels",) if jewel_snap else ())},
-                        threshold,
+    pins = {k: hashes[k] for k in PIN_KEYS + (("jewels",) if jewel_snap else ())}
+    if support_wording:
+        pins["support_wording"] = support_wording
+    return ClientScorer(replay, costs, armour, pins, threshold,
                         monster_stats.load(snap, hashes["monsters"]),
                         {"costs": costs, "profiles": inputs[4], "damage": inputs[6], "passives": pas, "gear": gears,
-                         **({"jewels": jewel_snap} if jewel_snap else {})})
+                         **({"jewels": jewel_snap} if jewel_snap else {})},
+                        coverage)
