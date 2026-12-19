@@ -37,6 +37,10 @@ SHAPE = "text is not a sentence shape the grammar reads"
 SEVERAL = "several different descriptions"
 HANDLER = "unknown value handler"
 SIGNS = "variants differ in wording"
+AMBIGUOUS = "sign of the positive variant is ambiguous"
+SCALES = "variants differ in scale"
+# Variant modes that are not what an item or node shows (`table_only` wordings are for tables).
+NON_DISPLAY = frozenset({"table_only"})
 NO_NEGATE = "negative variant has no negate handler"
 # Row names the engine reads (hit model and defences) plus flags with a consumer: other names are unapplied.
 CONSUMED = frozenset(_DAMAGE) | _OTHER | DEFENCE_NAMES
@@ -156,8 +160,9 @@ def _tails(tail, lex):
     return tags, keywords, weapons, needs
 
 
-def _result(templates=None, requires=(), reason="", scale="", signed=False):
-    return {"templates": templates, "requires": tuple(requires), "reason": reason, "scale": scale, "signed": signed}
+def _result(templates=None, requires=(), reason="", scale="", signed=False, sign=1):
+    return {"templates": templates, "requires": tuple(requires), "reason": reason, "scale": scale, "signed": signed,
+            "sign": sign}
 
 
 def derive(stat, row, entry):
@@ -175,8 +180,9 @@ def derive(stat, row, entry):
     if SEMANTICS.get(row["Semantic"]) == "FLAG":
         name = lex["flags"].get(stat)
         needs = []
-        if entry and entry["variants"]:
-            _, pieces = stat_text.split_tails(stat_text.clean(entry["variants"][0]["text"]), ["while", "if", "when"])
+        shown = [v for v in entry["variants"] if not NON_DISPLAY & set(v["modes"])] if entry else []
+        if shown:
+            _, pieces = stat_text.split_tails(stat_text.clean(shown[0]["text"]), lex["condition_markers"])
             needs = [f"{m} {w}" for m, w in pieces]
         return _result([_template(name or stat, "FLAG", open_=name is None)], needs)
     if not entry:
@@ -185,11 +191,12 @@ def derive(stat, row, entry):
         return _result(reason=SEVERAL)
     if len(entry["stats"]) > 1:
         return _result(reason=MULTI)
-    pos = next((v for v in entry["variants"] if stat_text.admits(v["conds"][0], 1)), None)
-    neg = next((v for v in entry["variants"] if stat_text.admits(v["conds"][0], -1)), None)
+    shown = [v for v in entry["variants"] if not NON_DISPLAY & set(v["modes"])]
+    pos = next((v for v in shown if stat_text.admits(v["conds"][0], 1)), None)
+    neg = next((v for v in shown if stat_text.admits(v["conds"][0], -1)), None)
     if pos is None:
         return _result(reason=SHAPE)
-    factor, _, unknown = stat_text.scale(pos["handlers"])
+    factor, psign, unknown = stat_text.scale(pos["handlers"])
     if unknown:
         return _result(reason=f"{HANDLER} ({' '.join(unknown)})")
     markers = lex["condition_markers"]
@@ -197,16 +204,23 @@ def derive(stat, row, entry):
     if parsed is None or parsed["kind"] is None:
         return _result(reason=SHAPE)
     scale = "" if factor == 1 else f"{factor.numerator}/{factor.denominator}"
+    # The positive variant's own wording: "reduced" or "less" on a positive value makes the row negative; a negate
+    # handler on a positive variant, or on a wording that is already negative, cannot be read.
+    wording = {"increased": 1, "more": 1, "reduced": -1, "less": -1}.get(parsed["verb"], 1)
+    if psign == -1:
+        return _result(reason=AMBIGUOUS)
     signed = False
     if neg is not None and neg is not pos:
         other = stat_text.phrase(neg["text"], markers)
         opposite = {"increased": "reduced", "more": "less", "reduced": "increased", "less": "more"}
-        _, nsign, nunknown = stat_text.scale(neg["handlers"])
+        nfactor, nsign, nunknown = stat_text.scale(neg["handlers"])
         if (other is None or nunknown or other["rest"] != parsed["rest"] or other["scope"] != parsed["scope"]
                 or opposite.get(parsed["verb"]) != other["verb"]):
             return _result(reason=SIGNS)
         if nsign != -1:
             return _result(reason=NO_NEGATE)
+        if nfactor != factor:
+            return _result(reason=SCALES)
         signed = True
     kind, scope = parsed["kind"], parsed["scope"]
     tags, keywords, weapons, needs = [], [], [], []
@@ -219,15 +233,15 @@ def derive(stat, row, entry):
             keywords += s.get("keywords", [])
     if kind == "EXTRA":
         name = f"{parsed['src'].title().replace(' ', '')}DamageGainAs{parsed['dst'].title().replace(' ', '')}"
-        return _result([_template(name, "EXTRA", tags, keywords, open_=True)], needs, scale=scale, signed=signed)
+        return _result([_template(name, "EXTRA", tags, keywords, open_=True)], needs, scale=scale, signed=signed, sign=wording)
     rows_, subject, tail = _subject(parsed["rest"], lex)
     t2, k2, w2, n2 = _tails(tail, lex)
     tags, keywords, weapons, needs = tags + t2, keywords + k2, w2, needs + n2
     if rows_ is None or kind not in ("INC", "MORE", "BASE"):
         name = f"text:{kind.lower()}:{_slug(subject)}" if kind not in ("INC", "MORE", "BASE") else f"text:{_slug(subject)}"
-        return _result([_template(name, kind, tags, keywords, weapons, open_=True)], needs, scale=scale, signed=signed)
+        return _result([_template(name, kind, tags, keywords, weapons, open_=True)], needs, scale=scale, signed=signed, sign=wording)
     return _result([_template(n, kind, set(t) | set(tags), keywords, weapons) for n, t in rows_], needs, scale=scale,
-                   signed=signed)
+                   signed=signed, sign=wording)
 
 
 def rows(stat, value, source, result):
@@ -238,6 +252,7 @@ def rows(stat, value, source, result):
         row = {"source": source, "stat": stat, "name": t["name"], "kind": t["kind"], "value": value,
                "damage_types": _DAMAGE.get(t["name"]), "tags_required": tuple(t["tags"]),
                "keywords_required": tuple(t["keywords"]), "requires": result["requires"]}
+        row["value"] = value * result["sign"]
         if result["scale"]:
             row["scale"] = result["scale"]
         if t["weapons"]:

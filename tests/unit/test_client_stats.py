@@ -59,6 +59,49 @@ description
 \t1
 \t\t# # "{0}% to {1}% thing"
 
+description
+	1 reduced_cost
+	2
+		1|# "{0}% reduced Mana Cost of Skills"
+		#|-1 "{0}% increased Mana Cost of Skills" negate 1
+
+description
+	1 reduced_cost_plain
+	1
+		1|# "{0}% less Damage"
+
+description
+	1 negate_on_positive
+	1
+		1|# "{0}% increased Damage" negate 1
+
+description
+	1 table_stat
+	2
+		1|# table_only "{0}% increased Table Thing"
+		1|# "{0}% increased Damage"
+
+description
+	1 scale_stat
+	2
+		1|# "{0}% increased Duration" milliseconds_to_seconds 1
+		#|-1 "{0}% reduced Duration" negate 1
+
+description
+	1 flag_during
+	1
+		# "Cannot be Stunned during Effect"
+
+description
+	1 flag_against
+	1
+		# "Immune to Ignite against Burning Enemies"
+
+description
+	1 flag_per
+	1
+		# "Gain Onslaught per Frenzy Charge"
+
 no_description level
 '''
 
@@ -191,3 +234,29 @@ def test_coverage_reproduction_and_explanations():
         == "PoB alias mods (All, StrDex, WarcrySpeed, ...)"
     assert check_client_stats.short("subject not in the lexicon: Zorp") == "subject not in the lexicon"
     assert passives.all_templates()
+
+
+def test_positive_variant_wording_gives_the_sign():
+    r = derive("reduced_cost_plain")
+    assert r["sign"] == -1 and r["templates"][0]["kind"] == "MORE"
+    assert C.rows("reduced_cost_plain", 5, "p", r)[0]["value"] == -5
+    assert derive("damage_+%")["sign"] == 1 and C.rows("damage_+%", 5, "p", derive("damage_+%"))[0]["value"] == 5
+    # "reduced" on the positive variant with an "increased ... negate" negative variant: both agree, row is negative.
+    r = derive("reduced_cost")
+    assert r["reason"] == "" and r["sign"] == -1 and r["signed"] is True
+    assert derive("negate_on_positive")["reason"] == C.AMBIGUOUS
+
+
+def test_table_only_variants_are_not_displayed():
+    r = derive("table_stat")
+    assert r["templates"][0]["name"] == "Damage"  # not the table wording "Table Thing"
+
+
+def test_variants_with_different_scales_are_refused():
+    assert derive("scale_stat")["reason"] == C.SCALES
+
+
+def test_flag_conditions_use_the_condition_markers():
+    for stat, need in (("flag_during", "during Effect"), ("flag_against", "against Burning Enemies"),
+                       ("flag_per", "per Frenzy Charge")):
+        assert derive(stat, 4)["requires"] == (need,), stat
