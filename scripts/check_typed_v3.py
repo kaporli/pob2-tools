@@ -1,0 +1,196 @@
+"""Audit typed-hit/3: every modeled part under a fixed accuracy and evasion scenario.
+
+Expected values are recomputed from the raw client tables with separate arithmetic. With
+--exports, per-level crit chance is also compared with PoB act_*.lua `critChance`.
+"""
+import argparse
+import re
+from collections import Counter
+from decimal import Decimal
+from fractions import Fraction
+from pathlib import Path
+
+from check_stat_sets import expected_range, level_index, raw_rows
+from compare_typed_exports import SKILL_FILES, _M, _blocks, _counts, _int, _read, _set_bodies, _str, set_labels
+from pob2opt.catalog import action_profiles, skill_costs, skill_timing, typed_v3
+from pob2opt.catalog.implicits import weapon_ranges
+from pob2opt.chayula.client import read_tables
+from pob2opt.combat.damage_replay import DamageReplay, HitRequest
+from pob2opt.combat.encounter import Actor, Target
+from pob2opt.combat.mitigation import Enemy
+from pob2opt.domain.identity import content_hash
+
+ACCURACY, EVASION = 700, 1000  # scenario inputs, not game data
+_CRIT = re.compile(r"\bcritChance = (-?\d+(?:\.\d+)?),")
+
+
+def raw_crit(tables, rows, part):
+    """PoB critChance on raw rows (base row first), hundredths or None.
+
+    The attack column when the row's own value is nonzero, else the spell column. Later sets
+    add the base row's value of the same column.
+    """
+    for key in ("AttackCritChance", "SpellCritChance"):
+        if rows[-1][key]:
+            return rows[-1][key] + (rows[0][key] if part > 1 else 0)
+    return None
+
+
+def expected_hit(tables, rows, part, total, attack, weapon_crit):
+    """(hit %, base crit %, expected damage sum) or the refusal text, from raw rows only."""
+    own = rows[-1]
+    if own["AttackCritChance"] and own["SpellCritChance"] and own["AttackCritChance"] != own["SpellCritChance"]:
+        return "crit source ambiguous"
+    crit = raw_crit(tables, rows, part)
+    if attack:
+        hit = _hit_pct(ACCURACY, EVASION)
+        raw = weapon_crit if crit is None else crit
+    else:
+        hit = 100
+        raw = crit or 0
+    low, high = expected_range(tables, rows, total)
+    c = Fraction(min(raw, 10000), 10000) * hit / 100
+    return hit, Fraction(min(raw, 10000), 100), Fraction(hit, 100) * (1 - c + 2 * c) * Fraction(low + high, 20000)
+
+
+def _hit_pct(accuracy, evasion):
+    raw = Fraction(accuracy * 125, 100) / (accuracy + Fraction(evasion * 3, 10)) * 100
+    return max(min((raw * 2 + 1) // 2, 100), 5)
+
+
+def level_crits(block):
+    """Primary-set critChance per level (Decimal) or None, from the skill's top-level levels table."""
+    lv = re.search(r"^\tlevels = \{\n(.*?)^\t\},$", block, _M)
+    out = {}
+    for level, line in re.findall(r"^\t\t\[(\d+)\] = \{(.*)\},$", lv.group(1) if lv else "", re.M):
+        m = _CRIT.search(line)
+        out[int(level)] = Decimal(m.group(1)) if m else None
+    return out
+
+
+def set_crits(block):
+    """Per statSets index and level, the exported critChance (Decimal) or None."""
+    out = {}
+    for index, body in _set_bodies(block):
+        levels = re.search(r"^\t\t\tlevels = \{\n(.*?)^\t\t\t\},$", body, _M)
+        rows = {}
+        for level, line in re.findall(r"^\t\t\t\t\[(\d+)\] = \{(.*)\},$", levels.group(1) if levels else "", re.M):
+            m = _CRIT.search(line)
+            rows[int(level)] = Decimal(m.group(1)) if m else None
+        out[int(index)] = rows
+    return out
+
+
+def compare_crit(texts, snapshot):
+    """Compare crit rows with PoB. Parts match by label like the stat set parity."""
+    c, cache = _counts(), {}
+    c["unresolved"] = 0
+    parts = {(p["effect_id"], p["level"], p["part"]): p for p in snapshot["parts"]}
+    mine = Counter((p["effect_id"], p["level"], p["label"]) for p in parts.values())
+    for row in snapshot["crit"]:
+        eid, level, part = _str(row["effect_id"], "effect_id"), _int(row["level"], "level"), _int(row["part"], "part")
+        want = row["crit_raw"]
+        if eid not in cache:
+            blocks = _blocks(texts, SKILL_FILES, "skills", eid)
+            cache[eid] = (level_crits(blocks[0]), set_labels(blocks[0]), set_crits(blocks[0])) if len(blocks) == 1 \
+                else len(blocks)
+        found = cache[eid]
+        if isinstance(found, int):
+            c["ambiguous" if found else "missing"] += 1
+            continue
+        primary, labels, sets = found
+        if part == 1:
+            if level not in primary:
+                c["missing"] += 1
+                continue
+            got = primary[level]
+        else:
+            info = parts[eid, level, part]
+            label = info["label"]
+            if info["status"] != "ok":
+                c["unresolved"] += 1
+                continue
+            same = [i for i, text in labels.items() if text == label]
+            if label is None or label == "Hidden" or len(same) != 1 or mine[eid, level, label] != 1:
+                c["ambiguous" if label is None or label == "Hidden" or same else "missing"] += 1
+                continue
+            if level not in sets[same[0]]:
+                c["missing"] += 1
+                continue
+            got = sets[same[0]][level]
+        c["comparable"] += 1
+        c["mismatched"] += (got is None) != (want is None) or (want is not None and got * 100 != want)
+    return c
+
+
+def check(args):
+    inputs = []
+    for module, digest in ((skill_costs, args.cost_hash), (skill_timing, args.timing_hash),
+                           (action_profiles, args.profile_hash), (typed_v3, args.damage_hash)):
+        inputs.extend((module.capture(args.install, args.tools), digest))
+    engine = DamageReplay(*inputs)
+    costs, _, _, _, profiles, _, data, _ = inputs
+    build, _, _, raw = read_tables(args.install, args.tools, typed3=True)
+    if build != data["sources"]["steam_build"] or raw["files"] != data["sources"]["files"]:
+        raise ValueError("client changed between reads")
+    tables = raw["tables"]
+    if args.exports:
+        texts = {n: _read(args.exports / f"{n}.lua") for n in SKILL_FILES}
+        parity = compare_crit(texts, data)
+        print({"crit": parity})
+        if not parity["comparable"] or parity["mismatched"]:
+            raise ValueError("PoB crit comparison failed")
+    tags = {p["effect_id"]: p["tags"] for p in profiles["profiles"]}
+    restrictions = {r["effect_id"]: {x["class_id"] for x in r["allowed"]} for r in data["requirements"]}
+    by_mod = {m["mod_row"]: m for m in data["implicits"]}
+    buckets = {}
+    for w in data["weapons"]:
+        if (w["class_id"] in ("Crossbow", "Talisman", "TrapTool", "FishingRod") or "Dev" in w["base_id"]
+                or w["implicit_rows"] or not w["damage_min"]):
+            continue
+        buckets.setdefault(w["class_id"], []).append(w)
+    levels = {(r["effect_id"], r["level"]): r for r in data["levels"]}
+    index = level_index(tables)
+    stats, records = Counter(), []
+    enemy = Enemy(evasion=EVASION)
+    for row in costs["levels"]:
+        eid, level = row["effect_id"], row["level"]
+        lv = levels.get((eid, level))
+        attack = "Attack" in tags.get(eid, ())
+        options = [w for k in sorted(restrictions.get(eid, ())) for w in buckets.get(k, ())]
+        weapon = options[0] if options else None
+        total = weapon_ranges(weapon, by_mod) if attack and weapon else None
+        if total is not None:
+            total = (sum(x for x, _ in total.values()), sum(y for _, y in total.values()))
+        rate = any(c["type_id"] == "ManaPerMinute" for c in row["components"])
+        for part in range(1, 1 + (1 + lv["additional_sets"] if lv else 1)):
+            request = HitRequest(0, eid, level, "target", drain_during_action=rate, part=part,
+                                 accuracy=ACCURACY, enemy=enemy)
+            out = engine.run(Actor(100000), [Target("target", 10**12)], [request], 120000000,
+                             weapon_id=weapon["base_id"] if weapon else None)
+            if not out.result:
+                stats["refused"] += 1
+                records.append([row["level_row"], part, out.gaps])
+                continue
+            want = expected_hit(tables, raw_rows(tables, index, lv["effect_row"], level, part), part, total,
+                                attack, weapon["crit_raw"] if weapon else 0)
+            if isinstance(want, str):
+                raise ValueError(f"engine modeled a part the raw rows refuse at level row {row['level_row']} part {part}")
+            hit, crit, damage = want
+            b = out.hits[0].breakdown
+            got = sum(dict(b.after).values())
+            if (b.hit_pct, b.base_crit_pct, got) != (hit, crit, damage) or got != sum(dict(b.before).values()):
+                raise ValueError(f"expected value mismatch at level row {row['level_row']} part {part}")
+            stats["attack" if attack else "spell"] += 1
+            stats["with_crit"] += crit > 0
+            records.append([row["level_row"], part, str(hit), str(crit), str(damage)])
+    print(build, len(records), dict(stats), content_hash(records))
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    for key in ("install", "tools", "exports"):
+        parser.add_argument("--" + key, type=Path, required=key != "exports")
+    for key in ("cost", "timing", "profile", "damage"):
+        parser.add_argument("--" + key + "-hash", required=True)
+    check(parser.parse_args())

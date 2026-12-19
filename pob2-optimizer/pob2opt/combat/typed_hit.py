@@ -26,9 +26,36 @@ class Breakdown:
     offset_ms: int
     implicit_rows: tuple[int, ...]
     secondary: tuple[Secondary, ...]
+    hit_pct: int = 100
+    base_crit_pct: Fraction = Fraction(0)
+    crit_pct: Fraction = Fraction(0)
+    crit_multiplier: Fraction = Fraction(1)
 
 
-def resolve_hit(req, ranges, tags, supports, meta, implicit_rows):
+@dataclass(frozen=True)
+class CritInput:
+    """Hit chance and base crit chance in percent, crit multiplier as a factor."""
+    hit_pct: int
+    base_crit_pct: Fraction
+    multiplier: Fraction
+
+
+def expected(before, enemy, crit):
+    """Expected per-type damage before and after mitigation (typed-hit/3).
+
+    PoB confirms a crit with a second accuracy check (crit chance x hit chance), mitigates the
+    crit and non-crit hits separately, then multiplies the average by hit chance.
+    """
+    h = Fraction(crit.hit_pct, 100)
+    c = crit.base_crit_pct / 100 * h
+    plain = mitigate(before, enemy)
+    heavy = mitigate({k: v * crit.multiplier for k, v in before.items()}, enemy)
+    weight = 1 - c + c * crit.multiplier
+    return ({k: h * weight * v for k, v in before.items()},
+            {k: h * ((1 - c) * plain[k] + c * heavy[k]) for k in before}, c * 100)
+
+
+def resolve_hit(req, ranges, tags, supports, meta, implicit_rows, crit=None):
     if not isinstance(req.enemy, Enemy) or not isinstance(req.followups, tuple):
         raise ValueError("unresolved enemy or secondary hit plan")
     if meta["prohibited"] and req.supports:
@@ -38,6 +65,9 @@ def resolve_hit(req, ranges, tags, supports, meta, implicit_rows):
                   for eid, level in req.supports)
     before = {name: (lo + hi) / 20000 for name, (lo, hi) in scaled.items()}
     after = mitigate(before, req.enemy)
+    effective = Fraction(0)
+    if crit is not None:
+        before, after, effective = expected(before, req.enemy, crit)
     amount = int(sum(after.values()))
     plan = []
     for item in req.followups:
@@ -61,4 +91,5 @@ def resolve_hit(req, ranges, tags, supports, meta, implicit_rows):
         plan.append(Secondary(item.kind, item.target, value, item.delay_us, owner, raw))
     return Breakdown(tuple((k, lo / 10000, hi / 10000) for k, (lo, hi) in sorted(scaled.items())),
                      tuple(sorted(before.items())), tuple(sorted(after.items())), trace,
-                     meta["offset_ms"], tuple(implicit_rows), tuple(plan))
+                     meta["offset_ms"], tuple(implicit_rows), tuple(plan),
+                     *((crit.hit_pct, crit.base_crit_pct, effective, crit.multiplier) if crit else ()))

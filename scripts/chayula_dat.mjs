@@ -77,8 +77,9 @@ const select = decay ? {
   Mods: ['Id','Level','Domain','GrantedEffectsPerLevel',
          ...Array.from({length:8}, (_, i) => ['Stat'+(i+1),'Stat'+(i+1)+'Value']).flat()]
 }
-const sets = process.argv[4] === '--sets'
-const profiles = ['--profiles', '--damage', '--extended', '--sets'].includes(process.argv[4])
+const typed3 = process.argv[4] === '--typed3'
+const sets = process.argv[4] === '--sets' || typed3
+const profiles = ['--profiles', '--damage', '--extended', '--sets', '--typed3'].includes(process.argv[4])
 if (profiles) {
   select.GrantedEffects.push('ActiveSkill')
   select.ActiveSkills = ['Id', 'ActiveSkillTypes', 'IsManuallyCasted', 'IsGem']
@@ -118,6 +119,10 @@ if (sets) {
   // Superset of --extended: set labels, per-set attack multiplier flag and ignored stats.
   select.GrantedEffectStatSets.push('Label', 'UseSetAttackMulti', 'IgnoredStats')
   select.GrantedEffectLabels = ['Id', 'Text']
+}
+if (typed3) {
+  // Superset of --sets: base critical chance columns of each stat level row.
+  select.GrantedEffectStatSetsPerLevel.push('SpellCritChance', 'AttackCritChance')
 }
 if (process.argv[4] === '--live') {
   select.PassiveSkills.push('Ascendancy')
