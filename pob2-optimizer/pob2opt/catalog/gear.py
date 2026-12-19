@@ -8,11 +8,13 @@ from __future__ import annotations
 
 from ..chayula.client import read_tables
 from ..domain.identity import content_hash
+from . import passives
 from .passives import DEFENCE_NAMES, _exact_int, _list, classify as _classify, make_rows
 from .passives import pob_row as _pob_row
 from .weapons import _field, _idx, _row, _str, _table
 
-__all__ = ["capture", "classify", "item_modifiers", "load", "pob_local", "pob_row", "project_item_mods"]
+__all__ = ["GearIndex", "SCHEMA", "SCHEMA2", "capture", "classify", "item_modifiers", "load", "pob_local", "pob_row",
+           "project_item_mods"]
 
 ITEM_DOMAIN = 1  # every mod in PoB's item list has Domain 1
 _STAT_COUNT = 8
@@ -126,10 +128,14 @@ def item_modifiers(items, index: dict, weapons, scope: str = "all") -> dict:
     refused stat has a damage reason; otherwise its modeled stats apply and it is in ``partial``.
     A mod whose modeled stats are all defence stats is never refused whole: no hit can change.
     Scope "hit" is the typed-hit/4 table: defence and weapon-class stats are refused with their old reasons.
+    An index with `derived` (a gear_mods/2 snapshot, typed-hit/6) gives every other stat's rows from the client stat
+    lexicon, whatever the scope: the consumers decide which apply.
     A modeled local stat on a non-weapon, an unknown mod or slot, or a value outside the
     client range raises. Local blocks carry sums in client units (crit_bp in
     hundredths of a percent, increases in percent, added damage as [min, max]).
     """
+    from . import client_stats
+    derived = getattr(index, "derived", None)
     weapon_ids = {_str(w.get("base_id") if isinstance(w, dict) else None, "weapon.base_id")
                   for w in _list(weapons, "weapons")}
     rows, refusals, local, slots = [], [], {}, set()
@@ -179,6 +185,12 @@ def item_modifiers(items, index: dict, weapons, scope: str = "all") -> dict:
                     if block is None:
                         raise ValueError(f"{mctx}: local stat {stat} on non-weapon {slot} ({base_id})")
                     mod_local.append((stat, value))
+                elif derived is not None:
+                    result = derived.get(stat) or {"templates": None, "reason": NO_STAT_TEXT}
+                    if result["templates"]:
+                        mod_rows += client_stats.rows(stat, value, source, result)
+                    else:
+                        mod_refused.append({"source": source, "stat": stat, "value": value, "reason": result["reason"]})
                 elif (made := make_rows(stat, value, source, scope)) is not None:
                     mod_rows += made
                 else:
@@ -188,7 +200,10 @@ def item_modifiers(items, index: dict, weapons, scope: str = "all") -> dict:
             if not mod_rows and not mod_local:
                 continue
             touches_hit = bool(mod_local) or any(r["name"] not in DEFENCE_NAMES for r in mod_rows)
-            bad = sorted({r["stat"] for r in mod_refused if r["reason"] in DAMAGE_REASONS}) if touches_hit else []
+            # Lexicon rows (gear_mods/2) never refuse a mod whole: a mod gives the stats the lexicon reads and lists the
+            # rest, as a passive node does. The hand table refuses a mod with a damage stat it cannot model.
+            bad = (sorted({r["stat"] for r in mod_refused if r["reason"] in DAMAGE_REASONS})
+                   if touches_hit and derived is None else [])
             if bad:
                 refused_mods.append({"source": source, "reason": PARTIAL_DAMAGE, "stats": bad})
                 continue
@@ -230,23 +245,51 @@ def pob_local(block: dict) -> list:
 
 
 SCHEMA = "catalog.gear_mods/1"
+SCHEMA2 = "catalog.gear_mods/2"  # adds `stat_text`: the client text of every stat on an item mod (typed-hit/6)
+NO_STAT_TEXT = "stat has no entry in the snapshot text"
+_ROW_KEYS = ("Id", "IsLocal", "IsWeaponLocal", "Semantic")
 
 
-def capture(install, tools):
+def capture(install, tools, schema=SCHEMA):
+    from . import client_stats
     build, versions, digest, raw = read_tables(install, tools, extended=True)
     index = project_item_mods(raw["tables"])
-    return {"schema": SCHEMA,
-            "sources": {"steam_build": build, "tools": versions, "schema_sha256": digest,
-                        "files": raw["files"], "bundles": raw["bundles"]},
-            "mods": [index[m] for m in sorted(index)]}
+    out = {"schema": schema,
+           "sources": {"steam_build": build, "tools": versions, "schema_sha256": digest,
+                       "files": raw["files"], "bundles": raw["bundles"]},
+           "mods": [index[m] for m in sorted(index)]}
+    if schema == SCHEMA2:
+        _, _, _, wide = read_tables(install, tools, stats=True)
+        data = client_stats.project(wide)
+        wanted = sorted({s for m in index.values() for s, _ in m["stats"]})
+        out["stat_text"] = {s: {"row": ({k: data["stats"][s][k] for k in _ROW_KEYS} if s in data["stats"] else None),
+                                "entry": data["text"].get(s)} for s in wanted}
+    elif schema != SCHEMA:
+        raise ValueError(f"unknown gear snapshot schema {schema!r}")
+    return out
 
 
-def load(snapshot, digest):
-    """Validate a captured snapshot and return its index {mod_id: mod}."""
-    if (not isinstance(snapshot, dict) or snapshot.get("schema") != SCHEMA
+class GearIndex(dict):
+    """{mod_id: mod} plus `derived`: {stat id: client_stats.derive() result} for the stats on the mods."""
+
+    derived: dict
+
+
+def load(snapshot, digest, only=None):
+    """Validate a captured snapshot and return its index {mod_id: mod}.
+
+    A gear_mods/2 snapshot returns a GearIndex: `derived` holds the lexicon's result per stat. only: a set of stat
+    ids, any other stat is refused as not pinned (an audit reproducing an older stat list)."""
+    if (not isinstance(snapshot, dict) or snapshot.get("schema") not in (SCHEMA, SCHEMA2)
             or not isinstance(snapshot.get("mods"), list) or content_hash(snapshot) != digest):
         raise ValueError("invalid or stale gear mods snapshot")
-    return {m["id"]: m for m in snapshot["mods"]}
+    if snapshot["schema"] == SCHEMA:
+        return {m["id"]: m for m in snapshot["mods"]}
+    if not isinstance(snapshot.get("stat_text"), dict):
+        raise ValueError("invalid or stale gear mods snapshot")
+    index = GearIndex((m["id"], m) for m in snapshot["mods"])
+    index.derived = passives.derive_all(snapshot["stat_text"], only)
+    return index
 
 
 if __name__ == "__main__":
@@ -256,6 +299,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--install", type=Path, required=True)
     parser.add_argument("--tools", type=Path, required=True)
+    parser.add_argument("--schema", default=SCHEMA, choices=(SCHEMA, SCHEMA2))
     args = parser.parse_args()
-    snapshot = capture(args.install.resolve(), args.tools.resolve())
+    snapshot = capture(args.install.resolve(), args.tools.resolve(), args.schema)
     print(snapshot["sources"]["steam_build"], content_hash(snapshot))

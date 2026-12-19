@@ -26,6 +26,28 @@ _KINDS = {"CritChance": ("INC", "BASE"), "CritMultiplier": ("BASE", "INC", "MORE
           "Accuracy": ("BASE", "INC"), "Speed": ("INC",)}
 
 
+# typed-hit/6 weapon classes. PoB gives an attack the mod flags of its weapon (CalcActiveSkill.lua 336-372, called at
+# 550 and 574): the class flag, Weapon1H or Weapon2H, WeaponMelee or WeaponRanged (Data.lua 616-637 weaponTypeInfo).
+# `weapon1Flags` is 0 (527) and only set for an attack (557-561), so a spell carries none. A mod needs every flag it names
+# (band(flags, modflags) == modflags). Client weapon class -> (PoB class flag, melee). Quarterstaves are the client's
+# Warstaff class (PoB base type Staff). One or two hands comes from the client (`two_slots` of the skill requirement).
+WEAPON_CLASS_FLAGS = {
+    "Bow": ("Bow", False), "Crossbow": ("Crossbow", False), "Claw": ("Claw", True), "Dagger": ("Dagger", True),
+    "Spear": ("Spear", True), "Flail": ("Flail", True), "Warstaff": ("Staff", True), "Staff": ("Staff", True),
+    "Wand": ("Wand", False), "One Hand Axe": ("Axe", True), "Two Hand Axe": ("Axe", True),
+    "One Hand Mace": ("Mace", True), "Two Hand Mace": ("Mace", True), "One Hand Sword": ("Sword", True),
+    "Two Hand Sword": ("Sword", True), "Talisman": ("Talisman", True),
+}
+
+
+def weapon_flags(class_id, two_handed):
+    """The weapon flag names PoB sets for an attack with a weapon of this client class."""
+    if class_id not in WEAPON_CLASS_FLAGS:
+        raise ValueError(f"weapon class {class_id!r} has no PoB weapon flags")
+    flag, melee = WEAPON_CLASS_FLAGS[class_id]
+    return frozenset({flag, "Weapon2H" if two_handed else "Weapon1H", "WeaponMelee" if melee else "WeaponRanged"})
+
+
 def rnd(x, places=0):
     """PoB round: floor(x * 10^places + 0.5) / 10^places, exact."""
     scale = 10 ** places
@@ -132,10 +154,28 @@ def _scope(row, flags, keywords):
 _WEAPON_CONDITION = frozenset({"Accuracy", "CritMultiplier"})
 
 
-def bucket(rows, tags, attack, extra=(), weapon_slots=()):
+def _flat_consumed(row, flags):
+    """typed-hit/6 (flags is not None): the hit reads the flat added names the lexicon lists without a consumer."""
+    return flags is not None and row["name"] in _FLAT and row["unapplied"] == f"no consumer for {row['name']}"
+
+
+def _class_skip(row, flags):
+    """Reason a row's weapon class keeps it out of the hit, or "" (no class, or the worn weapon has it)."""
+    need = row.get("weapon_class")
+    if not need or (flags is not None and set(need) <= flags):
+        return ""
+    reason = "weapon class: needs " + "+".join(need)
+    if flags is None:
+        return reason
+    return reason + (", worn " + "+".join(sorted(flags)) if flags else ", a spell hit has no weapon flags")
+
+
+def bucket(rows, tags, attack, extra=(), weapon_slots=(), weapon_flags=None):
     """Sort rows into the hit model's buckets. Every row ends up applied or unapplied with a reason.
 
     weapon_slots: worn weapon slots. Their converted global rows apply to attacks only.
+    weapon_flags (typed-hit/6): the flag names of the worn weapon (`weapon_flags()`), an empty set for a spell. A row
+    with a weapon class applies when the weapon has every class it names. None (typed-hit/4 and /5): they stay unapplied.
     """
     flags, keywords = context(tags, attack)
     b = Bucket()
@@ -144,10 +184,10 @@ def bucket(rows, tags, attack, extra=(), weapon_slots=()):
         # Rows with a requirement nobody supplies (a condition, a weapon class), a unit the hit does not convert, a name no
         # consumer reads, or a kind the hit lacks.
         skip = ("requires " + ", ".join(row["requires"]) if row.get("requires")
-                else row["unapplied"] if row.get("unapplied")
-                else "weapon class: needs " + "+".join(row["weapon_class"]) if row.get("weapon_class")
-                else "value scale " + row["scale"] + " not converted" if row.get("scale")
-                else "kind not used by the hit" if kind not in ("INC", "MORE", "BASE") else "")
+                else row["unapplied"] if row.get("unapplied") and not _flat_consumed(row, weapon_flags)
+                else _class_skip(row, weapon_flags) or (
+                    "value scale " + row["scale"] + " not converted" if row.get("scale")
+                    else "kind not used by the hit" if kind not in ("INC", "MORE", "BASE") else ""))
         if skip:
             b.unapplied.append((src, name, kind, value, skip))
             continue
