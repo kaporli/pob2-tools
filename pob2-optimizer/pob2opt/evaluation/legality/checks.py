@@ -890,8 +890,8 @@ def _check_off_hands(ctx: Context, out: ReportBuilder, rules) -> None:
 
 def _flag_state(ctx: Context) -> dict:
     """{off-hand flag: True (the build has the keystone), False (it has not), None (not readable)} for the flags
-    `catalog.slotrules.OFF_HAND_KEYSTONES` names. A keystone is held when an allocated keystone node, or a worn item
-    modifier, names it. It is absent only when the allocation resolves in the catalog and every worn item is a record with
+    `catalog.slotrules.OFF_HAND_KEYSTONES` names. A keystone is held when an allocated keystone node is it, or a worn item
+    modifier line is exactly its name (the keystone grant line). It is absent only when the allocation resolves in the catalog and every worn item is a record with
     resolved modifiers; otherwise the state is not readable."""
     out: dict = {}
     if not ctx.catalog.has_table("passive_nodes"):
@@ -911,9 +911,9 @@ def _flag_state(ctx: Context) -> dict:
                 m.parse_status != ModifierParseStatus.RESOLVED for m in record.modifiers):
             readable = False
         if record is not None:
-            texts += [m.text.casefold() for m in record.modifiers]
+            texts += [m.text.strip().casefold() for m in record.modifiers]
     for flag, (node_id, name) in OFF_HAND_KEYSTONES.items():
-        if node_id in held or any(name.casefold() in t for t in texts):
+        if node_id in held or name.casefold() in texts:
             out[flag] = True
         else:
             out[flag] = False if readable else None

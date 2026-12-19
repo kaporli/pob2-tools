@@ -39,7 +39,7 @@ WEAPON_REQUIREMENT_FACTOR = 3
 
 
 def scaled_requirement(needed, weapon, tripled):
-    """The attribute requirement of an item once Giant's Blood is read: a weapon's is tripled and rounded down."""
+    """The attribute requirement of an item once Giant's Blood is read: a weapon's is tripled (client text: triple attribute requirements of weapons)."""
     return float(int(needed * WEAPON_REQUIREMENT_FACTOR)) if tripled and weapon else needed
 
 

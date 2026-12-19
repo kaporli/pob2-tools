@@ -329,7 +329,9 @@ def test_giants_blood_triples_the_attribute_requirement_of_a_weapon(probed):
     assert code not in _validate(probed, weapon, allocated=(GB_NODE,), measured={**stat, "strength": 489}).violation_codes
     assert code in _validate(probed, weapon, allocated=(GB_NODE,), measured={**stat, "strength": 488}).violation_codes
     shield = {"shield": ("Weapon 2", "Aegis Buckler")}
+    # The P02 slice says Dex 91 (stale; the client AttributeRequirements row is 86). Untripled means exactly the slice value.
     assert code not in _validate(probed, shield, allocated=(GB_NODE,), measured={**stat, "dexterity": 91}).violation_codes
+    assert code in _validate(probed, shield, allocated=(GB_NODE,), measured={**stat, "dexterity": 90}).violation_codes
 
 
 def test_a_focus_with_an_empty_main_hand_is_legal(probed):
