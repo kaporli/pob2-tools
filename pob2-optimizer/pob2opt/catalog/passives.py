@@ -11,7 +11,8 @@ from ..chayula.client import read_tables
 from ..domain.identity import content_hash
 from .weapons import _field, _idx, _int, _row, _str, _table
 
-__all__ = ["capture", "classify", "load", "node_modifiers", "pob_row", "project_passives"]
+__all__ = ["all_templates", "capture", "classify", "comparable", "load", "make_rows", "node_modifiers",
+           "pob_row", "project_passives"]
 
 _ELEMENTAL = ("fire", "cold", "lightning")
 # PoB damage modifier name -> damage types (None: all types).
@@ -21,14 +22,25 @@ _DAMAGE = {
     "ChaosDamage": ("chaos",), "ElementalDamage": _ELEMENTAL,
 }
 _OTHER = frozenset({"CritChance", "CritMultiplier", "Accuracy", "Speed", "Str", "Dex", "Int"})
+# PoB names of the defence stats below. Rows with these names never reach the hit model.
+_RESISTS = ("Fire", "Cold", "Lightning", "Chaos")
+DEFENCE_NAMES = frozenset({"Life", "Mana", "EnergyShield", "Evasion", "Armour", "ArmourAndEvasion", "Spirit",
+                           "ElementalResist", "ElementalResistMax"}
+                          | {f"{r}Resist" for r in _RESISTS} | {f"{r}ResistMax" for r in _RESISTS})
+# PoB ModFlag weapon bits: a row carrying one needs the equipped weapon to be of that class.
+WEAPON_FLAGS = ("Axe", "Bow", "Claw", "Crossbow", "Dagger", "Flail", "Mace", "Spear", "Staff", "Sword", "Wand",
+                "Warstaff", "Talisman", "Unarmed", "Weapon1H", "Weapon2H", "WeaponMelee", "WeaponRanged")
+COMPARE_KEYS = ("name", "kind", "value", "damage_types", "tags_required", "keywords_required", "weapon_class")
 # PoB ModFlag names -> hit tags, KeywordFlag names -> skill keywords. Any other set bit is refused.
 _FLAG_TAGS = {"Attack": "Attack", "Spell": "Spell", "Hit": "Hit", "Cast": "Cast",
               "Melee": "Melee", "Area": "Area", "Projectile": "Projectile"}
 _KEYWORD_TAGS = {"Attack": "Attack", "Spell": "Spell", "Hit": "Hit"}
 
 
-def _t(name, tags=(), kind="INC", keywords=()):
-    return (name, kind, _DAMAGE.get(name), tuple(sorted(tags)), tuple(sorted(keywords)))
+def _t(name, tags=(), kind="INC", keywords=(), weapons=()):
+    """Template (name, kind, damage_types, tags_required, keywords_required[, weapon_class])."""
+    t = (name, kind, _DAMAGE.get(name), tuple(sorted(tags)), tuple(sorted(keywords)))
+    return t + (tuple(sorted(weapons)),) if weapons else t
 
 
 _DAMAGE_STATS = {
@@ -81,6 +93,100 @@ _STATS.update({
     "intelligence_+%": (_t("Int"),),
 })
 
+# Defence stats (#251). Each is parsed by PoB 0.26.0 to this name and kind with no condition (tree 1_0 and
+# item mods, `check_passives.py` and `check_gear.py`). The hit model does not read them (scope "hit").
+_DEFENCE_STATS = {
+    "base_maximum_life": (_t("Life", kind="BASE"),),
+    "maximum_life_+%": (_t("Life"),),
+    "base_maximum_mana": (_t("Mana", kind="BASE"),),
+    "maximum_mana_+%": (_t("Mana"),),
+    "base_maximum_energy_shield": (_t("EnergyShield", kind="BASE"),),
+    "maximum_energy_shield_+%": (_t("EnergyShield"),),
+    "base_evasion_rating": (_t("Evasion", kind="BASE"),),
+    "evasion_rating_+%": (_t("Evasion"),),
+    "base_physical_damage_reduction_rating": (_t("Armour", kind="BASE"),),
+    "physical_damage_reduction_rating_+%": (_t("Armour"),),
+    "evasion_and_physical_damage_reduction_rating_+%": (_t("ArmourAndEvasion"),),
+    "global_armour_evasion_energy_shield_+%": tuple(_t(n) for n in ("Armour", "Evasion", "EnergyShield")),
+    "base_resist_all_elements_%": (_t("ElementalResist", kind="BASE"),),
+    "fire_and_chaos_damage_resistance_%": (_t("FireResist", kind="BASE"), _t("ChaosResist", kind="BASE")),
+    "cold_and_chaos_damage_resistance_%": (_t("ColdResist", kind="BASE"), _t("ChaosResist", kind="BASE")),
+    "lightning_and_chaos_damage_resistance_%": (_t("LightningResist", kind="BASE"),
+                                                _t("ChaosResist", kind="BASE")),
+    "additional_maximum_all_elemental_resistances_%": (_t("ElementalResistMax", kind="BASE"),),
+    "base_spirit": (_t("Spirit", kind="BASE"),),
+    "base_spirit_from_equipment": (_t("Spirit", kind="BASE"),),
+    "spirit_+%": (_t("Spirit"),),
+}
+for _r in _RESISTS:
+    _DEFENCE_STATS[f"base_{_r.lower()}_damage_resistance_%"] = (_t(f"{_r}Resist", kind="BASE"),)
+    _DEFENCE_STATS[f"base_maximum_{_r.lower()}_damage_resistance_%"] = (_t(f"{_r}ResistMax", kind="BASE"),)
+
+# Weapon-class stats (#251): the row carries weapon_class, all of whose classes must match the equipped
+# weapon. The hit model keeps refusing them (scope "hit"); they apply later, when the weapon class matches.
+_WEAPON_STATS = {}
+for _w, _a in (("axe", "Axe"), ("dagger", "Dagger"), ("spear", "Spear"), ("sword", "Sword"),
+               ("bow", "Bow"), ("quarterstaff", "Staff")):
+    _WEAPON_STATS[f"{_w}_attack_speed_+%"] = (_t("Speed", ("Attack", "Hit"), weapons=(_a,)),)
+for _w, _a in (("axe", "Axe"), ("dagger", "Dagger"), ("spear", "Spear"), ("sword", "Sword"), ("bow", "Bow"),
+               ("crossbow", "Crossbow"), ("flail", "Flail")):
+    _WEAPON_STATS[f"{_w}_damage_+%"] = (_t("Damage", ("Hit",), weapons=(_a,)),)
+for _w, _a in (("bow", "Bow"), ("crossbow", "Crossbow"), ("spear", "Spear"), ("quarterstaff", "Staff")):
+    _WEAPON_STATS[f"{_w}_critical_strike_multiplier_+"] = (_t("CritMultiplier", ("Hit",), weapons=(_a,)),)
+_WEAPON_STATS.update({
+    "critical_strike_multiplier_with_dagger_+": (_t("CritMultiplier", ("Hit",), weapons=("Dagger",)),),
+    "bow_accuracy_rating_+%": (_t("Accuracy", ("Hit",), weapons=("Bow",)),),
+    "damage_+%_with_one_handed_weapons": (_t("Damage", ("Hit",), weapons=("Weapon1H",)),),
+    "damage_+%_with_two_handed_weapons": (_t("Damage", ("Hit",), weapons=("Weapon2H",)),),
+    "damage_+%_with_one_handed_melee_weapons": (_t("Damage", ("Hit",), weapons=("Weapon1H", "WeaponMelee")),),
+    "damage_+%_with_two_handed_melee_weapons": (_t("Damage", ("Hit",), weapons=("Weapon2H", "WeaponMelee")),),
+    "one_handed_attack_speed_+%": (_t("Speed", ("Attack", "Hit"), weapons=("Weapon1H",)),),
+    "one_handed_melee_attack_speed_+%": (_t("Speed", ("Attack", "Hit"), weapons=("Weapon1H", "WeaponMelee")),),
+    "one_handed_melee_accuracy_rating_+%": (_t("Accuracy", ("Hit",), weapons=("Weapon1H", "WeaponMelee")),),
+    "two_handed_melee_accuracy_rating_+%": (_t("Accuracy", ("Hit",), weapons=("Weapon2H", "WeaponMelee")),),
+    "melee_accuracy_rating_+%": (_t("Accuracy", weapons=("WeaponMelee",)),),
+})
+_EXTRA = {**_DEFENCE_STATS, **_WEAPON_STATS}
+SCOPES = ("all", "hit")
+
+
+def _scope(scope):
+    if scope not in SCOPES:
+        raise ValueError(f"unknown scope {scope!r}")
+    return scope
+
+
+def all_templates():
+    """Every modeled stat id with its templates: hit, defence and weapon-class stats."""
+    return {**_EXTRA, **_STATS}
+
+
+def _templates(stat, scope):
+    """Templates of a stat. Scope "hit" is the typed-hit/4 table: no defence and no weapon-class stats."""
+    t = _STATS.get(stat)
+    return t if t is not None or _scope(scope) == "hit" else _EXTRA.get(stat)
+
+
+def make_rows(stat, value, source, scope="all"):
+    """Rows of one stat line, or None when the stat is not modeled in this scope."""
+    templates = _templates(stat, scope)
+    if templates is None:
+        return None
+    out = []
+    for name, kind, types, tags, keywords, *weapons in templates:
+        row = {"source": source, "stat": stat, "name": name, "kind": kind, "value": value,
+               "damage_types": types, "tags_required": tags, "keywords_required": keywords}
+        if weapons:
+            row["weapon_class"] = weapons[0]
+        out.append(row)
+    return out
+
+
+def comparable(row):
+    """The fields a modeled row and a PoB mod must share (weapon_class is None when absent)."""
+    return {k: row.get(k) for k in COMPARE_KEYS}
+
+
 # Reason for a stat that is not in the table, by stat id. First match wins.
 _REASONS = (
     ("display only", r"^(display_|dummy_)"),
@@ -105,9 +211,9 @@ _REASONS = (
 UNMODELED = "unmodeled stat"
 
 
-def classify(stat_id: str) -> str:
-    """Reason a stat is refused, or "" when it is modeled."""
-    if stat_id in _STATS:
+def classify(stat_id: str, scope: str = "all") -> str:
+    """Reason a stat is refused, or "" when it is modeled in this scope ("all", or the hit model's "hit")."""
+    if _templates(stat_id, scope) is not None:
         return ""
     for reason, pattern in _REASONS:
         if re.search(pattern, stat_id):
@@ -157,11 +263,12 @@ def project_passives(tables: dict) -> dict:
     return out
 
 
-def node_modifiers(index: dict, allocated) -> dict:
+def node_modifiers(index: dict, allocated, scope: str = "all") -> dict:
     """Modifier rows and refusals for a set of allocated graph ids.
 
     Returns {"rows": [...], "refusals": [{source, stat, value, reason}]}. A refused
-    stat is not modeled: its node still contributes the stats that are.
+    stat is not modeled: its node still contributes the stats that are. Scope "hit" is the
+    typed-hit/4 table: defence and weapon-class stats are refused with their old reasons.
     """
     ids = list(allocated)
     if len(set(ids)) != len(ids):
@@ -172,14 +279,12 @@ def node_modifiers(index: dict, allocated) -> dict:
             raise ValueError(f"unknown passive node {graph!r}")
         for stat, value in index[graph]["stats"]:
             source = f"passive:{graph}"
-            if stat in _STATS:
-                for name, kind, types, tags, keywords in _STATS[stat]:
-                    rows.append({"source": source, "stat": stat, "name": name, "kind": kind,
-                                 "value": value, "damage_types": types, "tags_required": tags,
-                                 "keywords_required": keywords})
+            made = make_rows(stat, value, source, scope)
+            if made is not None:
+                rows += made
             else:
                 refusals.append({"source": source, "stat": stat, "value": value,
-                                 "reason": classify(stat)})
+                                 "reason": classify(stat, scope)})
     return {"rows": rows, "refusals": refusals}
 
 
@@ -217,17 +322,25 @@ def _bits(value, bits, table, ctx):
 def pob_row(mod: dict, flag_bits: dict) -> dict:
     """Translate one PoB mod to the row shape (name, kind, value, damage_types,
     tags_required, keywords_required). Raises ValueError with the refusal reason."""
-    if mod["tags"]:
-        raise ValueError(_tag_reason(mod["tags"][0]))
+    # {type = "Global"} marks a maximum as global (ModParser 2622); it does not condition the mod.
+    tags = [t for t in mod["tags"] if t != "type=Global"]
+    if tags:
+        raise ValueError(_tag_reason(tags[0]))
     if mod["type"] not in ("INC", "MORE", "BASE"):
         raise ValueError(f"unsupported type {mod['type']}")
-    if mod["name"] not in _DAMAGE and mod["name"] not in _OTHER:
+    if mod["name"] not in _DAMAGE and mod["name"] not in _OTHER and mod["name"] not in DEFENCE_NAMES:
         raise ValueError(f"unmodeled modifier {mod['name']}")
-    tags = _bits(mod["flags"], flag_bits["ModFlag"], _FLAG_TAGS, "unsupported flag")
+    found = _bits(mod["flags"], flag_bits["ModFlag"], {**_FLAG_TAGS, **{w: w for w in WEAPON_FLAGS}},
+                  "unsupported flag")
     keywords = _bits(mod["keywordFlags"], flag_bits["KeywordFlag"], _KEYWORD_TAGS, "unsupported keyword")
-    return {"name": mod["name"], "kind": mod["type"], "value": mod["value"],
-            "damage_types": _DAMAGE.get(mod["name"]), "tags_required": tuple(sorted(tags)),
-            "keywords_required": tuple(sorted(keywords))}
+    row = {"name": mod["name"], "kind": mod["type"], "value": mod["value"],
+           "damage_types": _DAMAGE.get(mod["name"]),
+           "tags_required": tuple(sorted(found.difference(WEAPON_FLAGS))),
+           "keywords_required": tuple(sorted(keywords))}
+    weapons = found.intersection(WEAPON_FLAGS)
+    if weapons:
+        row["weapon_class"] = tuple(sorted(weapons))
+    return row
 
 
 SCHEMA = "catalog.passives/1"

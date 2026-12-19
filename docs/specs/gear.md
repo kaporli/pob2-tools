@@ -63,6 +63,14 @@ global rows.
 
 Quality is item state, not an affix, and is not modeled here.
 
+## Defence stats and scope (#251)
+
+The global stat table now also holds the defence and weapon-class stats of `passives.md`. `item_modifiers(...,
+scope="all")` models them; `scope="hit"` (what `combat.modifiers.collect` passes) refuses them as before. A mod whose
+modeled stats are all defence stats is not refused whole by a damage-reason refusal: its modeled stats apply and it is
+in `partial`. Local armour, evasion and energy shield, and the base type's own defences, stay unmodeled.
+`check_gear.py` compares 734 defence rows and 658 hit rows on 1534 rolls, 0 mismatched.
+
 ## Hybrid mods
 
 A mod with modeled and refused stats is refused whole (no rows, no local entries) when a
@@ -71,6 +79,10 @@ unmodeled scope; condition or enemy state; scaled per count or stat; penetration
 stat). It is listed in `refused_mods` as `partly modeled damage mod`. With only other
 refusals (defence, ailment, minion, ...) its modeled stats apply and `partial` maps its
 source to the refused stats.
+
+In scope `"all"` the same rule holds when the mod also has hit rows or local stats: a hybrid mod with a refused damage
+stat is refused whole, including its defence part (conservative). A mod whose modeled stats are all defence stats is never
+refused whole: its defence rows apply and an unmodeled stat of any reason makes it `partial`.
 
 ## Refusals
 

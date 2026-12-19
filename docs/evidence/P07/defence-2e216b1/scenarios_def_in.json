@@ -1,0 +1,3193 @@
+{
+ "scenarios": [
+  {
+   "name": "base_warrior_1",
+   "kind": "baseline",
+   "class": "Warrior",
+   "level": 1,
+   "skill": null,
+   "nodes": [],
+   "items": [],
+   "supports": [],
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 1
+   }
+  },
+  {
+   "name": "base_witch_50",
+   "kind": "baseline",
+   "class": "Witch",
+   "level": 50,
+   "skill": null,
+   "nodes": [],
+   "items": [],
+   "supports": [],
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 50
+   }
+  },
+  {
+   "name": "base_ranger_90",
+   "kind": "baseline",
+   "class": "Ranger",
+   "level": 90,
+   "skill": null,
+   "nodes": [],
+   "items": [],
+   "supports": [],
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 90
+   }
+  },
+  {
+   "name": "belt_life_flat",
+   "kind": "item_resource",
+   "class": "Warrior",
+   "level": 50,
+   "skill": null,
+   "nodes": [],
+   "items": [
+    {
+     "slot": "Belt",
+     "base": "Rawhide Belt",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Rawhide Belt\nRawhide Belt\nQuality: 0\nItem Level: 60\nImplicits: 0\n+110 to maximum Life",
+     "mods": [
+      {
+       "id": "IncreasedLife7",
+       "values": [
+        [
+         110
+        ]
+       ],
+       "lines": [
+        "+110 to maximum Life"
+       ],
+       "roll_fraction": 0.5,
+       "template": [
+        "+(100-119) to maximum Life"
+       ]
+      }
+     ]
+    }
+   ],
+   "supports": [],
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 50
+   }
+  },
+  {
+   "name": "ring_mana_flat",
+   "kind": "item_resource",
+   "class": "Sorceress",
+   "level": 50,
+   "skill": null,
+   "nodes": [],
+   "items": [
+    {
+     "slot": "Ring 1",
+     "base": "Ring",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Ring\nRing\nQuality: 0\nItem Level: 60\nImplicits: 0\n+60 to maximum Mana",
+     "mods": [
+      {
+       "id": "IncreasedMana5",
+       "values": [
+        [
+         60
+        ]
+       ],
+       "lines": [
+        "+60 to maximum Mana"
+       ],
+       "roll_fraction": 0.5,
+       "template": [
+        "+(55-64) to maximum Mana"
+       ]
+      }
+     ]
+    }
+   ],
+   "supports": [],
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 50
+   }
+  },
+  {
+   "name": "ring_es_flat",
+   "kind": "item_resource",
+   "class": "Witch",
+   "level": 50,
+   "skill": null,
+   "nodes": [],
+   "items": [
+    {
+     "slot": "Ring 1",
+     "base": "Ring",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Ring\nRing\nQuality: 0\nItem Level: 60\nImplicits: 0\n+29 to maximum Energy Shield",
+     "mods": [
+      {
+       "id": "IncreasedEnergyShield4",
+       "values": [
+        [
+         29
+        ]
+       ],
+       "lines": [
+        "+29 to maximum Energy Shield"
+       ],
+       "roll_fraction": 0.5,
+       "template": [
+        "+(25-33) to maximum Energy Shield"
+       ]
+      }
+     ]
+    }
+   ],
+   "supports": [],
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 50
+   }
+  },
+  {
+   "name": "amulet_life_pct_belt_life",
+   "kind": "item_resource",
+   "class": "Warrior",
+   "level": 90,
+   "skill": null,
+   "nodes": [],
+   "items": [
+    {
+     "slot": "Amulet",
+     "base": "Jade Amulet",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Jade Amulet\nJade Amulet\nQuality: 0\nItem Level: 60\nImplicits: 0\n8% increased maximum Life",
+     "mods": [
+      {
+       "id": "MaximumLifeIncrease3",
+       "values": [
+        [
+         8
+        ]
+       ],
+       "lines": [
+        "8% increased maximum Life"
+       ],
+       "roll_fraction": 0.5,
+       "template": [
+        "(7-8)% increased maximum Life"
+       ]
+      }
+     ]
+    },
+    {
+     "slot": "Belt",
+     "base": "Rawhide Belt",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Rawhide Belt\nRawhide Belt\nQuality: 0\nItem Level: 60\nImplicits: 0\n+179 to maximum Life",
+     "mods": [
+      {
+       "id": "IncreasedLife10",
+       "values": [
+        [
+         179
+        ]
+       ],
+       "lines": [
+        "+179 to maximum Life"
+       ],
+       "roll_fraction": 1.0,
+       "template": [
+        "+(160-179) to maximum Life"
+       ]
+      }
+     ]
+    }
+   ],
+   "supports": [],
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 90
+   }
+  },
+  {
+   "name": "amulet_mana_pct_rings_mana",
+   "kind": "item_resource",
+   "class": "Sorceress",
+   "level": 90,
+   "skill": null,
+   "nodes": [],
+   "items": [
+    {
+     "slot": "Amulet",
+     "base": "Lapis Amulet",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Lapis Amulet\nLapis Amulet\nQuality: 0\nItem Level: 60\nImplicits: 0\n6% increased maximum Mana",
+     "mods": [
+      {
+       "id": "MaximumManaIncrease2",
+       "values": [
+        [
+         6
+        ]
+       ],
+       "lines": [
+        "6% increased maximum Mana"
+       ],
+       "roll_fraction": 0.5,
+       "template": [
+        "(5-6)% increased maximum Mana"
+       ]
+      }
+     ]
+    },
+    {
+     "slot": "Ring 1",
+     "base": "Ring",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Ring\nRing\nQuality: 0\nItem Level: 60\nImplicits: 0\n+97 to maximum Mana",
+     "mods": [
+      {
+       "id": "IncreasedMana8",
+       "values": [
+        [
+         97
+        ]
+       ],
+       "lines": [
+        "+97 to maximum Mana"
+       ],
+       "roll_fraction": 0.5,
+       "template": [
+        "+(90-104) to maximum Mana"
+       ]
+      }
+     ]
+    },
+    {
+     "slot": "Ring 2",
+     "base": "Ring",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Ring\nRing\nQuality: 0\nItem Level: 60\nImplicits: 0\n+35 to maximum Mana",
+     "mods": [
+      {
+       "id": "IncreasedMana4",
+       "values": [
+        [
+         35
+        ]
+       ],
+       "lines": [
+        "+35 to maximum Mana"
+       ],
+       "roll_fraction": 0.0,
+       "template": [
+        "+(35-54) to maximum Mana"
+       ]
+      }
+     ]
+    }
+   ],
+   "supports": [],
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 90
+   }
+  },
+  {
+   "name": "amulet_es_pct_rings_es",
+   "kind": "item_resource",
+   "class": "Witch",
+   "level": 90,
+   "skill": null,
+   "nodes": [],
+   "items": [
+    {
+     "slot": "Amulet",
+     "base": "Lapis Amulet",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Lapis Amulet\nLapis Amulet\nQuality: 0\nItem Level: 60\nImplicits: 0\n24% increased maximum Energy Shield",
+     "mods": [
+      {
+       "id": "IncreasedEnergyShieldPercent3",
+       "values": [
+        [
+         24
+        ]
+       ],
+       "lines": [
+        "24% increased maximum Energy Shield"
+       ],
+       "roll_fraction": 0.5,
+       "template": [
+        "(21-26)% increased maximum Energy Shield"
+       ]
+      }
+     ]
+    },
+    {
+     "slot": "Ring 1",
+     "base": "Ring",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Ring\nRing\nQuality: 0\nItem Level: 60\nImplicits: 0\n+38 to maximum Energy Shield",
+     "mods": [
+      {
+       "id": "IncreasedEnergyShield5",
+       "values": [
+        [
+         38
+        ]
+       ],
+       "lines": [
+        "+38 to maximum Energy Shield"
+       ],
+       "roll_fraction": 0.5,
+       "template": [
+        "+(34-41) to maximum Energy Shield"
+       ]
+      }
+     ]
+    },
+    {
+     "slot": "Ring 2",
+     "base": "Ring",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Ring\nRing\nQuality: 0\nItem Level: 60\nImplicits: 0\n+22 to maximum Energy Shield",
+     "mods": [
+      {
+       "id": "IncreasedEnergyShield3",
+       "values": [
+        [
+         22
+        ]
+       ],
+       "lines": [
+        "+22 to maximum Energy Shield"
+       ],
+       "roll_fraction": 0.5,
+       "template": [
+        "+(21-24) to maximum Energy Shield"
+       ]
+      }
+     ]
+    }
+   ],
+   "supports": [],
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 90
+   }
+  },
+  {
+   "name": "belt_armour_flat",
+   "kind": "item_defence",
+   "class": "Warrior",
+   "level": 50,
+   "skill": null,
+   "nodes": [],
+   "items": [
+    {
+     "slot": "Belt",
+     "base": "Rawhide Belt",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Rawhide Belt\nRawhide Belt\nQuality: 0\nItem Level: 60\nImplicits: 0\n+88 to Armour",
+     "mods": [
+      {
+       "id": "IncreasedPhysicalDamageReductionRating4",
+       "values": [
+        [
+         88
+        ]
+       ],
+       "lines": [
+        "+88 to Armour"
+       ],
+       "roll_fraction": 0.5,
+       "template": [
+        "+(69-107) to Armour"
+       ]
+      }
+     ]
+    }
+   ],
+   "supports": [],
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 50
+   }
+  },
+  {
+   "name": "ring_evasion_flat",
+   "kind": "item_defence",
+   "class": "Ranger",
+   "level": 50,
+   "skill": null,
+   "nodes": [],
+   "items": [
+    {
+     "slot": "Ring 1",
+     "base": "Ring",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Ring\nRing\nQuality: 0\nItem Level: 60\nImplicits: 0\n+66 to Evasion Rating",
+     "mods": [
+      {
+       "id": "IncreasedEvasionRating4",
+       "values": [
+        [
+         66
+        ]
+       ],
+       "lines": [
+        "+66 to Evasion Rating"
+       ],
+       "roll_fraction": 0.5,
+       "template": [
+        "+(52-79) to Evasion Rating"
+       ]
+      }
+     ]
+    }
+   ],
+   "supports": [],
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 50
+   }
+  },
+  {
+   "name": "amulet_armour_pct_belt_armour",
+   "kind": "item_defence",
+   "class": "Warrior",
+   "level": 90,
+   "skill": null,
+   "nodes": [],
+   "items": [
+    {
+     "slot": "Amulet",
+     "base": "Amber Amulet",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Amber Amulet\nAmber Amulet\nQuality: 0\nItem Level: 60\nImplicits: 0\n24% increased Armour",
+     "mods": [
+      {
+       "id": "IncreasedPhysicalDamageReductionRatingPercent3",
+       "values": [
+        [
+         24
+        ]
+       ],
+       "lines": [
+        "24% increased Armour"
+       ],
+       "roll_fraction": 0.5,
+       "template": [
+        "(21-26)% increased Armour"
+       ]
+      }
+     ]
+    },
+    {
+     "slot": "Belt",
+     "base": "Rawhide Belt",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Rawhide Belt\nRawhide Belt\nQuality: 0\nItem Level: 60\nImplicits: 0\n+164 to Armour",
+     "mods": [
+      {
+       "id": "IncreasedPhysicalDamageReductionRating6",
+       "values": [
+        [
+         164
+        ]
+       ],
+       "lines": [
+        "+164 to Armour"
+       ],
+       "roll_fraction": 0.5,
+       "template": [
+        "+(141-186) to Armour"
+       ]
+      }
+     ]
+    }
+   ],
+   "supports": [],
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 90
+   }
+  },
+  {
+   "name": "amulet_evasion_pct_ring_evasion",
+   "kind": "item_defence",
+   "class": "Ranger",
+   "level": 90,
+   "skill": null,
+   "nodes": [],
+   "items": [
+    {
+     "slot": "Amulet",
+     "base": "Jade Amulet",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Jade Amulet\nJade Amulet\nQuality: 0\nItem Level: 60\nImplicits: 0\n24% increased Evasion Rating",
+     "mods": [
+      {
+       "id": "IncreasedEvasionRatingPercent3",
+       "values": [
+        [
+         24
+        ]
+       ],
+       "lines": [
+        "24% increased Evasion Rating"
+       ],
+       "roll_fraction": 0.5,
+       "template": [
+        "(21-26)% increased Evasion Rating"
+       ]
+      }
+     ]
+    },
+    {
+     "slot": "Ring 1",
+     "base": "Ring",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Ring\nRing\nQuality: 0\nItem Level: 60\nImplicits: 0\n+124 to Evasion Rating",
+     "mods": [
+      {
+       "id": "IncreasedEvasionRating6",
+       "values": [
+        [
+         124
+        ]
+       ],
+       "lines": [
+        "+124 to Evasion Rating"
+       ],
+       "roll_fraction": 0.5,
+       "template": [
+        "+(108-141) to Evasion Rating"
+       ]
+      }
+     ]
+    }
+   ],
+   "supports": [],
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 90
+   }
+  },
+  {
+   "name": "mix_inc_defences_amulet_ring_belt",
+   "kind": "item_defence",
+   "class": "Mercenary",
+   "level": 70,
+   "skill": null,
+   "nodes": [],
+   "items": [
+    {
+     "slot": "Amulet",
+     "base": "Jade Amulet",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Jade Amulet\nJade Amulet\nQuality: 0\nItem Level: 60\nImplicits: 0\n18% increased Armour\n18% increased Evasion Rating",
+     "mods": [
+      {
+       "id": "IncreasedPhysicalDamageReductionRatingPercent2",
+       "values": [
+        [
+         18
+        ]
+       ],
+       "lines": [
+        "18% increased Armour"
+       ],
+       "roll_fraction": 0.5,
+       "template": [
+        "(15-20)% increased Armour"
+       ]
+      },
+      {
+       "id": "IncreasedEvasionRatingPercent2",
+       "values": [
+        [
+         18
+        ]
+       ],
+       "lines": [
+        "18% increased Evasion Rating"
+       ],
+       "roll_fraction": 0.5,
+       "template": [
+        "(15-20)% increased Evasion Rating"
+       ]
+      }
+     ]
+    },
+    {
+     "slot": "Ring 1",
+     "base": "Ring",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Ring\nRing\nQuality: 0\nItem Level: 60\nImplicits: 0\n+45 to Evasion Rating\n+22 to maximum Energy Shield",
+     "mods": [
+      {
+       "id": "IncreasedEvasionRating3",
+       "values": [
+        [
+         45
+        ]
+       ],
+       "lines": [
+        "+45 to Evasion Rating"
+       ],
+       "roll_fraction": 0.5,
+       "template": [
+        "+(39-51) to Evasion Rating"
+       ]
+      },
+      {
+       "id": "IncreasedEnergyShield3",
+       "values": [
+        [
+         22
+        ]
+       ],
+       "lines": [
+        "+22 to maximum Energy Shield"
+       ],
+       "roll_fraction": 0.5,
+       "template": [
+        "+(21-24) to maximum Energy Shield"
+       ]
+      }
+     ]
+    },
+    {
+     "slot": "Belt",
+     "base": "Rawhide Belt",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Rawhide Belt\nRawhide Belt\nQuality: 0\nItem Level: 60\nImplicits: 0\n+60 to Armour\n+70 to maximum Life",
+     "mods": [
+      {
+       "id": "IncreasedPhysicalDamageReductionRating3",
+       "values": [
+        [
+         60
+        ]
+       ],
+       "lines": [
+        "+60 to Armour"
+       ],
+       "roll_fraction": 0.5,
+       "template": [
+        "+(52-68) to Armour"
+       ]
+      },
+      {
+       "id": "IncreasedLife5",
+       "values": [
+        [
+         70
+        ]
+       ],
+       "lines": [
+        "+70 to maximum Life"
+       ],
+       "roll_fraction": 0.5,
+       "template": [
+        "+(60-79) to maximum Life"
+       ]
+      }
+     ]
+    }
+   ],
+   "supports": [],
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 70
+   }
+  },
+  {
+   "name": "res_single_each_under_cap",
+   "kind": "item_res",
+   "class": "Warrior",
+   "level": 50,
+   "skill": null,
+   "nodes": [],
+   "items": [
+    {
+     "slot": "Ring 1",
+     "base": "Ring",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Ring\nRing\nQuality: 0\nItem Level: 60\nImplicits: 0\n+23% to Fire Resistance",
+     "mods": [
+      {
+       "id": "FireResist4",
+       "values": [
+        [
+         23
+        ]
+       ],
+       "lines": [
+        "+23% to Fire Resistance"
+       ],
+       "roll_fraction": 0.5,
+       "template": [
+        "+(21-25)% to Fire Resistance"
+       ]
+      }
+     ]
+    },
+    {
+     "slot": "Ring 2",
+     "base": "Ring",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Ring\nRing\nQuality: 0\nItem Level: 60\nImplicits: 0\n+18% to Cold Resistance",
+     "mods": [
+      {
+       "id": "ColdResist3",
+       "values": [
+        [
+         18
+        ]
+       ],
+       "lines": [
+        "+18% to Cold Resistance"
+       ],
+       "roll_fraction": 0.5,
+       "template": [
+        "+(16-20)% to Cold Resistance"
+       ]
+      }
+     ]
+    },
+    {
+     "slot": "Belt",
+     "base": "Rawhide Belt",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Rawhide Belt\nRawhide Belt\nQuality: 0\nItem Level: 60\nImplicits: 0\n+28% to Lightning Resistance",
+     "mods": [
+      {
+       "id": "LightningResist5",
+       "values": [
+        [
+         28
+        ]
+       ],
+       "lines": [
+        "+28% to Lightning Resistance"
+       ],
+       "roll_fraction": 0.5,
+       "template": [
+        "+(26-30)% to Lightning Resistance"
+       ]
+      }
+     ]
+    }
+   ],
+   "supports": [],
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 50
+   }
+  },
+  {
+   "name": "res_all_ele_amulet_chaos_ring",
+   "kind": "item_res",
+   "class": "Witch",
+   "level": 50,
+   "skill": null,
+   "nodes": [],
+   "items": [
+    {
+     "slot": "Amulet",
+     "base": "Amber Amulet",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Amber Amulet\nAmber Amulet\nQuality: 0\nItem Level: 60\nImplicits: 0\n+13% to all Elemental Resistances",
+     "mods": [
+      {
+       "id": "AllResistances4",
+       "values": [
+        [
+         13
+        ]
+       ],
+       "lines": [
+        "+13% to all Elemental Resistances"
+       ],
+       "roll_fraction": 0.5,
+       "template": [
+        "+(12-14)% to all Elemental Resistances"
+       ]
+      }
+     ]
+    },
+    {
+     "slot": "Ring 1",
+     "base": "Ring",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Ring\nRing\nQuality: 0\nItem Level: 60\nImplicits: 0\n+18% to Chaos Resistance",
+     "mods": [
+      {
+       "id": "ChaosResist4",
+       "values": [
+        [
+         18
+        ]
+       ],
+       "lines": [
+        "+18% to Chaos Resistance"
+       ],
+       "roll_fraction": 0.5,
+       "template": [
+        "+(16-19)% to Chaos Resistance"
+       ]
+      }
+     ]
+    }
+   ],
+   "supports": [],
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 50
+   }
+  },
+  {
+   "name": "res_high_under_cap",
+   "kind": "item_res",
+   "class": "Warrior",
+   "level": 90,
+   "skill": null,
+   "nodes": [],
+   "items": [
+    {
+     "slot": "Ring 1",
+     "base": "Ring",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Ring\nRing\nQuality: 0\nItem Level: 60\nImplicits: 0\n+45% to Fire Resistance\n+45% to Cold Resistance",
+     "mods": [
+      {
+       "id": "FireResist8",
+       "values": [
+        [
+         45
+        ]
+       ],
+       "lines": [
+        "+45% to Fire Resistance"
+       ],
+       "roll_fraction": 1.0,
+       "template": [
+        "+(41-45)% to Fire Resistance"
+       ]
+      },
+      {
+       "id": "ColdResist8",
+       "values": [
+        [
+         45
+        ]
+       ],
+       "lines": [
+        "+45% to Cold Resistance"
+       ],
+       "roll_fraction": 1.0,
+       "template": [
+        "+(41-45)% to Cold Resistance"
+       ]
+      }
+     ]
+    },
+    {
+     "slot": "Ring 2",
+     "base": "Ring",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Ring\nRing\nQuality: 0\nItem Level: 60\nImplicits: 0\n+40% to Lightning Resistance",
+     "mods": [
+      {
+       "id": "LightningResist7",
+       "values": [
+        [
+         40
+        ]
+       ],
+       "lines": [
+        "+40% to Lightning Resistance"
+       ],
+       "roll_fraction": 1.0,
+       "template": [
+        "+(36-40)% to Lightning Resistance"
+       ]
+      }
+     ]
+    },
+    {
+     "slot": "Belt",
+     "base": "Rawhide Belt",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Rawhide Belt\nRawhide Belt\nQuality: 0\nItem Level: 60\nImplicits: 0\n+30% to Fire Resistance\n+36% to Cold Resistance\n+43% to Lightning Resistance",
+     "mods": [
+      {
+       "id": "FireResist5",
+       "values": [
+        [
+         30
+        ]
+       ],
+       "lines": [
+        "+30% to Fire Resistance"
+       ],
+       "roll_fraction": 1.0,
+       "template": [
+        "+(26-30)% to Fire Resistance"
+       ]
+      },
+      {
+       "id": "ColdResist7",
+       "values": [
+        [
+         36
+        ]
+       ],
+       "lines": [
+        "+36% to Cold Resistance"
+       ],
+       "roll_fraction": 0.0,
+       "template": [
+        "+(36-40)% to Cold Resistance"
+       ]
+      },
+      {
+       "id": "LightningResist8",
+       "values": [
+        [
+         43
+        ]
+       ],
+       "lines": [
+        "+43% to Lightning Resistance"
+       ],
+       "roll_fraction": 0.5,
+       "template": [
+        "+(41-45)% to Lightning Resistance"
+       ]
+      }
+     ]
+    }
+   ],
+   "supports": [],
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 90
+   }
+  },
+  {
+   "name": "res_chaos_over_cap",
+   "kind": "item_res",
+   "class": "Ranger",
+   "level": 90,
+   "skill": null,
+   "nodes": [],
+   "items": [
+    {
+     "slot": "Ring 1",
+     "base": "Ring",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Ring\nRing\nQuality: 0\nItem Level: 60\nImplicits: 0\n+27% to Chaos Resistance",
+     "mods": [
+      {
+       "id": "ChaosResist6",
+       "values": [
+        [
+         27
+        ]
+       ],
+       "lines": [
+        "+27% to Chaos Resistance"
+       ],
+       "roll_fraction": 1.0,
+       "template": [
+        "+(24-27)% to Chaos Resistance"
+       ]
+      }
+     ]
+    },
+    {
+     "slot": "Amulet",
+     "base": "Jade Amulet",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Jade Amulet\nJade Amulet\nQuality: 0\nItem Level: 60\nImplicits: 0\n+27% to Chaos Resistance",
+     "mods": [
+      {
+       "id": "ChaosResist6",
+       "values": [
+        [
+         27
+        ]
+       ],
+       "lines": [
+        "+27% to Chaos Resistance"
+       ],
+       "roll_fraction": 1.0,
+       "template": [
+        "+(24-27)% to Chaos Resistance"
+       ]
+      }
+     ]
+    },
+    {
+     "slot": "Belt",
+     "base": "Rawhide Belt",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Rawhide Belt\nRawhide Belt\nQuality: 0\nItem Level: 60\nImplicits: 0\n+23% to Chaos Resistance\n+16% to all Elemental Resistances",
+     "mods": [
+      {
+       "id": "ChaosResist5",
+       "values": [
+        [
+         23
+        ]
+       ],
+       "lines": [
+        "+23% to Chaos Resistance"
+       ],
+       "roll_fraction": 1.0,
+       "template": [
+        "+(20-23)% to Chaos Resistance"
+       ]
+      },
+      {
+       "id": "AllResistances5",
+       "values": [
+        [
+         16
+        ]
+       ],
+       "lines": [
+        "+16% to all Elemental Resistances"
+       ],
+       "roll_fraction": 1.0,
+       "template": [
+        "+(15-16)% to all Elemental Resistances"
+       ]
+      }
+     ]
+    }
+   ],
+   "supports": [],
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 90
+   }
+  },
+  {
+   "name": "res_hybrid_soul",
+   "kind": "item_res",
+   "class": "Sorceress",
+   "level": 70,
+   "skill": null,
+   "nodes": [],
+   "items": [
+    {
+     "slot": "Amulet",
+     "base": "Lapis Amulet",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Lapis Amulet\nLapis Amulet\nQuality: 0\nItem Level: 60\nImplicits: 0\n+17% to Fire and Chaos Resistances",
+     "mods": [
+      {
+       "id": "SoulInfluenceFireAndChaosResistance",
+       "values": [
+        [
+         17
+        ]
+       ],
+       "lines": [
+        "+17% to Fire and Chaos Resistances"
+       ],
+       "roll_fraction": 0.5,
+       "template": [
+        "+(3-31)% to Fire and Chaos Resistances"
+       ]
+      }
+     ]
+    },
+    {
+     "slot": "Ring 1",
+     "base": "Ring",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Ring\nRing\nQuality: 0\nItem Level: 60\nImplicits: 0\n+17% to Cold and Chaos Resistances",
+     "mods": [
+      {
+       "id": "SoulInfluenceColdAndChaosResistance",
+       "values": [
+        [
+         17
+        ]
+       ],
+       "lines": [
+        "+17% to Cold and Chaos Resistances"
+       ],
+       "roll_fraction": 0.5,
+       "template": [
+        "+(3-31)% to Cold and Chaos Resistances"
+       ]
+      }
+     ]
+    },
+    {
+     "slot": "Ring 2",
+     "base": "Ring",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Ring\nRing\nQuality: 0\nItem Level: 60\nImplicits: 0\n+31% to Lightning and Chaos Resistances",
+     "mods": [
+      {
+       "id": "SoulInfluenceLightningAndChaosResistance",
+       "values": [
+        [
+         31
+        ]
+       ],
+       "lines": [
+        "+31% to Lightning and Chaos Resistances"
+       ],
+       "roll_fraction": 1.0,
+       "template": [
+        "+(3-31)% to Lightning and Chaos Resistances"
+       ]
+      }
+     ]
+    }
+   ],
+   "supports": [],
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 70
+   }
+  },
+  {
+   "name": "res_exact_cap_and_over_cap",
+   "kind": "item_res",
+   "class": "Warrior",
+   "level": 90,
+   "skill": null,
+   "nodes": [],
+   "items": [
+    {
+     "slot": "Ring 1",
+     "base": "Ring",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Ring\nRing\nQuality: 0\nItem Level: 60\nImplicits: 0\n+45% to Fire Resistance\n+45% to Cold Resistance",
+     "mods": [
+      {
+       "id": "FireResist8",
+       "values": [
+        [
+         45
+        ]
+       ],
+       "lines": [
+        "+45% to Fire Resistance"
+       ],
+       "roll_fraction": 1.0,
+       "template": [
+        "+(41-45)% to Fire Resistance"
+       ]
+      },
+      {
+       "id": "ColdResist8",
+       "values": [
+        [
+         45
+        ]
+       ],
+       "lines": [
+        "+45% to Cold Resistance"
+       ],
+       "roll_fraction": 1.0,
+       "template": [
+        "+(41-45)% to Cold Resistance"
+       ]
+      }
+     ]
+    },
+    {
+     "slot": "Ring 2",
+     "base": "Ring",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Ring\nRing\nQuality: 0\nItem Level: 60\nImplicits: 0\n+45% to Fire Resistance\n+45% to Cold Resistance",
+     "mods": [
+      {
+       "id": "FireResist8",
+       "values": [
+        [
+         45
+        ]
+       ],
+       "lines": [
+        "+45% to Fire Resistance"
+       ],
+       "roll_fraction": 1.0,
+       "template": [
+        "+(41-45)% to Fire Resistance"
+       ]
+      },
+      {
+       "id": "ColdResist8",
+       "values": [
+        [
+         45
+        ]
+       ],
+       "lines": [
+        "+45% to Cold Resistance"
+       ],
+       "roll_fraction": 1.0,
+       "template": [
+        "+(41-45)% to Cold Resistance"
+       ]
+      }
+     ]
+    },
+    {
+     "slot": "Belt",
+     "base": "Rawhide Belt",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Rawhide Belt\nRawhide Belt\nQuality: 0\nItem Level: 60\nImplicits: 0\n+21% to Fire Resistance\n+25% to Cold Resistance\n+45% to Lightning Resistance",
+     "mods": [
+      {
+       "id": "FireResist4",
+       "values": [
+        [
+         21
+        ]
+       ],
+       "lines": [
+        "+21% to Fire Resistance"
+       ],
+       "roll_fraction": 0.0,
+       "template": [
+        "+(21-25)% to Fire Resistance"
+       ]
+      },
+      {
+       "id": "ColdResist4",
+       "values": [
+        [
+         25
+        ]
+       ],
+       "lines": [
+        "+25% to Cold Resistance"
+       ],
+       "roll_fraction": 1.0,
+       "template": [
+        "+(21-25)% to Cold Resistance"
+       ]
+      },
+      {
+       "id": "LightningResist8",
+       "values": [
+        [
+         45
+        ]
+       ],
+       "lines": [
+        "+45% to Lightning Resistance"
+       ],
+       "roll_fraction": 1.0,
+       "template": [
+        "+(41-45)% to Lightning Resistance"
+       ]
+      }
+     ]
+    },
+    {
+     "slot": "Amulet",
+     "base": "Jade Amulet",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Jade Amulet\nJade Amulet\nQuality: 0\nItem Level: 60\nImplicits: 0\n+14% to all Elemental Resistances",
+     "mods": [
+      {
+       "id": "AllResistances4",
+       "values": [
+        [
+         14
+        ]
+       ],
+       "lines": [
+        "+14% to all Elemental Resistances"
+       ],
+       "roll_fraction": 1.0,
+       "template": [
+        "+(12-14)% to all Elemental Resistances"
+       ]
+      }
+     ]
+    }
+   ],
+   "supports": [],
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 90
+   }
+  },
+  {
+   "name": "res_cap_with_max_res_shield",
+   "kind": "item_maxres",
+   "class": "Warrior",
+   "level": 90,
+   "skill": null,
+   "nodes": [],
+   "items": [
+    {
+     "slot": "Ring 1",
+     "base": "Ring",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Ring\nRing\nQuality: 0\nItem Level: 60\nImplicits: 0\n+45% to Fire Resistance\n+45% to Cold Resistance",
+     "mods": [
+      {
+       "id": "FireResist8",
+       "values": [
+        [
+         45
+        ]
+       ],
+       "lines": [
+        "+45% to Fire Resistance"
+       ],
+       "roll_fraction": 1.0,
+       "template": [
+        "+(41-45)% to Fire Resistance"
+       ]
+      },
+      {
+       "id": "ColdResist8",
+       "values": [
+        [
+         45
+        ]
+       ],
+       "lines": [
+        "+45% to Cold Resistance"
+       ],
+       "roll_fraction": 1.0,
+       "template": [
+        "+(41-45)% to Cold Resistance"
+       ]
+      }
+     ]
+    },
+    {
+     "slot": "Ring 2",
+     "base": "Ring",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Ring\nRing\nQuality: 0\nItem Level: 60\nImplicits: 0\n+45% to Fire Resistance\n+45% to Cold Resistance",
+     "mods": [
+      {
+       "id": "FireResist8",
+       "values": [
+        [
+         45
+        ]
+       ],
+       "lines": [
+        "+45% to Fire Resistance"
+       ],
+       "roll_fraction": 1.0,
+       "template": [
+        "+(41-45)% to Fire Resistance"
+       ]
+      },
+      {
+       "id": "ColdResist8",
+       "values": [
+        [
+         45
+        ]
+       ],
+       "lines": [
+        "+45% to Cold Resistance"
+       ],
+       "roll_fraction": 1.0,
+       "template": [
+        "+(41-45)% to Cold Resistance"
+       ]
+      }
+     ]
+    },
+    {
+     "slot": "Belt",
+     "base": "Rawhide Belt",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Rawhide Belt\nRawhide Belt\nQuality: 0\nItem Level: 60\nImplicits: 0\n+21% to Fire Resistance\n+25% to Cold Resistance\n+45% to Lightning Resistance",
+     "mods": [
+      {
+       "id": "FireResist4",
+       "values": [
+        [
+         21
+        ]
+       ],
+       "lines": [
+        "+21% to Fire Resistance"
+       ],
+       "roll_fraction": 0.0,
+       "template": [
+        "+(21-25)% to Fire Resistance"
+       ]
+      },
+      {
+       "id": "ColdResist4",
+       "values": [
+        [
+         25
+        ]
+       ],
+       "lines": [
+        "+25% to Cold Resistance"
+       ],
+       "roll_fraction": 1.0,
+       "template": [
+        "+(21-25)% to Cold Resistance"
+       ]
+      },
+      {
+       "id": "LightningResist8",
+       "values": [
+        [
+         45
+        ]
+       ],
+       "lines": [
+        "+45% to Lightning Resistance"
+       ],
+       "roll_fraction": 1.0,
+       "template": [
+        "+(41-45)% to Lightning Resistance"
+       ]
+      }
+     ]
+    },
+    {
+     "slot": "Amulet",
+     "base": "Jade Amulet",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Jade Amulet\nJade Amulet\nQuality: 0\nItem Level: 60\nImplicits: 0\n+14% to all Elemental Resistances",
+     "mods": [
+      {
+       "id": "AllResistances4",
+       "values": [
+        [
+         14
+        ]
+       ],
+       "lines": [
+        "+14% to all Elemental Resistances"
+       ],
+       "roll_fraction": 1.0,
+       "template": [
+        "+(12-14)% to all Elemental Resistances"
+       ]
+      }
+     ]
+    },
+    {
+     "slot": "Weapon 2",
+     "base": "Golden Shield",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Golden Shield\nGolden Shield\nQuality: 0\nItem Level: 60\nImplicits: 0\n+3% to Maximum Fire Resistance\n+1% to Maximum Cold Resistance",
+     "mods": [
+      {
+       "id": "MaximumFireResist3",
+       "values": [
+        [
+         3.0
+        ]
+       ],
+       "lines": [
+        "+3% to Maximum Fire Resistance"
+       ],
+       "roll_fraction": 0.5,
+       "template": [
+        "+3% to Maximum Fire Resistance"
+       ]
+      },
+      {
+       "id": "MaximumColdResist1",
+       "values": [
+        [
+         1.0
+        ]
+       ],
+       "lines": [
+        "+1% to Maximum Cold Resistance"
+       ],
+       "roll_fraction": 0.5,
+       "template": [
+        "+1% to Maximum Cold Resistance"
+       ]
+      }
+     ]
+    }
+   ],
+   "supports": [],
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 90
+   }
+  },
+  {
+   "name": "max_res_shield_single",
+   "kind": "item_maxres",
+   "class": "Warrior",
+   "level": 90,
+   "skill": null,
+   "nodes": [],
+   "items": [
+    {
+     "slot": "Weapon 2",
+     "base": "Golden Shield",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Golden Shield\nGolden Shield\nQuality: 0\nItem Level: 60\nImplicits: 0\n+3% to Maximum Fire Resistance\n+2% to Maximum Cold Resistance\n+1% to Maximum Lightning Resistance\n+3% to Maximum Chaos Resistance",
+     "mods": [
+      {
+       "id": "MaximumFireResist3",
+       "values": [
+        [
+         3.0
+        ]
+       ],
+       "lines": [
+        "+3% to Maximum Fire Resistance"
+       ],
+       "roll_fraction": 0.5,
+       "template": [
+        "+3% to Maximum Fire Resistance"
+       ]
+      },
+      {
+       "id": "MaximumColdResist2",
+       "values": [
+        [
+         2.0
+        ]
+       ],
+       "lines": [
+        "+2% to Maximum Cold Resistance"
+       ],
+       "roll_fraction": 0.5,
+       "template": [
+        "+2% to Maximum Cold Resistance"
+       ]
+      },
+      {
+       "id": "MaximumLightningResist1",
+       "values": [
+        [
+         1.0
+        ]
+       ],
+       "lines": [
+        "+1% to Maximum Lightning Resistance"
+       ],
+       "roll_fraction": 0.5,
+       "template": [
+        "+1% to Maximum Lightning Resistance"
+       ]
+      },
+      {
+       "id": "MaximumChaosResist3",
+       "values": [
+        [
+         3.0
+        ]
+       ],
+       "lines": [
+        "+3% to Maximum Chaos Resistance"
+       ],
+       "roll_fraction": 0.5,
+       "template": [
+        "+3% to Maximum Chaos Resistance"
+       ]
+      }
+     ]
+    },
+    {
+     "slot": "Ring 1",
+     "base": "Ring",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Ring\nRing\nQuality: 0\nItem Level: 60\nImplicits: 0\n+45% to Fire Resistance\n+45% to Cold Resistance",
+     "mods": [
+      {
+       "id": "FireResist8",
+       "values": [
+        [
+         45
+        ]
+       ],
+       "lines": [
+        "+45% to Fire Resistance"
+       ],
+       "roll_fraction": 1.0,
+       "template": [
+        "+(41-45)% to Fire Resistance"
+       ]
+      },
+      {
+       "id": "ColdResist8",
+       "values": [
+        [
+         45
+        ]
+       ],
+       "lines": [
+        "+45% to Cold Resistance"
+       ],
+       "roll_fraction": 1.0,
+       "template": [
+        "+(41-45)% to Cold Resistance"
+       ]
+      }
+     ]
+    },
+    {
+     "slot": "Ring 2",
+     "base": "Ring",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Ring\nRing\nQuality: 0\nItem Level: 60\nImplicits: 0\n+43% to Lightning Resistance\n+26% to Chaos Resistance",
+     "mods": [
+      {
+       "id": "LightningResist8",
+       "values": [
+        [
+         43
+        ]
+       ],
+       "lines": [
+        "+43% to Lightning Resistance"
+       ],
+       "roll_fraction": 0.5,
+       "template": [
+        "+(41-45)% to Lightning Resistance"
+       ]
+      },
+      {
+       "id": "ChaosResist6",
+       "values": [
+        [
+         26
+        ]
+       ],
+       "lines": [
+        "+26% to Chaos Resistance"
+       ],
+       "roll_fraction": 0.5,
+       "template": [
+        "+(24-27)% to Chaos Resistance"
+       ]
+      }
+     ]
+    }
+   ],
+   "supports": [],
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 90
+   }
+  },
+  {
+   "name": "max_res_shield_all_ele",
+   "kind": "item_maxres",
+   "class": "Witch",
+   "level": 90,
+   "skill": null,
+   "nodes": [],
+   "items": [
+    {
+     "slot": "Weapon 2",
+     "base": "Golden Shield",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Golden Shield\nGolden Shield\nQuality: 0\nItem Level: 60\nImplicits: 0\n+2% to all Maximum Elemental Resistances\n+7% to all Elemental Resistances",
+     "mods": [
+      {
+       "id": "MaximumElementalResistance2",
+       "values": [
+        [
+         2.0
+        ]
+       ],
+       "lines": [
+        "+2% to all Maximum Elemental Resistances"
+       ],
+       "roll_fraction": 0.5,
+       "template": [
+        "+2% to all Maximum Elemental Resistances"
+       ]
+      },
+      {
+       "id": "AllResistances2",
+       "values": [
+        [
+         7
+        ]
+       ],
+       "lines": [
+        "+7% to all Elemental Resistances"
+       ],
+       "roll_fraction": 0.5,
+       "template": [
+        "+(6-8)% to all Elemental Resistances"
+       ]
+      }
+     ]
+    },
+    {
+     "slot": "Amulet",
+     "base": "Lapis Amulet",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Lapis Amulet\nLapis Amulet\nQuality: 0\nItem Level: 60\nImplicits: 0\n+18% to all Elemental Resistances",
+     "mods": [
+      {
+       "id": "AllResistances6",
+       "values": [
+        [
+         18
+        ]
+       ],
+       "lines": [
+        "+18% to all Elemental Resistances"
+       ],
+       "roll_fraction": 1.0,
+       "template": [
+        "+(17-18)% to all Elemental Resistances"
+       ]
+      }
+     ]
+    },
+    {
+     "slot": "Ring 1",
+     "base": "Ring",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Ring\nRing\nQuality: 0\nItem Level: 60\nImplicits: 0\n+45% to Fire Resistance",
+     "mods": [
+      {
+       "id": "FireResist8",
+       "values": [
+        [
+         45
+        ]
+       ],
+       "lines": [
+        "+45% to Fire Resistance"
+       ],
+       "roll_fraction": 1.0,
+       "template": [
+        "+(41-45)% to Fire Resistance"
+       ]
+      }
+     ]
+    }
+   ],
+   "supports": [],
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 90
+   }
+  },
+  {
+   "name": "max_res_shield_under_cap",
+   "kind": "item_maxres",
+   "class": "Ranger",
+   "level": 50,
+   "skill": null,
+   "nodes": [],
+   "items": [
+    {
+     "slot": "Weapon 2",
+     "base": "Golden Shield",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Golden Shield\nGolden Shield\nQuality: 0\nItem Level: 60\nImplicits: 0\n+1% to all Maximum Elemental Resistances\n+2% to Maximum Chaos Resistance\n+13% to Fire Resistance",
+     "mods": [
+      {
+       "id": "MaximumElementalResistance1",
+       "values": [
+        [
+         1.0
+        ]
+       ],
+       "lines": [
+        "+1% to all Maximum Elemental Resistances"
+       ],
+       "roll_fraction": 0.5,
+       "template": [
+        "+1% to all Maximum Elemental Resistances"
+       ]
+      },
+      {
+       "id": "MaximumChaosResist2_",
+       "values": [
+        [
+         2.0
+        ]
+       ],
+       "lines": [
+        "+2% to Maximum Chaos Resistance"
+       ],
+       "roll_fraction": 0.5,
+       "template": [
+        "+2% to Maximum Chaos Resistance"
+       ]
+      },
+      {
+       "id": "FireResist2",
+       "values": [
+        [
+         13
+        ]
+       ],
+       "lines": [
+        "+13% to Fire Resistance"
+       ],
+       "roll_fraction": 0.5,
+       "template": [
+        "+(11-15)% to Fire Resistance"
+       ]
+      }
+     ]
+    }
+   ],
+   "supports": [],
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 50
+   }
+  },
+  {
+   "name": "nodes_life",
+   "kind": "node",
+   "class": "Warrior",
+   "level": 1,
+   "skill": null,
+   "nodes": [
+    7793,
+    13311,
+    48343,
+    17386
+   ],
+   "items": [],
+   "supports": [],
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 1
+   }
+  },
+  {
+   "name": "nodes_mana",
+   "kind": "node",
+   "class": "Sorceress",
+   "level": 50,
+   "skill": null,
+   "nodes": [
+    20772,
+    9654,
+    57906
+   ],
+   "items": [],
+   "supports": [],
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 50
+   }
+  },
+  {
+   "name": "nodes_es",
+   "kind": "node",
+   "class": "Witch",
+   "level": 50,
+   "skill": null,
+   "nodes": [
+    44871,
+    62624,
+    18970,
+    13855
+   ],
+   "items": [],
+   "supports": [],
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 50
+   }
+  },
+  {
+   "name": "nodes_armour_evasion",
+   "kind": "node",
+   "class": "Warrior",
+   "level": 50,
+   "skill": null,
+   "nodes": [
+    29323,
+    1913,
+    6109,
+    13828,
+    38057,
+    59779
+   ],
+   "items": [],
+   "supports": [],
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 50
+   }
+  },
+  {
+   "name": "nodes_global_defences",
+   "kind": "node",
+   "class": "Mercenary",
+   "level": 70,
+   "skill": null,
+   "nodes": [
+    33824,
+    10830,
+    1276
+   ],
+   "items": [],
+   "supports": [],
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 70
+   }
+  },
+  {
+   "name": "nodes_resistances",
+   "kind": "node",
+   "class": "Ranger",
+   "level": 50,
+   "skill": null,
+   "nodes": [
+    14960,
+    35404,
+    36540,
+    9663,
+    61722
+   ],
+   "items": [],
+   "supports": [],
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 50
+   }
+  },
+  {
+   "name": "nodes_max_res",
+   "kind": "node",
+   "class": "Sorceress",
+   "level": 90,
+   "skill": null,
+   "nodes": [
+    9928,
+    44745,
+    49308,
+    49123
+   ],
+   "items": [],
+   "supports": [],
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 90
+   }
+  },
+  {
+   "name": "nodes_hybrid_res_defence",
+   "kind": "node",
+   "class": "Ranger",
+   "level": 90,
+   "skill": null,
+   "nodes": [
+    35743,
+    62237,
+    14394,
+    50124
+   ],
+   "items": [],
+   "supports": [],
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 90
+   }
+  },
+  {
+   "name": "nodes_negative_all_res",
+   "kind": "node",
+   "class": "Warrior",
+   "level": 50,
+   "skill": null,
+   "nodes": [
+    17058
+   ],
+   "items": [],
+   "supports": [],
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 50
+   }
+  },
+  {
+   "name": "nodes_attributes",
+   "kind": "node",
+   "class": "Monk",
+   "level": 50,
+   "skill": null,
+   "nodes": [
+    20437,
+    34202,
+    8349,
+    19338,
+    16871
+   ],
+   "items": [],
+   "supports": [],
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 50
+   }
+  },
+  {
+   "name": "mix_life_nodes_items",
+   "kind": "node_item",
+   "class": "Warrior",
+   "level": 90,
+   "skill": null,
+   "nodes": [
+    7793,
+    48343,
+    17386
+   ],
+   "items": [
+    {
+     "slot": "Amulet",
+     "base": "Jade Amulet",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Jade Amulet\nJade Amulet\nQuality: 0\nItem Level: 60\nImplicits: 0\n8% increased maximum Life",
+     "mods": [
+      {
+       "id": "MaximumLifeIncrease3",
+       "values": [
+        [
+         8
+        ]
+       ],
+       "lines": [
+        "8% increased maximum Life"
+       ],
+       "roll_fraction": 0.5,
+       "template": [
+        "(7-8)% increased maximum Life"
+       ]
+      }
+     ]
+    },
+    {
+     "slot": "Belt",
+     "base": "Rawhide Belt",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Rawhide Belt\nRawhide Belt\nQuality: 0\nItem Level: 60\nImplicits: 0\n+170 to maximum Life",
+     "mods": [
+      {
+       "id": "IncreasedLife10",
+       "values": [
+        [
+         170
+        ]
+       ],
+       "lines": [
+        "+170 to maximum Life"
+       ],
+       "roll_fraction": 0.5,
+       "template": [
+        "+(160-179) to maximum Life"
+       ]
+      }
+     ]
+    }
+   ],
+   "supports": [],
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 90
+   }
+  },
+  {
+   "name": "mix_es_nodes_items",
+   "kind": "node_item",
+   "class": "Witch",
+   "level": 90,
+   "skill": null,
+   "nodes": [
+    33824,
+    44871,
+    62624
+   ],
+   "items": [
+    {
+     "slot": "Amulet",
+     "base": "Lapis Amulet",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Lapis Amulet\nLapis Amulet\nQuality: 0\nItem Level: 60\nImplicits: 0\n30% increased maximum Energy Shield",
+     "mods": [
+      {
+       "id": "IncreasedEnergyShieldPercent4",
+       "values": [
+        [
+         30
+        ]
+       ],
+       "lines": [
+        "30% increased maximum Energy Shield"
+       ],
+       "roll_fraction": 0.5,
+       "template": [
+        "(27-32)% increased maximum Energy Shield"
+       ]
+      }
+     ]
+    },
+    {
+     "slot": "Ring 1",
+     "base": "Ring",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Ring\nRing\nQuality: 0\nItem Level: 60\nImplicits: 0\n+38 to maximum Energy Shield",
+     "mods": [
+      {
+       "id": "IncreasedEnergyShield5",
+       "values": [
+        [
+         38
+        ]
+       ],
+       "lines": [
+        "+38 to maximum Energy Shield"
+       ],
+       "roll_fraction": 0.5,
+       "template": [
+        "+(34-41) to maximum Energy Shield"
+       ]
+      }
+     ]
+    },
+    {
+     "slot": "Belt",
+     "base": "Rawhide Belt",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Rawhide Belt\nRawhide Belt\nQuality: 0\nItem Level: 60\nImplicits: 0\n+34 to maximum Life",
+     "mods": [
+      {
+       "id": "IncreasedLife3",
+       "values": [
+        [
+         34
+        ]
+       ],
+       "lines": [
+        "+34 to maximum Life"
+       ],
+       "roll_fraction": 0.5,
+       "template": [
+        "+(30-39) to maximum Life"
+       ]
+      }
+     ]
+    }
+   ],
+   "supports": [],
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 90
+   }
+  },
+  {
+   "name": "mix_res_nodes_items",
+   "kind": "node_item",
+   "class": "Ranger",
+   "level": 90,
+   "skill": null,
+   "nodes": [
+    14960,
+    36540,
+    61722,
+    9928
+   ],
+   "items": [
+    {
+     "slot": "Amulet",
+     "base": "Jade Amulet",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Jade Amulet\nJade Amulet\nQuality: 0\nItem Level: 60\nImplicits: 0\n+13% to all Elemental Resistances",
+     "mods": [
+      {
+       "id": "AllResistances4",
+       "values": [
+        [
+         13
+        ]
+       ],
+       "lines": [
+        "+13% to all Elemental Resistances"
+       ],
+       "roll_fraction": 0.5,
+       "template": [
+        "+(12-14)% to all Elemental Resistances"
+       ]
+      }
+     ]
+    },
+    {
+     "slot": "Ring 1",
+     "base": "Ring",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Ring\nRing\nQuality: 0\nItem Level: 60\nImplicits: 0\n+33% to Fire Resistance\n+14% to Chaos Resistance",
+     "mods": [
+      {
+       "id": "FireResist6",
+       "values": [
+        [
+         33
+        ]
+       ],
+       "lines": [
+        "+33% to Fire Resistance"
+       ],
+       "roll_fraction": 0.5,
+       "template": [
+        "+(31-35)% to Fire Resistance"
+       ]
+      },
+      {
+       "id": "ChaosResist3",
+       "values": [
+        [
+         14
+        ]
+       ],
+       "lines": [
+        "+14% to Chaos Resistance"
+       ],
+       "roll_fraction": 0.5,
+       "template": [
+        "+(12-15)% to Chaos Resistance"
+       ]
+      }
+     ]
+    },
+    {
+     "slot": "Weapon 2",
+     "base": "Golden Shield",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Golden Shield\nGolden Shield\nQuality: 0\nItem Level: 60\nImplicits: 0\n+2% to all Maximum Elemental Resistances",
+     "mods": [
+      {
+       "id": "MaximumElementalResistance2",
+       "values": [
+        [
+         2.0
+        ]
+       ],
+       "lines": [
+        "+2% to all Maximum Elemental Resistances"
+       ],
+       "roll_fraction": 0.5,
+       "template": [
+        "+2% to all Maximum Elemental Resistances"
+       ]
+      }
+     ]
+    }
+   ],
+   "supports": [],
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 90
+   }
+  },
+  {
+   "name": "mix_negative_res_items",
+   "kind": "node_item",
+   "class": "Sorceress",
+   "level": 50,
+   "skill": null,
+   "nodes": [
+    17058
+   ],
+   "items": [
+    {
+     "slot": "Amulet",
+     "base": "Lapis Amulet",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Lapis Amulet\nLapis Amulet\nQuality: 0\nItem Level: 60\nImplicits: 0\n+10% to all Elemental Resistances",
+     "mods": [
+      {
+       "id": "AllResistances3",
+       "values": [
+        [
+         10
+        ]
+       ],
+       "lines": [
+        "+10% to all Elemental Resistances"
+       ],
+       "roll_fraction": 0.5,
+       "template": [
+        "+(9-11)% to all Elemental Resistances"
+       ]
+      }
+     ]
+    },
+    {
+     "slot": "Ring 1",
+     "base": "Ring",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Ring\nRing\nQuality: 0\nItem Level: 60\nImplicits: 0\n+18% to Fire Resistance",
+     "mods": [
+      {
+       "id": "FireResist3",
+       "values": [
+        [
+         18
+        ]
+       ],
+       "lines": [
+        "+18% to Fire Resistance"
+       ],
+       "roll_fraction": 0.5,
+       "template": [
+        "+(16-20)% to Fire Resistance"
+       ]
+      }
+     ]
+    }
+   ],
+   "supports": [],
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 50
+   }
+  },
+  {
+   "name": "mix_armour_evasion_nodes_items",
+   "kind": "node_item",
+   "class": "Mercenary",
+   "level": 90,
+   "skill": null,
+   "nodes": [
+    29323,
+    6109,
+    38057,
+    33824
+   ],
+   "items": [
+    {
+     "slot": "Amulet",
+     "base": "Jade Amulet",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Jade Amulet\nJade Amulet\nQuality: 0\nItem Level: 60\nImplicits: 0\n24% increased Armour\n24% increased Evasion Rating",
+     "mods": [
+      {
+       "id": "IncreasedPhysicalDamageReductionRatingPercent3",
+       "values": [
+        [
+         24
+        ]
+       ],
+       "lines": [
+        "24% increased Armour"
+       ],
+       "roll_fraction": 0.5,
+       "template": [
+        "(21-26)% increased Armour"
+       ]
+      },
+      {
+       "id": "IncreasedEvasionRatingPercent3",
+       "values": [
+        [
+         24
+        ]
+       ],
+       "lines": [
+        "24% increased Evasion Rating"
+       ],
+       "roll_fraction": 0.5,
+       "template": [
+        "(21-26)% increased Evasion Rating"
+       ]
+      }
+     ]
+    },
+    {
+     "slot": "Ring 1",
+     "base": "Ring",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Ring\nRing\nQuality: 0\nItem Level: 60\nImplicits: 0\n+94 to Evasion Rating",
+     "mods": [
+      {
+       "id": "IncreasedEvasionRating5",
+       "values": [
+        [
+         94
+        ]
+       ],
+       "lines": [
+        "+94 to Evasion Rating"
+       ],
+       "roll_fraction": 0.5,
+       "template": [
+        "+(80-107) to Evasion Rating"
+       ]
+      }
+     ]
+    },
+    {
+     "slot": "Belt",
+     "base": "Rawhide Belt",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Rawhide Belt\nRawhide Belt\nQuality: 0\nItem Level: 60\nImplicits: 0\n+124 to Armour",
+     "mods": [
+      {
+       "id": "IncreasedPhysicalDamageReductionRating5",
+       "values": [
+        [
+         124
+        ]
+       ],
+       "lines": [
+        "+124 to Armour"
+       ],
+       "roll_fraction": 0.5,
+       "template": [
+        "+(108-140) to Armour"
+       ]
+      }
+     ]
+    }
+   ],
+   "supports": [],
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 90
+   }
+  },
+  {
+   "name": "mix_kitchen_sink",
+   "kind": "node_item",
+   "class": "Warrior",
+   "level": 90,
+   "skill": null,
+   "nodes": [
+    7793,
+    20772,
+    44871,
+    29323,
+    6109,
+    14960,
+    9663,
+    9928,
+    61722
+   ],
+   "items": [
+    {
+     "slot": "Amulet",
+     "base": "Jade Amulet",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Jade Amulet\nJade Amulet\nQuality: 0\nItem Level: 60\nImplicits: 0\n6% increased maximum Life\n6% increased maximum Mana\n18% increased maximum Energy Shield",
+     "mods": [
+      {
+       "id": "MaximumLifeIncrease2",
+       "values": [
+        [
+         6
+        ]
+       ],
+       "lines": [
+        "6% increased maximum Life"
+       ],
+       "roll_fraction": 0.5,
+       "template": [
+        "(5-6)% increased maximum Life"
+       ]
+      },
+      {
+       "id": "MaximumManaIncrease2",
+       "values": [
+        [
+         6
+        ]
+       ],
+       "lines": [
+        "6% increased maximum Mana"
+       ],
+       "roll_fraction": 0.5,
+       "template": [
+        "(5-6)% increased maximum Mana"
+       ]
+      },
+      {
+       "id": "IncreasedEnergyShieldPercent2",
+       "values": [
+        [
+         18
+        ]
+       ],
+       "lines": [
+        "18% increased maximum Energy Shield"
+       ],
+       "roll_fraction": 0.5,
+       "template": [
+        "(15-20)% increased maximum Energy Shield"
+       ]
+      }
+     ]
+    },
+    {
+     "slot": "Ring 1",
+     "base": "Ring",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Ring\nRing\nQuality: 0\nItem Level: 60\nImplicits: 0\n+44 to maximum Mana\n+28% to Fire Resistance\n+18% to Chaos Resistance",
+     "mods": [
+      {
+       "id": "IncreasedMana4",
+       "values": [
+        [
+         44
+        ]
+       ],
+       "lines": [
+        "+44 to maximum Mana"
+       ],
+       "roll_fraction": 0.5,
+       "template": [
+        "+(35-54) to maximum Mana"
+       ]
+      },
+      {
+       "id": "FireResist5",
+       "values": [
+        [
+         28
+        ]
+       ],
+       "lines": [
+        "+28% to Fire Resistance"
+       ],
+       "roll_fraction": 0.5,
+       "template": [
+        "+(26-30)% to Fire Resistance"
+       ]
+      },
+      {
+       "id": "ChaosResist4",
+       "values": [
+        [
+         18
+        ]
+       ],
+       "lines": [
+        "+18% to Chaos Resistance"
+       ],
+       "roll_fraction": 0.5,
+       "template": [
+        "+(16-19)% to Chaos Resistance"
+       ]
+      }
+     ]
+    },
+    {
+     "slot": "Ring 2",
+     "base": "Ring",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Ring\nRing\nQuality: 0\nItem Level: 60\nImplicits: 0\n+29 to maximum Energy Shield\n+28% to Cold Resistance\n+28% to Lightning Resistance",
+     "mods": [
+      {
+       "id": "IncreasedEnergyShield4",
+       "values": [
+        [
+         29
+        ]
+       ],
+       "lines": [
+        "+29 to maximum Energy Shield"
+       ],
+       "roll_fraction": 0.5,
+       "template": [
+        "+(25-33) to maximum Energy Shield"
+       ]
+      },
+      {
+       "id": "ColdResist5",
+       "values": [
+        [
+         28
+        ]
+       ],
+       "lines": [
+        "+28% to Cold Resistance"
+       ],
+       "roll_fraction": 0.5,
+       "template": [
+        "+(26-30)% to Cold Resistance"
+       ]
+      },
+      {
+       "id": "LightningResist5",
+       "values": [
+        [
+         28
+        ]
+       ],
+       "lines": [
+        "+28% to Lightning Resistance"
+       ],
+       "roll_fraction": 0.5,
+       "template": [
+        "+(26-30)% to Lightning Resistance"
+       ]
+      }
+     ]
+    },
+    {
+     "slot": "Belt",
+     "base": "Rawhide Belt",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Rawhide Belt\nRawhide Belt\nQuality: 0\nItem Level: 60\nImplicits: 0\n+130 to maximum Life\n+88 to Armour",
+     "mods": [
+      {
+       "id": "IncreasedLife8",
+       "values": [
+        [
+         130
+        ]
+       ],
+       "lines": [
+        "+130 to maximum Life"
+       ],
+       "roll_fraction": 0.5,
+       "template": [
+        "+(120-139) to maximum Life"
+       ]
+      },
+      {
+       "id": "IncreasedPhysicalDamageReductionRating4",
+       "values": [
+        [
+         88
+        ]
+       ],
+       "lines": [
+        "+88 to Armour"
+       ],
+       "roll_fraction": 0.5,
+       "template": [
+        "+(69-107) to Armour"
+       ]
+      }
+     ]
+    },
+    {
+     "slot": "Weapon 2",
+     "base": "Golden Shield",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Golden Shield\nGolden Shield\nQuality: 0\nItem Level: 60\nImplicits: 0\n+1% to all Maximum Elemental Resistances\n+1% to Maximum Chaos Resistance",
+     "mods": [
+      {
+       "id": "MaximumElementalResistance1",
+       "values": [
+        [
+         1.0
+        ]
+       ],
+       "lines": [
+        "+1% to all Maximum Elemental Resistances"
+       ],
+       "roll_fraction": 0.5,
+       "template": [
+        "+1% to all Maximum Elemental Resistances"
+       ]
+      },
+      {
+       "id": "MaximumChaosResist1",
+       "values": [
+        [
+         1.0
+        ]
+       ],
+       "lines": [
+        "+1% to Maximum Chaos Resistance"
+       ],
+       "roll_fraction": 0.5,
+       "template": [
+        "+1% to Maximum Chaos Resistance"
+       ]
+      }
+     ]
+    }
+   ],
+   "supports": [],
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 90
+   }
+  },
+  {
+   "name": "local_body_evasion",
+   "kind": "local_armour",
+   "class": "Ranger",
+   "level": 50,
+   "skill": null,
+   "nodes": [],
+   "items": [
+    {
+     "slot": "Body Armour",
+     "base": "Leather Vest",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Leather Vest\nLeather Vest\nQuality: 0\nItem Level: 60\nImplicits: 0\n+56 to Evasion Rating\n49% increased Evasion Rating",
+     "mods": [
+      {
+       "id": "LocalIncreasedEvasionRating3",
+       "values": [
+        [
+         56
+        ]
+       ],
+       "lines": [
+        "+56 to Evasion Rating"
+       ],
+       "roll_fraction": 0.5,
+       "template": [
+        "+(47-66) to Evasion Rating"
+       ]
+      },
+      {
+       "id": "LocalIncreasedEvasionRatingPercent3",
+       "values": [
+        [
+         49
+        ]
+       ],
+       "lines": [
+        "49% increased Evasion Rating"
+       ],
+       "roll_fraction": 0.5,
+       "template": [
+        "(43-55)% increased Evasion Rating"
+       ]
+      }
+     ]
+    }
+   ],
+   "supports": [],
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 50
+   }
+  },
+  {
+   "name": "local_body_armour_es_hybrid",
+   "kind": "local_armour",
+   "class": "Warrior",
+   "level": 50,
+   "skill": null,
+   "nodes": [],
+   "items": [
+    {
+     "slot": "Body Armour",
+     "base": "Pelt Mantle",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Pelt Mantle\nPelt Mantle\nQuality: 0\nItem Level: 60\nImplicits: 0\n+59 to Armour\n+18 to maximum Energy Shield\n49% increased Armour and Energy Shield",
+     "mods": [
+      {
+       "id": "LocalBaseArmourAndEnergyShield3",
+       "values": [
+        [
+         59
+        ],
+        [
+         18
+        ]
+       ],
+       "lines": [
+        "+59 to Armour",
+        "+18 to maximum Energy Shield"
+       ],
+       "roll_fraction": 0.5,
+       "template": [
+        "+(47-71) to Armour",
+        "+(16-21) to maximum Energy Shield"
+       ]
+      },
+      {
+       "id": "LocalIncreasedArmourAndEnergyShield3",
+       "values": [
+        [
+         49
+        ]
+       ],
+       "lines": [
+        "49% increased Armour and Energy Shield"
+       ],
+       "roll_fraction": 0.5,
+       "template": [
+        "(43-55)% increased Armour and Energy Shield"
+       ]
+      }
+     ]
+    }
+   ],
+   "supports": [],
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 50
+   }
+  },
+  {
+   "name": "local_helmet_armour",
+   "kind": "local_armour",
+   "class": "Warrior",
+   "level": 50,
+   "skill": null,
+   "nodes": [],
+   "items": [
+    {
+     "slot": "Helmet",
+     "base": "Soldier Greathelm",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Soldier Greathelm\nSoldier Greathelm\nQuality: 0\nItem Level: 60\nImplicits: 0\n+67 to Armour\n+36 to Armour\n24% increased Armour",
+     "mods": [
+      {
+       "id": "LocalIncreasedPhysicalDamageReductionRating3",
+       "values": [
+        [
+         67
+        ]
+       ],
+       "lines": [
+        "+67 to Armour"
+       ],
+       "roll_fraction": 0.5,
+       "template": [
+        "+(57-77) to Armour"
+       ]
+      },
+      {
+       "id": "LocalIncreasedArmourAndBase3",
+       "values": [
+        [
+         36
+        ],
+        [
+         24
+        ]
+       ],
+       "lines": [
+        "+36 to Armour",
+        "24% increased Armour"
+       ],
+       "roll_fraction": 0.5,
+       "template": [
+        "+(30-41) to Armour",
+        "(21-26)% increased Armour"
+       ]
+      }
+     ]
+    }
+   ],
+   "supports": [],
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 50
+   }
+  },
+  {
+   "name": "local_helmet_es_life",
+   "kind": "local_armour",
+   "class": "Witch",
+   "level": 50,
+   "skill": null,
+   "nodes": [],
+   "items": [
+    {
+     "slot": "Helmet",
+     "base": "Wicker Tiara",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Wicker Tiara\nWicker Tiara\nQuality: 0\nItem Level: 60\nImplicits: 0\n+28 to maximum Energy Shield\n24% increased Energy Shield\n+22 to maximum Life",
+     "mods": [
+      {
+       "id": "LocalIncreasedEnergyShield3",
+       "values": [
+        [
+         28
+        ]
+       ],
+       "lines": [
+        "+28 to maximum Energy Shield"
+       ],
+       "roll_fraction": 0.5,
+       "template": [
+        "+(25-30) to maximum Energy Shield"
+       ]
+      },
+      {
+       "id": "LocalIncreasedEnergyShieldAndLife3",
+       "values": [
+        [
+         24
+        ],
+        [
+         22
+        ]
+       ],
+       "lines": [
+        "24% increased Energy Shield",
+        "+22 to maximum Life"
+       ],
+       "roll_fraction": 0.5,
+       "template": [
+        "(21-26)% increased Energy Shield",
+        "+(20-25) to maximum Life"
+       ]
+      }
+     ]
+    }
+   ],
+   "supports": [],
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 50
+   }
+  },
+  {
+   "name": "local_shield_armour_evasion",
+   "kind": "local_armour",
+   "class": "Warrior",
+   "level": 50,
+   "skill": null,
+   "nodes": [],
+   "items": [
+    {
+     "slot": "Weapon 2",
+     "base": "Pelage Targe",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Pelage Targe\nPelage Targe\nQuality: 0\nItem Level: 60\nImplicits: 0\n24% increased Armour and Evasion\n+22 to maximum Life\n+32 to Armour\n+26 to Evasion Rating",
+     "mods": [
+      {
+       "id": "LocalIncreasedArmourAndEvasionAndLife3",
+       "values": [
+        [
+         24
+        ],
+        [
+         22
+        ]
+       ],
+       "lines": [
+        "24% increased Armour and Evasion",
+        "+22 to maximum Life"
+       ],
+       "roll_fraction": 0.5,
+       "template": [
+        "(21-26)% increased Armour and Evasion",
+        "+(20-25) to maximum Life"
+       ]
+      },
+      {
+       "id": "LocalBaseArmourAndEvasionRating2",
+       "values": [
+        [
+         32
+        ],
+        [
+         26
+        ]
+       ],
+       "lines": [
+        "+32 to Armour",
+        "+26 to Evasion Rating"
+       ],
+       "roll_fraction": 0.5,
+       "template": [
+        "+(17-46) to Armour",
+        "+(11-41) to Evasion Rating"
+       ]
+      }
+     ]
+    }
+   ],
+   "supports": [],
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 50
+   }
+  },
+  {
+   "name": "local_body_es_plus_global",
+   "kind": "local_armour",
+   "class": "Witch",
+   "level": 90,
+   "skill": null,
+   "nodes": [],
+   "items": [
+    {
+     "slot": "Body Armour",
+     "base": "Hexer's Robe",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Hexer's Robe\nHexer's Robe\nQuality: 0\nItem Level: 60\nImplicits: 0\n+38 to maximum Energy Shield\n74% increased Energy Shield",
+     "mods": [
+      {
+       "id": "LocalIncreasedEnergyShield5",
+       "values": [
+        [
+         38
+        ]
+       ],
+       "lines": [
+        "+38 to maximum Energy Shield"
+       ],
+       "roll_fraction": 0.5,
+       "template": [
+        "+(36-41) to maximum Energy Shield"
+       ]
+      },
+      {
+       "id": "LocalIncreasedEnergyShieldPercent5",
+       "values": [
+        [
+         74
+        ]
+       ],
+       "lines": [
+        "74% increased Energy Shield"
+       ],
+       "roll_fraction": 0.5,
+       "template": [
+        "(68-79)% increased Energy Shield"
+       ]
+      }
+     ]
+    },
+    {
+     "slot": "Ring 1",
+     "base": "Ring",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Ring\nRing\nQuality: 0\nItem Level: 60\nImplicits: 0\n+29 to maximum Energy Shield",
+     "mods": [
+      {
+       "id": "IncreasedEnergyShield4",
+       "values": [
+        [
+         29
+        ]
+       ],
+       "lines": [
+        "+29 to maximum Energy Shield"
+       ],
+       "roll_fraction": 0.5,
+       "template": [
+        "+(25-33) to maximum Energy Shield"
+       ]
+      }
+     ]
+    },
+    {
+     "slot": "Amulet",
+     "base": "Lapis Amulet",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Lapis Amulet\nLapis Amulet\nQuality: 0\nItem Level: 60\nImplicits: 0\n24% increased maximum Energy Shield",
+     "mods": [
+      {
+       "id": "IncreasedEnergyShieldPercent3",
+       "values": [
+        [
+         24
+        ]
+       ],
+       "lines": [
+        "24% increased maximum Energy Shield"
+       ],
+       "roll_fraction": 0.5,
+       "template": [
+        "(21-26)% increased maximum Energy Shield"
+       ]
+      }
+     ]
+    }
+   ],
+   "supports": [],
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 90
+   }
+  },
+  {
+   "name": "local_body_pct_armour",
+   "kind": "local_armour",
+   "class": "Warrior",
+   "level": 50,
+   "skill": null,
+   "nodes": [],
+   "items": [
+    {
+     "slot": "Body Armour",
+     "base": "Iron Cuirass",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Iron Cuirass\nIron Cuirass\nQuality: 0\nItem Level: 60\nImplicits: 0\n49% increased Armour",
+     "mods": [
+      {
+       "id": "LocalIncreasedPhysicalDamageReductionRatingPercent3",
+       "values": [
+        [
+         49
+        ]
+       ],
+       "lines": [
+        "49% increased Armour"
+       ],
+       "roll_fraction": 0.5,
+       "template": [
+        "(43-55)% increased Armour"
+       ]
+      }
+     ]
+    }
+   ],
+   "supports": [],
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 50
+   }
+  },
+  {
+   "name": "local_body_bare_base_only",
+   "kind": "local_armour",
+   "class": "Warrior",
+   "level": 50,
+   "skill": null,
+   "nodes": [],
+   "items": [
+    {
+     "slot": "Body Armour",
+     "base": "Iron Cuirass",
+     "quality": 0,
+     "text": "Rarity: Rare\nParity Iron Cuirass\nIron Cuirass\nQuality: 0\nItem Level: 60\nImplicits: 0",
+     "mods": []
+    }
+   ],
+   "supports": [],
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 50
+   }
+  }
+ ]
+}

@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from ..chayula.client import read_tables
 from ..domain.identity import content_hash
-from .passives import _STATS, _exact_int, _list, classify as _classify, pob_row
+from .passives import DEFENCE_NAMES, _exact_int, _list, classify as _classify, make_rows, pob_row
 from .weapons import _field, _idx, _row, _str, _table
 
 __all__ = ["capture", "classify", "item_modifiers", "load", "pob_local", "pob_row", "project_item_mods"]
@@ -45,11 +45,11 @@ DAMAGE_REASONS = frozenset({
 PARTIAL_DAMAGE = "partly modeled damage mod"
 
 
-def classify(stat_id: str) -> str:
-    """Reason a stat is refused, or "" when it is modeled (global or local)."""
+def classify(stat_id: str, scope: str = "all") -> str:
+    """Reason a stat is refused, or "" when it is modeled (global or local) in this scope ("all" or "hit")."""
     if stat_id in _LOCAL:
         return ""
-    return _classify(stat_id)
+    return _classify(stat_id, scope)
 
 
 def project_item_mods(tables: dict) -> dict:
@@ -91,7 +91,7 @@ def _block(slot, base_id):
             "crit_increase": 0, "attack_speed_increase": 0, "accuracy": 0, "sources": []}
 
 
-def item_modifiers(items, index: dict, weapons) -> dict:
+def item_modifiers(items, index: dict, weapons, scope: str = "all") -> dict:
     """Modifier rows, local weapon blocks and refusals for a list of worn items.
 
     items: [{slot, base_id, mods: [{mod_id, values: [int per stat]}]}]. weapons: the
@@ -100,6 +100,8 @@ def item_modifiers(items, index: dict, weapons) -> dict:
     "refused_mods": [{source, reason, stats}], "partial": {source: [refused stats]}}.
     A mod with modeled and refused stats is refused whole (``refused_mods``, no rows) when a
     refused stat has a damage reason; otherwise its modeled stats apply and it is in ``partial``.
+    A mod whose modeled stats are all defence stats is never refused whole: no hit can change.
+    Scope "hit" is the typed-hit/4 table: defence and weapon-class stats are refused with their old reasons.
     A modeled local stat on a non-weapon, an unknown mod or slot, or a value outside the
     client range raises. Local blocks carry sums in client units (crit_bp in
     hundredths of a percent, increases in percent, added damage as [min, max]).
@@ -146,18 +148,16 @@ def item_modifiers(items, index: dict, weapons) -> dict:
                     if block is None:
                         raise ValueError(f"{mctx}: local stat {stat} on non-weapon {slot} ({base_id})")
                     mod_local.append((stat, value))
-                elif stat in _STATS:
-                    for name, kind, types, tags, keywords in _STATS[stat]:
-                        mod_rows.append({"source": source, "stat": stat, "name": name, "kind": kind,
-                                         "value": value, "damage_types": types,
-                                         "tags_required": tags, "keywords_required": keywords})
+                elif (made := make_rows(stat, value, source, scope)) is not None:
+                    mod_rows += made
                 else:
                     mod_refused.append({"source": source, "stat": stat, "value": value,
-                                        "reason": _classify(stat)})
+                                        "reason": _classify(stat, scope)})
             refusals += mod_refused
             if not mod_rows and not mod_local:
                 continue
-            bad = sorted({r["stat"] for r in mod_refused if r["reason"] in DAMAGE_REASONS})
+            touches_hit = bool(mod_local) or any(r["name"] not in DEFENCE_NAMES for r in mod_rows)
+            bad = sorted({r["stat"] for r in mod_refused if r["reason"] in DAMAGE_REASONS}) if touches_hit else []
             if bad:
                 refused_mods.append({"source": source, "reason": PARTIAL_DAMAGE, "stats": bad})
                 continue

@@ -46,6 +46,31 @@ the kind is supported by the shape and by `pob_row`.
 Each entry was chosen because PoB 0.23.1 parses the same stat to the same name,
 kind, flags and keyword flags with no tags. `check_passives.py` re-verifies this.
 
+## Defence and weapon-class stats (#251)
+
+`_DEFENCE_STATS` and `_WEAPON_STATS` extend the table; `all_templates()` lists all three. A scope picks the
+table: `"all"` (default) or `"hit"`, the typed-hit/4 table, where the new stats are refused with their old
+reasons. `collect` uses `"hit"`, so typed-hit/4 and /5 results do not change.
+
+* Defence rows (PoB names, no tags): `Life`, `Mana`, `EnergyShield`, `Evasion`, `Armour` (BASE and INC),
+  `ArmourAndEvasion` INC, `Spirit`, `FireResist`, `ColdResist`, `LightningResist`, `ChaosResist`,
+  `ElementalResist` (BASE), `<Type>ResistMax` and `ElementalResistMax` (BASE). `global_armour_evasion_energy_shield_+%`
+  gives Armour, Evasion and EnergyShield INC; the three `<element>_and_chaos_damage_resistance_%` stats give two rows.
+  PoB's `{type = "Global"}` tag on `EnergyShield` INC is not a condition (ModParser 2622) and `pob_row` ignores it.
+* Weapon-class rows: the row has `weapon_class`, a sorted tuple of PoB ModFlag weapon names (`Axe, Bow, Claw, Crossbow,
+  Dagger, Flail, Mace, Spear, Staff, Sword, Wand, Warstaff, Talisman, Unarmed, Weapon1H, Weapon2H, WeaponMelee,
+  WeaponRanged`) that the equipped weapon must all satisfy. Rows without a requirement have no `weapon_class` key.
+  Covered: `<weapon>_damage_+%`, `<weapon>_attack_speed_+%`, `<weapon>_critical_strike_multiplier_+`,
+  `bow_accuracy_rating_+%`, one and two handed (melee) damage, attack speed and accuracy, `melee_accuracy_rating_+%`.
+  Nothing applies them yet.
+* Refused: block, deflection, regeneration, leech, per-count and conditional stats, local armour, evasion and energy
+  shield, and every stat PoB's data does not exercise (`fire_and_cold_damage_resistance_%` and the other two element
+  pairs, `resist_all_%`, `additional_maximum_all_resistances_%`: no PoB parse to compare with).
+* Every new template is compared with PoB on a tree node or an item mod. Offline (excerpts, PoB 0.23.1 parser, tree 1_0):
+  1340 comparable nodes, 1028 hit rows, 410 defence rows, 119 weapon-class rows, 0 mismatched.
+  Templates seen only on items (`check_gear.py`): `base_maximum_fire_damage_resistance_%`,
+  `additional_maximum_all_elemental_resistances_%`, `base_spirit_from_equipment`, the three chaos pairs.
+
 ## PoB flag translation
 
 PoB ModFlag names `Attack, Spell, Hit, Cast, Melee, Area, Projectile` map to

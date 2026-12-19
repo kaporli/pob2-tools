@@ -346,7 +346,7 @@ def match_weapon(world, scn, weapon_item, maps):
         item = {"slot": weapon_item["slot"], "base_id": w["base_id"],
                 "mods": [{"mod_id": m["id"], "values": roll_values(world["mods"][m["id"]], m["values"])}
                          for m in weapon_item["mods"]]}
-        block = gear.item_modifiers([item], world["mods"], list(world["weapons"].values()))["local"][item["slot"]]
+        block = gear.item_modifiers([item], world["mods"], list(world["weapons"].values()), scope="hit")["local"][item["slot"]]
         try:
             base = {t: tuple(p) for t, p in weapon_ranges(w, world["implicits"]).items()}
         except ValueError:

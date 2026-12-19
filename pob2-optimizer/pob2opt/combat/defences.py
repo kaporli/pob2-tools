@@ -1,0 +1,134 @@
+"""Character defences from class, level, allocated nodes and worn items (#252).
+
+Follows PoB 0.26.0 (commit 2e216b1): CalcDefence.lua doActorLifeManaSpirit (74-103), the Armour, Evasion and
+EnergyShield block (1378-1457) and the resistance loop (925-973), CalcPerform.lua attributes (435-438, 695-715),
+CalcSetup.lua base mods (969-982). Rows come from the shared stat tables (catalog.passives, catalog.gear) with
+scope "all". Nothing here is read by the hit model.
+"""
+from __future__ import annotations
+
+import math
+
+from ..catalog import class_base
+from ..catalog.passives import DEFENCE_NAMES
+from . import modifiers
+
+# ConfigOptions.lua 113: the resistance penalty list (default Endgame, -60; CalcSetup.lua 980-982).
+PENALTIES = (0, -10, -20, -30, -40, -50, -60)
+# Data.lua 256-257: ResistFloor and MaxResistCap. CalcSetup.lua 27-30 and Misc.lua 286: base maximum 75.
+RESIST_FLOOR, RESIST_CAP, RESIST_MAX = -200, 90, 75
+# Quest rewards on by default (ConfigOptions.lua 56-80, QuestRewards.lua 7, 86, 127): +10% to each element.
+QUEST_RESISTANCE = 10
+ELEMENTS = ("Fire", "Cold", "Lightning")
+RESISTS = ELEMENTS + ("Chaos",)
+# Slots whose base type has built-in armour, evasion or energy shield (item:GetArmourDataValue, 1264-1292).
+# The client base items are not read here, so those values are not modeled.
+BASE_DEFENCE_SLOTS = ("Helmet", "Body Armour", "Gloves", "Boots")
+BASE_DEFENCES = "item base defences not modeled"
+# Item.lua 2610-2613, 2749-2763: on an item with armour data, calcLocal takes the untagged BASE and INC mods named
+# Armour, ArmourAndEvasion, Evasion, EnergyShield (flags 0, no tags) as local to the item, so they scale its base
+# defences, not the character. PoB tags `maximum_energy_shield_+%` and `global_armour_evasion_energy_shield_+%` with
+# {type = "Global"} on items (ModParser 2622; check_gear), which keeps them global.
+LOCAL_NAMES = frozenset({"Armour", "ArmourAndEvasion", "Evasion", "EnergyShield"})
+GLOBAL_ON_ITEMS = frozenset({"maximum_energy_shield_+%", "global_armour_evasion_energy_shield_+%"})
+# Row names a stat on an item or node can have: kind -> what PoB sums.
+_KINDS = {"BASE": "base", "INC": "inc"}
+
+
+def _rnd(x):
+    """PoB round (Common.lua 732): floor(x + 0.5) on a double."""
+    return math.floor(x + 0.5)
+
+
+def _sums(rows):
+    """{(name, kind): sum} of the applicable defence rows."""
+    out = {}
+    for r in rows:
+        key = (r["name"], r["kind"])
+        if r["kind"] not in _KINDS:
+            raise ValueError(f"{r['source']}: unsupported {r['name']} {r['kind']}")
+        out[key] = out.get(key, 0) + r["value"]
+    return out
+
+
+def _pool(sums, names, base, inc, minimum):
+    """CalcDefence.lua 74-103 and 1378-1457 with no conversion, extra, total or more:
+    max(round(base * (1 + inc / 100)), minimum). Names are the PoB names whose BASE and INC are summed."""
+    base += sum(sums.get((n, "BASE"), 0) for n in names)
+    inc += sum(sums.get((n, "INC"), 0) for n in names)
+    return max(_rnd(base * (1 + inc / 100)), minimum)
+
+
+def defences(index, class_name, level, nodes, items, passives, gear, resistance_penalty=-60, quests=True,
+             weapons=()):
+    """Life, Mana, EnergyShield, Spirit, Armour, Evasion, attributes and resistances of a character.
+
+    index: the class base index (class_base.load). passives, gear: the passive and gear mod indexes.
+    nodes: tuple of graph ids. items: tuple of worn items as catalog.gear.item_modifiers takes them, with
+    weapons the project_weapons list (a base listed there is a weapon). resistance_penalty: one of the
+    ConfigOptions list (0, -10, ..., -60). quests: PoB's default quest rewards (class_base, plus +10% to
+    each element resistance).
+
+    Returns {"Life", "Mana", "EnergyShield", "Spirit", "Armour", "Evasion", "attributes": {Str, Dex, Int},
+    "resistances": {"Fire": {"total", "max", "capped", "overcap"}, ...}, "applied": [(source, name, kind,
+    value)], "ignored": [(source, name, reason)], "refused": [(source, stats, reason)], "partial":
+    [(source, stats)]}. total is the uncapped value (PoB ResistTotal), capped is PoB Resist, overcap is
+    PoB ResistOverCap. refused covers stats no row stands for and items with base defences (not modeled).
+    """
+    if type(resistance_penalty) is not int or resistance_penalty not in PENALTIES:
+        raise ValueError(f"resistance_penalty must be one of {PENALTIES}")
+    if type(quests) is not bool:
+        raise ValueError("quests must be a bool")
+    c = {k: v for k, (v, _) in class_base.CONSTANTS.items()}
+    row, level = class_base._class(index, class_name), class_base._level(level)
+    got = modifiers.collect(passives, gear, weapons, nodes, items, scope="all")
+    weapon_ids = {w["base_id"] for w in weapons}
+    armour_slots = {it["slot"] for it in items
+                    if it["slot"] in BASE_DEFENCE_SLOTS or (it["slot"] == "Weapon 2" and it["base_id"] not in weapon_ids)}
+    use, ignored, local = [], [], {}
+    for r in got.rows:
+        if (r["source"].startswith("item:") and r["source"].split(":", 2)[1] in armour_slots
+                and r["name"] in LOCAL_NAMES and r["stat"] not in GLOBAL_ON_ITEMS):
+            local.setdefault(r["source"], []).append(r["stat"])
+        elif r["name"] not in DEFENCE_NAMES and r["name"] not in class_base.ATTRIBUTES:
+            ignored.append((r["source"], r["name"], "not a defence stat"))
+        elif r["tags_required"] or r["keywords_required"] or r.get("weapon_class"):
+            ignored.append((r["source"], r["name"], "conditional row"))
+        else:
+            use.append(r)
+    refused = list(got.refused)
+    refused += [(src, ",".join(dict.fromkeys(stats)), BASE_DEFENCES) for src, stats in local.items()]
+    for it in items:
+        if it["slot"] in armour_slots:
+            refused.append((f"item:{it['slot']}", it["base_id"], BASE_DEFENCES))
+    attrs = class_base.attributes(index, class_name, [r for r in use if r["name"] in class_base.ATTRIBUTES])
+    s = _sums([r for r in use if r["name"] in DEFENCE_NAMES])
+    q = class_base.QUEST if quests else dict.fromkeys(class_base.QUEST, 0)
+    # Base Life and Mana: 12 / 4 per level on the client base, Str and Int bonuses (CalcPerform.lua 706, 717), quest +20.
+    life = _pool(s, ("Life",), row["base_life"] + c["life_per_level"] * level
+                 + c["life_per_strength"] * attrs["Str"] + q["life"], q["life_inc_pct"], 1)
+    mana = _pool(s, ("Mana",), row["base_mana"] + c["mana_per_level"] * level
+                 + c["mana_per_intelligence"] * attrs["Int"], q["mana_inc_pct"], 1)
+    spirit = _pool(s, ("Spirit",), q["spirit"], 0, 1)
+    # 1378-1457: BASE of Armour and ArmourAndEvasion, INC of the same names (Defences is not a modeled name).
+    armour = _pool(s, ("Armour", "ArmourAndEvasion"), 0, 0, 0)
+    evasion = _pool(s, ("Evasion", "ArmourAndEvasion"), c["base_evasion_rating"], 0, 0)
+    shield = _pool(s, ("EnergyShield",), 0, 0, 0)
+    res = {}
+    for name in RESISTS:
+        elemental = name in ELEMENTS
+        names = (f"{name}Resist",) + (("ElementalResist",) if elemental else ())
+        maxes = (f"{name}ResistMax",) + (("ElementalResistMax",) if elemental else ())
+        base = sum(s.get((n, "BASE"), 0) for n in names)
+        if elemental:
+            base += resistance_penalty + (QUEST_RESISTANCE if quests else 0)
+        # 934-948: total = base * max(1 + inc / 100, 0), truncated toward zero (m_modf); 951-967: max, floor, overcap.
+        inc = max(1 + sum(s.get((n, "INC"), 0) for n in names) / 100, 0)
+        total = math.trunc(base * inc)
+        top = math.trunc(min(RESIST_CAP, RESIST_MAX + sum(s.get((n, "BASE"), 0) for n in maxes)))
+        res[name] = {"total": total, "max": top, "capped": max(min(total, top), RESIST_FLOOR),
+                     "overcap": max(0, total - top)}
+    applied = [(r["source"], r["name"], r["kind"], r["value"]) for r in use]
+    return {"Life": life, "Mana": mana, "EnergyShield": shield, "Spirit": spirit, "Armour": armour,
+            "Evasion": evasion, "attributes": attrs, "resistances": res, "applied": applied,
+            "ignored": ignored, "refused": refused, "partial": list(got.partial)}
