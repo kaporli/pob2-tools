@@ -161,6 +161,8 @@ def attributes(index, class_name, rows=()):
             more[name] *= 1 + value / 100
         else:
             raise ValueError(f"{r['source']}: unsupported {name} {r['kind']}")
+    # ModDB.lua 288: the MORE product of a name is rounded to two decimals (Common.lua 732-734).
+    more = {a: math.floor(more[a] * 10 ** 2 + 0.5) / 10 ** 2 for a in ATTRIBUTES}
     return {a: max(_rnd(base[a] * ((1 + inc[a] / 100) * more[a])), 0) for a in ATTRIBUTES}
 
 

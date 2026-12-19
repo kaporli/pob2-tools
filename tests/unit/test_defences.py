@@ -118,6 +118,37 @@ def test_pools_follow_pob_arithmetic():
     assert run(nodes=(7, 8, 11, 12))["Evasion"] == int((7 + 50) * (1 + 35 / 100) + 0.5)
 
 
+def _more(name, value):
+    return {"source": "t", "name": name, "kind": "MORE", "value": value}
+
+
+def test_more_rows_are_rounded_per_name_then_multiplied():
+    # ModDB.lua 254-290: round(product, 2) per name, then the product over the names.
+    mores = D._mores([_more("Life", 15), _more("Life", -15), _more("Mana", -15)])
+    assert D.more_factor(mores, ("Life",)) == 0.98  # 1.15 * 0.85 = 0.9775
+    assert D.more_factor(mores, ("Mana",)) == 0.85
+    assert D.more_factor(D._mores([_more("Evasion", -25), _more("ArmourAndEvasion", -50)]),
+                         ("Evasion", "ArmourAndEvasion")) == 0.75 * 0.5
+    assert D.more_factor({}, ("Life",)) == 1.0
+
+
+def test_pool_applies_more_after_inc():
+    # Evasion 7 with 35% increased and 25% less: 7 * 1.35 * 0.75 = 7.09, PoB 7.
+    mores = D._mores([_more("Evasion", -25)])
+    assert D._pool({("Evasion", "INC"): 35}, ("Evasion",), 7, 0, 0, mores=mores) == 7
+    assert D._pool({}, ("Evasion",), 7, 0, 0, mores=D._mores([_more("Evasion", 100)])) == 14
+    # slots take inc and more too (CalcDefence.lua 1431-1442)
+    assert D._pool({}, ("Armour",), 0, 0, 0, (100, 50), D._mores([_more("Armour", 100)])) == 300
+
+
+def test_attribute_more_rows_feed_the_attributes():
+    # Gemling Legionnaire: Str 11 with INC 6 and MORE -20: 11 * 1.06 * 0.8 = 9.33, PoB 9.
+    rows = [{"source": "t", "name": "Str", "kind": k, "value": v, "tags_required": (), "keywords_required": ()}
+            for k, v in (("INC", 3), ("INC", 3), ("MORE", -20))]
+    assert class_base.attributes(index(), "Duelist", rows)["Str"] == 9
+    assert {"Str", "Dex", "Int", "Life", "Mana", "EnergyShield", "Armour", "Evasion"} <= D.MORE_NAMES
+
+
 def test_strength_feeds_life_and_attributes_use_pob_doubles():
     got = run("Warrior", 50, nodes=(21,))
     assert got["attributes"]["Str"] == class_base.attributes(index(), "Warrior", [

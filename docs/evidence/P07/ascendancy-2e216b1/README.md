@@ -15,22 +15,18 @@ Checks:
 
     python scripts/check_client_stats.py --excerpt passives.json --client-stats client_stats.json --pob-lines docs/evidence/P07/ascendancy-2e216b1/pob_lines.json
     python scripts/check_passives.py --excerpt passives.json --pob-lines docs/evidence/P07/ascendancy-2e216b1/pob_lines.json --pob-asc docs/evidence/P07/ascendancy-2e216b1/pob_asc.json --client-stats client_stats.json --allow-uncompared
-    python scripts/check_defences.py --passives-excerpt passives.json --client-stats client_stats.json --constants-snapshot constants.json --constants-hash 6eb8b1b7eb8c021a0fcf364441acbaf9d9274976a96a07da3cf2653ddad6ea5b --class-stats docs/evidence/P07/defence-2e216b1/class_stats.json --pob-defences docs/evidence/P07/ascendancy-2e216b1/pob_asc_def.json --scenarios docs/evidence/P07/ascendancy-2e216b1/scenarios_asc_in.json --allow "asc Acolyte of Chayula,asc Gemling Legionnaire,asc Infernalist,asc Invoker,asc Oracle,asc Smith of Kitava,asc Titan,asc Witchhunter"
+    python scripts/check_defences.py --passives-excerpt passives.json --client-stats client_stats.json --constants-snapshot constants.json --constants-hash 6eb8b1b7eb8c021a0fcf364441acbaf9d9274976a96a07da3cf2653ddad6ea5b --class-stats docs/evidence/P07/defence-2e216b1/class_stats.json --pob-defences docs/evidence/P07/ascendancy-2e216b1/pob_asc_def.json --scenarios docs/evidence/P07/ascendancy-2e216b1/scenarios_asc_in.json --allow "asc Acolyte of Chayula,asc Gemling Legionnaire,asc Infernalist,asc Smith of Kitava"
 
-Defence result (class rows are the excerpt stand-ins; records digest of the run without `--allow` `5a8fc389daf7d5ed731c0d657e97c49e265d029bb57139ad6a2a52e77a8dfee4`): 18 of 26 equal PoB exactly, 8 differ and are named in `--allow`
+Defence result (class rows are the excerpt stand-ins; records digest of the run without `--allow` `1b822545ecdd93d99e3083a6f8610280c0ce734fa63fb2f7fe0d7ee227f7d562`): 22 of 26 equal PoB exactly, 4 differ and are named in `--allow`
 (each prints its applied, ignored and refused sources):
 
 | Ascendancy | Why `defences()` differs from PoB |
 |---|---|
-| Titan | `Life MORE 15` (node 12000) is refused as "not summed". |
-| Oracle | `Life MORE -15` and `Mana MORE -15` (node 30904) are refused as "not summed". |
-| Witchhunter | `ArmourAndEvasion MORE -50` (node 38601) is refused as "not summed". |
-| Invoker | `Evasion MORE -25` (node 65173) not summed; per-stat Spirit rows are conditional. |
-| Gemling Legionnaire | `Str, Dex, Int MORE -20` (node 58591) not summed; other attribute rows are INC. |
+| Gemling Legionnaire | Nodes 1442, 36822 (`all_attributes_+%`, INC 3) and 58591 (`gemling_all_attributes_+%_final`, MORE -20) come as open-subject `text:attributes` rows, which no consumer reads; `gemling_double_basic_attribute_bonuses` is a FLAG row, unapplied. `defences()` sums attribute INC and MORE rows (Str 11 x 1.06 x 0.8 = 9.3, PoB 9; unit test), so this scenario needs the lexicon to name those rows Str, Dex and Int. |
 | Acolyte of Chayula | `ChaosResist MORE 100` carries a Multiplier tag, so it is conditional. |
 | Infernalist | Life-scaled Mana, Energy Shield and Spirit rows are PerStat tags, so conditional. |
 | Smith of Kitava | Item-condition, multiplier and fire resistance conversion rows are conditional or unmodeled. |
 
-Every difference is a row the engine reports in `ignored` or `refused`; none is a wrong value on an applied row.
+MORE rows of Life, Mana, Spirit, Energy Shield, Armour, Evasion, ArmourAndEvasion and the attributes are summed (Titan, Oracle, Witchhunter and Invoker now equal PoB). Every remaining difference is a row the engine reports in `ignored` or `refused`; none is a wrong value on an applied row.
 
-Expected output of the commands above, run from the repository root after creating the three inputs (`passives.json` from the client excerpt, `client_stats.json` and `constants.json` with `--out`): `check_client_stats` tree 2522 stats, 1688 accepted, PoB oracle 277 agree, 54 disagree; `check_passives` records `90e02549fbfda743f817b547dfb2e00bb97d39cbc941c2018bbb87a72109850d`; `check_defences` with the allow list 18 ok, 8 allowed, records `f0c5e38552e8d0aae5a97a9861dbefb7b3e75e135b78e6df978b8feafba7c2cc`.
+Expected output of the commands above, run from the repository root after creating the three inputs (`passives.json` from the client excerpt, `client_stats.json` and `constants.json` with `--out`): `check_client_stats` tree 2522 stats, 1688 accepted, PoB oracle 277 agree, 54 disagree; `check_passives` records `90e02549fbfda743f817b547dfb2e00bb97d39cbc941c2018bbb87a72109850d`; `check_defences` with the allow list 22 ok, 4 allowed, records `eba9e5022d70b7cfd458a91642f6bbe4c46cfb431365085afae9a58a1e5f57f9`.

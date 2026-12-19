@@ -36,6 +36,13 @@ They scale its base defences. With the armour bases snapshot (`armour=`, docs/sp
 rings, amulets and belts apply as global rows. `check_defences.py` fails a field PoB does not report unless
 `--not-reported` lists it.
 
+## MORE rows
+
+MORE rows of Life, Mana, Spirit, EnergyShield, Armour, Evasion, ArmourAndEvasion and the attributes are summed as PoB does:
+`round(base * (1 + INC / 100) * MORE)`, MORE the product over the names of `round(product of (1 + value / 100), 2)`
+(ModDB.lua 254-290, CalcTools.lua 21-45, CalcDefence.lua 85, 1431-1442, CalcPerform.lua 435-438). MORE on resistances and
+OVERRIDE rows stay listed as `not summed`. FLAG rows such as `gemling_double_basic_attribute_bonuses` stay unapplied.
+
 ## Not modeled, reported
 
 Without `armour=` (#256 adds it): base armour, evasion and energy shield of worn armour pieces and shields (client base items are not read): each
