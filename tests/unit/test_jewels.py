@@ -227,6 +227,12 @@ def test_a_jewel_without_a_snapshot_is_refused_and_the_scorer_is_unchanged():
     assert plain.replay.jewel_index is None
 
 
+def test_jewel_slots_are_not_worn_item_slots():
+    items = (wear("Weapon 1", "bow1"), wear(f"Jewel {SOCKET_A}", "x", ("RingFire", [15])))
+    out = scorer().score(build(items=items, nodes=(SOCKET_A,)), bare())
+    assert out.status == "refused" and any("jewel slots go in jewels, not items" in r for r in out.reasons), out.reasons
+
+
 # ---------------------------------------------------------------- opt-in
 
 def test_a_build_without_jewels_scores_the_same_with_or_without_the_snapshot():

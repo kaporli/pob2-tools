@@ -30,7 +30,7 @@ Build(..., nodes=(..., 26725), jewels=({"node": 26725, "base_id": "Metadata/Item
 ```
 
 `HitRequest.jewels`, `Build.jewels` and `defences(..., jewels, jewel_index)` default to `()`. Without jewels no code path changes: a build
-without jewels scores to the same digest with or without a jewels snapshot, and the scorer's pins list `jewels` only when its hash is given.
+without jewels gives the same results with or without a jewels snapshot (the same digest when the pins are the same); the scorer's pins list `jewels` only when its hash is given, so `Score.digest` differs from earlier runs only by that pin entry.
 
 ## Legality (each failure is a refusal with the reason, never a zero)
 
@@ -41,7 +41,8 @@ without jewels scores to the same digest with or without a jewels snapshot, and 
 * rarity: Normal, Magic or Rare. Unique is refused (its stats, radius and conversion effects are out of scope).
 * mod: must be in the jewel domain, a prefix or suffix, not radius-tied (`RadiusJewelType` other than the value every plain-base mod has), without granted effects, with a
   positive spawn weight on the base (first listed tag the base has, `default` always matches), no family twice, values inside the client range.
-* counts: prefixes, suffixes and total mods within the `Rarity` row of the jewel's rarity.
+* counts: at most the prefixes, suffixes and total mods of the `Rarity` row of the jewel's rarity. Minimums (`MinMods`) are not enforced: an under-rolled rare is a subset of a legal one.
+* worn items cannot use the slot `Jewel <node>`: `item_modifiers` refuses it unless `catalog.jewels` passes `jewel_slots=True` ("jewel slots go in jewels, not items").
 
 A mod is modeled when some plain base can roll it: 158 of 906. The rest: 472 unique-generation mods, 214 radius mods, 51 that spawn on no plain base,
 11 corrupted-generation mods. Of the 158, 148 have every stat read by the client stat lexicon. A stat the lexicon cannot read (10 stats: 8 `variants differ in wording`,

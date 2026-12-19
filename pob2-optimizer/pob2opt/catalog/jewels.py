@@ -273,7 +273,7 @@ def resolve(jewels, index: JewelIndex, passive_index, nodes) -> list:
 
 def jewel_modifiers(jewels, index: JewelIndex, passive_index, nodes, weapons, scope="all") -> dict:
     """`gear.item_modifiers` output for the jewels (see `resolve`). A local stat on a jewel is an error there."""
-    return gear.item_modifiers(resolve(jewels, index, passive_index, nodes), index, weapons, scope)
+    return gear.item_modifiers(resolve(jewels, index, passive_index, nodes), index, weapons, scope, jewel_slots=True)
 
 
 if __name__ == "__main__":

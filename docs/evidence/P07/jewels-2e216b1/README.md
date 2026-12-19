@@ -100,4 +100,4 @@ The gear snapshot (`gear_mods/2`) hash `188fa6d2...` is unchanged: the gear chan
 python -m pytest tests -q
 ```
 
-3.12 and 3.10 (`py312-a`, `py310-a`): 5551 passed, 185 skipped, 1 xfailed on each. `tests/unit/test_jewels.py`: 32 tests (socket legality, refusals with reasons, opt-in identity, a stat of each kind, pinned and stale snapshots).
+3.12 and 3.10 (`py312-a`, `py310-a`): 5552 passed, 185 skipped, 1 xfailed on each. `tests/unit/test_jewels.py`: 33 tests (socket legality, refusals with reasons, opt-in identity, a stat of each kind, pinned and stale snapshots).
