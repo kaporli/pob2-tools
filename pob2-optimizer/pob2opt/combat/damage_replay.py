@@ -4,7 +4,7 @@ from dataclasses import dataclass, field
 from fractions import Fraction
 
 from ..domain.identity import content_hash
-from ..catalog import class_base as class_catalog, client_constants, gear as gear_catalog, passives as passives_catalog, skill_conversions
+from ..catalog import class_base as class_catalog, client_constants, gear as gear_catalog, jewels as jewels_catalog, passives as passives_catalog, skill_conversions
 from ..catalog.implicits import weapon_ranges
 from ..catalog.hit_supports import is_v3, v3_rows
 from ..catalog.stat_sets import DAMAGE_STATS, STATUSES
@@ -41,6 +41,9 @@ class HitRequest:
     # Campaign rewards taken ("all", a collection of reward ids, or None for none): their attribute rows (Dex) join the
     # base accuracy of a `character` hit, as `class_base.character` does. Default None keeps every earlier result.
     rewards: object = None
+    # Jewels in allocated passive sockets, as catalog.jewels.resolve takes them (needs a jewels snapshot). Default () keeps
+    # every earlier result.
+    jewels: tuple = ()
 
 
 @dataclass(frozen=True)
@@ -156,7 +159,7 @@ def _spell_range(spell):
 
 class DamageReplay:
     def __init__(self, costs, cost_hash, timing, timing_hash, profiles, profile_hash,
-                 damage, damage_hash, passives=None, gear=None, conversions=None, class_base=None, constants=None):
+                 damage, damage_hash, passives=None, gear=None, conversions=None, class_base=None, constants=None, jewels=None):
         self._timed = TimedReplay(costs, cost_hash, timing, timing_hash, profiles, profile_hash)
         if (not isinstance(damage, dict) or damage.get("schema") not in ("catalog.base_damage/1", "catalog.typed_damage/1",
                                                                 "catalog.typed_damage/2", "catalog.typed_damage/3")
@@ -250,6 +253,14 @@ class DamageReplay:
                     self._rule = "typed-hit/6"
                     self._two_slots = _two_slots(damage["requirements"])
                 self._weapon_rows = list(damage["weapons"])
+        # A jewels snapshot (catalog.jewels/1, hash-pinned) lets a request hold jewels in allocated sockets (#247). It reads
+        # its mods through the gear_mods/2 lexicon path, so it needs typed-hit/6, and must belong to the passives snapshot.
+        self._jewels = None
+        if jewels is not None:
+            if self._rule != "typed-hit/6" or passives is None:
+                raise ValueError("a jewels snapshot needs typed-hit/6 snapshots with passives")
+            self._jewels = jewels_catalog.load(*jewels)
+            jewels_catalog.check_pairing(self._jewels, self._passives, passives[0].get("sources"))
         if self._v3:
             # Support catalog v3 (typed-hit/8): /6 plus supports read by the stat id grammar, their rows going through the
             # character model, so supplied conditions and counts apply to them too.
@@ -291,6 +302,11 @@ class DamageReplay:
                 self._mods[idx] = deepcopy(mod)
             if set(self._mods) != {_number(i) for w in self._weapons.values() for i in w["implicit_rows"]}:
                 raise ValueError("implicit sources mismatch")
+
+    @property
+    def jewel_index(self):
+        """The loaded catalog.jewels index, or None when the engine has no jewels snapshot."""
+        return self._jewels
 
     @property
     def rule(self):
@@ -419,6 +435,8 @@ class DamageReplay:
             raise ValueError("conditions need typed-hit/6 snapshots (typed-hit/7)")
         if (req.nodes or req.items) and not self._v4:
             raise ValueError("nodes and items require typed-hit/4")
+        if req.jewels and (not self._v4 or self._jewels is None):
+            raise ValueError("jewels need typed-hit/6 snapshots and a jewels snapshot")
         char = block = mods = None
         conv_mods = []
         scope = None
@@ -436,7 +454,8 @@ class DamageReplay:
                 if refused:
                     raise ValueError("skill damage conversion refused: "
                                      + "; ".join(f"{s} ({why})" for s, why in refused))
-            char = modifiers.collect(self._passives, self._gear, self._weapon_rows, req.nodes, req.items)
+            char = modifiers.collect(self._passives, self._gear, self._weapon_rows, req.nodes, req.items,
+                                      jewels=req.jewels, jewel_index=self._jewels)
             if len(char.local) > 1:
                 raise ValueError("two weapons worn: ambiguous")
             block = next(iter(char.local.values()), None)
