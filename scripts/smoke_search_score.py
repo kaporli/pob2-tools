@@ -15,7 +15,12 @@ The node sets are not connected to the class start: path legality is outside thi
 nodes. The enemy is the client's natural monster of `--enemy-level` with a declared hit (`--multiplier`, damage over the five
 types in PoB's shape). Output is JSON: counts, the fraction ranked, the refusal reasons by rows, the top five.
 
-Run `python scripts/smoke_search_score.py --help`. Commands and the expected result are in docs/evidence/P07/score-2e216b1/README.md.
+A spell needs no weapon: `--weapon-optional`, and a class with no captured weapon base (`--weapon-class Wand`) leaves the weapon slot out.
+`--condition` passes conditions that hold for every build (default none: a model choice, never assumed). `--coverage defence-read`
+is the opt-in coverage rule. `--dump` writes every candidate's score for `scripts/coverage_gap.py`.
+
+Run `python scripts/smoke_search_score.py --help`. Commands and the expected result are in docs/evidence/P07/score-2e216b1/README.md
+and docs/evidence/P07/coverage-gap-cfbc04d/README.md.
 """
 import argparse
 import json
@@ -85,7 +90,9 @@ def stat_rows(derived, stats, source):
 def modeled_bases(scorer, args, enemy):
     """(weapon bases of the class, the ones the engine scores bare): a base whose implicit stats are unmodeled is refused
     by the engine whatever else is worn, so the weapon pool draws from the others."""
-    every = sorted(w["base_id"] for w in scorer.snapshots["damage"]["weapons"] if w["class_id"] == WEAPON_CLASS)
+    every = sorted(w["base_id"] for w in scorer.snapshots["damage"]["weapons"] if w["class_id"] == args.weapon_class)
+    if not every:
+        return every, every
     ok = [b for b in every if scorer.score(cs.Build(args.class_name, args.level, args.skill, args.skill_level, (),
                                                      ({"slot": "Weapon 1", "base_id": b, "mods": []},), rewards=None),
                                            enemy).status == "scored"]
@@ -109,13 +116,15 @@ def pools(scorer, args, enemy):
     if args.pool == "scorable":
         mods = [m for m in mods if (r := stat_rows(derived, [(s, hi) for s, (lo, hi) in m["stats"]], "m")) is not None
                 and consumable(r)]
-    every, modeled = modeled_bases(scorer, args, enemy)
+    every, modeled = modeled_bases(scorer, args, enemy)  # no snapshot base in the class (wands and staves are not captured): no weapon
     bases = {"Weapon 1": modeled}
     for slot in ("Helmet", "Body Armour"):
         bases[slot] = sorted(b for b, row in scorer.armour.items() if row["item_class"] in armour_bases.SLOT_CLASSES[slot])
     bases["Ring 1"], bases["Amulet"] = ["ring"], ["amulet"]
     items = {}
     for slot in SLOTS:
+        if slot == "Weapon 1" and not modeled:
+            continue
         pool = [m for m in mods if eligible(m, slot)]
         for k in range(args.weapons if slot == "Weapon 1" else args.items):
             chosen = rng.sample(pool, args.mods)
@@ -145,14 +154,15 @@ def run(scorer, args):
         if result is None:
             refusals["illegal: " + norm(why)] += 1
             continue
-        if not any(items[i]["slot"] == "Weapon 1" for i in branch.items):
+        if not args.weapon_optional and not any(items[i]["slot"] == "Weapon 1" for i in branch.items):
             refusals["illegal: an attack skill needs a weapon"] += 1
             continue
         legal += 1
         tree = int(branch.tree[4:])
         worn = tuple(items[i] for i in branch.items)
         build = cs.Build(args.class_name, args.level, args.skill, args.skill_level, tuple(trees[tree]), worn,
-                         rewards=None)
+                         rewards=None,
+                         conditions=frozenset(args.condition))
         sc = scorer.score(build, enemy)
         identity = content_hash([branch.tree, list(branch.items)])[:16]
         entries.append((identity, result.cost, sc, branch))
@@ -176,7 +186,7 @@ def run(scorer, args):
            for i, s in ranking[:5]]
     return {
         "scorer_pins": dict(scorer.pins), "class": args.class_name, "level": args.level, "skill": args.skill,
-        "skill_level": args.skill_level, "pool": args.pool, "seed": args.seed, "threshold": str(scorer.threshold),
+        "skill_level": args.skill_level, "pool": args.pool, "seed": args.seed, "conditions": sorted(args.condition), "coverage_rule": scorer.coverage_rule, "threshold": str(scorer.threshold),
         "enemy": enemy.name, "weapon_bases_of_class_and_modeled": bases, "product_size": total, "enumerated": min(total, args.budget), "legal": legal,
         "scored": len(scored), "ranked": len(ranked),
         "coverage_min_median_max": ([str(c[0]), str(c[len(c) // 2]), str(c[-1])] if (c := sorted(
@@ -195,7 +205,7 @@ def run(scorer, args):
     }
 
 
-def main(argv=None):
+def parser():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--install", type=Path, required=True)
     ap.add_argument("--tools", type=Path, required=True)
@@ -205,6 +215,8 @@ def main(argv=None):
     ap.add_argument("--level", type=int, default=50)
     ap.add_argument("--skill", default="Melee1HMacePlayer")
     ap.add_argument("--skill-level", type=int, default=12)
+    ap.add_argument("--weapon-class", default=WEAPON_CLASS, help="weapon class the weapon pool draws its bases from (a class with no captured base, e.g. Wand: no weapon slot)")
+    ap.add_argument("--weapon-optional", action="store_true", help="the skill needs no weapon (a spell): a build without one is legal")
     ap.add_argument("--enemy-level", type=int, default=50)
     ap.add_argument("--multiplier", default="15/44", help="the declared enemy hit: level damage x this, per type")
     ap.add_argument("--seed", type=int, default=7)
@@ -216,12 +228,22 @@ def main(argv=None):
     ap.add_argument("--mods", type=int, default=2)
     ap.add_argument("--pool", choices=("uniform", "readable", "scorable"), default="uniform")
     ap.add_argument("--threshold", default="9/10", help="coverage a build needs to be ranked")
+    ap.add_argument("--condition", action="append", default=[], metavar="WORDS",
+                    help="a condition that holds for every build (the game's words, e.g. 'while on Low Life'); repeatable. "
+                         "A model choice, default none")
+    ap.add_argument("--coverage", choices=tuple(cs.COVERAGES), default="rows",
+                    help="rows: the pinned row-count coverage. defence-read: a local armour stat the defences apply is not counted unread")
     ap.add_argument("--repeat", action="store_true", help="run twice and require the same digest")
     ap.add_argument("--dump", type=Path, help="write every candidate's score here (for diffing two runs)")
     ap.add_argument("--out", type=Path)
-    args = ap.parse_args(argv)
+    return ap
+
+
+def main(argv=None):
+    args = parser().parse_args(argv)
     hashes = {k: getattr(args, k + "_hash") for k in cs.PIN_KEYS}
-    scorer = cs.from_client(args.install.resolve(), args.tools.resolve(), hashes, Fraction(args.threshold))
+    scorer = cs.from_client(args.install.resolve(), args.tools.resolve(), hashes, Fraction(args.threshold),
+                            coverage=args.coverage)
     result = run(scorer, args)
     if args.repeat:
         again = run(scorer, args)

@@ -716,16 +716,54 @@ def is_v3(entry):
     return isinstance(ms, list) and bool(ms) and all(isinstance(m, dict) and "name" in m for m in ms)
 
 
-def v3_rows(key, entry):
+def game_requires(entries, client):
+    """{stat id: tuple of the game's own condition words} for the v3 support stats that carry a `requires`.
+
+    The v3 entry keeps the stat id words (`vs_immobilised_enemies`). The stat's client description says the same condition in
+    the game's words ("against Immobilised Enemies"), which is what a caller's lexicon conditions hold: this reads them with
+    `client_stats.derive` (`client` is `client_stats.load()` output). Each id condition is paired with the description
+    condition of the same content (`_same_condition`: same words once `against` reads as `vs` and articles are dropped), by
+    content and not by position. A stat where any id condition has no such partner, or more than one, keeps its id words:
+    it is left out of the result."""
+    from . import client_stats
+    out = {}
+    for entry in entries:
+        if not is_v3(entry):
+            continue
+        for m in entry["mods"]:
+            stat = m["stat"]
+            if not m["requires"] or stat in out or stat not in client["text"]:
+                continue
+            derived = client_stats.derive(stat, client["stats"].get(stat), client["text"].get(stat))
+            words = [r for r in derived["requires"] if r != _SUPPORTED]
+            paired = [[w for w in words if _same_condition(r, w)] for r in m["requires"]]
+            if derived["templates"] and all(len(p) == 1 for p in paired):
+                out[stat] = tuple(p[0] for p in paired)
+    return out
+
+
+def _condition_words(text):
+    """Lowercase words of a condition with articles dropped and `against` read as `vs`."""
+    return [("vs" if w == "against" else w) for w in re.split(r"[\s_]+", text.lower()) if w and w not in ("a", "an", "the")]
+
+
+def _same_condition(id_words, game_words):
+    """A v3 id condition (`vs_immobilised_enemies`) and a description condition (`against Immobilised enemies`) say the same."""
+    return _condition_words(id_words) == _condition_words(game_words)
+
+
+def v3_rows(key, entry, wording=None):
     """Modifier rows (the shape of `combat.modifiers` rows, source `support:<effect id>`) of a v3 entry. Damage rows are
     split per type name (Damage, ElementalDamage or <Type>Damage); added damage becomes <Type>Min and <Type>Max BASE rows;
-    `requires` are the id words with spaces (not the game's wording). A row's scope tags and conditions are the character
-    model's to judge (`modifiers.bucket`)."""
+    `requires` are the id words with spaces (not the game's wording) unless `wording` ({stat id: game words}, from
+    `game_requires`) names the stat. A row's scope tags and conditions are the character model's to judge
+    (`modifiers.bucket`)."""
     eid = key[0]
     out = []
     for m in entry["mods"]:
         base = {"source": f"support:{eid}", "stat": m["stat"], "kind": m["kind"], "value": m["value"],
-                "keywords_required": (), "requires": tuple(r.replace("_", " ") for r in m["requires"]),
+                "keywords_required": (), "requires": (tuple(wording[m["stat"]]) if wording and m["stat"] in wording
+                             else tuple(r.replace("_", " ") for r in m["requires"])),
                 "tags_required": tuple(sorted(m["tags"]))}
         types = tuple(m["types"]) if m["types"] else None
         if m["name"] == "Damage":

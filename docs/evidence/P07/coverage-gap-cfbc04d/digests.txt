@@ -1,0 +1,35 @@
+== typed4
+27491293 143 664076cae151f765262f75be76e490f16e855a5fb2c9fd19deff9045863a60d8
+lexicon scenarios 3468 6b58dd845e123122b024951d1e5602a0fcfa53bf4eabf29a3c6fae296e8c865a
+
+== typed5
+27491293 2079 {'area': 13459, 'not_area': 23641, 'no_plain_weapon': 2920, 'refused': 1841, 'other_refusal': 803, 'modeled': 2079} a12ee642954391e3d1932de870c99282c693598003c0b365123397f7faecfba1
+
+== typed6
+27491293 2079 {'area': 13459, 'not_area': 23641, 'no_plain_weapon': 2920, 'refused': 1841, 'other_refusal': 803, 'modeled': 2079} a12ee642954391e3d1932de870c99282c693598003c0b365123397f7faecfba1
+weapon-class scenarios 348 29 stats 11 classes 723790eda91b3da555aa22414e9ea5ae3431df8afae8d24b6a649b77b60bb715
+typed-hit/6 digest 1a7ef8f654f0b4a4ce56180c64b19e5db39cc48a3dc05931bee7bec3dd9130c7
+
+== lexdef
+
+records 505cba5d70c832217aa36b54d8fcab4804b519957b3c07ea40f432d1fc4abe26
+== lexv6
+27491293 2079 {'area': 13459, 'not_area': 23641, 'no_plain_weapon': 2920, 'refused': 1841, 'other_refusal': 803, 'modeled': 2079} a12ee642954391e3d1932de870c99282c693598003c0b365123397f7faecfba1
+weapon-class scenarios 348 29 stats 11 classes 723790eda91b3da555aa22414e9ea5ae3431df8afae8d24b6a649b77b60bb715
+typed-hit/6 digest 1a7ef8f654f0b4a4ce56180c64b19e5db39cc48a3dc05931bee7bec3dd9130c7
+
+== def48
+
+records 462c994a1447808c76e77ae7f50f16a69c3a829fce3c3932de17ed534532e8e2
+== def39
+
+records d6f2bea7a405eaa4e23c000016e8ac276935a2cd0dbbc8c7435e29a50597fda1
+== cond
+
+records 40aeb64f34c0eb8c6deab1569fa568ce9fd9ce178bb2aab9224a0ace05e5c6f3
+== parity
+ranked (coverage at least the threshold): 29 of 45 scored
+records cdcf70147649642d66773b6749ca41c5430710f19572cf6f9bdd2f78d0c62ce5
+== parity3
+ranked (coverage at least the threshold): 28 of 45 scored
+records cdcf70147649642d66773b6749ca41c5430710f19572cf6f9bdd2f78d0c62ce5

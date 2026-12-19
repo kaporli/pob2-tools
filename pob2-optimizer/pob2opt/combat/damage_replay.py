@@ -162,6 +162,9 @@ class DamageReplay:
                  damage, damage_hash, passives=None, gear=None, conversions=None, class_base=None, constants=None, jewels=None,
                  keystones=None):
         self._timed = TimedReplay(costs, cost_hash, timing, timing_hash, profiles, profile_hash)
+        # Opt-in (typed-hit/8): {support stat id: the game's condition words} so v3 support rows match a caller's lexicon
+        # conditions (`hit_supports.game_requires`). None keeps the stat id words.
+        self.support_wording = None
         if (not isinstance(damage, dict) or damage.get("schema") not in ("catalog.base_damage/1", "catalog.typed_damage/1",
                                                                 "catalog.typed_damage/2", "catalog.typed_damage/3")
                 or content_hash(damage) != damage_hash):
@@ -561,7 +564,7 @@ class DamageReplay:
             for key in req.supports:
                 entry = self._supports.get(key)
                 if entry is not None and is_v3(entry):
-                    support_rows += v3_rows(key, entry)
+                    support_rows += v3_rows(key, entry, self.support_wording)
         if self._typed:
             key = req.skill, req.level
             meta = self._meta[key]
