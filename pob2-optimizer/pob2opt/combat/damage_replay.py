@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from fractions import Fraction
 
 from ..domain.identity import content_hash
-from ..catalog import class_base as class_catalog, gear as gear_catalog, passives as passives_catalog, skill_conversions
+from ..catalog import class_base as class_catalog, client_constants, gear as gear_catalog, passives as passives_catalog, skill_conversions
 from ..catalog.implicits import weapon_ranges
 from ..catalog.stat_sets import DAMAGE_STATS, STATUSES
 from .encounter import Action, Result
@@ -68,7 +68,7 @@ _SIMPLE = frozenset({
 })
 
 
-CRIT_BONUS = 100  # PoB characterConstants base_critical_hit_damage_bonus (player)
+# The player critical damage bonus is Character.ot base_critical_hit_damage_bonus, from the client constants.
 
 
 def hit_chance(accuracy, evasion):
@@ -134,7 +134,7 @@ def _spell_range(spell):
 
 class DamageReplay:
     def __init__(self, costs, cost_hash, timing, timing_hash, profiles, profile_hash,
-                 damage, damage_hash, passives=None, gear=None, conversions=None, class_base=None):
+                 damage, damage_hash, passives=None, gear=None, conversions=None, class_base=None, constants=None):
         self._timed = TimedReplay(costs, cost_hash, timing, timing_hash, profiles, profile_hash)
         if (not isinstance(damage, dict) or damage.get("schema") not in ("catalog.base_damage/1", "catalog.typed_damage/1",
                                                                 "catalog.typed_damage/2", "catalog.typed_damage/3")
@@ -226,6 +226,14 @@ class DamageReplay:
             if self._rule != "typed-hit/5":
                 raise ValueError("class base needs typed-hit/5")
             self._class = class_catalog.load(*class_base)
+        # Client constants (Character.ot, Monster.ot) as (snapshot, hash); a class base carries its own copy.
+        self._rules = client_constants.load(*constants) if constants is not None else None
+        if self._class is not None:
+            if self._rules is not None and self._rules != self._class.constants:
+                raise ValueError("client constants differ from the class base constants")
+            self._rules = self._class.constants
+        if self._typed and self._rules is None:
+            raise ValueError("typed hits need client constants")
         if self._typed:
             self._supports = _index(damage.get("supports"), ("effect_id", "level"))
             self._meta = _index(damage.get("offsets"), ("effect_id", "level"))
@@ -311,9 +319,9 @@ class DamageReplay:
         else:
             raw = own or 0
         if mods is None:
-            return CritInput(hit, Fraction(min(raw, 10000), 100), Fraction(100 + CRIT_BONUS, 100))
+            return CritInput(hit, Fraction(min(raw, 10000), 100), Fraction(100 + self._rules.player_crit_bonus, 100))
         base = weapon_crit if attack and own is None and weapon_crit is not None else Fraction(raw, 100)
-        return CritInput(hit, mods.crit_chance(base), mods.multiplier(CRIT_BONUS))
+        return CritInput(hit, mods.crit_chance(base), mods.multiplier(self._rules.player_crit_bonus))
 
     def _resolve(self, req, weapon_id):
         if not isinstance(req, HitRequest) or not isinstance(req.skill, str) or not _number(req.level):
@@ -464,7 +472,8 @@ class DamageReplay:
             details = resolve_hit(req, ranges, self._tags[req.skill], self._supports, meta,
                                   weapon["implicit_rows"] if attack else (), crit,
                                   increased=tuple(mods.inc) if mods else (),
-                                  more=tuple(mods.more) if mods else (), character=character, scope=scope)
+                                  more=tuple(mods.more) if mods else (), character=character, scope=scope,
+                                  rules=self._rules)
             before = int(sum(dict(details.before).values()))
             # typed-hit/3 judges positivity on the unscaled range, before supports, hit chance and crit.
             # Earlier rules keep their floored expected value so their results do not change.

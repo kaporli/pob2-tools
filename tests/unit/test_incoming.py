@@ -2,8 +2,14 @@ import math
 
 import pytest
 
-from pob2opt.combat.incoming import (Defences, Hit, armour_reduction, evade_chance, max_hit, monster_hit_chance,
-                                     pob_round, survival, taken_per_hit)
+from functools import partial
+
+from client_constants_fixture import RULES
+from pob2opt.combat import incoming
+from pob2opt.combat.incoming import Defences, Hit, armour_reduction, monster_hit_chance, pob_round
+
+evade_chance, max_hit, survival, taken_per_hit = (partial(f, rules=RULES) for f in (
+    incoming.evade_chance, incoming.max_hit, incoming.survival, incoming.taken_per_hit))
 
 
 def hit(**damage):

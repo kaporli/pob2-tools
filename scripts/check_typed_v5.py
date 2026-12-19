@@ -26,7 +26,7 @@ from pathlib import Path
 
 import check_typed_v4 as v4
 from pob2opt.chayula.client import read_tables
-from pob2opt.catalog import action_profiles, gear, passives, skill_conversions, skill_costs, skill_timing, typed_v3
+from pob2opt.catalog import action_profiles, client_constants, gear, passives, skill_conversions, skill_costs, skill_timing, typed_v3
 from pob2opt.combat.damage_replay import DamageReplay
 from pob2opt.domain.identity import content_hash
 
@@ -218,6 +218,7 @@ def regression(engine3, engine5, world, levels, skip):
 
 
 def check(args):
+    constants = client_constants.capture_pinned(args.install, args.tools, args.constants_hash)
     inputs = []
     for module, digest in ((skill_costs, args.cost_hash), (skill_timing, args.timing_hash),
                            (action_profiles, args.profile_hash), (typed_v3, args.damage_hash)):
@@ -231,9 +232,9 @@ def check(args):
     view = {"schema": skill_conversions.SCHEMA, "sources": snap["sources"],
             "rows": [{k: r[k] for k in ("effect_id", "level", "part", "stats")} for r in snap["rows"] if r["stats"]]}
     shared = dict(passives=(pas, args.passives_hash), gear=(gears, args.gear_hash))
-    engine3 = DamageReplay(*inputs)
-    engine4 = DamageReplay(*inputs, **shared, conversions=(view, content_hash(view)))
-    engine5 = DamageReplay(*inputs, **shared, conversions=mine)
+    engine3 = DamageReplay(*inputs, constants=constants)
+    engine4 = DamageReplay(*inputs, **shared, constants=constants, conversions=(view, content_hash(view)))
+    engine5 = DamageReplay(*inputs, **shared, constants=constants, conversions=mine)
     world = make_world(costs, profiles, data, pas, gears)
     skip = {(r["effect_id"], r["level"], r["part"]) for r in snap["rows"] if r["stats"]}
     levels = []
@@ -269,6 +270,6 @@ if __name__ == "__main__":
     parser.add_argument("--allow", action="append", help="comma list of scenario names classed as PoB drift")
     for kind in ("weapon", "support", "skill"):
         parser.add_argument(f"--{kind}-map", action="append", metavar="POB_NAME=CLIENT_ID")
-    for key in ("cost", "timing", "profile", "damage", "passives", "gear", "conversions"):
+    for key in ("cost", "timing", "profile", "damage", "passives", "gear", "conversions", "constants"):
         parser.add_argument("--" + key + "-hash", required=True)
     check(parser.parse_args())

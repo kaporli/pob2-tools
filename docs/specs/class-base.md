@@ -1,6 +1,6 @@
 # Character base stats from class and level (#244)
 
-`catalog.class_base/1` gives a naked character's Life, Mana, EnergyShield, Str, Dex, Int, Accuracy,
+`catalog.class_base/2` gives a naked character's Life, Mana, EnergyShield, Str, Dex, Int, Accuracy,
 Evasion, Armour and Spirit from a class and a level, and lets `typed-hit/5` derive an attack's base
 accuracy from them. `typed-hit/1` to `/5` results are unchanged when no `character` is given.
 
@@ -14,23 +14,21 @@ The reader flag `--base` is a superset of `--typed3` (other flags' output is unc
 the constants below, and `load(snapshot, digest)` refuses a stale digest or constants that differ from the code.
 A class is addressed by its client `Name`. Duplicate ids or names are refused.
 
-## Constants (PoB 2e216b1)
+## Constants
 
-PoB reads them from `Metadata/Characters/Character.ot` (`Data/Misc.lua` `characterConstants`). The client has no
-table with them (`Characters` only has the per-class bases), so they stay fixed in the code.
+`catalog.class_base/2` embeds a `catalog.client_constants/1` snapshot (`client_constants`, with its hash) and
+`load` returns a `ClassIndex` whose `constants` are those client values: `life_per_level` 12, `mana_per_level` 4,
+`accuracy_rating_per_level` 6, `base_evasion_rating` 7 (Character.ot) and `max_level` 100 (ExperienceLevels).
+See [client-constants.md](client-constants.md). The values below have no client source found yet and stay fixed in
+the code with their PoB lines (PoB 2e216b1); `load` refuses a snapshot whose copy differs.
 
 | Key | Value | PoB source |
 |---|---|---|
-| `life_per_level` | 12 | Misc.lua 293 |
-| `mana_per_level` | 4 | Misc.lua 294 |
-| `accuracy_rating_per_level` | 6 | Misc.lua 295, CalcSetup.lua 977 |
-| `base_evasion_rating` | 7 | Misc.lua 292, CalcSetup.lua 976 |
 | `life_per_strength` | 2 | CalcPerform.lua 706 |
 | `mana_per_intelligence` | 2 | CalcPerform.lua 717 |
 | `accuracy_per_dexterity` | 6 | Data.lua 250 `AccuracyPerDexBase`, CalcPerform.lua 712 |
-| `max_level` | 100 | CalcSetup.lua 967 |
 
-`strength_per_level`, `dexterity_per_level` and `intelligence_per_level` (Misc.lua 298-300) are 0 and unread.
+`strength_per_level`, `dexterity_per_level` and `intelligence_per_level` (Character.ot) are 0 and unread.
 Dexterity gives no Evasion and Strength no Armour in this PoB.
 
 Quest rewards (default on in PoB, ConfigOptions.lua 56-80): +20 maximum Life (QuestRewards.lua 45), 5% increased

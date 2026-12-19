@@ -9,11 +9,12 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass
 
+from ..catalog.client_constants import Constants
+
 TYPES = ("physical", "lightning", "cold", "fire", "chaos")  # PoB dmgTypeList order
 ELEMENTS = ("lightning", "cold", "fire", "chaos")  # the resisted types
-ARMOUR_RATIO = 10  # Data.lua 270
-PHYSICAL_CAP = 90  # characterConstants maximum_physical_damage_reduction_%, Misc.lua 287 (monsters: 75)
-EVADE_CAP = 95  # gameConstants DefaultMaxEvadeChancePercent, Misc.lua 124
+ARMOUR_RATIO = 10  # PoB Data.lua 270, no client source found
+# Physical reduction cap (Character.ot) and evade cap (GameConstants) come from the client constants, `rules`.
 MAX_RESIST = 90  # Data.lua MaxResistCap
 RESIST_FLOOR = -200  # Data.lua ResistFloor
 HITS_SPEEDUP = 8  # Data.lua 312 ehpCalcSpeedUp
@@ -88,7 +89,7 @@ class Defences:
 class Hit:
     """One enemy hit: raw damage per type, accuracy, crit and penetration, as PoB's enemy config reads them.
 
-    `crit_bonus` is PoB enemyCritDamage (percent extra, 30 by default there). `penetration` is elemental
+    `crit_bonus` is PoB enemyCritDamage (percent extra; the client's Monster.ot base_critical_hit_damage_bonus). `penetration` is elemental
     penetration, `overwhelm` is physical damage reduction overwhelm, both percent points. `hit_rate` (hits per
     second) is only needed by survival(); PoB's default enemy speed is 700 ms, i.e. 1 / 0.7.
     """
@@ -130,9 +131,9 @@ def monster_hit_chance(evasion: int, accuracy: int) -> int:
     return max(min(pob_round(raw), 100), 5)
 
 
-def evade_chance(evasion: int, accuracy: int) -> int:
+def evade_chance(evasion: int, accuracy: int, *, rules: Constants) -> int:
     """CalcDefence 1511-1515, 1523: 100 - hit chance, 0 to 95. PoB applies it to melee, projectile and spell alike."""
-    return max(0, min(EVADE_CAP, 100 - monster_hit_chance(evasion, accuracy)))
+    return max(0, min(rules.evade_cap, 100 - monster_hit_chance(evasion, accuracy)))
 
 
 def armour_reduction(armour: int, raw: float) -> int:
@@ -147,13 +148,13 @@ def _resist_multiplier(resist: int, pen: int) -> float:
     return 1 - (max(resist - pen, 0) if resist > 0 else resist) / 100
 
 
-def taken_per_hit(defences: Defences, hit: Hit) -> Incoming:
+def taken_per_hit(defences: Defences, hit: Hit, *, rules: Constants) -> Incoming:
     """Damage reaching the pools from one hit (CalcDefence 2250-2256, 2509-2562, 2590)."""
     if not isinstance(defences, Defences):
         raise TypeError("defences must be a Defences")
     if not isinstance(hit, Hit):
         raise TypeError("hit must be a Hit")
-    evade = evade_chance(defences.evasion, hit.accuracy)
+    evade = evade_chance(defences.evasion, hit.accuracy, rules=rules)
     crit = max(min(hit.crit_chance * (1 - evade / 100), 100), 0)
     crit_effect = 1 + crit / 100 * (hit.crit_bonus / 100)
     resist = dict(defences.resistances)
@@ -166,8 +167,8 @@ def taken_per_hit(defences: Defences, hit: Hit) -> Incoming:
         if kind == "physical":
             reduct = 0
             if defences.armour > 0:
-                reduct = min(PHYSICAL_CAP, armour_reduction(defences.armour, damage))
-            mult = 1 - max(min(PHYSICAL_CAP, reduct - hit.overwhelm), 0) / 100
+                reduct = min(rules.player_physical_cap, armour_reduction(defences.armour, damage))
+            mult = 1 - max(min(rules.player_physical_cap, reduct - hit.overwhelm), 0) / 100
             physical_reduction = 100 - mult * 100
             taken[kind] = max(damage * mult, 0)
         else:
@@ -176,7 +177,7 @@ def taken_per_hit(defences: Defences, hit: Hit) -> Incoming:
     return Incoming(evade, crit_effect, physical_reduction, taken, expected)
 
 
-def max_hit(defences: Defences, kind: str, penetration: int = 0, overwhelm: float = 0) -> int:
+def max_hit(defences: Defences, kind: str, penetration: int = 0, overwhelm: float = 0, *, rules: Constants) -> int:
     """Largest raw hit of one type that does not kill (CalcDefence 3693-3745, 3793), no conversion.
 
     Pool is life plus energy shield (halved for chaos). Armour makes physical a quadratic, solved as PoB does.
@@ -202,7 +203,7 @@ def max_hit(defences: Defences, kind: str, penetration: int = 0, overwhelm: floa
     b = armour * one_minus - armour - target * ARMOUR_RATIO
     c = -target * armour
     raw = (math.sqrt(max(b * b - 4 * a * c, 0)) - b) / (2 * a)
-    cap = target / (1 - (PHYSICAL_CAP - overwhelm) / 100)
+    cap = target / (1 - (rules.player_physical_cap - overwhelm) / 100)
     return pob_round(math.floor(max(min(raw, cap), target)))
 
 
@@ -275,7 +276,7 @@ class Survival:
     dies_before: bool
 
 
-def survival(defences: Defences, hit: Hit, duration: float) -> Survival:
+def survival(defences: Defences, hit: Hit, duration: float, *, rules: Constants) -> Survival:
     """PoB's deterministic hits-to-die against a repeating hit (CalcDefence 3222, 3359-3396, 3403).
 
     dies_before is time_to_death < duration. Evasion enters as the chance a hit does not land.
@@ -288,7 +289,7 @@ def survival(defences: Defences, hit: Hit, duration: float) -> Survival:
         raise ValueError("hit_rate is required for survival")
     if _num(duration, "duration") <= 0:
         raise ValueError("duration must be positive")
-    incoming = taken_per_hit(defences, hit)
+    incoming = taken_per_hit(defences, hit, rules=rules)
     hits = _hits_to_die(defences.life, defences.energy_shield, incoming.taken, 1, [0])
     total_hits = hits / (1 - incoming.evade_chance / 100)
     ehp = total_hits * sum(v for _, v in hit.damage) if hits != math.inf else math.inf

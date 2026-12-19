@@ -13,6 +13,7 @@ from pob2opt.domain.identity import content_hash
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
 import check_defences  # noqa: E402
+import client_constants_fixture as cc  # noqa: E402
 
 # name, integer id, Str, Dex, Int (bases 16 and 30 as in the client).
 CLASSES = (("Witch", 1, 7, 7, 15), ("Ranger", 2, 7, 15, 7), ("Duelist", 3, 11, 11, 7), ("Warrior", 6, 15, 7, 7))
@@ -23,7 +24,8 @@ def index():
              "dexterity": b, "intelligence": c, "unarmed_min": 2, "unarmed_max": 5, "unarmed_speed": 606}
             for n, i, a, b, c in CLASSES]
     snap = {"schema": class_base.SCHEMA, "sources": {},
-            "constants": {k: v for k, (v, _) in class_base.CONSTANTS.items()},
+            "client_constants": cc.SNAPSHOT, "client_constants_sha256": cc.HASH,
+            "constants": {k: v for k, (v, _) in class_base.UNSOURCED.items()},
             "quest": dict(class_base.QUEST), "classes": rows}
     return class_base.load(snap, content_hash(snap))
 
@@ -200,9 +202,12 @@ EXCERPTS = (RUNS / "passive-excerpt" / "passives.json", RUNS / "gear-excerpt" / 
 
 
 @pytest.mark.skipif(not all(p.is_file() for p in EXCERPTS), reason="defence excerpts not present")
-def test_audit_against_pob_excerpts(capsys):
+def test_audit_against_pob_excerpts(capsys, tmp_path):
     pas_path, mods_path, stats_path, pob_path, scn_path = EXCERPTS
-    check_defences.main(["--passives-excerpt", str(pas_path), "--gear-excerpt", str(mods_path),
+    constants = tmp_path / "constants.json"
+    constants.write_text(json.dumps(cc.SNAPSHOT), encoding="utf-8")
+    check_defences.main(["--constants-snapshot", str(constants), "--constants-hash", cc.HASH,
+                         "--passives-excerpt", str(pas_path), "--gear-excerpt", str(mods_path),
                          "--class-stats", str(stats_path), "--pob-defences", str(pob_path),
                          "--scenarios", str(scn_path)])
     out = capsys.readouterr().out
@@ -210,7 +215,7 @@ def test_audit_against_pob_excerpts(capsys):
 
 
 def test_audit_reports_a_mismatch_with_evidence():
-    idx = check_defences.excerpt_class_index([{"class": "Witch", "class_id": 1, "Str": 7, "Dex": 7, "Int": 15}])
+    idx = check_defences.excerpt_class_index([{"class": "Witch", "class_id": 1, "Str": 7, "Dex": 7, "Int": 15}], cc.RULES)
     scn = {"name": "s", "class": "Witch", "level": 50, "nodes": [1], "items": []}
     ok = {"name": "s", "out": check_defences.flat(defences(idx, "Witch", 50, (1,), (), PASSIVES, GEAR))}
     bad = {"name": "s", "out": {**ok["out"], "Life": ok["out"]["Life"] + 1}}
@@ -249,7 +254,7 @@ def test_local_defence_mods_on_armour_slots_are_refused_not_applied():
 
 
 def test_audit_fails_a_field_pob_does_not_report():
-    idx = check_defences.excerpt_class_index([{"class": "Witch", "class_id": 1, "Str": 7, "Dex": 7, "Int": 15}])
+    idx = check_defences.excerpt_class_index([{"class": "Witch", "class_id": 1, "Str": 7, "Dex": 7, "Int": 15}], cc.RULES)
     scn = {"name": "s", "class": "Witch", "level": 50, "nodes": [], "items": []}
     full = check_defences.flat(defences(idx, "Witch", 50, (), (), PASSIVES, GEAR))
     pob = {"name": "s", "out": {k: v for k, v in full.items() if k != "Spirit"}}

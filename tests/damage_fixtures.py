@@ -1,5 +1,7 @@
 import copy
 
+import client_constants_fixture as cc
+
 from pob2opt.combat.damage_replay import DamageReplay, HitRequest
 from pob2opt.combat.encounter import Actor, Target
 from pob2opt.domain.identity import content_hash
@@ -26,7 +28,7 @@ def make(tags=("Attack",), req=REQ, mut=None, **level):
 
 def go(args, weapon_id="bow1", reqs=None, **kw):
     reqs = reqs or [HitRequest(0, "fire", 1, "t")]
-    return DamageReplay(*args).run(Actor(30), (Target("t", 1000),), reqs, LIMIT, weapon_id=weapon_id, **kw)
+    return DamageReplay(*args, constants=cc.PAIR).run(Actor(30), (Target("t", 1000),), reqs, LIMIT, weapon_id=weapon_id, **kw)
 
 
 def spell(**kw):

@@ -4,9 +4,10 @@ from __future__ import annotations
 from dataclasses import dataclass
 from fractions import Fraction
 
+from ..catalog.client_constants import Constants
+
 RESISTED = ("fire", "cold", "lightning", "chaos")
-BASE_RESIST_CAP = 75
-ARMOUR_CAP = Fraction(3, 4)  # PoB monsterConstants, distinct from the player cap
+# The enemy caps (resistance and physical reduction, 75) are Monster.ot values passed as `rules`.
 
 
 @dataclass(frozen=True)
@@ -41,15 +42,21 @@ class Enemy:
                 raise ValueError(f"duplicate resistance: {name}")
             if type(value) is not int:
                 raise TypeError("resistance value must be an int")
-            if not -200 <= value <= BASE_RESIST_CAP:
-                raise ValueError(f"resistance must be in [-200, {BASE_RESIST_CAP}]")
+            if value < -200:
+                raise ValueError("resistance must be at least -200")
             seen.add(name)
 
 
-def mitigate(damage: dict[str, Fraction], enemy: Enemy) -> dict[str, Fraction]:
-    """Return expected damage after armour (physical) and resistances."""
+def mitigate(damage: dict[str, Fraction], enemy: Enemy, rules: Constants) -> dict[str, Fraction]:
+    """Return expected damage after armour (physical) and resistances. rules: the client constants."""
     if not isinstance(enemy, Enemy):
         raise TypeError("enemy must be an Enemy")
+    if not isinstance(rules, Constants):
+        raise TypeError("rules must be client Constants")
+    for name, value in enemy.resistances:
+        if value > rules.monster_max_resist:
+            raise ValueError(f"resistance must be in [-200, {rules.monster_max_resist}]")
+    armour_cap = Fraction(rules.monster_physical_cap, 100)
     if not isinstance(damage, dict):
         raise TypeError("damage must be a dict")
     resist = dict(enemy.resistances)
@@ -65,7 +72,7 @@ def mitigate(damage: dict[str, Fraction], enemy: Enemy) -> dict[str, Fraction]:
         if kind == "physical":
             reduction = Fraction(0)
             if amount:
-                reduction = min(ARMOUR_CAP, Fraction(enemy.armour, enemy.armour + 10 * amount))
+                reduction = min(armour_cap, Fraction(enemy.armour, enemy.armour + 10 * amount))
             out[kind] = amount * (1 - reduction)
         else:
             out[kind] = amount * Fraction(100 - resist.get(kind, 0), 100)

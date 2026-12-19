@@ -13,10 +13,9 @@ from ..catalog import armour_bases, class_base
 from ..catalog.passives import DEFENCE_NAMES
 from . import modifiers
 
-# ConfigOptions.lua 113: the resistance penalty list (default Endgame, -60; CalcSetup.lua 980-982).
-PENALTIES = (0, -10, -20, -30, -40, -50, -60)
-# Data.lua 256-257: ResistFloor and MaxResistCap. CalcSetup.lua 27-30 and Misc.lua 286: base maximum 75.
-RESIST_FLOOR, RESIST_CAP, RESIST_MAX = -200, 90, 75
+# Resistance penalties and the base maximum (75) come from the client constants on the class index
+# (HideoutResistPenalties, Character.ot). No client source found yet: PoB Data.lua 256-257 ResistFloor, MaxResistCap.
+RESIST_FLOOR, RESIST_CAP = -200, 90
 # Quest rewards on by default (ConfigOptions.lua 56-80, QuestRewards.lua 7, 86, 127): +10% to each element.
 QUEST_RESISTANCE = 10
 ELEMENTS = ("Fire", "Cold", "Lightning")
@@ -109,12 +108,12 @@ def defences(index, class_name, level, nodes, items, passives, gear, resistance_
     the index (by id, else unique name) or of a class the slot cannot hold stays refused. Without it every
     armour piece is refused as before.
     """
-    if type(resistance_penalty) is not int or resistance_penalty not in PENALTIES:
-        raise ValueError(f"resistance_penalty must be one of {PENALTIES}")
+    if type(resistance_penalty) is not int or resistance_penalty not in index.constants.resist_penalties:
+        raise ValueError(f"resistance_penalty must be one of {index.constants.resist_penalties}")
     if type(quests) is not bool:
         raise ValueError("quests must be a bool")
-    c = {k: v for k, (v, _) in class_base.CONSTANTS.items()}
-    row, level = class_base._class(index, class_name), class_base._level(level)
+    c, k = index.constants, index.unsourced
+    row, level = class_base._class(index, class_name), class_base._level(level, index)
     got = modifiers.collect(passives, gear, weapons, nodes, items, scope="all")
     weapon_ids = {w["base_id"] for w in weapons}
     armour_slots = {it["slot"] for it in items
@@ -158,14 +157,14 @@ def defences(index, class_name, level, nodes, items, passives, gear, resistance_
     s = _sums([r for r in use if r["name"] in DEFENCE_NAMES])
     q = class_base.QUEST if quests else dict.fromkeys(class_base.QUEST, 0)
     # Base Life and Mana: 12 / 4 per level on the client base, Str and Int bonuses (CalcPerform.lua 706, 717), quest +20.
-    life = _pool(s, ("Life",), row["base_life"] + c["life_per_level"] * level
-                 + c["life_per_strength"] * attrs["Str"] + q["life"], q["life_inc_pct"], 1)
-    mana = _pool(s, ("Mana",), row["base_mana"] + c["mana_per_level"] * level
-                 + c["mana_per_intelligence"] * attrs["Int"], q["mana_inc_pct"], 1)
+    life = _pool(s, ("Life",), row["base_life"] + c.life_per_level * level
+                 + k["life_per_strength"] * attrs["Str"] + q["life"], q["life_inc_pct"], 1)
+    mana = _pool(s, ("Mana",), row["base_mana"] + c.mana_per_level * level
+                 + k["mana_per_intelligence"] * attrs["Int"], q["mana_inc_pct"], 1)
     spirit = _pool(s, ("Spirit",), q["spirit"], 0, 1)
     # 1378-1457: BASE of Armour and ArmourAndEvasion, INC of the same names (Defences is not a modeled name).
     armour_total = _pool(s, ("Armour", "ArmourAndEvasion"), 0, 0, 0, slot_values["Armour"])
-    evasion = _pool(s, ("Evasion", "ArmourAndEvasion"), c["base_evasion_rating"], 0, 0, slot_values["Evasion"])
+    evasion = _pool(s, ("Evasion", "ArmourAndEvasion"), c.base_evasion_rating, 0, 0, slot_values["Evasion"])
     shield = _pool(s, ("EnergyShield",), 0, 0, 0, slot_values["EnergyShield"])
     res = {}
     for name in RESISTS:
@@ -178,7 +177,7 @@ def defences(index, class_name, level, nodes, items, passives, gear, resistance_
         # 934-948: total = base * max(1 + inc / 100, 0), truncated toward zero (m_modf); 951-967: max, floor, overcap.
         inc = max(1 + sum(s.get((n, "INC"), 0) for n in names) / 100, 0)
         total = math.trunc(base * inc)
-        top = math.trunc(min(RESIST_CAP, RESIST_MAX + sum(s.get((n, "BASE"), 0) for n in maxes)))
+        top = math.trunc(min(RESIST_CAP, c.player_max_resist + sum(s.get((n, "BASE"), 0) for n in maxes)))
         res[name] = {"total": total, "max": top, "capped": max(min(total, top), RESIST_FLOOR),
                      "overcap": max(0, total - top)}
     applied = [(r["source"], r["name"], r["kind"], r["value"]) for r in use] + applied_local

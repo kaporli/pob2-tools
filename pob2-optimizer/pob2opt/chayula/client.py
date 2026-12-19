@@ -14,6 +14,7 @@ from .reconcile import add, empty, reconcile, snapshot
 
 ROOT = Path(__file__).resolve().parents[3]
 READER = ROOT / "scripts/chayula_dat.mjs"
+FILE_READER = ROOT / "scripts/client_files.mjs"
 LEVEL = 31
 
 
@@ -298,6 +299,35 @@ def read_tables(root, tools, *, mechanics=False, timing=False, profiles=False, d
         cmd.append("--timing")
     elif mechanics:
         cmd.append("--mechanics")
+    result = subprocess.run(cmd, capture_output=True, timeout=300)
+    if result.returncode:
+        raise ValueError("check Bundles2 and pinned schema: " + result.stderr.decode(errors="replace"))
+    raw = json.loads(result.stdout)
+    digest = document_hash((tools / "schema.json").read_bytes())
+    if raw["schema_hash"] != digest:
+        raise ValueError("schema changed during extraction")
+    if installation(root) != build:
+        raise ValueError("Steam installation changed during extraction")
+    return build, versions, digest, raw
+
+
+def read_files(root, tools, paths=(), tables=()):
+    """Bundle files and DAT columns from the client, read by scripts/client_files.mjs with the same pinned tools.
+
+    paths: bundle index paths, returned as UTF-8 text in raw["contents"] (None when absent).
+    tables: (name, columns) pairs read from Data/Balance/<name>.datc64 into raw["tables"].
+    Returns (steam build, tool versions, schema digest, raw) with raw["files"] and raw["bundles"] the SHA-256 of
+    every file and bundle read.
+    """
+    build = installation(root)
+    node = tools / "node_modules/node-win-x64/bin/node.exe"
+    versions = {"node-win-x64": "22.16.0", "ooz-wasm": "2.0.0",
+                "pathofexile-dat": "16.1.1", "pathofexile-dat-schema": "8.0.0"}
+    for package, version in versions.items():
+        meta = tools / "node_modules" / package / "package.json"
+        if not meta.is_file() or json.loads(meta.read_bytes())["version"].removeprefix("v") != version:
+            raise ValueError(f"expected {package}@{version} in tools directory")
+    cmd = [node, FILE_READER, root, tools, *paths, *(f"table:{name}:{','.join(columns)}" for name, columns in tables)]
     result = subprocess.run(cmd, capture_output=True, timeout=300)
     if result.returncode:
         raise ValueError("check Bundles2 and pinned schema: " + result.stderr.decode(errors="replace"))

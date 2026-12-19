@@ -3,6 +3,8 @@ import copy
 
 import pytest
 
+import client_constants_fixture as cc
+
 from pob2opt.catalog import class_base
 from pob2opt.combat.damage_replay import DamageReplay, HitRequest, hit_chance
 from pob2opt.combat.encounter import Actor, Target
@@ -26,7 +28,8 @@ def snapshot(classes=CLASSES):
              "unarmed_speed": 606}
             for n, i, s, d, t in classes]
     snap = {"schema": class_base.SCHEMA, "sources": {},
-            "constants": {k: v for k, (v, _) in class_base.CONSTANTS.items()},
+            "client_constants": cc.SNAPSHOT, "client_constants_sha256": cc.HASH,
+            "constants": {k: v for k, (v, _) in class_base.UNSOURCED.items()},
             "quest": dict(class_base.QUEST), "classes": rows}
     return snap, content_hash(snap)
 
@@ -213,6 +216,25 @@ def test_results_without_a_character_do_not_change():
 def test_class_base_needs_typed_hit_5():
     with pytest.raises(ValueError, match="typed-hit/5"):
         DamageReplay(*damage(True), class_base=snapshot())
+
+
+def test_constants_must_match_the_class_base_constants():
+    other = cc.snapshot(life_per_level=13)
+    pas, gear = passive_snapshot(*NODES), gear_snapshot()
+    with pytest.raises(ValueError, match="differ"):
+        DamageReplay(*damage(True), passives=(pas, content_hash(pas)), gear=(gear, content_hash(gear)),
+                     conversions=conversions2(), class_base=snapshot(), constants=(other, content_hash(other)))
+
+
+def test_level_cap_and_life_come_from_the_client_constants():
+    snap, _ = snapshot()
+    snap = copy.deepcopy(snap)
+    client = cc.snapshot(life_per_level=13)
+    snap["client_constants"], snap["client_constants_sha256"] = client, content_hash(client)
+    idx = class_base.load(snap, content_hash(snap))
+    assert class_base.character(idx, "Witch", 1)["Life"] == round((16 + 13 + 14 + 20) * 1.05 + 1e-9)
+    with pytest.raises(ValueError):
+        class_base.character(idx, "Witch", 101)
 
 
 def test_attributes_round_in_doubles_as_pob_does():
