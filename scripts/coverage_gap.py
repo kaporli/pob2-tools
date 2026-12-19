@@ -137,12 +137,17 @@ RULES = (
     ("condition", "enemy-state wording (frozen, hindered, ignited ... enemies): a condition the caller supplies, no ailment is simulated",
      _has(_STATE + "[ _](monsters|enemies)", "(monsters|enemies) (that are |affected by |which are )?" + _STATE,
           "vs_" + _STATE, "against " + _STATE)),
+    ("outside", "debuffs and curses on the player (`on you`, expiry): they act on another entity or last over time, not on the declared hit",
+     _has("on you", "on_self", "expire*", "self_curse")),
+    ("condition", "enemy-state wording (Intimidate, Withered, Exposure, curse, hex, mark on the enemy): a condition the caller supplies; "
+                  "the client text states no duration, stacking or other entity",
+     _has("intimidat*", "wither*", "exposure", "curses?", "hexes", "hex", "debuffs?", "vulnerab*", "enfeeble")),
     ("outside", "ailments, status and debuffs (Stats.Category Ailments, or ignite, shock, freeze, stun, poison, bleed, pin, slow, "
                 "armour break)",
      _either(_category("Ailments"),
              _has("ignit*", "shock*", "freez*", "frozen", "stun*", "poison*", "bleed*", "pin", "buildup", "slow*", "chill*",
                   "ailments?", "corrupted.blood", "hinder*", "threshold", "armour.break", "broken.armour", "sundered",
-                  "intimidat*", "daze*", "wither*", "exposure", "curses?", "debuffs?"))),
+                  "daze*"))),
     ("outside", "reflect and damage over time taken (not the declared hit)",
      _has("return_to_melee", "reflect*", "damage_taken_per_minute", r"take \{0\} chaos", "chaos damage taken per",
           "thorns", "dot_multiplier", "damage over time")),

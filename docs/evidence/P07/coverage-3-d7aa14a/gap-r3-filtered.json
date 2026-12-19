@@ -4,49 +4,30 @@
    "candidates": 1944,
    "ranked_original_metric": 0,
    "decided_at_9_10": 0,
-   "in_model_at_9_10": 1754,
+   "in_model_at_9_10": 1944,
    "units": {
-    "applied": 9558,
+    "applied": 10044,
     "judged": 2592,
-    "outside": 17820,
-    "condition": 3564,
-    "applied-elsewhere": 648,
-    "inside-open": 486
+    "outside": 16362,
+    "condition": 5022,
+    "applied-elsewhere": 648
    }
   },
   "sorceress": {
    "candidates": 324,
    "ranked_original_metric": 0,
    "decided_at_9_10": 0,
-   "in_model_at_9_10": 270,
+   "in_model_at_9_10": 324,
    "units": {
-    "applied": 972,
-    "outside": 2970,
+    "applied": 1053,
+    "outside": 2781,
     "judged": 297,
-    "condition": 486,
-    "inside-open": 81,
+    "condition": 675,
     "applied-elsewhere": 108
    }
   }
  },
  "buckets": [
-  {
-   "verdict": "outside",
-   "mechanic": "ailments, status and debuffs (Stats.Category Ailments, or ignite, shock, freeze, stun, poison, bleed, pin, slow, armour break)",
-   "rows": {
-    "warrior": 4536,
-    "sorceress": 1026
-   },
-   "distinct_stats": {
-    "warrior": 9,
-    "sorceress": 10
-   },
-   "basis": [
-    "client-field",
-    "wording"
-   ],
-   "example": "withered_magnitude_+%"
-  },
   {
    "verdict": "outside",
    "mechanic": "minions, companions, allies, totems, traps, mines, banners, extra hits and triggers",
@@ -98,6 +79,23 @@
   },
   {
    "verdict": "outside",
+   "mechanic": "ailments, status and debuffs (Stats.Category Ailments, or ignite, shock, freeze, stun, poison, bleed, pin, slow, armour break)",
+   "rows": {
+    "warrior": 2106,
+    "sorceress": 567
+   },
+   "distinct_stats": {
+    "warrior": 5,
+    "sorceress": 6
+   },
+   "basis": [
+    "client-field",
+    "wording"
+   ],
+   "example": "shock_chance_+%"
+  },
+  {
+   "verdict": "outside",
    "mechanic": "recovery, leech, regeneration, recoup, on-kill or on-block gains (not scored: no recovery over time)",
    "rows": {
     "warrior": 1620,
@@ -111,6 +109,22 @@
     "wording"
    ],
    "example": "local_life_leech_from_physical_damage_permyriad"
+  },
+  {
+   "verdict": "condition",
+   "mechanic": "enemy-state wording (Intimidate, Withered, Exposure, curse, hex, mark on the enemy): a condition the caller supplies; the client text states no duration, stacking or other entity",
+   "rows": {
+    "warrior": 1458,
+    "sorceress": 189
+   },
+   "distinct_stats": {
+    "warrior": 3,
+    "sorceress": 2
+   },
+   "basis": [
+    "wording"
+   ],
+   "example": "withered_magnitude_+%"
   },
   {
    "verdict": "outside",
@@ -127,6 +141,22 @@
     "wording"
    ],
    "example": "charm_charges_gained_+%"
+  },
+  {
+   "verdict": "outside",
+   "mechanic": "debuffs and curses on the player (`on you`, expiry): they act on another entity or last over time, not on the declared hit",
+   "rows": {
+    "warrior": 972,
+    "sorceress": 270
+   },
+   "distinct_stats": {
+    "warrior": 1,
+    "sorceress": 2
+   },
+   "basis": [
+    "wording"
+   ],
+   "example": "curse_effect_on_self_+%"
   },
   {
    "verdict": "outside",
@@ -285,22 +315,6 @@
     "wording"
    ],
    "example": "mana_regeneration_rate_+%"
-  },
-  {
-   "verdict": "inside-open",
-   "mechanic": "penetration, conversion, gain as extra: changes the hit, not implemented",
-   "rows": {
-    "warrior": 486,
-    "sorceress": 81
-   },
-   "distinct_stats": {
-    "warrior": 1,
-    "sorceress": 1
-   },
-   "basis": [
-    "wording"
-   ],
-   "example": "base_reduce_enemy_fire_resistance_%"
   },
   {
    "verdict": "outside",
@@ -3107,30 +3121,6 @@
     ]
    }
   },
-  "inside-open: penetration, conversion, gain as extra: changes the hit, not implemented": {
-   "base_reduce_enemy_fire_resistance_%": {
-    "rows": {
-     "warrior": 486,
-     "sorceress": 81
-    },
-    "reasons": [
-     "variants differ in wording"
-    ],
-    "text": "Damage Penetrates {0}% Fire Resistance",
-    "category": "Other Offensive Stats",
-    "files": [
-     "active_skill_gem_stat_descriptions.csd",
-     "expedition_relic_stat_descriptions.csd",
-     "gem_stat_descriptions.csd",
-     "skill_stat_descriptions.csd",
-     "stat_descriptions.csd"
-    ],
-    "is_local": false,
-    "basis": [
-     "wording:'reduce_enemy_fire_resistance_% | damage penetrates {0}% fire resistance'"
-    ]
-   }
-  },
   "outside: charges: generation, consumption and maximum (no charge economy in a single hit)": {
    "charm_charges_gained_+%": {
     "rows": {
@@ -3169,7 +3159,7 @@
     ]
    }
   },
-  "outside: ailments, status and debuffs (Stats.Category Ailments, or ignite, shock, freeze, stun, poison, bleed, pin, slow, armour break)": {
+  "condition: enemy-state wording (Intimidate, Withered, Exposure, curse, hex, mark on the enemy): a condition the caller supplies; the client text states no duration, stacking or other entity": {
    "withered_magnitude_+%": {
     "rows": {
      "warrior": 648
@@ -3208,6 +3198,26 @@
      "wording:'exposure'"
     ]
    },
+   "base_intimidate_effect_+%": {
+    "rows": {
+     "warrior": 486,
+     "sorceress": 81
+    },
+    "reasons": [
+     "open subject"
+    ],
+    "text": "{0}% increased effect of Intimidate",
+    "category": "Other Offensive Stats",
+    "files": [
+     "stat_descriptions.csd"
+    ],
+    "is_local": false,
+    "basis": [
+     "wording:'intimidate'"
+    ]
+   }
+  },
+  "outside: ailments, status and debuffs (Stats.Category Ailments, or ignite, shock, freeze, stun, poison, bleed, pin, slow, armour break)": {
    "shock_chance_+%": {
     "rows": {
      "warrior": 324
@@ -3244,42 +3254,6 @@
     "is_local": false,
     "basis": [
      "client-field:Stats.Category=Ailments"
-    ]
-   },
-   "base_intimidate_effect_+%": {
-    "rows": {
-     "warrior": 486,
-     "sorceress": 81
-    },
-    "reasons": [
-     "open subject"
-    ],
-    "text": "{0}% increased effect of Intimidate",
-    "category": "Other Offensive Stats",
-    "files": [
-     "stat_descriptions.csd"
-    ],
-    "is_local": false,
-    "basis": [
-     "wording:'intimidate'"
-    ]
-   },
-   "curse_effect_on_self_+%": {
-    "rows": {
-     "warrior": 972,
-     "sorceress": 162
-    },
-    "reasons": [
-     "no consumer for CurseEffectOnYou"
-    ],
-    "text": "{0}% increased effect of Curses on you",
-    "category": "Misc",
-    "files": [
-     "stat_descriptions.csd"
-    ],
-    "is_local": false,
-    "basis": [
-     "wording:'curse'"
     ]
    },
    "daze_magnitude_+%": {
@@ -3369,24 +3343,6 @@
     "is_local": false,
     "basis": [
      "wording:'stun'"
-    ]
-   },
-   "debuff_time_passed_+%": {
-    "rows": {
-     "sorceress": 108
-    },
-    "reasons": [
-     "no consumer for DebuffExpirySpeed"
-    ],
-    "text": "Debuffs on you expire {0}% faster",
-    "category": "Misc",
-    "files": [
-     "skill_stat_descriptions.csd",
-     "stat_descriptions.csd"
-    ],
-    "is_local": false,
-    "basis": [
-     "wording:'debuff'"
     ]
    }
   },
@@ -3536,6 +3492,44 @@
     "is_local": false,
     "basis": [
      "wording:'block'+engine:survival omits block (docs/specs/survival.md, Omitted)"
+    ]
+   }
+  },
+  "outside: debuffs and curses on the player (`on you`, expiry): they act on another entity or last over time, not on the declared hit": {
+   "curse_effect_on_self_+%": {
+    "rows": {
+     "warrior": 972,
+     "sorceress": 162
+    },
+    "reasons": [
+     "no consumer for CurseEffectOnYou"
+    ],
+    "text": "{0}% increased effect of Curses on you",
+    "category": "Misc",
+    "files": [
+     "stat_descriptions.csd"
+    ],
+    "is_local": false,
+    "basis": [
+     "wording:'on_self'"
+    ]
+   },
+   "debuff_time_passed_+%": {
+    "rows": {
+     "sorceress": 108
+    },
+    "reasons": [
+     "no consumer for DebuffExpirySpeed"
+    ],
+    "text": "Debuffs on you expire {0}% faster",
+    "category": "Misc",
+    "files": [
+     "skill_stat_descriptions.csd",
+     "stat_descriptions.csd"
+    ],
+    "is_local": false,
+    "basis": [
+     "wording:'on you'"
     ]
    }
   },

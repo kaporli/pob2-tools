@@ -7,6 +7,9 @@ reads the client's own wording of the stat (`catalog/fixtures/stat_lexicon_r3.js
 * skill level (`{0:+d} to Level of all Melee Skills`): the skill is replayed at its level plus the sum, if the skill has the Melee tag;
 * attribute choice (`+5 to any Attribute`): the caller names the attribute of each such node; without a choice the row stays unapplied;
 * maximum resistances (`Your Maximum Resistances are {0}%`): the maximum of each resistance is that value;
+* penetration (`Damage Penetrates {0}% Fire Resistance`, the elemental and per-type stats): the hit's enemy resists less (`PenEnemy`);
+  a negative value (`Your Hits treat Fire Resistance as {0}% higher`) raises it; positive resistance is never taken below 0, or below
+  the floor a `Penetrate Elemental Resistances down to a minimum of -50%` row gives;
 * armour also applies to elemental damage (`{0:+d}% of Armour also applies to Elemental Damage`): the survival model reduces
   fire, cold and lightning damage by armour as it does physical damage, with that share of the armour.
 """
@@ -15,9 +18,13 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 
 from . import conversion, modifiers
+from .mitigation import Enemy
 
 SUFFIX = "+r3"
 ATTRIBUTES = ("Str", "Dex", "Int")
+PENETRATION = {"FirePenetration": ("fire",), "ColdPenetration": ("cold",), "LightningPenetration": ("lightning",),
+               "ChaosPenetration": ("chaos",), "ElementalPenetration": ("fire", "cold", "lightning")}
+FLOOR = "PenetrationFloorElemental"
 GAIN = conversion.NAMES - {n for n in conversion.NAMES if n.startswith("Skill")}
 RESIST_MAX = frozenset({"FireResistMax", "ColdResistMax", "LightningResistMax", "ChaosResistMax"})
 NEEDS_CHOICE = "attribute choice required"
@@ -47,6 +54,15 @@ def choose(rows, choices):
     return out, unchosen
 
 
+@dataclass(frozen=True)
+class PenEnemy(Enemy):
+    """An enemy whose resistances the hit penetrates: `penetration` is ((damage type, percent), ...), `elemental_floor` the lowest
+    resistance penetration takes fire, cold and lightning to (0, or the override row's value)."""
+
+    penetration: tuple = ()
+    elemental_floor: int = 0
+
+
 @dataclass
 class Taken:
     rest: list
@@ -54,6 +70,14 @@ class Taken:
     unapplied: list = field(default_factory=list)  # (source, name, kind, value, reason)
     gain: list = field(default_factory=list)       # (mod name, value) for conversion.tables
     level: int = 0
+    pen: dict = field(default_factory=dict)
+    elemental_floor: int = 0
+
+    def enemy(self, enemy):
+        """The enemy with this hit's penetration, or the enemy itself when no row applied."""
+        if not self.pen:
+            return enemy
+        return PenEnemy(enemy.armour, enemy.resistances, enemy.evasion, tuple(sorted(self.pen.items())), self.elemental_floor)
 
 
 def _key(r, value):
@@ -71,8 +95,9 @@ def take(rows, tags, attack, conditions=frozenset(), counts=None, choices=()):
     out = Taken([])
     out.unapplied += [(r["source"], r["name"], r["kind"], r["value"], NEEDS_CHOICE) for r in unchosen]
     for r in rows:
-        mine = ((r["name"] in GAIN and r["kind"] == "EXTRA") or (r["name"] == "SkillLevel" and r["kind"] == "BASE")) \
-            and r.get("unapplied", "").startswith("no consumer")
+        mine = ((r["name"] in GAIN and r["kind"] == "EXTRA") or (r["name"] == "SkillLevel" and r["kind"] == "BASE")
+                or (r["name"] in PENETRATION and r["kind"] == "PENETRATE") or (r["name"] == FLOOR and r["kind"] == "OVERRIDE")
+                ) and r.get("unapplied", "").startswith("no consumer")
         if not mine:
             out.rest.append(r)
             continue
@@ -86,6 +111,13 @@ def take(rows, tags, attack, conditions=frozenset(), counts=None, choices=()):
             out.unapplied.append((r["source"], r["name"], r["kind"], r["value"], why))
         elif r["name"] == "SkillLevel":
             out.level += value
+            out.applied.append(_key(r, r["value"]))
+        elif r["name"] == FLOOR:
+            out.elemental_floor = min(out.elemental_floor, value)
+            out.applied.append(_key(r, r["value"]))
+        elif r["name"] in PENETRATION:
+            for t in PENETRATION[r["name"]]:
+                out.pen[t] = out.pen.get(t, 0) + value
             out.applied.append(_key(r, r["value"]))
         else:
             out.gain.append((r["name"], value))

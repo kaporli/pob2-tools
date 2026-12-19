@@ -523,6 +523,7 @@ class DamageReplay:
                 r3 = round3_module.take(char.rows, self._tags[req.skill], "Attack" in self._tags[req.skill], req.conditions,
                                         req.counts, req.choices)
                 char.rows = r3.rest
+                req = replace(req, enemy=r3.enemy(req.enemy))
             if len(char.local) > 1:
                 raise ValueError("two weapons worn: ambiguous")
             block = next(iter(char.local.values()), None)

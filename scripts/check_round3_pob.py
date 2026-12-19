@@ -26,6 +26,7 @@ from pob_oracle import POB_DEFAULT_REWARDS
 
 MACE = ("pob", "mace_strike_phys_pct+body")
 FIRE = ("pob", "fireball_fire_nodes+body")
+RES = ("pob", "fireball_fire_nodes+res+body")  # the fire scenario against an enemy with 40% fire resistance, body armour worn
 # name, scenario, stat the variant tests, node ids carrying it or [(mod id, roll)] on the body armour
 VARIANTS = (
     ("melee_attack_speed_node", MACE, "melee_attack_speed_+%", {"nodes": "stat"}),
@@ -41,8 +42,23 @@ VARIANTS = (
      {"mods": [("UniqueMaximumResistancesOverride1", "max")]}),
     ("armour_elemental_mod", FIRE, "armour_%_applies_to_fire_cold_lightning_damage",
      {"mods": [("ArmourAppliesToElementalDamage1", "max")]}),
+    ("pen_fire_25_mod", RES, "base_reduce_enemy_fire_resistance_%", {"mods": [("CorruptionUpgradeFirePenetration1", "min")]}),
+    ("pen_fire_past_zero_mods", RES, "base_reduce_enemy_fire_resistance_%",
+     {"mods": [("CorruptionUpgradeFirePenetration1", "max"), ("FirePenetrationUnique__1", "max")]}),
+    ("pen_elemental_mod", RES, "reduce_enemy_elemental_resistance_%", {"mods": [("AlloyElementalPenetration1", "max")]}),
+    ("pen_cold_on_fire_mod", RES, "base_reduce_enemy_cold_resistance_%", {"mods": [("ColdResistancePenetrationEssence1", "max")]}),
+    ("pen_below_zero_mods", RES, "elemental_penetration_can_go_down_to_override",
+     {"mods": [("CorruptionUpgradeFirePenetration1", "max"), ("FirePenetrationUnique__1", "max"),
+               ("UniqueElementalPenetrationBelowZero1", "max")]}),
     ("armour_elemental_node", FIRE, "armour_%_applies_to_fire_cold_lightning_damage", {"nodes": "stat"}),
 )
+
+
+def with_res_body(table):
+    """Adds the `+res+body` scenario (enemy fire resistance and a body armour) to a scenario table."""
+    base = table[("pob", "fireball_fire_nodes+res")]
+    table[RES] = {**base, "name": RES[1], "items": base["items"] + [J.BODY]}
+    return table
 
 
 def render(entry, value):
@@ -156,14 +172,14 @@ def main(argv=None):
     scorer = cs.from_client(args.install.resolve(), args.tools.resolve(), hashes, round3=True)
     s = scorer.snapshots
     world = v4.make_world(s["costs"], s["profiles"], s["damage"], s["passives"], s["gear"])
-    scenarios = J.load_scenarios(args.set)
+    scenarios = with_res_body(J.load_scenarios(args.set))
     if args.pob_results:
         saved = json.loads(args.pob_results.read_text(encoding="utf-8"))
         variants = [{**v, "key": tuple(v["key"])} for v in saved["variants"]]
         pob = saved["pob"]
     else:
         variants = variant_inputs(scorer)
-        pob_in = J.load_inputs(args.inputs)
+        pob_in = with_res_body(J.load_inputs(args.inputs))
         pob = slim(J.run_pob([pob_input(pob_in[v["key"]], v) for v in variants], args.pob2_mcp, args.pob_root, args.runner))
         if args.save_pob:
             args.save_pob.write_text(json.dumps({"variants": [{**v, "key": list(v["key"])} for v in variants], "pob": pob},

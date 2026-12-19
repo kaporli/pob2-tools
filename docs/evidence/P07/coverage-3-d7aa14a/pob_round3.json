@@ -38,6 +38,41 @@
    },
    {
     "jewels": [],
+    "name": "fireball_fire_nodes+res+body/baseline",
+    "out": {
+     "AccuracyHitChance": 100,
+     "Armour": 216,
+     "AverageDamage": 8.667,
+     "AverageHit": 8.667,
+     "ChaosResistTotal": 0,
+     "ChaosStoredHitMax": 0,
+     "ColdResistTotal": -50,
+     "ColdStoredHitMax": 0,
+     "CritChance": 7,
+     "CritMultiplier": 2,
+     "EnergyShield": 74,
+     "Evasion": 194,
+     "FireResistTotal": -50,
+     "FireStoredHitMax": 16,
+     "HitChance": 100,
+     "Life": 683,
+     "LightningResistTotal": -50,
+     "LightningStoredHitMax": 0,
+     "PhysicalStoredHitMax": 0,
+     "Speed": 0.83333333333333,
+     "TotalDPS": 7.2225,
+     "TotalEHP": 619.13160541661
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
     "name": "mace_strike_phys_pct+body/baseline",
     "out": {
      "AccuracyHitChance": 100,
@@ -411,6 +446,181 @@
    },
    {
     "jewels": [],
+    "name": "fireball_fire_nodes+res+body/pen_fire_25_mod",
+    "out": {
+     "AccuracyHitChance": 100,
+     "Armour": 216,
+     "AverageDamage": 12.27825,
+     "AverageHit": 12.27825,
+     "ChaosResistTotal": 0,
+     "ChaosStoredHitMax": 0,
+     "ColdResistTotal": -50,
+     "ColdStoredHitMax": 0,
+     "CritChance": 7,
+     "CritMultiplier": 2,
+     "EnergyShield": 74,
+     "Evasion": 194,
+     "FireResistTotal": -50,
+     "FireStoredHitMax": 16,
+     "HitChance": 100,
+     "Life": 683,
+     "LightningResistTotal": -50,
+     "LightningStoredHitMax": 0,
+     "PhysicalStoredHitMax": 0,
+     "Speed": 0.83333333333333,
+     "TotalDPS": 10.231875,
+     "TotalEHP": 619.13160541661
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "fireball_fire_nodes+res+body/pen_fire_past_zero_mods",
+    "out": {
+     "AccuracyHitChance": 100,
+     "Armour": 216,
+     "AverageDamage": 14.445,
+     "AverageHit": 14.445,
+     "ChaosResistTotal": 0,
+     "ChaosStoredHitMax": 0,
+     "ColdResistTotal": -50,
+     "ColdStoredHitMax": 0,
+     "CritChance": 7,
+     "CritMultiplier": 2,
+     "EnergyShield": 74,
+     "Evasion": 194,
+     "FireResistTotal": -50,
+     "FireStoredHitMax": 16,
+     "HitChance": 100,
+     "Life": 683,
+     "LightningResistTotal": -50,
+     "LightningStoredHitMax": 0,
+     "PhysicalStoredHitMax": 0,
+     "Speed": 0.83333333333333,
+     "TotalDPS": 12.0375,
+     "TotalEHP": 619.13160541661
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "fireball_fire_nodes+res+body/pen_elemental_mod",
+    "out": {
+     "AccuracyHitChance": 100,
+     "Armour": 216,
+     "AverageDamage": 10.83375,
+     "AverageHit": 10.83375,
+     "ChaosResistTotal": 0,
+     "ChaosStoredHitMax": 0,
+     "ColdResistTotal": -50,
+     "ColdStoredHitMax": 0,
+     "CritChance": 7,
+     "CritMultiplier": 2,
+     "EnergyShield": 74,
+     "Evasion": 194,
+     "FireResistTotal": -50,
+     "FireStoredHitMax": 16,
+     "HitChance": 100,
+     "Life": 683,
+     "LightningResistTotal": -50,
+     "LightningStoredHitMax": 0,
+     "PhysicalStoredHitMax": 0,
+     "Speed": 0.83333333333333,
+     "TotalDPS": 9.028125,
+     "TotalEHP": 619.13160541661
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "fireball_fire_nodes+res+body/pen_cold_on_fire_mod",
+    "out": {
+     "AccuracyHitChance": 100,
+     "Armour": 216,
+     "AverageDamage": 8.667,
+     "AverageHit": 8.667,
+     "ChaosResistTotal": 0,
+     "ChaosStoredHitMax": 0,
+     "ColdResistTotal": -50,
+     "ColdStoredHitMax": 0,
+     "CritChance": 7,
+     "CritMultiplier": 2,
+     "EnergyShield": 74,
+     "Evasion": 194,
+     "FireResistTotal": -50,
+     "FireStoredHitMax": 16,
+     "HitChance": 100,
+     "Life": 683,
+     "LightningResistTotal": -50,
+     "LightningStoredHitMax": 0,
+     "PhysicalStoredHitMax": 0,
+     "Speed": 0.83333333333333,
+     "TotalDPS": 7.2225,
+     "TotalEHP": 619.13160541661
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "fireball_fire_nodes+res+body/pen_below_zero_mods",
+    "out": {
+     "AccuracyHitChance": 100,
+     "Armour": 216,
+     "AverageDamage": 15.8895,
+     "AverageHit": 15.8895,
+     "ChaosResistTotal": 0,
+     "ChaosStoredHitMax": 0,
+     "ColdResistTotal": -50,
+     "ColdStoredHitMax": 0,
+     "CritChance": 7,
+     "CritMultiplier": 2,
+     "EnergyShield": 74,
+     "Evasion": 194,
+     "FireResistTotal": -50,
+     "FireStoredHitMax": 16,
+     "HitChance": 100,
+     "Life": 683,
+     "LightningResistTotal": -50,
+     "LightningStoredHitMax": 0,
+     "PhysicalStoredHitMax": 0,
+     "Speed": 0.83333333333333,
+     "TotalDPS": 13.24125,
+     "TotalEHP": 619.13160541661
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
     "name": "fireball_fire_nodes+body/armour_elemental_node_32764",
     "out": {
      "AccuracyHitChance": 100,
@@ -558,6 +768,17 @@
    "key": [
     "pob",
     "fireball_fire_nodes+body"
+   ],
+   "lines": [],
+   "mods": [],
+   "name": "baseline",
+   "nodes": [],
+   "stat": ""
+  },
+  {
+   "key": [
+    "pob",
+    "fireball_fire_nodes+res+body"
    ],
    "lines": [],
    "mods": [],
@@ -734,6 +955,127 @@
    "name": "armour_elemental_mod",
    "nodes": [],
    "stat": "armour_%_applies_to_fire_cold_lightning_damage"
+  },
+  {
+   "key": [
+    "pob",
+    "fireball_fire_nodes+res+body"
+   ],
+   "lines": [
+    "Damage Penetrates 25% Fire Resistance"
+   ],
+   "mods": [
+    {
+     "mod_id": "CorruptionUpgradeFirePenetration1",
+     "values": [
+      25
+     ]
+    }
+   ],
+   "name": "pen_fire_25_mod",
+   "nodes": [],
+   "stat": "base_reduce_enemy_fire_resistance_%"
+  },
+  {
+   "key": [
+    "pob",
+    "fireball_fire_nodes+res+body"
+   ],
+   "lines": [
+    "Damage Penetrates 40% Fire Resistance",
+    "Damage Penetrates 10% Fire Resistance"
+   ],
+   "mods": [
+    {
+     "mod_id": "CorruptionUpgradeFirePenetration1",
+     "values": [
+      40
+     ]
+    },
+    {
+     "mod_id": "FirePenetrationUnique__1",
+     "values": [
+      10
+     ]
+    }
+   ],
+   "name": "pen_fire_past_zero_mods",
+   "nodes": [],
+   "stat": "base_reduce_enemy_fire_resistance_%"
+  },
+  {
+   "key": [
+    "pob",
+    "fireball_fire_nodes+res+body"
+   ],
+   "lines": [
+    "Damage Penetrates 15% Elemental Resistances"
+   ],
+   "mods": [
+    {
+     "mod_id": "AlloyElementalPenetration1",
+     "values": [
+      15
+     ]
+    }
+   ],
+   "name": "pen_elemental_mod",
+   "nodes": [],
+   "stat": "reduce_enemy_elemental_resistance_%"
+  },
+  {
+   "key": [
+    "pob",
+    "fireball_fire_nodes+res+body"
+   ],
+   "lines": [
+    "Damage Penetrates 3% Cold Resistance"
+   ],
+   "mods": [
+    {
+     "mod_id": "ColdResistancePenetrationEssence1",
+     "values": [
+      3
+     ]
+    }
+   ],
+   "name": "pen_cold_on_fire_mod",
+   "nodes": [],
+   "stat": "base_reduce_enemy_cold_resistance_%"
+  },
+  {
+   "key": [
+    "pob",
+    "fireball_fire_nodes+res+body"
+   ],
+   "lines": [
+    "Damage Penetrates 40% Fire Resistance",
+    "Damage Penetrates 10% Fire Resistance",
+    "Your Hits can Penetrate Elemental Resistances down to a minimum of -50%"
+   ],
+   "mods": [
+    {
+     "mod_id": "CorruptionUpgradeFirePenetration1",
+     "values": [
+      40
+     ]
+    },
+    {
+     "mod_id": "FirePenetrationUnique__1",
+     "values": [
+      10
+     ]
+    },
+    {
+     "mod_id": "UniqueElementalPenetrationBelowZero1",
+     "values": [
+      1
+     ]
+    }
+   ],
+   "name": "pen_below_zero_mods",
+   "nodes": [],
+   "stat": "elemental_penetration_can_go_down_to_override"
   },
   {
    "key": [

@@ -14,7 +14,7 @@ $D = 'docs/evidence/P07/coverage-3-d7aa14a'
 Done criterion: every remaining refusal of `scripts/coverage_gap.py` is classified outside the single-hit model, zero `inside-open`.
 Before (`coverage-gap-cfbc04d`): 8 inside-open stats and 3 vocabulary entries. After, on the uniform pools with `--round3`: **0 inside-open, 0 unclassified** for both builds
 (`gap-r3.md`). The same script on the default-rule dumps (`gap-default.md`) lists 5 inside-open stats: the ones the round 3 rules implement (a stat is open only until its rule is on).
-On the client-filtered pool the script shows 1 inside-open stat that is not in the uniform draw (`base_reduce_enemy_fire_resistance_%`, penetration, open item below).
+On the client-filtered pool with `--round3` it is also **0 inside-open, 0 unclassified** (`gap-r3-filtered.md`). Penetration, first open on the filtered pool, is implemented (below).
 
 ## Per-stat decision (client basis)
 
@@ -27,10 +27,16 @@ On the client-filtered pool the script shows 1 inside-open stat that is not in t
 | `display_passive_attribute_text` | Category Attributes, Semantic 3. `+5 to any [Attributes\|Attribute]`. `PassiveSkills.IsAttribute` is the node flag; there are no option nodes (`IsMultipleChoiceOption`), so the attribute is chosen at allocation | implemented as an input: `Build.choices` / `HitRequest.choices` (graph id, attribute). Without a choice the unit is `condition` (`attribute choice required`). The 5 is in the text (stat value 1): `factor` in the lexicon entry. Unit tests, no PoB oracle (a UI choice) |
 | `base_deflection_rating_%_of_evasion_rating` | Category Defences. `Gain [Deflect\|Deflection Rating] equal to {0}% of [Evasion\|Evasion Rating]` | outside: `engine:survival omits deflect` (`docs/specs/survival.md`, Omitted). No deflection in the survival model |
 | `ward_+_per_armour_and_evasion_rating_on_body_armour`, `ward_+_per_maximum_energy_shield_on_body_armour` | no category. `to maximum [Ward\|Runic Ward] per 5 Armour and Evasion on Equipped Body Armour`. Carried by ascendancy nodes only (`AscendancyShadow2Notable3`) | outside: `engine:survival omits ward`. No ward pool |
+| `base_reduce_enemy_{fire,cold,lightning}_resistance_%`, `reduce_enemy_elemental_resistance_%`, `base_penetrate_elemental_resistances_%`, `base_attack_damage_penetrates_elemental_resist_%`, `reduce_enemy_chaos_resistance_with_weapons_%`, `elemental_penetration_can_go_down_to_override` (and the conditional ones the lexicon already read) | `Damage [Penetrates] {0}% Fire Resistance`; for the three per-type stats a second variant for negative values: `Your Hits treat Fire Resistance as {0}% higher than actual value` (the reason the lexicon refused them). The flag: `Your Hits can Penetrate Elemental Resistances down to a minimum of -50%` | implemented: lexicon v2 `stat_rows` (exact texts; negative value = enemy resists more), `round3.PenEnemy`, `mitigation._effective`. Oracle equal on 5 variants at 40% enemy fire resistance (below) |
 | vocabulary `melee attack speed`, `melee critical damage bonus`, `global evasion rating` | `melee_attack_speed_+%`: `{0}% increased Melee Attack Speed`; `melee_weapon_critical_strike_multiplier_+`: `{0:+d}% to Melee Critical Damage Bonus`; the evasion entry is on conditional stats (`when on Low Life`, `while moving`) | lexicon v2 subjects (Speed with Attack and Melee, CritMultiplier with Melee, Evasion). Oracle: attack speed equal on two nodes. The other two have no unconditional node or item stat in the snapshots to test |
 
-Deflection and ward are decided outside for every run (the gap script, `gap-default.md` too). The filtered pool draws more families, now classified outside in the script: block (`engine:survival omits block`), thorns and
-damage over time, pierce and grenades, and the words daze, intimidate, wither, exposure, curse, debuff.
+Deflection and ward are decided outside for every run (the gap script, `gap-default.md` too).
+
+### Families the filtered pool draws (gap script rules)
+
+* Enemy-state conditions (verdict `condition`, caller supplies the state): `base_intimidate_effect_+%`, `exposure_effect_+%`, `withered_magnitude_+%` and any curse, hex or debuff on the enemy. The client text of these stats states no duration, stacking or other entity (`{0}% increased effect of Intimidate`, `{0}% increased Exposure Effect`, `{0}% increased Withered Magnitude`). Limit: these are magnitude modifiers of a state, and the engine has no input for the state itself, so a caller cannot supply it yet; the unit is classified as a condition by the instruction, not implemented.
+* Outside, acts on the player or lasts over time: `curse_effect_on_self_+%` (`Curses on you`), `debuff_time_passed_+%` (`Debuffs on you expire {0}% faster`: duration only).
+* Outside, basis stated: block (`engine:survival omits block`), thorns (`to Physical Thorns damage`: damage dealt back to attackers, the declared enemy hit is the only incoming damage), damage over time multiplier, daze (an ailment with a duration, no ailment is simulated), `arrow_base_number_of_targets_to_pierce` (extra targets) and grenades (a separate area skill).
 
 ## Rule ids and pins
 
@@ -46,7 +52,9 @@ python scripts/check_round3_pob.py --install $game --tools $tools $H $V2 `
   --pob-results $D/pob_round3.json --json $D/oracle-rows.json
 ```
 
-Replays the saved PoB 0.26.0 results (`pob_round3.json`, no PoB needed): 12 ok, 2 variants on nodes that PoB's tree lacks (`oracle.txt`, records `20ea3453...`). To rerun PoB, drop `--pob-results` and pass
+Replays the saved PoB 0.26.0 results (`pob_round3.json`, no PoB needed): 18 ok, 2 variants on nodes that PoB's tree lacks (`oracle.txt`, records `14821d7d...`).
+Penetration, scenario `fireball_fire_nodes+res+body` (enemy 40% fire resistance), TotalDPS PoB / engine: baseline 7.2225 / 7.2974; +25% fire penetration 10.2319 / 10.338; 40% plus 10% (past zero, stops at 0) 12.0375 / 12.1623; +elemental penetration 9.0281 / 9.1218;
+cold penetration on a fire spell unchanged 7.2225 / 7.2974; past zero with the `down to -50%` flag 13.2413 / 13.3786 (the engine is inside the integer-hit-end bound of PoB, as in every parity row). To rerun PoB, drop `--pob-results` and pass
 `--pob-root runs/p12-dev --save-pob $D/pob_round3.json` (`scripts/pob_jewel_runner.lua` now also reports the maximum resistance override).
 
 ## Smoke numbers
@@ -58,11 +66,11 @@ Warrior `Melee1HMacePlayer` 12 and Sorceress `ArcPlayer` 12, `--pool uniform`, s
 | Warrior | original uniform | default | 1944 | 0 / 1/7 / 7/15 | 6310feac |
 | Warrior | client-filtered | default | 1944 | 0 / 5/22 / 1/2 | c287b3b0 |
 | Warrior | original uniform | round3 (attribute choice Str) | 1944 | 0 / 3/16 / 6/11 | cb0216e0 |
-| Warrior | client-filtered | round3 | 1944 | 1/19 / 4/15 / 5/8 | 63fb3d02 |
+| Warrior | client-filtered | round3 | 1944 | 1/19 / 5/18 / 11/16 | 3682a7c1 |
 | Sorceress | original uniform | default | 324 | 0 / 1/5 / 7/19 | 3807b883 |
 | Sorceress | client-filtered | default | 324 | 0 / 1/6 / 6/13 | 1c26e7aa |
 | Sorceress | original uniform | round3 (Int) | 324 | 0 / 3/10 / 9/17 | 3c2a6643 |
-| Sorceress | client-filtered | round3 | 324 | 1/17 / 1/5 / 6/13 | 1b731f3c |
+| Sorceress | client-filtered | round3 | 324 | 1/17 / 2/9 / 7/13 | 063cd8ce |
 
 ```powershell
 python scripts/smoke_search_score.py --install $game --tools $tools $H $V2 --pool uniform --dump $D/dump-warrior.json --out $D/smoke-uniform.json   # original
@@ -100,9 +108,11 @@ The README line now gives `6b58dd84...` and cites cfbc04d.
 * Gain as extra from items and nodes: attack scope from the text; added to the skill's own gain table before conversion; a spell is unaffected.
 * Attribute choice: one attribute per node, 5 per node from the text; no choice leaves the row unapplied.
 * Deflection and ward: outside the model (survival omits them).
+* Penetration: a hit's enemy resists less by the summed penetration of its type (elemental adds to fire, cold, lightning); positive resistance is never taken below 0, or below -50 with the override row; negative resistance is not penetrated; a negative value raises resistance up to the monster maximum; the PoB oracle fixed the floor at 0.
 
 ## Open items
 
-* `base_reduce_enemy_fire_resistance_%` (penetration, two wordings in the client): inside the model, not implemented; seen only in the filtered draw.
+* The state itself of Intimidate, Withered and Exposure is not an input (see the families above).
+* Not drawn, not implemented: `critical_strikes_penetrates_%_elemental_resistances_while_affected_by_zealotry` (crit-only penetration, no sentence shape).
 * `global evasion rating` and `melee critical damage bonus` have no oracle (no unconditional node or item stat in the snapshots).
 * The commit inside #272 that moved the lexicon digest.

@@ -7,10 +7,10 @@
    "in_model_at_9_10": 1944,
    "units": {
     "applied": 7128,
-    "outside": 22032,
+    "outside": 20898,
+    "condition": 3078,
     "applied-elsewhere": 648,
-    "judged": 1134,
-    "condition": 1944
+    "judged": 1134
    }
   },
   "sorceress": {
@@ -20,31 +20,14 @@
    "in_model_at_9_10": 324,
    "units": {
     "applied": 1566,
-    "outside": 2754,
-    "condition": 162,
+    "outside": 2673,
+    "condition": 243,
     "judged": 459,
     "applied-elsewhere": 216
    }
   }
  },
  "buckets": [
-  {
-   "verdict": "outside",
-   "mechanic": "ailments, status and debuffs (Stats.Category Ailments, or ignite, shock, freeze, stun, poison, bleed, pin, slow, armour break)",
-   "rows": {
-    "warrior": 3564,
-    "sorceress": 648
-   },
-   "distinct_stats": {
-    "warrior": 7,
-    "sorceress": 7
-   },
-   "basis": [
-    "client-field",
-    "wording"
-   ],
-   "example": "broken_armour_and_sundered_armour_debuff_effect_+%"
-  },
   {
    "verdict": "outside",
    "mechanic": "content, league or build-slot mechanic (heist, chest, rogue, fish, gold, brequel, ritual, jewel socket)",
@@ -76,6 +59,23 @@
     "wording"
    ],
    "example": "base_life_leech_rate_+%"
+  },
+  {
+   "verdict": "outside",
+   "mechanic": "ailments, status and debuffs (Stats.Category Ailments, or ignite, shock, freeze, stun, poison, bleed, pin, slow, armour break)",
+   "rows": {
+    "warrior": 2430,
+    "sorceress": 567
+   },
+   "distinct_stats": {
+    "warrior": 5,
+    "sorceress": 6
+   },
+   "basis": [
+    "client-field",
+    "wording"
+   ],
+   "example": "stun_threshold_+"
   },
   {
    "verdict": "outside",
@@ -172,6 +172,22 @@
     "wording"
    ],
    "example": "infilitrator_stolen_kalguuran_skill_no_reservation"
+  },
+  {
+   "verdict": "condition",
+   "mechanic": "enemy-state wording (Intimidate, Withered, Exposure, curse, hex, mark on the enemy): a condition the caller supplies; the client text states no duration, stacking or other entity",
+   "rows": {
+    "warrior": 1134,
+    "sorceress": 81
+   },
+   "distinct_stats": {
+    "warrior": 2,
+    "sorceress": 1
+   },
+   "basis": [
+    "wording"
+   ],
+   "example": "broken_armour_and_sundered_armour_debuff_effect_+%"
   },
   {
    "verdict": "outside",
@@ -3137,7 +3153,7 @@
     ]
    }
   },
-  "outside: ailments, status and debuffs (Stats.Category Ailments, or ignite, shock, freeze, stun, poison, bleed, pin, slow, armour break)": {
+  "condition: enemy-state wording (Intimidate, Withered, Exposure, curse, hex, mark on the enemy): a condition the caller supplies; the client text states no duration, stacking or other entity": {
    "broken_armour_and_sundered_armour_debuff_effect_+%": {
     "rows": {
      "warrior": 648
@@ -3152,97 +3168,7 @@
     ],
     "is_local": false,
     "basis": [
-     "wording:'broken_armour'"
-    ]
-   },
-   "stun_threshold_+": {
-    "rows": {
-     "warrior": 648
-    },
-    "reasons": [
-     "no consumer for StunThreshold"
-    ],
-    "text": "{0:+d} to Stun Threshold",
-    "category": null,
-    "files": [
-     "stat_descriptions.csd"
-    ],
-    "is_local": false,
-    "basis": [
-     "wording:'stun'"
-    ]
-   },
-   "avoid_all_elemental_status_%": {
-    "rows": {
-     "warrior": 324,
-     "sorceress": 108
-    },
-    "reasons": [
-     "no consumer for AvoidElementalAilmentChance"
-    ],
-    "text": "{0}% chance to Avoid Elemental Ailments",
-    "category": "Other Survivability Stats",
-    "files": [
-     "stat_descriptions.csd"
-    ],
-    "is_local": false,
-    "basis": [
-     "wording:'ailments'"
-    ]
-   },
-   "base_poison_effect_+%": {
-    "rows": {
-     "warrior": 486,
-     "sorceress": 81
-    },
-    "reasons": [
-     "no consumer for PoisonMagnitude"
-    ],
-    "text": "{0}% increased Magnitude of Poison you inflict",
-    "category": "Damage",
-    "files": [
-     "skill_stat_descriptions.csd",
-     "stat_descriptions.csd"
-    ],
-    "is_local": false,
-    "basis": [
-     "wording:'poison'"
-    ]
-   },
-   "armour_break_and_sundered_armour_duration_+%": {
-    "rows": {
-     "warrior": 486,
-     "sorceress": 81
-    },
-    "reasons": [
-     "open subject"
-    ],
-    "text": "{0}% increased Armour Break Duration",
-    "category": "Other Offensive Stats",
-    "files": [
-     "stat_descriptions.csd"
-    ],
-    "is_local": false,
-    "basis": [
-     "wording:'armour_break'"
-    ]
-   },
-   "projectile_hit_damage_stun_multiplier_+%": {
-    "rows": {
-     "warrior": 486,
-     "sorceress": 81
-    },
-    "reasons": [
-     "open subject"
-    ],
-    "text": "{0}% increased Projectile Stun Buildup",
-    "category": "Misc",
-    "files": [
-     "stat_descriptions.csd"
-    ],
-    "is_local": false,
-    "basis": [
-     "wording:'stun'"
+     "wording:'debuff'"
     ]
    },
    "base_debuff_slow_magnitude_+%": {
@@ -3263,42 +3189,6 @@
     "is_local": false,
     "basis": [
      "wording:'debuff'"
-    ]
-   },
-   "hit_damage_freeze_multiplier_+%": {
-    "rows": {
-     "sorceress": 108
-    },
-    "reasons": [
-     "no consumer for FreezeBuildup"
-    ],
-    "text": "{0}% increased Freeze Buildup",
-    "category": "Ailments",
-    "files": [
-     "expedition_relic_stat_descriptions.csd",
-     "stat_descriptions.csd"
-    ],
-    "is_local": false,
-    "basis": [
-     "client-field:Stats.Category=Ailments"
-    ]
-   },
-   "corrupted_blood_%_max_life_removal_per_minute": {
-    "rows": {
-     "sorceress": 108
-    },
-    "reasons": [
-     "text is not a sentence shape the grammar reads"
-    ],
-    "text": "Remove Corrupted Blood equal to {0}% of your maximum Life per second",
-    "category": "Other Survivability Stats",
-    "files": [
-     "passive_skill_stat_descriptions.csd",
-     "stat_descriptions.csd"
-    ],
-    "is_local": false,
-    "basis": [
-     "wording:'corrupted_blood'"
     ]
    }
   },
@@ -3468,6 +3358,134 @@
     "is_local": false,
     "basis": [
      "engine:scope"
+    ]
+   }
+  },
+  "outside: ailments, status and debuffs (Stats.Category Ailments, or ignite, shock, freeze, stun, poison, bleed, pin, slow, armour break)": {
+   "stun_threshold_+": {
+    "rows": {
+     "warrior": 648
+    },
+    "reasons": [
+     "no consumer for StunThreshold"
+    ],
+    "text": "{0:+d} to Stun Threshold",
+    "category": null,
+    "files": [
+     "stat_descriptions.csd"
+    ],
+    "is_local": false,
+    "basis": [
+     "wording:'stun'"
+    ]
+   },
+   "avoid_all_elemental_status_%": {
+    "rows": {
+     "warrior": 324,
+     "sorceress": 108
+    },
+    "reasons": [
+     "no consumer for AvoidElementalAilmentChance"
+    ],
+    "text": "{0}% chance to Avoid Elemental Ailments",
+    "category": "Other Survivability Stats",
+    "files": [
+     "stat_descriptions.csd"
+    ],
+    "is_local": false,
+    "basis": [
+     "wording:'ailments'"
+    ]
+   },
+   "base_poison_effect_+%": {
+    "rows": {
+     "warrior": 486,
+     "sorceress": 81
+    },
+    "reasons": [
+     "no consumer for PoisonMagnitude"
+    ],
+    "text": "{0}% increased Magnitude of Poison you inflict",
+    "category": "Damage",
+    "files": [
+     "skill_stat_descriptions.csd",
+     "stat_descriptions.csd"
+    ],
+    "is_local": false,
+    "basis": [
+     "wording:'poison'"
+    ]
+   },
+   "armour_break_and_sundered_armour_duration_+%": {
+    "rows": {
+     "warrior": 486,
+     "sorceress": 81
+    },
+    "reasons": [
+     "open subject"
+    ],
+    "text": "{0}% increased Armour Break Duration",
+    "category": "Other Offensive Stats",
+    "files": [
+     "stat_descriptions.csd"
+    ],
+    "is_local": false,
+    "basis": [
+     "wording:'armour_break'"
+    ]
+   },
+   "projectile_hit_damage_stun_multiplier_+%": {
+    "rows": {
+     "warrior": 486,
+     "sorceress": 81
+    },
+    "reasons": [
+     "open subject"
+    ],
+    "text": "{0}% increased Projectile Stun Buildup",
+    "category": "Misc",
+    "files": [
+     "stat_descriptions.csd"
+    ],
+    "is_local": false,
+    "basis": [
+     "wording:'stun'"
+    ]
+   },
+   "hit_damage_freeze_multiplier_+%": {
+    "rows": {
+     "sorceress": 108
+    },
+    "reasons": [
+     "no consumer for FreezeBuildup"
+    ],
+    "text": "{0}% increased Freeze Buildup",
+    "category": "Ailments",
+    "files": [
+     "expedition_relic_stat_descriptions.csd",
+     "stat_descriptions.csd"
+    ],
+    "is_local": false,
+    "basis": [
+     "client-field:Stats.Category=Ailments"
+    ]
+   },
+   "corrupted_blood_%_max_life_removal_per_minute": {
+    "rows": {
+     "sorceress": 108
+    },
+    "reasons": [
+     "text is not a sentence shape the grammar reads"
+    ],
+    "text": "Remove Corrupted Blood equal to {0}% of your maximum Life per second",
+    "category": "Other Survivability Stats",
+    "files": [
+     "passive_skill_stat_descriptions.csd",
+     "stat_descriptions.csd"
+    ],
+    "is_local": false,
+    "basis": [
+     "wording:'corrupted_blood'"
     ]
    }
   },

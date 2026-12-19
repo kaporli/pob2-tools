@@ -36,8 +36,8 @@
  "ranked": 0,
  "coverage_min_median_max": [
   "1/19",
-  "4/15",
-  "5/8"
+  "5/18",
+  "11/16"
  ],
  "ranked_fraction_of_legal": 0.0,
  "ranked_fraction_of_scored": 0.0,
@@ -77,7 +77,7 @@
  "top1_applied": [],
  "python": "3.12.4",
  "ranking_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
- "scores_digest": "63fb3d0285ba2804c3301bb22a32b698f2b09e361bbe9e3a8e24b6e3a462cadb",
+ "scores_digest": "3682a7c1c126e31e6a9190d6ec7c07769d9a208f195f3c40abbf24e41ffa5244",
  "frontier": [],
  "excluded": 1944
 }

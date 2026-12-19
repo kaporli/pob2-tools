@@ -135,3 +135,12 @@ def test_an_attribute_node_without_a_choice_is_an_input_and_without_a_consumer_i
     asked = cg.rule(ev("display_passive_attribute_text", text, reason="attribute choice required"))
     assert asked[0] == "condition" and "engine:attribute choice required" in asked[2]
     assert cg.rule(ev("display_passive_attribute_text", text, reason="no consumer for AnyAttribute"))[0] == "inside-open"
+
+
+def test_enemy_state_debuffs_are_conditions_and_debuffs_on_the_player_are_outside():
+    assert cg.rule(ev("exposure_effect_+%", "{0}% increased Exposure Effect", reason="no consumer for ExposureEffect"))[0] == "condition"
+    assert cg.rule(ev("base_intimidate_effect_+%", "{0}% increased effect of Intimidate"))[0] == "condition"
+    assert cg.rule(ev("withered_magnitude_+%", "{0}% increased Withered Magnitude"))[0] == "condition"
+    assert cg.rule(ev("curse_effect_on_self_+%", "{0}% increased effect of Curses on you"))[0] == "outside"
+    assert cg.rule(ev("debuff_time_passed_+%", "Debuffs on you expire {0}% faster"))[0] == "outside"
+    assert cg.rule(ev("daze_magnitude_+%", "{0}% increased Magnitude of Daze"))[0] == "outside"

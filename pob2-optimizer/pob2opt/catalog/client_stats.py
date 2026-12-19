@@ -192,6 +192,9 @@ def derive(stat, row, entry, lex=None):
         return _result(reason=NOT_STAT)
     if row["IsLocal"] or row["IsWeaponLocal"]:
         return _result(reason=LOCAL)
+    fixed = _stat_rows(stat, entry, lex) if entry else None
+    if fixed is not None:
+        return fixed
     if SEMANTICS.get(row["Semantic"]) == "FLAG":
         name = lex["flags"].get(stat)
         needs = []
@@ -206,18 +209,18 @@ def derive(stat, row, entry, lex=None):
         return _result(reason=SEVERAL)
     if len(entry["stats"]) > 1:
         return _several(stat, entry, lex) or _result(reason=MULTI)
-    fixed = _stat_rows(stat, entry, lex)
-    return fixed if fixed is not None else _single(stat, entry, lex)
+    return _single(stat, entry, lex)
 
 
 def _stat_rows(stat, entry, lex):
     """Lexicon version 2: the rows listed for a stat id, when the stat's client text is the recorded one, else None."""
     given = lex.get("stat_rows", {}).get(stat)
     shown = [v for v in entry["variants"] if not NON_DISPLAY & set(v["modes"])]
-    if given is None or len(shown) != 1 or stat_text.clean(shown[0]["text"]) != given["text"]:
+    if given is None or [stat_text.clean(v["text"]) for v in shown] != given.get("texts", [given.get("text")]):
         return None
     # `factor`: the number the text states for a stat whose value is 1 ("+5 to any Attribute"); it multiplies the row value.
-    return _result([_template(name, kind, tags) for name, kind, tags in given["rows"]], sign=given.get("factor", 1))
+    return _result([_template(name, kind, tags) for name, kind, tags in given["rows"]], given.get("requires", ()),
+                   sign=given.get("factor", 1), signed=given.get("signed", False))
 
 
 def _single(stat, entry, lex):

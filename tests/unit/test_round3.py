@@ -89,3 +89,47 @@ def test_lexicon_v2_is_opt_in():
     assert client_stats.derive(entry["stats"][0], row_, entry, v2)["templates"] is None
     with pytest.raises(ValueError):
         client_stats.lexicon(3)
+
+
+def test_penetration_rows_build_the_enemy():
+    from pob2opt.combat.mitigation import Enemy
+    fire = row("FirePenetration", "PENETRATE", 25)
+    ele = row("ElementalPenetration", "PENETRATE", 10)
+    got = round3.take([fire, ele], {"Hit", "Spell"}, False)
+    assert got.pen == {"fire": 35, "cold": 10, "lightning": 10} and len(got.applied) == 2 and got.rest == []
+    enemy = got.enemy(Enemy(0, (("fire", 40),)))
+    assert isinstance(enemy, Enemy) and dict(enemy.penetration)["fire"] == 35
+    assert round3.take([], {"Hit"}, False).enemy(Enemy()) == Enemy()
+    cond = row("ColdPenetration", "PENETRATE", 5, requires=("against Chilled Enemies",))
+    assert round3.take([cond], {"Hit"}, False).pen == {}
+
+
+def test_penetration_in_mitigation():
+    from fractions import Fraction
+    from pob2opt.combat.mitigation import mitigate
+    base = round3.take([row("FirePenetration", "PENETRATE", 25)], {"Hit"}, False)
+    enemy = base.enemy(round3.Enemy(0, (("fire", 40), ("cold", 40))))
+    out = mitigate({"fire": Fraction(100), "cold": Fraction(100)}, enemy, RULES)
+    assert out == {"fire": Fraction(85), "cold": Fraction(60)}
+    # never below zero, unless the floor row lowers it; negative resistance is not penetrated
+    over = round3.take([row("FirePenetration", "PENETRATE", 60)], {"Hit"}, False).enemy(round3.Enemy(0, (("fire", 40),)))
+    assert mitigate({"fire": Fraction(100)}, over, RULES) == {"fire": Fraction(100)}
+    floor = round3.take([row("FirePenetration", "PENETRATE", 60), row("PenetrationFloorElemental", "OVERRIDE", -50)], {"Hit"}, False)
+    assert mitigate({"fire": Fraction(100)}, floor.enemy(round3.Enemy(0, (("fire", 40),))), RULES) == {"fire": Fraction(120)}
+    neg = round3.take([row("FirePenetration", "PENETRATE", 10)], {"Hit"}, False).enemy(round3.Enemy(0, (("fire", -30),)))
+    assert mitigate({"fire": Fraction(100)}, neg, RULES) == {"fire": Fraction(130)}
+    higher = round3.take([row("FirePenetration", "PENETRATE", -20)], {"Hit"}, False).enemy(round3.Enemy(0, (("fire", 40),)))
+    assert mitigate({"fire": Fraction(100)}, higher, RULES) == {"fire": Fraction(40)}
+
+
+def test_penetration_stat_rows_need_the_exact_client_text():
+    lex = client_stats.lexicon(2)
+    stat = "base_reduce_enemy_fire_resistance_%"
+    texts = ["Damage Penetrates {0}% Fire Resistance", "Your Hits treat Fire Resistance as {0}% higher than actual value"]
+    entry = {"stats": [stat], "variants": [{"text": t, "conds": [c], "modes": [], "handlers": h} for t, c, h in zip(texts, ((1, None, None), (None, -1, None)), ({}, {"negate": [1]}))]}
+    r_ = {"IsLocal": False, "IsWeaponLocal": False, "Semantic": 1}
+    assert client_stats.derive(stat, r_, entry)["templates"] is None
+    got = client_stats.derive(stat, r_, entry, lex)
+    assert [t["name"] for t in got["templates"]] == ["FirePenetration"]
+    entry["variants"][1]["text"] = "changed"
+    assert client_stats.derive(stat, r_, entry, lex)["templates"] is None
