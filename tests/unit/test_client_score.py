@@ -398,3 +398,24 @@ def test_stored_uses_do_not_raise_the_sustained_rate():
     # the opening burst (3 stored uses) is the only difference from one use per cooldown
     assert replayed_uses(s, 40) > 40 // 4
     assert replayed_uses(s, 400) / 400 == pytest.approx(0.25, abs=0.01)
+
+
+def test_chaos_inoculation_removes_chaos_from_the_enemy_hit_in_survival(monkeypatch):
+    """A keystone immunity (#258) is not a resistance: the chaos part of the enemy hit is not taken."""
+    s = scorer()
+    real = cs.defences
+
+    def immune(*a, **k):
+        return {**real(*a, **k), "keystones": {"flags": ["chaos_immune"], "immune": ["chaos"]}}
+    plain = s.score(build(nodes=(1,)), profile())
+    monkeypatch.setattr(cs, "defences", immune)
+    got = s.score(build(nodes=(1,)), profile())
+    enemy = profile()
+    assert dict(enemy.hit.damage).get("chaos")
+    kept = cs.replace(enemy.hit, damage=tuple((k, v) for k, v in enemy.hit.damage if k != "chaos"))
+    d = real(s.index, "Ranger", 50, (1,), (wear("Weapon 1", "bow1"),), s.passives, s.gear, -60, None, s.weapons, s.armour,
+             frozenset(), {}, (), s.replay.jewel_index)
+    pools = incoming.Defences(d["Life"], d["EnergyShield"], d["Armour"], d["Evasion"],
+                              tuple((n.lower(), r["capped"]) for n, r in d["resistances"].items() if r["capped"]))
+    want = incoming.survival(pools, kept, 10.0, rules=s.rules)
+    assert got.survival["ehp"] == cs._sig(want.ehp) and got.survival["ehp"] != plain.survival["ehp"]

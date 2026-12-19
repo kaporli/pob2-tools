@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import math
 
-from ..catalog import armour_bases, class_base
+from ..catalog import armour_bases, class_base, keystones
 from ..catalog.passives import DEFENCE_NAMES
 from . import modifiers
 
@@ -111,7 +111,8 @@ def item_defences(base, rows, quality=0):
 
 
 def defences(index, class_name, level, nodes, items, passives, gear, resistance_penalty=-60, rewards="all",
-             weapons=(), armour=None, conditions=frozenset(), counts=None, jewels=(), jewel_index=None):
+             weapons=(), armour=None, conditions=frozenset(), counts=None, jewels=(), jewel_index=None,
+             keystone_index=None):
     """Life, Mana, EnergyShield, Spirit, Armour, Evasion, attributes and resistances of a character.
 
     index: the class base index (class_base.load). passives, gear: the passive and gear mod indexes.
@@ -135,6 +136,9 @@ def defences(index, class_name, level, nodes, items, passives, gear, resistance_
     it stays "conditional row".
     "enabled" lists the rows a condition enabled: (source, name, kind, value, requires).
     jewels, jewel_index: jewels in allocated sockets and their catalog.jewels index (#247); their rows count like item rows.
+    keystone_index (#258): a catalog.keystones index. The keystone flags of the nodes, items and jewels then change the pools
+    (Chaos Inoculation, Iron Reflexes, Blood Magic, Embrace the Night, Giant's Blood) and the result gains "keystones":
+    {"flags": [...], "immune": [...]}. Without it nothing changes and the key is absent.
     """
     counts = {} if counts is None else counts
     modifiers.check_inputs(conditions, counts)
@@ -143,6 +147,8 @@ def defences(index, class_name, level, nodes, items, passives, gear, resistance_
     c, k = index.constants, index.unsourced
     row, level = class_base._class(index, class_name), class_base._level(level, index)
     got = modifiers.collect(passives, gear, weapons, nodes, items, scope="all", jewels=jewels, jewel_index=jewel_index)
+    ks = keystones.read(keystone_index, got.rows) if keystone_index is not None else None
+    flags = ks.flags if ks is not None else frozenset()
     taken, reward_ignored = class_base.reward_rows(index, rewards)
     weapon_ids = {w["base_id"] for w in weapons}
     armour_slots = {it["slot"] for it in items
@@ -195,14 +201,27 @@ def defences(index, class_name, level, nodes, items, passives, gear, resistance_
     mo = _mores([r for r in use if r["name"] in DEFENCE_NAMES])
     # Base Life and Mana: 12 / 4 per level on the client base, Str and Int bonuses (CalcPerform.lua 706, 717).
     # Campaign reward rows are in `s` with the node and item rows.
-    life = _pool(s, ("Life",), row["base_life"] + c.life_per_level * level
-                 + k["life_per_strength"] * attrs["Str"], 0, 1, mores=mo)
+    # Giant's Blood (engine model choice): the client text says the inherent life of Strength is halved. The client constant
+    # life_per_strength is 2, so the engine gives exactly 1 life per Strength; the text does not settle the rounding of an odd
+    # constant. Checked by the oracle: oracle.txt rows */keystone_giants_blood (Life 699 to 684 on mace_strike_phys_pct).
+    per_strength = k["life_per_strength"] / 2 if "strength_life_halved" in flags else k["life_per_strength"]
+    life = _pool(s, ("Life",), row["base_life"] + c.life_per_level * level + per_strength * attrs["Str"], 0, 1, mores=mo)
     mana = _pool(s, ("Mana",), row["base_mana"] + c.mana_per_level * level
                  + k["mana_per_intelligence"] * attrs["Int"], 0, 1, mores=mo)
     spirit = _pool(s, ("Spirit",), 0, 0, 1, mores=mo)
     # 1378-1457: BASE of Armour and ArmourAndEvasion, INC of the same names (Defences is not a modeled name).
-    armour_total = _pool(s, ("Armour", "ArmourAndEvasion"), 0, 0, 0, slot_values["Armour"], mo)
-    evasion = _pool(s, ("Evasion", "ArmourAndEvasion"), c.base_evasion_rating, 0, 0, slot_values["Evasion"], mo)
+    if "evasion_to_armour" in flags:
+        # Iron Reflexes (engine model choice): the client text says all Evasion Rating converts to Armour. The engine adds the
+        # evasion base (each slot's and the global one) to the armour base before the armour modifiers, so armour increases and
+        # more rows scale it; evasion is 0. The client text does not settle that order. Checked by the oracle: oracle.txt rows
+        # */keystone_iron_reflexes (Armour 216 to 410, Evasion 194 to 0 on fireball_fire_nodes+body).
+        evasion_base = c.base_evasion_rating + sum(s.get((n, "BASE"), 0) for n in ("Evasion", "ArmourAndEvasion"))
+        armour_total = _pool(s, ("Armour", "ArmourAndEvasion"), evasion_base, 0, 0,
+                             slot_values["Armour"] + slot_values["Evasion"], mo)
+        evasion = 0
+    else:
+        armour_total = _pool(s, ("Armour", "ArmourAndEvasion"), 0, 0, 0, slot_values["Armour"], mo)
+        evasion = _pool(s, ("Evasion", "ArmourAndEvasion"), c.base_evasion_rating, 0, 0, slot_values["Evasion"], mo)
     shield = _pool(s, ("EnergyShield",), 0, 0, 0, slot_values["EnergyShield"], mo)
     res = {}
     for name in RESISTS:
@@ -219,8 +238,20 @@ def defences(index, class_name, level, nodes, items, passives, gear, resistance_
         res[name] = {"total": total, "max": top, "capped": max(min(total, top), RESIST_FLOOR),
                      "overcap": max(0, total - top)}
     applied = [(r["source"], r["name"], r["kind"], r["value"]) for r in use] + applied_local
+    if ks is not None:
+        # Pool overrides come last: the client text sets Maximum Life to 1, no Mana and no Spirit, whatever the modifiers say.
+        # Chaos immunity is reported in result["keystones"]["immune"], not as a resistance (see client_score).
+        if "life_is_1" in flags:
+            life = 1
+        if "no_mana" in flags:
+            mana = 0
+        if "no_spirit" in flags:
+            spirit = 0
+        applied += ks.applied(keystones.DEFENCE_FLAGS)
     enabled = [(r["source"], r["name"], r["kind"], r["value"], tuple(r["requires"])) for r in use if r.get("requires")]
     return {"Life": life, "Mana": mana, "EnergyShield": shield, "Spirit": spirit, "Armour": armour_total,
             "Evasion": evasion, "attributes": attrs, "resistances": res, "applied": applied,
-            "ignored": ignored + reward_ignored, "refused": refused, "partial": list(got.partial),
-            "enabled": enabled}
+            "ignored": ignored + reward_ignored, "refused": refused, "partial": list(got.partial) + (ks.partial if ks is not None else []),
+            "enabled": enabled,
+            **({} if ks is None else {"keystones": {"flags": sorted(flags),
+                                                    "immune": ["chaos"] if "chaos_immune" in flags else []}})}

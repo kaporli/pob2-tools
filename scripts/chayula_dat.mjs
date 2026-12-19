@@ -137,7 +137,7 @@ if (armour) {
   // Superset of --base: base defences of armour, evasion, energy shield and ward items.
   select.ArmourTypes = ['BaseItemType', 'Armour', 'Evasion', 'EnergyShield', 'Ward']
 }
-const stats = process.argv[4] === '--stats'
+const stats = process.argv[4] === '--stats' || process.argv[4] === '--keystones'
 if (stats) {
   // Stat semantics and context flags, with the stat description files (English text only).
   select.Stats = ['Id', 'IsLocal', 'IsWeaponLocal', 'Semantic', 'IsVirtual', 'Category', 'IsScalable', 'ContextFlags', 'DotFlag']
@@ -147,6 +147,10 @@ if (stats) {
   select.GrantedEffects.push('StatSet', 'AdditionalStatSets')
   select.GrantedEffectStatSets = ['Id', 'ConstantStats', 'ImplicitStats']
   select.GrantedEffectStatSetsPerLevel = ['StatSet', 'GemLevel', 'AdditionalStats', 'FloatStats']
+}
+if (process.argv[4] === '--keystones') {
+  // Superset of --stats: the keyword popups (keystone definitions) the stat texts link to.
+  select.KeywordPopups = ['Id', 'Term', 'Definition']
 }
 if (process.argv[4] === '--live') {
   select.PassiveSkills.push('Ascendancy')
