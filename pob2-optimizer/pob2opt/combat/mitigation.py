@@ -11,16 +11,21 @@ ARMOUR_CAP = Fraction(3, 4)  # PoB monsterConstants, distinct from the player ca
 
 @dataclass(frozen=True)
 class Enemy:
-    """Armour and explicit effective resistances (unlisted elements are 0)."""
+    """Armour, evasion and explicit effective resistances (unlisted elements are 0)."""
 
     armour: int = 0
     resistances: tuple[tuple[str, int], ...] = ()
+    evasion: int = 0
 
     def __post_init__(self) -> None:
         if type(self.armour) is not int:
             raise TypeError("armour must be an int")
         if self.armour < 0:
             raise ValueError("armour must be nonnegative")
+        if type(self.evasion) is not int:
+            raise TypeError("evasion must be an int")
+        if self.evasion < 0:
+            raise ValueError("evasion must be nonnegative")
         if not isinstance(self.resistances, tuple):
             raise TypeError("resistances must be a tuple")
         seen: set[str] = set()

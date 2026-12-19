@@ -228,7 +228,8 @@ def test_v2_models_only_unconditional_supports():
     assert idx[(MP, 2)] == {
         "effect_id": MP, "level": 2, "effect_row": 0, "level_row": 1, "stat_level_row": 1,
         "required": ["Melee"], "allowed": ["Melee"], "excluded": ["Triggered"],
-        "mods": [{"stat": PHYS, "kind": "MORE", "value": 35}], "neutral": [SPEED], "added": [], "ignored": []}
+        "mods": [{"stat": PHYS, "kind": "MORE", "value": 35}], "neutral": [SPEED], "added": [], "ignored": [],
+            "implicit": [], "cannot_crit": False}
     assert idx[(INC, 2)]["mods"] == [{"stat": "damage_+%", "kind": "INC", "value": 24}]
 
 
@@ -391,3 +392,41 @@ def test_v2_empty_allowed_list_is_unrestricted():
 def test_hit_relevant_stats_are_not_ignored_as_ailments(stat):
     from pob2opt.catalog.hit_supports import _ailment
     assert not _ailment(stat)
+
+
+def _implicit(*ids):
+    t = _tables2()
+    base = len(t["Stats"])
+    t["Stats"] += [{"Id": i} for i in ids]
+    t["GrantedEffectStatSets"][1]["ImplicitStats"] = list(range(base, base + len(ids)))
+    return t
+
+
+def _entry(t):
+    return {d["effect_id"]: d for d in project_supports(t, "v2")}.get(INC)
+
+
+def test_v2_neutral_implicit_flags_are_allowed():
+    for flag in ("cannot_inflict_elemental_ailments", "never_ignite", "never_freeze", "cannot_cause_bleeding",
+                 "wall_is_created_in_a_circle_instead", "cannot_break_armour"):
+        d = _entry(_implicit(flag))
+        assert d["implicit"] == [flag] and d["cannot_crit"] is False
+
+
+def test_v2_global_cannot_crit_is_recorded_on_the_entry():
+    d = _entry(_implicit("global_cannot_crit", "never_ignite"))
+    assert d["cannot_crit"] is True and d["implicit"] == ["global_cannot_crit", "never_ignite"]
+
+
+@pytest.mark.parametrize("flag", ["triggered_by_generic_ongoing_trigger", "skill_used_by_totem", "no_cost",
+                                  "base_skill_is_sealed_skill", "curse_apply_as_curse_zone",
+                                  "skill_has_spectral_arrows"])
+def test_v2_other_implicit_stats_stay_refused(flag):
+    assert _entry(_implicit(flag)) is None
+    assert _entry(_implicit("never_ignite", flag)) is None
+
+
+def test_v1_ignores_implicit_stats_unchanged():
+    t = _tables()
+    t["GrantedEffectStatSets"][0]["ImplicitStats"] = [0]
+    assert project_supports(t) == project_supports(_tables())

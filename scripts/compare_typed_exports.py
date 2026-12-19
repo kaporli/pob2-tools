@@ -9,6 +9,7 @@ from pob2opt.catalog.implicits import weapon_ranges
 
 SKILL_FILES = ("act_str", "act_int", "act_dex")
 BASE_FILES = ("mace", "axe", "staff", "bow", "flail", "dagger", "crossbow")
+SUPPORT_FILES = ("sup_int", "sup_str", "sup_dex")
 _M = re.M | re.S
 
 
@@ -102,15 +103,55 @@ def _weapons(texts, snap, out):
         c["mismatched"] += got != [ranges.get(a[:-3].lower(), (0, 0)) for a, _ in names]
 
 
+def support_values(block: str):
+    """First stat set of a support: constantStats, stats ids and per-level positional values."""
+    body = dict(_set_bodies(block)).get("1")
+    if body is None:
+        return None
+    const = {}
+    cs = re.search(r"^\t\t\tconstantStats = \{\n(.*?)^\t\t\t\},$", body, _M)
+    for stat, value in re.findall(r'\{ "([^"]+)", (-?\d+(?:\.\d+)?) \},', cs.group(1) if cs else ""):
+        const.setdefault(stat, []).append(Decimal(value))
+    st = re.search(r"^\t\t\tstats = \{\n(.*?)^\t\t\t\},$", body, _M)
+    stats = re.findall(r'"([^"]+)",', st.group(1) if st else "")
+    lv = re.search(r"^\t\t\tlevels = \{\n(.*?)^\t\t\t\},$", body, _M)
+    levels = {}
+    for level, line in re.findall(r"^\t\t\t\t\[(\d+)\] = \{(.*)\},$", lv.group(1) if lv else "", re.M):
+        lead = re.match(r"\s*((?:-?\d+(?:\.\d+)?,\s*)*)", line).group(1)
+        levels[int(level)] = [Decimal(x) for x in re.findall(r"-?\d+(?:\.\d+)?", lead)]
+    return const, stats, levels
+
+
+def _mod_value(found, stat, level):
+    """PoB value of a stat at a level: a constant, else the positional level value, else None."""
+    const, stats, levels = found
+    if len(const.get(stat, ())) == 1 and stat not in stats:
+        return const[stat][0]
+    if stats.count(stat) == 1 and stat not in const and level in levels:
+        at = stats.index(stat)
+        return levels[level][at] if at < len(levels[level]) else None
+    return None
+
+
 def _supports(texts, rows, out):
     c = out["supports"]
     for row in rows:
-        eid, stat = _str(row["effect_id"], "effect_id"), _str(row["stat_id"], "stat_id")
-        pct = _int(row["percent"], "percent")
-        blocks = _blocks(texts, ("sup_int",), "skills", eid)
+        eid = _str(row["effect_id"], "effect_id")
+        blocks = _blocks(texts, tuple(n for n in SUPPORT_FILES if n in texts), "skills", eid)
         if len(blocks) != 1:
             c["ambiguous" if blocks else "missing"] += 1
             continue
+        if "mods" in row:  # v2 entry: every mod must be found and equal
+            found = support_values(blocks[0])
+            want = [(m["stat"], _int(m["value"], "value")) for m in row["mods"]]
+            got = [found and _mod_value(found, stat, _int(row["level"], "level")) for stat, _ in want]
+            if any(g is None for g in got):
+                c["missing"] += 1
+                continue
+            c["comparable"] += 1
+            c["mismatched"] += any(g != v for g, (_, v) in zip(got, want))
+            continue
+        stat, pct = _str(row["stat_id"], "stat_id"), _int(row["percent"], "percent")
         cs = re.search(r"^\t\t\tconstantStats = \{\n(.*?)^\t\t\t\},$", blocks[0], _M)
         lit = cs and re.search(rf'\{{ "{re.escape(stat)}", (-?\d+(?:\.\d+)?) \}},', cs.group(1))
         if not lit:
@@ -187,7 +228,7 @@ def _sets(texts, rows, out):
 
 
 def compare(root: Path, snapshot: dict) -> Dict[str, Any]:
-    texts = {n: _read(root / f"{n}.lua") for n in SKILL_FILES + BASE_FILES + ("sup_int",)}
+    texts = {n: _read(root / f"{n}.lua") for n in SKILL_FILES + BASE_FILES + SUPPORT_FILES}
     out: Dict[str, Any] = {k: _counts() for k in ("offsets", "weapons", "supports")}
     _offsets(texts, snapshot["offsets"], out)
     _weapons(texts, snapshot, out)

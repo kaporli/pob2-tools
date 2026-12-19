@@ -1,13 +1,14 @@
 """Single connected base hits from validated client rows and timed actions."""
 from copy import deepcopy
 from dataclasses import dataclass
+from fractions import Fraction
 
 from ..domain.identity import content_hash
 from ..catalog.implicits import weapon_ranges
 from ..catalog.stat_sets import DAMAGE_STATS, STATUSES
 from .encounter import Action, Result
 from .mitigation import Enemy
-from .typed_hit import Breakdown, FollowUp, resolve_hit
+from .typed_hit import Breakdown, CritInput, FollowUp, resolve_hit
 from .events import DEFAULT_MAX_EVENTS, EventLimitExceeded
 from .timed_replay import TimedReplay, TimedRequest, TimedReport
 
@@ -26,6 +27,7 @@ class HitRequest:
     enemy: Enemy = Enemy()
     followups: tuple[FollowUp, ...] = ()
     part: int = 1
+    accuracy: int | None = None
 
 
 @dataclass(frozen=True)
@@ -59,6 +61,19 @@ _SIMPLE = frozenset({
     "Any Axe", "Dagger", "Claw", "DaggerClaw", "Spear", "SpearBow", "Flail",
     "Any Melee Weapon", "Any SwordAxe", "Any MaceSwordAxe", "Any MaceSwordAxeStaff",
 })
+
+
+CRIT_BONUS = 100  # PoB characterConstants base_critical_hit_damage_bonus (player)
+
+
+def hit_chance(accuracy, evasion):
+    """PoB calcs.hitChance in whole percent: round(1.25 acc / (acc + 0.3 evasion)), within 5..100."""
+    if accuracy < 0:
+        return 5
+    if accuracy == 0 and evasion == 0:
+        raise ValueError("hit chance undefined for zero accuracy and zero evasion")
+    raw = Fraction(accuracy) * Fraction(5, 4) / (accuracy + Fraction(3 * evasion, 10)) * 100
+    return max(min(int(raw + Fraction(1, 2)), 100), 5)
 
 
 def _number(value):
@@ -117,7 +132,7 @@ class DamageReplay:
                  damage, damage_hash):
         self._timed = TimedReplay(costs, cost_hash, timing, timing_hash, profiles, profile_hash)
         if (not isinstance(damage, dict) or damage.get("schema") not in ("catalog.base_damage/1", "catalog.typed_damage/1",
-                                                                "catalog.typed_damage/2")
+                                                                "catalog.typed_damage/2", "catalog.typed_damage/3")
                 or content_hash(damage) != damage_hash):
             raise ValueError("invalid or stale damage snapshot")
         _check_sources(profiles, damage)
@@ -175,11 +190,17 @@ class DamageReplay:
         if len(self._levels) != expected:
             raise ValueError("extra damage levels")
 
-        self._sets = damage["schema"] == "catalog.typed_damage/2"
+        self._crit = damage["schema"] == "catalog.typed_damage/3"
+        self._sets = self._crit or damage["schema"] == "catalog.typed_damage/2"
         self._typed = self._sets or damage["schema"] == "catalog.typed_damage/1"
-        self._rule = "typed-hit/2" if self._sets else "typed-hit/1" if self._typed else "primary-base-hit/1"
+        self._rule = ("typed-hit/3" if self._crit else "typed-hit/2" if self._sets
+                      else "typed-hit/1" if self._typed else "primary-base-hit/1")
         if self._sets:
             self._parts = self._load_parts(damage.get("parts"))
+        if self._crit:
+            if damage.get("supports_catalog") not in ("v1", "v2"):
+                raise ValueError("unknown support catalog")
+            self._crits = self._load_crit(damage.get("crit"))
         if self._typed:
             self._supports = _index(damage.get("supports"), ("effect_id", "level"))
             self._meta = _index(damage.get("offsets"), ("effect_id", "level"))
@@ -223,6 +244,41 @@ class DamageReplay:
                     raise ValueError("invalid stat set part")
         return parts
 
+    def _load_crit(self, rows):
+        crits = _index(rows, ("effect_id", "level", "part"))
+        expected = {(k[0], k[1], n) for k, lv in self._levels.items()
+                    for n in range(1, _number(lv.get("additional_sets")) + 2)}
+        if crits.keys() != expected:
+            raise ValueError("incomplete crit rows")
+        for key, row in crits.items():
+            # Later parts store signed offsets; resolved crit_raw must still be nonnegative.
+            signed = ("attack_raw", "spell_raw") if key[2] > 1 else ("spell_raw",)
+            for k in ("attack_raw", "spell_raw", "crit_raw"):
+                v = row.get(k)
+                if v is not None and (type(v) is not int or (v < 0 and k not in signed)):
+                    raise ValueError("invalid crit row")
+        return crits
+
+    def _crit_input(self, req, attack, weapon):
+        """Hit and base crit chance for one request. Attacks need an accuracy, spells always hit."""
+        evasion = req.enemy.evasion
+        if attack:
+            if req.accuracy is None:
+                raise ValueError("accuracy required")
+            hit = hit_chance(req.accuracy, evasion)
+        else:
+            hit = 100
+        row = self._crits[req.skill, req.level, req.part]
+        own = row["crit_raw"]
+        # crit_raw takes AttackCritChance when nonzero, else SpellCritChance (PoB parity).
+        if row["attack_raw"] and row["spell_raw"] and row["attack_raw"] != row["spell_raw"]:
+            raise ValueError("crit source ambiguous: attack and spell crit columns differ, PoB uses the attack column")
+        if attack:
+            raw = weapon["crit_raw"] if own is None else own
+        else:
+            raw = own or 0
+        return CritInput(hit, Fraction(min(raw, 10000), 100), Fraction(100 + CRIT_BONUS, 100))
+
     def _resolve(self, req, weapon_id):
         if not isinstance(req, HitRequest) or not isinstance(req.skill, str) or not _number(req.level):
             raise ValueError("expected a positive primary skill level")
@@ -231,6 +287,12 @@ class DamageReplay:
             raise ValueError("unresolved primary stat level")
         if type(req.part) is not int or req.part < 1:
             raise ValueError("invalid stat set part")
+        if req.accuracy is not None and (type(req.accuracy) is not int):
+            raise ValueError("accuracy must be an int")
+        if req.accuracy is not None and not self._crit:
+            raise ValueError("accuracy requires a typed_damage/3 snapshot")
+        if isinstance(req.enemy, Enemy) and req.enemy.evasion and not self._crit:
+            raise ValueError("enemy evasion requires a typed_damage/3 snapshot")
         stat_row, multiplier, spell = row["stat_level_row"], row.get("multiplier_bp"), row["spell"]
         if not self._sets:
             if req.part != 1:
@@ -285,18 +347,22 @@ class DamageReplay:
                 weapon_us += meta["offset_ms"] * 1000
             raw = weapon_ranges(weapon, self._mods) if attack else spell
             ranges = {name: (x * multiplier, y * multiplier) for name, (x, y) in raw.items()}
+            crit = self._crit_input(req, attack, weapon) if self._crit else None
             details = resolve_hit(req, ranges, self._tags[req.skill], self._supports, meta,
-                                  weapon["implicit_rows"] if attack else ())
+                                  weapon["implicit_rows"] if attack else (), crit)
             low = sum(x for x, _ in ranges.values())
             high = sum(y for _, y in ranges.values())
             before = int(sum(dict(details.before).values()))
+            # typed-hit/3 judges positivity on the unscaled range, before supports, hit chance and crit.
+            # Earlier rules keep their floored expected value so their results do not change.
+            base = high > 0 if self._crit else before
             amount = int(sum(dict(details.after).values()))
         else:
             if req.supports != () or req.followups != () or req.enemy != Enemy():
                 raise ValueError("typed hit requires extended client snapshot")
             low, high = lo * multiplier, hi * multiplier
             amount = (low + high) // 20000
-        if not (before if self._typed else amount):
+        if not (base if self._typed else amount):
             raise ValueError("no positive modeled base hit")
         hit = BaseHit(req.skill, req.level, _number(stat_row), weapon_id, low, high, amount, details, req.part)
         action = Action(req.at_us, req.skill, req.target, amount, 0, delay_us=req.delay_us,

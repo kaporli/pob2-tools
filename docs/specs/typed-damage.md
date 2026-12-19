@@ -120,17 +120,16 @@ PoB 2e216b1 (`ElementalDamage`, `PhysicalDamage`, `Hit`, `Melee`, `Area`,
 `Attack`). Ailment and damage-over-time stats are ignored for one hit and
 listed on the entry. Added types `Duration`, `Cooldown` and `SupportedBy*` are
 allowed (markers); a selection where one support adds a type another filters on
-is refused. An empty allowed list stays refused: the PoB files read here do not
-contain the matching code. Modeled (Steam 27491293, 587 supports): Controlled
-Destruction, Elemental Focus, Melee Physical Damage, Concentrated Area, Wall
-Fortress, Deadly Poison, Deep Cuts, Stronger Ignites. Excluded by first reason:
-138 other unmodeled stat, 100 added skill types, 98 no modeled damage stat, 72
-conditional or scaled damage, 29 ailment or damage over time, 28 empty allowed
-types, 24 speed or rate, 22 projectiles, chains or area, 21 gained or converted
-damage, 14 minion, 12 added damage, 11 critical strikes, 9 weapon restriction,
-1 cost or reservation multiplier. `scripts/survey_supports.py supports.json`
-prints this table. Boolean stats (for example `cannot_inflict_elemental_ailments`)
-are not in the client rows read here and are not checked.
+is refused. An empty allowed list supports any skill, as PoB `CalcTools.lua:132`
+does (Wall Fortress has one, so its less multiplier is eligible everywhere).
+Implicit support flags are read from `GrantedEffectStatSets.ImplicitStats`:
+six are allowlisted as neutral for one hit (ailment and armour break
+suppression, wall shape), `global_cannot_crit` forces crit chance to 0 under
+`typed-hit/3`, any other flag is refused. On the real client (Steam 27491293)
+v2 has 13 entries: Controlled Destruction, Elemental Focus, Melee Physical
+Damage, Concentrated Area, Wall Fortress (2), Deadly Poison (2), Deep Cuts (2)
+and Deadly Ignites (3). `scripts/survey_supports.py` prints exclusions by
+reason from a public support excerpt.
 
 **Secondary hits (#224).** The caller passes `FollowUp` entries. A `contact`
 repeats the primary hit with the same mitigated amount and owner. `on_hit`
