@@ -106,6 +106,32 @@ separately. Elemental Focus scales fire, cold and lightning only. A support on
 an effect with `CannotBeSupported`, a duplicate, an unknown level or a missing
 tag is refused. Every applied multiplier is listed in `Breakdown.modifiers`.
 
+**Support catalog v2 (#231).** `project_supports(tables, catalog="v2")` models a
+support only if every stat is an unconditional more or increased damage
+modifier (table `_STATS`: kind, damage types, required skill tags) or a stat
+that does not change one hit (`_NEUTRAL`). `v1` stays the two supports above
+with unchanged output. Each v2 entry carries the allowed and excluded type
+lists, the mods and the neutral stats. `scale` sums all increased once, then
+applies each more separately, filtered by damage type. The allowed and
+excluded lists are postfix (`AND`, `OR`, `NOT`); leftover operands are OR'd. A
+support is refused when the active skill fails the allowed list, matches the
+excluded list or lacks a mod's required tag. Types follow the stat map of
+PoB 2e216b1 (`ElementalDamage`, `PhysicalDamage`, `Hit`, `Melee`, `Area`,
+`Attack`). Ailment and damage-over-time stats are ignored for one hit and
+listed on the entry. Added types `Duration`, `Cooldown` and `SupportedBy*` are
+allowed (markers); a selection where one support adds a type another filters on
+is refused. An empty allowed list stays refused: the PoB files read here do not
+contain the matching code. Modeled (Steam 27491293, 587 supports): Controlled
+Destruction, Elemental Focus, Melee Physical Damage, Concentrated Area, Wall
+Fortress, Deadly Poison, Deep Cuts, Stronger Ignites. Excluded by first reason:
+138 other unmodeled stat, 100 added skill types, 98 no modeled damage stat, 72
+conditional or scaled damage, 29 ailment or damage over time, 28 empty allowed
+types, 24 speed or rate, 22 projectiles, chains or area, 21 gained or converted
+damage, 14 minion, 12 added damage, 11 critical strikes, 9 weapon restriction,
+1 cost or reservation multiplier. `scripts/survey_supports.py supports.json`
+prints this table. Boolean stats (for example `cannot_inflict_elemental_ailments`)
+are not in the client rows read here and are not checked.
+
 **Secondary hits (#224).** The caller passes `FollowUp` entries. A `contact`
 repeats the primary hit with the same mitigated amount and owner. `on_hit`
 and `on_kill` explosions need a source that differs from the skill, a damage
