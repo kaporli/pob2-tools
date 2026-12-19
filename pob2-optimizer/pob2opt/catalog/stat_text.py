@@ -17,7 +17,7 @@ from __future__ import annotations
 import re
 from fractions import Fraction
 
-__all__ = ["admits", "clean", "entry_wording", "parse_csd", "phrase", "scale"]
+__all__ = ["admits", "clean", "entry_wording", "pair", "parse_csd", "phrase", "scale", "uncap"]
 
 _COND = re.compile(r"^(?:(?P<not>!)?(?P<a>-?\d+)|(?P<lo>-?\d+|#)\|(?P<hi>-?\d+|#)|#)$")
 # Value handlers that rescale the stat value for display: displayed = value * factor.
@@ -132,32 +132,63 @@ def scale(handlers):
 
 _NUM = r"(?:\{[^}]*\}|\+?\d+)"
 _VERBS = {"increased": "INC", "reduced": "INC", "more": "MORE", "less": "MORE"}
+# Verbs that join a scope to a number: "Herald Skills have", "Minions cause", "Archon Buffs also grant".
+_LEAD = r"(?:have|has|deal|gain|cause|causes|take|takes|grant|grants|also grant|also grants)"
 # Sentence shapes. `scope` is the words before "have" or "deal": whose skills or what the stat is about.
 _SHAPES = (
-    ("amount", re.compile(rf"^(?:(?P<scope>.+?) (?:have|has|deal|gain) )?(?:an? )?{_NUM}%? (?P<verb>increased|reduced|more|less) (?P<rest>.+)$", re.I)),
-    ("to", re.compile(rf"^(?:(?P<scope>.+?) (?:have|has) )?{_NUM}%? (?:additional )?to (?P<rest>.+)$", re.I)),
-    ("extra", re.compile(rf"^Gain {_NUM}% of (?P<src>.+?) Damage as (?:extra )?(?P<dst>.+?) Damage$", re.I)),
+    ("amount", re.compile(rf"^(?:(?P<scope>.+?) {_LEAD} )?(?:an? )?{_NUM}%? (?P<verb>increased|reduced|more|less) (?P<rest>.+)$", re.I)),
+    ("break", re.compile(rf"^(?:(?P<scope>.+?) )?Break {_NUM}%? increased (?P<rest>.+)$", re.I)),
+    ("to", re.compile(rf"^(?:(?P<scope>.+?) {_LEAD} )?{_NUM}%? (?:additional )?to (?P<rest>.+)$", re.I)),
+    ("extra", re.compile(rf"^(?:(?P<scope>.+?) )?Gain {_NUM}% (?:of )?(?:(?P<src>.+?) )?Damage as (?:extra )?(?P<dst>.+?) Damage$", re.I)),
     ("chance", re.compile(rf"^(?:(?P<scope>.+?) (?:have|has) )?(?:an? )?{_NUM}%? (?:additional |surpassing )?chance (?P<rest>.+)$", re.I)),
+    ("penetrate", re.compile(rf"^(?:(?P<scope>.+?) )?Damage Penetrates {_NUM}%? (?:of )?(?:Enemy )?(?P<rest>.+)$", re.I)),
+    ("faster", re.compile(rf"^(?P<what>.+?) {_NUM}%? (?P<verb>faster|slower)(?P<post>.*)$", re.I)),
+    ("gain_from", re.compile(rf"^Gain (?P<what>.+?) equal to {_NUM}%? of (?P<rest>.+)$", re.I)),
     ("recover", re.compile(rf"^(?P<verb>Recover|Gain|Add|Regenerate|Lose) {_NUM}%? (?:of )?(?P<rest>.+)$", re.I)),
     ("percent", re.compile(rf"^{_NUM}% (?:of )?(?P<rest>.+)$", re.I)),
 )
+_KINDS = {"to": "BASE", "extra": "EXTRA", "chance": "CHANCE", "recover": "RECOVER", "percent": "PERCENT",
+          "break": "BREAK", "penetrate": "PENETRATE", "gain_from": "GAIN_FROM"}
+# Added damage: "Adds # to # Fire Damage to Attacks", "Allies in your Presence deal # to # added Attack Fire Damage".
+_PAIR = re.compile(rf"^(?:Adds |(?P<scope>.+?) (?:deal|have) )?{_NUM}(?: minimum)? to {_NUM} (?:added |additional )?"
+                   rf"(?:(?P<qual>attack|spell) )?(?P<dtype>[A-Za-z]+?) (?P<thorns>thorns )?damage(?P<rest>.*)$", re.I)
+_CAP = re.compile(r",? up to a maximum of \{1[^}]*\}%?")
+
+
+def pair(text):
+    """{"scope", "qual", "dtype", "thorns", "rest"} for an added damage range ("Adds {0} to {1} Fire Damage"), else None."""
+    m = _PAIR.match(clean(text))
+    return {k: (v or "") for k, v in m.groupdict().items()} if m else None
+
+
+def uncap(text):
+    """(text without the cap clause, True) for "..., up to a maximum of {1}%", else (text, False)."""
+    out = _CAP.sub("", text)
+    return out, out != text
 
 
 def phrase(text, markers):
     """Parse the English text of one variant: {"shape", "kind", "scope", "rest", ...} or None.
 
     kind is INC or MORE for increased/reduced/more/less, BASE for "+X to", EXTRA for "gain as extra", CHANCE,
-    RECOVER (recover, gain, add, regenerate) and PERCENT ("X% of ..."). `rest` is the subject and its tails."""
+    RECOVER (recover, gain, add, regenerate), PERCENT ("X% of ..."), BREAK ("Break X% increased Armour"),
+    PENETRATE ("Damage Penetrates X% ..."), FASTER ("X% faster" and "slower") and GAIN_FROM ("Gain X equal to Y% of Z").
+    `rest` is the subject and its tails."""
     text = clean(text)
     for shape, pattern in _SHAPES:
         m = pattern.match(text)
         if not m:
             continue
         d = {k: v for k, v in m.groupdict().items() if v}
-        kind = {"amount": _VERBS.get(d.get("verb", "").lower()), "to": "BASE", "extra": "EXTRA", "chance": "CHANCE",
-                "recover": "RECOVER", "percent": "PERCENT"}[shape]
-        return {"shape": shape, "kind": kind, "scope": d.get("scope", ""), "rest": d.get("rest", ""),
-                "src": d.get("src", ""), "dst": d.get("dst", ""), "verb": d.get("verb", "").lower()}
+        verb = d.get("verb", "").lower()
+        kind = {"amount": _VERBS.get(verb), "faster": "FASTER"}.get(shape) or _KINDS.get(shape)
+        rest = d.get("rest", "")
+        if shape == "faster":
+            rest = (d["what"] + " " + d.get("post", "").strip()).strip()
+        elif shape == "gain_from":
+            rest = f"{d['what']} from {rest}"
+        return {"shape": shape, "kind": kind, "scope": d.get("scope", ""), "rest": rest,
+                "src": d.get("src", ""), "dst": d.get("dst", ""), "verb": verb}
     return None
 
 

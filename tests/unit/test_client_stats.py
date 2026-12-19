@@ -260,3 +260,66 @@ def test_flag_conditions_use_the_condition_markers():
     for stat, need in (("flag_during", "during Effect"), ("flag_against", "against Burning Enemies"),
                        ("flag_per", "per Frenzy Charge")):
         assert derive(stat, 4)["requires"] == (need,), stat
+
+
+NEW = '''
+description
+\t2 attack_minimum_added_lightning_damage attack_maximum_added_lightning_damage
+\t1
+\t\t# # "Adds {0} to {1} Lightning damage to Attacks"
+
+description
+\t2 value_stat value_stat_cap
+\t1
+\t\t# # "{0}% increased Area of Effect per Enemy killed Recently, up to a maximum of {1}%"
+
+description
+\t1 pen_stat
+\t1
+\t\t# "Damage Penetrates {0}% Lightning Resistance"
+
+description
+\t1 charm_stat
+\t1
+\t\t# "Charms applied to you have {0}% increased Effect"
+
+description
+\t1 attrs_stat
+\t1
+\t\t# "{0}% increased Attributes"
+
+description
+\t1 extra_stat
+\t1
+\t\t# "Gain {0}% of Damage as Extra Fire Damage"
+'''
+NEW_ENTRIES = T.parse_csd(NEW)
+
+
+def derive_new(stat):
+    return C.derive(stat, row(stat), NEW_ENTRIES.get(stat))
+
+
+def test_added_damage_range_gives_min_and_max_rows():
+    lo, hi = derive_new("attack_minimum_added_lightning_damage"), derive_new("attack_maximum_added_lightning_damage")
+    assert [(t["name"], t["kind"], t["tags"]) for t in lo["templates"]] == [("LightningMin", "BASE", ["Attack"])]
+    assert hi["templates"][0]["name"] == "LightningMax"
+    assert C.rows("attack_minimum_added_lightning_damage", 3, "p", lo)[0]["unapplied"] == "no consumer for LightningMin"
+
+
+def test_value_with_cap_gives_the_row_and_its_cap():
+    value, cap = derive_new("value_stat"), derive_new("value_stat_cap")
+    assert value["templates"][0]["name"] == "AreaOfEffect" and value["requires"] == ("per Enemy killed Recently",)
+    assert (cap["templates"][0]["name"], cap["templates"][0]["kind"]) == ("AreaOfEffectCap", "CAP")
+
+
+def test_other_shapes_have_named_rows():
+    assert derive_new("pen_stat")["templates"][0]["name"] == "LightningPenetration"
+    assert derive_new("extra_stat")["templates"][0] == {"name": "DamageGainAsFire", "kind": "EXTRA", "tags": [],
+                                                        "keywords": [], "weapons": [], "open": False}
+
+
+def test_scope_prefix_names_the_subject_and_attributes_are_all_three():
+    r = derive_new("charm_stat")
+    assert r["templates"][0]["name"] == "CharmEffect" and r["requires"] == ()
+    assert sorted(t["name"] for t in derive_new("attrs_stat")["templates"]) == ["Dex", "Int", "Str"]

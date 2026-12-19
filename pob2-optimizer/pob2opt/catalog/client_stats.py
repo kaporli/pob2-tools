@@ -65,7 +65,10 @@ def lexicon():
             for t, label in dmg["types"].items():
                 if t:
                     subjects[f"{t} {q} damage"] = [(f"{label}Damage", tuple(dmg["qualifiers"][q]))]
-        _LEXICON = {**raw, "subjects": subjects, "by_length": sorted(subjects, key=len, reverse=True)}
+        kinds = {kind: {k: [(n, tuple(t)) for n, t in v] for k, v in table.items()}
+                 for kind, table in raw.get("kinds", {}).items()}
+        _LEXICON = {**raw, "subjects": subjects, "by_length": sorted(subjects, key=len, reverse=True),
+                    "kinds": kinds, "kind_length": {k: sorted(v, key=len, reverse=True) for k, v in kinds.items()}}
     return _LEXICON
 
 
@@ -130,16 +133,19 @@ def _template(name, kind, tags=(), keywords=(), weapons=(), open_=False):
             "weapons": sorted(weapons), "open": open_}
 
 
-def _subject(rest, lex):
+def _subject(rest, lex, kind=None):
     """(rows [(name, tags)] or None, open subject words, tail text): the vocabulary phrase the text starts with
-    (it must be followed by nothing or by a tail marker), else the words up to the first condition."""
+    (it must be followed by nothing or by a tail marker), else the words up to the first condition. `kind` picks the
+    vocabulary of a sentence shape (`kinds` in the lexicon file); INC, MORE and BASE read `subjects`."""
     low = rest.lower()
     markers = lex["condition_markers"]
-    for phrase in lex["by_length"]:
+    table, order = (lex["kinds"].get(kind, {}), lex["kind_length"].get(kind, ())) if kind else (
+        lex["subjects"], lex["by_length"])
+    for phrase in order:
         if low == phrase or low.startswith(phrase + " "):
             tail = rest[len(phrase):].strip()
             if not tail or re.match(r"(?:" + "|".join(markers) + r") ", tail, re.I):
-                return lex["subjects"][phrase], phrase, tail
+                return table[phrase], phrase, tail
     m = re.search(r"\b(while|if|when|per|against|during|after|for each) ", rest, re.I)
     return None, (rest[:m.start()] if m else rest).strip(), rest[m.start():] if m else ""
 
@@ -190,7 +196,12 @@ def derive(stat, row, entry):
     if entry.get("alt"):
         return _result(reason=SEVERAL)
     if len(entry["stats"]) > 1:
-        return _result(reason=MULTI)
+        return _several(stat, entry, lex) or _result(reason=MULTI)
+    return _single(stat, entry, lex)
+
+
+def _single(stat, entry, lex):
+    """derive() for a stat with a description of its own."""
     shown = [v for v in entry["variants"] if not NON_DISPLAY & set(v["modes"])]
     pos = next((v for v in shown if stat_text.admits(v["conds"][0], 1)), None)
     neg = next((v for v in shown if stat_text.admits(v["conds"][0], -1)), None)
@@ -206,13 +217,14 @@ def derive(stat, row, entry):
     scale = "" if factor == 1 else f"{factor.numerator}/{factor.denominator}"
     # The positive variant's own wording: "reduced" or "less" on a positive value makes the row negative; a negate
     # handler on a positive variant, or on a wording that is already negative, cannot be read.
-    wording = {"increased": 1, "more": 1, "reduced": -1, "less": -1}.get(parsed["verb"], 1)
+    wording = {"increased": 1, "more": 1, "reduced": -1, "less": -1, "faster": 1, "slower": -1}.get(parsed["verb"], 1)
     if psign == -1:
         return _result(reason=AMBIGUOUS)
     signed = False
     if neg is not None and neg is not pos:
         other = stat_text.phrase(neg["text"], markers)
-        opposite = {"increased": "reduced", "more": "less", "reduced": "increased", "less": "more"}
+        opposite = {"increased": "reduced", "more": "less", "reduced": "increased", "less": "more", "faster": "slower",
+                    "slower": "faster"}
         nfactor, nsign, nunknown = stat_text.scale(neg["handlers"])
         if (other is None or nunknown or other["rest"] != parsed["rest"] or other["scope"] != parsed["scope"]
                 or opposite.get(parsed["verb"]) != other["verb"]):
@@ -223,7 +235,7 @@ def derive(stat, row, entry):
             return _result(reason=SCALES)
         signed = True
     kind, scope = parsed["kind"], parsed["scope"]
-    tags, keywords, weapons, needs = [], [], [], []
+    tags, keywords, weapons, needs, prefix = [], [], [], [], ""
     if scope:
         s = lex["scopes"].get(scope.lower())
         if s is None:
@@ -231,17 +243,85 @@ def derive(stat, row, entry):
         else:
             tags += s.get("tags", [])
             keywords += s.get("keywords", [])
+            prefix = s.get("prefix", "")
     if kind == "EXTRA":
-        name = f"{parsed['src'].title().replace(' ', '')}DamageGainAs{parsed['dst'].title().replace(' ', '')}"
-        return _result([_template(name, "EXTRA", tags, keywords, open_=True)], needs, scale=scale, signed=signed, sign=wording)
-    rows_, subject, tail = _subject(parsed["rest"], lex)
+        types = lex["damage"]["types"]
+        src, dst = parsed["src"].lower(), parsed["dst"].lower()
+        named = src in types and bool(dst) and dst in types
+        name = (f"{types[src]}DamageGainAs{types[dst]}" if named else
+                f"{parsed['src'].title().replace(' ', '')}DamageGainAs{parsed['dst'].title().replace(' ', '')}")
+        return _result([_template(name, "EXTRA", tags, keywords, open_=not named)], needs, scale=scale, signed=signed,
+                       sign=wording)
+    plain = kind in ("INC", "MORE", "BASE")
+    key = f"{parsed['verb']} {parsed['rest']}" if kind == "RECOVER" else parsed["rest"]
+    rows_, subject, tail = _subject(key, lex, None if plain else kind)
+    if prefix:  # "Charms applied to you have ... Effect": the scope names the subject
+        scoped = lex["scoped"].get(subject.lower()) if plain else None
+        if scoped:
+            rows_ = [(prefix + scoped, ())]
+        else:
+            needs.append(f"for {scope}")
     t2, k2, w2, n2 = _tails(tail, lex)
     tags, keywords, weapons, needs = tags + t2, keywords + k2, w2, needs + n2
-    if rows_ is None or kind not in ("INC", "MORE", "BASE"):
-        name = f"text:{kind.lower()}:{_slug(subject)}" if kind not in ("INC", "MORE", "BASE") else f"text:{_slug(subject)}"
-        return _result([_template(name, kind, tags, keywords, weapons, open_=True)], needs, scale=scale, signed=signed, sign=wording)
+    if rows_ is None:
+        if not plain:
+            subject = _subject(parsed["rest"], {**lex, "by_length": [], "kind_length": {}}, None)[1]
+        name = f"text:{_slug(subject)}" if plain else f"text:{kind.lower()}:{_slug(subject)}"
+        return _result([_template(name, kind, tags, keywords, weapons, open_=True)], needs, scale=scale, signed=signed,
+                       sign=wording)
     return _result([_template(n, kind, set(t) | set(tags), keywords, weapons) for n, t in rows_], needs, scale=scale,
                    signed=signed, sign=wording)
+
+
+def _several(stat, entry, lex):
+    """derive() for a stat whose description covers more than one stat: an added damage range ("Adds {0} to {1} Fire
+    Damage": the first stat is the minimum, the second the maximum) or a value with its cap ("..., up to a maximum
+    of {1}%"). None for any other shape."""
+    stats = entry["stats"]
+    if len(stats) != 2 or stat not in stats:
+        return None
+    index = stats.index(stat)
+    shown = [v for v in entry["variants"] if not NON_DISPLAY & set(v["modes"])]
+    capped = [(stat_text.uncap(v["text"]), v) for v in shown]
+    if shown and all(cut for (_, cut), _ in capped):
+        # The value stat reads as the sentence without the cap; the cap stat is that row's limit.
+        plain = {"stats": [stats[0]], "variants": [{**v, "text": text, "conds": v["conds"][:1]} for (text, _), v in capped]}
+        r = _single(stats[0], plain, lex)
+        if not r["templates"] or index == 0:
+            return r
+        return {**r, "templates": [{**t, "name": t["name"] + "Cap", "kind": "CAP"} for t in r["templates"]]}
+    if len(shown) != 1:
+        return None
+    p = stat_text.pair(shown[0]["text"])
+    types = lex["damage"]["types"]
+    if p is None or not p["dtype"].lower() in types or not p["dtype"]:
+        return None
+    _, _, unknown = stat_text.scale(shown[0]["handlers"])
+    if unknown:
+        return _result(reason=f"{HANDLER} ({' '.join(unknown)})")
+    tags, keywords, needs = [], [], []
+    if p["qual"]:
+        tags += lex["damage"]["qualifiers"][p["qual"].lower()]
+    if p["scope"]:
+        s = lex["scopes"].get(p["scope"].lower())
+        if s is None or s.get("prefix"):
+            needs.append(f"for {p['scope']}")
+        else:
+            tags += s.get("tags", [])
+            keywords += s.get("keywords", [])
+    rest = p["rest"].strip()
+    low = rest.lower()
+    for target in sorted(lex["pair_targets"], key=len, reverse=True):
+        if low == "to " + target or low.startswith("to " + target + " "):
+            tags += lex["pair_targets"][target].get("tags", [])
+            rest = rest[len("to " + target):].strip()
+            break
+    subject, _ = stat_text.split_tails(rest, lex["condition_markers"])
+    if subject:
+        needs.append(subject)
+    t2, k2, w2, n2 = _tails(rest[len(subject):].strip(), lex)
+    name = ("Thorns" if p["thorns"] else "") + types[p["dtype"].lower()] + ("Min" if index == 0 else "Max")
+    return _result([_template(name, "BASE", set(tags) | set(t2), set(keywords) | set(k2), w2)], needs + n2)
 
 
 def rows(stat, value, source, result):

@@ -388,6 +388,919 @@
     "CooldownRecovery",
     []
    ]
+  ],
+  "stun buildup": [
+   [
+    "StunBuildup",
+    []
+   ]
+  ],
+  "freeze buildup": [
+   [
+    "FreezeBuildup",
+    []
+   ]
+  ],
+  "immobilisation buildup": [
+   [
+    "ImmobilisationBuildup",
+    []
+   ]
+  ],
+  "block chance": [
+   [
+    "BlockChance",
+    []
+   ]
+  ],
+  "fishing range": [
+   [
+    "FishingRange",
+    []
+   ]
+  ],
+  "fishing line strength": [
+   [
+    "FishingLineStrength",
+    []
+   ]
+  ],
+  "slowing potency of debuffs on you": [
+   [
+    "SlowPotencyOnYou",
+    []
+   ]
+  ],
+  "chance to shock": [
+   [
+    "ShockChance",
+    []
+   ]
+  ],
+  "flammability magnitude": [
+   [
+    "FlammabilityMagnitude",
+    []
+   ]
+  ],
+  "ignite magnitude": [
+   [
+    "IgniteMagnitude",
+    []
+   ]
+  ],
+  "chance to inflict ailments": [
+   [
+    "AilmentChance",
+    []
+   ]
+  ],
+  "elemental ailment threshold": [
+   [
+    "ElementalAilmentThreshold",
+    []
+   ]
+  ],
+  "magnitude of poison you inflict": [
+   [
+    "PoisonMagnitude",
+    []
+   ]
+  ],
+  "magnitude of ailments you inflict": [
+   [
+    "AilmentMagnitude",
+    []
+   ]
+  ],
+  "magnitude of shock you inflict": [
+   [
+    "ShockMagnitude",
+    []
+   ]
+  ],
+  "magnitude of bleeding you inflict": [
+   [
+    "BleedMagnitude",
+    []
+   ]
+  ],
+  "magnitude of jagged ground you create": [
+   [
+    "JaggedGroundMagnitude",
+    []
+   ]
+  ],
+  "amount of life leeched": [
+   [
+    "LifeLeechAmount",
+    []
+   ]
+  ],
+  "amount of mana leeched": [
+   [
+    "ManaLeechAmount",
+    []
+   ]
+  ],
+  "presence area of effect": [
+   [
+    "PresenceArea",
+    []
+   ]
+  ],
+  "knockback distance": [
+   [
+    "KnockbackDistance",
+    []
+   ]
+  ],
+  "mana recovery from flasks": [
+   [
+    "FlaskManaRecovery",
+    []
+   ]
+  ],
+  "life recovery from flasks": [
+   [
+    "FlaskLifeRecovery",
+    []
+   ]
+  ],
+  "flask life recovery rate": [
+   [
+    "FlaskLifeRecoveryRate",
+    []
+   ]
+  ],
+  "flask mana recovery rate": [
+   [
+    "FlaskManaRecoveryRate",
+    []
+   ]
+  ],
+  "poison duration": [
+   [
+    "PoisonDuration",
+    []
+   ]
+  ],
+  "bleeding duration": [
+   [
+    "BleedDuration",
+    []
+   ]
+  ],
+  "movement speed penalty from using skills": [
+   [
+    "MovementSpeedPenalty",
+    []
+   ]
+  ],
+  "totem damage": [
+   [
+    "TotemDamage",
+    []
+   ]
+  ],
+  "thorns damage": [
+   [
+    "ThornsDamage",
+    []
+   ]
+  ],
+  "slow magnitude": [
+   [
+    "SlowMagnitude",
+    []
+   ]
+  ],
+  "warcry cooldown recovery rate": [
+   [
+    "WarcryCooldownRecovery",
+    []
+   ]
+  ],
+  "effect of your mark skills": [
+   [
+    "MarkEffect",
+    []
+   ]
+  ],
+  "effect of archon buffs on you": [
+   [
+    "ArchonEffect",
+    []
+   ]
+  ],
+  "chance to contain strongboxes": [
+   [
+    "StrongboxChance",
+    []
+   ]
+  ],
+  "chance to contain shrines": [
+   [
+    "ShrineChance",
+    []
+   ]
+  ],
+  "chance to contain azmeri spirits": [
+   [
+    "AzmeriSpiritChance",
+    []
+   ]
+  ],
+  "light radius": [
+   [
+    "LightRadius",
+    []
+   ]
+  ],
+  "rarity of items found": [
+   [
+    "ItemRarity",
+    []
+   ]
+  ],
+  "damage taken": [
+   [
+    "DamageTaken",
+    []
+   ]
+  ],
+  "energy shield recharge rate": [
+   [
+    "EnergyShieldRecharge",
+    []
+   ]
+  ],
+  "curse magnitudes": [
+   [
+    "CurseMagnitude",
+    []
+   ]
+  ],
+  "mana reservation efficiency of skills": [
+   [
+    "ManaReservationEfficiency",
+    []
+   ]
+  ],
+  "any attribute": [
+   [
+    "AnyAttribute",
+    []
+   ]
+  ],
+  "maximum power charges": [
+   [
+    "PowerChargesMax",
+    []
+   ]
+  ],
+  "maximum frenzy charges": [
+   [
+    "FrenzyChargesMax",
+    []
+   ]
+  ],
+  "maximum endurance charges": [
+   [
+    "EnduranceChargesMax",
+    []
+   ]
+  ],
+  "melee strike range": [
+   [
+    "MeleeRange",
+    []
+   ]
+  ],
+  "chill duration": [
+   [
+    "ChillDuration",
+    []
+   ]
+  ],
+  "ignite duration": [
+   [
+    "IgniteDuration",
+    []
+   ]
+  ],
+  "shock duration": [
+   [
+    "ShockDuration",
+    []
+   ]
+  ],
+  "blind effect": [
+   [
+    "BlindEffect",
+    []
+   ]
+  ],
+  "chance to contain essences": [
+   [
+    "EssenceChance",
+    []
+   ]
+  ],
+  "chance to contain rogue exiles": [
+   [
+    "RogueExileChance",
+    []
+   ]
+  ],
+  "chance to contain a summoning circle": [
+   [
+    "SummoningCircleChance",
+    []
+   ]
+  ],
+  "maximum rage": [
+   [
+    "RageMax",
+    []
+   ]
+  ],
+  "grenade damage": [
+   [
+    "GrenadeDamage",
+    []
+   ]
+  ],
+  "hazard damage": [
+   [
+    "HazardDamage",
+    []
+   ]
+  ],
+  "trap damage": [
+   [
+    "TrapDamage",
+    []
+   ]
+  ],
+  "ballista damage": [
+   [
+    "BallistaDamage",
+    []
+   ]
+  ],
+  "totem life": [
+   [
+    "TotemLife",
+    []
+   ]
+  ],
+  "frenzy charge duration": [
+   [
+    "FrenzyChargeDuration",
+    []
+   ]
+  ],
+  "power charge duration": [
+   [
+    "PowerChargeDuration",
+    []
+   ]
+  ],
+  "endurance charge duration": [
+   [
+    "EnduranceChargeDuration",
+    []
+   ]
+  ],
+  "magnitude of chill you inflict": [
+   [
+    "ChillMagnitude",
+    []
+   ]
+  ],
+  "flask effect duration": [
+   [
+    "FlaskDuration",
+    []
+   ]
+  ],
+  "life flask charges gained": [
+   [
+    "LifeFlaskChargesGained",
+    []
+   ]
+  ],
+  "mana flask charges gained": [
+   [
+    "ManaFlaskChargesGained",
+    []
+   ]
+  ],
+  "effect of curses on you": [
+   [
+    "CurseEffectOnYou",
+    []
+   ]
+  ],
+  "decay inflicted": [
+   [
+    "DecayInflicted",
+    []
+   ]
+  ],
+  "impale magnitude": [
+   [
+    "ImpaleMagnitude",
+    []
+   ]
+  ],
+  "parried debuff magnitude": [
+   [
+    "ParriedDebuffMagnitude",
+    []
+   ]
+  ],
+  "parried debuff duration": [
+   [
+    "ParriedDebuffDuration",
+    []
+   ]
+  ],
+  "speed of recoup effects": [
+   [
+    "RecoupSpeed",
+    []
+   ]
+  ],
+  "totem placement speed": [
+   [
+    "TotemPlacementSpeed",
+    []
+   ]
+  ],
+  "warcry speed": [
+   [
+    "WarcrySpeed",
+    []
+   ]
+  ],
+  "effect of arcane surge on you": [
+   [
+    "ArcaneSurgeEffect",
+    []
+   ]
+  ],
+  "mana cost efficiency": [
+   [
+    "ManaCostEfficiency",
+    []
+   ]
+  ],
+  "mana cost efficiency of spells": [
+   [
+    "SpellManaCostEfficiency",
+    []
+   ]
+  ],
+  "effect of chill on you": [
+   [
+    "ChillEffectOnYou",
+    []
+   ]
+  ],
+  "magnitude of daze": [
+   [
+    "DazeMagnitude",
+    []
+   ]
+  ],
+  "freeze threshold": [
+   [
+    "FreezeThreshold",
+    []
+   ]
+  ],
+  "electrocute buildup": [
+   [
+    "ElectrocuteBuildup",
+    []
+   ]
+  ],
+  "pin duration": [
+   [
+    "PinDuration",
+    []
+   ]
+  ],
+  "curse duration": [
+   [
+    "CurseDuration",
+    []
+   ]
+  ],
+  "duration of damaging ailments on enemies": [
+   [
+    "DamagingAilmentDuration",
+    []
+   ]
+  ],
+  "life cost of skills": [
+   [
+    "LifeCost",
+    []
+   ]
+  ],
+  "stun recovery": [
+   [
+    "StunRecovery",
+    []
+   ]
+  ],
+  "exposure effect": [
+   [
+    "ExposureEffect",
+    []
+   ]
+  ],
+  "magnitude of ignite on you": [
+   [
+    "IgniteEffectOnYou",
+    []
+   ]
+  ],
+  "crossbow reload speed": [
+   [
+    "CrossbowReloadSpeed",
+    []
+   ]
+  ],
+  "weapon swap speed": [
+   [
+    "WeaponSwapSpeed",
+    []
+   ]
+  ],
+  "minion duration": [
+   [
+    "MinionDuration",
+    []
+   ]
+  ],
+  "area of effect of curses": [
+   [
+    "CurseArea",
+    []
+   ]
+  ],
+  "life and mana recovery from flasks": [
+   [
+    "FlaskLifeManaRecovery",
+    []
+   ]
+  ],
+  "quantity of gold dropped by slain enemies": [
+   [
+    "GoldDropped",
+    []
+   ]
+  ],
+  "life recovery rate": [
+   [
+    "LifeRecoveryRate",
+    []
+   ]
+  ],
+  "flask charges used": [
+   [
+    "FlaskChargesUsed",
+    []
+   ]
+  ],
+  "charm charges used": [
+   [
+    "CharmChargesUsed",
+    []
+   ]
+  ],
+  "maximum number of spectres": [
+   [
+    "SpectresMax",
+    []
+   ]
+  ],
+  "maximum number of skeletons": [
+   [
+    "SkeletonsMax",
+    []
+   ]
+  ],
+  "maximum runic ward": [
+   [
+    "WardMax",
+    []
+   ]
+  ],
+  "reservation efficiency of skills": [
+   [
+    "ReservationEfficiency",
+    []
+   ]
+  ],
+  "experience gain": [
+   [
+    "ExperienceGain",
+    []
+   ]
+  ],
+  "maximum block chance": [
+   [
+    "BlockChanceMax",
+    []
+   ]
+  ],
+  "quality of all skills": [
+   [
+    "SkillQuality",
+    []
+   ]
+  ],
+  "charm effect duration": [
+   [
+    "CharmDuration",
+    []
+   ]
+  ],
+  "duration of curses on you": [
+   [
+    "CurseDurationOnYou",
+    []
+   ]
+  ],
+  "duration of bleeding on you": [
+   [
+    "BleedDurationOnYou",
+    []
+   ]
+  ],
+  "freeze duration on you": [
+   [
+    "FreezeDurationOnYou",
+    []
+   ]
+  ],
+  "freeze duration on enemies": [
+   [
+    "FreezeDuration",
+    []
+   ]
+  ],
+  "physical damage taken": [
+   [
+    "PhysicalDamageTaken",
+    []
+   ]
+  ],
+  "archon buff duration": [
+   [
+    "ArchonDuration",
+    []
+   ]
+  ],
+  "shade duration": [
+   [
+    "ShadeDuration",
+    []
+   ]
+  ],
+  "detonation time": [
+   [
+    "DetonationTime",
+    []
+   ]
+  ],
+  "effect of fully broken armour": [
+   [
+    "BrokenArmourEffect",
+    []
+   ]
+  ],
+  "glory generation": [
+   [
+    "GloryGeneration",
+    []
+   ]
+  ],
+  "glory generation for banner skills": [
+   [
+    "BannerGloryGeneration",
+    []
+   ]
+  ],
+  "reservation efficiency of herald skills": [
+   [
+    "HeraldReservationEfficiency",
+    []
+   ]
+  ],
+  "all maximum resistances": [
+   [
+    "FireResistMax",
+    []
+   ],
+   [
+    "ColdResistMax",
+    []
+   ],
+   [
+    "LightningResistMax",
+    []
+   ],
+   [
+    "ChaosResistMax",
+    []
+   ]
+  ],
+  "fire and cold resistances": [
+   [
+    "FireResist",
+    []
+   ],
+   [
+    "ColdResist",
+    []
+   ]
+  ],
+  "level of all fire skills": [
+   [
+    "SkillLevel",
+    [
+     "Fire"
+    ]
+   ]
+  ],
+  "level of all cold skills": [
+   [
+    "SkillLevel",
+    [
+     "Cold"
+    ]
+   ]
+  ],
+  "level of all lightning skills": [
+   [
+    "SkillLevel",
+    [
+     "Lightning"
+    ]
+   ]
+  ],
+  "level of all trap skills": [
+   [
+    "SkillLevel",
+    [
+     "Trap"
+    ]
+   ]
+  ],
+  "global evasion rating and energy shield": [
+   [
+    "Evasion",
+    []
+   ],
+   [
+    "EnergyShield",
+    []
+   ]
+  ],
+  "attributes": [
+   [
+    "Str",
+    []
+   ],
+   [
+    "Dex",
+    []
+   ],
+   [
+    "Int",
+    []
+   ]
+  ],
+  "evasion rating and energy shield": [
+   [
+    "Evasion",
+    []
+   ],
+   [
+    "EnergyShield",
+    []
+   ]
+  ],
+  "attack and cast speed": [
+   [
+    "Speed",
+    [
+     "Attack"
+    ]
+   ],
+   [
+    "Speed",
+    [
+     "Cast"
+    ]
+   ]
+  ],
+  "level of all spell skills": [
+   [
+    "SkillLevel",
+    [
+     "Spell"
+    ]
+   ]
+  ],
+  "level of all cold spell skills": [
+   [
+    "SkillLevel",
+    [
+     "Spell",
+     "Cold"
+    ]
+   ]
+  ],
+  "level of all fire spell skills": [
+   [
+    "SkillLevel",
+    [
+     "Spell",
+     "Fire"
+    ]
+   ]
+  ],
+  "level of all lightning spell skills": [
+   [
+    "SkillLevel",
+    [
+     "Spell",
+     "Lightning"
+    ]
+   ]
+  ],
+  "level of all chaos spell skills": [
+   [
+    "SkillLevel",
+    [
+     "Spell",
+     "Chaos"
+    ]
+   ]
+  ],
+  "level of all physical spell skills": [
+   [
+    "SkillLevel",
+    [
+     "Spell",
+     "Physical"
+    ]
+   ]
+  ],
+  "level of all minion skills": [
+   [
+    "SkillLevel",
+    [
+     "Minion"
+    ]
+   ]
+  ],
+  "level of all melee skills": [
+   [
+    "SkillLevel",
+    [
+     "Melee"
+    ]
+   ]
+  ],
+  "level of all projectile skills": [
+   [
+    "SkillLevel",
+    [
+     "Projectile"
+    ]
+   ]
+  ],
+  "level of all attack skills": [
+   [
+    "SkillLevel",
+    [
+     "Attack"
+    ]
+   ]
+  ],
+  "level of all skills": [
+   [
+    "SkillLevel",
+    []
+   ]
   ]
  },
  "scopes": {
@@ -416,7 +1329,26 @@
     "Projectile"
    ]
   },
-  "skills": {}
+  "skills": {},
+  "debuffs you inflict": {},
+  "area": {},
+  "attack": {
+   "keywords": [
+    "Attack"
+   ]
+  },
+  "charms applied to you": {
+   "prefix": "Charm"
+  },
+  "flasks applied to you": {
+   "prefix": "Flask"
+  },
+  "guard flasks applied to you": {
+   "prefix": "GuardFlask"
+  },
+  "aura skills": {
+   "prefix": "Aura"
+  }
  },
  "tails": {
   "for spells": {
@@ -537,5 +1469,401 @@
  },
  "consumers": [
   "NeverCrit"
- ]
+ ],
+ "scoped": {
+  "effect": "Effect",
+  "magnitudes": "Magnitude"
+ },
+ "pair_targets": {
+  "attacks": {
+   "tags": [
+    "Attack"
+   ]
+  },
+  "spells": {
+   "tags": [
+    "Spell"
+   ]
+  }
+ },
+ "kinds": {
+  "CHANCE": {
+   "to birth an additional item": [
+    [
+     "BirthItemChance",
+     []
+    ]
+   ],
+   "to fire an additional projectile": [
+    [
+     "AdditionalProjectileChance",
+     []
+    ]
+   ],
+   "to block attack damage": [
+    [
+     "BlockAttackChance",
+     []
+    ]
+   ],
+   "to block projectile attack damage": [
+    [
+     "BlockProjectileChance",
+     []
+    ]
+   ],
+   "to avoid being chilled": [
+    [
+     "AvoidChillChance",
+     []
+    ]
+   ],
+   "to avoid being frozen": [
+    [
+     "AvoidFreezeChance",
+     []
+    ]
+   ],
+   "to avoid being shocked": [
+    [
+     "AvoidShockChance",
+     []
+    ]
+   ],
+   "to avoid being ignited": [
+    [
+     "AvoidIgniteChance",
+     []
+    ]
+   ],
+   "to avoid being stunned": [
+    [
+     "AvoidStunChance",
+     []
+    ]
+   ],
+   "to avoid elemental ailments": [
+    [
+     "AvoidElementalAilmentChance",
+     []
+    ]
+   ],
+   "to poison on hit": [
+    [
+     "PoisonChance",
+     []
+    ]
+   ],
+   "to poison on hit with attacks": [
+    [
+     "PoisonChance",
+     [
+      "Attack"
+     ]
+    ]
+   ],
+   "to shock": [
+    [
+     "ShockChance",
+     []
+    ]
+   ],
+   "to pierce a target": [
+    [
+     "PierceChance",
+     []
+    ]
+   ],
+   "to blind enemies on hit with attacks": [
+    [
+     "BlindChance",
+     [
+      "Attack"
+     ]
+    ]
+   ],
+   "to gain a frenzy charge on kill": [
+    [
+     "FrenzyChargeOnKillChance",
+     []
+    ]
+   ],
+   "to gain a power charge on kill": [
+    [
+     "PowerChargeOnKillChance",
+     []
+    ]
+   ]
+  },
+  "PERCENT": {
+   "armour also applies to elemental damage": [
+    [
+     "ArmourAppliesToElemental",
+     []
+    ]
+   ],
+   "damage is taken from mana before life": [
+    [
+     "DamageTakenFromManaBeforeLife",
+     []
+    ]
+   ],
+   "damage taken recouped as life, mana and energy shield": [
+    [
+     "DamageTakenRecoupedAsLifeManaEnergyShield",
+     []
+    ]
+   ],
+   "additional physical damage reduction": [
+    [
+     "PhysicalDamageReductionAdditional",
+     []
+    ]
+   ],
+   "maximum life converted to energy shield": [
+    [
+     "LifeConvertedToEnergyShield",
+     []
+    ]
+   ],
+   "skill mana costs converted to life costs": [
+    [
+     "ManaCostConvertedToLife",
+     []
+    ]
+   ],
+   "physical damage converted to fire damage": [
+    [
+     "PhysicalConvertedToFire",
+     []
+    ]
+   ],
+   "physical damage converted to cold damage": [
+    [
+     "PhysicalConvertedToCold",
+     []
+    ]
+   ],
+   "physical damage converted to lightning damage": [
+    [
+     "PhysicalConvertedToLightning",
+     []
+    ]
+   ],
+   "physical damage converted to chaos damage": [
+    [
+     "PhysicalConvertedToChaos",
+     []
+    ]
+   ]
+  },
+  "RECOVER": {
+   "add maximum energy shield to your stun threshold": [
+    [
+     "StunThresholdFromEnergyShield",
+     []
+    ]
+   ],
+   "add maximum energy shield to your ailment threshold": [
+    [
+     "AilmentThresholdFromEnergyShield",
+     []
+    ]
+   ],
+   "gain rage": [
+    [
+     "RageGained",
+     []
+    ]
+   ],
+   "regenerate maximum life": [
+    [
+     "LifeRegenPercent",
+     []
+    ]
+   ],
+   "recover maximum life": [
+    [
+     "LifeRecoverPercent",
+     []
+    ]
+   ],
+   "lose maximum life": [
+    [
+     "LifeLossPercent",
+     []
+    ]
+   ],
+   "regenerate life": [
+    [
+     "LifeRegenFlat",
+     []
+    ]
+   ],
+   "recover life": [
+    [
+     "LifeRecoverFlat",
+     []
+    ]
+   ],
+   "gain life": [
+    [
+     "LifeGainFlat",
+     []
+    ]
+   ],
+   "regenerate maximum mana": [
+    [
+     "ManaRegenPercent",
+     []
+    ]
+   ],
+   "recover maximum mana": [
+    [
+     "ManaRecoverPercent",
+     []
+    ]
+   ],
+   "recover maximum energy shield": [
+    [
+     "EnergyShieldRecoverPercent",
+     []
+    ]
+   ],
+   "regenerate maximum energy shield": [
+    [
+     "EnergyShieldRegenPercent",
+     []
+    ]
+   ]
+  },
+  "PENETRATE": {
+   "fire resistance": [
+    [
+     "FirePenetration",
+     []
+    ]
+   ],
+   "cold resistance": [
+    [
+     "ColdPenetration",
+     []
+    ]
+   ],
+   "lightning resistance": [
+    [
+     "LightningPenetration",
+     []
+    ]
+   ],
+   "chaos resistance": [
+    [
+     "ChaosPenetration",
+     []
+    ]
+   ],
+   "elemental resistances": [
+    [
+     "ElementalPenetration",
+     []
+    ]
+   ]
+  },
+  "BREAK": {
+   "armour": [
+    [
+     "ArmourBreak",
+     []
+    ]
+   ]
+  },
+  "GAIN_FROM": {
+   "deflection rating from evasion rating": [
+    [
+     "DeflectionFromEvasion",
+     []
+    ]
+   ],
+   "deflection rating from armour": [
+    [
+     "DeflectionFromArmour",
+     []
+    ]
+   ]
+  },
+  "FASTER": {
+   "minions revive": [
+    [
+     "MinionReviveSpeed",
+     []
+    ]
+   ],
+   "debuffs on you expire": [
+    [
+     "DebuffExpirySpeed",
+     []
+    ]
+   ],
+   "buffs on you expire": [
+    [
+     "BuffExpirySpeed",
+     []
+    ]
+   ],
+   "ignites you inflict deal damage": [
+    [
+     "IgniteDamageSpeed",
+     []
+    ]
+   ],
+   "bleeding you inflict deals damage": [
+    [
+     "BleedDamageSpeed",
+     []
+    ]
+   ],
+   "poisons you inflict deal damage": [
+    [
+     "PoisonDamageSpeed",
+     []
+    ]
+   ],
+   "damaging ailments deal damage": [
+    [
+     "AilmentDamageSpeed",
+     []
+    ]
+   ],
+   "inherent loss of rage is": [
+    [
+     "RageDecaySpeed",
+     []
+    ]
+   ],
+   "leech life": [
+    [
+     "LifeLeechSpeed",
+     []
+    ]
+   ],
+   "leech mana": [
+    [
+     "ManaLeechSpeed",
+     []
+    ]
+   ],
+   "archon recovery period expires": [
+    [
+     "ArchonDelaySpeed",
+     []
+    ]
+   ],
+   "your heavy stun buildup empties": [
+    [
+     "HeavyStunDecaySpeed",
+     []
+    ]
+   ]
+  }
+ }
 }
