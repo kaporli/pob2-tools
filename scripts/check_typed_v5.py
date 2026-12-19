@@ -231,10 +231,13 @@ def check(args):
     # typed-hit/4 sees the same rows as a /1 snapshot: it must keep refusing them.
     view = {"schema": skill_conversions.SCHEMA, "sources": snap["sources"],
             "rows": [{k: r[k] for k in ("effect_id", "level", "part", "stats")} for r in snap["rows"] if r["stats"]]}
-    shared = dict(passives=(pas, args.passives_hash), gear=(gears, args.gear_hash))
+    # The scenario audits read the pinned stat list (check_typed_v4.PINNED); the PoB scenarios read the full lexicon.
+    pinned = dict(passives=(pas, args.passives_hash, v4.PINNED), gear=(gears, args.gear_hash))
+    full = dict(passives=(pas, args.passives_hash), gear=(gears, args.gear_hash))
     engine3 = DamageReplay(*inputs, constants=constants)
-    engine4 = DamageReplay(*inputs, **shared, constants=constants, conversions=(view, content_hash(view)))
-    engine5 = DamageReplay(*inputs, **shared, constants=constants, conversions=mine)
+    engine4 = DamageReplay(*inputs, **pinned, constants=constants, conversions=(view, content_hash(view)))
+    engine5 = DamageReplay(*inputs, **pinned, constants=constants, conversions=mine)
+    engine5_full = DamageReplay(*inputs, **full, constants=constants, conversions=mine)
     world = make_world(costs, profiles, data, pas, gears)
     skip = {(r["effect_id"], r["level"], r["part"]) for r in snap["rows"] if r["stats"]}
     levels = []
@@ -255,9 +258,12 @@ def check(args):
           content_hash(records + conv_records))
     if args.pob_hits:
         allow = {n for chunk in args.allow or [] for n in chunk.split(",") if n}
-        results, failed = v4.compare_pob(world, engine5, json.loads(args.pob_hits.read_text(encoding="utf-8")),
+        results, failed = v4.compare_pob(world, engine5_full, json.loads(args.pob_hits.read_text(encoding="utf-8")),
                                          v4.parse_maps(args), allow)
         v4.report(results)
+        if args.targets:
+            v4.report_coverage(world, engine5_full, json.loads(args.pob_hits.read_text(encoding="utf-8")),
+                               v4.parse_maps(args), args.targets)
         if failed:
             raise SystemExit(f"PoB scenario comparison failed: {failed}")
 
@@ -267,6 +273,7 @@ if __name__ == "__main__":
     for key in ("install", "tools"):
         parser.add_argument("--" + key, type=Path, required=True)
     parser.add_argument("--pob-hits", type=Path)
+    parser.add_argument("--targets", type=Path, help="targets.json of the lexicon set: report coverage per target stat")
     parser.add_argument("--allow", action="append", help="comma list of scenario names classed as PoB drift")
     for kind in ("weapon", "support", "skill"):
         parser.add_argument(f"--{kind}-map", action="append", metavar="POB_NAME=CLIENT_ID")

@@ -179,6 +179,10 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--install", type=Path, required=True)
     parser.add_argument("--tools", type=Path, required=True)
+    parser.add_argument("--out", type=Path, help="write the snapshot here (the audits' excerpt mode reads it)")
     args = parser.parse_args()
     snapshot = capture(args.install.resolve(), args.tools.resolve())
+    if args.out:
+        import json
+        args.out.write_text(json.dumps(snapshot), encoding="utf-8")
     print(snapshot["sources"]["steam_build"], content_hash(snapshot))

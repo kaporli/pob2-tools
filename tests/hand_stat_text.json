@@ -1,0 +1,3581 @@
+{
+ "accuracy_rating": {
+  "entry": {
+   "stats": [
+    "accuracy_rating"
+   ],
+   "variants": [
+    {
+     "conds": [
+      [
+       null,
+       null,
+       null
+      ]
+     ],
+     "handlers": {},
+     "modes": [],
+     "text": "{0:+d} to [Accuracy|Accuracy] Rating"
+    }
+   ]
+  },
+  "row": {
+   "Id": "accuracy_rating",
+   "IsLocal": false,
+   "IsWeaponLocal": false,
+   "Semantic": 3
+  }
+ },
+ "accuracy_rating_+%": {
+  "entry": {
+   "stats": [
+    "accuracy_rating_+%"
+   ],
+   "variants": [
+    {
+     "conds": [
+      [
+       1,
+       null,
+       null
+      ]
+     ],
+     "handlers": {},
+     "modes": [],
+     "text": "{0}% increased [Accuracy] Rating"
+    },
+    {
+     "conds": [
+      [
+       null,
+       -1,
+       null
+      ]
+     ],
+     "handlers": {
+      "negate": [
+       1
+      ]
+     },
+     "modes": [],
+     "text": "{0}% reduced [Accuracy] Rating"
+    }
+   ]
+  },
+  "row": {
+   "Id": "accuracy_rating_+%",
+   "IsLocal": false,
+   "IsWeaponLocal": false,
+   "Semantic": 1
+  }
+ },
+ "additional_all_attributes": {
+  "entry": {
+   "stats": [
+    "additional_all_attributes"
+   ],
+   "variants": [
+    {
+     "conds": [
+      [
+       null,
+       null,
+       null
+      ]
+     ],
+     "handlers": {},
+     "modes": [],
+     "text": "{0:+d} to all [Attributes|Attributes]"
+    }
+   ]
+  },
+  "row": {
+   "Id": "additional_all_attributes",
+   "IsLocal": false,
+   "IsWeaponLocal": false,
+   "Semantic": 3
+  }
+ },
+ "additional_dexterity": {
+  "entry": {
+   "stats": [
+    "additional_dexterity"
+   ],
+   "variants": [
+    {
+     "conds": [
+      [
+       null,
+       null,
+       null
+      ]
+     ],
+     "handlers": {},
+     "modes": [],
+     "text": "{0:+d} to [Dexterity|Dexterity]"
+    }
+   ]
+  },
+  "row": {
+   "Id": "additional_dexterity",
+   "IsLocal": false,
+   "IsWeaponLocal": false,
+   "Semantic": 3
+  }
+ },
+ "additional_intelligence": {
+  "entry": {
+   "stats": [
+    "additional_intelligence"
+   ],
+   "variants": [
+    {
+     "conds": [
+      [
+       null,
+       null,
+       null
+      ]
+     ],
+     "handlers": {},
+     "modes": [],
+     "text": "{0:+d} to [Intelligence|Intelligence]"
+    }
+   ]
+  },
+  "row": {
+   "Id": "additional_intelligence",
+   "IsLocal": false,
+   "IsWeaponLocal": false,
+   "Semantic": 3
+  }
+ },
+ "additional_maximum_all_elemental_resistances_%": {
+  "entry": {
+   "stats": [
+    "additional_maximum_all_elemental_resistances_%"
+   ],
+   "variants": [
+    {
+     "conds": [
+      [
+       null,
+       null,
+       null
+      ]
+     ],
+     "handlers": {},
+     "modes": [],
+     "text": "{0:+d}% to all [MaximumResistances|Maximum Elemental Resistances]"
+    }
+   ]
+  },
+  "row": {
+   "Id": "additional_maximum_all_elemental_resistances_%",
+   "IsLocal": false,
+   "IsWeaponLocal": false,
+   "Semantic": 5
+  }
+ },
+ "additional_strength": {
+  "entry": {
+   "stats": [
+    "additional_strength"
+   ],
+   "variants": [
+    {
+     "conds": [
+      [
+       null,
+       null,
+       null
+      ]
+     ],
+     "handlers": {},
+     "modes": [],
+     "text": "{0:+d} to [Strength|Strength]"
+    }
+   ]
+  },
+  "row": {
+   "Id": "additional_strength",
+   "IsLocal": false,
+   "IsWeaponLocal": false,
+   "Semantic": 3
+  }
+ },
+ "area_damage_+%": {
+  "entry": {
+   "stats": [
+    "area_damage_+%"
+   ],
+   "variants": [
+    {
+     "conds": [
+      [
+       1,
+       null,
+       null
+      ]
+     ],
+     "handlers": {},
+     "modes": [],
+     "text": "{0}% increased Area Damage"
+    },
+    {
+     "conds": [
+      [
+       null,
+       -1,
+       null
+      ]
+     ],
+     "handlers": {
+      "negate": [
+       1
+      ]
+     },
+     "modes": [],
+     "text": "{0}% reduced Area Damage"
+    }
+   ]
+  },
+  "row": {
+   "Id": "area_damage_+%",
+   "IsLocal": false,
+   "IsWeaponLocal": false,
+   "Semantic": 1
+  }
+ },
+ "attack_area_damage_+%": {
+  "entry": {
+   "stats": [
+    "attack_area_damage_+%"
+   ],
+   "variants": [
+    {
+     "conds": [
+      [
+       1,
+       null,
+       null
+      ]
+     ],
+     "handlers": {},
+     "modes": [],
+     "text": "{0}% increased [Attack] Area Damage"
+    },
+    {
+     "conds": [
+      [
+       null,
+       -1,
+       null
+      ]
+     ],
+     "handlers": {
+      "negate": [
+       1
+      ]
+     },
+     "modes": [],
+     "text": "{0}% reduced [Attack] Area Damage"
+    }
+   ]
+  },
+  "row": {
+   "Id": "attack_area_damage_+%",
+   "IsLocal": false,
+   "IsWeaponLocal": false,
+   "Semantic": 1
+  }
+ },
+ "attack_critical_strike_multiplier_+": {
+  "entry": {
+   "stats": [
+    "attack_critical_strike_multiplier_+"
+   ],
+   "variants": [
+    {
+     "conds": [
+      [
+       null,
+       null,
+       null
+      ]
+     ],
+     "handlers": {},
+     "modes": [],
+     "text": "{0}% increased [CriticalDamageBonus|Critical Damage Bonus] for [Attack] Damage"
+    }
+   ]
+  },
+  "row": {
+   "Id": "attack_critical_strike_multiplier_+",
+   "IsLocal": false,
+   "IsWeaponLocal": false,
+   "Semantic": 3
+  }
+ },
+ "attack_damage_+%": {
+  "entry": {
+   "stats": [
+    "attack_damage_+%"
+   ],
+   "variants": [
+    {
+     "conds": [
+      [
+       1,
+       null,
+       null
+      ]
+     ],
+     "handlers": {},
+     "modes": [],
+     "text": "{0}% increased [Attack] Damage"
+    },
+    {
+     "conds": [
+      [
+       null,
+       -1,
+       null
+      ]
+     ],
+     "handlers": {
+      "negate": [
+       1
+      ]
+     },
+     "modes": [],
+     "text": "{0}% reduced [Attack] Damage"
+    }
+   ]
+  },
+  "row": {
+   "Id": "attack_damage_+%",
+   "IsLocal": false,
+   "IsWeaponLocal": false,
+   "Semantic": 3
+  }
+ },
+ "attack_speed_+%": {
+  "entry": {
+   "stats": [
+    "attack_speed_+%"
+   ],
+   "variants": [
+    {
+     "conds": [
+      [
+       1,
+       null,
+       null
+      ]
+     ],
+     "handlers": {},
+     "modes": [],
+     "text": "{0}% increased [Attack] Speed"
+    },
+    {
+     "conds": [
+      [
+       null,
+       -1,
+       null
+      ]
+     ],
+     "handlers": {
+      "negate": [
+       1
+      ]
+     },
+     "modes": [],
+     "text": "{0}% reduced [Attack] Speed"
+    }
+   ]
+  },
+  "row": {
+   "Id": "attack_speed_+%",
+   "IsLocal": false,
+   "IsWeaponLocal": false,
+   "Semantic": 1
+  }
+ },
+ "axe_attack_speed_+%": {
+  "entry": {
+   "stats": [
+    "axe_attack_speed_+%"
+   ],
+   "variants": [
+    {
+     "conds": [
+      [
+       1,
+       null,
+       null
+      ]
+     ],
+     "handlers": {},
+     "modes": [],
+     "text": "{0}% increased [Attack] Speed with [Axe|Axes]"
+    },
+    {
+     "conds": [
+      [
+       null,
+       -1,
+       null
+      ]
+     ],
+     "handlers": {
+      "negate": [
+       1
+      ]
+     },
+     "modes": [],
+     "text": "{0}% reduced [Attack] Speed with [Axe|Axes]"
+    }
+   ]
+  },
+  "row": {
+   "Id": "axe_attack_speed_+%",
+   "IsLocal": false,
+   "IsWeaponLocal": false,
+   "Semantic": 1
+  }
+ },
+ "axe_damage_+%": {
+  "entry": {
+   "stats": [
+    "axe_damage_+%"
+   ],
+   "variants": [
+    {
+     "conds": [
+      [
+       1,
+       null,
+       null
+      ]
+     ],
+     "handlers": {},
+     "modes": [],
+     "text": "{0}% increased Damage with [Axe|Axes]"
+    },
+    {
+     "conds": [
+      [
+       null,
+       -1,
+       null
+      ]
+     ],
+     "handlers": {
+      "negate": [
+       1
+      ]
+     },
+     "modes": [],
+     "text": "{0}% reduced Damage with [Axe|Axes]"
+    }
+   ]
+  },
+  "row": {
+   "Id": "axe_damage_+%",
+   "IsLocal": false,
+   "IsWeaponLocal": false,
+   "Semantic": 1
+  }
+ },
+ "base_all_attributes": {
+  "entry": {
+   "stats": [
+    "base_all_attributes"
+   ],
+   "variants": [
+    {
+     "conds": [
+      [
+       null,
+       null,
+       null
+      ]
+     ],
+     "handlers": {},
+     "modes": [],
+     "text": "{0:+d} to all [Attributes]"
+    }
+   ]
+  },
+  "row": {
+   "Id": "base_all_attributes",
+   "IsLocal": false,
+   "IsWeaponLocal": false,
+   "Semantic": 3
+  }
+ },
+ "base_cast_speed_+%": {
+  "entry": {
+   "stats": [
+    "base_cast_speed_+%"
+   ],
+   "variants": [
+    {
+     "conds": [
+      [
+       1,
+       null,
+       null
+      ]
+     ],
+     "handlers": {},
+     "modes": [],
+     "text": "{0}% increased Cast Speed"
+    },
+    {
+     "conds": [
+      [
+       null,
+       -1,
+       null
+      ]
+     ],
+     "handlers": {
+      "negate": [
+       1
+      ]
+     },
+     "modes": [],
+     "text": "{0}% reduced Cast Speed"
+    }
+   ]
+  },
+  "row": {
+   "Id": "base_cast_speed_+%",
+   "IsLocal": false,
+   "IsWeaponLocal": false,
+   "Semantic": 1
+  }
+ },
+ "base_chaos_damage_resistance_%": {
+  "entry": {
+   "stats": [
+    "base_chaos_damage_resistance_%"
+   ],
+   "variants": [
+    {
+     "conds": [
+      [
+       null,
+       null,
+       null
+      ]
+     ],
+     "handlers": {},
+     "modes": [],
+     "text": "{0:+d}% to [Resistances|Chaos Resistance]"
+    }
+   ]
+  },
+  "row": {
+   "Id": "base_chaos_damage_resistance_%",
+   "IsLocal": false,
+   "IsWeaponLocal": false,
+   "Semantic": 1
+  }
+ },
+ "base_cold_damage_resistance_%": {
+  "entry": {
+   "stats": [
+    "base_cold_damage_resistance_%"
+   ],
+   "variants": [
+    {
+     "conds": [
+      [
+       null,
+       null,
+       null
+      ]
+     ],
+     "handlers": {},
+     "modes": [],
+     "text": "{0:+d}% to [Resistances|Cold Resistance]"
+    }
+   ]
+  },
+  "row": {
+   "Id": "base_cold_damage_resistance_%",
+   "IsLocal": false,
+   "IsWeaponLocal": false,
+   "Semantic": 1
+  }
+ },
+ "base_critical_strike_multiplier_+": {
+  "entry": {
+   "stats": [
+    "base_critical_strike_multiplier_+"
+   ],
+   "variants": [
+    {
+     "conds": [
+      [
+       1,
+       null,
+       null
+      ]
+     ],
+     "handlers": {},
+     "modes": [],
+     "text": "{0}% increased [CriticalDamageBonus|Critical Damage Bonus]"
+    },
+    {
+     "conds": [
+      [
+       null,
+       -1,
+       null
+      ]
+     ],
+     "handlers": {
+      "negate": [
+       1
+      ]
+     },
+     "modes": [],
+     "text": "{0}% reduced [CriticalDamageBonus|Critical Damage Bonus]"
+    }
+   ]
+  },
+  "row": {
+   "Id": "base_critical_strike_multiplier_+",
+   "IsLocal": false,
+   "IsWeaponLocal": false,
+   "Semantic": 3
+  }
+ },
+ "base_dexterity": {
+  "entry": {
+   "stats": [
+    "base_dexterity"
+   ],
+   "variants": [
+    {
+     "conds": [
+      [
+       null,
+       null,
+       null
+      ]
+     ],
+     "handlers": {},
+     "modes": [],
+     "text": "{0:+d} to [Dexterity]"
+    }
+   ]
+  },
+  "row": {
+   "Id": "base_dexterity",
+   "IsLocal": false,
+   "IsWeaponLocal": false,
+   "Semantic": 3
+  }
+ },
+ "base_dexterity_and_intelligence": {
+  "entry": {
+   "stats": [
+    "base_dexterity_and_intelligence"
+   ],
+   "variants": [
+    {
+     "conds": [
+      [
+       null,
+       null,
+       null
+      ]
+     ],
+     "handlers": {},
+     "modes": [],
+     "text": "{0:+d} to [Dexterity|Dexterity] and [Intelligence|Intelligence]"
+    }
+   ]
+  },
+  "row": {
+   "Id": "base_dexterity_and_intelligence",
+   "IsLocal": false,
+   "IsWeaponLocal": false,
+   "Semantic": 3
+  }
+ },
+ "base_evasion_rating": {
+  "entry": {
+   "stats": [
+    "base_evasion_rating"
+   ],
+   "variants": [
+    {
+     "conds": [
+      [
+       null,
+       null,
+       null
+      ]
+     ],
+     "handlers": {},
+     "modes": [],
+     "text": "{0:+d} to [Evasion] Rating"
+    }
+   ]
+  },
+  "row": {
+   "Id": "base_evasion_rating",
+   "IsLocal": false,
+   "IsWeaponLocal": false,
+   "Semantic": 3
+  }
+ },
+ "base_fire_damage_resistance_%": {
+  "entry": {
+   "stats": [
+    "base_fire_damage_resistance_%"
+   ],
+   "variants": [
+    {
+     "conds": [
+      [
+       null,
+       null,
+       null
+      ]
+     ],
+     "handlers": {},
+     "modes": [],
+     "text": "{0:+d}% to [Resistances|Fire Resistance]"
+    }
+   ]
+  },
+  "row": {
+   "Id": "base_fire_damage_resistance_%",
+   "IsLocal": false,
+   "IsWeaponLocal": false,
+   "Semantic": 1
+  }
+ },
+ "base_intelligence": {
+  "entry": {
+   "stats": [
+    "base_intelligence"
+   ],
+   "variants": [
+    {
+     "conds": [
+      [
+       null,
+       null,
+       null
+      ]
+     ],
+     "handlers": {},
+     "modes": [],
+     "text": "{0:+d} to [Intelligence]"
+    }
+   ]
+  },
+  "row": {
+   "Id": "base_intelligence",
+   "IsLocal": false,
+   "IsWeaponLocal": false,
+   "Semantic": 3
+  }
+ },
+ "base_lightning_damage_resistance_%": {
+  "entry": {
+   "stats": [
+    "base_lightning_damage_resistance_%"
+   ],
+   "variants": [
+    {
+     "conds": [
+      [
+       null,
+       null,
+       null
+      ]
+     ],
+     "handlers": {},
+     "modes": [],
+     "text": "{0:+d}% to [Resistances|Lightning Resistance]"
+    }
+   ]
+  },
+  "row": {
+   "Id": "base_lightning_damage_resistance_%",
+   "IsLocal": false,
+   "IsWeaponLocal": false,
+   "Semantic": 1
+  }
+ },
+ "base_maximum_chaos_damage_resistance_%": {
+  "entry": {
+   "stats": [
+    "base_maximum_chaos_damage_resistance_%"
+   ],
+   "variants": [
+    {
+     "conds": [
+      [
+       null,
+       null,
+       null
+      ]
+     ],
+     "handlers": {},
+     "modes": [],
+     "text": "{0:+d}% to [MaximumResistances|Maximum Chaos Resistance]"
+    }
+   ]
+  },
+  "row": {
+   "Id": "base_maximum_chaos_damage_resistance_%",
+   "IsLocal": false,
+   "IsWeaponLocal": false,
+   "Semantic": 5
+  }
+ },
+ "base_maximum_cold_damage_resistance_%": {
+  "entry": {
+   "stats": [
+    "base_maximum_cold_damage_resistance_%"
+   ],
+   "variants": [
+    {
+     "conds": [
+      [
+       null,
+       null,
+       null
+      ]
+     ],
+     "handlers": {},
+     "modes": [],
+     "text": "{0:+d}% to [MaximumResistances|Maximum Cold Resistance]"
+    }
+   ]
+  },
+  "row": {
+   "Id": "base_maximum_cold_damage_resistance_%",
+   "IsLocal": false,
+   "IsWeaponLocal": false,
+   "Semantic": 5
+  }
+ },
+ "base_maximum_energy_shield": {
+  "entry": {
+   "stats": [
+    "base_maximum_energy_shield"
+   ],
+   "variants": [
+    {
+     "conds": [
+      [
+       null,
+       null,
+       null
+      ]
+     ],
+     "handlers": {},
+     "modes": [],
+     "text": "{0:+d} to maximum [EnergyShield|Energy Shield]"
+    }
+   ]
+  },
+  "row": {
+   "Id": "base_maximum_energy_shield",
+   "IsLocal": false,
+   "IsWeaponLocal": false,
+   "Semantic": 3
+  }
+ },
+ "base_maximum_fire_damage_resistance_%": {
+  "entry": {
+   "stats": [
+    "base_maximum_fire_damage_resistance_%"
+   ],
+   "variants": [
+    {
+     "conds": [
+      [
+       null,
+       null,
+       null
+      ]
+     ],
+     "handlers": {},
+     "modes": [],
+     "text": "{0:+d}% to [MaximumResistances|Maximum Fire Resistance]"
+    }
+   ]
+  },
+  "row": {
+   "Id": "base_maximum_fire_damage_resistance_%",
+   "IsLocal": false,
+   "IsWeaponLocal": false,
+   "Semantic": 5
+  }
+ },
+ "base_maximum_life": {
+  "entry": {
+   "stats": [
+    "base_maximum_life"
+   ],
+   "variants": [
+    {
+     "conds": [
+      [
+       null,
+       null,
+       null
+      ]
+     ],
+     "handlers": {},
+     "modes": [],
+     "text": "{0:+d} to maximum Life"
+    }
+   ]
+  },
+  "row": {
+   "Id": "base_maximum_life",
+   "IsLocal": false,
+   "IsWeaponLocal": false,
+   "Semantic": 3
+  }
+ },
+ "base_maximum_lightning_damage_resistance_%": {
+  "entry": {
+   "stats": [
+    "base_maximum_lightning_damage_resistance_%"
+   ],
+   "variants": [
+    {
+     "conds": [
+      [
+       null,
+       null,
+       null
+      ]
+     ],
+     "handlers": {},
+     "modes": [],
+     "text": "{0:+d}% to [MaximumResistances|Maximum Lightning Resistance]"
+    }
+   ]
+  },
+  "row": {
+   "Id": "base_maximum_lightning_damage_resistance_%",
+   "IsLocal": false,
+   "IsWeaponLocal": false,
+   "Semantic": 5
+  }
+ },
+ "base_maximum_mana": {
+  "entry": {
+   "stats": [
+    "base_maximum_mana"
+   ],
+   "variants": [
+    {
+     "conds": [
+      [
+       null,
+       null,
+       null
+      ]
+     ],
+     "handlers": {},
+     "modes": [],
+     "text": "{0:+d} to maximum Mana"
+    }
+   ]
+  },
+  "row": {
+   "Id": "base_maximum_mana",
+   "IsLocal": false,
+   "IsWeaponLocal": false,
+   "Semantic": 3
+  }
+ },
+ "base_physical_damage_reduction_rating": {
+  "entry": {
+   "stats": [
+    "base_physical_damage_reduction_rating"
+   ],
+   "variants": [
+    {
+     "conds": [
+      [
+       null,
+       null,
+       null
+      ]
+     ],
+     "handlers": {},
+     "modes": [],
+     "text": "{0:+d} to [Armour]"
+    }
+   ]
+  },
+  "row": {
+   "Id": "base_physical_damage_reduction_rating",
+   "IsLocal": false,
+   "IsWeaponLocal": false,
+   "Semantic": 3
+  }
+ },
+ "base_resist_all_elements_%": {
+  "entry": {
+   "stats": [
+    "base_resist_all_elements_%"
+   ],
+   "variants": [
+    {
+     "conds": [
+      [
+       null,
+       null,
+       null
+      ]
+     ],
+     "handlers": {},
+     "modes": [],
+     "text": "{0:+d}% to all [ElementalDamage|Elemental] [Resistances]"
+    }
+   ]
+  },
+  "row": {
+   "Id": "base_resist_all_elements_%",
+   "IsLocal": false,
+   "IsWeaponLocal": false,
+   "Semantic": 1
+  }
+ },
+ "base_spell_critical_strike_multiplier_+": {
+  "entry": {
+   "stats": [
+    "base_spell_critical_strike_multiplier_+"
+   ],
+   "variants": [
+    {
+     "conds": [
+      [
+       1,
+       null,
+       null
+      ]
+     ],
+     "handlers": {},
+     "modes": [],
+     "text": "{0}% increased [CriticalDamageBonus|Critical Spell Damage Bonus]"
+    },
+    {
+     "conds": [
+      [
+       null,
+       -1,
+       null
+      ]
+     ],
+     "handlers": {
+      "negate": [
+       1
+      ]
+     },
+     "modes": [],
+     "text": "{0}% reduced [CriticalDamageBonus|Critical Spell Damage Bonus]"
+    }
+   ]
+  },
+  "row": {
+   "Id": "base_spell_critical_strike_multiplier_+",
+   "IsLocal": false,
+   "IsWeaponLocal": false,
+   "Semantic": 3
+  }
+ },
+ "base_spirit": {
+  "entry": {
+   "stats": [
+    "base_spirit"
+   ],
+   "variants": [
+    {
+     "conds": [
+      [
+       null,
+       null,
+       null
+      ]
+     ],
+     "handlers": {},
+     "modes": [],
+     "text": "{0:+d} to [Spirit|Spirit]"
+    }
+   ]
+  },
+  "row": {
+   "Id": "base_spirit",
+   "IsLocal": false,
+   "IsWeaponLocal": false,
+   "Semantic": 3
+  }
+ },
+ "base_spirit_from_equipment": {
+  "entry": {
+   "stats": [
+    "base_spirit_from_equipment"
+   ],
+   "variants": [
+    {
+     "conds": [
+      [
+       null,
+       null,
+       null
+      ]
+     ],
+     "handlers": {},
+     "modes": [],
+     "text": "{0:+d} to [Spirit|Spirit]"
+    }
+   ]
+  },
+  "row": {
+   "Id": "base_spirit_from_equipment",
+   "IsLocal": false,
+   "IsWeaponLocal": false,
+   "Semantic": 3
+  }
+ },
+ "base_strength": {
+  "entry": {
+   "stats": [
+    "base_strength"
+   ],
+   "variants": [
+    {
+     "conds": [
+      [
+       null,
+       null,
+       null
+      ]
+     ],
+     "handlers": {},
+     "modes": [],
+     "text": "{0:+d} to [Strength]"
+    }
+   ]
+  },
+  "row": {
+   "Id": "base_strength",
+   "IsLocal": false,
+   "IsWeaponLocal": false,
+   "Semantic": 3
+  }
+ },
+ "base_strength_and_dexterity": {
+  "entry": {
+   "stats": [
+    "base_strength_and_dexterity"
+   ],
+   "variants": [
+    {
+     "conds": [
+      [
+       null,
+       null,
+       null
+      ]
+     ],
+     "handlers": {},
+     "modes": [],
+     "text": "{0:+d} to [Strength|Strength] and [Dexterity|Dexterity]"
+    }
+   ]
+  },
+  "row": {
+   "Id": "base_strength_and_dexterity",
+   "IsLocal": false,
+   "IsWeaponLocal": false,
+   "Semantic": 3
+  }
+ },
+ "base_strength_and_intelligence": {
+  "entry": {
+   "stats": [
+    "base_strength_and_intelligence"
+   ],
+   "variants": [
+    {
+     "conds": [
+      [
+       null,
+       null,
+       null
+      ]
+     ],
+     "handlers": {},
+     "modes": [],
+     "text": "{0:+d} to [Strength|Strength] and [Intelligence|Intelligence]"
+    }
+   ]
+  },
+  "row": {
+   "Id": "base_strength_and_intelligence",
+   "IsLocal": false,
+   "IsWeaponLocal": false,
+   "Semantic": 3
+  }
+ },
+ "bow_accuracy_rating_+%": {
+  "entry": {
+   "stats": [
+    "bow_accuracy_rating_+%"
+   ],
+   "variants": [
+    {
+     "conds": [
+      [
+       1,
+       null,
+       null
+      ]
+     ],
+     "handlers": {},
+     "modes": [],
+     "text": "{0}% increased Accuracy Rating with Bows"
+    },
+    {
+     "conds": [
+      [
+       null,
+       -1,
+       null
+      ]
+     ],
+     "handlers": {
+      "negate": [
+       1
+      ]
+     },
+     "modes": [],
+     "text": "{0}% reduced Accuracy Rating with Bows"
+    }
+   ]
+  },
+  "row": {
+   "Id": "bow_accuracy_rating_+%",
+   "IsLocal": false,
+   "IsWeaponLocal": false,
+   "Semantic": 1
+  }
+ },
+ "bow_attack_speed_+%": {
+  "entry": {
+   "stats": [
+    "bow_attack_speed_+%"
+   ],
+   "variants": [
+    {
+     "conds": [
+      [
+       1,
+       null,
+       null
+      ]
+     ],
+     "handlers": {},
+     "modes": [],
+     "text": "{0}% increased [Attack] Speed with Bows"
+    },
+    {
+     "conds": [
+      [
+       null,
+       -1,
+       null
+      ]
+     ],
+     "handlers": {
+      "negate": [
+       1
+      ]
+     },
+     "modes": [],
+     "text": "{0}% reduced [Attack] Speed with Bows"
+    }
+   ]
+  },
+  "row": {
+   "Id": "bow_attack_speed_+%",
+   "IsLocal": false,
+   "IsWeaponLocal": false,
+   "Semantic": 1
+  }
+ },
+ "bow_critical_strike_multiplier_+": {
+  "entry": {
+   "stats": [
+    "bow_critical_strike_multiplier_+"
+   ],
+   "variants": [
+    {
+     "conds": [
+      [
+       null,
+       null,
+       null
+      ]
+     ],
+     "handlers": {},
+     "modes": [],
+     "text": "{0}% increased [CriticalDamageBonus|Critical Damage Bonus] with Bows"
+    }
+   ]
+  },
+  "row": {
+   "Id": "bow_critical_strike_multiplier_+",
+   "IsLocal": false,
+   "IsWeaponLocal": false,
+   "Semantic": 3
+  }
+ },
+ "bow_damage_+%": {
+  "entry": {
+   "stats": [
+    "bow_damage_+%"
+   ],
+   "variants": [
+    {
+     "conds": [
+      [
+       1,
+       null,
+       null
+      ]
+     ],
+     "handlers": {},
+     "modes": [],
+     "text": "{0}% increased Damage with Bows"
+    },
+    {
+     "conds": [
+      [
+       null,
+       -1,
+       null
+      ]
+     ],
+     "handlers": {
+      "negate": [
+       1
+      ]
+     },
+     "modes": [],
+     "text": "{0}% reduced Damage with Bows"
+    }
+   ]
+  },
+  "row": {
+   "Id": "bow_damage_+%",
+   "IsLocal": false,
+   "IsWeaponLocal": false,
+   "Semantic": 1
+  }
+ },
+ "chaos_damage_+%": {
+  "entry": {
+   "stats": [
+    "chaos_damage_+%"
+   ],
+   "variants": [
+    {
+     "conds": [
+      [
+       1,
+       null,
+       null
+      ]
+     ],
+     "handlers": {},
+     "modes": [],
+     "text": "{0}% increased [Chaos] Damage"
+    },
+    {
+     "conds": [
+      [
+       null,
+       -1,
+       null
+      ]
+     ],
+     "handlers": {
+      "negate": [
+       1
+      ]
+     },
+     "modes": [],
+     "text": "{0}% reduced [Chaos] Damage"
+    }
+   ]
+  },
+  "row": {
+   "Id": "chaos_damage_+%",
+   "IsLocal": false,
+   "IsWeaponLocal": false,
+   "Semantic": 1
+  }
+ },
+ "cold_and_chaos_damage_resistance_%": {
+  "entry": {
+   "stats": [
+    "cold_and_chaos_damage_resistance_%"
+   ],
+   "variants": [
+    {
+     "conds": [
+      [
+       null,
+       null,
+       null
+      ]
+     ],
+     "handlers": {},
+     "modes": [],
+     "text": "{0:+d}% to Cold and Chaos Resistances"
+    }
+   ]
+  },
+  "row": {
+   "Id": "cold_and_chaos_damage_resistance_%",
+   "IsLocal": false,
+   "IsWeaponLocal": false,
+   "Semantic": 1
+  }
+ },
+ "cold_attack_damage_+%": {
+  "entry": {
+   "stats": [
+    "cold_attack_damage_+%"
+   ],
+   "variants": [
+    {
+     "conds": [
+      [
+       1,
+       null,
+       null
+      ]
+     ],
+     "handlers": {},
+     "modes": [],
+     "text": "{0}% increased [Attack] Cold Damage"
+    },
+    {
+     "conds": [
+      [
+       null,
+       -1,
+       null
+      ]
+     ],
+     "handlers": {
+      "negate": [
+       1
+      ]
+     },
+     "modes": [],
+     "text": "{0}% reduced [Attack] Cold Damage"
+    }
+   ]
+  },
+  "row": {
+   "Id": "cold_attack_damage_+%",
+   "IsLocal": false,
+   "IsWeaponLocal": false,
+   "Semantic": 1
+  }
+ },
+ "cold_damage_+%": {
+  "entry": {
+   "stats": [
+    "cold_damage_+%"
+   ],
+   "variants": [
+    {
+     "conds": [
+      [
+       1,
+       null,
+       null
+      ]
+     ],
+     "handlers": {},
+     "modes": [],
+     "text": "{0}% increased [Cold] Damage"
+    },
+    {
+     "conds": [
+      [
+       null,
+       -1,
+       null
+      ]
+     ],
+     "handlers": {
+      "negate": [
+       1
+      ]
+     },
+     "modes": [],
+     "text": "{0}% reduced [Cold] Damage"
+    }
+   ]
+  },
+  "row": {
+   "Id": "cold_damage_+%",
+   "IsLocal": false,
+   "IsWeaponLocal": false,
+   "Semantic": 1
+  }
+ },
+ "critical_strike_chance_+%": {
+  "entry": {
+   "stats": [
+    "critical_strike_chance_+%"
+   ],
+   "variants": [
+    {
+     "conds": [
+      [
+       1,
+       null,
+       null
+      ]
+     ],
+     "handlers": {},
+     "modes": [],
+     "text": "{0}% increased [Critical|Critical Hit] Chance"
+    },
+    {
+     "conds": [
+      [
+       null,
+       -1,
+       null
+      ]
+     ],
+     "handlers": {
+      "negate": [
+       1
+      ]
+     },
+     "modes": [],
+     "text": "{0}% reduced [Critical|Critical Hit] Chance"
+    }
+   ]
+  },
+  "row": {
+   "Id": "critical_strike_chance_+%",
+   "IsLocal": false,
+   "IsWeaponLocal": false,
+   "Semantic": 1
+  }
+ },
+ "critical_strike_multiplier_with_dagger_+": {
+  "entry": {
+   "stats": [
+    "critical_strike_multiplier_with_dagger_+"
+   ],
+   "variants": [
+    {
+     "conds": [
+      [
+       null,
+       null,
+       null
+      ]
+     ],
+     "handlers": {},
+     "modes": [],
+     "text": "{0}% increased [CriticalDamageBonus|Critical Damage Bonus] with [Dagger|Daggers]"
+    }
+   ]
+  },
+  "row": {
+   "Id": "critical_strike_multiplier_with_dagger_+",
+   "IsLocal": false,
+   "IsWeaponLocal": false,
+   "Semantic": 3
+  }
+ },
+ "crossbow_critical_strike_multiplier_+": {
+  "entry": {
+   "stats": [
+    "crossbow_critical_strike_multiplier_+"
+   ],
+   "variants": [
+    {
+     "conds": [
+      [
+       null,
+       null,
+       null
+      ]
+     ],
+     "handlers": {},
+     "modes": [],
+     "text": "{0}% increased [CriticalDamageBonus|Critical Damage Bonus] with [Crossbow|Crossbows]"
+    }
+   ]
+  },
+  "row": {
+   "Id": "crossbow_critical_strike_multiplier_+",
+   "IsLocal": false,
+   "IsWeaponLocal": false,
+   "Semantic": 3
+  }
+ },
+ "crossbow_damage_+%": {
+  "entry": {
+   "stats": [
+    "crossbow_damage_+%"
+   ],
+   "variants": [
+    {
+     "conds": [
+      [
+       1,
+       null,
+       null
+      ]
+     ],
+     "handlers": {},
+     "modes": [],
+     "text": "{0}% increased Damage with [Crossbow|Crossbows]"
+    },
+    {
+     "conds": [
+      [
+       null,
+       -1,
+       null
+      ]
+     ],
+     "handlers": {
+      "negate": [
+       1
+      ]
+     },
+     "modes": [],
+     "text": "{0}% reduced Damage with [Crossbow|Crossbows]"
+    }
+   ]
+  },
+  "row": {
+   "Id": "crossbow_damage_+%",
+   "IsLocal": false,
+   "IsWeaponLocal": false,
+   "Semantic": 1
+  }
+ },
+ "dagger_attack_speed_+%": {
+  "entry": {
+   "stats": [
+    "dagger_attack_speed_+%"
+   ],
+   "variants": [
+    {
+     "conds": [
+      [
+       1,
+       null,
+       null
+      ]
+     ],
+     "handlers": {},
+     "modes": [],
+     "text": "{0}% increased [Attack] Speed with [Dagger|Daggers]"
+    },
+    {
+     "conds": [
+      [
+       null,
+       -1,
+       null
+      ]
+     ],
+     "handlers": {
+      "negate": [
+       1
+      ]
+     },
+     "modes": [],
+     "text": "{0}% reduced [Attack] Speed with [Dagger|Daggers]"
+    }
+   ]
+  },
+  "row": {
+   "Id": "dagger_attack_speed_+%",
+   "IsLocal": false,
+   "IsWeaponLocal": false,
+   "Semantic": 1
+  }
+ },
+ "dagger_damage_+%": {
+  "entry": {
+   "stats": [
+    "dagger_damage_+%"
+   ],
+   "variants": [
+    {
+     "conds": [
+      [
+       1,
+       null,
+       null
+      ]
+     ],
+     "handlers": {},
+     "modes": [],
+     "text": "{0}% increased Damage with [Dagger|Daggers]"
+    },
+    {
+     "conds": [
+      [
+       null,
+       -1,
+       null
+      ]
+     ],
+     "handlers": {
+      "negate": [
+       1
+      ]
+     },
+     "modes": [],
+     "text": "{0}% reduced Damage with [Dagger|Daggers]"
+    }
+   ]
+  },
+  "row": {
+   "Id": "dagger_damage_+%",
+   "IsLocal": false,
+   "IsWeaponLocal": false,
+   "Semantic": 1
+  }
+ },
+ "damage_+%": {
+  "entry": {
+   "stats": [
+    "damage_+%"
+   ],
+   "variants": [
+    {
+     "conds": [
+      [
+       1,
+       null,
+       null
+      ]
+     ],
+     "handlers": {},
+     "modes": [],
+     "text": "{0}% increased Damage"
+    },
+    {
+     "conds": [
+      [
+       null,
+       -1,
+       null
+      ]
+     ],
+     "handlers": {
+      "negate": [
+       1
+      ]
+     },
+     "modes": [],
+     "text": "{0}% reduced Damage"
+    }
+   ]
+  },
+  "row": {
+   "Id": "damage_+%",
+   "IsLocal": false,
+   "IsWeaponLocal": false,
+   "Semantic": 1
+  }
+ },
+ "damage_+%_with_one_handed_melee_weapons": {
+  "entry": {
+   "stats": [
+    "damage_+%_with_one_handed_melee_weapons"
+   ],
+   "variants": [
+    {
+     "conds": [
+      [
+       1,
+       null,
+       null
+      ]
+     ],
+     "handlers": {},
+     "modes": [],
+     "text": "{0}% increased Damage with One Handed [Melee] Weapons"
+    },
+    {
+     "conds": [
+      [
+       null,
+       -1,
+       null
+      ]
+     ],
+     "handlers": {
+      "negate": [
+       1
+      ]
+     },
+     "modes": [],
+     "text": "{0}% reduced Damage with One Handed [Melee] Weapons"
+    }
+   ]
+  },
+  "row": {
+   "Id": "damage_+%_with_one_handed_melee_weapons",
+   "IsLocal": false,
+   "IsWeaponLocal": false,
+   "Semantic": 1
+  }
+ },
+ "damage_+%_with_one_handed_weapons": {
+  "entry": {
+   "stats": [
+    "damage_+%_with_one_handed_weapons"
+   ],
+   "variants": [
+    {
+     "conds": [
+      [
+       1,
+       null,
+       null
+      ]
+     ],
+     "handlers": {},
+     "modes": [],
+     "text": "{0}% increased Damage with One Handed Weapons"
+    },
+    {
+     "conds": [
+      [
+       null,
+       -1,
+       null
+      ]
+     ],
+     "handlers": {
+      "negate": [
+       1
+      ]
+     },
+     "modes": [],
+     "text": "{0}% reduced Damage with One Handed Weapons"
+    }
+   ]
+  },
+  "row": {
+   "Id": "damage_+%_with_one_handed_weapons",
+   "IsLocal": false,
+   "IsWeaponLocal": false,
+   "Semantic": 1
+  }
+ },
+ "damage_+%_with_two_handed_melee_weapons": {
+  "entry": {
+   "stats": [
+    "damage_+%_with_two_handed_melee_weapons"
+   ],
+   "variants": [
+    {
+     "conds": [
+      [
+       1,
+       null,
+       null
+      ]
+     ],
+     "handlers": {},
+     "modes": [],
+     "text": "{0}% increased Damage with Two Handed [Melee] Weapons"
+    },
+    {
+     "conds": [
+      [
+       null,
+       -1,
+       null
+      ]
+     ],
+     "handlers": {
+      "negate": [
+       1
+      ]
+     },
+     "modes": [],
+     "text": "{0}% reduced Damage with Two Handed [Melee] Weapons"
+    }
+   ]
+  },
+  "row": {
+   "Id": "damage_+%_with_two_handed_melee_weapons",
+   "IsLocal": false,
+   "IsWeaponLocal": false,
+   "Semantic": 1
+  }
+ },
+ "damage_+%_with_two_handed_weapons": {
+  "entry": {
+   "stats": [
+    "damage_+%_with_two_handed_weapons"
+   ],
+   "variants": [
+    {
+     "conds": [
+      [
+       1,
+       null,
+       null
+      ]
+     ],
+     "handlers": {},
+     "modes": [],
+     "text": "{0}% increased Damage with Two Handed Weapons"
+    },
+    {
+     "conds": [
+      [
+       null,
+       -1,
+       null
+      ]
+     ],
+     "handlers": {
+      "negate": [
+       1
+      ]
+     },
+     "modes": [],
+     "text": "{0}% reduced Damage with Two Handed Weapons"
+    }
+   ]
+  },
+  "row": {
+   "Id": "damage_+%_with_two_handed_weapons",
+   "IsLocal": false,
+   "IsWeaponLocal": false,
+   "Semantic": 1
+  }
+ },
+ "dexterity_+%": {
+  "entry": {
+   "stats": [
+    "dexterity_+%"
+   ],
+   "variants": [
+    {
+     "conds": [
+      [
+       1,
+       null,
+       null
+      ]
+     ],
+     "handlers": {},
+     "modes": [],
+     "text": "{0}% increased [Dexterity]"
+    },
+    {
+     "conds": [
+      [
+       null,
+       -1,
+       null
+      ]
+     ],
+     "handlers": {
+      "negate": [
+       1
+      ]
+     },
+     "modes": [],
+     "text": "{0}% reduced [Dexterity]"
+    }
+   ]
+  },
+  "row": {
+   "Id": "dexterity_+%",
+   "IsLocal": false,
+   "IsWeaponLocal": false,
+   "Semantic": 1
+  }
+ },
+ "elemental_damage_+%": {
+  "entry": {
+   "stats": [
+    "elemental_damage_+%"
+   ],
+   "variants": [
+    {
+     "conds": [
+      [
+       1,
+       null,
+       null
+      ]
+     ],
+     "handlers": {},
+     "modes": [],
+     "text": "{0}% increased [ElementalDamage|Elemental Damage]"
+    },
+    {
+     "conds": [
+      [
+       null,
+       -1,
+       null
+      ]
+     ],
+     "handlers": {
+      "negate": [
+       1
+      ]
+     },
+     "modes": [],
+     "text": "{0}% reduced [ElementalDamage|Elemental Damage]"
+    }
+   ]
+  },
+  "row": {
+   "Id": "elemental_damage_+%",
+   "IsLocal": false,
+   "IsWeaponLocal": false,
+   "Semantic": 1
+  }
+ },
+ "elemental_damage_with_attack_skills_+%": {
+  "entry": {
+   "stats": [
+    "elemental_damage_with_attack_skills_+%"
+   ],
+   "variants": [
+    {
+     "conds": [
+      [
+       1,
+       null,
+       null
+      ]
+     ],
+     "handlers": {},
+     "modes": [],
+     "text": "{0}% increased [ElementalDamage|Elemental] Damage with [Attack|Attacks]"
+    },
+    {
+     "conds": [
+      [
+       null,
+       -1,
+       null
+      ]
+     ],
+     "handlers": {
+      "negate": [
+       1
+      ]
+     },
+     "modes": [],
+     "text": "{0}% reduced [ElementalDamage|Elemental] Damage with [Attack|Attacks]"
+    }
+   ]
+  },
+  "row": {
+   "Id": "elemental_damage_with_attack_skills_+%",
+   "IsLocal": false,
+   "IsWeaponLocal": false,
+   "Semantic": 1
+  }
+ },
+ "evasion_and_physical_damage_reduction_rating_+%": {
+  "entry": {
+   "stats": [
+    "evasion_and_physical_damage_reduction_rating_+%"
+   ],
+   "variants": [
+    {
+     "conds": [
+      [
+       1,
+       null,
+       null
+      ]
+     ],
+     "handlers": {},
+     "modes": [],
+     "text": "{0}% increased [Armour] and [Evasion] Rating"
+    },
+    {
+     "conds": [
+      [
+       null,
+       -1,
+       null
+      ]
+     ],
+     "handlers": {
+      "negate": [
+       1
+      ]
+     },
+     "modes": [],
+     "text": "{0}% reduced [Armour] and [Evasion] Rating"
+    }
+   ]
+  },
+  "row": {
+   "Id": "evasion_and_physical_damage_reduction_rating_+%",
+   "IsLocal": false,
+   "IsWeaponLocal": false,
+   "Semantic": 1
+  }
+ },
+ "evasion_rating_+%": {
+  "entry": {
+   "stats": [
+    "evasion_rating_+%"
+   ],
+   "variants": [
+    {
+     "conds": [
+      [
+       1,
+       null,
+       null
+      ]
+     ],
+     "handlers": {},
+     "modes": [],
+     "text": "{0}% increased [Evasion|Evasion Rating]"
+    },
+    {
+     "conds": [
+      [
+       null,
+       -1,
+       null
+      ]
+     ],
+     "handlers": {
+      "negate": [
+       1
+      ]
+     },
+     "modes": [],
+     "text": "{0}% reduced [Evasion|Evasion Rating]"
+    }
+   ]
+  },
+  "row": {
+   "Id": "evasion_rating_+%",
+   "IsLocal": false,
+   "IsWeaponLocal": false,
+   "Semantic": 1
+  }
+ },
+ "fire_and_chaos_damage_resistance_%": {
+  "entry": {
+   "stats": [
+    "fire_and_chaos_damage_resistance_%"
+   ],
+   "variants": [
+    {
+     "conds": [
+      [
+       null,
+       null,
+       null
+      ]
+     ],
+     "handlers": {},
+     "modes": [],
+     "text": "{0:+d}% to Fire and Chaos Resistances"
+    }
+   ]
+  },
+  "row": {
+   "Id": "fire_and_chaos_damage_resistance_%",
+   "IsLocal": false,
+   "IsWeaponLocal": false,
+   "Semantic": 1
+  }
+ },
+ "fire_damage_+%": {
+  "entry": {
+   "stats": [
+    "fire_damage_+%"
+   ],
+   "variants": [
+    {
+     "conds": [
+      [
+       1,
+       null,
+       null
+      ]
+     ],
+     "handlers": {},
+     "modes": [],
+     "text": "{0}% increased [Fire] Damage"
+    },
+    {
+     "conds": [
+      [
+       null,
+       -1,
+       null
+      ]
+     ],
+     "handlers": {
+      "negate": [
+       1
+      ]
+     },
+     "modes": [],
+     "text": "{0}% reduced [Fire] Damage"
+    }
+   ]
+  },
+  "row": {
+   "Id": "fire_damage_+%",
+   "IsLocal": false,
+   "IsWeaponLocal": false,
+   "Semantic": 1
+  }
+ },
+ "flail_damage_+%": {
+  "entry": {
+   "stats": [
+    "flail_damage_+%"
+   ],
+   "variants": [
+    {
+     "conds": [
+      [
+       1,
+       null,
+       null
+      ]
+     ],
+     "handlers": {},
+     "modes": [],
+     "text": "{0}% increased Damage with [Flail|Flails]"
+    },
+    {
+     "conds": [
+      [
+       null,
+       -1,
+       null
+      ]
+     ],
+     "handlers": {
+      "negate": [
+       1
+      ]
+     },
+     "modes": [],
+     "text": "{0}% reduced Damage with [Flail|Flails]"
+    }
+   ]
+  },
+  "row": {
+   "Id": "flail_damage_+%",
+   "IsLocal": false,
+   "IsWeaponLocal": false,
+   "Semantic": 1
+  }
+ },
+ "global_armour_evasion_energy_shield_+%": {
+  "entry": {
+   "stats": [
+    "global_armour_evasion_energy_shield_+%"
+   ],
+   "variants": [
+    {
+     "conds": [
+      [
+       1,
+       null,
+       null
+      ]
+     ],
+     "handlers": {},
+     "modes": [],
+     "text": "{0}% increased Global [Armour], [Evasion] and [EnergyShield|Energy Shield]"
+    },
+    {
+     "conds": [
+      [
+       null,
+       -1,
+       null
+      ]
+     ],
+     "handlers": {
+      "negate": [
+       1
+      ]
+     },
+     "modes": [],
+     "text": "{0}% reduced Global [Armour], [Evasion] and [EnergyShield|Energy Shield]"
+    }
+   ]
+  },
+  "row": {
+   "Id": "global_armour_evasion_energy_shield_+%",
+   "IsLocal": false,
+   "IsWeaponLocal": false,
+   "Semantic": 1
+  }
+ },
+ "intelligence_+%": {
+  "entry": {
+   "stats": [
+    "intelligence_+%"
+   ],
+   "variants": [
+    {
+     "conds": [
+      [
+       1,
+       null,
+       null
+      ]
+     ],
+     "handlers": {},
+     "modes": [],
+     "text": "{0}% increased [Intelligence]"
+    },
+    {
+     "conds": [
+      [
+       null,
+       -1,
+       null
+      ]
+     ],
+     "handlers": {
+      "negate": [
+       1
+      ]
+     },
+     "modes": [],
+     "text": "{0}% reduced [Intelligence]"
+    }
+   ]
+  },
+  "row": {
+   "Id": "intelligence_+%",
+   "IsLocal": false,
+   "IsWeaponLocal": false,
+   "Semantic": 1
+  }
+ },
+ "lightning_and_chaos_damage_resistance_%": {
+  "entry": {
+   "stats": [
+    "lightning_and_chaos_damage_resistance_%"
+   ],
+   "variants": [
+    {
+     "conds": [
+      [
+       null,
+       null,
+       null
+      ]
+     ],
+     "handlers": {},
+     "modes": [],
+     "text": "{0:+d}% to Lightning and Chaos Resistances"
+    }
+   ]
+  },
+  "row": {
+   "Id": "lightning_and_chaos_damage_resistance_%",
+   "IsLocal": false,
+   "IsWeaponLocal": false,
+   "Semantic": 1
+  }
+ },
+ "lightning_damage_+%": {
+  "entry": {
+   "stats": [
+    "lightning_damage_+%"
+   ],
+   "variants": [
+    {
+     "conds": [
+      [
+       1,
+       null,
+       null
+      ]
+     ],
+     "handlers": {},
+     "modes": [],
+     "text": "{0}% increased [Lightning] Damage"
+    },
+    {
+     "conds": [
+      [
+       null,
+       -1,
+       null
+      ]
+     ],
+     "handlers": {
+      "negate": [
+       1
+      ]
+     },
+     "modes": [],
+     "text": "{0}% reduced [Lightning] Damage"
+    }
+   ]
+  },
+  "row": {
+   "Id": "lightning_damage_+%",
+   "IsLocal": false,
+   "IsWeaponLocal": false,
+   "Semantic": 1
+  }
+ },
+ "maximum_energy_shield_+%": {
+  "entry": {
+   "stats": [
+    "maximum_energy_shield_+%"
+   ],
+   "variants": [
+    {
+     "conds": [
+      [
+       1,
+       null,
+       null
+      ]
+     ],
+     "handlers": {},
+     "modes": [],
+     "text": "{0}% increased maximum [EnergyShield|Energy Shield]"
+    },
+    {
+     "conds": [
+      [
+       null,
+       -1,
+       null
+      ]
+     ],
+     "handlers": {
+      "negate": [
+       1
+      ]
+     },
+     "modes": [],
+     "text": "{0}% reduced maximum [EnergyShield|Energy Shield]"
+    }
+   ]
+  },
+  "row": {
+   "Id": "maximum_energy_shield_+%",
+   "IsLocal": false,
+   "IsWeaponLocal": false,
+   "Semantic": 1
+  }
+ },
+ "maximum_life_+%": {
+  "entry": {
+   "stats": [
+    "maximum_life_+%"
+   ],
+   "variants": [
+    {
+     "conds": [
+      [
+       1,
+       null,
+       null
+      ]
+     ],
+     "handlers": {},
+     "modes": [],
+     "text": "{0}% increased maximum Life"
+    },
+    {
+     "conds": [
+      [
+       null,
+       -1,
+       null
+      ]
+     ],
+     "handlers": {
+      "negate": [
+       1
+      ]
+     },
+     "modes": [],
+     "text": "{0}% reduced maximum Life"
+    }
+   ]
+  },
+  "row": {
+   "Id": "maximum_life_+%",
+   "IsLocal": false,
+   "IsWeaponLocal": false,
+   "Semantic": 1
+  }
+ },
+ "maximum_mana_+%": {
+  "entry": {
+   "stats": [
+    "maximum_mana_+%"
+   ],
+   "variants": [
+    {
+     "conds": [
+      [
+       1,
+       null,
+       null
+      ]
+     ],
+     "handlers": {},
+     "modes": [],
+     "text": "{0}% increased maximum Mana"
+    },
+    {
+     "conds": [
+      [
+       null,
+       -1,
+       null
+      ]
+     ],
+     "handlers": {
+      "negate": [
+       1
+      ]
+     },
+     "modes": [],
+     "text": "{0}% reduced maximum Mana"
+    }
+   ]
+  },
+  "row": {
+   "Id": "maximum_mana_+%",
+   "IsLocal": false,
+   "IsWeaponLocal": false,
+   "Semantic": 1
+  }
+ },
+ "melee_accuracy_rating_+%": {
+  "entry": {
+   "stats": [
+    "melee_accuracy_rating_+%"
+   ],
+   "variants": [
+    {
+     "conds": [
+      [
+       1,
+       null,
+       null
+      ]
+     ],
+     "handlers": {},
+     "modes": [],
+     "text": "{0}% increased [Accuracy] Rating with [Melee] Weapons"
+    },
+    {
+     "conds": [
+      [
+       null,
+       -1,
+       null
+      ]
+     ],
+     "handlers": {
+      "negate": [
+       1
+      ]
+     },
+     "modes": [],
+     "text": "{0}% reduced [Accuracy] Rating with [Melee] Weapons"
+    }
+   ]
+  },
+  "row": {
+   "Id": "melee_accuracy_rating_+%",
+   "IsLocal": false,
+   "IsWeaponLocal": false,
+   "Semantic": 1
+  }
+ },
+ "melee_damage_+%": {
+  "entry": {
+   "stats": [
+    "melee_damage_+%"
+   ],
+   "variants": [
+    {
+     "conds": [
+      [
+       1,
+       null,
+       null
+      ]
+     ],
+     "handlers": {},
+     "modes": [],
+     "text": "{0}% increased [Melee] Damage"
+    },
+    {
+     "conds": [
+      [
+       null,
+       -1,
+       null
+      ]
+     ],
+     "handlers": {
+      "negate": [
+       1
+      ]
+     },
+     "modes": [],
+     "text": "{0}% reduced [Melee] Damage"
+    }
+   ]
+  },
+  "row": {
+   "Id": "melee_damage_+%",
+   "IsLocal": false,
+   "IsWeaponLocal": false,
+   "Semantic": 1
+  }
+ },
+ "one_handed_attack_speed_+%": {
+  "entry": {
+   "stats": [
+    "one_handed_attack_speed_+%"
+   ],
+   "variants": [
+    {
+     "conds": [
+      [
+       1,
+       null,
+       null
+      ]
+     ],
+     "handlers": {},
+     "modes": [],
+     "text": "{0}% increased [Attack] Speed with One Handed Weapons"
+    },
+    {
+     "conds": [
+      [
+       null,
+       -1,
+       null
+      ]
+     ],
+     "handlers": {
+      "negate": [
+       1
+      ]
+     },
+     "modes": [],
+     "text": "{0}% reduced [Attack] Speed with One Handed Weapons"
+    }
+   ]
+  },
+  "row": {
+   "Id": "one_handed_attack_speed_+%",
+   "IsLocal": false,
+   "IsWeaponLocal": false,
+   "Semantic": 1
+  }
+ },
+ "one_handed_melee_accuracy_rating_+%": {
+  "entry": {
+   "stats": [
+    "one_handed_melee_accuracy_rating_+%"
+   ],
+   "variants": [
+    {
+     "conds": [
+      [
+       1,
+       null,
+       null
+      ]
+     ],
+     "handlers": {},
+     "modes": [],
+     "text": "{0}% increased [Accuracy] Rating with One Handed [Melee] Weapons"
+    },
+    {
+     "conds": [
+      [
+       null,
+       -1,
+       null
+      ]
+     ],
+     "handlers": {
+      "negate": [
+       1
+      ]
+     },
+     "modes": [],
+     "text": "{0}% reduced [Accuracy] Rating with One Handed [Melee] Weapons"
+    }
+   ]
+  },
+  "row": {
+   "Id": "one_handed_melee_accuracy_rating_+%",
+   "IsLocal": false,
+   "IsWeaponLocal": false,
+   "Semantic": 1
+  }
+ },
+ "one_handed_melee_attack_speed_+%": {
+  "entry": {
+   "stats": [
+    "one_handed_melee_attack_speed_+%"
+   ],
+   "variants": [
+    {
+     "conds": [
+      [
+       1,
+       null,
+       null
+      ]
+     ],
+     "handlers": {},
+     "modes": [],
+     "text": "{0}% increased [Attack] Speed with One Handed [Melee] Weapons"
+    },
+    {
+     "conds": [
+      [
+       null,
+       -1,
+       null
+      ]
+     ],
+     "handlers": {
+      "negate": [
+       1
+      ]
+     },
+     "modes": [],
+     "text": "{0}% reduced [Attack] Speed with One Handed [Melee] Weapons"
+    }
+   ]
+  },
+  "row": {
+   "Id": "one_handed_melee_attack_speed_+%",
+   "IsLocal": false,
+   "IsWeaponLocal": false,
+   "Semantic": 1
+  }
+ },
+ "physical_attack_damage_+%": {
+  "entry": {
+   "stats": [
+    "physical_attack_damage_+%"
+   ],
+   "variants": [
+    {
+     "conds": [
+      [
+       1,
+       null,
+       null
+      ]
+     ],
+     "handlers": {},
+     "modes": [],
+     "text": "{0}% increased [Attack] [Physical] Damage"
+    },
+    {
+     "conds": [
+      [
+       null,
+       -1,
+       null
+      ]
+     ],
+     "handlers": {
+      "negate": [
+       1
+      ]
+     },
+     "modes": [],
+     "text": "{0}% reduced [Attack] [Physical] Damage"
+    }
+   ]
+  },
+  "row": {
+   "Id": "physical_attack_damage_+%",
+   "IsLocal": false,
+   "IsWeaponLocal": false,
+   "Semantic": 1
+  }
+ },
+ "physical_damage_+%": {
+  "entry": {
+   "stats": [
+    "physical_damage_+%"
+   ],
+   "variants": [
+    {
+     "conds": [
+      [
+       1,
+       null,
+       null
+      ]
+     ],
+     "handlers": {},
+     "modes": [],
+     "text": "{0}% increased Global [Physical] Damage"
+    },
+    {
+     "conds": [
+      [
+       null,
+       -1,
+       null
+      ]
+     ],
+     "handlers": {
+      "negate": [
+       1
+      ]
+     },
+     "modes": [],
+     "text": "{0}% reduced Global [Physical] Damage"
+    }
+   ]
+  },
+  "row": {
+   "Id": "physical_damage_+%",
+   "IsLocal": false,
+   "IsWeaponLocal": false,
+   "Semantic": 1
+  }
+ },
+ "physical_damage_reduction_rating_+%": {
+  "entry": {
+   "stats": [
+    "physical_damage_reduction_rating_+%"
+   ],
+   "variants": [
+    {
+     "conds": [
+      [
+       1,
+       null,
+       null
+      ]
+     ],
+     "handlers": {},
+     "modes": [],
+     "text": "{0}% increased [Armour]"
+    },
+    {
+     "conds": [
+      [
+       null,
+       -1,
+       null
+      ]
+     ],
+     "handlers": {
+      "negate": [
+       1
+      ]
+     },
+     "modes": [],
+     "text": "{0}% reduced [Armour]"
+    }
+   ]
+  },
+  "row": {
+   "Id": "physical_damage_reduction_rating_+%",
+   "IsLocal": false,
+   "IsWeaponLocal": false,
+   "Semantic": 1
+  }
+ },
+ "projectile_damage_+%": {
+  "entry": {
+   "stats": [
+    "projectile_damage_+%"
+   ],
+   "variants": [
+    {
+     "conds": [
+      [
+       1,
+       null,
+       null
+      ]
+     ],
+     "handlers": {},
+     "modes": [],
+     "text": "{0}% increased [Projectile] Damage"
+    },
+    {
+     "conds": [
+      [
+       null,
+       -1,
+       null
+      ]
+     ],
+     "handlers": {
+      "negate": [
+       1
+      ]
+     },
+     "modes": [],
+     "text": "{0}% reduced [Projectile] Damage"
+    }
+   ]
+  },
+  "row": {
+   "Id": "projectile_damage_+%",
+   "IsLocal": false,
+   "IsWeaponLocal": false,
+   "Semantic": 1
+  }
+ },
+ "quarterstaff_attack_speed_+%": {
+  "entry": {
+   "stats": [
+    "quarterstaff_attack_speed_+%"
+   ],
+   "variants": [
+    {
+     "conds": [
+      [
+       1,
+       null,
+       null
+      ]
+     ],
+     "handlers": {},
+     "modes": [],
+     "text": "{0}% increased [Attack] Speed with [Quarterstaff|Quarterstaves]"
+    },
+    {
+     "conds": [
+      [
+       null,
+       -1,
+       null
+      ]
+     ],
+     "handlers": {
+      "negate": [
+       1
+      ]
+     },
+     "modes": [],
+     "text": "{0}% reduced [Attack] Speed with [Quarterstaff|Quarterstaves]"
+    }
+   ]
+  },
+  "row": {
+   "Id": "quarterstaff_attack_speed_+%",
+   "IsLocal": false,
+   "IsWeaponLocal": false,
+   "Semantic": 1
+  }
+ },
+ "quarterstaff_critical_strike_multiplier_+": {
+  "entry": {
+   "stats": [
+    "quarterstaff_critical_strike_multiplier_+"
+   ],
+   "variants": [
+    {
+     "conds": [
+      [
+       1,
+       null,
+       null
+      ]
+     ],
+     "handlers": {},
+     "modes": [],
+     "text": "{0}% increased [CriticalDamageBonus|Critical Damage Bonus] with [Quarterstaff|Quarterstaves]"
+    },
+    {
+     "conds": [
+      [
+       null,
+       -1,
+       null
+      ]
+     ],
+     "handlers": {
+      "negate": [
+       1
+      ]
+     },
+     "modes": [],
+     "text": "{0}% reduced [CriticalDamageBonus|Critical Damage Bonus] with [Quarterstaff|Quarterstaves]"
+    }
+   ]
+  },
+  "row": {
+   "Id": "quarterstaff_critical_strike_multiplier_+",
+   "IsLocal": false,
+   "IsWeaponLocal": false,
+   "Semantic": 3
+  }
+ },
+ "skill_speed_+%": {
+  "entry": {
+   "stats": [
+    "skill_speed_+%"
+   ],
+   "variants": [
+    {
+     "conds": [
+      [
+       1,
+       null,
+       null
+      ]
+     ],
+     "handlers": {},
+     "modes": [],
+     "text": "{0}% increased [SkillSpeed|Skill Speed]"
+    },
+    {
+     "conds": [
+      [
+       null,
+       -1,
+       null
+      ]
+     ],
+     "handlers": {
+      "negate": [
+       1
+      ]
+     },
+     "modes": [],
+     "text": "{0}% reduced [SkillSpeed|Skill Speed]"
+    }
+   ]
+  },
+  "row": {
+   "Id": "skill_speed_+%",
+   "IsLocal": false,
+   "IsWeaponLocal": false,
+   "Semantic": 1
+  }
+ },
+ "spear_attack_speed_+%": {
+  "entry": {
+   "stats": [
+    "spear_attack_speed_+%"
+   ],
+   "variants": [
+    {
+     "conds": [
+      [
+       1,
+       null,
+       null
+      ]
+     ],
+     "handlers": {},
+     "modes": [],
+     "text": "{0}% increased [Attack] Speed with [Spear|Spears]"
+    },
+    {
+     "conds": [
+      [
+       null,
+       -1,
+       null
+      ]
+     ],
+     "handlers": {
+      "negate": [
+       1
+      ]
+     },
+     "modes": [],
+     "text": "{0}% reduced [Attack] Speed with [Spear|Spears]"
+    }
+   ]
+  },
+  "row": {
+   "Id": "spear_attack_speed_+%",
+   "IsLocal": false,
+   "IsWeaponLocal": false,
+   "Semantic": 1
+  }
+ },
+ "spear_critical_strike_multiplier_+": {
+  "entry": {
+   "stats": [
+    "spear_critical_strike_multiplier_+"
+   ],
+   "variants": [
+    {
+     "conds": [
+      [
+       null,
+       null,
+       null
+      ]
+     ],
+     "handlers": {},
+     "modes": [],
+     "text": "{0}% increased [CriticalDamageBonus|Critical Damage Bonus] with [Spear|Spears]"
+    }
+   ]
+  },
+  "row": {
+   "Id": "spear_critical_strike_multiplier_+",
+   "IsLocal": false,
+   "IsWeaponLocal": false,
+   "Semantic": 3
+  }
+ },
+ "spear_damage_+%": {
+  "entry": {
+   "stats": [
+    "spear_damage_+%"
+   ],
+   "variants": [
+    {
+     "conds": [
+      [
+       1,
+       null,
+       null
+      ]
+     ],
+     "handlers": {},
+     "modes": [],
+     "text": "{0}% increased Damage with [Spear|Spears]"
+    },
+    {
+     "conds": [
+      [
+       null,
+       -1,
+       null
+      ]
+     ],
+     "handlers": {
+      "negate": [
+       1
+      ]
+     },
+     "modes": [],
+     "text": "{0}% reduced Damage with [Spear|Spears]"
+    }
+   ]
+  },
+  "row": {
+   "Id": "spear_damage_+%",
+   "IsLocal": false,
+   "IsWeaponLocal": false,
+   "Semantic": 1
+  }
+ },
+ "spell_area_damage_+%": {
+  "entry": {
+   "stats": [
+    "spell_area_damage_+%"
+   ],
+   "variants": [
+    {
+     "conds": [
+      [
+       1,
+       null,
+       null
+      ]
+     ],
+     "handlers": {},
+     "modes": [],
+     "text": "{0}% increased [Spell] Area Damage"
+    },
+    {
+     "conds": [
+      [
+       null,
+       -1,
+       null
+      ]
+     ],
+     "handlers": {
+      "negate": [
+       1
+      ]
+     },
+     "modes": [],
+     "text": "{0}% reduced [Spell] Area Damage"
+    }
+   ]
+  },
+  "row": {
+   "Id": "spell_area_damage_+%",
+   "IsLocal": false,
+   "IsWeaponLocal": false,
+   "Semantic": 1
+  }
+ },
+ "spell_critical_strike_chance_+%": {
+  "entry": {
+   "stats": [
+    "spell_critical_strike_chance_+%"
+   ],
+   "variants": [
+    {
+     "conds": [
+      [
+       1,
+       null,
+       null
+      ]
+     ],
+     "handlers": {},
+     "modes": [],
+     "text": "{0}% increased [Critical|Critical Hit Chance] for [Spell|Spells]"
+    },
+    {
+     "conds": [
+      [
+       null,
+       -1,
+       null
+      ]
+     ],
+     "handlers": {
+      "negate": [
+       1
+      ]
+     },
+     "modes": [],
+     "text": "{0}% reduced [Critical|Critical Hit Chance] for [Spell|Spells]"
+    }
+   ]
+  },
+  "row": {
+   "Id": "spell_critical_strike_chance_+%",
+   "IsLocal": false,
+   "IsWeaponLocal": false,
+   "Semantic": 1
+  }
+ },
+ "spell_damage_+%": {
+  "entry": {
+   "stats": [
+    "spell_damage_+%"
+   ],
+   "variants": [
+    {
+     "conds": [
+      [
+       1,
+       null,
+       null
+      ]
+     ],
+     "handlers": {},
+     "modes": [],
+     "text": "{0}% increased [Spell] Damage"
+    },
+    {
+     "conds": [
+      [
+       null,
+       -1,
+       null
+      ]
+     ],
+     "handlers": {
+      "negate": [
+       1
+      ]
+     },
+     "modes": [],
+     "text": "{0}% reduced [Spell] Damage"
+    }
+   ]
+  },
+  "row": {
+   "Id": "spell_damage_+%",
+   "IsLocal": false,
+   "IsWeaponLocal": false,
+   "Semantic": 1
+  }
+ },
+ "spirit_+%": {
+  "entry": {
+   "stats": [
+    "spirit_+%"
+   ],
+   "variants": [
+    {
+     "conds": [
+      [
+       1,
+       null,
+       null
+      ]
+     ],
+     "handlers": {},
+     "modes": [],
+     "text": "{0}% increased [Spirit]"
+    },
+    {
+     "conds": [
+      [
+       null,
+       -1,
+       null
+      ]
+     ],
+     "handlers": {
+      "negate": [
+       1
+      ]
+     },
+     "modes": [],
+     "text": "{0}% reduced [Spirit]"
+    }
+   ]
+  },
+  "row": {
+   "Id": "spirit_+%",
+   "IsLocal": false,
+   "IsWeaponLocal": false,
+   "Semantic": 1
+  }
+ },
+ "strength_+%": {
+  "entry": {
+   "stats": [
+    "strength_+%"
+   ],
+   "variants": [
+    {
+     "conds": [
+      [
+       1,
+       null,
+       null
+      ]
+     ],
+     "handlers": {},
+     "modes": [],
+     "text": "{0}% increased [Strength]"
+    },
+    {
+     "conds": [
+      [
+       null,
+       -1,
+       null
+      ]
+     ],
+     "handlers": {
+      "negate": [
+       1
+      ]
+     },
+     "modes": [],
+     "text": "{0}% reduced [Strength]"
+    }
+   ]
+  },
+  "row": {
+   "Id": "strength_+%",
+   "IsLocal": false,
+   "IsWeaponLocal": false,
+   "Semantic": 1
+  }
+ },
+ "sword_attack_speed_+%": {
+  "entry": {
+   "stats": [
+    "sword_attack_speed_+%"
+   ],
+   "variants": [
+    {
+     "conds": [
+      [
+       1,
+       null,
+       null
+      ]
+     ],
+     "handlers": {},
+     "modes": [],
+     "text": "{0}% increased [Attack] Speed with Swords"
+    },
+    {
+     "conds": [
+      [
+       null,
+       -1,
+       null
+      ]
+     ],
+     "handlers": {
+      "negate": [
+       1
+      ]
+     },
+     "modes": [],
+     "text": "{0}% reduced [Attack] Speed with Swords"
+    }
+   ]
+  },
+  "row": {
+   "Id": "sword_attack_speed_+%",
+   "IsLocal": false,
+   "IsWeaponLocal": false,
+   "Semantic": 1
+  }
+ },
+ "sword_damage_+%": {
+  "entry": {
+   "stats": [
+    "sword_damage_+%"
+   ],
+   "variants": [
+    {
+     "conds": [
+      [
+       1,
+       null,
+       null
+      ]
+     ],
+     "handlers": {},
+     "modes": [],
+     "text": "{0}% increased Damage with Swords"
+    },
+    {
+     "conds": [
+      [
+       null,
+       -1,
+       null
+      ]
+     ],
+     "handlers": {
+      "negate": [
+       1
+      ]
+     },
+     "modes": [],
+     "text": "{0}% reduced Damage with Swords"
+    }
+   ]
+  },
+  "row": {
+   "Id": "sword_damage_+%",
+   "IsLocal": false,
+   "IsWeaponLocal": false,
+   "Semantic": 1
+  }
+ },
+ "two_handed_melee_accuracy_rating_+%": {
+  "entry": {
+   "stats": [
+    "two_handed_melee_accuracy_rating_+%"
+   ],
+   "variants": [
+    {
+     "conds": [
+      [
+       1,
+       null,
+       null
+      ]
+     ],
+     "handlers": {},
+     "modes": [],
+     "text": "{0}% increased [Accuracy] Rating with Two Handed [Melee] Weapons"
+    },
+    {
+     "conds": [
+      [
+       null,
+       -1,
+       null
+      ]
+     ],
+     "handlers": {
+      "negate": [
+       1
+      ]
+     },
+     "modes": [],
+     "text": "{0}% reduced [Accuracy] Rating with Two Handed [Melee] Weapons"
+    }
+   ]
+  },
+  "row": {
+   "Id": "two_handed_melee_accuracy_rating_+%",
+   "IsLocal": false,
+   "IsWeaponLocal": false,
+   "Semantic": 1
+  }
+ }
+}

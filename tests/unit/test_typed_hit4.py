@@ -13,6 +13,7 @@ from pob2opt.combat.typed_hit import FollowUp
 from pob2opt.domain.identity import content_hash
 from damage_fixtures import LIMIT, sets
 from hit4_fixtures import conversions, NODES, SLOT, damage, gear_snapshot, passive_snapshot, wear
+from hand_stat_text import synthetic
 
 def engine(attack, nodes=NODES, v4=True, conv=(), **kw):
     args = damage(attack, **kw)
@@ -309,8 +310,8 @@ def test_crit_multiplier_base_inc_and_more(monkeypatch):
     # PoB 4187-4196: 1 + (100 + BASE) / 100 x (1 + INC / 100) x MORE
     b = hit(engine(True), True, nodes=(10,)).breakdown          # catalog row is INC 20
     assert b.crit_multiplier == 1 + F(100, 100) * F(120, 100)
-    monkeypatch.setitem(passive_catalog._STATS, "t_cm", (("CritMultiplier", "BASE", None, (), ()),))
-    monkeypatch.setitem(passive_catalog._STATS, "t_cmm", (("CritMultiplier", "MORE", None, (), ()),))
+    synthetic(monkeypatch, "t_cm", "{0:+d} to Critical Damage Bonus")
+    synthetic(monkeypatch, "t_cmm", "{0}% more Critical Damage Bonus")
     nodes = ((1, [("t_cm", 30)]), (2, [("t_cmm", 10)]), (3, [("base_critical_strike_multiplier_+", 20)]))
     b = hit(engine(True, nodes=nodes), True, nodes=(1, 2, 3)).breakdown
     assert b.crit_multiplier == F(272, 100)        # 1.716 rounds to 1.72 (PoB 4223)
@@ -395,8 +396,8 @@ def test_speed_that_is_not_a_whole_percent_or_not_positive_is_refused():
 # flat added damage and MORE rows (synthetic stats: the client tables model none)
 
 def test_flat_added_damage_joins_before_the_multiplier_and_inc(monkeypatch):
-    monkeypatch.setitem(passive_catalog._STATS, "t_fmin", (("FireMin", "BASE", None, (), ()),))
-    monkeypatch.setitem(passive_catalog._STATS, "t_fmax", (("FireMax", "BASE", None, (), ()),))
+    synthetic(monkeypatch, "t_fmin", "{0:+d} to Synthetic Fire Minimum", "FireMin")
+    synthetic(monkeypatch, "t_fmax", "{0:+d} to Synthetic Fire Maximum", "FireMax")
     nodes = ((1, [("t_fmin", 3), ("t_fmax", 7)]), (2, [("fire_damage_+%", 50)]))
     b = hit(engine(False, nodes=nodes, spell=SPELL), False, nodes=(1, 2)).breakdown
     assert dict((k, (lo, hi)) for k, lo, hi in b.ranges)["fire"] == (F(39, 2), F(81, 2))
@@ -407,20 +408,20 @@ def test_flat_added_damage_joins_before_the_multiplier_and_inc(monkeypatch):
 
 
 def test_more_rows_apply_separately_after_inc(monkeypatch):
-    monkeypatch.setitem(passive_catalog._STATS, "t_more", (("FireDamage", "MORE", ("fire",), (), ()),))
+    synthetic(monkeypatch, "t_more", "{0}% more Fire Damage")
     nodes = ((1, [("t_more", 10)]), (2, [("t_more", 20)]), (3, [("damage_+%", 50)]))
     b = hit(engine(False, nodes=nodes, spell=SPELL), False, nodes=(1, 2, 3)).breakdown
     assert dict(b.after)["fire"] == 15 * F(150, 100) * F(110, 100) * F(120, 100)
 
 
 def test_unsupported_row_kind_is_refused(monkeypatch):
-    monkeypatch.setitem(passive_catalog._STATS, "t_bad", (("Damage", "BASE", None, (), ()),))
+    synthetic(monkeypatch, "t_bad", "{0:+d} to Damage")
     out = run(engine(False, nodes=((1, [("t_bad", 1)]),), spell=SPELL), False, nodes=(1,))
     assert out.status == "unsupported" and "unsupported Damage BASE" in out.gaps[0]
 
 
 def test_negative_flat_added_damage_is_refused(monkeypatch):
-    monkeypatch.setitem(passive_catalog._STATS, "t_neg", (("FireMin", "BASE", None, (), ()),))
+    synthetic(monkeypatch, "t_neg", "{0:+d} to Synthetic Fire Minimum", "FireMin")
     out = run(engine(False, nodes=((1, [("t_neg", -15)]),), spell=SPELL), False, nodes=(1,))
     assert out.status == "unsupported" and "invalid flat added fire damage" in out.gaps[0]
 
@@ -436,10 +437,11 @@ def test_trace_lists_applied_unapplied_refused_and_partial():
     assert dict(b.after)["fire"] == 15 * F(131, 100)             # damage 30 + 1
     assert [a[:2] for a in b.applied] == [("passive:1", "Damage"), ("passive:17", "Damage"),
                                           ("item:Ring 1:Hybrid", "Speed")]
-    assert [(u[0], u[1]) for u in b.unapplied] == [("passive:16", "Str")]
-    assert b.unapplied[0][4] == "attribute: no effect on the hit"
-    assert ("passive:17", "some_unknown_stat", "unmodeled stat") in b.refused
-    assert ("passive:18", "base_maximum_life", "defence, resource or recovery") in b.refused
+    # A passive defence stat is a lexicon row the hit does not read (unapplied); a worn one is refused by the gear table.
+    assert [(u[0], u[1], u[4]) for u in b.unapplied] == [
+        ("passive:16", "Str", "attribute: no effect on the hit"),
+        ("passive:18", "Life", "modifier name not used by the hit")]
+    assert ("passive:17", "some_unknown_stat", "stat not in the Stats table") in b.refused
     assert ("item:Ring 1:Life", "base_maximum_life", "defence, resource or recovery") in b.refused
     assert b.partial == (("item:Ring 1:Hybrid", ("base_maximum_mana",)),)
 

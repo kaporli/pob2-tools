@@ -14,9 +14,10 @@ import sys
 from collections import Counter
 from pathlib import Path
 
+import check_gear
 import check_passives
 import pob_oracle
-from pob2opt.catalog import client_stats, passives
+from pob2opt.catalog import client_stats, gear, hit_supports, passives
 
 ALIASES = {"All", "StrDex", "StrInt", "DexInt", "WarcrySpeed", "TotemPlacementSpeed"}
 
@@ -70,6 +71,77 @@ def reproduction(results):
                 out["differs"].append((stat, [passives.comparable(m) for m in mine],
                                        [passives.comparable(t) for t in theirs]))
     return out
+
+
+def hit_free(row):
+    """The comparable row without PoB's `Hit` tag (the game text does not carry it)."""
+    c = passives.comparable(row)
+    return json.dumps({**c, "tags_required": [t for t in c["tags_required"] if t != "Hit"]}, sort_keys=True, default=list)
+
+
+def gear_measure(data, item_stats):
+    """Gear still reads the hand table (`passives.make_rows`) and its local tables. How many does the lexicon reproduce?
+
+    Returns {"table": n, "on items": n, "same": n, "hit only": n, "differs": [...], "refused": [(stat, why)],
+    "local": n, "local refused": n}. A stat on items is one of the snapshot's item-domain stats."""
+    out = {"table": 0, "on items": 0, "same": 0, "hit only": 0, "differs": [], "refused": [], "local": 0,
+           "local refused": 0}
+    for stat in sorted(passives.all_templates()):
+        out["table"] += 1
+        if stat not in item_stats:
+            continue
+        out["on items"] += 1
+        r = client_stats.derive(stat, data["stats"].get(stat), data["text"].get(stat))
+        if not r["templates"]:
+            out["refused"].append((stat, r["reason"]))
+            continue
+        mine, theirs = passives.make_rows(stat, 7, "x"), client_stats.rows(stat, 7, "x", r)
+        if sorted(map(key, mine)) == sorted(map(key, theirs)):
+            out["same"] += 1
+        elif sorted(map(hit_free, mine)) == sorted(map(hit_free, theirs)):
+            out["hit only"] += 1
+        else:
+            out["differs"].append(stat)
+    for stat in sorted(set(gear._LOCAL) | set(gear._LOCAL_ARMOUR)):
+        out["local"] += 1
+        r = client_stats.derive(stat, data["stats"].get(stat), data["text"].get(stat))
+        out["local refused"] += not r["templates"]
+    return out
+
+
+def support_measure(data):
+    """The v2 support stat table (`hit_supports._STATS`) against the lexicon: {"stats", "same", "differs", "refused"}.
+
+    Same: one row of the table's kind, damage types and required tags (the table's skill tags are hit tags)."""
+    out = {"stats": len(hit_supports._STATS), "same": [], "differs": [], "refused": Counter()}
+    for stat, (kind, types, tags) in sorted(hit_supports._STATS.items()):
+        r = client_stats.derive(stat, data["stats"].get(stat), data["text"].get(stat))
+        if not r["templates"]:
+            out["refused"][short(r["reason"])] += 1
+            continue
+        rows = client_stats.rows(stat, 7, "x", r)
+        ok = (len(rows) == 1 and rows[0]["kind"] == kind and not rows[0]["keywords_required"]
+              and rows[0]["damage_types"] == (tuple(types) if types else None)
+              and tuple(rows[0]["tags_required"]) == tuple(sorted(tags)) and not rows[0]["requires"])
+        out["same" if ok else "differs"].append(stat)
+    return out
+
+
+def open_subjects(results, carriers):
+    """Open (unnamed) subjects by the number of carriers (tree nodes or item mods) that hold a stat with that subject.
+
+    results: {stat: derive result}. carriers: [[stat ids of one node or mod]]. Returns [(subject, carriers, stats)],
+    most carriers first, then by name. A subject is the template name without `text:`."""
+    subjects = {}
+    for stat, r in results.items():
+        for t in r["templates"] or ():
+            if t["open"] and t["kind"] != "FLAG":
+                subjects.setdefault(t["name"].removeprefix("text:"), set()).add(stat)
+    count = Counter()
+    for stats in carriers:
+        for name in {n for n, ss in subjects.items() if ss & set(stats)}:
+            count[name] += 1
+    return sorted(((n, c, len(subjects[n])) for n, c in count.items()), key=lambda x: (-x[1], x[0]))
 
 
 def explain(mine, pob):
@@ -137,11 +209,15 @@ def show(label, cov):
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__)
     check_passives.add_input_args(ap)
-    ap.add_argument("--client-stats", type=Path, required=True)
     ap.add_argument("--pob-lines", type=Path)
     ap.add_argument("--pob-flags", type=Path)
     ap.add_argument("--show", type=int, default=12)
+    ap.add_argument("--gear-excerpt", type=Path, help="mods.json: the item mods for --open-subjects")
+    ap.add_argument("--open-subjects", type=int, default=0, metavar="N",
+                    help="list the N open subjects with most nodes and item mods (items: --install or --gear-excerpt)")
     args = ap.parse_args(argv)
+    if not args.client_stats:
+        ap.error("--client-stats is required")
     index, label = check_passives.read_index(args, ap)
     snapshot = json.loads(args.client_stats.read_text(encoding="utf-8"))
     data = client_stats.load(snapshot)
@@ -160,6 +236,33 @@ def main(argv=None):
               [(r["name"], r["kind"], r["tags_required"], r["weapon_class"]) for r in t])
     for stat, why in rep["refused"][:args.show]:
         print("  refused", stat, why)
+    if args.open_subjects:
+        node_stats = [[s_ for s_, _ in n["stats"]] for n in index.values()]
+        print(f"open subjects on the tree, by nodes (top {args.open_subjects}):")
+        for name, nodes, stats in open_subjects(tree, node_stats)[:args.open_subjects]:
+            print(f"  {nodes:5d} nodes  {stats:3d} stats  {name}")
+        mods = None
+        if args.gear_excerpt:
+            mods = gear.project_item_mods(check_gear.excerpt_tables(args.gear_excerpt)).values()
+        elif args.install and args.tools:
+            mods = gear.capture(args.install.resolve(), args.tools.resolve())["mods"]
+        if mods is not None:
+            item = [[x[0] for x in m["stats"]] for m in mods if not m.get("granted")]
+            res = derive_all({x for st in item for x in st}, data)
+            print(f"open subjects on items, by mods (top {args.open_subjects}):")
+            for name, n_mods, stats in open_subjects(res, item)[:args.open_subjects]:
+                print(f"  {n_mods:5d} mods  {stats:3d} stats  {name}")
+    g = gear_measure(data, set(snapshot.get("item_stats") or ()))
+    print(f"gear: hand table {g['table']} stats, {g['on items']} on items: lexicon reproduces {g['same']} exactly, "
+          f"{g['hit only']} differ only by PoB's Hit tag, {len(g['differs'])} differ, {len(g['refused'])} refused; "
+          f"local tables {g['local']} stats, lexicon refuses {g['local refused']} (item-local)")
+    for stat in g["differs"] + [s_ for s_, _ in g["refused"]]:
+        print("  gear differs or refused", stat)
+    sup = support_measure(data)
+    print(f"supports (hit_supports._STATS): {sup['stats']} stats, lexicon reproduces {len(sup['same'])} exactly, "
+          f"{len(sup['differs'])} differ, refused {dict(sup['refused'])}")
+    for stat in sup["differs"]:
+        print("  support differs", stat)
     if args.pob_lines:
         lines = json.loads(args.pob_lines.read_text(encoding="utf-8"))
         bits = json.loads((args.pob_flags or args.pob_lines.with_name("pob_flags.json")).read_text(encoding="utf-8"))

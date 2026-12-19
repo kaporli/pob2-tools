@@ -2,8 +2,10 @@
 
 Input is the client (--install, --tools) or a public excerpt (--excerpt). With
 --pob the modeled rows of each node are checked against PoB's modifiers. --pob-lines (dump_pob_lines.py)
-replaces --pob and adds coverage per ascendancy and per node kind (docs/specs/ascendancy.md). With --client-stats
-(client_stats.py --out) a third column counts the stats whose template derives from client data. --pob-asc checks PoB scenarios with an ascendancy selected.
+replaces --pob and adds coverage per ascendancy and per node kind (docs/specs/ascendancy.md). The rows are the client
+lexicon's (docs/specs/passives.md): from the client, or with --excerpt from --client-stats (client_stats.py --out).
+The scopes "hit" and "all" are the old hand tables, shown for comparison; "lexicon" is what the engine reads.
+--pob-asc checks PoB scenarios with an ascendancy selected.
 """
 import argparse
 import json
@@ -34,18 +36,32 @@ def add_input_args(ap):
     ap.add_argument("--install", type=Path)
     ap.add_argument("--tools", type=Path)
     ap.add_argument("--passives-hash", help="expected snapshot digest (required with --install)")
-    ap.add_argument("--excerpt", type=Path, help="passives.json instead of the client")
+    ap.add_argument("--excerpt", type=Path, help="passives.json instead of the client (needs --client-stats)")
+    ap.add_argument("--client-stats", type=Path, help="client_stats.py --out snapshot: the stat text for --excerpt")
 
 
-def read_index(args, ap):
-    """(passive index, label) from the client or an excerpt."""
+def excerpt_index(path, stats_path, only=None):
+    """A PassiveIndex from a passives.json excerpt and a client stats snapshot (the lexicon's input)."""
+    index = passives.PassiveIndex(passives.project_passives(excerpt_tables(path)))
+    data = client_stats.load(json.loads(Path(stats_path).read_text(encoding="utf-8")))
+    wanted = {s for n in index.values() for s, _ in n["stats"]}
+    index.derived = passives.derive_all({s: {"row": data["stats"].get(s), "entry": data["text"].get(s)}
+                                         for s in wanted}, only)
+    return index
+
+
+def read_index(args, ap, only=None):
+    """(passive index, label) from the client or an excerpt. only: pin the stat set (see passives.load)."""
     if args.excerpt:
-        return passives.project_passives(excerpt_tables(args.excerpt)), "excerpt (no client build)"
+        if not args.client_stats:
+            ap.error("--excerpt needs --client-stats (the stat text the lexicon reads)")
+        return excerpt_index(args.excerpt, args.client_stats, only), "excerpt (no client build)"
     if args.install and args.tools:
         if not args.passives_hash:
             ap.error("--passives-hash is required with --install")
         snapshot = passives.capture(args.install.resolve(), args.tools.resolve())
-        return passives.load(snapshot, args.passives_hash), f"steam build {snapshot['sources']['steam_build']}"
+        return (passives.load(snapshot, args.passives_hash, only),
+                f"steam build {snapshot['sources']['steam_build']}")
     ap.error("give --excerpt or both --install and --tools")
 
 
@@ -56,39 +72,65 @@ def pob_from_lines(lines):
                       for n in lines["nodes"]]}
 
 
-def group(stat):
-    """Which stat table models it: hit, defence or weapon-class (None when it is not modeled)."""
-    t = passives.all_templates()
-    if stat not in t:
-        return None
-    return "weapon-class" if stat in passives._WEAPON_STATS else "defence" if stat in passives._DEFENCE_STATS else "hit"
+def group(row):
+    """Which table a row belongs to: hit, defence or weapon-class."""
+    return "weapon-class" if row.get("weapon_class") else "defence" if row["name"] in passives.DEFENCE_NAMES else "hit"
 
 
-# (label, scope, client-derived templates read): typed-hit/4 table, + defence and weapon-class tables, + client data.
-MODES = (("hit", "hit", False), ("all", "all", False), ("all+client", "all", True))
-CLIENT = {}  # stat id -> "" when its template derives from client data (filled by main with --client-stats)
+# (label, what is read): the old typed-hit/4 hand table, the old hand tables with defence and weapon-class stats,
+# and the client lexicon (the engine's source).
+MODES = (("hit", "hit"), ("all", "all"), ("lexicon", "lexicon"))
 
 
-def reason(stat, scope, client):
-    """Refusal reason of a stat, or "" when modeled; client=True also accepts the client-derived templates."""
-    why = passives.classify(stat, scope)
-    return "" if why and client and CLIENT.get(stat) == "" else why
+def usable(row):
+    """Whether a lexicon row can reach a consumer: named, unconditional, a modifier kind, no weapon class, no scale."""
+    return not (row.get("requires") or row.get("unapplied") or row.get("weapon_class") or row.get("scale")
+                or row["kind"] not in ("INC", "MORE", "BASE"))
 
 
-def coverage(index, scope="all", derived=False):
-    """(nodes by reason, stat occurrences by reason, node state, modeled stat occurrences by table).
+def lexicon_reason(index, stat):
+    """Why the lexicon's rows for a stat do not apply, or "" when every row can reach a consumer."""
+    r = index.derived.get(stat)
+    if r is None or not r["templates"]:
+        return (r or {}).get("reason", passives.NO_STAT_TEXT)
+    rows = client_stats.rows(stat, 1, "x", r)
+    for row in rows:
+        if row.get("requires"):
+            return "condition (requires)"
+        if row.get("unapplied"):
+            return row["unapplied"]
+        if row["kind"] == "FLAG":
+            return "flag"
+        if row.get("weapon_class"):
+            return "weapon class"
+        if row.get("scale"):
+            return "value scale"
+        if row["kind"] not in ("INC", "MORE", "BASE"):
+            return "kind not a modifier"
+    return ""
 
-    Scope "hit" is the typed-hit/4 table; "all" adds the defence and weapon-class tables, derived the client data.
-    """
+
+def reason(index, stat, mode):
+    """Reason a stat is not modeled in a mode, or "" when modeled."""
+    if mode == "lexicon":
+        return lexicon_reason(index, stat)
+    return passives.classify(stat, mode)
+
+
+def coverage(index, mode="all"):
+    """(nodes by reason, stat occurrences by reason, node state, modeled stat occurrences by table)."""
     nodes, stats, state, groups = Counter(), Counter(), Counter(), Counter()
     for graph, node in index.items():
         reasons = set()
         for stat, _ in node["stats"]:
-            why = reason(stat, scope, derived) or "modeled"
+            why = reason(index, stat, mode) or "modeled"
             stats[why] += 1
             reasons.add(why)
             if why == "modeled":
-                groups[group(stat) or "client-derived"] += 1
+                r = index.derived.get(stat)
+                rows = (client_stats.rows(stat, 1, "x", r) if mode == "lexicon" else
+                        passives.make_rows(stat, 1, "x", mode))
+                groups[group(rows[0])] += 1
         for why in reasons:
             nodes[why] += 1
         state["no stats" if not node["stats"] else "all modeled" if reasons == {"modeled"}
@@ -112,13 +154,34 @@ EXTRA_OK = {
 }
 
 
+def comparable_rows(rows):
+    """The rows PoB's parse can be compared with: unconditional, named by a modifier kind (a weapon class is a flag)."""
+    return [r for r in rows if not (r.get("requires") or r.get("unapplied") or r.get("scale"))
+            and r["kind"] in ("INC", "MORE", "BASE")]
+
+
+def equals(theirs, want):
+    """Whether a PoB row equals a client row. The one permitted difference is PoB's `Hit` tag: the game text does not
+    say "Hit" for a weapon class or a hit-scoped stat, so a row without the tag equals a PoB row with it."""
+    if theirs == want:
+        return True
+    tags = tuple(t for t in theirs["tags_required"] if t != "Hit")
+    return "Hit" not in want["tags_required"] and {**theirs, "tags_required": tags} == want
+
+
+def modeled(index, stat):
+    """Whether every lexicon row of a stat is comparable with PoB's."""
+    r = index.derived.get(stat)
+    return bool(r and r["templates"]) and len(comparable_rows(client_stats.rows(stat, 1, "x", r))) == len(r["templates"])
+
+
 def compare(index, pob, flags):
     """Return (counts, problems, missing-by-prefix, verified (stat, name) pairs, extras)."""
     by_id = {n["id"]: n for n in pob["nodes"]}
     out, missing, verified = Counter(), Counter(), set()
     problems, extras = [], []
     for graph, node in sorted(index.items()):
-        expected = passives.node_modifiers(index, [graph])["rows"]
+        expected = comparable_rows(passives.node_modifiers(index, [graph])["rows"])
         if not expected:
             continue
         theirs = by_id.get(graph)
@@ -138,11 +201,11 @@ def compare(index, pob, flags):
         bad = []
         for row in expected:
             want = passives.comparable(row)
-            hit = next((f for f in found if f[0] == want), None)
+            hit = next((f for f in found if equals(f[0], want)), None)
             if hit:
                 found.remove(hit)
                 verified.add((row["stat"], row["name"]))
-                out[f"compared {group(row['stat'])} rows"] += 1
+                out[f"compared {group(row)} rows"] += 1
                 continue
             same = [f[0] for f in found if f[0]["name"] == row["name"]]
             if same and any(f["value"] != row["value"] for f in same):
@@ -164,7 +227,7 @@ def compare(index, pob, flags):
         out["compared rows"] += len(expected) - len(bad)
         # A leftover PoB mod carrying the value of a modeled line, and of no unmodeled
         # line on the node, is attributed to the modeled line.
-        other = {v for st, v in node["stats"] if passives.classify(st) != ""}
+        other = {v for st, v in node["stats"] if not modeled(index, st)}
         for mod in [f[1] for f in found] + refused:
             stats = sorted({r["stat"] for r in expected if r["value"] == mod["value"]})
             if stats and mod["value"] not in other:
@@ -173,13 +236,31 @@ def compare(index, pob, flags):
     return out, problems, missing, verified, extras
 
 
-def client_derivations(index, path):
-    """{stat id: "" or refusal reason} for every stat on the nodes, derived from the client snapshot alone."""
-    data = client_stats.load(json.loads(Path(path).read_text(encoding="utf-8")))
-    out = {}
-    for stat in {s for n in index.values() for s, _ in n["stats"]}:
-        r = client_stats.derive(stat, data["stats"].get(stat), data["text"].get(stat))
-        out[stat] = "" if r["templates"] else r["reason"]
+HIT_NAMES = frozenset(passives._DAMAGE) | {"CritChance", "CritMultiplier", "Accuracy", "Speed"}
+
+
+def new_rows(index):
+    """Unconditional named rows (no condition, name, weapon class or scale) of stats the hand table lacks, by the
+    consumer that would apply them: {"stats", "rows", "hit", "defence", "defence MORE (not summed)", "weapon class",
+    "scaled", "applied": [(stat, name, kind)]}. Counts are rows over all nodes."""
+    hand = passives.all_templates()
+    out = Counter()
+    seen = set()
+    for graph in sorted(index):
+        for r in passives.node_modifiers(index, [graph])["rows"]:
+            if r["stat"] in hand or r["requires"] or r.get("unapplied") or r["kind"] not in ("INC", "MORE", "BASE"):
+                continue
+            seen.add(r["stat"])
+            out["rows"] += 1
+            if r.get("scale"):
+                out["scaled"] += 1
+            elif r.get("weapon_class"):
+                out["weapon class"] += 1
+            elif r["name"] in HIT_NAMES:
+                out["hit"] += 1
+            elif r["name"] in passives.DEFENCE_NAMES or r["name"] in ("Str", "Dex", "Int"):
+                out["defence" if r["kind"] != "MORE" else "defence MORE (not summed)"] += 1
+    out["stats"] = len(seen)
     return out
 
 
@@ -193,8 +274,8 @@ def kind_of(node, tree):
 STATES = ("all modeled", "partly modeled", "none modeled", "no stats")
 
 
-def node_state(node, scope, derived=False):
-    reasons = {reason(s, scope, derived) or "modeled" for s, _ in node["stats"]}
+def node_state(index, node, mode):
+    reasons = {reason(index, s, mode) or "modeled" for s, _ in node["stats"]}
     return ("no stats" if not node["stats"] else "all modeled" if reasons == {"modeled"}
             else "none modeled" if "modeled" not in reasons else "partly modeled")
 
@@ -212,8 +293,8 @@ def tables_by_group(index, lines):
         for g in (tree.get("asc") or "(no ascendancy)", "(all ascendancies)" if tree.get("asc") else None, "(any)"):
             if g:
                 for key in ((g, kind), (g, "any kind")):
-                    for label, scope, derived in MODES:
-                        state = node_state(node, scope, derived)
+                    for label, mode in MODES:
+                        state = node_state(index, node, mode)
                         c = out.setdefault(key, {}).setdefault(label, Counter())
                         c[state] += 1
     return out
@@ -221,11 +302,10 @@ def tables_by_group(index, lines):
 
 def print_tables(tables):
     """Coverage per ascendancy and per kind: states as all/partly/none/no-stats for each of MODES."""
-    print("coverage by ascendancy and node kind (all modeled/partly/none/no stats): "
-          + " -> ".join(m[0] for m in MODES if m[0] != "all+client" or CLIENT))
+    print("coverage by ascendancy and node kind (all modeled/partly/none/no stats): " + " -> ".join(m[0] for m in MODES))
     for (g, kind), by in sorted(tables.items(), key=lambda kv: (kv[0][0].startswith("("), kv[0][0] != "(any)",
                                                                 kv[0])):
-        cells = ["/".join(str(by[m[0]][s]) for s in STATES) for m in MODES if m[0] in by]
+        cells = ["/".join(str(by[m[0]][s]) for s in STATES) for m in MODES]
         print(f"  {g} | {kind} | {sum(by['hit'].values())} nodes | " + " -> ".join(cells))
 
 
@@ -256,19 +336,22 @@ def asc_scenarios(path, index, flags):
                         got.append(passives.comparable(pob_oracle.pob_row(m, flags)))
                     except ValueError:
                         pass
-                for row in passives.node_modifiers(index, [n["id"]])["rows"]:
+                for row in comparable_rows(passives.node_modifiers(index, [n["id"]])["rows"]):
                     want = passives.comparable(row)
-                    if want in got:
-                        got.remove(want)
+                    hit = next((g for g in got if equals(g, want)), None)
+                    if hit is not None:
+                        got.remove(hit)
                         out["rows found in PoB's mod list"] += 1
                     else:
                         problems.append((sc["ascendancy"], n["id"], n["name"], f"{row['stat']} {row['name']} absent"))
     return out, problems
 
 
-def uncompared(verified):
-    """Modeled (stat, name) templates never matched on a PoB node."""
-    return sorted({(st, t[0]) for st, ts in passives.all_templates().items() for t in ts} - verified)
+def uncompared(index, verified):
+    """Modeled (stat, name) templates of the tree's stats never matched on a PoB node."""
+    stats = {s for n in index.values() for s, _ in n["stats"]}
+    return sorted({(st, r["name"]) for st in stats if modeled(index, st)
+                   for r in client_stats.rows(st, 1, "x", index.derived[st])} - verified)
 
 
 def main(argv=None):
@@ -277,7 +360,6 @@ def main(argv=None):
     ap.add_argument("--pob", type=Path, help="pob_nodes.json")
     ap.add_argument("--pob-lines", type=Path, help="pob_lines.json: PoB's parse per sd line (replaces --pob)")
     ap.add_argument("--pob-flags", type=Path, help="pob_flags.json (default: next to --pob)")
-    ap.add_argument("--client-stats", type=Path, help="client_stats.py --out snapshot")
     ap.add_argument("--pob-asc", type=Path, help="pob_asc.json: PoB scenarios with an ascendancy selected")
     ap.add_argument("--allow-drift", action="store_true",
                     help="do not fail on value or stat drift (client newer than PoB)")
@@ -289,12 +371,12 @@ def main(argv=None):
     index, label = read_index(args, ap)
     print(label)
     print("records digest", content_hash([index[g] for g in sorted(index)]))
-    if args.client_stats:
-        CLIENT.update(client_derivations(index, args.client_stats))
-    for label, scope, derived in MODES:
-        if derived and not CLIENT:
-            continue
-        nodes, stats, state, groups = coverage(index, scope, derived)
+    n = new_rows(index)
+    print(f"unconditional named rows the hand table lacked: {n['rows']} rows of {n['stats']} stats; reach the hit: "
+          f"{n['hit']}, the defences: {n['defence']} (MORE, listed as not summed: {n['defence MORE (not summed)']}); "
+          f"weapon class (left unapplied): {n['weapon class']}; scaled (left unapplied): {n['scaled']}")
+    for label, mode in MODES:
+        nodes, stats, state, groups = coverage(index, mode)
         print(f"scope {label}: nodes", len(index), dict(state))
         print("  modeled stat occurrences by table", dict(groups))
         print("  coverage by reason (nodes with the reason, stat occurrences)")
@@ -314,7 +396,7 @@ def main(argv=None):
     for key, n in sorted(result.items()):
         print(f"  {key}: {n}")
     print("  missing from PoB tree by node id prefix:", dict(missing.most_common()))
-    skipped = uncompared(verified)
+    skipped = uncompared(index, verified)
     print(f"  modeled stat templates compared: {len(verified)}, never compared: {len(skipped)}")
     for st, name in skipped:
         print("    never compared", st, name)

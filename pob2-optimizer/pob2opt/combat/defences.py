@@ -128,6 +128,8 @@ def defences(index, class_name, level, nodes, items, passives, gear, resistance_
             local_rows.setdefault(r["source"].split(":", 2)[1], []).append(r)
         elif r["name"] not in DEFENCE_NAMES and r["name"] not in class_base.ATTRIBUTES:
             ignored.append((r["source"], r["name"], "not a defence stat"))
+        elif r.get("unapplied") or r.get("scale"):
+            ignored.append((r["source"], r["name"], "unapplied row"))
         elif r["tags_required"] or r["keywords_required"] or r.get("weapon_class") or r.get("requires"):
             ignored.append((r["source"], r["name"], "conditional row"))
         elif r["kind"] not in _KINDS:  # a defence row the totals cannot take (MORE, OVERRIDE): not silently dropped

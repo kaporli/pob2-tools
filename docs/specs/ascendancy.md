@@ -37,7 +37,7 @@ in `scripts/chayula_dat.mjs`; the other flags are unchanged). Build 27491293, sc
   are `unapplied: open subject`; a name no consumer reads is `unapplied: no consumer for <name>`. A condition becomes
   `requires` in the game's words. FLAG semantics give a boolean row named by the vocabulary or by the stat id. Stats
   that are FLAG, `Semantic` 4; 2, 5 and 6 are limits (max charges, maximum resistance) and read by their text.
-* Not wired into `node_modifiers`.
+* Wired into `node_modifiers` for passives (#259, docs/specs/passives.md): the rows of a node stat are these. The consumers apply only the unconditional named rows. Gear and the support table still use the hand tables.
 
 ## Measured (`scripts/check_client_stats.py`, build 27491293, PoB 0.26.0 oracle)
 
@@ -56,6 +56,8 @@ in `scripts/chayula_dat.mjs`; the other flags are unchanged). Build 27491293, sc
 * Not measured: gear's local stats and the support hand table (supports use stat sets, not these texts).
 
 ## Ascendancy rows where the engine exceeds PoB
+
+(`check_defences.py` offline now also needs `--client-stats` and the constants snapshot; the commands are in the evidence README.)
 
 `check_defences.py` on `pob_asc_def.json`: Invoker Evasion 9 vs 7 and Gemling Legionnaire Str 11 vs 9, Dex 11 vs 9, Int 7 vs 6
 are missing rows, not wrong ones. Invoker node 65173: `master_of_elements_evasion_rating_+%_final` is Evasion MORE -25

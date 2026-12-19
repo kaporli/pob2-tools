@@ -180,3 +180,31 @@ def test_audit_compares_applied_rows():
            "accuracy": 500, "enemy": {"armour": 0, "evasion": 0, "resistances": {}}}
     assert audit.compare(world, e4, scn)           # attack speed row is applied but not otherwise compared
     assert audit.expect(world, scn)["applied"] == [20]
+
+
+def test_pinned_engine_reproduces_the_scenario_audit_and_the_lexicon_group_accounts_for_the_rest():
+    from pob2opt.catalog import passives
+    args = damage(True, crit=900)
+    pas, gears = passive_snapshot(*NODES), gear_snapshot()
+    pinned = DamageReplay(*args, passives=(pas, content_hash(pas), audit.PINNED), gear=(gears, content_hash(gears)),
+                          conversions=conversions())
+    world, e3, e4 = world_and_engines()
+    assert audit.audit(e3, pinned, world, [], kinds=(True,))[1] == audit.audit(e3, e4, world, [], kinds=(True,))[1]
+    index = passives.load(pas, content_hash(pas))
+    stats, records = audit.audit_lexicon(e4, world, index, kinds=(True,))
+    assert records and all(r[0].startswith("lexicon:") for r in records)
+    by = {r[0]: r[4] for r in records}
+    assert by["lexicon:base_maximum_life"] == [["base_maximum_life", "Life", "modifier name not used by the hit"]]
+    assert stats["attack"] == len(records) and not stats["spell"]
+
+
+def test_lexicon_group_fails_when_a_lexicon_row_changes_the_hit(monkeypatch):
+    from pob2opt.catalog import passives
+    world, _, e4 = world_and_engines()
+    pas = passive_snapshot(*NODES)
+    index = passives.load(pas, content_hash(pas))
+    # A row the hit would apply for a stat outside PINNED: the independent recomputation must notice.
+    monkeypatch.setattr(audit, "PINNED", audit.PINNED - {"damage_+%"})
+    monkeypatch.delitem(audit.DAMAGE, "damage_+%")
+    with pytest.raises(ValueError, match="applied rows differ|changed the hit"):
+        audit.audit_lexicon(e4, world, index, kinds=(True,))

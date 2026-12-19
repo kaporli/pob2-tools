@@ -65,12 +65,12 @@ class Collected:
 def collect(passive_index, gear_index, weapons, nodes, items, scope="hit"):
     """Rows from allocated nodes and worn items, local blocks and everything refused.
 
-    scope "hit" is the typed-hit/4 table (defence and weapon-class stats are refused as before);
-    "all" also models them, for the defence entry point.
+    scope applies to gear only (the typed-hit/4 table, or "all" with defence and weapon-class stats). Passive rows
+    are the client lexicon's in either scope; `bucket` and `defences` decide which of them apply.
     """
     if type(nodes) is not tuple or type(items) is not tuple:
         raise ValueError("nodes and items must be tuples")
-    node_out = passives.node_modifiers(passive_index, nodes, scope)
+    node_out = passives.node_modifiers(passive_index, nodes)
     item_out = gear.item_modifiers(list(items), gear_index, weapons, scope)
     refused = [(r["source"], r["stat"], r["reason"]) for r in node_out["refusals"] + item_out["refusals"]]
     refused += [(r["source"], ",".join(r["stats"]), r["reason"]) for r in item_out["refused_mods"]]
@@ -141,8 +141,12 @@ def bucket(rows, tags, attack, extra=(), weapon_slots=()):
     b = Bucket()
     for row in list(rows) + list(extra):
         src, name, kind, value = row["source"], row["name"], row["kind"], row["value"]
-        # Rows with a requirement nobody supplies, or a kind the hit lacks.
+        # Rows with a requirement nobody supplies (a condition, a weapon class), a unit the hit does not convert, a name no
+        # consumer reads, or a kind the hit lacks.
         skip = ("requires " + ", ".join(row["requires"]) if row.get("requires")
+                else row["unapplied"] if row.get("unapplied")
+                else "weapon class: needs " + "+".join(row["weapon_class"]) if row.get("weapon_class")
+                else "value scale " + row["scale"] + " not converted" if row.get("scale")
                 else "kind not used by the hit" if kind not in ("INC", "MORE", "BASE") else "")
         if skip:
             b.unapplied.append((src, name, kind, value, skip))
