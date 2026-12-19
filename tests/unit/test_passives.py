@@ -1,0 +1,170 @@
+import json
+import sys
+from pathlib import Path
+
+import pytest
+
+from pob2opt.catalog.passives import SCHEMA, classify, load, node_modifiers, pob_row, project_passives
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
+import check_passives  # noqa: E402
+from pob2opt.domain.identity import content_hash  # noqa: E402
+
+FLAGS = {"ModFlag": {"Attack": 1, "Spell": 2, "Hit": 4, "Cast": 16, "Melee": 256, "Area": 512,
+                     "Projectile": 1024, "Weapon2H": 34359738368, "SourceMask": 1536},
+         "KeywordFlag": {"Attack": 65536, "Spell": 131072, "Totem": 16384, "Hit": 262144}}
+
+
+def _tables(nodes):
+    ids = sorted({s for _, stats in nodes for s, _ in stats})
+    rows = []
+    for graph, stats in nodes:
+        row = {"Id": f"n{graph}", "Name": f"Node {graph}", "PassiveSkillGraphId": graph,
+               "Stats": [ids.index(s) for s, _ in stats]}
+        row.update({f"Stat{k}Value": v for k, (_, v) in enumerate(stats, 1)})
+        rows.append(row)
+    return {"Stats": [{"Id": s} for s in ids], "PassiveSkills": rows}
+
+
+def _rows(stat, value=10):
+    return node_modifiers(project_passives(_tables([(1, [(stat, value)])])), [1])["rows"]
+
+
+@pytest.mark.parametrize("stat,name,types,tags", [
+    ("damage_+%", "Damage", None, ()),
+    ("fire_damage_+%", "FireDamage", ("fire",), ()),
+    ("elemental_damage_+%", "ElementalDamage", ("fire", "cold", "lightning"), ()),
+    ("spell_damage_+%", "Damage", None, ("Spell",)),
+    ("attack_area_damage_+%", "Damage", None, ("Area", "Attack")),
+    ("projectile_damage_+%", "Damage", None, ("Projectile",)),
+    ("melee_damage_+%", "Damage", None, ("Melee",)),
+    ("critical_strike_chance_+%", "CritChance", None, ()),
+    ("base_critical_strike_multiplier_+", "CritMultiplier", None, ()),
+    ("accuracy_rating_+%", "Accuracy", None, ()),
+    ("attack_speed_+%", "Speed", None, ("Attack",)),
+    ("base_cast_speed_+%", "Speed", None, ("Cast",)),
+])
+def test_inc_stats(stat, name, types, tags):
+    assert _rows(stat) == [{"source": "passive:1", "stat": stat, "name": name, "kind": "INC",
+                            "value": 10, "damage_types": types, "tags_required": tags}]
+
+
+def test_base_and_multi_row_stats():
+    rows = _rows("base_dexterity_and_intelligence", 5)
+    assert [(r["name"], r["kind"], r["value"]) for r in rows] == [("Dex", "BASE", 5), ("Int", "BASE", 5)]
+    assert [r["name"] for r in _rows("base_all_attributes")] == ["Str", "Dex", "Int"]
+    assert _rows("accuracy_rating", 30)[0]["kind"] == "BASE"
+
+
+def test_negative_value_kept():
+    assert _rows("critical_strike_chance_+%", -20)[0]["value"] == -20
+
+
+def test_refusals_report_reason_and_keep_modeled_stats():
+    index = project_passives(_tables([(7, [("damage_+%", 5), ("damage_+%_while_shapeshifted", 9),
+                                           ("display_passive_attribute_text", 2),
+                                           ("some_new_stat", 1)])]))
+    out = node_modifiers(index, [7])
+    assert [r["stat"] for r in out["rows"]] == ["damage_+%"]
+    assert [(r["stat"], r["reason"]) for r in out["refusals"]] == [
+        ("damage_+%_while_shapeshifted", "condition or enemy state"),
+        ("display_passive_attribute_text", "display only"),
+        ("some_new_stat", "unmodeled stat")]
+    assert classify("damage_+%") == ""
+
+
+def test_allocated_set_aggregates_and_refuses_unknown():
+    index = project_passives(_tables([(1, [("damage_+%", 5)]), (2, [("damage_+%", 7)]),
+                                      (3, [("base_strength", 5)])]))
+    rows = node_modifiers(index, [3, 1, 2])["rows"]
+    assert [(r["source"], r["value"]) for r in rows] == [("passive:1", 5), ("passive:2", 7), ("passive:3", 5)]
+    assert node_modifiers(index, [])["rows"] == []
+    for bad in ([9], [True], ["1"]):
+        with pytest.raises(ValueError, match="unknown passive node"):
+            node_modifiers(index, bad)
+    with pytest.raises(ValueError, match="repeat"):
+        node_modifiers(index, [1, 1])
+
+
+def test_projection_validation():
+    good = _tables([(1, [("damage_+%", 5)])])
+    assert project_passives(good)[1]["stats"] == [["damage_+%", 5]]
+    for mutate in (lambda t: t["PassiveSkills"][0].update(Stat1Value=True),
+                   lambda t: t["PassiveSkills"][0].update(Stat1Value=1.5),
+                   lambda t: t["PassiveSkills"][0].update(Stats=[5]),
+                   lambda t: t["PassiveSkills"].append(dict(t["PassiveSkills"][0])),
+                   lambda t: t["PassiveSkills"][0].pop("Stat1Value")):
+        t = json.loads(json.dumps(good))
+        mutate(t)
+        with pytest.raises(ValueError):
+            project_passives(t)
+
+
+def _mod(name="Damage", flags=0, kw=0, tags=(), type="INC", value=10):
+    return {"name": name, "type": type, "value": value, "flags": flags, "keywordFlags": kw,
+            "tags": list(tags)}
+
+
+def test_flag_translation():
+    assert pob_row(_mod(flags=513), FLAGS)["tags_required"] == ("Area", "Attack")
+    assert pob_row(_mod("ElementalDamage", kw=65536), FLAGS)["tags_required"] == ("Attack",)
+    assert pob_row(_mod("FireDamage"), FLAGS)["damage_types"] == ("fire",)
+    for bad, msg in ((_mod(flags=34359738368), "unsupported flag Weapon2H"),
+                     (_mod(kw=16384), "unsupported keyword Totem"),
+                     (_mod(flags=1 << 40), "unsupported flag bits"),
+                     (_mod(type="LIST"), "unsupported type"),
+                     (_mod("Armour"), "unmodeled modifier Armour")):
+        with pytest.raises(ValueError, match=msg):
+            pob_row(bad, FLAGS)
+
+
+@pytest.mark.parametrize("tag,reason", [
+    ("neg=true,type=Condition,var=CritRecently", "condition"),
+    ("type=Multiplier,var=PowerCharge", "multiplier"),
+    ("type=PerStat,stat=Str,div=10", "per stat"),
+    ("actor=enemy,type=Condition,var=Shocked", "actor or enemy condition"),
+    ("threshold=60,type=MultiplierThreshold,var=enemyDistance", "distance"),
+    ("skillType=39,type=SkillType", "unknown tag SkillType"),
+])
+def test_tag_refusals(tag, reason):
+    with pytest.raises(ValueError) as exc:
+        pob_row(_mod(tags=[tag]), FLAGS)
+    assert str(exc.value) == reason
+
+
+def test_compare_classifies_drift_and_shape():
+    index = project_passives(_tables([(1, [("damage_+%", 10)]), (2, [("damage_+%", 10)]),
+                                      (3, [("spell_damage_+%", 10)]), (4, [("damage_+%", 10)])]))
+    pob = {"nodes": [
+        {"id": 1, "name": "Node 1", "mods": [_mod()]},
+        {"id": 2, "name": "Node 2", "mods": [_mod(value=7)]},
+        {"id": 3, "name": "Node 3", "mods": [_mod(flags=1)]},
+        {"id": 4, "name": "Other", "mods": []}]}
+    result, problems, missing = check_passives.compare(index, pob, FLAGS)
+    assert result["comparable nodes"] == 1
+    assert result["mismatch: drift: value differs"] == 1
+    assert result["mismatch: kind or tags differ"] == 1
+    assert result["not comparable: node name differs (tree drift)"] == 1
+    assert len(problems) == 2
+
+
+EXCERPT = Path(__file__).resolve().parents[3] / "passive-excerpt" / "passives.json"
+
+
+@pytest.mark.skipif(not EXCERPT.is_file(), reason="passive excerpt not present")
+def test_excerpt_projects():
+    index = project_passives(check_passives.excerpt_tables(EXCERPT))
+    assert len(index) == 10948
+
+
+def test_load_checks_schema_and_digest():
+    index = project_passives(_tables([(2, [("damage_+%", 5)]), (1, [("base_strength", 5)])]))
+    snap = {"schema": SCHEMA, "sources": {"steam_build": 1}, "nodes": [index[g] for g in sorted(index)]}
+    digest = content_hash(snap)
+    assert load(snap, digest) == index
+    stale = json.loads(json.dumps(snap))
+    stale["nodes"][0]["stats"][0][1] = 6
+    for bad, d in ((stale, digest), ({**snap, "schema": "catalog.passives/0"}, digest),
+                   (snap, "0" * 64), ([], digest)):
+        with pytest.raises(ValueError, match="invalid or stale passives snapshot"):
+            load(bad, d)
