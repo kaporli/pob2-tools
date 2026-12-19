@@ -48,104 +48,159 @@ MODEL_REASONS = ("scope:", "weapon class:", "spell hits cannot miss", "attribute
 SCOPE_ONLY = re.compile(r"^requires for (Minions|Companions|Allies|Shades|Fragment|Meta|Triggered|Monsters|Rogue|Empowered)", re.I)
 
 
-def _t(text):
-    return re.compile(text, re.I)
+def _w(*alts):
+    """A regex over the id and the English text: each alternative must stand as whole words (a trailing `*` allows a
+    suffix and a trailing `_` is an id prefix, so `freez*` reads freeze and freezing, `map_` reads `map_pack_size`, but
+    `rage` never reads `average`). `_` separates words in an id."""
+    parts = [("(?<![a-z])(?:" + a[:-1] + ")[a-z]*") if a.endswith("*")
+             else ("(?<![a-z])(?:" + a + ")" + ("" if a.endswith("_") else "(?![a-z])")) for a in alts]
+    return re.compile("|".join(parts), re.I)
 
 
-# (verdict, mechanic, predicate on the evidence). First match wins. `e` has: stat, text, row, category, files, name, reason.
-def _has(rx):
-    r = _t(rx)
-    return lambda e: bool(r.search(e["stat"] + " | " + e["text"]))
+def _has(*alts):
+    """Test on the stat id and its English description text. Basis `wording:<what matched>`: the client's own words."""
+    rx = _w(*alts)
+
+    def test(e):
+        m = rx.search(e["stat"] + " | " + e["text"])
+        return f"wording:{m.group(0).lower()!r}" if m else None
+    return test
 
 
-def _cat(*names):
-    return lambda e: e["category"] in names
+def _both(*tests):
+    """The bases of the tests, joined, when all of them hold."""
+    def test(e):
+        got = [t(e) for t in tests]
+        return "+".join(got) if all(got) else None
+    return test
 
 
+def _field(name, pred):
+    return lambda e: f"client-field:{name}" if pred(e) else None
+
+
+def _category(*names):
+    return _field("Stats.Category=" + "|".join(names), lambda e: e["category"] in names)
+
+
+def _either(*tests):
+    def test(e):
+        return next((b for b in (t(e) for t in tests) if b), None)
+    return test
+
+
+def _content_only(e):
+    return (f"client-field:csd-files={','.join(sorted(e['files']))}" if e["files"] and not e["files"] & CHARACTER_FILES
+            and all(f.startswith(CONTENT_FILES) for f in e["files"]) else None)
+
+
+def _no_csd(e):
+    return "client-field:no-csd-file" if not e["files"] else None
+
+
+def _local(e):
+    return "client-field:Stats.IsLocal" if e["row"] and (e["row"]["IsLocal"] or e["row"]["IsWeaponLocal"]) else None
+
+
+_STATE = r"(frozen|chilled|shocked|ignited|hindered|bleeding|poisoned|stunned|blinded)"
+# (verdict, mechanic, test). First match wins. A test takes the evidence `e` (stat, text, row, category, files, name, reason)
+# and returns the basis of the verdict ("client-field:<field>" or "wording:<text that matched>") or None.
 RULES = (
     ("outside", "map, atlas, league or monster content: described only in a content file (not a character stat file)",
-     lambda e: bool(e["files"]) and not e["files"] & CHARACTER_FILES
-     and all(f.startswith(CONTENT_FILES) for f in e["files"])),
+     _content_only),
     ("outside", "display or art only: no description in any .csd file and the id says dummy, display or art",
-     lambda e: not e["files"] and bool(re.search(r"dummy_stat|display_nothing|art_variation|_art_", e["stat"]))),
+     _both(_no_csd, _has("dummy_stat", "display_nothing", "art_variation", "_art_"))),
     ("outside", "content, league or build-slot mechanic (heist, chest, rogue, fish, gold, brequel, ritual, jewel socket)",
-     _has(r"^(map_|chest_|heist_|display_heist|brequel_|fish_|gold_|rogue_)|rarity of (fish|items)|quantity of gold|"
-          r"rogue perks|item rarity|rarity_of_items|ritual|(^|[^a-z])tribute|reliquary|jewel socket|jewel_slot|lineage_support|"
-          r"lockdown|time before")),
+     _has("map_", "chest_", "heist_", "display_heist", "brequel_", "fish_", "gold_", "rogue_", "rarity of (fish|items)",
+          "quantity of gold", "rogue perks", "item rarity", "rarity_of_items", "ritual", "tribute", "reliquary",
+          "jewel socket", "jewel_slot", "lineage_support", "lockdown", "time before")),
     ("outside", "item property: quality, sockets, synthesis (Stats.IsLocal, no hit or defence quantity)",
-     lambda e: bool(e["row"] and (e["row"]["IsLocal"] or e["row"]["IsWeaponLocal"])
-                    and re.search(r"quality|socket|synthes|corrupt|jewellery_speed|herald|mod_when", e["stat"] + e["text"], re.I))),
-    ("outside", "minions, companions, allies, totems, traps, mines, banners, extra hits and triggers (Stats.Category or the words)",
-     lambda e: e["category"] in ("Minions", "Totems", "Traps", "Mines") or bool(_t(
-         r"minion|companion|allies|\bally\b|shade|totem|banner|aura magnitude|aura_effect|\btrap|\bmine|hazard|command|"
-         r"puppet|aftershock|fissure|combo|wolf|bear|werewolf|spider|remnant|offering|herald|mark skills?|meta skill|"
-         r"empowered|fragment|keystone_2_companions").search(e["stat"] + " | " + e["text"] + " | " + e["reason"]))),
+     _both(_local, _has("quality", "socket*", "synthes*", "corrupt*", "jewellery_speed", "herald", "mod_when"))),
+    ("outside", "minions, companions, allies, totems, traps, mines, banners, extra hits and triggers",
+     _either(_category("Minions", "Totems", "Traps", "Mines"),
+             _has("minions?", "companions?", "allies", "ally", "shades?", "totems?", "banners?", "aura magnitudes?",
+                  "aura_effect", "traps?", "mines?", "hazards?", "command", "puppet*", "aftershock", "fissure",
+                  "combo", "wolf", "bear", "werewolf", "spider", "remnants?", "offering*", "mark skills?", "meta skills?",
+                  "empowered", "fragment*", "keystone_2_companions"))),
     ("outside", "skill cost, reservation, efficiency (payment is not scored)",
-     _has(r"cost|reservation|efficiency|reserve|spirit")),
+     _has("cost", "reservation", "efficiency", "reserve*", "spirit")),
+    ("condition", "enemy-state wording (frozen, hindered, ignited ... enemies): a condition the caller supplies, no ailment is simulated",
+     _has(_STATE + "[ _](monsters|enemies)", "(monsters|enemies) (that are |affected by |which are )?" + _STATE,
+          "vs_" + _STATE, "against " + _STATE)),
     ("outside", "ailments, status and debuffs (Stats.Category Ailments, or ignite, shock, freeze, stun, poison, bleed, pin, slow, "
                 "armour break)",
-     lambda e: e["category"] == "Ailments" or bool(_t(
-         r"ignite|shock|freez|frozen|stun|poison|bleed|\bpin\b|buildup|slow|chill|ailment|corrupted.blood|hinder|"
-         r"threshold|armour.break|broken.armour|sundered").search(e["stat"] + " | " + e["text"]))),
+     _either(_category("Ailments"),
+             _has("ignit*", "shock*", "freez*", "frozen", "stun*", "poison*", "bleed*", "pin", "buildup", "slow*", "chill*",
+                  "ailments?", "corrupted.blood", "hinder*", "threshold", "armour.break", "broken.armour", "sundered"))),
     ("outside", "reflect and damage over time taken (not the declared hit)",
-     _has(r"return_to_melee|reflect|damage_taken_per_minute|take \{0\} chaos|chaos damage taken per")),
+     _has("return_to_melee", "reflect*", "damage_taken_per_minute", r"take \{0\} chaos", "chaos damage taken per")),
     ("outside", "charges: generation, consumption and maximum (no charge economy in a single hit)",
-     _has(r"(?<![a-z])charges?(?![a-z])")),
+     _has("charges?")),
     ("outside", "recovery, leech, regeneration, recoup, on-kill or on-block gains (not scored: no recovery over time)",
-     _has(r"leech|regenerat|recoup|recover|per enemy killed|on_enemy_death|on kill|gained_on|gained when|"
-          r"life_gain|mana_gain|flask|(?<![a-z])guard(?![a-z])|energy_shield_delay|recharge")),
+     _has("leech*", "regenerat*", "recoup*", "recover*", "per enemy killed", "on_enemy_death", "on kill", "gained_on",
+          "gained when", "life_gain", "mana_gain", "flasks?", "guard", "energy_shield_delay", "recharge*")),
     ("inside-open", "attribute choice node (`+5 to any Attribute`): the chosen attribute is a build input the Build does not carry",
-     _has(r"any attribute|passive_attribute_text")),
+     _has("any attribute", "passive_attribute_text")),
     ("inside-open", "Runic Ward: a defence pool the survival model has no pool for",
-     _has(r"runic ward|(^|_)ward(_|$)")),
+     _has("runic ward", "ward")),
     ("outside", "utility with no effect on one hit's damage or the survival model: movement, area, range, duration, "
                 "cooldown, projectile, light, requirements, swap speed, resources",
-     _has(r"movement|area_of_effect|area of effect|range|duration|cooldown|projectile_speed|light_radius|swap|"
-          r"attribute_requirements|requirements|distance|travel|culling|rearm|shapeshift|reload|use speed|use_speed|"
-          r"mana_regeneration|splash|proliferat|energy_generated|generated|stack|rage|"
-          r"infusion|\bmana\b")),
+     _has("movement", "area_of_effect", "area of effect", "range", "duration", "cooldown", "projectile_speed",
+          "light_radius", "swap", "attribute_requirements", "requirements", "distance", "travel", "culling", "rearm",
+          "shapeshift*", "reload", "use speed", "use_speed", "mana_regeneration", "splash", "proliferat*",
+          "energy_generated", "generated", "stacks?", "rage", "infusion", "mana")),
     ("inside-open", "penetration, conversion, gain as extra: changes the hit, not implemented",
-     _has(r"penetrat|reduce_enemy_.*resistance|gain.*as.*extra|gain_as|%_to_gain|converted|convert_to|to_convert|"
-          r"as_extra|damage_gain")),
+     _has("penetrat*", "reduce_enemy_.*resistance", "gain.*as.*extra", "gain_as", "%_to_gain", "converted", "convert_to",
+          "to_convert", "as_extra", "damage_gain")),
     ("inside-open", "skill gem level: changes the skill's level row, not implemented",
-     _has(r"skill_gem_level|gem_level|level of all|to level of")),
+     _has("skill_gem_level", "gem_level", "level of all", "to level of")),
     ("inside-open", "maximum resistances and defence conversions of the survival model, not implemented",
-     _has(r"maximum.*resist|override_maximum|armour.*applies|applies_to|deflect|bypass|damage_taken_as|taken as|"
-          r"taken_%_as|physical_attack_damage_taken|damage taken|taken_from|additional_physical_damage_reduction|"
-          r"physical damage reduction")),
+     _has("maximum.*resist*", "override_maximum", "armour.*applies", "applies_to", "deflect*", "bypass*", "damage_taken_as",
+          "taken as", "taken_%_as", "physical_attack_damage_taken", "damage taken", "taken_from",
+          "additional_physical_damage_reduction", "physical damage reduction")),
 )
 # Rules whose verdict also holds for a row with a condition: the row belongs to a mechanic the model leaves out.
 SCOPE_RULES = ("minions, companions", "skill cost", "content", "map, atlas", "display or art")
 
 
 def rule(e):
-    """(verdict, mechanic) of the first rule that matches the evidence `e`, else None."""
+    """(verdict, mechanic, basis) of the first rule that matches the evidence `e`, else None."""
     for verdict, mechanic, test in RULES:
-        if test(e):
-            return verdict, mechanic
+        basis = test(e)
+        if basis:
+            return verdict, mechanic, basis
     return None
 
 
 def classify(base, stat, name, why, evidence):
-    """(verdict, bucket) of one unit. `evidence(stat, name, why)` builds the client evidence when a stat rule needs it."""
+    """(verdict, bucket, basis) of one unit. `evidence(stat, name, why)` builds the client evidence when a stat rule needs it.
+    basis is `client-field:<field>`, `wording:<matched text>` (the client's description text or stat id) or `engine:<reason>`
+    when the engine's own verdict decides."""
     if base == "applied":
-        return "applied", "applied"
+        return "applied", "applied", "engine:applied"
     if why == "item-local stat" and stat in gear._LOCAL_ARMOUR:
-        return "applied-elsewhere", "local armour, evasion or energy shield: the defences applied it (Stats.IsLocal, gear._LOCAL_ARMOUR)"
+        return ("applied-elsewhere", "local armour, evasion or energy shield: the defences applied it",
+                "client-field:Stats.IsLocal+gear._LOCAL_ARMOUR")
     if why.startswith(MODEL_REASONS):
-        return "judged", "row scope or weapon class does not match this hit: the model's own verdict"
+        return "judged", "row scope or weapon class does not match this hit: the model's own verdict", "engine:" + why.split(":")[0]
     if why.startswith(("requires", "count required", "several counts")):
         found = rule(evidence(stat, name, why))
         if found and found[0] == "outside" and found[1].startswith(SCOPE_RULES):
             return found
         if why.startswith("requires for "):
-            return found or ("inside-open", "skill-group scope word (`for ...`) the scope vocabulary does not hold: " + why)
+            return found or ("inside-open", "skill-group scope word (`for ...`) the scope vocabulary does not hold: " + why,
+                             "wording:" + why)
         if SCOPE_ONLY.match(why):
-            return "outside", "scope words name minions, allies, companions or content: no such target in a single hit"
-        return "condition", "a condition the caller must supply (HitRequest.conditions): " + why
-    return rule(evidence(stat, name, why)) or ("unclassified", "no rule")
+            return ("outside", "scope words name minions, allies, companions or content: no such target in a single hit",
+                    "wording:" + why)
+        return "condition", "a condition the caller must supply (HitRequest.conditions): " + why, "wording:" + why
+    return rule(evidence(stat, name, why)) or ("unclassified", "no rule", "none")
 
 
+def file_kind(name):
+    """character (a file the engine's snapshots read, plus the passive variant and aura files), content (a file named for
+    maps, the atlas, league or heist content) or skill, gem and other."""
+    return "character" if name in CHARACTER_FILES else "content" if name.startswith(CONTENT_FILES) else "skill, gem or other"
 
 
 def csd_index(tools, install, wanted):
@@ -155,12 +210,15 @@ def csd_index(tools, install, wanted):
         subprocess.run([str(node), str(Path(__file__).with_name("client_csd_files.mjs")), str(install), str(tools), out],
                        check=True, capture_output=True, timeout=600)
         found = defaultdict(set)
+        inventory = {}
         for path in sorted(Path(out).rglob("*.csd")):
-            for stat in stat_text.parse_csd(path.read_text(encoding="utf-8")):
+            name = (path.name if path.parent == Path(out) else "specific_skill_stat_descriptions/" + path.name)
+            described = stat_text.parse_csd(path.read_text(encoding="utf-8"))
+            inventory[name] = {"stats": len(described), "kind": file_kind(name)}
+            for stat in described:
                 if stat in wanted:
-                    found[stat].add(path.relative_to(out).as_posix().split("/")[-1] if path.parent == Path(out)
-                                    else "specific_skill_stat_descriptions/" + path.name)
-    return found
+                    found[stat].add(name)
+    return found, inventory
 
 
 def units_of(score, stat_of):
@@ -227,7 +285,7 @@ def main(argv=None):
     # Every stat of the passive and item snapshots with no text in the three files the engine reads (lever: no description text).
     silent = {s for side in ("p", "g") for s, r in derived[side].items()
               if not r["templates"] and r["reason"] == client_stats.NO_TEXT}
-    files = csd_index(args.tools.resolve(), args.install.resolve(), wanted | silent)
+    files, inventory = csd_index(args.tools.resolve(), args.install.resolve(), wanted | silent)
     occurrences = Counter(s for n in nodes.values() for s, _ in n["stats"] if s in silent)
     occurrences.update(s for m in mods.values() for s, _ in m["stats"] if s in silent)
     by_files = Counter()
@@ -249,7 +307,7 @@ def main(argv=None):
     def verdict(base, src, stat, name, why):
         return classify(base, stat, name, why, evidence)
 
-    report = {"builds": {}, "buckets": [], "no_description_text_in_the_snapshots": report_silent}
+    report = {"builds": {}, "buckets": [], "no_description_text_in_the_snapshots": report_silent, "csd_inventory": inventory}
     table = defaultdict(lambda: defaultdict(lambda: {"rows": 0, "stats": set(), "files": set(), "sample": ""}))
     audit = {}  # (verdict, bucket) -> {stat or row name: evidence and rows per build}
     for label, d in dumps.items():
@@ -259,7 +317,7 @@ def main(argv=None):
         for sc in d.values():
             counts = Counter()
             for u in units_of(sc, stat_of):
-                v, mech = verdict(*u)
+                v, mech, basis = verdict(*u)
                 counts[v] += 1
                 if v != "applied":
                     reason = re.sub(r"requires .*", "requires ...", re.sub(r"(scope|weapon class): .*", r"\1 ...", u[4])) or "unread"
@@ -273,10 +331,11 @@ def main(argv=None):
                     row = stats.get(u[2]) or {}
                     ev = audit.setdefault((v, mech), {}).setdefault(key, {
                         "rows": Counter(), "reasons": set(), "text": text.get(u[2], ""),
-                        "category": evidence(u[2], u[3], u[4])["category"], "files": files.get(u[2], set()),
+                        "category": evidence(u[2], u[3], u[4])["category"], "files": files.get(u[2], set()), "basis": set(),
                         "is_local": bool(row.get("IsLocal") or row.get("IsWeaponLocal"))})
                     ev["rows"][label] += 1
                     ev["reasons"].add(reason)
+                    ev["basis"].add(basis)
             total = sum(counts.values())
             a, j, c, o = counts["applied"] + counts["applied-elsewhere"], counts["judged"], counts["condition"], counts["outside"]
             if total:
@@ -292,25 +351,28 @@ def main(argv=None):
         report["buckets"].append({"verdict": v, "mechanic": mech,
                                   "rows": {k: x["rows"] for k, x in per.items()},
                                   "distinct_stats": {k: len(x["stats"]) for k, x in per.items()},
+                                  "basis": sorted({k for e in audit.get((v, mech), {}).values() for b in e["basis"]
+                                                  for k in re.findall(r"client-field|wording|engine", b)}),
                                   "example": next((x["sample"] for x in per.values() if x["sample"]), "")})
-    lines = ["| verdict | bucket (client evidence) | " + " | ".join(f"{k} rows" for k in dumps) + " | stats | example |",
-             "|---|---|" + "---|" * len(dumps) + "---|---|"]
+    lines = ["| verdict | bucket (client evidence) | " + " | ".join(f"{k} rows" for k in dumps) + " | stats | basis | example |",
+             "|---|---|" + "---|" * len(dumps) + "---|---|---|"]
     for b in report["buckets"]:
         lines.append(f"| {b['verdict']} | {b['mechanic']} | " + " | ".join(str(b["rows"].get(k, 0)) for k in dumps)
-                     + f" | {max(b['distinct_stats'].values())} | `{b['example']}` |")
+                     + f" | {max(b['distinct_stats'].values())} | {', '.join(b['basis'])} | `{b['example']}` |")
     NL = chr(10)
     text_out = NL.join(lines)
     detail = ["", "Every stat of every bucket, with the client evidence the rule read:", "",
               "| verdict: bucket | stat id or row name | " + " | ".join(f"{k} rows" for k in dumps)
-              + " | reason | Stats.Category | IsLocal | csd files | English text |",
-              "|---|---|" + "---|" * len(dumps) + "---|---|---|---|---|"]
+              + " | reason | basis | Stats.Category | IsLocal | csd files | English text |",
+              "|---|---|" + "---|" * len(dumps) + "---|---|---|---|---|---|"]
     for (v, mech), per in sorted(audit.items()):
         for key, ev in sorted(per.items()):
             detail.append(f"| {v}: {mech[:50]} | `{key}` | " + " | ".join(str(ev["rows"].get(k, 0)) for k in dumps)
-                          + f" | {'; '.join(sorted(ev['reasons']))} | {ev['category'] or ''} | {ev['is_local']} | "
+                          + f" | {'; '.join(sorted(ev['reasons']))} | {'; '.join(sorted(ev['basis'])).replace('|', '/')} | {ev['category'] or ''} | {ev['is_local']} | "
                           + f"{', '.join(sorted(ev['files']))} | {ev['text'][:80].replace('|', '/')} |")
     report["stats"] = {f"{v}: {m}": {k: {"rows": dict(e["rows"]), "reasons": sorted(e["reasons"]), "text": e["text"],
-                                         "category": e["category"], "files": sorted(e["files"]), "is_local": e["is_local"]}
+                                         "category": e["category"], "files": sorted(e["files"]), "is_local": e["is_local"],
+                                         "basis": sorted(e["basis"])}
                                      for k, e in per.items()} for (v, m), per in audit.items()}
     text_out += NL + NL.join(detail)
     print(text_out)

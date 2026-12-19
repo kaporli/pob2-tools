@@ -721,8 +721,10 @@ def game_requires(entries, client):
 
     The v3 entry keeps the stat id words (`vs_immobilised_enemies`). The stat's client description says the same condition in
     the game's words ("against Immobilised Enemies"), which is what a caller's lexicon conditions hold: this reads them with
-    `client_stats.derive` (`client` is `client_stats.load()` output). A stat whose description does not give as many
-    conditions as the id (after the "for Supported Skills" lead-in) keeps its id words: it is left out of the result."""
+    `client_stats.derive` (`client` is `client_stats.load()` output). Each id condition is paired with the description
+    condition of the same content (`_same_condition`: same words once `against` reads as `vs` and articles are dropped), by
+    content and not by position. A stat where any id condition has no such partner, or more than one, keeps its id words:
+    it is left out of the result."""
     from . import client_stats
     out = {}
     for entry in entries:
@@ -733,10 +735,21 @@ def game_requires(entries, client):
             if not m["requires"] or stat in out or stat not in client["text"]:
                 continue
             derived = client_stats.derive(stat, client["stats"].get(stat), client["text"].get(stat))
-            words = tuple(r for r in derived["requires"] if r != _SUPPORTED)
-            if derived["templates"] and len(words) == len(m["requires"]):
-                out[stat] = words
+            words = [r for r in derived["requires"] if r != _SUPPORTED]
+            paired = [[w for w in words if _same_condition(r, w)] for r in m["requires"]]
+            if derived["templates"] and all(len(p) == 1 for p in paired):
+                out[stat] = tuple(p[0] for p in paired)
     return out
+
+
+def _condition_words(text):
+    """Lowercase words of a condition with articles dropped and `against` read as `vs`."""
+    return [("vs" if w == "against" else w) for w in re.split(r"[\s_]+", text.lower()) if w and w not in ("a", "an", "the")]
+
+
+def _same_condition(id_words, game_words):
+    """A v3 id condition (`vs_immobilised_enemies`) and a description condition (`against Immobilised enemies`) say the same."""
+    return _condition_words(id_words) == _condition_words(game_words)
 
 
 def v3_rows(key, entry, wording=None):

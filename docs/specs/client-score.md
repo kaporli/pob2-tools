@@ -118,9 +118,11 @@ build with supports is not comparable between the catalogs: in the parity set `l
 
 A v3 `requires` entry is a stat id word (`vs_immobilised_enemies`), not the game's wording. By default the engine takes the words with spaces
 (`vs immobilised enemies`, `per num unique spells cast in last 8 seconds`; counted when it says `per`) as the condition strings: the caller supplies
-them as they are. Opt-in `from_client(..., supports="v3", support_wording=True)` sets `DamageReplay.support_wording`
+them as they are. Opt-in `from_client(..., supports="v3", support_wording=<hash>)` sets `DamageReplay.support_wording`
 (`hit_supports.game_requires`): the stat's client description gives the condition in the game's words (`against Immobilised enemies`, as the
-description spells it) and the v3 row carries those, so a caller's lexicon conditions match. A stat with no description text, or whose text gives
+description spells it), paired with each id condition by content (not by count or order; an unpaired or ambiguous condition keeps the id words), and the v3 row carries
+those, so a caller's lexicon conditions match. The option takes the SHA-256 of the wording map (`client_score.support_wording_hash`), refuses a different map, lists it in the pins and
+gives the score the rule id `client-score/1+support-wording` (`+defence-read` combines: `client-score/1+defence-read+support-wording`). A stat with no description text, or whose text gives
 another number of conditions than the id, keeps the id words. Of the 22 supports v3 models (the v2 catalog models 13 entries), two carry a
 `requires`: one is mapped, `support_cast_speed_+%_per_num_unique_spells_cast_in_last_8_seconds` has no description text and keeps its id words.
 The supports ceiling is unchanged (245 of 785 reachable, 22 modeled): the matching changes which rows a caller's conditions reach, not which supports are modeled.
@@ -152,7 +154,8 @@ choice that is never assumed), `--coverage rows|defence-read`. The defaults repr
 (`Stats.IsLocal`, `Stats.Category`, every `Data/StatDescriptions/**/*.csd` file that describes the stat via `scripts/client_csd_files.mjs`, the English text) and
 sorts it with an ordered rule table. Verdicts: `applied-elsewhere`, `judged` (inside the model, the row does not touch this hit), `condition` (inside the model,
 needs `HitRequest.conditions`), `outside` (a named mechanic outside one connected hit and the declared survival), `inside-open` (inside the model, not
-implemented), `unclassified`. Result and the per-stat audit are in `docs/evidence/P07/coverage-gap-cfbc04d/README.md`. The row-count
+implemented), `unclassified`. Every unit carries a `basis`: `client-field:<field>`, `wording:<matched text>` (the client's own description text; `Stats.Category` is empty for most
+stats, so most buckets are wording buckets) or `engine:<reason>`. Result and the per-stat audit are in `docs/evidence/P07/coverage-gap-cfbc04d/README.md`. The row-count
 metric is untouched; the script adds two reported numbers that do not count toward the threshold: `decided` (applied, applied elsewhere or judged) and `in-model` (applied,
 judged or condition, over the units that are not outside).
 
@@ -179,7 +182,7 @@ Reviewed limits:
 
 * Coverage counts rows, not effect. One refused major "more" stat among nine applied rows still gives 0.9 and passes the threshold, while
   its effect on the damage can be large. Read the `refused` and `unapplied` lists, not only the number.
-* A v3 support `requires` entry is a stat id word (`vs_immobilised_enemies`) unless the scorer is built with `support_wording=True`, which
+* A v3 support `requires` entry is a stat id word (`vs_immobilised_enemies`) unless the scorer is built with `support_wording=<hash>`, which
   reads the game's wording from the stat description (one of the two stats with a `requires` has none and keeps its id words).
 * The 9/10 threshold on a random pool is out of reach by construction: most stat occurrences of the passive tree and the item mods are outside a
   single hit (see Coverage gap). Read the buckets, not the ranked count.

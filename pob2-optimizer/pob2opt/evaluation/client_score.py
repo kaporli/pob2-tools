@@ -152,7 +152,8 @@ def coverage_of(hit_lists, defence_lists, reward_ignored, defence_read=False):
     unread = _unread(all_refused, all_partial)
     if defence_read:
         unread = {(src, st) for src, st in unread if not (
-            st in gear._LOCAL_ARMOUR and any((src, name) == a[:2] for name, _ in gear._LOCAL_ARMOUR[st] for a in applied))}
+            st in gear._LOCAL_ARMOUR
+            and any((src, name, kind) == a[:3] for name, kind in gear._LOCAL_ARMOUR[st] for a in applied))}
     units = len(applied) + len(unapplied) + len(unread)
     return (Fraction(len(applied), units) if units else Fraction(1), tuple(sorted(applied)), tuple(unapplied),
             tuple(all_refused), tuple(all_partial), (len(applied), len(unapplied), len(unread)))
@@ -179,11 +180,13 @@ class ClientScorer:
         if coverage not in COVERAGES:
             raise ValueError(f"unknown coverage {coverage!r}")
         self.coverage_rule = coverage
+        # The rule id names every opt-in that changes what a score means: the coverage rule and the v3 support wording.
+        self.rule = COVERAGES[coverage] + ("+support-wording" if getattr(replay, "support_wording", None) else "")
         self._drain = {(r["effect_id"], r["level"]): any(c["type_id"] == "ManaPerMinute" for c in r["components"])
                        for r in costs["levels"]}
 
     def _refused(self, reasons, **extra):
-        return Score("refused", tuple(reasons), False, threshold=self.threshold, rule=COVERAGES[self.coverage_rule], pins=self.pins, **extra)
+        return Score("refused", tuple(reasons), False, threshold=self.threshold, rule=self.rule, pins=self.pins, **extra)
 
     def _finish(self, score):
         return Score(**{**score.__dict__, "digest": content_hash(Score(**{**score.__dict__, "digest": ""}).as_dict())})
@@ -231,7 +234,7 @@ class ClientScorer:
         reasons = () if ranked else (f"coverage {float(cov):.4f} below threshold {float(self.threshold):.4f}",)
         return self._finish(Score(
             "scored", reasons, ranked, damage * rate, damage, damage * 100 / b.hit_pct if b.hit_pct else None, rate,
-            b.hit_pct, survival, cov, self.threshold, applied, unapplied, refused, partial, COVERAGES[self.coverage_rule], self.pins))
+            b.hit_pct, survival, cov, self.threshold, applied, unapplied, refused, partial, self.rule, self.pins))
 
 
 def to_candidate(identity, spend, score: Score, seed=0):
@@ -261,13 +264,20 @@ def rank(entries, seed=0):
     return ranking, excluded, report
 
 
-def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v2", coverage="rows", support_wording=False):
+def support_wording_hash(wording):
+    """SHA-256 of a `hit_supports.game_requires` map."""
+    return content_hash({k: list(v) for k, v in sorted(wording.items())})
+
+
+def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v2", coverage="rows", support_wording=None):
     """A ClientScorer from a Steam install and the reader tools, every snapshot pinned to a given SHA-256.
 
     hashes: {name: hash} for PIN_KEYS. Raises when a capture differs from its hash. supports: the support catalog of the
     damage snapshot ("v2" is typed-hit/6, "v3" typed-hit/8; the damage hash is that of the chosen snapshot). coverage: "rows" (the pinned rule) or "defence-read".
-    support_wording (supports "v3" only): v3 support rows carry the game's condition words ("against Immobilised Enemies")
-    from the stat's client description instead of the stat id words, so a caller's lexicon conditions match them."""
+    support_wording (supports "v3" only): the SHA-256 of the wording map (`support_wording_hash`). v3 support rows then carry
+    the game's condition words ("against Immobilised enemies") from the stat's client description instead of the stat id
+    words, so a caller's lexicon conditions match them. The map is rebuilt from the client and must equal the hash; the score
+    rule id gains `+support-wording` and the pins list the hash."""
     from ..catalog import (action_profiles, gear, passives, skill_conversions, skill_costs, skill_timing, typed_v3)
     missing = [k for k in PIN_KEYS if k not in hashes]
     if missing:
@@ -287,13 +297,18 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v2", cove
         if supports != "v3":
             raise ValueError("support_wording needs the v3 support catalog")
         from ..catalog import client_stats, hit_supports
-        replay.support_wording = hit_supports.game_requires(inputs[6]["supports"],
-                                                            client_stats.load(client_stats.capture(install, tools)))
+        wording = hit_supports.game_requires(inputs[6]["supports"], client_stats.load(client_stats.capture(install, tools)))
+        if support_wording_hash(wording) != support_wording:
+            raise ValueError("stale support wording: " + support_wording_hash(wording))
+        replay.support_wording = wording
     armour = armour_bases.load(armour_bases.capture(install, tools), hashes["armour"])
     snap = monster_stats.capture(install, tools)
     if content_hash(snap) != hashes["monsters"]:
         raise ValueError("stale monster stats snapshot: " + content_hash(snap))
-    return ClientScorer(replay, costs, armour, {k: hashes[k] for k in PIN_KEYS}, threshold,
+    pins = {k: hashes[k] for k in PIN_KEYS}
+    if support_wording:
+        pins["support_wording"] = support_wording
+    return ClientScorer(replay, costs, armour, pins, threshold,
                         monster_stats.load(snap, hashes["monsters"]),
                         {"costs": costs, "profiles": inputs[4], "damage": inputs[6], "passives": pas, "gear": gears},
                         coverage)

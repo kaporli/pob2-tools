@@ -200,6 +200,10 @@ def test_defence_read_coverage_does_not_count_a_local_armour_stat_the_defences_a
     opt_in = cs.coverage_of(hit, defence, [], defence_read=True)
     assert pinned[0] == F(1, 2) and pinned[5] == (1, 0, 1)  # the pinned rule counts the stat unread
     assert opt_in[0] == 1 and opt_in[5] == (1, 0, 0)
+    # an applied row of the same name but another kind is not this stat's row
+    inc = cs.coverage_of(([], [], [(src, stat, "item-local stat")], []), ([(src, "Armour", "INC", 50)], [], [], []), [],
+                         defence_read=True)
+    assert inc[5] == (1, 0, 1)
     # a refused local stat no consumer applied stays unread
     other = cs.coverage_of(([], [], [(src, stat, "item-local stat")], []), ([], [], [], []), [], defence_read=True)
     assert other[5] == (0, 0, 1)
@@ -212,6 +216,17 @@ def test_coverage_rule_is_named_and_validated():
         cs.ClientScorer(engine, costs, None, {"damage": "t"}, cs.THRESHOLD, coverage="effect")
     got = cs.ClientScorer(engine, costs, None, {"damage": "t"}, cs.THRESHOLD, coverage="defence-read").score(build(), profile())
     assert got.rule == "client-score/1+defence-read" and scorer().score(build(), profile()).rule == cs.RULE
+
+
+def test_support_wording_has_its_own_rule_id_and_combines_with_defence_read():
+    engine, costs = attack_engine()
+    engine.support_wording = {"stat": ("against X",)}
+    for coverage, want in (("rows", "client-score/1+support-wording"),
+                           ("defence-read", "client-score/1+defence-read+support-wording")):
+        got = cs.ClientScorer(engine, costs, None, {"damage": "t"}, cs.THRESHOLD, coverage=coverage).score(build(), profile())
+        assert got.rule == want
+    assert cs.support_wording_hash({"a": ("x",)}) == cs.support_wording_hash({"a": ["x"]})
+    assert cs.support_wording_hash({"a": ("x",)}) != cs.support_wording_hash({"a": ("y",)})
 
 
 def test_a_build_below_the_threshold_is_refused_from_ranking_not_scored_low():
