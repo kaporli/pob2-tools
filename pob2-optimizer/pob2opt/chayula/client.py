@@ -267,7 +267,7 @@ def capture(root):
         adapter.close()
 
 
-def read_tables(root, tools, *, mechanics=False, timing=False):
+def read_tables(root, tools, *, mechanics=False, timing=False, profiles=False):
     build = installation(root)
     node = tools / "node_modules/node-win-x64/bin/node.exe"
     versions = {"node-win-x64": "22.16.0", "ooz-wasm": "2.0.0",
@@ -277,7 +277,9 @@ def read_tables(root, tools, *, mechanics=False, timing=False):
         if not meta.is_file() or json.loads(meta.read_bytes())["version"].removeprefix("v") != version:
             raise ValueError(f"expected {package}@{version} in tools directory")
     cmd = [node, READER, root, tools]
-    if timing:
+    if profiles:
+        cmd.append("--profiles")
+    elif timing:
         cmd.append("--timing")
     elif mechanics:
         cmd.append("--mechanics")

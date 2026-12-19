@@ -1,0 +1,171 @@
+"""Join pinned catalog inputs for an explicit base cast or attack scenario."""
+from dataclasses import dataclass, replace
+from itertools import islice
+from types import MappingProxyType
+
+from ..domain.identity import content_hash
+from .catalog_replay import Binding, Replay, _index, _isint
+from .encounter import Action, simulate
+from .events import DEFAULT_MAX_EVENTS, EventLimitExceeded
+from .periodic import UnsupportedEffect
+from .timing import resolve
+
+RULE = "base-timed-mana/1"
+
+
+@dataclass(frozen=True)
+class TimedRequest:
+    action: Action
+    level: int
+    kind: str
+    weapon_us: int = 0
+    speed_pct: int = 100
+    recovery_pct: int = 100
+    drain_during_action: bool = False
+
+
+@dataclass(frozen=True)
+class TimedBinding(Binding):
+    duration_us: int = 0
+    cooldown_us: int = 0
+    stored_uses: int = 1
+
+
+@dataclass(frozen=True)
+class TimedReport(Replay):
+    timing_hash: str | None = None
+    profile_hash: str | None = None
+
+
+def _timing_index(costs, cost_hash, timing, expected_hash):
+    if (not isinstance(timing, dict) or timing.get("schema") != "catalog.skill_timing/1"
+            or content_hash(timing) != expected_hash):
+        raise ValueError("invalid or stale timing snapshot")
+    if (timing.get("cost_snapshot_sha256") != cost_hash
+            or not isinstance(costs.get("sources"), dict) or not costs["sources"]
+            or timing.get("sources") != costs["sources"]):
+        raise ValueError("cost and timing sources differ")
+    levels = timing.get("levels")
+    if not isinstance(levels, list) or content_hash(levels) != timing.get("levels_sha256"):
+        raise ValueError("invalid timing level digest")
+    expected = {(r["effect_id"], r["level"]): (r["effect_row"], r["level_row"])
+                for r in costs["levels"]}
+    index = {}
+    for row in levels:
+        if (not isinstance(row, dict) or not isinstance(row.get("effect_id"), str)
+                or not _isint(row.get("level"), 1) or not _isint(row.get("effect_row"), 0)
+                or not _isint(row.get("level_row"), 0)):
+            raise ValueError("invalid timing identity")
+        key = row["effect_id"], row["level"]
+        if key in index or expected.get(key) != (row["effect_row"], row["level_row"]):
+            raise ValueError("duplicate or misaligned timing row")
+        index[key] = MappingProxyType(dict(row))
+    if len(index) != len(expected):
+        raise ValueError("incomplete timing snapshot")
+    return MappingProxyType(index)
+
+
+def _profiles(costs, snapshot, expected_hash):
+    if (not isinstance(snapshot, dict) or snapshot.get("schema") != "catalog.action_profiles/1"
+            or content_hash(snapshot) != expected_hash):
+        raise ValueError("invalid or stale action profiles")
+    sources = snapshot.get("sources")
+    if not isinstance(sources, dict):
+        raise ValueError("missing action sources")
+    for key, value in costs["sources"].items():
+        if key in ("files", "bundles"):
+            other = sources.get(key)
+            if (not isinstance(other, dict) or not isinstance(value, dict)
+                    or any(other.get(k) != v for k, v in value.items())):
+                raise ValueError("action inputs differ")
+        elif value != sources.get(key):
+            raise ValueError("action source mismatch")
+    expected = {r["effect_id"]: r["effect_row"] for r in costs["links"] if not r["support"]}
+    profiles = snapshot.get("profiles")
+    if not isinstance(profiles, list):
+        raise ValueError("missing action profiles")
+    index = {}
+    for row in profiles:
+        if not isinstance(row, dict):
+            raise ValueError("invalid action profile")
+        eid = row.get("effect_id")
+        tags = row.get("tags")
+        if (not isinstance(eid, str) or eid in index or not _isint(row.get("effect_row"), 0)
+                or expected.get(eid) != row["effect_row"] or not _isint(row.get("active_row"), 0)
+                or not isinstance(row.get("active_id"), str) or not row["active_id"]
+                or type(row.get("gem")) is not bool or type(row.get("manual")) is not bool
+                or not isinstance(tags, list) or not all(isinstance(t, str) and t for t in tags)):
+            raise ValueError("invalid or duplicate active skill")
+        index[eid] = (row["gem"] and row["manual"], frozenset(tags))
+    if len(index) != len(expected):
+        raise ValueError("incomplete action profiles")
+    return MappingProxyType(index)
+
+
+_SPECIAL = {"Triggered", "InbuiltTrigger", "Instant", "NoAttackOrCastTime", "DynamicCooldown",
+            "FixedCastTime", "HasReservation", "ConsumesCharges", "NonWeaponAttack",
+            "TriggersOtherSkill", "TotemCastsAlone"}
+
+
+class TimedReplay:
+    def __init__(self, costs, cost_hash, timing, timing_hash, profiles, profile_hash):
+        self._costs = _index(costs, cost_hash, allow_rate=True)
+        self._timing = _timing_index(costs, cost_hash, timing, timing_hash)
+        self._cost_hash = cost_hash
+        self._timing_hash = timing_hash
+        self._profiles = _profiles(costs, profiles, profile_hash)
+        self._profile_hash = profile_hash
+
+    def _bind(self, request):
+        if not isinstance(request, TimedRequest) or not isinstance(request.action, Action):
+            raise ValueError("expected TimedRequest with Action")
+        a = request.action
+        if not _isint(request.level, 1) or not isinstance(a.skill, str):
+            raise ValueError("invalid effect or level")
+        for value in (a.duration_us, a.cooldown_us, a.cost, a.mana_per_minute):
+            if type(value) is not int or value != 0:
+                raise ValueError("manual timing and cost overrides are excluded")
+        if type(a.stored_uses) is not int or a.stored_uses != 1:
+            raise ValueError("manual stored uses are excluded")
+        key = a.skill, request.level
+        cost = self._costs.get(key, "missing skill level")
+        if isinstance(cost, str):
+            raise ValueError(cost)
+        manual, tags = self._profiles[a.skill]
+        if not manual or tags & _SPECIAL:
+            raise ValueError("requires a manual gem without special timing or activation rules")
+        if tags & {"Spell", "Attack"} != ({"Attack"} if request.kind == "attack" else {"Spell"}):
+            raise ValueError("action kind does not match the client tags")
+        if "Channel" in tags and cost.rate_per_minute is None:
+            raise ValueError("channel duration is unresolved")
+        if request.drain_during_action is not (cost.rate_per_minute is not None):
+            raise ValueError("rate components require an explicit action-length drain")
+        duration, cooldown, uses = resolve(self._timing[key], request.kind, request.weapon_us,
+                                           request.speed_pct, request.recovery_pct)
+        bound = replace(a, duration_us=duration, cooldown_us=cooldown, stored_uses=uses,
+                        cost=cost.amount, mana_per_minute=cost.rate_per_minute or 0)
+        return bound, TimedBinding(a.skill, request.level, cost.level_row, cost.amount,
+                                   cost.rate_per_minute, duration, cooldown, uses)
+
+    def run(self, actor, targets, requests, limit_us, *, max_events=DEFAULT_MAX_EVENTS):
+        if not _isint(max_events, 1):
+            raise ValueError("invalid event budget")
+        actions, bindings, profiles = [], [], {}
+        try:
+            for i, req in enumerate(islice(requests, max_events + 1)):
+                if i == max_events:
+                    raise EventLimitExceeded("request count exceeds event budget")
+                action, binding = self._bind(req)
+                profile = (req.level, req.kind, action.cooldown_us, action.stored_uses)
+                if profiles.setdefault(action.skill, profile) != profile:
+                    raise ValueError("inconsistent skill profile")
+                actions.append(action)
+                bindings.append(binding)
+        except ValueError as exc:
+            return TimedReport("unsupported", (str(exc),), None, (), rule=RULE)
+        try:
+            result = simulate(actor, targets, actions, limit_us, max_events=max_events)
+        except UnsupportedEffect as exc:
+            return TimedReport("unsupported", (str(exc),), None, (), rule=RULE)
+        return TimedReport("modeled", (), result, tuple(bindings), self._cost_hash,
+                           RULE, self._timing_hash, self._profile_hash)

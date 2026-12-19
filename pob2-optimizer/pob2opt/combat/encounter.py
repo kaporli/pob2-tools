@@ -6,9 +6,11 @@ mechanism infers rules from a skill name. Timed states have exclusive ends.
 """
 from __future__ import annotations
 
+from collections import deque
 from dataclasses import dataclass, replace
 
-from .events import DEFAULT_MAX_EVENTS, DECIDE, IMPACT, EventLimitExceeded, EventLoop, US_PER_S
+from .events import DEFAULT_MAX_EVENTS, DECIDE, IMPACT, EventLimitExceeded, EventLoop
+from .payment import Balance
 from .periodic import PeriodicEffects
 
 Pairs = tuple[tuple[str, int], ...]
@@ -27,6 +29,8 @@ class Actor:
     mana_reserved: int = 0
     mana_regen_per_s: int = 0
     mana_remainder: int = 0  # millionths of a mana point
+    mana_subunit: int = 0  # sixtieths of a millionth
+    recharges: tuple[tuple[str, tuple[int, ...]], ...] = ()
 
 
 @dataclass(frozen=True)
@@ -54,6 +58,8 @@ class Action:
     impact_bonus: int = 0
     effect_id: str = ""
     effect_mode: str = "stack"
+    stored_uses: int = 1
+    mana_per_minute: int = 0
 
 
 @dataclass(frozen=True)
@@ -77,6 +83,7 @@ class Result:
     raw: int
     effective: int
     scored: int
+    drained_units: int = 0
 
 
 class _Done(Exception):
@@ -119,22 +126,26 @@ def simulate(actor, targets, actions, limit_us, *, max_events=DEFAULT_MAX_EVENTS
     _int(max_events, "max_events", 1)
     if not isinstance(actor, Actor):
         raise ValueError("actor must be an Actor")
-    _int(actor.mana, "mana")
-    _int(actor.mana_reserved, "mana_reserved")
-    _int(actor.mana_regen_per_s, "mana_regen_per_s")
-    _int(actor.mana_remainder, "mana_remainder")
-    if actor.mana_remainder >= US_PER_S:
-        raise ValueError("invalid fractional mana")
-    if actor.mana_max is None and (actor.mana_reserved or actor.mana_regen_per_s or actor.mana_remainder):
-        raise ValueError("mana_max required for recovery or reservation")
-    maximum = actor.mana if actor.mana_max is None else _int(actor.mana_max, "mana_max")
-    cap = (maximum - actor.mana_reserved) * US_PER_S
-    balance = actor.mana * US_PER_S + actor.mana_remainder
-    if balance > cap:
-        raise ValueError("starting mana exceeds unreserved pool")
+    balance = Balance(actor)
     _int(actor.ready_us, "ready_us")
     _int(actor.weapon_set, "weapon_set", 1)
     cooldowns = _pairs(actor.cooldowns, "cooldown")
+    pending = {}
+    if not isinstance(actor.recharges, tuple):
+        raise ValueError("invalid recharge schedule")
+    for entry in actor.recharges:
+        if not isinstance(entry, tuple) or len(entry) != 2:
+            raise ValueError("invalid recharge entry")
+        name, times = entry
+        _str(name, "skill")
+        if name in cooldowns or name in pending or not isinstance(times, tuple) or not times:
+            raise ValueError("inconsistent recharge schedule")
+        for t in times:
+            _int(t, "recharge time", 1)
+        if any(a >= b for a, b in zip(times, times[1:])):
+            raise ValueError("recharge times must increase")
+        pending[name] = deque(times)
+    profiles = {}
     buffs = _pairs(actor.buffs, "buff")
     summons = _pairs(actor.summons, "summon")
     hp, debuffs = {}, {}
@@ -169,19 +180,23 @@ def simulate(actor, targets, actions, limit_us, *, max_events=DEFAULT_MAX_EVENTS
         _int(a.duration_us, "duration_us", 1)
         _int(a.interval_us, "interval_us", 1 if a.ticks > 0 else 0)
 
+        _int(a.mana_per_minute, "mana_per_minute")
+        _int(a.stored_uses, "stored_uses", 1)
+        profile = (a.stored_uses, a.cooldown_us if a.stored_uses > 1 else None)
+        if profiles.setdefault(a.skill, profile) != profile:
+            raise ValueError("inconsistent recharge profile")
+        if a.stored_uses > 1:
+            if not a.cooldown_us or a.skill in cooldowns:
+                raise ValueError("stored uses require a positive serial cooldown")
+            if len(pending.setdefault(a.skill, deque())) > a.stored_uses:
+                raise ValueError("too many pending recharges")
+        elif a.skill in pending:
+            raise ValueError("single-use skill with pending recharges")
         effects.validate(a)
         if a.at_us < limit_us:
             loop.schedule(a.at_us, DECIDE, "decide", a)
 
     ready = actor.ready_us
-    last_us = 0
-
-    def recover(now):
-        # Linear recovery. Intermediate decisions never discard fractional points.
-        nonlocal balance, last_us
-        balance = min(cap, balance + (now - last_us) * actor.mana_regen_per_s)
-        last_us = now
-
     trace = []
     raw = effective = scored = 0
     living = len(hp)
@@ -204,21 +219,24 @@ def simulate(actor, targets, actions, limit_us, *, max_events=DEFAULT_MAX_EVENTS
         return hp[target] > 0
 
     def handle(event):
-        nonlocal balance, ready
+        nonlocal ready
         now, p = loop.now_us, event.payload
         if event.kind == "decide":
-            recover(now)
             a = p
+            queue = pending.get(a.skill)
+            while queue and queue[0] <= now:
+                queue.popleft()
             ok = (hp[a.target] > 0 and now >= ready
                   and now >= cooldowns.get(a.skill, 0)
-                  and balance >= a.cost * US_PER_S
+                  and (queue is None or len(queue) < a.stored_uses)
                   and (not a.required_buff or buffs.get(a.required_buff, 0) > now))
-            if not ok:
+            if not ok or not balance.try_start(now, a.cost, a.mana_per_minute, a.duration_us):
                 trace.append(Record(now, "skip", a.skill, a.target))
                 return
-            balance -= a.cost * US_PER_S
             ready = now + a.duration_us
-            if a.cooldown_us:
+            if queue is not None:
+                queue.append((queue[-1] if queue else now) + a.cooldown_us)
+            elif a.cooldown_us:
                 cooldowns[a.skill] = now + a.cooldown_us
             trace.append(Record(now, "cast", a.skill, a.target, mana_spent=a.cost))
             loop.schedule(now + a.duration_us + a.delay_us, IMPACT, "impact", a)
@@ -235,12 +253,19 @@ def simulate(actor, targets, actions, limit_us, *, max_events=DEFAULT_MAX_EVENTS
         loop.run(handle)
     except _Done:
         end = loop.now_us
-    recover(end)
-    whole, remainder = divmod(balance, US_PER_S)
+    balance.advance(end)
+    whole, remainder, subunit = balance.parts()
+    maximum = actor.mana_max
+    if maximum is None and (subunit or remainder):
+        maximum = actor.mana
+    recharges = tuple((name, tuple(t for t in q if t > end))
+                      for name, q in pending.items() if q and q[-1] > end)
     return Result(
         trace=tuple(trace),
         actor=replace(actor, mana=whole, mana_remainder=remainder, ready_us=ready,
+                      mana_subunit=subunit, recharges=recharges, mana_max=maximum,
                       cooldowns=_live(cooldowns, end), buffs=_live(buffs, end),
                       summons=_live(summons, end)),
         targets=tuple(Target(name, health, _live(debuffs[name], end)) for name, health in hp.items()),
-        end_us=end, raw=raw, effective=effective, scored=scored)
+        end_us=end, raw=raw, effective=effective, scored=scored,
+        drained_units=balance.drained_units)
