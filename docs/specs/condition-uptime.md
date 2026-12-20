@@ -31,8 +31,9 @@ The classification of each stat (type, trigger) is engine vocabulary read off th
 
 ## What is declared (`combat.uptime.Scenario`), each labelled "declared" in the report
 
-* `duration_s`: the base charge duration. The client states none (searched: Character.ot and its parent, GameConstants, the BuffTemplates
-  rows of the three charge buffs, the stat descriptions, ClientStrings). A scenario without it is refused.
+* `duration_s`: the base charge duration, optional. The client states 15 seconds (KeywordPopups `Charges`, #318; not in Character.ot,
+  GameConstants, the BuffTemplates rows or the stat descriptions). Omitted, a `catalog.charge_sources/2` snapshot's value is used (labelled
+  "base (client)"); a value given here overrides it ("base (declared)"). A `/1` snapshot has none, so the scenario must declare it.
 * `kill_rate` (kills per second): not in the build. Without it kill generators give nothing.
 * `events`: other event rates (`hit_taken`, `block`, `stun`, `consume_<type>`).
 * `sources`: generators the build holds that are not read from nodes or items (a support, a skill, a unique effect):

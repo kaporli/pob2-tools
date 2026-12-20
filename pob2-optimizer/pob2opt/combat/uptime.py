@@ -38,14 +38,14 @@ SCHEMA = "combat.uptime/1"
 class Scenario:
     """The inputs the build's own data does not give. Each is declared and labelled as declared in the report.
 
-    duration_s: the base charge duration in seconds (the client states none). kill_rate: kills per second.
+    duration_s: the base charge duration in seconds; None reads the client's (15 s, a `catalog.charge_sources/2` snapshot). kill_rate: kills per second.
     events: declared events per second by name ("hit_taken", "block", "stun", "consume_power", ...).
     sources: extra generators ((charge type, trigger, chance percent, label), ...), e.g. from a support or a skill.
     declared: {condition wording: (uptime 0..1, label)}, replacing the computed uptime of that condition.
     charges: {charge type: count}, a fixed count replacing the generated one. hits_per_use: hits a use lands.
     enemy_hits: use the enemy profile's hit rate as the rate of "hit_taken" events and for the full life uptime."""
 
-    duration_s: float
+    duration_s: float = None
     kill_rate: float = 0.0
     events: dict = field(default_factory=dict)
     sources: tuple = ()
@@ -56,7 +56,8 @@ class Scenario:
     enemy_hits: bool = True
 
     def __post_init__(self):
-        if isinstance(self.duration_s, bool) or not isinstance(self.duration_s, (int, float)) or not self.duration_s > 0:
+        if self.duration_s is not None and (isinstance(self.duration_s, bool) or not isinstance(self.duration_s, (int, float))
+                                            or not self.duration_s > 0):
             raise ValueError("duration_s must be a positive number of seconds")
         if self.expiry not in EXPIRY:
             raise ValueError(f"expiry must be one of {EXPIRY}")
@@ -244,6 +245,16 @@ def trigger_rates(score_rate, hit_pct, crit_pct, melee, scenario, enemy_hit_rate
     return rates
 
 
+def base_duration(snapshot, scenario):
+    """(seconds, label): the scenario's declared duration, else the client's (a `/2` charge sources snapshot)."""
+    if scenario.duration_s is not None:
+        return scenario.duration_s, "base (declared)"
+    client = snapshot.get("base_duration")
+    if not client:
+        raise ValueError("duration_s is not declared and the charge sources snapshot has no client base duration")
+    return client["seconds"], "base (client)"
+
+
 def charge_state(charge, stats, snapshot, rates, scenario):
     """The `ChargeState` of one type from the build's raw stats [(source, stat id, value)] and the trigger rates."""
     gens, more, lmiss = [], 0, 0.0
@@ -268,7 +279,8 @@ def charge_state(charge, stats, snapshot, rates, scenario):
             lmiss += log_miss(r, chance / 100)
     maximum = sum(v for _, v in maximum_parts)
     inc = sum(v for _, v in duration_inc)
-    duration = scenario.duration_s * (100 + inc) / 100
+    base, base_label = base_duration(snapshot, scenario)
+    duration = base * (100 + inc) / 100
     events = sum(g[4] for g in gens)
     per_gain = 1 + more / 100
     if charge in scenario.charges:
@@ -282,7 +294,7 @@ def charge_state(charge, stats, snapshot, rates, scenario):
         basis = "sources" if events > 0 else "no source"
     return ChargeState(charge, maximum, duration, gens, more, events * per_gain, dist, basis,
                        [list(p) for p in maximum_parts],
-                       [["base (declared)", scenario.duration_s]] + [list(p) for p in duration_inc], lmiss)
+                       [[base_label, base]] + [list(p) for p in duration_inc], lmiss)
 
 
 @dataclass

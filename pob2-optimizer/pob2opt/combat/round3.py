@@ -20,6 +20,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from fractions import Fraction
 
+from ..catalog import client_values, client_values_pinned
 from . import conversion, modifiers
 from .mitigation import Enemy
 
@@ -39,6 +40,7 @@ NEEDS_STATE = "enemy state required"
 WITHERED_FIRE = "not modeled: fire_damage_taken_+%_from_hits per Withered stack (engine model choice: chaos only)"
 SUNDERED = "SunderedArmourEffect"  # `{0}% increased effect of Fully Broken Armour`
 FULLY_BROKEN = "Fully Broken Armour"
+WITHERED_CLIENT_PER_STACK = client_values.load(client_values_pinned.SNAPSHOT, client_values_pinned.DIGEST)["values"]["withered"]["per_stack_pct"]
 EXPOSURE, INTIMIDATED, WITHERED, MARKED = "Exposure", "Intimidated", "Withered", "Marked"
 # Effect stats of the enemy states: row name -> the state they scale. `{0}% increased Exposure Effect`, `{0}% increased effect of
 # Intimidate`, `{0}% increased Withered Magnitude`.
@@ -244,7 +246,7 @@ def check_states(states):
     """{state name: magnitude} of the enemy states a request names. Forms:
     "Fully Broken Armour" (its base effect is the client's); ("Exposure", ((type, points), ...)) with types fire, cold, lightning:
     resistance points taken off; ("Intimidated", percent): increased damage taken; ("Withered", stacks, percent per stack): increased
-    chaos damage taken per stack; ("Marked", percent) or ("Marked", effect id): increased damage taken of a marked enemy, the percent
+    chaos damage taken per stack (("Withered", stacks) takes the client's per stack, 5: KeywordPopups `Withered`); ("Marked", percent) or ("Marked", effect id): increased damage taken of a marked enemy, the percent
     the caller's or read from the named mark skill's client stats (`catalog.mark_effects`, with the count of nearby enemies in `counts`),
     added to Intimidated's. The caller gives the three magnitudes: the client holds them on the skill that applies the state
     (for example `all_exposure_on_hit_magnitude` for exposure), not on the state."""
@@ -277,9 +279,10 @@ def check_states(states):
                 raise ValueError("Intimidated needs a percent")
             out[name] = _count(s[1], "intimidated percent")
         else:
-            if len(s) != 3:
-                raise ValueError("Withered needs (stacks, percent per stack)")
-            out[name] = (_count(s[1], "withered stacks"), _count(s[2], "withered percent per stack"))
+            if len(s) not in (2, 3):
+                raise ValueError("Withered needs (stacks) or (stacks, percent per stack)")
+            per = WITHERED_CLIENT_PER_STACK if len(s) == 2 else _count(s[2], "withered percent per stack")
+            out[name] = (_count(s[1], "withered stacks"), per)
     return out
 
 

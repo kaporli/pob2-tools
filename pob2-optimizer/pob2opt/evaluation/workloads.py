@@ -18,7 +18,7 @@ from dataclasses import dataclass, field
 from fractions import Fraction
 from pathlib import Path
 
-from ..catalog import monster_stats, monster_varieties
+from ..catalog import client_values, client_values_pinned, monster_stats, monster_varieties
 from ..combat import geometry, incoming, survival_run
 from ..combat.enemy_presets import natural
 from ..domain.identity import content_hash
@@ -96,6 +96,19 @@ class WorkloadDef:
     def hash(self):
         return content_hash(self.to_dict())
 
+    def with_rarity(self, rarity):
+        """The same workload with the client's life and damage multipliers of `rarity` (normal, magic, rare, unique) in place of
+        the declared `rarity_life_pct`; the damage multiplier scales `attack_multiplier_pct`. A new hash."""
+        life_pct, damage_pct = rarity_percents(rarity)
+        attack = self.assumptions["attack_multiplier_pct"]
+        scaled = attack["value"] * damage_pct
+        if scaled % 100:
+            raise ValueError("attack_multiplier_pct does not scale to a whole percent")
+        a = self.assumptions["rarity_life_pct"]
+        return WorkloadDef(f"{self.id}~rarity={rarity}", self.kind, self.layout,
+                           {**self.assumptions, "rarity_life_pct": {**a, "value": life_pct},
+                            "attack_multiplier_pct": {**attack, "value": scaled // 100}})
+
     def variant(self, key, value):
         """The same workload with one assumption set to one of its listed alternatives (a new hash)."""
         a = self.assumptions.get(key)
@@ -104,6 +117,22 @@ class WorkloadDef:
         return WorkloadDef(f"{self.id}~{key}={json.dumps(value, sort_keys=True, separators=(',', ':'))}", self.kind, self.layout,
                            {**self.assumptions, key: {**a, "value": value, "alternatives": [a["value"]] +
                                                       [x for x in a["alternatives"] if x != value]}})
+
+
+def rarity_percents(rarity):
+    """(life percent, damage percent) of a monster rarity, from the client's rarity mods (`catalog.client_values`).
+
+    The pinned workload set (p09-model-workloads/2) still lists 100 with 150 and 300 and the "no rarity multiplier" basis, so its
+    hashes are unchanged; `WorkloadDef.with_rarity` applies the client values instead (a set /3 would move the four hashes).
+
+    `monster_life_+%_final_from_rarity` and `monster_rarity_damage_+%_final` are `+% final` (more) stats: Magic 148 and 0,
+    Rare 700 and 0, Unique 2800 and -35. A Normal monster has no rarity mod (100, 100)."""
+    if rarity == "normal":
+        return 100, 100
+    row = client_values.load(client_values_pinned.SNAPSHOT, client_values_pinned.DIGEST)["rarity"].get(rarity)
+    if row is None:
+        raise ValueError("rarity is normal, magic, rare or unique")
+    return 100 + row["monster_life_+%_final_from_rarity"], 100 + row["monster_rarity_damage_+%_final"]
 
 
 _REQUIRED = frozenset({"monster_level", "variety", "resistance_tier", "rarity_life_pct", "attack_time_scale_pct",

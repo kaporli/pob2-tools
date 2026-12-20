@@ -5,21 +5,26 @@ What the client holds, and where:
 * "recently" is "within the last four seconds": the glossary string `TutorialPanelGlossaryContent80` of ClientStrings;
 * the generator, maximum and duration stats listed below: each id must exist in the Stats table, and its English text in
   `Data/StatDescriptions/stat_descriptions.csd` is kept in the snapshot so the rule can be read there.
-What the client does not hold: a base charge duration. Searched without a hit: Character.ot (and its parent, which is
-`nothing`), the GameConstants rows, the BuffTemplates rows of the three charge buffs, the stat descriptions and ClientStrings.
-The duration is therefore a declared input of the uptime scenario (`combat.uptime.Scenario.duration_s`).
+The base charge duration is in the `Charges` row of KeywordPopups ("Charges last for 15 seconds by default", #318). It is not in
+Character.ot, GameConstants, the BuffTemplates rows of the three charge buffs or the stat descriptions (searched). A `/2`
+snapshot (`build(..., popups=...)`, and `capture`) holds it as `base_duration`; a `/1` snapshot has none, so a scenario then
+declares it (`combat.uptime.Scenario.duration_s`, which also overrides the client value).
 
 The classification of each stat (charge type, trigger, chance or always) is engine vocabulary read off the stat text. The
 snapshot checks the id exists in the client and keeps the text. See docs/specs/condition-uptime.md.
 """
 from __future__ import annotations
 
+import hashlib
 import re
 
 from ..chayula.client import read_files
 from ..domain.identity import content_hash
 
 SCHEMA = "catalog.charge_sources/1"
+SCHEMA_DURATION = "catalog.charge_sources/2"
+SCHEMAS = (SCHEMA, SCHEMA_DURATION)
+POPUP_ID = "Charges"
 CHARACTER = "Metadata/Characters/Character.ot"
 CSD = "Data/StatDescriptions/stat_descriptions.csd"
 RECENTLY_ID = "TutorialPanelGlossaryContent80"
@@ -52,7 +57,7 @@ MORE = {f"chance_to_gain_1_more_{t}_charge_%": t for t in TYPES}
 DURATION = {"power_charge_duration_+%": ("power",), "endurance_charge_duration_+%": ("endurance",),
             "base_frenzy_charge_duration_+%": ("frenzy",), "charge_duration_+%": TYPES, "base_charge_duration_+%": TYPES}
 STATS = tuple(sorted(set(GENERATORS) | set(MORE) | set(DURATION) | set(MAXIMA.values())))
-TABLES = (("Stats", ("Id",)), ("ClientStrings", ("Id", "Text")))
+TABLES = (("Stats", ("Id",)), ("ClientStrings", ("Id", "Text")), ("KeywordPopups", ("Id", "Definition")))
 
 
 def maxima(ot_text):
@@ -87,8 +92,18 @@ def recently(strings):
     return WORDS[m.group(1)], text
 
 
-def build(ot_text, csd_text, stat_ids, strings):
-    """The snapshot body from the client texts (pure; `capture` reads them)."""
+def base_duration(popups):
+    """{"seconds", "source", "text_sha256"} from the Charges keyword popup: 'Charges last for 15 seconds by default'."""
+    text = next((r["Definition"] for r in popups if r["Id"] == POPUP_ID), None)
+    m = re.search(r"Charges last for (\d+) seconds by default", re.sub(r"\s+", " ", text or ""))
+    if not m:
+        raise ValueError("the Charges keyword popup is not as expected")
+    return {"seconds": int(m.group(1)), "source": f"KeywordPopups.{POPUP_ID}",
+            "text_sha256": hashlib.sha256(text.encode("utf-8")).hexdigest()}
+
+
+def build(ot_text, csd_text, stat_ids, strings, popups=None):
+    """The snapshot body from the client texts (pure; `capture` reads them). With `popups` it is a `/2` snapshot."""
     known = set(stat_ids)
     missing = [s for s in STATS if s not in known]
     if missing:
@@ -96,13 +111,13 @@ def build(ot_text, csd_text, stat_ids, strings):
     seconds, text = recently(strings)
     gens = {s: {"charge": c, "trigger": g, "kind": k, "wording": wording(csd_text, s),
                             "classified_by_id": not wording(csd_text, s)} for s, (c, g, k) in sorted(GENERATORS.items())}
-    return {"schema": SCHEMA, "character_maxima": maxima(ot_text), "recently_seconds": seconds, "recently_text": text,
+    return {"schema": SCHEMA if popups is None else SCHEMA_DURATION, "character_maxima": maxima(ot_text), "recently_seconds": seconds, "recently_text": text,
             "generators": gens,
             "more": {s: {"charge": t, "wording": wording(csd_text, s)} for s, t in sorted(MORE.items())},
             "duration": {s: {"charges": list(t), "wording": wording(csd_text, s)} for s, t in sorted(DURATION.items())},
             "maximum": {s: {"charge": t, "wording": wording(csd_text, s)} for t, s in MAXIMA.items()},
-            "base_duration": None,
-            "base_duration_note": "no client source found; declared in the uptime scenario"}
+            "base_duration": None if popups is None else base_duration(popups),
+            **({"base_duration_note": "no client source found; declared in the uptime scenario"} if popups is None else {})}
 
 
 def capture(install, tools):
@@ -111,13 +126,13 @@ def capture(install, tools):
         if raw["contents"].get(path) is None:
             raise ValueError(f"{path} not found in the client")
     body = build(raw["contents"][CHARACTER], raw["contents"][CSD], [r["Id"] for r in raw["tables"]["Stats"]],
-                 raw["tables"]["ClientStrings"])
+                 raw["tables"]["ClientStrings"], raw["tables"]["KeywordPopups"])
     return {**body, "sources": {"steam_build": build_id, "tools": versions, "schema_sha256": digest,
                                 "files": raw["files"], "bundles": raw["bundles"]}}
 
 
 def load(snapshot, digest):
-    if (not isinstance(snapshot, dict) or snapshot.get("schema") != SCHEMA or content_hash(snapshot) != digest
+    if (not isinstance(snapshot, dict) or snapshot.get("schema") not in SCHEMAS or content_hash(snapshot) != digest
             or not isinstance(snapshot.get("generators"), dict)):
         raise ValueError("invalid or stale charge sources snapshot")
     return snapshot
