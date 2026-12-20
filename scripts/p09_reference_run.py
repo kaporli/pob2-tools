@@ -17,9 +17,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "pob2-optimizer"), str(ROOT / "scripts")]
 
+import p09_flicker_benchmark as bench  # noqa: E402
 import p09_seed_import as imp  # noqa: E402
 from pob2opt.catalog import gear as gear_catalog, skill_geometry  # noqa: E402
 from pob2opt.combat import geometry  # noqa: E402
+from pob2opt.combat.charges import ChargeMethod  # noqa: E402
 from pob2opt.domain.identity import content_hash  # noqa: E402
 from pob2opt.evaluation import client_score as cs, workloads  # noqa: E402
 
@@ -38,6 +40,10 @@ HASHES = {
     "jewels": "23184289b9b7305c429ad3b5ed66d5eb3c7cdd02f4e8007f3eb7798a965ebbed",
     "keystones": "7501e7ae297df0cab7c58714325a978121d65f8fe40679c028ce07903d6bed72",
 }
+CHARGES_HASH = "e0faffe6fe6e30f8fe1110fac2c464bd354f27601da1e3c634ea00fa09f19c9a"  # catalog.skill_charges/1, Steam build 27491293
+# The accepted method label and count: D07 amendment 2026-10-18 (2), `pob-community-v2`, Power Charges at the build's maximum
+# (5, passive/65204; benchmarks/p09-flicker-v1/protocol.md). Applies to flicker_sustained_v1 only.
+CHARGE_METHOD, CHARGE_COUNT = "pob-community-v2", 5
 SKILL, SKILL_LEVEL = "FlickerStrikePlayer", 20
 DIAG_SKILL, DIAG_LEVEL = "MeleeQuarterstaffPlayer", 20  # diagnostic only: the build's basic attack
 CLASS, ASCENDANCY, LEVEL = "Monk", "Monk1", 93
@@ -86,7 +92,9 @@ def main(argv=None):
     ap.add_argument("--tools", type=Path, default=Path(os.environ.get("LOCALAPPDATA", "")) / "pob2-chayula-audit" / "client-v1")
     args = ap.parse_args(argv)
     install, tools = args.install, args.tools
-    scorer = cs.from_client(install, tools, HASHES, supports="v3", mana=True, passives="v3", round3=True)
+    # Mana is refused with a charge method, so the reference scorer has none; the basic-attack diagnostic keeps it.
+    scorer = cs.from_client(install, tools, {**HASHES, "charges": CHARGES_HASH}, supports="v3", passives="v3", round3=True)
+    diag_scorer = cs.from_client(install, tools, HASHES, supports="v3", mana=True, passives="v3", round3=True)
     client = imp.Client(install, tools)
 
     nodes = imp.seed_nodes()
@@ -124,22 +132,30 @@ def main(argv=None):
     data = workloads.load_data(*(_pair(MODEL / f) for f in ("monster_stats.json", "monster_varieties.json")))
     for label, skill, level, sup in (("reference_skill", SKILL, SKILL_LEVEL, tuple(supports)),
                                      ("diagnostic_basic_attack", DIAG_SKILL, DIAG_LEVEL, ())):
+        ref = label == "reference_skill"
+        scorer_ = scorer if ref else diag_scorer
         enemy0 = workloads.enemy_profile(workloads.WORKLOADS[0], data, scorer.rules)
-        build, dropped = prune(scorer, enemy0, dict(class_name=CLASS, level=LEVEL, skill=skill, skill_level=level,
+        build, dropped = prune(scorer_, enemy0, dict(class_name=CLASS, level=LEVEL, skill=skill, skill_level=level,
                                nodes=tuple(sorted(set(mapped.values()))), supports=sup, ascendancy=ASCENDANCY,
-                               choices=tuple(sorted(choices))), items)
+                               choices=tuple(sorted(choices)),
+                               **({"charges": ChargeMethod(CHARGE_METHOD, CHARGE_COUNT)} if ref else {})), items)
         geom, geom_note = skill_geometry_for(install, tools, skill, level, sup)
         results = {}
         for wl in workloads.WORKLOADS:
             enemy = workloads.enemy_profile(wl, data, scorer.rules)
-            score = scorer.score(build, enemy)
+            score = scorer_.score(build, enemy)
             row = {"score": {k: v for k, v in score.as_dict().items() if k not in ("applied", "pins")}}
             if score.status == "scored":
                 wb = workloads.BuildInputs.from_score(score, geom, "contact", scored_against=wl.hash)
                 row["workload"] = _safe(lambda: workloads.run(wl, wb, data, scorer.rules))
                 row["workload_mana_sustain"] = _safe(lambda: workloads.run(wl, wb, data, scorer.rules, mana_sustain=True))
             results[wl.id] = row
-        attempts[label] = {"skill": [skill, level], "mods_dropped_after_scorer_refusal": dropped, "supports": [list(x) for x in sup], "geometry": geom_note,
+        benchmark = None
+        if ref:
+            benchmark = _safe(lambda: bench.run(scorer_, build, workloads.enemy_profile(workloads.WORKLOADS[0], data, scorer.rules)))
+        attempts[label] = {"benchmark_flicker_sustained_v1": benchmark, "charge_method": [CHARGE_METHOD, CHARGE_COUNT] if ref else None, "scope": (
+                               "reference: flicker_sustained_v1 under the accepted method; workload rows are model-tier contact-mode "
+                               "diagnostics, NOT p09-flicker-v2 results" if ref else "diagnostic only, not a reference"), "skill": [skill, level], "mods_dropped_after_scorer_refusal": dropped, "supports": [list(x) for x in sup], "geometry": geom_note,
                            "pins": [list(x) for x in score.pins], "rule": score.rule, "results": results}
     report["build"] = {"class": CLASS, "ascendancy": ASCENDANCY, "level": LEVEL, "nodes": len(build.nodes), "items": len(items),
                        "choices": [list(c) for c in build.choices],

@@ -145,6 +145,8 @@ def _benchmark():
     f = scn["fields"]
     evaluation_path = ROOT / "docs/evidence/P07-T01/seed-evaluation.json"
     evaluation = _load(evaluation_path)
+    ev = _load(ROOT / REFERENCE_EVIDENCE)
+    bm = ev["attempts"]["reference_skill"]["benchmark_flicker_sustained_v1"]
     return {
         "scenario_id": DPS,
         "carried_from": V1_ID,
@@ -159,7 +161,12 @@ def _benchmark():
                           "allowed_preparation": f["allowed_preparation"]["value"], "target": "one non-dying enemy, targetable for the whole window"},
         "timeout_rule": "fixed window of 120 s; no kill or completion event",
         "reference": {
-            "status": "unresolved",
+            "status": "candidate_owner_approval_pending",
+            "label": "candidate reference, owner approval pending; unranked, coverage below the threshold (reference_attempt)",
+            "candidate_result": {"evidence": REFERENCE_EVIDENCE, "build_hash": ev["build"]["build_hash"], "result_hash": bm["result_hash"],
+                                 "score_digest": bm["score_digest"], "sustained_dps": bm["sustained_dps"], "burst_dps": bm["burst_dps"],
+                                 "charge_method": ev["attempts"]["reference_skill"]["charge_method"], "coverage": bm["coverage"],
+                                 "ranked": bm["ranked"]},
             "policy": "benchmarks/p09-flicker-v1/references.json reference_policy: legal and complete, one approved build and result per scenario",
             "candidate_build": {"configuration_sha256": sha256_of(ROOT / "docs/evidence/P09-T01.1/seed/export-as-imported.xml"),
                       "path": "docs/evidence/P09-T01.1/seed/export-as-imported.xml"},
@@ -190,28 +197,33 @@ REFERENCE_EVIDENCE = "docs/evidence/P09-REF/reference.json"
 
 
 def _reference_attempt():
-    """#89 item 3: the seed mapped to a Build (scripts/p09_seed_import.py) and scored (scripts/p09_reference_run.py). Read from the
+    """#89 item 3: the seed mapped to a Build (scripts/p09_seed_import.py) and scored with Flicker Strike under the accepted charge
+    method, then run through flicker_sustained_v1 (scripts/p09_flicker_benchmark.py, scripts/p09_reference_run.py). Read from the
     evidence file, so the record and the file cannot differ."""
     ev = _load(ROOT / REFERENCE_EVIDENCE)
     items = [i for i in ev["items"] if "mod_lines" in i]
     other = [i for i in ev["items"] if "mod_lines" not in i]
     diag = ev["attempts"]["diagnostic_basic_attack"]
     ref = ev["attempts"]["reference_skill"]
-    wl = {k: {"status": v["score"]["status"], "reasons": v["score"]["reasons"]} for k, v in ref["results"].items()}
+    bm = ref["benchmark_flicker_sustained_v1"]
+    wl = {k: {"coverage": v["score"]["coverage"], "ranked": v["score"]["ranked"], "pass": v["workload"]["pass"],
+              "reasons": v["workload"]["reasons"], "result_hash": content_hash(v["workload"])} for k, v in ref["results"].items()}
     dwl = {}
     for k, v in diag["results"].items():
         dwl[k] = {"coverage": v["score"]["coverage"], "ranked": v["score"]["ranked"], "pass": v["workload"]["pass"],
                   "reasons": v["workload"]["reasons"]}
     sc = next(iter(diag["results"].values()))["score"]
     return {
-        "requested": "score the seed build through pob2opt.evaluation.client_score and run it on each of the four workloads, as a "
-                     "candidate model-tier reference (G3M, model_estimate, owner approval pending)",
-        "status": "refused_no_reference",
+        "requested": "score the seed build through pob2opt.evaluation.client_score with Flicker Strike under the accepted charge method and "
+                     "run flicker_sustained_v1 (candidate model-tier reference, G3M, model_estimate)",
+        "status": "candidate_reference_coverage_below_threshold",
         "recorded_as_reference": None,
-        "label": "candidate reference, owner approval pending: none exists, the main skill is refused by the engine",
+        "label": "candidate reference, owner approval pending (unranked: coverage " + str(bm["coverage"])[:6] + " is below the threshold "
+                 + str(next(iter(ref["results"].values()))["score"]["threshold"]) + ")",
         "evidence": {"path": REFERENCE_EVIDENCE, "sha256_lf": sha256_lf(ROOT / REFERENCE_EVIDENCE)},
-        "tools": ["scripts/p09_seed_import.py", "scripts/p09_reference_run.py"],
+        "tools": ["scripts/p09_seed_import.py", "scripts/p09_reference_run.py", "scripts/p09_flicker_benchmark.py"],
         "seed_facts": _seed_facts(),
+        "build_hash": ev["build"]["build_hash"],
         "mapping": {
             "passives": {"seed": ev["passives"]["seed"], "mapped": ev["passives"]["mapped"],
                          "same_id": ev["passives"]["same_id_same_node"], "same_id_same_name_values_differ":
@@ -221,22 +233,26 @@ def _reference_attempt():
             "supports": {"seed": ev["gems"]["supports_seed"], "in_catalog": ev["gems"]["supports_mapped"]},
             "worn_item_mod_lines": {"lines": sum(i["mod_lines"] for i in items), "mapped": sum(i["mapped"] for i in items)},
             "not_scored_items": [i["item"] for i in other],
-            "scorer_dropped_mods": diag["mods_dropped_after_scorer_refusal"],
+            "scorer_dropped_mods": ref["mods_dropped_after_scorer_refusal"],
             "stated": "every unmapped node, gem and line is listed with its reason in the evidence file",
         },
-        "main_skill_attempt": {"skill": ref["skill"], "per_workload": wl,
-                               "why": "the timed replay refuses a skill with the ConsumesCharges tag (special activation rules); "
-                                      "the charge method of pob-community-v2 is not extended to the model workloads (scope_rule)"},
+        "main_skill": {"skill": ref["skill"], "charge_method": ref["charge_method"], "rule": ref["rule"], "score_digest": bm["score_digest"],
+                       "coverage": bm["coverage"], "ranked": bm["ranked"], "reasons": bm["reasons"]},
+        "benchmark_flicker_sustained_v1": {k: bm[k] for k in ("status", "sustained_dps", "burst_dps", "sustained_damage", "burst_damage",
+                                                              "uses_in_sustained", "uses_in_burst", "use_period_us", "result_hash",
+                                                              "model", "score_digest")},
+        "model_tier_workload_diagnostics": {
+            "label": "model-tier diagnostics under the charge assumption, contact mode; NOT p09-flicker-v2 results (the method is "
+                     "limited to flicker_sustained_v1)", "per_workload": wl},
         "diagnostic_not_a_reference": {
             "what": "the same build with its basic attack (" + diag["skill"][0] + "), no supports, scored on each workload",
             "coverage": sc["coverage"], "threshold": sc["threshold"], "ranked": sc["ranked"],
             "survival": {k: sc["survival"][k] for k in ("life", "energy_shield", "armour", "ehp")},
             "per_workload": dwl,
             "reading": "Chaos Inoculation leaves life 1, so the life floor and the energy shield pool decide the run; the workloads "
-                       "have no energy shield threshold (gap-p09-t011-survival-threshold). Not a reference: wrong skill, "
-                       "coverage below the threshold."},
+                       "have no energy shield threshold (gap-p09-t011-survival-threshold). Wrong skill, coverage below the threshold."},
         "gap_id": "gap-p09-t011-reference-result",
-        "gap_stays_open_for": "the whole reference: no scored main skill exists, and approval comes after one",
+        "gap_stays_open_for": "owner approval of the candidate, and the coverage shortfall (unranked); a ranked result needs more of the seed mapped",
     }
 
 
@@ -432,7 +448,7 @@ def verify(path=SUITE):
     need(b["windows_s"] == {"sustained": f["window_s"]["value"], "burst": f["burst_window_s"]["value"]}, "benchmark windows")
     need(b["windows_s"] == {"sustained": [0.0, 120.0], "burst": [0.0, 5.0]}, "windows are [0,120) and [0,5)")
     need(b["method"]["primary"] == "pob-community-v2", "benchmark method")
-    need(b["reference"]["status"] == "unresolved" and b["gameplay_validated"] is False, "benchmark reference")
+    need(b["reference"]["status"] == "candidate_owner_approval_pending" and b["gameplay_validated"] is False, "benchmark reference")
     need(sha256_of(ROOT / b["reference"]["diagnostic_result"]["file"]["path"]) == b["reference"]["diagnostic_result"]["file"]["sha256"],
          "diagnostic result file changed")
     need(sha256_of(ROOT / b["reference"]["candidate_build"]["path"]) == b["reference"]["candidate_build"]["configuration_sha256"],
@@ -442,7 +458,7 @@ def verify(path=SUITE):
         for k in g["assumption_keys"]:
             need(k in keys, f"{g['gap_id']}: unknown assumption key {k}")
     ra = suite["reference_attempt"]
-    need(ra["status"] == "refused_no_reference" and ra["recorded_as_reference"] is None, "reference attempt")
+    need(ra["status"] == "candidate_reference_coverage_below_threshold" and ra["recorded_as_reference"] is None, "reference attempt")
     need(ra["seed_facts"] == _seed_facts(), "seed facts differ from the seed files")
     need(ra == _reference_attempt(), "reference attempt differs from " + REFERENCE_EVIDENCE)
     need(suite["invalidates"]["files"] == _invalidated(), "the dependent evaluation list is stale")

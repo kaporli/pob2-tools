@@ -54,13 +54,18 @@ trials applies at tier G3M.
 
 ## References
 
-* Benchmark `flicker_sustained_v1`: reference status `unresolved`. Candidate build: the seed configuration by SHA-256. Diagnostic result:
-  `docs/evidence/P07-T01/seed-evaluation.json` by SHA-256 and `evaluation_id`; it is blocked and not eligible, so it is not a reference result
-  (`gap-p09-t011-reference-result` stays open).
-* Seed as a model-tier reference: attempted and refused. The seed was not scored through `client_score` and nothing is recorded as a
-  candidate reference. `suite.json` `reference_attempt` gives the seed facts (read from its files) and the refusal: `client_score.Build` needs client
-  mod ids and graph ids, the seed has PoB item text and PoB passive ids, and no mapping exists that does not add a PoB data dependency to engine code;
-  the seed also runs Chaos Inoculation while the thresholds are a life floor. `gap-p09-t011-reference-result` stays open for the whole reference, not only approval.
+* Benchmark `flicker_sustained_v1`: reference status `candidate_owner_approval_pending`. The seed was imported (`scripts/p09_seed_import.py`),
+  scored with Flicker Strike and its mapped supports through `client_score` under `ChargeMethod("pob-community-v2", 5)` (the
+  charge count of the protocol: the build maximum), and run through the 120 s sustained and first-5 s burst windows
+  (`scripts/p09_flicker_benchmark.py`, the engine's timed replay, benchmark enemy of v1). Build hash `3ec1932b...c463`, result hash
+  `e0b282ae...b8ea`, sustained 14003 DPS, burst 14003 DPS (one use lands inside 5 s). Evidence: `docs/evidence/P09-REF/reference.json`.
+  The score is **unranked**: coverage 71/118 (0.6017) is below the 0.9 threshold, so this is a candidate, not an approved reference.
+  The model is Flicker Strike alone, back to back; Whirling Assault, Charged Staff and its buff are not modelled (not the D07 rotation);
+  mana is unlimited (the engine refuses the mana report with a charge method); uses land at action end. Diagnostic file of v1:
+  `docs/evidence/P07-T01/seed-evaluation.json` stays blocked and not eligible.
+* Model-tier diagnostics: the same build in contact mode on the four workloads, labelled not `p09-flicker-v2` results (`suite.json`
+  `reference_attempt.model_tier_workload_diagnostics`). The seed runs Chaos Inoculation (life 1), so both clear workloads fail.
+  `gap-p09-t011-reference-result` stays open: owner approval and the coverage shortfall.
 * Workloads: each carries the build hash and result hash of an invented software fixture (`tests/workload_fixtures.py`) and the hash of
   `docs/evidence/P09-MODEL/strong-results.json`. They show that the protocol runs end to end. They are not a reference build under
   `docs/specs/scenarios.md`: a reference needs the seed (or another approved build) scored on each workload.

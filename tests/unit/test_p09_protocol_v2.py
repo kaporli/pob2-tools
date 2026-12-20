@@ -124,25 +124,32 @@ def test_no_owner_recording_or_encounter_name_is_a_prerequisite(suite):
 
 def test_the_reference_slots_are_honest(suite):
     b = suite["benchmark"]["reference"]
-    assert b["status"] == "unresolved" and b["gap_id"] == "gap-p09-t011-reference-result"
+    assert b["status"] == "candidate_owner_approval_pending" and b["gap_id"] == "gap-p09-t011-reference-result"
     assert b["diagnostic_result"]["status"] == "not_eligible_diagnostic"
     assert len(b["diagnostic_result"]["evaluation_id"]) == 64
     assert len(b["candidate_build"]["configuration_sha256"]) == 64
+    c = b["candidate_result"]
+    assert len(c["build_hash"]) == len(c["result_hash"]) == 64 and c["ranked"] is False and c["charge_method"] == ["pob-community-v2", 5]
     for w in suite["workloads"]:
         ref = w["reference"]
         assert ref["status"] == "invented_software_fixture_not_a_reference"
         assert len(ref["build_hash"]) == len(ref["result_hash"]) == 64
 
 
-def test_the_seed_reference_attempt_is_recorded_as_a_refusal(suite):
+def test_the_seed_reference_attempt_is_a_candidate_pending_approval(suite):
     ra = suite["reference_attempt"]
-    assert ra["status"] == "refused_no_reference" and ra["recorded_as_reference"] is None
+    assert ra["status"] == "candidate_reference_coverage_below_threshold" and ra["recorded_as_reference"] is None
+    assert "owner approval pending" in ra["label"]
     assert ra["seed_facts"] == {"items": 18, "unique_items": 10, "items_with_client_mod_ids": 0, "allocated_passives": 126,
                                 "chaos_inoculation_allocated": True}
     assert ra["gap_id"] == "gap-p09-t011-reference-result" and ra["mapping"] and ra["diagnostic_not_a_reference"]
-    assert set(ra["main_skill_attempt"]["per_workload"]) == {w["id"] for w in suite["workloads"]}
+    assert ra["main_skill"]["charge_method"] == ["pob-community-v2", 5] and ra["main_skill"]["ranked"] is False
+    bm = ra["benchmark_flicker_sustained_v1"]
+    assert bm["status"] == "ok" and bm["uses_in_sustained"] > 1 and len(bm["result_hash"]) == 64
+    assert bm["sustained_dps"] > 0 and bm["burst_dps"] > 0
+    per = ra["model_tier_workload_diagnostics"]
+    assert "NOT p09-flicker-v2" in per["label"] and set(per["per_workload"]) == {w["id"] for w in suite["workloads"]}
     assert ra["diagnostic_not_a_reference"]["ranked"] is False
-    assert all(v["status"] == "refused" for v in ra["main_skill_attempt"]["per_workload"].values())
     for w in suite["workloads"]:
         assert "approved" not in w["reference"]["status"].replace("not_a_reference", "")
 
