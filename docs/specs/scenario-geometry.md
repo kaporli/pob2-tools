@@ -156,7 +156,7 @@ life that recharges like Energy Shield, degeneration. Keystones that name no lif
 
 Oracle (`scripts/check_recovery_pob.py`, PoB 0.26.0 2e216b1 as test oracle): `LifeRegen`, `EnergyShieldRecharge`, `EnergyShieldRechargeDelay` equal on 78 variants (7 scenarios, baseline and passive
 nodes with recovery modifiers, alone and together); the client rate 12.5%/s and delay 4 s equal PoB's. Node 17973 is a switchable node: PoB gives a Witch its alternate option, the engine's passive reader
-does not, so the Witch scenarios leave it out. Evasion has no PoB timeline: the saved survival rows with an evade chance check that the expected-value timeline kills the build in ceil(TotalNumberOfHits) hits on all 13 (the batched rows excluded).
+does not, so the Witch scenarios leave it out. Evasion has no PoB timeline: the saved survival rows with an evade chance check that the expected-value timeline kills the build in ceil(TotalNumberOfHits) hits on 12 of 13 (the batched rows excluded); the 13th has a crit chance, which PoB lowers by the evade chance and the timeline does not (a landed hit crits at the full chance), and it kills one hit sooner (61 against 62).
 Replays without PoB: `test_pob_recovery_replay`, `test_pob_total_hits_replay_with_expected_evasion`. Evidence: `docs/evidence/P09/recovery`.
 
 ## Not modeled

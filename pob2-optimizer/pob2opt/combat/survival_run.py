@@ -17,6 +17,7 @@ Engine model choices (the client files read here settle none of them):
   once the delay has passed since the last hit that took energy shield or life, and runs until the pool is full or the
   next such hit. A hit that only takes Mana (Mind Over Matter) does not restart it. Before the first hit the delay counts
   from the start of the clock. The rate is linear, not a share of what is missing.
+* `life_left`, `energy_shield_left` and `mana_left` are the values at `end_us` (recovery runs on after the last hit).
 * Evasion (`Scenario.evasion`, opt-in): each hit is scaled by its chance to land, `1 - incoming.evade_chance`, an expected
   value and not a roll. A hit with any chance to land restarts the recharge delay (worst case for recharge). Block and
   deflection are never applied: the client files hold their caps and magnitudes (`object_inherent_base_maximum_block_%`,
@@ -167,8 +168,9 @@ def evaluate(scenario, route, arrivals, kills, end_us, clear_complete, clear_rea
             else:
                 skipped += 1
     events.sort()
-    hits = [incoming.taken_per_hit(d, eh.hit, rules=scenario.rules) for eh in wl.hits]
-    # Expected value: each type is scaled by the chance the hit lands. Without `evasion` every hit lands.
+    hits = [incoming.taken_per_hit(d, eh.hit, rules=scenario.rules, landed=scenario.evasion) for eh in wl.hits]
+    # Expected value: each type is scaled by the chance the hit lands; with `evasion` the crit effect is that of a landed hit, so
+    # evade is counted once. Without `evasion` every hit lands.
     taken = [{k: v * (1 - h.evade_chance / 100) for k, v in h.taken.items()} if scenario.evasion else h.taken for h in hits]
     life, es = float(d.life), float(d.energy_shield)
     mana = [float(d.mana)] if d.mana_share else None
@@ -199,6 +201,15 @@ def evaluate(scenario, route, arrivals, kills, end_us, clear_complete, clear_rea
         if life <= 0:
             died = t
             break
+    if died is None and end_us > now:
+        # values at end_us: recovery runs on from the last hit
+        gap = (end_us - now) / 1_000_000
+        life = min(d.life, life + rec.life_per_s * gap)
+        es = min(d.energy_shield, es + rec.energy_shield_per_s * gap)
+        if rec.energy_shield_recharge_per_s:
+            es = min(d.energy_shield, es + rec.energy_shield_recharge_per_s * max(0, end_us - max(now, since + delay_us)) / 1_000_000)
+        if mana is not None:
+            mana[0] = min(d.mana, mana[0] + rec.mana_per_s * gap)
     if died is not None:
         gate = False
         reason = f"build dies at {died} us" + (" before the last target dies" if clear_complete else "")

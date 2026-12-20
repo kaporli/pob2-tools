@@ -124,14 +124,14 @@ def test_life_regeneration_between_hits():
     d = incoming.Defences(100)
     hits = [(0, phys(60)), (10 * S, phys(60))]
     assert timeline(d, hits)["died_at_us"] == 10 * S
-    alive = timeline(d, hits, sr.Recovery(life_per_s=10))
+    alive = timeline(d, hits, sr.Recovery(life_per_s=10), end=10 * S)
     assert alive["died_at_us"] is None and alive["life_left"] == 40 and alive["min_life"] == 40
 
 
 def test_recharge_starts_after_the_delay_and_caps_at_the_pool():
     d = incoming.Defences(1000, energy_shield=100)
     rec = sr.Recovery(energy_shield_recharge_per_s=10, energy_shield_recharge_delay_s=4)
-    one = lambda gap: timeline(d, [(0, phys(80)), (gap, phys(1))], rec)["energy_shield_left"]
+    one = lambda gap: timeline(d, [(0, phys(80)), (gap, phys(1))], rec, end=gap)["energy_shield_left"]
     assert one(3 * S) == pytest.approx(20.0 - 1.0)      # 20 left, no recharge yet, then 1 more
     assert one(6 * S) == pytest.approx(40.0 - 1.0)      # 2 s of recharge after the 4 s delay
     assert one(30 * S) == pytest.approx(100.0 - 1.0)    # capped at the pool
@@ -140,7 +140,7 @@ def test_recharge_starts_after_the_delay_and_caps_at_the_pool():
 def test_a_hit_that_takes_energy_shield_restarts_the_delay():
     d = incoming.Defences(1000, energy_shield=100)
     rec = sr.Recovery(energy_shield_recharge_per_s=10, energy_shield_recharge_delay_s=4)
-    r = timeline(d, [(0, phys(50)), (3 * S, phys(10)), (6 * S, phys(1))], rec)
+    r = timeline(d, [(0, phys(50)), (3 * S, phys(10)), (6 * S, phys(1))], rec, end=6 * S)
     # 50 left, 40 at 3 s (no recharge), restarted at 3 s so nothing by 6 s, then 1 more
     assert r["energy_shield_left"] == pytest.approx(39.0)
 
@@ -148,7 +148,7 @@ def test_a_hit_that_takes_energy_shield_restarts_the_delay():
 def test_mana_only_damage_does_not_restart_the_delay():
     d = incoming.Defences(1000, energy_shield=100, mana=500, mana_share=100)
     rec = sr.Recovery(energy_shield_recharge_per_s=10, energy_shield_recharge_delay_s=4)
-    r = timeline(d, [(0, phys(100)), (3 * S, phys(10)), (6 * S, phys(0.001))], rec)
+    r = timeline(d, [(0, phys(100)), (3 * S, phys(10)), (6 * S, phys(0.001))], rec, end=6 * S)
     # the first hit empties the energy shield at 0; the 10 at 3 s goes to Mana; recharge counts from 0 so 2 s by 6 s
     assert r["energy_shield_left"] == pytest.approx(20.0 - 0.0, abs=0.01)
 
@@ -222,4 +222,46 @@ def test_pob_total_hits_replay_with_expected_evasion():
         s = sr.evaluate(sr.Scenario(d, RULES2, wl, evasion=True), None, {}, {}, n * S, True, "")
         assert s["died_at_us"] is not None, r["name"]
         got = s["died_at_us"] // S + 1
-        assert got == math.ceil(r["pob_total_hits"] - 1e-9), (r["name"], got, r["pob_total_hits"])
+        want = math.ceil(r["pob_total_hits"] - 1e-9)
+        if r["crit_chance"]:
+            # PoB lowers the crit chance by the evade chance; the timeline's landed hit crits at the full chance, so it
+            # kills no later and at most one hit sooner (evasion_20k_None: 61 against 62).
+            assert want - 1 <= got <= want, (r["name"], got, r["pob_total_hits"])
+        else:
+            assert got == want, (r["name"], got, r["pob_total_hits"])
+
+
+def test_evasion_counts_the_evade_chance_once_on_crits():
+    d = incoming.Defences(10_000, evasion=4000)
+    hit = incoming.Hit((("physical", 100.0),), 100, 50, 100)
+    e = incoming.taken_per_hit(d, hit, rules=RULES2).evade_chance
+    assert 0 < e < 95
+    r = timeline(d, [(0, hit)], evasion=True)
+    # a landed hit is 1.5x (50% crit, +100%), then the chance to land
+    assert 10_000 - r["life_left"] == pytest.approx(100 * 1.5 * (1 - e / 100), rel=1e-6)
+    # without evasion the default is unchanged
+    assert 10_000 - timeline(d, [(0, hit)])["life_left"] == pytest.approx(100 * (1 + 0.5 * (1 - e / 100)), rel=1e-6)
+
+
+def test_hit_exactly_at_the_end_of_the_delay_gains_nothing_and_restarts():
+    d = incoming.Defences(1000, energy_shield=100)
+    rec = sr.Recovery(energy_shield_recharge_per_s=10, energy_shield_recharge_delay_s=4)
+    r = timeline(d, [(0, phys(50)), (4 * S, phys(10)), (7 * S, phys(1))], rec, end=7 * S)
+    # 50 at 0; at 4 s the recharge has gained 0, then 10 taken: 40; restart at 4 s, 3 s later nothing is gained: 39
+    assert r["energy_shield_left"] == pytest.approx(39.0)
+    r = timeline(d, [(0, phys(50)), (4 * S, phys(10)), (9 * S, phys(1))], rec, end=9 * S)
+    assert r["energy_shield_left"] == pytest.approx(40.0 + 10 - 1)  # 1 s after the restarted delay of 4 s
+
+
+def test_zero_energy_shield_never_recharges():
+    d = incoming.Defences(100)
+    rec = sr.Recovery(energy_shield_recharge_per_s=10, energy_shield_recharge_delay_s=1)
+    r = timeline(d, [(0, phys(10)), (5 * S, phys(10))], rec)
+    assert r["energy_shield_left"] == 0 and r["life_left"] == 80
+
+
+def test_left_values_are_at_the_end_of_the_clear():
+    d = incoming.Defences(100, energy_shield=50)
+    rec = sr.Recovery(life_per_s=1, energy_shield_recharge_per_s=5, energy_shield_recharge_delay_s=2)
+    r = timeline(d, [(0, phys(80))], rec, end=10 * S)
+    assert r["life_left"] == pytest.approx(min(100, 70 + 10)) and r["energy_shield_left"] == pytest.approx(40.0)

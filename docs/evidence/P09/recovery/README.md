@@ -54,7 +54,7 @@ Exceptions, kept in the script with their cause:
 ## Evasion
 
 PoB has no timeline. The saved survival rows (`docs/evidence/P09/survival-run/oracle.json`) with an evade chance check the expected-value timeline: it kills the build in ceil(`TotalNumberOfHits`) hits on
-all 13 rows (rows batched by PoB excluded). Replay: `tests/unit/test_recovery_model.py::test_pob_total_hits_replay_with_expected_evasion`.
+12 of 13 rows (rows batched by PoB excluded). The 13th (`evasion_20k_None`, 5% crit) takes 61 hits against 62: PoB lowers the crit chance by the evade chance, the timeline applies the evade chance once to a landed hit. Replay: `tests/unit/test_recovery_model.py::test_pob_total_hits_replay_with_expected_evasion`.
 
 ## Tests
 
@@ -62,5 +62,5 @@ all 13 rows (rows batched by PoB excluded). Replay: `tests/unit/test_recovery_mo
 python -m pytest tests -q
 ```
 
-`tests/unit/test_recovery_model.py` (constants `/2`, the model, the timeline, both replays). Python 3.12 and 3.10: 5726 passed, 185 skipped, 1 xfailed; the geometry golden
+`tests/unit/test_recovery_model.py` (constants `/2`, the model, the timeline, both replays). Python 3.12 and 3.10: 5770 passed, 185 skipped, 1 xfailed; the geometry golden
 (`tests/unit/geometry_golden.json`) and `tests/unit/test_pob_free_inventory.py` are in that run and unchanged.
