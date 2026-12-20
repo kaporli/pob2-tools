@@ -124,12 +124,40 @@ Result `survival`: `modeled: true`, `died_at_us` (None if alive), `completed` (c
 Model choices (the client files read here settle none): every declared hit lands, evasion is not applied (worst case); incoming resolves before the player's kill at the
 same instant, so a hit at the end of the clear counts and a source hits up to the instant it dies; recovery is continuous, capped at the pool; invulnerability windows
 (`Place.windows`) stop only the player's damage, incoming hits go on unless the source is declared dead; the timeline steps every hit, exactly.
-Not modeled: life regeneration and energy shield recharge from client data (0 unless declared), block, suppression, recoup, leech, flasks, damage taken modifiers,
+Not modeled by default: life regeneration and energy shield recharge from client data (0 unless declared, see the next section), evasion, block, suppression, recoup, leech, flasks, damage taken modifiers,
 enemy behaviour, hits from targets while the player travels (declare them without a source).
 
 Oracle (`scripts/check_survival_run.py`, PoB 0.26.0 2e216b1 as test oracle, 63 saved defence rows): one hit repeating, no recovery. The timeline's hits to die equal
 ceil(NumberOfMitigatedDamagingHits) on 61 rows and ceil(TotalNumberOfHits) on the 48 of them with no evade chance. Two rows (165.9 and 161.65 PoB hits) are batched by PoB after 50
 iterations; the exact timeline gives 170 and 171 and they are listed, not compared. Replay without PoB: `test_pob_hits_to_die_replay`. Evidence: `docs/evidence/P09/survival-run`.
+
+### Recovery and avoidance (#286, opt-in)
+
+`Recovery.from_report(recovery_model.report(rules, life, energy_shield, rows, raw, conditions, counts))` gives the timeline the build's Life regeneration and Energy Shield
+recharge; `Scenario(..., evasion=True)` scales each hit by its chance to land. Both default off: the result, the golden file and every digest are unchanged. An opted-in result gains
+`recovery` (rates, delay, `from_client`) and `avoidance` (what is on and off) and its `not_modeled` list drops the lines that were opted in.
+
+Client: the recharge rate is Character.ot `energy_shield_recharge_rate_per_minute_%` (750, 12.5% of maximum a second); the delay is GameConstants `BaseShieldRegenCooldownTimeMs` (4000);
+Character.ot has no inherent Life regeneration, so the base is 0 and only modifiers give any. Modifiers are the lexicon rows (`LifeRegen`, `LifeRecoveryRate`, `LifeRegenFlat`, `LifeRegenPercent`,
+`EnergyShieldRecharge`, the Energy Shield recovery rate) and the client stat ids the lexicon refuses, read by id: `base_life_regeneration_rate_per_minute`, `life_regeneration_rate_per_minute_%`,
+`energy_shield_recharge_starts_X_ms_sooner` ("-X seconds to base Energy Shield Recharge delay"), `energy_shield_delay_-%` ("faster start of Energy Shield Recharge"), `no_life_regeneration`.
+The recharge delay needs a `catalog.client_constants/2` snapshot (`capture(..., recovery=True)`, `--recovery`); `/1` snapshots, their hashes and `capture` by default are unchanged, and the
+model refuses when the delay is absent. Evasion reuses `incoming.evade_chance` (the client cap 95).
+
+Engine model choices (the client files settle none): Life regeneration = (flat + percent of maximum Life) x (1 + summed increases) x more, rounded to 0.1; Energy Shield recharge = maximum x rate x
+(1 + recharge increases) x more x (1 + recovery rate increases), rounded to 0.1; delay = (client delay - "sooner" seconds) / (1 + faster start percent), at least 0. In the timeline the recharge adds
+its rate per second once the delay has passed since the last hit that took energy shield or life, until the pool is full or the next such hit (linear, not a share of the missing amount); a hit
+that only takes Mana does not restart it; Life regeneration is continuous. Evasion is an expected value (damage x chance to land) and a hit with any chance to land restarts the delay. Conditional
+rows count only for declared conditions and are listed in `left_out` otherwise.
+
+Off, not computed from client data: block (Character.ot holds only the cap, `object_inherent_base_maximum_block_%` 50, and no block chance is computed), deflection (`BasePercentDamageDeflected` 40 is a
+magnitude; no chance is computed), suppression. Not read (listed in `unread`): flat and percent Energy Shield regeneration, the recharge delay override, delay per combo, recharge triggers,
+life that recharges like Energy Shield, degeneration. Keystones that name no life regeneration or recharge model (Zealot's Oath, Eternal Youth, Alternate ES Recovery) stay refused.
+
+Oracle (`scripts/check_recovery_pob.py`, PoB 0.26.0 2e216b1 as test oracle): `LifeRegen`, `EnergyShieldRecharge`, `EnergyShieldRechargeDelay` equal on 78 variants (7 scenarios, baseline and passive
+nodes with recovery modifiers, alone and together); the client rate 12.5%/s and delay 4 s equal PoB's. Node 17973 is a switchable node: PoB gives a Witch its alternate option, the engine's passive reader
+does not, so the Witch scenarios leave it out. Evasion has no PoB timeline: the saved survival rows with an evade chance check that the expected-value timeline kills the build in ceil(TotalNumberOfHits) hits on all 13 (the batched rows excluded). The incoming crit chance uses the same crit confirmation as typed-hit/3 (#135): a hit lands with chance 1 - e and crits only if a second roll also passes evade, so a landed hit crits with chance c x (1 - e) and the expected loss is damage x (1 - e) x (1 + c x (1 - e) x bonus); `test_incoming_crit_is_confirmed_against_evade`.
+Replays without PoB: `test_pob_recovery_replay`, `test_pob_total_hits_replay_with_expected_evasion`. Evidence: `docs/evidence/P09/recovery`.
 
 ## Not modeled
 
