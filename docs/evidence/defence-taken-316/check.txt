@@ -1,0 +1,31 @@
+field                                  compared matched
+EvadeChance                                 336     336
+PhysicalDamageReduction                     336     336
+EffectiveBlockChance                         84      84
+DeflectChance                               274     274
+DeflectionRating                            274     274
+ConfiguredDamageChance                      274     274
+TotalEHP                                    274     274
+NumberOfMitigatedDamagingHits               274     274
+TotalNumberOfHits                           274     274
+EHPSurvivalTime                             274     274
+NumberOfDamagingHits                        274     274
+PhysicalMaximumHitTaken                     230     230
+LightningMaximumHitTaken                    230     230
+ColdMaximumHitTaken                         230     230
+FireMaximumHitTaken                         230     230
+ChaosMaximumHitTaken                        230     230
+DeflectEffect                                28      28
+max hit refused (taken as)                  220     220
+LifeRecoupRecovery (total)                   59      59
+LifeRecoup (percent)                         43      43
+LifeRecoupRecoveryMax                        59      59
+LifeRecoupRecoveryAvg                        59      59
+ManaRecoupRecovery (total)                   16      16
+EnergyShieldRecoupRecovery (total)           16      16
+client text differs (asserted)               62      62
+recoup of a build that never dies             3       3
+LifeRecoupRecovery (never dies)               3       3
+EffectiveProjectileBlockChance               84      84
+EffectiveSpellBlockChance                    42      42
+EffectiveSpellProjectileBlockChance          84      84

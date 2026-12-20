@@ -1,0 +1,124 @@
+{
+ "doc": "Stat rows for the defence stats the base lexicon refuses (#316): recoup, block effect, deflect effect, maximum block override, gain on block, flat deflection rating. A stat id gets the rows when its client text is the one recorded. Selected by lexicon version 4 (round 3 plus these).",
+ "stat_rows": {
+  "damage_taken_goes_to_life_over_4_seconds_%": {
+   "texts": [
+    "{0}% of Damage taken Recouped as Life",
+    "{0}% of Damage taken Recouped as Life"
+   ],
+   "rows": [
+    [
+     "LifeRecoup",
+     "BASE",
+     []
+    ]
+   ]
+  },
+  "damage_taken_goes_to_mana_%": {
+   "texts": [
+    "{0}% of Damage taken Recouped as Mana",
+    "{0}% of Damage taken Recouped as Mana"
+   ],
+   "rows": [
+    [
+     "ManaRecoup",
+     "BASE",
+     []
+    ]
+   ]
+  },
+  "base_block_%_damage_taken": {
+   "texts": [
+    "You take {0}% of damage from Blocked Hits"
+   ],
+   "rows": [
+    [
+     "BlockEffect",
+     "BASE",
+     []
+    ]
+   ]
+  },
+  "base_damage_%_deflected": {
+   "texts": [
+    "Prevent {0:+d}% of Damage from Deflected Hits",
+    "{0:+d}% to amount of Damage Prevented by Deflection"
+   ],
+   "rows": [
+    [
+     "DeflectEffect",
+     "BASE",
+     []
+    ]
+   ],
+   "signed": true
+  },
+  "maximum_block_chance_override": {
+   "texts": [
+    "Maximum Block chance is {0}%"
+   ],
+   "rows": [
+    [
+     "BlockChanceMax",
+     "OVERRIDE",
+     []
+    ]
+   ]
+  },
+  "life_gained_on_block": {
+   "texts": [
+    "{0} Life gained when you Block",
+    "Lose {0} Life when you Block"
+   ],
+   "rows": [
+    [
+     "LifeOnBlock",
+     "BASE",
+     []
+    ]
+   ],
+   "signed": true
+  },
+  "mana_gained_on_block": {
+   "texts": [
+    "{0} Mana gained when you Block",
+    "Lose {0} Mana when you Block"
+   ],
+   "rows": [
+    [
+     "ManaOnBlock",
+     "BASE",
+     []
+    ]
+   ],
+   "signed": true
+  },
+  "energy_shield_gained_on_block": {
+   "texts": [
+    "Gain {0} Energy Shield when you Block",
+    "Lose {0} Energy Shield when you Block"
+   ],
+   "rows": [
+    [
+     "EnergyShieldOnBlock",
+     "BASE",
+     []
+    ]
+   ],
+   "signed": true
+  },
+  "additional_deflection_rating": {
+   "texts": [
+    "{0:+d} to Deflection Rating"
+   ],
+   "rows": [
+    [
+     "text:deflection_rating",
+     "BASE",
+     []
+    ]
+   ],
+   "signed": true
+  }
+ }
+}
