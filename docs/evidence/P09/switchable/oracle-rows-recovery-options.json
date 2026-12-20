@@ -1,0 +1,2214 @@
+[
+ {
+  "scenario": "pob/mace_strike_phys_pct",
+  "config": "baseline",
+  "fields": [
+   [
+    "LifeRegen",
+    0,
+    0.0,
+    true
+   ],
+   [
+    "EnergyShieldRecharge",
+    0,
+    0.0,
+    true
+   ],
+   [
+    "EnergyShieldRechargeDelay",
+    4,
+    4.0,
+    true
+   ]
+  ],
+  "notes": [],
+  "status": "ok"
+ },
+ {
+  "scenario": "pob/mace_strike_phys_pct",
+  "config": "node_life_inc",
+  "fields": [
+   [
+    "LifeRegen",
+    0,
+    0.0,
+    true
+   ],
+   [
+    "EnergyShieldRecharge",
+    0,
+    0.0,
+    true
+   ],
+   [
+    "EnergyShieldRechargeDelay",
+    4,
+    4.0,
+    true
+   ]
+  ],
+  "notes": [],
+  "status": "ok"
+ },
+ {
+  "scenario": "pob/mace_strike_phys_pct",
+  "config": "node_life_inc_25",
+  "fields": [
+   [
+    "LifeRegen",
+    0,
+    0.0,
+    true
+   ],
+   [
+    "EnergyShieldRecharge",
+    0,
+    0.0,
+    true
+   ],
+   [
+    "EnergyShieldRechargeDelay",
+    4,
+    4.0,
+    true
+   ]
+  ],
+  "notes": [],
+  "status": "ok"
+ },
+ {
+  "scenario": "pob/mace_strike_phys_pct",
+  "config": "node_life_pct",
+  "fields": [
+   [
+    "LifeRegen",
+    1.4,
+    1.4,
+    true
+   ],
+   [
+    "EnergyShieldRecharge",
+    0,
+    0.0,
+    true
+   ],
+   [
+    "EnergyShieldRechargeDelay",
+    4,
+    4.0,
+    true
+   ]
+  ],
+  "notes": [],
+  "status": "ok"
+ },
+ {
+  "scenario": "pob/mace_strike_phys_pct",
+  "config": "node_life_recovery",
+  "fields": [
+   [
+    "LifeRegen",
+    0,
+    0.0,
+    true
+   ],
+   [
+    "EnergyShieldRecharge",
+    0,
+    0.0,
+    true
+   ],
+   [
+    "EnergyShieldRechargeDelay",
+    4,
+    4.0,
+    true
+   ]
+  ],
+  "notes": [],
+  "status": "ok"
+ },
+ {
+  "scenario": "pob/mace_strike_phys_pct",
+  "config": "node_es_rate",
+  "fields": [
+   [
+    "LifeRegen",
+    0,
+    0.0,
+    true
+   ],
+   [
+    "EnergyShieldRecharge",
+    0,
+    0.0,
+    true
+   ],
+   [
+    "EnergyShieldRechargeDelay",
+    3.5714285714286,
+    3.571428571428571,
+    true
+   ]
+  ],
+  "notes": [],
+  "status": "ok"
+ },
+ {
+  "scenario": "pob/mace_strike_phys_pct",
+  "config": "node_es_rate_20",
+  "fields": [
+   [
+    "LifeRegen",
+    0,
+    0.0,
+    true
+   ],
+   [
+    "EnergyShieldRecharge",
+    0,
+    0.0,
+    true
+   ],
+   [
+    "EnergyShieldRechargeDelay",
+    4,
+    4.0,
+    true
+   ]
+  ],
+  "notes": [],
+  "status": "ok"
+ },
+ {
+  "scenario": "pob/mace_strike_phys_pct",
+  "config": "node_es_sooner",
+  "fields": [
+   [
+    "LifeRegen",
+    0,
+    0.0,
+    true
+   ],
+   [
+    "EnergyShieldRecharge",
+    0,
+    0.0,
+    true
+   ],
+   [
+    "EnergyShieldRechargeDelay",
+    3,
+    3.0,
+    true
+   ]
+  ],
+  "notes": [
+   "left out: ('passive:46091', 'EnergyShieldRecharge', 'requires while on Low Energy Shield')"
+  ],
+  "status": "ok"
+ },
+ {
+  "scenario": "pob/mace_strike_phys_pct",
+  "config": "node_life_inc+node_life_inc_25+node_life_pct",
+  "fields": [
+   [
+    "LifeRegen",
+    1.9,
+    1.9,
+    true
+   ],
+   [
+    "EnergyShieldRecharge",
+    0,
+    0.0,
+    true
+   ],
+   [
+    "EnergyShieldRechargeDelay",
+    4,
+    4.0,
+    true
+   ]
+  ],
+  "notes": [],
+  "status": "ok"
+ },
+ {
+  "scenario": "pob/mace_strike_phys_pct",
+  "config": "node_life_pct+node_life_recovery",
+  "fields": [
+   [
+    "LifeRegen",
+    1.6,
+    1.6,
+    true
+   ],
+   [
+    "EnergyShieldRecharge",
+    0,
+    0.0,
+    true
+   ],
+   [
+    "EnergyShieldRechargeDelay",
+    4,
+    4.0,
+    true
+   ]
+  ],
+  "notes": [],
+  "status": "ok"
+ },
+ {
+  "scenario": "pob/mace_strike_phys_pct",
+  "config": "node_es_rate+node_es_rate_20",
+  "fields": [
+   [
+    "LifeRegen",
+    0,
+    0.0,
+    true
+   ],
+   [
+    "EnergyShieldRecharge",
+    0,
+    0.0,
+    true
+   ],
+   [
+    "EnergyShieldRechargeDelay",
+    3.5714285714286,
+    3.571428571428571,
+    true
+   ]
+  ],
+  "notes": [],
+  "status": "ok"
+ },
+ {
+  "scenario": "pob/mace_strike_phys_pct",
+  "config": "node_es_rate+node_es_sooner",
+  "fields": [
+   [
+    "LifeRegen",
+    0,
+    0.0,
+    true
+   ],
+   [
+    "EnergyShieldRecharge",
+    0,
+    0.0,
+    true
+   ],
+   [
+    "EnergyShieldRechargeDelay",
+    2.6785714285714,
+    2.6785714285714284,
+    true
+   ]
+  ],
+  "notes": [
+   "left out: ('passive:46091', 'EnergyShieldRecharge', 'requires while on Low Energy Shield')"
+  ],
+  "status": "ok"
+ },
+ {
+  "scenario": "pob/fireball_fire_nodes",
+  "config": "baseline",
+  "fields": [
+   [
+    "LifeRegen",
+    0,
+    0.0,
+    true
+   ],
+   [
+    "EnergyShieldRecharge",
+    0,
+    0.0,
+    true
+   ],
+   [
+    "EnergyShieldRechargeDelay",
+    4,
+    4.0,
+    true
+   ]
+  ],
+  "notes": [],
+  "status": "ok"
+ },
+ {
+  "scenario": "pob/fireball_fire_nodes",
+  "config": "node_life_inc",
+  "fields": [
+   [
+    "LifeRegen",
+    0,
+    0.0,
+    true
+   ],
+   [
+    "EnergyShieldRecharge",
+    0,
+    0.0,
+    true
+   ],
+   [
+    "EnergyShieldRechargeDelay",
+    4,
+    4.0,
+    true
+   ]
+  ],
+  "notes": [],
+  "status": "ok"
+ },
+ {
+  "scenario": "pob/fireball_fire_nodes",
+  "config": "node_life_inc_25",
+  "fields": [
+   [
+    "LifeRegen",
+    0,
+    0.0,
+    true
+   ],
+   [
+    "EnergyShieldRecharge",
+    0,
+    0.0,
+    true
+   ],
+   [
+    "EnergyShieldRechargeDelay",
+    4,
+    4.0,
+    true
+   ]
+  ],
+  "notes": [],
+  "status": "ok"
+ },
+ {
+  "scenario": "pob/fireball_fire_nodes",
+  "config": "node_life_pct",
+  "fields": [
+   [
+    "LifeRegen",
+    1.4,
+    1.4,
+    true
+   ],
+   [
+    "EnergyShieldRecharge",
+    0,
+    0.0,
+    true
+   ],
+   [
+    "EnergyShieldRechargeDelay",
+    4,
+    4.0,
+    true
+   ]
+  ],
+  "notes": [],
+  "status": "ok"
+ },
+ {
+  "scenario": "pob/fireball_fire_nodes",
+  "config": "node_life_recovery",
+  "fields": [
+   [
+    "LifeRegen",
+    0,
+    0.0,
+    true
+   ],
+   [
+    "EnergyShieldRecharge",
+    0,
+    0.0,
+    true
+   ],
+   [
+    "EnergyShieldRechargeDelay",
+    4,
+    4.0,
+    true
+   ]
+  ],
+  "notes": [],
+  "status": "ok"
+ },
+ {
+  "scenario": "pob/fireball_fire_nodes",
+  "config": "node_es_rate",
+  "fields": [
+   [
+    "LifeRegen",
+    0,
+    0.0,
+    true
+   ],
+   [
+    "EnergyShieldRecharge",
+    0,
+    0.0,
+    true
+   ],
+   [
+    "EnergyShieldRechargeDelay",
+    3.5714285714286,
+    3.571428571428571,
+    true
+   ]
+  ],
+  "notes": [],
+  "status": "ok"
+ },
+ {
+  "scenario": "pob/fireball_fire_nodes",
+  "config": "node_es_rate_20",
+  "fields": [
+   [
+    "LifeRegen",
+    0,
+    0.0,
+    true
+   ],
+   [
+    "EnergyShieldRecharge",
+    0,
+    0.0,
+    true
+   ],
+   [
+    "EnergyShieldRechargeDelay",
+    4,
+    4.0,
+    true
+   ]
+  ],
+  "notes": [],
+  "status": "ok"
+ },
+ {
+  "scenario": "pob/fireball_fire_nodes",
+  "config": "node_es_sooner",
+  "fields": [
+   [
+    "LifeRegen",
+    0,
+    0.0,
+    true
+   ],
+   [
+    "EnergyShieldRecharge",
+    0,
+    0.0,
+    true
+   ],
+   [
+    "EnergyShieldRechargeDelay",
+    3,
+    3.0,
+    true
+   ]
+  ],
+  "notes": [
+   "left out: ('passive:46091', 'EnergyShieldRecharge', 'requires while on Low Energy Shield')"
+  ],
+  "status": "ok"
+ },
+ {
+  "scenario": "pob/fireball_fire_nodes",
+  "config": "node_life_inc+node_life_inc_25+node_life_pct",
+  "fields": [
+   [
+    "LifeRegen",
+    1.8,
+    1.8,
+    true
+   ],
+   [
+    "EnergyShieldRecharge",
+    0,
+    0.0,
+    true
+   ],
+   [
+    "EnergyShieldRechargeDelay",
+    4,
+    4.0,
+    true
+   ]
+  ],
+  "notes": [],
+  "status": "ok"
+ },
+ {
+  "scenario": "pob/fireball_fire_nodes",
+  "config": "node_life_pct+node_life_recovery",
+  "fields": [
+   [
+    "LifeRegen",
+    1.6,
+    1.6,
+    true
+   ],
+   [
+    "EnergyShieldRecharge",
+    0,
+    0.0,
+    true
+   ],
+   [
+    "EnergyShieldRechargeDelay",
+    4,
+    4.0,
+    true
+   ]
+  ],
+  "notes": [],
+  "status": "ok"
+ },
+ {
+  "scenario": "pob/fireball_fire_nodes",
+  "config": "node_es_rate+node_es_rate_20",
+  "fields": [
+   [
+    "LifeRegen",
+    0,
+    0.0,
+    true
+   ],
+   [
+    "EnergyShieldRecharge",
+    0,
+    0.0,
+    true
+   ],
+   [
+    "EnergyShieldRechargeDelay",
+    3.5714285714286,
+    3.571428571428571,
+    true
+   ]
+  ],
+  "notes": [],
+  "status": "ok"
+ },
+ {
+  "scenario": "pob/fireball_fire_nodes",
+  "config": "node_es_rate+node_es_sooner",
+  "fields": [
+   [
+    "LifeRegen",
+    0,
+    0.0,
+    true
+   ],
+   [
+    "EnergyShieldRecharge",
+    0,
+    0.0,
+    true
+   ],
+   [
+    "EnergyShieldRechargeDelay",
+    2.6785714285714,
+    2.6785714285714284,
+    true
+   ]
+  ],
+  "notes": [
+   "left out: ('passive:46091', 'EnergyShieldRecharge', 'requires while on Low Energy Shield')"
+  ],
+  "status": "ok"
+ },
+ {
+  "scenario": "pob/fireball_fire_nodes+body",
+  "config": "baseline",
+  "fields": [
+   [
+    "LifeRegen",
+    0,
+    0.0,
+    true
+   ],
+   [
+    "EnergyShieldRecharge",
+    9.3,
+    9.3,
+    true
+   ],
+   [
+    "EnergyShieldRechargeDelay",
+    4,
+    4.0,
+    true
+   ]
+  ],
+  "notes": [],
+  "status": "ok"
+ },
+ {
+  "scenario": "pob/fireball_fire_nodes+body",
+  "config": "node_life_inc",
+  "fields": [
+   [
+    "LifeRegen",
+    0,
+    0.0,
+    true
+   ],
+   [
+    "EnergyShieldRecharge",
+    9.3,
+    9.3,
+    true
+   ],
+   [
+    "EnergyShieldRechargeDelay",
+    4,
+    4.0,
+    true
+   ]
+  ],
+  "notes": [],
+  "status": "ok"
+ },
+ {
+  "scenario": "pob/fireball_fire_nodes+body",
+  "config": "node_life_inc_25",
+  "fields": [
+   [
+    "LifeRegen",
+    0,
+    0.0,
+    true
+   ],
+   [
+    "EnergyShieldRecharge",
+    9.3,
+    9.3,
+    true
+   ],
+   [
+    "EnergyShieldRechargeDelay",
+    4,
+    4.0,
+    true
+   ]
+  ],
+  "notes": [],
+  "status": "ok"
+ },
+ {
+  "scenario": "pob/fireball_fire_nodes+body",
+  "config": "node_life_pct",
+  "fields": [
+   [
+    "LifeRegen",
+    1.4,
+    1.4,
+    true
+   ],
+   [
+    "EnergyShieldRecharge",
+    9.3,
+    9.3,
+    true
+   ],
+   [
+    "EnergyShieldRechargeDelay",
+    4,
+    4.0,
+    true
+   ]
+  ],
+  "notes": [],
+  "status": "ok"
+ },
+ {
+  "scenario": "pob/fireball_fire_nodes+body",
+  "config": "node_life_recovery",
+  "fields": [
+   [
+    "LifeRegen",
+    0,
+    0.0,
+    true
+   ],
+   [
+    "EnergyShieldRecharge",
+    9.3,
+    9.3,
+    true
+   ],
+   [
+    "EnergyShieldRechargeDelay",
+    4,
+    4.0,
+    true
+   ]
+  ],
+  "notes": [],
+  "status": "ok"
+ },
+ {
+  "scenario": "pob/fireball_fire_nodes+body",
+  "config": "node_es_rate",
+  "fields": [
+   [
+    "LifeRegen",
+    0,
+    0.0,
+    true
+   ],
+   [
+    "EnergyShieldRecharge",
+    10.4,
+    10.4,
+    true
+   ],
+   [
+    "EnergyShieldRechargeDelay",
+    3.5714285714286,
+    3.571428571428571,
+    true
+   ]
+  ],
+  "notes": [],
+  "status": "ok"
+ },
+ {
+  "scenario": "pob/fireball_fire_nodes+body",
+  "config": "node_es_rate_20",
+  "fields": [
+   [
+    "LifeRegen",
+    0,
+    0.0,
+    true
+   ],
+   [
+    "EnergyShieldRecharge",
+    11.1,
+    11.1,
+    true
+   ],
+   [
+    "EnergyShieldRechargeDelay",
+    4,
+    4.0,
+    true
+   ]
+  ],
+  "notes": [],
+  "status": "ok"
+ },
+ {
+  "scenario": "pob/fireball_fire_nodes+body",
+  "config": "node_es_sooner",
+  "fields": [
+   [
+    "LifeRegen",
+    0,
+    0.0,
+    true
+   ],
+   [
+    "EnergyShieldRecharge",
+    9.3,
+    9.3,
+    true
+   ],
+   [
+    "EnergyShieldRechargeDelay",
+    3,
+    3.0,
+    true
+   ]
+  ],
+  "notes": [
+   "left out: ('passive:46091', 'EnergyShieldRecharge', 'requires while on Low Energy Shield')"
+  ],
+  "status": "ok"
+ },
+ {
+  "scenario": "pob/fireball_fire_nodes+body",
+  "config": "node_life_inc+node_life_inc_25+node_life_pct",
+  "fields": [
+   [
+    "LifeRegen",
+    1.8,
+    1.8,
+    true
+   ],
+   [
+    "EnergyShieldRecharge",
+    9.3,
+    9.3,
+    true
+   ],
+   [
+    "EnergyShieldRechargeDelay",
+    4,
+    4.0,
+    true
+   ]
+  ],
+  "notes": [],
+  "status": "ok"
+ },
+ {
+  "scenario": "pob/fireball_fire_nodes+body",
+  "config": "node_life_pct+node_life_recovery",
+  "fields": [
+   [
+    "LifeRegen",
+    1.6,
+    1.6,
+    true
+   ],
+   [
+    "EnergyShieldRecharge",
+    9.3,
+    9.3,
+    true
+   ],
+   [
+    "EnergyShieldRechargeDelay",
+    4,
+    4.0,
+    true
+   ]
+  ],
+  "notes": [],
+  "status": "ok"
+ },
+ {
+  "scenario": "pob/fireball_fire_nodes+body",
+  "config": "node_es_rate+node_es_rate_20",
+  "fields": [
+   [
+    "LifeRegen",
+    0,
+    0.0,
+    true
+   ],
+   [
+    "EnergyShieldRecharge",
+    12.2,
+    12.2,
+    true
+   ],
+   [
+    "EnergyShieldRechargeDelay",
+    3.5714285714286,
+    3.571428571428571,
+    true
+   ]
+  ],
+  "notes": [],
+  "status": "ok"
+ },
+ {
+  "scenario": "pob/fireball_fire_nodes+body",
+  "config": "node_es_rate+node_es_sooner",
+  "fields": [
+   [
+    "LifeRegen",
+    0,
+    0.0,
+    true
+   ],
+   [
+    "EnergyShieldRecharge",
+    10.4,
+    10.4,
+    true
+   ],
+   [
+    "EnergyShieldRechargeDelay",
+    2.6785714285714,
+    2.6785714285714284,
+    true
+   ]
+  ],
+  "notes": [
+   "left out: ('passive:46091', 'EnergyShieldRecharge', 'requires while on Low Energy Shield')"
+  ],
+  "status": "ok"
+ },
+ {
+  "scenario": "pob/spark_lightning_nodes",
+  "config": "baseline",
+  "fields": [
+   [
+    "LifeRegen",
+    0,
+    0.0,
+    true
+   ],
+   [
+    "EnergyShieldRecharge",
+    0,
+    0.0,
+    true
+   ],
+   [
+    "EnergyShieldRechargeDelay",
+    4,
+    4.0,
+    true
+   ]
+  ],
+  "notes": [],
+  "status": "ok"
+ },
+ {
+  "scenario": "pob/spark_lightning_nodes",
+  "config": "node_life_inc",
+  "fields": [
+   [
+    "LifeRegen",
+    0,
+    0.0,
+    true
+   ],
+   [
+    "EnergyShieldRecharge",
+    0,
+    0.0,
+    true
+   ],
+   [
+    "EnergyShieldRechargeDelay",
+    4,
+    4.0,
+    true
+   ]
+  ],
+  "notes": [],
+  "status": "ok"
+ },
+ {
+  "scenario": "pob/spark_lightning_nodes",
+  "config": "node_life_inc_25",
+  "fields": [
+   [
+    "LifeRegen",
+    0,
+    0.0,
+    true
+   ],
+   [
+    "EnergyShieldRecharge",
+    0,
+    0.0,
+    true
+   ],
+   [
+    "EnergyShieldRechargeDelay",
+    4,
+    4.0,
+    true
+   ]
+  ],
+  "notes": [],
+  "status": "ok"
+ },
+ {
+  "scenario": "pob/spark_lightning_nodes",
+  "config": "node_life_pct",
+  "fields": [
+   [
+    "LifeRegen",
+    1.4,
+    1.4,
+    true
+   ],
+   [
+    "EnergyShieldRecharge",
+    0,
+    0.0,
+    true
+   ],
+   [
+    "EnergyShieldRechargeDelay",
+    4,
+    4.0,
+    true
+   ]
+  ],
+  "notes": [],
+  "status": "ok"
+ },
+ {
+  "scenario": "pob/spark_lightning_nodes",
+  "config": "node_life_recovery",
+  "fields": [
+   [
+    "LifeRegen",
+    0,
+    0.0,
+    true
+   ],
+   [
+    "EnergyShieldRecharge",
+    0,
+    0.0,
+    true
+   ],
+   [
+    "EnergyShieldRechargeDelay",
+    4,
+    4.0,
+    true
+   ]
+  ],
+  "notes": [],
+  "status": "ok"
+ },
+ {
+  "scenario": "pob/spark_lightning_nodes",
+  "config": "node_es_rate",
+  "fields": [
+   [
+    "LifeRegen",
+    0,
+    0.0,
+    true
+   ],
+   [
+    "EnergyShieldRecharge",
+    0,
+    0.0,
+    true
+   ],
+   [
+    "EnergyShieldRechargeDelay",
+    3.5714285714286,
+    3.571428571428571,
+    true
+   ]
+  ],
+  "notes": [],
+  "status": "ok"
+ },
+ {
+  "scenario": "pob/spark_lightning_nodes",
+  "config": "node_es_rate_20",
+  "fields": [
+   [
+    "LifeRegen",
+    0,
+    0.0,
+    true
+   ],
+   [
+    "EnergyShieldRecharge",
+    0,
+    0.0,
+    true
+   ],
+   [
+    "EnergyShieldRechargeDelay",
+    4,
+    4.0,
+    true
+   ]
+  ],
+  "notes": [],
+  "status": "ok"
+ },
+ {
+  "scenario": "pob/spark_lightning_nodes",
+  "config": "node_es_sooner",
+  "fields": [
+   [
+    "LifeRegen",
+    0,
+    0.0,
+    true
+   ],
+   [
+    "EnergyShieldRecharge",
+    0,
+    0.0,
+    true
+   ],
+   [
+    "EnergyShieldRechargeDelay",
+    3,
+    3.0,
+    true
+   ]
+  ],
+  "notes": [
+   "left out: ('passive:46091', 'EnergyShieldRecharge', 'requires while on Low Energy Shield')"
+  ],
+  "status": "ok"
+ },
+ {
+  "scenario": "pob/spark_lightning_nodes",
+  "config": "node_life_inc+node_life_inc_25+node_life_pct",
+  "fields": [
+   [
+    "LifeRegen",
+    1.8,
+    1.8,
+    true
+   ],
+   [
+    "EnergyShieldRecharge",
+    0,
+    0.0,
+    true
+   ],
+   [
+    "EnergyShieldRechargeDelay",
+    4,
+    4.0,
+    true
+   ]
+  ],
+  "notes": [],
+  "status": "ok"
+ },
+ {
+  "scenario": "pob/spark_lightning_nodes",
+  "config": "node_life_pct+node_life_recovery",
+  "fields": [
+   [
+    "LifeRegen",
+    1.6,
+    1.6,
+    true
+   ],
+   [
+    "EnergyShieldRecharge",
+    0,
+    0.0,
+    true
+   ],
+   [
+    "EnergyShieldRechargeDelay",
+    4,
+    4.0,
+    true
+   ]
+  ],
+  "notes": [],
+  "status": "ok"
+ },
+ {
+  "scenario": "pob/spark_lightning_nodes",
+  "config": "node_es_rate+node_es_rate_20",
+  "fields": [
+   [
+    "LifeRegen",
+    0,
+    0.0,
+    true
+   ],
+   [
+    "EnergyShieldRecharge",
+    0,
+    0.0,
+    true
+   ],
+   [
+    "EnergyShieldRechargeDelay",
+    3.5714285714286,
+    3.571428571428571,
+    true
+   ]
+  ],
+  "notes": [],
+  "status": "ok"
+ },
+ {
+  "scenario": "pob/spark_lightning_nodes",
+  "config": "node_es_rate+node_es_sooner",
+  "fields": [
+   [
+    "LifeRegen",
+    0,
+    0.0,
+    true
+   ],
+   [
+    "EnergyShieldRecharge",
+    0,
+    0.0,
+    true
+   ],
+   [
+    "EnergyShieldRechargeDelay",
+    2.6785714285714,
+    2.6785714285714284,
+    true
+   ]
+  ],
+  "notes": [
+   "left out: ('passive:46091', 'EnergyShieldRecharge', 'requires while on Low Energy Shield')"
+  ],
+  "status": "ok"
+ },
+ {
+  "scenario": "lexicon/def_es_evasion_armour",
+  "config": "baseline",
+  "fields": [
+   [
+    "LifeRegen",
+    0,
+    0.0,
+    true
+   ],
+   [
+    "EnergyShieldRecharge",
+    1.6,
+    1.6,
+    true
+   ],
+   [
+    "EnergyShieldRechargeDelay",
+    4,
+    4.0,
+    true
+   ]
+  ],
+  "notes": [],
+  "status": "ok"
+ },
+ {
+  "scenario": "lexicon/def_es_evasion_armour",
+  "config": "node_life_inc",
+  "fields": [
+   [
+    "LifeRegen",
+    0,
+    0.0,
+    true
+   ],
+   [
+    "EnergyShieldRecharge",
+    1.6,
+    1.6,
+    true
+   ],
+   [
+    "EnergyShieldRechargeDelay",
+    4,
+    4.0,
+    true
+   ]
+  ],
+  "notes": [],
+  "status": "ok"
+ },
+ {
+  "scenario": "lexicon/def_es_evasion_armour",
+  "config": "node_life_inc_25",
+  "fields": [
+   [
+    "LifeRegen",
+    0,
+    0.0,
+    true
+   ],
+   [
+    "EnergyShieldRecharge",
+    1.6,
+    1.6,
+    true
+   ],
+   [
+    "EnergyShieldRechargeDelay",
+    4,
+    4.0,
+    true
+   ]
+  ],
+  "notes": [],
+  "status": "ok"
+ },
+ {
+  "scenario": "lexicon/def_es_evasion_armour",
+  "config": "node_life_pct",
+  "fields": [
+   [
+    "LifeRegen",
+    1.7,
+    1.7,
+    true
+   ],
+   [
+    "EnergyShieldRecharge",
+    1.6,
+    1.6,
+    true
+   ],
+   [
+    "EnergyShieldRechargeDelay",
+    4,
+    4.0,
+    true
+   ]
+  ],
+  "notes": [],
+  "status": "ok"
+ },
+ {
+  "scenario": "lexicon/def_es_evasion_armour",
+  "config": "node_life_recovery",
+  "fields": [
+   [
+    "LifeRegen",
+    0,
+    0.0,
+    true
+   ],
+   [
+    "EnergyShieldRecharge",
+    1.6,
+    1.6,
+    true
+   ],
+   [
+    "EnergyShieldRechargeDelay",
+    4,
+    4.0,
+    true
+   ]
+  ],
+  "notes": [],
+  "status": "ok"
+ },
+ {
+  "scenario": "lexicon/def_es_evasion_armour",
+  "config": "node_es_rate_20",
+  "fields": [
+   [
+    "LifeRegen",
+    0,
+    0.0,
+    true
+   ],
+   [
+    "EnergyShieldRecharge",
+    2,
+    2.0,
+    true
+   ],
+   [
+    "EnergyShieldRechargeDelay",
+    4,
+    4.0,
+    true
+   ]
+  ],
+  "notes": [],
+  "status": "ok"
+ },
+ {
+  "scenario": "lexicon/def_es_evasion_armour",
+  "config": "node_es_sooner",
+  "fields": [
+   [
+    "LifeRegen",
+    0,
+    0.0,
+    true
+   ],
+   [
+    "EnergyShieldRecharge",
+    1.6,
+    1.6,
+    true
+   ],
+   [
+    "EnergyShieldRechargeDelay",
+    3,
+    3.0,
+    true
+   ]
+  ],
+  "notes": [
+   "left out: ('passive:46091', 'EnergyShieldRecharge', 'requires while on Low Energy Shield')"
+  ],
+  "status": "ok"
+ },
+ {
+  "scenario": "lexicon/def_es_evasion_armour",
+  "config": "node_life_inc+node_life_inc_25+node_life_pct",
+  "fields": [
+   [
+    "LifeRegen",
+    2.4,
+    2.4,
+    true
+   ],
+   [
+    "EnergyShieldRecharge",
+    1.6,
+    1.6,
+    true
+   ],
+   [
+    "EnergyShieldRechargeDelay",
+    4,
+    4.0,
+    true
+   ]
+  ],
+  "notes": [],
+  "status": "ok"
+ },
+ {
+  "scenario": "lexicon/def_es_evasion_armour",
+  "config": "node_life_pct+node_life_recovery",
+  "fields": [
+   [
+    "LifeRegen",
+    2,
+    2.0,
+    true
+   ],
+   [
+    "EnergyShieldRecharge",
+    1.6,
+    1.6,
+    true
+   ],
+   [
+    "EnergyShieldRechargeDelay",
+    4,
+    4.0,
+    true
+   ]
+  ],
+  "notes": [],
+  "status": "ok"
+ },
+ {
+  "scenario": "lexicon/def_es_evasion_armour+body",
+  "config": "baseline",
+  "fields": [
+   [
+    "LifeRegen",
+    0,
+    0.0,
+    true
+   ],
+   [
+    "EnergyShieldRecharge",
+    13.1,
+    13.1,
+    true
+   ],
+   [
+    "EnergyShieldRechargeDelay",
+    4,
+    4.0,
+    true
+   ]
+  ],
+  "notes": [],
+  "status": "ok"
+ },
+ {
+  "scenario": "lexicon/def_es_evasion_armour+body",
+  "config": "node_life_inc",
+  "fields": [
+   [
+    "LifeRegen",
+    0,
+    0.0,
+    true
+   ],
+   [
+    "EnergyShieldRecharge",
+    13.1,
+    13.1,
+    true
+   ],
+   [
+    "EnergyShieldRechargeDelay",
+    4,
+    4.0,
+    true
+   ]
+  ],
+  "notes": [],
+  "status": "ok"
+ },
+ {
+  "scenario": "lexicon/def_es_evasion_armour+body",
+  "config": "node_life_inc_25",
+  "fields": [
+   [
+    "LifeRegen",
+    0,
+    0.0,
+    true
+   ],
+   [
+    "EnergyShieldRecharge",
+    13.1,
+    13.1,
+    true
+   ],
+   [
+    "EnergyShieldRechargeDelay",
+    4,
+    4.0,
+    true
+   ]
+  ],
+  "notes": [],
+  "status": "ok"
+ },
+ {
+  "scenario": "lexicon/def_es_evasion_armour+body",
+  "config": "node_life_pct",
+  "fields": [
+   [
+    "LifeRegen",
+    1.7,
+    1.7,
+    true
+   ],
+   [
+    "EnergyShieldRecharge",
+    13.1,
+    13.1,
+    true
+   ],
+   [
+    "EnergyShieldRechargeDelay",
+    4,
+    4.0,
+    true
+   ]
+  ],
+  "notes": [],
+  "status": "ok"
+ },
+ {
+  "scenario": "lexicon/def_es_evasion_armour+body",
+  "config": "node_life_recovery",
+  "fields": [
+   [
+    "LifeRegen",
+    0,
+    0.0,
+    true
+   ],
+   [
+    "EnergyShieldRecharge",
+    13.1,
+    13.1,
+    true
+   ],
+   [
+    "EnergyShieldRechargeDelay",
+    4,
+    4.0,
+    true
+   ]
+  ],
+  "notes": [],
+  "status": "ok"
+ },
+ {
+  "scenario": "lexicon/def_es_evasion_armour+body",
+  "config": "node_es_rate_20",
+  "fields": [
+   [
+    "LifeRegen",
+    0,
+    0.0,
+    true
+   ],
+   [
+    "EnergyShieldRecharge",
+    15.8,
+    15.8,
+    true
+   ],
+   [
+    "EnergyShieldRechargeDelay",
+    4,
+    4.0,
+    true
+   ]
+  ],
+  "notes": [],
+  "status": "ok"
+ },
+ {
+  "scenario": "lexicon/def_es_evasion_armour+body",
+  "config": "node_es_sooner",
+  "fields": [
+   [
+    "LifeRegen",
+    0,
+    0.0,
+    true
+   ],
+   [
+    "EnergyShieldRecharge",
+    13.1,
+    13.1,
+    true
+   ],
+   [
+    "EnergyShieldRechargeDelay",
+    3,
+    3.0,
+    true
+   ]
+  ],
+  "notes": [
+   "left out: ('passive:46091', 'EnergyShieldRecharge', 'requires while on Low Energy Shield')"
+  ],
+  "status": "ok"
+ },
+ {
+  "scenario": "lexicon/def_es_evasion_armour+body",
+  "config": "node_life_inc+node_life_inc_25+node_life_pct",
+  "fields": [
+   [
+    "LifeRegen",
+    2.4,
+    2.4,
+    true
+   ],
+   [
+    "EnergyShieldRecharge",
+    13.1,
+    13.1,
+    true
+   ],
+   [
+    "EnergyShieldRechargeDelay",
+    4,
+    4.0,
+    true
+   ]
+  ],
+  "notes": [],
+  "status": "ok"
+ },
+ {
+  "scenario": "lexicon/def_es_evasion_armour+body",
+  "config": "node_life_pct+node_life_recovery",
+  "fields": [
+   [
+    "LifeRegen",
+    2,
+    2.0,
+    true
+   ],
+   [
+    "EnergyShieldRecharge",
+    13.1,
+    13.1,
+    true
+   ],
+   [
+    "EnergyShieldRechargeDelay",
+    4,
+    4.0,
+    true
+   ]
+  ],
+  "notes": [],
+  "status": "ok"
+ },
+ {
+  "scenario": "lexicon/mixed_02",
+  "config": "baseline",
+  "fields": [
+   [
+    "LifeRegen",
+    0,
+    0.0,
+    true
+   ],
+   [
+    "EnergyShieldRecharge",
+    1.1,
+    1.1,
+    true
+   ],
+   [
+    "EnergyShieldRechargeDelay",
+    4,
+    4.0,
+    true
+   ]
+  ],
+  "notes": [],
+  "status": "ok"
+ },
+ {
+  "scenario": "lexicon/mixed_02",
+  "config": "node_life_inc",
+  "fields": [
+   [
+    "LifeRegen",
+    0,
+    0.0,
+    true
+   ],
+   [
+    "EnergyShieldRecharge",
+    1.1,
+    1.1,
+    true
+   ],
+   [
+    "EnergyShieldRechargeDelay",
+    4,
+    4.0,
+    true
+   ]
+  ],
+  "notes": [],
+  "status": "ok"
+ },
+ {
+  "scenario": "lexicon/mixed_02",
+  "config": "node_life_inc_25",
+  "fields": [
+   [
+    "LifeRegen",
+    0,
+    0.0,
+    true
+   ],
+   [
+    "EnergyShieldRecharge",
+    1.1,
+    1.1,
+    true
+   ],
+   [
+    "EnergyShieldRechargeDelay",
+    4,
+    4.0,
+    true
+   ]
+  ],
+  "notes": [],
+  "status": "ok"
+ },
+ {
+  "scenario": "lexicon/mixed_02",
+  "config": "node_life_pct",
+  "fields": [
+   [
+    "LifeRegen",
+    1.1,
+    1.1,
+    true
+   ],
+   [
+    "EnergyShieldRecharge",
+    1.1,
+    1.1,
+    true
+   ],
+   [
+    "EnergyShieldRechargeDelay",
+    4,
+    4.0,
+    true
+   ]
+  ],
+  "notes": [],
+  "status": "ok"
+ },
+ {
+  "scenario": "lexicon/mixed_02",
+  "config": "node_life_recovery",
+  "fields": [
+   [
+    "LifeRegen",
+    0,
+    0.0,
+    true
+   ],
+   [
+    "EnergyShieldRecharge",
+    1.1,
+    1.1,
+    true
+   ],
+   [
+    "EnergyShieldRechargeDelay",
+    4,
+    4.0,
+    true
+   ]
+  ],
+  "notes": [],
+  "status": "ok"
+ },
+ {
+  "scenario": "lexicon/mixed_02",
+  "config": "node_es_rate",
+  "fields": [
+   [
+    "LifeRegen",
+    0,
+    0.0,
+    true
+   ],
+   [
+    "EnergyShieldRecharge",
+    1.3,
+    1.3,
+    true
+   ],
+   [
+    "EnergyShieldRechargeDelay",
+    3.5714285714286,
+    3.571428571428571,
+    true
+   ]
+  ],
+  "notes": [],
+  "status": "ok"
+ },
+ {
+  "scenario": "lexicon/mixed_02",
+  "config": "node_es_rate_20",
+  "fields": [
+   [
+    "LifeRegen",
+    0,
+    0.0,
+    true
+   ],
+   [
+    "EnergyShieldRecharge",
+    1.3,
+    1.3,
+    true
+   ],
+   [
+    "EnergyShieldRechargeDelay",
+    4,
+    4.0,
+    true
+   ]
+  ],
+  "notes": [],
+  "status": "ok"
+ },
+ {
+  "scenario": "lexicon/mixed_02",
+  "config": "node_es_sooner",
+  "fields": [
+   [
+    "LifeRegen",
+    0,
+    0.0,
+    true
+   ],
+   [
+    "EnergyShieldRecharge",
+    1.1,
+    1.1,
+    true
+   ],
+   [
+    "EnergyShieldRechargeDelay",
+    3,
+    3.0,
+    true
+   ]
+  ],
+  "notes": [
+   "left out: ('passive:46091', 'EnergyShieldRecharge', 'requires while on Low Energy Shield')"
+  ],
+  "status": "ok"
+ },
+ {
+  "scenario": "lexicon/mixed_02",
+  "config": "node_life_inc+node_life_inc_25+node_life_pct",
+  "fields": [
+   [
+    "LifeRegen",
+    1.5,
+    1.5,
+    true
+   ],
+   [
+    "EnergyShieldRecharge",
+    1.1,
+    1.1,
+    true
+   ],
+   [
+    "EnergyShieldRechargeDelay",
+    4,
+    4.0,
+    true
+   ]
+  ],
+  "notes": [],
+  "status": "ok"
+ },
+ {
+  "scenario": "lexicon/mixed_02",
+  "config": "node_life_pct+node_life_recovery",
+  "fields": [
+   [
+    "LifeRegen",
+    1.3,
+    1.3,
+    true
+   ],
+   [
+    "EnergyShieldRecharge",
+    1.1,
+    1.1,
+    true
+   ],
+   [
+    "EnergyShieldRechargeDelay",
+    4,
+    4.0,
+    true
+   ]
+  ],
+  "notes": [],
+  "status": "ok"
+ },
+ {
+  "scenario": "lexicon/mixed_02",
+  "config": "node_es_rate+node_es_rate_20",
+  "fields": [
+   [
+    "LifeRegen",
+    0,
+    0.0,
+    true
+   ],
+   [
+    "EnergyShieldRecharge",
+    1.5,
+    1.5,
+    true
+   ],
+   [
+    "EnergyShieldRechargeDelay",
+    3.5714285714286,
+    3.571428571428571,
+    true
+   ]
+  ],
+  "notes": [],
+  "status": "ok"
+ },
+ {
+  "scenario": "lexicon/mixed_02",
+  "config": "node_es_rate+node_es_sooner",
+  "fields": [
+   [
+    "LifeRegen",
+    0,
+    0.0,
+    true
+   ],
+   [
+    "EnergyShieldRecharge",
+    1.3,
+    1.3,
+    true
+   ],
+   [
+    "EnergyShieldRechargeDelay",
+    2.6785714285714,
+    2.6785714285714284,
+    true
+   ]
+  ],
+  "notes": [
+   "left out: ('passive:46091', 'EnergyShieldRecharge', 'requires while on Low Energy Shield')"
+  ],
+  "status": "ok"
+ },
+ {
+  "scenario": "lexicon/def_es_evasion_armour",
+  "config": "node_es_rate",
+  "fields": [
+   [
+    "LifeRegen",
+    0,
+    0.0,
+    true
+   ],
+   [
+    "EnergyShieldRecharge",
+    1.6,
+    1.6,
+    true
+   ],
+   [
+    "EnergyShieldRechargeDelay",
+    4,
+    4.0,
+    true
+   ]
+  ],
+  "notes": [],
+  "status": "ok"
+ },
+ {
+  "scenario": "lexicon/def_es_evasion_armour",
+  "config": "node_es_rate+node_es_rate_20",
+  "fields": [
+   [
+    "LifeRegen",
+    0,
+    0.0,
+    true
+   ],
+   [
+    "EnergyShieldRecharge",
+    2,
+    2.0,
+    true
+   ],
+   [
+    "EnergyShieldRechargeDelay",
+    4,
+    4.0,
+    true
+   ]
+  ],
+  "notes": [],
+  "status": "ok"
+ },
+ {
+  "scenario": "lexicon/def_es_evasion_armour",
+  "config": "node_es_rate+node_es_sooner",
+  "fields": [
+   [
+    "LifeRegen",
+    0,
+    0.0,
+    true
+   ],
+   [
+    "EnergyShieldRecharge",
+    1.6,
+    1.6,
+    true
+   ],
+   [
+    "EnergyShieldRechargeDelay",
+    3,
+    3.0,
+    true
+   ]
+  ],
+  "notes": [
+   "left out: ('passive:46091', 'EnergyShieldRecharge', 'requires while on Low Energy Shield')"
+  ],
+  "status": "ok"
+ },
+ {
+  "scenario": "lexicon/def_es_evasion_armour+body",
+  "config": "node_es_rate",
+  "fields": [
+   [
+    "LifeRegen",
+    0,
+    0.0,
+    true
+   ],
+   [
+    "EnergyShieldRecharge",
+    13.1,
+    13.1,
+    true
+   ],
+   [
+    "EnergyShieldRechargeDelay",
+    4,
+    4.0,
+    true
+   ]
+  ],
+  "notes": [],
+  "status": "ok"
+ },
+ {
+  "scenario": "lexicon/def_es_evasion_armour+body",
+  "config": "node_es_rate+node_es_rate_20",
+  "fields": [
+   [
+    "LifeRegen",
+    0,
+    0.0,
+    true
+   ],
+   [
+    "EnergyShieldRecharge",
+    15.8,
+    15.8,
+    true
+   ],
+   [
+    "EnergyShieldRechargeDelay",
+    4,
+    4.0,
+    true
+   ]
+  ],
+  "notes": [],
+  "status": "ok"
+ },
+ {
+  "scenario": "lexicon/def_es_evasion_armour+body",
+  "config": "node_es_rate+node_es_sooner",
+  "fields": [
+   [
+    "LifeRegen",
+    0,
+    0.0,
+    true
+   ],
+   [
+    "EnergyShieldRecharge",
+    13.1,
+    13.1,
+    true
+   ],
+   [
+    "EnergyShieldRechargeDelay",
+    3,
+    3.0,
+    true
+   ]
+  ],
+  "notes": [
+   "left out: ('passive:46091', 'EnergyShieldRecharge', 'requires while on Low Energy Shield')"
+  ],
+  "status": "ok"
+ }
+]

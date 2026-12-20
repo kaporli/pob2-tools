@@ -1,0 +1,25 @@
+client build 27491293 class options {'Druid': 20, 'Duelist': 30, 'Huntress': 18, 'Marauder': 32, 'Mercenary': 30, 'Monk': 35, 'Shadow': 35, 'Warrior': 32, 'Witch': 23} ascendancy options {'Witch3b': 13}
+skipped all:Marauder PoB has no class Marauder
+skipped all:Templar PoB has no class Templar
+options: 169 equal; client-only 99 {'Druid': 2, 'Marauder': 32, 'Mercenary': 30, 'Monk': 35} (client newer than the PoB tree)
+options: PoB-only 6
+mods: 1335 engine rows equal PoB's, over 1794 (class, node) cases (192 switched, 1602 default); PoB mods the engine does not read: 1403; skipped, only one side has the option: 65
+calc Witch node 17973 EnergyShieldRecharge: 9.6 -> 9.6; engine +0% -> 9.6 ok; default reading +12% -> 10.752
+calc Sorceress node 17973 EnergyShieldRecharge: 9.6 -> 10.8; engine +12% -> 10.752 ok; default reading +12% -> 10.752
+calc Shadow node 17973 EnergyShieldRecharge: 9.6 -> 10.8; engine +12% -> 10.752 ok; default reading +12% -> 10.752
+calc Duelist node 17973 EnergyShieldRecharge: 9.6 -> 10.8; engine +12% -> 10.752 ok; default reading +12% -> 10.752
+calc Druid node 17973 EnergyShieldRecharge: 9.6 -> 10.8; engine +12% -> 10.752 ok; default reading +12% -> 10.752
+calc Ranger node 17973 EnergyShieldRecharge: 9.6 -> 10.8; engine +12% -> 10.752 ok; default reading +12% -> 10.752
+calc Druid node 44951 EnergyShield: 77 -> 86; engine +12% -> 86.24 ok; default reading +0% -> 77
+calc Druid node 58651 EnergyShield: 77 -> 86; engine +12% -> 86.24 ok; default reading +0% -> 77
+calc Druid node 5777 EnergyShield: 77 -> 89; engine +16% -> 89.32 ok; default reading +0% -> 77
+calc Witch node 44951 EnergyShield: 77 -> 77; engine +0% -> 77 ok; default reading +0% -> 77
+calc Sorceress node 44951 EnergyShield: 77 -> 77; engine +0% -> 77 ok; default reading +0% -> 77
+calc Witch node 17973 EnergyShieldRechargeDelay: 4 -> 4; engine reads no delay stat: ok
+note PoB has ascendancy Witch3b node 59, the client has no option
+note PoB has ascendancy Witch3b node 17788, the client has no option
+note PoB has ascendancy Witch3b node 23710, the client has no option
+note PoB has ascendancy Witch3b node 28431, the client has no option
+note PoB has ascendancy Witch3b node 33570, the client has no option
+note PoB has ascendancy Witch3b node 58932, the client has no option
+problems 0

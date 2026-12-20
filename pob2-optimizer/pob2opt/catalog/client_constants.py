@@ -13,11 +13,17 @@ from ..chayula.client import read_files
 from ..domain.identity import content_hash
 
 SCHEMA = "catalog.client_constants/1"
+# /2 adds RECOVERY_CONSTANTS to game_constants. `capture` writes /2 only when asked (`recovery=True`), so /1 snapshots and
+# their pinned hashes are unchanged; `load` accepts both.
+SCHEMA_RECOVERY = "catalog.client_constants/2"
+SCHEMAS = (SCHEMA, SCHEMA_RECOVERY)
 CHARACTER = "Metadata/Characters/Character.ot"
 MONSTER = "Metadata/Monsters/Monster.ot"
 TABLES = (("GameConstants", ("Id", "Value", "Divisor")), ("ExperienceLevels", ("Level",)),
           ("HideoutResistPenalties", ("Id", "Penalty")))
 GAME_CONSTANTS = ("DefaultMaxEvadeChancePercent",)
+RECOVERY_CONSTANTS = ("BaseShieldRegenCooldownTimeMs",)  # Energy Shield recharge delay, milliseconds (divisor 1)
+ES_RECHARGE_STAT = "energy_shield_recharge_rate_per_minute_%"  # Character.ot, in every snapshot's Stats block
 
 # Stat ids each consumer reads, per object file.
 CHARACTER_STATS = ("life_per_level", "mana_per_level", "accuracy_rating_per_level", "base_evasion_rating",
@@ -80,7 +86,7 @@ def parse_ot(text, where="object file"):
     return {"abstract": abstract, "extends": extends, "stats": stats}
 
 
-def capture(install, tools):
+def capture(install, tools, recovery=False):
     build, versions, digest, raw = read_files(install, tools, (CHARACTER, MONSTER), TABLES)
     parsed = {}
     for key, path in (("character", CHARACTER), ("monster", MONSTER)):
@@ -92,11 +98,14 @@ def capture(install, tools):
     ids = [r["Id"] for r in rows]
     if len(set(ids)) != len(ids):
         raise ValueError("GameConstants: duplicate Id")
-    wanted = {r["Id"]: {"value": r["Value"], "divisor": r["Divisor"]} for r in rows if r["Id"] in GAME_CONSTANTS}
+    names = GAME_CONSTANTS + (RECOVERY_CONSTANTS if recovery else ())
+    wanted = {r["Id"]: {"value": r["Value"], "divisor": r["Divisor"]} for r in rows if r["Id"] in names}
+    if len(wanted) != len(names):
+        raise ValueError("GameConstants: missing " + ", ".join(n for n in names if n not in wanted))
     levels = sorted(r["Level"] for r in raw["tables"]["ExperienceLevels"])
     if levels != list(range(1, len(levels) + 1)):
         raise ValueError("ExperienceLevels: levels are not 1..n")
-    return {"schema": SCHEMA,
+    return {"schema": SCHEMA_RECOVERY if recovery else SCHEMA,
             "sources": {"steam_build": build, "tools": versions, "schema_sha256": digest,
                         "files": raw["files"], "bundles": raw["bundles"]},
             **parsed, "game_constants": wanted, "max_level": levels[-1],
@@ -104,9 +113,9 @@ def capture(install, tools):
                                  for r in raw["tables"]["HideoutResistPenalties"]]}
 
 
-def capture_pinned(install, tools, digest):
+def capture_pinned(install, tools, digest, recovery=False):
     """(snapshot, hash) of a fresh capture, refused when its hash is not `digest` (the audits' pinning)."""
-    snapshot = capture(install, tools)
+    snapshot = capture(install, tools, recovery)
     if content_hash(snapshot) != digest:
         raise SystemExit("stale client constants snapshot: " + content_hash(snapshot))
     return snapshot, digest
@@ -130,6 +139,10 @@ class Constants:
     mana_regen_per_minute_percent: int  # character_inherent_mana_regeneration_rate_per_minute_%: percent of maximum Mana per minute
     evade_cap: int  # GameConstants DefaultMaxEvadeChancePercent
     resist_penalties: tuple  # distinct HideoutResistPenalties values, 0 down to the endgame penalty
+    # Energy Shield recharge: percent of maximum per minute (Character.ot) and the delay in ms (GameConstants, /2 snapshots
+    # only). None when the snapshot does not hold it; combat.recovery_model refuses then.
+    es_recharge_per_minute_percent: int | None = None
+    es_recharge_delay_ms: int | None = None
 
 
 def _int(value, where):
@@ -140,7 +153,7 @@ def _int(value, where):
 
 def load(snapshot, digest):
     """Validate a captured snapshot against its hash and return Constants."""
-    if (not isinstance(snapshot, dict) or snapshot.get("schema") != SCHEMA
+    if (not isinstance(snapshot, dict) or snapshot.get("schema") not in SCHEMAS
             or content_hash(snapshot) != digest):
         raise ValueError("invalid or stale client constants snapshot")
     side = {}
@@ -162,6 +175,13 @@ def load(snapshot, digest):
                               for r in snapshot.get("resist_penalties") or []}, reverse=True))
     if not penalties or penalties[0] != 0:
         raise ValueError("client constants: resist penalties must include 0")
+    recharge = ch.get(ES_RECHARGE_STAT)
+    delay = (snapshot.get("game_constants") or {}).get(RECOVERY_CONSTANTS[0])
+    if snapshot["schema"] == SCHEMA_RECOVERY:
+        if not isinstance(delay, dict) or delay.get("divisor") != 1:
+            raise ValueError("client constants: invalid " + RECOVERY_CONSTANTS[0])
+        _int(delay.get("value"), RECOVERY_CONSTANTS[0])
+        _int(recharge, ES_RECHARGE_STAT)
     return Constants(
         life_per_level=ch["life_per_level"], mana_per_level=ch["mana_per_level"],
         accuracy_rating_per_level=ch["accuracy_rating_per_level"], base_evasion_rating=ch["base_evasion_rating"],
@@ -171,7 +191,9 @@ def load(snapshot, digest):
         player_max_resist=ch["base_maximum_all_resistances_%"], monster_max_resist=mo["base_maximum_all_resistances_%"],
         player_crit_bonus=ch["base_critical_hit_damage_bonus"], monster_crit_bonus=mo["base_critical_hit_damage_bonus"],
         mana_regen_per_minute_percent=ch["character_inherent_mana_regeneration_rate_per_minute_%"],
-        evade_cap=_int(evade.get("value"), "DefaultMaxEvadeChancePercent"), resist_penalties=penalties)
+        evade_cap=_int(evade.get("value"), "DefaultMaxEvadeChancePercent"), resist_penalties=penalties,
+        es_recharge_per_minute_percent=recharge if snapshot["schema"] == SCHEMA_RECOVERY else None,
+        es_recharge_delay_ms=delay["value"] if snapshot["schema"] == SCHEMA_RECOVERY else None)
 
 
 if __name__ == "__main__":
@@ -181,9 +203,10 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--install", type=Path, required=True)
     parser.add_argument("--tools", type=Path, required=True)
+    parser.add_argument("--recovery", action="store_true", help="schema /2: add the Energy Shield recharge delay")
     parser.add_argument("--out", type=Path, help="write the snapshot here (the audits' excerpt mode reads it)")
     args = parser.parse_args()
-    snapshot = capture(args.install.resolve(), args.tools.resolve())
+    snapshot = capture(args.install.resolve(), args.tools.resolve(), args.recovery)
     if args.out:
         import json
         args.out.write_text(json.dumps(snapshot), encoding="utf-8")

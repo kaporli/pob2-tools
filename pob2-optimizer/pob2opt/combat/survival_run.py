@@ -12,7 +12,16 @@ Engine model choices (the client files read here settle none of them):
   and a source hits up to and including the instant it dies.
 * Recovery is a declared per-second rate (`Recovery`, default 0), applied continuously between hits and capped at the
   pool. The client mana regeneration of `mana_model.regeneration` may be passed as `mana_per_s`. Life regeneration and
-  energy shield recharge are not modeled from client data: they are 0 unless declared.
+  energy shield recharge are 0 unless declared; `Recovery.from_report` takes them from `recovery_model` (client data, opt-in).
+* Energy shield recharge (`energy_shield_recharge_per_s`, `energy_shield_recharge_delay_s`): it adds the rate per second
+  once the delay has passed since the last hit that took energy shield or life, and runs until the pool is full or the
+  next such hit. A hit that only takes Mana (Mind Over Matter) does not restart it. Before the first hit the delay counts
+  from the start of the clock. The rate is linear, not a share of what is missing.
+* `life_left`, `energy_shield_left` and `mana_left` are the values at `end_us` (recovery runs on after the last hit).
+* Evasion (`Scenario.evasion`, opt-in): each hit is scaled by its chance to land, `1 - incoming.evade_chance`, an expected
+  value and not a roll. A hit with any chance to land restarts the recharge delay (worst case for recharge). Block and
+  deflection are never applied: the client files hold their caps and magnitudes (`object_inherent_base_maximum_block_%`,
+  `BasePercentDamageDeflected`), not a chance, and the engine computes none.
 * Invulnerability windows (`Place.windows`) only stop the player's damage. Incoming hits continue unless the source is
   declared dead.
 """
@@ -91,10 +100,23 @@ class Recovery:
     life_per_s: float = 0
     energy_shield_per_s: float = 0
     mana_per_s: float = 0
+    energy_shield_recharge_per_s: float = 0
+    energy_shield_recharge_delay_s: float = 0
+    from_client: bool = False
 
     def __post_init__(self):
         for f in self.__dataclass_fields__:
-            _rate(getattr(self, f), f)
+            if f != "from_client":
+                _rate(getattr(self, f), f)
+        if type(self.from_client) is not bool:
+            raise ValueError("from_client must be a bool")
+
+    @classmethod
+    def from_report(cls, report, mana_per_s=0):
+        """The recovery of a `recovery_model.report`: client Life regeneration and Energy Shield recharge with its delay."""
+        return cls(life_per_s=report["life_regeneration"], mana_per_s=mana_per_s,
+                   energy_shield_recharge_per_s=report["energy_shield_recharge"],
+                   energy_shield_recharge_delay_s=report["energy_shield_recharge_delay_s"], from_client=True)
 
 
 @dataclass(frozen=True)
@@ -106,12 +128,15 @@ class Scenario:
     rules: object
     workload: Workload
     recovery: Recovery = Recovery()
+    evasion: bool = False
 
     def __post_init__(self):
         if not isinstance(self.defences, incoming.Defences) or not isinstance(self.workload, Workload):
             raise ValueError("defences must be Defences and workload a Workload")
         if not isinstance(self.recovery, Recovery):
             raise ValueError("recovery must be a Recovery")
+        if type(self.evasion) is not bool:
+            raise ValueError("evasion must be a bool")
 
 
 def _active(eh, t, arrivals, kills, end_us):
@@ -143,27 +168,48 @@ def evaluate(scenario, route, arrivals, kills, end_us, clear_complete, clear_rea
             else:
                 skipped += 1
     events.sort()
-    taken = [incoming.taken_per_hit(d, eh.hit, rules=scenario.rules).taken for eh in wl.hits]
+    hits = [incoming.taken_per_hit(d, eh.hit, rules=scenario.rules) for eh in wl.hits]
+    # Expected value: each type is scaled by the chance the hit lands. The crit chance in `taken` already includes crit
+    # confirmation (chance x (1 - evade), as typed-hit/3). Without `evasion` every hit lands.
+    taken = [{k: v * (1 - h.evade_chance / 100) for k, v in h.taken.items()} if scenario.evasion else h.taken for h in hits]
     life, es = float(d.life), float(d.energy_shield)
     mana = [float(d.mana)] if d.mana_share else None
     rec = scenario.recovery
     now = 0
+    delay_us = round(rec.energy_shield_recharge_delay_s * 1_000_000)
+    since = 0  # the clock time the recharge delay counts from: the last hit that took energy shield or life
     applied = 0
     died = None
     min_life = life
     for t, idx in events:
         dt = (t - now) / 1_000_000
-        now = t
+        prev, now = now, t
         life = min(d.life, life + rec.life_per_s * dt)
         es = min(d.energy_shield, es + rec.energy_shield_per_s * dt)
+        if rec.energy_shield_recharge_per_s:
+            # the recharge runs over the part of the gap that is after `since + delay`
+            gained = rec.energy_shield_recharge_per_s * max(0, t - max(prev, since + delay_us)) / 1_000_000
+            es = min(d.energy_shield, es + gained)
         if mana is not None:
             mana[0] = min(d.mana, mana[0] + rec.mana_per_s * dt)
+        before = (life, es)
         life, es, _ = incoming._reduce(life, es, {k: v for k, v in taken[idx].items() if v > 0}, mana)
+        if (life, es) != before:
+            since = t
         applied += 1
         min_life = min(min_life, life)
         if life <= 0:
             died = t
             break
+    if died is None and end_us > now:
+        # values at end_us: recovery runs on from the last hit
+        gap = (end_us - now) / 1_000_000
+        life = min(d.life, life + rec.life_per_s * gap)
+        es = min(d.energy_shield, es + rec.energy_shield_per_s * gap)
+        if rec.energy_shield_recharge_per_s:
+            es = min(d.energy_shield, es + rec.energy_shield_recharge_per_s * max(0, end_us - max(now, since + delay_us)) / 1_000_000)
+        if mana is not None:
+            mana[0] = min(d.mana, mana[0] + rec.mana_per_s * gap)
     if died is not None:
         gate = False
         reason = f"build dies at {died} us" + (" before the last target dies" if clear_complete else "")
@@ -171,8 +217,19 @@ def evaluate(scenario, route, arrivals, kills, end_us, clear_complete, clear_rea
         gate, reason = False, f"clear incomplete: {clear_reason}"
     else:
         gate, reason = True, "build is alive when the last target dies"
-    return {"modeled": True, "died_at_us": died, "completed": clear_complete and died is None, "practical_gate": gate,
+    out = {"modeled": True, "died_at_us": died, "completed": clear_complete and died is None, "practical_gate": gate,
             "reason": reason, "hits_applied": applied, "hits_skipped": skipped, "end_us": end_us,
             "life_left": round(life, 6), "energy_shield_left": round(es, 6),
             "mana_left": None if mana is None else round(mana[0], 6), "min_life": round(min_life, 6),
             "not_modeled": list(NOT_MODELED)}
+    if rec.from_client or rec.energy_shield_recharge_per_s or scenario.evasion:
+        # Only an opted-in run reports these keys; the default result is unchanged.
+        out["recovery"] = {"life_per_s": rec.life_per_s, "energy_shield_recharge_per_s": rec.energy_shield_recharge_per_s,
+                           "energy_shield_recharge_delay_s": rec.energy_shield_recharge_delay_s,
+                           "from_client": rec.from_client}
+        out["avoidance"] = {"evasion": scenario.evasion, "block": "off: no block chance is computed from client data",
+                            "deflection": "off: no deflection chance is computed from client data"}
+        out["not_modeled"] = [n for n in NOT_MODELED if not (scenario.evasion and n.startswith("evasion"))
+                              and not (rec.from_client and n.startswith("life regeneration"))]
+        out["not_modeled"] += ["block and deflection (no chance from client data)"]
+    return out

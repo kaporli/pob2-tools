@@ -99,6 +99,34 @@ scope, else `unmodeled stat`. In a PoB mod, any tag is refused: `condition`,
 `multiplier threshold`, `unknown tag <type>`; other types give `unsupported type`
 or `unmodeled modifier <name>`.
 
+## Switchable nodes (#289)
+
+Some tree nodes are switchable: the client replaces them for a class or an ascendancy. A Witch holding node 17973 (Rapid Recharge, +12% recharge rate
+and 12% faster start) reads node 48926 (Living Death, +15% minion maximum Life and 15% faster minion revive) instead. The client tables are
+`ClassPassiveSkillOverrides` (`CharacterToOverrideFor`, `SkillToOverride`, `Override`) and `AscendancyPassiveSkillOverrides` (`AscendancyToOverrideFor`, the
+same two columns). `SkillToOverride` and `Override` are `PassiveSkills` rows; the option is an ordinary node with its own graph id and stats, so the stat text of
+a snapshot already holds it. Build 27491293: 255 class options (Witch 23, Marauder 32, Warrior 32, Duelist 30, Mercenary 30, Shadow 35, Monk 35, Huntress 18, Druid 20;
+Sorceress, Ranger and Templar have none) over 158 nodes, and 13 options of the ascendancy `Witch3b`. No node has both a class and an ascendancy option.
+
+`catalog.passives/3` is `/2` plus `overrides`: `characters` and `ascendancies` (every client class name and ascendancy id), `class` (`character`, `id`, `node`, `to`) and
+`ascendancy` (`ascendancy`, `node`, `to`), sorted. `capture(install, tools, overrides=True)` and `python -m pob2opt.catalog.passives ... --overrides` write it (a third
+reader pass, `--overrides`); without the flag `capture` is the `/2` snapshot it was, with the same hash. `load` takes both. On `/3` it checks the lists, integer
+graph ids, both ends present in `nodes`, known class names and no repeated `(class, node)`, and sets `PassiveIndex.overrides` (`{"class": {name: {node: to}}, "ascendancy": {...}}`, None on `/2`).
+
+`node_modifiers(index, allocated, character=None, ascendancy=None)` and `combat.modifiers.collect(..., character=None, ascendancy=None)` take the build's class name
+(`Witch`) and ascendancy id (`Witch3b`). `resolve_node` gives the class option, else the ascendancy option, else the node. The rows keep the source `passive:<allocated id>`.
+With neither argument nothing is switched, so every existing caller, snapshot, digest and pinned scenario reads what it read before (opt in). A class or ascendancy the snapshot
+does not know, or an index without options (`/2`) given a class, is refused with `ValueError`. The class order is arbitrary: no client node has both options.
+
+Scorer opt-in: `client_score.from_client(..., passives="v3")` loads `/3` (its hash is the passives hash) and the rule id gains `+options`. `Build.ascendancy` and
+`HitRequest.ascendancy` (default None) name the ascendancy; `build.class_name` and it then reach every `modifiers.collect` of the hit (`damage_replay`), the defences
+(`defences(..., ascendancy=)`) and the mana model (`mana_model.raw_stats(..., character=, ascendancy=)`) through `modifiers.options_of`, which is empty for a `/2` index. Without
+the opt-in nothing changes. Jewel radius reads are refused by the scorer today, so they never see a switched node.
+
+Oracle (`scripts/check_switchable_pob.py`, `scripts/pob_switchable_runner.lua`, evidence in `docs/evidence/P09/switchable/README.md`): the options PoB reads equal the client's for 169
+(class or ascendancy, node) pairs; the unconditional rows of 1794 allocated nodes over 11 specs (10 classes and the Witch with the Abyssal Lich ascendancy) equal PoB's mods; and PoB's energy shield and recharge outputs move as the
+switched rows say.
+
 ## Parity check
 
 ## Snapshot
