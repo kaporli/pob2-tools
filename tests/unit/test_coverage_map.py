@@ -1,0 +1,301 @@
+"""The coverage map (scripts/coverage_map.py): classification, aggregation, backlog and the pin check on a synthetic collection."""
+import json
+import re
+import sys
+from pathlib import Path
+
+import pytest
+
+from pob2opt.catalog import stat_text as T
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
+import coverage_map as cm  # noqa: E402
+
+CSD = """description
+\t1 damage_+%
+\t1
+\t\t# "{0}% increased Damage"
+
+description
+\t1 base_maximum_life
+\t1
+\t\t# "{0:+d} to maximum Life"
+
+description
+\t1 minion_damage_+%
+\t1
+\t\t# "Minions deal {0}% increased Damage"
+
+description
+\t1 low_life_damage_+%
+\t1
+\t\t# "{0}% increased Damage while on [LowLife|Low Life]"
+
+description
+\t1 full_life_damage_+%
+\t1
+\t\t# "{0}% increased Damage while on [FullLife|Full Life]"
+
+description
+\t1 base_maximum_mana
+\t1
+\t\t# "{0:+d} to maximum Mana"
+
+description
+\t1 base_spirit
+\t1
+\t\t# "{0:+d} to Spirit"
+"""
+ENTRIES = T.parse_csd(CSD)
+
+
+def srow(stat, semantic=1, local=False):
+    return {"Id": stat, "IsLocal": local, "IsWeaponLocal": False, "Semantic": semantic}
+
+
+H = {k: c * 64 for k, c in (("a", "a"), ("b", "b"), ("c", "c"), ("d", "d"), ("s", "e"))}
+PINS = {"steam_build": "1", "schema_sha256": H["s"],
+        "snapshots": {"client_stats": H["a"], "support_text": H["b"], "passives": H["c"], "keystones": H["d"]}}
+
+
+def collection():
+    names = ["damage_+%", "base_maximum_life", "minion_damage_+%", "local_accuracy_rating", "unknown_stat_x",
+             "spell_minimum_base_fire_damage", "spell_maximum_base_fire_damage", "support_totem_life_+%",
+             "minion_skill_stat", "keystone_resolute_technique", "low_life_damage_+%", "full_life_damage_+%", "base_maximum_mana",
+             "base_spirit", "support_neutral_x", "support_gate_x"]
+    stats = {s: {"row": srow(s), "entry": ENTRIES.get(s)} for s in names}
+    return {
+        "schema": cm.SCHEMA,
+        "pins": PINS,
+        "excluded_mod_domains": {"6": 3},
+        "stats": stats,
+        "skills": [
+            {"id": "Fireball", "name": "Fireball", "types": ["Spell", "Hit"],
+             "stats": ["spell_minimum_base_fire_damage", "spell_maximum_base_fire_damage"]},
+            {"id": "FireballPlus", "name": "FireballPlus", "types": ["Spell", "Hit"],
+             "stats": ["spell_minimum_base_fire_damage", "unknown_stat_x"]},
+            {"id": "Raise", "name": "Raise", "types": ["Minion", "CreatesMinion"], "stats": ["minion_skill_stat"]},
+            {"id": "HeraldOfIcePlayer", "name": "Herald of Ice", "types": ["Hit", "Attack", "Herald", "Buff", "Persistent"],
+             "stats": ["spell_minimum_base_fire_damage"], "source": "item"},
+        ],
+        "supports": [
+            {"id": "SupportA", "name": "SupportA", "modeled": True, "reasons": [], "stats": {"damage_+%": ["modeled", ""]}},
+            {"id": "SupportBuckets", "name": "SupportBuckets", "modeled": True, "reasons": [],
+             "stats": {"damage_+%": ["modeled", ""], "support_neutral_x": ["neutral", ""], "support_gate_x": ["gate", ""]}},
+            {"id": "SupportTotem", "name": "SupportTotem", "modeled": False, "reasons": ["totem"],
+             "stats": {"support_totem_life_+%": ["totem", "added skill type"], "damage_+%": ["modeled", ""]}},
+        ],
+        "mods": [
+            {"id": "M1", "domain": "item", "kind": "prefix", "stats": ["damage_+%", "local_accuracy_rating"], "granted": False},
+            {"id": "M2", "domain": "item", "kind": "unique", "stats": ["minion_damage_+%", "unknown_stat_x"], "granted": True},
+            {"id": "M3", "domain": "item", "kind": "suffix",
+             "stats": ["low_life_damage_+%", "full_life_damage_+%", "base_maximum_mana", "base_spirit"], "granted": False},
+        ],
+        "nodes": [
+            {"graph_id": 1, "id": "n1", "kind": "small", "stats": ["base_maximum_life"], "granted_skill": False},
+            {"graph_id": 2, "id": "k1", "kind": "keystone", "stats": ["keystone_resolute_technique"], "granted_skill": False},
+            {"graph_id": 3, "id": "k2", "kind": "ascendancy notable", "stats": ["unknown_stat_x"], "granted_skill": False},
+        ],
+        "keystones": {"keystone_resolute_technique": {"status": "partial", "reason": "no x model"}},
+    }
+
+
+@pytest.fixture(scope="module")
+def result():
+    return cm.analyse(collection())
+
+
+def find(result, category, entity, stat):
+    return next(u for u in result["units"] if (u["category"], u["entity"], u["stat"]) == (category, entity, stat))
+
+
+def test_skill_stats_are_modeled_only_when_an_engine_reader_claims_them(result):
+    assert find(result, "skills", "Fireball", "spell_minimum_base_fire_damage")["status"] == "modeled"
+    assert find(result, "skills", "FireballPlus", "unknown_stat_x")["status"] == "missing"
+    by = {e["entity"]: e for e in result["entities"] if e["category"] == "skills"}
+    assert by["Fireball"]["status"] == "modeled"
+    assert by["FireballPlus"]["status"] == "partial"
+    assert by["Raise"]["status"] == "missing" and by["Raise"]["family"] == "minions and companions"
+
+
+def test_a_skill_without_an_engine_model_gives_its_delivery_family_to_every_stat(result):
+    u = find(result, "skills", "Raise", "minion_skill_stat")
+    assert (u["status"], u["family"]) == ("missing", "minions and companions")
+
+
+def test_supports_follow_the_v4_verdict_and_count_covered_stats(result):
+    by = {e["entity"]: e for e in result["entities"] if e["category"] == "supports"}
+    assert by["SupportA"]["status"] == "modeled"
+    assert by["SupportTotem"]["status"] == "partial" and by["SupportTotem"]["reason"] == "totem"
+    assert find(result, "supports", "SupportTotem", "damage_+%")["status"] == "modeled"
+    assert find(result, "supports", "SupportTotem", "support_totem_life_+%")["family"] == "totems, ballistae and banners"
+
+
+def test_mods_use_the_gear_locals_then_the_stat_lexicon(result):
+    assert find(result, "mods", "M1", "local_accuracy_rating")["reader"] == "gear weapon local"
+    assert find(result, "mods", "M1", "damage_+%")["status"] == "modeled"
+    assert find(result, "mods", "M2", "unknown_stat_x")["reason"] == "no description text"
+    assert find(result, "mods", "M2", "<grants a skill>")["status"] == "missing"
+
+
+def test_keystone_rules_decide_a_keystone_stat(result):
+    u = find(result, "passives", "k1", "keystone_resolute_technique")
+    assert (u["status"], u["reader"], u["reason"]) == ("partial", "keystone rules", "no x model")
+
+
+def test_support_buckets_are_not_modeled_and_make_the_entity_partial(result):
+    assert find(result, "supports", "SupportBuckets", "support_neutral_x")["status"] == "neutral"
+    assert find(result, "supports", "SupportBuckets", "support_gate_x")["status"] == "gate"
+    by = {e["entity"]: e for e in result["entities"] if e["category"] == "supports"}
+    assert by["SupportBuckets"]["status"] == "partial"  # the catalog models it, but two stats are not applied
+
+
+def test_conditions_are_modeled_only_when_the_uptime_model_evaluates_them(result):
+    low = find(result, "mods", "M3", "low_life_damage_+%")
+    assert low["status"] == "conditional" and "Low Life" in low["reason"] and low["family"] == "conditions and enemy states"
+    full = find(result, "mods", "M3", "full_life_damage_+%")
+    assert full["status"] == "modeled" and "uptime model" in full["reader"]
+
+
+def test_a_row_is_modeled_only_with_a_traced_scoring_path(result):
+    mana = find(result, "mods", "M3", "base_maximum_mana")
+    assert mana["status"] == "partial" and "opt-in" in mana["reason"]
+    spirit = find(result, "mods", "M3", "base_spirit")
+    assert spirit["status"] == "missing" and "no scoring path" in spirit["reason"]
+
+
+def test_a_herald_is_a_standing_effect_not_a_hit_skill(result):
+    by = {e["entity"]: e for e in result["entities"] if e["category"] == "skills"}
+    assert by["HeraldOfIcePlayer"]["status"] == "missing" and by["HeraldOfIcePlayer"]["family"] == "auras, buffs and reservation"
+    u = find(result, "skills", "HeraldOfIcePlayer", "spell_minimum_base_fire_damage")
+    assert u["status"] == "missing" and u["group"] == "item effect"
+
+
+def test_every_scoring_path_names_a_module_that_mentions_the_row():
+    root = Path(__file__).resolve().parents[2] / "pob2-optimizer" / "pob2opt"
+    for name, path in {**cm.SCORED, **cm.OPT_IN, **cm.UNSCORED}.items():
+        files = re.findall(r"[a-z_]+/[a-z_0-9]+\.py", path)
+        assert files, name
+        text = "".join((root / f).read_text(encoding="utf-8") for f in files)
+        stem = name.replace("Fire", "").replace("Cold", "").replace("Lightning", "").replace("Chaos", "")
+        assert name in text or stem in text, (name, path)
+
+
+def test_aggregate_headlines_and_weights(result):
+    rep = cm.aggregate(result)
+    cat = rep["categories"]
+    assert cat["skills"]["units"] == 6 and cat["skills"]["modeled"] == 3
+    assert cat["skills"]["coverage"] == pytest.approx(0.5)
+    assert cat["skills"]["entities"] == {"total": 4, "modeled": 1, "partial": 1, "missing": 2, "coverage": pytest.approx(0.25)}
+    assert cat["supports"]["by_status"]["neutral"] == 1 and cat["supports"]["by_status"]["gate"] == 1
+    total = sum(c["units"] for c in cat.values())
+    assert rep["overall"]["units"] == total
+    assert rep["overall"]["modeled"] == sum(c["modeled"] for c in cat.values())
+    assert rep["overall"]["coverage"] == pytest.approx(rep["overall"]["modeled"] / total, abs=1e-6)
+    assert rep["overall"]["balanced"] == pytest.approx(sum(c["coverage"] for c in cat.values()) / 4, abs=1e-6)
+    assert cat["passives"]["by_status"]["partial"] == 1  # the partial keystone does not count as modeled
+    for v in cat.values():
+        assert sum(v["by_status"].values()) == v["units"]
+
+
+def test_backlog_is_ranked_by_distinct_stats_then_units():
+    rows = [("a", "x"), ("b", "x"), ("a", "x"), ("c", "y"), ("d", "z"), ("e", "z"), ("f", "z")]
+    units = [{"category": "mods", "entity": f"m{i}", "group": "g", "stat": s, "status": "missing", "reader": "", "reason": "r",
+              "family": f} for i, (s, f) in enumerate(rows)]
+    units.append({"category": "mods", "entity": "m9", "group": "g", "stat": "g", "status": "modeled", "reader": "r", "reason": "",
+                  "family": "z"})
+    ranked = cm.backlog(units)
+    assert [(p["package"], p["unlocks_stats"], p["unlocks_units"]) for p in ranked] == [("z", 3, 3), ("x", 2, 3), ("y", 1, 1)]
+    assert [p["rank"] for p in ranked] == [1, 2, 3]
+
+
+@pytest.mark.parametrize("stat,text,want", [
+    ("totem_life_+%", "", "totems, ballistae and banners"),
+    ("number_of_chains", "", "projectiles, chain and fork"),
+    ("ignite_duration_+%", "", "ignite and burning"),
+    ("energy_shield_recharge_rate_+%", "", "leech, regeneration and recovery"),
+    ("zzz_nothing", "", "other"),
+])
+def test_family_grammar(stat, text, want):
+    assert cm.family_of(stat, text)[0] == want
+
+
+def test_every_family_has_a_work_package_text():
+    assert all(cm.FAMILY_PACKAGE[n] for n in [f[0] for f in cm.FAMILIES] + ["other"])
+
+
+def test_pin_comparison_names_each_difference():
+    now = {"steam_build": "2", "schema_sha256": H["s"], "snapshots": {**PINS["snapshots"], "keystones": H["a"]}}
+    assert cm.compare_pins(now, PINS) == ["run: steam_build 2 (recorded 1)", "run: snapshot keystones hash differs"]
+    assert cm.compare_pins(PINS, PINS) == []
+    assert cm.compare_pins({**PINS, "schema_sha256": H["a"]}, PINS) == [
+        f"run: schema_sha256 {H['a']} (recorded {H['s']})"]
+
+
+def written(tmp_path):
+    (tmp_path / "cache").mkdir(exist_ok=True)
+    (tmp_path / "cache" / "collection.json").write_text(json.dumps(collection()), encoding="utf-8")
+    out = tmp_path / "out.json"
+    args = ["--cache", str(tmp_path / "cache"), "--json", str(out), "--md", str(tmp_path / "out.md")]
+    assert cm.main(args) == 0
+    return args, out, json.loads(out.read_text(encoding="utf-8"))
+
+
+def test_a_written_record_passes_the_offline_check_and_a_broken_one_fails_cleanly(tmp_path, capsys):
+    args, out, report = written(tmp_path)
+    assert cm.validate_record(report) == []
+    assert cm.main(["--check-record", str(out)]) == 0
+    broken = json.loads(json.dumps(report))
+    broken["categories"]["mods"]["modeled"] += 1
+    assert any("mods" in p for p in cm.validate_record(broken))
+    del broken["categories"]["skills"]
+    assert cm.validate_record(broken)
+    for bad in ({}, {"schema": cm.SCHEMA}, {"schema": cm.SCHEMA, "pins": 3}):
+        assert cm.validate_record(bad)
+    junk = tmp_path / "junk.json"
+    junk.write_text("not json", encoding="utf-8")
+    assert cm.main(["--check-record", str(junk)]) == 1
+    assert cm.main(["--check-record", str(tmp_path / "missing.json")]) == 1
+    assert "FAIL" in capsys.readouterr().err
+
+
+def test_baseline_guards_each_category_and_the_pins_and_rejects_a_malformed_record(tmp_path, capsys):
+    args, out, report = written(tmp_path)
+    assert cm.main(args + ["--baseline", str(out)]) == 0
+    base = tmp_path / "base.json"
+    skewed = json.loads(json.dumps(report))
+    skewed["categories"]["mods"]["coverage"] += 0.05
+    skewed["categories"]["supports"]["coverage"] -= 0.05
+    assert cm.guard(report, skewed) == [f"mods coverage fell: {cm.pct(report['categories']['mods']['coverage'])} < "
+                                        f"{cm.pct(skewed['categories']['mods']['coverage'])}"]
+    assert cm.guard(report, skewed, tolerance=0.1) == []
+    moved = {**report, "pins": {**report["pins"], "steam_build": "9"}}
+    base.write_text(json.dumps(moved), encoding="utf-8")
+    assert cm.main(args + ["--baseline", str(base)]) == 1
+    schema = {**report, "pins": {**report["pins"], "schema_sha256": H["a"]}}
+    base.write_text(json.dumps(schema), encoding="utf-8")
+    assert cm.main(args + ["--baseline", str(base)]) == 1
+    base.write_text(json.dumps({"schema": cm.SCHEMA, "overall": {}}), encoding="utf-8")
+    assert cm.main(args + ["--baseline", str(base)]) == 2
+    base.write_text("{", encoding="utf-8")
+    assert cm.main(args + ["--baseline", str(base)]) == 2
+    assert "FAIL" in capsys.readouterr().err
+
+
+def test_baseline_reads_the_pins_from_the_live_client_when_one_is_given(tmp_path, monkeypatch, capsys):
+    args, out, report = written(tmp_path)
+    live = {**PINS, "snapshots": {**PINS["snapshots"], "passives": H["d"]}}
+    monkeypatch.setattr(cm, "live_pins", lambda install, tools: live)
+    live_args = args + ["--baseline", str(out), "--install", str(tmp_path), "--tools", str(tmp_path)]
+    assert cm.main(live_args) == 1  # the cache matches the record but the live client does not
+    err = capsys.readouterr().err
+    assert "live client: snapshot passives hash differs" in err and "collection: snapshot passives" in err
+    monkeypatch.setattr(cm, "live_pins", lambda install, tools: PINS)
+    assert cm.main(live_args) == 0
+    assert cm.main(args + ["--baseline", str(out)]) == 0
+    assert "no client given" in capsys.readouterr().err
+
+
+def test_the_committed_record_is_well_formed():
+    record = Path(__file__).resolve().parents[2] / "docs" / "evidence" / "COVERAGE-MAP" / "coverage-map.json"
+    assert cm.validate_record(json.loads(record.read_text(encoding="utf-8"))) == []
