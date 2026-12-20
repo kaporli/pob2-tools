@@ -92,7 +92,7 @@ class Collected:
 
 
 def collect(passive_index, gear_index, weapons, nodes, items, scope="hit", jewels=(), jewel_index=None,
-            character=None, ascendancy=None):
+            character=None, ascendancy=None, tree=""):
     """Rows from allocated nodes and worn items, local blocks and everything refused.
 
     jewels: jewels in allocated sockets (catalog.jewels.resolve), read with jewel_index. Their rows, refusals and partial
@@ -101,12 +101,15 @@ def collect(passive_index, gear_index, weapons, nodes, items, scope="hit", jewel
     character, ascendancy: the build's class name and ascendancy id. Switchable nodes then read the option of that class
     (catalog.passives.resolve_node; the index needs the node options, schema /3). Without them nothing is switched.
 
+    tree (opt-in): "on-tree" or "connected" refuses allocated nodes off the passive tree (schema /4 index; see
+    catalog.passives.node_modifiers). The default checks nothing.
+
     scope applies to gear only: "all" reads a local armour stat as the item's own row. Passive rows
     are the client lexicon's in either scope; `bucket` and `defences` decide which of them apply.
     """
     if type(nodes) is not tuple or type(items) is not tuple:
         raise ValueError("nodes and items must be tuples")
-    node_out = passives.node_modifiers(passive_index, nodes, character, ascendancy)
+    node_out = passives.node_modifiers(passive_index, nodes, character, ascendancy, tree)
     item_out = gear.item_modifiers(list(items), gear_index, weapons, scope)
     if jewels:
         if jewel_index is None:

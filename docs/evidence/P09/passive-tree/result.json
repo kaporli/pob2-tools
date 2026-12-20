@@ -1,0 +1,82 @@
+{
+ "steam_build": "27491293",
+ "passives_hash": "1af67a9861fa7615e5af5a8d416f275c684273ab7659644d992952fd00259a86",
+ "client_rows": 10948,
+ "unused_ascendancies": [
+  "Druid3",
+  "Duelist3",
+  "Marauder1",
+  "Marauder2",
+  "Marauder3",
+  "Ranger2",
+  "Shadow3",
+  "Templar1",
+  "Templar2",
+  "Templar3"
+ ],
+ "on_tree": 5445,
+ "pob_nodes": 5443,
+ "in_both": 5443,
+ "only_engine": [
+  [
+   53403,
+   "AscendancyWitch2Notable10",
+   "[DNT] Risen Flesh",
+   []
+  ],
+  [
+   63710,
+   "mastery_bleeding81",
+   "",
+   []
+  ]
+ ],
+ "only_pob": [],
+ "detached": 42,
+ "edges": 6441,
+ "starts": [
+  {
+   "node": 44683,
+   "characters": [
+    "Monk",
+    "Shadow"
+   ]
+  },
+  {
+   "node": 47175,
+   "characters": [
+    "Marauder",
+    "Warrior"
+   ]
+  },
+  {
+   "node": 50459,
+   "characters": [
+    "Huntress",
+    "Ranger"
+   ]
+  },
+  {
+   "node": 50986,
+   "characters": [
+    "Duelist",
+    "Mercenary"
+   ]
+  },
+  {
+   "node": 54447,
+   "characters": [
+    "Sorceress",
+    "Witch"
+   ]
+  },
+  {
+   "node": 61525,
+   "characters": [
+    "Druid",
+    "Templar"
+   ]
+  }
+ ],
+ "ascendancy_starts": 26
+}

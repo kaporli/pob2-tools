@@ -3,6 +3,7 @@
 // Prints JSON {bundles, files, contents} with contents as {path: utf-8 text}, or {path: null} if absent.
 // Arguments of the form table:<Name>:<Column>,<Column> read Data/Balance/<Name>.datc64 into tables[Name] rows
 // (pinned schema, same column decoding as chayula_dat.mjs).
+// Arguments of the form bin:<path> read a bundle file as raw bytes into binary[path] (base64); `binary` is printed only then.
 import { readFile } from 'node:fs/promises'
 import { createHash } from 'node:crypto'
 import { createRequire } from 'node:module'
@@ -42,7 +43,7 @@ function descriptor({type, array, interval}) {
   else throw Error('unsupported column type ' + type)
   return shape
 }
-const files = {}, contents = {}, tables = {}
+const files = {}, contents = {}, tables = {}, binary = {}
 for (const path of paths.filter(p => p.startsWith('table:'))) {
   const [, name, columns] = path.split(':')
   const data = await loader.getFileContents('Data/Balance/' + name + '.datc64')
@@ -60,7 +61,13 @@ for (const path of paths.filter(p => p.startsWith('table:'))) {
   const cols = keys.map(k => readColumn(headers.find(h => h.name === k), dat))
   tables[name] = Array.from({length: dat.rowCount}, (_, i) => Object.fromEntries(keys.map((k, j) => [k, cols[j][i]])))
 }
-for (const path of paths.filter(p => !p.startsWith('table:'))) {
+for (const spec of paths.filter(p => p.startsWith('bin:'))) {
+  const path = spec.slice(4)
+  const data = await loader.getFileContents(path)
+  files[path] = sha(data)
+  binary[path] = Buffer.from(data).toString('base64')
+}
+for (const path of paths.filter(p => !p.startsWith('table:') && !p.startsWith('bin:'))) {
   let data = null
   try { data = await loader.getFileContents(path) } catch (e) { data = null }
   if (data) {
@@ -71,4 +78,4 @@ for (const path of paths.filter(p => !p.startsWith('table:'))) {
     contents[path] = text.replace(/^\uFEFF/, '')
   } else contents[path] = null
 }
-process.stdout.write(JSON.stringify({bundles, files, contents, tables, schema_hash: sha(schemaBytes)}))
+process.stdout.write(JSON.stringify({bundles, files, contents, tables, ...(Object.keys(binary).length ? {binary} : {}), schema_hash: sha(schemaBytes)}))
