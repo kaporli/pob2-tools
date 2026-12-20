@@ -110,6 +110,22 @@ def capture(install, tools):
     }
 
 
+def capture2(install, tools):
+    """catalog.skill_timing/2 (#313): timing of every level of the cost snapshot /2 (additional effects included), bound to it."""
+    from ..chayula.client import read_tables
+    from ..domain.identity import content_hash
+    from .skill_costs import cost_snapshot
+
+    build, versions, digest, raw = read_tables(install, tools, links2=True)
+    costs = cost_snapshot(build, versions, digest, raw, links2=True)
+    levels = project_timing(raw["tables"], costs["levels"])
+    return {
+        "schema": "catalog.skill_timing/2", "patch_verified": False,
+        "sources": costs["sources"], "cost_snapshot_sha256": content_hash(costs),
+        "levels": levels, "levels_sha256": content_hash(levels),
+    }
+
+
 def main():
     import argparse
     import json

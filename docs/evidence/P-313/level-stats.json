@@ -1,0 +1,426 @@
+{
+ "chaos_mastery": {
+  "allowed": [
+   "Chaos"
+  ],
+  "excluded": [
+   "SingleLevelSkill"
+  ],
+  "support_text": "Supports [Chaos] Skills, granting them an additional level. Cannot Support Skills which do not have levels."
+ },
+ "client_strings": {
+  "ItemDisplayGrantedSkill": "Grants Skill: <underline>{{Level {1} {0}}}",
+  "ItemDisplayGrantedSkillNoScaling": "Grants Skill: <underline>{{{0}}}",
+  "ItemDisplaySkillGemLevelIsCopyingGemLevelFromParent": "Effect scaled with the Level of the {0} Gem this is Socketed into",
+  "ItemDisplaySkillGemLevelWillCopyGemLevelFromParent": "Will scale effect with the Level of the Gem it is socketed into",
+  "SkillLevelFromGrantedSkill": "This skill is from a weapon and can only be upgraded by getting a new weapon"
+ },
+ "level_stats": {
+  "conditional": {
+   "supported_active_skill_gem_level_+_if_no_other_supports": "",
+   "supported_active_skill_gem_level_+_if_one_other_support": "",
+   "supported_active_skill_gem_level_+_if_two_other_supports": ""
+  },
+  "global": {
+   "all_skill_gem_level_+": {
+    "requires": null,
+    "types": [],
+    "wording": "{0:+d} to Level of all Skills"
+   },
+   "attack_skill_gem_level_+": {
+    "requires": null,
+    "types": [
+     "Attack"
+    ],
+    "wording": "{0:+d} to Level of all [Attack] Skills"
+   },
+   "aura_skill_gem_level_+": {
+    "requires": null,
+    "types": [
+     "Aura"
+    ],
+    "wording": "{0:+d} to Level of all [Aura] Skills"
+   },
+   "bow_skill_gem_level_+": {
+    "requires": null,
+    "types": [
+     "Bow"
+    ],
+    "wording": "{0:+d} to Level of all Bow Skill Gems"
+   },
+   "chaos_skill_gem_level_+": {
+    "requires": null,
+    "types": [
+     "Chaos"
+    ],
+    "wording": "{0:+d} to Level of all [Chaos] Skills"
+   },
+   "chaos_spell_skill_gem_level_+": {
+    "requires": null,
+    "types": [
+     "Chaos",
+     "Spell"
+    ],
+    "wording": "{0:+d} to Level of all [Chaos|Chaos] [Spell|Spell] Skills"
+   },
+   "cold_skill_gem_level_+": {
+    "requires": null,
+    "types": [
+     "Cold"
+    ],
+    "wording": "{0:+d} to Level of all [Cold] Skills"
+   },
+   "cold_spell_skill_gem_level_+": {
+    "requires": null,
+    "types": [
+     "Cold",
+     "Spell"
+    ],
+    "wording": "{0:+d} to Level of all [Cold|Cold] [Spell|Spell] Skills"
+   },
+   "dexterity_skill_gem_level_+": {
+    "requires": "Dexterity",
+    "types": [],
+    "wording": "{0:+d} to Level of all Skills with a [Dexterity] requirement"
+   },
+   "fire_skill_gem_level_+": {
+    "requires": null,
+    "types": [
+     "Fire"
+    ],
+    "wording": "{0:+d} to Level of all [Fire] Skills"
+   },
+   "fire_spell_skill_gem_level_+": {
+    "requires": null,
+    "types": [
+     "Fire",
+     "Spell"
+    ],
+    "wording": "{0:+d} to Level of all [Fire|Fire] [Spell|Spell] Skills"
+   },
+   "grenade_skill_gem_level_+": {
+    "requires": null,
+    "types": [
+     "Grenade"
+    ],
+    "wording": "{0:+d} to Level of all [Grenade] Skill Gems"
+   },
+   "hazard_skill_gem_level_+": {
+    "requires": null,
+    "types": [
+     "Hazard"
+    ],
+    "wording": "{0:+d} to Level of all [Hazard] Skill Gems"
+   },
+   "herald_skill_gem_level_+": {
+    "requires": null,
+    "types": [
+     "Herald"
+    ],
+    "wording": "{0:+d} to Level of all [Herald] Skill Gems"
+   },
+   "intelligence_skill_gem_level_+": {
+    "requires": "Intelligence",
+    "types": [],
+    "wording": "{0:+d} to Level of all Skills with an [Intelligence] requirement"
+   },
+   "lightning_skill_gem_level_+": {
+    "requires": null,
+    "types": [
+     "Lightning"
+    ],
+    "wording": "{0:+d} to Level of all [Lightning] Skills"
+   },
+   "lightning_spell_skill_gem_level_+": {
+    "requires": null,
+    "types": [
+     "Lightning",
+     "Spell"
+    ],
+    "wording": "{0:+d} to Level of all [Lightning|Lightning] [Spell|Spell] Skills"
+   },
+   "link_skill_gem_level_+": {
+    "requires": null,
+    "types": [
+     "Link"
+    ],
+    "wording": "{0:+d} to Level of all [Link] Skill Gems"
+   },
+   "mark_skill_gem_level_+": {
+    "requires": null,
+    "types": [
+     "Mark"
+    ],
+    "wording": "{0:+d} to Level of all [Mark] Skills"
+   },
+   "melee_skill_gem_level_+": {
+    "requires": null,
+    "types": [
+     "Melee"
+    ],
+    "wording": "{0:+d} to Level of all [Melee|Melee] Skills"
+   },
+   "minion_skill_gem_level_+": {
+    "requires": null,
+    "types": [
+     "Minion"
+    ],
+    "wording": "{0:+d} to Level of all [Minion|Minion] Skills"
+   },
+   "nova_skill_gem_level_+": {
+    "requires": null,
+    "types": [
+     "Nova"
+    ],
+    "wording": "{0:+d} to Level of all [Nova] Skill Gems"
+   },
+   "physical_skill_gem_level_+": {
+    "requires": null,
+    "types": [
+     "Physical"
+    ],
+    "wording": "{0:+d} to Level of all [Physical] Skills"
+   },
+   "physical_spell_skill_gem_level_+": {
+    "requires": null,
+    "types": [
+     "Physical",
+     "Spell"
+    ],
+    "wording": "{0:+d} to Level of all [Physical|Physical] [Spell|Spell] Skills"
+   },
+   "plant_skill_gem_level_+": {
+    "requires": null,
+    "types": [
+     "Plant"
+    ],
+    "wording": "{0:+d} to Level of all [Plant] Skill Gems"
+   },
+   "projectile_skill_gem_level_+": {
+    "requires": null,
+    "types": [
+     "Projectile"
+    ],
+    "wording": "{0:+d} to Level of all [Projectile] Skills"
+   },
+   "slam_skill_gem_level_+": {
+    "requires": null,
+    "types": [
+     "Slam"
+    ],
+    "wording": "{0:+d} to Level of all [Slam] Skill Gems"
+   },
+   "spell_skill_gem_level_+": {
+    "requires": null,
+    "types": [
+     "Spell"
+    ],
+    "wording": "{0:+d} to Level of all [Spell|Spell] Skills"
+   },
+   "storm_skill_gem_level_+": {
+    "requires": null,
+    "types": [
+     "Storm"
+    ],
+    "wording": "{0:+d} to Level of all [Storm] Skill Gems"
+   },
+   "strength_skill_gem_level_+": {
+    "requires": "Strength",
+    "types": [],
+    "wording": "{0:+d} to Level of all Skills with a [Strength] requirement"
+   },
+   "strike_skill_gem_level_+": {
+    "requires": null,
+    "types": [
+     "Strike"
+    ],
+    "wording": "{0:+d} to Level of all [Strike] Skill Gems"
+   },
+   "vaal_skill_gem_level_+": {
+    "requires": null,
+    "types": [
+     "Vaal"
+    ],
+    "wording": "{0:+d} to Level of all Vaal Skill Gems"
+   },
+   "warcry_skill_gem_level_+": {
+    "requires": null,
+    "types": [
+     "Warcry"
+    ],
+    "wording": "{0:+d} to Level of all [Warcry] Skill Gems"
+   },
+   "wind_skill_gem_level_+": {
+    "requires": null,
+    "types": [
+     "Wind"
+    ],
+    "wording": "{0:+d} to Level of all [Wind] Skill Gems"
+   }
+  },
+  "per_gem": {
+   "despair_gem_level_+": {
+    "effects": [
+     "DespairPlayer"
+    ],
+    "wording": "{0:+d} to Level of [Despair] Skills"
+   },
+   "elemental_weakness_gem_level_+": {
+    "effects": [
+     "ElementalWeaknessPlayer"
+    ],
+    "wording": "{0:+d} to Level of [ElementalWeakness|Elemental Weakness] Skills"
+   },
+   "enfeeble_gem_level_+": {
+    "effects": [
+     "EnfeeblePlayer"
+    ],
+    "wording": "{0:+d} to Level of [Enfeeble] Skills"
+   },
+   "raise_spectre_gem_level_+": {
+    "effects": [
+     "SummonSpectrePlayer"
+    ],
+    "wording": "{0:+d} to Level of all Raise Spectre Gems"
+   },
+   "raise_zombie_gem_level_+": {
+    "effects": [
+     "RaiseZombiePlayer"
+    ],
+    "wording": "{0:+d} to Level of all Raise Zombie Gems"
+   },
+   "summon_skeleton_gem_level_+": {
+    "effects": [
+     "CommandSkeletalArsonistPlayer",
+     "CommandSkeletalBrutesPlayer",
+     "CommandSkeletalFrostMagePlayer",
+     "CommandSkeletalReaversPlayer",
+     "CommandSkeletalSniperPlayer",
+     "CommandSkeletalStormMagePlayer",
+     "SummonSkeletalArsonistsPlayer",
+     "SummonSkeletalBrutesPlayer",
+     "SummonSkeletalClericsPlayer",
+     "SummonSkeletalFrostMagesPlayer",
+     "SummonSkeletalReaversPlayer",
+     "SummonSkeletalSnipersPlayer",
+     "SummonSkeletalStormMagesPlayer",
+     "SummonSkeletalWarriorsPlayer"
+    ],
+    "wording": "{0:+d} to Level of all Summon Skeleton Gems"
+   },
+   "temporal_chains_gem_level_+": {
+    "effects": [
+     "TemporalChainsPlayer"
+    ],
+    "wording": "{0:+d} to Level of [TemporalChains|Temporal Chains] Skills"
+   },
+   "vulnerability_gem_level_+": {
+    "effects": [
+     "VulnerabilityPlayer"
+    ],
+    "wording": "{0:+d} to Level of [Vulnerability] Skills"
+   }
+  },
+  "socketed": {
+   "local_gem_level_+": "{0:+d} to Level of Socketed Gems",
+   "local_socketed_active_skill_gem_level_+": "{0:+d} to Level of Socketed Skill Gems",
+   "local_socketed_area_of_effect_gem_level_+": "{0:+d} to Level of Socketed AoE Gems",
+   "local_socketed_aura_gem_level_+": "{0:+d} to Level of Socketed Aura Gems",
+   "local_socketed_bow_gem_level_+": "{0:+d} to Level of Socketed Bow Gems",
+   "local_socketed_chaos_gem_level_+": "{0:+d} to Level of Socketed Chaos Gems",
+   "local_socketed_cold_gem_level_+": "{0:+d} to Level of Socketed Cold Gems",
+   "local_socketed_curse_gem_level_+": "{0:+d} to Level of Socketed [Curse] Gems",
+   "local_socketed_dexterity_gem_level_+": "{0:+d} to Level of Socketed [Dexterity] Gems",
+   "local_socketed_duration_gem_level_+": "{0:+d} to Level of Socketed Duration Gems",
+   "local_socketed_elemental_gem_level_+": "{0:+d} to Level of Socketed Elemental Gems",
+   "local_socketed_fire_gem_level_+": "{0:+d} to Level of Socketed Fire Gems",
+   "local_socketed_gem_level_+": "{0:+d} to Level of Socketed Gems",
+   "local_socketed_golem_gem_level_+": "{0:+d} to Level of Socketed Golem Gems",
+   "local_socketed_herald_gem_level_+": "{0:+d} to Level of Socketed [Herald] Gems",
+   "local_socketed_hex_gem_level_+": "{0:+d} to Level of Socketed [Curse] Gems",
+   "local_socketed_intelligence_gem_level_+": "{0:+d} to Level of Socketed [Intelligence] Gems",
+   "local_socketed_lightning_gem_level_+": "{0:+d} to Level of Socketed Lightning Gems",
+   "local_socketed_melee_gem_level_+": "{0:+d} to Level of Socketed [Melee] Gems",
+   "local_socketed_minion_gem_level_+": "{0:+d} to Level of Socketed Minion Gems",
+   "local_socketed_movement_gem_level_+": "{0:+d} to Level of Socketed Movement Gems",
+   "local_socketed_non_vaal_gem_level_+": "{0:+d} to Level of Socketed Non-Vaal Gems",
+   "local_socketed_projectile_gem_level_+": "{0:+d} to Level of Socketed Projectile Gems",
+   "local_socketed_skill_gem_level_+1_per_x_player_levels": "+1 to Level of Socketed Skill Gems per {0} Player Levels",
+   "local_socketed_spell_gem_level_+": "{0:+d} to Level of Socketed Spell Gems",
+   "local_socketed_strength_gem_level_+": "{0:+d} to Level of Socketed [Strength] Gems",
+   "local_socketed_support_gem_level_+": "{0:+d} to Level of Socketed Support Gems",
+   "local_socketed_trap_gem_level_+": "{0:+d} to Level of Socketed Trap Gems",
+   "local_socketed_vaal_gem_level_+": "{0:+d} to Level of Socketed Vaal Gems",
+   "local_socketed_warcry_gem_level_+": "{0:+d} to Level of Socketed Warcry Gems"
+  },
+  "support": {
+   "supported_active_skill_gem_level_+": "",
+   "supported_aura_skill_gem_level_+": "",
+   "supported_chaos_skill_gem_level_+": "",
+   "supported_cold_skill_gem_level_+": "",
+   "supported_curse_skill_gem_level_+": "",
+   "supported_elemental_skill_gem_level_+": "",
+   "supported_fire_skill_gem_level_+": "",
+   "supported_lightning_skill_gem_level_+": "",
+   "supported_minion_skill_gem_level_+": "",
+   "supported_physical_skill_gem_level_+": "",
+   "supported_strike_skill_gem_level_+": ""
+  },
+  "unclassified": {
+   "active_skill_level_+": {
+    "reason": "text is not 'to Level of all <keywords> Skills'",
+    "wording": "{0:+d} to Level of Skills"
+   },
+   "corrupted_skill_gem_level_+": {
+    "reason": "keyword 'Corrupted' is no skill type",
+    "wording": "{0:+d} to Level of all [Corrupted] Skill Gems"
+   },
+   "corrupted_spell_skill_gem_level_+": {
+    "reason": "keyword 'Corrupted' is no skill type",
+    "wording": "{0:+d} to Level of all [Corrupted] [Spell] Skill Gems"
+   },
+   "critical_support_gem_level_+": {
+    "reason": "keyword 'Critical' is no skill type",
+    "wording": "{0:+d} to Level of all Critical Support Gems"
+   },
+   "crossbow_skill_gem_level_+": {
+    "reason": "keyword 'Crossbow' is no skill type",
+    "wording": "{0:+d} to Level of all [Crossbow|Crossbow] Skill Gems"
+   },
+   "curse_skill_gem_level_+": {
+    "reason": "keyword 'Curse' is no skill type",
+    "wording": "{0:+d} to Level of all [Curse] Skills"
+   },
+   "demon_form_grants_spell_gem_level_+": {
+    "reason": "no English text",
+    "wording": ""
+   },
+   "elemental_skill_gem_level_+": {
+    "reason": "keyword 'ElementalDamage' is no skill type",
+    "wording": "{0:+d} to Level of all [ElementalDamage|Elemental] Skills"
+   },
+   "sword_skill_gem_level_+": {
+    "reason": "keyword 'Sword' is no skill type",
+    "wording": "{0:+d} to Level of all [Sword] Skill Gems"
+   },
+   "totem_skill_gem_level_+": {
+    "reason": "keyword 'Totem' is no skill type",
+    "wording": "{0:+d} to Level of all [Totem] Skill Gems"
+   },
+   "trap_skill_gem_level_+": {
+    "reason": "keyword 'Trap' is no skill type",
+    "wording": "{0:+d} to Level of all [Trap] Skills"
+   },
+   "unique_jewel_specific_skill_level_+_level": {
+    "reason": "text is not 'to Level of all <keywords> Skills'",
+    "wording": "+{0} to Level of all {1} Skills"
+   },
+   "unique_jewel_specific_skill_level_+_skill": {
+    "reason": "text is not 'to Level of all <keywords> Skills'",
+    "wording": "+{0} to Level of all {1} Skills"
+   }
+  }
+ },
+ "schema": "catalog.granted_skills/2",
+ "steam_build": "27491293"
+}

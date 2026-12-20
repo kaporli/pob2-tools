@@ -204,7 +204,7 @@ class DamageReplay:
         # Opt-in: catalog.mark_effects index ({effect id: {...}}) for the Marked enemy state named by an effect id (round 3).
         self.marks = None
         if (not isinstance(damage, dict) or damage.get("schema") not in ("catalog.base_damage/1", "catalog.typed_damage/1",
-                                                                "catalog.typed_damage/2", "catalog.typed_damage/3")
+                                                                "catalog.typed_damage/2", "catalog.typed_damage/3", "catalog.typed_damage/4")
                 or content_hash(damage) != damage_hash):
             raise ValueError("invalid or stale damage snapshot")
         _check_sources(profiles, damage)
@@ -262,7 +262,13 @@ class DamageReplay:
         if len(self._levels) != expected:
             raise ValueError("extra damage levels")
 
-        self._crit = damage["schema"] == "catalog.typed_damage/3"
+        self._crit = damage["schema"] in ("catalog.typed_damage/3", "catalog.typed_damage/4")
+        if damage["schema"] == "catalog.typed_damage/4" and (passives is not None or gear is not None) and (
+                conversions is None or conversions[0].get("schema") != skill_conversions.SCHEMA3):
+            # A /2 conversions snapshot has no rows for additional effects, so nodes and items would skip their conversions silently.
+            raise ValueError("typed_damage/4 (additional effects) with passives and gear needs a skill conversions /3 snapshot")
+        if damage["schema"] != "catalog.typed_damage/4" and conversions is not None and conversions[0].get("schema") == skill_conversions.SCHEMA3:
+            raise ValueError("a skill conversions /3 snapshot goes with typed_damage/4")
         self._sets = self._crit or damage["schema"] == "catalog.typed_damage/2"
         self._typed = self._sets or damage["schema"] == "catalog.typed_damage/1"
         self._rule = ("typed-hit/3" if self._crit else "typed-hit/2" if self._sets
@@ -285,7 +291,7 @@ class DamageReplay:
             if self._v4:
                 if conversions is None:
                     raise ValueError("nodes and items need a skill conversions snapshot")
-                if conversions[0].get("schema") != skill_conversions.SCHEMA2:
+                if conversions[0].get("schema") not in (skill_conversions.SCHEMA2, skill_conversions.SCHEMA3):
                     raise ValueError("typed-hit/4 is retired: a skill conversions /2 snapshot is required")
                 self._conv = skill_conversions.load(*conversions)
                 self._conv_mods = skill_conversions.details(conversions[0])
