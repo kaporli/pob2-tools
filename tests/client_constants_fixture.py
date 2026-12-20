@@ -6,7 +6,8 @@ from pob2opt.domain.identity import content_hash
 def snapshot(**character):
     stats = {"life_per_level": 12, "mana_per_level": 4, "accuracy_rating_per_level": 6, "base_evasion_rating": 7,
              "maximum_physical_damage_reduction_%": 90, "base_maximum_all_resistances_%": 75,
-             "base_critical_hit_damage_bonus": 100, **character}
+             "base_critical_hit_damage_bonus": 100,
+             "character_inherent_mana_regeneration_rate_per_minute_%": 240, **character}
     monster = {"maximum_physical_damage_reduction_%": 75, "base_maximum_all_resistances_%": 75,
                "base_critical_hit_damage_bonus": 30}
     return {"schema": client_constants.SCHEMA, "sources": {"steam_build": "0"},

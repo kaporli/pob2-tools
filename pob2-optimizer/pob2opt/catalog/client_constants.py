@@ -22,7 +22,7 @@ GAME_CONSTANTS = ("DefaultMaxEvadeChancePercent",)
 # Stat ids each consumer reads, per object file.
 CHARACTER_STATS = ("life_per_level", "mana_per_level", "accuracy_rating_per_level", "base_evasion_rating",
                    "maximum_physical_damage_reduction_%", "base_maximum_all_resistances_%",
-                   "base_critical_hit_damage_bonus")
+                   "base_critical_hit_damage_bonus", "character_inherent_mana_regeneration_rate_per_minute_%")
 MONSTER_STATS = ("maximum_physical_damage_reduction_%", "base_maximum_all_resistances_%",
                  "base_critical_hit_damage_bonus")
 
@@ -127,6 +127,7 @@ class Constants:
     monster_max_resist: int
     player_crit_bonus: int  # base_critical_hit_damage_bonus: extra damage percent on a critical hit
     monster_crit_bonus: int
+    mana_regen_per_minute_percent: int  # character_inherent_mana_regeneration_rate_per_minute_%: percent of maximum Mana per minute
     evade_cap: int  # GameConstants DefaultMaxEvadeChancePercent
     resist_penalties: tuple  # distinct HideoutResistPenalties values, 0 down to the endgame penalty
 
@@ -169,6 +170,7 @@ def load(snapshot, digest):
         monster_physical_cap=mo["maximum_physical_damage_reduction_%"],
         player_max_resist=ch["base_maximum_all_resistances_%"], monster_max_resist=mo["base_maximum_all_resistances_%"],
         player_crit_bonus=ch["base_critical_hit_damage_bonus"], monster_crit_bonus=mo["base_critical_hit_damage_bonus"],
+        mana_regen_per_minute_percent=ch["character_inherent_mana_regeneration_rate_per_minute_%"],
         evade_cap=_int(evade.get("value"), "DefaultMaxEvadeChancePercent"), resist_penalties=penalties)
 
 
