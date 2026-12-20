@@ -346,9 +346,9 @@ def test_skill_radii_scale_together_and_refusals():
     assert (spear.secondary_radius_units, spear.tertiary_radius_units) == (16, 21)
     with pytest.raises(ValueError, match="final"):
         g.skill_geometry(S3, "Nova", 1, radius_units=20, area_rows=rows)
-    with pytest.raises(ValueError, match="own area stats"):
-        g.skill_geometry(S3, "Sheet", 1, area_rows=rows)
-    assert g.skill_geometry(S3, "Sheet", 1).radius_units == 20  # without rows nothing changes
+    # the skill's own final radius percent (10) now applies: floor(109 * 110 / 100) = 119, 20 * 119 // 100
+    assert g.skill_geometry(S3, "Sheet", 1, area_rows=rows).radius_units == 23
+    assert g.skill_geometry(S3, "Sheet", 1).radius_units == 20  # without rows or own_area nothing changes
     assert g.skill_geometry(S3, "Nova", 1, area_rows=[]).radius_units == 32
 
 

@@ -1,4 +1,4 @@
-# Scenario geometry and proxy clear time (#82, first PR; survival gate in the second; forks, chains, area modifiers and stat sets in the third)
+# Scenario geometry and proxy clear time (#82, first PR; survival gate in the second; forks, chains, area modifiers and stat sets in the third; own area stats, support eligibility, fork angle and depth in the fourth)
 
 Opt-in modules: `catalog/skill_geometry.py` (client data), `combat/geometry.py` and `combat/geometry_model.py` (model). No existing module,
 result or pinned digest changes. The output is labelled `proxy clear time` and `not actual map clear time`.
@@ -45,6 +45,23 @@ Added, all read from `GrantedEffectStatSets`, `GrantedEffectStatSetsPerLevel` an
 * Fork: the client has a flag (`projectiles_fork`, on the Fork support) and `number_of_additional_forks_base` ("Fork N additional times"). It states no number of
   projectiles per fork, no fork angle and no range after a fork.
 
+## Client data, fourth PR (`catalog.skill_geometry/4`)
+
+New schema, new pin (`PINNED_HASH_4`, `e235ab947620371250d93e73fbf23f7069836783d15d52bb88d22852c5918e17`, evidence `skill_geometry_4.json`, capture with `--schema 4`).
+`/2` and `/3` and their pins are untouched and still load. Part 1 equals `/3` on every stat `/3` tracked (test `test_pinned_v4_snapshot_loads_and_extends_v3`).
+
+* Two more stats: `support_area_of_effect_+%_final` and `support_concentrated_effect_skill_area_of_effect_+%_final` (client text "Supported Skills have N% more Area of Effect").
+  Concentrated Effect (`SupportConcentratedAreaPlayer`, -50) carries the second. On a `/3` snapshot it is not tracked and is a silent no-op, so use `/4` for supports.
+* `skill_types`: the type ids (`ActiveSkillType`, which holds the tokens `OR`, `AND` and `NOT`), the types of each active effect (`ActiveSkills.ActiveSkillTypes` through
+  `GrantedEffects.ActiveSkill`), and per support effect `AllowedActiveSkillTypes`, `ExcludedActiveSkillTypes`, `AddedActiveSkillTypes` (lists kept in the client order),
+  `SupportsGemsOnly` and `IgnoreMinionTypes`; `GrantedEffects.CannotBeSupported` per active effect (18). 9191 active and 785 support effects. No support has `SupportsGemsOnly` in this build.
+* Stat descriptions read for the kinds (`Data/StatDescriptions/skill_stat_descriptions.csd`, `gem_stat_descriptions.csd`): `base_skill_area_of_effect_+%` "increased Area of Effect",
+  `active_skill_area_of_effect_+%_final` and the two support stats "more Area of Effect", `active_skill_base_radius_+` "+N to radius". `active_skill_area_of_effect_radius_+%_final` has no
+  description in the files read: its reading as a final percent of the radius comes from its name (model choice).
+* Fork: the only client texts are `projectiles_fork` "Projectiles from Supported Skills Fork" and `number_of_additional_forks_base` "Forks an additional Time" / "Forks N additional Times".
+  A modifier of the angle exists (`forking_angle_+%`) with no base angle, no projectile count per fork and no word on forks of forks. The stat table also has `chance_to_fork_extra_projectile_%`
+  (random, refused above).
+
 ## Model (`combat/geometry.py`)
 
 Client facts: the radius, chain, pierce and projectile counts and their unit. Everything marked **model choice** below is not client data.
@@ -84,7 +101,7 @@ Needs a `/3` snapshot. Marked **client**, **model choice** or **declared**.
   A later part that lists none of a projectile, pierce or chain count the primary set has refuses contact uses (it is never read as one projectile); area uses are unaffected. `inherit_counts=True` (**declared**) makes the part take the primary's counts it does not list. The reference export repeats the primary's count in 9 of 16 such parts and not in 7, so no rule is assumed. `SkillGeometry` holds the primary, secondary and tertiary radius of the part; an area use takes `Cast.radius` (**declared**, default primary) and is refused when the part lacks it.
 * Fork count (**client** flag and stat, **model choice** for the sum): `forks = (1 if projectiles_fork) + number_of_additional_forks_base`, 0 under `projectiles_cannot_fork`.
   `supports=((effect id, level), ...)` adds a support's chains, additional projectiles, additional forks and pierce to the skill's, and its fork flag (**model choice**: counts add).
-  Only part 1 of a support is read: a support's counts live in its primary stat set and the files read here give no rule for combining several of its sets. A skill with a fixed projectile count (`number_of_projectiles_override`) refuses a support's additional projectiles, because the override replaces the sum. A support with any other tracked stat, and any random fork, chain or pierce (`projectile_randomly_fork_chain_or_pierce`, `chance_to_fork_extra_projectile_%`), is refused.
+  Only part 1 of a support is read: a support's counts live in its primary stat set and the files read here give no rule for combining several of its sets. A skill with a fixed projectile count (`number_of_projectiles_override`) refuses a support's additional projectiles, because the override replaces the sum. A support with any other tracked stat (area stats are applied from the fourth PR, see below), and any random fork, chain or pierce (`projectile_randomly_fork_chain_or_pierce`, `chance_to_fork_extra_projectile_%`), is refused.
   The ceiling is `projectiles * (1 + forks) * (1 + pierce + chains)` (**model choice**: a fork adds one projectile with the same pierce and chain budget).
   Chains are 0 under `base_projectiles_cannot_chain` or `skill_cannot_chain_from_enemies` (**client** flags).
 * Chain range. Declared: `chain_range_units`. Or the client's chain distance stat times (100 + `chaining_range_+%`) / 100, floored, with `client_chain_range=True`;
@@ -101,7 +118,32 @@ Needs a `/3` snapshot. Marked **client**, **model choice** or **declared**.
   takes them from a hit: the rows the hit model left unread but in scope and with their conditions met; out-of-scope rows (`scope: needs ...`) and unmet conditions are excluded by the hit model's own rule.
   Multiplier (**model choice**): (100 + sum of INC) / 100 times the product of (100 + MORE) / 100. Radius (**model choice**, matched to a reference calculation, not client data):
   `floor(radius * floor(100 * sqrt(multiplier)) / 100)`. The same multiplier scales the secondary and tertiary radius: that part has no oracle (the reference output checked only the primary radius) and is a model choice. Refused: a declared `radius_units` with rows (a declared radius is final),
-  a skill that has its own area stats (they are not applied), a non-positive multiplier. The rows are a scenario input: they are saved with the scenario so a replay reproduces the radius.
+  a non-positive multiplier (a skill's own area stats are applied from the fourth PR). The rows are a scenario input: they are saved with the scenario so a replay reproduces the radius.
+
+### Fourth PR additions (opt-in; a plain `skill_geometry` call and every earlier result are unchanged)
+
+Marked **client**, **model choice** or **declared**.
+
+* Skill-own area stats (`skill_geometry(..., own_area=True)`, or any `area_rows`). The skill's stat set (the selected part) and each support add, through the same multiplier as `area_rows`:
+  `base_skill_area_of_effect_+%` as increased, `active_skill_area_of_effect_+%_final` and the two support stats as more (**client** descriptions, **model choice** for the arithmetic).
+  `active_skill_area_of_effect_radius_+%_final` (**model choice**, no client description) multiplies the hundredths value before the last floor, and `active_skill_base_radius_+` (**client**: "+N to radius")
+  is added to each base radius first:
+  `floor((radius + flat) * floor(floor(100 * sqrt(multiplier)) * prod(100 + m) / 100^n) / 100)`. The same applies to the secondary and tertiary radius (**model choice**, no oracle).
+  Without `own_area` and without `area_rows` the radius is the client base radius as before; a support carrying an area stat is then refused instead of ignored. Refused with `radius_units` (a declared radius is final).
+  A zero stat changes nothing. Stats on a part other than the selected one are not read.
+* Support eligibility (`combat/support_eligibility.py`, a `/4` snapshot). `skill_geometry(..., supports=)` on a `/4` snapshot refuses a support that cannot support the skill and names why. On a `/3`
+  snapshot nothing is checked: the caller declares which supports apply, as before. Rules (**model choices**, the client gives the lists and the three tokens, not how to read them):
+  a list is a postfix expression (a type pushes whether the skill has it, `OR` and `AND` combine the top two, `NOT` flips the top, the expression matches when any value left on the stack is true, an empty list is no
+  condition, underflow refuses); a support is refused when its excluded list matches or its allowed list does not; the added types of accepted supports join the skill's types until nothing changes, then each support is judged on the
+  final types, so order does not matter, and a support whose own added type is on its excluded list is refused (the client lists such types so two cannot stack). `CannotBeSupported` refuses every support. A support with `SupportsGemsOnly` refuses (not modeled).
+  Minion types are **declared** (`minion_types`, default none): a minion skill's types are not in the files read. They count for the allowed list unless the support ignores minion types, never for the excluded list.
+  Not modeled: weapon restrictions of a support, trigger or item-granted rules (see the oracle result).
+* Fork angle and fork of forks (`geometry_model.Paths`, **declared**). `fork_half_angle_deg` (1 to 180, default none): a fork takes only targets within this angle of the direction the forking projectile travelled
+  (the line from where it started to the fork point), exact integer test against the cosine rounded to 1e-9, boundary inclusive, no direction (start on the fork point) or a target on the spot always passes.
+  Without it a fork goes in any direction, which is a model choice because the client gives no base angle. `fork_depth` (1 to 8, default 1): 1 is the merged model, a forked projectile does not fork again; above 1 each
+  generation forks `forks` times at its first hit. The client text does not say whether a fork forks; no reference output exists for either, so both stay declared. The ceiling is `geometry_model.path_cap`:
+  `projectiles * (1 + forks + ... + forks^depth) * (1 + pierce + chains)`, equal to `contact_cap` at depth 1, and `Hits.cap` reports it.
+* Terrain and hit overlap between a projectile and its explosion: out of model, see below.
 
 ## Survival gate (`combat/survival_run.py`, opt-in)
 
@@ -161,9 +203,15 @@ Replays without PoB: `test_pob_recovery_replay`, `test_pob_total_hits_replay_wit
 
 ## Not modeled
 
-Hit overlap between a projectile and its explosion, movement while casting, monster behaviour, chain or fork from terrain, a skill's own area stats and
-range-scaled radii, a fork angle, forks of forked projectiles, support eligibility (the caller declares which supports apply), one stat set's use of another's constants.
-The pierce half width, the fork range, the chain range of a projectile skill and the area rows are declared inputs.
+Out of model, with the reason:
+
+* Terrain (walls, doors, line of sight, chaining or forking off terrain): the client files read give no terrain or map geometry for a scenario; the layout is a declared input and every target is reachable.
+* Overlap between a projectile and its explosion (a target hit by both): the files read state no rule for it; each use resolves one hit list from the area or contact rule, and a target in both would need a declared double-hit rule that no source here supports.
+* Movement while casting, monster behaviour, targets that act on the player while it travels (declare such hits without a source), life regeneration and recharge from client data, block, suppression, leech, flasks.
+* Range-scaled radii, trigger and item-granted support rules, weapon restrictions of a support, minion skill types (declared), one stat set's use of another's constants.
+* A real map clear time: the result is always a proxy.
+
+Declared inputs: the layout, aim policy, hit delay, damage per hit, route and speed, windows, incoming workload and recovery, the pierce half width, the fork range, the fork angle and depth, the chain range of a projectile skill, the area rows, `minion_types`.
 
 ## Acceptance of #82
 
@@ -188,3 +236,42 @@ Third PR, `tests/unit/test_geometry_paths.py`:
 | Pierce and fork paths | model, declared width and range | `test_pierce_follows_the_line_within_the_declared_width`, `test_pierce_only_goes_forward_along_the_line`, `test_fork_sends_extra_projectiles_from_the_first_hit_within_the_declared_range` |
 | Radius after area modifiers | model, matched to the reference | `test_area_multiplier_adds_increases_and_multiplies_more`, `test_scale_radius_matches_the_reference_values`, `test_scale_radius_edges`, `test_area_rows_take_in_scope_rows_the_hit_leaves_unread`, `test_area_rows_also_take_applied_rows`, `test_skill_radii_scale_together_and_refusals`, `test_a_modified_radius_changes_who_is_hit` |
 | Secondary and tertiary radii, extra stat sets | client, declared part and radius | `test_part_selection_and_ambiguity`, `test_area_use_takes_the_declared_radius`, `test_simulation_uses_the_cast_radius_for_aim` |
+
+Fourth PR, `tests/unit/test_geometry_eligibility.py` (oracle in `docs/evidence/P07/geometry-2e216b1`, `oracle_4.json`):
+
+| Piece | Source | Tests |
+|---|---|---|
+| Schema /4, pin, part 1 equals /3, support area stats, skill types | client | `test_pinned_v4_snapshot_loads_and_extends_v3`, `test_real_support_area_stats_are_in_the_v4_data`, `test_real_skill_types_decide_known_pairs` |
+| Skill-own area stats (skill and supports), final radius percent, flat radius | client kinds, model arithmetic | `test_own_area_rows_by_kind`, `test_scale_radius_with_final_percent_and_flat_radius`, `test_own_area_stats_apply_only_when_asked`, `test_own_stats_join_area_rows_in_one_multiplier`, `test_support_area_stats_use_the_same_rule`, `test_support_area_stat_is_refused_rather_than_ignored`, `test_own_area_with_a_declared_radius_is_refused`, `test_secondary_and_tertiary_radii_scale_with_the_primary` |
+| Support eligibility, ineligible supports refused | client lists, model expression | `test_postfix_expression_operators`, `test_expression_underflow_is_refused`, `test_allowed_and_excluded_types_decide`, `test_added_types_count_whatever_the_order`, `test_a_support_whose_added_type_is_on_its_own_excluded_list_is_refused`, `test_unsupportable_skill_and_unknown_ids_are_refused`, `test_require_names_each_refused_support`, `test_ineligible_support_is_refused_on_a_v4_snapshot`, `test_added_types_make_a_later_support_eligible_in_a_group`, `test_v3_snapshot_leaves_eligibility_to_the_caller` |
+| Minion types | declared | `test_minion_types_are_declared_and_can_be_ignored`, `test_minion_types_pass_through_skill_geometry` |
+| Fork angle, fork of forks | declared | `test_fork_angle_limits_the_direction_of_the_fork`, `test_fork_angle_cone_is_measured_from_the_direction_of_travel`, `test_paths_validate_angle_and_depth`, `test_forks_of_forks_need_a_declared_depth`, `test_path_cap_grows_with_depth_and_is_never_exceeded`, `test_fork_depth_without_forks_changes_nothing` |
+
+Oracle result (PoB 0.26.0 as oracle only, details in the evidence README): eligibility, PoB's verdict on each active skill and support pair against the engine's verdict from the skill's own types:
+792048 pairs (1138 active skills, 696 supports with the client data), 791712 agree. The 336 that differ all have a stated cause: 117 are item-granted supports on item-granted skills (PoB refuses them, the client files state no such rule) and 219 are on the 5 active skills whose type list in PoB's skill data is not the client's row (compared by PoB's type numbers, so alias names such as Damage and Hit are the same type); 0 differ without a cause. The engine follows the client. Real groups of one skill and supports (added types, any order, minion types declared from what PoB read): 54 of 54 groups equal (18 with added types, 1 with minion types), including Blade Eruption on Armour Breaker, which is refused because its own added type is on its excluded list. 98 were not calculable (hidden support names, other main skill). The case of supports that conflict through each other's added types has no oracle row beyond these groups. Own area stats: the 7 supports that carry an area stat (Ferocious Roar, Magnified Area, Concentrated Effect and others) on 8 skills, 37 of 37 radii equal, 18 pairs refused by the engine and not applied by PoB, 1 pair PoB did not take by name; the stats written into PoB's skill data (final radius percent, flat radius, more, increased, all four together) on the same 8 skills, 48 of 48 radii equal. The area check with modifier rows: 90 of 90 (the skill-side stats are 0 on those skills). The four stats other than
+the support one have no non-zero value on a player skill, so the final radius percent, the flat radius and the skill-side more were checked by writing the stat into PoB's skill data and into a copy of the snapshot.
+
+## Final acceptance of #82
+
+Every line of the issue, with its test or its recorded reason. Tests are in `tests/unit/test_scenario_geometry.py` unless named.
+
+| Issue line | Status | Test or reason |
+|---|---|---|
+| Dense and spread workloads from an explicit layout and a declared hit and coverage model | done | `test_presets_and_validation`, `test_area_hits_follow_overlap`, `test_dense_clears_faster_than_spread` |
+| A fixed route may represent movement; movement contributes to clear time | done | `test_movement_contributes_to_clear_time` |
+| Hit overlap and target caps from verified rules | done for area overlap between targets, client radius and counts (unit checked against the reference), cap formula as a model choice; projectile and explosion overlap out of model: the files read state no rule for a target hit by both | `test_area_hits_follow_overlap`, `test_contact_never_exceeds_cap`, `test_path_hits_never_exceed_the_ceiling`, `test_path_cap_grows_with_depth_and_is_never_exceeded` |
+| Multi-target effects cannot hit more targets than allowed | done | `test_contact_never_exceeds_cap`, `test_path_hits_never_exceed_the_ceiling` |
+| Fork, chain, pierce, forks of forks, fork angle | counts from the client, paths and range as model choices, pierce width, fork range, angle and depth declared | `tests/unit/test_geometry_paths.py`, `test_forks_of_forks_need_a_declared_depth`, `test_fork_angle_limits_the_direction_of_the_fork` |
+| Radius after area modifiers, the skill's own area stats and the supports' | client stats, model arithmetic matched to the reference | `tests/unit/test_geometry_paths.py`, `test_own_area_stats_apply_only_when_asked`, `test_support_area_stats_use_the_same_rule` |
+| Supports that apply decided from game data | done on a /4 snapshot (declared on /3) | `test_ineligible_support_is_refused_on_a_v4_snapshot`, `test_v3_snapshot_leaves_eligibility_to_the_caller` |
+| Boss targetability windows | done, windows declared (the files read give no boss windows) | `test_invulnerable_boss_takes_no_damage_and_only_windows_count`, `test_boss_dies_across_two_windows` |
+| Damage during invulnerability contributes zero | done | `test_invulnerable_boss_takes_no_damage_and_only_windows_count` |
+| A build dying before completion fails | done against a declared workload | `test_dies_before_completion_fails`, `test_survives_passes` |
+| Incoming damage and resource pressure as P09 specifies | done as a declared workload: there is no P09 workload or threshold spec (#132 and #89 are open) | `test_recovery_between_hits_saves_the_build`, `test_mind_over_matter_mana_is_spent_before_life_and_regenerates` |
+| A scenario lacking a survival model remains proxy only; the suite cannot pass the practical gate without survival | done: without a workload `survival.modeled` and `practical_gate` are false | `test_label_and_survival_scope` |
+| Not labelled actual map clear time | done | `test_label_and_survival_scope` |
+| No unexplained multipliers shared across unrelated skills | done: every number comes from the skill's or support's own client stats; the one shared rule is the square root of the area multiplier, a stated model choice matched to the reference (90 of 90) | `test_scale_radius_matches_the_reference_values`, `test_scale_radius_edges` (`tests/unit/test_geometry_paths.py`) |
+| Record precision limits and validate units from the reference | done: integer radius units (0.1 m), floors as stated, unit from the client description and checked 49 of 49; the chain distance unit and the route speed unit are not stated by the files read and are model choice and declared | `test_unknown_effect_and_missing_level_refused`, evidence README |
+| Terrain | out of model: the files read give no terrain or map geometry for a scenario | none |
+| G3M tier: sourced parameters, analytical cases, sensitivity tests, model-estimated completion and survival | done: parameters from the client or declared, analytical cases and sensitivity tests above; no empirical gameplay claim | tests above |
+| Submission: handoff of each case to a command, fixture, result and hash; Python 3.10 and 3.12 | evidence README and the PR text | evidence README |
