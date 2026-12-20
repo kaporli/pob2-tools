@@ -9,8 +9,9 @@ What the client holds, and where:
 * the English wording of every impale stat (`Data/StatDescriptions/stat_descriptions.csd`);
 * the impale stats of each skill stat set (`GrantedEffectStatSets` constants, `GrantedEffectStatSetsPerLevel` values).
 What the client does not hold: a base Impale duration. Searched without a hit: GameConstants, BuffDefinitions (`impaled_debuff` has
-no stats), BuffTemplates, the keyword popups and the stat descriptions (`impale_lasts_X_ms_instead` exists as a stat with no
-wording and no base). The duration is a declared input of the scenario (`combat.impale.Scenario.duration_s`).
+no stats), BuffTemplates, the keyword popups, the stat descriptions, ActiveSkills (Description, ShortDescription,
+WebsiteDescription), GemEffects (SupportText), ClientStrings, the stat sets of every skill and the stats of every mod
+(`impale_lasts_X_ms_instead` exists as a stat with no wording, on no skill and no mod). The duration is a declared input of the scenario (`combat.impale.Scenario.duration_s`).
 """
 from __future__ import annotations
 
@@ -23,8 +24,13 @@ SCHEMA = "catalog.impale/1"
 CSD = "Data/StatDescriptions/stat_descriptions.csd"
 CONSTANTS = ("ImpalePercentage", "ImpaleMaximumStacks", "BaseImpaleAOERadius", "PoisonImpaleAoEDamagePercentage",
              "SpectralImpaleAoEDamagePercentage", "ElectrifiedImpaleAoEDamagePercentage",
-             "DarknessPerInflictedImpaleOnEngulfedInDarknessEnemies", "MaximumDarknessPerSecondFromImpale")
+             "DarknessPerInflictedImpaleOnEngulfedInDarknessEnemies", "MaximumDarknessPerSecondFromImpale",
+             "ElectrifiedImpaleAOEMoreElectrocutionBuildup")
 KEYWORDS = ("Impale", "SpectralImpale", "ElectrifiedImpale", "EngulfedInDarkness", "Surpassing")
+# Popups that mention Impale and are kept as text, not modelled: Black Venom (Spectral Impales and Necrotic Poison from area damage on
+# extraction), Umbral Souls (Skeletal Reavers: 20% increased Impale magnitude), Death's Chords (the 2nd Chord Impales).
+EXTRA_KEYWORDS = ("BlackVenomImpale", "LichSkeletalBuff", "DeathsChords")
+UNIT_DIVISORS = (1, 60, 100)  # per second as is, per minute, hundredths
 BUFFS = ("impaled_debuff", "engulfed_in_darkness")
 TABLES = (("Stats", ("Id",)), ("GameConstants", ("Id", "Value", "Divisor")),
           ("KeywordPopups", ("Id", "Term", "Definition")), ("BuffDefinitions", ("Id", "Description")),
@@ -82,6 +88,12 @@ def check_texts(constants, keywords):
     for name, have, text in checks:
         if have != text:
             raise ValueError(f"{name}: constant {have} differs from the popup text {text}")
+    # The unit of the Darkness cap is not stated by the row. The popup says 50 a second: of the plausible units only hundredths
+    # (5000 / 100) gives 50; per second as is (5000) and per minute (5000 / 60) do not. No other `*PerSecond*` row of GameConstants
+    # relates to a popup (the per-minute rows are raw counts per minute), so the text is the only check. A different result refuses.
+    cap, text = constants["MaximumDarknessPerSecondFromImpale"], int(re.findall(r"up to (\d+) times per second", keywords["EngulfedInDarkness"])[0])
+    if [d for d in UNIT_DIVISORS if cap["value"] == text * d * cap["divisor"]] != [100]:
+        raise ValueError("MaximumDarknessPerSecondFromImpale: the unit is not settled by the popup text")
     radius = float(_number(r"within ([\d.]+) metres", spectral, "explosion radius")[0])
     if constants["BaseImpaleAOERadius"]["value"] != radius * 10:
         raise ValueError("BaseImpaleAOERadius differs from the popup text")
@@ -141,16 +153,21 @@ def build(csd_text, tables):
     if missing:
         raise ValueError("KeywordPopups missing: " + ", ".join(missing))
     keywords = {k: pops[k] for k in KEYWORDS}
+    extra = {k: pops[k] for k in EXTRA_KEYWORDS if k in pops}
     buffs = {r["Id"]: r["Description"] for r in tables["BuffDefinitions"] if r["Id"] in BUFFS}
     if set(buffs) != set(BUFFS):
         raise ValueError("BuffDefinitions missing: " + ", ".join(sorted(set(BUFFS) - set(buffs))))
     check_texts(constants, keywords)
     stats = {s: wording(csd_text, s) for s in sorted(i for i in stat_ids if is_impale_stat(i))}
-    return {"schema": SCHEMA, "constants": constants, "keywords": keywords, "buffs": buffs, "stats": stats,
+    return {"schema": SCHEMA, "constants": constants, "keywords": keywords, "extra_keywords": extra, "buffs": buffs, "stats": stats,
             "skills": skill_rows(stat_ids, tables["GrantedEffects"], tables["GrantedEffectStatSets"],
                                  tables["GrantedEffectStatSetsPerLevel"]),
+            "darkness_cap_unit": {"divisor": 100, "basis": "popup text 50 a second; divisors 1 and 60 do not match"},
             "base_duration": None,
-            "base_duration_note": "no client source found; declared in the scenario (impale_lasts_X_ms_instead has no base)"}
+            "base_duration_note": "no client source found; declared in the scenario. impale_lasts_X_ms_instead is read when a "
+                                  "source has it. Searched: GameConstants, BuffDefinitions, KeywordPopups, stat descriptions, "
+                                  "ActiveSkills Description/ShortDescription/WebsiteDescription, GemEffects SupportText, "
+                                  "ClientStrings, the stat sets of every skill, and the stats of Mods (none carries the stat)"}
 
 
 def capture(install, tools):

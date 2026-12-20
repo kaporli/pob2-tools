@@ -1,5 +1,6 @@
 """Impale with extraction (#314). Synthetic snapshots; the expected value of each test is stated in it."""
 import sys
+from dataclasses import replace
 from fractions import Fraction as F
 from pathlib import Path
 
@@ -29,6 +30,7 @@ KEYWORDS = {
 CONSTANTS = {"ImpalePercentage": (30, 100), "ImpaleMaximumStacks": (20, 1), "BaseImpaleAOERadius": (15, 1),
              "PoisonImpaleAoEDamagePercentage": (20, 100), "SpectralImpaleAoEDamagePercentage": (60, 100),
              "ElectrifiedImpaleAoEDamagePercentage": (40, 100),
+             "ElectrifiedImpaleAOEMoreElectrocutionBuildup": (800, 1),
              "DarknessPerInflictedImpaleOnEngulfedInDarknessEnemies": (1, 1), "MaximumDarknessPerSecondFromImpale": (5000, 1)}
 
 
@@ -66,13 +68,18 @@ def src(name="a", rate=1, hit=100, physical=1000, stats=None, **kw):
 
 def test_the_snapshot_reads_the_constants_and_checks_each_number_against_its_popup():
     s = snapshot()
-    assert RULES == imp.Rules(F(3, 10), 20, F(1, 5), F(3, 5), F(2, 5), F(3, 2), 1, F(50))
+    assert RULES == imp.Rules(F(3, 10), 20, F(1, 5), F(3, 5), F(2, 5), F(3, 2), 1, F(50), F(800))
     assert s["stats"]["impale_magnitude_+%"] == "{0}% increased [Impale] Magnitude"
     assert s["base_duration"] is None and "no client source" in s["base_duration_note"]
     with pytest.raises(ValueError, match="ImpalePercentage"):
         snapshot(constants={"ImpalePercentage": (25, 100)})
     with pytest.raises(ValueError, match="MaximumDarknessPerSecondFromImpale"):
         snapshot(constants={"MaximumDarknessPerSecondFromImpale": (4000, 1)})
+    with pytest.raises(ValueError, match="MaximumDarknessPerSecondFromImpale"):
+        snapshot(constants={"MaximumDarknessPerSecondFromImpale": (3000, 1)})  # 50 a minute reading, not 50 a second
+    with pytest.raises(ValueError, match="MaximumDarknessPerSecondFromImpale"):
+        snapshot(constants={"MaximumDarknessPerSecondFromImpale": (50, 1)})
+    assert s["darkness_cap_unit"]["divisor"] == 100 and s["constants"]["ElectrifiedImpaleAOEMoreElectrocutionBuildup"]["value"] == 800
     short = tables()
     short["KeywordPopups"] = short["KeywordPopups"][:2]
     with pytest.raises(ValueError, match="KeywordPopups missing"):
@@ -137,7 +144,11 @@ def test_a_crit_raises_the_stored_damage_by_its_chance_weighted_multiplier():
 
 def test_increased_magnitude_on_a_fresh_target_applies_in_proportion_to_the_weight_not_held():
     s = src(stats=imp.Stats(on_hit=1, inc_fresh_pct=F(100)))
-    assert imp.magnitude(RULES, s, F(0)) == 600 and imp.magnitude(RULES, s, F(1, 4)) == 525 and imp.magnitude(RULES, s, F(2)) == 300
+    assert imp.magnitude(RULES, s, F(1)) == 600 and imp.magnitude(RULES, s, F(3, 4)) == 525 and imp.magnitude(RULES, s, F(0)) == 300
+    # Two possible Impales that each exist half the time: the target holds none with probability 1/4 (not 1 - 1/2 - 1/2 = 0).
+    assert imp.none_held([stack(300, F(1, 2)), stack(300, F(1, 2))]) == F(1, 4)
+    assert imp.none_held([stack(300, F(1, 2)), stack(300, 1)]) == 0
+    assert imp.none_held([]) == 1
 
 
 def test_impales_per_swing_use_hit_chance_times_times_and_crit_variant():
@@ -161,6 +172,26 @@ def test_the_stack_cap_drops_the_weakest_and_extra_maximum_stacks_raise_it():
     for _ in range(26):
         imp.apply_hit(stacks, plus, RULES, 0, None)
     assert sum(x.weight for x in stacks) == 25
+
+
+def test_the_target_cap_is_the_largest_over_the_sources_that_impale():
+    # a (20 maximum) applies 30 Impales in the first second, b (+5 maximum) one: the target holds up to 25, not 20.
+    a = src("a", rate=30)
+    b = src("b", rate=1, stats=imp.Stats(on_hit=1, extra_stacks=5))
+    assert imp.simulate((b, a), RULES, imp.Scenario(window_s=1)).stacks_max == 25
+    assert imp.simulate((a,), RULES, imp.Scenario(window_s=1)).stacks_max == 20
+
+
+def test_the_duration_stat_is_applied_and_replaces_the_declared_duration():
+    rows = [("skill", "impale_lasts_X_ms_instead", 5000), ("skill", "inflict_impale_X_times_on_hit", 1)]
+    stats = imp.read_stats(rows)
+    assert stats.duration_ms == 5000
+    a = src("a", rate=F(1, 20), stats=stats)
+    b = src("b", rate=F(1, 6), stats=imp.Stats(), physical=0)
+    assert imp.simulate((b, a), RULES, imp.Scenario(window_s=20)).removed == 0  # gone after 5 s, no declared duration
+    assert imp.simulate((b, a), RULES, imp.Scenario(window_s=20, duration_s=100)).removed == 0  # the stat wins
+    plain = src("a", rate=F(1, 20))
+    assert imp.simulate((b, plain), RULES, imp.Scenario(window_s=20, duration_s=100)).removed == 1
 
 
 def test_a_stack_expires_after_the_declared_duration():
@@ -197,6 +228,19 @@ def test_additional_extractions_surpassing_chance_and_extract_all():
     assert imp.extract_hit(four(), src("b", stats=half), RULES).stored == {"physical": 250}
 
 
+def test_extraction_takes_the_expected_minimum_of_the_stacks_present_and_the_budget():
+    # Two Impales that each exist half the time, one extraction: E[min(N, 1)] = 1 - 1/4 = 3/4, not min(E[N] = 1, 1) = 1.
+    stacks = [stack(100, F(1, 2)), stack(100, F(1, 2))]
+    ex = imp.extract_hit(stacks, src("b", stats=imp.Stats()), RULES)
+    assert ex.removed == F(3, 4) and ex.stored == {"physical": 75}
+    assert sum(x.weight for x in stacks) == F(1, 4)  # the expected count left is 1 - 3/4
+    # Strongest first: a certain 100 and a half-present 500; the 500 goes whenever it is there, the 100 otherwise.
+    stacks = [stack(100), stack(500, F(1, 2))]
+    assert imp.extract_hit(stacks, src("b", stats=imp.Stats()), RULES).stored == {"physical": 300}  # 500 x 1/2 + 100 x 1/2
+    # A weight above one is that many certain Impales and a fractional one: 2.5 with a budget of 2 gives 2.
+    assert imp.extract_hit([stack(100, F(5, 2))], src("b", stats=imp.Stats(extra_extract=1)), RULES).stored == {"physical": 200}
+
+
 def test_extraction_is_limited_by_hit_chance_and_by_the_stacks_present():
     stacks = [stack(100), stack(100)]
     assert imp.extract_hit(stacks, src("b", hit=50, stats=imp.Stats()), RULES).stored == {"physical": 50}
@@ -208,6 +252,8 @@ def test_extraction_is_limited_by_hit_chance_and_by_the_stacks_present():
 
 def test_a_hit_that_can_impale_cannot_extract_and_neither_can_a_spell_or_a_flagged_skill():
     assert not src().extracts
+    # A source that impales only on a crit is one that can impale: none of its Hits extract (spec choice 5).
+    assert not src("c", stats=imp.Stats(on_hit=0, on_crit=1)).extracts
     assert src("b", stats=imp.Stats()).extracts
     assert not src("b", stats=imp.Stats(), attack=False, spell=True).extracts
     can = imp.Stats(flags=frozenset({"spells_can_extract_impale"}))
@@ -264,6 +310,9 @@ def test_explosion_damage_counts_on_the_target_and_per_other_enemy_in_the_radius
     r = imp.simulate((b, src("a", stats=spectral)), RULES, imp.Scenario(window_s=60, others=2))
     # 59 extractions of 300 chaos and 59 explosions of 180: (59 x 480) / 60 on the target, 59 x 180 / 60 on each other enemy.
     assert r.extra_dps == F(59 * 480, 60) and r.others_dps == F(59 * 180, 60)
+    ele = imp.Stats(on_hit=1, flags=frozenset({"impales_are_electrified"}))
+    r = imp.simulate((b, src("a", stats=ele)), RULES, imp.Scenario(window_s=10))
+    assert any("electrocute build-up" in u and "+800%" in u for u in r.unmodelled)
 
 
 def test_the_scenario_is_validated():
@@ -297,7 +346,13 @@ def test_the_eclipse_replay_takes_the_events_and_has_the_same_cap():
     assert [(e.t_us, e.kind, e.amount) for e in events] == [(0, eclipse.IMPALE, 50), (1_000_000, eclipse.IMPALE, 50)]
     for e in events:
         eclipse._check_event(e, 2_000_000)
-    assert "50 - used" in Path(eclipse.__file__).read_text(encoding="utf-8")  # the replay's own cap is the client's 50
+    assert imp.eclipse_cap(RULES) == 50 and eclipse.EclipseParams.__dataclass_fields__["impale_cap_per_s"].default == 50
+    base = eclipse.EclipseParams(horizon_s=2.0, activation_glory=100.0, retention_sequence=(0.0,), duration_s=4.0,
+                                 darkness_drain_per_s=0.0, active_darkness_gain_factor=1.0, darkness_max=100.0, glory_max=200.0,
+                                 impale_cap_per_s=imp.eclipse_cap(RULES))
+    one = [eclipse.TraceEvent(0, eclipse.IMPALE, 70)]
+    assert eclipse.simulate_eclipse(base, one).trace[0].darkness == 50  # 70 Impales in a second, the client cap 50
+    assert eclipse.simulate_eclipse(replace(base, impale_cap_per_s=60), one).trace[0].darkness == 60
 
 
 # ---------------------------------------------------------------- the scorer
@@ -335,3 +390,22 @@ def test_a_build_without_impale_stats_is_reported_as_such_and_the_default_is_unc
     assert not out.source["can_impale"] and out.result.inflicted == 0 and out.total_dps == plain.dps
     fresh = scorer().score(build(), bare())
     assert fresh.digest == plain.digest and "impale" not in plain.as_dict()
+
+
+# ---------------------------------------------------------------- the committed snapshot
+
+PINNED = "f7806d3cf5f4306a21edd4bb0d035cf294a976e681130b586c8368fd13e949b8"
+
+
+def test_the_committed_snapshot_loads_against_its_pinned_digest():
+    import json
+    path = Path(__file__).resolve().parents[2] / "docs" / "evidence" / "P09-IMPALE" / "snapshot.json"
+    s = cat.load(json.loads(path.read_text(encoding="utf-8")), PINNED)
+    r = imp.rules(s)
+    assert r == imp.Rules(F(3, 10), 20, F(1, 5), F(3, 5), F(2, 5), F(3, 2), 1, F(50), F(800))
+    assert s["sources"]["steam_build"] == "27491293" and s["base_duration"] is None
+    assert s["skills"]["WhirlingBladesPlayer"]["constants"] == {"active_skill_impale_magnitude_+%_final": 200,
+                                                               "inflict_impale_X_times_on_hit": 1}
+    assert set(s["extra_keywords"]) == {"BlackVenomImpale", "LichSkeletalBuff", "DeathsChords"}
+    with pytest.raises(ValueError):
+        cat.load(s, "0" * 64)

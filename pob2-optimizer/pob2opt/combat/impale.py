@@ -26,7 +26,8 @@ Model choices (numbered as in the spec):
    mitigation: Physical goes through armour together with the Hit's own Physical (the marginal reduction), other types through
    resistance.
 6. At the cap the weakest stack is dropped, new or stored. The client does not say.
-7. Duration is declared (the client has none). A stack expires `duration_s` after it is inflicted; None means until extracted.
+7. Duration: the client has no base. `impale_lasts_X_ms_instead` is applied when a source has it; otherwise the scenario declares it.
+   A stack expires that long after it is inflicted; None means until extracted.
 8. Hits are regular (hit k of a source lands at k / rate); sources are processed in the order given at the same time.
 """
 from __future__ import annotations
@@ -86,7 +87,8 @@ class Rules:
     electrified: Fraction
     radius_m: Fraction
     darkness_per_impale: int
-    darkness_cap_per_s: Fraction  # GameConstants value is in hundredths per second (model choice, matches the popup's 50)
+    darkness_cap_per_s: Fraction  # GameConstants value is in hundredths per second (the snapshot checks it against the popup)
+    electrocute_buildup_more_pct: Fraction = Fraction(0)  # ElectrifiedImpaleAOEMoreElectrocutionBuildup: captured, not modelled
 
 
 def rules(snapshot):
@@ -94,7 +96,7 @@ def rules(snapshot):
     return Rules(c["ImpalePercentage"], int(c["ImpaleMaximumStacks"]), c["PoisonImpaleAoEDamagePercentage"],
                  c["SpectralImpaleAoEDamagePercentage"], c["ElectrifiedImpaleAoEDamagePercentage"], c["BaseImpaleAOERadius"] / 10,
                  int(c["DarknessPerInflictedImpaleOnEngulfedInDarknessEnemies"]),
-                 c["MaximumDarknessPerSecondFromImpale"] / 100)
+                 c["MaximumDarknessPerSecondFromImpale"] / 100, c["ElectrifiedImpaleAOEMoreElectrocutionBuildup"])
 
 
 @dataclass(frozen=True)
@@ -209,11 +211,12 @@ class Source:
         return 1 + s.extra_extract + s.surpassing_pct / 100
 
 
-def magnitude(rules, source, weight_held=Fraction(0)):
-    """Stored damage of one Impale: stored share x Physical of the landed Hit (crit-averaged) x (1 + increased) x more."""
+def magnitude(rules, source, none_held=Fraction(1)):
+    """Stored damage of one Impale: stored share x Physical of the landed Hit (crit-averaged) x (1 + increased) x more.
+    none_held: probability the target holds no Impale, the share of the "non-impaled enemies" increase that applies."""
     s = source.stats
     hit = source.physical * (1 + source.crit * (source.crit_multiplier - 1))
-    fresh = s.inc_fresh_pct * max(Fraction(0), 1 - weight_held)
+    fresh = s.inc_fresh_pct * none_held
     out = rules.stored * hit * (1 + (s.inc_pct + fresh) / 100)
     for m in s.more_pct:
         out *= 1 + m / 100
@@ -228,15 +231,37 @@ class Stack:
     expires_us: int | None
 
 
-def apply_hit(stacks, source, rules, t_us, duration_s):
-    """Add the Impales of one swing of `source` at t_us. Returns the expected number inflicted (before the cap)."""
+def components(stacks):
+    """[(stack, probability)] of every possible Impale, strongest first: a stack of weight w is floor(w) certain Impales and one
+    that exists with the fractional part. Impales are treated as independent (the bias is in the spec)."""
+    out = []
+    for x in sorted(stacks, key=lambda s: s.value, reverse=True):
+        whole = x.weight.numerator // x.weight.denominator
+        out += [(x, Fraction(1))] * whole
+        if x.weight - whole:
+            out.append((x, x.weight - whole))
+    return out
+
+
+def none_held(stacks):
+    """Probability that the target holds no Impale: the product of (1 - p) over the possible Impales."""
+    out = Fraction(1)
+    for _, p in components(stacks):
+        out *= 1 - p
+    return out
+
+
+def apply_hit(stacks, source, rules, t_us, duration_s, cap=None):
+    """Add the Impales of one swing of `source` at t_us. Returns the expected number inflicted (before the cap).
+    cap: the target's maximum (default: the base maximum plus this source's extra stacks)."""
     n = source.impales_per_swing()
     if not n:
         return Fraction(0)
-    held = sum((x.weight for x in stacks), Fraction(0))
+    if source.stats.duration_ms is not None:
+        duration_s = Fraction(source.stats.duration_ms, 1000)
     expires = None if duration_s is None else t_us + int(round(Fraction(duration_s) * US))
-    stacks.append(Stack(magnitude(rules, source, held), n, source.stats.kind, expires))
-    cap = rules.max_stacks + source.stats.extra_stacks
+    stacks.append(Stack(magnitude(rules, source, none_held(stacks)), n, source.stats.kind, expires))
+    cap = rules.max_stacks + source.stats.extra_stacks if cap is None else cap
     over = sum((x.weight for x in stacks), Fraction(0)) - cap
     if over > 0:
         for x in sorted(stacks, key=lambda s: s.value):
@@ -257,19 +282,26 @@ class Extraction:
 
 
 def extract_hit(stacks, source, rules, poisoned=False):
-    """One swing of an extracting `source` against `stacks`: removes weight, strongest first. Pure on a copy of nothing else."""
+    """One swing of an extracting `source` against `stacks`: removes Impales, strongest first, and updates the weights.
+    The number taken is min(N, budget) with N the number of Impales present (Poisson binomial over the possible Impales), so
+    partial stacks give E[min(N, budget)], not min(E[N], budget). The surpassing chance makes the budget one larger with its
+    fractional probability."""
     h = source.lands
     if not source.extracts or not stacks or h == 0:
         return Extraction(Fraction(0), {}, {})
     land = h * ((1 - source.crit) if "critical_hits_cannot_extract_impale" in source.stats.flags else 1)
     p = source.stats.extract_all_pct / 100
-    budget = source.extract_count()
-    stored, boom, removed = {}, {}, Fraction(0)
+    s = source.stats
+    whole, frac = divmod(s.surpassing_pct, 100)
+    base = 1 + s.extra_extract + int(whole)
+    frac = frac / 100
+    dist = [Fraction(1)] + [Fraction(0)] * base  # P(k of the stronger Impales present), k = 0..base
     share = {"physical": Fraction(0), "spectral": rules.spectral, "electrified": rules.electrified}
-    for x in sorted(stacks, key=lambda s: s.value, reverse=True):
-        take = min(x.weight, budget)
-        budget -= take
-        gone = land * (p * x.weight + (1 - p) * take)
+    stored, boom, removed = {}, {}, Fraction(0)
+    left = {}
+    for x, prob in components(stacks):
+        q = (1 - frac) * sum(dist[:base]) + frac * sum(dist)
+        gone = prob * land * (p + (1 - p) * q)
         removed += gone
         damage = x.value * gone
         out = KINDS[x.kind]
@@ -278,7 +310,10 @@ def extract_hit(stacks, source, rules, poisoned=False):
             boom[out] = boom.get(out, Fraction(0)) + damage * share[x.kind]
         if poisoned:
             boom["physical"] = boom.get("physical", Fraction(0)) + damage * rules.poison
-        x.weight -= gone
+        left[id(x)] = left.get(id(x), Fraction(0)) + prob - gone
+        dist = [dist[k] * (1 - prob) + (dist[k - 1] * prob if k else 0) for k in range(base + 1)]
+    for x in stacks:
+        x.weight = left[id(x)]
     stacks[:] = [x for x in stacks if x.weight > 0]
     return Extraction(removed, stored, boom)
 
@@ -379,6 +414,8 @@ def simulate(sources, rules, scenario, enemy=None, constants=None):
                 raise ValueError(f"more than {MAX_EVENTS} hits in the window")
     events.sort()
     stacks, inflicted, removed = [], Fraction(0), Fraction(0)
+    # The target's maximum is the largest over the sources that apply Impale, not the one that applied last.
+    cap = rules.max_stacks + max([s.stats.extra_stacks for s in sources if s.stats.can_impale], default=0)
     stored, boom = {}, {}
     total = steady = others = Fraction(0)
     held_sum, held_max, per_source = Fraction(0), Fraction(0), {}
@@ -401,7 +438,7 @@ def simulate(sources, rules, scenario, enemy=None, constants=None):
             row = per_source.setdefault(s.name, {"extracted": Fraction(0), "inflicted": Fraction(0), "after_mitigation": Fraction(0)})
             row["extracted"] += ex.removed
             row["after_mitigation"] += got + bang
-        n = apply_hit(stacks, s, rules, t, scenario.duration_s)
+        n = apply_hit(stacks, s, rules, t, scenario.duration_s, cap)
         if n:
             inflicted += n
             per_source.setdefault(s.name, {"extracted": Fraction(0), "inflicted": Fraction(0), "after_mitigation": Fraction(0)})["inflicted"] += n
@@ -410,7 +447,10 @@ def simulate(sources, rules, scenario, enemy=None, constants=None):
         held_sum += w
         held_max = max(held_max, w)
     window = Fraction(scenario.window_s)
-    unmodelled = tuple(sorted({u for s in sources for u in s.stats.unmodelled}))
+    unmodelled = {u for s in sources for u in s.stats.unmodelled}
+    if "lightning" in stored and any(s.stats.kind == "electrified" for s in sources):
+        unmodelled.add(f"electrocute build-up of the explosion (+{rules.electrocute_buildup_more_pct}% more, captured)")
+    unmodelled = tuple(sorted(unmodelled))
     return Result(scenario.window_s, inflicted, stored, boom, total, total / window, steady / (window / 2),
                   others / window if scenario.others else Fraction(0), held_sum / len(events) if events else Fraction(0), held_max,
                   removed, per_source, darkness_bins(bins, scenario, rules) if scenario.engulfed else (), unmodelled)
@@ -432,6 +472,13 @@ def darkness_bins(bins, scenario, rules):
 def darkness_gained(result, rules):
     """Darkness the Impaler gains over the window from the counted Impales."""
     return sum(result.darkness_bins) * rules.darkness_per_impale
+
+
+def eclipse_cap(rules):
+    """The Darkness-per-second cap as a whole number for `combat.eclipse.EclipseParams.impale_cap_per_s`."""
+    if rules.darkness_cap_per_s.denominator != 1:
+        raise ValueError("the client cap per second is not a whole number")
+    return int(rules.darkness_cap_per_s)
 
 
 def eclipse_events(result):

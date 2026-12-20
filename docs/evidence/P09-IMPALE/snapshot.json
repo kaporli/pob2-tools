@@ -1,6 +1,6 @@
 {
  "base_duration": null,
- "base_duration_note": "no client source found; declared in the scenario (impale_lasts_X_ms_instead has no base)",
+ "base_duration_note": "no client source found; declared in the scenario. impale_lasts_X_ms_instead is read when a source has it. Searched: GameConstants, BuffDefinitions, KeywordPopups, stat descriptions, ActiveSkills Description/ShortDescription/WebsiteDescription, GemEffects SupportText, ClientStrings, the stat sets of every skill, and the stats of Mods (none carries the stat)",
  "buffs": {
   "engulfed_in_darkness": "Target is [Blind|Blinded], grants 1 [Darkness] if [Impale|Impaled], and will explode under certain conditions.",
   "impaled_debuff": "[Impale|Impaled], subsequent [Hit|Hits] inflict additional hit damage."
@@ -13,6 +13,10 @@
   "DarknessPerInflictedImpaleOnEngulfedInDarknessEnemies": {
    "divisor": 1,
    "value": 1
+  },
+  "ElectrifiedImpaleAOEMoreElectrocutionBuildup": {
+   "divisor": 1,
+   "value": 800
   },
   "ElectrifiedImpaleAoEDamagePercentage": {
    "divisor": 100,
@@ -38,6 +42,15 @@
    "divisor": 100,
    "value": 60
   }
+ },
+ "darkness_cap_unit": {
+  "basis": "popup text 50 a second; divisors 1 and 60 do not match",
+  "divisor": 100
+ },
+ "extra_keywords": {
+  "BlackVenomImpale": "Your weapons have been coated in Black Venom providing the following benefits:\n - [Impale|Impales] inflicted are [SpectralImpale|Spectral].\n - Area Damage dealt when extracting [Impale|Impales] inflicts [NecroticPoison|Necrotic Poison].",
+  "DeathsChords": "Using [Projectile] [Attack|Attacks] while wielding Death's Harp advances Death's Chords. Each Chord provides a different benefit:\n1st  - [Hit|Hits] with this [Attack] inflict [Bleeding]\n2nd - [Hit|Hits] with this [Attack] [Impale] targets\n3rd - [Hit|Hits] with this [Attack] are always [Critical] [Hit|Hits]\n4th - This [Attack] [LifeLeech|Leeches] 100% of [Hit] Damage as Life\n5th - Arrows from this [Attack] [Pierce] all targets\n6th - You gain 2 [ReapersTouch|Reaper's Touch]\n7th - Grants all previous Chord effects",
+  "LichSkeletalBuff": "Umbral Souls grant varying [Buff|Buffs] depending on the kind of Skeletal [Minion] being replaced, as follows -\n\nUmbral Souls from:\n\u2022 Skeletal Warriors grant 10% increased [Block] chance.\n\u2022 Skeletal Snipers grant +25% [Surpassing] chance to [Pierce|Pierce] a target.\n\u2022 Skeletal Clerics grant 15% increased maximum Energy Shield.\n\u2022 Skeletal Arsonists grant 20% increased [Ignite|Ignite] [BuffMagnitude|Magnitude].\n\u2022 Skeletal Storm Mages grant 20% increased Mana Regeneration Rate.\n\u2022 Skeletal Frost Mages grant 10% of Damage [Gain|Gained] as Extra [Cold] Damage.\n\u2022 Skeletal Brutes grant 25% increased [Immobilised|Immobilisation] buildup.\n\u2022 Skeletal Reavers grant 20% increased [Impale] [BuffMagnitude|Magnitude]."
  },
  "keywords": {
   "ElectrifiedImpale": "Electrified Impales behave identically to [Impale], except that when Extracted they add unscalable [Lightning] damage instead of [Physical] damage, and cause an explosion that deals unscalable [Lightning] damage equal to 40% of the stored damage to the target and all other targets within 1.5 metres. This explosion can [Electrocute].",
