@@ -20,8 +20,11 @@ Engine model choices (the client files read here settle none of them):
 * `life_left`, `energy_shield_left` and `mana_left` are the values at `end_us` (recovery runs on after the last hit).
 * Evasion (`Scenario.evasion`, opt-in): each hit is scaled by its chance to land, `1 - incoming.evade_chance`, an expected
   value and not a roll. A hit with any chance to land restarts the recharge delay (worst case for recharge). Block and
-  deflection are never applied: the client files hold their caps and magnitudes (`object_inherent_base_maximum_block_%`,
-  `BasePercentDamageDeflected`), not a chance, and the engine computes none.
+  deflection are applied only when the caller's `incoming.Defences` carries them (the opt-in of docs/specs/defence-stats.md, #316,
+  built from client rows by `combat.defence_taken`): each hit's damage is scaled by `Incoming.damage_chance` and a block gives back
+  its average gain (`block_gain` x block chance) after the hit. The client files hold the caps and magnitudes
+  (`object_inherent_base_maximum_block_%`, `BasePercentDamageDeflected`), not a chance, so without those fields none is applied.
+  Recoup is not applied in the timeline.
 * Invulnerability windows (`Place.windows`) only stop the player's damage. Incoming hits continue unless the source is
   declared dead.
 """
@@ -172,6 +175,10 @@ def evaluate(scenario, route, arrivals, kills, end_us, clear_complete, clear_rea
     # Expected value: each type is scaled by the chance the hit lands. The crit chance in `taken` already includes crit
     # confirmation (chance x (1 - evade), as typed-hit/3). Without `evasion` every hit lands.
     taken = [{k: v * (1 - h.evade_chance / 100) for k, v in h.taken.items()} if scenario.evasion else h.taken for h in hits]
+    # Opt-in block and deflection (a `Defences` with those fields): the share of the damage that gets through. 100 changes nothing.
+    taken = [{k: v * h.damage_chance / 100 for k, v in tk.items()} if h.damage_chance != 100 else tk for tk, h in zip(taken, hits)]
+    block_gain = incoming._opt(d, "block_gain", (0, 0, 0))
+    gains = [tuple(g * h.block_chance / 100 for g in block_gain) if any(block_gain) and h.block_chance else None for h in hits]
     life, es = float(d.life), float(d.energy_shield)
     mana = [float(d.mana)] if d.mana_share else None
     rec = scenario.recovery
@@ -196,6 +203,12 @@ def evaluate(scenario, route, arrivals, kills, end_us, clear_complete, clear_rea
         life, es, _ = incoming._reduce(life, es, {k: v for k, v in taken[idx].items() if v > 0}, mana)
         if (life, es) != before:
             since = t
+        min_life = min(min_life, life)
+        if gains[idx] is not None and life > 0:
+            life = min(d.life, life + gains[idx][0])
+            es = min(d.energy_shield, es + gains[idx][2])
+            if mana is not None:
+                mana[0] = min(d.mana, mana[0] + gains[idx][1])
         applied += 1
         min_life = min(min_life, life)
         if life <= 0:
@@ -227,9 +240,12 @@ def evaluate(scenario, route, arrivals, kills, end_us, clear_complete, clear_rea
         out["recovery"] = {"life_per_s": rec.life_per_s, "energy_shield_recharge_per_s": rec.energy_shield_recharge_per_s,
                            "energy_shield_recharge_delay_s": rec.energy_shield_recharge_delay_s,
                            "from_client": rec.from_client}
-        out["avoidance"] = {"evasion": scenario.evasion, "block": "off: no block chance is computed from client data",
-                            "deflection": "off: no deflection chance is computed from client data"}
+        out["avoidance"] = {"evasion": scenario.evasion,
+                            "block": "expected share of each hit" if incoming._opt(d, "block", ()) else "off: no block chance is computed from client data",
+                            "deflection": ("expected share of each hit" if incoming._opt(d, "deflection", 0)
+                                           else "off: no deflection chance is computed from client data")}
         out["not_modeled"] = [n for n in NOT_MODELED if not (scenario.evasion and n.startswith("evasion"))
                               and not (rec.from_client and n.startswith("life regeneration"))]
-        out["not_modeled"] += ["block and deflection (no chance from client data)"]
+        out["not_modeled"] += (["block and deflection (no chance from client data)"] if not (incoming._opt(d, "block", ()) or incoming._opt(d, "deflection", 0)) else []) + (
+            ["recoup (reported by combat.defence_taken, not applied in the timeline)"] if incoming._opt(d, "tracked", False) else [])
     return out

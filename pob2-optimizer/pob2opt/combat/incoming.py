@@ -1,20 +1,28 @@
 """Incoming hit mitigation and survival: the player side of mitigation.py.
 
 Pure arithmetic on explicit inputs. Floats and half-up rounding (floor(x + 0.5)) are used.
-Omitted: block, suppression, deflect, dodge, avoidance, damage taken as/more/less, flat taken, armour from other
-sources, ward, aegis, guard, allies, life loss prevention, recoup, recovery, regeneration.
+Omitted: suppression, dodge, avoidance, flat taken, armour from other sources, ward, aegis, guard, allies, life loss
+prevention, recovery, regeneration.
+
+Opt-in defence fields (docs/specs/defence-stats.md, #316): `Defences.taken` (damage taken multipliers), `taken_as`
+(damage taken as another type), `reduction` (physical damage reduction), `block`, `block_effect`, `deflection`,
+`deflect_effect`; `Hit.source` picks the block chance. Every field defaults to nothing, so a `Defences` built without
+them gives the results this module gave before.
 """
 from __future__ import annotations
 
 import math
+import dataclasses
 from dataclasses import dataclass
 
 from ..catalog.client_constants import Constants
-from ..catalog.engine_constants import (ARMOUR_RATIO, CHAOS_ES_MULTIPLIER, HITS_MAX_DAMAGE, HITS_MAX_ITERATIONS,
-                                        HITS_SPEEDUP, MAX_RESIST_CAP, RESIST_FLOOR)
+from ..catalog.engine_constants import (ARMOUR_RATIO, CHAOS_ES_MULTIPLIER, DEFLECT_ACCURACY_OFFSET, DEFLECT_ACCURACY_SCALE,
+                                        DEFLECT_CHANCE_CAP, DEFLECT_RATING_SCALE, HITS_MAX_DAMAGE, HITS_MAX_ITERATIONS,
+                                        HITS_SPEEDUP, HITS_SPEEDUP_TRACKED, MAX_RESIST_CAP, RESIST_FLOOR)
 
 TYPES = ("physical", "lightning", "cold", "fire", "chaos")  # the engine's type order
 ELEMENTS = ("lightning", "cold", "fire", "chaos")  # the resisted types
+BLOCK_SOURCES = ("melee", "projectile", "spell", "spell_projectile")  # block chances; "average" is their mean
 # Physical reduction cap (Character.ot) and evade cap (GameConstants) come from the client constants, `rules`.
 # The constants below have no client source: see catalog.engine_constants.
 MAX_RESIST = MAX_RESIST_CAP
@@ -79,7 +87,6 @@ class Defences:
     # `mana_share` the percent of the damage left after energy shield that mana takes first (0 or 100). Default: no mana path.
     mana: int = 0
     mana_share: int = 0
-
     def __post_init__(self) -> None:
         _int(self.life, "life", 1)
         _int(self.mana, "mana")
@@ -127,6 +134,72 @@ class Hit:
 
 
 @dataclass(frozen=True)
+class MitigatedDefences(Defences):
+    """`Defences` with the opt-in defence stats (#316). A separate class so the fields, and every hash, of a plain `Defences` stay as they
+    were; every function of this module takes either."""
+
+    # Opt-in defence stats (#316). Multiplier of the damage taken per (target) type, (1 + increased) x more, at least 0.
+    taken: tuple[tuple[str, float], ...] = ()
+    # Damage taken as: ((source type, ((target type, percent), ...)), ...). The source keeps what is left (at least 0).
+    taken_as: tuple[tuple[str, tuple[tuple[str, float], ...]], ...] = ()
+    # Percent of physical damage reduction from modifiers, added to the armour reduction under the same cap.
+    reduction: float = 0
+    # Block chance in percent per hit source: ((source, chance), ...) with sources BLOCK_SOURCES. `block_effect` is the percent a block prevents.
+    block: tuple[tuple[str, float], ...] = ()
+    block_effect: float = 100
+    # Deflection rating and the percent of damage a deflected hit prevents.
+    deflection: float = 0
+    deflect_effect: float = 0
+    # Life, Mana and Energy Shield gained on every block (a flat amount per block).
+    block_gain: tuple[float, float, float] = (0, 0, 0)
+    # Recoup or gain on block is tracked: the hits-to-die search batches 4 hits at a time instead of 8.
+    tracked: bool = False
+
+    def __post_init__(self) -> None:
+        Defences.__post_init__(self)
+        _pairs(self.taken, "taken", TYPES, 0, math.inf, False)
+        _pairs(self.block, "block", BLOCK_SOURCES, 0, 100, False)
+        if not isinstance(self.taken_as, tuple):
+            raise TypeError("taken_as must be a tuple")
+        for entry in self.taken_as:
+            if not (isinstance(entry, tuple) and len(entry) == 2 and entry[0] in TYPES):
+                raise ValueError("taken_as entry must be a (type, parts) pair")
+            _pairs(entry[1], "taken_as target", TYPES, 0, math.inf, False)
+        _num(self.reduction, "reduction", 0, 100)
+        _num(self.block_effect, "block_effect", 0, 100)
+        _num(self.deflection, "deflection")
+        _num(self.deflect_effect, "deflect_effect", 0, 100)
+        if not (isinstance(self.block_gain, tuple) and len(self.block_gain) == 3):
+            raise TypeError("block_gain must be a (life, mana, energy shield) tuple")
+        for gain in self.block_gain:
+            _num(gain, "block_gain", 0)
+
+
+@dataclass(frozen=True)
+class SourcedHit(Hit):
+    """`Hit` that meets one block chance: one of BLOCK_SOURCES, or "average" (the mean of the four, the default of a plain `Hit`)."""
+
+    source: str = "average"
+
+    def __post_init__(self) -> None:
+        Hit.__post_init__(self)
+        if self.source != "average" and self.source not in BLOCK_SOURCES:
+            raise ValueError(f"unknown hit source: {self.source}")
+
+
+def mitigated(defences: Defences, **fields) -> Defences:
+    """`defences` with opt-in fields: the same object when there are none, else a `MitigatedDefences` with its values."""
+    if not fields:
+        return defences
+    base = {f.name: getattr(defences, f.name) for f in dataclasses.fields(Defences)}
+    return MitigatedDefences(**base, **fields)
+
+
+def _opt(obj, name, default):
+    return getattr(obj, name, default)
+
+
+@dataclass(frozen=True)
 class Incoming:
     """Result of one hit: `taken` per type if it lands, `expected` after the evade chance."""
 
@@ -135,6 +208,10 @@ class Incoming:
     physical_reduction: float
     taken: dict[str, float]
     expected: float
+    # Percent of a landing hit's damage that gets through block and deflection (100 without them), and the two chances.
+    damage_chance: float = 100
+    block_chance: float = 0
+    deflect_chance: int = 0
 
 
 def monster_hit_chance(evasion: int, accuracy: int) -> int:
@@ -160,6 +237,38 @@ def _resist_multiplier(resist: int, pen: int) -> float:
     return 1 - (max(resist - pen, 0) if resist > 0 else resist) / 100
 
 
+def deflect_chance(rating: float, accuracy: int) -> int:
+    """Percent chance a hit is deflected, 0 to DEFLECT_CHANCE_CAP."""
+    if rating < 1:
+        return 0
+    raw = accuracy / (accuracy + rating * DEFLECT_RATING_SCALE) * DEFLECT_ACCURACY_SCALE - DEFLECT_ACCURACY_OFFSET
+    return max(min(100 - pob_round(raw), DEFLECT_CHANCE_CAP), 0)
+
+
+def block_chance_of(defences: Defences, source: str) -> float:
+    """Block chance of a hit source; "average" is the mean of the four sources. 0 without block."""
+    chances = dict(_opt(defences, "block", ()))
+    if source == "average":
+        return sum(chances.get(s, 0) for s in BLOCK_SOURCES) / len(BLOCK_SOURCES)
+    return chances.get(source, 0)
+
+
+def converted(defences: Defences, raw: dict[str, float]) -> dict[str, float]:
+    """The hit's damage per type after damage taken as: every source type keeps what is not shifted (at least 0)."""
+    taken_as = _opt(defences, "taken_as", ())
+    if not taken_as:
+        return raw
+    shift = dict(taken_as)
+    out = {kind: 0.0 for kind in TYPES}
+    for kind in TYPES:
+        amount = raw.get(kind, 0)
+        parts = dict(shift.get(kind, ()))
+        out[kind] += amount * max(1 - sum(parts.values()) / 100, 0)
+        for target, percent in parts.items():
+            out[target] += amount * percent / 100
+    return out
+
+
 def taken_per_hit(defences: Defences, hit: Hit, *, rules: Constants) -> Incoming:
     """Damage reaching the pools from one hit."""
     if not isinstance(defences, Defences):
@@ -171,7 +280,8 @@ def taken_per_hit(defences: Defences, hit: Hit, *, rules: Constants) -> Incoming
     crit_effect = 1 + crit / 100 * (hit.crit_bonus / 100)
     resist = dict(defences.resistances)
     pen = dict(hit.penetration)
-    raw = dict(hit.damage)
+    raw = converted(defences, dict(hit.damage))
+    multiplier = dict(_opt(defences, "taken", ()))
     taken: dict[str, float] = {}
     physical_reduction = 0.0
     for kind in TYPES:
@@ -180,6 +290,8 @@ def taken_per_hit(defences: Defences, hit: Hit, *, rules: Constants) -> Incoming
             reduct = 0
             if defences.armour > 0:
                 reduct = min(rules.player_physical_cap, armour_reduction(defences.armour, damage))
+            if _opt(defences, "reduction", 0):
+                reduct = min(rules.player_physical_cap, reduct + defences.reduction)
             mult = 1 - max(min(rules.player_physical_cap, reduct - hit.overwhelm), 0) / 100
             physical_reduction = 100 - mult * 100
             taken[kind] = max(damage * mult, 0)
@@ -192,14 +304,21 @@ def taken_per_hit(defences: Defences, hit: Hit, *, rules: Constants) -> Incoming
                              armour_reduction(defences.armour * defences.armour_elemental / 100, damage))
                 after = max(damage * (1 - reduct / 100) * _resist_multiplier(resist.get(kind, 0), pen.get(kind, 0)), 0)
             taken[kind] = after
-    expected = sum(taken.values()) * (1 - evade / 100)
-    return Incoming(evade, crit_effect, physical_reduction, taken, expected)
+        if kind in multiplier:
+            taken[kind] *= multiplier[kind]
+    block = block_chance_of(defences, _opt(hit, "source", "average"))
+    deflect = deflect_chance(_opt(defences, "deflection", 0), hit.accuracy)
+    damage_chance = (1 - block * _opt(defences, "block_effect", 100) / 10000) * (1 - deflect * _opt(defences, "deflect_effect", 0) / 10000) * 100
+    expected = sum(taken.values()) * (1 - evade / 100) * damage_chance / 100
+    return Incoming(evade, crit_effect, physical_reduction, taken, expected, damage_chance, block, deflect)
 
 
 def max_hit(defences: Defences, kind: str, penetration: int = 0, overwhelm: float = 0, *, rules: Constants) -> int:
     """Largest raw hit of one type that does not kill, no conversion.
 
     Pool is life plus energy shield (halved for chaos), plus mana when damage is taken from mana first. Armour makes physical a quadratic, solved exactly.
+    The damage taken multiplier of the type divides the pool and the physical reduction of modifiers joins the armour reduction. Damage taken as
+    another type, and block and deflection (a single hit is not averaged over them), are not part of a maximum hit: taken as raises ValueError.
     """
     if not isinstance(defences, Defences):
         raise TypeError("defences must be a Defences")
@@ -207,6 +326,8 @@ def max_hit(defences: Defences, kind: str, penetration: int = 0, overwhelm: floa
         raise ValueError(f"unknown damage type: {kind}")
     if defences.armour_elemental and kind in ("lightning", "cold", "fire"):
         raise ValueError("armour that applies to elemental damage is not modeled in max_hit")
+    if _opt(defences, "taken_as", ()):
+        raise ValueError("damage taken as another type is not modeled in max_hit")
     if _int(penetration, "penetration") > 100:
         raise ValueError("penetration must be at most 100")
     if kind == "physical" and penetration:
@@ -216,11 +337,18 @@ def max_hit(defences: Defences, kind: str, penetration: int = 0, overwhelm: floa
             + defences.energy_shield / (CHAOS_ES_MULTIPLIER if kind == "chaos" else 1))
     resist = 0 if kind == "physical" else dict(defences.resistances).get(kind, 0)
     res_mult = _resist_multiplier(resist, 0 if kind == "physical" else penetration)
-    if kind != "physical" or defences.armour == 0:
+    taken = dict(_opt(defences, "taken", ())).get(kind, 1)
+    if taken == 0:
+        return math.inf  # the type deals no damage
+    pool = pool / taken
+    flat = _opt(defences, "reduction", 0) if kind == "physical" else 0
+    if kind != "physical" or (defences.armour == 0 and not flat):
         return pob_round(pool / res_mult)
     armour = defences.armour
-    one_minus = 1 + overwhelm / 100
     target = pool / res_mult
+    if armour == 0:
+        return pob_round(target / (1 - max(min(rules.player_physical_cap, flat - overwhelm), 0) / 100))
+    one_minus = 1 - flat / 100 + overwhelm / 100
     a = ARMOUR_RATIO * one_minus
     b = armour * one_minus - armour - target * ARMOUR_RATIO
     c = -target * armour
@@ -258,8 +386,14 @@ def _reduce(life: float, es: float, damage: dict[str, float], mana: list | None 
     return life, es, overkill
 
 
-def _hits_to_die(life0: float, es0: float, dmg: dict[str, float], cycles: int, counter: list[int], mana0: float = 0) -> float:
-    """Hits to die: repeat hits, batching 8x recursively to stay within 50 iterations."""
+def _hits_to_die(life0: float, es0: float, dmg: dict[str, float], cycles: int, counter: list[int], mana0: float = 0,
+                 speedup: int = HITS_SPEEDUP, gain: tuple[float, float, float] | None = None,
+                 track: dict[str, float] | None = None) -> float:
+    """Hits to die: repeat hits, batching 8x recursively to stay within 50 iterations.
+
+    gain: (life, mana, energy shield) a hit gives back on average (from block), capped at the starting pools; a batch of n hits gives n times.
+    track: per type, the damage that reached the pools in this call (not in the batched search): what recoup is counted on.
+    """
     if sum(dmg.values()) == 0:
         return math.inf
     life, es = life0, es0
@@ -272,13 +406,28 @@ def _hits_to_die(life0: float, es0: float, dmg: dict[str, float], cycles: int, c
     while life > 0 and counter[0] < HITS_MAX_ITERATIONS:
         counter[0] += 1
         total = sum(dmg.values())
+        if gain is not None and (mult > 1 or cycles > 1):
+            batch_n = mult * cycles
+            life = min(life + gain[0] * (batch_n - 1), batch_n * life0)
+            es = min(es + gain[2] * (batch_n - 1), batch_n * es0)
+            if mana is not None:
+                mana[0] = min(mana[0] + gain[1] * (batch_n - 1), batch_n * mana0)
+        if track is not None:
+            for k, v in dmg.items():
+                if v > 0:
+                    track[k] = track.get(k, 0.0) + v * mult
         life, es, overkill = _reduce(life, es, {k: v * mult for k, v in dmg.items() if v > 0}, mana)
         if life > 0 and total >= HITS_MAX_DAMAGE:
             return math.inf
+        if gain is not None and life > 0:
+            life = min(life + gain[0], life0)
+            es = min(es + gain[2], es0)
+            if mana is not None:
+                mana[0] = min(mana[0] + gain[1], mana0)
         mult = 1.0
         if not ran and life > 0 and counter[0] < HITS_MAX_ITERATIONS:
-            batch = _hits_to_die(life0, es0, {k: v * HITS_SPEEDUP for k, v in dmg.items()}, cycles * HITS_SPEEDUP, counter, mana0)
-            mult = max((batch - 1) * HITS_SPEEDUP - 1, 1)
+            batch = _hits_to_die(life0, es0, {k: v * speedup for k, v in dmg.items()}, cycles * speedup, counter, mana0, speedup, gain)
+            mult = max((batch - 1) * speedup - 1, 1)
             if mult == math.inf:
                 return math.inf
             ran = True
@@ -302,6 +451,8 @@ class Survival:
     ehp: float
     time_to_death: float
     dies_before: bool
+    # Damage per type that reached the pools while counting the hits (recoup is a share of it); empty unless `Defences.tracked`.
+    recoupable: tuple[tuple[str, float], ...] = ()
 
 
 def survival(defences: Defences, hit: Hit, duration: float, *, rules: Constants) -> Survival:
@@ -318,9 +469,18 @@ def survival(defences: Defences, hit: Hit, duration: float, *, rules: Constants)
     if _num(duration, "duration") <= 0:
         raise ValueError("duration must be positive")
     incoming = taken_per_hit(defences, hit, rules=rules)
-    hits = _hits_to_die(defences.life, defences.energy_shield, incoming.taken, 1, [0],
-                        defences.mana if defences.mana_share else 0)
+    # Block and deflection are an expected share of the damage of every hit (the hit still counts as landing).
+    through = {k: v * incoming.damage_chance / 100 for k, v in incoming.taken.items()}
+    block = incoming.block_chance / 100
+    block_gain = _opt(defences, "block_gain", (0, 0, 0))
+    gain = tuple(g * block for g in block_gain) if any(block_gain) and block else None
+    tracked = _opt(defences, "tracked", False)
+    track = {} if tracked else None
+    hits = _hits_to_die(defences.life, defences.energy_shield, through, 1, [0],
+                        defences.mana if defences.mana_share else 0,
+                        HITS_SPEEDUP_TRACKED if (tracked or gain) else HITS_SPEEDUP, gain, track)
     total_hits = hits / (1 - incoming.evade_chance / 100)
     ehp = total_hits * sum(v for _, v in hit.damage) if hits != math.inf else math.inf
     time_to_death = total_hits / hit.hit_rate
-    return Survival(hits, total_hits, ehp, time_to_death, time_to_death < duration)
+    return Survival(hits, total_hits, ehp, time_to_death, time_to_death < duration,
+                    tuple((k, track[k]) for k in TYPES if k in track) if track else ())

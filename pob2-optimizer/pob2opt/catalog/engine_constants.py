@@ -35,3 +35,16 @@ CHAOS_ES_MULTIPLIER = 2  # chaos damage takes this many points of energy shield 
 HITS_SPEEDUP = 8
 HITS_MAX_DAMAGE = 100000000
 HITS_MAX_ITERATIONS = 50
+
+# Block and deflection (combat.incoming, combat.defence_taken, #316). The client holds the base maximum block (Character.ot,
+# `object_inherent_base_maximum_block_%_from_ot`) and the base damage a deflected hit prevents (GameConstants
+# `BasePercentDamageDeflected`); it holds no formula for the deflect chance, no cap on it and no cap on the maximum block. These
+# are engine model choices, checked against the reference results in docs/evidence/defence-taken-316.
+BLOCK_CHANCE_CAP = 90  # highest maximum block chance
+DEFLECT_CHANCE_CAP = 95  # highest deflect chance
+# deflect chance = 100 - round(accuracy / (accuracy + rating * DEFLECT_RATING_SCALE) * DEFLECT_ACCURACY_SCALE - DEFLECT_ACCURACY_OFFSET)
+DEFLECT_RATING_SCALE = 0.12
+DEFLECT_ACCURACY_SCALE = 150
+DEFLECT_ACCURACY_OFFSET = 50
+# Batch size of the hits-to-die search when recoup or a gain on block is tracked (a solver bound, like HITS_SPEEDUP).
+HITS_SPEEDUP_TRACKED = 4

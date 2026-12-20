@@ -175,7 +175,7 @@ def _spell_range(spell):
 class DamageReplay:
     def __init__(self, costs, cost_hash, timing, timing_hash, profiles, profile_hash,
                  damage, damage_hash, passives=None, gear=None, conversions=None, class_base=None, constants=None, jewels=None,
-                 keystones=None, round3=False, enemy_states=None):
+                 keystones=None, round3=False, enemy_states=None, defence_stats=False):
         # Opt-in coverage round 3 (`combat.round3`, stat lexicon version 2): gain-as, skill level and attribute choice rows are
         # read, and a report's rule gains "+r3". Without it every result and digest is the same as before.
         self._round3 = bool(round3)
@@ -183,7 +183,11 @@ class DamageReplay:
         if enemy_states is not None and not self._round3:
             raise ValueError("an enemy states snapshot needs round3")
         self._states_base = enemy_states_catalog.load(*enemy_states) if enemy_states is not None else None
-        lexicon = 2 if self._round3 else 1
+        # Opt-in (#316): stat lexicon version 5 adds the defence stat rows (recoup, block effect, deflect effect, gain on block); needs round3.
+        if defence_stats and not self._round3:
+            raise ValueError("defence stats need round3")
+        self._defence_stats = bool(defence_stats)
+        lexicon = 5 if self._defence_stats else 2 if self._round3 else 1
         self._timed = TimedReplay(costs, cost_hash, timing, timing_hash, profiles, profile_hash)
         # Opt-in (typed-hit/8): {support stat id: the game's condition words} so v3 support rows match a caller's lexicon
         # conditions (`hit_supports.game_requires`). None keeps the stat id words.
@@ -360,6 +364,11 @@ class DamageReplay:
     def jewel_index(self):
         """The loaded catalog.jewels index, or None when the engine has no jewels snapshot."""
         return self._jewels
+
+    @property
+    def defence_stats(self):
+        """True when the engine reads the defence stat rows (`combat.defence_taken`, stat lexicon version 5)."""
+        return self._defence_stats
 
     @property
     def round3(self):
