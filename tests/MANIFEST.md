@@ -501,3 +501,5 @@ example, because it is the one finding whose behaviour differed between the two
 interpreters: `json.loads` on a 2,000-level document still raises
 `RecursionError` on 3.10.22 and still succeeds on 3.12.4, and the bound in
 `content.py` is what makes acquisition answer `json_too_deep` on both.
+
+Coverage map (#317): `python -m pytest tests/unit/test_coverage_map.py -q`. Offline, a synthetic collection: classification by the engine's readers, the headline weights, the ranked backlog, the family grammar, the pin comparison and the baseline check of `scripts/coverage_map.py`.

@@ -134,7 +134,6 @@ def tables(**over):
          "GrantedEffectStatSetsPerLevel": [{"StatSet": 0, "GemLevel": 17, "AdditionalStats": [2], "AdditionalStatsValues": [456]}],
          "GrantedEffectsPerLevel": [{"GrantedEffect": 3, "Level": 1, "Cooldown": 9000}, {"GrantedEffect": 3, "Level": 2, "Cooldown": 0}],
          "GameConstants": [{"Id": g, "Value": v, "Divisor": 1} for g, v in GAME],
-         "KeywordPopups": [{"Id": "EngulfedInDarkness", "Definition": "Impaling them grants 1 Darkness up to 50 times per second."}],
          "ActiveSkills": [{"Id": "engulfed_in_darkness", "Description": "leaves a [Remnant] that grants 3 [Darkness] when collected."}]}
     t.update(over)
     return t
@@ -146,16 +145,7 @@ def test_catalog_reads_constants_levels_cooldowns_game_values_and_ambush_stats()
     assert eclipse["constants"] == {"a": 5, "b": 7} and eclipse["levels"] == {"17": {"c": 456}}
     assert snap["effects"]["ShroudPlayer"]["cooldown_ms"] == {"1": 9000}
     assert snap["remnant_darkness"] == 3 and snap["game"]["BaseMaximumDarkness"] == 30 and snap["schema"] == catalog.SCHEMA
-    assert snap["game"]["impale_cap_per_s"] == 50 and catalog.impale_cap_per_s(snap) == 50
     assert snap["ambush_damage"] == {"MeleeDaggerDaggerPlayer": {DUAL: -30}, "WhirlingBladesPlayer": {SINGLE: 25}}
-
-
-def test_the_impale_cap_unit_is_settled_by_the_client_text_or_refused():
-    bad = [{"Id": "EngulfedInDarkness", "Definition": "up to 40 times per second"}]
-    with pytest.raises(ValueError, match="no longer agree"):
-        catalog.build(tables(KeywordPopups=bad))
-    with pytest.raises(ValueError, match="no longer agree"):
-        catalog.build(tables(KeywordPopups=[]))
 
 
 def test_catalog_refuses_a_changed_client():
@@ -184,9 +174,7 @@ def snapshot(**const):
                "eclipse_darkness_drain_update_delay_ms": 1000, "active_skill_requires_X_glory": 100,
                "active_skill_generates_%_of_darkness_gained_as_glory": 100, "darkness_gained_+%_final_from_eclipse_to_grant": -80}
     eclipse.update(const)
-    game = dict(GAME)
-    game["impale_cap_per_s"] = 50
-    return {"game": game, "ambush_damage": {"MeleeDaggerDaggerPlayer": {DUAL: -30}, "WhirlingBladesPlayer": {SINGLE: 25}},
+    return {"game": dict(GAME), "ambush_damage": {"MeleeDaggerDaggerPlayer": {DUAL: -30}, "WhirlingBladesPlayer": {SINGLE: 25}},
             "effects": {"EclipsePlayer": {"constants": eclipse, "cast_time_ms": 750,
                                           "levels": {"17": {"eclipse_base_darkness_drain_per_minute": 456}}},
                         "ShroudPlayer": {"cooldown_ms": {"1": 9000}},
@@ -197,9 +185,15 @@ def snapshot(**const):
 ENGULF = {dk.ENGULF_TRIGGER_STAT: 1}
 
 
-def uptime(impales, stats=None, **kw):
-    kw.setdefault("ambush_attacks_per_s", 1.0)
-    return dk.eclipse_uptime(snapshot(), 17, dk.Declared(impales_per_s=impales, **kw), stats or {})
+def impales(per_s):
+    """The Impale model's trace events (`combat.impale.eclipse_events`): per_s Impales in each second of 600."""
+    from pob2opt.combat import eclipse as ec
+    return tuple(ec.TraceEvent(sec * 1_000_000, ec.IMPALE, per_s) for sec in range(600))
+
+
+def uptime(per_s, stats=None, **kw):
+    kw.setdefault("ambush_attacks_per_s", 0.2)
+    return dk.eclipse_uptime(snapshot(), 17, dk.Declared(**kw), stats or {}, impale_events=impales(per_s), impale_cap=50)
 
 
 def test_uptime_rises_with_the_darkness_income_and_is_deterministic():
@@ -209,7 +203,7 @@ def test_uptime_rises_with_the_darkness_income_and_is_deterministic():
 
 
 def test_the_trace_starts_empty_and_without_spending_nothing_activates():
-    got = dk.eclipse_uptime(snapshot(), 17, dk.Declared(impales_per_s=20), {})
+    got = dk.eclipse_uptime(snapshot(), 17, dk.Declared(), {}, impale_events=impales(20), impale_cap=50)
     assert got.uptime == 0 and got.activations == 0 and got.darkness_wasted > 0 and got.darkness_spent == 0
     assert any("nothing expends Darkness" in n for n in got.notes)
 
@@ -219,12 +213,13 @@ def test_ambushing_attacks_spend_darkness_outside_eclipse():
     assert got.darkness_spent > 0 and got.activations > 0
 
 
-def test_the_impale_cap_in_the_trace_is_the_clients():
-    low = snapshot()
-    low["game"] = {**low["game"], "impale_cap_per_s": 10, "MaximumDarknessPerSecondFromImpale": 1000}
-    capped = dk.income(low, dk.Declared(impales_per_s=80), {})
-    assert dict((n, v) for n, v, _ in capped[1])["impales on Engulfed targets"] == 10
-    assert dk.client_params(low, 17, {}, 10.0, ())[0].impale_cap_per_s == 10
+def test_the_impale_cap_is_the_impale_models_and_events_need_it():
+    assert dk.client_params(snapshot(), 17, {}, 10.0, (), impale_cap=10)[0].impale_cap_per_s == 10
+    with pytest.raises(ValueError, match="eclipse_cap"):
+        dk.eclipse_uptime(snapshot(), 17, dk.Declared(), {}, impale_events=impales(5))
+    low = dk.eclipse_uptime(snapshot(), 17, dk.Declared(ambush_attacks_per_s=0.2), {}, impale_events=impales(40), impale_cap=5)
+    high = dk.eclipse_uptime(snapshot(), 17, dk.Declared(ambush_attacks_per_s=0.2), {}, impale_events=impales(40), impale_cap=50)
+    assert low.uptime < high.uptime
 
 
 def test_conceal_comes_from_the_client_cooldown_and_amount():
@@ -249,8 +244,8 @@ def test_hit_with_chaos_skills_darkness_and_the_darkness_gained_scale():
 
 
 def test_impales_not_supplied_are_left_out_and_said_so():
-    rate, parts, notes = dk.income(snapshot(), dk.Declared(), {})
-    assert "impales on Engulfed targets" not in dict((n, v) for n, v, _ in parts) and any("#314" in n for n in notes)
+    got = dk.eclipse_uptime(snapshot(), 17, dk.Declared(shroud_on_cooldown=True), {})
+    assert any("#314" in n for n in got.notes) and "impales" not in " ".join(n for n, _, _ in got.parts)
 
 
 def test_a_bigger_pool_from_the_build_lasts_longer():
@@ -330,7 +325,7 @@ class _Stub:
 
 def _eclipse(snap=None, **kw):
     from pob2opt.evaluation import eclipse_score as es
-    scenario = es.EclipseScenario(17, dk.Declared(impales_per_s=30, ambush_attacks_per_s=1.0), **kw)
+    scenario = es.EclipseScenario(17, dk.Declared(ambush_attacks_per_s=0.2), impale_events=impales(30), impale_cap=50, **kw)
     stub = _Stub(snap or snapshot())
     return es.score_eclipse(stub, build(conditions=frozenset({"mine"}), counts={"per x": 2}), profile(), scenario), stub
 

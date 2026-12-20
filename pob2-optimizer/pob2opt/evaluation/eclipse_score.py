@@ -25,12 +25,15 @@ DUAL_AMBUSH_STAT = "active_skill_damage_+%_final_while_dual_wielding_when_ambush
 class EclipseScenario:
     """eclipse_level: the level of the Eclipse gem. declared: the inputs the client lacks (`combat.darkness.Declared`).
     ambush_share_without_eclipse: q, the share of uses that Ambush outside Eclipse (declared, default 0).
+    impale_events, impale_cap: `combat.impale.eclipse_events(result)` and `eclipse_cap(rules)` of the Impale model (#314).
     extra_stats: client stat ids and values the caller read from client mods the gear snapshot cannot hold (an item's trigger).
     horizon_s, step_s: the trace length and the Darkness income step."""
 
     eclipse_level: int
     declared: dark.Declared
     extra_stats: tuple = ()
+    impale_events: tuple = ()
+    impale_cap: int | None = None
     ambush_share_without_eclipse: float = 0.0
     horizon_s: float = 600.0
     step_s: float = 0.25
@@ -96,7 +99,8 @@ def score_eclipse(scorer, build, enemy, scenario) -> EclipseScore:
         return refuse("ambush score refused: " + "; ".join(ambush.reasons))
     stats = dark.build_stats(list(scorer.raw_stats(build)) + [("extra", st, v) for st, v in scenario.extra_stats])
     try:
-        model = dark.eclipse_uptime(snap, scenario.eclipse_level, scenario.declared, stats, scenario.horizon_s, scenario.step_s)
+        model = dark.eclipse_uptime(snap, scenario.eclipse_level, scenario.declared, stats, scenario.horizon_s, scenario.step_s,
+                                  scenario.impale_events, scenario.impale_cap)
     except ValueError as exc:
         return refuse("eclipse: " + str(exc))
     factor = ambush_factor(snap, build)

@@ -82,12 +82,6 @@ def main(argv=None):
             entry["no_low_life"] = row(scorer.score(cs.Build(**{**b_after.__dict__, "derive_low_life": False}), enemy))
             result = scorer.score_eclipse(b_after, enemy, es.EclipseScenario(17, declared, extra_stats=after["extra_stats"]))
             entry["eclipse"] = result.as_dict()
-            sweep = {}
-            for g_per_s in (5, 10, 20, 40, 50):
-                d = dk.Declared(**{**json.loads(args.declared), "impales_per_s": g_per_s, "shroud_on_cooldown": False,
-                                   "chaos_hits_per_s": 0.0, "engulfed_explosions_per_s": 0.0})
-                sweep[str(g_per_s)] = scorer.score_eclipse(b_after, enemy, es.EclipseScenario(17, d, extra_stats=after["extra_stats"])).as_dict()["eclipse"]["uptime"]
-            entry["uptime_by_impales_hook_per_s"] = sweep
         out["skills"][name] = entry
     out["import"] = {"items": after["item_listing"], "jewels": after["jewel_listing"], "groups": after["groups"]}
     args.out.write_text(json.dumps(out, indent=1, sort_keys=True, default=str) + "\n", encoding="utf-8", newline="\n")

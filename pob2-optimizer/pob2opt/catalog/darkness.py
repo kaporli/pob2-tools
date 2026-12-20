@@ -21,13 +21,11 @@ READ_STATS = ("maximum_darkness", "darkness_gained_+%", "chance_to_retain_40%_of
               "gain_X_darkness_on_hit_with_chaos_skills", "gain_X_darkness_on_crit", "base_darkness_regeneration_per_minute",
               "has_no_inherent_darkness_decay", "you_count_as_low_life", "ambushing_skill_damage_+%",
               "trigger_engulfed_in_darkness_on_hit_with_chaos_skills")
-# GameConstants rows (Value / Divisor): base Maximum Darkness, decay delay (ms) and loss per minute, Darkness per Impale on an Engulfed
-# target, the cap on that source (hundredths per second: KeywordPopups says "up to 50 times per second", an inference) and per Remnant.
-GAME = ("BaseMaximumDarkness", "BaseDarknessDecayDelayMs", "BaseDarknessLossPerMinute", "DarknessPerInflictedImpaleOnEngulfedInDarknessEnemies",
-        "MaximumDarknessPerSecondFromImpale", "BaseDarknessFromRemnants")
+# GameConstants rows (Value / Divisor): base Maximum Darkness, decay delay (ms) and loss per minute, and Darkness per Remnant. The Darkness
+# per Impale and the cap on that source are read once, by `catalog.impale` (`combat.impale.eclipse_cap`), not here.
+GAME = ("BaseMaximumDarkness", "BaseDarknessDecayDelayMs", "BaseDarknessLossPerMinute", "BaseDarknessFromRemnants")
 # The stat sets that give an Ambushing skill more or less damage (constant stats of a skill, read from every granted effect).
 AMBUSH_EFFECT_STATS = ("active_skill_damage_+%_final_when_ambushing", "active_skill_damage_+%_final_while_dual_wielding_when_ambushing")
-IMPALE_CAP_TEXT = re.compile(r"up to (\d+) times per second")  # KeywordPopups EngulfedInDarkness
 ENGULF_TEXT = "engulfed_in_darkness"  # ActiveSkills row whose description gives the remnant's Darkness
 REMNANT = re.compile(r"grants (\d+) \[Darkness\] when collected")
 TABLES = (("Stats", ("Id",)), ("GrantedEffects", ("Id", "StatSet", "CastTime")),
@@ -35,7 +33,7 @@ TABLES = (("Stats", ("Id",)), ("GrantedEffects", ("Id", "StatSet", "CastTime")),
           ("GrantedEffectStatSetsPerLevel", ("StatSet", "GemLevel", "AdditionalStats", "AdditionalStatsValues")),
           ("GrantedEffectsPerLevel", ("GrantedEffect", "Level", "Cooldown")),
           ("ActiveSkills", ("Id", "Description")), ("GameConstants", ("Id", "Value", "Divisor")),
-          ("KeywordPopups", ("Id", "Definition")))
+)
 
 
 def build(tables):
@@ -69,13 +67,6 @@ def build(tables):
     if absent:
         raise ValueError(f"GameConstants rows not in the client: {absent}")
     game = {g: rows[g]["Value"] / rows[g]["Divisor"] for g in GAME}
-    # The Impale cap is stored in hundredths per second: the client's own text for the same rule says "up to N times per second"
-    # and the capture requires N x 100 to equal the stored value (it refuses a client where they differ).
-    popup = [r["Definition"] or "" for r in tables["KeywordPopups"] if r["Id"] == "EngulfedInDarkness"]
-    said = IMPALE_CAP_TEXT.search(popup[0]) if popup else None
-    if not said or int(said[1]) * 100 != game["MaximumDarknessPerSecondFromImpale"]:
-        raise ValueError("the Impale cap: the KeywordPopups text and GameConstants no longer agree")
-    game["impale_cap_per_s"] = int(said[1])
     ambush = {}
     for r in tables["GrantedEffects"]:
         const = {stats[a]: v for a, v in zip(sets[r["StatSet"]]["ConstantStats"], sets[r["StatSet"]]["ConstantStatsValues"])}
@@ -85,11 +76,6 @@ def build(tables):
     if game["BaseDarknessFromRemnants"] != int(found[1]):
         raise ValueError("the remnant text and GameConstants disagree")
     return {"schema": SCHEMA, "effects": out, "remnant_darkness": int(found[1]), "game": game, "ambush_damage": ambush, "read_stats": list(READ_STATS)}
-
-
-def impale_cap_per_s(snapshot):
-    """Impales per second that give Darkness: the one reader of the client's cap (`combat.darkness`, `combat.eclipse`)."""
-    return snapshot["game"]["impale_cap_per_s"]
 
 
 def capture(install, tools):

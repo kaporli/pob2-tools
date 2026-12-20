@@ -615,7 +615,7 @@ class ClientScorer:
             except ValueError as exc:
                 return self._finish(self._refused(["mana: " + str(exc)]))
         if probe is not None:
-            probe.update(crit_pct=float(b.crit_pct), melee="Melee" in self.replay.skill_tags(build.skill))
+            probe.update(crit_pct=float(b.crit_pct), melee="Melee" in self.replay.skill_tags(build.skill), breakdown=b, strikes=bound.strikes)
         ranked = cov >= self.threshold
         reasons = () if ranked else (f"coverage {float(cov):.4f} below threshold {float(self.threshold):.4f}",)
         return self._finish(Score(

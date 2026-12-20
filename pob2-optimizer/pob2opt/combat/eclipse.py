@@ -63,7 +63,7 @@ class EclipseParams:
     drain_step_per_s: float = 0.0
     glory_per_darkness: float = 0.0
     count_overflow: bool = False
-    impale_cap_per_s: int = 50  # Impales per second that count toward Darkness (the client's cap: `catalog.darkness.impale_cap_per_s`)
+    impale_cap_per_s: int = 50  # Impales counted per second; the client constant is combat.impale.eclipse_cap(rules)
 
     def __post_init__(self) -> None:
         for f in fields(self):

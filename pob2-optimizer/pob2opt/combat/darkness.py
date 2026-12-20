@@ -8,8 +8,10 @@ Engulf trigger (a Mods row whose value is 1) from its nodes, items and jewels.
 
 `Declared` holds scenario choices only, none a game value: whether Shroud is used on cooldown, how many hits per second the build
 lands with Chaos skills, how many Engulfed enemies die or are immobilised per second (the Engulf explosion that leaves a remnant),
-how many Ambushing attacks per second it makes outside Eclipse (each expends all Darkness), the cast interval, and `impales_per_s`,
-the hook for the Impale model (#314): None leaves the Impale source out and says so.
+how many Ambushing attacks per second it makes outside Eclipse (each expends all Darkness) and the cast interval. The Impale source
+comes from the Impale model (`combat.impale`, #314): its `eclipse_events(result)` and `eclipse_cap(rules)` are passed to
+`eclipse_uptime` as `impale_events` and `impale_cap` (the client's cap, read once by `catalog.impale`); without them the source is
+left out and the result says so.
 
 Glory is Darkness gained, so Darkness a full pool cannot hold is not gained (count_overflow is False); Darkness leaves the pool by
 the drain of Eclipse and by Ambushing attacks outside Eclipse (`combat.eclipse.SPEND`). While Eclipse lasts an Ambushing attack
@@ -21,7 +23,6 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
-from ..catalog.darkness import impale_cap_per_s
 from .eclipse import CAST, DARKNESS, SPEND, EclipseParams, TraceEvent, simulate_eclipse
 from .events import US_PER_S
 
@@ -39,7 +40,6 @@ class Declared:
     chaos_hits_per_s: float = 0.0
     engulfed_explosions_per_s: float = 0.0
     ambush_attacks_per_s: float = 0.0
-    impales_per_s: float | None = None
     cast_interval_s: float | None = None
 
 
@@ -87,7 +87,7 @@ def retention_sequence(chance_pct, count):
     return tuple(out)
 
 
-def client_params(snapshot, level, stats, horizon_s, retention):
+def client_params(snapshot, level, stats, horizon_s, retention, impale_cap=None):
     """`EclipseParams` from the client snapshot and the build's stats, with the labelled input list."""
     eff = snapshot["effects"]["EclipsePlayer"]
     const = eff["constants"]
@@ -108,7 +108,7 @@ def client_params(snapshot, level, stats, horizon_s, retention):
         drain_step_per_s=rise, grace_s=const["eclipse_duration_until_darkness_drain_starts_ms"] / 1000,
         active_darkness_gain_factor=factor, darkness_max=dmax, glory_max=need, end_on_empty_darkness=True,
         darkness_start=0.0, glory_start=0.0, glory_per_darkness=const["active_skill_generates_%_of_darkness_gained_as_glory"] / 100,
-        count_overflow=False, impale_cap_per_s=impale_cap_per_s(snapshot))
+        count_overflow=False, **({} if impale_cap is None else {"impale_cap_per_s": impale_cap}))
     src = "catalog.darkness EclipsePlayer"
     inputs = [
         ("eclipse_level", level, "scenario", "the Eclipse gem level of the build"), ("glory_to_activate", need, "client", src),
@@ -116,7 +116,7 @@ def client_params(snapshot, level, stats, horizon_s, retention):
         ("drain_per_s", round(drain, 6), "client", f"{src} level {level}"),
         ("drain_rise_per_s", round(rise, 6), "client", src), ("gain_factor_while_active", round(factor, 6), "client", src),
         ("max_darkness", dmax, "client+build", f"base {base_max} client, +{stats.get('maximum_darkness', 0)} build"),
-        ("impale_cap_per_s", params.impale_cap_per_s, "client", "KeywordPopups EngulfedInDarkness, GameConstants /100"),
+        ("impale_cap_per_s", params.impale_cap_per_s if impale_cap is not None else None, "client", "combat.impale.eclipse_cap(rules)"),
         ("glory_retention_chance_pct", stats.get("chance_to_retain_40%_of_glory_on_use_%", 0), "build", "nodes, items and jewels"),
         ("start", "empty pool, no Glory", "scenario", "the trace includes the build-up")]
     return params, inputs
@@ -144,27 +144,27 @@ def income(snapshot, declared, stats):
          "triggers = chaos hits (scenario) x the trigger Mods row (value 1), explosions (scenario) capped by them, x client amount"),
         ("hit with chaos skills", declared.chaos_hits_per_s * stats.get("gain_X_darkness_on_hit_with_chaos_skills", 0),
          "chaos hits (scenario) x build amount")]
-    if declared.impales_per_s is None:
-        notes.append("impales on Engulfed targets: not supplied; the Impale model (#314) feeds Declared.impales_per_s")
-    else:
-        terms.append(("impales on Engulfed targets", min(declared.impales_per_s * game["DarknessPerInflictedImpaleOnEngulfedInDarknessEnemies"],
-                                                         impale_cap_per_s(snapshot)),
-                      "impales per second (hook) x client amount, capped by the client"))
     raw = sum(v for _, v, _ in terms) * gained
     return raw, [(n, round(v * gained, 9), b) for n, v, b in terms], notes
 
 
-def eclipse_uptime(snapshot, level, declared, stats, horizon_s=600.0, step_s=0.25) -> EclipseModel:
+def eclipse_uptime(snapshot, level, declared, stats, horizon_s=600.0, step_s=0.25, impale_events=(), impale_cap=None) -> EclipseModel:
     """Run the trace: constant Darkness income every `step_s`, a cast attempt every cast interval, Ambushing attacks that expend
-    the pool, for `horizon_s` seconds from an empty state."""
+    the pool, for `horizon_s` seconds from an empty state. impale_events: `combat.impale.eclipse_events(result)`; impale_cap:
+    `combat.impale.eclipse_cap(rules)` (required with events)."""
+    if impale_events and impale_cap is None:
+        raise ValueError("impale events need the client cap: pass combat.impale.eclipse_cap(rules) as impale_cap")
     if horizon_s <= 0 or step_s <= 0:
         raise ValueError("horizon_s and step_s must be positive")
     cast_s = declared.cast_interval_s or snapshot["effects"]["EclipsePlayer"]["cast_time_ms"] / 1000
     rate, parts, notes = income(snapshot, declared, stats)
     chance = stats.get("chance_to_retain_40%_of_glory_on_use_%", 0)
-    params, inputs = client_params(snapshot, level, stats, horizon_s, retention_sequence(chance, int(horizon_s / cast_s) + 2))
+    params, inputs = client_params(snapshot, level, stats, horizon_s, retention_sequence(chance, int(horizon_s / cast_s) + 2), impale_cap)
     events = [TraceEvent(int(round(i * step_s * US_PER_S)), DARKNESS, rate * step_s) for i in range(1, int(horizon_s / step_s))]
     events += [TraceEvent(int(round(i * cast_s * US_PER_S)) + 1, CAST) for i in range(1, int(horizon_s / cast_s))]
+    events += list(impale_events)
+    if not impale_events:
+        notes.append("impales on Engulfed targets: not supplied; pass combat.impale.eclipse_events(result) and eclipse_cap(rules) (#314)")
     if declared.ambush_attacks_per_s > 0:
         gap = 1 / declared.ambush_attacks_per_s
         events += [TraceEvent(int(round(i * gap * US_PER_S)), SPEND) for i in range(1, int(horizon_s / gap))]
