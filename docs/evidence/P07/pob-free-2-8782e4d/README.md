@@ -1,6 +1,6 @@
 # #259 PR 2: engine without PoB-sourced data: evidence
 
-Base 59436b8 (origin/main after #283). Steam build 27491293. Python 3.12 (`.venv/pr2-validation/py312-a`) and 3.10 (`py310-a`), repo root,
+Base 8782e4d (origin/main after #287; the mana PR #284 and the geometry PRs #285 and #287 landed before this one, and every "before" value below is a run of that tree). Steam build 27491293. Python 3.12 (`.venv/pr2-validation/py312-a`) and 3.10 (`py310-a`), repo root,
 `PYTHONPATH` set to `pob2-optimizer` and `scripts`. Spec: `docs/specs/pob-free-inventory.md` (section "PR 2 result").
 `$game`, `$tools`, `$H`, `$V2`, `$SP`, `$E` are those of `docs/evidence/P07/coverage-gap-cfbc04d/README.md` (its `$H` now has the new conversions hash).
 
@@ -13,7 +13,7 @@ Base 59436b8 (origin/main after #283). Steam build 27491293. Python 3.12 (`.venv
 | smoke `scores_digest` (all runs) and `ranking_digest` (runs with ranked candidates) | below | below | every score carries the conversions pin (`Score.pins`) in its digest. Top 5, counts, coverage and every other field of the output are equal to a run of the PR 1 tree |
 
 Smoke, `scripts/smoke_search_score.py` with the commands of `coverage-gap-cfbc04d`, `coverage-3-d7aa14a` and `score-2e216b1` (Warrior, and Sorceress with `$SP`), 3.12.
-"Before" is a run of the PR 1 tree (59436b8) with the old hash. 3.10 gives the same digests for warrior-uniform, warrior-readable, warrior-scorable,
+"Before" is a run of origin/main 8782e4d with the old hash (59436b8, the tree before those PRs, gives the same values). 3.10 gives the same digests for warrior-uniform, warrior-readable, warrior-scorable,
 sorceress-uniform and sorceress-scorable. `smoke-digests-before.json` and `smoke-digests-after.json` have the full values.
 
 | Run | scores_digest before | scores_digest after | ranking_digest equal |
@@ -39,13 +39,13 @@ gave `93597d2c...` and `806edb2e...` (not caused by this PR, cause unverified).
 ## Retired, no new value
 
 typed-hit/4 audit `664076ca...` (its lexicon group `6b58dd84...` and conversions/1 `612515dd...`) and typed-hit/5 audit `a12ee642...faecfba1`:
-they need `catalog.gear_mods/1`. `before-audit-typed4.txt` and `before-audit-typed5.txt` are their last outputs (PR 1 tree). The first line of the
+they need `catalog.gear_mods/1`. `before-audit-typed4.txt` and `before-audit-typed5.txt` are their last outputs (run on 59436b8; nothing they read has changed since). The first line of the
 typed-hit/6 audit still prints `a12ee642...`. `scripts/check_typed_v4.py` and `check_typed_v5.py` stay as libraries.
 
 ## Unchanged
 
 The commands are `docs/evidence/P07/keystones-2e216b1/audit-commands.txt` (typed4 and typed5 removed, new hashes), run with `$game`, `$tools`, `$E`; the outputs here are
-`audit-*.txt`. Every one is byte equal to a run of the PR 1 tree except `audit-defences-lexicon.txt` (below).
+`audit-*.txt`. Every one is byte equal to a run of origin/main 8782e4d except `audit-defences-lexicon.txt` (below).
 
 | Audit | Digest | Result |
 |---|---|---|
@@ -68,6 +68,7 @@ the gear hand table's; the lexicon reads those item stats and the defence model 
 python scripts/check_keystones_pob.py --install $game --tools $tools $H $K --set pob ... --pob-results $E/keystones-2e216b1/pob_keystones.json   # as keystones-2e216b1/README.md
 python scripts/check_jewels_pob.py   --install $game --tools $tools $H $J --set pob ... --pob-results $E/jewels-2e216b1/pob_jewels.json         # as jewels-2e216b1/README.md
 python scripts/check_round3_pob.py   --install $game --tools $tools $H $V2 --set pob ... --pob-results $E/crit-intimidate-851cf6d/pob_round3.json # as crit-intimidate-851cf6d/README.md
+python scripts/check_mana_pob.py     --install $game --tools $tools $H $K --set pob ... --pob-results $E/mana-2e216b1/pob_mana.json             # as mana-2e216b1/README.md
 ```
 
 | Check | Result | Before |
@@ -75,11 +76,12 @@ python scripts/check_round3_pob.py   --install $game --tools $tools $H $V2 --set
 | keystones (`oracle-keystones.txt`) | `{'ok': 193}` | 193 ok |
 | jewels (`oracle-jewels.txt`) | `{'ok': 102, 'allowed:mismatch': 1}`, records `b3cf9b28888b30cb547599eb06cd4904d38d687fa7f1dee6b7e2dfd8eb26b881` | 102 + 1, same records |
 | round 3 (`oracle-round3.txt`) | `{'ok': 26, 'node not in PoB tree': 2}`, records `e12b06f56bf50ef6210102661b993627f7dd6b253dd33919e97b85d4f02bd580` | 26 + 2, same records |
-| geometry (`python scripts/check_skill_geometry.py`, live PoB) | 479 compared, 478 equal, 0 different, 1 PoB omits constants; calc 49 of 49 match | identical to `geometry-2e216b1/oracle.json` |
+| mana (`oracle-mana.txt`) | `{'ok': 84}` | 84 ok |
+| geometry (`python scripts/check_skill_geometry.py`, live PoB) | `/2` snapshot `97f02ee3...`: 479 compared, 478 equal, 0 different, 1 PoB omits constants, calc 49 of 49; `/3` snapshot `d0eb5a9b...`: 505 compared, 504 equal, calc 49 of 49 | both outputs identical to `geometry-2e216b1/oracle.json` and `oracle_3.json` |
 | typed-hit/6 PoB scenarios, defences 48 and 39, parity | in the table above | unchanged |
 
-The script output of the three replays ends with a traceback after the result lines: the `--json` path of the run was a temp path with backslashes, which the shell quoting dropped. The results precede it.
+All four replays exit 0.
 
 ## Tests
 
-`python -m pytest -q tests/unit`: see the PR.
+`python -m pytest -q tests/unit` on the merged tree: 3.12 5682 passed, 1 xfailed; 3.10 5682 passed, 1 xfailed.

@@ -1,6 +1,6 @@
 # Whole-build client score (#267): evidence
 
-> Digest note (#259 PR 2): the `catalog.skill_conversions/2` hash is now `9011172d...` (was `15d773dd...`: refusal wording only), and the smoke `scores_digest` (and, where candidates are ranked, the `ranking_digest`) embeds that pin. The values below are the reruns of these commands on the new hash: `615cca95...` to `9e5585d3...`. Scores, rankings and coverage are unchanged (`docs/evidence/P07/pob-free-2-59436b8/README.md`).
+> Digest note (#259 PR 2): the `catalog.skill_conversions/2` hash is now `9011172d...` (was `15d773dd...`: refusal wording only), and the smoke `scores_digest` (and, where candidates are ranked, the `ranking_digest`) embeds that pin. The values below are the reruns of these commands on the new hash: `615cca95...` to `9e5585d3...`. Scores, rankings and coverage are unchanged (`docs/evidence/P07/pob-free-2-8782e4d/README.md`).
 
 Base 32bb423, Steam build 27491293, PoB 0.26.0 at 2e216b1 as the oracle. Spec: `docs/specs/client-score.md`. All commands run from the
 repository root with `PYTHONPATH` set to `pob2-optimizer` and `scripts` (the scripts import each other by bare name):

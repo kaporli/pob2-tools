@@ -228,16 +228,3 @@
                 ok  legality/Long Quarterstaff+Aegis Buckler/baseline  legality/off-hand
                 ok  legality/Long Quarterstaff+Aegis Buckler/keystone_giants_blood  legality/off-hand
 {'ok': 193}
-Traceback (most recent call last):
-  File "C:\Users\Elias\PycharmProjects\pob2-tools\runs\engine-pob-free2\scripts\check_keystones_pob.py", line 282, in <module>
-    sys.exit(main())
-             ^^^^^^
-  File "C:\Users\Elias\PycharmProjects\pob2-tools\runs\engine-pob-free2\scripts\check_keystones_pob.py", line 277, in main
-    args.json.write_text(json.dumps(rows, indent=1, default=str) + "\n", encoding="utf-8", newline="\n")
-  File "C:\Users\Elias\AppData\Local\Programs\Python\Python312\Lib\pathlib.py", line 1047, in write_text
-    with self.open(mode='w', encoding=encoding, errors=errors, newline=newline) as f:
-         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "C:\Users\Elias\AppData\Local\Programs\Python\Python312\Lib\pathlib.py", line 1013, in open
-    return io.open(self, mode, buffering, encoding, errors, newline)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\Elias\\PycharmProjects\\pob2-tools\\runs\\engine-pob-free2\\UsersEliasAppDataLocalTemppf2oracle2\\keystones-rows.json'

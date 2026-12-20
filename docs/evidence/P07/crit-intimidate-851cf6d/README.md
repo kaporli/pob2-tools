@@ -1,6 +1,6 @@
 # Crit-only penetration and Intimidate's reduced enemy damage: evidence
 
-> Digest note (#259 PR 2): the `catalog.skill_conversions/2` hash is now `9011172d...` (was `15d773dd...`: refusal wording only), and the smoke `scores_digest` (and, where candidates are ranked, the `ranking_digest`) embeds that pin. The values below are the reruns of these commands on the new hash: `6310feac...` to `c072c515...`, `3807b883...` to `5acb070d...`. Scores, rankings and coverage are unchanged (`docs/evidence/P07/pob-free-2-59436b8/README.md`).
+> Digest note (#259 PR 2): the `catalog.skill_conversions/2` hash is now `9011172d...` (was `15d773dd...`: refusal wording only), and the smoke `scores_digest` (and, where candidates are ranked, the `ranking_digest`) embeds that pin. The values below are the reruns of these commands on the new hash: `6310feac...` to `c072c515...`, `3807b883...` to `5acb070d...`. Scores, rankings and coverage are unchanged (`docs/evidence/P07/pob-free-2-8782e4d/README.md`).
 
 Base 851cf6d (origin/main after #277). Issue #279. Spec: `docs/specs/client-score.md` (Coverage round 3, the two rows after `exposure_effect_+%`).
 Python 3.12 (`.venv/pr2-validation/py312-a`) and 3.10 (`py310-a`). Repo root, PowerShell, `PYTHONPATH` set. `$game`, `$tools`, `$H`, `$V2`, `$E` are those of

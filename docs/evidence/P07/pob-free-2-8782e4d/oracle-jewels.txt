@@ -109,16 +109,3 @@ jewel sockets: client 68 flagged, 62 tree sockets (not sinister or anointment-on
                     TotalDPS: PoB 9.22875 engine 8.0036
 {'ok': 102, 'allowed:mismatch': 1}
 records b3cf9b28888b30cb547599eb06cd4904d38d687fa7f1dee6b7e2dfd8eb26b881
-Traceback (most recent call last):
-  File "C:\Users\Elias\PycharmProjects\pob2-tools\runs\engine-pob-free2\scripts\check_jewels_pob.py", line 317, in <module>
-    sys.exit(main())
-             ^^^^^^
-  File "C:\Users\Elias\PycharmProjects\pob2-tools\runs\engine-pob-free2\scripts\check_jewels_pob.py", line 312, in main
-    args.json.write_text(json.dumps(rows, indent=1, default=str) + "\n", encoding="utf-8", newline="\n")
-  File "C:\Users\Elias\AppData\Local\Programs\Python\Python312\Lib\pathlib.py", line 1047, in write_text
-    with self.open(mode='w', encoding=encoding, errors=errors, newline=newline) as f:
-         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "C:\Users\Elias\AppData\Local\Programs\Python\Python312\Lib\pathlib.py", line 1013, in open
-    return io.open(self, mode, buffering, encoding, errors, newline)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\Elias\\PycharmProjects\\pob2-tools\\runs\\engine-pob-free2\\UsersEliasAppDataLocalTemppf2oracle\\jewels-rows.json'

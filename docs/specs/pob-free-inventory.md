@@ -182,13 +182,13 @@ storage/legacy.py 1
 
 Rows by status after PR 2, one per ID above: done 5 (E1 to E5), replaced 9 (P1 to P7 in PR 1; T5 and T6 in PR 2), retired 2 (T1, T2),
 declared 5 (N1 to N5, in `catalog/engine_constants.py`), no source 3 (T3, T4, N7), formula 4 (N6, N8, N9, N10), mana (inventory only) 4
-(M1 to M4, owned by #280), by design 3 (O1 to O3). Every row has a status and a reason; the rows that are not replaced or retired are the
+(M1 to M4, owned by #280; #284 landed, the readers named there are unchanged), by design 3 (O1 to O3). Every row has a status and a reason; the rows that are not replaced or retired are the
 vocabulary (T3), the pinned v1/v2 support table (T4), the weapon class names (N7), the declared constants, the formulas, the mana rows
 that #280 owns and the PoB-facing code.
 
 ## PR 2 result (#259)
 
-Moved digests (build 27491293, `docs/evidence/P07/pob-free-2-59436b8/README.md` has the commands and outputs):
+Moved digests (build 27491293, `docs/evidence/P07/pob-free-2-8782e4d/README.md` has the commands and outputs):
 
 | What | Old | New | Cause |
 |---|---|---|---|
@@ -211,7 +211,8 @@ One printed count moved, no digest: the defence coverage line of the lexicon def
 does not use their rows.
 
 PoB oracle comparisons (saved PoB results replayed): keystones 193 ok; jewels 102 ok and 1 allowed mismatch (records `b3cf9b28...`); round 3 26 ok and 2 variants on
-nodes the PoB tree lacks (records `e12b06f5...`); the PoB scenario comparisons inside typed-hit/6, the defences audits and the parity audit are in the table above.
+nodes the PoB tree lacks (records `e12b06f5...`); mana 84 ok; geometry (live PoB) `/2` and `/3` outputs identical to the committed ones; the PoB scenario comparisons inside
+typed-hit/6, the defences audits and the parity audit are in the table above. "Before" values are a run of origin/main 8782e4d (after #284, #285, #287).
 
 Not changed here, by decision: O1 (catalog export), O3 and M1 to M4 (see their rows), and T4. T4's support text is in the client; reading the
 26 stats from it replaces the v1/v2 support catalog and moves every digest that embeds the damage snapshot, so it belongs with the v1/v2
