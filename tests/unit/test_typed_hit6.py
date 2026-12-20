@@ -8,6 +8,7 @@ from pob2opt.combat import modifiers
 from pob2opt.combat.damage_replay import DamageReplay, HitRequest
 from pob2opt.combat.encounter import Actor, Target
 from pob2opt.domain.identity import content_hash
+import pob_oracle
 from damage_fixtures import BOW, LIMIT
 from hand_stat_text import HAND_TEXT, stat_text
 from hit4_fixtures import GEAR_MODS, conversions, conversions2, damage, gear_snapshot, passive_snapshot, wear
@@ -60,7 +61,7 @@ def ranges(out):
 
 
 def _strip_hit(row):
-    return {**passives.comparable(row), "tags_required": tuple(t for t in row["tags_required"] if t != "Hit")}
+    return {**pob_oracle.comparable(row), "tags_required": tuple(t for t in row["tags_required"] if t != "Hit")}
 
 
 def test_gear_lexicon_rows_equal_the_hand_rows():
@@ -71,7 +72,7 @@ def test_gear_lexicon_rows_equal_the_hand_rows():
         item = HAND_TEXT[stat]
         got = client_stats.rows(stat, 7, "x", client_stats.derive(stat, item["row"], item["entry"]))
         mine = passives.make_rows(stat, 7, "x")
-        if sorted(map(repr, map(passives.comparable, got))) == sorted(map(repr, map(passives.comparable, mine))):
+        if sorted(map(repr, map(pob_oracle.comparable, got))) == sorted(map(repr, map(pob_oracle.comparable, mine))):
             continue
         if sorted(map(repr, map(_strip_hit, got))) == sorted(map(repr, map(_strip_hit, mine))) and all(
                 "Hit" in m["tags_required"] for m in mine) and not any("Hit" in g["tags_required"] for g in got):

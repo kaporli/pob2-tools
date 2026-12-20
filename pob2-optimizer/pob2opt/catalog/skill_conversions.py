@@ -2,18 +2,16 @@
 
 A level (part 1) or additional part is listed when its stat set, primary or per-level, holds a
 nonzero stat whose id contains `convert` or `gain_as`/`gained_as`. Later parts also take the
-primary set's hits, since PoB concatenates the base values first.
+primary set's hits (base values are concatenated first).
 
 `catalog.skill_conversions/1` lists the stat ids only; typed-hit/4 refuses those rows.
-`/2` also matches `add_as`/`added_as` and other damage gain wording, and per row records `mods` (the unconditional stats mapped to
-PoB's mod names by Data/SkillStatMap.lua at 2e216b1, values summed over the sets as CalcActiveSkill.lua
-84 does) and `refused` (the others, with a reason). typed-hit/5 models rows without `refused`.
+`/2` also matches `add_as`/`added_as` and other damage gain wording, and per row records `mods` (the unconditional stats
+mapped to mod names, values summed over the sets) and `refused` (the others, with a reason). typed-hit/5 models rows
+without `refused`.
 `/2` lists every level and part, with `area`: whether the stat set deals area damage, the Area source for
-typed-hit/5. PoB takes the hit's Area mod flag from the stat set's `baseFlags.area` (CalcActiveSkill.lua 180-187
-copy the flags, 626-628 turn them into ModFlag.Area), which its skill data sets from the `is_area_damage`
-stat (Data/Skills/act_*.lua: `area = true, -- is_area_damage stat`). Here: `is_area_damage` is an implicit
-stat of the set, or a constant, per-level or additional stat with a nonzero value. The set's own stats only:
-a part does not inherit the primary set's flag. The skill type Area does not set it.
+typed-hit/5. The hit's Area flag comes from the client stat `is_area_damage`: an implicit stat of the set, or a constant,
+per-level or additional stat with a nonzero value. The set's own stats only: a part does not inherit the primary set's
+flag. The skill type Area does not set it.
 """
 from __future__ import annotations
 
@@ -39,28 +37,23 @@ _ORDER = ("physical", "lightning", "cold", "fire", "chaos")
 
 
 def _stat_map():
-    """stat id -> PoB mod name for the unconditional BASE mods of SkillStatMap.lua (1258-1337, 1360-1434)."""
+    """stat id -> mod name for the unconditional BASE conversion and gain-as stats of skills.
+
+    Every id exists in the client Stats table (27 ids). The names are the engine's row vocabulary.
+    """
     out, cap = {}, str.capitalize
-    # Skill<From>DamageConvertTo<To> under active_skill_base_<from>_ and skill_<from>_ ids. The skill_ ids
-    # lack cold to lightning, fire to lightning and fire to cold.
-    full = {"physical": ("lightning", "cold", "fire", "chaos"), "lightning": ("chaos", "fire", "cold"),
-            "cold": ("fire", "lightning", "chaos"), "fire": ("cold", "lightning", "chaos")}
-    short = {**full, "cold": ("fire", "chaos"), "fire": ("chaos",)}
-    for prefix, table in (("active_skill_base", full), ("skill", short)):
-        for src, dsts in table.items():
-            for dst in dsts:
-                out[f"{prefix}_{src}_damage_%_to_convert_to_{dst}"] = f"Skill{cap(src)}DamageConvertTo{cap(dst)}"
+    # Skill<From>DamageConvertTo<To> under active_skill_base_<from>_ ids. Fire to cold and fire to lightning have no id.
+    table = {"physical": ("lightning", "cold", "fire", "chaos"), "lightning": ("chaos", "fire", "cold"),
+             "cold": ("fire", "lightning", "chaos"), "fire": ("chaos",)}
+    for src, dsts in table.items():
+        for dst in dsts:
+            out[f"active_skill_base_{src}_damage_%_to_convert_to_{dst}"] = f"Skill{cap(src)}DamageConvertTo{cap(dst)}"
     for t in _ORDER:  # DamageGainAs<To>: every source type
         out[f"active_skill_base_all_damage_%_to_gain_as_{t}"] = f"DamageGainAs{cap(t)}"
         out[f"non_skill_base_all_damage_%_to_gain_as_{t}"] = f"DamageGainAs{cap(t)}"
-    for t in ("lightning", "cold", "fire", "chaos"):
-        out[f"physical_damage_%_to_add_as_{t}"] = f"PhysicalDamageGainAs{cap(t)}"
     for t in ("cold", "fire"):
         out[f"active_skill_base_physical_damage_%_to_gain_as_{t}"] = f"PhysicalDamageGainAs{cap(t)}"
     out["non_skill_base_physical_damage_%_to_gain_as_chaos"] = "PhysicalDamageGainAsChaos"
-    out["cold_damage_%_to_add_as_fire"] = "ColdDamageGainAsFire"
-    for src in ("fire", "lightning"):
-        out[f"{src}_damage_%_to_add_as_chaos"] = f"{cap(src)}DamageGainAsChaos"
     for src in ("cold", "fire", "lightning"):
         out[f"non_skill_base_{src}_damage_%_to_gain_as_chaos"] = f"{cap(src)}DamageGainAsChaos"
     return out
@@ -129,7 +122,7 @@ def _out_row(effect_id, level, part, found, schema, area=False):
     if schema == SCHEMA2:
         row["area"] = area
         totals = {}
-        for stat, value in found:  # CalcActiveSkill.lua 84: stat values add up
+        for stat, value in found:  # stat values add up
             totals[stat] = totals.get(stat, 0) + value
         row["mods"] = [{"stat": s, "name": STAT_MAP[s], "value": totals[s]} for s in row["stats"] if not refusal(s)]
         row["refused"] = [{"stat": s, "reason": refusal(s)} for s in row["stats"] if refusal(s)]

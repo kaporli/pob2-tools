@@ -60,7 +60,7 @@ def test_two_conversions_over_100_scale_and_round_to_whole_percent():
 
 
 def test_gain_as_adds_without_taking_from_the_source():
-    assert ranges(run(engine(conv(("physical_damage_%_to_add_as_fire", 20))))) == {
+    assert ranges(run(engine(conv(("active_skill_base_physical_damage_%_to_gain_as_fire", 20))))) == {
         "physical": (F(100), F(200)), "fire": (F(20), F(40))}
 
 
@@ -179,10 +179,10 @@ def test_projection_v2_maps_sums_and_refuses_with_reasons():
     const = [(P2C, 30), ("windstorm_gain_as_corresponding_element_if_empowered", 40),
              ("non_skill_base_all_damage_%_to_gain_as_fire_with_attacks", 5), ("minion_x_convert_y", 1),
              ("wyvern_devour_gain_as_lightning", 20), ("base_physical_damage_%_to_convert_to_cold", 10),
-             ("skill_convert_%_physical_damage_to_random_element", 25), ("physical_damage_%_to_add_as_fire", 7)]
+             ("skill_convert_%_physical_damage_to_random_element", 25), ("active_skill_base_physical_damage_%_to_gain_as_fire", 7)]
     (row,) = skill_conversions.project_conversions(_tables(const, [(P2C, 20)]), LV, [], skill_conversions.SCHEMA2)
     assert {(m["stat"], m["name"], m["value"]) for m in row["mods"]} == {
-        (P2C, "SkillPhysicalDamageConvertToCold", 50), ("physical_damage_%_to_add_as_fire", "PhysicalDamageGainAsFire", 7)}
+        (P2C, "SkillPhysicalDamageConvertToCold", 50), ("active_skill_base_physical_damage_%_to_gain_as_fire", "PhysicalDamageGainAsFire", 7)}
     assert {r["stat"]: r["reason"] for r in row["refused"]} == {
         "windstorm_gain_as_corresponding_element_if_empowered": "conditional in PoB",
         "non_skill_base_all_damage_%_to_gain_as_fire_with_attacks": "conditional in PoB",
@@ -209,8 +209,8 @@ def test_projection_v2_catches_other_gain_wording_v1_does_not():
 
 def test_stat_map_matches_skill_stat_map_shape():
     assert skill_conversions.STAT_MAP[P2C] == "SkillPhysicalDamageConvertToCold"
-    assert "skill_cold_damage_%_to_convert_to_lightning" not in skill_conversions.STAT_MAP
-    assert skill_conversions.STAT_MAP["skill_cold_damage_%_to_convert_to_fire"] == "SkillColdDamageConvertToFire"
+    assert "active_skill_base_fire_damage_%_to_convert_to_cold" not in skill_conversions.STAT_MAP
+    assert skill_conversions.STAT_MAP["active_skill_base_fire_damage_%_to_convert_to_chaos"] == "SkillFireDamageConvertToChaos"
     assert skill_conversions.STAT_MAP["active_skill_base_cold_damage_%_to_convert_to_lightning"] \
         == "SkillColdDamageConvertToLightning"
     assert set(skill_conversions.STAT_MAP.values()) <= conversion.NAMES

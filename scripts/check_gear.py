@@ -79,14 +79,14 @@ def compare_roll(entry, end, theirs, index, flags, seen):
     found, refused, refused_mods = [], Counter(), []
     for mod in raw:
         try:
-            found.append((passives.comparable(pob_oracle.pob_gear_mod_row(mod, flags)), mod))
+            found.append((pob_oracle.comparable(pob_oracle.pob_gear_mod_row(mod, flags)), mod))
         except ValueError:
             refused[mod["name"]] += 1
             refused_mods.append(mod)
     bad, rows_ok, local_ok, consumed = [], 0, 0, []
     for row in got["rows"]:
         seen[row["stat"]] += 1
-        want = passives.comparable(row)
+        want = pob_oracle.comparable(row)
         hit = next((f for f in found if f[0] == want), None)
         if hit:
             found.remove(hit)
@@ -104,7 +104,7 @@ def compare_roll(entry, end, theirs, index, flags, seen):
         else:
             kind = "drift: stat absent from PoB parse"
         bad.append((kind, row["stat"], want["value"]))
-    for name, kind, flags_, value in gear.pob_local(block):
+    for name, kind, flags_, value in pob_oracle.pob_local(block):
         # PoB calcLocal takes a mod as local only on exact flags, no keyword flags, no tags.
         hit = [m for m in raw if m["name"] == name and m["type"] == kind and m["flags"] == flags_
                and m["keywordFlags"] == 0 and not m["tags"]]
@@ -115,7 +115,7 @@ def compare_roll(entry, end, theirs, index, flags, seen):
             bad.append(("PoB unparsed", name, value))
         else:
             bad.append(("local entry differs or is not local in PoB", name, value))
-    if not any(b[0].startswith("local") or b[1] in {n for n, *_ in gear.pob_local(block)} for b in bad):
+    if not any(b[0].startswith("local") or b[1] in {n for n, *_ in pob_oracle.pob_local(block)} for b in bad):
         for stat, _ in entry["stats"]:
             if stat in gear._LOCAL:
                 seen[stat] += 1

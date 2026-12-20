@@ -198,12 +198,12 @@ def compare(index, pob, flags):
         found, refused = [], []
         for mod in theirs["mods"]:
             try:
-                found.append((passives.comparable(pob_oracle.pob_mod_row(mod, flags)), mod))
+                found.append((pob_oracle.comparable(pob_oracle.pob_mod_row(mod, flags)), mod))
             except ValueError:
                 refused.append(mod)
         bad = []
         for row in expected:
-            want = passives.comparable(row)
+            want = pob_oracle.comparable(row)
             hit = next((f for f in found if equals(f[0], want)), None)
             if hit:
                 found.remove(hit)
@@ -336,11 +336,11 @@ def asc_scenarios(path, index, flags):
                 got = []
                 for m in n["mods"]:
                     try:
-                        got.append(passives.comparable(pob_oracle.pob_row(m, flags)))
+                        got.append(pob_oracle.comparable(pob_oracle.pob_row(m, flags)))
                     except ValueError:
                         pass
                 for row in comparable_rows(passives.node_modifiers(index, [n["id"]])["rows"]):
-                    want = passives.comparable(row)
+                    want = pob_oracle.comparable(row)
                     hit = next((g for g in got if equals(g, want)), None)
                     if hit is not None:
                         got.remove(hit)
