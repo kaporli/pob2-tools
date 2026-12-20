@@ -299,3 +299,19 @@ def test_baseline_reads_the_pins_from_the_live_client_when_one_is_given(tmp_path
 def test_the_committed_record_is_well_formed():
     record = Path(__file__).resolve().parents[2] / "docs" / "evidence" / "COVERAGE-MAP" / "coverage-map.json"
     assert cm.validate_record(json.loads(record.read_text(encoding="utf-8"))) == []
+
+
+def test_flask_stats_are_claimed_from_the_engine_model():
+    """The flask and charm stats the opt-in model reads (#332) are imported from the engine, never listed here."""
+    from pob2opt.combat import flasks
+    claims = cm.gear_claims()
+    assert set(flasks.claims()) <= set(claims)
+    assert claims["flask_charges_gained_+%"] == "flask model (combat/flasks.py, opt-in)"
+    assert claims["local_flask_use_on_affected_by_freeze"].startswith("flask model")
+
+
+def test_flask_wordings_count_as_evaluated_conditions():
+    for w in ("during any Flask Effect", "during any Mana Flask Effect", "while you have an active Charm",
+              "if you've used a Life Flask in the past 8 seconds", "if you've used a Flask in the past 8 seconds"):
+        assert cm.evaluated_condition(w), w
+    assert not cm.evaluated_condition("while you have an active Spirit")

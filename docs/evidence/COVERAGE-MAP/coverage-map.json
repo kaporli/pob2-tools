@@ -116,21 +116,21 @@
   },
   {
    "by_category": {
-    "mods": 1105,
-    "passives": 1511,
+    "mods": 1088,
+    "passives": 1499,
     "skills": 132,
     "supports": 4
    },
    "by_status": {
-    "conditional": 2595,
+    "conditional": 2566,
     "missing": 157
    },
    "examples": [
     "abyssal_wasting_on_hit",
     "accuracy_rating",
     "accuracy_rating_+%",
-    "accuracy_rating_+%_if_used_life_flask_in_past_8_seconds",
-    "accuracy_rating_+%_when_on_low_life"
+    "accuracy_rating_+%_when_on_low_life",
+    "accuracy_rating_+%_while_moving"
    ],
    "package": "conditions and enemy states",
    "rank": 4,
@@ -148,19 +148,19 @@
      97
     ]
    ],
-   "unlocks_stats": 519,
-   "unlocks_units": 2752,
+   "unlocks_stats": 506,
+   "unlocks_units": 2723,
    "work": "per-state and per-recent-action conditions (recently, while, per nearby enemy)"
   },
   {
    "by_category": {
-    "mods": 419,
+    "mods": 389,
     "passives": 229,
     "skills": 137,
     "supports": 102
    },
    "by_status": {
-    "missing": 884,
+    "missing": 854,
     "partial": 3
    },
    "examples": [
@@ -186,8 +186,8 @@
      102
     ]
    ],
-   "unlocks_stats": 394,
-   "unlocks_units": 887,
+   "unlocks_stats": 391,
+   "unlocks_units": 857,
    "work": "power, frenzy, endurance and other charges, rage, infusion, remnants, combo, glory"
   },
   {
@@ -231,43 +231,6 @@
   },
   {
    "by_category": {
-    "mods": 469,
-    "passives": 211,
-    "skills": 9,
-    "supports": 21
-   },
-   "by_status": {
-    "missing": 710
-   },
-   "examples": [
-    "additional_physical_damage_reduction_%_during_flask_effect",
-    "additive_modifiers_to_mana_regeneration_also_apply_to_mana_flask_recovery_amount",
-    "attack_mana_cost_efficiency_+%_if_used_mana_flask_in_past_8_seconds",
-    "base_life_flasks_do_not_recover_life",
-    "base_mana_cost_efficiency_+%_if_used_mana_flask_in_past_8_seconds"
-   ],
-   "package": "flasks and charms",
-   "rank": 7,
-   "top_reasons": [
-    [
-     "item-local stat",
-     227
-    ],
-    [
-     "open subject",
-     89
-    ],
-    [
-     "text is not a sentence shape the grammar reads",
-     54
-    ]
-   ],
-   "unlocks_stats": 270,
-   "unlocks_units": 710,
-   "work": "flask and charm charges, effect, duration and use rules"
-  },
-  {
-   "by_category": {
     "mods": 59,
     "passives": 167,
     "skills": 359,
@@ -285,7 +248,7 @@
     "active_skill_base_secondary_area_of_effect_radius"
    ],
    "package": "totems, ballistae and banners",
-   "rank": 8,
+   "rank": 7,
    "top_reasons": [
     [
      "totems, ballistae and banners: the engine has no delivery model",
@@ -322,7 +285,7 @@
     "active_skill_consume_enemy_fully_broken_armour_to_gain_hit_damage_stun_multiplier_+%"
    ],
    "package": "stun, pin and crowd control",
-   "rank": 9,
+   "rank": 8,
    "top_reasons": [
     [
      "open subject",
@@ -362,7 +325,7 @@
     "ambushing_strikes_inflict_corrupted_blood_%_damage_dealt"
    ],
    "package": "item properties",
-   "rank": 10,
+   "rank": 9,
    "top_reasons": [
     [
      "item-local stat",
@@ -400,7 +363,7 @@
     "banished_knight_armour_break_art_variation"
    ],
    "package": "light, visuals and other utility",
-   "rank": 11,
+   "rank": 10,
    "top_reasons": [
     [
      "no description text",
@@ -437,7 +400,7 @@
     "active_skill_all_damage_%_as_fire_if_heat_is_consumed"
    ],
    "package": "traps and mines",
-   "rank": 12,
+   "rank": 11,
    "top_reasons": [
     [
      "traps and mines: the engine has no delivery model",
@@ -474,7 +437,7 @@
     "active_skill_attack_speed_+%_final_while_dual_wielding"
    ],
    "package": "skill timing: cooldown, duration, speed, cost",
-   "rank": 13,
+   "rank": 12,
    "top_reasons": [
     [
      "no engine reader for this skill stat",
@@ -511,7 +474,7 @@
     "additive_modifiers_to_mana_regeneration_also_apply_to_energy_shield_recharge_rate"
    ],
    "package": "leech, regeneration and recovery",
-   "rank": 14,
+   "rank": 13,
    "top_reasons": [
     [
      "variants differ in wording",
@@ -551,7 +514,7 @@
     "active_skill_poison_effect_+%_final"
    ],
    "package": "bleeding and poison",
-   "rank": 15,
+   "rank": 14,
    "top_reasons": [
     [
      "open subject",
@@ -569,6 +532,43 @@
    "unlocks_stats": 212,
    "unlocks_units": 586,
    "work": "bleed and poison application, magnitude, duration and stacking"
+  },
+  {
+   "by_category": {
+    "mods": 182,
+    "passives": 56,
+    "skills": 9,
+    "supports": 21
+   },
+   "by_status": {
+    "missing": 268
+   },
+   "examples": [
+    "additional_physical_damage_reduction_%_during_flask_effect",
+    "additive_modifiers_to_mana_regeneration_also_apply_to_mana_flask_recovery_amount",
+    "attack_mana_cost_efficiency_+%_if_used_mana_flask_in_past_8_seconds",
+    "base_life_flasks_do_not_recover_life",
+    "base_mana_cost_efficiency_+%_if_used_mana_flask_in_past_8_seconds"
+   ],
+   "package": "flasks and charms",
+   "rank": 15,
+   "top_reasons": [
+    [
+     "item-local stat",
+     122
+    ],
+    [
+     "open subject",
+     70
+    ],
+    [
+     "no id grammar: other unmodeled stat",
+     17
+    ]
+   ],
+   "unlocks_stats": 212,
+   "unlocks_units": 268,
+   "work": "flask and charm charges, effect, duration and use rules"
   },
   {
    "by_category": {
@@ -797,13 +797,13 @@
   },
   {
    "by_category": {
-    "mods": 351,
-    "passives": 82,
+    "mods": 338,
+    "passives": 80,
     "skills": 4,
     "supports": 2
    },
    "by_status": {
-    "missing": 439
+    "missing": 424
    },
    "examples": [
     "<grants a skill>",
@@ -817,7 +817,7 @@
    "top_reasons": [
     [
      "item-local stat",
-     168
+     160
     ],
     [
      "mod grants a skill: gear refuses it",
@@ -828,8 +828,8 @@
      65
     ]
    ],
-   "unlocks_stats": 145,
-   "unlocks_units": 439,
+   "unlocks_stats": 142,
+   "unlocks_units": 424,
    "work": "skills, passives and slots granted by items and nodes: grant, socketed, skill slot, charm slot"
   },
   {
@@ -1320,15 +1320,15 @@
  "categories": {
   "mods": {
    "by_status": {
-    "conditional": 1085,
+    "conditional": 1068,
     "gate": 0,
     "ignored": 0,
-    "missing": 8866,
-    "modeled": 2996,
+    "missing": 8536,
+    "modeled": 3343,
     "neutral": 0,
     "partial": 270
    },
-   "coverage": 0.226678,
+   "coverage": 0.252932,
    "distinct_stats": 3681,
    "groups": {
     "abyssaleye socketed": {
@@ -1364,13 +1364,13 @@
       "conditional": 2,
       "gate": 0,
       "ignored": 0,
-      "missing": 93,
-      "modeled": 0,
+      "missing": 92,
+      "modeled": 1,
       "neutral": 0,
       "partial": 0
      },
-     "coverage": 0.0,
-     "modeled": 0,
+     "coverage": 0.010526,
+     "modeled": 1,
      "units": 95
     },
     "crafted prefix": {
@@ -1420,13 +1420,13 @@
       "conditional": 0,
       "gate": 0,
       "ignored": 0,
-      "missing": 13,
-      "modeled": 0,
+      "missing": 0,
+      "modeled": 13,
       "neutral": 0,
       "partial": 0
      },
-     "coverage": 0.0,
-     "modeled": 0,
+     "coverage": 1.0,
+     "modeled": 13,
      "units": 13
     },
     "flask prefix": {
@@ -1434,13 +1434,13 @@
       "conditional": 0,
       "gate": 0,
       "ignored": 0,
-      "missing": 81,
-      "modeled": 0,
+      "missing": 21,
+      "modeled": 60,
       "neutral": 0,
       "partial": 0
      },
-     "coverage": 0.0,
-     "modeled": 0,
+     "coverage": 0.740741,
+     "modeled": 60,
      "units": 81
     },
     "flask suffix": {
@@ -1448,13 +1448,13 @@
       "conditional": 0,
       "gate": 0,
       "ignored": 0,
-      "missing": 40,
-      "modeled": 0,
+      "missing": 11,
+      "modeled": 29,
       "neutral": 0,
       "partial": 0
      },
-     "coverage": 0.0,
-     "modeled": 0,
+     "coverage": 0.725,
+     "modeled": 29,
      "units": 40
     },
     "flask unique": {
@@ -1462,13 +1462,13 @@
       "conditional": 0,
       "gate": 0,
       "ignored": 0,
-      "missing": 67,
-      "modeled": 0,
+      "missing": 43,
+      "modeled": 24,
       "neutral": 0,
       "partial": 0
      },
-     "coverage": 0.0,
-     "modeled": 0,
+     "coverage": 0.358209,
+     "modeled": 24,
      "units": 67
     },
     "idol bonded": {
@@ -1476,13 +1476,13 @@
       "conditional": 17,
       "gate": 0,
       "ignored": 0,
-      "missing": 58,
-      "modeled": 7,
+      "missing": 55,
+      "modeled": 10,
       "neutral": 0,
       "partial": 0
      },
-     "coverage": 0.085366,
-     "modeled": 7,
+     "coverage": 0.121951,
+     "modeled": 10,
      "units": 82
     },
     "idol socketed": {
@@ -1490,13 +1490,13 @@
       "conditional": 17,
       "gate": 0,
       "ignored": 0,
-      "missing": 68,
-      "modeled": 1,
+      "missing": 66,
+      "modeled": 3,
       "neutral": 0,
       "partial": 1
      },
-     "coverage": 0.011494,
-     "modeled": 1,
+     "coverage": 0.034483,
+     "modeled": 3,
      "units": 87
     },
     "item corrupted": {
@@ -1504,13 +1504,13 @@
       "conditional": 10,
       "gate": 0,
       "ignored": 0,
-      "missing": 62,
-      "modeled": 43,
+      "missing": 59,
+      "modeled": 46,
       "neutral": 0,
       "partial": 1
      },
-     "coverage": 0.37069,
-     "modeled": 43,
+     "coverage": 0.396552,
+     "modeled": 46,
      "units": 116
     },
     "item implicit": {
@@ -1518,55 +1518,55 @@
       "conditional": 13,
       "gate": 0,
       "ignored": 0,
-      "missing": 326,
-      "modeled": 35,
+      "missing": 315,
+      "modeled": 46,
       "neutral": 0,
       "partial": 2
      },
-     "coverage": 0.093085,
-     "modeled": 35,
+     "coverage": 0.12234,
+     "modeled": 46,
      "units": 376
     },
     "item prefix": {
      "by_status": {
-      "conditional": 216,
+      "conditional": 210,
       "gate": 0,
       "ignored": 0,
-      "missing": 896,
-      "modeled": 818,
+      "missing": 864,
+      "modeled": 856,
       "neutral": 0,
       "partial": 111
      },
-     "coverage": 0.400784,
-     "modeled": 818,
+     "coverage": 0.419402,
+     "modeled": 856,
      "units": 2041
     },
     "item suffix": {
      "by_status": {
-      "conditional": 134,
+      "conditional": 128,
       "gate": 0,
       "ignored": 0,
-      "missing": 927,
-      "modeled": 226,
+      "missing": 897,
+      "modeled": 262,
       "neutral": 0,
       "partial": 0
      },
-     "coverage": 0.175602,
-     "modeled": 226,
+     "coverage": 0.203574,
+     "modeled": 262,
      "units": 1287
     },
     "item unique": {
      "by_status": {
-      "conditional": 438,
+      "conditional": 435,
       "gate": 0,
       "ignored": 0,
-      "missing": 4878,
-      "modeled": 1478,
+      "missing": 4784,
+      "modeled": 1575,
       "neutral": 0,
       "partial": 71
      },
-     "coverage": 0.215295,
-     "modeled": 1478,
+     "coverage": 0.229425,
+     "modeled": 1575,
      "units": 6865
     },
     "jewel corrupted": {
@@ -1599,16 +1599,16 @@
     },
     "jewel prefix": {
      "by_status": {
-      "conditional": 60,
+      "conditional": 58,
       "gate": 0,
       "ignored": 0,
       "missing": 94,
-      "modeled": 26,
+      "modeled": 28,
       "neutral": 0,
       "partial": 0
      },
-     "coverage": 0.144444,
-     "modeled": 26,
+     "coverage": 0.155556,
+     "modeled": 28,
      "units": 180
     },
     "jewel suffix": {
@@ -1616,13 +1616,13 @@
       "conditional": 22,
       "gate": 0,
       "ignored": 0,
-      "missing": 172,
-      "modeled": 32,
+      "missing": 156,
+      "modeled": 48,
       "neutral": 0,
       "partial": 0
      },
-     "coverage": 0.141593,
-     "modeled": 32,
+     "coverage": 0.212389,
+     "modeled": 48,
      "units": 226
     },
     "jewel unique": {
@@ -1630,13 +1630,13 @@
       "conditional": 87,
       "gate": 0,
       "ignored": 0,
-      "missing": 439,
-      "modeled": 89,
+      "missing": 436,
+      "modeled": 92,
       "neutral": 0,
       "partial": 7
      },
-     "coverage": 0.143087,
-     "modeled": 89,
+     "coverage": 0.14791,
+     "modeled": 92,
      "units": 622
     },
     "reforged prefix": {
@@ -1672,13 +1672,13 @@
       "conditional": 33,
       "gate": 0,
       "ignored": 0,
-      "missing": 236,
-      "modeled": 106,
+      "missing": 232,
+      "modeled": 110,
       "neutral": 0,
       "partial": 66
      },
-     "coverage": 0.240363,
-     "modeled": 106,
+     "coverage": 0.249433,
+     "modeled": 110,
      "units": 441
     },
     "rune socketed": {
@@ -1686,13 +1686,13 @@
       "conditional": 19,
       "gate": 0,
       "ignored": 0,
-      "missing": 271,
-      "modeled": 95,
+      "missing": 266,
+      "modeled": 100,
       "neutral": 0,
       "partial": 9
      },
-     "coverage": 0.241117,
-     "modeled": 95,
+     "coverage": 0.253807,
+     "modeled": 100,
      "units": 394
     },
     "soulcore socketed": {
@@ -1710,20 +1710,20 @@
      "units": 91
     }
    },
-   "modeled": 2996,
+   "modeled": 3343,
    "units": 13217
   },
   "passives": {
    "by_status": {
-    "conditional": 1510,
+    "conditional": 1498,
     "gate": 0,
     "ignored": 0,
-    "missing": 4170,
-    "modeled": 815,
+    "missing": 4013,
+    "modeled": 984,
     "neutral": 0,
     "partial": 22
    },
-   "coverage": 0.125058,
+   "coverage": 0.15099,
    "distinct_stats": 1595,
    "groups": {
     "ascendancy notable": {
@@ -1731,13 +1731,13 @@
       "conditional": 26,
       "gate": 0,
       "ignored": 0,
-      "missing": 400,
-      "modeled": 6,
+      "missing": 399,
+      "modeled": 7,
       "neutral": 0,
       "partial": 2
      },
-     "coverage": 0.013825,
-     "modeled": 6,
+     "coverage": 0.016129,
+     "modeled": 7,
      "units": 434
     },
     "ascendancy small": {
@@ -1745,13 +1745,13 @@
       "conditional": 50,
       "gate": 0,
       "ignored": 0,
-      "missing": 121,
-      "modeled": 58,
+      "missing": 115,
+      "modeled": 64,
       "neutral": 0,
       "partial": 5
      },
-     "coverage": 0.247863,
-     "modeled": 58,
+     "coverage": 0.273504,
+     "modeled": 64,
      "units": 234
     },
     "keystone": {
@@ -1770,30 +1770,30 @@
     },
     "notable": {
      "by_status": {
-      "conditional": 382,
+      "conditional": 372,
       "gate": 0,
       "ignored": 0,
-      "missing": 1329,
-      "modeled": 231,
+      "missing": 1291,
+      "modeled": 279,
       "neutral": 0,
       "partial": 9
      },
-     "coverage": 0.118401,
-     "modeled": 231,
+     "coverage": 0.143004,
+     "modeled": 279,
      "units": 1951
     },
     "small": {
      "by_status": {
-      "conditional": 1052,
+      "conditional": 1050,
       "gate": 0,
       "ignored": 0,
-      "missing": 2291,
-      "modeled": 514,
+      "missing": 2179,
+      "modeled": 628,
       "neutral": 0,
       "partial": 2
      },
-     "coverage": 0.133195,
-     "modeled": 514,
+     "coverage": 0.162736,
+     "modeled": 628,
      "units": 3859
     },
     "socket": {
@@ -1811,7 +1811,7 @@
      "units": 1
     }
    },
-   "modeled": 815,
+   "modeled": 984,
    "units": 6517
   },
   "skills": {
@@ -2111,14 +2111,14 @@
    "units": 456
   },
   "charges and resource economy": {
-   "coverage": 0.074113,
-   "modeled": 71,
+   "coverage": 0.105428,
+   "modeled": 101,
    "units": 958
   },
   "conditions and enemy states": {
    "coverage": 0.0,
    "modeled": 0,
-   "units": 2752
+   "units": 2723
   },
   "critical strikes": {
    "coverage": 0.585455,
@@ -2146,13 +2146,13 @@
    "units": 750
   },
   "flasks and charms": {
-   "coverage": 0.001406,
-   "modeled": 1,
-   "units": 711
+   "coverage": 0.637838,
+   "modeled": 472,
+   "units": 740
   },
   "granted skills and slots": {
-   "coverage": 0.0,
-   "modeled": 0,
+   "coverage": 0.034169,
+   "modeled": 15,
    "units": 439
   },
   "ignite and burning": {
@@ -2252,19 +2252,19 @@
   }
  },
  "overall": {
-  "balanced": 0.134608,
+  "balanced": 0.147654,
   "by_status": {
-   "conditional": 2595,
+   "conditional": 2566,
    "gate": 2,
    "ignored": 102,
-   "missing": 21196,
-   "modeled": 4646,
+   "missing": 20709,
+   "modeled": 5162,
    "neutral": 34,
    "partial": 292
   },
-  "coverage": 0.160945,
-  "families_mean": 0.153746,
-  "modeled": 4646,
+  "coverage": 0.17882,
+  "families_mean": 0.173801,
+  "modeled": 5162,
   "units": 28867
  },
  "pins": {

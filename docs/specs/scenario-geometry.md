@@ -175,6 +175,9 @@ iterations; the exact timeline gives 170 and 171 and they are listed, not compar
 
 ### Recovery and avoidance (#286, opt-in)
 
+`combat.flasks.FlaskRecovery` (#332, a `Recovery` subclass; `Recovery` itself is unchanged) marks a recovery that includes the average Life and Mana of worn flasks and charms (`combat.flasks.recovery`);
+the result then reports `recovery.flasks` and `mana_per_s`, and `not_modeled` drops "flasks". See `docs/specs/flasks.md`.
+
 `Recovery.from_report(recovery_model.report(rules, life, energy_shield, rows, raw, conditions, counts))` gives the timeline the build's Life regeneration and Energy Shield
 recharge; `Scenario(..., evasion=True)` scales each hit by its chance to land. Both default off: the result, the golden file and every digest are unchanged. An opted-in result gains
 `recovery` (rates, delay, `from_client`) and `avoidance` (what is on and off) and its `not_modeled` list drops the lines that were opted in.

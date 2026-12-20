@@ -48,7 +48,8 @@ and unused ascendancies.
    `gate` are reported apart and are not modeled: none is claimed provably irrelevant to every outcome the engine scores (a geometry
    stat changes the area, an ailment stat changes what a hit applies, a gate stat gates rows). A support is `modeled` when the v4 survey
    models it and every stat is modeled, `partial` when some stat is modeled, `missing` otherwise.
-3. Mod stats: the gear locals (`gear._LOCAL`, `gear._LOCAL_ARMOUR`), then the keystone rules, then the stat lexicon version 2 (the
+3. Mod stats: the gear locals (`gear._LOCAL`, `gear._LOCAL_ARMOUR`), the flask and charm stats the opt-in flask model reads
+   (`combat.flasks.claims()`, in any domain: flask mods, items, passives; see `docs/specs/flasks.md`), then the keystone rules, then the stat lexicon version 2 (the
    round 3 opt-in): `client_stats.derive` and `client_stats.rows`. A row is modeled only when it has a consumer, its row name is traced
    to a scoring path, and each condition of the row is evaluated.
    * Scoring paths (`SCORED` in the script, each with the module that reads it): the hit rows (`combat/modifiers.py`), the attributes,
