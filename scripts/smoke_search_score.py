@@ -16,6 +16,8 @@ nodes. The enemy is the client's natural monster of `--enemy-level` with a decla
 types in PoB's shape). Output is JSON: counts, the fraction ranked, the refusal reasons by rows, the top five.
 
 A spell needs no weapon: `--weapon-optional`, and a class with no captured weapon base (`--weapon-class Wand`) leaves the weapon slot out.
+`--pool-filter client` keeps only character-tree nodes and rollable item mods (client fields, `scripts/pool_fields.py`). `--round3` builds the
+scorer with the round 3 rules and `--attribute-choice Str|Dex|Int` gives every "+5 to any Attribute" node that attribute.
 `--condition` passes conditions that hold for every build (default none: a model choice, never assumed). `--coverage defence-read`
 is the opt-in coverage rule. `--dump` writes every candidate's score for `scripts/coverage_gap.py`.
 
@@ -104,6 +106,9 @@ def pools(scorer, args, enemy):
     snaps = scorer.snapshots
     derived = scorer.gear.derived
     nodes = sorted(n["graph_id"] for n in snaps["passives"]["nodes"] if n["stats"])
+    fields = getattr(args, "pool_fields", None)
+    if fields:
+        nodes = [g for g in nodes if fields["nodes"].get(g, {}).get("tree_node")]
     pder = scorer.passives.derived
     if args.pool == "readable":
         nodes = [g for g in nodes if all((pder.get(s) or {}).get("templates") for s, _ in scorer.passives[g]["stats"])]
@@ -111,6 +116,8 @@ def pools(scorer, args, enemy):
         nodes = [g for g in nodes if (r := stat_rows(pder, scorer.passives[g]["stats"], "p")) is not None and consumable(r)]
     trees = [sorted(rng.sample(nodes, args.nodes)) for _ in range(args.trees)]
     mods = sorted((m for m in snaps["gear"]["mods"]), key=lambda m: m["id"])
+    if fields:
+        mods = [m for m in mods if fields["mods"].get(m["id"], {}).get("rollable")]
     if args.pool == "readable":
         mods = [m for m in mods if readable_mod(m, derived)]
     if args.pool == "scorable":
@@ -146,6 +153,8 @@ def run(scorer, args):
     preset = enemy_presets.natural(scorer.monsters, scorer.rules, args.enemy_level)
     enemy = cs.profile(preset, SHARES, Fraction(args.multiplier), crit_chance=5, hit_rate=1 / 0.7, window_s=10.0)
     trees, items, bases = pools(scorer, args, enemy)
+    attribute_nodes = {n["graph_id"] for n in scorer.snapshots["passives"]["nodes"]
+                       if any(st == "display_passive_attribute_text" for st, _ in n["stats"])}
     problem = build_problem(trees, items)
     total = size(problem, ["default"])
     entries, refusals, rows, legal = [], Counter(), Counter(), 0
@@ -160,9 +169,11 @@ def run(scorer, args):
         legal += 1
         tree = int(branch.tree[4:])
         worn = tuple(items[i] for i in branch.items)
+        choices = tuple((g, args.attribute_choice) for g in trees[tree] if g in attribute_nodes) if args.attribute_choice else ()
         build = cs.Build(args.class_name, args.level, args.skill, args.skill_level, tuple(trees[tree]), worn,
                          rewards=None,
-                         conditions=frozenset(args.condition))
+                         conditions=frozenset(args.condition), choices=choices,
+                         enemy_states=enemy_states(args))
         sc = scorer.score(build, enemy)
         identity = content_hash([branch.tree, list(branch.items)])[:16]
         entries.append((identity, result.cost, sc, branch))
@@ -186,7 +197,7 @@ def run(scorer, args):
            for i, s in ranking[:5]]
     return {
         "scorer_pins": dict(scorer.pins), "class": args.class_name, "level": args.level, "skill": args.skill,
-        "skill_level": args.skill_level, "pool": args.pool, "seed": args.seed, "conditions": sorted(args.condition), "coverage_rule": scorer.coverage_rule, "threshold": str(scorer.threshold),
+        "skill_level": args.skill_level, "pool": args.pool, "pool_filter": args.pool_filter, "round3": args.round3, "attribute_choice": args.attribute_choice, "enemy_states": [list(s) if isinstance(s, tuple) else s for s in enemy_states(args)], "seed": args.seed, "conditions": sorted(args.condition), "coverage_rule": scorer.coverage_rule, "threshold": str(scorer.threshold),
         "enemy": enemy.name, "weapon_bases_of_class_and_modeled": bases, "product_size": total, "enumerated": min(total, args.budget), "legal": legal,
         "scored": len(scored), "ranked": len(ranked),
         "coverage_min_median_max": ([str(c[0]), str(c[len(c) // 2]), str(c[-1])] if (c := sorted(
@@ -203,6 +214,19 @@ def run(scorer, args):
         "frontier": list(report.frontier)[:10],
         "excluded": len(excluded),
     }
+
+
+def enemy_states(args):
+    """The enemy states of the options: Fully Broken Armour, --exposure fire=20, --intimidated 10, --withered 5x4 (stacks x percent)."""
+    out = list(args.enemy_state)
+    if args.exposure:
+        out.append(("Exposure", tuple((t, int(p)) for t, _, p in (e.partition("=") for e in args.exposure))))
+    if args.intimidated is not None:
+        out.append(("Intimidated", args.intimidated))
+    if args.withered:
+        stacks, _, per = args.withered.partition("x")
+        out.append(("Withered", int(stacks), int(per)))
+    return tuple(out)
 
 
 def parser():
@@ -227,6 +251,17 @@ def parser():
     ap.add_argument("--weapons", type=int, default=6, help="weapon candidates (most weapon mods are unreadable)")
     ap.add_argument("--mods", type=int, default=2)
     ap.add_argument("--pool", choices=("uniform", "readable", "scorable"), default="uniform")
+    ap.add_argument("--pool-filter", choices=("none", "client"), default="none",
+                    help="client: only character-tree nodes and rollable (prefix or suffix, item domain, spawnable) mods, from client fields")
+    ap.add_argument("--round3", action="store_true", help="the round 3 rules (rule id gains +round3)")
+    ap.add_argument("--attribute-choice", choices=("Str", "Dex", "Int"), help="attribute of every '+5 to any Attribute' node (round 3)")
+    ap.add_argument("--states-hash", help="SHA-256 of the catalog.enemy_states/1 snapshot (round 3): needed for --enemy-state")
+    ap.add_argument("--enemy-state", action="append", default=[], choices=("Fully Broken Armour",),
+                    help="an enemy state that holds for every build (round 3, needs --states-hash); repeatable")
+    ap.add_argument("--exposure", action="append", default=[], metavar="TYPE=POINTS",
+                    help="the enemy is exposed (round 3, needs --states-hash): resistance points off, per type fire, cold, lightning")
+    ap.add_argument("--intimidated", type=int, metavar="PERCENT", help="the enemy is Intimidated: percent increased damage taken (round 3)")
+    ap.add_argument("--withered", metavar="STACKSxPERCENT", help="the enemy is Withered: stacks x percent increased chaos damage taken per stack")
     ap.add_argument("--threshold", default="9/10", help="coverage a build needs to be ranked")
     ap.add_argument("--condition", action="append", default=[], metavar="WORDS",
                     help="a condition that holds for every build (the game's words, e.g. 'while on Low Life'); repeatable. "
@@ -242,8 +277,13 @@ def parser():
 def main(argv=None):
     args = parser().parse_args(argv)
     hashes = {k: getattr(args, k + "_hash") for k in cs.PIN_KEYS}
+    if args.states_hash:
+        hashes["enemy_states"] = args.states_hash
     scorer = cs.from_client(args.install.resolve(), args.tools.resolve(), hashes, Fraction(args.threshold),
-                            coverage=args.coverage)
+                            coverage=args.coverage, round3=args.round3)
+    if args.pool_filter == "client":
+        import pool_fields
+        args.pool_fields = pool_fields.capture(args.install.resolve(), args.tools.resolve())
     result = run(scorer, args)
     if args.repeat:
         again = run(scorer, args)

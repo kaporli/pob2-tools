@@ -276,11 +276,11 @@ class GearIndex(dict):
     derived: dict
 
 
-def load(snapshot, digest, only=None):
+def load(snapshot, digest, only=None, lexicon=1):
     """Validate a captured snapshot and return its index {mod_id: mod}.
 
     A gear_mods/2 snapshot returns a GearIndex: `derived` holds the lexicon's result per stat. only: a set of stat
-    ids, any other stat is refused as not pinned (an audit reproducing an older stat list)."""
+    ids, any other stat is refused as not pinned (an audit reproducing an older stat list). lexicon: the stat lexicon version."""
     if (not isinstance(snapshot, dict) or snapshot.get("schema") not in (SCHEMA, SCHEMA2)
             or not isinstance(snapshot.get("mods"), list) or content_hash(snapshot) != digest):
         raise ValueError("invalid or stale gear mods snapshot")
@@ -289,7 +289,7 @@ def load(snapshot, digest, only=None):
     if not isinstance(snapshot.get("stat_text"), dict):
         raise ValueError("invalid or stale gear mods snapshot")
     index = GearIndex((m["id"], m) for m in snapshot["mods"])
-    index.derived = passives.derive_all(snapshot["stat_text"], only)
+    index.derived = passives.derive_all(snapshot["stat_text"], only, lexicon)
     return index
 
 

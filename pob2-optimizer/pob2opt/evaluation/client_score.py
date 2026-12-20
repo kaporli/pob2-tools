@@ -56,6 +56,8 @@ class Build:
     part: int = 1
     resistance_penalty: int = -60
     jewels: tuple = ()  # jewels in allocated sockets as catalog.jewels.resolve takes them (needs a jewels snapshot)
+    enemy_states: tuple = ()  # round 3: enemy states that hold ("Fully Broken Armour"); needs an enemy states snapshot
+    choices: tuple = ()  # round 3: ((passive graph id, "Str" | "Dex" | "Int"), ...), the attribute of each "+5 to any Attribute" node
 
 
 @dataclass(frozen=True)
@@ -182,7 +184,8 @@ class ClientScorer:
             raise ValueError(f"unknown coverage {coverage!r}")
         self.coverage_rule = coverage
         # The rule id names every opt-in that changes what a score means: the coverage rule and the v3 support wording.
-        self.rule = COVERAGES[coverage] + ("+support-wording" if getattr(replay, "support_wording", None) else "")
+        self.rule = (COVERAGES[coverage] + ("+support-wording" if getattr(replay, "support_wording", None) else "")
+                     + ("+round3" if getattr(replay, "round3", False) else ""))
         self._drain = {(r["effect_id"], r["level"]): any(c["type_id"] == "ManaPerMinute" for c in r["components"])
                        for r in costs["levels"]}
 
@@ -200,7 +203,8 @@ class ClientScorer:
                              supports=tuple(build.supports), enemy=enemy.enemy, part=build.part,
                              character=(build.class_name, build.level), nodes=tuple(build.nodes),
                              items=tuple(build.items), conditions=build.conditions, counts=dict(build.counts),
-                             rewards=build.rewards, jewels=tuple(build.jewels))
+                             rewards=build.rewards, jewels=tuple(build.jewels), choices=tuple(build.choices),
+                             enemy_states=tuple(build.enemy_states))
         try:
             res = self.replay.run(Actor(MANA), [Target("target", 10 ** 12)], [request], WINDOW_US)
         except ValueError as exc:
@@ -212,7 +216,7 @@ class ClientScorer:
             d = defences(self.index, build.class_name, build.level, tuple(build.nodes), tuple(build.items),
                          self.passives, self.gear, build.resistance_penalty, build.rewards, self.weapons,
                          self.armour, build.conditions, dict(build.counts), tuple(build.jewels),
-                         self.replay.jewel_index, self.replay.keystone_index)
+                         self.replay.jewel_index, self.replay.keystone_index, self.replay.round3, tuple(build.choices))
         except ValueError as exc:
             return self._finish(self._refused(["defences: " + str(exc)]))
         _, reward_ignored = class_base.reward_rows(self.index, build.rewards)
@@ -226,7 +230,8 @@ class ClientScorer:
         # use per cooldown, so the period is the longer of the two.
         rate = Fraction(10 ** 6, max(bound.duration_us, bound.cooldown_us))
         resistances = tuple((_RESIST[n].lower(), r["capped"]) for n, r in d["resistances"].items() if r["capped"])
-        pools = incoming.Defences(d["Life"], d["EnergyShield"], d["Armour"], d["Evasion"], resistances)
+        pools = incoming.Defences(d["Life"], d["EnergyShield"], d["Armour"], d["Evasion"], resistances,
+                                  d.get("armour_elemental", 0))
         hit = enemy.hit
         if "chaos" in d.get("keystones", {}).get("immune", ()):
             # Chaos Inoculation (#258, engine model choice): the client text says immune to Chaos Damage. Immunity is not a
@@ -279,7 +284,7 @@ def support_wording_hash(wording):
     return content_hash({k: list(v) for k, v in sorted(wording.items())})
 
 
-def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v2", coverage="rows", support_wording=None):
+def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v2", coverage="rows", support_wording=None, round3=False):
     """A ClientScorer from a Steam install and the reader tools, every snapshot pinned to a given SHA-256.
 
     hashes: {name: hash} for PIN_KEYS, and optionally "jewels" (catalog.jewels/1, #247) and "keystones" (catalog.keystones/1,
@@ -289,8 +294,11 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v2", cove
     support_wording (supports "v3" only): the SHA-256 of the wording map (`support_wording_hash`). v3 support rows then carry
     the game's condition words ("against Immobilised enemies") from the stat's client description instead of the stat id
     words, so a caller's lexicon conditions match them. The map is rebuilt from the client and must equal the hash; the score
-    rule id gains `+support-wording` and the pins list the hash."""
-    from ..catalog import (action_profiles, gear, jewels, keystones, passives, skill_conversions, skill_costs, skill_timing, typed_v3)
+    rule id gains `+support-wording` and the pins list the hash. round3: the round 3 rules (stat lexicon version 2, `combat.round3`); the
+    score rule id gains `+round3`."""
+    from ..catalog import (action_profiles, enemy_states, gear, jewels, keystones, passives, skill_conversions, skill_costs, skill_timing, typed_v3)
+    if "enemy_states" in hashes and not round3:
+        raise ValueError("an enemy states hash needs round3")
     missing = [k for k in PIN_KEYS if k not in hashes]
     if missing:
         raise ValueError(f"missing snapshot hashes: {missing}")
@@ -305,10 +313,14 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v2", cove
     classes = class_base.capture(install, tools)
     jewel_snap = jewels.capture(install, tools) if "jewels" in hashes else None
     keystone_snap = keystones.capture(install, tools) if "keystones" in hashes else None
+    if "enemy_states" in hashes and not round3:
+        raise ValueError("an enemy states hash needs round3")
+    states_snap = enemy_states.capture(install, tools) if "enemy_states" in hashes else None
     replay = DamageReplay(*inputs, passives=(pas, hashes["passives"]), gear=(gears, hashes["gear"]), constants=constants,
                           conversions=(conv, hashes["conversions"]), class_base=(classes, hashes["class_base"]),
                           jewels=(jewel_snap, hashes["jewels"]) if jewel_snap is not None else None,
-                          keystones=(keystone_snap, hashes["keystones"]) if keystone_snap is not None else None)
+                          keystones=(keystone_snap, hashes["keystones"]) if keystone_snap is not None else None, round3=round3,
+                          enemy_states=(states_snap, hashes["enemy_states"]) if states_snap is not None else None)
     if support_wording:
         if supports != "v3":
             raise ValueError("support_wording needs the v3 support catalog")
@@ -321,7 +333,7 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v2", cove
     snap = monster_stats.capture(install, tools)
     if content_hash(snap) != hashes["monsters"]:
         raise ValueError("stale monster stats snapshot: " + content_hash(snap))
-    extra = (("jewels",) if jewel_snap else ()) + (("keystones",) if keystone_snap else ())
+    extra = (("jewels",) if jewel_snap else ()) + (("keystones",) if keystone_snap else ()) + (("enemy_states",) if states_snap else ())
     pins = {k: hashes[k] for k in PIN_KEYS + extra}
     if support_wording:
         pins["support_wording"] = support_wording
@@ -329,5 +341,6 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v2", cove
                         monster_stats.load(snap, hashes["monsters"]),
                         {"costs": costs, "profiles": inputs[4], "damage": inputs[6], "passives": pas, "gear": gears,
                          **({"jewels": jewel_snap} if jewel_snap else {}),
-                         **({"keystones": keystone_snap} if keystone_snap else {})},
+                         **({"keystones": keystone_snap} if keystone_snap else {}),
+                         **({"enemy_states": states_snap} if states_snap else {})},
                         coverage)

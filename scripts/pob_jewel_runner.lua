@@ -97,7 +97,7 @@ function RunVariant(sc)
 	local mdb = build.calcsTab.mainEnv.modDB
 	for _, elem in ipairs({ "Fire", "Cold", "Lightning", "Chaos" }) do
 		local elemental = elem ~= "Chaos"
-		res.resist_max[elem] = math.min(data.misc.MaxResistCap, mdb:Sum("BASE", nil, elem .. "ResistMax", elemental and "ElementalResistMax" or nil))
+		res.resist_max[elem] = math.min(data.misc.MaxResistCap, mdb:Override(nil, elem .. "ResistMax") or mdb:Sum("BASE", nil, elem .. "ResistMax", elemental and "ElementalResistMax" or nil))
 	end
 	for nodeId, slot in pairs(build.itemsTab.sockets) do
 		if slot.selItemId and slot.selItemId > 0 then res.socketed[#res.socketed + 1] = { node = nodeId, inactive = slot.inactive and true or false } end

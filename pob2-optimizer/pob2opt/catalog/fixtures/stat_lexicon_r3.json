@@ -1,0 +1,176 @@
+{
+  "doc": "Lexicon version 2 (coverage round 3). Subjects are client wording phrases, tags as in stat_lexicon.json. stat_rows lists the rows of a stat id whose client text equals `text` or `texts` (all shown variants, in order; the sentence has no shape the grammar reads).",
+  "subjects": {
+    "melee attack speed": [
+      [
+        "Speed",
+        [
+          "Attack",
+          "Melee"
+        ]
+      ]
+    ],
+    "melee critical damage bonus": [
+      [
+        "CritMultiplier",
+        [
+          "Melee"
+        ]
+      ]
+    ],
+    "global evasion rating": [
+      [
+        "Evasion",
+        []
+      ]
+    ]
+  },
+  "stat_rows": {
+    "display_passive_attribute_text": {
+      "text": "+5 to any Attribute",
+      "factor": 5,
+      "rows": [
+        [
+          "AnyAttribute",
+          "BASE",
+          []
+        ]
+      ]
+    },
+    "override_maximum_damage_resistance_%": {
+      "text": "Your Maximum Resistances are {0}%",
+      "rows": [
+        [
+          "FireResistMax",
+          "OVERRIDE",
+          []
+        ],
+        [
+          "ColdResistMax",
+          "OVERRIDE",
+          []
+        ],
+        [
+          "LightningResistMax",
+          "OVERRIDE",
+          []
+        ],
+        [
+          "ChaosResistMax",
+          "OVERRIDE",
+          []
+        ]
+      ]
+    },
+    "base_reduce_enemy_fire_resistance_%": {
+      "texts": [
+        "Damage Penetrates {0}% Fire Resistance",
+        "Your Hits treat Fire Resistance as {0}% higher than actual value"
+      ],
+      "rows": [
+        [
+          "FirePenetration",
+          "PENETRATE",
+          []
+        ]
+      ]
+    },
+    "base_reduce_enemy_cold_resistance_%": {
+      "texts": [
+        "Damage Penetrates {0}% Cold Resistance",
+        "Your Hits treat Cold Resistance as {0}% higher than actual value"
+      ],
+      "rows": [
+        [
+          "ColdPenetration",
+          "PENETRATE",
+          []
+        ]
+      ]
+    },
+    "base_reduce_enemy_lightning_resistance_%": {
+      "texts": [
+        "Damage Penetrates {0}% Lightning Resistance",
+        "Your Hits treat Lightning Resistance as {0}% higher than actual value"
+      ],
+      "rows": [
+        [
+          "LightningPenetration",
+          "PENETRATE",
+          []
+        ]
+      ]
+    },
+    "elemental_penetration_can_go_down_to_override": {
+      "text": "Your Hits can Penetrate Elemental Resistances down to a minimum of -50%",
+      "factor": -50,
+      "rows": [
+        [
+          "PenetrationFloorElemental",
+          "OVERRIDE",
+          []
+        ]
+      ]
+    },
+    "reduce_enemy_chaos_resistance_with_weapons_%": {
+      "text": "Damage with Weapons Penetrates {0}% Chaos Resistance",
+      "rows": [
+        [
+          "ChaosPenetration",
+          "PENETRATE",
+          [
+            "Attack"
+          ]
+        ]
+      ]
+    },
+    "broken_armour_and_sundered_armour_debuff_effect_+%": {
+      "text": "{0}% increased effect of Fully Broken Armour",
+      "rows": [
+        [
+          "SunderedArmourEffect",
+          "INC",
+          []
+        ]
+      ]
+    },
+    "exposure_effect_+%": {
+      "text": "{0}% increased Exposure Effect",
+      "rows": [
+        [
+          "ExposureEffect",
+          "INC",
+          []
+        ]
+      ]
+    },
+    "base_intimidate_effect_+%": {
+      "rows": [
+        [
+          "IntimidateEffect",
+          "INC",
+          []
+        ]
+      ],
+      "texts": [
+        "{0}% increased effect of Intimidate",
+        "{0}% reduced effect of Intimidate"
+      ],
+      "signed": true
+    },
+    "withered_magnitude_+%": {
+      "rows": [
+        [
+          "WitheredEffect",
+          "INC",
+          []
+        ]
+      ],
+      "texts": [
+        "{0}% increased Withered Magnitude",
+        "{0}% reduced Withered Magnitude"
+      ],
+      "signed": true
+    }
+  }
+}

@@ -28,6 +28,8 @@ SEMANTICS = {1: "PERCENT", 2: "LIMIT_VALUE", 3: "VALUE", 4: "FLAG", 5: "LIMIT_PE
 # The aura and variant files word the same stat for other contexts ("Nearby Allies deal ..."): not read here.
 FILES = ("stat_descriptions", "passive_skill_stat_descriptions", "advanced_mod_stat_descriptions")
 LEXICON_PATH = Path(__file__).with_name("fixtures") / "stat_lexicon.json"
+# Lexicon version 2 (round 3, opt-in): version 1 plus the vocabulary in this file. Version 1 is the pinned default.
+LEXICON_R3_PATH = Path(__file__).with_name("fixtures") / "stat_lexicon_r3.json"
 
 NO_TEXT = "no description text"
 NOT_STAT = "stat not in the Stats table"
@@ -45,14 +47,21 @@ NO_NEGATE = "negative variant has no negate handler"
 # Row names the engine reads (hit model and defences) plus flags with a consumer: other names are unapplied.
 CONSUMED = frozenset(_DAMAGE) | _OTHER | DEFENCE_NAMES
 
-_LEXICON = None
+_LEXICONS = {}
 
 
-def lexicon():
-    """The vocabulary file as {"subjects": {phrase: [(name, tags)]}, ...} with the damage phrases generated."""
-    global _LEXICON
-    if _LEXICON is None:
+def lexicon(version=1):
+    """The vocabulary file as {"subjects": {phrase: [(name, tags)]}, ...} with the damage phrases generated.
+
+    version 2 adds the entries of stat_lexicon_r3.json: subject phrases and `stat_rows` (a stat id whose client text is the one
+    recorded gets the listed rows). Every other result of derive() is the version 1 result."""
+    if version not in (1, 2):
+        raise ValueError(f"unknown lexicon version {version!r}")
+    if version not in _LEXICONS:
         raw = json.loads(LEXICON_PATH.read_text(encoding="utf-8"))
+        if version == 2:
+            extra = json.loads(LEXICON_R3_PATH.read_text(encoding="utf-8"))
+            raw = {**raw, "subjects": {**raw["subjects"], **extra["subjects"]}, "stat_rows": extra["stat_rows"]}
         subjects = {k: [(n, tuple(t)) for n, t in v] for k, v in raw["subjects"].items()}
         dmg = raw["damage"]
         for q, tags in dmg["qualifiers"].items():
@@ -67,9 +76,9 @@ def lexicon():
                     subjects[f"{t} {q} damage"] = [(f"{label}Damage", tuple(dmg["qualifiers"][q]))]
         kinds = {kind: {k: [(n, tuple(t)) for n, t in v] for k, v in table.items()}
                  for kind, table in raw.get("kinds", {}).items()}
-        _LEXICON = {**raw, "subjects": subjects, "by_length": sorted(subjects, key=len, reverse=True),
-                    "kinds": kinds, "kind_length": {k: sorted(v, key=len, reverse=True) for k, v in kinds.items()}}
-    return _LEXICON
+        _LEXICONS[version] = {**raw, "subjects": subjects, "by_length": sorted(subjects, key=len, reverse=True),
+                              "kinds": kinds, "kind_length": {k: sorted(v, key=len, reverse=True) for k, v in kinds.items()}}
+    return _LEXICONS[version]
 
 
 def project(raw):
@@ -171,18 +180,21 @@ def _result(templates=None, requires=(), reason="", scale="", signed=False, sign
             "sign": sign}
 
 
-def derive(stat, row, entry):
+def derive(stat, row, entry, lex=None):
     """What the client says one stat is: {"templates", "requires", "reason", "scale", "signed"}.
 
     templates is a list of {name, kind, tags, keywords, weapons, open} or None with the refusal `reason`. `requires`
     holds the game's own condition words. `scale` is the handlers' display factor as a fraction ("1/60", "" when none):
     the stat value stays in the stat's own unit. `signed` says the game words negative values with an opposite verb.
-    kind is INC, MORE, BASE, EXTRA (gain as extra), CHANCE, RECOVER, PERCENT or FLAG."""
-    lex = lexicon()
+    kind is INC, MORE, BASE, EXTRA (gain as extra), CHANCE, RECOVER, PERCENT or FLAG. lex: a lexicon() result (default version 1)."""
+    lex = lex or lexicon()
     if row is None:
         return _result(reason=NOT_STAT)
     if row["IsLocal"] or row["IsWeaponLocal"]:
         return _result(reason=LOCAL)
+    fixed = _stat_rows(stat, entry, lex) if entry else None
+    if fixed is not None:
+        return fixed
     if SEMANTICS.get(row["Semantic"]) == "FLAG":
         name = lex["flags"].get(stat)
         needs = []
@@ -198,6 +210,17 @@ def derive(stat, row, entry):
     if len(entry["stats"]) > 1:
         return _several(stat, entry, lex) or _result(reason=MULTI)
     return _single(stat, entry, lex)
+
+
+def _stat_rows(stat, entry, lex):
+    """Lexicon version 2: the rows listed for a stat id, when the stat's client text is the recorded one, else None."""
+    given = lex.get("stat_rows", {}).get(stat)
+    shown = [v for v in entry["variants"] if not NON_DISPLAY & set(v["modes"])]
+    if given is None or [stat_text.clean(v["text"]) for v in shown] != given.get("texts", [given.get("text")]):
+        return None
+    # `factor`: the number the text states for a stat whose value is 1 ("+5 to any Attribute"); it multiplies the row value.
+    return _result([_template(name, kind, tags) for name, kind, tags in given["rows"]], given.get("requires", ()),
+                   sign=given.get("factor", 1), signed=given.get("signed", False))
 
 
 def _single(stat, entry, lex):

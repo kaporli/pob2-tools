@@ -120,3 +120,55 @@ def test_units_join_rows_and_unread_stats_once():
                      ("unapplied", "passive:1", "damage_+%", "Damage", "scope: needs Spell"),
                      ("unread", "item:A:m", "some_stat", "", "no description text"),
                      ("unread", "item:A:m", "other_stat", "", "partly read")]
+
+
+def test_ward_and_deflection_are_outside_by_the_survival_spec():
+    ward = cg.rule(ev("ward_+_per_maximum_energy_shield_on_body_armour",
+                      "to maximum Runic Ward per 5 Energy Shield on Equipped Body Armour"))
+    assert ward[0] == "outside" and "engine:survival omits ward" in ward[2]
+    deflect = cg.rule(ev("base_deflection_rating_%_of_evasion_rating", "Gain Deflection Rating equal to {0}% of Evasion Rating"))
+    assert deflect[0] == "outside" and "engine:survival omits deflect" in deflect[2]
+
+
+def test_an_attribute_node_without_a_choice_is_an_input_and_without_a_consumer_is_open():
+    text = "+5 to any Attribute"
+    asked = cg.rule(ev("display_passive_attribute_text", text, reason="attribute choice required"))
+    assert asked[0] == "condition" and "engine:attribute choice required" in asked[2]
+    assert cg.rule(ev("display_passive_attribute_text", text, reason="no consumer for AnyAttribute"))[0] == "inside-open"
+
+
+def test_enemy_state_effect_stats_are_inputs_and_inflicting_a_state_is_outside():
+    states = (("exposure_effect_+%", "{0}% increased Exposure Effect"), ("base_intimidate_effect_+%", "{0}% increased effect of Intimidate"),
+              ("withered_magnitude_+%", "{0}% increased Withered Magnitude"),
+              ("broken_armour_and_sundered_armour_debuff_effect_+%", "{0}% increased effect of Fully Broken Armour"))
+    for stat, text in states:
+        asked = cg.rule(ev(stat, text, reason="enemy state required"))
+        assert asked[0] == "condition" and "engine:enemy state required" in asked[2], stat
+        assert cg.rule(ev(stat, text, reason="no consumer for X"))[0] == "inside-open", stat
+    assert cg.rule(ev("all_exposure_on_hit_magnitude", "Inflict Elemental Exposure on Hit"))[0] == "outside"
+    assert cg.rule(ev("base_inflict_fire_exposure_on_hit_%_chance", "{0}% chance to inflict Exposure on Hit"))[0] == "outside"
+    assert cg.rule(ev("armour_break_and_sundered_armour_duration_+%", "{0}% increased Armour Break Duration"))[0] == "outside"
+    assert cg.rule(ev("curse_effect_on_self_+%", "{0}% increased effect of Curses on you"))[0] == "outside"
+    assert cg.rule(ev("debuff_time_passed_+%", "Debuffs on you expire {0}% faster"))[0] == "outside"
+    assert cg.rule(ev("daze_magnitude_+%", "{0}% increased Magnitude of Daze"))[0] == "outside"
+
+
+def test_hit_affecting_wording_is_not_swallowed_by_the_broad_rules():
+    for stat, text in (("spells_gain_%_of_damage_as_extra_chaos_per_curse_on_target", "Spell Hits Gain {0}% of Damage as Extra Chaos Damage per Curse on target"),
+                       ("damage_+%_vs_cursed_enemies", "{0}% increased Damage against Cursed Enemies")):
+        got = cg.rule(ev(stat, text))
+        assert got is None or got[0] not in ("outside", "condition"), got
+
+
+def test_enemy_hit_and_curse_on_hit_wording_is_not_swallowed_by_the_player_and_chain_rules():
+    low = cg.rule(ev("enemy_hits_roll_low_damage", "Enemy hits on you roll low Damage"))
+    assert low is None or low[0] == "inside-open"
+    temporal = cg.rule(ev("curse_on_hit_%_temporal_chains", "Curse Enemies with Temporal Chains on Hit"))
+    assert temporal is None or "chain, fork" not in temporal[1]
+    assert cg.rule(ev("number_of_chains", "Skills Chain {0:+d} times"))[0] == "outside"
+
+
+def test_the_withered_fire_line_is_a_declared_model_choice():
+    from pob2opt.combat import round3
+    got = cg.classify("unapplied", "", "FireDamageTakenFromHits", round3.WITHERED_FIRE, lambda *a: ev(""))
+    assert got[0] == "outside" and got[2] == "engine:Withered chaos only"

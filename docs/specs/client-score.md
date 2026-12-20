@@ -160,7 +160,34 @@ metric is untouched; the script adds two reported numbers that do not count towa
 judged or condition, over the units that are not outside).
 
 Finding: a vocabulary entry such as `melee attack speed` changes the pinned lexicon scenarios (`lexicon:melee_attack_speed_+%` expects it unapplied, digest
-`6b58dd84...`), so lexicon additions need their own versioned rule and were not made.
+`6b58dd84...`), so lexicon additions need their own versioned rule: lexicon version 2 (Coverage round 3).
+
+## Coverage round 3 (opt-in)
+
+`from_client(..., round3=True)` (`DamageReplay(..., round3=True)`, `defences(..., round3=True)`): rule id `client-score/1+round3`, hit reports gain `+r3`
+(composes with `+9`). The default engine and every pinned digest are unchanged. It selects stat lexicon version 2 (`catalog/fixtures/stat_lexicon_r3.json`, read by
+`client_stats.lexicon(2)`, passed through `passives.load`, `gear.load` and `jewels.load` as `lexicon=2`) and the consumers in `combat/round3.py`. Each rule reads the
+client's wording of the stat; the oracle (`scripts/check_round3_pob.py`, saved PoB results `pob_round3.json`) compares the engine with PoB 0.26.0.
+
+| Stat (client text) | Rule | Oracle |
+|---|---|---|
+| `melee_attack_speed_+%` (`Melee Attack Speed`), `melee_weapon_critical_strike_multiplier_+` (`Melee Critical Damage Bonus`), `global_evasion_rating_...` (`Global Evasion Rating`) | vocabulary v2: Speed (Attack, Melee), CritMultiplier (Melee), Evasion | attack speed on two nodes equal to PoB; the two others have no unconditional item or node stat in the snapshots |
+| `non_skill_base_all_damage_%_to_gain_as_lightning_with_attacks` (`Attacks Gain {0}% of Damage as Extra Lightning Damage`) | the row joins the skill's gain table when the hit is an attack | attack and spell, equal |
+| `melee_skill_gem_level_+` (`{0:+d} to Level of all Melee Skills`) | the request is replayed at skill level plus the sum when the skill has the Melee tag; the level must exist in the snapshots, else the hit is refused | +1 and +2, equal |
+| `override_maximum_damage_resistance_%` (`Your Maximum Resistances are {0}%`, no sentence shape: a `stat_rows` entry keyed by the stat id and its exact text) | the four maximum resistances are that value; different overrides are refused | equal |
+| `armour_%_applies_to_fire_cold_lightning_damage` (`{0:+d}% of Armour also applies to Elemental Damage`) | `incoming.Defences.armour_elemental`: fire, cold and lightning damage is reduced by the armour reduction of that share of the armour against the hit before resistance (cap: the physical cap) | TotalEHP equal to 1e-9 on one mod and two nodes |
+| penetration stats (`base_reduce_enemy_fire_resistance_%`, `reduce_enemy_elemental_resistance_%`, ... and `Penetrate ... down to a minimum of -50%`) | `round3.PenEnemy`: the hit's enemy resists less by the summed penetration (elemental to fire, cold, lightning); positive resistance stops at 0 (or -50 with the flag row); a negative value (`treat Fire Resistance as {0}% higher`) raises it | 5 variants at 40% enemy fire resistance, equal. A negative value (`treat Fire Resistance as {0}% higher`) is an unsettled model choice, no oracle row: percentage points, `max(res, min(res - pen, cap))` |
+| `broken_armour_and_sundered_armour_debuff_effect_+%` (`{0}% increased effect of Fully Broken Armour`) | enemy state input `enemy_states=("Fully Broken Armour",)` (`catalog.enemy_states/1`, `GameConstants.SunderedArmourIncreasedPhysicalDamageTaken` = 25): physical damage after armour x (1 + 25 x (100 + sum) / 10000). Without the state the row is unapplied `enemy state required`. The armour break amount itself (how much armour is broken, and its duration) is not modeled | none (PoB has no armour break state); model choice |
+| `exposure_effect_+%`, `base_intimidate_effect_+%`, `withered_magnitude_+%` | enemy-state inputs with a caller-given magnitude (`enemy_states`: `("Exposure", ((type, points), ...))`, `("Intimidated", percent)`, `("Withered", stacks, percent per stack)`); the effect stat scales it by `(100 + sum) / 100`. Without the state the row is unapplied `enemy state required`. Exposure comes off the resistance before penetration and the cap (floor -200); Intimidated is increased damage taken of every type (additive with the Fully Broken Armour physical increase and, for chaos, with Withered); Withered is increased chaos damage taken per stack, at most the client's 10 stacks (`BuffDefinitions.BuffLimit`, in the `catalog.enemy_states/1` snapshot) | exposure and intimidated equal to PoB (its 20 points, its 10 percent; the enemy's reduced damage dealt is not modeled); withered none (PoB applies it to damage over time) |
+
+Where the caller reads a magnitude: the client puts it on the skill that applies the state, not on the state. Exposure: `all_exposure_on_hit_magnitude` (50 on Primal Strikes), `skill_base_oil_exposure_-_to_total_elemental_resistance` (30, Oil Grenade and Oil Barrage), `active_skill_all_elemental_exposure_magnitude` (30, Frost Bomb), in `GrantedEffectStatSets`. Intimidated: the buff `intimidated` (`BuffDefinitions`) lists `base_damage_taken_+%` and `damage_+%` without values; the only client values are on the monster aura `MonsterNearbyEnemiesAreIntimidated` (`BuffTemplates`: 10 and -10). Withered: the buff `withered` lists `fire_damage_taken_+%_from_hits`, `chaos_damage_taken_+%_from_hits` and `damage_+%` (limit 10 stacks) without values; the skills carry durations (`active_skill_withered_base_duration_ms`). The per-stack value is not in the tables the engine reads.
+| `display_passive_attribute_text` (`+5 to any Attribute`, stat value 1, the 5 is in the text: `factor`) | `Build.choices` / `HitRequest.choices`: ((graph id, "Str"\|"Dex"\|"Int"), ...); without a choice the row stays unapplied as `attribute choice required` | unit tests only (PoB's attribute node is a UI choice) |
+
+Outside the model: `base_deflection_rating_%_of_evasion_rating` and the two `ward_+_per_...` stats. The survival model lists deflect and ward as omitted (`docs/specs/survival.md`),
+so they are outside with basis `engine:survival omits deflect` and `engine:survival omits ward`. `max_hit` refuses a build with `armour_elemental`.
+
+Pool filter: `scripts/smoke_search_score.py --pool-filter client` (fields in `scripts/pool_fields.py`): nodes on the default passive graph with no `Ascendancy`, atlas, Brequel, proxy,
+anointment-only, jewel socket or ascendancy start flag; mods with `Domain` ITEM, `GenerationType` PREFIX or SUFFIX and a spawn weight above 0.
 
 ## Supports ceiling
 

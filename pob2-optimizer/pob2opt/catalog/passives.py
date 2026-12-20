@@ -325,10 +325,11 @@ def capture(install, tools):
             "nodes": [index[g] for g in sorted(index)], "stat_text": stat_text}
 
 
-def load(snapshot, digest, only=None):
+def load(snapshot, digest, only=None, lexicon=1):
     """Validate a captured snapshot and return its index (a PassiveIndex: {graph_id: node}, `derived` rows by stat).
 
-    only: a set of stat ids. Any other stat is refused as not pinned (an audit reproducing an older stat list)."""
+    only: a set of stat ids. Any other stat is refused as not pinned (an audit reproducing an older stat list).
+    lexicon: the stat lexicon version (1 is the pinned default, 2 is round 3)."""
     from . import client_stats
     if (not isinstance(snapshot, dict) or snapshot.get("schema") != SCHEMA
             or not isinstance(snapshot.get("nodes"), list) or not isinstance(snapshot.get("stat_text"), dict)
@@ -350,13 +351,14 @@ def load(snapshot, digest, only=None):
                 raise ValueError(f"{ctx}: stats must be [str, int]")
             _exact_int(s[1], ctx + ".stats")
         index[g] = n
-    index.derived = derive_all(snapshot["stat_text"], only)
+    index.derived = derive_all(snapshot["stat_text"], only, lexicon)
     return index
 
 
-def derive_all(stat_text, only=None):
+def derive_all(stat_text, only=None, lexicon=1):
     """{stat: client_stats.derive() result} for a snapshot's `stat_text`; `only` pins the stat set."""
     from . import client_stats
+    lex = client_stats.lexicon(lexicon)
     out = {}
     for stat, item in stat_text.items():
         if not isinstance(item, dict) or set(item) != {"row", "entry"}:
@@ -364,7 +366,7 @@ def derive_all(stat_text, only=None):
         if only is not None and stat not in only:
             out[stat] = {"templates": None, "requires": (), "reason": PINNED, "scale": "", "signed": False, "sign": 1}
         else:
-            out[stat] = client_stats.derive(stat, item["row"], item["entry"])
+            out[stat] = client_stats.derive(stat, item["row"], item["entry"], lex)
     return out
 
 

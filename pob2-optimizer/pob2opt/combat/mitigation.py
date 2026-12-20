@@ -73,7 +73,22 @@ def mitigate(damage: dict[str, Fraction], enemy: Enemy, rules: Constants) -> dic
             reduction = Fraction(0)
             if amount:
                 reduction = min(armour_cap, Fraction(enemy.armour, enemy.armour + 10 * amount))
-            out[kind] = amount * (1 - reduction)
+            more = Fraction(getattr(enemy, "physical_taken_pct", 0)) + Fraction(getattr(enemy, "taken_pct", 0))
+            out[kind] = amount * (1 - reduction) * (1 + more / 100)
         else:
-            out[kind] = amount * Fraction(100 - resist.get(kind, 0), 100)
+            res = resist.get(kind, 0) - dict(getattr(enemy, "exposure", ())).get(kind, 0)  # exposure, before penetration and the cap
+            res = max(min(res, rules.monster_max_resist), -200)
+            more = Fraction(getattr(enemy, "taken_pct", 0)) + (Fraction(getattr(enemy, "chaos_taken_pct", 0)) if kind == "chaos" else 0)
+            out[kind] = amount * Fraction(100 - _effective(res, kind, enemy, rules), 100) * (1 + more / 100)
     return out
+
+
+def _effective(res, kind, enemy, rules):
+    """The resistance a hit meets after the enemy's penetration (round 3, `round3.PenEnemy`; any other enemy: unchanged)."""
+    pen = dict(getattr(enemy, "penetration", ())).get(kind, 0)
+    if not pen:
+        return res
+    if pen < 0:  # "treat resistance as higher"
+        return max(res, min(res - pen, rules.monster_max_resist))
+    floor = getattr(enemy, "elemental_floor", 0) if kind != "chaos" else 0
+    return res if res <= floor else max(res - pen, floor)

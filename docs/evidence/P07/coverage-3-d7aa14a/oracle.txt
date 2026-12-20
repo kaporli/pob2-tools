@@ -1,0 +1,50 @@
+                ok  fireball_fire_nodes+body/baseline
+                ok  fireball_fire_nodes+res+body/baseline
+                ok  mace_strike_phys_pct+body/baseline
+node not in PoB tree  mace_strike_phys_pct+body/melee_attack_speed_node_8184
+                    note: no node 8184
+                ok  mace_strike_phys_pct+body/melee_attack_speed_node_13987
+                ok  mace_strike_phys_pct+body/melee_attack_speed_node_48531
+                ok  mace_strike_phys_pct+body/gain_as_lightning_mod
+                ok  fireball_fire_nodes+body/gain_as_lightning_spell_mod
+                ok  mace_strike_phys_pct+body/melee_gem_level_mod
+                ok  mace_strike_phys_pct+body/melee_gem_level_two_mod
+                ok  fireball_fire_nodes+body/max_resist_override_mod
+                ok  fireball_fire_nodes+body/armour_elemental_mod
+                ok  fireball_fire_nodes+res+body/pen_fire_25_mod
+                ok  fireball_fire_nodes+res+body/pen_fire_past_zero_mods
+                ok  fireball_fire_nodes+res+body/pen_elemental_mod
+                ok  fireball_fire_nodes+res+body/pen_cold_on_fire_mod
+                ok  fireball_fire_nodes+res+body/pen_below_zero_mods
+                ok  fireball_fire_nodes+res+body/exposure_fire_20_state
+                ok  fireball_fire_nodes+res+body/exposure_then_penetration
+                ok  fireball_fire_nodes+res+body/exposure_cold_on_fire_spell
+                ok  mace_strike_phys_pct+body/intimidated_10_state
+                    note: TotalEHP not compared: PoB Intimidated also lowers the enemy's damage dealt, the engine's enemy hit is explicit
+                ok  fireball_fire_nodes+body/armour_elemental_node_32764
+node not in PoB tree  fireball_fire_nodes+body/armour_elemental_node_35907
+                    note: no node 35907
+                ok  fireball_fire_nodes+body/armour_elemental_node_62034
+{'ok': 22, 'node not in PoB tree': 2}
+records 8ab1f14fd0c4d02af7094f3c9ff2f45d2a22d8ecac4baa1aa7bcac143e8af95a
+Loading main script...
+Unicode support detected
+Loading passive tree data for version '1_0'...
+Loading passive tree assets...
+Processing tree...
+missing node 24665
+missing node 63710
+missing node 35715
+missing node 28429
+missing node 26353
+missing node 950
+missing node 53403
+missing node 50198
+missing node 10889
+missing node 51916
+missing node 54579
+missing node 16732
+missing asset with name 
+Startup time: 0 ms
+Uniques loaded
+Rares loaded

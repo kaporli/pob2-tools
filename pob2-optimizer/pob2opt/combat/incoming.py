@@ -76,9 +76,13 @@ class Defences:
     armour: int = 0
     evasion: int = 0
     resistances: tuple[tuple[str, int], ...] = ()
+    # Percent of the armour that also reduces fire, cold and lightning damage (round 3: "of Armour also applies to Elemental Damage").
+    armour_elemental: int = 0
 
     def __post_init__(self) -> None:
         _int(self.life, "life", 1)
+        if _int(self.armour_elemental, "armour_elemental") > 100:
+            raise ValueError("armour_elemental must be at most 100")
         _int(self.energy_shield, "energy_shield")
         _int(self.armour, "armour")
         _int(self.evasion, "evasion")
@@ -172,7 +176,14 @@ def taken_per_hit(defences: Defences, hit: Hit, *, rules: Constants) -> Incoming
             physical_reduction = 100 - mult * 100
             taken[kind] = max(damage * mult, 0)
         else:
-            taken[kind] = max(damage * _resist_multiplier(resist.get(kind, 0), pen.get(kind, 0)), 0)
+            after = max(damage * _resist_multiplier(resist.get(kind, 0), pen.get(kind, 0)), 0)
+            if defences.armour_elemental and defences.armour > 0 and kind != "chaos":
+                # Armour reduces the elemental hit as it reduces a physical one (the hit before resistance, with its share of the
+                # armour and the physical cap); resistance then applies to what is left.
+                reduct = min(rules.player_physical_cap,
+                             armour_reduction(defences.armour * defences.armour_elemental / 100, damage))
+                after = max(damage * (1 - reduct / 100) * _resist_multiplier(resist.get(kind, 0), pen.get(kind, 0)), 0)
+            taken[kind] = after
     expected = sum(taken.values()) * (1 - evade / 100)
     return Incoming(evade, crit_effect, physical_reduction, taken, expected)
 
@@ -186,6 +197,8 @@ def max_hit(defences: Defences, kind: str, penetration: int = 0, overwhelm: floa
         raise TypeError("defences must be a Defences")
     if kind not in TYPES:
         raise ValueError(f"unknown damage type: {kind}")
+    if defences.armour_elemental and kind in ("lightning", "cold", "fire"):
+        raise ValueError("armour that applies to elemental damage is not modeled in max_hit")
     if _int(penetration, "penetration") > 100:
         raise ValueError("penetration must be at most 100")
     if kind == "physical" and penetration:
