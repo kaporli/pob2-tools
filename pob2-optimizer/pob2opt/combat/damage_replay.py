@@ -12,6 +12,7 @@ from ..catalog.stat_sets import DAMAGE_STATS, STATUSES
 from .encounter import Action, Result
 from .mitigation import Enemy
 from .typed_hit import Breakdown, CritInput, FollowUp, resolve_hit
+from ..catalog import item_quality as item_quality_catalog
 from . import conversion, modifiers, round3 as round3_module
 from .events import DEFAULT_MAX_EVENTS, EventLimitExceeded
 from .timed_replay import TimedReplay, TimedRequest, TimedReport
@@ -184,6 +185,11 @@ class DamageReplay:
         # Opt-in (typed-hit/8): {support stat id: the game's condition words} so v3 support rows match a caller's lexicon
         # conditions (`hit_supports.game_requires`). None keeps the stat id words.
         self.support_wording = None
+        # Opt-in: catalog.item_quality maxima ({"weapon": n, "armour": n}). With it a worn item's "quality" is applied (weapon physical
+        # here, armour defences in `defences`) and the rule gains "+quality"; without it the weapon's quality is ignored as before.
+        self.item_quality = None
+        # Opt-in: catalog.mark_effects index ({effect id: {...}}) for the Marked enemy state named by an effect id (round 3).
+        self.marks = None
         if (not isinstance(damage, dict) or damage.get("schema") not in ("catalog.base_damage/1", "catalog.typed_damage/1",
                                                                 "catalog.typed_damage/2", "catalog.typed_damage/3")
                 or content_hash(damage) != damage_hash):
@@ -562,7 +568,7 @@ class DamageReplay:
                 r3 = round3_module.take(char.rows, self._tags[req.skill], "Attack" in self._tags[req.skill], req.conditions,
                                         req.counts, req.choices, req.enemy_states)
                 char.rows = r3.rest
-                req = replace(req, enemy=r3.enemy(req.enemy, self._states_base))
+                req = replace(req, enemy=r3.enemy(req.enemy, self._states_base, self.marks))
             if len(char.local) > 1:
                 raise ValueError("two weapons worn: ambiguous")
             block = next(iter(char.local.values()), None)
@@ -570,6 +576,10 @@ class DamageReplay:
                 if weapon_id is not None and weapon_id != block["base_id"]:
                     raise ValueError("weapon_id disagrees with the worn weapon")
                 weapon_id = block["base_id"]
+                if self.item_quality is not None:
+                    worn = next((it for it in req.items if it["slot"] == block["slot"]), {})
+                    q = item_quality_catalog.check(self.item_quality, "weapon", worn.get("quality", 0))
+                    block = {**block, "quality": q} if q else block
         stat_row, multiplier, spell = row["stat_level_row"], row.get("multiplier_bp"), row["spell"]
         if not self._sets:
             if req.part != 1:
@@ -764,6 +774,8 @@ class DamageReplay:
             isinstance(r, HitRequest) and (r.conditions or r.counts) for r in requests) else self._rule
         if self._round3:
             rule += round3_module.SUFFIX
+        if self.item_quality is not None:
+            rule += "+quality"
         planned = 0
         for i, request in enumerate(requests):
             if i >= max_events:
