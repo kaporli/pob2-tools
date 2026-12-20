@@ -1,0 +1,548 @@
+{
+ "base_duration": null,
+ "base_duration_note": "no client source found; declared in the scenario (impale_lasts_X_ms_instead has no base)",
+ "buffs": {
+  "engulfed_in_darkness": "Target is [Blind|Blinded], grants 1 [Darkness] if [Impale|Impaled], and will explode under certain conditions.",
+  "impaled_debuff": "[Impale|Impaled], subsequent [Hit|Hits] inflict additional hit damage."
+ },
+ "constants": {
+  "BaseImpaleAOERadius": {
+   "divisor": 1,
+   "value": 15
+  },
+  "DarknessPerInflictedImpaleOnEngulfedInDarknessEnemies": {
+   "divisor": 1,
+   "value": 1
+  },
+  "ElectrifiedImpaleAoEDamagePercentage": {
+   "divisor": 100,
+   "value": 40
+  },
+  "ImpaleMaximumStacks": {
+   "divisor": 1,
+   "value": 20
+  },
+  "ImpalePercentage": {
+   "divisor": 100,
+   "value": 30
+  },
+  "MaximumDarknessPerSecondFromImpale": {
+   "divisor": 1,
+   "value": 5000
+  },
+  "PoisonImpaleAoEDamagePercentage": {
+   "divisor": 100,
+   "value": 20
+  },
+  "SpectralImpaleAoEDamagePercentage": {
+   "divisor": 100,
+   "value": 60
+  }
+ },
+ "keywords": {
+  "ElectrifiedImpale": "Electrified Impales behave identically to [Impale], except that when Extracted they add unscalable [Lightning] damage instead of [Physical] damage, and cause an explosion that deals unscalable [Lightning] damage equal to 40% of the stored damage to the target and all other targets within 1.5 metres. This explosion can [Electrocute].",
+  "EngulfedInDarkness": "Engulfed in Darkness is a [Debuff]. Engulfed targets are [Blind|Blinded] for as long as they are Engulfed, and [Impale|Impaling] them grants the Impaler 1 [Darkness] up to 50 times per second.\n\nBy default, Engulfed in Darkness can be [Consume|Consumed] 1 additional time from [Rarity|Rare] enemies before being removed, or 2 additional times from [Rarity|Unique] enemies.",
+  "Impale": "Impale is a [Debuff] inflicted by [Hit|Hits], which stores 30% of the [Premitigation|Pre-mitigation] [Physical] [Hit|Hit damage] of the Impaling hit as its [BuffMagnitude|Magnitude].\n\n[Attack] [Hit|Hits] against Impaled targets will Extract the Impale [Debuff]. When this occurs, the Impale's stored damage is added to the [Premitigation|Pre-mitigation] damage of the [Hit] as unscalable [Physical] damage. Extracting Impale from a [Poison|Poisoned] target also causes the [Poison] coursing through them to erupt, dealing unscalable [Physical] damage equal to 20% of the stored damage to the target and all other targets within 1.5 metres and inflicting [FesteringWounds|Festering Wounds] on all targets [Hit].\n\nBy default, a maximum of 20 Impale [Debuff|Debuffs] can be inflicted on a target at once. Each Extracting [Hit] Extracts a single Impale, prioritising stronger ones.\n\n[Hit|Hits] that can inflict Impale cannot Extract Impale.",
+  "SpectralImpale": "Spectral Impales behave identically to [Impale], except that when Extracted they add unscalable [Chaos] damage instead of [Physical] damage, and cause an explosion that deals unscalable [Chaos] damage equal to 60% of the stored damage to the target and all other targets within 1.5 metres.",
+  "Surpassing": "By default, chance-based stats cap at 100% chance for the result to occur. However, some chances can surpass 100%. In this case, the event for which you have a chance to effect will occur once for each 100% chance for that event you have, and then have a normal percentage chance for it to occur again based on the remaining value.\n\nFor example, a Surpassing 215% chance for an event to occur will cause the event to occur twice (once for each 100% chance) and have a 15% chance for it to occur a third time."
+ },
+ "schema": "catalog.impale/1",
+ "skills": {
+  "BatwingBrumePlayer": {
+   "constants": {
+    "cannot_impale": null
+   },
+   "effects": [
+    "BatwingBrumePlayer"
+   ],
+   "levels": {}
+  },
+  "BladeVortexDisplayOnlyDoNotEdit": {
+   "constants": {
+    "blade_vortex_damage_+%_final_per_additional_impale_extracted": 100,
+    "cannot_extract_impale": null
+   },
+   "effects": [],
+   "levels": {}
+  },
+  "BladeVortexPlayer": {
+   "constants": {
+    "blade_vortex_remove_up_to_X_impale_stacks_from_corpses": 1,
+    "cannot_impale": null,
+    "impale_explosion_use_alternate_audio": 1
+   },
+   "effects": [
+    "BladeVortexPlayer"
+   ],
+   "levels": {}
+  },
+  "BladeVortexStormPlayer": {
+   "constants": {
+    "blade_vortex_damage_+%_final_per_additional_impale_extracted": 100,
+    "cannot_extract_impale": null
+   },
+   "effects": [],
+   "levels": {}
+  },
+  "BonespearFieldHazardPlayer": {
+   "constants": {
+    "active_skill_impale_magnitude_+%_final": 300,
+    "inflict_impale_X_times_on_hit": 1
+   },
+   "effects": [],
+   "levels": {}
+  },
+  "BonestormPlayer": {
+   "constants": {
+    "active_skill_impale_magnitude_+%_final": 200,
+    "impale_art_variation": 1,
+    "inflict_impale_X_times_on_hit": 1
+   },
+   "effects": [
+    "BonestormPlayer"
+   ],
+   "levels": {}
+  },
+  "BonestormRogueExileWitch1": {
+   "constants": {
+    "active_skill_impale_magnitude_+%_final": 200,
+    "impale_art_variation": 1,
+    "inflict_impale_X_times_on_hit": 1
+   },
+   "effects": [
+    "BonestormRogueExileWitch1"
+   ],
+   "levels": {}
+  },
+  "ClusterTrapBombletPlayer": {
+   "constants": {
+    "inflict_impale_X_times_on_hit": 1
+   },
+   "effects": [],
+   "levels": {}
+  },
+  "ClusterTrapPlayer": {
+   "constants": {
+    "active_skill_impale_magnitude_+%_final": 200,
+    "inflict_impale_X_times_on_hit": 3
+   },
+   "effects": [
+    "ClusterTrapPlayer"
+   ],
+   "levels": {}
+  },
+  "DeliriumDemonLeapSlamImpactUnique": {
+   "constants": {
+    "inflict_impale_X_times_on_hit": 1
+   },
+   "effects": [
+    "DeliriumDemonLeapSlamImpactUnique"
+   ],
+   "levels": {}
+  },
+  "EternalScreamsPlayer": {
+   "constants": {
+    "extract_up_to_X_additional_impale_stacks_on_hit": 2,
+    "spells_can_extract_impale": null
+   },
+   "effects": [
+    "EternalScreamsPlayer"
+   ],
+   "levels": {}
+  },
+  "EtherealKnivesPlayer": {
+   "constants": {
+    "active_skill_impale_magnitude_+%_final": 100,
+    "impale_art_variation": 4,
+    "inflict_impale_X_times_on_hit": 1
+   },
+   "effects": [
+    "EtherealKnivesPlayer"
+   ],
+   "levels": {}
+  },
+  "EtherealKnivesStealthPlayer": {
+   "constants": {
+    "impale_art_variation": 5,
+    "impales_are_spectral": null
+   },
+   "effects": [],
+   "levels": {}
+  },
+  "FreezingTrapPlayer": {
+   "constants": {
+    "extract_up_to_X_additional_impale_stacks_on_hit": 1
+   },
+   "effects": [
+    "FreezingTrapPlayer"
+   ],
+   "levels": {}
+  },
+  "GSBoneOfferingExplosionMinion": {
+   "constants": {
+    "inflict_impale_X_times_on_hit": 3
+   },
+   "effects": [
+    "GSBoneOfferingExplosionMinion",
+    "GSBoneOfferingExplosionMinionSanguine"
+   ],
+   "levels": {}
+  },
+  "GravenStakesExplosionPlayer": {
+   "constants": {
+    "graven_stakes_explosion_hit_damage_+%_final_per_impale_on_attached_target": 15
+   },
+   "effects": [],
+   "levels": {}
+  },
+  "GravenStakesPlayer": {
+   "constants": {
+    "active_skill_impale_magnitude_+%_final": 100,
+    "base_modifiers_to_number_of_projectiles_instead_apply_to_number_of_impales_inflicted": null,
+    "cannot_extract_impale": null,
+    "impale_art_variation": 1,
+    "inflict_X_impales_on_hit_per_monster_power": 1
+   },
+   "effects": [
+    "GravenStakesPlayer"
+   ],
+   "levels": {}
+  },
+  "MPANeedlebackBeastNova": {
+   "constants": {
+    "inflict_impale_X_times_on_hit": 1
+   },
+   "effects": [
+    "MPANeedlebackBeastNova"
+   ],
+   "levels": {}
+  },
+  "MaligarosPerfectionExtractionPlayer": {
+   "constants": {
+    "cannot_impale": null,
+    "impale_explosion_use_alternate_audio": 1
+   },
+   "effects": [
+    "MaligarosPerfectionPlayer"
+   ],
+   "levels": {}
+  },
+  "MaligarosPerfectionProjectilePlayer": {
+   "constants": {
+    "blade_vortex_damage_+%_final_per_additional_impale_extracted": 100,
+    "cannot_extract_impale": null,
+    "impale_explosion_use_alternate_audio": 1
+   },
+   "effects": [],
+   "levels": {}
+  },
+  "ShrapnelTrapPlayer": {
+   "constants": {
+    "active_skill_impale_magnitude_+%_final": 150
+   },
+   "effects": [
+    "ShrapnelTrapPlayer"
+   ],
+   "levels": {
+    "inflict_impale_X_times_on_hit": {
+     "1": 3,
+     "10": 4,
+     "11": 4,
+     "12": 4,
+     "13": 4,
+     "14": 4,
+     "15": 4,
+     "16": 5,
+     "17": 5,
+     "18": 5,
+     "19": 5,
+     "2": 3,
+     "20": 5,
+     "21": 5,
+     "22": 5,
+     "23": 5,
+     "24": 5,
+     "25": 6,
+     "26": 6,
+     "27": 6,
+     "28": 6,
+     "29": 6,
+     "3": 3,
+     "30": 6,
+     "31": 6,
+     "32": 6,
+     "33": 7,
+     "34": 7,
+     "35": 7,
+     "36": 7,
+     "37": 7,
+     "38": 7,
+     "39": 7,
+     "4": 3,
+     "40": 7,
+     "5": 3,
+     "6": 3,
+     "7": 3,
+     "8": 3,
+     "9": 4
+    }
+   }
+  },
+  "SupportCrystallineShardsPlayer": {
+   "constants": {
+    "cannot_extract_impale": null,
+    "ice_crystal_explosion_cold_damage_can_impale": null,
+    "ice_crystal_explosion_impales_X_times_on_hit": 1,
+    "impale_visuals_are_ice": null
+   },
+   "effects": [],
+   "levels": {}
+  },
+  "SupportExcisionPlayer": {
+   "constants": {
+    "extract_up_to_X_additional_impale_stacks_on_hit": 1
+   },
+   "effects": [],
+   "levels": {}
+  },
+  "SupportImpalePlayer": {
+   "constants": {
+    "inflict_impale_X_times_on_hit": 1
+   },
+   "effects": [],
+   "levels": {}
+  },
+  "TriggeredImpalingBladeOnStunPlayer": {
+   "constants": {
+    "inflict_impale_X_times_on_hit": 1
+   },
+   "effects": [
+    "TriggeredImpalingBladeOnStunPlayer"
+   ],
+   "levels": {}
+  },
+  "TriggeredImpalingBladePlayerThree": {
+   "constants": {
+    "inflict_impale_X_times_on_hit": 3
+   },
+   "effects": [
+    "TriggeredImpalingBladePlayerThree"
+   ],
+   "levels": {}
+  },
+  "TriggeredImpalingBladePlayerTwo": {
+   "constants": {
+    "inflict_impale_X_times_on_hit": 1
+   },
+   "effects": [
+    "TriggeredImpalingBladePlayerTwo"
+   ],
+   "levels": {}
+  },
+  "VileDisruptionPlayer": {
+   "constants": {
+    "impale_art_variation": 1,
+    "impale_magnitude_+%": 100,
+    "inflict_impale_X_times_on_hit": 1
+   },
+   "effects": [
+    "VileDisruptionPlayer"
+   ],
+   "levels": {
+    "inflict_impale_X_times_on_hit": {
+     "1": 1,
+     "10": 1,
+     "11": 1,
+     "12": 1,
+     "13": 1,
+     "14": 1,
+     "15": 1,
+     "16": 1,
+     "17": 1,
+     "18": 1,
+     "19": 1,
+     "2": 1,
+     "20": 2,
+     "21": 2,
+     "22": 2,
+     "23": 2,
+     "24": 2,
+     "25": 3,
+     "26": 3,
+     "27": 3,
+     "28": 3,
+     "29": 3,
+     "3": 1,
+     "30": 3,
+     "31": 3,
+     "32": 3,
+     "33": 3,
+     "34": 3,
+     "35": 3,
+     "36": 3,
+     "37": 3,
+     "38": 3,
+     "39": 3,
+     "4": 1,
+     "40": 3,
+     "5": 1,
+     "6": 1,
+     "7": 1,
+     "8": 1,
+     "9": 1
+    }
+   }
+  },
+  "WhirlingBladesPlayer": {
+   "constants": {
+    "active_skill_impale_magnitude_+%_final": 200,
+    "inflict_impale_X_times_on_hit": 1
+   },
+   "effects": [
+    "WhirlingBladesPlayer"
+   ],
+   "levels": {}
+  }
+ },
+ "sources": {
+  "bundles": {
+   "Folders/data/28/balance.datc64.bundle.bin": "f36eeff2fda59a2f65c42e0d54ca652eac7e98e3e0b333b4891269e145b917f9",
+   "Folders/data/2A/balance.datc64.bundle.bin": "4e33968a6f32aba773bed346256a1cc88a7559ee1c5a2a9aa652ecabbacada0f",
+   "Folders/data/38/balance.datc64.bundle.bin": "2e117616681735c48dd680d52f7c35fc063e9eccf213f1d85496e42f71d7cb85",
+   "Folders/data/5D/balance.datc64.bundle.bin": "3a61290cfd8fac5f17068c8453c6cc56f7169bbccf6196d649be52d7172b7129",
+   "Folders/data/61/balance.datc64.bundle.bin": "d23053dfe5ee4f2ed4bc18ef8dd5a21f4c4d4a8c2fc37c2f75acaebd57ca165f",
+   "Folders/data/8D/balance.datc64.bundle.bin": "8c2bfcbdca52021b1cb5f6e3b79ea6e94718d66b85278de22cfeb3fb253b1594",
+   "Folders/data/D0/balance.datc64.bundle.bin": "51eafc53f6928d9db45daef713e5f3dd996fa535b24aa62f10223a009afdfc5a",
+   "Folders/data/F5/statdescriptions.bundle.bin": "b2bc08bfc46a866dbb6047bb689d4cc377b52be9eac465ff12018e4c42d4f1d7",
+   "_.index.bin": "9602bed98e9179312edc077a0920d33fc4bb345caf34ca7cfb77f8a6d275f983"
+  },
+  "files": {
+   "Data/Balance/BuffDefinitions.datc64": "e63965204d4703b3896126517dea6aeba93db582c4f1c3a9e91da7fad046b181",
+   "Data/Balance/GameConstants.datc64": "e739efb87e4da9b6e9819d804ac18e258f6c8ec51b383ffcecfab890a7384577",
+   "Data/Balance/GrantedEffectStatSets.datc64": "eef245d0f393ed4f9c7e1881923f7d670f1f8b477c11a728ca94e0c8c2abca29",
+   "Data/Balance/GrantedEffectStatSetsPerLevel.datc64": "78ed5d623ec682e0c8fe3c604762aa725812ba89a853b18852eaadc030b9a395",
+   "Data/Balance/GrantedEffects.datc64": "52e21159f520c95c43254bb711b2c531daebd048b6b388120517ff6c8640ad3f",
+   "Data/Balance/KeywordPopups.datc64": "37a4916835214a09dbbec4568c62bdbfc367a571ce0520b9461a1e126ea29f2c",
+   "Data/Balance/Stats.datc64": "2b4fa19b6a51eb1f2d4611fb33e295c07810be9a64fe1a1edd211cd0b5705091",
+   "Data/StatDescriptions/stat_descriptions.csd": "343c97b6f3a1deb658b66b627711dd594d9306d70c6947367d40465d927974f4"
+  },
+  "schema_sha256": "b7b9b258b4eab7631890c5d75814ca0b4b25aaea7470f6549ee0fbad80e0006c",
+  "steam_build": "27491293",
+  "tools": {
+   "node-win-x64": "22.16.0",
+   "ooz-wasm": "2.0.0",
+   "pathofexile-dat": "16.1.1",
+   "pathofexile-dat-schema": "8.0.0"
+  }
+ },
+ "stats": {
+  "active_skill_impale_magnitude_+%_final": "",
+  "base_cold_damage_can_impale": "Treat [Cold] [Hit|Damage] as though it was [Physical] for determining [Impale] [BuffMagnitude|Magnitude]",
+  "base_main_hand_impaling_hits_impales_inflicted_+": "",
+  "base_modifiers_to_number_of_projectiles_instead_apply_to_number_of_impales_inflicted": "",
+  "base_off_hand_impaling_hits_impales_inflicted_+": "",
+  "blade_vortex_damage_+%_final_per_additional_impale_extracted": "",
+  "blade_vortex_remove_up_to_X_impale_stacks_from_corpses": "",
+  "bleeding_effect_+%_per_impale_on_enemy": "{0}% increased [BuffMagnitude|Magnitude] of [Bleeding|Bleeding] you inflict per Impale on Enemy",
+  "brequel_reward_spell_impale_effect_crafted_%": "Birthed Items have {0}% chance to be crafted with [GenesisTreeRingSpellImpaleEffectCrafted|''of Lancing'']",
+  "cannot_extract_impale": "",
+  "cannot_impale": "",
+  "chance_to_extract_all_impale_stacks_instead_%": "",
+  "cold_damage_can_impale": "",
+  "combined_main_hand_impale_magnitude_+%": "",
+  "combined_off_hand_impale_magnitude_+%": "",
+  "critical_hits_cannot_extract_impale": "[Critical|Critical Hits] cannot Extract [Impale]",
+  "current_impaled_stacks": "",
+  "curse_magnitude_+%_per_stack_of_impale_on_target_up_to_20%": "{0}% increased Magnitude of [Curse|Curses] you inflict on targets per [Impale] on them up to 20%",
+  "damage_+%_if_extracted_impale_past_8_seconds": "{0}% increased Damage if your [Hit|Hits] have [Impale|Extracted Impale] in the past 8 seconds",
+  "display_main_hand_number_of_impales_to_inflict": "",
+  "display_number_of_impales_to_inflict": "",
+  "display_off_hand_number_of_impales_to_inflict": "",
+  "dummy_description_black_venom_impales": "",
+  "empowered_attacks_inflict_impale_X_times_on_hit": "[Hit|Hits] with [Empowered|Empowered Attacks] [Impale|Impale]",
+  "enemies_from_which_you_extract_impale_life_regeneration_rate_+%_for_8_seconds_per_impale_extracted": "{0}% increased Life Regeneration Rate of targets per [Impale|Impale] you have Extracted from them in the past 8 seconds",
+  "enemies_from_which_you_have_extracted_an_impale_cannot_recover_life": "Targets you have [Impale|Extracted] [Impale] from cannot ever recover life",
+  "extract_up_to_X_additional_impale_stacks_on_hit": "[Impale|Extract] an additional [Impale] on [Hit]",
+  "graven_stakes_explosion_hit_damage_+%_final_per_impale_on_attached_target": "",
+  "has_extracted_impale_past_8_seconds": "",
+  "have_impaled_recently": "",
+  "ice_crystal_explosion_cold_damage_can_impale": "",
+  "ice_crystal_explosion_impales_X_times_on_hit": "",
+  "impale_aoe_electrocutes_as_though_dealt_damage_+%_final": "",
+  "impale_art_variation": "",
+  "impale_explosion_use_alternate_audio": "",
+  "impale_inflicted_by_two_handed_weapons_magnitude_+%": "{0}% increased [BuffMagnitude|Magnitude] of [Impale|Impales] you inflict with Two Handed Weapons",
+  "impale_lasts_X_ms_instead": "",
+  "impale_magnitude_+%": "{0}% increased [Impale] [BuffMagnitude|Magnitude]",
+  "impale_magnitude_+%_for_impales_inflicted_by_two_handed_weapons_on_non_impaled_enemies": "{0}% increased [BuffMagnitude|Magnitude] of [Impale|Impales] you inflict with Two Handed Weapons on Non-Impaled Enemies",
+  "impale_magnitude_+%_for_impales_inflicted_on_non_impaled_enemies": "{0}% increased [BuffMagnitude|Magnitude] of Impales you inflict on Non-Impaled Enemies",
+  "impale_magnitude_+%_per_impale_extracted_last_8_seconds_up_to_40%": "",
+  "impale_magnitude_on_self_+%": "{0}% increased [BuffMagnitude|Magnitude] of [Impales] inflicted on you",
+  "impale_support_physical_damage_+%_final": "",
+  "impale_visuals_are_ice": "",
+  "impaled_debuff_unmodified_phys_damage_to_deal": "",
+  "impales_are_electrified": "[Impale|Impales] you inflict are [ElectrifiedImpale|Electrified]",
+  "impales_are_spectral": "[Impale|Impales] inflicted are [SpectralImpale|Spectral]",
+  "impales_cannot_be_called": "",
+  "impaling_hits_base_impales_inflicted_+": "",
+  "impaling_hits_impales_inflicted_+": "",
+  "inflict_X_impales_on_hit_per_monster_power": "",
+  "inflict_impale_X_times_on_critical_hit": "[Critical|Critical Hits] [Impale]",
+  "inflict_impale_X_times_on_hit": "[Hit|Hits] [Impale]",
+  "inflict_impale_X_times_on_hit_against_frozen_enemies": "[Hit|Hits] [Impale] [Frozen] Enemies",
+  "local_display_socketed_gems_supported_by_level_x_impale": "Socketed Gems are Supported by Level {0} Impale",
+  "local_explode_on_kill_%_maximum_life_as_physical_damage_per_impale": "Enemies killed with this Weapon explode, dealing {0}% of their maximum Life as [Physical|Physical Damage] per [Impale] on them to targets within 2 metres",
+  "local_extract_up_to_X_additional_impale_stacks_on_hit": "[Impale|Extracts] an additional [Impale] on [Hit]",
+  "local_hits_with_this_weapon_inflict_X_impales": "[Hit|Hits] with this [MartialWeapon|Weapon] [Impale]",
+  "local_hits_with_this_weapon_inflict_X_impales_against_frozen_enemies": "[Hit|Hits] with this [MartialWeapon|Weapon] [Impale] [Frozen] Enemies",
+  "local_impales_are_electrified": "[Impale|Impales] inflicted with this [MartialWeapon|Weapon] are [ElectrifiedImpale|Electrified]",
+  "local_impaling_hits_impales_inflicted_+": "[Impale|Impaling] [Hit|Hits] with this [MartialWeapon|Weapon] [Impale] {0:+d} time",
+  "local_slams_inflict_X_impales": "[Impales] {0} time on [Hit] with [Slam|Slam] Skills",
+  "maim_target_for_X_ms_when_impale_extracted": "Maim targets you Extract [Impale|Impale] from for {0} second",
+  "main_hand_explode_on_kill_%_maximum_life_as_physical_damage_per_impale": "",
+  "main_hand_extract_up_to_X_additional_impale_stacks_on_hit": "",
+  "main_hand_hits_with_this_weapon_inflict_X_impales": "",
+  "main_hand_hits_with_this_weapon_inflict_X_impales_against_frozen_enemies": "",
+  "main_hand_impales_are_electrified": "",
+  "main_hand_impaling_hits_impales_inflicted_+": "",
+  "main_hand_slams_inflict_X_impales": "",
+  "map_monsters_avoid_poison_bleed_impale_%": "Monsters have a {0}% chance to avoid Poison, Impale, and Bleeding",
+  "maximum_added_physical_damage_per_impaled_on_enemy": "",
+  "minimum_added_physical_damage_per_impaled_on_enemy": "",
+  "modifiers_to_number_of_projectiles_apply_to_number_of_impales_inflicted": "",
+  "mtx_sanguine_bone_impale": "",
+  "necrosectomy_passive_impale_magnitude_+%_per_necrotic_poison_on_target_cap": "",
+  "necrosectomy_passive_impale_magnitude_+%_per_necrotic_poison_on_target_up_to_cap": "",
+  "number_of_additional_maximum_impale_stacks": "You can apply {0:+d} Maximum [Impale|Impales] on targets",
+  "number_of_impale_masteries": "",
+  "number_of_impales_extracted_in_past_8_seconds": "",
+  "off_hand_explode_on_kill_%_maximum_life_as_physical_damage_per_impale": "",
+  "off_hand_extract_up_to_X_additional_impale_stacks_on_hit": "",
+  "off_hand_hits_with_this_weapon_inflict_X_impales": "",
+  "off_hand_hits_with_this_weapon_inflict_X_impales_against_frozen_enemies": "",
+  "off_hand_impales_are_electrified": "",
+  "off_hand_impaling_hits_impales_inflicted_+": "",
+  "off_hand_slams_inflict_X_impales": "",
+  "pinned_enemies_have_impale_magnitude_on_self_+%": "[Impale|Impales] inflicted on targets [Pinned] by you have {0}% increased [BuffMagnitude|Magnitude]",
+  "poison_effect_+%_per_impale_on_target": "{0}% increased [BuffMagnitude|Magnitude] of [Poison] you inflict per [Impale] on target",
+  "recover_x%_of_damage_you_extract_from_impales_as_life_over_4_seconds": "[Impale|Extracting] [Impale|Impales] causes you to recover {0}% of [Impale|Extracted] damage as life over 4 seconds",
+  "spell_impale_magnitude_+%": "{0}% increased [BuffMagnitude|Magnitude] of [Impale|Impales] inflicted with Spells",
+  "spells_can_extract_impale": "",
+  "surpassing_chance_%_to_extract_up_to_an_additional_impale_stack": "{0}% [Surpassing] chance to extract an additional [Impale]",
+  "track_extracted_impale_past_8_seconds": "",
+  "track_have_impaled_recently": "",
+  "virtual_impale_art_variation": "",
+  "virtual_impale_magnitude_+%": "",
+  "virtual_impale_magnitude_+%_final": "",
+  "virtual_impale_magnitude_on_self_+%": "",
+  "virtual_inflict_impale_X_times_on_critical_hit": "",
+  "virtual_inflict_impale_X_times_on_hit": "",
+  "virtual_inflict_impale_X_times_on_main_hand_hit": "",
+  "virtual_inflict_impale_X_times_on_main_hand_hit_against_frozen_enemies": "",
+  "virtual_inflict_impale_X_times_on_off_hand_hit": "",
+  "virtual_inflict_impale_X_times_on_off_hand_hit_against_frozen_enemies": "",
+  "virtual_skill_can_extract_impale": "",
+  "you_and_nearby_allies_armour_+_if_have_impaled_recently": "If you've Impaled an Enemy Recently, you\\nand nearby Allies have +{0} to [Armour]",
+  "your_impale_explosions_apply_paralysis": ""
+ }
+}
