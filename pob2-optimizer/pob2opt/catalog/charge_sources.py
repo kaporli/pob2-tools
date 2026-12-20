@@ -19,7 +19,7 @@ import re
 from ..chayula.client import read_files
 from ..domain.identity import content_hash
 
-SCHEMA = "catalog.charge_sources/1"
+SCHEMA = "catalog.charge_sources/2"
 CHARACTER = "Metadata/Characters/Character.ot"
 CSD = "Data/StatDescriptions/stat_descriptions.csd"
 RECENTLY_ID = "TutorialPanelGlossaryContent80"
@@ -34,6 +34,16 @@ for _t in TYPES:
     GENERATORS[f"add_{_t}_charge_on_skill_hit_%"] = (_t, "hit", "chance")
     GENERATORS[f"add_{_t}_charge_on_kill"] = (_t, "kill", "always")
 GENERATORS.update({
+    "chance_to_gain_endurance_charge_on_block_%": ("endurance", "block", "chance"),
+    "add_frenzy_charge_when_hit_%": ("frenzy", "hit_taken", "chance"),
+    "gain_power_charge_when_hit_%": ("power", "hit_taken", "chance"),
+    "chance_to_gain_endurance_charge_on_bow_crit_%": ("endurance", "bow_crit", "chance"),
+    "chance_to_gain_endurance_charge_on_armour_break_%": ("endurance", "armour_break", "chance"),
+    "add_frenzy_charge_on_enemy_block": ("frenzy", "enemy_block", "always"),
+    "add_power_charge_when_kill_shocked_enemy": ("power", "kill_shocked", "always"),
+    "add_frenzy_charge_on_consuming_corpse_%_chance": ("frenzy", "corpse", "chance"),
+    # "Consumes Parried on Hit to grant {0} Frenzy Charge" (the Frenzied Riposte support): {0} charges per event.
+    "consume_parry_debuff_on_hit_to_gain_X_frenzy_charges": ("frenzy", "consume_parried", "count"),
     "add_power_charge_on_critical_strike_%": ("power", "crit", "chance"),
     "chance_to_gain_endurance_charge_on_crit_%": ("endurance", "crit", "chance"),
     "chance_to_gain_endurance_charge_on_melee_crit_%": ("endurance", "melee_crit", "chance"),
@@ -45,14 +55,33 @@ GENERATORS.update({
     "power_charge_on_block_%_chance": ("power", "block", "chance"),
     "chance_to_gain_power_charge_on_stun_%": ("power", "stun", "chance"),
 })
-TRIGGERS = ("hit", "crit", "melee_crit", "kill", "hit_taken", "block", "stun")
+TRIGGERS = ("hit", "crit", "melee_crit", "bow_crit", "kill", "hit_taken", "block", "stun", "armour_break", "enemy_block",
+            "kill_shocked", "corpse", "consume_parried")
+# "Gain a Charge every {0} milliseconds": one charge per period, a regular stream (the value is the period in ms).
+PERIODIC = {f"body_armour_implicit_gain_{t}_charge_every_x_ms": t for t in TYPES}
+PERIODIC.update({"ancestral_spirit_gain_endurance_charge_every_x_ms": "endurance",
+                 "supported_offerings_grant_you_a_powercharge_every_x_ms": "power"})
+# Chance not to consume the charges of a type on use (all types: no type prefix), and the flag that none are consumed.
+SKIP = {f"base_{t}_charge_skip_consume_chance_%": t for t in TYPES}
+SKIP.update({f"{t}_charge_skip_consume_chance_%": t for t in TYPES})
+SKIP["charge_skip_consume_chance_%"] = "all"
+CANNOT_CONSUME = ("cannot_consume_power_frenzy_endurance_charges", "virtual_cannot_consume_power_frenzy_endurance_charges")
+# Stats that make hits count as consuming Parried: the Greentusk unique ("All Hits count as Consuming the Parried Debuff while in
+# your Main Hand") and the virtual stat it resolves to. They enable the consume_parried trigger at the hit stream.
+# stat id -> (trigger, main hand only). Greentusk: "while in your Main Hand", so its mod counts on the Weapon 1 slot only.
+ENABLERS = {"local_unique_greentusk": ("consume_parried", True), "virtual_hits_count_as_consuming_parry": ("consume_parried", False)}
 # "{0}% chance when you gain a Charge to gain an additional Charge": the charges per gain event become 1 + chance.
 MORE = {f"chance_to_gain_1_more_{t}_charge_%": t for t in TYPES}
+MORE["chance_to_gain_1_more_charge_%"] = "all"
 # "{0}% increased Charge Duration": the increases of a type and of all types add.
 DURATION = {"power_charge_duration_+%": ("power",), "endurance_charge_duration_+%": ("endurance",),
             "base_frenzy_charge_duration_+%": ("frenzy",), "charge_duration_+%": TYPES, "base_charge_duration_+%": TYPES}
-STATS = tuple(sorted(set(GENERATORS) | set(MORE) | set(DURATION) | set(MAXIMA.values())))
-TABLES = (("Stats", ("Id",)), ("ClientStrings", ("Id", "Text")))
+STATS = tuple(sorted(set(GENERATORS) | set(MORE) | set(DURATION) | set(MAXIMA.values()) | set(PERIODIC) | set(SKIP)
+                     | set(CANNOT_CONSUME) | set(ENABLERS)))
+TABLES = (("Stats", ("Id",)), ("ClientStrings", ("Id", "Text")),
+          ("GrantedEffects", ("Id", "IsSupport", "StatSet")), ("GrantedEffectStatSets", ("ConstantStats", "ConstantStatsValues")),
+          ("Mods", ("Id", *[f"Stat{k}" for k in range(1, 6)], *[f"Stat{k}Value" for k in range(1, 6)])),
+          ("SoulCoreStats", ("SoulCore", "Stats", "StatsValues")), ("SoulCores", ("BaseItemType",)), ("BaseItemTypes", ("Id",)))
 
 
 def maxima(ot_text):
@@ -87,8 +116,42 @@ def recently(strings):
     return WORDS[m.group(1)], text
 
 
-def build(ot_text, csd_text, stat_ids, strings):
-    """The snapshot body from the client texts (pure; `capture` reads them)."""
+def sources(stat_ids, tables):
+    """{"supports", "mods", "soul_cores"}: the stats of this module on supports (constant stats of the stat set), on mods
+    (Mods to Stats, by mod id, values as [min, max]) and on soul cores (SoulCoreStats, by base item id; the bonded stats are
+    not read). Only stats in `STATS` are kept. Empty without tables."""
+    if not tables:
+        return {"supports": {}, "mods": {}, "soul_cores": {}}
+    wanted = {i for i, n in enumerate(stat_ids) if n in set(STATS)}
+    sets = tables["GrantedEffectStatSets"]
+    supports = {}
+    for e in tables["GrantedEffects"]:
+        if not e["IsSupport"] or type(e["StatSet"]) is not int or not 0 <= e["StatSet"] < len(sets):
+            continue
+        row = sets[e["StatSet"]]
+        found = [[stat_ids[s], v] for s, v in zip(row["ConstantStats"], row["ConstantStatsValues"]) if s in wanted]
+        if found:
+            supports[e["Id"]] = found
+    mods = {}
+    for m in tables["Mods"]:
+        found = []
+        for k in range(1, 6):
+            s, v = m[f"Stat{k}"], m[f"Stat{k}Value"]
+            if s in wanted:
+                found.append([stat_ids[s], list(v) if isinstance(v, (list, tuple)) else [v, v]])
+        if found:
+            mods[m["Id"]] = found
+    cores, base = {}, tables["BaseItemTypes"]
+    for r in tables["SoulCoreStats"]:
+        found = [[stat_ids[s], v] for s, v in zip(r["Stats"], r["StatsValues"]) if s in wanted]
+        ref = tables["SoulCores"][r["SoulCore"]]["BaseItemType"]
+        if found:
+            cores.setdefault(base[ref]["Id"], []).extend(found)
+    return {"supports": dict(sorted(supports.items())), "mods": dict(sorted(mods.items())), "soul_cores": dict(sorted(cores.items()))}
+
+
+def build(ot_text, csd_text, stat_ids, strings, tables=None):
+    """The snapshot body from the client texts and tables (pure; `capture` reads them)."""
     known = set(stat_ids)
     missing = [s for s in STATS if s not in known]
     if missing:
@@ -101,6 +164,11 @@ def build(ot_text, csd_text, stat_ids, strings):
             "more": {s: {"charge": t, "wording": wording(csd_text, s)} for s, t in sorted(MORE.items())},
             "duration": {s: {"charges": list(t), "wording": wording(csd_text, s)} for s, t in sorted(DURATION.items())},
             "maximum": {s: {"charge": t, "wording": wording(csd_text, s)} for t, s in MAXIMA.items()},
+            "periodic": {s: {"charge": t, "wording": wording(csd_text, s)} for s, t in sorted(PERIODIC.items())},
+            "skip_consume": {s: {"charge": t, "wording": wording(csd_text, s)} for s, t in sorted(SKIP.items())},
+            "cannot_consume": {s: {"wording": wording(csd_text, s)} for s in CANNOT_CONSUME},
+            "enablers": {s: {"trigger": t, "main_hand_only": mh, "wording": wording(csd_text, s)} for s, (t, mh) in sorted(ENABLERS.items())},
+            **sources(stat_ids, tables),
             "base_duration": None,
             "base_duration_note": "no client source found; declared in the uptime scenario"}
 
@@ -111,7 +179,7 @@ def capture(install, tools):
         if raw["contents"].get(path) is None:
             raise ValueError(f"{path} not found in the client")
     body = build(raw["contents"][CHARACTER], raw["contents"][CSD], [r["Id"] for r in raw["tables"]["Stats"]],
-                 raw["tables"]["ClientStrings"])
+                 raw["tables"]["ClientStrings"], raw["tables"])
     return {**body, "sources": {"steam_build": build_id, "tools": versions, "schema_sha256": digest,
                                 "files": raw["files"], "bundles": raw["bundles"]}}
 

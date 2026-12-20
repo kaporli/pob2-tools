@@ -1,0 +1,136 @@
+{
+ "rows": [
+  {
+   "build": "wrapped-gem20",
+   "charges_per_use": 0.0,
+   "engine_dps": 23.9296218487,
+   "pob_charges": 0,
+   "pob_dps": 23.87,
+   "pob_speed": 0.7,
+   "status": "ok",
+   "uses_per_s": 0.700280112045,
+   "variant": "no_generator"
+  },
+  {
+   "build": "wrapped-gem20",
+   "charges_per_use": 3.0,
+   "engine_dps": 53.9430433014,
+   "pob_charges": 3,
+   "pob_dps": 53.7075,
+   "pob_speed": 0.225,
+   "status": "ok",
+   "uses_per_s": 0.225513923681,
+   "variant": "saturated_base_max"
+  },
+  {
+   "build": "wrapped-gem20",
+   "charges_per_use": 5.0,
+   "engine_dps": 58.3808221974,
+   "pob_charges": 5,
+   "pob_dps": 58.2428,
+   "pob_speed": 0.15527272727272726,
+   "status": "ok",
+   "uses_per_s": 0.155315027801,
+   "variant": "saturated_max_5"
+  },
+  {
+   "build": "wrapped-gem10",
+   "charges_per_use": 0.0,
+   "engine_dps": 12.0014005602,
+   "pob_charges": 0,
+   "pob_dps": 11.935,
+   "pob_speed": 0.7,
+   "status": "ok",
+   "uses_per_s": 0.700280112045,
+   "variant": "no_generator"
+  },
+  {
+   "build": "wrapped-gem10",
+   "charges_per_use": 3.0,
+   "engine_dps": 27.0540033683,
+   "pob_charges": 3,
+   "pob_dps": 26.85375,
+   "pob_speed": 0.225,
+   "status": "ok",
+   "uses_per_s": 0.225513923681,
+   "variant": "saturated_base_max"
+  },
+  {
+   "build": "wrapped-gem10",
+   "charges_per_use": 5.0,
+   "engine_dps": 29.2796784109,
+   "pob_charges": 5,
+   "pob_dps": 29.1214,
+   "pob_speed": 0.15527272727272726,
+   "status": "ok",
+   "uses_per_s": 0.155315027801,
+   "variant": "saturated_max_5"
+  },
+  {
+   "build": "gothic-gem20",
+   "charges_per_use": 0.0,
+   "engine_dps": 50.4532509753,
+   "pob_charges": 0,
+   "pob_dps": 50.31325,
+   "pob_speed": 0.65,
+   "status": "ok",
+   "uses_per_s": 0.650195058518,
+   "variant": "no_generator"
+  },
+  {
+   "build": "gothic-gem20",
+   "charges_per_use": 3.0,
+   "engine_dps": 113.733593389,
+   "pob_charges": 3,
+   "pob_dps": 113.2048125,
+   "pob_speed": 0.2089285714285714,
+   "status": "ok",
+   "uses_per_s": 0.209384837816,
+   "variant": "saturated_base_max"
+  },
+  {
+   "build": "gothic-gem20",
+   "charges_per_use": 5.0,
+   "engine_dps": 123.090213385,
+   "pob_charges": 5,
+   "pob_dps": 122.76433,
+   "pob_speed": 0.1441818181818182,
+   "status": "ok",
+   "uses_per_s": 0.144206670078,
+   "variant": "saturated_max_5"
+  },
+  {
+   "build": "crackling-gem20-lv70",
+   "charges_per_use": 0.0,
+   "engine_dps": 78.8815789474,
+   "pob_charges": 0,
+   "pob_dps": 78.705,
+   "pob_speed": 0.675,
+   "status": "ok",
+   "uses_per_s": 0.674763832659,
+   "variant": "no_generator"
+  },
+  {
+   "build": "crackling-gem20-lv70",
+   "charges_per_use": 3.0,
+   "engine_dps": 177.81779661,
+   "pob_charges": 3,
+   "pob_dps": 177.08625,
+   "pob_speed": 0.21696428571428572,
+   "status": "ok",
+   "uses_per_s": 0.217296827466,
+   "variant": "saturated_base_max"
+  },
+  {
+   "build": "crackling-gem20-lv70",
+   "charges_per_use": 5.0,
+   "engine_dps": 192.446498054,
+   "pob_charges": 5,
+   "pob_dps": 192.0402,
+   "pob_speed": 0.14972727272727274,
+   "status": "ok",
+   "uses_per_s": 0.149655791679,
+   "variant": "saturated_max_5"
+  }
+ ]
+}
