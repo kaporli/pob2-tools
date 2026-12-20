@@ -105,8 +105,9 @@ table.remove(build.skillsTab.socketGroupList)
 return r
 """
 PAIRS = """
-local inv = {}
-for k, v in pairs(SkillType) do inv[v] = k end
+-- numbers, not names: PoB has several names with one number (Damage and Hit, MeleeSingleTarget and Strike, ...)
+local st = {}
+for k, v in pairs(SkillType) do if type(v) == "number" then st[k] = v end end
 local acts, sups = {}, {}
 local item = {}
 for id, s in pairs(data.skills) do
@@ -116,7 +117,7 @@ table.sort(acts); table.sort(sups)
 local names = {}
 for _, aid in ipairs(acts) do
   local o = {}
-  for k, v in pairs(data.skills[aid].skillTypes) do if v == true then o[#o + 1] = inv[k] or tostring(k) end end
+  for k, v in pairs(data.skills[aid].skillTypes) do if v == true then o[#o + 1] = k end end
   table.sort(o)
   names[aid] = o
   local a = data.skills[aid]
@@ -138,7 +139,7 @@ for _, sid in ipairs(sups) do
   end
   rows[sid] = table.concat(row)
 end
-return {acts = acts, sups = sups, rows = rows, types = names, item_skill = item, item_support = fromItem}
+return {acts = acts, sups = sups, rows = rows, types = names, st = st, item_skill = item, item_support = fromItem}
 """
 GROUP = """
 local list = {}
@@ -155,11 +156,9 @@ for _, eff in ipairs(ms.effectList or {}) do applied[#applied + 1] = eff.granted
 local can = {}
 for _, id in ipairs({%s}) do can[id] = calcLib.canGrantedEffectSupportActiveSkill(data.skills[id], ms) and true or false end
 local tnames = {}
-local inv = {}
-for k, v in pairs(SkillType) do inv[v] = k end
-for k, v in pairs(ms.skillTypes) do if v == true then tnames[#tnames + 1] = inv[k] or tostring(k) end end
+for k, v in pairs(ms.skillTypes) do if v == true then tnames[#tnames + 1] = k end end
 local mnames = {}
-for k, v in pairs(ms.minionSkillTypes or {}) do if v == true then mnames[#mnames + 1] = inv[k] or tostring(k) end end
+for k, v in pairs(ms.minionSkillTypes or {}) do if v == true then mnames[#mnames + 1] = k end end
 local r = {minion_types = mnames, id = ms.activeEffect.grantedEffect.id, applied = applied, can = can, types = tnames, radius = build.calcsTab.mainOutput.AreaOfEffectRadius}
 table.remove(build.skillsTab.socketGroupList)
 return r
@@ -232,14 +231,19 @@ ELIG_CAUSES = {
 }
 
 
-def _types_differ(snap, pob_types, aid):
-    return set(pob_types.get(aid, ())) != set(snap["skill_types"]["active"][aid])
+def _nums(got, names):
+    return {got["st"][n] for n in names}
+
+
+def _types_differ(snap, got, aid):
+    """PoB's type numbers for the skill against the client's names mapped through PoB's own name table."""
+    return set(got["types"].get(aid, ())) != _nums(got, snap["skill_types"]["active"][aid])
 
 
 def _elig_cause(snap, got, aid, sid):
     if got["item_support"].get(sid) and got["item_skill"].get(aid):
         return "item_support"
-    if _types_differ(snap, got["types"], aid):
+    if _types_differ(snap, got, aid):
         return "skill_types_differ"
     return None
 
@@ -369,7 +373,7 @@ def check_eligibility(engine, snap, got=None):
                     out["mismatch"].append([aid, sid, want, have, why])
     out["disagree"] = out["pairs"] - out["agree"]
     out["known_causes"] = ELIG_CAUSES
-    differ = [a for a in got["acts"] if a in types["active"] and _types_differ(snap, got["types"], a)]
+    differ = [a for a in got["acts"] if a in types["active"] and _types_differ(snap, got, a)]
     out["actives_compared"] = sum(a in types["active"] for a in got["acts"])
     out["actives_with_different_types"] = len(differ)
     out["pairs_on_equal_types"] = out["pairs"] - len(differ) * len([s for s in got["sups"] if s in types["supports"]])
@@ -391,7 +395,7 @@ def check_groups(engine, snap, pob, pob_types, limit=150):  # pob_types: PAIRS o
             pick = [sups[(n * 7 + k * 31) % len(sups)] for k in range(4)] + [added[(n * 3) % len(added)],
                                                                          added[(n * 5 + 1) % len(added)]]
         pick = list(dict.fromkeys(pick))
-        if _types_differ(snap, pob_types["types"], aid):  # PoB's type list is not the client's: not comparable
+        if _types_differ(snap, pob_types, aid):  # PoB's type list is not the client's: not comparable
             out["skipped_types_differ"] += 1
             continue
         gems = ",".join(lua_str(pob[x]["name"]) for x in [aid] + pick)
@@ -407,14 +411,15 @@ def check_groups(engine, snap, pob, pob_types, limit=150):  # pob_types: PAIRS o
         # (a hidden or special support, cause not in the type data) is listed separately.
         want = sorted(s for s in pick if res["can"][s])
         # the minion skill types PoB read for this skill are the declared `minion_types` input
-        have = sorted(s for s, (ok, _) in elig.verdicts(snap, aid, pick, minion_types=res.get("minion_types") or ()).items() if ok)
+        minion = sorted(n for n in types["types"] if n in pob_types["st"] and pob_types["st"][n] in set(res.get("minion_types") or ()))
+        have = sorted(s for s, (ok, _) in elig.verdicts(snap, aid, pick, minion_types=minion).items() if ok)
         out["minion_types_declared"] += bool(res.get("minion_types"))
         out["accepted_not_applied_by_pob"] += [[aid, s] for s in want if s not in res["applied"]]
         out["groups"] += 1
         out["match"] += want == have
         out["with_added_types"] += any(types["supports"][s]["added"] for s in have)
         if want != have:
-            final = set(types["active"][aid]) | {t for s in have for t in types["supports"][s]["added"]}
+            final = _nums(pob_types, set(types["active"][aid]) | {t for s in have for t in types["supports"][s]["added"]})
             if set(res["types"]) != final:  # PoB's types at calculation time are not the client's plus the added ones
                 out["known_calc_time_types"].append([aid, pick, want, have, sorted(set(res["types"]) ^ final)])
             else:

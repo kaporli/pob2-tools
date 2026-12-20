@@ -1089,16 +1089,16 @@
    "calc_time_types": "PoB adds skill types while calculating (for example Hit) that the client's ActiveSkills row does not list"
   },
   "actives_compared": 1138,
-  "actives_with_different_types": 168,
-  "pairs_on_equal_types": 675120
+  "actives_with_different_types": 5,
+  "pairs_on_equal_types": 788568
  },
  "groups": {
-  "groups": 40,
-  "match": 40,
-  "skipped": 90,
-  "skipped_types_differ": 22,
+  "groups": 54,
+  "match": 54,
+  "skipped": 98,
+  "skipped_types_differ": 0,
   "minion_types_declared": 1,
-  "with_added_types": 11,
+  "with_added_types": 18,
   "known_calc_time_types": [],
   "accepted_not_applied_by_pob": [],
   "mismatch": []
