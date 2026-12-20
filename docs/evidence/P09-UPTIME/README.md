@@ -15,7 +15,7 @@ python scripts/check_condition_uptime_pob.py --install <PoE2 Steam dir> --tools 
 To rerun PoB replace `--pob-results` by `--pob-root <PoB 0.26.0 checkout> --mcp <pob2-mcp checkout> --save-pob <file>` (the `Pob2Engine` class,
 not the MCP server; give absolute paths, the engine changes directory).
 
-## Client facts (`catalog.charge_sources/2`, digest `2a4451c53c2f655625a4d0354d0d3fbda4eb44d9d4b599b16eecbaed600398a0`)
+## Client facts (`catalog.charge_sources/2`, digest `284ae8dc4e6c197bb701c0551b3a7973bb839ad60155024fb3a5a6c59815edb1`)
 
 * Maximum of each charge type: 3 (`Character.ot`).
 * "Recently": ClientStrings `TutorialPanelGlossaryContent80`, "within the last four seconds".
@@ -58,11 +58,11 @@ Community score (no condition declared) 47.25 dps; uptime-weighted 116.73 dps.
 
 ```
 python scripts/check_consuming_uptime_pob.py --install <PoE2 Steam dir> --tools <client tools> <check_client_score hashes> \
-  --charges-hash e0faffe6fe6e30f8fe1110fac2c464bd354f27601da1e3c634ea00fa09f19c9a --uptime-hash 2a4451c53c2f655625a4d0354d0d3fbda4eb44d9d4b599b16eecbaed600398a0 \
+  --charges-hash e0faffe6fe6e30f8fe1110fac2c464bd354f27601da1e3c634ea00fa09f19c9a --uptime-hash 284ae8dc4e6c197bb701c0551b3a7973bb839ad60155024fb3a5a6c59815edb1 \
   --json docs/evidence/P09-UPTIME/flicker-rows.json
 ```
 
-The snapshot is `catalog.charge_sources/2` (31 generator stats, 5 periodic, 7 skip-consume, 5 supports, 117 mods, 9 soul cores), digest `2a4451c53c2f655625a4d0354d0d3fbda4eb44d9d4b599b16eecbaed600398a0` on Python 3.10 and 3.12.
+The snapshot is `catalog.charge_sources/2` (31 generator stats, 5 periodic, 7 skip-consume, 5 supports, 117 mods, 9 soul cores), digest `284ae8dc4e6c197bb701c0551b3a7973bb839ad60155024fb3a5a6c59815edb1` on Python 3.10 and 3.12.
 
 Client facts for Greentusk on Master at Arms: Master at Arms is the Duelist ascendancy start node (no stats). Greentusk is the unique mod
 `GreentuskUnique` (`local_unique_greentusk`, "All Hits count as Consuming the Parried Debuff while in your Main Hand"). The charges come

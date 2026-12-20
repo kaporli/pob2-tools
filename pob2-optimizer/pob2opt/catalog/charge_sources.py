@@ -68,7 +68,8 @@ SKIP["charge_skip_consume_chance_%"] = "all"
 CANNOT_CONSUME = ("cannot_consume_power_frenzy_endurance_charges", "virtual_cannot_consume_power_frenzy_endurance_charges")
 # Stats that make hits count as consuming Parried: the Greentusk unique ("All Hits count as Consuming the Parried Debuff while in
 # your Main Hand") and the virtual stat it resolves to. They enable the consume_parried trigger at the hit stream.
-ENABLERS = {"local_unique_greentusk": "consume_parried", "virtual_hits_count_as_consuming_parry": "consume_parried"}
+# stat id -> (trigger, main hand only). Greentusk: "while in your Main Hand", so its mod counts on the Weapon 1 slot only.
+ENABLERS = {"local_unique_greentusk": ("consume_parried", True), "virtual_hits_count_as_consuming_parry": ("consume_parried", False)}
 # "{0}% chance when you gain a Charge to gain an additional Charge": the charges per gain event become 1 + chance.
 MORE = {f"chance_to_gain_1_more_{t}_charge_%": t for t in TYPES}
 MORE["chance_to_gain_1_more_charge_%"] = "all"
@@ -166,7 +167,7 @@ def build(ot_text, csd_text, stat_ids, strings, tables=None):
             "periodic": {s: {"charge": t, "wording": wording(csd_text, s)} for s, t in sorted(PERIODIC.items())},
             "skip_consume": {s: {"charge": t, "wording": wording(csd_text, s)} for s, t in sorted(SKIP.items())},
             "cannot_consume": {s: {"wording": wording(csd_text, s)} for s in CANNOT_CONSUME},
-            "enablers": {s: {"trigger": t, "wording": wording(csd_text, s)} for s, t in sorted(ENABLERS.items())},
+            "enablers": {s: {"trigger": t, "main_hand_only": mh, "wording": wording(csd_text, s)} for s, (t, mh) in sorted(ENABLERS.items())},
             **sources(stat_ids, tables),
             "base_duration": None,
             "base_duration_note": "no client source found; declared in the uptime scenario"}

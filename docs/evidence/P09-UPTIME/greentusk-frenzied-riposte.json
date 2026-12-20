@@ -24,7 +24,7 @@
    {
     "chance_pct": 100,
     "events_per_s": 0.700280112045,
-    "rate_basis": "hits count as consuming Parried x declared Parried uptime",
+    "rate_basis": "hits count as consuming Parried x Parried uptime 1.0 (assumed default: Engage keeps the target Parried)",
     "source": "support:SupportFrenziedRipostePlayer",
     "stat": "consume_parry_debuff_on_hit_to_gain_X_frenzy_charges",
     "trigger": "consume_parried"

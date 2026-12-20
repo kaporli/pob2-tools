@@ -46,7 +46,8 @@ class Scenario:
     charges: {charge type: count}, a fixed count replacing the generated one. hits_per_use: hits a use lands.
     enemy_hits: use the enemy profile's hit rate as the rate of "hit_taken" events and for the full life uptime.
     stats: raw stats the build has that its nodes, items and supports do not give ((stat id, value, label), ...).
-    parried_uptime: the share of hits that land on a Parried enemy, where a stat makes hits consume Parried (declared).
+    parried_uptime: the share of hits that land on a Parried enemy, where a stat makes hits consume Parried; None assumes 1
+    and the report says so.
     supports: effect ids of supports the build has that the hit model does not read (its damage catalog refuses them): their
     charge stats are read from the client all the same."""
 
@@ -60,7 +61,7 @@ class Scenario:
     hits_per_use: int = 1
     enemy_hits: bool = True
     stats: tuple = ()
-    parried_uptime: float = 1.0
+    parried_uptime: float | None = None
     supports: tuple = ()
 
     def __post_init__(self):
@@ -69,7 +70,7 @@ class Scenario:
                 raise ValueError("stats: (stat id, int value, label)")
         if not all(isinstance(x, str) for x in self.supports):
             raise ValueError("supports: effect ids")
-        if isinstance(self.parried_uptime, bool) or not 0 <= self.parried_uptime <= 1:
+        if self.parried_uptime is not None and (isinstance(self.parried_uptime, bool) or not 0 <= self.parried_uptime <= 1):
             raise ValueError("parried_uptime must be in 0..1")
         if isinstance(self.duration_s, bool) or not isinstance(self.duration_s, (int, float)) or not self.duration_s > 0:
             raise ValueError("duration_s must be a positive number of seconds")
@@ -102,19 +103,31 @@ def poisson_pmf(mean, k):
     return math.exp(-mean + k * math.log(mean) - math.lgamma(k + 1))
 
 
-def distribution(events_per_s, charges_per_event, duration, maximum, expiry):
-    """P(count = k) for k in 0..maximum under the model choice `expiry`."""
+def distribution(events_per_s, more, duration, maximum, expiry):
+    """P(count = k) for k in 0..maximum under the model choice `expiry`.
+
+    more: the chance (0..1) a gain event adds one more charge, applied per event. "independent": the number of events a charge
+    lifetime back is Poisson(events x duration) and each is one charge or two, so the count is compound Poisson (Panjer recursion),
+    capped at the maximum. "shared": the events held are geometric and each adds its extra charge by chance."""
     if maximum <= 0:
         return [1.0]
-    if events_per_s <= 0 or charges_per_event <= 0:
+    if events_per_s <= 0:
         return [1.0] + [0.0] * maximum
+    f2 = min(1.0, max(0.0, more))
     if expiry == "independent":
-        mean = events_per_s * charges_per_event * duration
-        p = [poisson_pmf(mean, k) for k in range(maximum)]
-        return p + [max(0.0, 1.0 - sum(p))]
+        lam = events_per_s * duration
+        g = [math.exp(-lam)]
+        for k in range(1, maximum):
+            g.append(lam / k * ((1 - f2) * g[k - 1] + (2 * f2 * g[k - 2] if k >= 2 else 0.0)))
+        return g + [max(0.0, 1.0 - sum(g))]
     q = -math.expm1(-events_per_s * duration)
-    p = [q ** k * (1 - q) for k in range(maximum)]
-    return p + [q ** maximum]
+    out = [0.0] * (maximum + 1)
+    for j in range(maximum):
+        pj = q ** j * (1 - q)
+        for b, y in enumerate(_binomial(j, f2)):
+            out[min(maximum, j + b)] += pj * y
+    out[maximum] += q ** maximum
+    return out
 
 
 def window_uptime(rate, seconds):
@@ -274,8 +287,9 @@ def trigger_rates(score_rate, hit_pct, crit_pct, melee, scenario, enemy_hit_rate
              "kill": Stream(float(scenario.kill_rate), "declared kill rate", None, None, "poisson") if scenario.kill_rate else NONE,
              "use": Stream(score_rate, "use rate, timed replay", score_rate, 1.0, "trial")}
     if "consume_parried" in enabled:
-        share = scenario.parried_uptime
-        rates["consume_parried"] = Stream(hit.events * share, "hits count as consuming Parried x declared Parried uptime",
+        share = 1.0 if scenario.parried_uptime is None else scenario.parried_uptime
+        label = "assumed default: Engage keeps the target Parried" if scenario.parried_uptime is None else "declared"
+        rates["consume_parried"] = Stream(hit.events * share, f"hits count as consuming Parried x Parried uptime {share} ({label})",
                                           trials, hit_p * share, "trial")
     for name in ("hit_taken", "block", "stun", "armour_break", "enemy_block", "kill_shocked", "corpse", "consume_parried"):
         if name in rates:
@@ -290,6 +304,13 @@ def trigger_rates(score_rate, hit_pct, crit_pct, melee, scenario, enemy_hit_rate
     for name, v in scenario.events.items():
         rates.setdefault(name, Stream(float(v), "declared", None, None, "poisson"))
     return rates
+
+
+def enabled_triggers(stats, snapshot):
+    """The triggers some stat of the build enables. A main hand only stat (Greentusk: "while in your Main Hand") counts on the
+    Weapon 1 slot only."""
+    return {e["trigger"] for src, st, _ in stats for e in [snapshot["enablers"].get(st)]
+            if e and (not e.get("main_hand_only") or src.startswith("item:Weapon 1:"))}
 
 
 def skip_consume(stats, snapshot, charge):
@@ -345,7 +366,7 @@ def charge_state(charge, stats, snapshot, rates, scenario):
         dist[k] = 1.0
         basis = "declared"
     else:
-        dist = distribution(events, per_gain, duration, maximum, scenario.expiry)
+        dist = distribution(events, more / 100, duration, maximum, scenario.expiry)
         basis = "sources" if events > 0 else "no source"
     return ChargeState(charge, maximum, duration, gens, more, events * per_gain, dist, basis,
                        [list(p) for p in maximum_parts],
@@ -496,19 +517,48 @@ def events_pmf(pairs, strikes, cycle_s, cap):
     return out
 
 
+def stationary(rows):
+    """The stationary distribution of a Markov chain given as a list of rows, by solving pi (P - I) = 0, sum pi = 1 exactly (the
+    float rows as fractions, Gaussian elimination), so a nearly absorbing chain is solved, not iterated. Raises ValueError when
+    the distribution is not unique (several closed classes)."""
+    from fractions import Fraction
+    n = len(rows)
+    r = [[Fraction(x) for x in row] for row in rows]
+    a = [[r[i][j] - (1 if i == j else 0) for i in range(n)] + [Fraction(0)] for j in range(n)]
+    a[-1] = [Fraction(1)] * n + [Fraction(1)]  # replace one balance equation by the normalisation
+    for c in range(n):
+        piv = next((q for q in range(c, n) if a[q][c] != 0), None)
+        if piv is None:
+            raise ValueError("the charge chain has no unique stationary distribution")
+        a[c], a[piv] = a[piv], a[c]
+        inv = 1 / a[c][c]
+        a[c] = [x * inv for x in a[c]]
+        for q in range(n):
+            if q != c and a[q][c] != 0:
+                f = a[q][c]
+                a[q] = [x - f * y for x, y in zip(a[q], a[c])]
+    pi = [a[i][n] for i in range(n)]
+    if min(pi) < 0:
+        raise ValueError("the charge chain did not solve (negative probability)")
+    return [float(x) for x in pi]
+
+
 def consume_chain(maximum, keep, duration_s, per_use, more_pct):
     """Stationary distribution of the charges present at the start of a use of a skill that consumes them.
 
-    keep: the chance a charge is not consumed by a use (1: none are). per_use(k): (generator pairs, strikes, seconds per use)
-    when k charges are present. A use consumes every charge not kept, then the generators add charges over the use, each gain
-    event adding one more with chance more_pct. Ageing: a kept charge survives a use of T seconds with chance max(0, 1 - T /
-    duration); a generated one with chance min(1, duration / T). The count is capped at the maximum. The chain is made lazy so it
-    always converges. Returns the distribution over 0..maximum."""
+    keep: the chance a use does not remove the charges (all or nothing: the client text is "Skills have X% chance to not remove
+    Charges but still count as consuming them"; the use still gets their effect). per_use(k): (generator pairs, strikes, seconds
+    per use) when k charges are present. A use that removes them empties the count, then the generators add charges over the
+    use, each gain event adding one more with chance more_pct. Ageing: a kept charge survives a use of T seconds with chance
+    max(0, 1 - T / duration); a generated one with chance min(1, duration / T). The count is capped at the maximum.
+    Solved directly (`stationary`). Returns the distribution over 0..maximum."""
     m = maximum
     rows = []
     for k in range(m + 1):
         pairs, strikes, t = per_use(k)
-        kept = _binomial(k, keep * max(0.0, 1.0 - t / duration_s)) + [0.0] * (m - k)
+        survive = _binomial(k, max(0.0, 1.0 - t / duration_s)) + [0.0] * (m - k)
+        kept = [keep * x for x in survive]
+        kept[0] += 1.0 - keep
         ev = events_pmf(pairs, strikes, t, m)
         gain = [0.0] * (m + 1)
         for e, x in enumerate(ev):  # e events: e charges plus one more for each event with chance more_pct
@@ -520,13 +570,4 @@ def consume_chain(maximum, keep, duration_s, per_use, more_pct):
             for r, y in enumerate(_binomial(g, thin)):
                 aged[r] += x * y
         rows.append(_convolve_capped(kept, aged, m))
-    pi = [1.0 / (m + 1)] * (m + 1)
-    for _ in range(200000):
-        nxt = [0.5 * pi[j] + 0.5 * sum(pi[i] * rows[i][j] for i in range(m + 1)) for j in range(m + 1)]
-        done = max(abs(a - b) for a, b in zip(nxt, pi)) < 1e-15
-        pi = nxt
-        if done:
-            break
-    pi = [x if x > 1e-13 else 0.0 for x in pi]  # the iteration leaves noise on states that cannot occur
-    total = sum(pi)
-    return [x / total for x in pi]
+    return stationary(rows)

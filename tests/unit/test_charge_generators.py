@@ -135,7 +135,7 @@ def test_greentusk_and_frenzied_riposte_generate_a_frenzy_charge_on_every_hit(mo
     f = with_both.charges["frenzy"]
     gen = f["generators"][0]
     assert (gen["trigger"], gen["stat"]) == ("consume_parried", RIPOSTE) and gen["source"] == "support:SupFrenzy"
-    assert gen["rate_basis"].startswith("hits count as consuming Parried")
+    assert gen["rate_basis"].startswith("hits count as consuming Parried") and "1.0 (assumed default" in gen["rate_basis"]
     hits = gen["events_per_s"]  # 2 uses per second at 100 percent to hit in the fixture: one Frenzy Charge per landed hit
     assert hits == pytest.approx(float(with_both.community.rate) * with_both.community.hit_pct / 100)
     assert f["basis"] == "sources" and f["average"] > 2.5  # 3 maximum; with a charge a hit the count sits near the maximum
@@ -228,15 +228,35 @@ def test_flicker_without_a_generator_gets_no_charges(charged):
     assert out.weighted_dps < out.consuming["community_dps"]
 
 
-def test_flicker_cannot_consume_and_skip_chance_keep_more_charges(charged):
+def test_flicker_skip_chance_keeps_charges_per_use_and_cannot_consume_gives_no_effect(charged):
     sc = consuming_scorer(snap())
     gen = ("add_power_charge_on_skill_hit_%", 10, "weak")
     base = sc.score_uptime(flicker(), bare(), up.Scenario(10, stats=(gen,)))
     kept = sc.score_uptime(flicker(), bare(), up.Scenario(10, stats=(gen, ("charge_skip_consume_chance_%", 50, "support"))))
     never = sc.score_uptime(flicker(), bare(), up.Scenario(10, stats=(gen, ("cannot_consume_power_frenzy_endurance_charges", 1, "x"))))
-    a, b, c = (o.consuming["charges_per_use"] for o in (base, kept, never))
-    assert 0 < a < b < c and kept.consuming["keep_charges_pct"] == 50 and never.consuming["cannot_consume"] is True
-    assert base.weighted_dps < kept.weighted_dps < never.weighted_dps
+    a, b = (o.consuming["charges_per_use"] for o in (base, kept))
+    assert 0 < a < b and kept.consuming["keep_charges_pct"] == 50 and base.weighted_dps < kept.weighted_dps
+    assert "all or nothing" in kept.consuming["skip_consume_model"]
+    # Cannot Consume Charges: the skill removes none and gets none of their effect; they still build up (held).
+    assert never.consuming["cannot_consume"] is True and never.consuming["charges_per_use"] == 0
+    assert never.consuming["charges_held"] > b and never.weighted_dps == pytest.approx(float(sc.score(flicker(0), bare()).dps))
+
+
+def test_a_declared_charge_count_is_used_on_every_use_of_a_consuming_skill(charged):
+    sc = consuming_scorer(snap())
+    out = sc.score_uptime(flicker(3), bare(), up.Scenario(10, charges={"power": 2}))
+    assert out.consuming["charges_per_use"] == 2 and out.consuming["count_basis"].startswith("declared")
+    assert out.weighted_dps == pytest.approx(float(sc.score(flicker(2), bare()).dps))
+
+
+def test_a_nearly_absorbing_chain_is_solved_not_iterated():
+    # Two states. From 0 one strike at chance 1e-9 brings a charge; a charge kept (no consume) is lost with chance t / duration =
+    # 2e-9 per use. The ratio of the two rates is the answer, pi = [2/3, 1/3]; an iteration from a uniform start sits at 1/2.
+    hit = up.Stream(1.0, "x", 1.0, 1e-9, "trial")
+    pi = up.consume_chain(1, 1.0, 2.5e8, lambda k: ([(hit, 1.0, 1)] if k == 0 else [], 1, 0.5), 0)
+    assert pi == pytest.approx([2 / 3, 1 / 3], rel=1e-6)
+    with pytest.raises(ValueError, match="unique"):
+        up.stationary([[1.0, 0.0], [0.0, 1.0]])  # two closed classes
 
 
 def test_a_slower_use_gets_fewer_charges_from_time_generators(charged):
@@ -256,3 +276,42 @@ def test_a_support_the_hit_model_does_not_read_is_named_in_the_scenario(monkeypa
                           up.Scenario(10, supports=("SupportFrenziedRipostePlayer",), events={"consume_parried": 0.4}))
     gen = out.charges["frenzy"]["generators"][0]
     assert gen["source"] == "support:SupportFrenziedRipostePlayer" and gen["events_per_s"] == pytest.approx(0.4)
+
+
+def test_parried_uptime_is_labelled_declared_when_given(monkeypatch):
+    r = up.trigger_rates(2.0, 100, 0, False, up.Scenario(10, parried_uptime=0.5), None, enabled=("consume_parried",))
+    assert r["consume_parried"].basis.endswith("Parried uptime 0.5 (declared)") and r["consume_parried"].events == pytest.approx(1.0)
+
+
+def test_greentusk_counts_in_the_main_hand_only_and_declared_supports_are_listed(monkeypatch):
+    real = tcs.gear2
+
+    def gear():
+        g = real()
+        g["mods"].append({"id": "GreentuskUnique", "level": 1, "granted": False, "stats": [[GREENTUSK, [1, 1]]]})
+        return g
+    monkeypatch.setattr(tcs, "gear2", gear)
+    engine, costs = attack_engine(SUPPORTS, "v3")
+    s = snap(supports={"SupportFrenziedRipostePlayer": [[RIPOSTE, 1]]})
+    s["enablers"][GREENTUSK]["main_hand_only"] = True
+    sc = cs.ClientScorer(engine, costs, None, {"damage": "t"}, cs.THRESHOLD, uptime=s)
+    scen = up.Scenario(10, supports=("SupportFrenziedRipostePlayer",))
+    main = sc.score_uptime(build(items=(wear("Weapon 1", "bow1", ("GreentuskUnique", [1])),), supports=(("SupFrenzy", 1),)), bare(), scen)
+    assert main.charges["frenzy"]["basis"] == "sources"
+    assert main.declared_supports[0]["declared"] is True and main.declared_supports[0]["checked"] is False
+    assert main.declared_supports[0]["charge_stats"] == [[RIPOSTE, 1]] and main.as_dict()["declared_supports"][0]["effect"]
+    both = [("item:Weapon 2:GreentuskUnique", GREENTUSK, 1)]
+    assert up.enabled_triggers(both, s) == set()  # in the off-hand it does not make hits consume Parried
+    assert up.enabled_triggers([("item:Weapon 1:GreentuskUnique", GREENTUSK, 1)], s) == {"consume_parried"}
+    assert up.enabled_triggers([("support:x", "virtual_hits_count_as_consuming_parry", 1)], s) == {"consume_parried"}
+
+
+def test_the_uptime_snapshot_is_schema_checked_and_missing_ids_are_reported():
+    engine, costs = attack_engine(SUPPORTS, "v3")
+    with pytest.raises(ValueError, match="charge_sources/2"):
+        cs.ClientScorer(engine, costs, None, {"damage": "t"}, cs.THRESHOLD, uptime={"schema": "x"})
+    engine, costs = attack_engine(SUPPORTS, "v3")
+    sc = cs.ClientScorer(engine, costs, None, {"damage": "t"}, cs.THRESHOLD, uptime=snap())
+    item = {**wear("Weapon 1", "bow1"), "soul_cores": ["nothing"]}
+    out = sc.score_uptime(build(items=(item,)), bare(), up.Scenario(10))
+    assert out.weighted_dps is None and "soul core nothing" in out.reasons[0]

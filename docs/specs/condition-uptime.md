@@ -16,7 +16,7 @@ pinned digests are the same. Parent #80, #89, #23. What remains is at the end.
 | Which stats the build has | the raw stat ids and values of its nodes and worn item mods (`combat.mana_model.raw_stats`), not the lexicon rows |
 
 Snapshot: `catalog/charge_sources.py`, schema `catalog.charge_sources/2`, Steam build 27491293, digest
-`2a4451c53c2f655625a4d0354d0d3fbda4eb44d9d4b599b16eecbaed600398a0` (same on Python 3.10 and 3.12). Pass it as
+`284ae8dc4e6c197bb701c0551b3a7973bb839ad60155024fb3a5a6c59815edb1` (same on Python 3.10 and 3.12). Pass it as
 `from_client(..., hashes={..., "uptime": DIGEST})` or `ClientScorer(..., uptime=snapshot)`. The pins gain an `uptime` entry only then.
 
 Generators read (22 ids in the first version, 31 now with the added triggers below; each is a trigger with a chance or an "always"): on Hit (`add_<type>_charge_on_skill_hit_%`,
@@ -131,23 +131,35 @@ the target Parried). Without the enabler the trigger needs a declared event rate
 `score_uptime` on a build with a `ChargeMethod` (the community method: n charges assumed on every use) models what a use actually gets:
 
 1. The skill is scored with `ChargeMethod(n)` for n = 0..maximum: that gives uses per second, damage of a use and strikes at each count.
-2. The count at the start of a use is a Markov chain over 0..maximum (`combat.uptime.consume_chain`). A use consumes every charge unless it is kept
-   (`keep` = skip-consume chance, 1 with the cannot consume flag). Then the generators add charges over the use: hit and crit triggers one
+2. The count at the start of a use is a Markov chain over 0..maximum (`combat.uptime.consume_chain`), solved exactly (the rows as fractions,
+   Gaussian elimination: a nearly absorbing chain is solved, not iterated; a chain with several closed classes raises). A use removes
+   every charge, except that with the skip chance it keeps them all (all or nothing). Then the generators add charges over the use: hit and crit triggers one
    trial per strike (binomial; the number of strikes is 1 + 2n for Flicker Strike), periodic generators whole periods plus the fraction
    of one, time triggers (kills and declared events) Poisson over the use time. Each gain event adds one more charge with the additional-charge
-   chance. The count is capped at the maximum.
+   chance per event. The count is capped at the maximum. The crit chance, and so the crit generators, is taken at each count
+   (a per charge crit row changes it).
 3. Ageing: a kept charge survives a use of T seconds with chance max(0, 1 - T / duration); a generated one with chance min(1, duration / T).
 4. The weighted dps is total damage over total time in the stationary distribution: sum(pi_k x damage_k) / sum(pi_k x T_k), with the real use time
    T_k of count k. `charges_per_use` is the mean count at the start of a use.
+4a. Skip consume, from the client text of `charge_skip_consume_chance_%`: "Skills have {0}% chance to not remove Charges but still count as
+   consuming them" (the Power form says "Power Charges"). The plural and "still count as consuming" make it per use, all or nothing, and the use still
+   gets the charge effect; the chance is the sum of the type's and the all-type stats, at most 100.
+4b. `cannot_consume_power_frenzy_endurance_charges` ("Cannot Consume Charges"): the skill gets none of the consumption effect, so its dps is the
+   count 0 one, while the charges still build up (`charges_held`; `charges_per_use` is 0). A declared count (`Scenario.charges`) is used as the count of
+   every use.
 5. Result in `UptimeScore.consuming`: charges per use, the distribution, uses per second, damage per use, the community dps (n assumed) and the weighted dps
    side by side, and the table by count (strikes, uses per second, damage, dps). Other conditions keep the build's declared values (no mixture on top).
    The community method is unchanged.
 
 Model choices added (for #135): 10. the chain above (consumption per use, generation over the use, no carry of the partial use); 11. strike-level
-trials for hit and crit triggers, Poisson for the rest, periodic regular; 12. a gain event can add one extra charge (independent per event);
-13. kept charges age by the whole use time, generated ones by none up to the duration; 14. the hit model refuses unlisted supports, so generator
-supports are named in the scenario; 15. Greentusk-type enablers fire at the hit stream times a declared Parried share; 16. streams
-of a trigger are independent of each other; 17. ChargeMethod labels are not interpreted.
+trials for hit and crit triggers, Poisson for the rest, periodic regular; 12. a gain event can add one extra charge, per event (compound Poisson for
+the non-consuming count, per event in the chain); 13. kept charges age by the whole use time, generated ones by none up to the duration; 14. the hit model
+refuses unlisted supports, so generator supports are named in `Scenario.supports`; they are listed in the result as declared and not checked (the build
+lists only the supports the hit model reads, so their sockets and tags are unknown); 15. Greentusk-type enablers fire at the hit stream times the Parried
+share (default 1, reported as "assumed default"; `parried_uptime` declares it) and count on the Weapon 1 slot only ("while in your Main Hand"); 16. streams of
+a trigger are independent of each other; 17. ChargeMethod labels are not interpreted; 18. skip consume is per use, all or nothing (client text); 19.
+cannot consume means no charge effect for the skill, charges still accumulate; 20. a declared charge count overrides the steady state under a consuming
+skill; 21. a mod id or soul core the indexes lack is reported as a reason, never skipped; the `uptime` snapshot is schema checked.
 
 ### Oracle (follow-up)
 
