@@ -1,6 +1,6 @@
 # #259 PR 2: engine without PoB-sourced data: evidence
 
-Base: origin/main after #288 (2b7ba48); the mana PR #284, the geometry PRs #285 and #287 and the recovery PR #288 landed before this one. Every "before" value below is a run of origin/main 8782e4d (after #287); after merging #288 every audit output, smoke digest and oracle result of this tree equals the earlier one, so #288 moved none of them. Steam build 27491293. Python 3.12 (`.venv/pr2-validation/py312-a`) and 3.10 (`py310-a`), repo root,
+Base: origin/main after #290 (4e318ae); the mana PR #284, the geometry PRs #285 and #287, the recovery PR #288 and the switchable nodes PR #290 landed before this one. Every "before" value below is a run of origin/main 8782e4d (after #287); after merging #288 and again after #290 every audit output, smoke digest and oracle result of this tree equals the earlier one, so neither moved any of them. Steam build 27491293. Python 3.12 (`.venv/pr2-validation/py312-a`) and 3.10 (`py310-a`), repo root,
 `PYTHONPATH` set to `pob2-optimizer` and `scripts`. Spec: `docs/specs/pob-free-inventory.md` (section "PR 2 result").
 `$game`, `$tools`, `$H`, `$V2`, `$SP`, `$E` are those of `docs/evidence/P07/coverage-gap-cfbc04d/README.md` (its `$H` now has the new conversions hash).
 
@@ -85,4 +85,4 @@ All five replays exit 0.
 
 ## Tests
 
-`python -m pytest -q tests/unit` on the merged tree (after #288): 3.12 5704 passed, 1 xfailed; 3.10 5704 passed, 1 xfailed.
+`python -m pytest -q tests/unit` on the merged tree (after #290): 3.12 5718 passed, 1 xfailed; 3.10 5718 passed, 1 xfailed.
