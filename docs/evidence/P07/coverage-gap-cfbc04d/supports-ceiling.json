@@ -2,20 +2,20 @@
  "steam_build": "27491293",
  "client_stats_sha256": "0d1b66c89225b62f58f91bb30a200bf3145125942ff4613b7f8323b239f0ab9c",
  "supports": 785,
- "modeled_now": 22,
- "stat_reachable": 245,
- "stat_reachable_without_structural_blocker": 155,
+ "modeled_now": 24,
+ "stat_reachable": 264,
+ "stat_reachable_without_structural_blocker": 157,
  "reachable_by_mechanic_supports": {
   "totem": 22,
-  "trigger": 140,
+  "trigger": 138,
   "duration only": 87,
-  "chain, fork or pierce": 35,
+  "chain, fork or pierce": 34,
   "mine or trap": 11
  },
  "structural_blockers_of_reachable": {
-  "added skill": 34,
+  "added skill": 37,
   "weapon restriction": 1,
-  "cost or reservation multiplier": 74
+  "cost or reservation multiplier": 88
  },
  "unmapped_stats_top": [
   [
@@ -79,10 +79,6 @@
    3
   ],
   [
-   "support_scattershot_skill_speed_+%_final",
-   3
-  ],
-  [
    "base_projectile_speed_+%",
    3
   ],
@@ -117,10 +113,14 @@
   [
    "support_pin_spell_pinned_art_variation",
    3
+  ],
+  [
+   "support_increased_armour_break_armour_break_amount_+%_final",
+   3
   ]
  ],
- "unmapped_stats": 656,
- "supports_with_unmapped_stat": 531,
+ "unmapped_stats": 600,
+ "supports_with_unmapped_stat": 512,
  "supports_detail": {
   "SupportAncestralWarriorTotemPlayer": {
    "modeled": false,
@@ -628,7 +628,6 @@
    ],
    "structural": [],
    "unmapped": [
-    "support_scattershot_skill_speed_+%_final",
     "terrain_arrow_attachment_chance_reduction_+%"
    ]
   },
@@ -640,7 +639,6 @@
    ],
    "structural": [],
    "unmapped": [
-    "support_scattershot_skill_speed_+%_final",
     "terrain_arrow_attachment_chance_reduction_+%"
    ]
   },
@@ -708,14 +706,12 @@
   },
   "SupportHeightenedAccuracyPlayer": {
    "modeled": false,
-   "stat_reachable": false,
+   "stat_reachable": true,
    "mechanics": [],
    "structural": [
     "cost or reservation multiplier"
    ],
-   "unmapped": [
-    "support_additional_accurary_rating_+%_final"
-   ]
+   "unmapped": []
   },
   "SupportHeightenedAccuracyPlayerTwo": {
    "modeled": false,
@@ -725,8 +721,7 @@
     "cost or reservation multiplier"
    ],
    "unmapped": [
-    "cannot_miss_against_full_life_enemies",
-    "support_additional_accurary_rating_+%_final"
+    "cannot_miss_against_full_life_enemies"
    ]
   },
   "SupportMagnifiedAreaPlayer": {
@@ -1030,7 +1025,6 @@
    ],
    "unmapped": [
     "echoed_spell_area_of_effect_+%",
-    "support_multicast_cast_speed_+%_final",
     "support_spell_echo_number_of_echo_cascades"
    ]
   },
@@ -1112,13 +1106,11 @@
    ]
   },
   "SupportBloodlustPlayer": {
-   "modeled": false,
-   "stat_reachable": false,
+   "modeled": true,
+   "stat_reachable": true,
    "mechanics": [],
    "structural": [],
-   "unmapped": [
-    "support_bloodlust_melee_physical_damage_+%_final_vs_bleeding_enemies"
-   ]
+   "unmapped": []
   },
   "SupportIceBitePlayer": {
    "modeled": false,
@@ -1223,8 +1215,7 @@
    "mechanics": [],
    "structural": [],
    "unmapped": [
-    "apply_X_incision_on_hit",
-    "support_bloodlust_melee_physical_damage_+%_final_vs_bleeding_enemies"
+    "apply_X_incision_on_hit"
    ]
   },
   "SupportPoisonPlayer": {
@@ -1312,8 +1303,7 @@
    ],
    "unmapped": [
     "base_deal_no_chaos_damage",
-    "deal_no_elemental_damage",
-    "support_brutality_physical_damage_+%_final"
+    "deal_no_elemental_damage"
    ]
   },
   "RuthlessSupportPlayer": {
@@ -1435,8 +1425,7 @@
    "mechanics": [],
    "structural": [],
    "unmapped": [
-    "gain_x_rage_on_melee_hit",
-    "support_rage_attack_damage_+%_final"
+    "gain_x_rage_on_melee_hit"
    ]
   },
   "SupportRagePlayerThree": {
@@ -1445,8 +1434,7 @@
    "mechanics": [],
    "structural": [],
    "unmapped": [
-    "gain_x_rage_on_melee_hit",
-    "support_rage_attack_damage_+%_final"
+    "gain_x_rage_on_melee_hit"
    ]
   },
   "SupportFeedingFrenzyPlayer": {
@@ -2602,7 +2590,6 @@
     "added skill type HasUsageCondition"
    ],
    "unmapped": [
-    "support_combo_finisher_damage_+%_final",
     "support_combo_finisher_required_number_of_combo_stacks"
    ]
   },
@@ -2615,7 +2602,6 @@
     "added skill type HasUsageCondition"
    ],
    "unmapped": [
-    "support_combo_finisher_damage_+%_final",
     "support_combo_finisher_required_number_of_combo_stacks"
    ]
   },
@@ -2640,18 +2626,22 @@
    ]
   },
   "SupportPrecisionPlayer": {
-   "modeled": true,
-   "stat_reachable": true,
+   "modeled": false,
+   "stat_reachable": false,
    "mechanics": [],
    "structural": [],
-   "unmapped": []
+   "unmapped": [
+    "support_precision_accuracy_rating_+%"
+   ]
   },
   "SupportPrecisionPlayerTwo": {
-   "modeled": true,
-   "stat_reachable": true,
+   "modeled": false,
+   "stat_reachable": false,
    "mechanics": [],
    "structural": [],
-   "unmapped": []
+   "unmapped": [
+    "support_precision_accuracy_rating_+%"
+   ]
   },
   "SupportClarityPlayer": {
    "modeled": false,
@@ -2766,7 +2756,6 @@
    "mechanics": [],
    "structural": [],
    "unmapped": [
-    "support_spell_cascade_area_of_effect_+%_final",
     "support_spell_cascade_area_of_effect_+%_for_cascade",
     "support_spell_cascade_number_of_cascades_per_side"
    ]
@@ -2905,14 +2894,12 @@
   },
   "SupportElementalArmamentPlayerThree": {
    "modeled": false,
-   "stat_reachable": false,
+   "stat_reachable": true,
    "mechanics": [],
    "structural": [
     "cost or reservation multiplier"
    ],
-   "unmapped": [
-    "support_elemental_armament_attack_damage_+%_final_per_elemental_ailment_on_target"
-   ]
+   "unmapped": []
   },
   "SupportCooldownRecoveryPlayer": {
    "modeled": false,
@@ -3087,22 +3074,18 @@
    ]
   },
   "SupportFreshClipPlayer": {
-   "modeled": false,
-   "stat_reachable": false,
+   "modeled": true,
+   "stat_reachable": true,
    "mechanics": [],
    "structural": [],
-   "unmapped": [
-    "support_damage_+%_final_per_crossbow_bolt_reloaded_in_past_8_seconds"
-   ]
+   "unmapped": []
   },
   "SupportFreshClipPlayerTwo": {
-   "modeled": false,
-   "stat_reachable": false,
+   "modeled": true,
+   "stat_reachable": true,
    "mechanics": [],
    "structural": [],
-   "unmapped": [
-    "support_damage_+%_final_per_crossbow_bolt_reloaded_in_past_4_seconds"
-   ]
+   "unmapped": []
   },
   "SupportSacrificialLambPlayer": {
    "modeled": false,
@@ -3176,8 +3159,7 @@
    "mechanics": [],
    "structural": [],
    "unmapped": [
-    "base_number_of_additional_fissures",
-    "support_additional_fissures_skill_speed_+%_final"
+    "base_number_of_additional_fissures"
    ]
   },
   "SupportUpheavalPlayerTwo": {
@@ -3186,8 +3168,7 @@
    "mechanics": [],
    "structural": [],
    "unmapped": [
-    "base_number_of_additional_fissures",
-    "support_additional_fissures_skill_speed_+%_final"
+    "base_number_of_additional_fissures"
    ]
   },
   "SupportKaomsMadnessPlayer": {
@@ -3196,9 +3177,7 @@
    "mechanics": [],
    "structural": [],
    "unmapped": [
-    "base_number_of_additional_fissures",
-    "support_additional_fissures_skill_speed_+%_final",
-    "support_upheaval_area_of_effect_+%_final"
+    "base_number_of_additional_fissures"
    ]
   },
   "SupportAftershockChancePlayer": {
@@ -3239,8 +3218,7 @@
    "unmapped": [
     "aftershock_area_of_effect_+%_final_from_support_dual_cascade_aftershocks",
     "aftershock_damage_+%_final_from_support_dual_cascade_aftershocks",
-    "number_of_dual_cascade_aftershocks",
-    "support_dual_cascade_aftershocks_attack_speed_+%_final"
+    "number_of_dual_cascade_aftershocks"
    ]
   },
   "SupportLastingGroundPlayer": {
@@ -3442,14 +3420,12 @@
   },
   "SupportTempestuousTempoPlayer": {
    "modeled": false,
-   "stat_reachable": false,
+   "stat_reachable": true,
    "mechanics": [],
    "structural": [
     "cost or reservation multiplier"
    ],
-   "unmapped": [
-    "support_elemental_damage_+%_final_per_different_elemental_skill_used_in_the_past_8_seconds"
-   ]
+   "unmapped": []
   },
   "SupportExtractionPlayer": {
    "modeled": false,
@@ -3495,8 +3471,7 @@
     "added skill type HasUsageCondition"
    ],
    "unmapped": [
-    "skill_maximum_number_of_combo_stacks",
-    "support_culmination_damage_+%_final_per_combo_stack"
+    "skill_maximum_number_of_combo_stacks"
    ]
   },
   "SupportCulminationPlayerTwo": {
@@ -3508,8 +3483,7 @@
     "added skill type HasUsageCondition"
    ],
    "unmapped": [
-    "skill_maximum_number_of_combo_stacks",
-    "support_culmination_damage_+%_final_per_combo_stack"
+    "skill_maximum_number_of_combo_stacks"
    ]
   },
   "SupportPotentialPlayer": {
@@ -3701,14 +3675,12 @@
   },
   "SupportZenithPlayer": {
    "modeled": false,
-   "stat_reachable": false,
+   "stat_reachable": true,
    "mechanics": [],
    "structural": [
     "cost or reservation multiplier"
    ],
-   "unmapped": [
-    "support_spell_damage_+%_final_while_above_90%_maximum_mana"
-   ]
+   "unmapped": []
   },
   "SupportZenithPlayerTwo": {
    "modeled": false,
@@ -3716,8 +3688,7 @@
    "mechanics": [],
    "structural": [],
    "unmapped": [
-    "base_mana_cost_efficiency_+%",
-    "support_spell_damage_+%_final_while_above_90%_maximum_mana"
+    "base_mana_cost_efficiency_+%"
    ]
   },
   "SupportBiddingPlayer": {
@@ -3829,8 +3800,7 @@
    "unmapped": [
     "support_slam_chance_for_one_additional_aftershock_%",
     "support_slam_chance_for_three_additional_aftershocks_%",
-    "support_slam_chance_for_two_additional_aftershocks_%",
-    "support_unstable_earth_damage_+%_final"
+    "support_slam_chance_for_two_additional_aftershocks_%"
    ]
   },
   "SupportSalvoPlayer": {
@@ -3855,7 +3825,6 @@
    "mechanics": [],
    "structural": [],
    "unmapped": [
-    "support_measured_speed_attack_speed_+%_final_per_stack",
     "support_measured_speed_disabled_ms",
     "support_measured_speed_maximum_stacks"
    ]
@@ -3897,8 +3866,7 @@
    ],
    "unmapped": [
     "called_shot_angle_allowance_degs",
-    "support_called_shots_enable_directional_buff",
-    "support_called_shots_projectile_damage_+%_final_when_matching_direction"
+    "support_called_shots_enable_directional_buff"
    ]
   },
   "SupportAlignmentPlayerTwo": {
@@ -3912,8 +3880,7 @@
    ],
    "unmapped": [
     "called_shot_angle_allowance_degs",
-    "support_called_shots_enable_directional_buff",
-    "support_called_shots_projectile_damage_+%_final_when_matching_direction"
+    "support_called_shots_enable_directional_buff"
    ]
   },
   "SupportAlignmentPlayerThree": {
@@ -3972,8 +3939,7 @@
    "structural": [],
    "unmapped": [
     "skill_consume_corpse_within_X_units_on_use",
-    "skill_consume_up_to_X_corpses_on_use",
-    "support_chaos_damage_+%_final_if_corpse_consumed_on_use"
+    "skill_consume_up_to_X_corpses_on_use"
    ]
   },
   "SupportProfanityPlayerTwo": {
@@ -3983,8 +3949,7 @@
    "structural": [],
    "unmapped": [
     "skill_consume_corpse_within_X_units_on_use",
-    "skill_consume_up_to_X_corpses_on_use",
-    "support_chaos_damage_+%_final_per_corpse_consumed_on_use"
+    "skill_consume_up_to_X_corpses_on_use"
    ]
   },
   "SupportBurgeonPlayer": {
@@ -4128,7 +4093,6 @@
    "mechanics": [],
    "structural": [],
    "unmapped": [
-    "support_crazed_minions_minion_damage_+%_final_if_revived_recently",
     "support_crazed_minions_revived_recently_visual"
    ]
   },
@@ -4156,8 +4120,6 @@
    ],
    "unmapped": [
     "skill_has_spectral_arrows",
-    "support_spectral_arrows_damage_+%_final_with_non_spectral_projectiles",
-    "support_spectral_arrows_damage_+%_final_with_spectral_projectiles",
     "support_spectral_arrows_maximum_spectral_arrows"
    ]
   },
@@ -4403,14 +4365,12 @@
   },
   "SupportExcoriatePlayer": {
    "modeled": false,
-   "stat_reachable": false,
+   "stat_reachable": true,
    "mechanics": [],
    "structural": [
     "cost or reservation multiplier"
    ],
-   "unmapped": [
-    "support_elemental_assault_melee_damage_+%_final_per_elemental_ailment_on_target"
-   ]
+   "unmapped": []
   },
   "SupportUnbendingPlayer": {
    "modeled": false,
@@ -4425,69 +4385,57 @@
   },
   "SupportRetreatPlayer": {
    "modeled": false,
-   "stat_reachable": false,
+   "stat_reachable": true,
    "mechanics": [],
    "structural": [
     "cost or reservation multiplier"
    ],
-   "unmapped": [
-    "support_retreating_assault_projectile_damage_+%_final_if_melee_hit_in_past_8_seconds"
-   ]
+   "unmapped": []
   },
   "SupportRetreatPlayerTwo": {
    "modeled": false,
-   "stat_reachable": false,
+   "stat_reachable": true,
    "mechanics": [],
    "structural": [
     "cost or reservation multiplier"
    ],
-   "unmapped": [
-    "support_retreating_assault_projectile_damage_+%_final_if_melee_hit_in_past_8_seconds"
-   ]
+   "unmapped": []
   },
   "SupportRetreatPlayerThree": {
    "modeled": false,
-   "stat_reachable": false,
+   "stat_reachable": true,
    "mechanics": [],
    "structural": [
     "cost or reservation multiplier"
    ],
-   "unmapped": [
-    "support_retreating_assault_projectile_damage_+%_final_if_melee_hit_in_past_4_seconds"
-   ]
+   "unmapped": []
   },
   "SupportPursuitPlayer": {
    "modeled": false,
-   "stat_reachable": false,
+   "stat_reachable": true,
    "mechanics": [],
    "structural": [
     "cost or reservation multiplier"
    ],
-   "unmapped": [
-    "support_advancing_assault_melee_damage_+%_final_if_projectile_attack_damage_hit_in_past_8_seconds"
-   ]
+   "unmapped": []
   },
   "SupportPursuitPlayerTwo": {
    "modeled": false,
-   "stat_reachable": false,
+   "stat_reachable": true,
    "mechanics": [],
    "structural": [
     "cost or reservation multiplier"
    ],
-   "unmapped": [
-    "support_advancing_assault_melee_damage_+%_final_if_projectile_attack_damage_hit_in_past_8_seconds"
-   ]
+   "unmapped": []
   },
   "SupportPursuitPlayerThree": {
    "modeled": false,
-   "stat_reachable": false,
+   "stat_reachable": true,
    "mechanics": [],
    "structural": [
     "cost or reservation multiplier"
    ],
-   "unmapped": [
-    "support_advancing_assault_melee_damage_+%_final_if_projectile_attack_damage_hit_in_past_4_seconds"
-   ]
+   "unmapped": []
   },
   "SupportOverreachPlayer": {
    "modeled": false,
@@ -4523,16 +4471,14 @@
   },
   "SupportHitAndRunPlayer": {
    "modeled": false,
-   "stat_reachable": false,
+   "stat_reachable": true,
    "mechanics": [
     "trigger"
    ],
    "structural": [
     "added skill type HasUsageCondition"
    ],
-   "unmapped": [
-    "support_mobile_assault_skill_speed_+%_final"
-   ]
+   "unmapped": []
   },
   "SupportCracklingBarrierPlayer": {
    "modeled": false,
@@ -4677,8 +4623,7 @@
    "mechanics": [],
    "structural": [],
    "unmapped": [
-    "strikes_are_ancestrally_boosted",
-    "support_ancestral_call_damage_+%_final"
+    "strikes_are_ancestrally_boosted"
    ]
   },
   "SupportQuillburstPlayer": {
@@ -5244,7 +5189,6 @@
    "mechanics": [],
    "structural": [],
    "unmapped": [
-    "support_discount_accuracy_rating_+%_final_if_empowered",
     "support_discount_skill_cost_+%_final_if_empowered"
    ]
   },
@@ -5299,16 +5243,14 @@
   },
   "SupportShortFusePlayerTwo": {
    "modeled": false,
-   "stat_reachable": false,
+   "stat_reachable": true,
    "mechanics": [
     "mine or trap"
    ],
    "structural": [
     "cost or reservation multiplier"
    ],
-   "unmapped": [
-    "support_short_fuse_damage_+%_final"
-   ]
+   "unmapped": []
   },
   "SupportUnderminePlayer": {
    "modeled": false,
@@ -5440,8 +5382,7 @@
     "added skill type CannotConsumeCharges"
    ],
    "unmapped": [
-    "cannot_consume_power_frenzy_endurance_charges",
-    "support_charge_inhibitor_damage_+%_final_if_you_have_charge"
+    "cannot_consume_power_frenzy_endurance_charges"
    ]
   },
   "SupportInfusionInhibitionPlayer": {
@@ -5450,8 +5391,7 @@
    "mechanics": [],
    "structural": [],
    "unmapped": [
-    "cannot_consume_infusions",
-    "support_infusion_inhibitor_damage_+%_final_if_you_have_infusion"
+    "cannot_consume_infusions"
    ]
   },
   "SupportFireInhibitionPlayer": {
@@ -5460,8 +5400,7 @@
    "mechanics": [],
    "structural": [],
    "unmapped": [
-    "cannot_consume_fire_infusions",
-    "support_fire_inhibitor_cold_and_lightning_damage_+%_final_if_you_have_a_fire_infusion"
+    "cannot_consume_fire_infusions"
    ]
   },
   "SupportColdInhibitionPlayer": {
@@ -5470,8 +5409,7 @@
    "mechanics": [],
    "structural": [],
    "unmapped": [
-    "cannot_consume_cold_infusions",
-    "support_cold_inhibitor_fire_and_lightning_damage_+%_final_if_you_have_a_cold_infusion"
+    "cannot_consume_cold_infusions"
    ]
   },
   "SupportLightningInhibitionPlayer": {
@@ -5643,7 +5581,6 @@
     "cost or reservation multiplier"
    ],
    "unmapped": [
-    "support_auto_shotgun_attack_speed_+%_final",
     "support_auto_shotgun_reload_speed_+%_final",
     "support_double_barrel_number_of_crossbow_bolts_+"
    ]
@@ -5841,14 +5778,11 @@
    ]
   },
   "SupportRigwaldsFerocityPlayer": {
-   "modeled": false,
-   "stat_reachable": false,
+   "modeled": true,
+   "stat_reachable": true,
    "mechanics": [],
    "structural": [],
-   "unmapped": [
-    "support_rigwald_damage_+%_final_in_weapon_set_one",
-    "support_rigwald_damage_+%_final_in_weapon_set_two"
-   ]
+   "unmapped": []
   },
   "SupportUhtredExodusPlayer": {
    "modeled": false,
@@ -5993,9 +5927,7 @@
   "SupportVarashtasBlessingPlayer": {
    "modeled": false,
    "stat_reachable": true,
-   "mechanics": [
-    "trigger"
-   ],
+   "mechanics": [],
    "structural": [
     "cost or reservation multiplier"
    ],
@@ -6083,7 +6015,6 @@
    "unmapped": [
     "self_targeted_storm_skills_target_a_location_instead",
     "storm_skills_spawn_at_initiator_location",
-    "support_approaching_storms_area_of_effect_+%_final",
     "support_approaching_storms_movement_speed_+%_final",
     "support_storm_base_movement_speed",
     "support_storm_skill_limit_+"
@@ -6250,8 +6181,6 @@
    ],
    "unmapped": [
     "base_warcry_echo_X_times",
-    "support_echoing_cry_area_of_effect_+%_final",
-    "support_echoing_cry_damage_+%_final",
     "support_echoing_cry_warcry_monster_power_+%_final",
     "warcry_echo_area_of_effect_+%_final_per_repeat"
    ]
@@ -6693,8 +6622,6 @@
    ],
    "unmapped": [
     "skill_has_spectral_arrows",
-    "support_spectral_arrows_damage_+%_final_with_non_spectral_projectiles",
-    "support_spectral_arrows_damage_+%_final_with_spectral_projectiles",
     "support_spectral_arrows_maximum_spectral_arrows"
    ]
   },
@@ -6710,8 +6637,6 @@
    ],
    "unmapped": [
     "skill_has_spectral_arrows",
-    "support_spectral_arrows_damage_+%_final_with_non_spectral_projectiles",
-    "support_spectral_arrows_damage_+%_final_with_spectral_projectiles",
     "support_spectral_arrows_maximum_spectral_arrows"
    ]
   },
@@ -6732,7 +6657,6 @@
    "mechanics": [],
    "structural": [],
    "unmapped": [
-    "support_decay_damage_+%_final",
     "support_decay_decay_inflicted_+%_final"
    ]
   },
@@ -6747,7 +6671,6 @@
    ],
    "unmapped": [
     "support_multiple_arrows_projectile_speed_+%_final",
-    "support_scattershot_skill_speed_+%_final",
     "terrain_arrow_attachment_chance_reduction_+%"
    ]
   },
@@ -6782,14 +6705,12 @@
   },
   "SupportWideStancePlayer": {
    "modeled": false,
-   "stat_reachable": false,
+   "stat_reachable": true,
    "mechanics": [],
    "structural": [
     "cost or reservation multiplier"
    ],
-   "unmapped": [
-    "support_next_skill_used_from_readied_gains_area_of_effect_+%"
-   ]
+   "unmapped": []
   },
   "SupportAdditionalMaximumStagePlayer": {
    "modeled": false,
@@ -7292,16 +7213,14 @@
   },
   "SupportMultiTrapPlayer": {
    "modeled": false,
-   "stat_reachable": false,
+   "stat_reachable": true,
    "mechanics": [
     "mine or trap"
    ],
    "structural": [
     "cost or reservation multiplier"
    ],
-   "unmapped": [
-    "support_clustertrap_damage_+%_final"
-   ]
+   "unmapped": []
   },
   "SupportSevirasHungerPlayer": {
    "modeled": false,
@@ -7330,10 +7249,7 @@
   "SupportChainReactionPlayer": {
    "modeled": false,
    "stat_reachable": true,
-   "mechanics": [
-    "chain, fork or pierce",
-    "trigger"
-   ],
+   "mechanics": [],
    "structural": [
     "cost or reservation multiplier"
    ],
@@ -7547,7 +7463,6 @@
     "cost or reservation multiplier"
    ],
    "unmapped": [
-    "support_overpower_damage_+%_final",
     "support_overpower_hit_damage_stun_multiplier_+%_final"
    ]
   },
@@ -7557,7 +7472,6 @@
    "mechanics": [],
    "structural": [],
    "unmapped": [
-    "support_mobility_damage_+%_final",
     "support_mobility_movement_speed_penalty_+%_final_while_performing_action"
    ]
   },
@@ -7757,16 +7671,14 @@
   },
   "SupportCorruptingCryPlayer": {
    "modeled": false,
-   "stat_reachable": false,
+   "stat_reachable": true,
    "mechanics": [
     "trigger"
    ],
    "structural": [
     "added skill type DamageOverTime"
    ],
-   "unmapped": [
-    "support_corrupting_cry_area_of_effect_+%_final"
-   ]
+   "unmapped": []
   },
   "SupportCorruptingCryPlayerTwo": {
    "modeled": false,
@@ -7999,9 +7911,7 @@
    ],
    "unmapped": [
     "active_skill_generates_%_of_life_spent_as_glory",
-    "active_skill_requires_X_glory",
-    "support_zerphis_legacy_area_of_effect_+%",
-    "support_zerphis_legacy_damage_+%_final"
+    "active_skill_requires_X_glory"
    ]
   },
   "SupportMeginordsPridePlayer": {
@@ -8014,8 +7924,7 @@
    "unmapped": [
     "active_skill_generates_mp_%_glory_per_attack_hit",
     "active_skill_requires_X_glory",
-    "support_hits_inflict_sundered_armour_on_hit",
-    "support_meginord_damage_+%_final"
+    "support_hits_inflict_sundered_armour_on_hit"
    ]
   },
   "SupportHelbrymsHidePlayer": {
@@ -8094,8 +8003,7 @@
     "added skill type Buff"
    ],
    "unmapped": [
-    "base_mana_cost_efficiency_+%_if_used_mana_flask_in_past_8_seconds",
-    "support_uhtreds_chalice_damage_+%_final_if_used_life_flask_in_past_8_seconds"
+    "base_mana_cost_efficiency_+%_if_used_mana_flask_in_past_8_seconds"
    ]
   },
   "SupportWendigosAuthorityPlayer": {
@@ -8205,8 +8113,7 @@
    ],
    "unmapped": [
     "added_cooldown_count_if_not_instant",
-    "base_cooldown_speed_+%_final",
-    "support_uhtred_damage_+%_final_per_different_cooldown_skill_in_last_8_seconds"
+    "base_cooldown_speed_+%_final"
    ]
   },
   "SupportMedvedsFelling": {
@@ -8225,8 +8132,7 @@
    "mechanics": [],
    "structural": [],
    "unmapped": [
-    "base_skill_area_of_effect_+%",
-    "support_voranas_siege_hit_damage_+%_final_vs_isolated_enemies"
+    "base_skill_area_of_effect_+%"
    ]
   },
   "SupportVoranasTouch": {
@@ -8278,16 +8184,14 @@
   },
   "SupportMorrigansInsight": {
    "modeled": false,
-   "stat_reachable": false,
+   "stat_reachable": true,
    "mechanics": [
     "trigger"
    ],
    "structural": [
     "added skill type SkillConsumesFreeze"
    ],
-   "unmapped": [
-    "support_morrigans_refuge_damage_+%_final_vs_frozen_enemies"
-   ]
+   "unmapped": []
   },
   "SupportMhachasGuidance": {
    "modeled": false,

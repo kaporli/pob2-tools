@@ -1,5 +1,7 @@
 # Mana pool, Mind Over Matter and mana sustain (#280): evidence
 
+> Digest note (#292): the damage snapshot hash is now `890901cb...` (was `6a14155b...`; the support catalog is v3, read from the client stat text). The commands below use it; the results are unchanged (the rule label of scored builds reads typed-hit/8 where it read typed-hit/6). See `docs/evidence/P07/supports-client-434e656/README.md`.
+
 Steam build 27491293, PoB 0.26.0 at 2e216b1 as the oracle (dev only, never read by the engine). Specs: `docs/specs/keystones.md` (Mind Over Matter), `docs/specs/client-score.md`
 (the `mana` option), `docs/specs/client-constants.md` (regeneration rate). Code: `pob2opt/combat/mana_model.py`, `combat/incoming.py` (`Defences.mana`, `mana_share`),
 `catalog/keystones.py`, `catalog/client_constants.py`, `evaluation/client_score.py`. Commands run from the repository root:

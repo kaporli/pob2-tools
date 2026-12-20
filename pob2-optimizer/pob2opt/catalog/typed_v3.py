@@ -6,7 +6,7 @@ from .hit_supports import project_supports
 from .stat_sets import project_parts
 from .typed_damage import build
 
-SUPPORTS_CATALOG = "v2"
+SUPPORTS_CATALOG = "v3"
 
 
 def _raw(row, key, what, signed=False):
@@ -58,17 +58,17 @@ def project_crit(tables, levels, parts):
 
 
 def capture(install, tools, supports=SUPPORTS_CATALOG):
-    """The typed_damage/3 snapshot. supports: "v2" (the default, the pinned snapshot) or "v3" (typed-hit/8: supports read by
-    the stat id grammar, with the client stat text where a scope word needs it)."""
-    if supports not in ("v2", "v3"):
+    """The typed_damage/3 snapshot. supports: "v3" (typed-hit/8: supports read by the stat id grammar and the client stat text of
+    the gem description files). "v1" and "v2" (a hand table) are retired."""
+    if supports in ("v1", "v2"):
+        raise ValueError(f"support catalog {supports} is retired; use 'v3'")
+    if supports != "v3":
         raise ValueError(f"unknown support catalog {supports!r}")
     inputs = read_tables(install, tools, typed3=True)
     data = build(inputs, "catalog.typed_damage/3")
     tables = inputs[-1]["tables"]
-    client = None
-    if supports == "v3":
-        from . import client_stats
-        client = client_stats.load(client_stats.capture(install, tools))
+    from . import client_stats
+    client = client_stats.load_support(client_stats.capture(install, tools), client_stats.capture_support(install, tools))
     data["supports"] = project_supports(tables, catalog=supports, client=client)
     data["parts"] = project_parts(tables, data["levels"])
     data["crit"] = project_crit(tables, data["levels"], data["parts"])

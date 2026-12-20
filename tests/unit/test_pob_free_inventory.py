@@ -69,9 +69,13 @@ def test_oracle_helpers_and_hand_tables_are_not_shipped():
         assert not hasattr(gear, name), name
 
 
-def test_hit_supports_table_is_the_only_hand_table_left():
+def test_hit_supports_has_no_hand_table():
     from pob2opt.catalog import hit_supports
-    assert len(hit_supports._STATS) == 26 and "recorded" in DOC and "gem_stat_descriptions.csd" in DOC
+    for name in ("_STATS", "_SPECS", "_NEUTRAL", "classify", "_project_v1", "_project_v2"):
+        assert not hasattr(hit_supports, name), name
+    # the retired table is a test reference under scripts/, not engine data
+    ref = (ROOT / "scripts" / "support_stat_table.py").read_text(encoding="utf-8")
+    assert "STATS = {" in ref and "gem_stat_descriptions.csd" in DOC and "T4" in DOC
 
 
 def test_declared_constants_name_what_was_searched():

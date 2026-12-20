@@ -94,7 +94,7 @@ def main(argv=None):
     i, t = args.install.resolve(), args.tools.resolve()
     build, _, _, raw = read_tables(i, t, typed3=True)
     snapshot = client_stats.capture(i, t)
-    client = client_stats.load(snapshot)
+    client = client_stats.load_support(snapshot, client_stats.capture_support(i, t))
     survey = hs.survey_v3(raw["tables"], client)
     ok = ("modeled", "neutral", "ignored")
     rows, blockers, unmapped, mech_supports = {}, Counter(), defaultdict(set), Counter()

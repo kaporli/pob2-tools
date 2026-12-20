@@ -1,5 +1,7 @@
 # Crit-only penetration and Intimidate's reduced enemy damage: evidence
 
+> Digest note (#292): the support catalog is v3 (rows read from the client stat text) and the damage snapshot hash is `890901cb...` (was `6a14155b...`, the v2 hand table). The commands below use the new hash. Every smoke `scores_digest` moved by that pin and by the rule id of scored builds (typed-hit/6 is typed-hit/8), and so did the `ranking_digest` of scorable pools (it embeds the per-score digests): the `smoke-*.json` files carry the new values, every other field equal to a rerun. Old and new values: `docs/evidence/P07/supports-client-434e656/README.md`.
+
 > Digest note (#259 PR 2): the `catalog.skill_conversions/2` hash is now `9011172d...` (was `15d773dd...`: refusal wording only), and the smoke `scores_digest` (and, where candidates are ranked, the `ranking_digest`) embeds that pin. The values below are the reruns of these commands on the new hash: `6310feac...` to `c072c515...`, `3807b883...` to `5acb070d...`. Scores, rankings and coverage are unchanged (`docs/evidence/P07/pob-free-2-8782e4d/README.md`).
 
 Base 851cf6d (origin/main after #277). Issue #279. Spec: `docs/specs/client-score.md` (Coverage round 3, the two rows after `exposure_effect_+%`).

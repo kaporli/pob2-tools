@@ -1,0 +1,600 @@
+[
+ {
+  "stat": "support_gem_elemental_damage_+%_final",
+  "text": "Supported Skills deal {0}% more Elemental Damage",
+  "table": {
+   "kind": "MORE",
+   "types": [
+    "cold",
+    "fire",
+    "lightning"
+   ],
+   "tags": []
+  },
+  "client": {
+   "status": "modeled",
+   "kind": "MORE",
+   "types": [
+    "cold",
+    "fire",
+    "lightning"
+   ],
+   "tags": [],
+   "text": "agrees"
+  },
+  "same": true,
+  "note": ""
+ },
+ {
+  "stat": "support_controlled_destruction_spell_damage_+%_final",
+  "text": "Supported Spells deal {0}% more Hit Damage",
+  "table": {
+   "kind": "MORE",
+   "types": null,
+   "tags": [
+    "Hit"
+   ]
+  },
+  "client": {
+   "status": "modeled",
+   "kind": "MORE",
+   "types": null,
+   "tags": [
+    "Hit",
+    "Spell"
+   ],
+   "text": "agrees"
+  },
+  "same": false,
+  "note": "tags: table ('Hit',) client ('Hit', 'Spell')"
+ },
+ {
+  "stat": "support_steel_infusion_elemental_damage_+%_final",
+  "text": "Supported Skills deal {0}% more Elemental Damage",
+  "table": {
+   "kind": "MORE",
+   "types": [
+    "cold",
+    "fire",
+    "lightning"
+   ],
+   "tags": []
+  },
+  "client": {
+   "status": "modeled",
+   "kind": "MORE",
+   "types": [
+    "cold",
+    "fire",
+    "lightning"
+   ],
+   "tags": [],
+   "text": "agrees"
+  },
+  "same": true,
+  "note": ""
+ },
+ {
+  "stat": "support_attack_skills_elemental_damage_+%_final",
+  "text": "Supported Skills deal {0}% more Elemental Attack damage",
+  "table": {
+   "kind": "MORE",
+   "types": [
+    "cold",
+    "fire",
+    "lightning"
+   ],
+   "tags": [
+    "Attack"
+   ]
+  },
+  "client": {
+   "status": "modeled",
+   "kind": "MORE",
+   "types": [
+    "cold",
+    "fire",
+    "lightning"
+   ],
+   "tags": [
+    "Attack"
+   ],
+   "text": "agrees"
+  },
+  "same": true,
+  "note": ""
+ },
+ {
+  "stat": "support_melee_physical_damage_+%_final",
+  "text": "Supported Skills deal {0}% more Melee Physical Damage",
+  "table": {
+   "kind": "MORE",
+   "types": [
+    "physical"
+   ],
+   "tags": [
+    "Melee"
+   ]
+  },
+  "client": {
+   "status": "modeled",
+   "kind": "MORE",
+   "types": [
+    "physical"
+   ],
+   "tags": [
+    "Melee"
+   ],
+   "text": "agrees"
+  },
+  "same": true,
+  "note": ""
+ },
+ {
+  "stat": "support_cold_and_fire_damage_+%_final",
+  "text": "Supported Skills deal {0}% more Cold and Fire Damage",
+  "table": {
+   "kind": "MORE",
+   "types": [
+    "cold",
+    "fire"
+   ],
+   "tags": []
+  },
+  "client": {
+   "status": "modeled",
+   "kind": "MORE",
+   "types": [
+    "cold",
+    "fire"
+   ],
+   "tags": [],
+   "text": "agrees"
+  },
+  "same": true,
+  "note": ""
+ },
+ {
+  "stat": "support_cold_and_lightning_damage_+%_final",
+  "text": "Supported Skills deal {0}% more Cold and Lightning Damage",
+  "table": {
+   "kind": "MORE",
+   "types": [
+    "cold",
+    "lightning"
+   ],
+   "tags": []
+  },
+  "client": {
+   "status": "modeled",
+   "kind": "MORE",
+   "types": [
+    "cold",
+    "lightning"
+   ],
+   "tags": [],
+   "text": "agrees"
+  },
+  "same": true,
+  "note": ""
+ },
+ {
+  "stat": "support_fire_and_lightning_damage_+%_final",
+  "text": "Supported Skills deal {0}% more Fire and Lightning Damage",
+  "table": {
+   "kind": "MORE",
+   "types": [
+    "fire",
+    "lightning"
+   ],
+   "tags": []
+  },
+  "client": {
+   "status": "modeled",
+   "kind": "MORE",
+   "types": [
+    "fire",
+    "lightning"
+   ],
+   "tags": [],
+   "text": "agrees"
+  },
+  "same": true,
+  "note": ""
+ },
+ {
+  "stat": "support_area_concentrate_area_damage_+%_final",
+  "text": "Supported Skills deal {0}% more Area Damage",
+  "table": {
+   "kind": "MORE",
+   "types": null,
+   "tags": [
+    "Area"
+   ]
+  },
+  "client": {
+   "status": "modeled",
+   "kind": "MORE",
+   "types": null,
+   "tags": [
+    "Area"
+   ],
+   "text": "agrees"
+  },
+  "same": true,
+  "note": ""
+ },
+ {
+  "stat": "support_advancing_assault_projectile_damage_+%_final",
+  "text": "Supported Skills deal {0}% more Projectile Damage",
+  "table": {
+   "kind": "MORE",
+   "types": null,
+   "tags": [
+    "Projectile"
+   ]
+  },
+  "client": {
+   "status": "modeled",
+   "kind": "MORE",
+   "types": null,
+   "tags": [
+    "Projectile"
+   ],
+   "text": "agrees"
+  },
+  "same": true,
+  "note": ""
+ },
+ {
+  "stat": "support_retreating_assault_melee_damage_+%_final",
+  "text": "Supported Skills deal {0}% more Melee damage",
+  "table": {
+   "kind": "MORE",
+   "types": null,
+   "tags": [
+    "Melee"
+   ]
+  },
+  "client": {
+   "status": "modeled",
+   "kind": "MORE",
+   "types": null,
+   "tags": [
+    "Melee"
+   ],
+   "text": "agrees"
+  },
+  "same": true,
+  "note": ""
+ },
+ {
+  "stat": "support_additional_fissures_damage_+%_final",
+  "text": "Supported Skills deal {0}% more Damage",
+  "table": {
+   "kind": "MORE",
+   "types": null,
+   "tags": [
+    "Hit"
+   ]
+  },
+  "client": {
+   "status": "modeled",
+   "kind": "MORE",
+   "types": null,
+   "tags": [],
+   "text": "agrees"
+  },
+  "same": false,
+  "note": "tags: table ('Hit',) client ()"
+ },
+ {
+  "stat": "support_deadly_poison_hit_damage_+%_final",
+  "text": "Supported Skills deal {0}% more Damage with Hits",
+  "table": {
+   "kind": "MORE",
+   "types": null,
+   "tags": [
+    "Hit"
+   ]
+  },
+  "client": {
+   "status": "modeled",
+   "kind": "MORE",
+   "types": null,
+   "tags": [
+    "Hit"
+   ],
+   "text": "agrees"
+  },
+  "same": true,
+  "note": ""
+ },
+ {
+  "stat": "support_deep_cuts_hit_damage_+%_final",
+  "text": "Supported Skills deal {0}% more Damage with Hits",
+  "table": {
+   "kind": "MORE",
+   "types": null,
+   "tags": [
+    "Hit"
+   ]
+  },
+  "client": {
+   "status": "modeled",
+   "kind": "MORE",
+   "types": null,
+   "tags": [
+    "Hit"
+   ],
+   "text": "agrees"
+  },
+  "same": true,
+  "note": ""
+ },
+ {
+  "stat": "support_stronger_ignites_hit_damage_+%_final",
+  "text": "Supported Skills deal {0}% more Damage with Hits",
+  "table": {
+   "kind": "MORE",
+   "types": null,
+   "tags": [
+    "Hit"
+   ]
+  },
+  "client": {
+   "status": "modeled",
+   "kind": "MORE",
+   "types": null,
+   "tags": [
+    "Hit"
+   ],
+   "text": "agrees"
+  },
+  "same": true,
+  "note": ""
+ },
+ {
+  "stat": "support_auto_shotgun_damage_+%_final",
+  "text": "Supported Skills deal {0}% more Damage",
+  "table": {
+   "kind": "MORE",
+   "types": null,
+   "tags": []
+  },
+  "client": {
+   "status": "modeled",
+   "kind": "MORE",
+   "types": null,
+   "tags": [],
+   "text": "agrees"
+  },
+  "same": true,
+  "note": ""
+ },
+ {
+  "stat": "support_deliberation_damage_+%_final",
+  "text": "Supported Skills deal {0}% more Damage",
+  "table": {
+   "kind": "MORE",
+   "types": null,
+   "tags": []
+  },
+  "client": {
+   "status": "modeled",
+   "kind": "MORE",
+   "types": null,
+   "tags": [],
+   "text": "agrees"
+  },
+  "same": true,
+  "note": ""
+ },
+ {
+  "stat": "support_hourglass_damage_+%_final",
+  "text": "Supported Skills deal {0}% more Damage",
+  "table": {
+   "kind": "MORE",
+   "types": null,
+   "tags": []
+  },
+  "client": {
+   "status": "modeled",
+   "kind": "MORE",
+   "types": null,
+   "tags": [],
+   "text": "agrees"
+  },
+  "same": true,
+  "note": ""
+ },
+ {
+  "stat": "support_multiple_damage_+%_final",
+  "text": "Supported Skills deal {0}% more Damage",
+  "table": {
+   "kind": "MORE",
+   "types": null,
+   "tags": []
+  },
+  "client": {
+   "status": "modeled",
+   "kind": "MORE",
+   "types": null,
+   "tags": [],
+   "text": "agrees"
+  },
+  "same": true,
+  "note": ""
+ },
+ {
+  "stat": "support_nova_projectiles_damage_+%_final",
+  "text": "Supported Skills deal {0}% more Damage",
+  "table": {
+   "kind": "MORE",
+   "types": null,
+   "tags": []
+  },
+  "client": {
+   "status": "modeled",
+   "kind": "MORE",
+   "types": null,
+   "tags": [],
+   "text": "agrees"
+  },
+  "same": true,
+  "note": ""
+ },
+ {
+  "stat": "support_slow_cast_spell_damage_+%_final",
+  "text": "Supported Spells deal {0}% more Damage",
+  "table": {
+   "kind": "MORE",
+   "types": null,
+   "tags": []
+  },
+  "client": {
+   "status": "modeled",
+   "kind": "MORE",
+   "types": null,
+   "tags": [
+    "Spell"
+   ],
+   "text": "agrees"
+  },
+  "same": false,
+  "note": "tags: table () client ('Spell',)"
+ },
+ {
+  "stat": "support_spell_cascade_damage_+%_final",
+  "text": "Supported Skills deal {0}% more Damage",
+  "table": {
+   "kind": "MORE",
+   "types": null,
+   "tags": []
+  },
+  "client": {
+   "status": "modeled",
+   "kind": "MORE",
+   "types": null,
+   "tags": [],
+   "text": "agrees"
+  },
+  "same": true,
+  "note": ""
+ },
+ {
+  "stat": "support_sunblast_hazard_hazard_damage_+%_final",
+  "text": "Hazards created by Supported Skills deal {0}% more Damage",
+  "table": {
+   "kind": "MORE",
+   "types": null,
+   "tags": []
+  },
+  "client": {
+   "status": "modeled",
+   "kind": "MORE",
+   "types": null,
+   "tags": [
+    "Hazard"
+   ],
+   "text": "agrees"
+  },
+  "same": false,
+  "note": "tags: table () client ('Hazard',)"
+ },
+ {
+  "stat": "support_wall_fortress_hit_damage_+%_final",
+  "text": "Supported Skills deal {0}% more damage with Hits",
+  "table": {
+   "kind": "MORE",
+   "types": null,
+   "tags": []
+  },
+  "client": {
+   "status": "modeled",
+   "kind": "MORE",
+   "types": null,
+   "tags": [
+    "Hit"
+   ],
+   "text": "agrees"
+  },
+  "same": false,
+  "note": "tags: table () client ('Hit',)"
+ },
+ {
+  "stat": "trigger_meta_gem_damage_+%_final",
+  "text": "Socketed Skills deal {0}% more Damage",
+  "table": {
+   "kind": "MORE",
+   "types": null,
+   "tags": []
+  },
+  "client": {
+   "status": "refused",
+   "reason": "not a support-scoped stat id"
+  },
+  "same": false,
+  "note": "not a support-scoped stat id"
+ },
+ {
+  "stat": "damage_+%",
+  "text": "Supported Skills deal {0}% increased Damage",
+  "table": {
+   "kind": "INC",
+   "types": null,
+   "tags": []
+  },
+  "client": {
+   "status": "modeled",
+   "kind": "INC",
+   "types": null,
+   "tags": [],
+   "text": "agrees"
+  },
+  "same": true,
+  "note": ""
+ },
+ {
+  "stat": "support_concentrated_effect_skill_area_of_effect_+%_final",
+  "text": "Supported Skills have {0}% more Area of Effect",
+  "table": {
+   "status": "neutral"
+  },
+  "client": {
+   "status": "neutral",
+   "reason": "",
+   "name": null
+  },
+  "same": true,
+  "note": ""
+ },
+ {
+  "stat": "support_melee_physical_damage_attack_speed_+%_final",
+  "text": "Supported Skills have {0}% more Attack Speed",
+  "table": {
+   "status": "neutral"
+  },
+  "client": {
+   "status": "modeled",
+   "reason": "",
+   "name": "Speed"
+  },
+  "same": false,
+  "note": ""
+ },
+ {
+  "stat": "wall_maximum_length_+%",
+  "text": null,
+  "table": {
+   "status": "neutral"
+  },
+  "client": {
+   "status": "neutral",
+   "reason": "",
+   "name": null
+  },
+  "same": true,
+  "note": ""
+ }
+]

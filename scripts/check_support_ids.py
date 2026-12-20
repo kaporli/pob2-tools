@@ -22,9 +22,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "pob2-optimizer"))
 from pob2opt.catalog import client_stats, hit_supports  # noqa: E402
 from pob2opt.chayula.client import read_tables  # noqa: E402
 
-# Digests of project_supports(tables, v1 / v2) on Steam build 27491293, taken before v3 existed.
-BASELINE = {"27491293": {"v1": "31ff7d5757d2573553bff850fd04e9d54d8e50bed565caf1bc06dffad428a6ca",
-                         "v2": "5614ccf107b579f04b03a7380c49204fade469c34e1ef9b4deb1984e503d450c"}}
+# project_supports(tables, v1 / v2) digests on build 27491293 were 31ff7d57... and 5614ccf1...; both catalogs are retired.
 STRUCTURAL = ("weapon restriction", "additional stat sets", "cost types", "implicit stats", "added skill types",
               "duplicate stat", "stat set varies by level", "base multiplier", "non-integer stat value", "no levels",
               "cost or reservation multiplier", "unparseable", "unreadable")
@@ -50,17 +48,6 @@ def coverage(label, verdicts):
     stat_only = sum(1 for k in out if not any(is_structural(r) for r in verdicts[k][2]))
     print(f"    refused with only stat reasons (structure passes): {stat_only}")
     return first
-
-
-def v2_verdicts(survey):
-    out = {}
-    for eid, v in survey.items():
-        if v["rec"] is None:
-            out[eid] = (False, False, v["reasons"])
-            continue
-        mods, info, _ = hit_supports.classify(v["rec"])
-        out[eid] = (mods is not None, False, [] if mods is not None else info)
-    return out
 
 
 def v3_verdicts(survey):
@@ -195,21 +182,17 @@ def main(argv=None):
     snapshot = client_stats.capture(args.install.resolve(), args.tools.resolve())
     if snapshot["steam_build"] != build:
         raise SystemExit("client changed between reads")
-    client = client_stats.load(snapshot)
+    client = client_stats.load_support(snapshot, client_stats.capture_support(args.install.resolve(), args.tools.resolve()))
     print("steam build", build)
 
-    print("1. v1 and v2 projections")
-    for v in ("v1", "v2"):
-        entries = hit_supports.project_supports(tables, v)
-        got, want = digest(entries), BASELINE.get(build, {}).get(v)
-        print(f"  {v}: {len(entries)} entries, {len({e['effect_id'] for e in entries})} effects, "
-              f"digest {'unchanged' if got == want else 'DIFFERS' if want else 'no baseline for this build'} {got[:12]}")
+    print("1. v1 and v2 projections: retired (the hand table is scripts/support_stat_table.py); the v3 projection follows")
+    entries = hit_supports.project_supports(tables, "v3", client)
+    print(f"  v3: {len(entries)} entries, {len({e['effect_id'] for e in entries})} effects, digest {digest(entries)[:12]}")
 
     survey = hit_supports.survey_v3(tables, client)
     player = {k: v for k, v in survey.items() if k.endswith("Player")}
-    print("2. coverage (v2 before, v3 after)")
+    print("2. coverage (v3)")
     for label, pool in (("player supports", player), ("all support effects", survey)):
-        coverage("v2 " + label, v2_verdicts(pool))
         first = coverage("v3 " + label, v3_verdicts(pool))
         for reason, n in first.most_common(12):
             print(f"      {n:4d}  {reason[:100]}")

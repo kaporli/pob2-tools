@@ -1,5 +1,7 @@
 # PoB scenarios for condition rows (PoB 0.26.0, commit 2e216b1)
 
+> Digest note (#292): the damage snapshot hash is now `890901cb...` (was `6a14155b...`; the support catalog is v3, read from the client stat text). The commands below use it; the results are unchanged (the rule label of scored builds reads typed-hit/8 where it read typed-hit/6). See `docs/evidence/P07/supports-client-434e656/README.md`.
+
 27 scenarios computed by Path of Building PoE2 0.26.0 at commit 2e216b1, passive tree 1_0, character level 50, enemy `None` at level 50, quality 0,
 Rare items at 50% rolls (`Implicits: 0`), nodes allocated directly. Each scenario was run with one condition off and on (config var set off, recalculated twice, set
 on, recalculated twice, set off again; stable and reversible in all 27). Each carries the game `requires` strings of the stats it targets. PoB is a test oracle
@@ -37,12 +39,12 @@ class base `01f0657d11f7ebf2140c910f52878de415a4b5ff0d8cca92c041a7aaf318b0cf`, a
 passives `ae8a3f68bbc3e1efcede19f0215a233798367e9ac3d369afcfb6c03df3746e3a`, gear (`catalog.gear_mods/2`) `188fa6d2bc309a14a9ac403fc2868581c096bff8476d9123cda26a1155851af8`,
 conversions `9011172d1174756786dd947b866c458e3778b5008fb43b830fba6c6b431bbbc4`, cost `449818cefcbd473b2c59d11bfa110c4af74493e074462e6486812f6a6a5c79d3`, timing
 `d5b9648eb2148c2d5ecf9b455fe4a9f79ec67da413bcd4429b5260136f01b895`, profile `28f6885316bd90f7a37cedb396c44c47c6c057654950bef09e5f0255bb7efb77`, damage
-`6a14155b19d40b406f2bf4921e5e223a403cac8bea13b49855dc55a332eb2cb7`.
+`890901cb5773c713b38b3a02d48ff7826754cafc91904cb37582aa3ca12b4e9f`.
 
 ```powershell
 python scripts/check_conditions.py --install $game --tools $tools --coverage `
   --cost-hash 449818cefcbd473b2c59d11bfa110c4af74493e074462e6486812f6a6a5c79d3 --timing-hash d5b9648eb2148c2d5ecf9b455fe4a9f79ec67da413bcd4429b5260136f01b895 `
-  --profile-hash 28f6885316bd90f7a37cedb396c44c47c6c057654950bef09e5f0255bb7efb77 --damage-hash 6a14155b19d40b406f2bf4921e5e223a403cac8bea13b49855dc55a332eb2cb7 `
+  --profile-hash 28f6885316bd90f7a37cedb396c44c47c6c057654950bef09e5f0255bb7efb77 --damage-hash 890901cb5773c713b38b3a02d48ff7826754cafc91904cb37582aa3ca12b4e9f `
   --passives-hash ae8a3f68bbc3e1efcede19f0215a233798367e9ac3d369afcfb6c03df3746e3a --gear-hash 188fa6d2bc309a14a9ac403fc2868581c096bff8476d9123cda26a1155851af8 `
   --conversions-hash 9011172d1174756786dd947b866c458e3778b5008fb43b830fba6c6b431bbbc4 --constants-hash 6eb8b1b7eb8c021a0fcf364441acbaf9d9274976a96a07da3cf2653ddad6ea5b `
   --class-base-hash 01f0657d11f7ebf2140c910f52878de415a4b5ff0d8cca92c041a7aaf318b0cf --armour-hash 1b9e2eb9d2b44eb21ca3f4ea8ad4d5d9d4f2b039e932baa1e2f52f0d51f6155b `

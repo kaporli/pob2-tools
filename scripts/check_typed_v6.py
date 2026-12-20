@@ -194,11 +194,14 @@ def check(args):
     mine = (snap, args.conversions_hash)
     pinned = dict(passives=(pas, args.passives_hash, v4.PINNED), gear=(gears2, args.gear_hash, v4.PINNED))
     full = dict(passives=(pas, args.passives_hash), gear=(gears2, args.gear_hash))
-    engine3 = DamageReplay(*inputs, constants=constants)
-    engine6 = DamageReplay(*inputs, **pinned, constants=constants, conversions=mine)
+    # The regression engines (typed-hit/3 and /6) read the snapshot without its supports; the PoB scenarios (typed-hit/8) read it whole.
+    bare = {**data, "supports": []}
+    bare_inputs = inputs[:-2] + [bare, content_hash(bare)]
+    engine3 = DamageReplay(*bare_inputs, constants=constants)
+    engine6 = DamageReplay(*bare_inputs, **pinned, constants=constants, conversions=mine)
     engine6_full = DamageReplay(*inputs, **full, constants=constants, conversions=mine)
-    if engine6._rule != "typed-hit/6":
-        raise ValueError("the gear snapshot did not select typed-hit/6")
+    if engine6._rule != "typed-hit/6" or engine6_full._rule != "typed-hit/8":
+        raise ValueError("the gear snapshot did not select typed-hit/6, or the supports typed-hit/8")
     world = v5.make_world(costs, profiles, data, pas, gears2)
     skip = {(r["effect_id"], r["level"], r["part"]) for r in snap["rows"] if r["stats"]}
     levels = []

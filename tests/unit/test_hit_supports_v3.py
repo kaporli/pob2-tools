@@ -99,11 +99,20 @@ def test_ailment_damage_over_time_ids_stay_ignored_as_in_v2():
     assert _c("support_foo_damage_over_time_+%_final")["status"] == "ignored"
 
 
-def test_v2_table_neutral_and_ailment_keep_their_status():
-    t = _c("support_melee_physical_damage_+%_final")
-    assert t["source"] == "table" and _shape(t) == ("Damage", "MORE", ("physical",), ("Melee",), [])
-    assert _c("support_melee_physical_damage_attack_speed_+%_final")["status"] == "neutral"
+def test_geometry_and_ailment_stats_keep_their_status():
+    assert _c("support_concentrated_effect_skill_area_of_effect_+%_final")["status"] == "neutral"
+    assert _c("wall_maximum_length_+%")["status"] == "neutral"
     assert _c("support_deadly_poison_poison_effect_+%_final")["status"] == "ignored"
+    # attack speed is a modeled row (it was a neutral stat of the retired table)
+    c = _c("support_melee_physical_damage_attack_speed_+%_final", effect="SupportMeleePhysicalDamagePlayer")
+    assert c["status"] == "modeled" and _shape(c) == ("Speed", "MORE", None, ("Attack",), [])
+
+
+def test_melee_physical_reads_its_scope_from_the_text():
+    stat = "support_melee_physical_damage_+%_final"
+    c = _c(stat, client=_client(stat, "Supported Skills deal {0}% more [Melee] [Physical] Damage"))
+    assert c["source"] == "grammar" and c["text"] == "agrees"
+    assert _shape(c) == ("Damage", "MORE", ("physical",), ("Melee",), [])
 
 
 def test_gem_name_must_hold_the_id_words():
@@ -196,30 +205,41 @@ def test_unreadable_levels_are_reported_not_raised():
     assert project_supports(t, "v3") == []
 
 
-def test_v3_entries_extend_v2_entries():
-    consts = [("support_melee_physical_damage_+%_final", 35), ("support_melee_physical_damage_attack_speed_+%_final", -10)]
-    t = _tables([("SupportMeleePhysicalDamagePlayer", consts)])
-    v2 = project_supports(t, "v2")
-    v3 = project_supports(t, "v3")
-    assert len(v2) == len(v3) == 1
-    for key in ("effect_id", "level", "effect_row", "level_row", "stat_level_row", "required", "allowed", "excluded",
-                "added", "neutral", "ignored", "implicit", "cannot_crit"):
-        assert v3[0][key] == v2[0][key]
-    assert [(m["stat"], m["kind"], m["value"]) for m in v3[0]["mods"]] == [
-        (m["stat"], m["kind"], m["value"]) for m in v2[0]["mods"]]
-
-
-def test_v3_keeps_every_v2_modeled_support():
-    supports = [("SupportA", [("support_gem_elemental_damage_+%_final", 30)]),
-                ("SupportB", [("damage_+%", 12)]),
-                ("SupportC", [("support_area_concentrate_area_damage_+%_final", 30)])]
-    t = _tables(supports)
-    assert {e["effect_id"] for e in project_supports(t, "v2")} == {e["effect_id"] for e in project_supports(t, "v3")}
-
-
-def test_v1_and_v2_ignore_the_client_argument_and_v3_is_deterministic():
+def test_v1_and_v2_are_retired():
     t = _tables([("SupportFooPlayer", [("support_foo_damage_+%_final", 20)])])
-    assert project_supports(t, "v2") == project_supports(t, "v2", client={"stats": {}, "text": {}})
+    for catalog in ("v1", "v2"):
+        with pytest.raises(ValueError, match="retired.*v3"):
+            project_supports(t, catalog)
+    with pytest.raises(ValueError, match="unknown support catalog"):
+        project_supports(t, "v4")
+
+
+def _clients(pairs):
+    out = {"stats": {}, "text": {}}
+    for stat, text in pairs:
+        one = _client(stat, text)
+        out["stats"].update(one["stats"])
+        out["text"].update(one["text"])
+    return out
+
+
+def test_formerly_tabled_supports_come_from_the_text():
+    stats = {"support_gem_elemental_damage_+%_final": ("SupportA", "Supported Skills deal {0}% more Elemental Damage"),
+             "damage_+%": ("SupportB", "Supported Skills deal {0}% increased Damage"),
+             "support_area_concentrate_area_damage_+%_final": ("SupportC", "Supported Skills deal {0}% more Area Damage")}
+    t = _tables([(eid, [(stat, 30)]) for stat, (eid, _) in stats.items()])
+    entries = project_supports(t, "v3", _clients([(s, text) for s, (_, text) in stats.items()]))
+    assert {e["effect_id"] for e in entries} == {"SupportA", "SupportB", "SupportC"}
+    by = {e["effect_id"]: e["mods"][0] for e in entries}
+    assert (by["SupportA"]["types"], by["SupportA"]["tags"]) == (("cold", "fire", "lightning"), [])
+    assert (by["SupportC"]["types"], by["SupportC"]["tags"]) == (None, ["Area"])
+    assert by["SupportB"]["kind"] == "INC" and by["SupportB"]["source"] == "grammar"
+    # without the client text the same ids are refused (no table to fall back on)
+    assert project_supports(t, "v3") == []
+
+
+def test_v3_is_deterministic():
+    t = _tables([("SupportFooPlayer", [("support_foo_damage_+%_final", 20)])])
     assert project_supports(t, "v3") == project_supports(t, "v3")
 
 

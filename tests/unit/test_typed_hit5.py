@@ -247,22 +247,10 @@ def test_snapshot_v2_validation():
 
 # Area flag: from the stat set (is_area_damage), not the skill types
 
-AREA_SUPPORT = {"effect_id": "SupArea", "level": 1, "effect_row": 1, "level_row": 1, "stat_level_row": 1,
-                "required": ["Area"], "allowed": [], "excluded": [], "added": [], "neutral": [], "ignored": [],
-                "mods": [{"stat": "support_area_concentrate_area_damage_+%_final", "kind": "MORE", "value": 30}]}
-
-
 def area_engine(area, nodes=()):
     pas = passive_snapshot(*nodes)
-    return DamageReplay(*damage(False, spell=SPELL, supports=(AREA_SUPPORT,)), passives=(pas, content_hash(pas)),
+    return DamageReplay(*damage(False, spell=SPELL), passives=(pas, content_hash(pas)),
                         conversions=conversions2(area=area))
-
-
-def test_area_support_applies_only_when_the_stat_set_is_area_damage():
-    off = run(area_engine(False), supports=(("SupArea", 1),))
-    assert ranges(off) == {"physical": (F(100), F(200))} and off.hits[0].breakdown.modifiers == ()
-    on = run(area_engine(True), supports=(("SupArea", 1),))
-    assert ranges(on) == {"physical": (F(130), F(260))} and len(on.hits[0].breakdown.modifiers) == 1
 
 
 def test_area_flag_scopes_character_rows():

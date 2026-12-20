@@ -29,7 +29,7 @@ Reviewed inputs (Steam build 27491293):
 | costs | `449818cefcbd473b2c59d11bfa110c4af74493e074462e6486812f6a6a5c79d3` |
 | timing | `d5b9648eb2148c2d5ecf9b455fe4a9f79ec67da413bcd4429b5260136f01b895` |
 | profiles | `28f6885316bd90f7a37cedb396c44c47c6c057654950bef09e5f0255bb7efb77` |
-| typed damage | `56872b62ea853fad6a5a7deceaead934b4586aea9b643fdb6f87e6d76f3370e5` |
+| typed damage | `56872b62ea853fad6a5a7deceaead934b4586aea9b643fdb6f87e6d76f3370e5` (since #292 `bf4ccc43a283ba005762ffe9e6203efaa2c42e5bfaa59336e8a5b8b5dae54c17`: the snapshot no longer carries the v1 support entries, `supports` is empty; the support scenarios of this audit are retired) |
 
 A changed client or digest is refused. The audit also rereads the client and
 fails if the build or file hashes moved between reads.

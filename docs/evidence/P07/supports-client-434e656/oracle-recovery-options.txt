@@ -1,0 +1,99 @@
+        ok  pob/mace_strike_phys_pct/baseline
+        ok  pob/mace_strike_phys_pct/node_life_inc
+        ok  pob/mace_strike_phys_pct/node_life_inc_25
+        ok  pob/mace_strike_phys_pct/node_life_pct
+        ok  pob/mace_strike_phys_pct/node_life_recovery
+        ok  pob/mace_strike_phys_pct/node_es_rate
+        ok  pob/mace_strike_phys_pct/node_es_rate_20
+        ok  pob/mace_strike_phys_pct/node_es_sooner
+            note: left out: ('passive:46091', 'EnergyShieldRecharge', 'requires while on Low Energy Shield')
+        ok  pob/mace_strike_phys_pct/node_life_inc+node_life_inc_25+node_life_pct
+        ok  pob/mace_strike_phys_pct/node_life_pct+node_life_recovery
+        ok  pob/mace_strike_phys_pct/node_es_rate+node_es_rate_20
+        ok  pob/mace_strike_phys_pct/node_es_rate+node_es_sooner
+            note: left out: ('passive:46091', 'EnergyShieldRecharge', 'requires while on Low Energy Shield')
+        ok  pob/fireball_fire_nodes/baseline
+        ok  pob/fireball_fire_nodes/node_life_inc
+        ok  pob/fireball_fire_nodes/node_life_inc_25
+        ok  pob/fireball_fire_nodes/node_life_pct
+        ok  pob/fireball_fire_nodes/node_life_recovery
+        ok  pob/fireball_fire_nodes/node_es_rate
+        ok  pob/fireball_fire_nodes/node_es_rate_20
+        ok  pob/fireball_fire_nodes/node_es_sooner
+            note: left out: ('passive:46091', 'EnergyShieldRecharge', 'requires while on Low Energy Shield')
+        ok  pob/fireball_fire_nodes/node_life_inc+node_life_inc_25+node_life_pct
+        ok  pob/fireball_fire_nodes/node_life_pct+node_life_recovery
+        ok  pob/fireball_fire_nodes/node_es_rate+node_es_rate_20
+        ok  pob/fireball_fire_nodes/node_es_rate+node_es_sooner
+            note: left out: ('passive:46091', 'EnergyShieldRecharge', 'requires while on Low Energy Shield')
+        ok  pob/fireball_fire_nodes+body/baseline
+        ok  pob/fireball_fire_nodes+body/node_life_inc
+        ok  pob/fireball_fire_nodes+body/node_life_inc_25
+        ok  pob/fireball_fire_nodes+body/node_life_pct
+        ok  pob/fireball_fire_nodes+body/node_life_recovery
+        ok  pob/fireball_fire_nodes+body/node_es_rate
+        ok  pob/fireball_fire_nodes+body/node_es_rate_20
+        ok  pob/fireball_fire_nodes+body/node_es_sooner
+            note: left out: ('passive:46091', 'EnergyShieldRecharge', 'requires while on Low Energy Shield')
+        ok  pob/fireball_fire_nodes+body/node_life_inc+node_life_inc_25+node_life_pct
+        ok  pob/fireball_fire_nodes+body/node_life_pct+node_life_recovery
+        ok  pob/fireball_fire_nodes+body/node_es_rate+node_es_rate_20
+        ok  pob/fireball_fire_nodes+body/node_es_rate+node_es_sooner
+            note: left out: ('passive:46091', 'EnergyShieldRecharge', 'requires while on Low Energy Shield')
+        ok  pob/spark_lightning_nodes/baseline
+        ok  pob/spark_lightning_nodes/node_life_inc
+        ok  pob/spark_lightning_nodes/node_life_inc_25
+        ok  pob/spark_lightning_nodes/node_life_pct
+        ok  pob/spark_lightning_nodes/node_life_recovery
+        ok  pob/spark_lightning_nodes/node_es_rate
+        ok  pob/spark_lightning_nodes/node_es_rate_20
+        ok  pob/spark_lightning_nodes/node_es_sooner
+            note: left out: ('passive:46091', 'EnergyShieldRecharge', 'requires while on Low Energy Shield')
+        ok  pob/spark_lightning_nodes/node_life_inc+node_life_inc_25+node_life_pct
+        ok  pob/spark_lightning_nodes/node_life_pct+node_life_recovery
+        ok  pob/spark_lightning_nodes/node_es_rate+node_es_rate_20
+        ok  pob/spark_lightning_nodes/node_es_rate+node_es_sooner
+            note: left out: ('passive:46091', 'EnergyShieldRecharge', 'requires while on Low Energy Shield')
+        ok  lexicon/def_es_evasion_armour/baseline
+        ok  lexicon/def_es_evasion_armour/node_life_inc
+        ok  lexicon/def_es_evasion_armour/node_life_inc_25
+        ok  lexicon/def_es_evasion_armour/node_life_pct
+        ok  lexicon/def_es_evasion_armour/node_life_recovery
+        ok  lexicon/def_es_evasion_armour/node_es_rate_20
+        ok  lexicon/def_es_evasion_armour/node_es_sooner
+            note: left out: ('passive:46091', 'EnergyShieldRecharge', 'requires while on Low Energy Shield')
+        ok  lexicon/def_es_evasion_armour/node_life_inc+node_life_inc_25+node_life_pct
+        ok  lexicon/def_es_evasion_armour/node_life_pct+node_life_recovery
+        ok  lexicon/def_es_evasion_armour+body/baseline
+        ok  lexicon/def_es_evasion_armour+body/node_life_inc
+        ok  lexicon/def_es_evasion_armour+body/node_life_inc_25
+        ok  lexicon/def_es_evasion_armour+body/node_life_pct
+        ok  lexicon/def_es_evasion_armour+body/node_life_recovery
+        ok  lexicon/def_es_evasion_armour+body/node_es_rate_20
+        ok  lexicon/def_es_evasion_armour+body/node_es_sooner
+            note: left out: ('passive:46091', 'EnergyShieldRecharge', 'requires while on Low Energy Shield')
+        ok  lexicon/def_es_evasion_armour+body/node_life_inc+node_life_inc_25+node_life_pct
+        ok  lexicon/def_es_evasion_armour+body/node_life_pct+node_life_recovery
+        ok  lexicon/mixed_02/baseline
+        ok  lexicon/mixed_02/node_life_inc
+        ok  lexicon/mixed_02/node_life_inc_25
+        ok  lexicon/mixed_02/node_life_pct
+        ok  lexicon/mixed_02/node_life_recovery
+        ok  lexicon/mixed_02/node_es_rate
+        ok  lexicon/mixed_02/node_es_rate_20
+        ok  lexicon/mixed_02/node_es_sooner
+            note: left out: ('passive:46091', 'EnergyShieldRecharge', 'requires while on Low Energy Shield')
+        ok  lexicon/mixed_02/node_life_inc+node_life_inc_25+node_life_pct
+        ok  lexicon/mixed_02/node_life_pct+node_life_recovery
+        ok  lexicon/mixed_02/node_es_rate+node_es_rate_20
+        ok  lexicon/mixed_02/node_es_rate+node_es_sooner
+            note: left out: ('passive:46091', 'EnergyShieldRecharge', 'requires while on Low Energy Shield')
+        ok  lexicon/def_es_evasion_armour/node_es_rate
+        ok  lexicon/def_es_evasion_armour/node_es_rate+node_es_rate_20
+        ok  lexicon/def_es_evasion_armour/node_es_rate+node_es_sooner
+            note: left out: ('passive:46091', 'EnergyShieldRecharge', 'requires while on Low Energy Shield')
+        ok  lexicon/def_es_evasion_armour+body/node_es_rate
+        ok  lexicon/def_es_evasion_armour+body/node_es_rate+node_es_rate_20
+        ok  lexicon/def_es_evasion_armour+body/node_es_rate+node_es_sooner
+            note: left out: ('passive:46091', 'EnergyShieldRecharge', 'requires while on Low Energy Shield')
+{'ok': 84}

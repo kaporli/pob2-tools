@@ -1,4 +1,7 @@
-"""Audit typed damage with one explicit repeated contact and independent explosion."""
+"""Audit typed damage with one explicit repeated contact and independent explosion.
+
+Retired as a run (#292): it requests the v1 support entries, which the typed_damage/1 snapshot no longer carries.
+"""
 import argparse
 from collections import Counter
 from dataclasses import replace

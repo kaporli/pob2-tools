@@ -85,7 +85,7 @@ python -m pytest -q tests/unit/test_stat_sets.py tests/unit/test_typed_replay.py
 
 Steam build 27491293: `parts` statuses are ok 6702, no damage evidence 2068,
 invalid damage stats 760, no stat level 273, level list differs 47.
-typed/2 digest `29c13dcfbf208eb15029a83e9d5774ba1e196d0894679b0d8762180b7afc4526`.
+typed/2 digest `29c13dcfbf208eb15029a83e9d5774ba1e196d0894679b0d8762180b7afc4526` (since #292 `72d14141243eab54ddc7f5ae480b44181db7cfbe39f16153f8a1e351caf229d1`: the snapshot no longer carries the v1 support entries).
 Audit records digest `48b27b93a58625b9b4d9d7f4702e8f8a54b9c224b97725023c8e08578da6d718`:
 3235 of 6889 multi-set levels have a modeled part (4664 attack, 1080 spell
 parts). PoB 2e216b1 by label: 4346 comparable, 0 mismatched, 80 ambiguous,

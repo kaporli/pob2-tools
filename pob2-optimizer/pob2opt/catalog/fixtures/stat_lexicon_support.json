@@ -1,0 +1,23 @@
+{
+  "doc": "Lexicon version 3 (support gem wording). Added to stat_lexicon.json for the support catalog only: the client words a support stat as 'Supported Skills deal ...' in gem_stat_descriptions.csd and meta_gem_stat_descriptions.csd. subjects: phrases of two damage types give one row per type. scopes: who the stat applies to ('Supported Skills' names no tag, 'Supported Spells' the Spell tag, 'Hazards created by Supported Skills' the Hazard tag). tails: for a support, 'Hits' is the skill type Hit, not the Hit keyword. stat_rows: the rows of a stat whose recorded text has no shape the grammar reads.",
+  "subjects": {
+    "cold and fire damage": [["ColdDamage", []], ["FireDamage", []]],
+    "cold and lightning damage": [["ColdDamage", []], ["LightningDamage", []]],
+    "fire and lightning damage": [["FireDamage", []], ["LightningDamage", []]],
+    "hit damage": [["Damage", ["Hit"]]]
+  },
+  "scopes": {
+    "supported skills": {},
+    "supported spells": {"tags": ["Spell"]},
+    "hazards created by supported skills": {"tags": ["Hazard"]}
+  },
+  "tails": {
+    "with hits": {"tags": ["Hit"]}
+  },
+  "stat_rows": {
+    "support_hourglass_damage_+%_final": {
+      "texts": ["Supported Skills deal {0}% more Damage", "Supported Skills deal {0}% less Damage"],
+      "rows": [["Damage", "MORE", []]]
+    }
+  }
+}

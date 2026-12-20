@@ -1,3 +1,4 @@
+"""Support catalog structure (v3 projection over synthetic tables and client text) and `scale`."""
 import copy
 from fractions import Fraction
 
@@ -7,6 +8,23 @@ from pob2opt.catalog.hit_supports import project_supports, scale
 
 EF = "SupportElementalFocusPlayer"
 CD = "SupportControlledDestructionPlayer"
+ELEMENTAL = "support_gem_elemental_damage_+%_final"
+CDSTAT = "support_controlled_destruction_spell_damage_+%_final"
+
+
+def _client(texts):
+    """{stat id: wording of the positive variant} as the `load_support` result."""
+    stats, text = {}, {}
+    for stat, wording in texts.items():
+        stats[stat] = {"Id": stat, "IsLocal": False, "IsWeaponLocal": False, "Semantic": 1, "IsVirtual": False,
+                       "Category": 1, "IsScalable": True, "ContextFlags": [], "DotFlag": []}
+        text[stat] = {"stats": [stat], "variants": [{"conds": [(1, None, None)], "modes": [], "text": wording,
+                                                     "handlers": {}}]}
+    return {"stats": stats, "text": text}
+
+
+CLIENT = _client({ELEMENTAL: "Supported Skills deal {0}% more Elemental Damage",
+                  CDSTAT: "Supported Spells deal {0}% more Hit Damage"})
 
 
 def _tables():
@@ -22,12 +40,11 @@ def _tables():
                 "BaseMultiplier": 0}
 
     return {
-        "Stats": [{"Id": "support_gem_elemental_damage_+%_final"},
-                  {"Id": "support_controlled_destruction_spell_damage_+%_final"}],
+        "Stats": [{"Id": ELEMENTAL}, {"Id": CDSTAT}],
         "ActiveSkillType": [{"Id": "Hit"}, {"Id": "Spell"}, {"Id": "AND"}],
         "GrantedEffects": [effect(EF, [0], 0), effect(CD, [0, 1, 2], 1)],
-        "GrantedEffectStatSets": [{"ConstantStats": [0], "ConstantStatsValues": [30]},
-                                  {"ConstantStats": [1], "ConstantStatsValues": [-40]}],
+        "GrantedEffectStatSets": [{"ConstantStats": [0], "ConstantStatsValues": [30], "ImplicitStats": []},
+                                  {"ConstantStats": [1], "ConstantStatsValues": [-40], "ImplicitStats": []}],
         "GrantedEffectsPerLevel": [
             {"GrantedEffect": e, "Level": lv, "CostMultiplier": 100, "ReservationMultiplier": 100}
             for e in (0, 1) for lv in (1, 2)],
@@ -35,13 +52,18 @@ def _tables():
     }
 
 
+def _project(t, client=CLIENT):
+    return project_supports(t, "v3", client)
+
+
 def test_projection():
-    out = project_supports(_tables())
+    out = _project(_tables())
     assert [(d["effect_id"], d["level"]) for d in out] == [(CD, 1), (CD, 2), (EF, 1), (EF, 2)]
-    assert out[0] == {"effect_id": CD, "level": 1, "effect_row": 1, "level_row": 2, "stat_level_row": 2,
-                      "required": ["Hit", "Spell"],
-                      "stat_id": "support_controlled_destruction_spell_damage_+%_final", "percent": -40}
-    assert out[2]["required"] == ["Hit"] and out[2]["percent"] == 30
+    assert out[0]["required"] == ["Hit", "Spell"] and out[0]["stat_level_row"] == 2
+    assert [(m["stat"], m["name"], m["kind"], m["value"], m["types"], m["tags"]) for m in out[0]["mods"]] == [
+        (CDSTAT, "Damage", "MORE", -40, None, ["Hit", "Spell"])]
+    assert out[2]["required"] == [] and out[2]["mods"][0]["types"] == ("cold", "fire", "lightning")
+    assert out[2]["mods"][0]["value"] == 30 and out[2]["mods"][0]["source"] == "grammar"
 
 
 def _set(path, value):
@@ -105,27 +127,26 @@ BAD = [
 
 
 @pytest.mark.parametrize("mutate", BAD)
-def test_rejects(mutate):
+def test_a_changed_table_never_projects_the_same_rows(mutate):
     t = _tables()
     mutate(t)
-    with pytest.raises(ValueError):
-        project_supports(t)
+    try:
+        out = _project(t)
+    except ValueError:
+        return
+    assert out != _project(_tables())
 
 
 def _index():
-    return {(d["effect_id"], d["level"]): d for d in project_supports(_tables())}
+    return {(d["effect_id"], d["level"]): d for d in _project(_tables())}
 
 
-def test_scale_separate_more_and_elemental_only():
+def test_scale_applies_the_extra_increased_and_more_only():
+    # The supports' own rows go through the character model: scale checks the selection and applies what the caller passes.
     ranges = {"fire": (10, 20), "physical": (10, 20)}
-    out = scale(ranges, {"Hit"}, ((EF, 1),), _index(), increased=(50,))
+    out = scale(ranges, {"Hit"}, ((EF, 1),), _index(), increased=(50,), more=((30, ("fire",)),))
     assert out["fire"] == (Fraction(10) * Fraction(3, 2) * Fraction(13, 10), Fraction(20) * Fraction(3, 2) * Fraction(13, 10))
     assert out["physical"] == (Fraction(15), Fraction(30))
-
-
-def test_scale_stacks_each_more():
-    out = scale({"cold": (100, 100)}, {"Hit", "Spell"}, ((EF, 1), (CD, 1)), _index())
-    assert out["cold"] == (Fraction(100) * Fraction(13, 10) * Fraction(6, 10),) * 2
 
 
 @pytest.mark.parametrize("args", [
@@ -141,10 +162,13 @@ def test_scale_rejects(args):
         scale(*args, _index())
 
 
-def test_scale_rejects_malformed_entry_and_bool_increase():
+def test_scale_refuses_an_entry_of_the_retired_catalogs():
     idx = _index()
-    idx[(EF, 1)] = dict(idx[(EF, 1)], percent=True)
-    with pytest.raises(ValueError):
+    idx[(EF, 1)] = {"effect_id": EF, "level": 1, "stat_id": ELEMENTAL, "percent": 30}  # v1 entry
+    with pytest.raises(ValueError, match="retired"):
+        scale({"fire": (1, 2)}, {"Hit"}, ((EF, 1),), idx)
+    idx[(EF, 1)] = dict(idx[(EF, 2)], level=1, mods=[{"stat": ELEMENTAL, "kind": "MORE", "value": 30}])  # v2 entry
+    with pytest.raises(ValueError, match="retired"):
         scale({"fire": (1, 2)}, {"Hit"}, ((EF, 1),), idx)
     with pytest.raises(ValueError):
         scale({"fire": (1, 2)}, {"Hit"}, (), _index(), increased=(True,))
@@ -158,16 +182,19 @@ def test_bad_identity_or_duplicate_effect(selection):
 
 def test_increases_are_summed_before_more():
     assert scale({"fire": (10, 20)}, {"Hit"}, ((EF, 1),), _index(),
-                 increased=(30, 20)) == {"fire": (Fraction(39, 2), 39)}
+                 increased=(30, 20)) == {"fire": (Fraction(15), Fraction(30))}
 
-
-# v2 catalog
 
 MP = "SupportMeleePhysicalDamagePlayer"
 INC = "SupportSyntheticIncreasePlayer"
 AREA = "SupportSyntheticAreaPlayer"
 PHYS = "support_melee_physical_damage_+%_final"
 SPEED = "support_melee_physical_damage_attack_speed_+%_final"
+AREASTAT = "support_area_concentrate_area_damage_+%_final"
+CLIENT2 = _client({PHYS: "Supported Skills deal {0}% more [Melee] [Physical] Damage",
+                   SPEED: "Supported Skills have {0}% more [Attack] Speed",
+                   "damage_+%": "Supported Skills deal {0}% increased Damage",
+                   AREASTAT: "Supported Skills deal {0}% more Area Damage"})
 
 
 def _tables2():
@@ -188,8 +215,7 @@ def _tables2():
     # types: 0 Melee, 1 Hit, 2 Triggered, 3 Spell, 4 Area, 5 AND, 6 OR, 7 NOT
     # stats: 0 melee physical more, 1 attack speed, 2 damage_+%, 3 area more, 4 unmodeled condition
     return {
-        "Stats": [{"Id": PHYS}, {"Id": SPEED}, {"Id": "damage_+%"},
-                  {"Id": "support_area_concentrate_area_damage_+%_final"},
+        "Stats": [{"Id": PHYS}, {"Id": SPEED}, {"Id": "damage_+%"}, {"Id": AREASTAT},
                   {"Id": "support_synthetic_condition_damage_+%_final"}],
         "ActiveSkillType": [{"Id": n} for n in ("Melee", "Hit", "Triggered", "Spell", "Area", "AND", "OR", "NOT")],
         "GrantedEffects": [
@@ -211,26 +237,28 @@ def _tables2():
     }
 
 
+def _project2(t):
+    return project_supports(t, "v3", CLIENT2)
+
+
 def _index2():
-    return {(d["effect_id"], d["level"]): d for d in project_supports(_tables2(), "v2")}
+    return {(d["effect_id"], d["level"]): d for d in _project2(_tables2())}
 
 
-def test_v1_default_and_explicit_catalog_match():
-    assert project_supports(_tables()) == project_supports(_tables(), "v1")
-    with pytest.raises(ValueError):
-        project_supports(_tables(), "v4")
+def _rows(idx, key):
+    return [(m["stat"], m["name"], m["kind"], m["value"], m["types"], m["tags"]) for m in idx[key]["mods"]]
 
 
-def test_v2_models_only_unconditional_supports():
+def test_models_only_supports_with_readable_unconditional_stats():
     idx = _index2()
     assert sorted({k[0] for k in idx}) == sorted([AREA, INC, MP])
     assert sorted(k[1] for k in idx) == [1, 1, 1, 2, 2, 2]
-    assert idx[(MP, 2)] == {
-        "effect_id": MP, "level": 2, "effect_row": 0, "level_row": 1, "stat_level_row": 1,
-        "required": ["Melee"], "allowed": ["Melee"], "excluded": ["Triggered"],
-        "mods": [{"stat": PHYS, "kind": "MORE", "value": 35}], "neutral": [SPEED], "added": [], "ignored": [],
-            "implicit": [], "cannot_crit": False}
-    assert idx[(INC, 2)]["mods"] == [{"stat": "damage_+%", "kind": "INC", "value": 24}]
+    e = idx[(MP, 2)]
+    assert (e["required"], e["allowed"], e["excluded"], e["neutral"], e["ignored"], e["added"]) == (
+        ["Attack", "Melee"], ["Melee"], ["Triggered"], [], [], [])
+    assert _rows(idx, (MP, 2)) == [(PHYS, "Damage", "MORE", 35, ("physical",), ["Melee"]),
+                                   (SPEED, "Speed", "MORE", -10, None, ["Attack"])]
+    assert _rows(idx, (INC, 2)) == [("damage_+%", "Damage", "INC", 24, None, [])]
 
 
 @pytest.mark.parametrize("mutate", [
@@ -239,54 +267,45 @@ def test_v2_models_only_unconditional_supports():
     _set(("GrantedEffectStatSets", 0, "ConstantStats"), [0, 4]),
     _set(("GrantedEffectStatSets", 0, "ConstantStatsValues"), [35, True]),
     _set(("GrantedEffectStatSetsPerLevel", 0, "BaseMultiplier"), 1),
-])
-def test_v2_excludes_unmodeled_support(mutate):
-    t = _tables2()
-    mutate(t)
-    assert MP not in {d["effect_id"] for d in project_supports(t, "v2")}
-
-
-@pytest.mark.parametrize("mutate", [
     _set(("GrantedEffectsPerLevel", 0, "Level"), True),
     _set(("GrantedEffectStatSetsPerLevel", 0, "GrantedEffects"), [1]),
-    lambda t: t["GrantedEffects"].append(dict(t["GrantedEffects"][0])),
     lambda t: t["GrantedEffectStatSetsPerLevel"].pop(0),
     lambda t: t["GrantedEffectStatSets"][0].pop("ImplicitStats"),
 ])
-def test_v2_rejects_malformed_rows(mutate):
+def test_excludes_unmodeled_or_unreadable_support(mutate):
     t = _tables2()
     mutate(t)
-    with pytest.raises(ValueError):
-        project_supports(t, "v2")
+    assert MP not in {d["effect_id"] for d in _project2(t)}
+    assert INC in {d["effect_id"] for d in _project2(t)}
 
 
-def test_type_filtered_more_hits_physical_only():
+def test_an_unreadable_unmodeled_support_does_not_stop_the_others():
+    t = _tables2()
+    t["GrantedEffects"][3]["AllowedActiveSkillTypes"] = [99]
+    assert MP in {d["effect_id"] for d in _project2(t)}
+
+
+def test_a_scope_word_needs_the_client_text():
+    stats = {d["effect_id"] for d in project_supports(_tables2(), "v3", _client({}))}
+    assert MP not in stats and AREA not in stats and INC not in stats
+
+
+def test_type_filtered_more_is_a_row_of_the_entry_not_applied_by_scale():
     out = scale({"physical": (100, 200), "fire": (100, 200)}, {"Melee", "Hit"}, ((MP, 1),), _index2())
-    assert out == {"physical": (Fraction(135), Fraction(270)), "fire": (Fraction(100), Fraction(200))}
-
-
-def test_increase_then_more_and_two_supports():
-    ranges = {"physical": (100, 200), "fire": (10, 20)}
-    tags = {"Melee", "Hit"}
-    idx = _index2()
-    out = scale(ranges, tags, ((INC, 2), (MP, 1)), idx, increased=(6,))
-    # (100 + 6 + 24)% on every type, then 135% on physical only
-    assert out["physical"] == (Fraction(100 * 130 * 135, 10000), Fraction(200 * 130 * 135, 10000))
-    assert out["fire"] == (Fraction(13), Fraction(26))
-    assert out == scale(ranges, tags, ((MP, 1), (INC, 2)), idx, increased=(6,))
+    assert out == {"physical": (Fraction(100), Fraction(200)), "fire": (Fraction(100), Fraction(200))}
+    assert _rows(_index2(), (MP, 1))[0][1:5] == ("Damage", "MORE", 35, ("physical",))
 
 
 @pytest.mark.parametrize("tags, sel", [
     ({"Hit"}, (MP, 1)),
     ({"Melee", "Triggered"}, (MP, 1)),
-    ({"Hit"}, (AREA, 1)),
 ])
-def test_v2_tag_mismatch_and_excluded_type_refused(tags, sel):
+def test_tag_mismatch_and_excluded_type_refused(tags, sel):
     with pytest.raises(ValueError):
         scale({"fire": (1, 2)}, tags, (sel,), _index2())
 
 
-def test_v2_level_boundary_and_duplicates():
+def test_level_boundary_and_duplicates():
     idx = _index2()
     scale({"fire": (1, 2)}, {"Melee"}, ((MP, 2),), idx)
     for sel in ((MP, 3), (MP, 0)):
@@ -305,33 +324,31 @@ def test_v2_level_boundary_and_duplicates():
     (["Hit"], ["Spell", "Area"], {"Hit", "Area"}, False),
     (["Hit"], ["Spell", "Area", "AND"], {"Hit", "Area"}, True),
 ])
-def test_v2_skill_type_expressions(allowed, excluded, tags, ok):
+def test_skill_type_expressions(allowed, excluded, tags, ok):
     idx = _index2()
-    idx[(INC, 1)] = dict(idx[(INC, 1)], allowed=allowed, excluded=excluded)
+    idx[(AREA, 1)] = dict(idx[(AREA, 1)], allowed=allowed, excluded=excluded)
     if ok:
-        scale({"fire": (1, 2)}, tags, ((INC, 1),), idx)
+        scale({"fire": (1, 2)}, tags, ((AREA, 1),), idx)
     else:
         with pytest.raises(ValueError):
-            scale({"fire": (1, 2)}, tags, ((INC, 1),), idx)
+            scale({"fire": (1, 2)}, tags, ((AREA, 1),), idx)
 
 
 @pytest.mark.parametrize("change", [
     {"allowed": ["AND"]}, {"allowed": None}, {"excluded": [3]},
     {"mods": [{"stat": "damage_+%", "kind": "MORE", "value": 20}]},
-    {"mods": [{"stat": "damage_+%", "kind": "INC", "value": True}]},
-    {"mods": [{"stat": "unknown_stat", "kind": "INC", "value": 20}]},
-    {"required": ["Hit"]},
+    {"mods": []},
 ])
-def test_v2_rejects_malformed_entry(change):
+def test_rejects_malformed_entry(change):
     idx = _index2()
-    idx[(INC, 1)] = dict(idx[(INC, 1)], **change)
+    idx[(AREA, 1)] = dict(idx[(AREA, 1)], **change)
     with pytest.raises(ValueError):
-        scale({"fire": (1, 2)}, {"Hit"}, ((INC, 1),), idx)
+        scale({"fire": (1, 2)}, {"Hit"}, ((AREA, 1),), idx)
 
 
-def test_v2_increase_below_minus_100_refused():
+def test_increase_below_minus_100_refused():
     with pytest.raises(ValueError):
-        scale({"fire": (1, 2)}, {"Hit"}, ((INC, 1),), _index2(), increased=(-121,))
+        scale({"fire": (1, 2)}, {"Hit"}, ((AREA, 1),), _index2(), increased=(-121,))
 
 
 def _typed(t):
@@ -339,52 +356,41 @@ def _typed(t):
     return t
 
 
-def test_v2_added_marker_types_allowed_others_refused():
+def test_added_marker_types_allowed_others_refused():
     t = _typed(_tables2())
-    t["GrantedEffects"][1]["AddedActiveSkillTypes"] = [8, 10]
-    assert [d["added"] for d in project_supports(t, "v2") if d["effect_id"] == INC] == [["Duration", "SupportedByFoo"]] * 2
-    t["GrantedEffects"][1]["AddedActiveSkillTypes"] = [8, 11]
-    assert INC not in {d["effect_id"] for d in project_supports(t, "v2")}
+    t["GrantedEffects"][2]["AddedActiveSkillTypes"] = [8, 10]
+    assert [d["added"] for d in _project2(t) if d["effect_id"] == AREA] == [["Duration", "SupportedByFoo"]] * 2
+    t["GrantedEffects"][2]["AddedActiveSkillTypes"] = [8, 11]
+    assert AREA not in {d["effect_id"] for d in _project2(t)}
 
 
-def test_v2_refuses_selection_where_one_adds_a_type_another_filters_on():
+def test_refuses_selection_where_one_adds_a_type_another_filters_on():
     t = _typed(_tables2())
-    t["GrantedEffects"][1]["AddedActiveSkillTypes"] = [8]
-    idx = {(d["effect_id"], d["level"]): d for d in project_supports(t, "v2")}
-    idx[(AREA, 1)] = dict(idx[(AREA, 1)], allowed=["Hit", "Duration", "OR"])
-    tags = {"Hit", "Area"}
-    scale({"fire": (1, 2)}, tags, ((INC, 1),), idx)
+    t["GrantedEffects"][2]["AddedActiveSkillTypes"] = [8]
+    idx = {(d["effect_id"], d["level"]): d for d in _project2(t)}
+    idx[(MP, 1)] = dict(idx[(MP, 1)], allowed=["Melee", "Duration", "OR"])
+    tags = {"Melee", "Hit", "Area"}
     scale({"fire": (1, 2)}, tags, ((AREA, 1),), idx)
+    scale({"fire": (1, 2)}, tags, ((MP, 1),), idx)
     with pytest.raises(ValueError):
-        scale({"fire": (1, 2)}, tags, ((INC, 1), (AREA, 1)), idx)
+        scale({"fire": (1, 2)}, tags, ((AREA, 1), (MP, 1)), idx)
 
 
-def test_v2_ignores_ailment_stats_but_not_conditional_hit_stats():
+def test_ignores_ailment_stats_but_not_conditional_hit_stats():
     t = _tables2()
     t["Stats"] += [{"Id": "support_x_poison_effect_+%_final"}, {"Id": "support_x_hit_damage_+%_final_per_poison_stack"}]
     t["GrantedEffectStatSets"][0]["ConstantStats"].append(5)
     t["GrantedEffectStatSets"][0]["ConstantStatsValues"].append(20)
-    d = [d for d in project_supports(t, "v2") if d["effect_id"] == MP][0]
-    assert d["ignored"] == ["support_x_poison_effect_+%_final"] and d["neutral"] == [SPEED]
+    d = [d for d in _project2(t) if d["effect_id"] == MP][0]
+    assert d["ignored"] == ["support_x_poison_effect_+%_final"] and d["neutral"] == []
     t["GrantedEffectStatSets"][0]["ConstantStats"][-1] = 6
-    assert MP not in {d["effect_id"] for d in project_supports(t, "v2")}
+    assert MP not in {d["effect_id"] for d in _project2(t)}
 
 
-def test_v2_skips_unreadable_unmodeled_support_but_raises_for_modeled():
-    t = _tables2()
-    t["GrantedEffects"][3]["AllowedActiveSkillTypes"] = [99]
-    assert MP in {d["effect_id"] for d in project_supports(t, "v2")}
-    t = _tables2()
-    t["GrantedEffects"][0]["AllowedActiveSkillTypes"] = [99]
-    with pytest.raises(ValueError):
-        project_supports(t, "v2")
-
-
-def test_v2_empty_allowed_list_is_unrestricted():
-    # PoB CalcTools.lua:132: an empty require list supports any skill.
+def test_empty_allowed_list_is_unrestricted():
     t = _tables2()
     t["GrantedEffects"][0]["AllowedActiveSkillTypes"] = []
-    assert "SupportMeleePhysicalDamagePlayer" in {e["effect_id"] for e in project_supports(t, catalog="v2")}
+    assert MP in {e["effect_id"] for e in _project2(t)}
 
 
 @pytest.mark.parametrize("stat", ["aftershock_damage_+%_final_from_support_dual_cascade_aftershocks",
@@ -398,22 +404,22 @@ def _implicit(*ids):
     t = _tables2()
     base = len(t["Stats"])
     t["Stats"] += [{"Id": i} for i in ids]
-    t["GrantedEffectStatSets"][1]["ImplicitStats"] = list(range(base, base + len(ids)))
+    t["GrantedEffectStatSets"][2]["ImplicitStats"] = list(range(base, base + len(ids)))
     return t
 
 
 def _entry(t):
-    return {d["effect_id"]: d for d in project_supports(t, "v2")}.get(INC)
+    return {d["effect_id"]: d for d in _project2(t)}.get(AREA)
 
 
-def test_v2_neutral_implicit_flags_are_allowed():
+def test_neutral_implicit_flags_are_allowed():
     for flag in ("cannot_inflict_elemental_ailments", "never_ignite", "never_freeze", "cannot_cause_bleeding",
                  "wall_is_created_in_a_circle_instead", "cannot_break_armour"):
         d = _entry(_implicit(flag))
         assert d["implicit"] == [flag] and d["cannot_crit"] is False
 
 
-def test_v2_global_cannot_crit_is_recorded_on_the_entry():
+def test_global_cannot_crit_is_recorded_on_the_entry():
     d = _entry(_implicit("global_cannot_crit", "never_ignite"))
     assert d["cannot_crit"] is True and d["implicit"] == ["global_cannot_crit", "never_ignite"]
 
@@ -421,12 +427,6 @@ def test_v2_global_cannot_crit_is_recorded_on_the_entry():
 @pytest.mark.parametrize("flag", ["triggered_by_generic_ongoing_trigger", "skill_used_by_totem", "no_cost",
                                   "base_skill_is_sealed_skill", "curse_apply_as_curse_zone",
                                   "skill_has_spectral_arrows"])
-def test_v2_other_implicit_stats_stay_refused(flag):
+def test_other_implicit_stats_stay_refused(flag):
     assert _entry(_implicit(flag)) is None
     assert _entry(_implicit("never_ignite", flag)) is None
-
-
-def test_v1_ignores_implicit_stats_unchanged():
-    t = _tables()
-    t["GrantedEffectStatSets"][0]["ImplicitStats"] = [0]
-    assert project_supports(t) == project_supports(_tables())

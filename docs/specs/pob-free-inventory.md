@@ -39,7 +39,7 @@ client, kept), **formula** (a rule, not a table; PoB is its oracle), **by design
 | T1 | was `catalog/passives.py` `_STATS` (41), `_DEFENCE_STATS` (28), `_WEAPON_STATS` (28), `all_templates`, `make_rows`, `classify` | stat id to (name, kind, damage types, tags, keywords, weapons) for 97 stats | stat lexicon (E3) reproduces 66 exactly; 27 differ only by PoB's `Hit` tag (weapon-class and attack-speed rows); 0 other; 4 are off the tree | retired: moved to `scripts/pob_stat_table.py`, a test reference. The engine has no copy; the 27 differences are an audited comparison, not engine data |
 | T2 | `catalog/gear.py` `item_modifiers`, `load`, `capture` | the only shipped reader of T1: the `gear_mods/1` snapshot (typed-hit/4 and /5, gear hash `e7b55cc8...`) | `gear_mods/2` (hash `188fa6d2...`, lexicon, typed-hit/6) | retired: `gear.load` refuses `gear_mods/1`; typed-hit/4 and `skill_conversions/1` are refused by `DamageReplay` |
 | T3 | `catalog/passives.py:22` `_DAMAGE` (7), `:27` `_OTHER` (7), `:30` `DEFENCE_NAMES` (17), `:34` `WEAPON_FLAGS` (18) | modifier names and weapon class names | row vocabulary, a naming convention (issue scope note); the client has no such names | no source (kept) |
-| T4 | `catalog/hit_supports.py:20` `_STATS` (26), `:11` `_SPECS` (2), `:49` `_NEUTRAL` (3) | v1/v2 support stat table | support text IS in the client, in `gem_stat_descriptions.csd`, `meta_gem_stat_descriptions.csd` and `stat_descriptions.csd` (all 26 ids found; the three files PR 1 read do not hold it). The v1/v2 damage snapshot (`typed_damage/3`, damage hash `6a14155b...`) embeds this table's rows and every audit, smoke digest and score pins it, so deriving them from the text replaces the support catalog. That is the v3 catalog (typed-hit/8, stat id grammar), already client-derived | no source in the pinned v1/v2 path (kept, frozen); v1/v2 retirement is its own change, on v3 |
+| T4 | was `catalog/hit_supports.py` `_STATS` (26), `_SPECS` (2), `_NEUTRAL` (3) | v1/v2 support stat table | support text is in the client: `gem_stat_descriptions.csd` (26 of the 29 ids), `meta_gem_stat_descriptions.csd` (`trigger_meta_gem_damage_+%_final`) and `stat_descriptions.csd` (`support_hourglass_damage_+%_final`); `wall_maximum_length_+%` has none | replaced (#292): the engine has no copy. The support catalog v3 reads the gem description files first (`client_stats.capture_support`, `load_support`; the global text and the other readers are unchanged) through lexicon version 3 (`fixtures/stat_lexicon_support.json`). The v1/v2 catalogs are refused with a pointer to v3 (`project_supports`, `typed_v3.capture`, `DamageReplay` on a snapshot with their entries). The table is `scripts/support_stat_table.py`, a test reference: of its 26 stats, 20 equal the client row and 6 differ (listed in `docs/evidence/P07/supports-client-434e656/README.md`); of the 3 neutral stats, 2 stay neutral and attack speed is a modeled row |
 | T5 | `catalog/skill_conversions.py` `STAT_MAP` | `Skill<From>DamageConvertTo<To>`, `DamageGainAs<To>` names | client has the same family under `active_skill_<src>_damage_%_to_convert_to_<dst>` (11 ids) and `active_skill_<src\|all>_damage_%_to_gain_as_<dst>` (25 + 5 `all`) | replaced (PR 2): the 41 ids are in the map (68). No skill stat set of this build lists them, so no hit changes |
 | T6 | `catalog/skill_conversions.py` refusal strings | "conditional in PoB", "no unconditional PoB stat mapping" | stored in the `/2` snapshot | replaced (PR 2): "conditional stat", "no unconditional engine stat mapping". Moves `skill_conversions/2` |
 
@@ -180,10 +180,10 @@ storage/legacy.py 1
 
 ## Counts
 
-Rows by status after PR 2, one per ID above: done 5 (E1 to E5), replaced 9 (P1 to P7 in PR 1; T5 and T6 in PR 2), retired 2 (T1, T2),
-declared 5 (N1 to N5, in `catalog/engine_constants.py`), no source 3 (T3, T4, N7), formula 4 (N6, N8, N9, N10), mana (inventory only) 4
+Rows by status after #292, one per ID above: done 5 (E1 to E5), replaced 10 (P1 to P7 in PR 1; T5 and T6 in PR 2; T4 in #292), retired 2 (T1, T2),
+declared 5 (N1 to N5, in `catalog/engine_constants.py`), no source 2 (T3, N7), formula 4 (N6, N8, N9, N10), mana (inventory only) 4
 (M1 to M4, owned by #280; #284 landed, the readers named there are unchanged), by design 3 (O1 to O3). Every row has a status and a reason; the rows that are not replaced or retired are the
-vocabulary (T3), the pinned v1/v2 support table (T4), the weapon class names (N7), the declared constants, the formulas, the mana rows
+vocabulary (T3), the weapon class names (N7), the declared constants, the formulas, the mana rows
 that #280 owns and the PoB-facing code.
 
 ## PR 2 result (#259)
@@ -214,6 +214,30 @@ PoB oracle comparisons (saved PoB results replayed): keystones 193 ok; jewels 10
 nodes the PoB tree lacks (records `e12b06f5...`); mana 84 ok; recovery 78 ok; geometry (live PoB) `/2` and `/3` outputs identical to the committed ones; the PoB scenario comparisons inside
 typed-hit/6, the defences audits and the parity audit are in the table above. "Before" values are a run of origin/main 8782e4d (after #284, #285, #287); #288 (recovery) and #290 (switchable nodes) moved none of them.
 
-Not changed here, by decision: O1 (catalog export), O3 and M1 to M4 (see their rows), and T4. T4's support text is in the client; reading the
-26 stats from it replaces the v1/v2 support catalog and moves every digest that embeds the damage snapshot, so it belongs with the v1/v2
-retirement on the v3 catalog.
+Not changed here, by decision: O1 (catalog export), O3 and M1 to M4 (see their rows). T4 was left for the v1/v2 retirement on the v3 catalog: #292 (below).
+
+## #292: support rows from the client stat text (T4)
+
+The v1/v2 support table is out of the engine. `docs/evidence/P07/supports-client-434e656/README.md` has the commands and outputs.
+
+Per stat (`scripts/check_support_table.py`, the 26 stats of the table against the client text, the lexicon and the id grammar): 20 equal (kind, damage types, required
+tags). The 6 that differ: `support_controlled_destruction_spell_damage_+%_final` (the text says "Supported Spells deal more Hit Damage": tags Hit and Spell, the table had Hit; the support is spell-only anyway),
+`support_additional_fissures_damage_+%_final` (the text names no scope, the table had Hit), `support_slow_cast_spell_damage_+%_final` (text: Supported Spells, tag Spell, the table none),
+`support_sunblast_hazard_hazard_damage_+%_final` (text: Hazards created by Supported Skills, tag Hazard, the table none), `support_wall_fortress_hit_damage_+%_final` (text: with Hits, tag Hit, the table none),
+`trigger_meta_gem_damage_+%_final` (a meta gem stat: "Socketed Skills", the id is not support-scoped, v3 refuses it). Of the 3 neutral stats, `support_melee_physical_damage_attack_speed_+%_final` is the attack speed row of the support (modeled), the other
+two (area of effect, wall length) are geometry stats and stay neutral. The neutral stats are a rule on the id (`_GEOMETRY`, 9 ids in this build); no effect is modeled that the table did not model because of it.
+
+Moved digests (build 27491293), every one by the same cause: the damage snapshot now holds the v3 support entries read from the client text (24 effects; the v2 snapshot had 13).
+
+| What | Old | New |
+|---|---|---|
+| damage snapshot (`typed_v3.capture`, `--damage-hash`) | `6a14155b19d40b406f2bf4921e5e223a403cac8bea13b49855dc55a332eb2cb7` (v2) | `890901cb5773c713b38b3a02d48ff7826754cafc91904cb37582aa3ca12b4e9f` (v3; the v3 snapshot before the gem files were read was `ba3a7bdc...`) |
+| smoke `scores_digest` (13 runs) | `c072c515...` and the others of `pob-free-2-8782e4d` | `2f85401b...` and the others (the evidence README lists all 13) |
+| smoke `ranking_digest` of the two scorable pools | `6753e9b1...`, `995dfeec...` | `dbfa5cc9...`, `64fc91f2...` |
+| `typed_damage/1` and `/2` snapshots (`typed-damage.md`, `stat-sets.md`) | `56872b62...`, `29c13dcf...` | `bf4ccc43...`, `72d14141...` (no v1 support entries; `supports` is empty) |
+| support wording map hash | `91fdbf56...` | `721d2ab2...` |
+| scorer rule label | `typed-hit/6` | `typed-hit/8` (keystones oracle output lines) |
+
+Every output field of the smoke runs other than the digests is equal (counts, coverage, top 5). Unchanged: typed-hit/6 audit `1a7ef8f6...` (output byte equal), conditions `40aeb64f...`, scoring parity records `cdcf7014...`
+(the printed count of ranked builds is 28 of 45, was 29: `pob/lightning_arrow_conc_area`, Concentrated Area, coverage 1.0 to 0.0, hit and DPS equal; its Area-scoped row is now a listed row that the non-area hit does not use),
+defences, lexicon, class base, passives, gear, constants, geometry. Supports ceiling: 264 of 785 reachable and 24 modeled (was 245 and 22). Retired as a run, no new value: the typed-hit/3 audit (`check_typed_v3.py`, its support scenarios read v1/v2).
