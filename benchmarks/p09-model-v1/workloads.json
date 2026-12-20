@@ -1,33 +1,26 @@
 {
  "gameplay_validated": false,
  "hashes": {
-  "p09-model-boss-open": "a0b5334dd56e9b6573546bbec1d48c266a0d7b1bb6e60b57c4d6b799674a247b",
-  "p09-model-boss-phased": "18c691aa264095bbe606193de60b36be17f7edb09345c5b3b822bd9ab04169a3",
-  "p09-model-clear-dense": "4994f28b064b1820cd88f8236dfbfb9f7620f4e56a19c57bd1dcc86865254dee",
-  "p09-model-clear-spread": "d49c46d46827a1a1e9151ad2b26a0721ae35393218e97a37cb6f5616c7a49095"
+  "p09-model-boss-open": "86950f19492cdd0b68bbf2d604a56c722a8f21b1b75a6dd89fc1ca04c959021e",
+  "p09-model-boss-phased": "b96e07b3c5ece0b3ddaaa06c084d87f3441625e92134c5b915a2043d5829cf6b",
+  "p09-model-clear-dense": "725c866050d39db6f77701a3a446ab7f90ec49b50161d36cfc4202409b06b649",
+  "p09-model-clear-spread": "6119ee5d567a244296e208388407cd5ef062f78bd3e03faea7b0375e9d7b40ce"
  },
  "monster_stats_sha256": "896307cbabff01851c876ebff0f7f535841f89dc0cf50301e47e99c0d6e4e723",
- "schema": "workload-set/1",
- "set_hash": "1c82960f963c6f26070e8900feb92b444e3c6075f89044e9eec3b53a8fc5d7f9",
+ "monster_varieties_sha256": "ae7841af90ab7acdd62e219e9a2e30a3581e2f418ba305bf7f300541ce8b229d",
+ "schema": "workload-set/2",
+ "set_hash": "fd80e0b081f0da3240d91685410becadb3c5cb76a4bc08360feeb77b2283e347",
  "tier": "G3M",
- "version": "p09-model-workloads/1",
+ "version": "p09-model-workloads/2",
  "workloads": [
   {
    "assumptions": {
-    "attack_interval_us": {
-     "alternatives": [
-      800000,
-      2000000
-     ],
-     "basis": "the client files read here state no monster attack interval",
-     "value": 1200000
-    },
     "attack_multiplier_pct": {
      "alternatives": [
       50,
       200
      ],
-     "basis": "the client files read here do not turn the level's damage into one hit; the multiplier is a declared percent of it",
+     "basis": "the client files read here do not give the damage effectiveness of the monster's attack; a declared percent of the level damage",
      "value": 100
     },
     "attack_shares_pct": {
@@ -44,6 +37,14 @@
      "value": {
       "physical": 100
      }
+    },
+    "attack_time_scale_pct": {
+     "alternatives": [
+      67,
+      150
+     ],
+     "basis": "monster attack time modifiers (Mods rows) are not traced; 100 is the variety's AttackSpeed read as milliseconds",
+     "value": 100
     },
     "hit_horizon_s": {
      "alternatives": [
@@ -68,14 +69,6 @@
      "basis": "layout presets are geometry inputs (combat/geometry dense_layout and spread_layout); packs are not client data",
      "value": 12
     },
-    "life_multiplier_pct": {
-     "alternatives": [
-      150,
-      300
-     ],
-     "basis": "the captured client table holds no rarity or variety life multiplier; 100 is the table value as stored",
-     "value": 100
-    },
     "monster_level": {
      "alternatives": [
       75,
@@ -84,22 +77,21 @@
      "basis": "the monster level is chosen; its life, armour, evasion, accuracy and damage are client values (DefaultMonsterStats)",
      "value": 80
     },
-    "resistances": {
+    "rarity_life_pct": {
      "alternatives": [
-      {
-       "chaos": 0,
-       "cold": 25,
-       "fire": 25,
-       "lightning": 25
-      }
+      150,
+      300
      ],
-     "basis": "the captured client table holds no natural resistances (monster resistances are not in DefaultMonsterStats)",
-     "value": {
-      "chaos": 0,
-      "cold": 0,
-      "fire": 0,
-      "lightning": 0
-     }
+     "basis": "no rarity life multiplier is in the client files read (the rarity scaling tables are in the pinned schema, not in the installed client); 100 is the variety's own multiplier alone",
+     "value": 100
+    },
+    "resistance_tier": {
+     "alternatives": [
+      3,
+      1
+     ],
+     "basis": "the client resistance rows have five tier columns and the files read here do not say which applies; the baseline is the fourth, which equals 15 (minor) and 30 (major), the lowest non-zero column",
+     "value": 4
     },
     "route_leg_units": {
      "alternatives": [
@@ -140,16 +132,158 @@
      ],
      "basis": "a stated pass threshold, not game data",
      "value": 90
+    },
+    "variety": {
+     "alternatives": [
+      {
+       "id": "Metadata/Monsters/Skeletons/Basic/GraveSkeletonCasterFire",
+       "index": 406,
+       "rule": "first row in table order under Metadata/Monsters/ with life 100, damage 100, attack 1500, not a boss, resistance rows [5]"
+      },
+      {
+       "id": "Metadata/Monsters/CrazedCannibalPicts/PictMaleAxeShield",
+       "index": 1072,
+       "rule": "first row in table order under Metadata/Monsters/ with life 110, damage 100, attack 1500, not a boss, resistance rows [0]"
+      }
+     ],
+     "basis": "a client MonsterVarieties row, pinned by index and id and chosen by the rule in the row; its LifeMultiplier, DamageMultiplier, AttackSpeed and (through its MonsterTypes row) resistances are client values. The alternatives are other client rows",
+     "value": {
+      "id": "Any",
+      "index": 0,
+      "rule": "the row with Id Any (the generic monster): life 100, damage 100, attack 830, no resistances"
+     }
     }
    },
    "gameplay_validated": false,
    "id": "p09-model-clear-dense",
    "kind": "clear",
    "layout": "dense",
-   "schema": "workload/1",
-   "set_version": "p09-model-workloads/1",
+   "layout_positions": [
+    [
+     "t0",
+     0,
+     0
+    ],
+    [
+     "t1",
+     12,
+     0
+    ],
+    [
+     "t2",
+     24,
+     0
+    ],
+    [
+     "t3",
+     36,
+     0
+    ],
+    [
+     "t4",
+     48,
+     0
+    ],
+    [
+     "t5",
+     0,
+     12
+    ],
+    [
+     "t6",
+     12,
+     12
+    ],
+    [
+     "t7",
+     24,
+     12
+    ],
+    [
+     "t8",
+     36,
+     12
+    ],
+    [
+     "t9",
+     48,
+     12
+    ],
+    [
+     "t10",
+     0,
+     24
+    ],
+    [
+     "t11",
+     12,
+     24
+    ],
+    [
+     "t12",
+     24,
+     24
+    ],
+    [
+     "t13",
+     36,
+     24
+    ],
+    [
+     "t14",
+     48,
+     24
+    ],
+    [
+     "t15",
+     0,
+     36
+    ],
+    [
+     "t16",
+     12,
+     36
+    ],
+    [
+     "t17",
+     24,
+     36
+    ],
+    [
+     "t18",
+     36,
+     36
+    ],
+    [
+     "t19",
+     48,
+     36
+    ],
+    [
+     "t20",
+     0,
+     48
+    ],
+    [
+     "t21",
+     12,
+     48
+    ],
+    [
+     "t22",
+     24,
+     48
+    ],
+    [
+     "t23",
+     36,
+     48
+    ]
+   ],
+   "schema": "workload/2",
+   "set_version": "p09-model-workloads/2",
    "sources": {
-    "client_columns": [
+    "level_columns": [
      "life",
      "armour",
      "evasion",
@@ -158,26 +292,26 @@
     ],
     "monster_stats": "catalog.monster_stats/1",
     "monster_stats_sha256": "896307cbabff01851c876ebff0f7f535841f89dc0cf50301e47e99c0d6e4e723",
-    "route_unit": "ten units are one metre (client area radius unit)"
+    "monster_varieties": "catalog.monster_varieties/1",
+    "monster_varieties_sha256": "ae7841af90ab7acdd62e219e9a2e30a3581e2f418ba305bf7f300541ce8b229d",
+    "route_unit": "ten units are one metre (client area radius unit)",
+    "variety_columns": [
+     "life_multiplier",
+     "damage_multiplier",
+     "attack_speed",
+     "resistances"
+    ]
    },
    "tier": "G3M"
   },
   {
    "assumptions": {
-    "attack_interval_us": {
-     "alternatives": [
-      800000,
-      2000000
-     ],
-     "basis": "the client files read here state no monster attack interval",
-     "value": 1200000
-    },
     "attack_multiplier_pct": {
      "alternatives": [
       50,
       200
      ],
-     "basis": "the client files read here do not turn the level's damage into one hit; the multiplier is a declared percent of it",
+     "basis": "the client files read here do not give the damage effectiveness of the monster's attack; a declared percent of the level damage",
      "value": 100
     },
     "attack_shares_pct": {
@@ -194,6 +328,14 @@
      "value": {
       "physical": 100
      }
+    },
+    "attack_time_scale_pct": {
+     "alternatives": [
+      67,
+      150
+     ],
+     "basis": "monster attack time modifiers (Mods rows) are not traced; 100 is the variety's AttackSpeed read as milliseconds",
+     "value": 100
     },
     "hit_horizon_s": {
      "alternatives": [
@@ -218,14 +360,6 @@
      "basis": "layout presets are geometry inputs (combat/geometry dense_layout and spread_layout); packs are not client data",
      "value": 60
     },
-    "life_multiplier_pct": {
-     "alternatives": [
-      150,
-      300
-     ],
-     "basis": "the captured client table holds no rarity or variety life multiplier; 100 is the table value as stored",
-     "value": 100
-    },
     "monster_level": {
      "alternatives": [
       75,
@@ -234,22 +368,21 @@
      "basis": "the monster level is chosen; its life, armour, evasion, accuracy and damage are client values (DefaultMonsterStats)",
      "value": 80
     },
-    "resistances": {
+    "rarity_life_pct": {
      "alternatives": [
-      {
-       "chaos": 0,
-       "cold": 25,
-       "fire": 25,
-       "lightning": 25
-      }
+      150,
+      300
      ],
-     "basis": "the captured client table holds no natural resistances (monster resistances are not in DefaultMonsterStats)",
-     "value": {
-      "chaos": 0,
-      "cold": 0,
-      "fire": 0,
-      "lightning": 0
-     }
+     "basis": "no rarity life multiplier is in the client files read (the rarity scaling tables are in the pinned schema, not in the installed client); 100 is the variety's own multiplier alone",
+     "value": 100
+    },
+    "resistance_tier": {
+     "alternatives": [
+      3,
+      1
+     ],
+     "basis": "the client resistance rows have five tier columns and the files read here do not say which applies; the baseline is the fourth, which equals 15 (minor) and 30 (major), the lowest non-zero column",
+     "value": 4
     },
     "route_leg_units": {
      "alternatives": [
@@ -290,16 +423,98 @@
      ],
      "basis": "a stated pass threshold, not game data",
      "value": 90
+    },
+    "variety": {
+     "alternatives": [
+      {
+       "id": "Any",
+       "index": 0,
+       "rule": "the row with Id Any (the generic monster): life 100, damage 100, attack 830, no resistances"
+      },
+      {
+       "id": "Metadata/Monsters/CrazedCannibalPicts/PictMaleAxeShield",
+       "index": 1072,
+       "rule": "first row in table order under Metadata/Monsters/ with life 110, damage 100, attack 1500, not a boss, resistance rows [0]"
+      }
+     ],
+     "basis": "a client MonsterVarieties row, pinned by index and id and chosen by the rule in the row; its LifeMultiplier, DamageMultiplier, AttackSpeed and (through its MonsterTypes row) resistances are client values. The alternatives are other client rows",
+     "value": {
+      "id": "Metadata/Monsters/Skeletons/Basic/GraveSkeletonCasterFire",
+      "index": 406,
+      "rule": "first row in table order under Metadata/Monsters/ with life 100, damage 100, attack 1500, not a boss, resistance rows [5]"
+     }
     }
    },
    "gameplay_validated": false,
    "id": "p09-model-clear-spread",
    "kind": "clear",
    "layout": "spread",
-   "schema": "workload/1",
-   "set_version": "p09-model-workloads/1",
+   "layout_positions": [
+    [
+     "t0",
+     0,
+     0
+    ],
+    [
+     "t1",
+     60,
+     0
+    ],
+    [
+     "t2",
+     120,
+     0
+    ],
+    [
+     "t3",
+     180,
+     0
+    ],
+    [
+     "t4",
+     240,
+     0
+    ],
+    [
+     "t5",
+     300,
+     0
+    ],
+    [
+     "t6",
+     360,
+     0
+    ],
+    [
+     "t7",
+     420,
+     0
+    ],
+    [
+     "t8",
+     480,
+     0
+    ],
+    [
+     "t9",
+     540,
+     0
+    ],
+    [
+     "t10",
+     600,
+     0
+    ],
+    [
+     "t11",
+     660,
+     0
+    ]
+   ],
+   "schema": "workload/2",
+   "set_version": "p09-model-workloads/2",
    "sources": {
-    "client_columns": [
+    "level_columns": [
      "life",
      "armour",
      "evasion",
@@ -308,27 +523,27 @@
     ],
     "monster_stats": "catalog.monster_stats/1",
     "monster_stats_sha256": "896307cbabff01851c876ebff0f7f535841f89dc0cf50301e47e99c0d6e4e723",
-    "route_unit": "ten units are one metre (client area radius unit)"
+    "monster_varieties": "catalog.monster_varieties/1",
+    "monster_varieties_sha256": "ae7841af90ab7acdd62e219e9a2e30a3581e2f418ba305bf7f300541ce8b229d",
+    "route_unit": "ten units are one metre (client area radius unit)",
+    "variety_columns": [
+     "life_multiplier",
+     "damage_multiplier",
+     "attack_speed",
+     "resistances"
+    ]
    },
    "tier": "G3M"
   },
   {
    "assumptions": {
-    "attack_interval_us": {
-     "alternatives": [
-      1666666,
-      4166666
-     ],
-     "basis": "the client files read here state no monster attack interval",
-     "value": 2500000
-    },
     "attack_multiplier_pct": {
      "alternatives": [
-      150,
-      600
+      50,
+      200
      ],
-     "basis": "the client files read here do not turn the level's damage into one hit; the multiplier is a declared percent of it",
-     "value": 300
+     "basis": "the client files read here do not give the damage effectiveness of the monster's attack; a declared percent of the level damage",
+     "value": 100
     },
     "attack_shares_pct": {
      "alternatives": [
@@ -344,6 +559,14 @@
      "value": {
       "physical": 100
      }
+    },
+    "attack_time_scale_pct": {
+     "alternatives": [
+      67,
+      150
+     ],
+     "basis": "monster attack time modifiers (Mods rows) are not traced; 100 is the variety's AttackSpeed read as milliseconds",
+     "value": 100
     },
     "hit_horizon_s": {
      "alternatives": [
@@ -366,14 +589,6 @@
      "basis": "layout presets are geometry inputs (combat/geometry dense_layout and spread_layout); packs are not client data",
      "value": 1
     },
-    "life_multiplier_pct": {
-     "alternatives": [
-      3750,
-      7500
-     ],
-     "basis": "the captured client table holds no rarity or variety life multiplier; 100 is the table value as stored",
-     "value": 2500
-    },
     "monster_level": {
      "alternatives": [
       75,
@@ -382,22 +597,21 @@
      "basis": "the monster level is chosen; its life, armour, evasion, accuracy and damage are client values (DefaultMonsterStats)",
      "value": 80
     },
-    "resistances": {
+    "rarity_life_pct": {
      "alternatives": [
-      {
-       "chaos": 0,
-       "cold": 25,
-       "fire": 25,
-       "lightning": 25
-      }
+      150,
+      300
      ],
-     "basis": "the captured client table holds no natural resistances (monster resistances are not in DefaultMonsterStats)",
-     "value": {
-      "chaos": 20,
-      "cold": 30,
-      "fire": 30,
-      "lightning": 30
-     }
+     "basis": "no rarity life multiplier is in the client files read (the rarity scaling tables are in the pinned schema, not in the installed client); 100 is the variety's own multiplier alone",
+     "value": 100
+    },
+    "resistance_tier": {
+     "alternatives": [
+      3,
+      1
+     ],
+     "basis": "the client resistance rows have five tier columns and the files read here do not say which applies; the baseline is the fourth, which equals 15 (minor) and 30 (major), the lowest non-zero column",
+     "value": 4
     },
     "route_leg_units": {
      "alternatives": [
@@ -458,16 +672,43 @@
      ],
      "basis": "a stated pass threshold, not game data",
      "value": 240
+    },
+    "variety": {
+     "alternatives": [
+      {
+       "id": "Metadata/Monsters/TwilightOrderSoldiers/TwilightOrderGuardBoss",
+       "index": 1620,
+       "rule": "first row in table order under Metadata/Monsters/ with life 288, damage 250, attack 1500, BossHealthBar, resistance rows [0]"
+      },
+      {
+       "id": "Metadata/Monsters/KaruiChieftain/KaruiCaptainBoss",
+       "index": 1557,
+       "rule": "first row in table order under Metadata/Monsters/ with life 375, damage 285, attack 1500, BossHealthBar"
+      }
+     ],
+     "basis": "a client MonsterVarieties row, pinned by index and id and chosen by the rule in the row; its LifeMultiplier, DamageMultiplier, AttackSpeed and (through its MonsterTypes row) resistances are client values. The alternatives are other client rows",
+     "value": {
+      "id": "Metadata/Monsters/VaalMonsters/ViperNapuatzi/ViperNapuatziAzmeriStandalone",
+      "index": 1142,
+      "rule": "first row in table order under Metadata/Monsters/ with life 250, damage 250, attack 1500, BossHealthBar, resistance rows [0]"
+     }
     }
    },
    "gameplay_validated": false,
    "id": "p09-model-boss-open",
    "kind": "boss",
    "layout": "spread",
-   "schema": "workload/1",
-   "set_version": "p09-model-workloads/1",
+   "layout_positions": [
+    [
+     "boss",
+     0,
+     0
+    ]
+   ],
+   "schema": "workload/2",
+   "set_version": "p09-model-workloads/2",
    "sources": {
-    "client_columns": [
+    "level_columns": [
      "life",
      "armour",
      "evasion",
@@ -476,27 +717,27 @@
     ],
     "monster_stats": "catalog.monster_stats/1",
     "monster_stats_sha256": "896307cbabff01851c876ebff0f7f535841f89dc0cf50301e47e99c0d6e4e723",
-    "route_unit": "ten units are one metre (client area radius unit)"
+    "monster_varieties": "catalog.monster_varieties/1",
+    "monster_varieties_sha256": "ae7841af90ab7acdd62e219e9a2e30a3581e2f418ba305bf7f300541ce8b229d",
+    "route_unit": "ten units are one metre (client area radius unit)",
+    "variety_columns": [
+     "life_multiplier",
+     "damage_multiplier",
+     "attack_speed",
+     "resistances"
+    ]
    },
    "tier": "G3M"
   },
   {
    "assumptions": {
-    "attack_interval_us": {
-     "alternatives": [
-      1000000,
-      2500000
-     ],
-     "basis": "the client files read here state no monster attack interval",
-     "value": 1500000
-    },
     "attack_multiplier_pct": {
      "alternatives": [
-      75,
-      300
+      50,
+      200
      ],
-     "basis": "the client files read here do not turn the level's damage into one hit; the multiplier is a declared percent of it",
-     "value": 150
+     "basis": "the client files read here do not give the damage effectiveness of the monster's attack; a declared percent of the level damage",
+     "value": 100
     },
     "attack_shares_pct": {
      "alternatives": [
@@ -512,6 +753,14 @@
      "value": {
       "physical": 100
      }
+    },
+    "attack_time_scale_pct": {
+     "alternatives": [
+      67,
+      150
+     ],
+     "basis": "monster attack time modifiers (Mods rows) are not traced; 100 is the variety's AttackSpeed read as milliseconds",
+     "value": 100
     },
     "hit_horizon_s": {
      "alternatives": [
@@ -534,14 +783,6 @@
      "basis": "layout presets are geometry inputs (combat/geometry dense_layout and spread_layout); packs are not client data",
      "value": 1
     },
-    "life_multiplier_pct": {
-     "alternatives": [
-      6000,
-      12000
-     ],
-     "basis": "the captured client table holds no rarity or variety life multiplier; 100 is the table value as stored",
-     "value": 4000
-    },
     "monster_level": {
      "alternatives": [
       78,
@@ -550,22 +791,21 @@
      "basis": "the monster level is chosen; its life, armour, evasion, accuracy and damage are client values (DefaultMonsterStats)",
      "value": 83
     },
-    "resistances": {
+    "rarity_life_pct": {
      "alternatives": [
-      {
-       "chaos": 0,
-       "cold": 25,
-       "fire": 25,
-       "lightning": 25
-      }
+      150,
+      300
      ],
-     "basis": "the captured client table holds no natural resistances (monster resistances are not in DefaultMonsterStats)",
-     "value": {
-      "chaos": 20,
-      "cold": 40,
-      "fire": 40,
-      "lightning": 40
-     }
+     "basis": "no rarity life multiplier is in the client files read (the rarity scaling tables are in the pinned schema, not in the installed client); 100 is the variety's own multiplier alone",
+     "value": 100
+    },
+    "resistance_tier": {
+     "alternatives": [
+      3,
+      1
+     ],
+     "basis": "the client resistance rows have five tier columns and the files read here do not say which applies; the baseline is the fourth, which equals 15 (minor) and 30 (major), the lowest non-zero column",
+     "value": 4
     },
     "route_leg_units": {
      "alternatives": [
@@ -595,7 +835,7 @@
       4000000,
       9000000
      ],
-     "basis": "the client files read here state no monster attack interval",
+     "basis": "a second attack stream is not in the client files read; a stated interval",
      "value": 6000000
     },
     "slam_multiplier_pct": {
@@ -603,7 +843,7 @@
       200,
       800
      ],
-     "basis": "the client files read here do not turn the level's damage into one hit; the multiplier is a declared percent of it",
+     "basis": "the client files read here do not give the damage effectiveness of the monster's attack; a declared percent of the level damage",
      "value": 400
     },
     "slam_shares_pct": {
@@ -671,16 +911,43 @@
      ],
      "basis": "a stated pass threshold, not game data",
      "value": 240
+    },
+    "variety": {
+     "alternatives": [
+      {
+       "id": "Metadata/Monsters/TitanBoss/TitanBoss",
+       "index": 429,
+       "rule": "first row in table order under Metadata/Monsters/ with life 300, damage 313, attack 6000, BossHealthBar"
+      },
+      {
+       "id": "Metadata/Monsters/VaalMonsters/ViperNapuatzi/ViperNapuatziAzmeriStandalone",
+       "index": 1142,
+       "rule": "first row in table order under Metadata/Monsters/ with life 250, damage 250, attack 1500, BossHealthBar, resistance rows [0]"
+      }
+     ],
+     "basis": "a client MonsterVarieties row, pinned by index and id and chosen by the rule in the row; its LifeMultiplier, DamageMultiplier, AttackSpeed and (through its MonsterTypes row) resistances are client values. The alternatives are other client rows",
+     "value": {
+      "id": "Metadata/Monsters/SirenMonster/SirenBoss",
+      "index": 1496,
+      "rule": "first row in table order under Metadata/Monsters/ with life 288, damage 283, attack 1500, BossHealthBar, resistance rows [2, 11]"
+     }
     }
    },
    "gameplay_validated": false,
    "id": "p09-model-boss-phased",
    "kind": "boss",
    "layout": "spread",
-   "schema": "workload/1",
-   "set_version": "p09-model-workloads/1",
+   "layout_positions": [
+    [
+     "boss",
+     0,
+     0
+    ]
+   ],
+   "schema": "workload/2",
+   "set_version": "p09-model-workloads/2",
    "sources": {
-    "client_columns": [
+    "level_columns": [
      "life",
      "armour",
      "evasion",
@@ -689,7 +956,15 @@
     ],
     "monster_stats": "catalog.monster_stats/1",
     "monster_stats_sha256": "896307cbabff01851c876ebff0f7f535841f89dc0cf50301e47e99c0d6e4e723",
-    "route_unit": "ten units are one metre (client area radius unit)"
+    "monster_varieties": "catalog.monster_varieties/1",
+    "monster_varieties_sha256": "ae7841af90ab7acdd62e219e9a2e30a3581e2f418ba305bf7f300541ce8b229d",
+    "route_unit": "ten units are one metre (client area radius unit)",
+    "variety_columns": [
+     "life_multiplier",
+     "damage_multiplier",
+     "attack_speed",
+     "resistances"
+    ]
    },
    "tier": "G3M"
   }

@@ -7,6 +7,7 @@ $env:PYTHONPATH = "$PWD\pob2-optimizer;$PWD\scripts"
 $game = 'C:/Program Files (x86)/Steam/steamapps/common/Path of Exile 2'
 $tools = "$env:LOCALAPPDATA\pob2-chayula-audit\client-v1"
 python -m pob2opt.catalog.monster_stats --install $game --tools $tools --out docs/evidence/P09-MODEL/monster_stats.json
+python -m pob2opt.catalog.monster_varieties --install $game --tools $tools --out docs/evidence/P09-MODEL/monster_varieties.json
 python -m pob2opt.evaluation.workloads --write benchmarks/p09-model-v1/workloads.json
 python scripts/p09_model_workloads.py docs/evidence/P09-MODEL/strong-results.json
 python -m pytest tests/unit/test_workloads.py -q
@@ -15,9 +16,10 @@ python -m pytest tests/unit/test_workloads.py -q
 | File | Content | SHA-256 of the file |
 |---|---|---|
 | `monster_stats.json` | `catalog.monster_stats/1` capture, content hash `896307cbabff01851c876ebff0f7f535841f89dc0cf50301e47e99c0d6e4e723` (printed by the first command; the same pin as the client score evidence) | `3e2787929562e72580e54fff82f412b2d591192ed5179a2731757aec517174da` |
-| `benchmarks/p09-model-v1/workloads.json` | the four definitions, per-workload hashes, set hash `1c82960f963c6f26070e8900feb92b444e3c6075f89044e9eec3b53a8fc5d7f9` | `0ef8fc3632aefb21d5e4c3f26a2579f99e2550aa73093c31793c50f63e30906a` |
-| `strong-results.json` | result and sensitivity rows of the invented `STRONG` build (`tests/workload_fixtures.py`) on each workload | `2a4a999f127dd3a759c271a3c70402e06e34b8b056f8633261654454b3614b42` |
+| `monster_varieties.json` | `catalog.monster_varieties/1` capture (3465 varieties, 1926 types, 24 resistance rows), content hash `ae7841af90ab7acdd62e219e9a2e30a3581e2f418ba305bf7f300541ce8b229d` | `a53de98e2e46a28f54871545212e13f4c77bc6640f08db9912232a84a736e7b4` |
+| `benchmarks/p09-model-v1/workloads.json` | the four definitions, per-workload hashes, set hash `fd80e0b081f0da3240d91685410becadb3c5cb76a4bc08360feeb77b2283e347` | `1ddc13260ee23fbe0ba4ccfcdd578cb2132961d535dea2107fed6078655a34aa` |
+| `strong-results.json` | result and sensitivity rows of the invented `STRONG` (clears) and `MID` (bosses) builds (`tests/workload_fixtures.py`) | `98a6fc6cd3dd7e1c5c46cdf01fd0830ac289e665ab319fa93c1b86a121262003` |
 
-`STRONG` is a software fixture, not a scored build and not game data. The tests rerun it and compare with `strong-results.json`. The scored-build end-to-end test uses the
+`STRONG` and `MID` are software fixtures, not a scored build and not game data. The tests rerun it and compare with `strong-results.json`. The scored-build end-to-end test uses the
 `client_score` test fixtures. No file here is a recording, an Observation or a measured time; every result is tier G3M and `gameplay_validated` is false.
 The tests need neither the client nor Path of Building. Only the first command needs the client install.
