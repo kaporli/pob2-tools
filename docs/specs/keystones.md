@@ -79,7 +79,7 @@ Each choice names what the client text says and what it does not settle. The ora
   shield, all remaining damage of every type is taken from the Mana pool until it is empty, then from Life (share 100, `incoming.Defences.mana_share`). The text does not say that
   energy shield comes first; the oracle agrees (rows `*/keystone_mana_shield`: `fireball_fire_nodes` total hits 2.588 to 3.623, TotalEHP 502.1 to 702.8, Mana 273 unchanged). Max hit adds the mana pool.
   Engine model choice for the second line: the factor 0.5 (more) multiplies the mana regeneration (`combat.mana_model`: ManaRegenRecovery 10.9 to 5.5) and mana leech; the text says
-  "Recovery Rate" and flask recovery is not modeled. Regeneration is reported only with the client score's `mana` option (`docs/specs/client-score.md`). The keystone changes survival only with the keystones snapshot, as the others do.
+  "Recovery Rate" and flask recovery is not modeled. The keystone acts only with the client score's `mana` option (`docs/specs/client-score.md`, rule `+mana`; `keystones.enable_mana`): by default its row stays unapplied with the old reason and every default result is as before.
   With Chaos Inoculation the engine removes the immune chaos part of the hit from its damage sum; PoB's TotalEHP still counts it, so for those rows the oracle compares the hit counts.
   The pool is not spent by skills in survival: the mana cost of the skill is reported (`survival["mana"]`), not subtracted.
 

@@ -19,7 +19,7 @@ from dataclasses import dataclass, field
 from ..chayula.client import graph, read_tables
 from ..domain.identity import content_hash
 
-__all__ = ["COST_FLAGS", "DEFENCE_FLAGS", "HIT_FLAGS", "LEGALITY_FLAGS", "Effects", "KeystoneIndex", "capture", "load", "read", "table"]
+__all__ = ["COST_FLAGS", "DEFENCE_FLAGS", "HIT_FLAGS", "LEGALITY_FLAGS", "Effects", "KeystoneIndex", "capture", "enable_mana", "load", "read", "table"]
 
 SCHEMA = "catalog.keystones/1"
 PREFIX = "passive_keystone_"
@@ -33,6 +33,9 @@ DEFENCE_FLAGS = frozenset({"life_is_1", "chaos_immune", "evasion_to_armour", "no
                            "strength_life_halved", "es_to_mana", "damage_from_mana_first", "mana_recovery_halved"})
 # The skill cost is paid by the timed replay (`mana_cost_doubled`), the item rules by the legality checks (#276).
 COST_FLAGS = frozenset({"mana_cost_doubled"})
+# Mind Over Matter (#280) acts only in the opt-in mana model (`enable_mana`); a default index keeps its row unapplied as before.
+MANA_FLAGS = frozenset({"damage_from_mana_first", "mana_recovery_halved"})
+MANA_OFF = "no damage path from mana before life in survival, no mana recovery model"
 LEGALITY_FLAGS = frozenset({"two_handed_in_one_hand", "weapon_requirements_tripled"})
 
 # stat id -> (definition lines, [flag or None per line], {line index: reason a line has no flag}).
@@ -224,11 +227,24 @@ def load(snapshot, digest):
             stat = n["stats"][0][0]
             if stat in index:
                 raise ValueError(f"keystone stat {stat} on two nodes")
+            if set(flags) & MANA_FLAGS:
+                status, flags, reason = "refused", (), MANA_OFF
             index[stat] = Rule(stat, n["name"], n["graph_id"], status, flags, reason, lines)
     for stat in list(MODELED) + list(REFUSED):
         if stat not in index and not any(stat == (n["stats"][0][0] if n["stats"] else "") for n in index.nodes.values()):
             raise ValueError(f"stale keystone rules: {stat} is no keystone of the snapshot")
     return index
+
+
+def enable_mana(index):
+    """A copy of `index` whose Mind Over Matter rule carries its flags (the opt-in mana model)."""
+    out = KeystoneIndex(index)
+    out.nodes, out.source, out.hash = index.nodes, index.source, index.hash
+    for stat, rule in index.items():
+        status, flags, reason, lines = status_of(index.nodes[rule.graph_id])
+        if set(flags) & MANA_FLAGS:
+            out[stat] = Rule(stat, rule.name, rule.graph_id, status, flags, reason, lines)
+    return out
 
 
 def check_pairing(index, passive_index, passive_sources=None):

@@ -187,6 +187,8 @@ class ClientScorer:
         self.rule = (COVERAGES[coverage] + ("+support-wording" if getattr(replay, "support_wording", None) else "")
                      + ("+round3" if getattr(replay, "round3", False) else "") + ("+mana" if mana else ""))
         self.mana = bool(mana)
+        if self.mana:
+            replay.enable_mana()
         self._drain = {(r["effect_id"], r["level"]): any(c["type_id"] == "ManaPerMinute" for c in r["components"])
                        for r in costs["levels"]}
 

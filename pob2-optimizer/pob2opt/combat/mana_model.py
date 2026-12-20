@@ -5,7 +5,7 @@ Client data only. The regeneration rate is the client constant `character_inhere
 (Character.ot, `Constants.mana_regen_per_minute_percent`), the modifiers are the stat lexicon's rows of the build, the
 keystone is the client text of Mind Over Matter ("50% less Mana Recovery Rate"), the skill cost is the client cost row.
 The client does not say how these combine; the choices below are the engine's, checked against the oracle
-(scripts/check_keystones_pob.py rows `*/keystone_mana_shield`, docs/specs/keystones.md).
+(the oracle in scripts/, rows `*/keystone_mana_shield`; docs/specs/keystones.md).
 
 Engine model choices:
 * Regeneration per second = (maximum Mana x the client rate per minute / 6000 + flat "Regenerate N Mana per second") x
@@ -19,6 +19,8 @@ Engine model choices:
   second (expected, hit chance and crit included) x the leech percent / 100 x (1 + leech amount increases / 100), average and not paced
   by instances; it needs an Attack. A gain per hit is per landed hit of an Attack. The recovery rate factor applies to
   regeneration and leech, not to the gains. Gains on kill have no kill rate here and are listed unread.
+* Blood Magic converts the skill's Mana cost to Life (client text) and the pool is 0: `cost_resource` is "life" and the cost numbers are
+  the amount paid in Life, not Mana (no life pool or life sustain is modeled, so the ratio and `sustains` do not describe Mana).
 * Sustain ratio = mana gained per second / mana cost per second. It sustains when the ratio is at least 1 (or the skill costs
   nothing). Reported only; a build is never refused for it. When it does not sustain, `seconds_to_empty` is the pool over the net loss.
 """
@@ -132,7 +134,7 @@ def report(constants, mana, rows, raw, flags, *, paid, drain_per_minute, rate, a
     net = total - cost_s
     unread = sorted({(s, st) for s, st, _ in stats if st in ON_KILL})
     return {"schema": SCHEMA, "mana": mana, "regeneration": regen["per_second"], "leech": leech_s, "on_hit": gain_s,
-            "gain": total, "cost_per_use": per_use, "cost_per_second": cost_s, "ratio": ratio, "sustains": sustains,
+            "gain": total, "cost_resource": "life" if "no_mana" in flags else "mana", "cost_per_use": per_use, "cost_per_second": cost_s, "ratio": ratio, "sustains": sustains,
             "seconds_to_empty": None if sustains else mana / -net,
             "cost_increase": cost_inc, "cost_efficiency": cost_eff, "regen_increase": regen["increase"],
             "recovery_more": regen["more"], "unread": unread, "left_out": regen["left_out"] + left}

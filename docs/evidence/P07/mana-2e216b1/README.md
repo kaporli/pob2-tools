@@ -56,7 +56,6 @@ Not covered by the oracle (no scenario holds the stat): mana leech and on-hit ga
 
 ## Unchanged checks
 
-The keystone oracle replays as before: `check_keystones_pob.py` with `--pob-results $D/../keystones-2e216b1/pob_keystones.json`: `{'ok': 193}`. One printed number differs from `keystones-2e216b1/oracle.txt`: the coverage of
-`lexicon/mixed_11/baseline` is 0.500 (was 0.333) because its Mind Over Matter row is now applied. The catalog audit (`check_keystones.py`) gives 6 modeled, 4 partial, 28 refused on the tree, snapshot hash unchanged.
+The keystone oracle replays as before: `check_keystones_pob.py` with `--pob-results $D/../keystones-2e216b1/pob_keystones.json`: `{'ok': 193}`. Its output equals `keystones-2e216b1/oracle.txt` (Mind Over Matter acts only with the `mana` option, so `lexicon/mixed_11/baseline` keeps coverage 0.333). The catalog audit (`check_keystones.py`) gives 6 modeled, 4 partial, 28 refused on the tree, snapshot hash unchanged.
 The pinned audits of `keystones-2e216b1/audit-commands.txt` (typed4, typed5, typed6, defences-48, defences-39, defences-lexicon, conditions, parity) are rerun with the same commands and their outputs equal the saved `audit-*.txt`
 (see the pull request for the results).

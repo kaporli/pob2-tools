@@ -55,7 +55,7 @@ def test_max_hit_adds_the_mana_pool_and_the_share_is_validated():
 # ---------------------------------------------------------------- the keystone
 
 def test_mind_over_matter_is_modeled_from_the_client_text():
-    index = TK.index()
+    index = K.enable_mana(TK.index())
     rule = index["keystone_mana_shield"]
     assert rule.status == "modeled" and rule.flags == ("damage_from_mana_first", "mana_recovery_halved")
     assert "keystone_mana_shield" not in K.REFUSED
@@ -66,7 +66,21 @@ def test_mind_over_matter_is_modeled_from_the_client_text():
         K.load(stale, K.content_hash(stale))
 
 
-def test_the_flag_changes_no_pool():
+def test_a_default_index_keeps_the_old_reading():
+    """Without the mana option the keystone row is unapplied with its old reason, so a default run is what main gave."""
+    rule = TK.index()["keystone_mana_shield"]
+    assert rule.flags == () and rule.status == "refused" and rule.reason == K.MANA_OFF
+    out = K.read(TK.index(), [TK.row("keystone_mana_shield")])
+    assert out.flags == frozenset() and out.rows[0]["unapplied"] == f"keystone {rule.name}: {K.MANA_OFF}"
+    base = TK.TD.run(nodes=(1, 5, 7, 9))
+    got = TK.defend(["keystone_mana_shield"])
+    assert {k: v for k, v in got.items() if k not in ("keystones", "ignored")} == {k: v for k, v in base.items() if k != "ignored"}
+    assert got["keystones"]["flags"] == [] and not any(a[1] == "keystone_mana_shield" for a in got["applied"])
+
+
+def test_the_flag_changes_no_pool(monkeypatch):
+    real = TK.index
+    monkeypatch.setattr(TK, "index", lambda **kw: K.enable_mana(real(**kw)))
     base = TK.TD.run(nodes=(1, 5, 7, 9))
     got = TK.defend(["keystone_mana_shield"])
     assert {k: got[k] for k in ("Life", "Mana", "EnergyShield", "Armour", "Evasion")} == {
@@ -117,6 +131,11 @@ def report(**kw):
     args = dict(paid=10, drain_per_minute=0, rate=F(1), attack=True, physical_per_use=F(0), hit_pct=100)
     return MM.report(RULES, kw.pop("mana", 100), kw.pop("rows", []), kw.pop("raw", []), kw.pop("flags", frozenset()),
                      **{**args, **kw})
+
+
+def test_blood_magic_labels_the_cost_as_life():
+    assert report(paid=2)["cost_resource"] == "mana"
+    assert report(paid=2, flags=frozenset({"no_mana"}))["cost_resource"] == "life"
 
 
 def test_sustain_ratio_and_the_time_to_empty():
@@ -174,6 +193,7 @@ def test_default_score_has_no_mana_keys_and_the_option_gates_them():
     assert "mana" not in got.survival and not got.rule.endswith("+mana")
     m = TS.attack_engine()
     on = cs.ClientScorer(m[0], m[1], None, {"damage": "t"}, cs.THRESHOLD, mana=True)
+    assert on.replay.keystone_index is None or on.replay.keystone_index["keystone_mana_shield"].flags
     sc = on.score(TS.build(nodes=(1,)), TS.profile())
     assert sc.rule == got.rule + "+mana" and sc.survival["mana"]["mana"] > 0
     assert {k: v for k, v in sc.survival.items() if k != "mana"} == got.survival
