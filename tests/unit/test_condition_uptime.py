@@ -49,7 +49,7 @@ def test_snapshot_refuses_a_stat_the_client_lacks_and_a_changed_glossary():
 
 def test_independent_expiry_is_a_capped_poisson_count():
     # 0.5 gains per second for 4 seconds: mean 2. P(0) = e^-2, P(1) = 2e^-2, P(2) = 2e^-2, P(3 or more) = the rest.
-    p = up.distribution(0.5, 1, 4, 3, "independent")
+    p = up.distribution(0.5, 0, 4, 3, "independent")
     e = math.exp(-2)
     assert p[:3] == pytest.approx([e, 2 * e, 2 * e]) and sum(p) == pytest.approx(1) and p[3] == pytest.approx(1 - 5 * e)
 
@@ -57,13 +57,13 @@ def test_independent_expiry_is_a_capped_poisson_count():
 def test_shared_expiry_is_geometric():
     # events 1 per second, duration 1 second: q = 1 - e^-1. P(k) = q^k (1 - q), P(max) = q^max.
     q = 1 - math.exp(-1)
-    p = up.distribution(1, 1, 1, 2, "shared")
+    p = up.distribution(1, 0, 1, 2, "shared")
     assert p == pytest.approx([1 - q, q * (1 - q), q * q])
 
 
 def test_no_generator_means_no_charges_and_a_zero_maximum_means_a_point_mass():
-    assert up.distribution(0, 1, 4, 3, "independent") == [1.0, 0.0, 0.0, 0.0]
-    assert up.distribution(1, 1, 4, 0, "independent") == [1.0]
+    assert up.distribution(0, 0, 4, 3, "independent") == [1.0, 0.0, 0.0, 0.0]
+    assert up.distribution(1, 0, 4, 0, "independent") == [1.0]
 
 
 def test_recently_uptime_is_a_poisson_window_and_a_rate_of_zero_is_never():
@@ -96,8 +96,8 @@ def rates(**kw):
 def test_trigger_rates_come_from_the_replay_and_the_declared_kill_rate():
     sc, r = rates(kill_rate=0.5)
     assert r["hit"][0] == 1.0 and r["crit"][0] == pytest.approx(0.2) and r["melee_crit"][0] == pytest.approx(0.2)
-    assert r["hit"][2:] == (2.0, 0.5) and r["crit"][2:] == (2.0, pytest.approx(0.1))  # trials per second, chance per trial
-    assert r["kill"][:2] == (0.5, "declared kill rate") and r["kill"][2] is None and r["hit_taken"][0] == 0.0
+    assert r["hit"][2:4] == (2.0, 0.5) and r["crit"][2:4] == (2.0, pytest.approx(0.1))  # trials per second, chance per trial
+    assert r["kill"][:2] == (0.5, "declared kill rate") and r["kill"].kind == "poisson" and r["hit_taken"][0] == 0.0
     assert up.trigger_rates(2.0, 50, 20, False, sc, None)["melee_crit"][0] == 0.0  # not a Melee skill
 
 
@@ -112,8 +112,7 @@ def test_charge_state_reads_generators_maxima_duration_and_extra_gains():
     f = up.charge_state("frenzy", rows, s, r, sc)
     assert f.maximum == 5 and f.duration_s == 20 and f.more_pct == 50
     assert f.charges_per_s == pytest.approx(0.3 * 1.5) and f.basis == "sources"
-    mean = 0.3 * 1.5 * 20
-    assert f.dist[0] == pytest.approx(math.exp(-mean)) and sum(f.dist) == pytest.approx(1)
+    assert f.dist[0] == pytest.approx(math.exp(-0.3 * 20)) and sum(f.dist) == pytest.approx(1)  # no event, no charge
     assert up.charge_state("power", rows, s, r, sc).charges_per_s == pytest.approx(0.03)
     assert up.charge_state("endurance", rows, s, r, sc).basis == "no source"
 
@@ -178,7 +177,7 @@ def test_weighted_is_the_expected_value_over_independent_states():
 def test_weighted_mixes_the_charge_count_and_the_maximum_together():
     sc = up.Scenario(10, charges={})
     s = snap()
-    r = {"hit": (1.0, "x", 1.0, 1.0)}
+    r = {"hit": up.Stream(1.0, "x", 1.0, 1.0, "trial")}
     rows = stats(("add_power_charge_on_skill_hit_%", 100))
     st = {t: up.charge_state(t, rows, s, r, sc) for t in up.TYPES}
     p = st["power"].dist
@@ -310,3 +309,23 @@ def test_a_declared_uptime_for_a_counted_wording_is_refused():
     sc = uptime_scorer()
     out = sc.score_uptime(build(supports=(("SupFrenzy", 1),)), bare(), up.Scenario(10, declared={"per Frenzy Charge": (1, "x")}))
     assert out.weighted_dps is None and "Scenario.charges" in out.reasons[0]
+
+
+def test_the_extra_charge_chance_applies_per_gain_event():
+    # 6 events expected over the duration, each worth 1 charge or, with chance 0.5, 2: compound Poisson (Panjer).
+    e = math.exp(-6)
+    p = up.distribution(1.0, 0.5, 6, 4, "independent")
+    g1 = 6 * 0.5 * e
+    g2 = 3 * (0.5 * g1 + 2 * 0.5 * e)
+    g3 = 2 * (0.5 * g2 + 2 * 0.5 * g1)
+    assert p[:4] == pytest.approx([e, g1, g2, g3]) and p[4] == pytest.approx(1 - e - g1 - g2 - g3)
+    # a charge a gain, no chance: the plain Poisson
+    assert up.distribution(1.0, 0, 6, 4, "independent") == pytest.approx(up.distribution(1.0, 0.0, 6, 4, "independent"))
+    shared = up.distribution(1.0, 1.0, 6, 3, "shared")  # every event adds one more: 2 charges per event, 1 event already gives 2
+    q = 1 - math.exp(-6)
+    assert shared[0] == pytest.approx(1 - q) and shared[1] == 0 and shared[2] == pytest.approx(q * (1 - q))
+
+
+def test_a_trial_stream_with_a_fractional_window_counts_the_fraction_of_a_trial():
+    s = up.Stream(1.0, "x", 1.0, 0.5, "trial")  # 1 trial a second at 50 percent
+    assert up.stream_miss(s, 2.5) == pytest.approx(0.25 * (1 - 0.5 * 0.5))

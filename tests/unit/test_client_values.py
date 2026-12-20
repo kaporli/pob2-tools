@@ -105,15 +105,16 @@ def test_withered_defaults_to_the_client_per_stack():
     assert round3.check_states((("Withered", 4, 3),))["Withered"] == (4, 3)
 
 
-def test_charge_sources_v2_holds_the_client_base_duration_and_the_scenario_may_omit_it():
-    popups = [{"Id": "Charges", "Definition": POPUPS["Charges"]}]
+def test_charge_sources_v3_holds_the_client_base_duration_and_the_scenario_may_omit_it():
+    popups = {"KeywordPopups": [{"Id": "Charges", "Definition": POPUPS["Charges"]}], "GrantedEffectStatSets": [],
+              "GrantedEffects": [], "Mods": [], "SoulCoreStats": [], "SoulCores": [], "BaseItemTypes": []}
     ot = "\n".join(f"\tmax_{t}_charges = 3" for t in up.TYPES)
     csd = "\n".join(f"\t1 {s}\n\t\tdescription\n\t\t1 \"text of {s}\"" for s in chs.STATS)
     strings = [{"Id": chs.RECENTLY_ID, "Text": 'within the last four seconds'}]
     v1 = chs.build(ot, csd, list(chs.STATS), strings)
     v2 = chs.build(ot, csd, list(chs.STATS), strings, popups)
-    assert v1["schema"] == "catalog.charge_sources/1" and v1["base_duration"] is None
-    assert v2["schema"] == "catalog.charge_sources/2" and v2["base_duration"]["seconds"] == 15
+    assert v1["schema"] == "catalog.charge_sources/2" and v1["base_duration"] is None
+    assert v2["schema"] == "catalog.charge_sources/3" and v2["base_duration"]["seconds"] == 15
     assert chs.load(v1, content_hash(v1)) is v1 and chs.load(v2, content_hash(v2)) is v2
     assert up.base_duration(v2, up.Scenario()) == (15, "base (client)")
     assert up.base_duration(v2, up.Scenario(duration_s=10)) == (10, "base (declared)")

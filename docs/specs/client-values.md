@@ -12,7 +12,7 @@ rarity. Most values were there.
 
 | Value | Client source | Engine |
 |---|---|---|
-| Base charge duration 15 s, 3 charges per type | KeywordPopups `Charges` | `charge_sources/2` `base_duration`; `uptime.Scenario.duration_s` is optional (a declared value still wins) |
+| Base charge duration 15 s, 3 charges per type | KeywordPopups `Charges` | `charge_sources/3` `base_duration`; `uptime.Scenario.duration_s` is optional (a declared value still wins) |
 | Life per Strength 2, mana per Intelligence 2, accuracy per Dexterity 6 | KeywordPopups `Strength`, `Intelligence`, `Dexterity` | `engine_constants` (equal to the old declared values, no digest moves) |
 | Maximum maximum resistance 90 | KeywordPopups `MaximumResistances` | `engine_constants.MAX_RESIST_CAP` |
 | Armour reduction cap 90% | ClientStrings `CharacterPanelArmourDesc` | in the snapshot (equal to the player cap read from Character.ot) |
@@ -57,5 +57,5 @@ None. Old paths kept where a digest would have moved:
 * Workload set `p09-model-workloads/2` (set hash `fd80e0b0...`) still lists `rarity_life_pct` 100 with 150 and 300 and its "no rarity
   multiplier" basis, so its four workload hashes and `docs/evidence/P09-MODEL` stay valid. `with_rarity` is the client path; a set /3
   would move all four hashes.
-* `catalog.charge_sources/1` is unchanged (`base_duration` null); `/2` adds `base_duration`. A new capture is `/2`.
+* `catalog.charge_sources/2` is unchanged (`base_duration` null) and still accepted; `/3` adds `base_duration`. A new capture is `/3` (hash `800cff61a54871bc1fd37ca60e00bc7efaec36dbfa0b1b83c2d1e6a3fc83436a`); the `/2` capture hash in condition-uptime.md is the old path.
 * `catalog.class_base/3` constants are equal, so its hashes are unchanged.
