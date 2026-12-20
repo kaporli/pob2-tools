@@ -33,7 +33,7 @@ Alternatives for sensitivity: the variety is switched to two other client rows p
 
 Still assumptions, because the client files read do not state them:
 
-* Rarity: no rarity life or damage multiplier is read. The pinned schema lists `MagicMonsterLifeScalingPerLevel`, `RareMonsterLifeScalingPerLevel` and `AtlasUberMonsterLifeScalingPerLevel`, but those files are not in the installed
+* Rarity (superseded for new runs by #318, see client-values.md: the client's rarity multipliers are Mods rows and `WorkloadDef.with_rarity` applies them; this set keeps its pinned text): no rarity life or damage multiplier is read. The pinned schema lists `MagicMonsterLifeScalingPerLevel`, `RareMonsterLifeScalingPerLevel` and `AtlasUberMonsterLifeScalingPerLevel`, but those files are not in the installed
   client (the read fails). `MonsterVarieties` has no rarity column, `DefaultMonsterStats` none, and `Rarity` is the item table. Rarity may come through `Mods` rows, which were not traced.
   So `rarity_life_pct` is 100 (the variety's own multiplier) with 150 and 300 as alternatives.
 * The resistance tier column (the files give five columns and no meaning; baseline the fourth, which is 15 and 30 for minor and major, alternatives 3 and 1). Eight cells (fourth and fifth column of the Minor and Major rows) hold four values; the first is read.

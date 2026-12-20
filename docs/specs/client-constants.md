@@ -41,12 +41,13 @@ Build 27491293, hash `6eb8b1b7eb8c021a0fcf364441acbaf9d9274976a96a07da3cf2653dda
 | unarmed base crit 500 | characterConstants | Character.ot `unarmed_base_critical_strike_chance` | not used by the engine |
 | `strength_per_level` etc. 0 | Misc.lua 298-300 | Character.ot, all 0 | not used |
 | weapon sets (`base_number_of_weapon_sets` 2, `enable_weapon_sets`, `base_weapon_swap_duration_ms`) | `catalog/rules.py` reads `characterConstants` from the PoB export | Character.ot has all three | not replaced: part of the PoB export pipeline (`catalog.export`), outside this change |
-| `life_per_strength` 2, `mana_per_intelligence` 2, `accuracy_per_dexterity` 6 | CalcPerform 706, 717, 712; Data.lua 250 | none in Character.ot, Monster.ot or GameConstants. Candidate: attribute stat definitions, unverified | no client source found, declared in `catalog/engine_constants.py` (PR 2 of #259 searched again) |
+| `life_per_strength` 2, `mana_per_intelligence` 2, `accuracy_per_dexterity` 6 | CalcPerform 706, 717, 712; Data.lua 250 | none in Character.ot, Monster.ot or GameConstants. Candidate: attribute stat definitions, unverified | found later (#318): KeywordPopups `Strength`, `Dexterity`, `Intelligence` give 2, 2 and 6; `catalog/engine_constants.py` reads them from `catalog.client_values`, see [client-values.md](client-values.md) |
 | quest rewards (+20 Life, 5% Life, 5% Mana, +100 Spirit, +10% resistances) | QuestRewards.lua, ConfigOptions 56-80 | `QuestStaticRewards`, `PassiveSkillQuestStaticRewards` and the `QuestFlagReward*` passive rows | replaced: `catalog.campaign_rewards/1`, see docs/specs/campaign-rewards.md; the client set is larger than PoB's default |
 | `ARMOUR_RATIO` 10 | Data.lua 270 | none found | no client source found, declared in `catalog/engine_constants.py` |
-| `RESIST_FLOOR` -200, `RESIST_CAP` 90 (maximum maximum resistance) | Data.lua 256-257 | none found | no client source found, declared in `catalog/engine_constants.py` |
+| `RESIST_CAP` 90 (maximum maximum resistance) | Data.lua 256-257 | KeywordPopups `MaximumResistances` | replaced, equal (#318) |
+| `RESIST_FLOOR` -200 | Data.lua 256-257 | none found | no client source found, declared in `catalog/engine_constants.py` |
 | `HITS_SPEEDUP` 8, `HITS_MAX_DAMAGE` 1e8, `HITS_MAX_ITERATIONS` 50 | Data.lua 312-316 | none: PoB's own EHP solver limits | solver limits, declared in `catalog/engine_constants.py` |
-| `CHAOS_ES_MULTIPLIER` 2 | CalcDefence 591 | none found | declared in `catalog/engine_constants.py` |
+| `CHAOS_ES_MULTIPLIER` 2 | CalcDefence 591 | KeywordPopups `Chaos` ("twice as much Energy Shield") | replaced, equal (#318) |
 | enemy hit chance 0.95 / 4 factors, armour formula shape | CalcDefence 41, 57-69 | none found | kept (formula, not a table) |
 | `typed_hit`, `modifiers` caps (crit chance 0..100, rounding) | CalcOffence 4054-4232 | none found | kept (formula) |
 

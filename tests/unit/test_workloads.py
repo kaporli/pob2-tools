@@ -397,3 +397,21 @@ def test_a_refused_score_is_not_turned_into_inputs():
     assert score.status == "refused"
     with pytest.raises(ValueError, match="refused"):
         w.BuildInputs.from_score(score, NOVA, "area")
+
+
+HASHES_3 = {
+    "p09-model-clear-dense": "dcec4afe93fdfb8a62bbeb529c3d9ab34a33d1831792fcc2926e34b3bdfff8e6",
+    "p09-model-clear-spread": "a33e4f6d3641322b1aec4ff395267bf75ff0b0d46a26442b7732a37d88028a33",
+    "p09-model-boss-open": "0c9edb03b6ad88fb8dc200870fcfec7cd5b54df5494110fd358225d9ec9b2820",
+    "p09-model-boss-phased": "9e7b2612d759c1f0ebeca1c66951b8edaac1427cd622282a60a94711d1eb84c9",
+}
+
+
+def test_set_3_hashes_are_pinned_and_rarity_changes_life_and_damage():
+    s = w.workload_set(w.SET_VERSION_3)
+    assert s["hashes"] == HASHES_3
+    assert s["set_hash"] == "c691296eb479c95d95e52666f43f40569ce4e80be08a02848f083c71845bb0fb"
+    normal = w.BY_ID_3["p09-model-clear-dense"]
+    assert w.life(normal.with_rarity("rare"), DATA) == w.life(normal, DATA) * 8
+    assert w.life(normal.with_rarity("unique"), DATA) == w.life(normal, DATA) * 29
+    assert w._multiplier(normal.with_rarity("unique"), DATA) == w._multiplier(normal, DATA) * F(65, 100)
