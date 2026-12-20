@@ -88,7 +88,7 @@ def test_lexicon_v2_is_opt_in():
     entry["variants"][0]["text"] = "Your Maximum Resistances are changed {0}%"
     assert client_stats.derive(entry["stats"][0], row_, entry, v2)["templates"] is None
     with pytest.raises(ValueError):
-        client_stats.lexicon(4)
+        client_stats.lexicon(5)
 
 
 def test_penetration_rows_build_the_enemy():
