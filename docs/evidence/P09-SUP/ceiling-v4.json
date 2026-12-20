@@ -3,7 +3,7 @@
  "steam_build": "27491293",
  "client_stats_sha256": "0d1b66c89225b62f58f91bb30a200bf3145125942ff4613b7f8323b239f0ab9c",
  "supports": 785,
- "modeled_now": 43,
+ "modeled_now": 42,
  "stat_reachable": 266,
  "stat_reachable_without_structural_blocker": 241,
  "reachable_by_mechanic_supports": {
@@ -141,7 +141,6 @@
   "SupportElementalArmamentPlayerThree",
   "SupportElementalArmamentPlayerTwo",
   "SupportElementalFocusPlayer",
-  "SupportElementalPenetrationPlayer",
   "SupportExcoriatePlayer",
   "SupportFreshClipPlayer",
   "SupportFreshClipPlayerTwo",

@@ -61,11 +61,11 @@ def test_speed_more_applies_only_when_declared():
     t, client = _hit_and_run()
     (entry,) = project_supports(t, "v4", client)
     rows = v3_rows(("SupportHitAndRunPlayer", 1), entry)
-    b = modifiers.bucket(rows, {"Attack", "Hit"}, True, speed_more=True)
+    b = modifiers.bucket(rows, {"Attack", "Hit"}, True, support_more=True)
     assert b.speed_more == [] and b.speed_factor_pct() == 100
     assert b.unapplied[0][4] == "requires after you have moved 10 metres"
     b = modifiers.bucket(rows, {"Attack", "Hit"}, True, conditions=frozenset({"after you have moved 10 metres"}),
-                         speed_more=True)
+                         support_more=True)
     assert b.speed_more == [40] and b.speed_factor_pct() == 140
     # Without the opt-in the MORE Speed row stays listed and unapplied, as before.
     b = modifiers.bucket(rows, {"Attack", "Hit"}, True, conditions=frozenset({"after you have moved 10 metres"}))
@@ -147,3 +147,24 @@ def test_reference_condition_rows_apply_when_declared(source, name, kind, value,
     assert b.enabled[0][4] == (wording,)
     # Another condition does not enable it.
     assert modifiers.bucket(rows, {"Attack", "Hit"}, True, conditions=frozenset({"while on Low Life"})).applied == []
+
+
+def _row(source, name, kind, value):
+    return {"source": source, "stat": "x", "name": name, "kind": kind, "value": value, "requires": (), "tags_required": (),
+            "keywords_required": (), "damage_types": None}
+
+
+def test_support_more_accuracy_applies_in_v4_only_for_attacks():
+    rows = [_row("support:SupportHeightenedAccuracyPlayer", "Accuracy", "MORE", 50)]
+    assert modifiers.bucket(rows, {"Attack", "Hit"}, True, support_more=True).acc_more == [50]
+    assert modifiers.bucket(rows, {"Attack", "Hit"}, True).acc_more == []
+    b = modifiers.bucket(rows, {"Spell", "Hit"}, False, support_more=True)
+    assert b.acc_more == [] and b.unapplied[0][4] == "spell hits cannot miss"
+    other = [_row("passive:1", "Accuracy", "MORE", 50)]
+    assert modifiers.bucket(other, {"Attack", "Hit"}, True, support_more=True).acc_more == []
+
+
+def test_penetration_only_support_is_not_modeled_in_v4():
+    t = _tables([("SupportElementalPenetrationPlayer", [("base_penetrate_elemental_resistances_%", 20)])])
+    assert len(project_supports(t, "v3")) == 1
+    assert project_supports(t, "v4") == []

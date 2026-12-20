@@ -209,20 +209,21 @@ regexes are the argument to have: the `trigger` and `duration only` ones are bro
 ## Support catalog v4 (#305, opt-in)
 
 `from_client(..., supports="v4")`, `typed_v3.capture(..., "v4")`: v3 plus three admissions. The default stays v3 (damage hash `890901cb...`
-unchanged); v4 has its own damage hash (`338d1734...`, 43 supports against 24). Opt-in only: the support rows of a build that names a v4
+unchanged); v4 has its own damage hash (`0635adbb...`, 42 supports against 24). Opt-in only: the support rows of a build that names a v4
 support are not read by v3.
 
 * Cost multiplier: a support's `CostMultiplier` is no longer a structural refusal (a `ReservationMultiplier` other than 100 still is).
   The entry carries `cost_pct`; the replay multiplies the percents of the selected supports and `TimedRequest.cost_pct` applies the
-  product to the Mana (and Mana per minute) cost, rounded down to a whole number (model choice; the oracle cost values agree). This
-  admits 17 more supports whose only blocker was the multiplier (list in the evidence README).
+  product to the Mana (and Mana per minute) cost: the product is exact, then rounded down to a whole number once (model choice; the oracle cost values agree). This
+  admits 16 more supports whose only blocker was the multiplier (list in the evidence README). v4 refuses a support whose modeled stat
+  is penetration, which no bucket of a plain hit reads (Elemental Penetration).
 * Usage condition (Hit and Run, stat `skill_unusable_until_moved_X_distance`, value in tenths of a metre): the stat adds no row. Its client
   words ("after you have moved 10 metres") become a `requires` entry on every row of the support, so the rows apply only when the caller
   declares that condition (`HitRequest.conditions`, `Build.conditions`). The added type `HasUsageCondition` counts as a marker only for a
   support that carries the stat. Never assumed. Each use needs the movement again ("become unusable again after use"): that is the
   caller's to declare, the engine does not track it.
-* MORE Speed from a support (`support:` rows only, v4 only) now applies: the speed factor is `round((1 + inc/100) * product of more, 2)`.
-  Other MORE Speed rows stay listed unapplied.
+* MORE Speed and MORE Accuracy from a support (`support:` rows only, v4 only) now apply: the speed factor is `round((1 + inc/100) * product of
+  more, 2)`; accuracy takes the exact product of the more values, for attacks. Other MORE Speed and Accuracy rows stay listed unapplied.
 * Distance ramp (Close Combat I and II, `support_close_combat_attack_damage_+%_final_from_distance`): the client text gives the full value
   within 1 metre and none from 3.5 metres, "scaling down" between. Model choice: a straight line between the two, the value rounded half up
   to a whole percent (30 at 1 metre, 18 at 2, 0 at 3.5). The distance is an input (`HitRequest.distance`, `Build.distance`, metres in whole

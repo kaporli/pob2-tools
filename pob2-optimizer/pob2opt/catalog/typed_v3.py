@@ -58,8 +58,8 @@ def project_crit(tables, levels, parts):
 
 
 def capture(install, tools, supports=SUPPORTS_CATALOG):
-    """The typed_damage/3 snapshot. supports: "v4" (opt-in: v3 plus usage conditions, distance ramps and support cost multipliers; see docs/specs/client-score.md), "v3" (typed-hit/8: supports read by the stat id grammar and the client stat text of
-    the gem description files). "v1" and "v2" (a hand table) are retired."""
+    """The typed_damage/3 snapshot. supports: "v3" (typed-hit/8, supports read by the stat id grammar and the client stat text) or
+    "v4" (opt-in: v3 plus usage conditions, distance ramps and cost multipliers, docs/specs/client-score.md). "v1" and "v2" are retired."""
     if supports in ("v1", "v2"):
         raise ValueError(f"support catalog {supports} is retired; use 'v3'")
     if supports not in ("v3", "v4"):

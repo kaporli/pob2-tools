@@ -26,6 +26,8 @@ from pob2opt.domain.identity import content_hash
 from pob2opt.evaluation import client_score as cs
 
 SCENARIO = ("pob", "mace_strike_bare_club")  # damage and speed variants
+EVA = ("pob", "mace_strike_bare_club", "eva")  # the same against an enemy with evasion (the hit chance shows below 100 percent)
+ENEMY_EVASION = 1500
 COST = ("pob", "boneshatter_phys_aspd")  # a skill with a Mana cost, for the cost multiplier
 MOVED = "after you have moved 10 metres"
 CC2 = ("Close Combat II", "SupportCloseCombatPlayerTwo")
@@ -42,14 +44,15 @@ VARIANTS = (
     ("hit_and_run_undeclared", SCENARIO, [HR[0]], [HR[1]], None, None, [], "undeclared"),
     ("cc2_and_hit_and_run", SCENARIO, [CC2[0], HR[0]], [CC2[1], HR[1]], None, 20, [MOVED], "all"),
     ("cc1_d20", SCENARIO, ["Close Combat I"], ["SupportCloseCombatPlayer"], None, 20, [], "all"),
+    ("eva_base", EVA, [], [], None, None, [], "all"),
+    ("eva_heightened_accuracy", EVA, ["Heightened Accuracy I"], ["SupportHeightenedAccuracyPlayer"], None, None, [], "all"),
     ("cost_base", COST, [], [], None, None, [], "cost"),
     ("cost_cc2", COST, [CC2[0]], [CC2[1]], None, 20, [], "cost"),
     ("cost_cc2_lvl5", COST, [CC2[0]], [CC2[1]], 5, 20, [], "cost"),
     ("cost_cc2_lvl10", COST, [CC2[0]], [CC2[1]], 10, 20, [], "cost"),
     ("cost_cc2_lvl15", COST, [CC2[0]], [CC2[1]], 15, 20, [], "cost"),
     ("cost_cc1", COST, ["Close Combat I"], ["SupportCloseCombatPlayer"], None, 20, [], "cost"),
-    ("cost_heightened_accuracy", COST, ["Heightened Accuracy I"], ["SupportHeightenedAccuracyPlayer"], None, None, [], "cost"),
-    ("cost_elemental_penetration", COST, ["Elemental Penetration"], ["SupportElementalPenetrationPlayer"], None, None, [], "cost"),
+    ("cost_two_supports", COST, [CC2[0], "Heightened Accuracy I"], [CC2[1], "SupportHeightenedAccuracyPlayer"], None, 20, [], "cost"),
 )
 
 
@@ -58,10 +61,19 @@ def hashes_for(install, tools, base):
     return {**base, "damage": content_hash(typed_v3.capture(install, tools, "v4"))}
 
 
+def pick(table, key):
+    """The scenario of a key; a third element "eva" gives it an enemy with evasion (as `check_keystones_pob` does)."""
+    scn = table[key[:2]]
+    if len(key) == 3:
+        scn = {**scn, "config": {**scn["config"], "enemyEvasion": ENEMY_EVASION},
+               **({"pob": {**scn["pob"], "enemy": {**scn["pob"]["enemy"], "Evasion": ENEMY_EVASION}}} if "pob" in scn else {})}
+    return scn
+
+
 def pob_inputs(scns, scns_in):
     out = []
     for name, key, sup, _, level, dist, _, _ in VARIANTS:
-        scn, sin = scns[key], scns_in[key]
+        scn, sin = pick(scns, key), pick(scns_in, key)
         config = {**scn["config"], **({} if dist is None else {"enemyDistance": dist})}
         out.append({"name": name, "class": scn["class"], "level": scn["level"], "skill": scn["skill"],
                     "gem_id": sin.get("gem_id"), "skill_level": level or sin["skill_level"], "nodes": scn["nodes"],
@@ -124,7 +136,7 @@ def main(argv=None):
     rows, bad = [], 0
     base_speed = None
     for v in VARIANTS:
-        name, kind, scn = v[0], v[7], scns[v[1]]
+        name, kind, scn = v[0], v[7], pick(scns, v[1])
         res = by[name]
         if "error" in res:
             rows.append({"variant": name, "status": "pob error", "error": res["error"]})
@@ -136,7 +148,7 @@ def main(argv=None):
             bad += 1
             continue
         hit = res.get("out_mainhand") or res["out"]
-        fields = [list(f) for f in ccs.fields(scn, hit, None, score) if f[0] in ("AverageHit", "Speed")]
+        fields = [list(f) for f in ccs.fields(scn, hit, None, score) if f[0] in ("AverageHit", "Speed", "HitChance")]
         if "ManaCost" in res["out"]:
             fields.append(["ManaCost", res["out"]["ManaCost"], cost, res["out"]["ManaCost"] == cost])
         if name == "base":

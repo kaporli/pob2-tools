@@ -16,6 +16,12 @@
     true
    ],
    [
+    "HitChance",
+    100,
+    100,
+    true
+   ],
+   [
     "ManaCost",
     0,
     0,
@@ -37,6 +43,12 @@
     "Speed",
     1.45,
     1.4492753623188406,
+    true
+   ],
+   [
+    "HitChance",
+    100,
+    100,
     true
    ],
    [
@@ -64,6 +76,12 @@
     true
    ],
    [
+    "HitChance",
+    100,
+    100,
+    true
+   ],
+   [
     "ManaCost",
     0,
     0,
@@ -85,6 +103,12 @@
     "Speed",
     1.45,
     1.4492753623188406,
+    true
+   ],
+   [
+    "HitChance",
+    100,
+    100,
     true
    ],
    [
@@ -112,6 +136,12 @@
     true
    ],
    [
+    "HitChance",
+    100,
+    100,
+    true
+   ],
+   [
     "ManaCost",
     0,
     0,
@@ -133,6 +163,12 @@
     "Speed",
     2.03,
     2.0289819785820664,
+    true
+   ],
+   [
+    "HitChance",
+    100,
+    100,
     true
    ],
    [
@@ -160,6 +196,12 @@
     false
    ],
    [
+    "HitChance",
+    100,
+    100,
+    true
+   ],
+   [
     "ManaCost",
     0,
     0,
@@ -184,6 +226,12 @@
     true
    ],
    [
+    "HitChance",
+    100,
+    100,
+    true
+   ],
+   [
     "ManaCost",
     0,
     0,
@@ -205,6 +253,72 @@
     "Speed",
     1.45,
     1.4492753623188406,
+    true
+   ],
+   [
+    "HitChance",
+    100,
+    100,
+    true
+   ],
+   [
+    "ManaCost",
+    0,
+    0,
+    true
+   ]
+  ]
+ },
+ {
+  "variant": "eva_base",
+  "status": "ok",
+  "fields": [
+   [
+    "AverageHit",
+    17.4505,
+    17.32732,
+    true
+   ],
+   [
+    "Speed",
+    1.45,
+    1.4492753623188406,
+    true
+   ],
+   [
+    "HitChance",
+    53,
+    53,
+    true
+   ],
+   [
+    "ManaCost",
+    0,
+    0,
+    true
+   ]
+  ]
+ },
+ {
+  "variant": "eva_heightened_accuracy",
+  "status": "ok",
+  "fields": [
+   [
+    "AverageHit",
+    17.561,
+    17.43704,
+    true
+   ],
+   [
+    "Speed",
+    1.45,
+    1.4492753623188406,
+    true
+   ],
+   [
+    "HitChance",
+    66,
+    66,
     true
    ],
    [
@@ -288,25 +402,13 @@
   ]
  },
  {
-  "variant": "cost_heightened_accuracy",
+  "variant": "cost_two_supports",
   "status": "ok",
   "fields": [
    [
     "ManaCost",
-    9,
-    9,
-    true
-   ]
-  ]
- },
- {
-  "variant": "cost_elemental_penetration",
-  "status": "ok",
-  "fields": [
-   [
-    "ManaCost",
-    10,
-    10,
+    11,
+    11,
     true
    ]
   ]

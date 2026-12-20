@@ -436,6 +436,8 @@ def classify_v3(rec, client=None, catalog="v3"):
     classes = {k: stat_class(k, client, rec.get("id"), catalog) for k in sorted(ids)}
     reasons += list(dict.fromkeys(c["reason"] for c in classes.values() if c["status"] == "refused"))
     mods = [c for c in classes.values() if c["status"] == "modeled"]
+    if catalog == "v4" and any(c["kind"] == "PENETRATE" for c in mods):
+        reasons.append("penetration not read by the hit")
     parts = {}
     for c in mods:
         if c["part"]:
@@ -646,12 +648,10 @@ def _same_condition(id_words, game_words):
 
 
 def v3_rows(key, entry, wording=None, distance_dm=None):
-    """Modifier rows (the shape of `combat.modifiers` rows, source `support:<effect id>`) of a v3 entry. Damage rows are
-    split per type name (Damage, ElementalDamage or <Type>Damage); added damage becomes <Type>Min and <Type>Max BASE rows;
-    `requires` are the id words with spaces (not the game's wording) unless `wording` ({stat id: game words}, from
-    `game_requires`) names the stat. A distance ramp stat (catalog v4) takes its value at `distance_dm` (tenths of a metre,
-    `ramp_value`) and is unapplied, with its reason, when no distance is declared. A row's scope tags and conditions are the character model's to judge
-    (`modifiers.bucket`)."""
+    """Modifier rows (source `support:<effect id>`) of a v3 entry: damage split per type name, added damage as <Type>Min and
+    <Type>Max BASE. `requires` are the id words with spaces unless `wording` (from `game_requires`) names the stat. A v4 ramp
+    stat takes its value at `distance_dm` (tenths of a metre) and is unapplied without one. `modifiers.bucket` judges scope
+    and conditions."""
     eid = key[0]
     out = []
     for m in entry["mods"]:

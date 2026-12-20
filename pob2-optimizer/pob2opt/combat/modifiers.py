@@ -251,7 +251,7 @@ def conditions_hold(row, conditions, counts=None):
 
 
 def bucket(rows, tags, attack, extra=(), weapon_slots=(), weapon_flags=None, conditions=frozenset(), counts=None,
-           keystones=None, speed_more=False):
+           keystones=None, support_more=False):
     """Sort rows into the hit model's buckets. Every row ends up applied or unapplied with a reason.
 
     weapon_slots: worn weapon slots. Their converted global rows apply to attacks only.
@@ -305,10 +305,12 @@ def bucket(rows, tags, attack, extra=(), weapon_slots=(), weapon_flags=None, con
             if not why:
                 t, end = _FLAT[name]
                 b.flat.setdefault(t, [0, 0])[end] += value
-        elif name == "Speed" and kind == "MORE" and speed_more and src.startswith("support:"):
-            # Catalog v4: the supports' MORE Speed rows (other sources keep the listed-not-guessed refusal below).
+        elif name in ("Speed", "Accuracy") and kind == "MORE" and support_more and src.startswith("support:"):
+            # Catalog v4: the supports' MORE Speed and MORE Accuracy rows (other sources keep the listed-not-guessed refusal below).
+            if name == "Accuracy" and not attack:
+                why = why or "spell hits cannot miss"
             if not why:
-                b.speed_more.append(value)
+                (b.speed_more if name == "Speed" else b.acc_more).append(value)
         elif name in _KINDS:
             if kind not in _KINDS[name]:
                 # e.g. "more Attack Speed" from the game text: listed, not guessed.
