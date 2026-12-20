@@ -227,7 +227,9 @@ def _socketed(soc, item, ctx, slot, base_id, index, block, is_armour, scope, bon
              for (st, _), v in zip(index[md["mod_id"]]["stats"], md.get("values") or ())]
     ceiling = soc.max_sockets(base_id) + sum(v for st, v in stats if st == soc.max_sockets_stat)
     declared = item.get("sockets", len(cores))
-    if type(declared) is not int or not len(cores) <= declared <= ceiling:
+    # A corrupted item may hold more than the class maximum (a real item has 3 sockets on a body armour): the maximum is not enforced
+    # for `"corrupted": true`; what adds the socket is not read from the client.
+    if type(declared) is not int or declared < len(cores) or (declared > ceiling and not item.get("corrupted")):
         raise ValueError(f"{ctx}: {len(cores)} socketed in {declared!r} sockets; the client allows at most {ceiling} on {cls}")
     scale = {typ: 100 + sum(v for st, v in stats if st == stat) for typ, stat in soc.effect.items()}
     for n, core_id in enumerate(cores):
@@ -243,7 +245,12 @@ def _socketed(soc, item, ctx, slot, base_id, index, block, is_armour, scope, bon
             key, limit = found
             limits[key] = (limits.get(key, (0, limit))[0] + 1, limit)
         percent = scale.get(core["type"], 100)
-        for row in soc.rows_for(core_id, cls):
+        matching = soc.rows_for(core_id, cls)
+        if not matching:
+            raise ValueError(f"{ctx}: {core['name']} has no stats for the item class {cls} (the client: this core cannot be socketed in this item class)")
+        applied = set()
+        refused_by = {}
+        for row in matching:
             for kind, pairs in (("", row["stats"]), (":bonded", row["bonded"])):
                 for stat, value in pairs:
                     source = f"item:{slot}:socket{n}:{core_id}{kind}"
@@ -255,7 +262,7 @@ def _socketed(soc, item, ctx, slot, base_id, index, block, is_armour, scope, bon
                     if rest:
                         refusals.append({"source": source, "stat": stat, "value": value,
                                          "reason": f"effect {percent}% gives a fractional value; the client gives no rounding"})
-                        partial.setdefault(source, []).append(stat)
+                        refused_by.setdefault(source, []).append(stat)
                         continue
                     mod_rows, mod_local, mod_refused = [], [], []
                     if stat in _LOCAL_ARMOUR and scope == "all" and is_armour:
@@ -271,10 +278,13 @@ def _socketed(soc, item, ctx, slot, base_id, index, block, is_armour, scope, bon
                         _derived_rows(soc.derived, stat, scaled, source, mod_rows, mod_refused)
                     refusals += mod_refused
                     if mod_refused:
-                        partial.setdefault(source, []).extend(r["stat"] for r in mod_refused)
+                        refused_by.setdefault(source, []).extend(r["stat"] for r in mod_refused)
+                    if mod_rows or mod_local:
+                        applied.add(source)  # as a mod: a source that gives nothing is a refusal only, not a partial one
                     rows += mod_rows
                     for st, v in mod_local:
                         _add_local(block, st, v, source)
+        partial.update({src: stats for src, stats in refused_by.items() if src in applied})
 
 
 def _derived_rows(derived, stat, value, source, mod_rows, mod_refused):

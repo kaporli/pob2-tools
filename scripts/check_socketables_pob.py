@@ -66,14 +66,14 @@ def representative_bases(e, body):
     return out
 
 
-def run_pob(mcp, root, body):
+def run_pob(mcp, root, body, keep_lines=None):
     sys.path.insert(0, str(mcp.resolve()))
     from pob2mcp.engine import Pob2Engine
     e = Pob2Engine(str(root.resolve()))
     e.call("load_build_xml", {"xml": SEED.read_text(encoding="utf-8")})
     bases = representative_bases(e, body)
-    out = {"bases": {c: b for c, b in bases.items()}, "lines": [], "calc": []}
-    for cls, (_, name) in sorted(bases.items()):
+    out = {"bases": {c: b for c, b in bases.items()}, "lines": [] if keep_lines is None else keep_lines, "calc": []}
+    for cls, (_, name) in sorted(bases.items() if keep_lines is None else ()):
         jobs = [{"core": k, "cls": cls, "name": c["name"], "raw": "\n".join(RAW).format(base=name, sockets="S", runes="Rune: " + c["name"])}
                 for k, c in sorted(body["cores"].items())]
         out["lines"] += e.eval_lua(LINES % lua(jobs))
@@ -98,9 +98,11 @@ def run_pob(mcp, root, body):
         out["calc"].append({"kind": "effect", "input": [pct], "pob": {"armour": armour, "str": e.eval_lua(STR)}})
     for on in (False, True):
         e.eval_lua(NODE % (42253, "true" if on else "false", 42253, 42253))
-        for runes in ([], ["Robust Rune"]):  # the build's other items carry runes too: take the difference of this item
-            e.eval_lua(item("Full Plate", runes) + "return 1")
-            out["calc"].append({"kind": "bonded", "input": [on, runes], "pob": e.eval_lua(LIFE)})
+        # the build's other items carry runes too: take the difference of this item
+        for runes, pct in (([], 0), (["Robust Rune"], 0), (["Robust Rune"], 100)):
+            extra = [f"{pct}% increased effect of Socketed Runes"] if pct else []
+            e.eval_lua(item("Full Plate", runes, extra) + "return 1")
+            out["calc"].append({"kind": "bonded", "input": [on, runes, pct], "pob": e.eval_lua(LIFE)})
     return out
 
 
@@ -214,17 +216,24 @@ def engine_side(body, pob):
                          **({} if exact.denominator == 1 else {"note": f"exact {exact}: PoB drops the fraction, the engine refuses the line"})})
         elif c["kind"] == "bonded":
             cores = [by_name[n] for n in c["input"][1]]
-            out = item_modifiers([{"slot": "Body Armour", "base_id": base_of["Body Armour"], "mods": [], "soul_cores": cores}],
-                                 idx, [], bonded=c["input"][0])
-            life[(c["input"][0], bool(c["input"][1]))] = (sum(r["value"] for r in out["rows"] if r["stat"] == "base_maximum_life"), c["pob"])
-    if (True, True) in life:
+            pct = c["input"][2]
+            eidx = GearIndex({"Eff": {"id": "Eff", "level": 1, "granted": False, "stats": [[soc.effect["Rune"], [0, 100]]]}})
+            eidx.derived = {}
+            eidx.socketables = soc
+            mods = [{"mod_id": "Eff", "values": [pct]}] if pct else []
+            out = item_modifiers([{"slot": "Body Armour", "base_id": base_of["Body Armour"], "mods": mods, "soul_cores": cores}],
+                                 eidx, [], bonded=c["input"][0])
+            life[(c["input"][0], len(c["input"][1]), pct)] = (sum(r["value"] for r in out["rows"] if r["stat"] == "base_maximum_life"), c["pob"])
+    for pct in (0, 100):
+        if (True, 1, pct) not in life:
+            continue
         # PoB's Life also moves with the rune's Strength: the Bonded gain is the node-on difference minus the node-off one.
-        pob_gain = (life[(True, True)][1] - life[(True, False)][1]) - (life[(False, True)][1] - life[(False, False)][1])
-        got = life[(True, True)][0] - life[(False, True)][0]
-        rows.append({"kind": "bonded", "input": ["Robust Rune", "Wisdom of the Maji allocated minus not allocated"],
+        pob_gain = ((life[(True, 1, pct)][1] - life[(True, 0, 0)][1]) - (life[(False, 1, pct)][1] - life[(False, 0, 0)][1]))
+        got = life[(True, 1, pct)][0] - life[(False, 1, pct)][0]
+        rows.append({"kind": "bonded", "input": ["Robust Rune", f"{pct}% rune effect", "node allocated minus not allocated"],
                      "engine": got, "pob": pob_gain, "ok": got == pob_gain})
-        rows.append({"kind": "bonded", "input": ["Robust Rune", "node not allocated: engine Bonded Life lines applied"],
-                     "engine": life[(False, True)][0], "pob": 0, "ok": life[(False, True)][0] == 0})
+        rows.append({"kind": "bonded", "input": ["Robust Rune", f"{pct}% rune effect", "node not allocated: Bonded Life applied"],
+                     "engine": life[(False, 1, pct)][0], "pob": 0, "ok": life[(False, 1, pct)][0] == 0})
     return rows, tally
 
 
@@ -234,15 +243,17 @@ def main(argv=None):
     ap.add_argument("--snapshot", type=Path, required=True)
     ap.add_argument("--pob-results", type=Path)
     ap.add_argument("--save-pob", type=Path)
+    ap.add_argument("--keep-lines", type=Path, help="run PoB for the calc rows only, keeping the line results of this file")
     ap.add_argument("--pob2-mcp", type=Path, default=Path.home() / "PycharmProjects/pob2-mcp")
     ap.add_argument("--pob-root", type=Path)
     ap.add_argument("--json", type=Path)
     args = ap.parse_args(argv)
-    for k in ("snapshot", "pob_results", "save_pob", "json", "pob2_mcp", "pob_root"):
+    for k in ("snapshot", "pob_results", "save_pob", "keep_lines", "json", "pob2_mcp", "pob_root"):
         if getattr(args, k):
             setattr(args, k, getattr(args, k).resolve())  # the engine changes the working directory
     body = json.loads(args.snapshot.read_text(encoding="utf-8"))
-    pob = json.loads(args.pob_results.read_text(encoding="utf-8")) if args.pob_results else run_pob(args.pob2_mcp, args.pob_root, body)
+    kept = json.loads(args.keep_lines.read_text(encoding="utf-8"))["lines"] if args.keep_lines else None
+    pob = json.loads(args.pob_results.read_text(encoding="utf-8")) if args.pob_results else run_pob(args.pob2_mcp, args.pob_root, body, kept)
     if args.save_pob:
         args.save_pob.write_text(json.dumps(pob, indent=1, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     rows, tally = engine_side(body, pob)

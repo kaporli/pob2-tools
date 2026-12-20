@@ -21,13 +21,14 @@ PYTHONPATH="pob2-optimizer;scripts" python scripts/check_socketables_pob.py --sn
   --pob-results docs/evidence/engine-runes/pob_results.json --json oracle-rows.json
 ```
 
-`pob_results.json` is PoB 0.26.0 (2e216b1, `runs/p12-dev`, headless Pob2Engine, not the MCP server). 12 calc rows and 8559 line rows, all ok.
+`pob_results.json` is PoB 0.26.0 (2e216b1, `runs/p12-dev`, headless Pob2Engine, not the MCP server). 14 calc rows and 8559 line rows, all ok.
 
 * lines: every core (318) in every non-jewellery item class PoB has (27 classes): the numbers PoB lists (normal and Bonded apart) equal the numbers the client text shows for the engine's rows (placeholders after handlers, plus numbers written in the wording). 8559 compared, 8559 equal. 27 (core, class) pairs are counted apart because PoB has no data for the core (`pob_has_no_data`). 2 compare without the `Sword` rows (below).
 * armour: Full Plate (270) with an Iron Rune (16% increased Armour, Evasion and Energy Shield): 313 both. With "25%, 50%, 100% increased effect of Socketed Runes": 324, 335, 356 both.
 * weapon: a bow with a Desert Rune: added fire 7 to 11 both.
 * effect on a rune's Strength (9): 0% 9; 100% 18 both. 25% and 50%: PoB gives 11 and 13 (it drops the fraction of 11.25 and 13.5); the engine refuses the line, the client giving no rounding.
-* bonded: a Robust Rune (Bonded +20 Life on armour), Life gain with the node allocated minus not allocated: 20 both; without the node the engine applies none of the Bonded lines and lists them in `inactive`.
+* bonded: a Robust Rune (Bonded +20 Life on armour), Life gain with the node allocated minus not allocated: 20 both; with "100% increased effect of Socketed Runes" 40 both (the effect scales Bonded lines). Without the node the engine applies none of the Bonded lines and lists them in `inactive`.
+* real item: the seed's twice corrupted unique body armour (`docs/evidence/P09-T01.1/seed/export-as-imported.xml`, `Sockets: S S S`, Panther Idol, Fox Idol, Soul Core of Tacati) resolves through `scripts/socketed_import.py` and goes through the gear path (`tests/unit/test_socketables.py`). Its 3 sockets exceed the client class maximum of 2, so a corrupted item is not held to the maximum (spec).
 
 Differences, all on the PoB side: PoB gives nothing on jewellery, quiver and fishing rod (engine-only, client flag `CanSocketInJewellery`); PoB keys the `Sword` category rows by an item type that does not exist, so One Hand and Two Hand Swords get none of them from PoB (2 pairs, `pob_category_gap_rows`); PoB's armour rounding and the engine's `item_defences` agree.
 

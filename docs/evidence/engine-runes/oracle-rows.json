@@ -104,7 +104,8 @@
    "kind": "bonded",
    "input": [
     "Robust Rune",
-    "Wisdom of the Maji allocated minus not allocated"
+    "0% rune effect",
+    "node allocated minus not allocated"
    ],
    "engine": 20,
    "pob": 20,
@@ -114,7 +115,30 @@
    "kind": "bonded",
    "input": [
     "Robust Rune",
-    "node not allocated: engine Bonded Life lines applied"
+    "0% rune effect",
+    "node not allocated: Bonded Life applied"
+   ],
+   "engine": 0,
+   "pob": 0,
+   "ok": true
+  },
+  {
+   "kind": "bonded",
+   "input": [
+    "Robust Rune",
+    "100% rune effect",
+    "node allocated minus not allocated"
+   ],
+   "engine": 40,
+   "pob": 40,
+   "ok": true
+  },
+  {
+   "kind": "bonded",
+   "input": [
+    "Robust Rune",
+    "100% rune effect",
+    "node not allocated: Bonded Life applied"
    ],
    "engine": 0,
    "pob": 0,

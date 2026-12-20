@@ -8,6 +8,8 @@ ok       effect armour [50] engine 335 pob 335
 ok       effect strength [50] engine 0 pob 13
 ok       effect armour [100] engine 356 pob 356
 ok       effect strength [100] engine 18 pob 18
-ok       bonded ['Robust Rune', 'Wisdom of the Maji allocated minus not allocated'] engine 20 pob 20
-ok       bonded ['Robust Rune', 'node not allocated: engine Bonded Life lines applied'] engine 0 pob 0
+ok       bonded ['Robust Rune', '0% rune effect', 'node allocated minus not allocated'] engine 20 pob 20
+ok       bonded ['Robust Rune', '0% rune effect', 'node not allocated: Bonded Life applied'] engine 0 pob 0
+ok       bonded ['Robust Rune', '100% rune effect', 'node allocated minus not allocated'] engine 40 pob 40
+ok       bonded ['Robust Rune', '100% rune effect', 'node not allocated: Bonded Life applied'] engine 0 pob 0
 {'compared': 8559, 'ok': 8559, 'pob_has_no_data': 27, 'pob_category_gap_rows': 2}

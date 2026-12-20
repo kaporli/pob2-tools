@@ -166,7 +166,7 @@ def test_limits_are_counted_over_all_worn_items():
     crit = ["SoulCoreCrit"]
     run([worn("Body Armour", BODY, crit)])
     with pytest.raises(ValueError, match="limit is 1"):
-        run([worn("Body Armour", BODY, crit), worn("Helmet", HELM, crit)])
+        run([worn("Body Armour", BODY, crit), worn("Weapon 1", BOW, crit)], weapons=[{"base_id": BOW}])
     # a core without a limit may repeat
     run([worn("Body Armour", BODY, ["SoulCoreChaos"]), worn("Helmet", HELM, ["SoulCoreChaos"])])
 
@@ -216,7 +216,7 @@ def test_importer_reads_pob_item_text_and_ggg_json():
     text = "\n".join(["Rarity: RARE", "Test", "Sockets: S S", "Rune: Iron Rune", "Rune: None", "Implicits: 1",
                       "{enchant}{rune}16% increased Armour", "{enchant}{rune}Bonded: +20 to maximum Life"])
     got = socketed_import.from_pob_item(text, FIXTURE)
-    assert got == {"soul_cores": [P + "RuneEnhance"], "sockets": 2, "unique": False, "unresolved": []}
+    assert got == {"soul_cores": [P + "RuneEnhance"], "sockets": 2, "unique": False, "corrupted": False, "unresolved": []}
     assert socketed_import.from_pob_item("Rune: Mystery Rune", FIXTURE)["unresolved"] == ["Mystery Rune"]
     ggg = {"inventoryId": "BodyArmour", "baseType": "X", "sockets": [{"type": "rune"}, {"type": "rune"}],
            "socketedItems": [{"baseType": "Iron Rune", "socket": 0}, {"baseType": "Fire Thing", "socket": 1}]}
@@ -239,3 +239,43 @@ def test_saved_oracle_rows_all_agree():
     pob = json.loads((ev / "pob_results.json").read_text(encoding="utf-8"))
     rows, tally = oracle.engine_side(body, pob)
     assert all(r["ok"] for r in rows) and tally["compared"] == tally["ok"] > 8000
+
+
+def test_core_without_stats_for_the_item_class_is_refused():
+    with pytest.raises(ValueError, match="no stats for the item class Helmet"):
+        run([worn("Helmet", HELM, ["IdolSpecial7"])])  # only Shield, Buckler and Sceptre rows
+    with pytest.raises(ValueError, match="Boots"):
+        run([worn("Boots", "Metadata/Items/Armours/Boots/BootsDemigods1", ["SoulCoreCrit"])])
+
+
+def test_corrupted_item_may_hold_more_sockets_than_the_class_maximum():
+    with pytest.raises(ValueError, match="at most 1"):
+        run([worn("Helmet", HELM, ["RuneStrength", "RuneFire"], sockets=2)])
+    out = run([worn("Helmet", HELM, ["RuneStrength", "RuneFire"], sockets=2, corrupted=True)])
+    assert values(out, "additional_strength") == [9]
+    with pytest.raises(ValueError, match="sockets"):
+        run([worn("Helmet", HELM, ["RuneStrength", "RuneFire"], sockets=1, corrupted=True)])
+
+
+def test_partial_is_listed_only_for_a_source_that_gives_something():
+    out = run([worn("Body Armour", BODY, ["RuneStrength"], [("Eff1", [50])])])
+    assert out["partial"] == {} and out["refusals"]  # the only line is refused: a refusal, not a partial source
+
+
+def test_real_seed_item_with_three_sockets_through_the_scorer_path():
+    ev = ROOT / "docs" / "evidence"
+    body = json.loads((ev / "engine-runes" / "socketables.json").read_text(encoding="utf-8"))
+    text = (ev / "P09-T01.1" / "seed" / "export-as-imported.xml").read_text(encoding="utf-8")
+    item = text.split('<Item id="1">')[1].split("</Item>")[0].split("<ModRange")[0].strip("\n")
+    got = socketed_import.from_pob_item(item, body)
+    assert got["unresolved"] == [] and got["unique"] and got["corrupted"] and got["sockets"] == 3
+    soc = socketables.load(body, content_hash(body))
+    base = body["base_names"]["Runemastered Ancient Mail"][0]
+    idx = GearIndex({})
+    idx.derived = {}
+    idx.socketables = soc
+    scorer_item = socketed_import.attach({"slot": "Body Armour", "base_id": base, "mods": []}, got)
+    with pytest.raises(ValueError, match="at most 2"):
+        item_modifiers([{k: v for k, v in scorer_item.items() if k != "corrupted"}], idx, [], bonded=True)
+    out = item_modifiers([scorer_item], idx, [], bonded=True)
+    assert {r["source"].split(":")[2] for r in out["rows"]} >= {"socket0", "socket2"}

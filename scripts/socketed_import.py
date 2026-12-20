@@ -7,7 +7,8 @@ cores, so `mod_lines` leaves them out of the mod matching (`p09_seed_import.map_
 `soul_cores` and the item class.
 
 Usage: python scripts/socketed_import.py --snapshot full.json (--pob-xml build.xml | --ggg-json character.json)
-       [--out socketed.json]. Prints {slot: {"soul_cores", "sockets", "unique", "unresolved"}}.
+       [--out socketed.json]. Prints {slot: {"soul_cores", "sockets", "unique", "corrupted", "unresolved"}}.
+The GGG path (`sockets[].type`, `frameType`, `corrupted`) follows the fields PoB's importer reads: no real character sample is in the repository (unverified).
 """
 import argparse
 import json
@@ -60,9 +61,11 @@ def mod_lines(text):
 
 
 def from_pob_item(text, body):
-    """{"soul_cores", "sockets", "unique", "unresolved"} of one PoB item text."""
-    sockets, names, unique = 0, [], False
+    """{"soul_cores", "sockets", "unique", "corrupted", "unresolved"} of one PoB item text."""
+    sockets, names, unique, corrupted = 0, [], False, False
     for ln in text.split("\n"):
+        ln = ln.strip()
+        corrupted = corrupted or ln in ("Corrupted", "Twice Corrupted")
         key, _, val = ln.partition(":")
         if key == "Sockets":
             sockets = val.split().count("S")
@@ -71,7 +74,7 @@ def from_pob_item(text, body):
         elif key == "Rarity":
             unique = val.strip().upper() == "UNIQUE"
     ids, unresolved = _resolve(names, body)
-    return {"soul_cores": ids, "sockets": sockets, "unique": unique, "unresolved": unresolved}
+    return {"soul_cores": ids, "sockets": sockets, "unique": unique, "corrupted": corrupted, "unresolved": unresolved}
 
 
 def from_ggg_item(item, body):
@@ -82,19 +85,20 @@ def from_ggg_item(item, body):
     sockets = sum(1 for s in item.get("sockets", ()) if s.get("type") != "jewel")
     base = body.get("base_names", {}).get(item.get("baseType"), [])
     return {"slot": GGG_SLOTS.get(item.get("inventoryId")), "soul_cores": ids, "sockets": sockets,
-            "unique": item.get("frameType") == UNIQUE_FRAME or None, "unresolved": unresolved,
+            "unique": item.get("frameType") == UNIQUE_FRAME, "corrupted": bool(item.get("corrupted")), "unresolved": unresolved,
             "base_id": base[0] if len(base) == 1 else None}
 
 
 def attach(item, socketed):
-    """The scorer item (`{slot, base_id, mods}`) with `soul_cores`, and `sockets` / `unique` when the source gives them."""
+    """The scorer item (`{slot, base_id, mods}`) with `soul_cores`, and `sockets` / `unique` / `corrupted` when the source gives them."""
     out = dict(item)
     if socketed["soul_cores"]:
         out["soul_cores"] = list(socketed["soul_cores"])
         if socketed.get("sockets"):
             out["sockets"] = socketed["sockets"]
-        if socketed.get("unique"):
-            out["unique"] = True
+        for key in ("unique", "corrupted"):
+            if socketed.get(key):
+                out[key] = True
     return out
 
 

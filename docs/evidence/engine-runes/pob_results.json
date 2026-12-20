@@ -172,7 +172,8 @@
   {
    "input": [
     false,
-    []
+    [],
+    0
    ],
    "kind": "bonded",
    "pob": 1254
@@ -182,15 +183,28 @@
     false,
     [
      "Robust Rune"
-    ]
+    ],
+    0
    ],
    "kind": "bonded",
    "pob": 1272
   },
   {
    "input": [
+    false,
+    [
+     "Robust Rune"
+    ],
+    100
+   ],
+   "kind": "bonded",
+   "pob": 1290
+  },
+  {
+   "input": [
     true,
-    []
+    [],
+    0
    ],
    "kind": "bonded",
    "pob": 1294
@@ -200,10 +214,22 @@
     true,
     [
      "Robust Rune"
-    ]
+    ],
+    0
    ],
    "kind": "bonded",
    "pob": 1332
+  },
+  {
+   "input": [
+    true,
+    [
+     "Robust Rune"
+    ],
+    100
+   ],
+   "kind": "bonded",
+   "pob": 1370
   }
  ],
  "lines": [
