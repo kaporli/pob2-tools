@@ -27,11 +27,13 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "pob2-optimizer"), str(ROOT / "scripts")]
 
-from pob2opt.catalog import client_stats, stat_text  # noqa: E402
+from pob2opt.catalog import client_stats, gear as gear_catalog, stat_text  # noqa: E402
 from pob2opt.chayula.client import read_files  # noqa: E402
 
 SEED = ROOT / "docs" / "evidence" / "P09-T01.1" / "seed"
 INSTALL = Path("C:/Program Files (x86)/Steam/steamapps/common/Path of Exile 2")
+CORRUPTION_KINDS = (5, 10)  # ModGenerationType CORRUPTED, ENCHANTMENT (1-based enum)
+LEGACY = re.compile(r"Legacy of (\w+)")
 NUM = r"[+-]?\d+(?:\.\d+)?"
 PLACEHOLDER = re.compile(r"\{(\d+)(?::[^}]*)?\}")
 TAG = re.compile(r"^(\{[^}]*\})+")
@@ -56,7 +58,7 @@ class Client:
             ("Mods", cols + stat_cols), ("BaseItemTypes", ["Id", "Name", "ItemClass", "Tags", "Implicit_Mods"]),
             ("Tags", ["Id"]), ("ItemClasses", ["Id", "Name"]), ("Stats", ["Id"]),
             ("PassiveSkills", ["Id", "Name", "PassiveSkillGraphId", "IsJewelSocket"]),
-            ("GrantedEffects", ["Id", "IsSupport"])])
+            ("GrantedEffects", ["Id", "IsSupport"]), ("UniqueMagesLegacy", ["Name"])])
         t = raw["tables"]
         self.mod_rows = {r["Id"]: r for r in t["Mods"]}
         self.mod_by_index = t["Mods"]
@@ -68,6 +70,10 @@ class Client:
         for i, r in enumerate(self.bases):
             self.base_by_name[r["Name"]].append(i)
         self.stat_ids = [r["Id"] for r in t["Stats"]]
+        # Mage's Legacy lines ("Legacy of <name>"): the stat value is the 1-based row of UniqueMagesLegacy (client description
+        # handler mages_legacy_index; mod values run 1..row count). One mod per legacy stat id, in id order.
+        self.legacy_index = {r["Name"]: i + 1 for i, r in enumerate(t["UniqueMagesLegacy"])}
+        self.legacy_mods = sorted(r["Id"] for r in t["Mods"] if r["Id"].startswith("UniqueMagesLegacy"))
         self.all_by_stat = defaultdict(list)
         for r in t["Mods"]:
             for n in range(1, 7):
@@ -221,6 +227,15 @@ def map_item(client, gear, by_stat, item, slot):
     is_unique = item["rarity"] == "UNIQUE"
     readings = [(ln, client.match_line(ln["text"])) for ln in item["lines"]]
     chosen, used = {}, set()
+    legacy_lines = [n for n, (ln, _) in enumerate(readings) if LEGACY.fullmatch(ln["text"]) and LEGACY.fullmatch(ln["text"])[1] in client.legacy_index]
+    for n, mid in zip(legacy_lines, client.legacy_mods):
+        idx = client.legacy_index[LEGACY.fullmatch(readings[n][0]["text"])[1]]
+        (sid, _), = gear[mid]["stats"]
+        chosen[mid] = {sid: (n, idx)}
+        used.add(n)
+    for n in legacy_lines[len(client.legacy_mods):]:
+        unmapped.append({"line": readings[n][0]["text"], "reason": "more Mage's Legacy lines than the client has legacy mods"})
+        used.add(n)
     for n, (ln, reads) in enumerate(readings):
         if n in used:
             continue
@@ -247,7 +262,7 @@ def map_item(client, gear, by_stat, item, slot):
         if not cands:
             unmapped.append({"line": ln["text"], "reason": "only mods that grant effects match, which the scorer refuses"})
             continue
-        pick, why = _choose(client, gear, cands, base, is_unique, implicit_ids, ln, n)
+        pick, why = _choose(client, gear, cands, base, is_unique, implicit_ids, ln, n, slot)
         if pick is None:
             unmapped.append({"line": ln["text"], "reason": why})
             continue
@@ -281,26 +296,50 @@ def _cover(mod, readings, n, used):
     return cover if any(k == n for k, _ in cover.values()) else None
 
 
-def _choose(client, gear, cands, base, is_unique, implicit_ids, ln, n):
-    """The mod for line n: candidates are narrowed by the item's kind, then grouped by what they do for this line; more than
-    one effect left is ambiguous. Among mods with the same effect on the line, the one with the fewest stats, then the lowest id."""
+def _choose(client, gear, cands, base, is_unique, implicit_ids, ln, n, slot):
+    """The mod for line n: candidates are narrowed by the item's kind, then grouped by what they do for this line (stat ids and
+    values). More than one effect left is ambiguous, and then the candidates are narrowed further by the kind of mod the line
+    is (below) until one effect is left. Among stat-equivalent mods (same effect on the line) the one with the fewest stats,
+    then the lowest id is taken; the others are listed in the note."""
     ids = sorted(cands)
+    kinds = lambda pool, keep: [m for m in pool if client.mod_rows[m]["GenerationType"] in keep]  # noqa: E731
+    effect_of = lambda pool: {m: frozenset((s, v) for s, (k, v) in cands[m].items() if k == n) for m in pool}  # noqa: E731
     if ln["implicit"]:
         imp = [m for m in ids if m in implicit_ids]
-        if imp:
-            ids = imp
+        ids = imp or ids
     if is_unique:
-        uniq = [m for m in ids if client.mod_rows[m]["GenerationType"] == 3]
-        ids = uniq or ids
+        ids = kinds(ids, (3,)) or ids
     elif not ln["implicit"]:
-        spawn = [m for m in ids if spawnable(client, m, base)]
-        if spawn:
-            ids = spawn
-    effect = {m: frozenset((s, v) for s, (k, v) in cands[m].items() if k == n) for m in ids}
+        ids = [m for m in ids if spawnable(client, m, base)] or ids
+    narrowed = []
+    if len(set(effect_of(ids).values())) > 1:
+        # Ambiguous. An implicit line not on the base: a corruption or enchantment mod (ModGenerationType 5, 10). Any other line on
+        # a rare, magic or normal item: a prefix or suffix (1, 2), then the mods that spawn on the base when it has tags.
+        by_slot = lambda pool: [m for m in pool if all(_fits_slot(sid, slot) for sid, _ in gear[m]["stats"])]  # noqa: E731
+        by_kind = [by_slot, lambda pool: kinds(pool, (1, 2)), lambda pool: [m for m in pool if spawnable(client, m, base)]]
+        steps = [] if is_unique else ([lambda pool: kinds(pool, CORRUPTION_KINDS)] if ln["implicit"] else []) + by_kind
+        for step in steps:
+            pool = step(ids)
+            if pool and len(pool) < len(ids):
+                ids, narrowed = pool, narrowed + ["kind"]
+            if len(set(effect_of(ids).values())) <= 1:
+                break
+    effect = effect_of(ids)
     if len(set(effect.values())) > 1:
         return None, "ambiguous: " + ", ".join(ids[:6]) + (" ..." if len(ids) > 6 else "")
     ids.sort(key=lambda m: (len(gear[m]["stats"]), m))
-    return ids[0], ("same effect on the line, fewest stats then lowest id" if len(ids) > 1 else "only candidate")
+    if len(ids) > 1:
+        return ids[0], "stat-equivalent with " + ", ".join(ids[1:6]) + (" ..." if len(ids) > 6 else "") + "; fewest stats, then lowest id"
+    return ids[0], "only candidate" + (" after narrowing by mod kind" if narrowed else "")
+
+
+def _fits_slot(stat, slot):
+    """False for a local armour stat off an armour slot and a local weapon stat off a weapon slot (the scorer refuses both)."""
+    if stat in gear_catalog._LOCAL_ARMOUR:
+        return slot in gear_catalog.ARMOUR_ITEM_SLOTS
+    if stat in gear_catalog._LOCAL:
+        return slot in gear_catalog.WEAPON_SLOTS
+    return True
 
 
 def _no_mod(client, gear, reads):

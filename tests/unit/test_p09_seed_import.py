@@ -53,3 +53,42 @@ def test_item_lines_split_tags_and_headers():
     assert [(m["text"], m["tags"], m["implicit"]) for m in item["lines"]] == [
         ("+5 to Strength", ["enchant"], True), ("10% increased Damage", ["crafted"], False)]
     assert item["skipped"] == [("Corrupted", "state line")]
+
+
+class _Client:
+    """Just enough of the importer's Client for `_choose`: mod rows and a base with no tags."""
+
+    def __init__(self, kinds):
+        self.mod_rows = {m: {"GenerationType": k, "SpawnWeight_Tags": [], "SpawnWeight_Values": []} for m, k in kinds.items()}
+        self.bases = [{"Tags": []}]
+        self.tags = []
+
+
+def _choose(kinds, stats, cands, implicit=False, unique=False, slot="Weapon 1"):
+    gear = {m: {"stats": [[s, (0, 99)] for s in stats[m]]} for m in kinds}
+    cover = {m: {s: (0, v) for s, v in cands[m].items()} for m in kinds}
+    return imp._choose(_Client(kinds), gear, cover, 0, unique, set(), {"implicit": implicit}, 0, slot)
+
+
+def test_stat_equivalent_mods_map_to_the_lowest_id_and_list_the_others():
+    kinds = {"B": 2, "A": 2}
+    stats = {"A": ["local_attack_speed_+%"], "B": ["local_attack_speed_+%"]}
+    cands = {"A": {"local_attack_speed_+%": 25}, "B": {"local_attack_speed_+%": 25}}
+    pick, why = _choose(kinds, stats, cands)
+    assert pick == "A" and "stat-equivalent with B" in why
+
+
+def test_an_implicit_line_with_local_and_global_readings_takes_the_corruption_mod():
+    kinds = {"Corr": 5, "Loc": 2, "Glob": 2}
+    stats = {"Corr": ["local_attack_speed_+%"], "Loc": ["local_attack_speed_+%"], "Glob": ["attack_speed_+%"]}
+    cands = {"Corr": {"local_attack_speed_+%": 8}, "Loc": {"local_attack_speed_+%": 8}, "Glob": {"attack_speed_+%": 8}}
+    pick, _ = _choose(kinds, stats, cands, implicit=True)
+    assert pick == "Corr"
+
+
+def test_a_local_armour_stat_does_not_fit_a_ring():
+    kinds = {"Loc": 1, "Glob": 1}
+    stats = {"Loc": ["local_base_evasion_rating"], "Glob": ["base_evasion_rating"]}
+    cands = {"Loc": {"local_base_evasion_rating": 233}, "Glob": {"base_evasion_rating": 233}}
+    assert _choose(kinds, stats, cands, slot="Ring 1")[0] == "Glob"
+    assert _choose(kinds, stats, cands, slot="Helmet")[0] is None  # both fit a helmet: still ambiguous

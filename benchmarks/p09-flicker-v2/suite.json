@@ -40,18 +40,18 @@
     "path": "docs/evidence/P09-T01.1/seed/export-as-imported.xml"
    },
    "candidate_result": {
-    "build_hash": "3ec1932b3596afba64746d553eb718942b2323d2de500a9f0c07876a6a6dc463",
-    "burst_dps": 14003.0,
+    "build_hash": "d76d03b3785f885437cb7f9be7ca5516998edf104851444a3922e95bc80d8791",
+    "burst_dps": 21104.6,
     "charge_method": [
      "pob-community-v2",
      5
     ],
-    "coverage": 0.6016949152542372,
+    "coverage": 0.6147540983606558,
     "evidence": "docs/evidence/P09-REF/reference.json",
     "ranked": false,
-    "result_hash": "e0b282aee980868a301b72447feb2010d902dff9e79ecf77f00f96b43b77b8ea",
-    "score_digest": "327ff0449f13a58e7367ba7c94fb1a4b719a2b5d9ac18593037e8d3e290d8bc2",
-    "sustained_dps": 14003.0
+    "result_hash": "4467e63ab86078ecad7a97a9027b01493c9426ae3dd99956b242a3a5cbf3298d",
+    "score_digest": "6602c7afae183ae342930fbd4362928b91b1c41b0903182db64c53b0661d1c85",
+    "sustained_dps": 36933.05
    },
    "diagnostic_result": {
     "evaluation_id": "c2ad302cc3bfd9bd23d759b2903bbd9a8f417b567485aa674523a17e09c14504",
@@ -468,28 +468,28 @@
   "extending the community charge method to other conditions"
  ],
  "protocol": "benchmarks/p09-flicker-v2/protocol.md",
- "protocol_sha256": "409f6ae8e5713c72ae781bca68cf450ba130269f9653e4b62df17e180bd3cc89",
+ "protocol_sha256": "f1d74aa18ea64263e1467d9ec132c67e6f434c4bd7c1f1d7c2d87d6b20d31d95",
  "protocol_version": 2,
  "reference_attempt": {
   "benchmark_flicker_sustained_v1": {
-   "burst_damage": 70015,
-   "burst_dps": 14003.0,
+   "burst_damage": 105523,
+   "burst_dps": 21104.6,
    "model": "Flicker Strike alone, back to back from t=0 under the assumed charges; Whirling Assault, Charged Staff time and buff not modelled (not the D07 rotation); unlimited mana; one target that does not die; uses land at action end",
-   "result_hash": "e0b282aee980868a301b72447feb2010d902dff9e79ecf77f00f96b43b77b8ea",
-   "score_digest": "327ff0449f13a58e7367ba7c94fb1a4b719a2b5d9ac18593037e8d3e290d8bc2",
+   "result_hash": "4467e63ab86078ecad7a97a9027b01493c9426ae3dd99956b242a3a5cbf3298d",
+   "score_digest": "6602c7afae183ae342930fbd4362928b91b1c41b0903182db64c53b0661d1c85",
    "status": "ok",
-   "sustained_damage": 1680360,
-   "sustained_dps": 14003.0,
-   "use_period_us": 4815621,
+   "sustained_damage": 4431966,
+   "sustained_dps": 36933.05,
+   "use_period_us": 2802401,
    "uses_in_burst": 1,
-   "uses_in_sustained": 24
+   "uses_in_sustained": 42
   },
-  "build_hash": "3ec1932b3596afba64746d553eb718942b2323d2de500a9f0c07876a6a6dc463",
+  "build_hash": "d76d03b3785f885437cb7f9be7ca5516998edf104851444a3922e95bc80d8791",
   "diagnostic_not_a_reference": {
-   "coverage": "3/5",
+   "coverage": "145/244",
    "per_workload": {
     "p09-model-boss-open": {
-     "coverage": "3/5",
+     "coverage": "145/244",
      "pass": false,
      "ranked": false,
      "reasons": [
@@ -497,15 +497,15 @@
      ]
     },
     "p09-model-boss-phased": {
-     "coverage": "3/5",
+     "coverage": "145/244",
      "pass": false,
      "ranked": false,
      "reasons": [
-      "build dies at 4500000 us before the last target dies"
+      "build dies at 6000000 us before the last target dies"
      ]
     },
     "p09-model-clear-dense": {
-     "coverage": "3/5",
+     "coverage": "145/244",
      "pass": false,
      "ranked": false,
      "reasons": [
@@ -515,13 +515,12 @@
      ]
     },
     "p09-model-clear-spread": {
-     "coverage": "3/5",
+     "coverage": "145/244",
      "pass": false,
      "ranked": false,
      "reasons": [
       "build dies at 3000000 us before the last target dies",
-      "proxy time above the 90 s timeout",
-      "the clear outlasts the 120 s of declared hits"
+      "proxy time above the 90 s timeout"
      ]
     }
    },
@@ -529,8 +528,8 @@
    "reading": "Chaos Inoculation leaves life 1, so the life floor and the energy shield pool decide the run; the workloads have no energy shield threshold (gap-p09-t011-survival-threshold). Wrong skill, coverage below the threshold.",
    "survival": {
     "armour": 1364,
-    "ehp": 2004.65116279,
-    "energy_shield": 1723,
+    "ehp": 2321.78968655,
+    "energy_shield": 1836,
     "life": 1
    },
    "threshold": "9/10",
@@ -538,23 +537,23 @@
   },
   "evidence": {
    "path": "docs/evidence/P09-REF/reference.json",
-   "sha256_lf": "8c1016253e38268e50d5605000ae0280ddebba9b876b4f2fadfdca063f03f924"
+   "sha256_lf": "1be0c111b1eecb9666802aead0817b926a30f596f5709b8962d49ef74f082f7c"
   },
   "gap_id": "gap-p09-t011-reference-result",
   "gap_stays_open_for": "owner approval of the candidate, and the coverage shortfall (unranked); a ranked result needs more of the seed mapped",
-  "label": "candidate reference, owner approval pending (unranked: coverage 0.6016 is below the threshold 9/10)",
+  "label": "candidate reference, owner approval pending (unranked: coverage 0.6147 is below the threshold 9/10)",
   "main_skill": {
    "charge_method": [
     "pob-community-v2",
     5
    ],
-   "coverage": 0.6016949152542372,
+   "coverage": 0.6147540983606558,
    "ranked": false,
    "reasons": [
-    "coverage 0.6017 below threshold 0.9000"
+    "coverage 0.6148 below threshold 0.9000"
    ],
-   "rule": "client-score/1+round3+options+charges",
-   "score_digest": "327ff0449f13a58e7367ba7c94fb1a4b719a2b5d9ac18593037e8d3e290d8bc2",
+   "rule": "client-score/1+round3+mages-legacy+options+charges",
+   "score_digest": "6602c7afae183ae342930fbd4362928b91b1c41b0903182db64c53b0661d1c85",
    "skill": [
     "FlickerStrikePlayer",
     20
@@ -595,28 +594,28 @@
    },
    "worn_item_mod_lines": {
     "lines": 79,
-    "mapped": 55
+    "mapped": 63
    }
   },
   "model_tier_workload_diagnostics": {
    "label": "model-tier diagnostics under the charge assumption, contact mode; NOT p09-flicker-v2 results (the method is limited to flicker_sustained_v1)",
    "per_workload": {
     "p09-model-boss-open": {
-     "coverage": "71/118",
+     "coverage": "75/122",
      "pass": true,
      "ranked": false,
      "reasons": [],
-     "result_hash": "a4a2f5d62608d060bf6f3b3830764905e2f160ccd2edcda64d93829f2c1bdd29"
+     "result_hash": "6eac33caaf18f5f4d779c76fd681a1a2604116efc09e37fac1fc079355e94288"
     },
     "p09-model-boss-phased": {
-     "coverage": "71/118",
+     "coverage": "75/122",
      "pass": true,
      "ranked": false,
      "reasons": [],
-     "result_hash": "26fa7fa3d693fc6446fde4dd59ab388d7e8feea6eaf8d008f1ed6978c0868b1a"
+     "result_hash": "a2141efb50386b3791d4a6563042b005c8e50d1de8c340e22bc9f3a2e24ae9b9"
     },
     "p09-model-clear-dense": {
-     "coverage": "71/118",
+     "coverage": "75/122",
      "pass": false,
      "ranked": false,
      "reasons": [
@@ -624,18 +623,17 @@
       "proxy time above the 90 s timeout",
       "the clear outlasts the 120 s of declared hits"
      ],
-     "result_hash": "c48b49dec8860a9d67bc34d9b8db336f580ec328fcae343be596cedf7478f4e8"
+     "result_hash": "66430102bb50012618730f3a0cba756c77bf1a921be973e9123ca546ad68be28"
     },
     "p09-model-clear-spread": {
-     "coverage": "71/118",
+     "coverage": "75/122",
      "pass": false,
      "ranked": false,
      "reasons": [
       "build dies at 3000000 us before the last target dies",
-      "proxy time above the 90 s timeout",
-      "the clear outlasts the 120 s of declared hits"
+      "proxy time above the 90 s timeout"
      ],
-     "result_hash": "e719f5a17ccae81c0c8637d6991fd22dd9229169772e640a3850f1fc748d3176"
+     "result_hash": "6be6a9e790daaee99b8783e0ba1b57e29a306cd53919e48b4fde3e5969fd0fd0"
     }
    }
   },
@@ -656,7 +654,7 @@
   ]
  },
  "status": "proposed, not accepted",
- "suite_hash": "bd0e41917a735f7c0aeb8bd55daa2e9968a2ba202f876579f7cd9a289ff40d7a",
+ "suite_hash": "9430ea73d347a87d58181cef97347f8a53ad6e99657d7011594657b9e8f5c7f8",
  "suite_id": "p09-flicker-v2",
  "supersedes": {
   "files": {

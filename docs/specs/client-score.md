@@ -231,6 +231,10 @@ multiple projectiles, quality, flasks, charges unless supplied as conditions and
 block, suppression, recovery and regeneration are not scored. Keystones and the rows the lexicon calls open subjects are unapplied, so they
 lower the coverage but not the damage.
 
+## Mage's Legacies (#301, opt-in)
+
+`from_client(..., hashes with "mages_legacy")` (`catalog.mages_legacy/1`, read from the client) makes `catalog.gear.item_modifiers` expand the unique belt's legacy mods. The mod stat `local_unique_mages_legacy_<n>` (the client description reads it with the index handler `mages_legacy_index`) is a 1-based row of the client table `UniqueMagesLegacy`, which lists the stats of each legacy. The stat `local_unique_mages_legacy_effect_+%_per_duplicate_mages_legacy` raises every legacy value on the item by that percent per duplicate (a legacy worn n times adds n - 1 duplicates). A result that is not a whole number is refused, not rounded. The rule id gains `+mages-legacy` and the pins list the snapshot. Without the option the legacy stats stay refused as before, and no existing digest moves.
+
 ## Mana pool, Mind Over Matter and sustain (#280, opt-in)
 
 `from_client(..., mana=True)` (`ClientScorer(..., mana=True)`): rule id gains `+mana` (`client-score/1+mana`); the default survival and every pinned digest are unchanged. `survival["mana"]` then holds
