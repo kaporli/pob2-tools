@@ -22,13 +22,19 @@ __all__ = ["GRAPH", "TABLES", "TreeIndex", "check", "load_tree", "parse_graph", 
 GRAPH = "Metadata/PassiveSkillGraph.psg"
 UNUSED_PREFIX = "[DNT-UNUSED]"
 TABLES = (("PassiveSkills", ("PassiveSkillGraphId", "Ascendancy", "IsAscendancyStartingNode", "Characters")),
-          ("Ascendancy", ("Id", "Name", "Disabled")), ("Characters", ("Name",)))
+          ("Ascendancy", ("Id", "Name", "Disabled", "Character")), ("Characters", ("Name",)))
 MODES = ("", "on-tree", "connected")
-_TREE_KEYS = {"graph", "unused_ascendancies", "nodes", "edges", "starts", "ascendancy_starts"}
+_TREE_KEYS = {"graph", "unused_ascendancies", "nodes", "edges", "starts", "ascendancy_starts", "ascendancies"}
 
 
 def parse_graph(data: bytes) -> dict:
-    """{"roots": [id], "nodes": {id: [linked id]}} of a version 3 passive skill graph. The whole file must be consumed."""
+    """{"roots": [id], "nodes": {id: [linked id]}} of a version 3 passive skill graph. The whole file must be consumed.
+
+    Layout (little endian): u8 version (3), u8 unused, u8 n then n unused bytes, u32 root count then u64 roots,
+    u32 group count. Group: f32 x, f32 y, u32 flags, u32 unused, u8 unused (the group header "f f I I B", all skipped),
+    u32 node count. Node: u32 id, u32 and u32 (unused, probably orbit and slot; skipped), u32 link count. Link: u32 node
+    id, i32 (unused, probably the orbit radius; skipped). Only ids and links are read.
+    """
     pos = 0
 
     def take(fmt):
@@ -96,7 +102,7 @@ def project_tree(raw: dict) -> dict:
         ref = _field(row, "Ascendancy", ctx)
         return None if ref is None else _str(_field(_row(ascs, _idx(ref, len(ascs), ctx), "Ascendancy"), "Id", ctx), ctx)
 
-    keep, starts, asc_starts = set(), [], []
+    keep, starts, asc_starts, members = set(), [], [], defaultdict(list)
     for node in graph["nodes"]:
         if node not in by_graph:
             raise ValueError(f"passive graph node {node} is not a PassiveSkills row")
@@ -105,6 +111,8 @@ def project_tree(raw: dict) -> dict:
         if asc in unused:
             continue
         keep.add(node)
+        if asc is not None:
+            members[asc].append(node)
         if _field(row, "IsAscendancyStartingNode", ctx) is True:
             if asc is None:
                 raise ValueError(f"{ctx}: ascendancy start without an ascendancy")
@@ -113,20 +121,30 @@ def project_tree(raw: dict) -> dict:
         names = [_str(_field(_row(chars, _idx(c, len(chars), "Characters"), "Characters"), "Name", "Characters"), "Characters.Name")
                  for c in _field(by_graph[root], "Characters", f"PassiveSkills graph {root}")]
         starts.append({"node": root, "characters": sorted(names)})
+    owner = {}
+    for a in ascs:
+        ctx = "Ascendancy"
+        ref = _field(a, "Character", ctx)
+        if ref is None:
+            raise ValueError(f"{ctx}: ascendancy without a character")
+        owner[_str(_field(a, "Id", ctx), ctx)] = _str(_field(_row(chars, _idx(ref, len(chars), ctx), "Characters"), "Name", ctx), ctx)
     edges = sorted({tuple(sorted((a, b))) for a, links in graph["nodes"].items() for b in links
                     if a != b and a in keep and b in keep})
     return {"graph": GRAPH, "unused_ascendancies": unused, "nodes": sorted(keep), "edges": [list(e) for e in edges],
             "starts": sorted(starts, key=lambda s: s["node"]),
-            "ascendancy_starts": sorted(asc_starts, key=lambda s: s["node"])}
+            "ascendancy_starts": sorted(asc_starts, key=lambda s: s["node"]),
+            "ascendancies": [{"ascendancy": a, "character": owner[a], "nodes": sorted(n)} for a, n in sorted(members.items())]}
 
 
 class TreeIndex:
     """The on-tree set and its connections. `nodes`: frozenset of graph ids; `adj`: {id: set of linked ids}; `start`:
     {character name: its root}; `ascendancy_start`: {ascendancy id: its start node}; `roots`: every class root."""
 
-    def __init__(self, nodes, adj, start, ascendancy_start, roots):
+    def __init__(self, nodes, adj, start, ascendancy_start, roots, owner=None, member=None):
         self.nodes, self.adj, self.start = nodes, adj, start
         self.ascendancy_start, self.roots = ascendancy_start, roots
+        self.owner = owner or {}      # {ascendancy id: the character it belongs to}
+        self.member = member or {}    # {node: ascendancy id} for the nodes of an ascendancy
 
     def detached(self, node):
         """A node with no connection: granted (quest, anointment, socket), not walked to."""
@@ -159,9 +177,10 @@ def load_tree(tree, index, overrides) -> TreeIndex:
         adj[e[1]].add(e[0])
     if len({tuple(e) for e in edges}) != len(edges):
         raise ValueError("tree.edges: duplicate edge")
-    if not isinstance(tree["unused_ascendancies"], list) or any(
-            a not in overrides["ascendancy"] for a in tree["unused_ascendancies"]):
-        raise ValueError("tree.unused_ascendancies: unknown ascendancy")
+    unused = tree["unused_ascendancies"]
+    if (not isinstance(unused, list) or any(a not in overrides["ascendancy"] for a in unused)
+            or len(set(unused)) != len(unused)):
+        raise ValueError("tree.unused_ascendancies: unknown or repeated ascendancy")
     start, roots = {}, set()
     for i, s in enumerate(tree["starts"]):
         if (not isinstance(s, dict) or set(s) != {"node", "characters"} or s["node"] not in nodeset
@@ -172,13 +191,29 @@ def load_tree(tree, index, overrides) -> TreeIndex:
             if c in start:
                 raise ValueError(f"tree.starts[{i}]: character {c!r} has two starts")
             start[c] = s["node"]
+    if any(c not in start for c in overrides["class"]):
+        raise ValueError("tree.starts: a character has no start")
     asc_start = {}
     for i, s in enumerate(tree["ascendancy_starts"]):
         if (not isinstance(s, dict) or set(s) != {"node", "ascendancy"} or s["node"] not in nodeset
                 or s["ascendancy"] not in overrides["ascendancy"] or s["ascendancy"] in asc_start):
             raise ValueError(f"tree.ascendancy_starts[{i}]: malformed")
         asc_start[s["ascendancy"]] = s["node"]
-    return TreeIndex(nodeset, dict(adj), start, asc_start, frozenset(roots))
+    owner, member = {}, {}
+    for i, a in enumerate(tree["ascendancies"]):
+        ctx = f"tree.ascendancies[{i}]"
+        if (not isinstance(a, dict) or set(a) != {"ascendancy", "character", "nodes"}
+                or a["ascendancy"] not in overrides["ascendancy"] or a["ascendancy"] in owner
+                or a["ascendancy"] in unused or a["character"] not in start):
+            raise ValueError(f"{ctx}: malformed")
+        owner[a["ascendancy"]] = a["character"]
+        for n in ints(a["nodes"], ctx + ".nodes"):
+            if n not in nodeset or n in member:
+                raise ValueError(f"{ctx}: node {n} is not on the tree or in two ascendancies")
+            member[n] = a["ascendancy"]
+    if any(member.get(n) != a for a, n in asc_start.items()):
+        raise ValueError("tree.ascendancy_starts: a start is not a node of its ascendancy")
+    return TreeIndex(nodeset, dict(adj), start, asc_start, frozenset(roots), owner, member)
 
 
 def check(tree: TreeIndex, allocated, mode, character=None, ascendancy=None) -> list:
@@ -186,7 +221,8 @@ def check(tree: TreeIndex, allocated, mode, character=None, ascendancy=None) -> 
     every node that has a connection is reached from the character's start through allocated nodes.
 
     Starts are free: the character's root, and the start of `ascendancy` when given, are walked through without being
-    allocated. Other roots are never walked through. A detached node is exempt from the walk."""
+    allocated. Other roots are never walked through. Ascendancy nodes must belong to the character (client Ascendancy
+    class link); with `ascendancy` given they must all be of it, otherwise of one ascendancy. A detached node is exempt from the walk."""
     if mode not in MODES[1:]:
         raise ValueError(f"unknown tree check {mode!r}")
     reasons = [f"passive node {g} is not on the passive tree" for g in sorted(allocated) if g not in tree.nodes]
@@ -196,6 +232,20 @@ def check(tree: TreeIndex, allocated, mode, character=None, ascendancy=None) -> 
         raise ValueError(f"unknown character {character!r}: a connectivity check needs a client class name")
     if ascendancy is not None and ascendancy not in tree.ascendancy_start:
         raise ValueError(f"unknown ascendancy {ascendancy!r}")
+    reasons = []
+    if ascendancy is not None and tree.owner.get(ascendancy) != character:
+        reasons.append(f"ascendancy {ascendancy} does not belong to {character}")
+    used = {tree.member[g] for g in allocated if g in tree.member}
+    if ascendancy is None and len(used) > 1:
+        reasons.append("passive nodes of more than one ascendancy: " + ", ".join(sorted(used)))
+    for g in sorted(allocated):
+        a = tree.member.get(g)
+        if a is not None and tree.owner.get(a) != character:
+            reasons.append(f"passive node {g} is of ascendancy {a}, which does not belong to {character}")
+        elif a is not None and ascendancy is not None and a != ascendancy:
+            reasons.append(f"passive node {g} is of ascendancy {a}, not {ascendancy}")
+    if reasons:
+        return reasons
     free = {tree.start[character]} | ({tree.ascendancy_start[ascendancy]} if ascendancy is not None else set())
     mine = set(allocated)
     seen, stack = set(), [tree.start[character]]

@@ -45,9 +45,9 @@ def raw(graph=GRAPH, roots=ROOTS):
     rows[9]["Ascendancy"] = 1
     return {"binary": {passive_tree.GRAPH: base64.b64encode(psg(roots, graph)).decode()},
             "tables": {"PassiveSkills": rows,
-                       "Ascendancy": [{"Id": "A1", "Name": "Real", "Disabled": False},
-                                      {"Id": "A2", "Name": "[DNT-UNUSED] Fisher", "Disabled": False},
-                                      {"Id": "A3", "Name": "Other", "Disabled": True}],
+                       "Ascendancy": [{"Id": "A1", "Name": "Real", "Disabled": False, "Character": 0},
+                                      {"Id": "A2", "Name": "[DNT-UNUSED] Fisher", "Disabled": False, "Character": 1},
+                                      {"Id": "A3", "Name": "Other", "Disabled": True, "Character": 2}],
                        "Characters": [{"Name": "Ranger"}, {"Name": "Huntress"}, {"Name": "Witch"}]}}
 
 
@@ -76,6 +76,7 @@ def test_project_tree_drops_unused_ascendancies_and_reads_starts():
     assert [4, 6] in t["edges"] and [9, 10] not in t["edges"] and t["edges"] == sorted(t["edges"])
     assert t["starts"] == [{"node": 1, "characters": ["Huntress", "Ranger"]}, {"node": 6, "characters": ["Witch"]}]
     assert t["ascendancy_starts"] == [{"node": 8, "ascendancy": "A1"}]
+    assert t["ascendancies"] == [{"ascendancy": "A1", "character": "Ranger", "nodes": [8, 9]}]
 
 
 def test_project_tree_needs_the_graph_and_known_rows():
@@ -89,11 +90,13 @@ def test_project_tree_needs_the_graph_and_known_rows():
 
 # ---------------------------------------------------------------- the /4 snapshot
 
-OPTIONS = {"characters": ["Ranger", "Huntress", "Witch"], "ascendancies": ["A1", "A2", "A3"], "class": [], "ascendancy": []}
+OPTIONS = {"characters": ["Ranger", "Huntress", "Witch"], "ascendancies": ["A1", "A2", "A3", "A4"], "class": [], "ascendancy": []}
 TREE = {"graph": passive_tree.GRAPH, "unused_ascendancies": ["A2"], "nodes": [1, 2, 3, 4, 5, 6, 7, 8, 9],
         "edges": [[1, 2], [1, 8], [2, 3], [3, 4], [4, 5], [4, 6], [8, 9]],
         "starts": [{"node": 1, "characters": ["Huntress", "Ranger"]}, {"node": 6, "characters": ["Witch"]}],
-        "ascendancy_starts": [{"node": 8, "ascendancy": "A1"}]}
+        "ascendancy_starts": [{"node": 8, "ascendancy": "A1"}],
+        "ascendancies": [{"ascendancy": "A1", "character": "Ranger", "nodes": [8, 9]},
+                         {"ascendancy": "A4", "character": "Ranger", "nodes": [5]}]}
 
 
 def snapshot(schema=passives.SCHEMA_TREE):
@@ -123,7 +126,12 @@ def test_the_tree_section_is_validated():
                    lambda t: t["edges"].append([9, 1]), lambda t: t["edges"].append([1, 2]),
                    lambda t: t["starts"][0].update(characters=["Nobody"]),
                    lambda t: t["ascendancy_starts"][0].update(ascendancy="Nope"),
-                   lambda t: t["unused_ascendancies"].append("Nope")):
+                   lambda t: t["unused_ascendancies"].append("Nope"),
+                   lambda t: t["unused_ascendancies"].append("A2"),
+                   lambda t: t["starts"].pop(),                                   # Witch has no start
+                   lambda t: t["ascendancies"][1].update(nodes=[8]),
+                   lambda t: t["ascendancies"][1].update(character="Nobody"),
+                   lambda t: t["ascendancies"][0].update(ascendancy="A2")):
         bad = copy.deepcopy(snap)
         mutate(bad["tree"])
         with pytest.raises(ValueError):
@@ -171,7 +179,7 @@ def test_connected_walks_from_the_class_start():
 def test_another_classes_root_is_not_walked_through():
     assert reasons([2, 3, 4, 6]) == ["passive node 6 is not connected to the Ranger start"]
     assert reasons([6, 4, 3, 2], character="Witch") == []
-    assert reasons([4, 5], character="Witch") == [] and reasons([3, 2], character="Witch") != []
+    assert reasons([4, 3], character="Witch") == [] and reasons([3, 2], character="Witch") != []
 
 
 def test_detached_nodes_need_no_path():
@@ -184,6 +192,18 @@ def test_an_ascendancy_start_is_free_for_its_ascendancy_only():
     assert reasons([8, 9]) == []                         # allocated explicitly
     with pytest.raises(ValueError, match="unknown ascendancy"):
         reasons([9], ascendancy="A2")
+
+
+def test_ascendancy_nodes_must_belong_to_the_character_and_one_ascendancy():
+    assert reasons([9], ascendancy="A1") == [] and reasons([8, 9]) == [] and reasons([2, 3, 4, 5]) == []
+    # Huntress shares the Ranger root but A1 is a Ranger ascendancy
+    assert reasons([9], character="Huntress", ascendancy="A1") == [
+        "ascendancy A1 does not belong to Huntress", "passive node 9 is of ascendancy A1, which does not belong to Huntress"]
+    assert reasons([8], character="Huntress") == ["passive node 8 is of ascendancy A1, which does not belong to Huntress"]
+    assert reasons([2, 3, 4, 5, 8, 9]) == ["passive nodes of more than one ascendancy: A1, A4"]
+    assert reasons([2, 3, 4, 5, 8, 9], ascendancy="A1") == ["passive node 5 is of ascendancy A4, not A1"]
+    assert reasons([9], character="Witch", ascendancy="A1") == [
+        "ascendancy A1 does not belong to Witch", "passive node 9 is of ascendancy A1, which does not belong to Witch"]
 
 
 def test_connected_needs_a_known_character_and_on_tree_comes_first():

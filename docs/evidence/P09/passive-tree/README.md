@@ -17,7 +17,7 @@ python -m pob2opt.catalog.passives --install $game --tools $tools --tree
 python scripts/check_passive_tree_pob.py --install $game --tools $tools --pob-tree <PoB>/src/TreeData/1_0/tree.json --out docs/evidence/P09/passive-tree/result.json
 ```
 
-`/4` hash `726166121596ace5790deff685433873a33eaa8ba4fefe35e441f6434b784f62`. The default snapshots are unchanged: `/2` `ae8a3f68bbc3e1efcede19f0215a233798367e9ac3d369afcfb6c03df3746e3a`, `/3` `efe2941bd80076e8fc940c7f62f3972e7d5ff227defc2de233778dcbd4adb4a5`.
+`/4` hash `1af67a9861fa7615e5af5a8d416f275c684273ab7659644d992952fd00259a86`. The default snapshots are unchanged: `/2` `ae8a3f68bbc3e1efcede19f0215a233798367e9ac3d369afcfb6c03df3746e3a`, `/3` `efe2941bd80076e8fc940c7f62f3972e7d5ff227defc2de233778dcbd4adb4a5`.
 
 ## Counts
 
