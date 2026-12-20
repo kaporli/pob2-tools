@@ -28,7 +28,7 @@ POPUPS = {
     "Flammability": "The base Magnitude of Flammability is 1% chance to Ignite the target for every 5% of the target's Ailment "
                     "Threshold dealt as Fire damage. Each instance of Flammability has its own independent duration, lasting 8 "
                     "seconds by default.",
-    "Debuff": "Unless otherwise stated, Debuffs of the same type do not stack — only the copy with the strongest effect applies.",
+    "Debuff": "Unless otherwise stated, Debuffs of the same type do not stack \u2014 only the copy with the strongest effect applies.",
     "Withered": "Withered applies 5% increased Damage Over Time Taken, and can be inflicted up to 10 times.",
     "Decay": "Decay is a Debuff.", "AilmentApplication": "x", "Aggravate": "x", "AggravateIgnite": "x",
 }
