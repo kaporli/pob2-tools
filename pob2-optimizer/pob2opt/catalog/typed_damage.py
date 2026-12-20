@@ -9,8 +9,8 @@ def capture(install, tools):
     return build(read_tables(install, tools, extended=True), "catalog.typed_damage/1")
 
 
-def build(inputs, schema):
-    data = project(*inputs)
+def build(inputs, schema, links2=False):
+    data = project(*inputs, links2=links2)
     tables = inputs[-1]["tables"]
     data["schema"] = schema
     data["implicits"] = project_implicits(tables, data["weapons"])

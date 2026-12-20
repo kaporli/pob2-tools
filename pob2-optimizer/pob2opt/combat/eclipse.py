@@ -33,7 +33,8 @@ from .events import US_PER_S
 
 IMPALE = "engulfed_impales"
 DARKNESS, GLORY, CAST = "darkness", "glory", "cast"
-_ORDER = {DARKNESS: 0, IMPALE: 0, GLORY: 1, CAST: 2}
+SPEND = "spend"  # an Ambushing attack outside Eclipse expends all Darkness; while Eclipse lasts it only counts as consuming it
+_ORDER = {DARKNESS: 0, IMPALE: 0, GLORY: 1, SPEND: 1, CAST: 2}
 EXPIRY = "expiry"  # trace rows only, not an input kind
 
 ACTIVATED = "activated"
@@ -116,6 +117,7 @@ class EclipseResult:
     darkness_wasted: float
     glory_wasted: float
     trace: tuple[TraceRow, ...]
+    darkness_spent: float = 0.0
 
     @property
     def uptime_fraction(self) -> float:
@@ -143,7 +145,7 @@ def simulate_eclipse(params: EclipseParams, events: list[TraceEvent]) -> Eclipse
         horizon_us=horizon, windows=windows, uptime_us=sum(e - s for s, e in windows),
         longest_gap_us=gap, activations=run.activations, refusals=dict(run.refusals),
         darkness_wasted=run.darkness_wasted, glory_wasted=run.glory_wasted,
-        trace=tuple(run.trace))
+        trace=tuple(run.trace), darkness_spent=run.darkness_spent)
 
 
 class _Run:
@@ -154,7 +156,7 @@ class _Run:
         self.t_us, self.active, self.start = 0, False, 0
         self.retention_used = self.activations = 0
         self.refusals: dict[str, int] = {}
-        self.darkness_wasted = self.glory_wasted = 0.0
+        self.darkness_wasted = self.glory_wasted = self.darkness_spent = 0.0
         self.windows: list[tuple[int, int]] = []
         self.trace: list[TraceRow] = []
         self.impales: dict[int, int] = {}
@@ -208,6 +210,11 @@ class _Run:
             credited = gain if p.count_overflow else max(0.0, gain - (total - self.darkness))
             self.gain_glory(credited * p.glory_per_darkness)
             self._row(e.t_us, e.kind, e.amount, GAINED, total - self.darkness)
+        elif e.kind == SPEND:
+            if not self.active:
+                self.darkness_spent += self.darkness
+                self.darkness = 0.0
+            self._row(e.t_us, e.kind, 0.0, "counted" if self.active else "spent")
         elif e.kind == GLORY:
             total = self.glory + e.amount
             self.gain_glory(e.amount)
@@ -254,8 +261,8 @@ def _check_event(e: TraceEvent, horizon_us: int) -> None:
     _check_number("event amount", e.amount)
     if e.kind == IMPALE and int(e.amount) != e.amount:
         raise ValueError("impale count must be integral")
-    if e.kind == CAST and e.amount != 0:
-        raise ValueError("cast events carry no amount")
+    if e.kind in (CAST, SPEND) and e.amount != 0:
+        raise ValueError("cast and spend events carry no amount")
 
 
 def _us(seconds: float) -> int:

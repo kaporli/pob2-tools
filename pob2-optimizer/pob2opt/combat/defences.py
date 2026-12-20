@@ -9,9 +9,10 @@ from __future__ import annotations
 import math
 
 from ..catalog import armour_bases, class_base, keystones
+from ..catalog.item_quality import PER_QUALITY_PCT
 from ..catalog.engine_constants import MAX_RESIST_CAP, RESIST_FLOOR
 from ..catalog.passives import DEFENCE_NAMES
-from . import modifiers, round3 as round3_module
+from . import defence_taken, modifiers, round3 as round3_module
 
 # Resistance penalties and the base maximum (75) come from the client constants on the class index
 # (HideoutResistPenalties, Character.ot). The cap 90 and floor -200 have no client source: catalog.engine_constants.
@@ -111,13 +112,13 @@ def item_defences(base, rows, quality=0, max_quality=None):
                                ("EnergyShield", "energy_shield", ("ArmourAndEnergyShield", "EvasionAndEnergyShield"))):
         flat = base[key] + s.get((name, "BASE"), 0) + sum(s.get((h, "BASE"), 0) for h in hybrids)
         inc = s.get((name, "INC"), 0) + sum(s.get((h, "INC"), 0) for h in hybrids)
-        out[name] = _rnd(flat * (1 + inc / 100) * (1 + quality / 100))
+        out[name] = _rnd(flat * (1 + inc / 100) * (1 + quality * PER_QUALITY_PCT / 100))
     return out
 
 
 def defences(index, class_name, level, nodes, items, passives, gear, resistance_penalty=-60, rewards="all",
              weapons=(), armour=None, conditions=frozenset(), counts=None, jewels=(), jewel_index=None,
-             keystone_index=None, round3=False, choices=(), ascendancy=None, item_quality=None):
+             keystone_index=None, round3=False, choices=(), ascendancy=None, item_quality=None, defence_stats=False, rules=None):
     """Life, Mana, EnergyShield, Spirit, Armour, Evasion, attributes and resistances of a character.
 
     index: the class base index (class_base.load). passives, gear: the passive and gear mod indexes.
@@ -150,6 +151,10 @@ def defences(index, class_name, level, nodes, items, passives, gear, resistance_
     the share of armour that applies to elemental damage (result key "armour_elemental", percent) are read. Without it nothing changes.
     item_quality (opt-in): the `catalog.item_quality.load` maxima; a worn armour piece's "quality" then counts (0..max) instead of
     having to be 0.
+    defence_stats (opt-in, #316; needs stat lexicon version 4): damage taken, damage taken as, physical reduction, block, deflection, gain on
+    block and recoup rows are read (`combat.defence_taken`); the result gains "mitigation": {"fields": keyword arguments of
+    `incoming.Defences`, "sums": the `defence_taken.Mitigation`}. rules: client constants /3 snapshot for the base maximum block and the base
+    deflect effect (default: the class index's constants). Without it nothing changes and the key is absent.
     """
     counts = {} if counts is None else counts
     modifiers.check_inputs(conditions, counts)
@@ -160,6 +165,7 @@ def defences(index, class_name, level, nodes, items, passives, gear, resistance_
     got = modifiers.collect(passives, gear, weapons, nodes, items, scope="all", jewels=jewels, jewel_index=jewel_index,
                             **modifiers.options_of(passives, class_name, ascendancy))
     r3 = round3_module.defence_rows(got.rows, conditions, counts, choices) if round3 else None
+    dt = defence_taken.split(got.rows if r3 is None else r3.rest, conditions, counts) if defence_stats else None
     ks = keystones.read(keystone_index, got.rows) if keystone_index is not None else None
     flags = ks.flags if ks is not None else frozenset()
     taken, reward_ignored = class_base.reward_rows(index, rewards)
@@ -167,7 +173,7 @@ def defences(index, class_name, level, nodes, items, passives, gear, resistance_
     armour_slots = {it["slot"] for it in items
                     if it["slot"] in BASE_DEFENCE_SLOTS or (it["slot"] == "Weapon 2" and it["base_id"] not in weapon_ids)}
     use, ignored, local, local_rows, applied_local, unsummed = [], [], {}, {}, [], []
-    for r in (got.rows if r3 is None else r3.rest):
+    for r in (dt.rest if dt is not None else got.rows if r3 is None else r3.rest):
         if (r["source"].startswith("item:") and r["source"].split(":", 2)[1] in armour_slots
                 and r["name"] in LOCAL_NAMES and r["stat"] not in GLOBAL_ON_ITEMS
                 # Only untagged, flag-free mods of these names are local.
@@ -266,6 +272,11 @@ def defences(index, class_name, level, nodes, items, passives, gear, resistance_
         res[name] = {"total": total, "max": top, "capped": max(min(total, top), RESIST_FLOOR),
                      "overcap": max(0, total - top)}
     applied = [(r["source"], r["name"], r["kind"], r["value"]) for r in use] + applied_local
+    mitigation = None
+    if dt is not None:
+        applied += [(src, name, kind, value) for src, _, name, kind, value in dt.applied]
+        ignored += dt.ignored
+        mitigation = {"fields": defence_taken.fields(dt.mitigation, armour_total, evasion, rules or c), "sums": dt.mitigation}
     if r3 is not None:
         applied += r3.applied
         ignored += r3.ignored
@@ -284,5 +295,6 @@ def defences(index, class_name, level, nodes, items, passives, gear, resistance_
             "Evasion": evasion, "attributes": attrs, "resistances": res, "applied": applied,
             "ignored": ignored + reward_ignored, "refused": refused, "partial": list(got.partial) + (ks.partial if ks is not None else []),
             "enabled": enabled, **({} if r3 is None else {"armour_elemental": r3.armour_elemental}),
+            **({} if mitigation is None else {"mitigation": mitigation}),
             **({} if ks is None else {"keystones": {"flags": sorted(flags),
                                                     "immune": ["chaos"] if "chaos_immune" in flags else []}})}

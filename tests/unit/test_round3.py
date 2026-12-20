@@ -88,7 +88,7 @@ def test_lexicon_v2_is_opt_in():
     entry["variants"][0]["text"] = "Your Maximum Resistances are changed {0}%"
     assert client_stats.derive(entry["stats"][0], row_, entry, v2)["templates"] is None
     with pytest.raises(ValueError):
-        client_stats.lexicon(4)
+        client_stats.lexicon(5)
 
 
 def test_penetration_rows_build_the_enemy():
@@ -167,7 +167,8 @@ BASE = {"fully_broken_armour_physical_taken_pct": 25, "withered_max_stacks": 10}
 def test_enemy_state_inputs_are_checked():
     ok = round3.check_states((round3.FULLY_BROKEN, ("Exposure", (("fire", 20), ("cold", 10))), ("Intimidated", 10), ("Withered", 5, 4)))
     assert ok["Exposure"] == (("cold", 10), ("fire", 20)) and ok["Withered"] == (5, 4) and ok["Intimidated"] == 10
-    for bad in (("Exposure", ()), ("Exposure", (("chaos", 5),)), ("Exposure", (("fire", -1),)), ("Intimidated", 1.5), ("Withered", 5),
+    assert round3.check_states((("Withered", 5),))["Withered"] == (5, 5)  # the client's 5% per stack (KeywordPopups Withered)
+    for bad in (("Exposure", ()), ("Exposure", (("chaos", 5),)), ("Exposure", (("fire", -1),)), ("Intimidated", 1.5), ("Withered",),
                 ("Intimidated", 5, 5), (round3.FULLY_BROKEN, 1), "Intimidated", ("Frozen", 1),
                 (("Intimidated", 5), ("Intimidated", 6))):
         with pytest.raises(ValueError):
