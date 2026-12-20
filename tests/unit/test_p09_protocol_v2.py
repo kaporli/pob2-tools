@@ -136,10 +136,13 @@ def test_the_reference_slots_are_honest(suite):
 
 def test_the_seed_reference_attempt_is_recorded_as_a_refusal(suite):
     ra = suite["reference_attempt"]
-    assert ra["status"] == "not_scored" and ra["recorded_as_reference"] is None
+    assert ra["status"] == "refused_no_reference" and ra["recorded_as_reference"] is None
     assert ra["seed_facts"] == {"items": 18, "unique_items": 10, "items_with_client_mod_ids": 0, "allocated_passives": 126,
                                 "chaos_inoculation_allocated": True}
-    assert ra["gap_id"] == "gap-p09-t011-reference-result" and ra["refusal"] and ra["not_checked"]
+    assert ra["gap_id"] == "gap-p09-t011-reference-result" and ra["mapping"] and ra["diagnostic_not_a_reference"]
+    assert set(ra["main_skill_attempt"]["per_workload"]) == {w["id"] for w in suite["workloads"]}
+    assert ra["diagnostic_not_a_reference"]["ranked"] is False
+    assert all(v["status"] == "refused" for v in ra["main_skill_attempt"]["per_workload"].values())
     for w in suite["workloads"]:
         assert "approved" not in w["reference"]["status"].replace("not_a_reference", "")
 
@@ -220,7 +223,7 @@ def test_an_edited_suite_fails_its_hash(tmp_path):
     (lambda d: d["benchmark"]["reference"].update(status="approved"), "benchmark reference"),
     (lambda d: d["workloads"][0]["reference"].update(status="approved_reference"), "reference status"),
     (lambda d: d["gaps"][0]["assumption_keys"].append("no_such_key"), "unknown assumption key"),
-    (lambda d: d["reference_attempt"].update(status="scored"), "reference attempt"),
+    (lambda d: d["reference_attempt"].update(status="not_scored"), "reference attempt"),
     (lambda d: d["reference_attempt"]["seed_facts"].update(items=19), "seed facts"),
     (lambda d: d["invalidates"]["files"].pop(), "dependent evaluation list"),
 ])

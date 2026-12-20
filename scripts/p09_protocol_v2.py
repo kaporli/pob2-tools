@@ -186,25 +186,57 @@ def _seed_facts():
             "allocated_passives": len(nodes), "chaos_inoculation_allocated": any(n.get("name") == "Chaos Inoculation" for n in nodes)}
 
 
+REFERENCE_EVIDENCE = "docs/evidence/P09-REF/reference.json"
+
+
 def _reference_attempt():
-    """#89 item 3: the seed scored through client_score on each workload. It was not, and this records why."""
+    """#89 item 3: the seed mapped to a Build (scripts/p09_seed_import.py) and scored (scripts/p09_reference_run.py). Read from the
+    evidence file, so the record and the file cannot differ."""
+    ev = _load(ROOT / REFERENCE_EVIDENCE)
+    items = [i for i in ev["items"] if "mod_lines" in i]
+    other = [i for i in ev["items"] if "mod_lines" not in i]
+    diag = ev["attempts"]["diagnostic_basic_attack"]
+    ref = ev["attempts"]["reference_skill"]
+    wl = {k: {"status": v["score"]["status"], "reasons": v["score"]["reasons"]} for k, v in ref["results"].items()}
+    dwl = {}
+    for k, v in diag["results"].items():
+        dwl[k] = {"coverage": v["score"]["coverage"], "ranked": v["score"]["ranked"], "pass": v["workload"]["pass"],
+                  "reasons": v["workload"]["reasons"]}
+    sc = next(iter(diag["results"].values()))["score"]
     return {
         "requested": "score the seed build through pob2opt.evaluation.client_score and run it on each of the four workloads, as a "
                      "candidate model-tier reference (G3M, model_estimate, owner approval pending)",
-        "status": "not_scored",
+        "status": "refused_no_reference",
         "recorded_as_reference": None,
+        "label": "candidate reference, owner approval pending: none exists, the main skill is refused by the engine",
+        "evidence": {"path": REFERENCE_EVIDENCE, "sha256_lf": sha256_lf(ROOT / REFERENCE_EVIDENCE)},
+        "tools": ["scripts/p09_seed_import.py", "scripts/p09_reference_run.py"],
         "seed_facts": _seed_facts(),
-        "refusal": [
-            "client_score.Build takes client effect ids, client graph node ids and items as client mod ids with rolled values. "
-            "The seed export carries PoB item text (items_with_client_mod_ids is 0) and PoB passive skill ids. "
-            "The repository has no mapping from either to Build inputs: scripts/check_typed_v4.py build_scenario maps a PoB "
-            "scenario that already carries PoB-derived skill data and mod ids, and itemtext.import_item needs a catalog naming "
-            "taken from a PoB engine export. Writing the mapping would add a PoB data dependency to engine code, which is not allowed.",
-            "The seed runs Chaos Inoculation (allocated), so its survival pool is energy shield. The workload thresholds are a life "
-            "floor only (gap-p09-t011-survival-threshold is partly addressed), so a pass or fail from a life floor would not describe it."],
-        "not_checked": "client_score coverage against its threshold was not measured: no Build could be formed, so the scorer was not run. Whether the seed skill and supports are in the support catalog was not checked (unverified).",
+        "mapping": {
+            "passives": {"seed": ev["passives"]["seed"], "mapped": ev["passives"]["mapped"],
+                         "same_id": ev["passives"]["same_id_same_node"], "same_id_same_name_values_differ":
+                             len(ev["passives"]["same_id_same_name_values_differ"]), "stand_in_node_of_the_same_name_and_lines":
+                             len(ev["passives"]["stand_in"]), "unmapped": len(ev["passives"]["unmapped"]),
+                         "attribute_choice_nodes": ev["passives"]["attribute_choice_nodes"]},
+            "supports": {"seed": ev["gems"]["supports_seed"], "in_catalog": ev["gems"]["supports_mapped"]},
+            "worn_item_mod_lines": {"lines": sum(i["mod_lines"] for i in items), "mapped": sum(i["mapped"] for i in items)},
+            "not_scored_items": [i["item"] for i in other],
+            "scorer_dropped_mods": diag["mods_dropped_after_scorer_refusal"],
+            "stated": "every unmapped node, gem and line is listed with its reason in the evidence file",
+        },
+        "main_skill_attempt": {"skill": ref["skill"], "per_workload": wl,
+                               "why": "the timed replay refuses a skill with the ConsumesCharges tag (special activation rules); "
+                                      "the charge method of pob-community-v2 is not extended to the model workloads (scope_rule)"},
+        "diagnostic_not_a_reference": {
+            "what": "the same build with its basic attack (" + diag["skill"][0] + "), no supports, scored on each workload",
+            "coverage": sc["coverage"], "threshold": sc["threshold"], "ranked": sc["ranked"],
+            "survival": {k: sc["survival"][k] for k in ("life", "energy_shield", "armour", "ehp")},
+            "per_workload": dwl,
+            "reading": "Chaos Inoculation leaves life 1, so the life floor and the energy shield pool decide the run; the workloads "
+                       "have no energy shield threshold (gap-p09-t011-survival-threshold). Not a reference: wrong skill, "
+                       "coverage below the threshold."},
         "gap_id": "gap-p09-t011-reference-result",
-        "gap_stays_open_for": "the whole reference: the scored build and its results do not exist, and approval comes after them",
+        "gap_stays_open_for": "the whole reference: no scored main skill exists, and approval comes after one",
     }
 
 
@@ -410,8 +442,9 @@ def verify(path=SUITE):
         for k in g["assumption_keys"]:
             need(k in keys, f"{g['gap_id']}: unknown assumption key {k}")
     ra = suite["reference_attempt"]
-    need(ra["status"] == "not_scored" and ra["recorded_as_reference"] is None, "reference attempt")
+    need(ra["status"] == "refused_no_reference" and ra["recorded_as_reference"] is None, "reference attempt")
     need(ra["seed_facts"] == _seed_facts(), "seed facts differ from the seed files")
+    need(ra == _reference_attempt(), "reference attempt differs from " + REFERENCE_EVIDENCE)
     need(suite["invalidates"]["files"] == _invalidated(), "the dependent evaluation list is stale")
     need(sha256_of(PROTOCOL) == suite["protocol_sha256"], "protocol.md changed")
     return suite
