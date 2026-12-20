@@ -79,7 +79,7 @@ The oracle run takes about 25 minutes (it builds many PoB groups) and needs the 
 
 Oracle result (PoB 0.26.0 as oracle only). The `/3` checks repeat unchanged: static 505 of 506 equal (1 where PoB lists no constants), radius and unit 49 of 49, parts 156 equal and 24, 2 and 3 allowed, counts 15 of 15.
 
-* Area modifier rows: 90 of 90 (60 skills, now including skills that carry their own area stats; the engine applies them).
+* Area modifier rows: 90 of 90 (60 skills). The skills that carry skill-side area stats in this build carry value 0, so this run applied none; the non-zero evidence is the injected check below.
 * Eligibility: 792048 pairs of active skill and support, 791712 equal. The engine judges a pair from the skill's own types; PoB's `canGrantedEffectSupportActiveSkill` is the oracle.
   The 336 that differ have two causes and none is unexplained: 219 are on active skills whose type list in PoB's skill data differs from the client's (`skill_types_differ`; 168 of 1138 skills have a different list),
   and 117 are item-granted supports on item-granted skills, which PoB refuses by a rule the client files do not state (`item_support`). The client is the authority, so the engine follows it. Causes and counts are in `oracle_4.json` under `eligibility.known`.
