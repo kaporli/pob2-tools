@@ -166,3 +166,9 @@ def test_enemy_hit_and_curse_on_hit_wording_is_not_swallowed_by_the_player_and_c
     temporal = cg.rule(ev("curse_on_hit_%_temporal_chains", "Curse Enemies with Temporal Chains on Hit"))
     assert temporal is None or "chain, fork" not in temporal[1]
     assert cg.rule(ev("number_of_chains", "Skills Chain {0:+d} times"))[0] == "outside"
+
+
+def test_the_withered_fire_line_is_a_declared_model_choice():
+    from pob2opt.combat import round3
+    got = cg.classify("unapplied", "", "FireDamageTakenFromHits", round3.WITHERED_FIRE, lambda *a: ev(""))
+    assert got[0] == "outside" and got[2] == "engine:Withered chaos only"

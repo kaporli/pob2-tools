@@ -4,6 +4,7 @@
 | outside | utility with no effect on one hit's damage or the survival model: movement, area, range, duration, cooldown, projectile, light, requirements, swap speed, resources | 4212 | 432 | 8 | wording | `attack_area_of_effect_+%` |
 | judged | row scope or weapon class does not match this hit: the model's own verdict | 2592 | 297 | 4 | engine | `fire_spell_skill_gem_level_+` |
 | outside | ailments, status and debuffs (Stats.Category Ailments, or ignite, shock, freeze, stun, poison, bleed, pin, slow, armour break) | 2106 | 567 | 6 | client-field, wording | `shock_chance_+%` |
+| outside | Withered fire line: the engine models the chaos line only (engine model choice; reported, not applied) | 1944 | 324 | 1 | engine | `` |
 | outside | recovery, leech, regeneration, recoup, on-kill or on-block gains (not scored: no recovery over time) | 1620 | 162 | 3 | wording | `local_life_leech_from_physical_damage_permyriad` |
 | outside | charges: generation, consumption and maximum (no charge economy in a single hit) | 1134 | 189 | 2 | wording | `charm_charges_gained_+%` |
 | outside | debuffs and curses on the player (`on you`, expiry): they act on another entity or last over time, not on the declared hit | 972 | 270 | 2 | wording | `curse_effect_on_self_+%` |
@@ -38,6 +39,7 @@ Every stat of every bucket, with the client evidence the rule read:
 | judged: row scope or weapon class does not match this hit: | `fire_spell_skill_gem_level_+` | 972 | 108 | scope ... | engine:scope |  | False | stat_descriptions.csd | {0:+d} to Level of all Fire Spell Skills |
 | judged: row scope or weapon class does not match this hit: | `spell_critical_strike_chance_+%` | 648 | 0 | scope ... | engine:scope | Critical Hits | False | gem_stat_descriptions.csd, stat_descriptions.csd | {0}% increased Critical Hit Chance for Spells |
 | judged: row scope or weapon class does not match this hit: | `spell_skill_gem_level_+` | 648 | 0 | scope ... | engine:scope | Misc | False | stat_descriptions.csd | {0:+d} to Level of all Spell Skills |
+| outside: Withered fire line: the engine models the chaos li | `FireDamageTakenFromHits` | 1944 | 324 | not modeled: fire_damage_taken_+%_from_hits per Withered stack (engine model choice: chaos only) | engine:Withered chaos only |  | False |  |  |
 | outside: ailments, status and debuffs (Stats.Category Ailme | `daze_magnitude_+%` | 486 | 81 | no consumer for DazeMagnitude | wording:'daze' | Misc | False | stat_descriptions.csd | {0}% increased Magnitude of Daze |
 | outside: ailments, status and debuffs (Stats.Category Ailme | `hit_damage_stun_multiplier_+%` | 486 | 81 | no consumer for StunBuildup | wording:'stun' | Misc | False | skill_stat_descriptions.csd, stat_descriptions.csd | {0}% increased Stun Buildup |
 | outside: ailments, status and debuffs (Stats.Category Ailme | `ignite_chance_+%` | 324 | 108 | no consumer for FlammabilityMagnitude | client-field:Stats.Category=Ailments | Ailments | False | expedition_relic_stat_descriptions.csd, stat_descriptions.csd | {0}% increased Flammability Magnitude |

@@ -7,8 +7,8 @@
    "in_model_at_9_10": 1944,
    "units": {
     "applied": 11502,
+    "outside": 18306,
     "judged": 2592,
-    "outside": 16362,
     "condition": 3564,
     "applied-elsewhere": 648
    }
@@ -20,7 +20,7 @@
    "in_model_at_9_10": 324,
    "units": {
     "applied": 1242,
-    "outside": 2781,
+    "outside": 3105,
     "judged": 297,
     "condition": 486,
     "applied-elsewhere": 108
@@ -93,6 +93,22 @@
     "wording"
    ],
    "example": "shock_chance_+%"
+  },
+  {
+   "verdict": "outside",
+   "mechanic": "Withered fire line: the engine models the chaos line only (engine model choice; reported, not applied)",
+   "rows": {
+    "warrior": 1944,
+    "sorceress": 324
+   },
+   "distinct_stats": {
+    "warrior": 1,
+    "sorceress": 1
+   },
+   "basis": [
+    "engine"
+   ],
+   "example": ""
   },
   {
    "verdict": "outside",
@@ -2599,6 +2615,24 @@
   }
  },
  "stats": {
+  "outside: Withered fire line: the engine models the chaos line only (engine model choice; reported, not applied)": {
+   "FireDamageTakenFromHits": {
+    "rows": {
+     "warrior": 1944,
+     "sorceress": 324
+    },
+    "reasons": [
+     "not modeled: fire_damage_taken_+%_from_hits per Withered stack (engine model choice: chaos only)"
+    ],
+    "text": "",
+    "category": null,
+    "files": [],
+    "is_local": false,
+    "basis": [
+     "engine:Withered chaos only"
+    ]
+   }
+  },
   "judged: row scope or weapon class does not match this hit: the model's own verdict": {
    "fire_spell_skill_gem_level_+": {
     "rows": {

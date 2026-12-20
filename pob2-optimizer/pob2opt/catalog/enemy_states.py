@@ -27,7 +27,10 @@ def capture(install, tools):
         if row["Divisor"] != 1:
             raise ValueError(f"{name}: divisor {row['Divisor']} is not read")
         out[key] = row["Value"]
-    out["withered_max_stacks"] = next(r["BuffLimit"] for r in raw["tables"]["BuffDefinitions"] if r["Id"] == WITHERED_BUFF)
+    limit = next((r["BuffLimit"] for r in raw["tables"]["BuffDefinitions"] if r["Id"] == WITHERED_BUFF), None)
+    if type(limit) is not int or limit <= 0:
+        raise ValueError(f"BuffDefinitions has no usable {WITHERED_BUFF!r} limit")
+    out["withered_max_stacks"] = limit
     return {"schema": SCHEMA, "sources": {"steam_build": build, "tools": versions, "schema_sha256": digest,
                                           "files": raw["files"], "bundles": raw["bundles"]}, "constants": out}
 

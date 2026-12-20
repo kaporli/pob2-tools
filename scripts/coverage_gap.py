@@ -218,6 +218,9 @@ def classify(base, stat, name, why, evidence):
     if why == "item-local stat" and stat in gear._LOCAL_ARMOUR:
         return ("applied-elsewhere", "local armour, evasion or energy shield: the defences applied it",
                 "client-field:Stats.IsLocal+gear._LOCAL_ARMOUR")
+    if why.startswith("not modeled: fire_damage_taken_+%_from_hits"):
+        return ("outside", "Withered fire line: the engine models the chaos line only (engine model choice; reported, not applied)",
+                "engine:Withered chaos only")
     if why.startswith(MODEL_REASONS):
         return "judged", "row scope or weapon class does not match this hit: the model's own verdict", "engine:" + why.split(":")[0]
     if why.startswith(("requires", "count required", "several counts", "conditional row")):
@@ -308,7 +311,7 @@ def main(argv=None):
         return "g", [s for s, _ in mods[src.split(":", 2)[2]]["stats"]]
 
     def stat_of(src, name):
-        if ":" not in src or src.startswith("reward"):
+        if ":" not in src or src.startswith(("reward", "enemy_state")):
             return ""
         side, ids = stats_of(src)
         for s in ids:

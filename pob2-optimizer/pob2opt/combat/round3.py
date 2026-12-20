@@ -30,6 +30,7 @@ GAIN = conversion.NAMES - {n for n in conversion.NAMES if n.startswith("Skill")}
 RESIST_MAX = frozenset({"FireResistMax", "ColdResistMax", "LightningResistMax", "ChaosResistMax"})
 NEEDS_CHOICE = "attribute choice required"
 NEEDS_STATE = "enemy state required"
+WITHERED_FIRE = "not modeled: fire_damage_taken_+%_from_hits per Withered stack (engine model choice: chaos only)"
 SUNDERED = "SunderedArmourEffect"  # `{0}% increased effect of Fully Broken Armour`
 FULLY_BROKEN = "Fully Broken Armour"
 EXPOSURE, INTIMIDATED, WITHERED = "Exposure", "Intimidated", "Withered"
@@ -102,7 +103,7 @@ class Taken:
             return enemy
         if not isinstance(enemy, Enemy):
             raise ValueError("penetration and enemy states need an Enemy")
-        scale = lambda name: Fraction(100 + self.effect.get(name, 0), 100)
+        scale = lambda name: Fraction(max(100 + self.effect.get(name, 0), 0), 100)  # a reduced effect cannot go below nothing
         out = {"physical_taken_pct": Fraction(0), "exposure": (), "taken_pct": Fraction(0), "chaos_taken_pct": Fraction(0)}
         if FULLY_BROKEN in self.states:
             if base is None:
@@ -171,6 +172,11 @@ def take(rows, tags, attack, conditions=frozenset(), counts=None, choices=(), st
             out.gain.append((r["name"], value))
             out.applied.append(_key(r, r["value"]))
     out.states = states
+    if WITHERED in states:
+        stacks, per = states[WITHERED]
+        # The client buff lists fire damage taken from hits per stack next to chaos (`fire_damage_taken_+%_from_hits`); the engine
+        # models chaos only, so the fire line is reported, not applied.
+        out.unapplied.append(("enemy_state:Withered", "FireDamageTakenFromHits", "INC", stacks * per, WITHERED_FIRE))
     return out
 
 

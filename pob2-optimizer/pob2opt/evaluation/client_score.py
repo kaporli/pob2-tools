@@ -297,6 +297,8 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v2", cove
     rule id gains `+support-wording` and the pins list the hash. round3: the round 3 rules (stat lexicon version 2, `combat.round3`); the
     score rule id gains `+round3`."""
     from ..catalog import (action_profiles, enemy_states, gear, jewels, keystones, passives, skill_conversions, skill_costs, skill_timing, typed_v3)
+    if "enemy_states" in hashes and not round3:
+        raise ValueError("an enemy states hash needs round3")
     missing = [k for k in PIN_KEYS if k not in hashes]
     if missing:
         raise ValueError(f"missing snapshot hashes: {missing}")

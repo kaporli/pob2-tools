@@ -205,7 +205,7 @@ def test_exposure_comes_before_penetration_and_the_cap():
     assert mitigate({"fire": Fraction(100)}, low, RULES) == {"fire": Fraction(300)}  # the floor is -200
 
 
-def _engine(mods, nodes=()):
+def _engine(mods, nodes=(), round3=True, **kw):
     import client_constants_fixture as cc
     from pob2opt.catalog import gear
     from pob2opt.domain.identity import content_hash
@@ -219,18 +219,18 @@ def _engine(mods, nodes=()):
     snap = {**snap, "mods": snap["mods"] + [{"id": k, "level": 1, "granted": False, "stats": [[s, [v, v]]]} for k, (s, v, *_t) in mods.items()]}
     extra = {s: entry(s, *t[2]) for _k, t in mods.items() for s in [t[0]]}
     gears = {**snap, "schema": gear.SCHEMA2, "stat_text": stat_text({s for m in snap["mods"] for s, _ in m["stats"]}, extra)}
-    eng = engine(gears=gears, constants=(cc.SNAPSHOT, cc.HASH), round3=True)
+    eng = engine(gears=gears, constants=(cc.SNAPSHOT, cc.HASH), round3=round3, **kw)
     eng._tags["fire"] = frozenset({"Attack", "Hit", "Melee"})
     return eng
 
 
-def _run(eng, mod, enemy=None, value=1):
+def _run(eng, mod, enemy=None, value=1, **req):
     from pob2opt.combat.damage_replay import HitRequest
     from pob2opt.combat.encounter import Actor, Target
     from damage_fixtures import LIMIT
     from hit4_fixtures import wear
-    items = (wear("Weapon 1", "bow1", (mod, [value])),)
-    kw = {} if enemy is None else {"enemy": enemy}
+    items = (wear("Weapon 1", "bow1", (mod, [value])),) if mod else (wear("Weapon 1", "bow1"),)
+    kw = {**req, **({} if enemy is None else {"enemy": enemy})}
     return eng.run(Actor(30), (Target("t", 10 ** 6),), [HitRequest(0, "fire", 1, "t", accuracy=700, items=items, **kw)], LIMIT,
                    weapon_id="bow1")
 
@@ -247,3 +247,78 @@ def test_penetration_with_a_request_enemy_that_is_not_an_enemy_is_a_clean_refusa
     eng = _engine({"Pen": ("base_reduce_enemy_fire_resistance_%", 10, texts)})
     out = _run(eng, "Pen", enemy=object(), value=10)
     assert out.status == "unsupported" and "need an Enemy" in out.gaps[0]
+
+
+def _states_snapshot(**changes):
+    from pob2opt.catalog import enemy_states
+    from pob2opt.domain.identity import content_hash
+    snap = {"schema": enemy_states.SCHEMA, "sources": {}, "constants": {"fully_broken_armour_physical_taken_pct": 25, "withered_max_stacks": 10}}
+    snap = {**snap, **changes}
+    return snap, content_hash(snap)
+
+
+def test_a_stale_or_edited_enemy_states_snapshot_is_refused():
+    from pob2opt.catalog import enemy_states
+    snap, digest = _states_snapshot()
+    assert enemy_states.load(snap, digest)["withered_max_stacks"] == 10
+    with pytest.raises(ValueError):
+        enemy_states.load(snap, "0" * 64)  # stale: not the pinned hash
+    edited = {**snap, "constants": {**snap["constants"], "fully_broken_armour_physical_taken_pct": 50}}
+    with pytest.raises(ValueError):
+        enemy_states.load(edited, digest)  # hand-edited
+    for bad in ({"constants": {"withered_max_stacks": 10}}, {"constants": {**snap["constants"], "withered_max_stacks": "10"}},
+                {"schema": "other"}):
+        other, other_digest = _states_snapshot(**bad)
+        with pytest.raises(ValueError):
+            enemy_states.load(other, other_digest)
+
+
+def test_states_need_round3_in_the_engine_the_request_and_the_scorer_hash():
+    from pob2opt.combat.damage_replay import DamageReplay
+    from pob2opt.evaluation import client_score
+    snap = _states_snapshot()
+    with pytest.raises(ValueError):
+        _engine({}, round3=False, enemy_states=snap)
+    out = _run(_engine({}, round3=False), None, enemy_states=(round3.FULLY_BROKEN,))
+    assert out.status == "unsupported" and "round3" in out.gaps[0]
+    with pytest.raises(ValueError, match="needs round3"):
+        client_score.from_client(None, None, {"enemy_states": "0" * 64})
+    assert DamageReplay  # the gate is in the constructor and the request, tested above
+
+
+def test_no_state_gives_the_same_result_with_and_without_round3():
+    plain = _run(_engine({}, round3=False), None)
+    on = _run(_engine({}, round3=True), None)
+    empty = _run(_engine({}, round3=True), None, enemy_states=())
+    assert plain.status == on.status == empty.status == "modeled"
+    assert plain.hits[0].breakdown == on.hits[0].breakdown == empty.hits[0].breakdown
+    assert plain.result == on.result == empty.result
+    assert on.rule == plain.rule + round3.SUFFIX and empty.rule == on.rule
+
+
+def test_cold_exposure_leaves_a_fire_hit_untouched():
+    from fractions import Fraction
+    from pob2opt.combat.mitigation import mitigate
+    enemy = round3.Enemy(0, (("fire", 40), ("cold", 40)))
+    cold = round3.take([], {"Hit"}, False, states=(("Exposure", (("cold", 20),)),)).enemy(enemy)
+    plain = mitigate({"fire": Fraction(100), "cold": Fraction(100)}, enemy, RULES)
+    got = mitigate({"fire": Fraction(100), "cold": Fraction(100)}, cold, RULES)
+    assert got["fire"] == plain["fire"] and got["cold"] == Fraction(80)
+
+
+def test_withered_reports_the_fire_line_it_does_not_apply():
+    got = round3.take([], {"Hit"}, False, states=(("Withered", 5, 4),))
+    assert [(u[0], u[1], u[3]) for u in got.unapplied] == [("enemy_state:Withered", "FireDamageTakenFromHits", 20)]
+    assert got.unapplied[0][4] == round3.WITHERED_FIRE
+    assert round3.take([], {"Hit"}, False, states=(("Intimidated", 10),)).unapplied == []
+    snap = _states_snapshot()
+    out = _run(_engine({}, enemy_states=snap), None, enemy_states=(("Withered", 5, 4),))
+    assert out.status == "modeled"
+    assert any(u[1] == "FireDamageTakenFromHits" for u in out.hits[0].breakdown.unapplied)
+
+
+def test_a_reduced_effect_below_minus_100_cannot_make_a_magnitude_negative():
+    rows = [row("IntimidateEffect", "INC", -150), row("ExposureEffect", "INC", -300)]
+    got = round3.take(rows, {"Hit"}, True, states=(("Intimidated", 10), ("Exposure", (("fire", 20),))))
+    enemy = got.enemy(round3.Enemy(0, (("fire", 40),)))
+    assert enemy.taken_pct == 0 and dict(enemy.exposure) == {"fire": 0}

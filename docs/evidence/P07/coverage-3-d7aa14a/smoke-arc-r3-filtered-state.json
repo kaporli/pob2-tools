@@ -65,9 +65,9 @@
  "scored": 324,
  "ranked": 0,
  "coverage_min_median_max": [
-  "1/17",
-  "1/4",
-  "7/13"
+  "1/18",
+  "4/17",
+  "1/2"
  ],
  "ranked_fraction_of_legal": 0.0,
  "ranked_fraction_of_scored": 0.0,
@@ -83,6 +83,10 @@
    810
   ],
   [
+   "unapplied: not modeled: fire_damage_taken_+%_from_hits per Withered stack (engine model choice: chaos only)",
+   324
+  ],
+  [
    "unapplied: scope: needs ...",
    297
   ],
@@ -93,17 +97,13 @@
   [
    "unapplied: open subject",
    189
-  ],
-  [
-   "unapplied: conditional row",
-   189
   ]
  ],
  "top5": [],
  "top1_applied": [],
  "python": "3.12.4",
  "ranking_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
- "scores_digest": "3aa96acf08e34002c5ac1d3edceb69d5ac9a52e988c529af0ba7fb16253214fd",
+ "scores_digest": "54abb2cff791d521beef13bd8627a441dd68850f8a163bf8bd2a0a06400ac61b",
  "frontier": [],
  "excluded": 324
 }

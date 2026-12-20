@@ -1,8 +1,0 @@
-typed4 exit 0
-typed5 exit 0
-typed6 exit 0
-defences-48 exit 0
-defences-39 exit 0
-defences-lexicon exit 0
-conditions exit 0
-parity exit 0
