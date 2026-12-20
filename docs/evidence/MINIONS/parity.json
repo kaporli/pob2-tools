@@ -1,0 +1,2907 @@
+{
+ "base_crit_pct": 5,
+ "fields": 455,
+ "known_differences": 4,
+ "mismatches": 0,
+ "rows": [
+  {
+   "fields": [
+    {
+     "engine": 20.0,
+     "field": "level",
+     "ok": true,
+     "pob": 20.0
+    },
+    {
+     "engine": 620.0,
+     "field": "life",
+     "ok": true,
+     "pob": 620.0
+    },
+    {
+     "engine": 89.0,
+     "field": "armour",
+     "ok": true,
+     "pob": 89.0
+    },
+    {
+     "engine": 160.0,
+     "field": "evasion",
+     "ok": true,
+     "pob": 160.0
+    },
+    {
+     "engine": 0.0,
+     "field": "spirit",
+     "ok": true,
+     "pob": 0.0
+    },
+    {
+     "engine": 0.0,
+     "field": "fire_resist",
+     "ok": true,
+     "pob": 0.0
+    },
+    {
+     "engine": 0.0,
+     "field": "cold_resist",
+     "ok": true,
+     "pob": 0.0
+    },
+    {
+     "engine": 0.0,
+     "field": "lightning_resist",
+     "ok": true,
+     "pob": 0.0
+    },
+    {
+     "engine": 0.0,
+     "field": "chaos_resist",
+     "ok": true,
+     "pob": 0.0
+    },
+    {
+     "engine": 20.031,
+     "field": "duration",
+     "ok": true,
+     "pob": 20.031
+    },
+    {
+     "engine": 10.0,
+     "field": "limit",
+     "ok": true,
+     "pob": 10.0
+    },
+    {
+     "engine": 0.8,
+     "field": "speed",
+     "ok": true,
+     "pob": 0.8
+    },
+    {
+     "engine": 5.0,
+     "field": "crit_pct",
+     "ok": true,
+     "pob": 5.0
+    },
+    {
+     "engine": 2.0,
+     "field": "crit_multiplier",
+     "ok": true,
+     "pob": 2.0
+    },
+    {
+     "engine": 26.0,
+     "field": "physical_min",
+     "ok": true,
+     "pob": 26.0
+    },
+    {
+     "engine": 48.0,
+     "field": "physical_max",
+     "ok": true,
+     "pob": 48.0
+    },
+    {
+     "engine": 9.7125,
+     "field": "average_hit",
+     "ok": true,
+     "pob": 9.7125
+    }
+   ],
+   "scenario": "Raise Zombie L10 base",
+   "type": "RaisedZombie"
+  },
+  {
+   "fields": [
+    {
+     "engine": 20.0,
+     "field": "level",
+     "ok": true,
+     "pob": 20.0
+    },
+    {
+     "engine": 221.0,
+     "field": "life",
+     "ok": true,
+     "pob": 221.0
+    },
+    {
+     "engine": 89.0,
+     "field": "armour",
+     "ok": true,
+     "pob": 89.0
+    },
+    {
+     "engine": 160.0,
+     "field": "evasion",
+     "ok": true,
+     "pob": 160.0
+    },
+    {
+     "engine": 30.0,
+     "field": "spirit",
+     "ok": true,
+     "pob": 30.0
+    },
+    {
+     "engine": 0.0,
+     "field": "fire_resist",
+     "ok": true,
+     "pob": 0.0
+    },
+    {
+     "engine": 0.0,
+     "field": "cold_resist",
+     "ok": true,
+     "pob": 0.0
+    },
+    {
+     "engine": 0.0,
+     "field": "lightning_resist",
+     "ok": true,
+     "pob": 0.0
+    },
+    {
+     "engine": 0.0,
+     "field": "chaos_resist",
+     "ok": true,
+     "pob": 0.0
+    },
+    {
+     "engine": 5.016,
+     "field": "duration",
+     "ok": true,
+     "pob": 5.016
+    },
+    {
+     "engine": 10.0,
+     "field": "limit",
+     "ok": true,
+     "pob": 10.0
+    },
+    {
+     "engine": 1.0,
+     "field": "speed",
+     "known_difference": "PoB applies the monster mod MonsterSummonedSkullFastAttack1 (+40% attack speed final); no variety of the installed client lists it (MonsterVarieties.Mods and Mods2 are empty), so the engine has 1.0 per second",
+     "ok": false,
+     "pob": 1.4
+    },
+    {
+     "engine": 5.0,
+     "field": "crit_pct",
+     "ok": true,
+     "pob": 5.0
+    },
+    {
+     "engine": 2.0,
+     "field": "crit_multiplier",
+     "ok": true,
+     "pob": 2.0
+    },
+    {
+     "engine": 8.0,
+     "field": "physical_min",
+     "ok": true,
+     "pob": 8.0
+    },
+    {
+     "engine": 13.0,
+     "field": "physical_max",
+     "ok": true,
+     "pob": 13.0
+    },
+    {
+     "engine": 20.0,
+     "field": "fire_min",
+     "ok": true,
+     "pob": 20.0
+    },
+    {
+     "engine": 29.0,
+     "field": "fire_max",
+     "ok": true,
+     "pob": 29.0
+    },
+    {
+     "engine": 15.61875,
+     "field": "average_hit",
+     "ok": true,
+     "pob": 15.61875
+    }
+   ],
+   "scenario": "Raging Spirits L10 base",
+   "type": "SummonedRagingSpirit"
+  },
+  {
+   "fields": [
+    {
+     "engine": 20.0,
+     "field": "level",
+     "ok": true,
+     "pob": 20.0
+    },
+    {
+     "engine": 310.0,
+     "field": "life",
+     "ok": true,
+     "pob": 310.0
+    },
+    {
+     "engine": 89.0,
+     "field": "armour",
+     "ok": true,
+     "pob": 89.0
+    },
+    {
+     "engine": 160.0,
+     "field": "evasion",
+     "ok": true,
+     "pob": 160.0
+    },
+    {
+     "engine": 0.0,
+     "field": "spirit",
+     "ok": true,
+     "pob": 0.0
+    },
+    {
+     "engine": 0.0,
+     "field": "fire_resist",
+     "ok": true,
+     "pob": 0.0
+    },
+    {
+     "engine": 0.0,
+     "field": "cold_resist",
+     "ok": true,
+     "pob": 0.0
+    },
+    {
+     "engine": 0.0,
+     "field": "lightning_resist",
+     "ok": true,
+     "pob": 0.0
+    },
+    {
+     "engine": 0.0,
+     "field": "chaos_resist",
+     "ok": true,
+     "pob": 0.0
+    },
+    {
+     "engine": 15.015,
+     "field": "duration",
+     "ok": true,
+     "pob": 15.015
+    },
+    {
+     "engine": 14.0,
+     "field": "limit",
+     "ok": true,
+     "pob": 14.0
+    },
+    {
+     "engine": 0.9433962264150944,
+     "field": "speed",
+     "ok": true,
+     "pob": 0.94339622641509
+    },
+    {
+     "engine": 5.0,
+     "field": "crit_pct",
+     "ok": true,
+     "pob": 5.0
+    },
+    {
+     "engine": 2.0,
+     "field": "crit_multiplier",
+     "ok": true,
+     "pob": 2.0
+    },
+    {
+     "engine": 26.0,
+     "field": "physical_min",
+     "ok": true,
+     "pob": 26.0
+    },
+    {
+     "engine": 48.0,
+     "field": "physical_max",
+     "ok": true,
+     "pob": 48.0
+    },
+    {
+     "engine": 9.7125,
+     "field": "average_hit",
+     "ok": true,
+     "pob": 9.7125
+    }
+   ],
+   "scenario": "Unearth L10 base",
+   "type": "UnearthBoneConstruct"
+  },
+  {
+   "fields": [
+    {
+     "engine": 20.0,
+     "field": "level",
+     "ok": true,
+     "pob": 20.0
+    },
+    {
+     "engine": 620.0,
+     "field": "life",
+     "ok": true,
+     "pob": 620.0
+    },
+    {
+     "engine": 89.0,
+     "field": "armour",
+     "ok": true,
+     "pob": 89.0
+    },
+    {
+     "engine": 160.0,
+     "field": "evasion",
+     "ok": true,
+     "pob": 160.0
+    },
+    {
+     "engine": 30.0,
+     "field": "spirit",
+     "ok": true,
+     "pob": 30.0
+    },
+    {
+     "engine": 0.0,
+     "field": "fire_resist",
+     "ok": true,
+     "pob": 0.0
+    },
+    {
+     "engine": 0.0,
+     "field": "cold_resist",
+     "ok": true,
+     "pob": 0.0
+    },
+    {
+     "engine": 0.0,
+     "field": "lightning_resist",
+     "ok": true,
+     "pob": 0.0
+    },
+    {
+     "engine": 0.0,
+     "field": "chaos_resist",
+     "ok": true,
+     "pob": 0.0
+    }
+   ],
+   "scenario": "Ravenous Swarm L10 base",
+   "type": "RavenousSwarm"
+  },
+  {
+   "fields": [
+    {
+     "engine": 20.0,
+     "field": "level",
+     "ok": true,
+     "pob": 20.0
+    },
+    {
+     "engine": 974.0,
+     "field": "life",
+     "ok": true,
+     "pob": 974.0
+    },
+    {
+     "engine": 89.0,
+     "field": "armour",
+     "ok": true,
+     "pob": 89.0
+    },
+    {
+     "engine": 48.0,
+     "field": "evasion",
+     "ok": true,
+     "pob": 48.0
+    },
+    {
+     "engine": 60.0,
+     "field": "spirit",
+     "ok": true,
+     "pob": 60.0
+    },
+    {
+     "engine": 0.0,
+     "field": "fire_resist",
+     "ok": true,
+     "pob": 0.0
+    },
+    {
+     "engine": 0.0,
+     "field": "cold_resist",
+     "ok": true,
+     "pob": 0.0
+    },
+    {
+     "engine": 0.0,
+     "field": "lightning_resist",
+     "ok": true,
+     "pob": 0.0
+    },
+    {
+     "engine": 0.0,
+     "field": "chaos_resist",
+     "ok": true,
+     "pob": 0.0
+    },
+    {
+     "engine": 1.25,
+     "field": "speed",
+     "ok": true,
+     "pob": 1.25
+    },
+    {
+     "engine": 5.0,
+     "field": "crit_pct",
+     "ok": true,
+     "pob": 5.0
+    },
+    {
+     "engine": 2.0,
+     "field": "crit_multiplier",
+     "ok": true,
+     "pob": 2.0
+    },
+    {
+     "engine": 28.0,
+     "field": "physical_min",
+     "ok": true,
+     "pob": 28.0
+    },
+    {
+     "engine": 42.0,
+     "field": "physical_max",
+     "ok": true,
+     "pob": 42.0
+    },
+    {
+     "engine": 9.1875,
+     "field": "average_hit",
+     "ok": true,
+     "pob": 9.1875
+    }
+   ],
+   "scenario": "Wolf Pack L10 base",
+   "type": "WolfMinion"
+  },
+  {
+   "fields": [
+    {
+     "engine": 20.0,
+     "field": "level",
+     "ok": true,
+     "pob": 20.0
+    },
+    {
+     "engine": 1772.0,
+     "field": "life",
+     "ok": true,
+     "pob": 1772.0
+    },
+    {
+     "engine": 45.0,
+     "field": "armour",
+     "ok": true,
+     "pob": 45.0
+    },
+    {
+     "engine": 80.0,
+     "field": "evasion",
+     "ok": true,
+     "pob": 80.0
+    },
+    {
+     "engine": 100.0,
+     "field": "spirit",
+     "ok": true,
+     "pob": 100.0
+    },
+    {
+     "engine": 0.0,
+     "field": "fire_resist",
+     "ok": true,
+     "pob": 0.0
+    },
+    {
+     "engine": 0.0,
+     "field": "cold_resist",
+     "ok": true,
+     "pob": 0.0
+    },
+    {
+     "engine": 0.0,
+     "field": "lightning_resist",
+     "ok": true,
+     "pob": 0.0
+    },
+    {
+     "engine": 0.0,
+     "field": "chaos_resist",
+     "ok": true,
+     "pob": 0.0
+    },
+    {
+     "engine": 0.8130081300813008,
+     "field": "speed",
+     "ok": true,
+     "pob": 0.8130081300813
+    },
+    {
+     "engine": 5.0,
+     "field": "crit_pct",
+     "ok": true,
+     "pob": 5.0
+    },
+    {
+     "engine": 2.0,
+     "field": "crit_multiplier",
+     "ok": true,
+     "pob": 2.0
+    },
+    {
+     "engine": 80.0,
+     "field": "physical_min",
+     "ok": true,
+     "pob": 80.0
+    },
+    {
+     "engine": 120.0,
+     "field": "physical_max",
+     "ok": true,
+     "pob": 120.0
+    },
+    {
+     "engine": 26.25,
+     "field": "average_hit",
+     "ok": true,
+     "pob": 26.25
+    }
+   ],
+   "scenario": "Rhoa Mount L10 base",
+   "type": "SummonedRhoa"
+  },
+  {
+   "fields": [
+    {
+     "engine": 2.0,
+     "field": "level",
+     "ok": true,
+     "pob": 2.0
+    },
+    {
+     "engine": 58.0,
+     "field": "life",
+     "ok": true,
+     "pob": 58.0
+    },
+    {
+     "engine": 6.0,
+     "field": "armour",
+     "ok": true,
+     "pob": 6.0
+    },
+    {
+     "engine": 30.0,
+     "field": "evasion",
+     "ok": true,
+     "pob": 30.0
+    },
+    {
+     "engine": 0.0,
+     "field": "spirit",
+     "ok": true,
+     "pob": 0.0
+    },
+    {
+     "engine": 0.0,
+     "field": "fire_resist",
+     "ok": true,
+     "pob": 0.0
+    },
+    {
+     "engine": 0.0,
+     "field": "cold_resist",
+     "ok": true,
+     "pob": 0.0
+    },
+    {
+     "engine": 0.0,
+     "field": "lightning_resist",
+     "ok": true,
+     "pob": 0.0
+    },
+    {
+     "engine": 0.0,
+     "field": "chaos_resist",
+     "ok": true,
+     "pob": 0.0
+    },
+    {
+     "engine": 20.031,
+     "field": "duration",
+     "ok": true,
+     "pob": 20.031
+    },
+    {
+     "engine": 10.0,
+     "field": "limit",
+     "ok": true,
+     "pob": 10.0
+    },
+    {
+     "engine": 0.8,
+     "field": "speed",
+     "ok": true,
+     "pob": 0.8
+    },
+    {
+     "engine": 5.0,
+     "field": "crit_pct",
+     "ok": true,
+     "pob": 5.0
+    },
+    {
+     "engine": 2.0,
+     "field": "crit_multiplier",
+     "ok": true,
+     "pob": 2.0
+    },
+    {
+     "engine": 2.0,
+     "field": "physical_min",
+     "ok": true,
+     "pob": 2.0
+    },
+    {
+     "engine": 3.0,
+     "field": "physical_max",
+     "ok": true,
+     "pob": 3.0
+    },
+    {
+     "engine": 0.65625,
+     "field": "average_hit",
+     "ok": true,
+     "pob": 0.65625
+    }
+   ],
+   "scenario": "Raise Zombie L1 base",
+   "type": "RaisedZombie"
+  },
+  {
+   "fields": [
+    {
+     "engine": 40.0,
+     "field": "level",
+     "ok": true,
+     "pob": 40.0
+    },
+    {
+     "engine": 1743.0,
+     "field": "life",
+     "ok": true,
+     "pob": 1743.0
+    },
+    {
+     "engine": 418.0,
+     "field": "armour",
+     "ok": true,
+     "pob": 418.0
+    },
+    {
+     "engine": 347.0,
+     "field": "evasion",
+     "ok": true,
+     "pob": 347.0
+    },
+    {
+     "engine": 0.0,
+     "field": "spirit",
+     "ok": true,
+     "pob": 0.0
+    },
+    {
+     "engine": 0.0,
+     "field": "fire_resist",
+     "ok": true,
+     "pob": 0.0
+    },
+    {
+     "engine": 0.0,
+     "field": "cold_resist",
+     "ok": true,
+     "pob": 0.0
+    },
+    {
+     "engine": 0.0,
+     "field": "lightning_resist",
+     "ok": true,
+     "pob": 0.0
+    },
+    {
+     "engine": 0.0,
+     "field": "chaos_resist",
+     "ok": true,
+     "pob": 0.0
+    },
+    {
+     "engine": 20.031,
+     "field": "duration",
+     "ok": true,
+     "pob": 20.031
+    },
+    {
+     "engine": 10.0,
+     "field": "limit",
+     "ok": true,
+     "pob": 10.0
+    },
+    {
+     "engine": 0.8,
+     "field": "speed",
+     "ok": true,
+     "pob": 0.8
+    },
+    {
+     "engine": 5.0,
+     "field": "crit_pct",
+     "ok": true,
+     "pob": 5.0
+    },
+    {
+     "engine": 2.0,
+     "field": "crit_multiplier",
+     "ok": true,
+     "pob": 2.0
+    },
+    {
+     "engine": 107.0,
+     "field": "physical_min",
+     "ok": true,
+     "pob": 107.0
+    },
+    {
+     "engine": 198.0,
+     "field": "physical_max",
+     "ok": true,
+     "pob": 198.0
+    },
+    {
+     "engine": 40.40416347970845,
+     "field": "average_hit",
+     "ok": true,
+     "pob": 40.404163479708
+    }
+   ],
+   "scenario": "Raise Zombie L20 base",
+   "type": "RaisedZombie"
+  },
+  {
+   "fields": [
+    {
+     "engine": 2.0,
+     "field": "level",
+     "ok": true,
+     "pob": 2.0
+    },
+    {
+     "engine": 20.0,
+     "field": "life",
+     "ok": true,
+     "pob": 20.0
+    },
+    {
+     "engine": 6.0,
+     "field": "armour",
+     "ok": true,
+     "pob": 6.0
+    },
+    {
+     "engine": 30.0,
+     "field": "evasion",
+     "ok": true,
+     "pob": 30.0
+    },
+    {
+     "engine": 30.0,
+     "field": "spirit",
+     "ok": true,
+     "pob": 30.0
+    },
+    {
+     "engine": 0.0,
+     "field": "fire_resist",
+     "ok": true,
+     "pob": 0.0
+    },
+    {
+     "engine": 0.0,
+     "field": "cold_resist",
+     "ok": true,
+     "pob": 0.0
+    },
+    {
+     "engine": 0.0,
+     "field": "lightning_resist",
+     "ok": true,
+     "pob": 0.0
+    },
+    {
+     "engine": 0.0,
+     "field": "chaos_resist",
+     "ok": true,
+     "pob": 0.0
+    },
+    {
+     "engine": 5.016,
+     "field": "duration",
+     "ok": true,
+     "pob": 5.016
+    },
+    {
+     "engine": 10.0,
+     "field": "limit",
+     "ok": true,
+     "pob": 10.0
+    },
+    {
+     "engine": 1.0,
+     "field": "speed",
+     "known_difference": "PoB applies the monster mod MonsterSummonedSkullFastAttack1 (+40% attack speed final); no variety of the installed client lists it (MonsterVarieties.Mods and Mods2 are empty), so the engine has 1.0 per second",
+     "ok": false,
+     "pob": 1.4
+    },
+    {
+     "engine": 5.0,
+     "field": "crit_pct",
+     "ok": true,
+     "pob": 5.0
+    },
+    {
+     "engine": 2.0,
+     "field": "crit_multiplier",
+     "ok": true,
+     "pob": 2.0
+    },
+    {
+     "engine": 1.0,
+     "field": "physical_min",
+     "ok": true,
+     "pob": 1.0
+    },
+    {
+     "engine": 1.0,
+     "field": "physical_max",
+     "ok": true,
+     "pob": 1.0
+    },
+    {
+     "engine": 1.0,
+     "field": "fire_min",
+     "ok": true,
+     "pob": 1.0
+    },
+    {
+     "engine": 2.0,
+     "field": "fire_max",
+     "ok": true,
+     "pob": 2.0
+    },
+    {
+     "engine": 1.05,
+     "field": "average_hit",
+     "ok": true,
+     "pob": 1.05
+    }
+   ],
+   "scenario": "Raging Spirits L1 base",
+   "type": "SummonedRagingSpirit"
+  },
+  {
+   "fields": [
+    {
+     "engine": 20.0,
+     "field": "level",
+     "ok": true,
+     "pob": 20.0
+    },
+    {
+     "engine": 620.0,
+     "field": "life",
+     "ok": true,
+     "pob": 620.0
+    },
+    {
+     "engine": 89.0,
+     "field": "armour",
+     "ok": true,
+     "pob": 89.0
+    },
+    {
+     "engine": 160.0,
+     "field": "evasion",
+     "ok": true,
+     "pob": 160.0
+    },
+    {
+     "engine": 0.0,
+     "field": "spirit",
+     "ok": true,
+     "pob": 0.0
+    },
+    {
+     "engine": 0.0,
+     "field": "fire_resist",
+     "ok": true,
+     "pob": 0.0
+    },
+    {
+     "engine": 0.0,
+     "field": "cold_resist",
+     "ok": true,
+     "pob": 0.0
+    },
+    {
+     "engine": 0.0,
+     "field": "lightning_resist",
+     "ok": true,
+     "pob": 0.0
+    },
+    {
+     "engine": 0.0,
+     "field": "chaos_resist",
+     "ok": true,
+     "pob": 0.0
+    },
+    {
+     "engine": 20.031,
+     "field": "duration",
+     "ok": true,
+     "pob": 20.031
+    },
+    {
+     "engine": 10.0,
+     "field": "limit",
+     "ok": true,
+     "pob": 10.0
+    },
+    {
+     "engine": 0.8,
+     "field": "speed",
+     "ok": true,
+     "pob": 0.8
+    },
+    {
+     "engine": 5.0,
+     "field": "crit_pct",
+     "ok": true,
+     "pob": 5.0
+    },
+    {
+     "engine": 2.0,
+     "field": "crit_multiplier",
+     "ok": true,
+     "pob": 2.0
+    },
+    {
+     "engine": 39.0,
+     "field": "physical_min",
+     "ok": true,
+     "pob": 39.0
+    },
+    {
+     "engine": 72.0,
+     "field": "physical_max",
+     "ok": true,
+     "pob": 72.0
+    },
+    {
+     "engine": 14.56875,
+     "field": "average_hit",
+     "ok": true,
+     "pob": 14.56875
+    }
+   ],
+   "scenario": "Raise Zombie L10 damage",
+   "type": "RaisedZombie"
+  },
+  {
+   "fields": [
+    {
+     "engine": 20.0,
+     "field": "level",
+     "ok": true,
+     "pob": 20.0
+    },
+    {
+     "engine": 620.0,
+     "field": "life",
+     "ok": true,
+     "pob": 620.0
+    },
+    {
+     "engine": 89.0,
+     "field": "armour",
+     "ok": true,
+     "pob": 89.0
+    },
+    {
+     "engine": 160.0,
+     "field": "evasion",
+     "ok": true,
+     "pob": 160.0
+    },
+    {
+     "engine": 0.0,
+     "field": "spirit",
+     "ok": true,
+     "pob": 0.0
+    },
+    {
+     "engine": 0.0,
+     "field": "fire_resist",
+     "ok": true,
+     "pob": 0.0
+    },
+    {
+     "engine": 0.0,
+     "field": "cold_resist",
+     "ok": true,
+     "pob": 0.0
+    },
+    {
+     "engine": 0.0,
+     "field": "lightning_resist",
+     "ok": true,
+     "pob": 0.0
+    },
+    {
+     "engine": 0.0,
+     "field": "chaos_resist",
+     "ok": true,
+     "pob": 0.0
+    },
+    {
+     "engine": 20.031,
+     "field": "duration",
+     "ok": true,
+     "pob": 20.031
+    },
+    {
+     "engine": 10.0,
+     "field": "limit",
+     "ok": true,
+     "pob": 10.0
+    },
+    {
+     "engine": 0.8,
+     "field": "speed",
+     "ok": true,
+     "pob": 0.8
+    },
+    {
+     "engine": 5.0,
+     "field": "crit_pct",
+     "ok": true,
+     "pob": 5.0
+    },
+    {
+     "engine": 2.0,
+     "field": "crit_multiplier",
+     "ok": true,
+     "pob": 2.0
+    },
+    {
+     "engine": 34.0,
+     "field": "physical_min",
+     "ok": true,
+     "pob": 34.0
+    },
+    {
+     "engine": 62.0,
+     "field": "physical_max",
+     "ok": true,
+     "pob": 62.0
+    },
+    {
+     "engine": 12.6,
+     "field": "average_hit",
+     "ok": true,
+     "pob": 12.6
+    }
+   ],
+   "scenario": "Raise Zombie L10 physical",
+   "type": "RaisedZombie"
+  },
+  {
+   "fields": [
+    {
+     "engine": 20.0,
+     "field": "level",
+     "ok": true,
+     "pob": 20.0
+    },
+    {
+     "engine": 806.0,
+     "field": "life",
+     "ok": true,
+     "pob": 806.0
+    },
+    {
+     "engine": 89.0,
+     "field": "armour",
+     "ok": true,
+     "pob": 89.0
+    },
+    {
+     "engine": 160.0,
+     "field": "evasion",
+     "ok": true,
+     "pob": 160.0
+    },
+    {
+     "engine": 0.0,
+     "field": "spirit",
+     "ok": true,
+     "pob": 0.0
+    },
+    {
+     "engine": 0.0,
+     "field": "fire_resist",
+     "ok": true,
+     "pob": 0.0
+    },
+    {
+     "engine": 0.0,
+     "field": "cold_resist",
+     "ok": true,
+     "pob": 0.0
+    },
+    {
+     "engine": 0.0,
+     "field": "lightning_resist",
+     "ok": true,
+     "pob": 0.0
+    },
+    {
+     "engine": 0.0,
+     "field": "chaos_resist",
+     "ok": true,
+     "pob": 0.0
+    },
+    {
+     "engine": 20.031,
+     "field": "duration",
+     "ok": true,
+     "pob": 20.031
+    },
+    {
+     "engine": 10.0,
+     "field": "limit",
+     "ok": true,
+     "pob": 10.0
+    },
+    {
+     "engine": 0.8,
+     "field": "speed",
+     "ok": true,
+     "pob": 0.8
+    },
+    {
+     "engine": 5.0,
+     "field": "crit_pct",
+     "ok": true,
+     "pob": 5.0
+    },
+    {
+     "engine": 2.0,
+     "field": "crit_multiplier",
+     "ok": true,
+     "pob": 2.0
+    },
+    {
+     "engine": 26.0,
+     "field": "physical_min",
+     "ok": true,
+     "pob": 26.0
+    },
+    {
+     "engine": 48.0,
+     "field": "physical_max",
+     "ok": true,
+     "pob": 48.0
+    },
+    {
+     "engine": 9.7125,
+     "field": "average_hit",
+     "ok": true,
+     "pob": 9.7125
+    }
+   ],
+   "scenario": "Raise Zombie L10 life",
+   "type": "RaisedZombie"
+  },
+  {
+   "fields": [
+    {
+     "engine": 20.0,
+     "field": "level",
+     "ok": true,
+     "pob": 20.0
+    },
+    {
+     "engine": 620.0,
+     "field": "life",
+     "ok": true,
+     "pob": 620.0
+    },
+    {
+     "engine": 89.0,
+     "field": "armour",
+     "ok": true,
+     "pob": 89.0
+    },
+    {
+     "engine": 160.0,
+     "field": "evasion",
+     "ok": true,
+     "pob": 160.0
+    },
+    {
+     "engine": 0.0,
+     "field": "spirit",
+     "ok": true,
+     "pob": 0.0
+    },
+    {
+     "engine": 0.0,
+     "field": "fire_resist",
+     "ok": true,
+     "pob": 0.0
+    },
+    {
+     "engine": 0.0,
+     "field": "cold_resist",
+     "ok": true,
+     "pob": 0.0
+    },
+    {
+     "engine": 0.0,
+     "field": "lightning_resist",
+     "ok": true,
+     "pob": 0.0
+    },
+    {
+     "engine": 0.0,
+     "field": "chaos_resist",
+     "ok": true,
+     "pob": 0.0
+    },
+    {
+     "engine": 20.031,
+     "field": "duration",
+     "ok": true,
+     "pob": 20.031
+    },
+    {
+     "engine": 10.0,
+     "field": "limit",
+     "ok": true,
+     "pob": 10.0
+    },
+    {
+     "engine": 0.9599996928000983,
+     "field": "speed",
+     "ok": true,
+     "pob": 0.96
+    },
+    {
+     "engine": 5.0,
+     "field": "crit_pct",
+     "ok": true,
+     "pob": 5.0
+    },
+    {
+     "engine": 2.0,
+     "field": "crit_multiplier",
+     "ok": true,
+     "pob": 2.0
+    },
+    {
+     "engine": 26.0,
+     "field": "physical_min",
+     "ok": true,
+     "pob": 26.0
+    },
+    {
+     "engine": 48.0,
+     "field": "physical_max",
+     "ok": true,
+     "pob": 48.0
+    },
+    {
+     "engine": 9.7125,
+     "field": "average_hit",
+     "ok": true,
+     "pob": 9.7125
+    }
+   ],
+   "scenario": "Raise Zombie L10 speed",
+   "type": "RaisedZombie"
+  },
+  {
+   "fields": [
+    {
+     "engine": 20.0,
+     "field": "level",
+     "ok": true,
+     "pob": 20.0
+    },
+    {
+     "engine": 620.0,
+     "field": "life",
+     "ok": true,
+     "pob": 620.0
+    },
+    {
+     "engine": 89.0,
+     "field": "armour",
+     "ok": true,
+     "pob": 89.0
+    },
+    {
+     "engine": 160.0,
+     "field": "evasion",
+     "ok": true,
+     "pob": 160.0
+    },
+    {
+     "engine": 0.0,
+     "field": "spirit",
+     "ok": true,
+     "pob": 0.0
+    },
+    {
+     "engine": 0.0,
+     "field": "fire_resist",
+     "ok": true,
+     "pob": 0.0
+    },
+    {
+     "engine": 0.0,
+     "field": "cold_resist",
+     "ok": true,
+     "pob": 0.0
+    },
+    {
+     "engine": 0.0,
+     "field": "lightning_resist",
+     "ok": true,
+     "pob": 0.0
+    },
+    {
+     "engine": 0.0,
+     "field": "chaos_resist",
+     "ok": true,
+     "pob": 0.0
+    },
+    {
+     "engine": 20.031,
+     "field": "duration",
+     "ok": true,
+     "pob": 20.031
+    },
+    {
+     "engine": 10.0,
+     "field": "limit",
+     "ok": true,
+     "pob": 10.0
+    },
+    {
+     "engine": 0.9599996928000983,
+     "field": "speed",
+     "ok": true,
+     "pob": 0.96
+    },
+    {
+     "engine": 5.0,
+     "field": "crit_pct",
+     "ok": true,
+     "pob": 5.0
+    },
+    {
+     "engine": 2.0,
+     "field": "crit_multiplier",
+     "ok": true,
+     "pob": 2.0
+    },
+    {
+     "engine": 26.0,
+     "field": "physical_min",
+     "ok": true,
+     "pob": 26.0
+    },
+    {
+     "engine": 48.0,
+     "field": "physical_max",
+     "ok": true,
+     "pob": 48.0
+    },
+    {
+     "engine": 9.7125,
+     "field": "average_hit",
+     "ok": true,
+     "pob": 9.7125
+    }
+   ],
+   "scenario": "Raise Zombie L10 both",
+   "type": "RaisedZombie"
+  },
+  {
+   "fields": [
+    {
+     "engine": 20.0,
+     "field": "level",
+     "ok": true,
+     "pob": 20.0
+    },
+    {
+     "engine": 620.0,
+     "field": "life",
+     "ok": true,
+     "pob": 620.0
+    },
+    {
+     "engine": 89.0,
+     "field": "armour",
+     "ok": true,
+     "pob": 89.0
+    },
+    {
+     "engine": 160.0,
+     "field": "evasion",
+     "ok": true,
+     "pob": 160.0
+    },
+    {
+     "engine": 0.0,
+     "field": "spirit",
+     "ok": true,
+     "pob": 0.0
+    },
+    {
+     "engine": 0.0,
+     "field": "fire_resist",
+     "ok": true,
+     "pob": 0.0
+    },
+    {
+     "engine": 0.0,
+     "field": "cold_resist",
+     "ok": true,
+     "pob": 0.0
+    },
+    {
+     "engine": 0.0,
+     "field": "lightning_resist",
+     "ok": true,
+     "pob": 0.0
+    },
+    {
+     "engine": 0.0,
+     "field": "chaos_resist",
+     "ok": true,
+     "pob": 0.0
+    },
+    {
+     "engine": 20.031,
+     "field": "duration",
+     "ok": true,
+     "pob": 20.031
+    },
+    {
+     "engine": 10.0,
+     "field": "limit",
+     "ok": true,
+     "pob": 10.0
+    },
+    {
+     "engine": 0.8,
+     "field": "speed",
+     "ok": true,
+     "pob": 0.8
+    },
+    {
+     "engine": 6.25,
+     "field": "crit_pct",
+     "ok": true,
+     "pob": 6.25
+    },
+    {
+     "engine": 2.0,
+     "field": "crit_multiplier",
+     "ok": true,
+     "pob": 2.0
+    },
+    {
+     "engine": 26.0,
+     "field": "physical_min",
+     "ok": true,
+     "pob": 26.0
+    },
+    {
+     "engine": 48.0,
+     "field": "physical_max",
+     "ok": true,
+     "pob": 48.0
+    },
+    {
+     "engine": 9.828125,
+     "field": "average_hit",
+     "ok": true,
+     "pob": 9.828125
+    }
+   ],
+   "scenario": "Raise Zombie L10 crit",
+   "type": "RaisedZombie"
+  },
+  {
+   "fields": [
+    {
+     "engine": 20.0,
+     "field": "level",
+     "ok": true,
+     "pob": 20.0
+    },
+    {
+     "engine": 620.0,
+     "field": "life",
+     "ok": true,
+     "pob": 620.0
+    },
+    {
+     "engine": 89.0,
+     "field": "armour",
+     "ok": true,
+     "pob": 89.0
+    },
+    {
+     "engine": 160.0,
+     "field": "evasion",
+     "ok": true,
+     "pob": 160.0
+    },
+    {
+     "engine": 0.0,
+     "field": "spirit",
+     "ok": true,
+     "pob": 0.0
+    },
+    {
+     "engine": 0.0,
+     "field": "fire_resist",
+     "ok": true,
+     "pob": 0.0
+    },
+    {
+     "engine": 0.0,
+     "field": "cold_resist",
+     "ok": true,
+     "pob": 0.0
+    },
+    {
+     "engine": 0.0,
+     "field": "lightning_resist",
+     "ok": true,
+     "pob": 0.0
+    },
+    {
+     "engine": 0.0,
+     "field": "chaos_resist",
+     "ok": true,
+     "pob": 0.0
+    },
+    {
+     "engine": 20.031,
+     "field": "duration",
+     "ok": true,
+     "pob": 20.031
+    },
+    {
+     "engine": 10.0,
+     "field": "limit",
+     "ok": true,
+     "pob": 10.0
+    },
+    {
+     "engine": 0.8,
+     "field": "speed",
+     "ok": true,
+     "pob": 0.8
+    },
+    {
+     "engine": 5.0,
+     "field": "crit_pct",
+     "ok": true,
+     "pob": 5.0
+    },
+    {
+     "engine": 2.4,
+     "field": "crit_multiplier",
+     "ok": true,
+     "pob": 2.4
+    },
+    {
+     "engine": 26.0,
+     "field": "physical_min",
+     "ok": true,
+     "pob": 26.0
+    },
+    {
+     "engine": 48.0,
+     "field": "physical_max",
+     "ok": true,
+     "pob": 48.0
+    },
+    {
+     "engine": 9.8975,
+     "field": "average_hit",
+     "ok": true,
+     "pob": 9.8975
+    }
+   ],
+   "scenario": "Raise Zombie L10 bonus",
+   "type": "RaisedZombie"
+  },
+  {
+   "fields": [
+    {
+     "engine": 20.0,
+     "field": "level",
+     "ok": true,
+     "pob": 20.0
+    },
+    {
+     "engine": 620.0,
+     "field": "life",
+     "ok": true,
+     "pob": 620.0
+    },
+    {
+     "engine": 89.0,
+     "field": "armour",
+     "ok": true,
+     "pob": 89.0
+    },
+    {
+     "engine": 160.0,
+     "field": "evasion",
+     "ok": true,
+     "pob": 160.0
+    },
+    {
+     "engine": 0.0,
+     "field": "spirit",
+     "ok": true,
+     "pob": 0.0
+    },
+    {
+     "engine": 20.0,
+     "field": "fire_resist",
+     "ok": true,
+     "pob": 20.0
+    },
+    {
+     "engine": 20.0,
+     "field": "cold_resist",
+     "ok": true,
+     "pob": 20.0
+    },
+    {
+     "engine": 20.0,
+     "field": "lightning_resist",
+     "ok": true,
+     "pob": 20.0
+    },
+    {
+     "engine": 0.0,
+     "field": "chaos_resist",
+     "ok": true,
+     "pob": 0.0
+    },
+    {
+     "engine": 20.031,
+     "field": "duration",
+     "ok": true,
+     "pob": 20.031
+    },
+    {
+     "engine": 10.0,
+     "field": "limit",
+     "ok": true,
+     "pob": 10.0
+    },
+    {
+     "engine": 0.8,
+     "field": "speed",
+     "ok": true,
+     "pob": 0.8
+    },
+    {
+     "engine": 5.0,
+     "field": "crit_pct",
+     "ok": true,
+     "pob": 5.0
+    },
+    {
+     "engine": 2.0,
+     "field": "crit_multiplier",
+     "ok": true,
+     "pob": 2.0
+    },
+    {
+     "engine": 26.0,
+     "field": "physical_min",
+     "ok": true,
+     "pob": 26.0
+    },
+    {
+     "engine": 48.0,
+     "field": "physical_max",
+     "ok": true,
+     "pob": 48.0
+    },
+    {
+     "engine": 9.7125,
+     "field": "average_hit",
+     "ok": true,
+     "pob": 9.7125
+    }
+   ],
+   "scenario": "Raise Zombie L10 elemental",
+   "type": "RaisedZombie"
+  },
+  {
+   "fields": [
+    {
+     "engine": 20.0,
+     "field": "level",
+     "ok": true,
+     "pob": 20.0
+    },
+    {
+     "engine": 620.0,
+     "field": "life",
+     "ok": true,
+     "pob": 620.0
+    },
+    {
+     "engine": 89.0,
+     "field": "armour",
+     "ok": true,
+     "pob": 89.0
+    },
+    {
+     "engine": 160.0,
+     "field": "evasion",
+     "ok": true,
+     "pob": 160.0
+    },
+    {
+     "engine": 0.0,
+     "field": "spirit",
+     "ok": true,
+     "pob": 0.0
+    },
+    {
+     "engine": 15.0,
+     "field": "fire_resist",
+     "ok": true,
+     "pob": 15.0
+    },
+    {
+     "engine": 0.0,
+     "field": "cold_resist",
+     "ok": true,
+     "pob": 0.0
+    },
+    {
+     "engine": 0.0,
+     "field": "lightning_resist",
+     "ok": true,
+     "pob": 0.0
+    },
+    {
+     "engine": 0.0,
+     "field": "chaos_resist",
+     "ok": true,
+     "pob": 0.0
+    },
+    {
+     "engine": 20.031,
+     "field": "duration",
+     "ok": true,
+     "pob": 20.031
+    },
+    {
+     "engine": 10.0,
+     "field": "limit",
+     "ok": true,
+     "pob": 10.0
+    },
+    {
+     "engine": 0.8,
+     "field": "speed",
+     "ok": true,
+     "pob": 0.8
+    },
+    {
+     "engine": 5.0,
+     "field": "crit_pct",
+     "ok": true,
+     "pob": 5.0
+    },
+    {
+     "engine": 2.0,
+     "field": "crit_multiplier",
+     "ok": true,
+     "pob": 2.0
+    },
+    {
+     "engine": 26.0,
+     "field": "physical_min",
+     "ok": true,
+     "pob": 26.0
+    },
+    {
+     "engine": 48.0,
+     "field": "physical_max",
+     "ok": true,
+     "pob": 48.0
+    },
+    {
+     "engine": 9.7125,
+     "field": "average_hit",
+     "ok": true,
+     "pob": 9.7125
+    }
+   ],
+   "scenario": "Raise Zombie L10 fire",
+   "type": "RaisedZombie"
+  },
+  {
+   "fields": [
+    {
+     "engine": 20.0,
+     "field": "level",
+     "ok": true,
+     "pob": 20.0
+    },
+    {
+     "engine": 620.0,
+     "field": "life",
+     "ok": true,
+     "pob": 620.0
+    },
+    {
+     "engine": 89.0,
+     "field": "armour",
+     "ok": true,
+     "pob": 89.0
+    },
+    {
+     "engine": 160.0,
+     "field": "evasion",
+     "ok": true,
+     "pob": 160.0
+    },
+    {
+     "engine": 0.0,
+     "field": "spirit",
+     "ok": true,
+     "pob": 0.0
+    },
+    {
+     "engine": 0.0,
+     "field": "fire_resist",
+     "ok": true,
+     "pob": 0.0
+    },
+    {
+     "engine": 25.0,
+     "field": "cold_resist",
+     "ok": true,
+     "pob": 25.0
+    },
+    {
+     "engine": 0.0,
+     "field": "lightning_resist",
+     "ok": true,
+     "pob": 0.0
+    },
+    {
+     "engine": 0.0,
+     "field": "chaos_resist",
+     "ok": true,
+     "pob": 0.0
+    },
+    {
+     "engine": 20.031,
+     "field": "duration",
+     "ok": true,
+     "pob": 20.031
+    },
+    {
+     "engine": 10.0,
+     "field": "limit",
+     "ok": true,
+     "pob": 10.0
+    },
+    {
+     "engine": 0.8,
+     "field": "speed",
+     "ok": true,
+     "pob": 0.8
+    },
+    {
+     "engine": 5.0,
+     "field": "crit_pct",
+     "ok": true,
+     "pob": 5.0
+    },
+    {
+     "engine": 2.0,
+     "field": "crit_multiplier",
+     "ok": true,
+     "pob": 2.0
+    },
+    {
+     "engine": 26.0,
+     "field": "physical_min",
+     "ok": true,
+     "pob": 26.0
+    },
+    {
+     "engine": 48.0,
+     "field": "physical_max",
+     "ok": true,
+     "pob": 48.0
+    },
+    {
+     "engine": 9.7125,
+     "field": "average_hit",
+     "ok": true,
+     "pob": 9.7125
+    }
+   ],
+   "scenario": "Raise Zombie L10 cold",
+   "type": "RaisedZombie"
+  },
+  {
+   "fields": [
+    {
+     "engine": 20.0,
+     "field": "level",
+     "ok": true,
+     "pob": 20.0
+    },
+    {
+     "engine": 620.0,
+     "field": "life",
+     "ok": true,
+     "pob": 620.0
+    },
+    {
+     "engine": 89.0,
+     "field": "armour",
+     "ok": true,
+     "pob": 89.0
+    },
+    {
+     "engine": 160.0,
+     "field": "evasion",
+     "ok": true,
+     "pob": 160.0
+    },
+    {
+     "engine": 0.0,
+     "field": "spirit",
+     "ok": true,
+     "pob": 0.0
+    },
+    {
+     "engine": 0.0,
+     "field": "fire_resist",
+     "ok": true,
+     "pob": 0.0
+    },
+    {
+     "engine": 0.0,
+     "field": "cold_resist",
+     "ok": true,
+     "pob": 0.0
+    },
+    {
+     "engine": 35.0,
+     "field": "lightning_resist",
+     "ok": true,
+     "pob": 35.0
+    },
+    {
+     "engine": 0.0,
+     "field": "chaos_resist",
+     "ok": true,
+     "pob": 0.0
+    },
+    {
+     "engine": 20.031,
+     "field": "duration",
+     "ok": true,
+     "pob": 20.031
+    },
+    {
+     "engine": 10.0,
+     "field": "limit",
+     "ok": true,
+     "pob": 10.0
+    },
+    {
+     "engine": 0.8,
+     "field": "speed",
+     "ok": true,
+     "pob": 0.8
+    },
+    {
+     "engine": 5.0,
+     "field": "crit_pct",
+     "ok": true,
+     "pob": 5.0
+    },
+    {
+     "engine": 2.0,
+     "field": "crit_multiplier",
+     "ok": true,
+     "pob": 2.0
+    },
+    {
+     "engine": 26.0,
+     "field": "physical_min",
+     "ok": true,
+     "pob": 26.0
+    },
+    {
+     "engine": 48.0,
+     "field": "physical_max",
+     "ok": true,
+     "pob": 48.0
+    },
+    {
+     "engine": 9.7125,
+     "field": "average_hit",
+     "ok": true,
+     "pob": 9.7125
+    }
+   ],
+   "scenario": "Raise Zombie L10 lightning",
+   "type": "RaisedZombie"
+  },
+  {
+   "fields": [
+    {
+     "engine": 20.0,
+     "field": "level",
+     "ok": true,
+     "pob": 20.0
+    },
+    {
+     "engine": 620.0,
+     "field": "life",
+     "ok": true,
+     "pob": 620.0
+    },
+    {
+     "engine": 89.0,
+     "field": "armour",
+     "ok": true,
+     "pob": 89.0
+    },
+    {
+     "engine": 160.0,
+     "field": "evasion",
+     "ok": true,
+     "pob": 160.0
+    },
+    {
+     "engine": 0.0,
+     "field": "spirit",
+     "ok": true,
+     "pob": 0.0
+    },
+    {
+     "engine": 0.0,
+     "field": "fire_resist",
+     "ok": true,
+     "pob": 0.0
+    },
+    {
+     "engine": 0.0,
+     "field": "cold_resist",
+     "ok": true,
+     "pob": 0.0
+    },
+    {
+     "engine": 0.0,
+     "field": "lightning_resist",
+     "ok": true,
+     "pob": 0.0
+    },
+    {
+     "engine": 10.0,
+     "field": "chaos_resist",
+     "ok": true,
+     "pob": 10.0
+    },
+    {
+     "engine": 20.031,
+     "field": "duration",
+     "ok": true,
+     "pob": 20.031
+    },
+    {
+     "engine": 10.0,
+     "field": "limit",
+     "ok": true,
+     "pob": 10.0
+    },
+    {
+     "engine": 0.8,
+     "field": "speed",
+     "ok": true,
+     "pob": 0.8
+    },
+    {
+     "engine": 5.0,
+     "field": "crit_pct",
+     "ok": true,
+     "pob": 5.0
+    },
+    {
+     "engine": 2.0,
+     "field": "crit_multiplier",
+     "ok": true,
+     "pob": 2.0
+    },
+    {
+     "engine": 26.0,
+     "field": "physical_min",
+     "ok": true,
+     "pob": 26.0
+    },
+    {
+     "engine": 48.0,
+     "field": "physical_max",
+     "ok": true,
+     "pob": 48.0
+    },
+    {
+     "engine": 9.7125,
+     "field": "average_hit",
+     "ok": true,
+     "pob": 9.7125
+    }
+   ],
+   "scenario": "Raise Zombie L10 chaos",
+   "type": "RaisedZombie"
+  },
+  {
+   "fields": [
+    {
+     "engine": 24.0,
+     "field": "level",
+     "ok": true,
+     "pob": 24.0
+    },
+    {
+     "engine": 794.0,
+     "field": "life",
+     "ok": true,
+     "pob": 794.0
+    },
+    {
+     "engine": 126.0,
+     "field": "armour",
+     "ok": true,
+     "pob": 126.0
+    },
+    {
+     "engine": 193.0,
+     "field": "evasion",
+     "ok": true,
+     "pob": 193.0
+    },
+    {
+     "engine": 0.0,
+     "field": "spirit",
+     "ok": true,
+     "pob": 0.0
+    },
+    {
+     "engine": 0.0,
+     "field": "fire_resist",
+     "ok": true,
+     "pob": 0.0
+    },
+    {
+     "engine": 0.0,
+     "field": "cold_resist",
+     "ok": true,
+     "pob": 0.0
+    },
+    {
+     "engine": 0.0,
+     "field": "lightning_resist",
+     "ok": true,
+     "pob": 0.0
+    },
+    {
+     "engine": 0.0,
+     "field": "chaos_resist",
+     "ok": true,
+     "pob": 0.0
+    },
+    {
+     "engine": 20.031,
+     "field": "duration",
+     "ok": true,
+     "pob": 20.031
+    },
+    {
+     "engine": 10.0,
+     "field": "limit",
+     "ok": true,
+     "pob": 10.0
+    },
+    {
+     "engine": 0.8,
+     "field": "speed",
+     "ok": true,
+     "pob": 0.8
+    },
+    {
+     "engine": 5.0,
+     "field": "crit_pct",
+     "ok": true,
+     "pob": 5.0
+    },
+    {
+     "engine": 2.0,
+     "field": "crit_multiplier",
+     "ok": true,
+     "pob": 2.0
+    },
+    {
+     "engine": 36.0,
+     "field": "physical_min",
+     "ok": true,
+     "pob": 36.0
+    },
+    {
+     "engine": 67.0,
+     "field": "physical_max",
+     "ok": true,
+     "pob": 67.0
+    },
+    {
+     "engine": 13.51875,
+     "field": "average_hit",
+     "ok": true,
+     "pob": 13.51875
+    }
+   ],
+   "scenario": "Raise Zombie L10 level",
+   "type": "RaisedZombie"
+  },
+  {
+   "fields": [
+    {
+     "engine": 20.0,
+     "field": "level",
+     "ok": true,
+     "pob": 20.0
+    },
+    {
+     "engine": 620.0,
+     "field": "life",
+     "ok": true,
+     "pob": 620.0
+    },
+    {
+     "engine": 89.0,
+     "field": "armour",
+     "ok": true,
+     "pob": 89.0
+    },
+    {
+     "engine": 160.0,
+     "field": "evasion",
+     "ok": true,
+     "pob": 160.0
+    },
+    {
+     "engine": 0.0,
+     "field": "spirit",
+     "ok": true,
+     "pob": 0.0
+    },
+    {
+     "engine": 0.0,
+     "field": "fire_resist",
+     "ok": true,
+     "pob": 0.0
+    },
+    {
+     "engine": 0.0,
+     "field": "cold_resist",
+     "ok": true,
+     "pob": 0.0
+    },
+    {
+     "engine": 0.0,
+     "field": "lightning_resist",
+     "ok": true,
+     "pob": 0.0
+    },
+    {
+     "engine": 0.0,
+     "field": "chaos_resist",
+     "ok": true,
+     "pob": 0.0
+    },
+    {
+     "engine": 24.024,
+     "field": "duration",
+     "ok": true,
+     "pob": 24.024
+    },
+    {
+     "engine": 10.0,
+     "field": "limit",
+     "ok": true,
+     "pob": 10.0
+    },
+    {
+     "engine": 0.8,
+     "field": "speed",
+     "ok": true,
+     "pob": 0.8
+    },
+    {
+     "engine": 5.0,
+     "field": "crit_pct",
+     "ok": true,
+     "pob": 5.0
+    },
+    {
+     "engine": 2.0,
+     "field": "crit_multiplier",
+     "ok": true,
+     "pob": 2.0
+    },
+    {
+     "engine": 26.0,
+     "field": "physical_min",
+     "ok": true,
+     "pob": 26.0
+    },
+    {
+     "engine": 48.0,
+     "field": "physical_max",
+     "ok": true,
+     "pob": 48.0
+    },
+    {
+     "engine": 9.7125,
+     "field": "average_hit",
+     "ok": true,
+     "pob": 9.7125
+    }
+   ],
+   "scenario": "Raise Zombie L10 duration",
+   "type": "RaisedZombie"
+  },
+  {
+   "fields": [
+    {
+     "engine": 24.0,
+     "field": "level",
+     "ok": true,
+     "pob": 24.0
+    },
+    {
+     "engine": 1032.0,
+     "field": "life",
+     "ok": true,
+     "pob": 1032.0
+    },
+    {
+     "engine": 126.0,
+     "field": "armour",
+     "ok": true,
+     "pob": 126.0
+    },
+    {
+     "engine": 193.0,
+     "field": "evasion",
+     "ok": true,
+     "pob": 193.0
+    },
+    {
+     "engine": 0.0,
+     "field": "spirit",
+     "ok": true,
+     "pob": 0.0
+    },
+    {
+     "engine": 20.0,
+     "field": "fire_resist",
+     "ok": true,
+     "pob": 20.0
+    },
+    {
+     "engine": 20.0,
+     "field": "cold_resist",
+     "ok": true,
+     "pob": 20.0
+    },
+    {
+     "engine": 20.0,
+     "field": "lightning_resist",
+     "ok": true,
+     "pob": 20.0
+    },
+    {
+     "engine": 10.0,
+     "field": "chaos_resist",
+     "ok": true,
+     "pob": 10.0
+    },
+    {
+     "engine": 20.031,
+     "field": "duration",
+     "ok": true,
+     "pob": 20.031
+    },
+    {
+     "engine": 10.0,
+     "field": "limit",
+     "ok": true,
+     "pob": 10.0
+    },
+    {
+     "engine": 0.9599996928000983,
+     "field": "speed",
+     "ok": true,
+     "pob": 0.96
+    },
+    {
+     "engine": 6.25,
+     "field": "crit_pct",
+     "ok": true,
+     "pob": 6.25
+    },
+    {
+     "engine": 2.4,
+     "field": "crit_multiplier",
+     "ok": true,
+     "pob": 2.4
+    },
+    {
+     "engine": 65.0,
+     "field": "physical_min",
+     "ok": true,
+     "pob": 65.0
+    },
+    {
+     "engine": 121.0,
+     "field": "physical_max",
+     "ok": true,
+     "pob": 121.0
+    },
+    {
+     "engine": 25.284375,
+     "field": "average_hit",
+     "ok": true,
+     "pob": 25.284375
+    }
+   ],
+   "scenario": "Raise Zombie L10 damage+physical+life+speed+crit+bonus+elemental+chaos+level",
+   "type": "RaisedZombie"
+  },
+  {
+   "fields": [
+    {
+     "engine": 20.0,
+     "field": "level",
+     "ok": true,
+     "pob": 20.0
+    },
+    {
+     "engine": 221.0,
+     "field": "life",
+     "ok": true,
+     "pob": 221.0
+    },
+    {
+     "engine": 89.0,
+     "field": "armour",
+     "ok": true,
+     "pob": 89.0
+    },
+    {
+     "engine": 160.0,
+     "field": "evasion",
+     "ok": true,
+     "pob": 160.0
+    },
+    {
+     "engine": 25.0,
+     "field": "spirit",
+     "ok": true,
+     "pob": 25.0
+    },
+    {
+     "engine": 0.0,
+     "field": "fire_resist",
+     "ok": true,
+     "pob": 0.0
+    },
+    {
+     "engine": 0.0,
+     "field": "cold_resist",
+     "ok": true,
+     "pob": 0.0
+    },
+    {
+     "engine": 0.0,
+     "field": "lightning_resist",
+     "ok": true,
+     "pob": 0.0
+    },
+    {
+     "engine": 0.0,
+     "field": "chaos_resist",
+     "ok": true,
+     "pob": 0.0
+    },
+    {
+     "engine": 5.016,
+     "field": "duration",
+     "ok": true,
+     "pob": 5.016
+    },
+    {
+     "engine": 10.0,
+     "field": "limit",
+     "ok": true,
+     "pob": 10.0
+    },
+    {
+     "engine": 1.0,
+     "field": "speed",
+     "known_difference": "PoB applies the monster mod MonsterSummonedSkullFastAttack1 (+40% attack speed final); no variety of the installed client lists it (MonsterVarieties.Mods and Mods2 are empty), so the engine has 1.0 per second",
+     "ok": false,
+     "pob": 1.4
+    },
+    {
+     "engine": 5.0,
+     "field": "crit_pct",
+     "ok": true,
+     "pob": 5.0
+    },
+    {
+     "engine": 2.0,
+     "field": "crit_multiplier",
+     "ok": true,
+     "pob": 2.0
+    },
+    {
+     "engine": 8.0,
+     "field": "physical_min",
+     "ok": true,
+     "pob": 8.0
+    },
+    {
+     "engine": 13.0,
+     "field": "physical_max",
+     "ok": true,
+     "pob": 13.0
+    },
+    {
+     "engine": 20.0,
+     "field": "fire_min",
+     "ok": true,
+     "pob": 20.0
+    },
+    {
+     "engine": 29.0,
+     "field": "fire_max",
+     "ok": true,
+     "pob": 29.0
+    },
+    {
+     "engine": 15.61875,
+     "field": "average_hit",
+     "ok": true,
+     "pob": 15.61875
+    }
+   ],
+   "scenario": "Raging Spirits L10 efficiency",
+   "type": "SummonedRagingSpirit"
+  },
+  {
+   "fields": [
+    {
+     "engine": 20.0,
+     "field": "level",
+     "ok": true,
+     "pob": 20.0
+    },
+    {
+     "engine": 287.0,
+     "field": "life",
+     "ok": true,
+     "pob": 287.0
+    },
+    {
+     "engine": 89.0,
+     "field": "armour",
+     "ok": true,
+     "pob": 89.0
+    },
+    {
+     "engine": 160.0,
+     "field": "evasion",
+     "ok": true,
+     "pob": 160.0
+    },
+    {
+     "engine": 30.0,
+     "field": "spirit",
+     "ok": true,
+     "pob": 30.0
+    },
+    {
+     "engine": 0.0,
+     "field": "fire_resist",
+     "ok": true,
+     "pob": 0.0
+    },
+    {
+     "engine": 0.0,
+     "field": "cold_resist",
+     "ok": true,
+     "pob": 0.0
+    },
+    {
+     "engine": 0.0,
+     "field": "lightning_resist",
+     "ok": true,
+     "pob": 0.0
+    },
+    {
+     "engine": 0.0,
+     "field": "chaos_resist",
+     "ok": true,
+     "pob": 0.0
+    },
+    {
+     "engine": 5.016,
+     "field": "duration",
+     "ok": true,
+     "pob": 5.016
+    },
+    {
+     "engine": 10.0,
+     "field": "limit",
+     "ok": true,
+     "pob": 10.0
+    },
+    {
+     "engine": 1.0,
+     "field": "speed",
+     "known_difference": "PoB applies the monster mod MonsterSummonedSkullFastAttack1 (+40% attack speed final); no variety of the installed client lists it (MonsterVarieties.Mods and Mods2 are empty), so the engine has 1.0 per second",
+     "ok": false,
+     "pob": 1.4
+    },
+    {
+     "engine": 5.0,
+     "field": "crit_pct",
+     "ok": true,
+     "pob": 5.0
+    },
+    {
+     "engine": 2.0,
+     "field": "crit_multiplier",
+     "ok": true,
+     "pob": 2.0
+    },
+    {
+     "engine": 8.0,
+     "field": "physical_min",
+     "ok": true,
+     "pob": 8.0
+    },
+    {
+     "engine": 13.0,
+     "field": "physical_max",
+     "ok": true,
+     "pob": 13.0
+    },
+    {
+     "engine": 20.0,
+     "field": "fire_min",
+     "ok": true,
+     "pob": 20.0
+    },
+    {
+     "engine": 29.0,
+     "field": "fire_max",
+     "ok": true,
+     "pob": 29.0
+    },
+    {
+     "engine": 16.93125,
+     "field": "average_hit",
+     "ok": true,
+     "pob": 16.93125
+    }
+   ],
+   "scenario": "Raging Spirits L10 gain+life",
+   "type": "SummonedRagingSpirit"
+  },
+  {
+   "fields": [
+    {
+     "engine": 20.0,
+     "field": "level",
+     "ok": true,
+     "pob": 20.0
+    },
+    {
+     "engine": 403.0,
+     "field": "life",
+     "ok": true,
+     "pob": 403.0
+    },
+    {
+     "engine": 89.0,
+     "field": "armour",
+     "ok": true,
+     "pob": 89.0
+    },
+    {
+     "engine": 160.0,
+     "field": "evasion",
+     "ok": true,
+     "pob": 160.0
+    },
+    {
+     "engine": 0.0,
+     "field": "spirit",
+     "ok": true,
+     "pob": 0.0
+    },
+    {
+     "engine": 0.0,
+     "field": "fire_resist",
+     "ok": true,
+     "pob": 0.0
+    },
+    {
+     "engine": 0.0,
+     "field": "cold_resist",
+     "ok": true,
+     "pob": 0.0
+    },
+    {
+     "engine": 0.0,
+     "field": "lightning_resist",
+     "ok": true,
+     "pob": 0.0
+    },
+    {
+     "engine": 0.0,
+     "field": "chaos_resist",
+     "ok": true,
+     "pob": 0.0
+    },
+    {
+     "engine": 15.015,
+     "field": "duration",
+     "ok": true,
+     "pob": 15.015
+    },
+    {
+     "engine": 14.0,
+     "field": "limit",
+     "ok": true,
+     "pob": 14.0
+    },
+    {
+     "engine": 1.1320746173021756,
+     "field": "speed",
+     "ok": true,
+     "pob": 1.1320754716981
+    },
+    {
+     "engine": 5.0,
+     "field": "crit_pct",
+     "ok": true,
+     "pob": 5.0
+    },
+    {
+     "engine": 2.0,
+     "field": "crit_multiplier",
+     "ok": true,
+     "pob": 2.0
+    },
+    {
+     "engine": 39.0,
+     "field": "physical_min",
+     "ok": true,
+     "pob": 39.0
+    },
+    {
+     "engine": 72.0,
+     "field": "physical_max",
+     "ok": true,
+     "pob": 72.0
+    },
+    {
+     "engine": 14.56875,
+     "field": "average_hit",
+     "ok": true,
+     "pob": 14.56875
+    }
+   ],
+   "scenario": "Unearth L10 damage+speed+life",
+   "type": "UnearthBoneConstruct"
+  }
+ ],
+ "schema": "check_minions_pob/1",
+ "snapshot_sha256": "6a1acc87beb689e1490608c3f425bddec62be49d3d47e96ca9f820819dd93918",
+ "steam_build": "27491293"
+}
