@@ -55,7 +55,7 @@ def srow(stat, semantic=1, local=False):
 
 H = {k: c * 64 for k, c in (("a", "a"), ("b", "b"), ("c", "c"), ("d", "d"), ("s", "e"))}
 PINS = {"steam_build": "1", "schema_sha256": H["s"],
-        "snapshots": {"client_stats": H["a"], "support_text": H["b"], "passives": H["c"], "keystones": H["d"]}}
+        "snapshots": {"client_stats": H["a"], "support_text": H["b"], "passives": H["c"], "keystones": H["d"], "triggers": H["a"]}}
 
 
 def collection():
