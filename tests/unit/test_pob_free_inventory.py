@@ -1,28 +1,50 @@
-"""A shipped module that names PoB must be listed in docs/specs/pob-free-inventory.md (#259)."""
+"""Every PoB reference in shipped code is declared in docs/specs/pob-free-inventory.md (#259).
+
+The document lists, per file, how many lines match the pattern below. A new reference in a listed file, or in a file not
+listed, fails. Paths are matched exactly.
+"""
 import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 PACKAGE = ROOT / "pob2-optimizer" / "pob2opt"
 DOC = (ROOT / "docs" / "specs" / "pob-free-inventory.md").read_text(encoding="utf-8")
-MARKER = re.compile(r"\bPoB\b|PathOfBuilding|Misc\.lua|SkillStatMap|ModParser|Calc(?:Defence|Offence|Perform|Tools|Setup|ActiveSkill)"
-                    r"|Data\.lua|Item\.lua|bases\.lua|Common\.lua")
-AREAS = ("catalog", "combat")
-# PoB-facing packages and modules named as areas in the document.
-BY_DESIGN = ("evaluation", "coverage", "lua", "parsers", "chayula", "acquisition", "domain", "storage", "schemas", "market", "sources")
+MARKER = re.compile(r"\bpob\b|path\s*of\s*building|pathofbuilding|Misc\.lua|SkillStatMap|ModParser"
+                    r"|Calc(?:Defence|Offence|Perform|Tools|Setup|ActiveSkill)|Data\.lua|Item\.lua|bases\.lua|Common\.lua",
+                    re.IGNORECASE)
+PACKAGES = ("evaluation", "lua", "parsers", "chayula", "acquisition", "coverage", "domain", "storage", "market", "sources",
+            "schemas")
 
 
-def _shipped():
+def _declared():
+    block = re.search(r"```pob-refs\n(.*?)```", DOC, re.S)
+    assert block, "no pob-refs block"
+    out = {}
+    for line in block.group(1).splitlines():
+        path, count = line.rsplit(" ", 1)
+        assert path not in out, f"{path} listed twice"
+        out[path] = int(count)
+    return out
+
+
+def _found():
+    out = {}
     for path in sorted(PACKAGE.rglob("*.py")):
-        rel = path.relative_to(PACKAGE).as_posix()
-        if rel.split("/")[0] not in BY_DESIGN:
-            yield rel, path
+        n = sum(1 for line in path.read_text(encoding="utf-8").splitlines() if MARKER.search(line))
+        if n:
+            out[path.relative_to(PACKAGE).as_posix()] = n
+    return out
 
 
-def test_modules_naming_pob_are_inventoried():
-    missing = [rel for rel, path in _shipped()
-               if MARKER.search(path.read_text(encoding="utf-8")) and f"`{rel}" not in DOC and f"{rel}" not in DOC]
-    assert not missing, f"not in docs/specs/pob-free-inventory.md: {missing}"
+def test_pob_references_match_the_inventory():
+    declared, found = _declared(), _found()
+    assert found == declared, {k: (declared.get(k), found.get(k)) for k in set(declared) | set(found)
+                               if declared.get(k) != found.get(k)}
+
+
+def test_pob_facing_packages_are_named():
+    for name in PACKAGES:
+        assert f"`{name}/`" in DOC, name
 
 
 def test_oracle_helpers_are_not_shipped():

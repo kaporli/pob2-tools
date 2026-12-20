@@ -54,7 +54,7 @@ table stays as the frozen `/1` reference, marked as such in `catalog/passives.py
 
 | ID | Where | What | Why none | Status |
 |---|---|---|---|---|
-| N1 | `catalog/class_base.py:29` `UNSOURCED` | life per Strength 2, mana per Intelligence 2, accuracy per Dexterity 6 | none of the 100 Character.ot or 33 Monster.ot stats, no GameConstants row; candidate (unverified): attribute stat descriptions | no source |
+| N1 | `catalog/class_base.py:29` `UNSOURCED` | life per Strength 2, mana per Intelligence 2, accuracy per Dexterity 6 | not in the 100 Character.ot or 33 Monster.ot stats, nor in any of the GameConstants rows (all read and checked by name). `stat_descriptions.csd` 10712-10724 has swap stats: `strength_inherently_grants_accuracy_instead_of_life` ("+5 to Accuracy Rating per Strength instead"), `dexterity_inherently_grants_mana_instead_of_accuracy` ("+2 to Mana per Dexterity instead"), `intelligence_inherently_grants_life_instead_of_mana` ("+2 to Life per Intelligence instead"). They give the swapped rates, not the base rates. They suggest 2 life per Int and 2 mana per Dex as swaps of the base roles, but 5 accuracy per Strength in the swap is not the 6 per Dexterity in the base (6 is only a PoB value). `gain_no_inherent_bonus_from_*` (10727-10739) and a doubling stat (40126) exist but carry no rate. Unresolved, PR 2 | no source |
 | N2 | `combat/defences.py:18`, `combat/incoming.py:18-19` | resistance cap 90, floor -200 | Character.ot has only `base_maximum_all_resistances_%` 75 | no source |
 | N3 | `combat/incoming.py:16` `ARMOUR_RATIO` 10 | armour formula constant | no GameConstants row | no source |
 | N4 | `combat/incoming.py:20-22` `HITS_SPEEDUP`, `HITS_MAX_DAMAGE`, `HITS_MAX_ITERATIONS` | PoB's survival solver limits | tuning of PoB's solver | no source |
@@ -64,6 +64,11 @@ table stays as the frozen `/1` reference, marked as such in `catalog/passives.py
 | N8 | `combat/defences.py:27` `ARMOUR_SLOTS`, `:32` `LOCAL_NAMES`, `:34` `GLOBAL_ON_ITEMS`, `:36` `MORE_NAMES` | which names sum how | `GLOBAL_ON_ITEMS` stats are not `IsLocal` in the client (agrees, checked); the rest is model rules | formula |
 | N9 | `combat/modifiers.py:14` `INC_NAMES`, `:24` `_FLAT`, `:376-405` local rate, crit and accuracy rounding; `combat/conversion.py:3` type order; `catalog/typed_v3.py:35` crit source; `catalog/stat_sets.py:46,84` set concatenation; `catalog/class_base.py:136-223` rounding and base formulas; `combat/defences.py:42`; `combat/incoming.py` `pob_round`; `combat/typed_hit.py` crit confirmation; `combat/timing.py` (docstring only, the rates are client rows) | stacking, rounding and order rules | rules, not data. PoB is the oracle | formula |
 | N10 | `catalog/implicits.py:15-18` applied and plain added pairs, `:25` `_NEUTRAL` | which implicit stats change the base hit | author's classification of client stat ids; the "plain pairs ignored" rule follows PoB and is 0..0 on the only bases that have them | formula |
+
+Searched for N1 to N3 (build 27491293): Character.ot and Monster.ot `Stats` blocks by name (no per-attribute, no resistance cap above
+`base_maximum_all_resistances_%` 75, no floor, no armour ratio), every `GameConstants` row by Id (Monster*, ailment, stun, charge and
+price constants only), and `stat_descriptions.csd` for inherent-bonus, resistance cap and armour ratio text (only the swap stats above and
+`+1 to Armour per Strength` at line 39405, which is a modifier text, not a base rate). Nothing for the resistance cap 90, floor -200 or armour ratio 10.
 
 ## Mana and recovery constants (owned by #280, reader untouched)
 
@@ -76,11 +81,117 @@ table stays as the frozen `/1` reference, marked as such in `catalog/passives.py
 
 ## PoB-facing by design (not line by line)
 
+Packages, all PoB-facing (engine adapter, build import, record schemas and storage that name the PoB engine, market and source clients, captured evidence): `evaluation/`, `lua/`, `parsers/`, `chayula/`, `acquisition/`, `coverage/`, `domain/`, `storage/`, `market/`, `sources/`, `schemas/`. Their references are counted per file below, not described.
+
 | ID | Where | Why |
 |---|---|---|
 | O1 | `catalog/export.py`, `catalog/rules.py`, `catalog/sources.py:44` `PATTERNS`, `catalog/evidence.py`, `catalog/compatibility.py`, `catalog/reader.py` (`EngineCatalogReader`), `catalog/cli.py`, `catalog/context.py`, `catalog/resolve.py` | the P02 catalog exported from a pinned PoB checkout, with its commit as evidence. `rules.py:296` reads `characterConstants` (weapon sets) and `sources.py` the level cap, point maximums and support socket limit from PoB source. Client values exist (Character.ot `base_number_of_weapon_sets` 2, ExperienceLevels 100) but replacing them changes the catalog hash and evidence. Separate decision |
-| O2 | `evaluation/`, `lua/`, `parsers/pob.py`, `parsers/formats.py`, `chayula/p12*.py`, `chayula/client.py`, `coverage/` (PoB captures and the coverage registry), `acquisition/`, `harvest.py`, `doctor.py` | the PoB engine adapter, build document import and the oracle runtime. PoB is the input or the checker here, not a data source |
+| O2 | `evaluation/`, `domain/` (record schemas that name the PoB engine), `storage/`, `market/`, `sources/`, `schemas/` (only where the table below lists them), `lua/`, `parsers/pob.py`, `parsers/formats.py`, `chayula/p12*.py`, `chayula/client.py`, `coverage/` (PoB captures and the coverage registry), `acquisition/`, `harvest.py`, `doctor.py` | the PoB engine adapter, build document import and the oracle runtime. PoB is the input or the checker here, not a data source |
 | O3 | `combat/values.py`, `combat/flicker.py`, `combat/resolutions.py`, `combat/attribution.py`, `combat/timeline.py`, `combat/dreamer_search.py`, `concentration.py`, `legacy_estimates.py`, `policy.py`, top-level `cli.py` | values and rotations taken from PoB runs and recorded as evidence (P09-T01.x); `policy.py` also holds field-measured constants that are not PoB |
+
+## Allowed PoB references
+
+Lines per file that match the PoB pattern of `tests/unit/test_pob_free_inventory.py` (case-insensitive: PoB, Path of Building, PoB file names). A file not listed has none; a new reference in a listed file fails the test until this count and the table above are updated.
+
+```pob-refs
+acquisition/__init__.py 1
+acquisition/content.py 6
+acquisition/service.py 2
+catalog/armour_bases.py 3
+catalog/class_base.py 14
+catalog/cli.py 6
+catalog/client_constants.py 1
+catalog/client_stats.py 1
+catalog/context.py 1
+catalog/evidence.py 2
+catalog/export.py 2
+catalog/hit_supports.py 1
+catalog/implicits.py 5
+catalog/monster_stats.py 1
+catalog/passives.py 1
+catalog/reader.py 2
+catalog/release.py 1
+catalog/resolve.py 4
+catalog/rules.py 2
+catalog/skill_conversions.py 2
+catalog/sources.py 2
+catalog/stat_sets.py 2
+catalog/typed_v3.py 4
+chayula/catalog.py 2
+chayula/client.py 17
+chayula/inputs.py 3
+chayula/live.py 1
+chayula/live_mechanics.py 1
+chayula/live_sockets.py 1
+chayula/p12.py 11
+chayula/p12_diff.py 1
+chayula/planner.py 2
+chayula/reconcile.py 7
+chayula/report.py 1
+chayula/snapshot.py 1
+cli.py 6
+combat/attribution.py 2
+combat/conversion.py 5
+combat/damage_replay.py 6
+combat/defences.py 20
+combat/dreamer_search.py 2
+combat/enemy_presets.py 1
+combat/flicker.py 14
+combat/incoming.py 24
+combat/mana.py 1
+combat/modifiers.py 23
+combat/policy.py 1
+combat/resolutions.py 9
+combat/timeline.py 3
+combat/timing.py 1
+combat/typed_hit.py 2
+combat/values.py 6
+concentration.py 6
+coverage/__init__.py 1
+coverage/analysis.py 37
+coverage/capture.py 3
+coverage/flicker_v1.py 48
+coverage/inputs.py 13
+coverage/registry.py 2
+doctor.py 9
+domain/enums.py 1
+domain/identity.py 1
+domain/migrate.py 3
+domain/records.py 6
+evaluation/__init__.py 3
+evaluation/adapter.py 6
+evaluation/builddoc.py 62
+evaluation/checkout.py 1
+evaluation/client_score.py 1
+evaluation/documents.py 2
+evaluation/importaudit.py 16
+evaluation/itemtext.py 42
+evaluation/legality/__init__.py 1
+evaluation/legality/engine.py 1
+evaluation/naming.py 19
+evaluation/primitives.py 15
+evaluation/protocol.py 7
+evaluation/roundtrip.py 1
+evaluation/variants.py 9
+evaluation/worker.py 5
+harvest.py 2
+legacy_estimates.py 1
+market/capture.py 1
+market/cli.py 2
+market/importer.py 2
+parsers/__init__.py 2
+parsers/claims.py 1
+parsers/cli.py 3
+parsers/corpus.py 4
+parsers/dispatch.py 3
+parsers/formats.py 10
+parsers/gametext.py 8
+parsers/pob.py 11
+parsers/resolve.py 10
+policy.py 8
+storage/__init__.py 1
+storage/legacy.py 1
+```
 
 ## Counts
 
