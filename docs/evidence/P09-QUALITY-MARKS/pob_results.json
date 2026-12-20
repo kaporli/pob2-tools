@@ -1,0 +1,164 @@
+{
+ "armour": [
+  {
+   "base": "Full Plate",
+   "extra": [],
+   "pob": [
+    270,
+    0,
+    0
+   ],
+   "quality": 0
+  },
+  {
+   "base": "Full Plate",
+   "extra": [],
+   "pob": [
+    324,
+    0,
+    0
+   ],
+   "quality": 20
+  },
+  {
+   "base": "Full Plate",
+   "extra": [
+    "50% increased Armour"
+   ],
+   "pob": [
+    486,
+    0,
+    0
+   ],
+   "quality": 20
+  },
+  {
+   "base": "Full Plate",
+   "extra": [
+    "+20 to Armour",
+    "50% increased Armour"
+   ],
+   "pob": [
+    522,
+    0,
+    0
+   ],
+   "quality": 20
+  },
+  {
+   "base": "Full Plate",
+   "extra": [
+    "+20 to Armour",
+    "50% increased Armour"
+   ],
+   "pob": [
+    492,
+    0,
+    0
+   ],
+   "quality": 13
+  },
+  {
+   "base": "Ancestral Tiara",
+   "extra": [
+    "60% increased Energy Shield",
+    "+10 to maximum Energy Shield"
+   ],
+   "pob": [
+    0,
+    0,
+    228
+   ],
+   "quality": 20
+  },
+  {
+   "base": "Ancestral Tiara",
+   "extra": [
+    "60% increased Energy Shield"
+   ],
+   "pob": [
+    0,
+    0,
+    187
+   ],
+   "quality": 7
+  }
+ ],
+ "mark": {
+  "count": 8,
+  "limit": 0,
+  "rows": [
+   [
+    "DamageTaken",
+    24,
+    "Skill:WolfPounceMarkPlayer"
+   ]
+  ]
+ },
+ "weapon": [
+  {
+   "increase": 0,
+   "pob": [
+    54,
+    90
+   ],
+   "quality": 0
+  },
+  {
+   "increase": 0,
+   "pob": [
+    65,
+    108
+   ],
+   "quality": 20
+  },
+  {
+   "increase": 25,
+   "pob": [
+    68,
+    113
+   ],
+   "quality": 0
+  },
+  {
+   "increase": 25,
+   "pob": [
+    81,
+    135
+   ],
+   "quality": 20
+  },
+  {
+   "increase": 100,
+   "pob": [
+    130,
+    216
+   ],
+   "quality": 20
+  },
+  {
+   "increase": 25,
+   "pob": [
+    74,
+    124
+   ],
+   "quality": 10
+  },
+  {
+   "increase": 25,
+   "pob": [
+    72,
+    120
+   ],
+   "quality": 7
+  },
+  {
+   "increase": 40,
+   "pob": [
+    85,
+    142
+   ],
+   "quality": 13
+  }
+ ]
+}
