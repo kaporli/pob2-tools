@@ -2,6 +2,9 @@
 
 Expected values are recomputed from the raw client tables with separate arithmetic. With
 --exports, per-level crit chance is also compared with PoB act_*.lua `critChance`.
+
+Retired as a run (#292): its support scenarios replay the v1/v2 support catalogs at typed-hit/3, and supports are typed-hit/8 now
+(the PoB support comparisons are in check_typed_v6.py). The module stays as a library of the crit helpers.
 """
 import argparse
 import re

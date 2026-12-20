@@ -5,7 +5,7 @@
   "constants": "6eb8b1b7eb8c021a0fcf364441acbaf9d9274976a96a07da3cf2653ddad6ea5b",
   "conversions": "9011172d1174756786dd947b866c458e3778b5008fb43b830fba6c6b431bbbc4",
   "cost": "449818cefcbd473b2c59d11bfa110c4af74493e074462e6486812f6a6a5c79d3",
-  "damage": "6a14155b19d40b406f2bf4921e5e223a403cac8bea13b49855dc55a332eb2cb7",
+  "damage": "890901cb5773c713b38b3a02d48ff7826754cafc91904cb37582aa3ca12b4e9f",
   "gear": "188fa6d2bc309a14a9ac403fc2868581c096bff8476d9123cda26a1155851af8",
   "monsters": "896307cbabff01851c876ebff0f7f535841f89dc0cf50301e47e99c0d6e4e723",
   "passives": "ae8a3f68bbc3e1efcede19f0215a233798367e9ac3d369afcfb6c03df3746e3a",
@@ -78,7 +78,7 @@
  "top1_applied": [],
  "python": "3.12.4",
  "ranking_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
- "scores_digest": "c072c515f8414c7ebf3df0fa82883a95c5daf4ea64da1c3de864e06d83b44f03",
+ "scores_digest": "2f85401ba9ddfe95e4b9fdf25b5d7ff2d6243fd270cb32485f696390062a8ad8",
  "frontier": [],
  "excluded": 1944
 }

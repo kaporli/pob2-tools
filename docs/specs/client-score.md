@@ -104,16 +104,21 @@ Dexterity (the Dexterity tattoo is a choice), so the PoB parity cannot exercise 
 
 ## Support catalog v3 (typed-hit/8)
 
-`typed_v3.capture(install, tools, supports="v3")` builds the damage snapshot with the support catalog v3 (stat id grammar plus the
-client stat text for scope words); the default `"v2"` and its hash `6a14155b...` are unchanged. A v3 snapshot on a typed-hit/6 engine selects
-**typed-hit/8**: typed-hit/6 plus supports read from v3 entries. `hit_supports.v3_rows` turns each v3 mod into a modifier row (source
+`typed_v3.capture(install, tools)` builds the damage snapshot with the support catalog v3 (stat id grammar plus the client stat text of the
+gem description files: `gem_stat_descriptions.csd`, then `meta_gem_stat_descriptions.csd`, then the files of `client_stats.FILES`; read through
+`client_stats.load_support` and lexicon version 3, `fixtures/stat_lexicon_support.json`). It is the only catalog since #292: the v1 and v2
+catalogs, a hand table of 26 stats, are retired (`project_supports(tables, "v1" or "v2")`, `capture(..., supports="v2")` and a snapshot
+that holds their entries are refused with a pointer to v3); the table is `scripts/support_stat_table.py`, a test reference, and
+`scripts/check_support_table.py` compares it with the client text (20 of the 26 rows are equal, the others listed in
+`docs/evidence/P07/supports-client-434e656/README.md`). The damage hash moved from `6a14155b...` (v2) to `890901cb...`. A v3 snapshot on a
+typed-hit/6 engine selects **typed-hit/8** (a snapshot without supports keeps typed-hit/6, and a typed-hit/1 to /5 engine refuses supports): typed-hit/6 plus supports read from v3 entries. `hit_supports.v3_rows` turns each v3 mod into a modifier row (source
 `support:<effect id>`: `Damage`, `ElementalDamage` or `<Type>Damage` INC and MORE, `<Type>Min` and `<Type>Max` BASE for added damage, Speed,
 Accuracy, CritChance; Penetration stays unapplied as a name the hit does not read) and `modifiers.bucket` applies them with the character's
 rows. So the hit tags, `conditions` and `counts` judge a support row like any other, and `Breakdown.applied` and `unapplied` list
 them. `scale()` only checks that the support suits the skill for a v3 entry.
 
 Because a v3 support row is a listed row, it is a coverage unit; a v2 support row that the scope skipped left no trace and was never counted. So the coverage of a
-build with supports is not comparable between the catalogs: in the parity set `lightning_arrow_conc_area` goes from 1.0 to 0.0 (the Area-scoped row of Concentrated Effect is
+build with supports is not comparable with the one of the retired v2 catalog: in the parity set `lightning_arrow_conc_area` goes from 1.0 to 0.0 (the Area-scoped row of Concentrated Effect is
 `scope: needs Area` on a non-area hit, hit and DPS unchanged). More generally a row the engine judged not to apply to this skill (`scope: needs ...`) counts as unapplied.
 
 A v3 `requires` entry is a stat id word (`vs_immobilised_enemies`), not the game's wording. By default the engine takes the words with spaces
@@ -123,9 +128,11 @@ them as they are. Opt-in `from_client(..., supports="v3", support_wording=<hash>
 description spells it), paired with each id condition by content (not by count or order; an unpaired or ambiguous condition keeps the id words), and the v3 row carries
 those, so a caller's lexicon conditions match. The option takes the SHA-256 of the wording map (`client_score.support_wording_hash`), refuses a different map, lists it in the pins and
 gives the score the rule id `client-score/1+support-wording` (`+defence-read` combines: `client-score/1+defence-read+support-wording`). A stat with no description text, or whose text gives
-another number of conditions than the id, keeps the id words. Of the 22 supports v3 models (the v2 catalog models 13 entries), two carry a
-`requires`: one is mapped, `support_cast_speed_+%_per_num_unique_spells_cast_in_last_8_seconds` has no description text and keeps its id words.
-The supports ceiling is unchanged (245 of 785 reachable, 22 modeled): the matching changes which rows a caller's conditions reach, not which supports are modeled.
+another number of conditions than the id, keeps the id words. Of the 24 supports v3 models (the retired v2 catalog modeled 13 entries), the stats with a
+`requires` are mapped when their description names the same condition: two are (`support_bloodlust_melee_physical_damage_+%_final_vs_bleeding_enemies`, `critical_strike_chance_+%_vs_immobilised_enemies`);
+the cast speed, crossbow reload and weapon set stats have no description of that shape and keep their id words. The wording map hash is `721d2ab2...` (was `91fdbf56...`:
+the support wording of the gem files, and one more mapped stat).
+The supports ceiling is 264 of 785 reachable, 24 modeled (it was 245 and 22 before the gem description files were read, #292).
 
 ## Parity (PoB 0.26.0, 2e216b1)
 

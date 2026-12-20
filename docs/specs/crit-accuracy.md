@@ -135,7 +135,7 @@ python scripts/check_typed_v3.py --install $game --tools $tools --cost-hash $cos
 python -m pytest -q tests/unit/test_crit_accuracy.py tests/unit/test_typed_replay.py tests/unit/test_stat_sets.py
 ```
 
-Steam build 27491293: typed/3 hash
+Steam build 27491293 (retired in #292: this audit's support scenarios read the v1/v2 support catalogs, which are refused; the PoB support comparisons are in the typed-hit/6 audit, `check_typed_v6.py`): typed/3 hash
 `6a14155b19d40b406f2bf4921e5e223a403cac8bea13b49855dc55a332eb2cb7`, audit
 records digest `f5165de770b1890481d5e39ca2b90895608069bc6b13542146e3bc3719de291b`:
 9123 modeled parts (6723 attack, 2400 spell), 89184 single-support and 9123

@@ -1,0 +1,31 @@
+same    support_gem_elemental_damage_+%_final | Supported Skills deal {0}% more Elemental Damage | 
+differs support_controlled_destruction_spell_damage_+%_final | Supported Spells deal {0}% more Hit Damage | tags: table ('Hit',) client ('Hit', 'Spell')
+same    support_steel_infusion_elemental_damage_+%_final | Supported Skills deal {0}% more Elemental Damage | 
+same    support_attack_skills_elemental_damage_+%_final | Supported Skills deal {0}% more Elemental Attack damage | 
+same    support_melee_physical_damage_+%_final | Supported Skills deal {0}% more Melee Physical Damage | 
+same    support_cold_and_fire_damage_+%_final | Supported Skills deal {0}% more Cold and Fire Damage | 
+same    support_cold_and_lightning_damage_+%_final | Supported Skills deal {0}% more Cold and Lightning Damage | 
+same    support_fire_and_lightning_damage_+%_final | Supported Skills deal {0}% more Fire and Lightning Damage | 
+same    support_area_concentrate_area_damage_+%_final | Supported Skills deal {0}% more Area Damage | 
+same    support_advancing_assault_projectile_damage_+%_final | Supported Skills deal {0}% more Projectile Damage | 
+same    support_retreating_assault_melee_damage_+%_final | Supported Skills deal {0}% more Melee damage | 
+differs support_additional_fissures_damage_+%_final | Supported Skills deal {0}% more Damage | tags: table ('Hit',) client ()
+same    support_deadly_poison_hit_damage_+%_final | Supported Skills deal {0}% more Damage with Hits | 
+same    support_deep_cuts_hit_damage_+%_final | Supported Skills deal {0}% more Damage with Hits | 
+same    support_stronger_ignites_hit_damage_+%_final | Supported Skills deal {0}% more Damage with Hits | 
+same    support_auto_shotgun_damage_+%_final | Supported Skills deal {0}% more Damage | 
+same    support_deliberation_damage_+%_final | Supported Skills deal {0}% more Damage | 
+same    support_hourglass_damage_+%_final | Supported Skills deal {0}% more Damage | 
+same    support_multiple_damage_+%_final | Supported Skills deal {0}% more Damage | 
+same    support_nova_projectiles_damage_+%_final | Supported Skills deal {0}% more Damage | 
+differs support_slow_cast_spell_damage_+%_final | Supported Spells deal {0}% more Damage | tags: table () client ('Spell',)
+same    support_spell_cascade_damage_+%_final | Supported Skills deal {0}% more Damage | 
+differs support_sunblast_hazard_hazard_damage_+%_final | Hazards created by Supported Skills deal {0}% more Damage | tags: table () client ('Hazard',)
+differs support_wall_fortress_hit_damage_+%_final | Supported Skills deal {0}% more damage with Hits | tags: table () client ('Hit',)
+differs trigger_meta_gem_damage_+%_final | Socketed Skills deal {0}% more Damage | not a support-scoped stat id
+same    damage_+% | Supported Skills deal {0}% increased Damage | 
+same    support_concentrated_effect_skill_area_of_effect_+%_final | Supported Skills have {0}% more Area of Effect | 
+differs support_melee_physical_damage_attack_speed_+%_final | Supported Skills have {0}% more Attack Speed | 
+same    wall_maximum_length_+% | None | 
+20 of 26 table stats equal the client row; 2 of 3 neutral stats are neutral
+comparison digest bf2149c4ac69e8e8303347e01d602515be5adc84bb6f762384a26fd1834bf106

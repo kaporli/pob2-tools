@@ -1,22 +1,22 @@
-245 of 785 supports reachable (every stat modeled, neutral, ignored or refused only for a mechanic a single-hit model cannot represent), 22 modeled
+264 of 785 supports reachable (every stat modeled, neutral, ignored or refused only for a mechanic a single-hit model cannot represent), 24 modeled
 {
  "steam_build": "27491293",
  "client_stats_sha256": "0d1b66c89225b62f58f91bb30a200bf3145125942ff4613b7f8323b239f0ab9c",
  "supports": 785,
- "modeled_now": 22,
- "stat_reachable": 245,
- "stat_reachable_without_structural_blocker": 155,
+ "modeled_now": 24,
+ "stat_reachable": 264,
+ "stat_reachable_without_structural_blocker": 157,
  "reachable_by_mechanic_supports": {
   "totem": 22,
-  "trigger": 140,
+  "trigger": 138,
   "duration only": 87,
-  "chain, fork or pierce": 35,
+  "chain, fork or pierce": 34,
   "mine or trap": 11
  },
  "structural_blockers_of_reachable": {
-  "added skill": 34,
+  "added skill": 37,
   "weapon restriction": 1,
-  "cost or reservation multiplier": 74
+  "cost or reservation multiplier": 88
  },
  "unmapped_stats_top": [
   [
@@ -80,10 +80,6 @@
    3
   ],
   [
-   "support_scattershot_skill_speed_+%_final",
-   3
-  ],
-  [
    "base_projectile_speed_+%",
    3
   ],
@@ -118,8 +114,12 @@
   [
    "support_pin_spell_pinned_art_variation",
    3
+  ],
+  [
+   "support_increased_armour_break_armour_break_amount_+%_final",
+   3
   ]
  ],
- "unmapped_stats": 656,
- "supports_with_unmapped_stat": 531
+ "unmapped_stats": 600,
+ "supports_with_unmapped_stat": 512
 }
