@@ -45,7 +45,7 @@ class TimedReport(Replay):
 
 
 def _timing_index(costs, cost_hash, timing, expected_hash):
-    if (not isinstance(timing, dict) or timing.get("schema") != "catalog.skill_timing/1"
+    if (not isinstance(timing, dict) or timing.get("schema") not in ("catalog.skill_timing/1", "catalog.skill_timing/2")
             or content_hash(timing) != expected_hash):
         raise ValueError("invalid or stale timing snapshot")
     if (timing.get("cost_snapshot_sha256") != cost_hash
@@ -73,7 +73,7 @@ def _timing_index(costs, cost_hash, timing, expected_hash):
 
 
 def _profiles(costs, snapshot, expected_hash):
-    if (not isinstance(snapshot, dict) or snapshot.get("schema") != "catalog.action_profiles/1"
+    if (not isinstance(snapshot, dict) or snapshot.get("schema") not in ("catalog.action_profiles/1", "catalog.action_profiles/2")
             or content_hash(snapshot) != expected_hash):
         raise ValueError("invalid or stale action profiles")
     sources = snapshot.get("sources")

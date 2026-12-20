@@ -16,6 +16,7 @@ from .events import DEFAULT_MAX_EVENTS, EventLimitExceeded
 
 RULE = "base-flat-mana/1"
 SCHEMA = "catalog.skill_costs/1"
+SCHEMAS = (SCHEMA, "catalog.skill_costs/2")  # /2 (#313) adds the additional effects of gems
 
 
 @dataclass(frozen=True)
@@ -46,7 +47,7 @@ def _index(snapshot, expected_hash, *, allow_rate=False):
         raise ValueError("snapshot is not a mapping")
     if content_hash(snapshot) != expected_hash:
         raise ValueError("snapshot hash does not match expected hash")
-    if snapshot.get("schema") != SCHEMA:
+    if snapshot.get("schema") not in SCHEMAS:
         raise ValueError("unsupported snapshot schema %r" % (snapshot.get("schema"),))
     levels, links = snapshot.get("levels"), snapshot.get("links")
     if not isinstance(levels, list) or not levels:

@@ -27,6 +27,7 @@ __all__ = ["areas", "capture", "details", "load", "project_conversions", "refusa
 
 RETIRED = "catalog.skill_conversions/1"
 SCHEMA2 = "catalog.skill_conversions/2"
+SCHEMA3 = "catalog.skill_conversions/3"  # /2 rows for the additional effects of gems too (#313); rows are read like /2
 # Also catches other gain wording ("twister_gain_%_elemental_damage_of_..."): a damage stat with gain or gained, unless
 # it concerns a resource.
 _PATTERN = re.compile(r"convert|gain_as|gained_as|add_as|added_as|"
@@ -154,11 +155,11 @@ def project_conversions(tables, levels, parts):
     return out
 
 
-def capture(install, tools):
-    inputs = read_tables(install, tools, typed3=True)
-    data = build(inputs, "catalog.typed_damage/3")
+def capture(install, tools, links2=False):
+    inputs = read_tables(install, tools, typed3=True, links2=links2)
+    data = build(inputs, "catalog.typed_damage/4" if links2 else "catalog.typed_damage/3", links2=links2)
     data["parts"] = project_parts(inputs[-1]["tables"], data["levels"])
-    return {"schema": SCHEMA2, "sources": data["sources"],
+    return {"schema": SCHEMA3 if links2 else SCHEMA2, "sources": data["sources"],
             "rows": project_conversions(inputs[-1]["tables"], data["levels"], data["parts"])}
 
 
@@ -166,7 +167,7 @@ def load(snapshot, digest):
     """Validate a /2 snapshot and return {(effect_id, level, part): stats} of the rows with conversion stats."""
     if isinstance(snapshot, dict) and snapshot.get("schema") == RETIRED:
         raise ValueError(f"{RETIRED} is retired: capture {SCHEMA2}")
-    if (not isinstance(snapshot, dict) or snapshot.get("schema") != SCHEMA2
+    if (not isinstance(snapshot, dict) or snapshot.get("schema") not in (SCHEMA2, SCHEMA3)
             or not isinstance(snapshot.get("rows"), list) or content_hash(snapshot) != digest):
         raise ValueError("invalid or stale skill conversions snapshot")
     out, seen = {}, set()
