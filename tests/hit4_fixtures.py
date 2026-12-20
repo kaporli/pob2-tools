@@ -1,7 +1,7 @@
-"""Synthetic snapshots for the typed-hit/4 tests."""
+"""Synthetic snapshots for the typed-hit tests."""
 from pob2opt.catalog import passives as passive_catalog
 from damage_fixtures import BOW, sets
-from hand_stat_text import snapshot_text
+from hand_stat_text import snapshot_text, stat_text
 
 SLOT = "Weapon 1"
 GEAR_MODS = {
@@ -28,9 +28,11 @@ def passive_snapshot(*nodes, extra=None):
 
 
 def gear_snapshot():
-    return {"schema": "catalog.gear_mods/1", "mods": [
+    """A catalog.gear_mods/2 snapshot of GEAR_MODS: stat text from the hand-stat fixture (a stat it lacks is refused)."""
+    stats = {s for v in GEAR_MODS.values() for s, _ in v}
+    return {"schema": "catalog.gear_mods/2", "mods": [
         {"id": k, "level": 1, "granted": False, "stats": [[s, list(r)] for s, r in v]}
-        for k, v in GEAR_MODS.items()]}
+        for k, v in GEAR_MODS.items()], "stat_text": stat_text(stats)}
 
 
 def wear(slot, base, *mods):

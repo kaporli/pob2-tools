@@ -98,7 +98,7 @@ def compare_accuracy(world, engine, scn, maps):
         applied = [(n, k, v) for _, n, k, v in b.applied if n == "Accuracy"]
         b2 = modifiers.Bucket(acc_base=sum(v for _, k, v in applied if k == "BASE"),
                               acc_inc=sum(v for _, k, v in applied if k == "INC"))
-        mine = b2.accuracy_pob(base)
+        mine = b2.accuracy_exact(base)
         want = hit.get("AccuracyHitChance", hit["HitChance"])
         out["fields"].append(("hit_chance", want, b.hit_pct, want == b.hit_pct))
     else:
@@ -125,7 +125,7 @@ def check(args):
                                (action_profiles, args.profile_hash), (typed_v3, args.damage_hash)):
             inputs.extend((module.capture(args.install, args.tools), digest))
         pas, gears = passives.capture(args.install, args.tools), gear.capture(args.install, args.tools)
-        conv = skill_conversions.capture(args.install, args.tools, skill_conversions.SCHEMA2)
+        conv = skill_conversions.capture(args.install, args.tools)
         engine = DamageReplay(*inputs, passives=(pas, args.passives_hash), gear=(gears, args.gear_hash),
                               conversions=(conv, args.conversions_hash), class_base=(snapshot, args.class_base_hash))
         costs, _, _, _, profiles, _, data, _ = inputs

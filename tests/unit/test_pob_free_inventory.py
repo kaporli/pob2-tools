@@ -1,7 +1,7 @@
 """Every PoB reference in shipped code is declared in docs/specs/pob-free-inventory.md (#259).
 
 The document lists, per file, how many lines match the pattern below. A new reference in a listed file, or in a file not
-listed, fails. Paths are matched exactly.
+listed, fails. Paths are matched exactly. Outside the PoB-facing packages only the files of BY_DESIGN may have any.
 """
 import re
 from pathlib import Path
@@ -14,6 +14,14 @@ MARKER = re.compile(r"\bpob\b|path\s*of\s*building|pathofbuilding|Misc\.lua|Skil
                     re.IGNORECASE)
 PACKAGES = ("evaluation", "lua", "parsers", "chayula", "acquisition", "coverage", "domain", "storage", "market", "sources",
             "schemas")
+# Files outside the packages that stay PoB-facing (inventory O1 and O3): the P02 catalog export from a pinned PoB checkout,
+# values and rotations recorded from PoB runs, and the mana readers owned by #280.
+BY_DESIGN = frozenset({
+    "catalog/cli.py", "catalog/context.py", "catalog/evidence.py", "catalog/export.py", "catalog/reader.py",
+    "catalog/resolve.py", "catalog/rules.py", "catalog/sources.py", "catalog/compatibility.py",
+    "combat/attribution.py", "combat/dreamer_search.py", "combat/flicker.py", "combat/mana.py", "combat/policy.py",
+    "combat/resolutions.py", "combat/timeline.py", "combat/values.py",
+    "cli.py", "concentration.py", "doctor.py", "harvest.py", "legacy_estimates.py", "policy.py"})
 
 
 def _declared():
@@ -42,20 +50,42 @@ def test_pob_references_match_the_inventory():
                                if declared.get(k) != found.get(k)}
 
 
+def test_engine_code_outside_the_by_design_list_has_no_pob_reference():
+    stray = sorted(p for p in _found() if p.split("/")[0] not in PACKAGES and p not in BY_DESIGN)
+    assert not stray, stray
+
+
 def test_pob_facing_packages_are_named():
     for name in PACKAGES:
         assert f"`{name}/`" in DOC, name
 
 
-def test_oracle_helpers_are_not_shipped():
+def test_oracle_helpers_and_hand_tables_are_not_shipped():
     from pob2opt.catalog import gear, passives
-    for name in ("comparable", "COMPARE_KEYS", "_FLAG_TAGS", "_KEYWORD_TAGS"):
-        assert not hasattr(passives, name)
-    for name in ("pob_local", "_LOCAL_POB"):
-        assert not hasattr(gear, name)
+    for name in ("comparable", "COMPARE_KEYS", "_FLAG_TAGS", "_KEYWORD_TAGS", "_STATS", "_DEFENCE_STATS", "_WEAPON_STATS",
+                 "_EXTRA", "all_templates", "make_rows", "classify"):
+        assert not hasattr(passives, name), name
+    for name in ("pob_local", "_LOCAL_POB", "classify", "SCHEMA", "make_rows"):
+        assert not hasattr(gear, name), name
+
+
+def test_hit_supports_table_is_the_only_hand_table_left():
+    from pob2opt.catalog import hit_supports
+    assert len(hit_supports._STATS) == 26 and "recorded" in DOC and "gem_stat_descriptions.csd" in DOC
+
+
+def test_declared_constants_name_what_was_searched():
+    from pob2opt.catalog import engine_constants
+    assert "No client source found; searched" in engine_constants.__doc__
+    assert (engine_constants.LIFE_PER_STRENGTH, engine_constants.MANA_PER_INTELLIGENCE,
+            engine_constants.ACCURACY_PER_DEXTERITY) == (2, 2, 6)
+    assert (engine_constants.ARMOUR_RATIO, engine_constants.MAX_RESIST_CAP, engine_constants.RESIST_FLOOR) == (10, 90, -200)
+    assert not MARKER.search(engine_constants.__doc__)
 
 
 def test_conversion_map_has_only_client_ids():
     from pob2opt.catalog.skill_conversions import STAT_MAP
-    assert len(STAT_MAP) == 27
+    assert len(STAT_MAP) == 68
     assert not [k for k in STAT_MAP if k.startswith("skill_") or "_to_add_as_" in k]
+    # every id is a client Stats id of the pinned build: the 27 of PR 1 plus 11 convert and 30 gain-as ids of PR 2
+    assert sum(k.startswith("active_skill_") and "_base_" not in k for k in STAT_MAP) == 41

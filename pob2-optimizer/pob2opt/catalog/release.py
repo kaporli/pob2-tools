@@ -1,6 +1,6 @@
 """Official release evidence, read from disk (P02-T02).
 
-The current game patch is a fact about the game, not about Path of Building,
+The current game patch is a fact about the game, not about the build engine,
 so it cannot be read out of the engine. It is captured out of band into a
 small JSON file and read here. The export never reaches the network: an
 export that could silently fetch a patch id would also silently fetch it

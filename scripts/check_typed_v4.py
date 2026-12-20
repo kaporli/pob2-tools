@@ -1,4 +1,10 @@
-"""Audit typed-hit/4: character modifiers from passives and gear in the connected hit.
+"""Library of the PoB scenario audits (typed-hit/6 and later) and the typed-hit/4 scenario recomputation.
+
+The typed-hit/4 audit itself (`python scripts/check_typed_v4.py`, pinned digests `664076ca...` and lexicon `6b58dd84...`) is
+retired with `catalog.gear_mods/1`, the hand stat table it read. `check_typed_v6.py` and the PoB scenario checks import the
+functions below. What follows is the description of the scenario audit these functions implement.
+
+Typed-hit/4: character modifiers from passives and gear in the connected hit.
 
 1. Regression: every modeled level and part with no nodes and no items must equal typed-hit/3,
    except levels and parts refused as "skill damage conversion unmodeled" (counted).
@@ -30,20 +36,16 @@
    Quality scenarios are skipped. Unmappable scenarios are reported "unmapped". Exit status 1 on
    any mismatch, refusal or unmapped scenario not named in --allow (PoB-version drift only).
 """
-import argparse
-import json
 from collections import Counter
 from fractions import Fraction
-from pathlib import Path
 
 import lexicon_targets
-from pob2opt.catalog import action_profiles, client_constants, gear, passives, skill_conversions, skill_costs, skill_timing, typed_v3
+from pob2opt.catalog import gear, passives
 from pob2opt.catalog.implicits import weapon_ranges
 from pob2opt.combat import modifiers
-from pob2opt.combat.damage_replay import DamageReplay, HitRequest
+from pob2opt.combat.damage_replay import HitRequest
 from pob2opt.combat.encounter import Actor, Target
 from pob2opt.combat.mitigation import Enemy
-from pob2opt.domain.identity import content_hash
 
 ACCURACY, EVASION, ARMOUR, RESIST = 700, 1000, 300, 25  # scenario inputs, not game data
 TYPES = ("physical", "fire", "cold", "lightning", "chaos")
@@ -106,7 +108,9 @@ def mitigate(kind, amount, enemy):
 
 
 def make_world(costs, profiles, data, pas, gears):
-    """Plain lookups over the snapshots the engine reads."""
+    """Plain lookups over the snapshots the engine reads. `mods` is a gear index with the lexicon's rows."""
+    mods = gear.GearIndex((m["id"], m) for m in gears["mods"])
+    mods.derived = passives.derive_all(gears["stat_text"])
     return {
         "tags": {p["effect_id"]: set(p["tags"]) for p in profiles["profiles"]},
         "levels": {(r["effect_id"], r["level"]): r for r in data["levels"]},
@@ -115,7 +119,7 @@ def make_world(costs, profiles, data, pas, gears):
         "implicits": {m["mod_row"]: m for m in data["implicits"]},
         "classes": {r["effect_id"]: {x["class_id"] for x in r["allowed"]} for r in data["requirements"]},
         "nodes": {n["graph_id"]: n for n in pas["nodes"]},
-        "mods": {m["id"]: m for m in gears["mods"]},
+        "mods": mods,
         "supports": {(e["effect_id"], e["level"]) for e in data["supports"]},
         "weapon_names": {},
         "rate": {(r["effect_id"], r["level"]): any(c["type_id"] == "ManaPerMinute" for c in r["components"])
@@ -756,58 +760,3 @@ def audit_lexicon(engine, world, index, kinds=(True, False)):
             for _, name, outcome in rec[4]:
                 stats["applied" if outcome == "applied" else "refused" if name is None else "unapplied"] += 1
     return stats, records
-
-
-def check(args):
-    constants = client_constants.capture_pinned(args.install, args.tools, args.constants_hash)
-    inputs = []
-    for module, digest in ((skill_costs, args.cost_hash), (skill_timing, args.timing_hash),
-                           (action_profiles, args.profile_hash), (typed_v3, args.damage_hash)):
-        inputs.extend((module.capture(args.install, args.tools), digest))
-    pas = passives.capture(args.install, args.tools)
-    gears = gear.capture(args.install, args.tools)
-    costs, _, _, _, profiles, _, data, _ = inputs
-    engine3 = DamageReplay(*inputs, constants=constants)
-    conv = skill_conversions.capture(args.install, args.tools, schema=skill_conversions.SCHEMA)  # typed-hit/4 reads /1
-    # The scenario audit reads the pinned stat list; the PoB scenarios and the lexicon group read the full lexicon.
-    pinned = DamageReplay(*inputs, constants=constants, passives=(pas, args.passives_hash, PINNED),
-                          gear=(gears, args.gear_hash), conversions=(conv, args.conversions_hash))
-    engine4 = DamageReplay(*inputs, constants=constants, passives=(pas, args.passives_hash), gear=(gears, args.gear_hash),
-                           conversions=(conv, args.conversions_hash))
-    world = make_world(costs, profiles, data, pas, gears)
-    levels = []
-    for row in costs["levels"]:
-        lv = world["levels"].get((row["effect_id"], row["level"]))
-        if lv is None:
-            continue
-        options = weapon_options(world, row["effect_id"])
-        weapon = options[0] if options else None
-        levels += [(row["effect_id"], row["level"], p, weapon) for p in range(1, 2 + lv["additional_sets"])]
-    stats, records = audit(engine3, pinned, world, levels)
-    print(data["sources"]["steam_build"], len(records), dict(stats), content_hash(records))
-    lex_stats, lex_records = audit_lexicon(engine4, world, passives.load(pas, args.passives_hash))
-    print("lexicon scenarios", len(lex_records), dict(lex_stats), content_hash(lex_records))
-    if args.pob_hits:
-        allow = {n for chunk in args.allow or [] for n in chunk.split(",") if n}
-        results, failed = compare_pob(world, engine4, json.loads(args.pob_hits.read_text(encoding="utf-8")),
-                                      parse_maps(args), allow)
-        report(results)
-        if args.targets:
-            report_coverage(world, engine4, json.loads(args.pob_hits.read_text(encoding="utf-8")), parse_maps(args),
-                            args.targets)
-        if failed:
-            raise SystemExit(f"PoB scenario comparison failed: {failed}")
-
-
-if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
-    for key in ("install", "tools"):
-        parser.add_argument("--" + key, type=Path, required=True)
-    parser.add_argument("--pob-hits", type=Path)
-    parser.add_argument("--targets", type=Path, help="targets.json of the lexicon set: report coverage per target stat")
-    parser.add_argument("--allow", action="append", help="comma list of scenario names classed as PoB drift")
-    for kind in ("weapon", "support", "skill"):
-        parser.add_argument(f"--{kind}-map", action="append", metavar="POB_NAME=CLIENT_ID")
-    for key in ("cost", "timing", "profile", "damage", "passives", "gear", "conversions", "constants"):
-        parser.add_argument("--" + key + "-hash", required=True)
-    check(parser.parse_args())

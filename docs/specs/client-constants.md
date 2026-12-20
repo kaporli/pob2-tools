@@ -41,12 +41,12 @@ Build 27491293, hash `6eb8b1b7eb8c021a0fcf364441acbaf9d9274976a96a07da3cf2653dda
 | unarmed base crit 500 | characterConstants | Character.ot `unarmed_base_critical_strike_chance` | not used by the engine |
 | `strength_per_level` etc. 0 | Misc.lua 298-300 | Character.ot, all 0 | not used |
 | weapon sets (`base_number_of_weapon_sets` 2, `enable_weapon_sets`, `base_weapon_swap_duration_ms`) | `catalog/rules.py` reads `characterConstants` from the PoB export | Character.ot has all three | not replaced: part of the PoB export pipeline (`catalog.export`), outside this change |
-| `life_per_strength` 2, `mana_per_intelligence` 2, `accuracy_per_dexterity` 6 | CalcPerform 706, 717, 712; Data.lua 250 | none in Character.ot, Monster.ot or GameConstants. Candidate: attribute stat definitions, unverified | no client source found, kept in `class_base.UNSOURCED` |
+| `life_per_strength` 2, `mana_per_intelligence` 2, `accuracy_per_dexterity` 6 | CalcPerform 706, 717, 712; Data.lua 250 | none in Character.ot, Monster.ot or GameConstants. Candidate: attribute stat definitions, unverified | no client source found, declared in `catalog/engine_constants.py` (PR 2 of #259 searched again) |
 | quest rewards (+20 Life, 5% Life, 5% Mana, +100 Spirit, +10% resistances) | QuestRewards.lua, ConfigOptions 56-80 | `QuestStaticRewards`, `PassiveSkillQuestStaticRewards` and the `QuestFlagReward*` passive rows | replaced: `catalog.campaign_rewards/1`, see docs/specs/campaign-rewards.md; the client set is larger than PoB's default |
-| `ARMOUR_RATIO` 10 | Data.lua 270 | none found | no client source found, kept in `incoming` |
-| `RESIST_FLOOR` -200, `RESIST_CAP` 90 (maximum maximum resistance) | Data.lua 256-257 | none found | no client source found, kept in `defences`, `incoming` |
-| `HITS_SPEEDUP` 8, `HITS_MAX_DAMAGE` 1e8, `HITS_MAX_ITERATIONS` 50 | Data.lua 312-316 | none: PoB's own EHP solver limits | PoB tuning, kept |
-| `CHAOS_ES_MULTIPLIER` 2 | CalcDefence 591 | none found | kept |
+| `ARMOUR_RATIO` 10 | Data.lua 270 | none found | no client source found, declared in `catalog/engine_constants.py` |
+| `RESIST_FLOOR` -200, `RESIST_CAP` 90 (maximum maximum resistance) | Data.lua 256-257 | none found | no client source found, declared in `catalog/engine_constants.py` |
+| `HITS_SPEEDUP` 8, `HITS_MAX_DAMAGE` 1e8, `HITS_MAX_ITERATIONS` 50 | Data.lua 312-316 | none: PoB's own EHP solver limits | solver limits, declared in `catalog/engine_constants.py` |
+| `CHAOS_ES_MULTIPLIER` 2 | CalcDefence 591 | none found | declared in `catalog/engine_constants.py` |
 | enemy hit chance 0.95 / 4 factors, armour formula shape | CalcDefence 41, 57-69 | none found | kept (formula, not a table) |
 | `typed_hit`, `modifiers` caps (crit chance 0..100, rounding) | CalcOffence 4054-4232 | none found | kept (formula) |
 
@@ -67,6 +67,6 @@ hash above are unchanged; both fields are `None` on a `/1` snapshot and `combat.
 * `mitigation.mitigate(damage, enemy, rules)`; `typed_hit.resolve_hit(..., rules=)`.
 * `DamageReplay(..., constants=(snapshot, hash))`; required for typed hits (`typed-hit/1` and up). A class base
   supplies its own copy and the two must be equal.
-* Audits: `check_typed_replay`, `check_stat_sets`, `check_typed_v3`, `check_typed_v4`, `check_typed_v5` and
+* Audits: `check_typed_replay`, `check_stat_sets`, `check_typed_v3`, `check_typed_v6` and
   `check_incoming` take `--constants-hash`; `check_incoming` and `check_defences` need `--install` and `--tools`
   for it. `check_defences` with excerpts takes `--constants-snapshot` and `--constants-hash` instead (`python -m pob2opt.catalog.client_constants --install $game --tools $tools --out constants.json` writes the snapshot).

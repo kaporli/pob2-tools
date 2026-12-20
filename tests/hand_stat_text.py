@@ -7,7 +7,7 @@ client stat lexicon, as the engine does with a real snapshot.
 import json
 from pathlib import Path
 
-from pob2opt.catalog import passives
+from pob2opt.catalog import gear, passives
 
 _PATH = Path(__file__).with_name("hand_stat_text.json")
 HAND_TEXT = json.loads(_PATH.read_text(encoding="utf-8"))
@@ -54,4 +54,11 @@ def index(plain, only=None, extra=None):
     """A PassiveIndex from a plain {graph_id: node} index, with rows read from the fixture text."""
     out = passives.PassiveIndex(plain)
     out.derived = passives.derive_all(stat_text({s for n in plain.values() for s, _ in n["stats"]}, extra), only)
+    return out
+
+
+def gear_index(plain, only=None, extra=None):
+    """A GearIndex from a plain {mod_id: mod} index, with rows read from the fixture text."""
+    out = gear.GearIndex(plain)
+    out.derived = passives.derive_all(stat_text({s for m in plain.values() for s, _ in m["stats"]}, extra), only)
     return out

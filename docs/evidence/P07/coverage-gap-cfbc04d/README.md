@@ -1,5 +1,7 @@
 # Coverage gap (client-data build evaluator): evidence
 
+> Digest note (#259 PR 2): the `catalog.skill_conversions/2` hash is now `9011172d...` (was `15d773dd...`: refusal wording only), and the smoke `scores_digest` (and, where candidates are ranked, the `ranking_digest`) embeds that pin. The values below are the reruns of these commands on the new hash: `6310feac...` to `c072c515...`, `615cca95...` to `9e5585d3...`, `3807b883...` to `5acb070d...`, `ede68dbb...` to `9881c9af...`. Scores, rankings and coverage are unchanged (`docs/evidence/P07/pob-free-2-8782e4d/README.md`). The `baseline-arc-*.json` files are runs of an older tree and keep the old pin and digests.
+
 Base cfbc04d (origin/main), Steam build 27491293. Spec: `docs/specs/client-score.md` (sections Coverage, Smoke search, Coverage gap, Support catalog v3).
 Python 3.12.4 (`.venv/pr2-validation/py312-a`) and 3.10.22 (`py310-a`). All commands run from the repository root with `PYTHONPATH` set to
 `pob2-optimizer` and `scripts`. `$game`, `$tools`, `$H`, `$V2` are those of `docs/evidence/P07/score-2e216b1/README.md`.
@@ -9,7 +11,7 @@ $env:PYTHONPATH = "$PWD\pob2-optimizer;$PWD\scripts"
 $game = 'C:/Program Files (x86)/Steam/steamapps/common/Path of Exile 2'
 $tools = 'C:\Users\Elias\AppData\Local\pob2-chayula-audit\client-v1'
 $D = 'docs/evidence/P07/coverage-gap-cfbc04d'
-$H = '--cost-hash 449818cefcbd473b2c59d11bfa110c4af74493e074462e6486812f6a6a5c79d3 --timing-hash d5b9648eb2148c2d5ecf9b455fe4a9f79ec67da413bcd4429b5260136f01b895 --profile-hash 28f6885316bd90f7a37cedb396c44c47c6c057654950bef09e5f0255bb7efb77 --passives-hash ae8a3f68bbc3e1efcede19f0215a233798367e9ac3d369afcfb6c03df3746e3a --gear-hash 188fa6d2bc309a14a9ac403fc2868581c096bff8476d9123cda26a1155851af8 --conversions-hash 15d773ddae09da0d4245ac9b430d3e4a21d4882236aa35e764badfc95dff2526 --constants-hash 6eb8b1b7eb8c021a0fcf364441acbaf9d9274976a96a07da3cf2653ddad6ea5b --class-base-hash 01f0657d11f7ebf2140c910f52878de415a4b5ff0d8cca92c041a7aaf318b0cf --armour-hash 1b9e2eb9d2b44eb21ca3f4ea8ad4d5d9d4f2b039e932baa1e2f52f0d51f6155b --monsters-hash 896307cbabff01851c876ebff0f7f535841f89dc0cf50301e47e99c0d6e4e723'
+$H = '--cost-hash 449818cefcbd473b2c59d11bfa110c4af74493e074462e6486812f6a6a5c79d3 --timing-hash d5b9648eb2148c2d5ecf9b455fe4a9f79ec67da413bcd4429b5260136f01b895 --profile-hash 28f6885316bd90f7a37cedb396c44c47c6c057654950bef09e5f0255bb7efb77 --passives-hash ae8a3f68bbc3e1efcede19f0215a233798367e9ac3d369afcfb6c03df3746e3a --gear-hash 188fa6d2bc309a14a9ac403fc2868581c096bff8476d9123cda26a1155851af8 --conversions-hash 9011172d1174756786dd947b866c458e3778b5008fb43b830fba6c6b431bbbc4 --constants-hash 6eb8b1b7eb8c021a0fcf364441acbaf9d9274976a96a07da3cf2653ddad6ea5b --class-base-hash 01f0657d11f7ebf2140c910f52878de415a4b5ff0d8cca92c041a7aaf318b0cf --armour-hash 1b9e2eb9d2b44eb21ca3f4ea8ad4d5d9d4f2b039e932baa1e2f52f0d51f6155b --monsters-hash 896307cbabff01851c876ebff0f7f535841f89dc0cf50301e47e99c0d6e4e723'
 $V2 = '--damage-hash 6a14155b19d40b406f2bf4921e5e223a403cac8bea13b49855dc55a332eb2cb7'
 $SP = '--class-name Sorceress --skill ArcPlayer --weapon-class Wand --weapon-optional'
 $E = 'docs/evidence/P07'
@@ -32,7 +34,7 @@ conditions that are inputs.
 | Sorceress, scorable | 324 (144 scored) | 64 | 64 | 5/8 / 7/8 / 15/16 |
 
 `scores_digest` of every run equals the baseline run, on 3.12 and 3.10 (`smoke-*.json`, `smoke-*-py310.json`; `baseline-arc-*.json` are the Sorceress runs before the
-changes of this branch). The Warrior baseline equals `docs/evidence/P07/score-2e216b1/smoke-{uniform,scorable}.json` (`6310feac...`, `615cca95...`). Sorceress: ArcPlayer is modeled
+changes of this branch). The Warrior baseline equals `docs/evidence/P07/score-2e216b1/smoke-{uniform,scorable}.json` (`c072c515...`, `9e5585d3...`). Sorceress: ArcPlayer is modeled
 at level 12. The damage snapshot has no Wand, Staff or Sceptre base, so the pool has no weapon slot (product 324: 4 trees x 81 item sets) and its item-local bucket is smaller.
 The 180 Sorceress scorable candidates that are not scored carry two drawn unique mods that the defences refuse whole (`HandWrapsUnique...: unsupported Evasion MORE`): not a coverage matter.
 Other seeds (uniform, `sensitivity.txt`): Warrior seeds 1 to 3 and Sorceress seeds 1 and 2 with 16 trees all rank 0.
@@ -149,8 +151,8 @@ python scripts/check_client_score.py --install $game --tools $tools $H $V2 $SETS
 python scripts/check_client_score.py --install $game --tools $tools $H $V3 --supports v3 $SETS --enemy-check
 ```
 
-After the review round the default digests were rerun on this branch: parity `cdcf7014...`, smoke `scores_digest` `6310feac...` (Warrior uniform), `615cca95...` (Warrior scorable),
-`3807b883...` (Sorceress uniform), `ede68dbb...` (Sorceress scorable), equal on 3.12.4 and 3.10.22.
+After the review round the default digests were rerun on this branch: parity `cdcf7014...`, smoke `scores_digest` `c072c515...` (Warrior uniform), `9e5585d3...` (Warrior scorable),
+`5acb070d...` (Sorceress uniform), `9881c9af...` (Sorceress scorable), equal on 3.12.4 and 3.10.22.
 
 | Check | Result |
 |---|---|
@@ -161,7 +163,7 @@ After the review round the default digests were rerun on this branch: parity `cd
 | lexicon defences | `505cba5d70c8...` (28 ok, 3 allowed) |
 | conditions | `40aeb64f34c0...` |
 | scoring parity, v2 and v3 supports | `cdcf70147649...` (29 and 28 of 45 ranked) |
-| smoke `scores_digest`, Warrior | `6310feac...` (uniform), `615cca95...` (scorable), as before |
+| smoke `scores_digest`, Warrior | `c072c515...` (uniform), `9e5585d3...` (scorable), as before |
 
 Not rerun: `check_passives.py` (`58ce0ea1...`) needs the locally generated excerpt, and this branch changes no passive node or passive code. The typed-hit/4 lexicon line prints `6b58dd84...`
 on origin/main as well as on this branch (the `5cfb8bd...` in the older README is stale).

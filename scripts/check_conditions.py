@@ -450,7 +450,7 @@ def main(argv=None):
     args = ap.parse_args(argv)
     i, t = args.install.resolve(), args.tools.resolve()
     pas_snap = passives.capture(i, t)
-    gear_snap = gear.capture(i, t, gear.SCHEMA2)
+    gear_snap = gear.capture(i, t)
     pas = passives.load(pas_snap, args.passives_hash)
     mods = gear.load(gear_snap, args.gear_hash)
     if args.coverage:
@@ -463,7 +463,7 @@ def main(argv=None):
                            (action_profiles, args.profile_hash), (typed_v3, args.damage_hash)):
         inputs.extend((module.capture(i, t), digest))
     costs, _, _, _, profiles, _, data, _ = inputs
-    conv = skill_conversions.capture(i, t, skill_conversions.SCHEMA2)
+    conv = skill_conversions.capture(i, t)
     cb_snap = class_base.capture(i, t)
     engine = DamageReplay(*inputs, passives=(pas_snap, args.passives_hash), gear=(gear_snap, args.gear_hash),
                           constants=constants, conversions=(conv, args.conversions_hash),

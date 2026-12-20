@@ -3,7 +3,7 @@
   "armour": "1b9e2eb9d2b44eb21ca3f4ea8ad4d5d9d4f2b039e932baa1e2f52f0d51f6155b",
   "class_base": "01f0657d11f7ebf2140c910f52878de415a4b5ff0d8cca92c041a7aaf318b0cf",
   "constants": "6eb8b1b7eb8c021a0fcf364441acbaf9d9274976a96a07da3cf2653ddad6ea5b",
-  "conversions": "15d773ddae09da0d4245ac9b430d3e4a21d4882236aa35e764badfc95dff2526",
+  "conversions": "9011172d1174756786dd947b866c458e3778b5008fb43b830fba6c6b431bbbc4",
   "cost": "449818cefcbd473b2c59d11bfa110c4af74493e074462e6486812f6a6a5c79d3",
   "damage": "6a14155b19d40b406f2bf4921e5e223a403cac8bea13b49855dc55a332eb2cb7",
   "gear": "188fa6d2bc309a14a9ac403fc2868581c096bff8476d9123cda26a1155851af8",
@@ -211,8 +211,8 @@
   ]
  ],
  "python": "3.12.4",
- "ranking_digest": "ab10daee790398846c070b74f4007d7d5db4f861b00a370f655af08d293af1c4",
- "scores_digest": "ede68dbb9d1d80f2a1a88abf1458a7027e6d69ebe210e7538c582d97a30b85db",
+ "ranking_digest": "995dfeecbea1b10c6077789d25c0cee7c1f5131c786421d3575ab9ace3a195bb",
+ "scores_digest": "9881c9af2732a26d72ccae46ccf705948154809796ec26b618a5aa00c0828c9a",
  "frontier": [
   "3fcbc22fc470da37",
   "d6530add3feb702c",

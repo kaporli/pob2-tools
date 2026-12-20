@@ -12,10 +12,10 @@ _PREFIX = "local_weapon_implicit_hidden_%_base_damage_is_"
 _ELEMENTS = ("fire", "cold", "lightning", "chaos")
 _CONVERSIONS = {f"{_PREFIX}{e}": e for e in _ELEMENTS}
 
-# Applied: fixed hidden added pairs, the only added form PoB bases.lua reads.
+# Applied: fixed hidden added pairs, the only added form the engine reads.
 _ADDED = {f"local_weapon_implicit_hidden_added_{end}_{e}_damage": (end, e)
           for e in _ELEMENTS for end in ("minimum", "maximum")}
-# Plain pairs occur only on Storm Blade bases at 0..0 and PoB ignores them.
+# Plain pairs occur only on Storm Blade bases at 0..0 and the engine ignores them.
 _PLAIN_ADDED = frozenset(f"local_{end}_added_{e}_damage"
                          for e in _ELEMENTS for end in ("minimum", "maximum"))
 
@@ -169,7 +169,7 @@ def _resolve(weapon: dict, mods: dict) -> tuple:
                     raise ValueError(f"{mctx}: duplicate added {kind} damage")
                 added[(kind, end)] = lo
             elif stat_id in _PLAIN_ADDED:
-                raise ValueError(f"{mctx}: plain added damage not read by PoB")
+                raise ValueError(f"{mctx}: plain added damage is not read")
             elif stat_id in _NEUTRAL:
                 ignored.append(stat_id)
             elif stat_id in _CRIT:
@@ -180,13 +180,13 @@ def _resolve(weapon: dict, mods: dict) -> tuple:
                 raise ValueError(f"{mctx}: unknown stat {stat_id}")
     out = {"physical": (dmin, dmax)}
     if element is not None:
-        # Same double arithmetic as PoB bases.lua, so 29% of 100 floors to 28.
+        # Double arithmetic, so 29% of 100 floors to 28.
         rest, part = 1 - min(percent / 100, 1), percent / 100
         out = {"physical": (math.floor(dmin * rest), math.floor(dmax * rest)),
                element: (math.floor(dmin * part), math.floor(dmax * part))}
     for kind in _ELEMENTS:
         pair = [added.get((kind, end)) for end in ("minimum", "maximum")]
-        if pair == [None, None] or pair == [0, 0]:  # PoB writes no key for zero values
+        if pair == [None, None] or pair == [0, 0]:  # a zero value is not a pair
             continue
         if None in pair or pair[0] > pair[1]:
             raise ValueError("ambiguous local added damage")

@@ -1,5 +1,7 @@
 # Coverage round 3: evidence
 
+> Digest note (#259 PR 2): the `catalog.skill_conversions/2` hash is now `9011172d...` (was `15d773dd...`: refusal wording only), and the smoke `scores_digest` (and, where candidates are ranked, the `ranking_digest`) embeds that pin. The values below are the reruns of these commands on the new hash: `6310feac...` to `c072c515...`, `c287b3b0...` to `f7196ad8...`, `0380d037...` to `bf1e86b5...`, `121b30c8...` to `d5c66420...`, `3807b883...` to `5acb070d...`, `1c26e7aa...` to `49e01528...`, `3c2a6643...` to `d32803d0...`, `42acec87...` to `17098dbf...`, `122e12d8...` to `1fb06548...`, `54abb2cf...` to `d21474bb...`. Scores, rankings and coverage are unchanged (`docs/evidence/P07/pob-free-2-8782e4d/README.md`). The two enemy-state values were already moved by #283 (`122e12d8...` and `54abb2cf...` reproduce at 48332da, `93597d2c...` and `806edb2e...` at 59436b8); this PR moves them again by the pin only.
+
 Base d7aa14a (origin/main with keystones #275, jewels #273, coverage round 2 #274). Steam build 27491293. Spec: `docs/specs/client-score.md` (Coverage round 3).
 Python 3.12 (`.venv/pr2-validation/py312-a`) and 3.10 (`py310-a`). Repo root, PowerShell, `PYTHONPATH` set. `$game`, `$tools`, `$H`, `$V2`, `$SP`, `$E` are those of
 `docs/evidence/P07/coverage-gap-cfbc04d/README.md`.
@@ -53,7 +55,7 @@ Deflection and ward are decided outside for every run (the gap script, `gap-defa
 
 `client-score/1+round3` (score), `typed-hit/<base>+r3` (hit report; composes with `+9`). Off by default. Digests unchanged on this branch (`audit-*.txt`, exit codes in `audit-exit.txt`):
 typed4 `664076ca...` (lexicon line `6b58dd84...`, 3468 scenarios), typed5 `a12ee642...faecfba1`, typed6 `1a7ef8f6...`, defences 48/48 `462c994a...`, 39/39 `d6f2bea7...`, lexicon defences `505cba5d...`,
-conditions `40aeb64f...`, scoring parity `cdcf7014...`. Smoke `scores_digest` of the original uniform runs: Warrior `6310feac`, Sorceress `3807b883` (`smoke-uniform.json`, `smoke-arc-uniform.json`).
+conditions `40aeb64f...`, scoring parity `cdcf7014...`. Smoke `scores_digest` of the original uniform runs: Warrior `c072c515`, Sorceress `5acb070d` (`smoke-uniform.json`, `smoke-arc-uniform.json`).
 
 ```powershell
 python scripts/check_round3_pob.py --install $game --tools $tools $H $V2 `
@@ -74,16 +76,16 @@ Warrior `Melee1HMacePlayer` 12 and Sorceress `ArcPlayer` 12, `--pool uniform`, s
 
 | Build | Pool | Rule | Legal | Coverage min / median / max | scores_digest |
 |---|---|---|---|---|---|
-| Warrior | original uniform | default | 1944 | 0 / 1/7 / 7/15 | 6310feac |
-| Warrior | client-filtered | default | 1944 | 0 / 5/22 / 1/2 | c287b3b0 |
-| Warrior | original uniform | round3 (attribute choice Str) | 1944 | 0 / 3/16 / 6/11 | 0380d037 |
-| Warrior | client-filtered | round3 | 1944 | 1/19 / 5/18 / 11/16 | 121b30c8 |
-| Sorceress | original uniform | default | 324 | 0 / 1/5 / 7/19 | 3807b883 |
-| Sorceress | client-filtered | default | 324 | 0 / 1/6 / 6/13 | 1c26e7aa |
-| Sorceress | original uniform | round3 (Int) | 324 | 0 / 3/10 / 9/17 | 3c2a6643 |
-| Sorceress | client-filtered | round3 | 324 | 1/17 / 2/9 / 7/13 | 42acec87 |
+| Warrior | original uniform | default | 1944 | 0 / 1/7 / 7/15 | c072c515 |
+| Warrior | client-filtered | default | 1944 | 0 / 5/22 / 1/2 | f7196ad8 |
+| Warrior | original uniform | round3 (attribute choice Str) | 1944 | 0 / 3/16 / 6/11 | bf1e86b5 |
+| Warrior | client-filtered | round3 | 1944 | 1/19 / 5/18 / 11/16 | d5c66420 |
+| Sorceress | original uniform | default | 324 | 0 / 1/5 / 7/19 | 5acb070d |
+| Sorceress | client-filtered | default | 324 | 0 / 1/6 / 6/13 | 49e01528 |
+| Sorceress | original uniform | round3 (Int) | 324 | 0 / 3/10 / 9/17 | d32803d0 |
+| Sorceress | client-filtered | round3 | 324 | 1/17 / 2/9 / 7/13 | 17098dbf |
 
-With every state supplied (`--states-hash 5da83f2bea608240d5dc2422c757c911ae558fe5f911dfe8ce9ce8ecedfa4ce9 --enemy-state "Fully Broken Armour" --exposure fire=20 --exposure cold=20 --exposure lightning=20 --intimidated 10 --withered 5x4`, filtered, round3): coverage Warrior 1/20 / 5/16 / 11/17, Sorceress 1/18 / 4/17 / 1/2; digests Warrior `122e12d8`, Sorceress `54abb2cf`. Each candidate carries one extra unit, the Withered fire line (`FireDamageTakenFromHits`, listed unapplied, `outside` in the gap with basis `engine:Withered chaos only`) (`smoke-*-r3-filtered-state.json`).
+With every state supplied (`--states-hash 5da83f2bea608240d5dc2422c757c911ae558fe5f911dfe8ce9ce8ecedfa4ce9 --enemy-state "Fully Broken Armour" --exposure fire=20 --exposure cold=20 --exposure lightning=20 --intimidated 10 --withered 5x4`, filtered, round3): coverage Warrior 1/20 / 5/16 / 11/17, Sorceress 1/18 / 4/17 / 1/2; digests Warrior `1fb06548`, Sorceress `d21474bb`. Each candidate carries one extra unit, the Withered fire line (`FireDamageTakenFromHits`, listed unapplied, `outside` in the gap with basis `engine:Withered chaos only`) (`smoke-*-r3-filtered-state.json`).
 
 ```powershell
 python scripts/smoke_search_score.py --install $game --tools $tools $H $V2 --pool uniform --dump $D/dump-warrior.json --out $D/smoke-uniform.json   # original
@@ -110,7 +112,7 @@ and at every merge after it (cfbc04d, the merge of #272, included) it prints `6b
 
 ## Tests
 
-`python -m pytest -q tests/unit` (see the PR for the counts). `test_round3.py` covers the state inputs, the scaling, the order before penetration and the cap, and the Withered limit. The digest checks and the smoke `scores_digest` (`6310feac`, `3807b883`) were rerun after the merge and are unchanged. New: `tests/unit/test_round3.py` (each consumer, the lexicon version, incoming), `tests/unit/test_coverage_gap.py` (ward, deflection, attribute choice).
+`python -m pytest -q tests/unit` (see the PR for the counts). `test_round3.py` covers the state inputs, the scaling, the order before penetration and the cap, and the Withered limit. The digest checks and the smoke `scores_digest` (`c072c515`, `5acb070d`) were rerun after the merge and are unchanged. New: `tests/unit/test_round3.py` (each consumer, the lexicon version, incoming), `tests/unit/test_coverage_gap.py` (ward, deflection, attribute choice).
 
 ## Model choices for #135
 

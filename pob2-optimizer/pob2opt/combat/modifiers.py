@@ -1,4 +1,4 @@
-"""Character modifiers of the typed hit (typed-hit/4): collect rows, bucket them, apply the local block."""
+"""Character modifiers of the typed hit (typed-hit/5 and later): collect rows, bucket them, apply the local block."""
 from __future__ import annotations
 
 import math
@@ -9,8 +9,8 @@ from fractions import Fraction
 from ..catalog import gear, passives
 
 TYPES = ("physical", "fire", "cold", "lightning", "chaos")
-# PoB CalcOffence.lua 57-70 damageStatsForTypes: calcDamage (193-232) sums INC and MORE over "Damage"
-# plus <Type>Damage for every flag of the type, and flag Elemental (0x0E) covers fire, cold, lightning.
+# INC and MORE of a type sum over "Damage" plus <Type>Damage for every name of the type; ElementalDamage covers fire,
+# cold and lightning.
 INC_NAMES = {
     "physical": ("Damage", "PhysicalDamage"),
     "lightning": ("Damage", "LightningDamage", "ElementalDamage"),
@@ -19,19 +19,17 @@ INC_NAMES = {
     "chaos": ("Damage", "ChaosDamage"),
 }
 _DAMAGE_NAMES = frozenset(n for names in INC_NAMES.values() for n in names)
-# PoB CalcOffence.lua 4351-4356: flat added damage is read as <Type>Min and <Type>Max BASE and
-# joins the base before the base multiplier.
+# Flat added damage is read as <Type>Min and <Type>Max BASE and joins the base before the base multiplier.
 _FLAT = {f"{t.capitalize()}{end}": (t, i) for t in TYPES for i, end in enumerate(("Min", "Max"))}
 _ATTRIBUTES = frozenset({"Str", "Dex", "Int"})
 _KINDS = {"CritChance": ("INC", "BASE"), "CritMultiplier": ("BASE", "INC", "MORE"),
           "Accuracy": ("BASE", "INC"), "Speed": ("INC",)}
 
 
-# typed-hit/6 weapon classes. PoB gives an attack the mod flags of its weapon (CalcActiveSkill.lua 336-372, called at
-# 550 and 574): the class flag, Weapon1H or Weapon2H, WeaponMelee or WeaponRanged (Data.lua 616-637 weaponTypeInfo).
-# `weapon1Flags` is 0 (527) and only set for an attack (557-561), so a spell carries none. A mod needs every flag it names
-# (band(flags, modflags) == modflags). Client weapon class -> (PoB class flag, melee). Quarterstaves are the client's
-# Warstaff class (PoB base type Staff). One or two hands comes from the client (`two_slots` of the skill requirement).
+# typed-hit/6 weapon classes. An attack has the flags of its weapon: the class flag, Weapon1H or Weapon2H, WeaponMelee or
+# WeaponRanged. A spell carries none. A mod needs every flag it names. Client weapon class -> (class flag, melee).
+# Quarterstaves are the client's Warstaff class (flag Staff). One or two hands comes from the client (`two_slots` of
+# the skill requirement). The class names and the melee flag are engine vocabulary: no client source.
 WEAPON_CLASS_FLAGS = {
     "Bow": ("Bow", False), "Crossbow": ("Crossbow", False), "Claw": ("Claw", True), "Dagger": ("Dagger", True),
     "Spear": ("Spear", True), "Flail": ("Flail", True), "Warstaff": ("Staff", True), "Staff": ("Staff", True),
@@ -42,22 +40,22 @@ WEAPON_CLASS_FLAGS = {
 
 
 def weapon_flags(class_id, two_handed):
-    """The weapon flag names PoB sets for an attack with a weapon of this client class."""
+    """The weapon flag names of an attack with a weapon of this client class."""
     if class_id not in WEAPON_CLASS_FLAGS:
-        raise ValueError(f"weapon class {class_id!r} has no PoB weapon flags")
+        raise ValueError(f"weapon class {class_id!r} has no weapon flags")
     flag, melee = WEAPON_CLASS_FLAGS[class_id]
     return frozenset({flag, "Weapon2H" if two_handed else "Weapon1H", "WeaponMelee" if melee else "WeaponRanged"})
 
 
 def rnd(x, places=0):
-    """PoB round: floor(x * 10^places + 0.5) / 10^places, exact."""
+    """Round half up: floor(x * 10^places + 0.5) / 10^places, exact."""
     scale = 10 ** places
     n = Fraction(x) * scale
     return Fraction((2 * n.numerator + n.denominator) // (2 * n.denominator), scale)
 
 
 def context(tags, attack):
-    """Mod flags and keyword flags of an active skill from its types (CalcActiveSkill.lua 566-648).
+    """Mod flags and keyword flags of an active skill from its types.
 
     A direct hit resolves both tags_required and keywords_required against these sets.
     """
@@ -103,7 +101,7 @@ def collect(passive_index, gear_index, weapons, nodes, items, scope="hit", jewel
     character, ascendancy: the build's class name and ascendancy id. Switchable nodes then read the option of that class
     (catalog.passives.resolve_node; the index needs the node options, schema /3). Without them nothing is switched.
 
-    scope applies to gear only (the typed-hit/4 table, or "all" with defence and weapon-class stats). Passive rows
+    scope applies to gear only: "all" reads a local armour stat as the item's own row. Passive rows
     are the client lexicon's in either scope; `bucket` and `defences` decide which of them apply.
     """
     if type(nodes) is not tuple or type(items) is not tuple:
@@ -117,10 +115,8 @@ def collect(passive_index, gear_index, weapons, nodes, items, scope="hit", jewel
         extra = jewel_catalog.jewel_modifiers(jewels, jewel_index, passive_index, nodes, weapons, scope)
         item_out = {"rows": item_out["rows"] + extra["rows"], "local": item_out["local"],
                     "refusals": item_out["refusals"] + extra["refusals"],
-                    "refused_mods": item_out["refused_mods"] + extra["refused_mods"],
                     "partial": {**item_out["partial"], **extra["partial"]}}
     refused = [(r["source"], r["stat"], r["reason"]) for r in node_out["refusals"] + item_out["refusals"]]
-    refused += [(r["source"], ",".join(r["stats"]), r["reason"]) for r in item_out["refused_mods"]]
     return Collected(node_out["rows"] + item_out["rows"], item_out["local"], refused,
                      [(s, tuple(v)) for s, v in item_out["partial"].items()])
 
@@ -145,36 +141,36 @@ class Bucket:
     enabled: list = field(default_factory=list)    # typed-hit/7: (source, name, kind, value, requires) applied by a condition
 
     def accuracy(self, base):
-        """PoB CalcOffence.lua 2924: floor(base * (1 + inc / 100)). PoB clamps at 0, hit_chance maps negatives to 5."""
+        """floor(base * (1 + inc / 100)); hit_chance maps negatives to 5."""
         x = (base + self.acc_base) * (100 + self.acc_inc) // 100
         for v in self.acc_more:
             x = x * (100 + v) // 100
         return x
 
-    def accuracy_pob(self, base):
-        """PoB 2924 in doubles: max(0, floor(base * (1 + inc / 100) * more)), more = 1 here. Used with a character."""
+    def accuracy_exact(self, base):
+        """In doubles: max(0, floor(base * (1 + inc / 100) * more)), more = 1 here. Used with a character."""
         more = 1.0
         for v in self.acc_more:
             more *= 1 + v / 100
         return max(math.floor((base + self.acc_base) * (1 + self.acc_inc / 100) * more), 0)
 
     def crit_chance(self, base):
-        """PoB 4054-4094 (4083): round(base * (1 + inc / 100), 2), then the 100 cap. base in percent."""
+        """round(base * (1 + inc / 100), 2), then the 100 cap. base in percent."""
         if self.never_crit:
             return Fraction(0)
         x = rnd((Fraction(base) + self.crit_base) * (100 + self.crit_inc) / 100, 2)
         return min(max(x, Fraction(0)), Fraction(100))
 
     def multiplier(self, bonus):
-        """PoB 4187-4232: extra = (100 + BASE) / 100 * (1 + INC / 100) * product of MORE, then
-        round(extra, 2) (4223, no enemy modifiers) and 1 + max(0, extra) (4232)."""
+        """extra = (100 + BASE) / 100 * (1 + INC / 100) * product of MORE, then round(extra, 2) (no enemy modifiers)
+        and 1 + max(0, extra)."""
         extra = Fraction(bonus + self.mult_base, 100) * Fraction(100 + self.mult_inc, 100)
         for v in self.mult_more:
             extra *= Fraction(100 + v, 100)
         return 1 + max(rnd(extra, 2), Fraction(0))
 
     def speed_factor_pct(self):
-        """PoB 3177-3182: speed = 1 / (time / round(1 + inc / 100, 2)), as a whole percent."""
+        """speed = 1 / (time / round(1 + inc / 100, 2)), as a whole percent."""
         return 100 + self.speed_inc
 
 
@@ -184,9 +180,9 @@ def _scope(row, flags, keywords):
     return "scope: needs " + "+".join(need) if need else ""
 
 
-# Item.lua 2543-2552: on a weapon, these global mods get a MainHandAttack or OffHandAttack condition
-# (no tags, keyword none or Attack): Accuracy and CritMultiplier with no flags. The other mods the block
-# converts (ImpaleChance, Life/ManaOnHit, physical leech, Poison/BleedChance) are not modeled rows.
+# On a weapon, these global mods get a MainHandAttack or OffHandAttack condition (no tags, keyword none or Attack):
+# Accuracy and CritMultiplier with no flags. Other on-hit mods (impale, life and mana on hit, leech, poison and bleed
+# chance) are not modeled rows.
 _WEAPON_CONDITION = frozenset({"Accuracy", "CritMultiplier"})
 
 
@@ -251,7 +247,7 @@ def bucket(rows, tags, attack, extra=(), weapon_slots=(), weapon_flags=None, con
 
     weapon_slots: worn weapon slots. Their converted global rows apply to attacks only.
     weapon_flags (typed-hit/6): the flag names of the worn weapon (`weapon_flags()`), an empty set for a spell. A row
-    with a weapon class applies when the weapon has every class it names. None (typed-hit/4 and /5): they stay unapplied.
+    with a weapon class applies when the weapon has every class it names. None (typed-hit/5, no gear snapshot): they stay unapplied.
     conditions (typed-hit/7): the game's condition strings that hold. A row applies when every `requires` entry is in the
     set; any other row with `requires` stays unapplied. counts: {counted wording: n}; a counted row applies with its value
     times n, and stays unapplied as "count required" without it.
@@ -290,7 +286,7 @@ def bucket(rows, tags, attack, extra=(), weapon_slots=(), weapon_flags=None, con
                 raise ValueError(f"{src}: unsupported {name} {kind}")
             types = tuple(t for t in TYPES if name in INC_NAMES[t])
             if row["damage_types"] is not None and tuple(row["damage_types"]) != types and name != "Damage":
-                raise ValueError(f"{src}: {name} types disagree with PoB")
+                raise ValueError(f"{src}: {name} types disagree with the row vocabulary")
             if not why:
                 (b.inc if kind == "INC" else b.more).append((value, types if name != "Damage" else None))
         elif name in _FLAT:
@@ -364,11 +360,11 @@ def _keystones(b, effects, attack, tags):
 
 
 def local_ranges(ranges, block):
-    """Weapon ranges after the local block (Item.lua 2515-2529). ranges: post-implicit {type: (min, max)}.
+    """Weapon ranges after the local block. ranges: post-implicit {type: (min, max)}.
 
     Physical is the base after any implicit conversion, so a converted weapon's remaining physical
     takes the local physical increase and the converted element does not. A type is kept only when
-    both ends are positive (Item.lua 2530).
+    both ends are positive.
     """
     out = {}
     for t in TYPES:
@@ -383,13 +379,12 @@ def local_ranges(ranges, block):
     return out
 
 
-# A weapon without a local block still goes through Item.lua 2515-2530: PoB keeps a type only when
-# both ends are positive. Ends are integers and the local increases are zero, so no rounding changes.
+# A weapon without a local block keeps a type only when both ends are positive. Ends are integers and the local increases are zero, so no rounding changes.
 NO_LOCAL = {"added": {}, "physical_increase": 0}
 
 
 def local_rate_us(speed_us, block):
-    """Base attack time in microseconds after local attack speed (Item.lua 2505-2506, bases.lua 320).
+    """Base attack time in microseconds after local attack speed.
 
     rate = round(round(1000 / time_ms, 2) * (1 + inc / 100), 2). A zero increase keeps the exact time.
     """
@@ -403,13 +398,13 @@ def local_rate_us(speed_us, block):
 
 
 def local_crit(crit_raw, block):
-    """Weapon crit chance in percent after the local block (Item.lua 2540)."""
+    """Weapon crit chance in percent after the local block."""
     return rnd((Fraction(crit_raw, 100) + Fraction(block["crit_bp"], 100))
                * Fraction(100 + block["crit_increase"], 100), 2)
 
 
 def local_accuracy_row(block):
-    """Local accuracy stays a BASE accuracy row for this weapon's attacks (Item.lua 2545-2553)."""
+    """Local accuracy stays a BASE accuracy row for this weapon's attacks."""
     if not block["accuracy"]:
         return []
     return [{"source": "+".join(block["sources"]), "stat": "local_accuracy_rating", "name": "Accuracy",

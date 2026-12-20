@@ -1,0 +1,230 @@
+                ok  pob/mace_strike_phys_pct/baseline  typed-hit/6  dps PoB 43.3912 engine 43.3467  coverage 1.000
+                ok  pob/mace_strike_phys_pct/resolute_technique  typed-hit/6+9  dps PoB 41.3250 engine 41.2826  coverage 1.000
+                ok  pob/mace_strike_phys_pct/keystone_iron_reflexes  typed-hit/6  dps PoB 43.3912 engine 43.3467  coverage 1.000
+                ok  pob/mace_strike_phys_pct/keystone_avatar_of_fire  typed-hit/6+9  dps PoB 32.7338 engine 32.5101  coverage 1.000
+                ok  pob/mace_strike_phys_pct/keystone_chaos_inoculation  typed-hit/6  dps PoB 43.3912 engine 43.3467  coverage 0.500
+                ok  pob/mace_strike_phys_pct/keystone_fire_spells_become_chaos_spells  typed-hit/6  dps PoB 43.3912 engine 43.3467  coverage 0.000
+                ok  pob/mace_strike_phys_pct/keystone_blood_magic  typed-hit/6  dps PoB 43.3912 engine 43.3467  coverage 0.500
+                    note: ManaCost not compared: Blood Magic converts the cost to Life, which the engine does not model
+                ok  pob/mace_strike_phys_pct/keystone_darkness  typed-hit/6  dps PoB 43.3912 engine 43.3467  coverage 0.500
+                ok  pob/mace_strike_phys_pct/keystone_giants_blood  typed-hit/6  dps PoB 43.3912 engine 43.3467  coverage 1.000
+                ok  pob/mace_strike_phys_pct/keystone_eldritch_battery  typed-hit/6  dps PoB 43.3912 engine 43.3467  coverage 1.000
+                ok  pob/mace_strike_phys_pct/resolute_technique+keystone_iron_reflexes  typed-hit/6+9  dps PoB 41.3250 engine 41.2826  coverage 1.000
+                ok  pob/mace_strike_phys_pct/keystone_chaos_inoculation+keystone_iron_reflexes  typed-hit/6  dps PoB 43.3912 engine 43.3467  coverage 0.667
+                ok  pob/mace_strike_phys_pct/keystone_blood_magic+keystone_darkness  typed-hit/6  dps PoB 43.3912 engine 43.3467  coverage 0.500
+                    note: ManaCost not compared: Blood Magic converts the cost to Life, which the engine does not model
+                ok  pob/mace_strike_phys_pct/keystone_eldritch_battery+keystone_chaos_inoculation  typed-hit/6  dps PoB 43.3912 engine 43.3467  coverage 0.667
+                ok  pob/mace_strike_phys_pct/keystone_eldritch_battery+keystone_blood_magic  typed-hit/6  dps PoB 43.3912 engine 43.3467  coverage 0.667
+                    note: ManaCost not compared: Blood Magic converts the cost to Life, which the engine does not model
+                ok  pob/mace_strike_phys_pct+eva/baseline  typed-hit/6  dps PoB 22.4827 engine 22.4596  coverage 1.000
+                ok  pob/mace_strike_phys_pct+eva/resolute_technique  typed-hit/6+9  dps PoB 30.9937 engine 30.9620  coverage 1.000
+                ok  pob/mace_strike_phys_pct+eva/keystone_iron_reflexes  typed-hit/6  dps PoB 22.4827 engine 22.4596  coverage 1.000
+                ok  pob/mace_strike_phys_pct+eva/keystone_avatar_of_fire  typed-hit/6+9  dps PoB 16.9606 engine 16.8447  coverage 1.000
+                ok  pob/mace_strike_phys_pct+eva/keystone_chaos_inoculation  typed-hit/6  dps PoB 22.4827 engine 22.4596  coverage 0.500
+                ok  pob/mace_strike_phys_pct+eva/keystone_fire_spells_become_chaos_spells  typed-hit/6  dps PoB 22.4827 engine 22.4596  coverage 0.000
+                ok  pob/mace_strike_phys_pct+eva/keystone_blood_magic  typed-hit/6  dps PoB 22.4827 engine 22.4596  coverage 0.500
+                    note: ManaCost not compared: Blood Magic converts the cost to Life, which the engine does not model
+                ok  pob/mace_strike_phys_pct+eva/keystone_darkness  typed-hit/6  dps PoB 22.4827 engine 22.4596  coverage 0.500
+                ok  pob/mace_strike_phys_pct+eva/keystone_giants_blood  typed-hit/6  dps PoB 22.4827 engine 22.4596  coverage 1.000
+                ok  pob/mace_strike_phys_pct+eva/keystone_eldritch_battery  typed-hit/6  dps PoB 22.4827 engine 22.4596  coverage 1.000
+                ok  pob/mace_strike_phys_pct+eva/resolute_technique+keystone_iron_reflexes  typed-hit/6+9  dps PoB 30.9937 engine 30.9620  coverage 1.000
+                ok  pob/mace_strike_phys_pct+eva/keystone_chaos_inoculation+keystone_iron_reflexes  typed-hit/6  dps PoB 22.4827 engine 22.4596  coverage 0.667
+                ok  pob/mace_strike_phys_pct+eva/keystone_blood_magic+keystone_darkness  typed-hit/6  dps PoB 22.4827 engine 22.4596  coverage 0.500
+                    note: ManaCost not compared: Blood Magic converts the cost to Life, which the engine does not model
+                ok  pob/mace_strike_phys_pct+eva/keystone_eldritch_battery+keystone_chaos_inoculation  typed-hit/6  dps PoB 22.4827 engine 22.4596  coverage 0.667
+                ok  pob/mace_strike_phys_pct+eva/keystone_eldritch_battery+keystone_blood_magic  typed-hit/6  dps PoB 22.4827 engine 22.4596  coverage 0.667
+                    note: ManaCost not compared: Blood Magic converts the cost to Life, which the engine does not model
+                ok  pob/bow_shot_aspd_crit/baseline  typed-hit/6  dps PoB 15.8541 engine 15.8639  coverage 1.000
+                ok  pob/bow_shot_aspd_crit/resolute_technique  typed-hit/6+9  dps PoB 16.2378 engine 16.2478  coverage 1.000
+                ok  pob/bow_shot_aspd_crit/keystone_iron_reflexes  typed-hit/6  dps PoB 15.8541 engine 15.8639  coverage 1.000
+                ok  pob/bow_shot_aspd_crit/keystone_avatar_of_fire  typed-hit/6+9  dps PoB 47.7258 engine 47.5917  coverage 1.000
+                ok  pob/bow_shot_aspd_crit/keystone_chaos_inoculation  typed-hit/6  dps PoB 15.8541 engine 15.8639  coverage 0.750
+                ok  pob/bow_shot_aspd_crit/keystone_fire_spells_become_chaos_spells  typed-hit/6  dps PoB 15.8541 engine 15.8639  coverage 0.500
+                ok  pob/bow_shot_aspd_crit/keystone_blood_magic  typed-hit/6  dps PoB 15.8541 engine 15.8639  coverage 0.750
+                    note: ManaCost not compared: Blood Magic converts the cost to Life, which the engine does not model
+                ok  pob/bow_shot_aspd_crit/keystone_darkness  typed-hit/6  dps PoB 15.8541 engine 15.8639  coverage 0.750
+                ok  pob/bow_shot_aspd_crit/keystone_giants_blood  typed-hit/6  dps PoB 15.8541 engine 15.8639  coverage 1.000
+                ok  pob/bow_shot_aspd_crit/keystone_eldritch_battery  typed-hit/6  dps PoB 15.8541 engine 15.8639  coverage 1.000
+                ok  pob/bow_shot_aspd_crit/resolute_technique+keystone_iron_reflexes  typed-hit/6+9  dps PoB 16.2378 engine 16.2478  coverage 1.000
+                ok  pob/bow_shot_aspd_crit/keystone_chaos_inoculation+keystone_iron_reflexes  typed-hit/6  dps PoB 15.8541 engine 15.8639  coverage 0.800
+                ok  pob/bow_shot_aspd_crit/keystone_blood_magic+keystone_darkness  typed-hit/6  dps PoB 15.8541 engine 15.8639  coverage 0.667
+                    note: ManaCost not compared: Blood Magic converts the cost to Life, which the engine does not model
+                ok  pob/bow_shot_aspd_crit/keystone_eldritch_battery+keystone_chaos_inoculation  typed-hit/6  dps PoB 15.8541 engine 15.8639  coverage 0.800
+                ok  pob/bow_shot_aspd_crit/keystone_eldritch_battery+keystone_blood_magic  typed-hit/6  dps PoB 15.8541 engine 15.8639  coverage 0.800
+                    note: ManaCost not compared: Blood Magic converts the cost to Life, which the engine does not model
+                ok  pob/bow_shot_aspd_crit+eva/baseline  typed-hit/6  dps PoB 9.7817 engine 9.7878  coverage 1.000
+                ok  pob/bow_shot_aspd_crit+eva/resolute_technique  typed-hit/6+9  dps PoB 12.8279 engine 12.8358  coverage 1.000
+                ok  pob/bow_shot_aspd_crit+eva/keystone_iron_reflexes  typed-hit/6  dps PoB 9.7817 engine 9.7878  coverage 1.000
+                ok  pob/bow_shot_aspd_crit+eva/keystone_avatar_of_fire  typed-hit/6+9  dps PoB 29.4460 engine 29.3633  coverage 1.000
+                ok  pob/bow_shot_aspd_crit+eva/keystone_chaos_inoculation  typed-hit/6  dps PoB 9.7817 engine 9.7878  coverage 0.750
+                ok  pob/bow_shot_aspd_crit+eva/keystone_fire_spells_become_chaos_spells  typed-hit/6  dps PoB 9.7817 engine 9.7878  coverage 0.500
+                ok  pob/bow_shot_aspd_crit+eva/keystone_blood_magic  typed-hit/6  dps PoB 9.7817 engine 9.7878  coverage 0.750
+                    note: ManaCost not compared: Blood Magic converts the cost to Life, which the engine does not model
+                ok  pob/bow_shot_aspd_crit+eva/keystone_darkness  typed-hit/6  dps PoB 9.7817 engine 9.7878  coverage 0.750
+                ok  pob/bow_shot_aspd_crit+eva/keystone_giants_blood  typed-hit/6  dps PoB 9.7817 engine 9.7878  coverage 1.000
+                ok  pob/bow_shot_aspd_crit+eva/keystone_eldritch_battery  typed-hit/6  dps PoB 9.7817 engine 9.7878  coverage 1.000
+                ok  pob/bow_shot_aspd_crit+eva/resolute_technique+keystone_iron_reflexes  typed-hit/6+9  dps PoB 12.8279 engine 12.8358  coverage 1.000
+                ok  pob/bow_shot_aspd_crit+eva/keystone_chaos_inoculation+keystone_iron_reflexes  typed-hit/6  dps PoB 9.7817 engine 9.7878  coverage 0.800
+                ok  pob/bow_shot_aspd_crit+eva/keystone_blood_magic+keystone_darkness  typed-hit/6  dps PoB 9.7817 engine 9.7878  coverage 0.667
+                    note: ManaCost not compared: Blood Magic converts the cost to Life, which the engine does not model
+                ok  pob/bow_shot_aspd_crit+eva/keystone_eldritch_battery+keystone_chaos_inoculation  typed-hit/6  dps PoB 9.7817 engine 9.7878  coverage 0.800
+                ok  pob/bow_shot_aspd_crit+eva/keystone_eldritch_battery+keystone_blood_magic  typed-hit/6  dps PoB 9.7817 engine 9.7878  coverage 0.800
+                    note: ManaCost not compared: Blood Magic converts the cost to Life, which the engine does not model
+                ok  pob/fireball_fire_nodes/baseline  typed-hit/6  dps PoB 12.0375 engine 12.1623  coverage 1.000
+                ok  pob/fireball_fire_nodes/resolute_technique  typed-hit/6+9  dps PoB 11.2500 engine 11.3667  coverage 1.000
+                ok  pob/fireball_fire_nodes/keystone_iron_reflexes  typed-hit/6  dps PoB 12.0375 engine 12.1623  coverage 1.000
+                ok  pob/fireball_fire_nodes/keystone_avatar_of_fire  typed-hit/6+9  dps PoB 12.0375 engine 12.1623  coverage 1.000
+                ok  pob/fireball_fire_nodes/keystone_chaos_inoculation  typed-hit/6  dps PoB 12.0375 engine 12.1623  coverage 0.750
+                ok  pob/fireball_fire_nodes/keystone_fire_spells_become_chaos_spells  typed-hit/6+9  dps PoB 9.8083 engine 9.8083  coverage 0.750
+                ok  pob/fireball_fire_nodes/keystone_blood_magic  typed-hit/6  dps PoB 12.0375 engine 12.1623  coverage 0.750
+                    note: ManaCost not compared: Blood Magic converts the cost to Life, which the engine does not model
+                ok  pob/fireball_fire_nodes/keystone_darkness  typed-hit/6  dps PoB 12.0375 engine 12.1623  coverage 0.750
+                ok  pob/fireball_fire_nodes/keystone_giants_blood  typed-hit/6  dps PoB 12.0375 engine 12.1623  coverage 1.000
+                ok  pob/fireball_fire_nodes/keystone_eldritch_battery  typed-hit/6+9  dps PoB 12.0375 engine 12.1623  coverage 1.000
+                ok  pob/fireball_fire_nodes/resolute_technique+keystone_iron_reflexes  typed-hit/6+9  dps PoB 11.2500 engine 11.3667  coverage 1.000
+                ok  pob/fireball_fire_nodes/keystone_chaos_inoculation+keystone_iron_reflexes  typed-hit/6  dps PoB 12.0375 engine 12.1623  coverage 0.800
+                ok  pob/fireball_fire_nodes/keystone_blood_magic+keystone_darkness  typed-hit/6  dps PoB 12.0375 engine 12.1623  coverage 0.667
+                    note: ManaCost not compared: Blood Magic converts the cost to Life, which the engine does not model
+                ok  pob/fireball_fire_nodes/keystone_eldritch_battery+keystone_chaos_inoculation  typed-hit/6+9  dps PoB 12.0375 engine 12.1623  coverage 0.800
+                ok  pob/fireball_fire_nodes/keystone_eldritch_battery+keystone_blood_magic  typed-hit/6+9  dps PoB 12.0375 engine 12.1623  coverage 0.800
+                    note: ManaCost not compared: Blood Magic converts the cost to Life, which the engine does not model
+                ok  pob/firebolt_crit_nodes/baseline  typed-hit/6  dps PoB 13.9201 engine 13.6607  coverage 1.000
+                ok  pob/firebolt_crit_nodes/resolute_technique  typed-hit/6+9  dps PoB 12.2222 engine 11.9944  coverage 1.000
+                ok  pob/firebolt_crit_nodes/keystone_iron_reflexes  typed-hit/6  dps PoB 13.9201 engine 13.6607  coverage 1.000
+                ok  pob/firebolt_crit_nodes/keystone_avatar_of_fire  typed-hit/6+9  dps PoB 13.9201 engine 13.6607  coverage 1.000
+                ok  pob/firebolt_crit_nodes/keystone_chaos_inoculation  typed-hit/6  dps PoB 13.9201 engine 13.6607  coverage 0.833
+                ok  pob/firebolt_crit_nodes/keystone_fire_spells_become_chaos_spells  typed-hit/6+9  dps PoB 13.9201 engine 13.6607  coverage 0.833
+                ok  pob/firebolt_crit_nodes/keystone_blood_magic  typed-hit/6  dps PoB 13.9201 engine 13.6607  coverage 0.833
+                    note: ManaCost not compared: Blood Magic converts the cost to Life, which the engine does not model
+                ok  pob/firebolt_crit_nodes/keystone_darkness  typed-hit/6  dps PoB 13.9201 engine 13.6607  coverage 0.833
+                ok  pob/firebolt_crit_nodes/keystone_giants_blood  typed-hit/6  dps PoB 13.9201 engine 13.6607  coverage 1.000
+                ok  pob/firebolt_crit_nodes/keystone_eldritch_battery  typed-hit/6  dps PoB 13.9201 engine 13.6607  coverage 1.000
+                ok  pob/firebolt_crit_nodes/resolute_technique+keystone_iron_reflexes  typed-hit/6+9  dps PoB 12.2222 engine 11.9944  coverage 1.000
+                ok  pob/firebolt_crit_nodes/keystone_chaos_inoculation+keystone_iron_reflexes  typed-hit/6  dps PoB 13.9201 engine 13.6607  coverage 0.857
+                ok  pob/firebolt_crit_nodes/keystone_blood_magic+keystone_darkness  typed-hit/6  dps PoB 13.9201 engine 13.6607  coverage 0.750
+                    note: ManaCost not compared: Blood Magic converts the cost to Life, which the engine does not model
+                ok  pob/firebolt_crit_nodes/keystone_eldritch_battery+keystone_chaos_inoculation  typed-hit/6  dps PoB 13.9201 engine 13.6607  coverage 0.857
+                ok  pob/firebolt_crit_nodes/keystone_eldritch_battery+keystone_blood_magic  typed-hit/6  dps PoB 13.9201 engine 13.6607  coverage 0.857
+                    note: ManaCost not compared: Blood Magic converts the cost to Life, which the engine does not model
+                ok  pob/spark_lightning_nodes/baseline  typed-hit/6  dps PoB 10.9000 engine 11.3049  coverage 1.000
+                ok  pob/spark_lightning_nodes/resolute_technique  typed-hit/6+9  dps PoB 10.0000 engine 10.3714  coverage 1.000
+                ok  pob/spark_lightning_nodes/keystone_iron_reflexes  typed-hit/6  dps PoB 10.9000 engine 11.3049  coverage 1.000
+                ok  pob/spark_lightning_nodes/keystone_avatar_of_fire  typed-hit/6+9  dps PoB 7.0071 engine 7.0655  coverage 1.000
+                ok  pob/spark_lightning_nodes/keystone_chaos_inoculation  typed-hit/6  dps PoB 10.9000 engine 11.3049  coverage 0.800
+                ok  pob/spark_lightning_nodes/keystone_fire_spells_become_chaos_spells  typed-hit/6  dps PoB 10.9000 engine 11.3049  coverage 0.600
+                ok  pob/spark_lightning_nodes/keystone_blood_magic  typed-hit/6  dps PoB 10.9000 engine 11.3049  coverage 0.800
+                    note: ManaCost not compared: Blood Magic converts the cost to Life, which the engine does not model
+                ok  pob/spark_lightning_nodes/keystone_darkness  typed-hit/6  dps PoB 10.9000 engine 11.3049  coverage 0.800
+                ok  pob/spark_lightning_nodes/keystone_giants_blood  typed-hit/6  dps PoB 10.9000 engine 11.3049  coverage 1.000
+                ok  pob/spark_lightning_nodes/keystone_eldritch_battery  typed-hit/6+9  dps PoB 10.9000 engine 11.3049  coverage 1.000
+                ok  pob/spark_lightning_nodes/resolute_technique+keystone_iron_reflexes  typed-hit/6+9  dps PoB 10.0000 engine 10.3714  coverage 1.000
+                ok  pob/spark_lightning_nodes/keystone_chaos_inoculation+keystone_iron_reflexes  typed-hit/6  dps PoB 10.9000 engine 11.3049  coverage 0.833
+                ok  pob/spark_lightning_nodes/keystone_blood_magic+keystone_darkness  typed-hit/6  dps PoB 10.9000 engine 11.3049  coverage 0.714
+                    note: ManaCost not compared: Blood Magic converts the cost to Life, which the engine does not model
+                ok  pob/spark_lightning_nodes/keystone_eldritch_battery+keystone_chaos_inoculation  typed-hit/6+9  dps PoB 10.9000 engine 11.3049  coverage 0.833
+                ok  pob/spark_lightning_nodes/keystone_eldritch_battery+keystone_blood_magic  typed-hit/6+9  dps PoB 10.9000 engine 11.3049  coverage 0.833
+                    note: ManaCost not compared: Blood Magic converts the cost to Life, which the engine does not model
+                ok  pob/mace_strike_phys_pct+body/baseline  typed-hit/6  dps PoB 43.3912 engine 43.3467  coverage 1.000
+                ok  pob/mace_strike_phys_pct+body/resolute_technique  typed-hit/6+9  dps PoB 41.3250 engine 41.2826  coverage 1.000
+                ok  pob/mace_strike_phys_pct+body/keystone_iron_reflexes  typed-hit/6  dps PoB 43.3912 engine 43.3467  coverage 1.000
+                ok  pob/mace_strike_phys_pct+body/keystone_avatar_of_fire  typed-hit/6+9  dps PoB 32.7338 engine 32.5101  coverage 1.000
+                ok  pob/mace_strike_phys_pct+body/keystone_chaos_inoculation  typed-hit/6  dps PoB 43.3912 engine 43.3467  coverage 0.500
+                ok  pob/mace_strike_phys_pct+body/keystone_fire_spells_become_chaos_spells  typed-hit/6  dps PoB 43.3912 engine 43.3467  coverage 0.000
+                ok  pob/mace_strike_phys_pct+body/keystone_blood_magic  typed-hit/6  dps PoB 43.3912 engine 43.3467  coverage 0.500
+                    note: ManaCost not compared: Blood Magic converts the cost to Life, which the engine does not model
+                ok  pob/mace_strike_phys_pct+body/keystone_darkness  typed-hit/6  dps PoB 43.3912 engine 43.3467  coverage 0.500
+                ok  pob/mace_strike_phys_pct+body/keystone_giants_blood  typed-hit/6  dps PoB 43.3912 engine 43.3467  coverage 1.000
+                ok  pob/mace_strike_phys_pct+body/keystone_eldritch_battery  typed-hit/6  dps PoB 43.3912 engine 43.3467  coverage 1.000
+                ok  pob/mace_strike_phys_pct+body/resolute_technique+keystone_iron_reflexes  typed-hit/6+9  dps PoB 41.3250 engine 41.2826  coverage 1.000
+                ok  pob/mace_strike_phys_pct+body/keystone_chaos_inoculation+keystone_iron_reflexes  typed-hit/6  dps PoB 43.3912 engine 43.3467  coverage 0.667
+                ok  pob/mace_strike_phys_pct+body/keystone_blood_magic+keystone_darkness  typed-hit/6  dps PoB 43.3912 engine 43.3467  coverage 0.500
+                    note: ManaCost not compared: Blood Magic converts the cost to Life, which the engine does not model
+                ok  pob/mace_strike_phys_pct+body/keystone_eldritch_battery+keystone_chaos_inoculation  typed-hit/6  dps PoB 43.3912 engine 43.3467  coverage 0.667
+                ok  pob/mace_strike_phys_pct+body/keystone_eldritch_battery+keystone_blood_magic  typed-hit/6  dps PoB 43.3912 engine 43.3467  coverage 0.667
+                    note: ManaCost not compared: Blood Magic converts the cost to Life, which the engine does not model
+                ok  pob/fireball_fire_nodes+body/baseline  typed-hit/6  dps PoB 12.0375 engine 12.1623  coverage 1.000
+                ok  pob/fireball_fire_nodes+body/resolute_technique  typed-hit/6+9  dps PoB 11.2500 engine 11.3667  coverage 1.000
+                ok  pob/fireball_fire_nodes+body/keystone_iron_reflexes  typed-hit/6  dps PoB 12.0375 engine 12.1623  coverage 1.000
+                ok  pob/fireball_fire_nodes+body/keystone_avatar_of_fire  typed-hit/6+9  dps PoB 12.0375 engine 12.1623  coverage 1.000
+                ok  pob/fireball_fire_nodes+body/keystone_chaos_inoculation  typed-hit/6  dps PoB 12.0375 engine 12.1623  coverage 0.750
+                ok  pob/fireball_fire_nodes+body/keystone_fire_spells_become_chaos_spells  typed-hit/6+9  dps PoB 9.8083 engine 9.8083  coverage 0.750
+                ok  pob/fireball_fire_nodes+body/keystone_blood_magic  typed-hit/6  dps PoB 12.0375 engine 12.1623  coverage 0.750
+                    note: ManaCost not compared: Blood Magic converts the cost to Life, which the engine does not model
+                ok  pob/fireball_fire_nodes+body/keystone_darkness  typed-hit/6  dps PoB 12.0375 engine 12.1623  coverage 0.750
+                ok  pob/fireball_fire_nodes+body/keystone_giants_blood  typed-hit/6  dps PoB 12.0375 engine 12.1623  coverage 1.000
+                ok  pob/fireball_fire_nodes+body/keystone_eldritch_battery  typed-hit/6+9  dps PoB 12.0375 engine 12.1623  coverage 1.000
+                ok  pob/fireball_fire_nodes+body/resolute_technique+keystone_iron_reflexes  typed-hit/6+9  dps PoB 11.2500 engine 11.3667  coverage 1.000
+                ok  pob/fireball_fire_nodes+body/keystone_chaos_inoculation+keystone_iron_reflexes  typed-hit/6  dps PoB 12.0375 engine 12.1623  coverage 0.800
+                ok  pob/fireball_fire_nodes+body/keystone_blood_magic+keystone_darkness  typed-hit/6  dps PoB 12.0375 engine 12.1623  coverage 0.667
+                    note: ManaCost not compared: Blood Magic converts the cost to Life, which the engine does not model
+                ok  pob/fireball_fire_nodes+body/keystone_eldritch_battery+keystone_chaos_inoculation  typed-hit/6+9  dps PoB 12.0375 engine 12.1623  coverage 0.800
+                ok  pob/fireball_fire_nodes+body/keystone_eldritch_battery+keystone_blood_magic  typed-hit/6+9  dps PoB 12.0375 engine 12.1623  coverage 0.800
+                    note: ManaCost not compared: Blood Magic converts the cost to Life, which the engine does not model
+                ok  lexicon/mixed_02/baseline  typed-hit/6  dps PoB 4.6826 engine 4.7250  coverage 0.000
+                ok  lexicon/mixed_02/resolute_technique  typed-hit/6+9  dps PoB 4.5151 engine 4.5564  coverage 0.091
+                ok  lexicon/mixed_02/keystone_iron_reflexes  typed-hit/6  dps PoB 4.6826 engine 4.7250  coverage 0.091
+                ok  lexicon/mixed_02/keystone_avatar_of_fire  typed-hit/6+9  dps PoB 13.5817 engine 13.3582  coverage 0.091
+                ok  lexicon/mixed_02/keystone_chaos_inoculation  typed-hit/6  dps PoB 4.6826 engine 4.7250  coverage 0.083
+                ok  lexicon/mixed_02/keystone_fire_spells_become_chaos_spells  typed-hit/6  dps PoB 4.6826 engine 4.7250  coverage 0.000
+                ok  lexicon/mixed_02/keystone_blood_magic  typed-hit/6  dps PoB 4.6826 engine 4.7250  coverage 0.083
+                    note: ManaCost not compared: Blood Magic converts the cost to Life, which the engine does not model
+                ok  lexicon/mixed_02/keystone_darkness  typed-hit/6  dps PoB 4.6826 engine 4.7250  coverage 0.083
+                ok  lexicon/mixed_02/keystone_giants_blood  typed-hit/6  dps PoB 4.6826 engine 4.7250  coverage 0.091
+                ok  lexicon/mixed_02/keystone_eldritch_battery  typed-hit/6  dps PoB 4.6826 engine 4.7250  coverage 0.091
+                ok  lexicon/mixed_02/resolute_technique+keystone_iron_reflexes  typed-hit/6+9  dps PoB 4.5151 engine 4.5564  coverage 0.167
+                ok  lexicon/mixed_02/keystone_chaos_inoculation+keystone_iron_reflexes  typed-hit/6  dps PoB 4.6826 engine 4.7250  coverage 0.154
+                ok  lexicon/mixed_02/keystone_blood_magic+keystone_darkness  typed-hit/6  dps PoB 4.6826 engine 4.7250  coverage 0.143
+                    note: ManaCost not compared: Blood Magic converts the cost to Life, which the engine does not model
+                ok  lexicon/mixed_02/keystone_eldritch_battery+keystone_chaos_inoculation  typed-hit/6  dps PoB 4.6826 engine 4.7250  coverage 0.154
+                ok  lexicon/mixed_02/keystone_eldritch_battery+keystone_blood_magic  typed-hit/6  dps PoB 4.6826 engine 4.7250  coverage 0.154
+                    note: ManaCost not compared: Blood Magic converts the cost to Life, which the engine does not model
+                ok  lexicon/mixed_09/baseline  typed-hit/6+9  dps PoB 20.7751 engine 20.7403  coverage 0.167
+                ok  lexicon/mixed_10/baseline  typed-hit/6  dps PoB 5.9081 engine 5.8514  coverage 0.375
+                ok  lexicon/mixed_11/baseline  typed-hit/6  dps PoB 9.8083 engine 9.8083  coverage 0.333
+                ok  lexicon/def_es_evasion_armour/baseline  typed-hit/6  dps PoB 10.2000 engine 10.2000  coverage 0.923
+                ok  lexicon/def_es_evasion_armour/resolute_technique  typed-hit/6+9  dps PoB 9.4444 engine 9.4444  coverage 0.929
+                ok  lexicon/def_es_evasion_armour/keystone_iron_reflexes  typed-hit/6  dps PoB 10.2000 engine 10.2000  coverage 0.929
+                ok  lexicon/def_es_evasion_armour/keystone_avatar_of_fire  typed-hit/6+9  dps PoB 10.2000 engine 10.2000  coverage 0.929
+                ok  lexicon/def_es_evasion_armour/keystone_chaos_inoculation  typed-hit/6  dps PoB 10.2000 engine 10.2000  coverage 0.867
+                ok  lexicon/def_es_evasion_armour/keystone_fire_spells_become_chaos_spells  typed-hit/6+9  dps PoB 10.2000 engine 10.2000  coverage 0.867
+                ok  lexicon/def_es_evasion_armour/keystone_blood_magic  typed-hit/6  dps PoB 10.2000 engine 10.2000  coverage 0.867
+                    note: ManaCost not compared: Blood Magic converts the cost to Life, which the engine does not model
+                ok  lexicon/def_es_evasion_armour/keystone_darkness  typed-hit/6  dps PoB 10.2000 engine 10.2000  coverage 0.867
+                ok  lexicon/def_es_evasion_armour/keystone_giants_blood  typed-hit/6  dps PoB 10.2000 engine 10.2000  coverage 0.929
+                ok  lexicon/def_es_evasion_armour/keystone_eldritch_battery  typed-hit/6  dps PoB 10.2000 engine 10.2000  coverage 0.929
+                ok  lexicon/def_es_evasion_armour/resolute_technique+keystone_iron_reflexes  typed-hit/6+9  dps PoB 9.4444 engine 9.4444  coverage 0.933
+                ok  lexicon/def_es_evasion_armour/keystone_chaos_inoculation+keystone_iron_reflexes  typed-hit/6  dps PoB 10.2000 engine 10.2000  coverage 0.875
+                ok  lexicon/def_es_evasion_armour/keystone_blood_magic+keystone_darkness  typed-hit/6  dps PoB 10.2000 engine 10.2000  coverage 0.824
+                    note: ManaCost not compared: Blood Magic converts the cost to Life, which the engine does not model
+                ok  lexicon/def_es_evasion_armour/keystone_eldritch_battery+keystone_chaos_inoculation  typed-hit/6  dps PoB 10.2000 engine 10.2000  coverage 0.875
+                ok  lexicon/def_es_evasion_armour/keystone_eldritch_battery+keystone_blood_magic  typed-hit/6  dps PoB 10.2000 engine 10.2000  coverage 0.875
+                    note: ManaCost not compared: Blood Magic converts the cost to Life, which the engine does not model
+                ok  lexicon/def_es_evasion_armour+body/baseline  typed-hit/6  dps PoB 10.2000 engine 10.2000  coverage 0.923
+                ok  lexicon/def_es_evasion_armour+body/resolute_technique  typed-hit/6+9  dps PoB 9.4444 engine 9.4444  coverage 0.929
+                ok  lexicon/def_es_evasion_armour+body/keystone_iron_reflexes  typed-hit/6  dps PoB 10.2000 engine 10.2000  coverage 0.929
+                ok  lexicon/def_es_evasion_armour+body/keystone_avatar_of_fire  typed-hit/6+9  dps PoB 10.2000 engine 10.2000  coverage 0.929
+                ok  lexicon/def_es_evasion_armour+body/keystone_chaos_inoculation  typed-hit/6  dps PoB 10.2000 engine 10.2000  coverage 0.867
+                ok  lexicon/def_es_evasion_armour+body/keystone_fire_spells_become_chaos_spells  typed-hit/6+9  dps PoB 10.2000 engine 10.2000  coverage 0.867
+                ok  lexicon/def_es_evasion_armour+body/keystone_blood_magic  typed-hit/6  dps PoB 10.2000 engine 10.2000  coverage 0.867
+                    note: ManaCost not compared: Blood Magic converts the cost to Life, which the engine does not model
+                ok  lexicon/def_es_evasion_armour+body/keystone_darkness  typed-hit/6  dps PoB 10.2000 engine 10.2000  coverage 0.867
+                ok  lexicon/def_es_evasion_armour+body/keystone_giants_blood  typed-hit/6  dps PoB 10.2000 engine 10.2000  coverage 0.929
+                ok  lexicon/def_es_evasion_armour+body/keystone_eldritch_battery  typed-hit/6  dps PoB 10.2000 engine 10.2000  coverage 0.929
+                ok  lexicon/def_es_evasion_armour+body/resolute_technique+keystone_iron_reflexes  typed-hit/6+9  dps PoB 9.4444 engine 9.4444  coverage 0.933
+                ok  lexicon/def_es_evasion_armour+body/keystone_chaos_inoculation+keystone_iron_reflexes  typed-hit/6  dps PoB 10.2000 engine 10.2000  coverage 0.875
+                ok  lexicon/def_es_evasion_armour+body/keystone_blood_magic+keystone_darkness  typed-hit/6  dps PoB 10.2000 engine 10.2000  coverage 0.824
+                    note: ManaCost not compared: Blood Magic converts the cost to Life, which the engine does not model
+                ok  lexicon/def_es_evasion_armour+body/keystone_eldritch_battery+keystone_chaos_inoculation  typed-hit/6  dps PoB 10.2000 engine 10.2000  coverage 0.875
+                ok  lexicon/def_es_evasion_armour+body/keystone_eldritch_battery+keystone_blood_magic  typed-hit/6  dps PoB 10.2000 engine 10.2000  coverage 0.875
+                    note: ManaCost not compared: Blood Magic converts the cost to Life, which the engine does not model
+                ok  legality/Aberrant Sledge+Akoyan Club/baseline  legality/off-hand
+                ok  legality/Aberrant Sledge+Akoyan Club/keystone_giants_blood  legality/off-hand
+                ok  legality/Akoyan Club+Aberrant Sledge/baseline  legality/off-hand
+                ok  legality/Akoyan Club+Aberrant Sledge/keystone_giants_blood  legality/off-hand
+                ok  legality/Akoyan Club+Aegis Buckler/baseline  legality/off-hand
+                ok  legality/Akoyan Club+Aegis Buckler/keystone_giants_blood  legality/off-hand
+                ok  legality/Aberrant Sledge+Aegis Buckler/baseline  legality/off-hand
+                ok  legality/Aberrant Sledge+Aegis Buckler/keystone_giants_blood  legality/off-hand
+                ok  legality/Long Quarterstaff+Aegis Buckler/baseline  legality/off-hand
+                ok  legality/Long Quarterstaff+Aegis Buckler/keystone_giants_blood  legality/off-hand
+{'ok': 193}

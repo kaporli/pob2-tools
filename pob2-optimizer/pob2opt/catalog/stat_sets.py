@@ -43,7 +43,7 @@ def project_parts(tables, levels):
     per_level = _level_rows(_table(tables, "GrantedEffectStatSetsPerLevel"), len(sets), len(stats), len(effects))
     ids = [_s(_get(s, "Id", f"Stats[{i}]"), f"Stats[{i}].Id") for i, s in enumerate(stats)]
     base_rows = {i: (refs, vals) for i, _, refs, vals, _ in per_level.values()}
-    # PoB pairs set rows with primary rows by position, so the level lists must agree.
+    # Set rows pair with primary rows by position, so the level lists must agree.
     gem_levels = {}
     for set_row, level in per_level:
         gem_levels.setdefault(set_row, []).append(level)
@@ -81,7 +81,7 @@ def project_parts(tables, levels):
                 base_refs, base_vals = base_rows[lv["stat_level_row"]]
                 try:
                     own = _spell(refs, vals, stats, f"{lv['effect_id']} part {part}")
-                    # PoB concatenates base values first. A damage stat on both sides is refused.
+                    # Base values are concatenated first. A damage stat on both sides is refused.
                     merged = _spell(base_refs + refs, base_vals + vals, stats, f"{lv['effect_id']} part {part}")
                 except ValueError:
                     entry["status"] = "invalid damage stats"

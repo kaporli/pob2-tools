@@ -1,0 +1,95 @@
+                ok  pob/mace_strike_phys_pct/baseline
+                ok  pob/mace_strike_phys_pct/keystone_mana_shield
+                ok  pob/mace_strike_phys_pct/keystone_eldritch_battery
+                ok  pob/mace_strike_phys_pct/keystone_mana_shield+keystone_eldritch_battery
+                ok  pob/mace_strike_phys_pct/keystone_mana_shield+keystone_chaos_inoculation
+                ok  pob/mace_strike_phys_pct/keystone_mana_shield+keystone_blood_magic
+                    note: ManaCost not compared: Blood Magic converts the cost to Life, which the engine does not model
+                ok  pob/mace_strike_phys_pct/node_regen
+                ok  pob/mace_strike_phys_pct/node_regen+keystone_mana_shield
+                ok  pob/mace_strike_phys_pct/node_regen_efficiency
+                ok  pob/mace_strike_phys_pct/node_regen_efficiency+keystone_mana_shield
+                ok  pob/mace_strike_phys_pct/node_raw_mana
+                ok  pob/mace_strike_phys_pct/node_raw_mana+keystone_mana_shield
+                ok  pob/mace_strike_phys_pct/node_recovery
+                ok  pob/mace_strike_phys_pct/node_recovery+keystone_mana_shield
+                ok  pob/mace_strike_phys_pct+body/baseline
+                ok  pob/mace_strike_phys_pct+body/keystone_mana_shield
+                ok  pob/mace_strike_phys_pct+body/keystone_eldritch_battery
+                ok  pob/mace_strike_phys_pct+body/keystone_mana_shield+keystone_eldritch_battery
+                ok  pob/mace_strike_phys_pct+body/keystone_mana_shield+keystone_chaos_inoculation
+                ok  pob/mace_strike_phys_pct+body/keystone_mana_shield+keystone_blood_magic
+                    note: ManaCost not compared: Blood Magic converts the cost to Life, which the engine does not model
+                ok  pob/bow_shot_aspd_crit/baseline
+                ok  pob/bow_shot_aspd_crit/keystone_mana_shield
+                ok  pob/bow_shot_aspd_crit/keystone_eldritch_battery
+                ok  pob/bow_shot_aspd_crit/keystone_mana_shield+keystone_eldritch_battery
+                ok  pob/bow_shot_aspd_crit/keystone_mana_shield+keystone_chaos_inoculation
+                ok  pob/bow_shot_aspd_crit/keystone_mana_shield+keystone_blood_magic
+                    note: ManaCost not compared: Blood Magic converts the cost to Life, which the engine does not model
+                ok  pob/fireball_fire_nodes/baseline
+                ok  pob/fireball_fire_nodes/keystone_mana_shield
+                ok  pob/fireball_fire_nodes/keystone_eldritch_battery
+                ok  pob/fireball_fire_nodes/keystone_mana_shield+keystone_eldritch_battery
+                ok  pob/fireball_fire_nodes/keystone_mana_shield+keystone_chaos_inoculation
+                ok  pob/fireball_fire_nodes/keystone_mana_shield+keystone_blood_magic
+                    note: ManaCost not compared: Blood Magic converts the cost to Life, which the engine does not model
+                ok  pob/fireball_fire_nodes/node_regen
+                ok  pob/fireball_fire_nodes/node_regen+keystone_mana_shield
+                ok  pob/fireball_fire_nodes/node_regen_efficiency
+                ok  pob/fireball_fire_nodes/node_regen_efficiency+keystone_mana_shield
+                ok  pob/fireball_fire_nodes/node_raw_mana
+                ok  pob/fireball_fire_nodes/node_raw_mana+keystone_mana_shield
+                ok  pob/fireball_fire_nodes/node_recovery
+                ok  pob/fireball_fire_nodes/node_recovery+keystone_mana_shield
+                ok  pob/fireball_fire_nodes+body/baseline
+                ok  pob/fireball_fire_nodes+body/keystone_mana_shield
+                ok  pob/fireball_fire_nodes+body/keystone_eldritch_battery
+                ok  pob/fireball_fire_nodes+body/keystone_mana_shield+keystone_eldritch_battery
+                ok  pob/fireball_fire_nodes+body/keystone_mana_shield+keystone_chaos_inoculation
+                ok  pob/fireball_fire_nodes+body/keystone_mana_shield+keystone_blood_magic
+                    note: ManaCost not compared: Blood Magic converts the cost to Life, which the engine does not model
+                ok  pob/spark_lightning_nodes/baseline
+                ok  pob/spark_lightning_nodes/keystone_mana_shield
+                ok  pob/spark_lightning_nodes/keystone_eldritch_battery
+                ok  pob/spark_lightning_nodes/keystone_mana_shield+keystone_eldritch_battery
+                ok  pob/spark_lightning_nodes/keystone_mana_shield+keystone_chaos_inoculation
+                ok  pob/spark_lightning_nodes/keystone_mana_shield+keystone_blood_magic
+                    note: ManaCost not compared: Blood Magic converts the cost to Life, which the engine does not model
+                ok  pob/spark_lightning_nodes/node_regen
+                ok  pob/spark_lightning_nodes/node_regen+keystone_mana_shield
+                ok  pob/spark_lightning_nodes/node_regen_efficiency
+                ok  pob/spark_lightning_nodes/node_regen_efficiency+keystone_mana_shield
+                ok  pob/spark_lightning_nodes/node_raw_mana
+                ok  pob/spark_lightning_nodes/node_raw_mana+keystone_mana_shield
+                ok  pob/spark_lightning_nodes/node_recovery
+                ok  pob/spark_lightning_nodes/node_recovery+keystone_mana_shield
+                ok  pob/firebolt_crit_nodes/baseline
+                ok  pob/firebolt_crit_nodes/keystone_mana_shield
+                ok  pob/firebolt_crit_nodes/keystone_eldritch_battery
+                ok  pob/firebolt_crit_nodes/keystone_mana_shield+keystone_eldritch_battery
+                ok  pob/firebolt_crit_nodes/keystone_mana_shield+keystone_chaos_inoculation
+                ok  pob/firebolt_crit_nodes/keystone_mana_shield+keystone_blood_magic
+                    note: ManaCost not compared: Blood Magic converts the cost to Life, which the engine does not model
+                ok  lexicon/def_es_evasion_armour/baseline
+                ok  lexicon/def_es_evasion_armour/keystone_mana_shield
+                ok  lexicon/def_es_evasion_armour/keystone_eldritch_battery
+                ok  lexicon/def_es_evasion_armour/keystone_mana_shield+keystone_eldritch_battery
+                ok  lexicon/def_es_evasion_armour/keystone_mana_shield+keystone_chaos_inoculation
+                ok  lexicon/def_es_evasion_armour/keystone_mana_shield+keystone_blood_magic
+                    note: ManaCost not compared: Blood Magic converts the cost to Life, which the engine does not model
+                ok  lexicon/def_es_evasion_armour+body/baseline
+                ok  lexicon/def_es_evasion_armour+body/keystone_mana_shield
+                ok  lexicon/def_es_evasion_armour+body/keystone_eldritch_battery
+                ok  lexicon/def_es_evasion_armour+body/keystone_mana_shield+keystone_eldritch_battery
+                ok  lexicon/def_es_evasion_armour+body/keystone_mana_shield+keystone_chaos_inoculation
+                ok  lexicon/def_es_evasion_armour+body/keystone_mana_shield+keystone_blood_magic
+                    note: ManaCost not compared: Blood Magic converts the cost to Life, which the engine does not model
+                ok  lexicon/mixed_02/baseline
+                ok  lexicon/mixed_02/keystone_mana_shield
+                ok  lexicon/mixed_02/keystone_eldritch_battery
+                ok  lexicon/mixed_02/keystone_mana_shield+keystone_eldritch_battery
+                ok  lexicon/mixed_02/keystone_mana_shield+keystone_chaos_inoculation
+                ok  lexicon/mixed_02/keystone_mana_shield+keystone_blood_magic
+                    note: ManaCost not compared: Blood Magic converts the cost to Life, which the engine does not model
+{'ok': 84}

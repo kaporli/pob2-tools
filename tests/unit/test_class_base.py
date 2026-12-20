@@ -12,7 +12,7 @@ from pob2opt.combat.encounter import Actor, Target
 from pob2opt.combat.mitigation import Enemy
 from pob2opt.domain.identity import content_hash
 from damage_fixtures import LIMIT
-from hit4_fixtures import conversions, conversions2, damage, gear_snapshot, passive_snapshot
+from hit4_fixtures import conversions2, damage, gear_snapshot, passive_snapshot
 
 # name, integer id, Str, Dex, Int. Bases 16 and 30 are the constant terms of PoB's 12 * level + 16 and 4 * level + 30.
 CLASSES = (("Witch", 1, 7, 7, 15), ("Ranger", 2, 7, 15, 7), ("Duelist", 3, 11, 11, 7), ("Warrior", 6, 15, 7, 7))
@@ -155,7 +155,7 @@ def engine(v5=True, classes=True, nodes=NODES):
     pas, gear = passive_snapshot(*nodes), gear_snapshot()
     shared = dict(passives=(pas, content_hash(pas)), gear=(gear, content_hash(gear)))
     if not v5:
-        return DamageReplay(*args, **shared, conversions=conversions())
+        return DamageReplay(*args)  # typed-hit/3: no passives, no class base
     return DamageReplay(*args, **shared, conversions=conversions2(),
                         **({"class_base": snapshot()} if classes else {}))
 
@@ -168,7 +168,7 @@ def hit(eng, **kw):
 def test_hit_chance_uses_the_class_and_level_accuracy():
     enemy = Enemy(evasion=1000)
     out = hit(engine(), character=("Ranger", 50), enemy=enemy)
-    assert out.status == "modeled" and out.rule == "typed-hit/5"
+    assert out.status == "modeled" and out.rule == "typed-hit/6"
     assert out.hits[0].breakdown.hit_pct == hit_chance(384, 1000)
     assert out.hits[0].breakdown.hit_pct == hit(engine(), accuracy=384, enemy=enemy).hits[0].breakdown.hit_pct
 
@@ -178,7 +178,7 @@ def test_attribute_and_accuracy_rows_join_the_class_accuracy():
     b = hit(engine(), character=("Ranger", 50), nodes=(21, 22, 11, 12), enemy=enemy).hits[0].breakdown
     dex = 30  # (15 + 10) * 1.2
     assert b.hit_pct == hit_chance((6 * 49 + 6 * dex + 80) * 110 // 100, 1000)
-    # typed-hit/5 still lists the attribute rows as unapplied
+    # the attribute rows stay unapplied here
     assert {u[1] for u in b.unapplied} == {"Dex"}
     assert {a[1] for a in b.applied} == {"Accuracy"}
 

@@ -92,7 +92,7 @@ def test_bucket_flags_accuracy_once_and_never_crit():
     e = K.read(index(), [row("resolute_technique"), row("resolute_technique", "item:Ring:Y")])
     b = modifiers.bucket([], {"Hit", "Attack"}, True, keystones=e)
     assert b.acc_more == [100] and b.never_crit
-    assert b.accuracy(1000) == 2000 and b.accuracy_pob(1000) == 2000
+    assert b.accuracy(1000) == 2000 and b.accuracy_exact(1000) == 2000
     assert b.crit_chance(5) == 0
     assert len(b.applied) == 2
     spell = modifiers.bucket([], {"Hit", "Spell"}, False, keystones=e)

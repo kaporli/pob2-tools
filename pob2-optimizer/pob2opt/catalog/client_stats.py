@@ -7,7 +7,7 @@ Damage with Bows"); `stat_text.phrase` gives verb, subject and tails, and the vo
 tag, a skill keyword, a weapon class or a condition; a condition becomes a `requires` entry holding the game's words.
 A subject the vocabulary does not know still gives a template with an open name (`text:<subject>`): no consumer
 exists for it, so its rows are unapplied. FLAG stats give boolean rows named by the vocabulary or by the stat id.
-Nothing here reads PoB. Names, kinds and flags use the engine's row vocabulary (catalog.passives).
+Names, kinds and flags use the engine's row vocabulary (catalog.passives).
 """
 from __future__ import annotations
 

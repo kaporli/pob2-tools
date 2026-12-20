@@ -1,5 +1,10 @@
 # Character modifiers in the hit (#239)
 
+> Retired (#259, PR 2): `catalog.gear_mods/1` and the hand stat table it read are gone from the engine, so the `typed-hit/4` rule and its audit
+> (`python scripts/check_typed_v4.py`, records digest `664076ca...`, lexicon group `6b58dd84...`) no longer exist. `check_typed_v4.py` is now a
+> library of the scenario recomputation and the PoB comparison that `check_typed_v6.py` and the oracle checks import. The text below is the
+> record of the rule as it was.
+
 Rule `typed-hit/4` adds allocated passives, worn gear and supports to the connected typed
 hit. It applies when the damage snapshot is `catalog.typed_damage/3` and `DamageReplay` got
 `passives=(snapshot, digest)` (`catalog.passives/2`, #237, #259; a third element pins the stat set) or `gear=(snapshot, digest)`

@@ -235,8 +235,10 @@ def main(argv=None):
             ap.error("--passives-excerpt needs --client-stats (the stat text the lexicon reads)")
         pas = check_passives.excerpt_index(args.passives_excerpt, args.client_stats)
         # Without --gear-excerpt the item table is empty: only scenarios without items can run.
-        mods = gear.project_item_mods(check_gear.excerpt_tables(args.gear_excerpt) if args.gear_excerpt
-                                      else {"Stats": [], "Mods": []})
+        mods = (check_gear.excerpt_index(args.gear_excerpt, args.client_stats) if args.gear_excerpt
+                else gear.GearIndex())
+        if not args.gear_excerpt:
+            mods.derived = {}
         print("excerpts (no client build)")
     elif (args.install and args.tools and args.class_base_hash and args.passives_hash and args.gear_hash
             and args.armour_hash):

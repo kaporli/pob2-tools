@@ -30,14 +30,14 @@ class Breakdown:
     base_crit_pct: Fraction = Fraction(0)
     crit_pct: Fraction = Fraction(0)
     crit_multiplier: Fraction = Fraction(1)
-    # typed-hit/4 trace. applied: (source, name, kind, value); unapplied adds a reason; refused:
+    # Typed-hit trace (typed-hit/5 and later). applied: (source, name, kind, value); unapplied adds a reason; refused:
     # (source, stat, reason); partial: (source, refused stats); local: (name, value) weapon block.
     applied: tuple = ()
     unapplied: tuple = ()
     refused: tuple = ()
     partial: tuple = ()
     local: tuple = ()
-    conversion: tuple = ()  # typed-hit/5: (PoB mod name, value) of the skill's conversion and gain-as rows
+    conversion: tuple = ()  # typed-hit/5: (mod name, value) of the skill's conversion and gain-as rows
     # typed-hit/5 with a character: (("class", name), ("level", n), ("accuracy", base), ("incomplete", sources)).
     # incomplete lists sources with refused or partial attribute stats: the base accuracy lacks their rows.
     base: tuple = ()
@@ -58,7 +58,7 @@ class CritInput:
 def expected(before, enemy, crit, rules):
     """Expected per-type damage before and after mitigation (typed-hit/3).
 
-    PoB confirms a crit with a second accuracy check (crit chance x hit chance), mitigates the
+    A crit is confirmed with a second accuracy check (crit chance x hit chance), mitigates the
     crit and non-crit hits separately, then multiplies the average by hit chance.
     """
     h = Fraction(crit.hit_pct, 100)

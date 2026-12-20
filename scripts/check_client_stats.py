@@ -17,7 +17,8 @@ from pathlib import Path
 import check_gear
 import check_passives
 import pob_oracle
-from pob2opt.catalog import client_stats, gear, hit_supports, passives
+import pob_stat_table
+from pob2opt.catalog import client_stats, gear, hit_supports
 
 ALIASES = {"All", "StrDex", "StrInt", "DexInt", "WarcrySpeed", "TotemPlacementSpeed"}
 
@@ -56,14 +57,14 @@ def key(row):
 def reproduction(results):
     """Hand-written stats: {"same", "differs": [(stat, mine, theirs)], "refused": [(stat, why)], "off": [...]}."""
     out = {"same": [], "differs": [], "refused": [], "off": []}
-    for stat in sorted(passives.all_templates()):
+    for stat in sorted(pob_stat_table.all_templates()):
         r = results.get(stat)
         if r is None:
             out["off"].append(stat)
         elif not r["templates"]:
             out["refused"].append((stat, r["reason"]))
         else:
-            mine = passives.make_rows(stat, 7, "x")
+            mine = pob_stat_table.make_rows(stat, 7, "x")
             theirs = client_stats.rows(stat, 7, "x", r)
             if sorted(map(key, mine)) == sorted(map(key, theirs)):
                 out["same"].append(stat)
@@ -86,7 +87,7 @@ def gear_measure(data, item_stats):
     "local": n, "local refused": n}. A stat on items is one of the snapshot's item-domain stats."""
     out = {"table": 0, "on items": 0, "same": 0, "hit only": 0, "differs": [], "refused": [], "local": 0,
            "local refused": 0}
-    for stat in sorted(passives.all_templates()):
+    for stat in sorted(pob_stat_table.all_templates()):
         out["table"] += 1
         if stat not in item_stats:
             continue
@@ -95,7 +96,7 @@ def gear_measure(data, item_stats):
         if not r["templates"]:
             out["refused"].append((stat, r["reason"]))
             continue
-        mine, theirs = passives.make_rows(stat, 7, "x"), client_stats.rows(stat, 7, "x", r)
+        mine, theirs = pob_stat_table.make_rows(stat, 7, "x"), client_stats.rows(stat, 7, "x", r)
         if sorted(map(key, mine)) == sorted(map(key, theirs)):
             out["same"] += 1
         elif sorted(map(hit_free, mine)) == sorted(map(hit_free, theirs)):
@@ -236,7 +237,7 @@ def main(argv=None):
         if ids:
             show(name, coverage(derive_all(ids, data)))
     rep = reproduction(tree)
-    hand = len(passives.all_templates())
+    hand = len(pob_stat_table.all_templates())
     print(f"hand-written stats {hand} ({hand - len(rep['off'])} on the tree): reproduced exactly {len(rep['same'])}, "
           f"differ {len(rep['differs'])}, refused {len(rep['refused'])}")
     for stat, m, t in rep["differs"][:args.show]:

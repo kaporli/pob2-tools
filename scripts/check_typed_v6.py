@@ -1,10 +1,10 @@
 """Audit typed-hit/6: weapon-class rows and gear rows from the client stat lexicon, on top of typed-hit/5.
 
-Needs a catalog.gear_mods/2 snapshot (`python -m pob2opt.catalog.gear --install $game --tools $tools --schema
-catalog.gear_mods/2`) next to the catalog.skill_conversions/2 snapshot. The rule is selected by the gear snapshot.
+Needs a catalog.gear_mods/2 snapshot (`python -m pob2opt.catalog.gear --install $game --tools $tools`) next to the
+catalog.skill_conversions/2 snapshot. The rule is selected by the gear snapshot.
 Everything else is as in check_typed_v5.py, which this script reuses.
 
-1. Pinned records: the typed-hit/4 scenario set and the conversion rows run on a /6 engine whose passives and gear are
+1. Pinned records: the scenario set of the retired typed-hit/4 audit and the conversion rows run on a /6 engine whose passives and gear are
    pinned to the old stat list (check_typed_v4.PINNED), and equal the independent recomputation. The first line is the
    typed-hit/5 digest: /6 changes none of those results. Regression: every level and part outside the conversion
    snapshot equals typed-hit/3.
@@ -187,10 +187,10 @@ def check(args):
                            (action_profiles, args.profile_hash), (typed_v3, args.damage_hash)):
         inputs.extend((module.capture(args.install, args.tools), digest))
     pas = passives.capture(args.install, args.tools)
-    gears2 = gear.capture(args.install, args.tools, gear.SCHEMA2)
+    gears2 = gear.capture(args.install, args.tools)
     costs, _, _, _, profiles, _, data, _ = inputs
     check_hands(data)
-    snap = skill_conversions.capture(args.install, args.tools, skill_conversions.SCHEMA2)
+    snap = skill_conversions.capture(args.install, args.tools)
     mine = (snap, args.conversions_hash)
     pinned = dict(passives=(pas, args.passives_hash, v4.PINNED), gear=(gears2, args.gear_hash, v4.PINNED))
     full = dict(passives=(pas, args.passives_hash), gear=(gears2, args.gear_hash))

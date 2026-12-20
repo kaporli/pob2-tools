@@ -1,5 +1,4 @@
-"""The typed-hit/4 audit on a synthetic world: recomputation, regression and the PoB comparison."""
-import json
+"""The scenario audit library (check_typed_v4) on a synthetic world: recomputation, regression and the PoB comparison."""
 import sys
 from fractions import Fraction as F
 from pathlib import Path
@@ -8,7 +7,7 @@ import pytest
 
 from pob2opt.combat.damage_replay import DamageReplay
 from pob2opt.domain.identity import content_hash
-from hit4_fixtures import NODES, conversions, damage, gear_snapshot, passive_snapshot
+from hit4_fixtures import NODES, conversions2, damage, gear_snapshot, passive_snapshot
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
 import check_typed_v4 as audit  # noqa: E402
@@ -18,7 +17,7 @@ def world_and_engines(attack_crit=900):
     args = damage(True, crit=attack_crit)
     pas, gears = passive_snapshot(*NODES), gear_snapshot()
     e3 = DamageReplay(*args)
-    e4 = DamageReplay(*args, passives=(pas, content_hash(pas)), gear=(gears, content_hash(gears)), conversions=conversions())
+    e4 = DamageReplay(*args, passives=(pas, content_hash(pas)), gear=(gears, content_hash(gears)), conversions=conversions2())
     costs, _, _, _, profiles, _, data, _ = args
     return audit.make_world(costs, profiles, data, pas, gears), e3, e4
 
@@ -143,16 +142,6 @@ def test_unmatched_weapon_lists_the_pob_block_and_closest_candidates():
     assert "PhysicalMin" in note and "closest client" in note and "ranges" in note
 
 
-def test_conversion_refusal_is_counted_not_a_regression():
-    world, e3, _ = world_and_engines()
-    args = damage(True, crit=900)
-    pas, gears = passive_snapshot(*NODES), gear_snapshot()
-    e4 = DamageReplay(*args, passives=(pas, content_hash(pas)), gear=(gears, content_hash(gears)),
-                      conversions=conversions(("fire", 1, 1, "x_to_convert_to_y")))
-    stats, _ = audit.audit(e3, e4, world, [("fire", 1, 1, "bow1")], kinds=())
-    assert stats["conversion_refused"] == 1 and not stats["regression_modeled"]
-
-
 def test_pob_crit_multiplier_is_not_compared_when_the_hit_cannot_crit():
     world, _, e4 = world_and_engines(None)
     res = audit.compare_scenario(world, e4, pob_scenario(hit={"PreEffectiveCritChance": 0}), {})
@@ -187,7 +176,7 @@ def test_pinned_engine_reproduces_the_scenario_audit_and_the_lexicon_group_accou
     args = damage(True, crit=900)
     pas, gears = passive_snapshot(*NODES), gear_snapshot()
     pinned = DamageReplay(*args, passives=(pas, content_hash(pas), audit.PINNED), gear=(gears, content_hash(gears)),
-                          conversions=conversions())
+                          conversions=conversions2())
     world, e3, e4 = world_and_engines()
     assert audit.audit(e3, pinned, world, [], kinds=(True,))[1] == audit.audit(e3, e4, world, [], kinds=(True,))[1]
     index = passives.load(pas, content_hash(pas))

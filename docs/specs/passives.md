@@ -6,9 +6,9 @@ gear (#238) and the hit model (#239) can share. It reads `PassiveSkills`
 Values must be exact integers (bool refused).
 
 Since #259 the rows of a node stat come from the client stat lexicon (see "Rows from the client lexicon" below), not
-from the hand table `_STATS`. The hand table is PoB-derived: gear still reads it, and tests and audits use it as the
-reference set and as the pinned stat list. The sections below that describe `_STATS`, `_DEFENCE_STATS` and
-`_WEAPON_STATS` describe that table.
+from the hand table `_STATS`. The hand table is PoB-derived and retired from the engine with `gear_mods/1` (#259, PR 2); it is
+`scripts/pob_stat_table.py`, the reference set and the pinned stat list of tests and audits. The sections below that describe
+`_STATS`, `_DEFENCE_STATS` and `_WEAPON_STATS` describe that table.
 
 ## API
 
@@ -18,11 +18,10 @@ reference set and as the pinned stat list. The sections below that describe `_ST
   graph ids, in id order. An unknown or repeated id raises. A refused stat is
   reported, not raised, and does not hide the modeled stats of the same node. The index must come from `load` (it
   carries the derived stat results); a plain dict raises when a node has stats.
-* `classify(stat_id)`: refusal reason of the hand table (gear), or `""` when modeled.
+* `classify(stat_id)` is gone (it was the hand table's refusal reason); `scripts/pob_stat_table.classify` keeps it for the audits.
 * `pob_row(mod, flag_bits)` moved to `scripts/pob_oracle.py` as `pob_mod_row` (#259, #267): translating a PoB mod is test
-  tooling, not shipped code. The hand tables (`_STATS`, `_EXTRA`) stay in `catalog.passives`: shipped `catalog.gear` reads
-  them through `make_rows` on the `catalog.gear_mods/1` path (typed-hit/4 and /5, gear hash `e7b55cc8...`), so moving them
-  to a test fixture would end those rules. They go when those rules do.
+  tooling, not shipped code. The hand tables (`_STATS`, `_EXTRA`) moved to `scripts/pob_stat_table.py` when `gear_mods/1` and
+  typed-hit/4 were retired (#259, PR 2).
 
 ## Row shape
 
@@ -56,9 +55,9 @@ kind, flags and keyword flags with no tags. `check_passives.py` re-verifies this
 
 ## Defence and weapon-class stats (#251)
 
-`_DEFENCE_STATS` and `_WEAPON_STATS` extend the table; `all_templates()` lists all three. A scope picks the
-table: `"all"` (default) or `"hit"`, the typed-hit/4 table, where the new stats are refused with their old
-reasons. `collect` uses `"hit"`, so typed-hit/4 and /5 results do not change.
+`_DEFENCE_STATS` and `_WEAPON_STATS` extend the table (now in `scripts/pob_stat_table.py`); `all_templates()` lists all three. A scope picked the
+table: `"all"` (default) or `"hit"`, the typed-hit/4 table, where the new stats were refused with their old
+reasons. Gear scope now only decides whether a local armour stat is the item's own row (`gear.item_modifiers`).
 
 * Defence rows (PoB names, no tags): `Life`, `Mana`, `EnergyShield`, `Evasion`, `Armour` (BASE and INC),
   `ArmourAndEvasion` INC, `Spirit`, `FireResist`, `ColdResist`, `LightningResist`, `ChaosResist`,
