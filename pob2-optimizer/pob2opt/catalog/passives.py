@@ -2,8 +2,8 @@
 
 Reads client rows only. The rows of a node stat come from the client stat lexicon (`client_stats.derive`: the Stats
 table and the stat description text of the snapshot). A stat the lexicon cannot read is reported as a refusal with its
-reason, never dropped silently. The hand stat table that preceded the lexicon is retired from the engine; it lives in
-`scripts/pob_stat_table.py` as a test reference (see the inventory spec under docs/specs).
+reason, never dropped silently. The hand stat table that preceded the lexicon is retired from the engine; it is kept
+under scripts/ as a test reference (see the inventory spec under docs/specs).
 """
 from __future__ import annotations
 
