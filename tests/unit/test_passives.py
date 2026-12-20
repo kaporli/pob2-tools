@@ -9,6 +9,7 @@ from pob2opt.catalog.passives import SCHEMA, classify, load, node_modifiers, pro
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
 import check_passives  # noqa: E402
+import pob_oracle  # noqa: E402
 from pob_oracle import pob_mod_row  # noqa: E402
 import hand_stat_text  # noqa: E402
 from pob2opt.domain.identity import content_hash  # noqa: E402
@@ -304,7 +305,7 @@ def test_malformed_stat_text_is_refused():
 
 
 def _strip_hit(row):
-    return {**passives.comparable(row), "tags_required": tuple(t for t in row["tags_required"] if t != "Hit")}
+    return {**pob_oracle.comparable(row), "tags_required": tuple(t for t in row["tags_required"] if t != "Hit")}
 
 
 def test_lexicon_rows_equal_the_hand_rows():
@@ -317,7 +318,7 @@ def test_lexicon_rows_equal_the_hand_rows():
         item = hand_stat_text.HAND_TEXT[stat]
         got = client_stats.rows(stat, 7, "x", client_stats.derive(stat, item["row"], item["entry"]))
         mine = passives.make_rows(stat, 7, "x")
-        if sorted(map(repr, map(passives.comparable, got))) == sorted(map(repr, map(passives.comparable, mine))):
+        if sorted(map(repr, map(pob_oracle.comparable, got))) == sorted(map(repr, map(pob_oracle.comparable, mine))):
             continue
         if sorted(map(repr, map(_strip_hit, got))) == sorted(map(repr, map(_strip_hit, mine))) and all(
                 "Hit" in m["tags_required"] for m in mine) and not any("Hit" in g["tags_required"] for g in got):

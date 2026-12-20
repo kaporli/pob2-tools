@@ -2,8 +2,9 @@
 
 Reads client rows only. The rows of a node stat come from the client stat lexicon (`client_stats.derive`: the Stats
 table and the stat description text of the snapshot). A stat the lexicon cannot read is reported as a refusal with its
-reason, never dropped silently. The hand tables below (`_STATS` and the others) are PoB-derived: passives no longer read
-them. Gear (`catalog.gear`) still does, and tests and audits use them as the reference set.
+reason, never dropped silently. The hand tables below (`_STATS` and the others) are a frozen reference: passives no longer
+read them. Only the gear_mods/1 path (`catalog.gear`, typed-hit/4 and /5) still does, and tests and audits use them as the
+reference set. Their source and the plan to retire them are in docs/specs/pob-free-inventory.md.
 """
 from __future__ import annotations
 
@@ -13,30 +14,25 @@ from ..chayula.client import read_tables
 from ..domain.identity import content_hash
 from .weapons import _field, _idx, _int, _row, _str, _table
 
-__all__ = ["PassiveIndex", "all_templates", "capture", "classify", "comparable", "derive_all", "load", "make_rows", "node_modifiers",
+__all__ = ["PassiveIndex", "all_templates", "capture", "classify", "derive_all", "load", "make_rows", "node_modifiers",
            "project_passives"]
 
 _ELEMENTAL = ("fire", "cold", "lightning")
-# PoB damage modifier name -> damage types (None: all types).
+# Modifier name -> damage types (None: all types).
 _DAMAGE = {
     "Damage": None, "PhysicalDamage": ("physical",), "FireDamage": ("fire",),
     "ColdDamage": ("cold",), "LightningDamage": ("lightning",),
     "ChaosDamage": ("chaos",), "ElementalDamage": _ELEMENTAL,
 }
 _OTHER = frozenset({"CritChance", "CritMultiplier", "Accuracy", "Speed", "Str", "Dex", "Int"})
-# PoB names of the defence stats below. Rows with these names never reach the hit model.
+# Names of the defence stats below. Rows with these names never reach the hit model.
 _RESISTS = ("Fire", "Cold", "Lightning", "Chaos")
 DEFENCE_NAMES = frozenset({"Life", "Mana", "EnergyShield", "Evasion", "Armour", "ArmourAndEvasion", "Spirit",
                            "ElementalResist", "ElementalResistMax"}
                           | {f"{r}Resist" for r in _RESISTS} | {f"{r}ResistMax" for r in _RESISTS})
-# PoB ModFlag weapon bits: a row carrying one needs the equipped weapon to be of that class.
+# Weapon class names: a row carrying one needs the equipped weapon to be of that class.
 WEAPON_FLAGS = ("Axe", "Bow", "Claw", "Crossbow", "Dagger", "Flail", "Mace", "Spear", "Staff", "Sword", "Wand",
                 "Warstaff", "Talisman", "Unarmed", "Weapon1H", "Weapon2H", "WeaponMelee", "WeaponRanged")
-COMPARE_KEYS = ("name", "kind", "value", "damage_types", "tags_required", "keywords_required", "weapon_class")
-# PoB ModFlag names -> hit tags, KeywordFlag names -> skill keywords. Any other set bit is refused.
-_FLAG_TAGS = {"Attack": "Attack", "Spell": "Spell", "Hit": "Hit", "Cast": "Cast",
-              "Melee": "Melee", "Area": "Area", "Projectile": "Projectile"}
-_KEYWORD_TAGS = {"Attack": "Attack", "Spell": "Spell", "Hit": "Hit"}
 
 
 def _t(name, tags=(), kind="INC", keywords=(), weapons=()):
@@ -64,7 +60,7 @@ _DAMAGE_STATS = {
     "cold_attack_damage_+%": ("ColdDamage", ("Attack",)),
 }
 # Hand table, used by gear and as the audit reference: client stat id -> templates (name, kind, damage_types,
-# tags_required, keywords_required). Names, kinds and tags are the ones PoB 0.23.1 parses for the same unconditional stat.
+# tags_required, keywords_required).
 _STATS = {k: (_t(n, tags),) for k, (n, tags) in _DAMAGE_STATS.items()}
 _STATS.update({
     # KeywordFlag Attack: the skill has the Attack keyword (the others are ModFlag: the hit is one).
@@ -95,8 +91,7 @@ _STATS.update({
     "intelligence_+%": (_t("Int"),),
 })
 
-# Defence stats (#251). Each is parsed by PoB 0.26.0 to this name and kind with no condition (tree 1_0 and
-# item mods, `check_passives.py` and `check_gear.py`). The hit model does not read them (scope "hit").
+# Defence stats (#251): name and kind with no condition. The hit model does not read them (scope "hit").
 _DEFENCE_STATS = {
     "base_maximum_life": (_t("Life", kind="BASE"),),
     "maximum_life_+%": (_t("Life"),),
@@ -184,11 +179,6 @@ def make_rows(stat, value, source, scope="all"):
             row["weapon_class"] = weapons[0]
         out.append(row)
     return out
-
-
-def comparable(row):
-    """The fields a modeled row and a PoB mod must share (weapon_class is None when absent)."""
-    return {**{k: row.get(k) for k in COMPARE_KEYS}, "requires": row.get("requires") or None}
 
 
 # Reason for a stat that is not in the table, by stat id. First match wins.

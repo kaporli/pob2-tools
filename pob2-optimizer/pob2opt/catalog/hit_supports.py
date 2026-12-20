@@ -16,7 +16,7 @@ _SPECS = {
 }
 _ELEMENTAL = ("fire", "cold", "lightning")
 # v2 stat table: stat id -> (kind, damage types or None for all, required skill tags).
-# Mirrors PoB's statMap for unconditional MORE and INC damage modifiers.
+# Frozen v1/v2 table of unconditional MORE and INC damage modifiers (docs/specs/pob-free-inventory.md).
 _STATS = {
     "support_gem_elemental_damage_+%_final": ("MORE", _ELEMENTAL, ()),
     "support_controlled_destruction_spell_damage_+%_final": ("MORE", None, ("Hit",)),
@@ -222,7 +222,7 @@ def _reason(stat):
 
 
 def _expr(tokens, ctx):
-    """Parse a postfix type list into operand nodes. Leftover operands are OR'd (PoB CalcTools.lua:99-103)."""
+    """Parse a postfix type list into operand nodes. Leftover operands are OR'd."""
     stack = []
     for tok in _list(tokens, ctx):
         if not isinstance(tok, str) or not tok:
@@ -251,7 +251,7 @@ def _holds(node, tags):
 
 
 def _matches(allowed, excluded, tags, ctx):
-    # PoB CalcTools.lua:132 (2e216b1): an empty require list supports any skill.
+    # An empty require list supports any skill.
     pos = _expr(allowed, ctx + ".allowed")
     excluded_hit = any(_holds(n, tags) for n in _expr(excluded, ctx + ".excluded"))
     return (not pos or any(_holds(n, tags) for n in pos)) and not excluded_hit
@@ -305,7 +305,7 @@ def classify(rec):
     return mods, sorted(k for k in ids if k in _NEUTRAL), sorted(k for k in ids if k not in _STATS and _ailment(k))
 
 
-# v3 id grammar (client stat ids only; no PoB). A stat id names its kind (`_+%` INC, `_+%_final` MORE,
+# v3 id grammar (client stat ids only). A stat id names its kind (`_+%` INC, `_+%_final` MORE,
 # `minimum/maximum_added_<type>_damage`), the damage types in the words before `damage`, and conditions in the words
 # after a marker (`vs`, `while`, `if`, `per`, ...). A word the grammar does not know makes it refuse.
 _TYPE_WORDS = {"physical": ("physical",), "fire": ("fire",), "cold": ("cold",), "lightning": ("lightning",),
@@ -808,7 +808,7 @@ def _mods(key, entry, tags, scope=None):
         if not _matches(entry.get("allowed"), entry.get("excluded"), tags, str(key)):
             raise ValueError(f"{eid} does not support this skill")
         rows = [(_STATS[m["stat"]], m.get("value")) for m in ms]
-    if scope is not None:  # typed-hit/5: a row whose tag the hit's flags lack does not apply, as in PoB
+    if scope is not None:  # typed-hit/5: a row whose tag the hit's flags lack does not apply
         keep = [r for r, req in zip(rows, _requires(entry, eid)) if req <= scope]
         return [(spec[0], spec[1], _int_exact(v, f"{key}.value")) for spec, v in keep]
     if not need <= tags:

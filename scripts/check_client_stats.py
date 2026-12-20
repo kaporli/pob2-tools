@@ -48,7 +48,7 @@ def coverage(results):
 
 
 def key(row):
-    c = passives.comparable(row)
+    c = pob_oracle.comparable(row)
     c["requires"] = bool(row.get("requires"))
     return json.dumps(c, sort_keys=True, default=list)
 
@@ -68,14 +68,14 @@ def reproduction(results):
             if sorted(map(key, mine)) == sorted(map(key, theirs)):
                 out["same"].append(stat)
             else:
-                out["differs"].append((stat, [passives.comparable(m) for m in mine],
-                                       [passives.comparable(t) for t in theirs]))
+                out["differs"].append((stat, [pob_oracle.comparable(m) for m in mine],
+                                       [pob_oracle.comparable(t) for t in theirs]))
     return out
 
 
 def hit_free(row):
     """The comparable row without PoB's `Hit` tag (the game text does not carry it)."""
-    c = passives.comparable(row)
+    c = pob_oracle.comparable(row)
     return json.dumps({**c, "tags_required": [t for t in c["tags_required"] if t != "Hit"]}, sort_keys=True, default=list)
 
 
