@@ -1,0 +1,124 @@
+{
+ "breakdown_of_the_ratio": {
+  "additional_strike_speed": {
+   "engine": "use = first x 4.509",
+   "engine_status": "applied (185 percent more)",
+   "factor": 1.0,
+   "pob": "use = first x 4.511"
+  },
+  "flicker_own_speed": {
+   "engine": "0.5 (same client row)",
+   "engine_status": "applied, same value",
+   "factor": 1.0,
+   "pob": "0.5 (client AttackSpeedMultiplier -50)"
+  },
+  "hit_and_run_more": {
+   "engine": "1.0",
+   "engine_status": "unmapped: the support is not in the support catalog (typed-hit/8)",
+   "factor": 1.4,
+   "pob": "1.4",
+   "rows": "SupportHitAndRunPlayer 40 percent more Speed"
+  },
+  "increased_attack_speed": {
+   "engine": "1.44",
+   "engine_status": "unmapped: no client stat description reads the Legacy lines; tree nodes are applied",
+   "factor": 1.2917,
+   "pob": "1.86",
+   "rows": "Mageblood 42 percent (Legacy of ... lines on the belt)"
+  },
+  "observed_use_ratio": 2.4046,
+  "product": 2.4065,
+  "weapon_local_attack_speed": {
+   "engine": "1.3/s",
+   "engine_status": "unmapped: the importer finds several client mods for each line (ambiguous) and maps neither",
+   "factor": 1.3308,
+   "pob": "1.73/s",
+   "rows": "25% and 8% increased Attack Speed on the weapon (local, 33 percent)"
+  }
+ },
+ "coverage_note": "the unmapped rows are exactly why the build stays below the coverage threshold",
+ "effect_on_the_candidate": "With the three rows the use would take about 2.0 s instead of 4.8 s, so the sustained and burst DPS of the candidate would be about 2.4 times higher (damage per use unchanged by these rows; Hit and Run and the weapon may add other rows). This is an estimate, not a result. The recorded 14003 stays the engine's number for the mapped build.",
+ "engine": {
+  "first_strike_rate_per_s": 0.9363,
+  "first_strike_us": 1068000,
+  "inc_speed_applied": "passive nodes 11598 1347 14725 37514 3987 44516 4536 49220 53280 65228 (44 percent in total)",
+  "skill_attack_speed_multiplier_pct": -50,
+  "speed_pct": 144,
+  "strikes_per_use": 11,
+  "use_us": 4815621,
+  "weapon_rate_per_s": 1.3004,
+  "weapon_us": 769000
+ },
+ "issue": "#89 item 3 / PR #300",
+ "kind": "timing_gap_investigation",
+ "not_a_claim": "PoB values are test-oracle outputs (PoB 0.26.0, 2e216b1, runs/p12-dev, seed export-flicker-main.xml, 5 Power Charges, Charged Staff as exported). Not engine data.",
+ "pob": {
+  "Speed_strikes_per_s": 5.49275,
+  "Time_per_strike_s": 0.18205816758454,
+  "first_strike_rate_per_s": 2.2525,
+  "first_strike_s": 0.444,
+  "inc_speed": [
+   [
+    "Mageblood",
+    42
+   ],
+   [
+    "Tree:37514",
+    8
+   ],
+   [
+    "Tree:49220",
+    8
+   ],
+   [
+    "Tree:10364",
+    4
+   ],
+   [
+    "Tree:42857",
+    4
+   ],
+   [
+    "Tree:53280",
+    4
+   ],
+   [
+    "Tree:65228",
+    4
+   ],
+   [
+    "Tree:11598",
+    3
+   ],
+   [
+    "Tree:14725",
+    3
+   ],
+   [
+    "Tree:44516",
+    3
+   ],
+   [
+    "Tree:4536",
+    3
+   ]
+  ],
+  "inc_total": 86,
+  "more_speed": [
+   [
+    "Flicker Strike additional strikes (average over 11 strikes)",
+    143.96887159533
+   ],
+   [
+    "SupportHitAndRunPlayer",
+    40
+   ]
+  ],
+  "skill_attack_speed_multiplier_pct": -50,
+  "strikes_per_use": 11,
+  "use_s": 2.0026,
+  "weapon": "Woe Mast, Sinister Quarterstaff",
+  "weapon_attack_rate": 1.73
+ },
+ "result": "no engine bug: the engine applies the speed rows it has. The 2.41x gap is three unmapped rows of the seed."
+}
