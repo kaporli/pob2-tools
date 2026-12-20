@@ -12,10 +12,9 @@ from . import passives
 from .passives import DEFENCE_NAMES, _exact_int, _list, classify as _classify, make_rows
 from .weapons import _field, _idx, _row, _str, _table
 
-__all__ = ["GearIndex", "SCHEMA", "SCHEMA2", "capture", "classify", "is_jewel_slot", "item_modifiers", "load", "pob_local",
-           "project_item_mods"]
+__all__ = ["GearIndex", "SCHEMA", "SCHEMA2", "capture", "classify", "is_jewel_slot", "item_modifiers", "load", "project_item_mods"]
 
-ITEM_DOMAIN = 1  # every mod in PoB's item list has Domain 1
+ITEM_DOMAIN = 1  # client ModDomains.ITEM (enum index 1 in the pinned schema)
 _STAT_COUNT = 8
 WEAPON_SLOTS = ("Weapon 1", "Weapon 2")
 SLOTS = WEAPON_SLOTS + ("Helmet", "Body Armour", "Gloves", "Boots", "Amulet", "Ring 1", "Ring 2", "Belt")
@@ -25,8 +24,6 @@ JEWEL_SLOT_PREFIX = "Jewel "  # a jewel in a passive socket is the slot "Jewel <
 def is_jewel_slot(slot) -> bool:
     return isinstance(slot, str) and slot.startswith(JEWEL_SLOT_PREFIX) and slot[len(JEWEL_SLOT_PREFIX):].isdigit()
 _TYPES = ("physical", "fire", "cold", "lightning", "chaos")
-_TYPE_NAME = {"physical": "Physical", "fire": "Fire", "cold": "Cold", "lightning": "Lightning",
-              "chaos": "Chaos"}
 
 # Local stat id -> (block field, damage type or None). Applies to that weapon only.
 _LOCAL = {"local_physical_damage_+%": ("physical_increase", None),
@@ -39,13 +36,8 @@ for _t in _TYPES:
     _LOCAL[f"local_maximum_added_{_t}_damage"] = ("added", (_t, 1))
 del _t
 
-# PoB name, type and flags for each local field, as calcLocal reads them (Item.lua).
-_LOCAL_POB = {"physical_increase": ("PhysicalDamage", "INC", 0), "crit_bp": ("CritChance", "BASE", 0),
-              "crit_increase": ("CritChance", "INC", 0), "attack_speed_increase": ("Speed", "INC", 1),
-              "accuracy": ("Accuracy", "BASE", 0)}
-
-# Local armour stats (Item.lua calcLocal 2748-2763): each is the PoB name and kind PoB parses for the same line, on
-# an armour piece. Rows with these names on an armour slot are local to the item (combat.defences.item_defences).
+# Local armour stats (client Stats.IsLocal): each is the row name and kind of the stat on an armour piece. Rows with
+# these names on an armour slot are local to the item (combat.defences.item_defences).
 ARMOUR_ITEM_SLOTS = ("Helmet", "Body Armour", "Gloves", "Boots")
 _LOCAL_ARMOUR = {
     "local_base_physical_damage_reduction_rating": (("Armour", "BASE"),),
@@ -231,18 +223,6 @@ def _add_local(block, stat, value, source):
         block[field] += value
     if source not in block["sources"]:
         block["sources"].append(source)
-
-
-def pob_local(block: dict) -> list:
-    """The PoB mods (name, type, flags, value) a local block stands for, for parity checks."""
-    out = []
-    for t, (lo, hi) in block["added"].items():
-        out += [(_TYPE_NAME[t] + "Min", "BASE", 0, lo), (_TYPE_NAME[t] + "Max", "BASE", 0, hi)]
-    for field, (name, kind, flags) in _LOCAL_POB.items():
-        if block[field]:
-            # PoB reads local crit base as percent: client hundredths / 100.
-            out.append((name, kind, flags, block[field] / 100 if field == "crit_bp" else block[field]))
-    return out
 
 
 SCHEMA = "catalog.gear_mods/1"
