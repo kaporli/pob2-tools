@@ -1,0 +1,268 @@
+{
+ "rows": [
+  {
+   "row": "herald_60",
+   "character_level": 60,
+   "effect_id": "HeraldOfChayulaPlayer",
+   "engine_level": 14,
+   "pob_level": 14,
+   "agree": true
+  },
+  {
+   "row": "herald_60",
+   "character_level": 60,
+   "effect_id": "HeraldOfChayulaActivePlayer",
+   "engine_level": 14,
+   "pob_level": 14,
+   "agree": true
+  },
+  {
+   "row": "herald_77",
+   "character_level": 77,
+   "effect_id": "HeraldOfChayulaPlayer",
+   "engine_level": 17,
+   "pob_level": 17,
+   "agree": true
+  },
+  {
+   "row": "herald_77",
+   "character_level": 77,
+   "effect_id": "HeraldOfChayulaActivePlayer",
+   "engine_level": 17,
+   "pob_level": 17,
+   "agree": true
+  },
+  {
+   "row": "herald_78",
+   "character_level": 78,
+   "effect_id": "HeraldOfChayulaPlayer",
+   "engine_level": 18,
+   "pob_level": 18,
+   "agree": true
+  },
+  {
+   "row": "herald_78",
+   "character_level": 78,
+   "effect_id": "HeraldOfChayulaActivePlayer",
+   "engine_level": 18,
+   "pob_level": 18,
+   "agree": true
+  },
+  {
+   "row": "herald_83",
+   "character_level": 83,
+   "effect_id": "HeraldOfChayulaPlayer",
+   "engine_level": 18,
+   "pob_level": 18,
+   "agree": true
+  },
+  {
+   "row": "herald_83",
+   "character_level": 83,
+   "effect_id": "HeraldOfChayulaActivePlayer",
+   "engine_level": 18,
+   "pob_level": 18,
+   "agree": true
+  },
+  {
+   "row": "herald_84",
+   "character_level": 84,
+   "effect_id": "HeraldOfChayulaPlayer",
+   "engine_level": 19,
+   "pob_level": 19,
+   "agree": true
+  },
+  {
+   "row": "herald_84",
+   "character_level": 84,
+   "effect_id": "HeraldOfChayulaActivePlayer",
+   "engine_level": 19,
+   "pob_level": 19,
+   "agree": true
+  },
+  {
+   "row": "herald_90",
+   "character_level": 90,
+   "effect_id": "HeraldOfChayulaPlayer",
+   "engine_level": 20,
+   "pob_level": 20,
+   "agree": true
+  },
+  {
+   "row": "herald_90",
+   "character_level": 90,
+   "effect_id": "HeraldOfChayulaActivePlayer",
+   "engine_level": 20,
+   "pob_level": 20,
+   "agree": true
+  },
+  {
+   "row": "herald_100",
+   "character_level": 100,
+   "effect_id": "HeraldOfChayulaPlayer",
+   "engine_level": 20,
+   "pob_level": 20,
+   "agree": true
+  },
+  {
+   "row": "herald_100",
+   "character_level": 100,
+   "effect_id": "HeraldOfChayulaActivePlayer",
+   "engine_level": 20,
+   "pob_level": 20,
+   "agree": true
+  },
+  {
+   "row": "grasp_77",
+   "character_level": 77,
+   "effect_id": "EngulfedInDarknessFromHitWithChaosSkillsPlayer",
+   "engine_level": 17,
+   "pob_level": 17,
+   "agree": true
+  },
+  {
+   "row": "grasp_78",
+   "character_level": 78,
+   "effect_id": "EngulfedInDarknessFromHitWithChaosSkillsPlayer",
+   "engine_level": 18,
+   "pob_level": 18,
+   "agree": true
+  },
+  {
+   "row": "grasp_80",
+   "character_level": 80,
+   "effect_id": "EngulfedInDarknessFromHitWithChaosSkillsPlayer",
+   "engine_level": 18,
+   "pob_level": 18,
+   "agree": true
+  },
+  {
+   "row": "grasp_84",
+   "character_level": 84,
+   "effect_id": "EngulfedInDarknessFromHitWithChaosSkillsPlayer",
+   "engine_level": 19,
+   "pob_level": 19,
+   "agree": true
+  },
+  {
+   "row": "grasp_90",
+   "character_level": 90,
+   "effect_id": "EngulfedInDarknessFromHitWithChaosSkillsPlayer",
+   "engine_level": 19,
+   "pob_level": 19,
+   "agree": true
+  },
+  {
+   "row": "herald_80_dark_entries",
+   "character_level": 80,
+   "effect_id": "HeraldOfChayulaPlayer",
+   "engine_level": 19,
+   "pob_level": 19,
+   "agree": true
+  },
+  {
+   "row": "herald_80_dark_entries",
+   "character_level": 80,
+   "effect_id": "HeraldOfChayulaActivePlayer",
+   "engine_level": 19,
+   "pob_level": 19,
+   "agree": true
+  },
+  {
+   "row": "herald_80_attack_item",
+   "character_level": 80,
+   "effect_id": "HeraldOfChayulaPlayer",
+   "engine_level": 20,
+   "pob_level": 20,
+   "agree": true
+  },
+  {
+   "row": "herald_80_attack_item",
+   "character_level": 80,
+   "effect_id": "HeraldOfChayulaActivePlayer",
+   "engine_level": 20,
+   "pob_level": 20,
+   "agree": true
+  },
+  {
+   "row": "herald_80_all_item",
+   "character_level": 80,
+   "effect_id": "HeraldOfChayulaPlayer",
+   "engine_level": 19,
+   "pob_level": 19,
+   "agree": true
+  },
+  {
+   "row": "herald_80_all_item",
+   "character_level": 80,
+   "effect_id": "HeraldOfChayulaActivePlayer",
+   "engine_level": 19,
+   "pob_level": 19,
+   "agree": true
+  },
+  {
+   "row": "herald_80_herald_item",
+   "character_level": 80,
+   "effect_id": "HeraldOfChayulaPlayer",
+   "engine_level": 19,
+   "pob_level": 19,
+   "agree": true
+  },
+  {
+   "row": "herald_80_herald_item",
+   "character_level": 80,
+   "effect_id": "HeraldOfChayulaActivePlayer",
+   "engine_level": 19,
+   "pob_level": 19,
+   "agree": true
+  },
+  {
+   "row": "herald_80_fire_item",
+   "character_level": 80,
+   "effect_id": "HeraldOfChayulaPlayer",
+   "engine_level": 18,
+   "pob_level": 18,
+   "agree": true
+  },
+  {
+   "row": "herald_80_fire_item",
+   "character_level": 80,
+   "effect_id": "HeraldOfChayulaActivePlayer",
+   "engine_level": 18,
+   "pob_level": 18,
+   "agree": true
+  },
+  {
+   "row": "herald_80_projectile_item",
+   "character_level": 80,
+   "effect_id": "HeraldOfChayulaPlayer",
+   "engine_level": 18,
+   "pob_level": 18,
+   "agree": true
+  },
+  {
+   "row": "herald_80_projectile_item",
+   "character_level": 80,
+   "effect_id": "HeraldOfChayulaActivePlayer",
+   "engine_level": 18,
+   "pob_level": 18,
+   "agree": true
+  },
+  {
+   "row": "herald_80_chaos_mastery",
+   "character_level": 80,
+   "effect_id": "HeraldOfChayulaPlayer",
+   "engine_level": 19,
+   "pob_level": 18,
+   "agree": null
+  },
+  {
+   "row": "herald_80_chaos_mastery",
+   "character_level": 80,
+   "effect_id": "HeraldOfChayulaActivePlayer",
+   "engine_level": 19,
+   "pob_level": 18,
+   "agree": null
+  }
+ ]
+}

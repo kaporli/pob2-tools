@@ -79,14 +79,15 @@ const select = decay ? {
 }
 const armour = process.argv[4] === '--armour'
 const base = process.argv[4] === '--base' || armour
-const typed3 = process.argv[4] === '--typed3' || base
+const links2 = process.argv[4] === '--links2'
+const typed3 = process.argv[4] === '--typed3' || base || links2
 const sets = process.argv[4] === '--sets' || typed3
-const profiles = ['--profiles', '--damage', '--extended', '--sets', '--typed3', '--base', '--armour'].includes(process.argv[4])
+const profiles = ['--profiles', '--damage', '--extended', '--sets', '--typed3', '--base', '--armour', '--links2'].includes(process.argv[4])
 if (profiles) {
   select.GrantedEffects.push('ActiveSkill')
   select.ActiveSkills = ['Id', 'ActiveSkillTypes', 'IsManuallyCasted', 'IsGem']
 }
-const timing = process.argv[4] === '--timing'
+const timing = process.argv[4] === '--timing' || links2
 if (timing) {
   select.GrantedEffects.push('CastTime', 'CooldownNotRecoverDuringActive')
   select.GrantedEffectsPerLevel.push('Cooldown', 'CooldownBypassType', 'CooldownGroup',
@@ -121,6 +122,10 @@ if (sets) {
   // Superset of --extended: set labels, per-set attack multiplier flag and ignored stats.
   select.GrantedEffectStatSets.push('Label', 'UseSetAttackMulti', 'IgnoredStats')
   select.GrantedEffectLabels = ['Id', 'Text']
+}
+if (links2) {
+  // gem_links2: the effects a gem lists next to its own (the Herald's explosion skill). Superset of --typed3 and --timing.
+  select.GemEffects.push('AdditionalGrantedEffects')
 }
 if (typed3) {
   // Superset of --sets: base critical chance columns of each stat level row.

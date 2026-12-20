@@ -1,6 +1,6 @@
 """Pinned offline inputs for primary attack and spell base hits."""
 from ..chayula.client import read_tables
-from ..chayula.p12_lineage import gem_links
+from ..chayula.p12_lineage import gem_links, gem_links2
 from ..domain.identity import content_hash
 from .action_profiles import project_profiles
 from .damage_levels import project_levels
@@ -12,9 +12,10 @@ def capture(install, tools):
     return project(*read_tables(install, tools, damage=True))
 
 
-def project(build, versions, digest, raw):
+def project(build, versions, digest, raw, links2=False):
+    """links2 (#313): also the effects a gem lists as additional (`gem_links2`). The default is unchanged."""
     tables = raw["tables"]
-    links = gem_links(tables)
+    links = gem_links2(tables) if links2 else gem_links(tables)
     profiles = project_profiles(tables, links)
     costs = project_costs(tables, links)
     return {
