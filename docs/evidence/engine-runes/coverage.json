@@ -1,0 +1,48 @@
+{
+ "pairs": {
+  "Amulet": 15,
+  "Belt": 15,
+  "Body Armour": 121,
+  "Boots": 114,
+  "Bow": 122,
+  "Buckler": 97,
+  "Claw": 116,
+  "CrestShield": 94,
+  "Crossbow": 119,
+  "Dagger": 119,
+  "FishingRod": 16,
+  "Flail": 116,
+  "Focus": 82,
+  "Gloves": 116,
+  "Helmet": 126,
+  "One Hand Axe": 116,
+  "One Hand Mace": 124,
+  "One Hand Sword": 120,
+  "Quiver": 16,
+  "Ring": 15,
+  "Sceptre": 76,
+  "Spear": 120,
+  "Staff": 97,
+  "Talisman": 120,
+  "Targe": 95,
+  "TowerShield": 94,
+  "TrapTool": 117,
+  "Two Hand Axe": 116,
+  "Two Hand Mace": 122,
+  "Two Hand Sword": 118,
+  "Wand": 100,
+  "Warstaff": 122
+ },
+ "stat_lines": {
+  "lines": 6796,
+  "refused": 972,
+  "applied": 5824
+ },
+ "refusal_reasons": {
+  "item-local stat": 505,
+  "variants differ in wording": 298,
+  "text is not a sentence shape the grammar reads": 165,
+  "negative variant has no negate handler": 3,
+  "description covers several stats": 1
+ }
+}

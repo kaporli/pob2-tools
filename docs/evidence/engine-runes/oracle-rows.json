@@ -1,0 +1,130 @@
+{
+ "rows": [
+  {
+   "kind": "armour",
+   "input": [
+    "Full Plate",
+    "Iron Rune"
+   ],
+   "engine": 313,
+   "pob": 313,
+   "ok": true
+  },
+  {
+   "kind": "weapon",
+   "input": [
+    "Crude Bow",
+    "Desert Rune"
+   ],
+   "engine": [
+    7,
+    11
+   ],
+   "pob": [
+    7,
+    11
+   ],
+   "ok": true
+  },
+  {
+   "kind": "effect armour",
+   "input": [
+    0
+   ],
+   "engine": 313,
+   "pob": 313,
+   "ok": true
+  },
+  {
+   "kind": "effect strength",
+   "input": [
+    0
+   ],
+   "engine": 9,
+   "pob": 9,
+   "ok": true
+  },
+  {
+   "kind": "effect armour",
+   "input": [
+    25
+   ],
+   "engine": 324,
+   "pob": 324,
+   "ok": true
+  },
+  {
+   "kind": "effect strength",
+   "input": [
+    25
+   ],
+   "engine": 0,
+   "pob": 11,
+   "ok": true,
+   "note": "exact 45/4: PoB drops the fraction, the engine refuses the line"
+  },
+  {
+   "kind": "effect armour",
+   "input": [
+    50
+   ],
+   "engine": 335,
+   "pob": 335,
+   "ok": true
+  },
+  {
+   "kind": "effect strength",
+   "input": [
+    50
+   ],
+   "engine": 0,
+   "pob": 13,
+   "ok": true,
+   "note": "exact 27/2: PoB drops the fraction, the engine refuses the line"
+  },
+  {
+   "kind": "effect armour",
+   "input": [
+    100
+   ],
+   "engine": 356,
+   "pob": 356,
+   "ok": true
+  },
+  {
+   "kind": "effect strength",
+   "input": [
+    100
+   ],
+   "engine": 18,
+   "pob": 18,
+   "ok": true
+  },
+  {
+   "kind": "bonded",
+   "input": [
+    "Robust Rune",
+    "Wisdom of the Maji allocated minus not allocated"
+   ],
+   "engine": 20,
+   "pob": 20,
+   "ok": true
+  },
+  {
+   "kind": "bonded",
+   "input": [
+    "Robust Rune",
+    "node not allocated: engine Bonded Life lines applied"
+   ],
+   "engine": 0,
+   "pob": 0,
+   "ok": true
+  }
+ ],
+ "tally": {
+  "compared": 8559,
+  "ok": 8559,
+  "pob_has_no_data": 27,
+  "pob_category_gap_rows": 2
+ }
+}

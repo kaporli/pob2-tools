@@ -1,0 +1,13 @@
+ok       armour ['Full Plate', 'Iron Rune'] engine 313 pob 313
+ok       weapon ['Crude Bow', 'Desert Rune'] engine [7, 11] pob [7, 11]
+ok       effect armour [0] engine 313 pob 313
+ok       effect strength [0] engine 9 pob 9
+ok       effect armour [25] engine 324 pob 324
+ok       effect strength [25] engine 0 pob 11
+ok       effect armour [50] engine 335 pob 335
+ok       effect strength [50] engine 0 pob 13
+ok       effect armour [100] engine 356 pob 356
+ok       effect strength [100] engine 18 pob 18
+ok       bonded ['Robust Rune', 'Wisdom of the Maji allocated minus not allocated'] engine 20 pob 20
+ok       bonded ['Robust Rune', 'node not allocated: engine Bonded Life lines applied'] engine 0 pob 0
+{'compared': 8559, 'ok': 8559, 'pob_has_no_data': 27, 'pob_category_gap_rows': 2}

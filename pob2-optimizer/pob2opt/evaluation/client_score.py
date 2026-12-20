@@ -222,6 +222,7 @@ class ClientScorer:
                      + ("+round3" if getattr(replay, "round3", False) else "") + ("+mana" if mana else "")
                      + ("+mages-legacy" if mages_legacy is not None else "")
                      + ("+quality" if getattr(replay, "item_quality", None) is not None else "")
+                     + ("+socketables" if getattr(gear, "socketables", None) is not None else "")
                      + ("+options" if getattr(passives, "overrides", None) is not None else "")
                      + {"": "", "on-tree": "+tree", "connected": "+tree-connected"}[tree])
         # #303 (opt-in): "on-tree" refuses a build that allocates a node off the passive tree; "connected" also one not joined
@@ -604,7 +605,7 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", cove
     (hit, defences, mana), and the rule id gains `+options`. "v4" is /3 plus the passive tree (catalog.passives/4). tree (#303, needs
     "v4"): "on-tree" or "connected" refuses a build with nodes off the tree (or not joined to the class start); the rule id gains
     `+tree` or `+tree-connected`. Optional hashes "item_quality" (catalog.item_quality/1, #305: worn items' "quality" is applied, 0 to the
-    client maximum; the rule id gains `+quality`) and "marks" (catalog.mark_effects/1, needs round3: the enemy state ("Marked", effect id))."""
+    client maximum; the rule id gains `+quality`), "socketables" (catalog.socketables/1, #321: the items' `soul_cores` give their client stats by item class, Bonded ones with the Wisdom of the Maji node; the rule id gains `+socketables`) and "marks" (catalog.mark_effects/1, needs round3: the enemy state ("Marked", effect id))."""
     from ..catalog import (action_profiles, enemy_states, gear, jewels, keystones, passives as passives_catalog, skill_conversions, skill_costs, skill_timing, typed_v3)
     if "enemy_states" in hashes and not round3:
         raise ValueError("an enemy states hash needs round3")
@@ -667,10 +668,14 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", cove
         legacy_snap = mages_legacy.load(mages_legacy.capture(install, tools), hashes["mages_legacy"])
     if legacy_snap is not None:
         replay.inputs[2].legacy = legacy_snap  # the index this call created, not a caller's
+    if "socketables" in hashes:
+        from ..catalog import socketables
+        replay.inputs[2].socketables = socketables.load(socketables.capture(install, tools), hashes["socketables"])
     extra = ((("jewels",) if jewel_snap else ()) + (("keystones",) if keystone_snap else ())
              + (("enemy_states",) if states_snap else ()) + (("charges",) if charge_snap else ())
              + (("mages_legacy",) if legacy_snap else ()) + (("uptime",) if uptime_snap else ())
-             + (("item_quality",) if "item_quality" in hashes else ()) + (("marks",) if "marks" in hashes else ()))
+             + (("item_quality",) if "item_quality" in hashes else ()) + (("marks",) if "marks" in hashes else ())
+             + (("socketables",) if "socketables" in hashes else ()))
     pins = {k: hashes[k] for k in PIN_KEYS + extra}
     if support_wording:
         pins["support_wording"] = support_wording
