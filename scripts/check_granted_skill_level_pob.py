@@ -45,16 +45,22 @@ GRASP = "mod/ConquerorsDaggerEngulfInDarknessChaosSkills1"
 GROUP = ('<Skill enabled="true" label="" source="Tree:34817" mainActiveSkill="1" includeInFullDPS="false">'
          '<Gem enabled="true" level="1" quality="0" skillId="HeraldOfChayulaPlayer" nameSpec="Herald of Chayula"/>{supports}</Skill>')
 SUPPORT = '<Gem enabled="true" level="1" quality="0" skillId="{id}" nameSpec="{id}"/>'
-LEVEL_LINES = {"chaos": "+1 to Level of all Chaos Skills", "attack": "+2 to Level of all Attack Skills",
-               "all": "+1 to Level of all Skills"}
+# item line (PoB text) -> client stat id and value
+LEVEL_LINES = {"+2 to Level of all Attack Skills": ("attack_skill_gem_level_+", 2), "+1 to Level of all Skills": ("all_skill_gem_level_+", 1),
+               "+1 to Level of all Herald Skill Gems": ("herald_skill_gem_level_+", 1),
+               "+1 to Level of all Fire Skills": ("fire_skill_gem_level_+", 1),
+               "+1 to Level of all Projectile Skills": ("projectile_skill_gem_level_+", 1)}
 # name, source, character level, node ids allocated, item lines (a dagger) or (), supports, stated level
 ROWS = (
     [(f"herald_{lv}", HERALD, lv, (34817,), (), (), None) for lv in (60, 77, 78, 83, 84, 90, 100)]
     + [(f"grasp_{lv}", GRASP, lv, (), ("Trigger Engulf In Darkness on Hit with Chaos Skills",
                                        "Grants Skill: Level 19 Grasp of Darkness"), (), 19) for lv in (77, 78, 80, 84, 90)]
     + [("herald_80_dark_entries", HERALD, 80, (34817, 63074), (), (), None),
-       ("herald_80_attack_item", HERALD, 80, (34817,), (LEVEL_LINES["attack"],), (), None),
-       ("herald_80_all_item", HERALD, 80, (34817,), (LEVEL_LINES["all"],), (), None),
+       ("herald_80_attack_item", HERALD, 80, (34817,), ("+2 to Level of all Attack Skills",), (), None),
+       ("herald_80_all_item", HERALD, 80, (34817,), ("+1 to Level of all Skills",), (), None),
+       ("herald_80_herald_item", HERALD, 80, (34817,), ("+1 to Level of all Herald Skill Gems",), (), None),
+       ("herald_80_fire_item", HERALD, 80, (34817,), ("+1 to Level of all Fire Skills",), (), None),
+       ("herald_80_projectile_item", HERALD, 80, (34817,), ("+1 to Level of all Projectile Skills",), (), None),
        ("herald_80_chaos_mastery", HERALD, 80, (34817,), (), ("SupportChaosMasteryPlayer",), None)]
 )
 # PoB at this commit leaves the level of a skill linked to Chaos Mastery unchanged (here and on Ethereal Knives), while the same
@@ -100,16 +106,12 @@ def pob_side(pob_root, mcp):
 def engine_side(snapshot):
     out = {}
     for name, source, level, nodes, lines, supports, stated in ROWS:
-        stats = []
-        for line in lines:
-            for stat, text in LEVEL_LINES.items():
-                if line == text:
-                    stats.append(("item", {"attack": "attack_skill_gem_level_+", "all": "all_skill_gem_level_+",
-                                           "chaos": "chaos_skill_gem_level_+"}[stat], int(line.split()[0])))
+        stats = [("item", *LEVEL_LINES[line]) for line in lines if line in LEVEL_LINES]
         if 63074 in nodes:
             stats.append(("passive:63074", "chaos_skill_gem_level_+", 1))
+        # item_gate: the clamp of an item grant by the character's level; PoB applies it, no client text states it
         got = granted.resolve(snapshot, source, level, source_level=stated, stats=stats,
-                              supports=[(s, 1) for s in supports])
+                              supports=[(s, 1) for s in supports], item_gate=True)
         out[name] = {g.effect_id: g.level for g in got}
     return out
 

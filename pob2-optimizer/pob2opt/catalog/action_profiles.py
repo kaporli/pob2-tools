@@ -80,6 +80,21 @@ def project_profiles(tables, links):
     return [seen[k] for k in sorted(seen)]
 
 
+def capture2(install, tools):
+    """catalog.action_profiles/2 (#313): profiles of the additional effects of gems too (`gem_links2`)."""
+    from ..chayula.client import read_tables
+    from ..chayula.p12_lineage import gem_links2
+
+    build, versions, digest, raw = read_tables(install, tools, links2=True)
+    tables = raw["tables"]
+    return {
+        "schema": "catalog.action_profiles/2", "patch_verified": False,
+        "sources": {"steam_build": build, "tools": versions, "schema_sha256": digest,
+                    "files": raw["files"], "bundles": raw["bundles"]},
+        "profiles": project_profiles(tables, gem_links2(tables)),
+    }
+
+
 def capture(install, tools):
     """Read the extra active-skill table without changing existing snapshot hashes."""
     from ..chayula.client import read_tables

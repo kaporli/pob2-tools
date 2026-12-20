@@ -8,58 +8,51 @@ What the client holds, and where:
 * the player level each gem level needs: `ItemExperiencePerLevel` for the gem's `ItemExperienceType`;
 * base values per level: `GrantedEffectStatSetsPerLevel` (float stats with `BaseResolvedValues`, additional stats, base
   multiplier, base critical chance) and the constants of `GrantedEffectStatSets`.
-What the client does not hold: the level of a skill an item grants. `ModGrantedSkills` has no level column, the stat text of such a
-modifier has no placeholder for one (the item line "Grants Skill: Level 19 ..." is built outside the tables read here), and the
-required level of the base item does not give it. The level an item states is therefore an input (`combat.granted.level_of`).
-See docs/specs/granted-skill-level.md.
+* level stats of the build: every stat id that reads as a level modifier (`LEVEL_STAT`) is classified from the client
+  (`classify_level_stats`): per-gem stats from `SkillGems.GlobalSkillLevelStat`, the others from their English text and the skill
+  types it names, supports from `AllowedActiveSkillTypes` and `ExcludedActiveSkillTypes`. What cannot be classified is listed, never dropped.
+About the level of a skill an item grants: `ModGrantedSkills` has no level column. The item line is the client string
+`ItemDisplayGrantedSkill` ("Grants Skill: Level {1} {0}"), where {1} is a property of the item instance, so the level is the item's
+and not a table value; the engine takes it as an input (`combat.granted.resolve(source_level=...)`). No client text says the player
+level limits a granted skill's level (`SkillLevelFromGrantedSkill`: "can only be upgraded by getting a new weapon"); that clamp is
+optional (`item_gate`) and is confirmed by the test oracle only (docs/specs/granted-skill-level.md). See docs/specs/granted-skill-level.md.
 """
 from __future__ import annotations
+
+import re
 
 from ..chayula.client import read_files
 from ..domain.identity import content_hash
 
-SCHEMA = "catalog.granted_skills/1"
-PINNED_HASH = "8d2a588972c735fd23aa34a5bf6e5c4f41b8f1477dcf0604d7970098630bfe27"  # Steam build 27491293
-# Support stats that raise the level of the skill they support, and the skill type the supported skill must have ("" = any).
-SUPPORT_LEVEL = {
-    "supported_active_skill_gem_level_+": (), "supported_chaos_skill_gem_level_+": ("Chaos",),
-    "supported_fire_skill_gem_level_+": ("Fire",), "supported_cold_skill_gem_level_+": ("Cold",),
-    "supported_lightning_skill_gem_level_+": ("Lightning",), "supported_physical_skill_gem_level_+": ("Physical",),
-    "supported_elemental_skill_gem_level_+": ("Fire", "Cold", "Lightning"), "supported_aura_skill_gem_level_+": ("Aura",),
-    "supported_curse_skill_gem_level_+": ("AppliesCurse",), "supported_minion_skill_gem_level_+": ("Minion",),
-    "supported_strike_skill_gem_level_+": ("Strike",),
-}
-# Item and node stats that raise the level of every skill of a type. Engine vocabulary read off the stat id and checked to exist
-# in the client's Stats table. A tuple lists alternative types: the skill needs one of them. () is every skill.
-GLOBAL_LEVEL = {
-    "all_skill_gem_level_+": (), "attack_skill_gem_level_+": ("Attack",), "spell_skill_gem_level_+": ("Spell",),
-    "melee_skill_gem_level_+": ("Melee",), "projectile_skill_gem_level_+": ("Projectile",),
-    "fire_skill_gem_level_+": ("Fire",), "cold_skill_gem_level_+": ("Cold",), "lightning_skill_gem_level_+": ("Lightning",),
-    "chaos_skill_gem_level_+": ("Chaos",), "physical_skill_gem_level_+": ("Physical",),
-    "elemental_skill_gem_level_+": ("Fire", "Cold", "Lightning"), "minion_skill_gem_level_+": ("Minion",),
-    "aura_skill_gem_level_+": ("Aura",), "curse_skill_gem_level_+": ("AppliesCurse",), "herald_skill_gem_level_+": ("Herald",),
-    "strike_skill_gem_level_+": ("Strike",), "slam_skill_gem_level_+": ("Slam",), "nova_skill_gem_level_+": ("Nova",),
-    "storm_skill_gem_level_+": ("Storm",), "totem_skill_gem_level_+": ("SummonsTotem",), "trap_skill_gem_level_+": ("Trapped",),
-    "warcry_skill_gem_level_+": ("Warcry",), "mark_skill_gem_level_+": ("Mark",), "hazard_skill_gem_level_+": ("Hazard",),
-    "grenade_skill_gem_level_+": ("Grenade",), "bow_skill_gem_level_+": ("Bow",), "crossbow_skill_gem_level_+": ("Crossbow",),
-    "sword_skill_gem_level_+": ("Sword",),
-}
+SCHEMA = "catalog.granted_skills/2"
+PINNED_HASH = "8a926262bd1e8795ffbc9ff187c0719c137cddd44a95a0a00786df40aa3a555c"  # Steam build 27491293
+CSD = "Data/StatDescriptions/stat_descriptions.csd"
+# Stat ids that look like level modifiers: "<...>gem_level_+" and "<...>skill_level_+". Each is classified from the client (see
+# `classify_level_stats`); none is dropped.
+LEVEL_STAT = re.compile(r"(gem|skill)_level_\+")
+# Client strings kept as evidence for how a granted skill's level is held and shown.
+WORDING_IDS = ("ItemDisplayGrantedSkill", "ItemDisplayGrantedSkillNoScaling", "SkillLevelFromGrantedSkill",
+               "ItemDisplaySkillGemLevelWillCopyGemLevelFromParent", "ItemDisplaySkillGemLevelIsCopyingGemLevelFromParent")
+ATTRIBUTES = ("Strength", "Dexterity", "Intelligence")
 TABLES = (
     ("Stats", ("Id",)),
     ("ActiveSkillType", ("Id",)), ("ActiveSkills", ("Id", "ActiveSkillTypes")),
-    ("GrantedEffects", ("Id", "IsSupport", "ActiveSkill", "StatSet", "AdditionalStatSets")),
+    ("GrantedEffects", ("Id", "IsSupport", "ActiveSkill", "StatSet", "AdditionalStatSets", "AllowedActiveSkillTypes",
+                        "ExcludedActiveSkillTypes")),
     ("GrantedEffectsPerLevel", ("GrantedEffect", "Level")),
     ("GrantedEffectStatSets", ("ConstantStats", "ConstantStatsValues")),
     ("GrantedEffectStatSetsPerLevel", ("StatSet", "GemLevel", "SpellCritChance", "AttackCritChance", "FloatStats",
                                        "BaseResolvedValues", "AdditionalStats", "AdditionalStatsValues", "BaseMultiplier")),
-    ("GemEffects", ("Id", "GrantedEffect", "AdditionalGrantedEffects")),
-    ("SkillGems", ("BaseItemType", "GemEffects", "ItemExperienceType", "Tier")),
+    ("GemEffects", ("Id", "GrantedEffect", "AdditionalGrantedEffects", "SupportText")),
+    ("SkillGems", ("BaseItemType", "GemEffects", "ItemExperienceType", "Tier", "GlobalSkillLevelStat",
+                   "StrengthRequirementPercent", "DexterityRequirementPercent", "IntelligenceRequirementPercent")),
     ("ItemExperiencePerLevel", ("ItemExperienceType", "ItemCurrentLevel", "Level")),
     ("PassiveSkills", ("Id", "PassiveSkillGraphId", "GrantedSkill")),
     ("Mods", ("Id", "Stat1", "Stat2", "Stat3", "Stat4", "Stat5", "Stat6", "Stat7", "Stat8")),
     ("BaseItemTypes", ("Id",)),
     ("ModGrantedSkills", ("Mod", "Skill")), ("CharacterSkillDisplayMods", ("Mod", "SkillGem")),
     ("ItemInherentSkills", ("BaseItemType", "SkillsGranted")),
+    ("ClientStrings", ("Id", "Text")),
 )
 
 
@@ -133,18 +126,81 @@ def _stat_set_levels(tables, ids):
     return out
 
 
-def build(tables):
-    """The snapshot body from the client tables (pure; `capture` reads them). Only effects some node, item, base item or gem
-    grants appear, plus the supports (for their level stats)."""
+def wording(csd_text, stat):
+    """First English line of the stat's description (the stat may be any of the stats of a description), "" when it has none."""
+    text = csd_text.replace("\r", "")
+    m = re.search(r"^\t\d+ (?:[^\n]* )?" + re.escape(stat) + r"(?: [^\n]*)?$", text, re.M)
+    if not m:
+        return ""
+    found = re.search(r'\n\t\t[^\n"]*"([^"]*)"', text[m.end():m.end() + 600])
+    return found.group(1) if found else ""
+
+
+_BODY = re.compile(r"\{0:\+d\} to Level of all (.+?)(?: Skills| Skill Gems| Gems)")
+_REQUIRES = re.compile(r"Skills with an? \[(\w+)\] requirement")
+
+
+def parse_level_text(text, type_ids):
+    """(entry, reason): entry {"types": [...], "requires": None | attribute} of a "to Level of all ... Skills" text, or None and why
+    it cannot be read. Each keyword (a bracketed word `[Fire|Fire]` or a plain word) must be an ActiveSkillType id; the skill needs
+    all of them. "Skills with a [Strength] requirement" reads the gem's attribute requirement. No keyword: every skill."""
+    if text == "{0:+d} to Level of all Skills":
+        return {"types": [], "requires": None}, ""
+    m = _REQUIRES.search(text)
+    if m and text.startswith("{0:+d} to Level of all "):
+        if m[1] in ATTRIBUTES:
+            return {"types": [], "requires": m[1]}, ""
+        return None, f"requirement {m[1]!r} is not an attribute"
+    m = _BODY.fullmatch(text)
+    if not m:
+        return None, "text is not 'to Level of all <keywords> Skills'" if text else "no English text"
+    types = []
+    for bracket, plain in re.findall(r"\[([^\]|]+)(?:\|[^\]]*)?\]|(\S+)", m[1]):
+        word = bracket or plain
+        if word not in type_ids:
+            return None, f"keyword {word!r} is no skill type"
+        types.append(word)
+    return {"types": sorted(set(types)), "requires": None}, ""
+
+
+def classify_level_stats(stat_ids, csd_text, type_ids, per_gem):
+    """Every level-modifier stat id (`LEVEL_STAT`) in one class, from the client:
+    * "socketed": `local_*`, a modifier of the gems socketed in the item. A granted skill has no socket in that item: listed, not applied;
+    * "support": `supported_*`, the level a support gives the skill it supports (eligibility is the support's own type lists);
+    * "conditional": a support level stat that depends on the other supports (`_if_`): refused when met;
+    * "per_gem": a stat named by `SkillGems.GlobalSkillLevelStat`: applies to the effects of those gems (`per_gem`: {stat: [effect ids]});
+    * "global": the English text names the skill types ("to Level of all [Fire] [Spell] Skills") or an attribute requirement;
+    * "unclassified": anything else, with the reason. A build carrying one is refused."""
+    out = {"socketed": {}, "support": {}, "conditional": {}, "per_gem": {}, "global": {}, "unclassified": {}}
+    types = set(type_ids)
+    for s in sorted(stat_ids):
+        if not LEVEL_STAT.search(s):
+            continue
+        text = wording(csd_text, s)
+        if s.startswith("local_"):
+            out["socketed"][s] = text
+        elif s.startswith("supported_"):
+            out["conditional" if "_if_" in s else "support"][s] = text
+        elif s in per_gem:
+            out["per_gem"][s] = {"wording": text, "effects": sorted(per_gem[s])}
+        else:
+            entry, why = parse_level_text(text, types)
+            if entry is None:
+                out["unclassified"][s] = {"wording": text, "reason": why}
+            else:
+                out["global"][s] = {"wording": text, **entry}
+    return out
+
+
+def build(tables, csd_text):
+    """The snapshot body from the client tables and the English stat descriptions (pure; `capture` reads them). Only effects some
+    node, item, base item or gem grants appear, plus the supports (for their level stats and type lists)."""
     ids = [r["Id"] for r in _rows(tables, "Stats")]
     effects = _rows(tables, "GrantedEffects")
     gems, skill_gems = _rows(tables, "GemEffects"), _rows(tables, "SkillGems")
     type_ids = [r["Id"] for r in _rows(tables, "ActiveSkillType")]
     active = _rows(tables, "ActiveSkills")
     sets = _rows(tables, "GrantedEffectStatSets")
-    missing = [s for s in (*SUPPORT_LEVEL, *GLOBAL_LEVEL) if s not in set(ids)]
-    if missing:
-        raise ValueError("stats missing from the client: " + ", ".join(missing))
     stat_levels = _stat_set_levels(tables, ids)
     played = {}
     for i, r in enumerate(_rows(tables, "GrantedEffectsPerLevel")):
@@ -152,26 +208,37 @@ def build(tables):
         played.setdefault(e, set()).add(_int(r["Level"], f"GrantedEffectsPerLevel[{i}].Level", 1))
 
     def gem_effects(gem_row, w):
-        """(primary effect rows, additional effect rows) of every GemEffects entry of a SkillGems row."""
+        """(primary effect row, additional effect rows, gem effect row) of every GemEffects entry of a SkillGems row."""
         out = []
         for ref in skill_gems[_int(gem_row, w, 0, len(skill_gems))]["GemEffects"]:
             g = gems[_int(ref, w, 0, len(gems))]
             out.append((_int(g["GrantedEffect"], w, 0, len(effects)),
-                        [_int(a, w, 0, len(effects)) for a in g["AdditionalGrantedEffects"]]))
+                        [_int(a, w, 0, len(effects)) for a in g["AdditionalGrantedEffects"]], ref))
         return out
 
-    exp_type = {}
+    exp_type, requires, per_gem, support_text = {}, {}, {}, {}
+    for gem_row, sg in enumerate(skill_gems):
+        w = f"SkillGems[{gem_row}]"
+        attrs = sorted(a for a, k in zip(ATTRIBUTES, ("StrengthRequirementPercent", "DexterityRequirementPercent",
+                                                      "IntelligenceRequirementPercent")) if _int(sg[k], f"{w}.{k}", 0) > 0)
+        stat = sg["GlobalSkillLevelStat"]
+        for primary, more, ref in gem_effects(gem_row, w):
+            for e in [primary] + more:
+                exp_type.setdefault(e, sg["ItemExperienceType"])
+                requires.setdefault(e, attrs)
+                if stat is not None:
+                    per_gem.setdefault(ids[_int(stat, w, 0, len(ids))], set()).add(effects[e]["Id"])
+            if effects[primary]["IsSupport"] and gems[ref]["SupportText"]:
+                support_text[primary] = gems[ref]["SupportText"]
     grants = []
 
     def grant(kind, source, gem_row, w, **extra):
         if gem_row is None:
             return
         tier = skill_gems[_int(gem_row, w, 0, len(skill_gems))]["Tier"]
-        t = skill_gems[gem_row]["ItemExperienceType"]
         listed = []
-        for primary, more in gem_effects(gem_row, w):
+        for primary, more, _ in gem_effects(gem_row, w):
             for role, e in [("primary", primary)] + [("additional", a) for a in more]:
-                exp_type.setdefault(e, t)
                 listed.append({"effect_id": effects[e]["Id"], "role": role})
         grants.append({"kind": kind, "source": source, "tier": tier, "effects": listed, **extra})
 
@@ -197,17 +264,15 @@ def build(tables):
         for gem in r["SkillsGranted"]:
             grant("base", f"base/{base}", gem, f"ItemInherentSkills[{i}].SkillsGranted")
 
-    by_effect = {}
-    for row, e in enumerate(effects):
-        by_effect[e["Id"]] = row
+    by_effect = {e["Id"]: row for row, e in enumerate(effects)}
     wanted = {by_effect[x["effect_id"]] for g in grants for x in g["effects"]}
-    # Supports: every effect of a gem row, by its experience type, so a support's own level rows resolve.
-    for gem_row, sg in enumerate(skill_gems):
-        for primary, more in gem_effects(gem_row, f"SkillGems[{gem_row}]"):
-            for e in [primary] + more:
-                if effects[e]["IsSupport"]:
-                    exp_type.setdefault(e, sg["ItemExperienceType"])
-                    wanted.add(e)
+    wanted |= {e for e in exp_type if effects[e]["IsSupport"]}
+    level_stats = classify_level_stats(ids, csd_text, type_ids, per_gem)
+    support_stats = {*level_stats["support"], *level_stats["conditional"]}
+
+    def names(row, key, w):
+        return [type_ids[_int(t, w + "." + key, 0, len(type_ids))] for t in effects[row][key]]
+
     out = {}
     for row in sorted(wanted):
         e = effects[row]
@@ -226,21 +291,29 @@ def build(tables):
                                                                                 sets[ref]["ConstantStatsValues"])}
             by_level = {str(lv): stat_levels[ref, lv] for lv in levels if (ref, lv) in stat_levels}
             parts.append({"set_row": ref, "constants": const, "levels": by_level})
+        extra = {}
         if e["IsSupport"]:
-            parts = [{**p, "levels": {k: {"additional": {s: v for s, v in lv["additional"].items() if s in SUPPORT_LEVEL}}
+            parts = [{**p, "levels": {k: {"additional": {s: v for s, v in lv["additional"].items() if s in support_stats}}
                                       for k, lv in p["levels"].items()},
-                      "constants": {s: v for s, v in p["constants"].items() if s in SUPPORT_LEVEL}} for p in parts[:1]]
+                      "constants": {s: v for s, v in p["constants"].items() if s in support_stats}} for p in parts[:1]]
+            extra = {"allowed": names(row, "AllowedActiveSkillTypes", f"GrantedEffects[{row}]"),
+                     "excluded": names(row, "ExcludedActiveSkillTypes", f"GrantedEffects[{row}]")}
+            if row in support_text and (parts[0]["constants"] or any(v["additional"] for v in parts[0]["levels"].values())):
+                extra["support_text"] = support_text[row]
         out[e["Id"]] = {"exp_type": exp_type.get(row), "support": bool(e["IsSupport"]), "types": types,
-                        "levels": levels, "parts": parts}
+                        "requires": requires.get(row, []), "levels": levels, "parts": parts, **extra}
+    strings = {r["Id"]: r["Text"] for r in _rows(tables, "ClientStrings") if r["Id"] in WORDING_IDS}
+    if len(strings) != len(WORDING_IDS):
+        raise ValueError("client strings missing: " + ", ".join(sorted(set(WORDING_IDS) - set(strings))))
     return {"schema": SCHEMA, "requirements": requirements(_rows(tables, "ItemExperiencePerLevel")),
-            "support_level_stats": {s: list(t) for s, t in sorted(SUPPORT_LEVEL.items())},
-            "global_level_stats": {s: list(t) for s, t in sorted(GLOBAL_LEVEL.items())},
-            "grants": grants, "effects": out}
+            "level_stats": level_stats, "client_strings": strings, "grants": grants, "effects": out}
 
 
 def capture(install, tools):
-    build_id, versions, digest, raw = read_files(install, tools, (), TABLES)
-    return {**build(raw["tables"]),
+    build_id, versions, digest, raw = read_files(install, tools, (CSD,), TABLES)
+    if raw["contents"].get(CSD) is None:
+        raise ValueError(f"{CSD} not found in the client")
+    return {**build(raw["tables"], raw["contents"][CSD]),
             "sources": {"steam_build": build_id, "tools": versions, "schema_sha256": digest,
                         "files": raw["files"], "bundles": raw["bundles"]}}
 

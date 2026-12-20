@@ -57,15 +57,16 @@ def project_crit(tables, levels, parts):
     return out
 
 
-def capture(install, tools, supports=SUPPORTS_CATALOG):
+def capture(install, tools, supports=SUPPORTS_CATALOG, links2=False):
     """The typed_damage/3 snapshot. supports: "v3" (typed-hit/8, supports read by the stat id grammar and the client stat text) or
-    "v4" (opt-in: v3 plus usage conditions, distance ramps and cost multipliers, docs/specs/client-score.md). "v1" and "v2" are retired."""
+    "v4" (opt-in: v3 plus usage conditions, distance ramps and cost multipliers, docs/specs/client-score.md). "v1" and "v2" are retired.
+    links2 (#313): catalog.typed_damage/4, /3 with the additional effects of gems (`gem_links2`) in levels, requirements and parts."""
     if supports in ("v1", "v2"):
         raise ValueError(f"support catalog {supports} is retired; use 'v3'")
     if supports not in ("v3", "v4"):
         raise ValueError(f"unknown support catalog {supports!r}")
-    inputs = read_tables(install, tools, typed3=True)
-    data = build(inputs, "catalog.typed_damage/3")
+    inputs = read_tables(install, tools, typed3=True, links2=links2)
+    data = build(inputs, "catalog.typed_damage/4" if links2 else "catalog.typed_damage/3", links2=links2)
     tables = inputs[-1]["tables"]
     from . import client_stats
     client = client_stats.load_support(client_stats.capture(install, tools), client_stats.capture_support(install, tools))

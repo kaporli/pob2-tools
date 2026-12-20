@@ -125,17 +125,23 @@ def capture(install, tools):
     return cost_snapshot(*read_tables(install, tools, mechanics=True))
 
 
-def cost_snapshot(build, versions, digest, raw):
+def capture2(install, tools):
+    """catalog.skill_costs/2 (#313): `capture` with the additional effects of gems (`gem_links2`); `capture` is unchanged."""
+    from ..chayula.client import read_tables
+    return cost_snapshot(*read_tables(install, tools, links2=True), links2=True)
+
+
+def cost_snapshot(build, versions, digest, raw, links2=False):
     """Build the cost snapshot from one validated reader result."""
-    from ..chayula.p12_lineage import gem_links
+    from ..chayula.p12_lineage import gem_links, gem_links2
     from ..domain.identity import content_hash
 
-    links = gem_links(raw["tables"])
+    links = gem_links2(raw["tables"]) if links2 else gem_links(raw["tables"])
     rows = project_costs(raw["tables"], links)
     if not rows:
         raise ValueError("empty primary skill catalog")
     return {
-        "schema": "catalog.skill_costs/1", "patch_verified": False,
+        "schema": "catalog.skill_costs/2" if links2 else "catalog.skill_costs/1", "patch_verified": False,
         "sources": {"steam_build": build, "tools": versions, "schema_sha256": digest,
                     "files": raw["files"], "bundles": raw["bundles"]},
         "links": links, "levels": rows, "levels_sha256": content_hash(rows),

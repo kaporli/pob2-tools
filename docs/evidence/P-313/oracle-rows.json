@@ -201,6 +201,54 @@
    "agree": true
   },
   {
+   "row": "herald_80_herald_item",
+   "character_level": 80,
+   "effect_id": "HeraldOfChayulaPlayer",
+   "engine_level": 19,
+   "pob_level": 19,
+   "agree": true
+  },
+  {
+   "row": "herald_80_herald_item",
+   "character_level": 80,
+   "effect_id": "HeraldOfChayulaActivePlayer",
+   "engine_level": 19,
+   "pob_level": 19,
+   "agree": true
+  },
+  {
+   "row": "herald_80_fire_item",
+   "character_level": 80,
+   "effect_id": "HeraldOfChayulaPlayer",
+   "engine_level": 18,
+   "pob_level": 18,
+   "agree": true
+  },
+  {
+   "row": "herald_80_fire_item",
+   "character_level": 80,
+   "effect_id": "HeraldOfChayulaActivePlayer",
+   "engine_level": 18,
+   "pob_level": 18,
+   "agree": true
+  },
+  {
+   "row": "herald_80_projectile_item",
+   "character_level": 80,
+   "effect_id": "HeraldOfChayulaPlayer",
+   "engine_level": 18,
+   "pob_level": 18,
+   "agree": true
+  },
+  {
+   "row": "herald_80_projectile_item",
+   "character_level": 80,
+   "effect_id": "HeraldOfChayulaActivePlayer",
+   "engine_level": 18,
+   "pob_level": 18,
+   "agree": true
+  },
+  {
    "row": "herald_80_chaos_mastery",
    "character_level": 80,
    "effect_id": "HeraldOfChayulaPlayer",

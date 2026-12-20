@@ -99,6 +99,30 @@
   },
   "character_level": 80
  },
+ "herald_80_fire_item": {
+  "active": {
+   "HeraldOfChayulaActivePlayer": 18,
+   "HeraldOfChayulaPlayer": 18,
+   "MeleeDaggerPlayer": 18
+  },
+  "character_level": 80
+ },
+ "herald_80_herald_item": {
+  "active": {
+   "HeraldOfChayulaActivePlayer": 19,
+   "HeraldOfChayulaPlayer": 19,
+   "MeleeDaggerPlayer": 18
+  },
+  "character_level": 80
+ },
+ "herald_80_projectile_item": {
+  "active": {
+   "HeraldOfChayulaActivePlayer": 18,
+   "HeraldOfChayulaPlayer": 18,
+   "MeleeDaggerPlayer": 18
+  },
+  "character_level": 80
+ },
  "herald_83": {
   "active": {
    "HeraldOfChayulaActivePlayer": 18,
