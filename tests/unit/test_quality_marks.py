@@ -114,3 +114,54 @@ def test_replay_applies_weapon_quality_only_when_opted_in():
     assert on.rule.endswith("+quality") and total(on) > base
     assert total(run(0)) == base
     assert run(21).status == "unsupported" and "quality" in run(21).gaps[0]
+
+
+GEAR = {"MaxPlus": {"stats": [["local_maximum_quality_+", [20, 25]]]}, "MaxSet": {"stats": [["local_maximum_quality_is_%", [40, 40]]]},
+        "NoDamage": {"stats": [["local_quality_does_not_increase_damage", [1, 1]]]}}
+
+
+def worn(slot, base, quality, *mods):
+    return {"slot": slot, "base_id": base, "quality": quality,
+            "mods": [{"mod_id": m, "values": [v]} for m, v in mods]}
+
+
+def test_limit_groups_maxima_and_refusals():
+    ids = {"W"}
+    assert item_quality.limit(worn("Weapon 1", "W", 20), ids, MAXIMA, GEAR) == ("weapon", 20, 20)
+    assert item_quality.limit(worn("Body Armour", "A", 20), ids, MAXIMA, GEAR) == ("armour", 20, 20)
+    assert item_quality.limit(worn("Weapon 2", "S", 5), ids, MAXIMA, GEAR)[0] == "armour"  # a shield
+    assert item_quality.limit(worn("Body Armour", "A", 45, ("MaxPlus", 25)), ids, MAXIMA, GEAR)[2] == 45
+    assert item_quality.limit(worn("Body Armour", "A", 40, ("MaxSet", 40)), ids, MAXIMA, GEAR)[2] == 40
+    for bad in (worn("Body Armour", "A", 21), worn("Ring 1", "R", 1), worn("Amulet", "R", 20),
+                worn("Weapon 1", "W", 20, ("NoDamage", 1)), worn("Body Armour", "A", -1)):
+        with pytest.raises(ValueError):
+            item_quality.limit(bad, ids, MAXIMA, GEAR)
+    assert item_quality.limit(worn("Ring 1", "R", 0), ids, MAXIMA, GEAR)[1] == 0
+
+
+def test_replay_and_defences_refuse_jewellery_quality_and_excess():
+    from test_client_score import attack_engine, wear, LIMIT
+    from pob2opt.combat.damage_replay import HitRequest
+    from pob2opt.combat.encounter import Actor, Target
+    engine, _ = attack_engine()
+    engine.item_quality = MAXIMA
+    for extra in ({"slot": "Ring 1", "base_id": "r", "quality": 1, "mods": []},):
+        req = HitRequest(0, "fire", 1, "t", character=("Ranger", 50), items=(wear("Weapon 1", "bow1"), extra), rewards=None)
+        rep = engine.run(Actor(30), (Target("t", 10 ** 6),), [req], LIMIT)
+        assert rep.status == "unsupported" and "item class" in rep.gaps[0]
+
+
+def test_defences_checks_every_worn_item():
+    import test_armour_bases as t
+    from pob2opt.combat.defences import defences
+
+    def run(items):
+        return defences(t.index(), "Witch", 50, (), tuple(items), t.PASSIVES, t.GEAR, weapons=t.WEAPONS, armour=t.idx(),
+                        item_quality=MAXIMA)
+
+    helmet = t.wear("Helmet", "Metadata/H1")
+    assert run([{**helmet, "quality": 20}])["Armour"] > run([helmet])["Armour"]
+    with pytest.raises(ValueError, match="whole item"):
+        run([{**helmet, "quality": 21}])
+    with pytest.raises(ValueError, match="item class"):
+        run([helmet, {"slot": "Amulet", "base_id": "a", "mods": [], "quality": 3}])

@@ -569,6 +569,11 @@ class DamageReplay:
                                         req.counts, req.choices, req.enemy_states)
                 char.rows = r3.rest
                 req = replace(req, enemy=r3.enemy(req.enemy, self._states_base, self.marks))
+            if self.item_quality is not None:
+                # Every worn item is checked: quality on jewellery, a quality above the item's maximum or a mod that stops quality
+                # from scaling refuses the hit (the whole item).
+                ids = {w[0] for w in self._weapons}
+                quality_of = {it["slot"]: item_quality_catalog.limit(it, ids, self.item_quality, self._gear)[1] for it in req.items}
             if len(char.local) > 1:
                 raise ValueError("two weapons worn: ambiguous")
             block = next(iter(char.local.values()), None)
@@ -577,8 +582,7 @@ class DamageReplay:
                     raise ValueError("weapon_id disagrees with the worn weapon")
                 weapon_id = block["base_id"]
                 if self.item_quality is not None:
-                    worn = next((it for it in req.items if it["slot"] == block["slot"]), {})
-                    q = item_quality_catalog.check(self.item_quality, "weapon", worn.get("quality", 0))
+                    q = quality_of[block["slot"]]
                     block = {**block, "quality": q} if q else block
         stat_row, multiplier, spell = row["stat_level_row"], row.get("multiplier_bp"), row["spell"]
         if not self._sets:

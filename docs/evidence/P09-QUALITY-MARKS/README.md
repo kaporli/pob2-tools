@@ -17,7 +17,7 @@ PYTHONPATH="pob2-optimizer;scripts" python scripts/check_quality_marks_pob.py --
   --pob-results docs/evidence/P09-QUALITY-MARKS/pob_results.json --json oracle-rows.json
 ```
 
-`pob_results.json` is PoB 0.26.0 (2e216b1, `runs/p12-dev`, headless, not the MCP server); `oracle-rows.json` the 16 rows, all ok. Drop `--pob-results` and pass `--pob-root runs/p12-dev` to rerun PoB. Items carry `Corrupted` so PoB keeps the written quality.
+`pob_results.json` is PoB 0.26.0 (2e216b1, `runs/p12-dev`, headless, not the MCP server); `oracle-rows.json` the 16 rows, all ok; `oracle.txt` is the output of the `--pob-results` rerun (16/16 ok). Drop `--pob-results` and pass `--pob-root runs/p12-dev` to rerun PoB. Items carry `Corrupted` so PoB keeps the written quality.
 
 * Weapon (Sinister Quarterstaff, client base 54..90): increase/quality 0/0 54..90, 0/20 65..108, 25/0 68..113, 25/20 81..135, 100/20 130..216, 25/10 74..124, 25/7 72..120, 40/13 85..142. Engine equal on all 8.
 * Armour (Full Plate 270, Ancestral Tiara 109): 270, 324, 486 (50 percent, q20), 522 (+20 flat, 50 percent, q20), 492 (q13), 228 and 187 (energy shield). Engine equal on all 7.
@@ -30,7 +30,14 @@ PYTHONPATH="pob2-optimizer;scripts" python scripts/check_quality_marks_pob.py --
 * In the seed the Pounce group is not the scored skill, so the engine cannot see it: the caller names it with `("Marked", "WolfPounceMarkPlayer")` and the count.
 * Marked adds to Intimidated's increased damage taken; no effect rows scale it.
 
+## Quality limits (searched in the client Mods table)
+
+* `local_maximum_quality_+`: `RingImplicitMaximumQualityAdditional1/2` (+20, +25, ring implicits), `BowImplicitMaximumQualityReducedRange1` (-50 and a range), `EssenceBreach` (+20, an essence mod). `local_maximum_quality_is_%`: `RingImplicitMaximumQualityOverride1` (40), `UniqueMaximumQualityOverride1/2` (200, 40). None has a spawn weight. They are applied from the client data: maximum = group maximum plus the `+` mods, or the override value (the larger of several; the combination is not in the client, unverified against the game).
+* `local_item_quality_+`: the stat exists, no Mods row carries it.
+* `local_quality_does_not_increase_damage`: only the six `HarvestAlternateWeaponQuality*` mods (domain item, generation type 3, no spawn weight). An item carrying either `does_not_increase` stat is refused. `_defences`: no Mods row.
+* A quality above the item's maximum refuses the whole build on purpose; the item is dropped from scoring, not clamped. Quality on jewellery refuses too. `defences()` does not use weapon quality (it changes no defence) but runs the same check on every worn item.
+
 ## Not done
 
-* Quality above the maximum (`local_item_quality_+`, `local_maximum_quality_+`): the seed's body armour is 22.
+* The seed's body armour is quality 22 with no maximum mod, so it refuses under the opt-in.
 * Quality on shields and foci is the armour rule and is untested against PoB.

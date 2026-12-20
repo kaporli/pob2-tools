@@ -190,6 +190,12 @@ def defences(index, class_name, level, nodes, items, passives, gear, resistance_
             factor = modifiers.resolve(r, conditions, counts)[1]
             use.append({**r, "value": r["value"] * factor} if factor != 1 else r)
     refused = list(got.refused) + unsummed
+    limits = {}
+    if item_quality is not None:
+        # Weapon quality does not change a defence; it is still checked here with every other worn item (jewellery refuses, a quality
+        # above the item's maximum refuses the whole build), so the two paths agree.
+        from ..catalog import item_quality as item_quality_catalog
+        limits = {it["slot"]: item_quality_catalog.limit(it, weapon_ids, item_quality, gear)[2] for it in items}
     slot_values = {"Armour": [], "Evasion": [], "EnergyShield": []}
     worn = {it["slot"]: it for it in items if it["slot"] in armour_slots}
     for slot in ARMOUR_SLOTS:
@@ -206,7 +212,7 @@ def defences(index, class_name, level, nodes, items, passives, gear, resistance_
             raise ValueError(f"item:{slot}: {it['base_id']} is a {base['item_class']}, not valid in {slot}")
         rows = local_rows.get(slot, [])
         for name, value in item_defences(base, rows, it.get("quality", 0),
-                                                None if item_quality is None else item_quality["armour"]).items():
+                                                None if item_quality is None else limits[slot]).items():
             slot_values[name].append(value)
         applied_local += [(r["source"], r["name"], r["kind"], r["value"]) for r in rows]
     counted = use + taken

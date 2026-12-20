@@ -1,0 +1,17 @@
+ok       weapon [0, 0] engine [54, 90] pob [54, 90]
+ok       weapon [0, 20] engine [65, 108] pob [65, 108]
+ok       weapon [25, 0] engine [68, 113] pob [68, 113]
+ok       weapon [25, 20] engine [81, 135] pob [81, 135]
+ok       weapon [100, 20] engine [130, 216] pob [130, 216]
+ok       weapon [25, 10] engine [74, 124] pob [74, 124]
+ok       weapon [25, 7] engine [72, 120] pob [72, 120]
+ok       weapon [40, 13] engine [85, 142] pob [85, 142]
+ok       armour ['Full Plate', [], 0] engine 270 pob 270
+ok       armour ['Full Plate', [], 20] engine 324 pob 324
+ok       armour ['Full Plate', ['50% increased Armour'], 20] engine 486 pob 486
+ok       armour ['Full Plate', ['+20 to Armour', '50% increased Armour'], 20] engine 522 pob 522
+ok       armour ['Full Plate', ['+20 to Armour', '50% increased Armour'], 13] engine 492 pob 492
+ok       armour ['Ancestral Tiara', ['60% increased Energy Shield', '+10 to maximum Energy Shield'], 20] engine 228 pob 228
+ok       armour ['Ancestral Tiara', ['60% increased Energy Shield'], 7] engine 187 pob 187
+ok       mark {'count': 8, 'per_enemy': 3, 'cap': 45} engine 24.0 pob 24
+16/16 ok; item_quality d16f4c0a307adaabb9a692df90069871aa20705ee3084243938b31889fb57d82; mark_effects dc2fcfa66e9c8e1a3dfa6bdf146cc02f6a46dcf29a1999ba8dcd1e4a7dcddff0

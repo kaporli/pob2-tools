@@ -61,3 +61,46 @@ def check(maxima, group, quality):
     if type(quality) is not int or not 0 <= quality <= maxima[group]:
         raise ValueError(f"item quality {quality!r} is outside 0..{maxima[group]} ({group})")
     return quality
+
+
+MAX_ADD = "local_maximum_quality_+"        # `{0:+d}% to Maximum Quality`
+MAX_SET = "local_maximum_quality_is_%"     # `Maximum Quality is {0}%`
+REFUSED = ("local_quality_does_not_increase_damage", "local_quality_does_not_increase_defences")
+WEAPON_SLOTS = ("Weapon 1", "Weapon 2")
+ARMOUR_SLOTS = ("Helmet", "Body Armour", "Gloves", "Boots")
+
+
+def group_of(item, weapon_ids):
+    """"weapon", "armour" or "other" (jewellery and anything else) for a worn item."""
+    slot = item["slot"]
+    if slot in WEAPON_SLOTS and item["base_id"] in weapon_ids:
+        return "weapon"
+    return "armour" if slot in ARMOUR_SLOTS or slot == "Weapon 2" else "other"
+
+
+def limit(item, weapon_ids, maxima, gear):
+    """(group, quality, maximum) of a worn item. Raises ValueError for quality on an item class with none, a quality outside
+    0..maximum, or an item mod that stops quality from scaling (`REFUSED`: only the alternate-quality mods carry them, none rolls
+    on a dropped item, and what they change is not modeled). The maximum is the client group maximum, plus the item's
+    `local_maximum_quality_+` mods, or the value of a `local_maximum_quality_is_%` mod (the larger when several; the client
+    gives no rule for combining them). `gear` is the gear mods index."""
+    group, quality = group_of(item, weapon_ids), item.get("quality", 0)
+    stats = []
+    for mod in item.get("mods", ()):
+        entry = gear[mod["mod_id"]] if mod.get("mod_id") in gear else None
+        if entry is not None:
+            stats += [(sid, v) for (sid, _), v in zip(entry["stats"], mod["values"])]
+    for sid, _ in stats:
+        if sid in REFUSED:
+            raise ValueError(f"item:{item['slot']}: {sid} is not modeled")
+    if group == "other":
+        if type(quality) is not int or quality != 0:
+            raise ValueError(f"item:{item['slot']}: quality on this item class is not modeled (must be 0)")
+        return group, 0, 0
+    top = maxima[group] + sum(v for sid, v in stats if sid == MAX_ADD)
+    setters = [v for sid, v in stats if sid == MAX_SET]
+    if setters:
+        top = max(setters)
+    if type(quality) is not int or not 0 <= quality <= top:
+        raise ValueError(f"item:{item['slot']}: quality {quality!r} is outside 0..{top}; the whole item is refused")
+    return group, quality, top
