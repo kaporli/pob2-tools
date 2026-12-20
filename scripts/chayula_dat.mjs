@@ -152,6 +152,13 @@ if (process.argv[4] === '--keystones') {
   // Superset of --stats: the keyword popups (keystone definitions) the stat texts link to.
   select.KeywordPopups = ['Id', 'Term', 'Definition']
 }
+if (process.argv[4] === '--overrides') {
+  // Class and ascendancy replacements of passive nodes (switchable nodes).
+  select.Characters = ['Id', 'Name']
+  select.Ascendancy = ['Id']
+  select.ClassPassiveSkillOverrides = ['CharacterToOverrideFor', 'SkillToOverride', 'Override']
+  select.AscendancyPassiveSkillOverrides = ['AscendancyToOverrideFor', 'SkillToOverride', 'Override']
+}
 if (process.argv[4] === '--live') {
   select.PassiveSkills.push('Ascendancy')
   select.BaseItemTypes = ['Id', 'Name']
