@@ -1,0 +1,697 @@
+{
+ "gameplay_validated": false,
+ "hashes": {
+  "p09-model-boss-open": "a0b5334dd56e9b6573546bbec1d48c266a0d7b1bb6e60b57c4d6b799674a247b",
+  "p09-model-boss-phased": "18c691aa264095bbe606193de60b36be17f7edb09345c5b3b822bd9ab04169a3",
+  "p09-model-clear-dense": "4994f28b064b1820cd88f8236dfbfb9f7620f4e56a19c57bd1dcc86865254dee",
+  "p09-model-clear-spread": "d49c46d46827a1a1e9151ad2b26a0721ae35393218e97a37cb6f5616c7a49095"
+ },
+ "monster_stats_sha256": "896307cbabff01851c876ebff0f7f535841f89dc0cf50301e47e99c0d6e4e723",
+ "schema": "workload-set/1",
+ "set_hash": "1c82960f963c6f26070e8900feb92b444e3c6075f89044e9eec3b53a8fc5d7f9",
+ "tier": "G3M",
+ "version": "p09-model-workloads/1",
+ "workloads": [
+  {
+   "assumptions": {
+    "attack_interval_us": {
+     "alternatives": [
+      800000,
+      2000000
+     ],
+     "basis": "the client files read here state no monster attack interval",
+     "value": 1200000
+    },
+    "attack_multiplier_pct": {
+     "alternatives": [
+      50,
+      200
+     ],
+     "basis": "the client files read here do not turn the level's damage into one hit; the multiplier is a declared percent of it",
+     "value": 100
+    },
+    "attack_shares_pct": {
+     "alternatives": [
+      {
+       "fire": 100
+      },
+      {
+       "fire": 50,
+       "physical": 50
+      }
+     ],
+     "basis": "the split of one hit over damage types is not client data",
+     "value": {
+      "physical": 100
+     }
+    },
+    "hit_horizon_s": {
+     "alternatives": [
+      240
+     ],
+     "basis": "the incoming hits are declared for this long; a clear that outlasts it fails rather than escapes the hits",
+     "value": 120
+    },
+    "layout_count": {
+     "alternatives": [
+      12,
+      36
+     ],
+     "basis": "layout presets are geometry inputs (combat/geometry dense_layout and spread_layout); packs are not client data",
+     "value": 24
+    },
+    "layout_spacing_units": {
+     "alternatives": [
+      7,
+      24
+     ],
+     "basis": "layout presets are geometry inputs (combat/geometry dense_layout and spread_layout); packs are not client data",
+     "value": 12
+    },
+    "life_multiplier_pct": {
+     "alternatives": [
+      150,
+      300
+     ],
+     "basis": "the captured client table holds no rarity or variety life multiplier; 100 is the table value as stored",
+     "value": 100
+    },
+    "monster_level": {
+     "alternatives": [
+      75,
+      84
+     ],
+     "basis": "the monster level is chosen; its life, armour, evasion, accuracy and damage are client values (DefaultMonsterStats)",
+     "value": 80
+    },
+    "resistances": {
+     "alternatives": [
+      {
+       "chaos": 0,
+       "cold": 25,
+       "fire": 25,
+       "lightning": 25
+      }
+     ],
+     "basis": "the captured client table holds no natural resistances (monster resistances are not in DefaultMonsterStats)",
+     "value": {
+      "chaos": 0,
+      "cold": 0,
+      "fire": 0,
+      "lightning": 0
+     }
+    },
+    "route_leg_units": {
+     "alternatives": [
+      150,
+      600
+     ],
+     "basis": "route length and speed are not client data; Character.ot Pathfinding.base_speed 37 has no stated unit",
+     "value": 300
+    },
+    "route_speed_units_per_s": {
+     "alternatives": [
+      60,
+      150
+     ],
+     "basis": "route length and speed are not client data; Character.ot Pathfinding.base_speed 37 has no stated unit",
+     "value": 100
+    },
+    "route_stops": {
+     "alternatives": [
+      1,
+      3
+     ],
+     "basis": "route length and speed are not client data; Character.ot Pathfinding.base_speed 37 has no stated unit",
+     "value": 2
+    },
+    "threshold_min_life_pct": {
+     "alternatives": [
+      10,
+      25
+     ],
+     "basis": "a stated pass threshold, not game data",
+     "value": 0
+    },
+    "threshold_timeout_s": {
+     "alternatives": [
+      45,
+      180
+     ],
+     "basis": "a stated pass threshold, not game data",
+     "value": 90
+    }
+   },
+   "gameplay_validated": false,
+   "id": "p09-model-clear-dense",
+   "kind": "clear",
+   "layout": "dense",
+   "schema": "workload/1",
+   "set_version": "p09-model-workloads/1",
+   "sources": {
+    "client_columns": [
+     "life",
+     "armour",
+     "evasion",
+     "accuracy",
+     "damage"
+    ],
+    "monster_stats": "catalog.monster_stats/1",
+    "monster_stats_sha256": "896307cbabff01851c876ebff0f7f535841f89dc0cf50301e47e99c0d6e4e723",
+    "route_unit": "ten units are one metre (client area radius unit)"
+   },
+   "tier": "G3M"
+  },
+  {
+   "assumptions": {
+    "attack_interval_us": {
+     "alternatives": [
+      800000,
+      2000000
+     ],
+     "basis": "the client files read here state no monster attack interval",
+     "value": 1200000
+    },
+    "attack_multiplier_pct": {
+     "alternatives": [
+      50,
+      200
+     ],
+     "basis": "the client files read here do not turn the level's damage into one hit; the multiplier is a declared percent of it",
+     "value": 100
+    },
+    "attack_shares_pct": {
+     "alternatives": [
+      {
+       "fire": 100
+      },
+      {
+       "fire": 50,
+       "physical": 50
+      }
+     ],
+     "basis": "the split of one hit over damage types is not client data",
+     "value": {
+      "physical": 100
+     }
+    },
+    "hit_horizon_s": {
+     "alternatives": [
+      240
+     ],
+     "basis": "the incoming hits are declared for this long; a clear that outlasts it fails rather than escapes the hits",
+     "value": 120
+    },
+    "layout_count": {
+     "alternatives": [
+      6,
+      18
+     ],
+     "basis": "layout presets are geometry inputs (combat/geometry dense_layout and spread_layout); packs are not client data",
+     "value": 12
+    },
+    "layout_spacing_units": {
+     "alternatives": [
+      31,
+      120
+     ],
+     "basis": "layout presets are geometry inputs (combat/geometry dense_layout and spread_layout); packs are not client data",
+     "value": 60
+    },
+    "life_multiplier_pct": {
+     "alternatives": [
+      150,
+      300
+     ],
+     "basis": "the captured client table holds no rarity or variety life multiplier; 100 is the table value as stored",
+     "value": 100
+    },
+    "monster_level": {
+     "alternatives": [
+      75,
+      84
+     ],
+     "basis": "the monster level is chosen; its life, armour, evasion, accuracy and damage are client values (DefaultMonsterStats)",
+     "value": 80
+    },
+    "resistances": {
+     "alternatives": [
+      {
+       "chaos": 0,
+       "cold": 25,
+       "fire": 25,
+       "lightning": 25
+      }
+     ],
+     "basis": "the captured client table holds no natural resistances (monster resistances are not in DefaultMonsterStats)",
+     "value": {
+      "chaos": 0,
+      "cold": 0,
+      "fire": 0,
+      "lightning": 0
+     }
+    },
+    "route_leg_units": {
+     "alternatives": [
+      150,
+      600
+     ],
+     "basis": "route length and speed are not client data; Character.ot Pathfinding.base_speed 37 has no stated unit",
+     "value": 300
+    },
+    "route_speed_units_per_s": {
+     "alternatives": [
+      60,
+      150
+     ],
+     "basis": "route length and speed are not client data; Character.ot Pathfinding.base_speed 37 has no stated unit",
+     "value": 100
+    },
+    "route_stops": {
+     "alternatives": [
+      1,
+      4
+     ],
+     "basis": "route length and speed are not client data; Character.ot Pathfinding.base_speed 37 has no stated unit",
+     "value": 3
+    },
+    "threshold_min_life_pct": {
+     "alternatives": [
+      10,
+      25
+     ],
+     "basis": "a stated pass threshold, not game data",
+     "value": 0
+    },
+    "threshold_timeout_s": {
+     "alternatives": [
+      45,
+      180
+     ],
+     "basis": "a stated pass threshold, not game data",
+     "value": 90
+    }
+   },
+   "gameplay_validated": false,
+   "id": "p09-model-clear-spread",
+   "kind": "clear",
+   "layout": "spread",
+   "schema": "workload/1",
+   "set_version": "p09-model-workloads/1",
+   "sources": {
+    "client_columns": [
+     "life",
+     "armour",
+     "evasion",
+     "accuracy",
+     "damage"
+    ],
+    "monster_stats": "catalog.monster_stats/1",
+    "monster_stats_sha256": "896307cbabff01851c876ebff0f7f535841f89dc0cf50301e47e99c0d6e4e723",
+    "route_unit": "ten units are one metre (client area radius unit)"
+   },
+   "tier": "G3M"
+  },
+  {
+   "assumptions": {
+    "attack_interval_us": {
+     "alternatives": [
+      1666666,
+      4166666
+     ],
+     "basis": "the client files read here state no monster attack interval",
+     "value": 2500000
+    },
+    "attack_multiplier_pct": {
+     "alternatives": [
+      150,
+      600
+     ],
+     "basis": "the client files read here do not turn the level's damage into one hit; the multiplier is a declared percent of it",
+     "value": 300
+    },
+    "attack_shares_pct": {
+     "alternatives": [
+      {
+       "fire": 100
+      },
+      {
+       "fire": 50,
+       "physical": 50
+      }
+     ],
+     "basis": "the split of one hit over damage types is not client data",
+     "value": {
+      "physical": 100
+     }
+    },
+    "hit_horizon_s": {
+     "alternatives": [
+      600
+     ],
+     "basis": "the incoming hits are declared for this long; a clear that outlasts it fails rather than escapes the hits",
+     "value": 300
+    },
+    "layout_count": {
+     "alternatives": [
+      2
+     ],
+     "basis": "a boss workload is one target; the alternative adds a second boss body (a test only)",
+     "value": 1
+    },
+    "layout_spacing_units": {
+     "alternatives": [
+      2
+     ],
+     "basis": "layout presets are geometry inputs (combat/geometry dense_layout and spread_layout); packs are not client data",
+     "value": 1
+    },
+    "life_multiplier_pct": {
+     "alternatives": [
+      3750,
+      7500
+     ],
+     "basis": "the captured client table holds no rarity or variety life multiplier; 100 is the table value as stored",
+     "value": 2500
+    },
+    "monster_level": {
+     "alternatives": [
+      75,
+      84
+     ],
+     "basis": "the monster level is chosen; its life, armour, evasion, accuracy and damage are client values (DefaultMonsterStats)",
+     "value": 80
+    },
+    "resistances": {
+     "alternatives": [
+      {
+       "chaos": 0,
+       "cold": 25,
+       "fire": 25,
+       "lightning": 25
+      }
+     ],
+     "basis": "the captured client table holds no natural resistances (monster resistances are not in DefaultMonsterStats)",
+     "value": {
+      "chaos": 20,
+      "cold": 30,
+      "fire": 30,
+      "lightning": 30
+     }
+    },
+    "route_leg_units": {
+     "alternatives": [
+      100,
+      400
+     ],
+     "basis": "route length and speed are not client data; Character.ot Pathfinding.base_speed 37 has no stated unit",
+     "value": 200
+    },
+    "route_speed_units_per_s": {
+     "alternatives": [
+      60,
+      150
+     ],
+     "basis": "route length and speed are not client data; Character.ot Pathfinding.base_speed 37 has no stated unit",
+     "value": 100
+    },
+    "route_stops": {
+     "alternatives": [
+      2
+     ],
+     "basis": "route length and speed are not client data; Character.ot Pathfinding.base_speed 37 has no stated unit",
+     "value": 1
+    },
+    "targetable_windows_s": {
+     "alternatives": [
+      [
+       [
+        0,
+        60
+       ],
+       [
+        75,
+        300
+       ]
+      ]
+     ],
+     "basis": "a boss that is always targetable; the alternative adds one invulnerable gap",
+     "value": [
+      [
+       0,
+       300
+      ]
+     ]
+    },
+    "threshold_min_life_pct": {
+     "alternatives": [
+      10,
+      25
+     ],
+     "basis": "a stated pass threshold, not game data",
+     "value": 0
+    },
+    "threshold_timeout_s": {
+     "alternatives": [
+      120,
+      480
+     ],
+     "basis": "a stated pass threshold, not game data",
+     "value": 240
+    }
+   },
+   "gameplay_validated": false,
+   "id": "p09-model-boss-open",
+   "kind": "boss",
+   "layout": "spread",
+   "schema": "workload/1",
+   "set_version": "p09-model-workloads/1",
+   "sources": {
+    "client_columns": [
+     "life",
+     "armour",
+     "evasion",
+     "accuracy",
+     "damage"
+    ],
+    "monster_stats": "catalog.monster_stats/1",
+    "monster_stats_sha256": "896307cbabff01851c876ebff0f7f535841f89dc0cf50301e47e99c0d6e4e723",
+    "route_unit": "ten units are one metre (client area radius unit)"
+   },
+   "tier": "G3M"
+  },
+  {
+   "assumptions": {
+    "attack_interval_us": {
+     "alternatives": [
+      1000000,
+      2500000
+     ],
+     "basis": "the client files read here state no monster attack interval",
+     "value": 1500000
+    },
+    "attack_multiplier_pct": {
+     "alternatives": [
+      75,
+      300
+     ],
+     "basis": "the client files read here do not turn the level's damage into one hit; the multiplier is a declared percent of it",
+     "value": 150
+    },
+    "attack_shares_pct": {
+     "alternatives": [
+      {
+       "fire": 100
+      },
+      {
+       "fire": 50,
+       "physical": 50
+      }
+     ],
+     "basis": "the split of one hit over damage types is not client data",
+     "value": {
+      "physical": 100
+     }
+    },
+    "hit_horizon_s": {
+     "alternatives": [
+      600
+     ],
+     "basis": "the incoming hits are declared for this long; a clear that outlasts it fails rather than escapes the hits",
+     "value": 300
+    },
+    "layout_count": {
+     "alternatives": [
+      2
+     ],
+     "basis": "a boss workload is one target; the alternative adds a second boss body (a test only)",
+     "value": 1
+    },
+    "layout_spacing_units": {
+     "alternatives": [
+      2
+     ],
+     "basis": "layout presets are geometry inputs (combat/geometry dense_layout and spread_layout); packs are not client data",
+     "value": 1
+    },
+    "life_multiplier_pct": {
+     "alternatives": [
+      6000,
+      12000
+     ],
+     "basis": "the captured client table holds no rarity or variety life multiplier; 100 is the table value as stored",
+     "value": 4000
+    },
+    "monster_level": {
+     "alternatives": [
+      78,
+      87
+     ],
+     "basis": "the monster level is chosen; its life, armour, evasion, accuracy and damage are client values (DefaultMonsterStats)",
+     "value": 83
+    },
+    "resistances": {
+     "alternatives": [
+      {
+       "chaos": 0,
+       "cold": 25,
+       "fire": 25,
+       "lightning": 25
+      }
+     ],
+     "basis": "the captured client table holds no natural resistances (monster resistances are not in DefaultMonsterStats)",
+     "value": {
+      "chaos": 20,
+      "cold": 40,
+      "fire": 40,
+      "lightning": 40
+     }
+    },
+    "route_leg_units": {
+     "alternatives": [
+      100,
+      400
+     ],
+     "basis": "route length and speed are not client data; Character.ot Pathfinding.base_speed 37 has no stated unit",
+     "value": 200
+    },
+    "route_speed_units_per_s": {
+     "alternatives": [
+      60,
+      150
+     ],
+     "basis": "route length and speed are not client data; Character.ot Pathfinding.base_speed 37 has no stated unit",
+     "value": 100
+    },
+    "route_stops": {
+     "alternatives": [
+      2
+     ],
+     "basis": "route length and speed are not client data; Character.ot Pathfinding.base_speed 37 has no stated unit",
+     "value": 1
+    },
+    "slam_interval_us": {
+     "alternatives": [
+      4000000,
+      9000000
+     ],
+     "basis": "the client files read here state no monster attack interval",
+     "value": 6000000
+    },
+    "slam_multiplier_pct": {
+     "alternatives": [
+      200,
+      800
+     ],
+     "basis": "the client files read here do not turn the level's damage into one hit; the multiplier is a declared percent of it",
+     "value": 400
+    },
+    "slam_shares_pct": {
+     "alternatives": [
+      {
+       "physical": 100
+      }
+     ],
+     "basis": "the split of one hit over damage types is not client data",
+     "value": {
+      "fire": 100
+     }
+    },
+    "targetable_windows_s": {
+     "alternatives": [
+      [
+       [
+        0,
+        20
+       ],
+       [
+        35,
+        55
+       ],
+       [
+        70,
+        300
+       ]
+      ],
+      [
+       [
+        0,
+        300
+       ]
+      ]
+     ],
+     "basis": "invulnerability windows are stated relative to the boss's arrival; the client files read here state no encounter timing",
+     "value": [
+      [
+       0,
+       20
+      ],
+      [
+       30,
+       50
+      ],
+      [
+       60,
+       300
+      ]
+     ]
+    },
+    "threshold_min_life_pct": {
+     "alternatives": [
+      10,
+      25
+     ],
+     "basis": "a stated pass threshold, not game data",
+     "value": 0
+    },
+    "threshold_timeout_s": {
+     "alternatives": [
+      120,
+      480
+     ],
+     "basis": "a stated pass threshold, not game data",
+     "value": 240
+    }
+   },
+   "gameplay_validated": false,
+   "id": "p09-model-boss-phased",
+   "kind": "boss",
+   "layout": "spread",
+   "schema": "workload/1",
+   "set_version": "p09-model-workloads/1",
+   "sources": {
+    "client_columns": [
+     "life",
+     "armour",
+     "evasion",
+     "accuracy",
+     "damage"
+    ],
+    "monster_stats": "catalog.monster_stats/1",
+    "monster_stats_sha256": "896307cbabff01851c876ebff0f7f535841f89dc0cf50301e47e99c0d6e4e723",
+    "route_unit": "ten units are one metre (client area radius unit)"
+   },
+   "tier": "G3M"
+  }
+ ]
+}

@@ -1,0 +1,1280 @@
+{
+ "build": "tests/workload_fixtures.py STRONG (invented software fixture)",
+ "set_version": "p09-model-workloads/1",
+ "workloads": {
+  "p09-model-boss-open": {
+   "result": {
+    "assumptions": {
+     "attack_interval_us": 2500000,
+     "attack_multiplier_pct": 300,
+     "attack_shares_pct": {
+      "physical": 100
+     },
+     "hit_horizon_s": 300,
+     "layout_count": 1,
+     "layout_spacing_units": 1,
+     "life_multiplier_pct": 2500,
+     "monster_level": 80,
+     "resistances": {
+      "chaos": 20,
+      "cold": 30,
+      "fire": 30,
+      "lightning": 30
+     },
+     "route_leg_units": 200,
+     "route_speed_units_per_s": 100,
+     "route_stops": 1,
+     "targetable_windows_s": [
+      [
+       0,
+       300
+      ]
+     ],
+     "threshold_min_life_pct": 0,
+     "threshold_timeout_s": 240
+    },
+    "build": {
+     "damage_per_hit": 15000,
+     "damage_scored_against": null,
+     "energy_shield": 2000,
+     "interval_us": 300000,
+     "life": 9000
+    },
+    "checks": {
+     "alive": true,
+     "complete": true,
+     "life_floor": true,
+     "mana": null,
+     "within_hit_horizon": true,
+     "within_timeout": true
+    },
+    "complete": true,
+    "gameplay_validated": false,
+    "geometry": {
+     "blocked_hits": 0,
+     "casts": 52,
+     "fight_us": 15300000,
+     "kills": 1,
+     "label": "proxy clear time",
+     "max_targets_in_a_use": 1,
+     "travel_us": 2000000,
+     "wait_us": 0
+    },
+    "label": "model-tier proxy time; not actual map completion time",
+    "mana": null,
+    "monster_stats_sha256": "896307cbabff01851c876ebff0f7f535841f89dc0cf50301e47e99c0d6e4e723",
+    "not_modeled": [
+     "monster behaviour, pathing and collision (every living target attacks on a fixed interval)",
+     "encounter scripting: adds, phase triggers, telegraphed attacks and dodging (windows are stated, not derived)",
+     "monster rarity and modifiers: life multiplier and resistances are assumptions, not client data",
+     "block, suppression, flasks, leech, recoup (see combat/incoming and combat/survival_run)",
+     "player movement skills, terrain and loot pickup",
+     "evasion (every hit lands)",
+     "life regeneration and energy shield recharge from client data (0 unless declared)",
+     "block, suppression, recoup, leech, flasks, damage taken modifiers (see incoming)"
+    ],
+    "pass": true,
+    "proxy_boss_time_us": 17300000,
+    "reasons": [],
+    "schema": "workload-result/1",
+    "survival": {
+     "completed": true,
+     "died_at_us": null,
+     "end_us": 17300000,
+     "energy_shield_left": 0.0,
+     "hits_applied": 6,
+     "hits_skipped": 114,
+     "life_left": 7214.935,
+     "mana_left": null,
+     "min_life": 7214.935,
+     "modeled": true,
+     "practical_gate": true,
+     "reason": "build is alive when the last target dies"
+    },
+    "tier": "G3M",
+    "validation": "model_estimate",
+    "workload": {
+     "hash": "a0b5334dd56e9b6573546bbec1d48c266a0d7b1bb6e60b57c4d6b799674a247b",
+     "id": "p09-model-boss-open",
+     "kind": "boss",
+     "set_version": "p09-model-workloads/1"
+    }
+   },
+   "sensitivity": [
+    {
+     "key": null,
+     "pass": true,
+     "reasons": [],
+     "time_us": 17300000,
+     "value": null
+    },
+    {
+     "key": "attack_interval_us",
+     "pass": true,
+     "reasons": [],
+     "time_us": 17300000,
+     "value": 1666666
+    },
+    {
+     "key": "attack_interval_us",
+     "pass": true,
+     "reasons": [],
+     "time_us": 17300000,
+     "value": 4166666
+    },
+    {
+     "key": "attack_multiplier_pct",
+     "pass": true,
+     "reasons": [],
+     "time_us": 17300000,
+     "value": 150
+    },
+    {
+     "key": "attack_multiplier_pct",
+     "pass": true,
+     "reasons": [],
+     "time_us": 17300000,
+     "value": 600
+    },
+    {
+     "key": "attack_shares_pct",
+     "pass": true,
+     "reasons": [],
+     "time_us": 17300000,
+     "value": {
+      "fire": 100
+     }
+    },
+    {
+     "key": "attack_shares_pct",
+     "pass": true,
+     "reasons": [],
+     "time_us": 17300000,
+     "value": {
+      "fire": 50,
+      "physical": 50
+     }
+    },
+    {
+     "key": "hit_horizon_s",
+     "pass": true,
+     "reasons": [],
+     "time_us": 17300000,
+     "value": 600
+    },
+    {
+     "key": "layout_count",
+     "pass": true,
+     "reasons": [],
+     "time_us": 17300000,
+     "value": 2
+    },
+    {
+     "key": "layout_spacing_units",
+     "pass": true,
+     "reasons": [],
+     "time_us": 17300000,
+     "value": 2
+    },
+    {
+     "key": "life_multiplier_pct",
+     "pass": true,
+     "reasons": [],
+     "time_us": 25100000,
+     "value": 3750
+    },
+    {
+     "key": "life_multiplier_pct",
+     "pass": false,
+     "reasons": [
+      "build dies at 45000000 us before the last target dies"
+     ],
+     "time_us": 48500000,
+     "value": 7500
+    },
+    {
+     "key": "monster_level",
+     "pass": true,
+     "reasons": [],
+     "time_us": 11300000,
+     "value": 75
+    },
+    {
+     "key": "monster_level",
+     "pass": true,
+     "reasons": [],
+     "time_us": 19400000,
+     "value": 84
+    },
+    {
+     "key": "resistances",
+     "pass": true,
+     "reasons": [],
+     "time_us": 17300000,
+     "value": {
+      "chaos": 0,
+      "cold": 25,
+      "fire": 25,
+      "lightning": 25
+     }
+    },
+    {
+     "key": "route_leg_units",
+     "pass": true,
+     "reasons": [],
+     "time_us": 16300000,
+     "value": 100
+    },
+    {
+     "key": "route_leg_units",
+     "pass": true,
+     "reasons": [],
+     "time_us": 19300000,
+     "value": 400
+    },
+    {
+     "key": "route_speed_units_per_s",
+     "pass": true,
+     "reasons": [],
+     "time_us": 18633334,
+     "value": 60
+    },
+    {
+     "key": "route_speed_units_per_s",
+     "pass": true,
+     "reasons": [],
+     "time_us": 16633334,
+     "value": 150
+    },
+    {
+     "key": "route_stops",
+     "pass": true,
+     "reasons": [],
+     "time_us": 34600000,
+     "value": 2
+    },
+    {
+     "key": "targetable_windows_s",
+     "pass": true,
+     "reasons": [],
+     "time_us": 17300000,
+     "value": [
+      [
+       0,
+       60
+      ],
+      [
+       75,
+       300
+      ]
+     ]
+    },
+    {
+     "key": "threshold_min_life_pct",
+     "pass": true,
+     "reasons": [],
+     "time_us": 17300000,
+     "value": 10
+    },
+    {
+     "key": "threshold_min_life_pct",
+     "pass": true,
+     "reasons": [],
+     "time_us": 17300000,
+     "value": 25
+    },
+    {
+     "key": "threshold_timeout_s",
+     "pass": true,
+     "reasons": [],
+     "time_us": 17300000,
+     "value": 120
+    },
+    {
+     "key": "threshold_timeout_s",
+     "pass": true,
+     "reasons": [],
+     "time_us": 17300000,
+     "value": 480
+    }
+   ]
+  },
+  "p09-model-boss-phased": {
+   "result": {
+    "assumptions": {
+     "attack_interval_us": 1500000,
+     "attack_multiplier_pct": 150,
+     "attack_shares_pct": {
+      "physical": 100
+     },
+     "hit_horizon_s": 300,
+     "layout_count": 1,
+     "layout_spacing_units": 1,
+     "life_multiplier_pct": 4000,
+     "monster_level": 83,
+     "resistances": {
+      "chaos": 20,
+      "cold": 40,
+      "fire": 40,
+      "lightning": 40
+     },
+     "route_leg_units": 200,
+     "route_speed_units_per_s": 100,
+     "route_stops": 1,
+     "slam_interval_us": 6000000,
+     "slam_multiplier_pct": 400,
+     "slam_shares_pct": {
+      "fire": 100
+     },
+     "targetable_windows_s": [
+      [
+       0,
+       20
+      ],
+      [
+       30,
+       50
+      ],
+      [
+       60,
+       300
+      ]
+     ],
+     "threshold_min_life_pct": 0,
+     "threshold_timeout_s": 240
+    },
+    "build": {
+     "damage_per_hit": 15000,
+     "damage_scored_against": null,
+     "energy_shield": 2000,
+     "interval_us": 300000,
+     "life": 9000
+    },
+    "checks": {
+     "alive": true,
+     "complete": true,
+     "life_floor": true,
+     "mana": null,
+     "within_hit_horizon": true,
+     "within_timeout": true
+    },
+    "complete": true,
+    "gameplay_validated": false,
+    "geometry": {
+     "blocked_hits": 0,
+     "casts": 91,
+     "fight_us": 27000000,
+     "kills": 1,
+     "label": "proxy clear time",
+     "max_targets_in_a_use": 1,
+     "travel_us": 2000000,
+     "wait_us": 9900000
+    },
+    "label": "model-tier proxy time; not actual map completion time",
+    "mana": null,
+    "monster_stats_sha256": "896307cbabff01851c876ebff0f7f535841f89dc0cf50301e47e99c0d6e4e723",
+    "not_modeled": [
+     "monster behaviour, pathing and collision (every living target attacks on a fixed interval)",
+     "encounter scripting: adds, phase triggers, telegraphed attacks and dodging (windows are stated, not derived)",
+     "monster rarity and modifiers: life multiplier and resistances are assumptions, not client data",
+     "block, suppression, flasks, leech, recoup (see combat/incoming and combat/survival_run)",
+     "player movement skills, terrain and loot pickup",
+     "evasion (every hit lands)",
+     "life regeneration and energy shield recharge from client data (0 unless declared)",
+     "block, suppression, recoup, leech, flasks, damage taken modifiers (see incoming)"
+    ],
+    "pass": true,
+    "proxy_boss_time_us": 38900000,
+    "reasons": [],
+    "schema": "workload-result/1",
+    "survival": {
+     "completed": true,
+     "died_at_us": null,
+     "end_us": 38900000,
+     "energy_shield_left": 0.0,
+     "hits_applied": 30,
+     "hits_skipped": 220,
+     "life_left": 2526.08,
+     "mana_left": null,
+     "min_life": 2526.08,
+     "modeled": true,
+     "practical_gate": true,
+     "reason": "build is alive when the last target dies"
+    },
+    "tier": "G3M",
+    "validation": "model_estimate",
+    "workload": {
+     "hash": "18c691aa264095bbe606193de60b36be17f7edb09345c5b3b822bd9ab04169a3",
+     "id": "p09-model-boss-phased",
+     "kind": "boss",
+     "set_version": "p09-model-workloads/1"
+    }
+   },
+   "sensitivity": [
+    {
+     "key": null,
+     "pass": true,
+     "reasons": [],
+     "time_us": 38900000,
+     "value": null
+    },
+    {
+     "key": "attack_interval_us",
+     "pass": false,
+     "reasons": [
+      "build dies at 36000000 us before the last target dies"
+     ],
+     "time_us": 38900000,
+     "value": 1000000
+    },
+    {
+     "key": "attack_interval_us",
+     "pass": true,
+     "reasons": [],
+     "time_us": 38900000,
+     "value": 2500000
+    },
+    {
+     "key": "attack_multiplier_pct",
+     "pass": true,
+     "reasons": [],
+     "time_us": 38900000,
+     "value": 75
+    },
+    {
+     "key": "attack_multiplier_pct",
+     "pass": false,
+     "reasons": [
+      "build dies at 22500000 us before the last target dies"
+     ],
+     "time_us": 38900000,
+     "value": 300
+    },
+    {
+     "key": "attack_shares_pct",
+     "pass": true,
+     "reasons": [],
+     "time_us": 38900000,
+     "value": {
+      "fire": 100
+     }
+    },
+    {
+     "key": "attack_shares_pct",
+     "pass": true,
+     "reasons": [],
+     "time_us": 38900000,
+     "value": {
+      "fire": 50,
+      "physical": 50
+     }
+    },
+    {
+     "key": "hit_horizon_s",
+     "pass": true,
+     "reasons": [],
+     "time_us": 38900000,
+     "value": 600
+    },
+    {
+     "key": "layout_count",
+     "pass": false,
+     "reasons": [
+      "build dies at 25500000 us before the last target dies"
+     ],
+     "time_us": 38900000,
+     "value": 2
+    },
+    {
+     "key": "layout_spacing_units",
+     "pass": true,
+     "reasons": [],
+     "time_us": 38900000,
+     "value": 2
+    },
+    {
+     "key": "life_multiplier_pct",
+     "pass": false,
+     "reasons": [
+      "build dies at 48000000 us before the last target dies"
+     ],
+     "time_us": 62300000,
+     "value": 6000
+    },
+    {
+     "key": "life_multiplier_pct",
+     "pass": false,
+     "reasons": [
+      "build dies at 48000000 us before the last target dies"
+     ],
+     "time_us": 103100000,
+     "value": 12000
+    },
+    {
+     "key": "monster_level",
+     "pass": true,
+     "reasons": [],
+     "time_us": 20300000,
+     "value": 78
+    },
+    {
+     "key": "monster_level",
+     "pass": false,
+     "reasons": [
+      "build dies at 42000000 us before the last target dies"
+     ],
+     "time_us": 42200000,
+     "value": 87
+    },
+    {
+     "key": "resistances",
+     "pass": true,
+     "reasons": [],
+     "time_us": 38900000,
+     "value": {
+      "chaos": 0,
+      "cold": 25,
+      "fire": 25,
+      "lightning": 25
+     }
+    },
+    {
+     "key": "route_leg_units",
+     "pass": true,
+     "reasons": [],
+     "time_us": 37900000,
+     "value": 100
+    },
+    {
+     "key": "route_leg_units",
+     "pass": true,
+     "reasons": [],
+     "time_us": 40900000,
+     "value": 400
+    },
+    {
+     "key": "route_speed_units_per_s",
+     "pass": true,
+     "reasons": [],
+     "time_us": 40233334,
+     "value": 60
+    },
+    {
+     "key": "route_speed_units_per_s",
+     "pass": true,
+     "reasons": [],
+     "time_us": 38233334,
+     "value": 150
+    },
+    {
+     "key": "route_stops",
+     "pass": false,
+     "reasons": [
+      "build dies at 51000000 us before the last target dies"
+     ],
+     "time_us": 77900000,
+     "value": 2
+    },
+    {
+     "key": "slam_interval_us",
+     "pass": true,
+     "reasons": [],
+     "time_us": 38900000,
+     "value": 4000000
+    },
+    {
+     "key": "slam_interval_us",
+     "pass": true,
+     "reasons": [],
+     "time_us": 38900000,
+     "value": 9000000
+    },
+    {
+     "key": "slam_multiplier_pct",
+     "pass": true,
+     "reasons": [],
+     "time_us": 38900000,
+     "value": 200
+    },
+    {
+     "key": "slam_multiplier_pct",
+     "pass": true,
+     "reasons": [],
+     "time_us": 38900000,
+     "value": 800
+    },
+    {
+     "key": "slam_shares_pct",
+     "pass": false,
+     "reasons": [
+      "build dies at 36000000 us before the last target dies"
+     ],
+     "time_us": 38900000,
+     "value": {
+      "physical": 100
+     }
+    },
+    {
+     "key": "targetable_windows_s",
+     "pass": true,
+     "reasons": [],
+     "time_us": 43900000,
+     "value": [
+      [
+       0,
+       20
+      ],
+      [
+       35,
+       55
+      ],
+      [
+       70,
+       300
+      ]
+     ]
+    },
+    {
+     "key": "targetable_windows_s",
+     "pass": true,
+     "reasons": [],
+     "time_us": 29000000,
+     "value": [
+      [
+       0,
+       300
+      ]
+     ]
+    },
+    {
+     "key": "threshold_min_life_pct",
+     "pass": true,
+     "reasons": [],
+     "time_us": 38900000,
+     "value": 10
+    },
+    {
+     "key": "threshold_min_life_pct",
+     "pass": true,
+     "reasons": [],
+     "time_us": 38900000,
+     "value": 25
+    },
+    {
+     "key": "threshold_timeout_s",
+     "pass": true,
+     "reasons": [],
+     "time_us": 38900000,
+     "value": 120
+    },
+    {
+     "key": "threshold_timeout_s",
+     "pass": true,
+     "reasons": [],
+     "time_us": 38900000,
+     "value": 480
+    }
+   ]
+  },
+  "p09-model-clear-dense": {
+   "result": {
+    "assumptions": {
+     "attack_interval_us": 1200000,
+     "attack_multiplier_pct": 100,
+     "attack_shares_pct": {
+      "physical": 100
+     },
+     "hit_horizon_s": 120,
+     "layout_count": 24,
+     "layout_spacing_units": 12,
+     "life_multiplier_pct": 100,
+     "monster_level": 80,
+     "resistances": {
+      "chaos": 0,
+      "cold": 0,
+      "fire": 0,
+      "lightning": 0
+     },
+     "route_leg_units": 300,
+     "route_speed_units_per_s": 100,
+     "route_stops": 2,
+     "threshold_min_life_pct": 0,
+     "threshold_timeout_s": 90
+    },
+    "build": {
+     "damage_per_hit": 15000,
+     "damage_scored_against": null,
+     "energy_shield": 2000,
+     "interval_us": 300000,
+     "life": 9000
+    },
+    "checks": {
+     "alive": true,
+     "complete": true,
+     "life_floor": true,
+     "mana": null,
+     "within_hit_horizon": true,
+     "within_timeout": true
+    },
+    "complete": true,
+    "gameplay_validated": false,
+    "geometry": {
+     "blocked_hits": 0,
+     "casts": 6,
+     "fight_us": 1200000,
+     "kills": 48,
+     "label": "proxy clear time",
+     "max_targets_in_a_use": 24,
+     "travel_us": 6000000,
+     "wait_us": 0
+    },
+    "label": "model-tier proxy time; not actual map completion time",
+    "mana": null,
+    "monster_stats_sha256": "896307cbabff01851c876ebff0f7f535841f89dc0cf50301e47e99c0d6e4e723",
+    "not_modeled": [
+     "monster behaviour, pathing and collision (every living target attacks on a fixed interval)",
+     "encounter scripting: adds, phase triggers, telegraphed attacks and dodging (windows are stated, not derived)",
+     "monster rarity and modifiers: life multiplier and resistances are assumptions, not client data",
+     "block, suppression, flasks, leech, recoup (see combat/incoming and combat/survival_run)",
+     "player movement skills, terrain and loot pickup",
+     "evasion (every hit lands)",
+     "life regeneration and energy shield recharge from client data (0 unless declared)",
+     "block, suppression, recoup, leech, flasks, damage taken modifiers (see incoming)"
+    ],
+    "pass": true,
+    "proxy_clear_time_us": 7200000,
+    "reasons": [],
+    "schema": "workload-result/1",
+    "survival": {
+     "completed": true,
+     "died_at_us": null,
+     "end_us": 7200000,
+     "energy_shield_left": 0.0,
+     "hits_applied": 48,
+     "hits_skipped": 4752,
+     "life_left": 5232.282,
+     "mana_left": null,
+     "min_life": 5232.282,
+     "modeled": true,
+     "practical_gate": true,
+     "reason": "build is alive when the last target dies"
+    },
+    "tier": "G3M",
+    "validation": "model_estimate",
+    "workload": {
+     "hash": "4994f28b064b1820cd88f8236dfbfb9f7620f4e56a19c57bd1dcc86865254dee",
+     "id": "p09-model-clear-dense",
+     "kind": "clear",
+     "set_version": "p09-model-workloads/1"
+    }
+   },
+   "sensitivity": [
+    {
+     "key": null,
+     "pass": true,
+     "reasons": [],
+     "time_us": 7200000,
+     "value": null
+    },
+    {
+     "key": "attack_interval_us",
+     "pass": true,
+     "reasons": [],
+     "time_us": 7200000,
+     "value": 800000
+    },
+    {
+     "key": "attack_interval_us",
+     "pass": true,
+     "reasons": [],
+     "time_us": 7200000,
+     "value": 2000000
+    },
+    {
+     "key": "attack_multiplier_pct",
+     "pass": true,
+     "reasons": [],
+     "time_us": 7200000,
+     "value": 50
+    },
+    {
+     "key": "attack_multiplier_pct",
+     "pass": false,
+     "reasons": [
+      "build dies at 7200000 us before the last target dies"
+     ],
+     "time_us": 7200000,
+     "value": 200
+    },
+    {
+     "key": "attack_shares_pct",
+     "pass": true,
+     "reasons": [],
+     "time_us": 7200000,
+     "value": {
+      "fire": 100
+     }
+    },
+    {
+     "key": "attack_shares_pct",
+     "pass": true,
+     "reasons": [],
+     "time_us": 7200000,
+     "value": {
+      "fire": 50,
+      "physical": 50
+     }
+    },
+    {
+     "key": "hit_horizon_s",
+     "pass": true,
+     "reasons": [],
+     "time_us": 7200000,
+     "value": 240
+    },
+    {
+     "key": "layout_count",
+     "pass": true,
+     "reasons": [],
+     "time_us": 7200000,
+     "value": 12
+    },
+    {
+     "key": "layout_count",
+     "pass": true,
+     "reasons": [],
+     "time_us": 7200000,
+     "value": 36
+    },
+    {
+     "key": "layout_spacing_units",
+     "pass": true,
+     "reasons": [],
+     "time_us": 7200000,
+     "value": 7
+    },
+    {
+     "key": "layout_spacing_units",
+     "pass": true,
+     "reasons": [],
+     "time_us": 7200000,
+     "value": 24
+    },
+    {
+     "key": "life_multiplier_pct",
+     "pass": true,
+     "reasons": [],
+     "time_us": 7800000,
+     "value": 150
+    },
+    {
+     "key": "life_multiplier_pct",
+     "pass": false,
+     "reasons": [
+      "build dies at 9600000 us before the last target dies"
+     ],
+     "time_us": 9600000,
+     "value": 300
+    },
+    {
+     "key": "monster_level",
+     "pass": true,
+     "reasons": [],
+     "time_us": 6600000,
+     "value": 75
+    },
+    {
+     "key": "monster_level",
+     "pass": true,
+     "reasons": [],
+     "time_us": 7200000,
+     "value": 84
+    },
+    {
+     "key": "resistances",
+     "pass": true,
+     "reasons": [],
+     "time_us": 7200000,
+     "value": {
+      "chaos": 0,
+      "cold": 25,
+      "fire": 25,
+      "lightning": 25
+     }
+    },
+    {
+     "key": "route_leg_units",
+     "pass": true,
+     "reasons": [],
+     "time_us": 4200000,
+     "value": 150
+    },
+    {
+     "key": "route_leg_units",
+     "pass": true,
+     "reasons": [],
+     "time_us": 13200000,
+     "value": 600
+    },
+    {
+     "key": "route_speed_units_per_s",
+     "pass": true,
+     "reasons": [],
+     "time_us": 11200000,
+     "value": 60
+    },
+    {
+     "key": "route_speed_units_per_s",
+     "pass": true,
+     "reasons": [],
+     "time_us": 5200000,
+     "value": 150
+    },
+    {
+     "key": "route_stops",
+     "pass": true,
+     "reasons": [],
+     "time_us": 3600000,
+     "value": 1
+    },
+    {
+     "key": "route_stops",
+     "pass": true,
+     "reasons": [],
+     "time_us": 10800000,
+     "value": 3
+    },
+    {
+     "key": "threshold_min_life_pct",
+     "pass": true,
+     "reasons": [],
+     "time_us": 7200000,
+     "value": 10
+    },
+    {
+     "key": "threshold_min_life_pct",
+     "pass": true,
+     "reasons": [],
+     "time_us": 7200000,
+     "value": 25
+    },
+    {
+     "key": "threshold_timeout_s",
+     "pass": true,
+     "reasons": [],
+     "time_us": 7200000,
+     "value": 45
+    },
+    {
+     "key": "threshold_timeout_s",
+     "pass": true,
+     "reasons": [],
+     "time_us": 7200000,
+     "value": 180
+    }
+   ]
+  },
+  "p09-model-clear-spread": {
+   "result": {
+    "assumptions": {
+     "attack_interval_us": 1200000,
+     "attack_multiplier_pct": 100,
+     "attack_shares_pct": {
+      "physical": 100
+     },
+     "hit_horizon_s": 120,
+     "layout_count": 12,
+     "layout_spacing_units": 60,
+     "life_multiplier_pct": 100,
+     "monster_level": 80,
+     "resistances": {
+      "chaos": 0,
+      "cold": 0,
+      "fire": 0,
+      "lightning": 0
+     },
+     "route_leg_units": 300,
+     "route_speed_units_per_s": 100,
+     "route_stops": 3,
+     "threshold_min_life_pct": 0,
+     "threshold_timeout_s": 90
+    },
+    "build": {
+     "damage_per_hit": 15000,
+     "damage_scored_against": null,
+     "energy_shield": 2000,
+     "interval_us": 300000,
+     "life": 9000
+    },
+    "checks": {
+     "alive": true,
+     "complete": true,
+     "life_floor": true,
+     "mana": null,
+     "within_hit_horizon": true,
+     "within_timeout": true
+    },
+    "complete": true,
+    "gameplay_validated": false,
+    "geometry": {
+     "blocked_hits": 0,
+     "casts": 36,
+     "fight_us": 9900000,
+     "kills": 36,
+     "label": "proxy clear time",
+     "max_targets_in_a_use": 3,
+     "travel_us": 9000000,
+     "wait_us": 0
+    },
+    "label": "model-tier proxy time; not actual map completion time",
+    "mana": null,
+    "monster_stats_sha256": "896307cbabff01851c876ebff0f7f535841f89dc0cf50301e47e99c0d6e4e723",
+    "not_modeled": [
+     "monster behaviour, pathing and collision (every living target attacks on a fixed interval)",
+     "encounter scripting: adds, phase triggers, telegraphed attacks and dodging (windows are stated, not derived)",
+     "monster rarity and modifiers: life multiplier and resistances are assumptions, not client data",
+     "block, suppression, flasks, leech, recoup (see combat/incoming and combat/survival_run)",
+     "player movement skills, terrain and loot pickup",
+     "evasion (every hit lands)",
+     "life regeneration and energy shield recharge from client data (0 unless declared)",
+     "block, suppression, recoup, leech, flasks, damage taken modifiers (see incoming)"
+    ],
+    "pass": true,
+    "proxy_clear_time_us": 18900000,
+    "reasons": [],
+    "schema": "workload-result/1",
+    "survival": {
+     "completed": true,
+     "died_at_us": null,
+     "end_us": 18900000,
+     "energy_shield_left": 0.0,
+     "hits_applied": 72,
+     "hits_skipped": 3528,
+     "life_left": 2348.422,
+     "mana_left": null,
+     "min_life": 2348.422,
+     "modeled": true,
+     "practical_gate": true,
+     "reason": "build is alive when the last target dies"
+    },
+    "tier": "G3M",
+    "validation": "model_estimate",
+    "workload": {
+     "hash": "d49c46d46827a1a1e9151ad2b26a0721ae35393218e97a37cb6f5616c7a49095",
+     "id": "p09-model-clear-spread",
+     "kind": "clear",
+     "set_version": "p09-model-workloads/1"
+    }
+   },
+   "sensitivity": [
+    {
+     "key": null,
+     "pass": true,
+     "reasons": [],
+     "time_us": 18900000,
+     "value": null
+    },
+    {
+     "key": "attack_interval_us",
+     "pass": true,
+     "reasons": [],
+     "time_us": 18900000,
+     "value": 800000
+    },
+    {
+     "key": "attack_interval_us",
+     "pass": true,
+     "reasons": [],
+     "time_us": 18900000,
+     "value": 2000000
+    },
+    {
+     "key": "attack_multiplier_pct",
+     "pass": true,
+     "reasons": [],
+     "time_us": 18900000,
+     "value": 50
+    },
+    {
+     "key": "attack_multiplier_pct",
+     "pass": false,
+     "reasons": [
+      "build dies at 9600000 us before the last target dies"
+     ],
+     "time_us": 18900000,
+     "value": 200
+    },
+    {
+     "key": "attack_shares_pct",
+     "pass": true,
+     "reasons": [],
+     "time_us": 18900000,
+     "value": {
+      "fire": 100
+     }
+    },
+    {
+     "key": "attack_shares_pct",
+     "pass": true,
+     "reasons": [],
+     "time_us": 18900000,
+     "value": {
+      "fire": 50,
+      "physical": 50
+     }
+    },
+    {
+     "key": "hit_horizon_s",
+     "pass": true,
+     "reasons": [],
+     "time_us": 18900000,
+     "value": 240
+    },
+    {
+     "key": "layout_count",
+     "pass": true,
+     "reasons": [],
+     "time_us": 13500000,
+     "value": 6
+    },
+    {
+     "key": "layout_count",
+     "pass": false,
+     "reasons": [
+      "build dies at 19200000 us before the last target dies"
+     ],
+     "time_us": 24300000,
+     "value": 18
+    },
+    {
+     "key": "layout_spacing_units",
+     "pass": true,
+     "reasons": [],
+     "time_us": 13500000,
+     "value": 31
+    },
+    {
+     "key": "layout_spacing_units",
+     "pass": false,
+     "reasons": [
+      "build dies at 20400000 us before the last target dies"
+     ],
+     "time_us": 40500000,
+     "value": 120
+    },
+    {
+     "key": "life_multiplier_pct",
+     "pass": true,
+     "reasons": [],
+     "time_us": 22500000,
+     "value": 150
+    },
+    {
+     "key": "life_multiplier_pct",
+     "pass": false,
+     "reasons": [
+      "build dies at 18000000 us before the last target dies"
+     ],
+     "time_us": 33300000,
+     "value": 300
+    },
+    {
+     "key": "monster_level",
+     "pass": true,
+     "reasons": [],
+     "time_us": 15300000,
+     "value": 75
+    },
+    {
+     "key": "monster_level",
+     "pass": true,
+     "reasons": [],
+     "time_us": 18900000,
+     "value": 84
+    },
+    {
+     "key": "resistances",
+     "pass": true,
+     "reasons": [],
+     "time_us": 18900000,
+     "value": {
+      "chaos": 0,
+      "cold": 25,
+      "fire": 25,
+      "lightning": 25
+     }
+    },
+    {
+     "key": "route_leg_units",
+     "pass": true,
+     "reasons": [],
+     "time_us": 14400000,
+     "value": 150
+    },
+    {
+     "key": "route_leg_units",
+     "pass": true,
+     "reasons": [],
+     "time_us": 27900000,
+     "value": 600
+    },
+    {
+     "key": "route_speed_units_per_s",
+     "pass": true,
+     "reasons": [],
+     "time_us": 24900000,
+     "value": 60
+    },
+    {
+     "key": "route_speed_units_per_s",
+     "pass": true,
+     "reasons": [],
+     "time_us": 15900000,
+     "value": 150
+    },
+    {
+     "key": "route_stops",
+     "pass": true,
+     "reasons": [],
+     "time_us": 6300000,
+     "value": 1
+    },
+    {
+     "key": "route_stops",
+     "pass": true,
+     "reasons": [],
+     "time_us": 25200000,
+     "value": 4
+    },
+    {
+     "key": "threshold_min_life_pct",
+     "pass": true,
+     "reasons": [],
+     "time_us": 18900000,
+     "value": 10
+    },
+    {
+     "key": "threshold_min_life_pct",
+     "pass": true,
+     "reasons": [],
+     "time_us": 18900000,
+     "value": 25
+    },
+    {
+     "key": "threshold_timeout_s",
+     "pass": true,
+     "reasons": [],
+     "time_us": 18900000,
+     "value": 45
+    },
+    {
+     "key": "threshold_timeout_s",
+     "pass": true,
+     "reasons": [],
+     "time_us": 18900000,
+     "value": 180
+    }
+   ]
+  }
+ }
+}

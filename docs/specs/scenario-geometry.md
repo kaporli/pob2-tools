@@ -165,6 +165,8 @@ Hit overlap between a projectile and its explosion, movement while casting, mons
 range-scaled radii, a fork angle, forks of forked projectiles, support eligibility (the caller declares which supports apply), one stat set's use of another's constants.
 The pierce half width, the fork range, the chain range of a projectile skill and the area rows are declared inputs.
 
+Model-tier clear and boss workloads built on this module (definitions, thresholds, sensitivity): `docs/specs/workloads.md`.
+
 ## Acceptance of #82
 
 | Line | Status | Test (`tests/unit/test_scenario_geometry.py`) |
