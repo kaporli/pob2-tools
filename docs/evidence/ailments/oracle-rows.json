@@ -1,0 +1,684 @@
+{
+ "rows": [
+  {
+   "agree": true,
+   "ailment": "ignite",
+   "engine": {
+    "chance": 0.6652829006727133,
+    "dps": 1.989248269221164,
+    "duration": 5.0,
+    "enemy_multiplier": 1.0,
+    "stack_potential": 0.027720120861362944
+   },
+   "overlap": false,
+   "pob": {
+    "chance": 0.66528290067272,
+    "dps": 1.9892482692212,
+    "duration": 5,
+    "enemy_multiplier": 1,
+    "stack_potential": 0.027720120861363
+   },
+   "row": "ignite_base",
+   "threshold_engine": 71303,
+   "threshold_pob": 71303
+  },
+  {
+   "agree": true,
+   "ailment": "ignite",
+   "engine": {
+    "chance": 0.6652829006727133,
+    "dps": 2.387097923065397,
+    "duration": 5.0,
+    "enemy_multiplier": 1.0,
+    "stack_potential": 0.027720120861362944
+   },
+   "overlap": false,
+   "pob": {
+    "chance": 0.66528290067272,
+    "dps": 2.3870979230654,
+    "duration": 5,
+    "enemy_multiplier": 1,
+    "stack_potential": 0.027720120861363
+   },
+   "row": "ignite_magnitude",
+   "threshold_engine": 71303,
+   "threshold_pob": 71303
+  },
+  {
+   "agree": true,
+   "ailment": "ignite",
+   "engine": {
+    "chance": 0.6652829006727133,
+    "dps": 2.387097923065397,
+    "duration": 6.0,
+    "enemy_multiplier": 1.0,
+    "stack_potential": 0.033264145033635534
+   },
+   "overlap": false,
+   "pob": {
+    "chance": 0.66528290067272,
+    "dps": 2.3870979230654,
+    "duration": 6,
+    "enemy_multiplier": 1,
+    "stack_potential": 0.033264145033636
+   },
+   "row": "ignite_duration",
+   "threshold_engine": 71303,
+   "threshold_pob": 71303
+  },
+  {
+   "agree": true,
+   "ailment": "ignite",
+   "engine": {
+    "chance": 0.7983394808072559,
+    "dps": 2.387097923065397,
+    "duration": 5.0,
+    "enemy_multiplier": 1.0,
+    "stack_potential": 0.033264145033635534
+   },
+   "overlap": false,
+   "pob": {
+    "chance": 0.79833948080726,
+    "dps": 2.3870979230654,
+    "duration": 5,
+    "enemy_multiplier": 1,
+    "stack_potential": 0.033264145033636
+   },
+   "row": "ignite_chance_increase",
+   "threshold_engine": 71303,
+   "threshold_pob": 71303
+  },
+  {
+   "agree": true,
+   "ailment": "ignite",
+   "engine": {
+    "chance": 0.6652829006727133,
+    "dps": 1.989248269221164,
+    "duration": 4.166666666666667,
+    "enemy_multiplier": 1.0,
+    "stack_potential": 0.02310010071780245
+   },
+   "overlap": false,
+   "pob": {
+    "chance": 0.66528290067272,
+    "dps": 1.9892482692212,
+    "duration": 4.1666666666667,
+    "enemy_multiplier": 1,
+    "stack_potential": 0.023100100717803
+   },
+   "row": "ignite_faster",
+   "threshold_engine": 71303,
+   "threshold_pob": 71303
+  },
+  {
+   "agree": true,
+   "ailment": "ignite",
+   "engine": {
+    "chance": 0.6652829006727133,
+    "dps": 1.4919362019158728,
+    "duration": 5.0,
+    "enemy_multiplier": 0.75,
+    "stack_potential": 0.027720120861362944
+   },
+   "overlap": false,
+   "pob": {
+    "chance": 0.66528290067272,
+    "dps": 1.4919362019159,
+    "duration": 5,
+    "enemy_multiplier": 0.75,
+    "stack_potential": 0.027720120861363
+   },
+   "row": "ignite_fire_resistance_25",
+   "threshold_engine": 71303,
+   "threshold_pob": 71303
+  },
+  {
+   "agree": true,
+   "ailment": "ignite",
+   "engine": {
+    "chance": 0.9313960609417986,
+    "dps": 4.072985831230333,
+    "duration": 5.681818181818182,
+    "enemy_multiplier": 0.9,
+    "stack_potential": 0.04410019227944105
+   },
+   "overlap": false,
+   "pob": {
+    "chance": 0.9313960609418,
+    "dps": 4.0729858312304,
+    "duration": 5.6818181818182,
+    "enemy_multiplier": 0.9,
+    "stack_potential": 0.044100192279441
+   },
+   "row": "ignite_all_modifiers",
+   "threshold_engine": 71303,
+   "threshold_pob": 71303
+  },
+  {
+   "agree": true,
+   "ailment": "bleed",
+   "engine": {
+    "chance": 10.0,
+    "dps": 32.09999999999987,
+    "duration": 8.0,
+    "enemy_multiplier": 1.0,
+    "stack_potential": 0.666666666666664
+   },
+   "overlap": false,
+   "pob": {
+    "chance": 10,
+    "dps": 32.1,
+    "duration": 8,
+    "enemy_multiplier": 1,
+    "stack_potential": 0.66666666666667
+   },
+   "row": "bleed_10",
+   "threshold_engine": null,
+   "threshold_pob": 71303
+  },
+  {
+   "agree": true,
+   "ailment": "bleed",
+   "engine": {
+    "chance": 10.0,
+    "dps": 52.16249999999979,
+    "duration": 10.0,
+    "enemy_multiplier": 1.0,
+    "stack_potential": 0.83333333333333
+   },
+   "overlap": false,
+   "pob": {
+    "chance": 10,
+    "dps": 52.1625,
+    "duration": 10,
+    "enemy_multiplier": 1,
+    "stack_potential": 0.83333333333333
+   },
+   "row": "bleed_10_magnitude_duration",
+   "threshold_engine": null,
+   "threshold_pob": 71303
+  },
+  {
+   "agree": true,
+   "ailment": "bleed",
+   "engine": {
+    "chance": 10.0,
+    "dps": 38.51999999999985,
+    "duration": 8.0,
+    "enemy_multiplier": 1.0,
+    "stack_potential": 0.666666666666664
+   },
+   "overlap": false,
+   "pob": {
+    "chance": 10,
+    "dps": 38.52,
+    "duration": 8,
+    "enemy_multiplier": 1,
+    "stack_potential": 0.66666666666667
+   },
+   "row": "bleed_damaging_ailment_magnitude",
+   "threshold_engine": null,
+   "threshold_pob": 71303
+  },
+  {
+   "agree": true,
+   "ailment": "poison",
+   "engine": {
+    "chance": 20.0,
+    "dps": 21.399999999999913,
+    "duration": 4.0,
+    "enemy_multiplier": 1.0,
+    "stack_potential": 0.666666666666664
+   },
+   "overlap": false,
+   "pob": {
+    "chance": 20,
+    "dps": 21.4,
+    "duration": 4,
+    "enemy_multiplier": 1,
+    "stack_potential": 0.66666666666667
+   },
+   "row": "poison_chaos_20",
+   "threshold_engine": null,
+   "threshold_pob": 71303
+  },
+  {
+   "agree": true,
+   "ailment": "poison",
+   "engine": {
+    "chance": 20.0,
+    "dps": 42.79999999999983,
+    "duration": 4.0,
+    "enemy_multiplier": 1.0,
+    "stack_potential": 0.666666666666664
+   },
+   "overlap": false,
+   "pob": {
+    "chance": 20,
+    "dps": 42.8,
+    "duration": 4,
+    "enemy_multiplier": 1,
+    "stack_potential": 0.66666666666667
+   },
+   "row": "poison_chaos_and_physical",
+   "threshold_engine": null,
+   "threshold_pob": 71303
+  },
+  {
+   "agree": true,
+   "ailment": "poison",
+   "engine": {
+    "chance": 20.0,
+    "dps": 20.06249999999992,
+    "duration": 5.0,
+    "enemy_multiplier": 0.75,
+    "stack_potential": 0.83333333333333
+   },
+   "overlap": false,
+   "pob": {
+    "chance": 20,
+    "dps": 20.0625,
+    "duration": 5,
+    "enemy_multiplier": 0.75,
+    "stack_potential": 0.83333333333333
+   },
+   "row": "poison_duration_chaos_resistance",
+   "threshold_engine": null,
+   "threshold_pob": 71303
+  },
+  {
+   "agree": true,
+   "ailment": "bleed",
+   "engine": {
+    "chance": 10.0,
+    "dps": 41.72999999999983,
+    "duration": 10.4,
+    "enemy_multiplier": 1.0,
+    "stack_potential": 0.8666666666666633
+   },
+   "overlap": false,
+   "pob": {
+    "chance": 10,
+    "dps": 41.73,
+    "duration": 10.4,
+    "enemy_multiplier": 1,
+    "stack_potential": 0.86666666666667
+   },
+   "row": "all_ailment_duration",
+   "threshold_engine": null,
+   "threshold_pob": 71303
+  },
+  {
+   "agree": true,
+   "ailment": "ignite",
+   "engine": {
+    "chance": 0.9654105250363434,
+    "dps": 4.188903204263617,
+    "duration": 5.0,
+    "enemy_multiplier": 1.0,
+    "stack_potential": 0.040225438543180815
+   },
+   "overlap": false,
+   "pob": {
+    "chance": 0.96541052503635,
+    "dps": 4.1889032042637,
+    "duration": 5,
+    "enemy_multiplier": 1,
+    "stack_potential": 0.040225438543181
+   },
+   "row": "ignite_cold_can_ignite",
+   "threshold_engine": 71303,
+   "threshold_pob": 71303
+  },
+  {
+   "agree": true,
+   "ailment": "ignite",
+   "engine": {
+    "chance": 0.9654105250363434,
+    "dps": 4.188903204263617,
+    "duration": 5.0,
+    "enemy_multiplier": 1.0,
+    "stack_potential": 0.040225438543180815
+   },
+   "overlap": false,
+   "pob": {
+    "chance": 0.96541052503635,
+    "dps": 4.1889032042637,
+    "duration": 5,
+    "enemy_multiplier": 1,
+    "stack_potential": 0.040225438543181
+   },
+   "row": "ignite_chaos_can_ignite",
+   "threshold_engine": 71303,
+   "threshold_pob": 71303
+  },
+  {
+   "agree": true,
+   "ailment": "poison",
+   "engine": {
+    "chance": 20.0,
+    "dps": 47.436666666666476,
+    "duration": 4.0,
+    "enemy_multiplier": 1.0,
+    "stack_potential": 0.666666666666664
+   },
+   "overlap": false,
+   "pob": {
+    "chance": 20,
+    "dps": 47.436666666667,
+    "duration": 4,
+    "enemy_multiplier": 1,
+    "stack_potential": 0.66666666666667
+   },
+   "row": "poison_fire_can_poison",
+   "threshold_engine": null,
+   "threshold_pob": 71303
+  },
+  {
+   "agree": true,
+   "ailment": "poison",
+   "engine": {
+    "chance": 20.0,
+    "dps": 68.83666666666639,
+    "duration": 4.0,
+    "enemy_multiplier": 1.0,
+    "stack_potential": 0.666666666666664
+   },
+   "overlap": false,
+   "pob": {
+    "chance": 20,
+    "dps": 68.836666666667,
+    "duration": 4,
+    "enemy_multiplier": 1,
+    "stack_potential": 0.66666666666667
+   },
+   "row": "poison_fire_chaos_can_poison",
+   "threshold_engine": null,
+   "threshold_pob": 71303
+  },
+  {
+   "agree": true,
+   "ailment": "bleed",
+   "engine": {
+    "chance": 30.0,
+    "dps": 56.75499999999997,
+    "duration": 8.0,
+    "enemy_multiplier": 1.0,
+    "stack_potential": 1.999999999999992
+   },
+   "overlap": true,
+   "pob": {
+    "chance": 30,
+    "dps": 56.755,
+    "duration": 8,
+    "enemy_multiplier": 1,
+    "stack_potential": 2
+   },
+   "row": "bleed_30_overlap",
+   "threshold_engine": null,
+   "threshold_pob": 71303
+  },
+  {
+   "agree": true,
+   "ailment": "poison",
+   "engine": {
+    "chance": 60.0,
+    "dps": 37.836666666666645,
+    "duration": 4.0,
+    "enemy_multiplier": 1.0,
+    "stack_potential": 1.999999999999992
+   },
+   "overlap": true,
+   "pob": {
+    "chance": 60,
+    "dps": 37.836666666667,
+    "duration": 4,
+    "enemy_multiplier": 1,
+    "stack_potential": 2
+   },
+   "row": "poison_60_overlap",
+   "threshold_engine": null,
+   "threshold_pob": 71303
+  },
+  {
+   "agree": true,
+   "ailment": "chaos damage over time",
+   "engine": {
+    "dps": 93.91666666666667
+   },
+   "overlap": false,
+   "pob": {
+    "dps": 93.916666666667
+   },
+   "row": "dot_base"
+  },
+  {
+   "agree": true,
+   "ailment": "chaos damage over time",
+   "engine": {
+    "dps": 112.7
+   },
+   "overlap": false,
+   "pob": {
+    "dps": 112.7
+   },
+   "row": "dot_over_time_20"
+  },
+  {
+   "agree": true,
+   "ailment": "chaos damage over time",
+   "engine": {
+    "dps": 112.7
+   },
+   "overlap": false,
+   "pob": {
+    "dps": 112.7
+   },
+   "row": "chaos_dot_20"
+  },
+  {
+   "agree": true,
+   "ailment": "chaos damage over time",
+   "engine": {
+    "dps": 112.7
+   },
+   "overlap": false,
+   "pob": {
+    "dps": 112.7
+   },
+   "row": "damage_20"
+  },
+  {
+   "agree": true,
+   "ailment": "chaos damage over time",
+   "engine": {
+    "dps": 112.7
+   },
+   "overlap": false,
+   "pob": {
+    "dps": 112.7
+   },
+   "row": "chaos_damage_20"
+  },
+  {
+   "agree": true,
+   "ailment": "chaos damage over time",
+   "engine": {
+    "dps": 112.7
+   },
+   "overlap": false,
+   "pob": {
+    "dps": 112.7
+   },
+   "row": "spell_damage_20"
+  },
+  {
+   "agree": true,
+   "ailment": "chaos damage over time",
+   "engine": {
+    "dps": 70.4375
+   },
+   "overlap": false,
+   "pob": {
+    "dps": 70.4375
+   },
+   "row": "chaos_resistance_25"
+  },
+  {
+   "agree": true,
+   "ailment": "chaos damage over time",
+   "engine": {
+    "dps": 122.56125
+   },
+   "overlap": false,
+   "pob": {
+    "dps": 122.56125
+   },
+   "row": "all_increases_resistance"
+  }
+ ],
+ "skill_dot": "9dd65e735720eaac99c94aed2b7a16ce0df1970e5fd47db8a50d9b03d6de8af5",
+ "snapshot": "54ac4e06bd831253ce7c37a3c2c807d7abc3ac9fcd190ec2e84e0b4869f19e81",
+ "wording": [
+  {
+   "client_wording": true,
+   "line": "20% increased Ignite Magnitude",
+   "stat": "base_ignite_effect_+%"
+  },
+  {
+   "client_wording": true,
+   "line": "20% increased Ignite Duration on Enemies",
+   "stat": "ignite_duration_+%"
+  },
+  {
+   "client_wording": true,
+   "line": "20% increased chance to inflict Ailments",
+   "stat": "ailment_chance_+%"
+  },
+  {
+   "client_wording": true,
+   "line": "Damaging Ailments deal damage 20% faster",
+   "stat": "damaging_ailments_deal_damage_+%_faster"
+  },
+  {
+   "client_wording": true,
+   "line": "30% increased Ignite Magnitude",
+   "stat": "base_ignite_effect_+%"
+  },
+  {
+   "client_wording": true,
+   "line": "25% increased Ignite Duration on Enemies",
+   "stat": "ignite_duration_+%"
+  },
+  {
+   "client_wording": true,
+   "line": "40% increased chance to inflict Ailments",
+   "stat": "ailment_chance_+%"
+  },
+  {
+   "client_wording": true,
+   "line": "Damaging Ailments deal damage 10% faster",
+   "stat": "damaging_ailments_deal_damage_+%_faster"
+  },
+  {
+   "client_wording": true,
+   "line": "10% chance to inflict Bleeding",
+   "stat": "base_chance_to_inflict_bleeding_%"
+  },
+  {
+   "client_wording": true,
+   "line": "10% chance to inflict Bleeding",
+   "stat": "base_chance_to_inflict_bleeding_%"
+  },
+  {
+   "client_wording": true,
+   "line": "30% increased Magnitude of Bleeding you inflict",
+   "stat": "base_bleeding_effect_+%"
+  },
+  {
+   "client_wording": true,
+   "line": "25% increased Bleeding Duration",
+   "stat": "base_bleed_duration_+%"
+  },
+  {
+   "client_wording": true,
+   "line": "10% chance to inflict Bleeding",
+   "stat": "base_chance_to_inflict_bleeding_%"
+  },
+  {
+   "client_wording": true,
+   "line": "20% increased Magnitude of Damaging Ailments you inflict",
+   "stat": "base_damaging_ailment_effect_+%"
+  },
+  {
+   "client_wording": true,
+   "line": "20% chance to Poison on Hit",
+   "stat": "base_chance_to_poison_on_hit_%"
+  },
+  {
+   "client_wording": true,
+   "line": "20% chance to Poison on Hit",
+   "stat": "base_chance_to_poison_on_hit_%"
+  },
+  {
+   "client_wording": true,
+   "line": "20% chance to Poison on Hit",
+   "stat": "base_chance_to_poison_on_hit_%"
+  },
+  {
+   "client_wording": true,
+   "line": "25% increased Poison Duration",
+   "stat": "base_poison_duration_+%"
+  },
+  {
+   "client_wording": true,
+   "line": "10% chance to inflict Bleeding",
+   "stat": "base_chance_to_inflict_bleeding_%"
+  },
+  {
+   "client_wording": true,
+   "line": "30% increased duration of Ailments on enemies",
+   "stat": "base_all_ailment_duration_+%"
+  },
+  {
+   "client_wording": false,
+   "line": "Your Cold damage can Ignite",
+   "stat": "cold_damage_can_ignite"
+  },
+  {
+   "client_wording": false,
+   "line": "Your Chaos damage can Ignite",
+   "stat": "base_chaos_damage_can_ignite"
+  },
+  {
+   "client_wording": true,
+   "line": "20% chance to Poison on Hit",
+   "stat": "base_chance_to_poison_on_hit_%"
+  },
+  {
+   "client_wording": false,
+   "line": "Your Fire damage can Poison",
+   "stat": "base_fire_damage_can_poison"
+  },
+  {
+   "client_wording": true,
+   "line": "20% chance to Poison on Hit",
+   "stat": "base_chance_to_poison_on_hit_%"
+  },
+  {
+   "client_wording": false,
+   "line": "Your Fire damage can Poison",
+   "stat": "base_fire_damage_can_poison"
+  },
+  {
+   "client_wording": true,
+   "line": "30% chance to inflict Bleeding",
+   "stat": "base_chance_to_inflict_bleeding_%"
+  },
+  {
+   "client_wording": true,
+   "line": "60% chance to Poison on Hit",
+   "stat": "base_chance_to_poison_on_hit_%"
+  }
+ ]
+}
