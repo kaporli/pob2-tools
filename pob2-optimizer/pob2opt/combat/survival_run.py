@@ -119,6 +119,7 @@ def _active(eh, t, arrivals, kills, end_us):
         return False
     if eh.source is None:
         return True
+    # A repeat before the stop is reached is dropped, not shifted to the arrival.
     arrive = arrivals.get(eh.stop)
     return arrive is not None and t >= arrive and t <= kills.get((eh.stop, eh.source), end_us)
 

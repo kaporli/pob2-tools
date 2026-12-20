@@ -80,7 +80,7 @@ def main():
     for line in bad:
         print("MISMATCH", line)
     if args.out:
-        args.out.write_text('{"pob": "0.26.0 2e216b1",\n "rows": [\n' + ",\n".join(" " + json.dumps(r, separators=(",", ":")) for r in saved) + "\n]}\n", encoding="utf-8", newline="\n")
+        args.out.write_text(f'{{"pob": "0.26.0 2e216b1", "cap_hits": {CAP}, "skipped_rows": {skipped},\n "rows": [\n' + ",\n".join(" " + json.dumps(r, separators=(",", ":")) for r in saved) + "\n]}\n", encoding="utf-8", newline="\n")
     return 1 if bad else 0
 
 

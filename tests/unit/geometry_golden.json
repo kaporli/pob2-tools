@@ -1,0 +1,147 @@
+{
+ "area_two_stops": {
+  "blocked_hits": 0,
+  "casts": 5,
+  "clear_time_us": 6400000,
+  "complete": true,
+  "damage": 2100,
+  "fight_us": 2400000,
+  "kills": 8,
+  "label": "proxy clear time",
+  "max_targets_in_a_use": 5,
+  "note": "not actual map clear time",
+  "reason": "all stops cleared",
+  "survival": {
+   "modeled": false,
+   "practical_gate": false,
+   "reason": "no declared incoming-damage workload (P09) and no survival gate in this model"
+  },
+  "travel_us": 4000000,
+  "uses": [
+   [
+    0,
+    1650000,
+    [
+     "t0",
+     "t1",
+     "t2",
+     "t3",
+     "t4"
+    ],
+    []
+   ],
+   [
+    0,
+    2350000,
+    [
+     "t0",
+     "t1",
+     "t2",
+     "t3",
+     "t4"
+    ],
+    []
+   ],
+   [
+    0,
+    3050000,
+    [
+     "t0",
+     "t1",
+     "t2",
+     "t3",
+     "t4"
+    ],
+    []
+   ],
+   [
+    1,
+    5700000,
+    [
+     "s0",
+     "s1",
+     "s2"
+    ],
+    []
+   ],
+   [
+    1,
+    6400000,
+    [
+     "s0",
+     "s1",
+     "s2"
+    ],
+    []
+   ]
+  ],
+  "wait_us": 0
+ },
+ "boss_windows": {
+  "blocked_hits": 0,
+  "casts": 3,
+  "clear_time_us": 2000000,
+  "complete": true,
+  "damage": 300,
+  "fight_us": 1000000,
+  "kills": 1,
+  "label": "proxy clear time",
+  "max_targets_in_a_use": 1,
+  "note": "not actual map clear time",
+  "reason": "all stops cleared",
+  "survival": {
+   "modeled": false,
+   "practical_gate": false,
+   "reason": "no declared incoming-damage workload (P09) and no survival gate in this model"
+  },
+  "travel_us": 0,
+  "uses": [
+   [
+    0,
+    1000000,
+    [
+     "boss"
+    ],
+    []
+   ],
+   [
+    0,
+    1500000,
+    [
+     "boss"
+    ],
+    []
+   ],
+   [
+    0,
+    2000000,
+    [
+     "boss"
+    ],
+    []
+   ]
+  ],
+  "wait_us": 1000000
+ },
+ "incomplete": {
+  "blocked_hits": 0,
+  "casts": 0,
+  "clear_time_us": null,
+  "complete": false,
+  "damage": 0,
+  "fight_us": 0,
+  "kills": 0,
+  "label": "proxy clear time",
+  "max_targets_in_a_use": 0,
+  "note": "not actual map clear time",
+  "reason": "remaining targets are never targetable again",
+  "survival": {
+   "modeled": false,
+   "practical_gate": false,
+   "reason": "no declared incoming-damage workload (P09) and no survival gate in this model"
+  },
+  "travel_us": 500000,
+  "uses": [],
+  "wait_us": 0
+ }
+}

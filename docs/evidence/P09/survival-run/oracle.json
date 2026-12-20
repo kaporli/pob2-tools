@@ -1,4 +1,4 @@
-{"pob": "0.26.0 2e216b1",
+{"pob": "0.26.0 2e216b1", "cap_hits": 20000, "skipped_rows": 0,
  "rows": [
  {"name":"mace_strike_bare_club","life":699,"energy_shield":0,"armour":0,"evasion":7,"resistances":[["fire",-50],["cold",-50],["lightning",-50],["chaos",0]],"accuracy":606,"damage":[["physical",44],["lightning",44],["cold",44],["fire",44],["chaos",18]],"crit_chance":5,"crit_bonus":30,"penetration":[["lightning",0],["cold",0],["fire",0]],"pob_batched":false,"pob_mitigated_hits":2.6487305797651,"pob_total_hits":2.6487305797651,"evade_chance":0,"timeline_hits":3},
  {"name":"mace_strike_phys_pct","life":699,"energy_shield":0,"armour":0,"evasion":7,"resistances":[["fire",-50],["cold",-50],["lightning",-50],["chaos",0]],"accuracy":606,"damage":[["physical",44],["lightning",44],["cold",44],["fire",44],["chaos",18]],"crit_chance":5,"crit_bonus":30,"penetration":[["lightning",0],["cold",0],["fire",0]],"pob_batched":false,"pob_mitigated_hits":2.6487305797651,"pob_total_hits":2.6487305797651,"evade_chance":0,"timeline_hits":3},

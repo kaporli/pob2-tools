@@ -60,6 +60,20 @@ def test_hit_at_the_instant_of_the_last_kill_counts():
     assert s["died_at_us"] == 2 * S and s["practical_gate"] is False
 
 
+def test_no_workload_output_equals_main():
+    """Full to_dict() without a workload equals the JSON saved from origin/main code before this change."""
+    geom = g.SkillGeometry("Nova", 1, 20, 1, 0, 0)
+    cases = {
+        "area_two_stops": (g.Route((g.Stop(g.dense_layout(5, 10, 250), 30), g.Stop(g.spread_layout(3, 15, 120, "s"), 50)), 20),
+                           geom, g.Cast("area", 700_000, 100, 150_000)),
+        "boss_windows": (g.Route((g.Stop(g.Layout((g.Place("boss", 0, 0, 300, windows=((1_000_000, 2_500_000), (4_000_000, 9_000_000))),)), 0),), 10),
+                         geom, g.Cast("area", 500_000, 100)),
+        "incomplete": (g.Route((g.Stop(g.Layout((g.Place("x", 0, 0, 100, windows=()),)), 5),), 10), geom, g.Cast("area", 500_000, 100)),
+    }
+    got = json.loads(json.dumps({k: g.simulate(*v).to_dict() for k, v in cases.items()}, sort_keys=True))
+    assert got == json.loads((Path(__file__).parent / "geometry_golden.json").read_text(encoding="utf-8"))
+
+
 def test_hits_after_the_clear_do_not_count():
     s = run(incoming.Defences(100), [sr.EnemyHit(2 * S + 1, phys(100))]).to_dict()["survival"]
     assert s["practical_gate"] is True and s["hits_applied"] == 0 and s["hits_skipped"] == 1
@@ -151,6 +165,9 @@ def test_pob_hits_to_die_replay():
     PoB batches after 50 iterations, so rows at or above 50 hits are not compared (scripts/check_survival_run.py lists them)."""
     rows = json.loads(ORACLE.read_text(encoding="utf-8"))["rows"]
     assert len(rows) == 63
+    assert json.loads(ORACLE.read_text(encoding="utf-8"))["skipped_rows"] == 0
+    batched = {r["name"]: r["timeline_hits"] for r in rows if r["pob_batched"]}
+    assert batched == {"es_2k_life_1k_None": 170, "hybrid_None": 171}
     compared = 0
     for r in rows:
         if r["pob_batched"]:
