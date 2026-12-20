@@ -78,6 +78,11 @@ jobs:
         # and fail wherever the record is actually persisted.
         run: python scripts/generate_schemas.py --check
 
+      - name: Coverage map record
+        # The committed coverage record (#317) must be well formed and add up. This needs no client. It cannot show that
+        # the record matches the engine: that is the --baseline guard, which needs the game install.
+        run: python scripts/coverage_map.py --check-record docs/evidence/COVERAGE-MAP/coverage-map.json
+
       - name: Offline unit tests
         run: python -m pytest tests/unit -ra --junitxml=unit-junit.xml
 
