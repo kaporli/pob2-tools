@@ -314,6 +314,9 @@ class BuildInputs:
             mana = ManaInputs(int(m["mana"]), float(m["gain"]), int(m["cost_per_use"]))
         charges = None if score.charges is None else {k: str(v) if isinstance(v, Fraction) else v for k, v in score.charges.items()}
         if charges is not None:
+            if mode == "area":
+                raise ValueError("area mode applies the whole damage of a use to every target; a charged build's strikes "
+                                 "all hit the cast target (single-target model), so area mode is refused")
             cls = ChargedBuildInputs
             kw = {**kw, "charges": charges}
         return cls(d, geom, mode, max(1, round(US / score.rate)), max(1, int(score.damage)), hit_delay_us=hit_delay_us,
@@ -382,6 +385,16 @@ def _mana_check(mana, uses, hit_delay_us):
     return {"pass": True, "first_short_at_us": None, "min_mana": round(low, 3)}
 
 
+def _charge_notes(charges):
+    if charges is None:
+        return []
+    out = ["charges: the count is the caller's assumption; generation and expiry are not modelled, and every strike hits the cast "
+           "target. " + charges["scope"]]
+    if charges.get("above_client_base_maximum"):
+        out.append("charges: " + charges["maximum_note"])
+    return out
+
+
 def run(wl, build, data, rules, *, mana_sustain=False):
     """Run one workload for one build and return the G3M result dict. `build` is a `BuildInputs`, `data` a `ClientData`.
     `mana_sustain=True` (opt-in) also requires the build to pay every use (see `_mana_check`); it is refused first for a Mind Over
@@ -447,8 +460,7 @@ def run(wl, build, data, rules, *, mana_sustain=False):
                       **({"charge_assumption": build.charges} if getattr(build, "charges", None) is not None else {})},
             "assumptions": {k: a["value"] for k, a in sorted(wl.assumptions.items())},
             "not_modeled": list(NOT_MODELED) + list(s["not_modeled"])
-            + (["charges: the count is the caller's assumption; generation and expiry are not modelled, and every strike hits the cast target"]
-               if getattr(build, "charges", None) is not None else [])}
+            + _charge_notes(getattr(build, "charges", None))}
 
 
 def sensitivity(wl, build, data, rules, *, mana_sustain=False):

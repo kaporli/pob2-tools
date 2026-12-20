@@ -266,7 +266,12 @@ class ClientScorer:
         strike = sum(dict(b.after).values(), Fraction(0))
         bound = res.timed.bindings[0]
         damage = strike * bound.strikes  # one use: every strike of a charge-consuming skill (1 without a charge method)
-        charge_info = None if bound.charge_use is None else {**bound.charge_use, "damage_per_strike": strike}
+        charge_info = None
+        if bound.charge_use is not None:
+            charge_info = {**bound.charge_use, "damage_per_strike": strike, "scope": charges_module.SCOPE}
+            if bound.charge_use["charges"] > bound.charge_use["client_base_maximum"]:
+                charge_info["above_client_base_maximum"] = True
+                charge_info["maximum_note"] = charges_module.MAXIMUM_NOTE
         # Steady-state uses per second as the replay schedules them (encounter.py): a use takes the action time, and the
         # cooldown (scaled by recovery) holds the next one back. Stored uses only add an opening burst, serial recharge keeps one
         # use per cooldown, so the period is the longer of the two.
@@ -344,7 +349,8 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", cove
     """A ClientScorer from a Steam install and the reader tools, every snapshot pinned to a given SHA-256.
 
     hashes: {name: hash} for PIN_KEYS, and optionally "jewels" (catalog.jewels/1, #247), "keystones" (catalog.keystones/1,
-    #258) and "charges" (catalog.skill_charges/1, #298: lets a build carry a `combat.charges.ChargeMethod`): without "jewels" a build with jewels is refused, without "keystones" a keystone flag stays unapplied, and every pin
+    #258) and "charges" (catalog.skill_charges/1, #298: lets a build carry a `combat.charges.ChargeMethod`): without "jewels"
+    a build with jewels is refused, without "keystones" a keystone flag stays unapplied, and every pin
     and digest is the same as before. Raises when a capture differs from its hash. supports: the support catalog of the
     damage snapshot ("v3", typed-hit/8: supports read from the client stat text; "v2" and "v1", a hand table, are retired). coverage: "rows" (the pinned rule) or "defence-read".
     support_wording (supports "v3" only): the SHA-256 of the wording map (`support_wording_hash`). v3 support rows then carry
@@ -400,7 +406,8 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", cove
     if "charges" in hashes:
         from ..catalog import skill_charges
         charge_snap = skill_charges.load(skill_charges.capture(install, tools), hashes["charges"])
-    extra = (("jewels",) if jewel_snap else ()) + (("keystones",) if keystone_snap else ()) + (("enemy_states",) if states_snap else ())         + (("charges",) if charge_snap else ())
+    extra = ((("jewels",) if jewel_snap else ()) + (("keystones",) if keystone_snap else ())
+             + (("enemy_states",) if states_snap else ()) + (("charges",) if charge_snap else ()))
     pins = {k: hashes[k] for k in PIN_KEYS + extra}
     if support_wording:
         pins["support_wording"] = support_wording

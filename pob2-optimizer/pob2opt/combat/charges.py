@@ -18,6 +18,10 @@ from dataclasses import dataclass
 from ..catalog import skill_charges
 
 POWER_TYPE = "SkillConsumesPowerChargesOnUse"
+MAX_CHARGES = 100  # engine guard: a sanity bound on the stated count, not a game value
+SCOPE = ("not a p09-flicker-v2 result (the accepted charge method is limited to flicker_sustained_v1); "
+         "a model-tier reading under a stated assumption")
+MAXIMUM_NOTE = ("the count is above the client base maximum of the charge type: the build must raise the maximum (not checked)")
 COUNT = "per Power Charge"  # the counted wording of a "per Power Charge" row (`counts` of a hit request)
 
 
@@ -32,8 +36,8 @@ class ChargeMethod:
     def __post_init__(self):
         if not isinstance(self.method, str) or not self.method:
             raise ValueError("a charge method needs a nonempty method label")
-        if type(self.charges) is not int or self.charges < 0:
-            raise ValueError("charges must be an integer >= 0")
+        if type(self.charges) is not int or not 0 <= self.charges <= MAX_CHARGES:
+            raise ValueError(f"charges must be an integer in 0..{MAX_CHARGES} (engine guard)")
 
 
 @dataclass(frozen=True)
@@ -66,7 +70,7 @@ def plan(snapshot, skill, method):
     entry = snapshot["effects"].get(skill)
     if entry is None:
         raise ValueError(f"{skill}: not a charge-consuming skill in the charges snapshot")
-    if entry["types"] != [POWER_TYPE]:
+    if POWER_TYPE not in entry["types"] or set(entry["types"]) - {POWER_TYPE, "RequiresCharges"}:
         raise ValueError(f"{skill}: charge type {entry['types']} is not modelled (only Power Charges)")
     const = entry["constants"]
     if skill_charges.FLICKERS not in const or skill_charges.REPEAT_SPEED not in const:

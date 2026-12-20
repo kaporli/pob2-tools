@@ -86,9 +86,21 @@ def test_snapshot_is_hash_pinned():
 
 def test_method_validation():
     assert ch.ChargeMethod(LABEL, 0).charges == 0
-    for bad in (("", 1), (LABEL, -1), (LABEL, True), (LABEL, 1.0)):
+    for bad in (("", 1), (LABEL, -1), (LABEL, True), (LABEL, 1.0), (LABEL, 101)):
         with pytest.raises(ValueError):
             ch.ChargeMethod(*bad)
+
+
+def test_a_count_above_the_client_base_maximum_is_noted_in_the_score(charged):
+    sc_ = scorer(snapshot())
+    assert score(sc_, ch.ChargeMethod(LABEL, 5)).charges["above_client_base_maximum"] is True
+    assert "above_client_base_maximum" not in score(sc_, ch.ChargeMethod(LABEL, 3)).charges
+
+
+def test_power_with_requires_charges_is_accepted_and_other_types_are_not():
+    assert ch.plan(snapshot((ch.POWER_TYPE, "RequiresCharges")), "fire", ch.ChargeMethod(LABEL, 1)).strikes == 3
+    with pytest.raises(ValueError, match="not modelled"):
+        ch.plan(snapshot((ch.POWER_TYPE, "SkillConsumesFrenzyChargesOnUse")), "fire", ch.ChargeMethod(LABEL, 1))
 
 
 def test_plan_uses_the_client_constants_and_refuses_unmodelled_skills():
@@ -167,13 +179,20 @@ def test_a_charge_skill_scores_and_runs_a_p09_workload_with_the_assumption_in_th
     five = sc_.score(tcs.build(nodes=(1,), charges=ch.ChargeMethod(LABEL, 5)), enemy)
     zero = sc_.score(tcs.build(nodes=(1,), charges=ch.ChargeMethod(LABEL, 0)), enemy)
     assert five.status == zero.status == "scored"
-    b = w.BuildInputs.from_score(five, NOVA, "area", scored_against=DENSE.hash)
+    with pytest.raises(ValueError, match="area mode"):
+        w.BuildInputs.from_score(five, NOVA, "area")
+    b = w.BuildInputs.from_score(five, NOVA, "contact", scored_against=DENSE.hash)
     assert isinstance(b, w.ChargedBuildInputs) and b.charges["strikes"] == 11 and b.charges["method"] == LABEL
     out = w.run(DENSE, b, DATA, RULES)
     assert out["build"]["charge_assumption"]["charges"] == 5 and out["tier"] == "G3M"
     assert any(line.startswith("charges:") for line in out["not_modeled"])
     assert out["build"]["damage_per_hit"] == int(five.damage)
-    assert b.damage_per_hit > w.BuildInputs.from_score(zero, NOVA, "area").damage_per_hit
+    assert b.damage_per_hit > w.BuildInputs.from_score(zero, NOVA, "contact").damage_per_hit
+    assert any("not a p09-flicker-v2 result" in line for line in out["not_modeled"])
+    assert "not a p09-flicker-v2 result" in out["build"]["charge_assumption"]["scope"]
+    assert any("raise the maximum" in line for line in out["not_modeled"])  # 5 charges, client base maximum 3
+    assert not any("raise the maximum" in line for line in w.run(DENSE, w.BuildInputs.from_score(
+        sc_.score(tcs.build(nodes=(1,), charges=ch.ChargeMethod(LABEL, 3)), enemy), NOVA, "contact"), DATA, RULES)["not_modeled"])
 
 
 def test_a_workload_result_without_a_method_has_no_charge_keys():

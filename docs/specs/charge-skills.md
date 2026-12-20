@@ -16,6 +16,11 @@ The timed replay refuses a skill with the client skill type `ConsumesCharges` (F
 | Base maximum of each charge type (3) | `Character.ot`, recorded in the snapshot as `character_maxima`; reported, never used as a gate |
 | **Charges present on every use** | **assumption, stated by the caller**: `ChargeMethod(method, charges)` |
 
+A count above 100 is refused (engine guard, a sanity bound). A count above the client base maximum of the type is accepted and
+noted in `Score.charges` and in the workload `not_modeled`: the build must raise the maximum, and the engine does not check it.
+`workloads.BuildInputs.from_score` refuses area mode for a charged build (all strikes hit the cast target, so area mode would apply the
+whole use to every target). The `charges:` note and `charge_assumption` say the result is not a `p09-flicker-v2` result.
+
 Not read from the client, and not needed under the assumption: charge generation, charge duration, the build's maximum. The count is
 the caller's (the accepted method sets the build's maximum, from the build's own sources). The `method` string is a label of the
 protocol the caller follows (for P09 `pob-community-v2`, `docs/decisions/D07-flicker-strike-objective.md`); the engine records it
@@ -27,7 +32,7 @@ and does not interpret it.
 from pob2opt.combat.charges import ChargeMethod
 scorer = client_score.from_client(install, tools, {**hashes, "charges": CHARGES_HASH})   # catalog.skill_charges/1, pinned
 score = scorer.score(Build(..., skill="FlickerStrikePlayer", charges=ChargeMethod("pob-community-v2", 5)), enemy)
-inputs = workloads.BuildInputs.from_score(score, geometry, "area")                       # carries score.charges
+inputs = workloads.BuildInputs.from_score(score, geometry, "contact")                       # carries score.charges
 workloads.run(wl, inputs, data, rules)   # result["build"]["charge_assumption"], and a "charges:" line in not_modeled
 ```
 
@@ -36,7 +41,7 @@ Hash a fresh capture with `python -m pob2opt.catalog.skill_charges --install ...
 `e0faffe6fe6e30f8fe1110fac2c464bd354f27601da1e3c634ea00fa09f19c9a`).
 
 Refusals (each names its reason): a `ConsumesCharges` skill without a method ("pass an explicit charge method"); a method on a skill
-that consumes no charges; a method without the charges snapshot; a charge type other than Power or a skill whose client constants
+that consumes no charges; a method without the charges snapshot; a skill whose charge types are not Power (Power together with RequiresCharges is accepted) or a skill whose client constants
 do not state strikes per charge (the other 54 skills); secondary hits on the action; a `counts` entry for `per Power Charge`
 that differs from the method; the `mana` report together with a method.
 
