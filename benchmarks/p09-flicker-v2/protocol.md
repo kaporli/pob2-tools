@@ -60,6 +60,7 @@ trials applies at tier G3M.
   (`scripts/p09_flicker_benchmark.py`, the engine's timed replay, benchmark enemy of v1). Build hash `3ec1932b...c463`, result hash
   `e0b282ae...b8ea`, sustained 14003 DPS, burst 14003 DPS (one use lands inside 5 s). Evidence: `docs/evidence/P09-REF/reference.json`.
   The score is **unranked**: coverage 71/118 (0.6017) is below the 0.9 threshold, so this is a candidate, not an approved reference.
+  The use takes 4.8 s because three seed speed rows are unmapped (weapon local attack speed 33 percent, Mageblood 42 percent increased, Hit and Run 40 percent more); mapped, it would be about 2.0 s as in PoB, so the DPS is understated about 2.4 times (`docs/evidence/P09-REF/timing-gap.json`).
   The model is Flicker Strike alone, back to back; Whirling Assault, Charged Staff and its buff are not modelled (not the D07 rotation);
   mana is unlimited (the engine refuses the mana report with a charge method); uses land at action end. Diagnostic file of v1:
   `docs/evidence/P07-T01/seed-evaluation.json` stays blocked and not eligible.

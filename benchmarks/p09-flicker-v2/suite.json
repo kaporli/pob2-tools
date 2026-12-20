@@ -468,7 +468,7 @@
   "extending the community charge method to other conditions"
  ],
  "protocol": "benchmarks/p09-flicker-v2/protocol.md",
- "protocol_sha256": "62adde420a343a06cd2cb5aca7ae09bd4322c7d467d3284e63d844db866459f7",
+ "protocol_sha256": "409f6ae8e5713c72ae781bca68cf450ba130269f9653e4b62df17e180bd3cc89",
  "protocol_version": 2,
  "reference_attempt": {
   "benchmark_flicker_sustained_v1": {
@@ -656,7 +656,7 @@
   ]
  },
  "status": "proposed, not accepted",
- "suite_hash": "46694f6e42ac6f65a27535e44c4f06071bb0d5b218f0ec90b18d8291c9ae5671",
+ "suite_hash": "bd0e41917a735f7c0aeb8bd55daa2e9968a2ba202f876579f7cd9a289ff40d7a",
  "suite_id": "p09-flicker-v2",
  "supersedes": {
   "files": {
