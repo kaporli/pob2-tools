@@ -14,25 +14,32 @@ text no longer states it). Every stat id the model reads must exist in the clien
 
 ## Inputs
 
+Every game value is the client's. `Declared` holds scenario choices only.
+
 | Input | Source |
 |---|---|
-| Maximum Darkness | base 30 from GameConstants (`BaseMaximumDarkness`); `maximum_darkness` from the build's nodes, items and jewels |
-| Darkness gained, Glory retention chance, Darkness on hit with Chaos skills | build stats (`darkness_gained_+%`, `chance_to_retain_40%_of_glory_on_use_%`, `gain_X_darkness_on_hit_with_chaos_skills`) |
-| Engulf triggers per second, Stealth entries per second, Chaos hits per second | declared (`combat.darkness.Declared`); the client tables do not give them |
-| Impales per second on Engulfed targets | declared hook (`Declared.impales_per_s`), to be fed by the Impale model (#314); 1 Darkness each and a cap of 5000 hundredths per second (read as 50 per second from KeywordPopups: an inference) are GameConstants |
-| Natural decay | GameConstants: 5 per second after 30 s without a gain; it never starts while the income is positive, so it is not applied |
-| Whether Darkness gained above the maximum still gives Glory | declared, default yes (Ambushing skills spend Darkness) |
-| Ambush share without Eclipse | declared, default 0 |
+| Maximum Darkness | base 30 (`GameConstants.BaseMaximumDarkness`) + `maximum_darkness` of the build's nodes, items and jewels |
+| Conceal | 10 per Stealth entry (client); entries per second = 1 / Shroud's client cooldown at its gem level when `shroud_on_cooldown` (scenario); cooldown recovery of the build is not applied |
+| Engulf | the build's Mods row `trigger_engulfed_in_darkness_on_hit_with_chaos_skills` (value 1: trigger on a Hit with a Chaos skill, no chance, and the triggered skill has no cooldown in the client): triggers per second = `chaos_hits_per_s` (scenario). A remnant (3 Darkness, client) needs an explosion (a kill, Immobilise or Consume of an Engulfed enemy): `engulfed_explosions_per_s` (scenario), capped by the triggers |
+| Hit with Chaos skills | `gain_X_darkness_on_hit_with_chaos_skills` of the build x `chaos_hits_per_s` |
+| Impales on Engulfed targets | hook `Declared.impales_per_s` for the Impale model (#314); None leaves the source out. 1 Darkness each (client); cap = `catalog.darkness.impale_cap_per_s` (below) |
+| Darkness gained, Glory retention chance | build stats (`darkness_gained_+%`, `chance_to_retain_40%_of_glory_on_use_%`) |
+| Spending | Ambushing attacks outside Eclipse expend all Darkness (KeywordPopups Darkness); `ambush_attacks_per_s` (scenario). While Eclipse lasts they only count as consuming it. Glory is Darkness gained, so gains a full pool cannot hold are not credited |
+| Natural decay | client: after 30 s without a gain (`BaseDarknessDecayDelayMs`); never starts while there is income, so not applied. The loss row's unit (`BaseDarknessLossPerMinute` 300) is not settled by the client text and is not used |
 
-Not applied, and listed in `notes`: `glory_generation_+%` (the client text does not say it scales the conversion) and `base_darkness_regeneration_per_minute`.
+Impale cap unit: `GameConstants.MaximumDarknessPerSecondFromImpale` is 5000 and the client's own text for the same rule (`KeywordPopups` EngulfedInDarkness) says "up to 50 times per second". The capture requires N x 100 to equal the stored
+value and refuses a client where they differ. `catalog.darkness.impale_cap_per_s` is the one reader; `combat.eclipse.EclipseParams.impale_cap_per_s` takes it (default 50, the earlier value).
+
+Not applied, and listed in `notes`: `glory_generation_+%` (the client text does not say it scales the conversion), `base_darkness_regeneration_per_minute`, and the 2% more damage per Darkness expended (`BaseMoreDamagePerDarkness`).
 
 ## Model
 
-Darkness income is constant per second (conceal + remnants + Impales, capped at 50 per second as `combat.eclipse` counts them, + hits with Chaos skills, times the build's Darkness gained, applied every `step_s` (0.25 s). Eclipse is cast every cast time. The trace runs through `combat.eclipse.simulate_eclipse` with the client parameters. A retention chance is spread over the
-activations deterministically (40 Glory kept on the activations where the running chance crosses a whole number). The result lists every input with its basis: `client`, `build` or `declared`.
+Darkness income is constant per second (conceal + remnants + chaos hits + the Impale hook, times the build's Darkness gained), applied every `step_s` (0.25 s). Eclipse is cast every cast time. The trace starts with an empty pool and no Glory and includes
+the build-up (about 100 / income seconds of a 600 s horizon). It runs through `combat.eclipse.simulate_eclipse` with the client parameters. A retention chance is spread over the activations deterministically. The result lists every input with its basis:
+`client`, `build` or `scenario`.
 
-`score_eclipse` scores the build as declared, scores it again with the Ambushing wordings that an unapplied row asks for declared (while Eclipse lasts every attack counts as used from Stealth), and returns
-`uptime x ambush + (1 - uptime) x ((1 - q) x plain + q x ambush)`. A dual wielded strike that Ambushes hits with both weapons for `active_skill_damage_+%_final_while_dual_wielding_when_ambushing`
-(-30): the ambush dps of a `hands` build is the alternating dps times the number of hands times 0.7. That is a model choice: the client gives the percent, not the attack time of such a use.
+`score_eclipse` scores the build as the caller declared it (conditions and counts kept), scores it again with the Ambushing wordings the client stat lexicon requires of stats whose id names Ambush, and returns
+`uptime x ambush + (1 - uptime) x ((1 - q) x plain + q x ambush)`. A skill's own Ambush stats (`active_skill_damage_+%_final_when_ambushing`; `..._while_dual_wielding_when_ambushing`, which makes a dual wielded strike hit with both weapons) are constants of its
+stat set, captured for every granted effect in `catalog.darkness` (`ambush_damage`). The hit does not read them (they are not in `stat_sets.DAMAGE_STATS`), so `ambush_factor` applies them once; a test pins both facts. The attack time of a both-weapons use is not in the client: that is a model choice.
 
 Tests: `tests/unit/test_chayula_engine.py`. Importer and runner (development tools, outside the engine): `scripts/chayula_import.py`, `scripts/chayula_run.py`; the oracle side is `scripts/chayula_pob_oracle.py`.

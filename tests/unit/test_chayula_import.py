@@ -83,3 +83,30 @@ def test_groups_apply_catalog_supports_and_explain_the_others():
     assert "not at level 3" in reasons["Known"] or any("not at level 3" in r["reason"] for r in group["refused"])
     assert "some_stat=4, other_stat=9" in reasons["Unknown"] and "0 client support effects" in reasons["Nameless"]
     assert "active skill gem" in reasons["Skill"]
+
+
+def test_jewel_importer_guards_missing_keys_and_stat_values():
+    char = {"jewels": [{"baseType": "Test Jewel", "rarity": "Rare"}, {"x": 99, "baseType": "Test Jewel", "rarity": "Rare"},
+                       {"x": 0, "baseType": "Test Jewel", "rarity": "Rare", "mods": {"explicit": [{"id": "JewelMod"}, {"stats": {}}]}}]}
+    out, listing = ci.import_jewels(char, Scorer, Names)
+    assert "lacks ['x']" in listing[0]["unmapped"][0]["reason"] and "not a PassiveJewelSlots row" in listing[1]["unmapped"][0]["reason"]
+    assert [u["reason"] for u in listing[2]["unmapped"]] == ["the export lacks a stat value of the client mod",
+                                                            "not a jewel mod of the jewels snapshot"]
+    assert out == [{"node": 111, "base_id": "Metadata/Items/Jewels/Test", "rarity": "Rare", "mods": []}]
+
+
+def test_a_shield_in_the_off_hand_is_armour_and_not_a_hand():
+    class S:
+        class replay:
+            _weapons = {("dagger",): {}}
+    weapon = {"slot": "Weapon 1", "base_id": "dagger"}
+    assert ci.hands_of([weapon, {"slot": "Weapon 2", "base_id": "dagger"}], S) == ("Weapon 1", "Weapon 2")
+    assert ci.hands_of([weapon, {"slot": "Weapon 2", "base_id": "shield"}], S) == ()
+    assert ci.hands_of([weapon], S) == ()
+
+
+def test_stats_of_client_mods_the_snapshot_lacks_are_kept_for_the_darkness_model():
+    char = {"equipment": [{"inventoryId": "Weapon", "baseType": "Test Dagger", "mods": {"fractured": [
+        {"id": "Trig", "stats": {"trigger_engulfed_in_darkness_on_hit_with_chaos_skills": 1}}, {"id": "Missing", "stats": {"x": 1}}]}}]}
+    items, listing = ci.import_items(char, Scorer, Names)
+    assert listing[0]["extra_stats"] == [("trigger_engulfed_in_darkness_on_hit_with_chaos_skills", 1)]

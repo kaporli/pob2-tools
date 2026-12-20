@@ -292,10 +292,10 @@ Oracle: `scripts/check_quality_marks_pob.py` (16 rows, `docs/evidence/P09-QUALIT
 global rows apply to both), and one use of each hand is one cycle: damage per use is the mean of the hands, the rate is `n / sum(1 / rate_hand)`, dps their product. Coverage units are counted once over the hands.
 The rule id gains `+dual-wield`; only the `rows` coverage rule is supported. Without `hands`, two worn weapons are still refused ("two weapons worn: ambiguous").
 
-`Build.neutral_weapon_stats` (`HitRequest.neutral_weapon_stats`): weapon base stat ids the caller declares cannot change this skill's hit, skipped like the neutral stats of `catalog.implicits`
-(a chain stat on a melee strike). A stat the engine refuses stays refused unless it is named; an unknown stat is never excused. The declaration is the caller's, not a client fact.
+`Build.derive_weapon_neutrals`: weapon base stats that need a skill tag the skill lacks are skipped (`catalog.implicits.NEEDS_TAG`, derived from the skill's client tags). The only entry is the implicit
+"Projectile Attacks Chain an additional time" (`local_additional_attack_chain_chance_%`), neutral for a skill without the Projectile tag. A projectile skill stays refused; an unknown stat is never excused.
 
-`Build.derive_low_life`: a worn mod or node whose client stat is `you_count_as_low_life` declares `LOW_LIFE_WORDS` ("while on Low Life", "on Low Life"), for the hit and the defences. The rule id gains `+low-life`
+`Build.derive_low_life`: a worn mod, node or jewel whose client stat is `you_count_as_low_life` declares `LOW_LIFE_WORDS` ("while on Low Life", "on Low Life"), for the hit and the defences. The rule id gains `+low-life`
 when the stat was found. Enemy wordings ("against enemies on Low Life") are not declared.
 
 Tests: `tests/unit/test_chayula_engine.py`.

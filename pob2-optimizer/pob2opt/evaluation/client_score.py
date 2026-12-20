@@ -14,7 +14,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field, replace
 from fractions import Fraction
 
-from ..catalog import armour_bases, class_base, client_constants, gear, monster_stats
+from ..catalog import armour_bases, class_base, client_constants, gear, implicits, monster_stats
 from ..catalog import passives as passives_catalog
 from ..catalog.passives import DEFENCE_NAMES
 from ..combat import charges as charges_module, incoming, mana_model, modifiers
@@ -66,7 +66,7 @@ class Build:
     ascendancy: str | None = None  # client ascendancy id ("Witch3b"); read only with passives="v3" (switchable node options)
     charges: object = None  # #298, opt-in: a combat.charges.ChargeMethod for a skill that consumes charges (needs the charges snapshot)
     distance: object = None  # support catalog v4: metres to the target, for supports whose damage scales with distance
-    neutral_weapon_stats: frozenset = frozenset()  # opt-in, declared: weapon base stat ids that cannot change this skill's hit
+    derive_weapon_neutrals: bool = False  # opt-in: weapon base stats that need a skill tag the skill lacks are skipped (`implicits.neutral_for`)
     derive_low_life: bool = False  # opt-in: a worn "You count as on Low Life" mod (client stat you_count_as_low_life) declares LOW_LIFE_WORDS
     hands: tuple = ()  # opt-in dual wield: the weapon slots a strike alternates between, e.g. ("Weapon 1", "Weapon 2"); see `_score_hands`
 
@@ -475,16 +475,23 @@ class ClientScorer:
         if not isinstance(build, Build) or not isinstance(enemy, EnemyProfile):
             raise TypeError("expected a Build and an EnemyProfile")
         derived = False
-        if build.derive_low_life:
-            opts = modifiers.options_of(self.passives, build.class_name, build.ascendancy)
-            held = any(st == LOW_LIFE_STAT and v for _, st, v in mana_model.raw_stats(
-                self.passives, self.gear, tuple(build.nodes), tuple(build.items), **opts))
-            if held:
-                build, derived = replace(build, conditions=frozenset(build.conditions) | LOW_LIFE_WORDS), True
+        if build.derive_low_life and any(st == LOW_LIFE_STAT and v for _, st, v in self.raw_stats(build)):
+            build, derived = replace(build, conditions=frozenset(build.conditions) | LOW_LIFE_WORDS), True
         out = self._score_hands(build, enemy, probe) if build.hands else self._score_one(build, enemy, probe)
         if derived:
             out = self._finish(replace(out, rule=out.rule + "+low-life", digest=""))
         return out
+
+    def raw_stats(self, build: Build):
+        """[(source, stat id, value)] of the build's nodes, worn items and jewels, as the client tables hold them."""
+        opts = modifiers.options_of(self.passives, build.class_name, build.ascendancy)
+        rows = mana_model.raw_stats(self.passives, self.gear, tuple(build.nodes), tuple(build.items), **opts)
+        index = self.replay.jewel_index
+        for jewel in build.jewels:
+            for mod in jewel["mods"]:
+                rows += [(f"jewel:{jewel['node']}:{mod['mod_id']}", stat, value)
+                         for (stat, _), value in zip(index[mod["mod_id"]]["stats"], mod["values"])]
+        return rows
 
     def _score_hands(self, build: Build, enemy: EnemyProfile, probe=None) -> Score:
         """Dual wield (opt-in, `Build.hands`): the skill's strikes alternate between the hands, so the build is scored once per hand
@@ -495,12 +502,17 @@ class ClientScorer:
             return self._finish(self._refused(["hands: dual wield is scored with the rows coverage rule only"]))
         if len(set(build.hands)) != len(build.hands) or any(h not in gear.WEAPON_SLOTS for h in build.hands) or len(build.hands) < 2:
             return self._finish(self._refused(["hands: need two or more distinct weapon slots"]))
-        per = [self._score_one(build, enemy, probe if n == 0 else None, hand=h) for n, h in enumerate(build.hands)]
+        probes = [{} for _ in build.hands]
+        per = [self._score_one(build, enemy, probes[n], hand=h) for n, h in enumerate(build.hands)]
         bad = [s for s in per if s.status != "scored"]
         if bad:
             return self._finish(self._refused(["hand " + h + ": " + "; ".join(s.reasons) for h, s in zip(build.hands, per)
                                                if s.status != "scored"]))
         n = len(per)
+        if any(s.survival != per[0].survival for s in per):
+            return self._finish(self._refused(["hands: the defences differ between the hands"]))
+        if probe is not None:  # the mean crit chance over the hands (a hand's own is in its Score); melee is the skill's
+            probe.update(crit_pct=sum(p["crit_pct"] for p in probes) / n, melee=probes[0]["melee"])
         applied = tuple(sorted({tuple(a) for s in per for a in s.applied}))
         done = {a[:4] for a in applied}
         unapplied = tuple(sorted({tuple(u) for s in per for u in s.unapplied if tuple(u[:4]) not in done}))
@@ -540,7 +552,8 @@ class ClientScorer:
                              rewards=build.rewards, jewels=tuple(build.jewels), choices=tuple(build.choices),
                              enemy_states=tuple(build.enemy_states), ascendancy=build.ascendancy, charges=build.charges,
                              distance=build.distance, hand=hand,
-                             neutral_weapon_stats=build.neutral_weapon_stats)
+                             neutral_weapon_stats=(implicits.neutral_for(self.replay.skill_tags(build.skill))
+                                                   if build.derive_weapon_neutrals else frozenset()))
         try:
             res = self.replay.run(Actor(MANA), [Target("target", 10 ** 12)], [request], WINDOW_US)
         except ValueError as exc:

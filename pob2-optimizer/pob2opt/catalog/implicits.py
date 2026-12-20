@@ -67,6 +67,16 @@ _UNMODELED = frozenset({
 })
 
 
+# Opt-in, derived from the skill's client tags: a weapon base stat that only affects skills with a tag cannot change a hit of a
+# skill without it. The implicit "Projectile Attacks Chain an additional time" is the chain stat; a melee strike has no Projectile tag.
+NEEDS_TAG = {"local_additional_attack_chain_chance_%": "Projectile"}
+
+
+def neutral_for(skill_tags) -> frozenset:
+    """The weapon stat ids (in `_UNMODELED`) that a skill with these client tags cannot be affected by."""
+    return frozenset(stat for stat, tag in NEEDS_TAG.items() if tag not in skill_tags)
+
+
 def _sint(v: Any, ctx: str) -> int:
     if isinstance(v, bool) or not isinstance(v, int):
         raise ValueError(f"{ctx}: expected integer, got {v!r}")

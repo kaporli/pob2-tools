@@ -122,6 +122,8 @@ def import_items(char, scorer, names):
                 entry = index.get(m["id"])
                 if entry is None:
                     row["unmapped"].append({"mod": m["id"], "reason": mod_reason(names, m["id"])})
+                    if m["id"] in names.mods:  # a client mod the gear snapshot cannot hold: its stats still reach the Darkness model
+                        row.setdefault("extra_stats", []).extend(m.get("stats", {}).items())
                     continue
                 stats = m.get("stats", {})
                 if [s for s, _ in entry["stats"]] != list(stats) and set(s for s, _ in entry["stats"]) != set(stats):
@@ -139,25 +141,32 @@ def import_items(char, scorer, names):
 
 
 def import_jewels(char, scorer, names):
-    """(jewels for Build.jewels, listing)."""
+    """(jewels for Build.jewels, listing). A jewel missing a key, or a mod missing a stat, is listed with its reason."""
     out, listing = [], []
     jindex = scorer.replay.jewel_index
-    for j in char["jewels"]:
-        node = names.jewel_node[j["x"]]
-        row = {"node": node, "base": j["baseType"], "rarity": j.get("rarity"), "unmapped": []}
+    for j in char.get("jewels", ()):
+        row = {"node": None, "base": j.get("baseType"), "rarity": j.get("rarity"), "unmapped": []}
         listing.append(row)
+        missing = [k for k in ("x", "baseType", "rarity") if j.get(k) is None]
+        if missing or not 0 <= j["x"] < len(names.jewel_node):
+            row["unmapped"].append({"reason": f"export lacks {missing}" if missing else f"socket slot {j['x']} is not a PassiveJewelSlots row"})
+            continue
+        node = row["node"] = names.jewel_node[j["x"]]
         by_name = [b for b, v in jindex.bases.items() if v["name"] == j["baseType"]]
         if len(by_name) != 1:
             row["unmapped"].append({"reason": f"{len(by_name)} client jewel bases named {j['baseType']!r}"})
             continue
         mods = []
         for m in j.get("mods", {}).get("explicit", ()):
-            entry = jindex.get(m["id"])
+            entry = jindex.get(m.get("id"))
+            stats = m.get("stats") or {}
             if entry is None:
-                row["unmapped"].append({"mod": m["id"], "reason": "not a jewel mod of the jewels snapshot"})
-                continue
-            mods.append({"mod_id": m["id"], "values": [m["stats"][s] for s, _ in entry["stats"]]})
-        out.append({"node": node, "base_id": by_name[0], "rarity": j["rarity"].capitalize(), "mods": mods})
+                row["unmapped"].append({"mod": m.get("id"), "reason": "not a jewel mod of the jewels snapshot"})
+            elif any(s not in stats for s, _ in entry["stats"]):
+                row["unmapped"].append({"mod": m["id"], "reason": "the export lacks a stat value of the client mod"})
+            else:
+                mods.append({"mod_id": m["id"], "values": [stats[s] for s, _ in entry["stats"]]})
+        out.append({"node": node, "base_id": by_name[0], "rarity": str(j["rarity"]).capitalize(), "mods": mods})
         row["mods"] = len(mods)
     return out, listing
 
@@ -207,6 +216,13 @@ def import_groups(char, scorer, names):
     return out
 
 
+def hands_of(items, scorer):
+    """("Weapon 1", "Weapon 2") when both slots hold weapon bases (a shield or quiver in the off-hand is armour), else ()."""
+    weapons = {w[0] for w in scorer.replay._weapons}
+    held = {i["slot"] for i in items if i["base_id"] in weapons}
+    return ("Weapon 1", "Weapon 2") if {"Weapon 1", "Weapon 2"} <= held else ()
+
+
 def import_character(char, scorer, names, *, off_hand=True, jewels=True):
     """The Build inputs of one character. off_hand and jewels False give what the earlier importer read (the "before" figure)."""
     items, item_listing = import_items(char, scorer, names)
@@ -216,4 +232,5 @@ def import_character(char, scorer, names, *, off_hand=True, jewels=True):
     jw, jewel_listing = import_jewels(char, scorer, names) if jewels else ([], [])
     return {"class_name": re.sub(r"\d+$", "", char["class"]), "ascendancy": char["class"], "level": char["level"], "nodes": nodes,
             "choices": choices, "items": items, "jewels": tuple(jw), "groups": import_groups(char, scorer, names),
-            "item_listing": item_listing, "jewel_listing": jewel_listing}
+            "item_listing": item_listing, "jewel_listing": jewel_listing,
+            "extra_stats": tuple((st, v) for r in item_listing for st, v in r.get("extra_stats", ())), "hands": hands_of(items, scorer)}

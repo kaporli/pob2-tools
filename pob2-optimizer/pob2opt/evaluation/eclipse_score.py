@@ -1,20 +1,23 @@
 """Eclipse-weighted score of a build (#311, opt-in). See docs/specs/darkness.md.
 
-`ClientScorer.score_eclipse(build, enemy, scenario)` scores the build as declared, scores it again with the Ambushing wordings
-declared (every attack counts as used from Stealth while Eclipse lasts), runs the Eclipse trace (`combat.darkness`) and weights
-the two by the uptime: dps = uptime x ambush dps + (1 - uptime) x ((1 - q) x plain dps + q x ambush dps), q the declared share of
-uses that Ambush without Eclipse (0 unless declared). A dual wielded strike that Ambushes hits with both weapons, each for the
-percent the client gives (`active_skill_damage_+%_final_while_dual_wielding_when_ambushing`): the ambush dps of a build with
-`hands` is the alternating dps x the number of hands x (1 + that percent / 100). That is a model choice: the client gives the
-percent and the wording "both weapons Hit separately", not the attack time of such a use.
+`ClientScorer.score_eclipse(build, enemy, scenario)` scores the build as the caller declared it (its conditions and counts), scores it
+again with the Ambushing wordings added (every attack counts as used from Stealth while Eclipse lasts), runs the Eclipse trace
+(`combat.darkness`) and weights the two by the uptime: dps = uptime x ambush dps + (1 - uptime) x ((1 - q) x plain dps + q x
+ambush dps), q the scenario's share of uses that Ambush without Eclipse (0 unless given). The Ambushing wordings are the
+`requires` the client stat lexicon gives to every stat whose id names Ambush. A skill's own Ambush damage stats are constants of its
+stat set, which the hit does not read (they are not in `stat_sets.DAMAGE_STATS`), so `ambush_factor` applies them once: a skill
+with `active_skill_damage_+%_final_when_ambushing` gets (1 + percent / 100); one that hits with both weapons when dual wielding
+(`..._while_dual_wielding_when_ambushing`) gets the number of hands x (1 + percent / 100). The client gives the percent and "both
+weapons Hit separately", not the attack time of such a use: that is a model choice.
 """
 from __future__ import annotations
 
 from dataclasses import dataclass, replace
 from fractions import Fraction
 
-from ..combat import darkness as dark, mana_model, modifiers
+from ..combat import darkness as dark
 
+SINGLE_AMBUSH_STAT = "active_skill_damage_+%_final_when_ambushing"
 DUAL_AMBUSH_STAT = "active_skill_damage_+%_final_while_dual_wielding_when_ambushing"
 
 
@@ -22,10 +25,12 @@ DUAL_AMBUSH_STAT = "active_skill_damage_+%_final_while_dual_wielding_when_ambush
 class EclipseScenario:
     """eclipse_level: the level of the Eclipse gem. declared: the inputs the client lacks (`combat.darkness.Declared`).
     ambush_share_without_eclipse: q, the share of uses that Ambush outside Eclipse (declared, default 0).
+    extra_stats: client stat ids and values the caller read from client mods the gear snapshot cannot hold (an item's trigger).
     horizon_s, step_s: the trace length and the Darkness income step."""
 
     eclipse_level: int
     declared: dark.Declared
+    extra_stats: tuple = ()
     ambush_share_without_eclipse: float = 0.0
     horizon_s: float = 600.0
     step_s: float = 0.25
@@ -53,13 +58,25 @@ class EclipseScore:
                 "community_digest": self.community.digest}
 
 
-def ambush_words(score):
-    """The Ambushing wordings the unconditioned score lists as required by an unapplied row."""
+def ambush_words(scorer):
+    """The wordings the client stat lexicon requires of a stat whose id names Ambush (gear, passives and jewels)."""
     words = set()
-    for entry in score.unapplied:
-        if entry[4].startswith("requires "):
-            words.update(w for w in entry[4][len("requires "):].split(", ") if "Ambush" in w)
+    for index in (scorer.gear, scorer.passives, scorer.replay.jewel_index):
+        for stat, result in (getattr(index, "derived", None) or {}).items():
+            if "ambush" in stat:
+                words.update(result.get("requires") or ())
     return tuple(sorted(words))
+
+
+def ambush_factor(snapshot, build):
+    """The Ambush damage the skill's own stat set gives and the hit does not read, as a factor on the ambush dps."""
+    stats = snapshot["ambush_damage"].get(build.skill, {})
+    factor = Fraction(1)
+    if DUAL_AMBUSH_STAT in stats and build.hands:
+        factor *= len(build.hands) * (1 + Fraction(stats[DUAL_AMBUSH_STAT], 100))
+    elif SINGLE_AMBUSH_STAT in stats:
+        factor *= 1 + Fraction(stats[SINGLE_AMBUSH_STAT], 100)
+    return factor
 
 
 def score_eclipse(scorer, build, enemy, scenario) -> EclipseScore:
@@ -73,32 +90,19 @@ def score_eclipse(scorer, build, enemy, scenario) -> EclipseScore:
         raise ValueError("score_eclipse needs the darkness snapshot (hashes['darkness'], catalog.darkness)")
     if community.status != "scored":
         return refuse("community score refused: " + "; ".join(community.reasons))
-    base = scorer.score(replace(build, conditions=frozenset(), counts={}), enemy)
-    words = ambush_words(base if base.status == "scored" else community)
+    words = ambush_words(scorer)
     ambush = scorer.score(replace(build, conditions=frozenset(build.conditions) | frozenset(words)), enemy)
     if ambush.status != "scored":
         return refuse("ambush score refused: " + "; ".join(ambush.reasons))
-    opts = modifiers.options_of(scorer.passives, build.class_name, build.ascendancy)
-    raw = mana_model.raw_stats(scorer.passives, scorer.gear, tuple(build.nodes), tuple(build.items), **opts)
-    stats = dark.build_stats(raw)
-    index = scorer.replay.jewel_index
-    for jewel in build.jewels:  # raw_stats reads nodes and worn items; the jewels' stats are added here
-        for mod in jewel["mods"]:
-            for (stat, _), value in zip(index[mod["mod_id"]]["stats"], mod["values"]):
-                stats[stat] = stats.get(stat, 0) + value
+    stats = dark.build_stats(list(scorer.raw_stats(build)) + [("extra", st, v) for st, v in scenario.extra_stats])
     try:
         model = dark.eclipse_uptime(snap, scenario.eclipse_level, scenario.declared, stats, scenario.horizon_s, scenario.step_s)
     except ValueError as exc:
         return refuse("eclipse: " + str(exc))
-    factor = Fraction(1)
-    if build.hands:
-        pct = snap["effects"].get("MeleeDaggerDaggerPlayer", {}).get("constants", {}).get(DUAL_AMBUSH_STAT) \
-            if build.skill == "MeleeDaggerDaggerPlayer" else None
-        if pct is not None:
-            factor = len(build.hands) * (1 + Fraction(pct, 100))
+    factor = ambush_factor(snap, build)
     plain, amb = community.dps, ambush.dps * factor
     q = Fraction(scenario.ambush_share_without_eclipse).limit_denominator(10 ** 6)
     u = Fraction(model.uptime).limit_denominator(10 ** 6)
     weighted = u * amb + (1 - u) * ((1 - q) * plain + q * amb)
-    reasons = () if words else ("no Ambushing wording is asked by an unapplied row: the ambush score equals the plain one",)
+    reasons = () if words else ("the lexicon has no Ambushing wording: the ambush score equals the plain one",)
     return EclipseScore(community, ambush, model, plain, amb, float(f"{float(weighted):.12g}"), words, factor, reasons)

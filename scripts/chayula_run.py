@@ -10,7 +10,7 @@ engine has a hit rule for:
 The enemy is the P09 model's first workload enemy. Results go to --out as JSON and stay outside the repository.
 
 Usage (PYTHONPATH="pob2-optimizer;scripts"): python scripts/chayula_run.py CHARACTER.json --out RUN.json \
-           [--declared '{"engulf_per_s": 1, "stealth_entries_per_s": 0.111, "impales_per_s": 16}']
+           [--declared '{"shroud_on_cooldown": true, "chaos_hits_per_s": 2}']
 """
 import argparse
 import json
@@ -29,10 +29,9 @@ from pob2opt.domain.identity import content_hash  # noqa: E402
 from pob2opt.evaluation import client_score as cs, eclipse_score as es, workloads  # noqa: E402
 
 SKILLS = {"Dagger Stab": "MeleeDaggerDaggerPlayer", "Ethereal Knives": "EtherealKnivesPlayer", "Whirling Blades": "WhirlingBladesPlayer"}
-# Declared, not client facts: a chain stat on the off-hand base cannot change a melee strike; the projectile skills are scored with
-# it declared too (a single target is hit once per knife) and the report says so.
-NEUTRAL = frozenset({"local_additional_attack_chain_chance_%"})
-DECLARED = {"engulf_per_s": 1.0, "stealth_entries_per_s": 1 / 9, "impales_per_s": 16.0}
+# Scenario choices (none is a game value): Shroud on cooldown, chaos hits and Engulf explosions per second, Ambushing attacks per
+# second outside Eclipse. Impales per second is the hook for the Impale model (#314) and is left out.
+DECLARED = {"shroud_on_cooldown": True, "chaos_hits_per_s": 2.0, "engulfed_explosions_per_s": 1.0, "ambush_attacks_per_s": 0.2}
 
 
 def make_scorer(install, tools, darkness_hash):
@@ -75,20 +74,20 @@ def main(argv=None):
         g = groups[name]
         kw = dict(skill=effect, skill_level=g["level"], supports=tuple(g["supports"]))
         b_before = cs.Build(items=tuple(before["items"]), **common, **kw)
-        b_after = cs.Build(items=tuple(after["items"]), jewels=after["jewels"], hands=("Weapon 1", "Weapon 2"),
-                           neutral_weapon_stats=NEUTRAL, derive_low_life=True, **common, **kw)
+        b_after = cs.Build(items=tuple(after["items"]), jewels=after["jewels"], hands=after["hands"],
+                           derive_weapon_neutrals=True, derive_low_life=True, **common, **kw)
         entry = {"effect": effect, "level": g["level"], "supports_applied": [list(s) for s in g["supports"]],
                  "supports_refused": g["refused"], "before": row(scorer.score(b_before, enemy)), "after": row(scorer.score(b_after, enemy))}
         if name == "Dagger Stab":
             entry["no_low_life"] = row(scorer.score(cs.Build(**{**b_after.__dict__, "derive_low_life": False}), enemy))
-            result = scorer.score_eclipse(b_after, enemy, es.EclipseScenario(17, declared))
+            result = scorer.score_eclipse(b_after, enemy, es.EclipseScenario(17, declared, extra_stats=after["extra_stats"]))
             entry["eclipse"] = result.as_dict()
             sweep = {}
             for g_per_s in (5, 10, 20, 40, 50):
-                d = dk.Declared(**{**json.loads(args.declared), "impales_per_s": g_per_s, "engulf_per_s": 0.0,
-                                   "stealth_entries_per_s": 0.0})
-                sweep[str(g_per_s)] = scorer.score_eclipse(b_after, enemy, es.EclipseScenario(17, d)).as_dict()["eclipse"]["uptime"]
-            entry["uptime_by_income_per_s"] = sweep
+                d = dk.Declared(**{**json.loads(args.declared), "impales_per_s": g_per_s, "shroud_on_cooldown": False,
+                                   "chaos_hits_per_s": 0.0, "engulfed_explosions_per_s": 0.0})
+                sweep[str(g_per_s)] = scorer.score_eclipse(b_after, enemy, es.EclipseScenario(17, d, extra_stats=after["extra_stats"])).as_dict()["eclipse"]["uptime"]
+            entry["uptime_by_impales_hook_per_s"] = sweep
         out["skills"][name] = entry
     out["import"] = {"items": after["item_listing"], "jewels": after["jewel_listing"], "groups": after["groups"]}
     args.out.write_text(json.dumps(out, indent=1, sort_keys=True, default=str) + "\n", encoding="utf-8", newline="\n")
