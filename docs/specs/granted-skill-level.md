@@ -113,7 +113,7 @@ The rows exist; whether the hit model scores an effect is a separate question th
 scores each of the 78 additional effects as a one-skill Monk build (bare-handed and with one weapon of each class): **0 of 78 score**, with the
 model's own reasons: 35 "no direct hit tag" (the client gives them no `Hit` type; Dreamer's Wrath is one: `Attack Chaos NonWeaponAttack
 Triggerable`), 28 "missing weapon or unsupported requirement" (weapon requirements such as `Any Martial Weapon` are outside the model),
-9 "missing payment components", 5 "no resolved spell damage", 1 skill damage conversion refused. So Dreamer's Wrath now has its cost, timing,
+9 "missing payment components", 5 "no resolved spell damage", 1 skill damage conversion refused. Dreamer's Wrath has rows but is refused by the hit model (no `Hit` type, triggered); scoring it belongs to the trigger work (#329) and the DoT work (#315, #328), not here. So Dreamer's Wrath now has its cost, timing,
 profile and typed damage rows at every level and reaches the hit model, which refuses it by its own rule (and the timed model refuses a
 `Triggerable` skill by design: "requires a manual gem without special timing"). The replay of an additional effect through the whole-build
 score is shown by a fixture in `tests/unit/test_gem_links2.py` (the same hit as the /1 snapshots give), and the client facts (rows present,
