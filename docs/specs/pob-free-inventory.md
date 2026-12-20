@@ -56,11 +56,11 @@ typed-hit/5 digest.
 
 | ID | Where | What | Why none | Status |
 |---|---|---|---|---|
-| N1 | `catalog/engine_constants.py` `LIFE_PER_STRENGTH`, `MANA_PER_INTELLIGENCE`, `ACCURACY_PER_DEXTERITY` (read through `class_base.UNSOURCED`) | life per Strength 2, mana per Intelligence 2, accuracy per Dexterity 6 | not in the 100 Character.ot or 33 Monster.ot stats, nor in any of the GameConstants rows (all read and checked by name). `stat_descriptions.csd` 10712-10724 has swap stats: `strength_inherently_grants_accuracy_instead_of_life` ("+5 to Accuracy Rating per Strength instead"), `dexterity_inherently_grants_mana_instead_of_accuracy` ("+2 to Mana per Dexterity instead"), `intelligence_inherently_grants_life_instead_of_mana` ("+2 to Life per Intelligence instead"). They give the swapped rates, not the base rates. They suggest 2 life per Int and 2 mana per Dex as swaps of the base roles, but 5 accuracy per Strength in the swap is not the 6 per Dexterity in the base (6 is only a PoB value). `gain_no_inherent_bonus_from_*` (10727-10739) and a doubling stat (40126) exist but carry no rate. PR 2 searched again (below), nothing new | declared |
-| N2 | `catalog/engine_constants.py` `MAX_RESIST_CAP`, `RESIST_FLOOR` (imported by `combat/defences.py`, `combat/incoming.py`) | resistance cap 90, floor -200 | Character.ot has only `base_maximum_all_resistances_%` 75 | declared |
+| N1 | `catalog/engine_constants.py` `LIFE_PER_STRENGTH`, `MANA_PER_INTELLIGENCE`, `ACCURACY_PER_DEXTERITY` (read through `class_base.UNSOURCED`) | life per Strength 2, mana per Intelligence 2, accuracy per Dexterity 6 | client text, found in #318: KeywordPopups `Strength` (+2 to maximum Life per 1 Strength), `Dexterity` (+6 to Accuracy Rating) and `Intelligence` (+2 to maximum Mana), read by `catalog.client_values` (earlier searches did not cover KeywordPopups; the swap stats and Character.ot give no base rate) | replaced |
+| N2 | `catalog/engine_constants.py` `MAX_RESIST_CAP`, `RESIST_FLOOR` (imported by `combat/defences.py`, `combat/incoming.py`) | resistance cap 90, floor -200 | the cap 90 is KeywordPopups `MaximumResistances` ("cannot be raised above 90%"), replaced in #318. The floor -200 has no client source: Character.ot has only `base_maximum_all_resistances_%` 75, no text gives a lowest resistance | cap replaced, floor declared |
 | N3 | `catalog/engine_constants.py` `ARMOUR_RATIO` 10 | armour formula constant | no GameConstants row | declared |
 | N4 | `catalog/engine_constants.py` `HITS_SPEEDUP`, `HITS_MAX_DAMAGE`, `HITS_MAX_ITERATIONS` | PoB's survival solver limits | tuning of PoB's solver | declared |
-| N5 | `catalog/engine_constants.py` `CHAOS_ES_MULTIPLIER` 2 | chaos damage against energy shield | none found | declared |
+| N5 | `catalog/engine_constants.py` `CHAOS_ES_MULTIPLIER` 2 | chaos damage against energy shield | KeywordPopups `Chaos`: "removes twice as much Energy Shield as the damage value" (#318) | replaced |
 | N6 | `combat/damage_replay.py:105` `hit_chance` (1.25, 0.3, 5..100) | hit chance formula | none found | formula |
 | N7 | `combat/modifiers.py:35` `WEAPON_CLASS_FLAGS` (16 classes) | client weapon class to flag name and melee or ranged | `ItemClasses` and `WeaponTypes` have no melee flag (`RangeMax` is not a definition); 1H or 2H already comes from the client | no source |
 | N8 | `combat/defences.py:27` `ARMOUR_SLOTS`, `:32` `LOCAL_NAMES`, `:34` `GLOBAL_ON_ITEMS`, `:36` `MORE_NAMES` | which names sum how | `GLOBAL_ON_ITEMS` stats are not `IsLocal` in the client (agrees, checked); the rest is model rules | formula |
@@ -181,7 +181,7 @@ storage/legacy.py 1
 ## Counts
 
 Rows by status after #292, one per ID above: done 5 (E1 to E5), replaced 10 (P1 to P7 in PR 1; T5 and T6 in PR 2; T4 in #292), retired 2 (T1, T2),
-declared 5 (N1 to N5, in `catalog/engine_constants.py`), no source 2 (T3, N7), formula 4 (N6, N8, N9, N10), mana (inventory only) 4
+declared 3 (N2 floor, N3, N4, in `catalog/engine_constants.py`), replaced from the client text in #318 (N1, N2 cap, N5), no source 2 (T3, N7), formula 4 (N6, N8, N9, N10), mana (inventory only) 4
 (M1 to M4, owned by #280; #284 landed, the readers named there are unchanged), by design 3 (O1 to O3). Every row has a status and a reason; the rows that are not replaced or retired are the
 vocabulary (T3), the weapon class names (N7), the declared constants, the formulas, the mana rows
 that #280 owns and the PoB-facing code.

@@ -456,10 +456,13 @@ def _skill_geometry_3(snapshot, effect_id, level, radius_units, part, supports, 
         if bases:
             base = stats[bases[0]]
         else:
-            # No distance stat: the client's default (KeywordPopups `Chain`): 6 metres for projectiles, 4 for other effects.
+            # No distance stat: the client's default (KeywordPopups `Chain`): 6 metres for a skill with the Projectile type, 4 otherwise.
             # arc_chain_distance 40 is that 4 metres, so a metre is 10 radius units.
-            is_projectile = bool({"number_of_projectiles_override", "base_number_of_projectiles",
-                                  "number_of_additional_projectiles"} & set(stats))
+            types = (snapshot.get("skill_types") or {}).get("active", {})
+            if effect_id not in types:
+                raise ValueError(f"{effect_id}: no single client chain distance stat ({bases}); the client default needs the "
+                                 "skill's types (a catalog.skill_geometry/4 snapshot)")
+            is_projectile = "Projectile" in types[effect_id]
             base = CHAIN_DEFAULT_M["projectile" if is_projectile else "other"] * UNITS_PER_METRE
         source, reach = "client", base * (100 + stats.get("chaining_range_+%", 0)) // 100
         if reach < 1:

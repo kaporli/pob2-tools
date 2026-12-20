@@ -26,7 +26,9 @@ from ..domain.identity import content_hash
 SCHEMA = "workload/2"
 RESULT_SCHEMA = "workload-result/2"
 SET_SCHEMA = "workload-set/2"
-SET_VERSION = "p09-model-workloads/2"
+SET_VERSION = "p09-model-workloads/2"  # the pinned evidence set (WORKLOADS, BY_ID, workload_set() with no argument)
+SET_VERSION_3 = "p09-model-workloads/3"  # client rarity multipliers; the default for new runs (DEFAULT_SET_VERSION)
+DEFAULT_SET_VERSION = SET_VERSION_3
 TIER = "G3M"
 VALIDATION = "model_estimate"
 LABEL = "model-tier proxy time; not actual map completion time"
@@ -60,6 +62,7 @@ class WorkloadDef:
     kind: str
     layout: str  # "dense" (grid) or "spread" (line): the geometry presets
     assumptions: dict = field(compare=True)
+    set_version: str = SET_VERSION
 
     def __post_init__(self):
         if self.kind not in KINDS or self.layout not in ("dense", "spread"):
@@ -69,7 +72,8 @@ class WorkloadDef:
                 raise ValueError(f"assumption {key}: value, a non-empty alternatives list and a basis are required")
             if a["value"] in a["alternatives"]:
                 raise ValueError(f"assumption {key}: an alternative equals the value")
-        missing = _REQUIRED - set(self.assumptions)
+        required = _REQUIRED if self.set_version == SET_VERSION else (_REQUIRED - {"rarity_life_pct"}) | {"rarity"}
+        missing = required - set(self.assumptions)
         if missing:
             raise ValueError(f"missing assumptions: {sorted(missing)}")
         if self.kind == "boss" and self.layout != "spread":
@@ -83,7 +87,7 @@ class WorkloadDef:
         return [[p.name, p.x, p.y] for p in _layout(self, 1).places]
 
     def to_dict(self):
-        return {"schema": SCHEMA, "set_version": SET_VERSION, "id": self.id, "kind": self.kind, "layout": self.layout,
+        return {"schema": SCHEMA, "set_version": self.set_version, "id": self.id, "kind": self.kind, "layout": self.layout,
                 "layout_positions": self.positions(),
                 "sources": {"monster_stats": monster_stats.SCHEMA, "monster_stats_sha256": MONSTER_STATS_SHA256,
                             "monster_varieties": monster_varieties.SCHEMA, "monster_varieties_sha256": MONSTER_VARIETIES_SHA256,
@@ -99,6 +103,8 @@ class WorkloadDef:
     def with_rarity(self, rarity):
         """The same workload with the client's life and damage multipliers of `rarity` (normal, magic, rare, unique) in place of
         the declared `rarity_life_pct`; the damage multiplier scales `attack_multiplier_pct`. A new hash."""
+        if "rarity" in self.assumptions:  # set /3: the rarity is an assumption of its own
+            return self if rarity == self.value("rarity") else self.variant("rarity", rarity)
         life_pct, damage_pct = rarity_percents(rarity)
         attack = self.assumptions["attack_multiplier_pct"]
         scaled = attack["value"] * damage_pct
@@ -107,7 +113,7 @@ class WorkloadDef:
         a = self.assumptions["rarity_life_pct"]
         return WorkloadDef(f"{self.id}~rarity={rarity}", self.kind, self.layout,
                            {**self.assumptions, "rarity_life_pct": {**a, "value": life_pct},
-                            "attack_multiplier_pct": {**attack, "value": scaled // 100}})
+                            "attack_multiplier_pct": {**attack, "value": scaled // 100}}, self.set_version)
 
     def variant(self, key, value):
         """The same workload with one assumption set to one of its listed alternatives (a new hash)."""
@@ -116,14 +122,14 @@ class WorkloadDef:
             raise ValueError(f"{key}: {value!r} is not a listed alternative")
         return WorkloadDef(f"{self.id}~{key}={json.dumps(value, sort_keys=True, separators=(',', ':'))}", self.kind, self.layout,
                            {**self.assumptions, key: {**a, "value": value, "alternatives": [a["value"]] +
-                                                      [x for x in a["alternatives"] if x != value]}})
+                                                      [x for x in a["alternatives"] if x != value]}}, self.set_version)
 
 
 def rarity_percents(rarity):
     """(life percent, damage percent) of a monster rarity, from the client's rarity mods (`catalog.client_values`).
 
-    The pinned workload set (p09-model-workloads/2) still lists 100 with 150 and 300 and the "no rarity multiplier" basis, so its
-    hashes are unchanged; `WorkloadDef.with_rarity` applies the client values instead (a set /3 would move the four hashes).
+    Set /3 (`DEFAULT_SET_VERSION`) has the rarity as an assumption of its own (normal, magic, rare, unique) and reads these values.
+    Set /2 (`WORKLOADS`, kept for its pinned evidence) still lists 100 with 150 and 300; `with_rarity` applies them to it.
 
     `monster_life_+%_final_from_rarity` and `monster_rarity_damage_+%_final` are `+% final` (more) stats: Magic 148 and 0,
     Rare 700 and 0, Unique 2800 and -35. A Normal monster has no rarity mod (100, 100)."""
@@ -222,13 +228,33 @@ def _definitions():
 
 WORKLOADS = _definitions()
 BY_ID = {w.id: w for w in WORKLOADS}
+_B_RARITY_3 = ("the monster rarity is chosen; the client's multipliers are the Mods rows MonsterMagic2, MonsterRare2, MonsterUnique2 "
+               "and the `...5` rows (`monster_life_+%_final_from_rarity` 148, 700, 2800; `monster_rarity_damage_+%_final` 0, 0, -35): "
+               "life x2.48, x8, x29 and damage x1, x1, x0.65 as more multipliers. Normal has none (x1)")
 
 
-def workload_set():
-    return {"schema": SET_SCHEMA, "version": SET_VERSION, "tier": TIER, "gameplay_validated": False,
+def _definitions_3():
+    out = []
+    for w in WORKLOADS:
+        a = {k: v for k, v in w.assumptions.items() if k != "rarity_life_pct"}
+        a["rarity"] = _a("normal", ["magic", "rare", "unique"], _B_RARITY_3)
+        out.append(WorkloadDef(w.id, w.kind, w.layout, a, SET_VERSION_3))
+    return tuple(out)
+
+
+WORKLOADS_3 = _definitions_3()
+BY_ID_3 = {w.id: w for w in WORKLOADS_3}
+
+
+def workload_set(version=SET_VERSION):
+    """The set definition: /2 by default (its pinned evidence), `DEFAULT_SET_VERSION` (/3) for new runs."""
+    if version not in (SET_VERSION, SET_VERSION_3):
+        raise ValueError(f"unknown workload set {version!r}")
+    wls = WORKLOADS if version == SET_VERSION else WORKLOADS_3
+    return {"schema": SET_SCHEMA, "version": version, "tier": TIER, "gameplay_validated": False,
             "monster_stats_sha256": MONSTER_STATS_SHA256, "monster_varieties_sha256": MONSTER_VARIETIES_SHA256,
-            "workloads": [w.to_dict() for w in WORKLOADS], "hashes": {w.id: w.hash for w in WORKLOADS},
-            "set_hash": content_hash([w.hash for w in WORKLOADS])}
+            "workloads": [w.to_dict() for w in wls], "hashes": {w.id: w.hash for w in wls},
+            "set_hash": content_hash([w.hash for w in wls])}
 
 
 # ------------------------------------------------------------------ the monster side
@@ -286,8 +312,15 @@ def enemy_profile(wl, data, rules):
                                 hit_rate=US / interval_us(wl, data))
 
 
+def _rarity_pcts(wl):
+    """(life percent, damage percent) of the workload's rarity: the client's under set /3, (the declared life percent, 100) under /2."""
+    if "rarity" in wl.assumptions:
+        return rarity_percents(wl.value("rarity"))
+    return wl.value("rarity_life_pct"), 100
+
+
 def _multiplier(wl, data):
-    return Fraction(variety(wl, data).damage_multiplier * wl.value("attack_multiplier_pct"), 10_000)
+    return Fraction(variety(wl, data).damage_multiplier * wl.value("attack_multiplier_pct") * _rarity_pcts(wl)[1], 1_000_000)
 
 
 # ------------------------------------------------------------------ the build side
@@ -378,7 +411,7 @@ def _layout(wl, hp):
 
 def life(wl, data):
     """Life of each target: the level row's life x the variety's LifeMultiplier x the stated rarity percent."""
-    hp = data.levels[wl.value("monster_level")].life * variety(wl, data).life_multiplier * wl.value("rarity_life_pct") // 10_000
+    hp = data.levels[wl.value("monster_level")].life * variety(wl, data).life_multiplier * _rarity_pcts(wl)[0] // 10_000
     if hp < 1:
         raise ValueError("monster life rounds to zero")
     return hp
@@ -474,7 +507,7 @@ def run(wl, build, data, rules, *, mana_sustain=False):
     survival = {k: (round(v, 3) if isinstance(v, float) else v) for k, v in s.items() if k not in ("not_modeled",)}
     v = variety(wl, data)
     return {"schema": RESULT_SCHEMA, "tier": TIER, "validation": VALIDATION, "gameplay_validated": False, "label": LABEL,
-            "workload": {"id": wl.id, "hash": wl.hash, "kind": wl.kind, "set_version": SET_VERSION},
+            "workload": {"id": wl.id, "hash": wl.hash, "kind": wl.kind, "set_version": wl.set_version},
             "monster_stats_sha256": MONSTER_STATS_SHA256, "monster_varieties_sha256": MONSTER_VARIETIES_SHA256,
             time_key: proxy.clear_time_us, "complete": proxy.complete,
             "pass": ok, "reasons": reasons, "checks": checks, "survival": survival, "mana": mana,
@@ -511,9 +544,10 @@ def main(argv=None):
     import argparse
     parser = argparse.ArgumentParser(description="Write the workload set definitions.")
     parser.add_argument("--write", type=Path, required=True)
+    parser.add_argument("--set", default=DEFAULT_SET_VERSION, choices=(SET_VERSION, SET_VERSION_3))
     args = parser.parse_args(argv)
-    args.write.write_text(json.dumps(workload_set(), indent=1, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
-    print(workload_set()["set_hash"])
+    args.write.write_text(json.dumps(workload_set(args.set), indent=1, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
+    print(workload_set(args.set)["set_hash"])
 
 
 if __name__ == "__main__":

@@ -196,8 +196,8 @@ def test_chain_range_from_client_declared_or_refused():
     assert g.skill_geometry(S3, "Arc", 1, part=1).chain_range_source == "none"
     with pytest.raises(ValueError, match="not both"):
         g.skill_geometry(S3, "Arc", 1, chain_range_units=25, client_chain_range=True)
-    orb = g.skill_geometry(S3, "Orb", 1, client_chain_range=True)  # only chaining_range_+%: the client default (KeywordPopups Chain)
-    assert (orb.chain_range_units, orb.chain_range_source) == (80, "client")  # 4 metres = 40 units, x 200 / 100
+    with pytest.raises(ValueError, match="needs the skill's types"):
+        g.skill_geometry(S3, "Orb", 1, client_chain_range=True)  # only chaining_range_+%, and a /3 snapshot has no skill types
     with pytest.raises(ValueError, match="no single client chain distance"):
         g.skill_geometry(S3, "Twin", 1, client_chain_range=True)  # two base stats
     with pytest.raises(ValueError, match="integer"):

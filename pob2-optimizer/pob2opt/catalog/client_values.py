@@ -7,9 +7,12 @@ Sources (Steam build in the snapshot), each kept with the SHA-256 of the text it
   `Quality`, `Chain` (chain distance), `Chaos` (energy shield taken by chaos damage), `EngulfedInDarkness`;
 * `ClientStrings` row `CharacterPanelArmourDesc` (armour reduction cap);
 * `Mods` rows `MonsterMagic*`, `MonsterRare*`, `MonsterUnique*` (monster rarity multipliers, as `+% final` stats);
+* `PassiveSkills` rows with an `archon_*` stat (`archon_grants_*`, `archon_effect_on_you_+%`, `archon_duration_+%`, delay and recovery
+  stats): the values that change an Archon buff. The baseline of the Archon of Chayula buff itself is 0 (BuffTemplates);
 * `GrantedEffectsPerLevel.Reservation` of the `Herald*Player` skills (Spirit reserved, the same at every level);
 * `GrantedEffectStatSets` rows `ArchonOfChayulaPlayer` and `EngulfedInDarknessFromHitWithChaosSkillsPlayer` (constant stats).
-The parsing of each text is a fixed pattern; a text that no longer matches is refused.
+The parsing of each text is a fixed pattern; a text that no longer matches is refused, and `capture` refuses any text whose
+SHA-256 differs from the pinned snapshot (`--refresh` accepts the change).
 See docs/specs/client-values.md.
 """
 from __future__ import annotations
@@ -33,6 +36,7 @@ TABLES = (
     ("Stats", ("Id",)),
     ("Mods", ("Id", "Stat1", "Stat2", "Stat3", "Stat4", "Stat1Value", "Stat2Value", "Stat3Value", "Stat4Value")),
     ("GrantedEffectStatSets", ("Id", "ConstantStats", "ConstantStatsValues")),
+    ("PassiveSkills", ("Id", "Name", "Stats", "Stat1Value", "Stat2Value", "Stat3Value", "Stat4Value", "Stat5Value")),
     ("GrantedEffects", ("Id",)),
     ("GrantedEffectsPerLevel", ("GrantedEffect", "Level", "Reservation")),
 )
@@ -55,7 +59,11 @@ def _find(pattern, text, where, flags=0):
 
 
 def _num(token):
-    return _WORDS[token] if token in _WORDS else int(token)
+    if token in _WORDS:
+        return _WORDS[token]
+    if token.isdigit():
+        return int(token)
+    raise ValueError(f"unreadable count {token!r} in a client text (a number or one of {sorted(_WORDS)} is expected)")
 
 
 def parse_popups(popups):
@@ -133,6 +141,21 @@ def stat_set(rows, stat_ids, name):
     return dict(zip(stats, row["ConstantStatsValues"]))
 
 
+def archon_passives(passives, stat_ids):
+    """{passive id: {"name", "stats": {stat id: value}}} of every passive with an `archon_*` stat (only those stats are kept)."""
+    out = {}
+    for row in passives:
+        found = {}
+        for k, stat in enumerate(row["Stats"] or []):
+            if stat_ids[stat].startswith("archon_"):
+                found[stat_ids[stat]] = row[f"Stat{k + 1}Value"]
+        if found:
+            out[row["Id"]] = {"name": row["Name"], "stats": found}
+    if not out:
+        raise ValueError("no passive with an archon stat")
+    return dict(sorted(out.items()))
+
+
 def herald_reservation(effects, per_level):
     """{Herald skill id: Spirit reserved}, one value for every level of the skill (refused when a skill's levels differ)."""
     ids = {i: r["Id"] for i, r in enumerate(effects) if re.fullmatch(r"Herald\w+Player", r["Id"])}
@@ -164,13 +187,26 @@ def build(tables):
     engulf = {k: sets["engulf"][k] for k in ("base_skill_effect_duration", "base_remnant_duration_ms")}
     return {"schema": SCHEMA, "values": values, "rarity": rarity(tables["Mods"], stat_ids), "archon_of_chayula": archon,
             "engulfed_in_darkness": engulf,
+            "archon_passives": archon_passives(tables["PassiveSkills"], stat_ids),
             "herald_reservation": herald_reservation(tables["GrantedEffects"], tables["GrantedEffectsPerLevel"]),
             "text_sha256": {**{p: _sha(popups[p]) for p in POPUPS}, ARMOUR_STRING: _sha(strings[ARMOUR_STRING])}}
 
 
-def capture(install, tools):
+def check_texts(snapshot, pinned):
+    """Refuse a capture whose source texts differ from the pinned ones (the parsers were written against those texts)."""
+    old, new = pinned["text_sha256"], snapshot["text_sha256"]
+    changed = sorted(k for k in set(old) | set(new) if old.get(k) != new.get(k))
+    if changed:
+        raise ValueError("client text changed since the pinned snapshot: " + ", ".join(changed))
+
+
+def capture(install, tools, pinned=None):
+    """The snapshot of the install. With `pinned` (a snapshot), refused when any source text hash differs from it."""
     build_id, versions, digest, raw = read_files(install, tools, (), TABLES)
-    return {**build(raw["tables"]), "sources": {"steam_build": build_id, "tools": versions, "schema_sha256": digest,
+    body = build(raw["tables"])
+    if pinned is not None:
+        check_texts(body, pinned)
+    return {**body, "sources": {"steam_build": build_id, "tools": versions, "schema_sha256": digest,
                                                 "files": raw["files"], "bundles": raw["bundles"]}}
 
 
@@ -190,8 +226,10 @@ def main():
     parser.add_argument("--install", type=Path, required=True)
     parser.add_argument("--tools", type=Path, required=True)
     parser.add_argument("--write", type=Path, help="write the snapshot JSON here")
+    parser.add_argument("--refresh", action="store_true", help="accept changed texts (otherwise refused against the pinned snapshot)")
     args = parser.parse_args()
-    snap = capture(args.install.resolve(), args.tools.resolve())
+    from .client_values_pinned import SNAPSHOT
+    snap = capture(args.install.resolve(), args.tools.resolve(), None if args.refresh else SNAPSHOT)
     if args.write:
         args.write.write_text(json.dumps(snap, indent=1, sort_keys=True), encoding="utf-8")
     print(snap["sources"]["steam_build"], content_hash(snap))

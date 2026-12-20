@@ -120,3 +120,33 @@ def test_charge_sources_v3_holds_the_client_base_duration_and_the_scenario_may_o
     assert up.base_duration(v2, up.Scenario(duration_s=10)) == (10, "base (declared)")
     with pytest.raises(ValueError, match="no client base duration"):
         up.base_duration(v1, up.Scenario())
+
+
+def test_capture_refuses_a_changed_text_and_an_unreadable_count():
+    changed = copy.deepcopy(pinned.SNAPSHOT)
+    changed["text_sha256"]["Charges"] = "0" * 64
+    with pytest.raises(ValueError, match="Charges"):
+        cv.check_texts(changed, pinned.SNAPSHOT)
+    cv.check_texts(pinned.SNAPSHOT, pinned.SNAPSHOT)
+    with pytest.raises(ValueError, match="unreadable count"):
+        cv.parse_popups({**POPUPS, "Chaos": "removes lots as much Energy Shield as the damage value"})
+
+
+def test_archon_passives_are_captured():
+    p = pinned.SNAPSHOT["archon_passives"]
+    assert p["archon11"]["stats"] == {"archon_grants_movement_speed_+%": 10, "archon_grants_all_elemental_resistance_+%": 20}
+    assert p["oracle_archon_crit4"]["stats"]["archon_grants_base_critical_strike_multiplier_+"] == 30
+    assert p["oracle_archon_crit4"]["stats"]["archon_effect_on_you_+%"] == 15 and len(p) == 31
+
+
+def test_workload_set_3_uses_the_client_rarity_and_set_2_is_kept():
+    assert w.DEFAULT_SET_VERSION == w.SET_VERSION_3 == "p09-model-workloads/3"
+    s2, s3 = w.workload_set(), w.workload_set(w.SET_VERSION_3)
+    assert s2["version"] == "p09-model-workloads/2" and s2["set_hash"] != s3["set_hash"]
+    assert set(s3["hashes"]) == set(s2["hashes"]) and all(s3["hashes"][k] != s2["hashes"][k] for k in s2["hashes"])
+    dense = w.BY_ID_3["p09-model-clear-dense"]
+    assert dense.value("rarity") == "normal" and "rarity_life_pct" not in dense.assumptions
+    assert dense.assumptions["rarity"]["alternatives"] == ["magic", "rare", "unique"]
+    assert dense.with_rarity("rare").value("rarity") == "rare"
+    with pytest.raises(ValueError):
+        w.workload_set("p09-model-workloads/9")
