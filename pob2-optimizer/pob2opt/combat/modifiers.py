@@ -90,6 +90,7 @@ class Collected:
     local: dict
     refused: list = field(default_factory=list)
     partial: list = field(default_factory=list)
+    inactive: list = field(default_factory=list)  # socketed Bonded lines not applied (and cores without a snapshot)
 
 
 def collect(passive_index, gear_index, weapons, nodes, items, scope="hit", jewels=(), jewel_index=None,
@@ -111,7 +112,10 @@ def collect(passive_index, gear_index, weapons, nodes, items, scope="hit", jewel
     if type(nodes) is not tuple or type(items) is not tuple:
         raise ValueError("nodes and items must be tuples")
     node_out = passives.node_modifiers(passive_index, nodes, character, ascendancy, tree)
-    item_out = gear.item_modifiers(list(items), gear_index, weapons, scope)
+    soc = getattr(gear_index, "socketables", None)
+    bonded = soc is not None and any(
+        soc.gate["stat"] == st for g in nodes for st, _ in passive_index[passives.resolve_node(passive_index, g, character, ascendancy)]["stats"])
+    item_out = gear.item_modifiers(list(items), gear_index, weapons, scope, bonded=bonded)
     if jewels:
         if jewel_index is None:
             raise ValueError("jewels need a catalog.jewels snapshot")
@@ -119,10 +123,10 @@ def collect(passive_index, gear_index, weapons, nodes, items, scope="hit", jewel
         extra = jewel_catalog.jewel_modifiers(jewels, jewel_index, passive_index, nodes, weapons, scope)
         item_out = {"rows": item_out["rows"] + extra["rows"], "local": item_out["local"],
                     "refusals": item_out["refusals"] + extra["refusals"],
-                    "partial": {**item_out["partial"], **extra["partial"]}}
+                    "partial": {**item_out["partial"], **extra["partial"]}, "inactive": item_out["inactive"]}
     refused = [(r["source"], r["stat"], r["reason"]) for r in node_out["refusals"] + item_out["refusals"]]
     return Collected(node_out["rows"] + item_out["rows"], item_out["local"], refused,
-                     [(s, tuple(v)) for s, v in item_out["partial"].items()])
+                     [(s, tuple(v)) for s, v in item_out["partial"].items()], item_out["inactive"])
 
 
 @dataclass

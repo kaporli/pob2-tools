@@ -13,7 +13,7 @@ from .encounter import Action, Result
 from .mitigation import Enemy
 from .typed_hit import Breakdown, CritInput, FollowUp, resolve_hit
 from ..catalog import item_quality as item_quality_catalog
-from . import conversion, modifiers, round3 as round3_module
+from . import buffs as buffs_module, conversion, modifiers, round3 as round3_module
 from .events import DEFAULT_MAX_EVENTS, EventLimitExceeded
 from .timed_replay import TimedReplay, TimedRequest, TimedReport
 
@@ -63,6 +63,8 @@ class HitRequest:
     # pools (a meta gem's hidden support gives the spells it triggers increased and more damage). Default () changes nothing.
     extra_increased: tuple = ()
     extra_more: tuple = ()
+    # #320, opt-in: a `combat.buffs.Applied` (rows, gain-as rows and enemy resistance points of buff skills). Default None keeps every earlier result.
+    buffs: object = None
     # Dual wield (opt-in): the worn weapon slot ("Weapon 1" or "Weapon 2") whose local stats this hit uses. Default None keeps every
     # earlier result, including the refusal of two worn weapons.
     hand: str | None = None
@@ -677,6 +679,12 @@ class DamageReplay:
                 if entry is not None and is_v3(entry):
                     support_rows += v3_rows(key, entry, self.support_wording, None if dm is None else int(dm))
                     cost_pct = cost_pct * Fraction(entry.get("cost_pct", 100), 100)
+        if req.buffs:
+            if not self._v4:
+                raise ValueError("buffs need typed-hit/5 snapshots")
+            support_rows = list(support_rows) + list(req.buffs.rows)
+            if req.buffs.enemy:
+                req = replace(req, enemy=buffs_module.apply_enemy(req.enemy, req.buffs.enemy))
         if self._typed:
             key = req.skill, req.level
             meta = self._meta[key]
@@ -732,6 +740,8 @@ class DamageReplay:
                 conv_mods = list(conv_mods) + keystone_conv
             if r3 is not None and r3.gain:
                 conv_mods = list(conv_mods) + r3.gain
+            if req.buffs and req.buffs.gain:
+                conv_mods = list(conv_mods) + list(req.buffs.gain)
             if conv_mods:
                 # Conversion and gain-as act on the base by type, before INC and MORE.
                 ranges = conversion.apply(ranges, conv_mods)
