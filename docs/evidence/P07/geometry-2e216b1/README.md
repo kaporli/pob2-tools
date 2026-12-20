@@ -15,8 +15,11 @@ python -m pytest tests/unit/test_scenario_geometry.py -q
 
 | File | Content |
 |---|---|
-| `skill_geometry.json` | The snapshot, 921 effects, hash `3f155cdac5f6cff7838afec9fdb42b6cee107ecd7f43b017a54dd6fc300f0623` (printed by the first command). |
+| `skill_geometry.json` | The snapshot, 921 effects, hash `97f02ee3c1c2d55c780be56d7eb27b996ee8aab769aa3e9f1690f3bed6912076` (printed by the first command). |
 | `oracle.json` | PoB comparison. |
+
+`check_skill_geometry.py` runs PoB live (headless engine from `~/PycharmProjects/pob2-mcp`, data in `runs/p12-dev`); it is not part of the test suite.
+442 of the 921 effects have no oracle: they are not in PoB's skill data.
 
 Oracle result: static, 479 effects present in both, 478 equal, 0 different, 1 where PoB has no constant stats (`MPSAzmeriPictStaffProj2`,
 `number_of_additional_projectiles` 2 in the client). Calc, 49 one-gem builds at gem level 1 with no modifiers: PoB `AreaOfEffectRadius` equals

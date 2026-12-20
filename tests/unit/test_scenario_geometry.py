@@ -8,7 +8,8 @@ from pob2opt.domain.identity import content_hash
 
 def snap(effects, conflicts=None):
     s = {"schema": sg.SCHEMA, "radius_units_per_metre": 10, "pathfinding_base_speed": 37,
-         "effects": effects, "conflicts": conflicts or {}}
+         "effects": effects, "conflicts": conflicts or {},
+         "gem_levels": {k: [[1, 3]] for k in list(effects) + list(conflicts or {})}}
     return sg.load(s, content_hash(s)), s
 
 
@@ -40,7 +41,8 @@ def test_project_reads_constants_and_levels_and_flags_conflicts():
             {"StatSet": 1, "GemLevel": 1, "AdditionalStats": [1], "AdditionalStatsValues": [4]},
             {"StatSet": 2, "GemLevel": 1, "AdditionalStats": [0], "AdditionalStatsValues": [0]}],
     }
-    effects, conflicts = sg.project(tables)
+    effects, conflicts, gem_levels = sg.project(tables)
+    assert gem_levels == {"A": [], "B": [[1, 1]], "C": [[1, 1]]}
     assert effects["A"] == {"constants": {sg.RADIUS: 32}, "levels": {}}
     assert effects["B"]["levels"] == {"1": {"base_number_of_projectiles": 4}}
     assert conflicts == {"C": [sg.RADIUS]} and "C" not in effects
@@ -53,10 +55,12 @@ def test_conflicting_effect_is_refused():
 
 
 def test_unit_and_speed_parsers():
-    csd = f"description\n\t2 {sg.RADIUS} quality_x\n\t2\n\t\t10 # \"m\" divide_by_ten_1dp_if_required 1\n\tlang \"French\"\n"
+    csd = f"description\n\t2 {sg.RADIUS} quality_x\n\t2\n\t\t10 # \"metre\" divide_by_ten_1dp_if_required 1\n\tlang \"French\"\n"
     assert sg.radius_units_per_metre(csd) == 10
     with pytest.raises(ValueError):
         sg.radius_units_per_metre(csd.replace("divide_by_ten_1dp_if_required", "x"))
+    with pytest.raises(ValueError):
+        sg.radius_units_per_metre(csd.replace("metre", "unit"))
     assert sg.base_speed("Pathfinding\n{\n\tbase_speed = 37\n}\n") == 37
 
 
@@ -71,7 +75,21 @@ def test_skill_geometry_counts():
     assert g.skill_geometry(SNAP, "Bolt", 2).contact_cap == 3 * 2
     assert g.skill_geometry(SNAP, "Arc", 1).contact_cap == 6
     assert g.skill_geometry(SNAP, "Nova", 1, radius_units=50).radius_units == 50
-    assert g.skill_geometry(SNAP, "Missing", 1).contact_cap == 1
+
+
+def test_unknown_effect_and_missing_level_refused():
+    with pytest.raises(ValueError, match="unknown granted effect"):
+        g.skill_geometry(SNAP, "Nvoa", 1)
+    with pytest.raises(ValueError, match="no gem level 4"):
+        g.skill_geometry(SNAP, "Nova", 4)
+    with pytest.raises(ValueError, match="no gem level 0"):
+        g.skill_geometry(SNAP, "Nova", 0)
+
+
+def test_pinned_hash_is_the_default():
+    with pytest.raises(ValueError):
+        sg.load(RAW)  # not the pinned snapshot
+    assert len(sg.PINNED_HASH) == 64
 
 
 # ---- layout ----
@@ -103,8 +121,9 @@ def test_area_hits_follow_overlap():
 @pytest.mark.parametrize("n", [1, 3, 8, 30])
 def test_contact_never_exceeds_cap(effect, level, n):
     geom = g.skill_geometry(SNAP, effect, level)
-    h = g.resolve_use(g.dense_layout(n, 3, 5).places, geom, "contact", (0, 0))
-    assert len(h.targets) == min(n, geom.contact_cap) and len(set(h.targets)) == len(h.targets)
+    h = g.resolve_use(g.dense_layout(n, 3, 5).places, geom, "contact", (0, 0), stacking="stack")
+    assert len(set(h.targets)) == min(n, geom.contact_cap)
+    assert len(h.targets) == max(min(n, geom.contact_cap), geom.projectiles)
 
 
 def test_contact_nearest_first_and_untargetable_not_selectable():
@@ -113,6 +132,24 @@ def test_contact_nearest_first_and_untargetable_not_selectable():
     assert g.resolve_use(places, geom, "contact", (0, 0)).targets == ("t0", "t1", "t2", "t3")
     places = (g.Place("boss", 0, 0, 5, windows=((100, 200),)),) + places[1:]
     assert "boss" not in g.resolve_use(places, geom, "contact", (0, 0), t_us=0).targets
+
+
+def test_shotgun_on_few_targets_is_refused_or_stacked():
+    geom = g.skill_geometry(SNAP, "Bolt", 2)  # 3 projectiles, pierce 1: cap 6
+    one = g.dense_layout(1, 3, 5).places
+    with pytest.raises(ValueError, match="stacking"):
+        g.resolve_use(one, geom, "contact", (0, 0))
+    assert g.resolve_use(one, geom, "contact", (0, 0), stacking="stack").targets == ("t0", "t0", "t0")
+    two = g.dense_layout(2, 3, 5).places
+    assert g.resolve_use(two, geom, "contact", (0, 0), stacking="stack").targets == ("t0", "t1", "t0")
+    # damage counts every stacked hit and a kill is counted once
+    r = g.simulate(g.Route((g.Stop(g.Layout(one), 0),), 100), geom, g.Cast("contact", 100_000, 3, stacking="stack"))
+    assert r.complete and r.casts == 1 and r.damage == 9 and r.kills == 1 and r.max_targets_in_a_use == 1
+
+
+def test_hit_exactly_at_window_end_is_blocked_and_start_is_open():
+    boss = g.Place("b", 0, 0, 10, windows=((100, 200),))
+    assert boss.targetable(100) and boss.targetable(199) and not boss.targetable(200) and not boss.targetable(99)
 
 
 def test_area_without_radius_refused():

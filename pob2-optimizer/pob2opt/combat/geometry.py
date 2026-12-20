@@ -29,7 +29,8 @@ def _int(value, what, lo=0):
 
 @dataclass(frozen=True)
 class Place:
-    """A target. `windows` are the half-open [start, end) microsecond ranges it can be hit; None means always."""
+    """A target. `windows` are the half-open [start, end) microsecond ranges it can be hit; None means always.
+    Windows are absolute microseconds on the route clock (0 at the start of the route, travel and waiting included)."""
 
     name: str
     x: int
@@ -129,17 +130,21 @@ def _d2(p, x, y):
 
 @dataclass(frozen=True)
 class Hits:
-    targets: tuple  # names hit and dealt damage, one hit each per use
+    targets: tuple  # names hit and dealt damage, one entry per hit (a name repeats when projectiles stack)
     blocked: tuple  # names inside the area but not targetable: zero damage
     cap: int | None  # the client ceiling that applied, None for an area use
 
 
-def resolve_use(places, geom, mode, aim, origin=(0, 0), t_us=0, center="aim"):
+def resolve_use(places, geom, mode, aim, origin=(0, 0), t_us=0, center="aim", stacking="refuse"):
     """Targets one use hits. `places` are the living targets.
 
     area: every target within radius of the center (the aim point, or the position of the target nearest the aim
     when `center` is "primary"). The client sets no target count for an area hit, so none applies.
     contact: the `contact_cap` targets nearest `origin`, ties by order. Untargetable targets are not selectable.
+    A mode "area" use of a skill without a radius is refused.
+    When fewer targets are selectable than the skill has projectiles, the extra projectiles may hit the same
+    targets. `stacking="stack"` assigns them round-robin over the selected targets, nearest first, one more hit
+    each; `"refuse"` (default) raises, because counting one hit per target would undercount.
     """
     if mode == "area":
         if geom.radius_units is None:
@@ -157,7 +162,14 @@ def resolve_use(places, geom, mode, aim, origin=(0, 0), t_us=0, center="aim"):
         raise ValueError("mode is 'area' or 'contact'")
     ok = [p for p in places if p.targetable(t_us)]
     order = sorted(range(len(ok)), key=lambda i: (_d2(ok[i], *origin), i))
-    return Hits(tuple(ok[i].name for i in order[:geom.contact_cap]), (), geom.contact_cap)
+    names = [ok[i].name for i in order[:geom.contact_cap]]
+    extra = geom.projectiles - len(names)
+    if extra > 0 and names:
+        if stacking != "stack":
+            raise ValueError(f"{geom.effect_id}: {geom.projectiles} projectiles but {len(names)} selectable targets; "
+                             "declare stacking='stack' to let several hit one target")
+        names += [names[j % len(names)] for j in range(extra)]
+    return Hits(tuple(names), (), geom.contact_cap)
 
 
 @dataclass(frozen=True)
@@ -170,6 +182,7 @@ class Cast:
     hit_delay_us: int = 0
     center: str = "aim"
     max_casts: int = 10_000
+    stacking: str = "refuse"  # several projectiles on one target: "refuse" or "stack"
 
     def __post_init__(self):
         if self.mode not in ("area", "contact"):
@@ -178,6 +191,8 @@ class Cast:
         _int(self.damage_per_hit, "damage_per_hit", 1)
         _int(self.hit_delay_us, "hit_delay_us")
         _int(self.max_casts, "max_casts", 1)
+        if self.stacking not in ("refuse", "stack"):
+            raise ValueError("stacking is 'refuse' or 'stack'")
 
 
 @dataclass(frozen=True)
@@ -259,15 +274,15 @@ def simulate(route, geom, cast):
             if stop_casts >= cast.max_casts:
                 return result(False, "max_casts reached")
             aim = _best_aim(alive, geom, hit_t, cast.center) if cast.mode == "area" else stop.origin
-            h = resolve_use(alive, geom, cast.mode, aim, stop.origin, hit_t, cast.center)
+            h = resolve_use(alive, geom, cast.mode, aim, stop.origin, hit_t, cast.center, cast.stacking)
             for name in h.targets:
                 hp[name] -= cast.damage_per_hit
                 damage += cast.damage_per_hit
-            for name in [n for n in h.targets if hp[n] <= 0]:
+            for name in [n for n in dict.fromkeys(h.targets) if hp[n] <= 0]:
                 del hp[name]
                 kills += 1
             blocked += len(h.blocked)
-            widest = max(widest, len(h.targets))
+            widest = max(widest, len(set(h.targets)))
             uses.append((si, hit_t, h.targets, h.blocked))
             casts += 1
             stop_casts += 1
