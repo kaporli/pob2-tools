@@ -225,6 +225,21 @@ def skill_claims():
     return out
 
 
+MINION_SNAPSHOT = Path(__file__).resolve().parents[1] / "docs" / "evidence" / "MINIONS" / "snapshot.json"
+MINION_FAMILY = "minions and companions"
+
+
+def minion_claims():
+    """({skill stat: reader}, {parent mod stat: reader}) the opt-in minion model (`combat.minions`) applies. The skill stats come from
+    the committed minion snapshot (the limit stat of each minion type, the conversions of each minion skill)."""
+    from pob2opt.catalog import minion_stats
+    from pob2opt.combat import minions
+    from pob2opt.domain.identity import content_hash
+    snap = json.loads(MINION_SNAPSHOT.read_text(encoding="utf-8"))
+    data = minion_stats.load(snap, content_hash(snap))
+    return minions.skill_claims(data), minions.claims(data)
+
+
 def gear_claims():
     from pob2opt.catalog import gear
     out = {s: "gear weapon local" for s in gear._LOCAL}
@@ -333,6 +348,7 @@ def analyse(data, lex_version=2):
     rows = {k: v["row"] for k, v in data["stats"].items()}
     words = {k: _english(v) for k, v in texts.items()}
     claims_skill, claims_gear = skill_claims(), gear_claims()
+    claims_minion_skill, claims_minion_mod = minion_claims()
     keystone = data["keystones"]
     units, entities = [], []
     memo = {}
@@ -340,7 +356,9 @@ def analyse(data, lex_version=2):
     def derived(stat):
         if stat not in memo:
             k = keystone.get(stat)
-            if k:  # a keystone granted by a node, an item or a jewel arrives as a FLAG row read by the keystone rules
+            if stat in claims_minion_mod:
+                memo[stat] = ("modeled", claims_minion_mod[stat], "")
+            elif k:  # a keystone granted by a node, an item or a jewel arrives as a FLAG row read by the keystone rules
                 memo[stat] = (({"modeled": "modeled", "partial": "partial"}.get(k["status"], "missing")),
                               "keystone rules" if k["status"] != "refused" else "", k["reason"])
             else:
@@ -359,6 +377,12 @@ def analyse(data, lex_version=2):
             if kind == "hit":
                 st, rd, why = classify_skill_stat(stat, claims_skill)
                 ufam = family_of(stat, words.get(stat, ""))[0]
+            elif kind == "delivery" and fam == MINION_FAMILY:
+                if stat in claims_minion_skill:
+                    st, rd, why = "modeled", claims_minion_skill[stat], ""
+                else:
+                    st, rd, why = "missing", "", f"{fam}: the minion model does not read this stat"
+                ufam = fam
             else:
                 st, rd, why = "missing", "", f"{fam}: the engine has no {'delivery' if kind == 'delivery' else 'effect'} model"
                 ufam = fam
@@ -372,6 +396,8 @@ def analyse(data, lex_version=2):
                                                          "no damage stat the engine reads")
             if not per:
                 status, reason = "missing", "no stats"
+        elif fam == MINION_FAMILY and kind == "delivery" and "modeled" in per:
+            status, reason = "partial", f"{fam}: some stats are read by the minion model"
         else:
             status, reason = "missing", f"{fam}: no engine model"
         entities.append({"category": "skills", "entity": s["id"], "name": s["name"], "status": status, "reason": reason,

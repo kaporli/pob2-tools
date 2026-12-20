@@ -39,7 +39,10 @@ and unused ascendancies.
 
 1. Skill stats: a stat is modeled when an engine skill reader names it: the damage levels (`damage_levels._STAT`), the conversions
    (`skill_conversions.STAT_MAP`, the area flag), the geometry (`skill_geometry.STATS_4` and `FLAGS`) and the charges
-   (`skill_charges.STATS`). A skill whose delivery has no engine model (minions, totems, traps and mines, triggers and meta skills),
+   (`skill_charges.STATS`). A minion skill (a `delivery` skill of the minions and companions family) is read by the opt-in minion model
+   (`combat/minions.py`, docs/specs/minions.md): the stats it names (`minions.skill_claims`: summon count, duration, the limit stat of the
+   minion type, the damage multipliers and the physical conversions) are modeled, its other stats stay
+   missing, and the skill is `partial` when it has a modeled stat. A skill whose delivery has no engine model (totems, traps and mines, triggers and meta skills),
    or that is a standing effect (a type of herald, aura, persistent or reserved buff, curse, mark or warcry: `Herald`, `Aura`,
    `Persistent`, `HasReservation` and so on, even with the `Hit` type), or whose effect is not a hit (movement, damage over time, no
    damage), has every stat missing under that family. A hit skill (type `Hit`, or a spell base damage stat) is `modeled` when all its
@@ -48,7 +51,8 @@ and unused ascendancies.
    `gate` are reported apart and are not modeled: none is claimed provably irrelevant to every outcome the engine scores (a geometry
    stat changes the area, an ailment stat changes what a hit applies, a gate stat gates rows). A support is `modeled` when the v4 survey
    models it and every stat is modeled, `partial` when some stat is modeled, `missing` otherwise.
-3. Mod stats: the gear locals (`gear._LOCAL`, `gear._LOCAL_ARMOUR`), then the keystone rules, then the stat lexicon version 2 (the
+3. Mod stats: the minion modifier stats (`minions.claims`: parent stats such as `minion_damage_+%`, applied to a minion actor and scored by
+   the minion hit and defence models) are modeled before the lexicon is asked; then the gear locals (`gear._LOCAL`, `gear._LOCAL_ARMOUR`), then the keystone rules, then the stat lexicon version 2 (the
    round 3 opt-in): `client_stats.derive` and `client_stats.rows`. A row is modeled only when it has a consumer, its row name is traced
    to a scoring path, and each condition of the row is evaluated.
    * Scoring paths (`SCORED` in the script, each with the module that reads it): the hit rows (`combat/modifiers.py`), the attributes,

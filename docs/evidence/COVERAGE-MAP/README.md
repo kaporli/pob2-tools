@@ -11,20 +11,20 @@ Steam build 27491293, schema `b7b9b258...`. Snapshot hashes (SHA-256): `client_s
 
 | Category | Coverage | modeled | partial | conditional | neutral | ignored | gate | missing | Units |
 |---|---|---|---|---|---|---|---|---|---|
-| overall (pooled, CI tracked) | 16.09% | 4646 | 292 | 2595 | 34 | 102 | 2 | 21196 | 28867 |
-| skills | 9.04% | 686 | 0 | 0 | 0 | 0 | 0 | 6899 | 7585 |
+| overall (pooled, CI tracked) | 17.37% | 5013 | 292 | 2416 | 34 | 102 | 2 | 21008 | 28867 |
+| skills | 9.81% | 744 | 0 | 0 | 0 | 0 | 0 | 6841 | 7585 |
 | supports | 9.63% | 149 | 0 | 0 | 34 | 102 | 2 | 1261 | 1548 |
-| mods (rollable, unique, implicit, runes, soul cores) | 22.67% | 2996 | 270 | 1085 | 0 | 0 | 0 | 8866 | 13217 |
-| passives (tree, ascendancies, keystones) | 12.51% | 815 | 22 | 1510 | 0 | 0 | 0 | 4170 | 6517 |
-| balanced (mean of the four) | 13.46% | | | | | | | | |
-| mechanic families (mean of 35) | 15.37% | | | | | | | | |
+| mods (rollable, unique, implicit, runes, soul cores) | 23.80% | 3145 | 270 | 1020 | 0 | 0 | 0 | 8782 | 13217 |
+| passives (tree, ascendancies, keystones) | 14.96% | 975 | 22 | 1396 | 0 | 0 | 0 | 4124 | 6517 |
+| balanced (mean of the four) | 14.55% | | | | | | | | |
+| mechanic families (mean of 35) | 16.01% | | | | | | | | |
 
 Statuses: `partial` is scored only in an opt-in model (Mana) or a mix; `conditional` needs a condition nothing evaluates;
 `neutral`, `ignored` and `gate` are support stats the catalog sets apart and does not apply; `missing` has no reader, no consumer
 or no scoring path. A condition counts as modeled only when the uptime model (`combat.uptime.classify`, opt-in) evaluates it: 119
 mod and node units (76 hit rows, 43 survival rows). Enemy states are caller inputs and stay conditional.
 
-Entities: skills 2 modeled, 232 partial, 485 missing of 719. A skill is modeled only when every one of
+Entities: skills 2 modeled, 273 partial, 444 missing of 719. A skill is modeled only when every one of
 its stats has an engine reader, so the skill number is low by construction. Supports (catalog v4) 27 modeled, 97 partial,
 661 missing of 785; a support with a neutral, ignored or gate stat is partial.
 
@@ -33,16 +33,16 @@ Groups: item prefix mods 40.08%, item suffix 17.56%, item unique 21.53%, item im
 12.09%, flask mods 0% (no flask model), crafted unique 51.35%, reforged and conqueror mods 0%. Passives: small
 13.32%, notable 11.84%, ascendancy small 24.79%, ascendancy notable
 1.38%, keystone 15.79%. Skills: hit skills 19.49% of their stats (gems), item-granted
-19.28%, ascendancy-granted 30.30%; delivery and effect families 0%.
+19.28%, ascendancy-granted 30.30%; minion delivery 0.86% to 4.49% by grant (the stats the opt-in minion model reads), other delivery and effect families 0%.
 
 ## Top 15 work packages by distinct stats unlocked
 
 | Rank | Package | Stats | Units |
 |---|---|---|---|
 | 1 | auras, buffs and reservation | 609 | 1461 |
-| 2 | triggers and meta skills | 603 | 1519 |
-| 3 | minions and companions | 590 | 1471 |
-| 4 | conditions and enemy states | 519 | 2752 |
+| 2 | triggers and meta skills | 602 | 1518 |
+| 3 | minions and companions | 559 | 1284 |
+| 4 | conditions and enemy states | 503 | 2573 |
 | 5 | charges and resource economy | 394 | 887 |
 | 6 | shock, freeze, chill and electrocute | 334 | 1062 |
 | 7 | flasks and charms | 270 | 710 |
@@ -104,6 +104,8 @@ Tests: `python -m pytest tests/unit/test_coverage_map.py -q` (CPython 3.10 and 3
 
 * The mechanic family is a first-match regular expression table. The category numbers do not use it; the grouping of the backlog does.
 * Skills count a stat modeled only when an engine skill reader names it: the engine reads damage levels, conversions, geometry and charges
-  from a skill, not its other stats (movement while performing, duration, and so on).
+  from a skill, not its other stats (movement while performing, duration, and so on). The opt-in minion model (`combat/minions.py`,
+  `docs/specs/minions.md`) also claims the summon count, duration, limit, damage multiplier and conversion stats of minion skills and
+  the minion modifier stats of mods and nodes.
 * A granted skill is tagged by its grant (ascendancy, passive, item); some of them are also obtainable as gems.
 * Mod domains other than item, flask, jewel, crafted, reforged and conqueror are excluded (counts in `excluded_mod_domains`).
