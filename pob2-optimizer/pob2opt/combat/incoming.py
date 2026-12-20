@@ -163,17 +163,14 @@ def _resist_multiplier(resist: int, pen: int) -> float:
     return 1 - (max(resist - pen, 0) if resist > 0 else resist) / 100
 
 
-def taken_per_hit(defences: Defences, hit: Hit, *, rules: Constants, landed: bool = False) -> Incoming:
-    """Damage reaching the pools from one hit (CalcDefence 2250-2256, 2509-2562, 2590).
-
-    landed: the crit chance is not reduced by the evade chance, so `taken` is the damage of a hit that lands (the caller
-    applies the evade chance once). Default False: unchanged."""
+def taken_per_hit(defences: Defences, hit: Hit, *, rules: Constants) -> Incoming:
+    """Damage reaching the pools from one hit (CalcDefence 2250-2256, 2509-2562, 2590)."""
     if not isinstance(defences, Defences):
         raise TypeError("defences must be a Defences")
     if not isinstance(hit, Hit):
         raise TypeError("hit must be a Hit")
     evade = evade_chance(defences.evasion, hit.accuracy, rules=rules)
-    crit = max(min(hit.crit_chance * (1 - (0 if landed else evade) / 100), 100), 0)
+    crit = max(min(hit.crit_chance * (1 - evade / 100), 100), 0)
     crit_effect = 1 + crit / 100 * (hit.crit_bonus / 100)
     resist = dict(defences.resistances)
     pen = dict(hit.penetration)

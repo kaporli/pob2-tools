@@ -222,25 +222,20 @@ def test_pob_total_hits_replay_with_expected_evasion():
         s = sr.evaluate(sr.Scenario(d, RULES2, wl, evasion=True), None, {}, {}, n * S, True, "")
         assert s["died_at_us"] is not None, r["name"]
         got = s["died_at_us"] // S + 1
-        want = math.ceil(r["pob_total_hits"] - 1e-9)
-        if r["crit_chance"]:
-            # PoB lowers the crit chance by the evade chance; the timeline's landed hit crits at the full chance, so it
-            # kills no later and at most one hit sooner (evasion_20k_None: 61 against 62).
-            assert want - 1 <= got <= want, (r["name"], got, r["pob_total_hits"])
-        else:
-            assert got == want, (r["name"], got, r["pob_total_hits"])
+        assert got == math.ceil(r["pob_total_hits"] - 1e-9), (r["name"], got, r["pob_total_hits"])
 
 
-def test_evasion_counts_the_evade_chance_once_on_crits():
+def test_incoming_crit_is_confirmed_against_evade():
+    """Crit confirmation as typed-hit/3: a hit lands with chance 1 - e and crits only if a second roll also passes evade, so the
+    crit chance of a landed hit is c x (1 - e). Expected loss = 100 x (1 - e) x (1 + c x (1 - e) x bonus)."""
     d = incoming.Defences(10_000, evasion=4000)
     hit = incoming.Hit((("physical", 100.0),), 100, 50, 100)
-    e = incoming.taken_per_hit(d, hit, rules=RULES2).evade_chance
-    assert 0 < e < 95
+    e = incoming.taken_per_hit(d, hit, rules=RULES2).evade_chance / 100
+    assert 0 < e < 0.95
     r = timeline(d, [(0, hit)], evasion=True)
-    # a landed hit is 1.5x (50% crit, +100%), then the chance to land
-    assert 10_000 - r["life_left"] == pytest.approx(100 * 1.5 * (1 - e / 100), rel=1e-6)
-    # without evasion the default is unchanged
-    assert 10_000 - timeline(d, [(0, hit)])["life_left"] == pytest.approx(100 * (1 + 0.5 * (1 - e / 100)), rel=1e-6)
+    assert 10_000 - r["life_left"] == pytest.approx(100 * (1 - e) * (1 + 0.5 * (1 - e) * 1.0), rel=1e-6)
+    e = 0.6
+    assert 100 * (1 - e) * (1 + 0.5 * (1 - e) * 1.0) == pytest.approx(48.0)
 
 
 def test_hit_exactly_at_the_end_of_the_delay_gains_nothing_and_restarts():

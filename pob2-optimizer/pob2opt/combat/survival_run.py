@@ -168,9 +168,9 @@ def evaluate(scenario, route, arrivals, kills, end_us, clear_complete, clear_rea
             else:
                 skipped += 1
     events.sort()
-    hits = [incoming.taken_per_hit(d, eh.hit, rules=scenario.rules, landed=scenario.evasion) for eh in wl.hits]
-    # Expected value: each type is scaled by the chance the hit lands; with `evasion` the crit effect is that of a landed hit, so
-    # evade is counted once. Without `evasion` every hit lands.
+    hits = [incoming.taken_per_hit(d, eh.hit, rules=scenario.rules) for eh in wl.hits]
+    # Expected value: each type is scaled by the chance the hit lands. The crit chance in `taken` already includes crit
+    # confirmation (chance x (1 - evade), as typed-hit/3). Without `evasion` every hit lands.
     taken = [{k: v * (1 - h.evade_chance / 100) for k, v in h.taken.items()} if scenario.evasion else h.taken for h in hits]
     life, es = float(d.life), float(d.energy_shield)
     mana = [float(d.mana)] if d.mana_share else None

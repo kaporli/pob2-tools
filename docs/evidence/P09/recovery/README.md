@@ -54,7 +54,7 @@ Exceptions, kept in the script with their cause:
 ## Evasion
 
 PoB has no timeline. The saved survival rows (`docs/evidence/P09/survival-run/oracle.json`) with an evade chance check the expected-value timeline: it kills the build in ceil(`TotalNumberOfHits`) hits on
-12 of 13 rows (rows batched by PoB excluded). The 13th (`evasion_20k_None`, 5% crit) takes 61 hits against 62: PoB lowers the crit chance by the evade chance, the timeline applies the evade chance once to a landed hit. Replay: `tests/unit/test_recovery_model.py::test_pob_total_hits_replay_with_expected_evasion`.
+all 13 rows (rows batched by PoB excluded), `evasion_20k_None` (5% crit) at 62. The incoming crit chance uses the same crit confirmation as typed-hit/3: a landed hit crits with chance c x (1 - e) (`test_incoming_crit_is_confirmed_against_evade`). Replay: `tests/unit/test_recovery_model.py::test_pob_total_hits_replay_with_expected_evasion`.
 
 ## Tests
 
