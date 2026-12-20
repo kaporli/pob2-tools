@@ -61,6 +61,7 @@ class Build:
     choices: tuple = ()  # round 3: ((passive graph id, "Str" | "Dex" | "Int"), ...), the attribute of each "+5 to any Attribute" node
     ascendancy: str | None = None  # client ascendancy id ("Witch3b"); read only with passives="v3" (switchable node options)
     charges: object = None  # #298, opt-in: a combat.charges.ChargeMethod for a skill that consumes charges (needs the charges snapshot)
+    distance: object = None  # support catalog v4: metres to the target, for supports whose damage scales with distance
 
 
 @dataclass(frozen=True)
@@ -261,7 +262,8 @@ class ClientScorer:
                              character=(build.class_name, build.level), nodes=tuple(build.nodes),
                              items=tuple(build.items), conditions=build.conditions, counts=counts,
                              rewards=build.rewards, jewels=tuple(build.jewels), choices=tuple(build.choices),
-                             enemy_states=tuple(build.enemy_states), ascendancy=build.ascendancy, charges=build.charges)
+                             enemy_states=tuple(build.enemy_states), ascendancy=build.ascendancy, charges=build.charges,
+                             distance=build.distance)
         try:
             res = self.replay.run(Actor(MANA), [Target("target", 10 ** 12)], [request], WINDOW_US)
         except ValueError as exc:
@@ -410,8 +412,8 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", cove
                           keystones=(keystone_snap, hashes["keystones"]) if keystone_snap is not None else None, round3=round3,
                           enemy_states=(states_snap, hashes["enemy_states"]) if states_snap is not None else None)
     if support_wording:
-        if supports != "v3":
-            raise ValueError("support_wording needs the v3 support catalog")
+        if supports not in ("v3", "v4"):
+            raise ValueError("support_wording needs the v3 or v4 support catalog")
         from ..catalog import client_stats, hit_supports
         wording = hit_supports.game_requires(inputs[6]["supports"], client_stats.load_support(
             client_stats.capture(install, tools), client_stats.capture_support(install, tools)))

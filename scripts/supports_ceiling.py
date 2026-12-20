@@ -54,7 +54,7 @@ def stat_ids(rec):
     return ids
 
 
-def classify_support(eid, v, client):
+def classify_support(eid, v, client, catalog="v3"):
     """({stat: ('modeled'|'neutral'|'ignored'|mechanic|'unmapped', reason)}, structural reasons)."""
     rec = v["rec"]
     if rec is None:
@@ -64,7 +64,7 @@ def classify_support(eid, v, client):
         if stat in rec["implicit"] and stat in hs._IMPLICIT_APPLIED | hs._IMPLICIT_NEUTRAL:
             out[stat] = ("neutral" if stat in hs._IMPLICIT_NEUTRAL else "modeled", "implicit")
             continue
-        c = hs.stat_class(stat, client, eid)
+        c = hs.stat_class(stat, client, eid, catalog)
         if c["status"] != "refused":
             out[stat] = (c["status"], "")
         else:
@@ -79,8 +79,8 @@ def classify_support(eid, v, client):
                 structural.append("added skill type " + t)
     if rec["weapons"]:
         structural.append("weapon restriction")
-    if any(tuple(p) != (100, 100) for p in rec["cost_reservation"]):
-        structural.append("cost or reservation multiplier")
+    if any(tuple(p) != (100, 100) if catalog == "v3" else p[1] != 100 for p in rec["cost_reservation"]):
+        structural.append("cost or reservation multiplier" if catalog == "v3" else "reservation multiplier")
     return out, structural
 
 
@@ -90,16 +90,17 @@ def main(argv=None):
     ap.add_argument("--tools", type=Path, required=True)
     ap.add_argument("--json", type=Path)
     ap.add_argument("--top", type=int, default=25)
+    ap.add_argument("--catalog", choices=hs.CATALOGS, default="v3", help="support catalog (v4: usage conditions, distance ramps, cost multipliers)")
     args = ap.parse_args(argv)
     i, t = args.install.resolve(), args.tools.resolve()
     build, _, _, raw = read_tables(i, t, typed3=True)
     snapshot = client_stats.capture(i, t)
     client = client_stats.load_support(snapshot, client_stats.capture_support(i, t))
-    survey = hs.survey_v3(raw["tables"], client)
+    survey = hs.survey_v3(raw["tables"], client, args.catalog)
     ok = ("modeled", "neutral", "ignored")
     rows, blockers, unmapped, mech_supports = {}, Counter(), defaultdict(set), Counter()
     for eid, v in survey.items():
-        stats, structural = classify_support(eid, v, client)
+        stats, structural = classify_support(eid, v, client, args.catalog)
         kinds = {s: k for s, (k, _) in stats.items()}
         stat_ok = v["rec"] is not None and "unmapped" not in kinds.values()
         mech = sorted({k for k in kinds.values() if k not in ok and k != "unmapped"})
@@ -118,7 +119,7 @@ def main(argv=None):
     structural_free = sum(r["stat_reachable"] and not r["structural"] for r in rows.values())
     only_structural = Counter(s.split(" ", 3)[0] + " " + s.split(" ", 3)[1] if s.startswith("added") else s
                               for r in rows.values() if r["stat_reachable"] for s in r["structural"])
-    out = {"steam_build": build, "client_stats_sha256": content_hash(snapshot), "supports": total,
+    out = {"catalog": args.catalog, "steam_build": build, "client_stats_sha256": content_hash(snapshot), "supports": total,
            "modeled_now": modeled, "stat_reachable": reachable, "stat_reachable_without_structural_blocker": structural_free,
            "reachable_by_mechanic_supports": dict(mech_supports), "structural_blockers_of_reachable": dict(only_structural),
            "unmapped_stats_top": [(s, len(e)) for s, e in sorted(unmapped.items(), key=lambda kv: -len(kv[1]))][:args.top],

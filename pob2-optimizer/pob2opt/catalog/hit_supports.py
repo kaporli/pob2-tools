@@ -65,10 +65,11 @@ def _ailment(stat):
 _GEOMETRY = re.compile(r"^support_[a-z_]*area_of_effect_\+%(?:_final)?$|^wall_maximum_length_\+%$")
 
 
-def _marker(name):
+def _marker(name, usage=False):
     """Added skill types that cannot change one hit: Duration (duration scaling only), Cooldown
-    (recovery only) and SupportedBy* (stacking markers). Anything else stays refused."""
-    return name in ("Duration", "Cooldown") or name.startswith("SupportedBy")
+    (recovery only) and SupportedBy* (stacking markers). Anything else stays refused. Catalog v4: HasUsageCondition
+    when the support declares its usage condition (`GATE`), which then gates its rows."""
+    return name in ("Duration", "Cooldown") or name.startswith("SupportedBy") or (usage and name == "HasUsageCondition")
 
 
 def _reason(stat):
@@ -114,12 +115,13 @@ def _matches(allowed, excluded, tags, ctx):
     return (not pos or any(_holds(n, tags) for n in pos)) and not excluded_hit
 
 
-def _scan(rec):
+def _scan(rec, catalog="v3"):
     """Structural reasons shared by v2 and v3: (reasons, {level: (name, value) pairs}, stat ids of the support)."""
     reasons = [label for key, label in _BASIC if rec[key]]
     if any(i not in _IMPLICIT_NEUTRAL and i not in _IMPLICIT_APPLIED for i in rec["implicit"]):
         reasons.append("implicit stats")
-    if any(not _marker(t) for t in rec["added"]):
+    usage = catalog == "v4" and any(k == GATE for k, _ in rec["constants"])
+    if any(not _marker(t, usage) for t in rec["added"]):
         reasons.append("added skill types")
     try:
         _expr(rec["allowed"], "allowed")
@@ -174,6 +176,15 @@ _ADDED = re.compile(r"^(?P<head>.*?)(?P<part>minimum|maximum)_added_(?P<type>phy
 NO_GRAMMAR = "no id grammar"
 # The description wording of every support stat ("Supported Skills deal ..."): not a condition.
 _SUPPORTED = "for Supported Skills"
+CATALOGS = ("v3", "v4")
+# Catalog v4 (opt-in, v3 plus the admissions below). GATE: the usage condition stat of a support ("Supported Skills become
+# usable after you have moved {0} metres"). It adds no row of its own: its wording becomes a `requires` entry on every row of the
+# support, so the rows apply only when the caller declares that condition. RAMP: a damage stat whose description gives a
+# distance ramp ("within 1 metre of you, scaling down to no bonus at 3.5 metres or further"): the row needs a declared distance.
+GATE = "skill_unusable_until_moved_X_distance"
+_GATE_TEXT = re.compile(r"after you have moved \{0\} metres?")
+_RAMP_TEXT = re.compile(r"deal \{0\}% more \[(?P<tag>\w+)\] Damage to\s+enemies within (?P<near>[\d.]+) metres? of you,\s+"
+                        r"scaling down to\s+no bonus at (?P<far>[\d.]+) metres or further")
 
 
 class _Refuse(Exception):
@@ -256,6 +267,47 @@ def _grammar(stat):
             "part": None, "head": head, "blocked": [w for w in head if w in _BLOCK]}
 
 
+def _decimetres(text):
+    """A metre count from the client text as whole tenths of a metre, or None when it is not one."""
+    v = Fraction(text) * 10
+    return int(v) if v.denominator == 1 else None
+
+
+def _text_of(stat, client):
+    entry = (client or {"text": {}})["text"].get(stat)
+    # The client text writes a line break as the two characters backslash and n.
+    return " ".join(v["text"].replace("\\n", " ") for v in entry["variants"]) if entry else ""
+
+
+def gate_wording(value, client):
+    """The condition of a usage gate stat with its value, in the client's words ("after you have moved 10 metres"), or None.
+    The value is in tenths of a metre (the description divides it by ten)."""
+    m = _GATE_TEXT.search(_text_of(GATE, client))
+    if m is None or isinstance(value, bool) or not isinstance(value, int) or value <= 0:
+        return None
+    whole, tenth = divmod(value, 10)
+    return m.group(0).replace("{0}", str(whole) if not tenth else f"{whole}.{tenth}")
+
+
+def ramp_of(stat, client):
+    """(tag, near, far) of a distance ramp damage stat, distances in tenths of a metre, or None when the text is not one."""
+    m = _RAMP_TEXT.search(_text_of(stat, client))
+    if m is None:
+        return None
+    near, far = _decimetres(m["near"]), _decimetres(m["far"])
+    return (m["tag"], near, far) if near is not None and far is not None and 0 <= near < far else None
+
+
+def ramp_value(value, near, far, distance):
+    """The value of a ramp stat at a distance (tenths of a metre): the full value up to `near`, none from `far`, a straight
+    line between (the text says "scaling down": the line is a model choice), rounded half up to a whole percent."""
+    if distance <= near:
+        return value
+    if distance >= far:
+        return 0
+    return int(Fraction(value * (far - distance), far - near) + Fraction(1, 2))
+
+
 def _refused(stat, reason):
     return {"stat": stat, "status": "refused", "reason": reason}
 
@@ -312,7 +364,7 @@ def _disagreement(g, rows):
     return ""
 
 
-def stat_class(stat, client=None, effect=None):
+def stat_class(stat, client=None, effect=None, catalog="v3"):
     """Classify one support stat id. status: modeled (name, kind, types, tags, requires, source), neutral, ignored or
     refused (reason). `client` is `client_stats.load()` output: when the stat has description text it must agree.
     `effect` is the support's effect id: without agreeing description text the words before the damage type or the keyword must be in its name, else
@@ -323,6 +375,13 @@ def stat_class(stat, client=None, effect=None):
     # upheaval, zerphis_legacy) and `wall_maximum_length_+%`.
     if _GEOMETRY.match(stat):
         return {"stat": stat, "status": "neutral"}
+    if catalog == "v4" and stat == GATE:
+        return {"stat": stat, "status": "gate"} if _GATE_TEXT.search(_text_of(stat, client)) else _refused(
+            stat, "usage condition without readable description")
+    if catalog == "v4":
+        ramp = ramp_of(stat, client)
+        if ramp is not None:
+            return _ramp_class(stat, ramp)
     if _ailment(stat):
         return {"stat": stat, "status": "ignored"}
     try:
@@ -357,11 +416,24 @@ def stat_class(stat, client=None, effect=None):
             "types": g["types"], "tags": tuple(tags), "requires": g["requires"], "source": "grammar", "text": text}
 
 
-def classify_v3(rec, client=None):
+def _ramp_class(stat, ramp):
+    """A distance ramp damage stat (catalog v4): more damage of the text's tag, valued at a declared distance."""
+    try:
+        g = _grammar(stat)
+    except _Refuse as e:
+        return _refused(stat, str(e))
+    tag, near, far = ramp
+    if g["name"] != "Damage" or g["kind"] != "MORE" or g["types"] is not None or g["scope"] != tag.lower() or g["blocked"]:
+        return _refused(stat, "distance ramp stat the id does not describe")
+    return {"stat": stat, "status": "modeled", "name": "Damage", "kind": "MORE", "part": None, "types": None,
+            "tags": (tag,), "requires": [], "source": "grammar", "text": "ramp", "ramp": {"near_dm": near, "far_dm": far}}
+
+
+def classify_v3(rec, client=None, catalog="v3"):
     """v3 verdict of one support record: {"modeled", "reasons", "mods": {level: rows}, "neutral", "ignored",
     "classes": {stat: stat_class}}. A refused support has the reasons and no mods."""
-    reasons, levels, ids = _scan(rec)
-    classes = {k: stat_class(k, client, rec.get("id")) for k in sorted(ids)}
+    reasons, levels, ids = _scan(rec, catalog)
+    classes = {k: stat_class(k, client, rec.get("id"), catalog) for k in sorted(ids)}
     reasons += list(dict.fromkeys(c["reason"] for c in classes.values() if c["status"] == "refused"))
     mods = [c for c in classes.values() if c["status"] == "modeled"]
     parts = {}
@@ -372,23 +444,32 @@ def classify_v3(rec, client=None):
         reasons.append("unpaired added damage")
     if levels and not mods:
         reasons.append("no modeled stat")
-    if any(tuple(p) != (100, 100) for p in rec["cost_reservation"]):
-        reasons.append("cost or reservation multiplier")
+    if any((tuple(p) != (100, 100)) if catalog == "v3" else (p[1] != 100 or p[0] <= 0) for p in rec["cost_reservation"]):
+        reasons.append("cost or reservation multiplier" if catalog == "v3" else "reservation multiplier")
+    gates = [k for k, c in classes.items() if c["status"] == "gate"]
     out = {"modeled": not reasons, "reasons": list(dict.fromkeys(reasons)), "mods": {},
            "neutral": sorted(k for k, c in classes.items() if c["status"] == "neutral"),
            "ignored": sorted(k for k, c in classes.items() if c["status"] == "ignored"), "classes": classes}
+    if catalog == "v4":
+        out["gates"] = gates
     if not reasons:
         for lv, pairs in levels.items():
+            gate = [w for k, v in pairs if k in gates for w in [gate_wording(v, client)] if w]
+            if len(gate) != len(gates):
+                out["modeled"] = False
+                out["reasons"] = ["usage condition value unreadable"]
+                out["mods"] = {}
+                break
             out["mods"][lv] = [
                 {"stat": k, "name": classes[k]["name"], "kind": classes[k]["kind"], "value": v,
                  "types": classes[k]["types"], "tags": list(classes[k]["tags"]),
-                 "requires": list(classes[k]["requires"]), "part": classes[k]["part"],
-                 "source": classes[k]["source"]}
+                 "requires": list(classes[k]["requires"]) + gate, "part": classes[k]["part"],
+                 "source": classes[k]["source"], **({"ramp": classes[k]["ramp"]} if "ramp" in classes[k] else {})}
                 for k, v in sorted(pairs) if classes[k]["status"] == "modeled"]
     return out
 
 
-def survey_v3(tables: dict, client=None) -> dict:
+def survey_v3(tables: dict, client=None, catalog="v3") -> dict:
     """{effect id: classify_v3 verdict plus effect_row and rec} for every support effect. An effect whose levels
     cannot be read is refused with the reason "unreadable levels"."""
     effects = _table(tables, "GrantedEffects")
@@ -407,13 +488,13 @@ def survey_v3(tables: dict, client=None) -> dict:
             out[eid] = {"effect_row": er, "modeled": False, "reasons": [f"unreadable levels ({e})"], "rec": None,
                         "classes": {}}
             continue
-        out[eid] = {"effect_row": er, "rec": rec, **classify_v3(rec, client)}
+        out[eid] = {"effect_row": er, "rec": rec, **classify_v3(rec, client, catalog)}
     return out
 
 
-def _project_v3(tables: dict, client=None) -> list:
+def _project_v3(tables: dict, client=None, catalog="v3") -> list:
     out = []
-    for eid, v in survey_v3(tables, client).items():
+    for eid, v in survey_v3(tables, client, catalog).items():
         if not v["modeled"]:
             continue
         rec = v["rec"]
@@ -425,6 +506,7 @@ def _project_v3(tables: dict, client=None) -> list:
                 "allowed": rec["allowed"], "excluded": rec["excluded"], "added": rec["added"], "mods": ms,
                 "neutral": v["neutral"], "ignored": v["ignored"], "implicit": sorted(rec["implicit"]),
                 "cannot_crit": "global_cannot_crit" in rec["implicit"],
+                **({"cost_pct": lv["cost_pct"], "gates": v["gates"]} if catalog == "v4" else {}),
             })
     return sorted(out, key=lambda d: (d["effect_id"], d["level"]))
 
@@ -476,9 +558,9 @@ def _record(tables, er):
         if level < 1 or level in seen:
             raise ValueError(f"{lctx}: invalid or duplicate level {level}")
         seen.add(level)
-        costs.add(tuple(_int_exact(_field(lrow, k, lctx), f"{lctx}.{k}")
-                        for k in ("CostMultiplier", "ReservationMultiplier")))
-        rec["levels"].append({"level": level, "level_row": i})
+        cost = tuple(_int_exact(_field(lrow, k, lctx), f"{lctx}.{k}") for k in ("CostMultiplier", "ReservationMultiplier"))
+        costs.add(cost)
+        rec["levels"].append({"level": level, "level_row": i, "cost_pct": cost[0]})
     rec["cost_reservation"] = sorted(costs)
     stat_levels = _table(tables, "GrantedEffectStatSetsPerLevel")
     matches: dict = {}
@@ -510,8 +592,8 @@ def project_supports(tables: dict, catalog: str = "v3", client=None) -> list:
     if catalog in ("v1", "v2"):
         raise ValueError(f"support catalog {catalog} is retired: its stat table was hand-written; use catalog 'v3' "
                          "(support rows read from the client stat text)")
-    if catalog == "v3":
-        return _project_v3(tables, client)
+    if catalog in CATALOGS:
+        return _project_v3(tables, client, catalog)
     raise ValueError(f"unknown support catalog {catalog!r}")
 
 
@@ -563,11 +645,12 @@ def _same_condition(id_words, game_words):
     return _condition_words(id_words) == _condition_words(game_words)
 
 
-def v3_rows(key, entry, wording=None):
+def v3_rows(key, entry, wording=None, distance_dm=None):
     """Modifier rows (the shape of `combat.modifiers` rows, source `support:<effect id>`) of a v3 entry. Damage rows are
     split per type name (Damage, ElementalDamage or <Type>Damage); added damage becomes <Type>Min and <Type>Max BASE rows;
     `requires` are the id words with spaces (not the game's wording) unless `wording` ({stat id: game words}, from
-    `game_requires`) names the stat. A row's scope tags and conditions are the character model's to judge
+    `game_requires`) names the stat. A distance ramp stat (catalog v4) takes its value at `distance_dm` (tenths of a metre,
+    `ramp_value`) and is unapplied, with its reason, when no distance is declared. A row's scope tags and conditions are the character model's to judge
     (`modifiers.bucket`)."""
     eid = key[0]
     out = []
@@ -577,6 +660,11 @@ def v3_rows(key, entry, wording=None):
                              else tuple(r.replace("_", " ") for r in m["requires"])),
                 "tags_required": tuple(sorted(m["tags"]))}
         types = tuple(m["types"]) if m["types"] else None
+        if "ramp" in m:
+            if distance_dm is None:
+                base["unapplied"] = "distance not declared"
+            else:
+                base["value"] = ramp_value(m["value"], m["ramp"]["near_dm"], m["ramp"]["far_dm"], distance_dm)
         if m["name"] == "Damage":
             if types is None:
                 out.append({**base, "name": "Damage", "damage_types": None})

@@ -1,0 +1,170 @@
+{
+ "catalog": "v4",
+ "steam_build": "27491293",
+ "client_stats_sha256": "0d1b66c89225b62f58f91bb30a200bf3145125942ff4613b7f8323b239f0ab9c",
+ "supports": 785,
+ "modeled_now": 43,
+ "stat_reachable": 266,
+ "stat_reachable_without_structural_blocker": 241,
+ "reachable_by_mechanic_supports": {
+  "totem": 22,
+  "trigger": 136,
+  "duration only": 87,
+  "chain, fork or pierce": 34,
+  "mine or trap": 11,
+  "gate": 2
+ },
+ "structural_blockers_of_reachable": {
+  "added skill": 37,
+  "weapon restriction": 1
+ },
+ "unmapped_stats_top": [
+  [
+   "base_skill_area_of_effect_+%",
+   6
+  ],
+  [
+   "cannot_consume_power_frenzy_endurance_charges",
+   5
+  ],
+  [
+   "base_maximum_seals_for_skill",
+   5
+  ],
+  [
+   "base_skill_is_sealed_skill",
+   5
+  ],
+  [
+   "support_double_barrel_number_of_crossbow_bolts_+",
+   5
+  ],
+  [
+   "terrain_arrow_attachment_chance_reduction_+%",
+   4
+  ],
+  [
+   "infernal_legion_minion_burning_effect_radius",
+   4
+  ],
+  [
+   "support_minions_ignite_for_%_max_life",
+   4
+  ],
+  [
+   "base_cooldown_speed_+%_final",
+   4
+  ],
+  [
+   "surpassing_chance_%_to_gain_endurance_charge_per_monster_power_on_full_armour_break",
+   4
+  ],
+  [
+   "support_lingering_mirage_damage_+%_final",
+   3
+  ],
+  [
+   "no_cost",
+   3
+  ],
+  [
+   "base_cooldown_speed_+%",
+   3
+  ],
+  [
+   "ignore_talisman_inherent_form_restriction",
+   3
+  ],
+  [
+   "disable_all_skill_indicators",
+   3
+  ],
+  [
+   "base_projectile_speed_+%",
+   3
+  ],
+  [
+   "base_life_leech_from_physical_attack_damage_permyriad",
+   3
+  ],
+  [
+   "minion_fire_damage_%_of_maximum_life_taken_per_minute",
+   3
+  ],
+  [
+   "support_double_number_of_cooldown_uses",
+   3
+  ],
+  [
+   "support_ancestral_slam_big_hit_max_count",
+   3
+  ],
+  [
+   "support_executioner_damage_vs_enemies_on_low_life_+%_final",
+   3
+  ],
+  [
+   "support_pin_buildup_pin_instead_of_stun",
+   3
+  ],
+  [
+   "support_pin_physical_damage_can_pin",
+   3
+  ],
+  [
+   "support_pin_spell_pinned_art_variation",
+   3
+  ],
+  [
+   "support_increased_armour_break_armour_break_amount_+%_final",
+   3
+  ]
+ ],
+ "unmapped_stats": 599,
+ "supports_with_unmapped_stat": 510,
+ "modeled_supports": [
+  "SupportBloodlustPlayer",
+  "SupportChainReactionPlayer",
+  "SupportCloseCombatPlayer",
+  "SupportCloseCombatPlayerTwo",
+  "SupportConcentratedAreaPlayer",
+  "SupportControlledDestructionPlayer",
+  "SupportDeadlyHeraldsPlayer",
+  "SupportDeadlyIgnitesPlayer",
+  "SupportDeadlyIgnitesPlayerThree",
+  "SupportDeadlyIgnitesPlayerTwo",
+  "SupportDeadlyPoisonPlayer",
+  "SupportDeadlyPoisonPlayerTwo",
+  "SupportDeepCutsPlayer",
+  "SupportDeepCutsPlayerTwo",
+  "SupportElementalArmamentPlayer",
+  "SupportElementalArmamentPlayerThree",
+  "SupportElementalArmamentPlayerTwo",
+  "SupportElementalFocusPlayer",
+  "SupportElementalPenetrationPlayer",
+  "SupportExcoriatePlayer",
+  "SupportFreshClipPlayer",
+  "SupportFreshClipPlayerTwo",
+  "SupportHeightenedAccuracyPlayer",
+  "SupportHitAndRunPlayer",
+  "SupportLeveragePlayer",
+  "SupportMeleePhysicalDamagePlayer",
+  "SupportPursuitPlayer",
+  "SupportPursuitPlayerThree",
+  "SupportPursuitPlayerTwo",
+  "SupportRapidAttacksPlayer",
+  "SupportRapidAttacksPlayerTwo",
+  "SupportRapidCastingPlayer",
+  "SupportRapidCastingPlayerThree",
+  "SupportRapidCastingPlayerTwo",
+  "SupportRetreatPlayer",
+  "SupportRetreatPlayerThree",
+  "SupportRetreatPlayerTwo",
+  "SupportRigwaldsFerocityPlayer",
+  "SupportTempestuousTempoPlayer",
+  "SupportVarashtasBlessingPlayer",
+  "SupportWallFortressPlayer",
+  "SupportWallFortressPlayerTwo",
+  "SupportZenithPlayer"
+ ]
+}

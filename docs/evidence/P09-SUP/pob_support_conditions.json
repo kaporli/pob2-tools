@@ -1,0 +1,1296 @@
+{
+ "variants": [
+  {
+   "name": "base",
+   "class": "Warrior",
+   "level": 50,
+   "skill": "Mace Strike",
+   "gem_id": "Metadata/Items/Gems/SkillGemPlayerDefault1HMace",
+   "skill_level": 1,
+   "nodes": [],
+   "items": [
+    {
+     "text": "Rarity: Rare\nParity Wooden Club\nWooden Club\nQuality: 0\nItem Level: 60\nImplicits: 0"
+    }
+   ],
+   "supports": [],
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 50,
+    "enemyArmour": 0,
+    "enemyEvasion": 0
+   }
+  },
+  {
+   "name": "cc2_d10",
+   "class": "Warrior",
+   "level": 50,
+   "skill": "Mace Strike",
+   "gem_id": "Metadata/Items/Gems/SkillGemPlayerDefault1HMace",
+   "skill_level": 1,
+   "nodes": [],
+   "items": [
+    {
+     "text": "Rarity: Rare\nParity Wooden Club\nWooden Club\nQuality: 0\nItem Level: 60\nImplicits: 0"
+    }
+   ],
+   "supports": [
+    "Close Combat II"
+   ],
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 50,
+    "enemyArmour": 0,
+    "enemyEvasion": 0,
+    "enemyDistance": 10
+   }
+  },
+  {
+   "name": "cc2_d12",
+   "class": "Warrior",
+   "level": 50,
+   "skill": "Mace Strike",
+   "gem_id": "Metadata/Items/Gems/SkillGemPlayerDefault1HMace",
+   "skill_level": 1,
+   "nodes": [],
+   "items": [
+    {
+     "text": "Rarity: Rare\nParity Wooden Club\nWooden Club\nQuality: 0\nItem Level: 60\nImplicits: 0"
+    }
+   ],
+   "supports": [
+    "Close Combat II"
+   ],
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 50,
+    "enemyArmour": 0,
+    "enemyEvasion": 0,
+    "enemyDistance": 12
+   }
+  },
+  {
+   "name": "cc2_d15",
+   "class": "Warrior",
+   "level": 50,
+   "skill": "Mace Strike",
+   "gem_id": "Metadata/Items/Gems/SkillGemPlayerDefault1HMace",
+   "skill_level": 1,
+   "nodes": [],
+   "items": [
+    {
+     "text": "Rarity: Rare\nParity Wooden Club\nWooden Club\nQuality: 0\nItem Level: 60\nImplicits: 0"
+    }
+   ],
+   "supports": [
+    "Close Combat II"
+   ],
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 50,
+    "enemyArmour": 0,
+    "enemyEvasion": 0,
+    "enemyDistance": 15
+   }
+  },
+  {
+   "name": "cc2_d20",
+   "class": "Warrior",
+   "level": 50,
+   "skill": "Mace Strike",
+   "gem_id": "Metadata/Items/Gems/SkillGemPlayerDefault1HMace",
+   "skill_level": 1,
+   "nodes": [],
+   "items": [
+    {
+     "text": "Rarity: Rare\nParity Wooden Club\nWooden Club\nQuality: 0\nItem Level: 60\nImplicits: 0"
+    }
+   ],
+   "supports": [
+    "Close Combat II"
+   ],
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 50,
+    "enemyArmour": 0,
+    "enemyEvasion": 0,
+    "enemyDistance": 20
+   }
+  },
+  {
+   "name": "hit_and_run",
+   "class": "Warrior",
+   "level": 50,
+   "skill": "Mace Strike",
+   "gem_id": "Metadata/Items/Gems/SkillGemPlayerDefault1HMace",
+   "skill_level": 1,
+   "nodes": [],
+   "items": [
+    {
+     "text": "Rarity: Rare\nParity Wooden Club\nWooden Club\nQuality: 0\nItem Level: 60\nImplicits: 0"
+    }
+   ],
+   "supports": [
+    "Hit and Run"
+   ],
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 50,
+    "enemyArmour": 0,
+    "enemyEvasion": 0
+   }
+  },
+  {
+   "name": "hit_and_run_undeclared",
+   "class": "Warrior",
+   "level": 50,
+   "skill": "Mace Strike",
+   "gem_id": "Metadata/Items/Gems/SkillGemPlayerDefault1HMace",
+   "skill_level": 1,
+   "nodes": [],
+   "items": [
+    {
+     "text": "Rarity: Rare\nParity Wooden Club\nWooden Club\nQuality: 0\nItem Level: 60\nImplicits: 0"
+    }
+   ],
+   "supports": [
+    "Hit and Run"
+   ],
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 50,
+    "enemyArmour": 0,
+    "enemyEvasion": 0
+   }
+  },
+  {
+   "name": "cc2_and_hit_and_run",
+   "class": "Warrior",
+   "level": 50,
+   "skill": "Mace Strike",
+   "gem_id": "Metadata/Items/Gems/SkillGemPlayerDefault1HMace",
+   "skill_level": 1,
+   "nodes": [],
+   "items": [
+    {
+     "text": "Rarity: Rare\nParity Wooden Club\nWooden Club\nQuality: 0\nItem Level: 60\nImplicits: 0"
+    }
+   ],
+   "supports": [
+    "Close Combat II",
+    "Hit and Run"
+   ],
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 50,
+    "enemyArmour": 0,
+    "enemyEvasion": 0,
+    "enemyDistance": 20
+   }
+  },
+  {
+   "name": "cc1_d20",
+   "class": "Warrior",
+   "level": 50,
+   "skill": "Mace Strike",
+   "gem_id": "Metadata/Items/Gems/SkillGemPlayerDefault1HMace",
+   "skill_level": 1,
+   "nodes": [],
+   "items": [
+    {
+     "text": "Rarity: Rare\nParity Wooden Club\nWooden Club\nQuality: 0\nItem Level: 60\nImplicits: 0"
+    }
+   ],
+   "supports": [
+    "Close Combat I"
+   ],
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 50,
+    "enemyArmour": 0,
+    "enemyEvasion": 0,
+    "enemyDistance": 20
+   }
+  },
+  {
+   "name": "cost_base",
+   "class": "Warrior",
+   "level": 50,
+   "skill": "Boneshatter",
+   "gem_id": null,
+   "skill_level": 1,
+   "nodes": [
+    55422,
+    3027
+   ],
+   "items": [
+    {
+     "text": "Rarity: Rare\nParity Wooden Club\nWooden Club\nQuality: 0\nItem Level: 60\nImplicits: 0\n60% increased Physical Damage\n6% increased Attack Speed"
+    }
+   ],
+   "supports": [],
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 50,
+    "enemyArmour": 0,
+    "enemyEvasion": 0
+   }
+  },
+  {
+   "name": "cost_cc2",
+   "class": "Warrior",
+   "level": 50,
+   "skill": "Boneshatter",
+   "gem_id": null,
+   "skill_level": 1,
+   "nodes": [
+    55422,
+    3027
+   ],
+   "items": [
+    {
+     "text": "Rarity: Rare\nParity Wooden Club\nWooden Club\nQuality: 0\nItem Level: 60\nImplicits: 0\n60% increased Physical Damage\n6% increased Attack Speed"
+    }
+   ],
+   "supports": [
+    "Close Combat II"
+   ],
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 50,
+    "enemyArmour": 0,
+    "enemyEvasion": 0,
+    "enemyDistance": 20
+   }
+  },
+  {
+   "name": "cost_cc2_lvl5",
+   "class": "Warrior",
+   "level": 50,
+   "skill": "Boneshatter",
+   "gem_id": null,
+   "skill_level": 5,
+   "nodes": [
+    55422,
+    3027
+   ],
+   "items": [
+    {
+     "text": "Rarity: Rare\nParity Wooden Club\nWooden Club\nQuality: 0\nItem Level: 60\nImplicits: 0\n60% increased Physical Damage\n6% increased Attack Speed"
+    }
+   ],
+   "supports": [
+    "Close Combat II"
+   ],
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 50,
+    "enemyArmour": 0,
+    "enemyEvasion": 0,
+    "enemyDistance": 20
+   }
+  },
+  {
+   "name": "cost_cc2_lvl10",
+   "class": "Warrior",
+   "level": 50,
+   "skill": "Boneshatter",
+   "gem_id": null,
+   "skill_level": 10,
+   "nodes": [
+    55422,
+    3027
+   ],
+   "items": [
+    {
+     "text": "Rarity: Rare\nParity Wooden Club\nWooden Club\nQuality: 0\nItem Level: 60\nImplicits: 0\n60% increased Physical Damage\n6% increased Attack Speed"
+    }
+   ],
+   "supports": [
+    "Close Combat II"
+   ],
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 50,
+    "enemyArmour": 0,
+    "enemyEvasion": 0,
+    "enemyDistance": 20
+   }
+  },
+  {
+   "name": "cost_cc2_lvl15",
+   "class": "Warrior",
+   "level": 50,
+   "skill": "Boneshatter",
+   "gem_id": null,
+   "skill_level": 15,
+   "nodes": [
+    55422,
+    3027
+   ],
+   "items": [
+    {
+     "text": "Rarity: Rare\nParity Wooden Club\nWooden Club\nQuality: 0\nItem Level: 60\nImplicits: 0\n60% increased Physical Damage\n6% increased Attack Speed"
+    }
+   ],
+   "supports": [
+    "Close Combat II"
+   ],
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 50,
+    "enemyArmour": 0,
+    "enemyEvasion": 0,
+    "enemyDistance": 20
+   }
+  },
+  {
+   "name": "cost_cc1",
+   "class": "Warrior",
+   "level": 50,
+   "skill": "Boneshatter",
+   "gem_id": null,
+   "skill_level": 1,
+   "nodes": [
+    55422,
+    3027
+   ],
+   "items": [
+    {
+     "text": "Rarity: Rare\nParity Wooden Club\nWooden Club\nQuality: 0\nItem Level: 60\nImplicits: 0\n60% increased Physical Damage\n6% increased Attack Speed"
+    }
+   ],
+   "supports": [
+    "Close Combat I"
+   ],
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 50,
+    "enemyArmour": 0,
+    "enemyEvasion": 0,
+    "enemyDistance": 20
+   }
+  },
+  {
+   "name": "cost_heightened_accuracy",
+   "class": "Warrior",
+   "level": 50,
+   "skill": "Boneshatter",
+   "gem_id": null,
+   "skill_level": 1,
+   "nodes": [
+    55422,
+    3027
+   ],
+   "items": [
+    {
+     "text": "Rarity: Rare\nParity Wooden Club\nWooden Club\nQuality: 0\nItem Level: 60\nImplicits: 0\n60% increased Physical Damage\n6% increased Attack Speed"
+    }
+   ],
+   "supports": [
+    "Heightened Accuracy I"
+   ],
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 50,
+    "enemyArmour": 0,
+    "enemyEvasion": 0
+   }
+  },
+  {
+   "name": "cost_elemental_penetration",
+   "class": "Warrior",
+   "level": 50,
+   "skill": "Boneshatter",
+   "gem_id": null,
+   "skill_level": 1,
+   "nodes": [
+    55422,
+    3027
+   ],
+   "items": [
+    {
+     "text": "Rarity: Rare\nParity Wooden Club\nWooden Club\nQuality: 0\nItem Level: 60\nImplicits: 0\n60% increased Physical Damage\n6% increased Attack Speed"
+    }
+   ],
+   "supports": [
+    "Elemental Penetration"
+   ],
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 50,
+    "enemyArmour": 0,
+    "enemyEvasion": 0
+   }
+  }
+ ],
+ "results": [
+  {
+   "jewels": [],
+   "name": "base",
+   "out": {
+    "AccuracyHitChance": 100,
+    "Armour": 0,
+    "AverageDamage": 17.85,
+    "ChaosResistTotal": 0,
+    "ColdResistTotal": -50,
+    "CritChance": 5,
+    "CritMultiplier": 2,
+    "EnergyShield": 0,
+    "Evasion": 7,
+    "FireResistTotal": -50,
+    "GlobalItemAttributeRequirements": 1,
+    "GlobalWeaponAttributeRequirements": 1,
+    "HitChance": 100,
+    "Life": 699,
+    "LightningResistTotal": -50,
+    "Mana": 256,
+    "ManaCost": 0,
+    "PreEffectiveCritChance": 5,
+    "Speed": 1.45,
+    "Spirit": 100,
+    "TotalDPS": 25.8825
+   },
+   "out_mainhand": {
+    "Accuracy": 336,
+    "AccuracyHitChance": 100,
+    "AverageDamage": 17.85,
+    "AverageHit": 17.85,
+    "CritChance": 5,
+    "CritEffect": 1.05,
+    "CritMultiplier": 2,
+    "HitChance": 100,
+    "PreEffectiveCritChance": 5,
+    "Speed": 1.45,
+    "TotalDPS": 25.8825
+   },
+   "resist_max": {
+    "Chaos": 75,
+    "Cold": 75,
+    "Fire": 75,
+    "Lightning": 75
+   },
+   "socketed": []
+  },
+  {
+   "jewels": [],
+   "name": "cc2_d10",
+   "out": {
+    "AccuracyHitChance": 100,
+    "Armour": 0,
+    "AverageDamage": 22.575,
+    "ChaosResistTotal": 0,
+    "ColdResistTotal": -50,
+    "CritChance": 5,
+    "CritMultiplier": 2,
+    "EnergyShield": 0,
+    "Evasion": 7,
+    "FireResistTotal": -50,
+    "GlobalItemAttributeRequirements": 1,
+    "GlobalWeaponAttributeRequirements": 1,
+    "HitChance": 100,
+    "Life": 699,
+    "LightningResistTotal": -50,
+    "Mana": 256,
+    "ManaCost": 0,
+    "PreEffectiveCritChance": 5,
+    "Speed": 1.45,
+    "Spirit": 100,
+    "TotalDPS": 32.73375
+   },
+   "out_mainhand": {
+    "Accuracy": 336,
+    "AccuracyHitChance": 100,
+    "AverageDamage": 22.575,
+    "AverageHit": 22.575,
+    "CritChance": 5,
+    "CritEffect": 1.05,
+    "CritMultiplier": 2,
+    "HitChance": 100,
+    "PreEffectiveCritChance": 5,
+    "Speed": 1.45,
+    "TotalDPS": 32.73375
+   },
+   "resist_max": {
+    "Chaos": 75,
+    "Cold": 75,
+    "Fire": 75,
+    "Lightning": 75
+   },
+   "socketed": []
+  },
+  {
+   "jewels": [],
+   "name": "cc2_d12",
+   "out": {
+    "AccuracyHitChance": 100,
+    "Armour": 0,
+    "AverageDamage": 22.575,
+    "ChaosResistTotal": 0,
+    "ColdResistTotal": -50,
+    "CritChance": 5,
+    "CritMultiplier": 2,
+    "EnergyShield": 0,
+    "Evasion": 7,
+    "FireResistTotal": -50,
+    "GlobalItemAttributeRequirements": 1,
+    "GlobalWeaponAttributeRequirements": 1,
+    "HitChance": 100,
+    "Life": 699,
+    "LightningResistTotal": -50,
+    "Mana": 256,
+    "ManaCost": 0,
+    "PreEffectiveCritChance": 5,
+    "Speed": 1.45,
+    "Spirit": 100,
+    "TotalDPS": 32.73375
+   },
+   "out_mainhand": {
+    "Accuracy": 336,
+    "AccuracyHitChance": 100,
+    "AverageDamage": 22.575,
+    "AverageHit": 22.575,
+    "CritChance": 5,
+    "CritEffect": 1.05,
+    "CritMultiplier": 2,
+    "HitChance": 100,
+    "PreEffectiveCritChance": 5,
+    "Speed": 1.45,
+    "TotalDPS": 32.73375
+   },
+   "resist_max": {
+    "Chaos": 75,
+    "Cold": 75,
+    "Fire": 75,
+    "Lightning": 75
+   },
+   "socketed": []
+  },
+  {
+   "jewels": [],
+   "name": "cc2_d15",
+   "out": {
+    "AccuracyHitChance": 100,
+    "Armour": 0,
+    "AverageDamage": 22.05,
+    "ChaosResistTotal": 0,
+    "ColdResistTotal": -50,
+    "CritChance": 5,
+    "CritMultiplier": 2,
+    "EnergyShield": 0,
+    "Evasion": 7,
+    "FireResistTotal": -50,
+    "GlobalItemAttributeRequirements": 1,
+    "GlobalWeaponAttributeRequirements": 1,
+    "HitChance": 100,
+    "Life": 699,
+    "LightningResistTotal": -50,
+    "Mana": 256,
+    "ManaCost": 0,
+    "PreEffectiveCritChance": 5,
+    "Speed": 1.45,
+    "Spirit": 100,
+    "TotalDPS": 31.9725
+   },
+   "out_mainhand": {
+    "Accuracy": 336,
+    "AccuracyHitChance": 100,
+    "AverageDamage": 22.05,
+    "AverageHit": 22.05,
+    "CritChance": 5,
+    "CritEffect": 1.05,
+    "CritMultiplier": 2,
+    "HitChance": 100,
+    "PreEffectiveCritChance": 5,
+    "Speed": 1.45,
+    "TotalDPS": 31.9725
+   },
+   "resist_max": {
+    "Chaos": 75,
+    "Cold": 75,
+    "Fire": 75,
+    "Lightning": 75
+   },
+   "socketed": []
+  },
+  {
+   "jewels": [],
+   "name": "cc2_d20",
+   "out": {
+    "AccuracyHitChance": 100,
+    "Armour": 0,
+    "AverageDamage": 21,
+    "ChaosResistTotal": 0,
+    "ColdResistTotal": -50,
+    "CritChance": 5,
+    "CritMultiplier": 2,
+    "EnergyShield": 0,
+    "Evasion": 7,
+    "FireResistTotal": -50,
+    "GlobalItemAttributeRequirements": 1,
+    "GlobalWeaponAttributeRequirements": 1,
+    "HitChance": 100,
+    "Life": 699,
+    "LightningResistTotal": -50,
+    "Mana": 256,
+    "ManaCost": 0,
+    "PreEffectiveCritChance": 5,
+    "Speed": 1.45,
+    "Spirit": 100,
+    "TotalDPS": 30.45
+   },
+   "out_mainhand": {
+    "Accuracy": 336,
+    "AccuracyHitChance": 100,
+    "AverageDamage": 21,
+    "AverageHit": 21,
+    "CritChance": 5,
+    "CritEffect": 1.05,
+    "CritMultiplier": 2,
+    "HitChance": 100,
+    "PreEffectiveCritChance": 5,
+    "Speed": 1.45,
+    "TotalDPS": 30.45
+   },
+   "resist_max": {
+    "Chaos": 75,
+    "Cold": 75,
+    "Fire": 75,
+    "Lightning": 75
+   },
+   "socketed": []
+  },
+  {
+   "jewels": [],
+   "name": "hit_and_run",
+   "out": {
+    "AccuracyHitChance": 100,
+    "Armour": 0,
+    "AverageDamage": 17.85,
+    "ChaosResistTotal": 0,
+    "ColdResistTotal": -50,
+    "CritChance": 5,
+    "CritMultiplier": 2,
+    "EnergyShield": 0,
+    "Evasion": 7,
+    "FireResistTotal": -50,
+    "GlobalItemAttributeRequirements": 1,
+    "GlobalWeaponAttributeRequirements": 1,
+    "HitChance": 100,
+    "Life": 699,
+    "LightningResistTotal": -50,
+    "Mana": 256,
+    "ManaCost": 0,
+    "PreEffectiveCritChance": 5,
+    "Speed": 2.03,
+    "Spirit": 100,
+    "TotalDPS": 36.2355
+   },
+   "out_mainhand": {
+    "Accuracy": 336,
+    "AccuracyHitChance": 100,
+    "AverageDamage": 17.85,
+    "AverageHit": 17.85,
+    "CritChance": 5,
+    "CritEffect": 1.05,
+    "CritMultiplier": 2,
+    "HitChance": 100,
+    "PreEffectiveCritChance": 5,
+    "Speed": 2.03,
+    "TotalDPS": 36.2355
+   },
+   "resist_max": {
+    "Chaos": 75,
+    "Cold": 75,
+    "Fire": 75,
+    "Lightning": 75
+   },
+   "socketed": []
+  },
+  {
+   "jewels": [],
+   "name": "hit_and_run_undeclared",
+   "out": {
+    "AccuracyHitChance": 100,
+    "Armour": 0,
+    "AverageDamage": 17.85,
+    "ChaosResistTotal": 0,
+    "ColdResistTotal": -50,
+    "CritChance": 5,
+    "CritMultiplier": 2,
+    "EnergyShield": 0,
+    "Evasion": 7,
+    "FireResistTotal": -50,
+    "GlobalItemAttributeRequirements": 1,
+    "GlobalWeaponAttributeRequirements": 1,
+    "HitChance": 100,
+    "Life": 699,
+    "LightningResistTotal": -50,
+    "Mana": 256,
+    "ManaCost": 0,
+    "PreEffectiveCritChance": 5,
+    "Speed": 2.03,
+    "Spirit": 100,
+    "TotalDPS": 36.2355
+   },
+   "out_mainhand": {
+    "Accuracy": 336,
+    "AccuracyHitChance": 100,
+    "AverageDamage": 17.85,
+    "AverageHit": 17.85,
+    "CritChance": 5,
+    "CritEffect": 1.05,
+    "CritMultiplier": 2,
+    "HitChance": 100,
+    "PreEffectiveCritChance": 5,
+    "Speed": 2.03,
+    "TotalDPS": 36.2355
+   },
+   "resist_max": {
+    "Chaos": 75,
+    "Cold": 75,
+    "Fire": 75,
+    "Lightning": 75
+   },
+   "socketed": []
+  },
+  {
+   "jewels": [],
+   "name": "cc2_and_hit_and_run",
+   "out": {
+    "AccuracyHitChance": 100,
+    "Armour": 0,
+    "AverageDamage": 21,
+    "ChaosResistTotal": 0,
+    "ColdResistTotal": -50,
+    "CritChance": 5,
+    "CritMultiplier": 2,
+    "EnergyShield": 0,
+    "Evasion": 7,
+    "FireResistTotal": -50,
+    "GlobalItemAttributeRequirements": 1,
+    "GlobalWeaponAttributeRequirements": 1,
+    "HitChance": 100,
+    "Life": 699,
+    "LightningResistTotal": -50,
+    "Mana": 256,
+    "ManaCost": 0,
+    "PreEffectiveCritChance": 5,
+    "Speed": 2.03,
+    "Spirit": 100,
+    "TotalDPS": 42.63
+   },
+   "out_mainhand": {
+    "Accuracy": 336,
+    "AccuracyHitChance": 100,
+    "AverageDamage": 21,
+    "AverageHit": 21,
+    "CritChance": 5,
+    "CritEffect": 1.05,
+    "CritMultiplier": 2,
+    "HitChance": 100,
+    "PreEffectiveCritChance": 5,
+    "Speed": 2.03,
+    "TotalDPS": 42.63
+   },
+   "resist_max": {
+    "Chaos": 75,
+    "Cold": 75,
+    "Fire": 75,
+    "Lightning": 75
+   },
+   "socketed": []
+  },
+  {
+   "jewels": [],
+   "name": "cc1_d20",
+   "out": {
+    "AccuracyHitChance": 100,
+    "Armour": 0,
+    "AverageDamage": 19.95,
+    "ChaosResistTotal": 0,
+    "ColdResistTotal": -50,
+    "CritChance": 5,
+    "CritMultiplier": 2,
+    "EnergyShield": 0,
+    "Evasion": 7,
+    "FireResistTotal": -50,
+    "GlobalItemAttributeRequirements": 1,
+    "GlobalWeaponAttributeRequirements": 1,
+    "HitChance": 100,
+    "Life": 699,
+    "LightningResistTotal": -50,
+    "Mana": 256,
+    "ManaCost": 0,
+    "PreEffectiveCritChance": 5,
+    "Speed": 1.45,
+    "Spirit": 100,
+    "TotalDPS": 28.9275
+   },
+   "out_mainhand": {
+    "Accuracy": 336,
+    "AccuracyHitChance": 100,
+    "AverageDamage": 19.95,
+    "AverageHit": 19.95,
+    "CritChance": 5,
+    "CritEffect": 1.05,
+    "CritMultiplier": 2,
+    "HitChance": 100,
+    "PreEffectiveCritChance": 5,
+    "Speed": 1.45,
+    "TotalDPS": 28.9275
+   },
+   "resist_max": {
+    "Chaos": 75,
+    "Cold": 75,
+    "Fire": 75,
+    "Lightning": 75
+   },
+   "socketed": []
+  },
+  {
+   "jewels": [],
+   "name": "cost_base",
+   "out": {
+    "AccuracyHitChance": 100,
+    "Armour": 0,
+    "AverageDamage": 16.8,
+    "ChaosResistTotal": 0,
+    "ColdResistTotal": -50,
+    "CritChance": 5,
+    "CritMultiplier": 2,
+    "EnergyShield": 0,
+    "Evasion": 7,
+    "FireResistTotal": -50,
+    "GlobalItemAttributeRequirements": 1,
+    "GlobalWeaponAttributeRequirements": 1,
+    "HitChance": 100,
+    "Life": 699,
+    "LightningResistTotal": -50,
+    "Mana": 256,
+    "ManaCost": 9,
+    "PreEffectiveCritChance": 5,
+    "Speed": 0.90962787950384,
+    "Spirit": 100,
+    "TotalDPS": 15.281748375665
+   },
+   "out_mainhand": {
+    "Accuracy": 336,
+    "AccuracyHitChance": 100,
+    "AverageDamage": 16.8,
+    "AverageHit": 16.8,
+    "CritChance": 5,
+    "CritEffect": 1.05,
+    "CritMultiplier": 2,
+    "HitChance": 100,
+    "PreEffectiveCritChance": 5,
+    "Speed": 0.90962787950384,
+    "TotalDPS": 15.281748375665
+   },
+   "resist_max": {
+    "Chaos": 75,
+    "Cold": 75,
+    "Fire": 75,
+    "Lightning": 75
+   },
+   "socketed": []
+  },
+  {
+   "jewels": [],
+   "name": "cost_cc2",
+   "out": {
+    "AccuracyHitChance": 100,
+    "Armour": 0,
+    "AverageDamage": 19.425,
+    "ChaosResistTotal": 0,
+    "ColdResistTotal": -50,
+    "CritChance": 5,
+    "CritMultiplier": 2,
+    "EnergyShield": 0,
+    "Evasion": 7,
+    "FireResistTotal": -50,
+    "GlobalItemAttributeRequirements": 1,
+    "GlobalWeaponAttributeRequirements": 1,
+    "HitChance": 100,
+    "Life": 699,
+    "LightningResistTotal": -50,
+    "Mana": 256,
+    "ManaCost": 10,
+    "PreEffectiveCritChance": 5,
+    "Speed": 0.90962787950384,
+    "Spirit": 100,
+    "TotalDPS": 17.669521559362
+   },
+   "out_mainhand": {
+    "Accuracy": 336,
+    "AccuracyHitChance": 100,
+    "AverageDamage": 19.425,
+    "AverageHit": 19.425,
+    "CritChance": 5,
+    "CritEffect": 1.05,
+    "CritMultiplier": 2,
+    "HitChance": 100,
+    "PreEffectiveCritChance": 5,
+    "Speed": 0.90962787950384,
+    "TotalDPS": 17.669521559362
+   },
+   "resist_max": {
+    "Chaos": 75,
+    "Cold": 75,
+    "Fire": 75,
+    "Lightning": 75
+   },
+   "socketed": []
+  },
+  {
+   "jewels": [],
+   "name": "cost_cc2_lvl5",
+   "out": {
+    "AccuracyHitChance": 100,
+    "Armour": 0,
+    "AverageDamage": 27.825,
+    "ChaosResistTotal": 0,
+    "ColdResistTotal": -50,
+    "CritChance": 5,
+    "CritMultiplier": 2,
+    "EnergyShield": 0,
+    "Evasion": 7,
+    "FireResistTotal": -50,
+    "GlobalItemAttributeRequirements": 1,
+    "GlobalWeaponAttributeRequirements": 1,
+    "HitChance": 100,
+    "Life": 699,
+    "LightningResistTotal": -50,
+    "Mana": 256,
+    "ManaCost": 18,
+    "PreEffectiveCritChance": 5,
+    "Speed": 0.90962787950384,
+    "Spirit": 100,
+    "TotalDPS": 25.310395747194
+   },
+   "out_mainhand": {
+    "Accuracy": 336,
+    "AccuracyHitChance": 100,
+    "AverageDamage": 27.825,
+    "AverageHit": 27.825,
+    "CritChance": 5,
+    "CritEffect": 1.05,
+    "CritMultiplier": 2,
+    "HitChance": 100,
+    "PreEffectiveCritChance": 5,
+    "Speed": 0.90962787950384,
+    "TotalDPS": 25.310395747194
+   },
+   "resist_max": {
+    "Chaos": 75,
+    "Cold": 75,
+    "Fire": 75,
+    "Lightning": 75
+   },
+   "socketed": []
+  },
+  {
+   "jewels": [],
+   "name": "cost_cc2_lvl10",
+   "out": {
+    "AccuracyHitChance": 100,
+    "Armour": 0,
+    "AverageDamage": 37.275,
+    "ChaosResistTotal": 0,
+    "ColdResistTotal": -50,
+    "CritChance": 5,
+    "CritMultiplier": 2,
+    "EnergyShield": 0,
+    "Evasion": 7,
+    "FireResistTotal": -50,
+    "GlobalItemAttributeRequirements": 1,
+    "GlobalWeaponAttributeRequirements": 1,
+    "HitChance": 100,
+    "Life": 699,
+    "LightningResistTotal": -50,
+    "Mana": 256,
+    "ManaCost": 31,
+    "PreEffectiveCritChance": 5,
+    "Speed": 0.90962787950384,
+    "Spirit": 100,
+    "TotalDPS": 33.906379208506
+   },
+   "out_mainhand": {
+    "Accuracy": 336,
+    "AccuracyHitChance": 100,
+    "AverageDamage": 37.275,
+    "AverageHit": 37.275,
+    "CritChance": 5,
+    "CritEffect": 1.05,
+    "CritMultiplier": 2,
+    "HitChance": 100,
+    "PreEffectiveCritChance": 5,
+    "Speed": 0.90962787950384,
+    "TotalDPS": 33.906379208506
+   },
+   "resist_max": {
+    "Chaos": 75,
+    "Cold": 75,
+    "Fire": 75,
+    "Lightning": 75
+   },
+   "socketed": []
+  },
+  {
+   "jewels": [],
+   "name": "cost_cc2_lvl15",
+   "out": {
+    "AccuracyHitChance": 100,
+    "Armour": 0,
+    "AverageDamage": 47.775,
+    "ChaosResistTotal": 0,
+    "ColdResistTotal": -50,
+    "CritChance": 5,
+    "CritMultiplier": 2,
+    "EnergyShield": 0,
+    "Evasion": 7,
+    "FireResistTotal": -50,
+    "GlobalItemAttributeRequirements": 1,
+    "GlobalWeaponAttributeRequirements": 1,
+    "HitChance": 100,
+    "Life": 699,
+    "LightningResistTotal": -50,
+    "Mana": 256,
+    "ManaCost": 48,
+    "PreEffectiveCritChance": 5,
+    "Speed": 0.90962787950384,
+    "Spirit": 100,
+    "TotalDPS": 43.457471943296
+   },
+   "out_mainhand": {
+    "Accuracy": 336,
+    "AccuracyHitChance": 100,
+    "AverageDamage": 47.775,
+    "AverageHit": 47.775,
+    "CritChance": 5,
+    "CritEffect": 1.05,
+    "CritMultiplier": 2,
+    "HitChance": 100,
+    "PreEffectiveCritChance": 5,
+    "Speed": 0.90962787950384,
+    "TotalDPS": 43.457471943296
+   },
+   "resist_max": {
+    "Chaos": 75,
+    "Cold": 75,
+    "Fire": 75,
+    "Lightning": 75
+   },
+   "socketed": []
+  },
+  {
+   "jewels": [],
+   "name": "cost_cc1",
+   "out": {
+    "AccuracyHitChance": 100,
+    "Armour": 0,
+    "AverageDamage": 18.9,
+    "ChaosResistTotal": 0,
+    "ColdResistTotal": -50,
+    "CritChance": 5,
+    "CritMultiplier": 2,
+    "EnergyShield": 0,
+    "Evasion": 7,
+    "FireResistTotal": -50,
+    "GlobalItemAttributeRequirements": 1,
+    "GlobalWeaponAttributeRequirements": 1,
+    "HitChance": 100,
+    "Life": 699,
+    "LightningResistTotal": -50,
+    "Mana": 256,
+    "ManaCost": 10,
+    "PreEffectiveCritChance": 5,
+    "Speed": 0.90962787950384,
+    "Spirit": 100,
+    "TotalDPS": 17.191966922623
+   },
+   "out_mainhand": {
+    "Accuracy": 336,
+    "AccuracyHitChance": 100,
+    "AverageDamage": 18.9,
+    "AverageHit": 18.9,
+    "CritChance": 5,
+    "CritEffect": 1.05,
+    "CritMultiplier": 2,
+    "HitChance": 100,
+    "PreEffectiveCritChance": 5,
+    "Speed": 0.90962787950384,
+    "TotalDPS": 17.191966922623
+   },
+   "resist_max": {
+    "Chaos": 75,
+    "Cold": 75,
+    "Fire": 75,
+    "Lightning": 75
+   },
+   "socketed": []
+  },
+  {
+   "jewels": [],
+   "name": "cost_heightened_accuracy",
+   "out": {
+    "AccuracyHitChance": 100,
+    "Armour": 0,
+    "AverageDamage": 16.8,
+    "ChaosResistTotal": 0,
+    "ColdResistTotal": -50,
+    "CritChance": 5,
+    "CritMultiplier": 2,
+    "EnergyShield": 0,
+    "Evasion": 7,
+    "FireResistTotal": -50,
+    "GlobalItemAttributeRequirements": 1,
+    "GlobalWeaponAttributeRequirements": 1,
+    "HitChance": 100,
+    "Life": 699,
+    "LightningResistTotal": -50,
+    "Mana": 256,
+    "ManaCost": 9,
+    "PreEffectiveCritChance": 5,
+    "Speed": 0.90962787950384,
+    "Spirit": 100,
+    "TotalDPS": 15.281748375665
+   },
+   "out_mainhand": {
+    "Accuracy": 504,
+    "AccuracyHitChance": 100,
+    "AverageDamage": 16.8,
+    "AverageHit": 16.8,
+    "CritChance": 5,
+    "CritEffect": 1.05,
+    "CritMultiplier": 2,
+    "HitChance": 100,
+    "PreEffectiveCritChance": 5,
+    "Speed": 0.90962787950384,
+    "TotalDPS": 15.281748375665
+   },
+   "resist_max": {
+    "Chaos": 75,
+    "Cold": 75,
+    "Fire": 75,
+    "Lightning": 75
+   },
+   "socketed": []
+  },
+  {
+   "jewels": [],
+   "name": "cost_elemental_penetration",
+   "out": {
+    "AccuracyHitChance": 100,
+    "Armour": 0,
+    "AverageDamage": 16.8,
+    "ChaosResistTotal": 0,
+    "ColdResistTotal": -50,
+    "CritChance": 5,
+    "CritMultiplier": 2,
+    "EnergyShield": 0,
+    "Evasion": 7,
+    "FireResistTotal": -50,
+    "GlobalItemAttributeRequirements": 1,
+    "GlobalWeaponAttributeRequirements": 1,
+    "HitChance": 100,
+    "Life": 699,
+    "LightningResistTotal": -50,
+    "Mana": 256,
+    "ManaCost": 10,
+    "PreEffectiveCritChance": 5,
+    "Speed": 0.90962787950384,
+    "Spirit": 100,
+    "TotalDPS": 15.281748375665
+   },
+   "out_mainhand": {
+    "Accuracy": 336,
+    "AccuracyHitChance": 100,
+    "AverageDamage": 16.8,
+    "AverageHit": 16.8,
+    "CritChance": 5,
+    "CritEffect": 1.05,
+    "CritMultiplier": 2,
+    "HitChance": 100,
+    "PreEffectiveCritChance": 5,
+    "Speed": 0.90962787950384,
+    "TotalDPS": 15.281748375665
+   },
+   "resist_max": {
+    "Chaos": 75,
+    "Cold": 75,
+    "Fire": 75,
+    "Lightning": 75
+   },
+   "socketed": []
+  }
+ ],
+ "sockets": [
+  344,
+  2491,
+  3367,
+  6230,
+  7960,
+  11184,
+  11753,
+  13511,
+  15438,
+  15484,
+  16878,
+  17820,
+  19598,
+  20785,
+  21984,
+  22613,
+  23788,
+  23960,
+  24912,
+  25809,
+  25970,
+  26178,
+  26196,
+  26725,
+  27860,
+  28475,
+  28544,
+  29123,
+  31683,
+  32671,
+  32763,
+  33631,
+  33989,
+  34483,
+  36044,
+  36130,
+  36578,
+  36634,
+  38296,
+  38615,
+  39047,
+  39087,
+  40415,
+  41263,
+  42747,
+  42961,
+  45196,
+  46882,
+  47055,
+  48768,
+  50864,
+  51396,
+  53779,
+  54127,
+  54258,
+  55190,
+  57242,
+  58953,
+  59740,
+  60028,
+  60234,
+  60735,
+  61419,
+  61834,
+  62152,
+  63132
+ ]
+}

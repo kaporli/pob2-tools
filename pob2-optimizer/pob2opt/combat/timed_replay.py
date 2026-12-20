@@ -1,5 +1,6 @@
 """Join pinned catalog inputs for an explicit base cast or attack scenario."""
 from dataclasses import dataclass, replace
+from fractions import Fraction
 from itertools import islice
 from types import MappingProxyType
 
@@ -25,6 +26,7 @@ class TimedRequest:
     drain_during_action: bool = False
     cost_mult: int = 1   # Eldritch Battery (#276): the Mana and ManaPerMinute components are paid this many times
     charges: object = None  # #298, opt-in: a combat.charges.ChargeMethod; needed by (and only valid for) a ConsumesCharges skill
+    cost_pct: object = 100  # support catalog v4: the supports' cost multipliers as a percent (int or Fraction, above 0); 100 changes nothing
 
 
 @dataclass(frozen=True)
@@ -172,8 +174,12 @@ class TimedReplay:
                                            request.speed_pct, request.recovery_pct)
         if type(request.cost_mult) is not int or request.cost_mult < 1:
             raise ValueError("invalid cost multiplier")
-        amount = cost.amount * request.cost_mult
-        rate = None if cost.rate_per_minute is None else cost.rate_per_minute * request.cost_mult
+        pct = request.cost_pct
+        if isinstance(pct, bool) or not isinstance(pct, (int, Fraction)) or pct <= 0:
+            raise ValueError("invalid cost percent")
+        # A percent other than 100 rounds the paid amount down to a whole number (a model choice, see docs/specs/client-score.md).
+        amount = int(cost.amount * request.cost_mult * Fraction(pct) / 100)
+        rate = None if cost.rate_per_minute is None else int(cost.rate_per_minute * request.cost_mult * Fraction(pct) / 100)
         damage, before = a.damage, a.before_mitigation
         if use is not None:
             duration = use.duration_us(duration)
