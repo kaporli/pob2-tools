@@ -1,21 +1,21 @@
 """Character defences from class, level, allocated nodes and worn items (#252).
 
-Follows PoB 0.26.0 (commit 2e216b1): CalcDefence.lua doActorLifeManaSpirit (74-103), the Armour, Evasion and
-EnergyShield block (1378-1457) and the resistance loop (925-973), CalcPerform.lua attributes (435-438, 695-715),
-CalcSetup.lua base mods (969-982). Rows come from the shared stat tables (catalog.passives, catalog.gear) with
-scope "all". Nothing here is read by the hit model.
+Model: pools are max(round(sum(slot * mult * more) + base * mult * more), minimum); resistances are summed uncapped, then
+capped; attributes scale with INC and MORE. Rows come from the client stat lexicon (catalog.passives, catalog.gear)
+with scope "all". Nothing here is read by the hit model.
 """
 from __future__ import annotations
 
 import math
 
 from ..catalog import armour_bases, class_base, keystones
+from ..catalog.engine_constants import MAX_RESIST_CAP, RESIST_FLOOR
 from ..catalog.passives import DEFENCE_NAMES
 from . import modifiers, round3 as round3_module
 
 # Resistance penalties and the base maximum (75) come from the client constants on the class index
-# (HideoutResistPenalties, Character.ot). No client source found yet: PoB Data.lua 256-257 ResistFloor, MaxResistCap.
-RESIST_FLOOR, RESIST_CAP = -200, 90
+# (HideoutResistPenalties, Character.ot). The cap 90 and floor -200 have no client source: catalog.engine_constants.
+RESIST_CAP = MAX_RESIST_CAP
 ELEMENTS = ("Fire", "Cold", "Lightning")
 RESISTS = ELEMENTS + ("Chaos",)
 # Slots whose base type has built-in armour, evasion or energy shield (item:GetArmourDataValue, 1264-1292).
@@ -23,24 +23,24 @@ RESISTS = ELEMENTS + ("Chaos",)
 BASE_DEFENCE_SLOTS = ("Helmet", "Body Armour", "Gloves", "Boots")
 BASE_DEFENCES = "item base defences not modeled"
 UNKNOWN_BASE = "item base not in the armour bases snapshot"
-# CalcDefence.lua 1377: slots whose item defences are added in this order (Weapon 3 does not exist here).
+# Slots whose item defences are added in this order.
 ARMOUR_SLOTS = ("Helmet", "Gloves", "Boots", "Body Armour", "Weapon 2")
-# Item.lua 2610-2613, 2749-2763: on an item with armour data, calcLocal takes the untagged BASE and INC mods named
+# On an item with armour data, the untagged BASE and INC mods named
 # Armour, ArmourAndEvasion, Evasion, EnergyShield (flags 0, no tags) as local to the item, so they scale its base
-# defences, not the character. PoB tags `maximum_energy_shield_+%` and `global_armour_evasion_energy_shield_+%` with
-# {type = "Global"} on items (ModParser 2622; check_gear), which keeps them global.
+# defences, not the character. `maximum_energy_shield_+%` and `global_armour_evasion_energy_shield_+%` are not
+# `IsLocal` in the client, which keeps them global.
 LOCAL_NAMES = frozenset({"Armour", "ArmourAndEvasion", "Evasion", "EnergyShield", "ArmourAndEnergyShield",
                          "EvasionAndEnergyShield"})
 GLOBAL_ON_ITEMS = frozenset({"maximum_energy_shield_+%", "global_armour_evasion_energy_shield_+%"})
-# Names whose MORE rows are summed: pools (CalcDefence.lua 85, 1431-1442) and attributes (CalcPerform.lua 436).
+# Names whose MORE rows are summed: pools and attributes.
 MORE_NAMES = frozenset({"Life", "Mana", "Spirit", "EnergyShield", "Evasion", "Armour", "ArmourAndEvasion"}
                        | set(class_base.ATTRIBUTES))
-# Row names a stat on an item or node can have: kind -> what PoB sums.
+# Row names a stat on an item or node can have: kind -> what is summed.
 _KINDS = {"BASE": "base", "INC": "inc"}
 
 
 def _rnd(x):
-    """PoB round (Common.lua 732): floor(x + 0.5) on a double."""
+    """Round half up: floor(x + 0.5) on a double."""
     return math.floor(x + 0.5)
 
 
@@ -58,7 +58,7 @@ def _sums(rows, skip_more=False):
 
 
 def _mores(rows):
-    """{name: product of 1 + value / 100} of the MORE rows, in row order (ModDB.lua 254-290 modResult)."""
+    """{name: product of 1 + value / 100} of the MORE rows, in row order."""
     out = {}
     for r in rows:
         if r["kind"] == "MORE":
@@ -67,8 +67,8 @@ def _mores(rows):
 
 
 def more_factor(mores, names):
-    """ModDB:MoreInternalMulti (ModDB.lua 254-290): the product over the names of round(product, 2), each name
-    rounded on its own (288, Common.lua 732-734). No high-precision names are modeled."""
+    """The product over the names of round(product, 2), each name rounded on its own. No high-precision names are
+    modeled."""
     result = 1.0
     for n in names:
         result *= math.floor(mores.get(n, 1.0) * 10 ** 2 + 0.5) / 10 ** 2
@@ -76,10 +76,10 @@ def more_factor(mores, names):
 
 
 def _pool(sums, names, base, inc, minimum, slots=(), mores=None):
-    """CalcDefence.lua 74-103 and 1378-1457 with no conversion, extra or total:
-    max(round(sum(slot * mult * more) + base * mult * more), minimum), mult = 1 + inc / 100 (1431-1442, one product
-    per slot, unrounded), more = more_factor over names (calcLib.mods, CalcTools.lua 21-45). Names are the PoB
-    names whose BASE, INC and MORE are summed. slots: the item defences in slot order."""
+    """With no conversion, extra or total:
+    max(round(sum(slot * mult * more) + base * mult * more), minimum), mult = 1 + inc / 100 (one product
+    per slot, unrounded), more = more_factor over names. Names are the row names whose BASE, INC and MORE are
+    summed. slots: the item defences in slot order."""
     base += sum(sums.get((n, "BASE"), 0) for n in names)
     inc += sum(sums.get((n, "INC"), 0) for n in names)
     mult, more, total = 1 + inc / 100, more_factor(mores or {}, names), 0
@@ -89,7 +89,7 @@ def _pool(sums, names, base, inc, minimum, slots=(), mores=None):
 
 
 def item_defences(base, rows, quality=0):
-    """{"Armour", "Evasion", "EnergyShield"} of one armour piece: Item.lua calcLocal 2749-2785.
+    """{"Armour", "Evasion", "EnergyShield"} of one armour piece.
 
     base: an armour_bases row. rows: the item's local rows (names in LOCAL_NAMES, BASE or INC; Defences, Ward and
     the per-level names have no row here and count 0). Each defence is round(flat * (1 + inc / 100) * (1 + q / 100)),
@@ -124,8 +124,8 @@ def defences(index, class_name, level, nodes, items, passives, gear, resistance_
     Returns {"Life", "Mana", "EnergyShield", "Spirit", "Armour", "Evasion", "attributes": {Str, Dex, Int},
     "resistances": {"Fire": {"total", "max", "capped", "overcap"}, ...}, "applied": [(source, name, kind,
     value)], "ignored": [(source, name, reason)], "refused": [(source, stats, reason)], "partial":
-    [(source, stats)]}. "ignored" also lists the reward stats no total reads. total is the uncapped value (PoB ResistTotal), capped is PoB Resist, overcap is
-    PoB ResistOverCap. refused covers stats no row stands for and items with base defences (not modeled).
+    [(source, stats)]}. "ignored" also lists the reward stats no total reads. total is the uncapped value, capped the value after the maximum and the floor, overcap the
+    amount above the maximum. refused covers stats no row stands for and items with base defences (not modeled).
     armour: the armour bases index (armour_bases.load). With it, a worn armour piece adds its base defences with
     its local defence rows applied (item_defences); an item may carry "quality", which must be 0. A base not in
     the index (by id, else unique name) or of a class the slot cannot hold stays refused. Without it every
@@ -163,8 +163,8 @@ def defences(index, class_name, level, nodes, items, passives, gear, resistance_
     for r in (got.rows if r3 is None else r3.rest):
         if (r["source"].startswith("item:") and r["source"].split(":", 2)[1] in armour_slots
                 and r["name"] in LOCAL_NAMES and r["stat"] not in GLOBAL_ON_ITEMS
-                # PoB calcLocal takes only untagged, flag-free mods of these names as local.
-                # A condition is a tag in PoB too: such a row is global, whether or not the condition holds.
+                # Only untagged, flag-free mods of these names are local.
+                # A condition is a tag too: such a row is global, whether or not the condition holds.
                 and not r["tags_required"] and not r["keywords_required"] and not r.get("weapon_class")
                 and not r.get("requires")):
             local.setdefault(r["source"], []).append(r["stat"])
@@ -205,7 +205,7 @@ def defences(index, class_name, level, nodes, items, passives, gear, resistance_
     attrs = class_base.attributes(index, class_name, [r for r in counted if r["name"] in class_base.ATTRIBUTES])
     s = _sums([r for r in counted if r["name"] in DEFENCE_NAMES], skip_more=True)
     mo = _mores([r for r in use if r["name"] in DEFENCE_NAMES])
-    # Base Life and Mana: 12 / 4 per level on the client base, Str and Int bonuses (CalcPerform.lua 706, 717).
+    # Base Life and Mana: 12 / 4 per level on the client base, Str and Int bonuses (catalog.engine_constants).
     # Campaign reward rows are in `s` with the node and item rows.
     # Giant's Blood (engine model choice): the client text says the inherent life of Strength is halved. The client constant
     # life_per_strength is 2, so the engine gives exactly 1 life per Strength; the text does not settle the rounding of an odd

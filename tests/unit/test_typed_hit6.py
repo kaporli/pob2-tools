@@ -9,9 +9,10 @@ from pob2opt.combat.damage_replay import DamageReplay, HitRequest
 from pob2opt.combat.encounter import Actor, Target
 from pob2opt.domain.identity import content_hash
 import pob_oracle
+import pob_stat_table
 from damage_fixtures import BOW, LIMIT
-from hand_stat_text import HAND_TEXT, stat_text
-from hit4_fixtures import GEAR_MODS, conversions, conversions2, damage, gear_snapshot, passive_snapshot, wear
+from hand_stat_text import HAND_TEXT
+from hit4_fixtures import conversions, conversions2, damage, gear_snapshot, passive_snapshot, wear
 
 SPELL = {"physical": [100, 200]}
 # The hand-table stats that occur on item mods of the client (build 27491293): 58 of the 97.
@@ -36,17 +37,16 @@ GEAR_HAND_STATS = (
 )
 
 
-def gear2():
-    snap = gear_snapshot()
-    stats = {s for v in GEAR_MODS.values() for s, _ in v}
-    return {**snap, "schema": gear.SCHEMA2, "stat_text": stat_text(stats)}
+gear2 = gear_snapshot  # a gear_mods/2 snapshot
 
 
 def engine(nodes=(), attack=True, conv=None, gears=None, **kw):
+    """gears=False: no gear snapshot (typed-hit/5)."""
     pas = passive_snapshot(*nodes)
-    gears = gears or gear2()
+    gears = gear2() if gears is None else gears
+    gear_kw = {"gear": (gears, content_hash(gears))} if gears else {}
     return DamageReplay(*damage(attack, **({} if attack else {"spell": SPELL})), passives=(pas, content_hash(pas)),
-                        gear=(gears, content_hash(gears)), conversions=conv or conversions2(), **kw)
+                        conversions=conv or conversions2(), **gear_kw, **kw)
 
 
 def run(eng, **kw):
@@ -66,12 +66,12 @@ def _strip_hit(row):
 
 def test_gear_lexicon_rows_equal_the_hand_rows():
     """Every hand-table stat on an item mod: the lexicon gives the hand rows. The one difference is PoB's `Hit` tag."""
-    assert len(GEAR_HAND_STATS) == 58 and set(GEAR_HAND_STATS) <= set(passives.all_templates())
+    assert len(GEAR_HAND_STATS) == 58 and set(GEAR_HAND_STATS) <= set(pob_stat_table.all_templates())
     differs, hit_only = [], []
     for stat in GEAR_HAND_STATS:
         item = HAND_TEXT[stat]
         got = client_stats.rows(stat, 7, "x", client_stats.derive(stat, item["row"], item["entry"]))
-        mine = passives.make_rows(stat, 7, "x")
+        mine = pob_stat_table.make_rows(stat, 7, "x")
         if sorted(map(repr, map(pob_oracle.comparable, got))) == sorted(map(repr, map(pob_oracle.comparable, mine))):
             continue
         if sorted(map(repr, map(_strip_hit, got))) == sorted(map(repr, map(_strip_hit, mine))) and all(
@@ -86,7 +86,10 @@ def test_gear_snapshot_2_selects_the_rule_and_needs_conversions_2():
     assert run(engine()).rule == "typed-hit/6"
     with pytest.raises(ValueError, match="skill conversions /2"):
         engine(conv=conversions())
-    assert run(engine(gears=gear_snapshot())).rule == "typed-hit/5"
+    assert run(engine(gears=False)).rule == "typed-hit/5"
+    retired = {**gear_snapshot(), "schema": "catalog.gear_mods/1"}
+    with pytest.raises(ValueError, match="retired"):
+        engine(gears=retired)
 
 
 def test_weapon_flags_follow_the_client_class_and_hands():
@@ -94,7 +97,7 @@ def test_weapon_flags_follow_the_client_class_and_hands():
     assert modifiers.weapon_flags("Dagger", False) == {"Dagger", "Weapon1H", "WeaponMelee"}
     assert modifiers.weapon_flags("Warstaff", True) == {"Staff", "Weapon2H", "WeaponMelee"}
     assert modifiers.weapon_flags("Two Hand Mace", True) == {"Mace", "Weapon2H", "WeaponMelee"}
-    with pytest.raises(ValueError, match="no PoB weapon flags"):
+    with pytest.raises(ValueError, match="has no weapon flags"):
         modifiers.weapon_flags("FishingRod", True)
 
 
@@ -132,7 +135,7 @@ def test_the_hit_applies_the_weapon_class_rows_under_6_and_not_under_5():
     assert six.rule == "typed-hit/6" and ranges(six) == {"physical": (F(18), F(36))}
     b = six.hits[0].breakdown
     assert [a[1:] for a in b.applied] == [("Damage", "INC", 20)] and "needs Dagger" in b.unapplied[0][4]
-    five = run(engine(nodes, gears=gear_snapshot()), nodes=(1, 2))
+    five = run(engine(nodes, gears=False), nodes=(1, 2))
     assert five.rule == "typed-hit/5" and ranges(five) == {"physical": (F(15), F(30))}
     assert five.hits[0].breakdown.unapplied[0][4] == "weapon class: needs Bow"
 
@@ -145,13 +148,9 @@ def test_a_spell_gets_no_weapon_class_rows():
 
 def test_gear_rows_come_from_the_lexicon_and_a_mod_is_not_refused_whole():
     item = wear("Weapon 1", "bow1", ("BadHybrid", [3, 1]), ("RingFire", [15]))
-    old_snap = gear_snapshot()
-    old = gear.item_modifiers([item], gear.load(old_snap, content_hash(old_snap)), [BOW], "hit")
-    assert [r["source"] for r in old["refused_mods"]] == ["item:Weapon 1:BadHybrid"]
-    assert old["local"]["Weapon 1"]["accuracy"] == 0
     snap = gear2()
     new = gear.item_modifiers([item], gear.load(snap, content_hash(snap)), [BOW], "hit")
-    assert new["refused_mods"] == [] and new["partial"] == {"item:Weapon 1:BadHybrid": ["some_new_stat"]}
+    assert "refused_mods" not in new and new["partial"] == {"item:Weapon 1:BadHybrid": ["some_new_stat"]}
     assert new["local"]["Weapon 1"]["accuracy"] == 3
     assert [(r["name"], r["value"]) for r in new["rows"]] == [("FireDamage", 15)]
     assert new["refusals"][0]["reason"] == client_stats.NOT_STAT
@@ -162,7 +161,6 @@ def test_gear_snapshot_pins_the_stat_set():
     index = gear.load(snap, content_hash(snap), {"fire_damage_+%"})
     assert index.derived["fire_damage_+%"]["templates"]
     assert index.derived["base_cast_speed_+%"]["reason"] == passives.PINNED
-    assert not hasattr(gear.load(gear_snapshot(), content_hash(gear_snapshot())), "derived")
     bad = {k: v for k, v in snap.items() if k != "stat_text"}
     with pytest.raises(ValueError, match="stale"):
         gear.load(bad, content_hash(bad))

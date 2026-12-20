@@ -1,5 +1,11 @@
 # Skill damage conversion and gain-as (#242)
 
+> Retired audit (#259, PR 2): `python scripts/check_typed_v5.py` (records digest `a12ee642...`) is gone with `catalog.gear_mods/1`. Its first
+> digest line is reproduced by `check_typed_v6.py` (same value). `catalog.skill_conversions/1` is no longer read. The label `typed-hit/5`
+> remains for a run with passives and conversions but no gear snapshot. The conversion map has 68 ids (the 11 `active_skill_<src>_...to_convert_to_<dst>`
+> and 30 `active_skill_<src|all>_...to_gain_as_<dst>` ids were added) and the refusal reasons are reworded (below). The text is otherwise the
+> record of the rule.
+
 Rule `typed-hit/5` is [typed-hit/4](typed-hit-4.md) plus the skill's own conversion and gain-as
 stats. `typed-hit/1` to `/3` are unchanged: their digests are pinned evidence and they still ignore
 conversion (known wrong for converting skills). `typed-hit/4` still refuses every conversion row.
@@ -13,19 +19,19 @@ The digest pins the snapshot, so the rule cannot change without a new reviewed i
 
 ## Snapshot /2
 
-`python -m pob2opt.catalog.skill_conversions --install $game --tools $tools [--schema catalog.skill_conversions/1]`.
+`python -m pob2opt.catalog.skill_conversions --install $game --tools $tools` (the `--schema` option and `/1` are gone, #259 PR 2).
 `/1` stays reproducible. `/2` rows: `{effect_id, level, part, area, stats, mods, refused}`, one per level and part.
 
 * `stats`: every nonzero stat id matching `convert|gain_as|gained_as|add_as|added_as`, or any other id with
   `damage` and `gain` that does not concern life, mana, shield, charges, leech, ward, spirit or rage (`/1` keeps
   only the first three), in the primary or per-level sets. Parts also take the primary set's hits.
-* `mods`: unconditional stats as `{stat, name, value}`, `name` from PoB `Data/SkillStatMap.lua` (2e216b1)
-  (`SkillPhysicalDamageConvertToCold`, `DamageGainAsFire`, `PhysicalDamageGainAsFire`...). Values of one
-  stat add up across the sets (`CalcActiveSkill.lua` 84).
-* `refused`: `{stat, reason}`. Reasons: "conditional in PoB" (flag or condition in the map: with attacks,
+* `mods`: unconditional stats as `{stat, name, value}`, `name` from the engine's row vocabulary (`STAT_MAP`, 68 client ids;
+  `SkillPhysicalDamageConvertToCold`, `DamageGainAsFire`, `PhysicalDamageGainAsFire`...). Values of one
+  stat add up across the sets.
+* `refused`: `{stat, reason}`. Reasons: "conditional stat" (flag or condition in the id: with attacks,
   with spells, vs burning, windstorm), "global conversion mod, not a skill conversion" (`base_physical_...`),
-  "random element conversion", "minion modifier", "no unconditional PoB stat mapping" (skill-specific
-  stats the map lacks, e.g. wyvern or twister gain-as: PoB ignores them).
+  "random element conversion", "minion modifier", "no unconditional engine stat mapping" (skill-specific
+  stats the map lacks, e.g. wyvern or twister gain-as).
 
 A level or part with any `refused` stat is refused: "skill damage conversion refused: <stat> (<reason>)".
 
@@ -106,11 +112,12 @@ or part". `typed-hit/4` is unchanged. The audit compares every row's `area` with
 ## Reviewed snapshot (Steam 27491293)
 
 Conversions `catalog.skill_conversions/2` hash
-`15d773ddae09da0d4245ac9b430d3e4a21d4882236aa35e764badfc95dff2526`: 7643 level and part rows
+`9011172d1174756786dd947b866c458e3778b5008fb43b830fba6c6b431bbbc4` (was `15d773ddae09da0d4245ac9b430d3e4a21d4882236aa35e764badfc95dff2526`
+before #259 PR 2: only the refusal wording changed, see below): 7643 level and part rows
 carry conversion or gain-as stats, 5402 of them convertible under typed-hit/5. Audit records
 digest `a12ee642954391e3d1932de870c99282c693598003c0b365123397f7faecfba1` (run with the allow list
 below): 2079 converting rows recomputed independently from raw client tables. PoB 0.26.0
 (2e216b1) end-to-end: 23 of 39 exact; allowed: 7 Morning Star (client base newer than PoB),
 ice_shot_elemental_nodes (passive `bow_damage_+%` refused), 5 refused gear or passive mods
 (as in typed-hit/4), rain_of_arrows_ring_amulet (manual gem gate); 2 skipped (quality).
-The typed-hit/4 audit pins conversions /1 (`612515dd...`, digest `664076ca...` unchanged).
+The typed-hit/4 audit (conversions /1 `612515dd...`, digest `664076ca...`) is retired.

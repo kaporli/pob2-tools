@@ -68,7 +68,7 @@ accuracy is unused for them.
 ## Audit
 
 `scripts/check_class_base.py --install $game --tools $tools --class-base-hash H --class-stats class_stats.json
-[--pob-hits pob_hits.json --cost-hash ... ]` (needs the install; flags as `check_typed_v5.py` plus
+[--pob-hits pob_hits.json --cost-hash ... ]` (needs the install; flags as `check_typed_v6.py` plus
 `--class-base-hash`). Fails on any mismatch:
 
 1. Every client class has `BaseMaxLife = 16` and `BaseMaxMana = 30` (PoB constant terms) and the IntegerId of
@@ -80,7 +80,7 @@ accuracy is unused for them.
    engine's hit chance with `character` equals `AccuracyHitChance`.
 
 Reproduce (class base digest `264c6d97d63a2e66c4d3b7531801dacebead3dd0335b185ac1063d8601a438d2`; the other
-hashes as for `check_typed_v5.py`):
+hashes as for `check_typed_v6.py`):
 
 ```
 python scripts/check_class_base.py --install $game --tools $tools --class-stats class_stats.json   --pob-hits pob_hits.json --class-base-hash 264c6d97d63a2e66c4d3b7531801dacebead3dd0335b185ac1063d8601a438d2   --cost-hash ... --timing-hash ... --profile-hash ... --damage-hash ... --passives-hash ... --gear-hash ...   --conversions-hash ...   --allow mace_strike_flat_phys_and_pct,mace_strike_aspd_crit_acc,rolling_slam_ring_added_phys,armour_breaker_amulet_crit,boneshatter_bare,boneshatter_heavy_swing,armour_breaker_enemy_res_armour,rain_of_arrows_ring_amulet

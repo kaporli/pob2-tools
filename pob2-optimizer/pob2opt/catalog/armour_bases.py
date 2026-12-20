@@ -1,8 +1,7 @@
 """Base defences of armour items from the client (#256).
 
 Client `ArmourTypes` gives each armour, shield and focus base its Armour, Evasion, EnergyShield and Ward.
-PoB exports the same four numbers per base (Export/Scripts/bases.lua 328-350) and reads them in
-Item.lua calcLocal 2749-2785 as `base.armour`. Item class comes from `BaseItemTypes.ItemClass`.
+Item class comes from `BaseItemTypes.ItemClass`.
 """
 from __future__ import annotations
 
@@ -15,7 +14,7 @@ __all__ = ["capture", "find", "load", "project_armour_bases", "SLOT_CLASSES"]
 SCHEMA = "catalog.armour_bases/1"
 DEFENCES = ("armour", "evasion", "energy_shield", "ward")
 _COLUMNS = ("Armour", "Evasion", "EnergyShield", "Ward")
-# Item classes (client ItemClasses.Id) a slot can hold, as the PoB base `type` it is checked against.
+# Item classes (client ItemClasses.Id) a slot can hold, as the base type it is checked against.
 SLOT_CLASSES = {"Helmet": ("Helmet",), "Body Armour": ("Body Armour",), "Gloves": ("Gloves",),
                 "Boots": ("Boots",), "Weapon 2": ("Shield", "TowerShield", "Targe", "CrestShield", "Buckler", "Focus")}  # client shield subclasses
 

@@ -4,12 +4,12 @@ A level (part 1) or additional part is listed when its stat set, primary or per-
 nonzero stat whose id contains `convert` or `gain_as`/`gained_as`. Later parts also take the
 primary set's hits (base values are concatenated first).
 
-`catalog.skill_conversions/1` lists the stat ids only; typed-hit/4 refuses those rows.
-`/2` also matches `add_as`/`added_as` and other damage gain wording, and per row records `mods` (the unconditional stats
-mapped to mod names, values summed over the sets) and `refused` (the others, with a reason). typed-hit/5 models rows
-without `refused`.
+`catalog.skill_conversions/1` (stat ids only, read by the retired typed-hit/4) is no longer read: `load` refuses it.
+`/2` matches `convert`, `add_as`/`added_as` and other damage gain wording, and per row records `mods` (the unconditional
+stats mapped to mod names, values summed over the sets) and `refused` (the others, with a reason). typed-hit/5 and later
+model rows without `refused`.
 `/2` lists every level and part, with `area`: whether the stat set deals area damage, the Area source for
-typed-hit/5. The hit's Area flag comes from the client stat `is_area_damage`: an implicit stat of the set, or a constant,
+typed-hit/5 and later. The hit's Area flag comes from the client stat `is_area_damage`: an implicit stat of the set, or a constant,
 per-level or additional stat with a nonzero value. The set's own stats only: a part does not inherit the primary set's
 flag. The skill type Area does not set it.
 """
@@ -25,32 +25,43 @@ from .weapons import _field, _idx, _int, _row, _str, _table
 
 __all__ = ["areas", "capture", "details", "load", "project_conversions", "refusal"]
 
-SCHEMA = "catalog.skill_conversions/1"
+RETIRED = "catalog.skill_conversions/1"
 SCHEMA2 = "catalog.skill_conversions/2"
-_PATTERNS = {SCHEMA: re.compile(r"convert|gain_as|gained_as"),
-             # /2 also catches other gain wording ("twister_gain_%_elemental_damage_of_..."): a damage stat
-             # with gain or gained, unless it concerns a resource.
-             SCHEMA2: re.compile(r"convert|gain_as|gained_as|add_as|added_as|"
-                                 r"^(?!.*(?:life|mana|energy_shield|charge|leech|ward|spirit|rage))(?=.*damage)(?=.*gain)")}
+# Also catches other gain wording ("twister_gain_%_elemental_damage_of_..."): a damage stat with gain or gained, unless
+# it concerns a resource.
+_PATTERN = re.compile(r"convert|gain_as|gained_as|add_as|added_as|"
+                      r"^(?!.*(?:life|mana|energy_shield|charge|leech|ward|spirit|rage))(?=.*damage)(?=.*gain)")
 AREA_STAT = "is_area_damage"
 _ORDER = ("physical", "lightning", "cold", "fire", "chaos")
 
 
 def _stat_map():
-    """stat id -> mod name for the unconditional BASE conversion and gain-as stats of skills.
+    """stat id -> mod name for the unconditional BASE conversion and gain-as stats of skills (68 ids).
 
-    Every id exists in the client Stats table (27 ids). The names are the engine's row vocabulary.
+    Every id exists in the client Stats table. The names are the engine's row vocabulary:
+    * `active_skill_base_<src>_damage_%_to_convert_to_<dst>` (11) and `active_skill_<src>_damage_%_to_convert_to_<dst>`
+      (11, the same pairs): `Skill<Src>DamageConvertTo<Dst>`. Fire to cold and fire to lightning have no id.
+    * `active_skill_base_all_damage_%_to_gain_as_<t>` and `non_skill_base_all_damage_%_to_gain_as_<t>` (5 each), and
+      `active_skill_all_damage_%_to_gain_as_<t>` (5): `DamageGainAs<T>`.
+    * `active_skill_<src>_damage_%_to_gain_as_<dst>` (25, every pair, also a type to itself): `<Src>DamageGainAs<Dst>`.
+    * `active_skill_base_physical_damage_%_to_gain_as_<fire|cold>` (2) and `non_skill_base_<src>_damage_%_to_gain_as_chaos`
+      (4): the same names for those pairs.
+    No skill stat set of this build lists the ids without `base`; they are the client's twins of the base ids.
     """
     out, cap = {}, str.capitalize
-    # Skill<From>DamageConvertTo<To> under active_skill_base_<from>_ ids. Fire to cold and fire to lightning have no id.
     table = {"physical": ("lightning", "cold", "fire", "chaos"), "lightning": ("chaos", "fire", "cold"),
              "cold": ("fire", "lightning", "chaos"), "fire": ("chaos",)}
     for src, dsts in table.items():
         for dst in dsts:
-            out[f"active_skill_base_{src}_damage_%_to_convert_to_{dst}"] = f"Skill{cap(src)}DamageConvertTo{cap(dst)}"
+            name = f"Skill{cap(src)}DamageConvertTo{cap(dst)}"
+            out[f"active_skill_base_{src}_damage_%_to_convert_to_{dst}"] = name
+            out[f"active_skill_{src}_damage_%_to_convert_to_{dst}"] = name
     for t in _ORDER:  # DamageGainAs<To>: every source type
-        out[f"active_skill_base_all_damage_%_to_gain_as_{t}"] = f"DamageGainAs{cap(t)}"
-        out[f"non_skill_base_all_damage_%_to_gain_as_{t}"] = f"DamageGainAs{cap(t)}"
+        for prefix in ("active_skill_base_all", "non_skill_base_all", "active_skill_all"):
+            out[f"{prefix}_damage_%_to_gain_as_{t}"] = f"DamageGainAs{cap(t)}"
+    for src in _ORDER:
+        for dst in _ORDER:
+            out[f"active_skill_{src}_damage_%_to_gain_as_{dst}"] = f"{cap(src)}DamageGainAs{cap(dst)}"
     for t in ("cold", "fire"):
         out[f"active_skill_base_physical_damage_%_to_gain_as_{t}"] = f"PhysicalDamageGainAs{cap(t)}"
     out["non_skill_base_physical_damage_%_to_gain_as_chaos"] = "PhysicalDamageGainAsChaos"
@@ -73,8 +84,8 @@ def refusal(stat):
     if stat.startswith("minion_"):
         return "minion modifier"
     if re.search(r"_with_attacks|_with_spells|_vs_|windstorm_|_if_empowered", stat):
-        return "conditional in PoB"
-    return "no unconditional PoB stat mapping"
+        return "conditional stat"
+    return "no unconditional engine stat mapping"
 
 
 def _stat_ids(tables):
@@ -117,63 +128,58 @@ def _area(tables, ids, set_row, level_row):
     return bool(_hits(tables, ids, set_row, level_row, re.compile("^" + AREA_STAT + "$")))
 
 
-def _out_row(effect_id, level, part, found, schema, area=False):
-    row = {"effect_id": effect_id, "level": level, "part": part, "stats": sorted({s for s, _ in found})}
-    if schema == SCHEMA2:
-        row["area"] = area
-        totals = {}
-        for stat, value in found:  # stat values add up
-            totals[stat] = totals.get(stat, 0) + value
-        row["mods"] = [{"stat": s, "name": STAT_MAP[s], "value": totals[s]} for s in row["stats"] if not refusal(s)]
-        row["refused"] = [{"stat": s, "reason": refusal(s)} for s in row["stats"] if refusal(s)]
+def _out_row(effect_id, level, part, found, area):
+    row = {"effect_id": effect_id, "level": level, "part": part, "stats": sorted({s for s, _ in found}), "area": area}
+    totals = {}
+    for stat, value in found:  # stat values add up
+        totals[stat] = totals.get(stat, 0) + value
+    row["mods"] = [{"stat": s, "name": STAT_MAP[s], "value": totals[s]} for s in row["stats"] if not refusal(s)]
+    row["refused"] = [{"stat": s, "reason": refusal(s)} for s in row["stats"] if refusal(s)]
     return row
 
 
-def project_conversions(tables, levels, parts, schema=SCHEMA):
-    """Rows {effect_id, level, part, stats[, mods, refused]} for every level and part with a conversion or gain-as stat."""
-    pattern = _PATTERNS[schema]
+def project_conversions(tables, levels, parts):
+    """Rows {effect_id, level, part, stats, mods, refused, area} for every level and part."""
     ids = _stat_ids(tables)
     primary, out = {}, []
     for lv in levels:
-        found = _hits(tables, ids, lv["set_row"], lv["stat_level_row"], pattern)
+        found = _hits(tables, ids, lv["set_row"], lv["stat_level_row"], _PATTERN)
         primary[lv["effect_id"], lv["level"]] = found
-        if found or schema == SCHEMA2:
-            out.append(_out_row(lv["effect_id"], lv["level"], 1, found, schema,
-                                _area(tables, ids, lv["set_row"], lv["stat_level_row"])))
+        out.append(_out_row(lv["effect_id"], lv["level"], 1, found,
+                            _area(tables, ids, lv["set_row"], lv["stat_level_row"])))
     for p in parts:
-        found = _hits(tables, ids, p["set_row"], p["stat_level_row"], pattern) + primary[p["effect_id"], p["level"]]
-        if found or schema == SCHEMA2:
-            out.append(_out_row(p["effect_id"], p["level"], p["part"], found, schema,
-                                _area(tables, ids, p["set_row"], p["stat_level_row"])))
+        found = _hits(tables, ids, p["set_row"], p["stat_level_row"], _PATTERN) + primary[p["effect_id"], p["level"]]
+        out.append(_out_row(p["effect_id"], p["level"], p["part"], found,
+                            _area(tables, ids, p["set_row"], p["stat_level_row"])))
     return out
 
 
-def capture(install, tools, schema=SCHEMA2):
+def capture(install, tools):
     inputs = read_tables(install, tools, typed3=True)
     data = build(inputs, "catalog.typed_damage/3")
     data["parts"] = project_parts(inputs[-1]["tables"], data["levels"])
-    return {"schema": schema, "sources": data["sources"],
-            "rows": project_conversions(inputs[-1]["tables"], data["levels"], data["parts"], schema)}
+    return {"schema": SCHEMA2, "sources": data["sources"],
+            "rows": project_conversions(inputs[-1]["tables"], data["levels"], data["parts"])}
 
 
 def load(snapshot, digest):
-    """Validate a /1 or /2 snapshot and return {(effect_id, level, part): stats} of the rows with conversion stats."""
-    if (not isinstance(snapshot, dict) or snapshot.get("schema") not in _PATTERNS
+    """Validate a /2 snapshot and return {(effect_id, level, part): stats} of the rows with conversion stats."""
+    if isinstance(snapshot, dict) and snapshot.get("schema") == RETIRED:
+        raise ValueError(f"{RETIRED} is retired: capture {SCHEMA2}")
+    if (not isinstance(snapshot, dict) or snapshot.get("schema") != SCHEMA2
             or not isinstance(snapshot.get("rows"), list) or content_hash(snapshot) != digest):
         raise ValueError("invalid or stale skill conversions snapshot")
     out, seen = {}, set()
-    v2 = snapshot["schema"] == SCHEMA2
     for row in snapshot["rows"]:
         if (not isinstance(row, dict) or not isinstance(row.get("effect_id"), str)
                 or type(row.get("level")) is not int or type(row.get("part")) is not int
-                or not isinstance(row.get("stats"), list) or not (row["stats"] or v2)):
+                or not isinstance(row.get("stats"), list)):
             raise ValueError("malformed skill conversions row")
         key = row["effect_id"], row["level"], row["part"]
         if key in seen:
             raise ValueError("duplicate skill conversions row")
         seen.add(key)
-        if v2:
-            _check2(row)
+        _check2(row)
         if row["stats"]:
             out[key] = tuple(row["stats"])
     return out
@@ -196,18 +202,14 @@ def _check2(row):
 
 
 def details(snapshot):
-    """{(effect_id, level, part): ([(mod name, value)], [(stat, reason)])} of a validated /2 snapshot, else {}."""
-    if snapshot["schema"] != SCHEMA2:
-        return {}
+    """{(effect_id, level, part): ([(mod name, value)], [(stat, reason)])} of a validated /2 snapshot."""
     return {(r["effect_id"], r["level"], r["part"]): ([(m["name"], m["value"]) for m in r["mods"]],
                                                        [(x["stat"], x["reason"]) for x in r["refused"]])
             for r in snapshot["rows"] if r["stats"]}
 
 
 def areas(snapshot):
-    """{(effect_id, level, part): area flag} of a validated /2 snapshot, else {}."""
-    if snapshot["schema"] != SCHEMA2:
-        return {}
+    """{(effect_id, level, part): area flag} of a validated /2 snapshot."""
     return {(r["effect_id"], r["level"], r["part"]): r["area"] for r in snapshot["rows"]}
 
 
@@ -219,14 +221,12 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--install", type=Path, required=True)
     parser.add_argument("--tools", type=Path, required=True)
-    parser.add_argument("--schema", choices=(SCHEMA, SCHEMA2), default=SCHEMA2)
     args = parser.parse_args()
-    snap = capture(args.install.resolve(), args.tools.resolve(), args.schema)
+    snap = capture(args.install.resolve(), args.tools.resolve())
     stats = Counter(s for r in snap["rows"] for s in r["stats"])
     print(snap["sources"]["steam_build"], content_hash(snap), sum(1 for r in snap["rows"] if r["stats"]),
           "conversion level/parts")
-    if args.schema == SCHEMA2:
-        print(sum(1 for r in snap["rows"] if r["stats"] and not r["refused"]), "modeled by typed-hit/5")
-        print(sum(r["area"] for r in snap["rows"]), "area level/parts of", len(snap["rows"]))
+    print(sum(1 for r in snap["rows"] if r["stats"] and not r["refused"]), "modeled by typed-hit/5")
+    print(sum(r["area"] for r in snap["rows"]), "area level/parts of", len(snap["rows"]))
     for stat, n in sorted(stats.items()):
         print(f"  {n:6d}  {stat}" + ("" if refusal(stat) is None else f"  refused: {refusal(stat)}"))

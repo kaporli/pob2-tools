@@ -5,11 +5,12 @@ from pathlib import Path
 import pytest
 
 from pob2opt.catalog import passives
-from pob2opt.catalog.passives import SCHEMA, classify, load, node_modifiers, project_passives
+from pob2opt.catalog.passives import SCHEMA, load, node_modifiers, project_passives
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
 import check_passives  # noqa: E402
 import pob_oracle  # noqa: E402
+import pob_stat_table  # noqa: E402
 from pob_oracle import pob_mod_row  # noqa: E402
 import hand_stat_text  # noqa: E402
 from pob2opt.domain.identity import content_hash  # noqa: E402
@@ -73,7 +74,7 @@ def test_inc_stats(stat, name, types, tags):
 def test_defence_stats(stat, name, kind):
     assert _rows(stat) == [{"source": "passive:1", "stat": stat, "name": name, "kind": kind, "value": 10,
                             "damage_types": None, "tags_required": (), "keywords_required": (), "requires": ()}]
-    assert classify(stat) == "" and classify(stat, "hit") != ""  # the gear table
+    assert pob_stat_table.classify(stat) == "" and pob_stat_table.classify(stat, "hit") != ""  # the gear table
 
 
 def test_multi_row_defence_stats():
@@ -86,7 +87,7 @@ def test_conditional_and_unverified_defence_stats_stay_refused_in_the_gear_table
     for stat in ("life_regeneration_rate_per_minute_%", "additional_block_%", "armour_if_you_have_blocked_recently",
                  "base_deflection_rating_%_of_evasion_rating", "base_additional_physical_damage_reduction_%",
                  "fire_and_cold_damage_resistance_%", "additional_maximum_all_resistances_%", "resist_all_%"):
-        assert classify(stat) != ""
+        assert pob_stat_table.classify(stat) != ""
 
 
 def test_weapon_class_rows_carry_the_requirement():
@@ -97,16 +98,16 @@ def test_weapon_class_rows_carry_the_requirement():
     assert (row["name"], row["tags_required"], row["weapon_class"]) == ("Speed", ("Attack",), ("Bow",))
     assert _rows("damage_+%_with_one_handed_melee_weapons")[0]["weapon_class"] == ("Weapon1H", "WeaponMelee")
     assert "weapon_class" not in _rows("damage_+%")[0]
-    assert classify("bow_damage_+%") == "" and classify("bow_damage_+%", "hit") == "weapon specific"  # the gear table
+    assert pob_stat_table.classify("bow_damage_+%") == "" and pob_stat_table.classify("bow_damage_+%", "hit") == "weapon specific"  # the gear table
 
 
 def test_tables_do_not_overlap():
     from pob2opt.catalog import passives
-    hit, defence, weapon = set(passives._STATS), set(passives._DEFENCE_STATS), set(passives._WEAPON_STATS)
+    hit, defence, weapon = set(pob_stat_table._STATS), set(pob_stat_table._DEFENCE_STATS), set(pob_stat_table._WEAPON_STATS)
     assert not (hit & defence or hit & weapon or defence & weapon)
-    assert all(t[0] in passives.DEFENCE_NAMES for ts in passives._DEFENCE_STATS.values() for t in ts)
+    assert all(t[0] in passives.DEFENCE_NAMES for ts in pob_stat_table._DEFENCE_STATS.values() for t in ts)
     assert all(len(t) == 6 and set(t[5]) <= set(passives.WEAPON_FLAGS)
-               for ts in passives._WEAPON_STATS.values() for t in ts)
+               for ts in pob_stat_table._WEAPON_STATS.values() for t in ts)
 
 
 def test_keyword_stat_is_not_a_hit_tag():
@@ -312,12 +313,12 @@ def test_lexicon_rows_equal_the_hand_rows():
     """Every hand-table stat: the client lexicon gives the hand rows. The one difference allowed is PoB's `Hit` tag
     (on weapon-class and attack speed rows): the game text does not carry it."""
     from pob2opt.catalog import client_stats
-    assert len(passives.all_templates()) == 97
+    assert len(pob_stat_table.all_templates()) == 97
     differs, hit_only = [], 0
-    for stat in sorted(passives.all_templates()):
+    for stat in sorted(pob_stat_table.all_templates()):
         item = hand_stat_text.HAND_TEXT[stat]
         got = client_stats.rows(stat, 7, "x", client_stats.derive(stat, item["row"], item["entry"]))
-        mine = passives.make_rows(stat, 7, "x")
+        mine = pob_stat_table.make_rows(stat, 7, "x")
         if sorted(map(repr, map(pob_oracle.comparable, got))) == sorted(map(repr, map(pob_oracle.comparable, mine))):
             continue
         if sorted(map(repr, map(_strip_hit, got))) == sorted(map(repr, map(_strip_hit, mine))) and all(
@@ -331,4 +332,4 @@ def test_lexicon_rows_equal_the_hand_rows():
 
 def test_hit_table_is_the_typed_v4_stat_list():
     import check_typed_v4 as v4
-    assert set(passives._STATS) == set(v4.DAMAGE) | set(v4.OTHER) | set(v4.ATTRIBUTES)
+    assert set(pob_stat_table._STATS) == set(v4.DAMAGE) | set(v4.OTHER) | set(v4.ATTRIBUTES)

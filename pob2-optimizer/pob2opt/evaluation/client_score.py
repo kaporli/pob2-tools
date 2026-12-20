@@ -346,8 +346,8 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v2", cove
     costs = inputs[0]
     if passives not in ("v2", "v3"):
         raise ValueError(f"unknown passives snapshot {passives!r}")
-    pas, gears = passives_catalog.capture(install, tools, overrides=passives == "v3"), gear.capture(install, tools, gear.SCHEMA2)
-    conv = skill_conversions.capture(install, tools, skill_conversions.SCHEMA2)
+    pas, gears = passives_catalog.capture(install, tools, overrides=passives == "v3"), gear.capture(install, tools)
+    conv = skill_conversions.capture(install, tools)
     classes = class_base.capture(install, tools)
     jewel_snap = jewels.capture(install, tools) if "jewels" in hashes else None
     keystone_snap = keystones.capture(install, tools) if "keystones" in hashes else None

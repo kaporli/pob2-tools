@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from pob2opt.catalog import passives
+import pob_stat_table
 from pob2opt.combat import modifiers
 
 sys.path[:0] = [str(Path(__file__).resolve().parents[2] / "scripts"), str(Path(__file__).resolve().parent)]
@@ -16,9 +16,9 @@ _TWIN = {"Damage": "damage_+%", "Speed": "attack_speed_+%", "CritMultiplier": "b
 
 
 def test_weapon_stat_table_equals_the_hand_weapon_templates():
-    assert set(audit.WEAPON_STATS) == set(passives._WEAPON_STATS)
+    assert set(audit.WEAPON_STATS) == set(pob_stat_table._WEAPON_STATS)
     for stat, (twin, needs) in audit.WEAPON_STATS.items():
-        (name, kind, _types, _tags, _keywords, weapons), = passives._WEAPON_STATS[stat]
+        (name, kind, _types, _tags, _keywords, weapons), = pob_stat_table._WEAPON_STATS[stat]
         assert (twin, needs) == (_TWIN[name], set(weapons)), stat
         assert twin in v4.PINNED
 

@@ -1,4 +1,8 @@
-"""Audit typed-hit/5: skill damage conversion and gain-as on top of typed-hit/4.
+"""Library of the typed-hit/6 audit: skill damage conversion and gain-as (typed-hit/5), on top of the typed-hit/4 scenarios.
+
+The typed-hit/5 audit itself (`python scripts/check_typed_v5.py`, pinned digest `a12ee642...`) is retired with
+`catalog.gear_mods/1`: it needed the hand stat table and a /1 conversions view. `check_typed_v6.py` imports `regression`,
+`audit_conversions` and the helpers below. What follows is the description of the checks.
 
 Needs a catalog.skill_conversions/2 snapshot (`python -m pob2opt.catalog.skill_conversions --install $game
 --tools $tools`). Everything else is as in check_typed_v4.py, which this script reuses.
@@ -17,24 +21,18 @@ Needs a catalog.skill_conversions/2 snapshot (`python -m pob2opt.catalog.skill_c
    (ice_shot_elemental_nodes, lightning_arrow_phys_lightning, lightning_arrow_conc_area) must match within
    the v4 tolerances (each damage end within 1/2).
 """
-import argparse
-import json
 import re
 from collections import Counter
 from fractions import Fraction
-from pathlib import Path
 
 import check_typed_v4 as v4
-from pob2opt.chayula.client import read_tables
-from pob2opt.catalog import action_profiles, client_constants, gear, passives, skill_conversions, skill_costs, skill_timing, typed_v3
-from pob2opt.combat.damage_replay import DamageReplay
-from pob2opt.domain.identity import content_hash
+from pob2opt.catalog import skill_conversions
 
 TYPES = ("physical", "lightning", "cold", "fire", "chaos")
 _T = "(physical|lightning|cold|fire|chaos)"
-CONVERT = re.compile(rf"^(?:active_skill_base|skill)_{_T}_damage_%_to_convert_to_{_T}$")
-GAIN_ALL = re.compile(rf"^(?:active_skill_base|non_skill_base)_all_damage_%_to_gain_as_{_T}$")
-GAIN_ONE = re.compile(rf"^(?:active_skill_base_|non_skill_base_)?{_T}_damage_%_to_(?:gain|add)_as_{_T}$")
+CONVERT = re.compile(rf"^(?:active_skill_base|active_skill)_{_T}_damage_%_to_convert_to_{_T}$")
+GAIN_ALL = re.compile(rf"^(?:active_skill_base|active_skill|non_skill_base)_all_damage_%_to_gain_as_{_T}$")
+GAIN_ONE = re.compile(rf"^(?:active_skill_base_|active_skill_|non_skill_base_)?{_T}_damage_%_to_(?:gain|add)_as_{_T}$")
 
 
 def grammar(stat):
@@ -215,68 +213,3 @@ def regression(engine3, engine5, world, levels, skip):
             raise ValueError(f"typed-hit/5 differs from typed-hit/3 at {eid} level {level} part {part}")
         stats["regression_modeled" if old.result else "regression_refused"] += 1
     return stats
-
-
-def check(args):
-    constants = client_constants.capture_pinned(args.install, args.tools, args.constants_hash)
-    inputs = []
-    for module, digest in ((skill_costs, args.cost_hash), (skill_timing, args.timing_hash),
-                           (action_profiles, args.profile_hash), (typed_v3, args.damage_hash)):
-        inputs.extend((module.capture(args.install, args.tools), digest))
-    pas, gears = passives.capture(args.install, args.tools), gear.capture(args.install, args.tools)
-    costs, _, _, _, profiles, _, data, _ = inputs
-    snap = skill_conversions.capture(args.install, args.tools, skill_conversions.SCHEMA2)
-    snap_digest = args.conversions_hash
-    mine = (snap, snap_digest)
-    # typed-hit/4 sees the same rows as a /1 snapshot: it must keep refusing them.
-    view = {"schema": skill_conversions.SCHEMA, "sources": snap["sources"],
-            "rows": [{k: r[k] for k in ("effect_id", "level", "part", "stats")} for r in snap["rows"] if r["stats"]]}
-    # The scenario audits read the pinned stat list (check_typed_v4.PINNED); the PoB scenarios read the full lexicon.
-    pinned = dict(passives=(pas, args.passives_hash, v4.PINNED), gear=(gears, args.gear_hash))
-    full = dict(passives=(pas, args.passives_hash), gear=(gears, args.gear_hash))
-    engine3 = DamageReplay(*inputs, constants=constants)
-    engine4 = DamageReplay(*inputs, **pinned, constants=constants, conversions=(view, content_hash(view)))
-    engine5 = DamageReplay(*inputs, **pinned, constants=constants, conversions=mine)
-    engine5_full = DamageReplay(*inputs, **full, constants=constants, conversions=mine)
-    world = make_world(costs, profiles, data, pas, gears)
-    skip = {(r["effect_id"], r["level"], r["part"]) for r in snap["rows"] if r["stats"]}
-    levels = []
-    for row in costs["levels"]:
-        lv = world["levels"].get((row["effect_id"], row["level"]))
-        if lv is None:
-            continue
-        options = v4.weapon_options(world, row["effect_id"])
-        levels += [(row["effect_id"], row["level"], p, options[0] if options else None)
-                   for p in range(1, 2 + lv["additional_sets"])]
-    stats = regression(engine3, engine5, world, levels, skip)
-    # typed-hit/4 on the converting rows must still refuse them (counted as conversion_refused); its scenarios run too.
-    v4_stats, records = v4.audit(engine3, engine4, world, [x for x in levels if x[:3] in skip])
-    stats += v4_stats
-    conv_stats, conv_records = audit_conversions(engine5, world, snap,
-                                                 read_tables(args.install, args.tools, typed3=True)[-1]["tables"])
-    print(data["sources"]["steam_build"], len(conv_records), dict(stats), dict(conv_stats),
-          content_hash(records + conv_records))
-    if args.pob_hits:
-        allow = {n for chunk in args.allow or [] for n in chunk.split(",") if n}
-        results, failed = v4.compare_pob(world, engine5_full, json.loads(args.pob_hits.read_text(encoding="utf-8")),
-                                         v4.parse_maps(args), allow)
-        v4.report(results)
-        if args.targets:
-            v4.report_coverage(world, engine5_full, json.loads(args.pob_hits.read_text(encoding="utf-8")),
-                               v4.parse_maps(args), args.targets)
-        if failed:
-            raise SystemExit(f"PoB scenario comparison failed: {failed}")
-
-
-if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
-    for key in ("install", "tools"):
-        parser.add_argument("--" + key, type=Path, required=True)
-    parser.add_argument("--pob-hits", type=Path)
-    parser.add_argument("--targets", type=Path, help="targets.json of the lexicon set: report coverage per target stat")
-    parser.add_argument("--allow", action="append", help="comma list of scenario names classed as PoB drift")
-    for kind in ("weapon", "support", "skill"):
-        parser.add_argument(f"--{kind}-map", action="append", metavar="POB_NAME=CLIENT_ID")
-    for key in ("cost", "timing", "profile", "damage", "passives", "gear", "conversions", "constants"):
-        parser.add_argument("--" + key + "-hash", required=True)
-    check(parser.parse_args())
