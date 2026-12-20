@@ -44,9 +44,11 @@ class BuffSkill:
     """A buff or persistent skill the build keeps up.
 
     effect, level: the client granted effect id and gem level. supports: ((support effect id, level), ...) socketed in it.
-    stacks: held stacks of a stacking buff (Flames of Chayula); None is the client maximum. uptime: a declared share of time on
-    (0..1), None for always on. rate: uses per second of a timed buff (banner), or Flame pickups per second for a stacking buff;
-    then the uptime or the count comes from `combat.uptime`. At most one of stacks, uptime, rate."""
+    stacks: held stacks of a stacking buff (Flames of Chayula), declared; at most the client maximum. collect: the share (0..1) of the
+    client's supply of purple Flames the player collects; the stacks are then a count from `combat.uptime`; more than 1 is refused
+    (the client's spawn interval is the ceiling). With neither, all of the supply is collected. uptime: a declared share of time on
+    (0..1), None for always on. rate: uses per second of a timed buff (banner); the uptime then comes from `combat.uptime`. At most one
+    of stacks, collect, uptime, rate."""
 
     effect: str
     level: int
@@ -54,6 +56,7 @@ class BuffSkill:
     stacks: int | None = None
     uptime: float | None = None
     rate: float | None = None
+    collect: float | None = None
     expiry: str = "independent"
 
     def __post_init__(self):
@@ -62,10 +65,13 @@ class BuffSkill:
         if not isinstance(self.supports, tuple) or not all(isinstance(s, tuple) and len(s) == 2 and isinstance(s[0], str)
                                                            and type(s[1]) is int and s[1] >= 1 for s in self.supports):
             raise ValueError("supports: ((effect id, level), ...)")
-        if sum(x is not None for x in (self.stacks, self.uptime, self.rate)) > 1:
-            raise ValueError("declare at most one of stacks, uptime and rate")
+        if sum(x is not None for x in (self.stacks, self.uptime, self.rate, self.collect)) > 1:
+            raise ValueError("declare at most one of stacks, collect, uptime and rate")
         if self.stacks is not None and (type(self.stacks) is not int or self.stacks < 0):
             raise ValueError("stacks must be a nonnegative int")
+        if self.collect is not None and (isinstance(self.collect, bool) or not isinstance(self.collect, (int, float))
+                                          or not 0 <= self.collect <= 1):
+            raise ValueError("collect is a share of the client's flame supply, 0..1: more is above the client ceiling")
         for name in ("uptime", "rate"):
             v = getattr(self, name)
             if v is not None and (isinstance(v, bool) or not isinstance(v, (int, float)) or v < 0):
@@ -190,15 +196,55 @@ def parameters(raw, stats_by_source, names):
     return total
 
 
-def resolve(snap, buffs, raw=(), rarity="Normal"):
+def flame_supply(snap, b, own, everyone, raw):
+    """The Flames of Chayula supply of one skill from the client, or None when the skill has none.
+
+    Per second: 1000 / the spawn interval of the level, times (1 + the additional remnant chance), times the purple share. The share is 1
+    when a stat makes every flame purple, 0 when one makes them all blue or red; otherwise the client names three colours and gives no
+    split (searched: the skill and support stat sets, all stat descriptions, KeywordPopups, ClientStrings, Character.ot), so the engine
+    takes an equal third (model choice). A pickup that duplicates its result adds one more stack with that chance. 'Effect and Duration
+    on You is Doubled' doubles both. mean_stacks_ceiling: stacks held on average when every purple flame is collected (supply x
+    duration x (1 + duplicate chance))."""
+    f = snap.get("flames")
+    lex = skill_buffs.lexicon()["flames"]
+    if not f or f["stat"] not in own:
+        return None
+    spawn = own.get(lex["spawn_rate"])
+    if not spawn:
+        raise ValueError(f"{b.effect}: the client states no flame spawn interval at level {b.level}")
+    additional = parameters(raw, everyone, lex["additional"])
+    duplicate = min(max(parameters(raw, everyone, lex["duplicate"]), 0), 100)
+    only = {c: parameters(raw, everyone, [stat]) for c, stat in lex["only"].items()}
+    if only["Purple"] > 0:
+        share, basis = Fraction(1), "every flame is purple (client stat)"
+    elif only["Blue"] > 0 or only["Red"] > 0:
+        share, basis = Fraction(0), "every flame is blue or red (client stat)"
+    else:
+        share, basis = Fraction(1, len(f["colours"])), "equal split of the client's three colours (model choice: the client gives no split)"
+    doubled = parameters(raw, everyone, [lex["doubled"]]) > 0
+    supply = Fraction(1000, spawn) * (100 + additional) / 100
+    duration = f["duration_s"] * (2 if doubled else 1)
+    rate = supply * share
+    return {"supply_per_s": float(supply), "purple_share": float(share), "purple_share_basis": basis, "purple_per_s": float(rate),
+            "spawn_interval_ms": spawn, "additional_remnant_chance": additional, "duplicate_chance": duplicate, "doubled": doubled,
+            "duration_s": duration, "mean_stacks_ceiling": float(rate * duration * (100 + duplicate) / 100), "rate": rate,
+            "duplicate": Fraction(duplicate, 100)}
+
+
+def resolve(snap, buffs, raw=(), rarity="Normal", enemy_level=None, curses=()):
     """The `Applied` of buff skills `buffs` against snapshot `snap`.
 
-    raw: [(source, stat id, value)] the build has (`mana_model.raw_stats`): they size remnant and curse effect. rarity: the enemy's
-    rarity ("Normal", "Magic", "Rare", "Unique"), which the client says lessens curses."""
+    raw: [(source, stat id, value)] the build has (`mana_model.raw_stats`): they size remnant and curse effect and the curse limit.
+    rarity: the enemy's rarity ("Normal", "Magic", "Rare", "Unique"), which the client says lessens curses. enemy_level: the enemy's
+    level, against a curse's level cap. curses: the effect ids of the curses to apply when the build has more than the limit allows
+    (else the strongest by resistance taken off)."""
     lex = skill_buffs.lexicon()
     if rarity not in RARITIES:
         raise ValueError(f"rarity must be one of {RARITIES}")
+    if enemy_level is not None and (type(enemy_level) is not int or enemy_level < 1):
+        raise ValueError("enemy_level must be a positive int")
     rows, enemy, gain, report = [], {}, [], []
+    cursed = []  # (buff, report entry, resistance points, exempt from the limit, stat sources)
     seen = set()
     for b in buffs:
         if not isinstance(b, BuffSkill):
@@ -222,8 +268,6 @@ def resolve(snap, buffs, raw=(), rarity="Normal"):
         everyone = [own] + [st for _, st in sup]
         entry = {"skill": b.effect, "level": b.level, "types": skill["types"], "supports": [s for s, _ in sup],
                  "buff_definitions": [d["id"] for d in skill["buffs"]], "statements": []}
-        # Magnitude of an aura, banner or curse.
-        inc = 0
         scale = Fraction(1)
         if "AppliesCurse" in kinds:
             inc = parameters(raw, everyone, lex["effect_stats"]["inc"]["AppliesCurse"])
@@ -236,38 +280,74 @@ def resolve(snap, buffs, raw=(), rarity="Normal"):
             entry["curse_effect"] = {"increased": inc, "more": more_stats, "rarity": rarity,
                                      "less_for_rarity": snap["curse_rarity"].get(rarity, 0), "scale": str(scale)}
         elif kinds & {"Aura", "Banner"}:
-            names = lex["effect_stats"]["inc"]["Banner" if "Banner" in kinds else "Aura"]
+            names = lex["effect_stats"]["inc"]["Banner" if "Banner" in kinds else "Aura"] + lex["effect_stats"]["inc_by_skill"].get(b.effect, [])
             inc = parameters(raw, everyone, names)
             scale = Fraction(max(100 + inc, 0), 100)
             entry["aura_effect"] = {"increased": inc, "scale": str(scale)}
-        # The skill's own statements, then each support's.
         got, hit = _rows(snap, lex, f"buff:{b.effect}", skill["csd"], own, scale, entry["statements"])
-        flames = snap.get("flames")
+        flames = flame_supply(snap, b, own, everyone, raw)
         _unread(skill, own, snap, f"buff:{b.effect}", entry["statements"],
-                (flames["stat"], *lex["remnant_effect"]["inc"]) if flames and flames["stat"] in own else ())
+                (snap["flames"]["stat"], lex["flames"]["spawn_rate"], *lex["flames"]["effect"]) if flames else ())
         rows += got
-        for k, v in hit.items():
-            enemy[k] = enemy.get(k, Fraction(0)) + v
         for sid, st in sup:
-            got, hit = _rows(snap, lex, f"buff:{b.effect}:{sid}", skill["csd"], st, Fraction(1), entry["statements"])
-            rows += got
+            more_rows, more_hit = _rows(snap, lex, f"buff:{b.effect}:{sid}", skill["csd"], st, Fraction(1), entry["statements"])
+            rows += more_rows
+            for k, v in more_hit.items():
+                hit[k] = hit.get(k, Fraction(0)) + v
+        if "AppliesCurse" in kinds:
+            cap = own.get(lex["curse"]["level_cap"], 0)
+            entry["level_cap"] = {"cap": cap, "enemy_level": enemy_level,
+                                  "meaning": "0 is no cap (the client lists 0 from gem level 18; the stat has no text)"}
+            if cap > 0 and enemy_level is None:
+                raise ValueError(f"{b.effect} does not apply to enemies above level {cap}: declare enemy_level")
+            if cap > 0 and enemy_level > cap:
+                entry["applied"] = False
+                entry["not_applied_because"] = f"enemy level {enemy_level} is above the curse's level cap {cap}"
+                hit = {}
+            exempt = any(st.get(n, 0) for st in everyone for n in lex["curse"]["ignore"])
+            entry["ignores_curse_limit"] = exempt
+            cursed.append((b, entry, hit, exempt, everyone))
+        else:
             for k, v in hit.items():
                 enemy[k] = enemy.get(k, Fraction(0)) + v
-        # Stacking buff: the Flames of Chayula.
-        if flames and flames["stat"] in own:
-            if own[flames["stat"]] != flames["per_flame"]:
-                raise ValueError("the Flames constant and the client text differ")
-            effect = parameters(raw, everyone, lex["remnant_effect"]["inc"])
-            per = max(flames["per_flame"] * (100 + effect) // 100, 0)
-            held = flames["maximum"] if b.stacks is None else b.stacks
-            if held > flames["maximum"]:
-                raise ValueError(f"{b.effect}: at most {flames['maximum']} stacks")
+        if flames:
+            f = snap["flames"]
+            effect = parameters(raw, everyone, lex["flames"]["effect"])
+            per = max(f["per_flame"] * (100 + effect) // 100, 0) * (2 if flames["doubled"] else 1)
+            ceiling = int(Fraction(flames["mean_stacks_ceiling"]).limit_denominator(10 ** 6))
+            if b.collect is not None:
+                held = min(f["maximum"], int(Fraction(flames["mean_stacks_ceiling"]).limit_denominator(10 ** 6) * Fraction(b.collect).limit_denominator(10 ** 6)))
+                basis = "client supply ceiling x declared share collected (floor of the mean)"
+            elif b.stacks is not None:
+                if b.stacks > f["maximum"]:
+                    raise ValueError(f"{b.effect}: at most {f['maximum']} stacks")
+                held, basis = b.stacks, "declared"
+            else:
+                held, basis = min(f["maximum"], ceiling), "client supply ceiling, all collected (floor of the mean)"
             gain.append(("DamageGainAsChaos", per * held))
-            entry["flames"] = {"per_flame_percent": per, "remnant_effect_increased": effect, "stacks": held,
-                               "maximum": flames["maximum"], "duration_s": flames["duration_s"],
-                               "gain_as_chaos_percent": per * held,
-                               "stacks_basis": "declared" if b.stacks is not None else "client maximum (assumed)"}
+            entry["flames"] = {**{k: v for k, v in flames.items() if k not in ("rate", "duplicate")}, "per_flame_percent": per,
+                               "remnant_effect_increased": effect, "stacks": held, "maximum": f["maximum"],
+                               "gain_as_chaos_percent": per * held, "stacks_basis": basis}
         report.append(entry)
+    # Curse limit: the client's base limit plus the additional curses the build allows; the declared curses or the strongest.
+    limited = [c for c in cursed if not c[3] and c[1].get("applied", True)]
+    allowed = snap["curse_limit"] + parameters(raw, [x for c in cursed for x in c[4]], lex["curse"]["additional"])
+    if curses:
+        if len(set(curses)) != len(curses) or not set(curses) <= {c[0].effect for c in limited}:
+            raise ValueError("curses: name each curse of the build once")
+        if len(curses) > allowed:
+            raise ValueError(f"curses: at most {allowed} apply")
+        keep = set(curses)
+    else:
+        keep = {c[0].effect for c in sorted(limited, key=lambda c: -sum(c[2].values(), Fraction(0)))[:allowed]}
+    for b, entry, hit, exempt, _ in cursed:
+        entry["curse_limit"] = allowed
+        if entry.get("applied", True) and not exempt and b.effect not in keep:
+            entry["applied"] = False
+            entry["not_applied_because"] = f"curse limit {allowed}: " + ("not among the declared curses" if curses else "not the strongest")
+        if entry.get("applied", True):
+            for k, v in hit.items():
+                enemy[k] = enemy.get(k, Fraction(0)) + v
     return Applied(tuple(rows), tuple(gain), tuple(sorted(enemy.items())), tuple(report))
 
 
@@ -289,17 +369,22 @@ class State:
     label: str
 
 
-def states(snap, buffs):
+def states(snap, buffs, raw=()):
     """[State]: the joint states of the buffs with their probabilities, from `combat.uptime`. A buff with no uptime, rate or
-    declared share is on. Stacks: a capped Poisson count of pickups over the buff's duration (`up.distribution`). At most
-    `up.MAX_STATES` states."""
+    declared share is on. Flame stacks: a capped Poisson count of purple pickups over the Flames' duration (`up.distribution`; the
+    supply ceiling x the declared collected share; the duplicate chance adds a stack). At most `up.MAX_STATES` states."""
     out = [(1.0, [], [])]
     for b in buffs:
-        flames = snap.get("flames") if b.effect in snap["skills"] else None
-        is_flames = bool(flames) and flames["stat"] in _levels(snap["skills"][b.effect]["sets"], b.level, b.effect)
-        if b.rate is not None and is_flames:
-            pmf = up.distribution(b.rate, 0.0, float(flames["duration_s"]), flames["maximum"], b.expiry)
-            options = [(p, replace(b, stacks=k, rate=None), f"{b.effect} {k} stacks") for k, p in enumerate(pmf) if p > 0]
+        skill = snap["skills"].get(b.effect)
+        if skill is None:
+            raise ValueError(f"{b.effect}: not a buff skill in the client snapshot")
+        own = _levels(skill["sets"], b.level, b.effect)
+        supports = [_levels(snap["supports"][sid]["sets"], lv, sid) for sid, lv in b.supports if sid in snap["supports"]]
+        supply = flame_supply(snap, b, own, [own] + supports, raw)
+        if b.collect is not None and supply is not None:
+            pmf = up.distribution(float(supply["rate"]) * b.collect, float(supply["duplicate"]), float(supply["duration_s"]),
+                                  snap["flames"]["maximum"], b.expiry)
+            options = [(p, replace(b, stacks=k, collect=None), f"{b.effect} {k} stacks") for k, p in enumerate(pmf) if p > 0]
         elif b.rate is not None:
             u = up.window_uptime(b.rate, duration_s(snap, b))
             options = [(u, replace(b, rate=None), f"{b.effect} on"), (1 - u, None, f"{b.effect} off")]

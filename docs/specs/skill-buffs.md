@@ -20,7 +20,8 @@ Opt-in: `ClientScorer(..., buffs=<catalog.skill_buffs/1 snapshot>)` or `from_cli
 | Which supports fit a buff skill | the support's `AllowedActiveSkillTypes` and `ExcludedActiveSkillTypes` against the skill's types (postfix AND/OR/NOT, as the support catalog reads them) |
 | Flames of Chayula: 7% per Purple Flame, up to 10 stacks, 8 s | `KeywordPopups` `PurpleFlamesOfChayula` and `FlamesOfChayula`, parsed, and checked against the skill's constant `breach_flame_chaos_addition_%` (a mismatch refuses the snapshot) |
 | Curse effect lost to rarity: 15, 30, 50 percent | `KeywordPopups` `Curse` |
-| Duration of a timed buff (War Banner 10 s, Despair 9 s) | the skill's `base_skill_effect_duration` at its level |
+| Duration of a timed buff (War Banner 10 s; Despair 8 s at level 1 to 9 s at 18) | the skill's `base_skill_effect_duration` at its level |
+| Flame spawn interval, colours, additional and duplicate chances, doubling; curse limit and level cap | the skill's level stats and the stats named in the lexicon file, `KeywordPopups` for the colours and the limit |
 
 Engine vocabulary (`catalog/fixtures/stat_lexicon_buff.json`, the game's words): the buff phrases ("Aura grants", "Deal", "Curse inflicts"),
 the ending "while a Supported Skill is active", and which stats size an aura (`aura_effect_+%`), a curse (`curse_effect_+%`, the Blasphemy
@@ -39,23 +40,45 @@ into a row is the one of passives and supports (`catalog.client_stats.derive`).
 3. **Supports** apply to a buff skill when the client's allowed and excluded types admit the skill's types; a support that does not fit is
    refused. A support's own buff statement joins the buff (Direstrike II: 70% increased Attack Damage while on Low Life, row condition `while
    on Low Life`). Supports that size a buff (Remnant effect, curse effect) enter the magnitude.
-4. **Magnitude.** Aura and banner rows: (100 + aura effect increases) / 100. Curse: (100 + curse effect increases) / 100, times each final
-   effect (Blasphemy support at its level), times the client's rarity reduction of the declared enemy rarity (Normal, Magic, Rare, Unique;
-   `Build.rarity`). A scaled row is a whole percent (rounded half up). Resistance taken off the enemy is a whole point (rounded half up)
-   and is subtracted before penetration and the cap, the way the Exposure state does. The client does not state the rounding; the oracle
-   below does.
-5. **Flames of Chayula.** The percent of one flame is floor(7 x (100 + remnant effect) / 100) whole percent (the skill's own level stat, its
-   supports, and the build's nodes and mods); the gain is that times the stacks held; it joins the skill's gain-as table before increases.
-   Stacks are an action of the player. They are declared (`BuffSkill.stacks`) or, when not, the client maximum (10), labelled "client maximum
-   (assumed)". Or a pickup rate is declared (`BuffSkill.rate`): the count is the capped Poisson count of `combat.uptime.distribution` over the
-   client's 8 s ("independent" or "shared" expiry), and the score is the mean over the counts.
+4. **Magnitude.** Client text: an increase to "Buff Magnitudes" scales the values of the stats the buff applies (`KeywordPopups` BuffMagnitude),
+   and the stat texts word it as "Aura Skills have X% increased Buff Magnitudes" (`aura_effect_+%`), the same for Banner Skills and for War Banner
+   (`banner_aura_effect_+%`, `war_banner_aura_effect_+%`), "X% increased Curse Magnitudes" (`curse_effect_+%`) and "Supported Curses have X% more
+   Magnitudes" (the Blasphemy support). Increases of one skill add; a more multiplies. Aura and banner rows: (100 + increases) / 100. Curse:
+   (100 + curse effect increases) / 100, times each final effect, times the client's less curse effect of the declared enemy rarity
+   (`Build.rarity`). Resistance taken off the enemy is subtracted before penetration and the cap, the way the Exposure state does.
+   **Model choices, no client text found:** a scaled row is a whole percent and resistance taken off is a whole point, both rounded half up (the
+   engine's rows are whole percents; the oracle agrees).
+5. **Flames of Chayula.** Client text: Flames "have increased effect" with `remnant_effect_+%` ("Remnants you create have X% increased effect"), so
+   the percent of one flame is 7 x (100 + remnant effect) / 100, with the effect from the skill's level stat, its supports and the build's nodes
+   and mods; Purple Flames stack up to 10 for 8 s; "Effect and Duration of Flames on You is Doubled" (`breach_flame_effects_doubled`) doubles
+   the percent and the duration. **Model choice, no client text found:** the percent of one flame is rounded down to a whole percent.
+   The supply is from the client: the skill's spawn interval at its level (`breach_flame_spawn_rate_ms`, 1400 ms at level 1, 1230 at 18), times
+   (1 + the additional remnant chance, `chance_%_to_create_additional_remnant`), times the purple share. The share is 1 with
+   `can_only_spawn_purple_flame_of_chayula_remnants` (0 with the blue or red twin). **Model choice:** otherwise the client names three colours
+   (Red, Blue, Purple) and gives no split, so the share is a third. Searched for a split: the stat sets of the skill and supports (the stats
+   `maximum_number_of_purple_flames` and `breach_flame_*` appear in no other player skill; `AncientGiftsPlayer` holds `breach_flame_*` for
+   Ancient Blooms), every stat description, `KeywordPopups`, `ClientStrings`, `Character.ot`. Engulf in Darkness remnants are Darkness
+   remnants (the Flames popup lists Red, Blue and Purple only) and add nothing to the supply. A pickup that duplicates its result
+   (`created_remnants_have_%_chance_to_duplicate_pick_up_results`) adds a stack with that chance. The mean stacks at full collection is
+   supply x duration x (1 + duplicate chance), at most 10. The only declared input is `BuffSkill.collect`, the share of the supply the player
+   collects, 0 to 1 (above 1 is refused): the stacks are then the capped Poisson count of `combat.uptime.distribution` and the score is the mean
+   over the counts. Without `collect` all of the supply is collected and the stacks are the floor of the mean. `BuffSkill.stacks` is a declared
+   count, at most 10, for tests and what-ifs. The gain joins the skill's gain-as table before increases.
 6. **Uptime.** A persistent skill is on while it is active: always on unless `BuffSkill.uptime` (a declared share) is given. A timed buff
    (banner) with `BuffSkill.rate` (uses per second, declared) is on for the skill's client duration after each use: 1 - exp(-rate x
    duration). Buffs are independent; their joint states (at most `combat.uptime.MAX_STATES`) are scored by `score_uptime`, the mean is the
    weighted dps (`UptimeScore.buff_states`). The community score (`score`) has every buff on, as declared.
-7. **Blasphemy.** A curse in Blasphemy carries the client's `SupportBlasphemyPlayer` (its final curse effect at the Blasphemy level, and
+7. **Curse limit.** Client text: "By default a target can have one Curse on them at a time" (`KeywordPopups` Curse, parsed). The limit is that plus
+   `number_of_additional_curses_allowed` from the build and its supports. At most that many curses apply: the ones named in `Build.curses`, else
+   the strongest (the most resistance points taken off). A support with `curse_ignores_curse_limit` is exempt. The report lists the curses left
+   out with the reason.
+8. **Curse level cap and duration.** `skill_curses_cannot_apply_to_targets_above_level` is a stat of the curse's level (Despair: 20 at level 1, 52 at
+   10, 78 at 17, 0 from 18). The stat has no text. **Model choice:** a cap above 0 is the highest enemy level the curse applies to and 0 is no cap.
+   `Build.enemy_level` is declared and needed when the cap is above 0; a higher enemy level leaves the curse out. A curse's duration is its
+   level's `base_skill_effect_duration` (Despair 8 s at level 1, 8.4 s at 10, 9 s at 18).
+9. **Blasphemy.** A curse in Blasphemy carries the client's `SupportBlasphemyPlayer` (its final curse effect at the Blasphemy level, and
    `curse_apply_as_aura`): list it in `BuffSkill.supports`. Blasphemy's own Spirit reservation is not scored.
-8. **Reservation** (Spirit) of buff skills is not read; Spirit is outside the hit.
+10. **Reservation** (Spirit) of buff skills is not read; Spirit is outside the hit.
 
 ## Result
 
@@ -79,6 +102,6 @@ scorer.
 * Withered, Herald on-kill effects, Archmage, Berserk, Attrition, Elemental Conflux and the other buff skills whose client text is not a buff
   statement: listed unread; each needs its own rule from the client text.
 * Buffs on allies, minions, and the player's defences (the rows are read, the defences do not consume `buff:` rows).
-* Banner Glory (usage condition) and the rate of Flame pickups are declared inputs; the client gives the Glory cost (100) and the Flame spawn
-  interval (`breach_flame_spawn_rate_ms`) but not how often the player collects or places.
+* Banner Glory (usage condition) and the rate of banner placements are declared inputs; the client gives the Glory cost (100) but not how often
+  the player places. The colour split of the Flames is not in the client data searched (model choice 5).
 * A buff skill's effect on the player of `Triggered` or `Meta` skills.

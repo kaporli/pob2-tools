@@ -1,11 +1,20 @@
 {
- "doc": "Engine-authored vocabulary for the stat texts of buff skills (#320). Phrases are the game's words (lowercase, markup removed). prefixes: a text that starts with the phrase is read without it, and the phrase names who gets the effect (self or enemy). active_tails: a trailing clause that says the effect lasts while the supported buff skill is active; it is the buff's own uptime and not a condition of the hit. Which stats scale a buff and which a curse by rarity is in effect_stats.",
+ "doc": "Engine-authored vocabulary for the stat texts of buff skills (#320). Phrases are the game's words (lowercase, markup removed). prefixes: a text that starts with the phrase is read without it, and the phrase names who gets the effect (self or enemy). active_tails: a trailing clause that says the effect lasts while the supported buff skill is active; it is the buff's own uptime and not a condition of the hit. effect_stats: stat ids whose client text says increased or more Buff Magnitudes of the kind of skill (aura_effect_+%: 'Aura Skills have X% increased Buff Magnitudes'; banner_aura_effect_+% and war_banner_aura_effect_+%: the same for banners; curse_effect_+%: 'increased Curse Magnitudes'; support_blasphemy_curse_effect_+%_final: 'Supported Curses have X% more Magnitudes'); the increases of one skill add. flames: stat ids of the Flames of Chayula (spawn interval, the stats that fix the colour, 'additional remnant' and 'duplicate pick up result' chances, 'Effect and Duration of Flames on You is Doubled'). curse: stats of the curse limit and of a curse's level cap. numbers: number words of the keyword text.",
  "prefixes": {"aura grants": "self", "deal": "self", "curse inflicts": "enemy"},
  "active_tails": ["while a supported skill is active"],
  "effect_stats": {
   "inc": {"Aura": ["aura_effect_+%"], "Banner": ["aura_effect_+%", "banner_aura_effect_+%"], "AppliesCurse": ["curse_effect_+%"]},
+  "inc_by_skill": {"WarBannerPlayer": ["war_banner_aura_effect_+%"]},
   "more": {"AppliesCurse": ["support_blasphemy_curse_effect_+%_final"]}
  },
- "remnant_effect": {"inc": ["remnant_effect_+%"]},
- "parameters": ["remnant_effect_+%", "curse_effect_+%", "support_blasphemy_curse_effect_+%_final", "support_buffed_heralds_buff_effect_+%_final", "aura_effect_+%"]
+ "flames": {"effect": ["remnant_effect_+%"], "spawn_rate": "breach_flame_spawn_rate_ms",
+            "only": {"Purple": "can_only_spawn_purple_flame_of_chayula_remnants", "Blue": "can_only_spawn_blue_flame_of_chayula_remnants",
+                     "Red": "can_only_spawn_red_flame_of_chayula_remnants"},
+            "additional": ["chance_%_to_create_additional_remnant"], "duplicate": ["created_remnants_have_%_chance_to_duplicate_pick_up_results"],
+            "doubled": "breach_flame_effects_doubled"},
+ "curse": {"additional": ["number_of_additional_curses_allowed"], "ignore": ["curse_ignores_curse_limit"],
+           "level_cap": "skill_curses_cannot_apply_to_targets_above_level"},
+ "numbers": {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5},
+ "parameters": ["remnant_effect_+%", "curse_effect_+%", "support_blasphemy_curse_effect_+%_final", "support_buffed_heralds_buff_effect_+%_final", "aura_effect_+%",
+                "chance_%_to_create_additional_remnant", "curse_ignores_curse_limit"]
 }

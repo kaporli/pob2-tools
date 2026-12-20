@@ -64,6 +64,8 @@ class Build:
     distance: object = None  # support catalog v4: metres to the target, for supports whose damage scales with distance
     buffs: tuple = ()  # #320, opt-in: `combat.buffs.BuffSkill` values (buff and persistent skills the build keeps up); needs the buffs snapshot
     rarity: str = "Normal"  # #320: the enemy's rarity, which lessens curses (client text); read only with buffs
+    enemy_level: int | None = None  # #320: the enemy's level, against a curse's level cap (needed when the curse has one at its level)
+    curses: tuple = ()  # #320: effect ids of the curses to apply when the build has more than the curse limit; else the strongest
 
 
 @dataclass(frozen=True)
@@ -284,7 +286,7 @@ class ClientScorer:
         with its buffs held on; None when every buff is always on (then nothing is mixed)."""
         from ..combat import buffs as buffs_module
         try:
-            joint = buffs_module.states(self.buffs, tuple(build.buffs))
+            joint = buffs_module.states(self.buffs, tuple(build.buffs), self._buff_raw(build))
         except ValueError as exc:
             return UptimeScore(community, None, (), {}, (), (str(exc),), 0)
         if len(joint) == 1 and joint[0].buffs == tuple(build.buffs):
@@ -301,15 +303,20 @@ class ClientScorer:
         return UptimeScore(community, _sig(total), last.conditions, last.charges, last.not_modelled, (), n,
                            declared_supports=last.declared_supports, buff_states=tuple(parts))
 
-    def _resolve_buffs(self, build):
-        """The `combat.buffs.Applied` of the build's buff skills: the build's raw stats (nodes, worn mods) size remnant and curse effect."""
-        from ..combat import buffs as buffs_module
+    def _buff_raw(self, build):
+        """The build's raw stats (nodes, worn mods): they size remnant and curse effect, the flame supply and the curse limit."""
         opts = modifiers.options_of(self.passives, build.class_name, build.ascendancy)
         try:
             raw = mana_model.raw_stats(self.passives, self.gear, tuple(build.nodes), tuple(build.items), **opts)
         except KeyError as exc:
             raise ValueError(f"item mod {exc} is not in the gear index") from None
-        return buffs_module.resolve(self.buffs, tuple(build.buffs), raw, build.rarity)
+        return raw
+
+    def _resolve_buffs(self, build):
+        """The `combat.buffs.Applied` of the build's buff skills."""
+        from ..combat import buffs as buffs_module
+        raw = self._buff_raw(build)
+        return buffs_module.resolve(self.buffs, tuple(build.buffs), raw, build.rarity, build.enemy_level, tuple(build.curses))
 
     @staticmethod
     def _buff_report(applied, build):

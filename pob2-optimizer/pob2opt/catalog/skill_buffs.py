@@ -6,8 +6,8 @@ stats (`GrantedEffectStatSets`, `GrantedEffectStatSetsPerLevel`) and the buff de
 (`BuffDefinitions`). It keeps the supports the client lets socket into such a skill (the support's allowed and excluded skill types
 against the skill's types, or a stat that sets the size of a buff), the English text of every stat involved (the skill's own
 description file, `gem_stat_descriptions.csd`, `meta_gem_stat_descriptions.csd`, `skill_stat_descriptions.csd`) and the keyword text
-of the Flames of Chayula, Curse and Withered (`KeywordPopups`), from which the stacking buff of Into the Breach and the curse
-effect lost to rarity are parsed and checked against the skill's own constant.
+of the Flames of Chayula, Curse and Withered (`KeywordPopups`), from which the stacking buff of Into the Breach, the colours of the
+Flames, the curse limit and the curse effect lost to rarity are parsed (the Flames percent is checked against the skill's own constant).
 
 `combat.buffs` turns this into hit rows. Nothing here is typed in except the phrases of `fixtures/stat_lexicon_buff.json`.
 """
@@ -81,6 +81,25 @@ def curse_rarity(popups):
     return out
 
 
+def curse_limit(popups):
+    """How many curses a target can have by default, from the Curse keyword text ("a target can have one Curse on them at a time")."""
+    text = stat_text.clean(popups["Curse"]).replace("\r", " ")
+    m = re.search(r"can have (\w+) Curse", text)
+    n = lexicon()["numbers"].get(m[1].lower()) if m else None
+    if n is None:
+        raise ValueError("the Curse popup states no curse limit in the recorded wording")
+    return n
+
+
+def colours(popups):
+    """The colours of the Flames of Chayula the keyword text names (Red, Blue, Purple): the text gives no split between them."""
+    text = stat_text.clean(popups["FlamesOfChayula"]).replace("\r", " ")
+    out = [c for c in lexicon()["flames"]["only"] if re.search(rf"\b{c} Flames of Chayula", text)]
+    if len(out) != 3:
+        raise ValueError("the Flames of Chayula popup is not the recorded wording")
+    return out
+
+
 def build(t, texts, popups):
     """The snapshot body from decoded tables `t`, {description file: {stat id: parsed entry}} and {popup id: definition}."""
     lex = lexicon()
@@ -149,9 +168,19 @@ def build(t, texts, popups):
         text[path] = {s: entries[s] for s in sorted(want) if entries.get(s)}
     skill0 = skills.get("IntoTheBreachPlayer")
     constants = skill0["sets"][0]["constants"] if skill0 else {}
+    lex_stats = set(stats)
+    fl = lex["flames"]
+    named = [fl["spawn_rate"], fl["doubled"], *fl["only"].values(), *fl["additional"], *fl["duplicate"], *lex["curse"]["additional"],
+             *lex["curse"]["ignore"], lex["curse"]["level_cap"]]
+    gone = [x for x in named if x not in lex_stats]
+    if gone:
+        raise ValueError(f"stats missing from the client: {gone}")
+    found = flames(popups, constants) if skill0 else None
+    if found:
+        found["colours"] = colours(popups)
     return {"schema": SCHEMA, "skills": skills, "supports": supports, "stats": meta, "text": text,
             "popups": {k: popups[k] for k in POPUPS},
-            "flames": flames(popups, constants) if skill0 else None, "curse_rarity": curse_rarity(popups),
+            "flames": found, "curse_rarity": curse_rarity(popups), "curse_limit": curse_limit(popups),
             "lexicon_sha256": content_hash(lexicon())}
 
 
