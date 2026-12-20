@@ -62,6 +62,8 @@ class Build:
     ascendancy: str | None = None  # client ascendancy id ("Witch3b"); read only with passives="v3" (switchable node options)
     charges: object = None  # #298, opt-in: a combat.charges.ChargeMethod for a skill that consumes charges (needs the charges snapshot)
     distance: object = None  # support catalog v4: metres to the target, for supports whose damage scales with distance
+    buffs: tuple = ()  # #320, opt-in: `combat.buffs.BuffSkill` values (buff and persistent skills the build keeps up); needs the buffs snapshot
+    rarity: str = "Normal"  # #320: the enemy's rarity, which lessens curses (client text); read only with buffs
 
 
 @dataclass(frozen=True)
@@ -101,6 +103,7 @@ class Score:
     pins: tuple = ()
     digest: str = ""
     charges: dict | None = None  # #298: the charge assumption and what a use consumes; left out of as_dict (and the digest) when None
+    buffs: dict | None = None  # #320: what the buff skills changed and what was not read; left out of as_dict (and the digest) when None
 
     def as_dict(self):
         def plain(x):
@@ -111,7 +114,8 @@ class Score:
             if isinstance(x, (tuple, list)):
                 return [plain(i) for i in x]
             return x
-        return {k: plain(getattr(self, k)) for k in self.__dataclass_fields__ if k != "charges" or self.charges is not None}
+        return {k: plain(getattr(self, k)) for k in self.__dataclass_fields__
+                if (k != "charges" or self.charges is not None) and (k != "buffs" or self.buffs is not None)}
 
 
 @dataclass(frozen=True)
@@ -132,13 +136,15 @@ class UptimeScore:
     states: int
     consuming: dict | None = None  # a skill that consumes charges: the charges a use gets and the steady-state rate and damage
     declared_supports: tuple = ()  # supports named in the scenario: declared, not checked against the build
+    buff_states: tuple = ()  # #320: the joint states of the buff skills with their probability and weighted dps
 
     def as_dict(self):
         return {"schema": "evaluation.uptime_score/1", "community_dps": str(self.community.dps), "weighted_dps": self.weighted_dps,
                 "conditions": list(self.conditions), "charges": self.charges, "not_modelled": list(self.not_modelled),
                 "reasons": list(self.reasons), "states": self.states, "community_digest": self.community.digest,
                 **({"consuming": self.consuming} if self.consuming is not None else {}),
-                **({"declared_supports": list(self.declared_supports)} if self.declared_supports else {})}
+                **({"declared_supports": list(self.declared_supports)} if self.declared_supports else {}),
+                **({"buff_states": list(self.buff_states)} if self.buff_states else {})}
 
 
 def _sig(x, digits=12):
@@ -202,7 +208,7 @@ class ClientScorer:
     refused). pins: {name: snapshot hash}, recorded in every score. threshold: the coverage a build needs to be ranked."""
 
     def __init__(self, replay: DamageReplay, costs: dict, armour=None, pins=None, threshold=THRESHOLD, monsters=None,
-                 snapshots=None, coverage="rows", mana=False, charges=None, tree="", mages_legacy=None, uptime=None):
+                 snapshots=None, coverage="rows", mana=False, charges=None, tree="", mages_legacy=None, uptime=None, buffs=None):
         index, passives, gear, rules, weapon_rows = replay.inputs
         if index is None or passives is None or gear is None or replay.rule not in ("typed-hit/5", "typed-hit/6", "typed-hit/8"):
             raise ValueError("a whole-build score needs an engine with class base, passives and gear (typed-hit/5 or later)")
@@ -223,6 +229,7 @@ class ClientScorer:
                      + ("+mages-legacy" if mages_legacy is not None else "")
                      + ("+quality" if getattr(replay, "item_quality", None) is not None else "")
                      + ("+options" if getattr(passives, "overrides", None) is not None else "")
+                     + ("+buffs" if buffs is not None else "")
                      + {"": "", "on-tree": "+tree", "connected": "+tree-connected"}[tree])
         # #303 (opt-in): "on-tree" refuses a build that allocates a node off the passive tree; "connected" also one not joined
         # to the class start. Needs the passives snapshot with the tree (catalog.passives/4).
@@ -243,6 +250,8 @@ class ClientScorer:
                     or any(k not in uptime for k in need)):
                 raise ValueError(f"uptime must be a {charge_sources.SCHEMA} snapshot")
         self.uptime = uptime
+        # #320 (opt-in): the skill buffs snapshot (catalog.skill_buffs/1) lets a build carry `Build.buffs`.
+        self.buffs = buffs
         if charges is not None:
             replay.enable_charges(charges)
         if self.mana:
@@ -269,6 +278,44 @@ class ClientScorer:
                                 physical_per_use=dict(b.after).get("physical", Fraction(0)), hit_pct=b.hit_pct or 0,
                                 conditions=build.conditions, counts=dict(build.counts))
         return {**{k: _sig(v) if isinstance(v, float) else v for k, v in out.items()}, "mind_over_matter": mom}
+
+    def _buff_mixture(self, build, enemy, scenario, community):
+        """#320: the time average over the joint states of the buff skills (`combat.buffs.states`), each state scored by `score_uptime`
+        with its buffs held on; None when every buff is always on (then nothing is mixed)."""
+        from ..combat import buffs as buffs_module
+        try:
+            joint = buffs_module.states(self.buffs, tuple(build.buffs))
+        except ValueError as exc:
+            return UptimeScore(community, None, (), {}, (), (str(exc),), 0)
+        if len(joint) == 1 and joint[0].buffs == tuple(build.buffs):
+            return None
+        total, parts, n = 0.0, [], 0
+        for st in joint:
+            sub = self.score_uptime(replace(build, buffs=st.buffs), enemy, scenario)
+            if sub.weighted_dps is None:
+                return UptimeScore(community, None, (), {}, (), tuple(f"buff state {st.label}: {r}" for r in sub.reasons), 0)
+            total += st.probability * sub.weighted_dps
+            n += sub.states
+            parts.append({"state": st.label, "probability": _sig(st.probability), "weighted_dps": sub.weighted_dps})
+        last = sub
+        return UptimeScore(community, _sig(total), last.conditions, last.charges, last.not_modelled, (), n,
+                           declared_supports=last.declared_supports, buff_states=tuple(parts))
+
+    def _resolve_buffs(self, build):
+        """The `combat.buffs.Applied` of the build's buff skills: the build's raw stats (nodes, worn mods) size remnant and curse effect."""
+        from ..combat import buffs as buffs_module
+        opts = modifiers.options_of(self.passives, build.class_name, build.ascendancy)
+        try:
+            raw = mana_model.raw_stats(self.passives, self.gear, tuple(build.nodes), tuple(build.items), **opts)
+        except KeyError as exc:
+            raise ValueError(f"item mod {exc} is not in the gear index") from None
+        return buffs_module.resolve(self.buffs, tuple(build.buffs), raw, build.rarity)
+
+    @staticmethod
+    def _buff_report(applied, build):
+        return {"schema": "combat.buffs/1", "rarity": build.rarity, "skills": list(applied.report),
+                "rows": [[r["source"], r["name"], r["kind"], r["value"], list(r["requires"])] for r in applied.rows],
+                "gain": [list(g) for g in applied.gain], "enemy_resistance_points": [[k, str(v)] for k, v in applied.enemy]}
 
     def _uptime_stats(self, build, scenario, snap):
         """[(source, stat id, value)] the build has: nodes, worn mods (the gear index, else the snapshot's Mods to Stats by mod id),
@@ -389,6 +436,10 @@ class ClientScorer:
         community = self.score(build, enemy)
         if community.status != "scored":
             return UptimeScore(community, None, (), {}, (), ("community score refused",), 0)
+        if build.buffs and self.buffs is not None:
+            mixed = self._buff_mixture(build, enemy, scenario, community)
+            if mixed is not None:
+                return mixed
         stats, missing = self._uptime_stats(build, scenario, snap)
         if missing:
             return UptimeScore(community, None, (), {}, (), tuple(missing), 0)
@@ -474,13 +525,22 @@ class ClientScorer:
             except ValueError as exc:
                 return self._finish(self._refused(["passives: " + str(exc)]))
         key = (build.skill, build.skill_level)
+        applied_buffs = buff_report = None
+        if build.buffs:
+            if self.buffs is None:
+                return self._finish(self._refused(["buffs: the scorer has no skill buffs snapshot (buffs=, catalog.skill_buffs)"]))
+            try:
+                applied_buffs = self._resolve_buffs(build)
+            except ValueError as exc:
+                return self._finish(self._refused(["buffs: " + str(exc)]))
+            buff_report = self._buff_report(applied_buffs, build)
         request = HitRequest(0, build.skill, build.skill_level, "target", drain_during_action=self._drain.get(key, False),
                              supports=tuple(build.supports), enemy=enemy.enemy, part=build.part,
                              character=(build.class_name, build.level), nodes=tuple(build.nodes),
                              items=tuple(build.items), conditions=build.conditions, counts=counts,
                              rewards=build.rewards, jewels=tuple(build.jewels), choices=tuple(build.choices),
                              enemy_states=tuple(build.enemy_states), ascendancy=build.ascendancy, charges=build.charges,
-                             distance=build.distance)
+                             distance=build.distance, buffs=applied_buffs)
         try:
             res = self.replay.run(Actor(MANA), [Target("target", 10 ** 12)], [request], WINDOW_US)
         except ValueError as exc:
@@ -548,7 +608,7 @@ class ClientScorer:
         return self._finish(Score(
             "scored", reasons, ranked, damage * rate, damage, strike * 100 / b.hit_pct if b.hit_pct else None, rate,
             b.hit_pct, survival, cov, self.threshold, applied, unapplied, refused, partial, self.rule, self.pins,
-            charges=charge_info))
+            charges=charge_info, buffs=buff_report))
 
 
 def to_candidate(identity, spend, score: Score, seed=0):
@@ -604,7 +664,8 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", cove
     (hit, defences, mana), and the rule id gains `+options`. "v4" is /3 plus the passive tree (catalog.passives/4). tree (#303, needs
     "v4"): "on-tree" or "connected" refuses a build with nodes off the tree (or not joined to the class start); the rule id gains
     `+tree` or `+tree-connected`. Optional hashes "item_quality" (catalog.item_quality/1, #305: worn items' "quality" is applied, 0 to the
-    client maximum; the rule id gains `+quality`) and "marks" (catalog.mark_effects/1, needs round3: the enemy state ("Marked", effect id))."""
+    client maximum; the rule id gains `+quality`), "marks" (catalog.mark_effects/1, needs round3: the enemy state ("Marked", effect id)) and
+    "buffs" (catalog.skill_buffs/1, #320: a build may carry `combat.buffs.BuffSkill` values; the rule id gains `+buffs`)."""
     from ..catalog import (action_profiles, enemy_states, gear, jewels, keystones, passives as passives_catalog, skill_conversions, skill_costs, skill_timing, typed_v3)
     if "enemy_states" in hashes and not round3:
         raise ValueError("an enemy states hash needs round3")
@@ -661,6 +722,10 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", cove
     if "uptime" in hashes:
         from ..catalog import charge_sources
         uptime_snap = charge_sources.load(charge_sources.capture(install, tools), hashes["uptime"])
+    buffs_snap = None
+    if "buffs" in hashes:
+        from ..catalog import skill_buffs
+        buffs_snap = skill_buffs.load(skill_buffs.capture(install, tools), hashes["buffs"])
     legacy_snap = None
     if "mages_legacy" in hashes:
         from ..catalog import mages_legacy
@@ -670,7 +735,7 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", cove
     extra = ((("jewels",) if jewel_snap else ()) + (("keystones",) if keystone_snap else ())
              + (("enemy_states",) if states_snap else ()) + (("charges",) if charge_snap else ())
              + (("mages_legacy",) if legacy_snap else ()) + (("uptime",) if uptime_snap else ())
-             + (("item_quality",) if "item_quality" in hashes else ()) + (("marks",) if "marks" in hashes else ()))
+             + (("item_quality",) if "item_quality" in hashes else ()) + (("marks",) if "marks" in hashes else ()) + (("buffs",) if buffs_snap else ()))
     pins = {k: hashes[k] for k in PIN_KEYS + extra}
     if support_wording:
         pins["support_wording"] = support_wording
@@ -680,4 +745,4 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", cove
                          **({"jewels": jewel_snap} if jewel_snap else {}),
                          **({"keystones": keystone_snap} if keystone_snap else {}),
                          **({"enemy_states": states_snap} if states_snap else {})},
-                        coverage, mana, charge_snap, tree, legacy_snap, uptime_snap)
+                        coverage, mana, charge_snap, tree, legacy_snap, uptime_snap, buffs_snap)

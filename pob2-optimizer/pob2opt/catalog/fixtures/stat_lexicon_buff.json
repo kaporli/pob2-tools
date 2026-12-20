@@ -1,0 +1,11 @@
+{
+ "doc": "Engine-authored vocabulary for the stat texts of buff skills (#320). Phrases are the game's words (lowercase, markup removed). prefixes: a text that starts with the phrase is read without it, and the phrase names who gets the effect (self or enemy). active_tails: a trailing clause that says the effect lasts while the supported buff skill is active; it is the buff's own uptime and not a condition of the hit. Which stats scale a buff and which a curse by rarity is in effect_stats.",
+ "prefixes": {"aura grants": "self", "deal": "self", "curse inflicts": "enemy"},
+ "active_tails": ["while a supported skill is active"],
+ "effect_stats": {
+  "inc": {"Aura": ["aura_effect_+%"], "Banner": ["aura_effect_+%", "banner_aura_effect_+%"], "AppliesCurse": ["curse_effect_+%"]},
+  "more": {"AppliesCurse": ["support_blasphemy_curse_effect_+%_final"]}
+ },
+ "remnant_effect": {"inc": ["remnant_effect_+%"]},
+ "parameters": ["remnant_effect_+%", "curse_effect_+%", "support_blasphemy_curse_effect_+%_final", "support_buffed_heralds_buff_effect_+%_final", "aura_effect_+%"]
+}

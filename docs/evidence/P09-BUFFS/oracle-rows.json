@@ -1,0 +1,127 @@
+{
+ "rows": [
+  {
+   "check": "gain_as_chaos",
+   "compared": true,
+   "engine": 70,
+   "ok": true,
+   "pob": 70,
+   "row": "breach_l1_10"
+  },
+  {
+   "check": "gain_as_chaos",
+   "compared": true,
+   "engine": 100,
+   "ok": true,
+   "pob": 100,
+   "row": "breach_l18_10"
+  },
+  {
+   "check": "gain_as_chaos",
+   "compared": true,
+   "engine": 50,
+   "ok": true,
+   "pob": 50,
+   "row": "breach_l18_5"
+  },
+  {
+   "check": "gain_as_chaos",
+   "compared": true,
+   "engine": 120,
+   "ok": true,
+   "pob": 120,
+   "row": "breach_l18_resonance_10"
+  },
+  {
+   "check": "damage_more",
+   "compared": true,
+   "engine": 25,
+   "ok": true,
+   "pob": 25,
+   "row": "banner_l14"
+  },
+  {
+   "check": "accuracy_inc",
+   "compared": true,
+   "engine": 50,
+   "ok": true,
+   "pob": 50,
+   "row": "banner_l14"
+  },
+  {
+   "check": "speed_inc (engine only)",
+   "compared": false,
+   "engine": 25,
+   "ok": true,
+   "pob": null,
+   "row": "banner_l14"
+  },
+  {
+   "check": "chaos_resist_points",
+   "compared": true,
+   "engine": 47,
+   "ok": true,
+   "pob": 47,
+   "row": "despair_normal"
+  },
+  {
+   "check": "chaos_resist_points",
+   "compared": true,
+   "engine": 24,
+   "ok": true,
+   "pob": 24,
+   "row": "despair_unique"
+  },
+  {
+   "check": "chaos_resist_points",
+   "compared": true,
+   "engine": 59,
+   "ok": true,
+   "pob": 59,
+   "row": "despair_heightened"
+  },
+  {
+   "check": "chaos_resist_points",
+   "compared": true,
+   "engine": 26,
+   "ok": true,
+   "pob": 26,
+   "row": "despair_blasphemy"
+  },
+  {
+   "check": "chaos_resist_points",
+   "compared": true,
+   "engine": 13,
+   "ok": true,
+   "pob": 13,
+   "row": "despair_blasphemy_unique"
+  },
+  {
+   "check": "chaos_resist_points",
+   "compared": true,
+   "engine": 16,
+   "ok": true,
+   "pob": 16,
+   "row": "despair_blasphemy_heightened_unique"
+  },
+  {
+   "check": "damage_inc",
+   "compared": true,
+   "engine": 70,
+   "ok": true,
+   "pob": 70,
+   "row": "direstrike_wp"
+  },
+  {
+   "check": "requires (engine only)",
+   "compared": false,
+   "engine": [
+    "while on Low Life"
+   ],
+   "ok": true,
+   "pob": null,
+   "row": "direstrike_wp"
+  }
+ ],
+ "skill_buffs": "9346ef78ae1f88553f6e3f084180e279e9f8a8b6cbb13e2302957e335d827fa9"
+}
