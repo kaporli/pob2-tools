@@ -1,6 +1,6 @@
 # #259 PR 2: engine without PoB-sourced data: evidence
 
-Base 8782e4d (origin/main after #287; the mana PR #284 and the geometry PRs #285 and #287 landed before this one, and every "before" value below is a run of that tree). Steam build 27491293. Python 3.12 (`.venv/pr2-validation/py312-a`) and 3.10 (`py310-a`), repo root,
+Base: origin/main after #288 (2b7ba48); the mana PR #284, the geometry PRs #285 and #287 and the recovery PR #288 landed before this one. Every "before" value below is a run of origin/main 8782e4d (after #287); after merging #288 every audit output, smoke digest and oracle result of this tree equals the earlier one, so #288 moved none of them. Steam build 27491293. Python 3.12 (`.venv/pr2-validation/py312-a`) and 3.10 (`py310-a`), repo root,
 `PYTHONPATH` set to `pob2-optimizer` and `scripts`. Spec: `docs/specs/pob-free-inventory.md` (section "PR 2 result").
 `$game`, `$tools`, `$H`, `$V2`, `$SP`, `$E` are those of `docs/evidence/P07/coverage-gap-cfbc04d/README.md` (its `$H` now has the new conversions hash).
 
@@ -77,11 +77,12 @@ python scripts/check_mana_pob.py     --install $game --tools $tools $H $K --set 
 | jewels (`oracle-jewels.txt`) | `{'ok': 102, 'allowed:mismatch': 1}`, records `b3cf9b28888b30cb547599eb06cd4904d38d687fa7f1dee6b7e2dfd8eb26b881` | 102 + 1, same records |
 | round 3 (`oracle-round3.txt`) | `{'ok': 26, 'node not in PoB tree': 2}`, records `e12b06f56bf50ef6210102661b993627f7dd6b253dd33919e97b85d4f02bd580` | 26 + 2, same records |
 | mana (`oracle-mana.txt`) | `{'ok': 84}` | 84 ok |
+| recovery (`oracle-recovery.txt`, `python scripts/check_recovery_pob.py`, constants hash `1d02804d...`) | `{'ok': 78}` | 78 ok |
 | geometry (`python scripts/check_skill_geometry.py`, live PoB) | `/2` snapshot `97f02ee3...`: 479 compared, 478 equal, 0 different, 1 PoB omits constants, calc 49 of 49; `/3` snapshot `d0eb5a9b...`: 505 compared, 504 equal, calc 49 of 49 | both outputs identical to `geometry-2e216b1/oracle.json` and `oracle_3.json` |
 | typed-hit/6 PoB scenarios, defences 48 and 39, parity | in the table above | unchanged |
 
-All four replays exit 0.
+All five replays exit 0.
 
 ## Tests
 
-`python -m pytest -q tests/unit` on the merged tree: 3.12 5682 passed, 1 xfailed; 3.10 5682 passed, 1 xfailed.
+`python -m pytest -q tests/unit` on the merged tree (after #288): 3.12 5704 passed, 1 xfailed; 3.10 5704 passed, 1 xfailed.

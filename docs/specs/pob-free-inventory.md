@@ -81,7 +81,7 @@ tables) by table and column name, and all 845 description files extracted with `
 |---|---|---|---|
 | M1 | `combat/mana.py`, `combat/values.py:31` `ManaRegenRecovery` | mana regeneration per second, read from a PoB capture | Character.ot `character_inherent_mana_regeneration_rate_per_minute_%` 240 |
 | M2 | `combat/values.py`, `combat/resolutions.py:128` | one mana flask "from PoB flaskData" | `Flasks`, `ComponentCharges` tables (not read) |
-| M3 | not used yet | energy shield recharge, ES recharge delay | Character.ot `energy_shield_recharge_rate_per_minute_%` 750, GameConstants `BaseShieldRegenCooldownTimeMs` 4000 |
+| M3 | `combat/recovery_model.py` (#288, after this inventory was written) | energy shield recharge, ES recharge delay | Character.ot `energy_shield_recharge_rate_per_minute_%` 750, GameConstants `BaseShieldRegenCooldownTimeMs` 4000: now read from the client (`catalog.client_constants` recovery) |
 | M4 | not used yet | monster base mana | Monster.ot `base_maximum_mana` 200 |
 
 ## PoB-facing by design (not line by line)
@@ -211,8 +211,8 @@ One printed count moved, no digest: the defence coverage line of the lexicon def
 does not use their rows.
 
 PoB oracle comparisons (saved PoB results replayed): keystones 193 ok; jewels 102 ok and 1 allowed mismatch (records `b3cf9b28...`); round 3 26 ok and 2 variants on
-nodes the PoB tree lacks (records `e12b06f5...`); mana 84 ok; geometry (live PoB) `/2` and `/3` outputs identical to the committed ones; the PoB scenario comparisons inside
-typed-hit/6, the defences audits and the parity audit are in the table above. "Before" values are a run of origin/main 8782e4d (after #284, #285, #287).
+nodes the PoB tree lacks (records `e12b06f5...`); mana 84 ok; recovery 78 ok; geometry (live PoB) `/2` and `/3` outputs identical to the committed ones; the PoB scenario comparisons inside
+typed-hit/6, the defences audits and the parity audit are in the table above. "Before" values are a run of origin/main 8782e4d (after #284, #285, #287); #288 (recovery) moved none of them.
 
 Not changed here, by decision: O1 (catalog export), O3 and M1 to M4 (see their rows), and T4. T4's support text is in the client; reading the
 26 stats from it replaces the v1/v2 support catalog and moves every digest that embeds the damage snapshot, so it belongs with the v1/v2
