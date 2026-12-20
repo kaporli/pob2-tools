@@ -1,6 +1,6 @@
 # PoB scenarios for lexicon stats (PoB 0.26.0, commit 2e216b1)
 
-> Digest note (#292): the damage snapshot hash is now `890901cb...` (was `6a14155b...`; the support catalog is v3, read from the client stat text). The commands below use it; the results are unchanged (the rule label of scored builds reads typed-hit/8 where it read typed-hit/6). See `docs/evidence/P07/supports-client-434e656/README.md`.
+> Digest note (#292): the damage snapshot hash is now `890901cb...` (was `6a14155b...`; the support catalog is v3, read from the client stat text). The commands below use it; the results are unchanged; the typed-hit/4 and typed-hit/5 command lines are retired audits and only historical (the rule label of scored builds reads typed-hit/8 where it read typed-hit/6). See `docs/evidence/P07/supports-client-434e656/README.md`.
 
 31 scenarios computed by Path of Building PoE2 0.26.0 at commit 2e216b1, passive tree 1_0, 8 classes, character levels 30 to 89.
 They exercise stats that the client stat lexicon (docs/specs/passives.md, #259) reads and the old hand tables did not:

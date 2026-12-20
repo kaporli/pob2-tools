@@ -225,7 +225,7 @@ tags). The 6 that differ: `support_controlled_destruction_spell_damage_+%_final`
 `support_additional_fissures_damage_+%_final` (the text names no scope, the table had Hit), `support_slow_cast_spell_damage_+%_final` (text: Supported Spells, tag Spell, the table none),
 `support_sunblast_hazard_hazard_damage_+%_final` (text: Hazards created by Supported Skills, tag Hazard, the table none), `support_wall_fortress_hit_damage_+%_final` (text: with Hits, tag Hit, the table none),
 `trigger_meta_gem_damage_+%_final` (a meta gem stat: "Socketed Skills", the id is not support-scoped, v3 refuses it). Of the 3 neutral stats, `support_melee_physical_damage_attack_speed_+%_final` is the attack speed row of the support (modeled), the other
-two (area of effect, wall length) are geometry stats and stay neutral.
+two (area of effect, wall length) are geometry stats and stay neutral. The neutral stats are a rule on the id (`_GEOMETRY`, 9 ids in this build); no effect is modeled that the table did not model because of it.
 
 Moved digests (build 27491293), every one by the same cause: the damage snapshot now holds the v3 support entries read from the client text (24 effects; the v2 snapshot had 13).
 
@@ -234,6 +234,7 @@ Moved digests (build 27491293), every one by the same cause: the damage snapshot
 | damage snapshot (`typed_v3.capture`, `--damage-hash`) | `6a14155b19d40b406f2bf4921e5e223a403cac8bea13b49855dc55a332eb2cb7` (v2) | `890901cb5773c713b38b3a02d48ff7826754cafc91904cb37582aa3ca12b4e9f` (v3; the v3 snapshot before the gem files were read was `ba3a7bdc...`) |
 | smoke `scores_digest` (13 runs) | `c072c515...` and the others of `pob-free-2-8782e4d` | `2f85401b...` and the others (the evidence README lists all 13) |
 | smoke `ranking_digest` of the two scorable pools | `6753e9b1...`, `995dfeec...` | `dbfa5cc9...`, `64fc91f2...` |
+| `typed_damage/1` and `/2` snapshots (`typed-damage.md`, `stat-sets.md`) | `56872b62...`, `29c13dcf...` | `bf4ccc43...`, `72d14141...` (no v1 support entries; `supports` is empty) |
 | support wording map hash | `91fdbf56...` | `721d2ab2...` |
 | scorer rule label | `typed-hit/6` | `typed-hit/8` (keystones oracle output lines) |
 

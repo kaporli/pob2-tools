@@ -289,7 +289,7 @@ def hit(engine, *supports, **kw):
     return out
 
 
-def test_v3_catalog_selects_typed_hit_8_and_v2_stays_typed_hit_6():
+def test_v3_supports_select_typed_hit_8_and_a_snapshot_without_supports_stays_typed_hit_6():
     v3, _ = attack_engine(ALL_V3, "v3")
     v2, _ = attack_engine()
     assert (v3.rule, v2.rule) == ("typed-hit/8", "typed-hit/6")
