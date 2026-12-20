@@ -1,15 +1,15 @@
 # Weapon-class rows and gear rows from the client lexicon
 
-Rule `typed-hit/6` is [typed-hit/5](typed-hit-5.md) plus three changes. `typed-hit/1` to `/5` are unchanged: their results
-and digests are pinned (typed-hit/4 `664076ca...`, typed-hit/5 `a12ee642...`).
+Rule `typed-hit/6` is [typed-hit/5](typed-hit-5.md) plus three changes. `typed-hit/1` to `/3` are unchanged: their results
+and digests are pinned. `typed-hit/4` and its audit are retired, and so is the `typed-hit/5` audit (#259, PR 2): both needed `gear_mods/1`.
 
 ## Selection
 
 A `catalog.gear_mods/2` snapshot selects the rule: `DamageReplay(gear=(snapshot, hash[, only]))` with a `skill_conversions/2`
-snapshot gives `typed-hit/6`; with a `/1` conversions snapshot it refuses. A `gear_mods/1` snapshot keeps `/4` and `/5`. No flag.
-`python -m pob2opt.catalog.gear --install $game --tools $tools --schema catalog.gear_mods/2` captures it: the `/1` mods
-plus `stat_text` (the `Stats` row and the description entry of every stat on an item mod), as `catalog.passives/2` does.
-`capture()` defaults to `/1`, so every earlier audit command and its hash is unchanged.
+snapshot gives `typed-hit/6`; with a `/1` conversions snapshot it refuses. A `gear_mods/1` snapshot is refused (`gear.load`: retired). With no gear snapshot
+the run is `typed-hit/5`. No flag.
+`python -m pob2opt.catalog.gear --install $game --tools $tools` captures it: the mods plus `stat_text` (the `Stats` row and the
+description entry of every stat on an item mod), as `catalog.passives/2` does.
 
 ## Weapon-class rows
 
@@ -29,7 +29,7 @@ Global gear rows come from the lexicon (`client_stats.rows`) instead of the hand
 block (`_LOCAL`) and the local armour stats (`_LOCAL_ARMOUR`) keep their handling and are read first. A mod is no longer refused
 whole when one of its stats is refused: it gives the stats the lexicon reads and lists the others (`partial`, `refusals`), as a
 passive node does (the hand table refuses a mod with a refused damage stat). `gear.load(..., only=...)` pins the stat set for audits.
-The hand table stays as the test reference: of its 97 stats, 58 are on item mods; the lexicon gives the hand rows for 57 and
+The hand table is gone from the engine; `scripts/pob_stat_table.py` keeps it as the test reference: of its 97 stats, 58 are on item mods; the lexicon gives the hand rows for 57 and
 differs on `sword_attack_speed_+%` by PoB's `Hit` tag only (`tests/unit/test_typed_hit6.py`).
 
 ## Rows without a consumer

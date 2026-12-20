@@ -1,0 +1,45 @@
+                ok  fireball_fire_nodes+body/baseline
+                ok  fireball_fire_nodes+res+body/baseline
+                ok  mace_strike_phys_pct+body/baseline
+node not in PoB tree  mace_strike_phys_pct+body/melee_attack_speed_node_8184
+                    note: no node 8184
+                ok  mace_strike_phys_pct+body/melee_attack_speed_node_13987
+                ok  mace_strike_phys_pct+body/melee_attack_speed_node_48531
+                ok  mace_strike_phys_pct+body/gain_as_lightning_mod
+                ok  fireball_fire_nodes+body/gain_as_lightning_spell_mod
+                ok  mace_strike_phys_pct+body/melee_gem_level_mod
+                ok  mace_strike_phys_pct+body/melee_gem_level_two_mod
+                ok  fireball_fire_nodes+body/max_resist_override_mod
+                ok  fireball_fire_nodes+body/armour_elemental_mod
+                ok  fireball_fire_nodes+res+body/pen_fire_25_mod
+                ok  fireball_fire_nodes+res+body/pen_fire_past_zero_mods
+                ok  fireball_fire_nodes+res+body/pen_elemental_mod
+                ok  fireball_fire_nodes+res+body/pen_cold_on_fire_mod
+                ok  fireball_fire_nodes+res+body/pen_below_zero_mods
+                ok  fireball_fire_nodes+res+body/exposure_fire_20_state
+                ok  fireball_fire_nodes+res+body/exposure_then_penetration
+                ok  fireball_fire_nodes+res+body/exposure_cold_on_fire_spell
+                ok  mace_strike_phys_pct+body/intimidated_10_state
+                ok  fireball_fire_nodes+res+body/crit_pen_zealotry_mod
+                ok  fireball_fire_nodes+res+body/crit_pen_zealotry_no_condition_mod
+                ok  fireball_fire_nodes+res+body/crit_pen_zealotry_and_fire_pen_mods
+                ok  fireball_fire_nodes+res+body/intimidated_10_state_spell
+                ok  fireball_fire_nodes+body/armour_elemental_node_32764
+node not in PoB tree  fireball_fire_nodes+body/armour_elemental_node_35907
+                    note: no node 35907
+                ok  fireball_fire_nodes+body/armour_elemental_node_62034
+{'ok': 26, 'node not in PoB tree': 2}
+records e12b06f56bf50ef6210102661b993627f7dd6b253dd33919e97b85d4f02bd580
+Traceback (most recent call last):
+  File "C:\Users\Elias\PycharmProjects\pob2-tools\runs\engine-pob-free2\scripts\check_round3_pob.py", line 257, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "C:\Users\Elias\PycharmProjects\pob2-tools\runs\engine-pob-free2\scripts\check_round3_pob.py", line 252, in main
+    args.json.write_text(json.dumps(rows, indent=1, default=str) + "\n", encoding="utf-8", newline="\n")
+  File "C:\Users\Elias\AppData\Local\Programs\Python\Python312\Lib\pathlib.py", line 1047, in write_text
+    with self.open(mode='w', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Elias\AppData\Local\Programs\Python\Python312\Lib\pathlib.py", line 1013, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\Elias\\PycharmProjects\\pob2-tools\\runs\\engine-pob-free2\\UsersEliasAppDataLocalTemppf2oracle\\round3-rows.json'

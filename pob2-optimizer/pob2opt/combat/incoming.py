@@ -1,6 +1,6 @@
-"""Incoming hit mitigation and survival: the player side of mitigation.py (PoB 2e216b1, CalcDefence.lua).
+"""Incoming hit mitigation and survival: the player side of mitigation.py.
 
-Pure arithmetic on explicit inputs. Floats and PoB's rounding (floor(x + 0.5)) are used where PoB uses them.
+Pure arithmetic on explicit inputs. Floats and half-up rounding (floor(x + 0.5)) are used.
 Omitted: block, suppression, deflect, dodge, avoidance, damage taken as/more/less, flat taken, armour from other
 sources, mana (mind over matter), ward, aegis, guard, allies, life loss prevention, recoup, recovery, regeneration.
 """
@@ -10,21 +10,18 @@ import math
 from dataclasses import dataclass
 
 from ..catalog.client_constants import Constants
+from ..catalog.engine_constants import (ARMOUR_RATIO, CHAOS_ES_MULTIPLIER, HITS_MAX_DAMAGE, HITS_MAX_ITERATIONS,
+                                        HITS_SPEEDUP, MAX_RESIST_CAP, RESIST_FLOOR)
 
-TYPES = ("physical", "lightning", "cold", "fire", "chaos")  # PoB dmgTypeList order
+TYPES = ("physical", "lightning", "cold", "fire", "chaos")  # the engine's type order
 ELEMENTS = ("lightning", "cold", "fire", "chaos")  # the resisted types
-ARMOUR_RATIO = 10  # PoB Data.lua 270, no client source found
 # Physical reduction cap (Character.ot) and evade cap (GameConstants) come from the client constants, `rules`.
-MAX_RESIST = 90  # Data.lua MaxResistCap
-RESIST_FLOOR = -200  # Data.lua ResistFloor
-HITS_SPEEDUP = 8  # Data.lua 312 ehpCalcSpeedUp
-HITS_MAX_DAMAGE = 100000000  # Data.lua 314 ehpCalcMaxDamage
-HITS_MAX_ITERATIONS = 50  # Data.lua 316 ehpCalcMaxIterationsToCalc
-CHAOS_ES_MULTIPLIER = 2  # CalcDefence 591: ES takes double chaos damage
+# The constants below have no client source: see catalog.engine_constants.
+MAX_RESIST = MAX_RESIST_CAP
 
 
 def pob_round(x: float) -> int:
-    """Common.lua 732: floor(x + 0.5)."""
+    """Round half up: floor(x + 0.5)."""
     return math.floor(x + 0.5)
 
 
@@ -68,7 +65,7 @@ def _pairs(value: object, name: str, allowed: tuple[str, ...], lo: float, hi: fl
 class Defences:
     """Life and energy shield pools, armour, evasion and resistances after caps (unlisted resistances are 0).
 
-    `life` is PoB LifeRecoverable (LifeUnreserved, at least 1). Physical resistance does not exist here.
+    `life` is the recoverable life (unreserved, at least 1). Physical resistance does not exist here.
     """
 
     life: int
@@ -91,11 +88,11 @@ class Defences:
 
 @dataclass(frozen=True)
 class Hit:
-    """One enemy hit: raw damage per type, accuracy, crit and penetration, as PoB's enemy config reads them.
+    """One enemy hit: raw damage per type, accuracy, crit and penetration.
 
-    `crit_bonus` is PoB enemyCritDamage (percent extra; the client's Monster.ot base_critical_hit_damage_bonus). `penetration` is elemental
+    `crit_bonus` is the enemy crit damage (percent extra; the client's Monster.ot base_critical_hit_damage_bonus). `penetration` is elemental
     penetration, `overwhelm` is physical damage reduction overwhelm, both percent points. `hit_rate` (hits per
-    second) is only needed by survival(); PoB's default enemy speed is 700 ms, i.e. 1 / 0.7.
+    second) is only needed by survival(); a default enemy speed is 700 ms, i.e. 1 / 0.7.
     """
 
     damage: tuple[tuple[str, float], ...]
@@ -134,30 +131,30 @@ class Incoming:
 
 
 def monster_hit_chance(evasion: int, accuracy: int) -> int:
-    """CalcDefence 41: percent chance an enemy hit lands, 5 to 100."""
+    """Percent chance an enemy hit lands, 5 to 100."""
     raw = (1 - (0.95 * evasion) / (evasion + 4 * accuracy)) * 100 if evasion + 4 * accuracy else 100
     return max(min(pob_round(raw), 100), 5)
 
 
 def evade_chance(evasion: int, accuracy: int, *, rules: Constants) -> int:
-    """CalcDefence 1511-1515, 1523: 100 - hit chance, 0 to 95. PoB applies it to melee, projectile and spell alike."""
+    """100 - hit chance, 0 to the evade cap. It applies to melee, projectile and spell alike."""
     return max(0, min(rules.evade_cap, 100 - monster_hit_chance(evasion, accuracy)))
 
 
 def armour_reduction(armour: int, raw: float) -> int:
-    """CalcDefence 57-69: percent of a physical hit of `raw` absorbed by `armour`, rounded, before the cap."""
+    """Percent of a physical hit of `raw` absorbed by `armour`, rounded, before the cap."""
     if armour == 0 and raw == 0:
         return 0
     return pob_round(armour / (armour + raw * ARMOUR_RATIO) * 100)
 
 
 def _resist_multiplier(resist: int, pen: int) -> float:
-    """CalcDefence 2549: penetration only lowers positive resistance, never below 0."""
+    """Penetration only lowers positive resistance, never below 0."""
     return 1 - (max(resist - pen, 0) if resist > 0 else resist) / 100
 
 
 def taken_per_hit(defences: Defences, hit: Hit, *, rules: Constants) -> Incoming:
-    """Damage reaching the pools from one hit (CalcDefence 2250-2256, 2509-2562, 2590)."""
+    """Damage reaching the pools from one hit."""
     if not isinstance(defences, Defences):
         raise TypeError("defences must be a Defences")
     if not isinstance(hit, Hit):
@@ -193,9 +190,9 @@ def taken_per_hit(defences: Defences, hit: Hit, *, rules: Constants) -> Incoming
 
 
 def max_hit(defences: Defences, kind: str, penetration: int = 0, overwhelm: float = 0, *, rules: Constants) -> int:
-    """Largest raw hit of one type that does not kill (CalcDefence 3693-3745, 3793), no conversion.
+    """Largest raw hit of one type that does not kill, no conversion.
 
-    Pool is life plus energy shield (halved for chaos). Armour makes physical a quadratic, solved as PoB does.
+    Pool is life plus energy shield (halved for chaos). Armour makes physical a quadratic, solved exactly.
     """
     if not isinstance(defences, Defences):
         raise TypeError("defences must be a Defences")
@@ -225,7 +222,7 @@ def max_hit(defences: Defences, kind: str, penetration: int = 0, overwhelm: floa
 
 
 def _reduce(life: float, es: float, damage: dict[str, float]) -> tuple[float, float, float]:
-    """calcs.reducePoolsByDamage 472-700 for life and energy shield: chaos first, energy shield then life."""
+    """Reduce life and energy shield by the damage: chaos first, energy shield then life."""
     overkill = 0.0
     for kind in reversed(TYPES):
         rest = damage.get(kind)
@@ -249,7 +246,7 @@ def _reduce(life: float, es: float, damage: dict[str, float]) -> tuple[float, fl
 
 
 def _hits_to_die(life0: float, es0: float, dmg: dict[str, float], cycles: int, counter: list[int]) -> float:
-    """numberOfHitsToDie, CalcDefence 2021-2190: repeat hits, batching 8x recursively to stay within 50 iterations."""
+    """Hits to die: repeat hits, batching 8x recursively to stay within 50 iterations."""
     if sum(dmg.values()) == 0:
         return math.inf
     life, es = life0, es0
@@ -294,7 +291,7 @@ class Survival:
 
 
 def survival(defences: Defences, hit: Hit, duration: float, *, rules: Constants) -> Survival:
-    """PoB's deterministic hits-to-die against a repeating hit (CalcDefence 3222, 3359-3396, 3403).
+    """Deterministic hits-to-die against a repeating hit.
 
     dies_before is time_to_death < duration. Evasion enters as the chance a hit does not land.
     """

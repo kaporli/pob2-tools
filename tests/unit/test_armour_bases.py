@@ -12,6 +12,7 @@ from pob2opt.domain.identity import content_hash
 
 sys.path[:0] = [str(Path(__file__).resolve().parents[2] / "scripts"), str(Path(__file__).resolve().parent)]
 import check_armour_bases  # noqa: E402
+import hand_stat_text  # noqa: E402
 from test_defences import GEAR, PASSIVES, WEAPONS, index, wear  # noqa: E402
 
 CLASSES = ["Helmet", "Body Armour", "Shield"]
@@ -128,10 +129,10 @@ def test_bare_base_adds_its_defences_with_no_refusal():
 
 
 def test_local_defence_mods_scale_the_base_and_global_ones_scale_the_total():
-    mods = {**GEAR, "Eva1": {"id": "Eva1", "level": 1, "granted": False, "stats": [
+    mods = hand_stat_text.gear_index({**GEAR, "Eva1": {"id": "Eva1", "level": 1, "granted": False, "stats": [
         ["base_evasion_rating", [1, 99]], ["evasion_rating_+%", [1, 99]]]},
         "Arm1": {"id": "Arm1", "level": 1, "granted": False, "stats": [
-            ["base_physical_damage_reduction_rating", [1, 99]]]}}
+            ["base_physical_damage_reduction_rating", [1, 99]]]}})
     items = [wear("Body Armour", "Metadata/B1", ("Eva1", [30, 40])), wear("Ring 1", "R", ("Arm1", [20]))]
     # Item evasion round((50 + 30) * 1.4) = 112, plus the class 7. Armour: (115 + 20) * 1.3 (node 10: 30% Armour).
     got = run(items, nodes=(10,), gear=mods)
@@ -244,7 +245,6 @@ def test_local_armour_stats_become_local_rows_only_on_armour_slots():
     assert [(r["name"], r["kind"], r["value"]) for r in got["rows"]] == [
         ("Armour", "BASE", 5), ("EnergyShield", "BASE", 6), ("ArmourAndEnergyShield", "INC", 7),
         ("Armour", "INC", 8), ("Evasion", "INC", 8), ("EnergyShield", "INC", 8)]
-    assert gear.classify("local_energy_shield_+%") == "" and gear.classify("local_energy_shield_+%", "hit") != ""
     assert gear.item_modifiers([wear("Weapon 2", "Targe", ("L2", [7]))], mods, WEAPONS)["rows"]
     for slot, base in (("Ring 1", "R"), ("Weapon 2", "Bow1")):
         with pytest.raises(ValueError, match="non-armour"):

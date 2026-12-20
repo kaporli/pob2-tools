@@ -32,8 +32,8 @@ class HitRequest:
     followups: tuple[FollowUp, ...] = ()
     part: int = 1
     accuracy: int | None = None
-    nodes: tuple[int, ...] = ()  # allocated passive graph ids (typed-hit/4)
-    items: tuple = ()  # worn items as catalog.gear.item_modifiers takes them (typed-hit/4)
+    nodes: tuple[int, ...] = ()  # allocated passive graph ids (typed-hit/5 and later)
+    items: tuple = ()  # worn items as catalog.gear.item_modifiers takes them (typed-hit/5 and later)
     character: tuple | None = None  # (class name, level) for the base accuracy when accuracy is None (typed-hit/5)
     # typed-hit/7: the game's condition strings that hold, matched verbatim against the rows' `requires` entries.
     conditions: frozenset = frozenset()
@@ -103,7 +103,7 @@ def _two_slots(requirements):
 
 
 def hit_chance(accuracy, evasion):
-    """PoB calcs.hitChance in whole percent: round(1.25 acc / (acc + 0.3 evasion)), within 5..100."""
+    """Hit chance in whole percent: round(1.25 acc / (acc + 0.3 evasion)), within 5..100."""
     if accuracy < 0:
         return 5
     if accuracy == 0 and evasion == 0:
@@ -258,13 +258,15 @@ class DamageReplay:
             self._v4 = self._crit
             if self._v4:
                 if conversions is None:
-                    raise ValueError("typed-hit/4 needs a skill conversions snapshot")
+                    raise ValueError("nodes and items need a skill conversions snapshot")
+                if conversions[0].get("schema") != skill_conversions.SCHEMA2:
+                    raise ValueError("typed-hit/4 is retired: a skill conversions /2 snapshot is required")
                 self._conv = skill_conversions.load(*conversions)
-                # A /2 snapshot (mods mapped to PoB names) selects typed-hit/5, a /1 snapshot typed-hit/4.
                 self._conv_mods = skill_conversions.details(conversions[0])
                 self._area = skill_conversions.areas(conversions[0])
-                self._rule = "typed-hit/5" if conversions[0]["schema"] == skill_conversions.SCHEMA2 else "typed-hit/4"
-                # A gear_mods/2 snapshot (rows from the client stat lexicon) selects typed-hit/6: /5 plus weapon-class rows.
+                # Without a gear snapshot the run is typed-hit/5 (passives only). A gear_mods/2 snapshot (rows from the
+                # client stat lexicon) selects typed-hit/6: /5 plus weapon-class rows. gear_mods/1 is retired (gear.load).
+                self._rule = "typed-hit/5"
                 if getattr(self._gear, "derived", None) is not None:
                     if self._rule != "typed-hit/5":
                         raise ValueError("a gear_mods/2 snapshot needs a skill conversions /2 snapshot (typed-hit/6)")
@@ -410,7 +412,7 @@ class DamageReplay:
     def _crit_input(self, req, attack, weapon, mods=None, weapon_crit=None, rows=()):
         """Hit and base crit chance for one request. Attacks need an accuracy, spells always hit.
 
-        mods (typed-hit/4): the character's bucketed rows. weapon_crit: the weapon's crit in percent
+        mods (typed-hit/5 and later): the character's bucketed rows. weapon_crit: the weapon's crit in percent
         after its local block.
         """
         evasion = req.enemy.evasion
@@ -418,7 +420,7 @@ class DamageReplay:
             if req.accuracy is not None:
                 final = req.accuracy if mods is None else mods.accuracy(req.accuracy)
             elif req.character is not None:
-                final = mods.accuracy_pob(class_catalog.accuracy(
+                final = mods.accuracy_exact(class_catalog.accuracy(
                     self._class, *req.character, list(rows) + self._reward_attributes(req)))
             else:
                 raise ValueError("accuracy required")
@@ -427,9 +429,9 @@ class DamageReplay:
             hit = 100
         row = self._crits[req.skill, req.level, req.part]
         own = row["crit_raw"]
-        # crit_raw takes AttackCritChance when nonzero, else SpellCritChance (PoB parity).
+        # crit_raw takes AttackCritChance when nonzero, else SpellCritChance (model choice).
         if row["attack_raw"] and row["spell_raw"] and row["attack_raw"] != row["spell_raw"]:
-            raise ValueError("crit source ambiguous: attack and spell crit columns differ, PoB uses the attack column")
+            raise ValueError("crit source ambiguous: attack and spell crit columns differ, the attack column is used")
         if attack:
             raw = weapon["crit_raw"] if own is None else own
         else:
@@ -509,7 +511,7 @@ class DamageReplay:
         if (req.conditions or req.counts) and self._rule not in _V6:
             raise ValueError("conditions need typed-hit/6 snapshots (typed-hit/7)")
         if (req.nodes or req.items) and not self._v4:
-            raise ValueError("nodes and items require typed-hit/4")
+            raise ValueError("nodes and items need passives or gear snapshots (typed-hit/5 or later)")
         if req.jewels and (not self._v4 or self._jewels is None):
             raise ValueError("jewels need typed-hit/6 snapshots and a jewels snapshot")
         if (req.choices or req.enemy_states) and not self._round3:
@@ -643,7 +645,7 @@ class DamageReplay:
                     character["counts"] = tuple(sorted({(c, req.counts[c]) for e in mods.enabled for c in e[4]
                                                         if modifiers.is_counted(c)}))
             if mods is not None and mods.flat:
-                # Flat added damage joins the base before the skill multiplier (CalcOffence.lua 4351-4356).
+                # Flat added damage joins the base before the skill multiplier.
                 raw = dict(raw)
                 for kind, (x, y) in mods.flat.items():
                     lo, hi = raw.get(kind, (0, 0))
@@ -659,7 +661,7 @@ class DamageReplay:
             if r3 is not None and r3.gain:
                 conv_mods = list(conv_mods) + r3.gain
             if conv_mods:
-                # Conversion and gain-as act on the base by type, before INC and MORE (CalcOffence.lua 4381-4390).
+                # Conversion and gain-as act on the base by type, before INC and MORE.
                 ranges = conversion.apply(ranges, conv_mods)
                 if ks is not None and "damage_75_to_fire" in ks.flags:
                     # Deal no non-fire damage: the unconverted rest of every other type is not dealt.

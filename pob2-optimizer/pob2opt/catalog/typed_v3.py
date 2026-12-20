@@ -18,10 +18,10 @@ def _raw(row, key, what, signed=False):
 
 
 def _entry(effect_id, level, part, own, base, tables):
-    """Raw columns in hundredths of a percent and the value PoB skills.lua exports as critChance.
+    """Raw columns in hundredths of a percent and the skill critical strike chance.
 
     Primary set: AttackCritChance when nonzero. Later sets: base plus set AttackCritChance
-    when the set's own value is nonzero. SpellCritChance is recorded, PoB does not read it.
+    when the set's own value is nonzero. SpellCritChance is recorded and not read.
     """
     entry = {"effect_id": effect_id, "level": level, "part": part,
              "attack_raw": None, "spell_raw": None, "crit_raw": None}
@@ -32,8 +32,8 @@ def _entry(effect_id, level, part, own, base, tables):
     row = rows[own]
     entry["attack_raw"] = _raw(row, "AttackCritChance", w, signed=part > 1)
     entry["spell_raw"] = _raw(row, "SpellCritChance", w, signed=True)
-    # PoB critChance equals AttackCritChance when nonzero, else SpellCritChance
-    # (checked against PoB 2e216b1 exports, e.g. Arc 900 -> 9). Later sets add the base value.
+    # The skill crit chance is AttackCritChance when nonzero, else SpellCritChance
+    # (e.g. Arc 900 -> 9). Later sets add the base value.
     for key, raw in (("AttackCritChance", entry["attack_raw"]), ("SpellCritChance", entry["spell_raw"])):
         if raw:
             entry["crit_raw"] = raw

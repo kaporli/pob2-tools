@@ -1,7 +1,6 @@
 """Monster stats per level from the client (`DefaultMonsterStats`): damage, accuracy, evasion, armour, life.
 
-The table is read as the client stores it (Data/Balance/DefaultMonsterStats.datc64, pinned schema). Nothing here reads
-Path of Building. The caps and the critical damage bonus of monsters are in `catalog.client_constants` (Monster.ot).
+The table is read as the client stores it (Data/Balance/DefaultMonsterStats.datc64, pinned schema). The caps and the critical damage bonus of monsters are in `catalog.client_constants` (Monster.ot).
 See docs/specs/client-score.md.
 """
 from __future__ import annotations

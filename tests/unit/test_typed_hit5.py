@@ -10,7 +10,7 @@ from pob2opt.combat.encounter import Actor, Target
 from pob2opt.combat.mitigation import Enemy
 from pob2opt.domain.identity import content_hash
 from damage_fixtures import LIMIT
-from hit4_fixtures import conversions, conversions2, damage, gear_snapshot, passive_snapshot
+from hit4_fixtures import conversions, conversions2, damage, passive_snapshot
 
 P2C = "active_skill_base_physical_damage_%_to_convert_to_cold"
 P2F = "active_skill_base_physical_damage_%_to_convert_to_fire"
@@ -20,9 +20,9 @@ SPELL = {"physical": [100, 200]}
 
 
 def engine(conv, nodes=(), **kw):
-    pas, gear = passive_snapshot(*nodes), gear_snapshot()
-    return DamageReplay(*damage(False, spell=SPELL, **kw), passives=(pas, content_hash(pas)),
-                        gear=(gear, content_hash(gear)), conversions=conv)
+    """Passives and conversions, no gear snapshot: typed-hit/5."""
+    pas = passive_snapshot(*nodes)
+    return DamageReplay(*damage(False, spell=SPELL, **kw), passives=(pas, content_hash(pas)), conversions=conv)
 
 
 def run(eng, **kw):
@@ -103,16 +103,19 @@ def test_rows_for_other_levels_and_parts_are_untouched():
     assert ranges(run(eng)) == {"physical": (F(100), F(200))}
 
 
-def test_empty_conversion_snapshot_equals_typed_hit_4_and_3():
-    new, old = run(engine(conversions2())), run(engine(conversions()))
+def test_empty_conversion_snapshot_equals_typed_hit_3():
+    new = run(engine(conversions2()))
     base = run(DamageReplay(*damage(False, spell=SPELL)))
-    assert new.rule == "typed-hit/5" and old.rule == "typed-hit/4" and base.rule == "typed-hit/3"
-    assert new.hits == old.hits == base.hits
+    assert new.rule == "typed-hit/5" and base.rule == "typed-hit/3"
+    assert new.hits == base.hits
 
 
-def test_a_v1_snapshot_keeps_refusing():
-    out = run(engine(conversions(("fire", 1, 1, P2C))))
-    assert out.rule == "typed-hit/4" and out.gaps == ("skill damage conversion unmodeled",)
+def test_a_v1_snapshot_is_retired():
+    with pytest.raises(ValueError, match="typed-hit/4 is retired"):
+        engine(conversions(("fire", 1, 1, P2C)))
+    snap, digest = conversions(("fire", 1, 1, P2C))
+    with pytest.raises(ValueError, match="retired"):
+        skill_conversions.load(snap, digest)
 
 
 # conversion.py arithmetic against PoB's own numbers (pob_hits.json, PoB 0.26.0)
@@ -180,31 +183,43 @@ def test_projection_v2_maps_sums_and_refuses_with_reasons():
              ("non_skill_base_all_damage_%_to_gain_as_fire_with_attacks", 5), ("minion_x_convert_y", 1),
              ("wyvern_devour_gain_as_lightning", 20), ("base_physical_damage_%_to_convert_to_cold", 10),
              ("skill_convert_%_physical_damage_to_random_element", 25), ("active_skill_base_physical_damage_%_to_gain_as_fire", 7)]
-    (row,) = skill_conversions.project_conversions(_tables(const, [(P2C, 20)]), LV, [], skill_conversions.SCHEMA2)
+    (row,) = skill_conversions.project_conversions(_tables(const, [(P2C, 20)]), LV, [])
     assert {(m["stat"], m["name"], m["value"]) for m in row["mods"]} == {
         (P2C, "SkillPhysicalDamageConvertToCold", 50), ("active_skill_base_physical_damage_%_to_gain_as_fire", "PhysicalDamageGainAsFire", 7)}
     assert {r["stat"]: r["reason"] for r in row["refused"]} == {
-        "windstorm_gain_as_corresponding_element_if_empowered": "conditional in PoB",
-        "non_skill_base_all_damage_%_to_gain_as_fire_with_attacks": "conditional in PoB",
+        "windstorm_gain_as_corresponding_element_if_empowered": "conditional stat",
+        "non_skill_base_all_damage_%_to_gain_as_fire_with_attacks": "conditional stat",
         "minion_x_convert_y": "minion modifier",
-        "wyvern_devour_gain_as_lightning": "no unconditional PoB stat mapping",
+        "wyvern_devour_gain_as_lightning": "no unconditional engine stat mapping",
         "base_physical_damage_%_to_convert_to_cold": "global conversion mod, not a skill conversion",
         "skill_convert_%_physical_damage_to_random_element": "random element conversion"}
     assert len(row["stats"]) == len(row["mods"]) + len(row["refused"]) == 8
 
 
-def test_projection_v1_is_unchanged_and_ignores_add_as():
+def test_projection_catches_add_as_wording():
     const = [(P2C, 30), ("physical_damage_%_to_add_as_fire", 7)]
-    rows = skill_conversions.project_conversions(_tables(const), LV, [])
-    assert rows == [{"effect_id": "a", "level": 1, "part": 1, "stats": [P2C]}]
+    (row,) = skill_conversions.project_conversions(_tables(const), LV, [])
+    assert row["stats"] == sorted([P2C, "physical_damage_%_to_add_as_fire"])
+    assert [(r["stat"], r["reason"]) for r in row["refused"]] == [
+        ("physical_damage_%_to_add_as_fire", "no unconditional engine stat mapping")]
 
 
-def test_projection_v2_catches_other_gain_wording_v1_does_not():
+def test_projection_catches_other_gain_wording():
     odd = "twister_gain_%_elemental_damage_of_corresponding_type"
     const = [(odd, 30), ("base_life_gain_per_target", 5), ("life_gained_on_damage", 4)]
-    (row,) = skill_conversions.project_conversions(_tables(const), LV, [], skill_conversions.SCHEMA2)
-    assert row["stats"] == [odd] and row["refused"][0]["reason"] == "no unconditional PoB stat mapping"
-    assert skill_conversions.project_conversions(_tables(const), LV, []) == []
+    (row,) = skill_conversions.project_conversions(_tables(const), LV, [])
+    assert row["stats"] == [odd] and row["refused"][0]["reason"] == "no unconditional engine stat mapping"
+
+
+def test_stat_map_has_the_client_twins_and_the_per_source_gain_ids():
+    sm = skill_conversions.STAT_MAP
+    assert len(sm) == 68
+    assert sm["active_skill_physical_damage_%_to_convert_to_cold"] == "SkillPhysicalDamageConvertToCold"
+    assert sm["active_skill_cold_damage_%_to_convert_to_lightning"] == "SkillColdDamageConvertToLightning"
+    assert sm["active_skill_fire_damage_%_to_gain_as_cold"] == "FireDamageGainAsCold"
+    assert sm["active_skill_chaos_damage_%_to_gain_as_chaos"] == "ChaosDamageGainAsChaos"
+    assert sm["active_skill_all_damage_%_to_gain_as_lightning"] == "DamageGainAsLightning"
+    assert sm["active_skill_base_all_damage_%_to_gain_as_lightning"] == "DamageGainAsLightning"
 
 
 def test_stat_map_matches_skill_stat_map_shape():
@@ -238,9 +253,9 @@ AREA_SUPPORT = {"effect_id": "SupArea", "level": 1, "effect_row": 1, "level_row"
 
 
 def area_engine(area, nodes=()):
-    pas, gear = passive_snapshot(*nodes), gear_snapshot()
+    pas = passive_snapshot(*nodes)
     return DamageReplay(*damage(False, spell=SPELL, supports=(AREA_SUPPORT,)), passives=(pas, content_hash(pas)),
-                        gear=(gear, content_hash(gear)), conversions=conversions2(area=area))
+                        conversions=conversions2(area=area))
 
 
 def test_area_support_applies_only_when_the_stat_set_is_area_damage():
@@ -257,14 +272,6 @@ def test_area_flag_scopes_character_rows():
     assert ranges(run(area_engine(True, nodes), nodes=(1,))) == {"physical": (F(120), F(240))}
 
 
-def test_typed_hit_4_still_refuses_a_support_that_needs_area():
-    pas, gear = passive_snapshot(), gear_snapshot()
-    eng = DamageReplay(*damage(False, spell=SPELL, supports=(AREA_SUPPORT,)), passives=(pas, content_hash(pas)),
-                       gear=(gear, content_hash(gear)), conversions=conversions())
-    out = run(eng, supports=(("SupArea", 1),))
-    assert out.status == "unsupported" and "requires" in out.gaps[0]
-
-
 def test_a_level_without_an_area_row_is_refused():
     out = run(engine(conversions2(("fire", 2, 1, [], []))))
     assert out.status == "modeled"  # fire 1 row is added by the fixture
@@ -277,17 +284,16 @@ def test_a_level_without_an_area_row_is_refused():
 def test_projection_v2_area_flag_and_rows_for_every_level():
     levels = LV + [{"effect_id": "b", "level": 1, "set_row": 0, "stat_level_row": 0}]
     tables = _tables([("is_area_damage", 1)])
-    rows = skill_conversions.project_conversions(tables, levels, [], skill_conversions.SCHEMA2)
+    rows = skill_conversions.project_conversions(tables, levels, [])
     assert [(r["effect_id"], r["area"], r["stats"], r["mods"], r["refused"]) for r in rows] == [
         ("a", True, [], [], []), ("b", True, [], [], [])]
-    none = skill_conversions.project_conversions(_tables([(P2C, 30)]), LV, [], skill_conversions.SCHEMA2)
+    none = skill_conversions.project_conversions(_tables([(P2C, 30)]), LV, [])
     assert none[0]["area"] is False and none[0]["stats"] == [P2C]
     only_per_level = _tables([], [("is_area_damage", 0)])
-    assert skill_conversions.project_conversions(only_per_level, LV, [], skill_conversions.SCHEMA2)[0]["area"] is False
+    assert skill_conversions.project_conversions(only_per_level, LV, [])[0]["area"] is False
     snap = {"schema": skill_conversions.SCHEMA2, "rows": rows}
     assert skill_conversions.load(snap, content_hash(snap)) == {}
     assert skill_conversions.areas(snap) == {("a", 1, 1): True, ("b", 1, 1): True}
     bad = {"schema": skill_conversions.SCHEMA2, "rows": [{**rows[0], "area": 1}]}
     with pytest.raises(ValueError, match="area"):
         skill_conversions.load(bad, content_hash(bad))
-    assert skill_conversions.project_conversions(tables, LV, []) == []   # /1 lists conversion rows only

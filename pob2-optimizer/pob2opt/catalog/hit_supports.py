@@ -16,7 +16,7 @@ _SPECS = {
 }
 _ELEMENTAL = ("fire", "cold", "lightning")
 # v2 stat table: stat id -> (kind, damage types or None for all, required skill tags).
-# Frozen v1/v2 table of unconditional MORE and INC damage modifiers (docs/specs/pob-free-inventory.md).
+# Frozen v1/v2 table of unconditional MORE and INC damage modifiers: no client source for it (see the inventory spec under docs/specs).
 _STATS = {
     "support_gem_elemental_damage_+%_final": ("MORE", _ELEMENTAL, ()),
     "support_controlled_destruction_spell_damage_+%_final": ("MORE", None, ("Hit",)),

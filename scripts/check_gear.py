@@ -11,7 +11,8 @@ from collections import Counter
 from pathlib import Path
 
 import pob_oracle
-from pob2opt.catalog import gear, passives
+import pob_stat_table
+from pob2opt.catalog import client_stats, gear, passives
 from pob2opt.domain.identity import content_hash
 
 SLOT = "Weapon 1"
@@ -35,13 +36,32 @@ def excerpt_tables(path):
     return {"Stats": [{"Id": s} for s in ids], "Mods": rows}
 
 
+def classify(stat, index):
+    """Reason a stat is refused by the gear path, or "" when it is modeled: a local stat, or a lexicon row."""
+    if stat in gear._LOCAL or stat in gear._LOCAL_ARMOUR:
+        return ""
+    result = index.derived.get(stat) or {"templates": None, "reason": passives.NO_STAT_TEXT}
+    return "" if result["templates"] else result["reason"]
+
+
+def excerpt_index(path, stats_path):
+    """A GearIndex from a mods.json excerpt and a client stats snapshot (the lexicon's input)."""
+    index = gear.GearIndex(gear.project_item_mods(excerpt_tables(path)))
+    data = client_stats.load(json.loads(Path(stats_path).read_text(encoding="utf-8")))
+    wanted = {s for m in index.values() for s, _ in m["stats"]}
+    index.derived = passives.derive_all({s: {"row": data["stats"].get(s), "entry": data["text"].get(s)}
+                                         for s in wanted})
+    return index
+
+
 def group(stat):
     """Which table models a stat: local (weapon block), hit, defence or weapon-class."""
     if stat in gear._LOCAL:
         return "local"
     if stat in gear._LOCAL_ARMOUR:
         return "local armour"
-    return "weapon-class" if stat in passives._WEAPON_STATS else "defence" if stat in passives._DEFENCE_STATS         else "hit"
+    return ("weapon-class" if stat in pob_stat_table._WEAPON_STATS
+            else "defence" if stat in pob_stat_table._DEFENCE_STATS else "hit")
 
 
 def coverage(index):
@@ -53,7 +73,7 @@ def coverage(index):
             continue
         reasons = set()
         for stat, _ in entry["stats"]:
-            reason = gear.classify(stat) or "modeled"
+            reason = classify(stat, index) or "modeled"
             stats[reason] += 1
             reasons.add(reason)
             if reason == "modeled":
@@ -123,7 +143,7 @@ def compare_roll(entry, end, theirs, index, flags, seen):
     # owns its leftovers; on a fully modeled mod each leftover needs an allowlist entry.
     left = [f[1] for f in found] + refused_mods
     left = [m for m in left if not any(m is c for c in consumed)]
-    owned = any(not gear.classify(s) == "" for s, _ in entry["stats"])
+    owned = any(classify(s, index) != "" for s, _ in entry["stats"])
     extras = [] if owned else [(m["name"], m["value"]) for m in left]
     return bad, rows_ok, local_ok, extras
 
@@ -164,7 +184,8 @@ def main(argv=None):
     ap.add_argument("--install", type=Path)
     ap.add_argument("--tools", type=Path)
     ap.add_argument("--gear-hash", help="expected snapshot digest (required with --install)")
-    ap.add_argument("--excerpt", type=Path, help="mods.json instead of the client")
+    ap.add_argument("--excerpt", type=Path, help="mods.json instead of the client (needs --client-stats)")
+    ap.add_argument("--client-stats", type=Path, help="client stats snapshot: the stat text the lexicon reads")
     ap.add_argument("--pob", type=Path, help="pob_item_mods.json")
     ap.add_argument("--pob-flags", type=Path, help="pob_flags.json (default: next to --pob)")
     ap.add_argument("--allow-drift", action="store_true",
@@ -173,7 +194,9 @@ def main(argv=None):
     ap.add_argument("--show", type=int, default=10, help="mismatch examples to print")
     args = ap.parse_args(argv)
     if args.excerpt:
-        index = gear.project_item_mods(excerpt_tables(args.excerpt))
+        if not args.client_stats:
+            ap.error("--excerpt needs --client-stats (the stat text the lexicon reads)")
+        index = excerpt_index(args.excerpt, args.client_stats)
         print("excerpt (no client build)")
     elif args.install and args.tools:
         if not args.gear_hash:
@@ -200,7 +223,7 @@ def main(argv=None):
     for key, n in sorted(result.items()):
         print(f"  {key}: {n}")
     modeled = {s for e in index.values() if not e["granted"] for s, _ in e["stats"]
-               if gear.classify(s) == ""}
+               if classify(s, index) == ""}
     print("  compared stat occurrences by table:", dict(Counter(g for s, n in seen.items() for g in [group(s)] * n)))
     print("  modeled global stats never compared with PoB:", sorted(modeled - set(seen)))
     for p in problems[: args.show]:

@@ -14,6 +14,7 @@ from collections import Counter
 from pathlib import Path
 
 import pob_oracle
+import pob_stat_table
 from pob2opt.catalog import client_stats, passives
 from pob2opt.domain.identity import content_hash
 
@@ -114,7 +115,7 @@ def reason(index, stat, mode):
     """Reason a stat is not modeled in a mode, or "" when modeled."""
     if mode == "lexicon":
         return lexicon_reason(index, stat)
-    return passives.classify(stat, mode)
+    return pob_stat_table.classify(stat, mode)
 
 
 def coverage(index, mode="all"):
@@ -129,7 +130,7 @@ def coverage(index, mode="all"):
             if why == "modeled":
                 r = index.derived.get(stat)
                 rows = (client_stats.rows(stat, 1, "x", r) if mode == "lexicon" else
-                        passives.make_rows(stat, 1, "x", mode))
+                        pob_stat_table.make_rows(stat, 1, "x", mode))
                 groups[group(rows[0])] += 1
         for why in reasons:
             nodes[why] += 1
@@ -246,7 +247,7 @@ def new_rows(index):
     """Unconditional named rows (no condition, name, weapon class or scale) of stats the hand table lacks, by the
     consumer that would apply them: {"stats", "rows", "hit", "defence", "defence MORE (not summed)", "weapon class",
     "scaled", "applied": [(stat, name, kind)]}. Counts are rows over all nodes."""
-    hand = passives.all_templates()
+    hand = pob_stat_table.all_templates()
     out = Counter()
     seen = set()
     for graph in sorted(index):

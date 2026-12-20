@@ -202,8 +202,8 @@ regexes are the argument to have: the `trigger` and `duration only` ones are bro
 ## #259 cleanup
 
 `pob_row` (passives and gear) moved to `scripts/pob_oracle.py` as `pob_mod_row` and `pob_gear_mod_row`: only scripts and tests called them.
-The hand tables `passives._STATS` and `_EXTRA` stay: shipped `catalog.gear` reads them through `make_rows` on the `gear_mods/1` path (typed-hit/4 and
-/5, gear hash `e7b55cc8...`). Moving them to a test fixture ends those two rules; they go when the rules do.
+The hand tables `_STATS` and `_EXTRA` are out of the engine (#259, PR 2): `gear_mods/1` and typed-hit/4 are retired, and the tables are
+`scripts/pob_stat_table.py`, a test reference.
 
 ## Limits
 

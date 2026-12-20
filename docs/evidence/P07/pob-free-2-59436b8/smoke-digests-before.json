@@ -1,0 +1,67 @@
+{
+ "warrior-uniform": {
+  "scores_digest": "6310feacb72863eec6486856f72bd2e0c0a8c6c9fff464ffd59896edd026f1ec",
+  "ranking_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  "conversions_pin": "15d773ddae09da0d4245ac9b430d3e4a21d4882236aa35e764badfc95dff2526"
+ },
+ "warrior-readable": {
+  "scores_digest": "d3fec0d99cd2f26ff99d04988a1dbec1f5347d9ce3cc45f21969baa92138fa24",
+  "ranking_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  "conversions_pin": "15d773ddae09da0d4245ac9b430d3e4a21d4882236aa35e764badfc95dff2526"
+ },
+ "warrior-scorable": {
+  "scores_digest": "615cca9568192f022c884a18a9e8ccffb7d4947d0d2836c6e6f1fa1df0fd5657",
+  "ranking_digest": "d801d48215d1b3e78f6333e1ea6eeb53a4aa6e1721d7ce651b3a31ebe1b2ae3f",
+  "conversions_pin": "15d773ddae09da0d4245ac9b430d3e4a21d4882236aa35e764badfc95dff2526"
+ },
+ "warrior-filtered": {
+  "scores_digest": "c287b3b07f35f43d7734c725eade3e4aa6cc316948dc34ded074c273b08f2aa8",
+  "ranking_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  "conversions_pin": "15d773ddae09da0d4245ac9b430d3e4a21d4882236aa35e764badfc95dff2526"
+ },
+ "warrior-r3": {
+  "scores_digest": "0380d037386da74325e9d6d9b2828471c1c0a8493313287dae5007598e8390bd",
+  "ranking_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  "conversions_pin": "15d773ddae09da0d4245ac9b430d3e4a21d4882236aa35e764badfc95dff2526"
+ },
+ "warrior-r3-filtered": {
+  "scores_digest": "121b30c8eade9dafbf9cd401ff046778116c8e5805eeab4ffea6c22bf656e410",
+  "ranking_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  "conversions_pin": "15d773ddae09da0d4245ac9b430d3e4a21d4882236aa35e764badfc95dff2526"
+ },
+ "warrior-r3-filtered-state": {
+  "scores_digest": "93597d2c48174e52002760de2a0e6226c0abf6da0e8092b7182e9623c3d8b7e4",
+  "ranking_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  "conversions_pin": "15d773ddae09da0d4245ac9b430d3e4a21d4882236aa35e764badfc95dff2526"
+ },
+ "sorceress-uniform": {
+  "scores_digest": "3807b883a0bdbda54b2407677371e0270cf333eb206969f485409af4c60d1010",
+  "ranking_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  "conversions_pin": "15d773ddae09da0d4245ac9b430d3e4a21d4882236aa35e764badfc95dff2526"
+ },
+ "sorceress-scorable": {
+  "scores_digest": "ede68dbb9d1d80f2a1a88abf1458a7027e6d69ebe210e7538c582d97a30b85db",
+  "ranking_digest": "ab10daee790398846c070b74f4007d7d5db4f861b00a370f655af08d293af1c4",
+  "conversions_pin": "15d773ddae09da0d4245ac9b430d3e4a21d4882236aa35e764badfc95dff2526"
+ },
+ "sorceress-filtered": {
+  "scores_digest": "1c26e7aaf6108bd4bfbf744b5d0ebb203e9659709d3843791bb8b2c1e835f2a8",
+  "ranking_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  "conversions_pin": "15d773ddae09da0d4245ac9b430d3e4a21d4882236aa35e764badfc95dff2526"
+ },
+ "sorceress-r3": {
+  "scores_digest": "3c2a664362599e92213f3f87f8e615671ff297c6c088b299731c399f7d337463",
+  "ranking_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  "conversions_pin": "15d773ddae09da0d4245ac9b430d3e4a21d4882236aa35e764badfc95dff2526"
+ },
+ "sorceress-r3-filtered": {
+  "scores_digest": "42acec87afdfaf63c7c5c392d92df3a5072bd3effec22f6cfdd686b8c19944b2",
+  "ranking_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  "conversions_pin": "15d773ddae09da0d4245ac9b430d3e4a21d4882236aa35e764badfc95dff2526"
+ },
+ "sorceress-r3-filtered-state": {
+  "scores_digest": "806edb2ec8cd0b82072da443bcd57d3cf744c2bf22186c002c9ab8df28d0d2c5",
+  "ranking_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  "conversions_pin": "15d773ddae09da0d4245ac9b430d3e4a21d4882236aa35e764badfc95dff2526"
+ }
+}

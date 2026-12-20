@@ -3,7 +3,7 @@
 A preset gives the hit side an `Enemy` (armour, evasion) and the defence side the monster's accuracy, damage scale and
 critical damage bonus. What the client does not state stays an explicit argument: resistances, how a monster's damage
 level turns into one hit (`multiplier`, the split over types `shares`), crit chance, hit rate, penetration. Boss
-tiers (Pinnacle and so on) are Path of Building config, not client data: there is no boss preset.
+tiers (Pinnacle and so on) are not client data: there is no boss preset.
 """
 from __future__ import annotations
 

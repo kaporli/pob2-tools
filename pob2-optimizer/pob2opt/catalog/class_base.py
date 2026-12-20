@@ -5,7 +5,7 @@ Life, mana and accuracy per level, base evasion and the level cap come from the 
 (catalog.client_constants: Character.ot, ExperienceLevels), embedded in this snapshot. The campaign quest rewards
 come from the embedded campaign rewards snapshot (catalog.campaign_rewards); a scenario names the rewards taken
 (`rewards`: "all" for the client preset, None, or a set of reward ids). The attribute bonuses have no client source
-found yet and stay fixed below with their PoB lines (commit 2e216b1); see docs/specs/client-constants.md.
+found (catalog.engine_constants records what was searched); see docs/specs/client-constants.md.
 """
 from __future__ import annotations
 
@@ -14,7 +14,7 @@ from fractions import Fraction
 
 from ..chayula.client import read_tables
 from ..domain.identity import content_hash
-from . import campaign_rewards, client_constants
+from . import campaign_rewards, client_constants, engine_constants
 from .passives import DEFENCE_NAMES
 
 SCHEMA = "catalog.class_base/3"
@@ -25,14 +25,15 @@ _FIELDS = (("id", "Id"), ("name", "Name"), ("integer_id", "IntegerId"), ("base_l
 ATTRIBUTES = ("Str", "Dex", "Int")
 _ATTRIBUTE_FIELD = {"Str": "strength", "Dex": "dexterity", "Int": "intelligence"}
 
-# PoB values with no client source found: attribute bonuses (name -> (value, PoB source)).
+# Attribute bonuses with no client source found: name -> (value, source note). Values are declared in engine_constants.
+_NO_SOURCE = "no client source found (catalog.engine_constants)"
 UNSOURCED = {
-    "life_per_strength": (2, "CalcPerform.lua 706 (1 with HalvesLifeFromStrength, not modeled)"),
-    "mana_per_intelligence": (2, "CalcPerform.lua 717"),
-    "accuracy_per_dexterity": (6, "Data.lua 250 AccuracyPerDexBase; CalcPerform.lua 712"),
+    "life_per_strength": (engine_constants.LIFE_PER_STRENGTH, _NO_SOURCE),
+    "mana_per_intelligence": (engine_constants.MANA_PER_INTELLIGENCE, _NO_SOURCE),
+    "accuracy_per_dexterity": (engine_constants.ACCURACY_PER_DEXTERITY, _NO_SOURCE),
 }
 # Character.ot strength_per_level, dexterity_per_level and intelligence_per_level are 0 and not read here.
-# Dexterity gives no Evasion and Strength gives no Armour in this PoB (CalcPerform.lua 700-720).
+# The model gives no Evasion per Dexterity and no Armour per Strength.
 
 
 class ClassIndex(dict):
@@ -133,18 +134,17 @@ def _class(index, name):
 
 
 def _rnd(x):
-    """PoB round (Common.lua 732-738): floor(x + 0.5) on a double."""
+    """Round half up: floor(x + 0.5) on a double."""
     return math.floor(x + 0.5)
 
 
 def attributes(index, class_name, rows=()):
-    """{Str, Dex, Int}: max(round(base * ((1 + INC / 100) * MORE)), 0), CalcPerform.lua 435-438.
+    """{Str, Dex, Int}: max(round(base * ((1 + INC / 100) * MORE)), 0).
 
-    Doubles in PoB's order: calcLib.val (CalcTools.lua 50-57) is base * calcLib.mod, calcLib.mod (16-19) is
-    inc * more with inc = 1 + sum / 100 (26-32), and More (ModDB.lua 214-252) multiplies 1 + value / 100 in row order.
+    Doubles in this order: base * (inc * more), with inc = 1 + sum / 100 and more the product of 1 + value / 100 in row order.
 
     rows: modifier rows (source, name, kind, value, tags_required, keywords_required) as collected for
-    typed-hit/4, where they stay unapplied. Only BASE, INC and MORE rows of Str, Dex and Int count.
+    the hit model, where they stay unapplied. Only BASE, INC and MORE rows of Str, Dex and Int count.
     A conditional attribute row is refused.
     """
     row = _class(index, class_name)
@@ -166,13 +166,13 @@ def attributes(index, class_name, rows=()):
             more[name] *= 1 + value / 100
         else:
             raise ValueError(f"{r['source']}: unsupported {name} {r['kind']}")
-    # ModDB.lua 288: the MORE product of a name is rounded to two decimals (Common.lua 732-734).
+    # The MORE product of a name is rounded to two decimals.
     more = {a: math.floor(more[a] * 10 ** 2 + 0.5) / 10 ** 2 for a in ATTRIBUTES}
     return {a: max(_rnd(base[a] * ((1 + inc[a] / 100) * more[a])), 0) for a in ATTRIBUTES}
 
 
 def accuracy(index, class_name, level, rows=()):
-    """Base accuracy before skill and gear modifiers: 6 * (level - 1) + 6 * Dex (CalcSetup.lua 977, CalcPerform.lua 712)."""
+    """Base accuracy before skill and gear modifiers: accuracy per level * (level - 1) + 6 * Dex."""
     return index.constants.accuracy_rating_per_level * (_level(level, index) - 1) \
         + index.unsourced["accuracy_per_dexterity"] * attributes(index, class_name, rows)["Dex"]
 
@@ -215,12 +215,12 @@ def _sum(rows, name, kind):
 
 
 def character(index, class_name, level, rows=(), rewards="all"):
-    """A naked character as PoB shows it: Life, Mana, EnergyShield, Str, Dex, Int, Accuracy, Evasion, Armour, Spirit.
+    """A naked character: Life, Mana, EnergyShield, Str, Dex, Int, Accuracy, Evasion, Armour, Spirit.
 
-    Life and Mana are base * (1 + INC / 100) in doubles, rounded (CalcDefence.lua 74-103: no conversion, extra or
+    Life and Mana are base * (1 + INC / 100) in doubles, rounded (no conversion, extra or
     total, so (base * 1 + 0) * (1 + inc / 100) * 1 + 0); a result is at least 1.
     Life base = BaseMaxLife + 12 * level + 2 * Str + BASE rows; Mana base = BaseMaxMana + 4 * level + 2 * Int + BASE rows.
-    PoB's 12 * level + 16 and 4 * level + 30 read 16 and 30 from the client bases.
+    The 16 and 30 of 12 * level + 16 and 4 * level + 30 are the client bases.
     rewards: the campaign rewards taken ("all", None or reward ids), applied as modifier rows (`reward_rows`).
     """
     c, k = index.constants, index.unsourced

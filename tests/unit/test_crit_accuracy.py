@@ -132,7 +132,7 @@ def test_differing_crit_columns_are_refused():
     args = v3(spell={"fire": [10, 20]}, crit=crit_row(attack=500, spell=700, crit=500))
     out = run(args)
     assert out.status == "unsupported" and "crit source ambiguous" in out.gaps[0]
-    assert "PoB uses the attack column" in out.gaps[0]
+    assert "the attack column is used" in out.gaps[0]
     same = v3(spell={"fire": [10, 20]}, crit=crit_row(attack=700, spell=700, crit=700))
     assert modeled(same).breakdown.base_crit_pct == 7
 

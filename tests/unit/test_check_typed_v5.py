@@ -1,4 +1,4 @@
-"""The typed-hit/5 audit on a synthetic world."""
+"""The conversion audit library (check_typed_v5) on a synthetic world."""
 import sys
 from fractions import Fraction as F
 from pathlib import Path
@@ -7,7 +7,7 @@ import pytest
 
 from pob2opt.combat.damage_replay import DamageReplay
 from pob2opt.domain.identity import content_hash
-from hit4_fixtures import NODES, conversions, conversions2, damage, gear_snapshot, passive_snapshot
+from hit4_fixtures import NODES, conversions2, damage, gear_snapshot, passive_snapshot
 
 sys.path[:0] = [str(Path(__file__).resolve().parents[2] / "scripts"), str(Path(__file__).resolve().parent)]
 import check_typed_v5 as audit  # noqa: E402
@@ -112,12 +112,6 @@ def test_pob_scenario_with_conversion_matches_under_typed_hit_5():
     res = audit.v4.compare_scenario(world, e5, pob_scenario(hit=hit), {})
     assert res["status"] == "ok", res
     assert {f[0] for f in res["fields"]} >= {"physical_hit_min_max", "lightning_hit_min_max"}
-    # under typed-hit/4 the same scenario is refused
-    args = damage(True)
-    pas, gears = passive_snapshot(*NODES), gear_snapshot()
-    e4 = DamageReplay(*args, passives=(pas, content_hash(pas)), gear=(gears, content_hash(gears)),
-                      conversions=conversions(("fire", 1, 1, P2L)))
-    assert audit.v4.compare_scenario(world, e4, pob_scenario(hit=hit), {})["status"] == "refused"
 
 
 def test_audit_compares_the_area_flag_with_the_raw_tables():

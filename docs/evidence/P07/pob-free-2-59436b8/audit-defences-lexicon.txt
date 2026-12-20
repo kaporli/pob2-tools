@@ -1,0 +1,60 @@
+steam build 27491293
+50 naked rows ['Druid', 'Duelist', 'Huntress', 'Marauder', 'Mercenary', 'Monk', 'Ranger', 'Shadow', 'Sorceress', 'Templar', 'Warrior', 'Witch']
+                ok  sword_one_hand
+                ok  axe_two_hand
+                ok  flail_melee
+                ok  dagger_stab
+                ok  spear_stab
+                ok  crossbow_shot
+                ok  bow_shot_class
+                ok  rain_of_arrows_misc
+                ok  quarterstaff_strike
+                ok  spell_area_phys
+                ok  spell_focus_final
+                ok  spell_staff_final
+                ok  spell_mana_arcane
+                ok  def_resists
+  allowed:mismatch  def_max_resists
+                    ChaosResist: PoB 85 engine 51
+                    ChaosResistOverCap: PoB 17 engine 0
+                    ChaosResistTotal: PoB 102 engine 51
+                    applied: [('passive:9928', 'ColdResistMax', 'BASE', 1), ('passive:9928', 'ColdResist', 'BASE', 10), ('passive:56988', 'LightningResistMax', 'BASE', 1), ('passive:59759', 'ChaosResistMax', 'BASE', 10), ('item:Weapon 2:MaximumElementalResistance1', 'ElementalResistMax', 'BASE', 1), ('item:Weapon 2:MaximumFireResist1', 'FireResistMax', 'BASE', 1), ('item:Ring 1:SoulInfluenceColdAndChaosResistance', 'ColdResist', 'BASE', 17), ('item:Ring 1:SoulInfluenceColdAndChaosResistance', 'ChaosResist', 'BASE', 17), ('item:Ring 1:SoulInfluenceFireAndChaosResistance', 'FireResist', 'BASE', 17), ('item:Ring 1:SoulInfluenceFireAndChaosResistance', 'ChaosResist', 'BASE', 17), ('item:Ring 1:SoulInfluenceLightningAndChaosResistance', 'LightningResist', 'BASE', 17), ('item:Ring 1:SoulInfluenceLightningAndChaosResistance', 'ChaosResist', 'BASE', 17)]
+                    ignored: [('passive:48537', 'modifiers_to_maximum_fire_resistance_apply_to_maximum_cold_and_lightning_resistance', 'not a defence stat'), ('passive:56988', 'text:effect_of_shock_on_you', 'not a defence stat'), ('passive:59759', 'chaos_damage_resistance_is_doubled', 'not a defence stat'), ('passive:59759', 'text:percent:physical_damage_taken_as_chaos_damage', 'not a defence stat')]
+                    refused: []
+                    partial: []
+                ok  def_life_mana
+                ok  def_es_evasion_armour
+                ok  def_spirit_misc
+                ok  def_immunities
+                ok  mixed_01
+                ok  mixed_02
+                ok  mixed_03
+                ok  mixed_04
+                ok  mixed_05
+                ok  mixed_06
+                ok  mixed_07
+                ok  mixed_08
+                ok  mixed_09
+  allowed:mismatch  mixed_10
+                    Life: PoB 1 engine 1174
+                    Mana: PoB 0 engine 420
+                    applied: []
+                    ignored: [('passive:25520', 'keystone_charge_cycle', 'not a defence stat'), ('passive:33979', 'keystone_conduit', 'not a defence stat'), ('passive:51749', 'keystone_blood_magic', 'not a defence stat'), ('passive:56349', 'keystone_chaos_inoculation', 'not a defence stat'), ('passive:56605', 'keystone_bulwark', 'not a defence stat'), ('passive:57513', 'keystone_eldritch_battery', 'not a defence stat')]
+                    refused: []
+                    partial: []
+  allowed:mismatch  mixed_11
+                    Life: PoB 486 engine 494
+                    Armour: PoB 7 engine 0
+                    Evasion: PoB 0 engine 7
+                    applied: []
+                    ignored: [('passive:19288', 'keystone_glancing_blows', 'not a defence stat'), ('passive:28492', 'keystone_iron_reflexes', 'not a defence stat'), ('passive:32349', 'keystone_giants_blood', 'not a defence stat'), ('passive:33255', 'keystone_emergency_aid', 'not a defence stat'), ('passive:33404', 'keystone_eternal_youth', 'not a defence stat'), ('passive:45918', 'keystone_mana_shield', 'not a defence stat')]
+                    refused: []
+                    partial: []
+                ok  mixed_12
+{'pob': {'ok': 28, 'allowed:mismatch': 3}}
+defence: 195 targeted stats: 33 applied, 162 unapplied
+    no_pob_template: unapplied 59
+    pob_has_template: applied 33
+    pob_has_template: unapplied 103
+    unapplied: not a defence stat (162): additional_base_critical_strike_chance, additive_modifiers_to_mana_regeneration_also_apply_to_mana_flask_recovery_amount, arcane_surge_mana_regen_modifier_on_you_applies_to_life_regen_instead, ascendancy_gemling_charge_generator_buff_display, ascendancy_non_unique_jewel_radius_+%, ascendancy_oracle_can_allocate_additional_oracle_only_passives_display, ascendancy_spirit_walker_sacred_notable_taken, attack_area_of_effect_+%, attack_critical_strike_chance_+%, axe_attack_speed_+%, axe_damage_+%, base_bleed_chance_is_poison_chance_instead, base_cannot_be_electrocuted, base_cooldown_speed_+%, base_movement_velocity_+%, base_poison_chance_is_bleed_chance_instead, base_projectile_speed_+%, base_should_have_arcane_surge_from_stat, base_skill_area_of_effect_+%, base_spell_cooldown_speed_+%, base_unaffected_by_bleeding, body_armour_grants_unaffected_by_damaging_ailments, bow_accuracy_rating_+%, bow_attack_speed_+%, bow_attacks_have_culling_strike, bow_critical_strike_multiplier_+, bow_damage_+%, broken_armour_enemies_cannot_regenerate_life, can_gain_combo_from_any_attack_hit, cannot_be_blinded, cannot_be_poisoned, cascadable_spells_final_echo_also_cascades_to_sides, chance_to_avoid_death_%, chaos_damage_resistance_is_doubled, charm_charges_gained_+%, consume_all_owl_feathers_on_dodge, consume_nearby_corpse_every_3_seconds_to_gain_bones_buff, create_2_brinerot_conduits, critical_strike_multiplier_with_dagger_+, crossbow_attack_speed_+%, crossbow_critical_strike_multiplier_+, crossbow_damage_+%, dagger_attack_speed_+%, dagger_damage_+%, damage_+%_with_one_handed_melee_weapons, damage_+%_with_one_handed_weapons, damage_+%_with_two_handed_melee_weapons, damage_+%_with_two_handed_weapons, decimating_strike, display_travellers_wisdom_extra_attribute_options, dummy_description_black_venom_impales, dummy_display_weaponmaster_culture, dummy_display_weaponmaster_youth, dummy_master_at_arms_warband_required, dummy_stat_zarokhs_gift_jewel_slot, enemies_explode_on_kill, enemies_in_2m_of_your_shades_are_haunted, essence_abyss_guaranteed_pick, flail_attack_speed_+%, flail_damage_+%, flask_charges_gained_+%, foci_mod_all_spell_damage_+%_final, gain_accuracy_rating_equal_to_intelligence, gain_accuracy_rating_equal_to_strength, hits_ignore_enemy_monster_physical_damage_reduction_against_pinned_enemies, ignore_attribute_requirements_for_gloves, immune_to_corrupted_blood, immune_to_exposure, immune_to_hinder, immune_to_maim, immune_to_poison, impales_are_spectral, keystone_add_mana_to_thresholds_instead_of_energy_shield, keystone_arcane_archery, keystone_auto_invocation, keystone_avatar_of_fire, keystone_blood_magic, keystone_bulwark, keystone_chaos_inoculation, keystone_charge_cycle, keystone_conduit, keystone_eldritch_battery, keystone_emergency_aid, keystone_eternal_youth, keystone_giants_blood, keystone_glancing_blows, keystone_iron_reflexes, keystone_mana_shield, keystone_pain_attunement, keystone_trarthan_rebellion_technique, keystone_vaal_pact, keystone_withering_disintegration, life_leech_can_overcap_life, life_leeched_from_hits_also_leeches_same_amount_to_companions, life_mana_flasks_restore_mana_life, life_recovery_from_flasks_applies_to_companions, life_regeneration_rate_+%, lightning_damage_can_ignite, maim_enemy_on_full_armour_break, mana_regeneration_rate_+%, mana_regeneration_rate_modifiers_apply_to_rage_regeneration, maximum_chance_to_evade_is_50%, maximum_physical_damage_reduction_is_50%, melee_accuracy_rating_+%, melee_attack_hits_grant_your_clone_chayulas_teachings, melee_splash, melee_totems_can_be_overgrown, minion_melee_splash, minions_get_amulet_stats_instead_of_you, modifiers_to_maximum_fire_resistance_apply_to_maximum_cold_and_lightning_resistance, molten_fissures_aftershock_every_4_seconds, no_inherent_mana_regeneration, no_inherent_rage_loss, non_persistent_area_fire_skills_are_detonators, non_skill_base_cold_damage_%_to_gain_as_lightning, non_skill_base_elemental_damage_%_to_gain_as_cold, non_skill_base_elemental_damage_%_to_gain_as_fire, non_skill_base_elemental_damage_%_to_gain_as_lightning, non_skill_base_lightning_damage_%_to_gain_as_cold, non_skill_base_physical_damage_%_to_gain_as_chaos, non_skill_base_physical_damage_%_to_gain_as_cold, non_skill_base_physical_damage_%_to_gain_as_fire, non_skill_base_physical_damage_%_to_gain_as_lightning, one_handed_attack_speed_+%, one_handed_melee_accuracy_rating_+%, one_handed_melee_attack_speed_+%, one_handed_melee_critical_strike_multiplier_+, physical_bow_damage_+%, poison_reflected_to_self, primalist_charm_charges_gained_+%_final, projectile_speed_additive_modifiers_also_apply_to_projectile_damage, quarterstaff_accuracy_rating_+%, quarterstaff_attack_speed_+%, quarterstaff_critical_strike_multiplier_+, redblade_forge_stack_consumption_creates_forged_mirage, resolute_technique, sacrificing_energy_shield_does_not_interrupt_recharge, share_combo_across_weapon_sets_and_weapon_types, skill_effect_duration_+%, skill_has_consumed_bones_buff_for_critical_strike_chance_+%, skills_maximum_glory_is_double_required_glory, slows_have_no_potency_on_you, spear_accuracy_rating_+%, spear_attack_speed_+%, spear_critical_strike_multiplier_+, spear_damage_+%, spell_area_of_effect_+%, spell_physical_damage_+%, staff_mod_all_spell_damage_+%_final, stun_threshold_+, stun_threshold_+%, sword_attack_speed_+%, sword_damage_+%, tame_beast_can_target_unique_beasts, tempest_of_the_mutewind_projectile_destroyed_tempests_release_snowball_nova, titan_expanded_main_inventory, totems_action_speed_cannot_be_modified_below_base, two_handed_melee_accuracy_rating_+%, two_handed_melee_critical_strike_multiplier_+, wand_mod_all_spell_damage_+%_final, warcries_cause_molten_fissures_to_aftershock, your_shades_are_spectral
+records 505cba5d70c832217aa36b54d8fcab4804b519957b3c07ea40f432d1fc4abe26

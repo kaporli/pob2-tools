@@ -1,4 +1,4 @@
-"""Base PoB rates for simple attacks and spells, with integer microsecond ceilings."""
+"""Base rates for simple attacks and spells, with integer microsecond ceilings."""
 from collections.abc import Mapping
 
 _FIELDS = (

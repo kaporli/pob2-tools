@@ -1,5 +1,7 @@
 # Whole-build client score (#267): evidence
 
+> Digest note (#259 PR 2): the `catalog.skill_conversions/2` hash is now `9011172d...` (was `15d773dd...`: refusal wording only), and the smoke `scores_digest` (and, where candidates are ranked, the `ranking_digest`) embeds that pin. The values below are the reruns of these commands on the new hash: `615cca95...` to `9e5585d3...`. Scores, rankings and coverage are unchanged (`docs/evidence/P07/pob-free-2-59436b8/README.md`).
+
 Base 32bb423, Steam build 27491293, PoB 0.26.0 at 2e216b1 as the oracle. Spec: `docs/specs/client-score.md`. All commands run from the
 repository root with `PYTHONPATH` set to `pob2-optimizer` and `scripts` (the scripts import each other by bare name):
 
@@ -8,7 +10,7 @@ $env:PYTHONPATH = "$PWD\pob2-optimizer;$PWD\scripts"
 $game = 'C:/Program Files (x86)/Steam/steamapps/common/Path of Exile 2'
 $tools = 'C:\Users\Elias\AppData\Local\pob2-chayula-audit\client-v1'
 $E = 'docs/evidence/P07'; $D = "$E/score-2e216b1"
-$H = '--cost-hash 449818cefcbd473b2c59d11bfa110c4af74493e074462e6486812f6a6a5c79d3 --timing-hash d5b9648eb2148c2d5ecf9b455fe4a9f79ec67da413bcd4429b5260136f01b895 --profile-hash 28f6885316bd90f7a37cedb396c44c47c6c057654950bef09e5f0255bb7efb77 --passives-hash ae8a3f68bbc3e1efcede19f0215a233798367e9ac3d369afcfb6c03df3746e3a --gear-hash 188fa6d2bc309a14a9ac403fc2868581c096bff8476d9123cda26a1155851af8 --conversions-hash 15d773ddae09da0d4245ac9b430d3e4a21d4882236aa35e764badfc95dff2526 --constants-hash 6eb8b1b7eb8c021a0fcf364441acbaf9d9274976a96a07da3cf2653ddad6ea5b --class-base-hash 01f0657d11f7ebf2140c910f52878de415a4b5ff0d8cca92c041a7aaf318b0cf --armour-hash 1b9e2eb9d2b44eb21ca3f4ea8ad4d5d9d4f2b039e932baa1e2f52f0d51f6155b --monsters-hash 896307cbabff01851c876ebff0f7f535841f89dc0cf50301e47e99c0d6e4e723'
+$H = '--cost-hash 449818cefcbd473b2c59d11bfa110c4af74493e074462e6486812f6a6a5c79d3 --timing-hash d5b9648eb2148c2d5ecf9b455fe4a9f79ec67da413bcd4429b5260136f01b895 --profile-hash 28f6885316bd90f7a37cedb396c44c47c6c057654950bef09e5f0255bb7efb77 --passives-hash ae8a3f68bbc3e1efcede19f0215a233798367e9ac3d369afcfb6c03df3746e3a --gear-hash 188fa6d2bc309a14a9ac403fc2868581c096bff8476d9123cda26a1155851af8 --conversions-hash 9011172d1174756786dd947b866c458e3778b5008fb43b830fba6c6b431bbbc4 --constants-hash 6eb8b1b7eb8c021a0fcf364441acbaf9d9274976a96a07da3cf2653ddad6ea5b --class-base-hash 01f0657d11f7ebf2140c910f52878de415a4b5ff0d8cca92c041a7aaf318b0cf --armour-hash 1b9e2eb9d2b44eb21ca3f4ea8ad4d5d9d4f2b039e932baa1e2f52f0d51f6155b --monsters-hash 896307cbabff01851c876ebff0f7f535841f89dc0cf50301e47e99c0d6e4e723'
 $V2 = '--damage-hash 6a14155b19d40b406f2bf4921e5e223a403cac8bea13b49855dc55a332eb2cb7'   # support catalog v2 (typed-hit/6), unchanged
 $V3 = '--damage-hash ba3a7bdc97ba25b94797b8c58d0ea7c6c3c52f7c420c54a2db490951438cf333'   # support catalog v3 (typed-hit/8)
 $SETS = "--set pob $E/pob-scenarios-2e216b1/pob_hits.json $E/defence-2e216b1/pob_def_raw.json --set lexicon $E/lexicon-2e216b1/pob_lex_hits.json $E/lexicon-2e216b1/pob_lex_def.json"
@@ -181,7 +183,7 @@ which is why 23 of the 44 bases are left out). Top of the scorable pool: dps 685
 `top1_applied`); the frontier holds 4 builds.
 
 Determinism: `scores_digest` (every candidate's score digest) and `ranking_digest` are equal between two separate 3.12.4 invocations and one 3.10.22 invocation for
-the scorable pool (`615cca95...`, `d801d482...`), and between one 3.12.4 and one 3.10.22 invocation for the uniform and readable pools. Python 3.12 sums floats with
+the scorable pool (`9e5585d3...`, `d801d482...`), and between one 3.12.4 and one 3.10.22 invocation for the uniform and readable pools. Python 3.12 sums floats with
 compensation and 3.10 does not, so `incoming.survival` differs in the last bit between them; the score rounds its survival floats to 12 significant digits for that reason.
 
 Not done: `chayula.search.search()` is not called (it scores through `E.develop` over a synthetic `repair.Problem` and has no evaluator hook). The candidates come from
@@ -216,7 +218,7 @@ line `723790ed...`, damage snapshot v2 `6a14155b...` (the v3 snapshot, `ba3a7bdc
 
 The score's rate was `1e6 / duration_us`; it is now `1e6 / max(duration_us, cooldown_us)` (the replay's cooldown rule; stored uses only add an opening burst).
 Parity and smoke search were rerun: 0 of the 70 parity scenarios and 0 of the 1944 candidates per pool change (none of the skills has a cooldown), so every
-digest above stands (records `cdcf7014...`, smoke `615cca95...` / `d801d482...`). New tests: a 4 s cooldown skill and a stored-uses skill, checked against the replay's own casts.
+digest above stands (records `cdcf7014...`, smoke `9e5585d3...` / `d801d482...`). New tests: a 4 s cooldown skill and a stored-uses skill, checked against the replay's own casts.
 
 ## 5. Tests
 

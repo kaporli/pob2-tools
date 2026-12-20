@@ -1,7 +1,7 @@
 """Game constants read from the client: Character.ot, Monster.ot, GameConstants, ExperienceLevels, HideoutResistPenalties.
 
 The object files hold the player and monster stat blocks (life per level, damage reduction cap, critical damage
-bonus and so on). Path of Building copies the same blocks into Data/Misc.lua; nothing here reads PoB.
+bonus and so on).
 See docs/specs/client-constants.md for what the client holds and what it does not.
 """
 from __future__ import annotations

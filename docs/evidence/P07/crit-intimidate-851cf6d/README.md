@@ -1,5 +1,7 @@
 # Crit-only penetration and Intimidate's reduced enemy damage: evidence
 
+> Digest note (#259 PR 2): the `catalog.skill_conversions/2` hash is now `9011172d...` (was `15d773dd...`: refusal wording only), and the smoke `scores_digest` (and, where candidates are ranked, the `ranking_digest`) embeds that pin. The values below are the reruns of these commands on the new hash: `6310feac...` to `c072c515...`, `3807b883...` to `5acb070d...`. Scores, rankings and coverage are unchanged (`docs/evidence/P07/pob-free-2-59436b8/README.md`).
+
 Base 851cf6d (origin/main after #277). Issue #279. Spec: `docs/specs/client-score.md` (Coverage round 3, the two rows after `exposure_effect_+%`).
 Python 3.12 (`.venv/pr2-validation/py312-a`) and 3.10 (`py310-a`). Repo root, PowerShell, `PYTHONPATH` set. `$game`, `$tools`, `$H`, `$V2`, `$E` are those of
 `docs/evidence/P07/coverage-3-d7aa14a/README.md`.
@@ -46,7 +48,7 @@ Replays the saved PoB results (`pob_round3.json`, no PoB needed). To rerun PoB, 
 
 `audit-*.txt` (the commands of `docs/evidence/P07/keystones-2e216b1/audit-commands.txt`; exit codes in `audit-exit.txt`, all 0): typed4 `664076ca...` (21 ok), typed5 `a12ee642...` (23 ok), typed6 `1a7ef8f6...` (29 ok),
 defences 48/48 `462c994a...`, 39/39 `d6f2bea7...`, lexicon `505cba5d...`, conditions `40aeb64f...`, scoring parity `cdcf70147649...` (29 of 45 ranked).
-Smoke `scores_digest` of the original uniform runs (`smoke-uniform.json`, `smoke-arc-uniform.json`): Warrior `6310feac`, Sorceress `3807b883`.
+Smoke `scores_digest` of the original uniform runs (`smoke-uniform.json`, `smoke-arc-uniform.json`): Warrior `c072c515`, Sorceress `5acb070d`.
 
 ## Gap
 

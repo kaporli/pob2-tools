@@ -4,15 +4,15 @@ from pathlib import Path
 
 import pytest
 
-from pob2opt.catalog import gear, passives
+from pob2opt.catalog import passives
 from pob2opt.combat import modifiers
 from pob2opt.combat.damage_replay import DamageReplay, HitRequest
 from pob2opt.combat.defences import defences
 from pob2opt.combat.encounter import Actor, Target
 from pob2opt.domain.identity import content_hash
 from damage_fixtures import LIMIT
-from hand_stat_text import entry, stat_text
-from hit4_fixtures import GEAR_MODS, conversions2, damage, gear_snapshot, passive_snapshot
+from hand_stat_text import entry
+from hit4_fixtures import conversions2, damage, gear_snapshot, passive_snapshot
 
 sys.path.insert(0, str(Path(__file__).parent))
 import test_defences as TD  # noqa: E402  (its class index, passive tables and gear)
@@ -30,17 +30,15 @@ NODES = ((1, [("cond_damage", 20)]), (2, [("cond_two", 30)]), (3, [("cond_never"
          (5, [("cond_per", 2)]), (6, [("cond_mixed", 3)]))
 
 
-def gear2():
-    snap = gear_snapshot()
-    stats = {s for v in GEAR_MODS.values() for s, _ in v}
-    return {**snap, "schema": gear.SCHEMA2, "stat_text": stat_text(stats)}
+gear2 = gear_snapshot  # a gear_mods/2 snapshot
 
 
 def engine(nodes=NODES, gears=None):
+    """gears=False: no gear snapshot (typed-hit/5)."""
     pas = passive_snapshot(*nodes, extra=TEXT)
-    gears = gears or gear2()
-    return DamageReplay(*damage(True), passives=(pas, content_hash(pas)), gear=(gears, content_hash(gears)),
-                        conversions=conversions2())
+    gears = gear2() if gears is None else gears
+    gear_kw = {"gear": (gears, content_hash(gears))} if gears else {}
+    return DamageReplay(*damage(True), passives=(pas, content_hash(pas)), conversions=conversions2(), **gear_kw)
 
 
 def go(eng, node_ids=(), **kw):
@@ -106,7 +104,7 @@ def test_a_condition_does_not_lift_other_unapplied_reasons():
 
 
 def test_conditions_need_typed_hit_6_snapshots_and_a_frozenset():
-    old = engine(gears=gear_snapshot())
+    old = engine(gears=False)
     assert run(old, (4,)).rule == "typed-hit/5"
     out = go(old, (4,), conditions=frozenset({LOW}))
     assert out.status == "unsupported" and "typed-hit/6" in out.gaps[0]
@@ -181,7 +179,7 @@ def test_mixed_rows_need_the_condition_and_the_count():
 
 
 def test_counts_validation_and_rule():
-    assert go(engine(gears=gear_snapshot()), (4,), counts={FRENZY: 1}).status == "unsupported"
+    assert go(engine(gears=False), (4,), counts={FRENZY: 1}).status == "unsupported"
     for bad in ({FRENZY: -1}, {FRENZY: True}, {FRENZY: 1.5}, {1: 1}, [FRENZY]):
         out = go(engine(), (4,), counts=bad)
         assert out.status == "unsupported" and "counts" in out.gaps[0]

@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 
 from pob2opt.catalog import client_stats as C
-from pob2opt.catalog import passives
+import pob_stat_table
 from pob2opt.catalog import stat_text as T
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
@@ -233,7 +233,7 @@ def test_coverage_reproduction_and_explanations():
                                                       "tags_required": (), "keywords_required": ()})]) \
         == "PoB alias mods (All, StrDex, WarcrySpeed, ...)"
     assert check_client_stats.short("subject not in the lexicon: Zorp") == "subject not in the lexicon"
-    assert passives.all_templates()
+    assert pob_stat_table.all_templates()
 
 
 def test_positive_variant_wording_gives_the_sign():

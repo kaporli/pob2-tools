@@ -33,7 +33,7 @@ python -I scripts/assemble_lex.py $runs/lexicon-excerpt $runs/passive-excerpt   
 
 `$game`, `$tools` as in the specs; repo root; hashes for build 27491293: constants `6eb8b1b7eb8c021a0fcf364441acbaf9d9274976a96a07da3cf2653ddad6ea5b`,
 class base `01f0657d11f7ebf2140c910f52878de415a4b5ff0d8cca92c041a7aaf318b0cf`, passives
-`ae8a3f68bbc3e1efcede19f0215a233798367e9ac3d369afcfb6c03df3746e3a`, gear `e7b55cc8446cace9653a3be96bbdd80adbd407b2159ff9b934f628acf49e3dbe`, armour bases
+`ae8a3f68bbc3e1efcede19f0215a233798367e9ac3d369afcfb6c03df3746e3a`, gear `188fa6d2bc309a14a9ac403fc2868581c096bff8476d9123cda26a1155851af8`, armour bases
 `1b9e2eb9d2b44eb21ca3f4ea8ad4d5d9d4f2b039e932baa1e2f52f0d51f6155b`. Both audits print the ok and mismatch counts and, with `--targets`,
 the coverage per targeted stat: applied (a row reached the hit or the defence totals), unapplied (a row exists; the consumer leaves it
 out, with the reason), refused (no row: the lexicon cannot read the stat, with the reason) and not run (the scenario could not be mapped).
@@ -41,8 +41,10 @@ out, with the reason), refused (no row: the lexicon cannot read the stat, with t
 Defences (`check_defences.py`, expected: 28 ok, 3 allowed, exit 0; records `505cba5d70c832217aa36b54d8fcab4804b519957b3c07ea40f432d1fc4abe26` with the allow list):
 
 ```powershell
-python scripts/check_defences.py --install $game --tools $tools --class-base-hash 01f0657d11f7ebf2140c910f52878de415a4b5ff0d8cca92c041a7aaf318b0cf --passives-hash ae8a3f68bbc3e1efcede19f0215a233798367e9ac3d369afcfb6c03df3746e3a --gear-hash e7b55cc8446cace9653a3be96bbdd80adbd407b2159ff9b934f628acf49e3dbe --armour-hash 1b9e2eb9d2b44eb21ca3f4ea8ad4d5d9d4f2b039e932baa1e2f52f0d51f6155b --constants-hash 6eb8b1b7eb8c021a0fcf364441acbaf9d9274976a96a07da3cf2653ddad6ea5b --class-stats docs/evidence/P07/defence-2e216b1/class_stats.json --pob-defences docs/evidence/P07/lexicon-2e216b1/pob_lex_def.json --scenarios docs/evidence/P07/lexicon-2e216b1/scenarios_lex_in.json --targets docs/evidence/P07/lexicon-2e216b1/targets.json --allow def_max_resists,mixed_10,mixed_11
+python scripts/check_defences.py --install $game --tools $tools --class-base-hash 01f0657d11f7ebf2140c910f52878de415a4b5ff0d8cca92c041a7aaf318b0cf --passives-hash ae8a3f68bbc3e1efcede19f0215a233798367e9ac3d369afcfb6c03df3746e3a --gear-hash 188fa6d2bc309a14a9ac403fc2868581c096bff8476d9123cda26a1155851af8 --armour-hash 1b9e2eb9d2b44eb21ca3f4ea8ad4d5d9d4f2b039e932baa1e2f52f0d51f6155b --constants-hash 6eb8b1b7eb8c021a0fcf364441acbaf9d9274976a96a07da3cf2653ddad6ea5b --class-stats docs/evidence/P07/defence-2e216b1/class_stats.json --pob-defences docs/evidence/P07/lexicon-2e216b1/pob_lex_def.json --scenarios docs/evidence/P07/lexicon-2e216b1/scenarios_lex_in.json --targets docs/evidence/P07/lexicon-2e216b1/targets.json --allow def_max_resists,mixed_10,mixed_11
 ```
+
+> Retired (#259 PR 2): the typed-hit/5 audit below (`check_typed_v5.py` as a command) no longer exists with `catalog.gear_mods/1`; its first digest line is printed by `check_typed_v6.py`.
 
 Hit (typed-hit/5, expected: 10 ok, 21 allowed, exit 0; the first line is the unchanged typed-hit/5 scenario digest `a12ee642954391e3d1932de870c99282c693598003c0b365123397f7faecfba1`):
 
@@ -62,7 +64,7 @@ Every mismatch is a row the engine lists as `ignored` or `refused` (none is a wr
 | mixed_10 | Life 1174 against 1, Mana 420 against 0 | Six keystones are FLAG rows, listed as ignored (`keystone_chaos_inoculation`, `keystone_eldritch_battery`, `keystone_blood_magic`, `keystone_charge_cycle`, `keystone_conduit`, `keystone_bulwark`); PoB's Life 1 is Chaos Inoculation's. Keystone rules are not modeled. Which keystone gives Mana 0 is unverified. |
 | mixed_11 | Life 494 against 486, Armour 0 against 7, Evasion 7 against 0 | Six keystones are FLAG rows, listed as ignored (`keystone_iron_reflexes` converts evasion to armour, which fits the swap; `keystone_glancing_blows`, `keystone_giants_blood`, `keystone_emergency_aid`, `keystone_eternal_youth`, `keystone_mana_shield`). Their rules are not modeled. The Life difference is attributed to them by exclusion, unverified. |
 
-Defence coverage of the 195 targets: 33 applied, 143 unapplied, 19 refused. Applied are 33 of the `pob_has_template` stats (life, mana, energy shield,
+Defence coverage of the 195 targets: 33 applied, 143 unapplied, 19 refused (after #259 PR 2: 33 applied, 162 unapplied, 0 refused: the 19 refusals were the gear hand table's; with `gear_mods/1` retired the lexicon reads those item stats and the defence model does not use their rows; the `records` digest `505cba5d...` is unchanged). Applied are 33 of the `pob_has_template` stats (life, mana, energy shield,
 evasion, armour, resistances, maximum resistances, spirit, and their MORE stats). Unapplied: hit stats and flags (the defence consumer reads defence names only: 'not a defence stat'). Refused: 10 `pob_has_template` and 9 `no_pob_template` stats the lexicon cannot read.
 
 ### Hit (typed-hit/5): 10 ok, 21 allowed
@@ -96,7 +98,7 @@ Expected: 14 ok, 17 allowed, exit 0. The first three output lines are the ones o
 `a12ee642...`, `723790ed...`, `1a7ef8f6...`). `--detail` prints one line per target stat: its status, the reason and the scenarios that carry it.
 
 ```powershell
-python scripts/check_typed_v6.py --install $game --tools $tools --conversions-hash 15d773ddae09da0d4245ac9b430d3e4a21d4882236aa35e764badfc95dff2526 --cost-hash 449818cefcbd473b2c59d11bfa110c4af74493e074462e6486812f6a6a5c79d3 --timing-hash d5b9648eb2148c2d5ecf9b455fe4a9f79ec67da413bcd4429b5260136f01b895 --profile-hash 28f6885316bd90f7a37cedb396c44c47c6c057654950bef09e5f0255bb7efb77 --damage-hash 6a14155b19d40b406f2bf4921e5e223a403cac8bea13b49855dc55a332eb2cb7 --passives-hash ae8a3f68bbc3e1efcede19f0215a233798367e9ac3d369afcfb6c03df3746e3a --gear-hash 188fa6d2bc309a14a9ac403fc2868581c096bff8476d9123cda26a1155851af8 --constants-hash 6eb8b1b7eb8c021a0fcf364441acbaf9d9274976a96a07da3cf2653ddad6ea5b --pob-hits docs/evidence/P07/lexicon-2e216b1/pob_lex_hits.json --targets docs/evidence/P07/lexicon-2e216b1/targets.json --detail --allow sword_one_hand,spear_stab,quarterstaff_strike,def_spirit_misc,mixed_05,mixed_07,axe_two_hand,flail_melee,crossbow_shot,mixed_06,def_life_mana,rain_of_arrows_misc,def_max_resists,spell_focus_final,spell_mana_arcane,mixed_09,mixed_12
+python scripts/check_typed_v6.py --install $game --tools $tools --conversions-hash 9011172d1174756786dd947b866c458e3778b5008fb43b830fba6c6b431bbbc4 --cost-hash 449818cefcbd473b2c59d11bfa110c4af74493e074462e6486812f6a6a5c79d3 --timing-hash d5b9648eb2148c2d5ecf9b455fe4a9f79ec67da413bcd4429b5260136f01b895 --profile-hash 28f6885316bd90f7a37cedb396c44c47c6c057654950bef09e5f0255bb7efb77 --damage-hash 6a14155b19d40b406f2bf4921e5e223a403cac8bea13b49855dc55a332eb2cb7 --passives-hash ae8a3f68bbc3e1efcede19f0215a233798367e9ac3d369afcfb6c03df3746e3a --gear-hash 188fa6d2bc309a14a9ac403fc2868581c096bff8476d9123cda26a1155851af8 --constants-hash 6eb8b1b7eb8c021a0fcf364441acbaf9d9274976a96a07da3cf2653ddad6ea5b --pob-hits docs/evidence/P07/lexicon-2e216b1/pob_lex_hits.json --targets docs/evidence/P07/lexicon-2e216b1/targets.json --detail --allow sword_one_hand,spear_stab,quarterstaff_strike,def_spirit_misc,mixed_05,mixed_07,axe_two_hand,flail_melee,crossbow_shot,mixed_06,def_life_mana,rain_of_arrows_misc,def_max_resists,spell_focus_final,spell_mana_arcane,mixed_09,mixed_12
 ```
 
 Result: `dagger_stab` and `bow_shot_class` are ok (the weapon-class rows apply), and so are `spell_area_phys` and `spell_staff_final` (the weapon and focus

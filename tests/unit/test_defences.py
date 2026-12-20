@@ -71,7 +71,7 @@ def gear_index():
             row[f"Stat{k}"] = ids.index(stat[0]) if stat else None
             row[f"Stat{k}Value"] = list(stat[1]) if stat else None
         rows.append(row)
-    return gear.project_item_mods({"Stats": [{"Id": s} for s in ids], "Mods": rows})
+    return hand_stat_text.gear_index(gear.project_item_mods({"Stats": [{"Id": s} for s in ids], "Mods": rows}))
 
 
 GEAR = gear_index()
@@ -218,14 +218,14 @@ def test_inputs_are_validated():
 
 def test_passive_rows_are_the_lexicons_in_both_scopes():
     """Every readable passive stat is a row in either scope; the consumers decide. A weapon-class row carries its
-    class (the lexicon leaves out PoB's Hit tag), and gear in scope "hit" still refuses defence stats."""
+    class (the lexicon leaves out PoB's Hit tag), and so are gear's."""
     rows = modifiers.collect(PASSIVES, GEAR, WEAPONS, (1, 22, 24), (wear("Ring 1", "R", ("Life1", [12])),))
     assert [(r["source"], r["name"]) for r in rows.rows] == [
-        ("passive:1", "Life"), ("passive:22", "Damage"), ("passive:22", "Damage")]
+        ("passive:1", "Life"), ("passive:22", "Damage"), ("passive:22", "Damage"), ("item:Ring 1:Life1", "Life")]
     assert [r.get("weapon_class") for r in rows.rows if r["source"] == "passive:22"] == [("Bow",), None]
     assert [(s, st, r) for s, st, r in rows.refused if st in ("synthetic_unmodeled_block_%",)] == [
         ("passive:24", "synthetic_unmodeled_block_%", "stat not in the Stats table")]
-    assert ("item:Ring 1:Life1", "base_maximum_life", "defence, resource or recovery") in rows.refused
+    assert not [r for r in rows.refused if r[0] == "item:Ring 1:Life1"]
     both = modifiers.collect(PASSIVES, GEAR, WEAPONS, (22,), (), scope="all")
     assert [(r["name"], r["weapon_class"]) for r in both.rows if r["name"] == "Damage" and "weapon_class" in r] == [
         ("Damage", ("Bow",))]
@@ -273,9 +273,9 @@ def test_audit_reports_a_mismatch_with_evidence():
 
 
 def test_local_defence_mods_on_armour_slots_are_refused_not_applied():
-    index_ = {**GEAR, "Eva1": {"id": "Eva1", "level": 1, "granted": False, "stats": [
+    index_ = hand_stat_text.gear_index({**GEAR, "Eva1": {"id": "Eva1", "level": 1, "granted": False, "stats": [
         ["base_evasion_rating", [1, 99]], ["evasion_rating_+%", [1, 99]]]},
-        "Es1": {"id": "Es1", "level": 1, "granted": False, "stats": [["maximum_energy_shield_+%", [1, 99]]]}}
+        "Es1": {"id": "Es1", "level": 1, "granted": False, "stats": [["maximum_energy_shield_+%", [1, 99]]]}})
     mods = [("Eva1", [30, 40])]
     naked = defences(index(), "Witch", 50, (), (), PASSIVES, index_)
     for slot in ("Helmet", "Body Armour", "Gloves", "Boots", "Weapon 2"):

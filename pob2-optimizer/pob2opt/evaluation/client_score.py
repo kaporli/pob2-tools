@@ -312,8 +312,8 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v2", cove
         inputs.extend((module.capture(install, tools, supports) if module is typed_v3 else module.capture(install, tools),
                        hashes[key]))
     costs = inputs[0]
-    pas, gears = passives.capture(install, tools), gear.capture(install, tools, gear.SCHEMA2)
-    conv = skill_conversions.capture(install, tools, skill_conversions.SCHEMA2)
+    pas, gears = passives.capture(install, tools), gear.capture(install, tools)
+    conv = skill_conversions.capture(install, tools)
     classes = class_base.capture(install, tools)
     jewel_snap = jewels.capture(install, tools) if "jewels" in hashes else None
     keystone_snap = keystones.capture(install, tools) if "keystones" in hashes else None

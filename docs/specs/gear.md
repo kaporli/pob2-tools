@@ -27,7 +27,7 @@ or a shield in `Weapon 2`). Unmodeled stats are returned as refusals.
 ## Global rows
 
 `{source, stat, name, kind, value, damage_types, tags_required, keywords_required}`.
-`source` is `item:<slot>:<mod_id>`. The stat table is the passives `_STATS`, unchanged.
+`source` is `item:<slot>:<mod_id>`. The rows come from the client stat lexicon (`gear_mods/2`); the hand table that preceded it is `scripts/pob_stat_table.py`, a test reference.
 Templates (ModFlag to `tags_required`, KeywordFlag to `keywords_required`)
 are the passives ones, reused as is.
 
@@ -98,7 +98,7 @@ passives (`condition`, `multiplier`, `per stat`, `unsupported flag/keyword`, ...
 ## Snapshot
 
 `python -m pob2opt.catalog.gear --install $game --tools $tools` prints the build and the
-content hash of a `catalog.gear_mods/1` snapshot (`schema`, `sources`, `mods` sorted by id).
+content hash of a `catalog.gear_mods/2` snapshot (`schema`, `sources`, `mods` sorted by id, `stat_text`). `catalog.gear_mods/1` is retired.
 `load(snapshot, digest)` returns `{mod_id: mod}` and refuses a wrong schema or hash with
 `invalid or stale gear mods snapshot`.
 
@@ -120,8 +120,8 @@ mods use but PoB's item list never exercises are listed as not compared.
 
 ## Reviewed snapshot
 
-Steam build 27491293: gear mods hash
-`e7b55cc8446cace9653a3be96bbdd80adbd407b2159ff9b934f628acf49e3dbe`, audit records digest
+Steam build 27491293: gear mods hash (`gear_mods/2`)
+`188fa6d2bc309a14a9ac403fc2868581c096bff8476d9123cda26a1155851af8`; the retired `gear_mods/1` hash was `e7b55cc8446cace9653a3be96bbdd80adbd407b2159ff9b934f628acf49e3dbe`. Audit records digest
 `95d7ae8ba3b199d13ab6fe61f4ff0cf32017fb5236084148a072e6c1476b7cdd`. The seven modeled global
 stats that PoB's item list never exercises share their templates with passive stats compared
 against PoB's tree parse (#237).
