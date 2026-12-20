@@ -19,7 +19,7 @@ The digest pins the snapshot, so the rule cannot change without a new reviewed i
 
 ## Snapshot /2
 
-`python -m pob2opt.catalog.skill_conversions --install $game --tools $tools [--schema catalog.skill_conversions/1]`.
+`python -m pob2opt.catalog.skill_conversions --install $game --tools $tools` (the `--schema` option and `/1` are gone, #259 PR 2).
 `/1` stays reproducible. `/2` rows: `{effect_id, level, part, area, stats, mods, refused}`, one per level and part.
 
 * `stats`: every nonzero stat id matching `convert|gain_as|gained_as|add_as|added_as`, or any other id with

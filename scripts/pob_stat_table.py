@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import re
 
-from pob2opt.catalog.passives import _DAMAGE, _RESISTS, _ELEMENTAL
+from pob2opt.catalog.passives import _DAMAGE, _RESISTS
 
 
 def _t(name, tags=(), kind="INC", keywords=(), weapons=()):

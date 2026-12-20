@@ -1,6 +1,6 @@
 # Coverage gap (client-data build evaluator): evidence
 
-> Digest note (#259 PR 2): the `catalog.skill_conversions/2` hash is now `9011172d...` (was `15d773dd...`: refusal wording only), and the smoke `scores_digest` (and, where candidates are ranked, the `ranking_digest`) embeds that pin. The values below are the reruns of these commands on the new hash: `6310feac...` to `c072c515...`, `615cca95...` to `9e5585d3...`, `3807b883...` to `5acb070d...`, `ede68dbb...` to `9881c9af...`. Scores, rankings and coverage are unchanged (`docs/evidence/P07/pob-free-2-8782e4d/README.md`).
+> Digest note (#259 PR 2): the `catalog.skill_conversions/2` hash is now `9011172d...` (was `15d773dd...`: refusal wording only), and the smoke `scores_digest` (and, where candidates are ranked, the `ranking_digest`) embeds that pin. The values below are the reruns of these commands on the new hash: `6310feac...` to `c072c515...`, `615cca95...` to `9e5585d3...`, `3807b883...` to `5acb070d...`, `ede68dbb...` to `9881c9af...`. Scores, rankings and coverage are unchanged (`docs/evidence/P07/pob-free-2-8782e4d/README.md`). The `baseline-arc-*.json` files are runs of an older tree and keep the old pin and digests.
 
 Base cfbc04d (origin/main), Steam build 27491293. Spec: `docs/specs/client-score.md` (sections Coverage, Smoke search, Coverage gap, Support catalog v3).
 Python 3.12.4 (`.venv/pr2-validation/py312-a`) and 3.10.22 (`py310-a`). All commands run from the repository root with `PYTHONPATH` set to

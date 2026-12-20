@@ -33,8 +33,8 @@ sorceress-uniform and sorceress-scorable. `smoke-digests-before.json` and `smoke
 | sorceress-r3-filtered-state | `806edb2e...` | `d21474bb...` | yes |
 
 The `smoke-*.json` files of `score-2e216b1`, `coverage-gap-cfbc04d`, `coverage-3-d7aa14a` and `crit-intimidate-851cf6d` carry the new values (only the pin and
-the digest lines changed; compared with a rerun). In `coverage-3-d7aa14a` the two enemy-state files recorded `122e12d8...` and `54abb2cf...`; the PR 1 tree
-gave `93597d2c...` and `806edb2e...` (not caused by this PR, cause unverified).
+the digest lines changed; compared with a rerun). In `coverage-3-d7aa14a` the two enemy-state files recorded `122e12d8...` and `54abb2cf...`. Those reproduce at 48332da (after #281 and #282) and become `93597d2c...` and `806edb2e...` at 59436b8,
+so #283 (Intimidate damage dealt; these runs pass `--intimidated 10`) moved them and its evidence did not rerun them. This PR moves them again, by the pin only (to `1fb06548...` and `d21474bb...`).
 
 ## Retired, no new value
 

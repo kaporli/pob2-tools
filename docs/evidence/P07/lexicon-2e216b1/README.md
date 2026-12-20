@@ -93,7 +93,7 @@ the worn weapon matches is what fixes `dagger_stab` and `bow_shot_class`.
 
 ## Hit (typed-hit/6)
 
-`--gear-hash` is the `catalog.gear_mods/2` snapshot (`python -m pob2opt.catalog.gear --install $game --tools $tools --schema catalog.gear_mods/2`), which selects the rule.
+`--gear-hash` is the `catalog.gear_mods/2` snapshot (`python -m pob2opt.catalog.gear --install $game --tools $tools`; since #259 PR 2 it captures `gear_mods/2` by default and the `--schema` option is gone), which selects the rule.
 Expected: 14 ok, 17 allowed, exit 0. The first three output lines are the ones of the typed-hit/6 command in `../pob-scenarios-2e216b1/README.md` (digests
 `a12ee642...`, `723790ed...`, `1a7ef8f6...`). `--detail` prints one line per target stat: its status, the reason and the scenarios that carry it.
 

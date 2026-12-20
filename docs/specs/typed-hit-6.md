@@ -63,7 +63,7 @@ A mod with a read stat and an unread one gives the read rows and appears in `Bre
 ## Results (Steam 27491293, PoB 0.26.0 at 2e216b1)
 
 Gear snapshot `catalog.gear_mods/2` hash `188fa6d2bc309a14a9ac403fc2868581c096bff8476d9123cda26a1155851af8` (3085 stats with text; `/1` is
-still `e7b55cc8...`). Pinned records digest `a12ee642...` (equal to typed-hit/5), weapon-class scenarios 348 (29 stats, 11 classes, 73 applied, 275
+was `e7b55cc8...`, retired). Pinned records digest `a12ee642...` (equal to typed-hit/5), weapon-class scenarios 348 (29 stats, 11 classes, 73 applied, 275
 unapplied) digest `723790eda91b3da555aa22414e9ea5ae3431df8afae8d24b6a649b77b60bb715`, typed-hit/6 digest
 `1a7ef8f654f0b4a4ce56180c64b19e5db39cc48a3dc05931bee7bec3dd9130c7`. Typed-hit/4 (`664076ca...`) and /5 (`a12ee642...`) digests, the 48 and 39 defence
 scenarios (`462c994a...`, `d6f2bea7...`) are unchanged.
