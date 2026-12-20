@@ -6,7 +6,7 @@
   "conversions": "15d773ddae09da0d4245ac9b430d3e4a21d4882236aa35e764badfc95dff2526",
   "cost": "449818cefcbd473b2c59d11bfa110c4af74493e074462e6486812f6a6a5c79d3",
   "damage": "6a14155b19d40b406f2bf4921e5e223a403cac8bea13b49855dc55a332eb2cb7",
-  "enemy_states": "4a887b332c52f57a102519d567b9a9cc343b38266d349a203ba6d0c9187e9fae",
+  "enemy_states": "5da83f2bea608240d5dc2422c757c911ae558fe5f911dfe8ce9ce8ecedfa4ce9",
   "gear": "188fa6d2bc309a14a9ac403fc2868581c096bff8476d9123cda26a1155851af8",
   "monsters": "896307cbabff01851c876ebff0f7f535841f89dc0cf50301e47e99c0d6e4e723",
   "passives": "ae8a3f68bbc3e1efcede19f0215a233798367e9ac3d369afcfb6c03df3746e3a",
@@ -22,7 +22,33 @@
  "round3": true,
  "attribute_choice": "Int",
  "enemy_states": [
-  "Fully Broken Armour"
+  "Fully Broken Armour",
+  [
+   "Exposure",
+   [
+    [
+     "fire",
+     20
+    ],
+    [
+     "cold",
+     20
+    ],
+    [
+     "lightning",
+     20
+    ]
+   ]
+  ],
+  [
+   "Intimidated",
+   10
+  ],
+  [
+   "Withered",
+   5,
+   4
+  ]
  ],
  "seed": 7,
  "conditions": [],
@@ -40,7 +66,7 @@
  "ranked": 0,
  "coverage_min_median_max": [
   "1/17",
-  "2/9",
+  "1/4",
   "7/13"
  ],
  "ranked_fraction_of_legal": 0.0,
@@ -61,12 +87,12 @@
    297
   ],
   [
-   "unapplied: open subject",
-   270
-  ],
-  [
    "refused: item-local stat",
    216
+  ],
+  [
+   "unapplied: open subject",
+   189
   ],
   [
    "unapplied: conditional row",
@@ -77,7 +103,7 @@
  "top1_applied": [],
  "python": "3.12.4",
  "ranking_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
- "scores_digest": "79a2c1b73d87f928077c6b31f7ac36dfb5d582de1792bda5332915149e89c87c",
+ "scores_digest": "3aa96acf08e34002c5ac1d3edceb69d5ac9a52e988c529af0ba7fb16253214fd",
  "frontier": [],
  "excluded": 324
 }

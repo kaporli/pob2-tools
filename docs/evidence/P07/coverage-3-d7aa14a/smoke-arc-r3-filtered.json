@@ -58,15 +58,15 @@
    297
   ],
   [
-   "unapplied: open subject",
-   270
-  ],
-  [
    "refused: item-local stat",
    216
   ],
   [
-   "unapplied: conditional row",
+   "unapplied: open subject",
+   189
+  ],
+  [
+   "unapplied: enemy state required",
    189
   ]
  ],
@@ -74,7 +74,7 @@
  "top1_applied": [],
  "python": "3.12.4",
  "ranking_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
- "scores_digest": "063cd8ce7b54a81829a75a94248afe4ba1ee5f66f6e22c9a9b831c71f15efc15",
+ "scores_digest": "42acec87afdfaf63c7c5c392d92df3a5072bd3effec22f6cfdd686b8c19944b2",
  "frontier": [],
  "excluded": 324
 }

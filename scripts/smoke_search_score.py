@@ -173,7 +173,7 @@ def run(scorer, args):
         build = cs.Build(args.class_name, args.level, args.skill, args.skill_level, tuple(trees[tree]), worn,
                          rewards=None,
                          conditions=frozenset(args.condition), choices=choices,
-                         enemy_states=tuple(args.enemy_state))
+                         enemy_states=enemy_states(args))
         sc = scorer.score(build, enemy)
         identity = content_hash([branch.tree, list(branch.items)])[:16]
         entries.append((identity, result.cost, sc, branch))
@@ -197,7 +197,7 @@ def run(scorer, args):
            for i, s in ranking[:5]]
     return {
         "scorer_pins": dict(scorer.pins), "class": args.class_name, "level": args.level, "skill": args.skill,
-        "skill_level": args.skill_level, "pool": args.pool, "pool_filter": args.pool_filter, "round3": args.round3, "attribute_choice": args.attribute_choice, "enemy_states": args.enemy_state, "seed": args.seed, "conditions": sorted(args.condition), "coverage_rule": scorer.coverage_rule, "threshold": str(scorer.threshold),
+        "skill_level": args.skill_level, "pool": args.pool, "pool_filter": args.pool_filter, "round3": args.round3, "attribute_choice": args.attribute_choice, "enemy_states": [list(s) if isinstance(s, tuple) else s for s in enemy_states(args)], "seed": args.seed, "conditions": sorted(args.condition), "coverage_rule": scorer.coverage_rule, "threshold": str(scorer.threshold),
         "enemy": enemy.name, "weapon_bases_of_class_and_modeled": bases, "product_size": total, "enumerated": min(total, args.budget), "legal": legal,
         "scored": len(scored), "ranked": len(ranked),
         "coverage_min_median_max": ([str(c[0]), str(c[len(c) // 2]), str(c[-1])] if (c := sorted(
@@ -214,6 +214,19 @@ def run(scorer, args):
         "frontier": list(report.frontier)[:10],
         "excluded": len(excluded),
     }
+
+
+def enemy_states(args):
+    """The enemy states of the options: Fully Broken Armour, --exposure fire=20, --intimidated 10, --withered 5x4 (stacks x percent)."""
+    out = list(args.enemy_state)
+    if args.exposure:
+        out.append(("Exposure", tuple((t, int(p)) for t, _, p in (e.partition("=") for e in args.exposure))))
+    if args.intimidated is not None:
+        out.append(("Intimidated", args.intimidated))
+    if args.withered:
+        stacks, _, per = args.withered.partition("x")
+        out.append(("Withered", int(stacks), int(per)))
+    return tuple(out)
 
 
 def parser():
@@ -245,6 +258,10 @@ def parser():
     ap.add_argument("--states-hash", help="SHA-256 of the catalog.enemy_states/1 snapshot (round 3): needed for --enemy-state")
     ap.add_argument("--enemy-state", action="append", default=[], choices=("Fully Broken Armour",),
                     help="an enemy state that holds for every build (round 3, needs --states-hash); repeatable")
+    ap.add_argument("--exposure", action="append", default=[], metavar="TYPE=POINTS",
+                    help="the enemy is exposed (round 3, needs --states-hash): resistance points off, per type fire, cold, lightning")
+    ap.add_argument("--intimidated", type=int, metavar="PERCENT", help="the enemy is Intimidated: percent increased damage taken (round 3)")
+    ap.add_argument("--withered", metavar="STACKSxPERCENT", help="the enemy is Withered: stacks x percent increased chaos damage taken per stack")
     ap.add_argument("--threshold", default="9/10", help="coverage a build needs to be ranked")
     ap.add_argument("--condition", action="append", default=[], metavar="WORDS",
                     help="a condition that holds for every build (the game's words, e.g. 'while on Low Life'); repeatable. "

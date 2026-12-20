@@ -272,7 +272,7 @@
   },
   {
    "verdict": "inside-open",
-   "mechanic": "armour break state effect: not implemented (the round 3 rule reads it)",
+   "mechanic": "enemy state effect: not implemented (the round 3 rule reads it)",
    "rows": {
     "warrior": 648
    },
@@ -3269,7 +3269,7 @@
     ]
    }
   },
-  "inside-open: armour break state effect: not implemented (the round 3 rule reads it)": {
+  "inside-open: enemy state effect: not implemented (the round 3 rule reads it)": {
    "broken_armour_and_sundered_armour_debuff_effect_+%": {
     "rows": {
      "warrior": 648

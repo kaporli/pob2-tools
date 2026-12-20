@@ -16,12 +16,17 @@ node not in PoB tree  mace_strike_phys_pct+body/melee_attack_speed_node_8184
                 ok  fireball_fire_nodes+res+body/pen_elemental_mod
                 ok  fireball_fire_nodes+res+body/pen_cold_on_fire_mod
                 ok  fireball_fire_nodes+res+body/pen_below_zero_mods
+                ok  fireball_fire_nodes+res+body/exposure_fire_20_state
+                ok  fireball_fire_nodes+res+body/exposure_then_penetration
+                ok  fireball_fire_nodes+res+body/exposure_cold_on_fire_spell
+                ok  mace_strike_phys_pct+body/intimidated_10_state
+                    note: TotalEHP not compared: PoB Intimidated also lowers the enemy's damage dealt, the engine's enemy hit is explicit
                 ok  fireball_fire_nodes+body/armour_elemental_node_32764
 node not in PoB tree  fireball_fire_nodes+body/armour_elemental_node_35907
                     note: no node 35907
                 ok  fireball_fire_nodes+body/armour_elemental_node_62034
-{'ok': 18, 'node not in PoB tree': 2}
-records 14821d7d703608422990595cf3362e17cfdf54e6d975c7ab40a81f3ce4a2cae2
+{'ok': 22, 'node not in PoB tree': 2}
+records 8ab1f14fd0c4d02af7094f3c9ff2f45d2a22d8ecac4baa1aa7bcac143e8af95a
 Loading main script...
 Unicode support detected
 Loading passive tree data for version '1_0'...

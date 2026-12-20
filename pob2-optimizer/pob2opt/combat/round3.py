@@ -32,6 +32,11 @@ NEEDS_CHOICE = "attribute choice required"
 NEEDS_STATE = "enemy state required"
 SUNDERED = "SunderedArmourEffect"  # `{0}% increased effect of Fully Broken Armour`
 FULLY_BROKEN = "Fully Broken Armour"
+EXPOSURE, INTIMIDATED, WITHERED = "Exposure", "Intimidated", "Withered"
+# Effect stats of the enemy states: row name -> the state they scale. `{0}% increased Exposure Effect`, `{0}% increased effect of
+# Intimidate`, `{0}% increased Withered Magnitude`.
+STATE_EFFECTS = {SUNDERED: FULLY_BROKEN, "ExposureEffect": EXPOSURE, "IntimidateEffect": INTIMIDATED, "WitheredEffect": WITHERED}
+EXPOSED = ("fire", "cold", "lightning")
 
 
 def choices_dict(choices):
@@ -66,6 +71,11 @@ class PenEnemy(Enemy):
     penetration: tuple = ()
     elemental_floor: int = 0
     physical_taken_pct: Fraction = Fraction(0)  # increased physical damage taken (the Fully Broken Armour state)
+    # Enemy states (round 3). exposure: ((type, points), ...) subtracted from the resistance before penetration; taken_pct: increased
+    # damage taken of every type (Intimidated); chaos_taken_pct: increased chaos damage taken (Withered stacks).
+    exposure: tuple = ()
+    taken_pct: Fraction = Fraction(0)
+    chaos_taken_pct: Fraction = Fraction(0)
 
 
 @dataclass
@@ -77,22 +87,39 @@ class Taken:
     level: int = 0
     pen: dict = field(default_factory=dict)
     elemental_floor: int = 0
-    sundered_inc: int = 0
-    sundered: bool = False
+    states: dict = field(default_factory=dict)   # check_states() of the request
+    effect: dict = field(default_factory=dict)   # state name -> sum of its effect rows (percent)
 
-    def enemy(self, enemy, sundered_base=None):
-        """The enemy with this hit's penetration and enemy state, or the enemy itself when none applies. sundered_base: the client's
-        increased physical damage taken of fully broken armour (percent), scaled by the effect rows."""
-        if not self.pen and not self.sundered:
+    @property
+    def sundered(self):
+        return FULLY_BROKEN in self.states
+
+    def enemy(self, enemy, base=None):
+        """The enemy with this hit's penetration and enemy states, or the enemy itself when none applies. base: the enemy states
+        snapshot (`catalog.enemy_states.load`): the client's increased physical damage taken of fully broken armour and the most
+        Withered stacks. Each state's magnitude is the caller's, scaled by the state's effect rows: x (100 + sum) / 100."""
+        if not self.pen and not self.states:
             return enemy
         if not isinstance(enemy, Enemy):
             raise ValueError("penetration and enemy states need an Enemy")
-        taken = Fraction(0)
-        if self.sundered:
-            if sundered_base is None:
+        scale = lambda name: Fraction(100 + self.effect.get(name, 0), 100)
+        out = {"physical_taken_pct": Fraction(0), "exposure": (), "taken_pct": Fraction(0), "chaos_taken_pct": Fraction(0)}
+        if FULLY_BROKEN in self.states:
+            if base is None:
                 raise ValueError("the Fully Broken Armour state needs an enemy states snapshot")
-            taken = Fraction(sundered_base) * (100 + self.sundered_inc) / 100
-        return PenEnemy(enemy.armour, enemy.resistances, enemy.evasion, tuple(sorted(self.pen.items())), self.elemental_floor, taken)
+            out["physical_taken_pct"] = Fraction(base["fully_broken_armour_physical_taken_pct"]) * scale(FULLY_BROKEN)
+        if EXPOSURE in self.states:
+            out["exposure"] = tuple((t, p * scale(EXPOSURE)) for t, p in self.states[EXPOSURE])
+        if INTIMIDATED in self.states:
+            out["taken_pct"] = Fraction(self.states[INTIMIDATED]) * scale(INTIMIDATED)
+        if WITHERED in self.states:
+            stacks, per = self.states[WITHERED]
+            if base is None:
+                raise ValueError("the Withered state needs an enemy states snapshot (its most stacks)")
+            if stacks > base["withered_max_stacks"]:
+                raise ValueError(f"Withered has at most {base['withered_max_stacks']} stacks")
+            out["chaos_taken_pct"] = Fraction(stacks * per) * scale(WITHERED)
+        return PenEnemy(enemy.armour, enemy.resistances, enemy.evasion, tuple(sorted(self.pen.items())), self.elemental_floor, **out)
 
 
 def _key(r, value):
@@ -113,14 +140,14 @@ def take(rows, tags, attack, conditions=frozenset(), counts=None, choices=(), st
     for r in rows:
         mine = ((r["name"] in GAIN and r["kind"] == "EXTRA") or (r["name"] == "SkillLevel" and r["kind"] == "BASE")
                 or (r["name"] in PENETRATION and r["kind"] == "PENETRATE") or (r["name"] == FLOOR and r["kind"] == "OVERRIDE")
-                or (r["name"] == SUNDERED and r["kind"] == "INC")) and r.get("unapplied", "").startswith("no consumer")
+                or (r["name"] in STATE_EFFECTS and r["kind"] == "INC")) and r.get("unapplied", "").startswith("no consumer")
         if not mine:
             out.rest.append(r)
             continue
         why, factor = modifiers.resolve(r, conditions, counts)
         why = why or modifiers._scope(r, flags, keywords) or (
             "weapon class: needs " + "+".join(r["weapon_class"]) if r.get("weapon_class") else "")
-        if r["name"] == SUNDERED and not why and FULLY_BROKEN not in states:
+        if r["name"] in STATE_EFFECTS and not why and STATE_EFFECTS[r["name"]] not in states:
             why = NEEDS_STATE
         value = r["value"] * factor
         if not why and type(value) is not int:
@@ -130,8 +157,8 @@ def take(rows, tags, attack, conditions=frozenset(), counts=None, choices=(), st
         elif r["name"] == "SkillLevel":
             out.level += value
             out.applied.append(_key(r, r["value"]))
-        elif r["name"] == SUNDERED:
-            out.sundered_inc += value
+        elif r["name"] in STATE_EFFECTS:
+            out.effect[STATE_EFFECTS[r["name"]]] = out.effect.get(STATE_EFFECTS[r["name"]], 0) + value
             out.applied.append(_key(r, r["value"]))
         elif r["name"] == FLOOR:
             out.elemental_floor = min(out.elemental_floor, value)
@@ -143,16 +170,51 @@ def take(rows, tags, attack, conditions=frozenset(), counts=None, choices=(), st
         else:
             out.gain.append((r["name"], value))
             out.applied.append(_key(r, r["value"]))
-    out.sundered = FULLY_BROKEN in states
+    out.states = states
     return out
 
 
+def _count(x, what):
+    if type(x) is not int or x < 0:
+        raise ValueError(f"{what} must be a nonnegative int")
+    return x
+
+
 def check_states(states):
-    """The enemy states a request names: a frozenset of known state names."""
-    states = frozenset(states)
-    if not states <= {FULLY_BROKEN}:
-        raise ValueError(f"unknown enemy state {sorted(states - {FULLY_BROKEN})}; the engine models {FULLY_BROKEN!r}")
-    return states
+    """{state name: magnitude} of the enemy states a request names. Forms:
+    "Fully Broken Armour" (its base effect is the client's); ("Exposure", ((type, points), ...)) with types fire, cold, lightning:
+    resistance points taken off; ("Intimidated", percent): increased damage taken; ("Withered", stacks, percent per stack): increased
+    chaos damage taken per stack. The caller gives the three magnitudes: the client holds them on the skill that applies the state
+    (for example `all_exposure_on_hit_magnitude` for exposure), not on the state."""
+    if not isinstance(states, (tuple, list, frozenset)):
+        raise ValueError("enemy states must be a tuple")
+    out = {}
+    for s in states:
+        name = s if isinstance(s, str) else s[0] if isinstance(s, tuple) and s else None
+        if name in out or name not in (FULLY_BROKEN, EXPOSURE, INTIMIDATED, WITHERED):
+            raise ValueError(f"unknown or repeated enemy state {s!r}; the engine models {FULLY_BROKEN!r}, Exposure, Intimidated, Withered")
+        if name == FULLY_BROKEN:
+            if s != FULLY_BROKEN:
+                raise ValueError("Fully Broken Armour takes no magnitude")
+            out[name] = True
+        elif name == EXPOSURE:
+            if len(s) != 2 or not isinstance(s[1], tuple) or not s[1]:
+                raise ValueError("Exposure needs ((type, points), ...)")
+            pairs = {}
+            for t, p in s[1]:
+                if t not in EXPOSED or t in pairs:
+                    raise ValueError(f"Exposure types are {EXPOSED}, each once")
+                pairs[t] = _count(p, "exposure points")
+            out[name] = tuple(sorted(pairs.items()))
+        elif name == INTIMIDATED:
+            if len(s) != 2:
+                raise ValueError("Intimidated needs a percent")
+            out[name] = _count(s[1], "intimidated percent")
+        else:
+            if len(s) != 3:
+                raise ValueError("Withered needs (stacks, percent per stack)")
+            out[name] = (_count(s[1], "withered stacks"), _count(s[2], "withered percent per stack"))
+    return out
 
 
 @dataclass

@@ -133,6 +133,44 @@
           []
         ]
       ]
+    },
+    "exposure_effect_+%": {
+      "text": "{0}% increased Exposure Effect",
+      "rows": [
+        [
+          "ExposureEffect",
+          "INC",
+          []
+        ]
+      ]
+    },
+    "base_intimidate_effect_+%": {
+      "rows": [
+        [
+          "IntimidateEffect",
+          "INC",
+          []
+        ]
+      ],
+      "texts": [
+        "{0}% increased effect of Intimidate",
+        "{0}% reduced effect of Intimidate"
+      ],
+      "signed": true
+    },
+    "withered_magnitude_+%": {
+      "rows": [
+        [
+          "WitheredEffect",
+          "INC",
+          []
+        ]
+      ],
+      "texts": [
+        "{0}% increased Withered Magnitude",
+        "{0}% reduced Withered Magnitude"
+      ],
+      "signed": true
     }
   }
 }

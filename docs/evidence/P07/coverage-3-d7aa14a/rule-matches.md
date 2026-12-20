@@ -89,37 +89,29 @@ Every stat id on a passive node or item mod (not only the drawn ones). Read a bu
 * `titan_damage_+%_final_against_heavy_stunned_enemies`: {0}% more Damage against Heavy Stunned Enemies
 * `unarmed_damage_+%_vs_bleeding_enemies`: {0}% increased Damage with Unarmed Attacks against Bleeding Enemies
 
-## inside-open: armour break state effect: not implemented (the round 3 rule reads it) (10)
+## inside-open: attribute choice node (`+5 to any Attribute`): the chosen attribute is a build input the Build does not carry (1)
+
+* `display_passive_attribute_text`: +5 to any Attribute
+
+## inside-open: enemy state effect: not implemented (the round 3 rule reads it) (13)
 
 * `arrow_projectiles_return_if_they_have_pierced_a_fully_armour_broken_target`: Arrows Return if they have Pierced a target which had Fully Broken Armour
+* `base_intimidate_effect_+%`: {0}% increased effect of Intimidate
 * `broken_armour_and_sundered_armour_debuff_effect_+%`: {0}% increased effect of Fully Broken Armour
 * `critical_strike_damage_+%_against_enemies_with_fully_broken_armour`: {0}% increased Critical Damage Bonus against Enemies with Fully Broken Armour
 * `damage_+%_against_enemies_with_fully_broken_armour`: {0}% increased Damage against Enemies with Fully Broken Armour
+* `exposure_effect_+%`: {0}% increased Exposure Effect
 * `fully_broken_armour_and_sundered_armour_you_inflict_also_applies_to_cold_and_lightning_damage`: Fully Broken Armour you inflict also increases Cold and Lightning Damage Taken from Hits
 * `fully_broken_armour_and_sundered_armour_you_inflict_also_applies_to_fire_damage`: Fully Broken Armour you inflict also increases Fire Damage Taken from Hits
 * `fully_broken_armour_and_sundered_armour_you_inflict_applies_to_all_damage`: Fully Broken Armour you inflict increases all Damage Taken from Hits instead
 * `inflict_sundered_armour_on_knock_back`: Inflict Sundered Armour on Knocking back enemies with Fully Broken Armour
 * `local_chance_%_to_inflict_sundered_armour_on_hit`: {0}% chance to Sunder Fully Broken Armour on hit
 * `projectiles_pierce_enemies_with_fully_broken_armour`: Projectiles have a {0}% chance to Pierce enemies with Fully Broken Armour
+* `withered_magnitude_+%`: {0}% increased Withered Magnitude
 
-## inside-open: attribute choice node (`+5 to any Attribute`): the chosen attribute is a build input the Build does not carry (1)
+## inside-open: enemy state stat the round 3 rules do not read (Intimidate, Withered, Exposure wording) (18)
 
-* `display_passive_attribute_text`: +5 to any Attribute
-
-## inside-open: enemy state with no base effect in the client data: the magnitude of Exposure is a stat of the skill that applies it (GrantedEffectStatSets), BuffDefinitions lists the stats of Intimidated and Withered without values (44)
-
-* `ailment_chance_+%_vs_exposed`: {0}% increased chance to inflict Ailments against Enemies with Exposure
 * `ailment_duration_+%_vs_exposed`: {0}% increased duration of Ailments against enemies with Exposure
-* `all_exposure_on_hit_magnitude`: Inflict Elemental Exposure on Hit
-* `base_inflict_cold_exposure_on_hit_%_chance`: {0}% chance to inflict Exposure on Hit
-* `base_inflict_fire_exposure_on_hit_%_chance`: {0}% chance to inflict Exposure on Hit
-* `base_inflict_lightning_exposure_on_hit_%_chance`: {0}% chance to inflict Exposure on Hit
-* `base_intimidate_effect_+%`: {0}% increased effect of Intimidate
-* `boosted_skills_%_chance_to_intimidate_on_hit`: Boosted Skills have a {0}% chance to Intimidate on hit
-* `chance_to_inflict_wither_%_against_enemies_with_abyssal_wasting`: {0}% chance to inflict Withered with Hits against targets affected by Abyssal Wasting
-* `chance_to_intimidate_enemies_in_presence_on_killing_blow_%`: {0}% chance to Intimidate enemies in your Presence on kill
-* `chance_to_intimidate_on_hit_%`: {0}% chance to Intimidate Enemies for 4 seconds on Hit
-* `cold_exposure_you_inflict_lowers_cold_resistance_by_extra_%`: Cold Exposure you inflict lowers Total Cold Resistance by an extra {0}%
 * `effect_of_initimidate_applied_by_boosted_skills_+%`: {0}% increased effect of Intimidate inflicted by Boosted Skills
 * `enemies_in_presence_are_intimidated`: Enemies in your Presence are Intimidated
 * `enemies_in_presence_have_exposure`: Enemies in your Presence have Exposure
@@ -127,31 +119,16 @@ Every stat id on a passive node or item mod (not only the drawn ones). Read a bu
 * `enemies_withered_by_you_take_+%_increased_elemental_damage_from_your_hits`: Enemies take {0}% increased Elemental Damage from your Hits for each Withered you have inflicted on them
 * `enemies_you_curse_are_intimidated`: Enemies you Curse are Intimidated
 * `enemies_you_heavy_stun_while_shapeshifted_are_intimidated_for_x_seconds`: Enemies you Heavy Stun while Shapeshifted are Intimidated for {0} seconds
-* `exposure_effect_+%`: {0}% increased Exposure Effect
-* `exposure_you_inflict_lowers_affected_resistance_by_extra_%`: Exposure you inflict lowers Resistances by an additional {0}%
 * `immune_to_exposure`: Immune to Exposure
-* `inflict_cold_exposure_on_ignite`: Inflict Cold Exposure on Igniting an Enemy
-* `inflict_fire_exposure_on_shock`: Inflict Fire Exposure on Shocking an Enemy
-* `inflict_lightning_exposure_on_crit`: Inflict Lightning Exposure on Critical Hit
 * `inflict_withered_for_x_seconds_on_unwithered_enemies_when_they_enter_your_presence`: Unwithered enemies are Withered for {0} second when they enter your Presence
 * `intimidate_enemies_for_X_seconds_when_they_hit_you`: Intimidate enemies when they Hit you
-* `intimidate_enemy_on_block_for_duration_ms`: Intimidate Enemies on Block for {0} second
-* `intimidate_on_hit_chance_with_attacks_while_at_maximum_endurance_charges_%`: {0}% chance to Intimidate Enemies for 4 seconds on Hit with Attacks while at maximum Endurance Charges
 * `keystone_withering_disintegration`: Withering Disintegration
-* `local_apply_elemental_exposure_on_full_armour_break`: Inflicts Elemental Exposure when this Weapon Fully Breaks Armour
 * `local_display_grants_skill_intimidating_cry_level`: Grants Level {0} Intimidating Cry Skill
 * `local_display_use_level_X_abyssal_cry_on_hit`: Trigger Level {0} Intimidating Cry on Hit
-* `local_inflict_exposure_on_hit_%_chance`: Attacks with this Weapon have {0}% chance to inflict Exposure
 * `non_cursed_enemies_you_curse_gain_x_withered_stacks`: Non-Cursed enemies you Curse have {0} Withered stacks inflicted on them
 * `permanently_intimidate_enemy_on_block`: Permanently Intimidate enemies on Block
-* `spells_have_x%_chance_inflict_withered_on_hit`: Spells have a {0}% chance to inflict Withered for 4 seconds on Hit
-* `unique_shield_window_of_paradise_apply_elemental_exposure_while_raised`: Inflict Elemental Exposure to enemies 3 metres in front of you for 4 seconds, every 0.25 seconds while Raised
 * `wither_inflicted_also_does_fire_hits`: Withered you inflict also increases Fire Hit Damage Taken
-* `withered_%_chance_to_inflict_per_necrotic_poison_on_targets`: {0}% chance to Wither on Hit for 4 seconds per Necrotic Poison on targets
 * `withered_enemies_deal_+%_damage`: Withered also causes enemies to deal {0}% reduced Damage
-* `withered_magnitude_+%`: {0}% increased Withered Magnitude
-* `withered_on_hit_%_chance_with_ambushing_dagger_skills`: {0}% chance to Wither on Hit for 4 seconds with Ambushing Dagger Skills
-* `withered_on_hit_for_4_seconds_%_chance`: {0}% chance to inflict Withered for 4 seconds on Hit
 
 ## inside-open: maximum resistances and defence conversions of the survival model, not implemented (94)
 
@@ -1585,7 +1562,7 @@ Every stat id on a passive node or item mod (not only the drawn ones). Read a bu
 * `unique_goldshaper_apply_molten_gold_on_hit_if_heavy_stunned_an_enemy_in_past_10_seconds`: Inflicts Molten Gold on Hit if you have Heavy Stunned a target in the past 10 seconds
 * `warcry_empowers_next_x_melee_attacks_if_you_have_at_least_100_tribute`: Warcries Empower an additional Attack if you have at least 100 Tribute
 
-## outside: debuffs and curses on the player (`on you`, expiry): they act on another entity or last over time, not on the declared hit (50)
+## outside: debuffs and curses on the player (`on you`, expiry): they act on another entity or last over time, not on the declared hit (49)
 
 * `all_damage_taken_chills_you_while_bleeding`: All Damage taken from Hits while Bleeding Contributes to Magnitude of Chill on you
 * `all_damage_taken_chills_you_while_poisoned`: All Damage taken from Hits while Poisoned Contributes to Magnitude of Chill on you
@@ -1635,7 +1612,6 @@ Every stat id on a passive node or item mod (not only the drawn ones). Read a bu
 * `stun_duration_on_self_+%`: {0}% increased Stun Duration on you
 * `while_curse_is_50%_expired_curse_effect_+%`: Your Curses have {0}% increased Effect if 50% of Curse Duration expired
 * `windblade_stacks_do_not_expire_on_targets_you_have_applied_windblades_to`: Wind Blades you inflict cause all Wind Blades on targets to not expire
-* `wither_never_expires`: Withered you inflict has infinite Duration
 * `withered_effect_on_self_+%`: {0}% increased effect of Withered on you
 
 ## outside: deflection: the survival model has no deflection (a chance to reduce a hit before the pools) (17)
@@ -1679,6 +1655,33 @@ Every stat id on a passive node or item mod (not only the drawn ones). Read a bu
 * `use_thunderfist_art_variation`: 
 * `werebear_unique_art_variation`: 
 * `werewolf_art_variation_from_unique`: 
+
+## outside: inflicting an enemy state (exposure, intimidate, wither on hit, chance, duration): the state itself is the caller's input (24)
+
+* `ailment_chance_+%_vs_exposed`: {0}% increased chance to inflict Ailments against Enemies with Exposure
+* `all_exposure_on_hit_magnitude`: Inflict Elemental Exposure on Hit
+* `base_inflict_cold_exposure_on_hit_%_chance`: {0}% chance to inflict Exposure on Hit
+* `base_inflict_fire_exposure_on_hit_%_chance`: {0}% chance to inflict Exposure on Hit
+* `base_inflict_lightning_exposure_on_hit_%_chance`: {0}% chance to inflict Exposure on Hit
+* `boosted_skills_%_chance_to_intimidate_on_hit`: Boosted Skills have a {0}% chance to Intimidate on hit
+* `chance_to_inflict_wither_%_against_enemies_with_abyssal_wasting`: {0}% chance to inflict Withered with Hits against targets affected by Abyssal Wasting
+* `chance_to_intimidate_enemies_in_presence_on_killing_blow_%`: {0}% chance to Intimidate enemies in your Presence on kill
+* `chance_to_intimidate_on_hit_%`: {0}% chance to Intimidate Enemies for 4 seconds on Hit
+* `cold_exposure_you_inflict_lowers_cold_resistance_by_extra_%`: Cold Exposure you inflict lowers Total Cold Resistance by an extra {0}%
+* `exposure_you_inflict_lowers_affected_resistance_by_extra_%`: Exposure you inflict lowers Resistances by an additional {0}%
+* `inflict_cold_exposure_on_ignite`: Inflict Cold Exposure on Igniting an Enemy
+* `inflict_fire_exposure_on_shock`: Inflict Fire Exposure on Shocking an Enemy
+* `inflict_lightning_exposure_on_crit`: Inflict Lightning Exposure on Critical Hit
+* `intimidate_enemy_on_block_for_duration_ms`: Intimidate Enemies on Block for {0} second
+* `intimidate_on_hit_chance_with_attacks_while_at_maximum_endurance_charges_%`: {0}% chance to Intimidate Enemies for 4 seconds on Hit with Attacks while at maximum Endurance Charges
+* `local_apply_elemental_exposure_on_full_armour_break`: Inflicts Elemental Exposure when this Weapon Fully Breaks Armour
+* `local_inflict_exposure_on_hit_%_chance`: Attacks with this Weapon have {0}% chance to inflict Exposure
+* `spells_have_x%_chance_inflict_withered_on_hit`: Spells have a {0}% chance to inflict Withered for 4 seconds on Hit
+* `unique_shield_window_of_paradise_apply_elemental_exposure_while_raised`: Inflict Elemental Exposure to enemies 3 metres in front of you for 4 seconds, every 0.25 seconds while Raised
+* `wither_never_expires`: Withered you inflict has infinite Duration
+* `withered_%_chance_to_inflict_per_necrotic_poison_on_targets`: {0}% chance to Wither on Hit for 4 seconds per Necrotic Poison on targets
+* `withered_on_hit_%_chance_with_ambushing_dagger_skills`: {0}% chance to Wither on Hit for 4 seconds with Ambushing Dagger Skills
+* `withered_on_hit_for_4_seconds_%_chance`: {0}% chance to inflict Withered for 4 seconds on Hit
 
 ## outside: item property: quality, sockets, synthesis (Stats.IsLocal, no hit or defence quantity) (170)
 

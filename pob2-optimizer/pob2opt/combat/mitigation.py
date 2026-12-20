@@ -73,9 +73,13 @@ def mitigate(damage: dict[str, Fraction], enemy: Enemy, rules: Constants) -> dic
             reduction = Fraction(0)
             if amount:
                 reduction = min(armour_cap, Fraction(enemy.armour, enemy.armour + 10 * amount))
-            out[kind] = amount * (1 - reduction) * (1 + Fraction(getattr(enemy, "physical_taken_pct", 0)) / 100)
+            more = Fraction(getattr(enemy, "physical_taken_pct", 0)) + Fraction(getattr(enemy, "taken_pct", 0))
+            out[kind] = amount * (1 - reduction) * (1 + more / 100)
         else:
-            out[kind] = amount * Fraction(100 - _effective(resist.get(kind, 0), kind, enemy, rules), 100)
+            res = resist.get(kind, 0) - dict(getattr(enemy, "exposure", ())).get(kind, 0)  # exposure, before penetration and the cap
+            res = max(min(res, rules.monster_max_resist), -200)
+            more = Fraction(getattr(enemy, "taken_pct", 0)) + (Fraction(getattr(enemy, "chaos_taken_pct", 0)) if kind == "chaos" else 0)
+            out[kind] = amount * Fraction(100 - _effective(res, kind, enemy, rules), 100) * (1 + more / 100)
     return out
 
 

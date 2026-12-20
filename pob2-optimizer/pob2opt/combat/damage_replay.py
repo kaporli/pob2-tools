@@ -173,8 +173,7 @@ class DamageReplay:
         # catalog.enemy_states/1 (hash-pinned): the client's base effect of the Fully Broken Armour enemy state (round 3 only).
         if enemy_states is not None and not self._round3:
             raise ValueError("an enemy states snapshot needs round3")
-        self._sundered_base = (enemy_states_catalog.load(*enemy_states)["fully_broken_armour_physical_taken_pct"]
-                               if enemy_states is not None else None)
+        self._states_base = enemy_states_catalog.load(*enemy_states) if enemy_states is not None else None
         lexicon = 2 if self._round3 else 1
         self._timed = TimedReplay(costs, cost_hash, timing, timing_hash, profiles, profile_hash)
         # Opt-in (typed-hit/8): {support stat id: the game's condition words} so v3 support rows match a caller's lexicon
@@ -543,7 +542,7 @@ class DamageReplay:
                 r3 = round3_module.take(char.rows, self._tags[req.skill], "Attack" in self._tags[req.skill], req.conditions,
                                         req.counts, req.choices, req.enemy_states)
                 char.rows = r3.rest
-                req = replace(req, enemy=r3.enemy(req.enemy, self._sundered_base))
+                req = replace(req, enemy=r3.enemy(req.enemy, self._states_base))
             if len(char.local) > 1:
                 raise ValueError("two weapons worn: ambiguous")
             block = next(iter(char.local.values()), None)

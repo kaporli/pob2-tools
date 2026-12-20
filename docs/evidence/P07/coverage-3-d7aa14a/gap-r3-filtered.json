@@ -4,28 +4,26 @@
    "candidates": 1944,
    "ranked_original_metric": 0,
    "decided_at_9_10": 0,
-   "in_model_at_9_10": 1199,
+   "in_model_at_9_10": 1944,
    "units": {
     "applied": 10044,
     "judged": 2592,
     "outside": 16362,
-    "condition": 3564,
-    "applied-elsewhere": 648,
-    "inside-open": 1458
+    "condition": 5022,
+    "applied-elsewhere": 648
    }
   },
   "sorceress": {
    "candidates": 324,
    "ranked_original_metric": 0,
    "decided_at_9_10": 0,
-   "in_model_at_9_10": 180,
+   "in_model_at_9_10": 324,
    "units": {
     "applied": 1053,
     "outside": 2781,
     "judged": 297,
-    "condition": 486,
-    "applied-elsewhere": 108,
-    "inside-open": 189
+    "condition": 675,
+    "applied-elsewhere": 108
    }
   }
  },
@@ -113,8 +111,8 @@
    "example": "local_life_leech_from_physical_damage_permyriad"
   },
   {
-   "verdict": "inside-open",
-   "mechanic": "enemy state with no base effect in the client data: the magnitude of Exposure is a stat of the skill that applies it (GrantedEffectStatSets), BuffDefinitions lists the stats of Intimidated and Withered without values",
+   "verdict": "condition",
+   "mechanic": "enemy state (Fully Broken Armour, Exposure, Intimidated, Withered): the caller gives it (HitRequest.enemy_states) with the magnitude the client holds on the applying skill; the effect stat scales it",
    "rows": {
     "warrior": 1458,
     "sorceress": 189
@@ -3162,13 +3160,13 @@
     ]
    }
   },
-  "inside-open: enemy state with no base effect in the client data: the magnitude of Exposure is a stat of the skill that applies it (GrantedEffectStatSets), BuffDefinitions lists the stats of Intimidated and Withered without values": {
+  "condition: enemy state (Fully Broken Armour, Exposure, Intimidated, Withered): the caller gives it (HitRequest.enemy_states) with the magnitude the client holds on the applying skill; the effect stat scales it": {
    "withered_magnitude_+%": {
     "rows": {
      "warrior": 648
     },
     "reasons": [
-     "open subject"
+     "enemy state required"
     ],
     "text": "{0}% increased Withered Magnitude",
     "category": "Misc",
@@ -3177,7 +3175,7 @@
     ],
     "is_local": false,
     "basis": [
-     "wording:'withered'+engine:no client base value for the state"
+     "wording:'withered_magnitude'+engine:enemy state required"
     ]
    },
    "exposure_effect_+%": {
@@ -3186,7 +3184,7 @@
      "sorceress": 108
     },
     "reasons": [
-     "no consumer for ExposureEffect"
+     "enemy state required"
     ],
     "text": "{0}% increased Exposure Effect",
     "category": "Misc",
@@ -3198,7 +3196,7 @@
     ],
     "is_local": false,
     "basis": [
-     "wording:'exposure'+engine:no client base value for the state"
+     "wording:'exposure_effect'+engine:enemy state required"
     ]
    },
    "base_intimidate_effect_+%": {
@@ -3207,7 +3205,7 @@
      "sorceress": 81
     },
     "reasons": [
-     "open subject"
+     "enemy state required"
     ],
     "text": "{0}% increased effect of Intimidate",
     "category": "Other Offensive Stats",
@@ -3216,7 +3214,7 @@
     ],
     "is_local": false,
     "basis": [
-     "wording:'intimidate'+engine:no client base value for the state"
+     "wording:'intimidate_effect'+engine:enemy state required"
     ]
    }
   },

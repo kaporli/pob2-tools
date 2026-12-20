@@ -240,7 +240,7 @@
   },
   {
    "verdict": "condition",
-   "mechanic": "enemy state Fully Broken Armour: the caller names it (HitRequest.enemy_states); the base effect is the client's GameConstants SunderedArmourIncreasedPhysicalDamageTaken",
+   "mechanic": "enemy state (Fully Broken Armour, Exposure, Intimidated, Withered): the caller gives it (HitRequest.enemy_states) with the magnitude the client holds on the applying skill; the effect stat scales it",
    "rows": {
     "warrior": 648
    },
@@ -3168,7 +3168,7 @@
     ]
    }
   },
-  "condition: enemy state Fully Broken Armour: the caller names it (HitRequest.enemy_states); the base effect is the client's GameConstants SunderedArmourIncreasedPhysicalDamageTaken": {
+  "condition: enemy state (Fully Broken Armour, Exposure, Intimidated, Withered): the caller gives it (HitRequest.enemy_states) with the magnitude the client holds on the applying skill; the effect stat scales it": {
    "broken_armour_and_sundered_armour_debuff_effect_+%": {
     "rows": {
      "warrior": 648

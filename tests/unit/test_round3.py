@@ -151,14 +151,58 @@ def test_fully_broken_armour_state_scales_with_the_effect_rows():
     without = round3.take([effect], {"Hit"}, True)
     assert without.unapplied[0][4] == round3.NEEDS_STATE and not without.sundered
     got = round3.take([effect], {"Hit"}, True, states=(round3.FULLY_BROKEN,))
-    assert got.sundered and got.sundered_inc == 40 and len(got.applied) == 1
-    enemy = got.enemy(round3.Enemy(), 25)
+    assert got.sundered and got.effect == {round3.FULLY_BROKEN: 40} and len(got.applied) == 1
+    enemy = got.enemy(round3.Enemy(), BASE)
     assert enemy.physical_taken_pct == Fraction(35)
     assert mitigate({"physical": Fraction(100)}, enemy, RULES) == {"physical": Fraction(135)}
     with pytest.raises(ValueError):
         got.enemy(round3.Enemy(), None)
     with pytest.raises(ValueError):
         round3.take([], {"Hit"}, True, states=("Exposed",))
+
+
+BASE = {"fully_broken_armour_physical_taken_pct": 25, "withered_max_stacks": 10}
+
+
+def test_enemy_state_inputs_are_checked():
+    ok = round3.check_states((round3.FULLY_BROKEN, ("Exposure", (("fire", 20), ("cold", 10))), ("Intimidated", 10), ("Withered", 5, 4)))
+    assert ok["Exposure"] == (("cold", 10), ("fire", 20)) and ok["Withered"] == (5, 4) and ok["Intimidated"] == 10
+    for bad in (("Exposure", ()), ("Exposure", (("chaos", 5),)), ("Exposure", (("fire", -1),)), ("Intimidated", 1.5), ("Withered", 5),
+                ("Intimidated", 5, 5), (round3.FULLY_BROKEN, 1), "Intimidated", ("Frozen", 1),
+                (("Intimidated", 5), ("Intimidated", 6))):
+        with pytest.raises(ValueError):
+            round3.check_states((bad,) if not (isinstance(bad, tuple) and isinstance(bad[0], tuple)) else bad)
+
+
+def test_state_effect_rows_scale_the_given_magnitude_and_need_the_state():
+    from fractions import Fraction
+    from pob2opt.combat.mitigation import mitigate
+    rows = [row("ExposureEffect", "INC", 50), row("IntimidateEffect", "INC", 100), row("WitheredEffect", "INC", 50)]
+    bare = round3.take(rows, {"Hit"}, True)
+    assert [u[4] for u in bare.unapplied] == [round3.NEEDS_STATE] * 3 and not bare.applied
+    states = (("Exposure", (("fire", 20),)), ("Intimidated", 10), ("Withered", 5, 4))
+    got = round3.take(rows, {"Hit"}, True, states=states)
+    assert len(got.applied) == 3 and got.effect == {"Exposure": 50, "Intimidated": 100, "Withered": 50}
+    enemy = got.enemy(round3.Enemy(0, (("fire", 40), ("chaos", 0))), BASE)
+    assert dict(enemy.exposure) == {"fire": 30} and enemy.taken_pct == 20 and enemy.chaos_taken_pct == 30
+    out = mitigate({"fire": Fraction(100), "chaos": Fraction(100), "physical": Fraction(100)}, enemy, RULES)
+    assert out["fire"] == Fraction(100) * Fraction(100 - 10, 100) * Fraction(120, 100)
+    assert out["chaos"] == Fraction(100) * Fraction(150, 100)
+    assert out["physical"] == Fraction(120)
+    with pytest.raises(ValueError):
+        round3.take([], {"Hit"}, True, states=(("Withered", 11, 1),)).enemy(round3.Enemy(), BASE)
+    with pytest.raises(ValueError):
+        round3.take([], {"Hit"}, True, states=(("Withered", 1, 1),)).enemy(round3.Enemy(), None)
+
+
+def test_exposure_comes_before_penetration_and_the_cap():
+    from fractions import Fraction
+    from pob2opt.combat.mitigation import mitigate
+    state = round3.take([row("FirePenetration", "PENETRATE", 25)], {"Hit"}, False, states=(("Exposure", (("fire", 20),)),))
+    enemy = state.enemy(round3.Enemy(0, (("fire", 40),)))
+    assert mitigate({"fire": Fraction(100)}, enemy, RULES) == {"fire": Fraction(100)}  # 40 - 20 = 20, penetration 25 stops at 0
+    low = round3.take([], {"Hit"}, False, states=(("Exposure", (("fire", 300),)),)).enemy(round3.Enemy(0, (("fire", 40),)))
+    assert mitigate({"fire": Fraction(100)}, low, RULES) == {"fire": Fraction(300)}  # the floor is -200
 
 
 def _engine(mods, nodes=()):

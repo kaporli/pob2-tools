@@ -137,15 +137,16 @@ def test_an_attribute_node_without_a_choice_is_an_input_and_without_a_consumer_i
     assert cg.rule(ev("display_passive_attribute_text", text, reason="no consumer for AnyAttribute"))[0] == "inside-open"
 
 
-def test_enemy_states_without_a_client_base_value_are_open_and_armour_break_is_an_input():
-    for stat, text in (("exposure_effect_+%", "{0}% increased Exposure Effect"), ("base_intimidate_effect_+%", "{0}% increased effect of Intimidate"),
-                       ("withered_magnitude_+%", "{0}% increased Withered Magnitude")):
-        got = cg.rule(ev(stat, text, reason="no consumer for X"))
-        assert got[0] == "inside-open" and "engine:no client base value" in got[2]
-    sundered = "{0}% increased effect of Fully Broken Armour"
-    asked = cg.rule(ev("broken_armour_and_sundered_armour_debuff_effect_+%", sundered, reason="enemy state required"))
-    assert asked[0] == "condition" and "engine:enemy state required" in asked[2]
-    assert cg.rule(ev("broken_armour_and_sundered_armour_debuff_effect_+%", sundered, reason="no consumer for X"))[0] == "inside-open"
+def test_enemy_state_effect_stats_are_inputs_and_inflicting_a_state_is_outside():
+    states = (("exposure_effect_+%", "{0}% increased Exposure Effect"), ("base_intimidate_effect_+%", "{0}% increased effect of Intimidate"),
+              ("withered_magnitude_+%", "{0}% increased Withered Magnitude"),
+              ("broken_armour_and_sundered_armour_debuff_effect_+%", "{0}% increased effect of Fully Broken Armour"))
+    for stat, text in states:
+        asked = cg.rule(ev(stat, text, reason="enemy state required"))
+        assert asked[0] == "condition" and "engine:enemy state required" in asked[2], stat
+        assert cg.rule(ev(stat, text, reason="no consumer for X"))[0] == "inside-open", stat
+    assert cg.rule(ev("all_exposure_on_hit_magnitude", "Inflict Elemental Exposure on Hit"))[0] == "outside"
+    assert cg.rule(ev("base_inflict_fire_exposure_on_hit_%_chance", "{0}% chance to inflict Exposure on Hit"))[0] == "outside"
     assert cg.rule(ev("armour_break_and_sundered_armour_duration_+%", "{0}% increased Armour Break Duration"))[0] == "outside"
     assert cg.rule(ev("curse_effect_on_self_+%", "{0}% increased effect of Curses on you"))[0] == "outside"
     assert cg.rule(ev("debuff_time_passed_+%", "Debuffs on you expire {0}% faster"))[0] == "outside"

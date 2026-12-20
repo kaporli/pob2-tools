@@ -62,23 +62,23 @@
    2592
   ],
   [
-   "unapplied: open subject",
-   2268
+   "unapplied: enemy state required",
+   1458
   ],
   [
    "refused: item-local stat",
    1296
   ],
   [
-   "unapplied: no consumer for CurseEffectOnYou",
-   972
+   "unapplied: open subject",
+   1134
   ]
  ],
  "top5": [],
  "top1_applied": [],
  "python": "3.12.4",
  "ranking_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
- "scores_digest": "3682a7c1c126e31e6a9190d6ec7c07769d9a208f195f3c40abbf24e41ffa5244",
+ "scores_digest": "121b30c8eade9dafbf9cd401ff046778116c8e5805eeab4ffea6c22bf656e410",
  "frontier": [],
  "excluded": 1944
 }
