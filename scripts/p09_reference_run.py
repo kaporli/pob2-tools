@@ -72,7 +72,8 @@ def map_items(client, scorer, texts):
         built, unmapped, n = imp.map_item(client, gear, by_stat, item, slot)
         listing.append({"item": key, "name": item["name"], "rarity": item["rarity"], "base": item["base"],
                         "mod_lines": len(item["lines"]), "mapped": len(built["mods"]) if built else 0,
-                        "unmapped": unmapped, "notes": n})
+                        "unmapped": unmapped, "notes": n,
+                        "mods": built["mods"] if built else []})
         if built is not None:
             items.append(built)
     return items, listing
@@ -103,6 +104,9 @@ def main(argv=None):
     items, item_listing = map_items(client, scorer, imp.seed_item_texts())
 
     report = {"passives": {"seed": len(nodes), "mapped": len(mapped), "same_id_same_node": len(same_id) - len(drift),
+                           "nodes": [dict({"seed_id": k, "client_id": v}, **({"choice": dict(choices)[v]} if v in dict(choices) else {}),
+                                   kind=("stand_in" if k != v else "values_differ" if k in {d["seed_id"] for d in drift}
+                                         else "same_id")) for k, v in sorted(mapped.items())],
                            "stand_in": p_notes, "same_id_same_name_values_differ": drift,
                            "attribute_choice_nodes": len(choices),
                            "unmapped": p_unmapped},

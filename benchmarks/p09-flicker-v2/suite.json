@@ -509,7 +509,7 @@
   },
   "evidence": {
    "path": "docs/evidence/P09-REF/reference.json",
-   "sha256_lf": "9dc199e61d79dc133243046a09b0457dda622a92f5f0c01f73da771f9a8d7282"
+   "sha256_lf": "6fc469f66257b274b9fc9d6c947aa00e8e091bff759dffe7b364e0b02b4dde6a"
   },
   "gap_id": "gap-p09-t011-reference-result",
   "gap_stays_open_for": "the whole reference: no scored main skill exists, and approval comes after one",
@@ -601,7 +601,7 @@
   ]
  },
  "status": "proposed, not accepted",
- "suite_hash": "961ccec0e9d334e725e9bba07aab0101d1d1bc1ad865dc630d3d76f3def299c8",
+ "suite_hash": "4458f81c8d16b5e0a39a50e80d41bc1d82f35fdb6edd6591cb9268645248c75a",
  "suite_id": "p09-flicker-v2",
  "supersedes": {
   "files": {

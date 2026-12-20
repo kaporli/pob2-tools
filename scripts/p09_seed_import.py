@@ -304,22 +304,40 @@ def _choose(client, gear, cands, base, is_unique, implicit_ids, ln, n):
 
 
 def _no_mod(client, gear, reads):
+    """Why no item mod fits: the item mod closest to the line (fewest stats out of range, then the smallest total miss), with the
+    stat and side that miss; else the other domains that hold the value, else that no mod has the stat."""
+    best = None
+    for claim in reads:
+        for mid in {m for sid in claim for m in client_mods(gear, sid)}:
+            ranges = dict((s, tuple(r)) for s, r in gear[mid]["stats"])
+            if not all(sid in ranges for sid in claim):
+                continue
+            misses = [(sid, v, ranges[sid]) for sid, v in claim.items() if not ranges[sid][0] <= v <= ranges[sid][1]]
+            gap = sum(min(abs(v - lo), abs(v - hi)) for _, v, (lo, hi) in misses)
+            key = (len(misses), gap, mid)
+            if best is None or key < best[0]:
+                best = (key, mid, misses)
+    if best is not None:
+        _, mid, misses = best
+        what = "; ".join(f"{sid} {v} is {'below' if v < lo else 'above'} {lo}..{hi}" for sid, v, (lo, hi) in misses)
+        return f"a client description reads it, but no item mod fits; closest is {mid}: {what}"
     notes = []
     for claim in reads:
         for sid, v in claim.items():
             rows = client.all_by_stat.get(sid, [])
-            near = [(m, d, tuple(r)) for m, d, r in rows if d == 1 and m in gear][:3]
             other = sorted({d for m, d, r in rows if d != 1 and r[0] <= v <= r[1]})
             if other:
                 notes.append(f"{sid}={v}: item mods of other domains hold it (domain {other}), not read by the scorer")
-            elif near:
-                notes.append(f"{sid}={v}: outside every item mod range (e.g. {near[0][0]} {near[0][2][0]}..{near[0][2][1]})")
             elif not rows:
                 notes.append(f"{sid}: no client mod has this stat")
             else:
                 notes.append(f"{sid}={v}: held only by mods outside the scorer's gear snapshot")
         break
     return "a client description reads it, but " + "; ".join(notes[:2])
+
+
+def client_mods(gear, sid):
+    return [m for m, e in gear.items() if any(s == sid for s, _ in e["stats"])]
 
 
 # ------------------------------------------------------------------ passives
@@ -383,7 +401,7 @@ def map_passives(client, index, nodes):
     for sid in sorted(k for k, v in mapped.items() if isinstance(v, tuple)):
         kind, what = mapped[sid]
         if kind == "stand-in":
-            free = [g for g in what if g not in taken]
+            free = sorted(g for g in what if g not in taken)  # lowest graph id first, independent of index order
             if not free:
                 del mapped[sid]
                 unmapped.append({"seed_id": sid, "name": nodes_by_id[sid]["name"], "stats": nodes_by_id[sid]["stats"],

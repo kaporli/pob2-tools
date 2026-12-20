@@ -4102,6 +4102,39 @@
    "item": "Amulet",
    "mapped": 5,
    "mod_lines": 6,
+   "mods": [
+    {
+     "mod_id": "AmuletImplicitPrefixSuffixAllowed9",
+     "values": [
+      -1,
+      -1
+     ]
+    },
+    {
+     "mod_id": "CorruptionUpgradeIncreasedSpirit1",
+     "values": [
+      50
+     ]
+    },
+    {
+     "mod_id": "GlobalMeleeSkillGemLevelTwoHandWeapon4",
+     "values": [
+      4
+     ]
+    },
+    {
+     "mod_id": "EssenceGlobalDefences1",
+     "values": [
+      27
+     ]
+    },
+    {
+     "mod_id": "CorruptionUpgradeCriticalStrikeMultiplier1",
+     "values": [
+      34
+     ]
+    }
+   ],
    "name": "Carrion Braid",
    "notes": [
     "'+50 to Spirit': 10 client mods with the same stat ids and range fit; CorruptionUpgradeIncreasedSpirit1 taken (same effect on the line, fewest stats then lowest id)",
@@ -4116,6 +4149,26 @@
    "item": "Belt",
    "mapped": 3,
    "mod_lines": 7,
+   "mods": [
+    {
+     "mod_id": "BeltImplicitCharmSlots3",
+     "values": [
+      3
+     ]
+    },
+    {
+     "mod_id": "BeltImplicitInstantFlaskRecoveryPercent1",
+     "values": [
+      20
+     ]
+    },
+    {
+     "mod_id": "UniqueIncreasedMagesLegacyEffectPerDuplicateMagesLegacy",
+     "values": [
+      40
+     ]
+    }
+   ],
    "name": "Mageblood",
    "notes": [],
    "rarity": "UNIQUE",
@@ -4143,6 +4196,56 @@
    "item": "Body Armour",
    "mapped": 8,
    "mod_lines": 12,
+   "mods": [
+    {
+     "mod_id": "BodyArmourImplicitChaosResistance1",
+     "values": [
+      13
+     ]
+    },
+    {
+     "mod_id": "UniqueArmourAppliesToChaosDamage1",
+     "values": [
+      10
+     ]
+    },
+    {
+     "mod_id": "ChaosResistDemigodsTorchImplicit",
+     "values": [
+      16
+     ]
+    },
+    {
+     "mod_id": "UniqueLocalIncreasedArmourAndEnergyShield17",
+     "values": [
+      251
+     ]
+    },
+    {
+     "mod_id": "HybridStrInt",
+     "values": [
+      20
+     ]
+    },
+    {
+     "mod_id": "CorruptionUpgradeMaximumChaosResistance",
+     "values": [
+      2
+     ]
+    },
+    {
+     "mod_id": "UniqueMaxLifeToConvertToArmourPerChaosResistance1",
+     "values": [
+      1
+     ]
+    },
+    {
+     "mod_id": "UniqueDefendWithXPercentArmourWhileYouHaveEnergyShield1",
+     "values": [
+      197
+     ]
+    }
+   ],
    "name": "Decree of Loyalty",
    "notes": [
     "'+13% to Chaos Resistance': 25 client mods with the same stat ids and range fit; BodyArmourImplicitChaosResistance1 taken (same effect on the line, fewest stats then lowest id)",
@@ -4177,6 +4280,51 @@
    "item": "Boots",
    "mapped": 7,
    "mod_lines": 8,
+   "mods": [
+    {
+     "mod_id": "BodyArmourImplicitChaosResistance1",
+     "values": [
+      13
+     ]
+    },
+    {
+     "mod_id": "LocalBaseArmourAndEnergyShield4",
+     "values": [
+      73,
+      25
+     ]
+    },
+    {
+     "mod_id": "LocalIncreasedArmourAndEnergyShield7",
+     "values": [
+      92
+     ]
+    },
+    {
+     "mod_id": "BodyArmourImplicitColdResistance1",
+     "values": [
+      24
+     ]
+    },
+    {
+     "mod_id": "LightningResist5",
+     "values": [
+      28
+     ]
+    },
+    {
+     "mod_id": "ArmourAppliesToElementalDamage2",
+     "values": [
+      25
+     ]
+    },
+    {
+     "mod_id": "StunThreshold1",
+     "values": [
+      9
+     ]
+    }
+   ],
    "name": "Loath Slippers",
    "notes": [
     "'+13% to Chaos Resistance': 25 client mods with the same stat ids and range fit; BodyArmourImplicitChaosResistance1 taken (same effect on the line, fewest stats then lowest id)",
@@ -4249,6 +4397,62 @@
    "item": "Gloves",
    "mapped": 9,
    "mod_lines": 14,
+   "mods": [
+    {
+     "mod_id": "CorruptionUpgradeJewelLightningResist1",
+     "values": [
+      18
+     ]
+    },
+    {
+     "mod_id": "HandWrapsLocalIncreasedArmourAndEnergyShield7",
+     "values": [
+      20
+     ]
+    },
+    {
+     "mod_id": "HandWrapsAddedPhysicalDamage4",
+     "values": [
+      13
+     ]
+    },
+    {
+     "mod_id": "HandWrapsIncreasedLife9",
+     "values": [
+      -13
+     ]
+    },
+    {
+     "mod_id": "HandWrapsIncreasedAttackSpeed1",
+     "values": [
+      10
+     ]
+    },
+    {
+     "mod_id": "CorruptionMaximumFireResistance1",
+     "values": [
+      2
+     ]
+    },
+    {
+     "mod_id": "CorruptionMaximumColdResistance1",
+     "values": [
+      2
+     ]
+    },
+    {
+     "mod_id": "FireResist5",
+     "values": [
+      30
+     ]
+    },
+    {
+     "mod_id": "BodyArmourImplicitColdResistance1",
+     "values": [
+      23
+     ]
+    }
+   ],
    "name": "Skull Claw",
    "notes": [
     "'+18% to Lightning Resistance': 12 client mods with the same stat ids and range fit; CorruptionUpgradeJewelLightningResist1 taken (same effect on the line, fewest stats then lowest id)",
@@ -4290,6 +4494,50 @@
    "item": "Helmet",
    "mapped": 7,
    "mod_lines": 10,
+   "mods": [
+    {
+     "mod_id": "LocalIncreasedEnergyShield8",
+     "values": [
+      72
+     ]
+    },
+    {
+     "mod_id": "CorruptionUpgradeLocalIncreasedEnergyShieldPercent1",
+     "values": [
+      40
+     ]
+    },
+    {
+     "mod_id": "IncreasedMana3",
+     "values": [
+      33
+     ]
+    },
+    {
+     "mod_id": "Intelligence8",
+     "values": [
+      33
+     ]
+    },
+    {
+     "mod_id": "FireResist7",
+     "values": [
+      37
+     ]
+    },
+    {
+     "mod_id": "LightningResist8",
+     "values": [
+      43
+     ]
+    },
+    {
+     "mod_id": "AmuletImplicitItemFoundRarityIncrease1",
+     "values": [
+      16
+     ]
+    }
+   ],
    "name": "Morbid Veil",
    "notes": [
     "'+72 to maximum Energy Shield': 8 client mods with the same stat ids and range fit; LocalIncreasedEnergyShield8 taken (only candidate)",
@@ -4355,6 +4603,44 @@
    "item": "Ring 1",
    "mapped": 6,
    "mod_lines": 7,
+   "mods": [
+    {
+     "mod_id": "RingImplicitItemFoundRarityIncrease1",
+     "values": [
+      13
+     ]
+    },
+    {
+     "mod_id": "CorruptionUpgradeIncreasedMana1",
+     "values": [
+      97
+     ]
+    },
+    {
+     "mod_id": "CorruptionUpgradeFireResistance1",
+     "values": [
+      56
+     ]
+    },
+    {
+     "mod_id": "CorruptionUpgradeColdResistance1",
+     "values": [
+      51
+     ]
+    },
+    {
+     "mod_id": "CorruptionUpgradeLightningResistance1",
+     "values": [
+      51
+     ]
+    },
+    {
+     "mod_id": "AlloyEffectOfResistanceMods1",
+     "values": [
+      28
+     ]
+    }
+   ],
    "name": "Damnation Twirl",
    "notes": [
     "'13% increased Rarity of Items found': 23 client mods with the same stat ids and range fit; RingImplicitItemFoundRarityIncrease1 taken (only candidate)",
@@ -4376,6 +4662,32 @@
    "item": "Ring 2",
    "mapped": 4,
    "mod_lines": 5,
+   "mods": [
+    {
+     "mod_id": "RingImplicitColdResistance1",
+     "values": [
+      23
+     ]
+    },
+    {
+     "mod_id": "UniqueColdDamagePercent1",
+     "values": [
+      22
+     ]
+    },
+    {
+     "mod_id": "UniqueIncreasedMana10",
+     "values": [
+      45
+     ]
+    },
+    {
+     "mod_id": "AmuletImplicitStrength1",
+     "values": [
+      15
+     ]
+    }
+   ],
    "name": "Polcirkeln",
    "notes": [
     "'+23% to Cold Resistance': 15 client mods with the same stat ids and range fit; RingImplicitColdResistance1 taken (only candidate)",
@@ -4396,6 +4708,47 @@
    "item": "Weapon 1",
    "mapped": 6,
    "mod_lines": 10,
+   "mods": [
+    {
+     "mod_id": "CorruptionLocalAddedLightningDamageTwoHand1",
+     "values": [
+      2,
+      60
+     ]
+    },
+    {
+     "mod_id": "CorruptionLocalIncreasedPhysicalDamagePercent1",
+     "values": [
+      25
+     ]
+    },
+    {
+     "mod_id": "LocalAddedFireDamage9",
+     "values": [
+      64,
+      103
+     ]
+    },
+    {
+     "mod_id": "LocalAddedLightningDamageTwoHand10",
+     "values": [
+      14,
+      284
+     ]
+    },
+    {
+     "mod_id": "GlobalMeleeSkillGemLevelTwoHandWeapon5",
+     "values": [
+      5
+     ]
+    },
+    {
+     "mod_id": "LocalCriticalStrikeChance6",
+     "values": [
+      499
+     ]
+    }
+   ],
    "name": "Woe Mast",
    "notes": [
     "'Adds 2 to 60 Lightning Damage': 3 client mods with the same stat ids and range fit; CorruptionLocalAddedLightningDamageTwoHand1 taken (same effect on the line, fewest stats then lowest id)",
@@ -4413,7 +4766,7 @@
     },
     {
      "line": "Adds 121 to 182 Cold Damage",
-     "reason": "a client description reads it, but local_minimum_added_cold_damage=121: outside every item mod range (e.g. LocalAddedColdDamage1 1..2); local_maximum_added_cold_damage=182: outside every item mod range (e.g. LocalAddedColdDamage1 3..4)"
+     "reason": "a client description reads it, but no item mod fits; closest is UniqueDomhanAberration1: local_minimum_added_cold_damage 121 is above 98..114"
     },
     {
      "line": "25% increased Attack Speed",
@@ -4437,6 +4790,618 @@
  "passives": {
   "attribute_choice_nodes": 25,
   "mapped": 117,
+  "nodes": [
+   {
+    "client_id": 630,
+    "kind": "stand_in",
+    "seed_id": 535
+   },
+   {
+    "choice": "Dex",
+    "client_id": 722,
+    "kind": "same_id",
+    "seed_id": 722
+   },
+   {
+    "client_id": 1420,
+    "kind": "values_differ",
+    "seed_id": 1420
+   },
+   {
+    "client_id": 2113,
+    "kind": "values_differ",
+    "seed_id": 2113
+   },
+   {
+    "choice": "Int",
+    "client_id": 2582,
+    "kind": "same_id",
+    "seed_id": 2582
+   },
+   {
+    "client_id": 2936,
+    "kind": "same_id",
+    "seed_id": 2936
+   },
+   {
+    "client_id": 3336,
+    "kind": "values_differ",
+    "seed_id": 3336
+   },
+   {
+    "client_id": 2496,
+    "kind": "stand_in",
+    "seed_id": 3700
+   },
+   {
+    "client_id": 4536,
+    "kind": "same_id",
+    "seed_id": 4536
+   },
+   {
+    "client_id": 4513,
+    "kind": "stand_in",
+    "seed_id": 6842
+   },
+   {
+    "client_id": 7054,
+    "kind": "same_id",
+    "seed_id": 7054
+   },
+   {
+    "client_id": 7809,
+    "kind": "same_id",
+    "seed_id": 7809
+   },
+   {
+    "client_id": 1347,
+    "kind": "stand_in",
+    "seed_id": 10364
+   },
+   {
+    "client_id": 11495,
+    "kind": "same_id",
+    "seed_id": 11495
+   },
+   {
+    "client_id": 11598,
+    "kind": "same_id",
+    "seed_id": 11598
+   },
+   {
+    "choice": "Dex",
+    "client_id": 11604,
+    "kind": "same_id",
+    "seed_id": 11604
+   },
+   {
+    "client_id": 12249,
+    "kind": "same_id",
+    "seed_id": 12249
+   },
+   {
+    "client_id": 12761,
+    "kind": "same_id",
+    "seed_id": 12761
+   },
+   {
+    "client_id": 13407,
+    "kind": "values_differ",
+    "seed_id": 13407
+   },
+   {
+    "client_id": 13457,
+    "kind": "same_id",
+    "seed_id": 13457
+   },
+   {
+    "choice": "Int",
+    "client_id": 14262,
+    "kind": "same_id",
+    "seed_id": 14262
+   },
+   {
+    "choice": "Dex",
+    "client_id": 14267,
+    "kind": "same_id",
+    "seed_id": 14267
+   },
+   {
+    "choice": "Int",
+    "client_id": 14446,
+    "kind": "same_id",
+    "seed_id": 14446
+   },
+   {
+    "client_id": 14725,
+    "kind": "same_id",
+    "seed_id": 14725
+   },
+   {
+    "client_id": 15343,
+    "kind": "same_id",
+    "seed_id": 15343
+   },
+   {
+    "choice": "Dex",
+    "client_id": 15775,
+    "kind": "same_id",
+    "seed_id": 15775
+   },
+   {
+    "client_id": 15975,
+    "kind": "same_id",
+    "seed_id": 15975
+   },
+   {
+    "choice": "Dex",
+    "client_id": 16705,
+    "kind": "same_id",
+    "seed_id": 16705
+   },
+   {
+    "choice": "Dex",
+    "client_id": 17088,
+    "kind": "same_id",
+    "seed_id": 17088
+   },
+   {
+    "client_id": 17367,
+    "kind": "same_id",
+    "seed_id": 17367
+   },
+   {
+    "client_id": 17548,
+    "kind": "values_differ",
+    "seed_id": 17548
+   },
+   {
+    "client_id": 19722,
+    "kind": "same_id",
+    "seed_id": 19722
+   },
+   {
+    "client_id": 20024,
+    "kind": "same_id",
+    "seed_id": 20024
+   },
+   {
+    "client_id": 20437,
+    "kind": "same_id",
+    "seed_id": 20437
+   },
+   {
+    "client_id": 21336,
+    "kind": "same_id",
+    "seed_id": 21336
+   },
+   {
+    "client_id": 21984,
+    "kind": "same_id",
+    "seed_id": 21984
+   },
+   {
+    "client_id": 1700,
+    "kind": "stand_in",
+    "seed_id": 22713
+   },
+   {
+    "choice": "Dex",
+    "client_id": 24287,
+    "kind": "same_id",
+    "seed_id": 24287
+   },
+   {
+    "choice": "Dex",
+    "client_id": 24786,
+    "kind": "same_id",
+    "seed_id": 24786
+   },
+   {
+    "client_id": 26034,
+    "kind": "same_id",
+    "seed_id": 26034
+   },
+   {
+    "client_id": 26556,
+    "kind": "same_id",
+    "seed_id": 26556
+   },
+   {
+    "choice": "Int",
+    "client_id": 27705,
+    "kind": "same_id",
+    "seed_id": 27705
+   },
+   {
+    "client_id": 28044,
+    "kind": "same_id",
+    "seed_id": 28044
+   },
+   {
+    "client_id": 28835,
+    "kind": "same_id",
+    "seed_id": 28835
+   },
+   {
+    "client_id": 29408,
+    "kind": "same_id",
+    "seed_id": 29408
+   },
+   {
+    "client_id": 29959,
+    "kind": "same_id",
+    "seed_id": 29959
+   },
+   {
+    "client_id": 30615,
+    "kind": "values_differ",
+    "seed_id": 30615
+   },
+   {
+    "choice": "Dex",
+    "client_id": 30657,
+    "kind": "same_id",
+    "seed_id": 30657
+   },
+   {
+    "choice": "Dex",
+    "client_id": 30808,
+    "kind": "same_id",
+    "seed_id": 30808
+   },
+   {
+    "choice": "Str",
+    "client_id": 31765,
+    "kind": "same_id",
+    "seed_id": 31765
+   },
+   {
+    "client_id": 31888,
+    "kind": "same_id",
+    "seed_id": 31888
+   },
+   {
+    "client_id": 32763,
+    "kind": "same_id",
+    "seed_id": 32763
+   },
+   {
+    "choice": "Dex",
+    "client_id": 34015,
+    "kind": "same_id",
+    "seed_id": 34015
+   },
+   {
+    "client_id": 34168,
+    "kind": "values_differ",
+    "seed_id": 34168
+   },
+   {
+    "client_id": 34300,
+    "kind": "same_id",
+    "seed_id": 34300
+   },
+   {
+    "client_id": 34316,
+    "kind": "values_differ",
+    "seed_id": 34316
+   },
+   {
+    "client_id": 34621,
+    "kind": "same_id",
+    "seed_id": 34621
+   },
+   {
+    "client_id": 36231,
+    "kind": "values_differ",
+    "seed_id": 36231
+   },
+   {
+    "client_id": 5339,
+    "kind": "stand_in",
+    "seed_id": 36723
+   },
+   {
+    "client_id": 36931,
+    "kind": "values_differ",
+    "seed_id": 36931
+   },
+   {
+    "client_id": 37250,
+    "kind": "same_id",
+    "seed_id": 37250
+   },
+   {
+    "client_id": 37514,
+    "kind": "values_differ",
+    "seed_id": 37514
+   },
+   {
+    "client_id": 37691,
+    "kind": "same_id",
+    "seed_id": 37691
+   },
+   {
+    "client_id": 38342,
+    "kind": "values_differ",
+    "seed_id": 38342
+   },
+   {
+    "client_id": 2416,
+    "kind": "stand_in",
+    "seed_id": 38493
+   },
+   {
+    "client_id": 38537,
+    "kind": "values_differ",
+    "seed_id": 38537
+   },
+   {
+    "client_id": 39369,
+    "kind": "same_id",
+    "seed_id": 39369
+   },
+   {
+    "client_id": 39552,
+    "kind": "values_differ",
+    "seed_id": 39552
+   },
+   {
+    "client_id": 39595,
+    "kind": "values_differ",
+    "seed_id": 39595
+   },
+   {
+    "client_id": 41751,
+    "kind": "values_differ",
+    "seed_id": 41751
+   },
+   {
+    "client_id": 41811,
+    "kind": "values_differ",
+    "seed_id": 41811
+   },
+   {
+    "client_id": 42750,
+    "kind": "same_id",
+    "seed_id": 42750
+   },
+   {
+    "client_id": 42805,
+    "kind": "same_id",
+    "seed_id": 42805
+   },
+   {
+    "client_id": 3987,
+    "kind": "stand_in",
+    "seed_id": 42857
+   },
+   {
+    "client_id": 44223,
+    "kind": "same_id",
+    "seed_id": 44223
+   },
+   {
+    "client_id": 44516,
+    "kind": "same_id",
+    "seed_id": 44516
+   },
+   {
+    "client_id": 44683,
+    "kind": "same_id",
+    "seed_id": 44683
+   },
+   {
+    "client_id": 45702,
+    "kind": "values_differ",
+    "seed_id": 45702
+   },
+   {
+    "client_id": 46197,
+    "kind": "values_differ",
+    "seed_id": 46197
+   },
+   {
+    "client_id": 47009,
+    "kind": "same_id",
+    "seed_id": 47009
+   },
+   {
+    "client_id": 47514,
+    "kind": "values_differ",
+    "seed_id": 47514
+   },
+   {
+    "choice": "Int",
+    "client_id": 47976,
+    "kind": "same_id",
+    "seed_id": 47976
+   },
+   {
+    "choice": "Int",
+    "client_id": 48116,
+    "kind": "same_id",
+    "seed_id": 48116
+   },
+   {
+    "client_id": 48198,
+    "kind": "same_id",
+    "seed_id": 48198
+   },
+   {
+    "choice": "Str",
+    "client_id": 48773,
+    "kind": "same_id",
+    "seed_id": 48773
+   },
+   {
+    "client_id": 49220,
+    "kind": "values_differ",
+    "seed_id": 49220
+   },
+   {
+    "client_id": 49356,
+    "kind": "same_id",
+    "seed_id": 49356
+   },
+   {
+    "choice": "Dex",
+    "client_id": 51741,
+    "kind": "same_id",
+    "seed_id": 51741
+   },
+   {
+    "client_id": 52295,
+    "kind": "same_id",
+    "seed_id": 52295
+   },
+   {
+    "client_id": 53280,
+    "kind": "same_id",
+    "seed_id": 53280
+   },
+   {
+    "client_id": 53941,
+    "kind": "same_id",
+    "seed_id": 53941
+   },
+   {
+    "client_id": 54983,
+    "kind": "values_differ",
+    "seed_id": 54983
+   },
+   {
+    "client_id": 55621,
+    "kind": "values_differ",
+    "seed_id": 55621
+   },
+   {
+    "choice": "Dex",
+    "client_id": 56045,
+    "kind": "same_id",
+    "seed_id": 56045
+   },
+   {
+    "client_id": 56265,
+    "kind": "values_differ",
+    "seed_id": 56265
+   },
+   {
+    "client_id": 56349,
+    "kind": "values_differ",
+    "seed_id": 56349
+   },
+   {
+    "client_id": 56453,
+    "kind": "same_id",
+    "seed_id": 56453
+   },
+   {
+    "client_id": 56838,
+    "kind": "same_id",
+    "seed_id": 56838
+   },
+   {
+    "client_id": 56847,
+    "kind": "same_id",
+    "seed_id": 56847
+   },
+   {
+    "choice": "Dex",
+    "client_id": 57821,
+    "kind": "same_id",
+    "seed_id": 57821
+   },
+   {
+    "client_id": 58692,
+    "kind": "same_id",
+    "seed_id": 58692
+   },
+   {
+    "choice": "Dex",
+    "client_id": 59538,
+    "kind": "same_id",
+    "seed_id": 59538
+   },
+   {
+    "client_id": 59657,
+    "kind": "same_id",
+    "seed_id": 59657
+   },
+   {
+    "client_id": 60239,
+    "kind": "same_id",
+    "seed_id": 60239
+   },
+   {
+    "client_id": 60362,
+    "kind": "same_id",
+    "seed_id": 60362
+   },
+   {
+    "choice": "Dex",
+    "client_id": 61196,
+    "kind": "same_id",
+    "seed_id": 61196
+   },
+   {
+    "client_id": 61333,
+    "kind": "values_differ",
+    "seed_id": 61333
+   },
+   {
+    "choice": "Int",
+    "client_id": 61403,
+    "kind": "same_id",
+    "seed_id": 61403
+   },
+   {
+    "client_id": 61586,
+    "kind": "values_differ",
+    "seed_id": 61586
+   },
+   {
+    "client_id": 61632,
+    "kind": "values_differ",
+    "seed_id": 61632
+   },
+   {
+    "client_id": 61718,
+    "kind": "same_id",
+    "seed_id": 61718
+   },
+   {
+    "client_id": 61834,
+    "kind": "same_id",
+    "seed_id": 61834
+   },
+   {
+    "client_id": 62841,
+    "kind": "same_id",
+    "seed_id": 62841
+   },
+   {
+    "client_id": 62984,
+    "kind": "same_id",
+    "seed_id": 62984
+   },
+   {
+    "client_id": 64700,
+    "kind": "values_differ",
+    "seed_id": 64700
+   },
+   {
+    "client_id": 65204,
+    "kind": "values_differ",
+    "seed_id": 65204
+   },
+   {
+    "client_id": 65228,
+    "kind": "same_id",
+    "seed_id": 65228
+   }
+  ],
   "same_id_same_name_values_differ": [
    {
     "client_stats": [
