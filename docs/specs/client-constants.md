@@ -52,6 +52,13 @@ Build 27491293, hash `6eb8b1b7eb8c021a0fcf364441acbaf9d9274976a96a07da3cf2653dda
 
 No client value differs from the PoB value for any replaced constant.
 
+## Recovery constants (#286)
+
+`catalog.client_constants/2` (`capture(install, tools, recovery=True)`, `--recovery`) adds GameConstants `BaseShieldRegenCooldownTimeMs` (4000, the Energy Shield recharge delay in ms) to `game_constants`;
+`Constants.es_recharge_delay_ms` reads it and `Constants.es_recharge_per_minute_percent` reads Character.ot `energy_shield_recharge_rate_per_minute_%` (750). `/1` snapshots, `capture` by default and the
+hash above are unchanged; both fields are `None` on a `/1` snapshot and `combat.recovery_model` refuses then. Hash of the `/2` capture of build 27491293:
+`1d02804d9588605fc1d662c4f7d14a503f5fc46115097f1824218975d6095dc2`. Both values equal the PoB ones (12.5% a second, 4 s). Character.ot has no Life regeneration stat.
+
 ## Engine inputs
 
 * `class_base.capture(install, tools, constants=None)` embeds the snapshot; `load` returns a `ClassIndex` with

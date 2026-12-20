@@ -12,7 +12,7 @@ local KEEP = { "Armour", "Evasion", "EnergyShield", "Life", "FireResist", "ColdR
 	"FireResistTotal", "ColdResistTotal", "LightningResistTotal", "ChaosResistTotal", "FireResistMax", "ColdResistMax",
 	"LightningResistMax", "ChaosResistMax", "TotalEHP", "PhysicalMaximumHitTaken", "Mana", "Spirit", "Accuracy", "AccuracyHitChance",
 	"HitChance", "CritChance", "CritMultiplier", "PreEffectiveCritChance", "CritEffect", "ChaosInoculation",
-	"ManaCost", "ManaRegenRecovery", "ManaPerSecondCost", "TotalNumberOfHits", "GlobalWeaponAttributeRequirements", "GlobalItemAttributeRequirements" }
+	"ManaCost", "ManaRegenRecovery", "ManaPerSecondCost", "TotalNumberOfHits", "LifeRegen", "EnergyShieldRecharge", "EnergyShieldRechargeDelay", "GlobalWeaponAttributeRequirements", "GlobalItemAttributeRequirements" }
 local function pick(o)
 	local r = {}
 	for k, v in pairs(o) do
