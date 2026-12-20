@@ -59,6 +59,12 @@ class HitRequest:
     # Catalog v4: the distance to the target in metres (int or Fraction, whole tenths). A support whose damage scales with distance
     # (Close Combat) applies only when it is declared. Default None keeps every earlier result.
     distance: object = None
+    # Dual wield (opt-in): the worn weapon slot ("Weapon 1" or "Weapon 2") whose local stats this hit uses. Default None keeps every
+    # earlier result, including the refusal of two worn weapons.
+    hand: str | None = None
+    # Opt-in, declared by the caller: weapon base stat ids that cannot change this hit (a chain stat on a melee strike). They are
+    # skipped like the neutral stats; a stat the engine refuses stays refused unless it is named here. Default () keeps earlier results.
+    neutral_weapon_stats: frozenset = frozenset()
 
 
 @dataclass(frozen=True)
@@ -175,7 +181,7 @@ def _spell_range(spell):
 class DamageReplay:
     def __init__(self, costs, cost_hash, timing, timing_hash, profiles, profile_hash,
                  damage, damage_hash, passives=None, gear=None, conversions=None, class_base=None, constants=None, jewels=None,
-                 keystones=None, round3=False, enemy_states=None):
+                 keystones=None, round3=False, enemy_states=None, defence_stats=False):
         # Opt-in coverage round 3 (`combat.round3`, stat lexicon version 2): gain-as, skill level and attribute choice rows are
         # read, and a report's rule gains "+r3". Without it every result and digest is the same as before.
         self._round3 = bool(round3)
@@ -183,7 +189,11 @@ class DamageReplay:
         if enemy_states is not None and not self._round3:
             raise ValueError("an enemy states snapshot needs round3")
         self._states_base = enemy_states_catalog.load(*enemy_states) if enemy_states is not None else None
-        lexicon = 2 if self._round3 else 1
+        # Opt-in (#316): stat lexicon version 4 adds the defence stat rows (recoup, block effect, deflect effect, gain on block); needs round3.
+        if defence_stats and not self._round3:
+            raise ValueError("defence stats need round3")
+        self._defence_stats = bool(defence_stats)
+        lexicon = 4 if self._defence_stats else 2 if self._round3 else 1
         self._timed = TimedReplay(costs, cost_hash, timing, timing_hash, profiles, profile_hash)
         # Opt-in (typed-hit/8): {support stat id: the game's condition words} so v3 support rows match a caller's lexicon
         # conditions (`hit_supports.game_requires`). None keeps the stat id words.
@@ -360,6 +370,11 @@ class DamageReplay:
     def jewel_index(self):
         """The loaded catalog.jewels index, or None when the engine has no jewels snapshot."""
         return self._jewels
+
+    @property
+    def defence_stats(self):
+        """True when the engine reads the defence stat rows (`combat.defence_taken`, stat lexicon version 4)."""
+        return self._defence_stats
 
     @property
     def round3(self):
@@ -578,9 +593,15 @@ class DamageReplay:
                 # from scaling refuses the hit (the whole item).
                 ids = {w[0] for w in self._weapons}
                 quality_of = {it["slot"]: item_quality_catalog.limit(it, ids, self.item_quality, self._gear)[1] for it in req.items}
-            if len(char.local) > 1:
+            if req.hand is not None:
+                # Opt-in (dual wield): the hit is one hand's. The other weapon's global rows still apply, its local stats do not.
+                if req.hand not in char.local:
+                    raise ValueError(f"hand {req.hand} wears no weapon")
+                block = char.local[req.hand]
+            elif len(char.local) > 1:
                 raise ValueError("two weapons worn: ambiguous")
-            block = next(iter(char.local.values()), None)
+            else:
+                block = next(iter(char.local.values()), None)
             if block is not None:
                 if weapon_id is not None and weapon_id != block["base_id"]:
                     raise ValueError("weapon_id disagrees with the worn weapon")
@@ -653,7 +674,7 @@ class DamageReplay:
                 if not attack or key in self._fixed or meta["offset_ms"] < 0:
                     raise ValueError("unresolved attack-time offset")
                 weapon_us += meta["offset_ms"] * 1000
-            raw = weapon_ranges(weapon, self._mods) if attack else spell
+            raw = weapon_ranges(weapon, self._mods, req.neutral_weapon_stats) if attack else spell
             mods = character = weapon_crit = None
             if self._v4:
                 local = block is not None and attack

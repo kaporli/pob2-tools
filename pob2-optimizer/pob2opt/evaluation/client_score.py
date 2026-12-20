@@ -14,10 +14,10 @@ from __future__ import annotations
 from dataclasses import dataclass, field, replace
 from fractions import Fraction
 
-from ..catalog import armour_bases, class_base, client_constants, gear, monster_stats
+from ..catalog import armour_bases, class_base, client_constants, gear, implicits, monster_stats
 from ..catalog import passives as passives_catalog
 from ..catalog.passives import DEFENCE_NAMES
-from ..combat import charges as charges_module, incoming, mana_model, modifiers
+from ..combat import charges as charges_module, defence_taken, incoming, mana_model, modifiers
 from ..combat.damage_replay import DamageReplay, HitRequest
 from ..combat.defences import defences
 from ..combat.encounter import Actor, Target
@@ -33,6 +33,10 @@ COVERAGES = {"rows": RULE, "defence-read": RULE_DEFENCE_READ}
 THRESHOLD = Fraction(9, 10)  # declared default: a build below it is refused from ranking
 MANA = 100_000  # the replay's actor has unlimited mana for a single skill: payment is not scored
 WINDOW_US = 120_000_000
+LOW_LIFE_STAT = "you_count_as_low_life"
+# The player's Low Life wordings the lexicon gives (verbatim); a build that counts as on Low Life holds them. Enemy wordings
+# ("against enemies on Low Life") are not here.
+LOW_LIFE_WORDS = frozenset({"while on Low Life", "on Low Life"})
 PIN_KEYS = ("cost", "timing", "profile", "damage", "passives", "gear", "conversions", "constants", "class_base",
             "armour", "monsters")
 _RESIST = {"Fire": "fire", "Cold": "cold", "Lightning": "lightning", "Chaos": "chaos"}
@@ -62,6 +66,9 @@ class Build:
     ascendancy: str | None = None  # client ascendancy id ("Witch3b"); read only with passives="v3" (switchable node options)
     charges: object = None  # #298, opt-in: a combat.charges.ChargeMethod for a skill that consumes charges (needs the charges snapshot)
     distance: object = None  # support catalog v4: metres to the target, for supports whose damage scales with distance
+    derive_weapon_neutrals: bool = False  # opt-in: weapon base stats that need a skill tag the skill lacks are skipped (`implicits.neutral_for`)
+    derive_low_life: bool = False  # opt-in: a worn "You count as on Low Life" mod (client stat you_count_as_low_life) declares LOW_LIFE_WORDS
+    hands: tuple = ()  # opt-in dual wield: the weapon slots a strike alternates between, e.g. ("Weapon 1", "Weapon 2"); see `_score_hands`
 
 
 @dataclass(frozen=True)
@@ -219,7 +226,8 @@ class ClientScorer:
         self.coverage_rule = coverage
         # The rule id names every opt-in that changes what a score means: the coverage rule and the v3 support wording.
         self.rule = (COVERAGES[coverage] + ("+support-wording" if getattr(replay, "support_wording", None) else "")
-                     + ("+round3" if getattr(replay, "round3", False) else "") + ("+mana" if mana else "")
+                     + ("+round3" if getattr(replay, "round3", False) else "")
+                     + ("+defence" if getattr(replay, "defence_stats", False) else "") + ("+mana" if mana else "")
                      + ("+mages-legacy" if mages_legacy is not None else "")
                      + ("+quality" if getattr(replay, "item_quality", None) is not None else "")
                      + ("+options" if getattr(passives, "overrides", None) is not None else "")
@@ -239,9 +247,9 @@ class ClientScorer:
             from ..catalog import charge_sources
             need = ("generators", "more", "duration", "maximum", "periodic", "skip_consume", "cannot_consume", "enablers",
                     "supports", "mods", "soul_cores", "character_maxima", "recently_seconds")
-            if (not isinstance(uptime, dict) or uptime.get("schema") != charge_sources.SCHEMA
+            if (not isinstance(uptime, dict) or uptime.get("schema") not in charge_sources.SCHEMAS
                     or any(k not in uptime for k in need)):
-                raise ValueError(f"uptime must be a {charge_sources.SCHEMA} snapshot")
+                raise ValueError(f"uptime must be a {charge_sources.SCHEMA} or {charge_sources.SCHEMA_DURATION} snapshot")
         self.uptime = uptime
         if charges is not None:
             replay.enable_charges(charges)
@@ -249,6 +257,13 @@ class ClientScorer:
             replay.enable_mana()
         self._drain = {(r["effect_id"], r["level"]): any(c["type_id"] == "ManaPerMinute" for c in r["components"])
                        for r in costs["levels"]}
+
+    darkness = None  # #311 (opt-in): the catalog.darkness/1 snapshot, set by `from_client` when given a "darkness" hash
+
+    def score_eclipse(self, build: Build, enemy: EnemyProfile, scenario):
+        """The score of `build` weighted by its Eclipse uptime (#311, opt-in; needs the darkness snapshot). See `evaluation.eclipse_score`."""
+        from . import eclipse_score
+        return eclipse_score.score_eclipse(self, build, enemy, scenario)
 
     def _refused(self, reasons, **extra):
         return Score("refused", tuple(reasons), False, threshold=self.threshold, rule=self.rule, pins=self.pins, **extra)
@@ -460,6 +475,63 @@ class ClientScorer:
     def _score(self, build: Build, enemy: EnemyProfile, probe=None) -> Score:
         if not isinstance(build, Build) or not isinstance(enemy, EnemyProfile):
             raise TypeError("expected a Build and an EnemyProfile")
+        derived = False
+        if build.derive_low_life and any(st == LOW_LIFE_STAT and v for _, st, v in self.raw_stats(build)):
+            build, derived = replace(build, conditions=frozenset(build.conditions) | LOW_LIFE_WORDS), True
+        out = self._score_hands(build, enemy, probe) if build.hands else self._score_one(build, enemy, probe)
+        if derived:
+            out = self._finish(replace(out, rule=out.rule + "+low-life", digest=""))
+        return out
+
+    def raw_stats(self, build: Build):
+        """[(source, stat id, value)] of the build's nodes, worn items and jewels, as the client tables hold them."""
+        opts = modifiers.options_of(self.passives, build.class_name, build.ascendancy)
+        rows = mana_model.raw_stats(self.passives, self.gear, tuple(build.nodes), tuple(build.items), **opts)
+        index = self.replay.jewel_index
+        for jewel in build.jewels:
+            for mod in jewel["mods"]:
+                rows += [(f"jewel:{jewel['node']}:{mod['mod_id']}", stat, value)
+                         for (stat, _), value in zip(index[mod["mod_id"]]["stats"], mod["values"])]
+        return rows
+
+    def _score_hands(self, build: Build, enemy: EnemyProfile, probe=None) -> Score:
+        """Dual wield (opt-in, `Build.hands`): the skill's strikes alternate between the hands, so the build is scored once per hand
+        (that hand's local stats; the other weapon's global rows apply to both) and one use of each hand is one cycle:
+        damage per use is the mean of the hands, the rate the cycle's uses per second, dps their product. A skill that hits with
+        both hands at once (an Ambush) is a different rule and is not modelled here. Coverage units are counted once over the hands."""
+        if self.coverage_rule != "rows":
+            return self._finish(self._refused(["hands: dual wield is scored with the rows coverage rule only"]))
+        if len(set(build.hands)) != len(build.hands) or any(h not in gear.WEAPON_SLOTS for h in build.hands) or len(build.hands) < 2:
+            return self._finish(self._refused(["hands: need two or more distinct weapon slots"]))
+        probes = [{} for _ in build.hands]
+        per = [self._score_one(build, enemy, probes[n], hand=h) for n, h in enumerate(build.hands)]
+        bad = [s for s in per if s.status != "scored"]
+        if bad:
+            return self._finish(self._refused(["hand " + h + ": " + "; ".join(s.reasons) for h, s in zip(build.hands, per)
+                                               if s.status != "scored"]))
+        n = len(per)
+        if any(s.survival != per[0].survival for s in per):
+            return self._finish(self._refused(["hands: the defences differ between the hands"]))
+        if probe is not None:  # the mean crit chance over the hands (a hand's own is in its Score); melee is the skill's
+            probe.update(crit_pct=sum(p["crit_pct"] for p in probes) / n, melee=probes[0]["melee"])
+        applied = tuple(sorted({tuple(a) for s in per for a in s.applied}))
+        done = {a[:4] for a in applied}
+        unapplied = tuple(sorted({tuple(u) for s in per for u in s.unapplied if tuple(u[:4]) not in done}))
+        refused = tuple(sorted({tuple(r) for s in per for r in s.refused}))
+        partial = tuple(sorted({(src, tuple(st)) for s in per for src, st in s.partial}))
+        units = len(applied) + len(unapplied) + len(_unread(refused, partial))
+        cov = Fraction(len(applied), units) if units else Fraction(1)
+        cycle = sum((1 / s.rate for s in per), Fraction(0))
+        damage = sum((s.damage for s in per), Fraction(0)) / n
+        ranked = cov >= self.threshold
+        reasons = () if ranked else (f"coverage {float(cov):.4f} below threshold {float(self.threshold):.4f}",)
+        hits = [s.hit_pct for s in per]
+        return self._finish(Score(
+            "scored", reasons, ranked, damage * n / cycle, damage, sum((s.average_hit or 0 for s in per), Fraction(0)) / n,
+            n / cycle, round(sum(hits) / n) if all(h is not None for h in hits) else None, per[0].survival, cov, self.threshold,
+            applied, unapplied, refused, partial, self.rule + "+dual-wield", self.pins))
+
+    def _score_one(self, build: Build, enemy: EnemyProfile, probe=None, hand=None) -> Score:
         counts = dict(build.counts)
         if build.charges is not None:
             # Charges are assumed present, so every "per Power Charge" row counts them; a different count is a contradiction.
@@ -480,7 +552,9 @@ class ClientScorer:
                              items=tuple(build.items), conditions=build.conditions, counts=counts,
                              rewards=build.rewards, jewels=tuple(build.jewels), choices=tuple(build.choices),
                              enemy_states=tuple(build.enemy_states), ascendancy=build.ascendancy, charges=build.charges,
-                             distance=build.distance)
+                             distance=build.distance, hand=hand,
+                             neutral_weapon_stats=(implicits.neutral_for(self.replay.skill_tags(build.skill))
+                                                   if build.derive_weapon_neutrals else frozenset()))
         try:
             res = self.replay.run(Actor(MANA), [Target("target", 10 ** 12)], [request], WINDOW_US)
         except ValueError as exc:
@@ -488,12 +562,13 @@ class ClientScorer:
         if not res.result:
             return self._finish(self._refused(["hit: " + g for g in res.gaps]))
         b = res.hits[0].breakdown
+        defence = bool(getattr(self.replay, "defence_stats", False))
         try:
             d = defences(self.index, build.class_name, build.level, tuple(build.nodes), tuple(build.items),
                          self.passives, self.gear, build.resistance_penalty, build.rewards, self.weapons,
                          self.armour, build.conditions, counts, tuple(build.jewels),
                          self.replay.jewel_index, self.replay.keystone_index, self.replay.round3, tuple(build.choices), build.ascendancy,
-                         item_quality=self.replay.item_quality)
+                         item_quality=self.replay.item_quality, defence_stats=defence, rules=self.rules)
         except ValueError as exc:
             return self._finish(self._refused(["defences: " + str(exc)]))
         _, reward_ignored = class_base.reward_rows(self.index, build.rewards)
@@ -517,8 +592,10 @@ class ClientScorer:
         flags = d.get("keystones", {}).get("flags", ())
         # Mind Over Matter (#280, engine model choice): all damage left after energy shield is taken from Mana before Life.
         mom = "damage_from_mana_first" in flags
-        pools = incoming.Defences(d["Life"], d["EnergyShield"], d["Armour"], d["Evasion"], resistances,
-                                  d.get("armour_elemental", 0), mana=d["Mana"] if mom else 0, mana_share=100 if mom else 0)
+        extra = d["mitigation"]["fields"] if defence else {}
+        pools = incoming.mitigated(
+            incoming.Defences(d["Life"], d["EnergyShield"], d["Armour"], d["Evasion"], resistances,
+                              d.get("armour_elemental", 0), mana=d["Mana"] if mom else 0, mana_share=100 if mom else 0), **extra)
         hit = enemy.hit
         dealt = self.replay.intimidated_pct(request)
         if dealt:
@@ -536,6 +613,14 @@ class ClientScorer:
                     "evasion": d["Evasion"], "resistances": resistances, "ehp": _sig(s.ehp), "hits": _sig(s.hits),
                     "total_hits": _sig(s.total_hits), "time_to_death": _sig(s.time_to_death), "survives": not s.dies_before,
                     "window_s": enemy.window_s}
+        if defence:
+            # Opt-in (#316): what block, deflection and damage taken did to the hit, and the recoup rows (reported, not in the hit count).
+            # Block and deflection apply only to a hit that declares its kind (`incoming.SourcedHit`); a plain profile hit gets neither.
+            inc_hit = incoming.taken_per_hit(pools, hit, rules=self.rules)
+            survival["mitigation"] = {"block_chance": inc_hit.block_chance, "deflect_chance": inc_hit.deflect_chance,
+                                      "damage_chance": inc_hit.damage_chance,
+                                      "recoup": (defence_taken.recoup_report(d["mitigation"]["sums"], s, self.rules.recoup_seconds)
+                                                   if d["mitigation"]["sums"].recoup else {})}
         if self.mana:
             try:
                 survival["mana"] = self._mana(build, d, b, bound, rate, mom, flags)
@@ -584,7 +669,7 @@ def support_wording_hash(wording):
 
 
 def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", coverage="rows", support_wording=None, round3=False,
-                mana=False, passives="v2", tree=""):
+                mana=False, passives="v2", tree="", defence_stats=False):
     """A ClientScorer from a Steam install and the reader tools, every snapshot pinned to a given SHA-256.
 
     hashes: {name: hash} for PIN_KEYS, and optionally "jewels" (catalog.jewels/1, #247), "keystones" (catalog.keystones/1,
@@ -598,6 +683,9 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", cove
     words, so a caller's lexicon conditions match them. The map is rebuilt from the client and must equal the hash; the score
     rule id gains `+support-wording` and the pins list the hash. round3: the round 3 rules (stat lexicon version 2, `combat.round3`); the
     score rule id gains `+round3`.
+    defence_stats (#316, needs round3): damage taken, block, deflection, recoup and the other defence stat rows are read (stat lexicon
+    version 4, `combat.defence_taken`); `hashes["constants"]` is then the hash of the client constants /3 snapshot; the rule id gains
+    `+defence`; `survival["mitigation"]` reports the chances and the recoup rows.
     mana (#280): the mana pool, regeneration and sustain are reported in `survival["mana"]` and the rule id gains `+mana`.
     passives (#289): "v2" (the pinned snapshot) or "v3" (catalog.passives/3, with the switchable node options; the passives hash is that of
     the /3 snapshot). With "v3" the build's class and ascendancy select the option of a switchable node everywhere the passives are read
@@ -611,7 +699,9 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", cove
     missing = [k for k in PIN_KEYS if k not in hashes]
     if missing:
         raise ValueError(f"missing snapshot hashes: {missing}")
-    constants = client_constants.capture_pinned(install, tools, hashes["constants"])
+    if defence_stats and not round3:
+        raise ValueError("defence stats need round3")
+    constants = client_constants.capture_pinned(install, tools, hashes["constants"], defence=defence_stats)
     inputs = []
     for module, key in ((skill_costs, "cost"), (skill_timing, "timing"), (action_profiles, "profile"), (typed_v3, "damage")):
         inputs.extend((module.capture(install, tools, supports) if module is typed_v3 else module.capture(install, tools),
@@ -633,7 +723,7 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", cove
                           conversions=(conv, hashes["conversions"]), class_base=(classes, hashes["class_base"]),
                           jewels=(jewel_snap, hashes["jewels"]) if jewel_snap is not None else None,
                           keystones=(keystone_snap, hashes["keystones"]) if keystone_snap is not None else None, round3=round3,
-                          enemy_states=(states_snap, hashes["enemy_states"]) if states_snap is not None else None)
+                          defence_stats=defence_stats, enemy_states=(states_snap, hashes["enemy_states"]) if states_snap is not None else None)
     if "item_quality" in hashes:
         from ..catalog import item_quality
         replay.item_quality = item_quality.load(item_quality.capture(install, tools), hashes["item_quality"])
@@ -667,17 +757,23 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", cove
         legacy_snap = mages_legacy.load(mages_legacy.capture(install, tools), hashes["mages_legacy"])
     if legacy_snap is not None:
         replay.inputs[2].legacy = legacy_snap  # the index this call created, not a caller's
-    extra = ((("jewels",) if jewel_snap else ()) + (("keystones",) if keystone_snap else ())
+    darkness_snap = None
+    if "darkness" in hashes:  # #311, opt-in: the Darkness and Eclipse constants (`score_eclipse`)
+        from ..catalog import darkness as darkness_catalog
+        darkness_snap = darkness_catalog.load(darkness_catalog.capture(install, tools), hashes["darkness"])
+    extra = ((("jewels",) if jewel_snap else ()) + (("darkness",) if darkness_snap else ()) + (("keystones",) if keystone_snap else ())
              + (("enemy_states",) if states_snap else ()) + (("charges",) if charge_snap else ())
              + (("mages_legacy",) if legacy_snap else ()) + (("uptime",) if uptime_snap else ())
              + (("item_quality",) if "item_quality" in hashes else ()) + (("marks",) if "marks" in hashes else ()))
     pins = {k: hashes[k] for k in PIN_KEYS + extra}
     if support_wording:
         pins["support_wording"] = support_wording
-    return ClientScorer(replay, costs, armour, pins, threshold,
+    scorer = ClientScorer(replay, costs, armour, pins, threshold,
                         monster_stats.load(snap, hashes["monsters"]),
                         {"costs": costs, "profiles": inputs[4], "damage": inputs[6], "passives": pas, "gear": gears,
                          **({"jewels": jewel_snap} if jewel_snap else {}),
                          **({"keystones": keystone_snap} if keystone_snap else {}),
                          **({"enemy_states": states_snap} if states_snap else {})},
                         coverage, mana, charge_snap, tree, legacy_snap, uptime_snap)
+    scorer.darkness = darkness_snap
+    return scorer

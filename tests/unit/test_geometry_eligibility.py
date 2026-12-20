@@ -353,3 +353,12 @@ def test_real_support_area_stats_are_in_the_v4_data(real):
         "support_concentrated_effect_skill_area_of_effect_+%_final"] == -50
     assert set(real["skill_types"]) == {"types", "active", "supports", "cannot_be_supported"}
     assert {"OR", "AND", "NOT"} <= set(real["skill_types"]["types"])
+
+
+def test_client_chain_range_default_follows_the_projectile_type():
+    effects = {**EFFECTS, "ChainP": {"constants": {"chaining_range_+%": 50}, "levels": {}},
+               "ChainS": {"constants": {"chaining_range_+%": 50}, "levels": {}}}
+    active = {**ACTIVE, "ChainP": ["Projectile", "Spell"], "ChainS": ["Spell"]}
+    snap = snap4(effects, active)
+    assert g.skill_geometry(snap, "ChainP", 1, client_chain_range=True).chain_range_units == 90  # 6 m = 60 units, x 150 / 100
+    assert g.skill_geometry(snap, "ChainS", 1, client_chain_range=True).chain_range_units == 60  # 4 m = 40 units, x 150 / 100
