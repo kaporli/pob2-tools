@@ -221,3 +221,14 @@ One connected hit with the supports modeled above: no ailments, damage over time
 multiple projectiles, quality, flasks, charges unless supplied as conditions and counts. Item quality, boss tiers, reservation, mana payment,
 block, suppression, recovery and regeneration are not scored. Keystones and the rows the lexicon calls open subjects are unapplied, so they
 lower the coverage but not the damage.
+
+## Mana pool, Mind Over Matter and sustain (#280, opt-in)
+
+`from_client(..., mana=True)` (`ClientScorer(..., mana=True)`): rule id gains `+mana` (`client-score/1+mana`); the default survival and every pinned digest are unchanged. `survival["mana"]` then holds
+the pool (`defences()["Mana"]`: class base, 4 per level, Intelligence, modifiers, Eldritch Battery's converted energy shield), `regeneration` per second, `leech`, `on_hit`, `gain`, `cost_per_use`,
+`cost_per_second`, `ratio` (gain over cost, `None` for a free skill), `sustains` (reported, never a refusal), `seconds_to_empty`, the unread stats and `mind_over_matter`. The model is
+`combat/mana_model.py`, its choices are in the module text. Regeneration is the client constant `character_inherent_mana_regeneration_rate_per_minute_%` (240, `Constants.mana_regen_per_minute_percent`) of the pool per
+minute, times the increases of the lexicon rows. Cost per use is the replay's paid cost (Eldritch Battery included) with the lexicon's cost increases and efficiency. Leech (`base_mana_leech_from_physical_attack_damage_permyriad`,
+`local_mana_leech_from_physical_damage_permyriad`) and on-hit gains (`mana_gain_per_target`, `local_mana_gain_per_target`) are read by client stat id and have no oracle row; gains on kill are listed unread. Mind Over Matter
+(keystones snapshot) takes all damage after energy shield from the Mana pool first (`incoming.Defences.mana`, `mana_share`) with or without the option.
+Oracle: `scripts/check_mana_pob.py`, evidence `docs/evidence/P07/mana-2e216b1/README.md`.

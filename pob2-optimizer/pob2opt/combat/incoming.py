@@ -2,7 +2,7 @@
 
 Pure arithmetic on explicit inputs. Floats and PoB's rounding (floor(x + 0.5)) are used where PoB uses them.
 Omitted: block, suppression, deflect, dodge, avoidance, damage taken as/more/less, flat taken, armour from other
-sources, mana (mind over matter), ward, aegis, guard, allies, life loss prevention, recoup, recovery, regeneration.
+sources, ward, aegis, guard, allies, life loss prevention, recoup, recovery, regeneration.
 """
 from __future__ import annotations
 
@@ -78,9 +78,16 @@ class Defences:
     resistances: tuple[tuple[str, int], ...] = ()
     # Percent of the armour that also reduces fire, cold and lightning damage (round 3: "of Armour also applies to Elemental Damage").
     armour_elemental: int = 0
+    # Mind Over Matter (engine model choice, client text "All Damage is taken from Mana before Life"): `mana` is the pool and
+    # `mana_share` the percent of the damage left after energy shield that mana takes first (0 or 100). Default: no mana path.
+    mana: int = 0
+    mana_share: int = 0
 
     def __post_init__(self) -> None:
         _int(self.life, "life", 1)
+        _int(self.mana, "mana")
+        if _int(self.mana_share, "mana_share") not in (0, 100):
+            raise ValueError("mana_share must be 0 or 100")
         if _int(self.armour_elemental, "armour_elemental") > 100:
             raise ValueError("armour_elemental must be at most 100")
         _int(self.energy_shield, "energy_shield")
@@ -191,7 +198,7 @@ def taken_per_hit(defences: Defences, hit: Hit, *, rules: Constants) -> Incoming
 def max_hit(defences: Defences, kind: str, penetration: int = 0, overwhelm: float = 0, *, rules: Constants) -> int:
     """Largest raw hit of one type that does not kill (CalcDefence 3693-3745, 3793), no conversion.
 
-    Pool is life plus energy shield (halved for chaos). Armour makes physical a quadratic, solved as PoB does.
+    Pool is life plus energy shield (halved for chaos), plus mana when damage is taken from mana first. Armour makes physical a quadratic, solved as PoB does.
     """
     if not isinstance(defences, Defences):
         raise TypeError("defences must be a Defences")
@@ -204,7 +211,8 @@ def max_hit(defences: Defences, kind: str, penetration: int = 0, overwhelm: floa
     if kind == "physical" and penetration:
         raise ValueError("physical has no penetration")
     _num(overwhelm, "overwhelm", 0, 100)
-    pool = defences.life + defences.energy_shield / (CHAOS_ES_MULTIPLIER if kind == "chaos" else 1)
+    pool = (defences.life + (defences.mana if defences.mana_share else 0)
+            + defences.energy_shield / (CHAOS_ES_MULTIPLIER if kind == "chaos" else 1))
     resist = 0 if kind == "physical" else dict(defences.resistances).get(kind, 0)
     res_mult = _resist_multiplier(resist, 0 if kind == "physical" else penetration)
     if kind != "physical" or defences.armour == 0:
@@ -220,8 +228,9 @@ def max_hit(defences: Defences, kind: str, penetration: int = 0, overwhelm: floa
     return pob_round(math.floor(max(min(raw, cap), target)))
 
 
-def _reduce(life: float, es: float, damage: dict[str, float]) -> tuple[float, float, float]:
-    """calcs.reducePoolsByDamage 472-700 for life and energy shield: chaos first, energy shield then life."""
+def _reduce(life: float, es: float, damage: dict[str, float], mana: list | None = None) -> tuple[float, float, float]:
+    """calcs.reducePoolsByDamage 472-700 for life and energy shield: chaos first, energy shield then life.
+    mana: [pool] of a build whose damage is taken from mana before life; the pool is spent in place, after energy shield."""
     overkill = 0.0
     for kind in reversed(TYPES):
         rest = damage.get(kind)
@@ -231,6 +240,10 @@ def _reduce(life: float, es: float, damage: dict[str, float]) -> tuple[float, fl
         if es > 0:
             used = min(rest, es / mult)
             es -= used * mult
+            rest -= used
+        if mana is not None and mana[0] > 0:
+            used = min(rest, mana[0])
+            mana[0] -= used
             rest -= used
         if life > 0:
             used = min(rest, life - 1)
@@ -244,11 +257,12 @@ def _reduce(life: float, es: float, damage: dict[str, float]) -> tuple[float, fl
     return life, es, overkill
 
 
-def _hits_to_die(life0: float, es0: float, dmg: dict[str, float], cycles: int, counter: list[int]) -> float:
+def _hits_to_die(life0: float, es0: float, dmg: dict[str, float], cycles: int, counter: list[int], mana0: float = 0) -> float:
     """numberOfHitsToDie, CalcDefence 2021-2190: repeat hits, batching 8x recursively to stay within 50 iterations."""
     if sum(dmg.values()) == 0:
         return math.inf
     life, es = life0, es0
+    mana = [mana0] if mana0 else None
     num = 0.0
     mult = 1.0
     ran = False
@@ -257,12 +271,12 @@ def _hits_to_die(life0: float, es0: float, dmg: dict[str, float], cycles: int, c
     while life > 0 and counter[0] < HITS_MAX_ITERATIONS:
         counter[0] += 1
         total = sum(dmg.values())
-        life, es, overkill = _reduce(life, es, {k: v * mult for k, v in dmg.items() if v > 0})
+        life, es, overkill = _reduce(life, es, {k: v * mult for k, v in dmg.items() if v > 0}, mana)
         if life > 0 and total >= HITS_MAX_DAMAGE:
             return math.inf
         mult = 1.0
         if not ran and life > 0 and counter[0] < HITS_MAX_ITERATIONS:
-            batch = _hits_to_die(life0, es0, {k: v * HITS_SPEEDUP for k, v in dmg.items()}, cycles * HITS_SPEEDUP, counter)
+            batch = _hits_to_die(life0, es0, {k: v * HITS_SPEEDUP for k, v in dmg.items()}, cycles * HITS_SPEEDUP, counter, mana0)
             mult = max((batch - 1) * HITS_SPEEDUP - 1, 1)
             if mult == math.inf:
                 return math.inf
@@ -303,7 +317,8 @@ def survival(defences: Defences, hit: Hit, duration: float, *, rules: Constants)
     if _num(duration, "duration") <= 0:
         raise ValueError("duration must be positive")
     incoming = taken_per_hit(defences, hit, rules=rules)
-    hits = _hits_to_die(defences.life, defences.energy_shield, incoming.taken, 1, [0])
+    hits = _hits_to_die(defences.life, defences.energy_shield, incoming.taken, 1, [0],
+                        defences.mana if defences.mana_share else 0)
     total_hits = hits / (1 - incoming.evade_chance / 100)
     ehp = total_hits * sum(v for _, v in hit.damage) if hits != math.inf else math.inf
     time_to_death = total_hits / hit.hit_rate

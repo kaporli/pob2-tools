@@ -1,0 +1,4702 @@
+{
+ "pob": {
+  "results": [
+   {
+    "jewels": [],
+    "name": "pob/mace_strike_phys_pct/baseline",
+    "out": {
+     "AccuracyHitChance": 100,
+     "Armour": 0,
+     "AverageDamage": 29.925,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 5,
+     "CritMultiplier": 2,
+     "EnergyShield": 0,
+     "Evasion": 7,
+     "FireResistTotal": -50,
+     "GlobalItemAttributeRequirements": 1,
+     "GlobalWeaponAttributeRequirements": 1,
+     "HitChance": 100,
+     "Life": 699,
+     "LightningResistTotal": -50,
+     "Mana": 256,
+     "ManaCost": 0,
+     "ManaPerSecondCost": 0,
+     "ManaRegenRecovery": 10.2,
+     "PreEffectiveCritChance": 5,
+     "Speed": 1.45,
+     "Spirit": 100,
+     "TotalDPS": 43.39125,
+     "TotalEHP": 513.85373247442,
+     "TotalNumberOfHits": 2.6487305797651
+    },
+    "out_mainhand": {
+     "Accuracy": 336,
+     "AccuracyHitChance": 100,
+     "AverageDamage": 29.925,
+     "AverageHit": 29.925,
+     "CritChance": 5,
+     "CritEffect": 1.05,
+     "CritMultiplier": 2,
+     "HitChance": 100,
+     "PreEffectiveCritChance": 5,
+     "Speed": 1.45,
+     "TotalDPS": 43.39125
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/mace_strike_phys_pct/keystone_mana_shield",
+    "out": {
+     "AccuracyHitChance": 100,
+     "Armour": 0,
+     "AverageDamage": 29.925,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 5,
+     "CritMultiplier": 2,
+     "EnergyShield": 0,
+     "Evasion": 7,
+     "FireResistTotal": -50,
+     "GlobalItemAttributeRequirements": 1,
+     "GlobalWeaponAttributeRequirements": 1,
+     "HitChance": 100,
+     "Life": 699,
+     "LightningResistTotal": -50,
+     "Mana": 256,
+     "ManaCost": 0,
+     "ManaPerSecondCost": 0,
+     "ManaRegenRecovery": 5.1,
+     "PreEffectiveCritChance": 5,
+     "Speed": 1.45,
+     "Spirit": 100,
+     "TotalDPS": 43.39125,
+     "TotalEHP": 702.04622963244,
+     "TotalNumberOfHits": 3.6187949981053
+    },
+    "out_mainhand": {
+     "Accuracy": 336,
+     "AccuracyHitChance": 100,
+     "AverageDamage": 29.925,
+     "AverageHit": 29.925,
+     "CritChance": 5,
+     "CritEffect": 1.05,
+     "CritMultiplier": 2,
+     "HitChance": 100,
+     "PreEffectiveCritChance": 5,
+     "Speed": 1.45,
+     "TotalDPS": 43.39125
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/mace_strike_phys_pct/keystone_eldritch_battery",
+    "out": {
+     "AccuracyHitChance": 100,
+     "Armour": 0,
+     "AverageDamage": 29.925,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 5,
+     "CritMultiplier": 2,
+     "EnergyShield": 0,
+     "Evasion": 7,
+     "FireResistTotal": -50,
+     "GlobalItemAttributeRequirements": 1,
+     "GlobalWeaponAttributeRequirements": 1,
+     "HitChance": 100,
+     "Life": 699,
+     "LightningResistTotal": -50,
+     "Mana": 256,
+     "ManaCost": 0,
+     "ManaPerSecondCost": 0,
+     "ManaRegenRecovery": 10.2,
+     "PreEffectiveCritChance": 5,
+     "Speed": 1.45,
+     "Spirit": 100,
+     "TotalDPS": 43.39125,
+     "TotalEHP": 513.85373247442,
+     "TotalNumberOfHits": 2.6487305797651
+    },
+    "out_mainhand": {
+     "Accuracy": 336,
+     "AccuracyHitChance": 100,
+     "AverageDamage": 29.925,
+     "AverageHit": 29.925,
+     "CritChance": 5,
+     "CritEffect": 1.05,
+     "CritMultiplier": 2,
+     "HitChance": 100,
+     "PreEffectiveCritChance": 5,
+     "Speed": 1.45,
+     "TotalDPS": 43.39125
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/mace_strike_phys_pct/keystone_mana_shield+keystone_eldritch_battery",
+    "out": {
+     "AccuracyHitChance": 100,
+     "Armour": 0,
+     "AverageDamage": 29.925,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 5,
+     "CritMultiplier": 2,
+     "EnergyShield": 0,
+     "Evasion": 7,
+     "FireResistTotal": -50,
+     "GlobalItemAttributeRequirements": 1,
+     "GlobalWeaponAttributeRequirements": 1,
+     "HitChance": 100,
+     "Life": 699,
+     "LightningResistTotal": -50,
+     "Mana": 256,
+     "ManaCost": 0,
+     "ManaPerSecondCost": 0,
+     "ManaRegenRecovery": 5.1,
+     "PreEffectiveCritChance": 5,
+     "Speed": 1.45,
+     "Spirit": 100,
+     "TotalDPS": 43.39125,
+     "TotalEHP": 702.04622963244,
+     "TotalNumberOfHits": 3.6187949981053
+    },
+    "out_mainhand": {
+     "Accuracy": 336,
+     "AccuracyHitChance": 100,
+     "AverageDamage": 29.925,
+     "AverageHit": 29.925,
+     "CritChance": 5,
+     "CritEffect": 1.05,
+     "CritMultiplier": 2,
+     "HitChance": 100,
+     "PreEffectiveCritChance": 5,
+     "Speed": 1.45,
+     "TotalDPS": 43.39125
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/mace_strike_phys_pct/keystone_mana_shield+keystone_chaos_inoculation",
+    "out": {
+     "AccuracyHitChance": 100,
+     "Armour": 0,
+     "AverageDamage": 29.925,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 5,
+     "CritMultiplier": 2,
+     "EnergyShield": 0,
+     "Evasion": 7,
+     "FireResistTotal": -50,
+     "GlobalItemAttributeRequirements": 1,
+     "GlobalWeaponAttributeRequirements": 1,
+     "HitChance": 100,
+     "Life": 1,
+     "LightningResistTotal": -50,
+     "Mana": 256,
+     "ManaCost": 0,
+     "ManaPerSecondCost": 0,
+     "ManaRegenRecovery": 5.1,
+     "PreEffectiveCritChance": 5,
+     "Speed": 1.45,
+     "Spirit": 100,
+     "TotalDPS": 43.39125,
+     "TotalEHP": 202.98009200831,
+     "TotalNumberOfHits": 1.0462891340634
+    },
+    "out_mainhand": {
+     "Accuracy": 336,
+     "AccuracyHitChance": 100,
+     "AverageDamage": 29.925,
+     "AverageHit": 29.925,
+     "CritChance": 5,
+     "CritEffect": 1.05,
+     "CritMultiplier": 2,
+     "HitChance": 100,
+     "PreEffectiveCritChance": 5,
+     "Speed": 1.45,
+     "TotalDPS": 43.39125
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/mace_strike_phys_pct/keystone_mana_shield+keystone_blood_magic",
+    "out": {
+     "AccuracyHitChance": 100,
+     "Armour": 0,
+     "AverageDamage": 29.925,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 5,
+     "CritMultiplier": 2,
+     "EnergyShield": 0,
+     "Evasion": 7,
+     "FireResistTotal": -50,
+     "GlobalItemAttributeRequirements": 1,
+     "GlobalWeaponAttributeRequirements": 1,
+     "HitChance": 100,
+     "Life": 699,
+     "LightningResistTotal": -50,
+     "Mana": 0,
+     "ManaCost": 0,
+     "ManaPerSecondCost": 0,
+     "ManaRegenRecovery": 0,
+     "PreEffectiveCritChance": 5,
+     "Speed": 1.45,
+     "Spirit": 100,
+     "TotalDPS": 43.39125,
+     "TotalEHP": 513.85373247442,
+     "TotalNumberOfHits": 2.6487305797651
+    },
+    "out_mainhand": {
+     "Accuracy": 336,
+     "AccuracyHitChance": 100,
+     "AverageDamage": 29.925,
+     "AverageHit": 29.925,
+     "CritChance": 5,
+     "CritEffect": 1.05,
+     "CritMultiplier": 2,
+     "HitChance": 100,
+     "PreEffectiveCritChance": 5,
+     "Speed": 1.45,
+     "TotalDPS": 43.39125
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/mace_strike_phys_pct/node_regen",
+    "out": {
+     "AccuracyHitChance": 100,
+     "Armour": 0,
+     "AverageDamage": 29.925,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 5,
+     "CritMultiplier": 2,
+     "EnergyShield": 0,
+     "Evasion": 7,
+     "FireResistTotal": -50,
+     "GlobalItemAttributeRequirements": 1,
+     "GlobalWeaponAttributeRequirements": 1,
+     "HitChance": 100,
+     "Life": 699,
+     "LightningResistTotal": -50,
+     "Mana": 256,
+     "ManaCost": 0,
+     "ManaPerSecondCost": 0,
+     "ManaRegenRecovery": 11.3,
+     "PreEffectiveCritChance": 5,
+     "Speed": 1.45,
+     "Spirit": 100,
+     "TotalDPS": 43.39125,
+     "TotalEHP": 513.85373247442,
+     "TotalNumberOfHits": 2.6487305797651
+    },
+    "out_mainhand": {
+     "Accuracy": 336,
+     "AccuracyHitChance": 100,
+     "AverageDamage": 29.925,
+     "AverageHit": 29.925,
+     "CritChance": 5,
+     "CritEffect": 1.05,
+     "CritMultiplier": 2,
+     "HitChance": 100,
+     "PreEffectiveCritChance": 5,
+     "Speed": 1.45,
+     "TotalDPS": 43.39125
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/mace_strike_phys_pct/node_regen+keystone_mana_shield",
+    "out": {
+     "AccuracyHitChance": 100,
+     "Armour": 0,
+     "AverageDamage": 29.925,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 5,
+     "CritMultiplier": 2,
+     "EnergyShield": 0,
+     "Evasion": 7,
+     "FireResistTotal": -50,
+     "GlobalItemAttributeRequirements": 1,
+     "GlobalWeaponAttributeRequirements": 1,
+     "HitChance": 100,
+     "Life": 699,
+     "LightningResistTotal": -50,
+     "Mana": 256,
+     "ManaCost": 0,
+     "ManaPerSecondCost": 0,
+     "ManaRegenRecovery": 5.6,
+     "PreEffectiveCritChance": 5,
+     "Speed": 1.45,
+     "Spirit": 100,
+     "TotalDPS": 43.39125,
+     "TotalEHP": 702.04622963244,
+     "TotalNumberOfHits": 3.6187949981053
+    },
+    "out_mainhand": {
+     "Accuracy": 336,
+     "AccuracyHitChance": 100,
+     "AverageDamage": 29.925,
+     "AverageHit": 29.925,
+     "CritChance": 5,
+     "CritEffect": 1.05,
+     "CritMultiplier": 2,
+     "HitChance": 100,
+     "PreEffectiveCritChance": 5,
+     "Speed": 1.45,
+     "TotalDPS": 43.39125
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/mace_strike_phys_pct/node_regen_efficiency",
+    "out": {
+     "AccuracyHitChance": 100,
+     "Armour": 0,
+     "AverageDamage": 29.925,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 5,
+     "CritMultiplier": 2,
+     "EnergyShield": 0,
+     "Evasion": 7,
+     "FireResistTotal": -50,
+     "GlobalItemAttributeRequirements": 1,
+     "GlobalWeaponAttributeRequirements": 1,
+     "HitChance": 100,
+     "Life": 699,
+     "LightningResistTotal": -50,
+     "Mana": 256,
+     "ManaCost": 0,
+     "ManaPerSecondCost": 0,
+     "ManaRegenRecovery": 11.8,
+     "PreEffectiveCritChance": 5,
+     "Speed": 1.45,
+     "Spirit": 100,
+     "TotalDPS": 43.39125,
+     "TotalEHP": 513.85373247442,
+     "TotalNumberOfHits": 2.6487305797651
+    },
+    "out_mainhand": {
+     "Accuracy": 336,
+     "AccuracyHitChance": 100,
+     "AverageDamage": 29.925,
+     "AverageHit": 29.925,
+     "CritChance": 5,
+     "CritEffect": 1.05,
+     "CritMultiplier": 2,
+     "HitChance": 100,
+     "PreEffectiveCritChance": 5,
+     "Speed": 1.45,
+     "TotalDPS": 43.39125
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/mace_strike_phys_pct/node_regen_efficiency+keystone_mana_shield",
+    "out": {
+     "AccuracyHitChance": 100,
+     "Armour": 0,
+     "AverageDamage": 29.925,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 5,
+     "CritMultiplier": 2,
+     "EnergyShield": 0,
+     "Evasion": 7,
+     "FireResistTotal": -50,
+     "GlobalItemAttributeRequirements": 1,
+     "GlobalWeaponAttributeRequirements": 1,
+     "HitChance": 100,
+     "Life": 699,
+     "LightningResistTotal": -50,
+     "Mana": 256,
+     "ManaCost": 0,
+     "ManaPerSecondCost": 0,
+     "ManaRegenRecovery": 5.9,
+     "PreEffectiveCritChance": 5,
+     "Speed": 1.45,
+     "Spirit": 100,
+     "TotalDPS": 43.39125,
+     "TotalEHP": 702.04622963244,
+     "TotalNumberOfHits": 3.6187949981053
+    },
+    "out_mainhand": {
+     "Accuracy": 336,
+     "AccuracyHitChance": 100,
+     "AverageDamage": 29.925,
+     "AverageHit": 29.925,
+     "CritChance": 5,
+     "CritEffect": 1.05,
+     "CritMultiplier": 2,
+     "HitChance": 100,
+     "PreEffectiveCritChance": 5,
+     "Speed": 1.45,
+     "TotalDPS": 43.39125
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/mace_strike_phys_pct/node_raw_mana",
+    "out": {
+     "AccuracyHitChance": 100,
+     "Armour": 0,
+     "AverageDamage": 29.925,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 5,
+     "CritMultiplier": 2,
+     "EnergyShield": 0,
+     "Evasion": 7,
+     "FireResistTotal": -50,
+     "GlobalItemAttributeRequirements": 1,
+     "GlobalWeaponAttributeRequirements": 1,
+     "HitChance": 100,
+     "Life": 699,
+     "LightningResistTotal": -50,
+     "Mana": 276,
+     "ManaCost": 0,
+     "ManaPerSecondCost": 0,
+     "ManaRegenRecovery": 11,
+     "PreEffectiveCritChance": 5,
+     "Speed": 1.45,
+     "Spirit": 100,
+     "TotalDPS": 43.39125,
+     "TotalEHP": 513.85373247442,
+     "TotalNumberOfHits": 2.6487305797651
+    },
+    "out_mainhand": {
+     "Accuracy": 336,
+     "AccuracyHitChance": 100,
+     "AverageDamage": 29.925,
+     "AverageHit": 29.925,
+     "CritChance": 5,
+     "CritEffect": 1.05,
+     "CritMultiplier": 2,
+     "HitChance": 100,
+     "PreEffectiveCritChance": 5,
+     "Speed": 1.45,
+     "TotalDPS": 43.39125
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/mace_strike_phys_pct/node_raw_mana+keystone_mana_shield",
+    "out": {
+     "AccuracyHitChance": 100,
+     "Armour": 0,
+     "AverageDamage": 29.925,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 5,
+     "CritMultiplier": 2,
+     "EnergyShield": 0,
+     "Evasion": 7,
+     "FireResistTotal": -50,
+     "GlobalItemAttributeRequirements": 1,
+     "GlobalWeaponAttributeRequirements": 1,
+     "HitChance": 100,
+     "Life": 699,
+     "LightningResistTotal": -50,
+     "Mana": 276,
+     "ManaCost": 0,
+     "ManaPerSecondCost": 0,
+     "ManaRegenRecovery": 5.5,
+     "PreEffectiveCritChance": 5,
+     "Speed": 1.45,
+     "Spirit": 100,
+     "TotalDPS": 43.39125,
+     "TotalEHP": 716.74876847291,
+     "TotalNumberOfHits": 3.6945812807882
+    },
+    "out_mainhand": {
+     "Accuracy": 336,
+     "AccuracyHitChance": 100,
+     "AverageDamage": 29.925,
+     "AverageHit": 29.925,
+     "CritChance": 5,
+     "CritEffect": 1.05,
+     "CritMultiplier": 2,
+     "HitChance": 100,
+     "PreEffectiveCritChance": 5,
+     "Speed": 1.45,
+     "TotalDPS": 43.39125
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/mace_strike_phys_pct/node_recovery",
+    "out": {
+     "AccuracyHitChance": 100,
+     "Armour": 0,
+     "AverageDamage": 29.925,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 5,
+     "CritMultiplier": 2,
+     "EnergyShield": 0,
+     "Evasion": 7,
+     "FireResistTotal": -50,
+     "GlobalItemAttributeRequirements": 1,
+     "GlobalWeaponAttributeRequirements": 1,
+     "HitChance": 100,
+     "Life": 699,
+     "LightningResistTotal": -50,
+     "Mana": 256,
+     "ManaCost": 0,
+     "ManaPerSecondCost": 0,
+     "ManaRegenRecovery": 11.8,
+     "PreEffectiveCritChance": 5,
+     "Speed": 1.45,
+     "Spirit": 100,
+     "TotalDPS": 43.39125,
+     "TotalEHP": 513.85373247442,
+     "TotalNumberOfHits": 2.6487305797651
+    },
+    "out_mainhand": {
+     "Accuracy": 336,
+     "AccuracyHitChance": 100,
+     "AverageDamage": 29.925,
+     "AverageHit": 29.925,
+     "CritChance": 5,
+     "CritEffect": 1.05,
+     "CritMultiplier": 2,
+     "HitChance": 100,
+     "PreEffectiveCritChance": 5,
+     "Speed": 1.45,
+     "TotalDPS": 43.39125
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/mace_strike_phys_pct/node_recovery+keystone_mana_shield",
+    "out": {
+     "AccuracyHitChance": 100,
+     "Armour": 0,
+     "AverageDamage": 29.925,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 5,
+     "CritMultiplier": 2,
+     "EnergyShield": 0,
+     "Evasion": 7,
+     "FireResistTotal": -50,
+     "GlobalItemAttributeRequirements": 1,
+     "GlobalWeaponAttributeRequirements": 1,
+     "HitChance": 100,
+     "Life": 699,
+     "LightningResistTotal": -50,
+     "Mana": 256,
+     "ManaCost": 0,
+     "ManaPerSecondCost": 0,
+     "ManaRegenRecovery": 5.9,
+     "PreEffectiveCritChance": 5,
+     "Speed": 1.45,
+     "Spirit": 100,
+     "TotalDPS": 43.39125,
+     "TotalEHP": 702.04622963244,
+     "TotalNumberOfHits": 3.6187949981053
+    },
+    "out_mainhand": {
+     "Accuracy": 336,
+     "AccuracyHitChance": 100,
+     "AverageDamage": 29.925,
+     "AverageHit": 29.925,
+     "CritChance": 5,
+     "CritEffect": 1.05,
+     "CritMultiplier": 2,
+     "HitChance": 100,
+     "PreEffectiveCritChance": 5,
+     "Speed": 1.45,
+     "TotalDPS": 43.39125
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/mace_strike_phys_pct+body/baseline",
+    "out": {
+     "AccuracyHitChance": 100,
+     "Armour": 216,
+     "AverageDamage": 29.925,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 5,
+     "CritMultiplier": 2,
+     "EnergyShield": 74,
+     "Evasion": 194,
+     "FireResistTotal": -50,
+     "GlobalItemAttributeRequirements": 1,
+     "GlobalWeaponAttributeRequirements": 1,
+     "HitChance": 100,
+     "Life": 699,
+     "LightningResistTotal": -50,
+     "Mana": 256,
+     "ManaCost": 0,
+     "ManaPerSecondCost": 0,
+     "ManaRegenRecovery": 10.2,
+     "PreEffectiveCritChance": 5,
+     "Speed": 1.45,
+     "Spirit": 100,
+     "TotalDPS": 43.39125,
+     "TotalEHP": 632.54090550039,
+     "TotalNumberOfHits": 3.2605201314453
+    },
+    "out_mainhand": {
+     "Accuracy": 336,
+     "AccuracyHitChance": 100,
+     "AverageDamage": 29.925,
+     "AverageHit": 29.925,
+     "CritChance": 5,
+     "CritEffect": 1.05,
+     "CritMultiplier": 2,
+     "HitChance": 100,
+     "PreEffectiveCritChance": 5,
+     "Speed": 1.45,
+     "TotalDPS": 43.39125
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/mace_strike_phys_pct+body/keystone_mana_shield",
+    "out": {
+     "AccuracyHitChance": 100,
+     "Armour": 216,
+     "AverageDamage": 29.925,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 5,
+     "CritMultiplier": 2,
+     "EnergyShield": 74,
+     "Evasion": 194,
+     "FireResistTotal": -50,
+     "GlobalItemAttributeRequirements": 1,
+     "GlobalWeaponAttributeRequirements": 1,
+     "HitChance": 100,
+     "Life": 699,
+     "LightningResistTotal": -50,
+     "Mana": 256,
+     "ManaCost": 0,
+     "ManaPerSecondCost": 0,
+     "ManaRegenRecovery": 5.1,
+     "PreEffectiveCritChance": 5,
+     "Speed": 1.45,
+     "Spirit": 100,
+     "TotalDPS": 43.39125,
+     "TotalEHP": 847.08970684095,
+     "TotalNumberOfHits": 4.3664417878399
+    },
+    "out_mainhand": {
+     "Accuracy": 336,
+     "AccuracyHitChance": 100,
+     "AverageDamage": 29.925,
+     "AverageHit": 29.925,
+     "CritChance": 5,
+     "CritEffect": 1.05,
+     "CritMultiplier": 2,
+     "HitChance": 100,
+     "PreEffectiveCritChance": 5,
+     "Speed": 1.45,
+     "TotalDPS": 43.39125
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/mace_strike_phys_pct+body/keystone_eldritch_battery",
+    "out": {
+     "AccuracyHitChance": 100,
+     "Armour": 216,
+     "AverageDamage": 29.925,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 5,
+     "CritMultiplier": 2,
+     "EnergyShield": 0,
+     "Evasion": 194,
+     "FireResistTotal": -50,
+     "GlobalItemAttributeRequirements": 1,
+     "GlobalWeaponAttributeRequirements": 1,
+     "HitChance": 100,
+     "Life": 699,
+     "LightningResistTotal": -50,
+     "Mana": 334,
+     "ManaCost": 0,
+     "ManaPerSecondCost": 0,
+     "ManaRegenRecovery": 13.4,
+     "PreEffectiveCritChance": 5,
+     "Speed": 1.45,
+     "Spirit": 100,
+     "TotalDPS": 43.39125,
+     "TotalEHP": 585.81879741034,
+     "TotalNumberOfHits": 3.0196845227337
+    },
+    "out_mainhand": {
+     "Accuracy": 336,
+     "AccuracyHitChance": 100,
+     "AverageDamage": 29.925,
+     "AverageHit": 29.925,
+     "CritChance": 5,
+     "CritEffect": 1.05,
+     "CritMultiplier": 2,
+     "HitChance": 100,
+     "PreEffectiveCritChance": 5,
+     "Speed": 1.45,
+     "TotalDPS": 43.39125
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/mace_strike_phys_pct+body/keystone_mana_shield+keystone_eldritch_battery",
+    "out": {
+     "AccuracyHitChance": 100,
+     "Armour": 216,
+     "AverageDamage": 29.925,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 5,
+     "CritMultiplier": 2,
+     "EnergyShield": 0,
+     "Evasion": 194,
+     "FireResistTotal": -50,
+     "GlobalItemAttributeRequirements": 1,
+     "GlobalWeaponAttributeRequirements": 1,
+     "HitChance": 100,
+     "Life": 699,
+     "LightningResistTotal": -50,
+     "Mana": 334,
+     "ManaCost": 0,
+     "ManaPerSecondCost": 0,
+     "ManaRegenRecovery": 6.7,
+     "PreEffectiveCritChance": 5,
+     "Speed": 1.45,
+     "Spirit": 100,
+     "TotalDPS": 43.39125,
+     "TotalEHP": 865.73793665934,
+     "TotalNumberOfHits": 4.462566683811
+    },
+    "out_mainhand": {
+     "Accuracy": 336,
+     "AccuracyHitChance": 100,
+     "AverageDamage": 29.925,
+     "AverageHit": 29.925,
+     "CritChance": 5,
+     "CritEffect": 1.05,
+     "CritMultiplier": 2,
+     "HitChance": 100,
+     "PreEffectiveCritChance": 5,
+     "Speed": 1.45,
+     "TotalDPS": 43.39125
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/mace_strike_phys_pct+body/keystone_mana_shield+keystone_chaos_inoculation",
+    "out": {
+     "AccuracyHitChance": 100,
+     "Armour": 216,
+     "AverageDamage": 29.925,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 5,
+     "CritMultiplier": 2,
+     "EnergyShield": 74,
+     "Evasion": 194,
+     "FireResistTotal": -50,
+     "GlobalItemAttributeRequirements": 1,
+     "GlobalWeaponAttributeRequirements": 1,
+     "HitChance": 100,
+     "Life": 1,
+     "LightningResistTotal": -50,
+     "Mana": 256,
+     "ManaCost": 0,
+     "ManaPerSecondCost": 0,
+     "ManaRegenRecovery": 5.1,
+     "PreEffectiveCritChance": 5,
+     "Speed": 1.45,
+     "Spirit": 100,
+     "TotalDPS": 43.39125,
+     "TotalEHP": 299.35534439616,
+     "TotalNumberOfHits": 1.5430687855472
+    },
+    "out_mainhand": {
+     "Accuracy": 336,
+     "AccuracyHitChance": 100,
+     "AverageDamage": 29.925,
+     "AverageHit": 29.925,
+     "CritChance": 5,
+     "CritEffect": 1.05,
+     "CritMultiplier": 2,
+     "HitChance": 100,
+     "PreEffectiveCritChance": 5,
+     "Speed": 1.45,
+     "TotalDPS": 43.39125
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/mace_strike_phys_pct+body/keystone_mana_shield+keystone_blood_magic",
+    "out": {
+     "AccuracyHitChance": 100,
+     "Armour": 216,
+     "AverageDamage": 29.925,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 5,
+     "CritMultiplier": 2,
+     "EnergyShield": 74,
+     "Evasion": 194,
+     "FireResistTotal": -50,
+     "GlobalItemAttributeRequirements": 1,
+     "GlobalWeaponAttributeRequirements": 1,
+     "HitChance": 100,
+     "Life": 699,
+     "LightningResistTotal": -50,
+     "Mana": 0,
+     "ManaCost": 0,
+     "ManaPerSecondCost": 0,
+     "ManaRegenRecovery": 0,
+     "PreEffectiveCritChance": 5,
+     "Speed": 1.45,
+     "Spirit": 100,
+     "TotalDPS": 43.39125,
+     "TotalEHP": 632.54090550039,
+     "TotalNumberOfHits": 3.2605201314453
+    },
+    "out_mainhand": {
+     "Accuracy": 336,
+     "AccuracyHitChance": 100,
+     "AverageDamage": 29.925,
+     "AverageHit": 29.925,
+     "CritChance": 5,
+     "CritEffect": 1.05,
+     "CritMultiplier": 2,
+     "HitChance": 100,
+     "PreEffectiveCritChance": 5,
+     "Speed": 1.45,
+     "TotalDPS": 43.39125
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/bow_shot_aspd_crit/baseline",
+    "out": {
+     "AccuracyHitChance": 92,
+     "Armour": 0,
+     "AverageDamage": 11.83848916,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 6.1272,
+     "CritMultiplier": 2,
+     "EnergyShield": 0,
+     "Evasion": 7,
+     "FireResistTotal": -50,
+     "GlobalItemAttributeRequirements": 1,
+     "GlobalWeaponAttributeRequirements": 1,
+     "HitChance": 92,
+     "Life": 683,
+     "LightningResistTotal": -50,
+     "Mana": 256,
+     "ManaCost": 0,
+     "ManaPerSecondCost": 0,
+     "ManaRegenRecovery": 10.2,
+     "PreEffectiveCritChance": 6.66,
+     "Speed": 1.3392,
+     "Spirit": 100,
+     "TotalDPS": 15.854104683072,
+     "TotalEHP": 502.09170140205,
+     "TotalNumberOfHits": 2.5881015536188
+    },
+    "out_mainhand": {
+     "Accuracy": 384,
+     "AccuracyHitChance": 92,
+     "AverageDamage": 11.83848916,
+     "AverageHit": 12.867923,
+     "CritChance": 6.1272,
+     "CritEffect": 1.061272,
+     "CritMultiplier": 2,
+     "HitChance": 92,
+     "PreEffectiveCritChance": 6.66,
+     "Speed": 1.3392,
+     "TotalDPS": 15.854104683072
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/bow_shot_aspd_crit/keystone_mana_shield",
+    "out": {
+     "AccuracyHitChance": 92,
+     "Armour": 0,
+     "AverageDamage": 11.83848916,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 6.1272,
+     "CritMultiplier": 2,
+     "EnergyShield": 0,
+     "Evasion": 7,
+     "FireResistTotal": -50,
+     "GlobalItemAttributeRequirements": 1,
+     "GlobalWeaponAttributeRequirements": 1,
+     "HitChance": 92,
+     "Life": 683,
+     "LightningResistTotal": -50,
+     "Mana": 256,
+     "ManaCost": 0,
+     "ManaPerSecondCost": 0,
+     "ManaRegenRecovery": 5.1,
+     "PreEffectiveCritChance": 6.66,
+     "Speed": 1.3392,
+     "Spirit": 100,
+     "TotalDPS": 15.854104683072,
+     "TotalEHP": 690.28419856006,
+     "TotalNumberOfHits": 3.5581659719591
+    },
+    "out_mainhand": {
+     "Accuracy": 384,
+     "AccuracyHitChance": 92,
+     "AverageDamage": 11.83848916,
+     "AverageHit": 12.867923,
+     "CritChance": 6.1272,
+     "CritEffect": 1.061272,
+     "CritMultiplier": 2,
+     "HitChance": 92,
+     "PreEffectiveCritChance": 6.66,
+     "Speed": 1.3392,
+     "TotalDPS": 15.854104683072
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/bow_shot_aspd_crit/keystone_eldritch_battery",
+    "out": {
+     "AccuracyHitChance": 92,
+     "Armour": 0,
+     "AverageDamage": 11.83848916,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 6.1272,
+     "CritMultiplier": 2,
+     "EnergyShield": 0,
+     "Evasion": 7,
+     "FireResistTotal": -50,
+     "GlobalItemAttributeRequirements": 1,
+     "GlobalWeaponAttributeRequirements": 1,
+     "HitChance": 92,
+     "Life": 683,
+     "LightningResistTotal": -50,
+     "Mana": 256,
+     "ManaCost": 0,
+     "ManaPerSecondCost": 0,
+     "ManaRegenRecovery": 10.2,
+     "PreEffectiveCritChance": 6.66,
+     "Speed": 1.3392,
+     "Spirit": 100,
+     "TotalDPS": 15.854104683072,
+     "TotalEHP": 502.09170140205,
+     "TotalNumberOfHits": 2.5881015536188
+    },
+    "out_mainhand": {
+     "Accuracy": 384,
+     "AccuracyHitChance": 92,
+     "AverageDamage": 11.83848916,
+     "AverageHit": 12.867923,
+     "CritChance": 6.1272,
+     "CritEffect": 1.061272,
+     "CritMultiplier": 2,
+     "HitChance": 92,
+     "PreEffectiveCritChance": 6.66,
+     "Speed": 1.3392,
+     "TotalDPS": 15.854104683072
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/bow_shot_aspd_crit/keystone_mana_shield+keystone_eldritch_battery",
+    "out": {
+     "AccuracyHitChance": 92,
+     "Armour": 0,
+     "AverageDamage": 11.83848916,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 6.1272,
+     "CritMultiplier": 2,
+     "EnergyShield": 0,
+     "Evasion": 7,
+     "FireResistTotal": -50,
+     "GlobalItemAttributeRequirements": 1,
+     "GlobalWeaponAttributeRequirements": 1,
+     "HitChance": 92,
+     "Life": 683,
+     "LightningResistTotal": -50,
+     "Mana": 256,
+     "ManaCost": 0,
+     "ManaPerSecondCost": 0,
+     "ManaRegenRecovery": 5.1,
+     "PreEffectiveCritChance": 6.66,
+     "Speed": 1.3392,
+     "Spirit": 100,
+     "TotalDPS": 15.854104683072,
+     "TotalEHP": 690.28419856006,
+     "TotalNumberOfHits": 3.5581659719591
+    },
+    "out_mainhand": {
+     "Accuracy": 384,
+     "AccuracyHitChance": 92,
+     "AverageDamage": 11.83848916,
+     "AverageHit": 12.867923,
+     "CritChance": 6.1272,
+     "CritEffect": 1.061272,
+     "CritMultiplier": 2,
+     "HitChance": 92,
+     "PreEffectiveCritChance": 6.66,
+     "Speed": 1.3392,
+     "TotalDPS": 15.854104683072
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/bow_shot_aspd_crit/keystone_mana_shield+keystone_chaos_inoculation",
+    "out": {
+     "AccuracyHitChance": 92,
+     "Armour": 0,
+     "AverageDamage": 11.83848916,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 6.1272,
+     "CritMultiplier": 2,
+     "EnergyShield": 0,
+     "Evasion": 7,
+     "FireResistTotal": -50,
+     "GlobalItemAttributeRequirements": 1,
+     "GlobalWeaponAttributeRequirements": 1,
+     "HitChance": 92,
+     "Life": 1,
+     "LightningResistTotal": -50,
+     "Mana": 256,
+     "ManaCost": 0,
+     "ManaPerSecondCost": 0,
+     "ManaRegenRecovery": 5.1,
+     "PreEffectiveCritChance": 6.66,
+     "Speed": 1.3392,
+     "Spirit": 100,
+     "TotalDPS": 15.854104683072,
+     "TotalEHP": 202.98009200831,
+     "TotalNumberOfHits": 1.0462891340634
+    },
+    "out_mainhand": {
+     "Accuracy": 384,
+     "AccuracyHitChance": 92,
+     "AverageDamage": 11.83848916,
+     "AverageHit": 12.867923,
+     "CritChance": 6.1272,
+     "CritEffect": 1.061272,
+     "CritMultiplier": 2,
+     "HitChance": 92,
+     "PreEffectiveCritChance": 6.66,
+     "Speed": 1.3392,
+     "TotalDPS": 15.854104683072
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/bow_shot_aspd_crit/keystone_mana_shield+keystone_blood_magic",
+    "out": {
+     "AccuracyHitChance": 92,
+     "Armour": 0,
+     "AverageDamage": 11.83848916,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 6.1272,
+     "CritMultiplier": 2,
+     "EnergyShield": 0,
+     "Evasion": 7,
+     "FireResistTotal": -50,
+     "GlobalItemAttributeRequirements": 1,
+     "GlobalWeaponAttributeRequirements": 1,
+     "HitChance": 92,
+     "Life": 683,
+     "LightningResistTotal": -50,
+     "Mana": 0,
+     "ManaCost": 0,
+     "ManaPerSecondCost": 0,
+     "ManaRegenRecovery": 0,
+     "PreEffectiveCritChance": 6.66,
+     "Speed": 1.3392,
+     "Spirit": 100,
+     "TotalDPS": 15.854104683072,
+     "TotalEHP": 502.09170140205,
+     "TotalNumberOfHits": 2.5881015536188
+    },
+    "out_mainhand": {
+     "Accuracy": 384,
+     "AccuracyHitChance": 92,
+     "AverageDamage": 11.83848916,
+     "AverageHit": 12.867923,
+     "CritChance": 6.1272,
+     "CritEffect": 1.061272,
+     "CritMultiplier": 2,
+     "HitChance": 92,
+     "PreEffectiveCritChance": 6.66,
+     "Speed": 1.3392,
+     "TotalDPS": 15.854104683072
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/fireball_fire_nodes/baseline",
+    "out": {
+     "Accuracy": 336,
+     "AccuracyHitChance": 100,
+     "Armour": 0,
+     "AverageDamage": 14.445,
+     "AverageHit": 14.445,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 7,
+     "CritEffect": 1.07,
+     "CritMultiplier": 2,
+     "EnergyShield": 0,
+     "Evasion": 7,
+     "FireResistTotal": -50,
+     "GlobalItemAttributeRequirements": 1,
+     "GlobalWeaponAttributeRequirements": 1,
+     "HitChance": 100,
+     "Life": 683,
+     "LightningResistTotal": -50,
+     "Mana": 273,
+     "ManaCost": 10,
+     "ManaPerSecondCost": 8.3333333333333,
+     "ManaRegenRecovery": 10.9,
+     "PreEffectiveCritChance": 7,
+     "Speed": 0.83333333333333,
+     "Spirit": 100,
+     "TotalDPS": 12.0375,
+     "TotalEHP": 502.09170140205,
+     "TotalNumberOfHits": 2.5881015536188
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/fireball_fire_nodes/keystone_mana_shield",
+    "out": {
+     "Accuracy": 336,
+     "AccuracyHitChance": 100,
+     "Armour": 0,
+     "AverageDamage": 14.445,
+     "AverageHit": 14.445,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 7,
+     "CritEffect": 1.07,
+     "CritMultiplier": 2,
+     "EnergyShield": 0,
+     "Evasion": 7,
+     "FireResistTotal": -50,
+     "GlobalItemAttributeRequirements": 1,
+     "GlobalWeaponAttributeRequirements": 1,
+     "HitChance": 100,
+     "Life": 683,
+     "LightningResistTotal": -50,
+     "Mana": 273,
+     "ManaCost": 10,
+     "ManaPerSecondCost": 8.3333333333333,
+     "ManaRegenRecovery": 5.5,
+     "PreEffectiveCritChance": 7,
+     "Speed": 0.83333333333333,
+     "Spirit": 100,
+     "TotalDPS": 12.0375,
+     "TotalEHP": 702.78135657446,
+     "TotalNumberOfHits": 3.6225843122395
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/fireball_fire_nodes/keystone_eldritch_battery",
+    "out": {
+     "Accuracy": 336,
+     "AccuracyHitChance": 100,
+     "Armour": 0,
+     "AverageDamage": 14.445,
+     "AverageHit": 14.445,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 7,
+     "CritEffect": 1.07,
+     "CritMultiplier": 2,
+     "EnergyShield": 0,
+     "Evasion": 7,
+     "FireResistTotal": -50,
+     "GlobalItemAttributeRequirements": 1,
+     "GlobalWeaponAttributeRequirements": 1,
+     "HitChance": 100,
+     "Life": 683,
+     "LightningResistTotal": -50,
+     "Mana": 273,
+     "ManaCost": 20,
+     "ManaPerSecondCost": 16.666666666667,
+     "ManaRegenRecovery": 10.9,
+     "PreEffectiveCritChance": 7,
+     "Speed": 0.83333333333333,
+     "Spirit": 100,
+     "TotalDPS": 12.0375,
+     "TotalEHP": 502.09170140205,
+     "TotalNumberOfHits": 2.5881015536188
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/fireball_fire_nodes/keystone_mana_shield+keystone_eldritch_battery",
+    "out": {
+     "Accuracy": 336,
+     "AccuracyHitChance": 100,
+     "Armour": 0,
+     "AverageDamage": 14.445,
+     "AverageHit": 14.445,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 7,
+     "CritEffect": 1.07,
+     "CritMultiplier": 2,
+     "EnergyShield": 0,
+     "Evasion": 7,
+     "FireResistTotal": -50,
+     "GlobalItemAttributeRequirements": 1,
+     "GlobalWeaponAttributeRequirements": 1,
+     "HitChance": 100,
+     "Life": 683,
+     "LightningResistTotal": -50,
+     "Mana": 273,
+     "ManaCost": 20,
+     "ManaPerSecondCost": 16.666666666667,
+     "ManaRegenRecovery": 5.5,
+     "PreEffectiveCritChance": 7,
+     "Speed": 0.83333333333333,
+     "Spirit": 100,
+     "TotalDPS": 12.0375,
+     "TotalEHP": 702.78135657446,
+     "TotalNumberOfHits": 3.6225843122395
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/fireball_fire_nodes/keystone_mana_shield+keystone_chaos_inoculation",
+    "out": {
+     "Accuracy": 336,
+     "AccuracyHitChance": 100,
+     "Armour": 0,
+     "AverageDamage": 14.445,
+     "AverageHit": 14.445,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 7,
+     "CritEffect": 1.07,
+     "CritMultiplier": 2,
+     "EnergyShield": 0,
+     "Evasion": 7,
+     "FireResistTotal": -50,
+     "GlobalItemAttributeRequirements": 1,
+     "GlobalWeaponAttributeRequirements": 1,
+     "HitChance": 100,
+     "Life": 1,
+     "LightningResistTotal": -50,
+     "Mana": 273,
+     "ManaCost": 10,
+     "ManaPerSecondCost": 8.3333333333333,
+     "ManaRegenRecovery": 5.5,
+     "PreEffectiveCritChance": 7,
+     "Speed": 0.83333333333333,
+     "Spirit": 100,
+     "TotalDPS": 12.0375,
+     "TotalEHP": 216.40679070146,
+     "TotalNumberOfHits": 1.1154989211416
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/fireball_fire_nodes/keystone_mana_shield+keystone_blood_magic",
+    "out": {
+     "Accuracy": 336,
+     "AccuracyHitChance": 100,
+     "Armour": 0,
+     "AverageDamage": 14.445,
+     "AverageHit": 14.445,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 7,
+     "CritEffect": 1.07,
+     "CritMultiplier": 2,
+     "EnergyShield": 0,
+     "Evasion": 7,
+     "FireResistTotal": -50,
+     "GlobalItemAttributeRequirements": 1,
+     "GlobalWeaponAttributeRequirements": 1,
+     "HitChance": 100,
+     "Life": 683,
+     "LightningResistTotal": -50,
+     "Mana": 0,
+     "ManaCost": 0,
+     "ManaPerSecondCost": 0,
+     "ManaRegenRecovery": 0,
+     "PreEffectiveCritChance": 7,
+     "Speed": 0.83333333333333,
+     "Spirit": 100,
+     "TotalDPS": 12.0375,
+     "TotalEHP": 502.09170140205,
+     "TotalNumberOfHits": 2.5881015536188
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/fireball_fire_nodes/node_regen",
+    "out": {
+     "Accuracy": 336,
+     "AccuracyHitChance": 100,
+     "Armour": 0,
+     "AverageDamage": 14.445,
+     "AverageHit": 14.445,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 7,
+     "CritEffect": 1.07,
+     "CritMultiplier": 2,
+     "EnergyShield": 0,
+     "Evasion": 7,
+     "FireResistTotal": -50,
+     "GlobalItemAttributeRequirements": 1,
+     "GlobalWeaponAttributeRequirements": 1,
+     "HitChance": 100,
+     "Life": 683,
+     "LightningResistTotal": -50,
+     "Mana": 273,
+     "ManaCost": 10,
+     "ManaPerSecondCost": 8.3333333333333,
+     "ManaRegenRecovery": 12,
+     "PreEffectiveCritChance": 7,
+     "Speed": 0.83333333333333,
+     "Spirit": 100,
+     "TotalDPS": 12.0375,
+     "TotalEHP": 502.09170140205,
+     "TotalNumberOfHits": 2.5881015536188
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/fireball_fire_nodes/node_regen+keystone_mana_shield",
+    "out": {
+     "Accuracy": 336,
+     "AccuracyHitChance": 100,
+     "Armour": 0,
+     "AverageDamage": 14.445,
+     "AverageHit": 14.445,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 7,
+     "CritEffect": 1.07,
+     "CritMultiplier": 2,
+     "EnergyShield": 0,
+     "Evasion": 7,
+     "FireResistTotal": -50,
+     "GlobalItemAttributeRequirements": 1,
+     "GlobalWeaponAttributeRequirements": 1,
+     "HitChance": 100,
+     "Life": 683,
+     "LightningResistTotal": -50,
+     "Mana": 273,
+     "ManaCost": 10,
+     "ManaPerSecondCost": 8.3333333333333,
+     "ManaRegenRecovery": 6,
+     "PreEffectiveCritChance": 7,
+     "Speed": 0.83333333333333,
+     "Spirit": 100,
+     "TotalDPS": 12.0375,
+     "TotalEHP": 702.78135657446,
+     "TotalNumberOfHits": 3.6225843122395
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/fireball_fire_nodes/node_regen_efficiency",
+    "out": {
+     "Accuracy": 336,
+     "AccuracyHitChance": 100,
+     "Armour": 0,
+     "AverageDamage": 14.445,
+     "AverageHit": 14.445,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 7,
+     "CritEffect": 1.07,
+     "CritMultiplier": 2,
+     "EnergyShield": 0,
+     "Evasion": 7,
+     "FireResistTotal": -50,
+     "GlobalItemAttributeRequirements": 1,
+     "GlobalWeaponAttributeRequirements": 1,
+     "HitChance": 100,
+     "Life": 683,
+     "LightningResistTotal": -50,
+     "Mana": 273,
+     "ManaCost": 8,
+     "ManaPerSecondCost": 6.6666666666667,
+     "ManaRegenRecovery": 12.6,
+     "PreEffectiveCritChance": 7,
+     "Speed": 0.83333333333333,
+     "Spirit": 100,
+     "TotalDPS": 12.0375,
+     "TotalEHP": 502.09170140205,
+     "TotalNumberOfHits": 2.5881015536188
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/fireball_fire_nodes/node_regen_efficiency+keystone_mana_shield",
+    "out": {
+     "Accuracy": 336,
+     "AccuracyHitChance": 100,
+     "Armour": 0,
+     "AverageDamage": 14.445,
+     "AverageHit": 14.445,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 7,
+     "CritEffect": 1.07,
+     "CritMultiplier": 2,
+     "EnergyShield": 0,
+     "Evasion": 7,
+     "FireResistTotal": -50,
+     "GlobalItemAttributeRequirements": 1,
+     "GlobalWeaponAttributeRequirements": 1,
+     "HitChance": 100,
+     "Life": 683,
+     "LightningResistTotal": -50,
+     "Mana": 273,
+     "ManaCost": 8,
+     "ManaPerSecondCost": 6.6666666666667,
+     "ManaRegenRecovery": 6.3,
+     "PreEffectiveCritChance": 7,
+     "Speed": 0.83333333333333,
+     "Spirit": 100,
+     "TotalDPS": 12.0375,
+     "TotalEHP": 702.78135657446,
+     "TotalNumberOfHits": 3.6225843122395
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/fireball_fire_nodes/node_raw_mana",
+    "out": {
+     "Accuracy": 336,
+     "AccuracyHitChance": 100,
+     "Armour": 0,
+     "AverageDamage": 14.445,
+     "AverageHit": 14.445,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 7,
+     "CritEffect": 1.07,
+     "CritMultiplier": 2,
+     "EnergyShield": 0,
+     "Evasion": 7,
+     "FireResistTotal": -50,
+     "GlobalItemAttributeRequirements": 1,
+     "GlobalWeaponAttributeRequirements": 1,
+     "HitChance": 100,
+     "Life": 683,
+     "LightningResistTotal": -50,
+     "Mana": 294,
+     "ManaCost": 11,
+     "ManaPerSecondCost": 9.1666666666667,
+     "ManaRegenRecovery": 11.8,
+     "PreEffectiveCritChance": 7,
+     "Speed": 0.83333333333333,
+     "Spirit": 100,
+     "TotalDPS": 12.0375,
+     "TotalEHP": 502.09170140205,
+     "TotalNumberOfHits": 2.5881015536188
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/fireball_fire_nodes/node_raw_mana+keystone_mana_shield",
+    "out": {
+     "Accuracy": 336,
+     "AccuracyHitChance": 100,
+     "Armour": 0,
+     "AverageDamage": 14.445,
+     "AverageHit": 14.445,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 7,
+     "CritEffect": 1.07,
+     "CritMultiplier": 2,
+     "EnergyShield": 0,
+     "Evasion": 7,
+     "FireResistTotal": -50,
+     "GlobalItemAttributeRequirements": 1,
+     "GlobalWeaponAttributeRequirements": 1,
+     "HitChance": 100,
+     "Life": 683,
+     "LightningResistTotal": -50,
+     "Mana": 294,
+     "ManaCost": 11,
+     "ManaPerSecondCost": 9.1666666666667,
+     "ManaRegenRecovery": 5.9,
+     "PreEffectiveCritChance": 7,
+     "Speed": 0.83333333333333,
+     "Spirit": 100,
+     "TotalDPS": 12.0375,
+     "TotalEHP": 718.21902235695,
+     "TotalNumberOfHits": 3.7021599090565
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/fireball_fire_nodes/node_recovery",
+    "out": {
+     "Accuracy": 336,
+     "AccuracyHitChance": 100,
+     "Armour": 0,
+     "AverageDamage": 14.445,
+     "AverageHit": 14.445,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 7,
+     "CritEffect": 1.07,
+     "CritMultiplier": 2,
+     "EnergyShield": 0,
+     "Evasion": 7,
+     "FireResistTotal": -50,
+     "GlobalItemAttributeRequirements": 1,
+     "GlobalWeaponAttributeRequirements": 1,
+     "HitChance": 100,
+     "Life": 683,
+     "LightningResistTotal": -50,
+     "Mana": 273,
+     "ManaCost": 10,
+     "ManaPerSecondCost": 8.3333333333333,
+     "ManaRegenRecovery": 12.6,
+     "PreEffectiveCritChance": 7,
+     "Speed": 0.83333333333333,
+     "Spirit": 100,
+     "TotalDPS": 12.0375,
+     "TotalEHP": 502.09170140205,
+     "TotalNumberOfHits": 2.5881015536188
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/fireball_fire_nodes/node_recovery+keystone_mana_shield",
+    "out": {
+     "Accuracy": 336,
+     "AccuracyHitChance": 100,
+     "Armour": 0,
+     "AverageDamage": 14.445,
+     "AverageHit": 14.445,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 7,
+     "CritEffect": 1.07,
+     "CritMultiplier": 2,
+     "EnergyShield": 0,
+     "Evasion": 7,
+     "FireResistTotal": -50,
+     "GlobalItemAttributeRequirements": 1,
+     "GlobalWeaponAttributeRequirements": 1,
+     "HitChance": 100,
+     "Life": 683,
+     "LightningResistTotal": -50,
+     "Mana": 273,
+     "ManaCost": 10,
+     "ManaPerSecondCost": 8.3333333333333,
+     "ManaRegenRecovery": 6.3,
+     "PreEffectiveCritChance": 7,
+     "Speed": 0.83333333333333,
+     "Spirit": 100,
+     "TotalDPS": 12.0375,
+     "TotalEHP": 702.78135657446,
+     "TotalNumberOfHits": 3.6225843122395
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/fireball_fire_nodes+body/baseline",
+    "out": {
+     "Accuracy": 336,
+     "AccuracyHitChance": 100,
+     "Armour": 216,
+     "AverageDamage": 14.445,
+     "AverageHit": 14.445,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 7,
+     "CritEffect": 1.07,
+     "CritMultiplier": 2,
+     "EnergyShield": 74,
+     "Evasion": 194,
+     "FireResistTotal": -50,
+     "GlobalItemAttributeRequirements": 1,
+     "GlobalWeaponAttributeRequirements": 1,
+     "HitChance": 100,
+     "Life": 683,
+     "LightningResistTotal": -50,
+     "Mana": 273,
+     "ManaCost": 10,
+     "ManaPerSecondCost": 8.3333333333333,
+     "ManaRegenRecovery": 10.9,
+     "PreEffectiveCritChance": 7,
+     "Speed": 0.83333333333333,
+     "Spirit": 100,
+     "TotalDPS": 12.0375,
+     "TotalEHP": 619.13160541661,
+     "TotalNumberOfHits": 3.1914000279207
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/fireball_fire_nodes+body/keystone_mana_shield",
+    "out": {
+     "Accuracy": 336,
+     "AccuracyHitChance": 100,
+     "Armour": 216,
+     "AverageDamage": 14.445,
+     "AverageHit": 14.445,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 7,
+     "CritEffect": 1.07,
+     "CritMultiplier": 2,
+     "EnergyShield": 74,
+     "Evasion": 194,
+     "FireResistTotal": -50,
+     "GlobalItemAttributeRequirements": 1,
+     "GlobalWeaponAttributeRequirements": 1,
+     "HitChance": 100,
+     "Life": 683,
+     "LightningResistTotal": -50,
+     "Mana": 273,
+     "ManaCost": 10,
+     "ManaPerSecondCost": 8.3333333333333,
+     "ManaRegenRecovery": 5.5,
+     "PreEffectiveCritChance": 7,
+     "Speed": 0.83333333333333,
+     "Spirit": 100,
+     "TotalDPS": 12.0375,
+     "TotalEHP": 847.92778809618,
+     "TotalNumberOfHits": 4.3707617943102
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/fireball_fire_nodes+body/keystone_eldritch_battery",
+    "out": {
+     "Accuracy": 336,
+     "AccuracyHitChance": 100,
+     "Armour": 216,
+     "AverageDamage": 14.445,
+     "AverageHit": 14.445,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 7,
+     "CritEffect": 1.07,
+     "CritMultiplier": 2,
+     "EnergyShield": 0,
+     "Evasion": 194,
+     "FireResistTotal": -50,
+     "GlobalItemAttributeRequirements": 1,
+     "GlobalWeaponAttributeRequirements": 1,
+     "HitChance": 100,
+     "Life": 683,
+     "LightningResistTotal": -50,
+     "Mana": 351,
+     "ManaCost": 20,
+     "ManaPerSecondCost": 16.666666666667,
+     "ManaRegenRecovery": 14,
+     "PreEffectiveCritChance": 7,
+     "Speed": 0.83333333333333,
+     "Spirit": 100,
+     "TotalDPS": 12.0375,
+     "TotalEHP": 572.40949732655,
+     "TotalNumberOfHits": 2.950564419209
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/fireball_fire_nodes+body/keystone_mana_shield+keystone_eldritch_battery",
+    "out": {
+     "Accuracy": 336,
+     "AccuracyHitChance": 100,
+     "Armour": 216,
+     "AverageDamage": 14.445,
+     "AverageHit": 14.445,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 7,
+     "CritEffect": 1.07,
+     "CritMultiplier": 2,
+     "EnergyShield": 0,
+     "Evasion": 194,
+     "FireResistTotal": -50,
+     "GlobalItemAttributeRequirements": 1,
+     "GlobalWeaponAttributeRequirements": 1,
+     "HitChance": 100,
+     "Life": 683,
+     "LightningResistTotal": -50,
+     "Mana": 351,
+     "ManaCost": 20,
+     "ManaPerSecondCost": 16.666666666667,
+     "ManaRegenRecovery": 7,
+     "PreEffectiveCritChance": 7,
+     "Speed": 0.83333333333333,
+     "Spirit": 100,
+     "TotalDPS": 12.0375,
+     "TotalEHP": 866.57601791458,
+     "TotalNumberOfHits": 4.4668866902813
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/fireball_fire_nodes+body/keystone_mana_shield+keystone_chaos_inoculation",
+    "out": {
+     "Accuracy": 336,
+     "AccuracyHitChance": 100,
+     "Armour": 216,
+     "AverageDamage": 14.445,
+     "AverageHit": 14.445,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 7,
+     "CritEffect": 1.07,
+     "CritMultiplier": 2,
+     "EnergyShield": 74,
+     "Evasion": 194,
+     "FireResistTotal": -50,
+     "GlobalItemAttributeRequirements": 1,
+     "GlobalWeaponAttributeRequirements": 1,
+     "HitChance": 100,
+     "Life": 1,
+     "LightningResistTotal": -50,
+     "Mana": 273,
+     "ManaCost": 10,
+     "ManaPerSecondCost": 8.3333333333333,
+     "ManaRegenRecovery": 5.5,
+     "PreEffectiveCritChance": 7,
+     "Speed": 0.83333333333333,
+     "Spirit": 100,
+     "TotalDPS": 12.0375,
+     "TotalEHP": 314.73009018086,
+     "TotalNumberOfHits": 1.6223200524787
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/fireball_fire_nodes+body/keystone_mana_shield+keystone_blood_magic",
+    "out": {
+     "Accuracy": 336,
+     "AccuracyHitChance": 100,
+     "Armour": 216,
+     "AverageDamage": 14.445,
+     "AverageHit": 14.445,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 7,
+     "CritEffect": 1.07,
+     "CritMultiplier": 2,
+     "EnergyShield": 74,
+     "Evasion": 194,
+     "FireResistTotal": -50,
+     "GlobalItemAttributeRequirements": 1,
+     "GlobalWeaponAttributeRequirements": 1,
+     "HitChance": 100,
+     "Life": 683,
+     "LightningResistTotal": -50,
+     "Mana": 0,
+     "ManaCost": 0,
+     "ManaPerSecondCost": 0,
+     "ManaRegenRecovery": 0,
+     "PreEffectiveCritChance": 7,
+     "Speed": 0.83333333333333,
+     "Spirit": 100,
+     "TotalDPS": 12.0375,
+     "TotalEHP": 619.13160541661,
+     "TotalNumberOfHits": 3.1914000279207
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/spark_lightning_nodes/baseline",
+    "out": {
+     "Accuracy": 336,
+     "AccuracyHitChance": 100,
+     "Armour": 0,
+     "AverageDamage": 7.63,
+     "AverageHit": 7.63,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 9,
+     "CritEffect": 1.09,
+     "CritMultiplier": 2,
+     "EnergyShield": 0,
+     "Evasion": 7,
+     "FireResistTotal": -50,
+     "GlobalItemAttributeRequirements": 1,
+     "GlobalWeaponAttributeRequirements": 1,
+     "HitChance": 100,
+     "Life": 683,
+     "LightningResistTotal": -50,
+     "Mana": 273,
+     "ManaCost": 5,
+     "ManaPerSecondCost": 7.1428571428571,
+     "ManaRegenRecovery": 10.9,
+     "PreEffectiveCritChance": 9,
+     "Speed": 1.4285714285714,
+     "Spirit": 100,
+     "TotalDPS": 10.9,
+     "TotalEHP": 502.09170140205,
+     "TotalNumberOfHits": 2.5881015536188
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/spark_lightning_nodes/keystone_mana_shield",
+    "out": {
+     "Accuracy": 336,
+     "AccuracyHitChance": 100,
+     "Armour": 0,
+     "AverageDamage": 7.63,
+     "AverageHit": 7.63,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 9,
+     "CritEffect": 1.09,
+     "CritMultiplier": 2,
+     "EnergyShield": 0,
+     "Evasion": 7,
+     "FireResistTotal": -50,
+     "GlobalItemAttributeRequirements": 1,
+     "GlobalWeaponAttributeRequirements": 1,
+     "HitChance": 100,
+     "Life": 683,
+     "LightningResistTotal": -50,
+     "Mana": 273,
+     "ManaCost": 5,
+     "ManaPerSecondCost": 7.1428571428571,
+     "ManaRegenRecovery": 5.5,
+     "PreEffectiveCritChance": 9,
+     "Speed": 1.4285714285714,
+     "Spirit": 100,
+     "TotalDPS": 10.9,
+     "TotalEHP": 702.78135657446,
+     "TotalNumberOfHits": 3.6225843122395
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/spark_lightning_nodes/keystone_eldritch_battery",
+    "out": {
+     "Accuracy": 336,
+     "AccuracyHitChance": 100,
+     "Armour": 0,
+     "AverageDamage": 7.63,
+     "AverageHit": 7.63,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 9,
+     "CritEffect": 1.09,
+     "CritMultiplier": 2,
+     "EnergyShield": 0,
+     "Evasion": 7,
+     "FireResistTotal": -50,
+     "GlobalItemAttributeRequirements": 1,
+     "GlobalWeaponAttributeRequirements": 1,
+     "HitChance": 100,
+     "Life": 683,
+     "LightningResistTotal": -50,
+     "Mana": 273,
+     "ManaCost": 10,
+     "ManaPerSecondCost": 14.285714285714,
+     "ManaRegenRecovery": 10.9,
+     "PreEffectiveCritChance": 9,
+     "Speed": 1.4285714285714,
+     "Spirit": 100,
+     "TotalDPS": 10.9,
+     "TotalEHP": 502.09170140205,
+     "TotalNumberOfHits": 2.5881015536188
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/spark_lightning_nodes/keystone_mana_shield+keystone_eldritch_battery",
+    "out": {
+     "Accuracy": 336,
+     "AccuracyHitChance": 100,
+     "Armour": 0,
+     "AverageDamage": 7.63,
+     "AverageHit": 7.63,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 9,
+     "CritEffect": 1.09,
+     "CritMultiplier": 2,
+     "EnergyShield": 0,
+     "Evasion": 7,
+     "FireResistTotal": -50,
+     "GlobalItemAttributeRequirements": 1,
+     "GlobalWeaponAttributeRequirements": 1,
+     "HitChance": 100,
+     "Life": 683,
+     "LightningResistTotal": -50,
+     "Mana": 273,
+     "ManaCost": 10,
+     "ManaPerSecondCost": 14.285714285714,
+     "ManaRegenRecovery": 5.5,
+     "PreEffectiveCritChance": 9,
+     "Speed": 1.4285714285714,
+     "Spirit": 100,
+     "TotalDPS": 10.9,
+     "TotalEHP": 702.78135657446,
+     "TotalNumberOfHits": 3.6225843122395
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/spark_lightning_nodes/keystone_mana_shield+keystone_chaos_inoculation",
+    "out": {
+     "Accuracy": 336,
+     "AccuracyHitChance": 100,
+     "Armour": 0,
+     "AverageDamage": 7.63,
+     "AverageHit": 7.63,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 9,
+     "CritEffect": 1.09,
+     "CritMultiplier": 2,
+     "EnergyShield": 0,
+     "Evasion": 7,
+     "FireResistTotal": -50,
+     "GlobalItemAttributeRequirements": 1,
+     "GlobalWeaponAttributeRequirements": 1,
+     "HitChance": 100,
+     "Life": 1,
+     "LightningResistTotal": -50,
+     "Mana": 273,
+     "ManaCost": 5,
+     "ManaPerSecondCost": 7.1428571428571,
+     "ManaRegenRecovery": 5.5,
+     "PreEffectiveCritChance": 9,
+     "Speed": 1.4285714285714,
+     "Spirit": 100,
+     "TotalDPS": 10.9,
+     "TotalEHP": 216.40679070146,
+     "TotalNumberOfHits": 1.1154989211416
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/spark_lightning_nodes/keystone_mana_shield+keystone_blood_magic",
+    "out": {
+     "Accuracy": 336,
+     "AccuracyHitChance": 100,
+     "Armour": 0,
+     "AverageDamage": 7.63,
+     "AverageHit": 7.63,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 9,
+     "CritEffect": 1.09,
+     "CritMultiplier": 2,
+     "EnergyShield": 0,
+     "Evasion": 7,
+     "FireResistTotal": -50,
+     "GlobalItemAttributeRequirements": 1,
+     "GlobalWeaponAttributeRequirements": 1,
+     "HitChance": 100,
+     "Life": 683,
+     "LightningResistTotal": -50,
+     "Mana": 0,
+     "ManaCost": 0,
+     "ManaPerSecondCost": 0,
+     "ManaRegenRecovery": 0,
+     "PreEffectiveCritChance": 9,
+     "Speed": 1.4285714285714,
+     "Spirit": 100,
+     "TotalDPS": 10.9,
+     "TotalEHP": 502.09170140205,
+     "TotalNumberOfHits": 2.5881015536188
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/spark_lightning_nodes/node_regen",
+    "out": {
+     "Accuracy": 336,
+     "AccuracyHitChance": 100,
+     "Armour": 0,
+     "AverageDamage": 7.63,
+     "AverageHit": 7.63,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 9,
+     "CritEffect": 1.09,
+     "CritMultiplier": 2,
+     "EnergyShield": 0,
+     "Evasion": 7,
+     "FireResistTotal": -50,
+     "GlobalItemAttributeRequirements": 1,
+     "GlobalWeaponAttributeRequirements": 1,
+     "HitChance": 100,
+     "Life": 683,
+     "LightningResistTotal": -50,
+     "Mana": 273,
+     "ManaCost": 5,
+     "ManaPerSecondCost": 7.1428571428571,
+     "ManaRegenRecovery": 12,
+     "PreEffectiveCritChance": 9,
+     "Speed": 1.4285714285714,
+     "Spirit": 100,
+     "TotalDPS": 10.9,
+     "TotalEHP": 502.09170140205,
+     "TotalNumberOfHits": 2.5881015536188
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/spark_lightning_nodes/node_regen+keystone_mana_shield",
+    "out": {
+     "Accuracy": 336,
+     "AccuracyHitChance": 100,
+     "Armour": 0,
+     "AverageDamage": 7.63,
+     "AverageHit": 7.63,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 9,
+     "CritEffect": 1.09,
+     "CritMultiplier": 2,
+     "EnergyShield": 0,
+     "Evasion": 7,
+     "FireResistTotal": -50,
+     "GlobalItemAttributeRequirements": 1,
+     "GlobalWeaponAttributeRequirements": 1,
+     "HitChance": 100,
+     "Life": 683,
+     "LightningResistTotal": -50,
+     "Mana": 273,
+     "ManaCost": 5,
+     "ManaPerSecondCost": 7.1428571428571,
+     "ManaRegenRecovery": 6,
+     "PreEffectiveCritChance": 9,
+     "Speed": 1.4285714285714,
+     "Spirit": 100,
+     "TotalDPS": 10.9,
+     "TotalEHP": 702.78135657446,
+     "TotalNumberOfHits": 3.6225843122395
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/spark_lightning_nodes/node_regen_efficiency",
+    "out": {
+     "Accuracy": 336,
+     "AccuracyHitChance": 100,
+     "Armour": 0,
+     "AverageDamage": 7.63,
+     "AverageHit": 7.63,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 9,
+     "CritEffect": 1.09,
+     "CritMultiplier": 2,
+     "EnergyShield": 0,
+     "Evasion": 7,
+     "FireResistTotal": -50,
+     "GlobalItemAttributeRequirements": 1,
+     "GlobalWeaponAttributeRequirements": 1,
+     "HitChance": 100,
+     "Life": 683,
+     "LightningResistTotal": -50,
+     "Mana": 273,
+     "ManaCost": 4,
+     "ManaPerSecondCost": 5.7142857142857,
+     "ManaRegenRecovery": 12.6,
+     "PreEffectiveCritChance": 9,
+     "Speed": 1.4285714285714,
+     "Spirit": 100,
+     "TotalDPS": 10.9,
+     "TotalEHP": 502.09170140205,
+     "TotalNumberOfHits": 2.5881015536188
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/spark_lightning_nodes/node_regen_efficiency+keystone_mana_shield",
+    "out": {
+     "Accuracy": 336,
+     "AccuracyHitChance": 100,
+     "Armour": 0,
+     "AverageDamage": 7.63,
+     "AverageHit": 7.63,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 9,
+     "CritEffect": 1.09,
+     "CritMultiplier": 2,
+     "EnergyShield": 0,
+     "Evasion": 7,
+     "FireResistTotal": -50,
+     "GlobalItemAttributeRequirements": 1,
+     "GlobalWeaponAttributeRequirements": 1,
+     "HitChance": 100,
+     "Life": 683,
+     "LightningResistTotal": -50,
+     "Mana": 273,
+     "ManaCost": 4,
+     "ManaPerSecondCost": 5.7142857142857,
+     "ManaRegenRecovery": 6.3,
+     "PreEffectiveCritChance": 9,
+     "Speed": 1.4285714285714,
+     "Spirit": 100,
+     "TotalDPS": 10.9,
+     "TotalEHP": 702.78135657446,
+     "TotalNumberOfHits": 3.6225843122395
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/spark_lightning_nodes/node_raw_mana",
+    "out": {
+     "Accuracy": 336,
+     "AccuracyHitChance": 100,
+     "Armour": 0,
+     "AverageDamage": 7.63,
+     "AverageHit": 7.63,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 9,
+     "CritEffect": 1.09,
+     "CritMultiplier": 2,
+     "EnergyShield": 0,
+     "Evasion": 7,
+     "FireResistTotal": -50,
+     "GlobalItemAttributeRequirements": 1,
+     "GlobalWeaponAttributeRequirements": 1,
+     "HitChance": 100,
+     "Life": 683,
+     "LightningResistTotal": -50,
+     "Mana": 294,
+     "ManaCost": 5,
+     "ManaPerSecondCost": 7.1428571428571,
+     "ManaRegenRecovery": 11.8,
+     "PreEffectiveCritChance": 9,
+     "Speed": 1.4285714285714,
+     "Spirit": 100,
+     "TotalDPS": 10.9,
+     "TotalEHP": 502.09170140205,
+     "TotalNumberOfHits": 2.5881015536188
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/spark_lightning_nodes/node_raw_mana+keystone_mana_shield",
+    "out": {
+     "Accuracy": 336,
+     "AccuracyHitChance": 100,
+     "Armour": 0,
+     "AverageDamage": 7.63,
+     "AverageHit": 7.63,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 9,
+     "CritEffect": 1.09,
+     "CritMultiplier": 2,
+     "EnergyShield": 0,
+     "Evasion": 7,
+     "FireResistTotal": -50,
+     "GlobalItemAttributeRequirements": 1,
+     "GlobalWeaponAttributeRequirements": 1,
+     "HitChance": 100,
+     "Life": 683,
+     "LightningResistTotal": -50,
+     "Mana": 294,
+     "ManaCost": 5,
+     "ManaPerSecondCost": 7.1428571428571,
+     "ManaRegenRecovery": 5.9,
+     "PreEffectiveCritChance": 9,
+     "Speed": 1.4285714285714,
+     "Spirit": 100,
+     "TotalDPS": 10.9,
+     "TotalEHP": 718.21902235695,
+     "TotalNumberOfHits": 3.7021599090565
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/spark_lightning_nodes/node_recovery",
+    "out": {
+     "Accuracy": 336,
+     "AccuracyHitChance": 100,
+     "Armour": 0,
+     "AverageDamage": 7.63,
+     "AverageHit": 7.63,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 9,
+     "CritEffect": 1.09,
+     "CritMultiplier": 2,
+     "EnergyShield": 0,
+     "Evasion": 7,
+     "FireResistTotal": -50,
+     "GlobalItemAttributeRequirements": 1,
+     "GlobalWeaponAttributeRequirements": 1,
+     "HitChance": 100,
+     "Life": 683,
+     "LightningResistTotal": -50,
+     "Mana": 273,
+     "ManaCost": 5,
+     "ManaPerSecondCost": 7.1428571428571,
+     "ManaRegenRecovery": 12.6,
+     "PreEffectiveCritChance": 9,
+     "Speed": 1.4285714285714,
+     "Spirit": 100,
+     "TotalDPS": 10.9,
+     "TotalEHP": 502.09170140205,
+     "TotalNumberOfHits": 2.5881015536188
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/spark_lightning_nodes/node_recovery+keystone_mana_shield",
+    "out": {
+     "Accuracy": 336,
+     "AccuracyHitChance": 100,
+     "Armour": 0,
+     "AverageDamage": 7.63,
+     "AverageHit": 7.63,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 9,
+     "CritEffect": 1.09,
+     "CritMultiplier": 2,
+     "EnergyShield": 0,
+     "Evasion": 7,
+     "FireResistTotal": -50,
+     "GlobalItemAttributeRequirements": 1,
+     "GlobalWeaponAttributeRequirements": 1,
+     "HitChance": 100,
+     "Life": 683,
+     "LightningResistTotal": -50,
+     "Mana": 273,
+     "ManaCost": 5,
+     "ManaPerSecondCost": 7.1428571428571,
+     "ManaRegenRecovery": 6.3,
+     "PreEffectiveCritChance": 9,
+     "Speed": 1.4285714285714,
+     "Spirit": 100,
+     "TotalDPS": 10.9,
+     "TotalEHP": 702.78135657446,
+     "TotalNumberOfHits": 3.6225843122395
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/firebolt_crit_nodes/baseline",
+    "out": {
+     "Accuracy": 336,
+     "AccuracyHitChance": 100,
+     "Armour": 0,
+     "AverageDamage": 12.52812,
+     "AverageHit": 12.52812,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 12.08,
+     "CritEffect": 1.13892,
+     "CritMultiplier": 2.15,
+     "EnergyShield": 0,
+     "Evasion": 7,
+     "FireResistTotal": -50,
+     "GlobalItemAttributeRequirements": 1,
+     "GlobalWeaponAttributeRequirements": 1,
+     "HitChance": 100,
+     "Life": 683,
+     "LightningResistTotal": -50,
+     "Mana": 273,
+     "ManaCost": 0,
+     "ManaPerSecondCost": 0,
+     "ManaRegenRecovery": 10.9,
+     "PreEffectiveCritChance": 12.08,
+     "Speed": 1.1111111111111,
+     "Spirit": 100,
+     "TotalDPS": 13.920133333333,
+     "TotalEHP": 502.09170140205,
+     "TotalNumberOfHits": 2.5881015536188
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/firebolt_crit_nodes/keystone_mana_shield",
+    "out": {
+     "Accuracy": 336,
+     "AccuracyHitChance": 100,
+     "Armour": 0,
+     "AverageDamage": 12.52812,
+     "AverageHit": 12.52812,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 12.08,
+     "CritEffect": 1.13892,
+     "CritMultiplier": 2.15,
+     "EnergyShield": 0,
+     "Evasion": 7,
+     "FireResistTotal": -50,
+     "GlobalItemAttributeRequirements": 1,
+     "GlobalWeaponAttributeRequirements": 1,
+     "HitChance": 100,
+     "Life": 683,
+     "LightningResistTotal": -50,
+     "Mana": 273,
+     "ManaCost": 0,
+     "ManaPerSecondCost": 0,
+     "ManaRegenRecovery": 5.5,
+     "PreEffectiveCritChance": 12.08,
+     "Speed": 1.1111111111111,
+     "Spirit": 100,
+     "TotalDPS": 13.920133333333,
+     "TotalEHP": 702.78135657446,
+     "TotalNumberOfHits": 3.6225843122395
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/firebolt_crit_nodes/keystone_eldritch_battery",
+    "out": {
+     "Accuracy": 336,
+     "AccuracyHitChance": 100,
+     "Armour": 0,
+     "AverageDamage": 12.52812,
+     "AverageHit": 12.52812,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 12.08,
+     "CritEffect": 1.13892,
+     "CritMultiplier": 2.15,
+     "EnergyShield": 0,
+     "Evasion": 7,
+     "FireResistTotal": -50,
+     "GlobalItemAttributeRequirements": 1,
+     "GlobalWeaponAttributeRequirements": 1,
+     "HitChance": 100,
+     "Life": 683,
+     "LightningResistTotal": -50,
+     "Mana": 273,
+     "ManaCost": 0,
+     "ManaPerSecondCost": 0,
+     "ManaRegenRecovery": 10.9,
+     "PreEffectiveCritChance": 12.08,
+     "Speed": 1.1111111111111,
+     "Spirit": 100,
+     "TotalDPS": 13.920133333333,
+     "TotalEHP": 502.09170140205,
+     "TotalNumberOfHits": 2.5881015536188
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/firebolt_crit_nodes/keystone_mana_shield+keystone_eldritch_battery",
+    "out": {
+     "Accuracy": 336,
+     "AccuracyHitChance": 100,
+     "Armour": 0,
+     "AverageDamage": 12.52812,
+     "AverageHit": 12.52812,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 12.08,
+     "CritEffect": 1.13892,
+     "CritMultiplier": 2.15,
+     "EnergyShield": 0,
+     "Evasion": 7,
+     "FireResistTotal": -50,
+     "GlobalItemAttributeRequirements": 1,
+     "GlobalWeaponAttributeRequirements": 1,
+     "HitChance": 100,
+     "Life": 683,
+     "LightningResistTotal": -50,
+     "Mana": 273,
+     "ManaCost": 0,
+     "ManaPerSecondCost": 0,
+     "ManaRegenRecovery": 5.5,
+     "PreEffectiveCritChance": 12.08,
+     "Speed": 1.1111111111111,
+     "Spirit": 100,
+     "TotalDPS": 13.920133333333,
+     "TotalEHP": 702.78135657446,
+     "TotalNumberOfHits": 3.6225843122395
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/firebolt_crit_nodes/keystone_mana_shield+keystone_chaos_inoculation",
+    "out": {
+     "Accuracy": 336,
+     "AccuracyHitChance": 100,
+     "Armour": 0,
+     "AverageDamage": 12.52812,
+     "AverageHit": 12.52812,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 12.08,
+     "CritEffect": 1.13892,
+     "CritMultiplier": 2.15,
+     "EnergyShield": 0,
+     "Evasion": 7,
+     "FireResistTotal": -50,
+     "GlobalItemAttributeRequirements": 1,
+     "GlobalWeaponAttributeRequirements": 1,
+     "HitChance": 100,
+     "Life": 1,
+     "LightningResistTotal": -50,
+     "Mana": 273,
+     "ManaCost": 0,
+     "ManaPerSecondCost": 0,
+     "ManaRegenRecovery": 5.5,
+     "PreEffectiveCritChance": 12.08,
+     "Speed": 1.1111111111111,
+     "Spirit": 100,
+     "TotalDPS": 13.920133333333,
+     "TotalEHP": 216.40679070146,
+     "TotalNumberOfHits": 1.1154989211416
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "pob/firebolt_crit_nodes/keystone_mana_shield+keystone_blood_magic",
+    "out": {
+     "Accuracy": 336,
+     "AccuracyHitChance": 100,
+     "Armour": 0,
+     "AverageDamage": 12.52812,
+     "AverageHit": 12.52812,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 12.08,
+     "CritEffect": 1.13892,
+     "CritMultiplier": 2.15,
+     "EnergyShield": 0,
+     "Evasion": 7,
+     "FireResistTotal": -50,
+     "GlobalItemAttributeRequirements": 1,
+     "GlobalWeaponAttributeRequirements": 1,
+     "HitChance": 100,
+     "Life": 683,
+     "LightningResistTotal": -50,
+     "Mana": 0,
+     "ManaCost": 0,
+     "ManaPerSecondCost": 0,
+     "ManaRegenRecovery": 0,
+     "PreEffectiveCritChance": 12.08,
+     "Speed": 1.1111111111111,
+     "Spirit": 100,
+     "TotalDPS": 13.920133333333,
+     "TotalEHP": 502.09170140205,
+     "TotalNumberOfHits": 2.5881015536188
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "lexicon/def_es_evasion_armour/baseline",
+    "out": {
+     "Accuracy": 426,
+     "AccuracyHitChance": 100,
+     "Armour": 14,
+     "AverageDamage": 9.18,
+     "AverageHit": 9.18,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 8,
+     "CritEffect": 1.08,
+     "CritMultiplier": 2,
+     "EnergyShield": 13,
+     "Evasion": 12,
+     "FireResistTotal": -50,
+     "GlobalItemAttributeRequirements": 1,
+     "GlobalWeaponAttributeRequirements": 1,
+     "HitChance": 100,
+     "Life": 872,
+     "LightningResistTotal": -50,
+     "Mana": 336,
+     "ManaCost": 0,
+     "ManaPerSecondCost": 0,
+     "ManaRegenRecovery": 13.4,
+     "PreEffectiveCritChance": 8,
+     "Speed": 1.1111111111111,
+     "Spirit": 100,
+     "TotalDPS": 10.2,
+     "TotalEHP": 654.78073901412,
+     "TotalNumberOfHits": 2.065554381748
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "lexicon/def_es_evasion_armour/keystone_mana_shield",
+    "out": {
+     "Accuracy": 426,
+     "AccuracyHitChance": 100,
+     "Armour": 14,
+     "AverageDamage": 9.18,
+     "AverageHit": 9.18,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 8,
+     "CritEffect": 1.08,
+     "CritMultiplier": 2,
+     "EnergyShield": 13,
+     "Evasion": 12,
+     "FireResistTotal": -50,
+     "GlobalItemAttributeRequirements": 1,
+     "GlobalWeaponAttributeRequirements": 1,
+     "HitChance": 100,
+     "Life": 872,
+     "LightningResistTotal": -50,
+     "Mana": 336,
+     "ManaCost": 0,
+     "ManaPerSecondCost": 0,
+     "ManaRegenRecovery": 6.7,
+     "PreEffectiveCritChance": 8,
+     "Speed": 1.1111111111111,
+     "Spirit": 100,
+     "TotalDPS": 10.2,
+     "TotalEHP": 902.95482622082,
+     "TotalNumberOfHits": 2.8484379376051
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "lexicon/def_es_evasion_armour/keystone_eldritch_battery",
+    "out": {
+     "Accuracy": 426,
+     "AccuracyHitChance": 100,
+     "Armour": 14,
+     "AverageDamage": 9.18,
+     "AverageHit": 9.18,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 8,
+     "CritEffect": 1.08,
+     "CritMultiplier": 2,
+     "EnergyShield": 0,
+     "Evasion": 12,
+     "FireResistTotal": -50,
+     "GlobalItemAttributeRequirements": 1,
+     "GlobalWeaponAttributeRequirements": 1,
+     "HitChance": 100,
+     "Life": 872,
+     "LightningResistTotal": -50,
+     "Mana": 347,
+     "ManaCost": 0,
+     "ManaPerSecondCost": 0,
+     "ManaRegenRecovery": 13.9,
+     "PreEffectiveCritChance": 8,
+     "Speed": 1.1111111111111,
+     "Spirit": 100,
+     "TotalDPS": 10.2,
+     "TotalEHP": 649.97975220803,
+     "TotalNumberOfHits": 2.0504093129591
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "lexicon/def_es_evasion_armour/keystone_mana_shield+keystone_eldritch_battery",
+    "out": {
+     "Accuracy": 426,
+     "AccuracyHitChance": 100,
+     "Armour": 14,
+     "AverageDamage": 9.18,
+     "AverageHit": 9.18,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 8,
+     "CritEffect": 1.08,
+     "CritMultiplier": 2,
+     "EnergyShield": 0,
+     "Evasion": 12,
+     "FireResistTotal": -50,
+     "GlobalItemAttributeRequirements": 1,
+     "GlobalWeaponAttributeRequirements": 1,
+     "HitChance": 100,
+     "Life": 872,
+     "LightningResistTotal": -50,
+     "Mana": 347,
+     "ManaCost": 0,
+     "ManaPerSecondCost": 0,
+     "ManaRegenRecovery": 6.9,
+     "PreEffectiveCritChance": 8,
+     "Speed": 1.1111111111111,
+     "Spirit": 100,
+     "TotalDPS": 10.2,
+     "TotalEHP": 906.27858631734,
+     "TotalNumberOfHits": 2.8589229852282
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "lexicon/def_es_evasion_armour/keystone_mana_shield+keystone_chaos_inoculation",
+    "out": {
+     "Accuracy": 426,
+     "AccuracyHitChance": 100,
+     "Armour": 14,
+     "AverageDamage": 9.18,
+     "AverageHit": 9.18,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 8,
+     "CritEffect": 1.08,
+     "CritMultiplier": 2,
+     "EnergyShield": 13,
+     "Evasion": 12,
+     "FireResistTotal": -50,
+     "GlobalItemAttributeRequirements": 1,
+     "GlobalWeaponAttributeRequirements": 1,
+     "HitChance": 100,
+     "Life": 1,
+     "LightningResistTotal": -50,
+     "Mana": 336,
+     "ManaCost": 0,
+     "ManaPerSecondCost": 0,
+     "ManaRegenRecovery": 6.7,
+     "PreEffectiveCritChance": 8,
+     "Speed": 1.1111111111111,
+     "Spirit": 100,
+     "TotalDPS": 10.2,
+     "TotalEHP": 283.89413720057,
+     "TotalNumberOfHits": 0.8955651015791
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "lexicon/def_es_evasion_armour/keystone_mana_shield+keystone_blood_magic",
+    "out": {
+     "Accuracy": 426,
+     "AccuracyHitChance": 100,
+     "Armour": 14,
+     "AverageDamage": 9.18,
+     "AverageHit": 9.18,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 8,
+     "CritEffect": 1.08,
+     "CritMultiplier": 2,
+     "EnergyShield": 13,
+     "Evasion": 12,
+     "FireResistTotal": -50,
+     "GlobalItemAttributeRequirements": 1,
+     "GlobalWeaponAttributeRequirements": 1,
+     "HitChance": 100,
+     "Life": 872,
+     "LightningResistTotal": -50,
+     "Mana": 0,
+     "ManaCost": 0,
+     "ManaPerSecondCost": 0,
+     "ManaRegenRecovery": 0,
+     "PreEffectiveCritChance": 8,
+     "Speed": 1.1111111111111,
+     "Spirit": 100,
+     "TotalDPS": 10.2,
+     "TotalEHP": 654.78073901412,
+     "TotalNumberOfHits": 2.065554381748
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "lexicon/def_es_evasion_armour+body/baseline",
+    "out": {
+     "Accuracy": 426,
+     "AccuracyHitChance": 100,
+     "Armour": 162,
+     "AverageDamage": 9.18,
+     "AverageHit": 9.18,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 8,
+     "CritEffect": 1.08,
+     "CritMultiplier": 2,
+     "EnergyShield": 105,
+     "Evasion": 108,
+     "FireResistTotal": -50,
+     "GlobalItemAttributeRequirements": 1,
+     "GlobalWeaponAttributeRequirements": 1,
+     "HitChance": 100,
+     "Life": 872,
+     "LightningResistTotal": -50,
+     "Mana": 336,
+     "ManaCost": 0,
+     "ManaPerSecondCost": 0,
+     "ManaRegenRecovery": 13.4,
+     "PreEffectiveCritChance": 8,
+     "Speed": 1.1111111111111,
+     "Spirit": 100,
+     "TotalDPS": 10.2,
+     "TotalEHP": 808.49218675042,
+     "TotalNumberOfHits": 2.5504485386449
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "lexicon/def_es_evasion_armour+body/keystone_mana_shield",
+    "out": {
+     "Accuracy": 426,
+     "AccuracyHitChance": 100,
+     "Armour": 162,
+     "AverageDamage": 9.18,
+     "AverageHit": 9.18,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 8,
+     "CritEffect": 1.08,
+     "CritMultiplier": 2,
+     "EnergyShield": 105,
+     "Evasion": 108,
+     "FireResistTotal": -50,
+     "GlobalItemAttributeRequirements": 1,
+     "GlobalWeaponAttributeRequirements": 1,
+     "HitChance": 100,
+     "Life": 872,
+     "LightningResistTotal": -50,
+     "Mana": 336,
+     "ManaCost": 0,
+     "ManaPerSecondCost": 0,
+     "ManaRegenRecovery": 6.7,
+     "PreEffectiveCritChance": 8,
+     "Speed": 1.1111111111111,
+     "Spirit": 100,
+     "TotalDPS": 10.2,
+     "TotalEHP": 1072.5990511862,
+     "TotalNumberOfHits": 3.3835932214077
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "lexicon/def_es_evasion_armour+body/keystone_eldritch_battery",
+    "out": {
+     "Accuracy": 426,
+     "AccuracyHitChance": 100,
+     "Armour": 162,
+     "AverageDamage": 9.18,
+     "AverageHit": 9.18,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 8,
+     "CritEffect": 1.08,
+     "CritMultiplier": 2,
+     "EnergyShield": 0,
+     "Evasion": 108,
+     "FireResistTotal": -50,
+     "GlobalItemAttributeRequirements": 1,
+     "GlobalWeaponAttributeRequirements": 1,
+     "HitChance": 100,
+     "Life": 872,
+     "LightningResistTotal": -50,
+     "Mana": 424,
+     "ManaCost": 0,
+     "ManaPerSecondCost": 0,
+     "ManaRegenRecovery": 17,
+     "PreEffectiveCritChance": 8,
+     "Speed": 1.1111111111111,
+     "Spirit": 100,
+     "TotalDPS": 10.2,
+     "TotalEHP": 749.08881490276,
+     "TotalNumberOfHits": 2.3630561984314
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "lexicon/def_es_evasion_armour+body/keystone_mana_shield+keystone_eldritch_battery",
+    "out": {
+     "Accuracy": 426,
+     "AccuracyHitChance": 100,
+     "Armour": 162,
+     "AverageDamage": 9.18,
+     "AverageHit": 9.18,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 8,
+     "CritEffect": 1.08,
+     "CritMultiplier": 2,
+     "EnergyShield": 0,
+     "Evasion": 108,
+     "FireResistTotal": -50,
+     "GlobalItemAttributeRequirements": 1,
+     "GlobalWeaponAttributeRequirements": 1,
+     "HitChance": 100,
+     "Life": 872,
+     "LightningResistTotal": -50,
+     "Mana": 424,
+     "ManaCost": 0,
+     "ManaPerSecondCost": 0,
+     "ManaRegenRecovery": 8.5,
+     "PreEffectiveCritChance": 8,
+     "Speed": 1.1111111111111,
+     "Spirit": 100,
+     "TotalDPS": 10.2,
+     "TotalEHP": 1082.366524786,
+     "TotalNumberOfHits": 3.4144054409655
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "lexicon/def_es_evasion_armour+body/keystone_mana_shield+keystone_chaos_inoculation",
+    "out": {
+     "Accuracy": 426,
+     "AccuracyHitChance": 100,
+     "Armour": 162,
+     "AverageDamage": 9.18,
+     "AverageHit": 9.18,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 8,
+     "CritEffect": 1.08,
+     "CritMultiplier": 2,
+     "EnergyShield": 105,
+     "Evasion": 108,
+     "FireResistTotal": -50,
+     "GlobalItemAttributeRequirements": 1,
+     "GlobalWeaponAttributeRequirements": 1,
+     "HitChance": 100,
+     "Life": 1,
+     "LightningResistTotal": -50,
+     "Mana": 336,
+     "ManaCost": 0,
+     "ManaPerSecondCost": 0,
+     "ManaRegenRecovery": 6.7,
+     "PreEffectiveCritChance": 8,
+     "Speed": 1.1111111111111,
+     "Spirit": 100,
+     "TotalDPS": 10.2,
+     "TotalEHP": 442.75454671209,
+     "TotalNumberOfHits": 1.3967020401012
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "lexicon/def_es_evasion_armour+body/keystone_mana_shield+keystone_blood_magic",
+    "out": {
+     "Accuracy": 426,
+     "AccuracyHitChance": 100,
+     "Armour": 162,
+     "AverageDamage": 9.18,
+     "AverageHit": 9.18,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 8,
+     "CritEffect": 1.08,
+     "CritMultiplier": 2,
+     "EnergyShield": 105,
+     "Evasion": 108,
+     "FireResistTotal": -50,
+     "GlobalItemAttributeRequirements": 1,
+     "GlobalWeaponAttributeRequirements": 1,
+     "HitChance": 100,
+     "Life": 872,
+     "LightningResistTotal": -50,
+     "Mana": 0,
+     "ManaCost": 0,
+     "ManaPerSecondCost": 0,
+     "ManaRegenRecovery": 0,
+     "PreEffectiveCritChance": 8,
+     "Speed": 1.1111111111111,
+     "Spirit": 100,
+     "TotalDPS": 10.2,
+     "TotalEHP": 808.49218675042,
+     "TotalNumberOfHits": 2.5504485386449
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "lexicon/mixed_02/baseline",
+    "out": {
+     "AccuracyHitChance": 94,
+     "Armour": 0,
+     "AverageDamage": 3.9021377407758,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 4.7,
+     "CritMultiplier": 2,
+     "EnergyShield": 9,
+     "Evasion": 7,
+     "FireResistTotal": -50,
+     "GlobalItemAttributeRequirements": 1,
+     "GlobalWeaponAttributeRequirements": 1,
+     "HitChance": 94,
+     "Life": 569,
+     "LightningResistTotal": -50,
+     "Mana": 218,
+     "ManaCost": 0,
+     "ManaPerSecondCost": 0,
+     "ManaRegenRecovery": 8.7,
+     "PreEffectiveCritChance": 5,
+     "Speed": 1.2,
+     "Spirit": 100,
+     "TotalDPS": 4.682565288931,
+     "TotalEHP": 421.52631167409,
+     "TotalNumberOfHits": 2.9895483097454
+    },
+    "out_mainhand": {
+     "Accuracy": 330,
+     "AccuracyHitChance": 94,
+     "AverageDamage": 3.9021377407758,
+     "AverageHit": 4.1512103625275,
+     "CritChance": 4.7,
+     "CritEffect": 1.047,
+     "CritMultiplier": 2,
+     "HitChance": 94,
+     "PreEffectiveCritChance": 5,
+     "Speed": 1.2,
+     "TotalDPS": 4.682565288931
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "lexicon/mixed_02/keystone_mana_shield",
+    "out": {
+     "AccuracyHitChance": 94,
+     "Armour": 0,
+     "AverageDamage": 3.9021377407758,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 4.7,
+     "CritMultiplier": 2,
+     "EnergyShield": 9,
+     "Evasion": 7,
+     "FireResistTotal": -50,
+     "GlobalItemAttributeRequirements": 1,
+     "GlobalWeaponAttributeRequirements": 1,
+     "HitChance": 94,
+     "Life": 569,
+     "LightningResistTotal": -50,
+     "Mana": 218,
+     "ManaCost": 0,
+     "ManaPerSecondCost": 0,
+     "ManaRegenRecovery": 4.4,
+     "PreEffectiveCritChance": 5,
+     "Speed": 1.2,
+     "Spirit": 100,
+     "TotalDPS": 4.682565288931,
+     "TotalEHP": 581.75776057549,
+     "TotalNumberOfHits": 4.1259415643652
+    },
+    "out_mainhand": {
+     "Accuracy": 330,
+     "AccuracyHitChance": 94,
+     "AverageDamage": 3.9021377407758,
+     "AverageHit": 4.1512103625275,
+     "CritChance": 4.7,
+     "CritEffect": 1.047,
+     "CritMultiplier": 2,
+     "HitChance": 94,
+     "PreEffectiveCritChance": 5,
+     "Speed": 1.2,
+     "TotalDPS": 4.682565288931
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "lexicon/mixed_02/keystone_eldritch_battery",
+    "out": {
+     "AccuracyHitChance": 94,
+     "Armour": 0,
+     "AverageDamage": 3.9021377407758,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 4.7,
+     "CritMultiplier": 2,
+     "EnergyShield": 0,
+     "Evasion": 7,
+     "FireResistTotal": -50,
+     "GlobalItemAttributeRequirements": 1,
+     "GlobalWeaponAttributeRequirements": 1,
+     "HitChance": 94,
+     "Life": 569,
+     "LightningResistTotal": -50,
+     "Mana": 228,
+     "ManaCost": 0,
+     "ManaPerSecondCost": 0,
+     "ManaRegenRecovery": 9.1,
+     "PreEffectiveCritChance": 5,
+     "Speed": 1.2,
+     "Spirit": 100,
+     "TotalDPS": 4.682565288931,
+     "TotalEHP": 418.21878176558,
+     "TotalNumberOfHits": 2.9660906508197
+    },
+    "out_mainhand": {
+     "Accuracy": 330,
+     "AccuracyHitChance": 94,
+     "AverageDamage": 3.9021377407758,
+     "AverageHit": 4.1512103625275,
+     "CritChance": 4.7,
+     "CritEffect": 1.047,
+     "CritMultiplier": 2,
+     "HitChance": 94,
+     "PreEffectiveCritChance": 5,
+     "Speed": 1.2,
+     "TotalDPS": 4.682565288931
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "lexicon/mixed_02/keystone_mana_shield+keystone_eldritch_battery",
+    "out": {
+     "AccuracyHitChance": 94,
+     "Armour": 0,
+     "AverageDamage": 3.9021377407758,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 4.7,
+     "CritMultiplier": 2,
+     "EnergyShield": 0,
+     "Evasion": 7,
+     "FireResistTotal": -50,
+     "GlobalItemAttributeRequirements": 1,
+     "GlobalWeaponAttributeRequirements": 1,
+     "HitChance": 94,
+     "Life": 569,
+     "LightningResistTotal": -50,
+     "Mana": 228,
+     "ManaCost": 0,
+     "ManaPerSecondCost": 0,
+     "ManaRegenRecovery": 4.6,
+     "PreEffectiveCritChance": 5,
+     "Speed": 1.2,
+     "Spirit": 100,
+     "TotalDPS": 4.682565288931,
+     "TotalEHP": 585.80029713035,
+     "TotalNumberOfHits": 4.1546120363854
+    },
+    "out_mainhand": {
+     "Accuracy": 330,
+     "AccuracyHitChance": 94,
+     "AverageDamage": 3.9021377407758,
+     "AverageHit": 4.1512103625275,
+     "CritChance": 4.7,
+     "CritEffect": 1.047,
+     "CritMultiplier": 2,
+     "HitChance": 94,
+     "PreEffectiveCritChance": 5,
+     "Speed": 1.2,
+     "TotalDPS": 4.682565288931
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "lexicon/mixed_02/keystone_mana_shield+keystone_chaos_inoculation",
+    "out": {
+     "AccuracyHitChance": 94,
+     "Armour": 0,
+     "AverageDamage": 3.9021377407758,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 4.7,
+     "CritMultiplier": 2,
+     "EnergyShield": 9,
+     "Evasion": 7,
+     "FireResistTotal": -50,
+     "GlobalItemAttributeRequirements": 1,
+     "GlobalWeaponAttributeRequirements": 1,
+     "HitChance": 94,
+     "Life": 1,
+     "LightningResistTotal": -50,
+     "Mana": 218,
+     "ManaCost": 0,
+     "ManaPerSecondCost": 0,
+     "ManaRegenRecovery": 4.4,
+     "PreEffectiveCritChance": 5,
+     "Speed": 1.2,
+     "Spirit": 100,
+     "TotalDPS": 4.682565288931,
+     "TotalEHP": 179.95969547694,
+     "TotalNumberOfHits": 1.2763098969996
+    },
+    "out_mainhand": {
+     "Accuracy": 330,
+     "AccuracyHitChance": 94,
+     "AverageDamage": 3.9021377407758,
+     "AverageHit": 4.1512103625275,
+     "CritChance": 4.7,
+     "CritEffect": 1.047,
+     "CritMultiplier": 2,
+     "HitChance": 94,
+     "PreEffectiveCritChance": 5,
+     "Speed": 1.2,
+     "TotalDPS": 4.682565288931
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   },
+   {
+    "jewels": [],
+    "name": "lexicon/mixed_02/keystone_mana_shield+keystone_blood_magic",
+    "out": {
+     "AccuracyHitChance": 94,
+     "Armour": 0,
+     "AverageDamage": 3.9021377407758,
+     "ChaosResistTotal": 0,
+     "ColdResistTotal": -50,
+     "CritChance": 4.7,
+     "CritMultiplier": 2,
+     "EnergyShield": 9,
+     "Evasion": 7,
+     "FireResistTotal": -50,
+     "GlobalItemAttributeRequirements": 1,
+     "GlobalWeaponAttributeRequirements": 1,
+     "HitChance": 94,
+     "Life": 569,
+     "LightningResistTotal": -50,
+     "Mana": 0,
+     "ManaCost": 0,
+     "ManaPerSecondCost": 0,
+     "ManaRegenRecovery": 0,
+     "PreEffectiveCritChance": 5,
+     "Speed": 1.2,
+     "Spirit": 100,
+     "TotalDPS": 4.682565288931,
+     "TotalEHP": 421.52631167409,
+     "TotalNumberOfHits": 2.9895483097454
+    },
+    "out_mainhand": {
+     "Accuracy": 330,
+     "AccuracyHitChance": 94,
+     "AverageDamage": 3.9021377407758,
+     "AverageHit": 4.1512103625275,
+     "CritChance": 4.7,
+     "CritEffect": 1.047,
+     "CritMultiplier": 2,
+     "HitChance": 94,
+     "PreEffectiveCritChance": 5,
+     "Speed": 1.2,
+     "TotalDPS": 4.682565288931
+    },
+    "resist_max": {
+     "Chaos": 75,
+     "Cold": 75,
+     "Fire": 75,
+     "Lightning": 75
+    },
+    "socketed": []
+   }
+  ],
+  "sockets": [
+   344,
+   2491,
+   3367,
+   6230,
+   7960,
+   11184,
+   11753,
+   13511,
+   15438,
+   15484,
+   16878,
+   17820,
+   19598,
+   20785,
+   21984,
+   22613,
+   23788,
+   23960,
+   24912,
+   25809,
+   25970,
+   26178,
+   26196,
+   26725,
+   27860,
+   28475,
+   28544,
+   29123,
+   31683,
+   32671,
+   32763,
+   33631,
+   33989,
+   34483,
+   36044,
+   36130,
+   36578,
+   36634,
+   38296,
+   38615,
+   39047,
+   39087,
+   40415,
+   41263,
+   42747,
+   42961,
+   45196,
+   46882,
+   47055,
+   48768,
+   50864,
+   51396,
+   53779,
+   54127,
+   54258,
+   55190,
+   57242,
+   58953,
+   59740,
+   60028,
+   60234,
+   60735,
+   61419,
+   61834,
+   62152,
+   63132
+  ]
+ },
+ "variants": [
+  {
+   "config": "baseline",
+   "key": [
+    "pob",
+    "mace_strike_phys_pct"
+   ],
+   "keystones": []
+  },
+  {
+   "config": "keystone_mana_shield",
+   "key": [
+    "pob",
+    "mace_strike_phys_pct"
+   ],
+   "keystones": [
+    "keystone_mana_shield"
+   ]
+  },
+  {
+   "config": "keystone_eldritch_battery",
+   "key": [
+    "pob",
+    "mace_strike_phys_pct"
+   ],
+   "keystones": [
+    "keystone_eldritch_battery"
+   ]
+  },
+  {
+   "config": "keystone_mana_shield+keystone_eldritch_battery",
+   "key": [
+    "pob",
+    "mace_strike_phys_pct"
+   ],
+   "keystones": [
+    "keystone_mana_shield",
+    "keystone_eldritch_battery"
+   ]
+  },
+  {
+   "config": "keystone_mana_shield+keystone_chaos_inoculation",
+   "key": [
+    "pob",
+    "mace_strike_phys_pct"
+   ],
+   "keystones": [
+    "keystone_mana_shield",
+    "keystone_chaos_inoculation"
+   ]
+  },
+  {
+   "config": "keystone_mana_shield+keystone_blood_magic",
+   "key": [
+    "pob",
+    "mace_strike_phys_pct"
+   ],
+   "keystones": [
+    "keystone_mana_shield",
+    "keystone_blood_magic"
+   ]
+  },
+  {
+   "config": "node_regen",
+   "key": [
+    "pob",
+    "mace_strike_phys_pct"
+   ],
+   "keystones": [
+    "node_regen"
+   ]
+  },
+  {
+   "config": "node_regen+keystone_mana_shield",
+   "key": [
+    "pob",
+    "mace_strike_phys_pct"
+   ],
+   "keystones": [
+    "node_regen",
+    "keystone_mana_shield"
+   ]
+  },
+  {
+   "config": "node_regen_efficiency",
+   "key": [
+    "pob",
+    "mace_strike_phys_pct"
+   ],
+   "keystones": [
+    "node_regen_efficiency"
+   ]
+  },
+  {
+   "config": "node_regen_efficiency+keystone_mana_shield",
+   "key": [
+    "pob",
+    "mace_strike_phys_pct"
+   ],
+   "keystones": [
+    "node_regen_efficiency",
+    "keystone_mana_shield"
+   ]
+  },
+  {
+   "config": "node_raw_mana",
+   "key": [
+    "pob",
+    "mace_strike_phys_pct"
+   ],
+   "keystones": [
+    "node_raw_mana"
+   ]
+  },
+  {
+   "config": "node_raw_mana+keystone_mana_shield",
+   "key": [
+    "pob",
+    "mace_strike_phys_pct"
+   ],
+   "keystones": [
+    "node_raw_mana",
+    "keystone_mana_shield"
+   ]
+  },
+  {
+   "config": "node_recovery",
+   "key": [
+    "pob",
+    "mace_strike_phys_pct"
+   ],
+   "keystones": [
+    "node_recovery"
+   ]
+  },
+  {
+   "config": "node_recovery+keystone_mana_shield",
+   "key": [
+    "pob",
+    "mace_strike_phys_pct"
+   ],
+   "keystones": [
+    "node_recovery",
+    "keystone_mana_shield"
+   ]
+  },
+  {
+   "config": "baseline",
+   "key": [
+    "pob",
+    "mace_strike_phys_pct+body"
+   ],
+   "keystones": []
+  },
+  {
+   "config": "keystone_mana_shield",
+   "key": [
+    "pob",
+    "mace_strike_phys_pct+body"
+   ],
+   "keystones": [
+    "keystone_mana_shield"
+   ]
+  },
+  {
+   "config": "keystone_eldritch_battery",
+   "key": [
+    "pob",
+    "mace_strike_phys_pct+body"
+   ],
+   "keystones": [
+    "keystone_eldritch_battery"
+   ]
+  },
+  {
+   "config": "keystone_mana_shield+keystone_eldritch_battery",
+   "key": [
+    "pob",
+    "mace_strike_phys_pct+body"
+   ],
+   "keystones": [
+    "keystone_mana_shield",
+    "keystone_eldritch_battery"
+   ]
+  },
+  {
+   "config": "keystone_mana_shield+keystone_chaos_inoculation",
+   "key": [
+    "pob",
+    "mace_strike_phys_pct+body"
+   ],
+   "keystones": [
+    "keystone_mana_shield",
+    "keystone_chaos_inoculation"
+   ]
+  },
+  {
+   "config": "keystone_mana_shield+keystone_blood_magic",
+   "key": [
+    "pob",
+    "mace_strike_phys_pct+body"
+   ],
+   "keystones": [
+    "keystone_mana_shield",
+    "keystone_blood_magic"
+   ]
+  },
+  {
+   "config": "baseline",
+   "key": [
+    "pob",
+    "bow_shot_aspd_crit"
+   ],
+   "keystones": []
+  },
+  {
+   "config": "keystone_mana_shield",
+   "key": [
+    "pob",
+    "bow_shot_aspd_crit"
+   ],
+   "keystones": [
+    "keystone_mana_shield"
+   ]
+  },
+  {
+   "config": "keystone_eldritch_battery",
+   "key": [
+    "pob",
+    "bow_shot_aspd_crit"
+   ],
+   "keystones": [
+    "keystone_eldritch_battery"
+   ]
+  },
+  {
+   "config": "keystone_mana_shield+keystone_eldritch_battery",
+   "key": [
+    "pob",
+    "bow_shot_aspd_crit"
+   ],
+   "keystones": [
+    "keystone_mana_shield",
+    "keystone_eldritch_battery"
+   ]
+  },
+  {
+   "config": "keystone_mana_shield+keystone_chaos_inoculation",
+   "key": [
+    "pob",
+    "bow_shot_aspd_crit"
+   ],
+   "keystones": [
+    "keystone_mana_shield",
+    "keystone_chaos_inoculation"
+   ]
+  },
+  {
+   "config": "keystone_mana_shield+keystone_blood_magic",
+   "key": [
+    "pob",
+    "bow_shot_aspd_crit"
+   ],
+   "keystones": [
+    "keystone_mana_shield",
+    "keystone_blood_magic"
+   ]
+  },
+  {
+   "config": "baseline",
+   "key": [
+    "pob",
+    "fireball_fire_nodes"
+   ],
+   "keystones": []
+  },
+  {
+   "config": "keystone_mana_shield",
+   "key": [
+    "pob",
+    "fireball_fire_nodes"
+   ],
+   "keystones": [
+    "keystone_mana_shield"
+   ]
+  },
+  {
+   "config": "keystone_eldritch_battery",
+   "key": [
+    "pob",
+    "fireball_fire_nodes"
+   ],
+   "keystones": [
+    "keystone_eldritch_battery"
+   ]
+  },
+  {
+   "config": "keystone_mana_shield+keystone_eldritch_battery",
+   "key": [
+    "pob",
+    "fireball_fire_nodes"
+   ],
+   "keystones": [
+    "keystone_mana_shield",
+    "keystone_eldritch_battery"
+   ]
+  },
+  {
+   "config": "keystone_mana_shield+keystone_chaos_inoculation",
+   "key": [
+    "pob",
+    "fireball_fire_nodes"
+   ],
+   "keystones": [
+    "keystone_mana_shield",
+    "keystone_chaos_inoculation"
+   ]
+  },
+  {
+   "config": "keystone_mana_shield+keystone_blood_magic",
+   "key": [
+    "pob",
+    "fireball_fire_nodes"
+   ],
+   "keystones": [
+    "keystone_mana_shield",
+    "keystone_blood_magic"
+   ]
+  },
+  {
+   "config": "node_regen",
+   "key": [
+    "pob",
+    "fireball_fire_nodes"
+   ],
+   "keystones": [
+    "node_regen"
+   ]
+  },
+  {
+   "config": "node_regen+keystone_mana_shield",
+   "key": [
+    "pob",
+    "fireball_fire_nodes"
+   ],
+   "keystones": [
+    "node_regen",
+    "keystone_mana_shield"
+   ]
+  },
+  {
+   "config": "node_regen_efficiency",
+   "key": [
+    "pob",
+    "fireball_fire_nodes"
+   ],
+   "keystones": [
+    "node_regen_efficiency"
+   ]
+  },
+  {
+   "config": "node_regen_efficiency+keystone_mana_shield",
+   "key": [
+    "pob",
+    "fireball_fire_nodes"
+   ],
+   "keystones": [
+    "node_regen_efficiency",
+    "keystone_mana_shield"
+   ]
+  },
+  {
+   "config": "node_raw_mana",
+   "key": [
+    "pob",
+    "fireball_fire_nodes"
+   ],
+   "keystones": [
+    "node_raw_mana"
+   ]
+  },
+  {
+   "config": "node_raw_mana+keystone_mana_shield",
+   "key": [
+    "pob",
+    "fireball_fire_nodes"
+   ],
+   "keystones": [
+    "node_raw_mana",
+    "keystone_mana_shield"
+   ]
+  },
+  {
+   "config": "node_recovery",
+   "key": [
+    "pob",
+    "fireball_fire_nodes"
+   ],
+   "keystones": [
+    "node_recovery"
+   ]
+  },
+  {
+   "config": "node_recovery+keystone_mana_shield",
+   "key": [
+    "pob",
+    "fireball_fire_nodes"
+   ],
+   "keystones": [
+    "node_recovery",
+    "keystone_mana_shield"
+   ]
+  },
+  {
+   "config": "baseline",
+   "key": [
+    "pob",
+    "fireball_fire_nodes+body"
+   ],
+   "keystones": []
+  },
+  {
+   "config": "keystone_mana_shield",
+   "key": [
+    "pob",
+    "fireball_fire_nodes+body"
+   ],
+   "keystones": [
+    "keystone_mana_shield"
+   ]
+  },
+  {
+   "config": "keystone_eldritch_battery",
+   "key": [
+    "pob",
+    "fireball_fire_nodes+body"
+   ],
+   "keystones": [
+    "keystone_eldritch_battery"
+   ]
+  },
+  {
+   "config": "keystone_mana_shield+keystone_eldritch_battery",
+   "key": [
+    "pob",
+    "fireball_fire_nodes+body"
+   ],
+   "keystones": [
+    "keystone_mana_shield",
+    "keystone_eldritch_battery"
+   ]
+  },
+  {
+   "config": "keystone_mana_shield+keystone_chaos_inoculation",
+   "key": [
+    "pob",
+    "fireball_fire_nodes+body"
+   ],
+   "keystones": [
+    "keystone_mana_shield",
+    "keystone_chaos_inoculation"
+   ]
+  },
+  {
+   "config": "keystone_mana_shield+keystone_blood_magic",
+   "key": [
+    "pob",
+    "fireball_fire_nodes+body"
+   ],
+   "keystones": [
+    "keystone_mana_shield",
+    "keystone_blood_magic"
+   ]
+  },
+  {
+   "config": "baseline",
+   "key": [
+    "pob",
+    "spark_lightning_nodes"
+   ],
+   "keystones": []
+  },
+  {
+   "config": "keystone_mana_shield",
+   "key": [
+    "pob",
+    "spark_lightning_nodes"
+   ],
+   "keystones": [
+    "keystone_mana_shield"
+   ]
+  },
+  {
+   "config": "keystone_eldritch_battery",
+   "key": [
+    "pob",
+    "spark_lightning_nodes"
+   ],
+   "keystones": [
+    "keystone_eldritch_battery"
+   ]
+  },
+  {
+   "config": "keystone_mana_shield+keystone_eldritch_battery",
+   "key": [
+    "pob",
+    "spark_lightning_nodes"
+   ],
+   "keystones": [
+    "keystone_mana_shield",
+    "keystone_eldritch_battery"
+   ]
+  },
+  {
+   "config": "keystone_mana_shield+keystone_chaos_inoculation",
+   "key": [
+    "pob",
+    "spark_lightning_nodes"
+   ],
+   "keystones": [
+    "keystone_mana_shield",
+    "keystone_chaos_inoculation"
+   ]
+  },
+  {
+   "config": "keystone_mana_shield+keystone_blood_magic",
+   "key": [
+    "pob",
+    "spark_lightning_nodes"
+   ],
+   "keystones": [
+    "keystone_mana_shield",
+    "keystone_blood_magic"
+   ]
+  },
+  {
+   "config": "node_regen",
+   "key": [
+    "pob",
+    "spark_lightning_nodes"
+   ],
+   "keystones": [
+    "node_regen"
+   ]
+  },
+  {
+   "config": "node_regen+keystone_mana_shield",
+   "key": [
+    "pob",
+    "spark_lightning_nodes"
+   ],
+   "keystones": [
+    "node_regen",
+    "keystone_mana_shield"
+   ]
+  },
+  {
+   "config": "node_regen_efficiency",
+   "key": [
+    "pob",
+    "spark_lightning_nodes"
+   ],
+   "keystones": [
+    "node_regen_efficiency"
+   ]
+  },
+  {
+   "config": "node_regen_efficiency+keystone_mana_shield",
+   "key": [
+    "pob",
+    "spark_lightning_nodes"
+   ],
+   "keystones": [
+    "node_regen_efficiency",
+    "keystone_mana_shield"
+   ]
+  },
+  {
+   "config": "node_raw_mana",
+   "key": [
+    "pob",
+    "spark_lightning_nodes"
+   ],
+   "keystones": [
+    "node_raw_mana"
+   ]
+  },
+  {
+   "config": "node_raw_mana+keystone_mana_shield",
+   "key": [
+    "pob",
+    "spark_lightning_nodes"
+   ],
+   "keystones": [
+    "node_raw_mana",
+    "keystone_mana_shield"
+   ]
+  },
+  {
+   "config": "node_recovery",
+   "key": [
+    "pob",
+    "spark_lightning_nodes"
+   ],
+   "keystones": [
+    "node_recovery"
+   ]
+  },
+  {
+   "config": "node_recovery+keystone_mana_shield",
+   "key": [
+    "pob",
+    "spark_lightning_nodes"
+   ],
+   "keystones": [
+    "node_recovery",
+    "keystone_mana_shield"
+   ]
+  },
+  {
+   "config": "baseline",
+   "key": [
+    "pob",
+    "firebolt_crit_nodes"
+   ],
+   "keystones": []
+  },
+  {
+   "config": "keystone_mana_shield",
+   "key": [
+    "pob",
+    "firebolt_crit_nodes"
+   ],
+   "keystones": [
+    "keystone_mana_shield"
+   ]
+  },
+  {
+   "config": "keystone_eldritch_battery",
+   "key": [
+    "pob",
+    "firebolt_crit_nodes"
+   ],
+   "keystones": [
+    "keystone_eldritch_battery"
+   ]
+  },
+  {
+   "config": "keystone_mana_shield+keystone_eldritch_battery",
+   "key": [
+    "pob",
+    "firebolt_crit_nodes"
+   ],
+   "keystones": [
+    "keystone_mana_shield",
+    "keystone_eldritch_battery"
+   ]
+  },
+  {
+   "config": "keystone_mana_shield+keystone_chaos_inoculation",
+   "key": [
+    "pob",
+    "firebolt_crit_nodes"
+   ],
+   "keystones": [
+    "keystone_mana_shield",
+    "keystone_chaos_inoculation"
+   ]
+  },
+  {
+   "config": "keystone_mana_shield+keystone_blood_magic",
+   "key": [
+    "pob",
+    "firebolt_crit_nodes"
+   ],
+   "keystones": [
+    "keystone_mana_shield",
+    "keystone_blood_magic"
+   ]
+  },
+  {
+   "config": "baseline",
+   "key": [
+    "lexicon",
+    "def_es_evasion_armour"
+   ],
+   "keystones": []
+  },
+  {
+   "config": "keystone_mana_shield",
+   "key": [
+    "lexicon",
+    "def_es_evasion_armour"
+   ],
+   "keystones": [
+    "keystone_mana_shield"
+   ]
+  },
+  {
+   "config": "keystone_eldritch_battery",
+   "key": [
+    "lexicon",
+    "def_es_evasion_armour"
+   ],
+   "keystones": [
+    "keystone_eldritch_battery"
+   ]
+  },
+  {
+   "config": "keystone_mana_shield+keystone_eldritch_battery",
+   "key": [
+    "lexicon",
+    "def_es_evasion_armour"
+   ],
+   "keystones": [
+    "keystone_mana_shield",
+    "keystone_eldritch_battery"
+   ]
+  },
+  {
+   "config": "keystone_mana_shield+keystone_chaos_inoculation",
+   "key": [
+    "lexicon",
+    "def_es_evasion_armour"
+   ],
+   "keystones": [
+    "keystone_mana_shield",
+    "keystone_chaos_inoculation"
+   ]
+  },
+  {
+   "config": "keystone_mana_shield+keystone_blood_magic",
+   "key": [
+    "lexicon",
+    "def_es_evasion_armour"
+   ],
+   "keystones": [
+    "keystone_mana_shield",
+    "keystone_blood_magic"
+   ]
+  },
+  {
+   "config": "baseline",
+   "key": [
+    "lexicon",
+    "def_es_evasion_armour+body"
+   ],
+   "keystones": []
+  },
+  {
+   "config": "keystone_mana_shield",
+   "key": [
+    "lexicon",
+    "def_es_evasion_armour+body"
+   ],
+   "keystones": [
+    "keystone_mana_shield"
+   ]
+  },
+  {
+   "config": "keystone_eldritch_battery",
+   "key": [
+    "lexicon",
+    "def_es_evasion_armour+body"
+   ],
+   "keystones": [
+    "keystone_eldritch_battery"
+   ]
+  },
+  {
+   "config": "keystone_mana_shield+keystone_eldritch_battery",
+   "key": [
+    "lexicon",
+    "def_es_evasion_armour+body"
+   ],
+   "keystones": [
+    "keystone_mana_shield",
+    "keystone_eldritch_battery"
+   ]
+  },
+  {
+   "config": "keystone_mana_shield+keystone_chaos_inoculation",
+   "key": [
+    "lexicon",
+    "def_es_evasion_armour+body"
+   ],
+   "keystones": [
+    "keystone_mana_shield",
+    "keystone_chaos_inoculation"
+   ]
+  },
+  {
+   "config": "keystone_mana_shield+keystone_blood_magic",
+   "key": [
+    "lexicon",
+    "def_es_evasion_armour+body"
+   ],
+   "keystones": [
+    "keystone_mana_shield",
+    "keystone_blood_magic"
+   ]
+  },
+  {
+   "config": "baseline",
+   "key": [
+    "lexicon",
+    "mixed_02"
+   ],
+   "keystones": []
+  },
+  {
+   "config": "keystone_mana_shield",
+   "key": [
+    "lexicon",
+    "mixed_02"
+   ],
+   "keystones": [
+    "keystone_mana_shield"
+   ]
+  },
+  {
+   "config": "keystone_eldritch_battery",
+   "key": [
+    "lexicon",
+    "mixed_02"
+   ],
+   "keystones": [
+    "keystone_eldritch_battery"
+   ]
+  },
+  {
+   "config": "keystone_mana_shield+keystone_eldritch_battery",
+   "key": [
+    "lexicon",
+    "mixed_02"
+   ],
+   "keystones": [
+    "keystone_mana_shield",
+    "keystone_eldritch_battery"
+   ]
+  },
+  {
+   "config": "keystone_mana_shield+keystone_chaos_inoculation",
+   "key": [
+    "lexicon",
+    "mixed_02"
+   ],
+   "keystones": [
+    "keystone_mana_shield",
+    "keystone_chaos_inoculation"
+   ]
+  },
+  {
+   "config": "keystone_mana_shield+keystone_blood_magic",
+   "key": [
+    "lexicon",
+    "mixed_02"
+   ],
+   "keystones": [
+    "keystone_mana_shield",
+    "keystone_blood_magic"
+   ]
+  }
+ ]
+}

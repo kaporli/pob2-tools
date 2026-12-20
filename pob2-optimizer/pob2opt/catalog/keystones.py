@@ -30,7 +30,7 @@ NO_DEFINITION = "the client has no definition text for this keystone"
 # Engine flags. The hit reads HIT_FLAGS, `combat.defences` reads DEFENCE_FLAGS.
 HIT_FLAGS = frozenset({"accuracy_doubled", "never_crit", "damage_75_to_fire", "fire_spell_fire_to_chaos"})
 DEFENCE_FLAGS = frozenset({"life_is_1", "chaos_immune", "evasion_to_armour", "no_mana", "no_spirit",
-                           "strength_life_halved", "es_to_mana"})
+                           "strength_life_halved", "es_to_mana", "damage_from_mana_first", "mana_recovery_halved"})
 # The skill cost is paid by the timed replay (`mana_cost_doubled`), the item rules by the legality checks (#276).
 COST_FLAGS = frozenset({"mana_cost_doubled"})
 LEGALITY_FLAGS = frozenset({"two_handed_in_one_hand", "weapon_requirements_tripled"})
@@ -74,6 +74,9 @@ MODELED = {
         ("[StatConversion|Converts] 100% of maximum [EnergyShield|Energy Shield] to maximum Mana",
          "Doubles Mana Costs"),
         ("es_to_mana", "mana_cost_doubled"), {}),
+    "keystone_mana_shield": (
+        ("All [DamageTypes|Damage] is taken from Mana before Life", "50% less Mana Recovery Rate"),
+        ("damage_from_mana_first", "mana_recovery_halved"), {}),
 }
 # stat id -> the mechanic the engine lacks. A keystone on the tree whose stat is in neither table is refused as stale.
 REFUSED = {
@@ -96,7 +99,6 @@ REFUSED = {
     "minions_get_amulet_stats_instead_of_you": "no minion model: the amulet bonuses would move to minions",
     "keystone_2_companions": "no companion or reservation efficiency model",
     "keystone_ancestral_bond": "no totem model",
-    "keystone_mana_shield": "no damage path from mana before life in survival, no mana recovery model",
     "keystone_elemental_equilibrium": "no elemental infusion remnant model",
     "keystone_hex_master": "no curse model",
     "keystone_wildsurge_incantation": "no storm or plant spell rule",

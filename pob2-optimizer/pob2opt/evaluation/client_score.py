@@ -16,7 +16,7 @@ from fractions import Fraction
 
 from ..catalog import armour_bases, class_base, client_constants, gear, monster_stats
 from ..catalog.passives import DEFENCE_NAMES
-from ..combat import incoming
+from ..combat import incoming, mana_model, modifiers
 from ..combat.damage_replay import DamageReplay, HitRequest
 from ..combat.defences import defences
 from ..combat.encounter import Actor, Target
@@ -170,7 +170,7 @@ class ClientScorer:
     refused). pins: {name: snapshot hash}, recorded in every score. threshold: the coverage a build needs to be ranked."""
 
     def __init__(self, replay: DamageReplay, costs: dict, armour=None, pins=None, threshold=THRESHOLD, monsters=None,
-                 snapshots=None, coverage="rows"):
+                 snapshots=None, coverage="rows", mana=False):
         index, passives, gear, rules, weapon_rows = replay.inputs
         if index is None or passives is None or gear is None or replay.rule not in ("typed-hit/5", "typed-hit/6", "typed-hit/8"):
             raise ValueError("a whole-build score needs an engine with class base, passives and gear (typed-hit/5 or later)")
@@ -185,7 +185,8 @@ class ClientScorer:
         self.coverage_rule = coverage
         # The rule id names every opt-in that changes what a score means: the coverage rule and the v3 support wording.
         self.rule = (COVERAGES[coverage] + ("+support-wording" if getattr(replay, "support_wording", None) else "")
-                     + ("+round3" if getattr(replay, "round3", False) else ""))
+                     + ("+round3" if getattr(replay, "round3", False) else "") + ("+mana" if mana else ""))
+        self.mana = bool(mana)
         self._drain = {(r["effect_id"], r["level"]): any(c["type_id"] == "ManaPerMinute" for c in r["components"])
                        for r in costs["levels"]}
 
@@ -194,6 +195,18 @@ class ClientScorer:
 
     def _finish(self, score):
         return Score(**{**score.__dict__, "digest": content_hash(Score(**{**score.__dict__, "digest": ""}).as_dict())})
+
+    def _mana(self, build, d, b, bound, rate, mom, flags):
+        """Mana pool, regeneration and sustain of the build (opt-in, `combat.mana_model`): reported, never a refusal."""
+        got = modifiers.collect(self.passives, self.gear, self.weapons, tuple(build.nodes), tuple(build.items), scope="all",
+                                jewels=tuple(build.jewels), jewel_index=self.replay.jewel_index)
+        raw = mana_model.raw_stats(self.passives, self.gear, tuple(build.nodes), tuple(build.items))
+        attack = "Attack" in self.replay._tags[build.skill]
+        out = mana_model.report(self.rules, d["Mana"], got.rows, raw, flags, paid=bound.amount,
+                                drain_per_minute=bound.rate_per_minute or 0, rate=rate, attack=attack,
+                                physical_per_use=dict(b.after).get("physical", Fraction(0)), hit_pct=b.hit_pct or 0,
+                                conditions=build.conditions, counts=dict(build.counts))
+        return {**{k: _sig(v) if isinstance(v, float) else v for k, v in out.items()}, "mind_over_matter": mom}
 
     def score(self, build: Build, enemy: EnemyProfile) -> Score:
         if not isinstance(build, Build) or not isinstance(enemy, EnemyProfile):
@@ -230,8 +243,11 @@ class ClientScorer:
         # use per cooldown, so the period is the longer of the two.
         rate = Fraction(10 ** 6, max(bound.duration_us, bound.cooldown_us))
         resistances = tuple((_RESIST[n].lower(), r["capped"]) for n, r in d["resistances"].items() if r["capped"])
+        flags = d.get("keystones", {}).get("flags", ())
+        # Mind Over Matter (#280, engine model choice): all damage left after energy shield is taken from Mana before Life.
+        mom = "damage_from_mana_first" in flags
         pools = incoming.Defences(d["Life"], d["EnergyShield"], d["Armour"], d["Evasion"], resistances,
-                                  d.get("armour_elemental", 0))
+                                  d.get("armour_elemental", 0), mana=d["Mana"] if mom else 0, mana_share=100 if mom else 0)
         hit = enemy.hit
         if "chaos" in d.get("keystones", {}).get("immune", ()):
             # Chaos Inoculation (#258, engine model choice): the client text says immune to Chaos Damage. Immunity is not a
@@ -245,6 +261,11 @@ class ClientScorer:
                     "evasion": d["Evasion"], "resistances": resistances, "ehp": _sig(s.ehp), "hits": _sig(s.hits),
                     "total_hits": _sig(s.total_hits), "time_to_death": _sig(s.time_to_death), "survives": not s.dies_before,
                     "window_s": enemy.window_s}
+        if self.mana:
+            try:
+                survival["mana"] = self._mana(build, d, b, bound, rate, mom, flags)
+            except ValueError as exc:
+                return self._finish(self._refused(["mana: " + str(exc)]))
         ranked = cov >= self.threshold
         reasons = () if ranked else (f"coverage {float(cov):.4f} below threshold {float(self.threshold):.4f}",)
         return self._finish(Score(
@@ -284,7 +305,8 @@ def support_wording_hash(wording):
     return content_hash({k: list(v) for k, v in sorted(wording.items())})
 
 
-def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v2", coverage="rows", support_wording=None, round3=False):
+def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v2", coverage="rows", support_wording=None, round3=False,
+                mana=False):
     """A ClientScorer from a Steam install and the reader tools, every snapshot pinned to a given SHA-256.
 
     hashes: {name: hash} for PIN_KEYS, and optionally "jewels" (catalog.jewels/1, #247) and "keystones" (catalog.keystones/1,
@@ -295,7 +317,8 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v2", cove
     the game's condition words ("against Immobilised enemies") from the stat's client description instead of the stat id
     words, so a caller's lexicon conditions match them. The map is rebuilt from the client and must equal the hash; the score
     rule id gains `+support-wording` and the pins list the hash. round3: the round 3 rules (stat lexicon version 2, `combat.round3`); the
-    score rule id gains `+round3`."""
+    score rule id gains `+round3`.
+    mana (#280): the mana pool, regeneration and sustain are reported in `survival["mana"]` and the rule id gains `+mana`."""
     from ..catalog import (action_profiles, enemy_states, gear, jewels, keystones, passives, skill_conversions, skill_costs, skill_timing, typed_v3)
     if "enemy_states" in hashes and not round3:
         raise ValueError("an enemy states hash needs round3")
@@ -343,4 +366,4 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v2", cove
                          **({"jewels": jewel_snap} if jewel_snap else {}),
                          **({"keystones": keystone_snap} if keystone_snap else {}),
                          **({"enemy_states": states_snap} if states_snap else {})},
-                        coverage)
+                        coverage, mana)
