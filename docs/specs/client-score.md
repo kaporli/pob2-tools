@@ -285,3 +285,17 @@ Effect (engine model choice for #135: the client holds no table of what a point 
 Marked (`HitRequest.enemy_states`, round 3; `from_client(..., hashes with "marks")`, `catalog.mark_effects/1`). `("Marked", percent)`: the caller's increased damage taken. `("Marked", "<effect id>")`: read from the client stats of the mark skill, `skill_wolf_mark_damage_taken_+%_per_nearby_enemy` (3) and `_cap` (45) of `WolfPounceMarkPlayer` (the mark Pounce triggers, "Predator's Mark"): `min(per x n, cap)` percent, where n is `counts["for each of its enemies within 6 metres of it"]` (the client wording; without it the hit refuses). It joins Intimidated's increased damage taken (`PenEnemy.taken_pct`, additive). The Marked state is not scaled by effect rows and has no cost or duration.
 
 Oracle: `scripts/check_quality_marks_pob.py` (16 rows, `docs/evidence/P09-QUALITY-MARKS`).
+
+## Dual wield, declared neutral weapon stats and derived Low Life (#311, opt-in)
+
+`Build.hands = ("Weapon 1", "Weapon 2")`: a strike alternates between the hands. The build is scored once per hand (`HitRequest.hand`: that weapon's local stats; the other weapon's
+global rows apply to both), and one use of each hand is one cycle: damage per use is the mean of the hands, the rate is `n / sum(1 / rate_hand)`, dps their product. Coverage units are counted once over the hands.
+The rule id gains `+dual-wield`; only the `rows` coverage rule is supported. Without `hands`, two worn weapons are still refused ("two weapons worn: ambiguous").
+
+`Build.derive_weapon_neutrals`: weapon base stats that need a skill tag the skill lacks are skipped (`catalog.implicits.NEEDS_TAG`, derived from the skill's client tags). The only entry is the implicit
+"Projectile Attacks Chain an additional time" (`local_additional_attack_chain_chance_%`), neutral for a skill without the Projectile tag. A projectile skill stays refused; an unknown stat is never excused.
+
+`Build.derive_low_life`: a worn mod, node or jewel whose client stat is `you_count_as_low_life` declares `LOW_LIFE_WORDS` ("while on Low Life", "on Low Life"), for the hit and the defences. The rule id gains `+low-life`
+when the stat was found. Enemy wordings ("against enemies on Low Life") are not declared.
+
+Tests: `tests/unit/test_chayula_engine.py`.
