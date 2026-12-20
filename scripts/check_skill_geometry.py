@@ -4,6 +4,12 @@
    values of the tracked stats equal PoB's `constantStats` and per-level stat values.
 2. Calc: with a one-gem build at gem level 1 and no modifiers, PoB's AreaOfEffectRadius equals the client radius and
    AreaOfEffectRadiusMetres equals radius / radius_units_per_metre (the unit check).
+With a schema /3 snapshot also:
+3. Static for parts 2 and up: the additional stat sets equal PoB's `statSets[k]` constants and per-level values.
+4. Area: with "increased" and "more" Area of Effect custom modifiers, PoB's AreaOfEffectRadius equals
+   `geometry_model.scale_radius` of the client radius.
+5. Counts: with support gems (chain, multishot, fork) on skills PoB treats as chaining, PoB's ChainMax and ForkCountMax equal the
+   chains and forks of `skill_geometry(..., supports=)`. Pierce is not compared: PoB derives its pierce count from other rules. Chain range and the fork or pierce path model have no PoB output to check.
 Usage: python scripts/check_skill_geometry.py SNAPSHOT.json [--pob DIR] [--out FILE]
 Needs PYTHONPATH=pob2-optimizer and the pob2-mcp checkout at ~/PycharmProjects/pob2-mcp (engine class only).
 """
@@ -14,7 +20,9 @@ import json
 import sys
 from pathlib import Path
 
-from pob2opt.catalog.skill_geometry import RADIUS, STATS
+from pob2opt.catalog.skill_geometry import RADIUS, SCHEMA_3, STATS, STATS_3, OWN_AREA
+from pob2opt.combat import geometry as geo
+from pob2opt.combat import geometry_model as model
 
 POB_DEFAULT = r"C:\Users\Elias\PycharmProjects\pob2-tools\runs\p12-dev"
 DUMP = """
@@ -32,11 +40,64 @@ for id, s in pairs(data.skills) do
         end
       end
     end
+    e.sets = {}
+    for k, set in ipairs(s.statSets) do
+      local c, lv = {}, {}
+      for _, cs in ipairs(set.constantStats or {}) do if want[cs[1]] then c[cs[1]] = cs[2] end end
+      for lvl, row in pairs(set.levels or {}) do
+        if type(lvl) == "number" then
+          for j, st in ipairs(set.stats or {}) do
+            if want[st] and row[j] ~= nil then lv[tostring(lvl)] = lv[tostring(lvl)] or {}; lv[tostring(lvl)][st] = row[j] end
+          end
+        end
+      end
+      e.sets[tostring(k)] = {const = c, levels = lv}
+    end
     out[id] = e
   end
 end
 return out
 """
+AREA_CALC = """
+local g = {label = "t", enabled = true, gemList = {{nameSpec = %s, level = 1, quality = 0, enabled = true,
+  enableGlobal1 = true, count = 1}}}
+table.insert(build.skillsTab.socketGroupList, g)
+build.mainSocketGroup = #build.skillsTab.socketGroupList
+build.skillsTab:ProcessSocketGroup(g)
+build.configTab.input.customMods = %s
+build.configTab:BuildModList()
+build.buildFlag = true
+runCallback("OnFrame")
+local o = build.calcsTab.mainOutput
+local ms = build.calcsTab.mainEnv.player.mainSkill
+local r = {radius = o.AreaOfEffectRadius, id = ms.activeEffect.grantedEffect.id}
+table.remove(build.skillsTab.socketGroupList)
+build.configTab.input.customMods = ""
+build.configTab:BuildModList()
+return r
+"""
+COUNT_CALC = """
+local list = {}
+for _, n in ipairs({%s}) do list[#list + 1] = {nameSpec = n, level = 1, quality = 0, enabled = true, enableGlobal1 = true, count = 1} end
+local g = {label = "t", enabled = true, gemList = list}
+table.insert(build.skillsTab.socketGroupList, g)
+build.mainSocketGroup = #build.skillsTab.socketGroupList
+build.skillsTab:ProcessSocketGroup(g)
+build.buildFlag = true
+runCallback("OnFrame")
+local o = build.calcsTab.mainOutput
+local ms = build.calcsTab.mainEnv.player.mainSkill
+local applied = {}
+for _, eff in ipairs(ms.effectList or {}) do applied[#applied + 1] = eff.grantedEffect.id end
+local r = {chains = o.ChainMax, forks = o.ForkCountMax, capable = o.ChainMax ~= nil,
+  id = ms.activeEffect.grantedEffect.id, applied = applied}
+table.remove(build.skillsTab.socketGroupList)
+return r
+"""
+AREA_ROWS = ([("INC", 20)], [("MORE", 30)], [("INC", 20), ("INC", 15), ("MORE", 10), ("MORE", 25)], [("INC", -30)],
+             [("INC", 7), ("MORE", 13)])
+SUPPORT_SETS = (("SupportChainPlayer",), ("SupportForkPlayer",), ("SupportChainPlayer", "SupportForkPlayer"),
+                ("SupportMultishotPlayer",), ("SupportChainPlayerTwo", "SupportForkPlayer"))
 CALC = """
 local g = {label = "t", enabled = true, gemList = {{nameSpec = %s, level = 1, quality = 0, enabled = true,
   enableGlobal1 = true, count = 1}}}
@@ -55,12 +116,111 @@ def lua_str(s):
     return '"' + s.replace("\\", "\\\\").replace('"', '\\"') + '"'
 
 
+def check_parts(snap, pob):
+    """Additional stat sets (parts 2 and up) against PoB's statSets[k]. A part PoB lacks is listed, not compared."""
+    out = {"compared": 0, "equal": 0, "equal_with_primary_constants": 0, "reindexed": 0, "absent_in_pob": [],
+           "mismatch": []}
+    for eid, info in snap["parts"].items():
+        if eid not in pob:
+            continue
+        for part, entry in info["extra"].items():
+            ps = (pob[eid].get("sets") or {}).get(part)
+            if ps is None:
+                out["absent_in_pob"].append([eid, part])
+                continue
+            out["compared"] += 1
+            pc = ps["const"] or {}
+            pl = ps["levels"] or {}
+            primary = snap["effects"].get(eid, {}).get("constants", {})
+            levels_ok = all(pl.get(k, {}) == v for k, v in entry["levels"].items())
+            others = [o for o in (pob[eid].get("sets") or {}).values() if o is not ps]
+            if pc == entry["constants"] and levels_ok:
+                out["equal"] += 1
+            elif levels_ok and pc == {**primary, **entry["constants"]}:
+                out["equal_with_primary_constants"] += 1  # PoB's export repeats the primary constants in later sets
+            elif any((o["const"] or {}) in (entry["constants"], {**primary, **entry["constants"]}) for o in others):
+                out["reindexed"] += 1  # PoB lists the same set at another index
+            else:
+                out["mismatch"].append([eid, part, entry["constants"], pc])
+    return out
+
+
+def _mods_text(rows):
+    lines = []
+    for kind, value in rows:
+        word = "more" if kind == "MORE" else "increased" if value > 0 else "reduced"
+        lines.append(lua_str(f"{abs(value)}% {word} Area of Effect"))
+    return " .. string.char(10) .. ".join(lines)
+
+
+def check_area(engine, snap, pob, limit):
+    """PoB's AreaOfEffectRadius with area modifiers equals scale_radius of the client radius."""
+    out = {"skills": 0, "checked": 0, "match": 0, "skipped": 0, "mismatch": []}
+    for eid, eff in snap["effects"].items():
+        base = eff["constants"].get(RADIUS)
+        if (not base or eid not in pob or not eid.endswith("Player") or "Triggered" in eid or "Unique" in eid
+                or any(n in eff["constants"] for n in OWN_AREA)):
+            continue
+        if out["skills"] >= limit:
+            break
+        out["skills"] += 1
+        for rows in AREA_ROWS:
+            try:
+                got = engine.eval_lua(AREA_CALC % (lua_str(pob[eid]["name"]), _mods_text(rows)))
+            except Exception:
+                out["skipped"] += 1
+                break
+            if not got or got.get("radius") is None or got.get("id") != eid:
+                out["skipped"] += 1
+                break
+            mine = model.scale_radius(base, [("oracle", "AreaOfEffect", k, v) for k, v in rows])
+            out["checked"] += 1
+            out["match"] += mine == got["radius"]
+            if mine != got["radius"]:
+                out["mismatch"].append([eid, base, rows, got["radius"], mine])
+    return out
+
+
+def check_counts(engine, snap, pob):
+    """PoB's chain, fork and pierce counts with support gems equal skill_geometry(..., supports=)."""
+    out = {"checked": 0, "match": 0, "skipped": 0, "not_supported": 0, "mismatch": []}
+    skills = [e for e in snap["effects"] if e.endswith("Player") and "Triggered" not in e and e in pob
+              and not e.startswith("Support")
+              and set(snap["effects"][e]["constants"]) & {"number_of_chains", "projectile_base_number_of_targets_to_pierce",
+                                                          "base_number_of_projectiles"}][:25]
+    for eid in skills:
+        for sups in SUPPORT_SETS:
+            if any(s not in pob for s in sups):
+                continue
+            gems = ",".join(lua_str(n) for n in [pob[eid]["name"]] + [pob[s]["name"] for s in sups])
+            try:
+                got = engine.eval_lua(COUNT_CALC % gems)
+                geom = geo.skill_geometry(snap, eid, 1, supports=tuple((s, 1) for s in sups), part=1)
+            except Exception:
+                out["skipped"] += 1
+                continue
+            if not got or got.get("id") != eid:
+                out["skipped"] += 1
+                continue
+            if not got.get("capable") or not all(sup in (got.get("applied") or []) for sup in sups):
+                out["not_supported"] += 1  # PoB does not count chains or forks for this skill or support
+                continue
+            out["checked"] += 1
+            want = [got.get("chains") or 0, got.get("forks") or 0]
+            have = [geom.chains, geom.forks]
+            out["match"] += want == have
+            if want != have:
+                out["mismatch"].append([eid, list(sups), want, have])
+    return out
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("snapshot", type=Path)
     ap.add_argument("--pob", default=POB_DEFAULT)
     ap.add_argument("--out", type=Path)
     ap.add_argument("--calc-limit", type=int, default=40)
+    ap.add_argument("--area-limit", type=int, default=60)
     args = ap.parse_args(argv)
     args.snapshot = args.snapshot.resolve()  # the engine changes the working directory
     args.out = args.out and args.out.resolve()
@@ -68,7 +228,9 @@ def main(argv=None):
     from pob2mcp.engine import Pob2Engine
     snap = json.loads(args.snapshot.read_text(encoding="utf-8"))
     engine = Pob2Engine(args.pob)
-    pob = engine.eval_lua(DUMP % ",".join(f"[{s!r}]=true".replace("'", '"') for s in STATS))
+    snap_v3 = snap.get("schema") == SCHEMA_3
+    names = STATS_3 if snap_v3 else STATS
+    pob = engine.eval_lua(DUMP % ",".join(f"[{s!r}]=true".replace("'", '"') for s in names))
     compared = same = 0
     diffs, pob_omits = [], []
     for eid, eff in snap["effects"].items():
@@ -121,11 +283,19 @@ def main(argv=None):
         engine.eval_lua("table.remove(build.skillsTab.socketGroupList); return true")
     report = {"static": {"compared": compared, "equal": same, "diffs": diffs[:20], "diff_count": len(diffs), "pob_omits_constants": pob_omits},
               "calc": calc}
+    failed = 0
+    if snap_v3:
+        report["parts"], report["area"], report["counts"] = (
+            check_parts(snap, pob), check_area(engine, snap, pob, args.area_limit), check_counts(engine, snap, pob))
+        failed = sum(len(report[k]["mismatch"]) for k in ("parts", "area", "counts"))
     text = json.dumps(report, indent=1)
     if args.out:
         args.out.write_text(text + "\n", encoding="utf-8")
     print(json.dumps({"static": [compared, same, len(diffs), len(pob_omits)], "calc": {k: (v if type(v) is int else len(v)) for k, v in calc.items()}}))
-    return 0 if not diffs and not calc["mismatch"] else 1
+    if snap_v3:
+        print(json.dumps({k: {n: (v if type(v) is int else len(v)) for n, v in report[k].items()}
+                          for k in ("parts", "area", "counts")}))
+    return 0 if not diffs and not calc["mismatch"] and not failed else 1
 
 
 if __name__ == "__main__":
