@@ -1,0 +1,713 @@
+{
+ "digests": {
+  "cost": "c97ed38f28df1168a92309d16ccf2c1ef082bf7dd1bbaca43020fb67d70ffbf2",
+  "timing": "9b47d24521da8714b3d6fb3107898e9e51340df0a37a7c7c800b5006e928968e",
+  "profile": "44b7d9bec44a4126a43be8ca458904ec7aa1c5b6addb95452ffce9c85916bb0d",
+  "damage": "1d0fbf62632f89b3746ad32f782626987a29601a02167021b8b423825c8ec758",
+  "conversions": "e03249d4c8c4a4c9b2cf35ff152e83d6a6a6cdfaa5dc68b902c4c359966bddf8"
+ },
+ "rows": [
+  {
+   "effect_id": "TemperWeaponCombustionPlayer",
+   "level": 18,
+   "source": "node/60298",
+   "hit_tag": true,
+   "status": "refused",
+   "reason": "hit: missing weapon or unsupported requirement",
+   "weapon_class": null
+  },
+  {
+   "effect_id": "CommandInfernalHoundPlayer",
+   "level": 18,
+   "source": "node/17754",
+   "hit_tag": false,
+   "status": "refused",
+   "reason": "hit: no direct hit tag",
+   "weapon_class": null
+  },
+  {
+   "effect_id": "LeechBearerActivePlayer",
+   "level": 18,
+   "source": "node/52703",
+   "hit_tag": false,
+   "status": "refused",
+   "reason": "hit: no direct hit tag",
+   "weapon_class": null
+  },
+  {
+   "effect_id": "SummonDominatedSpectrePlayer",
+   "level": 18,
+   "source": "node/65518",
+   "hit_tag": false,
+   "status": "refused",
+   "reason": "hit: no direct hit tag",
+   "weapon_class": null
+  },
+  {
+   "effect_id": "CommandWaterDjinnBubblePlayer",
+   "level": 18,
+   "source": "node/32705",
+   "hit_tag": false,
+   "status": "refused",
+   "reason": "hit: no direct hit tag",
+   "weapon_class": null
+  },
+  {
+   "effect_id": "CommandSandDjinnKnifeThrowPlayer",
+   "level": 18,
+   "source": "node/13289",
+   "hit_tag": false,
+   "status": "refused",
+   "reason": "hit: no direct hit tag",
+   "weapon_class": null
+  },
+  {
+   "effect_id": "CommandFireDjinnLivingBombPlayer",
+   "level": 18,
+   "source": "node/34207",
+   "hit_tag": false,
+   "status": "refused",
+   "reason": "hit: no direct hit tag",
+   "weapon_class": null
+  },
+  {
+   "effect_id": "CommandCorpseBeetleExplodePlayer",
+   "level": 18,
+   "source": "node/36109",
+   "hit_tag": false,
+   "status": "refused",
+   "reason": "hit: no direct hit tag",
+   "weapon_class": null
+  },
+  {
+   "effect_id": "RedbladeForgeFlarePlayer",
+   "level": 18,
+   "source": "node/19007",
+   "hit_tag": true,
+   "status": "refused",
+   "reason": "hit: missing weapon or unsupported requirement",
+   "weapon_class": null
+  },
+  {
+   "effect_id": "RedbladeForgeEruptionPlayer",
+   "level": 18,
+   "source": "node/19007",
+   "hit_tag": true,
+   "status": "refused",
+   "reason": "hit: missing weapon or unsupported requirement",
+   "weapon_class": null
+  },
+  {
+   "effect_id": "MutewindTempestSnowballPlayer",
+   "level": 18,
+   "source": "node/19993",
+   "hit_tag": true,
+   "status": "refused",
+   "reason": "hit: missing weapon or unsupported requirement",
+   "weapon_class": null
+  },
+  {
+   "effect_id": "BrinerotLivingLightningPlayer",
+   "level": 18,
+   "source": "node/20051",
+   "hit_tag": false,
+   "status": "refused",
+   "reason": "hit: no direct hit tag",
+   "weapon_class": null
+  },
+  {
+   "effect_id": "BrinerotLivingLightningZapPlayer",
+   "level": 18,
+   "source": "node/20051",
+   "hit_tag": true,
+   "status": "refused",
+   "reason": "hit: missing weapon or unsupported requirement",
+   "weapon_class": null
+  },
+  {
+   "effect_id": "BrinerotArcingLightningPlayer",
+   "level": 18,
+   "source": "node/20051",
+   "hit_tag": true,
+   "status": "refused",
+   "reason": "hit: missing weapon or unsupported requirement",
+   "weapon_class": null
+  },
+  {
+   "effect_id": "CulturalBannerMarakethWhirlwindPlayer",
+   "level": 18,
+   "source": "node/20710",
+   "hit_tag": true,
+   "status": "refused",
+   "reason": "hit: skill damage conversion refused: windstorm_gain_all_damage_%_as_corresponding_element_if_empowered (conditional stat)",
+   "weapon_class": null
+  },
+  {
+   "effect_id": "CulturalBannerKaruiStonePlayer",
+   "level": 18,
+   "source": "node/21650",
+   "hit_tag": true,
+   "status": "refused",
+   "reason": "hit: missing weapon or unsupported requirement",
+   "weapon_class": null
+  },
+  {
+   "effect_id": "CulturalBannerVaalBloodPoolPlayer",
+   "level": 18,
+   "source": "node/44073",
+   "hit_tag": false,
+   "status": "refused",
+   "reason": "hit: no direct hit tag",
+   "weapon_class": null
+  },
+  {
+   "effect_id": "CulturalBannerKalguurRunePlayer",
+   "level": 18,
+   "source": "node/4106",
+   "hit_tag": true,
+   "status": "refused",
+   "reason": "hit: missing weapon or unsupported requirement",
+   "weapon_class": null
+  },
+  {
+   "effect_id": "HonourboundBladeShockwavePlayer",
+   "level": 18,
+   "source": "node/39210",
+   "hit_tag": true,
+   "status": "refused",
+   "reason": "hit: missing weapon or unsupported requirement",
+   "weapon_class": null
+  },
+  {
+   "effect_id": "CommandDeathFromAbovePlayer",
+   "level": 18,
+   "source": "node/1988",
+   "hit_tag": false,
+   "status": "refused",
+   "reason": "hit: no direct hit tag",
+   "weapon_class": null
+  },
+  {
+   "effect_id": "ApocalypseColdPlayer",
+   "level": 18,
+   "source": "node/28745",
+   "hit_tag": true,
+   "status": "refused",
+   "reason": "hit: missing payment components",
+   "weapon_class": null
+  },
+  {
+   "effect_id": "ApocalypseFirePlayer",
+   "level": 18,
+   "source": "node/28745",
+   "hit_tag": true,
+   "status": "refused",
+   "reason": "hit: missing payment components",
+   "weapon_class": null
+  },
+  {
+   "effect_id": "ApocalypseLightningPlayer",
+   "level": 18,
+   "source": "node/28745",
+   "hit_tag": true,
+   "status": "refused",
+   "reason": "hit: missing payment components",
+   "weapon_class": null
+  },
+  {
+   "effect_id": "BloodstalkerProjectilePlayer",
+   "level": 18,
+   "source": "node/19530",
+   "hit_tag": true,
+   "status": "refused",
+   "reason": "hit: missing weapon or unsupported requirement",
+   "weapon_class": null
+  },
+  {
+   "effect_id": "AscendancyFragmentsOfThePastFragmentPlayer",
+   "level": 18,
+   "source": "node/53928",
+   "hit_tag": true,
+   "status": "refused",
+   "reason": "hit: missing weapon or unsupported requirement",
+   "weapon_class": null
+  },
+  {
+   "effect_id": "IzarosPrototypePulsePlayer",
+   "level": 18,
+   "source": "node/42117",
+   "hit_tag": false,
+   "status": "refused",
+   "reason": "hit: no direct hit tag",
+   "weapon_class": null
+  },
+  {
+   "effect_id": "CreateShadeScapegoatPlayer",
+   "level": 18,
+   "source": "node/1226",
+   "hit_tag": false,
+   "status": "refused",
+   "reason": "hit: no direct hit tag",
+   "weapon_class": null
+  },
+  {
+   "effect_id": "VoidIllusionSpawnPlayer",
+   "level": 18,
+   "source": "node/31116",
+   "hit_tag": false,
+   "status": "refused",
+   "reason": "hit: no direct hit tag",
+   "weapon_class": null
+  },
+  {
+   "effect_id": "ExplodeVoidIllusionPlayer",
+   "level": 18,
+   "source": "node/31116",
+   "hit_tag": true,
+   "status": "refused",
+   "reason": "hit: missing weapon or unsupported requirement",
+   "weapon_class": null
+  },
+  {
+   "effect_id": "HeraldOfChayulaActivePlayer",
+   "level": 18,
+   "source": "node/34817",
+   "hit_tag": false,
+   "status": "refused",
+   "reason": "hit: no direct hit tag",
+   "weapon_class": null
+  },
+  {
+   "effect_id": "ArchonOfChayulaTornadoPlayer",
+   "level": 18,
+   "source": "node/34567",
+   "hit_tag": true,
+   "status": "refused",
+   "reason": "hit: missing weapon or unsupported requirement",
+   "weapon_class": null
+  },
+  {
+   "effect_id": "MirageDeadeyeSpawnPlayer",
+   "level": 18,
+   "source": "node/5817",
+   "hit_tag": false,
+   "status": "refused",
+   "reason": "hit: no direct hit tag",
+   "weapon_class": null
+  },
+  {
+   "effect_id": "IceFragmentsPlayer",
+   "level": 20,
+   "source": "mod/UniqueWerewolfShred1",
+   "hit_tag": true,
+   "status": "refused",
+   "reason": "hit: missing weapon or unsupported requirement",
+   "weapon_class": null
+  },
+  {
+   "effect_id": "CrossbowRequiemPlayer",
+   "level": 20,
+   "source": "mod/UniqueGrantsRequiemSkill",
+   "hit_tag": true,
+   "status": "refused",
+   "reason": "hit: missing weapon or unsupported requirement",
+   "weapon_class": null
+  },
+  {
+   "effect_id": "LightlessStalkerEyeSummonPlayer",
+   "level": 20,
+   "source": "mod/UniqueLightlessStalker1",
+   "hit_tag": false,
+   "status": "refused",
+   "reason": "hit: no direct hit tag",
+   "weapon_class": null
+  },
+  {
+   "effect_id": "BlackPowderBlitzPlayer",
+   "level": 20,
+   "source": "mod/BlackPowderBlitzUnique__1",
+   "hit_tag": true,
+   "status": "refused",
+   "reason": "hit: no resolved spell damage",
+   "weapon_class": null
+  },
+  {
+   "effect_id": "TriggeredHisWinnowingFlamePillarPlayer",
+   "level": 20,
+   "source": "mod/UniqueKulemakHisWinnowingFlame_1",
+   "hit_tag": false,
+   "status": "refused",
+   "reason": "hit: no direct hit tag",
+   "weapon_class": null
+  },
+  {
+   "effect_id": "CommandPackleaderPlayer",
+   "level": 20,
+   "source": "mod/UniquePackleaderCompanion_1",
+   "hit_tag": false,
+   "status": "refused",
+   "reason": "hit: no direct hit tag",
+   "weapon_class": null
+  },
+  {
+   "effect_id": "CommandMadFlightPlayer",
+   "level": 20,
+   "source": "mod/UniqueTangmazuConspiracySkill1",
+   "hit_tag": false,
+   "status": "refused",
+   "reason": "hit: no direct hit tag",
+   "weapon_class": null
+  },
+  {
+   "effect_id": "CommandMistRavenPlayer",
+   "level": 20,
+   "source": "mod/UniqueMistRavenCompanionSkill1",
+   "hit_tag": false,
+   "status": "refused",
+   "reason": "hit: no direct hit tag",
+   "weapon_class": null
+  },
+  {
+   "effect_id": "NightfallEmbraceTheFallPlayer",
+   "level": 20,
+   "source": "mod/UniqueSoaringMidnightSkill1",
+   "hit_tag": true,
+   "status": "refused",
+   "reason": "hit: missing weapon or unsupported requirement",
+   "weapon_class": null
+  },
+  {
+   "effect_id": "TheStarsAnswerCometPlayer",
+   "level": 20,
+   "source": "mod/UniqueTheStarsAnswerSkill1",
+   "hit_tag": true,
+   "status": "refused",
+   "reason": "hit: missing weapon or unsupported requirement",
+   "weapon_class": null
+  },
+  {
+   "effect_id": "InternecineDrawCyclePlayer",
+   "level": 20,
+   "source": "mod/UniqueInternecineDraw1",
+   "hit_tag": false,
+   "status": "refused",
+   "reason": "hit: no direct hit tag",
+   "weapon_class": null
+  },
+  {
+   "effect_id": "StormshroudPlayer",
+   "level": 20,
+   "source": "mod/UniqueStormhuntSkill1",
+   "hit_tag": true,
+   "status": "refused",
+   "reason": "hit: missing weapon or unsupported requirement",
+   "weapon_class": null
+  },
+  {
+   "effect_id": "SerpentBearerNovaPlayer",
+   "level": 20,
+   "source": "mod/UniqueGrantsSerpentBearer1",
+   "hit_tag": true,
+   "status": "refused",
+   "reason": "hit: no resolved spell damage",
+   "weapon_class": null
+  },
+  {
+   "effect_id": "ShadowIllusionSpawnPlayer",
+   "level": 20,
+   "source": "mod/UniqueGrantsShadowIllusion1",
+   "hit_tag": false,
+   "status": "refused",
+   "reason": "hit: no direct hit tag",
+   "weapon_class": null
+  },
+  {
+   "effect_id": "ExplodeShadowIllusionPlayer",
+   "level": 20,
+   "source": "mod/UniqueGrantsShadowIllusion1",
+   "hit_tag": true,
+   "status": "refused",
+   "reason": "hit: missing weapon or unsupported requirement",
+   "weapon_class": null
+  },
+  {
+   "effect_id": "CloneSiegeOfSandsDashPlayer",
+   "level": 20,
+   "source": "mod/UniqueGrantsSiegeOfSands1",
+   "hit_tag": true,
+   "status": "refused",
+   "reason": "hit: missing weapon or unsupported requirement",
+   "weapon_class": null
+  },
+  {
+   "effect_id": "CloneSiegeOfTimeDashPlayer",
+   "level": 20,
+   "source": "mod/UniqueGrantsSiegeOfTime1",
+   "hit_tag": true,
+   "status": "refused",
+   "reason": "hit: missing weapon or unsupported requirement",
+   "weapon_class": null
+  },
+  {
+   "effect_id": "SiegeOfTimePlayerTimeFreeze",
+   "level": 20,
+   "source": "mod/UniqueGrantsSiegeOfTime1",
+   "hit_tag": false,
+   "status": "refused",
+   "reason": "hit: no direct hit tag",
+   "weapon_class": null
+  },
+  {
+   "effect_id": "TriggeredFrostflamePlayer",
+   "level": 20,
+   "source": "mod/UniqueGrantsFrostflame1",
+   "hit_tag": true,
+   "status": "refused",
+   "reason": "hit: missing payment components",
+   "weapon_class": null
+  },
+  {
+   "effect_id": "ByrnabasColdPlayer",
+   "level": 20,
+   "source": "mod/UniqueByrnabasColdVariation1",
+   "hit_tag": false,
+   "status": "refused",
+   "reason": "hit: no direct hit tag",
+   "weapon_class": null
+  },
+  {
+   "effect_id": "ByrnabasLightningPlayer",
+   "level": 20,
+   "source": "mod/UniqueByrnabasLightningVariation1",
+   "hit_tag": false,
+   "status": "refused",
+   "reason": "hit: no direct hit tag",
+   "weapon_class": null
+  },
+  {
+   "effect_id": "StoneWardActivePlayer",
+   "level": 20,
+   "source": "mod/UniqueGrantsStoneWard1",
+   "hit_tag": false,
+   "status": "refused",
+   "reason": "hit: no direct hit tag",
+   "weapon_class": null
+  },
+  {
+   "effect_id": "TriggeredArcticTombPlayer",
+   "level": 20,
+   "source": "mod/UniqueArcticTombSkill1",
+   "hit_tag": true,
+   "status": "refused",
+   "reason": "hit: no resolved spell damage",
+   "weapon_class": null
+  },
+  {
+   "effect_id": "BlessingOfLunarisBeamSpellPlayer",
+   "level": 20,
+   "source": "mod/UniqueGrantsBlessingOfLunaris1",
+   "hit_tag": true,
+   "status": "refused",
+   "reason": "hit: missing payment components",
+   "weapon_class": null
+  },
+  {
+   "effect_id": "SpiritOfNgamahuSpell",
+   "level": 20,
+   "source": "mod/UniqueSummonSpiritOfNgamahu1",
+   "hit_tag": true,
+   "status": "refused",
+   "reason": "hit: missing payment components",
+   "weapon_class": null
+  },
+  {
+   "effect_id": "TriggeredChargedflamePlayer",
+   "level": 20,
+   "source": "mod/HandWrapsUniqueGrantsChargedflame1",
+   "hit_tag": true,
+   "status": "refused",
+   "reason": "hit: missing weapon or unsupported requirement",
+   "weapon_class": null
+  },
+  {
+   "effect_id": "GravenStakesPlayer",
+   "level": 20,
+   "source": "mod/UniqueGrantsGravenStakesSkill1",
+   "hit_tag": true,
+   "status": "refused",
+   "reason": "hit: missing weapon or unsupported requirement",
+   "weapon_class": null
+  },
+  {
+   "effect_id": "ShrapnelTrapPlayer",
+   "level": 20,
+   "source": "mod/TrapImplicitDisplayShrapnelTrap1",
+   "hit_tag": true,
+   "status": "refused",
+   "reason": "hit: missing weapon or unsupported requirement",
+   "weapon_class": null
+  },
+  {
+   "effect_id": "ShardOfWinterFragmentsPlayer",
+   "level": 18,
+   "source": "base/Metadata/Items/Weapons/OneHandWeapons/Wands/FourWand9",
+   "hit_tag": true,
+   "status": "refused",
+   "reason": "hit: missing payment components",
+   "weapon_class": null
+  },
+  {
+   "effect_id": "FlameEffigyProjectilePlayer",
+   "level": 18,
+   "source": "base/Metadata/Items/Weapons/OneHandWeapons/Wands/FourWand9b",
+   "hit_tag": true,
+   "status": "refused",
+   "reason": "hit: missing payment components",
+   "weapon_class": null
+  },
+  {
+   "effect_id": "PlagueBearerNovaPlayer",
+   "level": 18,
+   "source": "base/Metadata/Items/Amulets/FourAmuletB1a",
+   "hit_tag": true,
+   "status": "refused",
+   "reason": "hit: no resolved spell damage",
+   "weapon_class": null
+  },
+  {
+   "effect_id": "LingeringIllusionSpawnPlayer",
+   "level": 18,
+   "source": "base/Metadata/Items/Amulets/FourAmuletB1a",
+   "hit_tag": false,
+   "status": "refused",
+   "reason": "hit: no direct hit tag",
+   "weapon_class": null
+  },
+  {
+   "effect_id": "MagmaSprayPlayer",
+   "level": 18,
+   "source": "base/Metadata/Items/Amulets/FourAmuletB1a",
+   "hit_tag": true,
+   "status": "refused",
+   "reason": "hit: missing weapon or unsupported requirement",
+   "weapon_class": null
+  },
+  {
+   "effect_id": "ArcaneParryExplosionPlayer",
+   "level": 18,
+   "source": "base/Metadata/Items/Amulets/FourAmuletB1a",
+   "hit_tag": true,
+   "status": "refused",
+   "reason": "hit: missing weapon or unsupported requirement",
+   "weapon_class": null
+  },
+  {
+   "effect_id": "TriggeredWindDancerPlayer",
+   "level": 18,
+   "source": "base/Metadata/Items/Amulets/FourAmuletB1a",
+   "hit_tag": true,
+   "status": "refused",
+   "reason": "hit: missing weapon or unsupported requirement",
+   "weapon_class": null
+  },
+  {
+   "effect_id": "WarBannerPlayer",
+   "level": 18,
+   "source": "base/Metadata/Items/Amulets/FourAmuletB1a",
+   "hit_tag": false,
+   "status": "refused",
+   "reason": "hit: no direct hit tag",
+   "weapon_class": null
+  },
+  {
+   "effect_id": "DefianceBannerPlayer",
+   "level": 18,
+   "source": "base/Metadata/Items/Amulets/FourAmuletB1a",
+   "hit_tag": false,
+   "status": "refused",
+   "reason": "hit: no direct hit tag",
+   "weapon_class": null
+  },
+  {
+   "effect_id": "DreadBannerPlayer",
+   "level": 18,
+   "source": "base/Metadata/Items/Amulets/FourAmuletB1a",
+   "hit_tag": false,
+   "status": "refused",
+   "reason": "hit: no direct hit tag",
+   "weapon_class": null
+  },
+  {
+   "effect_id": "TriggeredTrailOfCaltropsPlayer",
+   "level": 18,
+   "source": "base/Metadata/Items/Amulets/FourAmuletB1a",
+   "hit_tag": true,
+   "status": "refused",
+   "reason": "hit: missing weapon or unsupported requirement",
+   "weapon_class": null
+  },
+  {
+   "effect_id": "ConvalescenceActivePlayer",
+   "level": 18,
+   "source": "base/Metadata/Items/Amulets/FourAmuletB1a",
+   "hit_tag": false,
+   "status": "refused",
+   "reason": "hit: no direct hit tag",
+   "weapon_class": null
+  },
+  {
+   "effect_id": "IronWardNovaPlayer",
+   "level": 18,
+   "source": "base/Metadata/Items/Amulets/FourAmuletB1a",
+   "hit_tag": true,
+   "status": "refused",
+   "reason": "hit: no resolved spell damage",
+   "weapon_class": null
+  },
+  {
+   "effect_id": "SavageFuryActivePlayer",
+   "level": 18,
+   "source": "base/Metadata/Items/Amulets/FourAmuletB1a",
+   "hit_tag": false,
+   "status": "refused",
+   "reason": "hit: no direct hit tag",
+   "weapon_class": null
+  },
+  {
+   "effect_id": "SeethingMetalProjectilePlayer",
+   "level": 18,
+   "source": "base/Metadata/Items/Amulets/FourAmuletB1a",
+   "hit_tag": false,
+   "status": "refused",
+   "reason": "hit: no direct hit tag",
+   "weapon_class": null
+  },
+  {
+   "effect_id": "SpiritsOfSoleraiSpell",
+   "level": 18,
+   "source": "base/Metadata/Items/Amulets/FourAmuletB1a",
+   "hit_tag": true,
+   "status": "refused",
+   "reason": "hit: missing payment components",
+   "weapon_class": null
+  },
+  {
+   "effect_id": "BlinkPlayer",
+   "level": 18,
+   "source": "base/Metadata/Items/Amulets/FourAmuletB1b",
+   "hit_tag": false,
+   "status": "refused",
+   "reason": "hit: no direct hit tag",
+   "weapon_class": null
+  },
+  {
+   "effect_id": "MirageArcherSpawnPlayer",
+   "level": 18,
+   "source": "base/Metadata/Items/Amulets/FourAmuletB1b",
+   "hit_tag": false,
+   "status": "refused",
+   "reason": "hit: no direct hit tag",
+   "weapon_class": null
+  }
+ ]
+}

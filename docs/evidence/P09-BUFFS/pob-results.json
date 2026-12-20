@@ -1,0 +1,85 @@
+{
+ "banner_l14": {
+  "accuracy_inc": [
+   [
+    50,
+    "Skill:WarBannerPlayer"
+   ]
+  ],
+  "damage_more": [
+   [
+    25,
+    "Skill:WarBannerPlayer"
+   ]
+  ],
+  "speed_inc": []
+ },
+ "breach_l18_10": {
+  "gain_as_chaos": 100
+ },
+ "breach_l18_5": {
+  "gain_as_chaos": 50
+ },
+ "breach_l18_resonance_10": {
+  "gain_as_chaos": 120
+ },
+ "breach_l1_10": {
+  "gain_as_chaos": 70
+ },
+ "despair_blasphemy": {
+  "chaos_resist": [
+   [
+    -26,
+    "Skill:DespairPlayer"
+   ]
+  ]
+ },
+ "despair_blasphemy_heightened_unique": {
+  "chaos_resist": [
+   [
+    -16,
+    "Skill:DespairPlayer"
+   ]
+  ]
+ },
+ "despair_blasphemy_unique": {
+  "chaos_resist": [
+   [
+    -13,
+    "Skill:DespairPlayer"
+   ]
+  ]
+ },
+ "despair_heightened": {
+  "chaos_resist": [
+   [
+    -59,
+    "Skill:DespairPlayer"
+   ]
+  ]
+ },
+ "despair_normal": {
+  "chaos_resist": [
+   [
+    -47,
+    "Skill:DespairPlayer"
+   ]
+  ]
+ },
+ "despair_unique": {
+  "chaos_resist": [
+   [
+    -24,
+    "Skill:DespairPlayer"
+   ]
+  ]
+ },
+ "direstrike_wp": {
+  "damage_inc": [
+   [
+    70,
+    "Skill:SupportDirestrikePlayerTwo"
+   ]
+  ]
+ }
+}

@@ -13,7 +13,7 @@ from .encounter import Action, Result
 from .mitigation import Enemy
 from .typed_hit import Breakdown, CritInput, FollowUp, resolve_hit
 from ..catalog import item_quality as item_quality_catalog
-from . import conversion, modifiers, round3 as round3_module
+from . import buffs as buffs_module, conversion, modifiers, round3 as round3_module
 from .events import DEFAULT_MAX_EVENTS, EventLimitExceeded
 from .timed_replay import TimedReplay, TimedRequest, TimedReport
 
@@ -59,6 +59,8 @@ class HitRequest:
     # Catalog v4: the distance to the target in metres (int or Fraction, whole tenths). A support whose damage scales with distance
     # (Close Combat) applies only when it is declared. Default None keeps every earlier result.
     distance: object = None
+    # #320, opt-in: a `combat.buffs.Applied` (rows, gain-as rows and enemy resistance points of buff skills). Default None keeps every earlier result.
+    buffs: object = None
     # Dual wield (opt-in): the worn weapon slot ("Weapon 1" or "Weapon 2") whose local stats this hit uses. Default None keeps every
     # earlier result, including the refusal of two worn weapons.
     hand: str | None = None
@@ -204,7 +206,7 @@ class DamageReplay:
         # Opt-in: catalog.mark_effects index ({effect id: {...}}) for the Marked enemy state named by an effect id (round 3).
         self.marks = None
         if (not isinstance(damage, dict) or damage.get("schema") not in ("catalog.base_damage/1", "catalog.typed_damage/1",
-                                                                "catalog.typed_damage/2", "catalog.typed_damage/3")
+                                                                "catalog.typed_damage/2", "catalog.typed_damage/3", "catalog.typed_damage/4")
                 or content_hash(damage) != damage_hash):
             raise ValueError("invalid or stale damage snapshot")
         _check_sources(profiles, damage)
@@ -262,7 +264,13 @@ class DamageReplay:
         if len(self._levels) != expected:
             raise ValueError("extra damage levels")
 
-        self._crit = damage["schema"] == "catalog.typed_damage/3"
+        self._crit = damage["schema"] in ("catalog.typed_damage/3", "catalog.typed_damage/4")
+        if damage["schema"] == "catalog.typed_damage/4" and (passives is not None or gear is not None) and (
+                conversions is None or conversions[0].get("schema") != skill_conversions.SCHEMA3):
+            # A /2 conversions snapshot has no rows for additional effects, so nodes and items would skip their conversions silently.
+            raise ValueError("typed_damage/4 (additional effects) with passives and gear needs a skill conversions /3 snapshot")
+        if damage["schema"] != "catalog.typed_damage/4" and conversions is not None and conversions[0].get("schema") == skill_conversions.SCHEMA3:
+            raise ValueError("a skill conversions /3 snapshot goes with typed_damage/4")
         self._sets = self._crit or damage["schema"] == "catalog.typed_damage/2"
         self._typed = self._sets or damage["schema"] == "catalog.typed_damage/1"
         self._rule = ("typed-hit/3" if self._crit else "typed-hit/2" if self._sets
@@ -285,7 +293,7 @@ class DamageReplay:
             if self._v4:
                 if conversions is None:
                     raise ValueError("nodes and items need a skill conversions snapshot")
-                if conversions[0].get("schema") != skill_conversions.SCHEMA2:
+                if conversions[0].get("schema") not in (skill_conversions.SCHEMA2, skill_conversions.SCHEMA3):
                     raise ValueError("typed-hit/4 is retired: a skill conversions /2 snapshot is required")
                 self._conv = skill_conversions.load(*conversions)
                 self._conv_mods = skill_conversions.details(conversions[0])
@@ -667,6 +675,12 @@ class DamageReplay:
                 if entry is not None and is_v3(entry):
                     support_rows += v3_rows(key, entry, self.support_wording, None if dm is None else int(dm))
                     cost_pct = cost_pct * Fraction(entry.get("cost_pct", 100), 100)
+        if req.buffs:
+            if not self._v4:
+                raise ValueError("buffs need typed-hit/5 snapshots")
+            support_rows = list(support_rows) + list(req.buffs.rows)
+            if req.buffs.enemy:
+                req = replace(req, enemy=buffs_module.apply_enemy(req.enemy, req.buffs.enemy))
         if self._typed:
             key = req.skill, req.level
             meta = self._meta[key]
@@ -722,6 +736,8 @@ class DamageReplay:
                 conv_mods = list(conv_mods) + keystone_conv
             if r3 is not None and r3.gain:
                 conv_mods = list(conv_mods) + r3.gain
+            if req.buffs and req.buffs.gain:
+                conv_mods = list(conv_mods) + list(req.buffs.gain)
             if conv_mods:
                 # Conversion and gain-as act on the base by type, before INC and MORE.
                 ranges = conversion.apply(ranges, conv_mods)
