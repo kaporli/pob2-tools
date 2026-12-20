@@ -213,6 +213,8 @@ Out of model, with the reason:
 
 Declared inputs: the layout, aim policy, hit delay, damage per hit, route and speed, windows, incoming workload and recovery, the pierce half width, the fork range, the fork angle and depth, the chain range of a projectile skill, the area rows, `minion_types`.
 
+Model-tier clear and boss workloads built on this module (definitions, thresholds, sensitivity): `docs/specs/workloads.md`.
+
 ## Acceptance of #82
 
 | Line | Status | Test (`tests/unit/test_scenario_geometry.py`) |

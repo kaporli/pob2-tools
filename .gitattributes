@@ -39,3 +39,7 @@ docs/evidence/PR-19-22-final-review/** -text whitespace=cr-at-eol
 
 # Preserve the signed synthetic XML bytes on Windows.
 benchmarks/chayula/inputs/twin.xml -text
+
+# P09-MODEL evidence and definitions are hashed by bytes: keep LF.
+benchmarks/p09-model-v1/** -text
+docs/evidence/P09-MODEL/** -text
