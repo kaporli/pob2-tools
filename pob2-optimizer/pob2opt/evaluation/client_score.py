@@ -279,6 +279,11 @@ class ClientScorer:
         if base.status != "scored":
             return UptimeScore(community, None, (), {}, (), ("uptime base score refused: " + "; ".join(base.reasons),), 0)
         recently = snap["recently_seconds"]
+        for w in scenario.declared:
+            info = up.classify(w, recently)
+            if info is not None and info[0] == "count":
+                return UptimeScore(community, None, (), {}, (), (
+                    f"{w!r}: a counted wording has no uptime; declare the charge count (Scenario.charges)",), 0)
         row_words = set()  # conditions some row of the build asks for, as the unconditioned score lists them
         for entry in base.unapplied:
             if entry[4].startswith("requires "):
@@ -294,12 +299,17 @@ class ClientScorer:
         for w in sorted(row_words | counted):
             info = up.classify(w, recently)
             if info is not None:
-                known[w] = (info, up.evaluate_condition(w, info, states, rates, scenario, hit_rate, enemy.window_s))
+                known[w] = (info, up.evaluate_condition(w, info, states, rates, scenario, hit_rate, enemy.window_s, recently))
         held = frozenset(w for w in build.conditions if w not in known)  # conditions the model does not read keep the declared value
+
+        unscored = []
 
         def evaluate(conditions, counts):
             out = self._score(replace(build, conditions=conditions, counts=counts), enemy)
-            return out.dps if out.status == "scored" else Fraction(0)
+            if out.status != "scored":
+                unscored.append((tuple(sorted(conditions)), tuple(sorted(counts.items())), "; ".join(out.reasons)))
+                return Fraction(0)
+            return out.dps
 
         # A counted wording no row asks for changes nothing: drop it so it adds no states.
         relevant = {w: v for w, v in known.items()
@@ -308,6 +318,9 @@ class ClientScorer:
             value, n = up.weighted(evaluate, relevant, states, held)
         except ValueError as exc:
             return UptimeScore(community, None, (), {}, (), (str(exc),), 0)
+        if unscored:
+            reasons = tuple(f"a condition state was not scored ({len(unscored)}): {unscored[0][2]}" for _ in (0,))
+            return UptimeScore(community, None, (), {}, (), reasons, n)
         used = {v[0][1] for v in relevant.values() if v[0][0] in ("count", "max", "have")}
         used |= {v[0][2] for v in relevant.values() if v[0][0] == "recent" and v[0][1] in ("gain", "consume")}
         return UptimeScore(community, _sig(value), tuple(c.as_dict() for _, c in relevant.values()),
@@ -405,7 +418,7 @@ class ClientScorer:
             except ValueError as exc:
                 return self._finish(self._refused(["mana: " + str(exc)]))
         if probe is not None:
-            probe.update(crit_pct=float(b.crit_pct), melee="Melee" in self.replay._tags[build.skill])
+            probe.update(crit_pct=float(b.crit_pct), melee="Melee" in self.replay.skill_tags(build.skill))
         ranked = cov >= self.threshold
         reasons = () if ranked else (f"coverage {float(cov):.4f} below threshold {float(self.threshold):.4f}",)
         return self._finish(Score(

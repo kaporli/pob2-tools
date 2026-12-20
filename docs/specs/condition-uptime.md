@@ -16,7 +16,7 @@ pinned digests are the same. Parent #80, #89, #23. What remains is at the end.
 | Which stats the build has | the raw stat ids and values of its nodes and worn item mods (`combat.mana_model.raw_stats`), not the lexicon rows |
 
 Snapshot: `catalog/charge_sources.py`, schema `catalog.charge_sources/1`, Steam build 27491293, digest
-`149c7fc9d47a022aa5b511c5f6c4bd81894c78931f18ac04d84e09fee30f320f` (same on Python 3.10 and 3.12). Pass it as
+`74508bfc94a554389629985bec52ed2f4250ecca5978673a1a3dfa8c3150adcc` (same on Python 3.10 and 3.12). Pass it as
 `from_client(..., hashes={..., "uptime": DIGEST})` or `ClientScorer(..., uptime=snapshot)`. The pins gain an `uptime` entry only then.
 
 Generators read (22 ids; each is a trigger with a chance or an "always"): on Hit (`add_<type>_charge_on_skill_hit_%`,
@@ -27,7 +27,7 @@ Generators read (22 ids; each is a trigger with a chance or an "always"): on Hit
 (`power_charge_on_block_%_chance`), on Stun (`chance_to_gain_power_charge_on_stun_%`). `chance_to_gain_1_more_<type>_charge_%` raises
 charges per gain to 1 + chance. `max_<type>_charges` adds to the maximum. `<type>_charge_duration_+%`,
 `base_frenzy_charge_duration_+%`, `charge_duration_+%` and `base_charge_duration_+%` add to the duration (same type and all types, one sum).
-The classification of each stat (type, trigger) is engine vocabulary read off the stat text.
+The classification of each stat (type, trigger) is engine vocabulary read off the stat text; a stat with no English text (`add_<type>_charge_on_kill`, `add_<type>_charge_on_melee_critical_strike` for two types, and so on) is classified by id only and flagged `classified_by_id` in the snapshot.
 
 ## What is declared (`combat.uptime.Scenario`), each labelled "declared" in the report
 
@@ -50,13 +50,19 @@ a Hit trigger = use rate x hits per use x hit chance; of a Critical Hit trigger 
    joint state of the conditions (each state scored with its conditions and counts). Scaling a modifier by its uptime would differ
    because buckets multiply. At most 512 states; more is refused with the reason (declare some conditions).
 2. **Independence.** Conditions are independent, except all charge conditions of one type, which are functions of one charge count.
+   This is wrong where conditions share a cause: "crit recently" and Power Charges from crits both follow the same crits, and
+   "hit recently" and "full life" both follow the enemy's hits. The mixture then over- or under-weights the joint states.
 3. **Charge count.** Gains are a Poisson stream, charges per second = events per second x chance x (1 + additional charge chance).
    * "independent": each charge lasts the duration alone; the count is Poisson(rate x duration) capped at the maximum (a floor at the
-     cap, as a gain at the cap would refresh the oldest charge).
+     cap, as a gain at the cap would refresh the oldest charge). The count itself stays a Poisson mean, so with an
+     additional-charge chance (gains of 1 or 2) it ignores overdispersion.
    * "shared": a gain refreshes all; P(k) = q^k (1 - q) for k below the maximum, P(max) = q^max, q = 1 - exp(-events x duration).
    The client does not say which; "independent" is the default. In "shared" the additional-charge chance is not applied to the count.
-4. **Recently.** An event stream of rate r gives uptime 1 - exp(-r x window) (window 4 s from the glossary, or the N of "in the past N
-   seconds"). "If you haven't ..." is the complement. Events read: critical hit, hit, kill, been hit, blocked, used a skill, consumed
+4. **Recently.** The window is 4 s (client glossary text, reported as `window_source`) or the N of "in the past N seconds". Hits and crits
+   of the skill are independent trials at the use rate, not a Poisson stream: uptime = 1 - (1 - p)^n, n = hits in the window, p = hit chance
+   (or hit chance x crit chance). Example: 2 hits a second at 30 percent crit, 4 seconds: "haven't crit" is 0.7^8 = 0.058, not e^-2.4 = 0.091.
+   The same holds for "gained a charge recently": trial generators multiply their misses. Kills, enemy hits and declared events have no trial
+   structure and are Poisson (1 - exp(-r x window)). "If you haven't ..." and "if you've not ..." are the complement. Events read: critical hit, hit, kill, been hit, blocked, used a skill, consumed
    or gained a Power, Frenzy or Endurance Charge.
 5. **Full Life.** Floor derived from the enemy profile: full until the first enemy hit, (1 / hit rate) / window, capped at 1, with no
    recovery between hits. No enemy hits (or `enemy_hits=False`): 1. Declarable.
@@ -74,7 +80,7 @@ a Hit trigger = use rate x hits per use x hit chance; of a Critical Hit trigger 
 before), `weighted_dps`, `conditions` (one per condition: uptime, basis `sources` / `declared` / `no source`, and what it came from:
 event, window, rate and its basis, label), `charges` (per type read: maximum with parts, duration with parts, generators with their
 events per second and rate basis, distribution, average, at least one, at maximum), `not_modelled`, `reasons`, `states`.
-`as_dict()` is the report. Refused (no weighted value, reason given): a build with a `ChargeMethod`, a refused community score, too many states.
+`as_dict()` is the report. Refused (no weighted value, reason given): a build with a `ChargeMethod`, a refused community score, too many states, a condition state the scorer does not score, a declared uptime for a counted wording (declare `Scenario.charges` instead).
 
 ## Oracle
 

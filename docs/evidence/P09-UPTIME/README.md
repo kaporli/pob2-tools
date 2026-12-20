@@ -15,11 +15,11 @@ python scripts/check_condition_uptime_pob.py --install <PoE2 Steam dir> --tools 
 To rerun PoB replace `--pob-results` by `--pob-root <PoB 0.26.0 checkout> --mcp <pob2-mcp checkout> --save-pob <file>` (the `Pob2Engine` class,
 not the MCP server; give absolute paths, the engine changes directory).
 
-## Client facts (`catalog.charge_sources/1`, digest `149c7fc9d47a022aa5b511c5f6c4bd81894c78931f18ac04d84e09fee30f320f`)
+## Client facts (`catalog.charge_sources/1`, digest `74508bfc94a554389629985bec52ed2f4250ecca5978673a1a3dfa8c3150adcc`)
 
 * Maximum of each charge type: 3 (`Character.ot`).
 * "Recently": ClientStrings `TutorialPanelGlossaryContent80`, "within the last four seconds".
-* 22 generator stat ids, 3 additional-charge stats, 5 duration stats, 3 maximum stats: all present in the `Stats` table; text kept in the snapshot.
+* 22 generator stat ids (the ones with no English text, such as `add_frenzy_charge_on_kill`, are classified by id only and flagged `classified_by_id`), 3 additional-charge stats, 5 duration stats, 3 maximum stats: all present in the `Stats` table; text kept in the snapshot.
 * No base charge duration found (Character.ot and its parent `nothing`, GameConstants, the BuffTemplates rows of the charge buffs, stat descriptions,
   ClientStrings). It is a declared scenario value. PoB's base is 15 s.
 
@@ -32,7 +32,7 @@ a type's increases and the all-charge increases add, and `max_<type>_charges` ro
 
 The distribution of the charge count, the recently uptimes, Full Life, Herald and the mixture are checked by unit tests with stated values
 (`tests/unit/test_condition_uptime.py`): for example 0.5 gains per second for 4 seconds is Poisson mean 2, so P(0) = e^-2 and
-P(3 or more) = 1 - 5 e^-2; a critical hit rate of 0.2 per second over 4 seconds gives uptime 1 - e^-0.8.
+P(3 or more) = 1 - 5 e^-2; 2 hits a second at 10 percent crit per hit over 4 seconds is 8 trials, so "haven't crit recently" is 0.9^8 = 0.430, not the Poisson e^-0.8 = 0.449 (the 30 percent crit case: 0.7^8 = 0.0576, not e^-2.4 = 0.0907).
 
 ## Worked example (synthetic fixture, not a real build)
 
@@ -44,7 +44,7 @@ frenzy source of 100 percent on kill, base duration 10 s, Herald declared 1.
 |---|---|---|
 | frenzy charges, average count | 2.828 of 3 | sources (Poisson mean 5, capped at 3) |
 | while at maximum frenzy charges | 0.8753 | sources |
-| critical hit recently (0.1 crits per second) | 0.3297 | sources (1 - e^-0.4) |
+| critical hit recently | 0.3366 | sources (1 - (1 - p)^n over the trials of 4 seconds) |
 | while affected by a herald | 1.0 | declared |
 
-Community score (no condition declared) 47.25 dps; uptime-weighted 116.38 dps.
+Community score (no condition declared) 47.25 dps; uptime-weighted 116.73 dps.

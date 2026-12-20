@@ -94,7 +94,8 @@ def build(ot_text, csd_text, stat_ids, strings):
     if missing:
         raise ValueError("stats missing from the client: " + ", ".join(missing))
     seconds, text = recently(strings)
-    gens = {s: {"charge": c, "trigger": g, "kind": k, "wording": wording(csd_text, s)} for s, (c, g, k) in sorted(GENERATORS.items())}
+    gens = {s: {"charge": c, "trigger": g, "kind": k, "wording": wording(csd_text, s),
+                            "classified_by_id": not wording(csd_text, s)} for s, (c, g, k) in sorted(GENERATORS.items())}
     return {"schema": SCHEMA, "character_maxima": maxima(ot_text), "recently_seconds": seconds, "recently_text": text,
             "generators": gens,
             "more": {s: {"charge": t, "wording": wording(csd_text, s)} for s, t in sorted(MORE.items())},

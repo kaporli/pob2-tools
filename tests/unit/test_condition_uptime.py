@@ -30,7 +30,8 @@ def test_snapshot_reads_the_window_maxima_and_pins_the_generators():
     s = snap()
     assert s["recently_seconds"] == 4 and s["character_maxima"] == {"power": 3, "frenzy": 3, "endurance": 3}
     assert s["generators"]["add_frenzy_charge_on_kill"] == {
-        "charge": "frenzy", "trigger": "kill", "kind": "always", "wording": 'text of add_frenzy_charge_on_kill'}
+        "charge": "frenzy", "trigger": "kill", "kind": "always", "wording": 'text of add_frenzy_charge_on_kill',
+        "classified_by_id": False}
     assert s["base_duration"] is None  # the client states none: the scenario declares it
     assert chs.load(s, chs.content_hash(s)) is s
     with pytest.raises(ValueError):
@@ -95,7 +96,8 @@ def rates(**kw):
 def test_trigger_rates_come_from_the_replay_and_the_declared_kill_rate():
     sc, r = rates(kill_rate=0.5)
     assert r["hit"][0] == 1.0 and r["crit"][0] == pytest.approx(0.2) and r["melee_crit"][0] == pytest.approx(0.2)
-    assert r["kill"] == (0.5, "declared kill rate") and r["hit_taken"] == (0.0, "no source")
+    assert r["hit"][2:] == (2.0, 0.5) and r["crit"][2:] == (2.0, pytest.approx(0.1))  # trials per second, chance per trial
+    assert r["kill"][:2] == (0.5, "declared kill rate") and r["kill"][2] is None and r["hit_taken"][0] == 0.0
     assert up.trigger_rates(2.0, 50, 20, False, sc, None)["melee_crit"][0] == 0.0  # not a Melee skill
 
 
@@ -138,9 +140,12 @@ def test_condition_uptimes_and_their_labels():
 
     def ev(w):
         return up.evaluate_condition(w, up.classify(w, 4), st, r, sc, 2.0, 10.0)
-    crit = ev("if you've dealt a Critical Hit Recently")   # 0.2 crits/s over 4 s
-    assert crit.uptime == pytest.approx(1 - math.exp(-0.8)) and crit.basis == "sources"
-    assert ev("if you haven't dealt a Critical Hit Recently").uptime == pytest.approx(math.exp(-0.8))
+    crit = ev("if you've dealt a Critical Hit Recently")   # 2 hits/s, 10% crit per trial: 8 trials in 4 s
+    assert crit.uptime == pytest.approx(1 - 0.9 ** 8) and crit.basis == "sources"
+    assert crit.detail["window_source"] == "client glossary text"
+    assert ev("if you haven't dealt a Critical Hit Recently").uptime == pytest.approx(0.9 ** 8)
+    assert ev("if you've not dealt a Critical Hit Recently").uptime == pytest.approx(0.9 ** 8)
+    assert ev("if you have not dealt a Critical Hit Recently").uptime == pytest.approx(0.9 ** 8)
     assert ev("if you've killed an enemy recently").uptime == pytest.approx(1 - math.exp(-1))
     herald = ev("while affected by a Herald")
     assert (herald.uptime, herald.basis, herald.detail["label"]) == (1.0, "declared", "Herald of Ice reserved")
@@ -173,7 +178,7 @@ def test_weighted_is_the_expected_value_over_independent_states():
 def test_weighted_mixes_the_charge_count_and_the_maximum_together():
     sc = up.Scenario(10, charges={})
     s = snap()
-    r = {"hit": (1.0, "x")}
+    r = {"hit": (1.0, "x", 1.0, 1.0)}
     rows = stats(("add_power_charge_on_skill_hit_%", 100))
     st = {t: up.charge_state(t, rows, s, r, sc) for t in up.TYPES}
     p = st["power"].dist
@@ -269,3 +274,39 @@ def test_default_scores_and_digests_are_untouched_by_the_option():
     b = cs.ClientScorer(engine2, costs2, None, {"damage": "t"}, cs.THRESHOLD, uptime=snap())
     bd = build(supports=(("SupRecent", 1),))
     assert a.score(bd, bare()).digest == b.score(bd, bare()).digest
+
+
+def test_a_trial_stream_is_not_a_poisson_stream():
+    # 2 hits a second at 30% crit per hit, 4 seconds: 8 trials. Not having crit is 0.7^8 = 0.0576, not e^-2.4 = 0.0907.
+    sc = up.Scenario(10)
+    r = up.trigger_rates(2.0, 100, 30, False, sc, None)
+    st = {t: up.charge_state(t, [], snap(), r, sc) for t in up.TYPES}
+    w = "if you haven't dealt a Critical Hit Recently"
+    assert up.evaluate_condition(w, up.classify(w, 4), st, r, sc, None, 10.0).uptime == pytest.approx(0.7 ** 8)
+    # the generated-charge stream is a trial stream too: 20% per crit, two streams multiply their misses
+    rows = stats(("add_power_charge_on_critical_strike_%", 20), ("add_power_charge_on_skill_hit_%", 10))
+    p = up.charge_state("power", rows, snap(), r, sc)
+    g = "if you've gained a Power Charge recently"
+    miss = (1 - 0.3 * 0.2) ** 8 * (1 - 0.1) ** 8
+    assert up.evaluate_condition(g, up.classify(g, 4), {**st, "power": p}, r, sc, None, 10.0).uptime == pytest.approx(1 - miss)
+
+
+def test_a_state_that_is_not_scored_refuses_the_weighted_value():
+    sc = uptime_scorer()
+    b = build(supports=(("SupRecent", 1),))
+    real = sc._score
+    calls = []
+
+    def flaky(bd, enemy, probe=None):
+        calls.append(1)
+        out = real(bd, enemy, probe)
+        return cs.replace(out, status="refused", reasons=("hit: boom",)) if len(calls) > 3 else out
+    sc._score = flaky
+    out = sc.score_uptime(b, bare(), up.Scenario(10))
+    assert out.weighted_dps is None and "not scored" in out.reasons[0] and "boom" in out.reasons[0]
+
+
+def test_a_declared_uptime_for_a_counted_wording_is_refused():
+    sc = uptime_scorer()
+    out = sc.score_uptime(build(supports=(("SupFrenzy", 1),)), bare(), up.Scenario(10, declared={"per Frenzy Charge": (1, "x")}))
+    assert out.weighted_dps is None and "Scenario.charges" in out.reasons[0]

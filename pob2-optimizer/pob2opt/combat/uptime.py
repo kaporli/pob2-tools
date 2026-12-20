@@ -10,11 +10,14 @@ Model choices (also in docs/specs/condition-uptime.md):
 2. Distinct conditions are independent, except the charge conditions of one type, which are all functions of one charge count.
 3. Charges: gains are a Poisson stream (charges per second = events per second x chance x charges per gain). Two expiry
    readings, declared in the scenario: "independent" (each charge lasts the duration alone: count ~ Poisson(rate x duration),
-   capped at the maximum, a floor at the cap because a gain at the cap refreshes the oldest) or "shared" (a gain refreshes the
+   capped at the maximum, a floor at the cap because a gain at the cap refreshes the oldest; with an additional-charge chance
+   the arrivals are treated as Poisson, which ignores their overdispersion) or "shared" (a gain refreshes the
    duration of all: count is geometric, P(k) = q^k (1 - q) below the cap, q = 1 - exp(-events x duration)). The client does
    not state it.
-4. "Recently" is the client's four seconds (a glossary entry); "in the past N seconds" is N. An event stream of rate r gives
-   P(at least once in the window) = 1 - exp(-r x window); "haven't" is the complement.
+4. "Recently" is the client's four seconds (glossary text); "in the past N seconds" is N. Hits and crits of the skill are
+   independent trials at the use rate (n = trials in the window, a regular replay, not a Poisson stream): P(at least once) =
+   1 - (1 - p)^n, p the chance per trial (hit chance, or hit chance x crit chance). Kills and declared events have no trial
+   structure and are Poisson: 1 - exp(-r x window). Several streams multiply their misses. "haven't" is the complement.
 5. A condition with no source (no generator, no declared event, nothing in the scenario) has uptime 0. A declared value
    is used as stated and labelled "declared".
 """
@@ -104,6 +107,26 @@ def window_uptime(rate, seconds):
     return -math.expm1(-rate * seconds) if rate > 0 else 0.0
 
 
+NONE = (0.0, "no source", None, None)
+
+
+def log_miss(rate, scale=1.0):
+    """ln P(no event in one second) of a stream `(events per s, basis, trials per s, p)`, its chance scaled by `scale`.
+    A stream with trials is regular with independent trials; one without is Poisson."""
+    events, _, trials, p = rate
+    if trials is None:
+        return -events * scale
+    q = p * scale
+    if trials <= 0 or q <= 0:
+        return 0.0
+    return float("-inf") if q >= 1 else trials * math.log1p(-q)
+
+
+def trial_uptime(logmiss, seconds):
+    """P(at least one event in `seconds`) from `log_miss` values summed over the streams."""
+    return -math.expm1(logmiss * seconds) if logmiss < 0 else 0.0
+
+
 # Wordings of conditions the model reads. Matching is on the game's condition string, case-insensitive.
 _TYPE = r"(power|frenzy|endurance)"
 COUNT = re.compile(r"^per " + _TYPE + r" charges?$", re.I)
@@ -111,7 +134,7 @@ AT_MAX = re.compile(r"\bat (?:maximum|max) " + _TYPE + r" charges?\b|\bhave maxi
 HAVE = re.compile(r"\b(?:while|if|when) you have (?:at least )?(?:an?|one|\d+) " + _TYPE + r" charges?\b", re.I)
 HERALD = re.compile(r"\bwhile affected by (?:a |an )?herald\b", re.I)
 FULL_LIFE = re.compile(r"\bwhile on full life\b|\bwhile at full life\b", re.I)
-RECENT = re.compile(r"\bif you(?:'ve| have|'ve not| haven't| have not)\s+(.+?)\s+(recently|in the past (\w+|\d+) seconds?)$",
+RECENT = re.compile(r"\bif you(?:'ve not| have not| haven't|'ve| have)\s+(.+?)\s+(recently|in the past (\w+|\d+) seconds?)$",
                     re.I)
 _NUM = {"two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "eight": 8, "ten": 10}
 # event phrase -> event name. gain and consume carry the charge type.
@@ -173,6 +196,7 @@ class ChargeState:
     basis: str  # "sources", "declared" or "no source"
     maximum_parts: list
     duration_parts: list
+    log_miss: float = 0.0  # ln P(no gain event in one second), from the trial and Poisson streams of the generators
 
     @property
     def average(self):
@@ -197,35 +221,40 @@ class ChargeState:
 
 
 def trigger_rates(score_rate, hit_pct, crit_pct, melee, scenario, enemy_hit_rate):
-    """{trigger: (events per second, basis)}: what each generator trigger occurs at, from the replay or declared."""
-    hits = score_rate * scenario.hits_per_use * hit_pct / 100
-    rates = {"hit": (hits, "use rate x hits per use x hit chance, timed replay"),
-             "crit": (hits * crit_pct / 100, "hit rate x crit chance"),
-             "melee_crit": (hits * crit_pct / 100 if melee else 0.0, "hit rate x crit chance, Melee skill only"),
-             "kill": (float(scenario.kill_rate), "declared kill rate" if scenario.kill_rate else "no source"),
-             "use": (score_rate, "use rate, timed replay")}
+    """{trigger: (events per second, basis, trials per second, chance per trial)}: what each trigger occurs at, from the replay or
+    declared. Hits and crits are trials (one per hit of a use); the others are Poisson (trials None)."""
+    trials = score_rate * scenario.hits_per_use
+    hit_p = hit_pct / 100
+    crit_p = hit_p * crit_pct / 100
+    rates = {"hit": (trials * hit_p, "use rate x hits per use x hit chance, timed replay", trials, hit_p),
+             "crit": (trials * crit_p, "hit rate x crit chance", trials, crit_p),
+             "melee_crit": ((trials * crit_p, "hit rate x crit chance, Melee skill only", trials, crit_p) if melee
+                            else (0.0, "no source: not a Melee skill", None, None)),
+             "kill": ((float(scenario.kill_rate), "declared kill rate", None, None) if scenario.kill_rate else NONE),
+             "use": (score_rate, "use rate, timed replay", score_rate, 1.0)}
     for name in ("hit_taken", "block", "stun"):
         if name in scenario.events:
-            rates[name] = (float(scenario.events[name]), "declared")
+            rates[name] = (float(scenario.events[name]), "declared", None, None)
         elif name == "hit_taken" and scenario.enemy_hits and enemy_hit_rate:
-            rates[name] = (float(enemy_hit_rate), "enemy hit rate, evasion not applied (an upper bound)")
+            rates[name] = (float(enemy_hit_rate), "enemy hit rate, evasion not applied (an upper bound)", None, None)
         else:
-            rates[name] = (0.0, "no source")
+            rates[name] = NONE
     for name, v in scenario.events.items():
-        rates.setdefault(name, (float(v), "declared"))
+        rates.setdefault(name, (float(v), "declared", None, None))
     return rates
 
 
 def charge_state(charge, stats, snapshot, rates, scenario):
     """The `ChargeState` of one type from the build's raw stats [(source, stat id, value)] and the trigger rates."""
-    gens, more = [], 0
+    gens, more, lmiss = [], 0, 0.0
     maximum_parts, duration_inc = [("Character.ot base", snapshot["character_maxima"][charge])], []
     for source, stat, value in stats:
         g = snapshot["generators"].get(stat)
         if g and g["charge"] == charge:
             chance = 100 if g["kind"] == "always" else value
-            rate, basis = rates.get(g["trigger"], (0.0, "no source"))
-            gens.append((source, stat, g["trigger"], chance, rate * chance / 100, basis))
+            r = rates.get(g["trigger"], NONE)
+            gens.append((source, stat, g["trigger"], chance, r[0] * chance / 100, r[1]))
+            lmiss += log_miss(r, chance / 100)
         elif snapshot["more"].get(stat, {}).get("charge") == charge:
             more += value
         elif stat == f"max_{charge}_charges":
@@ -234,8 +263,9 @@ def charge_state(charge, stats, snapshot, rates, scenario):
             duration_inc.append((source, value))
     for chg, trig, chance, label in scenario.sources:
         if chg == charge:
-            rate, basis = rates.get(trig, (0.0, "no source"))
-            gens.append(("declared", label, trig, chance, rate * chance / 100, "declared source; " + basis))
+            r = rates.get(trig, NONE)
+            gens.append(("declared", label, trig, chance, r[0] * chance / 100, "declared source; " + r[1]))
+            lmiss += log_miss(r, chance / 100)
     maximum = sum(v for _, v in maximum_parts)
     inc = sum(v for _, v in duration_inc)
     duration = scenario.duration_s * (100 + inc) / 100
@@ -252,7 +282,7 @@ def charge_state(charge, stats, snapshot, rates, scenario):
         basis = "sources" if events > 0 else "no source"
     return ChargeState(charge, maximum, duration, gens, more, events * per_gain, dist, basis,
                        [list(p) for p in maximum_parts],
-                       [["base (declared)", scenario.duration_s]] + [list(p) for p in duration_inc])
+                       [["base (declared)", scenario.duration_s]] + [list(p) for p in duration_inc], lmiss)
 
 
 @dataclass
@@ -270,7 +300,7 @@ class Condition:
         return out
 
 
-def evaluate_condition(wording, info, charges, rates, scenario, enemy_hit_rate, window_s):
+def evaluate_condition(wording, info, charges, rates, scenario, enemy_hit_rate, window_s, recently_s=4):
     """`Condition` of a classified wording. charges: {type: ChargeState}."""
     kind = info[0]
     declared = {k.lower(): v for k, v in scenario.declared.items()}  # the game's wording and a stat id's words differ in case
@@ -296,15 +326,17 @@ def evaluate_condition(wording, info, charges, rates, scenario, enemy_hit_rate, 
     _, event, charge, window, negated = info
     name = f"{event}_{charge}" if charge else event
     if event == "gain":
-        r, basis = charges[charge].charges_per_s, "generated charges per second"
+        r, basis = charges[charge].charges_per_s, "generated charges per second (trial streams as trials)"
+        u = trial_uptime(charges[charge].log_miss, window)
     else:
-        r, basis = rates.get(name, (0.0, "no source"))
-    u = window_uptime(r, window)
+        stream = rates.get(name, NONE)
+        r, basis = stream[0], stream[1]
+        u = trial_uptime(log_miss(stream), window)
     if negated:
         u = 1.0 - u
     return Condition(wording, kind, u, "sources" if r > 0 else "no source",
                      {"event": name, "window_s": window, "events_per_s": sig(r), "rate_basis": basis,
-                      "negated": negated})
+                      "negated": negated, **({"window_source": "client glossary text"} if window == recently_s else {})})
 
 
 def weighted(evaluate, conditions, charges, base_conditions):
