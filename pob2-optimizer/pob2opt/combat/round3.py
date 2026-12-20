@@ -39,7 +39,7 @@ NEEDS_STATE = "enemy state required"
 WITHERED_FIRE = "not modeled: fire_damage_taken_+%_from_hits per Withered stack (engine model choice: chaos only)"
 SUNDERED = "SunderedArmourEffect"  # `{0}% increased effect of Fully Broken Armour`
 FULLY_BROKEN = "Fully Broken Armour"
-EXPOSURE, INTIMIDATED, WITHERED = "Exposure", "Intimidated", "Withered"
+EXPOSURE, INTIMIDATED, WITHERED, MARKED = "Exposure", "Intimidated", "Withered", "Marked"
 # Effect stats of the enemy states: row name -> the state they scale. `{0}% increased Exposure Effect`, `{0}% increased effect of
 # Intimidate`, `{0}% increased Withered Magnitude`.
 STATE_EFFECTS = {SUNDERED: FULLY_BROKEN, "ExposureEffect": EXPOSURE, "IntimidateEffect": INTIMIDATED, "WitheredEffect": WITHERED}
@@ -101,6 +101,7 @@ class Taken:
     elemental_floor: int = 0
     states: dict = field(default_factory=dict)   # check_states() of the request
     effect: dict = field(default_factory=dict)   # state name -> sum of its effect rows (percent)
+    counts: dict = field(default_factory=dict)   # the request's counted wordings
 
     @property
     def sundered(self):
@@ -119,7 +120,24 @@ class Taken:
             return Fraction(0)
         return min(Fraction(self.states[INTIMIDATED]) * self.scale(INTIMIDATED), Fraction(100))
 
-    def enemy(self, enemy, base=None):
+    def marked_pct(self, marks=None):
+        """Percent increased damage taken of the Marked state: the caller's percent, or min(per enemy x count, cap) of the named mark
+        effect (`catalog.mark_effects`; the count is `counts[wording]`, the client wording of the mark). 0 without the state."""
+        if MARKED not in self.states:
+            return Fraction(0)
+        value = self.states[MARKED]
+        if type(value) is int:
+            return Fraction(value)
+        if marks is None:
+            raise ValueError("a Marked state named by a skill needs a mark effects snapshot")
+        if value not in marks:
+            raise ValueError(f"unknown mark effect {value!r}")
+        entry = marks[value]
+        if entry["wording"] not in self.counts:
+            raise ValueError(f"the Marked state of {value} needs counts[{entry['wording']!r}]")
+        return Fraction(min(entry["per_enemy"] * self.counts[entry["wording"]], entry["cap"]))
+
+    def enemy(self, enemy, base=None, marks=None):
         """The enemy with this hit's penetration and enemy states, or the enemy itself when none applies. base: the enemy states
         snapshot (`catalog.enemy_states.load`): the client's increased physical damage taken of fully broken armour and the most
         Withered stacks. Each state's magnitude is the caller's, scaled by the state's effect rows: x (100 + sum) / 100."""
@@ -137,6 +155,9 @@ class Taken:
             out["exposure"] = tuple((t, p * scale(EXPOSURE)) for t, p in self.states[EXPOSURE])
         if INTIMIDATED in self.states:
             out["taken_pct"] = Fraction(self.states[INTIMIDATED]) * scale(INTIMIDATED)
+        if MARKED in self.states:
+            # Same additive bucket as Intimidated: both are increased damage taken.
+            out["taken_pct"] += self.marked_pct(marks)
         if WITHERED in self.states:
             stacks, per = self.states[WITHERED]
             if base is None:
@@ -204,6 +225,7 @@ def take(rows, tags, attack, conditions=frozenset(), counts=None, choices=(), st
             out.gain.append((r["name"], value))
             out.applied.append(_key(r, r["value"]))
     out.states = states
+    out.counts = dict(counts)
     if WITHERED in states:
         stacks, per = states[WITHERED]
         # The client buff lists fire damage taken from hits per stack next to chaos (`fire_damage_taken_+%_from_hits`); the engine
@@ -222,15 +244,17 @@ def check_states(states):
     """{state name: magnitude} of the enemy states a request names. Forms:
     "Fully Broken Armour" (its base effect is the client's); ("Exposure", ((type, points), ...)) with types fire, cold, lightning:
     resistance points taken off; ("Intimidated", percent): increased damage taken; ("Withered", stacks, percent per stack): increased
-    chaos damage taken per stack. The caller gives the three magnitudes: the client holds them on the skill that applies the state
+    chaos damage taken per stack; ("Marked", percent) or ("Marked", effect id): increased damage taken of a marked enemy, the percent
+    the caller's or read from the named mark skill's client stats (`catalog.mark_effects`, with the count of nearby enemies in `counts`),
+    added to Intimidated's. The caller gives the three magnitudes: the client holds them on the skill that applies the state
     (for example `all_exposure_on_hit_magnitude` for exposure), not on the state."""
     if not isinstance(states, (tuple, list, frozenset)):
         raise ValueError("enemy states must be a tuple")
     out = {}
     for s in states:
         name = s if isinstance(s, str) else s[0] if isinstance(s, tuple) and s else None
-        if name in out or name not in (FULLY_BROKEN, EXPOSURE, INTIMIDATED, WITHERED):
-            raise ValueError(f"unknown or repeated enemy state {s!r}; the engine models {FULLY_BROKEN!r}, Exposure, Intimidated, Withered")
+        if name in out or name not in (FULLY_BROKEN, EXPOSURE, INTIMIDATED, WITHERED, MARKED):
+            raise ValueError(f"unknown or repeated enemy state {s!r}; the engine models {FULLY_BROKEN!r}, Exposure, Intimidated, Withered, Marked")
         if name == FULLY_BROKEN:
             if s != FULLY_BROKEN:
                 raise ValueError("Fully Broken Armour takes no magnitude")
@@ -244,6 +268,10 @@ def check_states(states):
                     raise ValueError(f"Exposure types are {EXPOSED}, each once")
                 pairs[t] = _count(p, "exposure points")
             out[name] = tuple(sorted(pairs.items()))
+        elif name == MARKED:
+            if len(s) != 2 or not (type(s[1]) is str and s[1] or type(s[1]) is int and s[1] >= 0):
+                raise ValueError("Marked needs a percent or a mark effect id")
+            out[name] = s[1]
         elif name == INTIMIDATED:
             if len(s) != 2:
                 raise ValueError("Intimidated needs a percent")

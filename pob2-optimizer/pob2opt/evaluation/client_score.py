@@ -193,6 +193,7 @@ class ClientScorer:
         self.rule = (COVERAGES[coverage] + ("+support-wording" if getattr(replay, "support_wording", None) else "")
                      + ("+round3" if getattr(replay, "round3", False) else "") + ("+mana" if mana else "")
                      + ("+mages-legacy" if mages_legacy is not None else "")
+                     + ("+quality" if getattr(replay, "item_quality", None) is not None else "")
                      + ("+options" if getattr(passives, "overrides", None) is not None else "")
                      + {"": "", "on-tree": "+tree", "connected": "+tree-connected"}[tree])
         # #303 (opt-in): "on-tree" refuses a build that allocates a node off the passive tree; "connected" also one not joined
@@ -273,7 +274,8 @@ class ClientScorer:
             d = defences(self.index, build.class_name, build.level, tuple(build.nodes), tuple(build.items),
                          self.passives, self.gear, build.resistance_penalty, build.rewards, self.weapons,
                          self.armour, build.conditions, counts, tuple(build.jewels),
-                         self.replay.jewel_index, self.replay.keystone_index, self.replay.round3, tuple(build.choices), build.ascendancy)
+                         self.replay.jewel_index, self.replay.keystone_index, self.replay.round3, tuple(build.choices), build.ascendancy,
+                         item_quality=self.replay.item_quality)
         except ValueError as exc:
             return self._finish(self._refused(["defences: " + str(exc)]))
         _, reward_ignored = class_base.reward_rows(self.index, build.rewards)
@@ -381,7 +383,8 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", cove
     the /3 snapshot). With "v3" the build's class and ascendancy select the option of a switchable node everywhere the passives are read
     (hit, defences, mana), and the rule id gains `+options`. "v4" is /3 plus the passive tree (catalog.passives/4). tree (#303, needs
     "v4"): "on-tree" or "connected" refuses a build with nodes off the tree (or not joined to the class start); the rule id gains
-    `+tree` or `+tree-connected`."""
+    `+tree` or `+tree-connected`. Optional hashes "item_quality" (catalog.item_quality/1, #305: worn items' "quality" is applied, 0 to the
+    client maximum; the rule id gains `+quality`) and "marks" (catalog.mark_effects/1, needs round3: the enemy state ("Marked", effect id))."""
     from ..catalog import (action_profiles, enemy_states, gear, jewels, keystones, passives as passives_catalog, skill_conversions, skill_costs, skill_timing, typed_v3)
     if "enemy_states" in hashes and not round3:
         raise ValueError("an enemy states hash needs round3")
@@ -404,11 +407,19 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", cove
     if "enemy_states" in hashes and not round3:
         raise ValueError("an enemy states hash needs round3")
     states_snap = enemy_states.capture(install, tools) if "enemy_states" in hashes else None
+    if "marks" in hashes and not round3:
+        raise ValueError("a marks hash needs round3")
     replay = DamageReplay(*inputs, passives=(pas, hashes["passives"]), gear=(gears, hashes["gear"]), constants=constants,
                           conversions=(conv, hashes["conversions"]), class_base=(classes, hashes["class_base"]),
                           jewels=(jewel_snap, hashes["jewels"]) if jewel_snap is not None else None,
                           keystones=(keystone_snap, hashes["keystones"]) if keystone_snap is not None else None, round3=round3,
                           enemy_states=(states_snap, hashes["enemy_states"]) if states_snap is not None else None)
+    if "item_quality" in hashes:
+        from ..catalog import item_quality
+        replay.item_quality = item_quality.load(item_quality.capture(install, tools), hashes["item_quality"])
+    if "marks" in hashes:
+        from ..catalog import mark_effects
+        replay.marks = mark_effects.load(mark_effects.capture(install, tools), hashes["marks"])
     if support_wording:
         if supports != "v3":
             raise ValueError("support_wording needs the v3 support catalog")
@@ -434,7 +445,8 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", cove
         replay.inputs[2].legacy = legacy_snap  # the index this call created, not a caller's
     extra = ((("jewels",) if jewel_snap else ()) + (("keystones",) if keystone_snap else ())
              + (("enemy_states",) if states_snap else ()) + (("charges",) if charge_snap else ())
-             + (("mages_legacy",) if legacy_snap else ()))
+             + (("mages_legacy",) if legacy_snap else ())
+             + (("item_quality",) if "item_quality" in hashes else ()) + (("marks",) if "marks" in hashes else ()))
     pins = {k: hashes[k] for k in PIN_KEYS + extra}
     if support_wording:
         pins["support_wording"] = support_wording

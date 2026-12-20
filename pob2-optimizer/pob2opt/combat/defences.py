@@ -88,17 +88,22 @@ def _pool(sums, names, base, inc, minimum, slots=(), mores=None):
     return max(_rnd(total + base * mult * more), minimum)
 
 
-def item_defences(base, rows, quality=0):
+def item_defences(base, rows, quality=0, max_quality=None):
     """{"Armour", "Evasion", "EnergyShield"} of one armour piece.
 
     base: an armour_bases row. rows: the item's local rows (names in LOCAL_NAMES, BASE or INC; Defences, Ward and
     the per-level names have no row here and count 0). Each defence is round(flat * (1 + inc / 100) * (1 + q / 100)),
     flat = base + its BASE + the hybrid BASE it shares, inc = its INC + the hybrid INC it shares: Armour with
     ArmourAndEvasion and ArmourAndEnergyShield, Evasion with ArmourAndEvasion and EvasionAndEnergyShield, Energy
-    Shield with ArmourAndEnergyShield and EvasionAndEnergyShield (2749-2781). Quality must be 0 (2766, 2773).
+    Shield with ArmourAndEnergyShield and EvasionAndEnergyShield (2749-2781). Quality must be 0 (2766, 2773), unless max_quality (the
+    client maximum, `catalog.item_quality`) is given: then 0..max, a multiplier on the whole defence, as the formula says (engine model
+    choice: the client holds no quality table; the oracle fixes the form, docs/evidence/P09-QUALITY-MARKS).
     """
-    if type(quality) is not int or quality != 0:
-        raise ValueError(f"item quality {quality!r} is not modeled (must be 0)")
+    if max_quality is None:
+        if type(quality) is not int or quality != 0:
+            raise ValueError(f"item quality {quality!r} is not modeled (must be 0)")
+    elif type(quality) is not int or not 0 <= quality <= max_quality:
+        raise ValueError(f"item quality {quality!r} is outside 0..{max_quality}")
     s = _sums(rows)
     out = {}
     for name, key, hybrids in (("Armour", "armour", ("ArmourAndEvasion", "ArmourAndEnergyShield")),
@@ -112,7 +117,7 @@ def item_defences(base, rows, quality=0):
 
 def defences(index, class_name, level, nodes, items, passives, gear, resistance_penalty=-60, rewards="all",
              weapons=(), armour=None, conditions=frozenset(), counts=None, jewels=(), jewel_index=None,
-             keystone_index=None, round3=False, choices=(), ascendancy=None):
+             keystone_index=None, round3=False, choices=(), ascendancy=None, item_quality=None):
     """Life, Mana, EnergyShield, Spirit, Armour, Evasion, attributes and resistances of a character.
 
     index: the class base index (class_base.load). passives, gear: the passive and gear mod indexes.
@@ -143,6 +148,8 @@ def defences(index, class_name, level, nodes, items, passives, gear, resistance_
     (catalog.passives/3). A /2 passive index ignores both.
     round3 (opt-in, `combat.round3`): attribute choices (`choices`: ((graph id, attribute), ...)), maximum resistance overrides and
     the share of armour that applies to elemental damage (result key "armour_elemental", percent) are read. Without it nothing changes.
+    item_quality (opt-in): the `catalog.item_quality.load` maxima; a worn armour piece's "quality" then counts (0..max) instead of
+    having to be 0.
     """
     counts = {} if counts is None else counts
     modifiers.check_inputs(conditions, counts)
@@ -183,6 +190,12 @@ def defences(index, class_name, level, nodes, items, passives, gear, resistance_
             factor = modifiers.resolve(r, conditions, counts)[1]
             use.append({**r, "value": r["value"] * factor} if factor != 1 else r)
     refused = list(got.refused) + unsummed
+    limits = {}
+    if item_quality is not None:
+        # Weapon quality does not change a defence; it is still checked here with every other worn item (jewellery refuses, a quality
+        # above the item's maximum refuses the whole build), so the two paths agree.
+        from ..catalog import item_quality as item_quality_catalog
+        limits = {it["slot"]: item_quality_catalog.limit(it, weapon_ids, item_quality, gear)[2] for it in items}
     slot_values = {"Armour": [], "Evasion": [], "EnergyShield": []}
     worn = {it["slot"]: it for it in items if it["slot"] in armour_slots}
     for slot in ARMOUR_SLOTS:
@@ -198,7 +211,8 @@ def defences(index, class_name, level, nodes, items, passives, gear, resistance_
         if base["item_class"] not in armour_bases.SLOT_CLASSES[slot]:
             raise ValueError(f"item:{slot}: {it['base_id']} is a {base['item_class']}, not valid in {slot}")
         rows = local_rows.get(slot, [])
-        for name, value in item_defences(base, rows, it.get("quality", 0)).items():
+        for name, value in item_defences(base, rows, it.get("quality", 0),
+                                                None if item_quality is None else limits[slot]).items():
             slot_values[name].append(value)
         applied_local += [(r["source"], r["name"], r["kind"], r["value"]) for r in rows]
     counted = use + taken
