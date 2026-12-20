@@ -40,6 +40,7 @@ HASHES = {
     "jewels": "23184289b9b7305c429ad3b5ed66d5eb3c7cdd02f4e8007f3eb7798a965ebbed",
     "keystones": "7501e7ae297df0cab7c58714325a978121d65f8fe40679c028ce07903d6bed72",
 }
+MAGES_LEGACY_HASH = "ee8775608e520e345f97bf39d8503db2f0cc277700f84f6c57038bebbf31d653"  # catalog.mages_legacy/1, build 27491293
 CHARGES_HASH = "e0faffe6fe6e30f8fe1110fac2c464bd354f27601da1e3c634ea00fa09f19c9a"  # catalog.skill_charges/1, Steam build 27491293
 # The accepted method label and count: D07 amendment 2026-10-18 (2), `pob-community-v2`, Power Charges at the build's maximum
 # (5, passive/65204; benchmarks/p09-flicker-v1/protocol.md). Applies to flicker_sustained_v1 only.
@@ -48,6 +49,18 @@ SKILL, SKILL_LEVEL = "FlickerStrikePlayer", 20
 DIAG_SKILL, DIAG_LEVEL = "MeleeQuarterstaffPlayer", 20  # diagnostic only: the build's basic attack
 CLASS, ASCENDANCY, LEVEL = "Monk", "Monk1", 93
 MODEL = ROOT / "docs" / "evidence" / "P09-MODEL"
+
+
+# Why a support the seed uses is not in the support catalog, from the client rows (hit_supports.survey_v3, build 27491293).
+SUPPORT_REASONS = {
+    "SupportHitAndRunPlayer": ("the client adds the skill type HasUsageCondition and the stat skill_unusable_until_moved_X_distance (100, "
+                               "no id grammar): the skill is unusable until the player has moved, an activation gate the model has no "
+                               "movement for (whether Flicker Strike's own movement counts is not a client fact). Its 40 percent more "
+                               "speed stat (support_mobile_assault_skill_speed_+%_final) is readable and not applied"),
+    "SupportCloseCombatPlayerTwo": "cost multiplier 120 and the distance-scaled stat has no readable description scope",
+    "SupportPerpetualChargePlayer": "levels unreadable: level 2 has no stat level row",
+    "SupportRakiatasFlowPlayer": "cost multiplier 120 and the stat negates enemy resistances on a chance, no id grammar",
+}
 
 
 def seed_supports(groups):
@@ -93,7 +106,7 @@ def main(argv=None):
     args = ap.parse_args(argv)
     install, tools = args.install, args.tools
     # Mana is refused with a charge method, so the reference scorer has none; the basic-attack diagnostic keeps it.
-    scorer = cs.from_client(install, tools, {**HASHES, "charges": CHARGES_HASH}, supports="v3", passives="v3", round3=True)
+    scorer = cs.from_client(install, tools, {**HASHES, "charges": CHARGES_HASH, "mages_legacy": MAGES_LEGACY_HASH}, supports="v3", passives="v3", round3=True)
     diag_scorer = cs.from_client(install, tools, HASHES, supports="v3", mana=True, passives="v3", round3=True)
     client = imp.Client(install, tools)
 
@@ -108,7 +121,7 @@ def main(argv=None):
             supports.append((eid, level))
         else:
             s_unmapped.append({"gem": name, "effect_id": eid, "level": level, "client_effect": eid in client.effects,
-                               "reason": "not in the support catalog (typed-hit/8): its stats are not modeled"})
+                               "reason": "not in the support catalog (typed-hit/8): " + SUPPORT_REASONS.get(eid, "its stats are not modeled")})
     items, item_listing = map_items(client, scorer, imp.seed_item_texts())
 
     report = {"passives": {"seed": len(nodes), "mapped": len(mapped), "same_id_same_node": len(same_id) - len(drift),

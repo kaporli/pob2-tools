@@ -1,0 +1,1499 @@
+{
+ "after": [
+  [
+   "cold",
+   298.2955127572992
+  ],
+  [
+   "fire",
+   1506.60167756384
+  ],
+  [
+   "lightning",
+   3503.254870847846
+  ],
+  [
+   "physical",
+   4285.485734223629
+  ]
+ ],
+ "applied": {
+  "Accuracy|INC": {
+   "items": [
+    [
+     "passive:2113",
+     "25"
+    ]
+   ],
+   "rows": 1
+  },
+  "ColdDamage|INC": {
+   "items": [
+    [
+     "passive:1700",
+     "10"
+    ],
+    [
+     "item:Ring 2:UniqueColdDamagePercent1",
+     "22"
+    ]
+   ],
+   "rows": 2
+  },
+  "CritChance|INC": {
+   "items": [
+    [
+     "passive:56265",
+     "-20"
+    ],
+    [
+     "item:Belt:UniqueMagesLegacy04",
+     "105"
+    ]
+   ],
+   "rows": 2
+  },
+  "CritMultiplier|INC": {
+   "items": [
+    [
+     "passive:630",
+     "15"
+    ],
+    [
+     "passive:2113",
+     "30"
+    ],
+    [
+     "passive:2416",
+     "15"
+    ],
+    [
+     "passive:2936",
+     "15"
+    ],
+    [
+     "passive:13407",
+     "20"
+    ],
+    [
+     "passive:20024",
+     "15"
+    ],
+    [
+     "passive:29959",
+     "15"
+    ],
+    [
+     "passive:34621",
+     "15"
+    ],
+    [
+     "passive:41811",
+     "30"
+    ],
+    [
+     "passive:44223",
+     "15"
+    ],
+    [
+     "passive:56265",
+     "50"
+    ],
+    [
+     "passive:60362",
+     "15"
+    ],
+    [
+     "item:Amulet:CorruptionUpgradeCriticalStrikeMultiplier1",
+     "34"
+    ]
+   ],
+   "rows": 13
+  },
+  "DamageGainAsCold|EXTRA": {
+   "items": [
+    [
+     "passive:7809",
+     "4"
+    ]
+   ],
+   "rows": 1
+  },
+  "DamageGainAsLightning|EXTRA": {
+   "items": [
+    [
+     "passive:7809",
+     "4"
+    ]
+   ],
+   "rows": 1
+  },
+  "DamageGainAsPhysical|EXTRA": {
+   "items": [
+    [
+     "item:Gloves:HandWrapsAddedPhysicalDamage4",
+     "13"
+    ]
+   ],
+   "rows": 1
+  },
+  "Damage|INC": {
+   "items": [
+    [
+     "passive:1420",
+     "20"
+    ],
+    [
+     "passive:7054",
+     "6"
+    ],
+    [
+     "passive:36931",
+     "25"
+    ],
+    [
+     "passive:37250",
+     "10"
+    ],
+    [
+     "passive:37691",
+     "10"
+    ],
+    [
+     "passive:42750",
+     "10"
+    ],
+    [
+     "passive:47009",
+     "10"
+    ]
+   ],
+   "rows": 7
+  },
+  "Damage|MORE": {
+   "items": [
+    [
+     "support:SupportConcentratedAreaPlayer",
+     "30"
+    ]
+   ],
+   "rows": 1
+  },
+  "SkillLevel|BASE": {
+   "items": [
+    [
+     "item:Amulet:GlobalMeleeSkillGemLevelTwoHandWeapon4",
+     "4"
+    ],
+    [
+     "item:Weapon 1:GlobalMeleeSkillGemLevelTwoHandWeapon5",
+     "5"
+    ]
+   ],
+   "rows": 2
+  },
+  "Speed|INC": {
+   "items": [
+    [
+     "passive:1347",
+     "4"
+    ],
+    [
+     "passive:3987",
+     "4"
+    ],
+    [
+     "passive:4536",
+     "3"
+    ],
+    [
+     "passive:11598",
+     "3"
+    ],
+    [
+     "passive:14725",
+     "3"
+    ],
+    [
+     "passive:37514",
+     "8"
+    ],
+    [
+     "passive:44516",
+     "3"
+    ],
+    [
+     "passive:49220",
+     "8"
+    ],
+    [
+     "passive:53280",
+     "4"
+    ],
+    [
+     "passive:65228",
+     "4"
+    ],
+    [
+     "item:Belt:UniqueMagesLegacy03",
+     "42"
+    ]
+   ],
+   "rows": 11
+  }
+ },
+ "average_hit": 9593.637795392615,
+ "base_crit_pct": 33.28,
+ "before": [
+  [
+   "cold",
+   596.5910255145984
+  ],
+  [
+   "fire",
+   3013.20335512768
+  ],
+  [
+   "lightning",
+   7006.509741695692
+  ],
+  [
+   "physical",
+   4926.497269964441
+  ]
+ ],
+ "charges": {
+  "above_client_base_maximum": true,
+  "additional_per_charge": 2,
+  "charge_type": "Power",
+  "charges": 5,
+  "client_base_maximum": 3,
+  "damage_per_strike": "8098843215378043430706458923067199/844188970660070906328125000000",
+  "maximum_note": "the count is above the client base maximum of the charge type: the build must raise the maximum (not checked)",
+  "method": "pob-community-v2",
+  "repeat_speed_pct": 185,
+  "scope": "not a p09-flicker-v2 result (the accepted charge method is limited to flicker_sustained_v1); a model-tier reading under a stated assumption",
+  "strikes": 11
+ },
+ "conversion": [
+  [
+   "DamageGainAsLightning",
+   "4"
+  ],
+  [
+   "DamageGainAsCold",
+   "4"
+  ],
+  [
+   "DamageGainAsPhysical",
+   "13"
+  ]
+ ],
+ "coverage": "75/122",
+ "crit_multiplier": 4.84,
+ "crit_pct": 33.28,
+ "damage_per_use": 105530.01574931876,
+ "enemy": {
+  "armour": 8063,
+  "evasion": 1175,
+  "level": 82,
+  "resist": {
+   "chaos": 0,
+   "cold": 50,
+   "fire": 50,
+   "lightning": 50
+  },
+  "source": "benchmarks/p09-flicker-v1/scenarios.json target_entities.defenses (PoB Pinnacle preset, level 82)"
+ },
+ "hit_pct": 100,
+ "local": [
+  [
+   "slot",
+   "Weapon 1"
+  ],
+  [
+   "sources",
+   "('item:Weapon 1:CorruptionLocalAddedLightningDamageTwoHand1', 'item:Weapon 1:CorruptionLocalIncreasedPhysicalDamagePercent1', 'item:Weapon 1:CorruptionLocalIncreasedAttackSpeed1', 'item:Weapon 1:LocalAddedFireDamage9', 'item:Weapon 1:LocalAddedLightningDamageTwoHand10', 'item:Weapon 1:LocalIncreasedAttackSpeed7', 'item:Weapon 1:LocalCriticalStrikeChance6')"
+  ],
+  [
+   "ranges",
+   "(('fire', (64, 103)), ('lightning', (16, 344)), ('physical', (68, 113)))"
+  ],
+  [
+   "attack_time_us",
+   "578035"
+  ],
+  [
+   "crit_pct",
+   "1799/100"
+  ]
+ ],
+ "mapped_items": [
+  "Amulet",
+  "Belt",
+  "Body Armour",
+  "Boots",
+  "Gloves",
+  "Helmet",
+  "Ring 1",
+  "Ring 2",
+  "Weapon 1"
+ ],
+ "ranges": [
+  [
+   "cold",
+   109.4940704,
+   414.301888
+  ],
+  [
+   "fire",
+   1013.85856,
+   1631.67862
+  ],
+  [
+   "lightning",
+   347.2465568,
+   5804.340256
+  ],
+  [
+   "physical",
+   1382.0159496,
+   2943.358132
+  ]
+ ],
+ "status": "scored",
+ "unapplied": {
+  "AreaOfEffect|INC": {
+   "items": [
+    [
+     "passive:1420",
+     "10",
+     "no consumer for AreaOfEffect"
+    ],
+    [
+     "passive:7054",
+     "4",
+     "no consumer for AreaOfEffect"
+    ]
+   ],
+   "rows": 2
+  },
+  "ArmourAppliesToElemental|PERCENT": {
+   "items": [
+    [
+     "item:Boots:ArmourAppliesToElementalDamage2",
+     "25",
+     "no consumer for ArmourAppliesToElemental"
+    ]
+   ],
+   "rows": 1
+  },
+  "Armour|INC": {
+   "items": [
+    [
+     "passive:34316",
+     "30",
+     "requires while wielding a Quarterstaff"
+    ],
+    [
+     "item:Amulet:EssenceGlobalDefences1",
+     "27",
+     "modifier name not used by the hit"
+    ]
+   ],
+   "rows": 2
+  },
+  "ChaosResistMax|BASE": {
+   "items": [
+    [
+     "item:Body Armour:CorruptionUpgradeMaximumChaosResistance",
+     "2",
+     "modifier name not used by the hit"
+    ]
+   ],
+   "rows": 1
+  },
+  "ChaosResist|BASE": {
+   "items": [
+    [
+     "passive:59657",
+     "5",
+     "modifier name not used by the hit"
+    ],
+    [
+     "item:Body Armour:BodyArmourImplicitChaosResistance1",
+     "13",
+     "modifier name not used by the hit"
+    ],
+    [
+     "item:Body Armour:ChaosResistDemigodsTorchImplicit",
+     "16",
+     "modifier name not used by the hit"
+    ],
+    [
+     "item:Boots:BodyArmourImplicitChaosResistance1",
+     "13",
+     "modifier name not used by the hit"
+    ]
+   ],
+   "rows": 4
+  },
+  "ColdDamage|INC": {
+   "items": [
+    [
+     "passive:28044",
+     "40",
+     "requires while affected by Herald of Ice"
+    ]
+   ],
+   "rows": 1
+  },
+  "ColdResistMax|BASE": {
+   "items": [
+    [
+     "item:Gloves:CorruptionMaximumColdResistance1",
+     "2",
+     "modifier name not used by the hit"
+    ]
+   ],
+   "rows": 1
+  },
+  "ColdResist|BASE": {
+   "items": [
+    [
+     "passive:49356",
+     "5",
+     "modifier name not used by the hit"
+    ],
+    [
+     "item:Boots:BodyArmourImplicitColdResistance1",
+     "24",
+     "modifier name not used by the hit"
+    ],
+    [
+     "item:Gloves:BodyArmourImplicitColdResistance1",
+     "23",
+     "modifier name not used by the hit"
+    ],
+    [
+     "item:Ring 1:CorruptionUpgradeColdResistance1",
+     "51",
+     "modifier name not used by the hit"
+    ],
+    [
+     "item:Ring 2:RingImplicitColdResistance1",
+     "23",
+     "modifier name not used by the hit"
+    ]
+   ],
+   "rows": 5
+  },
+  "CritChance|BASE": {
+   "items": [
+    [
+     "passive:39369",
+     "100",
+     "value scale 1/100 not converted"
+    ]
+   ],
+   "rows": 1
+  },
+  "CritMultiplier|INC": {
+   "items": [
+    [
+     "passive:3336",
+     "20",
+     "requires if you've consumed a Power Charge in the past 8 seconds"
+    ],
+    [
+     "passive:17548",
+     "40",
+     "requires if you haven't dealt a Critical Hit Recently"
+    ],
+    [
+     "passive:30615",
+     "20",
+     "requires if you've consumed a Power Charge in the past 8 seconds"
+    ],
+    [
+     "passive:36231",
+     "20",
+     "requires if you've consumed a Power Charge in the past 8 seconds"
+    ]
+   ],
+   "rows": 4
+  },
+  "DamageTaken|MORE": {
+   "items": [
+    [
+     "item:Gloves:HandWrapsIncreasedLife9",
+     "-13",
+     "requires while on Low Life"
+    ]
+   ],
+   "rows": 1
+  },
+  "Damage|INC": {
+   "items": [
+    [
+     "passive:19722",
+     "50",
+     "requires against Frozen Enemies"
+    ],
+    [
+     "passive:28835",
+     "12",
+     "requires while affected by a Herald"
+    ],
+    [
+     "passive:34168",
+     "35",
+     "requires if you've dealt a Critical Hit in the past 8 seconds"
+    ],
+    [
+     "passive:38342",
+     "40",
+     "requires against Dazed Enemies"
+    ],
+    [
+     "passive:56453",
+     "40",
+     "requires while on Full Life"
+    ],
+    [
+     "passive:56453",
+     "60",
+     "requires while on Low Life"
+    ],
+    [
+     "passive:56847",
+     "12",
+     "requires while affected by a Herald"
+    ],
+    [
+     "passive:61718",
+     "15",
+     "requires against Dazed Enemies"
+    ]
+   ],
+   "rows": 8
+  },
+  "DazeMagnitude|INC": {
+   "items": [
+    [
+     "passive:34316",
+     "30",
+     "no consumer for DazeMagnitude"
+    ],
+    [
+     "passive:47514",
+     "35",
+     "no consumer for DazeMagnitude"
+    ],
+    [
+     "passive:61632",
+     "20",
+     "no consumer for DazeMagnitude"
+    ],
+    [
+     "passive:64700",
+     "20",
+     "no consumer for DazeMagnitude"
+    ]
+   ],
+   "rows": 4
+  },
+  "DeflectionFromEvasion|GAIN_FROM": {
+   "items": [
+    [
+     "passive:15343",
+     "5",
+     "no consumer for DeflectionFromEvasion"
+    ],
+    [
+     "passive:26556",
+     "5",
+     "no consumer for DeflectionFromEvasion"
+    ],
+    [
+     "passive:58692",
+     "5",
+     "no consumer for DeflectionFromEvasion"
+    ],
+    [
+     "passive:59657",
+     "8",
+     "no consumer for DeflectionFromEvasion"
+    ]
+   ],
+   "rows": 4
+  },
+  "Dex|BASE": {
+   "items": [
+    [
+     "passive:722",
+     "5",
+     "attribute: no effect on the hit"
+    ],
+    [
+     "passive:2113",
+     "25",
+     "attribute: no effect on the hit"
+    ],
+    [
+     "passive:7809",
+     "10",
+     "attribute: no effect on the hit"
+    ],
+    [
+     "passive:11604",
+     "5",
+     "attribute: no effect on the hit"
+    ],
+    [
+     "passive:14267",
+     "5",
+     "attribute: no effect on the hit"
+    ],
+    [
+     "passive:15775",
+     "5",
+     "attribute: no effect on the hit"
+    ],
+    [
+     "passive:16705",
+     "5",
+     "attribute: no effect on the hit"
+    ],
+    [
+     "passive:17088",
+     "5",
+     "attribute: no effect on the hit"
+    ],
+    [
+     "passive:20437",
+     "5",
+     "attribute: no effect on the hit"
+    ],
+    [
+     "passive:24287",
+     "5",
+     "attribute: no effect on the hit"
+    ],
+    [
+     "passive:24786",
+     "5",
+     "attribute: no effect on the hit"
+    ],
+    [
+     "passive:30657",
+     "5",
+     "attribute: no effect on the hit"
+    ],
+    [
+     "passive:30808",
+     "5",
+     "attribute: no effect on the hit"
+    ],
+    [
+     "passive:34015",
+     "5",
+     "attribute: no effect on the hit"
+    ],
+    [
+     "passive:48198",
+     "5",
+     "attribute: no effect on the hit"
+    ],
+    [
+     "passive:49220",
+     "5",
+     "attribute: no effect on the hit"
+    ],
+    [
+     "passive:51741",
+     "5",
+     "attribute: no effect on the hit"
+    ],
+    [
+     "passive:56045",
+     "5",
+     "attribute: no effect on the hit"
+    ],
+    [
+     "passive:57821",
+     "5",
+     "attribute: no effect on the hit"
+    ],
+    [
+     "passive:59538",
+     "5",
+     "attribute: no effect on the hit"
+    ],
+    [
+     "passive:61196",
+     "5",
+     "attribute: no effect on the hit"
+    ]
+   ],
+   "rows": 21
+  },
+  "EnergyShield|INC": {
+   "items": [
+    [
+     "passive:12249",
+     "12",
+     "modifier name not used by the hit"
+    ],
+    [
+     "passive:12761",
+     "12",
+     "modifier name not used by the hit"
+    ],
+    [
+     "passive:15975",
+     "12",
+     "modifier name not used by the hit"
+    ],
+    [
+     "passive:17367",
+     "12",
+     "modifier name not used by the hit"
+    ],
+    [
+     "passive:21336",
+     "12",
+     "modifier name not used by the hit"
+    ],
+    [
+     "passive:26034",
+     "12",
+     "modifier name not used by the hit"
+    ],
+    [
+     "passive:34316",
+     "30",
+     "requires while wielding a Quarterstaff"
+    ],
+    [
+     "passive:42805",
+     "12",
+     "modifier name not used by the hit"
+    ],
+    [
+     "passive:49356",
+     "20",
+     "modifier name not used by the hit"
+    ],
+    [
+     "passive:52295",
+     "15",
+     "modifier name not used by the hit"
+    ],
+    [
+     "passive:56838",
+     "12",
+     "modifier name not used by the hit"
+    ],
+    [
+     "passive:60239",
+     "12",
+     "modifier name not used by the hit"
+    ],
+    [
+     "passive:62841",
+     "12",
+     "modifier name not used by the hit"
+    ],
+    [
+     "passive:62984",
+     "24",
+     "modifier name not used by the hit"
+    ],
+    [
+     "item:Amulet:EssenceGlobalDefences1",
+     "27",
+     "modifier name not used by the hit"
+    ]
+   ],
+   "rows": 15
+  },
+  "Evasion|BASE": {
+   "items": [
+    [
+     "item:Belt:UniqueMagesLegacy01",
+     "2800",
+     "modifier name not used by the hit"
+    ],
+    [
+     "item:Belt:UniqueMagesLegacy02",
+     "2800",
+     "modifier name not used by the hit"
+    ],
+    [
+     "item:Ring 1:IncreasedEvasionRating9",
+     "233",
+     "modifier name not used by the hit"
+    ]
+   ],
+   "rows": 3
+  },
+  "Evasion|INC": {
+   "items": [
+    [
+     "passive:12249",
+     "12",
+     "modifier name not used by the hit"
+    ],
+    [
+     "passive:12761",
+     "12",
+     "modifier name not used by the hit"
+    ],
+    [
+     "passive:13457",
+     "40",
+     "requires if you have been Hit Recently"
+    ],
+    [
+     "passive:15975",
+     "12",
+     "modifier name not used by the hit"
+    ],
+    [
+     "passive:17367",
+     "12",
+     "modifier name not used by the hit"
+    ],
+    [
+     "passive:21336",
+     "12",
+     "modifier name not used by the hit"
+    ],
+    [
+     "passive:26034",
+     "12",
+     "modifier name not used by the hit"
+    ],
+    [
+     "passive:34316",
+     "30",
+     "requires while wielding a Quarterstaff"
+    ],
+    [
+     "passive:42805",
+     "12",
+     "modifier name not used by the hit"
+    ],
+    [
+     "passive:49356",
+     "20",
+     "modifier name not used by the hit"
+    ],
+    [
+     "passive:52295",
+     "15",
+     "modifier name not used by the hit"
+    ],
+    [
+     "passive:53941",
+     "20",
+     "requires if you haven't been Hit Recently"
+    ],
+    [
+     "passive:56838",
+     "12",
+     "modifier name not used by the hit"
+    ],
+    [
+     "passive:60239",
+     "12",
+     "modifier name not used by the hit"
+    ],
+    [
+     "passive:62841",
+     "12",
+     "modifier name not used by the hit"
+    ],
+    [
+     "passive:62984",
+     "24",
+     "modifier name not used by the hit"
+    ],
+    [
+     "item:Amulet:EssenceGlobalDefences1",
+     "27",
+     "modifier name not used by the hit"
+    ]
+   ],
+   "rows": 17
+  },
+  "FireDamage|INC": {
+   "items": [
+    [
+     "passive:28044",
+     "40",
+     "requires while affected by Herald of Ash"
+    ]
+   ],
+   "rows": 1
+  },
+  "FireResistMax|BASE": {
+   "items": [
+    [
+     "item:Gloves:CorruptionMaximumFireResistance1",
+     "2",
+     "modifier name not used by the hit"
+    ]
+   ],
+   "rows": 1
+  },
+  "FireResist|BASE": {
+   "items": [
+    [
+     "passive:59657",
+     "5",
+     "modifier name not used by the hit"
+    ],
+    [
+     "item:Gloves:FireResist5",
+     "30",
+     "modifier name not used by the hit"
+    ],
+    [
+     "item:Helmet:FireResist7",
+     "37",
+     "modifier name not used by the hit"
+    ],
+    [
+     "item:Ring 1:CorruptionUpgradeFireResistance1",
+     "56",
+     "modifier name not used by the hit"
+    ]
+   ],
+   "rows": 4
+  },
+  "FishingLineStrength|INC": {
+   "items": [
+    [
+     "passive:38537",
+     "20",
+     "no consumer for FishingLineStrength"
+    ],
+    [
+     "passive:45702",
+     "10",
+     "no consumer for FishingLineStrength"
+    ],
+    [
+     "passive:46197",
+     "50",
+     "no consumer for FishingLineStrength"
+    ],
+    [
+     "passive:54983",
+     "10",
+     "no consumer for FishingLineStrength"
+    ],
+    [
+     "passive:55621",
+     "10",
+     "no consumer for FishingLineStrength"
+    ],
+    [
+     "passive:61333",
+     "10",
+     "no consumer for FishingLineStrength"
+    ]
+   ],
+   "rows": 6
+  },
+  "FreezeBuildup|INC": {
+   "items": [
+    [
+     "passive:2496",
+     "15",
+     "no consumer for FreezeBuildup"
+    ],
+    [
+     "passive:4513",
+     "15",
+     "no consumer for FreezeBuildup"
+    ],
+    [
+     "passive:5339",
+     "15",
+     "no consumer for FreezeBuildup"
+    ],
+    [
+     "passive:19722",
+     "20",
+     "no consumer for FreezeBuildup"
+    ],
+    [
+     "passive:34316",
+     "30",
+     "no consumer for FreezeBuildup"
+    ],
+    [
+     "passive:61632",
+     "20",
+     "no consumer for FreezeBuildup"
+    ],
+    [
+     "passive:64700",
+     "20",
+     "no consumer for FreezeBuildup"
+    ]
+   ],
+   "rows": 7
+  },
+  "Int|BASE": {
+   "items": [
+    [
+     "passive:2582",
+     "5",
+     "attribute: no effect on the hit"
+    ],
+    [
+     "passive:14262",
+     "5",
+     "attribute: no effect on the hit"
+    ],
+    [
+     "passive:14446",
+     "5",
+     "attribute: no effect on the hit"
+    ],
+    [
+     "passive:20437",
+     "5",
+     "attribute: no effect on the hit"
+    ],
+    [
+     "passive:27705",
+     "5",
+     "attribute: no effect on the hit"
+    ],
+    [
+     "passive:38537",
+     "10",
+     "attribute: no effect on the hit"
+    ],
+    [
+     "passive:47976",
+     "5",
+     "attribute: no effect on the hit"
+    ],
+    [
+     "passive:48116",
+     "5",
+     "attribute: no effect on the hit"
+    ],
+    [
+     "passive:48198",
+     "5",
+     "attribute: no effect on the hit"
+    ],
+    [
+     "passive:49220",
+     "5",
+     "attribute: no effect on the hit"
+    ],
+    [
+     "passive:61403",
+     "5",
+     "attribute: no effect on the hit"
+    ],
+    [
+     "item:Body Armour:HybridStrInt",
+     "20",
+     "attribute: no effect on the hit"
+    ],
+    [
+     "item:Helmet:Intelligence8",
+     "33",
+     "attribute: no effect on the hit"
+    ]
+   ],
+   "rows": 13
+  },
+  "ItemRarity|INC": {
+   "items": [
+    [
+     "item:Helmet:AmuletImplicitItemFoundRarityIncrease1",
+     "16",
+     "no consumer for ItemRarity"
+    ],
+    [
+     "item:Ring 1:RingImplicitItemFoundRarityIncrease1",
+     "13",
+     "no consumer for ItemRarity"
+    ]
+   ],
+   "rows": 2
+  },
+  "LightningDamage|INC": {
+   "items": [
+    [
+     "passive:28044",
+     "40",
+     "requires while affected by Herald of Thunder"
+    ]
+   ],
+   "rows": 1
+  },
+  "LightningResist|BASE": {
+   "items": [
+    [
+     "passive:49356",
+     "5",
+     "modifier name not used by the hit"
+    ],
+    [
+     "item:Boots:LightningResist5",
+     "28",
+     "modifier name not used by the hit"
+    ],
+    [
+     "item:Gloves:CorruptionUpgradeJewelLightningResist1",
+     "18",
+     "modifier name not used by the hit"
+    ],
+    [
+     "item:Helmet:LightningResist8",
+     "43",
+     "modifier name not used by the hit"
+    ],
+    [
+     "item:Ring 1:CorruptionUpgradeLightningResistance1",
+     "51",
+     "modifier name not used by the hit"
+    ]
+   ],
+   "rows": 5
+  },
+  "ManaCostEfficiency|INC": {
+   "items": [
+    [
+     "passive:29408",
+     "8",
+     "no consumer for ManaCostEfficiency"
+    ],
+    [
+     "passive:31888",
+     "8",
+     "no consumer for ManaCostEfficiency"
+    ],
+    [
+     "passive:34300",
+     "15",
+     "no consumer for ManaCostEfficiency"
+    ]
+   ],
+   "rows": 3
+  },
+  "ManaRegen|INC": {
+   "items": [
+    [
+     "passive:34300",
+     "20",
+     "no consumer for ManaRegen"
+    ],
+    [
+     "passive:48198",
+     "15",
+     "no consumer for ManaRegen"
+    ]
+   ],
+   "rows": 2
+  },
+  "Mana|BASE": {
+   "items": [
+    [
+     "item:Helmet:IncreasedMana3",
+     "33",
+     "modifier name not used by the hit"
+    ],
+    [
+     "item:Ring 1:CorruptionUpgradeIncreasedMana1",
+     "97",
+     "modifier name not used by the hit"
+    ],
+    [
+     "item:Ring 2:UniqueIncreasedMana10",
+     "45",
+     "modifier name not used by the hit"
+    ]
+   ],
+   "rows": 3
+  },
+  "MovementSpeed|INC": {
+   "items": [
+    [
+     "passive:48198",
+     "4",
+     "no consumer for MovementSpeed"
+    ],
+    [
+     "passive:53941",
+     "3",
+     "requires while you have Energy Shield"
+    ]
+   ],
+   "rows": 2
+  },
+  "PowerChargesMax|BASE": {
+   "items": [
+    [
+     "passive:65204",
+     "1",
+     "no consumer for PowerChargesMax"
+    ]
+   ],
+   "rows": 1
+  },
+  "Spirit|BASE": {
+   "items": [
+    [
+     "item:Amulet:CorruptionUpgradeIncreasedSpirit1",
+     "50",
+     "modifier name not used by the hit"
+    ]
+   ],
+   "rows": 1
+  },
+  "Str|BASE": {
+   "items": [
+    [
+     "passive:13407",
+     "10",
+     "attribute: no effect on the hit"
+    ],
+    [
+     "passive:20437",
+     "5",
+     "attribute: no effect on the hit"
+    ],
+    [
+     "passive:31765",
+     "5",
+     "attribute: no effect on the hit"
+    ],
+    [
+     "passive:48773",
+     "5",
+     "attribute: no effect on the hit"
+    ],
+    [
+     "item:Body Armour:HybridStrInt",
+     "20",
+     "attribute: no effect on the hit"
+    ],
+    [
+     "item:Ring 2:AmuletImplicitStrength1",
+     "15",
+     "attribute: no effect on the hit"
+    ]
+   ],
+   "rows": 6
+  },
+  "StunBuildup|INC": {
+   "items": [
+    [
+     "passive:2496",
+     "15",
+     "no consumer for StunBuildup"
+    ],
+    [
+     "passive:4513",
+     "15",
+     "no consumer for StunBuildup"
+    ],
+    [
+     "passive:5339",
+     "15",
+     "no consumer for StunBuildup"
+    ],
+    [
+     "passive:34316",
+     "30",
+     "no consumer for StunBuildup"
+    ],
+    [
+     "passive:36931",
+     "15",
+     "no consumer for StunBuildup"
+    ],
+    [
+     "passive:41811",
+     "30",
+     "no consumer for StunBuildup"
+    ]
+   ],
+   "rows": 6
+  },
+  "StunThreshold|BASE": {
+   "items": [
+    [
+     "item:Boots:StunThreshold1",
+     "9",
+     "no consumer for StunThreshold"
+    ]
+   ],
+   "rows": 1
+  },
+  "ascendancy_hand_wraps|FLAG": {
+   "items": [
+    [
+     "passive:39595",
+     "1",
+     "requires while equipped, and their Explicit Modifiers are transformed into more powerful related Modifiers"
+    ]
+   ],
+   "rows": 1
+  },
+  "can_gain_combo_from_any_attack_hit|FLAG": {
+   "items": [
+    [
+     "passive:61586",
+     "1",
+     "open subject"
+    ]
+   ],
+   "rows": 1
+  },
+  "enable_chakras|FLAG": {
+   "items": [
+    [
+     "passive:39552",
+     "1",
+     "open subject"
+    ]
+   ],
+   "rows": 1
+  },
+  "ignore_attribute_requirements_for_gloves|FLAG": {
+   "items": [
+    [
+     "passive:39595",
+     "1",
+     "open subject"
+    ]
+   ],
+   "rows": 1
+  },
+  "keystone_chaos_inoculation|FLAG": {
+   "items": [
+    [
+     "passive:56349",
+     "1",
+     "keystone Chaos Inoculation: defences only"
+    ]
+   ],
+   "rows": 1
+  },
+  "knockback_on_crit_with_quarterstaff|FLAG": {
+   "items": [
+    [
+     "passive:37514",
+     "1",
+     "requires if you get a Critical Hit, with a Quarterstaff"
+    ]
+   ],
+   "rows": 1
+  },
+  "share_combo_across_weapon_sets_and_weapon_types|FLAG": {
+   "items": [
+    [
+     "passive:61586",
+     "1",
+     "open subject"
+    ]
+   ],
+   "rows": 1
+  },
+  "text:chance:to_gain_onslaught_for_4_seconds_on_hit|CHANCE": {
+   "items": [
+    [
+     "item:Gloves:HandWrapsIncreasedAttackSpeed1",
+     "10",
+     "open subject"
+    ]
+   ],
+   "rows": 1
+  },
+  "text:daze_duration|INC": {
+   "items": [
+    [
+     "passive:47514",
+     "35",
+     "open subject"
+    ]
+   ],
+   "rows": 1
+  },
+  "text:percent:armour_also_applies_to_chaos_damage|PERCENT": {
+   "items": [
+    [
+     "item:Body Armour:UniqueArmourAppliesToChaosDamage1",
+     "10",
+     "open subject"
+    ]
+   ],
+   "rows": 1
+  },
+  "text:percent:flask_recovery_applied_instantly|PERCENT": {
+   "items": [
+    [
+     "item:Belt:BeltImplicitInstantFlaskRecoveryPercent1",
+     "20",
+     "open subject"
+    ]
+   ],
+   "rows": 1
+  }
+ },
+ "unapplied_reasons": [
+  "attribute: no effect on the hit",
+  "keystone Chaos Inoculation: defences only",
+  "modifier name not used by the hit",
+  "no consumer for AreaOfEffect",
+  "no consumer for ArmourAppliesToElemental",
+  "no consumer for DazeMagnitude",
+  "no consumer for DeflectionFromEvasion",
+  "no consumer for FishingLineStrength",
+  "no consumer for FreezeBuildup",
+  "no consumer for ItemRarity",
+  "no consumer for ManaCostEfficiency",
+  "no consumer for ManaRegen",
+  "no consumer for MovementSpeed",
+  "no consumer for PowerChargesMax",
+  "no consumer for StunBuildup",
+  "no consumer for StunThreshold",
+  "open subject",
+  "requires against Dazed Enemies",
+  "requires against Frozen Enemies",
+  "requires if you get a Critical Hit, with a Quarterstaff",
+  "requires if you have been Hit Recently",
+  "requires if you haven't been Hit Recently",
+  "requires if you haven't dealt a Critical Hit Recently",
+  "requires if you've consumed a Power Charge in the past 8 seconds",
+  "requires if you've dealt a Critical Hit in the past 8 seconds",
+  "requires while affected by Herald of Ash",
+  "requires while affected by Herald of Ice",
+  "requires while affected by Herald of Thunder",
+  "requires while affected by a Herald",
+  "requires while equipped, and their Explicit Modifiers are transformed into more powerful related Modifiers",
+  "requires while on Full Life",
+  "requires while on Low Life",
+  "requires while wielding a Quarterstaff",
+  "requires while you have Energy Shield",
+  "value scale 1/100 not converted"
+ ],
+ "weapon_avg": {
+  "fire": 83.5,
+  "lightning": 180.0,
+  "physical": 90.5
+ }
+}

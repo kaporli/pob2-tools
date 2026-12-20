@@ -1,4 +1,34 @@
 {
+ "after_301": {
+  "engine": {
+   "burst_dps": 21104.6,
+   "coverage": "75/122 = 0.6148",
+   "damage_per_use": 105530.0,
+   "ranked": false,
+   "sustained_dps": 36933.05,
+   "use_us": 2802401,
+   "uses_in_120s": 42
+  },
+  "pob": {
+   "AverageBurstDamage": 517275.44,
+   "AverageDamage_per_strike": 47025.04,
+   "CritChance": 80.58,
+   "Speed_strikes_per_s": 5.49275,
+   "TotalDPS": 258296.79,
+   "run": "PoB 0.26.0 (2e216b1) headless on runs/p12-dev, seed export-flicker-main.xml, usePowerCharges true, overridePowerCharges 5, enemy as exported (Pinnacle boss); the PoB enemy reads back as the benchmark enemy (armour 8063, evasion 1175, resistance 50/50/50/0, level 82)",
+   "use_s": 2.0026
+  },
+  "ratios": {
+   "damage_per_use_engine_over_pob": 0.204,
+   "sustained_dps_engine_over_pob": 0.143,
+   "use_time_engine_over_pob": 1.399
+  },
+  "why_damage_is_lower": "See damage-gap.json for the stage split (factors multiply to the observed 4.90). Node rows fall in three groups: real value drift (the engine applies client values), dead or off-tree client rows (graph ids 45702, 54983, 55621, 61333, 38537, 46197 are dead criticals rows with a fishing_line_strength_+% placeholder; 2936, 13407, 38493, 39369 are real client rows not on the 1.0 tree; no crit gap against the client from them; #303), and seed nodes with no client row (4157, 38541, 55088, 13724, 61601, 20677, 28329, 21945, 26572). PoB loads the seed on the 0_5 tree, where the group 1 rows still count, so the PoB figures include them."
+ },
+ "before_301": {
+  "sustained_dps": 14003.0,
+  "use_us": 4815621
+ },
  "breakdown_of_the_ratio": {
   "additional_strike_speed": {
    "engine": "use = first x 4.509",
@@ -14,14 +44,16 @@
   },
   "hit_and_run_more": {
    "engine": "1.0",
-   "engine_status": "unmapped: the support is not in the support catalog (typed-hit/8)",
+   "engine_after": "1.0",
+   "engine_status": "not applied, refused with the client reason: the support adds the skill type HasUsageCondition and the stat skill_unusable_until_moved_X_distance (100, no id grammar), a movement gate the model does not represent; whether Flicker Strike's own movement satisfies it is not a client fact. The 40 percent more speed stat (support_mobile_assault_skill_speed_+%_final) is readable but would be applied without the gate",
    "factor": 1.4,
    "pob": "1.4",
    "rows": "SupportHitAndRunPlayer 40 percent more Speed"
   },
   "increased_attack_speed": {
    "engine": "1.44",
-   "engine_status": "unmapped: no client stat description reads the Legacy lines; tree nodes are applied",
+   "engine_after": "1.86",
+   "engine_status": "applied after #301: Mageblood's Legacy of Silver is row 11 of the client table UniqueMagesLegacy (skill_speed_+% 30), raised by the duplicate effect (40 percent per duplicate, Jade worn twice) to 42 (opt-in catalog.mages_legacy)",
    "factor": 1.2917,
    "pob": "1.86",
    "rows": "Mageblood 42 percent (Legacy of ... lines on the belt)"
@@ -30,14 +62,15 @@
   "product": 2.4065,
   "weapon_local_attack_speed": {
    "engine": "1.3/s",
-   "engine_status": "unmapped: the importer finds several client mods for each line (ambiguous) and maps neither",
+   "engine_after": "1.73/s",
+   "engine_status": "applied after #301: the 25 percent (LocalIncreasedAttackSpeed7) and 8 percent (CorruptionLocalIncreasedAttackSpeed1) lines map to one mod each once the candidates are narrowed by mod kind (the other readings were the global stat, uniques and other slots)",
    "factor": 1.3308,
    "pob": "1.73/s",
    "rows": "25% and 8% increased Attack Speed on the weapon (local, 33 percent)"
   }
  },
  "coverage_note": "the unmapped rows are exactly why the build stays below the coverage threshold",
- "effect_on_the_candidate": "With the three rows the use would take about 2.0 s instead of 4.8 s, so the sustained and burst DPS of the candidate would be about 2.4 times higher (damage per use unchanged by these rows; Hit and Run and the weapon may add other rows). This is an estimate, not a result. The recorded 14003 stays the engine's number for the mapped build.",
+ "effect_on_the_candidate": "After #301 a use takes 2.802 s in the engine against 2.0026 s in PoB 0.26.0. The remaining ratio is 1.399, the unapplied Hit and Run 40 percent more speed (2.802 / 1.4 = 2.001 s). Damage per use is 105,530 against PoB's 517,275 (average over 11 strikes), so sustained DPS is 36,933 against PoB's 258,297 (PoB TotalDPS, 5 Power Charges). The candidate stays unranked.",
  "engine": {
   "first_strike_rate_per_s": 0.9363,
   "first_strike_us": 1068000,

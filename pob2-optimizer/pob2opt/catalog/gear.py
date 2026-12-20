@@ -109,7 +109,6 @@ def item_modifiers(items, index: dict, weapons, scope: str = "all", jewel_slots:
     client range raises. Local blocks carry sums in client units (crit_bp in
     hundredths of a percent, increases in percent, added damage as [min, max]).
     """
-    from . import client_stats
     derived = getattr(index, "derived", None)
     weapon_ids = {_str(w.get("base_id") if isinstance(w, dict) else None, "weapon.base_id")
                   for w in _list(weapons, "weapons")}
@@ -132,6 +131,13 @@ def item_modifiers(items, index: dict, weapons, scope: str = "all", jewel_slots:
         is_armour = slot in ARMOUR_ITEM_SLOTS or (slot == "Weapon 2" and not is_weapon)
         block = local[slot] = _block(slot, base_id) if is_weapon else None
         seen = set()
+        legacy = getattr(index, "legacy", None)
+        legacies, legacy_refused = {}, []
+        if legacy is not None:
+            from . import mages_legacy
+            legacies, legacy_refused = mages_legacy.expand(legacy, [
+                (st, v) for md in _list(_field(item, "mods", ctx), ctx + ".mods") if isinstance(md, dict) and md.get("mod_id") in index
+                for (st, _), v in zip(index[md["mod_id"]]["stats"], md.get("values") or ())])
         for k, mod in enumerate(_list(_field(item, "mods", ctx), ctx + ".mods")):
             mctx = f"{ctx}.mods[{k}]"
             mod_id = _str(_field(mod, "mod_id", mctx), mctx + ".mod_id")
@@ -152,6 +158,14 @@ def item_modifiers(items, index: dict, weapons, scope: str = "all", jewel_slots:
                 _exact_int(value, f"{mctx}.values")
                 if not lo <= value <= hi:
                     raise ValueError(f"{mctx}: {stat} value {value} outside {lo}..{hi}")
+                if legacy is not None and stat == legacy["effect_stat"]:
+                    continue  # scales the legacy lines of this item, gives nothing itself
+                if legacy is not None and stat in legacy["index_stats"]:
+                    for lstat, lvalue in legacies[stat]:
+                        _derived_rows(derived, lstat, lvalue, source, mod_rows, mod_refused)
+                    mod_refused += [{"source": source, "stat": stat, "value": value, "reason": r} for r in legacy_refused]
+                    legacy_refused = []  # once per item
+                    continue
                 if stat in _LOCAL_ARMOUR and scope == "all":
                     if not is_armour:
                         raise ValueError(f"{mctx}: local armour stat {stat} on non-armour {slot} ({base_id})")
@@ -163,13 +177,7 @@ def item_modifiers(items, index: dict, weapons, scope: str = "all", jewel_slots:
                         raise ValueError(f"{mctx}: local stat {stat} on non-weapon {slot} ({base_id})")
                     mod_local.append((stat, value))
                 else:
-                    if derived is None:
-                        raise ValueError("gear index has no client stat text (use catalog.gear.load on a gear_mods/2 snapshot)")
-                    result = derived.get(stat) or {"templates": None, "reason": NO_STAT_TEXT}
-                    if result["templates"]:
-                        mod_rows += client_stats.rows(stat, value, source, result)
-                    else:
-                        mod_refused.append({"source": source, "stat": stat, "value": value, "reason": result["reason"]})
+                    _derived_rows(derived, stat, value, source, mod_rows, mod_refused)
             refusals += mod_refused
             if not mod_rows and not mod_local:
                 continue
@@ -185,6 +193,18 @@ def item_modifiers(items, index: dict, weapons, scope: str = "all", jewel_slots:
             block["added"] = {t: list(block["added"][t]) for t in sorted(block["added"])}
     return {"rows": rows, "local": {s: b for s, b in local.items() if b is not None},
             "refusals": refusals, "partial": partial}
+
+
+def _derived_rows(derived, stat, value, source, mod_rows, mod_refused):
+    """Append the lexicon rows of one stat to mod_rows, or its refusal to mod_refused."""
+    from . import client_stats
+    if derived is None:
+        raise ValueError("gear index has no client stat text (use catalog.gear.load on a gear_mods/2 snapshot)")
+    result = derived.get(stat) or {"templates": None, "reason": NO_STAT_TEXT}
+    if result["templates"]:
+        mod_rows += client_stats.rows(stat, value, source, result)
+    else:
+        mod_refused.append({"source": source, "stat": stat, "value": value, "reason": result["reason"]})
 
 
 def _add_local(block, stat, value, source):
@@ -223,6 +243,7 @@ class GearIndex(dict):
     """{mod_id: mod} plus `derived`: {stat id: client_stats.derive() result} for the stats on the mods."""
 
     derived: dict
+    legacy = None  # opt-in `catalog.mages_legacy` snapshot: the unique belt's legacy lines are then expanded
 
 
 def load(snapshot, digest, only=None, lexicon=1):

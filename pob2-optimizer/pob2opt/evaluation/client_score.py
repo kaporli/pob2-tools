@@ -174,7 +174,7 @@ class ClientScorer:
     refused). pins: {name: snapshot hash}, recorded in every score. threshold: the coverage a build needs to be ranked."""
 
     def __init__(self, replay: DamageReplay, costs: dict, armour=None, pins=None, threshold=THRESHOLD, monsters=None,
-                 snapshots=None, coverage="rows", mana=False, charges=None, tree=""):
+                 snapshots=None, coverage="rows", mana=False, charges=None, tree="", mages_legacy=None):
         index, passives, gear, rules, weapon_rows = replay.inputs
         if index is None or passives is None or gear is None or replay.rule not in ("typed-hit/5", "typed-hit/6", "typed-hit/8"):
             raise ValueError("a whole-build score needs an engine with class base, passives and gear (typed-hit/5 or later)")
@@ -192,6 +192,7 @@ class ClientScorer:
         # The rule id names every opt-in that changes what a score means: the coverage rule and the v3 support wording.
         self.rule = (COVERAGES[coverage] + ("+support-wording" if getattr(replay, "support_wording", None) else "")
                      + ("+round3" if getattr(replay, "round3", False) else "") + ("+mana" if mana else "")
+                     + ("+mages-legacy" if mages_legacy is not None else "")
                      + ("+options" if getattr(passives, "overrides", None) is not None else "")
                      + {"": "", "on-tree": "+tree", "connected": "+tree-connected"}[tree])
         # #303 (opt-in): "on-tree" refuses a build that allocates a node off the passive tree; "connected" also one not joined
@@ -202,6 +203,8 @@ class ClientScorer:
         self.mana = bool(mana)
         # #298 (opt-in): the skill charges snapshot lets a build carry a charge method (`Build.charges`).
         self.charges = charges
+        # (opt-in): the Mage's Legacy snapshot; `from_client` attaches it to the gear index of the replay it builds.
+        self.mages_legacy = mages_legacy
         if charges is not None:
             replay.enable_charges(charges)
         if self.mana:
@@ -363,7 +366,8 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", cove
     """A ClientScorer from a Steam install and the reader tools, every snapshot pinned to a given SHA-256.
 
     hashes: {name: hash} for PIN_KEYS, and optionally "jewels" (catalog.jewels/1, #247), "keystones" (catalog.keystones/1,
-    #258) and "charges" (catalog.skill_charges/1, #298: lets a build carry a `combat.charges.ChargeMethod`): without "jewels"
+    #258) and "charges" (catalog.skill_charges/1, #298: lets a build carry a `combat.charges.ChargeMethod`) and "mages_legacy" (catalog.mages_legacy/1, #301: the unique belt's
+    legacy lines give their stats; the rule id gains `+mages-legacy`): without "jewels"
     a build with jewels is refused, without "keystones" a keystone flag stays unapplied, and every pin
     and digest is the same as before. Raises when a capture differs from its hash. supports: the support catalog of the
     damage snapshot ("v3", typed-hit/8: supports read from the client stat text; "v2" and "v1", a hand table, are retired). coverage: "rows" (the pinned rule) or "defence-read".
@@ -422,8 +426,15 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", cove
     if "charges" in hashes:
         from ..catalog import skill_charges
         charge_snap = skill_charges.load(skill_charges.capture(install, tools), hashes["charges"])
+    legacy_snap = None
+    if "mages_legacy" in hashes:
+        from ..catalog import mages_legacy
+        legacy_snap = mages_legacy.load(mages_legacy.capture(install, tools), hashes["mages_legacy"])
+    if legacy_snap is not None:
+        replay.inputs[2].legacy = legacy_snap  # the index this call created, not a caller's
     extra = ((("jewels",) if jewel_snap else ()) + (("keystones",) if keystone_snap else ())
-             + (("enemy_states",) if states_snap else ()) + (("charges",) if charge_snap else ()))
+             + (("enemy_states",) if states_snap else ()) + (("charges",) if charge_snap else ())
+             + (("mages_legacy",) if legacy_snap else ()))
     pins = {k: hashes[k] for k in PIN_KEYS + extra}
     if support_wording:
         pins["support_wording"] = support_wording
@@ -433,4 +444,4 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", cove
                          **({"jewels": jewel_snap} if jewel_snap else {}),
                          **({"keystones": keystone_snap} if keystone_snap else {}),
                          **({"enemy_states": states_snap} if states_snap else {})},
-                        coverage, mana, charge_snap, tree)
+                        coverage, mana, charge_snap, tree, legacy_snap)
