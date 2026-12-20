@@ -36,10 +36,8 @@ from .enums import (
     AcquisitionStatus,
     CandidateAvailability,
     Compatibility,
-    CoverageState,
     EnablingQueryStatus,
     Fidelity,
-    Legality,
     PoolSlotStatus,
     ResultStatus,
     RunMode,
@@ -53,6 +51,7 @@ from .records import (
     PredicateOperator,
     TrialOutcome,
     kind_of,
+    tier_obstacle,
 )
 from .schemas import UnknownSchemaVersion, check_schema_version, validator_for
 
@@ -758,7 +757,22 @@ def _evaluation_tier_errors(record):
     mechanic still blocks a comparable score.
     """
     tier = record.acceptance_tier
-    observed = bool(record.observation_ids)
+    ids = record.observation_ids
+    observed = bool(ids)
+    if observed and tier is not AcceptanceTier.G3:
+        yield ValidationError(
+            "observation_without_g3", "/observation_ids",
+            "observation_ids belong to a G3 result; a G3M or untiered result "
+            "carries none", "semantic")
+    for i, value in enumerate(ids):
+        if not value:
+            yield ValidationError(
+                "empty_observation_id", "/observation_ids/%d" % i,
+                "an observation id is not empty", "semantic")
+    if len(set(ids)) != len(ids):
+        yield ValidationError(
+            "duplicate_observation_id", "/observation_ids",
+            "observation ids are listed once", "semantic")
     label = record.validation
     if tier is AcceptanceTier.G3:
         if label is not ValidationLabel.GAMEPLAY_VALIDATED:
@@ -779,20 +793,19 @@ def _evaluation_tier_errors(record):
         yield ValidationError(
             "tier_label_mismatch", "/acceptance_tier",
             "tier G3M requires validation model_estimate", "semantic")
-    if tier is not None and (record.status is not ResultStatus.OK
-                             or record.legality is not Legality.LEGAL
-                             or record.coverage is CoverageState.UNSUPPORTED):
-        yield ValidationError(
-            "tier_without_coverage", "/acceptance_tier",
-            "a tier is claimed only for an ok, legal result with supported "
-            "or partial coverage; unknown legality or an unsupported "
-            "mechanic blocks a comparable score", "semantic")
-    if (tier is not None and record.coverage is CoverageState.PARTIAL
-            and not record.gap_ids):
-        yield ValidationError(
-            "partial_tier_without_gap", "/gap_ids",
-            "a tiered result with partial coverage names its gaps",
-            "semantic")
+    if tier is not None:
+        obstacle = tier_obstacle(record)
+        if obstacle == "tier_without_coverage":
+            yield ValidationError(
+                obstacle, "/acceptance_tier",
+                "a tier is claimed only for an ok, legal result with supported "
+                "or partial coverage; unknown legality or an unsupported "
+                "mechanic blocks a comparable score", "semantic")
+        elif obstacle:
+            yield ValidationError(
+                obstacle, "/gap_ids",
+                "a tiered result with partial coverage names its gaps",
+                "semantic")
 
 
 def _check_aggregate_result(record):

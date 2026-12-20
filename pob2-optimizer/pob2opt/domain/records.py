@@ -920,6 +920,23 @@ class AggregateResult(RecordBase):
     objective_gap_ids: list[str] | Absent = ABSENT
 
 
+def tier_obstacle(result: "EvaluationResult") -> str | None:
+    """Why a result cannot hold a reporting tier, as a validation code, or None.
+
+    One rule for validation and for the version 1 upgrade: a tier is claimed
+    only for an ok, legal result whose coverage is not unsupported, and a
+    partial one names its gaps. Unknown legality or an unsupported mechanic
+    blocks a comparable score.
+    """
+    if (result.status is not ResultStatus.OK
+            or result.legality is not Legality.LEGAL
+            or result.coverage is CoverageState.UNSUPPORTED):
+        return "tier_without_coverage"
+    if result.coverage is CoverageState.PARTIAL and not result.gap_ids:
+        return "partial_tier_without_gap"
+    return None
+
+
 # ============================================================ observations ===
 
 class MeasurementMethod(StrEnum):

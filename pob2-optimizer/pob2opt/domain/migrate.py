@@ -27,14 +27,13 @@ from __future__ import annotations
 from dataclasses import replace
 
 from .absent import ABSENT
-from .enums import (AcceptanceTier, CoverageState, Legality, RecordParseStatus,
-                    ResultStatus, ValidationLabel)
+from .enums import AcceptanceTier, RecordParseStatus, ValidationLabel
 from .identity import build_hash
 from .objectives import BALANCED_V1
 from .records import (BUILD_SPEC_SCHEMA_VERSION, EVALUATION_RESULT_SCHEMA_VERSION,
                       RUN_REQUEST_SCHEMA_VERSION, BuildSpec, ClassScope,
                       EvaluationResult, ObjectiveSelection, RunRequest,
-                      SkillEntry, SupportGem, UnresolvedRef)
+                      SkillEntry, SupportGem, UnresolvedRef, tier_obstacle)
 
 #: Reason recorded for a support whose settings a version 1 record lacks.
 UNKNOWN_SETTINGS_REASON = (
@@ -115,15 +114,6 @@ def has_unknown_support_settings(build: BuildSpec) -> bool:
                for skill in group.skills)
 
 
-def tier_claimable(result: EvaluationResult) -> bool:
-    """Whether a result may carry a reporting tier at all (see validation)."""
-    return (result.status is ResultStatus.OK
-            and result.legality is Legality.LEGAL
-            and result.coverage is not CoverageState.UNSUPPORTED
-            and (result.coverage is CoverageState.SUPPORTED
-                 or bool(result.gap_ids)))
-
-
 def upgrade_evaluation_result(result: EvaluationResult, *, record_id: str,
                               evaluation_id: str) -> EvaluationResult:
     """The version 2 form of a version 1 result.
@@ -147,7 +137,7 @@ def upgrade_evaluation_result(result: EvaluationResult, *, record_id: str,
     tier = None
     if label is ValidationLabel.GAMEPLAY_VALIDATED:
         label = ValidationLabel.STALE
-    elif label is ValidationLabel.MODEL_ESTIMATE and tier_claimable(result):
+    elif label is ValidationLabel.MODEL_ESTIMATE and tier_obstacle(result) is None:
         tier = AcceptanceTier.G3M
     return replace(result, schema_version=EVALUATION_RESULT_SCHEMA_VERSION,
                    record_id=record_id, evaluation_id=evaluation_id,

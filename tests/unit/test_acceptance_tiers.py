@@ -166,3 +166,31 @@ def test_a_model_estimate_that_cannot_hold_a_tier_stays_untiered():
         assert new.acceptance_tier is None
         assert new.validation is ValidationLabel.MODEL_ESTIMATE
         assert validate_record(to_jsonable(new), kind=KIND).ok
+
+
+# ------------------------------------------------- observations only with G3 ===
+
+def g3(ids):
+    return v2(tier="G3", validation="gameplay_validated", observation_ids=ids)
+
+
+@pytest.mark.parametrize("tier,label", [("G3M", "model_estimate"), (None, "model_estimate"),
+                                        (None, "synthetic_only"), (None, "stale")])
+def test_observations_without_g3_are_refused(tier, label):
+    payload = v2(tier=tier, validation=label, observation_ids=["obs-1"])
+    assert "observation_without_g3" in codes(payload)
+
+
+def test_g3_with_observations_does_not_raise_the_new_error():
+    assert "observation_without_g3" not in codes(g3(["obs-1"]))
+
+
+def test_duplicate_observation_ids_are_refused():
+    assert "duplicate_observation_id" in codes(g3(["obs-1", "obs-1"]))
+    assert "duplicate_observation_id" not in codes(g3(["obs-1", "obs-2"]))
+
+
+@pytest.mark.parametrize("ids", [[""], ["obs-1", ""]])
+def test_empty_observation_ids_are_refused_without_an_index(ids):
+    assert "empty_observation_id" in codes(g3(ids))
+    assert "empty_observation_id" in codes(v2(tier="G3M", observation_ids=ids))

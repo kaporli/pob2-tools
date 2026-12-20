@@ -172,6 +172,42 @@ def _benchmark():
     }
 
 
+# ------------------------------------------------------------------------------ the seed as a model-tier reference
+
+SEED = ROOT / "docs" / "evidence" / "P09-T01.1" / "seed"
+
+
+def _seed_facts():
+    """What the seed export is made of, read from its own files (offline)."""
+    items = _load(SEED / "items-raw.json")
+    nodes = _load(SEED / "passive-nodes.json")
+    return {"items": len(items), "unique_items": sum("Rarity: UNIQUE" in v for v in items.values()),
+            "items_with_client_mod_ids": sum("Metadata/" in v for v in items.values()),
+            "allocated_passives": len(nodes), "chaos_inoculation_allocated": any(n.get("name") == "Chaos Inoculation" for n in nodes)}
+
+
+def _reference_attempt():
+    """#89 item 3: the seed scored through client_score on each workload. It was not, and this records why."""
+    return {
+        "requested": "score the seed build through pob2opt.evaluation.client_score and run it on each of the four workloads, as a "
+                     "candidate model-tier reference (G3M, model_estimate, owner approval pending)",
+        "status": "not_scored",
+        "recorded_as_reference": None,
+        "seed_facts": _seed_facts(),
+        "refusal": [
+            "client_score.Build takes client effect ids, client graph node ids and items as client mod ids with rolled values. "
+            "The seed export carries PoB item text (items_with_client_mod_ids is 0) and PoB passive skill ids. "
+            "The repository has no mapping from either to Build inputs: scripts/check_typed_v4.py build_scenario maps a PoB "
+            "scenario that already carries PoB-derived skill data and mod ids, and itemtext.import_item needs a catalog naming "
+            "taken from a PoB engine export. Writing the mapping would add a PoB data dependency to engine code, which is not allowed.",
+            "The seed runs Chaos Inoculation (allocated), so its survival pool is energy shield. The workload thresholds are a life "
+            "floor only (gap-p09-t011-survival-threshold is partly addressed), so a pass or fail from a life floor would not describe it."],
+        "not_checked": "client_score coverage against its threshold was not measured: no Build could be formed, so the scorer was not run. Whether the seed skill and supports are in the support catalog was not checked (unverified).",
+        "gap_id": "gap-p09-t011-reference-result",
+        "gap_stays_open_for": "the whole reference: the scored build and its results do not exist, and approval comes after them",
+    }
+
+
 # ------------------------------------------------------------------------------ gaps after v1
 
 #: (gap, model-tier disposition, assumption keys that carry it, note). Records of v1 are unchanged; this is the v2 reading of them.
@@ -180,12 +216,12 @@ MODEL_GAPS = (
      "client MonsterVarieties rows are pinned by index and id; no map or boss name is used"),
     ("gap-p09-t011-enemy-health", "addressed_by_model", ("monster_level", "variety", "rarity_life_pct"),
      "level life x variety LifeMultiplier x the stated rarity percent; the rarity percent is an assumption"),
-    ("gap-p09-t011-enemy-defenses", "addressed_by_model", ("resistance_tier", "variety"),
+    ("gap-p09-t011-enemy-defenses", "partly_addressed", ("resistance_tier", "variety"),
      "type resistance rows at a stated tier column; armour and evasion of the monster are not applied (units not stated)"),
     ("gap-p09-t011-encounter-density", "addressed_by_model", ("layout_count", "layout_spacing_units"), "geometry presets, stated counts and spacing"),
     ("gap-p09-t011-spatial-unit", "addressed_by_model", ("layout_spacing_units", "route_leg_units"),
      "ten units are one metre (client area radius unit, docs/specs/scenario-geometry.md)"),
-    ("gap-p09-t011-movement-model", "addressed_by_model", ("route_stops", "route_leg_units", "route_speed_units_per_s"),
+    ("gap-p09-t011-movement-model", "partly_addressed", ("route_stops", "route_leg_units", "route_speed_units_per_s"),
      "a stated route; speed has no client unit and is an assumption with alternatives"),
     ("gap-p09-t011-incoming-damage", "addressed_by_model",
      ("attack_multiplier_pct", "attack_shares_pct", "attack_time_scale_pct", "slam_interval_us", "slam_multiplier_pct", "slam_shares_pct"),
@@ -307,6 +343,7 @@ def build():
                      "method pob-community-v2 for the benchmark"]},
         "no_recording_prerequisite": "No owner recording, clip, encounter name or Observation is needed to load, run or accept this protocol at tier G3M.",
         "benchmark": _benchmark(),
+        "reference_attempt": _reference_attempt(),
         "workload_set": {"file": file_ref(WORKLOAD_SET), "version": wset["version"], "set_hash": wset["set_hash"],
                          "monster_stats_sha256": wset["monster_stats_sha256"], "monster_varieties_sha256": wset["monster_varieties_sha256"]},
         "workloads": items,
@@ -372,6 +409,9 @@ def verify(path=SUITE):
     for g in suite["gaps"]:
         for k in g["assumption_keys"]:
             need(k in keys, f"{g['gap_id']}: unknown assumption key {k}")
+    ra = suite["reference_attempt"]
+    need(ra["status"] == "not_scored" and ra["recorded_as_reference"] is None, "reference attempt")
+    need(ra["seed_facts"] == _seed_facts(), "seed facts differ from the seed files")
     need(suite["invalidates"]["files"] == _invalidated(), "the dependent evaluation list is stale")
     need(sha256_of(PROTOCOL) == suite["protocol_sha256"], "protocol.md changed")
     return suite

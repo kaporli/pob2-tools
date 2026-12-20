@@ -101,7 +101,7 @@
    ],
    "blocks": "tier G3 only",
    "gap_id": "gap-p09-t011-enemy-defenses",
-   "model_tier": "addressed_by_model",
+   "model_tier": "partly_addressed",
    "note": "type resistance rows at a stated tier column; armour and evasion of the monster are not applied (units not stated)",
    "tier_g3": "open: needs independent Observation records",
    "v1_status": "open"
@@ -138,7 +138,7 @@
    ],
    "blocks": "tier G3 only",
    "gap_id": "gap-p09-t011-movement-model",
-   "model_tier": "addressed_by_model",
+   "model_tier": "partly_addressed",
    "note": "a stated route; speed has no client unit and is an assumption with alternatives",
    "tier_g3": "open: needs independent Observation records",
    "v1_status": "open"
@@ -453,10 +453,29 @@
   "extending the community charge method to other conditions"
  ],
  "protocol": "benchmarks/p09-flicker-v2/protocol.md",
- "protocol_sha256": "91af43b263f667a5f947985902a22a95de48f1f82b00deffe8f3be7006e47dca",
+ "protocol_sha256": "c91e7aa2bf8eca8cb75edbd7930527d8bd38a34a3bf32f5a2d9f97bb770bea82",
  "protocol_version": 2,
+ "reference_attempt": {
+  "gap_id": "gap-p09-t011-reference-result",
+  "gap_stays_open_for": "the whole reference: the scored build and its results do not exist, and approval comes after them",
+  "not_checked": "client_score coverage against its threshold was not measured: no Build could be formed, so the scorer was not run. Whether the seed skill and supports are in the support catalog was not checked (unverified).",
+  "recorded_as_reference": null,
+  "refusal": [
+   "client_score.Build takes client effect ids, client graph node ids and items as client mod ids with rolled values. The seed export carries PoB item text (items_with_client_mod_ids is 0) and PoB passive skill ids. The repository has no mapping from either to Build inputs: scripts/check_typed_v4.py build_scenario maps a PoB scenario that already carries PoB-derived skill data and mod ids, and itemtext.import_item needs a catalog naming taken from a PoB engine export. Writing the mapping would add a PoB data dependency to engine code, which is not allowed.",
+   "The seed runs Chaos Inoculation (allocated), so its survival pool is energy shield. The workload thresholds are a life floor only (gap-p09-t011-survival-threshold is partly addressed), so a pass or fail from a life floor would not describe it."
+  ],
+  "requested": "score the seed build through pob2opt.evaluation.client_score and run it on each of the four workloads, as a candidate model-tier reference (G3M, model_estimate, owner approval pending)",
+  "seed_facts": {
+   "allocated_passives": 126,
+   "chaos_inoculation_allocated": true,
+   "items": 18,
+   "items_with_client_mod_ids": 0,
+   "unique_items": 10
+  },
+  "status": "not_scored"
+ },
  "status": "proposed, not accepted",
- "suite_hash": "ac625109b59c479c493ea5c3810cdcd2592282eaa86e7e774ba2cc8934eab89d",
+ "suite_hash": "23269c3159d370fb870665f32b233043e9b48260f0b9a4f070e8d9964e6a7d98",
  "suite_id": "p09-flicker-v2",
  "supersedes": {
   "files": {

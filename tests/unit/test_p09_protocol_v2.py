@@ -134,6 +134,16 @@ def test_the_reference_slots_are_honest(suite):
         assert len(ref["build_hash"]) == len(ref["result_hash"]) == 64
 
 
+def test_the_seed_reference_attempt_is_recorded_as_a_refusal(suite):
+    ra = suite["reference_attempt"]
+    assert ra["status"] == "not_scored" and ra["recorded_as_reference"] is None
+    assert ra["seed_facts"] == {"items": 18, "unique_items": 10, "items_with_client_mod_ids": 0, "allocated_passives": 126,
+                                "chaos_inoculation_allocated": True}
+    assert ra["gap_id"] == "gap-p09-t011-reference-result" and ra["refusal"] and ra["not_checked"]
+    for w in suite["workloads"]:
+        assert "approved" not in w["reference"]["status"].replace("not_a_reference", "")
+
+
 def test_every_v1_gap_is_reconciled_and_none_is_weakened(suite):
     v1 = json.loads((V1 / "suite.json").read_text(encoding="utf-8"))
     gaps = {g["gap_id"]: g for g in suite["gaps"]}
@@ -146,7 +156,8 @@ def test_every_v1_gap_is_reconciled_and_none_is_weakened(suite):
             "gap-p09-t011-hit-and-run-movement"} <= carried
     for g in open_in_v1:
         assert g["tier_g3"].startswith("open"), g["gap_id"]
-    assert gaps["gap-p09-t011-survival-threshold"]["model_tier"] == "partly_addressed"
+    partly = {g for g, x in gaps.items() if x["model_tier"] == "partly_addressed"}
+    assert partly == {"gap-p09-t011-survival-threshold", "gap-p09-t011-enemy-defenses", "gap-p09-t011-movement-model"}
     # the v1 records themselves were not edited
     assert proto.sha256_of(V1 / "scenarios.json") == V1_FILES["scenarios.json"]
 
@@ -209,6 +220,8 @@ def test_an_edited_suite_fails_its_hash(tmp_path):
     (lambda d: d["benchmark"]["reference"].update(status="approved"), "benchmark reference"),
     (lambda d: d["workloads"][0]["reference"].update(status="approved_reference"), "reference status"),
     (lambda d: d["gaps"][0]["assumption_keys"].append("no_such_key"), "unknown assumption key"),
+    (lambda d: d["reference_attempt"].update(status="scored"), "reference attempt"),
+    (lambda d: d["reference_attempt"]["seed_facts"].update(items=19), "seed facts"),
     (lambda d: d["invalidates"]["files"].pop(), "dependent evaluation list"),
 ])
 def test_a_tampered_suite_is_refused(mutate, match, tmp_path):

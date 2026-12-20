@@ -57,6 +57,10 @@ trials applies at tier G3M.
 * Benchmark `flicker_sustained_v1`: reference status `unresolved`. Candidate build: the seed configuration by SHA-256. Diagnostic result:
   `docs/evidence/P07-T01/seed-evaluation.json` by SHA-256 and `evaluation_id`; it is blocked and not eligible, so it is not a reference result
   (`gap-p09-t011-reference-result` stays open).
+* Seed as a model-tier reference: attempted and refused. The seed was not scored through `client_score` and nothing is recorded as a
+  candidate reference. `suite.json` `reference_attempt` gives the seed facts (read from its files) and the refusal: `client_score.Build` needs client
+  mod ids and graph ids, the seed has PoB item text and PoB passive ids, and no mapping exists that does not add a PoB data dependency to engine code;
+  the seed also runs Chaos Inoculation while the thresholds are a life floor. `gap-p09-t011-reference-result` stays open for the whole reference, not only approval.
 * Workloads: each carries the build hash and result hash of an invented software fixture (`tests/workload_fixtures.py`) and the hash of
   `docs/evidence/P09-MODEL/strong-results.json`. They show that the protocol runs end to end. They are not a reference build under
   `docs/specs/scenarios.md`: a reference needs the seed (or another approved build) scored on each workload.
@@ -65,8 +69,8 @@ trials applies at tier G3M.
 
 `suite.json` `gaps` lists all 30 v1 gap ids. The twelve Q11 and recording gaps (encounter selection, enemy health and defenses, density,
 spatial unit, movement, incoming damage, boss windows, duration limit, success fraction, survival threshold, initial resources) have a model-tier reading
-naming the assumption keys that carry them; each stays open for tier G3. Survival threshold is partly addressed: a life floor exists, an energy shield
-fraction does not. The nine others are carried open unchanged (reference result, attribution rules, charge-cycle rules, Charged Staff shared
+naming the assumption keys that carry them; each stays open for tier G3. Three are only partly addressed: enemy defenses (monster armour and evasion are not applied), movement model (speed has no client unit and is an
+assumption) and survival threshold (a life floor exists, an energy shield fraction does not). The nine others are carried open unchanged (reference result, attribution rules, charge-cycle rules, Charged Staff shared
 charges, Flicker Strike timing, Hit and Run movement, config conditions, patch profile, variant exports); #22 removed one cause of
 `gap-p09-t011-patch-profile` (the slot-accepted-base-categories gap), and the other cause remains. The nine resolved v1 gaps stay resolved.
 No gap record of v1 is edited.

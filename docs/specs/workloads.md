@@ -86,6 +86,6 @@ the build inputs, every assumption value and the `not_modeled` list. The workloa
 
 ## Remaining of #132 and #89
 
-* Reference build and result: no approved reference exists. The benchmark has a candidate configuration and a blocked diagnostic result; the workloads have invented fixtures only. A reference needs the seed (or another approved build) scored on each workload through `client_score`.
+* Reference build and result: no approved reference exists. The benchmark has a candidate configuration and a blocked diagnostic result; the workloads have invented fixtures only. A reference needs the seed (or another approved build) scored on each workload through `client_score`. That was attempted and refused (`suite.json` `reference_attempt`): the seed is PoB item text and PoB passive ids, `Build` needs client mod and graph ids, and no mapping exists without a PoB data dependency in engine code.
 * Tier G3 stays empty: it needs Observation records from an independent source.
 * Monster behaviour and encounter scripting stay stated assumptions (see `scenario-geometry.md`). Skill geometry (#293) and support data (#292) are other work.
