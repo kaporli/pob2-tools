@@ -1,0 +1,376 @@
+{
+ "rows": [
+  {
+   "checks": {
+    "energy_per_second": true,
+    "max_energy": true,
+    "threshold": true,
+    "trigger_rate": true,
+    "triggered_dps": true
+   },
+   "engine": {
+    "energy_per_event": "9/100",
+    "energy_per_second": 0.011571428571428571,
+    "events_per_trigger": "1334",
+    "max_energy": 120.0,
+    "source_hit_pct": 100,
+    "source_speed": 1.4285714285714286,
+    "threshold": 77079.0,
+    "trigger_rate": 9.638038123795244e-05,
+    "triggered_dps": 0.027431784107946024
+   },
+   "id": "coc-fireball-spark-unique-l84",
+   "oracle": {
+    "energy_per_second": 0.011571428571429,
+    "max_energy": 120,
+    "source_speed": 1.4285714285714,
+    "threshold": 77079,
+    "trigger_rate": 9.6380381237952e-05,
+    "triggered_dps": 0.027431784107946
+   },
+   "reasons": [],
+   "status": "ok"
+  },
+  {
+   "checks": {
+    "energy_per_second": true,
+    "max_energy": true,
+    "threshold": true,
+    "trigger_rate": true,
+    "triggered_dps": true
+   },
+   "engine": {
+    "energy_per_event": "2591/100",
+    "energy_per_second": 3.331285714285714,
+    "events_per_trigger": "5",
+    "max_energy": 120.0,
+    "source_hit_pct": 100,
+    "source_speed": 1.4285714285714286,
+    "threshold": 275.0,
+    "trigger_rate": 0.02571428571428571,
+    "triggered_dps": 7.3187999999999995
+   },
+   "id": "coc-fireball-spark-unique-l20",
+   "oracle": {
+    "energy_per_second": 3.3312857142857,
+    "max_energy": 120,
+    "source_speed": 1.4285714285714,
+    "threshold": 275,
+    "trigger_rate": 0.025714285714286,
+    "triggered_dps": 7.3188
+   },
+   "reasons": [],
+   "status": "ok"
+  },
+  {
+   "checks": {
+    "energy_per_second": true,
+    "max_energy": true,
+    "threshold": true,
+    "trigger_rate": true,
+    "triggered_dps": true
+   },
+   "engine": {
+    "energy_per_event": "647/100",
+    "energy_per_second": 0.8318571428571427,
+    "events_per_trigger": "19",
+    "max_energy": 120.0,
+    "source_hit_pct": 100,
+    "source_speed": 1.4285714285714286,
+    "threshold": 275.0,
+    "trigger_rate": 0.006766917293233082,
+    "triggered_dps": 1.9259999999999997
+   },
+   "id": "coc-fireball-spark-rare-l20",
+   "oracle": {
+    "energy_per_second": 0.83185714285714,
+    "max_energy": 120,
+    "source_speed": 1.4285714285714,
+    "threshold": 275,
+    "trigger_rate": 0.0067669172932331,
+    "triggered_dps": 1.926
+   },
+   "reasons": [],
+   "status": "ok"
+  },
+  {
+   "checks": {
+    "energy_per_second": true,
+    "max_energy": true,
+    "threshold": true,
+    "trigger_rate": true,
+    "triggered_dps": true
+   },
+   "engine": {
+    "energy_per_event": "33/2",
+    "energy_per_second": 2.121428571428571,
+    "events_per_trigger": "8",
+    "max_energy": 120.0,
+    "source_hit_pct": 100,
+    "source_speed": 1.4285714285714286,
+    "threshold": 275.0,
+    "trigger_rate": 0.01607142857142857,
+    "triggered_dps": 4.574249999999999
+   },
+   "id": "coc-fireball-spark-lvl1-l20",
+   "oracle": {
+    "energy_per_second": 2.1214285714286,
+    "max_energy": 120,
+    "source_speed": 1.4285714285714,
+    "threshold": 275,
+    "trigger_rate": 0.016071428571429,
+    "triggered_dps": 4.57425
+   },
+   "reasons": [],
+   "status": "ok"
+  },
+  {
+   "checks": {
+    "energy_per_second": true,
+    "max_energy": true,
+    "threshold": true,
+    "trigger_rate": true,
+    "triggered_dps": true
+   },
+   "engine": {
+    "energy_per_event": "2/25",
+    "energy_per_second": 0.010285714285714285,
+    "events_per_trigger": "1500",
+    "max_energy": 120.0,
+    "source_hit_pct": 100,
+    "source_speed": 1.4285714285714286,
+    "threshold": 18272.0,
+    "trigger_rate": 8.571428571428571e-05,
+    "triggered_dps": 0.006053142857142857
+   },
+   "id": "coc-fireball-spark-lvl10-l70",
+   "oracle": {
+    "energy_per_second": 0.010285714285714,
+    "max_energy": 120,
+    "source_speed": 1.4285714285714,
+    "threshold": 18272,
+    "trigger_rate": 8.5714285714286e-05,
+    "triggered_dps": 0.0060531428571429
+   },
+   "reasons": [],
+   "status": "ok"
+  },
+  {
+   "checks": {
+    "energy_per_second": true,
+    "max_energy": true,
+    "threshold": true,
+    "trigger_rate": true,
+    "triggered_dps": true
+   },
+   "engine": {
+    "energy_per_event": "3169/100",
+    "energy_per_second": 4.074428571428571,
+    "events_per_trigger": "4",
+    "max_energy": 120.0,
+    "source_hit_pct": 100,
+    "source_speed": 1.4285714285714286,
+    "threshold": 275.0,
+    "trigger_rate": 0.03214285714285714,
+    "triggered_dps": 9.148499999999999
+   },
+   "id": "coc-fireball-boundless-l20",
+   "oracle": {
+    "energy_per_second": 4.0744285714286,
+    "max_energy": 120,
+    "source_speed": 1.4285714285714,
+    "threshold": 275,
+    "trigger_rate": 0.032142857142857,
+    "triggered_dps": 9.1485
+   },
+   "reasons": [],
+   "status": "ok"
+  },
+  {
+   "checks": {
+    "energy_per_second": true,
+    "max_energy": true,
+    "threshold": true,
+    "trigger_rate": true,
+    "triggered_dps": true
+   },
+   "engine": {
+    "energy_per_event": "2591/100",
+    "energy_per_second": 3.331285714285714,
+    "events_per_trigger": "43/10",
+    "max_energy": 120.0,
+    "source_hit_pct": 100,
+    "source_speed": 1.4285714285714286,
+    "threshold": 275.0,
+    "trigger_rate": 0.02990033222591362,
+    "triggered_dps": 8.510232558139535
+   },
+   "id": "coc-fireball-retention-l20",
+   "oracle": {
+    "energy_per_second": 3.3312857142857,
+    "max_energy": 120,
+    "source_speed": 1.4285714285714,
+    "threshold": 275,
+    "trigger_rate": 0.029900332225914,
+    "triggered_dps": 8.5102325581395
+   },
+   "reasons": [],
+   "status": "ok"
+  },
+  {
+   "checks": {
+    "energy_per_second": true,
+    "max_energy": true,
+    "threshold": true,
+    "trigger_rate": true,
+    "triggered_dps": true
+   },
+   "engine": {
+    "energy_per_event": "2591/100",
+    "energy_per_second": 3.331285714285714,
+    "events_per_trigger": "8",
+    "max_energy": 190.0,
+    "source_hit_pct": 100,
+    "source_speed": 1.4285714285714286,
+    "threshold": 275.0,
+    "trigger_rate": 0.01607142857142857,
+    "triggered_dps": 4.574249999999999
+   },
+   "id": "coc-two-spells-l20",
+   "oracle": {
+    "energy_per_second": 3.3312857142857,
+    "max_energy": 190,
+    "source_speed": 1.4285714285714,
+    "threshold": 275,
+    "trigger_rate": 0.016071428571429,
+    "triggered_dps": 4.57425
+   },
+   "reasons": [],
+   "status": "ok"
+  },
+  {
+   "checks": {
+    "energy_per_second": true,
+    "max_energy": true,
+    "threshold": true,
+    "trigger_rate": true,
+    "triggered_dps": true
+   },
+   "engine": {
+    "energy_per_event": "3/50",
+    "energy_per_second": 0.043165467625899276,
+    "events_per_trigger": "2000",
+    "max_energy": 120.0,
+    "source_hit_pct": 100,
+    "source_speed": 0.7194244604316546,
+    "threshold": 77079.0,
+    "trigger_rate": 0.00035971223021582735,
+    "triggered_dps": 0.6398830935251798
+   },
+   "id": "fire-hit-sunder-unique-l84",
+   "oracle": {
+    "energy_per_second": 0.0435,
+    "max_energy": 120,
+    "source_speed": 0.71960297766749,
+    "threshold": 77079,
+    "trigger_rate": 0.0003625,
+    "triggered_dps": 0.6448421875
+   },
+   "reasons": [],
+   "status": "ok"
+  },
+  {
+   "checks": {
+    "energy_per_second": true,
+    "max_energy": true,
+    "threshold": true,
+    "trigger_rate": true,
+    "triggered_dps": true
+   },
+   "engine": {
+    "energy_per_event": "939/50",
+    "energy_per_second": 13.510791366906474,
+    "events_per_trigger": "7",
+    "max_energy": 120.0,
+    "source_hit_pct": 100,
+    "source_speed": 0.7194244604316546,
+    "threshold": 275.0,
+    "trigger_rate": 0.10277492291880781,
+    "triggered_dps": 182.82374100719423
+   },
+   "id": "fire-hit-sunder-unique-l20",
+   "oracle": {
+    "energy_per_second": 13.0355,
+    "max_energy": 120,
+    "source_speed": 0.71960297766749,
+    "threshold": 275,
+    "trigger_rate": 0.10357142857143,
+    "triggered_dps": 184.240625
+   },
+   "reasons": [],
+   "status": "ok"
+  },
+  {
+   "checks": {
+    "energy_per_second": true,
+    "max_energy": true,
+    "threshold": true,
+    "trigger_rate": true,
+    "triggered_dps": true
+   },
+   "engine": {
+    "energy_per_event": "469/100",
+    "energy_per_second": 3.3741007194244603,
+    "events_per_trigger": "26",
+    "max_energy": 120.0,
+    "source_hit_pct": 100,
+    "source_speed": 0.7194244604316546,
+    "threshold": 275.0,
+    "trigger_rate": 0.02767017155506364,
+    "triggered_dps": 49.221776425013836
+   },
+   "id": "fire-hit-sunder-rare-l20",
+   "oracle": {
+    "energy_per_second": 3.3605459057072,
+    "max_energy": 120,
+    "source_speed": 0.71960297766749,
+    "threshold": 275,
+    "trigger_rate": 0.027677037602596,
+    "triggered_dps": 49.233990265318
+   },
+   "reasons": [],
+   "status": "ok"
+  },
+  {
+   "checks": {
+    "energy_per_second": true,
+    "max_energy": true,
+    "threshold": true,
+    "trigger_rate": true,
+    "triggered_dps": true
+   },
+   "engine": {
+    "energy_per_event": "939/50",
+    "energy_per_second": 13.510791366906474,
+    "events_per_trigger": "4",
+    "max_energy": 70.0,
+    "source_hit_pct": 100,
+    "source_speed": 0.7194244604316546,
+    "threshold": 275.0,
+    "trigger_rate": 0.17985611510791366,
+    "triggered_dps": 66.75269784172662
+   },
+   "id": "lightning-hit-sunder-unique-l20",
+   "oracle": {
+    "energy_per_second": 13.0355,
+    "max_energy": 70,
+    "source_speed": 0.71960297766749,
+    "threshold": 275,
+    "trigger_rate": 0.18125,
+    "triggered_dps": 67.27003125
+   },
+   "reasons": [],
+   "status": "ok"
+  }
+ ]
+}

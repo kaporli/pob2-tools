@@ -5,43 +5,47 @@ Steam build 27491293, schema `b7b9b258b4eab7631890c5d75814ca0b4b25aaea7470f6549e
 - `keystones` `7501e7ae297df0cab7c58714325a978121d65f8fe40679c028ce07903d6bed72`
 - `passives` `1af67a9861fa7615e5af5a8d416f275c684273ab7659644d992952fd00259a86`
 - `support_text` `428821e76b8c9b534aeffbd597984659d17453810b6b19f5cb41eeca5d4c838d`
+- `triggers` `48ddb41fcaea64d67e7f93431a4789c331919df98990629451a948df219c87b6`
 
 ## Headline
 
 | Category | Coverage | modeled | partial | conditional | neutral | ignored | gate | missing | Units |
 |---|---|---|---|---|---|---|---|---|---|
-| overall (pooled) | 16.09% | 4646 | 292 | 2595 | 34 | 102 | 2 | 21196 | 28867 |
-| skills | 9.04% | 686 | 0 | 0 | 0 | 0 | 0 | 6899 | 7585 |
-| supports | 9.63% | 149 | 0 | 0 | 34 | 102 | 2 | 1261 | 1548 |
+| overall (pooled) | 16.19% | 4674 | 292 | 2595 | 34 | 102 | 2 | 21168 | 28867 |
+| skills | 9.24% | 701 | 0 | 0 | 0 | 0 | 0 | 6884 | 7585 |
+| supports | 10.47% | 162 | 0 | 0 | 34 | 102 | 2 | 1248 | 1548 |
 | mods | 22.67% | 2996 | 270 | 1085 | 0 | 0 | 0 | 8866 | 13217 |
 | passives | 12.51% | 815 | 22 | 1510 | 0 | 0 | 0 | 4170 | 6517 |
-| balanced (mean of the four) | 13.46% | | | | | | | | |
-| mechanic families (mean) | 15.37% | | | | | | | | |
+| balanced (mean of the four) | 13.72% | | | | | | | | |
+| mechanic families (mean) | 15.46% | | | | | | | | |
 
 ## Entities
 
 | Category | Modeled | Partial | Missing | Total |
 |---|---|---|---|---|
-| skills | 2 | 232 | 485 | 719 |
-| supports | 27 | 97 | 661 | 785 |
+| skills | 3 | 234 | 482 | 719 |
+| supports | 30 | 98 | 657 | 785 |
 
 ## Groups
 
 | Category | Group | Coverage | Units |
 |---|---|---|---|
-| skills | ascendancy delivery | 0.00% | 334 |
+| skills | ascendancy delivery | 0.00% | 328 |
 | skills | ascendancy effect | 0.00% | 194 |
 | skills | ascendancy hit | 30.30% | 33 |
-| skills | gem delivery | 0.00% | 1625 |
+| skills | ascendancy trigger | 83.33% | 6 |
+| skills | gem delivery | 0.00% | 1620 |
 | skills | gem effect | 0.00% | 717 |
 | skills | gem hit | 19.49% | 2811 |
-| skills | item delivery | 0.00% | 670 |
+| skills | gem trigger | 100.00% | 5 |
+| skills | item delivery | 0.00% | 664 |
 | skills | item effect | 0.00% | 326 |
 | skills | item hit | 19.28% | 529 |
+| skills | item trigger | 83.33% | 6 |
 | skills | passive delivery | 0.00% | 116 |
 | skills | passive effect | 0.00% | 72 |
 | skills | passive hit | 16.46% | 158 |
-| supports | support | 9.63% | 1548 |
+| supports | support | 10.47% | 1548 |
 | mods | abyssaleye socketed | 0.00% | 12 |
 | mods | congealedmist socketed | 0.00% | 1 |
 | mods | conqueror suffix | 0.00% | 95 |
@@ -81,9 +85,9 @@ Steam build 27491293, schema `b7b9b258b4eab7631890c5d75814ca0b4b25aaea7470f6549e
 | Family | Coverage | Modeled | Units |
 |---|---|---|---|
 | conditions and enemy states | 0.00% | 0 | 2752 |
-| damage scaling and elemental rules | 56.85% | 929 | 1634 |
+| damage scaling and elemental rules | 56.93% | 932 | 1637 |
 | life, mana and energy shield pools | 66.47% | 1011 | 1521 |
-| triggers and meta skills | 0.07% | 1 | 1520 |
+| triggers and meta skills | 0.66% | 10 | 1508 |
 | auras, buffs and reservation | 1.35% | 20 | 1481 |
 | minions and companions | 0.20% | 3 | 1474 |
 | light, visuals and other utility | 0.00% | 0 | 1233 |
@@ -99,12 +103,12 @@ Steam build 27491293, schema `b7b9b258b4eab7631890c5d75814ca0b4b25aaea7470f6549e
 | flasks and charms | 0.14% | 1 | 711 |
 | totems, ballistae and banners | 0.62% | 4 | 649 |
 | traps and mines | 0.16% | 1 | 632 |
-| item properties | 28.74% | 173 | 602 |
+| item properties | 30.59% | 186 | 608 |
 | penetration and conversion | 10.39% | 62 | 597 |
 | bleeding and poison | 0.85% | 5 | 591 |
 | movement and travel | 0.00% | 0 | 557 |
 | curses, marks and warcries | 0.00% | 0 | 524 |
-| map, atlas and league content | 14.64% | 71 | 485 |
+| map, atlas and league content | 15.16% | 74 | 488 |
 | block, parry and active defence | 0.44% | 2 | 456 |
 | granted skills and slots | 0.00% | 0 | 439 |
 | attributes and requirements | 94.24% | 393 | 417 |
@@ -121,7 +125,7 @@ Steam build 27491293, schema `b7b9b258b4eab7631890c5d75814ca0b4b25aaea7470f6549e
 | Rank | Work package | Stats | Units | Skills / supports / mods / passives | Most common reason |
 |---|---|---|---|---|---|
 | 1 | auras, buffs and reservation | 609 | 1461 | 944 / 46 / 316 / 155 | auras, buffs and reservation: the engine has no effect model |
-| 2 | triggers and meta skills | 603 | 1519 | 1263 / 187 / 35 / 34 | triggers and meta skills: the engine has no delivery model |
+| 2 | triggers and meta skills | 600 | 1498 | 1248 / 181 / 35 / 34 | triggers and meta skills: the engine has no delivery model |
 | 3 | minions and companions | 590 | 1471 | 641 / 129 / 494 / 207 | minions and companions: the engine has no delivery model |
 | 4 | conditions and enemy states | 519 | 2752 | 132 / 4 / 1105 / 1511 | needs a condition nothing evaluates: for Supported Skills |
 | 5 | charges and resource economy | 394 | 887 | 137 / 102 / 419 / 229 | open subject |
@@ -129,7 +133,7 @@ Steam build 27491293, schema `b7b9b258b4eab7631890c5d75814ca0b4b25aaea7470f6549e
 | 7 | flasks and charms | 270 | 710 | 9 / 21 / 469 / 211 | item-local stat |
 | 8 | totems, ballistae and banners | 261 | 645 | 359 / 60 / 59 / 167 | totems, ballistae and banners: the engine has no delivery model |
 | 9 | stun, pin and crowd control | 250 | 798 | 112 / 74 / 319 / 293 | open subject |
-| 10 | item properties | 250 | 429 | 2 / 86 / 292 / 49 | item-local stat |
+| 10 | item properties | 250 | 422 | 2 / 79 / 292 / 49 | item-local stat |
 | 11 | light, visuals and other utility | 228 | 1233 | 197 / 14 / 684 / 338 | no description text |
 | 12 | traps and mines | 228 | 631 | 533 / 20 / 35 / 43 | traps and mines: the engine has no delivery model |
 | 13 | skill timing: cooldown, duration, speed, cost | 224 | 660 | 395 / 40 / 117 / 108 | no engine reader for this skill stat |
