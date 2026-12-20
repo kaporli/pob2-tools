@@ -85,18 +85,22 @@ class Collected:
     partial: list = field(default_factory=list)
 
 
-def collect(passive_index, gear_index, weapons, nodes, items, scope="hit", jewels=(), jewel_index=None):
+def collect(passive_index, gear_index, weapons, nodes, items, scope="hit", jewels=(), jewel_index=None,
+            character=None, ascendancy=None):
     """Rows from allocated nodes and worn items, local blocks and everything refused.
 
     jewels: jewels in allocated sockets (catalog.jewels.resolve), read with jewel_index. Their rows, refusals and partial
     lists join the items'; without jewels nothing changes.
+
+    character, ascendancy: the build's class name and ascendancy id. Switchable nodes then read the option of that class
+    (catalog.passives.resolve_node; the index needs the node options, schema /3). Without them nothing is switched.
 
     scope applies to gear only (the typed-hit/4 table, or "all" with defence and weapon-class stats). Passive rows
     are the client lexicon's in either scope; `bucket` and `defences` decide which of them apply.
     """
     if type(nodes) is not tuple or type(items) is not tuple:
         raise ValueError("nodes and items must be tuples")
-    node_out = passives.node_modifiers(passive_index, nodes)
+    node_out = passives.node_modifiers(passive_index, nodes, character, ascendancy)
     item_out = gear.item_modifiers(list(items), gear_index, weapons, scope)
     if jewels:
         if jewel_index is None:
