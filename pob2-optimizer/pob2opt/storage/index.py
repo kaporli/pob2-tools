@@ -36,6 +36,7 @@ _SQL_SOURCES: dict[str, tuple[str, str]] = {
     "evaluation_ids": ("evaluation", "evaluation_id"),
     "manifest_ids": ("run", "run_id"),
     "gap_ids": ("data_gap", "gap_id"),
+    "observation_ids": ("observation", "observation_id"),
 }
 
 #: Namespaces restricted to particular record kinds in

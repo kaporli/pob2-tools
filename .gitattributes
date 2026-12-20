@@ -43,3 +43,9 @@ benchmarks/chayula/inputs/twin.xml -text
 # P09-MODEL evidence and definitions are hashed by bytes: keep LF.
 benchmarks/p09-model-v1/** -text
 docs/evidence/P09-MODEL/** -text
+
+# P09 protocol v2. Its file hashes are recorded in suite.json.
+benchmarks/p09-flicker-v2/** -text
+
+# P09 protocol v2 evidence: README records file hashes.
+docs/evidence/P09-PROTOCOL/** -text

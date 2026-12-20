@@ -32,6 +32,7 @@ from .absent import ABSENT
 from .objectives import UnknownObjective, get_objective
 from .codec import CodecError, NotANumber, from_jsonable, to_jsonable
 from .enums import (
+    AcceptanceTier,
     AcquisitionStatus,
     CandidateAvailability,
     Compatibility,
@@ -40,6 +41,7 @@ from .enums import (
     PoolSlotStatus,
     ResultStatus,
     RunMode,
+    ValidationLabel,
 )
 from .records import (
     CATALOG_TABLES,
@@ -49,6 +51,7 @@ from .records import (
     PredicateOperator,
     TrialOutcome,
     kind_of,
+    tier_obstacle,
 )
 from .schemas import UnknownSchemaVersion, check_schema_version, validator_for
 
@@ -112,7 +115,7 @@ NAMESPACES = (
     "build_hashes", "rotation_hashes", "manifest_hashes", "listing_ids",
     "source_document_ids", "patch_profile_ids", "scenario_ids",
     "rotation_ids", "evaluation_ids", "manifest_ids", "gap_ids",
-    "mechanic_ids",
+    "mechanic_ids", "observation_ids",
 )
 ANY_RECORD = "any_record"
 
@@ -128,6 +131,7 @@ PROVIDED_FIELDS = {
     "run_manifest": (("manifest_ids", "run_id"),),
     "data_gap": (("gap_ids", "gap_id"),),
     "mechanic_rule": (("mechanic_ids", "mechanic_id"),),
+    "observation": (("observation_ids", "observation_id"),),
     "item_instance": (("item_hashes", "item_hash"),),
     "build_spec": (("build_hashes", "build_hash"),),
     "game_catalog": (("catalog_hashes", "catalog_hash"),),
@@ -195,6 +199,7 @@ class RecordIndex:
     manifest_ids: set[str] = dc_field(default_factory=set)
     gap_ids: set[str] = dc_field(default_factory=set)
     mechanic_ids: set[str] = dc_field(default_factory=set)
+    observation_ids: set[str] = dc_field(default_factory=set)
 
     def contains(self, namespace: str, value: str) -> bool:
         if namespace == ANY_RECORD:
@@ -739,6 +744,68 @@ def _check_evaluation_result(record):
                               "error code %r does not match status %r"
                               % (record.error.code.value, record.status.value),
                               "semantic")
+    if record.schema_version >= 2:
+        yield from _evaluation_tier_errors(record)
+
+
+def _evaluation_tier_errors(record):
+    """A version 2 result states its reporting tier (G3M model, G3 empirical).
+
+    G3M never needs an observation. G3 needs the label and observations, and
+    neither is allowed without the other. A tier is only claimed for a legal,
+    ok result whose coverage is not unsupported, so an unknown critical
+    mechanic still blocks a comparable score.
+    """
+    tier = record.acceptance_tier
+    ids = record.observation_ids
+    observed = bool(ids)
+    if observed and tier is not AcceptanceTier.G3:
+        yield ValidationError(
+            "observation_without_g3", "/observation_ids",
+            "observation_ids belong to a G3 result; a G3M or untiered result "
+            "carries none", "semantic")
+    for i, value in enumerate(ids):
+        if not value:
+            yield ValidationError(
+                "empty_observation_id", "/observation_ids/%d" % i,
+                "an observation id is not empty", "semantic")
+    if len(set(ids)) != len(ids):
+        yield ValidationError(
+            "duplicate_observation_id", "/observation_ids",
+            "observation ids are listed once", "semantic")
+    label = record.validation
+    if tier is AcceptanceTier.G3:
+        if label is not ValidationLabel.GAMEPLAY_VALIDATED:
+            yield ValidationError(
+                "tier_label_mismatch", "/acceptance_tier",
+                "tier G3 requires validation gameplay_validated", "semantic")
+        if not observed:
+            yield ValidationError(
+                "g3_without_observation", "/observation_ids",
+                "tier G3 requires independent observation records",
+                "semantic")
+    elif label is ValidationLabel.GAMEPLAY_VALIDATED:
+        yield ValidationError(
+            "unevidenced_gameplay_validation", "/validation",
+            "gameplay_validated is the G3 tier and needs acceptance_tier G3 "
+            "with observation_ids", "semantic")
+    if tier is AcceptanceTier.G3M and label is not ValidationLabel.MODEL_ESTIMATE:
+        yield ValidationError(
+            "tier_label_mismatch", "/acceptance_tier",
+            "tier G3M requires validation model_estimate", "semantic")
+    if tier is not None:
+        obstacle = tier_obstacle(record)
+        if obstacle == "tier_without_coverage":
+            yield ValidationError(
+                obstacle, "/acceptance_tier",
+                "a tier is claimed only for an ok, legal result with supported "
+                "or partial coverage; unknown legality or an unsupported "
+                "mechanic blocks a comparable score", "semantic")
+        elif obstacle:
+            yield ValidationError(
+                obstacle, "/gap_ids",
+                "a tiered result with partial coverage names its gaps",
+                "semantic")
 
 
 def _check_aggregate_result(record):
@@ -1202,6 +1269,7 @@ _NAMESPACE_LABELS = {
     "record_ids": "record",
     "blob_hashes": "stored payload",
     "catalog_hashes": "catalog",
+    "observation_ids": "independent observation",
     "item_hashes": "item",
     "build_hashes": "build",
     "rotation_hashes": "rotation",
@@ -1370,6 +1438,9 @@ def _references(kind, record):
         yield from _each("/gap_ids", record.gap_ids, "gap_ids")
         yield from _each("/rule_ids", record.rule_ids, "mechanic_ids")
         yield from _each("/assumption_ids", record.assumption_ids, ANY_RECORD)
+        if record.observation_ids is not ABSENT:
+            yield from _each("/observation_ids", record.observation_ids,
+                             "observation_ids")
 
     elif kind == "aggregate_result":
         yield "/build_hash", record.build_hash, "build_hashes"
