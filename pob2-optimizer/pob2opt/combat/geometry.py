@@ -13,6 +13,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from math import isqrt
 
+from ..catalog import client_values, client_values_pinned
 from ..catalog import skill_geometry as catalog
 from ..catalog.skill_geometry import RADIUS, stats_at
 from . import geometry_model as model
@@ -370,6 +371,8 @@ _SUPPORT_STATS = ("number_of_chains", "number_of_additional_projectiles", "numbe
                   "projectile_base_number_of_targets_to_pierce", "chaining_range_+%")
 _COUNT_STATS = ("base_number_of_projectiles", "number_of_additional_projectiles", "number_of_projectiles_override",
                 "projectile_base_number_of_targets_to_pierce", "number_of_chains")
+CHAIN_DEFAULT_M = client_values.load(client_values_pinned.SNAPSHOT, client_values_pinned.DIGEST)["values"]["chain_distance_m"]
+UNITS_PER_METRE = 10
 _CHAIN_BASE = ("arc_chain_distance", "exsanguinate_base_chain_distance")
 
 
@@ -448,9 +451,20 @@ def _skill_geometry_3(snapshot, effect_id, level, radius_units, part, supports, 
         source, reach = "declared", _int(chain_range, "chain_range_units", 1)
     elif client_chain:
         bases = [n for n in _CHAIN_BASE if n in stats]
-        if len(bases) != 1:
+        if len(bases) > 1:
             raise ValueError(f"{effect_id}: no single client chain distance stat ({bases})")
-        source, reach = "client", stats[bases[0]] * (100 + stats.get("chaining_range_+%", 0)) // 100
+        if bases:
+            base = stats[bases[0]]
+        else:
+            # No distance stat: the client's default (KeywordPopups `Chain`): 6 metres for a skill with the Projectile type, 4 otherwise.
+            # arc_chain_distance 40 is that 4 metres, so a metre is 10 radius units.
+            types = (snapshot.get("skill_types") or {}).get("active", {})
+            if effect_id not in types:
+                raise ValueError(f"{effect_id}: no single client chain distance stat ({bases}); the client default needs the "
+                                 "skill's types (a catalog.skill_geometry/4 snapshot)")
+            is_projectile = "Projectile" in types[effect_id]
+            base = CHAIN_DEFAULT_M["projectile" if is_projectile else "other"] * UNITS_PER_METRE
+        source, reach = "client", base * (100 + stats.get("chaining_range_+%", 0)) // 100
         if reach < 1:
             raise ValueError(f"{effect_id}: client chain range is not positive")
     return SkillGeometry(effect_id, level, radii[0], max(projectiles, 1),

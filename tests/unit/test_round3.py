@@ -167,7 +167,8 @@ BASE = {"fully_broken_armour_physical_taken_pct": 25, "withered_max_stacks": 10}
 def test_enemy_state_inputs_are_checked():
     ok = round3.check_states((round3.FULLY_BROKEN, ("Exposure", (("fire", 20), ("cold", 10))), ("Intimidated", 10), ("Withered", 5, 4)))
     assert ok["Exposure"] == (("cold", 10), ("fire", 20)) and ok["Withered"] == (5, 4) and ok["Intimidated"] == 10
-    for bad in (("Exposure", ()), ("Exposure", (("chaos", 5),)), ("Exposure", (("fire", -1),)), ("Intimidated", 1.5), ("Withered", 5),
+    assert round3.check_states((("Withered", 5),))["Withered"] == (5, 5)  # the client's 5% per stack (KeywordPopups Withered)
+    for bad in (("Exposure", ()), ("Exposure", (("chaos", 5),)), ("Exposure", (("fire", -1),)), ("Intimidated", 1.5), ("Withered",),
                 ("Intimidated", 5, 5), (round3.FULLY_BROKEN, 1), "Intimidated", ("Frozen", 1),
                 (("Intimidated", 5), ("Intimidated", 6))):
         with pytest.raises(ValueError):

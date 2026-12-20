@@ -240,9 +240,9 @@ class ClientScorer:
             from ..catalog import charge_sources
             need = ("generators", "more", "duration", "maximum", "periodic", "skip_consume", "cannot_consume", "enablers",
                     "supports", "mods", "soul_cores", "character_maxima", "recently_seconds")
-            if (not isinstance(uptime, dict) or uptime.get("schema") != charge_sources.SCHEMA
+            if (not isinstance(uptime, dict) or uptime.get("schema") not in charge_sources.SCHEMAS
                     or any(k not in uptime for k in need)):
-                raise ValueError(f"uptime must be a {charge_sources.SCHEMA} snapshot")
+                raise ValueError(f"uptime must be a {charge_sources.SCHEMA} or {charge_sources.SCHEMA_DURATION} snapshot")
         self.uptime = uptime
         if charges is not None:
             replay.enable_charges(charges)
@@ -543,7 +543,7 @@ class ClientScorer:
             except ValueError as exc:
                 return self._finish(self._refused(["mana: " + str(exc)]))
         if probe is not None:
-            probe.update(crit_pct=float(b.crit_pct), melee="Melee" in self.replay.skill_tags(build.skill))
+            probe.update(crit_pct=float(b.crit_pct), melee="Melee" in self.replay.skill_tags(build.skill), breakdown=b, strikes=bound.strikes)
         ranked = cov >= self.threshold
         reasons = () if ranked else (f"coverage {float(cov):.4f} below threshold {float(self.threshold):.4f}",)
         return self._finish(Score(
