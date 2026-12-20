@@ -108,6 +108,7 @@ class SkillGeometry:
     secondary_radius_units: int | None = None
     tertiary_radius_units: int | None = None
     part: int = 1  # the stat set the numbers come from
+    counts_unlisted: bool = False  # a later part that lists no count the primary has: contact use is refused
 
     @property
     def contact_cap(self):
@@ -126,7 +127,7 @@ class SkillGeometry:
 
 
 def skill_geometry(snapshot, effect_id, level, radius_units=None, *, part=None, supports=(), area_rows=None,
-                   chain_range_units=None, client_chain_range=False):
+                   chain_range_units=None, client_chain_range=False, inherit_counts=False):
     """Read the effect from a skill geometry snapshot. `radius_units` replaces the client radius (a declared value);
     the counts always come from the client.
 
@@ -142,10 +143,13 @@ def skill_geometry(snapshot, effect_id, level, radius_units=None, *, part=None, 
     client_chain_range: use the client's chain distance stat (`arc_chain_distance` or `exsanguinate_base_chain_distance`)
       times (100 + `chaining_range_+%`) / 100, floored (**model choice**: the unit is the radius unit, the files read
       here do not state it). Refused when the skill has no such stat or with a declared range.
+    inherit_counts: a part above 1 takes the projectile, pierce and chain counts of the primary set that it does not list
+      (**declared**). Without it such a part still reads its own counts, and a contact use of it is refused.
     """
-    if (part, supports, area_rows, chain_range_units, client_chain_range) != (None, (), None, None, False):
+    if (part, supports, area_rows, chain_range_units, client_chain_range, inherit_counts) != (
+            None, (), None, None, False, False):
         return _skill_geometry_3(snapshot, effect_id, level, radius_units, part, supports, area_rows,
-                                 chain_range_units, client_chain_range)
+                                 chain_range_units, client_chain_range, inherit_counts)
     stats = stats_at(snapshot, effect_id, level)
     radius = stats.get(RADIUS) if radius_units is None else _int(radius_units, "radius_units", 1)
     if radius is not None and radius < 1:
@@ -201,6 +205,9 @@ def resolve_use(places, geom, mode, aim, origin=(0, 0), t_us=0, center="aim", st
                     tuple(p.name for p in inside if not p.targetable(t_us)), None)
     if mode != "contact":
         raise ValueError("mode is 'area' or 'contact'")
+    if geom.counts_unlisted:
+        raise ValueError(f"{geom.effect_id} part {geom.part} lists no projectile, pierce or chain count that the primary "
+                         "stat set has; declare inherit_counts=True or use an area use")
     ok = [p for p in places if p.targetable(t_us)]
     if paths is not None:
         return Hits(model.resolve_paths(ok, geom, origin, paths, stacking), (), geom.contact_cap)
@@ -354,10 +361,13 @@ def simulate(route, geom, cast, survival=None):
 _CHAIN_FLAGS = ("base_projectiles_cannot_chain", "skill_cannot_chain_from_enemies")
 _SUPPORT_STATS = ("number_of_chains", "number_of_additional_projectiles", "number_of_additional_forks_base",
                   "projectile_base_number_of_targets_to_pierce", "chaining_range_+%")
+_COUNT_STATS = ("base_number_of_projectiles", "number_of_additional_projectiles", "number_of_projectiles_override",
+                "projectile_base_number_of_targets_to_pierce", "number_of_chains")
 _CHAIN_BASE = ("arc_chain_distance", "exsanguinate_base_chain_distance")
 
 
-def _skill_geometry_3(snapshot, effect_id, level, radius_units, part, supports, area_rows, chain_range, client_chain):
+def _skill_geometry_3(snapshot, effect_id, level, radius_units, part, supports, area_rows, chain_range, client_chain,
+                      inherit_counts):
     if snapshot.get("schema") != catalog.SCHEMA_3:
         raise ValueError("part, supports, area rows and chain range need a catalog.skill_geometry/3 snapshot")
     if part is None:
@@ -369,6 +379,14 @@ def _skill_geometry_3(snapshot, effect_id, level, radius_units, part, supports, 
     flags = set(catalog.flags_at(snapshot, effect_id, part))
     if "projectile_randomly_fork_chain_or_pierce" in flags or "chance_to_fork_extra_projectile_%" in stats:
         raise ValueError(f"{effect_id}: random fork, chain or pierce is not modeled")
+    unlisted = False
+    if part != 1:
+        inherited = {n: v for n, v in stats_at(snapshot, effect_id, level, 1).items()
+                     if n in _COUNT_STATS and n not in stats}
+        if inherit_counts:  # declared: the part takes the primary's counts it does not list
+            stats = {**inherited, **stats}
+        else:  # the part lists no such count; a contact use of it is refused rather than read as one projectile
+            unlisted = bool(inherited)
     own = [n for n in catalog.OWN_AREA if n in stats]
     for sid, slevel in supports:
         extra = stats_at(snapshot, sid, slevel)
@@ -378,6 +396,9 @@ def _skill_geometry_3(snapshot, effect_id, level, radius_units, part, supports, 
         sflags = set(catalog.flags_at(snapshot, sid))
         if "projectile_randomly_fork_chain_or_pierce" in sflags:
             raise ValueError(f"support {sid}: random fork, chain or pierce is not modeled")
+        if "number_of_projectiles_override" in stats and "number_of_additional_projectiles" in extra:
+            raise ValueError(f"{effect_id}: a fixed projectile count ignores support {sid}'s additional projectiles; "
+                             "refused")
         flags |= sflags
         stats = {**stats, **{n: stats.get(n, 0) + v for n, v in extra.items()}}
     if radius_units is not None and area_rows is not None:
@@ -414,4 +435,4 @@ def _skill_geometry_3(snapshot, effect_id, level, radius_units, part, supports, 
             raise ValueError(f"{effect_id}: client chain range is not positive")
     return SkillGeometry(effect_id, level, radii[0], max(projectiles, 1),
                          stats.get("projectile_base_number_of_targets_to_pierce", 0), chains, forks, reach, source,
-                         radii[1], radii[2], part)
+                         radii[1], radii[2], part, unlisted)

@@ -94,6 +94,8 @@ local r = {chains = o.ChainMax, forks = o.ForkCountMax, capable = o.ChainMax ~= 
 table.remove(build.skillsTab.socketGroupList)
 return r
 """
+COUNT_NAMES = ("base_number_of_projectiles", "number_of_additional_projectiles", "number_of_projectiles_override",
+              "projectile_base_number_of_targets_to_pierce", "number_of_chains")
 AREA_ROWS = ([("INC", 20)], [("MORE", 30)], [("INC", 20), ("INC", 15), ("MORE", 10), ("MORE", 25)], [("INC", -30)],
              [("INC", 7), ("MORE", 13)])
 SUPPORT_SETS = (("SupportChainPlayer",), ("SupportForkPlayer",), ("SupportChainPlayer", "SupportForkPlayer"),
@@ -116,32 +118,72 @@ def lua_str(s):
     return '"' + s.replace("\\", "\\\\").replace('"', '\\"') + '"'
 
 
+# Known differences between the client's additional stat sets and PoB's export, with the cause.
+PART_ALLOWED = {
+    ("SunderPlayer", "2"): "PoB lists active_skill_area_of_effect_radius_+%_final 0, which the client set does not",
+    ("BlazingVortexPlayer", "2"): "PoB repeats the primary's radii in this set but not its additional projectile count",
+    ("AcidicConcoctionPlayer", "2"): "PoB repeats only the primary's projectile count, not its radius",
+}
+
+
+def _norm(levels):
+    """Per-level stats without empty levels and zero values (PoB fills a count stat the set lacks with 0)."""
+    out = {k: {n: x for n, x in v.items() if x != 0} for k, v in (levels or {}).items()}
+    return {k: v for k, v in out.items() if v}
+
+
+def _merged(primary, own):
+    out = {k: dict(v) for k, v in _norm(primary).items()}
+    for k, v in _norm(own).items():
+        out.setdefault(k, {}).update(v)
+    return out
+
+
+def _pob_count(stats):
+    n = stats.get("number_of_projectiles_override")
+    if n is None:
+        n = stats.get("base_number_of_projectiles", 0) + stats.get("number_of_additional_projectiles", 0) or 1
+    return [max(n, 1), stats.get("projectile_base_number_of_targets_to_pierce", 0), stats.get("number_of_chains", 0)]
+
+
 def check_parts(snap, pob):
-    """Additional stat sets (parts 2 and up) against PoB's statSets[k]. A part PoB lacks is listed, not compared."""
+    """Additional stat sets (parts 2 and up) against PoB's statSets[k], constants and levels both ways. PoB's export repeats
+    the primary constants in later sets (allowed, listed as such). A part PoB lacks is listed, not compared. The counts lists show, for parts
+    that lack a count stat the primary has, whether PoB's set repeats it (information only; `skill_geometry` refuses a
+    contact use of such a part unless `inherit_counts=True`). `known` lists differences in PART_ALLOWED; `mismatch`
+    lists the rest."""
     out = {"compared": 0, "equal": 0, "equal_with_primary_constants": 0, "reindexed": 0, "absent_in_pob": [],
-           "mismatch": []}
+           "known": [], "mismatch": [], "counts_repeated_by_pob": [], "counts_not_repeated_by_pob": []}
     for eid, info in snap["parts"].items():
         if eid not in pob:
             continue
+        prim = snap["effects"].get(eid, {"constants": {}, "levels": {}})
         for part, entry in info["extra"].items():
-            ps = (pob[eid].get("sets") or {}).get(part)
+            sets = pob[eid].get("sets") or {}
+            ps = sets.get(part)
             if ps is None:
                 out["absent_in_pob"].append([eid, part])
                 continue
             out["compared"] += 1
-            pc = ps["const"] or {}
-            pl = ps["levels"] or {}
-            primary = snap["effects"].get(eid, {}).get("constants", {})
-            levels_ok = all(pl.get(k, {}) == v for k, v in entry["levels"].items())
-            others = [o for o in (pob[eid].get("sets") or {}).values() if o is not ps]
-            if pc == entry["constants"] and levels_ok:
+            own = {"c": entry["constants"], "l": _norm(entry["levels"])}
+            alt = {"c": {**prim["constants"], **entry["constants"]}, "l": _merged(prim["levels"], entry["levels"])}
+
+            def same(o, mine):
+                return (o["const"] or {}) == mine["c"] and _norm(o["levels"]) == mine["l"]
+            if same(ps, own):
                 out["equal"] += 1
-            elif levels_ok and pc == {**primary, **entry["constants"]}:
-                out["equal_with_primary_constants"] += 1  # PoB's export repeats the primary constants in later sets
-            elif any((o["const"] or {}) in (entry["constants"], {**primary, **entry["constants"]}) for o in others):
-                out["reindexed"] += 1  # PoB lists the same set at another index
+            elif same(ps, alt):
+                out["equal_with_primary_constants"] += 1  # PoB's export repeats the primary's stats in later sets
+            elif any(same(o, mine) for k, o in sets.items() if k != part for mine in (own, alt)):
+                out["reindexed"] += 1  # PoB lists the same set at another index, constants and levels equal
+            elif (eid, part) in PART_ALLOWED:
+                out["known"].append([eid, part, PART_ALLOWED[(eid, part)]])
             else:
-                out["mismatch"].append([eid, part, entry["constants"], pc])
+                out["mismatch"].append([eid, part, entry["constants"], ps["const"]])
+            lacking = [n for n in COUNT_NAMES if n in prim["constants"] and n not in entry["constants"]]
+            if lacking:  # does PoB's set repeat the primary's count stats the client set does not list?
+                key = "counts_repeated_by_pob" if all(n in (ps["const"] or {}) for n in lacking) else "counts_not_repeated_by_pob"
+                out[key].append([eid, part, lacking])
     return out
 
 

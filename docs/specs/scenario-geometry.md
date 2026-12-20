@@ -81,10 +81,10 @@ aim policy, `hit_delay_us`, `damage_per_hit`, cast interval, route legs and spee
 Needs a `/3` snapshot. Marked **client**, **model choice** or **declared**.
 
 * Parts. `part=k` selects a stat set (**declared**). Without it, the only part that carries any tracked stat is used; several such parts are refused. Radii:
-  `SkillGeometry` holds the primary, secondary and tertiary radius of the part; an area use takes `Cast.radius` (**declared**, default primary) and is refused when the part lacks it.
+  A later part that lists none of a projectile, pierce or chain count the primary set has refuses contact uses (it is never read as one projectile); area uses are unaffected. `inherit_counts=True` (**declared**) makes the part take the primary's counts it does not list. The reference export repeats the primary's count in 9 of 16 such parts and not in 7, so no rule is assumed. `SkillGeometry` holds the primary, secondary and tertiary radius of the part; an area use takes `Cast.radius` (**declared**, default primary) and is refused when the part lacks it.
 * Fork count (**client** flag and stat, **model choice** for the sum): `forks = (1 if projectiles_fork) + number_of_additional_forks_base`, 0 under `projectiles_cannot_fork`.
   `supports=((effect id, level), ...)` adds a support's chains, additional projectiles, additional forks and pierce to the skill's, and its fork flag (**model choice**: counts add).
-  A support with any other tracked stat, and any random fork, chain or pierce (`projectile_randomly_fork_chain_or_pierce`, `chance_to_fork_extra_projectile_%`), is refused.
+  Only part 1 of a support is read: a support's counts live in its primary stat set and the files read here give no rule for combining several of its sets. A skill with a fixed projectile count (`number_of_projectiles_override`) refuses a support's additional projectiles, because the override replaces the sum. A support with any other tracked stat, and any random fork, chain or pierce (`projectile_randomly_fork_chain_or_pierce`, `chance_to_fork_extra_projectile_%`), is refused.
   The ceiling is `projectiles * (1 + forks) * (1 + pierce + chains)` (**model choice**: a fork adds one projectile with the same pierce and chain budget).
   Chains are 0 under `base_projectiles_cannot_chain` or `skill_cannot_chain_from_enemies` (**client** flags).
 * Chain range. Declared: `chain_range_units`. Or the client's chain distance stat times (100 + `chaining_range_+%`) / 100, floored, with `client_chain_range=True`;
@@ -100,7 +100,7 @@ Needs a `/3` snapshot. Marked **client**, **model choice** or **declared**.
 * Radius after area modifiers (`skill_geometry(..., area_rows=)`). Rows are `(source, name, kind, value)` with name `AreaOfEffect` (the stat lexicon's "area of effect"). `geometry_model.area_rows(breakdown)`
   takes them from a hit: the rows the hit model left unread but in scope and with their conditions met; out-of-scope rows (`scope: needs ...`) and unmet conditions are excluded by the hit model's own rule.
   Multiplier (**model choice**): (100 + sum of INC) / 100 times the product of (100 + MORE) / 100. Radius (**model choice**, matched to a reference calculation, not client data):
-  `floor(radius * floor(100 * sqrt(multiplier)) / 100)`. The same multiplier scales the secondary and tertiary radius. Refused: a declared `radius_units` with rows (a declared radius is final),
+  `floor(radius * floor(100 * sqrt(multiplier)) / 100)`. The same multiplier scales the secondary and tertiary radius: that part has no oracle (the reference output checked only the primary radius) and is a model choice. Refused: a declared `radius_units` with rows (a declared radius is final),
   a skill that has its own area stats (they are not applied), a non-positive multiplier. The rows are a scenario input: they are saved with the scenario so a replay reproduces the radius.
 
 ## Survival gate (`combat/survival_run.py`, opt-in)

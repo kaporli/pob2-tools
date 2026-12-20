@@ -44,8 +44,10 @@ python -m pytest tests/unit/test_geometry_paths.py -q
 Oracle result (PoB 0.26.0 as oracle only):
 
 * Static, part 1 with the added stats: 505 effects present in both, 504 equal, 0 different, 1 where PoB has no constant stats (as in `/2`). Calc radius and unit: 49 of 49.
-* Static, additional stat sets: 185 parts compared. 156 equal. 24 equal once PoB's copy of the primary set's constants is allowed (its export repeats them in later sets; the snapshot keeps each set's own rows).
-  3 match a set listed at another index in PoB. 2 differ (`SunderPlayer` part 2, `AcidicConcoctionPlayer` part 2: PoB adds a stat the client set does not list). 7 parts PoB lacks.
+* Static, additional stat sets: 185 parts compared, constants and levels both ways (a PoB level value of 0 counts as unlisted). 156 equal. 24 equal once PoB's copy of the primary set's stats is allowed (its export repeats them in later sets; the snapshot keeps each set's own rows).
+  2 match a set listed at another index in PoB. 3 are known allowances with their cause in `PART_ALLOWED` (`SunderPlayer`, `AcidicConcoctionPlayer`, `BlazingVortexPlayer`, all part 2), 0 other mismatches, so the run passes its gate. 7 parts PoB lacks.
+  For parts that lack a count the primary has, PoB's set repeats it in 9 and not in 7 (`counts_repeated_by_pob`, `counts_not_repeated_by_pob`): the engine refuses contact use of such a part unless `inherit_counts=True` is declared.
+* Secondary and tertiary radius scaling under area modifiers has no oracle row (PoB's output was read for the primary radius only).
 * Area modifiers: 18 skills with a radius and no stat of their own for it, 5 modifier combinations each (increased, more, several of both, reduced): PoB `AreaOfEffectRadius` equals
   `geometry_model.scale_radius` for 90 of 90. 42 skills or combinations skipped (not the main skill of the gem, or no radius output). The rule (square root of the multiplier truncated to hundredths) was fitted to this
   output: plain `floor(radius * sqrt(multiplier))` disagreed on 3 of 20 first values, so it is a model choice matched to the reference, not client data.

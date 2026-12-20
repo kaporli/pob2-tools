@@ -395,3 +395,32 @@ def test_simulation_uses_the_cast_radius_for_aim():
     wide = g.simulate(g.Route((g.Stop(layout, 0),), 10), geom, g.Cast("area", 1_000_000, 5, radius="tertiary"))
     narrow = g.simulate(g.Route((g.Stop(layout, 0),), 10), geom, g.Cast("area", 1_000_000, 5, radius="secondary"))
     assert wide.casts == 2 and narrow.casts == 3
+
+
+def test_later_part_without_counts_refuses_contact_use_unless_inheritance_is_declared():
+    effects = {"Shots": {"constants": {"base_number_of_projectiles": 10, "number_of_chains": 2}, "levels": {}}}
+    parts = {"Shots": {"count": 2, "extra": {"2": {"constants": {SEC: 12}, "levels": {}, "gem_levels": [[1, 3]]}}}}
+    s = snap3(effects, parts=parts)
+    one = g.skill_geometry(s, "Shots", 1, part=1)
+    two = g.skill_geometry(s, "Shots", 1, part=2)
+    assert one.projectiles == 10 and two.counts_unlisted and two.secondary_radius_units == 12
+    with pytest.raises(ValueError, match="inherit_counts"):
+        g.resolve_use([place("a", 1)], two, "contact", (0, 0))
+    assert g.resolve_use([place("a", 1)], two, "area", (0, 0), radius="secondary").targets == ("a",)
+    inherited = g.skill_geometry(s, "Shots", 1, part=2, inherit_counts=True)
+    assert (inherited.projectiles, inherited.chains, inherited.counts_unlisted) == (10, 2, False)
+
+
+def test_a_part_keeps_its_own_count_over_the_primary():
+    effects = {"Lance": {"constants": {"base_number_of_projectiles": 4}, "levels": {}}}
+    parts = {"Lance": {"count": 2, "extra": {"2": {"constants": {"base_number_of_projectiles": 1}, "levels": {},
+                                                  "gem_levels": [[1, 3]]}}}}
+    assert g.skill_geometry(snap3(effects, parts=parts), "Lance", 1, part=2).projectiles == 1
+
+
+def test_fixed_projectile_count_refuses_additional_projectile_supports():
+    s = snap3({"Fixed": {"constants": {"number_of_projectiles_override": 3}, "levels": {}},
+               "SupportMulti": EFFECTS["SupportMulti"]})
+    with pytest.raises(ValueError, match="fixed projectile count"):
+        g.skill_geometry(s, "Fixed", 1, supports=(("SupportMulti", 1),))
+    assert g.skill_geometry(s, "Fixed", 1, part=1).projectiles == 3

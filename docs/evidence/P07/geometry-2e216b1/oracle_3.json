@@ -892,7 +892,7 @@
   "compared": 185,
   "equal": 156,
   "equal_with_primary_constants": 24,
-  "reindexed": 3,
+  "reindexed": 2,
   "absent_in_pob": [
    [
     "IceNovaPlayer",
@@ -923,28 +923,138 @@
     "6"
    ]
   ],
-  "mismatch": [
+  "known": [
    [
     "SunderPlayer",
     "2",
-    {
-     "active_skill_base_secondary_area_of_effect_radius": 12
-    },
-    {
-     "active_skill_area_of_effect_radius_+%_final": 0,
-     "active_skill_base_secondary_area_of_effect_radius": 12
-    }
+    "PoB lists active_skill_area_of_effect_radius_+%_final 0, which the client set does not"
+   ],
+   [
+    "BlazingVortexPlayer",
+    "2",
+    "PoB repeats the primary's radii in this set but not its additional projectile count"
    ],
    [
     "AcidicConcoctionPlayer",
     "2",
-    {
-     "active_skill_base_secondary_area_of_effect_radius": 15
-    },
-    {
-     "active_skill_base_secondary_area_of_effect_radius": 15,
-     "base_number_of_projectiles": 1
-    }
+    "PoB repeats only the primary's projectile count, not its radius"
+   ]
+  ],
+  "mismatch": [],
+  "counts_repeated_by_pob": [
+   [
+    "SiegeBallistaProjectilePlayer",
+    "2",
+    [
+     "base_number_of_projectiles"
+    ]
+   ],
+   [
+    "SiegeCascadePlayer",
+    "2",
+    [
+     "base_number_of_projectiles"
+    ]
+   ],
+   [
+    "PlasmaBlastPlayer",
+    "2",
+    [
+     "base_number_of_projectiles"
+    ]
+   ],
+   [
+    "StormcallerArrowPlayer",
+    "2",
+    [
+     "base_number_of_projectiles"
+    ]
+   ],
+   [
+    "MagneticSalvoPlayer",
+    "2",
+    [
+     "base_number_of_projectiles"
+    ]
+   ],
+   [
+    "StormLancePlayer",
+    "2",
+    [
+     "base_number_of_projectiles"
+    ]
+   ],
+   [
+    "StormLancePlayer",
+    "3",
+    [
+     "base_number_of_projectiles"
+    ]
+   ],
+   [
+    "GravenStakesPlayer",
+    "2",
+    [
+     "base_number_of_projectiles"
+    ]
+   ],
+   [
+    "AcidicConcoctionPlayer",
+    "2",
+    [
+     "base_number_of_projectiles"
+    ]
+   ]
+  ],
+  "counts_not_repeated_by_pob": [
+   [
+    "StormblastBoltsPlayer",
+    "2",
+    [
+     "base_number_of_projectiles"
+    ]
+   ],
+   [
+    "FragmentationRoundsPlayer",
+    "2",
+    [
+     "base_number_of_projectiles"
+    ]
+   ],
+   [
+    "ShockburstShardsPlayer",
+    "2",
+    [
+     "base_number_of_projectiles"
+    ]
+   ],
+   [
+    "BonestormPlayer",
+    "2",
+    [
+     "base_number_of_projectiles"
+    ]
+   ],
+   [
+    "BlazingVortexPlayer",
+    "2",
+    [
+     "number_of_additional_projectiles"
+    ]
+   ],
+   [
+    "FrostDartsPlayer",
+    "2",
+    [
+     "base_number_of_projectiles"
+    ]
+   ],
+   [
+    "MassFusilladeFireDjinn",
+    "2",
+    [
+     "base_number_of_projectiles"
+    ]
    ]
   ]
  },
