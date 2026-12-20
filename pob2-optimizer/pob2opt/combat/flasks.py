@@ -93,14 +93,27 @@ GLOBAL = {
 CLAIMED = frozenset(LOCAL) | frozenset(TRIGGERS) | frozenset(GLOBAL)
 
 
-READER = "flask model (combat/flasks.py, opt-in)"
+READER = "flask model (combat/flasks.py, ClientScorer flasks=, opt-in)"
+MANA_ONLY = "Mana recovery reaches the score only through the Mana pool of Mind Over Matter (survival timeline); otherwise nothing reads it"
+NO_BLOCK_SOURCE = "block applies only to a hit that declares its source (incoming.SourcedHit); the scorer's profile hit is plain"
+# Stats the model reads that a scoring path consumes only in part. Every other claimed stat reaches the ClientScorer: recovery and
+# charges feed the survival timeline and the flask uptime, effects feed the defence pools, the wordings feed `score_uptime`.
+PARTIAL = {
+    "local_flask_mana_to_recover_+%": MANA_ONLY, "local_flask_amount_to_recover_+%_when_on_low_mana": MANA_ONLY,
+    "charm_recover_X_mana_when_used": MANA_ONLY, "flask_mana_to_recover_+%": MANA_ONLY, "flask_mana_recovery_rate_+%": MANA_ONLY,
+    "local_unique_flask_block_%_while_healing": NO_BLOCK_SOURCE}
 
 
 def claims(own=True) -> dict:
-    """{stat id: reader} of the stats this module reads (the coverage map imports it). own=True: every stat, as read from a flask's or
-    charm's own mods (`LOCAL`, `TRIGGERS`) or from the rest of the build (`GLOBAL`). own=False: only the `GLOBAL` stats, which is what
-    the model reads from items, passives and jewels (a flask-local stat on another item or a node is not read)."""
-    return {s: READER for s in sorted(CLAIMED if own else GLOBAL)}
+    """{stat id: reader} of the stats the scorer consumes (the coverage map imports it). own=True: a flask's or charm's own mods
+    (`LOCAL`, `TRIGGERS`) and the rest of the build (`GLOBAL`). own=False: only the `GLOBAL` stats, which is what the model reads from
+    items, passives and jewels (a flask-local stat on another item or a node is not read). Stats in `PARTIAL` are left out."""
+    return {s: READER for s in sorted(CLAIMED if own else GLOBAL) if s not in PARTIAL}
+
+
+def partial_claims(own=True) -> dict:
+    """{stat id: (reader, reason)} of the stats read but consumed only in part (see `claims` for own)."""
+    return {s: (READER, PARTIAL[s]) for s in sorted(CLAIMED if own else GLOBAL) if s in PARTIAL}
 
 
 def _rate(v, what):
@@ -402,7 +415,8 @@ def condition_words(rep, active=True):
         out.add("during any Mana Flask Effect")
     if "charm" in kinds:
         out.add("while you have an active Charm")
-    return frozenset(out)
+    # the stat id words of a support (lower case) are matched verbatim too
+    return frozenset(out | {w.lower() for w in out})
 
 
 def recovery(rep, base=None):
@@ -415,46 +429,87 @@ def recovery(rep, base=None):
                          energy_shield_recharge_per_s=base.energy_shield_recharge_per_s,
                          energy_shield_recharge_delay_s=base.energy_shield_recharge_delay_s, from_client=base.from_client)
 
+def _share(active, kind):
+    """The share of time an effect of `kind` ("flask" or "charm") holds: active True, False, an uptime 0..1, or {"flask": u, "charm": u}."""
+    if isinstance(active, dict):
+        value = active.get(kind, 0.0)
+    else:
+        value = 1.0 if active is True else 0.0 if active is False else active
+    if isinstance(value, bool) or not isinstance(value, (int, float)) or not 0 <= value <= 1:
+        raise ValueError("active: True, False, an uptime in 0..1 or {flask, charm: uptime}")
+    return float(value)
+
+
 def apply_defences(d, rep, active=True, max_resist=None, block_max=None):
     """`d` (an `incoming.Defences` or `MitigatedDefences`) with the effects of the worn flasks and charms: resistances (charm buffs, "to
     Elemental Resistances during Effect"), maximum elemental resistances, additional physical damage reduction and chance to block
-    during the effect. active: True (every effect holds, the worst case for a hit that lands while they last), False (unchanged) or an
-    uptime 0..1 (each effect scaled, an average). max_resist: {type: maximum} (default 75, plus the maximum lines). block_max: the
-    block cap in percent (default `defence_taken.BLOCK_CHANCE_CAP`)."""
+    during the effect. active: True (every effect holds, the worst case for a hit that lands while they last), False (unchanged), an
+    uptime 0..1 (each effect scaled, an average) or {"flask": uptime, "charm": uptime}. max_resist: {type: maximum} (default 75, plus the
+    maximum lines). block_max: the block cap in percent (default `defence_taken.BLOCK_CHANCE_CAP`)."""
     from dataclasses import fields, replace
     from . import defence_taken, incoming
-    share = 1.0 if active is True else 0.0 if active is False else float(active)
-    if not 0 <= share <= 1:
-        raise ValueError("active: True, False or an uptime in 0..1")
     sums = {"ElementalResist": 0.0, "ElementalResistMax": 0.0, "PhysicalDamageReduction": 0.0, "BlockChance": 0.0}
     res = {t: 0.0 for t in BUFF_RESIST.values()}
     for r in rep["flasks"]:
+        share = _share(active, "charm" if r["kind"] == "charm" else "flask")
         for b in r.get("buff", ()):
             if b["stat"] in BUFF_RESIST:
-                res[BUFF_RESIST[b["stat"]]] += b["value"]
+                res[BUFF_RESIST[b["stat"]]] += b["value"] * share
         for k, v in r["during"].items():
             if k in sums:
-                sums[k] += v
-    if not share or not (any(res.values()) or any(sums.values())):
+                sums[k] += v * share
+    if not (any(res.values()) or any(sums.values())):
         return d
     top = dict(max_resist or {})
     new = dict(d.resistances)
     for t in incoming.ELEMENTS:
-        add = (res[t] + (sums["ElementalResist"] if t != "chaos" else 0)) * share
+        add = res[t] + (sums["ElementalResist"] if t != "chaos" else 0)
         if add:
-            cap = top.get(t, 75) + (sums["ElementalResistMax"] * share if t != "chaos" else 0)
+            cap = top.get(t, 75) + (sums["ElementalResistMax"] if t != "chaos" else 0)
             new[t] = math.trunc(min(new.get(t, 0) + add, cap))
     changes = {"resistances": tuple(sorted(new.items()))}
     if sums["PhysicalDamageReduction"] or sums["BlockChance"]:
         base = {f.name: getattr(d, f.name) for f in fields(d)}
         if not isinstance(d, incoming.MitigatedDefences):
             d = incoming.MitigatedDefences(**base)
-        changes["reduction"] = min(max(d.reduction + sums["PhysicalDamageReduction"] * share, 0), 100)
+        changes["reduction"] = min(max(d.reduction + sums["PhysicalDamageReduction"], 0), 100)
         if sums["BlockChance"]:
             cap = block_max if block_max is not None else defence_taken.BLOCK_CHANCE_CAP
             blocks = dict(d.block)
             for src in incoming.BLOCK_SOURCES:
-                blocks[src] = min(blocks.get(src, 0) + sums["BlockChance"] * share, cap)
+                blocks[src] = min(blocks.get(src, 0) + sums["BlockChance"], cap)
             changes["block"] = tuple(blocks.items())
     return replace(d, **changes)
 
+
+def survives(pools, hit, rules, window_s, life_per_s=0.0, mana_per_s=0.0):
+    """The hits-to-die search of `incoming.survival` as a timeline with recovery: a hit every 1 / (hit rate x (1 - evade chance)) seconds
+    (the first after one interval), each taking its `taken_per_hit` damage after block and deflection, the pools refilling by the declared
+    Life and Mana per second between hits (capped at the pool; Mana only for a pool that takes damage first). Returns {"survives",
+    "died_at_s", "life_left"}. With no recovery it gives the same answer as `incoming.survival`."""
+    from . import incoming
+    inc = incoming.taken_per_hit(pools, hit, rules=rules)
+    taken = {k: v * inc.damage_chance / 100 for k, v in inc.taken.items()}
+    taken = {k: v for k, v in taken.items() if v > 0}
+    block = inc.block_chance / 100
+    gain = tuple(g * block for g in incoming._opt(pools, "block_gain", (0, 0, 0)))
+    dt = 1 / (hit.hit_rate * (1 - inc.evade_chance / 100))
+    life, es = float(pools.life), float(pools.energy_shield)
+    mana = [float(pools.mana)] if pools.mana_share else None
+    t = 0.0
+    for _ in range(200_000):
+        t += dt
+        if t >= window_s:
+            return {"survives": True, "died_at_s": None, "life_left": life}
+        life = min(pools.life, life + life_per_s * dt)
+        if mana is not None:
+            mana[0] = min(pools.mana, mana[0] + mana_per_s * dt)
+        life, es, _ = incoming._reduce(life, es, dict(taken), mana)
+        if life <= 0:
+            return {"survives": False, "died_at_s": t, "life_left": 0.0}
+        if any(gain):
+            life = min(pools.life, life + gain[0])
+            es = min(pools.energy_shield, es + gain[2])
+            if mana is not None:
+                mana[0] = min(pools.mana, mana[0] + gain[1])
+    return {"survives": True, "died_at_s": None, "life_left": life}

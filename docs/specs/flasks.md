@@ -57,8 +57,31 @@ Feeds:
   reduction and block (a `MitigatedDefences` when it needs one). `active` is True (the worst case for a hit that lands while an effect
   lasts), False, or an uptime 0..1 (each effect scaled, an average). `condition_words` returns the wordings that hold while the effects are
   active, for `defences(conditions=)` and `HitRequest.conditions`.
-* Survival: `recovery(report, base)` returns a `survival_run.Recovery` with the average flask Life and Mana per second added (a `FlaskRecovery`,
+* Survival timeline (`survival_run`, geometry runs): `recovery(report, base)` returns a `survival_run.Recovery` with the average flask Life and Mana per second added (a `FlaskRecovery`,
   a subclass of `Recovery` with `flasks=True`; `Recovery` itself is unchanged. The result then lists `recovery.flasks` and drops "flasks" from `not_modeled`).
+
+## ClientScorer (opt-in)
+
+`from_client(..., hashes={..., "flasks": <catalog.flasks/1 hash>})` or `ClientScorer(..., flasks=<catalog.flasks.load index>)`; the rule id gains
+`+flasks`. A build carries `Build.flasks` (worn `combat.flasks.Item`s), `Build.flask_scenario` (a `combat.flasks.Scenario`) and `Build.flask_active`.
+Without the opt-in, or with `Build.flasks == ()`, every result, digest and pin is the old one; a build with flasks and no snapshot is refused.
+The rest of the build's stats (nodes, worn mods, jewels) are the global flask stats.
+
+* `score` (the community method, like charges assumed present): the effects hold (`flask_active=True`). The wordings of `condition_words` join the
+  build's conditions, so the item, passive and support rows that ask for them apply in the hit and defence paths. `apply_defences` changes the pools
+  (resistances, maximum resistance, physical reduction, block), and the hits-to-die search becomes `flasks.survives`, a timeline that adds the
+  average flask Life and Mana per second between hits (the same answer with no recovery; tested). `survival["survives"]` follows the timeline;
+  `survival["flasks"]` lists each flask (uses per second and its basis, effect uptime, charges), the rates and the uptimes.
+  `flask_active=False` leaves the effects off, a number or `{"flask": u, "charm": u}` scales each by its uptime.
+* `score_uptime`: the flask report gives `Scenario.events` (`use_flask`, `use_life_flask`, `use_mana_flask`, `use_charm`) and `Scenario.declared`
+  (the effect wordings). What the caller declares wins. Each condition state is scored with `flask_active=False` (the state decides the wordings),
+  so the weighted dps mixes the states by the uptimes. `UptimeScore.flasks` reports the uptimes and the survival with each effect scaled by its uptime
+  (the effect rows of items and passives are weighted in the dps, not in that survival). The flask scenario defaults to the uptime scenario's kill rate
+  and events.
+* Tests: `tests/unit/test_flask_scorer.py` (defence, survival, hit and uptime through the scorer, charm resistances against the reference).
+  Reference through the scorer: `pob_charm_resist.json` (`run_scorer_cases.py`): PoB changes of the four resistances with Ruby, Sapphire, Topaz and
+  Amethyst charms worn, three at once, and Charm Effect from a ring (9 cases, 36 changes) equal the scorer's. Flask-domain during-effect lines
+  (Granite-style) have no reference row: the PoE 2 base items of this build have none; their pools change is tested against the engine's own arithmetic.
 
 ## Model choices (for #135)
 
@@ -106,14 +129,16 @@ repository (the existing fixture is synthetic), so the inventory id and the shap
 
 ## Coverage
 
-Claimed stats (`combat.flasks.claims()`, imported by `scripts/coverage_map.py`): 64 stat ids, each read by the model (the test
-`test_a_claimed_stat_changes_the_report` runs every one). With them and the new uptime wordings the map goes from 16.09% to 17.83%
-overall; flask mods from 0% to 74% prefix, 73% suffix, 100% implicit; the family "flasks and charms" from 0.14% to 61.89%. A flask's own stats count
+Claimed stats (`combat.flasks.claims()` and `partial_claims()`, imported by `scripts/coverage_map.py`): 64 stat ids, each read by the model (the
+test `test_a_claimed_stat_changes_the_report` runs every one) and reaching the scorer (`tests/unit/test_flask_scorer.py`). With them and the
+uptime wordings the map goes from 16.09% to 17.58% overall; flask mods from 0% to 52% prefix, 73% suffix, 33% unique, 100% implicit; the family
+"flasks and charms" from 0.14% to 52.16%. A flask's own stats count
 only on flask-domain mods (the model reads them from the flask); the global stats count on items, passives and jewels.
 
-Modeled versus partial: the rule applied is that a reader the model reads and a scoring path consumes counts as modeled even when the model is
-opt-in (as the uptime model already does). Mana stays `partial` because no default or opt-in scoring path consumes the Mana row the way the flask
-rates feed the timeline. Marking the flask units `partial` instead would drop the number; this is a choice for the owner.
+Modeled means a `ClientScorer` path consumes the stat (rule of `docs/specs/coverage-map.md`). Partial, with the reason in the map: Mana
+recovery stats (`local_flask_mana_to_recover_+%`, `..._when_on_low_mana`, `charm_recover_X_mana_when_used`, `flask_mana_to_recover_+%`,
+`flask_mana_recovery_rate_+%`: only a Mind Over Matter Mana pool reads Mana in the timeline) and `local_unique_flask_block_%_while_healing`
+(block applies only to a hit that declares its source; the scorer's profile hit is plain).
 
 ## Refused, with the reason
 
@@ -132,7 +157,6 @@ rates feed the timeline. Marking the flask units `partial` instead would drop th
 
 ## Remaining
 
-Nothing in `ClientScorer` or `score_uptime` calls `uptime_inputs`, `apply_defences` or `recovery`: a caller wires the three feeds by hand.
 Flask-domain during-effect hit lines into the hit rows, guard, ailment immunity as an avoided hit share, instant recovery proportional to the
-pool, a timed use schedule against the hit schedule (the survival timeline uses the average rate), and the remaining 212 stats of the
+pool, a timed use schedule against the hit schedule (the survival timeline uses the average rate), and the remaining 224 stats of the
 "flasks and charms" backlog package.

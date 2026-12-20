@@ -10,13 +10,13 @@ Steam build 27491293, schema `b7b9b258b4eab7631890c5d75814ca0b4b25aaea7470f6549e
 
 | Category | Coverage | modeled | partial | conditional | neutral | ignored | gate | missing | Units |
 |---|---|---|---|---|---|---|---|---|---|
-| overall (pooled) | 17.83% | 5148 | 292 | 2566 | 34 | 102 | 2 | 20723 | 28867 |
+| overall (pooled) | 17.58% | 5076 | 364 | 2566 | 34 | 102 | 2 | 20723 | 28867 |
 | skills | 9.04% | 686 | 0 | 0 | 0 | 0 | 0 | 6899 | 7585 |
 | supports | 9.63% | 149 | 0 | 0 | 34 | 102 | 2 | 1261 | 1548 |
-| mods | 25.19% | 3329 | 270 | 1068 | 0 | 0 | 0 | 8550 | 13217 |
-| passives | 15.10% | 984 | 22 | 1498 | 0 | 0 | 0 | 4013 | 6517 |
-| balanced (mean of the four) | 14.74% | | | | | | | | |
-| mechanic families (mean) | 17.33% | | | | | | | | |
+| mods | 24.85% | 3284 | 315 | 1068 | 0 | 0 | 0 | 8550 | 13217 |
+| passives | 14.68% | 957 | 49 | 1498 | 0 | 0 | 0 | 4013 | 6517 |
+| balanced (mean of the four) | 14.55% | | | | | | | | |
+| mechanic families (mean) | 17.05% | | | | | | | | |
 
 ## Entities
 
@@ -49,31 +49,31 @@ Steam build 27491293, schema `b7b9b258b4eab7631890c5d75814ca0b4b25aaea7470f6549e
 | mods | crafted suffix | 37.50% | 8 |
 | mods | crafted unique | 51.35% | 37 |
 | mods | flask implicit | 100.00% | 13 |
-| mods | flask prefix | 74.07% | 81 |
+| mods | flask prefix | 51.85% | 81 |
 | mods | flask suffix | 72.50% | 40 |
-| mods | flask unique | 35.82% | 67 |
+| mods | flask unique | 32.84% | 67 |
 | mods | idol bonded | 12.20% | 82 |
 | mods | idol socketed | 3.45% | 87 |
 | mods | item corrupted | 39.66% | 116 |
-| mods | item implicit | 12.23% | 376 |
-| mods | item prefix | 41.94% | 2041 |
+| mods | item implicit | 11.97% | 376 |
+| mods | item prefix | 41.50% | 2041 |
 | mods | item suffix | 20.36% | 1287 |
-| mods | item unique | 22.74% | 6865 |
+| mods | item unique | 22.56% | 6865 |
 | mods | jewel corrupted | 63.64% | 11 |
 | mods | jewel implicit | 0.00% | 1 |
 | mods | jewel prefix | 15.56% | 180 |
-| mods | jewel suffix | 21.24% | 226 |
+| mods | jewel suffix | 20.35% | 226 |
 | mods | jewel unique | 14.79% | 622 |
 | mods | reforged prefix | 0.00% | 21 |
 | mods | reforged suffix | 0.00% | 21 |
-| mods | rune bonded | 24.94% | 441 |
+| mods | rune bonded | 24.72% | 441 |
 | mods | rune socketed | 25.38% | 394 |
 | mods | soulcore socketed | 12.09% | 91 |
 | passives | ascendancy notable | 1.61% | 434 |
 | passives | ascendancy small | 27.35% | 234 |
 | passives | keystone | 15.79% | 38 |
-| passives | notable | 14.30% | 1951 |
-| passives | small | 16.27% | 3859 |
+| passives | notable | 14.15% | 1951 |
+| passives | small | 15.65% | 3859 |
 | passives | socket | 0.00% | 1 |
 
 ## Mechanic families
@@ -96,7 +96,7 @@ Steam build 27491293, schema `b7b9b258b4eab7631890c5d75814ca0b4b25aaea7470f6549e
 | skill timing: cooldown, duration, speed, cost | 24.31% | 212 | 872 |
 | stun, pin and crowd control | 0.13% | 1 | 799 |
 | damage taken, reflect and thorns | 57.87% | 434 | 750 |
-| flasks and charms | 61.89% | 458 | 740 |
+| flasks and charms | 52.16% | 386 | 740 |
 | totems, ballistae and banners | 0.62% | 4 | 649 |
 | traps and mines | 0.16% | 1 | 632 |
 | item properties | 28.74% | 173 | 602 |
@@ -132,8 +132,8 @@ Steam build 27491293, schema `b7b9b258b4eab7631890c5d75814ca0b4b25aaea7470f6549e
 | 10 | light, visuals and other utility | 228 | 1233 | 197 / 14 / 684 / 338 | no description text |
 | 11 | traps and mines | 228 | 631 | 533 / 20 / 35 / 43 | traps and mines: the engine has no delivery model |
 | 12 | skill timing: cooldown, duration, speed, cost | 224 | 660 | 395 / 40 / 117 / 108 | no engine reader for this skill stat |
-| 13 | leech, regeneration and recovery | 223 | 1168 | 7 / 32 / 715 / 414 | variants differ in wording |
-| 14 | flasks and charms | 218 | 282 | 9 / 21 / 196 / 56 | item-local stat |
+| 13 | flasks and charms | 224 | 354 | 9 / 21 / 241 / 83 | item-local stat |
+| 14 | leech, regeneration and recovery | 223 | 1168 | 7 / 32 / 715 / 414 | variants differ in wording |
 | 15 | bleeding and poison | 212 | 586 | 65 / 51 / 267 / 203 | open subject |
 | 16 | projectiles, chain and fork | 205 | 787 | 382 / 84 / 223 / 98 | no engine reader for this skill stat |
 | 17 | map, atlas and league content | 187 | 414 | 12 / 18 / 352 / 32 | open subject |

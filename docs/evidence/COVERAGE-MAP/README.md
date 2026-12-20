@@ -11,13 +11,13 @@ Steam build 27491293, schema `b7b9b258...`. Snapshot hashes (SHA-256): `client_s
 
 | Category | Coverage | modeled | partial | conditional | neutral | ignored | gate | missing | Units |
 |---|---|---|---|---|---|---|---|---|---|
-| overall (pooled, CI tracked) | 17.83% | 5148 | 292 | 2566 | 34 | 102 | 2 | 20723 | 28867 |
+| overall (pooled, CI tracked) | 17.58% | 5076 | 364 | 2566 | 34 | 102 | 2 | 20723 | 28867 |
 | skills | 9.04% | 686 | 0 | 0 | 0 | 0 | 0 | 6899 | 7585 |
 | supports | 9.63% | 149 | 0 | 0 | 34 | 102 | 2 | 1261 | 1548 |
-| mods (rollable, unique, implicit, runes, soul cores) | 25.19% | 3329 | 270 | 1068 | 0 | 0 | 0 | 8550 | 13217 |
-| passives (tree, ascendancies, keystones) | 15.10% | 984 | 22 | 1498 | 0 | 0 | 0 | 4013 | 6517 |
-| balanced (mean of the four) | 14.74% | | | | | | | | |
-| mechanic families (mean of 35) | 17.33% | | | | | | | | |
+| mods (rollable, unique, implicit, runes, soul cores) | 24.85% | 3284 | 315 | 1068 | 0 | 0 | 0 | 8550 | 13217 |
+| passives (tree, ascendancies, keystones) | 14.68% | 957 | 49 | 1498 | 0 | 0 | 0 | 4013 | 6517 |
+| balanced (mean of the four) | 14.55% | | | | | | | | |
+| mechanic families (mean of 35) | 17.05% | | | | | | | | |
 
 Statuses: `partial` is scored only in an opt-in model (Mana) or a mix; `conditional` needs a condition nothing evaluates;
 `neutral`, `ignored` and `gate` are support stats the catalog sets apart and does not apply; `missing` has no reader, no consumer
@@ -28,20 +28,24 @@ Entities: skills 2 modeled, 232 partial, 485 missing of 719. A skill is modeled 
 its stats has an engine reader, so the skill number is low by construction. Supports (catalog v4) 27 modeled, 97 partial,
 661 missing of 785; a support with a neutral, ignored or gate stat is partial.
 
-Groups: item prefix mods 41.94%, item suffix 20.36%, item unique 22.74%, item implicit
-12.23% (each base implicit counted once), runes 25.38% (bonded 24.94%), soul cores
-12.09%, flask mods 74.07% prefix, 72.50% suffix, 35.82% unique, 100% implicit (#332 flask model), crafted unique 51.35%, reforged and conqueror mods 0% (conqueror suffix 1.05%). Passives: small
-16.27%, notable 14.30%, ascendancy small 27.35%, ascendancy notable
+Groups: item prefix mods 41.50%, item suffix 20.36%, item unique 22.56%, item implicit
+11.97% (each base implicit counted once), runes 25.38% (bonded 24.72%), soul cores
+12.09%, flask mods 51.85% prefix, 72.50% suffix, 32.84% unique, 100% implicit (#332 flask model, ClientScorer flasks=), crafted unique 51.35%, reforged and conqueror mods 0% (conqueror suffix 1.05%). Passives: small
+15.65%, notable 14.15%, ascendancy small 27.35%, ascendancy notable
 1.61%, keystone 15.79%. Skills: hit skills 19.49% of their stats (gems), item-granted
 19.28%, ascendancy-granted 30.30%; delivery and effect families 0%.
 
 ## Change in #332 (flasks and charms)
 
-Overall 16.09% to 17.83% (modeled units 4646 to 5148), mods 22.67% to 25.19%, passives 12.51% to 15.10%, balanced 13.46% to 14.74%,
-families mean 15.37% to 17.33%. The "flasks and charms" family went from 0.14% (1 of 711 units) to 61.89% (458 of 740); its backlog
-package fell from 270 stats and 710 units to 218 stats and 282 units. A flask's own stats count only on flask-domain mods;
-the global ones count on items, passives and jewels. Spec `docs/specs/flasks.md`, reference check
-`docs/evidence/flasks-332/`.
+Overall 16.09% to 17.58% (modeled units 4646 to 5076, partial 292 to 364), mods 22.67% to 24.85%, passives 12.51% to 14.68%, balanced
+13.46% to 14.55%, families mean 15.37% to 17.05%. The "flasks and charms" family went from 0.14% (1 of 711 units) to 52.16% (386 of 740);
+its backlog package fell from 270 stats and 710 units to 224 stats and 354 units.
+
+A unit counts as modeled only when a `ClientScorer` path consumes it (`ClientScorer(flasks=)`, `Build.flasks`): recovery and charges reach the
+survival timeline, the effects reach the defence pools, the flask uptimes reach the hit rows through `score_uptime`. A flask's own stats
+count only on flask-domain mods; the global ones on items, passives and jewels. Stats the model reads that no scoring path consumes in full are
+`partial` with their reason: Mana recovery (only a Mind Over Matter Mana pool reads it) and block from a flask (the scorer's profile hit
+declares no source). Spec `docs/specs/flasks.md`, reference checks `docs/evidence/flasks-332/`.
 
 ## Top 15 work packages by distinct stats unlocked
 
@@ -59,8 +63,8 @@ the global ones count on items, passives and jewels. Spec `docs/specs/flasks.md`
 | 10 | light, visuals and other utility | 228 | 1233 |
 | 11 | traps and mines | 228 | 631 |
 | 12 | skill timing: cooldown, duration, speed, cost | 224 | 660 |
-| 13 | leech, regeneration and recovery | 223 | 1168 |
-| 14 | flasks and charms | 218 | 282 |
+| 13 | flasks and charms | 224 | 354 |
+| 14 | leech, regeneration and recovery | 223 | 1168 |
 | 15 | bleeding and poison | 212 | 586 |
 
 The full table, the groups and the family coverage are in `coverage-map.md`. "conditions and enemy states" holds every conditional unit:
