@@ -40,18 +40,59 @@
     "path": "docs/evidence/P09-T01.1/seed/export-as-imported.xml"
    },
    "candidate_result": {
-    "build_hash": "d76d03b3785f885437cb7f9be7ca5516998edf104851444a3922e95bc80d8791",
-    "burst_dps": 21104.6,
+    "assumption_sets": {
+     "set_a": {
+      "burst_dps": 21104.6,
+      "coverage": 0.6097560975609756,
+      "declared": {
+       "conditions": [],
+       "counts": {},
+       "distance": "None",
+       "enemy_states": []
+      },
+      "ranked": false,
+      "result_hash": "c79fdd4d17713f3ddea14bd924b451fd650bf6c1a7d61a1933b4c792dd62e80a",
+      "score_digest": "09cef43fe985ba677d82c4ece5fba22f0fc953feb022a93571c7c226e51ec7aa",
+      "sustained_dps": 36933.05
+     },
+     "set_b": {
+      "burst_dps": 113528.8,
+      "coverage": 0.6544715447154471,
+      "declared": {
+       "conditions": [
+        "after you have moved 10 metres",
+        "if you haven't dealt a Critical Hit Recently",
+        "if you've consumed a Power Charge in the past 8 seconds",
+        "while affected by Herald of Ice",
+        "while affected by Herald of Thunder",
+        "while affected by a Herald",
+        "while on Full Life"
+       ],
+       "counts": {
+        "for each of its enemies within 6 metres of it": 8
+       },
+       "distance": "1",
+       "enemy_states": [
+        [
+         "Marked",
+         "WolfPounceMarkPlayer"
+        ]
+       ]
+      },
+      "ranked": false,
+      "result_hash": "7efe6f8655566b8a26a64ff44f4e49f044781b2a4569f8d78792d0134fa36067",
+      "score_digest": "62f8ae03ef4cbea1aadb0f0fe20f28bc227d632b2d69d8f89e264fa4fdce8f76",
+      "sustained_dps": 139545.81666666668
+     }
+    },
+    "build_hash": "12d27572e0912ebe8745a1cf0a2921576ece76040bb34df2fefb93abd026db35",
     "charge_method": [
      "pob-community-v2",
      5
     ],
-    "coverage": 0.6147540983606558,
+    "choice": "set A (no declared conditions) and set B (declared conditions, each with its basis in the evidence) are both recorded as candidates; neither is chosen",
     "evidence": "docs/evidence/P09-REF/reference.json",
-    "ranked": false,
-    "result_hash": "4467e63ab86078ecad7a97a9027b01493c9426ae3dd99956b242a3a5cbf3298d",
-    "score_digest": "6602c7afae183ae342930fbd4362928b91b1c41b0903182db64c53b0661d1c85",
-    "sustained_dps": 36933.05
+    "ranked": false
    },
    "diagnostic_result": {
     "evaluation_id": "c2ad302cc3bfd9bd23d759b2903bbd9a8f417b567485aa674523a17e09c14504",
@@ -471,20 +512,150 @@
  "protocol_sha256": "872f81e7a406e6d3bf8194f4619c410cff4066db81a2e3131b2850d827b2ee29",
  "protocol_version": 2,
  "reference_attempt": {
-  "benchmark_flicker_sustained_v1": {
-   "burst_damage": 105523,
-   "burst_dps": 21104.6,
-   "model": "Flicker Strike alone, back to back from t=0 under the assumed charges; Whirling Assault, Charged Staff time and buff not modelled (not the D07 rotation); unlimited mana; one target that does not die; uses land at action end",
-   "result_hash": "4467e63ab86078ecad7a97a9027b01493c9426ae3dd99956b242a3a5cbf3298d",
-   "score_digest": "6602c7afae183ae342930fbd4362928b91b1c41b0903182db64c53b0661d1c85",
-   "status": "ok",
-   "sustained_damage": 4431966,
-   "sustained_dps": 36933.05,
-   "use_period_us": 2802401,
-   "uses_in_burst": 1,
-   "uses_in_sustained": 42
+  "assumption_sets": {
+   "set_a": {
+    "benchmark_flicker_sustained_v1": {
+     "burst_damage": 105523,
+     "burst_dps": 21104.6,
+     "model": "Flicker Strike alone, back to back from t=0 under the assumed charges; Whirling Assault, Charged Staff time and buff not modelled (not the D07 rotation); unlimited mana; one target that does not die; uses land at action end",
+     "result_hash": "c79fdd4d17713f3ddea14bd924b451fd650bf6c1a7d61a1933b4c792dd62e80a",
+     "score_digest": "09cef43fe985ba677d82c4ece5fba22f0fc953feb022a93571c7c226e51ec7aa",
+     "status": "ok",
+     "sustained_damage": 4431966,
+     "sustained_dps": 36933.05,
+     "use_period_us": 2802401,
+     "uses_in_burst": 1,
+     "uses_in_sustained": 42
+    },
+    "coverage": 0.6097560975609756,
+    "declared": {
+     "conditions": [],
+     "counts": {},
+     "distance": "None",
+     "enemy_states": []
+    },
+    "ranked": false,
+    "reasons": [
+     "coverage 0.6098 below threshold 0.9000"
+    ],
+    "rule": "client-score/1+round3+mages-legacy+options+charges",
+    "workloads": {
+     "p09-model-boss-open": {
+      "coverage": "25/41",
+      "pass": true,
+      "ranked": false,
+      "reasons": [],
+      "result_hash": "6eac33caaf18f5f4d779c76fd681a1a2604116efc09e37fac1fc079355e94288"
+     },
+     "p09-model-boss-phased": {
+      "coverage": "25/41",
+      "pass": true,
+      "ranked": false,
+      "reasons": [],
+      "result_hash": "a2141efb50386b3791d4a6563042b005c8e50d1de8c340e22bc9f3a2e24ae9b9"
+     },
+     "p09-model-clear-dense": {
+      "coverage": "25/41",
+      "pass": false,
+      "ranked": false,
+      "reasons": [
+       "build dies at 3320000 us before the last target dies",
+       "proxy time above the 90 s timeout",
+       "the clear outlasts the 120 s of declared hits"
+      ],
+      "result_hash": "66430102bb50012618730f3a0cba756c77bf1a921be973e9123ca546ad68be28"
+     },
+     "p09-model-clear-spread": {
+      "coverage": "25/41",
+      "pass": false,
+      "ranked": false,
+      "reasons": [
+       "build dies at 3000000 us before the last target dies",
+       "proxy time above the 90 s timeout"
+      ],
+      "result_hash": "6be6a9e790daaee99b8783e0ba1b57e29a306cd53919e48b4fde3e5969fd0fd0"
+     }
+    }
+   },
+   "set_b": {
+    "benchmark_flicker_sustained_v1": {
+     "burst_damage": 567644,
+     "burst_dps": 113528.8,
+     "model": "Flicker Strike alone, back to back from t=0 under the assumed charges; Whirling Assault, Charged Staff time and buff not modelled (not the D07 rotation); unlimited mana; one target that does not die; uses land at action end",
+     "result_hash": "7efe6f8655566b8a26a64ff44f4e49f044781b2a4569f8d78792d0134fa36067",
+     "score_digest": "62f8ae03ef4cbea1aadb0f0fe20f28bc227d632b2d69d8f89e264fa4fdce8f76",
+     "status": "ok",
+     "sustained_damage": 16745498,
+     "sustained_dps": 139545.81666666668,
+     "use_period_us": 2004794,
+     "uses_in_burst": 2,
+     "uses_in_sustained": 59
+    },
+    "coverage": 0.6544715447154471,
+    "declared": {
+     "conditions": [
+      "after you have moved 10 metres",
+      "if you haven't dealt a Critical Hit Recently",
+      "if you've consumed a Power Charge in the past 8 seconds",
+      "while affected by Herald of Ice",
+      "while affected by Herald of Thunder",
+      "while affected by a Herald",
+      "while on Full Life"
+     ],
+     "counts": {
+      "for each of its enemies within 6 metres of it": 8
+     },
+     "distance": "1",
+     "enemy_states": [
+      [
+       "Marked",
+       "WolfPounceMarkPlayer"
+      ]
+     ]
+    },
+    "ranked": false,
+    "reasons": [
+     "coverage 0.6545 below threshold 0.9000"
+    ],
+    "rule": "client-score/1+round3+mages-legacy+options+charges",
+    "workloads": {
+     "p09-model-boss-open": {
+      "coverage": "161/246",
+      "pass": true,
+      "ranked": false,
+      "reasons": [],
+      "result_hash": "4e4f8e2586e5c8e8f226d4cf2a5fe4421fe56d4cac8075fdd674f51bd8bc3a90"
+     },
+     "p09-model-boss-phased": {
+      "coverage": "161/246",
+      "pass": true,
+      "ranked": false,
+      "reasons": [],
+      "result_hash": "ff29b0db9b93f099698f2f0954a20138580e808e57fa985a1e835c935fa49a47"
+     },
+     "p09-model-clear-dense": {
+      "coverage": "161/246",
+      "pass": false,
+      "ranked": false,
+      "reasons": [
+       "build dies at 3320000 us before the last target dies",
+       "proxy time above the 90 s timeout"
+      ],
+      "result_hash": "3cc8980ba20fffc328f3945248450117f88fd10a7ada874422d7089c67279983"
+     },
+     "p09-model-clear-spread": {
+      "coverage": "161/246",
+      "pass": false,
+      "ranked": false,
+      "reasons": [
+       "build dies at 3000000 us before the last target dies"
+      ],
+      "result_hash": "a23db3e23bc1320ce7d9b0ca8146c58c291b5a4773a8018c8181125779d47148"
+     }
+    }
+   }
   },
-  "build_hash": "d76d03b3785f885437cb7f9be7ca5516998edf104851444a3922e95bc80d8791",
+  "build_hash": "12d27572e0912ebe8745a1cf0a2921576ece76040bb34df2fefb93abd026db35",
   "diagnostic_not_a_reference": {
    "coverage": "145/244",
    "per_workload": {
@@ -537,23 +708,16 @@
   },
   "evidence": {
    "path": "docs/evidence/P09-REF/reference.json",
-   "sha256_lf": "1be0c111b1eecb9666802aead0817b926a30f596f5709b8962d49ef74f082f7c"
+   "sha256_lf": "172e2d95b258f7a4698563135bcaf01423687c119c8d8439be2fa54fc7a4df46"
   },
   "gap_id": "gap-p09-t011-reference-result",
   "gap_stays_open_for": "owner approval of the candidate, and the coverage shortfall (unranked); a ranked result needs more of the seed mapped",
-  "label": "candidate reference, owner approval pending (unranked: coverage 0.6147 is below the threshold 9/10)",
+  "label": "candidate reference, owner approval pending (two assumption sets, neither chosen; unranked: coverage 0.6097 and 0.6544 are below the threshold 9/10)",
   "main_skill": {
    "charge_method": [
     "pob-community-v2",
     5
    ],
-   "coverage": 0.6147540983606558,
-   "ranked": false,
-   "reasons": [
-    "coverage 0.6148 below threshold 0.9000"
-   ],
-   "rule": "client-score/1+round3+mages-legacy+options+charges",
-   "score_digest": "6602c7afae183ae342930fbd4362928b91b1c41b0903182db64c53b0661d1c85",
    "skill": [
     "FlickerStrikePlayer",
     20
@@ -589,7 +753,7 @@
    ],
    "stated": "every unmapped node, gem and line is listed with its reason in the evidence file",
    "supports": {
-    "in_catalog": 1,
+    "in_catalog": 3,
     "seed": 5
    },
    "worn_item_mod_lines": {
@@ -599,45 +763,105 @@
   },
   "model_tier_workload_diagnostics": {
    "label": "model-tier diagnostics under the charge assumption, contact mode; NOT p09-flicker-v2 results (the method is limited to flicker_sustained_v1)",
-   "per_workload": {
-    "p09-model-boss-open": {
-     "coverage": "75/122",
-     "pass": true,
-     "ranked": false,
-     "reasons": [],
-     "result_hash": "6eac33caaf18f5f4d779c76fd681a1a2604116efc09e37fac1fc079355e94288"
+   "per_set": {
+    "set_a": {
+     "p09-model-boss-open": {
+      "coverage": "25/41",
+      "pass": true,
+      "ranked": false,
+      "reasons": [],
+      "result_hash": "6eac33caaf18f5f4d779c76fd681a1a2604116efc09e37fac1fc079355e94288"
+     },
+     "p09-model-boss-phased": {
+      "coverage": "25/41",
+      "pass": true,
+      "ranked": false,
+      "reasons": [],
+      "result_hash": "a2141efb50386b3791d4a6563042b005c8e50d1de8c340e22bc9f3a2e24ae9b9"
+     },
+     "p09-model-clear-dense": {
+      "coverage": "25/41",
+      "pass": false,
+      "ranked": false,
+      "reasons": [
+       "build dies at 3320000 us before the last target dies",
+       "proxy time above the 90 s timeout",
+       "the clear outlasts the 120 s of declared hits"
+      ],
+      "result_hash": "66430102bb50012618730f3a0cba756c77bf1a921be973e9123ca546ad68be28"
+     },
+     "p09-model-clear-spread": {
+      "coverage": "25/41",
+      "pass": false,
+      "ranked": false,
+      "reasons": [
+       "build dies at 3000000 us before the last target dies",
+       "proxy time above the 90 s timeout"
+      ],
+      "result_hash": "6be6a9e790daaee99b8783e0ba1b57e29a306cd53919e48b4fde3e5969fd0fd0"
+     }
     },
-    "p09-model-boss-phased": {
-     "coverage": "75/122",
-     "pass": true,
-     "ranked": false,
-     "reasons": [],
-     "result_hash": "a2141efb50386b3791d4a6563042b005c8e50d1de8c340e22bc9f3a2e24ae9b9"
-    },
-    "p09-model-clear-dense": {
-     "coverage": "75/122",
-     "pass": false,
-     "ranked": false,
-     "reasons": [
-      "build dies at 3320000 us before the last target dies",
-      "proxy time above the 90 s timeout",
-      "the clear outlasts the 120 s of declared hits"
-     ],
-     "result_hash": "66430102bb50012618730f3a0cba756c77bf1a921be973e9123ca546ad68be28"
-    },
-    "p09-model-clear-spread": {
-     "coverage": "75/122",
-     "pass": false,
-     "ranked": false,
-     "reasons": [
-      "build dies at 3000000 us before the last target dies",
-      "proxy time above the 90 s timeout"
-     ],
-     "result_hash": "6be6a9e790daaee99b8783e0ba1b57e29a306cd53919e48b4fde3e5969fd0fd0"
+    "set_b": {
+     "p09-model-boss-open": {
+      "coverage": "161/246",
+      "pass": true,
+      "ranked": false,
+      "reasons": [],
+      "result_hash": "4e4f8e2586e5c8e8f226d4cf2a5fe4421fe56d4cac8075fdd674f51bd8bc3a90"
+     },
+     "p09-model-boss-phased": {
+      "coverage": "161/246",
+      "pass": true,
+      "ranked": false,
+      "reasons": [],
+      "result_hash": "ff29b0db9b93f099698f2f0954a20138580e808e57fa985a1e835c935fa49a47"
+     },
+     "p09-model-clear-dense": {
+      "coverage": "161/246",
+      "pass": false,
+      "ranked": false,
+      "reasons": [
+       "build dies at 3320000 us before the last target dies",
+       "proxy time above the 90 s timeout"
+      ],
+      "result_hash": "3cc8980ba20fffc328f3945248450117f88fd10a7ada874422d7089c67279983"
+     },
+     "p09-model-clear-spread": {
+      "coverage": "161/246",
+      "pass": false,
+      "ranked": false,
+      "reasons": [
+       "build dies at 3000000 us before the last target dies"
+      ],
+      "result_hash": "a23db3e23bc1320ce7d9b0ca8146c58c291b5a4773a8018c8181125779d47148"
+     }
     }
    }
   },
   "recorded_as_reference": null,
+  "refusals": {
+   "item_quality": [
+    "hit: item:Body Armour: quality 22 is outside 0..20; the whole item is refused"
+   ],
+   "off_tree_nodes": [
+    2416,
+    2496,
+    2936,
+    4513,
+    5339,
+    13407,
+    38537,
+    39369,
+    45702,
+    46197,
+    54983,
+    55621,
+    61333
+   ],
+   "run_without": "the tree check and item quality (items at quality 0)",
+   "tree_connected": "refused",
+   "tree_on_tree": "refused"
+  },
   "requested": "score the seed build through pob2opt.evaluation.client_score with Flicker Strike under the accepted charge method and run flicker_sustained_v1 (candidate model-tier reference, G3M, model_estimate)",
   "seed_facts": {
    "allocated_passives": 126,
@@ -646,6 +870,53 @@
    "items_with_client_mod_ids": 0,
    "unique_items": 10
   },
+  "set_b_assumptions": [
+   {
+    "basis": "the seed has Herald of Ice and Herald of Thunder socketed (skill groups); a Herald is assumed active",
+    "client_wording": "tree 28835, 56847 (12 percent increased Damage)",
+    "declare": "while affected by a Herald"
+   },
+   {
+    "basis": "Herald of Thunder is in the seed; the generic and the specific wording are declared separately",
+    "client_wording": "tree 28044 (40 percent increased Lightning Damage)",
+    "declare": "while affected by Herald of Thunder"
+   },
+   {
+    "basis": "Herald of Ice is in the seed. Herald of Ash is not in the seed and is not declared",
+    "client_wording": "tree 28044 (40 percent increased Cold Damage)",
+    "declare": "while affected by Herald of Ice"
+   },
+   {
+    "basis": "assumption; the seed has no life condition (PoB applies it as exported). The build has life 1 under Chaos Inoculation, so full life holds",
+    "client_wording": "tree 56453 (40 percent increased Attack Damage)",
+    "declare": "while on Full Life"
+   },
+   {
+    "basis": "the accepted charge method consumes the Power Charges on every use and a use takes under 8 seconds",
+    "client_wording": "tree 3336, 30615, 36231 (20 percent increased Critical Damage Bonus each)",
+    "declare": "if you've consumed a Power Charge in the past 8 seconds"
+   },
+   {
+    "basis": "assumption asked for in the task; it does not hold in steady state against 33 percent crit chance and is the least consistent of the set (PoB applies it with its Crit Recently option off)",
+    "client_wording": "tree 17548 (40 percent increased Critical Damage Bonus)",
+    "declare": "if you haven't dealt a Critical Hit Recently"
+   },
+   {
+    "basis": "Flicker Strike teleports to its target, assumed to count as moving 10 metres; the client gives no such rule (usage condition HasUsageCondition, 100 tenths of a metre)",
+    "client_wording": "Hit and Run (40 percent more Speed)",
+    "declare": "after you have moved 10 metres"
+   },
+   {
+    "basis": "assumption: a teleport strike lands at melee range. The seed's PoB config uses 2 metres (18 percent more); at 1 metre the full 26 percent applies",
+    "client_wording": "Close Combat II (distance-scaled more damage, full value within 1 metre)",
+    "declare": "distance 1 metre"
+   },
+   {
+    "basis": "the seed's Pounce group marks the target; 8 is the count PoB reads for it (24 percent, min(3 x 8, 45)), not a client fact",
+    "client_wording": "Predator's Mark (3 percent increased damage taken per enemy, cap 45)",
+    "declare": "count 8 of 'for each of its enemies within 6 metres of it', state Marked by WolfPounceMarkPlayer"
+   }
+  ],
   "status": "candidate_reference_coverage_below_threshold",
   "tools": [
    "scripts/p09_seed_import.py",
@@ -654,7 +925,7 @@
   ]
  },
  "status": "proposed, not accepted",
- "suite_hash": "1dfa11ba5aa200f0aaada71981f0accccdd8328e8fd8d66402b70453590e0eeb",
+ "suite_hash": "78a26c323a788f879d7f19e1f8bdc064235da9a7e095cde3f10effb18894ff5d",
  "suite_id": "p09-flicker-v2",
  "supersedes": {
   "files": {

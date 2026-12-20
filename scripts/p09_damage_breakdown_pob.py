@@ -65,6 +65,8 @@ def main(argv=None):
     ap.add_argument("--mcp", type=Path, required=True)
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--tree-version", default="")
+    ap.add_argument("--config", action="append", default=[], metavar="NAME=JSON",
+                    help="PoB config option set before reading, e.g. conditionFullLife=true or enemyDistance=10 (repeatable)")
     ap.add_argument("--dealloc", default="", help="comma-separated passive node ids to deallocate after loading")
     args = ap.parse_args(argv)
     out = args.out.resolve()
@@ -87,6 +89,9 @@ def main(argv=None):
     after = e.call("eval", {"code": "return build.spec:CountAllocNodes()"})
     e.call("set_config", {"name": "usePowerCharges", "value": True})
     e.call("set_config", {"name": "overridePowerCharges", "value": 5})
+    for item in args.config:
+        name, _, value = item.partition("=")
+        e.call("set_config", {"name": name, "value": json.loads(value)})
     stats = e.call("get_stats", {"all": True})
     data = e.call("eval", {"code": LUA})
     keep = ("AverageDamage", "AverageBurstDamage", "AverageBurstHits", "CritChance", "CritMultiplier", "HitChance", "Speed", "Time", "TotalDPS", "PowerCharges")
@@ -94,6 +99,7 @@ def main(argv=None):
     data["stats"] = {k: stats.get(k) for k in keep}
     data["allocated_nodes"] = [before, after]
     data["emptied_nodes"] = emptied if args.dealloc else []
+    data["config_set"] = args.config
     data["tree_version"] = args.tree_version or "default (0_5 in this checkout)"
     out.write_text(json.dumps(data, indent=1, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
 

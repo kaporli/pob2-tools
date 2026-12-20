@@ -146,7 +146,7 @@ def _benchmark():
     evaluation_path = ROOT / "docs/evidence/P07-T01/seed-evaluation.json"
     evaluation = _load(evaluation_path)
     ev = _load(ROOT / REFERENCE_EVIDENCE)
-    bm = ev["attempts"]["reference_skill"]["benchmark_flicker_sustained_v1"]
+    sets = {k: ev["attempts"][k] for k in ("set_a", "set_b")}
     return {
         "scenario_id": DPS,
         "carried_from": V1_ID,
@@ -163,10 +163,18 @@ def _benchmark():
         "reference": {
             "status": "candidate_owner_approval_pending",
             "label": "candidate reference, owner approval pending; unranked, coverage below the threshold (reference_attempt)",
-            "candidate_result": {"evidence": REFERENCE_EVIDENCE, "build_hash": ev["build"]["build_hash"], "result_hash": bm["result_hash"],
-                                 "score_digest": bm["score_digest"], "sustained_dps": bm["sustained_dps"], "burst_dps": bm["burst_dps"],
-                                 "charge_method": ev["attempts"]["reference_skill"]["charge_method"], "coverage": bm["coverage"],
-                                 "ranked": bm["ranked"]},
+            "candidate_result": {"evidence": REFERENCE_EVIDENCE, "build_hash": ev["attempts"]["set_a"]["build_hash"],
+                                 "charge_method": ev["attempts"]["set_a"]["charge_method"],
+                                 "assumption_sets": {k: {"result_hash": v["benchmark_flicker_sustained_v1"]["result_hash"],
+                                                         "score_digest": v["benchmark_flicker_sustained_v1"]["score_digest"],
+                                                         "sustained_dps": v["benchmark_flicker_sustained_v1"]["sustained_dps"],
+                                                         "burst_dps": v["benchmark_flicker_sustained_v1"]["burst_dps"],
+                                                         "coverage": v["benchmark_flicker_sustained_v1"]["coverage"],
+                                                         "ranked": v["benchmark_flicker_sustained_v1"]["ranked"],
+                                                         "declared": v["declared"]} for k, v in sets.items()},
+                                 "choice": "set A (no declared conditions) and set B (declared conditions, each with its basis in the evidence) "
+                                           "are both recorded as candidates; neither is chosen",
+                                 "ranked": False},
             "policy": "benchmarks/p09-flicker-v1/references.json reference_policy: legal and complete, one approved build and result per scenario",
             "candidate_build": {"configuration_sha256": sha256_of(ROOT / "docs/evidence/P09-T01.1/seed/export-as-imported.xml"),
                       "path": "docs/evidence/P09-T01.1/seed/export-as-imported.xml"},
@@ -203,27 +211,42 @@ def _reference_attempt():
     ev = _load(ROOT / REFERENCE_EVIDENCE)
     items = [i for i in ev["items"] if "mod_lines" in i]
     other = [i for i in ev["items"] if "mod_lines" not in i]
-    diag = ev["attempts"]["diagnostic_basic_attack"]
-    ref = ev["attempts"]["reference_skill"]
-    bm = ref["benchmark_flicker_sustained_v1"]
-    wl = {k: {"coverage": v["score"]["coverage"], "ranked": v["score"]["ranked"], "pass": v["workload"]["pass"],
-              "reasons": v["workload"]["reasons"], "result_hash": content_hash(v["workload"])} for k, v in ref["results"].items()}
+    diag = ev["attempts_carried_over"]["diagnostic_basic_attack"]
+    sets = {k: ev["attempts"][k] for k in ("set_a", "set_b")}
+    ref = sets["set_a"]
     dwl = {}
     for k, v in diag["results"].items():
         dwl[k] = {"coverage": v["score"]["coverage"], "ranked": v["score"]["ranked"], "pass": v["workload"]["pass"],
                   "reasons": v["workload"]["reasons"]}
     sc = next(iter(diag["results"].values()))["score"]
+    per_set = {}
+    for k, att in sets.items():
+        b_ = att["benchmark_flicker_sustained_v1"]
+        per_set[k] = {
+            "declared": att["declared"], "rule": att["rule"], "coverage": b_["coverage"], "ranked": b_["ranked"], "reasons": b_["reasons"],
+            "benchmark_flicker_sustained_v1": {x: b_[x] for x in ("status", "sustained_dps", "burst_dps", "sustained_damage", "burst_damage",
+                                                                  "uses_in_sustained", "uses_in_burst", "use_period_us", "result_hash",
+                                                                  "model", "score_digest")},
+            "workloads": {w: {"coverage": r["score"]["coverage"], "ranked": r["score"]["ranked"], "pass": r["workload"]["pass"],
+                              "reasons": r["workload"]["reasons"], "result_hash": content_hash(r["workload"])}
+                          for w, r in att["results"].items()}}
     return {
         "requested": "score the seed build through pob2opt.evaluation.client_score with Flicker Strike under the accepted charge method and "
                      "run flicker_sustained_v1 (candidate model-tier reference, G3M, model_estimate)",
         "status": "candidate_reference_coverage_below_threshold",
         "recorded_as_reference": None,
-        "label": "candidate reference, owner approval pending (unranked: coverage " + str(bm["coverage"])[:6] + " is below the threshold "
-                 + str(next(iter(ref["results"].values()))["score"]["threshold"]) + ")",
+        "label": "candidate reference, owner approval pending (two assumption sets, neither chosen; unranked: coverage "
+                 + str(sets["set_a"]["benchmark_flicker_sustained_v1"]["coverage"])[:6] + " and " + str(sets["set_b"]["benchmark_flicker_sustained_v1"]["coverage"])[:6]
+                 + " are below the threshold " + str(next(iter(ref["results"].values()))["score"]["threshold"]) + ")",
         "evidence": {"path": REFERENCE_EVIDENCE, "sha256_lf": sha256_lf(ROOT / REFERENCE_EVIDENCE)},
         "tools": ["scripts/p09_seed_import.py", "scripts/p09_reference_run.py", "scripts/p09_flicker_benchmark.py"],
         "seed_facts": _seed_facts(),
-        "build_hash": ev["build"]["build_hash"],
+        "build_hash": ref["build_hash"],
+        "assumption_sets": per_set,
+        "set_b_assumptions": ev["set_b_assumptions"],
+        "refusals": {"tree_connected": ev["checks"]["tree_connected"]["status"], "tree_on_tree": ev["checks"]["tree_on-tree"]["status"],
+                     "off_tree_nodes": ev["checks"]["tree_clean"]["off_tree_removed"], "item_quality": ev["checks"]["quality"]["reasons"],
+                     "run_without": "the tree check and item quality (items at quality 0)"},
         "mapping": {
             "passives": {"seed": ev["passives"]["seed"], "mapped": ev["passives"]["mapped"],
                          "same_id": ev["passives"]["same_id_same_node"], "same_id_same_name_values_differ":
@@ -236,14 +259,10 @@ def _reference_attempt():
             "scorer_dropped_mods": ref["mods_dropped_after_scorer_refusal"],
             "stated": "every unmapped node, gem and line is listed with its reason in the evidence file",
         },
-        "main_skill": {"skill": ref["skill"], "charge_method": ref["charge_method"], "rule": ref["rule"], "score_digest": bm["score_digest"],
-                       "coverage": bm["coverage"], "ranked": bm["ranked"], "reasons": bm["reasons"]},
-        "benchmark_flicker_sustained_v1": {k: bm[k] for k in ("status", "sustained_dps", "burst_dps", "sustained_damage", "burst_damage",
-                                                              "uses_in_sustained", "uses_in_burst", "use_period_us", "result_hash",
-                                                              "model", "score_digest")},
+        "main_skill": {"skill": ref["skill"], "charge_method": ref["charge_method"]},
         "model_tier_workload_diagnostics": {
             "label": "model-tier diagnostics under the charge assumption, contact mode; NOT p09-flicker-v2 results (the method is "
-                     "limited to flicker_sustained_v1)", "per_workload": wl},
+                     "limited to flicker_sustained_v1)", "per_set": {k: v["workloads"] for k, v in per_set.items()}},
         "diagnostic_not_a_reference": {
             "what": "the same build with its basic attack (" + diag["skill"][0] + "), no supports, scored on each workload",
             "coverage": sc["coverage"], "threshold": sc["threshold"], "ranked": sc["ranked"],

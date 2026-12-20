@@ -23,19 +23,20 @@ from pob2opt.combat.encounter import Actor, Target
 from pob2opt.evaluation import client_score as cs, workloads
 
 
-def build_reference(install, tools):
-    scorer = cs.from_client(install, tools, {**rr.HASHES, "charges": rr.CHARGES_HASH, "mages_legacy": rr.MAGES_LEGACY_HASH},
-                            supports="v3", passives="v3", round3=True)
+def build_reference(install, tools, which="set_a"):
+    """`which`: "set_a" (no declared conditions) or "set_b" (`p09_reference_run.SET_B`); support catalog v4, no tree check, no quality."""
+    scorer = rr.make_scorer(install, tools)
     client = imp.Client(install, tools)
     mapped, _, _, choices, _ = imp.map_passives(client, scorer.passives, imp.seed_nodes())
     supp_catalog = {(s["effect_id"], s["level"]) for s in scorer.snapshots["damage"]["supports"]}
     supports = tuple((e, lv) for e, lv, _ in rr.seed_supports(imp.seed_groups()) if (e, lv) in supp_catalog)
     items, _ = rr.map_items(client, scorer, imp.seed_item_texts())
+    items = [dict(i, quality=0) for i in items]  # item quality is not scored in the reference run (see checks.quality)
     data = workloads.load_data(*(rr._pair(rr.MODEL / f) for f in ("monster_stats.json", "monster_varieties.json")))
     profile = workloads.enemy_profile(workloads.WORKLOADS[0], data, scorer.rules)
     kw = dict(class_name=rr.CLASS, level=rr.LEVEL, skill=rr.SKILL, skill_level=rr.SKILL_LEVEL, nodes=tuple(sorted(set(mapped.values()))),
               supports=supports, ascendancy=rr.ASCENDANCY, choices=tuple(sorted(choices)),
-              charges=ChargeMethod(rr.CHARGE_METHOD, rr.CHARGE_COUNT))
+              charges=ChargeMethod(rr.CHARGE_METHOD, rr.CHARGE_COUNT), **rr.SETS[which])
     build, dropped = rr.prune(scorer, replace(profile, enemy=bench.enemy()), kw, items)
     return scorer, build, replace(profile, enemy=bench.enemy())
 
@@ -52,17 +53,18 @@ def group(rows):
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument("--set", dest="which", choices=sorted(rr.SETS), default="set_a")
     ap.add_argument("--install", type=Path, default=imp.INSTALL)
     ap.add_argument("--tools", type=Path, default=Path(os.environ.get("LOCALAPPDATA", "")) / "pob2-chayula-audit" / "client-v1")
     args = ap.parse_args(argv)
-    scorer, build, profile = build_reference(args.install, args.tools)
+    scorer, build, profile = build_reference(args.install, args.tools, args.which)
     score = scorer.score(build, profile)
     key = (build.skill, build.skill_level)
     req = HitRequest(0, build.skill, build.skill_level, "target", drain_during_action=scorer._drain.get(key, False), supports=tuple(build.supports),
                      enemy=profile.enemy, part=build.part, character=(build.class_name, build.level), nodes=tuple(build.nodes), items=tuple(build.items),
                      conditions=build.conditions, counts={**dict(build.counts), "per Power Charge": build.charges.charges}, rewards=build.rewards,
                      jewels=tuple(build.jewels), choices=tuple(build.choices), enemy_states=tuple(build.enemy_states), ascendancy=build.ascendancy,
-                     charges=build.charges)
+                     charges=build.charges, distance=build.distance)
     res = scorer.replay.run(Actor(cs.MANA), [Target("target", 10 ** 12)], [req], 10_000_000)
     b = res.hits[0].breakdown
     fl = lambda x: float(x)  # noqa: E731
@@ -72,7 +74,7 @@ def main(argv=None):
            "after": [[t, fl(v)] for t, v in b.after], "hit_pct": b.hit_pct, "base_crit_pct": fl(b.base_crit_pct), "crit_pct": fl(b.crit_pct),
            "crit_multiplier": fl(b.crit_multiplier), "conversion": [[n, str(v)] for n, v in b.conversion], "local": [[str(a), str(c)] for a, c in b.local], "weapon_avg": {t: (lo + hi) / 2 for t, (lo, hi) in dict(b.local)["ranges"]},
            "applied": group(b.applied), "unapplied": {k: v for k, v in group(b.unapplied).items()},
-           "unapplied_reasons": sorted({str(r[-1]) for r in b.unapplied}), "enemy": bench.ENEMY, "mapped_items": [i["slot"] for i in build.items]}
+           "unapplied_reasons": sorted({str(r[-1]) for r in b.unapplied}), "enemy": bench.ENEMY, "set": args.which, "declared": {"conditions": sorted(build.conditions), "counts": dict(build.counts), "distance": str(build.distance), "enemy_states": [list(x) for x in build.enemy_states]}, "mapped_items": [i["slot"] for i in build.items]}
     args.out.write_text(json.dumps(out, indent=1, sort_keys=True, default=str) + "\n", encoding="utf-8", newline="\n")
     print({k: out[k] for k in ("status", "coverage", "damage_per_use", "average_hit", "crit_pct", "crit_multiplier", "hit_pct")})
 

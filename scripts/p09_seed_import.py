@@ -163,8 +163,10 @@ def parse_item(text):
     lines = text.split("\n")
     rarity = lines[0].split(":", 1)[1].strip()
     name, base = lines[1], (lines[2] if len(lines) > 2 else "")
-    implicits, start = 0, None
+    implicits, start, quality = 0, None, 0
     for n, ln in enumerate(lines):
+        if ln.startswith("Quality:"):
+            quality = int(ln.split(":")[1])
         if ln.startswith("Implicits:"):
             implicits, start = int(ln.split(":")[1]), n + 1
     body = lines[start:] if start is not None else lines[3:]
@@ -183,7 +185,7 @@ def parse_item(text):
             skipped.append((ln, "item header"))
         else:
             mods.append({"text": ln, "tags": tags, "implicit": n < implicits})
-    return {"rarity": rarity, "name": name, "base": base, "lines": mods, "skipped": skipped}
+    return {"rarity": rarity, "name": name, "base": base, "lines": mods, "skipped": skipped, "quality": quality}
 
 
 # ------------------------------------------------------------------ item mapping
@@ -278,7 +280,7 @@ def map_item(client, gear, by_stat, item, slot):
     for mid, cover in chosen.items():
         values = [cover[s][1] for s, _ in gear[mid]["stats"]]
         mods.append({"mod_id": mid, "values": values})
-    return {"slot": slot, "base_id": base_id, "mods": mods}, unmapped, notes
+    return {"slot": slot, "base_id": base_id, "mods": mods, "quality": item.get("quality", 0)}, unmapped, notes
 
 
 def _cover(mod, readings, n, used):

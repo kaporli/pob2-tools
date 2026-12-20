@@ -19,10 +19,11 @@ TYPES = ("physical", "cold", "fire", "lightning")
 
 
 def engine_side(e):
-    inc_all = sum(float(v) for _, v in e["applied"]["Damage|INC"]["items"])
-    inc = {t: inc_all for t in TYPES}
-    inc["cold"] += sum(float(v) for _, v in e["applied"]["ColdDamage|INC"]["items"])
-    more = 1 + sum(float(v) for _, v in e["applied"]["Damage|MORE"]["items"]) / 100
+    rows = lambda key: [float(v) for _, v in e["applied"].get(key, {"items": []})["items"]]  # noqa: E731
+    inc = {t: sum(rows("Damage|INC")) + sum(rows(t.capitalize() + "Damage|INC")) for t in TYPES}
+    more = 1.0
+    for v in rows("Damage|MORE"):  # MORE rows multiply
+        more *= 1 + v / 100
     ranges = {t: (lo + hi) / 2 for t, lo, hi in e["ranges"]}
     before = dict(e["before"])
     after = dict(e["after"])
@@ -103,6 +104,8 @@ def main(argv=None):
     ap.add_argument("--pob", type=Path, required=True)
     ap.add_argument("--pob-parity", type=Path, required=True)
     ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument("--merge-key", help="store the result under this key of the existing --out file (damage-gap.json holds both sets)")
+    ap.add_argument("--attribution", type=Path, help="JSON file {stage: [lines]} replacing the built-in set A attribution")
     a = ap.parse_args(argv)
     e = engine_side(json.loads(a.engine.read_text(encoding="utf-8")))
     res = {"engine_average_hit": sum(e["q5"].values())}
@@ -120,11 +123,16 @@ def main(argv=None):
     res["engine_inc_pct"], res["engine_more"] = e["inc_pct"], e["more"]
     res["engine_mitigation"] = {k: round(v, 4) for k, v in e["mitigation"].items()}
     res["engine_weapon_avg"], res["pob_weapon_avg"] = e["weapon"], pob_side(json.loads(a.pob.read_text(encoding="utf-8")))["weapon"]
-    res["attribution"] = ATTRIBUTION
+    res["attribution"] = json.loads(a.attribution.read_text(encoding="utf-8")) if a.attribution else ATTRIBUTION
     res["note"] = ("Per strike on the benchmark enemy (armour 8063, evasion 1175, resistance 50/50/50/0, level 82; the PoB export's enemy reads back as the same). "
                    "11 strikes per use on both sides, so the per-use ratio is the per-strike ratio. PoB is an oracle only.")
+    shown = res
+    if a.merge_key:
+        whole = json.loads(a.out.read_text(encoding="utf-8")) if a.out.exists() else {}
+        whole[a.merge_key], shown = res, res
+        res = whole
     a.out.write_text(json.dumps(res, indent=1, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
-    print(json.dumps({k: res[k] for k in ("as_exported", "nodes_emptied")}, indent=1)[:3000])
+    print(json.dumps({k: shown[k] for k in ("as_exported", "nodes_emptied")}, indent=1)[:3500])
 
 
 if __name__ == "__main__":

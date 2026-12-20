@@ -19,7 +19,7 @@ sys.path[:0] = [str(ROOT / "pob2-optimizer"), str(ROOT / "scripts")]
 
 import p09_flicker_benchmark as bench  # noqa: E402
 import p09_seed_import as imp  # noqa: E402
-from pob2opt.catalog import gear as gear_catalog, skill_geometry  # noqa: E402
+from pob2opt.catalog import gear as gear_catalog, passives as passives_catalog, skill_geometry  # noqa: E402
 from pob2opt.combat import geometry  # noqa: E402
 from pob2opt.combat.charges import ChargeMethod  # noqa: E402
 from pob2opt.domain.identity import content_hash  # noqa: E402
@@ -49,6 +49,41 @@ SKILL, SKILL_LEVEL = "FlickerStrikePlayer", 20
 DIAG_SKILL, DIAG_LEVEL = "MeleeQuarterstaffPlayer", 20  # diagnostic only: the build's basic attack
 CLASS, ASCENDANCY, LEVEL = "Monk", "Monk1", 93
 MODEL = ROOT / "docs" / "evidence" / "P09-MODEL"
+# Rerun options (#305): support catalog v4 (damage hash 0635adbb...), passives v4 (v3 options plus the 1.0 tree), item quality and marks.
+V4_HASHES = {
+    "damage": "0635adbb69d0a73de4aa0d215b419ee9a7e89af862ca199ca64de6f657702d9b",
+    "passives": "1af67a9861fa7615e5af5a8d416f275c684273ab7659644d992952fd00259a86",
+    "item_quality": "d16f4c0a307adaabb9a692df90069871aa20705ee3084243938b31889fb57d82",
+    "marks": "dc2fcfa66e9c8e1a3dfa6bdf146cc02f6a46dcf29a1999ba8dcd1e4a7dcddff0",
+}
+STATUS = "candidate reference, owner approval pending"
+# Set B: the declared conditions, each with its basis. Set A declares none. Not chosen between here; both are recorded for the owner.
+COUNT_WORDING = "for each of its enemies within 6 metres of it"
+SET_B_ASSUMPTIONS = [
+    {"declare": "while affected by a Herald", "client_wording": "tree 28835, 56847 (12 percent increased Damage)",
+     "basis": "the seed has Herald of Ice and Herald of Thunder socketed (skill groups); a Herald is assumed active"},
+    {"declare": "while affected by Herald of Thunder", "client_wording": "tree 28044 (40 percent increased Lightning Damage)",
+     "basis": "Herald of Thunder is in the seed; the generic and the specific wording are declared separately"},
+    {"declare": "while affected by Herald of Ice", "client_wording": "tree 28044 (40 percent increased Cold Damage)",
+     "basis": "Herald of Ice is in the seed. Herald of Ash is not in the seed and is not declared"},
+    {"declare": "while on Full Life", "client_wording": "tree 56453 (40 percent increased Attack Damage)",
+     "basis": "assumption; the seed has no life condition (PoB applies it as exported). The build has life 1 under Chaos Inoculation, so full life holds"},
+    {"declare": "if you've consumed a Power Charge in the past 8 seconds", "client_wording": "tree 3336, 30615, 36231 (20 percent increased Critical Damage Bonus each)",
+     "basis": "the accepted charge method consumes the Power Charges on every use and a use takes under 8 seconds"},
+    {"declare": "if you haven't dealt a Critical Hit Recently", "client_wording": "tree 17548 (40 percent increased Critical Damage Bonus)",
+     "basis": "assumption asked for in the task; it does not hold in steady state against 33 percent crit chance and is the least consistent of the set (PoB applies it with its Crit Recently option off)"},
+    {"declare": "after you have moved 10 metres", "client_wording": "Hit and Run (40 percent more Speed)",
+     "basis": "Flicker Strike teleports to its target, assumed to count as moving 10 metres; the client gives no such rule (usage condition HasUsageCondition, 100 tenths of a metre)"},
+    {"declare": "distance 1 metre", "client_wording": "Close Combat II (distance-scaled more damage, full value within 1 metre)",
+     "basis": "assumption: a teleport strike lands at melee range. The seed's PoB config uses 2 metres (18 percent more); at 1 metre the full 26 percent applies"},
+    {"declare": f"count 8 of {COUNT_WORDING!r}, state Marked by WolfPounceMarkPlayer", "client_wording": "Predator's Mark (3 percent increased damage taken per enemy, cap 45)",
+     "basis": "the seed's Pounce group marks the target; 8 is the count PoB reads for it (24 percent, min(3 x 8, 45)), not a client fact"},
+]
+SET_B = dict(conditions=frozenset(["while affected by a Herald", "while affected by Herald of Thunder", "while affected by Herald of Ice",
+                                   "while on Full Life", "if you've consumed a Power Charge in the past 8 seconds",
+                                   "if you haven't dealt a Critical Hit Recently", "after you have moved 10 metres"]),
+             counts={COUNT_WORDING: 8}, distance=Fraction(1), enemy_states=(("Marked", "WolfPounceMarkPlayer"),))
+SETS = {"set_a": {}, "set_b": SET_B}
 
 
 # Why a support the seed uses is not in the support catalog, from the client rows (hit_supports.survey_v3, build 27491293).
@@ -98,6 +133,31 @@ def map_items(client, scorer, texts):
     return items, listing
 
 
+def make_scorer(install, tools, tree="", quality=False):
+    """The v4 reference scorer: support catalog v4, passives v4 (options and tree), round3, charges, Mage's Legacy, marks."""
+    hashes = {**HASHES, **V4_HASHES, "charges": CHARGES_HASH, "mages_legacy": MAGES_LEGACY_HASH}
+    if not quality:
+        del hashes["item_quality"]
+    return cs.from_client(install, tools, hashes, supports="v4", passives="v4", round3=True, tree=tree)
+
+
+def tree_clean(index, nodes, character, ascendancy):
+    """(nodes kept, removed off the tree, removed unconnected, remaining reasons) after dropping every node the 1.0 tree check refuses."""
+    from pob2opt.catalog import passive_tree
+    tree = index.tree
+    off = sorted(g for g in nodes if g not in tree.nodes)
+    kept = [g for g in nodes if g in tree.nodes]
+    unconnected = []
+    for _ in range(50):
+        bad = passive_tree.check(tree, kept, "connected", character, ascendancy)
+        ids = sorted({int(x.split()[2]) for x in bad if x.startswith("passive node ")})
+        if not ids:
+            return kept, off, unconnected, bad
+        unconnected += ids
+        kept = [g for g in kept if g not in ids]
+    raise ValueError("tree cleaning did not converge")
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--out-dir", type=Path, required=True)
@@ -105,9 +165,11 @@ def main(argv=None):
     ap.add_argument("--tools", type=Path, default=Path(os.environ.get("LOCALAPPDATA", "")) / "pob2-chayula-audit" / "client-v1")
     args = ap.parse_args(argv)
     install, tools = args.install, args.tools
-    # Mana is refused with a charge method, so the reference scorer has none; the basic-attack diagnostic keeps it.
-    scorer = cs.from_client(install, tools, {**HASHES, "charges": CHARGES_HASH, "mages_legacy": MAGES_LEGACY_HASH}, supports="v3", passives="v3", round3=True)
-    diag_scorer = cs.from_client(install, tools, HASHES, supports="v3", mana=True, passives="v3", round3=True)
+    out = args.out_dir
+    out.mkdir(parents=True, exist_ok=True)
+    previous = json.loads((out / "reference.json").read_text(encoding="utf-8")) if (out / "reference.json").exists() else {}
+    # Mana is refused with a charge method, so the reference scorers have none.
+    scorer = make_scorer(install, tools)
     client = imp.Client(install, tools)
 
     nodes = imp.seed_nodes()
@@ -121,10 +183,10 @@ def main(argv=None):
             supports.append((eid, level))
         else:
             s_unmapped.append({"gem": name, "effect_id": eid, "level": level, "client_effect": eid in client.effects,
-                               "reason": "not in the support catalog (typed-hit/8): " + SUPPORT_REASONS.get(eid, "its stats are not modeled")})
+                               "reason": "not in the support catalog (typed-hit/8 v4): " + SUPPORT_REASONS.get(eid, "its stats are not modeled")})
     items, item_listing = map_items(client, scorer, imp.seed_item_texts())
-
-    report = {"passives": {"seed": len(nodes), "mapped": len(mapped), "same_id_same_node": len(same_id) - len(drift),
+    all_nodes = tuple(sorted(set(mapped.values())))
+    report = {"status": STATUS, "passives": {"seed": len(nodes), "mapped": len(mapped), "same_id_same_node": len(same_id) - len(drift),
                            "nodes": [dict({"seed_id": k, "client_id": v}, **({"choice": dict(choices)[v]} if v in dict(choices) else {}),
                                    kind=("stand_in" if k != v else "values_differ" if k in {d["seed_id"] for d in drift}
                                          else "same_id")) for k, v in sorted(mapped.items())],
@@ -134,52 +196,84 @@ def main(argv=None):
               "gems": {"main": [SKILL, SKILL_LEVEL], "supports_seed": len(seed_supports(groups)),
                        "supports_mapped": len(supports), "unmapped": s_unmapped},
               "items": item_listing}
-    out = args.out_dir
-    out.mkdir(parents=True, exist_ok=True)
-    jewels_note = [x for x in item_listing if x.get("handled") == "jewel"]
-    for x in jewels_note:
+    for x in [x for x in item_listing if x.get("handled") == "jewel"]:
         x["reason"] = ("not mapped: jewel mods are read from the jewel catalog (a different mod set) and this importer does not "
                        "read them; a unique jewel is out of scope there")
         del x["handled"]
-    attempts = {}
     data = workloads.load_data(*(_pair(MODEL / f) for f in ("monster_stats.json", "monster_varieties.json")))
-    for label, skill, level, sup in (("reference_skill", SKILL, SKILL_LEVEL, tuple(supports)),
-                                     ("diagnostic_basic_attack", DIAG_SKILL, DIAG_LEVEL, ())):
-        ref = label == "reference_skill"
-        scorer_ = scorer if ref else diag_scorer
-        enemy0 = workloads.enemy_profile(workloads.WORKLOADS[0], data, scorer.rules)
-        build, dropped = prune(scorer_, enemy0, dict(class_name=CLASS, level=LEVEL, skill=skill, skill_level=level,
-                               nodes=tuple(sorted(set(mapped.values()))), supports=sup, ascendancy=ASCENDANCY,
-                               choices=tuple(sorted(choices)),
-                               **({"charges": ChargeMethod(CHARGE_METHOD, CHARGE_COUNT)} if ref else {})), items)
-        geom, geom_note = skill_geometry_for(install, tools, skill, level, sup)
-        results = {}
-        for wl in workloads.WORKLOADS:
-            enemy = workloads.enemy_profile(wl, data, scorer.rules)
-            score = scorer_.score(build, enemy)
-            row = {"score": {k: v for k, v in score.as_dict().items() if k not in ("applied", "pins")}}
-            if score.status == "scored":
-                wb = workloads.BuildInputs.from_score(score, geom, "contact", scored_against=wl.hash)
-                row["workload"] = _safe(lambda: workloads.run(wl, wb, data, scorer.rules))
-                row["workload_mana_sustain"] = _safe(lambda: workloads.run(wl, wb, data, scorer.rules, mana_sustain=True))
-            results[wl.id] = row
-        benchmark = None
-        if ref:
-            benchmark = _safe(lambda: bench.run(scorer_, build, workloads.enemy_profile(workloads.WORKLOADS[0], data, scorer.rules)))
-        attempts[label] = {"benchmark_flicker_sustained_v1": benchmark, "charge_method": [CHARGE_METHOD, CHARGE_COUNT] if ref else None, "scope": (
-                               "reference: flicker_sustained_v1 under the accepted method; workload rows are model-tier contact-mode "
-                               "diagnostics, NOT p09-flicker-v2 results" if ref else "diagnostic only, not a reference"), "skill": [skill, level], "mods_dropped_after_scorer_refusal": dropped, "supports": [list(x) for x in sup], "geometry": geom_note,
-                           "pins": [list(x) for x in score.pins], "rule": score.rule, "results": results}
-    report["build"] = {"class": CLASS, "ascendancy": ASCENDANCY, "level": LEVEL, "nodes": len(build.nodes), "items": len(items),
-                       "choices": [list(c) for c in build.choices],
-                       "build_hash": content_hash({"nodes": list(build.nodes), "items": list(items), "choices": [list(c) for c in build.choices]})}
+    enemy0 = workloads.enemy_profile(workloads.WORKLOADS[0], data, scorer.rules)
+    geom, geom_note = skill_geometry_for(install, tools, SKILL, SKILL_LEVEL, tuple(supports))
+    charges = ChargeMethod(CHARGE_METHOD, CHARGE_COUNT)
+    base_kw = dict(class_name=CLASS, level=LEVEL, skill=SKILL, skill_level=SKILL_LEVEL, supports=tuple(supports), ascendancy=ASCENDANCY,
+                   choices=tuple(sorted(choices)), charges=charges)
+
+    # 1. Tree check and item quality, as asked (both opt-in): the seed is run through each and the refusal is recorded.
+    checks = {}
+    scorer_t = make_scorer(install, tools, tree="connected")
+    for mode in ("connected", "on-tree"):
+        try:
+            passives_catalog.check_tree(scorer_t.passives, all_nodes, mode, CLASS, ASCENDANCY)
+            checks["tree_" + mode] = {"status": "passes"}
+        except ValueError as exc:
+            checks["tree_" + mode] = {"status": "refused", "reasons": str(exc).split("; ")}
+    kept, off, unconnected, rest = tree_clean(scorer_t.passives, all_nodes, CLASS, ASCENDANCY)
+    checks["tree_clean"] = {"allocated": len(all_nodes), "off_tree_removed": off, "unconnected_removed": unconnected, "kept": len(kept),
+                            "remaining_reasons": rest}
+    scorer_q = make_scorer(install, tools, quality=True)
+    quality = {it["slot"]: it.get("quality", 0) for it in items}
+    r = scorer_q.score(cs.Build(nodes=all_nodes, items=tuple(items), **base_kw), enemy0)
+    checks["quality"] = {"item_quality": {k: v for k, v in quality.items() if v}, "status": r.status, "reasons": list(r.reasons)}
+    build_q, _ = prune(scorer_q, enemy0, dict(nodes=all_nodes, **base_kw), [dict(i, quality=0) for i in items])
+    r = scorer_q.score(build_q, enemy0)
+    checks["quality_zero_control"] = {"status": r.status, "coverage": str(r.coverage), "reasons": list(r.reasons),
+                                      "note": "same build with every item quality 0 under the quality scorer: scores"}
+    report["checks"] = checks
+
+    items = [dict(i, quality=0) for i in items]  # the quality is refused above (body armour 22 above the client maximum): run without it
+    # 2. Both sets on flicker_sustained_v1 without the item quality (refused above) and with the tree check off (refused above); then
+    #    the same sets with the nodes the 1.0 tree lacks removed, under tree="connected".
+    attempts = {}
+    variants = (("", scorer, all_nodes, "as seeded: no tree check, no item quality"),
+                ("_tree_clean", scorer_t, tuple(kept), "off-tree and unconnected nodes removed, tree=connected, no item quality"))
+    for suffix, sc, nds, note in variants:
+        for label, extra in SETS.items():
+            build, dropped = prune(sc, enemy0, dict(nodes=nds, **base_kw, **extra), items)
+            results = {}
+            for wl in workloads.WORKLOADS:
+                enemy = workloads.enemy_profile(wl, data, scorer.rules)
+                score = sc.score(build, enemy)
+                row = {"score": {k: v for k, v in score.as_dict().items() if k not in ("applied", "pins")}}
+                if score.status == "scored" and not suffix:
+                    wb = workloads.BuildInputs.from_score(score, geom, "contact", scored_against=wl.hash)
+                    row["workload"] = _safe(lambda: workloads.run(wl, wb, data, scorer.rules))
+                    row["workload_mana_sustain"] = _safe(lambda: workloads.run(wl, wb, data, scorer.rules, mana_sustain=True))
+                results[wl.id] = row
+            attempts[label + suffix] = {
+                "status": STATUS, "variant": note, "benchmark_flicker_sustained_v1": _safe(lambda: bench.run(sc, build, enemy0)),
+                "charge_method": [CHARGE_METHOD, CHARGE_COUNT],
+                "declared": {"conditions": sorted(build.conditions), "counts": dict(build.counts), "distance": str(build.distance),
+                             "enemy_states": [list(x) for x in build.enemy_states]},
+                "scope": "reference: flicker_sustained_v1 under the accepted method; workload rows are model-tier contact-mode diagnostics, NOT p09-flicker-v2 results",
+                "skill": [SKILL, SKILL_LEVEL], "mods_dropped_after_scorer_refusal": dropped, "supports": [list(x) for x in supports],
+                "geometry": geom_note, "pins": [list(x) for x in score.pins], "rule": score.rule, "nodes": len(build.nodes),
+                "build_hash": content_hash({"nodes": list(build.nodes), "items": list(build.items), "choices": [list(c) for c in build.choices]}),
+                "results": results}
+    report["set_b_assumptions"] = SET_B_ASSUMPTIONS
+    if "diagnostic_basic_attack" in previous.get("attempts", {}):
+        report["attempts_carried_over"] = {"diagnostic_basic_attack": previous["attempts"]["diagnostic_basic_attack"],
+                                           "note": "from the #301 run (support catalog v3, passives v3), not rerun"}
+    elif "attempts_carried_over" in previous:
+        report["attempts_carried_over"] = previous["attempts_carried_over"]
     report["attempts"] = attempts
+    report["build"] = {"class": CLASS, "ascendancy": ASCENDANCY, "level": LEVEL, "nodes": len(all_nodes), "items": len(items),
+                       "choices": [list(c) for c in choices]}
     (out / "reference.json").write_text(json.dumps(report, indent=1, sort_keys=True, default=str) + "\n", encoding="utf-8", newline="\n")
+    print(json.dumps(checks, default=str)[:1800])
     for label, att in attempts.items():
-        print(label, json.dumps({wid: {"status": r["score"]["status"], "coverage": r["score"].get("coverage"), "dps": r["score"].get("dps"),
-                                       "pass": (r.get("workload") or {}).get("pass"),
-                                       "reasons": (r.get("workload") or {}).get("reasons") or r["score"].get("reasons")}
-                                 for wid, r in att["results"].items()}, default=str)[:2500])
+        b = att["benchmark_flicker_sustained_v1"]
+        print(label, {k: b.get(k) for k in ("status", "coverage", "ranked", "sustained_dps", "burst_dps", "use_period_us", "reasons")} if b else b)
+        for wid, r in att["results"].items():
+            print("  ", wid, r["score"]["status"], (r.get("workload") or {}).get("pass"), (r.get("workload") or {}).get("reasons"))
 
 
 def prune(scorer, enemy, kw, items):
