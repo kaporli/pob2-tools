@@ -15,6 +15,7 @@ from dataclasses import dataclass, field, replace
 from fractions import Fraction
 
 from ..catalog import armour_bases, class_base, client_constants, gear, monster_stats
+from ..catalog import passives as passives_catalog
 from ..catalog.passives import DEFENCE_NAMES
 from ..combat import charges as charges_module, incoming, mana_model, modifiers
 from ..combat.damage_replay import DamageReplay, HitRequest
@@ -173,7 +174,7 @@ class ClientScorer:
     refused). pins: {name: snapshot hash}, recorded in every score. threshold: the coverage a build needs to be ranked."""
 
     def __init__(self, replay: DamageReplay, costs: dict, armour=None, pins=None, threshold=THRESHOLD, monsters=None,
-                 snapshots=None, coverage="rows", mana=False, charges=None):
+                 snapshots=None, coverage="rows", mana=False, charges=None, tree=""):
         index, passives, gear, rules, weapon_rows = replay.inputs
         if index is None or passives is None or gear is None or replay.rule not in ("typed-hit/5", "typed-hit/6", "typed-hit/8"):
             raise ValueError("a whole-build score needs an engine with class base, passives and gear (typed-hit/5 or later)")
@@ -185,11 +186,19 @@ class ClientScorer:
         self.monsters, self.snapshots = monsters, snapshots
         if coverage not in COVERAGES:
             raise ValueError(f"unknown coverage {coverage!r}")
+        if tree not in ("", "on-tree", "connected"):
+            raise ValueError(f"unknown tree check {tree!r}")
         self.coverage_rule = coverage
         # The rule id names every opt-in that changes what a score means: the coverage rule and the v3 support wording.
         self.rule = (COVERAGES[coverage] + ("+support-wording" if getattr(replay, "support_wording", None) else "")
                      + ("+round3" if getattr(replay, "round3", False) else "") + ("+mana" if mana else "")
-                     + ("+options" if getattr(passives, "overrides", None) is not None else ""))
+                     + ("+options" if getattr(passives, "overrides", None) is not None else "")
+                     + {"": "", "on-tree": "+tree", "connected": "+tree-connected"}[tree])
+        # #303 (opt-in): "on-tree" refuses a build that allocates a node off the passive tree; "connected" also one not joined
+        # to the class start. Needs the passives snapshot with the tree (catalog.passives/4).
+        if tree and getattr(passives, "tree", None) is None:
+            raise ValueError("a tree check needs the passives snapshot with the tree (catalog.passives/4)")
+        self.tree = tree
         self.mana = bool(mana)
         # #298 (opt-in): the skill charges snapshot lets a build carry a charge method (`Build.charges`).
         self.charges = charges
@@ -238,6 +247,11 @@ class ClientScorer:
             counts[charges_module.COUNT] = build.charges.charges
             if self.mana:
                 return self._finish(self._refused(["mana: the mana report is not modelled with a charge method"]))
+        if self.tree:
+            try:
+                passives_catalog.check_tree(self.passives, tuple(build.nodes), self.tree, build.class_name, build.ascendancy)
+            except ValueError as exc:
+                return self._finish(self._refused(["passives: " + str(exc)]))
         key = (build.skill, build.skill_level)
         request = HitRequest(0, build.skill, build.skill_level, "target", drain_during_action=self._drain.get(key, False),
                              supports=tuple(build.supports), enemy=enemy.enemy, part=build.part,
@@ -345,7 +359,7 @@ def support_wording_hash(wording):
 
 
 def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", coverage="rows", support_wording=None, round3=False,
-                mana=False, passives="v2"):
+                mana=False, passives="v2", tree=""):
     """A ClientScorer from a Steam install and the reader tools, every snapshot pinned to a given SHA-256.
 
     hashes: {name: hash} for PIN_KEYS, and optionally "jewels" (catalog.jewels/1, #247), "keystones" (catalog.keystones/1,
@@ -361,7 +375,9 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", cove
     mana (#280): the mana pool, regeneration and sustain are reported in `survival["mana"]` and the rule id gains `+mana`.
     passives (#289): "v2" (the pinned snapshot) or "v3" (catalog.passives/3, with the switchable node options; the passives hash is that of
     the /3 snapshot). With "v3" the build's class and ascendancy select the option of a switchable node everywhere the passives are read
-    (hit, defences, mana), and the rule id gains `+options`."""
+    (hit, defences, mana), and the rule id gains `+options`. "v4" is /3 plus the passive tree (catalog.passives/4). tree (#303, needs
+    "v4"): "on-tree" or "connected" refuses a build with nodes off the tree (or not joined to the class start); the rule id gains
+    `+tree` or `+tree-connected`."""
     from ..catalog import (action_profiles, enemy_states, gear, jewels, keystones, passives as passives_catalog, skill_conversions, skill_costs, skill_timing, typed_v3)
     if "enemy_states" in hashes and not round3:
         raise ValueError("an enemy states hash needs round3")
@@ -374,9 +390,9 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", cove
         inputs.extend((module.capture(install, tools, supports) if module is typed_v3 else module.capture(install, tools),
                        hashes[key]))
     costs = inputs[0]
-    if passives not in ("v2", "v3"):
+    if passives not in ("v2", "v3", "v4"):
         raise ValueError(f"unknown passives snapshot {passives!r}")
-    pas, gears = passives_catalog.capture(install, tools, overrides=passives == "v3"), gear.capture(install, tools)
+    pas, gears = passives_catalog.capture(install, tools, overrides=passives == "v3", tree=passives == "v4"), gear.capture(install, tools)
     conv = skill_conversions.capture(install, tools)
     classes = class_base.capture(install, tools)
     jewel_snap = jewels.capture(install, tools) if "jewels" in hashes else None
@@ -417,4 +433,4 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", cove
                          **({"jewels": jewel_snap} if jewel_snap else {}),
                          **({"keystones": keystone_snap} if keystone_snap else {}),
                          **({"enemy_states": states_snap} if states_snap else {})},
-                        coverage, mana, charge_snap)
+                        coverage, mana, charge_snap, tree)
