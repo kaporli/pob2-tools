@@ -114,6 +114,29 @@ class Score:
         return {k: plain(getattr(self, k)) for k in self.__dataclass_fields__ if k != "charges" or self.charges is not None}
 
 
+@dataclass(frozen=True)
+class UptimeScore:
+    """`ClientScorer.score_uptime`: the community score, the uptime-weighted dps, and each condition with its uptime and sources.
+
+    community: the `Score` of the build as declared (charges assumed, conditions declared). weighted_dps: the time average over
+    the condition states, or None with `reasons`. conditions: one entry per modelled condition (uptime, basis "sources",
+    "declared" or "no source", and what it came from). charges: the charge state of every type a condition reads (maximum,
+    duration, generators, distribution). not_modelled: conditions the model does not read; they keep the build's declared value."""
+
+    community: Score
+    weighted_dps: float | None
+    conditions: tuple
+    charges: dict
+    not_modelled: tuple
+    reasons: tuple
+    states: int
+
+    def as_dict(self):
+        return {"schema": "evaluation.uptime_score/1", "community_dps": str(self.community.dps), "weighted_dps": self.weighted_dps,
+                "conditions": list(self.conditions), "charges": self.charges, "not_modelled": list(self.not_modelled),
+                "reasons": list(self.reasons), "states": self.states, "community_digest": self.community.digest}
+
+
 def _sig(x, digits=12):
     """A float to `digits` significant digits. Python 3.12 sums floats with compensation and 3.10 does not, so the survival
     numbers of `incoming` differ in the last bit between interpreters; rounding keeps the digest and the ranking the same."""
@@ -175,7 +198,7 @@ class ClientScorer:
     refused). pins: {name: snapshot hash}, recorded in every score. threshold: the coverage a build needs to be ranked."""
 
     def __init__(self, replay: DamageReplay, costs: dict, armour=None, pins=None, threshold=THRESHOLD, monsters=None,
-                 snapshots=None, coverage="rows", mana=False, charges=None, tree="", mages_legacy=None):
+                 snapshots=None, coverage="rows", mana=False, charges=None, tree="", mages_legacy=None, uptime=None):
         index, passives, gear, rules, weapon_rows = replay.inputs
         if index is None or passives is None or gear is None or replay.rule not in ("typed-hit/5", "typed-hit/6", "typed-hit/8"):
             raise ValueError("a whole-build score needs an engine with class base, passives and gear (typed-hit/5 or later)")
@@ -207,6 +230,8 @@ class ClientScorer:
         self.charges = charges
         # (opt-in): the Mage's Legacy snapshot; `from_client` attaches it to the gear index of the replay it builds.
         self.mages_legacy = mages_legacy
+        # #309 (opt-in): the charge sources snapshot (catalog.charge_sources/1) lets `score_uptime` read generators and the window.
+        self.uptime = uptime
         if charges is not None:
             replay.enable_charges(charges)
         if self.mana:
@@ -234,6 +259,73 @@ class ClientScorer:
                                 conditions=build.conditions, counts=dict(build.counts))
         return {**{k: _sig(v) if isinstance(v, float) else v for k, v in out.items()}, "mind_over_matter": mom}
 
+    def score_uptime(self, build: Build, enemy: EnemyProfile, scenario) -> "UptimeScore":
+        """The community score of `build` and its uptime-weighted score (#309, opt-in; needs the charge sources snapshot).
+
+        community: `score(build)` as given (its conditions and counts are the declared, charges-assumed method). weighted: the
+        time average of the score over the states of the build's conditions, each with an uptime from the build's own
+        sources and the scenario (`combat.uptime`). A build with a charge method is refused (consumption is not modelled)."""
+        from ..combat import uptime as up
+        snap = self.uptime
+        if snap is None:
+            raise ValueError("score_uptime needs the charge sources snapshot (uptime=, catalog.charge_sources)")
+        community = self.score(build, enemy)
+        if community.status != "scored":
+            return UptimeScore(community, None, (), {}, (), ("community score refused",), 0)
+        if build.charges is not None:
+            return UptimeScore(community, None, (), {}, (), ("a charge method consumes charges: not modelled with uptime",), 0)
+        probe = {}
+        base = self._score(replace(build, conditions=frozenset(), counts={}), enemy, probe)
+        if base.status != "scored":
+            return UptimeScore(community, None, (), {}, (), ("uptime base score refused: " + "; ".join(base.reasons),), 0)
+        recently = snap["recently_seconds"]
+        for w in scenario.declared:
+            info = up.classify(w, recently)
+            if info is not None and info[0] == "count":
+                return UptimeScore(community, None, (), {}, (), (
+                    f"{w!r}: a counted wording has no uptime; declare the charge count (Scenario.charges)",), 0)
+        row_words = set()  # conditions some row of the build asks for, as the unconditioned score lists them
+        for entry in base.unapplied:
+            if entry[4].startswith("requires "):
+                row_words.update(entry[4][len("requires "):].split(", "))
+        opts = modifiers.options_of(self.passives, build.class_name, build.ascendancy)
+        stats = mana_model.raw_stats(self.passives, self.gear, tuple(build.nodes), tuple(build.items), **opts)
+        hit_rate = enemy.hit.hit_rate
+        rates = up.trigger_rates(float(base.rate), base.hit_pct, probe["crit_pct"], probe["melee"], scenario, hit_rate)
+        states = {t: up.charge_state(t, stats, snap, rates, scenario) for t in up.TYPES}
+        known = {}
+        # Matching is verbatim: a counted row asks for the game's wording ("per Frenzy Charge") or, from a v3 support, its stat id words.
+        counted = {f"per {t.capitalize()} Charge" for t in up.TYPES} | {f"per {t} charge" for t in up.TYPES}
+        for w in sorted(row_words | counted):
+            info = up.classify(w, recently)
+            if info is not None:
+                known[w] = (info, up.evaluate_condition(w, info, states, rates, scenario, hit_rate, enemy.window_s, recently))
+        held = frozenset(w for w in build.conditions if w not in known)  # conditions the model does not read keep the declared value
+
+        unscored = []
+
+        def evaluate(conditions, counts):
+            out = self._score(replace(build, conditions=conditions, counts=counts), enemy)
+            if out.status != "scored":
+                unscored.append((tuple(sorted(conditions)), tuple(sorted(counts.items())), "; ".join(out.reasons)))
+                return Fraction(0)
+            return out.dps
+
+        # A counted wording no row asks for changes nothing: drop it so it adds no states.
+        relevant = {w: v for w, v in known.items()
+                    if w in row_words or (v[0][0] == "count" and evaluate(held, {w: 1}) != evaluate(held, {w: 0}))}
+        try:
+            value, n = up.weighted(evaluate, relevant, states, held)
+        except ValueError as exc:
+            return UptimeScore(community, None, (), {}, (), (str(exc),), 0)
+        if unscored:
+            reasons = tuple(f"a condition state was not scored ({len(unscored)}): {unscored[0][2]}" for _ in (0,))
+            return UptimeScore(community, None, (), {}, (), reasons, n)
+        used = {v[0][1] for v in relevant.values() if v[0][0] in ("count", "max", "have")}
+        used |= {v[0][2] for v in relevant.values() if v[0][0] == "recent" and v[0][1] in ("gain", "consume")}
+        return UptimeScore(community, _sig(value), tuple(c.as_dict() for _, c in relevant.values()),
+                           {t: states[t].as_dict() for t in sorted(used)}, tuple(sorted(row_words - set(known))), (), n)
+
     def score(self, build: Build, enemy: EnemyProfile) -> Score:
         out = self._score(build, enemy)
         if build.charges is None:
@@ -241,7 +333,7 @@ class ClientScorer:
         # The rule id names the opt-in, also on a refusal.
         return self._finish(replace(out, rule=out.rule + "+charges", digest=""))
 
-    def _score(self, build: Build, enemy: EnemyProfile) -> Score:
+    def _score(self, build: Build, enemy: EnemyProfile, probe=None) -> Score:
         if not isinstance(build, Build) or not isinstance(enemy, EnemyProfile):
             raise TypeError("expected a Build and an EnemyProfile")
         counts = dict(build.counts)
@@ -325,6 +417,8 @@ class ClientScorer:
                 survival["mana"] = self._mana(build, d, b, bound, rate, mom, flags)
             except ValueError as exc:
                 return self._finish(self._refused(["mana: " + str(exc)]))
+        if probe is not None:
+            probe.update(crit_pct=float(b.crit_pct), melee="Melee" in self.replay.skill_tags(build.skill))
         ranked = cov >= self.threshold
         reasons = () if ranked else (f"coverage {float(cov):.4f} below threshold {float(self.threshold):.4f}",)
         return self._finish(Score(
@@ -370,7 +464,7 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", cove
     """A ClientScorer from a Steam install and the reader tools, every snapshot pinned to a given SHA-256.
 
     hashes: {name: hash} for PIN_KEYS, and optionally "jewels" (catalog.jewels/1, #247), "keystones" (catalog.keystones/1,
-    #258) and "charges" (catalog.skill_charges/1, #298: lets a build carry a `combat.charges.ChargeMethod`) and "mages_legacy" (catalog.mages_legacy/1, #301: the unique belt's
+    #258) and "charges" (catalog.skill_charges/1, #298: lets a build carry a `combat.charges.ChargeMethod`), "uptime" (catalog.charge_sources/1, #309: enables `score_uptime`) and "mages_legacy" (catalog.mages_legacy/1, #301: the unique belt's
     legacy lines give their stats; the rule id gains `+mages-legacy`): without "jewels"
     a build with jewels is refused, without "keystones" a keystone flag stays unapplied, and every pin
     and digest is the same as before. Raises when a capture differs from its hash. supports: the support catalog of the
@@ -439,6 +533,10 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", cove
     if "charges" in hashes:
         from ..catalog import skill_charges
         charge_snap = skill_charges.load(skill_charges.capture(install, tools), hashes["charges"])
+    uptime_snap = None
+    if "uptime" in hashes:
+        from ..catalog import charge_sources
+        uptime_snap = charge_sources.load(charge_sources.capture(install, tools), hashes["uptime"])
     legacy_snap = None
     if "mages_legacy" in hashes:
         from ..catalog import mages_legacy
@@ -447,7 +545,7 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", cove
         replay.inputs[2].legacy = legacy_snap  # the index this call created, not a caller's
     extra = ((("jewels",) if jewel_snap else ()) + (("keystones",) if keystone_snap else ())
              + (("enemy_states",) if states_snap else ()) + (("charges",) if charge_snap else ())
-             + (("mages_legacy",) if legacy_snap else ())
+             + (("mages_legacy",) if legacy_snap else ()) + (("uptime",) if uptime_snap else ())
              + (("item_quality",) if "item_quality" in hashes else ()) + (("marks",) if "marks" in hashes else ()))
     pins = {k: hashes[k] for k in PIN_KEYS + extra}
     if support_wording:
@@ -458,4 +556,4 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", cove
                          **({"jewels": jewel_snap} if jewel_snap else {}),
                          **({"keystones": keystone_snap} if keystone_snap else {}),
                          **({"enemy_states": states_snap} if states_snap else {})},
-                        coverage, mana, charge_snap, tree, legacy_snap)
+                        coverage, mana, charge_snap, tree, legacy_snap, uptime_snap)

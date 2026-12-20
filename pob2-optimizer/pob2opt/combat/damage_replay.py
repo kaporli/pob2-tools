@@ -777,6 +777,10 @@ class DamageReplay:
             return req
         return replace(req, level=req.level + bonus) if bonus else req
 
+    def skill_tags(self, skill):
+        """The client skill types of an effect id (empty when unknown)."""
+        return self._tags.get(skill, frozenset())
+
     def run(self, actor, targets, requests, limit_us, *, weapon_id=None, max_events=DEFAULT_MAX_EVENTS):
         if not _number(max_events):
             raise ValueError("event budget must be positive")

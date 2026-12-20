@@ -1,0 +1,82 @@
+{
+ "all_charge_duration": {
+  "EnduranceChargesDuration": 23,
+  "EnduranceChargesMax": 3,
+  "FrenzyChargesDuration": 23,
+  "FrenzyChargesMax": 3,
+  "PowerChargesDuration": 23,
+  "PowerChargesMax": 3
+ },
+ "endurance_duration": {
+  "EnduranceChargesDuration": 22,
+  "EnduranceChargesMax": 3,
+  "FrenzyChargesDuration": 15,
+  "FrenzyChargesMax": 3,
+  "PowerChargesDuration": 15,
+  "PowerChargesMax": 3
+ },
+ "endurance_max": {
+  "EnduranceChargesDuration": 15,
+  "EnduranceChargesMax": 5,
+  "FrenzyChargesDuration": 15,
+  "FrenzyChargesMax": 3,
+  "PowerChargesDuration": 15,
+  "PowerChargesMax": 3
+ },
+ "frenzy_duration": {
+  "EnduranceChargesDuration": 15,
+  "EnduranceChargesMax": 3,
+  "FrenzyChargesDuration": 21,
+  "FrenzyChargesMax": 3,
+  "PowerChargesDuration": 15,
+  "PowerChargesMax": 3
+ },
+ "frenzy_max": {
+  "EnduranceChargesDuration": 15,
+  "EnduranceChargesMax": 3,
+  "FrenzyChargesDuration": 15,
+  "FrenzyChargesMax": 4,
+  "PowerChargesDuration": 15,
+  "PowerChargesMax": 3
+ },
+ "mixed": {
+  "EnduranceChargesDuration": 21,
+  "EnduranceChargesMax": 4,
+  "FrenzyChargesDuration": 21,
+  "FrenzyChargesMax": 4,
+  "PowerChargesDuration": 20,
+  "PowerChargesMax": 4
+ },
+ "none": {
+  "EnduranceChargesDuration": 15,
+  "EnduranceChargesMax": 3,
+  "FrenzyChargesDuration": 15,
+  "FrenzyChargesMax": 3,
+  "PowerChargesDuration": 15,
+  "PowerChargesMax": 3
+ },
+ "power_duration": {
+  "EnduranceChargesDuration": 15,
+  "EnduranceChargesMax": 3,
+  "FrenzyChargesDuration": 15,
+  "FrenzyChargesMax": 3,
+  "PowerChargesDuration": 24,
+  "PowerChargesMax": 3
+ },
+ "power_max": {
+  "EnduranceChargesDuration": 15,
+  "EnduranceChargesMax": 3,
+  "FrenzyChargesDuration": 15,
+  "FrenzyChargesMax": 3,
+  "PowerChargesDuration": 15,
+  "PowerChargesMax": 4
+ },
+ "power_max_duration_and_all": {
+  "EnduranceChargesDuration": 17,
+  "EnduranceChargesMax": 3,
+  "FrenzyChargesDuration": 17,
+  "FrenzyChargesMax": 3,
+  "PowerChargesDuration": 20,
+  "PowerChargesMax": 5
+ }
+}
