@@ -17,7 +17,7 @@ from fractions import Fraction
 from ..catalog import armour_bases, class_base, client_constants, gear, implicits, monster_stats
 from ..catalog import passives as passives_catalog
 from ..catalog.passives import DEFENCE_NAMES
-from ..combat import charges as charges_module, defence_taken, incoming, mana_model, modifiers
+from ..combat import ailments as ailments_module, charges as charges_module, defence_taken, incoming, mana_model, modifiers
 from ..combat.damage_replay import DamageReplay, HitRequest
 from ..combat.defences import defences
 from ..combat.encounter import Actor, Target
@@ -128,6 +128,49 @@ class Score:
 
 
 @dataclass(frozen=True)
+class AilmentScore:
+    """`ClientScorer.score_ailments` (#315, opt-in): the community score of the build, the damage per second of its ailments and
+    of the damage over time skills the scenario names, their sum, and the coverage with the ailment stats counted as read.
+
+    community: the `Score` as before (its dps is the hit). ailments: one entry per damaging ailment with a source and a chance
+    (chance, duration, instances held, magnitude, damage per second; see `combat.ailments.ailment`). dots: one entry per skill
+    damage over time. consumed: (source, stat, value) the ailment model read from the build. moved: the units that the
+    ailment model turned from unapplied or unread into applied. not_modelled: what the client states and the model leaves out."""
+
+    community: Score
+    status: str = "scored"
+    dps: Fraction | None = None
+    hit_dps: Fraction | None = None
+    ailment_dps: Fraction | None = None
+    dot_dps: Fraction | None = None
+    ailments: dict = field(default_factory=dict)
+    dots: tuple = ()
+    consumed: tuple = ()
+    skipped: tuple = ()
+    moved: tuple = ()
+    coverage: Fraction = Fraction(0)
+    ranked: bool = False
+    not_modelled: tuple = ()
+    reasons: tuple = ()
+    rule: str = ""
+    digest: str = ""
+    decay: dict | None = None
+    decay_dps: Fraction | None = None
+
+    def as_dict(self):
+        def plain(x):
+            if isinstance(x, Fraction) or (isinstance(x, float) and x != x or x in (float("inf"), float("-inf"))):
+                return str(x)
+            if isinstance(x, dict):
+                return {k: plain(v) for k, v in x.items()}
+            if isinstance(x, (tuple, list, set)):
+                return [plain(i) for i in x]
+            return x
+        out = {k: plain(getattr(self, k)) for k in self.__dataclass_fields__ if k != "community"}
+        return {"schema": "evaluation.ailment_score/1", **out, "community_digest": self.community.digest}
+
+
+@dataclass(frozen=True)
 class UptimeScore:
     """`ClientScorer.score_uptime`: the community score, the uptime-weighted dps, and each condition with its uptime and sources.
 
@@ -217,7 +260,8 @@ class ClientScorer:
     refused). pins: {name: snapshot hash}, recorded in every score. threshold: the coverage a build needs to be ranked."""
 
     def __init__(self, replay: DamageReplay, costs: dict, armour=None, pins=None, threshold=THRESHOLD, monsters=None,
-                 snapshots=None, coverage="rows", mana=False, charges=None, tree="", mages_legacy=None, uptime=None, buffs=None):
+                 snapshots=None, coverage="rows", mana=False, charges=None, tree="", mages_legacy=None, uptime=None, buffs=None,
+                 ailments=None, skill_dot=None):
         index, passives, gear, rules, weapon_rows = replay.inputs
         if index is None or passives is None or gear is None or replay.rule not in ("typed-hit/5", "typed-hit/6", "typed-hit/8"):
             raise ValueError("a whole-build score needs an engine with class base, passives and gear (typed-hit/5 or later)")
@@ -261,6 +305,12 @@ class ClientScorer:
                     or any(k not in uptime for k in need)):
                 raise ValueError(f"uptime must be a {charge_sources.SCHEMA} or {charge_sources.SCHEMA_DURATION} snapshot")
         self.uptime = uptime
+        # #315 (opt-in): the ailments snapshot (catalog.ailments/1) and the skill damage over time rows (catalog.skill_dot/1).
+        self.ailments, self.skill_dot = ailments, skill_dot
+        if ailments is not None and (not isinstance(ailments, dict) or ailments.get("schema") != "catalog.ailments/1"):
+            raise ValueError("ailments must be a catalog.ailments/1 snapshot")
+        if skill_dot is not None and not isinstance(skill_dot, dict):
+            raise ValueError("skill_dot must be the rows of load() of a catalog.skill_dot/1 snapshot")
         # #320 (opt-in): the skill buffs snapshot (catalog.skill_buffs/1) lets a build carry `Build.buffs`.
         self.buffs = buffs
         if charges is not None:
@@ -524,6 +574,89 @@ class ClientScorer:
                            {t: states[t].as_dict() for t in sorted(used)}, tuple(sorted(row_words - set(known))), (), n,
                            declared_supports=tuple(declared_supports))
 
+    def score_ailments(self, build: Build, enemy: EnemyProfile, scenario) -> "AilmentScore":
+        """The community score of `build` with its ailments and damage over time added (#315, opt-in; needs the ailments snapshot).
+
+        Ignite, bleed and poison come from the hit of the skill and the ailment stats of the build's nodes and items
+        (`combat.ailments`); `scenario.dot_skills` adds the own damage over time of skills (needs the skill_dot snapshot). The sum is
+        reported as `dps`; `community.dps` stays the hit alone, and `score()` and every digest are unchanged. A refused community score
+        refuses this one."""
+        snap = self.ailments
+        if snap is None:
+            raise ValueError("score_ailments needs the ailments snapshot (ailments=, catalog.ailments)")
+        if scenario.dot_skills and self.skill_dot is None:
+            raise ValueError("scenario.dot_skills needs the skill damage over time snapshot (skill_dot=, catalog.skill_dot)")
+        rule = self.rule + "+ailments"
+        probe = {}
+        community = self._score(build, enemy, probe)
+        if community.status != "scored":
+            return AilmentScore(community, "refused", reasons=("community score refused",) + tuple(community.reasons), rule=rule)
+        ranges, crit_mult, crit_pct, hit_pct, rate = probe["ailment_hit"]
+        hit = ailments_module.HitInput(tuple(ranges), Fraction(crit_mult), Fraction(crit_pct) / 100, Fraction(hit_pct, 100), Fraction(rate))
+        tags = self.replay.skill_tags(build.skill)
+        opts = modifiers.options_of(self.passives, build.class_name, build.ascendancy)
+        raw = mana_model.raw_stats(self.passives, self.gear, tuple(build.nodes), tuple(build.items), **opts)
+        own = self.skill_dot.get((build.skill, build.skill_level, build.part)) if self.skill_dot else None
+        rows = list(raw) + [tuple(r) for r in scenario.stats]
+        if own:  # the ailment stats of the skill's own stat set
+            rows += [(f"skill:{build.skill}", stat, value) for stat, value in sorted(own["stats"].items())]
+        attack, spell = "Attack" in tags, "Spell" in tags
+        inp = ailments_module.read_stats(snap, rows, attack, spell, frozenset(scenario.conditions), "Melee" in tags)
+        res = {}
+        try:
+            for name in ailments_module.AILMENTS:
+                out = ailments_module.ailment(name, snap, inp, hit, scenario, enemy.enemy, self.rules)
+                if out["applies"]:
+                    res[name] = out
+            dots, skill_rows = [], []
+            for key in scenario.dot_skills:
+                eid, level, part = (tuple(key) + (1,))[:3]
+                row = self.skill_dot.get((eid, level, part))
+                if row is None:
+                    raise ValueError(f"no skill damage over time row for {eid} level {level} part {part}")
+                skill_rows.append(row)
+                dots += ailments_module.skill_dot(row, inp, scenario, enemy.enemy, self.rules, spell, snap)
+            dec = None
+            if skill_rows or inp.decay_on_hit:
+                dec = ailments_module.decay(skill_rows, inp, scenario, hit, enemy.enemy, self.rules, snap, attack, spell)
+                if not (dec["gains"] or dec["consumers"] or len(dec["notes"]) > 1):
+                    dec = None
+        except ValueError as exc:
+            return AilmentScore(community, "refused", reasons=(str(exc),), rule=rule)
+        ailment_dps = sum((o["dps"] for o in res.values()), Fraction(0))
+        dot_dps = sum((d["dps"] for d in dots), Fraction(0))
+        decay_dps = dec["dps"] if dec else Fraction(0)
+        applied = set(res) | ({"decay"} if dec else set())
+        consumed, skipped = ailments_module.used(inp, applied, bool(dots))
+        cov, moved = self._coverage_with_ailments(community, consumed)
+        not_modelled = tuple(dec["notes"]) if dec else ()
+        out = AilmentScore(community, "scored", community.dps + ailment_dps + dot_dps + decay_dps, community.dps, ailment_dps, dot_dps,
+                           res, tuple(dots), tuple(consumed), tuple(skipped), moved, cov, cov >= self.threshold, not_modelled, (), rule,
+                           decay=dec, decay_dps=decay_dps)
+        return replace(out, digest=content_hash(out.as_dict()))
+
+    def _coverage_with_ailments(self, score: Score, consumed):
+        """(coverage, moved): the score's coverage with each stat the ailment model read counted as applied. A stat is either an
+        unread unit (source, stat) or an unapplied row of the same source and value with one of the names the stat gives."""
+        unread = _unread(score.refused, score.partial)
+        applied = {tuple(a[:4]) for a in score.applied}
+        unapplied = {tuple(u[:4]) for u in score.unapplied}
+        moved = []
+        for source, stat, value in consumed:
+            if (source, stat) in unread:
+                unread.discard((source, stat))
+                applied.add((source, stat, "", value))
+                moved.append((source, stat, value, "unread stat"))
+                continue
+            names = ailments_module.ROW_NAMES.get(stat, ())
+            found = sorted(u for u in unapplied if u[0] == source and u[1] in names and u[3] == value)
+            if found:
+                unapplied.discard(found[0])
+                applied.add(found[0])
+                moved.append((source, stat, value, "unapplied row " + found[0][1]))
+        units = len(applied) + len(unapplied) + len(unread)
+        return (Fraction(len(applied), units) if units else Fraction(1)), tuple(moved)
+
     def score(self, build: Build, enemy: EnemyProfile) -> Score:
         out = self._score(build, enemy)
         if build.charges is None:
@@ -695,7 +828,8 @@ class ClientScorer:
             except ValueError as exc:
                 return self._finish(self._refused(["mana: " + str(exc)]))
         if probe is not None:
-            probe.update(crit_pct=float(b.crit_pct), melee="Melee" in self.replay.skill_tags(build.skill), breakdown=b, strikes=bound.strikes)
+            probe.update(crit_pct=float(b.crit_pct), melee="Melee" in self.replay.skill_tags(build.skill), breakdown=b, strikes=bound.strikes,
+                         ailment_hit=(b.ranges, b.crit_multiplier, b.crit_pct, b.hit_pct, rate * bound.strikes))
         ranked = cov >= self.threshold
         reasons = () if ranked else (f"coverage {float(cov):.4f} below threshold {float(self.threshold):.4f}",)
         return self._finish(Score(
@@ -821,6 +955,13 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", cove
     if "charges" in hashes:
         from ..catalog import skill_charges
         charge_snap = skill_charges.load(skill_charges.capture(install, tools), hashes["charges"])
+    ailments_snap = skill_dot_rows = None
+    if "ailments" in hashes:
+        from ..catalog import ailments as ailments_catalog
+        ailments_snap = ailments_catalog.load(ailments_catalog.capture(install, tools), hashes["ailments"])
+    if "skill_dot" in hashes:
+        from ..catalog import skill_dot
+        skill_dot_rows = skill_dot.load(skill_dot.capture(install, tools), hashes["skill_dot"])
     uptime_snap = None
     if "uptime" in hashes:
         from ..catalog import charge_sources
@@ -845,6 +986,7 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", cove
     extra = ((("jewels",) if jewel_snap else ()) + (("darkness",) if darkness_snap else ()) + (("keystones",) if keystone_snap else ())
              + (("enemy_states",) if states_snap else ()) + (("charges",) if charge_snap else ())
              + (("mages_legacy",) if legacy_snap else ()) + (("uptime",) if uptime_snap else ())
+             + (("ailments",) if ailments_snap else ()) + (("skill_dot",) if skill_dot_rows else ())
              + (("item_quality",) if "item_quality" in hashes else ()) + (("marks",) if "marks" in hashes else ()) + (("buffs",) if buffs_snap else ())
              + (("socketables",) if "socketables" in hashes else ()))
     pins = {k: hashes[k] for k in PIN_KEYS + extra}
@@ -856,6 +998,6 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", cove
                          **({"jewels": jewel_snap} if jewel_snap else {}),
                          **({"keystones": keystone_snap} if keystone_snap else {}),
                          **({"enemy_states": states_snap} if states_snap else {})},
-                        coverage, mana, charge_snap, tree, legacy_snap, uptime_snap, buffs_snap)
+                        coverage, mana, charge_snap, tree, legacy_snap, uptime_snap, buffs_snap, ailments_snap, skill_dot_rows)
     scorer.darkness = darkness_snap
     return scorer
