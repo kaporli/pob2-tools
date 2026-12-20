@@ -119,7 +119,7 @@ def project_implicits(tables: dict, weapons: list) -> list:
 
 
 
-def _resolve(weapon: dict, mods: dict) -> tuple:
+def _resolve(weapon: dict, mods: dict, neutral=frozenset()) -> tuple:
     ctx = "weapon"
     dmin = _int(_field(weapon, "damage_min", ctx), ctx + ".damage_min")
     dmax = _int(_field(weapon, "damage_max", ctx), ctx + ".damage_max")
@@ -170,7 +170,7 @@ def _resolve(weapon: dict, mods: dict) -> tuple:
                 added[(kind, end)] = lo
             elif stat_id in _PLAIN_ADDED:
                 raise ValueError(f"{mctx}: plain added damage is not read")
-            elif stat_id in _NEUTRAL:
+            elif stat_id in _NEUTRAL or stat_id in neutral:
                 ignored.append(stat_id)
             elif stat_id in _CRIT:
                 raise ValueError(f"{mctx}: crit modifier deferred to #232")
@@ -195,8 +195,9 @@ def _resolve(weapon: dict, mods: dict) -> tuple:
     return out, tuple(ignored)
 
 
-def weapon_ranges(weapon: dict, mods: dict) -> dict:
-    return _resolve(weapon, mods)[0]
+def weapon_ranges(weapon: dict, mods: dict, neutral=frozenset()) -> dict:
+    """The base hit ranges. neutral (opt-in): stat ids the caller declares cannot change this hit, skipped like `_NEUTRAL` ones."""
+    return _resolve(weapon, mods, neutral)[0]
 
 
 def weapon_ignored_stats(weapon: dict, mods: dict) -> tuple:
