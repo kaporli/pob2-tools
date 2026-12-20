@@ -315,14 +315,14 @@ def support_wording_hash(wording):
     return content_hash({k: list(v) for k, v in sorted(wording.items())})
 
 
-def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v2", coverage="rows", support_wording=None, round3=False,
+def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", coverage="rows", support_wording=None, round3=False,
                 mana=False, passives="v2"):
     """A ClientScorer from a Steam install and the reader tools, every snapshot pinned to a given SHA-256.
 
     hashes: {name: hash} for PIN_KEYS, and optionally "jewels" (catalog.jewels/1, #247) and "keystones" (catalog.keystones/1,
     #258): without "jewels" a build with jewels is refused, without "keystones" a keystone flag stays unapplied, and every pin
     and digest is the same as before. Raises when a capture differs from its hash. supports: the support catalog of the
-    damage snapshot ("v2" is typed-hit/6, "v3" typed-hit/8; the damage hash is that of the chosen snapshot). coverage: "rows" (the pinned rule) or "defence-read".
+    damage snapshot ("v3", typed-hit/8: supports read from the client stat text; "v2" and "v1", a hand table, are retired). coverage: "rows" (the pinned rule) or "defence-read".
     support_wording (supports "v3" only): the SHA-256 of the wording map (`support_wording_hash`). v3 support rows then carry
     the game's condition words ("against Immobilised enemies") from the stat's client description instead of the stat id
     words, so a caller's lexicon conditions match them. The map is rebuilt from the client and must equal the hash; the score
@@ -363,7 +363,8 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v2", cove
         if supports != "v3":
             raise ValueError("support_wording needs the v3 support catalog")
         from ..catalog import client_stats, hit_supports
-        wording = hit_supports.game_requires(inputs[6]["supports"], client_stats.load(client_stats.capture(install, tools)))
+        wording = hit_supports.game_requires(inputs[6]["supports"], client_stats.load_support(
+            client_stats.capture(install, tools), client_stats.capture_support(install, tools)))
         if support_wording_hash(wording) != support_wording:
             raise ValueError("stale support wording: " + support_wording_hash(wording))
         replay.support_wording = wording

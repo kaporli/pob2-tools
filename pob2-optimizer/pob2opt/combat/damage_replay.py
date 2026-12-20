@@ -253,7 +253,8 @@ class DamageReplay:
                 raise ValueError("unknown support catalog")
             self._crits = self._load_crit(damage.get("crit"))
         self._v4 = False
-        self._v3 = self._crit and damage.get("supports_catalog") == "v3"
+        # typed-hit/8 exists when the snapshot carries v3 support entries; a snapshot without supports keeps its rule.
+        self._v3 = self._crit and damage.get("supports_catalog") == "v3" and bool(damage.get("supports"))
         if passives is not None or gear is not None:
             # A snapshot that is not supplied contributes no modifiers.
             self._passives = passives_catalog.load(*passives, lexicon=lexicon) if passives is not None else {}
@@ -314,6 +315,9 @@ class DamageReplay:
             raise ValueError("typed hits need client constants")
         if self._typed:
             self._supports = _index(damage.get("supports"), ("effect_id", "level"))
+            if self._supports and not self._v3:
+                raise ValueError("the v1 and v2 support catalogs are retired (hand-written stat table): recapture the damage "
+                                 "snapshot with support catalog v3 (typed_v3.capture)")
             self._meta = _index(damage.get("offsets"), ("effect_id", "level"))
             if self._meta.keys() != self._levels.keys():
                 raise ValueError("incomplete attack offsets")

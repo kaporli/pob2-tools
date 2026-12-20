@@ -225,7 +225,7 @@ def main(argv=None):
     ap.add_argument("--rewards", choices=("pob", "none", "all"), default="pob",
                     help="campaign rewards of the build: PoB's nine defaults, none, or the client preset")
     ap.add_argument("--allow", action="append", metavar="NAME=CAUSE", help="more scenarios with a known cause")
-    ap.add_argument("--supports", choices=("v2", "v3"), default="v2", help="support catalog (v3: typed-hit/8; pass its damage hash)")
+    ap.add_argument("--supports", choices=("v3",), default="v3", help="support catalog (v3: typed-hit/8; pass its damage hash)")
     ap.add_argument("--enemy-check", action="store_true")
     ap.add_argument("--json", type=Path, help="write the rows here")
     args = ap.parse_args(argv)

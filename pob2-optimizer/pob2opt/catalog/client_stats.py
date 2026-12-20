@@ -15,7 +15,7 @@ import json
 import re
 from pathlib import Path
 
-from ..chayula.client import read_tables
+from ..chayula.client import read_files, read_tables
 from . import stat_text
 from .passives import _DAMAGE, _OTHER, DEFENCE_NAMES, WEAPON_FLAGS
 
@@ -30,6 +30,13 @@ FILES = ("stat_descriptions", "passive_skill_stat_descriptions", "advanced_mod_s
 LEXICON_PATH = Path(__file__).with_name("fixtures") / "stat_lexicon.json"
 # Lexicon version 2 (round 3, opt-in): version 1 plus the vocabulary in this file. Version 1 is the pinned default.
 LEXICON_R3_PATH = Path(__file__).with_name("fixtures") / "stat_lexicon_r3.json"
+# Lexicon version 3 (support catalog): version 1 plus the support wording in this file. Read by the support catalog only.
+LEXICON_SUPPORT_PATH = Path(__file__).with_name("fixtures") / "stat_lexicon_support.json"
+# The description files of gems. They word a support stat for its supported skills; the files PR 1 read word the same stat for
+# items and nodes, so the support catalog reads these first and the other files only where they have no text.
+SUPPORT_FILES = {"gem_stat_descriptions": "Data/StatDescriptions/gem_stat_descriptions.csd",
+                 "meta_gem_stat_descriptions": "Data/StatDescriptions/meta_gem_stat_descriptions.csd"}
+SUPPORT_SCHEMA = "catalog.support_text/1"
 
 NO_TEXT = "no description text"
 NOT_STAT = "stat not in the Stats table"
@@ -54,14 +61,19 @@ def lexicon(version=1):
     """The vocabulary file as {"subjects": {phrase: [(name, tags)]}, ...} with the damage phrases generated.
 
     version 2 adds the entries of stat_lexicon_r3.json: subject phrases and `stat_rows` (a stat id whose client text is the one
-    recorded gets the listed rows). Every other result of derive() is the version 1 result."""
-    if version not in (1, 2):
+    recorded gets the listed rows). version 3 adds the entries of stat_lexicon_support.json (subjects, scopes, tails and
+    `stat_rows`) for the support catalog. Every other result of derive() is the version 1 result."""
+    if version not in (1, 2, 3):
         raise ValueError(f"unknown lexicon version {version!r}")
     if version not in _LEXICONS:
         raw = json.loads(LEXICON_PATH.read_text(encoding="utf-8"))
         if version == 2:
             extra = json.loads(LEXICON_R3_PATH.read_text(encoding="utf-8"))
             raw = {**raw, "subjects": {**raw["subjects"], **extra["subjects"]}, "stat_rows": extra["stat_rows"]}
+        if version == 3:
+            extra = json.loads(LEXICON_SUPPORT_PATH.read_text(encoding="utf-8"))
+            raw = {**raw, "subjects": {**raw["subjects"], **extra["subjects"]}, "scopes": {**raw["scopes"], **extra["scopes"]},
+                   "tails": {**raw["tails"], **extra["tails"]}, "stat_rows": extra["stat_rows"]}
         subjects = {k: [(n, tuple(t)) for n, t in v] for k, v in raw["subjects"].items()}
         dmg = raw["damage"]
         for q, tags in dmg["qualifiers"].items():
@@ -131,6 +143,49 @@ def load(snapshot):
     if not isinstance(snapshot, dict) or snapshot.get("schema") != "catalog.client_stats/1":
         raise ValueError("invalid client stats snapshot")
     return project({"tables": {"Stats": snapshot["stats"]}, "descriptions": snapshot["descriptions"]})
+
+
+def english(text):
+    """The default (English) text of a description file: every `lang "..."` block is dropped (as `--stats` does)."""
+    skip, out = False, []
+    for line in re.split(r"\r*\n", text.lstrip(chr(0xFEFF))):
+        if line.startswith("\t" + "lang "):
+            skip = True
+        elif not line.startswith("\t"):
+            skip = False
+        if not skip:
+            out.append(line)
+    return "\n".join(out)
+
+
+def capture_support(install, tools):
+    """The gem description files {"schema", "steam_build", "files": {path: sha256}, "descriptions": {name: English text}}."""
+    build, _, digest, raw = read_files(install, tools, tuple(SUPPORT_FILES.values()))
+    for path in SUPPORT_FILES.values():
+        if raw["contents"].get(path) is None:
+            raise ValueError(f"{path} not found in the client")
+    return {"schema": SUPPORT_SCHEMA, "steam_build": build, "schema_sha256": digest,
+            "files": {p: raw["files"][p] for p in SUPPORT_FILES.values()},
+            "descriptions": {n: english(raw["contents"][p]) for n, p in SUPPORT_FILES.items()}}
+
+
+def load_support(snapshot, support):
+    """`load(snapshot)` with the gem description files first: {"stats", "text"} where a stat's text is the gem file's wording,
+    else the meta gem file's, else the one of `load`. The result is for the support catalog; the other readers keep `load`."""
+    if not isinstance(support, dict) or support.get("schema") != SUPPORT_SCHEMA:
+        raise ValueError("invalid support text snapshot")
+    if support["steam_build"] != snapshot["steam_build"]:
+        raise ValueError("support text and client stats are from different builds")
+    data = load(snapshot)
+    text = {}
+    for name in SUPPORT_FILES:
+        for stat, entry in stat_text.parse_csd(support["descriptions"][name]).items():
+            if entry is not None and stat not in text:
+                text[stat] = entry
+    for stat, entry in data["text"].items():
+        if stat not in text:
+            text[stat] = entry
+    return {"stats": data["stats"], "text": text}
 
 
 def _slug(words):

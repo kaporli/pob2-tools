@@ -18,7 +18,7 @@ import check_gear
 import check_passives
 import pob_oracle
 import pob_stat_table
-from pob2opt.catalog import client_stats, gear, hit_supports
+from pob2opt.catalog import client_stats, gear
 
 ALIASES = {"All", "StrDex", "StrInt", "DexInt", "WarcrySpeed", "TotemPlacementSpeed"}
 
@@ -107,24 +107,6 @@ def gear_measure(data, item_stats):
         out["local"] += 1
         r = client_stats.derive(stat, data["stats"].get(stat), data["text"].get(stat))
         out["local refused"] += not r["templates"]
-    return out
-
-
-def support_measure(data):
-    """The v2 support stat table (`hit_supports._STATS`) against the lexicon: {"stats", "same", "differs", "refused"}.
-
-    Same: one row of the table's kind, damage types and required tags (the table's skill tags are hit tags)."""
-    out = {"stats": len(hit_supports._STATS), "same": [], "differs": [], "refused": Counter()}
-    for stat, (kind, types, tags) in sorted(hit_supports._STATS.items()):
-        r = client_stats.derive(stat, data["stats"].get(stat), data["text"].get(stat))
-        if not r["templates"]:
-            out["refused"][short(r["reason"])] += 1
-            continue
-        rows = client_stats.rows(stat, 7, "x", r)
-        ok = (len(rows) == 1 and rows[0]["kind"] == kind and not rows[0]["keywords_required"]
-              and rows[0]["damage_types"] == (tuple(types) if types else None)
-              and tuple(rows[0]["tags_required"]) == tuple(sorted(tags)) and not rows[0]["requires"])
-        out["same" if ok else "differs"].append(stat)
     return out
 
 
@@ -267,11 +249,7 @@ def main(argv=None):
           f"local tables {g['local']} stats, lexicon refuses {g['local refused']} (item-local)")
     for stat in g["differs"] + [s_ for s_, _ in g["refused"]]:
         print("  gear differs or refused", stat)
-    sup = support_measure(data)
-    print(f"supports (hit_supports._STATS): {sup['stats']} stats, lexicon reproduces {len(sup['same'])} exactly, "
-          f"{len(sup['differs'])} differ, refused {dict(sup['refused'])}")
-    for stat in sup["differs"]:
-        print("  support differs", stat)
+    print("supports: the retired v1/v2 table against the gem description text is scripts/check_support_table.py")
     if args.pob_lines:
         lines = json.loads(args.pob_lines.read_text(encoding="utf-8"))
         bits = json.loads((args.pob_flags or args.pob_lines.with_name("pob_flags.json")).read_text(encoding="utf-8"))

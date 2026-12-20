@@ -2,7 +2,6 @@
 from ..chayula.client import read_tables
 from ..domain.identity import content_hash
 from .base_damage import project
-from .hit_supports import project_supports
 from .implicits import project_implicits
 
 
@@ -15,7 +14,7 @@ def build(inputs, schema):
     tables = inputs[-1]["tables"]
     data["schema"] = schema
     data["implicits"] = project_implicits(tables, data["weapons"])
-    data["supports"] = project_supports(tables)
+    data["supports"] = []  # the support catalog (v3) is read from the client text by `typed_v3.capture`
     offsets = []
     for row in data["levels"]:
         source = tables["GrantedEffectsPerLevel"][row["level_row"]]

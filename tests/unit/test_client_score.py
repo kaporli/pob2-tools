@@ -295,7 +295,7 @@ def test_v3_catalog_selects_typed_hit_8_and_v2_stays_typed_hit_6():
     assert (v3.rule, v2.rule) == ("typed-hit/8", "typed-hit/6")
     assert hit(v3).rule == "typed-hit/8"
     with pytest.raises(ValueError):  # v3 supports need the gear lexicon (typed-hit/6)
-        args = sets(attack=True, mut=lambda d: d.update(schema="catalog.typed_damage/3", supports_catalog="v3", supports=[],
+        args = sets(attack=True, mut=lambda d: d.update(schema="catalog.typed_damage/3", supports_catalog="v3", supports=[MORE],
                                                         crit=[{"effect_id": "fire", "level": 1, "part": 1, "attack_raw": 0,
                                                                "spell_raw": 0, "crit_raw": None}]))
         DamageReplay(*args, constants=cc.PAIR)
@@ -328,6 +328,24 @@ def test_v3_conditions_and_counts_apply_to_supports():
     assert any(u[4] == "count required" for u in none.unapplied)
     three = hit(engine, "SupPer", counts={word: 3}).hits[0].breakdown
     assert ("support:SupPer", "Speed", "INC", 30) in three.applied and three.counts == ((word, 3),)
+
+
+def test_v3_support_row_with_a_tag_the_hit_lacks_is_unapplied():
+    area = v3_entry("SupArea", ("support_area_concentrate_area_damage_+%_final", "Damage", "MORE", 30, None, ("Area",), (), None))
+    engine, _ = attack_engine((area,), "v3")
+    b = hit(engine, "SupArea").hits[0].breakdown
+    assert ("support:SupArea", "Damage", "MORE", 30) not in b.applied
+    assert any(u[0] == "support:SupArea" and u[4] == "scope: needs Area" for u in b.unapplied)
+
+
+def test_v3_cannot_crit_support_zeroes_crit_and_is_traced():
+    quiet = {**v3_entry("SupQuiet", ("support_x_damage_+%_final", "Damage", "MORE", 30, None, (), (), None)),
+             "cannot_crit": True, "implicit": ["global_cannot_crit"]}
+    engine, _ = attack_engine((quiet, MORE), "v3")
+    assert hit(engine, "SupMore").hits[0].breakdown.base_crit_pct > 0
+    b = hit(engine, "SupQuiet").hits[0].breakdown
+    assert (b.base_crit_pct, b.crit_pct) == (0, 0)
+    assert b.modifiers[-1] == ("SupQuiet", 1, "global_cannot_crit", "FLAG", 1)
 
 
 def test_v3_support_must_suit_the_skill_and_v2_entries_are_not_touched():

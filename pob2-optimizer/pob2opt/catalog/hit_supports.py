@@ -6,54 +6,9 @@ from fractions import Fraction
 
 from .weapons import _field, _idx, _int, _row, _str, _table
 
-__all__ = ["classify", "classify_v3", "project_supports", "scale", "stat_class", "survey_v3"]
+__all__ = ["classify_v3", "project_supports", "scale", "stat_class", "survey_v3"]
 
-# v1 catalog: the two supports of typed-hit/1.
-_SPECS = {
-    "SupportElementalFocusPlayer": (("Hit",), "support_gem_elemental_damage_+%_final"),
-    "SupportControlledDestructionPlayer": (
-        ("Hit", "Spell"), "support_controlled_destruction_spell_damage_+%_final"),
-}
 _ELEMENTAL = ("fire", "cold", "lightning")
-# v2 stat table: stat id -> (kind, damage types or None for all, required skill tags).
-# Frozen v1/v2 table of unconditional MORE and INC damage modifiers: no client source for it (see the inventory spec under docs/specs).
-_STATS = {
-    "support_gem_elemental_damage_+%_final": ("MORE", _ELEMENTAL, ()),
-    "support_controlled_destruction_spell_damage_+%_final": ("MORE", None, ("Hit",)),
-    "support_steel_infusion_elemental_damage_+%_final": ("MORE", _ELEMENTAL, ()),
-    "support_attack_skills_elemental_damage_+%_final": ("MORE", _ELEMENTAL, ("Attack",)),
-    "support_melee_physical_damage_+%_final": ("MORE", ("physical",), ("Melee",)),
-    "support_cold_and_fire_damage_+%_final": ("MORE", ("cold", "fire"), ()),
-    "support_cold_and_lightning_damage_+%_final": ("MORE", ("cold", "lightning"), ()),
-    "support_fire_and_lightning_damage_+%_final": ("MORE", ("fire", "lightning"), ()),
-    "support_area_concentrate_area_damage_+%_final": ("MORE", None, ("Area",)),
-    "support_advancing_assault_projectile_damage_+%_final": ("MORE", None, ("Projectile",)),
-    "support_retreating_assault_melee_damage_+%_final": ("MORE", None, ("Melee",)),
-    "support_additional_fissures_damage_+%_final": ("MORE", None, ("Hit",)),
-    "support_deadly_poison_hit_damage_+%_final": ("MORE", None, ("Hit",)),
-    "support_deep_cuts_hit_damage_+%_final": ("MORE", None, ("Hit",)),
-    "support_stronger_ignites_hit_damage_+%_final": ("MORE", None, ("Hit",)),
-    "support_auto_shotgun_damage_+%_final": ("MORE", None, ()),
-    "support_deliberation_damage_+%_final": ("MORE", None, ()),
-    "support_hourglass_damage_+%_final": ("MORE", None, ()),
-    "support_multiple_damage_+%_final": ("MORE", None, ()),
-    "support_nova_projectiles_damage_+%_final": ("MORE", None, ()),
-    "support_slow_cast_spell_damage_+%_final": ("MORE", None, ()),
-    "support_spell_cascade_damage_+%_final": ("MORE", None, ()),
-    "support_sunblast_hazard_hazard_damage_+%_final": ("MORE", None, ()),
-    "support_wall_fortress_hit_damage_+%_final": ("MORE", None, ()),
-    "trigger_meta_gem_damage_+%_final": ("MORE", None, ()),
-    "damage_+%": ("INC", None, ()),
-}
-# Stats that do not change the damage of one hit.
-_NEUTRAL = frozenset({
-    "support_melee_physical_damage_attack_speed_+%_final",
-    "support_concentrated_effect_skill_area_of_effect_+%_final",
-    "wall_maximum_length_+%",
-})
-_EFFECT_EMPTY = ("ExcludedActiveSkillTypes", "AddedActiveSkillTypes", "AddedMinionActiveSkillTypes",
-                 "SupportWeaponRestrictions", "AdditionalStatSets", "CostTypes")
-_LEVEL_EMPTY = ("FloatStats", "BaseResolvedValues", "AdditionalStats", "AdditionalStatsValues")
 
 
 def _list(v, ctx):
@@ -66,108 +21,6 @@ def _int_exact(v, ctx):
     if isinstance(v, bool) or not isinstance(v, int):
         raise ValueError(f"{ctx}: expected integer, got {v!r}")
     return v
-
-
-def _empty(row, key, ctx):
-    if _list(_field(row, key, ctx), f"{ctx}.{key}"):
-        raise ValueError(f"{ctx}.{key}: must be empty")
-
-
-def _effect(tables, name, i, row, tags, stat_id):
-    ctx = f"GrantedEffects[{i}]"
-    if _field(row, "IsSupport", ctx) is not True:
-        raise ValueError(f"{ctx}: IsSupport must be true")
-    for key in _EFFECT_EMPTY:
-        _empty(row, key, ctx)
-    types = _table(tables, "ActiveSkillType")
-    raw = [_str(_field(_row(types, _idx(r, len(types), ctx + ".AllowedActiveSkillTypes"), "ActiveSkillType"),
-                       "Id", "ActiveSkillType"), "ActiveSkillType.Id")
-           for r in _list(_field(row, "AllowedActiveSkillTypes", ctx), ctx + ".AllowedActiveSkillTypes")]
-    if tuple(raw) != tags + (("AND",) if len(tags) > 1 else ()):
-        raise ValueError(f"{ctx}: unexpected AllowedActiveSkillTypes {raw}")
-    sets = _table(tables, "GrantedEffectStatSets")
-    stat_set = _idx(_field(row, "StatSet", ctx), len(sets), ctx + ".StatSet")
-    sctx = f"GrantedEffectStatSets[{stat_set}]"
-    srow = _row(sets, stat_set, "GrantedEffectStatSets")
-    stats = _table(tables, "Stats")
-    cs = _list(_field(srow, "ConstantStats", sctx), sctx + ".ConstantStats")
-    vals = _list(_field(srow, "ConstantStatsValues", sctx), sctx + ".ConstantStatsValues")
-    if len(cs) != 1 or len(vals) != 1:
-        raise ValueError(f"{sctx}: expected exactly one constant stat")
-    sid = _str(_field(_row(stats, _idx(cs[0], len(stats), sctx), "Stats"), "Id", "Stats"), "Stats.Id")
-    if sid != stat_id:
-        raise ValueError(f"{sctx}: stat {sid} does not match {stat_id}")
-    return stat_set, _int_exact(vals[0], sctx + ".ConstantStatsValues")
-
-
-def _project_v1(tables: dict) -> list:
-    effects = _table(tables, "GrantedEffects")
-    rows: dict = {}
-    for i in range(len(effects)):
-        eid = _field(_row(effects, i, "GrantedEffects"), "Id", f"GrantedEffects[{i}]")
-        if eid in _SPECS:
-            if eid in rows:
-                raise ValueError(f"duplicate effect {eid}")
-            rows[eid] = i
-    info = {}
-    for eid, (tags, stat_id) in _SPECS.items():
-        if eid not in rows:
-            raise ValueError(f"unresolved effect {eid}")
-        info[eid] = _effect(tables, eid, rows[eid], effects[rows[eid]], tags, stat_id)
-    by_row = {v: k for k, v in rows.items()}
-
-    levels = _table(tables, "GrantedEffectsPerLevel")
-    found: dict = {}
-    for i in range(len(levels)):
-        ctx = f"GrantedEffectsPerLevel[{i}]"
-        row = _row(levels, i, "GrantedEffectsPerLevel")
-        er = _idx(_field(row, "GrantedEffect", ctx), len(effects), ctx + ".GrantedEffect")
-        level = _int(_field(row, "Level", ctx), ctx + ".Level")
-        if er not in by_row:
-            continue
-        if level < 1:
-            raise ValueError(f"{ctx}: level must be positive")
-        for key in ("CostMultiplier", "ReservationMultiplier"):
-            if _int_exact(_field(row, key, ctx), f"{ctx}.{key}") != 100:
-                raise ValueError(f"{ctx}.{key}: expected 100")
-        if (er, level) in found:
-            raise ValueError(f"duplicate level {level} for {by_row[er]}")
-        found[(er, level)] = i
-    for eid, er in rows.items():
-        if not any(k[0] == er for k in found):
-            raise ValueError(f"no levels for {eid}")
-
-    stat_levels = _table(tables, "GrantedEffectStatSetsPerLevel")
-    matches: dict = {}
-    for i in range(len(stat_levels)):
-        ctx = f"GrantedEffectStatSetsPerLevel[{i}]"
-        row = _row(stat_levels, i, "GrantedEffectStatSetsPerLevel")
-        key = (_int(_field(row, "StatSet", ctx), ctx + ".StatSet"),
-               _int(_field(row, "GemLevel", ctx), ctx + ".GemLevel"))
-        matches.setdefault(key, []).append(i)
-
-    out = []
-    for (er, level), level_row in found.items():
-        eid = by_row[er]
-        stat_set, percent = info[eid]
-        hits = matches.get((stat_set, level), [])
-        if len(hits) != 1:
-            raise ValueError(f"{eid} level {level}: expected one stat level row, found {len(hits)}")
-        ctx = f"GrantedEffectStatSetsPerLevel[{hits[0]}]"
-        srow = stat_levels[hits[0]]
-        refs = _list(_field(srow, "GrantedEffects", ctx), ctx + ".GrantedEffects")
-        if [_idx(ref, len(effects), ctx) for ref in refs].count(er) != 1:
-            raise ValueError(f"{ctx}: does not list effect row {er}")
-        for key in _LEVEL_EMPTY:
-            _empty(srow, key, ctx)
-        if _int_exact(_field(srow, "BaseMultiplier", ctx), ctx + ".BaseMultiplier") != 0:
-            raise ValueError(f"{ctx}.BaseMultiplier: expected 0")
-        tags, stat_id = _SPECS[eid]
-        out.append({
-            "effect_id": eid, "level": level, "effect_row": er, "level_row": found[(er, level)],
-            "stat_level_row": hits[0], "required": sorted(tags), "stat_id": stat_id, "percent": percent,
-        })
-    return sorted(out, key=lambda d: (d["effect_id"], d["level"]))
 
 
 # Reasons by stat name for supports with a stat that is not modeled (survey labels).
@@ -206,6 +59,10 @@ _AILMENT_NOT = re.compile(r"hit_damage|hits?_and|attack|spell|per_|_vs_|against|
 
 def _ailment(stat):
     return bool(_AILMENT.search(stat)) and not _AILMENT_NOT.search(stat)
+
+
+# Geometry stats change the size of an area or a wall, not the damage of one hit (the geometry snapshot reads them).
+_GEOMETRY = re.compile(r"^support_[a-z_]*area_of_effect_\+%(?:_final)?$|^wall_maximum_length_\+%$")
 
 
 def _marker(name):
@@ -290,21 +147,6 @@ def _scan(rec):
     return reasons, levels, ids or set()
 
 
-def classify(rec):
-    """Return ({level: mods}, neutral ids, ignored ids) for a modeled support, else (None, reasons, [])."""
-    reasons, levels, ids = _scan(rec)
-    reasons += sorted({_reason(k) for k in ids if k not in _STATS and k not in _NEUTRAL and not _ailment(k)})
-    if levels and not any(k in _STATS for k in ids):
-        reasons.append("no modeled damage stat")
-    if any(tuple(p) != (100, 100) for p in rec["cost_reservation"]):
-        reasons.append("cost or reservation multiplier")
-    if reasons:
-        return None, list(dict.fromkeys(reasons)), []
-    mods = {lv: [{"stat": k, "kind": _STATS[k][0], "value": v} for k, v in sorted(pairs) if k in _STATS]
-            for lv, pairs in levels.items()}
-    return mods, sorted(k for k in ids if k in _NEUTRAL), sorted(k for k in ids if k not in _STATS and _ailment(k))
-
-
 # v3 id grammar (client stat ids only). A stat id names its kind (`_+%` INC, `_+%_final` MORE,
 # `minimum/maximum_added_<type>_damage`), the damage types in the words before `damage`, and conditions in the words
 # after a marker (`vs`, `while`, `if`, `per`, ...). A word the grammar does not know makes it refuse.
@@ -324,6 +166,7 @@ _BLOCK = frozenset({"minion", "minions", "monster", "monsters", "enemy", "enemie
                     "cooldown", "movement", "life", "mana", "charge", "charges", "regen", "regeneration",
                     "radius", "count", "number", "projectiles", "armour", "evasion", "resistance", "resistances",
                     "non", "final"})
+_AILMENT_WORDS = frozenset({"poison", "bleed", "bleeding", "ignite", "shock", "freeze", "chill"})
 _SPEEDS = {"attack": ("Attack",), "cast": ("Cast",), "skill": ()}
 _PENETRATE = re.compile(r"^(?:base_)?penetrate_(physical|fire|cold|lightning|chaos|elemental)_resistances?_%$")
 _ADDED = re.compile(r"^(?P<head>.*?)(?P<part>minimum|maximum)_added_(?P<type>physical|fire|cold|lightning|chaos)_damage"
@@ -372,12 +215,12 @@ def _grammar(stat):
             raise _Refuse("added damage granted through a buff")
         return {"name": "AddedDamage", "kind": "BASE", "types": (m["type"],), "scope": None, "tags": (),
                 "requires": _condition(m["tail"].split("_") if m["tail"] else [], "added damage"),
-                "part": m["part"], "head": head}
+                "part": m["part"], "head": head, "blocked": []}
     if "+%" not in tokens:
         p = _PENETRATE.match(stat)
         if p:
             return {"name": "Penetration", "kind": "PENETRATE", "types": tuple(sorted(_TYPE_WORDS[p[1]])), "scope": None,
-                    "tags": (), "requires": [], "part": None, "head": []}
+                    "tags": (), "requires": [], "part": None, "head": [], "blocked": []}
         if "added" in tokens and "%" in tokens:
             raise _Refuse("percent of damage added (scaled)")
         raise _Refuse(NO_GRAMMAR)
@@ -407,56 +250,64 @@ def _grammar(stat):
     if name == "Damage":
         head, types = _peel(head)
     scope = head[-1] if name == "Damage" and head and head[-1] in _SCOPE else None
-    bad = [w for w in head if w in _BLOCK]
-    if bad:
-        raise _Refuse(f"id word {bad[0]} (not the supported skill's hit)")
+    # A blocked word makes the id refuse. The exceptions (`stat_class`), when the client text agrees with the id: an ailment word
+    # in the id of a hit damage stat ("deadly_poison_hit_damage"), and a word of the support's own name ("nova_projectiles").
     return {"name": name, "kind": kind, "types": types, "scope": scope, "tags": tags, "requires": requires,
-            "part": None, "head": head}
+            "part": None, "head": head, "blocked": [w for w in head if w in _BLOCK]}
 
 
 def _refused(stat, reason):
     return {"stat": stat, "status": "refused", "reason": reason}
 
 
-def _text_rows(stat, client):
-    """(row, state) of a stat's description text: state is none, unreadable or read."""
+def text_rows(stat, client):
+    """(rows, state) of a stat's description text through the support lexicon: state is none, unreadable or read."""
     from . import client_stats
     entry = client["text"].get(stat)
     if not entry:
-        return None, "none"
-    r = client_stats.derive(stat, client["stats"].get(stat), entry)
+        return [], "none"
+    r = client_stats.derive(stat, client["stats"].get(stat), entry, client_stats.lexicon(3))
     rows = client_stats.rows(stat, 1, "x", r) if r["templates"] else []
-    if len(rows) != 1 or any(t["open"] for t in r["templates"]):
-        return None, "unreadable"
-    return rows[0], "read"
+    if not rows or any(t["open"] for t in r["templates"]):
+        return [], "unreadable"
+    return rows, "read"
 
 
-def _disagreement(g, row):
-    """Why the description row and the id grammar differ, or "" when they agree."""
-    name = row["name"]
+def _disagreement(g, rows):
+    """Why the description rows and the id grammar differ, or "" when they agree."""
+    names = [r["name"] for r in rows]
+    if len({r["kind"] for r in rows}) != 1:
+        return "text rows of different kinds"
+    kind = rows[0]["kind"]
     if g["name"] == "Damage":
-        if not name.endswith("Damage"):
-            return f"text names {name}"
+        if not all(n.endswith("Damage") for n in names):
+            return f"text names {names[0]}"
     elif g["name"] == "Penetration":
-        if not name.endswith("Penetration"):
-            return f"text names {name}"
+        if not all(n.endswith("Penetration") for n in names):
+            return f"text names {names[0]}"
     elif g["name"] == "AddedDamage":
-        if "Added" not in name and row["kind"] != "BASE":
-            return f"text names {name}"
+        if "Added" not in names[0] and kind != "BASE":
+            return f"text names {names[0]}"
         return ""
-    elif name != g["name"]:
-        return f"text names {name}"
-    if row["kind"] != g["kind"]:
-        return f"text kind {row['kind']} against id kind {g['kind']}"
-    if g["name"] == "Damage" and (tuple(sorted(row["damage_types"])) if row["damage_types"] else None) != g["types"]:
-        return f"text damage types {row['damage_types']} against id types {g['types']}"
-    if bool([r for r in row["requires"] if r != _SUPPORTED]) != bool(g["requires"]):
+    elif names != [g["name"]]:
+        return f"text names {names[0]}"
+    if kind != g["kind"]:
+        return f"text kind {kind} against id kind {g['kind']}"
+    if g["name"] == "Damage":
+        union = {t for r in rows for t in (r["damage_types"] or ())}
+        if (tuple(sorted(union)) if union else None) != g["types"]:
+            return f"text damage types {rows[0]['damage_types']} against id types {g['types']}"
+    requires = [c for r in rows for c in r["requires"] if c != _SUPPORTED]
+    if bool(requires) != bool(g["requires"]):
         return "text and id disagree on a condition"
-    if row["keywords_required"] or row.get("weapon_class"):
-        return f"text keyword or weapon {row['keywords_required'] or row['weapon_class']}"
-    if g["scope"] is None and tuple(sorted(row["tags_required"])) != tuple(sorted(g["tags"])):
-        return f"text tags {row['tags_required']} against id tags {g['tags']}"
-    if g["scope"] is not None and not row["tags_required"]:
+    keywords = sorted({k for r in rows for k in r["keywords_required"]})
+    weapons = sorted({w for r in rows for w in (r.get("weapon_class") or ())})
+    if keywords or weapons:
+        return f"text keyword or weapon {keywords or weapons}"
+    tags = tuple(sorted({t for r in rows for t in r["tags_required"]}))
+    if g["scope"] is None and tags != tuple(sorted(g["tags"])):
+        return f"text tags {tags} against id tags {g['tags']}"
+    if g["scope"] is not None and not tags:
         return "text has no scope for the id's scope word"
     return ""
 
@@ -464,14 +315,9 @@ def _disagreement(g, row):
 def stat_class(stat, client=None, effect=None):
     """Classify one support stat id. status: modeled (name, kind, types, tags, requires, source), neutral, ignored or
     refused (reason). `client` is `client_stats.load()` output: when the stat has description text it must agree.
-    `effect` is the support's effect id: the words before the damage type or the keyword must be in its name, else
+    `effect` is the support's effect id: without agreeing description text the words before the damage type or the keyword must be in its name, else
     they may be a scope or a condition (not read) and the stat is refused."""
-    if stat in _STATS:
-        kind, types, tags = _STATS[stat]
-        return {"stat": stat, "status": "modeled", "name": "Damage", "kind": kind, "part": None,
-                "types": tuple(sorted(types)) if types else None, "tags": tuple(tags), "requires": [],
-                "source": "table", "text": "not read"}
-    if stat in _NEUTRAL:
+    if _GEOMETRY.match(stat):
         return {"stat": stat, "status": "neutral"}
     if _ailment(stat):
         return {"stat": stat, "status": "ignored"}
@@ -482,22 +328,27 @@ def stat_class(stat, client=None, effect=None):
         return _refused(stat, f"{why}: {_reason(stat)}" if why == NO_GRAMMAR else why)
     tags, text = g["tags"], "none"
     if client is not None:
-        row, text = _text_rows(stat, client)
-        if row is not None:
-            diff = _disagreement(g, row)
+        rows, text = text_rows(stat, client)
+        if rows:
+            diff = _disagreement(g, rows)
             if diff:
                 return _refused(stat, f"text disagrees: {diff}")
             if g["scope"] is not None:
-                tags = tuple(sorted(row["tags_required"]))
+                tags = tuple(sorted({t for r in rows for t in r["tags_required"]}))
             text = "agrees"
+    flat = re.sub(r"[^a-z]", "", effect.lower()) if effect else None
+    if g["blocked"] and not (text == "agrees" and (
+            (g["scope"] == "hit" and set(g["blocked"]) <= _AILMENT_WORDS)
+            or (flat is not None and all(w in flat for w in g["blocked"])))):
+        return _refused(stat, f"id word {g['blocked'][0]} (not the supported skill's hit)")
     if g["scope"] is not None and text != "agrees":
         return _refused(stat, f"scope word {g['scope']} without readable description")
     if g["name"] == "Damage" and g["scope"] is None and text != "agrees":
         return _refused(stat, "scope unknown without description text")
-    flat = re.sub(r"[^a-z]", "", effect.lower()) if effect else None
-    unknown = [w for w in g["head"] if flat is not None and w not in flat and not (w == g["scope"] and text == "agrees")]
-    if unknown:
-        return _refused(stat, f"id word {unknown[0]} is not in the gem name")
+    if text != "agrees":
+        unknown = [w for w in g["head"] if flat is not None and w not in flat]
+        if unknown:
+            return _refused(stat, f"id word {unknown[0]} is not in the gem name")
     return {"stat": stat, "status": "modeled", "name": g["name"], "kind": g["kind"], "part": g["part"],
             "types": g["types"], "tags": tuple(tags), "requires": g["requires"], "source": "grammar", "text": text}
 
@@ -649,56 +500,12 @@ def _record(tables, er):
     return rec
 
 
-def _may_model(tables, er):
-    """True unless the effect's constant stats are readable and none is a modeled stat."""
-    try:
-        row = tables["GrantedEffects"][er]
-        srow = tables["GrantedEffectStatSets"][row["StatSet"]]
-        ids = [p[0] for p in _pairs(tables["Stats"], srow["ConstantStats"], srow["ConstantStatsValues"], "stats")]
-    except (ValueError, KeyError, IndexError, TypeError):
-        return False
-    return any(k in _STATS for k in ids)
-
-
-def _project_v2(tables: dict) -> list:
-    effects = _table(tables, "GrantedEffects")
-    out, ids = [], set()
-    for er in range(len(effects)):
-        ctx = f"GrantedEffects[{er}]"
-        row = _row(effects, er, "GrantedEffects")
-        if _field(row, "IsSupport", ctx) is not True:
-            continue
-        eid = _str(_field(row, "Id", ctx), ctx + ".Id")
-        if eid in ids:
-            raise ValueError(f"duplicate effect {eid}")
-        ids.add(eid)
-        try:
-            rec = _record(tables, er)
-        except ValueError:
-            if _may_model(tables, er):
-                raise
-            continue  # unreadable support that cannot be modeled
-        mods, neutral, ignored = classify(rec)
-        if mods is None:
-            continue
-        for lv in rec["levels"]:
-            ms = mods[lv["level"]]
-            out.append({
-                "effect_id": eid, "level": lv["level"], "effect_row": er, "level_row": lv["level_row"],
-                "stat_level_row": lv["stat_level_row"],
-                "required": sorted({t for m in ms for t in _STATS[m["stat"]][2]}),
-                "allowed": rec["allowed"], "excluded": rec["excluded"], "added": rec["added"], "mods": ms, "neutral": neutral, "ignored": ignored,
-                "implicit": sorted(rec["implicit"]), "cannot_crit": "global_cannot_crit" in rec["implicit"],
-            })
-    return sorted(out, key=lambda d: (d["effect_id"], d["level"]))
-
-
-def project_supports(tables: dict, catalog: str = "v1", client=None) -> list:
-    """Entries of the support catalog. `client` (`client_stats.load()` output) is read by v3 only."""
-    if catalog == "v1":
-        return _project_v1(tables)
-    if catalog == "v2":
-        return _project_v2(tables)
+def project_supports(tables: dict, catalog: str = "v3", client=None) -> list:
+    """Entries of the support catalog (v3). `client` is `client_stats.load_support()` output: the support rows come from the
+    client stat text. The v1 and v2 catalogs (a hand table) are retired and refused."""
+    if catalog in ("v1", "v2"):
+        raise ValueError(f"support catalog {catalog} is retired: its stat table was hand-written; use catalog 'v3' "
+                         "(support rows read from the client stat text)")
     if catalog == "v3":
         return _project_v3(tables, client)
     raise ValueError(f"unknown support catalog {catalog!r}")
@@ -711,7 +518,7 @@ def _used(entry):
 
 
 def is_v3(entry):
-    """A v3 entry: its mods carry their own name, kind, types, tags and requires (the id grammar), not a `_STATS` stat."""
+    """A v3 entry: its mods carry their own name, kind, types, tags and requires (stat id grammar and client text)."""
     ms = entry.get("mods")
     return isinstance(ms, list) and bool(ms) and all(isinstance(m, dict) and "name" in m for m in ms)
 
@@ -721,7 +528,7 @@ def game_requires(entries, client):
 
     The v3 entry keeps the stat id words (`vs_immobilised_enemies`). The stat's client description says the same condition in
     the game's words ("against Immobilised Enemies"), which is what a caller's lexicon conditions hold: this reads them with
-    `client_stats.derive` (`client` is `client_stats.load()` output). Each id condition is paired with the description
+    `client_stats.derive` (`client` is `client_stats.load_support()` output). Each id condition is paired with the description
     condition of the same content (`_same_condition`: same words once `against` reads as `vs` and articles are dropped), by
     content and not by position. A stat where any id condition has no such partner, or more than one, keeps its id words:
     it is left out of the result."""
@@ -734,7 +541,7 @@ def game_requires(entries, client):
             stat = m["stat"]
             if not m["requires"] or stat in out or stat not in client["text"]:
                 continue
-            derived = client_stats.derive(stat, client["stats"].get(stat), client["text"].get(stat))
+            derived = client_stats.derive(stat, client["stats"].get(stat), client["text"].get(stat), client_stats.lexicon(3))
             words = [r for r in derived["requires"] if r != _SUPPORTED]
             paired = [[w for w in words if _same_condition(r, w)] for r in m["requires"]]
             if derived["templates"] and all(len(p) == 1 for p in paired):
@@ -782,47 +589,17 @@ def v3_rows(key, entry, wording=None):
 
 
 def _mods(key, entry, tags, scope=None):
-    """Check an index entry against this module's tables and return (kind, types, value) rows."""
+    """Check an index entry against the skill: the support's rows go through the character model (`v3_rows`), only the skill
+    match is checked here. An entry that is not a v3 entry (a v1 or v2 table entry) is refused."""
     eid = entry.get("effect_id")
     if (eid, entry.get("level")) != key:
         raise ValueError(f"malformed index entry for {key}")
-    if is_v3(entry):  # typed-hit/8: the rows go through the character model (`v3_rows`); only the skill match is checked here
-        if not _matches(entry.get("allowed"), entry.get("excluded"), tags, str(key)):
-            raise ValueError(f"{eid} does not support this skill")
-        return []
-    if "mods" not in entry:
-        if eid not in _SPECS or entry.get("stat_id") != _SPECS[eid][1]:
-            raise ValueError(f"malformed index entry for {key}")
-        need = set(_SPECS[eid][0])
-        rows = [(_STATS[entry["stat_id"]], entry.get("percent"))]
-    else:
-        ms = entry["mods"]
-        if not isinstance(ms, list) or not ms or any(
-                not isinstance(m, dict) or m.get("stat") not in _STATS or m.get("kind") != _STATS[m["stat"]][0]
-                for m in ms):
-            raise ValueError(f"malformed index entry for {key}")
-        need = {t for m in ms for t in _STATS[m["stat"]][2]}
-        if entry.get("required") != sorted(need) or not isinstance(entry.get("added"), list) or any(
-                not isinstance(t, str) or not _marker(t) for t in entry["added"]):
-            raise ValueError(f"malformed index entry for {key}")
-        if not _matches(entry.get("allowed"), entry.get("excluded"), tags, str(key)):
-            raise ValueError(f"{eid} does not support this skill")
-        rows = [(_STATS[m["stat"]], m.get("value")) for m in ms]
-    if scope is not None:  # typed-hit/5: a row whose tag the hit's flags lack does not apply
-        keep = [r for r, req in zip(rows, _requires(entry, eid)) if req <= scope]
-        return [(spec[0], spec[1], _int_exact(v, f"{key}.value")) for spec, v in keep]
-    if not need <= tags:
-        raise ValueError(f"{eid} requires {sorted(need)}")
-    return [(spec[0], spec[1], _int_exact(v, f"{key}.value")) for spec, v in rows]
-
-
-def _requires(entry, eid):
-    """Required tags of each row of an index entry, in row order."""
-    if is_v3(entry):
-        return [set(m["tags"]) for m in entry["mods"]]
-    if "mods" not in entry:
-        return [set(_SPECS[eid][0])]
-    return [set(_STATS[m["stat"]][2]) for m in entry["mods"]]
+    if not is_v3(entry):
+        raise ValueError(f"{eid}: support entry of the retired v1 or v2 catalog; recapture the damage snapshot with support "
+                         "catalog v3")
+    if not _matches(entry.get("allowed"), entry.get("excluded"), tags, str(key)):
+        raise ValueError(f"{eid} does not support this skill")
+    return []
 
 
 def _typed(entries, name):
@@ -877,8 +654,8 @@ def scale(ranges: dict, tags: set, selected: tuple, index: dict, *,
         if entry is None:
             raise ValueError(f"unresolved support {key}")
         mods += _mods(key, entry, tags, scope)
-        added[key[0]] = set(entry.get("added", ())) if "mods" in entry else set()
-        used[key[0]] = _used(entry) if "mods" in entry else set()
+        added[key[0]] = set(entry.get("added", ()))
+        used[key[0]] = _used(entry)
     for a, types in added.items():
         if any(types & u for b, u in used.items() if b != a):
             raise ValueError(f"{a} adds a skill type that another selected support filters on")

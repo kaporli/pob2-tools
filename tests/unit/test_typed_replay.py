@@ -1,5 +1,4 @@
 import copy
-from fractions import Fraction
 
 import pytest
 
@@ -12,14 +11,14 @@ from damage_fixtures import make, spell, go, NULL_REQ
 EF, CD = "SupportElementalFocusPlayer", "SupportControlledDestructionPlayer"
 EF_STAT = "support_gem_elemental_damage_+%_final"
 CD_STAT = "support_controlled_destruction_spell_damage_+%_final"
-SUPPORTS = [{"effect_id": EF, "level": 1, "stat_id": EF_STAT, "percent": 25},
-            {"effect_id": CD, "level": 1, "stat_id": CD_STAT, "percent": 30}]
-BOTH = ((EF, 1), (CD, 1))
+# typed-hit/1 snapshots of the retired v1 catalog: refused (the supports are read from the client text, catalog v3).
+V1_SUPPORTS = [{"effect_id": EF, "level": 1, "stat_id": EF_STAT, "percent": 25},
+               {"effect_id": CD, "level": 1, "stat_id": CD_STAT, "percent": 30}]
 
 
 def typed(attack=False, offset=0, prohibited=False, mut=None, **level):
     def conv(d):
-        d.update(schema="catalog.typed_damage/1", supports=copy.deepcopy(SUPPORTS), implicits=[],
+        d.update(schema="catalog.typed_damage/1", supports=[], implicits=[],
                  offsets=[{"effect_id": "fire", "level": 1, "level_row": 7,
                            "offset_ms": offset, "prohibited": prohibited}])
         if mut:
@@ -67,6 +66,11 @@ def test_bad_metadata_raises(mut):
         DamageReplay(*typed(spell={"fire": [1, 1]}, mut=mut))
 
 
+def test_v1_support_entries_are_refused_with_a_pointer_to_v3():
+    with pytest.raises(ValueError, match="retired.*v3"):
+        DamageReplay(*typed(spell={"fire": [1, 1]}, mut=lambda d: d.update(supports=copy.deepcopy(V1_SUPPORTS))))
+
+
 def test_prohibited_support_refused_but_plain_hit_ok():
     args = typed(prohibited=True, spell={"fire": [100, 100]})
     assert_atomic(go(args, None, [req(supports=((EF, 1),))]))
@@ -94,32 +98,23 @@ def test_odd_half_conversion_floors_each_component():
     assert out.hits[0].damage == 15
 
 
-def test_two_supports_scale_separately():
-    out = go(typed(spell={"fire": [100, 100], "physical": [100, 100]}), None, [req(supports=BOTH)])
-    b = out.hits[0].breakdown
-    assert dict(b.before) == {"fire": Fraction(325, 2), "physical": 130}
-    assert out.hits[0].damage == 292
-    assert b.modifiers == ((EF, 1, EF_STAT, 25), (CD, 1, CD_STAT, 30))
-
-
 def test_multidamage_enemy_and_separate_explosion():
     enemy = Enemy(0, (("fire", 50),))
     boom = FollowUp("on_hit", "t", 0, "Boom", "fire", 40)
     out = go(typed(spell={"fire": [100, 100], "cold": [100, 100]}), None,
-             [req(supports=((CD, 1),), enemy=enemy, followups=(boom,))])
+             [req(enemy=enemy, followups=(boom,))])
     b = out.hits[0].breakdown
-    assert dict(b.after) == {"fire": 65, "cold": 130}
+    assert dict(b.after) == {"fire": 50, "cold": 100}
     sec = b.secondary[0]
     assert (sec.kind, sec.damage, sec.source, sec.before_mitigation) == ("on_hit", 20, "Boom", 40)
     assert kinds(out) == ["cast", "impact", "on_hit"]
     assert out.result.trace[-1].owner == "Boom"
 
 
-def test_contact_inherits_primary_supports():
-    out = go(typed(spell={"fire": [100, 100]}), None,
-             [req(supports=((EF, 1),), followups=(FollowUp("contact", "t"),))])
+def test_contact_repeats_the_primary_hit():
+    out = go(typed(spell={"fire": [100, 100]}), None, [req(followups=(FollowUp("contact", "t"),))])
     sec = out.hits[0].breakdown.secondary[0]
-    assert (sec.kind, sec.damage, sec.source, sec.before_mitigation) == ("contact", 125, "fire", 125)
+    assert (sec.kind, sec.damage, sec.source, sec.before_mitigation) == ("contact", 100, "fire", 100)
     assert kinds(out) == ["cast", "impact", "contact"]
 
 

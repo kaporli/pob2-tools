@@ -195,8 +195,9 @@ def compare_hit(engine, world, scn, pob, items, ref, weapon_cache, states):
         res = run_hit(engine, world, scn, eid, weapon_id, worn, given, enemy)
         if not res.result:
             return {**out, "status": "refused", "notes": [f"{state}: {g}" for g in res.gaps]}
-        if any(given) and res.rule != "typed-hit/7":
-            return {**out, "status": "mismatch", "notes": [f"{state}: rule {res.rule}, expected typed-hit/7"]}
+        want = "typed-hit/8" if engine._rule == "typed-hit/8" else "typed-hit/7"  # the v3 support catalog keeps /8
+        if any(given) and res.rule != want:
+            return {**out, "status": "mismatch", "notes": [f"{state}: rule {res.rule}, expected {want}"]}
         fields = hit_fields(pob[f"pob_{state}"]["hit"], res, attack)
         out["fields"][state] = fields
         b = res.hits[0].breakdown
@@ -468,8 +469,8 @@ def main(argv=None):
     engine = DamageReplay(*inputs, passives=(pas_snap, args.passives_hash), gear=(gear_snap, args.gear_hash),
                           constants=constants, conversions=(conv, args.conversions_hash),
                           class_base=(cb_snap, args.class_base_hash))
-    if engine._rule != "typed-hit/6":
-        raise SystemExit("the gear snapshot did not select typed-hit/6")
+    if engine._rule != "typed-hit/8":
+        raise SystemExit("the gear snapshot and the v3 supports did not select typed-hit/8")
     world = v4.make_world(costs, profiles, data, pas_snap, gear_snap)
     index = class_base.load(cb_snap, args.class_base_hash)
     armour = armour_bases.load(armour_bases.capture(i, t), args.armour_hash)

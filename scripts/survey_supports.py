@@ -11,7 +11,7 @@ from pathlib import Path
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "pob2-optimizer"))
-from pob2opt.catalog.hit_supports import classify  # noqa: E402
+from pob2opt.catalog.hit_supports import classify_v3  # noqa: E402
 
 
 def record(s):
@@ -30,7 +30,10 @@ def main():
     modeled, first, only_cost = {}, collections.Counter(), []
     levels = collections.Counter()
     for s in data:
-        mods, info, ignored = classify(record(s))
+        verdict = classify_v3(record(s))
+        mods = verdict["mods"] if verdict["modeled"] else None
+        info = verdict["neutral"] if verdict["modeled"] else verdict["reasons"]
+        ignored = verdict["ignored"]
         n = len(s["levels"])
         if mods is not None:
             modeled[s["id"]] = (mods, info, ignored)
