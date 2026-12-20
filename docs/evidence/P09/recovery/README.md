@@ -62,5 +62,5 @@ all 13 rows (rows batched by PoB excluded). Replay: `tests/unit/test_recovery_mo
 python -m pytest tests -q
 ```
 
-`tests/unit/test_recovery_model.py` (constants `/2`, the model, the timeline, both replays). Python 3.12 and 3.10: 5726 passed, 185 skipped, 1 xfailed, before this test file's last edits; the geometry golden
+`tests/unit/test_recovery_model.py` (constants `/2`, the model, the timeline, both replays). Python 3.12 and 3.10: 5726 passed, 185 skipped, 1 xfailed; the geometry golden
 (`tests/unit/geometry_golden.json`) and `tests/unit/test_pob_free_inventory.py` are in that run and unchanged.
