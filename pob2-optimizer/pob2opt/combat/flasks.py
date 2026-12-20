@@ -93,9 +93,14 @@ GLOBAL = {
 CLAIMED = frozenset(LOCAL) | frozenset(TRIGGERS) | frozenset(GLOBAL)
 
 
-def claims() -> dict:
-    """{stat id: reader} of every stat this module reads (the coverage map imports it)."""
-    return {s: "flask model (combat/flasks.py, opt-in)" for s in sorted(CLAIMED)}
+READER = "flask model (combat/flasks.py, opt-in)"
+
+
+def claims(own=True) -> dict:
+    """{stat id: reader} of the stats this module reads (the coverage map imports it). own=True: every stat, as read from a flask's or
+    charm's own mods (`LOCAL`, `TRIGGERS`) or from the rest of the build (`GLOBAL`). own=False: only the `GLOBAL` stats, which is what
+    the model reads from items, passives and jewels (a flask-local stat on another item or a node is not read)."""
+    return {s: READER for s in sorted(CLAIMED if own else GLOBAL)}
 
 
 def _rate(v, what):
@@ -126,7 +131,8 @@ class Scenario:
     kill_rate: kills per second. rarity_mix: {normal, magic, rare, unique: share of kills} (shares add to 1). monster_power: the base
     Power of a killed monster (the client says an average monster has 1). events: charm trigger events per second by name
     (`TRIGGERS` values). states: any of "low_life", "low_mana" (the flask is used in that state). use_rate_cap: most uses per second of
-    a flask (None: bounded by charges and recovery time only). stats: ((source, stat id, value), ...) of the rest of the build."""
+    a flask (None: bounded by charges and recovery time only). stats: ((source, stat id, value), ...) of the rest of the build (not the
+    `(stat id, value, label)` order of `uptime.Scenario.stats`)."""
 
     kill_rate: float = 0.0
     rarity_mix: tuple = (("normal", 1.0),)

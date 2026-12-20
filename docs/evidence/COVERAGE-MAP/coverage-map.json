@@ -495,6 +495,43 @@
   },
   {
    "by_category": {
+    "mods": 196,
+    "passives": 56,
+    "skills": 9,
+    "supports": 21
+   },
+   "by_status": {
+    "missing": 282
+   },
+   "examples": [
+    "additional_physical_damage_reduction_%_during_flask_effect",
+    "additive_modifiers_to_mana_regeneration_also_apply_to_mana_flask_recovery_amount",
+    "attack_mana_cost_efficiency_+%_if_used_mana_flask_in_past_8_seconds",
+    "base_life_flasks_do_not_recover_life",
+    "base_mana_cost_efficiency_+%_if_used_mana_flask_in_past_8_seconds"
+   ],
+   "package": "flasks and charms",
+   "rank": 14,
+   "top_reasons": [
+    [
+     "item-local stat",
+     136
+    ],
+    [
+     "open subject",
+     70
+    ],
+    [
+     "no id grammar: other unmodeled stat",
+     17
+    ]
+   ],
+   "unlocks_stats": 218,
+   "unlocks_units": 282,
+   "work": "flask and charm charges, effect, duration and use rules"
+  },
+  {
+   "by_category": {
     "mods": 267,
     "passives": 203,
     "skills": 65,
@@ -514,7 +551,7 @@
     "active_skill_poison_effect_+%_final"
    ],
    "package": "bleeding and poison",
-   "rank": 14,
+   "rank": 15,
    "top_reasons": [
     [
      "open subject",
@@ -532,43 +569,6 @@
    "unlocks_stats": 212,
    "unlocks_units": 586,
    "work": "bleed and poison application, magnitude, duration and stacking"
-  },
-  {
-   "by_category": {
-    "mods": 182,
-    "passives": 56,
-    "skills": 9,
-    "supports": 21
-   },
-   "by_status": {
-    "missing": 268
-   },
-   "examples": [
-    "additional_physical_damage_reduction_%_during_flask_effect",
-    "additive_modifiers_to_mana_regeneration_also_apply_to_mana_flask_recovery_amount",
-    "attack_mana_cost_efficiency_+%_if_used_mana_flask_in_past_8_seconds",
-    "base_life_flasks_do_not_recover_life",
-    "base_mana_cost_efficiency_+%_if_used_mana_flask_in_past_8_seconds"
-   ],
-   "package": "flasks and charms",
-   "rank": 15,
-   "top_reasons": [
-    [
-     "item-local stat",
-     122
-    ],
-    [
-     "open subject",
-     70
-    ],
-    [
-     "no id grammar: other unmodeled stat",
-     17
-    ]
-   ],
-   "unlocks_stats": 212,
-   "unlocks_units": 268,
-   "work": "flask and charm charges, effect, duration and use rules"
   },
   {
    "by_category": {
@@ -1323,12 +1323,12 @@
     "conditional": 1068,
     "gate": 0,
     "ignored": 0,
-    "missing": 8536,
-    "modeled": 3343,
+    "missing": 8550,
+    "modeled": 3329,
     "neutral": 0,
     "partial": 270
    },
-   "coverage": 0.252932,
+   "coverage": 0.251873,
    "distinct_stats": 3681,
    "groups": {
     "abyssaleye socketed": {
@@ -1560,13 +1560,13 @@
       "conditional": 435,
       "gate": 0,
       "ignored": 0,
-      "missing": 4784,
-      "modeled": 1575,
+      "missing": 4798,
+      "modeled": 1561,
       "neutral": 0,
       "partial": 71
      },
-     "coverage": 0.229425,
-     "modeled": 1575,
+     "coverage": 0.227385,
+     "modeled": 1561,
      "units": 6865
     },
     "jewel corrupted": {
@@ -1710,7 +1710,7 @@
      "units": 91
     }
    },
-   "modeled": 3343,
+   "modeled": 3329,
    "units": 13217
   },
   "passives": {
@@ -2146,8 +2146,8 @@
    "units": 750
   },
   "flasks and charms": {
-   "coverage": 0.637838,
-   "modeled": 472,
+   "coverage": 0.618919,
+   "modeled": 458,
    "units": 740
   },
   "granted skills and slots": {
@@ -2252,19 +2252,19 @@
   }
  },
  "overall": {
-  "balanced": 0.147654,
+  "balanced": 0.14739,
   "by_status": {
    "conditional": 2566,
    "gate": 2,
    "ignored": 102,
-   "missing": 20709,
-   "modeled": 5162,
+   "missing": 20723,
+   "modeled": 5148,
    "neutral": 34,
    "partial": 292
   },
-  "coverage": 0.17882,
-  "families_mean": 0.173801,
-  "modeled": 5162,
+  "coverage": 0.178335,
+  "families_mean": 0.17326,
+  "modeled": 5148,
   "units": 28867
  },
  "pins": {

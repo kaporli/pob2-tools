@@ -240,7 +240,7 @@ def _dump(rep):
 def test_a_claimed_stat_changes_the_report(stat):
     """The coverage map counts a stat as modeled only if the model reads it: its value must change some output."""
     scenario = dict(kill_rate=2.0, events=tuple((e, 0.3) for e in model.TRIGGERS.values()),
-                    stats=ONE_SLOT + (("s", "charm_slots_probe", 0),))
+                    stats=ONE_SLOT)
     kinds = ["Greater Life Flask", "Medium Mana Flask", "Ruby Charm"]
     implicit = {"Ruby Charm": model.from_mods(INDEX, "Ruby Charm", []).stats}
     changed = False
@@ -263,8 +263,6 @@ def test_a_claimed_stat_changes_the_report(stat):
         if stat == "local_flask_amount_to_recover_+%_when_on_low_life":
             rep = model.report(INDEX, [model.Item(INDEX.base(base)["id"], item0.stats + ((stat, 25),))],
                                model.Scenario(**{**scenario, "states": frozenset({"low_life"})}))
-        if stat == "charms_use_no_charges" or stat == "unique_local_flask_uses_no_charges":
-            pass
         if stat.startswith("local_flask_use_on") or stat == "local_charm_trigger_when_cursed":
             # a trigger changes a charm only if the base has none of its own: give it a charm with no trigger
             base_rep = model.report(INDEX, [model.Item(INDEX.base("Ruby Charm")["id"], ())], model.Scenario(**scenario))

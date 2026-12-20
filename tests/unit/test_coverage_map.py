@@ -304,10 +304,11 @@ def test_the_committed_record_is_well_formed():
 def test_flask_stats_are_claimed_from_the_engine_model():
     """The flask and charm stats the opt-in model reads (#332) are imported from the engine, never listed here."""
     from pob2opt.combat import flasks
-    claims = cm.gear_claims()
-    assert set(flasks.claims()) <= set(claims)
-    assert claims["flask_charges_gained_+%"] == "flask model (combat/flasks.py, opt-in)"
-    assert claims["local_flask_use_on_affected_by_freeze"].startswith("flask model")
+    own, glob = cm.flask_claims()
+    assert own == flasks.claims(True) and glob == flasks.claims(False) and set(glob) < set(own)
+    assert glob["flask_charges_gained_+%"] == "flask model (combat/flasks.py, opt-in)"
+    assert "local_flask_use_on_affected_by_freeze" in own and "local_flask_use_on_affected_by_freeze" not in glob
+    assert "local_flask_amount_to_recover_+%" not in glob  # an item or a node cannot carry a flask's own stat for the model
 
 
 def test_flask_wordings_count_as_evaluated_conditions():

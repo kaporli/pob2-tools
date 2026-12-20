@@ -100,13 +100,20 @@ keeps charm data only for charms, so flask rows use Quality 20. Output: `docs/ev
 `scripts/flask_import.py`: the account API character export (rows with `inventoryId` "Flask": flasks and charms, base type, client mod ids
 and stat values) and a build file (`<Item>` text and the `Flask N` and `Charm N` slots; each line is matched to a flask mod by its stat
 reading through the client stat descriptions). Both give `combat.flasks.Item`s with the base's own trigger. A line or mod that is not mapped is
-listed with its reason. `chayula_import` still lists flasks and charms as not scored by the hit scorer and points at this tool.
+listed with its reason. Unverified: charms are read from rows with `inventoryId` "Flask" like flasks; no real character export is in the
+repository (the existing fixture is synthetic), so the inventory id and the shape of the mod rows of a flask are assumed. The build file slot names
+(`Flask N`, `Charm N`) are the ones the build tool lists. `chayula_import` still lists flasks and charms as not scored by the hit scorer and points at this tool.
 
 ## Coverage
 
 Claimed stats (`combat.flasks.claims()`, imported by `scripts/coverage_map.py`): 64 stat ids, each read by the model (the test
-`test_a_claimed_stat_changes_the_report` runs every one). With them and the new uptime wordings the map goes from 16.09% to 17.88%
-overall; flask mods from 0% to 74% prefix, 73% suffix, 100% implicit; the family "flasks and charms" from 0.14% to 63.78%.
+`test_a_claimed_stat_changes_the_report` runs every one). With them and the new uptime wordings the map goes from 16.09% to 17.83%
+overall; flask mods from 0% to 74% prefix, 73% suffix, 100% implicit; the family "flasks and charms" from 0.14% to 61.89%. A flask's own stats count
+only on flask-domain mods (the model reads them from the flask); the global stats count on items, passives and jewels.
+
+Modeled versus partial: the rule applied is that a reader the model reads and a scoring path consumes counts as modeled even when the model is
+opt-in (as the uptime model already does). Mana stays `partial` because no default or opt-in scoring path consumes the Mana row the way the flask
+rates feed the timeline. Marking the flask units `partial` instead would drop the number; this is a choice for the owner.
 
 ## Refused, with the reason
 
@@ -125,6 +132,7 @@ overall; flask mods from 0% to 74% prefix, 73% suffix, 100% implicit; the family
 
 ## Remaining
 
+Nothing in `ClientScorer` or `score_uptime` calls `uptime_inputs`, `apply_defences` or `recovery`: a caller wires the three feeds by hand.
 Flask-domain during-effect hit lines into the hit rows, guard, ailment immunity as an avoided hit share, instant recovery proportional to the
 pool, a timed use schedule against the hit schedule (the survival timeline uses the average rate), and the remaining 212 stats of the
 "flasks and charms" backlog package.

@@ -227,11 +227,16 @@ def skill_claims():
 
 def gear_claims():
     from pob2opt.catalog import gear
-    from pob2opt.combat import flasks
     out = {s: "gear weapon local" for s in gear._LOCAL}
     out.update({s: "gear armour local" for s in gear._LOCAL_ARMOUR})
-    out.update(flasks.claims())  # flask and charm stats the opt-in flask model reads (#332), in any domain
     return out
+
+
+def flask_claims():
+    """({stat id: reader} of a flask-domain mod, {stat id: reader} of any other source): the stats the opt-in flask model reads (#332).
+    The model reads a flask's own stats only from the flask, and the global ones from items, passives and jewels."""
+    from pob2opt.combat import flasks
+    return flasks.claims(True), flasks.claims(False)
 
 
 def family_of(stat, text=""):
@@ -335,8 +340,7 @@ def analyse(data, lex_version=2):
     rows = {k: v["row"] for k, v in data["stats"].items()}
     words = {k: _english(v) for k, v in texts.items()}
     claims_skill, claims_gear = skill_claims(), gear_claims()
-    from pob2opt.catalog import gear as _gear
-    gear_only = set(_gear._LOCAL) | set(_gear._LOCAL_ARMOUR)  # item-local weapon and armour stats: a node cannot carry them
+    flask_own, flask_global = flask_claims()
     keystone = data["keystones"]
     units, entities = [], []
     memo = {}
@@ -408,6 +412,8 @@ def analyse(data, lex_version=2):
         for stat in m["stats"]:
             if stat in claims_gear:
                 st, rd, why = "modeled", claims_gear[stat], ""
+            elif stat in (flask_own if m["domain"] == "flask" else flask_global):
+                st, rd, why = "modeled", (flask_own if m["domain"] == "flask" else flask_global)[stat], ""
             else:
                 st, rd, why = derived(stat)
             unit("mods", m["id"], group, stat, st, rd, why)
@@ -426,8 +432,8 @@ def analyse(data, lex_version=2):
                               "reader": "keystone rules" if st != "missing" else "", "reason": k["reason"],
                               "family": family_of(stat, k["reason"] + " " + words.get(stat, ""))[0]})
                 continue
-            if stat in claims_gear and stat not in gear_only:
-                st, rd, why = "modeled", claims_gear[stat], ""
+            if stat in flask_global:
+                st, rd, why = "modeled", flask_global[stat], ""
             else:
                 st, rd, why = derived(stat)
             unit("passives", n["id"], group, stat, st, rd, why)
