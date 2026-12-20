@@ -27,6 +27,7 @@ import itertools
 import math
 import re
 from dataclasses import dataclass, field
+from typing import NamedTuple
 
 TYPES = ("power", "frenzy", "endurance")
 MAX_STATES = 512
@@ -43,7 +44,11 @@ class Scenario:
     sources: extra generators ((charge type, trigger, chance percent, label), ...), e.g. from a support or a skill.
     declared: {condition wording: (uptime 0..1, label)}, replacing the computed uptime of that condition.
     charges: {charge type: count}, a fixed count replacing the generated one. hits_per_use: hits a use lands.
-    enemy_hits: use the enemy profile's hit rate as the rate of "hit_taken" events and for the full life uptime."""
+    enemy_hits: use the enemy profile's hit rate as the rate of "hit_taken" events and for the full life uptime.
+    stats: raw stats the build has that its nodes, items and supports do not give ((stat id, value, label), ...).
+    parried_uptime: the share of hits that land on a Parried enemy, where a stat makes hits consume Parried (declared).
+    supports: effect ids of supports the build has that the hit model does not read (its damage catalog refuses them): their
+    charge stats are read from the client all the same."""
 
     duration_s: float
     kill_rate: float = 0.0
@@ -54,8 +59,18 @@ class Scenario:
     expiry: str = "independent"
     hits_per_use: int = 1
     enemy_hits: bool = True
+    stats: tuple = ()
+    parried_uptime: float = 1.0
+    supports: tuple = ()
 
     def __post_init__(self):
+        for st in self.stats:
+            if len(st) != 3 or not isinstance(st[0], str) or type(st[1]) is not int or not isinstance(st[2], str):
+                raise ValueError("stats: (stat id, int value, label)")
+        if not all(isinstance(x, str) for x in self.supports):
+            raise ValueError("supports: effect ids")
+        if isinstance(self.parried_uptime, bool) or not 0 <= self.parried_uptime <= 1:
+            raise ValueError("parried_uptime must be in 0..1")
         if isinstance(self.duration_s, bool) or not isinstance(self.duration_s, (int, float)) or not self.duration_s > 0:
             raise ValueError("duration_s must be a positive number of seconds")
         if self.expiry not in EXPIRY:
@@ -107,24 +122,41 @@ def window_uptime(rate, seconds):
     return -math.expm1(-rate * seconds) if rate > 0 else 0.0
 
 
-NONE = (0.0, "no source", None, None)
+class Stream(NamedTuple):
+    """An event stream: events per second, where the rate comes from, and its structure. kind "trial": `trials` per second, each
+    with chance `p` (hits, crits, uses); "periodic": one event per period, a regular stream (trials = events per second, p = 1);
+    "poisson": no structure (kills, enemy hits, declared rates); "none": no source."""
+
+    events: float
+    basis: str
+    trials: float | None
+    p: float | None
+    kind: str
 
 
-def log_miss(rate, scale=1.0):
-    """ln P(no event in one second) of a stream `(events per s, basis, trials per s, p)`, its chance scaled by `scale`.
-    A stream with trials is regular with independent trials; one without is Poisson."""
-    events, _, trials, p = rate
-    if trials is None:
-        return -events * scale
-    q = p * scale
-    if trials <= 0 or q <= 0:
-        return 0.0
-    return float("-inf") if q >= 1 else trials * math.log1p(-q)
+NONE = Stream(0.0, "no source", None, None, "none")
 
 
-def trial_uptime(logmiss, seconds):
-    """P(at least one event in `seconds`) from `log_miss` values summed over the streams."""
-    return -math.expm1(logmiss * seconds) if logmiss < 0 else 0.0
+def stream_miss(stream, seconds, scale=1.0):
+    """P(no event in `seconds`) of a stream whose chance per event is scaled by `scale`. n = trials in the window; whole trials
+    are independent, the fraction of one counts as that fraction of a trial (a random phase)."""
+    if stream.kind == "none":
+        return 1.0
+    if stream.kind == "poisson":
+        return math.exp(-stream.events * scale * seconds)
+    q = min(1.0, stream.p * scale)
+    n = stream.trials * seconds
+    whole = math.floor(n + 1e-12)
+    frac = n - whole if n - whole > 1e-12 else 0.0
+    return (1.0 - q) ** whole * (1.0 - frac * q)
+
+
+def streams_uptime(pairs, seconds):
+    """P(at least one event in `seconds`) over independent streams: pairs of (stream, chance scale)."""
+    miss = 1.0
+    for stream, scale, *_ in pairs:
+        miss *= stream_miss(stream, seconds, scale)
+    return 1.0 - miss
 
 
 # Wordings of conditions the model reads. Matching is on the game's condition string, case-insensitive.
@@ -196,7 +228,10 @@ class ChargeState:
     basis: str  # "sources", "declared" or "no source"
     maximum_parts: list
     duration_parts: list
-    log_miss: float = 0.0  # ln P(no gain event in one second), from the trial and Poisson streams of the generators
+    streams: list = field(default_factory=list)  # (Stream, chance scale, charges per event) of each generator
+
+    def gain_uptime(self, seconds):
+        return streams_uptime(self.streams, seconds)
 
     @property
     def average(self):
@@ -220,42 +255,74 @@ class ChargeState:
                 "at_least_one": sig(self.at_least_one), "at_maximum": sig(self.at_max)}
 
 
-def trigger_rates(score_rate, hit_pct, crit_pct, melee, scenario, enemy_hit_rate):
-    """{trigger: (events per second, basis, trials per second, chance per trial)}: what each trigger occurs at, from the replay or
-    declared. Hits and crits are trials (one per hit of a use); the others are Poisson (trials None)."""
-    trials = score_rate * scenario.hits_per_use
+def trigger_rates(score_rate, hit_pct, crit_pct, melee, scenario, enemy_hit_rate, bow=False, enabled=(), per_hit=None):
+    """{trigger: Stream}: what each generator trigger occurs at, from the replay or declared.
+
+    score_rate: uses per second. per_hit: hits per second when the skill's own rate is not the hit stream (a skill whose use
+    makes several strikes); None: use rate x hits per use. enabled: triggers some stat of the build enables (consume_parried)."""
+    trials = score_rate * scenario.hits_per_use if per_hit is None else per_hit
     hit_p = hit_pct / 100
     crit_p = hit_p * crit_pct / 100
-    rates = {"hit": (trials * hit_p, "use rate x hits per use x hit chance, timed replay", trials, hit_p),
-             "crit": (trials * crit_p, "hit rate x crit chance", trials, crit_p),
-             "melee_crit": ((trials * crit_p, "hit rate x crit chance, Melee skill only", trials, crit_p) if melee
-                            else (0.0, "no source: not a Melee skill", None, None)),
-             "kill": ((float(scenario.kill_rate), "declared kill rate", None, None) if scenario.kill_rate else NONE),
-             "use": (score_rate, "use rate, timed replay", score_rate, 1.0)}
-    for name in ("hit_taken", "block", "stun"):
+    hit = Stream(trials * hit_p, "use rate x hits per use x hit chance, timed replay", trials, hit_p, "trial")
+    crit = Stream(trials * crit_p, "hit rate x crit chance", trials, crit_p, "trial")
+
+    def none(why):
+        return Stream(0.0, "no source: " + why, None, None, "none")
+    rates = {"hit": hit, "crit": crit,
+             "melee_crit": crit._replace(basis="hit rate x crit chance, Melee skill only") if melee else none("not a Melee skill"),
+             "bow_crit": crit._replace(basis="hit rate x crit chance, Bow only") if bow else none("not a Bow attack"),
+             "kill": Stream(float(scenario.kill_rate), "declared kill rate", None, None, "poisson") if scenario.kill_rate else NONE,
+             "use": Stream(score_rate, "use rate, timed replay", score_rate, 1.0, "trial")}
+    if "consume_parried" in enabled:
+        share = scenario.parried_uptime
+        rates["consume_parried"] = Stream(hit.events * share, "hits count as consuming Parried x declared Parried uptime",
+                                          trials, hit_p * share, "trial")
+    for name in ("hit_taken", "block", "stun", "armour_break", "enemy_block", "kill_shocked", "corpse", "consume_parried"):
+        if name in rates:
+            continue
         if name in scenario.events:
-            rates[name] = (float(scenario.events[name]), "declared", None, None)
+            rates[name] = Stream(float(scenario.events[name]), "declared", None, None, "poisson")
         elif name == "hit_taken" and scenario.enemy_hits and enemy_hit_rate:
-            rates[name] = (float(enemy_hit_rate), "enemy hit rate, evasion not applied (an upper bound)", None, None)
+            rates[name] = Stream(float(enemy_hit_rate), "enemy hit rate, evasion not applied (an upper bound)", None, None,
+                                 "poisson")
         else:
             rates[name] = NONE
     for name, v in scenario.events.items():
-        rates.setdefault(name, (float(v), "declared", None, None))
+        rates.setdefault(name, Stream(float(v), "declared", None, None, "poisson"))
     return rates
+
+
+def skip_consume(stats, snapshot, charge):
+    """(fraction of charges kept on use, cannot consume, parts): the chance not to consume `charge` and the flag that none are."""
+    parts, cannot = [], False
+    for source, stat, value in stats:
+        sk = snapshot["skip_consume"].get(stat)
+        if sk and sk["charge"] in (charge, "all"):
+            parts.append((source, stat, value))
+        elif stat in snapshot["cannot_consume"]:
+            cannot = True
+    keep = min(100, sum(v for _, _, v in parts)) / 100
+    return (1.0 if cannot else keep), cannot, parts
 
 
 def charge_state(charge, stats, snapshot, rates, scenario):
     """The `ChargeState` of one type from the build's raw stats [(source, stat id, value)] and the trigger rates."""
-    gens, more, lmiss = [], 0, 0.0
+    gens, more, pairs = [], 0, []
     maximum_parts, duration_inc = [("Character.ot base", snapshot["character_maxima"][charge])], []
     for source, stat, value in stats:
         g = snapshot["generators"].get(stat)
+        per = snapshot["periodic"].get(stat)
         if g and g["charge"] == charge:
-            chance = 100 if g["kind"] == "always" else value
+            chance = 100 if g["kind"] in ("always", "count") else value
             r = rates.get(g["trigger"], NONE)
-            gens.append((source, stat, g["trigger"], chance, r[0] * chance / 100, r[1]))
-            lmiss += log_miss(r, chance / 100)
-        elif snapshot["more"].get(stat, {}).get("charge") == charge:
+            count = value if g["kind"] == "count" else 1
+            gens.append((source, stat, g["trigger"], chance, r.events * chance / 100 * count, r.basis))
+            pairs.append((r, chance / 100, count))
+        elif per and per["charge"] == charge and value > 0:
+            r = Stream(1000.0 / value, f"one charge every {value} ms, regular", 1000.0 / value, 1.0, "periodic")
+            gens.append((source, stat, "periodic", 100, r.events, r.basis))
+            pairs.append((r, 1.0, 1))
+        elif snapshot["more"].get(stat, {}).get("charge") in (charge, "all"):
             more += value
         elif stat == f"max_{charge}_charges":
             maximum_parts.append((source, value))
@@ -264,8 +331,8 @@ def charge_state(charge, stats, snapshot, rates, scenario):
     for chg, trig, chance, label in scenario.sources:
         if chg == charge:
             r = rates.get(trig, NONE)
-            gens.append(("declared", label, trig, chance, r[0] * chance / 100, "declared source; " + r[1]))
-            lmiss += log_miss(r, chance / 100)
+            gens.append(("declared", label, trig, chance, r.events * chance / 100, "declared source; " + r.basis))
+            pairs.append((r, chance / 100, 1))
     maximum = sum(v for _, v in maximum_parts)
     inc = sum(v for _, v in duration_inc)
     duration = scenario.duration_s * (100 + inc) / 100
@@ -282,7 +349,7 @@ def charge_state(charge, stats, snapshot, rates, scenario):
         basis = "sources" if events > 0 else "no source"
     return ChargeState(charge, maximum, duration, gens, more, events * per_gain, dist, basis,
                        [list(p) for p in maximum_parts],
-                       [["base (declared)", scenario.duration_s]] + [list(p) for p in duration_inc], lmiss)
+                       [["base (declared)", scenario.duration_s]] + [list(p) for p in duration_inc], pairs)
 
 
 @dataclass
@@ -327,11 +394,11 @@ def evaluate_condition(wording, info, charges, rates, scenario, enemy_hit_rate, 
     name = f"{event}_{charge}" if charge else event
     if event == "gain":
         r, basis = charges[charge].charges_per_s, "generated charges per second (trial streams as trials)"
-        u = trial_uptime(charges[charge].log_miss, window)
+        u = charges[charge].gain_uptime(window)
     else:
         stream = rates.get(name, NONE)
-        r, basis = stream[0], stream[1]
-        u = trial_uptime(log_miss(stream), window)
+        r, basis = stream.events, stream.basis
+        u = streams_uptime([(stream, 1.0)], window)
     if negated:
         u = 1.0 - u
     return Condition(wording, kind, u, "sources" if r > 0 else "no source",
@@ -384,3 +451,82 @@ def weighted(evaluate, conditions, charges, base_conditions):
                 cache[key] = float(evaluate(frozenset(on), dict(counts)))
             total += p * cache[key]
     return total, len(cache)
+
+
+def _convolve_capped(a, b, cap):
+    out = [0.0] * (cap + 1)
+    for i, x in enumerate(a):
+        for j, y in enumerate(b):
+            out[min(cap, i + j)] += x * y
+    return out
+
+
+def _binomial(n, p):
+    p = min(1.0, max(0.0, p))
+    return [math.comb(n, k) * p ** k * (1 - p) ** (n - k) for k in range(n + 1)]
+
+
+def _capped_pmf(mean, cap):
+    pmf = [poisson_pmf(mean, g) for g in range(cap)]
+    return pmf + [max(0.0, 1.0 - sum(pmf))]
+
+
+def events_pmf(pairs, strikes, cycle_s, cap):
+    """P(charges generated = g) for g in 0..cap during one use of a consuming skill, before the additional-charge chance.
+
+    pairs: (stream, chance scale, charges per event) of the generators. A trial stream is one trial per strike (binomial), a
+    periodic one whole periods plus the fraction of one, the others Poisson in the use time `cycle_s`. Independent generators."""
+    out = [1.0] + [0.0] * cap
+    for stream, scale, count in pairs:
+        if stream.kind == "none":
+            continue
+        if stream.kind == "trial":
+            ev = _binomial(int(round(strikes)), stream.p * scale)
+        elif stream.kind == "periodic":
+            n = stream.events * cycle_s
+            whole = math.floor(n + 1e-12)
+            frac = max(0.0, n - whole)
+            ev = [0.0] * whole + [1.0 - frac, frac]
+        else:
+            ev = _capped_pmf(stream.events * scale * cycle_s, cap)
+        gen = [0.0] * (cap + 1)
+        for e, x in enumerate(ev):
+            gen[min(cap, e * count)] += x
+        out = _convolve_capped(out, gen, cap)
+    return out
+
+
+def consume_chain(maximum, keep, duration_s, per_use, more_pct):
+    """Stationary distribution of the charges present at the start of a use of a skill that consumes them.
+
+    keep: the chance a charge is not consumed by a use (1: none are). per_use(k): (generator pairs, strikes, seconds per use)
+    when k charges are present. A use consumes every charge not kept, then the generators add charges over the use, each gain
+    event adding one more with chance more_pct. Ageing: a kept charge survives a use of T seconds with chance max(0, 1 - T /
+    duration); a generated one with chance min(1, duration / T). The count is capped at the maximum. The chain is made lazy so it
+    always converges. Returns the distribution over 0..maximum."""
+    m = maximum
+    rows = []
+    for k in range(m + 1):
+        pairs, strikes, t = per_use(k)
+        kept = _binomial(k, keep * max(0.0, 1.0 - t / duration_s)) + [0.0] * (m - k)
+        ev = events_pmf(pairs, strikes, t, m)
+        gain = [0.0] * (m + 1)
+        for e, x in enumerate(ev):  # e events: e charges plus one more for each event with chance more_pct
+            for extra, y in enumerate(_binomial(e, more_pct / 100)):
+                gain[min(m, e + extra)] += x * y
+        thin = min(1.0, duration_s / t) if t > 0 else 1.0
+        aged = [0.0] * (m + 1)
+        for g, x in enumerate(gain):
+            for r, y in enumerate(_binomial(g, thin)):
+                aged[r] += x * y
+        rows.append(_convolve_capped(kept, aged, m))
+    pi = [1.0 / (m + 1)] * (m + 1)
+    for _ in range(200000):
+        nxt = [0.5 * pi[j] + 0.5 * sum(pi[i] * rows[i][j] for i in range(m + 1)) for j in range(m + 1)]
+        done = max(abs(a - b) for a, b in zip(nxt, pi)) < 1e-15
+        pi = nxt
+        if done:
+            break
+    pi = [x if x > 1e-13 else 0.0 for x in pi]  # the iteration leaves noise on states that cannot occur
+    total = sum(pi)
+    return [x / total for x in pi]

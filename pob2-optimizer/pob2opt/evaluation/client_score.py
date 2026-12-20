@@ -130,11 +130,13 @@ class UptimeScore:
     not_modelled: tuple
     reasons: tuple
     states: int
+    consuming: dict | None = None  # a skill that consumes charges: the charges a use gets and the steady-state rate and damage
 
     def as_dict(self):
         return {"schema": "evaluation.uptime_score/1", "community_dps": str(self.community.dps), "weighted_dps": self.weighted_dps,
                 "conditions": list(self.conditions), "charges": self.charges, "not_modelled": list(self.not_modelled),
-                "reasons": list(self.reasons), "states": self.states, "community_digest": self.community.digest}
+                "reasons": list(self.reasons), "states": self.states, "community_digest": self.community.digest,
+                **({"consuming": self.consuming} if self.consuming is not None else {})}
 
 
 def _sig(x, digits=12):
@@ -259,6 +261,77 @@ class ClientScorer:
                                 conditions=build.conditions, counts=dict(build.counts))
         return {**{k: _sig(v) if isinstance(v, float) else v for k, v in out.items()}, "mind_over_matter": mom}
 
+    def _uptime_stats(self, build, scenario, snap):
+        """[(source, stat id, value)] the build has: nodes, worn mods (the gear index, else the snapshot's Mods to Stats by mod id),
+        socketed soul cores (`item["soul_cores"]`, base item ids), the supports' constant stats, and the scenario's own."""
+        opts = modifiers.options_of(self.passives, build.class_name, build.ascendancy)
+        stats = mana_model.raw_stats(self.passives, self.gear, tuple(build.nodes), (), **opts)
+        for item in build.items:
+            for mod in item["mods"]:
+                mid, vals = mod["mod_id"], mod.get("values") or ()
+                if mid in self.gear:
+                    stats += [(f"item:{item['slot']}:{mid}", st, v) for (st, _), v in zip(self.gear[mid]["stats"], vals)]
+                elif mid in snap["mods"]:
+                    rows = snap["mods"][mid]
+                    stats += [(f"item:{item['slot']}:{mid}", st, vals[i] if len(vals) == len(rows) else rng[0])
+                              for i, (st, rng) in enumerate(rows)]
+            for core in item.get("soul_cores", ()):
+                stats += [(f"soul_core:{core}", st, v) for st, v in snap["soul_cores"].get(core, ())]
+        for effect in [e for e, _ in build.supports] + list(scenario.supports):
+            stats += [(f"support:{effect}", st, v) for st, v in snap["supports"].get(effect, ())]
+        return stats + [(f"declared:{label}", st, v) for st, v, label in scenario.stats]
+
+    def _consuming_uptime(self, build, enemy, scenario, snap, community, stats, enabled, bow):
+        """A skill that consumes charges (`Build.charges` is the community method): the charges a use actually gets.
+
+        Per charge count n in 0..maximum the skill is scored with ChargeMethod(n): that gives the use rate, the damage of a use and
+        the strikes. The count at the start of a use is a Markov chain over 0..maximum (`combat.uptime.consume_chain`): each use
+        consumes the charges (unless kept by a skip chance, or the cannot consume flag), and the generators add charges over the
+        use: a trial per strike for hit and crit triggers, time for the others. The weighted dps is total damage over total time
+        in the stationary distribution. Other conditions keep the build's declared values."""
+        from ..combat import uptime as up
+        method = build.charges
+        ctype = community.charges["charge_type"].lower()
+
+        def at(n):
+            probe = {}
+            out = self._score(replace(build, charges=charges_module.ChargeMethod(method.method, n)), enemy, probe)
+            return out, probe
+        first, probe = at(0)
+        if first.status != "scored":
+            return UptimeScore(community, None, (), {}, (), ("uptime base score refused: " + "; ".join(first.reasons),), 0)
+        rates = up.trigger_rates(float(first.rate), first.hit_pct, probe["crit_pct"], probe["melee"], scenario,
+                                 enemy.hit.hit_rate, bow, enabled, per_hit=float(first.rate))
+        state = up.charge_state(ctype, stats, snap, rates, scenario)
+        keep, cannot, skip_parts = up.skip_consume(stats, snap, ctype)
+        top = state.maximum
+        if top > 30:
+            return UptimeScore(community, None, (), {}, (), (f"{ctype} charge maximum {top} is above the model bound 30",), 0)
+        scored = [first]
+        for n in range(1, top + 1):
+            out, _ = at(n)
+            if out.status != "scored":
+                return UptimeScore(community, None, (), {}, (), (f"count {n} was not scored: " + "; ".join(out.reasons),), n)
+            scored.append(out)
+        times = [1.0 / float(o.rate) for o in scored]
+        pi = up.consume_chain(top, keep, state.duration_s,
+                              lambda k: (state.streams, scored[k].charges["strikes"], times[k]), state.more_pct)
+        cycle = sum(p * t for p, t in zip(pi, times))
+        damage = sum(p * float(o.damage) for p, o in zip(pi, scored))
+        weighted = damage / cycle
+        mean = sum(k * p for k, p in enumerate(pi))
+        info = {"charge": ctype, "maximum": top, "keep_charges_pct": _sig(keep * 100), "cannot_consume": cannot,
+                "skip_consume": [list(x) for x in skip_parts], "assumed_charges": method.charges,
+                "charges_per_use": _sig(mean), "distribution": [_sig(p) for p in pi], "uses_per_s": _sig(1.0 / cycle),
+                "damage_per_use": _sig(damage), "community_dps": _sig(float(community.dps)), "weighted_dps": _sig(weighted),
+                "by_charges": [{"charges": k, "strikes": o.charges["strikes"], "uses_per_s": _sig(float(o.rate)),
+                                "damage_per_use": _sig(float(o.damage)), "dps": _sig(float(o.dps))} for k, o in enumerate(scored)],
+                "model": "steady state of the charges at the start of a use; see docs/specs/condition-uptime.md"}
+        shown = state.as_dict()
+        shown.update(distribution=info["distribution"], average=info["charges_per_use"], at_least_one=_sig(1 - pi[0]),
+                     at_maximum=_sig(pi[-1]))
+        return UptimeScore(community, _sig(weighted), (), {ctype: shown}, (), (), top + 1, info)
+
     def score_uptime(self, build: Build, enemy: EnemyProfile, scenario) -> "UptimeScore":
         """The community score of `build` and its uptime-weighted score (#309, opt-in; needs the charge sources snapshot).
 
@@ -272,8 +345,13 @@ class ClientScorer:
         community = self.score(build, enemy)
         if community.status != "scored":
             return UptimeScore(community, None, (), {}, (), ("community score refused",), 0)
+        stats = self._uptime_stats(build, scenario, snap)
+        enabled = {snap["enablers"][st]["trigger"] for _, st, _ in stats if st in snap["enablers"]}
+        weapon = next((w for w in self.weapons if any(i.get("base_id") == w["base_id"] and i.get("slot") == "Weapon 1"
+                                                      for i in build.items)), None)
+        bow = weapon is not None and weapon["class_id"] == "Bow"
         if build.charges is not None:
-            return UptimeScore(community, None, (), {}, (), ("a charge method consumes charges: not modelled with uptime",), 0)
+            return self._consuming_uptime(build, enemy, scenario, snap, community, stats, enabled, bow)
         probe = {}
         base = self._score(replace(build, conditions=frozenset(), counts={}), enemy, probe)
         if base.status != "scored":
@@ -288,10 +366,8 @@ class ClientScorer:
         for entry in base.unapplied:
             if entry[4].startswith("requires "):
                 row_words.update(entry[4][len("requires "):].split(", "))
-        opts = modifiers.options_of(self.passives, build.class_name, build.ascendancy)
-        stats = mana_model.raw_stats(self.passives, self.gear, tuple(build.nodes), tuple(build.items), **opts)
         hit_rate = enemy.hit.hit_rate
-        rates = up.trigger_rates(float(base.rate), base.hit_pct, probe["crit_pct"], probe["melee"], scenario, hit_rate)
+        rates = up.trigger_rates(float(base.rate), base.hit_pct, probe["crit_pct"], probe["melee"], scenario, hit_rate, bow, enabled)
         states = {t: up.charge_state(t, stats, snap, rates, scenario) for t in up.TYPES}
         known = {}
         # Matching is verbatim: a counted row asks for the game's wording ("per Frenzy Charge") or, from a v3 support, its stat id words.
@@ -464,7 +540,7 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", cove
     """A ClientScorer from a Steam install and the reader tools, every snapshot pinned to a given SHA-256.
 
     hashes: {name: hash} for PIN_KEYS, and optionally "jewels" (catalog.jewels/1, #247), "keystones" (catalog.keystones/1,
-    #258) and "charges" (catalog.skill_charges/1, #298: lets a build carry a `combat.charges.ChargeMethod`), "uptime" (catalog.charge_sources/1, #309: enables `score_uptime`) and "mages_legacy" (catalog.mages_legacy/1, #301: the unique belt's
+    #258) and "charges" (catalog.skill_charges/1, #298: lets a build carry a `combat.charges.ChargeMethod`), "uptime" (catalog.charge_sources/2, #309: enables `score_uptime`) and "mages_legacy" (catalog.mages_legacy/1, #301: the unique belt's
     legacy lines give their stats; the rule id gains `+mages-legacy`): without "jewels"
     a build with jewels is refused, without "keystones" a keystone flag stays unapplied, and every pin
     and digest is the same as before. Raises when a capture differs from its hash. supports: the support catalog of the

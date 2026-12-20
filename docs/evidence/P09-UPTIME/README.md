@@ -15,11 +15,11 @@ python scripts/check_condition_uptime_pob.py --install <PoE2 Steam dir> --tools 
 To rerun PoB replace `--pob-results` by `--pob-root <PoB 0.26.0 checkout> --mcp <pob2-mcp checkout> --save-pob <file>` (the `Pob2Engine` class,
 not the MCP server; give absolute paths, the engine changes directory).
 
-## Client facts (`catalog.charge_sources/1`, digest `74508bfc94a554389629985bec52ed2f4250ecca5978673a1a3dfa8c3150adcc`)
+## Client facts (`catalog.charge_sources/2`, digest `2a4451c53c2f655625a4d0354d0d3fbda4eb44d9d4b599b16eecbaed600398a0`)
 
 * Maximum of each charge type: 3 (`Character.ot`).
 * "Recently": ClientStrings `TutorialPanelGlossaryContent80`, "within the last four seconds".
-* 22 generator stat ids (the ones with no English text, such as `add_frenzy_charge_on_kill`, are classified by id only and flagged `classified_by_id`), 3 additional-charge stats, 5 duration stats, 3 maximum stats: all present in the `Stats` table; text kept in the snapshot.
+* 22 generator stat ids at the first version (31 in /2) (the ones with no English text, such as `add_frenzy_charge_on_kill`, are classified by id only and flagged `classified_by_id`), 3 additional-charge stats, 5 duration stats, 3 maximum stats: all present in the `Stats` table; text kept in the snapshot.
 * No base charge duration found (Character.ot and its parent `nothing`, GameConstants, the BuffTemplates rows of the charge buffs, stat descriptions,
   ClientStrings). It is a declared scenario value. PoB's base is 15 s.
 
@@ -48,3 +48,27 @@ frenzy source of 100 percent on kill, base duration 10 s, Herald declared 1.
 | while affected by a herald | 1.0 | declared |
 
 Community score (no condition declared) 47.25 dps; uptime-weighted 116.73 dps.
+
+## Follow-up: Flicker Strike under uptime, supports, soul cores, periodic generators
+
+| File | What |
+|---|---|
+| `flicker-rows.json` | 12 rows (`scripts/check_consuming_uptime_pob.py`): engine weighted dps against the saved PoB Flicker rows at the forced count where generation is certain |
+| `greentusk-frenzied-riposte.json` | real client: the stats read for a worn `GreentuskUnique` and the Frenzied Riposte support, and the resulting frenzy charge state |
+
+```
+python scripts/check_consuming_uptime_pob.py --install <PoE2 Steam dir> --tools <client tools> <check_client_score hashes> \
+  --charges-hash e0faffe6fe6e30f8fe1110fac2c464bd354f27601da1e3c634ea00fa09f19c9a --uptime-hash 2a4451c53c2f655625a4d0354d0d3fbda4eb44d9d4b599b16eecbaed600398a0 \
+  --json docs/evidence/P09-UPTIME/flicker-rows.json
+```
+
+The snapshot is `catalog.charge_sources/2` (31 generator stats, 5 periodic, 7 skip-consume, 5 supports, 117 mods, 9 soul cores), digest `2a4451c53c2f655625a4d0354d0d3fbda4eb44d9d4b599b16eecbaed600398a0` on Python 3.10 and 3.12.
+
+Client facts for Greentusk on Master at Arms: Master at Arms is the Duelist ascendancy start node (no stats). Greentusk is the unique mod
+`GreentuskUnique` (`local_unique_greentusk`, "All Hits count as Consuming the Parried Debuff while in your Main Hand"). The charges come
+from the support Frenzied Riposte (`consume_parry_debuff_on_hit_to_gain_X_frenzy_charges` = 1, "Consumes Parried on Hit to grant 1 Frenzy Charge").
+The soul core "Legacy of Greentusk" gives only parry duration and area. Real client, a Flicker Strike weapon, 0.70 hits a second, 15 s: frenzy average 2.998 of 3.
+
+Oracle result: 12 of 12 rows agree (no generator = PoB at 0 charges; a charge per strike = PoB at 3 and, with two more maximum charges, at 5).
+The earlier 30 of 30 maximum and duration rows still agree. Partial generation, skip consume and ageing are unit tests with stated values
+(`tests/unit/test_charge_generators.py`).

@@ -1,0 +1,57 @@
+{
+ "frenzy": {
+  "additional_charge_chance_pct": 0,
+  "at_least_one": 0.999972579007,
+  "at_maximum": 0.998171751155,
+  "average": 2.99782887353,
+  "basis": "sources",
+  "charge": "frenzy",
+  "charges_per_s": 0.700280112045,
+  "distribution": [
+   2.74209927086e-05,
+   0.000288035637695,
+   0.00151279221478,
+   0.998171751155
+  ],
+  "duration_parts": [
+   [
+    "base (declared)",
+    15
+   ]
+  ],
+  "duration_s": 15.0,
+  "generators": [
+   {
+    "chance_pct": 100,
+    "events_per_s": 0.700280112045,
+    "rate_basis": "hits count as consuming Parried x declared Parried uptime",
+    "source": "support:SupportFrenziedRipostePlayer",
+    "stat": "consume_parry_debuff_on_hit_to_gain_X_frenzy_charges",
+    "trigger": "consume_parried"
+   }
+  ],
+  "maximum": 3,
+  "maximum_parts": [
+   [
+    "Character.ot base",
+    3
+   ]
+  ]
+ },
+ "hit_stream": [
+  0.7002801120448179,
+  "use rate x hits per use x hit chance, timed replay"
+ ],
+ "stats": [
+  [
+   "item:Weapon 1:GreentuskUnique",
+   "local_unique_greentusk",
+   1
+  ],
+  [
+   "support:SupportFrenziedRipostePlayer",
+   "consume_parry_debuff_on_hit_to_gain_X_frenzy_charges",
+   1
+  ]
+ ]
+}

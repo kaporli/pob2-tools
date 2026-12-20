@@ -96,8 +96,8 @@ def rates(**kw):
 def test_trigger_rates_come_from_the_replay_and_the_declared_kill_rate():
     sc, r = rates(kill_rate=0.5)
     assert r["hit"][0] == 1.0 and r["crit"][0] == pytest.approx(0.2) and r["melee_crit"][0] == pytest.approx(0.2)
-    assert r["hit"][2:] == (2.0, 0.5) and r["crit"][2:] == (2.0, pytest.approx(0.1))  # trials per second, chance per trial
-    assert r["kill"][:2] == (0.5, "declared kill rate") and r["kill"][2] is None and r["hit_taken"][0] == 0.0
+    assert r["hit"][2:4] == (2.0, 0.5) and r["crit"][2:4] == (2.0, pytest.approx(0.1))  # trials per second, chance per trial
+    assert r["kill"][:2] == (0.5, "declared kill rate") and r["kill"].kind == "poisson" and r["hit_taken"][0] == 0.0
     assert up.trigger_rates(2.0, 50, 20, False, sc, None)["melee_crit"][0] == 0.0  # not a Melee skill
 
 
@@ -178,7 +178,7 @@ def test_weighted_is_the_expected_value_over_independent_states():
 def test_weighted_mixes_the_charge_count_and_the_maximum_together():
     sc = up.Scenario(10, charges={})
     s = snap()
-    r = {"hit": (1.0, "x", 1.0, 1.0)}
+    r = {"hit": up.Stream(1.0, "x", 1.0, 1.0, "trial")}
     rows = stats(("add_power_charge_on_skill_hit_%", 100))
     st = {t: up.charge_state(t, rows, s, r, sc) for t in up.TYPES}
     p = st["power"].dist
