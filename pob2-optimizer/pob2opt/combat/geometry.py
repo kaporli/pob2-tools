@@ -13,7 +13,9 @@ from __future__ import annotations
 from dataclasses import dataclass
 from math import isqrt
 
+from ..catalog import skill_geometry as catalog
 from ..catalog.skill_geometry import RADIUS, stats_at
+from . import geometry_model as model
 
 LABEL = "proxy clear time"
 NOT_MAP_TIME = "not actual map clear time"
@@ -100,17 +102,54 @@ class SkillGeometry:
     projectiles: int
     pierce: int
     chains: int
+    forks: int = 0  # each fork adds one projectile with the same pierce and chain budget (model choice)
+    chain_range_units: int | None = None
+    chain_range_source: str = "none"  # "declared", "client" or "none"
+    secondary_radius_units: int | None = None
+    tertiary_radius_units: int | None = None
+    part: int = 1  # the stat set the numbers come from
+    counts_unlisted: bool = False  # a later part that lists no count the primary has: contact use is refused
 
     @property
     def contact_cap(self):
         """Most distinct targets projectiles can hit per use: each projectile hits one, pierces `pierce` more and
-        chains `chains` times, one new target per hit. A ceiling, not the number a layout yields."""
-        return self.projectiles * (1 + self.pierce + self.chains)
+        chains `chains` times, one new target per hit, and each fork adds a projectile with the same budget. A ceiling,
+        not the number a layout yields."""
+        return self.projectiles * (1 + self.forks) * (1 + self.pierce + self.chains)
+
+    def radius_of(self, which="primary"):
+        """The primary, secondary or tertiary radius in radius units; None when the skill part lacks it."""
+        try:
+            return {"primary": self.radius_units, "secondary": self.secondary_radius_units,
+                    "tertiary": self.tertiary_radius_units}[which]
+        except KeyError:
+            raise ValueError("radius is 'primary', 'secondary' or 'tertiary'") from None
 
 
-def skill_geometry(snapshot, effect_id, level, radius_units=None):
-    """Read the effect from a skill geometry snapshot. `radius_units` replaces the client radius (for example the
-    radius after area modifiers); the counts always come from the client."""
+def skill_geometry(snapshot, effect_id, level, radius_units=None, *, part=None, supports=(), area_rows=None,
+                   chain_range_units=None, client_chain_range=False, inherit_counts=False):
+    """Read the effect from a skill geometry snapshot. `radius_units` replaces the client radius (a declared value);
+    the counts always come from the client.
+
+    Options (schema /3 snapshot; a plain call reads the primary stat set as before):
+    part: the stat set, 1 is the primary, 2 and up the additional sets. None takes the only part that has any of the
+      tracked stats and refuses when several do.
+    supports: ((support effect id, gem level), ...). Their chain, additional projectile, additional fork and pierce
+      counts add to the skill's (**model choice**), a fork flag turns forking on. A support with any other tracked stat
+      is refused.
+    area_rows: modifier rows (see `geometry_model.area_rows`); every radius scales as `geometry_model.scale_radius`.
+      Refused with `radius_units` (a declared radius is final) and for a skill that has its own area stats.
+    chain_range_units: a declared chain range, in radius units, final.
+    client_chain_range: use the client's chain distance stat (`arc_chain_distance` or `exsanguinate_base_chain_distance`)
+      times (100 + `chaining_range_+%`) / 100, floored (**model choice**: the unit is the radius unit, the files read
+      here do not state it). Refused when the skill has no such stat or with a declared range.
+    inherit_counts: a part above 1 takes the projectile, pierce and chain counts of the primary set that it does not list
+      (**declared**). Without it such a part still reads its own counts, and a contact use of it is refused.
+    """
+    if (part, supports, area_rows, chain_range_units, client_chain_range, inherit_counts) != (
+            None, (), None, None, False, False):
+        return _skill_geometry_3(snapshot, effect_id, level, radius_units, part, supports, area_rows,
+                                 chain_range_units, client_chain_range, inherit_counts)
     stats = stats_at(snapshot, effect_id, level)
     radius = stats.get(RADIUS) if radius_units is None else _int(radius_units, "radius_units", 1)
     if radius is not None and radius < 1:
@@ -136,7 +175,8 @@ class Hits:
     cap: int | None  # the client ceiling that applied, None for an area use
 
 
-def resolve_use(places, geom, mode, aim, origin=(0, 0), t_us=0, center="aim", stacking="refuse"):
+def resolve_use(places, geom, mode, aim, origin=(0, 0), t_us=0, center="aim", stacking="refuse", radius="primary",
+                paths=None):
     """Targets one use hits. `places` are the living targets.
 
     area: every target within radius of the center (the aim point, or the position of the target nearest the aim
@@ -146,22 +186,31 @@ def resolve_use(places, geom, mode, aim, origin=(0, 0), t_us=0, center="aim", st
     When fewer targets are selectable than the skill has projectiles, the extra projectiles may hit the same
     targets. `stacking="stack"` assigns them round-robin over the selected targets, nearest first, one more hit
     each; `"refuse"` (default) raises, because counting one hit per target would undercount.
+    radius: which radius an area use takes, "primary", "secondary" or "tertiary" (a part can hold several).
+    paths: a `geometry_model.Paths`; a contact use then follows projectile paths (pierce, chain range, forks) instead of
+    taking the nearest targets up to the ceiling.
     """
     if mode == "area":
-        if geom.radius_units is None:
-            raise ValueError(f"{geom.effect_id} has no area radius")
+        reach = geom.radius_of(radius)
+        if reach is None:
+            raise ValueError(f"{geom.effect_id} has no {radius} area radius")
         cx, cy = aim
         if center == "primary":
             near = min(range(len(places)), key=lambda i: (_d2(places[i], *aim), i))
             cx, cy = places[near].x, places[near].y
         elif center != "aim":
             raise ValueError("center is 'aim' or 'primary'")
-        inside = [p for p in places if _d2(p, cx, cy) <= geom.radius_units ** 2]
+        inside = [p for p in places if _d2(p, cx, cy) <= reach ** 2]
         return Hits(tuple(p.name for p in inside if p.targetable(t_us)),
                     tuple(p.name for p in inside if not p.targetable(t_us)), None)
     if mode != "contact":
         raise ValueError("mode is 'area' or 'contact'")
+    if geom.counts_unlisted:
+        raise ValueError(f"{geom.effect_id} part {geom.part} lists no projectile, pierce or chain count that the primary "
+                         "stat set has; declare inherit_counts=True or use an area use")
     ok = [p for p in places if p.targetable(t_us)]
+    if paths is not None:
+        return Hits(model.resolve_paths(ok, geom, origin, paths, stacking), (), geom.contact_cap)
     order = sorted(range(len(ok)), key=lambda i: (_d2(ok[i], *origin), i))
     names = [ok[i].name for i in order[:geom.contact_cap]]
     extra = geom.projectiles - len(names)
@@ -184,6 +233,8 @@ class Cast:
     center: str = "aim"
     max_casts: int = 10_000
     stacking: str = "refuse"  # several projectiles on one target: "refuse" or "stack"
+    radius: str = "primary"  # area uses: which radius ("primary", "secondary", "tertiary")
+    paths: object = None  # a geometry_model.Paths: contact uses follow projectile paths
 
     def __post_init__(self):
         if self.mode not in ("area", "contact"):
@@ -194,6 +245,10 @@ class Cast:
         _int(self.max_casts, "max_casts", 1)
         if self.stacking not in ("refuse", "stack"):
             raise ValueError("stacking is 'refuse' or 'stack'")
+        if self.radius not in ("primary", "secondary", "tertiary"):
+            raise ValueError("radius is 'primary', 'secondary' or 'tertiary'")
+        if self.paths is not None and not isinstance(self.paths, model.Paths):
+            raise ValueError("paths is a geometry_model.Paths")
 
 
 @dataclass(frozen=True)
@@ -235,11 +290,11 @@ class ProxyClear:
         return d
 
 
-def _best_aim(alive, geom, t_us, center):
+def _best_aim(alive, geom, t_us, center, radius="primary"):
     """Aim at the living target position whose use hits most targets; ties go to the earlier target."""
     best = None
     for p in alive:
-        n = len(resolve_use(alive, geom, "area", (p.x, p.y), t_us=t_us, center=center).targets)
+        n = len(resolve_use(alive, geom, "area", (p.x, p.y), t_us=t_us, center=center, radius=radius).targets)
         if best is None or n > best[0]:
             best = (n, (p.x, p.y))
     return best[1]
@@ -284,8 +339,9 @@ def simulate(route, geom, cast, survival=None):
                 continue
             if stop_casts >= cast.max_casts:
                 return result(False, "max_casts reached")
-            aim = _best_aim(alive, geom, hit_t, cast.center) if cast.mode == "area" else stop.origin
-            h = resolve_use(alive, geom, cast.mode, aim, stop.origin, hit_t, cast.center, cast.stacking)
+            aim = _best_aim(alive, geom, hit_t, cast.center, cast.radius) if cast.mode == "area" else stop.origin
+            h = resolve_use(alive, geom, cast.mode, aim, stop.origin, hit_t, cast.center, cast.stacking,
+                            cast.radius, cast.paths)
             for name in h.targets:
                 hp[name] -= cast.damage_per_hit
                 damage += cast.damage_per_hit
@@ -300,3 +356,83 @@ def simulate(route, geom, cast, survival=None):
             stop_casts += 1
             t = t + cast.interval_us if hp else hit_t
     return result(True, "all stops cleared")
+
+
+_CHAIN_FLAGS = ("base_projectiles_cannot_chain", "skill_cannot_chain_from_enemies")
+_SUPPORT_STATS = ("number_of_chains", "number_of_additional_projectiles", "number_of_additional_forks_base",
+                  "projectile_base_number_of_targets_to_pierce", "chaining_range_+%")
+_COUNT_STATS = ("base_number_of_projectiles", "number_of_additional_projectiles", "number_of_projectiles_override",
+                "projectile_base_number_of_targets_to_pierce", "number_of_chains")
+_CHAIN_BASE = ("arc_chain_distance", "exsanguinate_base_chain_distance")
+
+
+def _skill_geometry_3(snapshot, effect_id, level, radius_units, part, supports, area_rows, chain_range, client_chain,
+                      inherit_counts):
+    if snapshot.get("schema") != catalog.SCHEMA_3:
+        raise ValueError("part, supports, area rows and chain range need a catalog.skill_geometry/3 snapshot")
+    if part is None:
+        have = catalog.geometry_parts(snapshot, effect_id)
+        if len(have) > 1:
+            raise ValueError(f"{effect_id}: stat sets {have} all carry geometry stats; declare a part")
+        part = have[0] if have else 1
+    stats = stats_at(snapshot, effect_id, level, part)
+    flags = set(catalog.flags_at(snapshot, effect_id, part))
+    if "projectile_randomly_fork_chain_or_pierce" in flags or "chance_to_fork_extra_projectile_%" in stats:
+        raise ValueError(f"{effect_id}: random fork, chain or pierce is not modeled")
+    unlisted = False
+    if part != 1:
+        inherited = {n: v for n, v in stats_at(snapshot, effect_id, level, 1).items()
+                     if n in _COUNT_STATS and n not in stats}
+        if inherit_counts:  # declared: the part takes the primary's counts it does not list
+            stats = {**inherited, **stats}
+        else:  # the part lists no such count; a contact use of it is refused rather than read as one projectile
+            unlisted = bool(inherited)
+    own = [n for n in catalog.OWN_AREA if n in stats]
+    for sid, slevel in supports:
+        extra = stats_at(snapshot, sid, slevel)
+        stray = sorted(n for n in extra if n not in _SUPPORT_STATS)
+        if stray:
+            raise ValueError(f"support {sid}: stats {stray} are not modeled")
+        sflags = set(catalog.flags_at(snapshot, sid))
+        if "projectile_randomly_fork_chain_or_pierce" in sflags:
+            raise ValueError(f"support {sid}: random fork, chain or pierce is not modeled")
+        if "number_of_projectiles_override" in stats and "number_of_additional_projectiles" in extra:
+            raise ValueError(f"{effect_id}: a fixed projectile count ignores support {sid}'s additional projectiles; "
+                             "refused")
+        flags |= sflags
+        stats = {**stats, **{n: stats.get(n, 0) + v for n, v in extra.items()}}
+    if radius_units is not None and area_rows is not None:
+        raise ValueError("a declared radius is final; it cannot take area rows")
+    if area_rows is not None and own:
+        raise ValueError(f"{effect_id}: the skill has its own area stats {own}; modified radius not computed")
+    radii = [stats.get(RADIUS), stats.get("active_skill_base_secondary_area_of_effect_radius"),
+             stats.get("active_skill_base_tertiary_area_of_effect_radius")]
+    if radius_units is not None:
+        radii[0] = _int(radius_units, "radius_units", 1)
+    if area_rows is not None:
+        radii = [model.scale_radius(r, area_rows) if r else r for r in radii]
+    radii = [r if r and r >= 1 else None for r in radii]
+    if "number_of_projectiles_override" in stats:
+        projectiles = stats["number_of_projectiles_override"]
+    elif "base_number_of_projectiles" in stats or "number_of_additional_projectiles" in stats:
+        projectiles = stats.get("base_number_of_projectiles", 0) + stats.get("number_of_additional_projectiles", 0)
+    else:
+        projectiles = 1
+    chains = 0 if flags & set(_CHAIN_FLAGS) else stats.get("number_of_chains", 0)
+    forks = 0 if "projectiles_cannot_fork" in flags else (
+        (1 if "projectiles_fork" in flags else 0) + stats.get("number_of_additional_forks_base", 0))
+    if chain_range is not None and client_chain:
+        raise ValueError("declare a chain range or take the client's, not both")
+    source, reach = "none", None
+    if chain_range is not None:
+        source, reach = "declared", _int(chain_range, "chain_range_units", 1)
+    elif client_chain:
+        bases = [n for n in _CHAIN_BASE if n in stats]
+        if len(bases) != 1:
+            raise ValueError(f"{effect_id}: no single client chain distance stat ({bases})")
+        source, reach = "client", stats[bases[0]] * (100 + stats.get("chaining_range_+%", 0)) // 100
+        if reach < 1:
+            raise ValueError(f"{effect_id}: client chain range is not positive")
+    return SkillGeometry(effect_id, level, radii[0], max(projectiles, 1),
+                         stats.get("projectile_base_number_of_targets_to_pierce", 0), chains, forks, reach, source,
+                         radii[1], radii[2], part, unlisted)
