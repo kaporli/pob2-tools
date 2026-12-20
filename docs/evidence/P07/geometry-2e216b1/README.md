@@ -26,9 +26,9 @@ Oracle result: static, 479 effects present in both, 478 equal, 0 different, 1 wh
 the client radius for 49 of 49 and `AreaOfEffectRadiusMetres` equals radius / 10 for 49 of 49 (unit check). Skipped: 213 effects with no radius in
 the output (not area skills in PoB's main skill), 5 whose PoB main skill is another effect of the gem. The tests use synthetic fixtures and need no client or PoB.
 
-## Second PR: schema /3
+## Third PR: schema /3
 
-Capture and oracle for `catalog.skill_geometry/3` (spec section "Client data, second PR"). The `/2` files above are unchanged and still load.
+Capture and oracle for `catalog.skill_geometry/3` (spec section "Client data, third PR"). The `/2` files above are unchanged and still load.
 
 ```powershell
 python -m pob2opt.catalog.skill_geometry --install $game --tools $tools --schema 3 --out $D/skill_geometry_3.json
