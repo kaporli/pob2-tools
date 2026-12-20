@@ -65,6 +65,8 @@ class Build:
     choices: tuple = ()  # round 3: ((passive graph id, "Str" | "Dex" | "Int"), ...), the attribute of each "+5 to any Attribute" node
     ascendancy: str | None = None  # client ascendancy id ("Witch3b"); read only with passives="v3" (switchable node options)
     charges: object = None  # #298, opt-in: a combat.charges.ChargeMethod for a skill that consumes charges (needs the charges snapshot)
+    extra_increased: tuple = ()  # #329 (opt-in): ((percent, None), ...) extra increased damage of every type, in the build's own pool
+    extra_more: tuple = ()  # #329 (opt-in): ((percent, None), ...) extra more damage multipliers
     distance: object = None  # support catalog v4: metres to the target, for supports whose damage scales with distance
     derive_weapon_neutrals: bool = False  # opt-in: weapon base stats that need a skill tag the skill lacks are skipped (`implicits.neutral_for`)
     derive_low_life: bool = False  # opt-in: a worn "You count as on Low Life" mod (client stat you_count_as_low_life) declares LOW_LIFE_WORDS
@@ -552,7 +554,7 @@ class ClientScorer:
                              items=tuple(build.items), conditions=build.conditions, counts=counts,
                              rewards=build.rewards, jewels=tuple(build.jewels), choices=tuple(build.choices),
                              enemy_states=tuple(build.enemy_states), ascendancy=build.ascendancy, charges=build.charges,
-                             distance=build.distance, hand=hand,
+                             distance=build.distance, hand=hand, extra_increased=build.extra_increased, extra_more=build.extra_more,
                              neutral_weapon_stats=(implicits.neutral_for(self.replay.skill_tags(build.skill))
                                                    if build.derive_weapon_neutrals else frozenset()))
         try:

@@ -7,7 +7,7 @@ Each socketed spell is scored by the existing hit model at its own gem level, wi
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from fractions import Fraction
 
 from ..combat import triggers as trg, uptime as up
@@ -34,7 +34,7 @@ class TriggerScenario:
 class SpellResult:
     effect: str
     level: int
-    damage: Fraction  # one cast: expected damage with hit chance and crit, the hidden support's modifier applied
+    damage: Fraction  # one cast: expected damage with hit chance and crit, the hidden support's rows in the hit model
     rate: Fraction  # casts per second
     dps: Fraction
     cooldown_us: int
@@ -116,11 +116,14 @@ def score_trigger(scorer, snapshot, meta, source: Build, spells, enemy: EnemyPro
         return TriggerScore(community, Fraction(0), community.dps, rate, (), info, ("no Energy is gained from the source skill",))
     results, reasons = [], []
     for spell, built in zip(plan.spells, spells):
+        # The hidden support's rows join the spell's own increased and more damage (one pool), not a separate factor.
+        built = replace(built, extra_increased=tuple(built.extra_increased) + (((plan.damage_inc_pct, None),) if plan.damage_inc_pct else ()),
+                        extra_more=tuple(built.extra_more) + (((plan.damage_more_pct, None),) if plan.damage_more_pct else ()))
         out = scorer._score(built, enemy)
         if out.status != "scored":
             return _refused(community, f"{built.skill}: " + "; ".join(out.reasons), info)
         cast = rate if not spell.cooldown_us else trg.spell_rate(spell, rate)
-        damage_one = out.damage * Fraction(100 + plan.damage_inc_pct, 100) * Fraction(100 + plan.damage_more_pct, 100)
+        damage_one = out.damage
         results.append(SpellResult(spell.effect, spell.level, damage_one, cast, damage_one * cast, spell.cooldown_us, cast < rate))
     triggered = sum((r.dps for r in results), Fraction(0))
     return TriggerScore(community, triggered, community.dps + triggered, rate, tuple(results), info, tuple(reasons))

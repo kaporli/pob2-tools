@@ -220,9 +220,7 @@ def spell_rate(spell, rate):
     return rate
 
 
-NO_DAMAGE = "base_deal_no_damage"  # a meta gem deals no damage itself: it is never scored as a hit
-FLAG = "triggered_by_generic_ongoing_trigger"
-CLAIMED = frozenset(EVENTS) | {INCREASED, AT_MAX, TOTAL, GEN_STAT, REFUND_STAT, DAMAGE_STAT, COST_STAT, NO_DAMAGE, FLAG}
+CLAIMED = frozenset(EVENTS) | {INCREASED, AT_MAX, TOTAL, GEN_STAT, REFUND_STAT, DAMAGE_STAT, COST_STAT}
 
 
 def modeled(snapshot):

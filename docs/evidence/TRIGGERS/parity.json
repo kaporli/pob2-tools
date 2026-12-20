@@ -257,15 +257,15 @@
     "triggered_dps": true
    },
    "engine": {
-    "energy_per_event": "3/50",
-    "energy_per_second": 0.043165467625899276,
-    "events_per_trigger": "2000",
+    "energy_per_event": "3/100",
+    "energy_per_second": 0.043478260869565216,
+    "events_per_trigger": "4000",
     "max_energy": 120.0,
     "source_hit_pct": 100,
-    "source_speed": 0.7194244604316546,
+    "source_speed": 1.4492753623188406,
     "threshold": 77079.0,
-    "trigger_rate": 0.00035971223021582735,
-    "triggered_dps": 0.6398830935251798
+    "trigger_rate": 0.00036231884057971015,
+    "triggered_dps": 0.6445199275362319
    },
    "id": "fire-hit-sunder-unique-l84",
    "oracle": {
@@ -288,15 +288,15 @@
     "triggered_dps": true
    },
    "engine": {
-    "energy_per_event": "939/50",
-    "energy_per_second": 13.510791366906474,
-    "events_per_trigger": "7",
+    "energy_per_event": "897/100",
+    "energy_per_second": 13.0,
+    "events_per_trigger": "14",
     "max_energy": 120.0,
     "source_hit_pct": 100,
-    "source_speed": 0.7194244604316546,
+    "source_speed": 1.4492753623188406,
     "threshold": 275.0,
-    "trigger_rate": 0.10277492291880781,
-    "triggered_dps": 182.82374100719423
+    "trigger_rate": 0.10351966873706005,
+    "triggered_dps": 184.1485507246377
    },
    "id": "fire-hit-sunder-unique-l20",
    "oracle": {
@@ -350,15 +350,15 @@
     "triggered_dps": true
    },
    "engine": {
-    "energy_per_event": "939/50",
-    "energy_per_second": 13.510791366906474,
-    "events_per_trigger": "4",
+    "energy_per_event": "897/100",
+    "energy_per_second": 13.0,
+    "events_per_trigger": "8",
     "max_energy": 70.0,
     "source_hit_pct": 100,
-    "source_speed": 0.7194244604316546,
+    "source_speed": 1.4492753623188406,
     "threshold": 275.0,
-    "trigger_rate": 0.17985611510791366,
-    "triggered_dps": 66.75269784172662
+    "trigger_rate": 0.18115942028985507,
+    "triggered_dps": 67.23641304347827
    },
    "id": "lightning-hit-sunder-unique-l20",
    "oracle": {

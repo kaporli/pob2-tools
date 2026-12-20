@@ -32,10 +32,14 @@ Modelled: Cast on Critical (a Critical Hit of the source skill), Fire Spell on H
 source). Refused with a reason, not scored: every other Energy rule.
 
 * Ailment based (Shock, Freeze, Ignite, Elemental Ailment, Ranged Attack on ...) need an ailment model that is not there.
-* Cast on Block, Dodge, Charm use, Stunned, Damage Taken, Melee Kill, Death, Minion Death, Channelling, Invocations: the engine has
-  no event model for them. Cast when Damage Taken, Cast on Melee Kill and Cast when Stunned also state their Energy without the
-  division by 100 in the client text while their stat names say centienergy (the Power based ones divide): the unit is not settled by the
-  client, so they are not scored. Open question for the owner.
+* Cast on Block, Dodge, Charm use, Stunned, Damage Taken, Melee Kill, Melee Stun, Death, Minion Death, Channelling, Invocations: the engine has
+  no event model for them (none is scored).
+* Unit of the Energy stats ("centienergy"). The handlers in `skill_stat_descriptions.csd` divide most families by 100
+  (`divide_by_one_hundred_2dp_if_required`: Cast on Critical, the Hit gems, Block, Ignite, Shock, Freeze), so a stat of 100 gives 1 Energy.
+  A few handlers do not divide and show the raw value: Cast on Death (`cast_on_death_gain_X_centienergy_on_death` 100 beside a maximum of
+  100, so a raw unit), Cast when Damage Taken (30) and Cast when Stunned (50), which are raw by plausibility next to spell costs of tens of
+  Energy. Cast on Melee Kill (300), Melee Stun (200, 1000) have a raw text but a per-Power name and are unsettled: refused. The model
+  reads the divisor from the format string of each stat and refuses a stat whose handler does not divide by 100.
 * A stat is only modelled when its text states the divisor 100 (`plan` refuses otherwise).
 
 Other triggers (the item and support granted `Triggered` skills such as Dreamer's Wrath, the Herald of Chayula additional effect) do not
@@ -46,10 +50,11 @@ converts Decay consumed, which needs the additional-effect rows of #323 and the 
 ## Model (choices for #135)
 
 Per event: energy = min(X/100 x Power x damage / Ailment Threshold, Power) x (1 + Energy modifier) x (1 + source modifier), cut down to
-a whole centienergy. Events per trigger = ceil(maximum / energy), with the refund: each spell independently pays half its cost with the
+a whole centienergy (unverified: no client source states this rounding; the oracle rounds Energy gains down to 0.01 and the model matches it). Events per trigger = ceil(maximum / energy), with the refund: each spell independently pays half its cost with the
 Retention chance. Trigger rate = events per second / events per trigger, each spell held to 1 / its cooldown. Triggered damage per cast
-is the hit model's expected damage of the spell at its own gem level (hit chance and crit), times (100 - 20) / 100; the spell's mana is not
-paid. `total_dps` = the source's community dps + the triggered dps. Choices:
+is the hit model's expected damage of the spell at its own gem level (hit chance and crit). The hidden support's rows join the spell's own pools: its increased damage (`damage_+%` by meta gem level) is added to
+the spell's other increased damage (100 + 400 percent is x6, not x10) and `trigger_meta_gem_damage_+%_final` is a more multiplier
+(`HitRequest.extra_increased`, `extra_more`; default empty). The spell's mana is not paid. `total_dps` = the source's community dps + the triggered dps. Choices:
 
 1. The base Energy of one event is capped at Power: the text says "the percentage of the Ailment Threshold the hit will deal", and a percentage
    of a threshold is at most 100.
@@ -65,6 +70,9 @@ paid. `total_dps` = the source's community dps + the triggered dps. Choices:
 9. Enemy rarity and level are declared; Unique power is the client's fixed 20.
 
 ## Oracle
+
+The oracle uses the best Energy source among all its skills, which includes the default attack of an equipped weapon (Mace Strike); the
+rows record the picked source and the engine scores that source. Parity is within 1 percent on every row.
 
 PoB 0.26.0 (2e216b1) as test oracle only (`scripts/trigger_oracle.py`, `scripts/check_trigger_skills.py`): see
 `docs/evidence/TRIGGERS/README.md`.

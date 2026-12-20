@@ -33,7 +33,7 @@ HASHES = {
 }
 SKILLS = {"Cast on Critical": "MetaCastOnCritPlayer", "Fire Spell on Hit": "MetaCastFireSpellOnHitPlayer",
           "Thundergod's Wrath": "MetaCastLightningSpellOnHitPlayer", "Fireball": "FireballPlayer", "Spark": "SparkPlayer",
-          "Sunder": "SunderPlayer", "Boundless Energy": "SupportBoundlessEnergyPlayer", "Energy Retention": "SupportEnergyRetentionPlayer"}
+          "Sunder": "SunderPlayer", "Mace Strike": "Melee1HMacePlayer", "Boundless Energy": "SupportBoundlessEnergyPlayer", "Energy Retention": "SupportEnergyRetentionPlayer"}
 WEAPON = "Metadata/Items/Weapons/OneHandWeapons/OneHandMaces/FourOneHandMace1"  # "Wooden Club"
 RARITY = {20: "Unique", 5: "Rare"}
 TOL = 1e-3  # relative: the oracle prints 14 significant digits, the engine is exact; the first two rows differ by rounding only
@@ -61,7 +61,9 @@ def main(argv=None):
 
         def build(name, level):
             return cs.Build(r["class"], r["level"], SKILLS[name], level, items=items, rewards=None)
-        source = build(*r["source"])
+        # The oracle uses the best Energy source among all its skills (`picked`): the default attack of the equipped weapon can win.
+        picked = r["picked"]["message"].rsplit(": ", 1)[1]
+        source = build(*(r["source"] if picked == r["source"][0] else (picked, 20)))
         spells = tuple(build(n, lv) for n, lv in r["spells"])
         supports = tuple((SKILLS[n], lv) for n, lv in r["supports"])
         scenario = tr.TriggerScenario(RARITY[r["power"]], r["enemy_level"])
@@ -82,8 +84,8 @@ def main(argv=None):
                       "trigger_rate": o["SkillTriggerRate"], "triggered_dps": o["TotalDPS"], "threshold": o["EnemyAilmentThreshold"]}
         checks = {"max_energy": close(engine["max_energy"], o["MaxEnergy"], 1e-9),
                   "threshold": engine["threshold"] == o["EnemyAilmentThreshold"],
-                  "energy_per_second": close(engine["energy_per_second"], o["EnergyPerSecond"], 0.05 if "hit" in r["id"] else 0.02),
-                  "trigger_rate": close(engine["trigger_rate"], o["SkillTriggerRate"], 0.05 if "hit" in r["id"] else 0.02),
+                  "energy_per_second": close(engine["energy_per_second"], o["EnergyPerSecond"], 0.01),
+                  "trigger_rate": close(engine["trigger_rate"], o["SkillTriggerRate"], 0.01),
                   "triggered_dps": close(engine["triggered_dps"], o["TotalDPS"], 0.02)}
         row.update(status="ok" if all(checks.values()) else "mismatch", checks=checks, engine=engine, oracle=oracle_row)
         rows.append(row)

@@ -5,13 +5,11 @@ Spec: `docs/specs/trigger-skills.md`. Steam build 27491293. Oracle: PoB 0.26.0 a
 | File | What |
 |---|---|
 | `pob-oracle.json` | PoB outputs for 12 plain builds: Cast on Critical (Spark source, Fireball and Spark triggered, Boundless Energy, Energy Retention, gem levels 1, 10, 20, rare and unique power, enemy levels 20, 70, 84), Fire Spell on Hit and Thundergod's Wrath (Sunder source, Wooden Club). `scripts/trigger_oracle.py` |
-| `parity.json` | the engine rows beside them (`scripts/check_trigger_skills.py`): 12 of 12 ok |
+| `parity.json` | the engine rows beside them (`scripts/check_trigger_skills.py`): 12 of 12 ok (tolerance 1 percent) |
 
 Compared per row: maximum Energy (exact), the monster Ailment Threshold of the client against the oracle's table (exact), Energy per second,
 trigger rate and the DPS of the triggered spell. Cast on Critical rows agree to 1e-6 relative (the oracle prints 14 digits): Energy per event,
-events per trigger (5, 2000, refund mix), trigger rate and DPS. The melee Hit rows (Fire Spell on Hit, Thundergod's Wrath) agree on the trigger
-rate within 4 percent: the engine's Energy per hit is 3.7 percent above the oracle's for the Sunder source (cause not found; Sunder's own
-`AverageDamage` differs from the stored hit the oracle uses). The tolerance for those rows is 5 percent.
+events per trigger (5, 2000, refund mix), trigger rate and DPS. The melee Hit rows agree within 1 percent too. PoB picks the best Energy source of all its skills: on the Unique melee rows that is the default Mace Strike, not Sunder, so the oracle records the picked source (`picked`) and the engine scores that source. The one Sunder row (rare) agrees to 0.4 percent.
 The hidden support of Fire Spell on Hit adds 20 percent increased damage per gem level (400 percent at level 20) and no final modifier; Cast on
 Critical's has the final -20 percent. Both are read from the client.
 
@@ -21,11 +19,11 @@ Critical's has the final -20 percent. Both are read from the client.
 
 | | before | after |
 |---|---|---|
-| overall (pooled) | 16.09% (4646 modeled) | 16.19% (4674) |
-| skills | 9.04% (686) | 9.24% (701) |
-| supports | 9.63% (149) | 10.47% (162) |
+| modeled units (pooled) | 4646 (16.09%) | 4646 (16.09%) |
+| partial units (pooled) | 292 | 314 |
+| skills partial / supports partial | 0 / 0 | 12 / 10 |
 
-Modelled: three meta skills and their hidden supports, Boundless Energy and Energy Retention. The rest of the trigger package (the item and
+Opt-in scoring counts as `partial`, as the mana model does, so the modeled coverage number does not move; the partial count rises by 22 units. Counted: three meta skills and their hidden supports, Boundless Energy and Energy Retention. The rest of the trigger package (the item and
 support granted `Triggered` skills, invocations, the ailment and defence based meta gems) stays missing for the reasons in the spec.
 
 ## Repeat

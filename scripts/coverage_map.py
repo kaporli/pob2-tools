@@ -360,9 +360,10 @@ def analyse(data, lex_version=2):
         per, first = [], len(units)
         for stat in s["stats"]:
             if kind == "trigger":
-                st, rd, why = (("modeled", "energy trigger model (opt-in)", "") if stat in trig["stats"]
+                st, rd, why = (("partial", "energy trigger model (opt-in, score_trigger)", "scored only in the opt-in trigger model")
+                               if stat in trig["stats"]
                                else ("missing", "", "not read by the energy trigger model"))
-                ufam = family_of(stat, words.get(stat, ""))[0] if st == "modeled" else fam
+                ufam = family_of(stat, words.get(stat, ""))[0] if st == "partial" else fam
             elif kind == "hit":
                 st, rd, why = classify_skill_stat(stat, claims_skill)
                 ufam = family_of(stat, words.get(stat, ""))[0]
@@ -374,7 +375,7 @@ def analyse(data, lex_version=2):
                           "status": st, "reader": rd, "reason": why, "family": ufam})
         if kind in ("hit", "trigger"):
             status = "modeled" if per and all(p == "modeled" for p in per) else (
-                "partial" if "modeled" in per else "missing")
+                "partial" if ("modeled" in per or "partial" in per) else "missing")
             reason = "" if status == "modeled" else next((u["reason"] for u in units[first:] if u["status"] != "modeled"),
                                                          "no damage stat the engine reads")
             if not per:
@@ -391,18 +392,19 @@ def analyse(data, lex_version=2):
         for stat, (kind, why) in s["stats"].items():
             st = kind if kind in SUPPORT_BUCKETS else "modeled" if kind == "modeled" else "missing"
             claimed = s["id"] in trig["supports"] and stat in trig["stats"]
+            claimed = claimed and st == "missing"  # a stat the support catalog already models keeps its status
             if claimed:
-                st = "modeled"
+                st = "partial"  # scored only in the opt-in trigger model, as the mana model is
             per.append(st)
             units.append({"category": "supports", "entity": s["id"], "group": "support", "stat": stat, "status": st,
-                          "reader": ("energy trigger model (opt-in)" if claimed else "support catalog v4") if st == "modeled" else "",
+                          "reader": ("energy trigger model (opt-in, score_trigger)" if claimed else "support catalog v4") if st in ("modeled", "partial") else "",
                           "reason": "" if st == "modeled" else (f"{st}: counted apart, not applied" if st in SUPPORT_BUCKETS
                                                                 else (why or kind)),
                           "family": family_of(stat, words.get(stat, ""))[0]})
-        if (s["modeled"] or s["id"] in trig["supports"]) and all(p == "modeled" for p in per):
+        if s["modeled"] and all(p == "modeled" for p in per):
             status, reason = "modeled", ""
         else:
-            status = "partial" if "modeled" in per else "missing"
+            status = "partial" if ("modeled" in per or "partial" in per) else "missing"
             extra = sorted({p for p in per if p in SUPPORT_BUCKETS})
             reason = (s["reasons"] or ([f"stats counted apart: {', '.join(extra)}"] if extra else ["no stat the engine reads"]))[0]
         entities.append({"category": "supports", "entity": s["id"], "name": s["name"], "status": status, "reason": reason,

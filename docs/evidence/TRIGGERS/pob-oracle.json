@@ -51,6 +51,10 @@
      "TriggerRateCap": null
     }
    },
+   "picked": {
+    "level": 20,
+    "message": "Cast on Critical's Trigger: Spark"
+   },
    "power": 20,
    "source": [
     "Spark",
@@ -113,6 +117,10 @@
      "TotalDot": 0,
      "TriggerRateCap": null
     }
+   },
+   "picked": {
+    "level": 20,
+    "message": "Cast on Critical's Trigger: Spark"
    },
    "power": 20,
    "source": [
@@ -177,6 +185,10 @@
      "TriggerRateCap": null
     }
    },
+   "picked": {
+    "level": 20,
+    "message": "Cast on Critical's Trigger: Spark"
+   },
    "power": 5,
    "source": [
     "Spark",
@@ -239,6 +251,10 @@
      "TotalDot": 0,
      "TriggerRateCap": null
     }
+   },
+   "picked": {
+    "level": 20,
+    "message": "Cast on Critical's Trigger: Spark"
    },
    "power": 20,
    "source": [
@@ -303,6 +319,10 @@
      "TriggerRateCap": null
     }
    },
+   "picked": {
+    "level": 10,
+    "message": "Cast on Critical's Trigger: Spark"
+   },
    "power": 20,
    "source": [
     "Spark",
@@ -365,6 +385,10 @@
      "TotalDot": 0,
      "TriggerRateCap": null
     }
+   },
+   "picked": {
+    "level": 20,
+    "message": "Cast on Critical's Trigger: Spark"
    },
    "power": 20,
    "source": [
@@ -434,6 +458,10 @@
      "TriggerRateCap": null
     }
    },
+   "picked": {
+    "level": 20,
+    "message": "Cast on Critical's Trigger: Spark"
+   },
    "power": 20,
    "source": [
     "Spark",
@@ -502,6 +530,10 @@
      "TriggerRateCap": null
     }
    },
+   "picked": {
+    "level": 20,
+    "message": "Cast on Critical's Trigger: Spark"
+   },
    "power": 20,
    "source": [
     "Spark",
@@ -569,6 +601,10 @@
      "TriggerRateCap": null
     }
    },
+   "picked": {
+    "level": 20,
+    "message": "Fire Spell on Melee Hit's Trigger: Mace Strike"
+   },
    "power": 20,
    "source": [
     "Sunder",
@@ -631,6 +667,10 @@
      "TotalDot": 0,
      "TriggerRateCap": null
     }
+   },
+   "picked": {
+    "level": 20,
+    "message": "Fire Spell on Melee Hit's Trigger: Mace Strike"
    },
    "power": 20,
    "source": [
@@ -695,6 +735,10 @@
      "TriggerRateCap": null
     }
    },
+   "picked": {
+    "level": 20,
+    "message": "Fire Spell on Melee Hit's Trigger: Sunder"
+   },
    "power": 5,
    "source": [
     "Sunder",
@@ -757,6 +801,10 @@
      "TotalDot": 0,
      "TriggerRateCap": null
     }
+   },
+   "picked": {
+    "level": 20,
+    "message": "Thundergod's Wrath's Trigger: Mace Strike"
    },
    "power": 20,
    "source": [

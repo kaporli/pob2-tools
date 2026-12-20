@@ -42,13 +42,14 @@
    "by_category": {
     "mods": 35,
     "passives": 34,
-    "skills": 1248,
-    "supports": 181
+    "skills": 1254,
+    "supports": 187
    },
    "by_status": {
     "gate": 2,
     "ignored": 8,
-    "missing": 1488
+    "missing": 1494,
+    "partial": 6
    },
    "examples": [
     "%_chance_to_trigger_skill_on_parry",
@@ -66,7 +67,7 @@
     ],
     [
      "no id grammar: other unmodeled stat",
-     106
+     110
     ],
     [
      "open subject",
@@ -74,7 +75,7 @@
     ]
    ],
    "unlocks_stats": 600,
-   "unlocks_units": 1498,
+   "unlocks_units": 1510,
    "work": "trigger conditions, energy, meta gems and invocation"
   },
   {
@@ -306,6 +307,46 @@
   },
   {
    "by_category": {
+    "mods": 292,
+    "passives": 49,
+    "skills": 8,
+    "supports": 86
+   },
+   "by_status": {
+    "ignored": 1,
+    "missing": 419,
+    "neutral": 1,
+    "partial": 14
+   },
+   "examples": [
+    "abyss_socketable_movement_speed_is_only_base_+%_per_15_spirit_up_to_+40%",
+    "active_skill_base_area_of_effect_radius",
+    "all_resistances_%_per_equipped_corrupted_item",
+    "all_skill_gem_quality_+",
+    "ambushing_strikes_inflict_corrupted_blood_%_damage_dealt"
+   ],
+   "package": "item properties",
+   "rank": 9,
+   "top_reasons": [
+    [
+     "item-local stat",
+     204
+    ],
+    [
+     "open subject",
+     72
+    ],
+    [
+     "no id grammar: other unmodeled stat",
+     69
+    ]
+   ],
+   "unlocks_stats": 251,
+   "unlocks_units": 435,
+   "work": "item level, requirements, sockets, quality, corruption, swap and equip rules"
+  },
+  {
+   "by_category": {
     "mods": 319,
     "passives": 293,
     "skills": 112,
@@ -322,7 +363,7 @@
     "active_skill_consume_enemy_fully_broken_armour_to_gain_hit_damage_stun_multiplier_+%"
    ],
    "package": "stun, pin and crowd control",
-   "rank": 9,
+   "rank": 10,
    "top_reasons": [
     [
      "open subject",
@@ -340,46 +381,6 @@
    "unlocks_stats": 250,
    "unlocks_units": 798,
    "work": "stun, heavy stun, daze, pin, knockback, blind and thresholds"
-  },
-  {
-   "by_category": {
-    "mods": 292,
-    "passives": 49,
-    "skills": 2,
-    "supports": 79
-   },
-   "by_status": {
-    "ignored": 1,
-    "missing": 419,
-    "neutral": 1,
-    "partial": 1
-   },
-   "examples": [
-    "abyss_socketable_movement_speed_is_only_base_+%_per_15_spirit_up_to_+40%",
-    "active_skill_base_area_of_effect_radius",
-    "all_resistances_%_per_equipped_corrupted_item",
-    "all_skill_gem_quality_+",
-    "ambushing_strikes_inflict_corrupted_blood_%_damage_dealt"
-   ],
-   "package": "item properties",
-   "rank": 10,
-   "top_reasons": [
-    [
-     "item-local stat",
-     204
-    ],
-    [
-     "open subject",
-     72
-    ],
-    [
-     "no id grammar: other unmodeled stat",
-     63
-    ]
-   ],
-   "unlocks_stats": 250,
-   "unlocks_units": 422,
-   "work": "item level, requirements, sockets, quality, corruption, swap and equip rules"
   },
   {
    "by_category": {
@@ -611,12 +612,13 @@
    "by_category": {
     "mods": 352,
     "passives": 32,
-    "skills": 12,
+    "skills": 15,
     "supports": 18
    },
    "by_status": {
     "ignored": 4,
-    "missing": 410
+    "missing": 410,
+    "partial": 3
    },
    "examples": [
     "all_attack_damage_can_electrocute",
@@ -641,8 +643,8 @@
      53
     ]
    ],
-   "unlocks_stats": 187,
-   "unlocks_units": 414,
+   "unlocks_stats": 190,
+   "unlocks_units": 417,
    "work": "content outside a character's build: maps, atlas, heist, expedition, ritual, gold"
   },
   {
@@ -1819,18 +1821,18 @@
     "conditional": 0,
     "gate": 0,
     "ignored": 0,
-    "missing": 6884,
-    "modeled": 701,
+    "missing": 6887,
+    "modeled": 686,
     "neutral": 0,
-    "partial": 0
+    "partial": 12
    },
-   "coverage": 0.092419,
+   "coverage": 0.090442,
    "distinct_stats": 1872,
    "entities": {
-    "coverage": 0.004172,
+    "coverage": 0.002782,
     "missing": 482,
-    "modeled": 3,
-    "partial": 234,
+    "modeled": 2,
+    "partial": 235,
     "total": 719
    },
    "groups": {
@@ -1881,13 +1883,13 @@
       "conditional": 0,
       "gate": 0,
       "ignored": 0,
-      "missing": 1,
-      "modeled": 5,
+      "missing": 2,
+      "modeled": 0,
       "neutral": 0,
-      "partial": 0
+      "partial": 4
      },
-     "coverage": 0.833333,
-     "modeled": 5,
+     "coverage": 0.0,
+     "modeled": 0,
      "units": 6
     },
     "gem delivery": {
@@ -1937,13 +1939,13 @@
       "conditional": 0,
       "gate": 0,
       "ignored": 0,
-      "missing": 0,
-      "modeled": 5,
+      "missing": 1,
+      "modeled": 0,
       "neutral": 0,
-      "partial": 0
+      "partial": 4
      },
-     "coverage": 1.0,
-     "modeled": 5,
+     "coverage": 0.0,
+     "modeled": 0,
      "units": 5
     },
     "item delivery": {
@@ -1993,13 +1995,13 @@
       "conditional": 0,
       "gate": 0,
       "ignored": 0,
-      "missing": 1,
-      "modeled": 5,
+      "missing": 2,
+      "modeled": 0,
       "neutral": 0,
-      "partial": 0
+      "partial": 4
      },
-     "coverage": 0.833333,
-     "modeled": 5,
+     "coverage": 0.0,
+     "modeled": 0,
      "units": 6
     },
     "passive delivery": {
@@ -2045,7 +2047,7 @@
      "units": 158
     }
    },
-   "modeled": 701,
+   "modeled": 686,
    "units": 7585
   },
   "supports": {
@@ -2053,18 +2055,18 @@
     "conditional": 0,
     "gate": 2,
     "ignored": 102,
-    "missing": 1248,
-    "modeled": 162,
+    "missing": 1251,
+    "modeled": 149,
     "neutral": 34,
-    "partial": 0
+    "partial": 10
    },
-   "coverage": 0.104651,
+   "coverage": 0.096253,
    "distinct_stats": 1035,
    "entities": {
-    "coverage": 0.038217,
+    "coverage": 0.034395,
     "missing": 657,
-    "modeled": 30,
-    "partial": 98,
+    "modeled": 27,
+    "partial": 101,
     "total": 785
    },
    "groups": {
@@ -2073,17 +2075,17 @@
       "conditional": 0,
       "gate": 2,
       "ignored": 102,
-      "missing": 1248,
-      "modeled": 162,
+      "missing": 1251,
+      "modeled": 149,
       "neutral": 34,
-      "partial": 0
+      "partial": 10
      },
-     "coverage": 0.104651,
-     "modeled": 162,
+     "coverage": 0.096253,
+     "modeled": 149,
      "units": 1548
     }
    },
-   "modeled": 162,
+   "modeled": 149,
    "units": 1548
   }
  },
@@ -2178,9 +2180,9 @@
    "units": 313
   },
   "damage scaling and elemental rules": {
-   "coverage": 0.569334,
-   "modeled": 932,
-   "units": 1637
+   "coverage": 0.568543,
+   "modeled": 929,
+   "units": 1634
   },
   "damage taken, reflect and thorns": {
    "coverage": 0.578667,
@@ -2203,8 +2205,8 @@
    "units": 349
   },
   "item properties": {
-   "coverage": 0.305921,
-   "modeled": 186,
+   "coverage": 0.284539,
+   "modeled": 173,
    "units": 608
   },
   "leech, regeneration and recovery": {
@@ -2223,8 +2225,8 @@
    "units": 1233
   },
   "map, atlas and league content": {
-   "coverage": 0.151639,
-   "modeled": 74,
+   "coverage": 0.145492,
+   "modeled": 71,
    "units": 488
   },
   "minions and companions": {
@@ -2288,25 +2290,25 @@
    "units": 632
   },
   "triggers and meta skills": {
-   "coverage": 0.006631,
-   "modeled": 10,
-   "units": 1508
+   "coverage": 0.000662,
+   "modeled": 1,
+   "units": 1511
   }
  },
  "overall": {
-  "balanced": 0.137202,
+  "balanced": 0.134608,
   "by_status": {
    "conditional": 2595,
    "gate": 2,
    "ignored": 102,
-   "missing": 21168,
-   "modeled": 4674,
+   "missing": 21174,
+   "modeled": 4646,
    "neutral": 34,
-   "partial": 292
+   "partial": 314
   },
-  "coverage": 0.161915,
-  "families_mean": 0.154619,
-  "modeled": 4674,
+  "coverage": 0.160945,
+  "families_mean": 0.15364,
+  "modeled": 4646,
   "units": 28867
  },
  "pins": {

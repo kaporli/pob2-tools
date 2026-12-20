@@ -104,11 +104,15 @@ def main(argv=None):
             engine.call("set_main_skill", {"group": group, "skill": skill})
             stats = engine.call("get_stats", {"all": True})
             rows[label] = {k: stats.get(k) for k in KEYS}
+        engine.call("set_main_skill", {"group": 1, "skill": 2})
+        # PoB uses the best Energy source of all its skills, which includes the default attack of an equipped weapon (Mace Strike).
+        picked = engine.eval_lua("local m = build.calcsTab.mainEnv.player.mainSkill; return { message = m.infoMessage, level = "
+                                 "m.activeEffect.level }")
         info = engine.eval_lua("local r = { power = build.calcsTab.mainEnv.modDB:Sum('BASE', nil, 'MonsterPower'), "
                                "level = build.calcsTab.mainEnv.enemyLevel }; return r")
         out["rows"].append({"id": ident, "class": cls, "level": level, "meta": meta, "meta_level": mlevel, "spells": spells,
                             "supports": supports, "source": source, "weapon": weapon, "power": power, "enemy_level": elevel,
-                            "info": info, "out": rows})
+                            "info": info, "picked": picked, "out": rows})
         print(ident, rows["triggered"]["SkillTriggerRate"], rows["triggered"]["MaxEnergy"], rows["triggered"]["EnergyPerSecond"])
     path = Path(args.out)
     path.parent.mkdir(parents=True, exist_ok=True)

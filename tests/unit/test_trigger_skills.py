@@ -187,3 +187,21 @@ def test_no_energy_gives_no_triggered_damage_and_a_reason():
     p = trg.plan(snapshot(), "meta", 1, [("ball", 1)])
     assert trg.energy_per_event(p, F(1), F(10 ** 9), 1) == 0
     assert trg.events_per_trigger(p, F(0)) is None
+
+
+def test_the_hidden_supports_increased_damage_shares_the_pool_of_the_spells_own_increases():
+    scorer = tcs.scorer()
+    enemy = tcs.bare()
+    snap = snapshot()
+    snap["effects"]["fire"] = {**snap["effects"]["ball"]}
+    snap["effects"]["meta_support"]["levels"] = {trg.INCREASED: {"1": 400}}
+    plain = scorer.score(tcs.build(), enemy).damage
+    own = scorer.score(tcs.build(extra_increased=((100, None),)), enemy).damage
+    assert own == plain * 2  # 100 percent increased
+    out = tr.score_trigger(scorer, snap, "meta", tcs.build(), (tcs.build(extra_increased=((100, None),)),), enemy,
+                           tr.TriggerScenario("Rare", 10), meta_level=1)
+    got = out.spells[0].damage
+    # 100 + 400 percent increased in one pool is x6, then the final -20 percent: x4.8 (not x10 x 0.8)
+    assert abs(got / plain - F(48, 10)) < F(1, 100), (got, plain)
+    alone = tr.score_trigger(scorer, snap, "meta", tcs.build(), (tcs.build(),), enemy, tr.TriggerScenario("Rare", 10), meta_level=1)
+    assert abs(alone.spells[0].damage / plain - F(4)) < F(1, 100)  # (1 + 4) x 0.8
