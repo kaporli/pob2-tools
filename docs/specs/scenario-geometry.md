@@ -1,4 +1,4 @@
-# Scenario geometry and proxy clear time (#82, first PR)
+# Scenario geometry and proxy clear time (#82, first PR; survival gate in the second)
 
 Opt-in modules: `catalog/skill_geometry.py` (client data) and `combat/geometry.py` (model). No existing module,
 result or pinned digest changes. The output is labelled `proxy clear time` and `not actual map clear time`.
@@ -54,11 +54,33 @@ aim policy, `hit_delay_us`, `damage_per_hit`, cast interval, route legs and spee
   is travel plus waiting plus fight. A fight ends at the hit that kills the last target.
 * Radius after area modifiers is not computed. `skill_geometry(..., radius_units=)` takes it as a declared value.
 
-## Survival gate: not in this PR
+## Survival gate (`combat/survival_run.py`, opt-in)
 
-`incoming.survival` decides a build against explicit enemy hits. No scenario declares incoming hits or resource pressure, and there is no P09
-survival-pressure spec to take them from. The result carries `survival: {modeled: false, practical_gate: false}`. Missing: a declared incoming-damage
-workload per target and time, and the P09 thresholds. Until then the suite stays proxy-only and cannot pass the practical gate.
+`simulate(route, geom, cast, survival=Scenario(defences, rules, Workload(hits), Recovery()))`. Without `survival` the result is unchanged:
+`survival: {modeled: false, practical_gate: false}`. There is no P09 survival-pressure spec, so the incoming workload is a **declared scenario input**.
+
+Declared: `EnemyHit(at_us, hit, count, interval_us, stop, source)`, where `hit` is an `incoming.Hit` (damage per type, accuracy, crit, penetration, overwhelm).
+`at_us` is on the route clock; `count` hits repeat every `interval_us`. A `source` (target name at route stop `stop`, a pack member or the boss) hits only from
+the moment that stop is reached until that target dies; without a source the hits run on the clock. At most 100000 expanded hits; a source that is not a target
+of its stop is refused. `Recovery(life_per_s, energy_shield_per_s, mana_per_s)` is declared and defaults to 0.
+
+Client or existing engine: the pools come from the build (`incoming.Defences`: life, energy shield, mana with `mana_share=100` for Mind Over Matter), and each hit goes
+through `incoming.taken_per_hit` (armour, resistances, penetration, overwhelm, expected crit) and its pool order (`_reduce`: energy shield, then mana, then life; chaos first).
+Mana regeneration may be taken from `mana_model.regeneration` (client rate) and passed as `mana_per_s`.
+
+Result `survival`: `modeled: true`, `died_at_us` (None if alive), `completed` (clear complete and alive), `practical_gate`, `reason`, `hits_applied`, `hits_skipped`
+(not active), `end_us`, `life_left`, `energy_shield_left`, `mana_left`, `min_life`, `not_modeled`. Death is life at 0. The gate is false when the build dies (reason
+"build dies at T us before the last target dies" on a complete clear) and when the clear is incomplete.
+
+Model choices (the client files read here settle none): every declared hit lands, evasion is not applied (worst case); incoming resolves before the player's kill at the
+same instant, so a hit at the end of the clear counts and a source hits up to the instant it dies; recovery is continuous, capped at the pool; invulnerability windows
+(`Place.windows`) stop only the player's damage, incoming hits go on unless the source is declared dead; the timeline steps every hit, exactly.
+Not modeled: life regeneration and energy shield recharge from client data (0 unless declared), block, suppression, recoup, leech, flasks, damage taken modifiers,
+enemy behaviour, hits from targets while the player travels (declare them without a source).
+
+Oracle (`scripts/check_survival_run.py`, PoB 0.26.0 2e216b1 as test oracle, 63 saved defence rows): one hit repeating, no recovery. The timeline's hits to die equal
+ceil(NumberOfMitigatedDamagingHits) on 61 rows and ceil(TotalNumberOfHits) on the 48 of them with no evade chance. Two rows (165.9 and 161.65 PoB hits) are batched by PoB after 50
+iterations; the exact timeline gives 170 and 171 and they are listed, not compared. Replay without PoB: `test_pob_hits_to_die_replay`. Evidence: `docs/evidence/P09/survival-run`.
 
 ## Not modeled
 
@@ -74,6 +96,6 @@ multiple stat sets (parts above 1), area modifiers, hit overlap between a projec
 | Movement contributes to clear time | done | `test_movement_contributes_to_clear_time` |
 | Damage during invulnerability contributes zero | done | `test_invulnerable_boss_takes_no_damage_and_only_windows_count`, `test_boss_dies_across_two_windows` |
 | Multi-target effects cannot hit more targets than allowed | done | `test_contact_never_exceeds_cap` |
-| A build dying before completion fails | not in this PR | needs an incoming-damage workload, see above |
-| Incoming damage / resource pressure per P09 | not in this PR | no P09 survival-pressure spec |
+| A build dying before completion fails | done, against a declared workload | `test_dies_before_completion_fails`, `test_survives_passes`, `test_death_in_an_incomplete_run_is_reported`, `test_incomplete_clear_fails_with_its_reason`, `test_hit_at_the_instant_of_the_last_kill_counts`; oracle `test_pob_hits_to_die_replay` |
+| Incoming damage / resource pressure per P09 | done as a declared workload (no P09 spec): hits, recovery, Mind Over Matter mana | `test_recovery_between_hits_saves_the_build`, `test_mind_over_matter_mana_is_spent_before_life_and_regenerates`, `test_mitigation_applies_to_each_hit`, `test_invulnerability_windows_do_not_stop_incoming_damage`, `test_source_hits_end_when_the_source_dies` |
 | Not labelled actual map clear time | done | `test_label_and_survival_scope` |

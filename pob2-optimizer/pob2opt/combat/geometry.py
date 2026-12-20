@@ -5,7 +5,8 @@ units per second, time in microseconds. The target layout, the aim policy, the h
 and the boss targetability windows are declared scenario inputs, not game data. The client supplies the skill area
 radius and the projectile, pierce and chain counts. See docs/specs/scenario-geometry.md for what is and is not modeled.
 
-The result is a proxy clear time. It is not a map clear time and it has no survival gate.
+The result is a proxy clear time. It is not a map clear time. It has a survival gate only when `simulate` is given a declared
+incoming workload (combat/survival_run.py).
 """
 from __future__ import annotations
 
@@ -225,10 +226,12 @@ class ProxyClear:
     blocked_hits: int
     max_targets_in_a_use: int
     uses: tuple  # (stop index, hit time us, targets hit, targets blocked)
+    survival: dict | None = None  # set when simulate() is given a survival scenario (combat/survival_run.py)
 
     def to_dict(self):
-        d = {k: getattr(self, k) for k in self.__dataclass_fields__ if k != "uses"}
-        d.update(uses=[[s, t, list(h), list(b)] for s, t, h, b in self.uses], note=NOT_MAP_TIME, survival=SURVIVAL)
+        d = {k: getattr(self, k) for k in self.__dataclass_fields__ if k not in ("uses", "survival")}
+        d.update(uses=[[s, t, list(h), list(b)] for s, t, h, b in self.uses], note=NOT_MAP_TIME,
+                 survival=SURVIVAL if self.survival is None else self.survival)
         return d
 
 
@@ -242,21 +245,29 @@ def _best_aim(alive, geom, t_us, center):
     return best[1]
 
 
-def simulate(route, geom, cast):
-    """Proxy clear time of `route` with one skill: travel, then casts until every target at the stop is dead."""
+def simulate(route, geom, cast, survival=None):
+    """Proxy clear time of `route` with one skill: travel, then casts until every target at the stop is dead.
+    `survival` (a survival_run.Scenario) adds the declared incoming workload: the result's `survival` then says whether the
+    build is alive when the last target dies."""
     _int(route.speed_units_per_s, "speed_units_per_s", 1)
     t = travel = wait = casts = kills = damage = blocked = widest = 0
     uses = []
+    arrivals, killed = {}, {}
 
     def result(done, reason):
+        gate = None
+        if survival is not None:
+            from .survival_run import evaluate
+            gate = evaluate(survival, route, arrivals, killed, t, done, reason)
         return ProxyClear(LABEL, t if done else None, done, reason, travel, t - travel - wait, wait, casts, kills,
-                          damage, blocked, widest, tuple(uses))
+                          damage, blocked, widest, tuple(uses), gate)
 
     for si, stop in enumerate(route.stops):
         _int(stop.leg_units, "leg_units")
         leg = -(-stop.leg_units * US // route.speed_units_per_s)
         t += leg
         travel += leg
+        arrivals[si] = t
         hp = {p.name: p.hp for p in stop.layout.places}
         stop_casts = 0
         while hp:
@@ -280,6 +291,7 @@ def simulate(route, geom, cast):
                 damage += cast.damage_per_hit
             for name in [n for n in dict.fromkeys(h.targets) if hp[n] <= 0]:
                 del hp[name]
+                killed[(si, name)] = hit_t
                 kills += 1
             blocked += len(h.blocked)
             widest = max(widest, len(set(h.targets)))
