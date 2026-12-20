@@ -108,10 +108,10 @@ Dexterity (the Dexterity tattoo is a choice), so the PoB parity cannot exercise 
 gem description files: `gem_stat_descriptions.csd`, then `meta_gem_stat_descriptions.csd`, then the files of `client_stats.FILES`; read through
 `client_stats.load_support` and lexicon version 3, `fixtures/stat_lexicon_support.json`). It is the only catalog since #292: the v1 and v2
 catalogs, a hand table of 26 stats, are retired (`project_supports(tables, "v1" or "v2")`, `capture(..., supports="v2")` and a snapshot
-that holds their entries are refused with a pointer to v3); the table is `scripts/support_stat_table.py`, a test reference, and
+that holds their entries are refused with a pointer to v3); the table is `scripts/support_stat_table.py`, a test reference. Geometry-only ids are neutral by an id rule without a text check (`hit_supports._GEOMETRY`: the 8 `support_*area_of_effect_+%[_final]` ids of this build, approaching_storms, concentrated_effect, corrupting_cry, echoing_cry, next_skill_used_from_readied_gains, spell_cascade, upheaval, zerphis_legacy, and `wall_maximum_length_+%`, which has no text), and
 `scripts/check_support_table.py` compares it with the client text (20 of the 26 rows are equal, the others listed in
 `docs/evidence/P07/supports-client-434e656/README.md`). The damage hash moved from `6a14155b...` (v2) to `890901cb...`. A v3 snapshot on a
-typed-hit/6 engine selects **typed-hit/8** (a snapshot without supports keeps typed-hit/6, and a typed-hit/1 to /5 engine refuses supports): typed-hit/6 plus supports read from v3 entries. `hit_supports.v3_rows` turns each v3 mod into a modifier row (source
+typed-hit/6 engine selects **typed-hit/8** (the rule is chosen by the snapshot holding v3 support entries: a v3 snapshot with an empty `supports` list keeps typed-hit/6, and a typed-hit/1 to /5 engine refuses supports): typed-hit/6 plus supports read from v3 entries. `hit_supports.v3_rows` turns each v3 mod into a modifier row (source
 `support:<effect id>`: `Damage`, `ElementalDamage` or `<Type>Damage` INC and MORE, `<Type>Min` and `<Type>Max` BASE for added damage, Speed,
 Accuracy, CritChance; Penetration stays unapplied as a name the hit does not read) and `modifiers.bucket` applies them with the character's
 rows. So the hit tags, `conditions` and `counts` judge a support row like any other, and `Breakdown.applied` and `unapplied` list

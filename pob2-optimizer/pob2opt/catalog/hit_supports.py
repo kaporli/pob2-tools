@@ -317,6 +317,10 @@ def stat_class(stat, client=None, effect=None):
     refused (reason). `client` is `client_stats.load()` output: when the stat has description text it must agree.
     `effect` is the support's effect id: without agreeing description text the words before the damage type or the keyword must be in its name, else
     they may be a scope or a condition (not read) and the stat is refused."""
+    # Geometry-only ids are exempt from the text check: they size an area or a wall and never change one hit's damage, and
+    # `wall_maximum_length_+%` has no description text. In this build: the 8 `support_*area_of_effect_+%[_final]` ids
+    # (approaching_storms, concentrated_effect, corrupting_cry, echoing_cry, next_skill_used_from_readied_gains, spell_cascade,
+    # upheaval, zerphis_legacy) and `wall_maximum_length_+%`.
     if _GEOMETRY.match(stat):
         return {"stat": stat, "status": "neutral"}
     if _ailment(stat):

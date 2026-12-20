@@ -338,6 +338,12 @@ def test_v3_support_row_with_a_tag_the_hit_lacks_is_unapplied():
     assert any(u[0] == "support:SupArea" and u[4] == "scope: needs Area" for u in b.unapplied)
 
 
+def test_typed_hit_8_is_selected_by_the_presence_of_v3_support_entries():
+    with_supports, _ = attack_engine((MORE,), "v3")
+    empty, _ = attack_engine((), "v3")
+    assert (with_supports.rule, empty.rule) == ("typed-hit/8", "typed-hit/6")
+
+
 def test_v3_cannot_crit_support_zeroes_crit_and_is_traced():
     quiet = {**v3_entry("SupQuiet", ("support_x_damage_+%_final", "Damage", "MORE", 30, None, (), (), None)),
              "cannot_crit": True, "implicit": ["global_cannot_crit"]}

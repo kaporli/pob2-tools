@@ -13,7 +13,7 @@ separate channel (`client_stats.capture_support`, `load_support`), so the passiv
 `project_supports(.., "v1" or "v2")`, `typed_v3.capture(.., supports="v2")` and `DamageReplay` on a snapshot holding their entries are refused with a pointer to v3. `typed_v3.capture` and `from_client` default to v3.
 Two rules of `stat_class` moved from the table to the text: a hit damage id with an ailment word (`deadly_poison_hit_damage`) and an id with a blocked word that is in the support's own name (`nova_projectiles`)
 are modeled when the client text agrees with the id. The neutral stats are now a rule on the id (`_GEOMETRY`: `support_*area_of_effect_+%[_final]` and `wall_maximum_length_+%`), not a list of 3: it matches 9 ids in this build (8 area of effect ids and wall length; `wall_maximum_length_+%` has no text).
-The effects that are modeled with a neutral stat are the same 3 as with the table (`SupportConcentratedAreaPlayer`, `SupportWallFortressPlayer` and `...Two`); the other 6 area ids sit on supports with no modeled damage stat, which stay refused. The attack speed of Melee Physical is a modeled Speed row.
+The effects that are modeled with a neutral stat are the same 3 as with the table (geometry ids are exempt from the text check, listed in `hit_supports.stat_class` and `client-score.md`) (`SupportConcentratedAreaPlayer`, `SupportWallFortressPlayer` and `...Two`); the other 6 area ids sit on supports with no modeled damage stat, which stay refused. The attack speed of Melee Physical is a modeled Speed row with no Melee scope (the text says only "[Attack] Speed"). It relies on the gem being melee-restricted: `SupportMeleePhysicalDamagePlayer` allows only `Melee`, and the engine checks that restriction (`scale` refuses a skill without the type; test `test_tag_mismatch_and_excluded_type_refused`).
 
 ## Per stat (`python scripts/check_support_table.py --install $game --tools $tools --json support-table.json`, `support-table.txt`)
 
@@ -71,7 +71,7 @@ Cause of all of them: the damage snapshot holds the v3 support entries read from
 | supports ceiling | 245 of 785 reachable, 22 modeled | 264 of 785, 24 modeled | the gem files give text for more support stats, and the geometry rule makes 9 area and length ids neutral (`supports-ceiling.*` of `score-2e216b1` and `coverage-gap-cfbc04d` are the new outputs) |
 
 Smoke runs (commands of `coverage-gap-cfbc04d`, `coverage-3-d7aa14a` and `score-2e216b1` with the new `--damage-hash`; `smoke-digests-before.json` is the previous evidence, `smoke-digests-after.json` the new one).
-3.12 and 3.10 give the same digests for warrior-uniform, warrior-readable, warrior-scorable, sorceress-uniform and sorceress-scorable.
+Python 3.12 ran all 13. Python 3.10 ran only 5 (warrior-uniform, warrior-readable, warrior-scorable, sorceress-uniform, sorceress-scorable) and gives the same digests as 3.12 for those; the other 8 were not run on 3.10.
 
 | Run | scores_digest old | scores_digest new | ranking_digest |
 |---|---|---|---|
@@ -115,6 +115,6 @@ No new mismatch. The commands are those of `pob-free-2-8782e4d/README.md` (and `
 
 ## Tests
 
-`python -m pytest -q tests` on the merged tree (after #294): 3.12.4 5794 passed, 185 skipped, 1 xfailed; 3.10.22 5794 passed, 185 skipped, 1 xfailed.
+`python -m pytest -q tests` on the merged tree (after #294): 3.12.4 5866 passed, 185 skipped, 1 xfailed; 3.10.22 5866 passed, 185 skipped, 1 xfailed.
 Rewritten for v3: `test_hit_supports.py` (structure and `scale` over synthetic tables and client text), `test_hit_supports_v3.py`, `test_typed_replay.py`, `test_crit_accuracy.py` (the retired catalogs are refused), `test_typed_hit5.py`,
 `test_client_score.py` (a `cannot_crit` support and a scope-tag row at typed-hit/8). New: `test_support_text.py` (the English text filter, the support-first text, lexicon version 3).
