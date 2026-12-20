@@ -16,6 +16,7 @@ from math import isqrt
 from ..catalog import skill_geometry as catalog
 from ..catalog.skill_geometry import RADIUS, stats_at
 from . import geometry_model as model
+from . import support_eligibility as eligibility
 
 LABEL = "proxy clear time"
 NOT_MAP_TIME = "not actual map clear time"
@@ -127,7 +128,8 @@ class SkillGeometry:
 
 
 def skill_geometry(snapshot, effect_id, level, radius_units=None, *, part=None, supports=(), area_rows=None,
-                   chain_range_units=None, client_chain_range=False, inherit_counts=False):
+                   chain_range_units=None, client_chain_range=False, inherit_counts=False, own_area=False,
+                   minion_types=()):
     """Read the effect from a skill geometry snapshot. `radius_units` replaces the client radius (a declared value);
     the counts always come from the client.
 
@@ -138,7 +140,12 @@ def skill_geometry(snapshot, effect_id, level, radius_units=None, *, part=None, 
       counts add to the skill's (**model choice**), a fork flag turns forking on. A support with any other tracked stat
       is refused.
     area_rows: modifier rows (see `geometry_model.area_rows`); every radius scales as `geometry_model.scale_radius`.
-      Refused with `radius_units` (a declared radius is final) and for a skill that has its own area stats.
+      Refused with `radius_units` (a declared radius is final).
+    own_area: also apply the area stats of the skill's stat set and of the supports (`geometry_model.own_area`), through the same
+      rule. Without `own_area` and `area_rows` the radius is the client base radius, and a support that carries an area stat is
+      refused rather than ignored. Refused with `radius_units`.
+    On a /4 snapshot every support is checked against the skill's types (`support_eligibility`) and an ineligible one is
+    refused; `minion_types` (**declared**) are the types of a minion skill. On a /3 snapshot the caller declares which supports apply.
     chain_range_units: a declared chain range, in radius units, final.
     client_chain_range: use the client's chain distance stat (`arc_chain_distance` or `exsanguinate_base_chain_distance`)
       times (100 + `chaining_range_+%`) / 100, floored (**model choice**: the unit is the radius unit, the files read
@@ -146,10 +153,10 @@ def skill_geometry(snapshot, effect_id, level, radius_units=None, *, part=None, 
     inherit_counts: a part above 1 takes the projectile, pierce and chain counts of the primary set that it does not list
       (**declared**). Without it such a part still reads its own counts, and a contact use of it is refused.
     """
-    if (part, supports, area_rows, chain_range_units, client_chain_range, inherit_counts) != (
-            None, (), None, None, False, False):
+    if (part, supports, area_rows, chain_range_units, client_chain_range, inherit_counts, own_area, minion_types) != (
+            None, (), None, None, False, False, False, ()):
         return _skill_geometry_3(snapshot, effect_id, level, radius_units, part, supports, area_rows,
-                                 chain_range_units, client_chain_range, inherit_counts)
+                                 chain_range_units, client_chain_range, inherit_counts, own_area, minion_types)
     stats = stats_at(snapshot, effect_id, level)
     radius = stats.get(RADIUS) if radius_units is None else _int(radius_units, "radius_units", 1)
     if radius is not None and radius < 1:
@@ -210,7 +217,7 @@ def resolve_use(places, geom, mode, aim, origin=(0, 0), t_us=0, center="aim", st
                          "stat set has; declare inherit_counts=True or use an area use")
     ok = [p for p in places if p.targetable(t_us)]
     if paths is not None:
-        return Hits(model.resolve_paths(ok, geom, origin, paths, stacking), (), geom.contact_cap)
+        return Hits(model.resolve_paths(ok, geom, origin, paths, stacking), (), model.path_cap(geom, paths))
     order = sorted(range(len(ok)), key=lambda i: (_d2(ok[i], *origin), i))
     names = [ok[i].name for i in order[:geom.contact_cap]]
     extra = geom.projectiles - len(names)
@@ -367,8 +374,8 @@ _CHAIN_BASE = ("arc_chain_distance", "exsanguinate_base_chain_distance")
 
 
 def _skill_geometry_3(snapshot, effect_id, level, radius_units, part, supports, area_rows, chain_range, client_chain,
-                      inherit_counts):
-    if snapshot.get("schema") != catalog.SCHEMA_3:
+                      inherit_counts, own_area=False, minion_types=()):
+    if snapshot.get("schema") not in (catalog.SCHEMA_3, catalog.SCHEMA_4):
         raise ValueError("part, supports, area rows and chain range need a catalog.skill_geometry/3 snapshot")
     if part is None:
         have = catalog.geometry_parts(snapshot, effect_id)
@@ -387,10 +394,14 @@ def _skill_geometry_3(snapshot, effect_id, level, radius_units, part, supports, 
             stats = {**inherited, **stats}
         else:  # the part lists no such count; a contact use of it is refused rather than read as one projectile
             unlisted = bool(inherited)
-    own = [n for n in catalog.OWN_AREA if n in stats]
+    sources = [(effect_id, dict(stats))]
+    if supports and snapshot.get("schema") == catalog.SCHEMA_4:
+        eligibility.require(snapshot, effect_id, [sid for sid, _ in supports], minion_types)
+    elif minion_types:
+        raise ValueError("minion_types need a /4 snapshot and supports")
     for sid, slevel in supports:
         extra = stats_at(snapshot, sid, slevel)
-        stray = sorted(n for n in extra if n not in _SUPPORT_STATS)
+        stray = sorted(n for n in extra if n not in _SUPPORT_STATS and n not in model.AREA_STATS)
         if stray:
             raise ValueError(f"support {sid}: stats {stray} are not modeled")
         sflags = set(catalog.flags_at(snapshot, sid))
@@ -400,17 +411,26 @@ def _skill_geometry_3(snapshot, effect_id, level, radius_units, part, supports, 
             raise ValueError(f"{effect_id}: a fixed projectile count ignores support {sid}'s additional projectiles; "
                              "refused")
         flags |= sflags
-        stats = {**stats, **{n: stats.get(n, 0) + v for n, v in extra.items()}}
-    if radius_units is not None and area_rows is not None:
-        raise ValueError("a declared radius is final; it cannot take area rows")
-    if area_rows is not None and own:
-        raise ValueError(f"{effect_id}: the skill has its own area stats {own}; modified radius not computed")
+        sources.append((sid, extra))
+        stats = {**stats, **{n: stats.get(n, 0) + v for n, v in extra.items() if n not in model.AREA_STATS}}
+    scaling = area_rows is not None or own_area
+    if radius_units is not None and scaling:
+        raise ValueError("a declared radius is final; it cannot take area rows or own area stats")
+    rows, radius_more, extra_radius = list(area_rows or ()), [], 0
+    for source, st in sources[1:] if not scaling else sources:
+        r, m, x = model.own_area(source, st)
+        if r or m or x:
+            if not scaling:
+                raise ValueError(f"support {source} carries area stats; pass own_area=True or area_rows to apply them")
+            rows += r
+            radius_more += m
+            extra_radius += x
     radii = [stats.get(RADIUS), stats.get("active_skill_base_secondary_area_of_effect_radius"),
              stats.get("active_skill_base_tertiary_area_of_effect_radius")]
     if radius_units is not None:
         radii[0] = _int(radius_units, "radius_units", 1)
-    if area_rows is not None:
-        radii = [model.scale_radius(r, area_rows) if r else r for r in radii]
+    if scaling:
+        radii = [model.scale_radius(r, rows, radius_more, extra_radius) if r else r for r in radii]
     radii = [r if r and r >= 1 else None for r in radii]
     if "number_of_projectiles_override" in stats:
         projectiles = stats["number_of_projectiles_override"]

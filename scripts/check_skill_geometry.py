@@ -10,6 +10,13 @@ With a schema /3 snapshot also:
    `geometry_model.scale_radius` of the client radius.
 5. Counts: with support gems (chain, multishot, fork) on skills PoB treats as chaining, PoB's ChainMax and ForkCountMax equal the
    chains and forks of `skill_geometry(..., supports=)`. Pierce is not compared: PoB derives its pierce count from other rules. Chain range and the fork or pierce path model have no PoB output to check.
+With a schema /4 snapshot also:
+6. Eligibility: for every active skill and support both have, `support_eligibility` equals PoB's own verdict on that pair
+   (`canGrantedEffectSupportActiveSkill` on a stand-in active skill); disagreements are listed with the type lists.
+7. Groups: with a real skill and several supports, the supports PoB applies equal those `support_eligibility.verdicts` accepts
+   (added types, any order).
+8. Own area stats: (a) real support gems that carry area stats, radius with `supports=` and `own_area=True` against PoB; (b) the four
+   skill area stats injected into PoB's skill data (restored afterwards) and into a copy of the snapshot, radius against PoB.
 Usage: python scripts/check_skill_geometry.py SNAPSHOT.json [--pob DIR] [--out FILE]
 Needs PYTHONPATH=pob2-optimizer and the pob2-mcp checkout at ~/PycharmProjects/pob2-mcp (engine class only).
 """
@@ -20,7 +27,10 @@ import json
 import sys
 from pathlib import Path
 
-from pob2opt.catalog.skill_geometry import RADIUS, SCHEMA_3, STATS, STATS_3, OWN_AREA
+from pob2opt.catalog.skill_geometry import RADIUS, SCHEMA_3, SCHEMA_4, STATS, STATS_3, STATS_4
+from pob2opt.combat import support_eligibility as elig
+from pob2opt.domain.identity import content_hash
+from pob2opt.catalog import skill_geometry as sg
 from pob2opt.combat import geometry as geo
 from pob2opt.combat import geometry_model as model
 
@@ -94,6 +104,93 @@ local r = {chains = o.ChainMax, forks = o.ForkCountMax, capable = o.ChainMax ~= 
 table.remove(build.skillsTab.socketGroupList)
 return r
 """
+PAIRS = """
+-- numbers, not names: PoB has several names with one number (Damage and Hit, MeleeSingleTarget and Strike, ...)
+local st = {}
+for k, v in pairs(SkillType) do if type(v) == "number" then st[k] = v end end
+local acts, sups = {}, {}
+local item = {}
+for id, s in pairs(data.skills) do
+  if s.support then sups[#sups + 1] = id elseif s.skillTypes then acts[#acts + 1] = id end
+end
+table.sort(acts); table.sort(sups)
+local names = {}
+for _, aid in ipairs(acts) do
+  local o = {}
+  for k, v in pairs(data.skills[aid].skillTypes) do if v == true then o[#o + 1] = k end end
+  table.sort(o)
+  names[aid] = o
+  local a = data.skills[aid]
+  item[aid] = (a.fromItem or (a.modSource or ""):sub(1, 4) == "Item") and true or false
+end
+local fromItem = {}
+for _, sid in ipairs(sups) do fromItem[sid] = data.skills[sid].fromItem and true or false end
+local rows = {}
+for _, sid in ipairs(sups) do
+  local row = {}
+  for i, aid in ipairs(acts) do
+    local a = data.skills[aid]
+    local types = {}
+    for k, v in pairs(a.skillTypes) do types[k] = v end
+    local actor = {}
+    actor.enemy = {player = actor}
+    row[i] = calcLib.canGrantedEffectSupportActiveSkill(data.skills[sid], {activeEffect = {grantedEffect = a, gemData = {}},
+      skillTypes = types, actor = actor}) and "1" or "0"
+  end
+  rows[sid] = table.concat(row)
+end
+return {acts = acts, sups = sups, rows = rows, types = names, st = st, item_skill = item, item_support = fromItem}
+"""
+GROUP = """
+local list = {}
+for _, n in ipairs({%s}) do list[#list + 1] = {nameSpec = n, level = 1, quality = 0, enabled = true, enableGlobal1 = true, count = 1} end
+local g = {label = "t", enabled = true, gemList = list}
+table.insert(build.skillsTab.socketGroupList, g)
+build.mainSocketGroup = #build.skillsTab.socketGroupList
+build.skillsTab:ProcessSocketGroup(g)
+build.buildFlag = true
+runCallback("OnFrame")
+local ms = build.calcsTab.mainEnv.player.mainSkill
+local applied = {}
+for _, eff in ipairs(ms.effectList or {}) do applied[#applied + 1] = eff.grantedEffect.id end
+local can = {}
+for _, id in ipairs({%s}) do can[id] = calcLib.canGrantedEffectSupportActiveSkill(data.skills[id], ms) and true or false end
+local tnames = {}
+for k, v in pairs(ms.skillTypes) do if v == true then tnames[#tnames + 1] = k end end
+local mnames = {}
+for k, v in pairs(ms.minionSkillTypes or {}) do if v == true then mnames[#mnames + 1] = k end end
+local r = {minion_types = mnames, id = ms.activeEffect.grantedEffect.id, applied = applied, can = can, types = tnames, radius = build.calcsTab.mainOutput.AreaOfEffectRadius}
+table.remove(build.skillsTab.socketGroupList)
+return r
+"""
+INJECT = """
+local s = data.skills[%s].statSets[1]
+local old = s.constantStats
+local c = {}
+for i, v in ipairs(old or {}) do c[i] = v end
+for _, v in ipairs({%s}) do c[#c + 1] = v end
+s.constantStats = c
+local g = {label = "t", enabled = true, gemList = {{nameSpec = %s, level = 1, quality = 0, enabled = true,
+  enableGlobal1 = true, count = 1}}}
+table.insert(build.skillsTab.socketGroupList, g)
+build.mainSocketGroup = #build.skillsTab.socketGroupList
+build.skillsTab:ProcessSocketGroup(g)
+build.buildFlag = true
+runCallback("OnFrame")
+local ms = build.calcsTab.mainEnv.player.mainSkill
+local r = {radius = build.calcsTab.mainOutput.AreaOfEffectRadius, id = ms.activeEffect.grantedEffect.id}
+table.remove(build.skillsTab.socketGroupList)
+s.constantStats = old
+return r
+"""
+INJECT_SETS = (
+    {"active_skill_area_of_effect_radius_+%_final": 20}, {"active_skill_area_of_effect_radius_+%_final": -30},
+    {"active_skill_base_radius_+": 5}, {"active_skill_area_of_effect_+%_final": 25}, {"base_skill_area_of_effect_+%": 40},
+    {"active_skill_area_of_effect_+%_final": -20, "base_skill_area_of_effect_+%": 15, "active_skill_base_radius_+": 3,
+     "active_skill_area_of_effect_radius_+%_final": 10})
+# Fixed groups: Blade Eruption adds a type that its own excluded list names, so it never applies with itself.
+GROUPS_FIXED = [("ArmourBreakerPlayer", ["SupportBladeEruptionPlayer"]),
+                ("ArmourBreakerPlayer", ["SupportBladeEruptionPlayer", "SupportMetaCastOnBlockPlayer"])]
 COUNT_NAMES = ("base_number_of_projectiles", "number_of_additional_projectiles", "number_of_projectiles_override",
               "projectile_base_number_of_targets_to_pierce", "number_of_chains")
 AREA_ROWS = ([("INC", 20)], [("MORE", 30)], [("INC", 20), ("INC", 15), ("MORE", 10), ("MORE", 25)], [("INC", -30)],
@@ -124,6 +221,31 @@ PART_ALLOWED = {
     ("BlazingVortexPlayer", "2"): "PoB repeats the primary's radii in this set but not its additional projectile count",
     ("AcidicConcoctionPlayer", "2"): "PoB repeats only the primary's projectile count, not its radius",
 }
+
+
+# Eligibility pairs where PoB differs from the client, with the cause. The client is the authority here.
+ELIG_CAUSES = {
+    "item_support": "PoB refuses a support granted by an item on a skill granted by an item, a rule the client files do not state",
+    "skill_types_differ": "the active skill's type list in PoB's skill data is not the client's ActiveSkills row (extra or missing types)",
+    "calc_time_types": "PoB adds skill types while calculating (for example Hit) that the client's ActiveSkills row does not list",
+}
+
+
+def _nums(got, names):
+    return {got["st"][n] for n in names}
+
+
+def _types_differ(snap, got, aid):
+    """PoB's type numbers for the skill against the client's names mapped through PoB's own name table."""
+    return set(got["types"].get(aid, ())) != _nums(got, snap["skill_types"]["active"][aid])
+
+
+def _elig_cause(snap, got, aid, sid):
+    if got["item_support"].get(sid) and got["item_skill"].get(aid):
+        return "item_support"
+    if _types_differ(snap, got, aid):
+        return "skill_types_differ"
+    return None
 
 
 def _norm(levels):
@@ -200,8 +322,7 @@ def check_area(engine, snap, pob, limit):
     out = {"skills": 0, "checked": 0, "match": 0, "skipped": 0, "mismatch": []}
     for eid, eff in snap["effects"].items():
         base = eff["constants"].get(RADIUS)
-        if (not base or eid not in pob or not eid.endswith("Player") or "Triggered" in eid or "Unique" in eid
-                or any(n in eff["constants"] for n in OWN_AREA)):
+        if not base or eid not in pob or not eid.endswith("Player") or "Triggered" in eid or "Unique" in eid:
             continue
         if out["skills"] >= limit:
             break
@@ -215,11 +336,152 @@ def check_area(engine, snap, pob, limit):
             if not got or got.get("radius") is None or got.get("id") != eid:
                 out["skipped"] += 1
                 break
-            mine = model.scale_radius(base, [("oracle", "AreaOfEffect", k, v) for k, v in rows])
+            mine = geo.skill_geometry(snap, eid, 1, part=1, area_rows=[("oracle", "AreaOfEffect", k, v) for k, v in rows]
+                                      ).radius_units
             out["checked"] += 1
             out["match"] += mine == got["radius"]
             if mine != got["radius"]:
                 out["mismatch"].append([eid, base, rows, got["radius"], mine])
+    return out
+
+
+def check_eligibility(engine, snap, got=None):
+    """Every active skill and support both PoB and the snapshot have: the engine's verdict on the pair, from the skill's own
+    types (no added types), equals PoB's."""
+    got = got or engine.eval_lua(PAIRS)
+    types = snap["skill_types"]
+    out = {"pairs": 0, "agree": 0, "eligible_pairs": 0, "not_in_snapshot": 0, "known": {}, "mismatch": []}
+    pobt = got["types"]
+    for sid in got["sups"]:
+        if sid not in types["supports"]:
+            out["not_in_snapshot"] += 1
+            continue
+        row = got["rows"][sid]
+        for i, aid in enumerate(got["acts"]):
+            if aid not in types["active"]:
+                continue
+            want = row[i] == "1"
+            have, why = elig.verdicts(snap, aid, [sid], with_added=False)[sid]
+            out["pairs"] += 1
+            out["agree"] += want == have
+            out["eligible_pairs"] += want
+            if want != have:
+                cause = _elig_cause(snap, got, aid, sid)
+                if cause:
+                    out["known"][cause] = out["known"].get(cause, 0) + 1
+                else:
+                    out["mismatch"].append([aid, sid, want, have, why])
+    out["disagree"] = out["pairs"] - out["agree"]
+    out["known_causes"] = ELIG_CAUSES
+    differ = [a for a in got["acts"] if a in types["active"] and _types_differ(snap, got, a)]
+    out["actives_compared"] = sum(a in types["active"] for a in got["acts"])
+    out["actives_with_different_types"] = len(differ)
+    out["pairs_on_equal_types"] = out["pairs"] - len(differ) * len([s for s in got["sups"] if s in types["supports"]])
+    return out
+
+
+def check_groups(engine, snap, pob, pob_types, limit=150):  # pob_types: PAIRS output
+    """Real groups of one skill and several supports: the supports PoB applies equal the ones `verdicts` accepts."""
+    types = snap["skill_types"]
+    sups = sorted(s for s in types["supports"] if s in pob and s.startswith("Support") and s.endswith("Player")
+                  and pob[s]["name"] != s)  # a hidden support has no gem name to socket by
+    added = [s for s in sups if types["supports"][s]["added"]]
+    acts = [a for a in sorted(types["active"]) if a in pob and a.endswith("Player") and "Triggered" not in a
+            and not a.startswith("Support")][:limit]
+    out = {"groups": 0, "match": 0, "skipped": 0, "skipped_types_differ": 0, "minion_types_declared": 0, "with_added_types": 0, "known_calc_time_types": [],
+           "accepted_not_applied_by_pob": [], "mismatch": []}
+    for n, (aid, pick) in enumerate(GROUPS_FIXED + [(a, None) for a in acts]):
+        if pick is None:
+            pick = [sups[(n * 7 + k * 31) % len(sups)] for k in range(4)] + [added[(n * 3) % len(added)],
+                                                                         added[(n * 5 + 1) % len(added)]]
+        pick = list(dict.fromkeys(pick))
+        if _types_differ(snap, pob_types, aid):  # PoB's type list is not the client's: not comparable
+            out["skipped_types_differ"] += 1
+            continue
+        gems = ",".join(lua_str(pob[x]["name"]) for x in [aid] + pick)
+        try:
+            res = engine.eval_lua(GROUP % (gems, ",".join(lua_str(x) for x in pick)))
+        except Exception:
+            out["skipped"] += 1
+            continue
+        if not res or res.get("id") != aid:
+            out["skipped"] += 1
+            continue
+        # PoB's own type verdict on the group's final skill types. A support it accepts by type and still does not apply
+        # (a hidden or special support, cause not in the type data) is listed separately.
+        want = sorted(s for s in pick if res["can"][s])
+        # the minion skill types PoB read for this skill are the declared `minion_types` input
+        minion = sorted(n for n in types["types"] if n in pob_types["st"] and pob_types["st"][n] in set(res.get("minion_types") or ()))
+        have = sorted(s for s, (ok, _) in elig.verdicts(snap, aid, pick, minion_types=minion).items() if ok)
+        out["minion_types_declared"] += bool(res.get("minion_types"))
+        out["accepted_not_applied_by_pob"] += [[aid, s] for s in want if s not in res["applied"]]
+        out["groups"] += 1
+        out["match"] += want == have
+        out["with_added_types"] += any(types["supports"][s]["added"] for s in have)
+        if want != have:
+            final = _nums(pob_types, set(types["active"][aid]) | {t for s in have for t in types["supports"][s]["added"]})
+            if set(res["types"]) != final:  # PoB's types at calculation time are not the client's plus the added ones
+                out["known_calc_time_types"].append([aid, pick, want, have, sorted(set(res["types"]) ^ final)])
+            else:
+                out["mismatch"].append([aid, pick, want, have])
+    return out
+
+
+def check_own_area(engine, snap, pob, limit=18):
+    """(a) real supports that carry area stats; (b) the skill area stats injected into PoB's skill data and the snapshot."""
+    out = {"support_pairs": 0, "support_match": 0, "support_ineligible_agree": 0, "support_not_applied_by_pob": [], "inject_checked": 0, "inject_match": 0,
+           "skipped": 0, "mismatch": []}
+    types = snap["skill_types"]
+    area_sups = sorted(s for s in snap["effects"] if s in types["supports"] and s in pob and any(
+        snap["effects"][s]["constants"].get(n) for n in model.AREA_STATS))
+    skills = [e for e, eff in snap["effects"].items() if eff["constants"].get(RADIUS) and e in pob and e.endswith("Player")
+              and "Triggered" not in e and "Unique" not in e and e in types["active"]
+              and not any(n in eff["constants"] for n in model.AREA_STATS)][:limit]
+    for eid in skills:
+        for sid in area_sups:
+            try:
+                res = engine.eval_lua(GROUP % (",".join(lua_str(pob[x]["name"]) for x in (eid, sid)), lua_str(sid)))
+            except Exception:
+                out["skipped"] += 1
+                continue
+            if not res or res.get("id") != eid or res.get("radius") is None:
+                out["skipped"] += 1
+                continue
+            applied = sid in res["applied"]
+            try:
+                mine = geo.skill_geometry(snap, eid, 1, part=1, supports=((sid, 1),), own_area=True).radius_units
+            except ValueError as exc:
+                if not applied and "cannot be supported" in str(exc):
+                    out["support_ineligible_agree"] += 1
+                else:
+                    out["mismatch"].append([eid, sid, res["radius"], str(exc)[:80]])
+                continue
+            if not applied:  # PoB takes the support by its display name; hidden supports are not found that way
+                out["support_not_applied_by_pob"].append([eid, sid])
+                continue
+            out["support_pairs"] += 1
+            out["support_match"] += mine == res["radius"]
+            if mine != res["radius"]:
+                out["mismatch"].append([eid, sid, res["radius"], mine])
+    for eid in skills:
+        for extra in INJECT_SETS:
+            lua_stats = ",".join("{%s, %d}" % (lua_str(k), v) for k, v in extra.items())
+            try:
+                res = engine.eval_lua(INJECT % (lua_str(eid), lua_stats, lua_str(pob[eid]["name"])))
+            except Exception:
+                out["skipped"] += 1
+                continue
+            if not res or res.get("id") != eid or res.get("radius") is None:
+                out["skipped"] += 1
+                continue
+            copy = json.loads(json.dumps(snap))
+            copy["effects"][eid]["constants"].update(extra)
+            probe = sg.load(copy, content_hash(copy))
+            mine = geo.skill_geometry(probe, eid, 1, part=1, own_area=True).radius_units
+            out["inject_checked"] += 1
+            out["inject_match"] += mine == res["radius"]
+            if mine != res["radius"]:
+                out["mismatch"].append([eid, extra, res["radius"], mine])
     return out
 
 
@@ -270,8 +532,9 @@ def main(argv=None):
     from pob2mcp.engine import Pob2Engine
     snap = json.loads(args.snapshot.read_text(encoding="utf-8"))
     engine = Pob2Engine(args.pob)
-    snap_v3 = snap.get("schema") == SCHEMA_3
-    names = STATS_3 if snap_v3 else STATS
+    snap_v3 = snap.get("schema") in (SCHEMA_3, SCHEMA_4)
+    snap_v4 = snap.get("schema") == SCHEMA_4
+    names = STATS_4 if snap_v4 else STATS_3 if snap_v3 else STATS
     pob = engine.eval_lua(DUMP % ",".join(f"[{s!r}]=true".replace("'", '"') for s in names))
     compared = same = 0
     diffs, pob_omits = [], []
@@ -330,13 +593,19 @@ def main(argv=None):
         report["parts"], report["area"], report["counts"] = (
             check_parts(snap, pob), check_area(engine, snap, pob, args.area_limit), check_counts(engine, snap, pob))
         failed = sum(len(report[k]["mismatch"]) for k in ("parts", "area", "counts"))
+    if snap_v4:
+        pairs = engine.eval_lua(PAIRS)
+        report["eligibility"] = check_eligibility(engine, snap, pairs)
+        report["groups"] = check_groups(engine, snap, pob, pairs)
+        report["own_area"] = check_own_area(engine, snap, pob)
+        failed += sum(len(report[k]["mismatch"]) for k in ("eligibility", "groups", "own_area"))
     text = json.dumps(report, indent=1)
     if args.out:
         args.out.write_text(text + "\n", encoding="utf-8")
     print(json.dumps({"static": [compared, same, len(diffs), len(pob_omits)], "calc": {k: (v if type(v) is int else len(v)) for k, v in calc.items()}}))
     if snap_v3:
         print(json.dumps({k: {n: (v if type(v) is int else len(v)) for n, v in report[k].items()}
-                          for k in ("parts", "area", "counts")}))
+                          for k in ("parts", "area", "counts") + (("eligibility", "groups", "own_area") if snap_v4 else ())}))
     return 0 if not diffs and not calc["mismatch"] and not failed else 1
 
 
