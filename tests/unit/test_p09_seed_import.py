@@ -55,6 +55,15 @@ def test_item_lines_split_tags_and_headers():
     assert item["skipped"] == [("Corrupted", "state line")]
 
 
+NL = chr(10)
+
+
+def test_the_quality_header_is_read_and_defaults_to_zero():
+    head = ["Rarity: RARE", "Name", "Base", "Quality: 22", "Implicits: 0", "10% increased Damage"]
+    assert imp.parse_item(NL.join(head))["quality"] == 22
+    assert imp.parse_item(NL.join(head[:3] + head[4:]))["quality"] == 0
+
+
 class _Client:
     """Just enough of the importer's Client for `_choose`: mod rows and a base with no tags."""
 

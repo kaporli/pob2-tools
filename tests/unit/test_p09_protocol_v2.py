@@ -129,7 +129,10 @@ def test_the_reference_slots_are_honest(suite):
     assert len(b["diagnostic_result"]["evaluation_id"]) == 64
     assert len(b["candidate_build"]["configuration_sha256"]) == 64
     c = b["candidate_result"]
-    assert len(c["build_hash"]) == len(c["result_hash"]) == 64 and c["ranked"] is False and c["charge_method"] == ["pob-community-v2", 5]
+    assert len(c["build_hash"]) == 64 and c["ranked"] is False and c["charge_method"] == ["pob-community-v2", 5]
+    assert set(c["assumption_sets"]) == {"set_a", "set_b"} and "neither is chosen" in c["choice"]
+    for v in c["assumption_sets"].values():
+        assert len(v["result_hash"]) == 64 and v["ranked"] is False
     for w in suite["workloads"]:
         ref = w["reference"]
         assert ref["status"] == "invented_software_fixture_not_a_reference"
@@ -143,12 +146,20 @@ def test_the_seed_reference_attempt_is_a_candidate_pending_approval(suite):
     assert ra["seed_facts"] == {"items": 18, "unique_items": 10, "items_with_client_mod_ids": 0, "allocated_passives": 126,
                                 "chaos_inoculation_allocated": True}
     assert ra["gap_id"] == "gap-p09-t011-reference-result" and ra["mapping"] and ra["diagnostic_not_a_reference"]
-    assert ra["main_skill"]["charge_method"] == ["pob-community-v2", 5] and ra["main_skill"]["ranked"] is False
-    bm = ra["benchmark_flicker_sustained_v1"]
-    assert bm["status"] == "ok" and bm["uses_in_sustained"] > 1 and len(bm["result_hash"]) == 64
-    assert bm["sustained_dps"] > 0 and bm["burst_dps"] > 0
+    assert ra["main_skill"]["charge_method"] == ["pob-community-v2", 5]
+    assert set(ra["assumption_sets"]) == {"set_a", "set_b"} and "neither chosen" in ra["label"]
+    assert ra["assumption_sets"]["set_a"]["declared"]["conditions"] == []
+    assert "while on Full Life" in ra["assumption_sets"]["set_b"]["declared"]["conditions"] and ra["set_b_assumptions"]
+    for st in ra["assumption_sets"].values():
+        bm = st["benchmark_flicker_sustained_v1"]
+        assert st["ranked"] is False
+        assert bm["status"] == "ok" and bm["uses_in_sustained"] > 1 and len(bm["result_hash"]) == 64
+        assert bm["sustained_dps"] > 0 and bm["burst_dps"] > 0
+    assert ra["refusals"]["tree_connected"] == "refused" and ra["refusals"]["item_quality"]
     per = ra["model_tier_workload_diagnostics"]
-    assert "NOT p09-flicker-v2" in per["label"] and set(per["per_workload"]) == {w["id"] for w in suite["workloads"]}
+    assert "NOT p09-flicker-v2" in per["label"]
+    for k in ("set_a", "set_b"):
+        assert set(per["per_set"][k]) == {w["id"] for w in suite["workloads"]}
     assert ra["diagnostic_not_a_reference"]["ranked"] is False
     for w in suite["workloads"]:
         assert "approved" not in w["reference"]["status"].replace("not_a_reference", "")

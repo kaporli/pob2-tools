@@ -1,0 +1,526 @@
+{
+ "allocated_nodes": [
+  110,
+  110
+ ],
+ "config_set": [
+  "conditionFullLife=true",
+  "enemyDistance=10",
+  "conditionNonCritRecently=true"
+ ],
+ "crit_base": [
+  [
+   "CritMultiplier",
+   100,
+   "Base"
+  ]
+ ],
+ "crit_inc": [
+  [
+   "CritChance",
+   -20,
+   "Tree:56265"
+  ],
+  [
+   "CritChance",
+   105,
+   "Mageblood"
+  ]
+ ],
+ "crit_mult_inc": [
+  [
+   "CritMultiplier",
+   34,
+   "Item:15:Carrion Braid, Absent Amulet"
+  ],
+  [
+   "CritMultiplier",
+   19,
+   "Item:17:Carrion Breath, Sapphire"
+  ],
+  [
+   "CritMultiplier",
+   15,
+   "Tree:34621"
+  ],
+  [
+   "CritMultiplier",
+   20,
+   "Tree:36231"
+  ],
+  [
+   "CritMultiplier",
+   15,
+   "Tree:535"
+  ],
+  [
+   "CritMultiplier",
+   25,
+   "Tree:2113"
+  ],
+  [
+   "CritMultiplier",
+   15,
+   "Tree:60362"
+  ],
+  [
+   "CritMultiplier",
+   15,
+   "Tree:20024"
+  ],
+  [
+   "CritMultiplier",
+   60,
+   "Tree:56265"
+  ],
+  [
+   "CritMultiplier",
+   20,
+   "Tree:3336"
+  ],
+  [
+   "CritMultiplier",
+   15,
+   "Tree:44223"
+  ],
+  [
+   "CritMultiplier",
+   20,
+   "Tree:30615"
+  ],
+  [
+   "CritMultiplier",
+   15,
+   "Tree:29959"
+  ]
+ ],
+ "emptied_nodes": [
+  4157,
+  20677,
+  21945,
+  26572,
+  28329,
+  38541,
+  55088,
+  61601,
+  45702,
+  54983,
+  55621,
+  61333,
+  38537,
+  46197,
+  2936,
+  13407,
+  38493,
+  39369
+ ],
+ "enemy": {
+  "Armour": 8063,
+  "ChaosResist": 0,
+  "ColdResist": 50,
+  "Evasion": 1175,
+  "FireResist": 50,
+  "LightningResist": 50,
+  "level": 82
+ },
+ "enemy_flag": [],
+ "enemy_inc": [
+  [
+   "DamageTaken",
+   24,
+   "Skill:WolfPounceMarkPlayer"
+  ]
+ ],
+ "enemy_more": [],
+ "enemy_res": [
+  [
+   "ColdResist",
+   50,
+   "EnemyConfig"
+  ],
+  [
+   "FireResist",
+   50,
+   "EnemyConfig"
+  ],
+  [
+   "LightningResist",
+   50,
+   "EnemyConfig"
+  ]
+ ],
+ "enemy_res_inc": [],
+ "gain": [
+  [
+   "DamageGainAsPhysical",
+   13,
+   "Item:9:Skull Claw, Runeforged Fists of Stone"
+  ]
+ ],
+ "inc": [
+  [
+   "Damage",
+   12,
+   "Tree:28835"
+  ],
+  [
+   "Damage",
+   10,
+   "Tree:37691"
+  ],
+  [
+   "Damage",
+   10,
+   "Tree:47009"
+  ],
+  [
+   "Damage",
+   15,
+   "Tree:1420"
+  ],
+  [
+   "Damage",
+   10,
+   "Tree:37250"
+  ],
+  [
+   "Damage",
+   40,
+   "Tree:56453"
+  ],
+  [
+   "Damage",
+   6,
+   "Tree:7054"
+  ],
+  [
+   "Damage",
+   12,
+   "Tree:56847"
+  ],
+  [
+   "Damage",
+   10,
+   "Tree:42750"
+  ],
+  [
+   "ColdDamage",
+   22,
+   "Item:12:Polcirkeln, Sapphire Ring"
+  ],
+  [
+   "ColdDamage",
+   14,
+   "Item:17:Carrion Breath, Sapphire"
+  ],
+  [
+   "ColdDamage",
+   40,
+   "Tree:28044"
+  ],
+  [
+   "ColdDamage",
+   10,
+   "Tree:22713"
+  ],
+  [
+   "LightningDamage",
+   40,
+   "Tree:28044"
+  ]
+ ],
+ "inc_melee": [],
+ "mh": {
+  "Accuracy": 1672,
+  "AccuracyHitChance": 100,
+  "AncestralCallDamageEffect": 1,
+  "AncestralEmpowermentCombinedDamageEffect": 1,
+  "AncestralEmpowermentDamageEffect": 1,
+  "AverageBurstHits": 11,
+  "AverageDamage": 30819.350836342,
+  "AverageHit": 30819.350836342,
+  "BleedChanceOnCrit": 0,
+  "BleedChanceOnHit": 0,
+  "BonusCritDotMultiplier": 0,
+  "BrittleChance": 0,
+  "CastRate": 5.49275,
+  "ChaosCritAverage": 0,
+  "ChaosCritMax": 0,
+  "ChaosCritMin": 0,
+  "ChaosHitAverage": 0,
+  "ChaosMax": 0,
+  "ChaosMaxBase": 0,
+  "ChaosMin": 0,
+  "ChaosMinBase": 0,
+  "ChaosPoisonChance": 0,
+  "ChaosStoredCombinedAvg": 0,
+  "ChaosStoredCritAvg": 0,
+  "ChaosStoredCritMax": 0,
+  "ChaosStoredCritMin": 0,
+  "ChaosStoredHitAvg": 0,
+  "ChaosStoredHitMax": 0,
+  "ChaosStoredHitMin": 0,
+  "ChaosSummedMaxBase": 0,
+  "ChaosSummedMinBase": 0,
+  "ChillChance": 100,
+  "ChillChanceOnCrit": 100,
+  "ChillChanceOnHit": 100,
+  "ChillDuration": 8,
+  "ChillEffectMod": 1.3,
+  "ColdCritAverage": 12634.4592,
+  "ColdCritMax": 15178.4184,
+  "ColdCritMin": 10090.5,
+  "ColdEffMult": 0.62,
+  "ColdHitAverage": 3396.36,
+  "ColdMax": 4080.22,
+  "ColdMaxBase": 1252.16,
+  "ColdMin": 2712.5,
+  "ColdMinBase": 832.48,
+  "ColdStoredCombinedAvg": 11578.125504,
+  "ColdStoredCritAvg": 20378.16,
+  "ColdStoredCritMax": 24481.32,
+  "ColdStoredCritMin": 16275,
+  "ColdStoredHitAvg": 5478,
+  "ColdStoredHitMax": 6581,
+  "ColdStoredHitMin": 4375,
+  "ColdSummedMaxBase": 1252.16,
+  "ColdSummedMinBase": 832.48,
+  "CritChance": 40.94,
+  "CritEffect": 2.113568,
+  "CritMultiplier": 3.72,
+  "DoubleDamageChance": 0,
+  "DoubleDamageChanceOnCrit": 0,
+  "DoubleDamageEffect": 0,
+  "DpsMultiplier": 1,
+  "EnemyEnergyShieldRegen": 0,
+  "EnemyLifeRegen": 0,
+  "EnemyManaRegen": 0,
+  "EnemyStunDuration": 0.35,
+  "EnemyStunThresholdMod": 1,
+  "EnergyShieldLeechActiveInstances": 0,
+  "EnergyShieldLeechAmountAvg": 0,
+  "EnergyShieldLeechAmountCritAvg": 0,
+  "EnergyShieldLeechAmountCritMax": 0,
+  "EnergyShieldLeechAmountCritMin": 0,
+  "EnergyShieldLeechAmountHitAvg": 0,
+  "EnergyShieldLeechAmountHitMax": 0,
+  "EnergyShieldLeechAmountHitMin": 0,
+  "EnergyShieldLeechBaseEffective": 0,
+  "EnergyShieldLeechBaseMax": 0,
+  "EnergyShieldLeechBaseMin": 0,
+  "EnergyShieldLeechCritActiveChance": 0,
+  "EnergyShieldLeechDuration": 1,
+  "EnergyShieldLeechFromChaos": 0,
+  "EnergyShieldLeechFromCold": 0,
+  "EnergyShieldLeechFromFire": 0,
+  "EnergyShieldLeechFromLightning": 0,
+  "EnergyShieldLeechFromPhysical": 0,
+  "EnergyShieldLeechInstances": 5.49275,
+  "EnergyShieldLeechInstantProportion": 0,
+  "EnergyShieldOnHit": 0,
+  "EnergyShieldOnHitRate": 0,
+  "EnergyShieldOnKill": 0,
+  "FireCritAverage": 5038.3308,
+  "FireCritMax": 6215.748,
+  "FireCritMin": 3860.9136,
+  "FireEffMult": 0.62,
+  "FireHitAverage": 1354.39,
+  "FireMax": 1670.9,
+  "FireMaxBase": 708.64,
+  "FireMin": 1037.88,
+  "FireMinBase": 440.32,
+  "FireStoredCombinedAvg": 4617.089296,
+  "FireStoredCritAvg": 8126.34,
+  "FireStoredCritMax": 10025.4,
+  "FireStoredCritMin": 6227.28,
+  "FireStoredHitAvg": 2184.5,
+  "FireStoredHitMax": 2695,
+  "FireStoredHitMin": 1674,
+  "FireSummedMaxBase": 708.64,
+  "FireSummedMinBase": 440.32,
+  "FistOfWarDamageEffect": 1,
+  "FreezeChanceOnCrit": 0,
+  "FreezeChanceOnHit": 0,
+  "FreezeColdMax": 3396.36,
+  "FreezeColdMin": 4375,
+  "FreezeDurationMod": 1,
+  "HeavyStunChaosMax": 0,
+  "HeavyStunChaosMin": 0,
+  "HeavyStunFireMax": 1354.39,
+  "HeavyStunFireMin": 1674,
+  "HeavyStunLightningMax": 4345.89,
+  "HeavyStunLightningMin": 647,
+  "HeavyStunPhysicalMax": 7581.1374896802,
+  "HeavyStunPhysicalMin": 4642.5,
+  "HitChance": 100,
+  "IgniteChance": 57.891478779452,
+  "IgniteChanceOnCrit": 57.891922793945,
+  "IgniteChanceOnHit": 56.22527763175,
+  "IgniteDPS": 1214.5976814552,
+  "IgniteFireMax": 2695,
+  "IgniteFireMin": 1674,
+  "ImpaleChance": 0,
+  "ImpaleChanceOnCrit": 0,
+  "KnockbackChance": 0,
+  "KnockbackChanceOnCrit": 0,
+  "KnockbackChanceOnHit": 0,
+  "LifeLeechActiveInstances": 0,
+  "LifeLeechAmountAvg": 0,
+  "LifeLeechAmountCritAvg": 0,
+  "LifeLeechAmountCritMax": 0,
+  "LifeLeechAmountCritMin": 0,
+  "LifeLeechAmountHitAvg": 0,
+  "LifeLeechAmountHitMax": 0,
+  "LifeLeechAmountHitMin": 0,
+  "LifeLeechBaseEffective": 0,
+  "LifeLeechBaseMax": 0,
+  "LifeLeechBaseMin": 0,
+  "LifeLeechCritActiveChance": 0,
+  "LifeLeechDuration": 1,
+  "LifeLeechFromChaos": 0,
+  "LifeLeechFromCold": 0,
+  "LifeLeechFromFire": 0,
+  "LifeLeechFromLightning": 0,
+  "LifeLeechFromPhysical": 0,
+  "LifeLeechInstances": 5.49275,
+  "LifeLeechInstantProportion": 0,
+  "LifeOnHit": 0,
+  "LifeOnHitRate": 0,
+  "LifeOnKill": 0,
+  "LightningCritAverage": 16166.7108,
+  "LightningCritMax": 30841.1808,
+  "LightningCritMin": 1492.2408,
+  "LightningEffMult": 0.62,
+  "LightningHitAverage": 4345.89,
+  "LightningMax": 8290.64,
+  "LightningMaxBase": 2985.92,
+  "LightningMin": 401.14,
+  "LightningMinBase": 144.48,
+  "LightningStoredCombinedAvg": 14815.054896,
+  "LightningStoredCritAvg": 26075.34,
+  "LightningStoredCritMax": 49743.84,
+  "LightningStoredCritMin": 2406.84,
+  "LightningStoredHitAvg": 7009.5,
+  "LightningStoredHitMax": 13372,
+  "LightningStoredHitMin": 647,
+  "LightningSummedMaxBase": 2985.92,
+  "LightningSummedMinBase": 144.48,
+  "ManaLeechActiveInstances": 0,
+  "ManaLeechAmountAvg": 0,
+  "ManaLeechAmountCritAvg": 0,
+  "ManaLeechAmountCritMax": 0,
+  "ManaLeechAmountCritMin": 0,
+  "ManaLeechAmountHitAvg": 0,
+  "ManaLeechAmountHitMax": 0,
+  "ManaLeechAmountHitMin": 0,
+  "ManaLeechBaseEffective": 0,
+  "ManaLeechBaseMax": 0,
+  "ManaLeechBaseMin": 0,
+  "ManaLeechCritActiveChance": 0,
+  "ManaLeechDuration": 1,
+  "ManaLeechFromChaos": 0,
+  "ManaLeechFromCold": 0,
+  "ManaLeechFromFire": 0,
+  "ManaLeechFromLightning": 0,
+  "ManaLeechFromPhysical": 0,
+  "ManaLeechInstances": 5.49275,
+  "ManaLeechInstantProportion": 0,
+  "ManaOnHit": 0,
+  "ManaOnHitRate": 0,
+  "ManaOnKill": 17,
+  "PhysicalCritAverage": 21025.98214595,
+  "PhysicalCritMax": 28396.437119155,
+  "PhysicalCritMin": 13655.527172745,
+  "PhysicalEffMult": 1.0605585268674,
+  "PhysicalHitAverage": 5054.0916597868,
+  "PhysicalMax": 6825.7546789188,
+  "PhysicalMaxBase": 928.8,
+  "PhysicalMin": 3282.4286406547,
+  "PhysicalMinBase": 557.28,
+  "PhysicalStoredCombinedAvg": 10072.208304,
+  "PhysicalStoredCritAvg": 17727.66,
+  "PhysicalStoredCritMax": 23941.92,
+  "PhysicalStoredCritMin": 11513.4,
+  "PhysicalStoredHitAvg": 4765.5,
+  "PhysicalStoredHitMax": 6436,
+  "PhysicalStoredHitMin": 3095,
+  "PhysicalSummedMaxBase": 1692.6176,
+  "PhysicalSummedMinBase": 813.9728,
+  "PoisonChanceOnCrit": 0,
+  "PoisonChanceOnHit": 0,
+  "PreBifurcateCritChance": 40.94,
+  "PreEffectiveCritChance": 40.94,
+  "PreEffectiveCritMultiplier": 3.716,
+  "Repeats": 1,
+  "SappedChance": 0,
+  "ScaledDamageEffect": 1,
+  "ScorchChance": 0,
+  "ShockChance": 3.2205286017138,
+  "ShockChanceOnCrit": 5.6683136754414,
+  "ShockChanceOnHit": 1.5237402353337,
+  "ShockDuration": 8,
+  "ShockEffectMod": 1.3,
+  "ShockLightningMax": 8290.64,
+  "ShockLightningMin": 401.14,
+  "Speed": 5.49275,
+  "Time": 0.18205816758454,
+  "TotalDPS": 169282.98930632,
+  "TotalMax": 20867.514678919,
+  "TotalMin": 7433.9486406547,
+  "TripleDamageChance": 0,
+  "TripleDamageChanceOnCrit": 0,
+  "TripleDamageEffect": 0,
+  "allMult": 1,
+  "chillMinimumThreshold": 713.03,
+  "enemyBlockChance": 0
+ },
+ "more": [
+  [
+   "Damage",
+   30,
+   "Skill:SupportConcentratedAreaPlayer"
+  ],
+  [
+   "Damage",
+   30,
+   "Skill:SupportCloseCombatPlayerTwo"
+  ]
+ ],
+ "pen": [],
+ "player_pen": [],
+ "stats": {
+  "AverageBurstDamage": 339012.85919976,
+  "AverageBurstHits": 11,
+  "AverageDamage": 30819.350836342,
+  "ChaosMaxOnWeapon 1": null,
+  "ChaosMinOnWeapon 1": null,
+  "ColdMaxOnWeapon 1": 182,
+  "ColdMinOnWeapon 1": 121,
+  "CritChance": 40.94,
+  "CritMultiplier": 3.72,
+  "FireMaxOnWeapon 1": 103,
+  "FireMinOnWeapon 1": 64,
+  "HitChance": 100,
+  "LightningMaxOnWeapon 1": 344,
+  "LightningMinOnWeapon 1": 16,
+  "PhysicalMaxOnWeapon 1": 135,
+  "PhysicalMinOnWeapon 1": 81,
+  "PowerCharges": 5,
+  "Speed": 5.49275,
+  "Time": 0.18205816758454,
+  "TotalDPS": 169282.98930632
+ },
+ "sums": {
+  "Chaos_inc": 125,
+  "Chaos_more": 1.69,
+  "Cold_inc": 211,
+  "Cold_more": 1.69,
+  "Fire_inc": 125,
+  "Fire_more": 1.69,
+  "Lightning_inc": 165,
+  "Lightning_more": 1.69,
+  "Physical_inc": 125,
+  "Physical_more": 1.69
+ },
+ "tree_version": "default (0_5 in this checkout)"
+}

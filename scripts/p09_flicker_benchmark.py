@@ -44,7 +44,8 @@ def run(scorer, build, profile):
                      nodes=tuple(build.nodes), items=tuple(build.items), conditions=build.conditions,
                      counts={**dict(build.counts), "per Power Charge": build.charges.charges}, rewards=build.rewards,
                      jewels=tuple(build.jewels), choices=tuple(build.choices), enemy_states=tuple(build.enemy_states),
-                     ascendancy=build.ascendancy, charges=build.charges)
+                     ascendancy=build.ascendancy, charges=build.charges,
+                     distance=build.distance)
     period = int(US / score.rate)  # the use's action time (no cooldown on Flicker Strike), so each use starts when the last ends
     uses = SUSTAINED_S * US // period + 2
     reqs = [replace(req, at_us=i * period) for i in range(uses)]
