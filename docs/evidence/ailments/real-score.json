@@ -15,7 +15,7 @@
   "skill_level": 20
  },
  "pins": {
-  "ailments": "54ac4e06bd831253ce7c37a3c2c807d7abc3ac9fcd190ec2e84e0b4869f19e81",
+  "ailments": "91f155cc4b0f366c4f5d19f6ba0bc4d82502c7e9ab593ed8514a579dcef34edc",
   "armour": "1b9e2eb9d2b44eb21ca3f4ea8ad4d5d9d4f2b039e932baa1e2f52f0d51f6155b",
   "charges": "e0faffe6fe6e30f8fe1110fac2c464bd354f27601da1e3c634ea00fa09f19c9a",
   "class_base": "01f0657d11f7ebf2140c910f52878de415a4b5ff0d8cca92c041a7aaf318b0cf",
@@ -31,7 +31,7 @@
   "monsters": "896307cbabff01851c876ebff0f7f535841f89dc0cf50301e47e99c0d6e4e723",
   "passives": "1af67a9861fa7615e5af5a8d416f275c684273ab7659644d992952fd00259a86",
   "profile": "28f6885316bd90f7a37cedb396c44c47c6c057654950bef09e5f0255bb7efb77",
-  "skill_dot": "9dd65e735720eaac99c94aed2b7a16ce0df1970e5fd47db8a50d9b03d6de8af5",
+  "skill_dot": "77afac2b047e941eaa2f714f694bcd639ca87d4cf4efbd0884b9cd9be7838094",
   "timing": "d5b9648eb2148c2d5ecf9b455fe4a9f79ec67da413bcd4429b5260136f01b895"
  },
  "rows": {
@@ -148,7 +148,31 @@
    ],
    "coverage": "1",
    "coverage_before": "1/8",
-   "digest": "df9ea9b7dd522e36007cb6d11ff368307a3cd9c5103e8da222b26fb1acd8263f",
+   "decay": {
+    "consumed_per_second": "0",
+    "consumers": [],
+    "consumers_busy_share": "0",
+    "consumption_capacity_per_second": "0",
+    "dps": "0",
+    "enemy_multiplier": "6/5",
+    "gains": [
+     {
+      "kind": "skill",
+      "per_second": "939/20",
+      "source": "ContagionPlayer"
+     }
+    ],
+    "increased_percent": 20,
+    "inflicted_per_second": "939/20",
+    "multiplier": "1",
+    "notes": [
+     "not modelled: Decay transferred from killed targets (`inflict_%_of_killed_targets_decay_to_another_target`: needs a kill rate), Decay per 100 maximum Life, Decay lost with no consumer (the client states none)"
+    ],
+    "resistance": 0,
+    "stock_growth_per_second": "939/20"
+   },
+   "decay_dps": "0",
+   "digest": "b83c5a0297e20ee5e13c0ba992c4781690eb4b69986cc61485f82bdba46866fb",
    "dot_dps": "3381/25",
    "dots": [
     {
@@ -206,16 +230,186 @@
     ]
    ],
    "not_modelled": [
-    "Decay: the client gives the Decay a skill inflicts per minute and the popup says damage over time skills consume it, but not the lifetime, the cap, the order or the recipient (docs/specs/ailments.md)"
+    "not modelled: Decay transferred from killed targets (`inflict_%_of_killed_targets_decay_to_another_target`: needs a kill rate), Decay per 100 maximum Life, Decay lost with no consumer (the client states none)"
    ],
    "reasons": [],
    "rule": "client-score/1+round3+mages-legacy+options+ailments",
    "skipped": [],
    "status": "scored"
   },
+  "decay": {
+   "ailment_dps": "168656314808219/21904281600000",
+   "ailments": {
+    "ignite": {
+     "chance_per_hit": "270389/17112720",
+     "concurrent": "11085949/136901760",
+     "dps": "168656314808219/21904281600000",
+     "duration_s": "123/20",
+     "enemy_multiplier": "1",
+     "max_stacks": 1,
+     "source_types": [
+      "fire"
+     ]
+    }
+   },
+   "consumed": [
+    [
+     "passive:1073",
+     "base_ignite_effect_+%",
+     6
+    ],
+    [
+     "passive:2887",
+     "ailment_chance_+%",
+     40
+    ],
+    [
+     "passive:3834",
+     "ailment_chance_+%",
+     10
+    ],
+    [
+     "passive:5579",
+     "ailment_chance_+%",
+     40
+    ],
+    [
+     "passive:8554",
+     "fire_damage_+%",
+     25
+    ],
+    [
+     "passive:8554",
+     "ignite_duration_+%",
+     15
+    ],
+    [
+     "passive:9324",
+     "ignite_duration_+%",
+     8
+    ]
+   ],
+   "coverage": "7/8",
+   "coverage_before": "1/8",
+   "decay": {
+    "consumed_per_second": "939/20",
+    "consumers": [
+     {
+      "capacity_per_second": "7115/4",
+      "consumed_per_second": "939/20",
+      "damage_per_decay": "20213/35575",
+      "dps": "18980007/711500",
+      "full_decay_for_three_seconds": "21345/4",
+      "level": 20,
+      "part": 2,
+      "source": "SoulrendPlayer",
+      "uptime": "1",
+      "uptime_basis": "declared: channelled the whole time"
+     }
+    ],
+    "consumers_busy_share": "939/35575",
+    "consumption_capacity_per_second": "7115/4",
+    "dps": "18980007/711500",
+    "enemy_multiplier": "1",
+    "gains": [
+     {
+      "kind": "skill",
+      "per_second": "939/20",
+      "source": "ContagionPlayer"
+     }
+    ],
+    "increased_percent": 0,
+    "inflicted_per_second": "939/20",
+    "multiplier": "1",
+    "notes": [
+     "HeraldOfChayulaPlayer: shows a fully Decayed target at 845 Decay (client indicator value)",
+     "HeraldOfChayulaPlayer: deals 1 chaos damage per Decay consumed, but the client does not state how much Decay one hit consumes: not scored",
+     "HeraldOfChayulaPlayer: shows a fully Decayed target at 845 Decay (client indicator value)",
+     "not modelled: Decay transferred from killed targets (`inflict_%_of_killed_targets_decay_to_another_target`: needs a kill rate), Decay per 100 maximum Life, Decay lost with no consumer (the client states none)"
+    ],
+    "resistance": 0,
+    "stock_growth_per_second": "0"
+   },
+   "decay_dps": "18980007/711500",
+   "digest": "95f4377040e8f21dd6931db5d5833691f8dcc892703869fe1f6738c3aef2bfe5",
+   "dot_dps": "11699/60",
+   "dots": [
+    {
+     "dps": "1127/12",
+     "effect_id": "ContagionPlayer",
+     "increased_percent": 0,
+     "level": 20,
+     "type": "chaos"
+    },
+    {
+     "dps": "1516/15",
+     "effect_id": "SoulrendPlayer",
+     "increased_percent": 0,
+     "level": 20,
+     "type": "chaos"
+    }
+   ],
+   "dps": "6233522522570252679/10389930905600000",
+   "hit_dps": "71155/192",
+   "moved": [
+    [
+     "passive:1073",
+     "base_ignite_effect_+%",
+     6,
+     "unapplied row IgniteMagnitude"
+    ],
+    [
+     "passive:2887",
+     "ailment_chance_+%",
+     40,
+     "unapplied row AilmentChance"
+    ],
+    [
+     "passive:3834",
+     "ailment_chance_+%",
+     10,
+     "unapplied row AilmentChance"
+    ],
+    [
+     "passive:5579",
+     "ailment_chance_+%",
+     40,
+     "unapplied row AilmentChance"
+    ],
+    [
+     "passive:8554",
+     "ignite_duration_+%",
+     15,
+     "unapplied row IgniteDuration"
+    ],
+    [
+     "passive:9324",
+     "ignite_duration_+%",
+     8,
+     "unapplied row IgniteDuration"
+    ]
+   ],
+   "not_modelled": [
+    "HeraldOfChayulaPlayer: shows a fully Decayed target at 845 Decay (client indicator value)",
+    "HeraldOfChayulaPlayer: deals 1 chaos damage per Decay consumed, but the client does not state how much Decay one hit consumes: not scored",
+    "HeraldOfChayulaPlayer: shows a fully Decayed target at 845 Decay (client indicator value)",
+    "not modelled: Decay transferred from killed targets (`inflict_%_of_killed_targets_decay_to_another_target`: needs a kill rate), Decay per 100 maximum Life, Decay lost with no consumer (the client states none)"
+   ],
+   "reasons": [],
+   "rule": "client-score/1+round3+mages-legacy+options+ailments",
+   "skipped": [
+    [
+     "passive:1073",
+     "base_poison_effect_+%",
+     6,
+     "feeds poison: not inflicted"
+    ]
+   ],
+   "status": "scored"
+  },
   "hit_only": {
    "coverage": "1/8",
-   "digest": "e7c90f6be47efbfb27bf1201e9e3c26c1ed48339c9bc469e1953165b53055651",
+   "digest": "d1745fd3728f4add79b39d8de3e58587f305ef101cf302d8d9788beb5696f5a6",
    "dps": "71155/192"
   },
   "ignite_from_nodes": {
@@ -267,7 +461,9 @@
    ],
    "coverage": "7/8",
    "coverage_before": "1/8",
-   "digest": "934c1028425cee5647ba5e5d4b9f2f2fd0a1f1e6fdec49adaaf27366df01ca58",
+   "decay": null,
+   "decay_dps": "0",
+   "digest": "592703fdee869dbb3694cdc9d7dfd402f609844f26db79184c3ccd9a70c31eea",
    "dot_dps": "0",
    "dots": [],
    "dps": "8286360258808219/21904281600000",

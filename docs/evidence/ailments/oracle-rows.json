@@ -8,6 +8,7 @@
     "dps": 1.989248269221164,
     "duration": 5.0,
     "enemy_multiplier": 1.0,
+    "max_stacks": 1,
     "stack_potential": 0.027720120861362944
    },
    "overlap": false,
@@ -16,6 +17,7 @@
     "dps": 1.9892482692212,
     "duration": 5,
     "enemy_multiplier": 1,
+    "max_stacks": 1,
     "stack_potential": 0.027720120861363
    },
    "row": "ignite_base",
@@ -30,6 +32,7 @@
     "dps": 2.387097923065397,
     "duration": 5.0,
     "enemy_multiplier": 1.0,
+    "max_stacks": 1,
     "stack_potential": 0.027720120861362944
    },
    "overlap": false,
@@ -38,6 +41,7 @@
     "dps": 2.3870979230654,
     "duration": 5,
     "enemy_multiplier": 1,
+    "max_stacks": 1,
     "stack_potential": 0.027720120861363
    },
    "row": "ignite_magnitude",
@@ -52,6 +56,7 @@
     "dps": 2.387097923065397,
     "duration": 6.0,
     "enemy_multiplier": 1.0,
+    "max_stacks": 1,
     "stack_potential": 0.033264145033635534
    },
    "overlap": false,
@@ -60,6 +65,7 @@
     "dps": 2.3870979230654,
     "duration": 6,
     "enemy_multiplier": 1,
+    "max_stacks": 1,
     "stack_potential": 0.033264145033636
    },
    "row": "ignite_duration",
@@ -74,6 +80,7 @@
     "dps": 2.387097923065397,
     "duration": 5.0,
     "enemy_multiplier": 1.0,
+    "max_stacks": 1,
     "stack_potential": 0.033264145033635534
    },
    "overlap": false,
@@ -82,6 +89,7 @@
     "dps": 2.3870979230654,
     "duration": 5,
     "enemy_multiplier": 1,
+    "max_stacks": 1,
     "stack_potential": 0.033264145033636
    },
    "row": "ignite_chance_increase",
@@ -96,6 +104,7 @@
     "dps": 1.989248269221164,
     "duration": 4.166666666666667,
     "enemy_multiplier": 1.0,
+    "max_stacks": 1,
     "stack_potential": 0.02310010071780245
    },
    "overlap": false,
@@ -104,6 +113,7 @@
     "dps": 1.9892482692212,
     "duration": 4.1666666666667,
     "enemy_multiplier": 1,
+    "max_stacks": 1,
     "stack_potential": 0.023100100717803
    },
    "row": "ignite_faster",
@@ -118,6 +128,7 @@
     "dps": 1.4919362019158728,
     "duration": 5.0,
     "enemy_multiplier": 0.75,
+    "max_stacks": 1,
     "stack_potential": 0.027720120861362944
    },
    "overlap": false,
@@ -126,6 +137,7 @@
     "dps": 1.4919362019159,
     "duration": 5,
     "enemy_multiplier": 0.75,
+    "max_stacks": 1,
     "stack_potential": 0.027720120861363
    },
    "row": "ignite_fire_resistance_25",
@@ -140,6 +152,7 @@
     "dps": 4.072985831230333,
     "duration": 5.681818181818182,
     "enemy_multiplier": 0.9,
+    "max_stacks": 1,
     "stack_potential": 0.04410019227944105
    },
    "overlap": false,
@@ -148,6 +161,7 @@
     "dps": 4.0729858312304,
     "duration": 5.6818181818182,
     "enemy_multiplier": 0.9,
+    "max_stacks": 1,
     "stack_potential": 0.044100192279441
    },
    "row": "ignite_all_modifiers",
@@ -162,6 +176,7 @@
     "dps": 32.09999999999987,
     "duration": 8.0,
     "enemy_multiplier": 1.0,
+    "max_stacks": 1,
     "stack_potential": 0.666666666666664
    },
    "overlap": false,
@@ -170,6 +185,7 @@
     "dps": 32.1,
     "duration": 8,
     "enemy_multiplier": 1,
+    "max_stacks": 1,
     "stack_potential": 0.66666666666667
    },
    "row": "bleed_10",
@@ -184,6 +200,7 @@
     "dps": 52.16249999999979,
     "duration": 10.0,
     "enemy_multiplier": 1.0,
+    "max_stacks": 1,
     "stack_potential": 0.83333333333333
    },
    "overlap": false,
@@ -192,6 +209,7 @@
     "dps": 52.1625,
     "duration": 10,
     "enemy_multiplier": 1,
+    "max_stacks": 1,
     "stack_potential": 0.83333333333333
    },
    "row": "bleed_10_magnitude_duration",
@@ -206,6 +224,7 @@
     "dps": 38.51999999999985,
     "duration": 8.0,
     "enemy_multiplier": 1.0,
+    "max_stacks": 1,
     "stack_potential": 0.666666666666664
    },
    "overlap": false,
@@ -214,6 +233,7 @@
     "dps": 38.52,
     "duration": 8,
     "enemy_multiplier": 1,
+    "max_stacks": 1,
     "stack_potential": 0.66666666666667
    },
    "row": "bleed_damaging_ailment_magnitude",
@@ -228,6 +248,7 @@
     "dps": 21.399999999999913,
     "duration": 4.0,
     "enemy_multiplier": 1.0,
+    "max_stacks": 1,
     "stack_potential": 0.666666666666664
    },
    "overlap": false,
@@ -236,6 +257,7 @@
     "dps": 21.4,
     "duration": 4,
     "enemy_multiplier": 1,
+    "max_stacks": 1,
     "stack_potential": 0.66666666666667
    },
    "row": "poison_chaos_20",
@@ -250,6 +272,7 @@
     "dps": 42.79999999999983,
     "duration": 4.0,
     "enemy_multiplier": 1.0,
+    "max_stacks": 1,
     "stack_potential": 0.666666666666664
    },
    "overlap": false,
@@ -258,6 +281,7 @@
     "dps": 42.8,
     "duration": 4,
     "enemy_multiplier": 1,
+    "max_stacks": 1,
     "stack_potential": 0.66666666666667
    },
    "row": "poison_chaos_and_physical",
@@ -272,6 +296,7 @@
     "dps": 20.06249999999992,
     "duration": 5.0,
     "enemy_multiplier": 0.75,
+    "max_stacks": 1,
     "stack_potential": 0.83333333333333
    },
    "overlap": false,
@@ -280,6 +305,7 @@
     "dps": 20.0625,
     "duration": 5,
     "enemy_multiplier": 0.75,
+    "max_stacks": 1,
     "stack_potential": 0.83333333333333
    },
    "row": "poison_duration_chaos_resistance",
@@ -294,6 +320,7 @@
     "dps": 41.72999999999983,
     "duration": 10.4,
     "enemy_multiplier": 1.0,
+    "max_stacks": 1,
     "stack_potential": 0.8666666666666633
    },
    "overlap": false,
@@ -302,6 +329,7 @@
     "dps": 41.73,
     "duration": 10.4,
     "enemy_multiplier": 1,
+    "max_stacks": 1,
     "stack_potential": 0.86666666666667
    },
    "row": "all_ailment_duration",
@@ -316,6 +344,7 @@
     "dps": 4.188903204263617,
     "duration": 5.0,
     "enemy_multiplier": 1.0,
+    "max_stacks": 1,
     "stack_potential": 0.040225438543180815
    },
    "overlap": false,
@@ -324,6 +353,7 @@
     "dps": 4.1889032042637,
     "duration": 5,
     "enemy_multiplier": 1,
+    "max_stacks": 1,
     "stack_potential": 0.040225438543181
    },
    "row": "ignite_cold_can_ignite",
@@ -338,6 +368,7 @@
     "dps": 4.188903204263617,
     "duration": 5.0,
     "enemy_multiplier": 1.0,
+    "max_stacks": 1,
     "stack_potential": 0.040225438543180815
    },
    "overlap": false,
@@ -346,6 +377,7 @@
     "dps": 4.1889032042637,
     "duration": 5,
     "enemy_multiplier": 1,
+    "max_stacks": 1,
     "stack_potential": 0.040225438543181
    },
    "row": "ignite_chaos_can_ignite",
@@ -360,6 +392,7 @@
     "dps": 47.436666666666476,
     "duration": 4.0,
     "enemy_multiplier": 1.0,
+    "max_stacks": 1,
     "stack_potential": 0.666666666666664
    },
    "overlap": false,
@@ -368,6 +401,7 @@
     "dps": 47.436666666667,
     "duration": 4,
     "enemy_multiplier": 1,
+    "max_stacks": 1,
     "stack_potential": 0.66666666666667
    },
    "row": "poison_fire_can_poison",
@@ -382,6 +416,7 @@
     "dps": 68.83666666666639,
     "duration": 4.0,
     "enemy_multiplier": 1.0,
+    "max_stacks": 1,
     "stack_potential": 0.666666666666664
    },
    "overlap": false,
@@ -390,11 +425,108 @@
     "dps": 68.836666666667,
     "duration": 4,
     "enemy_multiplier": 1,
+    "max_stacks": 1,
     "stack_potential": 0.66666666666667
    },
    "row": "poison_fire_chaos_can_poison",
    "threshold_engine": null,
    "threshold_pob": 71303
+  },
+  {
+   "agree": true,
+   "ailment": "poison",
+   "engine": {
+    "chance": 60.0,
+    "dps": 64.19999999999975,
+    "duration": 4.0,
+    "enemy_multiplier": 1.0,
+    "max_stacks": 3,
+    "stack_potential": 0.666666666666664
+   },
+   "overlap": false,
+   "pob": {
+    "chance": 60,
+    "dps": 64.2,
+    "duration": 4,
+    "enemy_multiplier": 1,
+    "max_stacks": 3,
+    "stack_potential": 0.66666666666667
+   },
+   "row": "poison_60_additional_2",
+   "threshold_engine": null,
+   "threshold_pob": 71303
+  },
+  {
+   "agree": true,
+   "ailment": "poison",
+   "engine": {
+    "chance": 60.0,
+    "dps": 64.19999999999975,
+    "duration": 4.0,
+    "enemy_multiplier": 1.0,
+    "max_stacks": 4,
+    "stack_potential": 0.499999999999998
+   },
+   "overlap": false,
+   "pob": {
+    "chance": 60,
+    "dps": 64.2,
+    "duration": 4,
+    "enemy_multiplier": 1,
+    "max_stacks": 4,
+    "stack_potential": 0.5
+   },
+   "row": "poison_60_additional_1_doubled",
+   "threshold_engine": null,
+   "threshold_pob": 71303
+  },
+  {
+   "agree": true,
+   "ailment": "ignite",
+   "engine": {
+    "chance": 100.0,
+    "dps": 94.13129946476283,
+    "duration": 5.0,
+    "enemy_multiplier": 1.0,
+    "max_stacks": 1,
+    "stack_potential": 4.16666666666665
+   },
+   "overlap": true,
+   "pob": {
+    "chance": 100,
+    "dps": 94.131299464774,
+    "duration": 5,
+    "enemy_multiplier": 1,
+    "max_stacks": 1,
+    "stack_potential": 4.1666666666667
+   },
+   "row": "ignite_level_10",
+   "threshold_engine": 70,
+   "threshold_pob": 70
+  },
+  {
+   "agree": true,
+   "ailment": "ignite",
+   "engine": {
+    "chance": 100.0,
+    "dps": 164.38188865491495,
+    "duration": 5.0,
+    "enemy_multiplier": 1.0,
+    "max_stacks": 2,
+    "stack_potential": 2.083333333333325
+   },
+   "overlap": true,
+   "pob": {
+    "chance": 100,
+    "dps": 164.38188865497,
+    "duration": 5,
+    "enemy_multiplier": 1,
+    "max_stacks": 2,
+    "stack_potential": 2.0833333333333
+   },
+   "row": "ignite_level_10_additional",
+   "threshold_engine": 70,
+   "threshold_pob": 70
   },
   {
    "agree": true,
@@ -404,6 +536,7 @@
     "dps": 56.75499999999997,
     "duration": 8.0,
     "enemy_multiplier": 1.0,
+    "max_stacks": 1,
     "stack_potential": 1.999999999999992
    },
    "overlap": true,
@@ -412,6 +545,7 @@
     "dps": 56.755,
     "duration": 8,
     "enemy_multiplier": 1,
+    "max_stacks": 1,
     "stack_potential": 2
    },
    "row": "bleed_30_overlap",
@@ -426,6 +560,7 @@
     "dps": 37.836666666666645,
     "duration": 4.0,
     "enemy_multiplier": 1.0,
+    "max_stacks": 1,
     "stack_potential": 1.999999999999992
    },
    "overlap": true,
@@ -434,6 +569,7 @@
     "dps": 37.836666666667,
     "duration": 4,
     "enemy_multiplier": 1,
+    "max_stacks": 1,
     "stack_potential": 2
    },
    "row": "poison_60_overlap",
@@ -444,10 +580,12 @@
    "agree": true,
    "ailment": "chaos damage over time",
    "engine": {
+    "decay_inflicted_per_second": 46.95,
     "dps": 93.91666666666667
    },
    "overlap": false,
    "pob": {
+    "decay_inflicted_per_second": 46.95,
     "dps": 93.916666666667
    },
    "row": "dot_base"
@@ -456,10 +594,12 @@
    "agree": true,
    "ailment": "chaos damage over time",
    "engine": {
+    "decay_inflicted_per_second": 46.95,
     "dps": 112.7
    },
    "overlap": false,
    "pob": {
+    "decay_inflicted_per_second": 46.95,
     "dps": 112.7
    },
    "row": "dot_over_time_20"
@@ -468,10 +608,12 @@
    "agree": true,
    "ailment": "chaos damage over time",
    "engine": {
+    "decay_inflicted_per_second": 46.95,
     "dps": 112.7
    },
    "overlap": false,
    "pob": {
+    "decay_inflicted_per_second": 46.95,
     "dps": 112.7
    },
    "row": "chaos_dot_20"
@@ -480,10 +622,12 @@
    "agree": true,
    "ailment": "chaos damage over time",
    "engine": {
+    "decay_inflicted_per_second": 46.95,
     "dps": 112.7
    },
    "overlap": false,
    "pob": {
+    "decay_inflicted_per_second": 46.95,
     "dps": 112.7
    },
    "row": "damage_20"
@@ -492,10 +636,12 @@
    "agree": true,
    "ailment": "chaos damage over time",
    "engine": {
+    "decay_inflicted_per_second": 46.95,
     "dps": 112.7
    },
    "overlap": false,
    "pob": {
+    "decay_inflicted_per_second": 46.95,
     "dps": 112.7
    },
    "row": "chaos_damage_20"
@@ -504,10 +650,12 @@
    "agree": true,
    "ailment": "chaos damage over time",
    "engine": {
+    "decay_inflicted_per_second": 46.95,
     "dps": 112.7
    },
    "overlap": false,
    "pob": {
+    "decay_inflicted_per_second": 46.95,
     "dps": 112.7
    },
    "row": "spell_damage_20"
@@ -516,10 +664,12 @@
    "agree": true,
    "ailment": "chaos damage over time",
    "engine": {
+    "decay_inflicted_per_second": 46.95,
     "dps": 70.4375
    },
    "overlap": false,
    "pob": {
+    "decay_inflicted_per_second": 46.95,
     "dps": 70.4375
    },
    "row": "chaos_resistance_25"
@@ -528,17 +678,33 @@
    "agree": true,
    "ailment": "chaos damage over time",
    "engine": {
+    "decay_inflicted_per_second": 56.34,
+    "dps": 93.91666666666667
+   },
+   "overlap": false,
+   "pob": {
+    "decay_inflicted_per_second": 56.34,
+    "dps": 93.916666666667
+   },
+   "row": "decay_inflicted_20"
+  },
+  {
+   "agree": true,
+   "ailment": "chaos damage over time",
+   "engine": {
+    "decay_inflicted_per_second": 46.95,
     "dps": 122.56125
    },
    "overlap": false,
    "pob": {
+    "decay_inflicted_per_second": 46.95,
     "dps": 122.56125
    },
    "row": "all_increases_resistance"
   }
  ],
- "skill_dot": "9dd65e735720eaac99c94aed2b7a16ce0df1970e5fd47db8a50d9b03d6de8af5",
- "snapshot": "54ac4e06bd831253ce7c37a3c2c807d7abc3ac9fcd190ec2e84e0b4869f19e81",
+ "skill_dot": "77afac2b047e941eaa2f714f694bcd639ca87d4cf4efbd0884b9cd9be7838094",
+ "snapshot": "91f155cc4b0f366c4f5d19f6ba0bc4d82502c7e9ab593ed8514a579dcef34edc",
  "wording": [
   {
    "client_wording": true,
@@ -669,6 +835,36 @@
    "client_wording": false,
    "line": "Your Fire damage can Poison",
    "stat": "base_fire_damage_can_poison"
+  },
+  {
+   "client_wording": true,
+   "line": "60% chance to Poison on Hit",
+   "stat": "base_chance_to_poison_on_hit_%"
+  },
+  {
+   "client_wording": false,
+   "line": "Targets can be affected by +2 of your Poisons at the same time",
+   "stat": "number_of_additional_poison_stacks"
+  },
+  {
+   "client_wording": true,
+   "line": "60% chance to Poison on Hit",
+   "stat": "base_chance_to_poison_on_hit_%"
+  },
+  {
+   "client_wording": false,
+   "line": "Targets can be affected by +1 of your Poisons at the same time",
+   "stat": "number_of_additional_poison_stacks"
+  },
+  {
+   "client_wording": true,
+   "line": "Double the number of your Poisons that targets can be affected by at the same time",
+   "stat": "double_number_of_poison_you_can_inflict"
+  },
+  {
+   "client_wording": true,
+   "line": "You can inflict an additional Ignite on an Enemy",
+   "stat": "number_of_additional_ignites_allowed"
   },
   {
    "client_wording": true,

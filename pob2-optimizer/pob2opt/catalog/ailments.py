@@ -28,10 +28,10 @@ CONSTANTS = ("IgniteHitDamagePercentPerMinute", "BleedingHitDamagePercentPerMinu
              "IgniteChanceMultiplier", "AilmentChanceExponent", "BaseFlammabilityDuration", "PlayerAilmentThresholdLifeFactor")
 POPUPS = ("Ailments", "Bleeding", "Ignite", "Poison", "Flammability", "Debuff", "Withered", "Decay", "AilmentApplication",
           "Aggravate", "AggravateIgnite")
-BUFFS = ("ignited", "poison", "bleeding", "withered")
+BUFFS = ("ignited", "poison", "stacking_poison", "corrupted_blood", "bleeding", "shocked", "chilled", "withered")
 TABLES = (("GameConstants", ("Id", "Value", "Divisor")),
           ("KeywordPopups", ("Id", "Term", "Definition")),
-          ("BuffDefinitions", ("Id", "Description", "MergeMode", "BuffLimit", "Stats")),
+          ("BuffDefinitions", ("Id", "Description", "MergeMode", "BuffLimit", "Stats", "Stats2", "ConditionStats")),
           ("DefaultMonsterStats", ("DisplayLevel", "AilmentThreshold")),
           ("Stats", ("Id",)))
 
@@ -61,7 +61,22 @@ VOCAB = {
     "base_elemental_status_ailment_duration_+%": ("duration_inc", ("ignite",), False),
     "fire_ailment_duration_+%": ("duration_inc", ("ignite",), False),
     "damaging_ailments_deal_damage_+%_faster": ("faster", _A, False),
-    "bleeding_stacks_up_to_x_times": ("stacks", ("bleed",), False),
+    "bleeding_stacks_up_to_x_times": ("stacks_set", ("bleed",), False),
+    "number_of_additional_ignites_allowed": ("stacks_add", ("ignite",), False),
+    "number_of_additional_poison_stacks": ("stacks_add", ("poison",), False),
+    "number_of_additional_poison_stacks_while_dual_wielding": ("stacks_add", ("poison",), False),
+    "number_of_additional_poison_stacks_if_you_have_at_least_100_tribute": ("stacks_add", ("poison",), False),
+    "double_number_of_poison_you_can_inflict": ("stacks_double", ("poison",), False),
+    "chance_to_poison_on_hit_can_apply_multiple_stacks": ("multi", ("poison",), False),
+    "poisons_you_inflict_can_stack_infintely": ("unlimited", ("poison",), False),
+    "generic_poisons_you_inflict_can_stack_infintely": ("unlimited", ("poison",), False),
+    "poisons_inflicted_with_melee_hits_can_stack_infinitely": ("unlimited", ("poison",), False),
+    "local_hits_with_this_weapon_ignore_poison_limit": ("unlimited", ("poison",), True),
+    # Decay: increased and more Decay inflicted, Decay per hit
+    "decay_inflicted_+%": ("decay_inc", "all", False),
+    "support_decay_decay_inflicted_+%_final": ("decay_more", "all", False),
+    "base_decay_inflicted_on_hit": ("decay_on_hit", "all", False),
+    "decay_inflicted_on_hit": ("decay_on_hit", "all", False),
     "all_damage_can_ignite": ("can", ("ignite", "all"), False),
     "base_chaos_damage_can_ignite": ("can", ("ignite", "chaos"), False),
     "cold_damage_can_ignite": ("can", ("ignite", "cold"), False),
@@ -86,13 +101,32 @@ VOCAB = {
     "physical_damage_+%": ("dot_inc_hit", "physical", False),
     "spell_damage_+%": ("dot_inc_spell", "all", False),
 }
+# A stat that holds only while a condition does: the scenario must declare the condition (`Scenario.conditions`).
+CONDITION = {"number_of_additional_poison_stacks_while_dual_wielding": "dual wielding",
+             "number_of_additional_poison_stacks_if_you_have_at_least_100_tribute": "at least 100 Tribute"}
+# A stat that applies to melee hits only.
+MELEE = frozenset({"poisons_inflicted_with_melee_hits_can_stack_infinitely"})
 # Skill stats read from a stat set (`catalog.skill_dot`).
 SKILL_DOT = {"base_chaos_damage_to_deal_per_minute": "chaos", "base_fire_damage_to_deal_per_minute": "fire",
              "base_physical_damage_to_deal_per_minute": "physical", "base_cold_damage_to_deal_per_minute": "cold",
              "base_lightning_damage_to_deal_per_minute": "lightning"}
 SPELL_DOT_FLAG = "spell_damage_modifiers_apply_to_skill_dot"
 DECAY_SKILL_STAT = "base_decay_to_inflict_per_minute"
-STATS = tuple(sorted(set(VOCAB) | set(SKILL_DOT) | {SPELL_DOT_FLAG, DECAY_SKILL_STAT}))
+# Decay stats of a skill's stat set: consumed per minute, damage per minute while the target has Decay, Decay per hit of a non-Herald
+# attack (a Herald's stat), the Decay at which the client shows a fully Decayed target, chaos damage per Decay consumed.
+DECAY_SKILL = {"base_decay_to_consume_per_minute": "consume_per_minute",
+               "base_chaos_damage_to_deal_per_minute_if_target_has_decay": "damage_if_decay_per_minute",
+               "skill_grants_apply_X_decay_on_hit_with_non_herald_attacks": "decay_on_hit_attacks",
+               "skill_grants_apply_X_decay_on_hit": "decay_on_hit_all",
+               "skill_show_decay_indicator_when_enemies_have_X_decay": "indicator",
+               "skill_deal_X_chaos_damage_per_decay_consumed": "damage_per_decay_consumed",
+               "cannot_inflict_decay": "cannot_inflict_decay"}
+# The ailment stats a skill's own stat set may carry (read as rows of the source `skill:<effect id>`).
+SKILL_AILMENT_ROLES = frozenset({"chance", "chance_inc", "magnitude_inc", "duration_inc", "faster", "stacks_set", "stacks_add",
+                                 "stacks_double", "multi", "unlimited", "can", "decay_inc", "decay_more", "decay_on_hit"})
+SKILL_STATS = tuple(sorted({s for s, v in VOCAB.items() if v[0] in SKILL_AILMENT_ROLES} | set(SKILL_DOT) | set(DECAY_SKILL)
+                           | {SPELL_DOT_FLAG, DECAY_SKILL_STAT}))
+STATS = tuple(sorted(set(VOCAB) | set(SKILL_DOT) | set(DECAY_SKILL) | {SPELL_DOT_FLAG, DECAY_SKILL_STAT}))
 
 
 def _int(pattern, text, what):
@@ -119,14 +153,15 @@ def rules_from_text(popups):
         "withered_dot_taken_percent": _int(r"applies (\d+)% increased Damage Over Time Taken", wi, "withered percent"),
         "withered_max_stacks": _int(r"inflicted up to (\d+) times", wi, "withered stacks"),
         "bleed_moving_extra_percent": _int(r"extra (\d+)% damage while the target is moving", bl, "bleed moving"),
-        "debuffs_strongest_only": "do not stack" in popups["Debuff"] and "strongest effect applies" in popups["Debuff"],
+        "debuffs_strongest_only": ("Unless otherwise stated" in popups["Debuff"] and "do not stack" in popups["Debuff"]
+                                   and "strongest effect applies" in popups["Debuff"]),
     }
     if not out["debuffs_strongest_only"]:
-        raise ValueError("the Debuff popup no longer states the strongest-only default")
+        raise ValueError("the Debuff popup no longer states the strongest-only default with its \"Unless otherwise stated\" qualifier")
     return out
 
 
-def build(constants, popups, buffs, thresholds, stat_ids, csd_text):
+def build(constants, popups, buffs, thresholds, stat_ids, csd_text, merge_modes=None):
     """The snapshot body (pure; `capture` reads the tables). constants: {id: (value, divisor)}."""
     known = set(stat_ids)
     missing = [s for s in STATS if s not in known]
@@ -156,7 +191,7 @@ def build(constants, popups, buffs, thresholds, stat_ids, csd_text):
             "popups": {k: popups[k] for k in sorted(popups)}, "buffs": buffs,
             "ailment_threshold": thresholds,
             "stats": {s: {"wording": wording(csd_text, s)} for s in STATS},
-            "merge_modes_readable": False}
+            "merge_modes": merge_modes or {}, "merge_modes_readable": False}
 
 
 def capture(install, tools):
@@ -170,17 +205,23 @@ def capture(install, tools):
         if name not in popups:
             raise ValueError(f"KeywordPopups lacks {name}")
     ids = [r["Id"] for r in t["Stats"]]
-    buffs = {}
+    buffs, modes = {}, {}
     for r in t["BuffDefinitions"]:
         if r["Id"] in BUFFS:
             buffs[r["Id"]] = {"merge_mode": r["MergeMode"], "buff_limit": r["BuffLimit"], "description": r["Description"],
-                              "stats": [ids[i] for i in r["Stats"]]}
+                              "stats": [ids[i] for i in r["Stats"]], "count_stats": [ids[i] for i in r["Stats2"]],
+                              "condition_stats": [ids[i] for i in r["ConditionStats"]]}
+        m = modes.setdefault(str(r["MergeMode"]), {"buffs": 0, "buff_limits": {}, "examples": []})
+        m["buffs"] += 1
+        m["buff_limits"][str(r["BuffLimit"])] = m["buff_limits"].get(str(r["BuffLimit"]), 0) + 1
+        if len(m["examples"]) < 6:
+            m["examples"].append(r["Id"])
     if sorted(buffs) != sorted(BUFFS):
         raise ValueError("BuffDefinitions lacks one of " + ", ".join(BUFFS))
     levels = [(int(r["DisplayLevel"]), r["AilmentThreshold"]) for r in t["DefaultMonsterStats"]]
     if [lv for lv, _ in levels] != list(range(1, len(levels) + 1)):
         raise ValueError("DefaultMonsterStats: levels are not 1..n")
-    body = build(constants, popups, buffs, [v for _, v in levels], ids, raw["contents"][CSD])
+    body = build(constants, popups, buffs, [v for _, v in levels], ids, raw["contents"][CSD], modes)
     return {**body, "sources": {"steam_build": build_id, "tools": versions, "schema_sha256": digest,
                                 "files": raw["files"], "bundles": raw["bundles"]}}
 

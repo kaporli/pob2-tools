@@ -141,6 +141,8 @@ class AilmentScore:
     reasons: tuple = ()
     rule: str = ""
     digest: str = ""
+    decay: dict | None = None
+    decay_dps: Fraction | None = None
 
     def as_dict(self):
         def plain(x):
@@ -520,34 +522,43 @@ class ClientScorer:
         tags = self.replay.skill_tags(build.skill)
         opts = modifiers.options_of(self.passives, build.class_name, build.ascendancy)
         raw = mana_model.raw_stats(self.passives, self.gear, tuple(build.nodes), tuple(build.items), **opts)
+        own = self.skill_dot.get((build.skill, build.skill_level, build.part)) if self.skill_dot else None
         rows = list(raw) + [tuple(r) for r in scenario.stats]
+        if own:  # the ailment stats of the skill's own stat set
+            rows += [(f"skill:{build.skill}", stat, value) for stat, value in sorted(own["stats"].items())]
         attack, spell = "Attack" in tags, "Spell" in tags
-        inp = ailments_module.read_stats(snap, rows, attack, spell)
+        inp = ailments_module.read_stats(snap, rows, attack, spell, frozenset(scenario.conditions), "Melee" in tags)
         res = {}
         try:
             for name in ailments_module.AILMENTS:
                 out = ailments_module.ailment(name, snap, inp, hit, scenario, enemy.enemy, self.rules)
                 if out["applies"]:
                     res[name] = out
-            dots = []
+            dots, skill_rows = [], []
             for key in scenario.dot_skills:
                 eid, level, part = (tuple(key) + (1,))[:3]
                 row = self.skill_dot.get((eid, level, part))
                 if row is None:
                     raise ValueError(f"no skill damage over time row for {eid} level {level} part {part}")
+                skill_rows.append(row)
                 dots += ailments_module.skill_dot(row, inp, scenario, enemy.enemy, self.rules, spell, snap)
+            dec = None
+            if skill_rows or inp.decay_on_hit:
+                dec = ailments_module.decay(skill_rows, inp, scenario, hit, enemy.enemy, self.rules, snap, attack, spell)
+                if not (dec["gains"] or dec["consumers"] or len(dec["notes"]) > 1):
+                    dec = None
         except ValueError as exc:
             return AilmentScore(community, "refused", reasons=(str(exc),), rule=rule)
         ailment_dps = sum((o["dps"] for o in res.values()), Fraction(0))
         dot_dps = sum((d["dps"] for d in dots), Fraction(0))
-        consumed, skipped = ailments_module.used(inp, set(res), bool(dots))
+        decay_dps = dec["dps"] if dec else Fraction(0)
+        applied = set(res) | ({"decay"} if dec else set())
+        consumed, skipped = ailments_module.used(inp, applied, bool(dots))
         cov, moved = self._coverage_with_ailments(community, consumed)
-        decay = [(self.skill_dot[(k[0], k[1], (tuple(k) + (1,))[2])]["decay_per_minute"]) for k in scenario.dot_skills]
-        not_modelled = ["Decay: the client gives the Decay a skill inflicts per minute and the popup says damage over time skills "
-                        "consume it, but not the lifetime, the cap, the order or the recipient (docs/specs/ailments.md)"] if any(decay) else []
-        out = AilmentScore(community, "scored", community.dps + ailment_dps + dot_dps, community.dps, ailment_dps, dot_dps, res,
-                           tuple(dots), tuple(consumed), tuple(skipped), moved, cov, cov >= self.threshold,
-                           tuple(not_modelled), (), rule)
+        not_modelled = tuple(dec["notes"]) if dec else ()
+        out = AilmentScore(community, "scored", community.dps + ailment_dps + dot_dps + decay_dps, community.dps, ailment_dps, dot_dps,
+                           res, tuple(dots), tuple(consumed), tuple(skipped), moved, cov, cov >= self.threshold, not_modelled, (), rule,
+                           decay=dec, decay_dps=decay_dps)
         return replace(out, digest=content_hash(out.as_dict()))
 
     def _coverage_with_ailments(self, score: Score, consumed):

@@ -4,7 +4,8 @@ Rules read from the client (`catalog.ailments`): an ailment deals a percent of t
 (ignite 20 percent of fire, bleed 30 percent of physical, poison 20 percent of physical and chaos), for a default duration
 (5, 8 on non-players, 4 seconds), and the magnitude is not changed by modifiers to the damage dealt. Ignite chance is the
 Flammability on the target: 1 percent per 5 percent of the monster's Ailment Threshold dealt as fire damage, stacking from
-earlier hits for 8 seconds. Bleed and poison have no inherent chance. Debuffs of one type do not stack: the strongest applies.
+earlier hits for 8 seconds. Bleed and poison have no inherent chance. "Unless otherwise stated, Debuffs of the same type do not stack": the strongest applies; the
+stats that state otherwise (additional poisons and ignites, bleeding stacks, necrotic poison) raise the number held.
 What the rules leave open is declared in `Scenario` or stated as an engine model choice in docs/specs/ailments.md.
 
 All arithmetic is exact (`Fraction`), except one real power in the strongest-of-several crit term.
@@ -43,7 +44,9 @@ class Scenario:
     from the client popup, at most the buff limit); moving: the target is moving (bleed deals the popup's extra percent);
     stack_limits: ((ailment, most held, label), ...) for stacking sources the stat vocabulary does not read;
     stats: ((source, stat id, value), ...) stat rows of the build that are not on a node or item (a skill, a support, a unique effect);
-    dot_skills: ((effect id, level) or (effect id, level, part), ...) skills whose own damage over time is added."""
+    dot_skills: ((effect id, level) or (effect id, level, part), ...) skills whose own damage over time, Decay and Decay consumption
+    are added; conditions: the conditions that hold ("dual wielding", "at least 100 Tribute") for stats that name them;
+    consumer_uptime: ((effect id, fraction, label), ...) the share of time a Decay consuming skill is used (default 1, declared)."""
 
     enemy_level: int | None = None
     dot_taken: tuple = ()
@@ -52,6 +55,8 @@ class Scenario:
     stack_limits: tuple = ()
     stats: tuple = ()
     dot_skills: tuple = ()
+    conditions: frozenset = frozenset()
+    consumer_uptime: tuple = ()
 
 
 @dataclass(frozen=True)
@@ -75,7 +80,14 @@ class Inputs:
         self.magnitude_inc = {a: 0 for a in AILMENTS}
         self.duration_inc = {a: 0 for a in AILMENTS}
         self.faster = {a: 0 for a in AILMENTS}
-        self.stacks = {a: 0 for a in AILMENTS}
+        self.stacks_set = {a: 0 for a in AILMENTS}   # "up to X times": the number held
+        self.stacks_add = {a: 0 for a in AILMENTS}   # "additional": added to the base number
+        self.poison_double = False
+        self.multi = False                          # poison chance above 100 percent applies more than one
+        self.unlimited = False                      # necrotic poison: the number held has no limit
+        self.decay_inc = 0
+        self.decay_more = []
+        self.decay_on_hit = 0
         self.can = {a: set() for a in AILMENTS}
         self.dot_inc = {t: 0 for t in (*TYPES, "all")}
         self.hit_inc = {t: 0 for t in (*TYPES, "all")}
@@ -85,9 +97,11 @@ class Inputs:
         self.skipped = []   # (source, stat, value, reason): a vocabulary stat that does not apply here
 
 
-def read_stats(snapshot, stats, attack, spell):
+def read_stats(snapshot, stats, attack, spell, conditions=frozenset(), melee=False):
     """Inputs of the raw rows [(source, stat id, value)]. attack: the skill is an attack (a local weapon stat applies);
-    spell: the skill is a spell (spell damage modifiers reach a skill's damage over time that says so)."""
+    spell: the skill is a spell (spell damage modifiers reach a skill's damage over time that says so); conditions: those that
+    hold, for stats that name one; melee: the skill is a Melee skill."""
+    from ..catalog.ailments import CONDITION, MELEE
     vocab = _vocab(snapshot)
     out = Inputs()
     for source, stat, value in stats:
@@ -97,6 +111,12 @@ def read_stats(snapshot, stats, attack, spell):
         role, target, local = entry
         if local and not (attack and source.startswith("item:Weapon")):
             out.skipped.append((source, stat, value, "weapon stat: needs an attack with the worn weapon"))
+            continue
+        if stat in CONDITION and CONDITION[stat] not in conditions:
+            out.skipped.append((source, stat, value, f"condition not declared: {CONDITION[stat]}"))
+            continue
+        if stat in MELEE and not melee:
+            out.skipped.append((source, stat, value, "melee hits only"))
             continue
         if role == "chance":
             out.chance[target] += value
@@ -111,8 +131,22 @@ def read_stats(snapshot, stats, attack, spell):
         elif role == "faster":
             for a in target:
                 out.faster[a] += value
-        elif role == "stacks":
-            out.stacks[target[0]] = max(out.stacks[target[0]], value)
+        elif role == "stacks_set":
+            out.stacks_set[target[0]] = max(out.stacks_set[target[0]], value)
+        elif role == "stacks_add":
+            out.stacks_add[target[0]] += value
+        elif role == "stacks_double":
+            out.poison_double = True
+        elif role == "multi":
+            out.multi = True
+        elif role == "unlimited":
+            out.unlimited = True
+        elif role == "decay_inc":
+            out.decay_inc += value
+        elif role == "decay_more":
+            out.decay_more.append(value)
+        elif role == "decay_on_hit":
+            out.decay_on_hit += value
         elif role == "can":
             out.can[target[0]].add(target[1])
         elif role == "dot_inc":
@@ -126,7 +160,8 @@ def read_stats(snapshot, stats, attack, spell):
             out.spell_inc += value
         out.consumed.append((source, stat, value))
         out.feeds[(source, stat, value)] = ("dot",) if role.startswith("dot_inc") else (
-            (target,) if role == "chance" else target if role != "can" and role != "stacks" else (target[0],))
+            (target,) if role == "chance" else
+        ("decay",) if role.startswith("decay") else target if role in ("chance_inc", "magnitude_inc", "duration_inc", "faster") else (target[0],))
     return out
 
 
@@ -186,14 +221,29 @@ def _threshold(snapshot, level):
     return table[level - 1]
 
 
+# The number of instances of an ailment one attacker's target holds, before the stats below. The client states no base: searched without a
+# value in GameConstants (257 rows), Character.ot, Monster.ot, the BuffDefinitions rows (BuffLimit 0, Maximum_Stat empty), the buff
+# MergeMode numbers (their names are not in the readable tables), the keyword popups and the stat texts. What it does state: "Unless
+# otherwise stated, Debuffs of the same type do not stack", "You can inflict an additional Ignite", "Targets can be affected by +N of
+# your Poisons at the same time", "Bleeding up to X times", and that Necrotic Poison is not counted towards the maximum of Poisons.
+# One is an engine model choice (docs/specs/ailments.md), not a client value.
+BASE_INSTANCES = 1
+
+
 def _stack_limit(ailment, inp, scenario):
+    """(limit, basis): the instances held at most, or None when unlimited (necrotic poison)."""
     declared = [(n, label) for a, n, label in scenario.stack_limits if a == ailment]
-    stats = inp.stacks[ailment]
     if declared:
         return max(n for n, _ in declared), "declared: " + declared[0][1]
-    if stats:
-        return stats, "stat"
-    return 1, "client rule: the strongest instance of a debuff applies"
+    if ailment == "poison" and inp.unlimited:
+        return None, "stat: the Poison is Necrotic and does not count towards the maximum of Poisons"
+    if ailment == "bleed" and inp.stacks_set["bleed"]:
+        return inp.stacks_set["bleed"], "stat: Bleeding up to X times"
+    n = BASE_INSTANCES + inp.stacks_add[ailment]
+    basis = f"model choice: base {BASE_INSTANCES}" + (f" + {inp.stacks_add[ailment]} from stats" if inp.stacks_add[ailment] else "")
+    if ailment == "poison" and inp.poison_double:
+        n, basis = n * 2, basis + ", doubled by a stat"
+    return n, basis
 
 
 def ailment(name, snapshot, inp, hit, scenario, enemy, rules):
@@ -225,7 +275,9 @@ def ailment(name, snapshot, inp, hit, scenario, enemy, rules):
         out["flammability_carried_percent"] = carry
     else:
         ch = cr = base * (100 + inc) / 100
-    ch, cr = min(ch, Fraction(100)), min(cr, Fraction(100))
+    # "Hits can apply Poison more than once" (engine model choice: poison chance above 100 percent applies that many per hit, in expectation)
+    cap = Fraction(10 ** 9) if (name == "poison" and inp.multi) else Fraction(100)
+    ch, cr = min(ch, cap), min(cr, cap)
     p = (ch * (1 - hit.crit) + cr * hit.crit) / 100
     out.update(chance_on_hit=ch, chance_on_crit=cr, chance_per_hit=p, source_average=avg)
     if p <= 0:
@@ -235,11 +287,15 @@ def ailment(name, snapshot, inp, hit, scenario, enemy, rules):
     duration = (Fraction(c[DURATION_CONSTANT[name]]) * max(Fraction(100 + inp.duration_inc[name], 100), Fraction(0)) / faster)
     concurrent = hit.hit * p * hit.rate * duration
     limit, limit_basis = _stack_limit(name, inp, scenario)
-    potential = concurrent / limit
-    # Expected strongest of the instances held: the mean of the top `limit` of `concurrent` uniform rolls, or the middle when
-    # the instances do not overlap.
-    roll = (concurrent - Fraction(limit - 1, 2)) / (concurrent + 1) if potential > 1 else Fraction(1, 2)
-    crit_present = hit.crit if potential <= 1 else Fraction(str(round(1 - float(1 - hit.crit) ** float(potential), 12)))
+    if limit is None:
+        # No limit: every instance counts at the middle of the range, so no strongest is picked.
+        potential, roll, crit_present = Fraction(0), Fraction(1, 2), hit.crit
+    else:
+        potential = concurrent / limit
+        # Expected strongest of the instances held: the mean of the top `limit` of `concurrent` uniform rolls, or the middle when
+        # the instances do not overlap.
+        roll = (concurrent - Fraction(limit - 1, 2)) / (concurrent + 1) if potential > 1 else Fraction(1, 2)
+        crit_present = hit.crit if potential <= 1 else Fraction(str(round(1 - float(1 - hit.crit) ** float(potential), 12)))
     fh, fc = ch * (1 - crit_present), cr * crit_present
     lo_v, hi_v = lo + (hi - lo) * roll, (lo + (hi - lo) * roll) * mult
     source = (lo_v * fh + hi_v * fc) / (fh + fc)
@@ -250,7 +306,7 @@ def ailment(name, snapshot, inp, hit, scenario, enemy, rules):
         per_s *= 1 + Fraction(r["bleed_moving_extra_percent"], 100)
     taken, parts = dot_taken(snapshot, scenario)
     eff, res = enemy_multiplier(DAMAGE_TYPE[name], enemy, rules, taken)
-    active = min(concurrent, Fraction(limit))
+    active = concurrent if limit is None else min(concurrent, Fraction(limit))
     dps = source * per_s * faster * active * eff
     out.update(applies=True, duration_s=duration, concurrent=concurrent, max_stacks=limit, max_stacks_basis=limit_basis,
                stack_potential=potential, roll_average=roll, source_damage=source, magnitude_factor=magnitude,
@@ -274,3 +330,69 @@ def skill_dot(row, inp, scenario, enemy, rules, spell, snapshot):
                       "per_minute": per_minute, "increased_percent": inc, "spell_increased_percent": spell_inc,
                       "resistance": res, "damage_taken_percent": taken, "enemy_multiplier": eff, "dps": dps})
     return items
+
+
+def decay(rows, inp, scenario, hit, enemy, rules, snapshot, attack, spell):
+    """Decay a build inflicts and the chaos damage of the skills that consume it, per second (steady state). Client data used:
+    "Inflicts N Decay per second" (`base_decay_to_inflict_per_minute`), "Non-Herald Attack Hits inflict N Decay", "Removes N Decay from
+    targets per second" with "Deals M Chaos damage per second if target has Decay" (`base_decay_to_consume_per_minute`,
+    `base_chaos_damage_to_deal_per_minute_if_target_has_decay`: M / N chaos damage per Decay consumed), increased and more Decay
+    inflicted, and the Decay popup (damage skills remove Decay "until all the Decay is depleted"; fully Decayed means a consuming skill
+    can be used for at least 3 seconds). Engine model choices: Decay has no lifetime or cap (none is stated), so it is only removed by
+    consuming; each consumer is used for the declared share of time (`Scenario.consumer_uptime`, default 1); Decay is consumed up to the
+    consumers' capacity, and what exceeds it stays on the target. The damage takes the damage over time increases of its type and the
+    enemy multiplier. `rows`: skill rows (`catalog.skill_dot`) of the skills in `Scenario.dot_skills`."""
+    mult = Fraction(100 + inp.decay_inc, 100)
+    for m in inp.decay_more:
+        mult *= Fraction(100 + m, 100)
+    hits_per_s = hit.hit * hit.rate
+    gains, consumers, notes = [], [], []
+    uptime = {k[0]: Fraction(str(k[1])) for k in scenario.consumer_uptime}
+    labels = {k[0]: k[2] for k in scenario.consumer_uptime if len(k) > 2}
+    for row in rows:
+        eid = row["effect_id"]
+        if row["damage_per_decay_consumed"]:
+            notes.append(f"{eid}: deals {row['damage_per_decay_consumed']} chaos damage per Decay consumed, but the client does not "
+                         "state how much Decay one hit consumes: not scored")
+        if row["indicator"]:
+            notes.append(f"{eid}: shows a fully Decayed target at {row['indicator']} Decay (client indicator value)")
+        if row["cannot_inflict_decay"]:
+            continue
+        if row["decay_per_minute"]:
+            gains.append({"source": eid, "kind": "skill", "per_second": Fraction(row["decay_per_minute"], 60) * mult})
+        if row["decay_on_hit_attacks"] and attack:
+            gains.append({"source": eid, "kind": "non-Herald attack hits", "per_hit": row["decay_on_hit_attacks"],
+                          "per_second": row["decay_on_hit_attacks"] * hits_per_s * mult})
+        if row["decay_on_hit_all"]:
+            gains.append({"source": eid, "kind": "hits", "per_hit": row["decay_on_hit_all"],
+                          "per_second": row["decay_on_hit_all"] * hits_per_s * mult})
+        if row["consume_per_minute"] and row["damage_if_decay_per_minute"]:
+            up = uptime.get(eid, Fraction(1))
+            if not 0 <= up <= 1:
+                raise ValueError("consumer uptime must be 0..1")
+            consumers.append({"source": eid, "level": row["level"], "part": row["part"], "uptime": up,
+                              "uptime_basis": "declared: " + labels[eid] if eid in labels else "declared: default, used all the time",
+                              "capacity_per_second": Fraction(row["consume_per_minute"], 60) * up,
+                              "damage_per_decay": Fraction(row["damage_if_decay_per_minute"], row["consume_per_minute"]),
+                              "full_decay_for_three_seconds": Fraction(row["consume_per_minute"], 60) * 3})
+    if inp.decay_on_hit:
+        gains.append({"source": "stat", "kind": "hits", "per_hit": inp.decay_on_hit, "per_second": inp.decay_on_hit * hits_per_s * mult})
+    inflicted = sum((g["per_second"] for g in gains), Fraction(0))
+    capacity = sum((c["capacity_per_second"] for c in consumers), Fraction(0))
+    consumed = min(inflicted, capacity)
+    dps = Fraction(0)
+    eff, res = enemy_multiplier("chaos", enemy, rules, dot_taken(snapshot, scenario)[0])
+    inc = inp.dot_inc["chaos"] + inp.dot_inc["all"] + inp.hit_inc["chaos"] + inp.hit_inc["all"]
+    spell_flag = any(r["spell_modifiers_apply"] for r in rows if r["consume_per_minute"])
+    inc += inp.spell_inc if spell_flag and spell else 0
+    for c in consumers:
+        c["consumed_per_second"] = consumed * c["capacity_per_second"] / capacity if capacity else Fraction(0)
+        c["dps"] = c["consumed_per_second"] * c["damage_per_decay"] * Fraction(100 + inc, 100) * eff
+        dps += c["dps"]
+    notes.append("not modelled: Decay transferred from killed targets (`inflict_%_of_killed_targets_decay_to_another_target`: needs a kill "
+                 "rate), Decay per 100 maximum Life, Decay lost with no consumer (the client states none)")
+    return {"inflicted_per_second": inflicted, "multiplier": mult, "gains": gains, "consumers": consumers,
+            "consumption_capacity_per_second": capacity, "consumed_per_second": consumed,
+            "stock_growth_per_second": max(inflicted - capacity, Fraction(0)),
+            "consumers_busy_share": min(inflicted / capacity, Fraction(1)) if capacity else Fraction(0),
+            "increased_percent": inc, "resistance": res, "enemy_multiplier": eff, "dps": dps, "notes": notes}

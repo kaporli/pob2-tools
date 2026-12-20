@@ -36,7 +36,8 @@ CONSTANTS = {"IgniteHitDamagePercentPerMinute": (1200, 1), "BleedingHitDamagePer
              "PoisonHitDamagePercentPerMinute": (1200, 1), "BaseIgniteDuration": (5, 1), "BasePoisonDuration": (4, 1),
              "BaseBleedingDuration": (8, 1), "BaseBleedingDurationPlayer": (5, 1), "IgniteChanceMultiplier": (20, 1),
              "AilmentChanceExponent": (1, 1), "BaseFlammabilityDuration": (8, 1), "PlayerAilmentThresholdLifeFactor": (50, 100)}
-BUFFS = {b: {"merge_mode": 3, "buff_limit": 10 if b == "withered" else 0, "description": "", "stats": []} for b in cat.BUFFS}
+BUFFS = {b: {"merge_mode": 3, "buff_limit": 10 if b == "withered" else 0, "description": "", "stats": [], "count_stats": [],
+             "condition_stats": []} for b in cat.BUFFS}
 CSD = "\n".join(f"\t1 {s}\n\t\tdescription\n\t\t1 \"text of {s}\"" for s in cat.STATS)
 THRESHOLDS = [10000] * 100
 
@@ -135,6 +136,24 @@ def test_ignite_chance_is_flammability_over_the_threshold_with_the_carry_of_earl
     assert slow["flammability_carried_percent"] == 0 and slow["chance_per_hit"] == F(1, 50)
 
 
+def test_flammability_carry_starts_above_one_hit_in_the_eight_second_window():
+    # 2 percent a hit (1000 fire over a threshold of 10000). Carry = 2 x max(hits in 8 s - 1, 0). At exactly one hit in 8 s: none.
+    one = run("ignite", read(), hit([("fire", 1000, 1000)], rate=F(1, 8)))
+    assert one["flammability_carried_percent"] == 0 and one["chance_per_hit"] == F(1, 50)
+    # a quarter of a hit a second: 2 hits in 8 s, one carries: 2 + 2 = 4 percent
+    two = run("ignite", read(), hit([("fire", 1000, 1000)], rate=F(1, 4)))
+    assert two["flammability_carried_percent"] == 2 and two["chance_on_hit"] == 4
+    # hit chance counts: 2 hits attempted a second at 50 percent land 1 a second: 7 carried
+    half = run("ignite", read(), hit([("fire", 1000, 1000)], rate=2, hit_chance=F(1, 2)))
+    assert half["flammability_carried_percent"] == 14 and half["chance_on_hit"] == 16
+    # the carry uses the crit-weighted mean and the base chance: crit 50 percent doubles the damage: mean 3 percent, 7 hits: 21
+    crit = run("ignite", read(), hit([("fire", 1000, 1000)], crit=F(1, 2)))
+    assert crit["flammability_carried_percent"] == 21 and crit["chance_on_hit"] == 23 and crit["chance_on_crit"] == 25
+    # it is capped by the 100 percent limit above the threshold of hits
+    fast = run("ignite", read(), hit([("fire", 1000, 1000)], rate=100))
+    assert fast["chance_on_hit"] == 100 and fast["flammability_carried_percent"] > 100
+
+
 def test_ignite_needs_the_enemy_level_and_a_level_in_the_table():
     with pytest.raises(ValueError, match="enemy level"):
         am.ailment("ignite", snap(), read(), hit([("fire", 1, 1)]), am.Scenario(), NO_ENEMY, RULES)
@@ -168,12 +187,77 @@ def test_overlapping_instances_keep_the_strongest_and_the_stacks_stat_holds_more
     assert out["concurrent"] == 8 and out["stack_potential"] == 8 and out["roll_average"] == F(8, 9)
     assert out["dps"] == (100 + F(100) * F(8, 9)) * F(3, 10)
     more = run("bleed", read(("base_chance_to_inflict_bleeding_%", 100), ("bleeding_stacks_up_to_x_times", 4)), h)
-    assert more["max_stacks"] == 4 and more["max_stacks_basis"] == "stat" and more["roll_average"] == F(13, 18)
+    assert more["max_stacks"] == 4 and more["max_stacks_basis"].startswith("stat") and more["roll_average"] == F(13, 18)
     assert more["dps"] == (100 + F(100) * F(13, 18)) * F(3, 10) * 4
     declared = run("bleed", inp, h, am.Scenario(enemy_level=82, stack_limits=(("bleed", 3, "a unique"),)))
     assert declared["max_stacks"] == 3 and declared["max_stacks_basis"] == "declared: a unique"
     # a debuff the client lets only the strongest apply: the default, and the cap rises only with a stat or a declaration
-    assert out["max_stacks_basis"].startswith("client rule")
+    assert out["max_stacks_basis"].startswith("model choice: base 1")
+
+
+def instances(ailment, *rows, **kw):
+    stat = {"poison": "base_chance_to_poison_on_hit_%", "bleed": "base_chance_to_inflict_bleeding_%", "ignite": "base_chance_to_ignite_%"}[ailment]
+    src = {"poison": "chaos", "bleed": "physical", "ignite": "fire"}[ailment]
+    return run(ailment, read((stat, 100), *rows, **{k: v for k, v in kw.items() if k in ("attack", "spell", "source")}),
+               hit([(src, 100, 100)]), kw.get("scenario"))
+
+
+def test_the_stacking_stats_set_the_number_of_instances_held():
+    base = instances("poison")
+    assert base["max_stacks"] == 1 and base["max_stacks_basis"] == "model choice: base 1"
+    # +2 additional poisons, a doubling afterwards, and the stat texts: 1 + 2 = 3, doubled 6
+    add = instances("poison", ("number_of_additional_poison_stacks", 2))
+    assert add["max_stacks"] == 3 and add["max_stacks_basis"] == "model choice: base 1 + 2 from stats"
+    dbl = instances("poison", ("number_of_additional_poison_stacks", 2), ("double_number_of_poison_you_can_inflict", 1))
+    assert dbl["max_stacks"] == 6 and dbl["max_stacks_basis"].endswith("doubled by a stat")
+    assert instances("ignite", ("number_of_additional_ignites_allowed", 1))["max_stacks"] == 2
+    assert instances("bleed", ("bleeding_stacks_up_to_x_times", 5))["max_stacks"] == 5
+    assert instances("bleed", ("number_of_additional_poison_stacks", 5))["max_stacks"] == 1  # a poison stat does not reach bleed
+    # four poisons held at 100 percent chance for 4 s: 4 instances, four times the damage of one at its roll
+    four = instances("poison", ("number_of_additional_poison_stacks", 3))
+    assert four["concurrent"] == 4 and four["stack_potential"] == 1 and four["dps"] == 4 * 100 * F(1, 5)
+
+
+def test_conditional_poison_stats_need_their_condition_declared():
+    rows = (("number_of_additional_poison_stacks_while_dual_wielding", 1),
+            ("number_of_additional_poison_stacks_if_you_have_at_least_100_tribute", 2))
+    assert instances("poison", *rows)["max_stacks"] == 1
+    inp = am.read_stats(snap(), [("amulet", s, v) for s, v in rows], False, True, frozenset({"dual wielding"}))
+    assert inp.stacks_add["poison"] == 1 and "100 Tribute" in inp.skipped[0][3]
+    both = am.read_stats(snap(), [("amulet", s, v) for s, v in rows], False, True, frozenset({"dual wielding", "at least 100 Tribute"}))
+    assert both.stacks_add["poison"] == 3
+
+
+def test_necrotic_poison_has_no_limit_and_a_melee_only_stat_needs_a_melee_skill():
+    out = instances("poison", ("poisons_you_inflict_can_stack_infintely", 1))
+    assert out["max_stacks"] is None and "Necrotic" in out["max_stacks_basis"] and out["active"] == out["concurrent"] == 4
+    assert out["dps"] == 4 * 100 * F(1, 5)
+    # beyond the base limit the same chance gives more: 8 s duration worth of bleed would hold 8, poison holds all 4 of its 4 s
+    melee = ("poisons_inflicted_with_melee_hits_can_stack_infinitely", 1)
+    assert am.read_stats(snap(), [("x", *melee)], True, False, melee=False).unlimited is False
+    assert am.read_stats(snap(), [("x", *melee)], True, False, melee=True).unlimited is True
+    # the weapon form is a weapon stat
+    local = ("local_hits_with_this_weapon_ignore_poison_limit", 1)
+    assert am.read_stats(snap(), [("item:Weapon 1:m", *local)], True, False).unlimited is True
+    assert am.read_stats(snap(), [("item:Amulet:m", *local)], True, False).unlimited is False
+
+
+def test_poison_that_can_apply_more_than_once_is_not_capped_at_one_hundred_percent():
+    inp = read(("base_chance_to_poison_on_hit_%", 250), ("number_of_additional_poison_stacks", 9))
+    plain = run("poison", read(("base_chance_to_poison_on_hit_%", 250)), hit([("chaos", 100, 100)]))
+    assert plain["chance_per_hit"] == 1  # capped
+    multi = run("poison", read(("base_chance_to_poison_on_hit_%", 250), ("chance_to_poison_on_hit_can_apply_multiple_stacks", 1)),
+                hit([("chaos", 100, 100)]))
+    assert multi["chance_per_hit"] == F(5, 2) and multi["concurrent"] == 10 and inp.stacks_add["poison"] == 9
+
+
+def test_a_declared_limit_replaces_the_rest_and_the_debuff_rule_is_quoted_with_its_qualifier():
+    declared = instances("poison", ("number_of_additional_poison_stacks", 2),
+                         scenario=am.Scenario(enemy_level=82, stack_limits=(("poison", 7, "a unique"),)))
+    assert declared["max_stacks"] == 7 and declared["max_stacks_basis"] == "declared: a unique"
+    assert "Unless otherwise stated" in snap()["popups"]["Debuff"]
+    with pytest.raises(ValueError, match="Unless otherwise stated"):
+        snap(popups={"Debuff": "Debuffs of the same type do not stack, only the copy with the strongest effect applies."})
 
 
 def test_crit_raises_the_source_damage_and_the_chance_of_a_crit_is_weighted():
@@ -214,8 +298,9 @@ def test_unread_stats_are_ignored_and_the_read_ones_are_listed():
 
 # ---------------------------------------------------------------- damage over time of a skill
 
-ROW = {"effect_id": "ContagionPlayer", "level": 20, "part": 1, "dot_per_minute": {"chaos": 5635}, "decay_per_minute": 2817,
-       "spell_modifiers_apply": True}
+ROW = sd.derived({"effect_id": "ContagionPlayer", "level": 20, "part": 1,
+                  "stats": {"base_chaos_damage_to_deal_per_minute": 5635, "base_decay_to_inflict_per_minute": 2817,
+                            "spell_damage_modifiers_apply_to_skill_dot": 1}})
 
 
 def dot(inp, scenario=None, enemy=NO_ENEMY, spell=True, row=ROW):
@@ -254,15 +339,93 @@ def test_a_dot_row_of_another_type_and_a_decay_row():
 
 
 def test_skill_dot_snapshot_rows_are_validated_and_loaded():
-    s = {"schema": sd.SCHEMA, "rows": [{"effect_id": "A", "level": 1, "part": 1, "dot_per_minute": {"chaos": 117},
-                                       "decay_per_minute": 58, "spell_modifiers_apply": True}]}
-    assert sd.load(s, sd.content_hash(s))[("A", 1, 1)]["dot_per_minute"] == {"chaos": 117}
-    for bad in ({**s, "schema": "x"}, {**s, "rows": s["rows"] * 2}):
+    s = {"schema": sd.SCHEMA, "rows": [{"effect_id": "A", "level": 1, "part": 1,
+                                       "stats": {"base_chaos_damage_to_deal_per_minute": 117, "base_decay_to_inflict_per_minute": 58,
+                                                 "spell_damage_modifiers_apply_to_skill_dot": 1}}]}
+    row = sd.load(s, sd.content_hash(s))[("A", 1, 1)]
+    assert row["dot_per_minute"] == {"chaos": 117} and row["decay_per_minute"] == 58 and row["spell_modifiers_apply"] is True
+    for bad in ({**s, "schema": "x"}, {**s, "schema": sd.RETIRED}, {**s, "rows": s["rows"] * 2}):
         with pytest.raises(ValueError):
             sd.load(bad, sd.content_hash(bad))
-    broken = {**s, "rows": [{**s["rows"][0], "decay_per_minute": 1.5}]}
+    broken = {**s, "rows": [{**s["rows"][0], "stats": {"life": 1}}]}
     with pytest.raises(ValueError, match="malformed"):
         sd.load(broken, sd.content_hash(broken))
+
+
+# ---------------------------------------------------------------- Decay
+
+def skill(eid, **stats):
+    return sd.derived({"effect_id": eid, "level": 1, "part": 1, "stats": stats})
+
+
+INFLICT = skill("Inflicter", base_decay_to_inflict_per_minute=3000)                      # 50 Decay a second
+EATER = skill("Eater", base_decay_to_consume_per_minute=1800, base_chaos_damage_to_deal_per_minute_if_target_has_decay=1800,
+              spell_damage_modifiers_apply_to_skill_dot=1)                               # removes 30 a second, 1 chaos per Decay
+
+
+def dec(rows, inp=None, scenario=None, enemy=NO_ENEMY, h=None, attack=False, spell=True):
+    return am.decay(rows, inp or read(), scenario or am.Scenario(), h or hit([("physical", 1, 1)]), enemy, RULES, snap(), attack, spell)
+
+
+def test_consumers_remove_decay_up_to_their_capacity_and_the_rest_stays_on_the_target():
+    out = dec([INFLICT, EATER])
+    assert out["inflicted_per_second"] == 50 and out["consumption_capacity_per_second"] == 30
+    assert out["consumed_per_second"] == 30 and out["stock_growth_per_second"] == 20 and out["consumers_busy_share"] == 1
+    assert out["dps"] == 30  # 30 Decay a second at 1 chaos per Decay
+    assert out["consumers"][0]["full_decay_for_three_seconds"] == 90  # the 3 second rule: 3 x 30 Decay is a full target
+    starved = dec([skill("Small", base_decay_to_inflict_per_minute=1200), EATER])
+    assert starved["inflicted_per_second"] == 20 and starved["consumed_per_second"] == 20 and starved["dps"] == 20
+    assert starved["stock_growth_per_second"] == 0 and starved["consumers_busy_share"] == F(2, 3)
+
+
+def test_damage_per_decay_is_the_ratio_of_the_two_stat_values_and_increases_reach_it():
+    # level 20 Soul Extraction values: 90958 damage and 160087 Decay a minute
+    eater = skill("SoulExtraction", base_decay_to_consume_per_minute=160087, base_chaos_damage_to_deal_per_minute_if_target_has_decay=90958)
+    out = dec([INFLICT, eater])
+    assert out["consumers"][0]["damage_per_decay"] == F(90958, 160087)
+    # 160087 / 60 = 2668 a second is far above 50 inflicted: all 50 are consumed
+    assert out["consumed_per_second"] == 50 and out["dps"] == 50 * F(90958, 160087)
+    inp = read(("chaos_damage_over_time_+%", 30), ("damage_over_time_+%", 20), ("spell_damage_+%", 10))
+    both = dec([INFLICT, EATER], inp, enemy=Enemy(resistances=(("chaos", 25),)))
+    # 30 consumed x (1 + 0.3 + 0.2) (the spell flag is on the row, so + 0.1: 1.6) x 0.75
+    assert both["increased_percent"] == 60 and both["dps"] == 30 * F(16, 10) * F(3, 4)
+
+
+def test_decay_inflicted_increases_add_and_more_multiplies_and_consumer_uptime_scales_capacity():
+    inp = read(("decay_inflicted_+%", 50), ("support_decay_decay_inflicted_+%_final", 20))
+    out = dec([INFLICT, EATER], inp, am.Scenario(consumer_uptime=(("Eater", F(1, 2), "used half the time"),)))
+    assert out["multiplier"] == F(3, 2) * F(6, 5) and out["inflicted_per_second"] == 50 * F(9, 5)
+    assert out["consumption_capacity_per_second"] == 15 and out["consumers"][0]["uptime_basis"] == "declared: used half the time"
+    with pytest.raises(ValueError, match="uptime"):
+        dec([INFLICT, EATER], scenario=am.Scenario(consumer_uptime=(("Eater", 2),)))
+
+
+def test_decay_per_hit_of_non_herald_attacks_needs_an_attack_and_hits_that_land():
+    herald = skill("Herald", skill_grants_apply_X_decay_on_hit_with_non_herald_attacks=10, skill_show_decay_indicator_when_enemies_have_X_decay=41)
+    h = hit([("physical", 1, 1)], rate=2, hit_chance=F(1, 2))  # 1 hit lands a second
+    assert dec([herald, EATER], h=h, attack=True)["inflicted_per_second"] == 10
+    assert dec([herald, EATER], h=h, attack=False)["inflicted_per_second"] == 0
+    assert any("41" in n for n in dec([herald, EATER], h=h, attack=True)["notes"])
+    flat = dec([EATER], read(("base_decay_inflicted_on_hit", 3)), h=h)
+    assert flat["inflicted_per_second"] == 3 and flat["gains"][0]["kind"] == "hits"
+
+
+def test_a_skill_that_cannot_inflict_decay_and_the_unscored_parts_are_stated():
+    wrath = skill("Wrath", skill_deal_X_chaos_damage_per_decay_consumed=1, cannot_inflict_decay=1, base_decay_to_inflict_per_minute=600)
+    out = dec([wrath, EATER])
+    assert out["inflicted_per_second"] == 0 and any("per Decay consumed" in n for n in out["notes"])
+    assert any("killed targets" in n for n in out["notes"])
+
+
+def test_decay_stat_rows_move_the_scorer_and_the_total_includes_the_decay_damage():
+    rows = {("Inflicter", 1, 1): INFLICT, ("Eater", 1, 1): EATER}
+    sc = scorer(skill_dot=rows)
+    out = sc.score_ailments(build(), bare(), am.Scenario(dot_skills=(("Inflicter", 1), ("Eater", 1)),
+                                                         stats=stats(("decay_inflicted_+%", 20))))
+    assert out.decay["inflicted_per_second"] == 60 and out.decay_dps == 30 and out.dot_dps == 0
+    assert out.dps == out.hit_dps + out.ailment_dps + out.decay_dps
+    assert ("declared", "decay_inflicted_+%", 20) in out.consumed and any("killed targets" in n for n in out.not_modelled)
+    assert out.as_dict()["decay"]["consumed_per_second"] == "30"
 
 
 # ---------------------------------------------------------------- the scorer
