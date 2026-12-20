@@ -4,7 +4,7 @@ from fractions import Fraction
 
 from ..catalog.hit_supports import _STATS, is_v3, scale
 from .encounter import Secondary
-from .mitigation import Enemy, mitigate
+from .mitigation import Enemy, for_hit, mitigate
 
 
 @dataclass(frozen=True)
@@ -63,8 +63,8 @@ def expected(before, enemy, crit, rules):
     """
     h = Fraction(crit.hit_pct, 100)
     c = crit.base_crit_pct / 100 * h
-    plain = mitigate(before, enemy, rules)
-    heavy = mitigate({k: v * crit.multiplier for k, v in before.items()}, enemy, rules)
+    plain = mitigate(before, for_hit(enemy, False), rules)
+    heavy = mitigate({k: v * crit.multiplier for k, v in before.items()}, for_hit(enemy, True), rules)
     weight = 1 - c + c * crit.multiplier
     return ({k: h * weight * v for k, v in before.items()},
             {k: h * ((1 - c) * plain[k] + c * heavy[k]) for k in before}, c * 100)
@@ -96,7 +96,7 @@ def resolve_hit(req, ranges, tags, supports, meta, implicit_rows, crit=None, *, 
             trace.append((eid, level, entry["stat_id"], entry["percent"]))
     trace = tuple(trace)
     before = {name: (lo + hi) / 20000 for name, (lo, hi) in scaled.items()}
-    after = mitigate(before, req.enemy, rules)
+    after = mitigate(before, for_hit(req.enemy, False), rules)
     effective = Fraction(0)
     if crit is not None:
         before, after, effective = expected(before, req.enemy, crit, rules)

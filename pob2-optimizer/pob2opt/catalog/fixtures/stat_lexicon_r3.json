@@ -112,6 +112,29 @@
         ]
       ]
     },
+    "critical_strikes_penetrates_%_elemental_resistances_while_affected_by_zealotry": {
+      "text": "Critical Hits Penetrate {0}% of Enemy Elemental Resistances while affected by Zealotry",
+      "rows": [
+        [
+          "CritElementalPenetration",
+          "PENETRATE",
+          []
+        ]
+      ],
+      "requires": [
+        "while affected by Zealotry"
+      ]
+    },
+    "non_critical_strikes_penetrate_elemental_resistances_%": {
+      "text": "Non-Critical Hits Penetrate {0}% of Enemy Elemental Resistances",
+      "rows": [
+        [
+          "NonCritElementalPenetration",
+          "PENETRATE",
+          []
+        ]
+      ]
+    },
     "reduce_enemy_chaos_resistance_with_weapons_%": {
       "text": "Damage with Weapons Penetrates {0}% Chaos Resistance",
       "rows": [

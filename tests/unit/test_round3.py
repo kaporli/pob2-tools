@@ -322,3 +322,75 @@ def test_a_reduced_effect_below_minus_100_cannot_make_a_magnitude_negative():
     got = round3.take(rows, {"Hit"}, True, states=(("Intimidated", 10), ("Exposure", (("fire", 20),))))
     enemy = got.enemy(round3.Enemy(0, (("fire", 40),)))
     assert enemy.taken_pct == 0 and dict(enemy.exposure) == {"fire": 0}
+
+
+def test_crit_penetration_applies_to_the_crit_part_only():
+    from fractions import Fraction
+    from pob2opt.combat import typed_hit
+    from pob2opt.combat.mitigation import mitigate
+    crit_row = row("CritElementalPenetration", "PENETRATE", 10, requires=("while affected by Zealotry",))
+    # the caller's condition: without it the row stays unapplied
+    assert round3.take([crit_row], {"Hit", "Spell"}, False).crit_pen == {}
+    got = round3.take([crit_row, row("FirePenetration", "PENETRATE", 5)], {"Hit", "Spell"}, False, frozenset({"while affected by Zealotry"}))
+    assert got.crit_pen == {"fire": 10, "cold": 10, "lightning": 10} and got.pen == {"fire": 5} and got.rest == []
+    enemy = got.enemy(round3.Enemy(0, (("fire", 40),)))
+    # a non-crit hit meets 35% fire resistance, a crit hit 25%; the expected hit weighs them by the crit chance
+    assert mitigate({"fire": Fraction(100)}, enemy, RULES) == {"fire": Fraction(65)}
+    crit = typed_hit.CritInput(100, Fraction(50), Fraction(2))
+    before, after, effective = typed_hit.expected({"fire": Fraction(100)}, enemy, crit, RULES)
+    assert effective == 50 and after["fire"] == Fraction(1, 2) * 65 + Fraction(1, 2) * 150
+    # no crit: the non-crit hit only
+    never = typed_hit.CritInput(100, Fraction(0), Fraction(2))
+    assert typed_hit.expected({"fire": Fraction(100)}, enemy, never, RULES)[1]["fire"] == 65
+
+
+def test_non_crit_penetration_and_floor():
+    from fractions import Fraction
+    from pob2opt.combat import typed_hit
+    plain = round3.take([row("NonCritElementalPenetration", "PENETRATE", 20)], {"Hit"}, False)
+    assert plain.plain_pen["cold"] == 20 and plain.crit_pen == {}
+    enemy = plain.enemy(round3.Enemy(0, (("cold", 30),)))
+    crit = typed_hit.CritInput(100, Fraction(25), Fraction(3))
+    _, after, _ = typed_hit.expected({"cold": Fraction(100)}, enemy, crit, RULES)
+    # non-crit (75%): 30 - 20 = 10% resistance; crit (25%): 300 damage at 30%
+    assert after["cold"] == Fraction(3, 4) * 90 + Fraction(1, 4) * 210
+
+
+def test_hit_penetration_stat_rows_read_the_client_text():
+    lex = client_stats.lexicon(2)
+    stat = "critical_strikes_penetrates_%_elemental_resistances_while_affected_by_zealotry"
+    text = "[Critical|Critical Hits] Penetrate {0}% of Enemy Elemental Resistances while affected by Zealotry"
+    entry = {"stats": [stat], "variants": [{"text": text, "conds": [(None, None, None)], "modes": [], "handlers": {}}]}
+    r_ = {"IsLocal": False, "IsWeaponLocal": False, "Semantic": 1}
+    assert client_stats.derive(stat, r_, entry)["templates"] is None  # version 1 does not read it
+    got = client_stats.derive(stat, r_, entry, lex)
+    assert [t["name"] for t in got["templates"]] == ["CritElementalPenetration"] and got["requires"] == ("while affected by Zealotry",)
+    entry["variants"][0]["text"] = text.replace("Zealotry", "Wrath")
+    assert client_stats.derive(stat, r_, entry, lex)["templates"] is None
+
+
+def test_intimidated_removes_enemy_damage_dealt():
+    assert round3.take([], {"Hit"}, False).intimidated_pct == 0
+    assert round3.take([], {"Hit"}, False, states=(("Intimidated", 10),)).intimidated_pct == 10
+    effect = row("IntimidateEffect", "INC", 50)
+    got = round3.take([effect], {"Hit"}, False, states=(("Intimidated", 10),))
+    assert got.intimidated_pct == 15 and got.enemy(round3.Enemy()).taken_pct == 15
+    # a very large effect cannot remove more than all of the damage
+    big = round3.take([row("IntimidateEffect", "INC", 5000)], {"Hit"}, False, states=(("Intimidated", 10),))
+    assert big.intimidated_pct == 100
+    assert round3.take([effect], {"Hit"}, False).intimidated_pct == 0
+
+
+def test_reduced_enemy_damage_in_survival():
+    pools = incoming.Defences(1000, resistances=(("fire", 40),))
+    hit = incoming.Hit((("fire", 100.0), ("physical", 50.0)), 100)
+    less = incoming.Hit(hit.damage, 100, reduced_pct=10)
+    full, cut = taken(pools, hit), taken(pools, less)
+    assert cut.taken["fire"] == pytest.approx(full.taken["fire"] * 0.9) and cut.expected == pytest.approx(full.expected * 0.9)
+    a = incoming.survival(pools, incoming.Hit(hit.damage, 100, hit_rate=1.0), 10, rules=RULES)
+    b = incoming.survival(pools, incoming.Hit(hit.damage, 100, hit_rate=1.0, reduced_pct=10), 10, rules=RULES)
+    # hits to die rise, and EHP counts in the declared hit: it rises by 1 / 0.9
+    assert b.hits > a.hits and b.ehp == pytest.approx(a.ehp / 0.9, rel=0.02)
+    for bad in (-1, 101):
+        with pytest.raises(ValueError):
+            incoming.Hit(hit.damage, 100, reduced_pct=bad)

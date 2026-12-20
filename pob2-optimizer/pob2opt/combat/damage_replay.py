@@ -703,6 +703,18 @@ class DamageReplay:
                              speed, req.recovery_pct, req.drain_during_action, cost_mult)
         return timed, hit
 
+    def intimidated_pct(self, req):
+        """Round 3: percent of the enemy's damage dealt that the request's Intimidated state removes, scaled by the Intimidate effect
+        rows of its nodes and items (0 without the state or without round 3). The survival model applies it to the declared enemy hit."""
+        if not (self._round3 and isinstance(req, HitRequest) and self._v4 and req.enemy_states and req.skill in self._tags):
+            return Fraction(0)
+        rows = modifiers.collect(self._passives, self._gear, self._weapon_rows, req.nodes, req.items, jewels=req.jewels,
+                                 jewel_index=self._jewels).rows
+        if self._keystones is not None:
+            rows = keystones_catalog.read(self._keystones, rows).rows
+        return round3_module.take(rows, self._tags[req.skill], "Attack" in self._tags[req.skill], req.conditions, req.counts,
+                                  req.choices, req.enemy_states).intimidated_pct
+
     def _releveled(self, req):
         """Round 3: the request at the skill level plus the gem level rows that apply (`+1 to Level of all Melee Skills`). A request
         the level prepass cannot read is returned as it is: `_resolve` refuses it with its own reason."""
