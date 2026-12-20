@@ -50,6 +50,9 @@ class HitRequest:
     choices: tuple = ()
     # Round 3: the enemy states that hold ("Fully Broken Armour"), as names; their base effect is read from the client.
     enemy_states: tuple = ()
+    # Ascendancy id (client, e.g. "Witch3b"). With `character` it selects switchable node options when the engine's passives are
+    # catalog.passives/3; a /2 index ignores it. Default None.
+    ascendancy: str | None = None
 
 
 @dataclass(frozen=True)
@@ -540,7 +543,7 @@ class DamageReplay:
                     raise ValueError("skill damage conversion refused: "
                                      + "; ".join(f"{s} ({why})" for s, why in refused))
             char = modifiers.collect(self._passives, self._gear, self._weapon_rows, req.nodes, req.items,
-                                      jewels=req.jewels, jewel_index=self._jewels)
+                                      jewels=req.jewels, jewel_index=self._jewels, **self._options(req))
             if self._keystones is not None:
                 ks = keystones_catalog.read(self._keystones, char.rows)
                 char.rows = ks.rows
@@ -710,13 +713,17 @@ class DamageReplay:
                              speed, req.recovery_pct, req.drain_during_action, cost_mult)
         return timed, hit
 
+    def _options(self, req):
+        """The request's class and ascendancy as `collect` keywords (empty unless the passives hold node options)."""
+        return modifiers.options_of(self._passives, req.character[0] if req.character else None, req.ascendancy)
+
     def intimidated_pct(self, req):
         """Round 3: percent of the enemy's damage dealt that the request's Intimidated state removes, scaled by the Intimidate effect
         rows of its nodes and items (0 without the state or without round 3). The survival model applies it to the declared enemy hit."""
         if not (self._round3 and isinstance(req, HitRequest) and self._v4 and req.enemy_states and req.skill in self._tags):
             return Fraction(0)
         rows = modifiers.collect(self._passives, self._gear, self._weapon_rows, req.nodes, req.items, jewels=req.jewels,
-                                 jewel_index=self._jewels).rows
+                                 jewel_index=self._jewels, **self._options(req)).rows
         if self._keystones is not None:
             rows = keystones_catalog.read(self._keystones, rows).rows
         return round3_module.take(rows, self._tags[req.skill], "Attack" in self._tags[req.skill], req.conditions, req.counts,
@@ -730,7 +737,7 @@ class DamageReplay:
             return req
         try:
             rows = modifiers.collect(self._passives, self._gear, self._weapon_rows, req.nodes, req.items, jewels=req.jewels,
-                                     jewel_index=self._jewels).rows
+                                     jewel_index=self._jewels, **self._options(req)).rows
             bonus = round3_module.take(rows, self._tags[req.skill], "Attack" in self._tags[req.skill], req.conditions,
                                        req.counts, req.choices, req.enemy_states).level
         except (ValueError, TypeError):

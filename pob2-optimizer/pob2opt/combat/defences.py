@@ -112,7 +112,7 @@ def item_defences(base, rows, quality=0):
 
 def defences(index, class_name, level, nodes, items, passives, gear, resistance_penalty=-60, rewards="all",
              weapons=(), armour=None, conditions=frozenset(), counts=None, jewels=(), jewel_index=None,
-             keystone_index=None, round3=False, choices=()):
+             keystone_index=None, round3=False, choices=(), ascendancy=None):
     """Life, Mana, EnergyShield, Spirit, Armour, Evasion, attributes and resistances of a character.
 
     index: the class base index (class_base.load). passives, gear: the passive and gear mod indexes.
@@ -139,6 +139,8 @@ def defences(index, class_name, level, nodes, items, passives, gear, resistance_
     keystone_index (#258): a catalog.keystones index. The keystone flags of the nodes, items and jewels then change the pools
     (Chaos Inoculation, Iron Reflexes, Blood Magic, Embrace the Night, Giant's Blood, Eldritch Battery) and the result gains "keystones":
     {"flags": [...], "immune": [...]}. Without it nothing changes and the key is absent.
+    ascendancy: the build's ascendancy id; with the class name it selects switchable node options when `passives` holds them
+    (catalog.passives/3). A /2 passive index ignores both.
     round3 (opt-in, `combat.round3`): attribute choices (`choices`: ((graph id, attribute), ...)), maximum resistance overrides and
     the share of armour that applies to elemental damage (result key "armour_elemental", percent) are read. Without it nothing changes.
     """
@@ -148,7 +150,8 @@ def defences(index, class_name, level, nodes, items, passives, gear, resistance_
         raise ValueError(f"resistance_penalty must be one of {index.constants.resist_penalties}")
     c, k = index.constants, index.unsourced
     row, level = class_base._class(index, class_name), class_base._level(level, index)
-    got = modifiers.collect(passives, gear, weapons, nodes, items, scope="all", jewels=jewels, jewel_index=jewel_index)
+    got = modifiers.collect(passives, gear, weapons, nodes, items, scope="all", jewels=jewels, jewel_index=jewel_index,
+                            **modifiers.options_of(passives, class_name, ascendancy))
     r3 = round3_module.defence_rows(got.rows, conditions, counts, choices) if round3 else None
     ks = keystones.read(keystone_index, got.rows) if keystone_index is not None else None
     flags = ks.flags if ks is not None else frozenset()

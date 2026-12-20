@@ -36,18 +36,20 @@ SCENARIOS = (("pob", "mace_strike_phys_pct"), ("pob", "fireball_fire_nodes"), ("
              ("lexicon", "def_es_evasion_armour+body"), ("lexicon", "mixed_02"))
 FIELDS = (("LifeRegen", "life_regeneration", 0.0), ("EnergyShieldRecharge", "energy_shield_recharge", 0.0),
           ("EnergyShieldRechargeDelay", "energy_shield_recharge_delay_s", 1e-9))
-# Node 17973 is switchable: a Witch gets the "Living Death" option (minion stats) instead of its recovery stats, which PoB applies and the
-# engine's passive reader does not. The scenarios of this class (`def_es_*`, Witch) leave the variants with node 17973 out.
+# Node 17973 is switchable: a Witch gets the "Living Death" option (minion stats) instead of its recovery stats, which PoB applies.
+# The default passive reader does not switch it, so the scenarios of this class (`def_es_*`, Witch) leave the variants with node 17973
+# out. With --passives-options-hash the engine reads catalog.passives/3 with the build's class (#289) and nothing is left out.
 SWITCHED = {"node_es_rate": ("lexicon", "def_es_")}
 KEPT = ("Life", "EnergyShield", "LifeRegen", "EnergyShieldRecharge", "EnergyShieldRechargeDelay")
 
 
-def variants_for():
+def variants_for(options=False):
+    switched = {} if options else SWITCHED
     out = []
     for key in SCENARIOS:
         out.append({"key": key, "config": "baseline", "keystones": []})
         for c in [[n] for n in NODES] + list(EXTRA):
-            if any(key[0] == SWITCHED[n][0] and key[1].startswith(SWITCHED[n][1]) for n in c if n in SWITCHED):
+            if any(key[0] == switched[n][0] and key[1].startswith(switched[n][1]) for n in c if n in switched):
                 continue
             out.append({"key": key, "config": "+".join(c), "keystones": list(c)})
     return out
@@ -64,6 +66,8 @@ def main(argv=None):
     ap.add_argument("--tools", type=Path, required=True)
     for key in cs.PIN_KEYS + ("keystones",):
         ap.add_argument("--" + key.replace("_", "-") + "-hash", required=True)
+    ap.add_argument("--passives-options-hash", help="hash of the catalog.passives/3 capture: the engine then reads node options "
+                    "with the build's class, and the variants left out for switchable nodes are run")
     ap.add_argument("--recovery-constants-hash", required=True, help="hash of the catalog.client_constants/2 capture")
     ap.add_argument("--set", action="append", nargs=3, metavar=("NAME", "HITS", "DEFENCES"), required=True)
     ap.add_argument("--inputs", action="append", nargs=2, metavar=("NAME", "SCENARIOS_IN"), required=True)
@@ -82,15 +86,31 @@ def main(argv=None):
     hashes = {k: getattr(args, k + "_hash") for k in cs.PIN_KEYS + ("keystones",)}
     rules = client_constants.load(*client_constants.capture_pinned(
         args.install.resolve(), args.tools.resolve(), args.recovery_constants_hash, recovery=True))
-    scorer = cs.from_client(args.install.resolve(), args.tools.resolve(), hashes)
+    if args.passives_options_hash:
+        hashes["passives"] = args.passives_options_hash
+    scorer = cs.from_client(args.install.resolve(), args.tools.resolve(), hashes,
+                            passives="v3" if args.passives_options_hash else "v2")
     s = scorer.snapshots
     world = v4.make_world(s["costs"], s["profiles"], s["damage"], s["passives"], s["gear"])
     scenarios = ck.load_scenarios(args.set)
     if args.pob_results:
         saved = json.loads(args.pob_results.read_text(encoding="utf-8"))
         variants, pob = saved["variants"], saved["pob"]
+        have = {(tuple(v["key"]), v["config"]) for v in variants}
+        missing = [v for v in variants_for(bool(args.passives_options_hash)) if (tuple(v["key"]), v["config"]) not in have]
+        if missing:
+            if not args.pob_root:
+                raise SystemExit(f"{len(missing)} variants are not in the saved PoB side: give --pob-root to run them")
+            pob_in = ck.load_inputs(args.inputs)
+            extra = ck.run_pob([ck.pob_input(pob_in[tuple(v["key"])], v) for v in missing], args.pob2_mcp, args.pob_root,
+                               args.runner)
+            variants = variants + missing
+            pob = {**pob, "results": pob["results"] + slim(extra)["results"]}
+            if args.save_pob:
+                args.save_pob.write_text(json.dumps({"variants": variants, "pob": pob}, indent=1, sort_keys=True) + "\n",
+                                         encoding="utf-8", newline="\n")
     else:
-        variants = variants_for()
+        variants = variants_for(bool(args.passives_options_hash))
         pob_in = ck.load_inputs(args.inputs)
         pob = ck.run_pob([ck.pob_input(pob_in[tuple(v["key"])], v) for v in variants], args.pob2_mcp, args.pob_root,
                          args.runner)
@@ -118,8 +138,9 @@ def main(argv=None):
         built, _ = v4.build_scenario(world, scenarios[key], {})
         nodes = tuple(built["nodes"]) + tuple(ck.KEYSTONES[k] for k in v["keystones"])
         items = tuple(built["items"])
-        got = modifiers.collect(scorer.passives, scorer.gear, scorer.weapons, nodes, items, scope="all")
-        raw = mana_model.raw_stats(scorer.passives, scorer.gear, nodes, items)
+        opts = modifiers.options_of(scorer.passives, scenarios[key]["class"])
+        got = modifiers.collect(scorer.passives, scorer.gear, scorer.weapons, nodes, items, scope="all", **opts)
+        raw = mana_model.raw_stats(scorer.passives, scorer.gear, nodes, items, **opts)
         rep = recovery_model.report(rules, d["Life"], d["EnergyShield"], got.rows, raw)
         out = res["out"]
         for pob_name, key_name, tol in FIELDS:

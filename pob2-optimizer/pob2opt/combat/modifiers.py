@@ -75,6 +75,14 @@ def context(tags, attack):
     return flags, {k for k in ("Hit", "Attack", "Spell") if k in tags}
 
 
+def options_of(passive_index, character, ascendancy=None):
+    """`collect` keywords for a build's class and ascendancy: passed on only when the passive index holds node options
+    (catalog.passives/3), otherwise empty, so a /2 index reads every node as it always did."""
+    if getattr(passive_index, "overrides", None) is None:
+        return {}
+    return {"character": character, "ascendancy": ascendancy}
+
+
 @dataclass
 class Collected:
     rows: list
@@ -83,18 +91,22 @@ class Collected:
     partial: list = field(default_factory=list)
 
 
-def collect(passive_index, gear_index, weapons, nodes, items, scope="hit", jewels=(), jewel_index=None):
+def collect(passive_index, gear_index, weapons, nodes, items, scope="hit", jewels=(), jewel_index=None,
+            character=None, ascendancy=None):
     """Rows from allocated nodes and worn items, local blocks and everything refused.
 
     jewels: jewels in allocated sockets (catalog.jewels.resolve), read with jewel_index. Their rows, refusals and partial
     lists join the items'; without jewels nothing changes.
+
+    character, ascendancy: the build's class name and ascendancy id. Switchable nodes then read the option of that class
+    (catalog.passives.resolve_node; the index needs the node options, schema /3). Without them nothing is switched.
 
     scope applies to gear only: "all" reads a local armour stat as the item's own row. Passive rows
     are the client lexicon's in either scope; `bucket` and `defences` decide which of them apply.
     """
     if type(nodes) is not tuple or type(items) is not tuple:
         raise ValueError("nodes and items must be tuples")
-    node_out = passives.node_modifiers(passive_index, nodes)
+    node_out = passives.node_modifiers(passive_index, nodes, character, ascendancy)
     item_out = gear.item_modifiers(list(items), gear_index, weapons, scope)
     if jewels:
         if jewel_index is None:

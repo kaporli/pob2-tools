@@ -58,6 +58,7 @@ class Build:
     jewels: tuple = ()  # jewels in allocated sockets as catalog.jewels.resolve takes them (needs a jewels snapshot)
     enemy_states: tuple = ()  # round 3: enemy states that hold ("Fully Broken Armour"); needs an enemy states snapshot
     choices: tuple = ()  # round 3: ((passive graph id, "Str" | "Dex" | "Int"), ...), the attribute of each "+5 to any Attribute" node
+    ascendancy: str | None = None  # client ascendancy id ("Witch3b"); read only with passives="v3" (switchable node options)
 
 
 @dataclass(frozen=True)
@@ -185,7 +186,8 @@ class ClientScorer:
         self.coverage_rule = coverage
         # The rule id names every opt-in that changes what a score means: the coverage rule and the v3 support wording.
         self.rule = (COVERAGES[coverage] + ("+support-wording" if getattr(replay, "support_wording", None) else "")
-                     + ("+round3" if getattr(replay, "round3", False) else "") + ("+mana" if mana else ""))
+                     + ("+round3" if getattr(replay, "round3", False) else "") + ("+mana" if mana else "")
+                     + ("+options" if getattr(passives, "overrides", None) is not None else ""))
         self.mana = bool(mana)
         if self.mana:
             replay.enable_mana()
@@ -201,8 +203,10 @@ class ClientScorer:
     def _mana(self, build, d, b, bound, rate, mom, flags):
         """Mana pool, regeneration and sustain of the build (opt-in, `combat.mana_model`): reported, never a refusal."""
         got = modifiers.collect(self.passives, self.gear, self.weapons, tuple(build.nodes), tuple(build.items), scope="all",
-                                jewels=tuple(build.jewels), jewel_index=self.replay.jewel_index)
-        raw = mana_model.raw_stats(self.passives, self.gear, tuple(build.nodes), tuple(build.items))
+                                jewels=tuple(build.jewels), jewel_index=self.replay.jewel_index,
+                                **modifiers.options_of(self.passives, build.class_name, build.ascendancy))
+        opts = modifiers.options_of(self.passives, build.class_name, build.ascendancy)
+        raw = mana_model.raw_stats(self.passives, self.gear, tuple(build.nodes), tuple(build.items), **opts)
         attack = "Attack" in self.replay._tags[build.skill]
         out = mana_model.report(self.rules, d["Mana"], got.rows, raw, flags, paid=bound.amount,
                                 drain_per_minute=bound.rate_per_minute or 0, rate=rate, attack=attack,
@@ -219,7 +223,7 @@ class ClientScorer:
                              character=(build.class_name, build.level), nodes=tuple(build.nodes),
                              items=tuple(build.items), conditions=build.conditions, counts=dict(build.counts),
                              rewards=build.rewards, jewels=tuple(build.jewels), choices=tuple(build.choices),
-                             enemy_states=tuple(build.enemy_states))
+                             enemy_states=tuple(build.enemy_states), ascendancy=build.ascendancy)
         try:
             res = self.replay.run(Actor(MANA), [Target("target", 10 ** 12)], [request], WINDOW_US)
         except ValueError as exc:
@@ -231,7 +235,7 @@ class ClientScorer:
             d = defences(self.index, build.class_name, build.level, tuple(build.nodes), tuple(build.items),
                          self.passives, self.gear, build.resistance_penalty, build.rewards, self.weapons,
                          self.armour, build.conditions, dict(build.counts), tuple(build.jewels),
-                         self.replay.jewel_index, self.replay.keystone_index, self.replay.round3, tuple(build.choices))
+                         self.replay.jewel_index, self.replay.keystone_index, self.replay.round3, tuple(build.choices), build.ascendancy)
         except ValueError as exc:
             return self._finish(self._refused(["defences: " + str(exc)]))
         _, reward_ignored = class_base.reward_rows(self.index, build.rewards)
@@ -312,7 +316,7 @@ def support_wording_hash(wording):
 
 
 def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v2", coverage="rows", support_wording=None, round3=False,
-                mana=False):
+                mana=False, passives="v2"):
     """A ClientScorer from a Steam install and the reader tools, every snapshot pinned to a given SHA-256.
 
     hashes: {name: hash} for PIN_KEYS, and optionally "jewels" (catalog.jewels/1, #247) and "keystones" (catalog.keystones/1,
@@ -324,8 +328,11 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v2", cove
     words, so a caller's lexicon conditions match them. The map is rebuilt from the client and must equal the hash; the score
     rule id gains `+support-wording` and the pins list the hash. round3: the round 3 rules (stat lexicon version 2, `combat.round3`); the
     score rule id gains `+round3`.
-    mana (#280): the mana pool, regeneration and sustain are reported in `survival["mana"]` and the rule id gains `+mana`."""
-    from ..catalog import (action_profiles, enemy_states, gear, jewels, keystones, passives, skill_conversions, skill_costs, skill_timing, typed_v3)
+    mana (#280): the mana pool, regeneration and sustain are reported in `survival["mana"]` and the rule id gains `+mana`.
+    passives (#289): "v2" (the pinned snapshot) or "v3" (catalog.passives/3, with the switchable node options; the passives hash is that of
+    the /3 snapshot). With "v3" the build's class and ascendancy select the option of a switchable node everywhere the passives are read
+    (hit, defences, mana), and the rule id gains `+options`."""
+    from ..catalog import (action_profiles, enemy_states, gear, jewels, keystones, passives as passives_catalog, skill_conversions, skill_costs, skill_timing, typed_v3)
     if "enemy_states" in hashes and not round3:
         raise ValueError("an enemy states hash needs round3")
     missing = [k for k in PIN_KEYS if k not in hashes]
@@ -337,7 +344,9 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v2", cove
         inputs.extend((module.capture(install, tools, supports) if module is typed_v3 else module.capture(install, tools),
                        hashes[key]))
     costs = inputs[0]
-    pas, gears = passives.capture(install, tools), gear.capture(install, tools)
+    if passives not in ("v2", "v3"):
+        raise ValueError(f"unknown passives snapshot {passives!r}")
+    pas, gears = passives_catalog.capture(install, tools, overrides=passives == "v3"), gear.capture(install, tools)
     conv = skill_conversions.capture(install, tools)
     classes = class_base.capture(install, tools)
     jewel_snap = jewels.capture(install, tools) if "jewels" in hashes else None
