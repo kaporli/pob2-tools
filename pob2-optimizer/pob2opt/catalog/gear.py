@@ -93,13 +93,17 @@ def _block(slot, base_id):
             "crit_increase": 0, "attack_speed_increase": 0, "accuracy": 0, "sources": []}
 
 
-def item_modifiers(items, index: dict, weapons, scope: str = "all", jewel_slots: bool = False) -> dict:
+def item_modifiers(items, index: dict, weapons, scope: str = "all", jewel_slots: bool = False,
+                   bonded: bool = False) -> dict:
     """Modifier rows, local weapon blocks and refusals for a list of worn items.
 
     items: [{slot, base_id, mods: [{mod_id, values: [int per stat]}]}]. weapons: the
     ``project_weapons`` list (a worn base is a weapon when its base_id is listed).
     Returns {"rows", "local": {slot: block}, "refusals": [{source, stat, value, reason}],
-    "partial": {source: [refused stats]}}.
+    "partial": {source: [refused stats]}, "inactive": [...]}.
+    Socketed runes and soul cores (opt-in): an item's `soul_cores` (client base item ids) are applied when the index carries
+    a `catalog.socketables` snapshot (`index.socketables`), by the item's class (see `_socketed`). `bonded` is whether the
+    build has the node that gives the Bonded lines; without it they are listed in `inactive`, not applied.
     jewel_slots: only `catalog.jewels` passes True (slots "Jewel <node>", checked there against the allocated sockets);
     in worn items such a slot is refused.
     The index is a gear_mods/2 index: `derived` gives every other stat's rows from the client stat lexicon. A mod
@@ -113,7 +117,8 @@ def item_modifiers(items, index: dict, weapons, scope: str = "all", jewel_slots:
     weapon_ids = {_str(w.get("base_id") if isinstance(w, dict) else None, "weapon.base_id")
                   for w in _list(weapons, "weapons")}
     rows, refusals, local, slots = [], [], {}, set()
-    partial = {}
+    partial, inactive, limits = {}, [], {}
+    soc = getattr(index, "socketables", None)
     for n, item in enumerate(_list(items, "items")):
         ctx = f"items[{n}]"
         if not isinstance(item, dict):
@@ -158,6 +163,8 @@ def item_modifiers(items, index: dict, weapons, scope: str = "all", jewel_slots:
                 _exact_int(value, f"{mctx}.values")
                 if not lo <= value <= hi:
                     raise ValueError(f"{mctx}: {stat} value {value} outside {lo}..{hi}")
+                if soc is not None and stat in soc.consumed:
+                    continue  # read by the socketed cores of this item, gives nothing itself
                 if legacy is not None and stat == legacy["effect_stat"]:
                     continue  # scales the legacy lines of this item, gives nothing itself
                 if legacy is not None and stat in legacy["index_stats"]:
@@ -186,13 +193,125 @@ def item_modifiers(items, index: dict, weapons, scope: str = "all", jewel_slots:
             rows += mod_rows
             for stat, value in mod_local:
                 _add_local(block, stat, value, source)
+        if _list(item.get("soul_cores", ()), ctx + ".soul_cores"):
+            if soc is None:
+                inactive.append({"source": f"item:{slot}", "reason": "no socketables snapshot: socketed cores are not applied"})
+            else:
+                _socketed(soc, item, ctx, slot, base_id, index, block, is_armour, scope, bonded, rows, refusals, partial,
+                          inactive, limits, _list(_field(item, "mods", ctx), ctx + ".mods"))
         if block is not None:
             for t, pair in block["added"].items():
                 if None in pair:
                     raise ValueError(f"{ctx}: unpaired added {t} damage")
             block["added"] = {t: list(block["added"][t]) for t in sorted(block["added"])}
+    for key, (count, limit) in limits.items():
+        if count > limit:
+            raise ValueError(f"socketed cores: {key} used {count} times, the client limit is {limit}")
     return {"rows": rows, "local": {s: b for s, b in local.items() if b is not None},
-            "refusals": refusals, "partial": partial}
+            "refusals": refusals, "partial": partial, "inactive": inactive}
+
+
+def _socketed(soc, item, ctx, slot, base_id, index, block, is_armour, scope, bonded, rows, refusals, partial, inactive,
+              limits, mods):
+    """Rows of the cores socketed in one item (`item["soul_cores"]`: client base item ids, in socket order).
+
+    Each core gives the stats of its `SoulCoreStats` rows whose category holds the item class; a Rune's or Idol's Bonded stats
+    too when `bonded`. The item's `local_rune_effect_+%` / `local_soul_core_effect_+%` mods scale the stats of that type
+    (a result that is not a whole number is refused). Raises for a core or base the client does not know, more cores than
+    sockets, a core that cannot go in this item, or (after all items, in `item_modifiers`) a limit exceeded."""
+    cores = item["soul_cores"]
+    if base_id not in soc.bases:
+        raise ValueError(f"{ctx}: {base_id} has no socket data in the socketables snapshot")
+    cls = soc.bases[base_id]
+    stats = [(st, v) for md in mods if md.get("mod_id") in index
+             for (st, _), v in zip(index[md["mod_id"]]["stats"], md.get("values") or ())]
+    ceiling = soc.max_sockets(base_id) + sum(v for st, v in stats if st == soc.max_sockets_stat)
+    has = [v for st, v in stats if st == soc.has_sockets_stat]
+    if has:
+        ceiling = max(ceiling, *has)  # "Has N Sockets" sets the count of the item
+    # Engine choice (labelled): an item may declare one "Extra Socket" (`"extra_socket": true`) above the maximum. The client names the
+    # stat `local_extra_socket` ("Extra Socket") but no Mods row carries it (searched, docs/evidence/engine-runes/mod-search.json), so
+    # the amount is not read from the client; the real seed item (twice corrupted body armour) has the maximum plus one. Nothing above that.
+    if item.get("extra_socket") not in (None, True, False):
+        raise ValueError(f"{ctx}.extra_socket must be a boolean")
+    ceiling += 1 if item.get("extra_socket") else 0
+    declared = item.get("sockets", len(cores))
+    if type(declared) is not int or not len(cores) <= declared <= ceiling:
+        raise ValueError(f"{ctx}: {len(cores)} socketed in {declared!r} sockets; at most {ceiling} on {cls}")
+    classes = [cls]
+    for st, v in stats:
+        if st in soc.as_if and v:
+            target = soc.as_if[st]
+            if target is None:
+                refusals.append({"source": f"item:{slot}", "stat": st, "value": v,
+                                 "reason": "the client names no one item class for this (a shield is four classes): the item's own class is used"})
+            elif target not in classes:
+                classes.append(target)
+    unlock = False  # Fox Idol: "Other Idols socketed in this item gain the benefits of their Bonded modifiers"
+    unlock_source = set()
+    for n, core_id in enumerate(cores):
+        if core_id in soc.cores and any(st == soc.idol_unlock_stat and v for r in soc.rows_for(core_id, classes) for st, v in r["stats"]):
+            unlock = True
+            unlock_source.add(n)
+    scale = {typ: 100 + sum(v for st, v in stats if st == stat) for typ, stat in soc.effect.items()}
+    for n, core_id in enumerate(cores):
+        if core_id not in soc.cores:
+            raise ValueError(f"{ctx}.soul_cores[{n}]: unknown soul core {core_id}")
+        core = soc.cores[core_id]
+        if any(soc.classes[c]["group"] == "jewellery" for c in classes[:1]) and not core["jewellery"]:
+            raise ValueError(f"{ctx}: {core['name']} cannot be socketed in jewellery")
+        if item.get("unique") and not core["unique_items"]:
+            raise ValueError(f"{ctx}: {core['name']} cannot be socketed in a unique item")
+        found = soc.limit_key(core_id)
+        if found is not None:
+            key, limit = found
+            limits[key] = (limits.get(key, (0, limit))[0] + 1, limit)
+        percent = scale.get(core["type"], 100)
+        matching = soc.rows_for(core_id, classes)
+        if not matching:
+            raise ValueError(f"{ctx}: {core['name']} has no stats for the item class {cls} (the client: this core cannot be socketed in this item class)")
+        # Bonded lines: the node gate (Runes and Idols), and per item the Idol unlock of another core (an Idol other than its source).
+        live = bonded or (unlock and core["type"] == "Idol" and n not in unlock_source)
+        applied = set()
+        refused_by = {}
+        for row in matching:
+            for kind, pairs in (("", row["stats"]), (":bonded", row["bonded"])):
+                for stat, value in pairs:
+                    source = f"item:{slot}:socket{n}:{core_id}{kind}"
+                    if kind and not live:
+                        inactive.append({"source": source, "stat": stat, "value": value,
+                                         "reason": f"Bonded: needs an allocated node with {soc.gate['stat']}"
+                                                   + (f" or {soc.idol_unlock_stat} from another core in this item" if core["type"] == "Idol" else "")})
+                        continue
+                    if stat == soc.idol_unlock_stat:
+                        continue  # read above: it unlocks the other Idols of this item and gives nothing itself
+                    scaled, rest = divmod(value * percent, 100)
+                    if rest:
+                        refusals.append({"source": source, "stat": stat, "value": value,
+                                         "reason": f"effect {percent}% gives a fractional value; the client gives no rounding"})
+                        refused_by.setdefault(source, []).append(stat)
+                        continue
+                    mod_rows, mod_local, mod_refused = [], [], []
+                    if stat in _LOCAL_ARMOUR and scope == "all" and is_armour:
+                        mod_rows += [{"source": source, "stat": stat, "name": name, "kind": k, "value": scaled,
+                                      "damage_types": None, "tags_required": (), "keywords_required": ()}
+                                     for name, k in _LOCAL_ARMOUR[stat]]
+                    elif stat in _LOCAL and block is not None:
+                        mod_local.append((stat, scaled))
+                    elif stat in _LOCAL or (stat in _LOCAL_ARMOUR and scope == "all"):
+                        mod_refused.append({"source": source, "stat": stat, "value": scaled,
+                                            "reason": f"local stat on {slot} ({base_id}), which has no such block"})
+                    else:
+                        _derived_rows(soc.derived, stat, scaled, source, mod_rows, mod_refused)
+                    refusals += mod_refused
+                    if mod_refused:
+                        refused_by.setdefault(source, []).extend(r["stat"] for r in mod_refused)
+                    if mod_rows or mod_local:
+                        applied.add(source)  # as a mod: a source that gives nothing is a refusal only, not a partial one
+                    rows += mod_rows
+                    for st, v in mod_local:
+                        _add_local(block, st, v, source)
+        partial.update({src: stats for src, stats in refused_by.items() if src in applied})
 
 
 def _derived_rows(derived, stat, value, source, mod_rows, mod_refused):
@@ -243,6 +362,7 @@ class GearIndex(dict):
     """{mod_id: mod} plus `derived`: {stat id: client_stats.derive() result} for the stats on the mods."""
 
     derived: dict
+    socketables = None  # opt-in `catalog.socketables.Socketables`: the item's `soul_cores` are then applied
     legacy = None  # opt-in `catalog.mages_legacy` snapshot: the unique belt's legacy lines are then expanded
 
 
