@@ -9,6 +9,7 @@ from __future__ import annotations
 import math
 
 from ..catalog import armour_bases, class_base, keystones
+from ..catalog.item_quality import PER_QUALITY_PCT
 from ..catalog.engine_constants import MAX_RESIST_CAP, RESIST_FLOOR
 from ..catalog.passives import DEFENCE_NAMES
 from . import defence_taken, modifiers, round3 as round3_module
@@ -111,7 +112,7 @@ def item_defences(base, rows, quality=0, max_quality=None):
                                ("EnergyShield", "energy_shield", ("ArmourAndEnergyShield", "EvasionAndEnergyShield"))):
         flat = base[key] + s.get((name, "BASE"), 0) + sum(s.get((h, "BASE"), 0) for h in hybrids)
         inc = s.get((name, "INC"), 0) + sum(s.get((h, "INC"), 0) for h in hybrids)
-        out[name] = _rnd(flat * (1 + inc / 100) * (1 + quality / 100))
+        out[name] = _rnd(flat * (1 + inc / 100) * (1 + quality * PER_QUALITY_PCT / 100))
     return out
 
 

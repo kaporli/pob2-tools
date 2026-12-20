@@ -7,6 +7,7 @@ from dataclasses import dataclass, field
 from fractions import Fraction
 
 from ..catalog import gear, passives
+from ..catalog.item_quality import PER_QUALITY_PCT
 
 TYPES = ("physical", "fire", "cold", "lightning", "chaos")
 # INC and MORE of a type sum over "Damage" plus <Type>Damage for every name of the type; ElementalDamage covers fire,
@@ -388,7 +389,7 @@ def local_ranges(ranges, block):
         alo, ahi = block["added"].get(t, (0, 0))
         lo, hi = lo + alo, hi + ahi
         if t == "physical":
-            f = Fraction(100 + block["physical_increase"], 100) * Fraction(100 + block.get("quality", 0), 100)
+            f = Fraction(100 + block["physical_increase"], 100) * Fraction(100 + block.get("quality", 0) * PER_QUALITY_PCT, 100)
             lo, hi = int(rnd(lo * f)), int(rnd(hi * f))
         if lo > 0 and hi > 0:
             out[t] = (lo, hi)
