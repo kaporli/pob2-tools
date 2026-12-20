@@ -77,6 +77,14 @@ def context(tags, attack):
     return flags, {k for k in ("Hit", "Attack", "Spell") if k in tags}
 
 
+def options_of(passive_index, character, ascendancy=None):
+    """`collect` keywords for a build's class and ascendancy: passed on only when the passive index holds node options
+    (catalog.passives/3), otherwise empty, so a /2 index reads every node as it always did."""
+    if getattr(passive_index, "overrides", None) is None:
+        return {}
+    return {"character": character, "ascendancy": ascendancy}
+
+
 @dataclass
 class Collected:
     rows: list

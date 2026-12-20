@@ -147,12 +147,21 @@ def test_client_options_counts():
 
 
 def test_default_reading_ignores_options():
-    """Without a class the rows are what they were before options existed, for every node of the excerpt."""
-    ix = _excerpt()
+    """The /3 index without a class, and with a class that has no option, reads every node as the /2 snapshot of the same nodes."""
+    snap = json.loads((EVIDENCE / "passives_options_excerpt.json").read_text(encoding="utf-8"))
+    ix = load(snap, EXCERPT_HASH)
+    old = {k: v for k, v in snap.items() if k != "overrides"}
+    old["schema"] = passives.SCHEMA
+    before = load(old, content_hash(old))
+    assert before.overrides is None and sorted(before) == sorted(ix)
     for g in sorted(ix):
-        assert node_modifiers(ix, [g])["rows"] == node_modifiers(ix, [g], character=None, ascendancy=None)["rows"]
-        assert [r["source"] for r in node_modifiers(ix, [g], character="Witch")["rows"]] == [
-            f"passive:{g}"] * len(node_modifiers(ix, [g], character="Witch")["rows"])
+        want = node_modifiers(before, [g])
+        assert node_modifiers(ix, [g]) == want
+        for who in ("Sorceress", "Ranger", "Templar"):
+            assert node_modifiers(ix, [g], character=who) == want
+        got = node_modifiers(ix, [g], character="Witch")
+        assert {r["source"] for r in got["rows"] + got["refusals"]} <= {f"passive:{g}"}
+    assert node_modifiers(ix, [17973], character="Witch") != node_modifiers(before, [17973])
 
 
 def test_pob_oracle_replay():
@@ -163,7 +172,65 @@ def test_pob_oracle_replay():
 
 
 def test_collect_passes_the_class_through():
-    import inspect
     from pob2opt.combat import modifiers
-    sig = inspect.signature(modifiers.collect)
-    assert sig.parameters["character"].default is None and sig.parameters["ascendancy"].default is None
+    ix = _index()
+    gear = {}
+    plain = modifiers.collect(ix, gear, [], (1,), ())
+    witch = modifiers.collect(ix, gear, [], (1,), (), character="Witch")
+    assert [r["name"] for r in plain.rows] == ["Damage"] and [r["name"] for r in witch.rows] == ["Str"]
+    assert [r["name"] for r in modifiers.collect(ix, gear, [], (3,), (), character="Witch", ascendancy="Witch3b").rows] == ["Accuracy"]
+    assert modifiers.options_of(ix, "Witch", "Witch3b") == {"character": "Witch", "ascendancy": "Witch3b"}
+    v2 = {k: v for k, v in _snapshot(OPTIONS).items() if k != "overrides"}
+    v2["schema"] = passives.SCHEMA
+    assert modifiers.options_of(load(v2, content_hash(v2)), "Witch") == {}
+
+
+def test_mana_raw_stats_reads_the_option():
+    from pob2opt.combat import mana_model
+    ix = _index()
+    assert mana_model.raw_stats(ix, {}, (1,), ()) == [("passive:1", "damage_+%", 10)]
+    assert mana_model.raw_stats(ix, {}, (1,), (), character="Witch") == [("passive:1", "base_strength", 7)]
+
+
+def _options_engine(monkeypatch, options):
+    import test_client_score as tcs
+    from hit4_fixtures import NODES, passive_snapshot
+    snap = passive_snapshot(*NODES)
+    if options:
+        snap = {**snap, "schema": SCHEMA_OPTIONS, "overrides": {
+            "characters": ["Witch", "Ranger", "Duelist", "Warrior"], "ascendancies": ["Witch3b"],
+            "class": [{"character": "Witch", "id": "Metadata/Witch", "node": 1, "to": 4}],
+            "ascendancy": [{"ascendancy": "Witch3b", "node": 1, "to": 4}]}}
+    monkeypatch.setattr(tcs, "passive_snapshot", lambda *a, **k: snap)
+    return tcs
+
+
+def test_scorer_reads_the_option_only_when_opted_in(monkeypatch):
+    """Node 1 (+30% damage) is Node 4 (+5% physical damage) for a Witch: a fire hit loses the +30% under /3, nothing else moves."""
+    from pob2opt.evaluation import client_score as cs
+    results = {}
+    for options in (False, True):
+        tcs = _options_engine(monkeypatch, options)
+        sc = tcs.scorer()
+        for cls in ("Witch", "Ranger"):
+            for nodes in ((), (1,)):
+                b = tcs.build(class_name=cls, nodes=nodes)
+                results[options, cls, nodes] = sc.score(b, tcs.bare())
+        assert sc.rule.endswith("+options") == options
+    for key, got in results.items():
+        assert got.status == "scored", got.reasons
+    off, on = ((o, "Witch", (1,)) for o in (False, True))
+    assert results[off].damage > results[on].damage
+    assert results[True, "Witch", ()].damage < results[on].damage < results[off].damage   # +5% physical only, against +30% damage
+    for cls, nodes in (("Ranger", (1,)), ("Ranger", ()), ("Witch", ())):
+        assert results[False, cls, nodes].damage == results[True, cls, nodes].damage
+    assert results[off].rule != results[on].rule
+
+
+def test_scorer_reads_the_ascendancy_option(monkeypatch):
+    tcs = _options_engine(monkeypatch, True)
+    sc = tcs.scorer()
+    base = sc.score(tcs.build(class_name="Ranger", nodes=(1,)), tcs.bare())
+    asc = sc.score(tcs.build(class_name="Ranger", nodes=(1,), ascendancy="Witch3b"), tcs.bare())
+    none = sc.score(tcs.build(class_name="Ranger"), tcs.bare())
+    assert base.damage > asc.damage > none.damage

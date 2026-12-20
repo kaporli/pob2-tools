@@ -53,11 +53,13 @@ def _round1(x):
     return math.floor(x * 10 + 0.5) / 10
 
 
-def raw_stats(passives, gear, nodes, items):
-    """[(source, stat id, value)] of the allocated nodes and worn items, as the client tables hold them (no lexicon)."""
+def raw_stats(passives, gear, nodes, items, character=None, ascendancy=None):
+    """[(source, stat id, value)] of the allocated nodes and worn items, as the client tables hold them (no lexicon).
+    character, ascendancy: a switchable node reads the option of that class or ascendancy (catalog.passives.resolve_node)."""
+    from ..catalog.passives import resolve_node
     out = []
     for graph in nodes:
-        out += [(f"passive:{graph}", s, v) for s, v in passives[graph]["stats"]]
+        out += [(f"passive:{graph}", s, v) for s, v in passives[resolve_node(passives, graph, character, ascendancy)]["stats"]]
     for item in items:
         for mod in item["mods"]:
             entry = gear[mod["mod_id"]]

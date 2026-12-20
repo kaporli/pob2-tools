@@ -304,7 +304,8 @@ class PassiveIndex(dict):
 def resolve_node(index, graph, character=None, ascendancy=None):
     """Graph id whose stats a build reads where it has node `graph` allocated.
 
-    A switchable node reads the option of the build's class, else of its ascendancy; any other node reads itself.
+    A switchable node reads the option of the build's class, else of its ascendancy; any other node reads itself. The class-first
+    order is arbitrary: the client data has no node with both a class and an ascendancy option.
     With neither given, nothing is switched (the default reading).
     """
     if character is None and ascendancy is None:

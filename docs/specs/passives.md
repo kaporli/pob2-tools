@@ -116,7 +116,12 @@ graph ids, both ends present in `nodes`, known class names and no repeated `(cla
 `node_modifiers(index, allocated, character=None, ascendancy=None)` and `combat.modifiers.collect(..., character=None, ascendancy=None)` take the build's class name
 (`Witch`) and ascendancy id (`Witch3b`). `resolve_node` gives the class option, else the ascendancy option, else the node. The rows keep the source `passive:<allocated id>`.
 With neither argument nothing is switched, so every existing caller, snapshot, digest and pinned scenario reads what it read before (opt in). A class or ascendancy the snapshot
-does not know, or an index without options (`/2`) given a class, is refused with `ValueError`. Not done: jewel radius reads (`catalog.jewels`) still use the default node.
+does not know, or an index without options (`/2`) given a class, is refused with `ValueError`. The class order is arbitrary: no client node has both options.
+
+Scorer opt-in: `client_score.from_client(..., passives="v3")` loads `/3` (its hash is the passives hash) and the rule id gains `+options`. `Build.ascendancy` and
+`HitRequest.ascendancy` (default None) name the ascendancy; `build.class_name` and it then reach every `modifiers.collect` of the hit (`damage_replay`), the defences
+(`defences(..., ascendancy=)`) and the mana model (`mana_model.raw_stats(..., character=, ascendancy=)`) through `modifiers.options_of`, which is empty for a `/2` index. Without
+the opt-in nothing changes. Jewel radius reads are refused by the scorer today, so they never see a switched node.
 
 Oracle (`scripts/check_switchable_pob.py`, `scripts/pob_switchable_runner.lua`, evidence in `docs/evidence/P09/switchable/README.md`): the options PoB reads equal the client's for 169
 (class or ascendancy, node) pairs; the unconditional rows of 1794 allocated nodes over 11 specs (10 classes and the Witch with the Abyssal Lich ascendancy) equal PoB's mods; and PoB's energy shield and recharge outputs move as the
