@@ -1,0 +1,123 @@
+{
+ "control_fireball_fire_mastery": {
+  "active": {
+   "FireballPlayer": 16
+  },
+  "character_level": 80,
+  "gem_level_set": 15
+ },
+ "grasp_77": {
+  "active": {
+   "EngulfedInDarknessFromHitWithChaosSkillsPlayer": 17,
+   "MeleeDaggerPlayer": 17
+  },
+  "character_level": 77
+ },
+ "grasp_78": {
+  "active": {
+   "EngulfedInDarknessFromHitWithChaosSkillsPlayer": 18,
+   "MeleeDaggerPlayer": 18
+  },
+  "character_level": 78
+ },
+ "grasp_80": {
+  "active": {
+   "EngulfedInDarknessFromHitWithChaosSkillsPlayer": 18,
+   "MeleeDaggerPlayer": 18
+  },
+  "character_level": 80
+ },
+ "grasp_84": {
+  "active": {
+   "EngulfedInDarknessFromHitWithChaosSkillsPlayer": 19,
+   "MeleeDaggerPlayer": 19
+  },
+  "character_level": 84
+ },
+ "grasp_90": {
+  "active": {
+   "EngulfedInDarknessFromHitWithChaosSkillsPlayer": 19,
+   "MeleeDaggerPlayer": 20
+  },
+  "character_level": 90
+ },
+ "herald_100": {
+  "active": {
+   "HeraldOfChayulaActivePlayer": 20,
+   "HeraldOfChayulaPlayer": 20
+  },
+  "character_level": 100
+ },
+ "herald_60": {
+  "active": {
+   "HeraldOfChayulaActivePlayer": 14,
+   "HeraldOfChayulaPlayer": 14
+  },
+  "character_level": 60
+ },
+ "herald_77": {
+  "active": {
+   "HeraldOfChayulaActivePlayer": 17,
+   "HeraldOfChayulaPlayer": 17
+  },
+  "character_level": 77
+ },
+ "herald_78": {
+  "active": {
+   "HeraldOfChayulaActivePlayer": 18,
+   "HeraldOfChayulaPlayer": 18
+  },
+  "character_level": 78
+ },
+ "herald_80_all_item": {
+  "active": {
+   "HeraldOfChayulaActivePlayer": 19,
+   "HeraldOfChayulaPlayer": 19,
+   "MeleeDaggerPlayer": 19
+  },
+  "character_level": 80
+ },
+ "herald_80_attack_item": {
+  "active": {
+   "HeraldOfChayulaActivePlayer": 20,
+   "HeraldOfChayulaPlayer": 20,
+   "MeleeDaggerPlayer": 20
+  },
+  "character_level": 80
+ },
+ "herald_80_chaos_mastery": {
+  "active": {
+   "HeraldOfChayulaActivePlayer": 18,
+   "HeraldOfChayulaPlayer": 18
+  },
+  "character_level": 80
+ },
+ "herald_80_dark_entries": {
+  "active": {
+   "HeraldOfChayulaActivePlayer": 19,
+   "HeraldOfChayulaPlayer": 19
+  },
+  "character_level": 80
+ },
+ "herald_83": {
+  "active": {
+   "HeraldOfChayulaActivePlayer": 18,
+   "HeraldOfChayulaPlayer": 18
+  },
+  "character_level": 83
+ },
+ "herald_84": {
+  "active": {
+   "HeraldOfChayulaActivePlayer": 19,
+   "HeraldOfChayulaPlayer": 19
+  },
+  "character_level": 84
+ },
+ "herald_90": {
+  "active": {
+   "HeraldOfChayulaActivePlayer": 20,
+   "HeraldOfChayulaPlayer": 20
+  },
+  "character_level": 90
+ }
+}
