@@ -59,7 +59,6 @@ SCENARIOS = (
     + [("Raise Zombie", 10, ("damage", "physical", "life", "speed", "crit", "bonus", "elemental", "chaos", "level"))]
     + [("Raging Spirits", 10, ("efficiency",)), ("Raging Spirits", 10, ("gain", "life")), ("Unearth", 10, ("damage", "speed", "life"))]
 )
-BASE_CRIT = 5  # the base critical chance PoB gives these attacks; the client lists none (declared input)
 
 
 def run_pob(variants, pob2_mcp, pob_root):
@@ -96,10 +95,10 @@ def engine_side(data, rules, name, level, mods, enemy):
            **{f"{n}_resist": v for n, v in d.resistances}}
     h = None
     if mn.attack_effect(data, variety) is not None:
-        h = mn.hit(data, variety, lvl, c, enemy, rules, base_crit_pct=BASE_CRIT, skill_conversions=mn.skill_conversions(data, skill_id),
+        h = mn.hit(data, variety, lvl, c, enemy, rules, skill_conversions=mn.skill_conversions(data, skill_id),
                     more_damage=mn.skill_more(data, skill_id, gem))
         out["speed"] = Fraction(1_000_000, h.attack_us)
-        out["crit_pct"] = h.crit_pct and Fraction(BASE_CRIT) * (100 + c.get("crit_chance_inc")) / 100
+        out["crit_pct"] = h.crit_pct
         out["crit_multiplier"] = h.crit_multiplier
         for t, lo, hi in h.ranges:
             out[f"{t}_min"], out[f"{t}_max"] = lo, hi
@@ -109,9 +108,8 @@ def engine_side(data, rules, name, level, mods, enemy):
     return out
 
 
-# Differences with PoB that are not engine errors: PoB's minion data applies a monster mod the installed client does not give the variety.
-KNOWN = {("Raging Spirits", "speed"): "PoB applies the monster mod MonsterSummonedSkullFastAttack1 (+40% attack speed final); no variety "
-                                      "of the installed client lists it (MonsterVarieties.Mods and Mods2 are empty), so the engine has 1.0 per second"}
+# Differences with PoB that are not engine errors (none at present).
+KNOWN = {}
 
 
 def compare(pob, eng, name=None):
@@ -171,7 +169,7 @@ def main(argv=None):
         bad += sum(not f["ok"] and "known_difference" not in f for f in fields)
         rows.append({"scenario": pob["name"], "type": pob["type"], "fields": fields})
     report = {"schema": "check_minions_pob/1", "steam_build": snap["sources"]["steam_build"], "snapshot_sha256": content_hash(snap),
-              "base_crit_pct": BASE_CRIT, "fields": sum(len(r.get("fields", ())) for r in rows), "mismatches": bad,
+              "fields": sum(len(r.get("fields", ())) for r in rows), "mismatches": bad,
               "known_differences": sum("known_difference" in f for r in rows for f in r.get("fields", ())), "rows": rows}
     if args.out:
         args.out.write_text(json.dumps(report, indent=1, sort_keys=True) + "\n", encoding="utf-8", newline="\n")

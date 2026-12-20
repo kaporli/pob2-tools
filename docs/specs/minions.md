@@ -8,13 +8,15 @@ Every game value is from the client. Path of Building is used only as a test ora
 ## What is client data
 
 Snapshot `catalog.minion_stats/1` (`catalog/minion_stats.py`), steam build 27491293, digest
-`6a1acc87beb689e1490608c3f425bddec62be49d3d47e96ca9f820819dd93918` (`docs/evidence/MINIONS/snapshot.json`).
+`143273ade83b45e8a14c2642bc4e083c3272814277c5719ef3e81e1fe12bf22f` (`docs/evidence/MINIONS/snapshot.json`).
 
 | Item | Source |
 |---|---|
 | Ally life, minion damage, armour, evasion per minion level (1 to 100) | `DefaultMonsterStats` columns `AllyLife`, `MinionDamage`, `Armour`, `Evasion` (monsters use `MonsterLife` and `Damage`, see `catalog/monster_stats.py`) |
 | Gem level to minion level (40 rows, level 10 gives 20) | `MinionGemLevelScaling` |
-| Variety life percent, damage percent, attack time (ms), basic attack effect, own mods | `MonsterVarieties` rows whose id has `PlayerSummoned` (69) |
+| Variety life percent, damage percent, attack time (ms), base critical chance (`AttackCrit`: 0.05, Hyena 0.08), basic attack effect | `MonsterVarieties` rows whose id has `PlayerSummoned` (69) |
+| Variety own monster mods (e.g. Raging Spirits +40% attack speed final, `MonsterSummonedSkullFastAttack1`) | `MonsterVarieties` `Mods`, `Mods2`, `Special_Mods`, `Part1_Mods`, `Part2_Mods`, `Endgame_Mods` |
+| The one skill-to-variety link the client holds (Summon Ancestral Warrior) | `display_minion_monster_type` 31 and `DisplayMinionMonsterType` (one row) |
 | Type: armour and evasion percent, damage spread, "base damage ignores attack speed", resistance rows | `MonsterTypes`, `MonsterResistances` |
 | Minion intrinsic stats: attack damage bonus 70 (crit), `global_always_hit`, stun duration | `PlayerMinionIntrinsicStats` |
 | Monster critical damage bonus 30 | Monster.ot (`catalog/client_constants`) |
@@ -53,10 +55,15 @@ Snapshot `catalog.minion_stats/1` (`catalog/minion_stats.py`), steam build 27491
 
 ## Declared inputs (what the client does not state)
 
-* The variety a skill summons. No client table links a skill to its variety (searched: ActiveSkills, GrantedEffects, the stat sets,
-  `SummonedSpecificMonsters`, `DisplayMinionMonsterType` (one row), `MinionType`, the stat descriptions, the Monster object files).
-  `display_minion_monster_type` is a display index. The caller passes the variety id.
-* The attack's base critical chance. The client lists no minion critical chance; the variety names only a weapon class.
+* The variety a skill summons, except Summon Ancestral Warrior (`Data.variety_of`). The client has no table linking the other skills to
+  their variety. Searched, no link: ActiveSkills (AIFile, AiScript, SkillTotemId, MinionActiveSkillTypes), GrantedEffects (`MinionType` is
+  only the limit group; no MonsterVarieties column names it), the stat sets and per-level stats, `SummonedSpecificMonsters`, `MinionType`,
+  `MonsterCategories` (6 broad categories, `MonsterVarieties.MonsterCategory` holds many player-summoned varieties each; the
+  `display_minion_monster_type` values 1, 2, 20 are not category ids), `DisplayMinionMonsterType` (one row, id 31), the stat
+  descriptions of the minion skills, the gem items (`SkillGemSummonBeast.it`, `SkillGemSummonSpectre.it`: a `TamedMonster` block with no
+  fields), the skill effect `.ao` files (animation and particle events only), the monster `.ot`, `.act` and `.ais` files (the variety's
+  `AOFiles`, `ACTFiles` and `AISFile` name the monster's own files and nothing about the skill), `Metadata/Skills/*.geal`. The caller
+  passes the variety id for the rest.
 * The enemy and the resistance tier (the five columns of a resistance row are not described; the minion rows hold the same value in
   the first four).
 * The number of minions and the gem level.
@@ -81,9 +88,7 @@ Snapshot `catalog.minion_stats/1` (`catalog/minion_stats.py`), steam build 27491
 `scripts/pob_minion_runner.lua` and compares 455 fields over 27 scenarios (Raise Zombie at gem levels 1, 10, 20, Raging Spirits,
 Unearth, Ravenous Swarm, Wolf Pack, Rhoa Mount, and modifier sets): level, life, armour, evasion, four resistances, spirit, duration,
 limit, attack speed, crit chance and bonus, each damage range before the enemy, and the average hit after the enemy's armour and
-resistance. 0 mismatches. 4 known differences, all the same: PoB applies +40% attack speed to Raging Spirits through the monster mod
-`MonsterSummonedSkullFastAttack1`, which no variety of the installed client lists (`MonsterVarieties.Mods` and `Mods2` are empty), so
-the engine has 1.0 attacks a second where PoB has 1.4. Evidence: `docs/evidence/MINIONS/parity.json`. PoB's minion level, spectre and
+resistance. 0 mismatches, no known differences (the Raging Spirits +40% attack speed is the variety's `Special_Mods` entry). Evidence: `docs/evidence/MINIONS/parity.json`. PoB's minion level, spectre and
 beast skills (a 25% hidden damage constant) and item-only skills (Skeletal Warriors) are not in the comparison.
 
 ## Coverage map

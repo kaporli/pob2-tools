@@ -32,12 +32,13 @@ MINION_TYPES = frozenset({"Minion", "CreatesMinion", "CommandsMinions", "Creates
 TABLES = (
     ("Stats", ("Id",)),
     ("DefaultMonsterStats", ("DisplayLevel", "AllyLife", "MinionDamage", "Armour", "Evasion", "Accuracy")),
+    ("DisplayMinionMonsterType", ("Id", "MonsterVarietiesKey")),
     ("MinionGemLevelScaling", ("GemLevel", "MinionLevel")),
     ("PlayerMinionIntrinsicStats", ("Stat", "Value")),
     ("MinionStats", ("MinionStat", "PlayerStat", "MinionType", "CompanionStat")),
     ("MinionType", ("Id", "LimitStat", "ActiveCountStat")),
     ("MonsterVarieties", ("Id", "MonsterType", "GrantedEffects", "DamageMultiplier", "LifeMultiplier", "AttackSpeed", "Name", "Mods",
-                          "Mods2")),
+                          "Mods2", "Special_Mods", "Part1_Mods", "Part2_Mods", "Endgame_Mods", "AttackCrit")),
     ("Mods", ("Id",) + tuple(f"Stat{n}" for n in range(1, 7)) + tuple(f"Stat{n}Value" for n in range(1, 7))),
     ("MonsterTypes", ("Id", "IsSummoned", "Armour", "Evasion", "EnergyShieldFromLife", "DamageSpread", "MonsterResistances",
                       "BaseDamageIgnoresAttackSpeed")),
@@ -72,6 +73,7 @@ def capture(install, tools):
     intrinsic = {stats[r["Stat"]]: r["Value"] for r in t["PlayerMinionIntrinsicStats"]}
     stat_map = [[stats[r["MinionStat"]], [stats[i] for i in r["PlayerStat"]], [types[i] for i in r["MinionType"]],
                  bool(r["CompanionStat"])] for r in t["MinionStats"]]
+    display = [[r["Id"], t["MonsterVarieties"][r["MonsterVarietiesKey"]]["Id"]] for r in t["DisplayMinionMonsterType"]]
     minion_types = [[r["Id"], sname(r["LimitStat"]), sname(r["ActiveCountStat"])] for r in t["MinionType"]]
 
     # varieties (player summoned), their types, resistance rows and granted effects
@@ -105,7 +107,9 @@ def capture(install, tools):
         varieties.append({"id": r["Id"], "name": r["Name"], "type": r["MonsterType"], "life_multiplier": r["LifeMultiplier"],
                           "damage_multiplier": r["DamageMultiplier"], "attack_speed": r["AttackSpeed"],
                           "effects": [attack_effects[e]["id"] for e in r["GrantedEffects"]],
-                          "mods": [{"id": t["Mods"][x]["Id"], "stats": mod_stats(x)} for x in r["Mods"] + r["Mods2"]]})
+                          "attack_crit": r["AttackCrit"],
+                          "mods": [{"id": t["Mods"][x]["Id"], "stats": mod_stats(x)}
+                                   for x in r["Mods"] + r["Mods2"] + r["Special_Mods"] + r["Part1_Mods"] + r["Part2_Mods"] + r["Endgame_Mods"]]})
     mtypes = [{"row": ti, "id": t["MonsterTypes"][ti]["Id"], "armour": t["MonsterTypes"][ti]["Armour"],
                "evasion": t["MonsterTypes"][ti]["Evasion"], "es_from_life": t["MonsterTypes"][ti]["EnergyShieldFromLife"],
                "damage_spread": t["MonsterTypes"][ti]["DamageSpread"],
@@ -147,7 +151,7 @@ def capture(install, tools):
             "sources": {"steam_build": build, "tools": versions, "schema_sha256": digest, "files": raw["files"],
                         "bundles": raw["bundles"]},
             "level_columns": ["level", "ally_life", "minion_damage", "armour", "evasion", "accuracy"], "levels": levels,
-            "gem_levels": gem_levels, "intrinsic": intrinsic, "stat_map": stat_map, "minion_types": minion_types,
+            "gem_levels": gem_levels, "display_types": display, "intrinsic": intrinsic, "stat_map": stat_map, "minion_types": minion_types,
             "varieties": varieties, "monster_types": mtypes, "resistances": resistances, "effects": effect_out, "skills": skills}
 
 
@@ -175,7 +179,8 @@ class Variety:
     damage_spread: int  # percent: a hit ranges from (100 - spread)% to (100 + spread)% of the base damage
     ignores_attack_speed: bool
     resistances: tuple  # ((element, (five tier values)), ...)
-    mods: tuple  # ((stat, value), ...) of the variety's own monster mods; a ranged value is kept as stated
+    attack_crit: Fraction  # MonsterVarieties.AttackCrit: the base critical chance of its attacks, as a fraction (0.05 is 5%)
+    mods: tuple  # ((stat, value), ...) of the variety's own monster mods (Mods, Mods2, Special, Part1, Part2, Endgame); a range is kept as stated
 
 
 @dataclass(frozen=True)
@@ -212,6 +217,7 @@ class Data:
     intrinsic: dict
     stat_map: tuple  # ((parent stat, (minion stats), (minion types), companion), ...)
     minion_types: dict  # id -> (limit stat, active count stat)
+    display_types: dict  # display_minion_monster_type value -> variety id (the client table holds one row)
     varieties: dict
     effects: dict
     skills: dict
@@ -221,6 +227,11 @@ class Data:
         if v is None:
             raise ValueError(f"unknown player summoned variety {id!r}")
         return v
+
+    def variety_of(self, skill_id):
+        """The variety id the client names for a skill through `display_minion_monster_type` and DisplayMinionMonsterType, or None
+        (the table has one row, so most skills have no client link and the variety is declared)."""
+        return self.display_types.get(dict(self.skill(skill_id).constants).get("display_minion_monster_type"))
 
     def skill(self, id):
         s = self.skills.get(id)
@@ -274,6 +285,7 @@ def load(snapshot, digest):
                                      tuple(r["effects"]), _int(t["armour"], "armour"), _int(t["evasion"], "evasion"),
                                      _int(t["es_from_life"], "es"), _int(t["damage_spread"], "spread"),
                                      bool(t["ignores_attack_speed"]), tuple(rows),
+                                     Fraction(str(round(r["attack_crit"], 6))),
                                      tuple(sorted((k, tuple(x) if isinstance(x, list) else x) for m in r["mods"] for k, x in m["stats"].items())))
     effects = {e["id"]: Effect(e["id"], tuple(e["types"]), e["base_effectiveness"], tuple(e["implicit"]),
                                tuple(sorted(e["constants"].items())), e["base_multiplier"], tuple(e["level_stats"]))
@@ -284,7 +296,7 @@ def load(snapshot, digest):
                              tuple(s["reservation"])) for s in snapshot["skills"]}
     return Data(levels, gem, dict(snapshot["intrinsic"]),
                 tuple((p, tuple(m), tuple(ty), bool(c)) for p, m, ty, c in snapshot["stat_map"]),
-                {i: (a, b) for i, a, b in snapshot["minion_types"]}, varieties, effects, skills)
+                {i: (a, b) for i, a, b in snapshot["minion_types"]}, {i: v for i, v in snapshot["display_types"]}, varieties, effects, skills)
 
 
 if __name__ == "__main__":

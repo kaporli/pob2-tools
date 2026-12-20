@@ -35,13 +35,13 @@ def hit(variety, gem, parents=(), enemy=BARE, skill="RaiseZombiePlayer", **kw):
     s = DATA.skill(skill)
     c = mn.collect(DATA, parents, s.minion_type, s.types)
     level = mn.minion_level(DATA, gem + c.get("gem_levels"))
-    return mn.hit(DATA, variety, level, c, enemy, cc.RULES, base_crit_pct=5, skill_conversions=mn.skill_conversions(DATA, skill),
+    return mn.hit(DATA, variety, level, c, enemy, cc.RULES, skill_conversions=mn.skill_conversions(DATA, skill),
                   more_damage=mn.skill_more(DATA, skill, gem), **kw), c
 
 
 def test_snapshot_is_pinned_to_the_client_build_and_digest():
     assert SNAPSHOT["sources"]["steam_build"] == "27491293"
-    assert DIGEST == "6a1acc87beb689e1490608c3f425bddec62be49d3d47e96ca9f820819dd93918"
+    assert DIGEST == "143273ade83b45e8a14c2642bc4e083c3272814277c5719ef3e81e1fe12bf22f"
     assert (len(DATA.levels), len(DATA.gem_levels)) == (100, 40)
 
 
@@ -140,22 +140,23 @@ def test_gain_as_extra_adds_a_type():
     assert dict((t, (lo, hi)) for t, lo, hi in h.ranges)["cold"] == (5, 10)  # 20% of 26 = 5.2, of 48 = 9.6
 
 
-def test_the_variety_own_mods_can_set_the_attack_speed():
-    own = json.loads(json.dumps(SNAPSHOT))
-    for v in own["varieties"]:
-        if v["id"] == SPIRIT:
-            v["mods"] = [{"id": "x", "stats": {"active_skill_attack_speed_+%_final": [40, 40]}}]
-    data = minion_stats.load(own, content_hash(own))
-    s = data.skill("RagingSpiritsPlayer")
-    c = mn.collect(data, [], s.minion_type, s.types)
-    h = mn.hit(data, SPIRIT, 20, c, BARE, cc.RULES, base_crit_pct=5)
+def test_the_variety_own_mods_set_the_attack_speed():
+    s = DATA.skill("RagingSpiritsPlayer")
+    c = mn.collect(DATA, [], s.minion_type, s.types)
+    h = mn.hit(DATA, SPIRIT, 20, c, BARE, cc.RULES)  # Special_Mods: MonsterSummonedSkullFastAttack1, +40% attack speed final
     assert h.attack_us == -(-1_000_000 * 100 // 140)
+
+
+def test_base_crit_chance_is_the_variety_attack_crit():
+    assert DATA.variety(ZOMBIE).attack_crit == F(5, 100)
+    assert {v.attack_crit for v in DATA.varieties.values()} == {F(5, 100), F(8, 100)}
+    assert [v for v in DATA.varieties.values() if v.attack_crit == F(8, 100)][0].id.count("Hyena")
 
 
 def test_a_variety_without_a_basic_attack_is_refused():
     frost = next(v for v in DATA.varieties if v.endswith("SkeletonFrostMagePlayerSummoned"))
     with pytest.raises(ValueError, match="no basic attack"):
-        mn.hit(DATA, frost, 20, mn.collect(DATA, []), BARE, cc.RULES, base_crit_pct=5)
+        mn.hit(DATA, frost, 20, mn.collect(DATA, []), BARE, cc.RULES)
     with pytest.raises(ValueError, match="unknown player summoned variety"):
         mn.defences(DATA, "Metadata/Monsters/Nothing", 20, cc.RULES)
 
@@ -244,3 +245,8 @@ def test_resistance_caps_come_from_the_client_constants():
     c = mn.collect(DATA, [("minion_elemental_resistance_%", 90), ("minion_chaos_resistance_%", 90)])
     fixture = dict(mn.defences(DATA, ZOMBIE, 20, cc.RULES, c).resistances)
     assert (fixture["fire"], fixture["chaos"]) == (cc.RULES.monster_max_resist,) * 2
+
+
+def test_the_client_links_one_skill_to_its_variety_the_rest_are_declared():
+    assert DATA.variety_of("SummonAncestralWarriorPlayer") == V + "FallenKarui/PlayerSummoned/AncestralWarriorPlayerSummoned_"
+    assert DATA.variety_of("RaiseZombiePlayer") is None

@@ -1,7 +1,6 @@
 {
- "base_crit_pct": 5,
  "fields": 455,
- "known_differences": 4,
+ "known_differences": 0,
  "mismatches": 0,
  "rows": [
   {
@@ -181,10 +180,9 @@
      "pob": 10.0
     },
     {
-     "engine": 1.0,
+     "engine": 1.399999440000224,
      "field": "speed",
-     "known_difference": "PoB applies the monster mod MonsterSummonedSkullFastAttack1 (+40% attack speed final); no variety of the installed client lists it (MonsterVarieties.Mods and Mods2 are empty), so the engine has 1.0 per second",
-     "ok": false,
+     "ok": true,
      "pob": 1.4
     },
     {
@@ -878,10 +876,9 @@
      "pob": 10.0
     },
     {
-     "engine": 1.0,
+     "engine": 1.399999440000224,
      "field": "speed",
-     "known_difference": "PoB applies the monster mod MonsterSummonedSkullFastAttack1 (+40% attack speed final); no variety of the installed client lists it (MonsterVarieties.Mods and Mods2 are empty), so the engine has 1.0 per second",
-     "ok": false,
+     "ok": true,
      "pob": 1.4
     },
     {
@@ -2619,10 +2616,9 @@
      "pob": 10.0
     },
     {
-     "engine": 1.0,
+     "engine": 1.399999440000224,
      "field": "speed",
-     "known_difference": "PoB applies the monster mod MonsterSummonedSkullFastAttack1 (+40% attack speed final); no variety of the installed client lists it (MonsterVarieties.Mods and Mods2 are empty), so the engine has 1.0 per second",
-     "ok": false,
+     "ok": true,
      "pob": 1.4
     },
     {
@@ -2740,10 +2736,9 @@
      "pob": 10.0
     },
     {
-     "engine": 1.0,
+     "engine": 1.399999440000224,
      "field": "speed",
-     "known_difference": "PoB applies the monster mod MonsterSummonedSkullFastAttack1 (+40% attack speed final); no variety of the installed client lists it (MonsterVarieties.Mods and Mods2 are empty), so the engine has 1.0 per second",
-     "ok": false,
+     "ok": true,
      "pob": 1.4
     },
     {
@@ -2902,6 +2897,6 @@
   }
  ],
  "schema": "check_minions_pob/1",
- "snapshot_sha256": "6a1acc87beb689e1490608c3f425bddec62be49d3d47e96ca9f820819dd93918",
+ "snapshot_sha256": "143273ade83b45e8a14c2642bc4e083c3272814277c5719ef3e81e1fe12bf22f",
  "steam_build": "27491293"
 }

@@ -2,8 +2,8 @@
 minion's attack through the typed hit and timed models, summon count, duration and spirit reservation.
 
 Opt-in: nothing else imports this module, so no default result changes. The data is a `catalog.minion_stats` snapshot.
-Inputs the client does not state stay explicit: the variety a skill summons (no table links them), the minion's base critical
-chance (the client lists only a weapon class), the enemy and the resistance tier. See docs/specs/minions.md.
+Inputs the client does not state stay explicit: the variety a skill summons (no table links them), the enemy and the resistance
+tier. The base critical chance is the variety's `AttackCrit`; its own monster mods (Mods, Mods2, Special, Part1, Part2, Endgame) are read. See docs/specs/minions.md.
 
 A minion modifier is a stat the parent has ("minion_damage_+%"). The client's `MinionStats` table names the stat the minion gets
 for it and, for some rows, the minion types it is limited to; a stat with a virtual namesake ("virtual_minion_damage_+%") is the
@@ -224,10 +224,10 @@ def crit_multiplier(rules, data, collected):
     return 1 + Fraction(bonus * (100 + collected.get("crit_bonus_inc")), 10000)
 
 
-def hit(data, variety_id, level, collected, enemy, rules, *, base_crit_pct, skill_conversions=(), more_damage=(), speed_pct=None):
+def hit(data, variety_id, level, collected, enemy, rules, *, skill_conversions=(), more_damage=(), speed_pct=None):
     """One basic attack of a minion against `enemy`, through the typed hit model (`catalog.hit_supports.scale`, then the crit and
     mitigation of `combat.typed_hit.expected`). A minion's attack always hits when the client says so (`global_always_hit`).
-    base_crit_pct: the attack's base critical chance in percent (declared). skill_conversions: ((conversion row name, percent), ...)
+    The attack's base critical chance is the variety's `AttackCrit`. skill_conversions: ((conversion row name, percent), ...)
     of the summoning skill (see `skill_conversions`). more_damage: its damage multipliers (see `skill_more`)."""
     if not isinstance(enemy, Enemy):
         raise TypeError("enemy must be an Enemy")
@@ -243,7 +243,7 @@ def hit(data, variety_id, level, collected, enemy, rules, *, base_crit_pct, skil
     before = {t: (a + b) / 2 for t, (a, b) in ranges.items()}
     if not data.intrinsic.get("global_always_hit", 0):
         raise ValueError("the client does not say minion attacks always hit: the accuracy model is not read here")
-    crit = CritInput(100, Fraction(base_crit_pct) * (100 + c.get("crit_chance_inc")) / 100, crit_multiplier(rules, data, c))
+    crit = CritInput(100, data.variety(variety_id).attack_crit * (100 + c.get("crit_chance_inc")), crit_multiplier(rules, data, c))
     bef, aft, effective = expected(before, enemy, crit, rules)
     v = data.variety(variety_id)
     speed = (Fraction((100 + c.get("attack_speed_inc")) * (100 + _own(v, "active_skill_attack_speed_+%_final")), 100)
