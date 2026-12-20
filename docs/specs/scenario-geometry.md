@@ -1,0 +1,68 @@
+# Scenario geometry and proxy clear time (#82, first PR)
+
+Opt-in modules: `catalog/skill_geometry.py` (client data) and `combat/geometry.py` (model). No existing module,
+result or pinned digest changes. The output is labelled `proxy clear time` and `not actual map clear time`.
+
+## Client data (`catalog.skill_geometry/1`)
+
+Read from Steam build 27491293 with the pinned tools (`python -m pob2opt.catalog.skill_geometry --install $game --tools $tools --out FILE`).
+Hash `3f155cdac5f6cff7838afec9fdb42b6cee107ecd7f43b017a54dd6fc300f0623`.
+
+* Per granted effect, primary stat set: `GrantedEffectStatSets` `ConstantStats` and `GrantedEffectStatSetsPerLevel`
+  `AdditionalStats` limited to: `active_skill_base_area_of_effect_radius`, `active_skill_base_secondary_area_of_effect_radius`,
+  `number_of_chains`, `projectile_base_number_of_targets_to_pierce`, `base_number_of_projectiles`,
+  `number_of_additional_projectiles`, `number_of_projectiles_override`. 921 effects.
+* Radius unit: `Data/StatDescriptions/meta_gem_stat_descriptions.csd` shows the radius stat with `divide_by_ten_1dp_if_required`
+  and the text "metre": ten radius units are one metre. The capture refuses a file without that.
+* A stat that is both a constant and a per-level value of the same effect has no stated combination rule in the files read.
+  Those effects (4: `FrostBombPlayer`, `FrostBombExileMonk2`, `EscapeShotIceFragmentPlayer`, `FragmentationRoundsRogueExileMercenary1`) are listed under `conflicts` and refused.
+* `Character.ot` `Pathfinding.base_speed = 37` is recorded. The client files read here do not state its unit, so nothing uses it.
+  A route declares its speed in units per second.
+
+## Model (`combat/geometry.py`)
+
+Integer units: positions and radii in radius units, speed in units/s, time in microseconds.
+
+Declared scenario inputs (not game data): the layout (`Place` list, or `dense_layout` grid / `spread_layout` line from a declared spacing),
+aim policy, `hit_delay_us`, `damage_per_hit`, cast interval, route legs and speed, per-target `windows`.
+
+* Area use: every living target within the radius (inclusive, squared integer distance) of the center. Center is the aim point (the living
+  target position covering most targets) or, with `center="primary"`, the position of the target nearest that aim. The client sets no target
+  count for an area hit, so none is applied. Each target in the area takes one hit per use.
+* Contact use (projectile, pierce, chain): the nearest `contact_cap` targets to the caster, where
+  `contact_cap = projectiles * (1 + pierce + chains)`. `projectiles` is `number_of_projectiles_override`, else
+  `base_number_of_projectiles + number_of_additional_projectiles`, else 1. This is a ceiling: each projectile hits one target, pierces `pierce`
+  more and chains `chains` times, one new target per hit. It is never exceeded. Chain range and projectile paths are not modeled, so the count
+  hit is the ceiling or the layout size, whichever is smaller. This is an upper bound on targets hit.
+* Contact use and invulnerability: an untargetable target is skipped and the use goes to the next target. This is a declared choice; the
+  client files read here do not say whether a projectile is consumed by an invulnerable target. Area uses record the blocked hit instead.
+* Targetability: a target with `windows` takes damage only inside a half-open window at hit time. Outside it, an area use records a blocked hit
+  with zero damage and a contact use cannot select it. If no living target is targetable, the actor waits (counted as `wait_us`) for the next
+  window start; with none left the run is incomplete.
+* Route: each stop has a leg distance, travelled at the declared speed (microseconds rounded up), then the stop's layout is fought. Clear time
+  is travel plus waiting plus fight. A fight ends at the hit that kills the last target.
+* Radius after area modifiers is not computed. `skill_geometry(..., radius_units=)` takes it as a declared value.
+
+## Survival gate: not in this PR
+
+`incoming.survival` decides a build against explicit enemy hits. No scenario declares incoming hits or resource pressure, and there is no P09
+survival-pressure spec to take them from. The result carries `survival: {modeled: false, practical_gate: false}`. Missing: a declared incoming-damage
+workload per target and time, and the P09 thresholds. Until then the suite stays proxy-only and cannot pass the practical gate.
+
+## Not modeled
+
+Fork (the client has flags, no count stat in the tables read), secondary and tertiary radii in hit selection, projectile paths and ranges, chain range,
+multiple stat sets (parts above 1), area modifiers, hit overlap between a projectile and its explosion, movement while casting, monster behaviour.
+
+## Acceptance of #82
+
+| Line | Status | Test (`tests/unit/test_scenario_geometry.py`) |
+|---|---|---|
+| Dense/spread workloads with explicit layout and a declared hit model | done | `test_presets_and_validation`, `test_area_hits_follow_overlap`, `test_dense_clears_faster_than_spread` |
+| Hit overlap and target caps from verified rules | done (radius unit and counts checked against PoB 0.26.0) | `test_contact_never_exceeds_cap`, `test_contact_cap_bounds_each_use_in_a_run`; oracle in `docs/evidence/P07/geometry-2e216b1` |
+| Movement contributes to clear time | done | `test_movement_contributes_to_clear_time` |
+| Damage during invulnerability contributes zero | done | `test_invulnerable_boss_takes_no_damage_and_only_windows_count`, `test_boss_dies_across_two_windows` |
+| Multi-target effects cannot hit more targets than allowed | done | `test_contact_never_exceeds_cap` |
+| A build dying before completion fails | not in this PR | needs an incoming-damage workload, see above |
+| Incoming damage / resource pressure per P09 | not in this PR | no P09 survival-pressure spec |
+| Not labelled actual map clear time | done | `test_label_and_survival_scope` |
