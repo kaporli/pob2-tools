@@ -2,8 +2,10 @@
 
 The client item metadata gives `Quality { max_quality = N }` on the weapon and the armour abstract items (shields and
 foci inherit the armour one). Leaf base items have no metadata file of their own in the bundles, so the maximum is per
-group, not per base. The client holds no table of what a point of quality does: the effect is an engine model choice
-(`combat.modifiers.local_ranges`, `combat.defences.item_defences`). Stat ids `local_quality_does_not_increase_damage` and
+group, not per base. The client holds no table of what a point of quality does: the form of the effect is an engine model choice
+(`combat.modifiers.local_ranges`, `combat.defences.item_defences`).
+The size of that effect is client text (KeywordPopups `Quality`): "Martial Weapons gain 1% more Physical damage per Quality.
+Armours gain 1% more Armour, Evasion, Energy Shield and Ward per Quality", up to a default maximum of 20% (`PER_QUALITY_PCT`). Stat ids `local_quality_does_not_increase_damage` and
 `local_quality_does_not_increase_defences` exist; no item mod modeled here carries them.
 """
 from __future__ import annotations
@@ -12,8 +14,10 @@ import re
 
 from ..chayula.client import read_files
 from ..domain.identity import content_hash
+from . import client_values, client_values_pinned
 
 SCHEMA = "catalog.item_quality/1"
+PER_QUALITY_PCT = client_values.load(client_values_pinned.SNAPSHOT, client_values_pinned.DIGEST)["values"]["quality"]["per_quality_pct"]
 GROUPS = {"weapon": ("Metadata/Items/Weapons/AbstractWeapon.it",),
           "armour": ("Metadata/Items/Armours/AbstractArmour.it",)}
 # Abstract items between the group root and the leaves: none may set a maximum of its own.

@@ -59,6 +59,12 @@ class HitRequest:
     # Catalog v4: the distance to the target in metres (int or Fraction, whole tenths). A support whose damage scales with distance
     # (Close Combat) applies only when it is declared. Default None keeps every earlier result.
     distance: object = None
+    # Dual wield (opt-in): the worn weapon slot ("Weapon 1" or "Weapon 2") whose local stats this hit uses. Default None keeps every
+    # earlier result, including the refusal of two worn weapons.
+    hand: str | None = None
+    # Opt-in, declared by the caller: weapon base stat ids that cannot change this hit (a chain stat on a melee strike). They are
+    # skipped like the neutral stats; a stat the engine refuses stays refused unless it is named here. Default () keeps earlier results.
+    neutral_weapon_stats: frozenset = frozenset()
 
 
 @dataclass(frozen=True)
@@ -578,9 +584,15 @@ class DamageReplay:
                 # from scaling refuses the hit (the whole item).
                 ids = {w[0] for w in self._weapons}
                 quality_of = {it["slot"]: item_quality_catalog.limit(it, ids, self.item_quality, self._gear)[1] for it in req.items}
-            if len(char.local) > 1:
+            if req.hand is not None:
+                # Opt-in (dual wield): the hit is one hand's. The other weapon's global rows still apply, its local stats do not.
+                if req.hand not in char.local:
+                    raise ValueError(f"hand {req.hand} wears no weapon")
+                block = char.local[req.hand]
+            elif len(char.local) > 1:
                 raise ValueError("two weapons worn: ambiguous")
-            block = next(iter(char.local.values()), None)
+            else:
+                block = next(iter(char.local.values()), None)
             if block is not None:
                 if weapon_id is not None and weapon_id != block["base_id"]:
                     raise ValueError("weapon_id disagrees with the worn weapon")
@@ -653,7 +665,7 @@ class DamageReplay:
                 if not attack or key in self._fixed or meta["offset_ms"] < 0:
                     raise ValueError("unresolved attack-time offset")
                 weapon_us += meta["offset_ms"] * 1000
-            raw = weapon_ranges(weapon, self._mods) if attack else spell
+            raw = weapon_ranges(weapon, self._mods, req.neutral_weapon_stats) if attack else spell
             mods = character = weapon_crit = None
             if self._v4:
                 local = block is not None and attack

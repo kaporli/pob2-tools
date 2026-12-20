@@ -67,6 +67,16 @@ _UNMODELED = frozenset({
 })
 
 
+# Opt-in, derived from the skill's client tags: a weapon base stat that only affects skills with a tag cannot change a hit of a
+# skill without it. The implicit "Projectile Attacks Chain an additional time" is the chain stat; a melee strike has no Projectile tag.
+NEEDS_TAG = {"local_additional_attack_chain_chance_%": "Projectile"}
+
+
+def neutral_for(skill_tags) -> frozenset:
+    """The weapon stat ids (in `_UNMODELED`) that a skill with these client tags cannot be affected by."""
+    return frozenset(stat for stat, tag in NEEDS_TAG.items() if tag not in skill_tags)
+
+
 def _sint(v: Any, ctx: str) -> int:
     if isinstance(v, bool) or not isinstance(v, int):
         raise ValueError(f"{ctx}: expected integer, got {v!r}")
@@ -119,7 +129,7 @@ def project_implicits(tables: dict, weapons: list) -> list:
 
 
 
-def _resolve(weapon: dict, mods: dict) -> tuple:
+def _resolve(weapon: dict, mods: dict, neutral=frozenset()) -> tuple:
     ctx = "weapon"
     dmin = _int(_field(weapon, "damage_min", ctx), ctx + ".damage_min")
     dmax = _int(_field(weapon, "damage_max", ctx), ctx + ".damage_max")
@@ -170,7 +180,7 @@ def _resolve(weapon: dict, mods: dict) -> tuple:
                 added[(kind, end)] = lo
             elif stat_id in _PLAIN_ADDED:
                 raise ValueError(f"{mctx}: plain added damage is not read")
-            elif stat_id in _NEUTRAL:
+            elif stat_id in _NEUTRAL or stat_id in neutral:
                 ignored.append(stat_id)
             elif stat_id in _CRIT:
                 raise ValueError(f"{mctx}: crit modifier deferred to #232")
@@ -195,8 +205,9 @@ def _resolve(weapon: dict, mods: dict) -> tuple:
     return out, tuple(ignored)
 
 
-def weapon_ranges(weapon: dict, mods: dict) -> dict:
-    return _resolve(weapon, mods)[0]
+def weapon_ranges(weapon: dict, mods: dict, neutral=frozenset()) -> dict:
+    """The base hit ranges. neutral (opt-in): stat ids the caller declares cannot change this hit, skipped like `_NEUTRAL` ones."""
+    return _resolve(weapon, mods, neutral)[0]
 
 
 def weapon_ignored_stats(weapon: dict, mods: dict) -> tuple:
