@@ -16,7 +16,7 @@ lexicon's reading; nothing in the lexicon or `catalog.passives` changes). With a
 
 The hit reads `accuracy_doubled`, `never_crit`, `damage_75_to_fire` and `fire_spell_fire_to_chaos` (`combat.modifiers.bucket`, `damage_replay`).
 `combat.defences.defences(..., keystone_index=...)` reads `life_is_1`, `chaos_immune`, `evasion_to_armour`, `no_mana`, `no_spirit`,
-`strength_life_halved` and `es_to_mana`. Chaos immunity removes chaos damage from the enemy hit in the survival numbers of `client_score`.
+`strength_life_halved`, `es_to_mana`, `damage_from_mana_first` and `mana_recovery_halved`. Chaos immunity removes chaos damage from the enemy hit in the survival numbers of `client_score`.
 The timed replay reads `mana_cost_doubled` (`catalog.keystones.COST_FLAGS`): `TimedRequest.cost_mult` multiplies the Mana and ManaPerMinute
 components, and the binding carries the paid amount. The legality checks read `two_handed_in_one_hand` and `weapon_requirements_tripled`
 (`LEGALITY_FLAGS`) from the build, not from modifier rows (below).
@@ -71,17 +71,24 @@ Each choice names what the client text says and what it does not settle. The ora
   (each worn slot's value after its local modifiers, and the flat rows of the tree and items) joins the mana base before the mana modifiers, so mana increases and more rows scale
   it; energy shield is 0, and its increases and more rows do not carry over. The text does not settle that order. Rows `*/keystone_eldritch_battery` (`lexicon/def_es_evasion_armour+body`:
   ES 105 to 0, Mana 336 to 424; `pob/fireball_fire_nodes+body`: ES 74 to 0, Mana 273 to 351), checked with Blood Magic and Chaos Inoculation (their overrides come last). Survival
-  loses the energy shield and takes no mana (the engine has no mana pool in survival). Engine model choice for the cost: the Mana component is paid twice, and so is ManaPerMinute (a drain is a
+  loses the energy shield; the mana pool is read by Mind Over Matter (next entry). Engine model choice for the cost: the Mana component is paid twice, and so is ManaPerMinute (a drain is a
   mana cost); the oracle covers the flat cost only (rows `*/keystone_eldritch_battery`: Fireball 10 to 20, Spark 5 to 10). `client_score` runs the replay with an unlimited mana pool (no sustain check), so
   the doubled cost shows in the cost the binding pays and not in the score. Combined with Blood Magic the cost conversion to life has no slot, so the ManaCost field is not compared for
   rows with Blood Magic.
+* Mind Over Matter (#280): the client text is "All Damage is taken from Mana before Life" and "50% less Mana Recovery Rate". Engine model choice for the first line: after energy
+  shield, all remaining damage of every type is taken from the Mana pool until it is empty, then from Life (share 100, `incoming.Defences.mana_share`). The text does not say that
+  energy shield comes first; the oracle agrees (rows `*/keystone_mana_shield`: `fireball_fire_nodes` total hits 2.588 to 3.623, TotalEHP 502.1 to 702.8, Mana 273 unchanged). Max hit adds the mana pool.
+  Engine model choice for the second line: the factor 0.5 (more) multiplies the mana regeneration (`combat.mana_model`: ManaRegenRecovery 10.9 to 5.5) and mana leech; the text says
+  "Recovery Rate" and flask recovery is not modeled. The keystone acts only with the client score's `mana` option (`docs/specs/client-score.md`, rule `+mana`; `keystones.enable_mana`): by default its row stays unapplied with the old reason and every default result is as before.
+  With Chaos Inoculation the engine removes the immune chaos part of the hit from its damage sum; PoB's TotalEHP still counts it, so for those rows the oracle compares the hit counts.
+  The pool is not spent by skills in survival: the mana cost of the skill is reported (`survival["mana"]`), not subtracted.
 
 Remaining uncertainty: a partial keystone applies only the quantities listed. The oracle agrees on those quantities in 193 rows (183 hit and defence variants, 10 legality rows)
 and says nothing on the unmodeled lines. The rule table is hand-written engine code checked against the client text, not derived from it.
 
 ## Table
 
-165 keystone nodes in the client. 38 are on the default passive tree: 5 modeled, 4 partial, 29 refused. 2 more carry a character keystone id and are
+165 keystone nodes in the client. 38 are on the default passive tree: 6 modeled, 4 partial, 28 refused. 2 more carry a character keystone id and are
 not on the tree. 125 are atlas, league or map nodes.
 
 | Keystone | Stat | Status | Flags | Missing mechanic |
@@ -107,7 +114,7 @@ not on the tree. 125 are atlas, league or map nodes.
 | Indomitable Will (16498) | `keystone_add_mana_to_thresholds_instead_of_energy_shield` | refused | - | no stun or ailment threshold model |
 | Iron Reflexes (28492) | `keystone_iron_reflexes` | modeled | evasion_to_armour | - |
 | Lord of the Wilds (61942) | `keystone_lord_of_the_wilds` | refused | - | no sceptre pairing or reservation efficiency model |
-| Mind Over Matter (45918) | `keystone_mana_shield` | refused | - | no damage path from mana before life in survival, no mana recovery model |
+| Mind Over Matter (45918) | `keystone_mana_shield` | modeled | damage_from_mana_first, mana_recovery_halved | - |
 | Necromantic Talisman (39935) | `minions_get_amulet_stats_instead_of_you` | refused | - | no minion model: the amulet bonuses would move to minions |
 | Oasis (25100) | `keystone_oasis` | refused | - | no flask or charm model |
 | Pain Attunement (55048) | `keystone_pain_attunement` | refused | - | no low life or recently hit state, incoming crit bonus is not read from the character |

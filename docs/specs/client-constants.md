@@ -25,6 +25,7 @@ Build 27491293, hash `6eb8b1b7eb8c021a0fcf364441acbaf9d9274976a96a07da3cf2653dda
 |---|---|---|---|
 | `life_per_level` 12 | Misc.lua 293, CalcSetup 969 | Character.ot `life_per_level` | replaced, equal |
 | `mana_per_level` 4 | Misc.lua 294, CalcSetup 970 | Character.ot `mana_per_level` | replaced, equal |
+| `mana_regen_per_minute_percent` 240 (4% of maximum Mana per second) | Data.lua 271 `ManaRegenBase`, CalcSetup 971 | Character.ot `character_inherent_mana_regeneration_rate_per_minute_%` | replaced, equal (`combat.mana_model`, #280) |
 | `accuracy_rating_per_level` 6 | Misc.lua 295, CalcSetup 977 | Character.ot | replaced, equal |
 | `base_evasion_rating` 7 | Misc.lua 292, CalcSetup 976 | Character.ot | replaced, equal |
 | `max_level` 100 | CalcSetup 967 | ExperienceLevels rows | replaced, equal |

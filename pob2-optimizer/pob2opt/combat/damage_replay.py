@@ -441,6 +441,11 @@ class DamageReplay:
         base = weapon_crit if attack and own is None and weapon_crit is not None else Fraction(raw, 100)
         return CritInput(hit, mods.crit_chance(base), mods.multiplier(self._rules.player_crit_bonus))
 
+    def enable_mana(self):
+        """Opt-in mana model (#280): Mind Over Matter's flags are read. Used by `ClientScorer(mana=True)`."""
+        if self._keystones is not None:
+            self._keystones = keystones_catalog.enable_mana(self._keystones)
+
     def _rule_with_keystones(self, rule, hits):
         """+9 (#258) when a keystone flag changed a hit: the hit's applied rows then hold a keystone FLAG row (rows no hit flag
         changes are listed as unapplied). The marker composes with the run's rule, so typed-hit/7 (conditions) survives."""
