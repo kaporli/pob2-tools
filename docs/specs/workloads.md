@@ -79,12 +79,13 @@ the build inputs, every assumption value and the `not_modeled` list. The workloa
 | #89 item 1: two clear and two boss workloads from game data and stated geometry and timing | the first and second rows, `test_dense_and_spread_use_the_geometry_presets`, `test_boss_windows_are_absolute_from_the_arrival_and_the_slam_is_a_second_stream`, `test_invulnerability_windows_make_the_boss_time_longer_than_its_damage_alone` |
 | #89 item 3 (part): thresholds, timeout rule, no silent default | the thresholds row, `test_every_assumption_has_a_basis_and_an_alternative_and_none_is_missing` |
 
+## Protocol v2 and reporting tiers (#132 items 1, 3 and 4, #89 items 2 to 4)
+
+* Tiers: `EvaluationResult` schema version 2 carries `acceptance_tier` (G3M, G3 or null) and `observation_ids` (`docs/specs/contracts.md`, `pob2opt/domain/migrate.py`). A workload result is tier G3M and needs no Observation.
+* Protocol: `benchmarks/p09-flicker-v2/` (`protocol.md`, `suite.json`) supersedes `p09-flicker-v1`, which is unchanged. It binds the four workloads above in place of the Q11 scenarios, carries `flicker_sustained_v1` and its D07 windows and `pob-community-v2` method unchanged, states exact initial states, thresholds, timeout rules and reference statuses, reconciles the v1 gaps and lists the evaluations that become stale. Check with `python scripts/p09_protocol_v2.py --verify`.
+
 ## Remaining of #132 and #89
 
-Not done here:
-
-* #132 item 1: the G3M and G3 reporting tiers in the contracts, with a versioned migration if stored fields change. This result carries `tier` and `validation`; no stored record gains a field.
-* #132 item 3 and #89 item 2: D07's `[0,120)` and `[0,5)` windows and the community charge method are untouched; these workloads do not join them and extend no condition to them.
-* #132 item 4 and #89 item 4: replacing the runtime use of the owner's Q11 names and recordings in the protocol bundles, a new protocol version with new bundle hashes, invalidating dependent evaluations, and reconciling the stale gaps after #22.
-* #89 item 3: exact initial states and reference build and result hashes for the protocol suite. The workloads carry their own hashes and an invented fixture build, not the reference build.
+* Reference build and result: no approved reference exists. The benchmark has a candidate configuration and a blocked diagnostic result; the workloads have invented fixtures only. A reference needs the seed (or another approved build) scored on each workload through `client_score`. That was attempted and refused (`suite.json` `reference_attempt`): the seed is PoB item text and PoB passive ids, `Build` needs client mod and graph ids, and no mapping exists without a PoB data dependency in engine code.
+* Tier G3 stays empty: it needs Observation records from an independent source.
 * Monster behaviour and encounter scripting stay stated assumptions (see `scenario-geometry.md`). Skill geometry (#293) and support data (#292) are other work.

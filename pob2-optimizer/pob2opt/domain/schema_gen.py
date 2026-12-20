@@ -80,6 +80,7 @@ VERSION_FIELDS: dict[str, dict[int, tuple[str, ...]]] = {
                              "objective_metrics", "objective_score",
                              "objective_gap_ids")},
     "build_spec": {2: ("main_skill_group",)},
+    "evaluation_result": {2: ("acceptance_tier", "observation_ids")},
     "run_request": {2: ("class_scope", "objective")},
 }
 

@@ -27,12 +27,13 @@ from __future__ import annotations
 from dataclasses import replace
 
 from .absent import ABSENT
-from .enums import RecordParseStatus
+from .enums import AcceptanceTier, RecordParseStatus, ValidationLabel
 from .identity import build_hash
 from .objectives import BALANCED_V1
-from .records import (BUILD_SPEC_SCHEMA_VERSION, RUN_REQUEST_SCHEMA_VERSION,
-                      BuildSpec, ClassScope, ObjectiveSelection, RunRequest,
-                      SkillEntry, SupportGem, UnresolvedRef)
+from .records import (BUILD_SPEC_SCHEMA_VERSION, EVALUATION_RESULT_SCHEMA_VERSION,
+                      RUN_REQUEST_SCHEMA_VERSION, BuildSpec, ClassScope,
+                      EvaluationResult, ObjectiveSelection, RunRequest,
+                      SkillEntry, SupportGem, UnresolvedRef, tier_obstacle)
 
 #: Reason recorded for a support whose settings a version 1 record lacks.
 UNKNOWN_SETTINGS_REASON = (
@@ -111,6 +112,36 @@ def has_unknown_support_settings(build: BuildSpec) -> bool:
         return any(unknown(child) for child in skill.triggered)
     return any(unknown(skill) for group in build.skill_groups
                for skill in group.skills)
+
+
+def upgrade_evaluation_result(result: EvaluationResult, *, record_id: str,
+                              evaluation_id: str) -> EvaluationResult:
+    """The version 2 form of a version 1 result.
+
+    Version 1 had one ``validation`` label and no observation link, so:
+
+    * ``model_estimate`` becomes tier G3M when the result is ok, legal and
+      not unsupported (partial needs its gaps), otherwise it has no tier.
+    * ``synthetic_only`` and ``stale`` have no tier.
+    * ``gameplay_validated`` cannot be kept: a version 1 result never named
+      the observations behind it, so the claim is unevidenced. It becomes
+      ``stale`` with no tier until observation ids are attached.
+
+    The version 1 record stays as stored; the upgrade gets its own ids and
+    ``observation_ids`` is empty. Nothing is invented.
+    """
+    if result.schema_version >= EVALUATION_RESULT_SCHEMA_VERSION:
+        raise ValueError("EvaluationResult is already schema version %d"
+                         % result.schema_version)
+    label = result.validation
+    tier = None
+    if label is ValidationLabel.GAMEPLAY_VALIDATED:
+        label = ValidationLabel.STALE
+    elif label is ValidationLabel.MODEL_ESTIMATE and tier_obstacle(result) is None:
+        tier = AcceptanceTier.G3M
+    return replace(result, schema_version=EVALUATION_RESULT_SCHEMA_VERSION,
+                   record_id=record_id, evaluation_id=evaluation_id,
+                   validation=label, acceptance_tier=tier, observation_ids=[])
 
 
 def upgrade_run_request(request: RunRequest) -> RunRequest:
