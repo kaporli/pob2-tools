@@ -1,0 +1,27 @@
+field                              compared matched
+EvadeChance                              84      84
+PhysicalDamageReduction                  84      84
+EffectiveAverageBlockChance              84      84
+DeflectChance                            84      84
+DeflectionRating                         84      84
+ConfiguredDamageChance                   84      84
+TotalEHP                                 84      84
+NumberOfMitigatedDamagingHits            84      84
+TotalNumberOfHits                        84      84
+EHPSurvivalTime                          84      84
+NumberOfDamagingHits                     84      84
+PhysicalMaximumHitTaken                  72      72
+LightningMaximumHitTaken                 72      72
+ColdMaximumHitTaken                      72      72
+FireMaximumHitTaken                      72      72
+ChaosMaximumHitTaken                     72      72
+DeflectEffect                            16      16
+max hit refused (taken as)               60      60
+LifeRecoupRecovery (total)               15      15
+LifeRecoup (percent)                     11      11
+LifeRecoupRecoveryMax                    15      15
+LifeRecoupRecoveryAvg                    15      15
+ManaRecoupRecovery (total)                4       4
+EnergyShieldRecoupRecovery (total)        4       4
+recoup of a build that never dies         1       1
+LifeRecoupRecovery (never dies)           1       1

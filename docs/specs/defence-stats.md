@@ -1,7 +1,7 @@
 # Defence stats in the survival model (#316)
 
 Opt-in. Without it `combat.defences`, `combat.incoming`, `combat.survival_run` and every pinned digest give what they gave before.
-Parent #80, #23. Evidence: `docs/evidence/defence-taken-316/` (reference runs, the family table, the check log).
+Parent #80, #23. Evidence: `docs/evidence/defence-taken-316/` (reference runs, the family table, the check output).
 
 ## What was unread
 
@@ -43,7 +43,7 @@ Reference: 84 rows (29 cases against two enemies), every compared value equal (c
 `PhysicalDamageReduction`, `EffectiveAverageBlockChance`, `DeflectChance`, `DeflectionRating`, `DeflectEffect`, `ConfiguredDamageChance`,
 `TotalEHP`, `NumberOfDamagingHits`, `NumberOfMitigatedDamagingHits`, `TotalNumberOfHits`, `EHPSurvivalTime`, the five `MaximumHitTaken`
 (72 rows each; the 60 rows with damage taken as refuse), `Total{Life,Mana,EnergyShield}RecoupRecovery`, `LifeRecoup`,
-`LifeRecoupRecoveryMax` and `LifeRecoupRecoveryAvg`. Log: `check.log`. Offline test: `test_the_reference_rows_match`.
+`LifeRecoupRecoveryMax` and `LifeRecoupRecoveryAvg`. Output: `check.txt`. Offline test: `test_the_reference_rows_match`.
 
     python docs/evidence/defence-taken-316/run.py <PoB checkout at 2e216b1> docs/evidence/defence-taken-316   # writes pob_taken.json (needs pob2-mcp on PYTHONPATH)
     python scripts/check_defence_taken.py --raw docs/evidence/defence-taken-316/pob_taken.json --install $game --tools $tools --constants-hash 3dcda96f04749ab7e0f21346c4401ca4ebc9b262ef026aad31301375f7d464b4
