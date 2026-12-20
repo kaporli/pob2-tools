@@ -163,7 +163,7 @@ def item_modifiers(items, index: dict, weapons, scope: str = "all", jewel_slots:
                 _exact_int(value, f"{mctx}.values")
                 if not lo <= value <= hi:
                     raise ValueError(f"{mctx}: {stat} value {value} outside {lo}..{hi}")
-                if soc is not None and (stat == soc.max_sockets_stat or stat in soc.effect.values()):
+                if soc is not None and stat in soc.consumed:
                     continue  # read by the socketed cores of this item, gives nothing itself
                 if legacy is not None and stat == legacy["effect_stat"]:
                     continue  # scales the legacy lines of this item, gives nothing itself
@@ -226,17 +226,39 @@ def _socketed(soc, item, ctx, slot, base_id, index, block, is_armour, scope, bon
     stats = [(st, v) for md in mods if md.get("mod_id") in index
              for (st, _), v in zip(index[md["mod_id"]]["stats"], md.get("values") or ())]
     ceiling = soc.max_sockets(base_id) + sum(v for st, v in stats if st == soc.max_sockets_stat)
+    has = [v for st, v in stats if st == soc.has_sockets_stat]
+    if has:
+        ceiling = max(ceiling, *has)  # "Has N Sockets" sets the count of the item
+    # Engine choice (labelled): an item may declare one "Extra Socket" (`"extra_socket": true`) above the maximum. The client names the
+    # stat `local_extra_socket` ("Extra Socket") but no Mods row carries it (searched, docs/evidence/engine-runes/mod-search.json), so
+    # the amount is not read from the client; the real seed item (twice corrupted body armour) has the maximum plus one. Nothing above that.
+    if item.get("extra_socket") not in (None, True, False):
+        raise ValueError(f"{ctx}.extra_socket must be a boolean")
+    ceiling += 1 if item.get("extra_socket") else 0
     declared = item.get("sockets", len(cores))
-    # A corrupted item may hold more than the class maximum (a real item has 3 sockets on a body armour): the maximum is not enforced
-    # for `"corrupted": true`; what adds the socket is not read from the client.
-    if type(declared) is not int or declared < len(cores) or (declared > ceiling and not item.get("corrupted")):
-        raise ValueError(f"{ctx}: {len(cores)} socketed in {declared!r} sockets; the client allows at most {ceiling} on {cls}")
+    if type(declared) is not int or not len(cores) <= declared <= ceiling:
+        raise ValueError(f"{ctx}: {len(cores)} socketed in {declared!r} sockets; at most {ceiling} on {cls}")
+    classes = [cls]
+    for st, v in stats:
+        if st in soc.as_if and v:
+            target = soc.as_if[st]
+            if target is None:
+                refusals.append({"source": f"item:{slot}", "stat": st, "value": v,
+                                 "reason": "the client names no one item class for this (a shield is four classes): the item's own class is used"})
+            elif target not in classes:
+                classes.append(target)
+    unlock = False  # Fox Idol: "Other Idols socketed in this item gain the benefits of their Bonded modifiers"
+    unlock_source = set()
+    for n, core_id in enumerate(cores):
+        if core_id in soc.cores and any(st == soc.idol_unlock_stat and v for r in soc.rows_for(core_id, classes) for st, v in r["stats"]):
+            unlock = True
+            unlock_source.add(n)
     scale = {typ: 100 + sum(v for st, v in stats if st == stat) for typ, stat in soc.effect.items()}
     for n, core_id in enumerate(cores):
         if core_id not in soc.cores:
             raise ValueError(f"{ctx}.soul_cores[{n}]: unknown soul core {core_id}")
         core = soc.cores[core_id]
-        if soc.classes[cls]["group"] == "jewellery" and not core["jewellery"]:
+        if any(soc.classes[c]["group"] == "jewellery" for c in classes[:1]) and not core["jewellery"]:
             raise ValueError(f"{ctx}: {core['name']} cannot be socketed in jewellery")
         if item.get("unique") and not core["unique_items"]:
             raise ValueError(f"{ctx}: {core['name']} cannot be socketed in a unique item")
@@ -245,19 +267,24 @@ def _socketed(soc, item, ctx, slot, base_id, index, block, is_armour, scope, bon
             key, limit = found
             limits[key] = (limits.get(key, (0, limit))[0] + 1, limit)
         percent = scale.get(core["type"], 100)
-        matching = soc.rows_for(core_id, cls)
+        matching = soc.rows_for(core_id, classes)
         if not matching:
             raise ValueError(f"{ctx}: {core['name']} has no stats for the item class {cls} (the client: this core cannot be socketed in this item class)")
+        # Bonded lines: the node gate (Runes and Idols), and per item the Idol unlock of another core (an Idol other than its source).
+        live = bonded or (unlock and core["type"] == "Idol" and n not in unlock_source)
         applied = set()
         refused_by = {}
         for row in matching:
             for kind, pairs in (("", row["stats"]), (":bonded", row["bonded"])):
                 for stat, value in pairs:
                     source = f"item:{slot}:socket{n}:{core_id}{kind}"
-                    if kind and not bonded:
+                    if kind and not live:
                         inactive.append({"source": source, "stat": stat, "value": value,
-                                         "reason": f"Bonded: needs an allocated node with {soc.gate['stat']}"})
+                                         "reason": f"Bonded: needs an allocated node with {soc.gate['stat']}"
+                                                   + (f" or {soc.idol_unlock_stat} from another core in this item" if core["type"] == "Idol" else "")})
                         continue
+                    if stat == soc.idol_unlock_stat:
+                        continue  # read above: it unlocks the other Idols of this item and gives nothing itself
                     scaled, rest = divmod(value * percent, 100)
                     if rest:
                         refusals.append({"source": source, "stat": stat, "value": value,

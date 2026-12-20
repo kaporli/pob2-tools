@@ -1,4 +1,11 @@
 {
+ "as_if": {
+  "local_item_benefit_socketable_as_if_body_armour": "Body Armour",
+  "local_item_benefit_socketable_as_if_boots": "Boots",
+  "local_item_benefit_socketable_as_if_gloves": "Gloves",
+  "local_item_benefit_socketable_as_if_helmet": "Helmet",
+  "local_item_benefit_socketable_as_if_shield": null
+ },
  "base_names": {
   "Ashen Staff": [
    "Metadata/Items/Weapons/TwoHandWeapons/Staves/FourStaff1"
@@ -984,6 +991,48 @@
   }
  },
  "cores": {
+  "Metadata/Items/SoulCores/IdolPanther": {
+   "jewellery": true,
+   "level": 50,
+   "limit": "GenericLimit1",
+   "name": "Panther Idol",
+   "rows": [
+    {
+     "bonded": [
+      [
+       "base_chaos_damage_resistance_%",
+       8
+      ]
+     ],
+     "category": "Body Armour",
+     "stats": [
+      [
+       "base_armour_%_applies_to_chaos_damage",
+       10
+      ]
+     ]
+    },
+    {
+     "bonded": [
+      [
+       "minion_additional_physical_damage_reduction_%",
+       20
+      ]
+     ],
+     "category": "Sceptre",
+     "stats": [
+      [
+       "minion_chaos_resistance_%",
+       20
+      ]
+     ]
+    }
+   ],
+   "sanctified": true,
+   "socket_bound": false,
+   "type": "Idol",
+   "unique_items": true
+  },
   "Metadata/Items/SoulCores/IdolSpecial7": {
    "jewellery": true,
    "level": 50,
@@ -1308,7 +1357,57 @@
    "socket_bound": false,
    "type": "SoulCore",
    "unique_items": true
+  },
+  "Metadata/Items/SoulCores/TalismanFox": {
+   "jewellery": true,
+   "level": 0,
+   "limit": "GenericLimit1",
+   "name": "Fox Idol",
+   "rows": [
+    {
+     "bonded": [
+      [
+       "all_skill_gem_quality_+",
+       5
+      ]
+     ],
+     "category": "Body Armour",
+     "stats": [
+      [
+       "local_non_fox_idols_gain_additional_socketable_mods",
+       1
+      ],
+      [
+       "display_additional_socketable_mods_for_idols",
+       1
+      ]
+     ]
+    },
+    {
+     "bonded": [
+      [
+       "minion_skill_area_of_effect_+%",
+       30
+      ]
+     ],
+     "category": "Sceptre",
+     "stats": [
+      [
+       "presence_area_+%",
+       50
+      ]
+     ]
+    }
+   ],
+   "sanctified": true,
+   "socket_bound": false,
+   "type": "Idol",
+   "unique_items": true
   }
+ },
+ "extra_socket": {
+  "mods_with_stat": 0,
+  "stat": "local_extra_socket"
  },
  "gate": {
   "keyword": "Some modifiers on [Rune|Runes] and [Idol|Idols] are available only to players who have allocated the Shaman's Wisdom of the Maji Ascendancy Notable.",
@@ -1322,6 +1421,8 @@
   ],
   "stat": "ascendancy_shaman_gain_additional_socketable_mods"
  },
+ "has_sockets_stat": "local_has_X_sockets",
+ "idol_unlock_stat": "local_non_fox_idols_gain_additional_socketable_mods",
  "limits": {
   "AldursLegacyLimit1": {
    "limit": 1,
@@ -1341,6 +1442,16 @@
   }
  },
  "max_sockets_stat": "local_item_max_sockets_+",
+ "named_limits": {
+  "AldursLegacyLimit1": {
+   "definition": "Aldur's Legacies are [Augment|Augments] which have taken the power of a Ezomyte Unique or Kalguuran Unique. You may not have more than one [Augment] of this type socketed at a time.",
+   "keyword": "AldursLegacy"
+  },
+  "AncientAugment": {
+   "definition": "These are [Augment|Augments] which have powerful singular effects, but are more limited. You may not have more than one [Augment] of this type socketed at a time.",
+   "keyword": "Ancient"
+  }
+ },
  "schema": "catalog.socketables/1",
  "sources": {
   "cut_from": "full capture, see docs/evidence/engine-runes",
@@ -1439,6 +1550,33 @@
    },
    "row": {
     "Id": "additional_strength",
+    "IsLocal": false,
+    "IsWeaponLocal": false,
+    "Semantic": 3
+   }
+  },
+  "all_skill_gem_quality_+": {
+   "entry": {
+    "stats": [
+     "all_skill_gem_quality_+"
+    ],
+    "variants": [
+     {
+      "conds": [
+       [
+        null,
+        null,
+        null
+       ]
+      ],
+      "handlers": {},
+      "modes": [],
+      "text": "{0:+d}% to [Quality] of all Skills"
+     }
+    ]
+   },
+   "row": {
+    "Id": "all_skill_gem_quality_+",
     "IsLocal": false,
     "IsWeaponLocal": false,
     "Semantic": 3
@@ -1574,6 +1712,33 @@
     "IsLocal": false,
     "IsWeaponLocal": false,
     "Semantic": 3
+   }
+  },
+  "base_armour_%_applies_to_chaos_damage": {
+   "entry": {
+    "stats": [
+     "base_armour_%_applies_to_chaos_damage"
+    ],
+    "variants": [
+     {
+      "conds": [
+       [
+        null,
+        null,
+        null
+       ]
+      ],
+      "handlers": {},
+      "modes": [],
+      "text": "{0:+d}% of [Armour] also applies to [Chaos|Chaos Damage]"
+     }
+    ]
+   },
+   "row": {
+    "Id": "base_armour_%_applies_to_chaos_damage",
+    "IsLocal": false,
+    "IsWeaponLocal": false,
+    "Semantic": 1
    }
   },
   "base_chaos_damage_resistance_%": {
@@ -1991,6 +2156,15 @@
     "Semantic": 3
    }
   },
+  "display_additional_socketable_mods_for_idols": {
+   "entry": null,
+   "row": {
+    "Id": "display_additional_socketable_mods_for_idols",
+    "IsLocal": false,
+    "IsWeaponLocal": false,
+    "Semantic": 4
+   }
+  },
   "hit_damage_immobilisation_multiplier_+%": {
    "entry": {
     "stats": [
@@ -2104,6 +2278,234 @@
     "Semantic": 3
    }
   },
+  "local_extra_socket": {
+   "entry": {
+    "stats": [
+     "local_extra_socket"
+    ],
+    "variants": [
+     {
+      "conds": [
+       [
+        null,
+        null,
+        null
+       ]
+      ],
+      "handlers": {},
+      "modes": [],
+      "text": "Extra Socket"
+     }
+    ]
+   },
+   "row": {
+    "Id": "local_extra_socket",
+    "IsLocal": true,
+    "IsWeaponLocal": false,
+    "Semantic": 4
+   }
+  },
+  "local_has_X_sockets": {
+   "entry": {
+    "stats": [
+     "local_has_X_sockets"
+    ],
+    "variants": [
+     {
+      "conds": [
+       [
+        1,
+        1,
+        null
+       ]
+      ],
+      "handlers": {},
+      "modes": [],
+      "text": "Has 1 Socket"
+     },
+     {
+      "conds": [
+       [
+        2,
+        null,
+        null
+       ]
+      ],
+      "handlers": {},
+      "modes": [],
+      "text": "Has {0} Sockets"
+     }
+    ]
+   },
+   "row": {
+    "Id": "local_has_X_sockets",
+    "IsLocal": true,
+    "IsWeaponLocal": false,
+    "Semantic": 3
+   }
+  },
+  "local_item_benefit_socketable_as_if_body_armour": {
+   "entry": {
+    "stats": [
+     "local_item_benefit_socketable_as_if_body_armour"
+    ],
+    "variants": [
+     {
+      "conds": [
+       [
+        null,
+        null,
+        null
+       ]
+      ],
+      "handlers": {},
+      "modes": [],
+      "text": "This item gains bonuses from Socketed Items as though it was a Body Armour"
+     }
+    ]
+   },
+   "row": {
+    "Id": "local_item_benefit_socketable_as_if_body_armour",
+    "IsLocal": true,
+    "IsWeaponLocal": false,
+    "Semantic": 4
+   }
+  },
+  "local_item_benefit_socketable_as_if_boots": {
+   "entry": {
+    "stats": [
+     "local_item_benefit_socketable_as_if_boots"
+    ],
+    "variants": [
+     {
+      "conds": [
+       [
+        null,
+        null,
+        null
+       ]
+      ],
+      "handlers": {},
+      "modes": [],
+      "text": "This item gains bonuses from Socketed Items as though it was Boots"
+     }
+    ]
+   },
+   "row": {
+    "Id": "local_item_benefit_socketable_as_if_boots",
+    "IsLocal": true,
+    "IsWeaponLocal": false,
+    "Semantic": 4
+   }
+  },
+  "local_item_benefit_socketable_as_if_gloves": {
+   "entry": {
+    "stats": [
+     "local_item_benefit_socketable_as_if_gloves"
+    ],
+    "variants": [
+     {
+      "conds": [
+       [
+        null,
+        null,
+        null
+       ]
+      ],
+      "handlers": {},
+      "modes": [],
+      "text": "This item gains bonuses from Socketed Items as though it was Gloves"
+     }
+    ]
+   },
+   "row": {
+    "Id": "local_item_benefit_socketable_as_if_gloves",
+    "IsLocal": true,
+    "IsWeaponLocal": false,
+    "Semantic": 4
+   }
+  },
+  "local_item_benefit_socketable_as_if_helmet": {
+   "entry": {
+    "stats": [
+     "local_item_benefit_socketable_as_if_helmet"
+    ],
+    "variants": [
+     {
+      "conds": [
+       [
+        null,
+        null,
+        null
+       ]
+      ],
+      "handlers": {},
+      "modes": [],
+      "text": "This item gains bonuses from Socketed Items as though it was a Helmet"
+     }
+    ]
+   },
+   "row": {
+    "Id": "local_item_benefit_socketable_as_if_helmet",
+    "IsLocal": true,
+    "IsWeaponLocal": false,
+    "Semantic": 4
+   }
+  },
+  "local_item_benefit_socketable_as_if_shield": {
+   "entry": {
+    "stats": [
+     "local_item_benefit_socketable_as_if_shield"
+    ],
+    "variants": [
+     {
+      "conds": [
+       [
+        null,
+        null,
+        null
+       ]
+      ],
+      "handlers": {},
+      "modes": [],
+      "text": "This item gains bonuses from Socketed Items as though it was a Shield"
+     }
+    ]
+   },
+   "row": {
+    "Id": "local_item_benefit_socketable_as_if_shield",
+    "IsLocal": true,
+    "IsWeaponLocal": false,
+    "Semantic": 4
+   }
+  },
+  "local_item_max_sockets_+": {
+   "entry": {
+    "stats": [
+     "local_item_max_sockets_+"
+    ],
+    "variants": [
+     {
+      "conds": [
+       [
+        null,
+        null,
+        null
+       ]
+      ],
+      "handlers": {},
+      "modes": [],
+      "text": "{0:+d} to maximum Sockets"
+     }
+    ]
+   },
+   "row": {
+    "Id": "local_item_max_sockets_+",
+    "IsLocal": true,
+    "IsWeaponLocal": false,
+    "Semantic": 3
+   }
+  },
   "local_maximum_added_fire_damage": {
    "entry": {
     "stats": [
@@ -2168,6 +2570,33 @@
     "IsLocal": true,
     "IsWeaponLocal": false,
     "Semantic": 3
+   }
+  },
+  "local_non_fox_idols_gain_additional_socketable_mods": {
+   "entry": {
+    "stats": [
+     "local_non_fox_idols_gain_additional_socketable_mods"
+    ],
+    "variants": [
+     {
+      "conds": [
+       [
+        null,
+        null,
+        null
+       ]
+      ],
+      "handlers": {},
+      "modes": [],
+      "text": "Other [Idol|Idols] socketed in this item gain the benefits of their [ShamanOnlyMods|Bonded] modifiers"
+     }
+    ]
+   },
+   "row": {
+    "Id": "local_non_fox_idols_gain_additional_socketable_mods",
+    "IsLocal": true,
+    "IsWeaponLocal": false,
+    "Semantic": 4
    }
   },
   "local_physical_damage_+%": {
@@ -2363,6 +2792,103 @@
     "Semantic": 1
    }
   },
+  "minion_additional_physical_damage_reduction_%": {
+   "entry": {
+    "stats": [
+     "minion_additional_physical_damage_reduction_%"
+    ],
+    "variants": [
+     {
+      "conds": [
+       [
+        null,
+        null,
+        null
+       ]
+      ],
+      "handlers": {},
+      "modes": [],
+      "text": "[Minion|Minions] have {0}% additional [Physical] Damage Reduction"
+     }
+    ]
+   },
+   "row": {
+    "Id": "minion_additional_physical_damage_reduction_%",
+    "IsLocal": false,
+    "IsWeaponLocal": false,
+    "Semantic": 1
+   }
+  },
+  "minion_chaos_resistance_%": {
+   "entry": {
+    "stats": [
+     "minion_chaos_resistance_%"
+    ],
+    "variants": [
+     {
+      "conds": [
+       [
+        null,
+        null,
+        null
+       ]
+      ],
+      "handlers": {},
+      "modes": [],
+      "text": "[Minion|Minions] have {0:+d}% to [Chaos] [Resistances|Resistance]"
+     }
+    ]
+   },
+   "row": {
+    "Id": "minion_chaos_resistance_%",
+    "IsLocal": false,
+    "IsWeaponLocal": false,
+    "Semantic": 1
+   }
+  },
+  "minion_skill_area_of_effect_+%": {
+   "entry": {
+    "stats": [
+     "minion_skill_area_of_effect_+%"
+    ],
+    "variants": [
+     {
+      "conds": [
+       [
+        1,
+        null,
+        null
+       ]
+      ],
+      "handlers": {},
+      "modes": [],
+      "text": "[Minion|Minions] have {0}% increased Area of Effect"
+     },
+     {
+      "conds": [
+       [
+        null,
+        -1,
+        null
+       ]
+      ],
+      "handlers": {
+       "negate": [
+        1
+       ]
+      },
+      "modes": [],
+      "text": "[Minion|Minions] have {0}% reduced Area of Effect"
+     }
+    ]
+   },
+   "row": {
+    "Id": "minion_skill_area_of_effect_+%",
+    "IsLocal": false,
+    "IsWeaponLocal": false,
+    "Semantic": 3
+   }
+  },
   "non_skill_base_all_damage_%_to_gain_as_fire": {
    "entry": {
     "stats": [
@@ -2385,6 +2911,49 @@
    },
    "row": {
     "Id": "non_skill_base_all_damage_%_to_gain_as_fire",
+    "IsLocal": false,
+    "IsWeaponLocal": false,
+    "Semantic": 1
+   }
+  },
+  "presence_area_+%": {
+   "entry": {
+    "stats": [
+     "presence_area_+%"
+    ],
+    "variants": [
+     {
+      "conds": [
+       [
+        1,
+        null,
+        null
+       ]
+      ],
+      "handlers": {},
+      "modes": [],
+      "text": "{0}% increased [Presence|Presence] Area of Effect"
+     },
+     {
+      "conds": [
+       [
+        null,
+        -1,
+        null
+       ]
+      ],
+      "handlers": {
+       "negate": [
+        1
+       ]
+      },
+      "modes": [],
+      "text": "{0}% reduced [Presence|Presence] Area of Effect"
+     }
+    ]
+   },
+   "row": {
+    "Id": "presence_area_+%",
     "IsLocal": false,
     "IsWeaponLocal": false,
     "Semantic": 1

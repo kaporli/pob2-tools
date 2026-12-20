@@ -216,7 +216,8 @@ def test_importer_reads_pob_item_text_and_ggg_json():
     text = "\n".join(["Rarity: RARE", "Test", "Sockets: S S", "Rune: Iron Rune", "Rune: None", "Implicits: 1",
                       "{enchant}{rune}16% increased Armour", "{enchant}{rune}Bonded: +20 to maximum Life"])
     got = socketed_import.from_pob_item(text, FIXTURE)
-    assert got == {"soul_cores": [P + "RuneEnhance"], "sockets": 2, "unique": False, "corrupted": False, "unresolved": []}
+    assert got == {"soul_cores": [P + "RuneEnhance"], "sockets": 2, "unique": False, "corrupted": False, "extra_socket": False,
+                   "unresolved": []}
     assert socketed_import.from_pob_item("Rune: Mystery Rune", FIXTURE)["unresolved"] == ["Mystery Rune"]
     ggg = {"inventoryId": "BodyArmour", "baseType": "X", "sockets": [{"type": "rune"}, {"type": "rune"}],
            "socketedItems": [{"baseType": "Iron Rune", "socket": 0}, {"baseType": "Fire Thing", "socket": 1}]}
@@ -248,13 +249,74 @@ def test_core_without_stats_for_the_item_class_is_refused():
         run([worn("Boots", "Metadata/Items/Armours/Boots/BootsDemigods1", ["SoulCoreCrit"])])
 
 
-def test_corrupted_item_may_hold_more_sockets_than_the_class_maximum():
+def test_one_declared_extra_socket_is_the_most_an_item_may_add():
     with pytest.raises(ValueError, match="at most 1"):
         run([worn("Helmet", HELM, ["RuneStrength", "RuneFire"], sockets=2)])
-    out = run([worn("Helmet", HELM, ["RuneStrength", "RuneFire"], sockets=2, corrupted=True)])
+    out = run([worn("Helmet", HELM, ["RuneStrength", "RuneFire"], sockets=2, extra_socket=True)])
     assert values(out, "additional_strength") == [9]
+    with pytest.raises(ValueError, match="at most 2"):
+        run([worn("Helmet", HELM, ["RuneStrength"], sockets=3, extra_socket=True)])
+    with pytest.raises(ValueError, match="at most 1"):
+        run([worn("Helmet", HELM, ["RuneStrength"], sockets=2, corrupted=True)])  # corruption alone adds nothing
     with pytest.raises(ValueError, match="sockets"):
-        run([worn("Helmet", HELM, ["RuneStrength", "RuneFire"], sockets=1, corrupted=True)])
+        run([worn("Helmet", HELM, ["RuneStrength", "RuneFire"], sockets=1, extra_socket=True)])
+    assert FIXTURE["extra_socket"] == {"mods_with_stat": 0, "stat": "local_extra_socket"}
+
+
+def test_has_x_sockets_sets_the_item_count():
+    idx = index()
+    idx.update({"Has3": {"id": "Has3", "level": 1, "granted": False, "stats": [["local_has_X_sockets", [1, 6]]]}})
+    run([worn("Helmet", HELM, ["RuneStrength", "RuneFire", "SoulCoreChaos"], [("Has3", [3])])], idx=idx)
+    with pytest.raises(ValueError, match="at most 3"):
+        run([worn("Helmet", HELM, ["RuneStrength"], [("Has3", [3])], sockets=4)], idx=idx)
+
+
+def test_second_bonded_gate_fox_idol_unlocks_the_other_idols_of_its_item():
+    fox, panther = "TalismanFox", "IdolPanther"
+    out = run([worn("Body Armour", BODY, [fox, panther])])
+    live = {r["source"] for r in out["rows"] if r["stat"] == "base_chaos_damage_resistance_%"}
+    assert live == {f"item:Body Armour:socket1:{P}IdolPanther:bonded"}  # Panther's Bonded line, no node
+    assert [r["stat"] for r in out["inactive"]] == ["all_skill_gem_quality_+"]  # the Fox's own line still needs the node
+    assert not any(r["stat"] == "local_non_fox_idols_gain_additional_socketable_mods" for r in out["refusals"] + out["rows"])
+    alone = run([worn("Body Armour", BODY, [panther])])
+    assert [r["stat"] for r in alone["inactive"]] == ["base_chaos_damage_resistance_%"]
+    other = run([worn("Body Armour", BODY, [fox]), worn("Helmet", HELM, ["RuneStrength"])])
+    assert [r["stat"] for r in other["inactive"] if r["source"].startswith("item:Body Armour:socket0")] == ["all_skill_gem_quality_+"]
+    assert "base_chaos_damage_resistance_%" not in {r["stat"] for r in run([worn("Body Armour", BODY, [fox, "RuneStrength"])])["rows"]}
+    node = run([worn("Body Armour", BODY, [fox, panther])], bonded=True)
+    assert not node["inactive"]
+
+
+def test_unlock_does_not_extend_to_runes():
+    out = run([worn("Body Armour", BODY, ["TalismanFox", "RuneEnhance"])])
+    assert {r["stat"] for r in out["inactive"]} >= {"base_maximum_life", "base_maximum_mana"}
+
+
+def test_benefit_as_if_another_class_on_jewellery():
+    idx = index()
+    idx.update({"AsHelm": {"id": "AsHelm", "level": 1, "granted": False,
+                           "stats": [["local_item_benefit_socketable_as_if_helmet", [1, 1]]]},
+                "AsShield": {"id": "AsShield", "level": 1, "granted": False,
+                             "stats": [["local_item_benefit_socketable_as_if_shield", [1, 1]]]}})
+    amulet = "Metadata/Items/Amulets/FourAmulet1"
+    out = run([worn("Amulet", amulet, ["RuneFire"], [("AsHelm", [1])], sockets=1)], idx=idx)
+    assert values(out, "base_fire_damage_resistance_%") == [14]  # the Armour row, as for a helmet
+    out = run([worn("Amulet", amulet, ["RuneEnhance"], [("AsHelm", [1])], sockets=1)], idx=idx)
+    assert out["rows"] == [] and "no such block" in out["refusals"][0]["reason"]  # a local armour stat has no block on an amulet
+    with pytest.raises(ValueError, match="no stats for the item class"):
+        run([worn("Amulet", amulet, ["RuneFire"], sockets=1)], idx=idx)  # Desert Rune has no All row
+    with pytest.raises(ValueError, match="no stats for the item class"):
+        run([worn("Amulet", amulet, ["RuneEnhance"], [("AsShield", [1])], sockets=1)], idx=idx)
+    out = run([worn("Amulet", amulet, ["RuneStrength"], [("AsShield", [1])], sockets=1)], idx=idx)
+    assert values(out, "additional_strength") == [9] and "no one item class" in out["refusals"][0]["reason"]
+
+
+def test_named_limits_cite_the_client_keywords():
+    named = FIXTURE["named_limits"]
+    assert set(named) == {"AncientAugment", "AldursLegacyLimit1"}
+    assert all("more than one" in v["definition"] and "at a time" in v["definition"] for v in named.values())
+    assert FIXTURE["limits"]["GenericLimit1"]["text"] == ""
+    assert SOC.gate["label"] == "[ShamanOnlyMods|Bonded]:"
 
 
 def test_partial_is_listed_only_for_a_source_that_gives_something():
@@ -268,7 +330,7 @@ def test_real_seed_item_with_three_sockets_through_the_scorer_path():
     text = (ev / "P09-T01.1" / "seed" / "export-as-imported.xml").read_text(encoding="utf-8")
     item = text.split('<Item id="1">')[1].split("</Item>")[0].split("<ModRange")[0].strip("\n")
     got = socketed_import.from_pob_item(item, body)
-    assert got["unresolved"] == [] and got["unique"] and got["corrupted"] and got["sockets"] == 3
+    assert got["unresolved"] == [] and got["unique"] and got["corrupted"] and got["sockets"] == 3 and got["extra_socket"]
     soc = socketables.load(body, content_hash(body))
     base = body["base_names"]["Runemastered Ancient Mail"][0]
     idx = GearIndex({})
@@ -276,6 +338,6 @@ def test_real_seed_item_with_three_sockets_through_the_scorer_path():
     idx.socketables = soc
     scorer_item = socketed_import.attach({"slot": "Body Armour", "base_id": base, "mods": []}, got)
     with pytest.raises(ValueError, match="at most 2"):
-        item_modifiers([{k: v for k, v in scorer_item.items() if k != "corrupted"}], idx, [], bonded=True)
+        item_modifiers([{k: v for k, v in scorer_item.items() if k != "extra_socket"}], idx, [], bonded=True)
     out = item_modifiers([scorer_item], idx, [], bonded=True)
     assert {r["source"].split(":")[2] for r in out["rows"]} >= {"socket0", "socket2"}

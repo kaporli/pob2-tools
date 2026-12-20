@@ -7,7 +7,7 @@ cores, so `mod_lines` leaves them out of the mod matching (`p09_seed_import.map_
 `soul_cores` and the item class.
 
 Usage: python scripts/socketed_import.py --snapshot full.json (--pob-xml build.xml | --ggg-json character.json)
-       [--out socketed.json]. Prints {slot: {"soul_cores", "sockets", "unique", "corrupted", "unresolved"}}.
+       [--out socketed.json]. Prints {slot: {"soul_cores", "sockets", "unique", "corrupted", "extra_socket", "unresolved"}}.
 The GGG path (`sockets[].type`, `frameType`, `corrupted`) follows the fields PoB's importer reads: no real character sample is in the repository (unverified).
 """
 import argparse
@@ -60,6 +60,16 @@ def mod_lines(text):
     return out
 
 
+def _extra_socket(body, names, sockets):
+    """Whether the item has exactly one socket more than the client class maximum of its base (the importer's inference: the item's
+    mods are not read here, so a `local_item_max_sockets_+` mod would also show as one)."""
+    for name in names:
+        ids = body.get("base_names", {}).get(name, [])
+        if len(ids) == 1 and ids[0] in body["bases"]:
+            return sockets == body["classes"][body["bases"][ids[0]]]["max_sockets"] + 1
+    return False
+
+
 def from_pob_item(text, body):
     """{"soul_cores", "sockets", "unique", "corrupted", "unresolved"} of one PoB item text."""
     sockets, names, unique, corrupted = 0, [], False, False
@@ -74,7 +84,9 @@ def from_pob_item(text, body):
         elif key == "Rarity":
             unique = val.strip().upper() == "UNIQUE"
     ids, unresolved = _resolve(names, body)
-    return {"soul_cores": ids, "sockets": sockets, "unique": unique, "corrupted": corrupted, "unresolved": unresolved}
+    head = [ln.strip() for ln in text.split("\n")[:3]]
+    return {"soul_cores": ids, "sockets": sockets, "unique": unique, "corrupted": corrupted,
+            "extra_socket": _extra_socket(body, head, sockets), "unresolved": unresolved}
 
 
 def from_ggg_item(item, body):
@@ -85,7 +97,8 @@ def from_ggg_item(item, body):
     sockets = sum(1 for s in item.get("sockets", ()) if s.get("type") != "jewel")
     base = body.get("base_names", {}).get(item.get("baseType"), [])
     return {"slot": GGG_SLOTS.get(item.get("inventoryId")), "soul_cores": ids, "sockets": sockets,
-            "unique": item.get("frameType") == UNIQUE_FRAME, "corrupted": bool(item.get("corrupted")), "unresolved": unresolved,
+            "unique": item.get("frameType") == UNIQUE_FRAME, "corrupted": bool(item.get("corrupted")),
+            "extra_socket": _extra_socket(body, [item.get("baseType")], sockets), "unresolved": unresolved,
             "base_id": base[0] if len(base) == 1 else None}
 
 
@@ -96,7 +109,7 @@ def attach(item, socketed):
         out["soul_cores"] = list(socketed["soul_cores"])
         if socketed.get("sockets"):
             out["sockets"] = socketed["sockets"]
-        for key in ("unique", "corrupted"):
+        for key in ("unique", "corrupted", "extra_socket"):
             if socketed.get(key):
                 out[key] = True
     return out

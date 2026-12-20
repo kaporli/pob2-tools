@@ -35,11 +35,11 @@
  },
  "stat_lines": {
   "lines": 6796,
-  "refused": 972,
-  "applied": 5824
+  "refused": 971,
+  "applied": 5825
  },
  "refusal_reasons": {
-  "item-local stat": 505,
+  "item-local stat": 504,
   "variants differ in wording": 298,
   "text is not a sentence shape the grammar reads": 165,
   "negative variant has no negate handler": 3,

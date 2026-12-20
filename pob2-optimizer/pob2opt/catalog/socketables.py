@@ -43,6 +43,13 @@ CASTER_CATEGORY = "Caster Weapon"
 MARTIAL_KEYWORD = "MartialWeapon"
 JEWELLERY = ("Amulet", "Ring", "Belt")  # the jewellery item classes (client ItemClasses ids)
 BONDED_TYPES = ("Rune", "Idol")
+IDOL_UNLOCK_STAT = "local_non_fox_idols_gain_additional_socketable_mods"  # on the Fox Idol row: "Other Idols socketed in this item gain the benefits of their Bonded modifiers"
+HAS_SOCKETS_STAT = "local_has_X_sockets"  # "Has {0} Sockets"
+EXTRA_SOCKET_STAT = "local_extra_socket"  # "Extra Socket": no Mods row carries it (searched, see the spec)
+# "This item gains bonuses from Socketed Items as though it was <class>": stat -> item class (None: the client names no one class).
+AS_IF = {"local_item_benefit_socketable_as_if_helmet": "Helmet", "local_item_benefit_socketable_as_if_gloves": "Gloves",
+         "local_item_benefit_socketable_as_if_boots": "Boots", "local_item_benefit_socketable_as_if_body_armour": "Body Armour",
+         "local_item_benefit_socketable_as_if_shield": None}
 # Category id -> group, for the categories whose class list is empty or is added to a group. Checked against the client at
 # capture: every category with an empty class list must be here, and a martial one must say so in its Display.
 GROUPS = {"All": ("all",), "Martial Weapon": ("martial",), "Armour": ("armour",),
@@ -59,6 +66,7 @@ TABLES = (
     ("Stats", ("Id",)),
     ("PassiveSkills", ("Id", "Name", "PassiveSkillGraphId", "Stats")),
     ("KeywordPopups", ("Id", "Term", "Definition")),
+    ("Mods", ("Id", "Domain", *[f"Stat{k}" for k in range(1, 7)])),
     ("ClientStrings", ("Id", "Text")),
 )
 _SOCKETS = re.compile(r'^\s*socket_info\s*=\s*"([^"]*)"\s*$', re.M)
@@ -163,8 +171,14 @@ def project(tables, files):
         if row["bonded"] and core["type"] not in BONDED_TYPES:
             raise ValueError(f"{core['name']}: Bonded stats on a {core['type']}")
         core["rows"].append(row)
-    if MAX_SOCKETS_STAT not in stats:
-        raise ValueError(f"{MAX_SOCKETS_STAT} not found in Stats")
+    for needed in (MAX_SOCKETS_STAT, HAS_SOCKETS_STAT, EXTRA_SOCKET_STAT, IDOL_UNLOCK_STAT, *AS_IF):
+        if needed not in stats:
+            raise ValueError(f"{needed} not found in Stats")
+    extra_ref = stats.index(EXTRA_SOCKET_STAT)
+    extra_mods = sum(1 for m in tables["Mods"] for k in range(1, 7) if m[f"Stat{k}"] == extra_ref)
+    for stat, cls in AS_IF.items():
+        if cls is not None and cls not in by_class:
+            raise ValueError(f"{stat}: class {cls} has no socket data")
     gate = [i for i, s in enumerate(stats) if s == GATE_STAT]
     if len(gate) != 1:
         raise ValueError(f"{GATE_STAT} not found once in Stats")
@@ -174,7 +188,15 @@ def project(tables, files):
         raise ValueError(f"no passive node carries {GATE_STAT}")
     keyword = next(r for r in tables["KeywordPopups"] if r["Id"] == KEYWORD_ID)
     label = next(r["Text"] for r in tables["ClientStrings"] if r["Id"] == BONDED_STRING)
-    return {"schema": SCHEMA, "max_sockets_stat": MAX_SOCKETS_STAT,
+    keywords = {r["Id"]: r["Definition"].replace("\r", "") for r in tables["KeywordPopups"]}
+    named = {}
+    for r in tables["SoulCoreLimits"]:
+        m = re.search(r"\[(\w+)\|", r["Text"])
+        if m:
+            named[r["Id"]] = {"keyword": m.group(1), "definition": keywords[m.group(1)]}
+    return {"schema": SCHEMA, "max_sockets_stat": MAX_SOCKETS_STAT, "has_sockets_stat": HAS_SOCKETS_STAT,
+            "extra_socket": {"stat": EXTRA_SOCKET_STAT, "mods_with_stat": extra_mods}, "idol_unlock_stat": IDOL_UNLOCK_STAT,
+            "as_if": dict(AS_IF), "named_limits": named,
             "gate": {"stat": GATE_STAT, "nodes": sorted(nodes, key=lambda n: n["graph_id"]),
                      "keyword": keyword["Definition"].replace("\r", ""), "label": label},
             "types": {r["Id"]: {"name": r["Name"], "count_stat": stats[r["SocketedStat"]],
@@ -188,6 +210,7 @@ def project(tables, files):
 
 def stat_ids(body):
     out = {t["effect_stat"] for t in body["types"].values() if t["effect_stat"]}
+    out |= {body["max_sockets_stat"], body["has_sockets_stat"], body["extra_socket"]["stat"], body["idol_unlock_stat"], *body["as_if"]}
     for core in body["cores"].values():
         for row in core["rows"]:
             out |= {s for s, _ in row["stats"]} | {s for s, _ in row["bonded"]}
@@ -231,7 +254,9 @@ class Socketables:
         self.cores, self.categories, self.classes = body["cores"], body["categories"], body["classes"]
         self.bases, self.gate = body["bases"], body["gate"]
         self.effect = {t: v["effect_stat"] for t, v in body["types"].items() if v["effect_stat"]}
-        self.max_sockets_stat = body["max_sockets_stat"]
+        self.max_sockets_stat, self.has_sockets_stat = body["max_sockets_stat"], body["has_sockets_stat"]
+        self.idol_unlock_stat, self.as_if = body["idol_unlock_stat"], body["as_if"]
+        self.consumed = {self.max_sockets_stat, self.has_sockets_stat, *self.as_if, *self.effect.values()}
         self.gate_nodes = frozenset(n["graph_id"] for n in body["gate"]["nodes"])
         self.derived = passives.derive_all(body["stat_text"])
         self.by_name = {c["name"]: k for k, c in self.cores.items()}
@@ -246,11 +271,15 @@ class Socketables:
         return False
 
     def rows_for(self, core_id, cls):
-        """The `SoulCoreStats` rows of the core whose category holds the item class `cls`."""
+        """The `SoulCoreStats` rows of the core whose category holds the item class `cls` (a name, or a list of names: the item's
+        own class and the ones it benefits as, each row once)."""
         core = self.cores[core_id]
-        if self.classes[cls]["group"] == "jewellery" and not core["jewellery"]:
-            return []
-        return [r for r in core["rows"] if self.category_matches(r["category"], cls)]
+        found = []
+        for c in ([cls] if isinstance(cls, str) else cls):
+            if self.classes[c]["group"] == "jewellery" and not core["jewellery"]:
+                continue
+            found += [r for r in core["rows"] if self.category_matches(r["category"], c) and not any(r is x for x in found)]
+        return found
 
     def limit_key(self, core_id):
         """(key, limit) of the core's limit, or None. A named limit is shared by every core that has it; a limit with

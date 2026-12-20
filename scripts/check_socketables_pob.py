@@ -110,29 +110,39 @@ def numbers(lines, bonded):
     return sorted(round(float(x), 4) for text, b in lines if b == bonded for x in NUM.findall(text))
 
 
+def norm(text):
+    return " ".join(text.lower().split())
+
+
+def _fmt(value, spec):
+    value = Fraction(value)
+    shown = str(int(value)) if value.denominator == 1 else f"{float(value):.2f}".rstrip("0").rstrip(".")
+    return ("+" + shown if spec and spec.startswith("+") and value >= 0 else shown)
+
+
 def shown(text, pairs):
-    """The numbers the client text shows for a row's [stat, value] pairs: the placeholders of the admitted variant, after the
-    handlers (per minute to per second, divide by a hundred, ...). A stat the text has no number for (a flag) shows none."""
+    """The lines the client text gives for a row's [stat, value] pairs, as strings: the variant admitted by the values, its placeholders
+    after the handlers (per minute to per second, negate, divide by a hundred, ...). A stat the text has no entry for shows nothing."""
     from pob2opt.catalog import stat_text
     values, done, out = dict(pairs), set(), []
     for stat, value in pairs:
         entry = (text.get(stat) or {}).get("entry")
-        if entry is None:
-            continue  # no client text: the stat is not shown
-        if stat in done:
+        if entry is None or stat in done:
             continue
         ids = entry["stats"]
         done |= set(ids)
         vals = [values.get(i, 0) for i in ids]
         variant = next((v for v in entry["variants"] if all(stat_text.admits(c, x) for c, x in zip(v["conds"], vals))), None)
         if variant is None:
-            out.append(abs(value))
+            out.append(f"<no variant for {stat}>")
             continue
-        out += [float(x) for x in NUM.findall(re.sub(r"\{[^}]*\}|\[[^\]]*\]", "", variant["text"]))]  # numbers in the wording
-        for i in (int(n) for n in re.findall(r"\{(\d+)", variant["text"])):
-            mine = {name: args for name, args in variant["handlers"].items() if i + 1 in args}  # handler arguments count placeholders from 1
-            factor, _, _ = stat_text.scale(mine)
-            out.append(abs(float(vals[i] * factor)))
+
+        def put(m):
+            i = int(m.group(1))
+            factor, sign, _ = stat_text.scale({n: a for n, a in variant["handlers"].items() if i + 1 in a})
+            return _fmt(vals[i] * factor * sign, m.group(2))
+
+        out.append(norm(stat_text.clean(re.sub(r"\{(\d+)(?::([^}]*))?\}", put, variant["text"]))))
     return out
 
 
@@ -140,7 +150,7 @@ def shown(text, pairs):
 POB_CATEGORY_GAPS = ("Sword",)
 
 
-def engine_numbers(soc, core, cls):
+def engine_lines(soc, core, cls):
     text = soc.body["stat_text"]
     normal, bonded = [], []
     for row in soc.rows_for(core, cls):
@@ -148,7 +158,16 @@ def engine_numbers(soc, core, cls):
             continue
         normal += shown(text, row["stats"])
         bonded += shown(text, row["bonded"])
-    return sorted(round(float(x), 4) for x in normal), sorted(round(float(x), 4) for x in bonded)
+    return words(normal), words(bonded)
+
+
+def words(lines):
+    """The words of the lines, sorted: PoB wraps long lines, so the wording is compared, not the line breaks."""
+    return sorted(" ".join(lines).split())
+
+
+def pob_lines(lines, bonded):
+    return words([norm(re.sub(r"^Bonded:\s*", "", t)) for t, b in lines if b == bonded])
 
 
 def engine_side(body, pob):
@@ -165,8 +184,8 @@ def engine_side(body, pob):
             continue
         if any(x["category"] in POB_CATEGORY_GAPS for x in soc.rows_for(r["core"], r["cls"])):
             tally["pob_category_gap_rows"] = tally.get("pob_category_gap_rows", 0) + 1  # compared without those rows
-        want = engine_numbers(soc, r["core"], r["cls"])
-        got = (numbers(r["lines"], False), numbers(r["lines"], True))
+        want = engine_lines(soc, r["core"], r["cls"])
+        got = (pob_lines(r["lines"], False), pob_lines(r["lines"], True))
         ok = want == got
         tally["compared"] += 1
         tally["ok"] += ok
