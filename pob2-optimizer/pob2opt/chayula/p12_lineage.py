@@ -66,6 +66,29 @@ def gem_links(tables) -> list:
     return out
 
 
+def gem_links2(tables) -> list:
+    """`gem_links` rows (each with role "primary") plus one row per `GemEffects.AdditionalGrantedEffects` entry (role
+    "additional"), the effect a gem carries next to its own (the Herald's explosion skill). `gem_links` is unchanged."""
+    variants = _tbl(tables, "GemEffects")
+    effects = _tbl(tables, "GrantedEffects")
+    out = [{**row, "role": "primary"} for row in gem_links(tables)]
+    for r in list(out):
+        wv = f"GemEffects[{r['variant_row']}]"
+        more = variants[r["variant_row"]].get("AdditionalGrantedEffects") if "AdditionalGrantedEffects" in variants[r["variant_row"]] else _missing(wv, "AdditionalGrantedEffects")
+        if not isinstance(more, (list, tuple)):
+            raise ValueError(f"{wv}.AdditionalGrantedEffects: expected list")
+        for e in more:
+            e = _key({"AdditionalGrantedEffects": e}, "AdditionalGrantedEffects", len(effects), wv)
+            we = f"GrantedEffects[{e}]"
+            sup = effects[e].get("IsSupport") if "IsSupport" in effects[e] else _missing(we, "IsSupport")
+            if not isinstance(sup, bool):
+                raise ValueError(f"{we}.IsSupport: not a bool {sup!r}")
+            out.append({**{k: r[k] for k in ("gem_row", "base_row", "gem_id", "variant_row", "variant_id")},
+                        "effect_row": e, "effect_id": _text(effects[e], "Id", we), "support": sup, "role": "additional"})
+    out.sort(key=lambda d: (d["gem_row"], d["variant_row"], d["role"] != "primary", d["effect_row"]))
+    return out
+
+
 def _num(v, where):
     if isinstance(v, bool) or not isinstance(v, (int, float)) or not isfinite(v):
         raise ValueError(f"{where}: malformed value {v!r}")

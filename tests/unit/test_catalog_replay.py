@@ -80,7 +80,7 @@ def corrupt(fn):
     lambda s: s["links"][0].update(support=True),
     lambda s: s["links"][0].update(effect_id="ice"),
     lambda s: s["links"].clear(),
-    lambda s: s.update(schema="catalog.skill_costs/2"),
+    lambda s: s.update(schema="catalog.skill_costs/3"),
     lambda s: s["levels"][0].pop("components"),
 ])
 def test_rehashed_corrupt_snapshot(fn):
