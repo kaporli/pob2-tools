@@ -238,6 +238,7 @@ class ClientScorer:
                      + ("+defence" if getattr(replay, "defence_stats", False) else "") + ("+mana" if mana else "")
                      + ("+mages-legacy" if mages_legacy is not None else "")
                      + ("+quality" if getattr(replay, "item_quality", None) is not None else "")
+                     + ("+socketables" if getattr(gear, "socketables", None) is not None else "")
                      + ("+options" if getattr(passives, "overrides", None) is not None else "")
                      + ("+buffs" if buffs is not None else "")
                      + {"": "", "on-tree": "+tree", "connected": "+tree-connected"}[tree])
@@ -759,7 +760,7 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", cove
     (hit, defences, mana), and the rule id gains `+options`. "v4" is /3 plus the passive tree (catalog.passives/4). tree (#303, needs
     "v4"): "on-tree" or "connected" refuses a build with nodes off the tree (or not joined to the class start); the rule id gains
     `+tree` or `+tree-connected`. Optional hashes "item_quality" (catalog.item_quality/1, #305: worn items' "quality" is applied, 0 to the
-    client maximum; the rule id gains `+quality`), "marks" (catalog.mark_effects/1, needs round3: the enemy state ("Marked", effect id)) and
+    client maximum; the rule id gains `+quality`), "socketables" (catalog.socketables/1, #321: the items' `soul_cores` give their client stats by item class, Bonded ones with the Wisdom of the Maji node or a Fox Idol in the item; the rule id gains `+socketables`), "marks" (catalog.mark_effects/1, needs round3: the enemy state ("Marked", effect id)) and
     "buffs" (catalog.skill_buffs/1, #320: a build may carry `combat.buffs.BuffSkill` values; the rule id gains `+buffs`).
     links2 (#313): cost, timing, profile and damage snapshots are the /2 captures (`gem_links2`: the additional effects of gems, such as
     Dreamer's Wrath, are replayable) and conversions is /3; the hashes are those of the /2 snapshots. Default False keeps every pin."""
@@ -834,6 +835,9 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", cove
         legacy_snap = mages_legacy.load(mages_legacy.capture(install, tools), hashes["mages_legacy"])
     if legacy_snap is not None:
         replay.inputs[2].legacy = legacy_snap  # the index this call created, not a caller's
+    if "socketables" in hashes:
+        from ..catalog import socketables
+        replay.inputs[2].socketables = socketables.load(socketables.capture(install, tools), hashes["socketables"])
     darkness_snap = None
     if "darkness" in hashes:  # #311, opt-in: the Darkness and Eclipse constants (`score_eclipse`)
         from ..catalog import darkness as darkness_catalog
@@ -841,7 +845,8 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", cove
     extra = ((("jewels",) if jewel_snap else ()) + (("darkness",) if darkness_snap else ()) + (("keystones",) if keystone_snap else ())
              + (("enemy_states",) if states_snap else ()) + (("charges",) if charge_snap else ())
              + (("mages_legacy",) if legacy_snap else ()) + (("uptime",) if uptime_snap else ())
-             + (("item_quality",) if "item_quality" in hashes else ()) + (("marks",) if "marks" in hashes else ()) + (("buffs",) if buffs_snap else ()))
+             + (("item_quality",) if "item_quality" in hashes else ()) + (("marks",) if "marks" in hashes else ()) + (("buffs",) if buffs_snap else ())
+             + (("socketables",) if "socketables" in hashes else ()))
     pins = {k: hashes[k] for k in PIN_KEYS + extra}
     if support_wording:
         pins["support_wording"] = support_wording

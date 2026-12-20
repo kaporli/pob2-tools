@@ -1,0 +1,3033 @@
+{
+ "as_if": {
+  "local_item_benefit_socketable_as_if_body_armour": "Body Armour",
+  "local_item_benefit_socketable_as_if_boots": "Boots",
+  "local_item_benefit_socketable_as_if_gloves": "Gloves",
+  "local_item_benefit_socketable_as_if_helmet": "Helmet",
+  "local_item_benefit_socketable_as_if_shield": null
+ },
+ "base_names": {
+  "Ashen Staff": [
+   "Metadata/Items/Weapons/TwoHandWeapons/Staves/FourStaff1"
+  ],
+  "Basket Trap": [
+   "Metadata/Items/Weapons/TwoHandWeapons/Traps/FourTrap1"
+  ],
+  "Blazon Crest Shield": [
+   "Metadata/Items/Armours/Shields/FourShieldStrInt1"
+  ],
+  "Broadhead Quiver": [
+   "Metadata/Items/Quivers/FourQuiver1"
+  ],
+  "Changeling Talisman": [
+   "Metadata/Items/Weapons/TwoHandWeapons/Talismans/Talisman1"
+  ],
+  "Corroded Longsword": [
+   "Metadata/Items/Weapons/TwoHandWeapons/TwoHandSwords/FourTwoHandSword1"
+  ],
+  "Crimson Amulet": [
+   "Metadata/Items/Amulets/FourAmulet1"
+  ],
+  "Crude Bow": [
+   "Metadata/Items/Weapons/TwoHandWeapons/Bows/FourBow1"
+  ],
+  "Crude Claw": [
+   "Metadata/Items/Weapons/OneHandWeapons/Claws/FourClaw1"
+  ],
+  "Dull Hatchet": [
+   "Metadata/Items/Weapons/OneHandWeapons/OneHandAxes/FourOneHandAxe1"
+  ],
+  "Ethereal Blade": [
+   "Metadata/Items/Weapons/OneHandWeapons/Daggers/EtherealBlade1"
+  ],
+  "Felled Greatclub": [
+   "Metadata/Items/Weapons/TwoHandWeapons/TwoHandMaces/FourTwoHandMace1"
+  ],
+  "Fishing Rod": [
+   "Metadata/Items/Weapons/TwoHandWeapon/FishingRods/FishingRod1"
+  ],
+  "Golden Bracers": [
+   "Metadata/Items/Armours/Gloves/FourGlovesDemigod"
+  ],
+  "Golden Caligae": [
+   "Metadata/Items/Armours/Boots/BootsDemigods1"
+  ],
+  "Golden Mantle": [
+   "Metadata/Items/Armours/BodyArmours/BodyDemigods1"
+  ],
+  "Golden Obi": [
+   "Metadata/Items/Belts/BeltDemigods1"
+  ],
+  "Golden Shield": [
+   "Metadata/Items/Armours/Shields/FourShieldDemigod"
+  ],
+  "Golden Visage": [
+   "Metadata/Items/Armours/Helmets/FourHelmetDemigod"
+  ],
+  "Hardwood Spear": [
+   "Metadata/Items/Weapons/OneHandWeapons/OneHandSpears/FourSpear1"
+  ],
+  "Hardwood Targe": [
+   "Metadata/Items/Armours/Shields/FourShieldStrDex1"
+  ],
+  "Iron Ring": [
+   "Metadata/Items/Rings/FourRing1"
+  ],
+  "Leather Buckler": [
+   "Metadata/Items/Armours/Shields/FourShieldDex1"
+  ],
+  "Makeshift Crossbow": [
+   "Metadata/Items/Weapons/TwoHandWeapons/Crossbows/FourCrossbow1"
+  ],
+  "Rattling Sceptre": [
+   "Metadata/Items/Weapons/OneHandWeapons/Sceptres/FourSceptre1"
+  ],
+  "Shortsword": [
+   "Metadata/Items/Weapons/OneHandWeapons/OneHandSwords/FourOneHandSword1"
+  ],
+  "Splintered Flail": [
+   "Metadata/Items/Weapons/OneHandWeapons/Flails/FourFlail1"
+  ],
+  "Splitting Greataxe": [
+   "Metadata/Items/Weapons/TwoHandWeapons/TwoHandAxes/FourTwoHandAxe1"
+  ],
+  "Twig Focus": [
+   "Metadata/Items/Armours/Focii/FourFocus1"
+  ],
+  "Withered Wand": [
+   "Metadata/Items/Weapons/OneHandWeapons/Wands/FourWand1"
+  ],
+  "Wooden Club": [
+   "Metadata/Items/Weapons/OneHandWeapons/OneHandMaces/FourOneHandMace1"
+  ],
+  "Wrapped Quarterstaff": [
+   "Metadata/Items/Weapons/TwoHandWeapons/Staves/FourQuarterstaff1"
+  ]
+ },
+ "bases": {
+  "Metadata/Items/Amulets/FourAmulet1": "Amulet",
+  "Metadata/Items/Armours/BodyArmours/BodyDemigods1": "Body Armour",
+  "Metadata/Items/Armours/Boots/BootsDemigods1": "Boots",
+  "Metadata/Items/Armours/Focii/FourFocus1": "Focus",
+  "Metadata/Items/Armours/Gloves/FourGlovesDemigod": "Gloves",
+  "Metadata/Items/Armours/Helmets/FourHelmetDemigod": "Helmet",
+  "Metadata/Items/Armours/Shields/FourShieldDemigod": "TowerShield",
+  "Metadata/Items/Armours/Shields/FourShieldDex1": "Buckler",
+  "Metadata/Items/Armours/Shields/FourShieldStrDex1": "Targe",
+  "Metadata/Items/Armours/Shields/FourShieldStrInt1": "CrestShield",
+  "Metadata/Items/Belts/BeltDemigods1": "Belt",
+  "Metadata/Items/Quivers/FourQuiver1": "Quiver",
+  "Metadata/Items/Rings/FourRing1": "Ring",
+  "Metadata/Items/Weapons/OneHandWeapons/Claws/FourClaw1": "Claw",
+  "Metadata/Items/Weapons/OneHandWeapons/Daggers/EtherealBlade1": "Dagger",
+  "Metadata/Items/Weapons/OneHandWeapons/Flails/FourFlail1": "Flail",
+  "Metadata/Items/Weapons/OneHandWeapons/OneHandAxes/FourOneHandAxe1": "One Hand Axe",
+  "Metadata/Items/Weapons/OneHandWeapons/OneHandMaces/FourOneHandMace1": "One Hand Mace",
+  "Metadata/Items/Weapons/OneHandWeapons/OneHandSpears/FourSpear1": "Spear",
+  "Metadata/Items/Weapons/OneHandWeapons/OneHandSwords/FourOneHandSword1": "One Hand Sword",
+  "Metadata/Items/Weapons/OneHandWeapons/Sceptres/FourSceptre1": "Sceptre",
+  "Metadata/Items/Weapons/OneHandWeapons/Wands/FourWand1": "Wand",
+  "Metadata/Items/Weapons/TwoHandWeapon/FishingRods/FishingRod1": "FishingRod",
+  "Metadata/Items/Weapons/TwoHandWeapons/Bows/FourBow1": "Bow",
+  "Metadata/Items/Weapons/TwoHandWeapons/Crossbows/FourCrossbow1": "Crossbow",
+  "Metadata/Items/Weapons/TwoHandWeapons/Staves/FourQuarterstaff1": "Warstaff",
+  "Metadata/Items/Weapons/TwoHandWeapons/Staves/FourStaff1": "Staff",
+  "Metadata/Items/Weapons/TwoHandWeapons/Talismans/Talisman1": "Talisman",
+  "Metadata/Items/Weapons/TwoHandWeapons/Traps/FourTrap1": "TrapTool",
+  "Metadata/Items/Weapons/TwoHandWeapons/TwoHandAxes/FourTwoHandAxe1": "Two Hand Axe",
+  "Metadata/Items/Weapons/TwoHandWeapons/TwoHandMaces/FourTwoHandMace1": "Two Hand Mace",
+  "Metadata/Items/Weapons/TwoHandWeapons/TwoHandSwords/FourTwoHandSword1": "Two Hand Sword"
+ },
+ "categories": {
+  "All": {
+   "classes": [],
+   "display": "All Equipment",
+   "groups": [
+    "all"
+   ]
+  },
+  "Armour": {
+   "classes": [],
+   "display": "Armour",
+   "groups": [
+    "armour"
+   ]
+  },
+  "Body Armour": {
+   "classes": [
+    "Body Armour"
+   ],
+   "display": "",
+   "groups": []
+  },
+  "Boots": {
+   "classes": [
+    "Boots"
+   ],
+   "display": "",
+   "groups": []
+  },
+  "Bow": {
+   "classes": [
+    "Bow"
+   ],
+   "display": "",
+   "groups": []
+  },
+  "Buckler": {
+   "classes": [
+    "Buckler"
+   ],
+   "display": "",
+   "groups": []
+  },
+  "Buckler or Targe": {
+   "classes": [
+    "Buckler",
+    "Targe"
+   ],
+   "display": "[ParryingShield|Parrying Shields]",
+   "groups": []
+  },
+  "Caster Weapon": {
+   "classes": [
+    "Sceptre",
+    "Staff",
+    "Wand"
+   ],
+   "display": "[CasterWeapon|Caster Weapon]",
+   "groups": []
+  },
+  "Crossbow": {
+   "classes": [
+    "Crossbow"
+   ],
+   "display": "",
+   "groups": []
+  },
+  "Crossbow Bow or Spear": {
+   "classes": [
+    "Bow",
+    "Crossbow",
+    "Spear"
+   ],
+   "display": "Crossbow, Bow or Spear",
+   "groups": []
+  },
+  "Dagger": {
+   "classes": [
+    "Dagger"
+   ],
+   "display": "",
+   "groups": []
+  },
+  "Focus": {
+   "classes": [
+    "Focus"
+   ],
+   "display": "",
+   "groups": []
+  },
+  "Gloves": {
+   "classes": [
+    "Gloves"
+   ],
+   "display": "",
+   "groups": []
+  },
+  "Helmet": {
+   "classes": [
+    "Helmet"
+   ],
+   "display": "",
+   "groups": []
+  },
+  "Maces or Talisman": {
+   "classes": [
+    "One Hand Mace",
+    "Talisman",
+    "Two Hand Mace"
+   ],
+   "display": "One Hand Mace, Two Hand Mace or Talisman",
+   "groups": []
+  },
+  "Martial Or Caster Weapon": {
+   "classes": [
+    "Sceptre",
+    "Staff",
+    "Wand"
+   ],
+   "display": "Weapon",
+   "groups": [
+    "martial"
+   ]
+  },
+  "Martial Weapon": {
+   "classes": [],
+   "display": "[MartialWeapon|Martial Weapon]",
+   "groups": [
+    "martial"
+   ]
+  },
+  "Martial Weapon Wand or Staff": {
+   "classes": [
+    "Staff",
+    "Wand"
+   ],
+   "display": "[MartialWeapon|Martial Weapon], Wand or Staff",
+   "groups": [
+    "martial"
+   ]
+  },
+  "Non-parrying Shields": {
+   "classes": [
+    "CrestShield",
+    "TowerShield"
+   ],
+   "display": "Other Shields",
+   "groups": []
+  },
+  "One Hand Mace": {
+   "classes": [
+    "One Hand Mace"
+   ],
+   "display": "",
+   "groups": []
+  },
+  "One Hand Mace or Quarterstaff": {
+   "classes": [
+    "One Hand Mace",
+    "Warstaff"
+   ],
+   "display": "One Hand Mace or Quarterstaff",
+   "groups": []
+  },
+  "One Hand Sword": {
+   "classes": [
+    "One Hand Sword"
+   ],
+   "display": "",
+   "groups": []
+  },
+  "Quarterstaff": {
+   "classes": [
+    "Warstaff"
+   ],
+   "display": "",
+   "groups": []
+  },
+  "Quarterstaff or Spear": {
+   "classes": [
+    "Spear",
+    "Warstaff"
+   ],
+   "display": "Quarterstaff or Spear",
+   "groups": []
+  },
+  "Sceptre": {
+   "classes": [
+    "Sceptre"
+   ],
+   "display": "",
+   "groups": []
+  },
+  "Shield": {
+   "classes": [
+    "Buckler",
+    "CrestShield",
+    "Targe",
+    "TowerShield"
+   ],
+   "display": "Shields",
+   "groups": []
+  },
+  "Shield or Buckler": {
+   "classes": [
+    "Buckler",
+    "CrestShield",
+    "Targe",
+    "TowerShield"
+   ],
+   "display": "Shields",
+   "groups": []
+  },
+  "Spear": {
+   "classes": [
+    "Spear"
+   ],
+   "display": "",
+   "groups": []
+  },
+  "Staff": {
+   "classes": [
+    "Staff"
+   ],
+   "display": "",
+   "groups": []
+  },
+  "Sword": {
+   "classes": [
+    "One Hand Sword",
+    "Two Hand Sword"
+   ],
+   "display": "Sword",
+   "groups": []
+  },
+  "Talisman": {
+   "classes": [
+    "Talisman"
+   ],
+   "display": "",
+   "groups": []
+  },
+  "Trap": {
+   "classes": [
+    "TrapTool"
+   ],
+   "display": "",
+   "groups": []
+  },
+  "Two Hand Mace": {
+   "classes": [
+    "Two Hand Mace"
+   ],
+   "display": "",
+   "groups": []
+  },
+  "Two Hand Sword": {
+   "classes": [
+    "Two Hand Sword"
+   ],
+   "display": "",
+   "groups": []
+  },
+  "Two Handed Weapon": {
+   "classes": [
+    "Bow",
+    "Crossbow",
+    "Staff",
+    "Talisman",
+    "Two Hand Mace",
+    "Warstaff"
+   ],
+   "display": "Two Handed Weapon",
+   "groups": []
+  },
+  "Wand": {
+   "classes": [
+    "Wand"
+   ],
+   "display": "",
+   "groups": []
+  },
+  "Wand or Staff": {
+   "classes": [
+    "Staff",
+    "Wand"
+   ],
+   "display": "Wand or Staff",
+   "groups": []
+  }
+ },
+ "classes": {
+  "Amulet": {
+   "group": "jewellery",
+   "max_sockets": 6,
+   "name": "Amulets",
+   "socket_info": [
+    [
+     0,
+     1,
+     1
+    ],
+    [
+     1,
+     9999,
+     100
+    ],
+    [
+     2,
+     9999,
+     90
+    ],
+    [
+     3,
+     9999,
+     80
+    ],
+    [
+     4,
+     9999,
+     30
+    ],
+    [
+     5,
+     9999,
+     20
+    ],
+    [
+     6,
+     9999,
+     5
+    ]
+   ]
+  },
+  "Belt": {
+   "group": "jewellery",
+   "max_sockets": 6,
+   "name": "Belts",
+   "socket_info": [
+    [
+     0,
+     1,
+     1
+    ],
+    [
+     1,
+     9999,
+     100
+    ],
+    [
+     2,
+     9999,
+     90
+    ],
+    [
+     3,
+     9999,
+     80
+    ],
+    [
+     4,
+     9999,
+     30
+    ],
+    [
+     5,
+     9999,
+     20
+    ],
+    [
+     6,
+     9999,
+     5
+    ]
+   ]
+  },
+  "Body Armour": {
+   "group": "armour",
+   "max_sockets": 2,
+   "name": "Body Armours",
+   "socket_info": [
+    [
+     1,
+     5,
+     100
+    ],
+    [
+     2,
+     5,
+     100
+    ]
+   ]
+  },
+  "Boots": {
+   "group": "armour",
+   "max_sockets": 1,
+   "name": "Boots",
+   "socket_info": [
+    [
+     1,
+     5,
+     100
+    ]
+   ]
+  },
+  "Bow": {
+   "group": "weapon",
+   "max_sockets": 2,
+   "name": "Bows",
+   "socket_info": [
+    [
+     1,
+     5,
+     100
+    ],
+    [
+     2,
+     5,
+     100
+    ]
+   ]
+  },
+  "Buckler": {
+   "group": "armour",
+   "max_sockets": 1,
+   "name": "Bucklers",
+   "socket_info": [
+    [
+     1,
+     5,
+     100
+    ]
+   ]
+  },
+  "Claw": {
+   "group": "weapon",
+   "max_sockets": 1,
+   "name": "Claws",
+   "socket_info": [
+    [
+     1,
+     5,
+     100
+    ]
+   ]
+  },
+  "CrestShield": {
+   "group": "armour",
+   "max_sockets": 1,
+   "name": "Crest Shields",
+   "socket_info": [
+    [
+     1,
+     5,
+     100
+    ]
+   ]
+  },
+  "Crossbow": {
+   "group": "weapon",
+   "max_sockets": 2,
+   "name": "Crossbows",
+   "socket_info": [
+    [
+     1,
+     5,
+     100
+    ],
+    [
+     2,
+     5,
+     100
+    ]
+   ]
+  },
+  "Dagger": {
+   "group": "weapon",
+   "max_sockets": 1,
+   "name": "Daggers",
+   "socket_info": [
+    [
+     1,
+     5,
+     100
+    ]
+   ]
+  },
+  "FishingRod": {
+   "group": "other",
+   "max_sockets": 2,
+   "name": "Fishing Rods",
+   "socket_info": [
+    [
+     1,
+     5,
+     100
+    ],
+    [
+     2,
+     5,
+     100
+    ]
+   ]
+  },
+  "Flail": {
+   "group": "weapon",
+   "max_sockets": 1,
+   "name": "Flails",
+   "socket_info": [
+    [
+     1,
+     5,
+     100
+    ]
+   ]
+  },
+  "Focus": {
+   "group": "armour",
+   "max_sockets": 1,
+   "name": "Foci",
+   "socket_info": [
+    [
+     1,
+     5,
+     100
+    ]
+   ]
+  },
+  "Gloves": {
+   "group": "armour",
+   "max_sockets": 1,
+   "name": "Gloves",
+   "socket_info": [
+    [
+     1,
+     5,
+     100
+    ]
+   ]
+  },
+  "Helmet": {
+   "group": "armour",
+   "max_sockets": 1,
+   "name": "Helmets",
+   "socket_info": [
+    [
+     1,
+     5,
+     100
+    ]
+   ]
+  },
+  "One Hand Axe": {
+   "group": "weapon",
+   "max_sockets": 1,
+   "name": "One Hand Axes",
+   "socket_info": [
+    [
+     1,
+     5,
+     100
+    ]
+   ]
+  },
+  "One Hand Mace": {
+   "group": "weapon",
+   "max_sockets": 1,
+   "name": "One Hand Maces",
+   "socket_info": [
+    [
+     1,
+     5,
+     100
+    ]
+   ]
+  },
+  "One Hand Sword": {
+   "group": "weapon",
+   "max_sockets": 1,
+   "name": "One Hand Swords",
+   "socket_info": [
+    [
+     1,
+     5,
+     100
+    ]
+   ]
+  },
+  "Quiver": {
+   "group": "other",
+   "max_sockets": 6,
+   "name": "Quivers",
+   "socket_info": [
+    [
+     0,
+     1,
+     1
+    ],
+    [
+     1,
+     9999,
+     100
+    ],
+    [
+     2,
+     9999,
+     90
+    ],
+    [
+     3,
+     9999,
+     80
+    ],
+    [
+     4,
+     9999,
+     30
+    ],
+    [
+     5,
+     9999,
+     20
+    ],
+    [
+     6,
+     9999,
+     5
+    ]
+   ]
+  },
+  "Ring": {
+   "group": "jewellery",
+   "max_sockets": 6,
+   "name": "Rings",
+   "socket_info": [
+    [
+     0,
+     1,
+     1
+    ],
+    [
+     1,
+     9999,
+     100
+    ],
+    [
+     2,
+     9999,
+     90
+    ],
+    [
+     3,
+     9999,
+     80
+    ],
+    [
+     4,
+     9999,
+     30
+    ],
+    [
+     5,
+     9999,
+     20
+    ],
+    [
+     6,
+     9999,
+     5
+    ]
+   ]
+  },
+  "Sceptre": {
+   "group": "caster",
+   "max_sockets": 1,
+   "name": "Sceptres",
+   "socket_info": [
+    [
+     1,
+     5,
+     100
+    ]
+   ]
+  },
+  "Spear": {
+   "group": "weapon",
+   "max_sockets": 1,
+   "name": "Spears",
+   "socket_info": [
+    [
+     1,
+     5,
+     100
+    ]
+   ]
+  },
+  "Staff": {
+   "group": "caster",
+   "max_sockets": 2,
+   "name": "Staves",
+   "socket_info": [
+    [
+     1,
+     5,
+     100
+    ],
+    [
+     2,
+     5,
+     100
+    ]
+   ]
+  },
+  "Talisman": {
+   "group": "weapon",
+   "max_sockets": 2,
+   "name": "Talismans",
+   "socket_info": [
+    [
+     1,
+     5,
+     100
+    ],
+    [
+     2,
+     5,
+     100
+    ]
+   ]
+  },
+  "Targe": {
+   "group": "armour",
+   "max_sockets": 1,
+   "name": "Targes",
+   "socket_info": [
+    [
+     1,
+     5,
+     100
+    ]
+   ]
+  },
+  "TowerShield": {
+   "group": "armour",
+   "max_sockets": 1,
+   "name": "Tower Shields",
+   "socket_info": [
+    [
+     1,
+     5,
+     100
+    ]
+   ]
+  },
+  "TrapTool": {
+   "group": "weapon",
+   "max_sockets": 2,
+   "name": "Traps",
+   "socket_info": [
+    [
+     1,
+     5,
+     100
+    ],
+    [
+     2,
+     5,
+     100
+    ]
+   ]
+  },
+  "Two Hand Axe": {
+   "group": "weapon",
+   "max_sockets": 2,
+   "name": "Two Hand Axes",
+   "socket_info": [
+    [
+     1,
+     5,
+     100
+    ],
+    [
+     2,
+     5,
+     100
+    ]
+   ]
+  },
+  "Two Hand Mace": {
+   "group": "weapon",
+   "max_sockets": 2,
+   "name": "Two Hand Maces",
+   "socket_info": [
+    [
+     1,
+     5,
+     100
+    ],
+    [
+     2,
+     5,
+     100
+    ]
+   ]
+  },
+  "Two Hand Sword": {
+   "group": "weapon",
+   "max_sockets": 2,
+   "name": "Two Hand Swords",
+   "socket_info": [
+    [
+     1,
+     5,
+     100
+    ],
+    [
+     2,
+     5,
+     100
+    ]
+   ]
+  },
+  "Wand": {
+   "group": "caster",
+   "max_sockets": 1,
+   "name": "Wands",
+   "socket_info": [
+    [
+     1,
+     5,
+     100
+    ]
+   ]
+  },
+  "Warstaff": {
+   "group": "weapon",
+   "max_sockets": 2,
+   "name": "Quarterstaves",
+   "socket_info": [
+    [
+     1,
+     5,
+     100
+    ],
+    [
+     2,
+     5,
+     100
+    ]
+   ]
+  }
+ },
+ "cores": {
+  "Metadata/Items/SoulCores/IdolPanther": {
+   "jewellery": true,
+   "level": 50,
+   "limit": "GenericLimit1",
+   "name": "Panther Idol",
+   "rows": [
+    {
+     "bonded": [
+      [
+       "base_chaos_damage_resistance_%",
+       8
+      ]
+     ],
+     "category": "Body Armour",
+     "stats": [
+      [
+       "base_armour_%_applies_to_chaos_damage",
+       10
+      ]
+     ]
+    },
+    {
+     "bonded": [
+      [
+       "minion_additional_physical_damage_reduction_%",
+       20
+      ]
+     ],
+     "category": "Sceptre",
+     "stats": [
+      [
+       "minion_chaos_resistance_%",
+       20
+      ]
+     ]
+    }
+   ],
+   "sanctified": true,
+   "socket_bound": false,
+   "type": "Idol",
+   "unique_items": true
+  },
+  "Metadata/Items/SoulCores/IdolSpecial7": {
+   "jewellery": true,
+   "level": 50,
+   "limit": "GenericLimit1",
+   "name": "Idol of Silk",
+   "rows": [
+    {
+     "bonded": [
+      [
+       "additional_maximum_block_%",
+       3
+      ]
+     ],
+     "category": "Shield",
+     "stats": [
+      [
+       "block_chance_+%_while_companion_in_presence",
+       15
+      ]
+     ]
+    },
+    {
+     "bonded": [
+      [
+       "active_block_maximum_distance_+%",
+       30
+      ]
+     ],
+     "category": "Buckler",
+     "stats": [
+      [
+       "companions_gain_onslaught_when_you_parry",
+       1
+      ]
+     ]
+    },
+    {
+     "bonded": [
+      [
+       "companion_area_of_effect_+%",
+       30
+      ]
+     ],
+     "category": "Sceptre",
+     "stats": [
+      [
+       "companions_in_presence_gain_x_rage_on_hit",
+       1
+      ]
+     ]
+    }
+   ],
+   "sanctified": true,
+   "socket_bound": false,
+   "type": "Idol",
+   "unique_items": true
+  },
+  "Metadata/Items/SoulCores/RuneEnhance": {
+   "jewellery": true,
+   "level": 15,
+   "limit": null,
+   "name": "Iron Rune",
+   "rows": [
+    {
+     "bonded": [
+      [
+       "broken_armour_and_sundered_armour_debuff_effect_+%",
+       20
+      ]
+     ],
+     "category": "Martial Weapon",
+     "stats": [
+      [
+       "local_physical_damage_+%",
+       16
+      ]
+     ]
+    },
+    {
+     "bonded": [
+      [
+       "hit_damage_immobilisation_multiplier_+%",
+       15
+      ]
+     ],
+     "category": "Wand or Staff",
+     "stats": [
+      [
+       "spell_damage_+%",
+       40
+      ]
+     ]
+    },
+    {
+     "bonded": [
+      [
+       "base_maximum_life",
+       20
+      ],
+      [
+       "base_maximum_mana",
+       20
+      ]
+     ],
+     "category": "Armour",
+     "stats": [
+      [
+       "local_armour_and_evasion_and_energy_shield_+%",
+       16
+      ]
+     ]
+    }
+   ],
+   "sanctified": true,
+   "socket_bound": false,
+   "type": "Rune",
+   "unique_items": true
+  },
+  "Metadata/Items/SoulCores/RuneFire": {
+   "jewellery": true,
+   "level": 15,
+   "limit": null,
+   "name": "Desert Rune",
+   "rows": [
+    {
+     "bonded": [
+      [
+       "base_ignite_effect_+%",
+       30
+      ]
+     ],
+     "category": "Martial Weapon",
+     "stats": [
+      [
+       "local_minimum_added_fire_damage",
+       7
+      ],
+      [
+       "local_maximum_added_fire_damage",
+       11
+      ]
+     ]
+    },
+    {
+     "bonded": [
+      [
+       "base_ignite_effect_+%",
+       30
+      ]
+     ],
+     "category": "Wand or Staff",
+     "stats": [
+      [
+       "non_skill_base_all_damage_%_to_gain_as_fire",
+       14
+      ]
+     ]
+    },
+    {
+     "bonded": [
+      [
+       "base_maximum_life",
+       20
+      ],
+      [
+       "base_maximum_mana",
+       20
+      ]
+     ],
+     "category": "Armour",
+     "stats": [
+      [
+       "base_fire_damage_resistance_%",
+       14
+      ]
+     ]
+    }
+   ],
+   "sanctified": true,
+   "socket_bound": false,
+   "type": "Rune",
+   "unique_items": true
+  },
+  "Metadata/Items/SoulCores/RuneStrength": {
+   "jewellery": true,
+   "level": 15,
+   "limit": null,
+   "name": "Robust Rune",
+   "rows": [
+    {
+     "bonded": [],
+     "category": "All",
+     "stats": [
+      [
+       "additional_strength",
+       9
+      ]
+     ]
+    },
+    {
+     "bonded": [
+      [
+       "attack_minimum_added_physical_damage",
+       6
+      ],
+      [
+       "attack_maximum_added_physical_damage",
+       10
+      ],
+      [
+       "attack_minimum_added_fire_damage",
+       6
+      ],
+      [
+       "attack_maximum_added_fire_damage",
+       10
+      ]
+     ],
+     "category": "Martial Weapon",
+     "stats": []
+    },
+    {
+     "bonded": [
+      [
+       "base_physical_damage_reduction_rating",
+       100
+      ]
+     ],
+     "category": "Wand or Staff",
+     "stats": []
+    },
+    {
+     "bonded": [
+      [
+       "base_maximum_life",
+       20
+      ],
+      [
+       "base_maximum_mana",
+       20
+      ]
+     ],
+     "category": "Armour",
+     "stats": []
+    }
+   ],
+   "sanctified": true,
+   "socket_bound": false,
+   "type": "Rune",
+   "unique_items": true
+  },
+  "Metadata/Items/SoulCores/SoulCoreChaos": {
+   "jewellery": true,
+   "level": 0,
+   "limit": null,
+   "name": "Soul Core of Tacati",
+   "rows": [
+    {
+     "bonded": [],
+     "category": "Martial Weapon",
+     "stats": [
+      [
+       "base_poison_effect_+%",
+       25
+      ]
+     ]
+    },
+    {
+     "bonded": [],
+     "category": "Armour",
+     "stats": [
+      [
+       "base_chaos_damage_resistance_%",
+       13
+      ]
+     ]
+    }
+   ],
+   "sanctified": true,
+   "socket_bound": false,
+   "type": "SoulCore",
+   "unique_items": true
+  },
+  "Metadata/Items/SoulCores/SoulCoreCrit": {
+   "jewellery": true,
+   "level": 0,
+   "limit": "GenericLimit1",
+   "name": "Soul Core of Ticaba",
+   "rows": [
+    {
+     "bonded": [],
+     "category": "Martial Weapon",
+     "stats": [
+      [
+       "local_critical_strike_multiplier_+",
+       5
+      ]
+     ]
+    },
+    {
+     "bonded": [],
+     "category": "Body Armour",
+     "stats": [
+      [
+       "base_self_critical_strike_multiplier_-%",
+       50
+      ]
+     ]
+    },
+    {
+     "bonded": [],
+     "category": "Shield",
+     "stats": [
+      [
+       "base_self_critical_strike_multiplier_-%",
+       50
+      ]
+     ]
+    }
+   ],
+   "sanctified": true,
+   "socket_bound": false,
+   "type": "SoulCore",
+   "unique_items": true
+  },
+  "Metadata/Items/SoulCores/TalismanFox": {
+   "jewellery": true,
+   "level": 0,
+   "limit": "GenericLimit1",
+   "name": "Fox Idol",
+   "rows": [
+    {
+     "bonded": [
+      [
+       "all_skill_gem_quality_+",
+       5
+      ]
+     ],
+     "category": "Body Armour",
+     "stats": [
+      [
+       "local_non_fox_idols_gain_additional_socketable_mods",
+       1
+      ],
+      [
+       "display_additional_socketable_mods_for_idols",
+       1
+      ]
+     ]
+    },
+    {
+     "bonded": [
+      [
+       "minion_skill_area_of_effect_+%",
+       30
+      ]
+     ],
+     "category": "Sceptre",
+     "stats": [
+      [
+       "presence_area_+%",
+       50
+      ]
+     ]
+    }
+   ],
+   "sanctified": true,
+   "socket_bound": false,
+   "type": "Idol",
+   "unique_items": true
+  }
+ },
+ "extra_socket": {
+  "mods_with_stat": 0,
+  "stat": "local_extra_socket"
+ },
+ "gate": {
+  "keyword": "Some modifiers on [Rune|Runes] and [Idol|Idols] are available only to players who have allocated the Shaman's Wisdom of the Maji Ascendancy Notable.",
+  "label": "[ShamanOnlyMods|Bonded]:",
+  "nodes": [
+   {
+    "graph_id": 42253,
+    "id": "AscendancyDruid2Notable8",
+    "name": "Wisdom of the Maji"
+   }
+  ],
+  "stat": "ascendancy_shaman_gain_additional_socketable_mods"
+ },
+ "has_sockets_stat": "local_has_X_sockets",
+ "idol_unlock_stat": "local_non_fox_idols_gain_additional_socketable_mods",
+ "limits": {
+  "AldursLegacyLimit1": {
+   "limit": 1,
+   "text": "{0} [AldursLegacy|Aldur's Legacy]"
+  },
+  "AncientAugment": {
+   "limit": 1,
+   "text": "{0} [Ancient|Ancient Augment]"
+  },
+  "GenericLimit1": {
+   "limit": 1,
+   "text": ""
+  },
+  "GenericLimit2": {
+   "limit": 2,
+   "text": ""
+  }
+ },
+ "max_sockets_stat": "local_item_max_sockets_+",
+ "named_limits": {
+  "AldursLegacyLimit1": {
+   "definition": "Aldur's Legacies are [Augment|Augments] which have taken the power of a Ezomyte Unique or Kalguuran Unique. You may not have more than one [Augment] of this type socketed at a time.",
+   "keyword": "AldursLegacy"
+  },
+  "AncientAugment": {
+   "definition": "These are [Augment|Augments] which have powerful singular effects, but are more limited. You may not have more than one [Augment] of this type socketed at a time.",
+   "keyword": "Ancient"
+  }
+ },
+ "schema": "catalog.socketables/1",
+ "sources": {
+  "cut_from": "full capture, see docs/evidence/engine-runes",
+  "steam_build": "27491293"
+ },
+ "stat_text": {
+  "active_block_maximum_distance_+%": {
+   "entry": {
+    "stats": [
+     "active_block_maximum_distance_+%"
+    ],
+    "variants": [
+     {
+      "conds": [
+       [
+        1,
+        null,
+        null
+       ]
+      ],
+      "handlers": {},
+      "modes": [],
+      "text": "{0}% increased [Parry] Range"
+     },
+     {
+      "conds": [
+       [
+        null,
+        -1,
+        null
+       ]
+      ],
+      "handlers": {
+       "negate": [
+        1
+       ]
+      },
+      "modes": [],
+      "text": "{0}% reduced [Parry] Range"
+     }
+    ]
+   },
+   "row": {
+    "Id": "active_block_maximum_distance_+%",
+    "IsLocal": false,
+    "IsWeaponLocal": false,
+    "Semantic": 1
+   }
+  },
+  "additional_maximum_block_%": {
+   "entry": {
+    "stats": [
+     "additional_maximum_block_%"
+    ],
+    "variants": [
+     {
+      "conds": [
+       [
+        null,
+        null,
+        null
+       ]
+      ],
+      "handlers": {},
+      "modes": [],
+      "text": "{0:+d}% to maximum [Block] chance"
+     }
+    ]
+   },
+   "row": {
+    "Id": "additional_maximum_block_%",
+    "IsLocal": false,
+    "IsWeaponLocal": false,
+    "Semantic": 1
+   }
+  },
+  "additional_strength": {
+   "entry": {
+    "stats": [
+     "additional_strength"
+    ],
+    "variants": [
+     {
+      "conds": [
+       [
+        null,
+        null,
+        null
+       ]
+      ],
+      "handlers": {},
+      "modes": [],
+      "text": "{0:+d} to [Strength|Strength]"
+     }
+    ]
+   },
+   "row": {
+    "Id": "additional_strength",
+    "IsLocal": false,
+    "IsWeaponLocal": false,
+    "Semantic": 3
+   }
+  },
+  "all_skill_gem_quality_+": {
+   "entry": {
+    "stats": [
+     "all_skill_gem_quality_+"
+    ],
+    "variants": [
+     {
+      "conds": [
+       [
+        null,
+        null,
+        null
+       ]
+      ],
+      "handlers": {},
+      "modes": [],
+      "text": "{0:+d}% to [Quality] of all Skills"
+     }
+    ]
+   },
+   "row": {
+    "Id": "all_skill_gem_quality_+",
+    "IsLocal": false,
+    "IsWeaponLocal": false,
+    "Semantic": 3
+   }
+  },
+  "attack_maximum_added_fire_damage": {
+   "entry": {
+    "stats": [
+     "attack_minimum_added_fire_damage",
+     "attack_maximum_added_fire_damage"
+    ],
+    "variants": [
+     {
+      "conds": [
+       [
+        null,
+        null,
+        null
+       ],
+       [
+        null,
+        null,
+        null
+       ]
+      ],
+      "handlers": {},
+      "modes": [],
+      "text": "Adds {0} to {1} [Fire] damage to [Attack|Attacks]"
+     }
+    ]
+   },
+   "row": {
+    "Id": "attack_maximum_added_fire_damage",
+    "IsLocal": false,
+    "IsWeaponLocal": false,
+    "Semantic": 3
+   }
+  },
+  "attack_maximum_added_physical_damage": {
+   "entry": {
+    "stats": [
+     "attack_minimum_added_physical_damage",
+     "attack_maximum_added_physical_damage"
+    ],
+    "variants": [
+     {
+      "conds": [
+       [
+        null,
+        null,
+        null
+       ],
+       [
+        null,
+        null,
+        null
+       ]
+      ],
+      "handlers": {},
+      "modes": [],
+      "text": "Adds {0} to {1} [Physical|Physical] Damage to [Attack|Attacks]"
+     }
+    ]
+   },
+   "row": {
+    "Id": "attack_maximum_added_physical_damage",
+    "IsLocal": false,
+    "IsWeaponLocal": false,
+    "Semantic": 3
+   }
+  },
+  "attack_minimum_added_fire_damage": {
+   "entry": {
+    "stats": [
+     "attack_minimum_added_fire_damage",
+     "attack_maximum_added_fire_damage"
+    ],
+    "variants": [
+     {
+      "conds": [
+       [
+        null,
+        null,
+        null
+       ],
+       [
+        null,
+        null,
+        null
+       ]
+      ],
+      "handlers": {},
+      "modes": [],
+      "text": "Adds {0} to {1} [Fire] damage to [Attack|Attacks]"
+     }
+    ]
+   },
+   "row": {
+    "Id": "attack_minimum_added_fire_damage",
+    "IsLocal": false,
+    "IsWeaponLocal": false,
+    "Semantic": 3
+   }
+  },
+  "attack_minimum_added_physical_damage": {
+   "entry": {
+    "stats": [
+     "attack_minimum_added_physical_damage",
+     "attack_maximum_added_physical_damage"
+    ],
+    "variants": [
+     {
+      "conds": [
+       [
+        null,
+        null,
+        null
+       ],
+       [
+        null,
+        null,
+        null
+       ]
+      ],
+      "handlers": {},
+      "modes": [],
+      "text": "Adds {0} to {1} [Physical|Physical] Damage to [Attack|Attacks]"
+     }
+    ]
+   },
+   "row": {
+    "Id": "attack_minimum_added_physical_damage",
+    "IsLocal": false,
+    "IsWeaponLocal": false,
+    "Semantic": 3
+   }
+  },
+  "base_armour_%_applies_to_chaos_damage": {
+   "entry": {
+    "stats": [
+     "base_armour_%_applies_to_chaos_damage"
+    ],
+    "variants": [
+     {
+      "conds": [
+       [
+        null,
+        null,
+        null
+       ]
+      ],
+      "handlers": {},
+      "modes": [],
+      "text": "{0:+d}% of [Armour] also applies to [Chaos|Chaos Damage]"
+     }
+    ]
+   },
+   "row": {
+    "Id": "base_armour_%_applies_to_chaos_damage",
+    "IsLocal": false,
+    "IsWeaponLocal": false,
+    "Semantic": 1
+   }
+  },
+  "base_chaos_damage_resistance_%": {
+   "entry": {
+    "stats": [
+     "base_chaos_damage_resistance_%"
+    ],
+    "variants": [
+     {
+      "conds": [
+       [
+        null,
+        null,
+        null
+       ]
+      ],
+      "handlers": {},
+      "modes": [],
+      "text": "{0:+d}% to [Resistances|Chaos Resistance]"
+     }
+    ]
+   },
+   "row": {
+    "Id": "base_chaos_damage_resistance_%",
+    "IsLocal": false,
+    "IsWeaponLocal": false,
+    "Semantic": 1
+   }
+  },
+  "base_fire_damage_resistance_%": {
+   "entry": {
+    "stats": [
+     "base_fire_damage_resistance_%"
+    ],
+    "variants": [
+     {
+      "conds": [
+       [
+        null,
+        null,
+        null
+       ]
+      ],
+      "handlers": {},
+      "modes": [],
+      "text": "{0:+d}% to [Resistances|Fire Resistance]"
+     }
+    ]
+   },
+   "row": {
+    "Id": "base_fire_damage_resistance_%",
+    "IsLocal": false,
+    "IsWeaponLocal": false,
+    "Semantic": 1
+   }
+  },
+  "base_ignite_effect_+%": {
+   "entry": {
+    "stats": [
+     "base_ignite_effect_+%"
+    ],
+    "variants": [
+     {
+      "conds": [
+       [
+        1,
+        null,
+        null
+       ]
+      ],
+      "handlers": {},
+      "modes": [],
+      "text": "{0}% increased [Ignite|Ignite] [BuffMagnitude|Magnitude]"
+     },
+     {
+      "conds": [
+       [
+        null,
+        -1,
+        null
+       ]
+      ],
+      "handlers": {
+       "negate": [
+        1
+       ]
+      },
+      "modes": [],
+      "text": "{0}% reduced [Ignite|Ignite] [BuffMagnitude|Magnitude]"
+     }
+    ]
+   },
+   "row": {
+    "Id": "base_ignite_effect_+%",
+    "IsLocal": false,
+    "IsWeaponLocal": false,
+    "Semantic": 3
+   }
+  },
+  "base_maximum_life": {
+   "entry": {
+    "stats": [
+     "base_maximum_life"
+    ],
+    "variants": [
+     {
+      "conds": [
+       [
+        null,
+        null,
+        null
+       ]
+      ],
+      "handlers": {},
+      "modes": [],
+      "text": "{0:+d} to maximum Life"
+     }
+    ]
+   },
+   "row": {
+    "Id": "base_maximum_life",
+    "IsLocal": false,
+    "IsWeaponLocal": false,
+    "Semantic": 3
+   }
+  },
+  "base_maximum_mana": {
+   "entry": {
+    "stats": [
+     "base_maximum_mana"
+    ],
+    "variants": [
+     {
+      "conds": [
+       [
+        null,
+        null,
+        null
+       ]
+      ],
+      "handlers": {},
+      "modes": [],
+      "text": "{0:+d} to maximum Mana"
+     }
+    ]
+   },
+   "row": {
+    "Id": "base_maximum_mana",
+    "IsLocal": false,
+    "IsWeaponLocal": false,
+    "Semantic": 3
+   }
+  },
+  "base_physical_damage_reduction_rating": {
+   "entry": {
+    "stats": [
+     "base_physical_damage_reduction_rating"
+    ],
+    "variants": [
+     {
+      "conds": [
+       [
+        null,
+        null,
+        null
+       ]
+      ],
+      "handlers": {},
+      "modes": [],
+      "text": "{0:+d} to [Armour]"
+     }
+    ]
+   },
+   "row": {
+    "Id": "base_physical_damage_reduction_rating",
+    "IsLocal": false,
+    "IsWeaponLocal": false,
+    "Semantic": 3
+   }
+  },
+  "base_poison_effect_+%": {
+   "entry": {
+    "stats": [
+     "base_poison_effect_+%"
+    ],
+    "variants": [
+     {
+      "conds": [
+       [
+        1,
+        null,
+        null
+       ]
+      ],
+      "handlers": {},
+      "modes": [],
+      "text": "{0}% increased [BuffMagnitude|Magnitude] of [Poison] you inflict"
+     },
+     {
+      "conds": [
+       [
+        null,
+        -1,
+        null
+       ]
+      ],
+      "handlers": {
+       "negate": [
+        1
+       ]
+      },
+      "modes": [],
+      "text": "{0}% reduced [BuffMagnitude|Magnitude] of [Poison] you inflict"
+     }
+    ]
+   },
+   "row": {
+    "Id": "base_poison_effect_+%",
+    "IsLocal": false,
+    "IsWeaponLocal": false,
+    "Semantic": 3
+   }
+  },
+  "base_self_critical_strike_multiplier_-%": {
+   "entry": {
+    "stats": [
+     "base_self_critical_strike_multiplier_-%"
+    ],
+    "variants": [
+     {
+      "conds": [
+       [
+        1,
+        null,
+        null
+       ]
+      ],
+      "handlers": {},
+      "modes": [],
+      "text": "[Hit|Hits] against you have {0}% reduced [CriticalDamageBonus|Critical Damage Bonus]"
+     },
+     {
+      "conds": [
+       [
+        null,
+        -1,
+        null
+       ]
+      ],
+      "handlers": {
+       "negate": [
+        1
+       ]
+      },
+      "modes": [],
+      "text": "[Hit|Hits] against you have {0}% increased [CriticalDamageBonus|Critical Damage Bonus]"
+     }
+    ]
+   },
+   "row": {
+    "Id": "base_self_critical_strike_multiplier_-%",
+    "IsLocal": false,
+    "IsWeaponLocal": false,
+    "Semantic": 3
+   }
+  },
+  "block_chance_+%_while_companion_in_presence": {
+   "entry": {
+    "stats": [
+     "block_chance_+%_while_companion_in_presence"
+    ],
+    "variants": [
+     {
+      "conds": [
+       [
+        1,
+        null,
+        null
+       ]
+      ],
+      "handlers": {
+       "canonical_line": []
+      },
+      "modes": [],
+      "text": "{0}% increased [Block] chance while your [Companion] is in your [Presence]"
+     },
+     {
+      "conds": [
+       [
+        null,
+        -1,
+        null
+       ]
+      ],
+      "handlers": {
+       "negate": [
+        1
+       ]
+      },
+      "modes": [],
+      "text": "{0}% reduced [Block] chance while your [Companion] is in your [Presence]"
+     }
+    ]
+   },
+   "row": {
+    "Id": "block_chance_+%_while_companion_in_presence",
+    "IsLocal": false,
+    "IsWeaponLocal": false,
+    "Semantic": 1
+   }
+  },
+  "broken_armour_and_sundered_armour_debuff_effect_+%": {
+   "entry": {
+    "stats": [
+     "broken_armour_and_sundered_armour_debuff_effect_+%"
+    ],
+    "variants": [
+     {
+      "conds": [
+       [
+        null,
+        null,
+        null
+       ]
+      ],
+      "handlers": {},
+      "modes": [],
+      "text": "{0}% increased effect of [ArmourBreak|Fully Broken Armour]"
+     }
+    ]
+   },
+   "row": {
+    "Id": "broken_armour_and_sundered_armour_debuff_effect_+%",
+    "IsLocal": false,
+    "IsWeaponLocal": false,
+    "Semantic": 1
+   }
+  },
+  "companion_area_of_effect_+%": {
+   "entry": {
+    "stats": [
+     "companion_area_of_effect_+%"
+    ],
+    "variants": [
+     {
+      "conds": [
+       [
+        1,
+        null,
+        null
+       ]
+      ],
+      "handlers": {},
+      "modes": [],
+      "text": "[Companion|Companions] have {0}% increased Area of Effect"
+     },
+     {
+      "conds": [
+       [
+        null,
+        -1,
+        null
+       ]
+      ],
+      "handlers": {
+       "negate": [
+        1
+       ]
+      },
+      "modes": [],
+      "text": "[Companion|Companions] have {0}% reduced Area of Effect"
+     }
+    ]
+   },
+   "row": {
+    "Id": "companion_area_of_effect_+%",
+    "IsLocal": false,
+    "IsWeaponLocal": false,
+    "Semantic": 1
+   }
+  },
+  "companions_gain_onslaught_when_you_parry": {
+   "entry": null,
+   "row": {
+    "Id": "companions_gain_onslaught_when_you_parry",
+    "IsLocal": false,
+    "IsWeaponLocal": false,
+    "Semantic": 4
+   }
+  },
+  "companions_in_presence_gain_x_rage_on_hit": {
+   "entry": {
+    "stats": [
+     "companions_in_presence_gain_x_rage_on_hit"
+    ],
+    "variants": [
+     {
+      "conds": [
+       [
+        1,
+        null,
+        null
+       ]
+      ],
+      "handlers": {},
+      "modes": [],
+      "text": "[Companion|Companions] in your [Presence] gain {0} [Rage] on hit"
+     }
+    ]
+   },
+   "row": {
+    "Id": "companions_in_presence_gain_x_rage_on_hit",
+    "IsLocal": false,
+    "IsWeaponLocal": false,
+    "Semantic": 3
+   }
+  },
+  "display_additional_socketable_mods_for_idols": {
+   "entry": null,
+   "row": {
+    "Id": "display_additional_socketable_mods_for_idols",
+    "IsLocal": false,
+    "IsWeaponLocal": false,
+    "Semantic": 4
+   }
+  },
+  "hit_damage_immobilisation_multiplier_+%": {
+   "entry": {
+    "stats": [
+     "hit_damage_immobilisation_multiplier_+%"
+    ],
+    "variants": [
+     {
+      "conds": [
+       [
+        1,
+        null,
+        null
+       ]
+      ],
+      "handlers": {},
+      "modes": [],
+      "text": "{0}% increased [Immobilised|Immobilisation] Buildup"
+     },
+     {
+      "conds": [
+       [
+        null,
+        -1,
+        null
+       ]
+      ],
+      "handlers": {
+       "negate": [
+        1
+       ]
+      },
+      "modes": [],
+      "text": "{0}% reduced [Immobilised|Immobilisation] Buildup"
+     }
+    ]
+   },
+   "row": {
+    "Id": "hit_damage_immobilisation_multiplier_+%",
+    "IsLocal": false,
+    "IsWeaponLocal": false,
+    "Semantic": 1
+   }
+  },
+  "local_armour_and_evasion_and_energy_shield_+%": {
+   "entry": {
+    "stats": [
+     "local_armour_and_evasion_and_energy_shield_+%"
+    ],
+    "variants": [
+     {
+      "conds": [
+       [
+        1,
+        null,
+        null
+       ]
+      ],
+      "handlers": {},
+      "modes": [],
+      "text": "{0}% increased [Armour|Armour], [Evasion|Evasion] and [EnergyShield|Energy Shield]"
+     },
+     {
+      "conds": [
+       [
+        null,
+        -1,
+        null
+       ]
+      ],
+      "handlers": {
+       "negate": [
+        1
+       ]
+      },
+      "modes": [],
+      "text": "{0}% reduced [Armour|Armour], [Evasion|Evasion] and [EnergyShield|Energy Shield]"
+     }
+    ]
+   },
+   "row": {
+    "Id": "local_armour_and_evasion_and_energy_shield_+%",
+    "IsLocal": true,
+    "IsWeaponLocal": false,
+    "Semantic": 1
+   }
+  },
+  "local_critical_strike_multiplier_+": {
+   "entry": {
+    "stats": [
+     "local_critical_strike_multiplier_+"
+    ],
+    "variants": [
+     {
+      "conds": [
+       [
+        null,
+        null,
+        null
+       ]
+      ],
+      "handlers": {},
+      "modes": [],
+      "text": "{0:+d}% to [CriticalDamageBonus|Critical Damage Bonus]"
+     }
+    ]
+   },
+   "row": {
+    "Id": "local_critical_strike_multiplier_+",
+    "IsLocal": true,
+    "IsWeaponLocal": true,
+    "Semantic": 3
+   }
+  },
+  "local_extra_socket": {
+   "entry": {
+    "stats": [
+     "local_extra_socket"
+    ],
+    "variants": [
+     {
+      "conds": [
+       [
+        null,
+        null,
+        null
+       ]
+      ],
+      "handlers": {},
+      "modes": [],
+      "text": "Extra Socket"
+     }
+    ]
+   },
+   "row": {
+    "Id": "local_extra_socket",
+    "IsLocal": true,
+    "IsWeaponLocal": false,
+    "Semantic": 4
+   }
+  },
+  "local_has_X_sockets": {
+   "entry": {
+    "stats": [
+     "local_has_X_sockets"
+    ],
+    "variants": [
+     {
+      "conds": [
+       [
+        1,
+        1,
+        null
+       ]
+      ],
+      "handlers": {},
+      "modes": [],
+      "text": "Has 1 Socket"
+     },
+     {
+      "conds": [
+       [
+        2,
+        null,
+        null
+       ]
+      ],
+      "handlers": {},
+      "modes": [],
+      "text": "Has {0} Sockets"
+     }
+    ]
+   },
+   "row": {
+    "Id": "local_has_X_sockets",
+    "IsLocal": true,
+    "IsWeaponLocal": false,
+    "Semantic": 3
+   }
+  },
+  "local_item_benefit_socketable_as_if_body_armour": {
+   "entry": {
+    "stats": [
+     "local_item_benefit_socketable_as_if_body_armour"
+    ],
+    "variants": [
+     {
+      "conds": [
+       [
+        null,
+        null,
+        null
+       ]
+      ],
+      "handlers": {},
+      "modes": [],
+      "text": "This item gains bonuses from Socketed Items as though it was a Body Armour"
+     }
+    ]
+   },
+   "row": {
+    "Id": "local_item_benefit_socketable_as_if_body_armour",
+    "IsLocal": true,
+    "IsWeaponLocal": false,
+    "Semantic": 4
+   }
+  },
+  "local_item_benefit_socketable_as_if_boots": {
+   "entry": {
+    "stats": [
+     "local_item_benefit_socketable_as_if_boots"
+    ],
+    "variants": [
+     {
+      "conds": [
+       [
+        null,
+        null,
+        null
+       ]
+      ],
+      "handlers": {},
+      "modes": [],
+      "text": "This item gains bonuses from Socketed Items as though it was Boots"
+     }
+    ]
+   },
+   "row": {
+    "Id": "local_item_benefit_socketable_as_if_boots",
+    "IsLocal": true,
+    "IsWeaponLocal": false,
+    "Semantic": 4
+   }
+  },
+  "local_item_benefit_socketable_as_if_gloves": {
+   "entry": {
+    "stats": [
+     "local_item_benefit_socketable_as_if_gloves"
+    ],
+    "variants": [
+     {
+      "conds": [
+       [
+        null,
+        null,
+        null
+       ]
+      ],
+      "handlers": {},
+      "modes": [],
+      "text": "This item gains bonuses from Socketed Items as though it was Gloves"
+     }
+    ]
+   },
+   "row": {
+    "Id": "local_item_benefit_socketable_as_if_gloves",
+    "IsLocal": true,
+    "IsWeaponLocal": false,
+    "Semantic": 4
+   }
+  },
+  "local_item_benefit_socketable_as_if_helmet": {
+   "entry": {
+    "stats": [
+     "local_item_benefit_socketable_as_if_helmet"
+    ],
+    "variants": [
+     {
+      "conds": [
+       [
+        null,
+        null,
+        null
+       ]
+      ],
+      "handlers": {},
+      "modes": [],
+      "text": "This item gains bonuses from Socketed Items as though it was a Helmet"
+     }
+    ]
+   },
+   "row": {
+    "Id": "local_item_benefit_socketable_as_if_helmet",
+    "IsLocal": true,
+    "IsWeaponLocal": false,
+    "Semantic": 4
+   }
+  },
+  "local_item_benefit_socketable_as_if_shield": {
+   "entry": {
+    "stats": [
+     "local_item_benefit_socketable_as_if_shield"
+    ],
+    "variants": [
+     {
+      "conds": [
+       [
+        null,
+        null,
+        null
+       ]
+      ],
+      "handlers": {},
+      "modes": [],
+      "text": "This item gains bonuses from Socketed Items as though it was a Shield"
+     }
+    ]
+   },
+   "row": {
+    "Id": "local_item_benefit_socketable_as_if_shield",
+    "IsLocal": true,
+    "IsWeaponLocal": false,
+    "Semantic": 4
+   }
+  },
+  "local_item_max_sockets_+": {
+   "entry": {
+    "stats": [
+     "local_item_max_sockets_+"
+    ],
+    "variants": [
+     {
+      "conds": [
+       [
+        null,
+        null,
+        null
+       ]
+      ],
+      "handlers": {},
+      "modes": [],
+      "text": "{0:+d} to maximum Sockets"
+     }
+    ]
+   },
+   "row": {
+    "Id": "local_item_max_sockets_+",
+    "IsLocal": true,
+    "IsWeaponLocal": false,
+    "Semantic": 3
+   }
+  },
+  "local_maximum_added_fire_damage": {
+   "entry": {
+    "stats": [
+     "local_minimum_added_fire_damage",
+     "local_maximum_added_fire_damage"
+    ],
+    "variants": [
+     {
+      "conds": [
+       [
+        null,
+        null,
+        null
+       ],
+       [
+        null,
+        null,
+        null
+       ]
+      ],
+      "handlers": {},
+      "modes": [],
+      "text": "Adds {0} to {1} [Fire|Fire] Damage"
+     }
+    ]
+   },
+   "row": {
+    "Id": "local_maximum_added_fire_damage",
+    "IsLocal": true,
+    "IsWeaponLocal": false,
+    "Semantic": 3
+   }
+  },
+  "local_minimum_added_fire_damage": {
+   "entry": {
+    "stats": [
+     "local_minimum_added_fire_damage",
+     "local_maximum_added_fire_damage"
+    ],
+    "variants": [
+     {
+      "conds": [
+       [
+        null,
+        null,
+        null
+       ],
+       [
+        null,
+        null,
+        null
+       ]
+      ],
+      "handlers": {},
+      "modes": [],
+      "text": "Adds {0} to {1} [Fire|Fire] Damage"
+     }
+    ]
+   },
+   "row": {
+    "Id": "local_minimum_added_fire_damage",
+    "IsLocal": true,
+    "IsWeaponLocal": false,
+    "Semantic": 3
+   }
+  },
+  "local_non_fox_idols_gain_additional_socketable_mods": {
+   "entry": {
+    "stats": [
+     "local_non_fox_idols_gain_additional_socketable_mods"
+    ],
+    "variants": [
+     {
+      "conds": [
+       [
+        null,
+        null,
+        null
+       ]
+      ],
+      "handlers": {},
+      "modes": [],
+      "text": "Other [Idol|Idols] socketed in this item gain the benefits of their [ShamanOnlyMods|Bonded] modifiers"
+     }
+    ]
+   },
+   "row": {
+    "Id": "local_non_fox_idols_gain_additional_socketable_mods",
+    "IsLocal": true,
+    "IsWeaponLocal": false,
+    "Semantic": 4
+   }
+  },
+  "local_physical_damage_+%": {
+   "entry": {
+    "stats": [
+     "local_physical_damage_+%",
+     "local_weapon_no_physical_damage"
+    ],
+    "variants": [
+     {
+      "conds": [
+       [
+        null,
+        null,
+        null
+       ],
+       [
+        1,
+        null,
+        null
+       ]
+      ],
+      "handlers": {},
+      "modes": [],
+      "text": "No [Physical] Damage"
+     },
+     {
+      "conds": [
+       [
+        null,
+        null,
+        null
+       ],
+       [
+        null,
+        -1,
+        null
+       ]
+      ],
+      "handlers": {},
+      "modes": [],
+      "text": "No [Physical] Damage"
+     },
+     {
+      "conds": [
+       [
+        null,
+        -100,
+        null
+       ],
+       [
+        null,
+        null,
+        null
+       ]
+      ],
+      "handlers": {},
+      "modes": [],
+      "text": "No [Physical] Damage"
+     },
+     {
+      "conds": [
+       [
+        1,
+        null,
+        null
+       ],
+       [
+        0,
+        0,
+        null
+       ]
+      ],
+      "handlers": {
+       "canonical_line": []
+      },
+      "modes": [],
+      "text": "{0}% increased [Physical] Damage"
+     },
+     {
+      "conds": [
+       [
+        -99,
+        -1,
+        null
+       ],
+       [
+        0,
+        0,
+        null
+       ]
+      ],
+      "handlers": {
+       "negate": [
+        1
+       ]
+      },
+      "modes": [],
+      "text": "{0}% reduced [Physical] Damage"
+     }
+    ]
+   },
+   "row": {
+    "Id": "local_physical_damage_+%",
+    "IsLocal": true,
+    "IsWeaponLocal": false,
+    "Semantic": 1
+   }
+  },
+  "local_rune_effect_+%": {
+   "entry": {
+    "stats": [
+     "local_rune_effect_+%"
+    ],
+    "variants": [
+     {
+      "conds": [
+       [
+        1,
+        null,
+        null
+       ]
+      ],
+      "handlers": {},
+      "modes": [],
+      "text": "{0}% increased effect of Socketed [Rune|Runes]"
+     },
+     {
+      "conds": [
+       [
+        null,
+        -1,
+        null
+       ]
+      ],
+      "handlers": {
+       "negate": [
+        1
+       ]
+      },
+      "modes": [],
+      "text": "{0}% reduced effect of Socketed [Rune|Runes]"
+     }
+    ]
+   },
+   "row": {
+    "Id": "local_rune_effect_+%",
+    "IsLocal": true,
+    "IsWeaponLocal": false,
+    "Semantic": 1
+   }
+  },
+  "local_soul_core_effect_+%": {
+   "entry": {
+    "stats": [
+     "local_soul_core_effect_+%"
+    ],
+    "variants": [
+     {
+      "conds": [
+       [
+        1,
+        null,
+        null
+       ]
+      ],
+      "handlers": {},
+      "modes": [],
+      "text": "{0}% increased effect of Socketed [SoulCore|Soul Cores]"
+     },
+     {
+      "conds": [
+       [
+        null,
+        -1,
+        null
+       ]
+      ],
+      "handlers": {
+       "negate": [
+        1
+       ]
+      },
+      "modes": [],
+      "text": "{0}% reduced effect of Socketed [SoulCore|Soul Cores]"
+     }
+    ]
+   },
+   "row": {
+    "Id": "local_soul_core_effect_+%",
+    "IsLocal": true,
+    "IsWeaponLocal": false,
+    "Semantic": 1
+   }
+  },
+  "minion_additional_physical_damage_reduction_%": {
+   "entry": {
+    "stats": [
+     "minion_additional_physical_damage_reduction_%"
+    ],
+    "variants": [
+     {
+      "conds": [
+       [
+        null,
+        null,
+        null
+       ]
+      ],
+      "handlers": {},
+      "modes": [],
+      "text": "[Minion|Minions] have {0}% additional [Physical] Damage Reduction"
+     }
+    ]
+   },
+   "row": {
+    "Id": "minion_additional_physical_damage_reduction_%",
+    "IsLocal": false,
+    "IsWeaponLocal": false,
+    "Semantic": 1
+   }
+  },
+  "minion_chaos_resistance_%": {
+   "entry": {
+    "stats": [
+     "minion_chaos_resistance_%"
+    ],
+    "variants": [
+     {
+      "conds": [
+       [
+        null,
+        null,
+        null
+       ]
+      ],
+      "handlers": {},
+      "modes": [],
+      "text": "[Minion|Minions] have {0:+d}% to [Chaos] [Resistances|Resistance]"
+     }
+    ]
+   },
+   "row": {
+    "Id": "minion_chaos_resistance_%",
+    "IsLocal": false,
+    "IsWeaponLocal": false,
+    "Semantic": 1
+   }
+  },
+  "minion_skill_area_of_effect_+%": {
+   "entry": {
+    "stats": [
+     "minion_skill_area_of_effect_+%"
+    ],
+    "variants": [
+     {
+      "conds": [
+       [
+        1,
+        null,
+        null
+       ]
+      ],
+      "handlers": {},
+      "modes": [],
+      "text": "[Minion|Minions] have {0}% increased Area of Effect"
+     },
+     {
+      "conds": [
+       [
+        null,
+        -1,
+        null
+       ]
+      ],
+      "handlers": {
+       "negate": [
+        1
+       ]
+      },
+      "modes": [],
+      "text": "[Minion|Minions] have {0}% reduced Area of Effect"
+     }
+    ]
+   },
+   "row": {
+    "Id": "minion_skill_area_of_effect_+%",
+    "IsLocal": false,
+    "IsWeaponLocal": false,
+    "Semantic": 3
+   }
+  },
+  "non_skill_base_all_damage_%_to_gain_as_fire": {
+   "entry": {
+    "stats": [
+     "non_skill_base_all_damage_%_to_gain_as_fire"
+    ],
+    "variants": [
+     {
+      "conds": [
+       [
+        1,
+        null,
+        null
+       ]
+      ],
+      "handlers": {},
+      "modes": [],
+      "text": "[Gain] {0}% of Damage as Extra [Fire] Damage"
+     }
+    ]
+   },
+   "row": {
+    "Id": "non_skill_base_all_damage_%_to_gain_as_fire",
+    "IsLocal": false,
+    "IsWeaponLocal": false,
+    "Semantic": 1
+   }
+  },
+  "presence_area_+%": {
+   "entry": {
+    "stats": [
+     "presence_area_+%"
+    ],
+    "variants": [
+     {
+      "conds": [
+       [
+        1,
+        null,
+        null
+       ]
+      ],
+      "handlers": {},
+      "modes": [],
+      "text": "{0}% increased [Presence|Presence] Area of Effect"
+     },
+     {
+      "conds": [
+       [
+        null,
+        -1,
+        null
+       ]
+      ],
+      "handlers": {
+       "negate": [
+        1
+       ]
+      },
+      "modes": [],
+      "text": "{0}% reduced [Presence|Presence] Area of Effect"
+     }
+    ]
+   },
+   "row": {
+    "Id": "presence_area_+%",
+    "IsLocal": false,
+    "IsWeaponLocal": false,
+    "Semantic": 1
+   }
+  },
+  "spell_damage_+%": {
+   "entry": {
+    "stats": [
+     "spell_damage_+%"
+    ],
+    "variants": [
+     {
+      "conds": [
+       [
+        1,
+        null,
+        null
+       ]
+      ],
+      "handlers": {},
+      "modes": [],
+      "text": "{0}% increased [Spell] Damage"
+     },
+     {
+      "conds": [
+       [
+        null,
+        -1,
+        null
+       ]
+      ],
+      "handlers": {
+       "negate": [
+        1
+       ]
+      },
+      "modes": [],
+      "text": "{0}% reduced [Spell] Damage"
+     }
+    ]
+   },
+   "row": {
+    "Id": "spell_damage_+%",
+    "IsLocal": false,
+    "IsWeaponLocal": false,
+    "Semantic": 1
+   }
+  }
+ },
+ "types": {
+  "AbyssalEye": {
+   "count_stat": "num_socketed_abyssal_eyes",
+   "effect_stat": null,
+   "name": "[AbyssalEye|Abyssal Eye]"
+  },
+  "CongealedMist": {
+   "count_stat": "num_socketed_congealed_mist",
+   "effect_stat": null,
+   "name": "[CongealedMist|Congealed Mist]"
+  },
+  "Idol": {
+   "count_stat": "num_socketed_idols",
+   "effect_stat": null,
+   "name": "[Idol]"
+  },
+  "Rune": {
+   "count_stat": "num_socketed_runes",
+   "effect_stat": "local_rune_effect_+%",
+   "name": "[Rune|Rune]"
+  },
+  "SoulCore": {
+   "count_stat": "num_socketed_soul_cores",
+   "effect_stat": "local_soul_core_effect_+%",
+   "name": "[SoulCore|Soul Core]"
+  }
+ }
+}
