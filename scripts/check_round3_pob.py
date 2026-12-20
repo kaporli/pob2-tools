@@ -60,6 +60,16 @@ VARIANTS = (
                                                       "config": {"conditionEnemyColdExposure": True},
                                                       "pob_lines": ["Inflict Cold Exposure on Hit"]}),
     ("intimidated_10_state", MACE, "intimidate", {"states": (("Intimidated", 10),), "config": {"conditionEnemyIntimidated": True}}),
+    # crit-only penetration: the Zealotry condition is the caller's (engine `conditions`, PoB `player_flags`); without it nothing applies
+    ("crit_pen_zealotry_mod", RES, "critical_strikes_penetrates_%_elemental_resistances_while_affected_by_zealotry",
+     {"mods": [("ZealotryCriticalStrikesPenetratesElementalResistances", "max")], "conditions": ["while affected by Zealotry"],
+      "player_flags": ["AffectedByZealotry"]}),
+    ("crit_pen_zealotry_no_condition_mod", RES, "critical_strikes_penetrates_%_elemental_resistances_while_affected_by_zealotry",
+     {"mods": [("ZealotryCriticalStrikesPenetratesElementalResistances", "max")]}),
+    ("crit_pen_zealotry_and_fire_pen_mods", RES, "critical_strikes_penetrates_%_elemental_resistances_while_affected_by_zealotry",
+     {"mods": [("ZealotryCriticalStrikesPenetratesElementalResistances", "max"), ("CorruptionUpgradeFirePenetration1", "min")],
+      "conditions": ["while affected by Zealotry"], "player_flags": ["AffectedByZealotry"]}),
+    ("intimidated_10_state_spell", RES, "intimidate", {"states": (("Intimidated", 10),), "config": {"conditionEnemyIntimidated": True}}),
     ("armour_elemental_node", FIRE, "armour_%_applies_to_fire_cold_lightning_damage", {"nodes": "stat"}),
 )
 
@@ -112,7 +122,8 @@ def variant_inputs(scorer):
             mods.append({"mod_id": mod_id, "values": values})
             lines += [render(scorer.snapshots["gear"]["stat_text"][s]["entry"], v) for (s, _), v in zip(m["stats"], values)]
         out.append({"name": name, "key": key, "stat": stat, "nodes": extra_nodes, "mods": mods, "lines": lines,
-                    "states": how.get("states", ()), "config": how.get("config", {}), "pob_lines": how.get("pob_lines", [])})
+                    "states": how.get("states", ()), "config": how.get("config", {}), "pob_lines": how.get("pob_lines", []),
+                    "conditions": how.get("conditions", []), "player_flags": how.get("player_flags", [])})
     return [{"name": "baseline", "key": k, "stat": "", "nodes": [], "mods": [], "lines": [], "states": (), "config": {}}
             for k in sorted({v["key"] for v in out})] + out
 
@@ -124,7 +135,8 @@ def pob_input(scn, v):
             it["text"] = it["text"] + "\n" + "\n".join(v["lines"] + v.get("pob_lines", []))
     return {"name": f"{v['key'][1]}/{v['name']}", "class": scn["class"], "level": scn["level"], "skill": scn["skill"],
             "gem_id": scn.get("gem_id"), "skill_level": scn["skill_level"], "nodes": list(scn["nodes"]) + v["nodes"],
-            "items": [{"text": i["text"]} for i in items], "supports": scn["supports"], "config": {**scn["config"], **v.get("config", {})}}
+            "items": [{"text": i["text"]} for i in items], "supports": scn["supports"], "config": {**scn["config"], **v.get("config", {})},
+            "player_flags": v.get("player_flags", [])}
 
 
 def engine_run(scorer, world, scn, v):
@@ -138,7 +150,7 @@ def engine_run(scorer, world, scn, v):
                    for s in v.get("states", ()))
     states = tuple((s[0], tuple(tuple(p) for p in s[1])) + tuple(s[2:]) if s[0] == "Exposure" else s for s in states)
     build = cs.Build(scn["class"], scn["level"], args["skill"], args["level"], nodes, tuple(items), tuple(args["supports"]),
-                     POB_DEFAULT_REWARDS, enemy_states=states)
+                     POB_DEFAULT_REWARDS, enemy_states=states, conditions=frozenset(v.get("conditions", ())))
     preset = enemy_presets.natural(scorer.monsters, scorer.rules, scn["pob"]["enemy"]["level"])
     enemy = cs.EnemyProfile("pob scenario enemy", args["enemy"], ccs.pob_enemy_hit(preset, scorer.rules), 10.0)
     score = scorer.score(build, enemy)
@@ -216,9 +228,6 @@ def main(argv=None):
             rows.append({**row, "status": "refused", "notes": list(score.reasons)})
             continue
         row["fields"] = compare(scn, score, d, res)
-        if v["name"].startswith("intimidated"):  # PoB also lowers the damage the enemy deals by 10%; the engine's enemy hit is an input
-            row["fields"] = [f for f in row["fields"] if f[0] != "TotalEHP"]
-            row["notes"].append("TotalEHP not compared: PoB Intimidated also lowers the enemy's damage dealt, the engine's enemy hit is explicit")
         row["rule"] = score.rule
         row["coverage"] = float(score.coverage)
         bad = [f for f in row["fields"] if not f[3]]
