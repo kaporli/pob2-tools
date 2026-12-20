@@ -62,6 +62,7 @@ class EclipseParams:
     drain_step_per_s: float = 0.0
     glory_per_darkness: float = 0.0
     count_overflow: bool = False
+    impale_cap_per_s: int = 50  # Impales counted per second; the client constant is combat.impale.eclipse_cap(rules)
 
     def __post_init__(self) -> None:
         for f in fields(self):
@@ -198,7 +199,7 @@ class _Run:
             if e.kind == IMPALE:
                 bucket = e.t_us // US_PER_S
                 used = self.impales.get(bucket, 0)
-                amount = min(int(e.amount), 50 - used)
+                amount = min(int(e.amount), p.impale_cap_per_s - used)
                 self.impales[bucket] = used + amount
             gain = amount * (p.active_darkness_gain_factor if self.active else 1.0)
             total = self.darkness + gain
