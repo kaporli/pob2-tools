@@ -312,8 +312,20 @@ class BuildInputs:
         mana = None
         if m and not mom and m.get("cost_resource") == "mana":
             mana = ManaInputs(int(m["mana"]), float(m["gain"]), int(m["cost_per_use"]))
+        charges = None if score.charges is None else {k: str(v) if isinstance(v, Fraction) else v for k, v in score.charges.items()}
+        if charges is not None:
+            cls = ChargedBuildInputs
+            kw = {**kw, "charges": charges}
         return cls(d, geom, mode, max(1, round(US / score.rate)), max(1, int(score.damage)), hit_delay_us=hit_delay_us,
                    mana=mana, scored_against=scored_against, **kw)
+
+
+@dataclass(frozen=True)
+class ChargedBuildInputs(BuildInputs):
+    """BuildInputs of a charge-consuming skill (#298): `charges` is the assumption from `Score.charges`, recorded in the result. A
+    subclass so that the fields, and the hash, of a plain `BuildInputs` stay as they were."""
+
+    charges: dict | None = None
 
 
 # ------------------------------------------------------------------ the run
@@ -431,9 +443,12 @@ def run(wl, build, data, rules, *, mana_sustain=False):
                          "wait_us": proxy.wait_us, "blocked_hits": proxy.blocked_hits,
                          "max_targets_in_a_use": proxy.max_targets_in_a_use, "label": proxy.label},
             "build": {"damage_per_hit": build.damage_per_hit, "interval_us": build.interval_us, "life": build.defences.life,
-                      "energy_shield": build.defences.energy_shield, "damage_scored_against": build.scored_against},
+                      "energy_shield": build.defences.energy_shield, "damage_scored_against": build.scored_against,
+                      **({"charge_assumption": build.charges} if getattr(build, "charges", None) is not None else {})},
             "assumptions": {k: a["value"] for k, a in sorted(wl.assumptions.items())},
-            "not_modeled": list(NOT_MODELED) + list(s["not_modeled"])}
+            "not_modeled": list(NOT_MODELED) + list(s["not_modeled"])
+            + (["charges: the count is the caller's assumption; generation and expiry are not modelled, and every strike hits the cast target"]
+               if getattr(build, "charges", None) is not None else [])}
 
 
 def sensitivity(wl, build, data, rules, *, mana_sustain=False):

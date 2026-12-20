@@ -16,7 +16,7 @@ from fractions import Fraction
 
 from ..catalog import armour_bases, class_base, client_constants, gear, monster_stats
 from ..catalog.passives import DEFENCE_NAMES
-from ..combat import incoming, mana_model, modifiers
+from ..combat import charges as charges_module, incoming, mana_model, modifiers
 from ..combat.damage_replay import DamageReplay, HitRequest
 from ..combat.defences import defences
 from ..combat.encounter import Actor, Target
@@ -59,6 +59,7 @@ class Build:
     enemy_states: tuple = ()  # round 3: enemy states that hold ("Fully Broken Armour"); needs an enemy states snapshot
     choices: tuple = ()  # round 3: ((passive graph id, "Str" | "Dex" | "Int"), ...), the attribute of each "+5 to any Attribute" node
     ascendancy: str | None = None  # client ascendancy id ("Witch3b"); read only with passives="v3" (switchable node options)
+    charges: object = None  # #298, opt-in: a combat.charges.ChargeMethod for a skill that consumes charges (needs the charges snapshot)
 
 
 @dataclass(frozen=True)
@@ -97,6 +98,7 @@ class Score:
     rule: str = ""
     pins: tuple = ()
     digest: str = ""
+    charges: dict | None = None  # #298: the charge assumption and what a use consumes; left out of as_dict (and the digest) when None
 
     def as_dict(self):
         def plain(x):
@@ -107,7 +109,7 @@ class Score:
             if isinstance(x, (tuple, list)):
                 return [plain(i) for i in x]
             return x
-        return {k: plain(getattr(self, k)) for k in self.__dataclass_fields__}
+        return {k: plain(getattr(self, k)) for k in self.__dataclass_fields__ if k != "charges" or self.charges is not None}
 
 
 def _sig(x, digits=12):
@@ -171,7 +173,7 @@ class ClientScorer:
     refused). pins: {name: snapshot hash}, recorded in every score. threshold: the coverage a build needs to be ranked."""
 
     def __init__(self, replay: DamageReplay, costs: dict, armour=None, pins=None, threshold=THRESHOLD, monsters=None,
-                 snapshots=None, coverage="rows", mana=False):
+                 snapshots=None, coverage="rows", mana=False, charges=None):
         index, passives, gear, rules, weapon_rows = replay.inputs
         if index is None or passives is None or gear is None or replay.rule not in ("typed-hit/5", "typed-hit/6", "typed-hit/8"):
             raise ValueError("a whole-build score needs an engine with class base, passives and gear (typed-hit/5 or later)")
@@ -189,6 +191,10 @@ class ClientScorer:
                      + ("+round3" if getattr(replay, "round3", False) else "") + ("+mana" if mana else "")
                      + ("+options" if getattr(passives, "overrides", None) is not None else ""))
         self.mana = bool(mana)
+        # #298 (opt-in): the skill charges snapshot lets a build carry a charge method (`Build.charges`).
+        self.charges = charges
+        if charges is not None:
+            replay.enable_charges(charges)
         if self.mana:
             replay.enable_mana()
         self._drain = {(r["effect_id"], r["level"]): any(c["type_id"] == "ManaPerMinute" for c in r["components"])
@@ -215,15 +221,30 @@ class ClientScorer:
         return {**{k: _sig(v) if isinstance(v, float) else v for k, v in out.items()}, "mind_over_matter": mom}
 
     def score(self, build: Build, enemy: EnemyProfile) -> Score:
+        out = self._score(build, enemy)
+        if build.charges is None:
+            return out
+        # The rule id names the opt-in, also on a refusal.
+        return self._finish(replace(out, rule=out.rule + "+charges", digest=""))
+
+    def _score(self, build: Build, enemy: EnemyProfile) -> Score:
         if not isinstance(build, Build) or not isinstance(enemy, EnemyProfile):
             raise TypeError("expected a Build and an EnemyProfile")
+        counts = dict(build.counts)
+        if build.charges is not None:
+            # Charges are assumed present, so every "per Power Charge" row counts them; a different count is a contradiction.
+            if counts.get(charges_module.COUNT, build.charges.charges) != build.charges.charges:
+                return self._finish(self._refused(["charges: the build's count of Power Charges differs from the charge method"]))
+            counts[charges_module.COUNT] = build.charges.charges
+            if self.mana:
+                return self._finish(self._refused(["mana: the mana report is not modelled with a charge method"]))
         key = (build.skill, build.skill_level)
         request = HitRequest(0, build.skill, build.skill_level, "target", drain_during_action=self._drain.get(key, False),
                              supports=tuple(build.supports), enemy=enemy.enemy, part=build.part,
                              character=(build.class_name, build.level), nodes=tuple(build.nodes),
-                             items=tuple(build.items), conditions=build.conditions, counts=dict(build.counts),
+                             items=tuple(build.items), conditions=build.conditions, counts=counts,
                              rewards=build.rewards, jewels=tuple(build.jewels), choices=tuple(build.choices),
-                             enemy_states=tuple(build.enemy_states), ascendancy=build.ascendancy)
+                             enemy_states=tuple(build.enemy_states), ascendancy=build.ascendancy, charges=build.charges)
         try:
             res = self.replay.run(Actor(MANA), [Target("target", 10 ** 12)], [request], WINDOW_US)
         except ValueError as exc:
@@ -234,7 +255,7 @@ class ClientScorer:
         try:
             d = defences(self.index, build.class_name, build.level, tuple(build.nodes), tuple(build.items),
                          self.passives, self.gear, build.resistance_penalty, build.rewards, self.weapons,
-                         self.armour, build.conditions, dict(build.counts), tuple(build.jewels),
+                         self.armour, build.conditions, counts, tuple(build.jewels),
                          self.replay.jewel_index, self.replay.keystone_index, self.replay.round3, tuple(build.choices), build.ascendancy)
         except ValueError as exc:
             return self._finish(self._refused(["defences: " + str(exc)]))
@@ -242,8 +263,10 @@ class ClientScorer:
         cov, applied, unapplied, refused, partial, _ = coverage_of(
             (b.applied, b.unapplied, b.refused, b.partial), (d["applied"], d["ignored"], d["refused"], d["partial"]),
             [(s, st, why) for s, st, why in reward_ignored], self.coverage_rule == "defence-read")
-        damage = sum(dict(b.after).values(), Fraction(0))
+        strike = sum(dict(b.after).values(), Fraction(0))
         bound = res.timed.bindings[0]
+        damage = strike * bound.strikes  # one use: every strike of a charge-consuming skill (1 without a charge method)
+        charge_info = None if bound.charge_use is None else {**bound.charge_use, "damage_per_strike": strike}
         # Steady-state uses per second as the replay schedules them (encounter.py): a use takes the action time, and the
         # cooldown (scaled by recovery) holds the next one back. Stored uses only add an opening burst, serial recharge keeps one
         # use per cooldown, so the period is the longer of the two.
@@ -279,8 +302,9 @@ class ClientScorer:
         ranked = cov >= self.threshold
         reasons = () if ranked else (f"coverage {float(cov):.4f} below threshold {float(self.threshold):.4f}",)
         return self._finish(Score(
-            "scored", reasons, ranked, damage * rate, damage, damage * 100 / b.hit_pct if b.hit_pct else None, rate,
-            b.hit_pct, survival, cov, self.threshold, applied, unapplied, refused, partial, self.rule, self.pins))
+            "scored", reasons, ranked, damage * rate, damage, strike * 100 / b.hit_pct if b.hit_pct else None, rate,
+            b.hit_pct, survival, cov, self.threshold, applied, unapplied, refused, partial, self.rule, self.pins,
+            charges=charge_info))
 
 
 def to_candidate(identity, spend, score: Score, seed=0):
@@ -319,8 +343,8 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", cove
                 mana=False, passives="v2"):
     """A ClientScorer from a Steam install and the reader tools, every snapshot pinned to a given SHA-256.
 
-    hashes: {name: hash} for PIN_KEYS, and optionally "jewels" (catalog.jewels/1, #247) and "keystones" (catalog.keystones/1,
-    #258): without "jewels" a build with jewels is refused, without "keystones" a keystone flag stays unapplied, and every pin
+    hashes: {name: hash} for PIN_KEYS, and optionally "jewels" (catalog.jewels/1, #247), "keystones" (catalog.keystones/1,
+    #258) and "charges" (catalog.skill_charges/1, #298: lets a build carry a `combat.charges.ChargeMethod`): without "jewels" a build with jewels is refused, without "keystones" a keystone flag stays unapplied, and every pin
     and digest is the same as before. Raises when a capture differs from its hash. supports: the support catalog of the
     damage snapshot ("v3", typed-hit/8: supports read from the client stat text; "v2" and "v1", a hand table, are retired). coverage: "rows" (the pinned rule) or "defence-read".
     support_wording (supports "v3" only): the SHA-256 of the wording map (`support_wording_hash`). v3 support rows then carry
@@ -372,7 +396,11 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", cove
     snap = monster_stats.capture(install, tools)
     if content_hash(snap) != hashes["monsters"]:
         raise ValueError("stale monster stats snapshot: " + content_hash(snap))
-    extra = (("jewels",) if jewel_snap else ()) + (("keystones",) if keystone_snap else ()) + (("enemy_states",) if states_snap else ())
+    charge_snap = None
+    if "charges" in hashes:
+        from ..catalog import skill_charges
+        charge_snap = skill_charges.load(skill_charges.capture(install, tools), hashes["charges"])
+    extra = (("jewels",) if jewel_snap else ()) + (("keystones",) if keystone_snap else ()) + (("enemy_states",) if states_snap else ())         + (("charges",) if charge_snap else ())
     pins = {k: hashes[k] for k in PIN_KEYS + extra}
     if support_wording:
         pins["support_wording"] = support_wording
@@ -382,4 +410,4 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", cove
                          **({"jewels": jewel_snap} if jewel_snap else {}),
                          **({"keystones": keystone_snap} if keystone_snap else {}),
                          **({"enemy_states": states_snap} if states_snap else {})},
-                        coverage, mana)
+                        coverage, mana, charge_snap)

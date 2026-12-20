@@ -1,0 +1,797 @@
+{
+ "largest_speed_deviation": 0.002284105247448487,
+ "rows": [
+  {
+   "build": "wrapped-gem20",
+   "charges": 0,
+   "checks": {
+    "dps": true,
+    "strike_damage": true,
+    "strikes": true,
+    "strikes_per_s": true,
+    "use_damage": true,
+    "use_rate": true
+   },
+   "engine": {
+    "coverage": 1.0,
+    "dps": 23.929621848739497,
+    "hit_pct": 100,
+    "rule": "client-score/1+charges",
+    "strike_damage": 34.1715,
+    "strikes": 1,
+    "strikes_per_s": 0.7002801120448179,
+    "use_damage": 34.1715,
+    "use_rate": 0.7002801120448179
+   },
+   "oracle": {
+    "AverageBurstDamage": 34.1,
+    "AverageBurstHits": 1,
+    "AverageDamage": 34.1,
+    "HitChance": 100,
+    "Speed": 0.7,
+    "TotalDPS": 23.87
+   },
+   "speed_deviation": 0.0004001600640255454,
+   "status": "ok"
+  },
+  {
+   "build": "wrapped-gem20",
+   "charges": 1,
+   "checks": {
+    "dps": true,
+    "strike_damage": true,
+    "strikes": true,
+    "strikes_per_s": true,
+    "use_damage": true,
+    "use_rate": true
+   },
+   "engine": {
+    "coverage": 1.0,
+    "dps": 42.18519685972546,
+    "hit_pct": 100,
+    "rule": "client-score/1+charges",
+    "strike_damage": 34.1715,
+    "strikes": 3,
+    "strikes_per_s": 1.2345140500044032,
+    "use_damage": 102.5145,
+    "use_rate": 0.41150468333480106
+   },
+   "oracle": {
+    "AverageBurstDamage": 102.3,
+    "AverageBurstHits": 3,
+    "AverageDamage": 34.1,
+    "HitChance": 100,
+    "Speed": 1.232,
+    "TotalDPS": 42.0112
+   },
+   "speed_deviation": 0.002040625003574048,
+   "status": "ok"
+  },
+  {
+   "build": "wrapped-gem20",
+   "charges": 2,
+   "checks": {
+    "dps": true,
+    "strike_damage": true,
+    "strikes": true,
+    "strikes_per_s": true,
+    "use_damage": true,
+    "use_rate": true
+   },
+   "engine": {
+    "coverage": 1.0,
+    "dps": 49.78059332599307,
+    "hit_pct": 100,
+    "rule": "client-score/1+charges",
+    "strike_damage": 34.1715,
+    "strikes": 5,
+    "strikes_per_s": 1.456786893346592,
+    "use_damage": 170.8575,
+    "use_rate": 0.29135737866931843
+   },
+   "oracle": {
+    "AverageBurstDamage": 170.5,
+    "AverageBurstHits": 5,
+    "AverageDamage": 34.1,
+    "HitChance": 100,
+    "Speed": 1.456,
+    "TotalDPS": 49.6496
+   },
+   "speed_deviation": 0.0005404487270548319,
+   "status": "ok"
+  },
+  {
+   "build": "wrapped-gem20",
+   "charges": 3,
+   "checks": {
+    "dps": true,
+    "strike_damage": true,
+    "strikes": true,
+    "strikes_per_s": true,
+    "use_damage": true,
+    "use_rate": true
+   },
+   "engine": {
+    "coverage": 1.0,
+    "dps": 53.94304330137951,
+    "hit_pct": 100,
+    "rule": "client-score/1+charges",
+    "strike_damage": 34.1715,
+    "strikes": 7,
+    "strikes_per_s": 1.5785974657647313,
+    "use_damage": 239.2005,
+    "use_rate": 0.22551392368067588
+   },
+   "oracle": {
+    "AverageBurstDamage": 238.7,
+    "AverageBurstHits": 7,
+    "AverageDamage": 34.1,
+    "HitChance": 100,
+    "Speed": 1.575,
+    "TotalDPS": 53.7075
+   },
+   "speed_deviation": 0.002284105247448487,
+   "status": "ok"
+  },
+  {
+   "build": "wrapped-gem20",
+   "charges": 4,
+   "checks": {
+    "dps": true,
+    "strike_damage": true,
+    "strikes": true,
+    "strikes_per_s": true,
+    "use_damage": true,
+    "use_rate": true
+   },
+   "engine": {
+    "coverage": 1.0,
+    "dps": 56.57093948924495,
+    "hit_pct": 100,
+    "rule": "client-score/1+charges",
+    "strike_damage": 34.1715,
+    "strikes": 9,
+    "strikes_per_s": 1.655500621548511,
+    "use_damage": 307.5435,
+    "use_rate": 0.18394451350539012
+   },
+   "oracle": {
+    "AverageBurstDamage": 306.9,
+    "AverageBurstHits": 9,
+    "AverageDamage": 34.1,
+    "HitChance": 100,
+    "Speed": 1.652,
+    "TotalDPS": 56.3332
+   },
+   "speed_deviation": 0.0021190203078154113,
+   "status": "ok"
+  },
+  {
+   "build": "wrapped-gem20",
+   "charges": 5,
+   "checks": {
+    "dps": true,
+    "strike_damage": true,
+    "strikes": true,
+    "strikes_per_s": true,
+    "use_damage": true,
+    "use_rate": true
+   },
+   "engine": {
+    "coverage": 1.0,
+    "dps": 58.38082219737527,
+    "hit_pct": 100,
+    "rule": "client-score/1+charges",
+    "strike_damage": 34.1715,
+    "strikes": 11,
+    "strikes_per_s": 1.7084653058067474,
+    "use_damage": 375.8865,
+    "use_rate": 0.1553150278006134
+   },
+   "oracle": {
+    "AverageBurstDamage": 375.1,
+    "AverageBurstHits": 11,
+    "AverageDamage": 34.1,
+    "HitChance": 100,
+    "Speed": 1.708,
+    "TotalDPS": 58.2428
+   },
+   "speed_deviation": 0.0002724272873229072,
+   "status": "ok"
+  },
+  {
+   "build": "wrapped-gem10",
+   "charges": 0,
+   "checks": {
+    "dps": true,
+    "strike_damage": true,
+    "strikes": true,
+    "strikes_per_s": true,
+    "use_damage": true,
+    "use_rate": true
+   },
+   "engine": {
+    "coverage": 1.0,
+    "dps": 12.00140056022409,
+    "hit_pct": 100,
+    "rule": "client-score/1+charges",
+    "strike_damage": 17.138,
+    "strikes": 1,
+    "strikes_per_s": 0.7002801120448179,
+    "use_damage": 17.138,
+    "use_rate": 0.7002801120448179
+   },
+   "oracle": {
+    "AverageBurstDamage": 17.05,
+    "AverageBurstHits": 1,
+    "AverageDamage": 17.05,
+    "HitChance": 100,
+    "Speed": 0.7,
+    "TotalDPS": 11.935
+   },
+   "speed_deviation": 0.0004001600640255454,
+   "status": "ok"
+  },
+  {
+   "build": "wrapped-gem10",
+   "charges": 1,
+   "checks": {
+    "dps": true,
+    "strike_damage": true,
+    "strikes": true,
+    "strikes_per_s": true,
+    "use_damage": true,
+    "use_rate": true
+   },
+   "engine": {
+    "coverage": 1.0,
+    "dps": 21.15710178897546,
+    "hit_pct": 100,
+    "rule": "client-score/1+charges",
+    "strike_damage": 17.138,
+    "strikes": 3,
+    "strikes_per_s": 1.2345140500044032,
+    "use_damage": 51.414,
+    "use_rate": 0.41150468333480106
+   },
+   "oracle": {
+    "AverageBurstDamage": 51.15,
+    "AverageBurstHits": 3,
+    "AverageDamage": 17.05,
+    "HitChance": 100,
+    "Speed": 1.232,
+    "TotalDPS": 21.0056
+   },
+   "speed_deviation": 0.002040625003574048,
+   "status": "ok"
+  },
+  {
+   "build": "wrapped-gem10",
+   "charges": 2,
+   "checks": {
+    "dps": true,
+    "strike_damage": true,
+    "strikes": true,
+    "strikes_per_s": true,
+    "use_damage": true,
+    "use_rate": true
+   },
+   "engine": {
+    "coverage": 1.0,
+    "dps": 24.966413778173894,
+    "hit_pct": 100,
+    "rule": "client-score/1+charges",
+    "strike_damage": 17.138,
+    "strikes": 5,
+    "strikes_per_s": 1.456786893346592,
+    "use_damage": 85.69,
+    "use_rate": 0.29135737866931843
+   },
+   "oracle": {
+    "AverageBurstDamage": 85.25,
+    "AverageBurstHits": 5,
+    "AverageDamage": 17.05,
+    "HitChance": 100,
+    "Speed": 1.456,
+    "TotalDPS": 24.8248
+   },
+   "speed_deviation": 0.0005404487270548319,
+   "status": "ok"
+  },
+  {
+   "build": "wrapped-gem10",
+   "charges": 3,
+   "checks": {
+    "dps": true,
+    "strike_damage": true,
+    "strikes": true,
+    "strikes_per_s": true,
+    "use_damage": true,
+    "use_rate": true
+   },
+   "engine": {
+    "coverage": 1.0,
+    "dps": 27.054003368275964,
+    "hit_pct": 100,
+    "rule": "client-score/1+charges",
+    "strike_damage": 17.138,
+    "strikes": 7,
+    "strikes_per_s": 1.5785974657647313,
+    "use_damage": 119.966,
+    "use_rate": 0.22551392368067588
+   },
+   "oracle": {
+    "AverageBurstDamage": 119.35,
+    "AverageBurstHits": 7,
+    "AverageDamage": 17.05,
+    "HitChance": 100,
+    "Speed": 1.575,
+    "TotalDPS": 26.85375
+   },
+   "speed_deviation": 0.002284105247448487,
+   "status": "ok"
+  },
+  {
+   "build": "wrapped-gem10",
+   "charges": 4,
+   "checks": {
+    "dps": true,
+    "strike_damage": true,
+    "strikes": true,
+    "strikes_per_s": true,
+    "use_damage": true,
+    "use_rate": true
+   },
+   "engine": {
+    "coverage": 1.0,
+    "dps": 28.371969652098382,
+    "hit_pct": 100,
+    "rule": "client-score/1+charges",
+    "strike_damage": 17.138,
+    "strikes": 9,
+    "strikes_per_s": 1.655500621548511,
+    "use_damage": 154.242,
+    "use_rate": 0.18394451350539012
+   },
+   "oracle": {
+    "AverageBurstDamage": 153.45,
+    "AverageBurstHits": 9,
+    "AverageDamage": 17.05,
+    "HitChance": 100,
+    "Speed": 1.652,
+    "TotalDPS": 28.1666
+   },
+   "speed_deviation": 0.0021190203078154113,
+   "status": "ok"
+  },
+  {
+   "build": "wrapped-gem10",
+   "charges": 5,
+   "checks": {
+    "dps": true,
+    "strike_damage": true,
+    "strikes": true,
+    "strikes_per_s": true,
+    "use_damage": true,
+    "use_rate": true
+   },
+   "engine": {
+    "coverage": 1.0,
+    "dps": 29.279678410916038,
+    "hit_pct": 100,
+    "rule": "client-score/1+charges",
+    "strike_damage": 17.138,
+    "strikes": 11,
+    "strikes_per_s": 1.7084653058067474,
+    "use_damage": 188.518,
+    "use_rate": 0.1553150278006134
+   },
+   "oracle": {
+    "AverageBurstDamage": 187.55,
+    "AverageBurstHits": 11,
+    "AverageDamage": 17.05,
+    "HitChance": 100,
+    "Speed": 1.708,
+    "TotalDPS": 29.1214
+   },
+   "speed_deviation": 0.0002724272873229072,
+   "status": "ok"
+  },
+  {
+   "build": "gothic-gem20",
+   "charges": 0,
+   "checks": {
+    "dps": true,
+    "strike_damage": true,
+    "strikes": true,
+    "strikes_per_s": true,
+    "use_damage": true,
+    "use_rate": true
+   },
+   "engine": {
+    "coverage": 1.0,
+    "dps": 50.45325097529259,
+    "hit_pct": 100,
+    "rule": "client-score/1+charges",
+    "strike_damage": 77.5971,
+    "strikes": 1,
+    "strikes_per_s": 0.6501950585175552,
+    "use_damage": 77.5971,
+    "use_rate": 0.6501950585175552
+   },
+   "oracle": {
+    "AverageBurstDamage": 77.405,
+    "AverageBurstHits": 1,
+    "AverageDamage": 77.405,
+    "HitChance": 100,
+    "Speed": 0.65,
+    "TotalDPS": 50.31325
+   },
+   "speed_deviation": 0.00030009002700803755,
+   "status": "ok"
+  },
+  {
+   "build": "gothic-gem20",
+   "charges": 1,
+   "checks": {
+    "dps": true,
+    "strike_damage": true,
+    "strikes": true,
+    "strikes_per_s": true,
+    "use_damage": true,
+    "use_rate": true
+   },
+   "engine": {
+    "coverage": 1.0,
+    "dps": 88.94333433054459,
+    "hit_pct": 100,
+    "rule": "client-score/1+charges",
+    "strike_damage": 77.5971,
+    "strikes": 3,
+    "strikes_per_s": 1.1462198243303496,
+    "use_damage": 232.7913,
+    "use_rate": 0.38207327477678327
+   },
+   "oracle": {
+    "AverageBurstDamage": 232.215,
+    "AverageBurstHits": 3,
+    "AverageDamage": 77.405,
+    "HitChance": 100,
+    "Speed": 1.144,
+    "TotalDPS": 88.55132
+   },
+   "speed_deviation": 0.001940405883172902,
+   "status": "ok"
+  },
+  {
+   "build": "gothic-gem20",
+   "charges": 2,
+   "checks": {
+    "dps": true,
+    "strike_damage": true,
+    "strikes": true,
+    "strikes_per_s": true,
+    "use_damage": true,
+    "use_rate": true
+   },
+   "engine": {
+    "coverage": 1.0,
+    "dps": 104.95747845924238,
+    "hit_pct": 100,
+    "rule": "client-score/1+charges",
+    "strike_damage": 77.5971,
+    "strikes": 5,
+    "strikes_per_s": 1.3525953735286806,
+    "use_damage": 387.9855,
+    "use_rate": 0.2705190747057361
+   },
+   "oracle": {
+    "AverageBurstDamage": 387.025,
+    "AverageBurstHits": 5,
+    "AverageDamage": 77.405,
+    "HitChance": 100,
+    "Speed": 1.352,
+    "TotalDPS": 104.65156
+   },
+   "speed_deviation": 0.00044036503600630716,
+   "status": "ok"
+  },
+  {
+   "build": "gothic-gem20",
+   "charges": 3,
+   "checks": {
+    "dps": true,
+    "strike_damage": true,
+    "strikes": true,
+    "strikes_per_s": true,
+    "use_damage": true,
+    "use_rate": true
+   },
+   "engine": {
+    "coverage": 1.0,
+    "dps": 113.7335933893019,
+    "hit_pct": 100,
+    "rule": "client-score/1+charges",
+    "strike_damage": 77.5971,
+    "strikes": 7,
+    "strikes_per_s": 1.4656938647101747,
+    "use_damage": 543.1797,
+    "use_rate": 0.20938483781573924
+   },
+   "oracle": {
+    "AverageBurstDamage": 541.835,
+    "AverageBurstHits": 7,
+    "AverageDamage": 77.405,
+    "HitChance": 100,
+    "Speed": 1.4625,
+    "TotalDPS": 113.2048125
+   },
+   "speed_deviation": 0.002183839118068187,
+   "status": "ok"
+  },
+  {
+   "build": "gothic-gem20",
+   "charges": 4,
+   "checks": {
+    "dps": true,
+    "strike_damage": true,
+    "strikes": true,
+    "strikes_per_s": true,
+    "use_damage": true,
+    "use_rate": true
+   },
+   "engine": {
+    "coverage": 1.0,
+    "dps": 119.27427498973988,
+    "hit_pct": 100,
+    "rule": "client-score/1+charges",
+    "strike_damage": 77.5971,
+    "strikes": 9,
+    "strikes_per_s": 1.537097069217018,
+    "use_damage": 698.3739,
+    "use_rate": 0.17078856324633535
+   },
+   "oracle": {
+    "AverageBurstDamage": 696.645,
+    "AverageBurstHits": 9,
+    "AverageDamage": 77.405,
+    "HitChance": 100,
+    "Speed": 1.534,
+    "TotalDPS": 118.73927
+   },
+   "speed_deviation": 0.002018949945904902,
+   "status": "ok"
+  },
+  {
+   "build": "gothic-gem20",
+   "charges": 5,
+   "checks": {
+    "dps": true,
+    "strike_damage": true,
+    "strikes": true,
+    "strikes_per_s": true,
+    "use_damage": true,
+    "use_rate": true
+   },
+   "engine": {
+    "coverage": 1.0,
+    "dps": 123.09021338549385,
+    "hit_pct": 100,
+    "rule": "client-score/1+charges",
+    "strike_damage": 77.5971,
+    "strikes": 11,
+    "strikes_per_s": 1.5862733708539862,
+    "use_damage": 853.5681,
+    "use_rate": 0.1442066700776351
+   },
+   "oracle": {
+    "AverageBurstDamage": 851.455,
+    "AverageBurstHits": 11,
+    "AverageDamage": 77.405,
+    "HitChance": 100,
+    "Speed": 1.586,
+    "TotalDPS": 122.76433
+   },
+   "speed_deviation": 0.00017236497729267164,
+   "status": "ok"
+  },
+  {
+   "build": "crackling-gem20-lv70",
+   "charges": 0,
+   "checks": {
+    "dps": true,
+    "strike_damage": true,
+    "strikes": true,
+    "strikes_per_s": true,
+    "use_damage": true,
+    "use_rate": true
+   },
+   "engine": {
+    "coverage": 1.0,
+    "dps": 78.88157894736842,
+    "hit_pct": 100,
+    "rule": "client-score/1+charges",
+    "strike_damage": 116.9025,
+    "strikes": 1,
+    "strikes_per_s": 0.6747638326585695,
+    "use_damage": 116.9025,
+    "use_rate": 0.6747638326585695
+   },
+   "oracle": {
+    "AverageBurstDamage": 116.6,
+    "AverageBurstHits": 1,
+    "AverageDamage": 116.6,
+    "HitChance": 100,
+    "Speed": 0.675,
+    "TotalDPS": 78.705
+   },
+   "speed_deviation": -0.00034987754285997763,
+   "status": "ok"
+  },
+  {
+   "build": "crackling-gem20-lv70",
+   "charges": 1,
+   "checks": {
+    "dps": true,
+    "strike_damage": true,
+    "strikes": true,
+    "strikes_per_s": true,
+    "use_damage": true,
+    "use_rate": true
+   },
+   "engine": {
+    "coverage": 1.0,
+    "dps": 139.05927835051546,
+    "hit_pct": 100,
+    "rule": "client-score/1+charges",
+    "strike_damage": 116.9025,
+    "strikes": 3,
+    "strikes_per_s": 1.189532117367169,
+    "use_damage": 350.7075,
+    "use_rate": 0.3965107057890563
+   },
+   "oracle": {
+    "AverageBurstDamage": 349.8,
+    "AverageBurstHits": 3,
+    "AverageDamage": 116.6,
+    "HitChance": 100,
+    "Speed": 1.188,
+    "TotalDPS": 138.5208
+   },
+   "speed_deviation": 0.0012896610834756128,
+   "status": "ok"
+  },
+  {
+   "build": "crackling-gem20-lv70",
+   "charges": 2,
+   "checks": {
+    "dps": true,
+    "strike_damage": true,
+    "strikes": true,
+    "strikes_per_s": true,
+    "use_damage": true,
+    "use_rate": true
+   },
+   "engine": {
+    "coverage": 1.0,
+    "dps": 164.09671532846716,
+    "hit_pct": 100,
+    "rule": "client-score/1+charges",
+    "strike_damage": 116.9025,
+    "strikes": 5,
+    "strikes_per_s": 1.403705783267827,
+    "use_damage": 584.5125,
+    "use_rate": 0.2807411566535654
+   },
+   "oracle": {
+    "AverageBurstDamage": 583,
+    "AverageBurstHits": 5,
+    "AverageDamage": 116.6,
+    "HitChance": 100,
+    "Speed": 1.404,
+    "TotalDPS": 163.7064
+   },
+   "speed_deviation": -0.00020955607704620238,
+   "status": "ok"
+  },
+  {
+   "build": "crackling-gem20-lv70",
+   "charges": 3,
+   "checks": {
+    "dps": true,
+    "strike_damage": true,
+    "strikes": true,
+    "strikes_per_s": true,
+    "use_damage": true,
+    "use_rate": true
+   },
+   "engine": {
+    "coverage": 1.0,
+    "dps": 177.8177966101695,
+    "hit_pct": 100,
+    "rule": "client-score/1+charges",
+    "strike_damage": 116.9025,
+    "strikes": 7,
+    "strikes_per_s": 1.521077792264233,
+    "use_damage": 818.3175,
+    "use_rate": 0.21729682746631898
+   },
+   "oracle": {
+    "AverageBurstDamage": 816.2,
+    "AverageBurstHits": 7,
+    "AverageDamage": 116.6,
+    "HitChance": 100,
+    "Speed": 1.51875,
+    "TotalDPS": 177.08625
+   },
+   "speed_deviation": 0.0015327027254208314,
+   "status": "ok"
+  },
+  {
+   "build": "crackling-gem20-lv70",
+   "charges": 4,
+   "checks": {
+    "dps": true,
+    "strike_damage": true,
+    "strikes": true,
+    "strikes_per_s": true,
+    "use_damage": true,
+    "use_rate": true
+   },
+   "engine": {
+    "coverage": 1.0,
+    "dps": 186.48041474654377,
+    "hit_pct": 100,
+    "rule": "client-score/1+charges",
+    "strike_damage": 116.9025,
+    "strikes": 9,
+    "strikes_per_s": 1.5951790145338531,
+    "use_damage": 1052.1225,
+    "use_rate": 0.1772421127259837
+   },
+   "oracle": {
+    "AverageBurstDamage": 1049.4,
+    "AverageBurstHits": 9,
+    "AverageDamage": 116.6,
+    "HitChance": 100,
+    "Speed": 1.593,
+    "TotalDPS": 185.7438
+   },
+   "speed_deviation": 0.0013678685083824416,
+   "status": "ok"
+  },
+  {
+   "build": "crackling-gem20-lv70",
+   "charges": 5,
+   "checks": {
+    "dps": true,
+    "strike_damage": true,
+    "strikes": true,
+    "strikes_per_s": true,
+    "use_damage": true,
+    "use_rate": true
+   },
+   "engine": {
+    "coverage": 1.0,
+    "dps": 192.44649805447472,
+    "hit_pct": 100,
+    "rule": "client-score/1+charges",
+    "strike_damage": 116.9025,
+    "strikes": 11,
+    "strikes_per_s": 1.6462137084705177,
+    "use_damage": 1285.9275,
+    "use_rate": 0.14965579167913798
+   },
+   "oracle": {
+    "AverageBurstDamage": 1282.6,
+    "AverageBurstHits": 11,
+    "AverageDamage": 116.6,
+    "HitChance": 100,
+    "Speed": 1.647,
+    "TotalDPS": 192.0402
+   },
+   "speed_deviation": -0.0004774083360548076,
+   "status": "ok"
+  }
+ ]
+}

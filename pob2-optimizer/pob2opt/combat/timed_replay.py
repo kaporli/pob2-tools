@@ -4,6 +4,7 @@ from itertools import islice
 from types import MappingProxyType
 
 from ..domain.identity import content_hash
+from . import charges as charges_module
 from .catalog_replay import Binding, Replay, _index, _isint
 from .encounter import Action, simulate
 from .events import DEFAULT_MAX_EVENTS, EventLimitExceeded
@@ -23,6 +24,7 @@ class TimedRequest:
     recovery_pct: int = 100
     drain_during_action: bool = False
     cost_mult: int = 1   # Eldritch Battery (#276): the Mana and ManaPerMinute components are paid this many times
+    charges: object = None  # #298, opt-in: a combat.charges.ChargeMethod; needed by (and only valid for) a ConsumesCharges skill
 
 
 @dataclass(frozen=True)
@@ -30,6 +32,8 @@ class TimedBinding(Binding):
     duration_us: int = 0
     cooldown_us: int = 0
     stored_uses: int = 1
+    charge_use: object = None  # combat.charges.ChargeUse when a charge method applied; duration_us then covers every strike
+    strikes: int = 1
 
 
 @dataclass(frozen=True)
@@ -116,6 +120,12 @@ class TimedReplay:
         self._timing_hash = timing_hash
         self._profiles = _profiles(costs, profiles, profile_hash)
         self._profile_hash = profile_hash
+        self._charges = None
+
+    def enable_charges(self, snapshot):
+        """Opt in to charge-consuming skills (#298): `snapshot` is a validated catalog.skill_charges/1. A request still needs
+        its own `charges` method; without one the skill is refused as before."""
+        self._charges = snapshot
 
     def pays_mana(self, skill, level):
         """True when the skill level has a Mana or ManaPerMinute cost (False for an unknown level)."""
@@ -138,8 +148,20 @@ class TimedReplay:
         if isinstance(cost, str):
             raise ValueError(cost)
         manual, tags = self._profiles[a.skill]
-        if not manual or tags & _SPECIAL:
+        special = tags & _SPECIAL
+        use = None
+        if request.charges is not None:
+            if "ConsumesCharges" not in tags:
+                raise ValueError("a charge method was given for a skill that does not consume charges")
+            if a.secondary:
+                raise ValueError("secondary hits are not modelled for a charge-consuming skill")
+            special = special - {"ConsumesCharges"}
+        elif "ConsumesCharges" in tags:
+            raise ValueError("the skill consumes charges: pass an explicit charge method (charges=ChargeMethod(...))")
+        if not manual or special:
             raise ValueError("requires a manual gem without special timing or activation rules")
+        if request.charges is not None:
+            use = charges_module.plan(self._charges, a.skill, request.charges)
         if tags & {"Spell", "Attack"} != ({"Attack"} if request.kind == "attack" else {"Spell"}):
             raise ValueError("action kind does not match the client tags")
         if "Channel" in tags and cost.rate_per_minute is None:
@@ -152,10 +174,16 @@ class TimedReplay:
             raise ValueError("invalid cost multiplier")
         amount = cost.amount * request.cost_mult
         rate = None if cost.rate_per_minute is None else cost.rate_per_minute * request.cost_mult
+        damage, before = a.damage, a.before_mitigation
+        if use is not None:
+            duration = use.duration_us(duration)
+            damage = damage * use.strikes
+            before = None if before is None else before * use.strikes
         bound = replace(a, duration_us=duration, cooldown_us=cooldown, stored_uses=uses,
-                        cost=amount, mana_per_minute=rate or 0)
+                        cost=amount, mana_per_minute=rate or 0, damage=damage, before_mitigation=before)
         return bound, TimedBinding(a.skill, request.level, cost.level_row, amount,
-                                   rate, duration, cooldown, uses)
+                                   rate, duration, cooldown, uses,
+                                   None if use is None else use.as_dict(), 1 if use is None else use.strikes)
 
     def run(self, actor, targets, requests, limit_us, *, max_events=DEFAULT_MAX_EVENTS):
         if not _isint(max_events, 1):

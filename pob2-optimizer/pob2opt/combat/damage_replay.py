@@ -53,6 +53,8 @@ class HitRequest:
     # Ascendancy id (client, e.g. "Witch3b"). With `character` it selects switchable node options when the engine's passives are
     # catalog.passives/3; a /2 index ignores it. Default None.
     ascendancy: str | None = None
+    # #298, opt-in: a combat.charges.ChargeMethod for a skill that consumes charges (needs `enable_charges`). Default None refuses it.
+    charges: object = None
 
 
 @dataclass(frozen=True)
@@ -448,6 +450,10 @@ class DamageReplay:
         base = weapon_crit if attack and own is None and weapon_crit is not None else Fraction(raw, 100)
         return CritInput(hit, mods.crit_chance(base), mods.multiplier(self._rules.player_crit_bonus))
 
+    def enable_charges(self, snapshot):
+        """Opt-in charge-consuming skills (#298): the skill charges snapshot (validated by the caller). Used by `ClientScorer`."""
+        self._timed.enable_charges(snapshot)
+
     def enable_mana(self):
         """Opt-in mana model (#280): Mind Over Matter's flags are read. Used by `ClientScorer(mana=True)`."""
         if self._keystones is not None:
@@ -714,7 +720,7 @@ class DamageReplay:
                 raise ValueError("speed must stay a positive whole percent")
             speed = speed * factor // 100
         timed = TimedRequest(action, req.level, "attack" if attack else "cast", weapon_us,
-                             speed, req.recovery_pct, req.drain_during_action, cost_mult)
+                             speed, req.recovery_pct, req.drain_during_action, cost_mult, req.charges)
         return timed, hit
 
     def _options(self, req):
