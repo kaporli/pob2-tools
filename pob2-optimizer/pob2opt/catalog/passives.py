@@ -11,7 +11,7 @@ from ..chayula.client import read_tables
 from ..domain.identity import content_hash
 from .weapons import _field, _idx, _int, _row, _str, _table
 
-__all__ = ["PassiveIndex", "capture", "derive_all", "load", "node_modifiers", "project_overrides", "project_passives",
+__all__ = ["PassiveIndex", "capture", "check_tree", "derive_all", "load", "node_modifiers", "project_overrides", "project_passives",
            "resolve_node"]
 
 _ELEMENTAL = ("fire", "cold", "lightning")
@@ -116,6 +116,7 @@ class PassiveIndex(dict):
 
     derived: dict
     overrides: dict | None = None    # {"class": {name: {node: to}}, "ascendancy": {id: {node: to}}}; None: schema /2
+    tree: object = None              # passive_tree.TreeIndex (on-tree set and connections); None: schema /2 and /3
 
 
 def resolve_node(index, graph, character=None, ascendancy=None):
@@ -140,7 +141,7 @@ def resolve_node(index, graph, character=None, ascendancy=None):
     return graph
 
 
-def node_modifiers(index: dict, allocated, character=None, ascendancy=None) -> dict:
+def node_modifiers(index: dict, allocated, character=None, ascendancy=None, tree="") -> dict:
     """Modifier rows and refusals for a set of allocated graph ids.
 
     Returns {"rows": [...], "refusals": [{source, stat, value, reason}]}. A row is the client lexicon's
@@ -151,12 +152,18 @@ def node_modifiers(index: dict, allocated, character=None, ascendancy=None) -> d
     character (client class name, e.g. "Witch") and ascendancy (client id, e.g. "Witch3b") resolve switchable nodes
     to the option of that class or ascendancy (`resolve_node`); the row source stays `passive:<allocated id>`.
     Without them the default node is read.
+
+    tree (opt-in, needs the tree of schema /4): "on-tree" refuses a node that is not on the current passive tree;
+    "connected" also refuses a node that no allocated path joins to the character's start (`character` is then
+    required; see catalog.passive_tree). A refusal raises ValueError with the reasons. The default "" checks nothing.
     """
     from . import client_stats
     derived = getattr(index, "derived", None)
     ids = list(allocated)
     if len(set(ids)) != len(ids):
         raise ValueError("allocated ids repeat")
+    if tree:
+        check_tree(index, ids, tree, character, ascendancy)
     rows, refusals = [], []
     for graph in sorted(ids):
         if isinstance(graph, bool) or not isinstance(graph, int) or graph not in index:
@@ -173,13 +180,30 @@ def node_modifiers(index: dict, allocated, character=None, ascendancy=None) -> d
     return {"rows": rows, "refusals": refusals}
 
 
+def check_tree(index, allocated, tree, character=None, ascendancy=None):
+    """Raise ValueError with every reason when `allocated` fails the tree check `tree` ("on-tree" or "connected")."""
+    from . import passive_tree
+    if tree not in passive_tree.MODES[1:]:
+        raise ValueError(f"unknown tree check {tree!r}")
+    if getattr(index, "tree", None) is None:
+        raise ValueError("passive index has no tree (capture it with the tree, catalog.passives/4)")
+    for g in allocated:
+        if isinstance(g, bool) or not isinstance(g, int) or g not in index:
+            raise ValueError(f"unknown passive node {g!r}")
+    reasons = passive_tree.check(index.tree, allocated, tree, character, ascendancy)
+    if reasons:
+        raise ValueError("; ".join(reasons))
+
+
 SCHEMA = "catalog.passives/2"
 SCHEMA_OPTIONS = "catalog.passives/3"    # /2 plus `overrides` (switchable nodes)
+SCHEMA_TREE = "catalog.passives/4"       # /3 plus `tree` (on-tree set, connections, starts)
 _ROW_KEYS = ("Id", "IsLocal", "IsWeaponLocal", "Semantic")
 
 
-def capture(install, tools, overrides=False):
-    """Snapshot of the passives. overrides=True adds the node options and gives schema /3; otherwise /2 as before."""
+def capture(install, tools, overrides=False, tree=False):
+    """Snapshot of the passives. overrides=True adds the node options and gives schema /3; otherwise /2 as before.
+    tree=True adds the node options and the passive tree (catalog.passive_tree) and gives schema /4."""
     from . import client_stats
     build, versions, digest, raw = read_tables(install, tools, extended=True)
     index = project_passives(raw["tables"])
@@ -192,13 +216,21 @@ def capture(install, tools, overrides=False):
            "sources": {"steam_build": build, "tools": versions, "schema_sha256": digest,
                        "files": raw["files"], "bundles": raw["bundles"]},
            "nodes": [index[g] for g in sorted(index)], "stat_text": stat_text}
-    if overrides:
+    if overrides or tree:
         _, _, _, opt = read_tables(install, tools, overrides=True)
         found = project_overrides(opt["tables"])
         out["schema"] = SCHEMA_OPTIONS
         out["overrides"] = {"characters": sorted(found["characters"]), "ascendancies": sorted(found["ascendancies"]),
                             "class": sorted(found["class"], key=lambda o: (o["id"], o["node"])),
                             "ascendancy": sorted(found["ascendancy"], key=lambda o: (o["ascendancy"], o["node"]))}
+    if tree:
+        from ..chayula.client import read_files
+        from . import passive_tree
+        _, _, _, files = read_files(install, tools, ("bin:" + passive_tree.GRAPH,), passive_tree.TABLES)
+        out["schema"] = SCHEMA_TREE
+        out["tree"] = passive_tree.project_tree(files)
+        out["sources"] = {**out["sources"], "tree_files": {k: files["files"][k] for k in sorted(files["files"])},
+                          "tree_bundles": files["bundles"]}
     return out
 
 
@@ -208,8 +240,9 @@ def load(snapshot, digest, only=None, lexicon=1):
     only: a set of stat ids. Any other stat is refused as not pinned (an audit reproducing an older stat list).
     lexicon: the stat lexicon version (1 is the pinned default, 2 is round 3)."""
     from . import client_stats
-    if (not isinstance(snapshot, dict) or snapshot.get("schema") not in (SCHEMA, SCHEMA_OPTIONS)
-            or ("overrides" in snapshot) != (snapshot.get("schema") == SCHEMA_OPTIONS)
+    if (not isinstance(snapshot, dict) or snapshot.get("schema") not in (SCHEMA, SCHEMA_OPTIONS, SCHEMA_TREE)
+            or ("overrides" in snapshot) != (snapshot.get("schema") != SCHEMA)
+            or ("tree" in snapshot) != (snapshot.get("schema") == SCHEMA_TREE)
             or not isinstance(snapshot.get("nodes"), list) or not isinstance(snapshot.get("stat_text"), dict)
             or content_hash(snapshot) != digest):
         raise ValueError("invalid or stale passives snapshot")
@@ -229,8 +262,11 @@ def load(snapshot, digest, only=None, lexicon=1):
                 raise ValueError(f"{ctx}: stats must be [str, int]")
             _exact_int(s[1], ctx + ".stats")
         index[g] = n
-    if snapshot["schema"] == SCHEMA_OPTIONS:
+    if snapshot["schema"] != SCHEMA:
         index.overrides = _load_overrides(snapshot["overrides"], index)
+    if snapshot["schema"] == SCHEMA_TREE:
+        from . import passive_tree
+        index.tree = passive_tree.load_tree(snapshot["tree"], index, index.overrides)
     index.derived = derive_all(snapshot["stat_text"], only, lexicon)
     return index
 
@@ -281,6 +317,7 @@ if __name__ == "__main__":
     parser.add_argument("--install", type=Path, required=True)
     parser.add_argument("--tools", type=Path, required=True)
     parser.add_argument("--overrides", action="store_true", help="add the switchable node options (schema /3)")
+    parser.add_argument("--tree", action="store_true", help="add the node options and the passive tree (schema /4)")
     args = parser.parse_args()
-    snapshot = capture(args.install.resolve(), args.tools.resolve(), args.overrides)
+    snapshot = capture(args.install.resolve(), args.tools.resolve(), args.overrides, args.tree)
     print(snapshot["sources"]["steam_build"], content_hash(snapshot))
