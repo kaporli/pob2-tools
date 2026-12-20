@@ -1,0 +1,138 @@
+[
+ {
+  "source": "passive:3336",
+  "name": "CritMultiplier",
+  "kind": "INC",
+  "value": 20,
+  "tags_required": [],
+  "declare": [
+   "if you've consumed a Power Charge in the past 8 seconds"
+  ],
+  "applies_when_declared": true,
+  "applies_undeclared": false
+ },
+ {
+  "source": "passive:17548",
+  "name": "CritMultiplier",
+  "kind": "INC",
+  "value": 40,
+  "tags_required": [],
+  "declare": [
+   "if you haven't dealt a Critical Hit Recently"
+  ],
+  "applies_when_declared": true,
+  "applies_undeclared": false
+ },
+ {
+  "source": "passive:28044",
+  "name": "LightningDamage",
+  "kind": "INC",
+  "value": 40,
+  "tags_required": [],
+  "declare": [
+   "while affected by Herald of Thunder"
+  ],
+  "applies_when_declared": true,
+  "applies_undeclared": false
+ },
+ {
+  "source": "passive:28044",
+  "name": "ColdDamage",
+  "kind": "INC",
+  "value": 40,
+  "tags_required": [],
+  "declare": [
+   "while affected by Herald of Ice"
+  ],
+  "applies_when_declared": true,
+  "applies_undeclared": false
+ },
+ {
+  "source": "passive:28044",
+  "name": "FireDamage",
+  "kind": "INC",
+  "value": 40,
+  "tags_required": [],
+  "declare": [
+   "while affected by Herald of Ash"
+  ],
+  "applies_when_declared": true,
+  "applies_undeclared": false
+ },
+ {
+  "source": "passive:28835",
+  "name": "Damage",
+  "kind": "INC",
+  "value": 12,
+  "tags_required": [],
+  "declare": [
+   "while affected by a Herald"
+  ],
+  "applies_when_declared": true,
+  "applies_undeclared": false
+ },
+ {
+  "source": "passive:30615",
+  "name": "CritMultiplier",
+  "kind": "INC",
+  "value": 20,
+  "tags_required": [],
+  "declare": [
+   "if you've consumed a Power Charge in the past 8 seconds"
+  ],
+  "applies_when_declared": true,
+  "applies_undeclared": false
+ },
+ {
+  "source": "passive:36231",
+  "name": "CritMultiplier",
+  "kind": "INC",
+  "value": 20,
+  "tags_required": [],
+  "declare": [
+   "if you've consumed a Power Charge in the past 8 seconds"
+  ],
+  "applies_when_declared": true,
+  "applies_undeclared": false
+ },
+ {
+  "source": "passive:56453",
+  "name": "Damage",
+  "kind": "INC",
+  "value": 40,
+  "tags_required": [
+   "Attack"
+  ],
+  "declare": [
+   "while on Full Life"
+  ],
+  "applies_when_declared": true,
+  "applies_undeclared": false
+ },
+ {
+  "source": "passive:56453",
+  "name": "Damage",
+  "kind": "INC",
+  "value": 60,
+  "tags_required": [
+   "Attack"
+  ],
+  "declare": [
+   "while on Low Life"
+  ],
+  "applies_when_declared": true,
+  "applies_undeclared": false
+ },
+ {
+  "source": "passive:56847",
+  "name": "Damage",
+  "kind": "INC",
+  "value": 12,
+  "tags_required": [],
+  "declare": [
+   "while affected by a Herald"
+  ],
+  "applies_when_declared": true,
+  "applies_undeclared": false
+ }
+]

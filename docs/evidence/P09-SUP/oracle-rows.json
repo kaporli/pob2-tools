@@ -1,0 +1,416 @@
+[
+ {
+  "variant": "base",
+  "status": "ok",
+  "fields": [
+   [
+    "AverageHit",
+    17.85,
+    17.724,
+    true
+   ],
+   [
+    "Speed",
+    1.45,
+    1.4492753623188406,
+    true
+   ],
+   [
+    "HitChance",
+    100,
+    100,
+    true
+   ],
+   [
+    "ManaCost",
+    0,
+    0,
+    true
+   ]
+  ]
+ },
+ {
+  "variant": "cc2_d10",
+  "status": "ok",
+  "fields": [
+   [
+    "AverageHit",
+    22.575,
+    23.0412,
+    true
+   ],
+   [
+    "Speed",
+    1.45,
+    1.4492753623188406,
+    true
+   ],
+   [
+    "HitChance",
+    100,
+    100,
+    true
+   ],
+   [
+    "ManaCost",
+    0,
+    0,
+    true
+   ]
+  ]
+ },
+ {
+  "variant": "cc2_d12",
+  "status": "ok",
+  "fields": [
+   [
+    "AverageHit",
+    22.575,
+    22.68672,
+    true
+   ],
+   [
+    "Speed",
+    1.45,
+    1.4492753623188406,
+    true
+   ],
+   [
+    "HitChance",
+    100,
+    100,
+    true
+   ],
+   [
+    "ManaCost",
+    0,
+    0,
+    true
+   ]
+  ]
+ },
+ {
+  "variant": "cc2_d15",
+  "status": "ok",
+  "fields": [
+   [
+    "AverageHit",
+    22.05,
+    21.97776,
+    true
+   ],
+   [
+    "Speed",
+    1.45,
+    1.4492753623188406,
+    true
+   ],
+   [
+    "HitChance",
+    100,
+    100,
+    true
+   ],
+   [
+    "ManaCost",
+    0,
+    0,
+    true
+   ]
+  ]
+ },
+ {
+  "variant": "cc2_d20",
+  "status": "ok",
+  "fields": [
+   [
+    "AverageHit",
+    21,
+    20.91432,
+    true
+   ],
+   [
+    "Speed",
+    1.45,
+    1.4492753623188406,
+    true
+   ],
+   [
+    "HitChance",
+    100,
+    100,
+    true
+   ],
+   [
+    "ManaCost",
+    0,
+    0,
+    true
+   ]
+  ]
+ },
+ {
+  "variant": "hit_and_run",
+  "status": "ok",
+  "fields": [
+   [
+    "AverageHit",
+    17.85,
+    17.724,
+    true
+   ],
+   [
+    "Speed",
+    2.03,
+    2.0289819785820664,
+    true
+   ],
+   [
+    "HitChance",
+    100,
+    100,
+    true
+   ],
+   [
+    "ManaCost",
+    0,
+    0,
+    true
+   ]
+  ]
+ },
+ {
+  "variant": "hit_and_run_undeclared",
+  "status": "undeclared",
+  "fields": [
+   [
+    "AverageHit",
+    17.85,
+    17.724,
+    true
+   ],
+   [
+    "Speed",
+    2.03,
+    1.4492753623188406,
+    false
+   ],
+   [
+    "HitChance",
+    100,
+    100,
+    true
+   ],
+   [
+    "ManaCost",
+    0,
+    0,
+    true
+   ]
+  ]
+ },
+ {
+  "variant": "cc2_and_hit_and_run",
+  "status": "ok",
+  "fields": [
+   [
+    "AverageHit",
+    21,
+    20.91432,
+    true
+   ],
+   [
+    "Speed",
+    2.03,
+    2.0289819785820664,
+    true
+   ],
+   [
+    "HitChance",
+    100,
+    100,
+    true
+   ],
+   [
+    "ManaCost",
+    0,
+    0,
+    true
+   ]
+  ]
+ },
+ {
+  "variant": "cc1_d20",
+  "status": "ok",
+  "fields": [
+   [
+    "AverageHit",
+    19.95,
+    19.85088,
+    true
+   ],
+   [
+    "Speed",
+    1.45,
+    1.4492753623188406,
+    true
+   ],
+   [
+    "HitChance",
+    100,
+    100,
+    true
+   ],
+   [
+    "ManaCost",
+    0,
+    0,
+    true
+   ]
+  ]
+ },
+ {
+  "variant": "eva_base",
+  "status": "ok",
+  "fields": [
+   [
+    "AverageHit",
+    17.4505,
+    17.32732,
+    true
+   ],
+   [
+    "Speed",
+    1.45,
+    1.4492753623188406,
+    true
+   ],
+   [
+    "HitChance",
+    53,
+    53,
+    true
+   ],
+   [
+    "ManaCost",
+    0,
+    0,
+    true
+   ]
+  ]
+ },
+ {
+  "variant": "eva_heightened_accuracy",
+  "status": "ok",
+  "fields": [
+   [
+    "AverageHit",
+    17.561,
+    17.43704,
+    true
+   ],
+   [
+    "Speed",
+    1.45,
+    1.4492753623188406,
+    true
+   ],
+   [
+    "HitChance",
+    66,
+    66,
+    true
+   ],
+   [
+    "ManaCost",
+    0,
+    0,
+    true
+   ]
+  ]
+ },
+ {
+  "variant": "cost_base",
+  "status": "ok",
+  "fields": [
+   [
+    "ManaCost",
+    9,
+    9,
+    true
+   ]
+  ]
+ },
+ {
+  "variant": "cost_cc2",
+  "status": "ok",
+  "fields": [
+   [
+    "ManaCost",
+    10,
+    10,
+    true
+   ]
+  ]
+ },
+ {
+  "variant": "cost_cc2_lvl5",
+  "status": "ok",
+  "fields": [
+   [
+    "ManaCost",
+    18,
+    18,
+    true
+   ]
+  ]
+ },
+ {
+  "variant": "cost_cc2_lvl10",
+  "status": "ok",
+  "fields": [
+   [
+    "ManaCost",
+    31,
+    31,
+    true
+   ]
+  ]
+ },
+ {
+  "variant": "cost_cc2_lvl15",
+  "status": "ok",
+  "fields": [
+   [
+    "ManaCost",
+    48,
+    48,
+    true
+   ]
+  ]
+ },
+ {
+  "variant": "cost_cc1",
+  "status": "ok",
+  "fields": [
+   [
+    "ManaCost",
+    10,
+    10,
+    true
+   ]
+  ]
+ },
+ {
+  "variant": "cost_two_supports",
+  "status": "ok",
+  "fields": [
+   [
+    "ManaCost",
+    11,
+    11,
+    true
+   ]
+  ]
+ }
+]

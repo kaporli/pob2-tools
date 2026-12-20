@@ -211,7 +211,7 @@ def test_v1_and_v2_are_retired():
         with pytest.raises(ValueError, match="retired.*v3"):
             project_supports(t, catalog)
     with pytest.raises(ValueError, match="unknown support catalog"):
-        project_supports(t, "v4")
+        project_supports(t, "v5")
 
 
 def _clients(pairs):

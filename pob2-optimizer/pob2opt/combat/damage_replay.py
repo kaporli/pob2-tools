@@ -56,6 +56,9 @@ class HitRequest:
     ascendancy: str | None = None
     # #298, opt-in: a combat.charges.ChargeMethod for a skill that consumes charges (needs `enable_charges`). Default None refuses it.
     charges: object = None
+    # Catalog v4: the distance to the target in metres (int or Fraction, whole tenths). A support whose damage scales with distance
+    # (Close Combat) applies only when it is declared. Default None keeps every earlier result.
+    distance: object = None
 
 
 @dataclass(frozen=True)
@@ -257,12 +260,13 @@ class DamageReplay:
         if self._sets:
             self._parts = self._load_parts(damage.get("parts"))
         if self._crit:
-            if damage.get("supports_catalog") not in ("v1", "v2", "v3"):
+            if damage.get("supports_catalog") not in ("v1", "v2", "v3", "v4"):
                 raise ValueError("unknown support catalog")
             self._crits = self._load_crit(damage.get("crit"))
         self._v4 = False
         # typed-hit/8 exists when the snapshot carries v3 support entries; a snapshot without supports keeps its rule.
-        self._v3 = self._crit and damage.get("supports_catalog") == "v3" and bool(damage.get("supports"))
+        self._v3 = self._crit and damage.get("supports_catalog") in ("v3", "v4") and bool(damage.get("supports"))
+        self._v4_supports = damage.get("supports_catalog") == "v4"
         if passives is not None or gear is not None:
             # A snapshot that is not supplied contributes no modifiers.
             self._passives = passives_catalog.load(*passives, lexicon=lexicon) if passives is not None else {}
@@ -632,11 +636,16 @@ class DamageReplay:
             weapon_us = 0
         details = before = None
         support_rows = []
+        cost_pct = 100
         if self._v3:
+            dm = None if req.distance is None else Fraction(req.distance) * 10
+            if dm is not None and (isinstance(req.distance, bool) or req.distance < 0 or dm.denominator != 1):
+                raise ValueError("distance must be a nonnegative number of metres in tenths")
             for key in req.supports:
                 entry = self._supports.get(key)
                 if entry is not None and is_v3(entry):
-                    support_rows += v3_rows(key, entry, self.support_wording)
+                    support_rows += v3_rows(key, entry, self.support_wording, None if dm is None else int(dm))
+                    cost_pct = cost_pct * Fraction(entry.get("cost_pct", 100), 100)
         if self._typed:
             key = req.skill, req.level
             meta = self._meta[key]
@@ -655,7 +664,7 @@ class DamageReplay:
                 mods = modifiers.bucket(char.rows + support_rows, scope if scope is not None else self._tags[req.skill], attack,
                                         modifiers.local_accuracy_row(block) if local else (),
                                         tuple(char.local), self.weapon_flags(weapon, attack), req.conditions, req.counts,
-                                        ks)
+                                        ks, self._v4_supports)
                 if r3 is not None:
                     mods.applied += r3.applied
                     mods.unapplied += r3.unapplied
@@ -728,13 +737,13 @@ class DamageReplay:
         action = Action(req.at_us, req.skill, req.target, amount, 0, delay_us=req.delay_us,
                         secondary=details.secondary if details else (), before_mitigation=before)
         speed = req.speed_pct
-        if mods is not None and mods.speed_inc:
+        if mods is not None and (mods.speed_inc or mods.speed_more):
             factor = mods.speed_factor_pct()
             if factor <= 0 or type(speed) is not int or speed * factor % 100:
                 raise ValueError("speed must stay a positive whole percent")
             speed = speed * factor // 100
         timed = TimedRequest(action, req.level, "attack" if attack else "cast", weapon_us,
-                             speed, req.recovery_pct, req.drain_during_action, cost_mult, req.charges)
+                             speed, req.recovery_pct, req.drain_during_action, cost_mult, req.charges, cost_pct)
         return timed, hit
 
     def _options(self, req):

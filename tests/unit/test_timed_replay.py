@@ -140,6 +140,18 @@ def test_cost_multiplier_pays_the_mana_cost_and_the_drain_that_many_times():
         assert go(build(), [TimedRequest(act(), 1, "cast", cost_mult=bad)]).status == "unsupported"
 
 
+def test_cost_percent_multiplies_first_and_rounds_down_once():
+    # Support catalog v4: two supports at 130 percent each are a product of 169 percent, then one floor (3 x 1.69 = 5.07).
+    from fractions import Fraction
+    product = Fraction(130) * Fraction(130) / 100
+    assert go(build(), [TimedRequest(act(), 1, "cast", cost_pct=product)]).bindings[0].amount == 5
+    # Floors between the steps would give 3 (3 x 1.3 = 3.9, then 3 x 1.3 again).
+    assert go(build(), [TimedRequest(act(), 1, "cast", cost_pct=130)]).bindings[0].amount == 3
+    assert go(build(), [TimedRequest(act(), 1, "cast", cost_pct=100)]).bindings[0].amount == 3
+    for bad in (0, -1, 1.5, True):
+        assert go(build(), [TimedRequest(act(), 1, "cast", cost_pct=bad)]).status == "unsupported"
+
+
 def test_pays_mana_reads_the_cost_components():
     replay = TimedReplay(*build())
     assert replay.pays_mana("fire", 1) and not replay.pays_mana("fire", 99) and not replay.pays_mana("none", 1)

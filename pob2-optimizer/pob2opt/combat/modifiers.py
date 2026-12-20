@@ -137,6 +137,7 @@ class Bucket:
     acc_base: int = 0
     acc_inc: int = 0
     speed_inc: int = 0
+    speed_more: list = field(default_factory=list)  # catalog v4: MORE Speed values of the supports
     acc_more: list = field(default_factory=list)   # keystone flags (#258): MORE accuracy values
     never_crit: bool = False                       # keystone flag: the hit cannot crit
     applied: list = field(default_factory=list)    # (source, name, kind, value)
@@ -173,8 +174,13 @@ class Bucket:
         return 1 + max(rnd(extra, 2), Fraction(0))
 
     def speed_factor_pct(self):
-        """speed = 1 / (time / round(1 + inc / 100, 2)), as a whole percent."""
-        return 100 + self.speed_inc
+        """speed = 1 / (time / round((1 + inc / 100) * more, 2)), as a whole percent (more = product of the MORE Speed rows)."""
+        if not self.speed_more:
+            return 100 + self.speed_inc
+        f = Fraction(100 + self.speed_inc, 100)
+        for v in self.speed_more:
+            f *= Fraction(100 + v, 100)
+        return int(rnd(f, 2) * 100)
 
 
 def _scope(row, flags, keywords):
@@ -245,7 +251,7 @@ def conditions_hold(row, conditions, counts=None):
 
 
 def bucket(rows, tags, attack, extra=(), weapon_slots=(), weapon_flags=None, conditions=frozenset(), counts=None,
-           keystones=None):
+           keystones=None, support_more=False):
     """Sort rows into the hit model's buckets. Every row ends up applied or unapplied with a reason.
 
     weapon_slots: worn weapon slots. Their converted global rows apply to attacks only.
@@ -299,6 +305,12 @@ def bucket(rows, tags, attack, extra=(), weapon_slots=(), weapon_flags=None, con
             if not why:
                 t, end = _FLAT[name]
                 b.flat.setdefault(t, [0, 0])[end] += value
+        elif name in ("Speed", "Accuracy") and kind == "MORE" and support_more and src.startswith("support:"):
+            # Catalog v4: the supports' MORE Speed and MORE Accuracy rows (other sources keep the listed-not-guessed refusal below).
+            if name == "Accuracy" and not attack:
+                why = why or "spell hits cannot miss"
+            if not why:
+                (b.speed_more if name == "Speed" else b.acc_more).append(value)
         elif name in _KINDS:
             if kind not in _KINDS[name]:
                 # e.g. "more Attack Speed" from the game text: listed, not guessed.

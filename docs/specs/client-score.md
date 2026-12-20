@@ -203,8 +203,38 @@ anointment-only, jewel socket or ascendancy start flag; mods with `Domain` ITEM,
 `scripts/supports_ceiling.py`. A support is reachable when every stat it carries is modeled, neutral or ignored by catalog v3, or refused only
 for a mechanic a single hit cannot represent: trigger, totem, mine (and trap), duration only, chain, fork or pierce. The mapping is an explicit
 table of regexes on the stat id (and on added skill types); a stat that matches none is `unmapped` and keeps the support out. Implicit stats,
-added skill types that are not markers, weapon restrictions and cost or reservation multipliers are structural and counted apart. The
+added skill types that are not markers, weapon restrictions and cost or reservation multipliers are structural and counted apart. `--catalog v4` reruns it on the v4 catalog (a cost multiplier is then not structural). The
 regexes are the argument to have: the `trigger` and `duration only` ones are broad. Result in the evidence README.
+
+## Support catalog v4 (#305, opt-in)
+
+`from_client(..., supports="v4")`, `typed_v3.capture(..., "v4")`: v3 plus three admissions. The default stays v3 (damage hash `890901cb...`
+unchanged); v4 has its own damage hash (`0635adbb...`, 42 supports against 24). Opt-in only: the support rows of a build that names a v4
+support are not read by v3.
+
+* Cost multiplier: a support's `CostMultiplier` is no longer a structural refusal (a `ReservationMultiplier` other than 100 still is).
+  The entry carries `cost_pct`; the replay multiplies the percents of the selected supports and `TimedRequest.cost_pct` applies the
+  product to the Mana (and Mana per minute) cost: the product is exact, then rounded down to a whole number once (model choice; the oracle cost values agree). This
+  admits 16 more supports whose only blocker was the multiplier (list in the evidence README). v4 refuses a support whose modeled stat
+  is penetration, which no bucket of a plain hit reads (Elemental Penetration).
+* Usage condition (Hit and Run, stat `skill_unusable_until_moved_X_distance`, value in tenths of a metre): the stat adds no row. Its client
+  words ("after you have moved 10 metres") become a `requires` entry on every row of the support, so the rows apply only when the caller
+  declares that condition (`HitRequest.conditions`, `Build.conditions`). The added type `HasUsageCondition` counts as a marker only for a
+  support that carries the stat. Never assumed. Each use needs the movement again ("become unusable again after use"): that is the
+  caller's to declare, the engine does not track it.
+* MORE Speed and MORE Accuracy from a support (`support:` rows only, v4 only) now apply: the speed factor is `round((1 + inc/100) * product of
+  more, 2)`; accuracy takes the exact product of the more values, for attacks. Other MORE Speed and Accuracy rows stay listed unapplied.
+* Distance ramp (Close Combat I and II, `support_close_combat_attack_damage_+%_final_from_distance`): the client text gives the full value
+  within 1 metre and none from 3.5 metres, "scaling down" between. Model choice: a straight line between the two, the value rounded half up
+  to a whole percent (30 at 1 metre, 18 at 2, 0 at 3.5). The distance is an input (`HitRequest.distance`, `Build.distance`, metres in whole
+  tenths); undeclared, the row is unapplied with the reason "distance not declared". No distance is assumed.
+
+Declarable condition wordings of the P09 reference rows (matching is verbatim against `HitRequest.conditions`; `scripts/check_reference_conditions.py`
+lists them from the client): `while affected by a Herald` (tree 28835, 56847), `while affected by Herald of Thunder` / `of Ice` / `of Ash`
+(28044, one per element), `while on Full Life` (56453; the same node's `while on Low Life` row is a separate wording), `if you've consumed a
+Power Charge in the past 8 seconds` (3336, 30615, 36231), `if you haven't dealt a Critical Hit Recently` (17548), `after you have moved 10 metres`
+(Hit and Run). A specific Herald wording does not imply `while affected by a Herald`: declare both. Which of them a reference assumes is not
+decided here.
 
 ## #259 cleanup
 
