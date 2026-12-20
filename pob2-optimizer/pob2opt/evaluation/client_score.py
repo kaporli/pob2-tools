@@ -669,7 +669,7 @@ def support_wording_hash(wording):
 
 
 def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", coverage="rows", support_wording=None, round3=False,
-                mana=False, passives="v2", tree="", defence_stats=False):
+                mana=False, passives="v2", tree="", links2=False, defence_stats=False):
     """A ClientScorer from a Steam install and the reader tools, every snapshot pinned to a given SHA-256.
 
     hashes: {name: hash} for PIN_KEYS, and optionally "jewels" (catalog.jewels/1, #247), "keystones" (catalog.keystones/1,
@@ -692,7 +692,9 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", cove
     (hit, defences, mana), and the rule id gains `+options`. "v4" is /3 plus the passive tree (catalog.passives/4). tree (#303, needs
     "v4"): "on-tree" or "connected" refuses a build with nodes off the tree (or not joined to the class start); the rule id gains
     `+tree` or `+tree-connected`. Optional hashes "item_quality" (catalog.item_quality/1, #305: worn items' "quality" is applied, 0 to the
-    client maximum; the rule id gains `+quality`) and "marks" (catalog.mark_effects/1, needs round3: the enemy state ("Marked", effect id))."""
+    client maximum; the rule id gains `+quality`) and "marks" (catalog.mark_effects/1, needs round3: the enemy state ("Marked", effect id)).
+    links2 (#313): cost, timing, profile and damage snapshots are the /2 captures (`gem_links2`: the additional effects of gems, such as
+    Dreamer's Wrath, are replayable) and conversions is /3; the hashes are those of the /2 snapshots. Default False keeps every pin."""
     from ..catalog import (action_profiles, enemy_states, gear, jewels, keystones, passives as passives_catalog, skill_conversions, skill_costs, skill_timing, typed_v3)
     if "enemy_states" in hashes and not round3:
         raise ValueError("an enemy states hash needs round3")
@@ -704,13 +706,16 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", cove
     constants = client_constants.capture_pinned(install, tools, hashes["constants"], defence=defence_stats)
     inputs = []
     for module, key in ((skill_costs, "cost"), (skill_timing, "timing"), (action_profiles, "profile"), (typed_v3, "damage")):
-        inputs.extend((module.capture(install, tools, supports) if module is typed_v3 else module.capture(install, tools),
-                       hashes[key]))
+        if links2:  # #313: the /2 snapshots (additional effects of gems), pinned by the caller's hashes
+            snap = (module.capture(install, tools, supports, links2=True) if module is typed_v3 else module.capture2(install, tools))
+        else:
+            snap = module.capture(install, tools, supports) if module is typed_v3 else module.capture(install, tools)
+        inputs.extend((snap, hashes[key]))
     costs = inputs[0]
     if passives not in ("v2", "v3", "v4"):
         raise ValueError(f"unknown passives snapshot {passives!r}")
     pas, gears = passives_catalog.capture(install, tools, overrides=passives == "v3", tree=passives == "v4"), gear.capture(install, tools)
-    conv = skill_conversions.capture(install, tools)
+    conv = skill_conversions.capture(install, tools, links2=links2)
     classes = class_base.capture(install, tools)
     jewel_snap = jewels.capture(install, tools) if "jewels" in hashes else None
     keystone_snap = keystones.capture(install, tools) if "keystones" in hashes else None
