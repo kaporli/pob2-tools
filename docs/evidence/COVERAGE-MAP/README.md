@@ -1,52 +1,64 @@
 # Coverage map evidence (#317)
 
 Kind of evidence: independently measured on the client files, classified by the engine's own readers. Spec: `docs/specs/coverage-map.md`.
-No Path of Building data is used.
+No Path of Building data is used. Only `modeled` units count toward coverage.
 
-Steam build 27491293. Snapshot hashes (SHA-256): `client_stats` `0d1b66c8...`, `support_text` `428821e7...`, `passives` `1af67a98...`,
-`keystones` `7501e7ae...` (full values in `coverage-map.json`).
+Steam build 27491293, schema `b7b9b258...`. Snapshot hashes (SHA-256): `client_stats` `0d1b66c8...`,
+`support_text` `428821e7...`, `passives` `1af67a98...`, `keystones` `7501e7ae...`
+(full values in `coverage-map.json`).
 
 ## Headline
 
-| Category | Coverage | Modeled | Partial | Missing | Units |
-|---|---|---|---|---|---|
-| overall (pooled, CI tracked) | 26.80% | 7356 | 6 | 20083 | 27445 |
-| skills | 9.60% | 728 | 0 | 6857 | 7585 |
-| supports | 18.54% | 287 | 0 | 1261 | 1548 |
-| mods (rollable and unique) | 33.79% | 3985 | 2 | 7808 | 11795 |
-| passives (tree, ascendancies, keystones) | 36.15% | 2356 | 4 | 4157 | 6517 |
-| balanced (mean of the four) | 24.52% | | | | |
-| mechanic families (mean of 35) | 20.87% | | | | |
+| Category | Coverage | modeled | partial | conditional | neutral | ignored | gate | missing | Units |
+|---|---|---|---|---|---|---|---|---|---|
+| overall (pooled, CI tracked) | 16.09% | 4646 | 292 | 2595 | 34 | 102 | 2 | 21196 | 28867 |
+| skills | 9.04% | 686 | 0 | 0 | 0 | 0 | 0 | 6899 | 7585 |
+| supports | 9.63% | 149 | 0 | 0 | 34 | 102 | 2 | 1261 | 1548 |
+| mods (rollable, unique, implicit, runes, soul cores) | 22.67% | 2996 | 270 | 1085 | 0 | 0 | 0 | 8866 | 13217 |
+| passives (tree, ascendancies, keystones) | 12.51% | 815 | 22 | 1510 | 0 | 0 | 0 | 4170 | 6517 |
+| balanced (mean of the four) | 13.46% | | | | | | | | |
+| mechanic families (mean of 35) | 15.37% | | | | | | | | |
 
-Entities: skills 2 modeled, 253 partial, 464 missing of 719 (a skill is modeled only when every one of its stats has an engine reader). Supports 42 modeled, 168 partial, 575 missing of 785 (catalog v4).
+Statuses: `partial` is scored only in an opt-in model (Mana) or a mix; `conditional` needs a condition nothing evaluates;
+`neutral`, `ignored` and `gate` are support stats the catalog sets apart and does not apply; `missing` has no reader, no consumer
+or no scoring path. A condition counts as modeled only when the uptime model (`combat.uptime.classify`, opt-in) evaluates it: 119
+mod and node units (76 hit rows, 43 survival rows). Enemy states are caller inputs and stay conditional.
 
-Groups: item prefix mods 56.8%, item suffix 28.0%, item unique 29.2%, jewel unique 29.5%, flask mods 0% (no flask model). Passives:
-small 40.7%, notable 31.9%, ascendancy small 49.6%, ascendancy notable 9.0%, keystone 15.8% (6 of 38). Skills: hit skills 18.6% of
-their stats, delivery and effect families 0%.
+Entities: skills 2 modeled, 232 partial, 485 missing of 719. A skill is modeled only when every one of
+its stats has an engine reader, so the skill number is low by construction. Supports (catalog v4) 27 modeled, 97 partial,
+661 missing of 785; a support with a neutral, ignored or gate stat is partial.
+
+Groups: item prefix mods 40.08%, item suffix 17.56%, item unique 21.53%, item implicit
+9.31% (each base implicit counted once), runes 24.11% (bonded 24.04%), soul cores
+12.09%, flask mods 0% (no flask model), crafted unique 51.35%, reforged and conqueror mods 0%. Passives: small
+13.32%, notable 11.84%, ascendancy small 24.79%, ascendancy notable
+1.38%, keystone 15.79%. Skills: hit skills 19.49% of their stats (gems), item-granted
+19.28%, ascendancy-granted 30.30%; delivery and effect families 0%.
 
 ## Top 15 work packages by distinct stats unlocked
 
 | Rank | Package | Stats | Units |
 |---|---|---|---|
-| 1 | triggers and meta skills | 589 | 1501 |
-| 2 | minions and companions | 569 | 1413 |
-| 3 | auras, buffs and reservation | 494 | 1074 |
-| 4 | charges and resource economy | 394 | 851 |
-| 5 | shock, freeze, chill and electrocute | 301 | 968 |
-| 6 | flasks and charms | 269 | 695 |
-| 7 | totems, ballistae and banners | 257 | 639 |
-| 8 | stun, pin and crowd control | 248 | 756 |
-| 9 | item properties | 235 | 400 |
-| 10 | skill timing: cooldown, duration, speed, cost | 228 | 674 |
-| 11 | traps and mines | 228 | 631 |
-| 12 | leech, regeneration and recovery | 214 | 1097 |
-| 13 | projectiles, chain and fork | 210 | 803 |
-| 14 | bleeding and poison | 200 | 542 |
-| 15 | light, visuals and other utility | 199 | 1232 |
+| 1 | auras, buffs and reservation | 609 | 1461 |
+| 2 | triggers and meta skills | 603 | 1519 |
+| 3 | minions and companions | 590 | 1471 |
+| 4 | conditions and enemy states | 519 | 2752 |
+| 5 | charges and resource economy | 394 | 887 |
+| 6 | shock, freeze, chill and electrocute | 334 | 1062 |
+| 7 | flasks and charms | 270 | 710 |
+| 8 | totems, ballistae and banners | 261 | 645 |
+| 9 | stun, pin and crowd control | 250 | 798 |
+| 10 | item properties | 250 | 429 |
+| 11 | light, visuals and other utility | 228 | 1233 |
+| 12 | traps and mines | 228 | 631 |
+| 13 | skill timing: cooldown, duration, speed, cost | 224 | 660 |
+| 14 | leech, regeneration and recovery | 223 | 1168 |
+| 15 | bleeding and poison | 212 | 586 |
 
-The full table, the groups and the family coverage are in `coverage-map.md`. "light, visuals and other utility" is the family of stats whose
-id names art, sound or display; it is probably not engine work and is listed so it can be checked. A stat counts in one package only
-(its first matching family), so a package can unlock fewer stats than listed when another reader also blocks them.
+The full table, the groups and the family coverage are in `coverage-map.md`. "conditions and enemy states" holds every conditional unit:
+the work is evaluating the condition, not the stat. "light, visuals and other utility" is the family of stats whose id names art,
+sound or display; it is probably not engine work and is listed so it can be checked. A stat counts in one package only (its first
+matching family), so a package can unlock fewer stats than listed when another reader also blocks them.
 
 ## Files
 
@@ -66,20 +78,32 @@ PYTHONPATH="pob2-optimizer;scripts" python scripts/coverage_map.py \
   --json docs/evidence/COVERAGE-MAP/coverage-map.json --md docs/evidence/COVERAGE-MAP/coverage-map.md
 ```
 
-Collecting takes about 90 seconds. With the cache directory the analysis alone needs no client. Two runs, one with a fresh collection
-and one from the cache of an earlier collection, gave byte-identical `coverage-map.json`.
+Collecting takes about 90 seconds. With the cache directory the analysis alone needs no client.
 
-Check against this record (exit 1 when a pin differs or the overall number falls):
+## Guard
+
+With the client (the only check that is honest about the engine and the client):
 
 ```
-PYTHONPATH="pob2-optimizer;scripts" python scripts/coverage_map.py --cache <dir> --baseline docs/evidence/COVERAGE-MAP/coverage-map.json
+PYTHONPATH="pob2-optimizer;scripts" python scripts/coverage_map.py --install <game> --tools <tools> --cache <dir> \
+  --baseline docs/evidence/COVERAGE-MAP/coverage-map.json
 ```
 
-Tests: `python -m pytest tests/unit/test_coverage_map.py -q` (CPython 3.10 and 3.12, offline, synthetic collection).
+It reads the pins from the live client (build, schema digest, the four snapshot hashes), checks the cache against them, and exits 1 when
+a pin differs or any category or the pooled number falls. A malformed record exits 2.
+
+In CI (`offline-tests.yml`, step "Coverage map record"): `python scripts/coverage_map.py --check-record docs/evidence/COVERAGE-MAP/coverage-map.json`
+checks, with no client, that the committed record has valid pins and that its counts add up (statuses to units, groups to categories,
+categories to the pooled number). CI cannot check that the record matches the engine or the client: that needs the install, and the cache
+holds client text that this repository does not publish. An engine change that models more must refresh the record in the same change,
+and a reviewer reruns the guard above with the client.
+
+Tests: `python -m pytest tests/unit/test_coverage_map.py -q` (CPython 3.10 and 3.12, offline, synthetic collection, plus the committed record).
 
 ## Limits
 
 * The mechanic family is a first-match regular expression table. The category numbers do not use it; the grouping of the backlog does.
-* Skills count a stat modeled only when an engine skill reader names it, so the skill number is low by construction: the engine reads
-  damage levels, conversions, geometry and charges from a skill, not its other stats (movement while performing, duration, and so on).
-* Mod domains other than item, flask and jewel are excluded (counts in `excluded_mod_domains`).
+* Skills count a stat modeled only when an engine skill reader names it: the engine reads damage levels, conversions, geometry and charges
+  from a skill, not its other stats (movement while performing, duration, and so on).
+* A granted skill is tagged by its grant (ascendancy, passive, item); some of them are also obtainable as gems.
+* Mod domains other than item, flask, jewel, crafted, reforged and conqueror are excluded (counts in `excluded_mod_domains`).

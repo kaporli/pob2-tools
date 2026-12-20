@@ -1,29 +1,33 @@
 """Game-wide coverage map of the client-data engine (#317).
 
 Every unit the game puts in front of a character is classified by the engine's own readers (and its most complete
-opt-ins) as modeled, partial or missing, with a reason and a mechanic family:
+opt-ins) with a status, a reason and a mechanic family. Only `modeled` counts toward coverage. The other statuses are
+partial (scored only in an opt-in model, or a mix), conditional (needs a condition nothing evaluates), neutral, ignored and
+gate (support stats the catalog sets apart), and missing.
 
-  skills      every player active skill (a gem's effect that is not a support) and each stat of its stat sets
+  skills      every non-support effect of a gem row (gems, and skills granted by items, passives and ascendancies) and each
+              stat of its stat sets
   supports    every support gem (catalog v4 verdict) and each of its stats
-  mods        every stat slot of the rollable (prefix, suffix, corrupted) and unique-generation mods of item, flask and jewel
-              domains
-  passives    every stat of every node of the character passive tree and the ascendancies, keystones read by the
-              keystone rules
+  mods        every stat slot of rollable (prefix, suffix, corrupted), unique and base implicit mods of the item, flask, jewel,
+              crafted, reforged and conqueror domains, and of every rune and soul core
+  passives    every stat of every node of the character passive tree and the ascendancies, keystones read by the keystone rules
   families    the mechanic families of all the stat units above, from the stat id grammar and the English description text
 
-A unit is one entity-stat occurrence. The headline of a category is modeled units over all units of the category (partial
-counts as not modeled). The overall number is modeled over all units of skills, supports, mods and passives pooled. The
-balanced number is the mean of the four category numbers. The families number is the mean of the coverage of each family.
-The backlog groups every unit that is not modeled by its mechanic family: one work package per family, ranked by the number
-of distinct stat ids it would unlock.
+A unit is one entity-stat occurrence. The headline of a category is modeled units over all units of the category. The overall
+number is modeled over all units of the four categories pooled. The balanced number is the mean of the four category
+numbers. The families number is the mean of the coverage of each family. The backlog groups every unit that is not modeled by
+its mechanic family, ranked by the number of distinct stat ids it would unlock.
 
-The collector reads the client with the engine's capture functions (one install, one tools directory) and can store the
-reduced result as JSON (`--cache`), which `analyse` reads without the client. Snapshots are pinned by the Steam build and the
-content hash of each captured snapshot; `--baseline` compares them and the overall number with a recorded run.
+The collector reads the client with the engine's capture functions and can store the reduced result as JSON (`--cache`), which
+`analyse` reads without the client. Snapshots are pinned by the Steam build, the schema digest and the content hash of each
+captured snapshot. `--baseline` reads the pins from the live client when --install is given (the cache is then only checked
+against it), fails when a pin differs or any category falls, and rejects a malformed record. `--check-record` is the offline
+check: it needs no client and verifies that a recorded report is well formed and adds up.
 
 Usage: python scripts/coverage_map.py --install <game> --tools <reader tools> [--cache DIR] [--json out.json]
            [--md out.md] [--baseline recorded.json [--tolerance 0.0]]
        python scripts/coverage_map.py --cache DIR --json out.json     (no client: reads the cached collection)
+       python scripts/coverage_map.py --check-record recorded.json    (no client, no cache)
 """
 from __future__ import annotations
 
@@ -39,11 +43,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 SCHEMA = "coverage_map/1"
 CATEGORIES = ("skills", "supports", "mods", "passives")
-STATUSES = ("modeled", "partial", "missing")
-MODERN_DOMAINS = {"item": 1}
+STATUSES = ("modeled", "partial", "conditional", "neutral", "ignored", "gate", "missing")
 ROLLABLE_GENERATIONS = {1: "prefix", 2: "suffix", 5: "corrupted"}
 UNIQUE_GENERATION = 3
-SKILL_ARTIFACT = "skill"
 
 # ---------------------------------------------------------------------------------------------------------------------
 # Mechanic families: (family, work package text, regex over the stat id and the English description). First match wins.
@@ -176,13 +178,36 @@ DELIVERY = (
     ("triggers and meta skills", {"Meta", "Triggered", "InbuiltTrigger", "Invocation", "SkillGrantedBySupport",
                                   "ReadiedSkill", "EmpowersOtherSkill"}),
 )
-EFFECTS = (
+# A skill with one of these types is a standing effect (herald, aura, persistent buff, curse, mark, warcry) even when it
+# also carries `Hit` for the damage its effect deals: the engine models the hit of a cast skill, not a standing effect.
+STANDING = (
     ("curses, marks and warcries", {"AppliesCurse", "Mark", "Warcry"}),
-    ("auras, buffs and reservation", {"Aura", "Buff", "HasReservation", "ReservesManually", "Persistent", "Guard", "Link",
-                                      "AffectsPresence", "OngoingSkill", "Orb"}),
+    ("auras, buffs and reservation", {"Herald", "Aura", "HasReservation", "ReservesManually", "Persistent", "OngoingSkill"}),
+)
+EFFECTS = (
+    ("auras, buffs and reservation", {"Buff", "Guard", "Link", "AffectsPresence", "Orb"}),
     ("movement and travel", {"Movement", "Travel", "Blink", "Jumping"}),
     ("damage over time", {"DamageOverTime", "DegenOnlySpellDamage"}),
 )
+
+# Row names the stat lexicon produces that a scoring path reads, with the module that reads them. A row whose name is not here
+# is not counted as modeled even when `client_stats` has a consumer for it. tests/unit/test_coverage_map.py checks that each
+# module exists and mentions the name (or its stem for the resistance names, which the module composes).
+SCORED = {
+    **{n: "combat/modifiers.py (hit model)" for n in (
+        "Damage", "PhysicalDamage", "FireDamage", "ColdDamage", "LightningDamage", "ChaosDamage", "ElementalDamage",
+        "Accuracy", "CritChance", "CritMultiplier", "Speed")},
+    **{n: "combat/modifiers.py, combat/defences.py (attributes feed accuracy and pools)" for n in ("Str", "Dex", "Int")},
+    **{n: "combat/defences.py (survival)" for n in (
+        "Life", "EnergyShield", "Armour", "Evasion", "ArmourAndEvasion", "ElementalResist", "ElementalResistMax",
+        "FireResist", "ColdResist", "LightningResist", "ChaosResist",
+        "FireResistMax", "ColdResistMax", "LightningResistMax", "ChaosResistMax")},
+}
+OPT_IN = {"Mana": "combat/mana_model.py (opt-in mana model; the default scorer does not pay mana)"}
+UNSCORED = {"Spirit": "the Spirit pool is computed by combat/defences.py but no score reads it"}
+RECENTLY_S = 4  # the uptime model's "recently" window (ClientStrings, see docs/specs/condition-uptime.md)
+
+SUPPORT_BUCKETS = ("neutral", "ignored", "gate")
 
 # ---------------------------------------------------------------------------------------------------------------------
 # Engine readers: the stat ids each engine consumer claims. Imported from the engine, never copied.
@@ -224,18 +249,46 @@ def _english(entry):
     return stat_text.clean(shown[0]["text"])
 
 
+def evaluated_condition(wording):
+    """True when the uptime model (`combat.uptime.classify`, opt-in `score_uptime`) evaluates the condition from the build.
+    Enemy states (frozen, withered, exposure and so on) are inputs the caller declares, so they are not evaluated."""
+    from pob2opt.combat import uptime
+    return uptime.classify(wording, RECENTLY_S) is not None
+
+
 def classify_derived(stat, stats, texts, lex):
-    """(status, reader, reason) of a stat the engine reads through the stat lexicon (mods and passive nodes)."""
+    """(status, reader, reason) of a stat the engine reads through the stat lexicon (mods and passive nodes).
+
+    modeled: every row has a consumer, the row name is traced to a scoring path (SCORED) and each condition of the row is
+    evaluated by the uptime model. conditional: a scored row that needs a condition nothing evaluates. partial: a row that is
+    only scored in an opt-in model, or a mix of the other statuses. missing: no template, no consumer, or no scoring path."""
     from pob2opt.catalog import client_stats
     result = client_stats.derive(stat, stats.get(stat), texts.get(stat), lex)
     if not result["templates"]:
         return "missing", "", result["reason"]
-    rows = client_stats.rows(stat, 1, "coverage_map", result)
-    free = [r for r in rows if "unapplied" not in r]
-    if len(free) == len(rows):
-        return "modeled", "stat lexicon" + (" (condition)" if result["requires"] else ""), ""
-    why = sorted({r["unapplied"] for r in rows if "unapplied" in r})[0]
-    return ("partial" if free else "missing"), "stat lexicon", why
+    verdicts = []
+    for r in client_stats.rows(stat, 1, "coverage_map", result):
+        name = r["name"]
+        if "unapplied" in r:
+            verdicts.append(("missing", "", r["unapplied"]))
+        elif name in UNSCORED:
+            verdicts.append(("missing", "", f"no scoring path for {name}: {UNSCORED[name]}"))
+        elif name in OPT_IN:
+            verdicts.append(("partial", OPT_IN[name], f"{name} is scored only in an opt-in model"))
+        elif name not in SCORED:
+            verdicts.append(("missing", "", f"{name} has a consumer but no traced scoring path"))
+        else:
+            open_ = [w for w in r.get("requires", ()) if not evaluated_condition(w)]
+            if open_:
+                verdicts.append(("conditional", SCORED[name], "needs a condition nothing evaluates: " + "; ".join(open_)))
+            else:
+                cond = " (conditions by the uptime model, opt-in)" if r.get("requires") else ""
+                verdicts.append(("modeled", SCORED[name] + cond, ""))
+    kinds = {v[0] for v in verdicts}
+    if len(kinds) == 1:
+        return verdicts[0]
+    first = next(v for v in verdicts if v[0] != "modeled")
+    return "partial", next((v[1] for v in verdicts if v[1]), ""), first[2]
 
 
 def classify_skill_stat(stat, claims):
@@ -249,11 +302,14 @@ def classify_skill_stat(stat, claims):
 
 
 def skill_family(types, stats):
-    """(delivery or effect family or '', 'hit' | 'other') of a skill from its types and stat ids."""
+    """(family, kind) of a skill from its types and stat ids. kind: 'delivery' or 'effect' (no engine model) or 'hit'."""
     ts = set(types)
     for name, markers in DELIVERY:
         if ts & markers:
             return name, "delivery"
+    for name, markers in STANDING:
+        if ts & markers:
+            return name, "effect"
     spell_hit = any(s.startswith("spell_") and s.endswith("_damage") and "_base_" in s for s in stats)
     if "Hit" in ts or spell_hit:
         return "", "hit"
@@ -263,11 +319,17 @@ def skill_family(types, stats):
     return "skill timing: cooldown, duration, speed, cost", "effect"
 
 
+def _derived_unit_family(stat, words, status, reason):
+    if status == "conditional":
+        return "conditions and enemy states"
+    return family_of(stat, words.get(stat, ""))[0]
+
+
 def analyse(data, lex_version=2):
-    """The coverage of a collection (see `collect`): {"units": [...], "entities": {...}} before aggregation."""
+    """The units and entities of a collection (see `collect`), before aggregation."""
     from pob2opt.catalog import client_stats
     lex = client_stats.lexicon(lex_version)
-    stats, texts = data["stats"], {k: v["entry"] for k, v in data["stats"].items()}
+    texts = {k: v["entry"] for k, v in data["stats"].items()}
     rows = {k: v["row"] for k, v in data["stats"].items()}
     words = {k: _english(v) for k, v in texts.items()}
     claims_skill, claims_gear = skill_claims(), gear_claims()
@@ -285,70 +347,69 @@ def analyse(data, lex_version=2):
                 memo[stat] = classify_derived(stat, rows, texts, lex)
         return memo[stat]
 
-    def unit(category, entity, group, stat, status, reader, reason, text=None):
-        fam, _ = family_of(stat, words.get(stat, "") if text is None else text)
+    def unit(category, entity, group, stat, status, reader, reason):
         units.append({"category": category, "entity": entity, "group": group, "stat": stat, "status": status,
-                      "reader": reader, "reason": reason, "family": fam})
+                      "reader": reader, "reason": reason, "family": _derived_unit_family(stat, words, status, reason)})
 
     # skills
     for s in data["skills"]:
         fam, kind = skill_family(s["types"], s["stats"])
-        per = []
+        per, first = [], len(units)
         for stat in s["stats"]:
             if kind == "hit":
                 st, rd, why = classify_skill_stat(stat, claims_skill)
+                ufam = family_of(stat, words.get(stat, ""))[0]
             else:
                 st, rd, why = "missing", "", f"{fam}: the engine has no {'delivery' if kind == 'delivery' else 'effect'} model"
+                ufam = fam
             per.append(st)
-            u_text = words.get(stat, "")
-            ufam = fam if kind != "hit" else family_of(stat, u_text)[0]
-            units.append({"category": "skills", "entity": s["id"], "group": kind if kind != "hit" else "hit", "stat": stat,
+            units.append({"category": "skills", "entity": s["id"], "group": f"{s.get('source', 'gem')} {kind}", "stat": stat,
                           "status": st, "reader": rd, "reason": why, "family": ufam})
         if kind == "hit":
             status = "modeled" if per and all(p == "modeled" for p in per) else (
                 "partial" if "modeled" in per else "missing")
-            reason = "" if status == "modeled" else next((u["reason"] for u in units[-len(per):] if u["status"] != "modeled"),
+            reason = "" if status == "modeled" else next((u["reason"] for u in units[first:] if u["status"] != "modeled"),
                                                          "no damage stat the engine reads")
             if not per:
                 status, reason = "missing", "no stats"
         else:
             status, reason = "missing", f"{fam}: no engine model"
         entities.append({"category": "skills", "entity": s["id"], "name": s["name"], "status": status, "reason": reason,
-                         "family": fam or "hit"})
+                         "family": fam or "hit", "source": s.get("source", "gem")})
 
-    # supports
+    # supports: only a stat the support catalog applies counts as modeled. Neutral, ignored and gate stats are their own
+    # buckets and are not modeled: none is claimed provably irrelevant to every scored outcome.
     for s in data["supports"]:
         per = []
         for stat, (kind, why) in s["stats"].items():
-            ok = kind in ("modeled", "neutral", "ignored", "gate", "ramp")
-            st = "modeled" if ok else "missing"
+            st = kind if kind in SUPPORT_BUCKETS else "modeled" if kind == "modeled" else "missing"
             per.append(st)
             units.append({"category": "supports", "entity": s["id"], "group": "support", "stat": stat, "status": st,
-                          "reader": "support catalog v4" if ok else "", "reason": "" if ok else (why or kind),
+                          "reader": "support catalog v4" if st == "modeled" else "",
+                          "reason": "" if st == "modeled" else (f"{st}: counted apart, not applied" if st in SUPPORT_BUCKETS
+                                                                else (why or kind)),
                           "family": family_of(stat, words.get(stat, ""))[0]})
-        if s["modeled"]:
+        if s["modeled"] and all(p == "modeled" for p in per):
             status, reason = "modeled", ""
         else:
             status = "partial" if "modeled" in per else "missing"
-            reason = (s["reasons"] or ["no stat the engine reads"])[0]
+            extra = sorted({p for p in per if p in SUPPORT_BUCKETS})
+            reason = (s["reasons"] or ([f"stats counted apart: {', '.join(extra)}"] if extra else ["no stat the engine reads"]))[0]
         entities.append({"category": "supports", "entity": s["id"], "name": s["name"], "status": status, "reason": reason,
                          "family": ""})
 
     # mods
     for m in data["mods"]:
         group = f"{m['domain']} {m['kind']}"
-        per = []
         for stat in m["stats"]:
             if stat in claims_gear:
                 st, rd, why = "modeled", claims_gear[stat], ""
             else:
                 st, rd, why = derived(stat)
-            per.append(st)
             unit("mods", m["id"], group, stat, st, rd, why)
         if m["granted"]:
-            per.append("missing")
             units.append({"category": "mods", "entity": m["id"], "group": group, "stat": "<grants a skill>", "status": "missing",
-                          "reader": "", "reason": "mod grants a skill: gear refuses it", "family": "auras, buffs and reservation"})
+                          "reader": "", "reason": "mod grants a skill: gear refuses it", "family": "granted skills and slots"})
 
     # passives
     for n in data["nodes"]:
@@ -366,7 +427,7 @@ def analyse(data, lex_version=2):
         if n["granted_skill"]:
             units.append({"category": "passives", "entity": n["id"], "group": group, "stat": "<grants a skill>",
                           "status": "missing", "reader": "", "reason": "node grants a skill",
-                          "family": "auras, buffs and reservation"})
+                          "family": "granted skills and slots"})
     return {"units": units, "entities": entities}
 
 
@@ -379,49 +440,49 @@ def _share(n, d):
     return round(n / d, 6) if d else 0.0
 
 
+def _counts(us):
+    c = Counter(u["status"] for u in us)
+    return {s: c[s] for s in STATUSES}
+
+
 def aggregate(result):
     """The headline numbers, the entity counts, the family table and the ranked backlog of an `analyse` result."""
     units, entities = result["units"], result["entities"]
     cat = {}
     for c in CATEGORIES:
         us = [u for u in units if u["category"] == c]
-        count = Counter(u["status"] for u in us)
+        by = _counts(us)
         groups = {}
         for g in sorted({u["group"] for u in us}):
             gs = [u for u in us if u["group"] == g]
-            gc = Counter(u["status"] for u in gs)
-            groups[g] = {"units": len(gs), "modeled": gc["modeled"], "partial": gc["partial"], "missing": gc["missing"],
-                         "coverage": _share(gc["modeled"], len(gs))}
+            gb = _counts(gs)
+            groups[g] = {"units": len(gs), "by_status": gb, "modeled": gb["modeled"], "coverage": _share(gb["modeled"], len(gs))}
         ents = [e for e in entities if e["category"] == c]
-        ec = Counter(e["status"] for e in ents)
-        cat[c] = {"units": len(us), "modeled": count["modeled"], "partial": count["partial"], "missing": count["missing"],
-                  "coverage": _share(count["modeled"], len(us)), "groups": groups,
-                  "distinct_stats": len({u["stat"] for u in us})}
+        cat[c] = {"units": len(us), "by_status": by, "modeled": by["modeled"], "coverage": _share(by["modeled"], len(us)),
+                  "groups": groups, "distinct_stats": len({u["stat"] for u in us})}
         if ents:
+            ec = Counter(e["status"] for e in ents)
             cat[c]["entities"] = {"total": len(ents), "modeled": ec["modeled"], "partial": ec["partial"], "missing": ec["missing"],
                                   "coverage": _share(ec["modeled"], len(ents))}
     total = sum(c["units"] for c in cat.values())
     done = sum(c["modeled"] for c in cat.values())
-    fams = defaultdict(lambda: Counter())
-    stat_state = defaultdict(set)
+    by_all = {s: sum(c["by_status"][s] for c in cat.values()) for s in STATUSES}
+    fams = defaultdict(Counter)
     for u in units:
         fams[u["family"]][u["status"]] += 1
         fams[u["family"]]["units"] += 1
-        stat_state[(u["family"], u["stat"])].add(u["status"])
-    family_rows = {}
-    for f, c in sorted(fams.items()):
-        family_rows[f] = {"units": c["units"], "modeled": c["modeled"], "partial": c["partial"], "missing": c["missing"],
-                          "coverage": _share(c["modeled"], c["units"])}
+    family_rows = {f: {"units": c["units"], "modeled": c["modeled"], "coverage": _share(c["modeled"], c["units"])}
+                   for f, c in sorted(fams.items())}
     family_mean = (sum(r["coverage"] for r in family_rows.values()) / len(family_rows)) if family_rows else 0.0
-    overall = {"units": total, "modeled": done, "coverage": _share(done, total),
+    overall = {"units": total, "modeled": done, "by_status": by_all, "coverage": _share(done, total),
                "balanced": round(sum(c["coverage"] for c in cat.values()) / len(cat), 6),
                "families_mean": round(family_mean, 6)}
     return {"overall": overall, "categories": cat, "families": family_rows, "backlog": backlog(units)}
 
 
 def backlog(units, minimum=1):
-    """Work packages: one per mechanic family, ranked by the distinct stat ids it unlocks (stat ids with no modeled unit in the
-    family's non-modeled units), then by units. Each package lists the reasons of its units, most common first."""
+    """Work packages: one per mechanic family, ranked by the distinct stat ids it unlocks, then by units. Every status
+    but modeled counts as work (partial, conditional, neutral, ignored, gate, missing)."""
     by = defaultdict(list)
     for u in units:
         if u["status"] != "modeled":
@@ -430,10 +491,10 @@ def backlog(units, minimum=1):
     for fam, us in by.items():
         stats = sorted({u["stat"] for u in us})
         reasons = Counter(re.sub(r"\d+", "N", u["reason"]) or "no reason" for u in us)
-        per_cat = Counter(u["category"] for u in us)
         out.append({"package": fam, "work": FAMILY_PACKAGE.get(fam, ""), "unlocks_stats": len(stats), "unlocks_units": len(us),
-                    "by_category": dict(per_cat), "top_reasons": [[r, n] for r, n in reasons.most_common(3)],
-                    "examples": stats[:5]})
+                    "by_category": dict(Counter(u["category"] for u in us)),
+                    "by_status": dict(Counter(u["status"] for u in us)),
+                    "top_reasons": [[r, n] for r, n in reasons.most_common(3)], "examples": stats[:5]})
     out.sort(key=lambda p: (-p["unlocks_stats"], -p["unlocks_units"], p["package"]))
     for i, p in enumerate(out, 1):
         p["rank"] = i
@@ -444,34 +505,89 @@ def backlog(units, minimum=1):
 # Collection from the client
 # ---------------------------------------------------------------------------------------------------------------------
 
+SNAPSHOT_NAMES = ("client_stats", "support_text", "passives", "keystones")
+
+
+def snapshots(install, tools):
+    """Capture the four engine snapshots from the live client: ({name: snapshot}, pins)."""
+    from pob2opt.catalog import client_stats, keystones, passives
+    from pob2opt.domain.identity import content_hash
+    snap = client_stats.capture(install, tools)
+    got = {"client_stats": snap, "support_text": client_stats.capture_support(install, tools),
+           "passives": passives.capture(install, tools, tree=True), "keystones": keystones.capture(install, tools)}
+    pins = {"steam_build": snap["steam_build"], "schema_sha256": snap["schema_sha256"],
+            "snapshots": {k: content_hash(v) for k, v in got.items()}}
+    return got, pins
+
+
+def live_pins(install, tools):
+    """The pins of the live client (the build, the schema digest and the hash of each snapshot), read now."""
+    return snapshots(install, tools)[1]
+
 
 def collect(install, tools):
     """Read the client with the engine's captures and reduce everything `analyse` needs. Returns a JSON-able dict."""
     from pob2opt.catalog import client_stats, gear, hit_supports as hs, keystones, passives
     from pob2opt.chayula.client import read_files, read_tables
-    from pob2opt.domain.identity import content_hash
     import supports_ceiling as sc
 
-    build, _, schema_digest, raw = read_tables(install, tools, typed3=True)
+    got, pins = snapshots(install, tools)
+    build, _, _, raw = read_tables(install, tools, typed3=True)
+    if build != pins["steam_build"]:
+        raise ValueError("the client changed during collection")
     T = raw["tables"]
-    pins = {"steam_build": build, "schema_sha256": schema_digest, "snapshots": {}}
     stat_ids = [s["Id"] for s in T["Stats"]]
-    snap = client_stats.capture(install, tools)
-    pins["snapshots"]["client_stats"] = content_hash(snap)
-    sup_snap = client_stats.capture_support(install, tools)
-    pins["snapshots"]["support_text"] = content_hash(sup_snap)
-    client = client_stats.load(snap)
-    client_sup = client_stats.load_support(snap, sup_snap)
+    client_sup = client_stats.load_support(got["client_stats"], got["support_text"])
+    client = client_stats.load(got["client_stats"])
+    psnap, ksnap = got["passives"], got["keystones"]
+    from pob2opt.domain.identity import content_hash
+    pindex = passives.load(psnap, content_hash(psnap), lexicon=2)
+    kindex = keystones.enable_mana(keystones.load(ksnap, content_hash(ksnap)))
 
-    # skills and supports
+    _, _, _, files = read_files(install, tools, (), (
+        ("Mods", ("Id", "Domain", "GenerationType") + tuple(f"Stat{n}" for n in range(1, 9))),
+        ("BaseItemTypes", ("Id", "ItemClass", "ModDomain", "Implicit_Mods")), ("ItemClasses", ("Id",)),
+        ("ModGrantedSkills", ("Mod", "Skill")),
+        ("SoulCoreStats", ("SoulCore", "Stats", "BondedStats")), ("SoulCores", ("BaseItemType", "Type")),
+        ("SoulCoreTypes", ("Id",))))
+    ft = files["tables"]
+    classes = [c["Id"] for c in ft["ItemClasses"]]
+    class_domains = defaultdict(set)
+    for b in ft["BaseItemTypes"]:
+        class_domains[classes[b["ItemClass"]]].add(b["ModDomain"])
+
+    # skills: every non-support effect of a gem row; the source says what grants it
     effects = T["GrantedEffects"]
-    gem_effects = {g["GrantedEffect"] for g in T["GemEffects"] if g["GrantedEffect"] is not None}
-    skill_rows = sorted(k for k in gem_effects if not effects[k]["IsSupport"])
+    gem_effect = {}  # granted effect row -> the first skill gem row that lists it (None: no gem row lists it)
+    for gi, g in enumerate(T["SkillGems"]):
+        for e in g["GemEffects"] or []:
+            row = T["GemEffects"][e]["GrantedEffect"]
+            if row is not None:
+                gem_effect.setdefault(row, gi)
+    for g in T["GemEffects"]:
+        if g["GrantedEffect"] is not None:
+            gem_effect.setdefault(g["GrantedEffect"], None)
+    grant_sources = {}  # skill gem row -> what grants it, precedence ascendancy, passive, item
+    for m in ft["ModGrantedSkills"]:
+        grant_sources.setdefault(m["Skill"], "item")
+    member = set(pindex.tree.member)
+    for r in T["PassiveSkills"]:
+        if r["GrantedSkill"] is not None:
+            src = "ascendancy" if r["PassiveSkillGraphId"] in member else "passive"
+            if grant_sources.get(r["GrantedSkill"]) != "ascendancy":
+                grant_sources[r["GrantedSkill"]] = src
+
+    def source_of(gem_row):
+        """gem, or what grants the skill. Some granted skills are also obtainable as gems: the grant is named."""
+        return grant_sources.get(gem_row, "gem")
+
+    skill_rows = sorted(k for k in gem_effect if not effects[k]["IsSupport"])
     types = [t["Id"] for t in T["ActiveSkillType"]]
     sets = T["GrantedEffectStatSets"]
     per_set = defaultdict(set)
     for r in T["GrantedEffectStatSetsPerLevel"]:
         per_set[r["StatSet"]] |= {stat_ids[i] for i in (r["FloatStats"] or []) + (r["AdditionalStats"] or [])}
+    gem_name = {g["GrantedEffect"]: g["Id"] for g in T["GemEffects"] if g["GrantedEffect"] is not None}
     skills = []
     for k in skill_rows:
         e = effects[k]
@@ -480,9 +596,8 @@ def collect(install, tools):
             row = sets[ref]
             ids |= {stat_ids[i] for i in (row["ConstantStats"] or []) + (row["ImplicitStats"] or [])} | per_set[ref]
         active = T["ActiveSkills"][e["ActiveSkill"]]
-        name = next((g["Id"] for g in T["GemEffects"] if g["GrantedEffect"] == k), e["Id"])
-        skills.append({"id": e["Id"], "name": name, "types": sorted(types[t] for t in active["ActiveSkillTypes"]),
-                       "stats": sorted(ids)})
+        skills.append({"id": e["Id"], "name": gem_name.get(k, e["Id"]), "source": source_of(gem_effect[k]),
+                       "types": sorted(types[t] for t in active["ActiveSkillTypes"]), "stats": sorted(ids)})
     survey = hs.survey_v3(T, client_sup, "v4")
     supports = []
     for eid, v in sorted(survey.items()):
@@ -490,46 +605,37 @@ def collect(install, tools):
         supports.append({"id": eid, "name": eid, "modeled": bool(v["modeled"]), "reasons": list(v["reasons"]) + structural,
                          "stats": {s: [k, why] for s, (k, why) in stats.items()}})
 
-    # mods
-    _, _, _, files = read_files(install, tools, (), (
-        ("Mods", ("Id", "Domain", "GenerationType", "GrantedEffectsPerLevel") + tuple(f"Stat{n}" for n in range(1, 9))),
-        ("BaseItemTypes", ("Id", "ItemClass", "ModDomain")), ("ItemClasses", ("Id",))))
-    ft = files["tables"]
-    classes = [c["Id"] for c in ft["ItemClasses"]]
-    class_domains = defaultdict(set)
-    for b in ft["BaseItemTypes"]:
-        class_domains[classes[b["ItemClass"]]].add(b["ModDomain"])
+    # mods: item, flask, jewel, crafted, reforged and conqueror domains. Base implicits are counted once as their own kind.
     domains = {"item": {gear.ITEM_DOMAIN}, "flask": set().union(*(class_domains[c] for c in ("LifeFlask", "ManaFlask", "UtilityFlask"))),
-               "jewel": set(class_domains["Jewel"])}
+               "jewel": set(class_domains["Jewel"]), "crafted": {10}, "reforged": {29}, "conqueror": {30}}
     domain_name = {d: n for n, ds in domains.items() for d in ds}
+    implicit = {m for b in ft["BaseItemTypes"] for m in (b["Implicit_Mods"] or [])}
+    grants = {m["Mod"] for m in ft["ModGrantedSkills"]}
     mods, excluded = [], Counter()
-    for m in ft["Mods"]:
+    for mi, m in enumerate(ft["Mods"]):
         gen = m["GenerationType"]
         if m["Domain"] not in domain_name:
             excluded[m["Domain"]] += 1
             continue
-        kind = ROLLABLE_GENERATIONS.get(gen)
+        kind = "implicit" if mi in implicit else ROLLABLE_GENERATIONS.get(gen)
         if kind is None and gen == UNIQUE_GENERATION:
             kind = "unique"
         if kind is None:
             continue
         ids = [stat_ids[m[f"Stat{n}"]] for n in range(1, 9) if m[f"Stat{n}"] is not None]
-        mods.append({"id": m["Id"], "domain": domain_name[m["Domain"]], "kind": kind, "stats": ids,
-                     "granted": bool(m["GrantedEffectsPerLevel"])})
+        mods.append({"id": m["Id"], "domain": domain_name[m["Domain"]], "kind": kind, "stats": ids, "granted": mi in grants})
+    core_type = [t["Id"].lower() for t in ft["SoulCoreTypes"]]
+    for n, r in enumerate(ft["SoulCoreStats"]):
+        t = core_type[ft["SoulCores"][r["SoulCore"]]["Type"]]
+        for kind, refs in (("socketed", r["Stats"]), ("bonded", r["BondedStats"])):
+            if refs:
+                mods.append({"id": f"soulcore:{n}:{kind}", "domain": t, "kind": kind, "stats": [stat_ids[i] for i in refs],
+                             "granted": False})
 
     # passives
-    psnap = passives.capture(install, tools, tree=True)
-    pdigest = content_hash(psnap)
-    pins["snapshots"]["passives"] = pdigest
-    pindex = passives.load(psnap, pdigest, lexicon=2)
-    ksnap = keystones.capture(install, tools)
-    kdigest = content_hash(ksnap)
-    pins["snapshots"]["keystones"] = kdigest
-    kindex = keystones.enable_mana(keystones.load(ksnap, kdigest))
     rows = {r["PassiveSkillGraphId"]: r for r in T["PassiveSkills"]}
-    on_tree = pindex.tree.nodes
     nodes = []
-    for g in sorted(on_tree):
+    for g in sorted(pindex.tree.nodes):
         n, r = pindex[g], rows[g]
         kind = ("ascendancy " if g in pindex.tree.member else "") + (
             "keystone" if r["IsKeystone"] else "notable" if r["IsNotable"] else "socket" if r["IsJewelSocket"] else "small")
@@ -545,18 +651,78 @@ def collect(install, tools):
 
 
 def pinned(data):
-    return {"steam_build": data["pins"]["steam_build"], "snapshots": data["pins"]["snapshots"]}
+    return {"steam_build": data["pins"]["steam_build"], "schema_sha256": data["pins"].get("schema_sha256", ""),
+            "snapshots": data["pins"]["snapshots"]}
 
 
-def compare_pins(now, recorded):
-    """Differences between the pins of this run and a recorded run, as strings (empty when equal)."""
+def compare_pins(now, recorded, label="run"):
+    """Differences between two pins dicts, as strings (empty when equal). `recorded` is the reference."""
     out = []
-    if now["steam_build"] != recorded["steam_build"]:
-        out.append(f"steam build {now['steam_build']} (recorded {recorded['steam_build']})")
-    for name, h in sorted(recorded["snapshots"].items()):
-        if now["snapshots"].get(name) != h:
-            out.append(f"snapshot {name} hash differs")
+    for key in ("steam_build", "schema_sha256"):
+        if now.get(key) != recorded.get(key):
+            out.append(f"{label}: {key} {now.get(key)} (recorded {recorded.get(key)})")
+    for name, h in sorted(recorded.get("snapshots", {}).items()):
+        if now.get("snapshots", {}).get(name) != h:
+            out.append(f"{label}: snapshot {name} hash differs")
+    for name in sorted(set(now.get("snapshots", {})) - set(recorded.get("snapshots", {}))):
+        out.append(f"{label}: snapshot {name} is not in the record")
     return out
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# The recorded run: validation and the guard
+# ---------------------------------------------------------------------------------------------------------------------
+
+HEX64 = re.compile(r"^[0-9a-f]{64}$")
+
+
+def validate_record(rec):
+    """Problems of a recorded report (structure and arithmetic), as strings. Needs no client."""
+    bad = []
+    try:
+        if rec.get("schema") != SCHEMA:
+            bad.append(f"schema is {rec.get('schema')!r}, expected {SCHEMA!r}")
+        pins = rec["pins"]
+        if not pins.get("steam_build"):
+            bad.append("pins.steam_build missing")
+        if not HEX64.match(str(pins.get("schema_sha256", ""))):
+            bad.append("pins.schema_sha256 is not a SHA-256")
+        for name in SNAPSHOT_NAMES:
+            if not HEX64.match(str(pins.get("snapshots", {}).get(name, ""))):
+                bad.append(f"pins.snapshots.{name} is not a SHA-256")
+        cats = rec["categories"]
+        if set(cats) != set(CATEGORIES):
+            bad.append(f"categories are {sorted(cats)}")
+        units = modeled = 0
+        for c in CATEGORIES:
+            v = cats[c]
+            by = v["by_status"]
+            if sum(by.values()) != v["units"] or by["modeled"] != v["modeled"]:
+                bad.append(f"{c}: status counts do not add up")
+            if abs(v["coverage"] - _share(v["modeled"], v["units"])) > 1e-5:
+                bad.append(f"{c}: coverage is not modeled over units")
+            if sum(g["units"] for g in v["groups"].values()) != v["units"]:
+                bad.append(f"{c}: group units do not add up")
+            units, modeled = units + v["units"], modeled + v["modeled"]
+        o = rec["overall"]
+        if o["units"] != units or o["modeled"] != modeled or abs(o["coverage"] - _share(modeled, units)) > 1e-5:
+            bad.append("overall does not equal the categories pooled")
+        if abs(o["balanced"] - sum(cats[c]["coverage"] for c in CATEGORIES) / len(CATEGORIES)) > 1e-5:
+            bad.append("balanced is not the mean of the categories")
+    except (KeyError, TypeError, AttributeError, ZeroDivisionError) as e:
+        bad.append(f"record is malformed: {type(e).__name__} {e}")
+    return bad
+
+
+def guard(report, recorded, tolerance=0.0):
+    """Problems of a new report against a recorded one: any category or the pooled number falling by more than the tolerance."""
+    bad = []
+    pairs = [("overall", report["overall"]["coverage"], recorded["overall"]["coverage"])]
+    pairs += [(c, report["categories"][c]["coverage"], recorded["categories"][c]["coverage"]) for c in CATEGORIES]
+    for name, now, then in pairs:
+        if now < then - tolerance:
+            bad.append(f"{name} coverage fell: {pct(now)} < {pct(then)}")
+    return bad
 
 
 # ---------------------------------------------------------------------------------------------------------------------
@@ -576,7 +742,8 @@ def render(report, top=15):
         v = cat[c]
         e = v.get("entities")
         ent = f"; {e['modeled']}/{e['partial']}/{e['missing']} entities modeled/partial/missing of {e['total']}" if e else ""
-        lines.append(f"  {c}: {pct(v['coverage'])} ({v['modeled']}/{v['partial']}/{v['missing']} of {v['units']} units){ent}")
+        by = ", ".join(f"{n} {s}" for s, n in v["by_status"].items() if n)
+        lines.append(f"  {c}: {pct(v['coverage'])} ({by}; {v['units']} units){ent}")
     lines.append(f"top {top} work packages by stats unlocked")
     for p in report["backlog"][:top]:
         lines.append(f"  {p['rank']:>2}. {p['package']}: {p['unlocks_stats']} stats, {p['unlocks_units']} units")
@@ -585,15 +752,17 @@ def render(report, top=15):
 
 def markdown(report, pins, top=40):
     o, cat = report["overall"], report["categories"]
-    out = ["# Coverage map", "", f"Steam build {pins['steam_build']}. Snapshots:"]
+    out = ["# Coverage map", "", f"Steam build {pins['steam_build']}, schema `{pins.get('schema_sha256', '')}`. Snapshots:"]
     out += [f"- `{k}` `{v}`" for k, v in sorted(pins["snapshots"].items())]
-    out += ["", "## Headline", "", "| Category | Coverage | Modeled | Partial | Missing | Units |", "|---|---|---|---|---|---|"]
-    out.append(f"| overall (pooled) | {pct(o['coverage'])} | {o['modeled']} | | | {o['units']} |")
+    out += ["", "## Headline", "", "| Category | Coverage | " + " | ".join(STATUSES) + " | Units |",
+            "|---|---|" + "---|" * len(STATUSES) + "---|"]
+    out.append(f"| overall (pooled) | {pct(o['coverage'])} | " + " | ".join(str(o["by_status"][s]) for s in STATUSES)
+               + f" | {o['units']} |")
     for c in CATEGORIES:
         v = cat[c]
-        out.append(f"| {c} | {pct(v['coverage'])} | {v['modeled']} | {v['partial']} | {v['missing']} | {v['units']} |")
-    out.append(f"| balanced (mean of the four) | {pct(o['balanced'])} | | | | |")
-    out.append(f"| mechanic families (mean) | {pct(o['families_mean'])} | | | | |")
+        out.append(f"| {c} | {pct(v['coverage'])} | " + " | ".join(str(v["by_status"][s]) for s in STATUSES) + f" | {v['units']} |")
+    out.append(f"| balanced (mean of the four) | {pct(o['balanced'])} |" + " |" * (len(STATUSES) + 1))
+    out.append(f"| mechanic families (mean) | {pct(o['families_mean'])} |" + " |" * (len(STATUSES) + 1))
     out += ["", "## Entities", "", "| Category | Modeled | Partial | Missing | Total |", "|---|---|---|---|---|"]
     for c in ("skills", "supports"):
         e = cat[c]["entities"]
@@ -616,6 +785,16 @@ def markdown(report, pins, top=40):
     return "\n".join(out) + "\n"
 
 
+def _load_record(path):
+    """(record, problems): the recorded report, or why it cannot be used."""
+    try:
+        rec = json.loads(Path(path).read_text(encoding="utf-8"))
+    except (OSError, ValueError) as e:
+        return None, [f"cannot read the record {path}: {e}"]
+    problems = validate_record(rec)
+    return (None if problems else rec), problems
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--install", type=Path)
@@ -623,17 +802,34 @@ def main(argv=None):
     ap.add_argument("--cache", type=Path, help="directory holding collection.json: read when present, else written")
     ap.add_argument("--json", type=Path)
     ap.add_argument("--md", type=Path)
-    ap.add_argument("--baseline", type=Path, help="a recorded --json output: the pins must match and the overall number must not fall")
-    ap.add_argument("--tolerance", type=float, default=0.0, help="allowed fall of the overall number (fraction)")
+    ap.add_argument("--baseline", type=Path, help="a recorded --json output: pins must match and no category may fall")
+    ap.add_argument("--check-record", type=Path, help="offline: check that a recorded report is well formed and adds up")
+    ap.add_argument("--tolerance", type=float, default=0.0, help="allowed fall of a coverage number (fraction)")
     ap.add_argument("--top", type=int, default=15)
     args = ap.parse_args(argv)
+    if args.check_record:
+        _, problems = _load_record(args.check_record)
+        for p in problems:
+            print("FAIL: " + p, file=sys.stderr)
+        if not problems:
+            print(f"record ok: {args.check_record}")
+        return 1 if problems else 0
+    record = None
+    if args.baseline:
+        record, problems = _load_record(args.baseline)
+        if problems:
+            for p in problems:
+                print("FAIL: baseline " + p, file=sys.stderr)
+            return 2
     cache = args.cache / "collection.json" if args.cache else None
+    live = None
     if cache and cache.is_file():
         data = json.loads(cache.read_text(encoding="utf-8"))
     else:
         if not (args.install and args.tools):
             ap.error("--install and --tools are required when there is no cached collection")
         data = collect(args.install.resolve(), args.tools.resolve())
+        live = data["pins"]
         if cache:
             cache.parent.mkdir(parents=True, exist_ok=True)
             cache.write_text(json.dumps(data), encoding="utf-8", newline="\n")
@@ -645,15 +841,20 @@ def main(argv=None):
         args.json.write_text(json.dumps(report, indent=1, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     if args.md:
         args.md.write_text(markdown(report, report["pins"]), encoding="utf-8", newline="\n")
-    if args.baseline:
-        recorded = json.loads(args.baseline.read_text(encoding="utf-8"))
-        problems = compare_pins(report["pins"], recorded["pins"])
-        if report["overall"]["coverage"] < recorded["overall"]["coverage"] - args.tolerance:
-            problems.append(f"overall coverage fell: {pct(report['overall']['coverage'])} < {pct(recorded['overall']['coverage'])}")
-        for p in problems:
-            print("FAIL: " + p, file=sys.stderr)
-        return 1 if problems else 0
-    return 0
+    if record is None:
+        return 0
+    problems = guard(report, record, args.tolerance)
+    if live is None and args.install and args.tools:
+        live = live_pins(args.install.resolve(), args.tools.resolve())
+    if live is not None:
+        problems += compare_pins(live, record["pins"], "live client")
+        problems += compare_pins(pinned(data), live, "collection") if cache else []
+    else:
+        print("note: no client given, so the pins checked are the collection's own, not the live client's", file=sys.stderr)
+        problems += compare_pins(pinned(data), record["pins"], "collection")
+    for p in problems:
+        print("FAIL: " + p, file=sys.stderr)
+    return 1 if problems else 0
 
 
 if __name__ == "__main__":
