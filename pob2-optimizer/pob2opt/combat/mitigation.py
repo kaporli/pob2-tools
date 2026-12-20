@@ -1,7 +1,7 @@
 """Enemy mitigation of the deterministic components of a connected hit."""
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from fractions import Fraction
 
 from ..catalog.client_constants import Constants
@@ -81,6 +81,17 @@ def mitigate(damage: dict[str, Fraction], enemy: Enemy, rules: Constants) -> dic
             more = Fraction(getattr(enemy, "taken_pct", 0)) + (Fraction(getattr(enemy, "chaos_taken_pct", 0)) if kind == "chaos" else 0)
             out[kind] = amount * Fraction(100 - _effective(res, kind, enemy, rules), 100) * (1 + more / 100)
     return out
+
+
+def for_hit(enemy, crit: bool):
+    """The enemy as one kind of hit meets it: round 3 penetration of crit hits (or of non-crit hits) is added to the hit's penetration."""
+    extra = getattr(enemy, "crit_penetration" if crit else "plain_penetration", ())
+    if not extra:
+        return enemy
+    merged = dict(enemy.penetration)
+    for kind, value in extra:
+        merged[kind] = merged.get(kind, 0) + value
+    return replace(enemy, penetration=tuple(sorted(merged.items())))
 
 
 def _effective(res, kind, enemy, rules):

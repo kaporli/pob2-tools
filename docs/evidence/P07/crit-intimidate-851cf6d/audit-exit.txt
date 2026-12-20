@@ -1,0 +1,9 @@
+typed4 0
+typed5 0
+typed6 0
+defences-48 0
+defences-39 0
+defences-lexicon 0
+conditions 0
+parity 0
+done

@@ -4,13 +4,13 @@ from pathlib import Path
 
 import pytest
 
-from pob2opt.catalog.gear import (SCHEMA, classify, item_modifiers, load, pob_local,
+from pob2opt.catalog.gear import (SCHEMA, classify, item_modifiers, load,
                                   project_item_mods)
 from pob2opt.domain.identity import content_hash
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
 import check_gear  # noqa: E402
-from pob_oracle import pob_gear_mod_row  # noqa: E402
+from pob_oracle import pob_gear_mod_row, pob_local  # noqa: E402
 
 FLAGS = {"ModFlag": {"Attack": 1, "Spell": 2, "Hit": 4, "Cast": 16, "Weapon2H": 34359738368},
          "KeywordFlag": {"Attack": 65536, "Spell": 131072, "Totem": 16384}}

@@ -10,6 +10,8 @@ reads the client's own wording of the stat (`catalog/fixtures/stat_lexicon_r3.js
 * penetration (`Damage Penetrates {0}% Fire Resistance`, the elemental and per-type stats): the hit's enemy resists less (`PenEnemy`);
   a negative value (`Your Hits treat Fire Resistance as {0}% higher`) raises it; positive resistance is never taken below 0, or below
   the floor a `Penetrate Elemental Resistances down to a minimum of -50%` row gives;
+* crit-only penetration (`Critical Hits Penetrate {0}% of Enemy Elemental Resistances while affected by Zealotry`) and its non-crit twin:
+  the penetration applies to the crit (or non-crit) part of the expected hit only; "while affected by X" is a condition the caller supplies;
 * armour also applies to elemental damage (`{0:+d}% of Armour also applies to Elemental Damage`): the survival model reduces
   fire, cold and lightning damage by armour as it does physical damage, with that share of the armour.
 """
@@ -26,6 +28,10 @@ ATTRIBUTES = ("Str", "Dex", "Int")
 PENETRATION = {"FirePenetration": ("fire",), "ColdPenetration": ("cold",), "LightningPenetration": ("lightning",),
                "ChaosPenetration": ("chaos",), "ElementalPenetration": ("fire", "cold", "lightning")}
 FLOOR = "PenetrationFloorElemental"
+# Penetration of one kind of hit (`Critical Hits Penetrate {0}% of Enemy Elemental Resistances`, `Non-Critical Hits Penetrate ...`):
+# row name -> (damage types, whether the crit hit gets it). The engine splits the expected hit into its crit and non-crit parts.
+HIT_PENETRATION = {"CritElementalPenetration": (("fire", "cold", "lightning"), True),
+                   "NonCritElementalPenetration": (("fire", "cold", "lightning"), False)}
 GAIN = conversion.NAMES - {n for n in conversion.NAMES if n.startswith("Skill")}
 RESIST_MAX = frozenset({"FireResistMax", "ColdResistMax", "LightningResistMax", "ChaosResistMax"})
 NEEDS_CHOICE = "attribute choice required"
@@ -71,6 +77,9 @@ class PenEnemy(Enemy):
 
     penetration: tuple = ()
     elemental_floor: int = 0
+    # Penetration of the crit part and of the non-crit part of the expected hit only, on top of `penetration`: ((damage type, percent), ...).
+    crit_penetration: tuple = ()
+    plain_penetration: tuple = ()
     physical_taken_pct: Fraction = Fraction(0)  # increased physical damage taken (the Fully Broken Armour state)
     # Enemy states (round 3). exposure: ((type, points), ...) subtracted from the resistance before penetration; taken_pct: increased
     # damage taken of every type (Intimidated); chaos_taken_pct: increased chaos damage taken (Withered stacks).
@@ -87,6 +96,8 @@ class Taken:
     gain: list = field(default_factory=list)       # (mod name, value) for conversion.tables
     level: int = 0
     pen: dict = field(default_factory=dict)
+    crit_pen: dict = field(default_factory=dict)
+    plain_pen: dict = field(default_factory=dict)
     elemental_floor: int = 0
     states: dict = field(default_factory=dict)   # check_states() of the request
     effect: dict = field(default_factory=dict)   # state name -> sum of its effect rows (percent)
@@ -95,15 +106,28 @@ class Taken:
     def sundered(self):
         return FULLY_BROKEN in self.states
 
+    def scale(self, name):
+        """The factor the state's effect rows put on its magnitude: (100 + sum) / 100; a reduced effect cannot go below nothing."""
+        return Fraction(max(100 + self.effect.get(name, 0), 0), 100)
+
+    @property
+    def intimidated_pct(self):
+        """Percent of the enemy's damage dealt that Intimidated removes (0 without the state). Engine model choice: the client buff
+        (`BuffDefinitions` `intimidated`) lists `damage_+%` next to `base_damage_taken_+%` without values; the caller's one magnitude is
+        used for both, scaled by the Intimidate effect rows, at most 100."""
+        if INTIMIDATED not in self.states:
+            return Fraction(0)
+        return min(Fraction(self.states[INTIMIDATED]) * self.scale(INTIMIDATED), Fraction(100))
+
     def enemy(self, enemy, base=None):
         """The enemy with this hit's penetration and enemy states, or the enemy itself when none applies. base: the enemy states
         snapshot (`catalog.enemy_states.load`): the client's increased physical damage taken of fully broken armour and the most
         Withered stacks. Each state's magnitude is the caller's, scaled by the state's effect rows: x (100 + sum) / 100."""
-        if not self.pen and not self.states:
+        if not (self.pen or self.crit_pen or self.plain_pen or self.states):
             return enemy
         if not isinstance(enemy, Enemy):
             raise ValueError("penetration and enemy states need an Enemy")
-        scale = lambda name: Fraction(max(100 + self.effect.get(name, 0), 0), 100)  # a reduced effect cannot go below nothing
+        scale = self.scale
         out = {"physical_taken_pct": Fraction(0), "exposure": (), "taken_pct": Fraction(0), "chaos_taken_pct": Fraction(0)}
         if FULLY_BROKEN in self.states:
             if base is None:
@@ -120,7 +144,8 @@ class Taken:
             if stacks > base["withered_max_stacks"]:
                 raise ValueError(f"Withered has at most {base['withered_max_stacks']} stacks")
             out["chaos_taken_pct"] = Fraction(stacks * per) * scale(WITHERED)
-        return PenEnemy(enemy.armour, enemy.resistances, enemy.evasion, tuple(sorted(self.pen.items())), self.elemental_floor, **out)
+        return PenEnemy(enemy.armour, enemy.resistances, enemy.evasion, tuple(sorted(self.pen.items())), self.elemental_floor,
+                        tuple(sorted(self.crit_pen.items())), tuple(sorted(self.plain_pen.items())), **out)
 
 
 def _key(r, value):
@@ -140,7 +165,8 @@ def take(rows, tags, attack, conditions=frozenset(), counts=None, choices=(), st
     out.unapplied += [(r["source"], r["name"], r["kind"], r["value"], NEEDS_CHOICE) for r in unchosen]
     for r in rows:
         mine = ((r["name"] in GAIN and r["kind"] == "EXTRA") or (r["name"] == "SkillLevel" and r["kind"] == "BASE")
-                or (r["name"] in PENETRATION and r["kind"] == "PENETRATE") or (r["name"] == FLOOR and r["kind"] == "OVERRIDE")
+                or (r["name"] in PENETRATION and r["kind"] == "PENETRATE")
+                or (r["name"] in HIT_PENETRATION and r["kind"] == "PENETRATE") or (r["name"] == FLOOR and r["kind"] == "OVERRIDE")
                 or (r["name"] in STATE_EFFECTS and r["kind"] == "INC")) and r.get("unapplied", "").startswith("no consumer")
         if not mine:
             out.rest.append(r)
@@ -163,6 +189,12 @@ def take(rows, tags, attack, conditions=frozenset(), counts=None, choices=(), st
             out.applied.append(_key(r, r["value"]))
         elif r["name"] == FLOOR:
             out.elemental_floor = min(out.elemental_floor, value)
+            out.applied.append(_key(r, r["value"]))
+        elif r["name"] in HIT_PENETRATION:
+            types, crit = HIT_PENETRATION[r["name"]]
+            target = out.crit_pen if crit else out.plain_pen
+            for t in types:
+                target[t] = target.get(t, 0) + value
             out.applied.append(_key(r, r["value"]))
         elif r["name"] in PENETRATION:
             for t in PENETRATION[r["name"]]:

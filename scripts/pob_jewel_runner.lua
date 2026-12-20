@@ -1,7 +1,7 @@
 -- Dev-only PoB 0.26.0 oracle runner for jewels (#247). Runs each variant of JEWEL_IN (a JSON file) in the headless engine
 -- and writes JEWEL_OUT: the hit and defence outputs and the mods PoB parsed from each jewel.
 -- A variant: {name, class, level, skill, skill_level, gem_id?, nodes, items: [{text}], supports, config,
---             jewels: [{node, text}]}. A jewel node is allocated and holds the jewel from `text`.
+--             player_flags?: [condition names set true on the player], jewels: [{node, text}]}. A jewel node is allocated and holds the jewel from `text`.
 local dkjson = require("dkjson")
 local function rc() build.buildFlag = true runCallback("OnFrame") end
 local function readAll(p) local f = assert(io.open(p, "rb")) local s = f:read("*a") f:close() return s end
@@ -49,6 +49,13 @@ function RunVariant(sc)
 	build.characterLevelAutoMode = false
 	build.characterLevel = sc.level
 	for k, v in pairs(sc.config or {}) do build.configTab.input[k] = v end
+	if sc.player_flags then -- condition flags of the player that no config option sets (for example AffectedByZealotry)
+		local base = build.configTab.BuildModList
+		build.configTab.BuildModList = function(self, ...)
+			base(self, ...)
+			for _, f in ipairs(sc.player_flags) do self.modList:NewMod("Condition:" .. f, "FLAG", true, "Config") end
+		end
+	end
 	build.configTab:BuildModList()
 	build.configTab:UpdateLevel()
 	for _, it in ipairs(sc.items or {}) do addItem(it.text, false) end

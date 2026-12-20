@@ -112,6 +112,9 @@ class Hit:
     penetration: tuple[tuple[str, int], ...] = ()
     overwhelm: float = 0
     hit_rate: float | None = None
+    # Percent of every damage type the enemy deals less (round 3, Intimidated). The hit's `damage` stays the declared one: it is the
+    # unit `Survival.ehp` counts in.
+    reduced_pct: float = 0
 
     def __post_init__(self) -> None:
         _pairs(self.damage, "damage", TYPES, 0, math.inf, False)
@@ -120,6 +123,7 @@ class Hit:
         _num(self.crit_bonus, "crit_bonus")
         _pairs(self.penetration, "penetration", ELEMENTS, 0, 100, True)
         _num(self.overwhelm, "overwhelm", 0, 100)
+        _num(self.reduced_pct, "reduced_pct", 0, 100)
         if self.hit_rate is not None:
             if _num(self.hit_rate, "hit_rate") <= 0:
                 raise ValueError("hit_rate must be positive")
@@ -174,7 +178,7 @@ def taken_per_hit(defences: Defences, hit: Hit, *, rules: Constants) -> Incoming
     taken: dict[str, float] = {}
     physical_reduction = 0.0
     for kind in TYPES:
-        damage = raw.get(kind, 0) * crit_effect
+        damage = raw.get(kind, 0) * crit_effect * (1 - hit.reduced_pct / 100)
         if kind == "physical":
             reduct = 0
             if defences.armour > 0:

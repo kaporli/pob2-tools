@@ -9,7 +9,7 @@ from __future__ import annotations
 import json
 from collections import defaultdict
 
-from pob2opt.catalog.passives import _DAMAGE, _FLAG_TAGS, _KEYWORD_TAGS, _OTHER, DEFENCE_NAMES, WEAPON_FLAGS
+from pob2opt.catalog.passives import _DAMAGE, _OTHER, DEFENCE_NAMES, WEAPON_FLAGS
 
 # Campaign rewards PoB 0.26.0 turns on by default (Data/QuestRewards.lua useConfig entries with a Stat, ConfigOptions.lua
 # 56-80; the list options default to Nothing), as client reward ids (catalog.campaign_rewards). Oracle side only: the
@@ -42,6 +42,33 @@ BAD_TYPE = "PoB modifier type is not modeled"
 KEYSTONE = "keystone not modeled"
 REASONS = (CONFLICT, NO_MOD, BAD_VALUE, BAD_TYPE, KEYSTONE)
 _SKIP_STATS = ("display_", "dummy_")
+COMPARE_KEYS = ("name", "kind", "value", "damage_types", "tags_required", "keywords_required", "weapon_class")
+# PoB ModFlag names -> hit tags, KeywordFlag names -> skill keywords. Any other set bit is refused.
+_FLAG_TAGS = {"Attack": "Attack", "Spell": "Spell", "Hit": "Hit", "Cast": "Cast",
+              "Melee": "Melee", "Area": "Area", "Projectile": "Projectile"}
+_KEYWORD_TAGS = {"Attack": "Attack", "Spell": "Spell", "Hit": "Hit"}
+# PoB name, type and flags for each local weapon field of a gear block, as Item.lua calcLocal reads them.
+_LOCAL_POB = {"physical_increase": ("PhysicalDamage", "INC", 0), "crit_bp": ("CritChance", "BASE", 0),
+              "crit_increase": ("CritChance", "INC", 0), "attack_speed_increase": ("Speed", "INC", 1),
+              "accuracy": ("Accuracy", "BASE", 0)}
+_TYPE_NAME = {"physical": "Physical", "fire": "Fire", "cold": "Cold", "lightning": "Lightning", "chaos": "Chaos"}
+
+
+def comparable(row):
+    """The fields a modeled row and a PoB mod must share (weapon_class is None when absent)."""
+    return {**{k: row.get(k) for k in COMPARE_KEYS}, "requires": row.get("requires") or None}
+
+
+def pob_local(block):
+    """The PoB mods (name, type, flags, value) a local gear block stands for, for parity checks."""
+    out = []
+    for t, (lo, hi) in block["added"].items():
+        out += [(_TYPE_NAME[t] + "Min", "BASE", 0, lo), (_TYPE_NAME[t] + "Max", "BASE", 0, hi)]
+    for field, (name, kind, flags) in _LOCAL_POB.items():
+        if block[field]:
+            # PoB reads local crit base as percent: client hundredths / 100.
+            out.append((name, kind, flags, block[field] / 100 if field == "crit_bp" else block[field]))
+    return out
 # Row names the engine reads (hit model and defences) and the one flag it has a slot for (typed-hit/3 cannot_crit).
 _SLOT_NAMES = frozenset(_DAMAGE) | _OTHER | DEFENCE_NAMES
 

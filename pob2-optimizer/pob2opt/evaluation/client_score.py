@@ -249,6 +249,10 @@ class ClientScorer:
         pools = incoming.Defences(d["Life"], d["EnergyShield"], d["Armour"], d["Evasion"], resistances,
                                   d.get("armour_elemental", 0), mana=d["Mana"] if mom else 0, mana_share=100 if mom else 0)
         hit = enemy.hit
+        dealt = self.replay.intimidated_pct(request)
+        if dealt:
+            # Intimidated (round 3, engine model choice): the enemy deals that percent less of every damage type of its declared hit.
+            hit = replace(hit, reduced_pct=float(dealt))
         if "chaos" in d.get("keystones", {}).get("immune", ()):
             # Chaos Inoculation (#258, engine model choice): the client text says immune to Chaos Damage. Immunity is not a
             # resistance, so penetration does not lower it: the chaos part of the enemy hit is removed. The text does not settle

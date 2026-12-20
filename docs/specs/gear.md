@@ -15,7 +15,7 @@ exact integers (bool refused). Nothing is wired into `combat/*`.
   `weapons` is the `project_weapons` list; a base is a weapon when its `base_id` is listed
   and its slot is `Weapon 1` or `Weapon 2`.
 * `classify(stat_id)`: refusal reason, or `""` when modeled (global or local).
-* `pob_local(block)`: PoB-side translation for parity checks. The PoB mod translation `pob_row` moved to `scripts/pob_oracle.py` as `pob_gear_mod_row` (#259, #267).
+* `pob_local(block)` and the PoB mod translation `pob_row` moved to `scripts/pob_oracle.py` as `pob_local` and `pob_gear_mod_row` (#259, #267).
 
 Slots: `Weapon 1, Weapon 2, Helmet, Body Armour, Gloves, Boots, Amulet, Ring 1, Ring 2, Belt`.
 
