@@ -1,0 +1,1121 @@
+{
+ "static": {
+  "compared": 506,
+  "equal": 505,
+  "diffs": [],
+  "diff_count": 0,
+  "pob_omits_constants": [
+   "MPSAzmeriPictStaffProj2"
+  ]
+ },
+ "calc": {
+  "checked": 49,
+  "match": 49,
+  "unit_match": 49,
+  "skipped": [
+   [
+    "MeleeGrenadeLauncherPlayer",
+    "no radius in output"
+   ],
+   [
+    "LeapSlamPlayer",
+    "no radius in output"
+   ],
+   [
+    "MoltenCrashPlayer",
+    "no radius in output"
+   ],
+   [
+    "ShieldChargePlayer",
+    "no radius in output"
+   ],
+   [
+    "EnervatingNovaPlayer",
+    "no radius in output"
+   ],
+   [
+    "VileDisruptionPlayer",
+    "no radius in output"
+   ],
+   [
+    "FallingThunderPlayer",
+    "no radius in output"
+   ],
+   [
+    "LightningArrowPlayer",
+    "no radius in output"
+   ],
+   [
+    "ShockwaveTotemQuakePlayer",
+    "no radius in output"
+   ],
+   [
+    "InfernalCryCorpseExplosionPlayer",
+    "no radius in output"
+   ],
+   [
+    "EarthquakePlayer",
+    "no radius in output"
+   ],
+   [
+    "WitherPlayer",
+    "no radius in output"
+   ],
+   [
+    "CandlemakersIncineratePlayer",
+    "no radius in output"
+   ],
+   [
+    "RainOfArrowsPlayer",
+    "no radius in output"
+   ],
+   [
+    "EarthshatterPlayer",
+    "no radius in output"
+   ],
+   [
+    "SunderPlayer",
+    "no radius in output"
+   ],
+   [
+    "SigilOfPowerPlayer",
+    "no radius in output"
+   ],
+   [
+    "SacredGroundPlayer",
+    "no radius in output"
+   ],
+   [
+    "DoomBlastPlayer",
+    "no radius in output"
+   ],
+   [
+    "ReapPlayer",
+    "no radius in output"
+   ],
+   [
+    "HisWinnowingFlamePlayer",
+    "no radius in output"
+   ],
+   [
+    "LightningSpearPlayer",
+    "no radius in output"
+   ],
+   [
+    "GlacialLancePlayer",
+    "no radius in output"
+   ],
+   [
+    "SiegeCascadePlayer",
+    "no radius in output"
+   ],
+   [
+    "HailstormRoundsPlayer",
+    "no radius in output"
+   ],
+   [
+    "StormblastBoltsPlayer",
+    "no radius in output"
+   ],
+   [
+    "IncendiaryShotPlayer",
+    "no radius in output"
+   ],
+   [
+    "PermafrostBoltsPlayer",
+    "no radius in output"
+   ],
+   [
+    "EscapeShotPlayer",
+    "no radius in output"
+   ],
+   [
+    "SuperchargedSlamPlayer",
+    "no radius in output"
+   ],
+   [
+    "GaleStrikePlayer",
+    "no radius in output"
+   ],
+   [
+    "GlacialCascadePlayer",
+    "no radius in output"
+   ],
+   [
+    "StaffConsecratePlayer",
+    "no radius in output"
+   ],
+   [
+    "WaveOfFrostPlayer",
+    "no radius in output"
+   ],
+   [
+    "HisFoulEmergencePlayer",
+    "no radius in output"
+   ],
+   [
+    "CrushingEarthPlayer",
+    "no radius in output"
+   ],
+   [
+    "EternalManaTempestPlayer",
+    "no radius in output"
+   ],
+   [
+    "ShatteringPalmPlayer",
+    "no radius in output"
+   ],
+   [
+    "SpiralVolleyPlayer",
+    "no radius in output"
+   ],
+   [
+    "BladePlungePlayer",
+    "no radius in output"
+   ],
+   [
+    "WolfPouncePlayer",
+    "no radius in output"
+   ],
+   [
+    "LightningBoltPlayer",
+    "no radius in output"
+   ],
+   [
+    "BearRampagePlayer",
+    "no radius in output"
+   ],
+   [
+    "FuriousSlamPlayer",
+    "no radius in output"
+   ],
+   [
+    "FerociousRoarMetaPlayer",
+    "no radius in output"
+   ],
+   [
+    "ToxicGrenadePlayer",
+    "no radius in output"
+   ],
+   [
+    "ChargedStaffShockwavePlayer",
+    "no radius in output"
+   ],
+   [
+    "MoltenForgeFallPlayer",
+    "no radius in output"
+   ],
+   [
+    "ArtilleryBallistaProjectilePlayer",
+    "no radius in output"
+   ],
+   [
+    "LightningRodPlayer",
+    "no radius in output"
+   ],
+   [
+    "GasArrowPlayer",
+    "no radius in output"
+   ],
+   [
+    "PlagueBearerNovaPlayer",
+    "no radius in output"
+   ],
+   [
+    "SerpentBearerNovaPlayer",
+    "no radius in output"
+   ],
+   [
+    "LeechBearerActivePlayer",
+    "no radius in output"
+   ],
+   [
+    "ElectrocutingArrowPlayer",
+    "no radius in output"
+   ],
+   [
+    "ResonatingShieldPlayer",
+    "no radius in output"
+   ],
+   [
+    "MagmaSprayPlayer",
+    "no radius in output"
+   ],
+   [
+    "ArcaneParryExplosionPlayer",
+    "no radius in output"
+   ],
+   [
+    "VineArrowPlayer",
+    "no radius in output"
+   ],
+   [
+    "TwisterPlayer",
+    "no radius in output"
+   ],
+   [
+    "ThunderousLeapPlayer",
+    "no radius in output"
+   ],
+   [
+    "DarkEffigyProjectilePlayer",
+    "no radius in output"
+   ],
+   [
+    "FlameEffigyProjectilePlayer",
+    "no radius in output"
+   ],
+   [
+    "VaultingImpactPlayer",
+    "no radius in output"
+   ],
+   [
+    "StormWavePlayer",
+    "no radius in output"
+   ],
+   [
+    "ElementalStormPlayer",
+    "no radius in output"
+   ],
+   [
+    "ShatteringPalmExplosionPlayer",
+    "no radius in output"
+   ],
+   [
+    "ClusterGrenadePlayer",
+    "no radius in output"
+   ],
+   [
+    "TornadoShotPlayer",
+    "no radius in output"
+   ],
+   [
+    "BlazingVortexPlayer",
+    "no radius in output"
+   ],
+   [
+    "BlackPowderBlitzPlayer",
+    "no radius in output"
+   ],
+   [
+    "MagneticSalvoPlayer",
+    "no radius in output"
+   ],
+   [
+    "FreezingSalvoPlayer",
+    "no radius in output"
+   ],
+   [
+    "GatheringStormPlayer",
+    "no radius in output"
+   ],
+   [
+    "WindSerpentsFuryPlayer",
+    "no radius in output"
+   ],
+   [
+    "BloodhoundsMarkExplosionPlayer",
+    "no radius in output"
+   ],
+   [
+    "SpearOfSolarisPlayer",
+    "no radius in output"
+   ],
+   [
+    "StormLancePlayer",
+    "no radius in output"
+   ],
+   [
+    "ElementalSunderingPlayer",
+    "no radius in output"
+   ],
+   [
+    "GeminiSurgePlayer",
+    "no radius in output"
+   ],
+   [
+    "AmazonTriggerElementalSurgePlayer",
+    "no radius in output"
+   ],
+   [
+    "ChaosSpearTriggerChaosSurgePlayer",
+    "no radius in output"
+   ],
+   [
+    "WingBlastPlayer",
+    "no radius in output"
+   ],
+   [
+    "ExplodingPoisonToadPlayer",
+    "no radius in output"
+   ],
+   [
+    "OilBarragePlayer",
+    "no radius in output"
+   ],
+   [
+    "IronWardNovaPlayer",
+    "no radius in output"
+   ],
+   [
+    "WyvernFlameBreathPlayer",
+    "no radius in output"
+   ],
+   [
+    "IceFragmentsPlayer",
+    "no radius in output"
+   ],
+   [
+    "BearFuryOfTheMountainPlayer",
+    "no radius in output"
+   ],
+   [
+    "WolfCrossSlashPlayer",
+    "no radius in output"
+   ],
+   [
+    "IcestormPlayer",
+    "no radius in output"
+   ],
+   [
+    "CrossbowRequiemPlayer",
+    "no radius in output"
+   ],
+   [
+    "WyvernDevourPlayer",
+    "no radius in output"
+   ],
+   [
+    "WolfLunarBlessingPlayer",
+    "no radius in output"
+   ],
+   [
+    "WolfArcticHowlPlayer",
+    "no radius in output"
+   ],
+   [
+    "ForgeHammerPlayer",
+    "no radius in output"
+   ],
+   [
+    "AncestralCryShockwavePlayer",
+    "no radius in output"
+   ],
+   [
+    "AncestralCryProjectilePlayer",
+    "main skill is TriggeredVolcanicEruptionPlayer"
+   ],
+   [
+    "WalkingCalamityPlayer",
+    "no radius in output"
+   ],
+   [
+    "WalkingCalamityMeteorPlayer",
+    "no radius in output"
+   ],
+   [
+    "TheStarsAnswerPlayer",
+    "no radius in output"
+   ],
+   [
+    "TheStarsAnswerCometPlayer",
+    "no radius in output"
+   ],
+   [
+    "ApocalypsePlayer",
+    "no radius in output"
+   ],
+   [
+    "ApocalypseColdPlayer",
+    "no radius in output"
+   ],
+   [
+    "ApocalypseFirePlayer",
+    "no radius in output"
+   ],
+   [
+    "ApocalypseLightningPlayer",
+    "no radius in output"
+   ],
+   [
+    "WolfLunarBlessingBeamAttackPlayer",
+    "no radius in output"
+   ],
+   [
+    "BlessingOfLunarisBeamSpellPlayer",
+    "no radius in output"
+   ],
+   [
+    "ApplyTangmazuSwarmAuraPlayer",
+    "no radius in output"
+   ],
+   [
+    "NightfallEmbraceTheFallPlayer",
+    "no radius in output"
+   ],
+   [
+    "ArchonOfChayulaTornadoPlayer",
+    "no radius in output"
+   ],
+   [
+    "ByrnabasTornadoColdPlayer",
+    "no radius in output"
+   ],
+   [
+    "ByrnabasTornadoLightningPlayer",
+    "no radius in output"
+   ],
+   [
+    "FangsOfAgnarDividePlayer",
+    "no radius in output"
+   ],
+   [
+    "SlicingWindsShockwavePlayer",
+    "main skill is KnockbackWavePlayer"
+   ],
+   [
+    "ChaosFrogExplosionPlayer",
+    "no radius in output"
+   ],
+   [
+    "AscendancyLeylinesPlayer",
+    "main skill is LeylinesPlayer"
+   ],
+   [
+    "OakswornFlamePlayer",
+    "no radius in output"
+   ],
+   [
+    "CurseOfRepulsionShockwavePlayer",
+    "no radius in output"
+   ],
+   [
+    "AscendancyFragmentsOfThePastPlayer",
+    "main skill is FragmentsOfThePastPlayer"
+   ],
+   [
+    "FragmentsOfThePastFragmentPlayer",
+    "no radius in output"
+   ],
+   [
+    "AscendancyFragmentsOfThePastFragmentPlayer",
+    "no radius in output"
+   ],
+   [
+    "AscendancyConductiveRunesPlayer",
+    "main skill is ConductiveRunesPlayer"
+   ],
+   [
+    "VoltaicBarrierPlayer",
+    "no radius in output"
+   ],
+   [
+    "SmashToSmithereensPlayer",
+    "no radius in output"
+   ],
+   [
+    "ToxicDomainPustulePlayer",
+    "no radius in output"
+   ],
+   [
+    "RainOfSteelPlayer",
+    "no radius in output"
+   ],
+   [
+    "ShardOfWinterPlayer",
+    "no radius in output"
+   ],
+   [
+    "ShardOfWinterFragmentsPlayer",
+    "no radius in output"
+   ],
+   [
+    "ArohonguiBloodMoonFragmentsPlayer",
+    "no radius in output"
+   ],
+   [
+    "SeethingMetalProjectilePlayer",
+    "no radius in output"
+   ],
+   [
+    "PerfectDrawPlayer",
+    "no radius in output"
+   ],
+   [
+    "SiegeOfSandsPlayer",
+    "no radius in output"
+   ],
+   [
+    "CloneSiegeOfSandsDashPlayer",
+    "no radius in output"
+   ],
+   [
+    "SiegeOfTimePlayer",
+    "no radius in output"
+   ],
+   [
+    "CloneSiegeOfTimeDashPlayer",
+    "no radius in output"
+   ],
+   [
+    "BlazingGlarePlayer",
+    "no radius in output"
+   ],
+   [
+    "RadiancePlayer",
+    "no radius in output"
+   ],
+   [
+    "BladeConduitPlayer",
+    "no radius in output"
+   ],
+   [
+    "CovenantOfBeidatPlayer",
+    "no radius in output"
+   ],
+   [
+    "CovenantOfGhorrPlayer",
+    "no radius in output"
+   ],
+   [
+    "CovenantOfKtashPlayer",
+    "no radius in output"
+   ],
+   [
+    "ChayulaCloneBodySwapPlayer",
+    "no radius in output"
+   ],
+   [
+    "ShroudPlayer",
+    "no radius in output"
+   ],
+   [
+    "BloodstalkerPlayer",
+    "no radius in output"
+   ],
+   [
+    "CulturalBannerMarakethWhirlwindPlayer",
+    "no radius in output"
+   ],
+   [
+    "CulturalBannerKaruiStonePlayer",
+    "no radius in output"
+   ],
+   [
+    "CulturalBannerVaalBloodPoolPlayer",
+    "no radius in output"
+   ],
+   [
+    "CulturalBannerKalguurRunePlayer",
+    "no radius in output"
+   ],
+   [
+    "ShrapnelTrapPlayer",
+    "no radius in output"
+   ],
+   [
+    "IceFragmentsFreezingTrapPlayer",
+    "no radius in output"
+   ],
+   [
+    "HonourboundBladeShockwavePlayer",
+    "no radius in output"
+   ],
+   [
+    "BatwingBrumePlayer",
+    "no radius in output"
+   ],
+   [
+    "PestilentVolleyPlayer",
+    "no radius in output"
+   ],
+   [
+    "EngulfedInDarknessPlayer",
+    "no radius in output"
+   ],
+   [
+    "EngulfedInDarknessFromHitWithChaosSkillsPlayer",
+    "no radius in output"
+   ],
+   [
+    "SuspendInTimePlayer",
+    "no radius in output"
+   ],
+   [
+    "BladeVortexPlayer",
+    "no radius in output"
+   ],
+   [
+    "IzarosPrototypePulsePlayer",
+    "no radius in output"
+   ],
+   [
+    "DuplicityPlayer",
+    "no radius in output"
+   ],
+   [
+    "ReleaseToxinsPlayer",
+    "no radius in output"
+   ],
+   [
+    "TrapConduitBeamPlayer",
+    "no radius in output"
+   ],
+   [
+    "StormshroudPlayer",
+    "no radius in output"
+   ],
+   [
+    "RedbladeForgePlayer",
+    "no radius in output"
+   ],
+   [
+    "MutewindTempestPlayer",
+    "no radius in output"
+   ],
+   [
+    "MutewindTempestSnowballPlayer",
+    "no radius in output"
+   ],
+   [
+    "RedbladeForgeFlarePlayer",
+    "no radius in output"
+   ],
+   [
+    "RedbladeForgeEruptionPlayer",
+    "no radius in output"
+   ],
+   [
+    "BrinerotConduitPlayer",
+    "no radius in output"
+   ],
+   [
+    "SoleraisSpiteOrbPlayer",
+    "no radius in output"
+   ],
+   [
+    "MaligarosPerfectionPlayer",
+    "no radius in output"
+   ],
+   [
+    "ExplodeVoidIllusionPlayer",
+    "no radius in output"
+   ],
+   [
+    "ExplodeShadowIllusionPlayer",
+    "no radius in output"
+   ],
+   [
+    "IntoTheShadowsPlayer",
+    "no radius in output"
+   ],
+   [
+    "SandDiskPlayer",
+    "no radius in output"
+   ],
+   [
+    "PowerLeylinesPlayer",
+    "no radius in output"
+   ],
+   [
+    "PlagueBurstPlayer",
+    "no radius in output"
+   ],
+   [
+    "ToxicGrowthPlayer",
+    "no radius in output"
+   ],
+   [
+    "SolarOrbPlayer",
+    "no radius in output"
+   ],
+   [
+    "GeyserPlayer",
+    "no radius in output"
+   ],
+   [
+    "CorpseCloudPlayer",
+    "no radius in output"
+   ],
+   [
+    "BoneBlastPlayer",
+    "no radius in output"
+   ],
+   [
+    "MoltenBlastPlayer",
+    "no radius in output"
+   ],
+   [
+    "HammerOfTheGodsPlayer",
+    "no radius in output"
+   ],
+   [
+    "GuillotineDropPlayer",
+    "no radius in output"
+   ],
+   [
+    "AnchorDropPlayer",
+    "no radius in output"
+   ],
+   [
+    "StampedePlayer",
+    "no radius in output"
+   ],
+   [
+    "ShieldWallPlayer",
+    "no radius in output"
+   ],
+   [
+    "FortifyingCryPlayer",
+    "no radius in output"
+   ],
+   [
+    "FortifyingCryShockwavePlayer",
+    "no radius in output"
+   ],
+   [
+    "StompingGroundShockwavePlayer",
+    "no radius in output"
+   ],
+   [
+    "CorpsewadeCorpseCloudPlayer",
+    "no radius in output"
+   ],
+   [
+    "ExplosiveConcoctionPlayer",
+    "no radius in output"
+   ],
+   [
+    "FulminatingConcoctionPlayer",
+    "no radius in output"
+   ],
+   [
+    "ShatteringConcoctionPlayer",
+    "no radius in output"
+   ],
+   [
+    "AcidicConcoctionPlayer",
+    "no radius in output"
+   ],
+   [
+    "BleedingConcoctionPlayer",
+    "no radius in output"
+   ],
+   [
+    "TimeFreezePlayer",
+    "no radius in output"
+   ],
+   [
+    "MomentOfVulnerabilityPlayer",
+    "no radius in output"
+   ],
+   [
+    "BloodBoilPlayer",
+    "no radius in output"
+   ],
+   [
+    "ShatteringSpitePlayer",
+    "no radius in output"
+   ],
+   [
+    "VividStampedePlayer",
+    "no radius in output"
+   ],
+   [
+    "MetaHollowFormPlayer",
+    "no radius in output"
+   ],
+   [
+    "HollowResonancePlayer",
+    "no radius in output"
+   ],
+   [
+    "MetaDeadeyeMarksPlayer",
+    "no radius in output"
+   ],
+   [
+    "TemperWeaponCombustionPlayer",
+    "no radius in output"
+   ],
+   [
+    "FeastOfFleshPlayer",
+    "no radius in output"
+   ],
+   [
+    "ToxicDomainPlayer",
+    "no radius in output"
+   ],
+   [
+    "IceTippedArrowsIceFragmentPlayer",
+    "no radius in output"
+   ],
+   [
+    "ValakosChargePlayer",
+    "no radius in output"
+   ],
+   [
+    "RunicTemperingPlayer",
+    "no radius in output"
+   ],
+   [
+    "RighteousDescentPlayer",
+    "no radius in output"
+   ],
+   [
+    "StarbornOnslaughtPlayer",
+    "no radius in output"
+   ],
+   [
+    "HarbingerOfMadnessPlayer",
+    "no radius in output"
+   ],
+   [
+    "RendingDashPlayer",
+    "no radius in output"
+   ],
+   [
+    "TearThroughRealityPlayer",
+    "no radius in output"
+   ],
+   [
+    "MountedChargePlayer",
+    "no radius in output"
+   ],
+   [
+    "BunkerbusterPlayer",
+    "no radius in output"
+   ]
+  ],
+  "mismatch": []
+ },
+ "parts": {
+  "compared": 185,
+  "equal": 156,
+  "equal_with_primary_constants": 24,
+  "reindexed": 2,
+  "absent_in_pob": [
+   [
+    "IceNovaPlayer",
+    "3"
+   ],
+   [
+    "ExplosiveShotPlayer",
+    "3"
+   ],
+   [
+    "VolcanoPlayer",
+    "3"
+   ],
+   [
+    "PrimalStrikesPlayer",
+    "4"
+   ],
+   [
+    "ExplosiveConcoctionPlayer",
+    "2"
+   ],
+   [
+    "PerforatePlayer",
+    "5"
+   ],
+   [
+    "PerforatePlayer",
+    "6"
+   ]
+  ],
+  "known": [
+   [
+    "SunderPlayer",
+    "2",
+    "PoB lists active_skill_area_of_effect_radius_+%_final 0, which the client set does not"
+   ],
+   [
+    "BlazingVortexPlayer",
+    "2",
+    "PoB repeats the primary's radii in this set but not its additional projectile count"
+   ],
+   [
+    "AcidicConcoctionPlayer",
+    "2",
+    "PoB repeats only the primary's projectile count, not its radius"
+   ]
+  ],
+  "mismatch": [],
+  "counts_repeated_by_pob": [
+   [
+    "SiegeBallistaProjectilePlayer",
+    "2",
+    [
+     "base_number_of_projectiles"
+    ]
+   ],
+   [
+    "SiegeCascadePlayer",
+    "2",
+    [
+     "base_number_of_projectiles"
+    ]
+   ],
+   [
+    "PlasmaBlastPlayer",
+    "2",
+    [
+     "base_number_of_projectiles"
+    ]
+   ],
+   [
+    "StormcallerArrowPlayer",
+    "2",
+    [
+     "base_number_of_projectiles"
+    ]
+   ],
+   [
+    "MagneticSalvoPlayer",
+    "2",
+    [
+     "base_number_of_projectiles"
+    ]
+   ],
+   [
+    "StormLancePlayer",
+    "2",
+    [
+     "base_number_of_projectiles"
+    ]
+   ],
+   [
+    "StormLancePlayer",
+    "3",
+    [
+     "base_number_of_projectiles"
+    ]
+   ],
+   [
+    "GravenStakesPlayer",
+    "2",
+    [
+     "base_number_of_projectiles"
+    ]
+   ],
+   [
+    "AcidicConcoctionPlayer",
+    "2",
+    [
+     "base_number_of_projectiles"
+    ]
+   ]
+  ],
+  "counts_not_repeated_by_pob": [
+   [
+    "StormblastBoltsPlayer",
+    "2",
+    [
+     "base_number_of_projectiles"
+    ]
+   ],
+   [
+    "FragmentationRoundsPlayer",
+    "2",
+    [
+     "base_number_of_projectiles"
+    ]
+   ],
+   [
+    "ShockburstShardsPlayer",
+    "2",
+    [
+     "base_number_of_projectiles"
+    ]
+   ],
+   [
+    "BonestormPlayer",
+    "2",
+    [
+     "base_number_of_projectiles"
+    ]
+   ],
+   [
+    "BlazingVortexPlayer",
+    "2",
+    [
+     "number_of_additional_projectiles"
+    ]
+   ],
+   [
+    "FrostDartsPlayer",
+    "2",
+    [
+     "base_number_of_projectiles"
+    ]
+   ],
+   [
+    "MassFusilladeFireDjinn",
+    "2",
+    [
+     "base_number_of_projectiles"
+    ]
+   ]
+  ]
+ },
+ "area": {
+  "skills": 60,
+  "checked": 90,
+  "match": 90,
+  "skipped": 42,
+  "mismatch": []
+ },
+ "counts": {
+  "checked": 15,
+  "match": 15,
+  "skipped": 51,
+  "not_supported": 59,
+  "mismatch": []
+ },
+ "eligibility": {
+  "pairs": 792048,
+  "agree": 791712,
+  "eligible_pairs": 207680,
+  "not_in_snapshot": 0,
+  "known": {
+   "skill_types_differ": 219,
+   "item_support": 117
+  },
+  "mismatch": [],
+  "disagree": 336,
+  "known_causes": {
+   "item_support": "PoB refuses a support granted by an item on a skill granted by an item, a rule the client files do not state",
+   "skill_types_differ": "the active skill's type list in PoB's skill data is not the client's ActiveSkills row (extra or missing types)",
+   "calc_time_types": "PoB adds skill types while calculating (for example Hit) that the client's ActiveSkills row does not list"
+  },
+  "actives_compared": 1138,
+  "actives_with_different_types": 168,
+  "pairs_on_equal_types": 675120
+ },
+ "groups": {
+  "groups": 40,
+  "match": 40,
+  "skipped": 90,
+  "skipped_types_differ": 22,
+  "minion_types_declared": 1,
+  "with_added_types": 11,
+  "known_calc_time_types": [],
+  "accepted_not_applied_by_pob": [],
+  "mismatch": []
+ },
+ "own_area": {
+  "support_pairs": 37,
+  "support_match": 37,
+  "support_ineligible_agree": 18,
+  "support_not_applied_by_pob": [
+   [
+    "InfernalCryPlayer",
+    "SupportFerociousRoarPlayer"
+   ]
+  ],
+  "inject_checked": 48,
+  "inject_match": 48,
+  "skipped": 130,
+  "mismatch": []
+ }
+}

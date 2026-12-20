@@ -9,6 +9,10 @@ the client files read here and nothing uses it. See docs/specs/scenario-geometry
 Schema `/3` adds, per effect: the fork, chain distance, tertiary radius and skill-side area stats, the flag stats
 (`FLAGS`, from `ImplicitStats`) per stat set, and the additional stat sets (parts 2 and up, `AdditionalStatSets`).
 Part 1 of a `/3` snapshot holds the `/2` values (more stats may appear). `/2` snapshots still load with their own pin.
+
+Schema `/4` is `/3` plus two support area stats (`SUPPORT_AREA`) and the skill type data that decides which supports
+can support which active skill (`skill_types`): the types of each active skill (`ActiveSkills.ActiveSkillTypes`) and, per
+support, its allowed, excluded and added types and three flags. See `combat.support_eligibility`.
 """
 from __future__ import annotations
 
@@ -19,8 +23,10 @@ from ..domain.identity import content_hash
 
 SCHEMA = "catalog.skill_geometry/2"
 SCHEMA_3 = "catalog.skill_geometry/3"
+SCHEMA_4 = "catalog.skill_geometry/4"
 PINNED_HASH = "97f02ee3c1c2d55c780be56d7eb27b996ee8aab769aa3e9f1690f3bed6912076"  # Steam build 27491293, schema /2
 PINNED_HASH_3 = "d0eb5a9b77e971a73fab339e9dba00557aa23b78a16fc6fc59419c391a40319d"  # Steam build 27491293, schema /3
+PINNED_HASH_4 = "e235ab947620371250d93e73fbf23f7069836783d15d52bb88d22852c5918e17"  # Steam build 27491293, schema /4
 RADIUS = "active_skill_base_area_of_effect_radius"
 STATS = (RADIUS, "active_skill_base_secondary_area_of_effect_radius", "number_of_chains",
          "projectile_base_number_of_targets_to_pierce", "base_number_of_projectiles",
@@ -31,6 +37,9 @@ STATS_3 = STATS + ("active_skill_base_tertiary_area_of_effect_radius", "number_o
                    "active_skill_area_of_effect_radius_+%_final", "active_skill_area_of_effect_+%_final",
                    "base_skill_area_of_effect_+%", "active_skill_base_radius_+",
                    "chance_to_fork_extra_projectile_%")
+# /4: support stats whose client description reads "Supported Skills have N% more Area of Effect".
+SUPPORT_AREA = ("support_area_of_effect_+%_final", "support_concentrated_effect_skill_area_of_effect_+%_final")
+STATS_4 = STATS_3 + SUPPORT_AREA
 FLAGS = ("projectiles_fork", "projectiles_cannot_fork", "base_projectiles_cannot_chain", "skill_cannot_chain_from_enemies",
          "projectile_randomly_fork_chain_or_pierce")
 # The skill's own area stats: present means the modified radius is not computed (see combat.geometry_model).
@@ -44,6 +53,11 @@ TABLES = (("Stats", ("Id",)), ("GrantedEffects", ("Id", "StatSet")),
 TABLES_3 = (("Stats", ("Id",)), ("GrantedEffects", ("Id", "StatSet", "AdditionalStatSets")),
             ("GrantedEffectStatSets", ("ImplicitStats", "ConstantStats", "ConstantStatsValues")),
             ("GrantedEffectStatSetsPerLevel", ("StatSet", "GemLevel", "AdditionalStats", "AdditionalStatsValues")))
+TABLES_4 = (("Stats", ("Id",)),
+            ("GrantedEffects", ("Id", "IsSupport", "StatSet", "AdditionalStatSets", "ActiveSkill", "AllowedActiveSkillTypes",
+                                "ExcludedActiveSkillTypes", "AddedActiveSkillTypes", "SupportsGemsOnly",
+                                "CannotBeSupported", "IgnoreMinionTypes")),
+            TABLES_3[2], TABLES_3[3], ("ActiveSkillType", ("Id",)), ("ActiveSkills", ("Id", "ActiveSkillTypes")))
 
 
 def radius_units_per_metre(csd_text):
@@ -75,11 +89,43 @@ def _ranges(levels):
     return out
 
 
-def project(tables, v3=False):
-    """(effects, conflicts, gem_levels) of the primary stat set; with `v3` also (flags, parts) for every set."""
+def project_types(tables):
+    """Skill type data of schema /4: the type ids, the types of each active skill, and per support its allowed, excluded and
+    added types (in the order the client lists them, which matters to the operators) and flags. Out-of-range references
+    refuse."""
+    names = [r["Id"] for r in tables["ActiveSkillType"]]
+    skills = tables["ActiveSkills"]
+
+    def ids(refs, ctx):
+        if any(type(r) is not int or not 0 <= r < len(names) for r in refs):
+            raise ValueError(f"{ctx}: skill type reference out of range")
+        return [names[r] for r in refs]
+
+    active, supports, blocked = {}, {}, []
+    for effect in tables["GrantedEffects"]:
+        eid = effect["Id"]
+        if effect["IsSupport"]:
+            supports[eid] = {"allowed": ids(effect["AllowedActiveSkillTypes"], eid),
+                             "excluded": ids(effect["ExcludedActiveSkillTypes"], eid),
+                             "added": ids(effect["AddedActiveSkillTypes"], eid),
+                             "gems_only": bool(effect["SupportsGemsOnly"]),
+                             "ignore_minion_types": bool(effect["IgnoreMinionTypes"])}
+        else:
+            ref = effect["ActiveSkill"]
+            if type(ref) is int and 0 <= ref < len(skills):
+                active[eid] = sorted(ids(skills[ref]["ActiveSkillTypes"], eid))
+            if effect["CannotBeSupported"]:
+                blocked.append(eid)
+    return {"types": names, "active": active, "supports": supports, "cannot_be_supported": sorted(blocked)}
+
+
+def project(tables, v3=False, v4=False):
+    """(effects, conflicts, gem_levels) of the primary stat set; with `v3` also (flags, parts) for every set, with `v4` also
+    the skill type data (`project_types`). `v4` implies `v3`."""
+    v3 = v3 or v4
     stat_ids = [r["Id"] for r in tables["Stats"]]
     index = {n: i for i, n in enumerate(stat_ids)}
-    wanted = {index[n]: n for n in (STATS_3 if v3 else STATS)}
+    wanted = {index[n]: n for n in (STATS_4 if v4 else STATS_3 if v3 else STATS)}
     flag_ids = {index[n]: n for n in FLAGS} if v3 else {}
     sets = tables["GrantedEffectStatSets"]
     per_level = {}
@@ -139,36 +185,43 @@ def project(tables, v3=False):
                     extra[str(n)] = {"constants": c, "levels": {str(k): lv[k] for k in sorted(lv)},
                                      "gem_levels": _ranges(set_levels.get(r, []))}
             parts[effect["Id"]] = {"count": len(refs), "extra": extra}
+    if v4:
+        return effects, conflicts, levels_of, flags, parts, project_types(tables)
     if v3:
         return effects, conflicts, levels_of, flags, parts
     return effects, conflicts, levels_of
 
 
 def capture(install, tools, version=2):
-    if version not in (2, 3):
-        raise ValueError("version is 2 or 3")
-    build, versions, digest, raw = read_files(install, tools, (CSD, CHARACTER), TABLES_3 if version == 3 else TABLES)
+    if version not in (2, 3, 4):
+        raise ValueError("version is 2, 3 or 4")
+    build, versions, digest, raw = read_files(install, tools, (CSD, CHARACTER),
+                                              {2: TABLES, 3: TABLES_3, 4: TABLES_4}[version])
     for path in (CSD, CHARACTER):
         if raw["contents"].get(path) is None:
             raise ValueError(f"{path} not found in the client")
-    names = ("effects", "conflicts", "gem_levels") + (("flags", "parts") if version == 3 else ())
-    return {"schema": SCHEMA_3 if version == 3 else SCHEMA,
+    names = ("effects", "conflicts", "gem_levels") + (("flags", "parts") if version >= 3 else ()) + (
+        ("skill_types",) if version == 4 else ())
+    return {"schema": {2: SCHEMA, 3: SCHEMA_3, 4: SCHEMA_4}[version],
             "sources": {"steam_build": build, "tools": versions, "schema_sha256": digest,
                         "files": raw["files"], "bundles": raw["bundles"]},
             "radius_units_per_metre": radius_units_per_metre(raw["contents"][CSD]),
             "pathfinding_base_speed": base_speed(raw["contents"][CHARACTER]),
-            **dict(zip(names, project(raw["tables"], version == 3)))}
+            **dict(zip(names, project(raw["tables"], version == 3, version == 4)))}
 
 
 def _pin(snapshot):
-    if isinstance(snapshot, dict) and snapshot.get("schema") == SCHEMA_3:
-        return PINNED_HASH_3
+    if isinstance(snapshot, dict):
+        if snapshot.get("schema") == SCHEMA_4:
+            return PINNED_HASH_4
+        if snapshot.get("schema") == SCHEMA_3:
+            return PINNED_HASH_3
     return PINNED_HASH
 
 
 def load(snapshot, digest=None):
-    """Validate a snapshot against `digest` (default the pinned hash of its schema, /2 or /3)."""
-    if not isinstance(snapshot, dict) or snapshot.get("schema") not in (SCHEMA, SCHEMA_3):
+    """Validate a snapshot against `digest` (default the pinned hash of its schema, /2, /3 or /4)."""
+    if not isinstance(snapshot, dict) or snapshot.get("schema") not in (SCHEMA, SCHEMA_3, SCHEMA_4):
         raise ValueError("invalid or stale skill geometry snapshot")
     digest = _pin(snapshot) if digest is None else digest
     if content_hash(snapshot) != digest:
@@ -195,7 +248,7 @@ def _part_entry(snapshot, effect_id, part):
         raise ValueError("part is an integer >= 1")
     if part == 1:
         return snapshot["effects"].get(effect_id), ranges
-    if snapshot["schema"] != SCHEMA_3:
+    if snapshot["schema"] == SCHEMA:
         raise ValueError(f"part {part}: schema {snapshot['schema']} has only the primary stat set")
     info = snapshot["parts"].get(effect_id)
     if info is None or part > info["count"]:
@@ -206,7 +259,7 @@ def _part_entry(snapshot, effect_id, part):
 
 def part_count(snapshot, effect_id):
     """Number of stat sets of an effect (1 on a /2 snapshot, which holds only the primary)."""
-    if snapshot["schema"] != SCHEMA_3:
+    if snapshot["schema"] == SCHEMA:
         return 1
     return snapshot["parts"].get(effect_id, {"count": 1})["count"]
 
@@ -216,7 +269,7 @@ def geometry_parts(snapshot, effect_id):
     if effect_id not in snapshot["gem_levels"]:
         raise ValueError(f"unknown granted effect {effect_id!r}")
     out = [1] if effect_id in snapshot["effects"] else []
-    if snapshot["schema"] == SCHEMA_3:
+    if snapshot["schema"] != SCHEMA:
         out += sorted(int(n) for n in snapshot["parts"].get(effect_id, {"extra": {}})["extra"])
     return out
 
@@ -225,7 +278,7 @@ def flags_at(snapshot, effect_id, part=1):
     """Flag stats (`FLAGS`) the part's stat set lists as implicit. Empty on a /2 snapshot."""
     if effect_id not in snapshot["gem_levels"]:
         raise ValueError(f"unknown granted effect {effect_id!r}")
-    if snapshot["schema"] != SCHEMA_3:
+    if snapshot["schema"] == SCHEMA:
         return ()
     return tuple(snapshot["flags"].get(effect_id, {}).get(str(part), ()))
 
@@ -254,7 +307,7 @@ if __name__ == "__main__":
     parser.add_argument("--install", type=Path, required=True)
     parser.add_argument("--tools", type=Path, required=True)
     parser.add_argument("--out", type=Path)
-    parser.add_argument("--schema", type=int, choices=(2, 3), default=2)
+    parser.add_argument("--schema", type=int, choices=(2, 3, 4), default=2)
     args = parser.parse_args()
     snap = capture(args.install.resolve(), args.tools.resolve(), args.schema)
     if args.out:

@@ -54,3 +54,40 @@ Oracle result (PoB 0.26.0 as oracle only):
 * Chain and fork counts with Chain, Fork and Multishot supports: 15 of 15 equal (PoB `ChainMax`, `ForkCountMax`) on skills PoB treats as chaining with the support applied. 80 combinations are not
   counted by PoB for the skill and 30 were not computed. PoB caps forks at 1 or 2 by its own rule; the client files read here state no cap. Pierce is not compared.
 * No PoB output exists for chain range, the fork range, the pierce half width, projectile paths, or the secondary and tertiary radius under area modifiers: those stay model choices or declared inputs in the spec.
+
+## Fourth PR: schema /4
+
+Capture and oracle for `catalog.skill_geometry/4` (spec sections "Client data, fourth PR" and "Fourth PR additions"). The `/2` and `/3` files above are unchanged and still load.
+Run from the repository root.
+
+```powershell
+$env:PYTHONPATH = "$PWD\pob2-optimizer;$PWD\scripts"
+$game = 'C:/Program Files (x86)/Steam/steamapps/common/Path of Exile 2'
+$tools = "$env:LOCALAPPDATA\pob2-chayula-audit\client-v1"
+$D = 'docs/evidence/P07/geometry-2e216b1'
+python -m pob2opt.catalog.skill_geometry --install $game --tools $tools --schema 4 --out $D/skill_geometry_4.json
+python scripts/check_skill_geometry.py $D/skill_geometry_4.json --calc-limit 1000 --out $D/oracle_4.json
+python -m pytest tests/unit/test_geometry_eligibility.py tests/unit/test_geometry_paths.py tests/unit/test_scenario_geometry.py tests/unit/test_survival_run.py -q
+```
+
+| File | Content |
+|---|---|
+| `skill_geometry_4.json` | 1392 effects, hash `e235ab947620371250d93e73fbf23f7069836783d15d52bb88d22852c5918e17` (printed by the first command, identical on a second capture). `/3` plus two support area stats and `skill_types` (types of 9191 active effects, allowed, excluded and added types of 785 supports, 18 effects that cannot be supported). |
+| `oracle_4.json` | PoB comparison for `/4`. |
+
+The oracle run takes about 25 minutes (it builds many PoB groups) and needs the pob2-mcp checkout and `runs/p12-dev`. It is not part of the test suite. The tests need neither.
+
+Oracle result (PoB 0.26.0 as oracle only). The `/3` checks repeat unchanged: static 505 of 506 equal (1 where PoB lists no constants), radius and unit 49 of 49, parts 156 equal and 24, 2 and 3 allowed, counts 15 of 15.
+
+* Area modifier rows: 90 of 90 (60 skills, now including skills that carry their own area stats; the engine applies them).
+* Eligibility: 792048 pairs of active skill and support, 791712 equal. The engine judges a pair from the skill's own types; PoB's `canGrantedEffectSupportActiveSkill` is the oracle.
+  The 336 that differ have two causes and none is unexplained: 219 are on active skills whose type list in PoB's skill data differs from the client's (`skill_types_differ`; 168 of 1138 skills have a different list),
+  and 117 are item-granted supports on item-granted skills, which PoB refuses by a rule the client files do not state (`item_support`). The client is the authority, so the engine follows it. Causes and counts are in `oracle_4.json` under `eligibility.known`.
+* Groups: one skill and up to 6 supports in a real PoB group, PoB's verdict on the final skill types (added types included, any order) against `support_eligibility.verdicts`: 40 of 40 equal, 11 of them with added types and 1 with minion types
+  (PoB's minion skill types are passed as the declared `minion_types`). 22 groups skipped because PoB's type list for the skill is not the client's, 90 not calculable (hidden support names, another main skill). Two fixed groups (Blade Eruption on Armour Breaker) are in the 22 skipped,
+  because Armour Breaker's type list differs. Checked by hand instead: PoB applies no support there, since Blade Eruption's own added type is on its excluded list, as the engine does (unit test only).
+* Own area stats, real supports: the 7 supports that carry an area stat on 8 skills: 37 of 37 radii equal with `supports=` and `own_area=True`; 18 pairs the engine refuses as ineligible and PoB does not apply; 1 pair PoB did not take by name
+  (`SupportFerociousRoarPlayer` has no gem name to socket by).
+* Own area stats, injected: no player skill has a non-zero skill-side area stat, so the final radius percent (+20, -30), the flat radius (+5), more (+25), increased (+40) and all four together were written into PoB's skill data (restored after each run)
+  and into a copy of the snapshot: 48 of 48 radii equal on the same 8 skills.
+* Not oracle-checked: the secondary and tertiary radius under own stats, fork angle and depth (no PoB output), the minion types PoB gives to skills other than the sampled one.
