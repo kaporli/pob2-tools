@@ -456,14 +456,136 @@
  "protocol_sha256": "c91e7aa2bf8eca8cb75edbd7930527d8bd38a34a3bf32f5a2d9f97bb770bea82",
  "protocol_version": 2,
  "reference_attempt": {
+  "diagnostic_not_a_reference": {
+   "coverage": "3/5",
+   "per_workload": {
+    "p09-model-boss-open": {
+     "coverage": "3/5",
+     "pass": false,
+     "ranked": false,
+     "reasons": [
+      "build dies at 6000000 us before the last target dies"
+     ]
+    },
+    "p09-model-boss-phased": {
+     "coverage": "3/5",
+     "pass": false,
+     "ranked": false,
+     "reasons": [
+      "build dies at 4500000 us before the last target dies"
+     ]
+    },
+    "p09-model-clear-dense": {
+     "coverage": "3/5",
+     "pass": false,
+     "ranked": false,
+     "reasons": [
+      "build dies at 3320000 us before the last target dies",
+      "proxy time above the 90 s timeout",
+      "the clear outlasts the 120 s of declared hits"
+     ]
+    },
+    "p09-model-clear-spread": {
+     "coverage": "3/5",
+     "pass": false,
+     "ranked": false,
+     "reasons": [
+      "build dies at 3000000 us before the last target dies",
+      "proxy time above the 90 s timeout",
+      "the clear outlasts the 120 s of declared hits"
+     ]
+    }
+   },
+   "ranked": false,
+   "reading": "Chaos Inoculation leaves life 1, so the life floor and the energy shield pool decide the run; the workloads have no energy shield threshold (gap-p09-t011-survival-threshold). Not a reference: wrong skill, coverage below the threshold.",
+   "survival": {
+    "armour": 1364,
+    "ehp": 2004.65116279,
+    "energy_shield": 1723,
+    "life": 1
+   },
+   "threshold": "9/10",
+   "what": "the same build with its basic attack (MeleeQuarterstaffPlayer), no supports, scored on each workload"
+  },
+  "evidence": {
+   "path": "docs/evidence/P09-REF/reference.json",
+   "sha256_lf": "9dc199e61d79dc133243046a09b0457dda622a92f5f0c01f73da771f9a8d7282"
+  },
   "gap_id": "gap-p09-t011-reference-result",
-  "gap_stays_open_for": "the whole reference: the scored build and its results do not exist, and approval comes after them",
-  "not_checked": "client_score coverage against its threshold was not measured: no Build could be formed, so the scorer was not run. Whether the seed skill and supports are in the support catalog was not checked (unverified).",
+  "gap_stays_open_for": "the whole reference: no scored main skill exists, and approval comes after one",
+  "label": "candidate reference, owner approval pending: none exists, the main skill is refused by the engine",
+  "main_skill_attempt": {
+   "per_workload": {
+    "p09-model-boss-open": {
+     "reasons": [
+      "hit: requires a manual gem without special timing or activation rules"
+     ],
+     "status": "refused"
+    },
+    "p09-model-boss-phased": {
+     "reasons": [
+      "hit: requires a manual gem without special timing or activation rules"
+     ],
+     "status": "refused"
+    },
+    "p09-model-clear-dense": {
+     "reasons": [
+      "hit: requires a manual gem without special timing or activation rules"
+     ],
+     "status": "refused"
+    },
+    "p09-model-clear-spread": {
+     "reasons": [
+      "hit: requires a manual gem without special timing or activation rules"
+     ],
+     "status": "refused"
+    }
+   },
+   "skill": [
+    "FlickerStrikePlayer",
+    20
+   ],
+   "why": "the timed replay refuses a skill with the ConsumesCharges tag (special activation rules); the charge method of pob-community-v2 is not extended to the model workloads (scope_rule)"
+  },
+  "mapping": {
+   "not_scored_items": [
+    "Charm 1",
+    "Charm 2",
+    "Charm 3",
+    "Flask 1",
+    "Flask 2",
+    "Jewel 21984",
+    "Jewel 32763",
+    "Jewel 61834",
+    "Weapon 1 Swap"
+   ],
+   "passives": {
+    "attribute_choice_nodes": 25,
+    "mapped": 117,
+    "same_id": 79,
+    "same_id_same_name_values_differ": 30,
+    "seed": 126,
+    "stand_in_node_of_the_same_name_and_lines": 8,
+    "unmapped": 9
+   },
+   "scorer_dropped_mods": [
+    {
+     "mod_id": "HandWrapsLocalIncreasedArmourAndEnergyShield7",
+     "reason": "unsupported Evasion MORE",
+     "slot": "Gloves"
+    }
+   ],
+   "stated": "every unmapped node, gem and line is listed with its reason in the evidence file",
+   "supports": {
+    "in_catalog": 1,
+    "seed": 5
+   },
+   "worn_item_mod_lines": {
+    "lines": 79,
+    "mapped": 55
+   }
+  },
   "recorded_as_reference": null,
-  "refusal": [
-   "client_score.Build takes client effect ids, client graph node ids and items as client mod ids with rolled values. The seed export carries PoB item text (items_with_client_mod_ids is 0) and PoB passive skill ids. The repository has no mapping from either to Build inputs: scripts/check_typed_v4.py build_scenario maps a PoB scenario that already carries PoB-derived skill data and mod ids, and itemtext.import_item needs a catalog naming taken from a PoB engine export. Writing the mapping would add a PoB data dependency to engine code, which is not allowed.",
-   "The seed runs Chaos Inoculation (allocated), so its survival pool is energy shield. The workload thresholds are a life floor only (gap-p09-t011-survival-threshold is partly addressed), so a pass or fail from a life floor would not describe it."
-  ],
   "requested": "score the seed build through pob2opt.evaluation.client_score and run it on each of the four workloads, as a candidate model-tier reference (G3M, model_estimate, owner approval pending)",
   "seed_facts": {
    "allocated_passives": 126,
@@ -472,10 +594,14 @@
    "items_with_client_mod_ids": 0,
    "unique_items": 10
   },
-  "status": "not_scored"
+  "status": "refused_no_reference",
+  "tools": [
+   "scripts/p09_seed_import.py",
+   "scripts/p09_reference_run.py"
+  ]
  },
  "status": "proposed, not accepted",
- "suite_hash": "23269c3159d370fb870665f32b233043e9b48260f0b9a4f070e8d9964e6a7d98",
+ "suite_hash": "961ccec0e9d334e725e9bba07aab0101d1d1bc1ad865dc630d3d76f3def299c8",
  "suite_id": "p09-flicker-v2",
  "supersedes": {
   "files": {

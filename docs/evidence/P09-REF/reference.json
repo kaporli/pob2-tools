@@ -1,0 +1,5061 @@
+{
+ "attempts": {
+  "diagnostic_basic_attack": {
+   "geometry": {
+    "mode": "contact",
+    "projectiles": 1,
+    "radius_units": null,
+    "source": "catalog.skill_geometry/4 e235ab947620371250d93e73fbf23f7069836783d15d52bb88d22852c5918e17"
+   },
+   "mods_dropped_after_scorer_refusal": [
+    {
+     "mod_id": "HandWrapsLocalIncreasedArmourAndEnergyShield7",
+     "reason": "unsupported Evasion MORE",
+     "slot": "Gloves"
+    }
+   ],
+   "pins": [
+    [
+     "armour",
+     "1b9e2eb9d2b44eb21ca3f4ea8ad4d5d9d4f2b039e932baa1e2f52f0d51f6155b"
+    ],
+    [
+     "class_base",
+     "01f0657d11f7ebf2140c910f52878de415a4b5ff0d8cca92c041a7aaf318b0cf"
+    ],
+    [
+     "constants",
+     "6eb8b1b7eb8c021a0fcf364441acbaf9d9274976a96a07da3cf2653ddad6ea5b"
+    ],
+    [
+     "conversions",
+     "9011172d1174756786dd947b866c458e3778b5008fb43b830fba6c6b431bbbc4"
+    ],
+    [
+     "cost",
+     "449818cefcbd473b2c59d11bfa110c4af74493e074462e6486812f6a6a5c79d3"
+    ],
+    [
+     "damage",
+     "890901cb5773c713b38b3a02d48ff7826754cafc91904cb37582aa3ca12b4e9f"
+    ],
+    [
+     "gear",
+     "188fa6d2bc309a14a9ac403fc2868581c096bff8476d9123cda26a1155851af8"
+    ],
+    [
+     "jewels",
+     "23184289b9b7305c429ad3b5ed66d5eb3c7cdd02f4e8007f3eb7798a965ebbed"
+    ],
+    [
+     "keystones",
+     "7501e7ae297df0cab7c58714325a978121d65f8fe40679c028ce07903d6bed72"
+    ],
+    [
+     "monsters",
+     "896307cbabff01851c876ebff0f7f535841f89dc0cf50301e47e99c0d6e4e723"
+    ],
+    [
+     "passives",
+     "efe2941bd80076e8fc940c7f62f3972e7d5ff227defc2de233778dcbd4adb4a5"
+    ],
+    [
+     "profile",
+     "28f6885316bd90f7a37cedb396c44c47c6c057654950bef09e5f0255bb7efb77"
+    ],
+    [
+     "timing",
+     "d5b9648eb2148c2d5ecf9b455fe4a9f79ec67da413bcd4429b5260136f01b895"
+    ]
+   ],
+   "results": {
+    "p09-model-boss-open": {
+     "score": {
+      "average_hit": "12743134674140050943819117447793/2189563324805713923828125000",
+      "coverage": "3/5",
+      "damage": "12743134674140050943819117447793/2189563324805713923828125000",
+      "digest": "9186d3b4a2805b2cef034ad02fcdcc68d6624c067ffde11e1df9c63d08e41c75",
+      "dps": "2316933577116372898876203172326/212597840585335599148015625",
+      "hit_pct": 100,
+      "partial": [
+       [
+        "passive:56349",
+        [
+         "keystone_chaos_inoculation"
+        ]
+       ]
+      ],
+      "ranked": false,
+      "rate": "250000/133507",
+      "reasons": [
+       "coverage 0.6000 below threshold 0.9000"
+      ],
+      "refused": [
+       [
+        "item:Amulet:AmuletImplicitPrefixSuffixAllowed9",
+        "local_maximum_prefixes_allowed_+",
+        "item-local stat"
+       ],
+       [
+        "item:Amulet:AmuletImplicitPrefixSuffixAllowed9",
+        "local_maximum_suffixes_allowed_+",
+        "item-local stat"
+       ],
+       [
+        "item:Belt:BeltImplicitCharmSlots3",
+        "local_charm_slots",
+        "item-local stat"
+       ],
+       [
+        "item:Belt:UniqueIncreasedMagesLegacyEffectPerDuplicateMagesLegacy",
+        "local_unique_mages_legacy_effect_+%_per_duplicate_mages_legacy",
+        "item-local stat"
+       ],
+       [
+        "item:Body Armour:UniqueDefendWithXPercentArmourWhileYouHaveEnergyShield1",
+        "defend_with_%_armour_while_you_have_energy_shield",
+        "text is not a sentence shape the grammar reads"
+       ],
+       [
+        "item:Body Armour:UniqueLocalIncreasedArmourAndEnergyShield17",
+        "local_armour_and_energy_shield_+%",
+        "item-local stat"
+       ],
+       [
+        "item:Body Armour:UniqueMaxLifeToConvertToArmourPerChaosResistance1",
+        "maximum_life_%_to_convert_to_twice_as_much_armour_per_1%_chaos_resistance",
+        "text is not a sentence shape the grammar reads"
+       ],
+       [
+        "item:Boots:LocalBaseArmourAndEnergyShield4",
+        "local_base_physical_damage_reduction_rating",
+        "item-local stat"
+       ],
+       [
+        "item:Boots:LocalBaseArmourAndEnergyShield4",
+        "local_energy_shield",
+        "item-local stat"
+       ],
+       [
+        "item:Boots:LocalIncreasedArmourAndEnergyShield7",
+        "local_armour_and_energy_shield_+%",
+        "item-local stat"
+       ],
+       [
+        "item:Helmet:CorruptionUpgradeLocalIncreasedEnergyShieldPercent1",
+        "local_energy_shield_+%",
+        "item-local stat"
+       ],
+       [
+        "item:Helmet:LocalIncreasedEnergyShield8",
+        "local_energy_shield",
+        "item-local stat"
+       ],
+       [
+        "item:Ring 1:AlloyEffectOfResistanceMods1",
+        "heist_enchantment_resistance_mod_effect_+%",
+        "item-local stat"
+       ],
+       [
+        "passive:13457",
+        "energy_shield_delay_-%_if_stunned_recently",
+        "variants differ in wording"
+       ],
+       [
+        "passive:15343",
+        "energy_shield_delay_-%",
+        "variants differ in wording"
+       ],
+       [
+        "passive:26556",
+        "energy_shield_delay_-%",
+        "variants differ in wording"
+       ],
+       [
+        "passive:41751",
+        "add_X_ms_to_energy_shield_recharge_delay_per_combo_spent",
+        "text is not a sentence shape the grammar reads"
+       ],
+       [
+        "passive:41751",
+        "additional_combo_gain_on_hit",
+        "text is not a sentence shape the grammar reads"
+       ],
+       [
+        "passive:53941",
+        "energy_shield_delay_-%",
+        "variants differ in wording"
+       ],
+       [
+        "passive:58692",
+        "energy_shield_delay_-%",
+        "variants differ in wording"
+       ],
+       [
+        "passive:59657",
+        "energy_shield_delay_-%",
+        "variants differ in wording"
+       ]
+      ],
+      "rule": "client-score/1+round3+mana+options",
+      "status": "scored",
+      "survival": {
+       "armour": 1364,
+       "ehp": 2004.65116279,
+       "energy_shield": 1723,
+       "evasion": 21,
+       "hits": 2.40236222996,
+       "life": 1,
+       "mana": {
+        "cost_efficiency": 31,
+        "cost_increase": 0,
+        "cost_per_second": 0.0,
+        "cost_per_use": 0,
+        "cost_resource": "mana",
+        "gain": 46.8,
+        "leech": 0.0,
+        "left_out": [],
+        "mana": 866,
+        "mind_over_matter": false,
+        "on_hit": 0.0,
+        "ratio": null,
+        "recovery_more": 1.0,
+        "regen_increase": 35,
+        "regeneration": 46.8,
+        "schema": "mana-sustain/1",
+        "seconds_to_empty": null,
+        "sustains": true,
+        "unread": []
+       },
+       "resistances": [
+        [
+         "fire",
+         77
+        ],
+        [
+         "cold",
+         76
+        ],
+        [
+         "lightning",
+         75
+        ],
+        [
+         "chaos",
+         47
+        ]
+       ],
+       "survives": false,
+       "time_to_death": 3.60354334494,
+       "total_hits": 2.40236222996,
+       "window_s": 10.0
+      },
+      "threshold": "9/10",
+      "unapplied": [
+       [
+        "item:Belt:BeltImplicitInstantFlaskRecoveryPercent1",
+        "text:percent:flask_recovery_applied_instantly",
+        "PERCENT",
+        20,
+        "open subject"
+       ],
+       [
+        "item:Body Armour:UniqueArmourAppliesToChaosDamage1",
+        "text:percent:armour_also_applies_to_chaos_damage",
+        "PERCENT",
+        10,
+        "open subject"
+       ],
+       [
+        "item:Boots:StunThreshold1",
+        "StunThreshold",
+        "BASE",
+        9,
+        "no consumer for StunThreshold"
+       ],
+       [
+        "item:Gloves:HandWrapsIncreasedAttackSpeed1",
+        "text:chance:to_gain_onslaught_for_4_seconds_on_hit",
+        "CHANCE",
+        10,
+        "open subject"
+       ],
+       [
+        "item:Gloves:HandWrapsIncreasedLife9",
+        "DamageTaken",
+        "MORE",
+        -13,
+        "requires while on Low Life"
+       ],
+       [
+        "item:Helmet:AmuletImplicitItemFoundRarityIncrease1",
+        "ItemRarity",
+        "INC",
+        16,
+        "no consumer for ItemRarity"
+       ],
+       [
+        "item:Ring 1:RingImplicitItemFoundRarityIncrease1",
+        "ItemRarity",
+        "INC",
+        13,
+        "no consumer for ItemRarity"
+       ],
+       [
+        "passive:13457",
+        "Evasion",
+        "INC",
+        40,
+        "conditional row"
+       ],
+       [
+        "passive:1420",
+        "AreaOfEffect",
+        "INC",
+        10,
+        "no consumer for AreaOfEffect"
+       ],
+       [
+        "passive:15343",
+        "DeflectionFromEvasion",
+        "GAIN_FROM",
+        5,
+        "no consumer for DeflectionFromEvasion"
+       ],
+       [
+        "passive:17548",
+        "CritMultiplier",
+        "INC",
+        40,
+        "requires if you haven't dealt a Critical Hit Recently"
+       ],
+       [
+        "passive:19722",
+        "Damage",
+        "INC",
+        50,
+        "requires against Frozen Enemies"
+       ],
+       [
+        "passive:19722",
+        "FreezeBuildup",
+        "INC",
+        20,
+        "no consumer for FreezeBuildup"
+       ],
+       [
+        "passive:2496",
+        "FreezeBuildup",
+        "INC",
+        15,
+        "no consumer for FreezeBuildup"
+       ],
+       [
+        "passive:2496",
+        "StunBuildup",
+        "INC",
+        15,
+        "no consumer for StunBuildup"
+       ],
+       [
+        "passive:26556",
+        "DeflectionFromEvasion",
+        "GAIN_FROM",
+        5,
+        "no consumer for DeflectionFromEvasion"
+       ],
+       [
+        "passive:28044",
+        "ColdDamage",
+        "INC",
+        40,
+        "requires while affected by Herald of Ice"
+       ],
+       [
+        "passive:28044",
+        "FireDamage",
+        "INC",
+        40,
+        "requires while affected by Herald of Ash"
+       ],
+       [
+        "passive:28044",
+        "LightningDamage",
+        "INC",
+        40,
+        "requires while affected by Herald of Thunder"
+       ],
+       [
+        "passive:28835",
+        "Damage",
+        "INC",
+        12,
+        "requires while affected by a Herald"
+       ],
+       [
+        "passive:29408",
+        "ManaCostEfficiency",
+        "INC",
+        8,
+        "no consumer for ManaCostEfficiency"
+       ],
+       [
+        "passive:30615",
+        "CritMultiplier",
+        "INC",
+        20,
+        "requires if you've consumed a Power Charge in the past 8 seconds"
+       ],
+       [
+        "passive:31888",
+        "ManaCostEfficiency",
+        "INC",
+        8,
+        "no consumer for ManaCostEfficiency"
+       ],
+       [
+        "passive:3336",
+        "CritMultiplier",
+        "INC",
+        20,
+        "requires if you've consumed a Power Charge in the past 8 seconds"
+       ],
+       [
+        "passive:34168",
+        "Damage",
+        "INC",
+        35,
+        "requires if you've dealt a Critical Hit in the past 8 seconds"
+       ],
+       [
+        "passive:34300",
+        "ManaCostEfficiency",
+        "INC",
+        15,
+        "no consumer for ManaCostEfficiency"
+       ],
+       [
+        "passive:34300",
+        "ManaRegen",
+        "INC",
+        20,
+        "no consumer for ManaRegen"
+       ],
+       [
+        "passive:34316",
+        "Armour",
+        "INC",
+        30,
+        "conditional row"
+       ],
+       [
+        "passive:34316",
+        "DazeMagnitude",
+        "INC",
+        30,
+        "no consumer for DazeMagnitude"
+       ],
+       [
+        "passive:34316",
+        "EnergyShield",
+        "INC",
+        30,
+        "conditional row"
+       ],
+       [
+        "passive:34316",
+        "Evasion",
+        "INC",
+        30,
+        "conditional row"
+       ],
+       [
+        "passive:34316",
+        "FreezeBuildup",
+        "INC",
+        30,
+        "no consumer for FreezeBuildup"
+       ],
+       [
+        "passive:34316",
+        "StunBuildup",
+        "INC",
+        30,
+        "no consumer for StunBuildup"
+       ],
+       [
+        "passive:36231",
+        "CritMultiplier",
+        "INC",
+        20,
+        "requires if you've consumed a Power Charge in the past 8 seconds"
+       ],
+       [
+        "passive:36931",
+        "StunBuildup",
+        "INC",
+        15,
+        "no consumer for StunBuildup"
+       ],
+       [
+        "passive:37514",
+        "knockback_on_crit_with_quarterstaff",
+        "FLAG",
+        1,
+        "requires if you get a Critical Hit, with a Quarterstaff"
+       ],
+       [
+        "passive:38342",
+        "Damage",
+        "INC",
+        40,
+        "requires against Dazed Enemies"
+       ],
+       [
+        "passive:38537",
+        "FishingLineStrength",
+        "INC",
+        20,
+        "no consumer for FishingLineStrength"
+       ],
+       [
+        "passive:39369",
+        "CritChance",
+        "BASE",
+        100,
+        "value scale 1/100 not converted"
+       ],
+       [
+        "passive:39552",
+        "enable_chakras",
+        "FLAG",
+        1,
+        "open subject"
+       ],
+       [
+        "passive:39595",
+        "ascendancy_hand_wraps",
+        "FLAG",
+        1,
+        "requires while equipped, and their Explicit Modifiers are transformed into more powerful related Modifiers"
+       ],
+       [
+        "passive:39595",
+        "ignore_attribute_requirements_for_gloves",
+        "FLAG",
+        1,
+        "open subject"
+       ],
+       [
+        "passive:41811",
+        "StunBuildup",
+        "INC",
+        30,
+        "no consumer for StunBuildup"
+       ],
+       [
+        "passive:4513",
+        "FreezeBuildup",
+        "INC",
+        15,
+        "no consumer for FreezeBuildup"
+       ],
+       [
+        "passive:4513",
+        "StunBuildup",
+        "INC",
+        15,
+        "no consumer for StunBuildup"
+       ],
+       [
+        "passive:45702",
+        "FishingLineStrength",
+        "INC",
+        10,
+        "no consumer for FishingLineStrength"
+       ],
+       [
+        "passive:46197",
+        "FishingLineStrength",
+        "INC",
+        50,
+        "no consumer for FishingLineStrength"
+       ],
+       [
+        "passive:47514",
+        "DazeMagnitude",
+        "INC",
+        35,
+        "no consumer for DazeMagnitude"
+       ],
+       [
+        "passive:47514",
+        "text:daze_duration",
+        "INC",
+        35,
+        "open subject"
+       ],
+       [
+        "passive:48198",
+        "ManaRegen",
+        "INC",
+        15,
+        "no consumer for ManaRegen"
+       ],
+       [
+        "passive:48198",
+        "MovementSpeed",
+        "INC",
+        4,
+        "no consumer for MovementSpeed"
+       ],
+       [
+        "passive:5339",
+        "FreezeBuildup",
+        "INC",
+        15,
+        "no consumer for FreezeBuildup"
+       ],
+       [
+        "passive:5339",
+        "StunBuildup",
+        "INC",
+        15,
+        "no consumer for StunBuildup"
+       ],
+       [
+        "passive:53941",
+        "Evasion",
+        "INC",
+        20,
+        "conditional row"
+       ],
+       [
+        "passive:53941",
+        "MovementSpeed",
+        "INC",
+        3,
+        "requires while you have Energy Shield"
+       ],
+       [
+        "passive:54983",
+        "FishingLineStrength",
+        "INC",
+        10,
+        "no consumer for FishingLineStrength"
+       ],
+       [
+        "passive:55621",
+        "FishingLineStrength",
+        "INC",
+        10,
+        "no consumer for FishingLineStrength"
+       ],
+       [
+        "passive:56453",
+        "Damage",
+        "INC",
+        40,
+        "requires while on Full Life"
+       ],
+       [
+        "passive:56453",
+        "Damage",
+        "INC",
+        60,
+        "requires while on Low Life"
+       ],
+       [
+        "passive:56847",
+        "Damage",
+        "INC",
+        12,
+        "requires while affected by a Herald"
+       ],
+       [
+        "passive:58692",
+        "DeflectionFromEvasion",
+        "GAIN_FROM",
+        5,
+        "no consumer for DeflectionFromEvasion"
+       ],
+       [
+        "passive:59657",
+        "DeflectionFromEvasion",
+        "GAIN_FROM",
+        8,
+        "no consumer for DeflectionFromEvasion"
+       ],
+       [
+        "passive:61333",
+        "FishingLineStrength",
+        "INC",
+        10,
+        "no consumer for FishingLineStrength"
+       ],
+       [
+        "passive:61586",
+        "can_gain_combo_from_any_attack_hit",
+        "FLAG",
+        1,
+        "open subject"
+       ],
+       [
+        "passive:61586",
+        "share_combo_across_weapon_sets_and_weapon_types",
+        "FLAG",
+        1,
+        "open subject"
+       ],
+       [
+        "passive:61632",
+        "DazeMagnitude",
+        "INC",
+        20,
+        "no consumer for DazeMagnitude"
+       ],
+       [
+        "passive:61632",
+        "FreezeBuildup",
+        "INC",
+        20,
+        "no consumer for FreezeBuildup"
+       ],
+       [
+        "passive:61718",
+        "Damage",
+        "INC",
+        15,
+        "requires against Dazed Enemies"
+       ],
+       [
+        "passive:64700",
+        "DazeMagnitude",
+        "INC",
+        20,
+        "no consumer for DazeMagnitude"
+       ],
+       [
+        "passive:64700",
+        "FreezeBuildup",
+        "INC",
+        20,
+        "no consumer for FreezeBuildup"
+       ],
+       [
+        "passive:65204",
+        "PowerChargesMax",
+        "BASE",
+        1,
+        "no consumer for PowerChargesMax"
+       ],
+       [
+        "passive:7054",
+        "AreaOfEffect",
+        "INC",
+        4,
+        "no consumer for AreaOfEffect"
+       ]
+      ]
+     },
+     "workload": {
+      "assumptions": {
+       "attack_multiplier_pct": 100,
+       "attack_shares_pct": {
+        "physical": 100
+       },
+       "attack_time_scale_pct": 100,
+       "hit_horizon_s": 300,
+       "layout_count": 1,
+       "layout_spacing_units": 1,
+       "monster_level": 80,
+       "rarity_life_pct": 100,
+       "resistance_tier": 4,
+       "route_leg_units": 200,
+       "route_speed_units_per_s": 100,
+       "route_stops": 1,
+       "targetable_windows_s": [
+        [
+         0,
+         300
+        ]
+       ],
+       "threshold_min_life_pct": 0,
+       "threshold_timeout_s": 240,
+       "variety": {
+        "id": "Metadata/Monsters/VaalMonsters/ViperNapuatzi/ViperNapuatziAzmeriStandalone",
+        "index": 1142,
+        "rule": "first row in table order under Metadata/Monsters/ with life 250, damage 250, attack 1500, BossHealthBar, resistance rows [0]"
+       }
+      },
+      "build": {
+       "damage_per_hit": 5819,
+       "damage_scored_against": "86950f19492cdd0b68bbf2d604a56c722a8f21b1b75a6dd89fc1ca04c959021e",
+       "energy_shield": 1723,
+       "interval_us": 534028,
+       "life": 1
+      },
+      "checks": {
+       "alive": false,
+       "complete": true,
+       "life_floor": true,
+       "mana": null,
+       "within_hit_horizon": true,
+       "within_timeout": true
+      },
+      "client_values": {
+       "attack_interval_us": 1500000,
+       "attack_speed": 1500,
+       "damage_multiplier": 250,
+       "life_multiplier": 250,
+       "resistances": {
+        "chaos": 0,
+        "cold": 0,
+        "fire": 0,
+        "lightning": 0
+       },
+       "target_life": 77662,
+       "variety": "Metadata/Monsters/VaalMonsters/ViperNapuatzi/ViperNapuatziAzmeriStandalone"
+      },
+      "complete": true,
+      "gameplay_validated": false,
+      "geometry": {
+       "blocked_hits": 0,
+       "casts": 14,
+       "fight_us": 6942364,
+       "kills": 1,
+       "label": "proxy clear time",
+       "max_targets_in_a_use": 1,
+       "travel_us": 2000000,
+       "wait_us": 0
+      },
+      "label": "model-tier proxy time; not actual map completion time",
+      "mana": null,
+      "monster_stats_sha256": "896307cbabff01851c876ebff0f7f535841f89dc0cf50301e47e99c0d6e4e723",
+      "monster_varieties_sha256": "ae7841af90ab7acdd62e219e9a2e30a3581e2f418ba305bf7f300541ce8b229d",
+      "not_modeled": [
+       "monster behaviour, pathing and collision (every living target attacks on a fixed interval)",
+       "encounter scripting: adds, phase triggers, telegraphed attacks and dodging (windows and the second stream are stated, not derived)",
+       "monster rarity: no rarity life or damage multiplier is in the client files read, so it is an assumption",
+       "monster modifiers (Mods rows of a variety) and the monster type's Armour, Evasion and DamageSpread (units not stated, not applied)",
+       "block, suppression, flasks, leech, recoup (see combat/incoming and combat/survival_run)",
+       "player movement skills, terrain and loot pickup",
+       "evasion (every hit lands)",
+       "life regeneration and energy shield recharge from client data (0 unless declared)",
+       "block, suppression, recoup, leech, flasks, damage taken modifiers (see incoming)"
+      ],
+      "pass": false,
+      "proxy_boss_time_us": 8942364,
+      "reasons": [
+       "build dies at 6000000 us before the last target dies"
+      ],
+      "schema": "workload-result/2",
+      "survival": {
+       "completed": false,
+       "died_at_us": 6000000,
+       "end_us": 8942364,
+       "energy_shield_left": 0.0,
+       "hits_applied": 3,
+       "hits_skipped": 196,
+       "life_left": 0,
+       "mana_left": null,
+       "min_life": 0,
+       "modeled": true,
+       "practical_gate": false,
+       "reason": "build dies at 6000000 us before the last target dies"
+      },
+      "tier": "G3M",
+      "validation": "model_estimate",
+      "workload": {
+       "hash": "86950f19492cdd0b68bbf2d604a56c722a8f21b1b75a6dd89fc1ca04c959021e",
+       "id": "p09-model-boss-open",
+       "kind": "boss",
+       "set_version": "p09-model-workloads/2"
+      }
+     },
+     "workload_mana_sustain": {
+      "assumptions": {
+       "attack_multiplier_pct": 100,
+       "attack_shares_pct": {
+        "physical": 100
+       },
+       "attack_time_scale_pct": 100,
+       "hit_horizon_s": 300,
+       "layout_count": 1,
+       "layout_spacing_units": 1,
+       "monster_level": 80,
+       "rarity_life_pct": 100,
+       "resistance_tier": 4,
+       "route_leg_units": 200,
+       "route_speed_units_per_s": 100,
+       "route_stops": 1,
+       "targetable_windows_s": [
+        [
+         0,
+         300
+        ]
+       ],
+       "threshold_min_life_pct": 0,
+       "threshold_timeout_s": 240,
+       "variety": {
+        "id": "Metadata/Monsters/VaalMonsters/ViperNapuatzi/ViperNapuatziAzmeriStandalone",
+        "index": 1142,
+        "rule": "first row in table order under Metadata/Monsters/ with life 250, damage 250, attack 1500, BossHealthBar, resistance rows [0]"
+       }
+      },
+      "build": {
+       "damage_per_hit": 5819,
+       "damage_scored_against": "86950f19492cdd0b68bbf2d604a56c722a8f21b1b75a6dd89fc1ca04c959021e",
+       "energy_shield": 1723,
+       "interval_us": 534028,
+       "life": 1
+      },
+      "checks": {
+       "alive": false,
+       "complete": true,
+       "life_floor": true,
+       "mana": true,
+       "within_hit_horizon": true,
+       "within_timeout": true
+      },
+      "client_values": {
+       "attack_interval_us": 1500000,
+       "attack_speed": 1500,
+       "damage_multiplier": 250,
+       "life_multiplier": 250,
+       "resistances": {
+        "chaos": 0,
+        "cold": 0,
+        "fire": 0,
+        "lightning": 0
+       },
+       "target_life": 77662,
+       "variety": "Metadata/Monsters/VaalMonsters/ViperNapuatzi/ViperNapuatziAzmeriStandalone"
+      },
+      "complete": true,
+      "gameplay_validated": false,
+      "geometry": {
+       "blocked_hits": 0,
+       "casts": 14,
+       "fight_us": 6942364,
+       "kills": 1,
+       "label": "proxy clear time",
+       "max_targets_in_a_use": 1,
+       "travel_us": 2000000,
+       "wait_us": 0
+      },
+      "label": "model-tier proxy time; not actual map completion time",
+      "mana": {
+       "first_short_at_us": null,
+       "min_mana": 866.0,
+       "pass": true
+      },
+      "monster_stats_sha256": "896307cbabff01851c876ebff0f7f535841f89dc0cf50301e47e99c0d6e4e723",
+      "monster_varieties_sha256": "ae7841af90ab7acdd62e219e9a2e30a3581e2f418ba305bf7f300541ce8b229d",
+      "not_modeled": [
+       "monster behaviour, pathing and collision (every living target attacks on a fixed interval)",
+       "encounter scripting: adds, phase triggers, telegraphed attacks and dodging (windows and the second stream are stated, not derived)",
+       "monster rarity: no rarity life or damage multiplier is in the client files read, so it is an assumption",
+       "monster modifiers (Mods rows of a variety) and the monster type's Armour, Evasion and DamageSpread (units not stated, not applied)",
+       "block, suppression, flasks, leech, recoup (see combat/incoming and combat/survival_run)",
+       "player movement skills, terrain and loot pickup",
+       "evasion (every hit lands)",
+       "life regeneration and energy shield recharge from client data (0 unless declared)",
+       "block, suppression, recoup, leech, flasks, damage taken modifiers (see incoming)"
+      ],
+      "pass": false,
+      "proxy_boss_time_us": 8942364,
+      "reasons": [
+       "build dies at 6000000 us before the last target dies"
+      ],
+      "schema": "workload-result/2",
+      "survival": {
+       "completed": false,
+       "died_at_us": 6000000,
+       "end_us": 8942364,
+       "energy_shield_left": 0.0,
+       "hits_applied": 3,
+       "hits_skipped": 196,
+       "life_left": 0,
+       "mana_left": null,
+       "min_life": 0,
+       "modeled": true,
+       "practical_gate": false,
+       "reason": "build dies at 6000000 us before the last target dies"
+      },
+      "tier": "G3M",
+      "validation": "model_estimate",
+      "workload": {
+       "hash": "86950f19492cdd0b68bbf2d604a56c722a8f21b1b75a6dd89fc1ca04c959021e",
+       "id": "p09-model-boss-open",
+       "kind": "boss",
+       "set_version": "p09-model-workloads/2"
+      }
+     }
+    },
+    "p09-model-boss-phased": {
+     "score": {
+      "average_hit": "594253127008070524739151100243/97126449633561240966796875",
+      "coverage": "3/5",
+      "damage": "594253127008070524739151100243/97126449633561240966796875",
+      "digest": "8636b518cd2aea48134d340073482da5dc213bb82b7c8fe6fa8d4da8e993a8f0",
+      "dps": "864368184739011672347856145808/75444718028962098023296875",
+      "hit_pct": 100,
+      "partial": [
+       [
+        "passive:56349",
+        [
+         "keystone_chaos_inoculation"
+        ]
+       ]
+      ],
+      "ranked": false,
+      "rate": "250000/133507",
+      "reasons": [
+       "coverage 0.6000 below threshold 0.9000"
+      ],
+      "refused": [
+       [
+        "item:Amulet:AmuletImplicitPrefixSuffixAllowed9",
+        "local_maximum_prefixes_allowed_+",
+        "item-local stat"
+       ],
+       [
+        "item:Amulet:AmuletImplicitPrefixSuffixAllowed9",
+        "local_maximum_suffixes_allowed_+",
+        "item-local stat"
+       ],
+       [
+        "item:Belt:BeltImplicitCharmSlots3",
+        "local_charm_slots",
+        "item-local stat"
+       ],
+       [
+        "item:Belt:UniqueIncreasedMagesLegacyEffectPerDuplicateMagesLegacy",
+        "local_unique_mages_legacy_effect_+%_per_duplicate_mages_legacy",
+        "item-local stat"
+       ],
+       [
+        "item:Body Armour:UniqueDefendWithXPercentArmourWhileYouHaveEnergyShield1",
+        "defend_with_%_armour_while_you_have_energy_shield",
+        "text is not a sentence shape the grammar reads"
+       ],
+       [
+        "item:Body Armour:UniqueLocalIncreasedArmourAndEnergyShield17",
+        "local_armour_and_energy_shield_+%",
+        "item-local stat"
+       ],
+       [
+        "item:Body Armour:UniqueMaxLifeToConvertToArmourPerChaosResistance1",
+        "maximum_life_%_to_convert_to_twice_as_much_armour_per_1%_chaos_resistance",
+        "text is not a sentence shape the grammar reads"
+       ],
+       [
+        "item:Boots:LocalBaseArmourAndEnergyShield4",
+        "local_base_physical_damage_reduction_rating",
+        "item-local stat"
+       ],
+       [
+        "item:Boots:LocalBaseArmourAndEnergyShield4",
+        "local_energy_shield",
+        "item-local stat"
+       ],
+       [
+        "item:Boots:LocalIncreasedArmourAndEnergyShield7",
+        "local_armour_and_energy_shield_+%",
+        "item-local stat"
+       ],
+       [
+        "item:Helmet:CorruptionUpgradeLocalIncreasedEnergyShieldPercent1",
+        "local_energy_shield_+%",
+        "item-local stat"
+       ],
+       [
+        "item:Helmet:LocalIncreasedEnergyShield8",
+        "local_energy_shield",
+        "item-local stat"
+       ],
+       [
+        "item:Ring 1:AlloyEffectOfResistanceMods1",
+        "heist_enchantment_resistance_mod_effect_+%",
+        "item-local stat"
+       ],
+       [
+        "passive:13457",
+        "energy_shield_delay_-%_if_stunned_recently",
+        "variants differ in wording"
+       ],
+       [
+        "passive:15343",
+        "energy_shield_delay_-%",
+        "variants differ in wording"
+       ],
+       [
+        "passive:26556",
+        "energy_shield_delay_-%",
+        "variants differ in wording"
+       ],
+       [
+        "passive:41751",
+        "add_X_ms_to_energy_shield_recharge_delay_per_combo_spent",
+        "text is not a sentence shape the grammar reads"
+       ],
+       [
+        "passive:41751",
+        "additional_combo_gain_on_hit",
+        "text is not a sentence shape the grammar reads"
+       ],
+       [
+        "passive:53941",
+        "energy_shield_delay_-%",
+        "variants differ in wording"
+       ],
+       [
+        "passive:58692",
+        "energy_shield_delay_-%",
+        "variants differ in wording"
+       ],
+       [
+        "passive:59657",
+        "energy_shield_delay_-%",
+        "variants differ in wording"
+       ]
+      ],
+      "rule": "client-score/1+round3+mana+options",
+      "status": "scored",
+      "survival": {
+       "armour": 1364,
+       "ehp": 1959.09090909,
+       "energy_shield": 1723,
+       "evasion": 21,
+       "hits": 1.90180843891,
+       "life": 1,
+       "mana": {
+        "cost_efficiency": 31,
+        "cost_increase": 0,
+        "cost_per_second": 0.0,
+        "cost_per_use": 0,
+        "cost_resource": "mana",
+        "gain": 46.8,
+        "leech": 0.0,
+        "left_out": [],
+        "mana": 866,
+        "mind_over_matter": false,
+        "on_hit": 0.0,
+        "ratio": null,
+        "recovery_more": 1.0,
+        "regen_increase": 35,
+        "regeneration": 46.8,
+        "schema": "mana-sustain/1",
+        "seconds_to_empty": null,
+        "sustains": true,
+        "unread": []
+       },
+       "resistances": [
+        [
+         "fire",
+         77
+        ],
+        [
+         "cold",
+         76
+        ],
+        [
+         "lightning",
+         75
+        ],
+        [
+         "chaos",
+         47
+        ]
+       ],
+       "survives": false,
+       "time_to_death": 2.85271265837,
+       "total_hits": 1.90180843891,
+       "window_s": 10.0
+      },
+      "threshold": "9/10",
+      "unapplied": [
+       [
+        "item:Belt:BeltImplicitInstantFlaskRecoveryPercent1",
+        "text:percent:flask_recovery_applied_instantly",
+        "PERCENT",
+        20,
+        "open subject"
+       ],
+       [
+        "item:Body Armour:UniqueArmourAppliesToChaosDamage1",
+        "text:percent:armour_also_applies_to_chaos_damage",
+        "PERCENT",
+        10,
+        "open subject"
+       ],
+       [
+        "item:Boots:StunThreshold1",
+        "StunThreshold",
+        "BASE",
+        9,
+        "no consumer for StunThreshold"
+       ],
+       [
+        "item:Gloves:HandWrapsIncreasedAttackSpeed1",
+        "text:chance:to_gain_onslaught_for_4_seconds_on_hit",
+        "CHANCE",
+        10,
+        "open subject"
+       ],
+       [
+        "item:Gloves:HandWrapsIncreasedLife9",
+        "DamageTaken",
+        "MORE",
+        -13,
+        "requires while on Low Life"
+       ],
+       [
+        "item:Helmet:AmuletImplicitItemFoundRarityIncrease1",
+        "ItemRarity",
+        "INC",
+        16,
+        "no consumer for ItemRarity"
+       ],
+       [
+        "item:Ring 1:RingImplicitItemFoundRarityIncrease1",
+        "ItemRarity",
+        "INC",
+        13,
+        "no consumer for ItemRarity"
+       ],
+       [
+        "passive:13457",
+        "Evasion",
+        "INC",
+        40,
+        "conditional row"
+       ],
+       [
+        "passive:1420",
+        "AreaOfEffect",
+        "INC",
+        10,
+        "no consumer for AreaOfEffect"
+       ],
+       [
+        "passive:15343",
+        "DeflectionFromEvasion",
+        "GAIN_FROM",
+        5,
+        "no consumer for DeflectionFromEvasion"
+       ],
+       [
+        "passive:17548",
+        "CritMultiplier",
+        "INC",
+        40,
+        "requires if you haven't dealt a Critical Hit Recently"
+       ],
+       [
+        "passive:19722",
+        "Damage",
+        "INC",
+        50,
+        "requires against Frozen Enemies"
+       ],
+       [
+        "passive:19722",
+        "FreezeBuildup",
+        "INC",
+        20,
+        "no consumer for FreezeBuildup"
+       ],
+       [
+        "passive:2496",
+        "FreezeBuildup",
+        "INC",
+        15,
+        "no consumer for FreezeBuildup"
+       ],
+       [
+        "passive:2496",
+        "StunBuildup",
+        "INC",
+        15,
+        "no consumer for StunBuildup"
+       ],
+       [
+        "passive:26556",
+        "DeflectionFromEvasion",
+        "GAIN_FROM",
+        5,
+        "no consumer for DeflectionFromEvasion"
+       ],
+       [
+        "passive:28044",
+        "ColdDamage",
+        "INC",
+        40,
+        "requires while affected by Herald of Ice"
+       ],
+       [
+        "passive:28044",
+        "FireDamage",
+        "INC",
+        40,
+        "requires while affected by Herald of Ash"
+       ],
+       [
+        "passive:28044",
+        "LightningDamage",
+        "INC",
+        40,
+        "requires while affected by Herald of Thunder"
+       ],
+       [
+        "passive:28835",
+        "Damage",
+        "INC",
+        12,
+        "requires while affected by a Herald"
+       ],
+       [
+        "passive:29408",
+        "ManaCostEfficiency",
+        "INC",
+        8,
+        "no consumer for ManaCostEfficiency"
+       ],
+       [
+        "passive:30615",
+        "CritMultiplier",
+        "INC",
+        20,
+        "requires if you've consumed a Power Charge in the past 8 seconds"
+       ],
+       [
+        "passive:31888",
+        "ManaCostEfficiency",
+        "INC",
+        8,
+        "no consumer for ManaCostEfficiency"
+       ],
+       [
+        "passive:3336",
+        "CritMultiplier",
+        "INC",
+        20,
+        "requires if you've consumed a Power Charge in the past 8 seconds"
+       ],
+       [
+        "passive:34168",
+        "Damage",
+        "INC",
+        35,
+        "requires if you've dealt a Critical Hit in the past 8 seconds"
+       ],
+       [
+        "passive:34300",
+        "ManaCostEfficiency",
+        "INC",
+        15,
+        "no consumer for ManaCostEfficiency"
+       ],
+       [
+        "passive:34300",
+        "ManaRegen",
+        "INC",
+        20,
+        "no consumer for ManaRegen"
+       ],
+       [
+        "passive:34316",
+        "Armour",
+        "INC",
+        30,
+        "conditional row"
+       ],
+       [
+        "passive:34316",
+        "DazeMagnitude",
+        "INC",
+        30,
+        "no consumer for DazeMagnitude"
+       ],
+       [
+        "passive:34316",
+        "EnergyShield",
+        "INC",
+        30,
+        "conditional row"
+       ],
+       [
+        "passive:34316",
+        "Evasion",
+        "INC",
+        30,
+        "conditional row"
+       ],
+       [
+        "passive:34316",
+        "FreezeBuildup",
+        "INC",
+        30,
+        "no consumer for FreezeBuildup"
+       ],
+       [
+        "passive:34316",
+        "StunBuildup",
+        "INC",
+        30,
+        "no consumer for StunBuildup"
+       ],
+       [
+        "passive:36231",
+        "CritMultiplier",
+        "INC",
+        20,
+        "requires if you've consumed a Power Charge in the past 8 seconds"
+       ],
+       [
+        "passive:36931",
+        "StunBuildup",
+        "INC",
+        15,
+        "no consumer for StunBuildup"
+       ],
+       [
+        "passive:37514",
+        "knockback_on_crit_with_quarterstaff",
+        "FLAG",
+        1,
+        "requires if you get a Critical Hit, with a Quarterstaff"
+       ],
+       [
+        "passive:38342",
+        "Damage",
+        "INC",
+        40,
+        "requires against Dazed Enemies"
+       ],
+       [
+        "passive:38537",
+        "FishingLineStrength",
+        "INC",
+        20,
+        "no consumer for FishingLineStrength"
+       ],
+       [
+        "passive:39369",
+        "CritChance",
+        "BASE",
+        100,
+        "value scale 1/100 not converted"
+       ],
+       [
+        "passive:39552",
+        "enable_chakras",
+        "FLAG",
+        1,
+        "open subject"
+       ],
+       [
+        "passive:39595",
+        "ascendancy_hand_wraps",
+        "FLAG",
+        1,
+        "requires while equipped, and their Explicit Modifiers are transformed into more powerful related Modifiers"
+       ],
+       [
+        "passive:39595",
+        "ignore_attribute_requirements_for_gloves",
+        "FLAG",
+        1,
+        "open subject"
+       ],
+       [
+        "passive:41811",
+        "StunBuildup",
+        "INC",
+        30,
+        "no consumer for StunBuildup"
+       ],
+       [
+        "passive:4513",
+        "FreezeBuildup",
+        "INC",
+        15,
+        "no consumer for FreezeBuildup"
+       ],
+       [
+        "passive:4513",
+        "StunBuildup",
+        "INC",
+        15,
+        "no consumer for StunBuildup"
+       ],
+       [
+        "passive:45702",
+        "FishingLineStrength",
+        "INC",
+        10,
+        "no consumer for FishingLineStrength"
+       ],
+       [
+        "passive:46197",
+        "FishingLineStrength",
+        "INC",
+        50,
+        "no consumer for FishingLineStrength"
+       ],
+       [
+        "passive:47514",
+        "DazeMagnitude",
+        "INC",
+        35,
+        "no consumer for DazeMagnitude"
+       ],
+       [
+        "passive:47514",
+        "text:daze_duration",
+        "INC",
+        35,
+        "open subject"
+       ],
+       [
+        "passive:48198",
+        "ManaRegen",
+        "INC",
+        15,
+        "no consumer for ManaRegen"
+       ],
+       [
+        "passive:48198",
+        "MovementSpeed",
+        "INC",
+        4,
+        "no consumer for MovementSpeed"
+       ],
+       [
+        "passive:5339",
+        "FreezeBuildup",
+        "INC",
+        15,
+        "no consumer for FreezeBuildup"
+       ],
+       [
+        "passive:5339",
+        "StunBuildup",
+        "INC",
+        15,
+        "no consumer for StunBuildup"
+       ],
+       [
+        "passive:53941",
+        "Evasion",
+        "INC",
+        20,
+        "conditional row"
+       ],
+       [
+        "passive:53941",
+        "MovementSpeed",
+        "INC",
+        3,
+        "requires while you have Energy Shield"
+       ],
+       [
+        "passive:54983",
+        "FishingLineStrength",
+        "INC",
+        10,
+        "no consumer for FishingLineStrength"
+       ],
+       [
+        "passive:55621",
+        "FishingLineStrength",
+        "INC",
+        10,
+        "no consumer for FishingLineStrength"
+       ],
+       [
+        "passive:56453",
+        "Damage",
+        "INC",
+        40,
+        "requires while on Full Life"
+       ],
+       [
+        "passive:56453",
+        "Damage",
+        "INC",
+        60,
+        "requires while on Low Life"
+       ],
+       [
+        "passive:56847",
+        "Damage",
+        "INC",
+        12,
+        "requires while affected by a Herald"
+       ],
+       [
+        "passive:58692",
+        "DeflectionFromEvasion",
+        "GAIN_FROM",
+        5,
+        "no consumer for DeflectionFromEvasion"
+       ],
+       [
+        "passive:59657",
+        "DeflectionFromEvasion",
+        "GAIN_FROM",
+        8,
+        "no consumer for DeflectionFromEvasion"
+       ],
+       [
+        "passive:61333",
+        "FishingLineStrength",
+        "INC",
+        10,
+        "no consumer for FishingLineStrength"
+       ],
+       [
+        "passive:61586",
+        "can_gain_combo_from_any_attack_hit",
+        "FLAG",
+        1,
+        "open subject"
+       ],
+       [
+        "passive:61586",
+        "share_combo_across_weapon_sets_and_weapon_types",
+        "FLAG",
+        1,
+        "open subject"
+       ],
+       [
+        "passive:61632",
+        "DazeMagnitude",
+        "INC",
+        20,
+        "no consumer for DazeMagnitude"
+       ],
+       [
+        "passive:61632",
+        "FreezeBuildup",
+        "INC",
+        20,
+        "no consumer for FreezeBuildup"
+       ],
+       [
+        "passive:61718",
+        "Damage",
+        "INC",
+        15,
+        "requires against Dazed Enemies"
+       ],
+       [
+        "passive:64700",
+        "DazeMagnitude",
+        "INC",
+        20,
+        "no consumer for DazeMagnitude"
+       ],
+       [
+        "passive:64700",
+        "FreezeBuildup",
+        "INC",
+        20,
+        "no consumer for FreezeBuildup"
+       ],
+       [
+        "passive:65204",
+        "PowerChargesMax",
+        "BASE",
+        1,
+        "no consumer for PowerChargesMax"
+       ],
+       [
+        "passive:7054",
+        "AreaOfEffect",
+        "INC",
+        4,
+        "no consumer for AreaOfEffect"
+       ]
+      ]
+     },
+     "workload": {
+      "assumptions": {
+       "attack_multiplier_pct": 100,
+       "attack_shares_pct": {
+        "physical": 100
+       },
+       "attack_time_scale_pct": 100,
+       "hit_horizon_s": 300,
+       "layout_count": 1,
+       "layout_spacing_units": 1,
+       "monster_level": 83,
+       "rarity_life_pct": 100,
+       "resistance_tier": 4,
+       "route_leg_units": 200,
+       "route_speed_units_per_s": 100,
+       "route_stops": 1,
+       "slam_interval_us": 6000000,
+       "slam_multiplier_pct": 400,
+       "slam_shares_pct": {
+        "fire": 100
+       },
+       "targetable_windows_s": [
+        [
+         0,
+         20
+        ],
+        [
+         30,
+         50
+        ],
+        [
+         60,
+         300
+        ]
+       ],
+       "threshold_min_life_pct": 0,
+       "threshold_timeout_s": 240,
+       "variety": {
+        "id": "Metadata/Monsters/SirenMonster/SirenBoss",
+        "index": 1496,
+        "rule": "first row in table order under Metadata/Monsters/ with life 288, damage 283, attack 1500, BossHealthBar, resistance rows [2, 11]"
+       }
+      },
+      "build": {
+       "damage_per_hit": 6118,
+       "damage_scored_against": "b96e07b3c5ece0b3ddaaa06c084d87f3441625e92134c5b915a2043d5829cf6b",
+       "energy_shield": 1723,
+       "interval_us": 534028,
+       "life": 1
+      },
+      "checks": {
+       "alive": false,
+       "complete": true,
+       "life_floor": true,
+       "mana": null,
+       "within_hit_horizon": true,
+       "within_timeout": true
+      },
+      "client_values": {
+       "attack_interval_us": 1500000,
+       "attack_speed": 1500,
+       "damage_multiplier": 283,
+       "life_multiplier": 288,
+       "resistances": {
+        "chaos": 0,
+        "cold": 30,
+        "fire": 0,
+        "lightning": -15
+       },
+       "target_life": 97761,
+       "variety": "Metadata/Monsters/SirenMonster/SirenBoss"
+      },
+      "complete": true,
+      "gameplay_validated": false,
+      "geometry": {
+       "blocked_hits": 0,
+       "casts": 16,
+       "fight_us": 8010420,
+       "kills": 1,
+       "label": "proxy clear time",
+       "max_targets_in_a_use": 1,
+       "travel_us": 2000000,
+       "wait_us": 0
+      },
+      "label": "model-tier proxy time; not actual map completion time",
+      "mana": null,
+      "monster_stats_sha256": "896307cbabff01851c876ebff0f7f535841f89dc0cf50301e47e99c0d6e4e723",
+      "monster_varieties_sha256": "ae7841af90ab7acdd62e219e9a2e30a3581e2f418ba305bf7f300541ce8b229d",
+      "not_modeled": [
+       "monster behaviour, pathing and collision (every living target attacks on a fixed interval)",
+       "encounter scripting: adds, phase triggers, telegraphed attacks and dodging (windows and the second stream are stated, not derived)",
+       "monster rarity: no rarity life or damage multiplier is in the client files read, so it is an assumption",
+       "monster modifiers (Mods rows of a variety) and the monster type's Armour, Evasion and DamageSpread (units not stated, not applied)",
+       "block, suppression, flasks, leech, recoup (see combat/incoming and combat/survival_run)",
+       "player movement skills, terrain and loot pickup",
+       "evasion (every hit lands)",
+       "life regeneration and energy shield recharge from client data (0 unless declared)",
+       "block, suppression, recoup, leech, flasks, damage taken modifiers (see incoming)"
+      ],
+      "pass": false,
+      "proxy_boss_time_us": 10010420,
+      "reasons": [
+       "build dies at 4500000 us before the last target dies"
+      ],
+      "schema": "workload-result/2",
+      "survival": {
+       "completed": false,
+       "died_at_us": 4500000,
+       "end_us": 10010420,
+       "energy_shield_left": 0.0,
+       "hits_applied": 2,
+       "hits_skipped": 244,
+       "life_left": 0,
+       "mana_left": null,
+       "min_life": 0,
+       "modeled": true,
+       "practical_gate": false,
+       "reason": "build dies at 4500000 us before the last target dies"
+      },
+      "tier": "G3M",
+      "validation": "model_estimate",
+      "workload": {
+       "hash": "b96e07b3c5ece0b3ddaaa06c084d87f3441625e92134c5b915a2043d5829cf6b",
+       "id": "p09-model-boss-phased",
+       "kind": "boss",
+       "set_version": "p09-model-workloads/2"
+      }
+     },
+     "workload_mana_sustain": {
+      "assumptions": {
+       "attack_multiplier_pct": 100,
+       "attack_shares_pct": {
+        "physical": 100
+       },
+       "attack_time_scale_pct": 100,
+       "hit_horizon_s": 300,
+       "layout_count": 1,
+       "layout_spacing_units": 1,
+       "monster_level": 83,
+       "rarity_life_pct": 100,
+       "resistance_tier": 4,
+       "route_leg_units": 200,
+       "route_speed_units_per_s": 100,
+       "route_stops": 1,
+       "slam_interval_us": 6000000,
+       "slam_multiplier_pct": 400,
+       "slam_shares_pct": {
+        "fire": 100
+       },
+       "targetable_windows_s": [
+        [
+         0,
+         20
+        ],
+        [
+         30,
+         50
+        ],
+        [
+         60,
+         300
+        ]
+       ],
+       "threshold_min_life_pct": 0,
+       "threshold_timeout_s": 240,
+       "variety": {
+        "id": "Metadata/Monsters/SirenMonster/SirenBoss",
+        "index": 1496,
+        "rule": "first row in table order under Metadata/Monsters/ with life 288, damage 283, attack 1500, BossHealthBar, resistance rows [2, 11]"
+       }
+      },
+      "build": {
+       "damage_per_hit": 6118,
+       "damage_scored_against": "b96e07b3c5ece0b3ddaaa06c084d87f3441625e92134c5b915a2043d5829cf6b",
+       "energy_shield": 1723,
+       "interval_us": 534028,
+       "life": 1
+      },
+      "checks": {
+       "alive": false,
+       "complete": true,
+       "life_floor": true,
+       "mana": true,
+       "within_hit_horizon": true,
+       "within_timeout": true
+      },
+      "client_values": {
+       "attack_interval_us": 1500000,
+       "attack_speed": 1500,
+       "damage_multiplier": 283,
+       "life_multiplier": 288,
+       "resistances": {
+        "chaos": 0,
+        "cold": 30,
+        "fire": 0,
+        "lightning": -15
+       },
+       "target_life": 97761,
+       "variety": "Metadata/Monsters/SirenMonster/SirenBoss"
+      },
+      "complete": true,
+      "gameplay_validated": false,
+      "geometry": {
+       "blocked_hits": 0,
+       "casts": 16,
+       "fight_us": 8010420,
+       "kills": 1,
+       "label": "proxy clear time",
+       "max_targets_in_a_use": 1,
+       "travel_us": 2000000,
+       "wait_us": 0
+      },
+      "label": "model-tier proxy time; not actual map completion time",
+      "mana": {
+       "first_short_at_us": null,
+       "min_mana": 866.0,
+       "pass": true
+      },
+      "monster_stats_sha256": "896307cbabff01851c876ebff0f7f535841f89dc0cf50301e47e99c0d6e4e723",
+      "monster_varieties_sha256": "ae7841af90ab7acdd62e219e9a2e30a3581e2f418ba305bf7f300541ce8b229d",
+      "not_modeled": [
+       "monster behaviour, pathing and collision (every living target attacks on a fixed interval)",
+       "encounter scripting: adds, phase triggers, telegraphed attacks and dodging (windows and the second stream are stated, not derived)",
+       "monster rarity: no rarity life or damage multiplier is in the client files read, so it is an assumption",
+       "monster modifiers (Mods rows of a variety) and the monster type's Armour, Evasion and DamageSpread (units not stated, not applied)",
+       "block, suppression, flasks, leech, recoup (see combat/incoming and combat/survival_run)",
+       "player movement skills, terrain and loot pickup",
+       "evasion (every hit lands)",
+       "life regeneration and energy shield recharge from client data (0 unless declared)",
+       "block, suppression, recoup, leech, flasks, damage taken modifiers (see incoming)"
+      ],
+      "pass": false,
+      "proxy_boss_time_us": 10010420,
+      "reasons": [
+       "build dies at 4500000 us before the last target dies"
+      ],
+      "schema": "workload-result/2",
+      "survival": {
+       "completed": false,
+       "died_at_us": 4500000,
+       "end_us": 10010420,
+       "energy_shield_left": 0.0,
+       "hits_applied": 2,
+       "hits_skipped": 244,
+       "life_left": 0,
+       "mana_left": null,
+       "min_life": 0,
+       "modeled": true,
+       "practical_gate": false,
+       "reason": "build dies at 4500000 us before the last target dies"
+      },
+      "tier": "G3M",
+      "validation": "model_estimate",
+      "workload": {
+       "hash": "b96e07b3c5ece0b3ddaaa06c084d87f3441625e92134c5b915a2043d5829cf6b",
+       "id": "p09-model-boss-phased",
+       "kind": "boss",
+       "set_version": "p09-model-workloads/2"
+      }
+     }
+    },
+    "p09-model-clear-dense": {
+     "score": {
+      "average_hit": "12743134674140050943819117447793/2189563324805713923828125000",
+      "coverage": "3/5",
+      "damage": "12743134674140050943819117447793/2189563324805713923828125000",
+      "digest": "f1a44df2140ee5468f826ff7b9f311a106e68dd2c722e1535210e3fc94a5d143",
+      "dps": "2316933577116372898876203172326/212597840585335599148015625",
+      "hit_pct": 100,
+      "partial": [
+       [
+        "passive:56349",
+        [
+         "keystone_chaos_inoculation"
+        ]
+       ]
+      ],
+      "ranked": false,
+      "rate": "250000/133507",
+      "reasons": [
+       "coverage 0.6000 below threshold 0.9000"
+      ],
+      "refused": [
+       [
+        "item:Amulet:AmuletImplicitPrefixSuffixAllowed9",
+        "local_maximum_prefixes_allowed_+",
+        "item-local stat"
+       ],
+       [
+        "item:Amulet:AmuletImplicitPrefixSuffixAllowed9",
+        "local_maximum_suffixes_allowed_+",
+        "item-local stat"
+       ],
+       [
+        "item:Belt:BeltImplicitCharmSlots3",
+        "local_charm_slots",
+        "item-local stat"
+       ],
+       [
+        "item:Belt:UniqueIncreasedMagesLegacyEffectPerDuplicateMagesLegacy",
+        "local_unique_mages_legacy_effect_+%_per_duplicate_mages_legacy",
+        "item-local stat"
+       ],
+       [
+        "item:Body Armour:UniqueDefendWithXPercentArmourWhileYouHaveEnergyShield1",
+        "defend_with_%_armour_while_you_have_energy_shield",
+        "text is not a sentence shape the grammar reads"
+       ],
+       [
+        "item:Body Armour:UniqueLocalIncreasedArmourAndEnergyShield17",
+        "local_armour_and_energy_shield_+%",
+        "item-local stat"
+       ],
+       [
+        "item:Body Armour:UniqueMaxLifeToConvertToArmourPerChaosResistance1",
+        "maximum_life_%_to_convert_to_twice_as_much_armour_per_1%_chaos_resistance",
+        "text is not a sentence shape the grammar reads"
+       ],
+       [
+        "item:Boots:LocalBaseArmourAndEnergyShield4",
+        "local_base_physical_damage_reduction_rating",
+        "item-local stat"
+       ],
+       [
+        "item:Boots:LocalBaseArmourAndEnergyShield4",
+        "local_energy_shield",
+        "item-local stat"
+       ],
+       [
+        "item:Boots:LocalIncreasedArmourAndEnergyShield7",
+        "local_armour_and_energy_shield_+%",
+        "item-local stat"
+       ],
+       [
+        "item:Helmet:CorruptionUpgradeLocalIncreasedEnergyShieldPercent1",
+        "local_energy_shield_+%",
+        "item-local stat"
+       ],
+       [
+        "item:Helmet:LocalIncreasedEnergyShield8",
+        "local_energy_shield",
+        "item-local stat"
+       ],
+       [
+        "item:Ring 1:AlloyEffectOfResistanceMods1",
+        "heist_enchantment_resistance_mod_effect_+%",
+        "item-local stat"
+       ],
+       [
+        "passive:13457",
+        "energy_shield_delay_-%_if_stunned_recently",
+        "variants differ in wording"
+       ],
+       [
+        "passive:15343",
+        "energy_shield_delay_-%",
+        "variants differ in wording"
+       ],
+       [
+        "passive:26556",
+        "energy_shield_delay_-%",
+        "variants differ in wording"
+       ],
+       [
+        "passive:41751",
+        "add_X_ms_to_energy_shield_recharge_delay_per_combo_spent",
+        "text is not a sentence shape the grammar reads"
+       ],
+       [
+        "passive:41751",
+        "additional_combo_gain_on_hit",
+        "text is not a sentence shape the grammar reads"
+       ],
+       [
+        "passive:53941",
+        "energy_shield_delay_-%",
+        "variants differ in wording"
+       ],
+       [
+        "passive:58692",
+        "energy_shield_delay_-%",
+        "variants differ in wording"
+       ],
+       [
+        "passive:59657",
+        "energy_shield_delay_-%",
+        "variants differ in wording"
+       ]
+      ],
+      "rule": "client-score/1+round3+mana+options",
+      "status": "scored",
+      "survival": {
+       "armour": 1364,
+       "ehp": 2428.16901408,
+       "energy_shield": 1723,
+       "evasion": 21,
+       "hits": 7.27475886537,
+       "life": 1,
+       "mana": {
+        "cost_efficiency": 31,
+        "cost_increase": 0,
+        "cost_per_second": 0.0,
+        "cost_per_use": 0,
+        "cost_resource": "mana",
+        "gain": 46.8,
+        "leech": 0.0,
+        "left_out": [],
+        "mana": 866,
+        "mind_over_matter": false,
+        "on_hit": 0.0,
+        "ratio": null,
+        "recovery_more": 1.0,
+        "regen_increase": 35,
+        "regeneration": 46.8,
+        "schema": "mana-sustain/1",
+        "seconds_to_empty": null,
+        "sustains": true,
+        "unread": []
+       },
+       "resistances": [
+        [
+         "fire",
+         77
+        ],
+        [
+         "cold",
+         76
+        ],
+        [
+         "lightning",
+         75
+        ],
+        [
+         "chaos",
+         47
+        ]
+       ],
+       "survives": false,
+       "time_to_death": 6.03804985826,
+       "total_hits": 7.27475886537,
+       "window_s": 10.0
+      },
+      "threshold": "9/10",
+      "unapplied": [
+       [
+        "item:Belt:BeltImplicitInstantFlaskRecoveryPercent1",
+        "text:percent:flask_recovery_applied_instantly",
+        "PERCENT",
+        20,
+        "open subject"
+       ],
+       [
+        "item:Body Armour:UniqueArmourAppliesToChaosDamage1",
+        "text:percent:armour_also_applies_to_chaos_damage",
+        "PERCENT",
+        10,
+        "open subject"
+       ],
+       [
+        "item:Boots:StunThreshold1",
+        "StunThreshold",
+        "BASE",
+        9,
+        "no consumer for StunThreshold"
+       ],
+       [
+        "item:Gloves:HandWrapsIncreasedAttackSpeed1",
+        "text:chance:to_gain_onslaught_for_4_seconds_on_hit",
+        "CHANCE",
+        10,
+        "open subject"
+       ],
+       [
+        "item:Gloves:HandWrapsIncreasedLife9",
+        "DamageTaken",
+        "MORE",
+        -13,
+        "requires while on Low Life"
+       ],
+       [
+        "item:Helmet:AmuletImplicitItemFoundRarityIncrease1",
+        "ItemRarity",
+        "INC",
+        16,
+        "no consumer for ItemRarity"
+       ],
+       [
+        "item:Ring 1:RingImplicitItemFoundRarityIncrease1",
+        "ItemRarity",
+        "INC",
+        13,
+        "no consumer for ItemRarity"
+       ],
+       [
+        "passive:13457",
+        "Evasion",
+        "INC",
+        40,
+        "conditional row"
+       ],
+       [
+        "passive:1420",
+        "AreaOfEffect",
+        "INC",
+        10,
+        "no consumer for AreaOfEffect"
+       ],
+       [
+        "passive:15343",
+        "DeflectionFromEvasion",
+        "GAIN_FROM",
+        5,
+        "no consumer for DeflectionFromEvasion"
+       ],
+       [
+        "passive:17548",
+        "CritMultiplier",
+        "INC",
+        40,
+        "requires if you haven't dealt a Critical Hit Recently"
+       ],
+       [
+        "passive:19722",
+        "Damage",
+        "INC",
+        50,
+        "requires against Frozen Enemies"
+       ],
+       [
+        "passive:19722",
+        "FreezeBuildup",
+        "INC",
+        20,
+        "no consumer for FreezeBuildup"
+       ],
+       [
+        "passive:2496",
+        "FreezeBuildup",
+        "INC",
+        15,
+        "no consumer for FreezeBuildup"
+       ],
+       [
+        "passive:2496",
+        "StunBuildup",
+        "INC",
+        15,
+        "no consumer for StunBuildup"
+       ],
+       [
+        "passive:26556",
+        "DeflectionFromEvasion",
+        "GAIN_FROM",
+        5,
+        "no consumer for DeflectionFromEvasion"
+       ],
+       [
+        "passive:28044",
+        "ColdDamage",
+        "INC",
+        40,
+        "requires while affected by Herald of Ice"
+       ],
+       [
+        "passive:28044",
+        "FireDamage",
+        "INC",
+        40,
+        "requires while affected by Herald of Ash"
+       ],
+       [
+        "passive:28044",
+        "LightningDamage",
+        "INC",
+        40,
+        "requires while affected by Herald of Thunder"
+       ],
+       [
+        "passive:28835",
+        "Damage",
+        "INC",
+        12,
+        "requires while affected by a Herald"
+       ],
+       [
+        "passive:29408",
+        "ManaCostEfficiency",
+        "INC",
+        8,
+        "no consumer for ManaCostEfficiency"
+       ],
+       [
+        "passive:30615",
+        "CritMultiplier",
+        "INC",
+        20,
+        "requires if you've consumed a Power Charge in the past 8 seconds"
+       ],
+       [
+        "passive:31888",
+        "ManaCostEfficiency",
+        "INC",
+        8,
+        "no consumer for ManaCostEfficiency"
+       ],
+       [
+        "passive:3336",
+        "CritMultiplier",
+        "INC",
+        20,
+        "requires if you've consumed a Power Charge in the past 8 seconds"
+       ],
+       [
+        "passive:34168",
+        "Damage",
+        "INC",
+        35,
+        "requires if you've dealt a Critical Hit in the past 8 seconds"
+       ],
+       [
+        "passive:34300",
+        "ManaCostEfficiency",
+        "INC",
+        15,
+        "no consumer for ManaCostEfficiency"
+       ],
+       [
+        "passive:34300",
+        "ManaRegen",
+        "INC",
+        20,
+        "no consumer for ManaRegen"
+       ],
+       [
+        "passive:34316",
+        "Armour",
+        "INC",
+        30,
+        "conditional row"
+       ],
+       [
+        "passive:34316",
+        "DazeMagnitude",
+        "INC",
+        30,
+        "no consumer for DazeMagnitude"
+       ],
+       [
+        "passive:34316",
+        "EnergyShield",
+        "INC",
+        30,
+        "conditional row"
+       ],
+       [
+        "passive:34316",
+        "Evasion",
+        "INC",
+        30,
+        "conditional row"
+       ],
+       [
+        "passive:34316",
+        "FreezeBuildup",
+        "INC",
+        30,
+        "no consumer for FreezeBuildup"
+       ],
+       [
+        "passive:34316",
+        "StunBuildup",
+        "INC",
+        30,
+        "no consumer for StunBuildup"
+       ],
+       [
+        "passive:36231",
+        "CritMultiplier",
+        "INC",
+        20,
+        "requires if you've consumed a Power Charge in the past 8 seconds"
+       ],
+       [
+        "passive:36931",
+        "StunBuildup",
+        "INC",
+        15,
+        "no consumer for StunBuildup"
+       ],
+       [
+        "passive:37514",
+        "knockback_on_crit_with_quarterstaff",
+        "FLAG",
+        1,
+        "requires if you get a Critical Hit, with a Quarterstaff"
+       ],
+       [
+        "passive:38342",
+        "Damage",
+        "INC",
+        40,
+        "requires against Dazed Enemies"
+       ],
+       [
+        "passive:38537",
+        "FishingLineStrength",
+        "INC",
+        20,
+        "no consumer for FishingLineStrength"
+       ],
+       [
+        "passive:39369",
+        "CritChance",
+        "BASE",
+        100,
+        "value scale 1/100 not converted"
+       ],
+       [
+        "passive:39552",
+        "enable_chakras",
+        "FLAG",
+        1,
+        "open subject"
+       ],
+       [
+        "passive:39595",
+        "ascendancy_hand_wraps",
+        "FLAG",
+        1,
+        "requires while equipped, and their Explicit Modifiers are transformed into more powerful related Modifiers"
+       ],
+       [
+        "passive:39595",
+        "ignore_attribute_requirements_for_gloves",
+        "FLAG",
+        1,
+        "open subject"
+       ],
+       [
+        "passive:41811",
+        "StunBuildup",
+        "INC",
+        30,
+        "no consumer for StunBuildup"
+       ],
+       [
+        "passive:4513",
+        "FreezeBuildup",
+        "INC",
+        15,
+        "no consumer for FreezeBuildup"
+       ],
+       [
+        "passive:4513",
+        "StunBuildup",
+        "INC",
+        15,
+        "no consumer for StunBuildup"
+       ],
+       [
+        "passive:45702",
+        "FishingLineStrength",
+        "INC",
+        10,
+        "no consumer for FishingLineStrength"
+       ],
+       [
+        "passive:46197",
+        "FishingLineStrength",
+        "INC",
+        50,
+        "no consumer for FishingLineStrength"
+       ],
+       [
+        "passive:47514",
+        "DazeMagnitude",
+        "INC",
+        35,
+        "no consumer for DazeMagnitude"
+       ],
+       [
+        "passive:47514",
+        "text:daze_duration",
+        "INC",
+        35,
+        "open subject"
+       ],
+       [
+        "passive:48198",
+        "ManaRegen",
+        "INC",
+        15,
+        "no consumer for ManaRegen"
+       ],
+       [
+        "passive:48198",
+        "MovementSpeed",
+        "INC",
+        4,
+        "no consumer for MovementSpeed"
+       ],
+       [
+        "passive:5339",
+        "FreezeBuildup",
+        "INC",
+        15,
+        "no consumer for FreezeBuildup"
+       ],
+       [
+        "passive:5339",
+        "StunBuildup",
+        "INC",
+        15,
+        "no consumer for StunBuildup"
+       ],
+       [
+        "passive:53941",
+        "Evasion",
+        "INC",
+        20,
+        "conditional row"
+       ],
+       [
+        "passive:53941",
+        "MovementSpeed",
+        "INC",
+        3,
+        "requires while you have Energy Shield"
+       ],
+       [
+        "passive:54983",
+        "FishingLineStrength",
+        "INC",
+        10,
+        "no consumer for FishingLineStrength"
+       ],
+       [
+        "passive:55621",
+        "FishingLineStrength",
+        "INC",
+        10,
+        "no consumer for FishingLineStrength"
+       ],
+       [
+        "passive:56453",
+        "Damage",
+        "INC",
+        40,
+        "requires while on Full Life"
+       ],
+       [
+        "passive:56453",
+        "Damage",
+        "INC",
+        60,
+        "requires while on Low Life"
+       ],
+       [
+        "passive:56847",
+        "Damage",
+        "INC",
+        12,
+        "requires while affected by a Herald"
+       ],
+       [
+        "passive:58692",
+        "DeflectionFromEvasion",
+        "GAIN_FROM",
+        5,
+        "no consumer for DeflectionFromEvasion"
+       ],
+       [
+        "passive:59657",
+        "DeflectionFromEvasion",
+        "GAIN_FROM",
+        8,
+        "no consumer for DeflectionFromEvasion"
+       ],
+       [
+        "passive:61333",
+        "FishingLineStrength",
+        "INC",
+        10,
+        "no consumer for FishingLineStrength"
+       ],
+       [
+        "passive:61586",
+        "can_gain_combo_from_any_attack_hit",
+        "FLAG",
+        1,
+        "open subject"
+       ],
+       [
+        "passive:61586",
+        "share_combo_across_weapon_sets_and_weapon_types",
+        "FLAG",
+        1,
+        "open subject"
+       ],
+       [
+        "passive:61632",
+        "DazeMagnitude",
+        "INC",
+        20,
+        "no consumer for DazeMagnitude"
+       ],
+       [
+        "passive:61632",
+        "FreezeBuildup",
+        "INC",
+        20,
+        "no consumer for FreezeBuildup"
+       ],
+       [
+        "passive:61718",
+        "Damage",
+        "INC",
+        15,
+        "requires against Dazed Enemies"
+       ],
+       [
+        "passive:64700",
+        "DazeMagnitude",
+        "INC",
+        20,
+        "no consumer for DazeMagnitude"
+       ],
+       [
+        "passive:64700",
+        "FreezeBuildup",
+        "INC",
+        20,
+        "no consumer for FreezeBuildup"
+       ],
+       [
+        "passive:65204",
+        "PowerChargesMax",
+        "BASE",
+        1,
+        "no consumer for PowerChargesMax"
+       ],
+       [
+        "passive:7054",
+        "AreaOfEffect",
+        "INC",
+        4,
+        "no consumer for AreaOfEffect"
+       ]
+      ]
+     },
+     "workload": {
+      "assumptions": {
+       "attack_multiplier_pct": 100,
+       "attack_shares_pct": {
+        "physical": 100
+       },
+       "attack_time_scale_pct": 100,
+       "hit_horizon_s": 120,
+       "layout_count": 24,
+       "layout_spacing_units": 12,
+       "monster_level": 80,
+       "rarity_life_pct": 100,
+       "resistance_tier": 4,
+       "route_leg_units": 300,
+       "route_speed_units_per_s": 100,
+       "route_stops": 2,
+       "threshold_min_life_pct": 0,
+       "threshold_timeout_s": 90,
+       "variety": {
+        "id": "Any",
+        "index": 0,
+        "rule": "the row with Id Any (the generic monster): life 100, damage 100, attack 830, no resistances"
+       }
+      },
+      "build": {
+       "damage_per_hit": 5819,
+       "damage_scored_against": "725c866050d39db6f77701a3a446ab7f90ec49b50161d36cfc4202409b06b649",
+       "energy_shield": 1723,
+       "interval_us": 534028,
+       "life": 1
+      },
+      "checks": {
+       "alive": false,
+       "complete": true,
+       "life_floor": true,
+       "mana": null,
+       "within_hit_horizon": false,
+       "within_timeout": false
+      },
+      "client_values": {
+       "attack_interval_us": 830000,
+       "attack_speed": 830,
+       "damage_multiplier": 100,
+       "life_multiplier": 100,
+       "resistances": {
+        "chaos": 0,
+        "cold": 0,
+        "fire": 0,
+        "lightning": 0
+       },
+       "target_life": 31065,
+       "variety": "Any"
+      },
+      "complete": true,
+      "gameplay_validated": false,
+      "geometry": {
+       "blocked_hits": 0,
+       "casts": 288,
+       "fight_us": 152732008,
+       "kills": 48,
+       "label": "proxy clear time",
+       "max_targets_in_a_use": 1,
+       "travel_us": 6000000,
+       "wait_us": 0
+      },
+      "label": "model-tier proxy time; not actual map completion time",
+      "mana": null,
+      "monster_stats_sha256": "896307cbabff01851c876ebff0f7f535841f89dc0cf50301e47e99c0d6e4e723",
+      "monster_varieties_sha256": "ae7841af90ab7acdd62e219e9a2e30a3581e2f418ba305bf7f300541ce8b229d",
+      "not_modeled": [
+       "monster behaviour, pathing and collision (every living target attacks on a fixed interval)",
+       "encounter scripting: adds, phase triggers, telegraphed attacks and dodging (windows and the second stream are stated, not derived)",
+       "monster rarity: no rarity life or damage multiplier is in the client files read, so it is an assumption",
+       "monster modifiers (Mods rows of a variety) and the monster type's Armour, Evasion and DamageSpread (units not stated, not applied)",
+       "block, suppression, flasks, leech, recoup (see combat/incoming and combat/survival_run)",
+       "player movement skills, terrain and loot pickup",
+       "evasion (every hit lands)",
+       "life regeneration and energy shield recharge from client data (0 unless declared)",
+       "block, suppression, recoup, leech, flasks, damage taken modifiers (see incoming)"
+      ],
+      "pass": false,
+      "proxy_clear_time_us": 158732008,
+      "reasons": [
+       "build dies at 3320000 us before the last target dies",
+       "proxy time above the 90 s timeout",
+       "the clear outlasts the 120 s of declared hits"
+      ],
+      "schema": "workload-result/2",
+      "survival": {
+       "completed": false,
+       "died_at_us": 3320000,
+       "end_us": 158732008,
+       "energy_shield_left": 0.0,
+       "hits_applied": 8,
+       "hits_skipped": 4984,
+       "life_left": 0,
+       "mana_left": null,
+       "min_life": 0,
+       "modeled": true,
+       "practical_gate": false,
+       "reason": "build dies at 3320000 us before the last target dies"
+      },
+      "tier": "G3M",
+      "validation": "model_estimate",
+      "workload": {
+       "hash": "725c866050d39db6f77701a3a446ab7f90ec49b50161d36cfc4202409b06b649",
+       "id": "p09-model-clear-dense",
+       "kind": "clear",
+       "set_version": "p09-model-workloads/2"
+      }
+     },
+     "workload_mana_sustain": {
+      "assumptions": {
+       "attack_multiplier_pct": 100,
+       "attack_shares_pct": {
+        "physical": 100
+       },
+       "attack_time_scale_pct": 100,
+       "hit_horizon_s": 120,
+       "layout_count": 24,
+       "layout_spacing_units": 12,
+       "monster_level": 80,
+       "rarity_life_pct": 100,
+       "resistance_tier": 4,
+       "route_leg_units": 300,
+       "route_speed_units_per_s": 100,
+       "route_stops": 2,
+       "threshold_min_life_pct": 0,
+       "threshold_timeout_s": 90,
+       "variety": {
+        "id": "Any",
+        "index": 0,
+        "rule": "the row with Id Any (the generic monster): life 100, damage 100, attack 830, no resistances"
+       }
+      },
+      "build": {
+       "damage_per_hit": 5819,
+       "damage_scored_against": "725c866050d39db6f77701a3a446ab7f90ec49b50161d36cfc4202409b06b649",
+       "energy_shield": 1723,
+       "interval_us": 534028,
+       "life": 1
+      },
+      "checks": {
+       "alive": false,
+       "complete": true,
+       "life_floor": true,
+       "mana": true,
+       "within_hit_horizon": false,
+       "within_timeout": false
+      },
+      "client_values": {
+       "attack_interval_us": 830000,
+       "attack_speed": 830,
+       "damage_multiplier": 100,
+       "life_multiplier": 100,
+       "resistances": {
+        "chaos": 0,
+        "cold": 0,
+        "fire": 0,
+        "lightning": 0
+       },
+       "target_life": 31065,
+       "variety": "Any"
+      },
+      "complete": true,
+      "gameplay_validated": false,
+      "geometry": {
+       "blocked_hits": 0,
+       "casts": 288,
+       "fight_us": 152732008,
+       "kills": 48,
+       "label": "proxy clear time",
+       "max_targets_in_a_use": 1,
+       "travel_us": 6000000,
+       "wait_us": 0
+      },
+      "label": "model-tier proxy time; not actual map completion time",
+      "mana": {
+       "first_short_at_us": null,
+       "min_mana": 866.0,
+       "pass": true
+      },
+      "monster_stats_sha256": "896307cbabff01851c876ebff0f7f535841f89dc0cf50301e47e99c0d6e4e723",
+      "monster_varieties_sha256": "ae7841af90ab7acdd62e219e9a2e30a3581e2f418ba305bf7f300541ce8b229d",
+      "not_modeled": [
+       "monster behaviour, pathing and collision (every living target attacks on a fixed interval)",
+       "encounter scripting: adds, phase triggers, telegraphed attacks and dodging (windows and the second stream are stated, not derived)",
+       "monster rarity: no rarity life or damage multiplier is in the client files read, so it is an assumption",
+       "monster modifiers (Mods rows of a variety) and the monster type's Armour, Evasion and DamageSpread (units not stated, not applied)",
+       "block, suppression, flasks, leech, recoup (see combat/incoming and combat/survival_run)",
+       "player movement skills, terrain and loot pickup",
+       "evasion (every hit lands)",
+       "life regeneration and energy shield recharge from client data (0 unless declared)",
+       "block, suppression, recoup, leech, flasks, damage taken modifiers (see incoming)"
+      ],
+      "pass": false,
+      "proxy_clear_time_us": 158732008,
+      "reasons": [
+       "build dies at 3320000 us before the last target dies",
+       "proxy time above the 90 s timeout",
+       "the clear outlasts the 120 s of declared hits"
+      ],
+      "schema": "workload-result/2",
+      "survival": {
+       "completed": false,
+       "died_at_us": 3320000,
+       "end_us": 158732008,
+       "energy_shield_left": 0.0,
+       "hits_applied": 8,
+       "hits_skipped": 4984,
+       "life_left": 0,
+       "mana_left": null,
+       "min_life": 0,
+       "modeled": true,
+       "practical_gate": false,
+       "reason": "build dies at 3320000 us before the last target dies"
+      },
+      "tier": "G3M",
+      "validation": "model_estimate",
+      "workload": {
+       "hash": "725c866050d39db6f77701a3a446ab7f90ec49b50161d36cfc4202409b06b649",
+       "id": "p09-model-clear-dense",
+       "kind": "clear",
+       "set_version": "p09-model-workloads/2"
+      }
+     }
+    },
+    "p09-model-clear-spread": {
+     "score": {
+      "average_hit": "49398096092107246536069604527567/8758253299222855695312500000",
+      "coverage": "3/5",
+      "damage": "49398096092107246536069604527567/8758253299222855695312500000",
+      "digest": "90393e24b6d627ceb18e7814c00a2230a0e5e2a1316eb5683ad8be4253560cf2",
+      "dps": "19610200909927449994469870793/1856749699435245407406250",
+      "hit_pct": 100,
+      "partial": [
+       [
+        "passive:56349",
+        [
+         "keystone_chaos_inoculation"
+        ]
+       ]
+      ],
+      "ranked": false,
+      "rate": "250000/133507",
+      "reasons": [
+       "coverage 0.6000 below threshold 0.9000"
+      ],
+      "refused": [
+       [
+        "item:Amulet:AmuletImplicitPrefixSuffixAllowed9",
+        "local_maximum_prefixes_allowed_+",
+        "item-local stat"
+       ],
+       [
+        "item:Amulet:AmuletImplicitPrefixSuffixAllowed9",
+        "local_maximum_suffixes_allowed_+",
+        "item-local stat"
+       ],
+       [
+        "item:Belt:BeltImplicitCharmSlots3",
+        "local_charm_slots",
+        "item-local stat"
+       ],
+       [
+        "item:Belt:UniqueIncreasedMagesLegacyEffectPerDuplicateMagesLegacy",
+        "local_unique_mages_legacy_effect_+%_per_duplicate_mages_legacy",
+        "item-local stat"
+       ],
+       [
+        "item:Body Armour:UniqueDefendWithXPercentArmourWhileYouHaveEnergyShield1",
+        "defend_with_%_armour_while_you_have_energy_shield",
+        "text is not a sentence shape the grammar reads"
+       ],
+       [
+        "item:Body Armour:UniqueLocalIncreasedArmourAndEnergyShield17",
+        "local_armour_and_energy_shield_+%",
+        "item-local stat"
+       ],
+       [
+        "item:Body Armour:UniqueMaxLifeToConvertToArmourPerChaosResistance1",
+        "maximum_life_%_to_convert_to_twice_as_much_armour_per_1%_chaos_resistance",
+        "text is not a sentence shape the grammar reads"
+       ],
+       [
+        "item:Boots:LocalBaseArmourAndEnergyShield4",
+        "local_base_physical_damage_reduction_rating",
+        "item-local stat"
+       ],
+       [
+        "item:Boots:LocalBaseArmourAndEnergyShield4",
+        "local_energy_shield",
+        "item-local stat"
+       ],
+       [
+        "item:Boots:LocalIncreasedArmourAndEnergyShield7",
+        "local_armour_and_energy_shield_+%",
+        "item-local stat"
+       ],
+       [
+        "item:Helmet:CorruptionUpgradeLocalIncreasedEnergyShieldPercent1",
+        "local_energy_shield_+%",
+        "item-local stat"
+       ],
+       [
+        "item:Helmet:LocalIncreasedEnergyShield8",
+        "local_energy_shield",
+        "item-local stat"
+       ],
+       [
+        "item:Ring 1:AlloyEffectOfResistanceMods1",
+        "heist_enchantment_resistance_mod_effect_+%",
+        "item-local stat"
+       ],
+       [
+        "passive:13457",
+        "energy_shield_delay_-%_if_stunned_recently",
+        "variants differ in wording"
+       ],
+       [
+        "passive:15343",
+        "energy_shield_delay_-%",
+        "variants differ in wording"
+       ],
+       [
+        "passive:26556",
+        "energy_shield_delay_-%",
+        "variants differ in wording"
+       ],
+       [
+        "passive:41751",
+        "add_X_ms_to_energy_shield_recharge_delay_per_combo_spent",
+        "text is not a sentence shape the grammar reads"
+       ],
+       [
+        "passive:41751",
+        "additional_combo_gain_on_hit",
+        "text is not a sentence shape the grammar reads"
+       ],
+       [
+        "passive:53941",
+        "energy_shield_delay_-%",
+        "variants differ in wording"
+       ],
+       [
+        "passive:58692",
+        "energy_shield_delay_-%",
+        "variants differ in wording"
+       ],
+       [
+        "passive:59657",
+        "energy_shield_delay_-%",
+        "variants differ in wording"
+       ]
+      ],
+      "rule": "client-score/1+round3+mana+options",
+      "status": "scored",
+      "survival": {
+       "armour": 1364,
+       "ehp": 2428.16901408,
+       "energy_shield": 1723,
+       "evasion": 21,
+       "hits": 7.27475886537,
+       "life": 1,
+       "mana": {
+        "cost_efficiency": 31,
+        "cost_increase": 0,
+        "cost_per_second": 0.0,
+        "cost_per_use": 0,
+        "cost_resource": "mana",
+        "gain": 46.8,
+        "leech": 0.0,
+        "left_out": [],
+        "mana": 866,
+        "mind_over_matter": false,
+        "on_hit": 0.0,
+        "ratio": null,
+        "recovery_more": 1.0,
+        "regen_increase": 35,
+        "regeneration": 46.8,
+        "schema": "mana-sustain/1",
+        "seconds_to_empty": null,
+        "sustains": true,
+        "unread": []
+       },
+       "resistances": [
+        [
+         "fire",
+         77
+        ],
+        [
+         "cold",
+         76
+        ],
+        [
+         "lightning",
+         75
+        ],
+        [
+         "chaos",
+         47
+        ]
+       ],
+       "survives": true,
+       "time_to_death": 10.9121382981,
+       "total_hits": 7.27475886537,
+       "window_s": 10.0
+      },
+      "threshold": "9/10",
+      "unapplied": [
+       [
+        "item:Belt:BeltImplicitInstantFlaskRecoveryPercent1",
+        "text:percent:flask_recovery_applied_instantly",
+        "PERCENT",
+        20,
+        "open subject"
+       ],
+       [
+        "item:Body Armour:UniqueArmourAppliesToChaosDamage1",
+        "text:percent:armour_also_applies_to_chaos_damage",
+        "PERCENT",
+        10,
+        "open subject"
+       ],
+       [
+        "item:Boots:StunThreshold1",
+        "StunThreshold",
+        "BASE",
+        9,
+        "no consumer for StunThreshold"
+       ],
+       [
+        "item:Gloves:HandWrapsIncreasedAttackSpeed1",
+        "text:chance:to_gain_onslaught_for_4_seconds_on_hit",
+        "CHANCE",
+        10,
+        "open subject"
+       ],
+       [
+        "item:Gloves:HandWrapsIncreasedLife9",
+        "DamageTaken",
+        "MORE",
+        -13,
+        "requires while on Low Life"
+       ],
+       [
+        "item:Helmet:AmuletImplicitItemFoundRarityIncrease1",
+        "ItemRarity",
+        "INC",
+        16,
+        "no consumer for ItemRarity"
+       ],
+       [
+        "item:Ring 1:RingImplicitItemFoundRarityIncrease1",
+        "ItemRarity",
+        "INC",
+        13,
+        "no consumer for ItemRarity"
+       ],
+       [
+        "passive:13457",
+        "Evasion",
+        "INC",
+        40,
+        "conditional row"
+       ],
+       [
+        "passive:1420",
+        "AreaOfEffect",
+        "INC",
+        10,
+        "no consumer for AreaOfEffect"
+       ],
+       [
+        "passive:15343",
+        "DeflectionFromEvasion",
+        "GAIN_FROM",
+        5,
+        "no consumer for DeflectionFromEvasion"
+       ],
+       [
+        "passive:17548",
+        "CritMultiplier",
+        "INC",
+        40,
+        "requires if you haven't dealt a Critical Hit Recently"
+       ],
+       [
+        "passive:19722",
+        "Damage",
+        "INC",
+        50,
+        "requires against Frozen Enemies"
+       ],
+       [
+        "passive:19722",
+        "FreezeBuildup",
+        "INC",
+        20,
+        "no consumer for FreezeBuildup"
+       ],
+       [
+        "passive:2496",
+        "FreezeBuildup",
+        "INC",
+        15,
+        "no consumer for FreezeBuildup"
+       ],
+       [
+        "passive:2496",
+        "StunBuildup",
+        "INC",
+        15,
+        "no consumer for StunBuildup"
+       ],
+       [
+        "passive:26556",
+        "DeflectionFromEvasion",
+        "GAIN_FROM",
+        5,
+        "no consumer for DeflectionFromEvasion"
+       ],
+       [
+        "passive:28044",
+        "ColdDamage",
+        "INC",
+        40,
+        "requires while affected by Herald of Ice"
+       ],
+       [
+        "passive:28044",
+        "FireDamage",
+        "INC",
+        40,
+        "requires while affected by Herald of Ash"
+       ],
+       [
+        "passive:28044",
+        "LightningDamage",
+        "INC",
+        40,
+        "requires while affected by Herald of Thunder"
+       ],
+       [
+        "passive:28835",
+        "Damage",
+        "INC",
+        12,
+        "requires while affected by a Herald"
+       ],
+       [
+        "passive:29408",
+        "ManaCostEfficiency",
+        "INC",
+        8,
+        "no consumer for ManaCostEfficiency"
+       ],
+       [
+        "passive:30615",
+        "CritMultiplier",
+        "INC",
+        20,
+        "requires if you've consumed a Power Charge in the past 8 seconds"
+       ],
+       [
+        "passive:31888",
+        "ManaCostEfficiency",
+        "INC",
+        8,
+        "no consumer for ManaCostEfficiency"
+       ],
+       [
+        "passive:3336",
+        "CritMultiplier",
+        "INC",
+        20,
+        "requires if you've consumed a Power Charge in the past 8 seconds"
+       ],
+       [
+        "passive:34168",
+        "Damage",
+        "INC",
+        35,
+        "requires if you've dealt a Critical Hit in the past 8 seconds"
+       ],
+       [
+        "passive:34300",
+        "ManaCostEfficiency",
+        "INC",
+        15,
+        "no consumer for ManaCostEfficiency"
+       ],
+       [
+        "passive:34300",
+        "ManaRegen",
+        "INC",
+        20,
+        "no consumer for ManaRegen"
+       ],
+       [
+        "passive:34316",
+        "Armour",
+        "INC",
+        30,
+        "conditional row"
+       ],
+       [
+        "passive:34316",
+        "DazeMagnitude",
+        "INC",
+        30,
+        "no consumer for DazeMagnitude"
+       ],
+       [
+        "passive:34316",
+        "EnergyShield",
+        "INC",
+        30,
+        "conditional row"
+       ],
+       [
+        "passive:34316",
+        "Evasion",
+        "INC",
+        30,
+        "conditional row"
+       ],
+       [
+        "passive:34316",
+        "FreezeBuildup",
+        "INC",
+        30,
+        "no consumer for FreezeBuildup"
+       ],
+       [
+        "passive:34316",
+        "StunBuildup",
+        "INC",
+        30,
+        "no consumer for StunBuildup"
+       ],
+       [
+        "passive:36231",
+        "CritMultiplier",
+        "INC",
+        20,
+        "requires if you've consumed a Power Charge in the past 8 seconds"
+       ],
+       [
+        "passive:36931",
+        "StunBuildup",
+        "INC",
+        15,
+        "no consumer for StunBuildup"
+       ],
+       [
+        "passive:37514",
+        "knockback_on_crit_with_quarterstaff",
+        "FLAG",
+        1,
+        "requires if you get a Critical Hit, with a Quarterstaff"
+       ],
+       [
+        "passive:38342",
+        "Damage",
+        "INC",
+        40,
+        "requires against Dazed Enemies"
+       ],
+       [
+        "passive:38537",
+        "FishingLineStrength",
+        "INC",
+        20,
+        "no consumer for FishingLineStrength"
+       ],
+       [
+        "passive:39369",
+        "CritChance",
+        "BASE",
+        100,
+        "value scale 1/100 not converted"
+       ],
+       [
+        "passive:39552",
+        "enable_chakras",
+        "FLAG",
+        1,
+        "open subject"
+       ],
+       [
+        "passive:39595",
+        "ascendancy_hand_wraps",
+        "FLAG",
+        1,
+        "requires while equipped, and their Explicit Modifiers are transformed into more powerful related Modifiers"
+       ],
+       [
+        "passive:39595",
+        "ignore_attribute_requirements_for_gloves",
+        "FLAG",
+        1,
+        "open subject"
+       ],
+       [
+        "passive:41811",
+        "StunBuildup",
+        "INC",
+        30,
+        "no consumer for StunBuildup"
+       ],
+       [
+        "passive:4513",
+        "FreezeBuildup",
+        "INC",
+        15,
+        "no consumer for FreezeBuildup"
+       ],
+       [
+        "passive:4513",
+        "StunBuildup",
+        "INC",
+        15,
+        "no consumer for StunBuildup"
+       ],
+       [
+        "passive:45702",
+        "FishingLineStrength",
+        "INC",
+        10,
+        "no consumer for FishingLineStrength"
+       ],
+       [
+        "passive:46197",
+        "FishingLineStrength",
+        "INC",
+        50,
+        "no consumer for FishingLineStrength"
+       ],
+       [
+        "passive:47514",
+        "DazeMagnitude",
+        "INC",
+        35,
+        "no consumer for DazeMagnitude"
+       ],
+       [
+        "passive:47514",
+        "text:daze_duration",
+        "INC",
+        35,
+        "open subject"
+       ],
+       [
+        "passive:48198",
+        "ManaRegen",
+        "INC",
+        15,
+        "no consumer for ManaRegen"
+       ],
+       [
+        "passive:48198",
+        "MovementSpeed",
+        "INC",
+        4,
+        "no consumer for MovementSpeed"
+       ],
+       [
+        "passive:5339",
+        "FreezeBuildup",
+        "INC",
+        15,
+        "no consumer for FreezeBuildup"
+       ],
+       [
+        "passive:5339",
+        "StunBuildup",
+        "INC",
+        15,
+        "no consumer for StunBuildup"
+       ],
+       [
+        "passive:53941",
+        "Evasion",
+        "INC",
+        20,
+        "conditional row"
+       ],
+       [
+        "passive:53941",
+        "MovementSpeed",
+        "INC",
+        3,
+        "requires while you have Energy Shield"
+       ],
+       [
+        "passive:54983",
+        "FishingLineStrength",
+        "INC",
+        10,
+        "no consumer for FishingLineStrength"
+       ],
+       [
+        "passive:55621",
+        "FishingLineStrength",
+        "INC",
+        10,
+        "no consumer for FishingLineStrength"
+       ],
+       [
+        "passive:56453",
+        "Damage",
+        "INC",
+        40,
+        "requires while on Full Life"
+       ],
+       [
+        "passive:56453",
+        "Damage",
+        "INC",
+        60,
+        "requires while on Low Life"
+       ],
+       [
+        "passive:56847",
+        "Damage",
+        "INC",
+        12,
+        "requires while affected by a Herald"
+       ],
+       [
+        "passive:58692",
+        "DeflectionFromEvasion",
+        "GAIN_FROM",
+        5,
+        "no consumer for DeflectionFromEvasion"
+       ],
+       [
+        "passive:59657",
+        "DeflectionFromEvasion",
+        "GAIN_FROM",
+        8,
+        "no consumer for DeflectionFromEvasion"
+       ],
+       [
+        "passive:61333",
+        "FishingLineStrength",
+        "INC",
+        10,
+        "no consumer for FishingLineStrength"
+       ],
+       [
+        "passive:61586",
+        "can_gain_combo_from_any_attack_hit",
+        "FLAG",
+        1,
+        "open subject"
+       ],
+       [
+        "passive:61586",
+        "share_combo_across_weapon_sets_and_weapon_types",
+        "FLAG",
+        1,
+        "open subject"
+       ],
+       [
+        "passive:61632",
+        "DazeMagnitude",
+        "INC",
+        20,
+        "no consumer for DazeMagnitude"
+       ],
+       [
+        "passive:61632",
+        "FreezeBuildup",
+        "INC",
+        20,
+        "no consumer for FreezeBuildup"
+       ],
+       [
+        "passive:61718",
+        "Damage",
+        "INC",
+        15,
+        "requires against Dazed Enemies"
+       ],
+       [
+        "passive:64700",
+        "DazeMagnitude",
+        "INC",
+        20,
+        "no consumer for DazeMagnitude"
+       ],
+       [
+        "passive:64700",
+        "FreezeBuildup",
+        "INC",
+        20,
+        "no consumer for FreezeBuildup"
+       ],
+       [
+        "passive:65204",
+        "PowerChargesMax",
+        "BASE",
+        1,
+        "no consumer for PowerChargesMax"
+       ],
+       [
+        "passive:7054",
+        "AreaOfEffect",
+        "INC",
+        4,
+        "no consumer for AreaOfEffect"
+       ]
+      ]
+     },
+     "workload": {
+      "assumptions": {
+       "attack_multiplier_pct": 100,
+       "attack_shares_pct": {
+        "physical": 100
+       },
+       "attack_time_scale_pct": 100,
+       "hit_horizon_s": 120,
+       "layout_count": 12,
+       "layout_spacing_units": 60,
+       "monster_level": 80,
+       "rarity_life_pct": 100,
+       "resistance_tier": 4,
+       "route_leg_units": 300,
+       "route_speed_units_per_s": 100,
+       "route_stops": 3,
+       "threshold_min_life_pct": 0,
+       "threshold_timeout_s": 90,
+       "variety": {
+        "id": "Metadata/Monsters/Skeletons/Basic/GraveSkeletonCasterFire",
+        "index": 406,
+        "rule": "first row in table order under Metadata/Monsters/ with life 100, damage 100, attack 1500, not a boss, resistance rows [5]"
+       }
+      },
+      "build": {
+       "damage_per_hit": 5640,
+       "damage_scored_against": "6119ee5d567a244296e208388407cd5ef062f78bd3e03faea7b0375e9d7b40ce",
+       "energy_shield": 1723,
+       "interval_us": 534028,
+       "life": 1
+      },
+      "checks": {
+       "alive": false,
+       "complete": true,
+       "life_floor": true,
+       "mana": null,
+       "within_hit_horizon": false,
+       "within_timeout": false
+      },
+      "client_values": {
+       "attack_interval_us": 1500000,
+       "attack_speed": 1500,
+       "damage_multiplier": 100,
+       "life_multiplier": 100,
+       "resistances": {
+        "chaos": 0,
+        "cold": 0,
+        "fire": 15,
+        "lightning": 0
+       },
+       "target_life": 31065,
+       "variety": "Metadata/Monsters/Skeletons/Basic/GraveSkeletonCasterFire"
+      },
+      "complete": true,
+      "gameplay_validated": false,
+      "geometry": {
+       "blocked_hits": 0,
+       "casts": 216,
+       "fight_us": 113747964,
+       "kills": 36,
+       "label": "proxy clear time",
+       "max_targets_in_a_use": 1,
+       "travel_us": 9000000,
+       "wait_us": 0
+      },
+      "label": "model-tier proxy time; not actual map completion time",
+      "mana": null,
+      "monster_stats_sha256": "896307cbabff01851c876ebff0f7f535841f89dc0cf50301e47e99c0d6e4e723",
+      "monster_varieties_sha256": "ae7841af90ab7acdd62e219e9a2e30a3581e2f418ba305bf7f300541ce8b229d",
+      "not_modeled": [
+       "monster behaviour, pathing and collision (every living target attacks on a fixed interval)",
+       "encounter scripting: adds, phase triggers, telegraphed attacks and dodging (windows and the second stream are stated, not derived)",
+       "monster rarity: no rarity life or damage multiplier is in the client files read, so it is an assumption",
+       "monster modifiers (Mods rows of a variety) and the monster type's Armour, Evasion and DamageSpread (units not stated, not applied)",
+       "block, suppression, flasks, leech, recoup (see combat/incoming and combat/survival_run)",
+       "player movement skills, terrain and loot pickup",
+       "evasion (every hit lands)",
+       "life regeneration and energy shield recharge from client data (0 unless declared)",
+       "block, suppression, recoup, leech, flasks, damage taken modifiers (see incoming)"
+      ],
+      "pass": false,
+      "proxy_clear_time_us": 122747964,
+      "reasons": [
+       "build dies at 3000000 us before the last target dies",
+       "proxy time above the 90 s timeout",
+       "the clear outlasts the 120 s of declared hits"
+      ],
+      "schema": "workload-result/2",
+      "survival": {
+       "completed": false,
+       "died_at_us": 3000000,
+       "end_us": 122747964,
+       "energy_shield_left": 0.0,
+       "hits_applied": 8,
+       "hits_skipped": 2389,
+       "life_left": 0,
+       "mana_left": null,
+       "min_life": 0,
+       "modeled": true,
+       "practical_gate": false,
+       "reason": "build dies at 3000000 us before the last target dies"
+      },
+      "tier": "G3M",
+      "validation": "model_estimate",
+      "workload": {
+       "hash": "6119ee5d567a244296e208388407cd5ef062f78bd3e03faea7b0375e9d7b40ce",
+       "id": "p09-model-clear-spread",
+       "kind": "clear",
+       "set_version": "p09-model-workloads/2"
+      }
+     },
+     "workload_mana_sustain": {
+      "assumptions": {
+       "attack_multiplier_pct": 100,
+       "attack_shares_pct": {
+        "physical": 100
+       },
+       "attack_time_scale_pct": 100,
+       "hit_horizon_s": 120,
+       "layout_count": 12,
+       "layout_spacing_units": 60,
+       "monster_level": 80,
+       "rarity_life_pct": 100,
+       "resistance_tier": 4,
+       "route_leg_units": 300,
+       "route_speed_units_per_s": 100,
+       "route_stops": 3,
+       "threshold_min_life_pct": 0,
+       "threshold_timeout_s": 90,
+       "variety": {
+        "id": "Metadata/Monsters/Skeletons/Basic/GraveSkeletonCasterFire",
+        "index": 406,
+        "rule": "first row in table order under Metadata/Monsters/ with life 100, damage 100, attack 1500, not a boss, resistance rows [5]"
+       }
+      },
+      "build": {
+       "damage_per_hit": 5640,
+       "damage_scored_against": "6119ee5d567a244296e208388407cd5ef062f78bd3e03faea7b0375e9d7b40ce",
+       "energy_shield": 1723,
+       "interval_us": 534028,
+       "life": 1
+      },
+      "checks": {
+       "alive": false,
+       "complete": true,
+       "life_floor": true,
+       "mana": true,
+       "within_hit_horizon": false,
+       "within_timeout": false
+      },
+      "client_values": {
+       "attack_interval_us": 1500000,
+       "attack_speed": 1500,
+       "damage_multiplier": 100,
+       "life_multiplier": 100,
+       "resistances": {
+        "chaos": 0,
+        "cold": 0,
+        "fire": 15,
+        "lightning": 0
+       },
+       "target_life": 31065,
+       "variety": "Metadata/Monsters/Skeletons/Basic/GraveSkeletonCasterFire"
+      },
+      "complete": true,
+      "gameplay_validated": false,
+      "geometry": {
+       "blocked_hits": 0,
+       "casts": 216,
+       "fight_us": 113747964,
+       "kills": 36,
+       "label": "proxy clear time",
+       "max_targets_in_a_use": 1,
+       "travel_us": 9000000,
+       "wait_us": 0
+      },
+      "label": "model-tier proxy time; not actual map completion time",
+      "mana": {
+       "first_short_at_us": null,
+       "min_mana": 866.0,
+       "pass": true
+      },
+      "monster_stats_sha256": "896307cbabff01851c876ebff0f7f535841f89dc0cf50301e47e99c0d6e4e723",
+      "monster_varieties_sha256": "ae7841af90ab7acdd62e219e9a2e30a3581e2f418ba305bf7f300541ce8b229d",
+      "not_modeled": [
+       "monster behaviour, pathing and collision (every living target attacks on a fixed interval)",
+       "encounter scripting: adds, phase triggers, telegraphed attacks and dodging (windows and the second stream are stated, not derived)",
+       "monster rarity: no rarity life or damage multiplier is in the client files read, so it is an assumption",
+       "monster modifiers (Mods rows of a variety) and the monster type's Armour, Evasion and DamageSpread (units not stated, not applied)",
+       "block, suppression, flasks, leech, recoup (see combat/incoming and combat/survival_run)",
+       "player movement skills, terrain and loot pickup",
+       "evasion (every hit lands)",
+       "life regeneration and energy shield recharge from client data (0 unless declared)",
+       "block, suppression, recoup, leech, flasks, damage taken modifiers (see incoming)"
+      ],
+      "pass": false,
+      "proxy_clear_time_us": 122747964,
+      "reasons": [
+       "build dies at 3000000 us before the last target dies",
+       "proxy time above the 90 s timeout",
+       "the clear outlasts the 120 s of declared hits"
+      ],
+      "schema": "workload-result/2",
+      "survival": {
+       "completed": false,
+       "died_at_us": 3000000,
+       "end_us": 122747964,
+       "energy_shield_left": 0.0,
+       "hits_applied": 8,
+       "hits_skipped": 2389,
+       "life_left": 0,
+       "mana_left": null,
+       "min_life": 0,
+       "modeled": true,
+       "practical_gate": false,
+       "reason": "build dies at 3000000 us before the last target dies"
+      },
+      "tier": "G3M",
+      "validation": "model_estimate",
+      "workload": {
+       "hash": "6119ee5d567a244296e208388407cd5ef062f78bd3e03faea7b0375e9d7b40ce",
+       "id": "p09-model-clear-spread",
+       "kind": "clear",
+       "set_version": "p09-model-workloads/2"
+      }
+     }
+    }
+   },
+   "rule": "client-score/1+round3+mana+options",
+   "skill": [
+    "MeleeQuarterstaffPlayer",
+    20
+   ],
+   "supports": []
+  },
+  "reference_skill": {
+   "geometry": {
+    "mode": "contact",
+    "projectiles": 1,
+    "radius_units": null,
+    "source": "catalog.skill_geometry/4 e235ab947620371250d93e73fbf23f7069836783d15d52bb88d22852c5918e17"
+   },
+   "mods_dropped_after_scorer_refusal": [],
+   "pins": [
+    [
+     "armour",
+     "1b9e2eb9d2b44eb21ca3f4ea8ad4d5d9d4f2b039e932baa1e2f52f0d51f6155b"
+    ],
+    [
+     "class_base",
+     "01f0657d11f7ebf2140c910f52878de415a4b5ff0d8cca92c041a7aaf318b0cf"
+    ],
+    [
+     "constants",
+     "6eb8b1b7eb8c021a0fcf364441acbaf9d9274976a96a07da3cf2653ddad6ea5b"
+    ],
+    [
+     "conversions",
+     "9011172d1174756786dd947b866c458e3778b5008fb43b830fba6c6b431bbbc4"
+    ],
+    [
+     "cost",
+     "449818cefcbd473b2c59d11bfa110c4af74493e074462e6486812f6a6a5c79d3"
+    ],
+    [
+     "damage",
+     "890901cb5773c713b38b3a02d48ff7826754cafc91904cb37582aa3ca12b4e9f"
+    ],
+    [
+     "gear",
+     "188fa6d2bc309a14a9ac403fc2868581c096bff8476d9123cda26a1155851af8"
+    ],
+    [
+     "jewels",
+     "23184289b9b7305c429ad3b5ed66d5eb3c7cdd02f4e8007f3eb7798a965ebbed"
+    ],
+    [
+     "keystones",
+     "7501e7ae297df0cab7c58714325a978121d65f8fe40679c028ce07903d6bed72"
+    ],
+    [
+     "monsters",
+     "896307cbabff01851c876ebff0f7f535841f89dc0cf50301e47e99c0d6e4e723"
+    ],
+    [
+     "passives",
+     "efe2941bd80076e8fc940c7f62f3972e7d5ff227defc2de233778dcbd4adb4a5"
+    ],
+    [
+     "profile",
+     "28f6885316bd90f7a37cedb396c44c47c6c057654950bef09e5f0255bb7efb77"
+    ],
+    [
+     "timing",
+     "d5b9648eb2148c2d5ecf9b455fe4a9f79ec67da413bcd4429b5260136f01b895"
+    ]
+   ],
+   "results": {
+    "p09-model-boss-open": {
+     "score": {
+      "average_hit": null,
+      "coverage": "0",
+      "damage": null,
+      "digest": "f28de67f185688b3fcb991086f35efc61c0343f2e4151d811eb2e608775cf440",
+      "dps": null,
+      "hit_pct": null,
+      "partial": [],
+      "ranked": false,
+      "rate": null,
+      "reasons": [
+       "hit: requires a manual gem without special timing or activation rules"
+      ],
+      "refused": [],
+      "rule": "client-score/1+round3+mana+options",
+      "status": "refused",
+      "survival": null,
+      "threshold": "9/10",
+      "unapplied": []
+     }
+    },
+    "p09-model-boss-phased": {
+     "score": {
+      "average_hit": null,
+      "coverage": "0",
+      "damage": null,
+      "digest": "f28de67f185688b3fcb991086f35efc61c0343f2e4151d811eb2e608775cf440",
+      "dps": null,
+      "hit_pct": null,
+      "partial": [],
+      "ranked": false,
+      "rate": null,
+      "reasons": [
+       "hit: requires a manual gem without special timing or activation rules"
+      ],
+      "refused": [],
+      "rule": "client-score/1+round3+mana+options",
+      "status": "refused",
+      "survival": null,
+      "threshold": "9/10",
+      "unapplied": []
+     }
+    },
+    "p09-model-clear-dense": {
+     "score": {
+      "average_hit": null,
+      "coverage": "0",
+      "damage": null,
+      "digest": "f28de67f185688b3fcb991086f35efc61c0343f2e4151d811eb2e608775cf440",
+      "dps": null,
+      "hit_pct": null,
+      "partial": [],
+      "ranked": false,
+      "rate": null,
+      "reasons": [
+       "hit: requires a manual gem without special timing or activation rules"
+      ],
+      "refused": [],
+      "rule": "client-score/1+round3+mana+options",
+      "status": "refused",
+      "survival": null,
+      "threshold": "9/10",
+      "unapplied": []
+     }
+    },
+    "p09-model-clear-spread": {
+     "score": {
+      "average_hit": null,
+      "coverage": "0",
+      "damage": null,
+      "digest": "f28de67f185688b3fcb991086f35efc61c0343f2e4151d811eb2e608775cf440",
+      "dps": null,
+      "hit_pct": null,
+      "partial": [],
+      "ranked": false,
+      "rate": null,
+      "reasons": [
+       "hit: requires a manual gem without special timing or activation rules"
+      ],
+      "refused": [],
+      "rule": "client-score/1+round3+mana+options",
+      "status": "refused",
+      "survival": null,
+      "threshold": "9/10",
+      "unapplied": []
+     }
+    }
+   },
+   "rule": "client-score/1+round3+mana+options",
+   "skill": [
+    "FlickerStrikePlayer",
+    20
+   ],
+   "supports": [
+    [
+     "SupportConcentratedAreaPlayer",
+     1
+    ]
+   ]
+  }
+ },
+ "build": {
+  "ascendancy": "Monk1",
+  "build_hash": "3ec1932b3596afba64746d553eb718942b2323d2de500a9f0c07876a6a6dc463",
+  "choices": [
+   [
+    722,
+    "Dex"
+   ],
+   [
+    2582,
+    "Int"
+   ],
+   [
+    11604,
+    "Dex"
+   ],
+   [
+    14262,
+    "Int"
+   ],
+   [
+    14267,
+    "Dex"
+   ],
+   [
+    14446,
+    "Int"
+   ],
+   [
+    15775,
+    "Dex"
+   ],
+   [
+    16705,
+    "Dex"
+   ],
+   [
+    17088,
+    "Dex"
+   ],
+   [
+    24287,
+    "Dex"
+   ],
+   [
+    24786,
+    "Dex"
+   ],
+   [
+    27705,
+    "Int"
+   ],
+   [
+    30657,
+    "Dex"
+   ],
+   [
+    30808,
+    "Dex"
+   ],
+   [
+    31765,
+    "Str"
+   ],
+   [
+    34015,
+    "Dex"
+   ],
+   [
+    47976,
+    "Int"
+   ],
+   [
+    48116,
+    "Int"
+   ],
+   [
+    48773,
+    "Str"
+   ],
+   [
+    51741,
+    "Dex"
+   ],
+   [
+    56045,
+    "Dex"
+   ],
+   [
+    57821,
+    "Dex"
+   ],
+   [
+    59538,
+    "Dex"
+   ],
+   [
+    61196,
+    "Dex"
+   ],
+   [
+    61403,
+    "Int"
+   ]
+  ],
+  "class": "Monk",
+  "items": 9,
+  "level": 93,
+  "nodes": 117
+ },
+ "gems": {
+  "main": [
+   "FlickerStrikePlayer",
+   20
+  ],
+  "supports_mapped": 1,
+  "supports_seed": 5,
+  "unmapped": [
+   {
+    "client_effect": true,
+    "effect_id": "SupportHitAndRunPlayer",
+    "gem": "Hit and Run",
+    "level": 1,
+    "reason": "not in the support catalog (typed-hit/8): its stats are not modeled"
+   },
+   {
+    "client_effect": true,
+    "effect_id": "SupportCloseCombatPlayerTwo",
+    "gem": "Close Combat II",
+    "level": 1,
+    "reason": "not in the support catalog (typed-hit/8): its stats are not modeled"
+   },
+   {
+    "client_effect": true,
+    "effect_id": "SupportPerpetualChargePlayer",
+    "gem": "Perpetual Charge",
+    "level": 1,
+    "reason": "not in the support catalog (typed-hit/8): its stats are not modeled"
+   },
+   {
+    "client_effect": true,
+    "effect_id": "SupportRakiatasFlowPlayer",
+    "gem": "Rakiata's Flow",
+    "level": 1,
+    "reason": "not in the support catalog (typed-hit/8): its stats are not modeled"
+   }
+  ]
+ },
+ "items": [
+  {
+   "base": "Absent Amulet",
+   "item": "Amulet",
+   "mapped": 5,
+   "mod_lines": 6,
+   "name": "Carrion Braid",
+   "notes": [
+    "'+50 to Spirit': 10 client mods with the same stat ids and range fit; CorruptionUpgradeIncreasedSpirit1 taken (same effect on the line, fewest stats then lowest id)",
+    "'+4 to Level of all Melee Skills': 2 client mods with the same stat ids and range fit; GlobalMeleeSkillGemLevelTwoHandWeapon4 taken (same effect on the line, fewest stats then lowest id)",
+    "'34% increased Critical Damage Bonus': 2 client mods with the same stat ids and range fit; CorruptionUpgradeCriticalStrikeMultiplier1 taken (same effect on the line, fewest stats then lowest id)"
+   ],
+   "rarity": "RARE",
+   "unmapped": []
+  },
+  {
+   "base": "Utility Belt",
+   "item": "Belt",
+   "mapped": 3,
+   "mod_lines": 7,
+   "name": "Mageblood",
+   "notes": [],
+   "rarity": "UNIQUE",
+   "unmapped": [
+    {
+     "line": "Legacy of Jade",
+     "reason": "no client stat description reads this line"
+    },
+    {
+     "line": "Legacy of Jade",
+     "reason": "no client stat description reads this line"
+    },
+    {
+     "line": "Legacy of Silver",
+     "reason": "no client stat description reads this line"
+    },
+    {
+     "line": "Legacy of Diamond",
+     "reason": "no client stat description reads this line"
+    }
+   ]
+  },
+  {
+   "base": "Runemastered Ancient Mail",
+   "item": "Body Armour",
+   "mapped": 8,
+   "mod_lines": 12,
+   "name": "Decree of Loyalty",
+   "notes": [
+    "'+13% to Chaos Resistance': 25 client mods with the same stat ids and range fit; BodyArmourImplicitChaosResistance1 taken (same effect on the line, fewest stats then lowest id)",
+    "'+10% of Armour also applies to Chaos Damage': 3 client mods with the same stat ids and range fit; UniqueArmourAppliesToChaosDamage1 taken (same effect on the line, fewest stats then lowest id)",
+    "'+16% to Chaos Resistance': 18 client mods with the same stat ids and range fit; ChaosResistDemigodsTorchImplicit taken (same effect on the line, fewest stats then lowest id)",
+    "'251% increased Armour and Energy Shield': 4 client mods with the same stat ids and range fit; UniqueLocalIncreasedArmourAndEnergyShield17 taken (same effect on the line, fewest stats then lowest id)",
+    "'+20 to Strength and Intelligence': 7 client mods with the same stat ids and range fit; HybridStrInt taken (same effect on the line, fewest stats then lowest id)",
+    "'+2% to Maximum Chaos Resistance': 3 client mods with the same stat ids and range fit; CorruptionUpgradeMaximumChaosResistance taken (same effect on the line, fewest stats then lowest id)"
+   ],
+   "rarity": "UNIQUE",
+   "unmapped": [
+    {
+     "line": "Bonded: +5% to Quality of all Skills",
+     "reason": "no client stat description reads this line"
+    },
+    {
+     "line": "Bonded: +8% to Chaos Resistance",
+     "reason": "no client stat description reads this line"
+    },
+    {
+     "line": "Idols socketed in this item gain the benefits of their Bonded modifiers",
+     "reason": "no client stat description reads this line"
+    },
+    {
+     "line": "Damage over Time cannot bypass your Energy Shield",
+     "reason": "no client stat description reads this line"
+    }
+   ]
+  },
+  {
+   "base": "Runeforged Apostle Leggings",
+   "item": "Boots",
+   "mapped": 7,
+   "mod_lines": 8,
+   "name": "Loath Slippers",
+   "notes": [
+    "'+13% to Chaos Resistance': 25 client mods with the same stat ids and range fit; BodyArmourImplicitChaosResistance1 taken (same effect on the line, fewest stats then lowest id)",
+    "'+73 to Armour': 4 client mods with the same stat ids and range fit; LocalBaseArmourAndEnergyShield4 taken (only candidate)",
+    "'92% increased Armour and Energy Shield': 13 client mods with the same stat ids and range fit; LocalIncreasedArmourAndEnergyShield7 taken (only candidate)",
+    "'+24% to Cold Resistance': 15 client mods with the same stat ids and range fit; BodyArmourImplicitColdResistance1 taken (same effect on the line, fewest stats then lowest id)",
+    "'+28% to Lightning Resistance': 15 client mods with the same stat ids and range fit; LightningResist5 taken (same effect on the line, fewest stats then lowest id)",
+    "'+25% of Armour also applies to Elemental Damage': 3 client mods with the same stat ids and range fit; ArmourAppliesToElementalDamage2 taken (only candidate)"
+   ],
+   "rarity": "RARE",
+   "unmapped": []
+  },
+  {
+   "item": "Charm 1",
+   "lines": [
+    "Used when you become Frozen",
+    "25% Chance to gain a Charge when you kill an enemy",
+    "Energy Shield Recharge starts on use"
+   ],
+   "name": "Nascent Hope",
+   "rarity": "UNIQUE",
+   "reason": "the scorer reads no flask or charm slot; the item is not scored"
+  },
+  {
+   "item": "Charm 2",
+   "lines": [
+    "Used when you become Stunned",
+    "Defend with 200% of Armour during effect"
+   ],
+   "name": "For Utopia",
+   "rarity": "UNIQUE",
+   "reason": "the scorer reads no flask or charm slot; the item is not scored"
+  },
+  {
+   "item": "Charm 3",
+   "lines": [
+    "Used when you are affected by a Slow",
+    "Grants Onslaught during effect"
+   ],
+   "name": "The Fall of the Axe",
+   "rarity": "UNIQUE",
+   "reason": "the scorer reads no flask or charm slot; the item is not scored"
+  },
+  {
+   "item": "Flask 1",
+   "lines": [
+    "90% less Life Recovered",
+    "Effect is not removed when Unreserved Life is Filled",
+    "28% of Damage taken during effect Recouped as Life",
+    "Gain 3 Rage when Hit by an Enemy during effect",
+    "No Inherent loss of Rage during effect",
+    "41% increased Duration"
+   ],
+   "name": "Blood of the Warrior",
+   "rarity": "UNIQUE",
+   "reason": "the scorer reads no flask or charm slot; the item is not scored"
+  },
+  {
+   "item": "Flask 2",
+   "lines": [
+    "Gains 0.25 Charges per Second",
+    "30% of Recovery applied Instantly"
+   ],
+   "name": "Bubbling Ultimate Mana Flask of the Sylvan",
+   "rarity": "MAGIC",
+   "reason": "the scorer reads no flask or charm slot; the item is not scored"
+  },
+  {
+   "base": "Runeforged Fists of Stone",
+   "item": "Gloves",
+   "mapped": 9,
+   "mod_lines": 14,
+   "name": "Skull Claw",
+   "notes": [
+    "'+18% to Lightning Resistance': 12 client mods with the same stat ids and range fit; CorruptionUpgradeJewelLightningResist1 taken (same effect on the line, fewest stats then lowest id)",
+    "'20% more Global Evasion Rating and Energy Shield': 26 client mods with the same stat ids and range fit; HandWrapsLocalIncreasedArmourAndEnergyShield7 taken (same effect on the line, fewest stats then lowest id)",
+    "'Attacks Gain 13% of Damage as Extra Physical Damage': 5 client mods with the same stat ids and range fit; HandWrapsAddedPhysicalDamage4 taken (same effect on the line, fewest stats then lowest id)",
+    "'13% less damage taken while on Low Life': 3 client mods with the same stat ids and range fit; HandWrapsIncreasedLife9 taken (same effect on the line, fewest stats then lowest id)",
+    "'10% chance to gain Onslaught for 4 seconds on Hit': 9 client mods with the same stat ids and range fit; HandWrapsIncreasedAttackSpeed1 taken (same effect on the line, fewest stats then lowest id)",
+    "'+2% to Maximum Fire Resistance': 5 client mods with the same stat ids and range fit; CorruptionMaximumFireResistance1 taken (same effect on the line, fewest stats then lowest id)",
+    "'+2% to Maximum Cold Resistance': 8 client mods with the same stat ids and range fit; CorruptionMaximumColdResistance1 taken (same effect on the line, fewest stats then lowest id)",
+    "'+30% to Fire Resistance': 23 client mods with the same stat ids and range fit; FireResist5 taken (same effect on the line, fewest stats then lowest id)",
+    "'+23% to Cold Resistance': 15 client mods with the same stat ids and range fit; BodyArmourImplicitColdResistance1 taken (same effect on the line, fewest stats then lowest id)"
+   ],
+   "rarity": "RARE",
+   "unmapped": [
+    {
+     "line": "Bonded: +20 to maximum Life",
+     "reason": "no client stat description reads this line"
+    },
+    {
+     "line": "Bonded: +20 to maximum Mana",
+     "reason": "no client stat description reads this line"
+    },
+    {
+     "line": "Has +2 to Evasion Rating per player level",
+     "reason": "no client stat description reads this line"
+    },
+    {
+     "line": "Has +1 to maximum Energy Shield per player level",
+     "reason": "no client stat description reads this line"
+    },
+    {
+     "line": "Has +1 to maximum Runic Ward per player level",
+     "reason": "no client stat description reads this line"
+    }
+   ]
+  },
+  {
+   "base": "Ancestral Tiara",
+   "item": "Helmet",
+   "mapped": 7,
+   "mod_lines": 10,
+   "name": "Morbid Veil",
+   "notes": [
+    "'+72 to maximum Energy Shield': 8 client mods with the same stat ids and range fit; LocalIncreasedEnergyShield8 taken (only candidate)",
+    "'40% increased Energy Shield': 6 client mods with the same stat ids and range fit; CorruptionUpgradeLocalIncreasedEnergyShieldPercent1 taken (same effect on the line, fewest stats then lowest id)",
+    "'+33 to maximum Mana': 12 client mods with the same stat ids and range fit; IncreasedMana3 taken (same effect on the line, fewest stats then lowest id)",
+    "'+33 to Intelligence': 4 client mods with the same stat ids and range fit; Intelligence8 taken (only candidate)",
+    "'+37% to Fire Resistance': 9 client mods with the same stat ids and range fit; FireResist7 taken (same effect on the line, fewest stats then lowest id)",
+    "'+43% to Lightning Resistance': 4 client mods with the same stat ids and range fit; LightningResist8 taken (same effect on the line, fewest stats then lowest id)",
+    "'16% increased Rarity of Items found': 15 client mods with the same stat ids and range fit; AmuletImplicitItemFoundRarityIncrease1 taken (same effect on the line, fewest stats then lowest id)"
+   ],
+   "rarity": "RARE",
+   "unmapped": [
+    {
+     "line": "20% increased Armour, Evasion and Energy Shield",
+     "reason": "ambiguous: EssenceDisplayDefences1Amulet, LocalIncreasedArmourAndEvasionAndEnergyShield1"
+    },
+    {
+     "line": "Bonded: +20 to maximum Life",
+     "reason": "no client stat description reads this line"
+    },
+    {
+     "line": "Bonded: +20 to maximum Mana",
+     "reason": "no client stat description reads this line"
+    }
+   ]
+  },
+  {
+   "item": "Jewel 21984",
+   "lines": [
+    "+4 to Strength",
+    "14% increased Cold Damage",
+    "17% increased maximum Energy Shield",
+    "19% increased Critical Damage Bonus",
+    "Recover 2% of maximum Mana on Kill"
+   ],
+   "name": "Carrion Breath",
+   "rarity": "RARE",
+   "reason": "not mapped: jewel mods are read from the jewel catalog (a different mod set) and this importer does not read them; a unique jewel is out of scope there"
+  },
+  {
+   "item": "Jewel 32763",
+   "lines": [
+    "Pain Attunement",
+    "12% less maximum Life"
+   ],
+   "name": "Flesh Crucible",
+   "rarity": "UNIQUE",
+   "reason": "not mapped: jewel mods are read from the jewel catalog (a different mod set) and this importer does not read them; a unique jewel is out of scope there"
+  },
+  {
+   "item": "Jewel 61834",
+   "lines": [
+    "Only affects Passives in Massive Ring",
+    "Passives in Radius can be Allocated without being connected to your tree",
+    "-5% to all Elemental Resistances"
+   ],
+   "name": "Controlled Metamorphosis",
+   "rarity": "UNIQUE",
+   "reason": "not mapped: jewel mods are read from the jewel catalog (a different mod set) and this importer does not read them; a unique jewel is out of scope there"
+  },
+  {
+   "base": "Gold Ring",
+   "item": "Ring 1",
+   "mapped": 6,
+   "mod_lines": 7,
+   "name": "Damnation Twirl",
+   "notes": [
+    "'13% increased Rarity of Items found': 23 client mods with the same stat ids and range fit; RingImplicitItemFoundRarityIncrease1 taken (only candidate)",
+    "'+97 to maximum Mana': 25 client mods with the same stat ids and range fit; CorruptionUpgradeIncreasedMana1 taken (same effect on the line, fewest stats then lowest id)",
+    "'+56% to Fire Resistance': 2 client mods with the same stat ids and range fit; CorruptionUpgradeFireResistance1 taken (same effect on the line, fewest stats then lowest id)",
+    "'+51% to Cold Resistance': 3 client mods with the same stat ids and range fit; CorruptionUpgradeColdResistance1 taken (same effect on the line, fewest stats then lowest id)",
+    "'+51% to Lightning Resistance': 3 client mods with the same stat ids and range fit; CorruptionUpgradeLightningResistance1 taken (same effect on the line, fewest stats then lowest id)"
+   ],
+   "rarity": "RARE",
+   "unmapped": [
+    {
+     "line": "+233 to Evasion Rating",
+     "reason": "ambiguous: IncreasedEvasionRating9, LocalIncreasedEvasionRating9___"
+    }
+   ]
+  },
+  {
+   "base": "Sapphire Ring",
+   "item": "Ring 2",
+   "mapped": 4,
+   "mod_lines": 5,
+   "name": "Polcirkeln",
+   "notes": [
+    "'+23% to Cold Resistance': 15 client mods with the same stat ids and range fit; RingImplicitColdResistance1 taken (only candidate)",
+    "'22% increased Cold Damage': 4 client mods with the same stat ids and range fit; UniqueColdDamagePercent1 taken (same effect on the line, fewest stats then lowest id)",
+    "'+45 to maximum Mana': 22 client mods with the same stat ids and range fit; UniqueIncreasedMana10 taken (same effect on the line, fewest stats then lowest id)",
+    "'+15 to Strength': 27 client mods with the same stat ids and range fit; AmuletImplicitStrength1 taken (same effect on the line, fewest stats then lowest id)"
+   ],
+   "rarity": "UNIQUE",
+   "unmapped": [
+    {
+     "line": "Enemies Chilled by your Hits can be Shattered as though Frozen",
+     "reason": "no client stat description reads this line"
+    }
+   ]
+  },
+  {
+   "base": "Sinister Quarterstaff",
+   "item": "Weapon 1",
+   "mapped": 6,
+   "mod_lines": 10,
+   "name": "Woe Mast",
+   "notes": [
+    "'Adds 2 to 60 Lightning Damage': 3 client mods with the same stat ids and range fit; CorruptionLocalAddedLightningDamageTwoHand1 taken (same effect on the line, fewest stats then lowest id)",
+    "'+4.99% to Critical Hit Chance': 10 client mods with the same stat ids and range fit; LocalCriticalStrikeChance6 taken (same effect on the line, fewest stats then lowest id)"
+   ],
+   "rarity": "RARE",
+   "unmapped": [
+    {
+     "line": "Bonded: 60% increased Magnitude of Shock you inflict",
+     "reason": "no client stat description reads this line"
+    },
+    {
+     "line": "8% increased Attack Speed",
+     "reason": "ambiguous: AlloyAttackSpeedRing1, CorruptionLocalIncreasedAttackSpeed1, IncreasedAttackSpeed2, LocalIncreasedAttackSpeed2, QuiverImplicitIncreasedAttackSpeed1, UniqueIncreasedAttackSpeed10 ..."
+    },
+    {
+     "line": "Adds 121 to 182 Cold Damage",
+     "reason": "a client description reads it, but local_minimum_added_cold_damage=121: outside every item mod range (e.g. LocalAddedColdDamage1 1..2); local_maximum_added_cold_damage=182: outside every item mod range (e.g. LocalAddedColdDamage1 3..4)"
+    },
+    {
+     "line": "25% increased Attack Speed",
+     "reason": "ambiguous: LocalIncreasedAttackSpeed7, UniqueLocalIncreasedAttackSpeed11, UniqueLocalIncreasedAttackSpeed3, UniqueLocalIncreasedAttackSpeed41, UniqueMutatedVaalIncreasedAttackSpeed, UniqueMutatedVaalIncreasedAttackSpeed2"
+    }
+   ]
+  },
+  {
+   "item": "Weapon 1 Swap",
+   "lines": [
+    "90% increased Physical Damage",
+    "7% increased Attack Speed",
+    "+9 to Strength",
+    "27% chance to cause Bleeding on Hit",
+    "Every 5 Rage also grants 5% of Damage taken Recouped as Life"
+   ],
+   "name": "Spiteful Floret",
+   "reason": "weapon swap set, not worn in the main set"
+  }
+ ],
+ "passives": {
+  "attribute_choice_nodes": 25,
+  "mapped": 117,
+  "same_id_same_name_values_differ": [
+   {
+    "client_stats": [
+     [
+      "attack_area_damage_+%",
+      20
+     ],
+     [
+      "attack_area_of_effect_+%",
+      10
+     ]
+    ],
+    "name": "Dizzying Sweep",
+    "seed_id": 1420,
+    "seed_lines": [
+     "15% increased Attack Area Damage",
+     "10% increased Area of Effect for Attacks",
+     "5% chance to Daze on Hit"
+    ]
+   },
+   {
+    "client_stats": [
+     [
+      "quarterstaff_critical_strike_multiplier_+",
+      30
+     ],
+     [
+      "quarterstaff_accuracy_rating_+%",
+      25
+     ],
+     [
+      "base_dexterity",
+      25
+     ]
+    ],
+    "name": "Martial Artistry",
+    "seed_id": 2113,
+    "seed_lines": [
+     "25% increased Accuracy Rating with Quarterstaves",
+     "25% increased Critical Damage Bonus with Quarterstaves",
+     "+25 to Dexterity"
+    ]
+   },
+   {
+    "client_stats": [
+     [
+      "critical_hit_damage_bonus_+%_if_consumed_power_charge_in_past_8_seconds",
+      20
+     ]
+    ],
+    "name": "Critical Damage when consuming a Power Charge",
+    "seed_id": 3336,
+    "seed_lines": [
+     "20% increased Critical Damage Bonus if you've consumed a Power Charge Recently"
+    ]
+   },
+   {
+    "client_stats": [
+     [
+      "base_critical_strike_multiplier_+",
+      20
+     ],
+     [
+      "base_strength",
+      10
+     ]
+    ],
+    "name": "Heartbreaking",
+    "seed_id": 13407,
+    "seed_lines": [
+     "25% increased Critical Damage Bonus",
+     "+10 to Strength"
+    ]
+   },
+   {
+    "client_stats": [
+     [
+      "critical_strike_multiplier_+_if_have_not_dealt_critical_strike_recently",
+      40
+     ]
+    ],
+    "name": "Moment of Truth",
+    "seed_id": 17548,
+    "seed_lines": [
+     "25% increased Critical Damage Bonus if you've dealt a Non-Critical Hit Recently",
+     "15% increased Critical Hit Chance"
+    ]
+   },
+   {
+    "client_stats": [
+     [
+      "critical_hit_damage_bonus_+%_if_consumed_power_charge_in_past_8_seconds",
+      20
+     ]
+    ],
+    "name": "Critical Damage when consuming a Power Charge",
+    "seed_id": 30615,
+    "seed_lines": [
+     "20% increased Critical Damage Bonus if you've consumed a Power Charge Recently"
+    ]
+   },
+   {
+    "client_stats": [
+     [
+      "damage_+%_if_have_crit_in_past_8_seconds",
+      35
+     ]
+    ],
+    "name": "Crashing Wave",
+    "seed_id": 34168,
+    "seed_lines": [
+     "25% increased Damage if you've dealt a Critical Hit in the past 8 seconds"
+    ]
+   },
+   {
+    "client_stats": [
+     [
+      "armour_evasion_energy_shield_+%_while_wielding_quarterstaff",
+      30
+     ],
+     [
+      "quarterstaff_hit_damage_stun_multiplier_+%",
+      30
+     ],
+     [
+      "quarterstaff_hit_damage_freeze_multiplier_+%",
+      30
+     ],
+     [
+      "daze_magnitude_+%",
+      30
+     ]
+    ],
+    "name": "One with the River",
+    "seed_id": 34316,
+    "seed_lines": [
+     "10% chance to Daze on Hit",
+     "30% increased Armour, Evasion and Energy Shield while wielding a Quarterstaff",
+     "30% increased Freeze Buildup with Quarterstaves",
+     "30% increased Stun Buildup with Quarterstaves"
+    ]
+   },
+   {
+    "client_stats": [
+     [
+      "critical_hit_damage_bonus_+%_if_consumed_power_charge_in_past_8_seconds",
+      20
+     ]
+    ],
+    "name": "Critical Damage when consuming a Power Charge",
+    "seed_id": 36231,
+    "seed_lines": [
+     "20% increased Critical Damage Bonus if you've consumed a Power Charge Recently"
+    ]
+   },
+   {
+    "client_stats": [
+     [
+      "attack_damage_+%",
+      25
+     ],
+     [
+      "hit_damage_stun_multiplier_+%",
+      15
+     ]
+    ],
+    "name": "Concussive Attack",
+    "seed_id": 36931,
+    "seed_lines": [
+     "25% increased Attack Damage",
+     "5% chance to Daze on Hit"
+    ]
+   },
+   {
+    "client_stats": [
+     [
+      "quarterstaff_attack_speed_+%",
+      8
+     ],
+     [
+      "knockback_on_crit_with_quarterstaff",
+      1
+     ]
+    ],
+    "name": "Whirling Assault",
+    "seed_id": 37514,
+    "seed_lines": [
+     "8% increased Attack Speed with Quarterstaves",
+     "Knocks Back Enemies if you get a Critical Hit with a Quarterstaff"
+    ]
+   },
+   {
+    "client_stats": [
+     [
+      "damage_+%_vs_dazed_enemies",
+      40
+     ]
+    ],
+    "name": "Stupefy",
+    "seed_id": 38342,
+    "seed_lines": [
+     "10% chance to Daze on Hit",
+     "30% increased Damage against Dazed Enemies"
+    ]
+   },
+   {
+    "client_stats": [
+     [
+      "fishing_line_strength_+%",
+      20
+     ],
+     [
+      "base_intelligence",
+      10
+     ]
+    ],
+    "name": "Heartstopping",
+    "seed_id": 38537,
+    "seed_lines": [
+     "+10 to Intelligence",
+     "20% increased Critical Hit Chance"
+    ]
+   },
+   {
+    "client_stats": [
+     [
+      "enable_chakras",
+      1
+     ]
+    ],
+    "name": "Runic Meridians",
+    "seed_id": 39552,
+    "seed_lines": [
+     "Can tattoo Runes onto your body, gaining",
+     "additional Rune-only sockets:",
+     "1 Helmet socket",
+     "2 Body Armour sockets",
+     "1 Gloves socket",
+     "1 Boots socket"
+    ]
+   },
+   {
+    "client_stats": [
+     [
+      "ascendancy_hand_wraps",
+      1
+     ],
+     [
+      "ignore_attribute_requirements_for_gloves",
+      1
+     ]
+    ],
+    "name": "Way of the Stonefist",
+    "seed_id": 39595,
+    "seed_lines": [
+     "Gloves you equip have their Base Type transformed to Fists of Stone while equipped, and",
+     "their Explicit Modifiers are transformed into more powerful related Modifiers",
+     "Ignore Attribute Requirements to equip Gloves"
+    ]
+   },
+   {
+    "client_stats": [
+     [
+      "additional_combo_gain_on_hit",
+      1
+     ],
+     [
+      "add_X_ms_to_energy_shield_recharge_delay_per_combo_spent",
+      -200
+     ]
+    ],
+    "name": "Martial Adept",
+    "seed_id": 41751,
+    "seed_lines": [
+     "When you gain Combo, gain an additional Combo",
+     "-0.2 seconds to current Energy Shield Recharge delay per Combo expended when using Skills"
+    ]
+   },
+   {
+    "client_stats": [
+     [
+      "hit_damage_stun_multiplier_+%",
+      30
+     ],
+     [
+      "base_critical_strike_multiplier_+",
+      30
+     ]
+    ],
+    "name": "Shatter Palm",
+    "seed_id": 41811,
+    "seed_lines": [
+     "20% increased Critical Damage Bonus",
+     "30% increased Stun Buildup"
+    ]
+   },
+   {
+    "client_stats": [
+     [
+      "fishing_line_strength_+%",
+      10
+     ]
+    ],
+    "name": "Critical Chance",
+    "seed_id": 45702,
+    "seed_lines": [
+     "10% increased Critical Hit Chance"
+    ]
+   },
+   {
+    "client_stats": [
+     [
+      "fishing_line_strength_+%",
+      50
+     ]
+    ],
+    "name": "Careful Assassin",
+    "seed_id": 46197,
+    "seed_lines": [
+     "20% reduced Critical Damage Bonus",
+     "50% increased Critical Hit Chance"
+    ]
+   },
+   {
+    "client_stats": [
+     [
+      "daze_magnitude_+%",
+      35
+     ],
+     [
+      "daze_duration_+%",
+      35
+     ]
+    ],
+    "name": "Dizzying Hits",
+    "seed_id": 47514,
+    "seed_lines": [
+     "10% chance to Daze on Hit",
+     "25% increased Critical Hit Chance against Dazed Enemies"
+    ]
+   },
+   {
+    "client_stats": [
+     [
+      "skill_speed_+%",
+      8
+     ],
+     [
+      "base_dexterity_and_intelligence",
+      5
+     ]
+    ],
+    "name": "Flow Like Water",
+    "seed_id": 49220,
+    "seed_lines": [
+     "8% increased Attack and Cast Speed",
+     "+5 to Dexterity and Intelligence"
+    ]
+   },
+   {
+    "client_stats": [
+     [
+      "fishing_line_strength_+%",
+      10
+     ]
+    ],
+    "name": "Attack Critical Chance",
+    "seed_id": 54983,
+    "seed_lines": [
+     "10% increased Critical Hit Chance for Attacks"
+    ]
+   },
+   {
+    "client_stats": [
+     [
+      "fishing_line_strength_+%",
+      10
+     ]
+    ],
+    "name": "Critical Chance",
+    "seed_id": 55621,
+    "seed_lines": [
+     "10% increased Critical Hit Chance"
+    ]
+   },
+   {
+    "client_stats": [
+     [
+      "base_critical_strike_multiplier_+",
+      50
+     ],
+     [
+      "critical_strike_chance_+%",
+      -20
+     ]
+    ],
+    "name": "Throatseeker",
+    "seed_id": 56265,
+    "seed_lines": [
+     "60% increased Critical Damage Bonus",
+     "20% reduced Critical Hit Chance"
+    ]
+   },
+   {
+    "client_stats": [
+     [
+      "keystone_chaos_inoculation",
+      1
+     ]
+    ],
+    "name": "Chaos Inoculation",
+    "seed_id": 56349,
+    "seed_lines": [
+     "Maximum Life is 1",
+     "Immune to Chaos Damage and Bleeding"
+    ]
+   },
+   {
+    "client_stats": [
+     [
+      "fishing_line_strength_+%",
+      10
+     ]
+    ],
+    "name": "Critical Chance",
+    "seed_id": 61333,
+    "seed_lines": [
+     "10% increased Critical Hit Chance"
+    ]
+   },
+   {
+    "client_stats": [
+     [
+      "can_gain_combo_from_any_attack_hit",
+      1
+     ],
+     [
+      "share_combo_across_weapon_sets_and_weapon_types",
+      1
+     ]
+    ],
+    "name": "Martial Master",
+    "seed_id": 61586,
+    "seed_lines": [
+     "Skills can build and retain Combo regardless of Weapon Set",
+     "Gain Combo from all Attack Hits"
+    ]
+   },
+   {
+    "client_stats": [
+     [
+      "quarterstaff_hit_damage_freeze_multiplier_+%",
+      20
+     ],
+     [
+      "daze_magnitude_+%",
+      20
+     ]
+    ],
+    "name": "Quarterstaff Freeze and Daze Buildup",
+    "seed_id": 61632,
+    "seed_lines": [
+     "5% chance to Daze on Hit",
+     "20% increased Freeze Buildup with Quarterstaves"
+    ]
+   },
+   {
+    "client_stats": [
+     [
+      "quarterstaff_hit_damage_freeze_multiplier_+%",
+      20
+     ],
+     [
+      "daze_magnitude_+%",
+      20
+     ]
+    ],
+    "name": "Quarterstaff Freeze and Daze Buildup",
+    "seed_id": 64700,
+    "seed_lines": [
+     "5% chance to Daze on Hit",
+     "20% increased Freeze Buildup with Quarterstaves"
+    ]
+   },
+   {
+    "client_stats": [
+     [
+      "max_power_charges",
+      1
+     ]
+    ],
+    "name": "Overflowing Power",
+    "seed_id": 65204,
+    "seed_lines": [
+     "+2 to Maximum Power Charges"
+    ]
+   }
+  ],
+  "same_id_same_node": 79,
+  "seed": 126,
+  "stand_in": [
+   {
+    "candidates": 37,
+    "client_id": 630,
+    "seed_id": 535
+   },
+   {
+    "candidates": 32,
+    "client_id": 2496,
+    "seed_id": 3700
+   },
+   {
+    "candidates": 32,
+    "client_id": 4513,
+    "seed_id": 6842
+   },
+   {
+    "candidates": 9,
+    "client_id": 1347,
+    "seed_id": 10364
+   },
+   {
+    "candidates": 8,
+    "client_id": 1700,
+    "seed_id": 22713
+   },
+   {
+    "candidates": 32,
+    "client_id": 5339,
+    "seed_id": 36723
+   },
+   {
+    "candidates": 37,
+    "client_id": 2416,
+    "seed_id": 38493
+   },
+   {
+    "candidates": 9,
+    "client_id": 3987,
+    "seed_id": 42857
+   }
+  ],
+  "unmapped": [
+   {
+    "name": "Critical Chance",
+    "reason": "no client node of this name whose stat lines agree (client id 4157 is 'Critical Damage')",
+    "seed_id": 4157,
+    "stats": [
+     "10% increased Critical Hit Chance"
+    ]
+   },
+   {
+    "name": "Deadly Force",
+    "reason": "no client node of this name whose stat lines agree (client id 13724 is 'Silent Steps')",
+    "seed_id": 13724,
+    "stats": [
+     "15% increased Damage if you've dealt a Critical Hit in the past 8 seconds",
+     "15% increased Critical Hit Chance"
+    ]
+   },
+   {
+    "name": "For the Jugular",
+    "reason": "no client node of this name whose stat lines agree (client id 20677 is 'Oath of the Brotherhood')",
+    "seed_id": 20677,
+    "stats": [
+     "25% increased Critical Damage Bonus",
+     "+10 to Intelligence"
+    ]
+   },
+   {
+    "name": "Damage and Criticals vs Dazed Enemies",
+    "reason": "no client node of this name whose stat lines agree (client id 21945 is 'Damage vs Dazed Enemies')",
+    "seed_id": 21945,
+    "stats": [
+     "5% chance to Daze on Hit"
+    ]
+   },
+   {
+    "name": "Criticals vs Dazed Enemies",
+    "reason": "no client node of this name whose stat lines agree (client id 26572 is 'Daze Magnitude')",
+    "seed_id": 26572,
+    "stats": [
+     "12% increased Critical Hit Chance against Dazed Enemies"
+    ]
+   },
+   {
+    "name": "Pressure Points",
+    "reason": "no client node of this name whose stat lines agree (client id 28329 is 'Hoarfrost')",
+    "seed_id": 28329,
+    "stats": [
+     "35% increased Stun Buildup",
+     "35% increased Freeze Buildup"
+    ]
+   },
+   {
+    "name": "Critical Chance",
+    "reason": "no client node of this name whose stat lines agree (client id 38541 is 'Critical Damage')",
+    "seed_id": 38541,
+    "stats": [
+     "10% increased Critical Hit Chance"
+    ]
+   },
+   {
+    "name": "Critical Chance",
+    "reason": "no client node of this name whose stat lines agree (client id 55088 is 'Critical Damage')",
+    "seed_id": 55088,
+    "stats": [
+     "10% increased Critical Hit Chance"
+    ]
+   },
+   {
+    "name": "True Strike",
+    "reason": "no client node of this name whose stat lines agree (client id 61601 is 'Finish the Job')",
+    "seed_id": 61601,
+    "stats": [
+     "+10 to Dexterity",
+     "20% increased Critical Hit Chance"
+    ]
+   }
+  ]
+ }
+}
