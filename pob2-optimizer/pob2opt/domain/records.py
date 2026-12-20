@@ -32,6 +32,7 @@ from .enums import (
     CandidateAvailability,
     ClaimStatus,
     Compatibility,
+    AcceptanceTier,
     Completion,
     ConfigOrigin,
     CoverageState,
@@ -83,10 +84,16 @@ RUN_REQUEST_SCHEMA_VERSION = 2
 #: Version 1 aggregates stay readable and are never ranked by a v2 objective.
 AGGREGATE_RESULT_SCHEMA_VERSION = 2
 
+#: EvaluationResult version 2 adds the reporting tier (G3M model tier or G3
+#: empirical tier) and the independent observations behind a G3 claim.
+#: Version 1 results stay readable and keep their meaning; they carry no tier.
+EVALUATION_RESULT_SCHEMA_VERSION = 2
+
 #: Record kinds that read more than :data:`SUPPORTED_SCHEMA_VERSIONS`.
 KIND_SCHEMA_VERSIONS: dict[str, tuple[int, ...]] = {
     "aggregate_result": (1, 2),
     "build_spec": (1, 2),
+    "evaluation_result": (1, 2),
     "run_request": (1, 2),
 }
 
@@ -861,6 +868,12 @@ class EvaluationResult(RecordBase):
     trace_blob_hash: str | None
     duration_ms: int
     error: ErrorDetail | None
+    #: Schema version 2 only: G3M (model tier), G3 (independently validated)
+    #: or null (neither: synthetic_only or stale). Must agree with ``validation``.
+    acceptance_tier: AcceptanceTier | None | Absent = ABSENT
+    #: Schema version 2 only: the independent Observation records behind a G3
+    #: claim. Empty for a G3M result, which needs none.
+    observation_ids: list[str] | Absent = ABSENT
 
 
 @_frozen

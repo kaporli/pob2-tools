@@ -1,0 +1,1154 @@
+{
+ "benchmark": {
+  "carried_from": "p09-flicker-v1",
+  "definition_hash": "b89a46a01aecc2270b845e0e9a8bb862c87232bc62408262c54729cfdffb1f9a",
+  "gameplay_validated": false,
+  "initial_state": {
+   "allowed_preparation": {
+    "excluded_from_rotation": [
+     "Pounce"
+    ],
+    "inside_window": true,
+    "party_buffs": false,
+    "persistent_skills": [
+     "Herald of Ice",
+     "Herald of Thunder",
+     "Wind Dancer",
+     "Ghost Dance",
+     "Trinity",
+     "Remnants of Kalguur"
+    ]
+   },
+   "configuration": "seed export, Monk / Martial Artist level 93",
+   "configuration_file": "docs/evidence/P09-T01.1/seed/export-as-imported.xml",
+   "resources": {
+    "combo": 0,
+    "energy_shield": "full",
+    "mana": "full",
+    "power_charges": 0
+   },
+   "target": "one non-dying enemy, targetable for the whole window"
+  },
+  "method": {
+   "community_method_id": "pob-community-v2",
+   "decision": "docs/decisions/D07-flicker-strike-objective.md#amendment-2026-10-18-2",
+   "primary": "pob-community-v2"
+  },
+  "reference": {
+   "candidate_build": {
+    "configuration_sha256": "2cdcb1b762b694e9dcab4636d464540261bd39c7907d487dc545a707422f8938",
+    "path": "docs/evidence/P09-T01.1/seed/export-as-imported.xml"
+   },
+   "diagnostic_result": {
+    "evaluation_id": "c2ad302cc3bfd9bd23d759b2903bbd9a8f417b567485aa674523a17e09c14504",
+    "file": {
+     "bytes": 191258,
+     "path": "docs/evidence/P07-T01/seed-evaluation.json",
+     "sha256": "a410a0dc785a7e458f4dfd7563c86ade0c5f5a9bd144d3ff87655c27cb771905"
+    },
+    "method": "pob-community-v2",
+    "status": "not_eligible_diagnostic",
+    "why_not_a_reference": "the evaluation is blocked: the objective fields are null and 22 blocking gaps remain (docs/evidence/P07-T01/README.md)"
+   },
+   "gap_id": "gap-p09-t011-reference-result",
+   "policy": "benchmarks/p09-flicker-v1/references.json reference_policy: legal and complete, one approved build and result per scenario",
+   "status": "unresolved"
+  },
+  "scenario_id": "flicker_sustained_v1",
+  "scope_rule": "The charge and Charged Staff method applies to this benchmark only. It is not extended to the model workloads or to any other condition; a condition that needs it needs its own reviewed decision.",
+  "timeout_rule": "fixed window of 120 s; no kill or completion event",
+  "windows_s": {
+   "burst": [
+    0.0,
+    5.0
+   ],
+   "sustained": [
+    0.0,
+    120.0
+   ]
+  }
+ },
+ "gameplay_validated": false,
+ "gaps": [
+  {
+   "assumption_keys": [
+    "variety"
+   ],
+   "blocks": "tier G3 only",
+   "gap_id": "gap-p09-t011-encounter-selection",
+   "model_tier": "addressed_by_model",
+   "note": "client MonsterVarieties rows are pinned by index and id; no map or boss name is used",
+   "tier_g3": "open: needs independent Observation records",
+   "v1_status": "open"
+  },
+  {
+   "assumption_keys": [
+    "monster_level",
+    "variety",
+    "rarity_life_pct"
+   ],
+   "blocks": "tier G3 only",
+   "gap_id": "gap-p09-t011-enemy-health",
+   "model_tier": "addressed_by_model",
+   "note": "level life x variety LifeMultiplier x the stated rarity percent; the rarity percent is an assumption",
+   "tier_g3": "open: needs independent Observation records",
+   "v1_status": "open"
+  },
+  {
+   "assumption_keys": [
+    "resistance_tier",
+    "variety"
+   ],
+   "blocks": "tier G3 only",
+   "gap_id": "gap-p09-t011-enemy-defenses",
+   "model_tier": "addressed_by_model",
+   "note": "type resistance rows at a stated tier column; armour and evasion of the monster are not applied (units not stated)",
+   "tier_g3": "open: needs independent Observation records",
+   "v1_status": "open"
+  },
+  {
+   "assumption_keys": [
+    "layout_count",
+    "layout_spacing_units"
+   ],
+   "blocks": "tier G3 only",
+   "gap_id": "gap-p09-t011-encounter-density",
+   "model_tier": "addressed_by_model",
+   "note": "geometry presets, stated counts and spacing",
+   "tier_g3": "open: needs independent Observation records",
+   "v1_status": "open"
+  },
+  {
+   "assumption_keys": [
+    "layout_spacing_units",
+    "route_leg_units"
+   ],
+   "blocks": "tier G3 only",
+   "gap_id": "gap-p09-t011-spatial-unit",
+   "model_tier": "addressed_by_model",
+   "note": "ten units are one metre (client area radius unit, docs/specs/scenario-geometry.md)",
+   "tier_g3": "open: needs independent Observation records",
+   "v1_status": "open"
+  },
+  {
+   "assumption_keys": [
+    "route_stops",
+    "route_leg_units",
+    "route_speed_units_per_s"
+   ],
+   "blocks": "tier G3 only",
+   "gap_id": "gap-p09-t011-movement-model",
+   "model_tier": "addressed_by_model",
+   "note": "a stated route; speed has no client unit and is an assumption with alternatives",
+   "tier_g3": "open: needs independent Observation records",
+   "v1_status": "open"
+  },
+  {
+   "assumption_keys": [
+    "attack_multiplier_pct",
+    "attack_shares_pct",
+    "attack_time_scale_pct",
+    "slam_interval_us",
+    "slam_multiplier_pct",
+    "slam_shares_pct"
+   ],
+   "blocks": "tier G3 only",
+   "gap_id": "gap-p09-t011-incoming-damage",
+   "model_tier": "addressed_by_model",
+   "note": "level damage x variety DamageMultiplier x a stated percent and split, on the variety attack interval; every hit lands",
+   "tier_g3": "open: needs independent Observation records",
+   "v1_status": "open"
+  },
+  {
+   "assumption_keys": [
+    "targetable_windows_s"
+   ],
+   "blocks": "tier G3 only",
+   "gap_id": "gap-p09-t011-boss-windows",
+   "model_tier": "addressed_by_model",
+   "note": "stated windows relative to the boss arrival",
+   "tier_g3": "open: needs independent Observation records",
+   "v1_status": "open"
+  },
+  {
+   "assumption_keys": [
+    "threshold_timeout_s",
+    "hit_horizon_s"
+   ],
+   "blocks": "tier G3 only",
+   "gap_id": "gap-p09-t011-duration-limit",
+   "model_tier": "addressed_by_model",
+   "note": "stated timeout and hit horizon",
+   "tier_g3": "open: needs independent Observation records",
+   "v1_status": "open"
+  },
+  {
+   "assumption_keys": [],
+   "blocks": "tier G3 only",
+   "gap_id": "gap-p09-t011-success-fraction",
+   "model_tier": "not_applicable_to_model",
+   "note": "the model is deterministic: one run passes or fails; the minimum fraction of trials stays open for tier G3",
+   "tier_g3": "open: needs independent Observation records",
+   "v1_status": "open"
+  },
+  {
+   "assumption_keys": [
+    "threshold_min_life_pct"
+   ],
+   "blocks": "tier G3 only",
+   "gap_id": "gap-p09-t011-survival-threshold",
+   "model_tier": "partly_addressed",
+   "note": "a life floor is stated; an energy shield fraction threshold (the seed runs Chaos Inoculation) is not defined and stays open",
+   "tier_g3": "open: needs independent Observation records",
+   "v1_status": "open"
+  },
+  {
+   "assumption_keys": [],
+   "blocks": "tier G3 only",
+   "gap_id": "gap-p09-t011-initial-resources",
+   "model_tier": "addressed_by_model",
+   "note": "full pools of the scored build at clock 0, no charges and no buffs (initial_state of each workload)",
+   "tier_g3": "open: needs independent Observation records",
+   "v1_status": "open"
+  },
+  {
+   "assumption_keys": [],
+   "blocks": "any comparable score that depends on the named mechanic or input",
+   "gap_id": "gap-p09-t011-reference-result",
+   "model_tier": "carried_open",
+   "note": "scored reference build and result for the benchmark and the workloads",
+   "tier_g3": "open",
+   "v1_status": "open"
+  },
+  {
+   "assumption_keys": [],
+   "blocks": "any comparable score that depends on the named mechanic or input",
+   "gap_id": "gap-p09-t011-attribution-rules",
+   "model_tier": "carried_open",
+   "note": "damage ownership for the benchmark objective",
+   "tier_g3": "open",
+   "v1_status": "open"
+  },
+  {
+   "assumption_keys": [],
+   "blocks": "any comparable score that depends on the named mechanic or input",
+   "gap_id": "gap-p09-t011-charge-cycle-rules",
+   "model_tier": "carried_open",
+   "note": "charge generation and consumption outside method pob-community-v2",
+   "tier_g3": "open",
+   "v1_status": "open"
+  },
+  {
+   "assumption_keys": [],
+   "blocks": "any comparable score that depends on the named mechanic or input",
+   "gap_id": "gap-p09-t011-charged-staff-shared-charges",
+   "model_tier": "carried_open",
+   "note": "Charged Staff charge accounting outside method pob-community-v2",
+   "tier_g3": "open",
+   "v1_status": "open"
+  },
+  {
+   "assumption_keys": [],
+   "blocks": "any comparable score that depends on the named mechanic or input",
+   "gap_id": "gap-p09-t011-flicker-strike-timing",
+   "model_tier": "carried_open",
+   "note": "Flicker Strike duration at charge counts",
+   "tier_g3": "open",
+   "v1_status": "open"
+  },
+  {
+   "assumption_keys": [],
+   "blocks": "any comparable score that depends on the named mechanic or input",
+   "gap_id": "gap-p09-t011-hit-and-run-movement",
+   "model_tier": "carried_open",
+   "note": "Hit and Run activation by the teleport",
+   "tier_g3": "open",
+   "v1_status": "open"
+  },
+  {
+   "assumption_keys": [],
+   "blocks": "any comparable score that depends on the named mechanic or input",
+   "gap_id": "gap-p09-t011-config-conditions",
+   "model_tier": "carried_open",
+   "note": "condition inputs the build must sustain",
+   "tier_g3": "open",
+   "v1_status": "open"
+  },
+  {
+   "assumption_keys": [],
+   "blocks": "any comparable score that depends on the named mechanic or input",
+   "gap_id": "gap-p09-t011-patch-profile",
+   "model_tier": "carried_open",
+   "note": "patch compatibility; the slot-accepted-base-categories cause of this gap is no longer raised after #22 (docs/evidence/P02-T03.1/README.md, Open gaps), the engine data release predating 0.5.5e remains",
+   "tier_g3": "open",
+   "v1_status": "open"
+  },
+  {
+   "assumption_keys": [],
+   "blocks": "any comparable score that depends on the named mechanic or input",
+   "gap_id": "gap-p09-t011-variant-exports",
+   "model_tier": "carried_open",
+   "note": "variant exports for the scope proposal",
+   "tier_g3": "open",
+   "v1_status": "open"
+  },
+  {
+   "assumption_keys": [],
+   "blocks": "nothing",
+   "gap_id": "gap-p09-t011-benchmark-target",
+   "model_tier": "carried_resolved",
+   "note": "",
+   "tier_g3": "n/a",
+   "v1_status": "resolved"
+  },
+  {
+   "assumption_keys": [],
+   "blocks": "nothing",
+   "gap_id": "gap-p09-t011-benchmark-measurement",
+   "model_tier": "carried_resolved",
+   "note": "",
+   "tier_g3": "n/a",
+   "v1_status": "resolved"
+  },
+  {
+   "assumption_keys": [],
+   "blocks": "nothing",
+   "gap_id": "gap-p09-t011-rotation-details",
+   "model_tier": "carried_resolved",
+   "note": "",
+   "tier_g3": "n/a",
+   "v1_status": "resolved"
+  },
+  {
+   "assumption_keys": [],
+   "blocks": "nothing",
+   "gap_id": "gap-p09-t011-sustain-cycle",
+   "model_tier": "carried_resolved",
+   "note": "",
+   "tier_g3": "n/a",
+   "v1_status": "resolved"
+  },
+  {
+   "assumption_keys": [],
+   "blocks": "nothing",
+   "gap_id": "gap-p09-t011-engine-checkout-state",
+   "model_tier": "carried_resolved",
+   "note": "",
+   "tier_g3": "n/a",
+   "v1_status": "resolved"
+  },
+  {
+   "assumption_keys": [],
+   "blocks": "nothing",
+   "gap_id": "gap-p09-t012-charged-staff-period",
+   "model_tier": "carried_resolved",
+   "note": "",
+   "tier_g3": "n/a",
+   "v1_status": "resolved"
+  },
+  {
+   "assumption_keys": [],
+   "blocks": "nothing",
+   "gap_id": "gap-p09-t012-flicker-mana-charging",
+   "model_tier": "carried_resolved",
+   "note": "",
+   "tier_g3": "n/a",
+   "v1_status": "resolved"
+  },
+  {
+   "assumption_keys": [],
+   "blocks": "nothing",
+   "gap_id": "gap-p09-t011-class-scope-decision",
+   "model_tier": "carried_resolved",
+   "note": "",
+   "tier_g3": "n/a",
+   "v1_status": "resolved"
+  },
+  {
+   "assumption_keys": [],
+   "blocks": "nothing",
+   "gap_id": "gap-p09-t011-preparation-allowance",
+   "model_tier": "carried_resolved",
+   "note": "",
+   "tier_g3": "n/a",
+   "v1_status": "resolved"
+  }
+ ],
+ "hashing": "File entries: SHA-256 of the raw bytes. workload_hash and definition_hash: identity.content_hash of the definition. suite_hash: content_hash of this file without the suite_hash key.",
+ "invalidates": {
+  "files": [
+   {
+    "binds": [
+     "v1 scenario id flicker_sustained_v1"
+    ],
+    "evaluation_id": null,
+    "path": "docs/evidence/P06/seed-coverage-flicker_sustained_v1.json",
+    "sha256_lf": "a7e2faac9fe4daac4dcba02233cdfd2cc2f5a5e0e530d235d734842b4f5cb740",
+    "status_under_v2": "stale: computed under p09-flicker-v1; kept unchanged as history, not a v2 result"
+   },
+   {
+    "binds": [
+     "v1 scenario id p09-flk-boss-short"
+    ],
+    "evaluation_id": null,
+    "path": "docs/evidence/P06/seed-coverage-p09-flk-boss-short.json",
+    "sha256_lf": "91011ace810d1b644aa99bea38a3a909664ce9a7f8f552f09cabeadaef7ee37a",
+    "status_under_v2": "stale: computed under p09-flicker-v1; kept unchanged as history, not a v2 result"
+   },
+   {
+    "binds": [
+     "v1 scenario id p09-flk-boss-sustained"
+    ],
+    "evaluation_id": null,
+    "path": "docs/evidence/P06/seed-coverage-p09-flk-boss-sustained.json",
+    "sha256_lf": "867666df4d3672f5f1bec6d9f67aa7750b04d6e565125fda2bdf4f982bc3fdf5",
+    "status_under_v2": "stale: computed under p09-flicker-v1; kept unchanged as history, not a v2 result"
+   },
+   {
+    "binds": [
+     "v1 scenario id p09-flk-clear-dense"
+    ],
+    "evaluation_id": null,
+    "path": "docs/evidence/P06/seed-coverage-p09-flk-clear-dense.json",
+    "sha256_lf": "4a14e1a6e2f6973410992dd2a85c1eab9b15c6a40088ef47bde04f13ec4f5800",
+    "status_under_v2": "stale: computed under p09-flicker-v1; kept unchanged as history, not a v2 result"
+   },
+   {
+    "binds": [
+     "v1 scenario id p09-flk-clear-spread"
+    ],
+    "evaluation_id": null,
+    "path": "docs/evidence/P06/seed-coverage-p09-flk-clear-spread.json",
+    "sha256_lf": "6823ac57b7bbc24fef6cb3689b6dfb75d71c993a0d368efd17844a8bf99f97d0",
+    "status_under_v2": "stale: computed under p09-flicker-v1; kept unchanged as history, not a v2 result"
+   },
+   {
+    "binds": [
+     "v1 scenario id flicker_sustained_v1"
+    ],
+    "evaluation_id": "005843c7d0e176dcbec322532e2ec5d908b67004f1eb2e90e2b434c116768fa6",
+    "path": "docs/evidence/P07-T01/seed-as-imported-evaluation.json",
+    "sha256_lf": "dcf4093f94b4ba4f48554d65693d202fb7839ef3f5c134464b35a0d5c94bf7dc",
+    "status_under_v2": "stale: computed under p09-flicker-v1; kept unchanged as history, not a v2 result"
+   },
+   {
+    "binds": [
+     "v1 scenario id flicker_sustained_v1"
+    ],
+    "evaluation_id": "c2ad302cc3bfd9bd23d759b2903bbd9a8f417b567485aa674523a17e09c14504",
+    "path": "docs/evidence/P07-T01/seed-evaluation.json",
+    "sha256_lf": "a410a0dc785a7e458f4dfd7563c86ade0c5f5a9bd144d3ff87655c27cb771905",
+    "status_under_v2": "stale: computed under p09-flicker-v1; kept unchanged as history, not a v2 result"
+   }
+  ],
+  "rule": "An evaluation or evidence file bound to the v1 suite or scenario hashes is stale under v2 (validation stale, no tier). The files are not edited."
+ },
+ "kind": "model_protocol",
+ "no_recording_prerequisite": "No owner recording, clip, encounter name or Observation is needed to load, run or accept this protocol at tier G3M.",
+ "not_a_claim": "MODEL PROTOCOL, NOT A MEASUREMENT. The four workloads are tier G3M: client-derived values and stated assumptions, a proxy time that is not an actual map completion time. Nothing here is independently gameplay-validated (tier G3); G3 needs Observation records from an independent source. The reference slots below are software fixtures or diagnostics, not an approved reference build and result.",
+ "not_usable_for": [
+  "any statement about actual map completion time",
+  "tier G3 or any gameplay_validated label",
+  "a PoB parity claim as validation",
+  "extending the community charge method to other conditions"
+ ],
+ "protocol": "benchmarks/p09-flicker-v2/protocol.md",
+ "protocol_sha256": "91af43b263f667a5f947985902a22a95de48f1f82b00deffe8f3be7006e47dca",
+ "protocol_version": 2,
+ "status": "proposed, not accepted",
+ "suite_hash": "ac625109b59c479c493ea5c3810cdcd2592282eaa86e7e774ba2cc8934eab89d",
+ "suite_id": "p09-flicker-v2",
+ "supersedes": {
+  "files": {
+   "protocol.md": {
+    "bytes": 28002,
+    "path": "benchmarks/p09-flicker-v1/protocol.md",
+    "sha256": "5ec6f6400d1e00d6b3150267e766f65ff0050e324cde9197b5b50cc5d0264b17"
+   },
+   "references.json": {
+    "bytes": 2680,
+    "path": "benchmarks/p09-flicker-v1/references.json",
+    "sha256": "d063c88d22fffe495b05f7b509ad4ca691d6dfda369a83924282d40cd1cde4e8"
+   },
+   "scenarios.json": {
+    "bytes": 122200,
+    "path": "benchmarks/p09-flicker-v1/scenarios.json",
+    "sha256": "e7db8d66e047450d3d8b67e0f2c254a2def18bd5f76614c6741da0f374eabad2"
+   },
+   "suite.json": {
+    "bytes": 6057,
+    "path": "benchmarks/p09-flicker-v1/suite.json",
+    "sha256": "4c1d0d94305a954952d4b39fa27562d6d95a3725c013ffbed473653b6ba10f5d"
+   }
+  },
+  "kept": [
+   "flicker_sustained_v1 (definition hash unchanged)",
+   "the 120 s sustained and first 5 s burst windows",
+   "method pob-community-v2 for the benchmark"
+  ],
+  "replaced": "the four encounter scenarios (named by owner answer Q11 and owner recordings) and their recording prerequisites",
+  "rule": "The v1 files are history and stay byte for byte as they were. A result bound to the v1 suite hash is not a v2 result.",
+  "suite_hash": "c1652b4cac4214c5dc720562b145e6099ba36528fa3ac0807872d346067a260d",
+  "suite_id": "p09-flicker-v1"
+ },
+ "task": "P09-MODEL",
+ "tier": "G3M",
+ "usable_for": [
+  "tier G3M model evaluation of a scored build on four client-derived workloads",
+  "the D07 benchmark under pob-community-v2, as before"
+ ],
+ "workload_set": {
+  "file": {
+   "bytes": 24386,
+   "path": "benchmarks/p09-model-v1/workloads.json",
+   "sha256": "1ddc13260ee23fbe0ba4ccfcdd578cb2132961d535dea2107fed6078655a34aa"
+  },
+  "monster_stats_sha256": "896307cbabff01851c876ebff0f7f535841f89dc0cf50301e47e99c0d6e4e723",
+  "monster_varieties_sha256": "ae7841af90ab7acdd62e219e9a2e30a3581e2f418ba305bf7f300541ce8b229d",
+  "set_hash": "fd80e0b081f0da3240d91685410becadb3c5cb76a4bc08360feeb77b2283e347",
+  "version": "p09-model-workloads/2"
+ },
+ "workloads": [
+  {
+   "assumption_keys": [
+    "attack_multiplier_pct",
+    "attack_shares_pct",
+    "attack_time_scale_pct",
+    "hit_horizon_s",
+    "layout_count",
+    "layout_spacing_units",
+    "monster_level",
+    "rarity_life_pct",
+    "resistance_tier",
+    "route_leg_units",
+    "route_speed_units_per_s",
+    "route_stops",
+    "threshold_min_life_pct",
+    "threshold_timeout_s",
+    "variety"
+   ],
+   "completion_event": "start at route clock 0; the last declared target dies (docs/specs/workloads.md)",
+   "evidence": [
+    "docs/specs/workloads.md",
+    "benchmarks/p09-model-v1/workloads.json",
+    "docs/evidence/P09-MODEL/monster_stats.json",
+    "docs/evidence/P09-MODEL/monster_varieties.json"
+   ],
+   "gameplay_validated": false,
+   "id": "p09-model-clear-dense",
+   "initial_state": {
+    "attack_interval_us": 830000,
+    "attack_shares_percent": {
+     "physical": 100
+    },
+    "clock_us": 0,
+    "hit_phase": "hit times are aligned to the route clock; the first hit of a source lands within one interval of the stop being reached",
+    "monster_level": 80,
+    "player": "at the route start with full life, energy shield and mana of the scored build, no recovery debt, no buffs, no charges; the build supplies its own pools (build-agnostic workload)",
+    "resistances_percent": {
+     "chaos": 0,
+     "cold": 0,
+     "fire": 0,
+     "lightning": 0
+    },
+    "route": {
+     "leg_units": 300,
+     "speed_units_per_s": 100,
+     "stops": 2
+    },
+    "target_life_each": 31065,
+    "targets_per_stop": [
+     {
+      "life": 31065,
+      "name": "t0",
+      "targetable": "always",
+      "x": 0,
+      "y": 0
+     },
+     {
+      "life": 31065,
+      "name": "t1",
+      "targetable": "always",
+      "x": 12,
+      "y": 0
+     },
+     {
+      "life": 31065,
+      "name": "t2",
+      "targetable": "always",
+      "x": 24,
+      "y": 0
+     },
+     {
+      "life": 31065,
+      "name": "t3",
+      "targetable": "always",
+      "x": 36,
+      "y": 0
+     },
+     {
+      "life": 31065,
+      "name": "t4",
+      "targetable": "always",
+      "x": 48,
+      "y": 0
+     },
+     {
+      "life": 31065,
+      "name": "t5",
+      "targetable": "always",
+      "x": 0,
+      "y": 12
+     },
+     {
+      "life": 31065,
+      "name": "t6",
+      "targetable": "always",
+      "x": 12,
+      "y": 12
+     },
+     {
+      "life": 31065,
+      "name": "t7",
+      "targetable": "always",
+      "x": 24,
+      "y": 12
+     },
+     {
+      "life": 31065,
+      "name": "t8",
+      "targetable": "always",
+      "x": 36,
+      "y": 12
+     },
+     {
+      "life": 31065,
+      "name": "t9",
+      "targetable": "always",
+      "x": 48,
+      "y": 12
+     },
+     {
+      "life": 31065,
+      "name": "t10",
+      "targetable": "always",
+      "x": 0,
+      "y": 24
+     },
+     {
+      "life": 31065,
+      "name": "t11",
+      "targetable": "always",
+      "x": 12,
+      "y": 24
+     },
+     {
+      "life": 31065,
+      "name": "t12",
+      "targetable": "always",
+      "x": 24,
+      "y": 24
+     },
+     {
+      "life": 31065,
+      "name": "t13",
+      "targetable": "always",
+      "x": 36,
+      "y": 24
+     },
+     {
+      "life": 31065,
+      "name": "t14",
+      "targetable": "always",
+      "x": 48,
+      "y": 24
+     },
+     {
+      "life": 31065,
+      "name": "t15",
+      "targetable": "always",
+      "x": 0,
+      "y": 36
+     },
+     {
+      "life": 31065,
+      "name": "t16",
+      "targetable": "always",
+      "x": 12,
+      "y": 36
+     },
+     {
+      "life": 31065,
+      "name": "t17",
+      "targetable": "always",
+      "x": 24,
+      "y": 36
+     },
+     {
+      "life": 31065,
+      "name": "t18",
+      "targetable": "always",
+      "x": 36,
+      "y": 36
+     },
+     {
+      "life": 31065,
+      "name": "t19",
+      "targetable": "always",
+      "x": 48,
+      "y": 36
+     },
+     {
+      "life": 31065,
+      "name": "t20",
+      "targetable": "always",
+      "x": 0,
+      "y": 48
+     },
+     {
+      "life": 31065,
+      "name": "t21",
+      "targetable": "always",
+      "x": 12,
+      "y": 48
+     },
+     {
+      "life": 31065,
+      "name": "t22",
+      "targetable": "always",
+      "x": 24,
+      "y": 48
+     },
+     {
+      "life": 31065,
+      "name": "t23",
+      "targetable": "always",
+      "x": 36,
+      "y": 48
+     }
+    ],
+    "variety": {
+     "id": "Any",
+     "index": 0,
+     "rule": "the row with Id Any (the generic monster): life 100, damage 100, attack 830, no resistances"
+    }
+   },
+   "kind": "clear",
+   "label": "model-tier proxy time; not actual map completion time",
+   "reference": {
+    "build_hash": "a576d276e35ebac9738d088d9779c05c8c33634b75ac1ae47a47fec1be0bbdac",
+    "build_label": "tests/workload_fixtures.py STRONG",
+    "result_hash": "d00494aa423ffdc5f0735171eb82e31b2b7a6d1acf9bedac064153710598acf5",
+    "results_file": {
+     "bytes": 33862,
+     "path": "docs/evidence/P09-MODEL/strong-results.json",
+     "sha256": "98a6fc6cd3dd7e1c5c46cdf01fd0830ac289e665ab319fa93c1b86a121262003"
+    },
+    "status": "invented_software_fixture_not_a_reference"
+   },
+   "replaces_v1_scenario": "p09-flk-clear-dense",
+   "target_conditions": {
+    "alive_at_last_kill": true,
+    "completion": "every pack target is dead",
+    "untargetable_time": "none"
+   },
+   "thresholds": {
+    "hit_horizon_s": 120,
+    "mana": "opt-in mana_sustain: the mana pool pays every use; refused for a Mind Over Matter build",
+    "min_life_percent_of_maximum": 0,
+    "source": "docs/specs/workloads.md, Thresholds",
+    "survives_to_last_kill": true,
+    "timeout_s": 90
+   },
+   "tier": "G3M",
+   "timeout_rule": "the proxy time is at most threshold_timeout_s and the clear ends within hit_horizon_s; a longer clear fails (a failed evaluation, not an operational error)",
+   "validation": "model_estimate",
+   "workload_hash": "725c866050d39db6f77701a3a446ab7f90ec49b50161d36cfc4202409b06b649"
+  },
+  {
+   "assumption_keys": [
+    "attack_multiplier_pct",
+    "attack_shares_pct",
+    "attack_time_scale_pct",
+    "hit_horizon_s",
+    "layout_count",
+    "layout_spacing_units",
+    "monster_level",
+    "rarity_life_pct",
+    "resistance_tier",
+    "route_leg_units",
+    "route_speed_units_per_s",
+    "route_stops",
+    "threshold_min_life_pct",
+    "threshold_timeout_s",
+    "variety"
+   ],
+   "completion_event": "start at route clock 0; the last declared target dies (docs/specs/workloads.md)",
+   "evidence": [
+    "docs/specs/workloads.md",
+    "benchmarks/p09-model-v1/workloads.json",
+    "docs/evidence/P09-MODEL/monster_stats.json",
+    "docs/evidence/P09-MODEL/monster_varieties.json"
+   ],
+   "gameplay_validated": false,
+   "id": "p09-model-clear-spread",
+   "initial_state": {
+    "attack_interval_us": 1500000,
+    "attack_shares_percent": {
+     "physical": 100
+    },
+    "clock_us": 0,
+    "hit_phase": "hit times are aligned to the route clock; the first hit of a source lands within one interval of the stop being reached",
+    "monster_level": 80,
+    "player": "at the route start with full life, energy shield and mana of the scored build, no recovery debt, no buffs, no charges; the build supplies its own pools (build-agnostic workload)",
+    "resistances_percent": {
+     "chaos": 0,
+     "cold": 0,
+     "fire": 15,
+     "lightning": 0
+    },
+    "route": {
+     "leg_units": 300,
+     "speed_units_per_s": 100,
+     "stops": 3
+    },
+    "target_life_each": 31065,
+    "targets_per_stop": [
+     {
+      "life": 31065,
+      "name": "t0",
+      "targetable": "always",
+      "x": 0,
+      "y": 0
+     },
+     {
+      "life": 31065,
+      "name": "t1",
+      "targetable": "always",
+      "x": 60,
+      "y": 0
+     },
+     {
+      "life": 31065,
+      "name": "t2",
+      "targetable": "always",
+      "x": 120,
+      "y": 0
+     },
+     {
+      "life": 31065,
+      "name": "t3",
+      "targetable": "always",
+      "x": 180,
+      "y": 0
+     },
+     {
+      "life": 31065,
+      "name": "t4",
+      "targetable": "always",
+      "x": 240,
+      "y": 0
+     },
+     {
+      "life": 31065,
+      "name": "t5",
+      "targetable": "always",
+      "x": 300,
+      "y": 0
+     },
+     {
+      "life": 31065,
+      "name": "t6",
+      "targetable": "always",
+      "x": 360,
+      "y": 0
+     },
+     {
+      "life": 31065,
+      "name": "t7",
+      "targetable": "always",
+      "x": 420,
+      "y": 0
+     },
+     {
+      "life": 31065,
+      "name": "t8",
+      "targetable": "always",
+      "x": 480,
+      "y": 0
+     },
+     {
+      "life": 31065,
+      "name": "t9",
+      "targetable": "always",
+      "x": 540,
+      "y": 0
+     },
+     {
+      "life": 31065,
+      "name": "t10",
+      "targetable": "always",
+      "x": 600,
+      "y": 0
+     },
+     {
+      "life": 31065,
+      "name": "t11",
+      "targetable": "always",
+      "x": 660,
+      "y": 0
+     }
+    ],
+    "variety": {
+     "id": "Metadata/Monsters/Skeletons/Basic/GraveSkeletonCasterFire",
+     "index": 406,
+     "rule": "first row in table order under Metadata/Monsters/ with life 100, damage 100, attack 1500, not a boss, resistance rows [5]"
+    }
+   },
+   "kind": "clear",
+   "label": "model-tier proxy time; not actual map completion time",
+   "reference": {
+    "build_hash": "a576d276e35ebac9738d088d9779c05c8c33634b75ac1ae47a47fec1be0bbdac",
+    "build_label": "tests/workload_fixtures.py STRONG",
+    "result_hash": "5dd79b673ff09d7ddb7a5162ece32bf75548d3ffc2f24325be632e9402b20cd5",
+    "results_file": {
+     "bytes": 33862,
+     "path": "docs/evidence/P09-MODEL/strong-results.json",
+     "sha256": "98a6fc6cd3dd7e1c5c46cdf01fd0830ac289e665ab319fa93c1b86a121262003"
+    },
+    "status": "invented_software_fixture_not_a_reference"
+   },
+   "replaces_v1_scenario": "p09-flk-clear-spread",
+   "target_conditions": {
+    "alive_at_last_kill": true,
+    "completion": "every pack target is dead",
+    "untargetable_time": "none"
+   },
+   "thresholds": {
+    "hit_horizon_s": 120,
+    "mana": "opt-in mana_sustain: the mana pool pays every use; refused for a Mind Over Matter build",
+    "min_life_percent_of_maximum": 0,
+    "source": "docs/specs/workloads.md, Thresholds",
+    "survives_to_last_kill": true,
+    "timeout_s": 90
+   },
+   "tier": "G3M",
+   "timeout_rule": "the proxy time is at most threshold_timeout_s and the clear ends within hit_horizon_s; a longer clear fails (a failed evaluation, not an operational error)",
+   "validation": "model_estimate",
+   "workload_hash": "6119ee5d567a244296e208388407cd5ef062f78bd3e03faea7b0375e9d7b40ce"
+  },
+  {
+   "assumption_keys": [
+    "attack_multiplier_pct",
+    "attack_shares_pct",
+    "attack_time_scale_pct",
+    "hit_horizon_s",
+    "layout_count",
+    "layout_spacing_units",
+    "monster_level",
+    "rarity_life_pct",
+    "resistance_tier",
+    "route_leg_units",
+    "route_speed_units_per_s",
+    "route_stops",
+    "targetable_windows_s",
+    "threshold_min_life_pct",
+    "threshold_timeout_s",
+    "variety"
+   ],
+   "completion_event": "start at route clock 0; the last declared target dies (docs/specs/workloads.md)",
+   "evidence": [
+    "docs/specs/workloads.md",
+    "benchmarks/p09-model-v1/workloads.json",
+    "docs/evidence/P09-MODEL/monster_stats.json",
+    "docs/evidence/P09-MODEL/monster_varieties.json"
+   ],
+   "gameplay_validated": false,
+   "id": "p09-model-boss-open",
+   "initial_state": {
+    "attack_interval_us": 1500000,
+    "attack_shares_percent": {
+     "physical": 100
+    },
+    "clock_us": 0,
+    "hit_phase": "hit times are aligned to the route clock; the first hit of a source lands within one interval of the stop being reached",
+    "monster_level": 80,
+    "player": "at the route start with full life, energy shield and mana of the scored build, no recovery debt, no buffs, no charges; the build supplies its own pools (build-agnostic workload)",
+    "resistances_percent": {
+     "chaos": 0,
+     "cold": 0,
+     "fire": 0,
+     "lightning": 0
+    },
+    "route": {
+     "leg_units": 200,
+     "speed_units_per_s": 100,
+     "stops": 1
+    },
+    "target_life_each": 77662,
+    "targets_per_stop": [
+     {
+      "life": 77662,
+      "name": "boss",
+      "targetable": [
+       [
+        2000000,
+        302000000
+       ]
+      ],
+      "x": 0,
+      "y": 0
+     }
+    ],
+    "variety": {
+     "id": "Metadata/Monsters/VaalMonsters/ViperNapuatzi/ViperNapuatziAzmeriStandalone",
+     "index": 1142,
+     "rule": "first row in table order under Metadata/Monsters/ with life 250, damage 250, attack 1500, BossHealthBar, resistance rows [0]"
+    }
+   },
+   "kind": "boss",
+   "label": "model-tier proxy time; not actual map completion time",
+   "reference": {
+    "build_hash": "7c0367cc24c0bd92dfbc2d77e2fd384040646212c534055495b63b4cba21cf94",
+    "build_label": "tests/workload_fixtures.py MID",
+    "result_hash": "f59ecc7e260864e26f6ee64ad6fcfa08b5e562a7ca8e1bc1ec6a038948f72a4b",
+    "results_file": {
+     "bytes": 33862,
+     "path": "docs/evidence/P09-MODEL/strong-results.json",
+     "sha256": "98a6fc6cd3dd7e1c5c46cdf01fd0830ac289e665ab319fa93c1b86a121262003"
+    },
+    "status": "invented_software_fixture_not_a_reference"
+   },
+   "replaces_v1_scenario": "p09-flk-boss-short",
+   "target_conditions": {
+    "alive_at_last_kill": true,
+    "completion": "the boss is dead",
+    "untargetable_time": "counts toward the proxy time until the boss is targetable again"
+   },
+   "thresholds": {
+    "hit_horizon_s": 300,
+    "mana": "opt-in mana_sustain: the mana pool pays every use; refused for a Mind Over Matter build",
+    "min_life_percent_of_maximum": 0,
+    "source": "docs/specs/workloads.md, Thresholds",
+    "survives_to_last_kill": true,
+    "timeout_s": 240
+   },
+   "tier": "G3M",
+   "timeout_rule": "the proxy time is at most threshold_timeout_s and the clear ends within hit_horizon_s; a longer clear fails (a failed evaluation, not an operational error)",
+   "validation": "model_estimate",
+   "workload_hash": "86950f19492cdd0b68bbf2d604a56c722a8f21b1b75a6dd89fc1ca04c959021e"
+  },
+  {
+   "assumption_keys": [
+    "attack_multiplier_pct",
+    "attack_shares_pct",
+    "attack_time_scale_pct",
+    "hit_horizon_s",
+    "layout_count",
+    "layout_spacing_units",
+    "monster_level",
+    "rarity_life_pct",
+    "resistance_tier",
+    "route_leg_units",
+    "route_speed_units_per_s",
+    "route_stops",
+    "slam_interval_us",
+    "slam_multiplier_pct",
+    "slam_shares_pct",
+    "targetable_windows_s",
+    "threshold_min_life_pct",
+    "threshold_timeout_s",
+    "variety"
+   ],
+   "completion_event": "start at route clock 0; the last declared target dies (docs/specs/workloads.md)",
+   "evidence": [
+    "docs/specs/workloads.md",
+    "benchmarks/p09-model-v1/workloads.json",
+    "docs/evidence/P09-MODEL/monster_stats.json",
+    "docs/evidence/P09-MODEL/monster_varieties.json"
+   ],
+   "gameplay_validated": false,
+   "id": "p09-model-boss-phased",
+   "initial_state": {
+    "attack_interval_us": 1500000,
+    "attack_shares_percent": {
+     "physical": 100
+    },
+    "clock_us": 0,
+    "hit_phase": "hit times are aligned to the route clock; the first hit of a source lands within one interval of the stop being reached",
+    "monster_level": 83,
+    "player": "at the route start with full life, energy shield and mana of the scored build, no recovery debt, no buffs, no charges; the build supplies its own pools (build-agnostic workload)",
+    "resistances_percent": {
+     "chaos": 0,
+     "cold": 30,
+     "fire": 0,
+     "lightning": -15
+    },
+    "route": {
+     "leg_units": 200,
+     "speed_units_per_s": 100,
+     "stops": 1
+    },
+    "target_life_each": 97761,
+    "targets_per_stop": [
+     {
+      "life": 97761,
+      "name": "boss",
+      "targetable": [
+       [
+        2000000,
+        22000000
+       ],
+       [
+        32000000,
+        52000000
+       ],
+       [
+        62000000,
+        302000000
+       ]
+      ],
+      "x": 0,
+      "y": 0
+     }
+    ],
+    "variety": {
+     "id": "Metadata/Monsters/SirenMonster/SirenBoss",
+     "index": 1496,
+     "rule": "first row in table order under Metadata/Monsters/ with life 288, damage 283, attack 1500, BossHealthBar, resistance rows [2, 11]"
+    }
+   },
+   "kind": "boss",
+   "label": "model-tier proxy time; not actual map completion time",
+   "reference": {
+    "build_hash": "7c0367cc24c0bd92dfbc2d77e2fd384040646212c534055495b63b4cba21cf94",
+    "build_label": "tests/workload_fixtures.py MID",
+    "result_hash": "2013040661ea876c07b69a8f8b75866e1db3f4edb72c1546725d3a57c74359cb",
+    "results_file": {
+     "bytes": 33862,
+     "path": "docs/evidence/P09-MODEL/strong-results.json",
+     "sha256": "98a6fc6cd3dd7e1c5c46cdf01fd0830ac289e665ab319fa93c1b86a121262003"
+    },
+    "status": "invented_software_fixture_not_a_reference"
+   },
+   "replaces_v1_scenario": "p09-flk-boss-sustained",
+   "target_conditions": {
+    "alive_at_last_kill": true,
+    "completion": "the boss is dead",
+    "untargetable_time": "counts toward the proxy time until the boss is targetable again"
+   },
+   "thresholds": {
+    "hit_horizon_s": 300,
+    "mana": "opt-in mana_sustain: the mana pool pays every use; refused for a Mind Over Matter build",
+    "min_life_percent_of_maximum": 0,
+    "source": "docs/specs/workloads.md, Thresholds",
+    "survives_to_last_kill": true,
+    "timeout_s": 240
+   },
+   "tier": "G3M",
+   "timeout_rule": "the proxy time is at most threshold_timeout_s and the clear ends within hit_horizon_s; a longer clear fails (a failed evaluation, not an operational error)",
+   "validation": "model_estimate",
+   "workload_hash": "b96e07b3c5ece0b3ddaaa06c084d87f3441625e92134c5b915a2043d5829cf6b"
+  }
+ ]
+}

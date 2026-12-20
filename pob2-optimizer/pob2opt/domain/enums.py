@@ -256,6 +256,18 @@ class ValidationLabel(StrEnum):
     STALE = "stale"
 
 
+class AcceptanceTier(StrEnum):
+    """Reporting tier of an evaluation result (EvaluationResult version 2).
+
+    G3M is the model-based offline tier (D08): a modeled estimate, no
+    observation needed. G3 is the empirical tier and needs independent
+    observation records. The two are never merged or ranked together.
+    """
+
+    G3M = "G3M"
+    G3 = "G3"
+
+
 class Completion(StrEnum):
     SUCCESS = "success"
     TIMEOUT = "timeout"
