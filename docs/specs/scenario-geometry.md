@@ -105,7 +105,7 @@ Needs a `/3` snapshot. Marked **client**, **model choice** or **declared**.
   The ceiling is `projectiles * (1 + forks) * (1 + pierce + chains)` (**model choice**: a fork adds one projectile with the same pierce and chain budget).
   Chains are 0 under `base_projectiles_cannot_chain` or `skill_cannot_chain_from_enemies` (**client** flags).
 * Chain range. Declared: `chain_range_units`. Or the client's chain distance stat times (100 + `chaining_range_+%`) / 100, floored, with `client_chain_range=True`;
-  the unit is taken as the radius unit (**model choice**, not stated by the files read). A projectile skill with the Chain support has no distance stat in the files read,
+  the unit is the radius unit: the client text gives 4 metres for other effects and `arc_chain_distance` is 40, so 10 units per metre (**client**, #318). A skill with no distance stat takes the client default, 6 m (60 units) for a projectile skill and 4 m (40) otherwise. A projectile skill with the Chain support has no distance stat in the files read,
   so its range stays declared. Not both, and none is guessed.
 * Path model (`Cast.paths = geometry_model.Paths(...)`, contact uses only; without it the nearest-to-caster ceiling model above applies). All **model choices**:
   each projectile's first target is the k-th nearest to the caster, all first hits come before any pierce, chain or fork; then in projectile order the projectile

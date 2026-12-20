@@ -25,12 +25,12 @@ _FIELDS = (("id", "Id"), ("name", "Name"), ("integer_id", "IntegerId"), ("base_l
 ATTRIBUTES = ("Str", "Dex", "Int")
 _ATTRIBUTE_FIELD = {"Str": "strength", "Dex": "dexterity", "Int": "intelligence"}
 
-# Attribute bonuses with no client source found: name -> (value, source note). Values are declared in engine_constants.
-_NO_SOURCE = "no client source found (catalog.engine_constants)"
+# Attribute bonuses read from the client text (KeywordPopups): name -> (value, source note). Values come from catalog.client_values.
+_SOURCE = "client text (catalog.client_values)"
 UNSOURCED = {
-    "life_per_strength": (engine_constants.LIFE_PER_STRENGTH, _NO_SOURCE),
-    "mana_per_intelligence": (engine_constants.MANA_PER_INTELLIGENCE, _NO_SOURCE),
-    "accuracy_per_dexterity": (engine_constants.ACCURACY_PER_DEXTERITY, _NO_SOURCE),
+    "life_per_strength": (engine_constants.LIFE_PER_STRENGTH, _SOURCE),
+    "mana_per_intelligence": (engine_constants.MANA_PER_INTELLIGENCE, _SOURCE),
+    "accuracy_per_dexterity": (engine_constants.ACCURACY_PER_DEXTERITY, _SOURCE),
 }
 # Character.ot strength_per_level, dexterity_per_level and intelligence_per_level are 0 and not read here.
 # The model gives no Evasion per Dexterity and no Armour per Strength.
