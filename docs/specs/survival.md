@@ -51,6 +51,9 @@ energy shield recovery, regeneration, recharge, maximum hit smoothing for conver
 category mixing (one evade formula is used for all). The `survival` simulation is a single hit profile with no
 recovery between hits.
 
+Opt-in (#316, [defence-stats.md](defence-stats.md)): block, deflection, taken as, more or less taken, physical reduction, gain on block and
+recoup rows can be read from the client stats and passed as defaulted fields of `Defences` and `Hit`. Without them the omissions above hold.
+
 ## Parity
 
 `scripts/check_incoming.py --raw docs/evidence/P07/defence-2e216b1/pob_def_raw.json --pob-src runs/p12-dev/src` feeds PoB's own
