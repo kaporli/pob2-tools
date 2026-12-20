@@ -132,7 +132,7 @@ def item_modifiers(items, index: dict, weapons, scope: str = "all", jewel_slots:
         block = local[slot] = _block(slot, base_id) if is_weapon else None
         seen = set()
         legacy = getattr(index, "legacy", None)
-        legacies = {}
+        legacies, legacy_refused = {}, []
         if legacy is not None:
             from . import mages_legacy
             legacies, legacy_refused = mages_legacy.expand(legacy, [
@@ -164,6 +164,7 @@ def item_modifiers(items, index: dict, weapons, scope: str = "all", jewel_slots:
                     for lstat, lvalue in legacies[stat]:
                         _derived_rows(derived, lstat, lvalue, source, mod_rows, mod_refused)
                     mod_refused += [{"source": source, "stat": stat, "value": value, "reason": r} for r in legacy_refused]
+                    legacy_refused = []  # once per item
                     continue
                 if stat in _LOCAL_ARMOUR and scope == "all":
                     if not is_armour:

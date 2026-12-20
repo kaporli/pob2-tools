@@ -56,3 +56,31 @@ def test_with_the_snapshot_the_effect_mod_gives_no_row_and_no_refusal():
     item = {"slot": "Belt", "base_id": "Belt1", "mods": [{"mod_id": "Eff", "values": [40]}]}
     out = item_modifiers([item], index, [])
     assert out["rows"] == [] and out["refusals"] == []
+
+
+def test_several_legacy_lines_expand_and_a_refusal_is_listed_once_per_item():
+    index = _index(LEGACY)
+    index.derived = {"skill_speed_+%": {"templates": [{"name": "Speed", "kind": "INC", "tags": [], "damage_types": None,
+                                                       "open": False, "requires": [], "keywords_required": [], "scale": "",
+                                                       "signed": False, "sign": 1}], "reason": ""}}
+    item = {"slot": "Belt", "base_id": "Belt1", "mods": [
+        {"mod_id": "M1", "values": [3]}, {"mod_id": "M2", "values": [3]}, {"mod_id": "M3", "values": [2]}, {"mod_id": "Eff", "values": [25]}]}
+    out = item_modifiers([item], index, [])
+    fractional = [r for r in out["refusals"] if "not whole" in r["reason"]]
+    assert len(fractional) == 3  # C twice (7 * 1.25) and B (30 * 1.25): each reason once, all on the first legacy line
+    assert {r["source"] for r in fractional} == {"item:Belt:M1"}
+
+
+def test_the_real_snapshot_reads_the_client_table():
+    import os
+    from pathlib import Path
+    install = Path("C:/Program Files (x86)/Steam/steamapps/common/Path of Exile 2")
+    tools = Path(os.environ.get("LOCALAPPDATA", "")) / "pob2-chayula-audit" / "client-v1"
+    if not (install.is_dir() and tools.is_dir()):
+        pytest.skip("no client install")
+    from pob2opt.domain.identity import content_hash
+    snap = mages_legacy.capture(install, tools)
+    assert mages_legacy.load(snap, content_hash(snap)) is snap
+    names = [r["name"] for r in snap["legacies"]]
+    assert len(names) == 14 and names[10] == "Silver" and names[6] == "Jade"
+    assert snap["legacies"][10]["stats"][0][0] == "skill_speed_+%"

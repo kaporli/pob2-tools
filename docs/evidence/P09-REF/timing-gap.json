@@ -15,7 +15,7 @@
    "CritChance": 80.58,
    "Speed_strikes_per_s": 5.49275,
    "TotalDPS": 258296.79,
-   "run": "PoB 0.26.0 (2e216b1) headless on runs/p12-dev, seed export-flicker-main.xml, usePowerCharges true, overridePowerCharges 5, enemy as exported (Pinnacle boss); the PoB enemy is not the benchmark's v1 enemy, so the DPS figures are not like for like",
+   "run": "PoB 0.26.0 (2e216b1) headless on runs/p12-dev, seed export-flicker-main.xml, usePowerCharges true, overridePowerCharges 5, enemy as exported (Pinnacle boss); the PoB enemy reads back as the benchmark enemy (armour 8063, evasion 1175, resistance 50/50/50/0, level 82)",
    "use_s": 2.0026
   },
   "ratios": {
@@ -23,7 +23,7 @@
    "sustained_dps_engine_over_pob": 0.143,
    "use_time_engine_over_pob": 1.399
   },
-  "why_damage_is_lower": "unmapped or placeholder damage rows (see README, remaining rows) and an older seed tree: 30 seed nodes map to a client node of the same id and name with different stat lines, among them crit chance nodes whose client stat is fishing_line_strength_+% (unverified: client Stats row), which would leave the engine with less crit chance than PoB's 80.58 percent (unverified, not measured here). The cause is not an engine defect."
+  "why_damage_is_lower": "See damage-gap.json for the stage split (factors multiply to the observed 4.90). Node rows fall in three groups: real value drift (the engine applies client values), dead or off-tree client rows (graph ids 45702, 54983, 55621, 61333, 38537, 46197 are dead criticals rows with a fishing_line_strength_+% placeholder; 2936, 13407, 38493, 39369 are real client rows not on the 1.0 tree; no crit gap against the client from them; #303), and seed nodes with no client row (4157, 38541, 55088, 13724, 61601, 20677, 28329, 21945, 26572). PoB loads the seed on the 0_5 tree, where the group 1 rows still count, so the PoB figures include them."
  },
  "before_301": {
   "sustained_dps": 14003.0,

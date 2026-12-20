@@ -193,10 +193,8 @@ class ClientScorer:
         self.mana = bool(mana)
         # #298 (opt-in): the skill charges snapshot lets a build carry a charge method (`Build.charges`).
         self.charges = charges
-        # (opt-in): the Mage's Legacy snapshot lets the gear index expand the unique belt's legacy lines.
+        # (opt-in): the Mage's Legacy snapshot; `from_client` attaches it to the gear index of the replay it builds.
         self.mages_legacy = mages_legacy
-        if mages_legacy is not None:
-            gear.legacy = mages_legacy
         if charges is not None:
             replay.enable_charges(charges)
         if self.mana:
@@ -415,6 +413,8 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", cove
     if "mages_legacy" in hashes:
         from ..catalog import mages_legacy
         legacy_snap = mages_legacy.load(mages_legacy.capture(install, tools), hashes["mages_legacy"])
+    if legacy_snap is not None:
+        replay.inputs[2].legacy = legacy_snap  # the index this call created, not a caller's
     extra = ((("jewels",) if jewel_snap else ()) + (("keystones",) if keystone_snap else ())
              + (("enemy_states",) if states_snap else ()) + (("charges",) if charge_snap else ())
              + (("mages_legacy",) if legacy_snap else ()))
