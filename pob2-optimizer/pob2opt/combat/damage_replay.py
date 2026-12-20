@@ -183,11 +183,11 @@ class DamageReplay:
         if enemy_states is not None and not self._round3:
             raise ValueError("an enemy states snapshot needs round3")
         self._states_base = enemy_states_catalog.load(*enemy_states) if enemy_states is not None else None
-        # Opt-in (#316): stat lexicon version 5 adds the defence stat rows (recoup, block effect, deflect effect, gain on block); needs round3.
+        # Opt-in (#316): stat lexicon version 4 adds the defence stat rows (recoup, block effect, deflect effect, gain on block); needs round3.
         if defence_stats and not self._round3:
             raise ValueError("defence stats need round3")
         self._defence_stats = bool(defence_stats)
-        lexicon = 5 if self._defence_stats else 2 if self._round3 else 1
+        lexicon = 4 if self._defence_stats else 2 if self._round3 else 1
         self._timed = TimedReplay(costs, cost_hash, timing, timing_hash, profiles, profile_hash)
         # Opt-in (typed-hit/8): {support stat id: the game's condition words} so v3 support rows match a caller's lexicon
         # conditions (`hit_supports.game_requires`). None keeps the stat id words.
@@ -367,7 +367,7 @@ class DamageReplay:
 
     @property
     def defence_stats(self):
-        """True when the engine reads the defence stat rows (`combat.defence_taken`, stat lexicon version 5)."""
+        """True when the engine reads the defence stat rows (`combat.defence_taken`, stat lexicon version 4)."""
         return self._defence_stats
 
     @property

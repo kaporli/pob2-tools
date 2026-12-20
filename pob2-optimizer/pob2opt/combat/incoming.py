@@ -6,7 +6,7 @@ prevention, recovery, regeneration.
 
 Opt-in defence fields (docs/specs/defence-stats.md, #316): `Defences.taken` (damage taken multipliers), `taken_as`
 (damage taken as another type), `reduction` (physical damage reduction), `block`, `block_effect`, `deflection`,
-`deflect_effect`; `Hit.source` picks the block chance. Every field defaults to nothing, so a `Defences` built without
+`deflect_effect`; `SourcedHit` declares what kind of hit it is (block and deflection apply only to the kinds the client names). Every field defaults to nothing, so a `Defences` built without
 them gives the results this module gave before.
 """
 from __future__ import annotations
@@ -22,7 +22,13 @@ from ..catalog.engine_constants import (ARMOUR_RATIO, CHAOS_ES_MULTIPLIER, DEFLE
 
 TYPES = ("physical", "lightning", "cold", "fire", "chaos")  # the engine's type order
 ELEMENTS = ("lightning", "cold", "fire", "chaos")  # the resisted types
-BLOCK_SOURCES = ("melee", "projectile", "spell", "spell_projectile")  # block chances; "average" is their mean
+# Hit kinds. The client says Block applies to Strikes and Projectiles (CharacterPanelBlockDesc; a Projectile is an attack or a spell) and
+# that Deflection applies to Attacks and "does not apply to Spells" (CharacterPanelDeflectDesc). A Strike is a melee attack that is not a slam
+# (KeywordPopups Strike); "other_attack" is an attack that is neither a Strike nor a Projectile.
+HIT_SOURCES = ("strike", "projectile", "spell_projectile", "spell", "other_attack")
+BLOCK_SOURCES = ("strike", "projectile")  # the block chances a build has; a spell projectile meets the projectile chance
+BLOCKED = {"strike": "strike", "projectile": "projectile", "spell_projectile": "projectile"}
+DEFLECTED = frozenset({"strike", "projectile", "other_attack"})
 # Physical reduction cap (Character.ot) and evade cap (GameConstants) come from the client constants, `rules`.
 # The constants below have no client source: see catalog.engine_constants.
 MAX_RESIST = MAX_RESIST_CAP
@@ -177,14 +183,25 @@ class MitigatedDefences(Defences):
 
 @dataclass(frozen=True)
 class SourcedHit(Hit):
-    """`Hit` that meets one block chance: one of BLOCK_SOURCES, or "average" (the mean of the four, the default of a plain `Hit`)."""
+    """`Hit` with declared properties: `source` (one of HIT_SOURCES, or "" when undeclared) and `blockable` (False for the boss skills the
+    client says cannot be blocked, KeywordPopups Block). Block applies to the strike, projectile and spell projectile sources that are
+    blockable, deflection to the strike, projectile and other attack sources. A plain `Hit` and an undeclared source get neither: the
+    client says where they apply and nothing is assumed."""
 
-    source: str = "average"
+    source: str = ""
+    blockable: bool = True
 
     def __post_init__(self) -> None:
         Hit.__post_init__(self)
-        if self.source != "average" and self.source not in BLOCK_SOURCES:
+        if self.source != "" and self.source not in HIT_SOURCES:
             raise ValueError(f"unknown hit source: {self.source}")
+        if type(self.blockable) is not bool:
+            raise ValueError("blockable must be a bool")
+
+
+def sourced(hit: Hit, source: str, blockable: bool = True) -> SourcedHit:
+    """`hit` with its declared kind (HIT_SOURCES) and whether it can be blocked."""
+    return SourcedHit(**{f.name: getattr(hit, f.name) for f in dataclasses.fields(Hit)}, source=source, blockable=blockable)
 
 
 def mitigated(defences: Defences, **fields) -> Defences:
@@ -245,12 +262,12 @@ def deflect_chance(rating: float, accuracy: int) -> int:
     return max(min(100 - pob_round(raw), DEFLECT_CHANCE_CAP), 0)
 
 
-def block_chance_of(defences: Defences, source: str) -> float:
-    """Block chance of a hit source; "average" is the mean of the four sources. 0 without block."""
-    chances = dict(_opt(defences, "block", ()))
-    if source == "average":
-        return sum(chances.get(s, 0) for s in BLOCK_SOURCES) / len(BLOCK_SOURCES)
-    return chances.get(source, 0)
+def block_chance_of(defences: Defences, hit: Hit) -> float:
+    """Block chance the hit meets: the chance of its source when the client lets that source be blocked, else 0."""
+    source = BLOCKED.get(_opt(hit, "source", ""))
+    if source is None or not _opt(hit, "blockable", True):
+        return 0
+    return dict(_opt(defences, "block", ())).get(source, 0)
 
 
 def converted(defences: Defences, raw: dict[str, float]) -> dict[str, float]:
@@ -306,8 +323,8 @@ def taken_per_hit(defences: Defences, hit: Hit, *, rules: Constants) -> Incoming
             taken[kind] = after
         if kind in multiplier:
             taken[kind] *= multiplier[kind]
-    block = block_chance_of(defences, _opt(hit, "source", "average"))
-    deflect = deflect_chance(_opt(defences, "deflection", 0), hit.accuracy)
+    block = block_chance_of(defences, hit)
+    deflect = deflect_chance(_opt(defences, "deflection", 0), hit.accuracy) if _opt(hit, "source", "") in DEFLECTED else 0
     damage_chance = (1 - block * _opt(defences, "block_effect", 100) / 10000) * (1 - deflect * _opt(defences, "deflect_effect", 0) / 10000) * 100
     expected = sum(taken.values()) * (1 - evade / 100) * damage_chance / 100
     return Incoming(evade, crit_effect, physical_reduction, taken, expected, damage_chance, block, deflect)

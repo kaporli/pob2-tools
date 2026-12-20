@@ -62,16 +62,16 @@ def lexicon(version=1):
     """The vocabulary file as {"subjects": {phrase: [(name, tags)]}, ...} with the damage phrases generated.
 
     version 2 adds the entries of stat_lexicon_r3.json: subject phrases and `stat_rows` (a stat id whose client text is the one
-    recorded gets the listed rows). version 5 is version 2 plus the `stat_rows` of stat_lexicon_defence.json (defence stats, #316). version 3 adds the entries of stat_lexicon_support.json (subjects, scopes, tails and
+    recorded gets the listed rows). version 4 is version 2 plus the `stat_rows` of stat_lexicon_defence.json (defence stats, #316). version 3 adds the entries of stat_lexicon_support.json (subjects, scopes, tails and
     `stat_rows`) for the support catalog. Every other result of derive() is the version 1 result."""
-    if version not in (1, 2, 3, 5):
+    if version not in (1, 2, 3, 4):
         raise ValueError(f"unknown lexicon version {version!r}")
     if version not in _LEXICONS:
         raw = json.loads(LEXICON_PATH.read_text(encoding="utf-8"))
         if version == 2:
             extra = json.loads(LEXICON_R3_PATH.read_text(encoding="utf-8"))
             raw = {**raw, "subjects": {**raw["subjects"], **extra["subjects"]}, "stat_rows": extra["stat_rows"]}
-        if version == 5:
+        if version == 4:
             extra = json.loads(LEXICON_R3_PATH.read_text(encoding="utf-8"))
             defence = json.loads(LEXICON_DEFENCE_PATH.read_text(encoding="utf-8"))
             raw = {**raw, "subjects": {**raw["subjects"], **extra["subjects"]}, "stat_rows": {**extra["stat_rows"], **defence["stat_rows"]}}

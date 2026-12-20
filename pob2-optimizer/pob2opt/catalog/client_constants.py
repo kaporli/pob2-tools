@@ -27,6 +27,9 @@ TABLES = (("GameConstants", ("Id", "Value", "Divisor")), ("ExperienceLevels", ("
 GAME_CONSTANTS = ("DefaultMaxEvadeChancePercent",)
 RECOVERY_CONSTANTS = ("BaseShieldRegenCooldownTimeMs",)  # Energy Shield recharge delay, milliseconds (divisor 1)
 DEFENCE_CONSTANTS = ("BasePercentDamageDeflected",)
+# /3 also keeps the KeywordPopups `Recoup` definition ("... over 8 seconds") and the seconds read from it.
+KEYWORD_POPUPS = ("KeywordPopups", ("Id", "Term", "Definition"))
+RECOUP_SECONDS = re.compile(r"over (\d+) seconds")
 BLOCK_MAX_STAT = "object_inherent_base_maximum_block_%_from_ot"  # Character.ot: base maximum block chance
 ES_RECHARGE_STAT = "energy_shield_recharge_rate_per_minute_%"  # Character.ot, in every snapshot's Stats block
 
@@ -92,7 +95,7 @@ def parse_ot(text, where="object file"):
 
 
 def capture(install, tools, recovery=False, defence=False):
-    build, versions, digest, raw = read_files(install, tools, (CHARACTER, MONSTER), TABLES)
+    build, versions, digest, raw = read_files(install, tools, (CHARACTER, MONSTER), TABLES + ((KEYWORD_POPUPS,) if defence else ()))
     parsed = {}
     for key, path in (("character", CHARACTER), ("monster", MONSTER)):
         text = raw["contents"].get(path)
@@ -111,10 +114,17 @@ def capture(install, tools, recovery=False, defence=False):
     levels = sorted(r["Level"] for r in raw["tables"]["ExperienceLevels"])
     if levels != list(range(1, len(levels) + 1)):
         raise ValueError("ExperienceLevels: levels are not 1..n")
+    extra = {}
+    if defence:
+        popup = [r["Definition"] for r in raw["tables"]["KeywordPopups"] if r["Id"] == "Recoup"]
+        found = RECOUP_SECONDS.search(popup[0]) if len(popup) == 1 else None
+        if found is None:
+            raise ValueError("KeywordPopups: no single Recoup definition with a duration")
+        extra = {"recoup": {"definition": popup[0], "seconds": int(found.group(1))}}
     return {"schema": SCHEMA_DEFENCE if defence else SCHEMA_RECOVERY if recovery else SCHEMA,
             "sources": {"steam_build": build, "tools": versions, "schema_sha256": digest,
                         "files": raw["files"], "bundles": raw["bundles"]},
-            **parsed, "game_constants": wanted, "max_level": levels[-1],
+            **parsed, **extra, "game_constants": wanted, "max_level": levels[-1],
             "resist_penalties": [{"id": r["Id"], "penalty": r["Penalty"]}
                                  for r in raw["tables"]["HideoutResistPenalties"]]}
 
@@ -153,6 +163,8 @@ class Constants:
     # prevents (GameConstants). None when the snapshot does not hold them.
     block_max_base: int | None = None
     deflect_effect_base: int | None = None
+    # Seconds the KeywordPopups `Recoup` entry gives ("... over 8 seconds"), /3 only.
+    recoup_seconds: int | None = None
 
 
 def _int(value, where):
@@ -194,6 +206,10 @@ def load(snapshot, digest):
             raise ValueError("client constants: invalid " + DEFENCE_CONSTANTS[0])
         _int(deflect.get("value"), DEFENCE_CONSTANTS[0])
         _int(ch.get(BLOCK_MAX_STAT), BLOCK_MAX_STAT)
+        recoup = snapshot.get("recoup")
+        found = RECOUP_SECONDS.search(recoup.get("definition", "")) if isinstance(recoup, dict) else None
+        if found is None or int(found.group(1)) != _int(recoup.get("seconds"), "recoup seconds"):
+            raise ValueError("client constants: invalid recoup duration")
     if has_recovery:
         if not isinstance(delay, dict) or delay.get("divisor") != 1:
             raise ValueError("client constants: invalid " + RECOVERY_CONSTANTS[0])
@@ -212,7 +228,8 @@ def load(snapshot, digest):
         es_recharge_per_minute_percent=recharge if has_recovery else None,
         es_recharge_delay_ms=delay["value"] if has_recovery else None,
         block_max_base=ch[BLOCK_MAX_STAT] if snapshot["schema"] == SCHEMA_DEFENCE else None,
-        deflect_effect_base=deflect["value"] if snapshot["schema"] == SCHEMA_DEFENCE else None)
+        deflect_effect_base=deflect["value"] if snapshot["schema"] == SCHEMA_DEFENCE else None,
+        recoup_seconds=snapshot["recoup"]["seconds"] if snapshot["schema"] == SCHEMA_DEFENCE else None)
 
 
 if __name__ == "__main__":

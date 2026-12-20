@@ -542,10 +542,12 @@ class ClientScorer:
                     "window_s": enemy.window_s}
         if defence:
             # Opt-in (#316): what block, deflection and damage taken did to the hit, and the recoup rows (reported, not in the hit count).
+            # Block and deflection apply only to a hit that declares its kind (`incoming.SourcedHit`); a plain profile hit gets neither.
             inc_hit = incoming.taken_per_hit(pools, hit, rules=self.rules)
             survival["mitigation"] = {"block_chance": inc_hit.block_chance, "deflect_chance": inc_hit.deflect_chance,
                                       "damage_chance": inc_hit.damage_chance,
-                                      "recoup": defence_taken.recoup_report(d["mitigation"]["sums"], s)}
+                                      "recoup": (defence_taken.recoup_report(d["mitigation"]["sums"], s, self.rules.recoup_seconds)
+                                                   if d["mitigation"]["sums"].recoup else {})}
         if self.mana:
             try:
                 survival["mana"] = self._mana(build, d, b, bound, rate, mom, flags)
@@ -609,7 +611,7 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", cove
     rule id gains `+support-wording` and the pins list the hash. round3: the round 3 rules (stat lexicon version 2, `combat.round3`); the
     score rule id gains `+round3`.
     defence_stats (#316, needs round3): damage taken, block, deflection, recoup and the other defence stat rows are read (stat lexicon
-    version 5, `combat.defence_taken`); `hashes["constants"]` is then the hash of the client constants /3 snapshot; the rule id gains
+    version 4, `combat.defence_taken`); `hashes["constants"]` is then the hash of the client constants /3 snapshot; the rule id gains
     `+defence`; `survival["mitigation"]` reports the chances and the recoup rows.
     mana (#280): the mana pool, regeneration and sustain are reported in `survival["mana"]` and the rule id gains `+mana`.
     passives (#289): "v2" (the pinned snapshot) or "v3" (catalog.passives/3, with the switchable node options; the passives hash is that of

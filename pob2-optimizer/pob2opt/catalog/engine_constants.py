@@ -36,10 +36,21 @@ HITS_SPEEDUP = 8
 HITS_MAX_DAMAGE = 100000000
 HITS_MAX_ITERATIONS = 50
 
-# Block and deflection (combat.incoming, combat.defence_taken, #316). The client holds the base maximum block (Character.ot,
-# `object_inherent_base_maximum_block_%_from_ot`) and the base damage a deflected hit prevents (GameConstants
-# `BasePercentDamageDeflected`); it holds no formula for the deflect chance, no cap on it and no cap on the maximum block. These
-# are engine model choices, checked against the reference results in docs/evidence/defence-taken-316.
+# Block and deflection (combat.incoming, combat.defence_taken, #316). The client gives: the base maximum block, 50 (Character.ot
+# `object_inherent_base_maximum_block_%_from_ot`); the base percent of damage a deflected hit prevents, 40 (GameConstants
+# `BasePercentDamageDeflected`, KeywordPopups Deflect); where block and deflection apply (ClientStrings CharacterPanelBlockDesc and
+# CharacterPanelDeflectDesc, KeywordPopups Block); the recoup time, 8 seconds (KeywordPopups Recoup).
+# No client source found for the values below; they are engine model choices that come from the reference results the engine is checked against
+# (docs/evidence/defence-taken-316). Searched, build 27491293:
+#   * every DAT table whose name holds Block, Deflect, Evasion, Evade, Accuracy, Hit, Cap, Limit, Maximum or Constant (GameConstants,
+#     DefaultMonsterStats, ArmourTypes, ShieldTypes, DamageCalculationTypes, CharacterPanelStats, CharacterPanelDescriptionModes, KeywordPopups,
+#     ClientStrings, ClientStrings2, KeywordPopupModReference and the stat set tables);
+#   * the stats `chance_to_deflect_%_estimate`, `effective_chance_to_deflect_%_estimate`, `chance_to_evade_%_estimate`,
+#     `virtual_maximum_block_%`, `intermediary_maximum_block_%`, `combined_additional_maximum_block_%` and `maximum_chance_to_evade_%`:
+#     they are Stats rows with no description and no value in any file read; the game computes them at run time;
+#   * Character.ot (extends nothing: no parent file) and every stat description file (845, Data/StatDescriptions/**/*.csd), including the
+#     text of `additional_maximum_block_%` ("+N% to maximum Block chance"), which gives no cap;
+#   * all KeywordPopups and ClientStrings text: they give the 40 percent and the scope above, no chance formula and no cap.
 BLOCK_CHANCE_CAP = 90  # highest maximum block chance
 DEFLECT_CHANCE_CAP = 95  # highest deflect chance
 # deflect chance = 100 - round(accuracy / (accuracy + rating * DEFLECT_RATING_SCALE) * DEFLECT_ACCURACY_SCALE - DEFLECT_ACCURACY_OFFSET)

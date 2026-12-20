@@ -58,20 +58,23 @@ local fields = { "Life", "Mana", "EnergyShield", "Armour", "Evasion", "FireResis
   "PhysicalResistTakenHitMulti", "PhysicalAfterReductionTakenHitMulti" }
 local out = {}
 for _, enemy in ipairs({ "None", "Pinnacle" }) do
+  for _, cat in ipairs({ "Melee", "Projectile", "Spell", "SpellProjectile" }) do
   for _, c in ipairs(cases) do
     newBuild()
     build.spec:SelectClass(1)
     build.configTab.input.customMods = B .. c[2]
     build.configTab.input.enemyIsBoss = enemy
+    build.configTab.input.enemyDamageType = cat
     build.configTab:BuildModList()
     build.buildFlag = true
     runCallback("OnFrame")
     local o = build.calcsTab.mainOutput
-    local row = { name = c[1] .. "_" .. enemy, mods = B .. c[2], extra = c[2], enemy = enemy, class = "Witch", level = build.characterLevel }
+    local row = { name = c[1] .. "_" .. cat .. "_" .. enemy, case = c[1], category = cat, mods = B .. c[2], extra = c[2], enemy = enemy, class = "Witch", level = build.characterLevel }
     local lvl = build.calcsTab.mainEnv.enemyLevel
     row.enemyLevel, row.monsterDamage, row.monsterAccuracy = lvl, data.monsterDamageTable[lvl], data.monsterAccuracyTable[lvl]
     for _, f in ipairs(fields) do row[f] = o[f] end
     out[#out + 1] = row
+  end
   end
 end
 local f = assert(io.open(OUT, "wb"))

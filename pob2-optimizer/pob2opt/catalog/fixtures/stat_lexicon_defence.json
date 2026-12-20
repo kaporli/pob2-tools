@@ -1,5 +1,5 @@
 {
- "doc": "Stat rows for the defence stats the base lexicon refuses (#316): recoup, block effect, deflect effect, maximum block override, gain on block. A stat id gets the rows when its client text is the one recorded. Selected by lexicon version 5 (round 3 plus these).",
+ "doc": "Stat rows for the defence stats the base lexicon refuses (#316): recoup, block effect, deflect effect, maximum block override, gain on block, flat deflection rating. A stat id gets the rows when its client text is the one recorded. Selected by lexicon version 4 (round 3 plus these).",
  "stat_rows": {
   "damage_taken_goes_to_life_over_4_seconds_%": {
    "texts": [
@@ -101,6 +101,19 @@
    "rows": [
     [
      "EnergyShieldOnBlock",
+     "BASE",
+     []
+    ]
+   ],
+   "signed": true
+  },
+  "additional_deflection_rating": {
+   "texts": [
+    "{0:+d} to Deflection Rating"
+   ],
+   "rows": [
+    [
+     "text:deflection_rating",
      "BASE",
      []
     ]

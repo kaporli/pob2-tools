@@ -203,14 +203,13 @@ def evaluate(scenario, route, arrivals, kills, end_us, clear_complete, clear_rea
         life, es, _ = incoming._reduce(life, es, {k: v for k, v in taken[idx].items() if v > 0}, mana)
         if (life, es) != before:
             since = t
-        min_life = min(min_life, life)
+        min_life = min(min_life, life)  # lowest right after the hit, before a block gives anything back
         if gains[idx] is not None and life > 0:
             life = min(d.life, life + gains[idx][0])
             es = min(d.energy_shield, es + gains[idx][2])
             if mana is not None:
                 mana[0] = min(d.mana, mana[0] + gains[idx][1])
         applied += 1
-        min_life = min(min_life, life)
         if life <= 0:
             died = t
             break

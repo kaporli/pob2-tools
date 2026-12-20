@@ -186,14 +186,17 @@ def test_pob_hits_to_die_replay():
 
 def test_block_and_deflection_scale_the_hits_only_when_the_defences_carry_them():
     # 5 hits of 100 half a second apart against 250 life: dies at the third without block; a 60% block share lets 40 through per hit.
-    plain = run(incoming.Defences(250), [pressure(5)]).to_dict()["survival"]
+    def spressure(n):
+        return sr.EnemyHit(0, incoming.sourced(phys(100), "strike"), count=n, interval_us=S // 2)
+
+    plain = run(incoming.Defences(250), [spressure(5)]).to_dict()["survival"]
     blocked = incoming.MitigatedDefences(250, block=tuple((s, 60.0) for s in incoming.BLOCK_SOURCES))
-    got = run(blocked, [pressure(5)], sr.Recovery(from_client=True)).to_dict()["survival"]
+    got = run(blocked, [spressure(5)], sr.Recovery(from_client=True)).to_dict()["survival"]
     assert plain["died_at_us"] is not None and got["died_at_us"] is None
     assert got["min_life"] == pytest.approx(250 - 5 * 40)
     assert got["avoidance"]["block"] == "expected share of each hit" and got["avoidance"]["deflection"].startswith("off")
     # a block that gives back life: 60% of 30 after each hit
     heals = incoming.MitigatedDefences(250, block=blocked.block, block_gain=(30, 0, 0))
-    assert run(heals, [pressure(5)]).to_dict()["survival"]["min_life"] == pytest.approx(122)  # 250, -40, +18 each time: the lowest value is right after the fifth hit, before its gain
+    assert run(heals, [spressure(5)]).to_dict()["survival"]["min_life"] == pytest.approx(122)  # 250, -40, +18 each time: the lowest value is right after the fifth hit, before its gain
     # without the fields the result is the old one
-    assert run(incoming.Defences(250), [pressure(5)]).to_dict()["survival"] == plain
+    assert run(incoming.Defences(250), [spressure(5)]).to_dict()["survival"] == plain

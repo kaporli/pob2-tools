@@ -1,4 +1,4 @@
-# Defensive stat families (client build, stat lexicon 5)
+# Defensive stat families (client build, stat lexicon 4)
 
 Passive nodes and mods that carry each stat id; a stat counts once per node or mod (a stat on both counts in both columns).
 

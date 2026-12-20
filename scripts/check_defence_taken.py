@@ -38,61 +38,66 @@ def _recoup(res, v, typ=""):
     return row(f"text:percent:{typ + '_' if typ else ''}damage_taken_recouped_as_{res}", "PERCENT", v)
 
 
-# Case name -> (engine rows, flat deflection rating, recoup seconds). The custom modifier text of each is in custom_taken.lua.
+# Case name -> (engine rows, recoup seconds). The custom modifier text of each is in custom_taken.lua.
 CASES = {
-    "base": ([], 0, 8),
-    "block_20": ([row("BlockChance", "BASE", 20)], 0, 8),
-    "block_60_cap": ([row("BlockChance", "BASE", 60)], 0, 8),
-    "block_inc": ([row("BlockChance", "BASE", 20), row("BlockChance", "INC", 50)], 0, 8),
-    "block_max": ([row("BlockChance", "BASE", 20), row("BlockChanceMax", "BASE", 10)], 0, 8),
-    "block_projectile": ([row("BlockChance", "BASE", 30), row("BlockProjectileChance", "BASE", 20)], 0, 8),
-    "block_effect": ([row("BlockChance", "BASE", 40), row("BlockEffect", "BASE", 30)], 0, 8),
-    "block_max_cap": ([row("BlockChance", "BASE", 70), row("BlockChanceMax", "BASE", 10)], 0, 8),
-    "block_override": ([row("BlockChance", "BASE", 80), row("BlockChanceMax", "OVERRIDE", 75)], 0, 8),
-    "taken_inc_20": ([row("DamageTaken", "INC", 20)], 0, 8),
-    "taken_red_20": ([row("DamageTaken", "INC", -20)], 0, 8),
-    "taken_more_25": ([row("DamageTaken", "MORE", 25)], 0, 8),
-    "taken_less_30": ([row("DamageTaken", "MORE", -30)], 0, 8),
+    "base": ([], 8),
+    "block_20": ([row("BlockChance", "BASE", 20)], 8),
+    "block_60_cap": ([row("BlockChance", "BASE", 60)], 8),
+    "block_inc": ([row("BlockChance", "BASE", 20), row("BlockChance", "INC", 50)], 8),
+    "block_max": ([row("BlockChance", "BASE", 20), row("BlockChanceMax", "BASE", 10)], 8),
+    "block_projectile": ([row("BlockChance", "BASE", 30), row("BlockProjectileChance", "BASE", 20)], 8),
+    "block_effect": ([row("BlockChance", "BASE", 40), row("BlockEffect", "BASE", 30)], 8),
+    "block_max_cap": ([row("BlockChance", "BASE", 70), row("BlockChanceMax", "BASE", 10)], 8),
+    "block_override": ([row("BlockChance", "BASE", 80), row("BlockChanceMax", "OVERRIDE", 75)], 8),
+    "taken_inc_20": ([row("DamageTaken", "INC", 20)], 8),
+    "taken_red_20": ([row("DamageTaken", "INC", -20)], 8),
+    "taken_more_25": ([row("DamageTaken", "MORE", 25)], 8),
+    "taken_less_30": ([row("DamageTaken", "MORE", -30)], 8),
     "taken_mix": ([row("DamageTaken", "INC", 20), row("DamageTaken", "MORE", -10), row("PhysicalDamageTaken", "INC", -15),
-                   row("text:fire_damage_taken", "INC", -20), row("text:chaos_damage_taken", "INC", 10)], 0, 8),
-    "taken_ele": ([row("text:elemental_damage_taken", "INC", -30)], 0, 8),
-    "taken_chaos": ([row("text:chaos_damage_taken", "INC", -40)], 0, 8),
-    "reduction_10": ([row("PhysicalDamageReductionAdditional", "BASE", 10)], 0, 8),
-    "deflect_1000": ([], 1000, 8),
-    "deflect_evasion": ([row("DeflectionFromEvasion", "GAIN_FROM", 20)], 0, 8),
-    "deflect_armour": ([row("DeflectionFromArmour", "GAIN_FROM", 30)], 0, 8),
-    "deflect_both": ([row("DeflectionFromEvasion", "GAIN_FROM", 25), row("DeflectionFromArmour", "GAIN_FROM", 10)], 300, 8),
-    "deflect_big": ([], 20000, 8),
-    "deflect_inc": ([row("DeflectionFromEvasion", "GAIN_FROM", 20), row("text:deflection_rating", "INC", 50)], 1000, 8),
-    "deflect_effect": ([row("DeflectionFromEvasion", "GAIN_FROM", 30), row("DeflectEffect", "BASE", 20)], 0, 8),
-    "as_chaos_20": ([_as("physical", "chaos", 20)], 0, 8),
-    "as_mix": ([_as("physical", "chaos", 20), _as("physical", "fire", 25)], 0, 8),
-    "as_ele": ([_as("fire", "cold", 30)], 0, 8),
-    "as_ele_split": ([_as("fire", "cold", 30)], 0, 8),
-    "as_over": ([_as("physical", "fire", 70), _as("physical", "chaos", 60)], 0, 8),
-    "recoup_life": ([row("LifeRecoup", "BASE", 30)], 0, 8),
-    "recoup_all": ([row("DamageTakenRecoupedAsLifeManaEnergyShield", "PERCENT", 20)], 0, 8),
-    "recoup_phys_life": ([_recoup("life", 40, "physical")], 0, 8),
-    "recoup_speed": ([row("LifeRecoup", "BASE", 30)], 0, 8),
-    "recoup_es_mana": ([_recoup("energy_shield", 25), row("ManaRecoup", "BASE", 15), row("LifeRecoup", "BASE", 20)], 0, 8),
-    "recoup_ele": ([_recoup("life", 40, "elemental"), _recoup("life", 30, "physical"), _recoup("life", 10, "chaos")], 0, 8),
-    "recoup_4s": ([row("LifeRecoup", "BASE", 30)], 0, 4),
-    "life_on_block": ([row("BlockChance", "BASE", 20), row("LifeOnBlock", "BASE", 100)], 0, 8),
-    "es_on_block": ([row("BlockChance", "BASE", 20), row("EnergyShieldOnBlock", "BASE", 60)], 0, 8),
-    "mana_on_block": ([row("BlockChance", "BASE", 20), row("ManaOnBlock", "BASE", 80)], 0, 8),
-    "all_on_block": ([row("BlockChance", "BASE", 35), row("LifeOnBlock", "BASE", 150), row("EnergyShieldOnBlock", "BASE", 60)], 0, 8),
-    "recoup_block": ([row("BlockChance", "BASE", 30), row("LifeRecoup", "BASE", 30), row("LifeOnBlock", "BASE", 100)], 0, 8),
-    "combo": ([row("BlockChance", "BASE", 25), row("DamageTaken", "INC", -10), _as("physical", "chaos", 15)], 500, 8),
+                   row("text:fire_damage_taken", "INC", -20), row("text:chaos_damage_taken", "INC", 10)], 8),
+    "taken_ele": ([row("text:elemental_damage_taken", "INC", -30)], 8),
+    "taken_chaos": ([row("text:chaos_damage_taken", "INC", -40)], 8),
+    "reduction_10": ([row("PhysicalDamageReductionAdditional", "BASE", 10)], 8),
+    "deflect_1000": ([row("text:deflection_rating", "BASE", 1000)], 8),
+    "deflect_evasion": ([row("DeflectionFromEvasion", "GAIN_FROM", 20)], 8),
+    "deflect_armour": ([row("DeflectionFromArmour", "GAIN_FROM", 30)], 8),
+    "deflect_both": ([row("DeflectionFromEvasion", "GAIN_FROM", 25), row("DeflectionFromArmour", "GAIN_FROM", 10), row("text:deflection_rating", "BASE", 300)], 8),
+    "deflect_big": ([row("text:deflection_rating", "BASE", 20000)], 8),
+    "deflect_inc": ([row("DeflectionFromEvasion", "GAIN_FROM", 20), row("text:deflection_rating", "INC", 50), row("text:deflection_rating", "BASE", 1000)], 8),
+    "deflect_effect": ([row("DeflectionFromEvasion", "GAIN_FROM", 30), row("DeflectEffect", "BASE", 20)], 8),
+    "as_chaos_20": ([_as("physical", "chaos", 20)], 8),
+    "as_mix": ([_as("physical", "chaos", 20), _as("physical", "fire", 25)], 8),
+    "as_ele": ([_as("fire", "cold", 30)], 8),
+    "as_ele_split": ([_as("fire", "cold", 30)], 8),
+    "as_over": ([_as("physical", "fire", 70), _as("physical", "chaos", 60)], 8),
+    "recoup_life": ([row("LifeRecoup", "BASE", 30)], 8),
+    "recoup_all": ([row("DamageTakenRecoupedAsLifeManaEnergyShield", "PERCENT", 20)], 8),
+    "recoup_phys_life": ([_recoup("life", 40, "physical")], 8),
+    "recoup_speed": ([row("LifeRecoup", "BASE", 30)], 8),
+    "recoup_es_mana": ([_recoup("energy_shield", 25), row("ManaRecoup", "BASE", 15), row("LifeRecoup", "BASE", 20)], 8),
+    "recoup_ele": ([_recoup("life", 40, "elemental"), _recoup("life", 30, "physical"), _recoup("life", 10, "chaos")], 8),
+    "recoup_4s": ([row("LifeRecoup", "BASE", 30)], 4),
+    "life_on_block": ([row("BlockChance", "BASE", 20), row("LifeOnBlock", "BASE", 100)], 8),
+    "es_on_block": ([row("BlockChance", "BASE", 20), row("EnergyShieldOnBlock", "BASE", 60)], 8),
+    "mana_on_block": ([row("BlockChance", "BASE", 20), row("ManaOnBlock", "BASE", 80)], 8),
+    "all_on_block": ([row("BlockChance", "BASE", 35), row("LifeOnBlock", "BASE", 150), row("EnergyShieldOnBlock", "BASE", 60)], 8),
+    "recoup_block": ([row("BlockChance", "BASE", 30), row("LifeRecoup", "BASE", 30), row("LifeOnBlock", "BASE", 100)], 8),
+    "combo": ([row("BlockChance", "BASE", 25), row("DamageTaken", "INC", -10), _as("physical", "chaos", 15), row("text:deflection_rating", "BASE", 500)], 8),
 }
 
-def build(name, out, boss, level, life, damage_table, accuracy_table, crit_bonus, rules):
-    rows, flat, seconds = CASES[name]
+CATEGORY = {"Melee": "strike", "Projectile": "projectile", "Spell": "spell", "SpellProjectile": "spell_projectile"}
+BLOCK_FIELD = {"Melee": "EffectiveBlockChance", "Projectile": "EffectiveProjectileBlockChance", "Spell": "EffectiveSpellBlockChance",
+               "SpellProjectile": "EffectiveSpellProjectileBlockChance"}
+FAMILY = ("block", "deflect", "gain")
+
+
+def build(name, category, out, boss, level, life, damage_table, accuracy_table, crit_bonus, rules):
+    rows, seconds = CASES[name]
     pools, hit = ci.inputs(name, out, boss, level, life, damage_table, accuracy_table, crit_bonus)
     read = dt.split(rows)
     assert not read.rest and not read.ignored, (name, read.rest, read.ignored)
-    read.mitigation.deflect_flat = flat
     kwargs = dt.fields(read.mitigation, pools.armour, pools.evasion, rules)
-    return inc.mitigated(pools, **kwargs), hit, read.mitigation, seconds
+    return inc.mitigated(pools, **kwargs), inc.sourced(hit, CATEGORY[category]), read.mitigation, seconds, {dt._family(r) for r in rows}
 
 
 def main() -> int:
@@ -126,8 +131,7 @@ def main() -> int:
             bad.append(f"{name} {field}: got {got!r} PoB {want!r}")
 
     for r in rows:
-        name = r["name"]
-        stem = name.rsplit("_", 1)[0]
+        name, stem, category = r["name"], r["case"], r["category"]
         if stem not in CASES:
             bad.append(f"{name}: unmapped case")
             continue
@@ -136,15 +140,37 @@ def main() -> int:
         # The enemy tables as a list indexed by level - 1 with the one value of this row (check_incoming.inputs reads them that way).
         damage_table = [r["monsterDamage"]] * level
         accuracy_table = [r["monsterAccuracy"]] * level
-        defences, hit, mit, seconds = build(stem, r, boss, level, int(r["Life"]), damage_table, accuracy_table,
-                                            rules.monster_crit_bonus, rules)
+        defences, hit, mit, seconds, families = build(stem, category, r, boss, level, int(r["Life"]), damage_table, accuracy_table,
+                                                       rules.monster_crit_bonus, rules)
         incoming = inc.taken_per_hit(defences, hit, rules=rules)
         result = inc.survival(defences, hit, 1, rules=rules)
+        # Where the client text and the reference differ the engine follows the client text; those rows are asserted, not compared:
+        # block and deflection do not apply to a spell, deflection not to a projectile spell (the reference applies them to every category),
+        # and increased deflection rating scales one pool (the reference scales the gained part only).
+        spell = category == "Spell" and families & set(FAMILY)
+        spell_projectile = category == "SpellProjectile" and "deflect" in families
+        scope = stem == "deflect_inc"
+        deflection, effect = inc._opt(defences, "deflection", 0), inc._opt(defences, "deflect_effect", 0)
         check("EvadeChance", name, incoming.evade_chance, r["EvadeChance"], True)
         check("PhysicalDamageReduction", name, incoming.physical_reduction, r["PhysicalDamageReduction"])
-        check("EffectiveAverageBlockChance", name, incoming.block_chance, r["EffectiveAverageBlockChance"])
+        if spell or spell_projectile:
+            counts.setdefault("client text differs (asserted)", [0, 0])
+            counts["client text differs (asserted)"][0] += 1
+            ok = (incoming.deflect_chance == 0 and (incoming.block_chance == 0 if spell else True)
+                  and incoming.damage_chance == (100 if spell else incoming.damage_chance))
+            counts["client text differs (asserted)"][1] += ok
+            if not ok:
+                bad.append(f"{name}: block and deflection must not apply to a {category} hit")
+            if spell_projectile:
+                check(f"{BLOCK_FIELD[category]}", name, incoming.block_chance, r[BLOCK_FIELD[category]])
+            continue
+        check(BLOCK_FIELD[category], name, incoming.block_chance, r[BLOCK_FIELD[category]])
+        if scope:
+            counts.setdefault("client text differs (asserted)", [0, 0])
+            counts["client text differs (asserted)"][0] += 1
+            counts["client text differs (asserted)"][1] += abs(deflection - (1000 + r["Evasion"] * 0.2) * 1.5) < 1e-9
+            continue
         check("DeflectChance", name, incoming.deflect_chance, r["DeflectChance"], True)
-        deflection, effect = inc._opt(defences, "deflection", 0), inc._opt(defences, "deflect_effect", 0)
         check("DeflectionRating", name, deflection, r["DeflectionRating"])
         if deflection:
             check("DeflectEffect", name, effect, r["DeflectEffect"], True)
@@ -172,22 +198,25 @@ def main() -> int:
                 continue
             check(field, name, inc.max_hit(defences, kind, pen, rules=rules), r[field], True)
         if mit.recoup:
-            rep = dt.recoup_report(mit, result, seconds)
+            # The 4 second case is the reference's "occur over 4 seconds" flag, which the client gives no stat for: the case passes it
+            # as the duration. Every other case uses the client's seconds.
+            rep = dt.recoup_report(mit, result, 4 if stem == "recoup_4s" else rules.recoup_seconds)
             if not math.isfinite(result.hits):
                 # The reference counts no recoupable damage when the build never dies.
                 check("recoup of a build that never dies", name, len(rep), 0, True)
                 check("LifeRecoupRecovery (never dies)", name, 0, r["TotalLifeRecoupRecovery"], True)
                 continue
-            for res, key in (("Life", "Life"), ("Mana", "Mana"), ("EnergyShield", "EnergyShield")):
+            for res in ("Life", "Mana", "EnergyShield"):
                 if res in rep:
-                    check(f"{key}RecoupRecovery (total)", name, rep[res]["total"], r[f"Total{key}RecoupRecovery"])
+                    check(f"{res}RecoupRecovery (total)", name, rep[res]["total"], r[f"Total{res}RecoupRecovery"])
             if "Life" in rep:
-                check("LifeRecoup (percent)", name, rep["Life"]["percent"], r["LifeRecoup"]) if r["LifeRecoup"] else None
+                if r["LifeRecoup"]:
+                    check("LifeRecoup (percent)", name, rep["Life"]["percent"], r["LifeRecoup"])
                 check("LifeRecoupRecoveryMax", name, rep["Life"]["per_s_max"], r["LifeRecoupRecoveryMax"])
                 check("LifeRecoupRecoveryAvg", name, rep["Life"]["per_s_avg"], r["LifeRecoupRecoveryAvg"])
-    print(f"{'field':34} compared matched")
+    print(f"{'field':38} compared matched")
     for field, (total, ok) in counts.items():
-        print(f"{field:34} {total:8} {ok:7}")
+        print(f"{field:38} {total:8} {ok:7}")
     for line in bad:
         print("MISMATCH", line)
     return 1 if bad else 0

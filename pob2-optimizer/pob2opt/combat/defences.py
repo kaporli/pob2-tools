@@ -150,7 +150,7 @@ def defences(index, class_name, level, nodes, items, passives, gear, resistance_
     the share of armour that applies to elemental damage (result key "armour_elemental", percent) are read. Without it nothing changes.
     item_quality (opt-in): the `catalog.item_quality.load` maxima; a worn armour piece's "quality" then counts (0..max) instead of
     having to be 0.
-    defence_stats (opt-in, #316; needs stat lexicon version 5): damage taken, damage taken as, physical reduction, block, deflection, gain on
+    defence_stats (opt-in, #316; needs stat lexicon version 4): damage taken, damage taken as, physical reduction, block, deflection, gain on
     block and recoup rows are read (`combat.defence_taken`); the result gains "mitigation": {"fields": keyword arguments of
     `incoming.Defences`, "sums": the `defence_taken.Mitigation`}. rules: client constants /3 snapshot for the base maximum block and the base
     deflect effect (default: the class index's constants). Without it nothing changes and the key is absent.

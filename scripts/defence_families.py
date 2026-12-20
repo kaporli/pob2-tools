@@ -1,6 +1,6 @@
 """Family table of the defensive stats of the client (#316): which stat ids the passive tree and the rollable mods carry, and which are read.
 
-Reads the client passive and mod snapshots (stat lexicon version 5) and sorts every stat that looks defensive into a family. Per family:
+Reads the client passive and mod snapshots (stat lexicon version 4) and sorts every stat that looks defensive into a family. Per family:
 the stat ids, how many passive nodes and mods carry them, and what the engine does with them: read by the defence totals
 (`combat.defences`), read by the survival model (`combat.defence_taken`, opt-in), refused with the reason of `defence_taken.REFUSED`,
 or "row, no consumer" / "refused by the lexicon" (the reason the stat text gives).
@@ -74,8 +74,8 @@ def main():
     args = ap.parse_args()
     ps = passives.capture(args.install.resolve(), args.tools.resolve())
     gs = gear.capture(args.install.resolve(), args.tools.resolve())
-    pi = passives.load(ps, content_hash(ps), lexicon=5)
-    gi = gear.load(gs, content_hash(gs), lexicon=5)
+    pi = passives.load(ps, content_hash(ps), lexicon=4)
+    gi = gear.load(gs, content_hash(gs), lexicon=4)
     nodes, mods = collections.Counter(), collections.Counter()
     for n in ps["nodes"]:
         for s, _ in n["stats"]:
@@ -91,7 +91,7 @@ def main():
         derived = pi.derived.get(stat) or gi.derived.get(stat)
         label, detail = outcome(derived, stat)
         table[fam][(label, detail)].append(stat)
-    lines = ["# Defensive stat families (client build, stat lexicon 5)", "",
+    lines = ["# Defensive stat families (client build, stat lexicon 4)", "",
              "Passive nodes and mods that carry each stat id; a stat counts once per node or mod (a stat on both counts in both columns).", "",
              "## Summary", "", "| family | outcome | stats | nodes | mods |", "|---|---|---:|---:|---:|"]
     for fam, _ in FAMILIES:

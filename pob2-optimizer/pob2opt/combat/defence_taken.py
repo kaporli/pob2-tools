@@ -1,6 +1,6 @@
 """Defence stats the survival model reads (opt-in, #316): damage taken, damage taken as, physical reduction, block, deflection and recoup.
 
-`split` takes the defence rows of a build (stat lexicon version 5, `catalog.client_stats`) and returns the rows it does not read, what
+`split` takes the defence rows of a build (stat lexicon version 4, `catalog.client_stats`) and returns the rows it does not read, what
 it applied, what it left out and why, and a `Mitigation` with the sums. `fields` turns a `Mitigation` and the character's pools into the
 keyword arguments of `incoming.Defences`. Nothing here runs unless the caller asks for it, so the default engine is unchanged.
 Model choices and the stats still refused: docs/specs/defence-stats.md.
@@ -14,9 +14,12 @@ Rules, each from the client wording of the stat:
 * Block: the chance is round(sum of BASE x (1 + increased / 100) x more), at most the maximum (client base plus modifiers, or the override,
   at most BLOCK_CHANCE_CAP). A shield base's block chance is not in the armour bases snapshot, so it counts 0. A block prevents
   `block_effect` percent of the hit.
-* Deflection: rating = flat + (Evasion x share + Armour x share) x (1 + increased / 100) x more; a deflected hit prevents the client base plus
-  modifiers (0 to 100) percent. The chance has no client source (catalog.engine_constants).
-* Recoup: the share of the damage taken that is recovered over 8 seconds, per resource and per damage type.
+* Deflection: rating = (flat + Evasion x share + Armour x share) x (1 + increased / 100) x more, one pool (the client says "increased
+  Deflection Rating" and that Energy Shield recharge modifiers can also apply to it); a deflected hit prevents the client base plus
+  modifiers (0 to 100) percent. It applies to attacks, not spells. The chance has no client source (catalog.engine_constants).
+* Block applies to Strikes and Projectiles that can be blocked (`incoming.SourcedHit`).
+* Recoup: the share of the damage taken that is recovered over the seconds the client gives (KeywordPopups `Recoup`, 8; client constants
+  /3), per resource and per damage type.
 """
 from __future__ import annotations
 
@@ -29,9 +32,7 @@ from . import modifiers
 
 TYPES = ("physical", "lightning", "cold", "fire", "chaos")
 ELEMENTS = ("fire", "cold", "lightning")
-BLOCK_SOURCES = ("melee", "projectile", "spell", "spell_projectile")
 RESOURCES = ("Life", "Mana", "EnergyShield")
-RECOUP_SECONDS = 8  # the client text gives no duration for the default recoup; the 4 second wording is a separate stat
 ON_BLOCK = ("when you Block",)
 
 _TAKEN_TEXT = re.compile(r"^text:(fire|cold|lightning|chaos|elemental)_damage_taken$")
@@ -89,7 +90,7 @@ class Mitigation:
     deflect_inc: float = 0
     deflect_more: float = 1.0
     deflect_effect: float = 0
-    deflect_flat: float = 0  # flat rating: no client row reads unconditionally; set by a caller
+    deflect_flat: float = 0  # `additional_deflection_rating`: +N to Deflection Rating
     gain: dict = field(default_factory=lambda: {r: 0 for r in RESOURCES})
     recoup: dict = field(default_factory=dict)  # (type or "", resource) -> percent
 
@@ -210,6 +211,8 @@ def split(rows, conditions=frozenset(), counts=None):
                 m.deflect_armour += v
             elif name == "DeflectEffect" and kind == "BASE":
                 m.deflect_effect += v
+            elif name == "text:deflection_rating" and kind == "BASE":
+                m.deflect_flat += v
             elif name == "text:deflection_rating" and kind == "INC":
                 m.deflect_inc += v
             elif name == "text:deflection_rating" and kind == "MORE":
@@ -254,12 +257,12 @@ def _rnd(x):
 
 
 def block_chances(m, base_max):
-    """{source: percent} of the four block sources and the maximum used. base_max: the client base maximum block (Character.ot)."""
+    """({source: percent} of the block sources, the maximum used). base_max: the client base maximum block (Character.ot)."""
     top = min(m.block_override if m.block_override is not None else base_max + m.block_max, BLOCK_CHANCE_CAP)
     mod = (1 + m.block_inc / 100) * m.block_more
     plain = min(_rnd(m.block_base * mod), top)
     projectile = min(plain + m.block_projectile * mod, top)
-    return {"melee": plain, "projectile": projectile, "spell": plain, "spell_projectile": max(plain, projectile)}, top
+    return {"strike": plain, "projectile": projectile}, top
 
 
 def taken_multipliers(m):
@@ -293,10 +296,10 @@ def fields(m, armour, evasion, rules):
     if m.deflect_evasion or m.deflect_armour or m.deflect_flat:
         if rules.deflect_effect_base is None:
             raise ValueError("deflection needs a client constants /3 snapshot")
-        # Increased deflection rating scales what is gained from evasion and armour, not a flat amount (engine model choice, checked
-        # against the reference results in docs/evidence/defence-taken-316).
-        gained = evasion * m.deflect_evasion / 100 + armour * m.deflect_armour / 100
-        out["deflection"] = m.deflect_flat + gained * (1 + m.deflect_inc / 100) * m.deflect_more
+        # One pool: increased and more deflection rating scale the flat rating and what is gained from evasion and armour alike (the client
+        # text; the reference results scale only the gained part, see docs/specs/defence-stats.md).
+        gained = m.deflect_flat + evasion * m.deflect_evasion / 100 + armour * m.deflect_armour / 100
+        out["deflection"] = gained * (1 + m.deflect_inc / 100) * m.deflect_more
         out["deflect_effect"] = min(max(rules.deflect_effect_base + m.deflect_effect, 0), 100)
     if any(m.gain.values()):
         out["block_gain"] = (m.gain["Life"], m.gain["Mana"], m.gain["EnergyShield"])
@@ -305,11 +308,11 @@ def fields(m, armour, evasion, rules):
     return out
 
 
-def recoup_report(m, result, seconds=RECOUP_SECONDS, rate_mod=None):
+def recoup_report(m, result, seconds, rate_mod=None):
     """{resource: {"percent", "total", "per_s_max", "per_s_avg"}} for the resources with a recoup row.
 
     result: an `incoming.survival` result of a `Defences` with `tracked` set (its `recoupable` is the damage that reached the pools while the
-    hits were counted). percent: the recoup share times the recovery rate of the resource (`rate_mod`, default 1). total: that share of the
+    hits were counted). seconds: the recoup time the client gives (`Constants.recoup_seconds`). percent: the recoup share times the recovery rate of the resource (`rate_mod`, default 1). total: that share of the
     recoupable damage (a type's own share on that type's damage). per_s_max: total over `seconds`; per_s_avg: total over the survival time
     plus `seconds`. Recoup is reported, it is not part of the hit count. A build that never dies has no damage to recoup: {}.
     """
