@@ -1,0 +1,565 @@
+{
+ "links": "41a07a40e421d420dac3802ad08656d2c3f217942a3d9b847f230874ec013d90",
+ "rows": [
+  {
+   "candidates": {
+    "AncestralSpiritCaster": [],
+    "AncestralSpiritHulk": [],
+    "AncestralSpiritTurtle": [],
+    "AncestralSpiritWarhorn": []
+   },
+   "client_rule": null,
+   "in_links": true,
+   "pob_minions": [
+    "AncestralSpiritTurtle",
+    "AncestralSpiritHulk",
+    "AncestralSpiritCaster",
+    "AncestralSpiritWarhorn"
+   ],
+   "pob_names": {
+    "AncestralSpiritCaster": "Ancestral Jadecaster",
+    "AncestralSpiritHulk": "Ancestral Jade Hulk",
+    "AncestralSpiritTurtle": "Ancestral Spirit Turtle",
+    "AncestralSpiritWarhorn": "Ancestral Warhorn"
+   },
+   "skill": "AncestralSpiritsPlayer"
+  },
+  {
+   "candidates": {
+    "AzmerianSwarm": []
+   },
+   "client_rule": null,
+   "in_links": true,
+   "pob_minions": [
+    "AzmerianSwarm"
+   ],
+   "pob_names": {
+    "AzmerianSwarm": "[DNT] Azmerian Wisp Swarm"
+   },
+   "skill": "AzmerianSwarmPlayer"
+  },
+  {
+   "candidates": {
+    "BeetleMinion": [
+     "Metadata/Monsters/Monsters/CorpseBeetlePlayerSummoned",
+     "Metadata/Monsters/Monsters/BeetleSwarmBeetlePlayerSummoned"
+    ]
+   },
+   "client_rule": null,
+   "in_links": true,
+   "pob_minions": [
+    "BeetleMinion"
+   ],
+   "pob_names": {
+    "BeetleMinion": "Corpse Beetle"
+   },
+   "skill": "CorpseBeetlesPlayer"
+  },
+  {
+   "candidates": {
+    "HyenaMinion": [
+     "Metadata/Monsters/HyenaMonster/HyenaCompanionPlayerSummoned"
+    ]
+   },
+   "client_rule": null,
+   "in_links": true,
+   "pob_minions": [
+    "HyenaMinion"
+   ],
+   "pob_names": {
+    "HyenaMinion": "Cackling Companion"
+   },
+   "skill": "HyenaCacklePlayer"
+  },
+  {
+   "candidates": {
+    "ManifestWeapon": [
+     "Metadata/Monsters/AnimatedItem/AnimatedWeaponPlayerSummoned"
+    ]
+   },
+   "client_rule": null,
+   "in_links": true,
+   "pob_minions": [
+    "ManifestWeapon"
+   ],
+   "pob_names": {
+    "ManifestWeapon": "Animated Weapon"
+   },
+   "skill": "ManifestWeaponPlayer"
+  },
+  {
+   "candidates": {
+    "SummonedRagingSpirit": [
+     "Metadata/Monsters/RagingSpirit/RagingSpiritPlayerSummoned"
+    ]
+   },
+   "client_rule": null,
+   "in_links": true,
+   "pob_minions": [
+    "SummonedRagingSpirit"
+   ],
+   "pob_names": {
+    "SummonedRagingSpirit": "Raging Spirit"
+   },
+   "skill": "RagingSpiritsPlayer"
+  },
+  {
+   "candidates": {
+    "RaisedZombie": [
+     "Metadata/Monsters/Zombies/PlayerSummoned/PlayerSummonedZombie_",
+     "Metadata/Monsters/Zombies/PlayerSummoned/PlayerSummonedZombieSkinArmOfSaresh"
+    ]
+   },
+   "client_rule": null,
+   "in_links": true,
+   "pob_minions": [
+    "RaisedZombie"
+   ],
+   "pob_names": {
+    "RaisedZombie": "Raised Zombie"
+   },
+   "skill": "RaiseZombiePlayer"
+  },
+  {
+   "candidates": {
+    "RavenousSwarm": [
+     "Metadata/Monsters/Daemon/RavenousSwarmPlayer/RavenousSwarmPlayerSummoned"
+    ]
+   },
+   "client_rule": null,
+   "in_links": true,
+   "pob_minions": [
+    "RavenousSwarm"
+   ],
+   "pob_names": {
+    "RavenousSwarm": "Ravenous Swarm"
+   },
+   "skill": "RavenousSwarmPlayer"
+  },
+  {
+   "candidates": {
+    "SummonedRhoa": [
+     "Metadata/Monsters/RhoaPlayerSummoned/RhoaPlayerSummoned",
+     "Metadata/Monsters/RhoaPlayerSummoned/HonourGuardRhoaPlayerSummoned",
+     "Metadata/Monsters/RhoaPlayerSummoned/RitualRhoaPlayerSummoned",
+     "Metadata/Monsters/RhoaPlayerSummoned/DeliriumRhoaPlayerSummoned",
+     "Metadata/Monsters/RhoaPlayerSummoned/KaruiRhoaPlayerSummoned",
+     "Metadata/Monsters/RhoaPlayerSummoned/MediRhoaPlayerSummoned"
+    ]
+   },
+   "client_rule": null,
+   "in_links": true,
+   "pob_minions": [
+    "SummonedRhoa"
+   ],
+   "pob_names": {
+    "SummonedRhoa": "Rhoa Companion"
+   },
+   "skill": "RhoaMountPlayer"
+  },
+  {
+   "candidates": {
+    "AzmerianWolf": []
+   },
+   "client_rule": null,
+   "in_links": true,
+   "pob_minions": [
+    "AzmerianWolf"
+   ],
+   "pob_names": {
+    "AzmerianWolf": "Azmerian Wolf"
+   },
+   "skill": "SummonAzmerianWolfPlayer"
+  },
+  {
+   "candidates": {
+    "FireDjinn": []
+   },
+   "client_rule": null,
+   "in_links": true,
+   "pob_minions": [
+    "FireDjinn"
+   ],
+   "pob_names": {
+    "FireDjinn": "Ruzhan, the Blazing Sword"
+   },
+   "skill": "SummonFireDjinnPlayer"
+  },
+  {
+   "candidates": {
+    "SummonedHellhound": [
+     "Metadata/Monsters/Hellhound/HellhoundPlayerSummoned"
+    ]
+   },
+   "client_rule": null,
+   "in_links": true,
+   "pob_minions": [
+    "SummonedHellhound"
+   ],
+   "pob_names": {
+    "SummonedHellhound": "Infernal Hound"
+   },
+   "skill": "SummonInfernalHoundPlayer"
+  },
+  {
+   "candidates": {
+    "SandDjinn": []
+   },
+   "client_rule": null,
+   "in_links": true,
+   "pob_minions": [
+    "SandDjinn"
+   ],
+   "pob_names": {
+    "SandDjinn": "Kelari, the Tainted Sands"
+   },
+   "skill": "SummonSandDjinnPlayer"
+  },
+  {
+   "candidates": {
+    "RaisedSkeletonArsonist": [
+     "Metadata/Monsters/Skeletons/PlayerSummoned/SkeletonArsonistPlayerSummoned",
+     "Metadata/Monsters/Skeletons/PlayerSummoned/SkeletonArsonistPlayerSummonedInfernalist",
+     "Metadata/Monsters/Skeletons/PlayerSummoned/SkeletonArsonistPlayerSummonedLich",
+     "Metadata/Monsters/Skeletons/PlayerSummoned/SkeletonArsonistPlayerSummonedExaltedDead_"
+    ]
+   },
+   "client_rule": null,
+   "in_links": true,
+   "pob_minions": [
+    "RaisedSkeletonArsonist"
+   ],
+   "pob_names": {
+    "RaisedSkeletonArsonist": "Skeletal Arsonist"
+   },
+   "skill": "SummonSkeletalArsonistsPlayer"
+  },
+  {
+   "candidates": {
+    "RaisedSkeletonBrute": [
+     "Metadata/Monsters/Skeletons/PlayerSummoned/SkeletonBrutePlayerSummoned_",
+     "Metadata/Monsters/Skeletons/PlayerSummoned/SkeletonBrutePlayerSummonedInfernalist",
+     "Metadata/Monsters/Skeletons/PlayerSummoned/SkeletonBrutePlayerSummonedLich",
+     "Metadata/Monsters/Skeletons/PlayerSummoned/SkeletonBrutePlayerSummonedExaltedDead"
+    ]
+   },
+   "client_rule": null,
+   "in_links": true,
+   "pob_minions": [
+    "RaisedSkeletonBrute"
+   ],
+   "pob_names": {
+    "RaisedSkeletonBrute": "Skeletal Brute"
+   },
+   "skill": "SummonSkeletalBrutesPlayer"
+  },
+  {
+   "candidates": {
+    "RaisedSkeletonCleric": [
+     "Metadata/Monsters/Skeletons/PlayerSummoned/SkeletonClericPlayerSummoned_",
+     "Metadata/Monsters/Skeletons/PlayerSummoned/SkeletonClericPlayerSummonedInfernalist",
+     "Metadata/Monsters/Skeletons/PlayerSummoned/SkeletonClericPlayerSummonedLich",
+     "Metadata/Monsters/Skeletons/PlayerSummoned/SkeletonClericPlayerSummonedExaltedDead"
+    ]
+   },
+   "client_rule": null,
+   "in_links": true,
+   "pob_minions": [
+    "RaisedSkeletonCleric"
+   ],
+   "pob_names": {
+    "RaisedSkeletonCleric": "Skeletal Cleric"
+   },
+   "skill": "SummonSkeletalClericsPlayer"
+  },
+  {
+   "candidates": {
+    "RaisedSkeletonFrostMage": [
+     "Metadata/Monsters/Skeletons/PlayerSummoned/SkeletonFrostMagePlayerSummoned",
+     "Metadata/Monsters/Skeletons/PlayerSummoned/SkeletonFrostMagePlayerSummonedInfernalist",
+     "Metadata/Monsters/Skeletons/PlayerSummoned/SkeletonFrostMagePlayerSummonedLich",
+     "Metadata/Monsters/Skeletons/PlayerSummoned/SkeletonFrostMagePlayerSummonedExaltedDead"
+    ]
+   },
+   "client_rule": null,
+   "in_links": true,
+   "pob_minions": [
+    "RaisedSkeletonFrostMage"
+   ],
+   "pob_names": {
+    "RaisedSkeletonFrostMage": "Skeletal Frost Mage"
+   },
+   "skill": "SummonSkeletalFrostMagesPlayer"
+  },
+  {
+   "candidates": {
+    "RaisedSkeletonReaver": [
+     "Metadata/Monsters/Skeletons/PlayerSummoned/SkeletonReaverPlayerSummoned",
+     "Metadata/Monsters/Skeletons/PlayerSummoned/SkeletonReaverPlayerSummonedInfernalist",
+     "Metadata/Monsters/Skeletons/PlayerSummoned/SkeletonReaverPlayerSummonedLich_",
+     "Metadata/Monsters/Skeletons/PlayerSummoned/SkeletonReaverPlayerSummonedExaltedDead"
+    ]
+   },
+   "client_rule": null,
+   "in_links": true,
+   "pob_minions": [
+    "RaisedSkeletonReaver"
+   ],
+   "pob_names": {
+    "RaisedSkeletonReaver": "Skeletal Reaver"
+   },
+   "skill": "SummonSkeletalReaversPlayer"
+  },
+  {
+   "candidates": {
+    "RaisedSkeletonSniper": [
+     "Metadata/Monsters/Skeletons/PlayerSummoned/SkeletonArcherPlayerSummoned",
+     "Metadata/Monsters/Skeletons/PlayerSummoned/SkeletonArcherPlayerSummonedInfernalist",
+     "Metadata/Monsters/Skeletons/PlayerSummoned/SkeletonArcherPlayerSummonedLich",
+     "Metadata/Monsters/Skeletons/PlayerSummoned/SkeletonArcherPlayerSummonedExaltedDead"
+    ]
+   },
+   "client_rule": null,
+   "in_links": true,
+   "pob_minions": [
+    "RaisedSkeletonSniper"
+   ],
+   "pob_names": {
+    "RaisedSkeletonSniper": "Skeletal Sniper"
+   },
+   "skill": "SummonSkeletalSnipersPlayer"
+  },
+  {
+   "candidates": {
+    "RaisedSkeletonStormMage": [
+     "Metadata/Monsters/Skeletons/PlayerSummoned/SkeletonStormMagePlayerSummoned_",
+     "Metadata/Monsters/Skeletons/PlayerSummoned/SkeletonStormMagePlayerSummonedInfernalist",
+     "Metadata/Monsters/Skeletons/PlayerSummoned/SkeletonStormMagePlayerSummonedLich",
+     "Metadata/Monsters/Skeletons/PlayerSummoned/SkeletonStormMagePlayerSummonedExaltedDead"
+    ]
+   },
+   "client_rule": null,
+   "in_links": true,
+   "pob_minions": [
+    "RaisedSkeletonStormMage"
+   ],
+   "pob_names": {
+    "RaisedSkeletonStormMage": "Skeletal Storm Mage"
+   },
+   "skill": "SummonSkeletalStormMagesPlayer"
+  },
+  {
+   "candidates": {
+    "RaisedSkeletonWarriors": [
+     "Metadata/Monsters/Skeletons/PlayerSummoned/SkeletonWarriorPlayerSummoned",
+     "Metadata/Monsters/Skeletons/PlayerSummoned/SkeletonWarriorPlayerSummonedInfernalist",
+     "Metadata/Monsters/Skeletons/PlayerSummoned/SkeletonWarriorPlayerSummonedLich",
+     "Metadata/Monsters/Skeletons/PlayerSummoned/SkeletonWarriorPlayerSummonedExaltedDead"
+    ]
+   },
+   "client_rule": null,
+   "in_links": true,
+   "pob_minions": [
+    "RaisedSkeletonWarriors"
+   ],
+   "pob_names": {
+    "RaisedSkeletonWarriors": "Skeletal Warrior"
+   },
+   "skill": "SummonSkeletalWarriorsPlayer"
+  },
+  {
+   "candidates": {
+    "MistRaven": []
+   },
+   "client_rule": null,
+   "in_links": true,
+   "pob_minions": [
+    "MistRaven"
+   ],
+   "pob_names": {
+    "MistRaven": "Raven Conspiracy"
+   },
+   "skill": "SummonSpiralingConspiracyPlayer"
+  },
+  {
+   "candidates": {
+    "WaterDjinn": []
+   },
+   "client_rule": null,
+   "in_links": true,
+   "pob_minions": [
+    "WaterDjinn"
+   ],
+   "pob_names": {
+    "WaterDjinn": "Navira, the Last Mirage"
+   },
+   "skill": "SummonWaterDjinnPlayer"
+  },
+  {
+   "candidates": {
+    "TacticianMinion": []
+   },
+   "client_rule": null,
+   "in_links": true,
+   "pob_minions": [
+    "TacticianMinion"
+   ],
+   "pob_names": {
+    "TacticianMinion": "Artillery Squad"
+   },
+   "skill": "SupportingFirePlayer"
+  },
+  {
+   "candidates": {
+    "LivingLightning": [
+     "Metadata/Monsters/Monsters/LivingLightningPlayerSummoned"
+    ]
+   },
+   "client_rule": null,
+   "in_links": false,
+   "pob_minions": [
+    "LivingLightning"
+   ],
+   "pob_names": {
+    "LivingLightning": "Living Lightning"
+   },
+   "skill": "TriggeredLivingLightningAttackPlayer"
+  },
+  {
+   "candidates": {
+    "LivingLightning": [
+     "Metadata/Monsters/Monsters/LivingLightningPlayerSummoned"
+    ]
+   },
+   "client_rule": null,
+   "in_links": false,
+   "pob_minions": [
+    "LivingLightning"
+   ],
+   "pob_names": {
+    "LivingLightning": "Living Lightning"
+   },
+   "skill": "TriggeredLivingLightningAttackPlayerTwo"
+  },
+  {
+   "candidates": {
+    "LivingLightning": [
+     "Metadata/Monsters/Monsters/LivingLightningPlayerSummoned"
+    ]
+   },
+   "client_rule": null,
+   "in_links": false,
+   "pob_minions": [
+    "LivingLightning"
+   ],
+   "pob_names": {
+    "LivingLightning": "Living Lightning"
+   },
+   "skill": "TriggeredLivingLightningSpellPlayer"
+  },
+  {
+   "candidates": {
+    "LivingLightning": [
+     "Metadata/Monsters/Monsters/LivingLightningPlayerSummoned"
+    ]
+   },
+   "client_rule": null,
+   "in_links": false,
+   "pob_minions": [
+    "LivingLightning"
+   ],
+   "pob_names": {
+    "LivingLightning": "Living Lightning"
+   },
+   "skill": "TriggeredLivingLightningSpellPlayerTwo"
+  },
+  {
+   "candidates": {
+    "UnearthBoneConstruct": [
+     "Metadata/Monsters/SkeletalConstruct/BoneConstructPlayerSummoned"
+    ]
+   },
+   "client_rule": null,
+   "in_links": true,
+   "pob_minions": [
+    "UnearthBoneConstruct"
+   ],
+   "pob_names": {
+    "UnearthBoneConstruct": "Bone Crawler"
+   },
+   "skill": "UnearthPlayer"
+  },
+  {
+   "candidates": {
+    "Wardbound": [
+     "Metadata/Monsters/LeagueExpeditionNew/PlayerSummoned/WardboundMinionPlayerSummoned"
+    ]
+   },
+   "client_rule": null,
+   "in_links": true,
+   "pob_minions": [
+    "Wardbound"
+   ],
+   "pob_names": {
+    "Wardbound": "Wardbound Caster"
+   },
+   "skill": "WardboundMinionsPlayer"
+  },
+  {
+   "candidates": {
+    "BearCompanion": [
+     "Metadata/Monsters/CompanionBear/CompanionBearPlayerSummoned"
+    ]
+   },
+   "client_rule": null,
+   "in_links": true,
+   "pob_minions": [
+    "BearCompanion"
+   ],
+   "pob_names": {
+    "BearCompanion": "Wild Bear Spirit"
+   },
+   "skill": "WildProtectorPlayer"
+  },
+  {
+   "candidates": {
+    "WolfMinion": [
+     "Metadata/Monsters/Wolves/WolfCompanionPlayerSummoned",
+     "Metadata/Monsters/Wolves/WolfCompanionPlayerSummonedBloody",
+     "Metadata/Monsters/Wolves/WolfCompanionPlayerSummonedAtmohua",
+     "Metadata/Monsters/Wolves/IceWolfPlayerSummoned"
+    ]
+   },
+   "client_rule": null,
+   "in_links": true,
+   "pob_minions": [
+    "WolfMinion"
+   ],
+   "pob_names": {
+    "WolfMinion": "Wolf Companion"
+   },
+   "skill": "WolfPackPlayer"
+  },
+  {
+   "candidates": {
+    "WolfMinion": [
+     "Metadata/Monsters/Wolves/WolfCompanionPlayerSummoned",
+     "Metadata/Monsters/Wolves/WolfCompanionPlayerSummonedBloody",
+     "Metadata/Monsters/Wolves/WolfCompanionPlayerSummonedAtmohua",
+     "Metadata/Monsters/Wolves/IceWolfPlayerSummoned"
+    ]
+   },
+   "client_rule": null,
+   "in_links": true,
+   "pob_minions": [
+    "WolfMinion"
+   ],
+   "pob_names": {
+    "WolfMinion": "Wolf Companion"
+   },
+   "skill": "WolfPounceSummonWolfPlayer"
+  }
+ ],
+ "schema": "check_minion_links_pob/1",
+ "snapshot": "143273ade83b45e8a14c2642bc4e083c3272814277c5719ef3e81e1fe12bf22f"
+}
