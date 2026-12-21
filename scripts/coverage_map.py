@@ -287,6 +287,13 @@ def elemental_claims():
     return {s: "elemental ailment model (opt-in, score_elemental)" for s in elemental_ailments.VOCAB}
 
 
+def leech_claims():
+    """{stat id: reader} the opt-in leech, regeneration and recovery model (`combat.leech`, `ClientScorer(leech=)`, #354) consumes from
+    the nodes and worn items. Skill and support stats of the same ids are not claimed: the model does not read them."""
+    from pob2opt.combat import leech
+    return leech.claims()
+
+
 def family_of(stat, text=""):
     """(family, package text) of a stat id and its English description."""
     hay = stat + " | " + text
@@ -389,6 +396,7 @@ def analyse(data, lex_version=2):
     words = {k: _english(v) for k, v in texts.items()}
     claims_skill, claims_gear = skill_claims(), gear_claims()
     claims_elemental = elemental_claims()
+    claims_leech = leech_claims()
     claims_skill = {**claims_elemental, **claims_skill}
     dep = deployed_claims(data.get("deployables"))
     flask_own, flask_global, flask_part_own, flask_part_global = flask_claims()
@@ -405,6 +413,8 @@ def analyse(data, lex_version=2):
                 memo[stat] = ("modeled", claims_minion_mod[stat], "")
             elif stat in claims_elemental:
                 memo[stat] = ("modeled", claims_elemental[stat], "")
+            elif stat in claims_leech:
+                memo[stat] = ("modeled", claims_leech[stat], "")
             elif stat in dep["mod_stats"]:
                 memo[stat] = ("modeled", "combat/deployables.py (opt-in deployables model)", "")
             elif k:  # a keystone granted by a node, an item or a jewel arrives as a FLAG row read by the keystone rules

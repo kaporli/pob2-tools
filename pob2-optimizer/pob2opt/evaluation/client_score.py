@@ -17,7 +17,7 @@ from fractions import Fraction
 from ..catalog import armour_bases, class_base, client_constants, gear, implicits, monster_stats
 from ..catalog import passives as passives_catalog
 from ..catalog.passives import DEFENCE_NAMES
-from ..combat import ailments as ailments_module, charges as charges_module, elemental as elemental_module, defence_taken, incoming, mana_model, modifiers
+from ..combat import ailments as ailments_module, charges as charges_module, elemental as elemental_module, defence_taken, incoming, leech as leech_module, mana_model, modifiers
 from ..combat import flasks as flask_module
 from ..combat.damage_replay import DamageReplay, HitRequest
 from ..combat.defences import defences
@@ -311,7 +311,7 @@ class ClientScorer:
 
     def __init__(self, replay: DamageReplay, costs: dict, armour=None, pins=None, threshold=THRESHOLD, monsters=None,
                  snapshots=None, coverage="rows", mana=False, charges=None, tree="", mages_legacy=None, uptime=None, buffs=None,
-                 ailments=None, skill_dot=None, flasks=None):
+                 ailments=None, skill_dot=None, flasks=None, leech=None, leech_scenario=None):
         index, passives, gear, rules, weapon_rows = replay.inputs
         if index is None or passives is None or gear is None or replay.rule not in ("typed-hit/5", "typed-hit/6", "typed-hit/8"):
             raise ValueError("a whole-build score needs an engine with class base, passives and gear (typed-hit/5 or later)")
@@ -336,6 +336,7 @@ class ClientScorer:
                      + ("+options" if getattr(passives, "overrides", None) is not None else "")
                      + ("+buffs" if buffs is not None else "")
                      + ("+flasks" if flasks is not None else "")
+                     + ("+leech" if leech is not None else "")
                      + {"": "", "on-tree": "+tree", "connected": "+tree-connected"}[tree])
         # #303 (opt-in): "on-tree" refuses a build that allocates a node off the passive tree; "connected" also one not joined
         # to the class start. Needs the passives snapshot with the tree (catalog.passives/4).
@@ -343,6 +344,8 @@ class ClientScorer:
             raise ValueError("a tree check needs the passives snapshot with the tree (catalog.passives/4)")
         self.tree = tree
         self.mana = bool(mana)
+        self.leech = leech  # #354, opt-in: a catalog.leech/1 snapshot (leech, regeneration, recovery on hit and kill in the survival)
+        self.leech_scenario = leech_scenario if leech_scenario is not None else leech_module.Scenario()
         # #298 (opt-in): the skill charges snapshot lets a build carry a charge method (`Build.charges`).
         self.charges = charges
         # (opt-in): the Mage's Legacy snapshot; `from_client` attaches it to the gear index of the replay it builds.
@@ -418,6 +421,31 @@ class ClientScorer:
                                 physical_per_use=dict(b.after).get("physical", Fraction(0)), hit_pct=b.hit_pct or 0,
                                 conditions=build.conditions, counts=dict(build.counts))
         return {**{k: _sig(v) if isinstance(v, float) else v for k, v in out.items()}, "mind_over_matter": mom}
+
+    def _leech(self, build, d, b, bound, rate, flags, hand):
+        """(report, rates per second) of leech, regeneration and recovery on hit and on kill (opt-in, `combat.leech`, #354)."""
+        opts = modifiers.options_of(self.passives, build.class_name, build.ascendancy)
+        raw = mana_model.raw_stats(self.passives, self.gear, tuple(build.nodes), tuple(build.items), **opts)
+        scn = self.leech_scenario
+        scn = replace(scn, enemy_level=build.enemy_level if build.enemy_level is not None else scn.enemy_level,
+                      rarity=build.rarity if build.rarity != "Normal" else scn.rarity)
+        scope = "attack" if "Attack" in self.replay._tags[build.skill] else "spell"
+        landed = float(rate * bound.strikes * Fraction(b.hit_pct or 0, 100))
+        rep = leech_module.report(self.leech, raw, {"life": d["Life"], "mana": d["Mana"], "energy_shield": d["EnergyShield"]},
+                                  {t: v for t, v in b.after}, landed, float(b.crit_pct) / 100, scope, build.level, scn, flags,
+                                  hand or "Weapon 1")
+        per = rep["per_second"]
+        rates = {"life": per["life"], "mana": per["mana"], "energy_shield": per["energy_shield"]}
+        return rep, rates
+
+    @staticmethod
+    def _plain(x):
+        """A report with floats to 12 significant digits and keys as text."""
+        if isinstance(x, dict):
+            return {(k if isinstance(k, str) else "/".join(k)): ClientScorer._plain(v) for k, v in x.items()}
+        if isinstance(x, (list, tuple, set, frozenset)):
+            return [ClientScorer._plain(v) for v in (sorted(x) if isinstance(x, (set, frozenset)) else x)]
+        return _sig(x) if isinstance(x, float) else x
 
     def _flask_report(self, build, stats=None):
         """#332: the `combat.flasks` report of the build's worn flasks and charms. The rest of the build's stats (nodes, worn mods, jewels)
@@ -1027,11 +1055,38 @@ class ClientScorer:
                                       "damage_chance": inc_hit.damage_chance,
                                       "recoup": (defence_taken.recoup_report(d["mitigation"]["sums"], s, self.rules.recoup_seconds)
                                                    if d["mitigation"]["sums"].recoup else {})}
+        if self.leech is not None:
+            # Opt-in (#354): leech, regeneration, recovery on hit and on kill. The hits-to-die search becomes a timeline with them.
+            try:
+                rep, rates = self._leech(build, d, b, bound, rate, flags, hand)
+            except ValueError as exc:
+                return self._finish(self._refused(["leech: " + str(exc)]))
+            if flask_rep is not None:  # the flask recovery of #332 keeps counting beside it
+                rates = {**rates, "life": rates["life"] + flask_rep["rates"]["life_per_s"], "mana": rates["mana"] + flask_rep["rates"]["mana_per_s"]}
+            recharge = rep["recharge_per_second"] if d["EnergyShield"] else 0.0
+            tl = None
+            if hit.hit_rate and (any(rates.values()) or recharge):
+                tl = leech_module.survives(pools, hit, self.rules, enemy.window_s, rates, recharge, rep["recharge_delay_s"])
+                survival["survives"] = tl["survives"]
+            survival["recovery"] = {k: (_sig(v) if isinstance(v, float) else v) for k, v in
+                                    {"life_per_s": rates["life"], "mana_per_s": rates["mana"], "energy_shield_per_s": rates["energy_shield"],
+                                     "energy_shield_recharge_per_s": recharge, "energy_shield_recharge_delay_s": rep["recharge_delay_s"]}.items()}
+            survival["recovery"].update(
+                leech=self._plain(rep["leech"]), regeneration=self._plain(rep["regeneration"]), on_hit=self._plain(rep["on_hit"]),
+                on_kill=self._plain(rep["on_kill"]), stats_read=rep["stats_read"], unread=rep["unread"], scenario=rep["scenario"],
+                timeline=None if tl is None else {"died_at_s": None if tl["died_at_s"] is None else _sig(tl["died_at_s"]),
+                                                  "life_left": _sig(tl["life_left"]), "energy_shield_left": _sig(tl["energy_shield_left"])})
         if self.mana:
             try:
                 survival["mana"] = self._mana(build, d, b, bound, rate, mom, flags)
             except ValueError as exc:
                 return self._finish(self._refused(["mana: " + str(exc)]))
+            if self.leech is not None:
+                # Sustain with the leech model: its Mana per second (regeneration, leech, on hit, on kill) against the skill's Mana cost.
+                cost = survival["mana"]["cost_per_second"]
+                gain = rates["mana"]
+                survival["recovery"]["mana_sustain"] = {"gain_per_s": _sig(gain), "cost_per_s": cost,
+                                                        "ratio": None if not cost else _sig(gain / cost), "sustains": gain >= cost}
         if probe is not None:
             probe.update(crit_pct=float(b.crit_pct), melee="Melee" in self.replay.skill_tags(build.skill), breakdown=b, strikes=bound.strikes,
                          ailment_hit=(b.ranges, b.crit_multiplier, b.crit_pct, b.hit_pct, rate * bound.strikes))
@@ -1103,6 +1158,8 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", cove
     "buffs" (catalog.skill_buffs/1, #320: a build may carry `combat.buffs.BuffSkill` values; the rule id gains `+buffs`) and
     "flasks" (catalog.flasks/1, #332: a build may carry `combat.flasks.Item`s; the flask effects change the pools, the flask recovery the
     survival timeline and `score_uptime` takes the flask uptimes; the rule id gains `+flasks`).
+    "leech" (catalog.leech/1, #354: leech, regeneration, recovery on hit and on kill in `survival["recovery"]`, and the survival timeline with
+    them; the rule id gains `+leech`; the scorer's `leech_scenario` or the build's enemy level and rarity give the Leech Resistance).
     links2 (#313): cost, timing, profile and damage snapshots are the /2 captures (`gem_links2`: the additional effects of gems, such as
     Dreamer's Wrath, are replayable) and conversions is /3; the hashes are those of the /2 snapshots. Default False keeps every pin."""
     from ..catalog import (action_profiles, enemy_states, gear, jewels, keystones, passives as passives_catalog, skill_conversions, skill_costs, skill_timing, typed_v3)
@@ -1188,6 +1245,10 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", cove
     if "flasks" in hashes:
         from ..catalog import flasks as flask_catalog
         flasks_snap = flask_catalog.load(flask_catalog.capture(install, tools), hashes["flasks"])
+    leech_snap = None
+    if "leech" in hashes:  # #354, opt-in: leech, regeneration, recovery on hit and on kill (`ClientScorer(leech=)`)
+        from ..catalog import leech as leech_catalog
+        leech_snap = leech_catalog.load(leech_catalog.capture(install, tools), hashes["leech"])
     legacy_snap = None
     if "mages_legacy" in hashes:
         from ..catalog import mages_legacy
@@ -1212,7 +1273,7 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", cove
              + (("ailments",) if ailments_snap else ()) + (("skill_dot",) if skill_dot_rows else ()) + (("elemental",) if "elemental" in hashes else ())
              + (("item_quality",) if "item_quality" in hashes else ()) + (("marks",) if "marks" in hashes else ()) + (("buffs",) if buffs_snap else ())
              + (("socketables",) if "socketables" in hashes else ())
-             + (("flasks",) if flasks_snap else ()))
+             + (("flasks",) if flasks_snap else ()) + (("leech",) if leech_snap else ()))
     extra += tuple(k for k in ("dreamers_wrath", "granted") if k in hashes)  # #338, opt-in pins
     pins = {k: hashes[k] for k in PIN_KEYS + extra}
     if support_wording:
@@ -1224,7 +1285,7 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", cove
                          **({"keystones": keystone_snap} if keystone_snap else {}),
                          **({"enemy_states": states_snap} if states_snap else {})},
                         coverage, mana, charge_snap, tree, legacy_snap, uptime_snap, buffs_snap, ailments_snap, skill_dot_rows,
-                        flasks=flasks_snap)
+                        flasks=flasks_snap, leech=leech_snap)
     scorer.darkness = darkness_snap
     if "dreamers_wrath" in hashes:  # #338, opt-in: the explosion of the Herald of Chayula and the rules of Consume (`score_dreamers_wrath`)
         from ..catalog import dreamers_wrath as dw_catalog
