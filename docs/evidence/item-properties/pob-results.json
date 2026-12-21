@@ -1,0 +1,132 @@
+{
+ "per_corrupted_1": {
+  "with": [
+   1130,
+   4
+  ],
+  "without": [
+   1130,
+   0
+  ]
+ },
+ "per_corrupted_2": {
+  "with": [
+   1130,
+   8
+  ],
+  "without": [
+   1130,
+   0
+  ]
+ },
+ "per_corrupted_3": {
+  "with": [
+   1130,
+   12
+  ],
+  "without": [
+   1130,
+   0
+  ]
+ },
+ "per_socket_0": {
+  "with": [
+   1130,
+   0
+  ],
+  "without": [
+   1130,
+   0
+  ]
+ },
+ "per_socket_1": {
+  "with": [
+   1137,
+   0
+  ],
+  "without": [
+   1130,
+   0
+  ]
+ },
+ "per_socket_2": {
+  "with": [
+   1144,
+   0
+  ],
+  "without": [
+   1130,
+   0
+  ]
+ },
+ "quality_0": {
+  "with": [
+   0,
+   5
+  ],
+  "without": [
+   0,
+   5
+  ]
+ },
+ "quality_20": {
+  "with": [
+   7,
+   5.75
+  ],
+  "without": [
+   0,
+   5
+  ]
+ },
+ "quality_5": {
+  "with": [
+   1,
+   5.15
+  ],
+  "without": [
+   0,
+   5
+  ]
+ },
+ "req_attribute_increase": [
+  21,
+  21,
+  0
+ ],
+ "req_base": [
+  34,
+  0,
+  0
+ ],
+ "req_convert_to_dexterity": [
+  3,
+  6,
+  3
+ ],
+ "req_convert_to_intelligence": [
+  0,
+  0,
+  12
+ ],
+ "req_flat": [
+  44,
+  0,
+  0
+ ],
+ "req_flat_reduced": [
+  33,
+  0,
+  0
+ ],
+ "req_none": [
+  0,
+  0,
+  0
+ ],
+ "req_strength_and_intelligence": [
+  16,
+  0,
+  16
+ ]
+}

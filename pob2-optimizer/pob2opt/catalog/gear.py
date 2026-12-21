@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from ..chayula.client import read_tables
 from ..domain.identity import content_hash
-from . import passives
+from . import item_properties, passives
 from .passives import NO_STAT_TEXT, _exact_int, _list
 from .weapons import _field, _idx, _row, _str, _table
 
@@ -119,6 +119,7 @@ def item_modifiers(items, index: dict, weapons, scope: str = "all", jewel_slots:
     rows, refusals, local, slots = [], [], {}, set()
     partial, inactive, limits = {}, [], {}
     soc = getattr(index, "socketables", None)
+    props = getattr(index, "itemprops", None)
     for n, item in enumerate(_list(items, "items")):
         ctx = f"items[{n}]"
         if not isinstance(item, dict):
@@ -173,7 +174,9 @@ def item_modifiers(items, index: dict, weapons, scope: str = "all", jewel_slots:
                     mod_refused += [{"source": source, "stat": stat, "value": value, "reason": r} for r in legacy_refused]
                     legacy_refused = []  # once per item
                     continue
-                if stat in _LOCAL_ARMOUR and scope == "all":
+                if props is not None and stat in props.vocab:
+                    _item_property(props, stat, value, item, items, soc, block, source, mod_rows, mod_local, mod_refused)
+                elif stat in _LOCAL_ARMOUR and scope == "all":
                     if not is_armour:
                         raise ValueError(f"{mctx}: local armour stat {stat} on non-armour {slot} ({base_id})")
                     mod_rows += [{"source": source, "stat": stat, "name": name, "kind": kind, "value": value,
@@ -253,7 +256,9 @@ def _socketed(soc, item, ctx, slot, base_id, index, block, is_armour, scope, bon
         if core_id in soc.cores and any(st == soc.idol_unlock_stat and v for r in soc.rows_for(core_id, classes) for st, v in r["stats"]):
             unlock = True
             unlock_source.add(n)
-    scale = {typ: 100 + sum(v for st, v in stats if st == stat) for typ, stat in soc.effect.items()}
+    props = getattr(index, "itemprops", None)
+    extra = sum(v for st, v in stats if st == item_properties.SOCKETED_EFFECT) if props is not None else 0
+    scale = {typ: 100 + extra + sum(v for st, v in stats if st == soc.effect.get(typ)) for typ in soc.body["types"]}
     for n, core_id in enumerate(cores):
         if core_id not in soc.cores:
             raise ValueError(f"{ctx}.soul_cores[{n}]: unknown soul core {core_id}")
@@ -314,6 +319,38 @@ def _socketed(soc, item, ctx, slot, base_id, index, block, is_armour, scope, bon
         partial.update({src: stats for src, stats in refused_by.items() if src in applied})
 
 
+def _item_property(props, stat, value, item, worn, soc, block, source, mod_rows, mod_local, mod_refused):
+    """One stat of the item properties vocabulary (`catalog.item_properties`): rows, a local weapon stat, a refusal with its
+    reason, or nothing when another reader takes it (requirements, quality limits, the effect of socketed items)."""
+    from . import client_stats
+    if stat in item_properties.SCALED:
+        reason = props.reason(stat)
+        if reason is None:
+            kind, result = props.scaled[stat]
+            try:
+                n = props.count(kind, item, worn, soc)
+            except ValueError as exc:
+                reason = str(exc)
+            else:
+                if n:
+                    mod_rows += client_stats.rows(stat, value * n, source, result)
+                return
+        mod_refused.append({"source": source, "stat": stat, "value": value, "reason": reason})
+    elif stat in props.quality:
+        quality = item.get("quality", 0)
+        if block is None:
+            mod_refused.append({"source": source, "stat": stat, "value": value,
+                                "reason": f"alternate weapon quality on {item['slot']} ({item['base_id']}), which has no weapon block"})
+        elif type(quality) is not int or quality < 0:
+            raise ValueError(f"{source}: quality {quality!r} must be a whole number of percent")
+        else:
+            local, amount = props.quality_value(stat, value, quality)
+            if amount:
+                mod_local.append((local, amount))
+    elif props.reason(stat) is not None:
+        mod_refused.append({"source": source, "stat": stat, "value": value, "reason": props.reason(stat)})
+
+
 def _derived_rows(derived, stat, value, source, mod_rows, mod_refused):
     """Append the lexicon rows of one stat to mod_rows, or its refusal to mod_refused."""
     from . import client_stats
@@ -364,6 +401,7 @@ class GearIndex(dict):
     derived: dict
     socketables = None  # opt-in `catalog.socketables.Socketables`: the item's `soul_cores` are then applied
     legacy = None  # opt-in `catalog.mages_legacy` snapshot: the unique belt's legacy lines are then expanded
+    itemprops = None  # opt-in `catalog.item_properties.ItemProperties` (#352): per-socket, per-corrupted-item and quality stats are then read
 
 
 def load(snapshot, digest, only=None, lexicon=1):
