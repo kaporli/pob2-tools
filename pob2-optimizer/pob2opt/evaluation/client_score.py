@@ -427,6 +427,7 @@ class ClientScorer:
                        for r in costs["levels"]}
 
     darkness = None  # #311 (opt-in): the catalog.darkness/1 snapshot, set by `from_client` when given a "darkness" hash
+    conditions = None  # #343 (opt-in): the catalog.condition_keywords/1 snapshot, set by `from_client` when given a "conditions" hash
     dreamers_wrath = None  # #338 (opt-in): the catalog.dreamers_wrath/1 snapshot (with `rules`), set by `from_client` for a "dreamers_wrath" hash
     granted = None  # #338 (opt-in): the catalog.granted_skills snapshot, set by `from_client` for a "granted" hash
 
@@ -678,21 +679,26 @@ class ClientScorer:
         if build.charges is not None:
             return self._consuming_uptime(build, enemy, scenario, snap, community, stats, enabled, bow, declared_supports)
         probe = {}
-        base = self._score(replace(build, conditions=frozenset(), counts={}, flask_active=False), enemy, probe)
+        with modifiers.record_requires() as asked:
+            base = self._score(replace(build, conditions=frozenset(), counts={}, flask_active=False), enemy, probe)
         if base.status != "scored":
             return UptimeScore(community, None, (), {}, (), ("uptime base score refused: " + "; ".join(base.reasons),), 0)
         recently = snap["recently_seconds"]
         for w in scenario.declared:
             info = up.classify(w, recently)
-            if info is not None and info[0] == "count":
+            if info is not None and (info[0] == "count" or modifiers.is_counted(w)):
                 return UptimeScore(community, None, (), {}, (), (
                     f"{w!r}: a counted wording has no uptime; declare the charge count (Scenario.charges)",), 0)
-        row_words = set()  # conditions some row of the build asks for, as the unconditioned score lists them
-        for entry in base.unapplied:
-            if entry[4].startswith("requires "):
-                row_words.update(entry[4][len("requires "):].split(", "))
+        row_words = set(asked)  # conditions a row asks for that would otherwise apply (counted ones included), as `bucket` saw them
         hit_rate = enemy.hit.hit_rate
-        rates = up.trigger_rates(float(base.rate), base.hit_pct, probe["crit_pct"], probe["melee"], scenario, hit_rate, bow, enabled)
+        if scenario.derive_kills:
+            try:
+                scenario = self._derive_kills(build, scenario, base)
+            except ValueError as exc:
+                return UptimeScore(community, None, (), {}, (), (str(exc),), 0)
+        facts = self._condition_facts(build, enemy, scenario, base, probe, stats)
+        rates = up.trigger_rates(float(base.rate), base.hit_pct, probe["crit_pct"], probe["melee"], scenario, hit_rate, bow, enabled,
+                                 facts=facts)
         states = {t: up.charge_state(t, stats, snap, rates, scenario) for t in up.TYPES}
         known = {}
         # Matching is verbatim: a counted row asks for the game's wording ("per Frenzy Charge") or, from a v3 support, its stat id words.
@@ -700,7 +706,7 @@ class ClientScorer:
         for w in sorted(row_words | counted):
             info = up.classify(w, recently)
             if info is not None:
-                known[w] = (info, up.evaluate_condition(w, info, states, rates, scenario, hit_rate, enemy.window_s, recently))
+                known[w] = (info, up.evaluate_condition(w, info, states, rates, scenario, hit_rate, enemy.window_s, recently, facts))
         held = frozenset(w for w in build.conditions if w not in known)  # conditions the model does not read keep the declared value
 
         unscored = []
@@ -722,7 +728,7 @@ class ClientScorer:
         if unscored:
             reasons = tuple(f"a condition state was not scored ({len(unscored)}): {unscored[0][2]}" for _ in (0,))
             return UptimeScore(community, None, (), {}, (), reasons, n)
-        used = {v[0][1] for v in relevant.values() if v[0][0] in ("count", "max", "have")}
+        used = {v[0][1] for v in relevant.values() if v[0][0] in ("count", "max", "have", "none")}
         used |= {v[0][2] for v in relevant.values() if v[0][0] == "recent" and v[0][1] in ("gain", "consume")}
         flask_out = None
         if flask_rep is not None:
@@ -735,6 +741,136 @@ class ClientScorer:
         return UptimeScore(community, _sig(value), tuple(c.as_dict() for _, c in relevant.values()),
                            {t: states[t].as_dict() for t in sorted(used)}, tuple(sorted(row_words - set(known))), (), n,
                            declared_supports=tuple(declared_supports), flasks=flask_out)
+
+    def _derive_kills(self, build, scenario, base):
+        """The scenario with kill_rate = dps / monster life (#343): the unconditioned dps against the life of a monster of the build's
+        enemy level (DefaultMonsterStats, before monster type and rarity multipliers), one kill after another."""
+        if self.monsters is None or build.enemy_level is None or build.enemy_level not in self.monsters:
+            raise ValueError("derive_kills needs the monsters snapshot and Build.enemy_level")
+        life = self.monsters[build.enemy_level].life
+        rate = float(base.dps) / life
+        return replace(scenario, kill_rate=rate, derive_kills=False,
+                       kill_basis=f"derived: dps {float(base.dps):.6g} / monster life {life} at level {build.enemy_level} (DefaultMonsterStats)")
+
+    def _condition_facts(self, build, enemy, scenario, base, probe, stats):
+        """`combat.conditions.Facts`: the skill's types, the worn weapons, the pools and the states of the enemy the hits inflict."""
+        from ..combat import conditions as cond
+        kw = self.conditions
+        classes = {w["base_id"]: w["class_id"] for w in self.weapons}
+        weapons, shield, offhand = [], False, True
+        for item in build.items:
+            slot, base_id = item.get("slot"), item.get("base_id")
+            if base_id in classes and slot in gear.WEAPON_SLOTS:
+                weapons.append((slot, classes[base_id]))
+            if slot == "Weapon 2":
+                offhand = False
+                if base_id not in classes and self.armour:
+                    row = armour_bases.find(self.armour, base_id)
+                    shield = bool(row and row["item_class"] in armour_bases.SLOT_CLASSES["Weapon 2"] and row["item_class"] != "Focus")
+        states = self._enemy_states(build, enemy, base, probe, stats, kw, scenario)
+        return cond.Facts(kw, frozenset(self.replay.skill_tags(build.skill)), tuple(weapons), shield, offhand, build.level, len(build.items),
+                          dict(probe.get("totals") or {}), any(st == LOW_LIFE_STAT and v for _, st, v in stats), probe.get("survival"), states,
+                          build.rarity, None if build.distance is None else float(build.distance))
+
+    def _enemy_states(self, build, enemy, base, probe, stats, kw, scenario=None):
+        """{state: {"chance", "duration_s", "basis", "reason"} or {"uptime", ...}} of the states the skill's hits put on the enemy.
+        Ignite, bleed and poison: the ailment model (`combat.ailments`, needs the ailments snapshot; ignite needs Build.enemy_level).
+        Shock, chill, freeze, electrocute: the elemental model (`combat.elemental`, needs the elemental snapshot and Build.enemy_level;
+        inherent chances and durations from the client). Blind, daze, taunt, maim, hinder: the chance stats of the build
+        (`catalog.condition_keywords`) and the client's default durations. A state without a chance has none."""
+        out = {}
+        tags = self.replay.skill_tags(build.skill)
+        if kw:
+            for state, ids in kw["chance_stats"].items():
+                total = sum(v for _, st, v in stats for sid, need in ids
+                            if st == sid and (need is None or any(t in tags for t in kw["skill_words"][need])))
+                always = any(v and st in kw["always_stats"].get(state, ()) for _, st, v in stats)
+                dur = kw["durations"].get(state)
+                if (total or always) and dur:
+                    out[state] = {"chance": 1.0 if always else min(100, total) / 100, "duration_s": float(dur["seconds"]),
+                                  "basis": f"chance stats of the build ({'always' if always else str(total) + ' percent'}), client default duration"}
+        if "ailment_hit" not in probe:
+            return out
+        ranges, crit_mult, crit_pct, hit_pct, rate = probe["ailment_hit"]
+        hit = ailments_module.HitInput(tuple(ranges), Fraction(crit_mult), Fraction(crit_pct) / 100, Fraction(hit_pct, 100), Fraction(rate))
+        if self.ailments is not None:
+            inp = ailments_module.read_stats(self.ailments, list(stats), "Attack" in tags, "Spell" in tags, frozenset(), "Melee" in tags)
+            amb = ailments_module.Scenario(enemy_level=build.enemy_level)
+            for name in ailments_module.AILMENTS:
+                try:
+                    res = ailments_module.ailment(name, self.ailments, inp, hit, amb, enemy.enemy, self.rules)
+                except ValueError as exc:
+                    out[name] = {"chance": None, "reason": str(exc)}
+                    continue
+                if res["applies"]:
+                    out[name] = {"chance": min(1.0, float(res["chance_per_hit"])), "duration_s": float(res["duration_s"]),
+                                 "basis": "ailment model (combat.ailments, client rules)"}
+        self._stun_states(build, enemy, probe, stats, hit, scenario, out)
+        if self.elemental is None or build.enemy_level is None:
+            why = "needs the elemental ailments snapshot (hashes['elemental'])" if self.elemental is None else "needs Build.enemy_level"
+            for name in ("shock", "chill", "freeze", "electrocute"):
+                out.setdefault(name, {"chance": None, "reason": why})
+            return out
+        esc = elemental_module.Scenario(enemy_level=build.enemy_level)
+        inp = elemental_module.read_stats(list(stats))
+        basis = "elemental model (combat.elemental, client rules)"
+        try:
+            sh = elemental_module.shock(self.elemental, inp, hit, esc)
+            ch = elemental_module.chill(self.elemental, inp, hit, esc)
+            fr = elemental_module.freeze(self.elemental, inp, hit, esc, ch.get("uptime", Fraction(0)))
+            el = elemental_module.electrocute(self.elemental, inp, hit, esc)
+        except ValueError as exc:
+            for name in ("shock", "chill", "freeze", "electrocute"):
+                out.setdefault(name, {"chance": None, "reason": str(exc)})
+            return out
+        if sh.get("applies"):
+            out["shock"] = {"chance": min(1.0, float(sh["chance_per_hit"])), "duration_s": float(sh["duration_s"]), "basis": basis}
+        if ch.get("applies"):
+            crit = float(hit.crit)
+            share = (1 - crit) * (ch["magnitude_on_hit"] > 0) + crit * (ch["magnitude_on_crit"] > 0)  # a chill below the minimum is ignored
+            out["chill"] = {"chance": share, "duration_s": float(ch["duration_s"]), "basis": basis}
+        if fr.get("applies"):
+            out["freeze"] = {"uptime": float(fr["downtime"]), "duration_s": float(fr["duration_s"]), "events_per_s": float(1 / fr["cycle_s"]),
+                             "basis": basis + ": share of time frozen"}
+        if el.get("applies"):
+            out["electrocute"] = {"uptime": float(el["downtime"]), "duration_s": float(el["duration_s"]), "basis": basis + ": share of time electrocuted"}
+        for name in ("shock", "chill", "freeze", "electrocute"):
+            out.setdefault(name, {"chance": None, "reason": "no chance to inflict it from the build's damage"})
+        return out
+
+    def _stun_states(self, build, enemy, probe, stats, hit, scenario, out):
+        """Heavy Stunned (a Stunned enemy is taken as Heavy Stunned, as the stun model does), Dazed and Pinned: the share of time in the
+        state from the stun model (`combat.stun`: buildup over the poise threshold, client rules). Needs the stun snapshot and Build.enemy_level;
+        Pinned needs `Scenario.pins` (the client states which skills pin in their own stat sets)."""
+        why = ("needs the stun snapshot (stun=, catalog.stun)" if self.stun is None
+               else "needs Build.enemy_level" if build.enemy_level is None else "")
+        if not why:
+            tags = self.replay.skill_tags(build.skill)
+            weapon = next((w for w in self.weapons if any(i.get("base_id") == w["base_id"] and i.get("slot") == "Weapon 1"
+                                                          for i in build.items)), None)
+            inp = stun_module.read_stats(self.stun, list(stats), "Melee" in tags, "Projectile" in tags, weapon["class_id"] if weapon else None,
+                                         "Attack" in tags, frozenset())
+            ssc = stun_module.Scenario(enemy_level=build.enemy_level, rarity=build.rarity.lower(),
+                                       pins=bool(scenario is not None and scenario.pins))
+            ranges, crit_mult, crit_pct, hit_pct, rate = probe["ailment_hit"]
+            try:
+                avg, crit = stun_module.hit_averages(ranges, crit_mult, enemy.enemy, self.rules)
+                dealt = stun_module.dealt(self.stun, inp, ssc, avg, crit, Fraction(crit_pct) / 100, Fraction(hit_pct, 100), Fraction(rate),
+                                          "Melee" in tags)
+            except ValueError as exc:
+                why = str(exc)
+        if why:
+            for name in ("heavy_stun", "daze", "pin"):
+                out.setdefault(name, {"chance": None, "reason": why})
+            return
+        basis = "stun model (combat.stun, client rules): share of time in the state"
+        heavy = dealt["heavy_stun"]
+        out["heavy_stun"] = {"uptime": float(heavy["downtime"]), "duration_s": float(heavy["duration_s"]), "basis": basis}
+        out["daze"] = {"uptime": float(dealt["daze"]["uptime"]), "basis": basis}
+        if "pin" in dealt:
+            out["pin"] = {"uptime": float(dealt["pin"]["downtime"]), "duration_s": float(dealt["pin"]["duration_s"]), "basis": basis}
+        else:
+            out["pin"] = {"chance": None, "reason": "no skill is declared to build Pin (Scenario.pins)"}
 
     def score_ailments(self, build: Build, enemy: EnemyProfile, scenario) -> "AilmentScore":
         """The community score of `build` with its ailments and damage over time added (#315, opt-in; needs the ailments snapshot).
@@ -1183,6 +1319,8 @@ class ClientScorer:
                 return self._finish(self._refused(["mana: " + str(exc)]))
         if probe is not None:
             probe.update(crit_pct=float(b.crit_pct), melee="Melee" in self.replay.skill_tags(build.skill), breakdown=b, strikes=bound.strikes,
+                         totals={**{k: d[k] for k in ("Life", "Mana", "EnergyShield", "Spirit", "Armour", "Evasion")}, **d["attributes"]},
+                         survival=survival,
                          ailment_hit=(b.ranges, b.crit_multiplier, b.crit_pct, b.hit_pct, rate * bound.strikes),
                          pools=pools, enemy_hit=hit)
         ranked = cov >= self.threshold
@@ -1326,6 +1464,10 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", cove
     if "skill_dot" in hashes:
         from ..catalog import skill_dot
         skill_dot_rows = skill_dot.load(skill_dot.capture(install, tools), hashes["skill_dot"])
+    conditions_snap = None
+    if "conditions" in hashes:  # #343, opt-in: thresholds, durations and vocabulary of the conditional wordings (`score_uptime`)
+        from ..catalog import condition_keywords
+        conditions_snap = condition_keywords.load(condition_keywords.capture(install, tools), hashes["conditions"])
     stun_snap = None
     if "stun" in hashes:  # #345, opt-in: `score_stun`
         from ..catalog import stun as stun_catalog
@@ -1366,7 +1508,7 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", cove
              + (("ailments",) if ailments_snap else ()) + (("skill_dot",) if skill_dot_rows else ()) + (("elemental",) if "elemental" in hashes else ())
              + (("item_quality",) if "item_quality" in hashes else ()) + (("marks",) if "marks" in hashes else ()) + (("buffs",) if buffs_snap else ())
              + (("socketables",) if "socketables" in hashes else ())
-             + (("flasks",) if flasks_snap else ()) + (("stun",) if stun_snap else ()))
+             + (("flasks",) if flasks_snap else ()) + (("stun",) if stun_snap else ()) + (("conditions",) if conditions_snap else ()))
     extra += tuple(k for k in ("dreamers_wrath", "granted") if k in hashes)  # #338, opt-in pins
 
     pins = {k: hashes[k] for k in PIN_KEYS + extra}
@@ -1381,6 +1523,7 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", cove
                         coverage, mana, charge_snap, tree, legacy_snap, uptime_snap, buffs_snap, ailments_snap, skill_dot_rows,
                         flasks=flasks_snap, stun=stun_snap)
     scorer.darkness = darkness_snap
+    scorer.conditions = conditions_snap
     if "dreamers_wrath" in hashes:  # #338, opt-in: the explosion of the Herald of Chayula and the rules of Consume (`score_dreamers_wrath`)
         from ..catalog import dreamers_wrath as dw_catalog
         scorer.dreamers_wrath = dw_catalog.load(dw_catalog.capture(install, tools), hashes["dreamers_wrath"])
