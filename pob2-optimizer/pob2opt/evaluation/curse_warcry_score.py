@@ -144,6 +144,9 @@ def score_curses(scorer, build, enemy, scenario=None):
                 if s is None:
                     raise ValueError(f"{sid}: not a support of buff skills in the client snapshot")
                 sup_rows += [(f"support:{sid}", st, v) for st, v in buffs_module._levels(s["sets"], slevel, sid).items()]
+                sup_rows += [(f"support:{sid}", st, 1) for x in s["sets"] for st in x.get("implicit", ())]  # flags of the stat set
+            if any(st == curses_module.ZONE and v for _, st, v in sup_rows):
+                raise ValueError(f"{b.effect}: a support turns the curse into a curse zone, which is not modelled")
             rows = raw + sup_rows
             aura = any(st == curses_module.AURA and v for _, st, v in sup_rows)
             delay, used_d = (curses_module.delay_ms(stats[curses_module.DELAY_BASE], rows, scenario.on_low_mana)
@@ -217,7 +220,7 @@ WARCRY_NOT_MODELLED = (
     "endurance charges a warcry consumes and the empowered uses they add (charges are owned by the charge model)",
     "Fortifying Cry's own empowered count (shielding_cry_an_additional_empowered_attack_per_X_mp)",
     "supports socketed in the warcry, unless their stats are declared in Scenario.stats",
-    "a minimum Power from a virtual call of the client (not traced) and warcries with infinite Power",
+    "warcries with infinite Power, and the minimum Power stats of one skill and of quality",
 )
 
 
@@ -254,6 +257,8 @@ def score_warcry(scorer, build, enemy, scenario):
         if not _kind_ok(sk["empowers"], snap["warcry"]["empowers"], tags):
             raise ValueError(f"{effect} empowers {snap['warcry']['empowers']} {sk['empowers']} skills; {build.skill} is not one")
         raw = list(scorer._buff_raw(build)) + [tuple(r) for r in scenario.stats]
+        if any(st == warcries_module.UNUSABLE and v for _, st, v in raw):
+            raise ValueError("the build cannot use warcries (client stat cannot_use_warcries)")
         r_units, used_r = warcries_module.radius(stats, raw)
         p100, counted = warcries_module.power_hundred(scenario.layout, scenario.rarities, scenario.origin, r_units, snap["power"])
         p100s, used_p = warcries_module.scaled_power(p100, raw)

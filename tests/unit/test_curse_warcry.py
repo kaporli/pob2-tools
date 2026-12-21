@@ -252,6 +252,29 @@ def test_vulnerability_elemental_weakness_enfeeble_and_temporal_chains_reach_the
     assert tc.survival["time_to_death"] > enf.community.survival["time_to_death"]
 
 
+def test_flags_a_support_holds_as_implicit_stats_reach_the_curse():
+    """The client states the aura, the curse zone and the limit exemption as implicit stats of the support's stat set."""
+    snap = buffs_snapshot()
+    for sid, flag in (("SupportAura", "curse_apply_as_aura"), ("SupportZone", "curse_apply_as_curse_zone"), ("SupportNoLimit", "curse_ignores_curse_limit")):
+        snap["supports"][sid] = {"allowed": ["AppliesCurse"], "excluded": [], "sets": [{"set": 0, "id": sid, "implicit": [flag], "constants": {},
+                                                                                         "levels": {"1": {}}}]}
+    s = tsb.buff_scorer(snap)
+    s.curse_warcry = curse_snapshot()
+    resist = cs.EnemyProfile("r", Enemy(0, (("fire", 60),)), bare().hit, 10.0)
+    got = s.score_curses(fire_build(buffs=(B.BuffSkill("FlammabilityPlayer", 18, (("SupportAura", 1),)),)), resist)
+    assert got.status == "scored" and got.curses[0]["aura"] and got.curses[0]["uptime"] == 1 and got.casting_share == 0
+    got = s.score_curses(fire_build(buffs=(B.BuffSkill("FlammabilityPlayer", 18, (("SupportZone", 1),)),)), resist)
+    assert got.status == "refused" and "curse zone" in got.reasons[0]
+    both = tuple(B.BuffSkill(e, lv, (("SupportNoLimit", 1),)) for e, lv in (("FlammabilityPlayer", 18), ("ElementalWeaknessPlayer", 20)))
+    got = s.score_curses(fire_build(buffs=both), resist)
+    assert got.status == "scored" and [c["curse"] for c in got.curses] == ["FlammabilityPlayer", "ElementalWeaknessPlayer"]
+    assert all("left_out" not in c for c in got.curses)
+    plain = tuple(B.BuffSkill(b.effect, b.level) for b in both)
+    assert "left_out" in s.score_curses(fire_build(buffs=plain), resist).curses[1]
+    worn = B.resolve(snap, plain, [("item:x", "curse_ignores_curse_limit", 1)], "Normal", 82, ())
+    assert all(e.get("applied", True) for e in worn.report)
+
+
 def test_score_curses_refusals():
     s = curse_scorer()
     out = s.score_curses(build(), bare())
@@ -294,6 +317,21 @@ def test_warcry_speed_and_cooldown_follow_the_client_rules():
     assert W.cooldown_us(8000, 2, [("p", "base_cooldown_speed_+%", 25)])[:2] == (6_400_000, 125)
 
 
+def test_minimum_power_kept_empowerments_and_bypassed_cooldown():
+    assert W.scaled_power(0, [("passive:1", "warcries_have_minimum_10_power", 1)])[0] == 1000
+    assert W.scaled_power(2900, [("passive:1", "warcries_have_minimum_10_power", 1)])[0] == 2900
+    stats = {PER: 10, "warcry_empowers_per_X_monster_power_mp_cap": 50}
+    assert W.empowered(stats, [("item:x", "chance_for_exerted_attacks_to_not_reduce_count_%", 20)], 4000)[0] == 5  # 4 / 0.8
+    with pytest.raises(ValueError, match="no cycle"):
+        W.empowered(stats, [("item:x", "chance_for_exerted_attacks_to_not_reduce_count_%", 100)], 4000)
+    assert W.cooldown_us(8000, 1, [("passive:2", "warcries_bypass_cooldown", 1)])[0] == 0
+    chained = W.rotation(F(8, 10), F(0), 4, F(2))
+    assert chained["cycle_s"] == F(28, 10) and chained["empowered_share"] == 1
+    with pytest.raises(ValueError, match="no cycle"):
+        W.rotation(F(8, 10), F(0), 0, F(2))
+    assert C.duration_ms(9000, [("passive:3", "curses_never_expire", 1)])[0] == 2 ** 31 - 1
+
+
 def test_the_rotation_waits_for_the_cooldown_and_the_empowered_uses():
     r = W.rotation(F(8, 10), F(8), 4, F(2))
     assert r["cycle_s"] == 8 and r["uses_per_cycle"] == F(72, 5) and r["empowered_share"] == F(4) / F(72, 5)
@@ -331,5 +369,27 @@ def test_score_warcry_refuses_a_skill_it_does_not_empower():
     s = curse_scorer()
     out = s.score_warcry(build(), bare(), W.Scenario(("InfernalCryPlayer", 20)))
     assert out.status == "refused" and "Melee Attack" in out.reasons[0]
+    banned = melee(curse_scorer()).score_warcry(build(), bare(), W.Scenario(("InfernalCryPlayer", 20), stats=(("item:x", "cannot_use_warcries", 1),)))
+    assert banned.status == "refused" and "cannot use warcries" in banned.reasons[0]
     with pytest.raises(TypeError):
         s.score_warcry(build(), bare(), ("InfernalCryPlayer", 20))
+
+
+# ---------------------------------------------------------------- coverage claims
+
+def test_a_skill_is_claimed_only_for_the_stats_its_score_reads():
+    import coverage_map as cm
+    got, part = cm.curse_warcry_skill_claims(["Spell", "AppliesCurse"], ["base_skill_buff_total_armour_-_to_grant", "curse_delay_duration_ms",
+                                                                          "base_deal_no_damage", C.LEVEL_CAP])
+    assert set(got) == {"base_skill_buff_total_armour_-_to_grant", "curse_delay_duration_ms"} and set(part) == {C.LEVEL_CAP}
+    assert cm.curse_warcry_skill_claims(["AppliesCurse"], ["curse_delay_duration_ms"]) == ({}, {})  # no enemy effect the model reads
+    got, part = cm.curse_warcry_skill_claims(["Warcry"], [PER, W.RADIUS, "warcry_intimidate_for_ms"])
+    assert set(got) == {PER} and set(part) == {W.RADIUS}
+    assert cm.curse_warcry_skill_claims(["Warcry"], [W.RADIUS]) == ({}, {})  # refused by score_warcry
+
+
+def test_a_warcry_belongs_to_its_own_family_not_to_the_triggers():
+    import coverage_map as cm
+    assert cm.skill_family(["Warcry", "EmpowersOtherSkill"], []) == (cm.WARCRY_FAMILY, "effect")
+    assert cm.skill_family(["EmpowersOtherSkill"], [])[0] == "triggers and meta skills"
+    assert cm.skill_family(["Meta", "Warcry"], [])[0] == "triggers and meta skills"

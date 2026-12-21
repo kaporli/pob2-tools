@@ -21,7 +21,7 @@ Executable rules (static analysis of the client at build 27491293; RVAs of funct
   `base_curse_delay_+%` + `curse_delay_+%` + trunc(tribute / 20) x `curse_delay_+%_per_20_tribute`. F = `virtual_curse_delay_+%_final`
   (registered at 0x10f8f0, computed at 0x27ddff0): 100 with `keystone_hex_master`, else 0.
 * Curse duration, `curse_effect_duration` (registered at 0xde280, computed at 0x2733e60): 0 when `curse_apply_as_aura` (the curse lasts
-  while the aura holds it); the largest int with `virtual_hexes_infinite_duration`; else B = `base_skill_effect_duration` +
+  while the aura holds it); the largest int with `virtual_hexes_infinite_duration` (0x27db510: `curses_never_expire`); else B = `base_skill_effect_duration` +
   `virtual_additional_skill_effect_duration`, and with `fixed_skill_effect_duration` B itself; else round half away from zero of
   B x max(0, (100 + C) / 100) x max(0, (100 + Cf) / 100). C = `combined_curse_duration_+%` (0x2734130): `virtual_skill_effect_duration_+%`
   (0x27313e0: `skill_effect_duration_+%`, and `curse_skill_effect_duration_+%` for a curse skill, among others) + `virtual_skill_buff_duration_+%`
@@ -36,8 +36,8 @@ Model choices (also in docs/specs/curses-warcries.md):
    Blasphemy support) is cast never and is up all the window.
 2. Casting time: every cast of a curse takes its cast time over (100 + cast speed increases) / 100, during which the main skill is not
    used: the main skill's damage per second is scaled by (1 - casting time / window). Cast speed: `base_cast_speed_+%`, `skill_speed_+%`
-   and `curse_cast_speed_+%` add (the SkillSpeed keyword text says skill speed adds with cast speed; the cast speed path of a curse is not
-   traced in the executable).
+   and `curse_cast_speed_+%` add (the SkillSpeed keyword text says skill speed adds with cast speed; the function at 0x2712150 reads
+   `curse_cast_speed_+%` beside the conditional cast speed stats, but its sum was not followed to the end).
 3. Enemy effects of one curse are scaled by the curse's effect as `combat.buffs` computes it and rounded as it rounds (a resistance or an
    armour value to a whole point, half up). Total Armour does not go below 0. A slow is also lessened by the enemy's rarity (Slow keyword
    text) and never takes the enemy below the floor of its speed. Less damage dealt joins the enemy hit's `reduced_pct` (less multiplies).
@@ -64,6 +64,9 @@ DURATION_BASE = "base_skill_effect_duration"
 DURATION_INC = ("skill_effect_duration_+%", "curse_skill_effect_duration_+%", "base_curse_duration_+%")
 DURATION_FINAL = ("support_impending_doom_curse_duration_+%_final", "unique_jewel_curse_duration_+%_final")
 AURA = "curse_apply_as_aura"
+NEVER_EXPIRE = "curses_never_expire"
+ZONE = "curse_apply_as_curse_zone"
+INT_MAX = 2 ** 31 - 1
 CAST_SPEED = ("base_cast_speed_+%", "skill_speed_+%", "curse_cast_speed_+%")
 # Enemy effects of curses that `combat.buffs` does not read: stat -> (effect, sign). The client texts: "Curse inflicts {0}% to all Elemental
 # Resistances" (negative value: resistance taken off), "Curse inflicts -{0} to Total Armour", "Curse makes targets deal {0}% less Damage"
@@ -146,6 +149,9 @@ def duration_ms(base, rows, aura=False):
     """The client's curse duration in milliseconds (0x2733e60); 0 for a curse an aura holds. The rows read are returned too."""
     if aura:
         return 0, []
+    forever = [r for r in rows if r[1] == NEVER_EXPIRE and r[2]]
+    if forever:
+        return INT_MAX, forever
     inc, used = total(rows, DURATION_INC)
     product = _f32(1.0)
     for name in DURATION_FINAL:
@@ -219,3 +225,36 @@ def states(planned, window_s):
     for p, up in out:
         merged[up] = merged.get(up, Fraction(0)) + p
     return [(p, up) for up, p in sorted(merged.items(), key=lambda kv: (len(kv[0]), kv[0]))]
+
+
+# ---------------------------------------------------------------------------------------------------------------- coverage claims
+
+READER = "curse model (opt-in, score_curses)"
+LOW_LEVEL = "a level cap the client states only below gem level 18; from there on it is 0, no cap"
+LOW_MANA = "read only with the declared Low Mana state of the scenario"
+OTHER_USE = "the support uses the curse through another skill; the plan casts it by hand"
+
+
+def claims():
+    """{stat id: reader} of the mod and passive stats `score_curses` consumes for every curse the model casts: each text names curses only."""
+    return {s: READER for s in ("curse_effect_+%", "number_of_additional_curses_allowed", "curse_ignores_curse_limit", NEVER_EXPIRE, NO_DELAY, *DELAY_INC,
+                                "curse_skill_effect_duration_+%", "base_curse_duration_+%")}
+
+
+def partial_claims():
+    return {"no_curse_delay_while_on_low_mana": (READER, LOW_MANA)}
+
+
+def support_claims():
+    """({stat id: reader}, {stat id: (reader, reason)}) of the stats of the supports socketed in a curse."""
+    return ({s: READER for s in ("curse_effect_+%", "support_blasphemy_curse_effect_+%_final", "curse_ignores_curse_limit", AURA,
+                                 "support_impending_doom_curse_duration_+%_final", *DELAY_FINAL)},
+            {"base_curse_duration_+%": (READER, OTHER_USE)})
+
+
+def skill_claims(types, stats):
+    """({stat id: reader}, {stat id: (reader, reason)}) of a curse skill's own stats; empty when it has no enemy effect the model reads."""
+    if "AppliesCurse" not in types or not set(stats) & {*EFFECTS, *BUFFS_READ}:
+        return {}, {}
+    return ({s: READER for s in (*EFFECTS, *BUFFS_READ, DELAY_BASE, DURATION_BASE) if s in stats},
+            {LEVEL_CAP: (READER, LOW_LEVEL)} if LEVEL_CAP in stats else {})

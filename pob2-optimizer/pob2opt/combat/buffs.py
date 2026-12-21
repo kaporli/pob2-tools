@@ -304,7 +304,10 @@ def resolve(snap, buffs, raw=(), rarity="Normal", enemy_level=None, curses=()):
                 entry["applied"] = False
                 entry["not_applied_because"] = f"enemy level {enemy_level} is above the curse's level cap {cap}"
                 hit = {}
-            exempt = any(st.get(n, 0) for st in everyone for n in lex["curse"]["ignore"])
+            # The client keeps the flag as an implicit stat of the support's stat set (#368); a worn mod gives it to every curse.
+            flags = {n for x in (skill, *(snap["supports"][sid] for sid, _ in b.supports)) for s in x["sets"] for n in s.get("implicit", ())}
+            exempt = (any(st.get(n, 0) for st in everyone for n in lex["curse"]["ignore"]) or bool(flags & set(lex["curse"]["ignore"]))
+                      or any(v for _, n, v in raw if n in lex["curse"]["ignore"]))
             entry["ignores_curse_limit"] = exempt
             cursed.append((b, entry, hit, exempt, everyone))
         else:

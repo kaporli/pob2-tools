@@ -1,0 +1,61 @@
+# Curses and warcries (#368, opt-in)
+
+Coverage family "curses, marks and warcries". Two methods of `ClientScorer`, both separate from `score()`; no default number, rule id or digest changes.
+
+* `score_curses(build, enemy, combat.curses.Scenario)`: hashes `curse_warcry` and `buffs` in `from_client`; rule suffix `+curses`.
+* `score_warcry(build, enemy, combat.warcries.Scenario)`: hash `curse_warcry`; rule suffix `+warcry`.
+
+Code: `catalog/curse_warcry.py` (snapshot `catalog.curse_warcry/1`), `combat/curses.py`, `combat/warcries.py`, `evaluation/curse_warcry_score.py`.
+Check: `scripts/check_curse_warcry.py`. Evidence: `docs/evidence/curses-warcries/`. Tests: `tests/unit/test_curse_warcry.py`.
+
+## Client data
+
+| Item | Source |
+|---|---|
+| Curse and warcry skills: stats per level, cast time, cooldown, stored uses | GrantedEffects (`CastTime`), GrantedEffectsPerLevel (`Cooldown`, `StoredUses`), GrantedEffectStatSets and StatSetsPerLevel, ActiveSkills |
+| Curse enemy effects: all elemental resistances, Total Armour, less damage dealt, slow | stat texts of the curse skills' `.csd` files |
+| Curse effect, limit, level cap, less effect on rarer enemies | the skill buffs snapshot (`docs/specs/skill-buffs.md`) |
+| Less slow on Magic, Rare and Unique (15, 30, 50 percent) and the floor of 25 percent of base speed | KeywordPopups `Slow` (parsed) |
+| Power per rarity: normal 1, magic 2, rare 5, unique 20 | KeywordPopups `Power` (parsed) |
+| A warcry empowers Melee skills; the kind (Attack or Slam) | KeywordPopups `Warcry`; the skill's own text of `warcry_empowers_per_X_monster_power` |
+| Skills no warcry empowers | stat `cannot_be_empowered_by_warcries` (implicit stat of the stat set) |
+
+A support states its flags (`curse_apply_as_aura`, `curse_apply_as_curse_zone`, `curse_ignores_curse_limit`) as implicit stats of its stat set. `combat.buffs`
+did not read them, so the limit exemption had no effect on real data; it does now, also from a worn mod.
+
+## Rules from the executable
+
+Static analysis, build 27491293, RVAs of function starts, stats by Stats row + 1. The full list with the arithmetic is in the module docstrings.
+
+| Rule | RVA |
+|---|---|
+| Curse activation delay: base x increases x support finals, rounded half away; 0 with the no delay flags; doubled with Hex Master | 0x27ddb40, 0x27dde90, 0x27ddff0 |
+| Curse duration: base x increases x finals, rounded half away; 0 as an aura; infinite with `curses_never_expire` | 0x2733e60, 0x2734130, 0x2734380, 0x27db510 |
+| Power: sum x `warcry_monster_power_+%` x the Echoing Cry final, truncated | 0x1d985d0 |
+| Minimum Power: the largest of 10 with the flag stat, a skill's and quality's | 0x1d99c50 |
+| Empowered count: own + added + 3 on a chance + Power term with minimum benefit and cap | 0x1d9a290, 0x1d9a6f0, 0x27ed8d0 |
+| Chance not to count an empowered attack, rolled per attack | 0x1dd79b0 |
+| Warcry speed in place of cast speed | 0x28037d0, 0x275a911 |
+| Warcry cooldown recovery adds to the general one for a warcry; the bypass flag skips the cooldown | 0x2793f50, registrar 0xf8140; 0x2795940 |
+
+## Engine choices
+
+1. Curses are cast one after the other at the start of the window, in `Build.buffs` order, and recast so that a curse lands as the old one ends. Uptime is
+   (window - landing) / window. The schedule is deterministic, so the event streams of `combat.uptime` are not used. The client states no recast policy.
+2. The casting time of curses, and the use time of the warcry, is taken off the main skill's time.
+3. A curse effect is scaled and rounded as `combat.buffs` does (resistance and armour to a whole point, half up). A slow is lessened by rarity and stops at the floor.
+4. Damage is the time average over the curse states. Survival runs once, with the enemy's hit rate and damage at their time average.
+5. The warcry is used again once it is off cooldown and its empowered attacks are spent. Cycle = max(cooldown, use time + empowered uses / rate).
+6. The warcry counts the declared enemies (`combat.geometry.Layout`) within its radius of the player.
+7. The chance of 3 more empowered attacks is its expected value; a chance p not to count one divides the count by 1 - p.
+8. The strongest curse under the limit is still the one `combat.buffs` picks by per-type resistance. Declare `Build.curses` to pick another, such as Elemental Weakness.
+
+## Not modeled
+
+* Curse zones (refused), curses applied by a hit, curse area on several targets, Curse of Repulsion's detonation, the slower expiry under Temporal Chains.
+* Curses on the player (`curse_effect_on_self_+%`, `self_curse_duration_+%`): no enemy curse is declared.
+* Marks: `mark_effect_+%`, mark use speed and duration. The mark state of the hit model reads only the mark that names nearby enemies.
+* Warcry buffs and debuffs other than the empowered gain-as: Intimidate, guard, rage, Arctic Howl's added cold, explosions, aftershocks.
+* Ancestral Cry and Fortifying Cry (no `warcry_empowers_per_X_monster_power`: refused), the empowered uses from endurance charges and ice crystals.
+* Warcry supports: the snapshot has none; their stats count only when declared in `Scenario.stats`.
+* Hex Master: refused by the keystone rules (`docs/specs/keystones.md`), as before.

@@ -1,0 +1,822 @@
+{
+ "curses": {
+  "DespairPlayer": {
+   "always_up": "14231/48",
+   "curse": [
+    {
+     "aura": false,
+     "cast_ms": 700,
+     "cast_us": 700000,
+     "casts": 4,
+     "curse": "DespairPlayer",
+     "delay_ms": 1500,
+     "duration_ms": 9000,
+     "effects": {},
+     "landing_s": "11/5",
+     "level": 20,
+     "scale": "1",
+     "uptime": "139/150"
+    }
+   ],
+   "digest": "a144f51d86ed693c0dbd8293b975ba1640c6bf98e5098d43dd3272caec6888d4",
+   "dps": "241927/900",
+   "reasons": [],
+   "status": "scored",
+   "survival": {
+    "enemy_hit_rate": 1.42857142857,
+    "enemy_reduced_pct": 0.0,
+    "hits": 0.997463517671,
+    "survives": false,
+    "time_to_death": 0.69822446237,
+    "total_hits": 0.997463517671,
+    "window_s": 30.0
+   },
+   "without": "14231/48"
+  },
+  "ElementalWeaknessPlayer": {
+   "always_up": "14231/48",
+   "curse": [
+    {
+     "aura": false,
+     "cast_ms": 700,
+     "cast_us": 700000,
+     "casts": 4,
+     "curse": "ElementalWeaknessPlayer",
+     "delay_ms": 1500,
+     "duration_ms": 9000,
+     "effects": {
+      "elemental_resistance": "59"
+     },
+     "landing_s": "11/5",
+     "level": 20,
+     "scale": "1",
+     "uptime": "139/150"
+    }
+   ],
+   "digest": "42eb92b44a795529af31e070b9c49b02567bcd9ad05739779811fe4286fba1cc",
+   "dps": "5612948327/13500000",
+   "reasons": [],
+   "status": "scored",
+   "survival": {
+    "enemy_hit_rate": 1.42857142857,
+    "enemy_reduced_pct": 0.0,
+    "hits": 0.997463517671,
+    "survives": false,
+    "time_to_death": 0.69822446237,
+    "total_hits": 0.997463517671,
+    "window_s": 30.0
+   },
+   "without": "14231/48"
+  },
+  "EnfeeblePlayer": {
+   "always_up": "14231/48",
+   "curse": [
+    {
+     "aura": false,
+     "cast_ms": 700,
+     "cast_us": 700000,
+     "casts": 4,
+     "curse": "EnfeeblePlayer",
+     "delay_ms": 1500,
+     "duration_ms": 9000,
+     "effects": {
+      "damage_dealt": "29"
+     },
+     "landing_s": "11/5",
+     "level": 20,
+     "scale": "1",
+     "uptime": "139/150"
+    }
+   ],
+   "digest": "e0529ef9aff43a184867803b2760b6ce1703ecbe511efa18dc461201b7c2b0d3",
+   "dps": "241927/900",
+   "reasons": [],
+   "status": "scored",
+   "survival": {
+    "enemy_hit_rate": 1.42857142857,
+    "enemy_reduced_pct": 26.8733333333,
+    "hits": 1.36402158493,
+    "survives": false,
+    "time_to_death": 0.954815109449,
+    "total_hits": 1.36402158493,
+    "window_s": 30.0
+   },
+   "without": "14231/48"
+  },
+  "FlammabilityPlayer": {
+   "always_up": "611933/1600",
+   "curse": [
+    {
+     "aura": false,
+     "cast_ms": 700,
+     "cast_us": 700000,
+     "casts": 4,
+     "curse": "FlammabilityPlayer",
+     "delay_ms": 1500,
+     "duration_ms": 7400,
+     "effects": {},
+     "landing_s": "11/5",
+     "level": 20,
+     "scale": "1",
+     "uptime": "139/150"
+    }
+   ],
+   "digest": "4d290d85de90430cf057cc25804141fc6fe0740e30eacf30cb0a6c48910df438",
+   "dps": "4604112737/13500000",
+   "reasons": [],
+   "status": "scored",
+   "survival": {
+    "enemy_hit_rate": 1.42857142857,
+    "enemy_reduced_pct": 0.0,
+    "hits": 0.997463517671,
+    "survives": false,
+    "time_to_death": 0.69822446237,
+    "total_hits": 0.997463517671,
+    "window_s": 30.0
+   },
+   "without": "14231/48"
+  },
+  "TemporalChainsPlayer": {
+   "always_up": "14231/48",
+   "curse": [
+    {
+     "aura": false,
+     "cast_ms": 700,
+     "cast_us": 700000,
+     "casts": 4,
+     "curse": "TemporalChainsPlayer",
+     "delay_ms": 1500,
+     "duration_ms": 9000,
+     "effects": {
+      "action_speed": "59"
+     },
+     "landing_s": "11/5",
+     "level": 20,
+     "scale": "1",
+     "uptime": "139/150"
+    }
+   ],
+   "digest": "5333eab718783651a7d5aa7b87d2c2ec659dc6ebc086259b103dc24c2c6eab35",
+   "dps": "241927/900",
+   "reasons": [],
+   "status": "scored",
+   "survival": {
+    "enemy_hit_rate": 0.647523809524,
+    "enemy_reduced_pct": 0.0,
+    "hits": 0.997463517671,
+    "survives": false,
+    "time_to_death": 1.5404275534,
+    "total_hits": 0.997463517671,
+    "window_s": 30.0
+   },
+   "without": "14231/48"
+  },
+  "VulnerabilityPlayer": {
+   "always_up": "14231/48",
+   "curse": [
+    {
+     "aura": false,
+     "cast_ms": 700,
+     "cast_us": 700000,
+     "casts": 4,
+     "curse": "VulnerabilityPlayer",
+     "delay_ms": 1500,
+     "duration_ms": 9000,
+     "effects": {
+      "armour": "19210"
+     },
+     "landing_s": "11/5",
+     "level": 20,
+     "scale": "1",
+     "uptime": "139/150"
+    }
+   ],
+   "digest": "1d6d95b2b5e56da7f69f05699c77e5634dfe1e2c46dabd97c344d9cc55116953",
+   "dps": "241927/900",
+   "reasons": [],
+   "status": "scored",
+   "survival": {
+    "enemy_hit_rate": 1.42857142857,
+    "enemy_reduced_pct": 0.0,
+    "hits": 0.997463517671,
+    "survives": false,
+    "time_to_death": 0.69822446237,
+    "total_hits": 0.997463517671,
+    "window_s": 30.0
+   },
+   "without": "14231/48"
+  }
+ },
+ "pins": {
+  "armour": "1b9e2eb9d2b44eb21ca3f4ea8ad4d5d9d4f2b039e932baa1e2f52f0d51f6155b",
+  "buffs": "635f993d59f4eff61b729397ee4a521e2b8c1ea50c53a88ce0acb73a7f7d62d8",
+  "class_base": "01f0657d11f7ebf2140c910f52878de415a4b5ff0d8cca92c041a7aaf318b0cf",
+  "constants": "6eb8b1b7eb8c021a0fcf364441acbaf9d9274976a96a07da3cf2653ddad6ea5b",
+  "conversions": "9011172d1174756786dd947b866c458e3778b5008fb43b830fba6c6b431bbbc4",
+  "cost": "449818cefcbd473b2c59d11bfa110c4af74493e074462e6486812f6a6a5c79d3",
+  "curse_warcry": "6c4e44dee131fca4016c76a4fb12b8b97a9defb853521b6168c6f389d4cd2db6",
+  "damage": "0635adbb69d0a73de4aa0d215b419ee9a7e89af862ca199ca64de6f657702d9b",
+  "gear": "188fa6d2bc309a14a9ac403fc2868581c096bff8476d9123cda26a1155851af8",
+  "jewels": "23184289b9b7305c429ad3b5ed66d5eb3c7cdd02f4e8007f3eb7798a965ebbed",
+  "keystones": "7501e7ae297df0cab7c58714325a978121d65f8fe40679c028ce07903d6bed72",
+  "marks": "dc2fcfa66e9c8e1a3dfa6bdf146cc02f6a46dcf29a1999ba8dcd1e4a7dcddff0",
+  "monsters": "896307cbabff01851c876ebff0f7f535841f89dc0cf50301e47e99c0d6e4e723",
+  "passives": "1af67a9861fa7615e5af5a8d416f275c684273ab7659644d992952fd00259a86",
+  "profile": "28f6885316bd90f7a37cedb396c44c47c6c057654950bef09e5f0255bb7efb77",
+  "timing": "d5b9648eb2148c2d5ecf9b455fe4a9f79ec67da413bcd4429b5260136f01b895"
+ },
+ "sensitivity": {
+  "base_curse_delay_+%": {
+   "after": [
+    "scored",
+    "18521689193/54000000",
+    0.69822446237
+   ],
+   "before": [
+    "scored",
+    "4604112737/13500000",
+    0.69822446237
+   ],
+   "declared": -50,
+   "node": null
+  },
+  "base_curse_duration_+%": {
+   "after": [
+    "scored",
+    "4604112737/13500000",
+    0.69822446237
+   ],
+   "before": [
+    "scored",
+    "4604112737/13500000",
+    0.69822446237
+   ],
+   "declared": null,
+   "node": 22710
+  },
+  "chance_for_exerted_attacks_to_not_reduce_count_%": {
+   "after": [
+    "scored",
+    "1939689817/153697500",
+    null
+   ],
+   "before": [
+    "scored",
+    "1524246061/153697500",
+    null
+   ],
+   "declared": 50,
+   "node": null
+  },
+  "chance_to_gain_3_additional_exerted_attacks_%": {
+   "after": [
+    "scored",
+    "16177209061/1536975000",
+    null
+   ],
+   "before": [
+    "scored",
+    "1524246061/153697500",
+    null
+   ],
+   "declared": null,
+   "node": 46683
+  },
+  "curse_apply_as_aura [SupportBlasphemyPlayer]": {
+   "after": [
+    "scored",
+    "4267834207/13500000",
+    0.69822446237
+   ],
+   "before": [
+    "scored",
+    "4604112737/13500000",
+    0.69822446237
+   ],
+   "reasons": []
+  },
+  "curse_apply_as_aura [SupportCulturalBannerEzomytePlayer]": {
+   "after": [
+    "scored",
+    "46208057/140625",
+    0.69822446237
+   ],
+   "before": [
+    "scored",
+    "4604112737/13500000",
+    0.69822446237
+   ],
+   "reasons": []
+  },
+  "curse_delay_+%": {
+   "after": [
+    "scored",
+    "206363731/600000",
+    0.69822446237
+   ],
+   "before": [
+    "scored",
+    "4604112737/13500000",
+    0.69822446237
+   ],
+   "declared": null,
+   "node": 21208
+  },
+  "curse_effect_+%": {
+   "after": [
+    "scored",
+    "4671368443/13500000",
+    0.69822446237
+   ],
+   "before": [
+    "scored",
+    "4604112737/13500000",
+    0.69822446237
+   ],
+   "declared": null,
+   "node": 30061
+  },
+  "curse_effect_+% [SupportCurseEffectPlayer]": {
+   "after": [
+    "scored",
+    "403292309/1125000",
+    0.69822446237
+   ],
+   "before": [
+    "scored",
+    "4604112737/13500000",
+    0.69822446237
+   ],
+   "reasons": []
+  },
+  "curse_ignores_curse_limit [SupportAtzirisAllurePlayer]": {
+   "after": [
+    "scored",
+    "4604112737/13500000",
+    0.69822446237
+   ],
+   "before": [
+    "scored",
+    "4604112737/13500000",
+    0.69822446237
+   ],
+   "reasons": []
+  },
+  "curse_skill_effect_duration_+%": {
+   "after": [
+    "scored",
+    "8395734991/24000000",
+    0.69822446237
+   ],
+   "before": [
+    "scored",
+    "4604112737/13500000",
+    0.69822446237
+   ],
+   "declared": 50,
+   "node": null
+  },
+  "curses_never_expire": {
+   "after": [
+    "scored",
+    "79353237173/216000000",
+    0.69822446237
+   ],
+   "before": [
+    "scored",
+    "4604112737/13500000",
+    0.69822446237
+   ],
+   "declared": null,
+   "node": 59
+  },
+  "number_of_additional_curses_allowed": {
+   "after": [
+    "scored",
+    "36665189561/72000000",
+    0.69822446237
+   ],
+   "before": [
+    "scored",
+    "4604112737/13500000",
+    0.69822446237
+   ],
+   "declared": null,
+   "node": 59
+  },
+  "support_blasphemy_curse_effect_+%_final [SupportBlasphemyPlayer]": {
+   "after": [
+    "scored",
+    "4267834207/13500000",
+    0.69822446237
+   ],
+   "before": [
+    "scored",
+    "4604112737/13500000",
+    0.69822446237
+   ],
+   "reasons": []
+  },
+  "support_blasphemy_curse_effect_+%_final [SupportCulturalBannerEzomytePlayer]": {
+   "after": [
+    "scored",
+    "46208057/140625",
+    0.69822446237
+   ],
+   "before": [
+    "scored",
+    "4604112737/13500000",
+    0.69822446237
+   ],
+   "reasons": []
+  },
+  "support_focus_curse_curse_delay_+%_final [SupportFocusedCursePlayer]": {
+   "after": [
+    "scored",
+    "18521689193/54000000",
+    0.69822446237
+   ],
+   "before": [
+    "scored",
+    "4604112737/13500000",
+    0.69822446237
+   ],
+   "reasons": []
+  },
+  "support_impending_doom_curse_duration_+%_final [SupportImpendingDoomTwoPlayer]": {
+   "after": [
+    "scored",
+    "6229093703/21600000",
+    0.69822446237
+   ],
+   "before": [
+    "scored",
+    "4604112737/13500000",
+    0.69822446237
+   ],
+   "reasons": []
+  },
+  "support_ritual_curse_curse_delay_+%_final [SupportRitualisticCursePlayer]": {
+   "after": [
+    "scored",
+    "18353308001/54000000",
+    0.69822446237
+   ],
+   "before": [
+    "scored",
+    "4604112737/13500000",
+    0.69822446237
+   ],
+   "reasons": []
+  },
+  "unique_no_curse_delay": {
+   "after": [
+    "scored",
+    "9313463719/27000000",
+    0.69822446237
+   ],
+   "before": [
+    "scored",
+    "4604112737/13500000",
+    0.69822446237
+   ],
+   "declared": 1,
+   "node": null
+  },
+  "warcries_bypass_cooldown": {
+   "after": [
+    "scored",
+    "10229427/681250",
+    null
+   ],
+   "before": [
+    "scored",
+    "1524246061/153697500",
+    null
+   ],
+   "declared": null,
+   "node": 29645
+  },
+  "warcries_have_minimum_10_power": {
+   "after": [
+    "scored",
+    "1316524183/153697500",
+    null
+   ],
+   "before": [
+    "scored",
+    "1316524183/153697500",
+    null
+   ],
+   "declared": null,
+   "node": 28613
+  },
+  "warcry_cooldown_speed_+%": {
+   "after": [
+    "scored",
+    "6392471/632500",
+    null
+   ],
+   "before": [
+    "scored",
+    "1524246061/153697500",
+    null
+   ],
+   "declared": null,
+   "node": 4015
+  },
+  "warcry_empowers_next_x_melee_attacks": {
+   "after": [
+    "scored",
+    "1731967939/153697500",
+    null
+   ],
+   "before": [
+    "scored",
+    "1524246061/153697500",
+    null
+   ],
+   "declared": null,
+   "node": 31373
+  },
+  "warcry_monster_power_+%": {
+   "after": [
+    "scored",
+    "1524246061/153697500",
+    null
+   ],
+   "before": [
+    "scored",
+    "1524246061/153697500",
+    null
+   ],
+   "declared": null,
+   "node": 27540
+  },
+  "warcry_speed_+%": {
+   "after": [
+    "scored",
+    "308945068627/30739500000",
+    null
+   ],
+   "before": [
+    "scored",
+    "1524246061/153697500",
+    null
+   ],
+   "declared": null,
+   "node": 1994
+  }
+ },
+ "snapshot": "6c4e44dee131fca4016c76a4fb12b8b97a9defb853521b6168c6f389d4cd2db6",
+ "warcries": {
+  "AncestralCryPlayer": {
+   "digest": "",
+   "dps": null,
+   "empowered": null,
+   "plain": "92157/11500",
+   "reasons": [
+    "AncestralCryPlayer: the client states no empowered count of Power for this warcry"
+   ],
+   "status": "refused",
+   "warcry": {}
+  },
+  "FerociousRoarMetaPlayer": {
+   "digest": "d14902869880eb5b863b780093f8e7f9b0bdea073c485097e0c01d87f9b98359",
+   "dps": "19322251/2794500",
+   "empowered": "92157/11500",
+   "plain": "92157/11500",
+   "reasons": [],
+   "status": "scored",
+   "warcry": {
+    "cooldown_recovery_pct": 100,
+    "cooldown_us": 8019000,
+    "effect": "FerociousRoarMetaPlayer",
+    "empowered_gain": [],
+    "empowered_increased": 0,
+    "empowered_parts": {
+     "chance_of_3_expected": "0",
+     "power_term": 2,
+     "skill": 0,
+     "warcry_empowers": 0
+    },
+    "empowered_uses": "2",
+    "empowers": "Attack",
+    "level": 20,
+    "places_counted": [
+     "e0",
+     "e1",
+     "e2",
+     "e3"
+    ],
+    "power_hundred": 2000,
+    "power_hundred_scaled": 2000,
+    "radius_units": 70,
+    "rotation": {
+     "cycle_s": "8019/1000",
+     "empowered_share": "1380/6919",
+     "uses_per_cycle": "6919/690",
+     "warcry_time_share": "100/729"
+    },
+    "use_us": 1100000,
+    "warcry_speed_pct": 0
+   }
+  },
+  "FortifyingCryPlayer": {
+   "digest": "",
+   "dps": null,
+   "empowered": null,
+   "plain": "92157/11500",
+   "reasons": [
+    "FortifyingCryPlayer: the client states no empowered count of Power for this warcry"
+   ],
+   "status": "refused",
+   "warcry": {}
+  },
+  "InfernalCryPlayer": {
+   "digest": "24244f0fc57629452188f96e0f20b5605ef8c291fcac9dc602824f83933f135f",
+   "dps": "1524246061/153697500",
+   "empowered": "3409809/143750",
+   "plain": "92157/11500",
+   "reasons": [],
+   "status": "scored",
+   "warcry": {
+    "cooldown_recovery_pct": 100,
+    "cooldown_us": 8019000,
+    "effect": "InfernalCryPlayer",
+    "empowered_gain": [
+     [
+      "DamageGainAsFire",
+      49
+     ]
+    ],
+    "empowered_increased": 0,
+    "empowered_parts": {
+     "chance_of_3_expected": "0",
+     "power_term": 2,
+     "skill": 0,
+     "warcry_empowers": 0
+    },
+    "empowered_uses": "2",
+    "empowers": "Attack",
+    "level": 20,
+    "places_counted": [
+     "e0",
+     "e1",
+     "e2",
+     "e3"
+    ],
+    "power_hundred": 2000,
+    "power_hundred_scaled": 2000,
+    "radius_units": 40,
+    "rotation": {
+     "cycle_s": "8019/1000",
+     "empowered_share": "1380/7219",
+     "uses_per_cycle": "7219/690",
+     "warcry_time_share": "800/8019"
+    },
+    "use_us": 800000,
+    "warcry_speed_pct": 0
+   }
+  },
+  "IntimidatePlayer": {
+   "digest": "453ff738877130503ead3520796358472407c70461664ce77bb2de4e4579b146",
+   "dps": "221760461/30739500",
+   "empowered": "92157/11500",
+   "plain": "92157/11500",
+   "reasons": [],
+   "status": "scored",
+   "warcry": {
+    "cooldown_recovery_pct": 100,
+    "cooldown_us": 8019000,
+    "effect": "IntimidatePlayer",
+    "empowered_gain": [],
+    "empowered_increased": 0,
+    "empowered_parts": {
+     "chance_of_3_expected": "0",
+     "power_term": 2,
+     "skill": 0,
+     "warcry_empowers": 0
+    },
+    "empowered_uses": "2",
+    "empowers": "Attack",
+    "level": 20,
+    "places_counted": [
+     "e0",
+     "e1",
+     "e2",
+     "e3"
+    ],
+    "power_hundred": 2000,
+    "power_hundred_scaled": 2000,
+    "radius_units": 40,
+    "rotation": {
+     "cycle_s": "8019/1000",
+     "empowered_share": "1380/7219",
+     "uses_per_cycle": "7219/690",
+     "warcry_time_share": "800/8019"
+    },
+    "use_us": 800000,
+    "warcry_speed_pct": 0
+   }
+  },
+  "SeismicCryPlayer": {
+   "digest": "",
+   "dps": null,
+   "empowered": null,
+   "plain": "92157/11500",
+   "reasons": [
+    "SeismicCryPlayer empowers Melee Slam skills; Melee1HMacePlayer is not one"
+   ],
+   "status": "refused",
+   "warcry": {}
+  },
+  "WhispersOfTheDamnedPlayer": {
+   "digest": "7a9e1b7c551113c0c28bdb8f3cdc44b443123c785d613808c38551e26745eff8",
+   "dps": "46733051/4427500",
+   "empowered": "3409809/143750",
+   "plain": "92157/11500",
+   "reasons": [],
+   "status": "scored",
+   "warcry": {
+    "cooldown_recovery_pct": 100,
+    "cooldown_us": 6006000,
+    "effect": "WhispersOfTheDamnedPlayer",
+    "empowered_gain": [
+     [
+      "DamageGainAsChaos",
+      49
+     ]
+    ],
+    "empowered_increased": 0,
+    "empowered_parts": {
+     "chance_of_3_expected": "0",
+     "power_term": 2,
+     "skill": 0,
+     "warcry_empowers": 0
+    },
+    "empowered_uses": "2",
+    "empowers": "Attack",
+    "level": 20,
+    "places_counted": [
+     "e0",
+     "e1",
+     "e2",
+     "e3"
+    ],
+    "power_hundred": 2000,
+    "power_hundred_scaled": 2000,
+    "radius_units": 60,
+    "rotation": {
+     "cycle_s": "3003/500",
+     "empowered_share": "690/2603",
+     "uses_per_cycle": "2603/345",
+     "warcry_time_share": "400/3003"
+    },
+    "use_us": 800000,
+    "warcry_speed_pct": 0
+   }
+  },
+  "WolfArcticHowlPlayer": {
+   "digest": "6f1581982ee48d96fda660885aaec047d3d49d2f71cbf2ffaa8d66269c71f5d4",
+   "dps": "221760461/30739500",
+   "empowered": "92157/11500",
+   "plain": "92157/11500",
+   "reasons": [],
+   "status": "scored",
+   "warcry": {
+    "cooldown_recovery_pct": 100,
+    "cooldown_us": 8019000,
+    "effect": "WolfArcticHowlPlayer",
+    "empowered_gain": [],
+    "empowered_increased": 0,
+    "empowered_parts": {
+     "chance_of_3_expected": "0",
+     "power_term": 4,
+     "skill": 0,
+     "warcry_empowers": 0
+    },
+    "empowered_uses": "4",
+    "empowers": "Attack",
+    "level": 20,
+    "places_counted": [
+     "e0",
+     "e1",
+     "e2",
+     "e3"
+    ],
+    "power_hundred": 2000,
+    "power_hundred_scaled": 2000,
+    "radius_units": 55,
+    "rotation": {
+     "cycle_s": "8019/1000",
+     "empowered_share": "2760/7219",
+     "uses_per_cycle": "7219/690",
+     "warcry_time_share": "800/8019"
+    },
+    "use_us": 800000,
+    "warcry_speed_pct": 0
+   }
+  }
+ }
+}
