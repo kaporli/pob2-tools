@@ -21,18 +21,30 @@ POPUPS = [
     {"Id": "LowMana", "Definition": "You are on Low Mana if you have 35% of your Maximum Mana or less."},
     {"Id": "Surrounded", "Definition": "You are Surrounded if there are at least 5 enemies within 3 metres of you."},
     {"Id": "Presence", "Definition": "Your Presence is an area. By default this has a 4 metre radius."},
-    {"Id": "Shock", "Definition": "Shock lasts 4 seconds on players or 8 seconds on non-players by default."},
+    {"Id": "Shock", "Definition": "Shock lasts 4 seconds on players or 8 seconds on non-players by default. By default a Hit has 1% chance to Shock for every 4% of the target's Ailment Threshold dealt."},
     {"Id": "Freeze", "Definition": "By default, Freeze lasts 4 seconds on non-players and 2 seconds on players."},
     {"Id": "Blind", "Definition": "Being Blinded lasts for 4 seconds unless otherwise specified."},
     {"Id": "Daze", "Definition": "Daze lasts for 8 seconds, and more."},
     {"Id": "Taunt", "Definition": "Taunt lasts for 3 seconds."},
+    {"Id": "Chill", "Definition": "Chill lasts 2 seconds on players or 8 seconds on non-players by default, with a minimum of 30% and a default maximum "
+                                  "of 50%. Cold damage from Hits can Chill by default, and does not require a chance to inflict Chill."},
+    {"Id": "Hinder", "Definition": "Hinder is a Debuff. Hinder lasts for 4 seconds by default."},
+    {"Id": "Maim", "Definition": "Maimed enemies suffer. Maim lasts for 4 seconds unless otherwise specified."},
+    {"Id": "Pinned", "Definition": "Pinned lasts for 3 seconds by default, or 2 seconds on players."},
+    {"Id": "MartialWeapon", "Definition": "Martial Weapons can be used to [Attack]. [Axe|Axes], [Bow|Bows], [Claw|Claws], [Crossbow|Crossbows], "
+                                        "[Dagger|Daggers], [Flail|Flails], [Mace|Maces], [Quarterstaff|Quarterstaves], [Spear|Spears], [Sword|Swords], "
+                                        "[Talisman|Talismans] and [Trap|Traps] are Martial Weapons."},
+    {"Id": "CasterWeapon", "Definition": "Caster Weapons are Sceptres, Staves and Wands."},
+    {"Id": "DualWield", "Definition": "Dual Wielding refers to using two [MartialWeapon|Martial Weapons], one in each hand."},
+    {"Id": "Unarmed", "Definition": "You are considered Unarmed while you have no equipped [MartialWeapon|Martial] or [CasterWeapon|Caster Weapon]."},
 ]
-STAT_IDS = [s for ids in ck.CHANCE_STATS.values() for s in ids]
+STAT_IDS = [s for ids in ck.CHANCE_STATS.values() for s, _ in ids] + [s for ids in ck.ALWAYS_STATS.values() for s in ids]
+CLASS_IDS = sorted({c for cs_ in ck.WEAPON_WORDS.values() for c in cs_})
 TYPE_IDS = sorted({t for ts in ck.SKILL_WORDS.values() for t in ts})
 
 
 def keywords():
-    return ck.build(POPUPS, STAT_IDS, TYPE_IDS)
+    return ck.build(POPUPS, STAT_IDS, TYPE_IDS, CLASS_IDS)
 
 
 # ---------------------------------------------------------------- the snapshot
@@ -41,7 +53,12 @@ def test_snapshot_parses_thresholds_and_durations_from_the_popups():
     k = keywords()
     assert (k["low_life_pct"], k["low_mana_pct"], k["presence_metres"]) == (35, 35, 4)
     assert k["surrounded"] == {"enemies": 5, "metres": 3}
-    assert {s: d["seconds"] for s, d in k["durations"].items()} == {"shock": 8, "freeze": 4, "blind": 4, "daze": 8, "taunt": 3}
+    assert {s: d["seconds"] for s, d in k["durations"].items()} == {
+        "shock": 8, "freeze": 4, "blind": 4, "daze": 8, "taunt": 3, "chill": 8, "hinder": 4, "maim": 4, "pin": 3}
+    assert k["chill"] == {"minimum_pct": 30, "maximum_pct": 50, "cold_hits_chill": True}
+    assert k["shock_chance"]["percent_per_threshold_percent"] == [1, 4]
+    assert k["weapons"]["caster"] == ["Sceptre", "Staff", "Wand"] and "Warstaff" in k["weapons"]["martial"] and "Wand" not in k["weapons"]["martial"]
+    assert k["weapons"]["dual_wield_weapons"] == 2
     assert ck.load(k, ck.content_hash(k)) is k
     with pytest.raises(ValueError):
         ck.load(k, "0" * 64)
@@ -50,13 +67,19 @@ def test_snapshot_parses_thresholds_and_durations_from_the_popups():
 def test_snapshot_refuses_a_changed_popup_a_missing_stat_and_a_missing_type():
     changed = [{**p, "Definition": "Low Life is whatever."} if p["Id"] == "LowLife" else p for p in POPUPS]
     with pytest.raises(ValueError, match="LowLife"):
-        ck.build(changed, STAT_IDS, TYPE_IDS)
+        ck.build(changed, STAT_IDS, TYPE_IDS, CLASS_IDS)
     with pytest.raises(ValueError, match="stats missing"):
-        ck.build(POPUPS, STAT_IDS[1:], TYPE_IDS)
+        ck.build(POPUPS, STAT_IDS[1:], TYPE_IDS, CLASS_IDS)
     with pytest.raises(ValueError, match="skill types missing"):
-        ck.build(POPUPS, STAT_IDS, TYPE_IDS[1:])
+        ck.build(POPUPS, STAT_IDS, TYPE_IDS[1:], CLASS_IDS)
+    with pytest.raises(ValueError, match="item classes missing"):
+        ck.build(POPUPS, STAT_IDS, TYPE_IDS, CLASS_IDS[1:])
+    odd = [{**p, "Definition": "Dual Wielding refers to using three [MartialWeapon|Martial Weapons], one in each hand."} if p["Id"] == "DualWield" else p
+           for p in POPUPS]
+    with pytest.raises(ValueError, match="DualWield"):
+        ck.build(odd, STAT_IDS, TYPE_IDS, CLASS_IDS)
     with pytest.raises(ValueError, match="not found once"):
-        ck.build(POPUPS[1:], STAT_IDS, TYPE_IDS)
+        ck.build(POPUPS[1:], STAT_IDS, TYPE_IDS, CLASS_IDS)
 
 
 # ---------------------------------------------------------------- classification
@@ -71,14 +94,15 @@ DERIVED = {
     "while on Low Life": "life", "when on Low Life": "life", "on Low Life": "life", "while on Low Mana": "life",
     "while you have Energy Shield": "life",
     "against Bleeding Enemies": "enemy state", "against Ignited Enemies": "enemy state", "against Burning Enemies": "enemy state",
-    "against Frozen enemies": "enemy state", "against Enemies affected by Elemental Ailments": "enemy state",
+    "against Frozen enemies": "enemy state", "against Immobilised Enemies": "enemy state", "against Chilled Enemies": "enemy state",
+    "against Maimed Enemies": "enemy state", "against Hindered Enemies": "enemy state", "against Enemies affected by Elemental Ailments": "enemy state",
     "against Enemies affected by Ailments": "enemy state", "for Enemies Blinded by you": "enemy state",
     "while Surrounded": "space", "against Enemies within 2m": "space", "against Enemies further than 6m": "space",
     "while there are no Enemies within 3m": "space", "per Enemy within 2 metres": "space", "against targets in your Presence": "space",
     "while moving": "movement", "while stationary": "movement",
     "against Unique Enemies": "enemy kind", "against Rare and Unique Enemies": "enemy kind", "against Undead enemies": "enemy kind",
 }
-OTHER = ("for Minions", "for Allies in your Presence", "while Sprinting", "against Immobilised Enemies", "with Ambushing Skills",
+OTHER = ("for Minions", "for Allies in your Presence", "while Sprinting", "against Pinned Enemies", "with Ambushing Skills",
          "while Ignited", "against Enemies that are", "while not", "if you've Hit an Enemy", "per Curse")
 RECENT = {"if you've dealt a Melee Hit in the past eight seconds": "melee_hit", "if you've dealt a Non-Critical Hit Recently": "non_crit_hit",
           "if you've Cast a Spell Recently": "cast_spell", "if you've Attacked Recently": "attack",
@@ -147,16 +171,23 @@ def test_skill_scope_reads_the_skills_types_and_elemental_is_any_of_three():
 
 
 def test_gear_conditions_read_the_worn_items():
-    bow = cond.Facts(weapons=(("Weapon 1", "Bow"),))
+    bow = cond.Facts(keywords(), weapons=(("Weapon 1", "Bow"),))
     assert [derive(w, bow)[0] for w in ("while Dual Wielding", "while wielding a Martial Weapon", "with Ranged Weapons",
                                         "with Unarmed Attacks", "while your Off Hand is empty")] == [0, 1, 1, 0, 1]
-    pair = cond.Facts(weapons=(("Weapon 1", "One Hand Sword"), ("Weapon 2", "One Hand Mace")), offhand_empty=False)
+    pair = cond.Facts(keywords(), weapons=(("Weapon 1", "One Hand Sword"), ("Weapon 2", "One Hand Mace")), offhand_empty=False)
     assert derive("while Dual Wielding", pair)[0] == 1 and derive("with Maces or Sceptres", pair)[0] == 1
-    assert derive("while Dual Wielding", cond.Facts(weapons=(("Weapon 1", "Wand"), ("Weapon 2", "Wand"))))[0] == 0  # caster weapons
-    assert derive("with Unarmed Attacks", cond.Facts())[0] == 1
-    assert derive("while holding a Shield", cond.Facts(shield=True, offhand_empty=False))[0] == 1
-    assert derive("while wielding a Quarterstaff", cond.Facts(weapons=(("Weapon 1", "Warstaff"),)))[0] == 1
-    assert derive("while wielding a Martial Weapon", cond.Facts(weapons=(("Weapon 1", "Warstaff"),)))[0] == 1
+    assert derive("while Dual Wielding", cond.Facts(keywords(), weapons=(("Weapon 1", "Wand"), ("Weapon 2", "Wand"))))[0] == 0  # caster weapons
+    assert derive("with Unarmed Attacks", cond.Facts(keywords()))[0] == 1
+    assert derive("while holding a Shield", cond.Facts(keywords(), shield=True, offhand_empty=False))[0] == 1
+    assert derive("while wielding a Quarterstaff", cond.Facts(keywords(), weapons=(("Weapon 1", "Warstaff"),)))[0] == 1
+    assert derive("while wielding a Martial Weapon", cond.Facts(keywords(), weapons=(("Weapon 1", "Warstaff"),)))[0] == 1
+
+
+def test_gear_needs_the_keywords_snapshot_and_unarmed_counts_caster_weapons():
+    assert derive("while Dual Wielding", cond.Facts(weapons=(("Weapon 1", "Bow"),)))[1] == "no source"
+    wand = cond.Facts(keywords(), weapons=(("Weapon 1", "Wand"),))
+    assert derive("with Unarmed Attacks", wand)[0] == 0 and derive("while wielding a Martial Weapon", wand)[0] == 0  # client: Caster Weapon is not Unarmed
+    assert derive("with Maces or Sceptres", cond.Facts(keywords(), weapons=(("Weapon 1", "Sceptre"),)))[0] == 1
 
 
 def test_pool_conditions_count_whole_units_of_the_total():
@@ -261,10 +292,10 @@ MARTIAL = row("SupMartial", "x_martial", 50, "while_wielding_a_martial_weapon")
 SHIELD = row("SupShield", "x_shield", 50, "while_holding_a_shield")
 MOVE = row("SupMove", "x_move", 50, "while_moving")
 LOW = row("SupLow", "x_low", 50, "while_on_low_life")
-SHOCK = row("SupShock", "x_shock", 50, "against_shocked_enemies")
+BLIND = row("SupBlind", "x_blind", 50, "against_blinded_enemies")
 DEX = v3_entry("SupDex", ("x_dex", "Damage", "INC", 1, None, (), ("per_10_dexterity",), None))
 KILL = row("SupKill", "x_kill", 50, "if_you've_killed_an_enemy_recently")
-SUPPORTS = (*ALL_V3, MARTIAL, SHIELD, MOVE, LOW, SHOCK, DEX, KILL)
+SUPPORTS = (*ALL_V3, MARTIAL, SHIELD, MOVE, LOW, BLIND, DEX, KILL)
 
 
 def scorer(snapshot=True):
@@ -313,22 +344,22 @@ def test_low_life_uses_the_survival_of_the_build():
 
 def test_an_enemy_state_from_the_chance_stats_of_the_scenario():
     sc = scorer()
-    b = build(supports=(("SupShock", 1),))
+    b = build(supports=(("SupBlind", 1),))
     sc2 = scorer(snapshot=False)
-    plain = sc2.score_uptime(b, bare(), up.Scenario(10, stats=(("base_chance_to_shock_%", 40, "declared"),)))
-    assert conds(plain)["against shocked enemies"]["basis"] == "no source"  # no keywords snapshot: no duration, no state
-    out = sc.score_uptime(b, bare(), up.Scenario(10, stats=(("base_chance_to_shock_%", 40, "declared"),)))
-    c = conds(out)["against shocked enemies"]
+    plain = sc2.score_uptime(b, bare(), up.Scenario(10, stats=(("global_chance_to_blind_on_hit_%", 40, "declared"),)))
+    assert conds(plain)["against blinded enemies"]["basis"] == "no source"  # no keywords snapshot: no duration, no state
+    out = sc.score_uptime(b, bare(), up.Scenario(10, stats=(("global_chance_to_blind_on_hit_%", 40, "declared"),)))
+    c = conds(out)["against blinded enemies"]
     base = sc.score(b, bare())
-    n = float(base.rate) * 8
+    n = float(base.rate) * 4
     q = base.hit_pct / 100 * 0.4
     whole = math.floor(n)
     expected = 1 - (1 - q) ** whole * (1 - (n - whole) * q)
-    assert c["uptime"] == pytest.approx(expected) and c["chance_per_hit"] == 0.4 and c["duration_s"] == 8.0
+    assert c["uptime"] == pytest.approx(expected) and c["chance_per_hit"] == 0.4 and c["duration_s"] == 4.0
     off = float(sc._score(build(supports=b.supports), bare()).dps)
     assert out.weighted_dps == pytest.approx(off * (1 + 0.5 * expected))
     none = sc.score_uptime(b, bare(), up.Scenario(10))
-    assert conds(none)["against shocked enemies"]["uptime"] == 0 and none.weighted_dps == pytest.approx(off)
+    assert conds(none)["against blinded enemies"]["uptime"] == 0 and none.weighted_dps == pytest.approx(off)
 
 
 def test_a_counted_pool_condition_is_a_fixed_count_in_every_state():
@@ -367,3 +398,26 @@ def test_recording_the_requires_of_a_score_changes_nothing():
     with modifiers.record_requires() as seen:
         again = sc.score(b, bare())
     assert again == plain and {"while wielding a martial weapon", "per 10 dexterity"} <= seen
+
+
+def test_states_from_the_elemental_model_give_the_time_in_the_state_and_immobilised_is_their_union():
+    kw = keywords()
+    f = cond.Facts(kw, states={"freeze": {"uptime": 0.25, "duration_s": 4.0, "events_per_s": 0.1, "basis": "elemental"},
+                               "electrocute": {"uptime": 0.5, "duration_s": 5.0, "basis": "elemental"},
+                               "chill": {"chance": 0.8, "duration_s": 8.0, "basis": "elemental"}})
+    sc = up.Scenario(10)
+    rates = up.trigger_rates(2.0, 50, 0, False, sc, 1.0, facts=f)
+    assert derive("against Frozen Enemies", f, sc, rates)[0] == pytest.approx(0.25)
+    assert derive("against Immobilised Enemies", f, sc, rates)[0] == pytest.approx(1 - 0.75 * 0.5)  # frozen or electrocuted; pin and heavy stun have no source
+    assert derive("against Chilled Enemies", f, sc, rates)[0] == pytest.approx(1 - (1 - 0.5 * 0.8) ** 16)
+    assert derive("against Enemies affected by Elemental Ailments", f, sc, rates)[0] == pytest.approx(1 - 0.75 * (1 - 0.5 * 0.8) ** 16 * 1.0)
+    assert rates["inflict_freeze"].events == pytest.approx(0.1) and rates["inflict_freeze"].kind == "poisson"
+    assert rates["inflict_chill"].p == pytest.approx(0.4)
+
+
+def test_scenario_only_conditions_are_named_for_the_coverage_map():
+    for w in ("while moving", "while Surrounded", "against Unique Enemies", "if you've Dodge Rolled Recently", "against Enemies within 2m"):
+        assert cond.scenario_only(up.classify(w, 4)), w
+    for w in ("while wielding a Martial Weapon", "against Bleeding Enemies", "while on Low Life", "per Level", "if you've killed Recently"):
+        assert not cond.scenario_only(up.classify(w, 4)), w
+    assert not cond.scenario_only(None)

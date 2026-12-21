@@ -294,7 +294,16 @@ def bucket(rows, tags, attack, extra=(), weapon_slots=(), weapon_flags=None, con
         # consumer reads, or a kind the hit lacks.
         why_req, factor = resolve(row, conditions, counts)
         if _RECORD.get() is not None and row.get("requires"):
-            _RECORD.get().update(row["requires"])
+            # Only a row that would apply with its conditions met asks for them: the others (wrong kind, class, unit or skill scope)
+            # are tried again without `requires`, recording off, and counted only when that applies.
+            token = _RECORD.set(None)
+            try:
+                probe = bucket([{**row, "requires": ()}], tags, attack, (), weapon_slots, weapon_flags, frozenset(), None, None,
+                               support_more)
+            finally:
+                _RECORD.reset(token)
+            if probe.applied:
+                _RECORD.get().update(row["requires"])
         skip = (why_req if why_req
                 else row["unapplied"] if row.get("unapplied") and not _flat_consumed(row, weapon_flags)
                 else _class_skip(row, weapon_flags) or (

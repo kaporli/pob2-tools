@@ -43,7 +43,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 SCHEMA = "coverage_map/1"
 CATEGORIES = ("skills", "supports", "mods", "passives")
-STATUSES = ("modeled", "partial", "conditional", "neutral", "ignored", "gate", "missing")
+STATUSES = ("modeled", "modeled_declared", "partial", "conditional", "neutral", "ignored", "gate", "missing")
 ROLLABLE_GENERATIONS = {1: "prefix", 2: "suffix", 5: "corrupted"}
 UNIQUE_GENERATION = 3
 
@@ -304,6 +304,13 @@ def _english(entry):
     return stat_text.clean(shown[0]["text"])
 
 
+def declared_condition(wording):
+    """True when the condition depends on scenario inputs only (space, movement, enemy kind, declared player events): modeled, but by a
+    declared input, not by a source in the build. Such a row is `modeled_declared` and does not count in the coverage number."""
+    from pob2opt.combat import conditions, uptime
+    return conditions.scenario_only(uptime.classify(wording, RECENTLY_S))
+
+
 def evaluated_condition(wording):
     """True when the uptime model (`combat.uptime.classify`, opt-in `score_uptime`) evaluates the condition from the build.
     Enemy states (frozen, withered, exposure and so on) are inputs the caller declares, so they are not evaluated."""
@@ -338,11 +345,16 @@ def classify_derived(stat, stats, texts, lex):
                 verdicts.append(("conditional", SCORED[name], "needs a condition nothing evaluates: " + "; ".join(open_)))
             else:
                 cond = " (conditions by the uptime model, opt-in)" if r.get("requires") else ""
-                verdicts.append(("modeled", SCORED[name] + cond, ""))
+                if any(declared_condition(w) for w in r.get("requires", ())):
+                    verdicts.append(("modeled_declared", SCORED[name] + cond + "; scenario input declared", ""))
+                else:
+                    verdicts.append(("modeled", SCORED[name] + cond, ""))
     kinds = {v[0] for v in verdicts}
+    if kinds <= {"modeled", "modeled_declared"}:
+        return next((v for v in verdicts if v[0] == "modeled_declared"), verdicts[0])
     if len(kinds) == 1:
         return verdicts[0]
-    first = next(v for v in verdicts if v[0] != "modeled")
+    first = next(v for v in verdicts if v[0] not in ("modeled", "modeled_declared"))
     return "partial", next((v[1] for v in verdicts if v[1]), ""), first[2]
 
 

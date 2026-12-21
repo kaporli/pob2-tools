@@ -641,10 +641,7 @@ class ClientScorer:
             if info is not None and (info[0] == "count" or modifiers.is_counted(w)):
                 return UptimeScore(community, None, (), {}, (), (
                     f"{w!r}: a counted wording has no uptime; declare the charge count (Scenario.charges)",), 0)
-        row_words = set(asked)  # conditions some row of the build asks for (counted ones included), as `bucket` saw them
-        for entry in base.unapplied:
-            if entry[4].startswith("requires "):
-                row_words.update(entry[4][len("requires "):].split(", "))
+        row_words = set(asked)  # conditions a row asks for that would otherwise apply (counted ones included), as `bucket` saw them
         hit_rate = enemy.hit.hit_rate
         if scenario.derive_kills:
             try:
@@ -728,21 +725,27 @@ class ClientScorer:
                           build.rarity, None if build.distance is None else float(build.distance))
 
     def _enemy_states(self, build, enemy, base, probe, stats, kw):
-        """{state: {"chance", "duration_s", "basis", "reason"}} per hit of the skill: ignite, bleed and poison from the ailment model
-        (`combat.ailments`, needs the ailments snapshot; ignite needs Build.enemy_level); shock, freeze, blind, daze, stun and taunt from
-        the chance stats of the build (`catalog.condition_keywords`) and the client's default durations. A state without a chance has none."""
+        """{state: {"chance", "duration_s", "basis", "reason"} or {"uptime", ...}} of the states the skill's hits put on the enemy.
+        Ignite, bleed and poison: the ailment model (`combat.ailments`, needs the ailments snapshot; ignite needs Build.enemy_level).
+        Shock, chill, freeze, electrocute: the elemental model (`combat.elemental`, needs the elemental snapshot and Build.enemy_level;
+        inherent chances and durations from the client). Blind, daze, taunt, maim, hinder: the chance stats of the build
+        (`catalog.condition_keywords`) and the client's default durations. A state without a chance has none."""
         out = {}
+        tags = self.replay.skill_tags(build.skill)
         if kw:
             for state, ids in kw["chance_stats"].items():
-                total = sum(v for _, st, v in stats if st in ids)
+                total = sum(v for _, st, v in stats for sid, need in ids
+                            if st == sid and (need is None or any(t in tags for t in kw["skill_words"][need])))
+                always = any(v and st in kw["always_stats"].get(state, ()) for _, st, v in stats)
                 dur = kw["durations"].get(state)
-                if total and dur:
-                    out[state] = {"chance": min(100, total) / 100, "duration_s": float(dur["seconds"]),
-                                  "basis": f"chance stats of the build ({total} percent), client default duration"}
-        if self.ailments is not None and "ailment_hit" in probe:
-            ranges, crit_mult, crit_pct, hit_pct, rate = probe["ailment_hit"]
-            hit = ailments_module.HitInput(tuple(ranges), Fraction(crit_mult), Fraction(crit_pct) / 100, Fraction(hit_pct, 100), Fraction(rate))
-            tags = self.replay.skill_tags(build.skill)
+                if (total or always) and dur:
+                    out[state] = {"chance": 1.0 if always else min(100, total) / 100, "duration_s": float(dur["seconds"]),
+                                  "basis": f"chance stats of the build ({'always' if always else str(total) + ' percent'}), client default duration"}
+        if "ailment_hit" not in probe:
+            return out
+        ranges, crit_mult, crit_pct, hit_pct, rate = probe["ailment_hit"]
+        hit = ailments_module.HitInput(tuple(ranges), Fraction(crit_mult), Fraction(crit_pct) / 100, Fraction(hit_pct, 100), Fraction(rate))
+        if self.ailments is not None:
             inp = ailments_module.read_stats(self.ailments, list(stats), "Attack" in tags, "Spell" in tags, frozenset(), "Melee" in tags)
             amb = ailments_module.Scenario(enemy_level=build.enemy_level)
             for name in ailments_module.AILMENTS:
@@ -754,6 +757,36 @@ class ClientScorer:
                 if res["applies"]:
                     out[name] = {"chance": min(1.0, float(res["chance_per_hit"])), "duration_s": float(res["duration_s"]),
                                  "basis": "ailment model (combat.ailments, client rules)"}
+        if self.elemental is None or build.enemy_level is None:
+            why = "needs the elemental ailments snapshot (hashes['elemental'])" if self.elemental is None else "needs Build.enemy_level"
+            for name in ("shock", "chill", "freeze", "electrocute"):
+                out.setdefault(name, {"chance": None, "reason": why})
+            return out
+        esc = elemental_module.Scenario(enemy_level=build.enemy_level)
+        inp = elemental_module.read_stats(list(stats))
+        basis = "elemental model (combat.elemental, client rules)"
+        try:
+            sh = elemental_module.shock(self.elemental, inp, hit, esc)
+            ch = elemental_module.chill(self.elemental, inp, hit, esc)
+            fr = elemental_module.freeze(self.elemental, inp, hit, esc, ch.get("uptime", Fraction(0)))
+            el = elemental_module.electrocute(self.elemental, inp, hit, esc)
+        except ValueError as exc:
+            for name in ("shock", "chill", "freeze", "electrocute"):
+                out.setdefault(name, {"chance": None, "reason": str(exc)})
+            return out
+        if sh.get("applies"):
+            out["shock"] = {"chance": min(1.0, float(sh["chance_per_hit"])), "duration_s": float(sh["duration_s"]), "basis": basis}
+        if ch.get("applies"):
+            crit = float(hit.crit)
+            share = (1 - crit) * (ch["magnitude_on_hit"] > 0) + crit * (ch["magnitude_on_crit"] > 0)  # a chill below the minimum is ignored
+            out["chill"] = {"chance": share, "duration_s": float(ch["duration_s"]), "basis": basis}
+        if fr.get("applies"):
+            out["freeze"] = {"uptime": float(fr["downtime"]), "duration_s": float(fr["duration_s"]), "events_per_s": float(1 / fr["cycle_s"]),
+                             "basis": basis + ": share of time frozen"}
+        if el.get("applies"):
+            out["electrocute"] = {"uptime": float(el["downtime"]), "duration_s": float(el["duration_s"]), "basis": basis + ": share of time electrocuted"}
+        for name in ("shock", "chill", "freeze", "electrocute"):
+            out.setdefault(name, {"chance": None, "reason": "no chance to inflict it from the build's damage"})
         return out
 
     def score_ailments(self, build: Build, enemy: EnemyProfile, scenario) -> "AilmentScore":

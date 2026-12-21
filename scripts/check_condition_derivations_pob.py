@@ -16,6 +16,7 @@ import json
 import sys
 from pathlib import Path
 
+from pob2opt.catalog import condition_keywords
 from pob2opt.chayula.client import read_files
 from pob2opt.combat import conditions as cond
 
@@ -68,12 +69,12 @@ def client_classes(install, tools):
     return {b["Name"]: classes[b["ItemClass"]] for b in raw["tables"]["BaseItemTypes"] if b["Name"] in wanted}
 
 
-def engine_side(classes):
+def engine_side(classes, keywords):
     out = {}
     for name, (w1, w2) in VARIANTS.items():
         weapons = tuple((slot, classes[n]) for slot, n in (("Weapon 1", w1), ("Weapon 2", w2)) if n and classes[n] not in SHIELD_CLASSES)
         shield = bool(w2 and classes[w2] in SHIELD_CLASSES)
-        facts = cond.Facts(weapons=weapons, shield=shield, offhand_empty=w2 is None)
+        facts = cond.Facts(keywords, weapons=weapons, shield=shield, offhand_empty=w2 is None)
         out[name] = {w: cond.derive(cond.classify(w), facts, {}, None, 10.0)[0] == 1.0 for w in WORDINGS}
     return out
 
@@ -95,7 +96,7 @@ def main(argv=None):
         if args.save_pob:
             Path(args.save_pob).write_text(json.dumps(pob, indent=1, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     classes = client_classes(args.install.resolve(), args.tools.resolve())
-    eng = engine_side(classes)
+    eng = engine_side(classes, condition_keywords.capture(args.install.resolve(), args.tools.resolve()))
     rows, bad = [], 0
     for name in VARIANTS:
         if name == PER_STAT_KEY:

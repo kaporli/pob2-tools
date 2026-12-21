@@ -16,7 +16,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import p09_reference_run as ref  # noqa: E402
 
 from pob2opt.catalog import ailments as ailments_catalog  # noqa: E402
-from pob2opt.catalog import charge_sources, condition_keywords  # noqa: E402
+from pob2opt.catalog import charge_sources, condition_keywords, elemental_ailments  # noqa: E402
 from pob2opt.combat import enemy_presets  # noqa: E402
 from pob2opt.combat import uptime as up  # noqa: E402
 from pob2opt.domain.identity import content_hash  # noqa: E402
@@ -37,7 +37,8 @@ def main(argv=None):
     args = ap.parse_args(argv)
     install, tools = args.install.resolve(), args.tools.resolve()
     snaps = {"uptime": charge_sources.capture(install, tools), "ailments": ailments_catalog.capture(install, tools),
-             "conditions": condition_keywords.capture(install, tools)}
+             "conditions": condition_keywords.capture(install, tools),
+             "elemental": elemental_ailments.capture(install, tools)}
     hashes = {**ref.HASHES, **ref.V4_HASHES, "charges": ref.CHARGES_HASH, "mages_legacy": ref.MAGES_LEGACY_HASH,
               **{k: content_hash(v) for k, v in snaps.items()}}
     del hashes["item_quality"]

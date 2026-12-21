@@ -18,18 +18,26 @@ from ..chayula.client import read_files
 from ..domain.identity import content_hash
 
 SCHEMA = "catalog.condition_keywords/1"
-TABLES = (("Stats", ("Id",)), ("KeywordPopups", ("Id", "Definition")), ("ActiveSkillType", ("Id",)))
+TABLES = (("Stats", ("Id",)), ("KeywordPopups", ("Id", "Definition")), ("ActiveSkillType", ("Id",)), ("ItemClasses", ("Id",)))
 
 # Engine vocabulary: the stat ids whose value is a chance per hit to inflict a state on the enemy (sum of all of them).
 # Each id must exist in the client; no condition is attached to these stats.
+# state -> ((stat id, skill word the stat needs or None), ...). Shock, freeze, chill and ignite come from the elemental and ailment models, not from here.
 CHANCE_STATS = {
-    "shock": ("base_chance_to_shock_%", "chance_to_shock_%"),
-    "freeze": ("base_chance_to_freeze_%", "chance_to_freeze_%"),
-    "ignite": ("base_chance_to_ignite_%", "chance_to_ignite_%"),
-    "blind": ("global_chance_to_blind_on_hit_%", "main_hand_chance_to_blind_on_hit_%", "off_hand_chance_to_blind_on_hit_%"),
-    "daze": ("base_chance_to_daze_%",),
-    "stun": ("base_chance_to_stun_%",),
-    "taunt": ("chance_to_taunt_on_hit_%", "virtual_chance_to_taunt_on_hit_%"),
+    "blind": (("global_chance_to_blind_on_hit_%", None),),
+    "daze": (("base_chance_to_daze_%", None),),
+    "taunt": (("chance_to_taunt_on_hit_%", None), ("virtual_chance_to_taunt_on_hit_%", None)),
+    "maim": (("maim_on_hit_%", None),),
+    "hinder": (("spells_chance_to_hinder_on_hit_%", "spell"), ("chaos_skill_chance_to_hinder_on_hit_%", "chaos")),
+}
+# Stats that always inflict the state on hit (a flag, value ignored unless 0).
+ALWAYS_STATS = {"maim": ("global_maim_on_hit",)}
+# Engine vocabulary: the plural weapon words of the client's weapon lists -> the ItemClasses ids they name.
+WEAPON_WORDS = {
+    "axes": ("One Hand Axe", "Two Hand Axe"), "bows": ("Bow",), "claws": ("Claw",), "crossbows": ("Crossbow",), "daggers": ("Dagger",),
+    "flails": ("Flail",), "maces": ("One Hand Mace", "Two Hand Mace"), "quarterstaves": ("Warstaff",), "spears": ("Spear",),
+    "swords": ("One Hand Sword", "Two Hand Sword"), "talismans": ("Talisman",), "traps": ("TrapTool",),
+    "sceptres": ("Sceptre",), "staves": ("Staff",), "wands": ("Wand",),
 }
 # Engine vocabulary: the ActiveSkillType ids a skill word of a condition names ("with Lightning Skills").
 SKILL_WORDS = {
@@ -47,6 +55,10 @@ DURATIONS = {
     "freeze": ("Freeze", r"Freeze lasts (\d+) seconds on non-players and (\d+) seconds on players", 1),
     "blind": ("Blind", r"lasts for (\d+) seconds", 1),
     "daze": ("Daze", r"Daze lasts for (\d+) seconds", 1),
+    "chill": ("Chill", r"lasts (\d+) seconds on players or (\d+) seconds on non-players", 2),
+    "hinder": ("Hinder", r"Hinder lasts for (\d+) seconds", 1),
+    "maim": ("Maim", r"Maim lasts for (\d+) seconds", 1),
+    "pin": ("Pinned", r"Pinned lasts for (\d+) seconds", 1),
     "taunt": ("Taunt", r"Taunt lasts for (\d+) seconds", 1),
 }
 
@@ -65,10 +77,37 @@ def _once(text, pattern, what):
     return m
 
 
-def build(popups, stat_ids, type_ids):
+def _words(text, what):
+    """The plural weapon words of a client weapon list (`[Axe|Axes]` links, or plain words), checked against the vocabulary."""
+    found = [w.lower() for w in re.findall(r"\[[^|\]]+\|([^\]]+)\]", text)] or re.findall(r"[A-Z][a-z]+s\b", text)
+    found = [w for w in found if w in WEAPON_WORDS]
+    if not found:
+        raise ValueError(f"no weapon words in the {what} text")
+    return found
+
+
+def weapon_sets(popups):
+    """({martial class ids}, {caster class ids}, dual wield count) parsed from KeywordPopups MartialWeapon, CasterWeapon, DualWield and Unarmed."""
+    martial_text, caster_text = _text(popups, "MartialWeapon"), _text(popups, "CasterWeapon")
+    m = _once(martial_text, r"^(.*?) are Martial Weapons", "MartialWeapon")
+    c = _once(caster_text, r"Caster Weapons are (.*?)\.", "CasterWeapon")
+    martial = _words(m.group(1), "MartialWeapon")
+    caster = [w.lower() for w in re.findall(r"[A-Z][a-z]+s\b", c.group(1)) if w.lower() in WEAPON_WORDS]
+    if not caster:
+        raise ValueError("no weapon words in the CasterWeapon text")
+    dual = _text(popups, "DualWield")
+    d = _once(dual, r"Dual Wielding refers to using (\w+) \[MartialWeapon\|Martial Weapons\], one in each hand", "DualWield")
+    count = {"two": 2}.get(d.group(1))
+    if count is None:
+        raise ValueError("the DualWield popup is not as expected")
+    _once(_text(popups, "Unarmed"), r"Unarmed while you have no equipped \[MartialWeapon\|Martial\] or \[CasterWeapon\|Caster Weapon\]", "Unarmed")
+    return martial, caster, count
+
+
+def build(popups, stat_ids, type_ids, class_ids=None):
     """The snapshot body from the KeywordPopups rows, the Stats ids and the ActiveSkillType ids (pure; `capture` reads them)."""
     known = set(stat_ids)
-    stats = [s for ids in CHANCE_STATS.values() for s in ids]
+    stats = [s for ids in CHANCE_STATS.values() for s, _ in ids] + [s for ids in ALWAYS_STATS.values() for s in ids]
     missing = [s for s in stats if s not in known]
     if missing:
         raise ValueError("stats missing from the client: " + ", ".join(missing))
@@ -76,6 +115,11 @@ def build(popups, stat_ids, type_ids):
     bad = sorted({t for ts in SKILL_WORDS.values() for t in ts if t not in types})
     if bad:
         raise ValueError("skill types missing from the client: " + ", ".join(bad))
+    martial, caster, dual = weapon_sets(popups)
+    if class_ids is not None:
+        absent = sorted({c for w in martial + caster for c in WEAPON_WORDS[w] if c not in set(class_ids)})
+        if absent:
+            raise ValueError("item classes missing from the client: " + ", ".join(absent))
     low_life, low_mana = _text(popups, "LowLife"), _text(popups, "LowMana")
     surrounded, presence = _text(popups, "Surrounded"), _text(popups, "Presence")
     sm = _once(surrounded, r"at least (\d+) enemies within (\d+) metres", "Surrounded")
@@ -89,14 +133,23 @@ def build(popups, stat_ids, type_ids):
             "low_mana_pct": int(_once(low_mana, r"have (\d+)% of your Maximum Mana or less", "LowMana").group(1)),
             "surrounded": {"enemies": int(sm.group(1)), "metres": int(sm.group(2))},
             "presence_metres": int(_once(presence, r"has a (\d+) metre radius", "Presence").group(1)),
-            "durations": durations, "chance_stats": {k: list(v) for k, v in CHANCE_STATS.items()},
+            "durations": durations, "chance_stats": {k: [list(x) for x in v] for k, v in CHANCE_STATS.items()},
+            "always_stats": {k: list(v) for k, v in ALWAYS_STATS.items()},
+            "weapons": {"martial": sorted({c for w in martial for c in WEAPON_WORDS[w]}), "caster": sorted({c for w in caster for c in WEAPON_WORDS[w]}),
+                        "dual_wield_weapons": dual},
+            "chill": {"minimum_pct": int(_once(_text(popups, "Chill"), r"minimum of (\d+)%", "Chill").group(1)),
+                      "maximum_pct": int(_once(_text(popups, "Chill"), r"default maximum of (\d+)%", "Chill").group(1)),
+                      "cold_hits_chill": "does not require a chance to inflict Chill" in _text(popups, "Chill")},
+            "shock_chance": {"percent_per_threshold_percent": [int(x) for x in _once(
+                _text(popups, "Shock"), r"has (\d+)% chance to Shock for every (\d+)%", "Shock").groups()]},
             "skill_words": {k: list(v) for k, v in SKILL_WORDS.items()}}
 
 
 def capture(install, tools):
     build_id, versions, digest, raw = read_files(install, tools, (), TABLES)
     t = raw["tables"]
-    body = build(t["KeywordPopups"], [r["Id"] for r in t["Stats"]], [r["Id"] for r in t["ActiveSkillType"]])
+    body = build(t["KeywordPopups"], [r["Id"] for r in t["Stats"]], [r["Id"] for r in t["ActiveSkillType"]],
+                 [r["Id"] for r in t["ItemClasses"]])
     return {**body, "sources": {"steam_build": build_id, "tools": versions, "schema_sha256": digest, "files": raw["files"],
                                 "bundles": raw["bundles"]}}
 

@@ -26,9 +26,8 @@ from dataclasses import dataclass, field
 FAMILIES = ("skill", "gear", "pool", "life", "enemy state", "space", "movement", "enemy kind")
 
 _SKILL = re.compile(r"^(?:with|for) (?P<w>[A-Za-z]+(?: Attack)?) Skills?$|^with (?P<w2>Warcries)$", re.I)
-_WEAPON = {"quarterstaff": ("Warstaff",), "staff": ("Staff", "Warstaff"), "martial weapon": "martial",
-           "maces or sceptres": ("One Hand Mace", "Two Hand Mace", "Sceptre"), "ranged weapons": "ranged"}
-CASTER = frozenset({"Wand", "Staff", "Sceptre"})  # client popup MartialWeapon: every other weapon class is martial
+# the worn class sets of a named weapon wording: ItemClasses ids of the client's plural weapon words (`catalog.condition_keywords.WEAPON_WORDS`)
+_WEAPON = {"quarterstaff": ("quarterstaves",), "staff": ("staves", "quarterstaves"), "maces or sceptres": ("maces", "sceptres")}
 _GEAR = re.compile(r"^while (Dual Wielding)$|^while (holding a Shield)$|^while wielding an? (Quarterstaff|Staff|Martial Weapon)$|"
                    r"^with (Maces or Sceptres|Ranged Weapons)$|^with (Unarmed) Attacks$|^while your (Off Hand) is empty$", re.I)
 _POOL = re.compile(r"^per (?P<n>\d+) (?P<p>Strength|Dexterity|Intelligence|Spirit|Evasion Rating)(?: you have)?$|"
@@ -41,9 +40,10 @@ _MANA = re.compile(r"^(?:while |when )?on Low Mana$", re.I)
 _SHAPE = re.compile(r"^while Shapeshifted$", re.I)
 # states of the enemy with a derivation: the wording's word -> state name
 _STATE_WORDS = {"bleeding": "bleed", "ignited": "ignite", "burning": "ignite", "shocked": "shock", "frozen": "freeze",
-                "blinded": "blind", "dazed": "daze", "taunted": "taunt"}
-_ENEMY_STATE = re.compile(r"^against (?P<s>Bleeding|Ignited|Burning|Shocked|Frozen|Blinded|Dazed|Taunted) enem(?:y|ies)$|"
-                          r"^for Enemies (?P<s2>Blinded|Ignited|Frozen) by you$|"
+                "blinded": "blind", "dazed": "daze", "taunted": "taunt", "chilled": "chill", "maimed": "maim", "hindered": "hinder",
+                "immobilised": "immobilised"}
+_ENEMY_STATE = re.compile(r"^against (?P<s>Bleeding|Ignited|Burning|Shocked|Frozen|Blinded|Dazed|Taunted|Chilled|Maimed|Hindered|Immobilised) enem(?:y|ies)$|"
+                          r"^for Enemies (?P<s2>Blinded|Ignited|Frozen|Immobilised) by you$|"
                           r"^against Enemies affected by (?P<g>Elemental )?Ailments$", re.I)
 _WITHIN = re.compile(r"^(?:against Enemies|on targets) within (?P<n>\d+) ?(?:m|metres)$", re.I)
 _FURTHER = re.compile(r"^against Enemies further than (?P<n>\d+)m$", re.I)
@@ -52,8 +52,9 @@ _PER_ENEMY = re.compile(r"^per Enemy within (?P<n>\d+) metres$", re.I)
 _PRESENCE = re.compile(r"^(?:against targets|for Enemies) in your Presence$", re.I)
 _MOVING = re.compile(r"^while (moving|stationary)$", re.I)
 _KIND = re.compile(r"^against (Rare and Unique|Rare or Unique|Unique|Rare) (?:E|e)nemies$|^against (Undead|Demons) enemies$", re.I)
-ELEMENTAL = ("ignite", "shock", "freeze")  # chill has no chance source in the build's stats
-ALL_AILMENTS = ("ignite", "bleed", "poison", "shock", "freeze")
+ELEMENTAL = ("ignite", "shock", "freeze", "chill")
+ALL_AILMENTS = ("ignite", "bleed", "poison", "shock", "freeze", "chill")
+IMMOBILISED = ("freeze", "electrocute", "pin", "heavy_stun")  # client popup Immobilised: Frozen, Pinned, Heavy Stunned or Electrocuted
 
 
 @dataclass(frozen=True)
@@ -152,30 +153,38 @@ def _weapon_classes(facts):
 
 
 def _gear(kind, facts):
-    classes = _weapon_classes(facts)
+    kw = facts.keywords
+    if not kw:
+        return None, "needs the condition keywords snapshot (client weapon lists)"
     from . import modifiers
-    martial = [c for c in classes if c not in CASTER and c in modifiers.WEAPON_CLASS_FLAGS or c == "Warstaff"]
+    from ..catalog import condition_keywords as ck
+    classes = _weapon_classes(facts)
+    martial = [c for c in classes if c in kw["weapons"]["martial"]]
     if kind == "dual wielding":
-        return 1.0 if len(martial) >= 2 else 0.0, "two Martial Weapons, one in each hand (client popup DualWield)"
+        n = kw["weapons"]["dual_wield_weapons"]
+        return (1.0 if len(martial) >= n else 0.0), f"{n} Martial Weapons, one in each hand (client popup DualWield)"
     if kind == "holding a shield":
-        return 1.0 if facts.shield else 0.0, "a shield in the off hand"
+        return (1.0 if facts.shield else 0.0), "a shield in the off hand"
     if kind == "unarmed":
-        return 1.0 if not classes else 0.0, "no Martial or Caster Weapon equipped (client popup Unarmed)"
+        armed = [c for c in classes if c in kw["weapons"]["martial"] or c in kw["weapons"]["caster"]]
+        return (1.0 if not armed else 0.0), "no equipped Martial or Caster Weapon (client popup Unarmed)"
     if kind == "off hand":
-        return 1.0 if facts.offhand_empty else 0.0, "nothing in the off hand"
+        return (1.0 if facts.offhand_empty else 0.0), "nothing in the off hand"
     if kind == "martial weapon":
-        return 1.0 if martial else 0.0, "a Martial Weapon equipped (client popup MartialWeapon)"
+        return (1.0 if martial else 0.0), "a Martial Weapon equipped (client popup MartialWeapon)"
     if kind == "ranged weapons":
         ranged = [c for c in classes if c in modifiers.WEAPON_CLASS_FLAGS and not modifiers.WEAPON_CLASS_FLAGS[c][1]]
-        return 1.0 if ranged else 0.0, "a ranged weapon class equipped"
-    allowed = _WEAPON[kind]
-    return 1.0 if any(c in allowed for c in classes) else 0.0, "worn weapon class " + "/".join(allowed)
+        return (1.0 if ranged else 0.0), "a ranged weapon class equipped"
+    allowed = {c for w in _WEAPON[kind] for c in ck.WEAPON_WORDS[w]}
+    return (1.0 if any(c in allowed for c in classes) else 0.0), "worn weapon class " + "/".join(sorted(allowed))
 
 
 def _hit_state(name, facts, hit, seconds=None):
     """(uptime, detail) of an enemy state of the skill's hits: 1 - (1 - p)^n over the hits in the state's duration."""
     from . import uptime as up
     st = facts.states.get(name)
+    if st is not None and st.get("uptime") is not None:  # a model that gives the time in the state directly (freeze buildup cycle)
+        return float(st["uptime"]), "sources", {"state": name, "chance_basis": st["basis"], "duration_s": st.get("duration_s")}
     if st is None or not st.get("chance") or st.get("duration_s") is None:
         why = (st or {}).get("reason") or "no chance to inflict it in the build"
         return 0.0, "no source", {"state": name, "note": why}
@@ -230,6 +239,8 @@ def derive(info, facts, rates, scenario, window_s):
         return (1.0 if ok else 0.0), "sources", {"skill_types": sorted(facts.tags)[:12], "needs": [list(n) for n in need]}
     if family == "gear":
         u, note = _gear(key[0], facts)
+        if u is None:
+            return 0.0, "no source", {"note": note}
         return u, "sources", {"note": note, "weapons": [list(w) for w in facts.weapons]}
     if family == "pool":
         total = {"Level": facts.level, "Items": facts.items}.get(key[0], facts.pools.get(key[0]))
@@ -248,6 +259,14 @@ def derive(info, facts, rates, scenario, window_s):
             return (1.0 if es else 0.0), "sources", {"energy_shield": es}
     if family == "enemy state":
         hit = rates["hit"]
+        if key[0] == "immobilised":
+            miss, parts = 1.0, {}
+            for n in IMMOBILISED:
+                u, _, d = _hit_state(n, facts, hit)
+                miss *= 1.0 - u
+                parts[n] = round(u, 6)
+            return 1.0 - miss, "sources" if any(parts.values()) else "no source", {
+                "states": parts, "note": "Immobilised is Frozen, Pinned, Heavy Stunned or Electrocuted (client popup); independent states"}
         if key[0] in ("elemental", "any"):
             names = ELEMENTAL if key[0] == "elemental" else ALL_AILMENTS
             miss, parts = 1.0, {}
@@ -307,7 +326,7 @@ EVENTS = ((re.compile(r"^dealt a melee hit$", re.I), "melee_hit"),
           (re.compile(r"^attacked$", re.I), "attack"),
           (re.compile(r"^used a movement skill$", re.I), "use_movement"),
           (re.compile(r"^used an? (fire|cold) skill$", re.I), "use_{0}"),
-          (re.compile(r"^(ignited|shocked|frozen) an enemy$", re.I), "inflict_{0}"),
+          (re.compile(r"^(ignited|shocked|frozen|chilled) an enemy$", re.I), "inflict_{0}"),
           (re.compile(r"^killed an? (bleeding|cursed|taunted) enemy$", re.I), "kill_{0}"),
           (re.compile(r"^dodge rolled$", re.I), "dodge_roll"),
           (re.compile(r"^triggered a skill$", re.I), "trigger"),
@@ -318,7 +337,7 @@ EVENTS = ((re.compile(r"^dealt a melee hit$", re.I), "melee_hit"),
           (re.compile(r"^been heavy stunned$", re.I), "heavy_stun"),
           (re.compile(r"^shapeshifted to an animal form$", re.I), "shapeshift"))
 DECLARED_EVENTS = ("dodge_roll", "trigger", "corpse", "totem", "consume_infusion", "ready_stance", "heavy_stun")
-_INFLICT = {"ignited": "ignite", "shocked": "shock", "frozen": "freeze"}
+_INFLICT = {"ignited": "ignite", "shocked": "shock", "frozen": "freeze", "chilled": "chill"}
 
 
 def event_name(phrase):
@@ -353,11 +372,13 @@ def event_streams(facts, rates, scenario):
     hp = hit.p or 0.0
     out["non_crit_hit"] = (up.Stream(hit.trials * (hp - crit_p), "hit rate x chance of a hit that is not critical", hit.trials,
                                      hp - crit_p, "trial") if hit.kind == "trial" else none("no hit stream"))
-    for state in ("ignite", "shock", "freeze"):
+    for state in ("ignite", "shock", "freeze", "chill"):
         st = facts.states.get(state)
         if st and st.get("chance") and hit.kind == "trial":
             c = float(st["chance"])
             out["inflict_" + state] = up.Stream(hit.events * c, f"hit rate x chance to {state} per hit", hit.trials, hp * c, "trial")
+        elif st and st.get("events_per_s"):
+            out["inflict_" + state] = up.Stream(float(st["events_per_s"]), st["basis"], None, None, "poisson")
         else:
             out["inflict_" + state] = none("no chance to " + state)
     for state, word in (("bleed", "bleeding"), ("taunt", "taunted")):
@@ -369,3 +390,12 @@ def event_streams(facts, rates, scenario):
         out[name] = (up.Stream(float(scenario.events[name]), "declared", None, None, "poisson") if name in scenario.events
                      else none(f"declare Scenario.events[{name!r}] (events per second)"))
     return out
+
+
+def scenario_only(info):
+    """True when the condition depends on scenario inputs only: space, movement, enemy kind and the declared player events (no build source)."""
+    if info is None:
+        return False
+    if info[0] == "derived":
+        return info[1] in ("space", "movement", "enemy kind")
+    return info[0] == "recent" and info[1] in DECLARED_EVENTS

@@ -75,8 +75,9 @@ of allies, "with Fully Broken Armour" (an enemy-states input of `Build`), Armour
 
 ## Limits of the opt-in
 
-* Every derived boolean a build's rows ask for is a free flip of the mixture (2^n states, at most 512): a build with more than nine is refused with the reason,
-  also when a flip changes nothing (an attack-only row on a spell). Declare some conditions (`Scenario.declared`) to reduce them.
+* Only conditions with a fractional uptime (above 0, below 1) are free flips of the mixture (2^n states, at most 512); 0, 1 and counts are fixed. A condition is
+  asked for only by a row that would apply with it met (right kind, class, unit and skill scope: `modifiers.record_requires`), so an attack-only row on a spell adds none.
+  More than nine fractional conditions are refused with the reason: declare some (`Scenario.declared`).
 * The charge-consuming path (`Build.charges`, `_consuming_uptime`) gets no derived conditions: its other conditions keep their declared values, as before.
 
 ## Oracle
