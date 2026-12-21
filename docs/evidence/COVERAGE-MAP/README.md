@@ -59,8 +59,8 @@ Spec `docs/specs/skill-timing.md`, evidence `docs/evidence/skill-timing/`.
 Against main before this PR (overall 30.00%, modeled 8661, mods 37.94%, passives 41.89%, skills 10.09%, balanced 24.93%, families mean 25.13%):
 overall 30.31% (modeled 8751, +90), mods 38.20%, passives 42.63%, skills 10.18%, balanced 25.21%, families mean 25.30%. The "auras, buffs and
 reservation" family went from 11.97% (182 of 1520 units) to 17.89% (272). A unit counts as modeled only when `ClientScorer` with `hashes={"auras": ...}`
-(`combat.aura_effects`) consumes it as a number: a buff skill stat whose statement becomes a defence or hit row, or grants a recovery stat or Total
-Energy Shield (7 skill units: the three Purities, Impurity, Discipline, Warmth, Transience); `aura_effect_+%`, `buff_effect_on_self_+%`,
+(`combat.aura_effects`) consumes it as a number: a buff skill stat whose statement becomes a defence row (new route), a hit row (the route of
+#320, now claimed), or grants a recovery stat or Total Energy Shield (7 skill units: the three Purities, Impurity, Discipline, Warmth, Transience); `aura_effect_+%`, `buff_effect_on_self_+%`,
 `presence_area_+%` and `unique_double_presence_radius` on mods and nodes; and the reservation stats the executable showed (`reservation_efficiency_-2%_per_1`,
 `unique_spirit_reservations_are_halved`, `tactician_spirit_reservation_+%_final_for_permanent_buffs`,
 `buff_skills_spirit_reservation_efficiency_+%_per_100_maximum_life`, `base_life_reservation_efficiency_+%`). Most of the family's skill units are flags,
