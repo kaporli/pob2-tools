@@ -2,56 +2,14 @@
  "backlog": [
   {
    "by_category": {
-    "mods": 38,
-    "passives": 54,
-    "skills": 1261,
-    "supports": 234
-   },
-   "by_status": {
-    "conditional": 22,
-    "gate": 2,
-    "ignored": 8,
-    "missing": 1535,
-    "modeled_declared": 2,
-    "partial": 18
-   },
-   "examples": [
-    "%_chance_to_trigger_skill_on_parry",
-    "action_can_be_used_in_aiming_stance",
-    "action_can_be_used_in_upward_aiming_stance",
-    "active_skill_attack_speed_+%_final_while_dual_wielding",
-    "active_skill_base_all_damage_%_to_gain_as_cold"
-   ],
-   "package": "triggers and meta skills",
-   "rank": 1,
-   "top_reasons": [
-    [
-     "triggers and meta skills: the engine has no delivery model",
-     1232
-    ],
-    [
-     "no id grammar: other unmodeled stat",
-     157
-    ],
-    [
-     "open subject",
-     50
-    ]
-   ],
-   "unlocks_stats": 607,
-   "unlocks_units": 1587,
-   "work": "trigger conditions, energy, meta gems and invocation"
-  },
-  {
-   "by_category": {
     "mods": 505,
     "passives": 234,
-    "skills": 583,
+    "skills": 589,
     "supports": 126
    },
    "by_status": {
     "conditional": 199,
-    "missing": 1240,
+    "missing": 1246,
     "modeled_declared": 9
    },
    "examples": [
@@ -62,7 +20,7 @@
     "active_skill_consumes_a_verisium_infusion"
    ],
    "package": "minions and companions",
-   "rank": 2,
+   "rank": 1,
    "top_reasons": [
     [
      "minions and companions: the minion model does not read this stat",
@@ -77,21 +35,21 @@
      78
     ]
    ],
-   "unlocks_stats": 603,
-   "unlocks_units": 1448,
+   "unlocks_stats": 606,
+   "unlocks_units": 1454,
    "work": "minion, companion, spectre and ally entities with their own damage, life and skills"
   },
   {
    "by_category": {
     "mods": 205,
     "passives": 149,
-    "skills": 939,
+    "skills": 943,
     "supports": 46
    },
    "by_status": {
     "conditional": 15,
     "ignored": 4,
-    "missing": 1308,
+    "missing": 1312,
     "modeled_declared": 12
    },
    "examples": [
@@ -102,7 +60,7 @@
     "action_requires_aiming_stance"
    ],
    "package": "auras, buffs and reservation",
-   "rank": 3,
+   "rank": 2,
    "top_reasons": [
     [
      "auras, buffs and reservation: the engine has no effect model",
@@ -117,19 +75,61 @@
      57
     ]
    ],
-   "unlocks_stats": 596,
-   "unlocks_units": 1339,
+   "unlocks_stats": 597,
+   "unlocks_units": 1343,
    "work": "aura, herald, buff and persistent effects with reservation and magnitude"
+  },
+  {
+   "by_category": {
+    "mods": 22,
+    "passives": 21,
+    "skills": 940,
+    "supports": 224
+   },
+   "by_status": {
+    "conditional": 3,
+    "gate": 2,
+    "ignored": 8,
+    "missing": 1182,
+    "modeled_declared": 2,
+    "partial": 10
+   },
+   "examples": [
+    "%_chance_to_trigger_skill_on_parry",
+    "action_can_be_used_in_aiming_stance",
+    "action_can_be_used_in_upward_aiming_stance",
+    "active_skill_base_area_of_effect_radius",
+    "active_skill_base_physical_damage_%_to_convert_to_chaos"
+   ],
+   "package": "triggers and meta skills",
+   "rank": 3,
+   "top_reasons": [
+    [
+     "triggers and meta skills: the engine has no delivery model",
+     892
+    ],
+    [
+     "no id grammar: other unmodeled stat",
+     146
+    ],
+    [
+     "added skill type",
+     27
+    ]
+   ],
+   "unlocks_stats": 515,
+   "unlocks_units": 1207,
+   "work": "trigger conditions, energy, meta gems and invocation"
   },
   {
    "by_category": {
     "mods": 393,
     "passives": 240,
-    "skills": 137,
+    "skills": 173,
     "supports": 102
    },
    "by_status": {
-    "missing": 855,
+    "missing": 891,
     "modeled_declared": 14,
     "partial": 3
    },
@@ -149,27 +149,27 @@
     ],
     [
      "no engine reader for this skill stat",
-     136
+     171
     ],
     [
      "text is not a sentence shape the grammar reads",
      81
     ]
    ],
-   "unlocks_stats": 400,
-   "unlocks_units": 872,
+   "unlocks_stats": 412,
+   "unlocks_units": 908,
    "work": "power, frenzy, endurance and other charges, rage, infusion, remnants, combo, glory"
   },
   {
    "by_category": {
     "mods": 338,
     "passives": 245,
-    "skills": 118,
+    "skills": 120,
     "supports": 95
    },
    "by_status": {
     "ignored": 42,
-    "missing": 744,
+    "missing": 746,
     "modeled_declared": 1,
     "neutral": 9
    },
@@ -189,7 +189,7 @@
     ],
     [
      "no engine reader for this skill stat",
-     116
+     118
     ],
     [
      "no consumer for SlowPotencyOnYou",
@@ -197,7 +197,7 @@
     ]
    ],
    "unlocks_stats": 325,
-   "unlocks_units": 796,
+   "unlocks_units": 798,
    "work": "shock, freeze, chill, electrocute and the elemental ailment thresholds"
   },
   {
@@ -243,13 +243,13 @@
    "by_category": {
     "mods": 122,
     "passives": 117,
-    "skills": 395,
+    "skills": 426,
     "supports": 50
    },
    "by_status": {
-    "missing": 447,
+    "missing": 469,
     "modeled_declared": 6,
-    "partial": 231
+    "partial": 240
    },
    "examples": [
     "abyssal_wasting_infinite_duration",
@@ -263,30 +263,30 @@
    "top_reasons": [
     [
      "reported by the timing score, no score number uses it",
-     223
+     232
     ],
     [
      "no engine reader for this skill stat",
-     158
+     180
     ],
     [
      "skill timing: cooldown, duration, speed, cost: the engine has no effect model",
      143
     ]
    ],
-   "unlocks_stats": 238,
-   "unlocks_units": 684,
+   "unlocks_stats": 240,
+   "unlocks_units": 715,
    "work": "cooldown, duration, cast and attack timing, mana cost, charges used"
   },
   {
    "by_category": {
     "mods": 168,
     "passives": 158,
-    "skills": 115,
+    "skills": 119,
     "supports": 74
    },
    "by_status": {
-    "missing": 474,
+    "missing": 478,
     "modeled_declared": 2,
     "partial": 39
    },
@@ -302,7 +302,7 @@
    "top_reasons": [
     [
      "no engine reader for this skill stat",
-     113
+     117
     ],
     [
      "open subject",
@@ -313,9 +313,88 @@
      43
     ]
    ],
-   "unlocks_stats": 236,
-   "unlocks_units": 515,
+   "unlocks_stats": 237,
+   "unlocks_units": 519,
    "work": "stun, heavy stun, daze, pin, knockback, blind and thresholds"
+  },
+  {
+   "by_category": {
+    "mods": 684,
+    "passives": 338,
+    "skills": 230,
+    "supports": 14
+   },
+   "by_status": {
+    "ignored": 1,
+    "missing": 1265
+   },
+   "examples": [
+    "additive_modifiers_to_light_radius_also_apply_to_ignite_magnitude",
+    "armour_break_on_self_has_divine_visual_effect",
+    "ascendancy_gemling_charge_generator_buff_display",
+    "ascendancy_oracle_can_allocate_additional_oracle_only_passives_display",
+    "banished_knight_armour_break_art_variation"
+   ],
+   "package": "light, visuals and other utility",
+   "rank": 9,
+   "top_reasons": [
+    [
+     "no description text",
+     419
+    ],
+    [
+     "no consumer for AnyAttribute",
+     305
+    ],
+    [
+     "no engine reader for this skill stat",
+     230
+    ]
+   ],
+   "unlocks_stats": 233,
+   "unlocks_units": 1266,
+   "work": "stats with no effect on a hit or on survival: light, display, art, sound"
+  },
+  {
+   "by_category": {
+    "mods": 287,
+    "passives": 215,
+    "skills": 82,
+    "supports": 53
+   },
+   "by_status": {
+    "ignored": 24,
+    "missing": 600,
+    "modeled_declared": 8,
+    "neutral": 4,
+    "partial": 1
+   },
+   "examples": [
+    "%_chance_to_cause_bleeding_enemies_to_flee_on_hit",
+    "active_skill_bleeding_effect_+%_final",
+    "active_skill_does_not_decay_heavy_stun_during_action",
+    "active_skill_heavy_stun_decay_after_action_delay_ms",
+    "active_skill_impale_magnitude_+%_final"
+   ],
+   "package": "bleeding and poison",
+   "rank": 10,
+   "top_reasons": [
+    [
+     "open subject",
+     117
+    ],
+    [
+     "no engine reader for this skill stat",
+     82
+    ],
+    [
+     "item-local stat",
+     55
+    ]
+   ],
+   "unlocks_stats": 233,
+   "unlocks_units": 637,
+   "work": "bleed and poison application, magnitude, duration and stacking"
   },
   {
    "by_category": {
@@ -336,7 +415,7 @@
     "active_skill_all_damage_%_as_fire_if_heat_is_consumed"
    ],
    "package": "traps and mines",
-   "rank": 9,
+   "rank": 11,
    "top_reasons": [
     [
      "traps and mines: the engine has no delivery model",
@@ -354,85 +433,6 @@
    "unlocks_stats": 231,
    "unlocks_units": 635,
    "work": "trap and mine placement, arming and detonation"
-  },
-  {
-   "by_category": {
-    "mods": 287,
-    "passives": 215,
-    "skills": 66,
-    "supports": 53
-   },
-   "by_status": {
-    "ignored": 24,
-    "missing": 584,
-    "modeled_declared": 8,
-    "neutral": 4,
-    "partial": 1
-   },
-   "examples": [
-    "%_chance_to_cause_bleeding_enemies_to_flee_on_hit",
-    "active_skill_does_not_decay_heavy_stun_during_action",
-    "active_skill_heavy_stun_decay_after_action_delay_ms",
-    "active_skill_impale_magnitude_+%_final",
-    "active_skill_poison_effect_+%_final"
-   ],
-   "package": "bleeding and poison",
-   "rank": 10,
-   "top_reasons": [
-    [
-     "open subject",
-     117
-    ],
-    [
-     "no engine reader for this skill stat",
-     66
-    ],
-    [
-     "item-local stat",
-     55
-    ]
-   ],
-   "unlocks_stats": 230,
-   "unlocks_units": 621,
-   "work": "bleed and poison application, magnitude, duration and stacking"
-  },
-  {
-   "by_category": {
-    "mods": 684,
-    "passives": 338,
-    "skills": 199,
-    "supports": 14
-   },
-   "by_status": {
-    "ignored": 1,
-    "missing": 1234
-   },
-   "examples": [
-    "additive_modifiers_to_light_radius_also_apply_to_ignite_magnitude",
-    "armour_break_on_self_has_divine_visual_effect",
-    "ascendancy_gemling_charge_generator_buff_display",
-    "ascendancy_oracle_can_allocate_additional_oracle_only_passives_display",
-    "banished_knight_armour_break_art_variation"
-   ],
-   "package": "light, visuals and other utility",
-   "rank": 11,
-   "top_reasons": [
-    [
-     "no description text",
-     419
-    ],
-    [
-     "no consumer for AnyAttribute",
-     305
-    ],
-    [
-     "no engine reader for this skill stat",
-     199
-    ]
-   ],
-   "unlocks_stats": 228,
-   "unlocks_units": 1235,
-   "work": "stats with no effect on a hit or on survival: light, display, art, sound"
   },
   {
    "by_category": {
@@ -476,11 +476,11 @@
    "by_category": {
     "mods": 234,
     "passives": 120,
-    "skills": 384,
+    "skills": 389,
     "supports": 85
    },
    "by_status": {
-    "missing": 656,
+    "missing": 661,
     "modeled_declared": 21,
     "partial": 146
    },
@@ -496,7 +496,7 @@
    "top_reasons": [
     [
      "no engine reader for this skill stat",
-     373
+     378
     ],
     [
      "open subject",
@@ -508,7 +508,7 @@
     ]
    ],
    "unlocks_stats": 217,
-   "unlocks_units": 823,
+   "unlocks_units": 828,
    "work": "projectile count, speed, pierce, chain, fork and return"
   },
   {
@@ -594,13 +594,13 @@
     "mods": 196,
     "passives": 46,
     "skills": 1,
-    "supports": 35
+    "supports": 34
    },
    "by_status": {
     "conditional": 28,
     "ignored": 1,
     "missing": 247,
-    "partial": 2
+    "partial": 1
    },
    "examples": [
     "abyss_socketable_movement_speed_is_only_base_+%_per_15_spirit_up_to_+40%",
@@ -626,18 +626,18 @@
     ]
    ],
    "unlocks_stats": 196,
-   "unlocks_units": 278,
+   "unlocks_units": 277,
    "work": "item level, requirements, sockets, quality, corruption, swap and equip rules"
   },
   {
    "by_category": {
     "mods": 198,
     "passives": 135,
-    "skills": 267,
+    "skills": 298,
     "supports": 42
    },
    "by_status": {
-    "missing": 506,
+    "missing": 537,
     "modeled_declared": 6,
     "neutral": 11,
     "partial": 119
@@ -654,7 +654,7 @@
    "top_reasons": [
     [
      "no engine reader for this skill stat",
-     267
+     298
     ],
     [
      "item-local stat",
@@ -665,22 +665,21 @@
      85
     ]
    ],
-   "unlocks_stats": 184,
-   "unlocks_units": 642,
+   "unlocks_stats": 186,
+   "unlocks_units": 673,
    "work": "area of effect, radius, range, cone, wall and target geometry"
   },
   {
    "by_category": {
     "mods": 306,
     "passives": 24,
-    "skills": 13,
+    "skills": 11,
     "supports": 18
    },
    "by_status": {
     "ignored": 4,
-    "missing": 353,
-    "modeled_declared": 1,
-    "partial": 3
+    "missing": 354,
+    "modeled_declared": 1
    },
    "examples": [
     "all_attack_damage_can_electrocute",
@@ -705,19 +704,19 @@
      48
     ]
    ],
-   "unlocks_stats": 178,
-   "unlocks_units": 361,
+   "unlocks_stats": 175,
+   "unlocks_units": 359,
    "work": "content outside a character's build: maps, atlas, heist, expedition, ritual, gold"
   },
   {
    "by_category": {
     "mods": 352,
     "passives": 92,
-    "skills": 65,
+    "skills": 67,
     "supports": 32
    },
    "by_status": {
-    "missing": 528,
+    "missing": 530,
     "modeled_declared": 6,
     "neutral": 1,
     "partial": 6
@@ -738,7 +737,7 @@
     ],
     [
      "no engine reader for this skill stat",
-     57
+     59
     ],
     [
      "no consumer for DamageGainAsFire",
@@ -746,18 +745,18 @@
     ]
    ],
    "unlocks_stats": 168,
-   "unlocks_units": 541,
+   "unlocks_units": 543,
    "work": "resistance penetration, damage conversion and gain as extra"
   },
   {
    "by_category": {
     "mods": 524,
     "passives": 90,
-    "skills": 141,
+    "skills": 154,
     "supports": 25
    },
    "by_status": {
-    "missing": 706,
+    "missing": 719,
     "modeled_declared": 74
    },
    "examples": [
@@ -772,7 +771,7 @@
    "top_reasons": [
     [
      "no engine reader for this skill stat",
-     139
+     150
     ],
     [
      "no reason",
@@ -784,7 +783,7 @@
     ]
    ],
    "unlocks_stats": 167,
-   "unlocks_units": 780,
+   "unlocks_units": 793,
    "work": "damage modifiers with a scope or condition the engine's hit model does not read"
   },
   {
@@ -828,11 +827,11 @@
    "by_category": {
     "mods": 265,
     "passives": 145,
-    "skills": 29,
+    "skills": 36,
     "supports": 19
    },
    "by_status": {
-    "missing": 454,
+    "missing": 461,
     "modeled_declared": 4
    },
    "examples": [
@@ -858,19 +857,19 @@
      70
     ]
    ],
-   "unlocks_stats": 138,
-   "unlocks_units": 458,
+   "unlocks_stats": 139,
+   "unlocks_units": 465,
    "work": "block, parry, deflection, dodge roll, ward and similar active defences"
   },
   {
    "by_category": {
     "mods": 143,
     "passives": 29,
-    "skills": 90,
+    "skills": 108,
     "supports": 28
    },
    "by_status": {
-    "missing": 290
+    "missing": 308
    },
    "examples": [
     "active_skill_is_ignored_by_mantra_of_destruction",
@@ -884,7 +883,7 @@
    "top_reasons": [
     [
      "no engine reader for this skill stat",
-     90
+     108
     ],
     [
      "item-local stat",
@@ -895,20 +894,20 @@
      40
     ]
    ],
-   "unlocks_stats": 131,
-   "unlocks_units": 290,
+   "unlocks_stats": 132,
+   "unlocks_units": 308,
    "work": "per-skill tuning values: angles, segments, stages, counts, limits and flags of one skill"
   },
   {
    "by_category": {
     "mods": 245,
     "passives": 45,
-    "skills": 44,
+    "skills": 47,
     "supports": 11
    },
    "by_status": {
     "conditional": 26,
-    "missing": 314,
+    "missing": 317,
     "modeled_declared": 1,
     "neutral": 4
    },
@@ -932,22 +931,22 @@
     ],
     [
      "no engine reader for this skill stat",
-     44
+     47
     ]
    ],
-   "unlocks_stats": 129,
-   "unlocks_units": 345,
+   "unlocks_stats": 131,
+   "unlocks_units": 348,
    "work": "damage taken shaping, reflect, thorns, retaliation and damage prevention"
   },
   {
    "by_category": {
     "mods": 168,
     "passives": 47,
-    "skills": 101,
+    "skills": 119,
     "supports": 7
    },
    "by_status": {
-    "missing": 318,
+    "missing": 336,
     "modeled_declared": 5
    },
    "examples": [
@@ -962,7 +961,7 @@
    "top_reasons": [
     [
      "no engine reader for this skill stat",
-     101
+     119
     ],
     [
      "item-local stat",
@@ -973,19 +972,19 @@
      89
     ]
    ],
-   "unlocks_stats": 126,
-   "unlocks_units": 323,
+   "unlocks_stats": 129,
+   "unlocks_units": 341,
    "work": "accuracy, hit chance, weapon class conditions, dual wield, stances"
   },
   {
    "by_category": {
     "mods": 102,
     "passives": 56,
-    "skills": 150,
+    "skills": 168,
     "supports": 27
    },
    "by_status": {
-    "missing": 334,
+    "missing": 352,
     "partial": 1
    },
    "examples": [
@@ -1000,7 +999,7 @@
    "top_reasons": [
     [
      "no engine reader for this skill stat",
-     150
+     168
     ],
     [
      "open subject",
@@ -1011,19 +1010,19 @@
      25
     ]
    ],
-   "unlocks_stats": 123,
-   "unlocks_units": 335,
+   "unlocks_stats": 126,
+   "unlocks_units": 353,
    "work": "stats whose id and description match no family rule: read the id and add a rule"
   },
   {
    "by_category": {
     "mods": 94,
     "passives": 26,
-    "skills": 102,
+    "skills": 105,
     "supports": 9
    },
    "by_status": {
-    "missing": 231
+    "missing": 234
    },
    "examples": [
     "active_skill_base_area_of_effect_radius",
@@ -1045,11 +1044,11 @@
     ],
     [
      "no engine reader for this skill stat",
-     40
+     43
     ]
    ],
    "unlocks_stats": 121,
-   "unlocks_units": 231,
+   "unlocks_units": 234,
    "work": "skill damage over time, damage taken over time and dot multipliers"
   },
   {
@@ -1174,12 +1173,12 @@
    "by_category": {
     "mods": 52,
     "passives": 20,
-    "skills": 132,
+    "skills": 139,
     "supports": 4
    },
    "by_status": {
     "conditional": 51,
-    "missing": 157
+    "missing": 164
    },
    "examples": [
     "abyssal_wasting_on_hit",
@@ -1193,7 +1192,7 @@
    "top_reasons": [
     [
      "no engine reader for this skill stat",
-     132
+     139
     ],
     [
      "needs a condition nothing evaluates: for Minions; with Command Skills",
@@ -1205,18 +1204,18 @@
     ]
    ],
    "unlocks_stats": 63,
-   "unlocks_units": 208,
+   "unlocks_units": 215,
    "work": "per-state and per-recent-action conditions (recently, while, per nearby enemy)"
   },
   {
    "by_category": {
     "mods": 106,
     "passives": 81,
-    "skills": 369,
+    "skills": 376,
     "supports": 6
    },
    "by_status": {
-    "missing": 556,
+    "missing": 563,
     "modeled_declared": 5,
     "partial": 1
    },
@@ -1232,7 +1231,7 @@
    "top_reasons": [
     [
      "no engine reader for this skill stat",
-     362
+     369
     ],
     [
      "no consumer for MovementSpeed",
@@ -1244,7 +1243,7 @@
     ]
    ],
    "unlocks_stats": 54,
-   "unlocks_units": 562,
+   "unlocks_units": 569,
    "work": "movement speed, leaps, dashes, blinks and travel skills"
   },
   {
@@ -1360,16 +1359,16 @@
  "categories": {
   "mods": {
    "by_status": {
-    "conditional": 199,
+    "conditional": 195,
     "gate": 0,
     "ignored": 0,
-    "missing": 7171,
-    "modeled": 5049,
+    "missing": 7159,
+    "modeled": 5065,
     "modeled_declared": 54,
     "neutral": 0,
     "partial": 744
    },
-   "coverage": 0.382008,
+   "coverage": 0.383219,
    "distinct_stats": 3681,
    "groups": {
     "abyssaleye socketed": {
@@ -1527,14 +1526,14 @@
       "conditional": 4,
       "gate": 0,
       "ignored": 0,
-      "missing": 44,
-      "modeled": 32,
+      "missing": 43,
+      "modeled": 33,
       "modeled_declared": 0,
       "neutral": 0,
       "partial": 2
      },
-     "coverage": 0.390244,
-     "modeled": 32,
+     "coverage": 0.402439,
+     "modeled": 33,
      "units": 82
     },
     "idol socketed": {
@@ -1542,14 +1541,14 @@
       "conditional": 12,
       "gate": 0,
       "ignored": 0,
-      "missing": 57,
-      "modeled": 15,
+      "missing": 56,
+      "modeled": 16,
       "modeled_declared": 0,
       "neutral": 0,
       "partial": 3
      },
-     "coverage": 0.172414,
-     "modeled": 15,
+     "coverage": 0.183908,
+     "modeled": 16,
      "units": 87
     },
     "item corrupted": {
@@ -1602,29 +1601,29 @@
       "conditional": 42,
       "gate": 0,
       "ignored": 0,
-      "missing": 601,
-      "modeled": 511,
+      "missing": 600,
+      "modeled": 512,
       "modeled_declared": 2,
       "neutral": 0,
       "partial": 131
      },
-     "coverage": 0.397047,
-     "modeled": 511,
+     "coverage": 0.397824,
+     "modeled": 512,
      "units": 1287
     },
     "item unique": {
      "by_status": {
-      "conditional": 68,
+      "conditional": 67,
       "gate": 0,
       "ignored": 0,
-      "missing": 4135,
-      "modeled": 2354,
+      "missing": 4130,
+      "modeled": 2360,
       "modeled_declared": 32,
       "neutral": 0,
       "partial": 276
      },
-     "coverage": 0.342899,
-     "modeled": 2354,
+     "coverage": 0.343773,
+     "modeled": 2360,
      "units": 6865
     },
     "jewel corrupted": {
@@ -1659,17 +1658,17 @@
     },
     "jewel prefix": {
      "by_status": {
-      "conditional": 6,
+      "conditional": 4,
       "gate": 0,
       "ignored": 0,
       "missing": 82,
-      "modeled": 80,
+      "modeled": 82,
       "modeled_declared": 10,
       "neutral": 0,
       "partial": 2
      },
-     "coverage": 0.444444,
-     "modeled": 80,
+     "coverage": 0.455556,
+     "modeled": 82,
      "units": 180
     },
     "jewel suffix": {
@@ -1677,14 +1676,14 @@
       "conditional": 2,
       "gate": 0,
       "ignored": 0,
-      "missing": 104,
-      "modeled": 104,
+      "missing": 102,
+      "modeled": 106,
       "modeled_declared": 0,
       "neutral": 0,
       "partial": 16
      },
-     "coverage": 0.460177,
-     "modeled": 104,
+     "coverage": 0.469027,
+     "modeled": 106,
      "units": 226
     },
     "jewel unique": {
@@ -1734,17 +1733,17 @@
     },
     "rune bonded": {
      "by_status": {
-      "conditional": 4,
+      "conditional": 3,
       "gate": 0,
       "ignored": 0,
-      "missing": 186,
-      "modeled": 176,
+      "missing": 185,
+      "modeled": 178,
       "modeled_declared": 2,
       "neutral": 0,
       "partial": 73
      },
-     "coverage": 0.399093,
-     "modeled": 176,
+     "coverage": 0.403628,
+     "modeled": 178,
      "units": 441
     },
     "rune socketed": {
@@ -1752,14 +1751,14 @@
       "conditional": 3,
       "gate": 0,
       "ignored": 0,
-      "missing": 204,
-      "modeled": 155,
+      "missing": 203,
+      "modeled": 156,
       "modeled_declared": 1,
       "neutral": 0,
       "partial": 31
      },
-     "coverage": 0.393401,
-     "modeled": 155,
+     "coverage": 0.395939,
+     "modeled": 156,
      "units": 394
     },
     "soulcore socketed": {
@@ -1778,21 +1777,21 @@
      "units": 91
     }
    },
-   "modeled": 5049,
+   "modeled": 5065,
    "units": 13217
   },
   "passives": {
    "by_status": {
-    "conditional": 207,
+    "conditional": 192,
     "gate": 0,
     "ignored": 0,
-    "missing": 3054,
-    "modeled": 2773,
+    "missing": 3036,
+    "modeled": 2806,
     "modeled_declared": 177,
     "neutral": 0,
     "partial": 306
    },
-   "coverage": 0.425503,
+   "coverage": 0.430566,
    "distinct_stats": 1595,
    "groups": {
     "ascendancy notable": {
@@ -1800,29 +1799,29 @@
       "conditional": 19,
       "gate": 0,
       "ignored": 0,
-      "missing": 374,
-      "modeled": 29,
+      "missing": 373,
+      "modeled": 30,
       "modeled_declared": 5,
       "neutral": 0,
       "partial": 7
      },
-     "coverage": 0.06682,
-     "modeled": 29,
+     "coverage": 0.069124,
+     "modeled": 30,
      "units": 434
     },
     "ascendancy small": {
      "by_status": {
-      "conditional": 10,
+      "conditional": 9,
       "gate": 0,
       "ignored": 0,
       "missing": 67,
-      "modeled": 138,
+      "modeled": 139,
       "modeled_declared": 3,
       "neutral": 0,
       "partial": 16
      },
-     "coverage": 0.589744,
-     "modeled": 138,
+     "coverage": 0.594017,
+     "modeled": 139,
      "units": 234
     },
     "keystone": {
@@ -1842,32 +1841,32 @@
     },
     "notable": {
      "by_status": {
-      "conditional": 53,
+      "conditional": 51,
       "gate": 0,
       "ignored": 0,
-      "missing": 1030,
-      "modeled": 708,
+      "missing": 1026,
+      "modeled": 714,
       "modeled_declared": 65,
       "neutral": 0,
       "partial": 95
      },
-     "coverage": 0.362891,
-     "modeled": 708,
+     "coverage": 0.365966,
+     "modeled": 714,
      "units": 1951
     },
     "small": {
      "by_status": {
-      "conditional": 125,
+      "conditional": 113,
       "gate": 0,
       "ignored": 0,
-      "missing": 1554,
-      "modeled": 1892,
+      "missing": 1541,
+      "modeled": 1917,
       "modeled_declared": 104,
       "neutral": 0,
       "partial": 184
      },
-     "coverage": 0.490282,
-     "modeled": 1892,
+     "coverage": 0.496761,
+     "modeled": 1917,
      "units": 3859
     },
     "socket": {
@@ -1886,7 +1885,7 @@
      "units": 1
     }
    },
-   "modeled": 2773,
+   "modeled": 2806,
    "units": 6517
   },
   "skills": {
@@ -1894,19 +1893,19 @@
     "conditional": 0,
     "gate": 0,
     "ignored": 0,
-    "missing": 6703,
-    "modeled": 765,
+    "missing": 6638,
+    "modeled": 826,
     "modeled_declared": 0,
     "neutral": 0,
-    "partial": 117
+    "partial": 121
    },
-   "coverage": 0.100857,
+   "coverage": 0.108899,
    "distinct_stats": 1872,
    "entities": {
     "coverage": 0.002782,
-    "missing": 435,
+    "missing": 414,
     "modeled": 2,
-    "partial": 282,
+    "partial": 303,
     "total": 719
    },
    "groups": {
@@ -1960,14 +1959,14 @@
       "conditional": 0,
       "gate": 0,
       "ignored": 0,
-      "missing": 2,
-      "modeled": 0,
+      "missing": 4,
+      "modeled": 2,
       "modeled_declared": 0,
       "neutral": 0,
-      "partial": 4
+      "partial": 0
      },
-     "coverage": 0.0,
-     "modeled": 0,
+     "coverage": 0.333333,
+     "modeled": 2,
      "units": 6
     },
     "gem delivery": {
@@ -1975,15 +1974,15 @@
       "conditional": 0,
       "gate": 0,
       "ignored": 0,
-      "missing": 1570,
+      "missing": 1282,
       "modeled": 35,
       "modeled_declared": 0,
       "neutral": 0,
       "partial": 0
      },
-     "coverage": 0.021807,
+     "coverage": 0.026576,
      "modeled": 35,
-     "units": 1605
+     "units": 1317
     },
     "gem effect": {
      "by_status": {
@@ -2005,45 +2004,45 @@
       "conditional": 0,
       "gate": 0,
       "ignored": 0,
-      "missing": 2187,
-      "modeled": 555,
+      "missing": 2403,
+      "modeled": 588,
       "modeled_declared": 0,
       "neutral": 0,
-      "partial": 84
+      "partial": 91
      },
-     "coverage": 0.196391,
-     "modeled": 555,
-     "units": 2826
+     "coverage": 0.190785,
+     "modeled": 588,
+     "units": 3082
     },
     "gem trigger": {
      "by_status": {
       "conditional": 0,
       "gate": 0,
       "ignored": 0,
-      "missing": 1,
-      "modeled": 0,
+      "missing": 17,
+      "modeled": 13,
       "modeled_declared": 0,
       "neutral": 0,
-      "partial": 4
+      "partial": 7
      },
-     "coverage": 0.0,
-     "modeled": 0,
-     "units": 5
+     "coverage": 0.351351,
+     "modeled": 13,
+     "units": 37
     },
     "item delivery": {
      "by_status": {
       "conditional": 0,
       "gate": 0,
       "ignored": 0,
-      "missing": 649,
+      "missing": 597,
       "modeled": 15,
       "modeled_declared": 0,
       "neutral": 0,
       "partial": 0
      },
-     "coverage": 0.02259,
+     "coverage": 0.02451,
      "modeled": 15,
-     "units": 664
+     "units": 612
     },
     "item effect": {
      "by_status": {
@@ -2065,29 +2064,29 @@
       "conditional": 0,
       "gate": 0,
       "ignored": 0,
-      "missing": 411,
-      "modeled": 102,
+      "missing": 450,
+      "modeled": 113,
       "modeled_declared": 0,
       "neutral": 0,
-      "partial": 16
+      "partial": 18
      },
-     "coverage": 0.192817,
-     "modeled": 102,
-     "units": 529
+     "coverage": 0.194492,
+     "modeled": 113,
+     "units": 581
     },
     "item trigger": {
      "by_status": {
       "conditional": 0,
       "gate": 0,
       "ignored": 0,
-      "missing": 2,
-      "modeled": 0,
+      "missing": 4,
+      "modeled": 2,
       "modeled_declared": 0,
       "neutral": 0,
-      "partial": 4
+      "partial": 0
      },
-     "coverage": 0.0,
-     "modeled": 0,
+     "coverage": 0.333333,
+     "modeled": 2,
      "units": 6
     },
     "passive delivery": {
@@ -2136,7 +2135,7 @@
      "units": 158
     }
    },
-   "modeled": 765,
+   "modeled": 826,
    "units": 7585
   },
   "supports": {
@@ -2144,19 +2143,19 @@
     "conditional": 0,
     "gate": 2,
     "ignored": 102,
-    "missing": 1238,
-    "modeled": 152,
+    "missing": 1234,
+    "modeled": 163,
     "modeled_declared": 0,
     "neutral": 34,
-    "partial": 20
+    "partial": 13
    },
-   "coverage": 0.098191,
+   "coverage": 0.105297,
    "distinct_stats": 1035,
    "entities": {
     "coverage": 0.034395,
-    "missing": 653,
+    "missing": 646,
     "modeled": 27,
-    "partial": 105,
+    "partial": 112,
     "total": 785
    },
    "groups": {
@@ -2165,18 +2164,18 @@
       "conditional": 0,
       "gate": 2,
       "ignored": 102,
-      "missing": 1238,
-      "modeled": 152,
+      "missing": 1234,
+      "modeled": 163,
       "modeled_declared": 0,
       "neutral": 34,
-      "partial": 20
+      "partial": 13
      },
-     "coverage": 0.098191,
-     "modeled": 152,
+     "coverage": 0.105297,
+     "modeled": 163,
      "units": 1548
     }
    },
-   "modeled": 152,
+   "modeled": 163,
    "units": 1548
   }
  },
@@ -2211,14 +2210,14 @@
  },
  "families": {
   "accuracy, hit chance and weapon rules": {
-   "coverage": 0.725573,
+   "coverage": 0.714644,
    "modeled": 854,
-   "units": 1177
+   "units": 1195
   },
   "area, range and geometry": {
-   "coverage": 0.344229,
-   "modeled": 337,
-   "units": 979
+   "coverage": 0.3485,
+   "modeled": 360,
+   "units": 1033
   },
   "armour break and enemy debuffs": {
    "coverage": 0.0,
@@ -2231,29 +2230,29 @@
    "units": 428
   },
   "auras, buffs and reservation": {
-   "coverage": 0.119658,
+   "coverage": 0.119344,
    "modeled": 182,
-   "units": 1521
+   "units": 1525
   },
   "bleeding and poison": {
-   "coverage": 0.034215,
+   "coverage": 0.033384,
    "modeled": 22,
-   "units": 643
+   "units": 659
   },
   "block, parry and active defence": {
-   "coverage": 0.006508,
+   "coverage": 0.00641,
    "modeled": 3,
-   "units": 461
+   "units": 468
   },
   "charges and resource economy": {
-   "coverage": 0.110204,
+   "coverage": 0.106299,
    "modeled": 108,
-   "units": 980
+   "units": 1016
   },
   "conditions and enemy states": {
    "coverage": 0.0,
    "modeled": 0,
-   "units": 208
+   "units": 215
   },
   "critical strikes": {
    "coverage": 0.806604,
@@ -2266,19 +2265,19 @@
    "units": 559
   },
   "damage over time": {
-   "coverage": 0.264331,
+   "coverage": 0.26183,
    "modeled": 83,
-   "units": 314
+   "units": 317
   },
   "damage scaling and elemental rules": {
-   "coverage": 0.691334,
-   "modeled": 1747,
-   "units": 2527
+   "coverage": 0.688286,
+   "modeled": 1751,
+   "units": 2544
   },
   "damage taken, reflect and thorns": {
-   "coverage": 0.558824,
+   "coverage": 0.556688,
    "modeled": 437,
-   "units": 782
+   "units": 785
   },
   "flasks and charms": {
    "coverage": 0.522973,
@@ -2296,9 +2295,9 @@
    "units": 370
   },
   "item properties": {
-   "coverage": 0.492701,
-   "modeled": 270,
-   "units": 548
+   "coverage": 0.506239,
+   "modeled": 284,
+   "units": 561
   },
   "leech, regeneration and recovery": {
    "coverage": 0.398005,
@@ -2313,42 +2312,42 @@
   "light, visuals and other utility": {
    "coverage": 0.0,
    "modeled": 0,
-   "units": 1235
+   "units": 1266
   },
   "map, atlas and league content": {
-   "coverage": 0.264766,
+   "coverage": 0.265849,
    "modeled": 130,
-   "units": 491
+   "units": 489
   },
   "minions and companions": {
-   "coverage": 0.219828,
+   "coverage": 0.219119,
    "modeled": 408,
-   "units": 1856
+   "units": 1862
   },
   "movement and travel": {
-   "coverage": 0.012302,
+   "coverage": 0.012153,
    "modeled": 7,
-   "units": 569
+   "units": 576
   },
   "other": {
-   "coverage": 0.028986,
+   "coverage": 0.027548,
    "modeled": 10,
-   "units": 345
+   "units": 363
   },
   "penetration and conversion": {
-   "coverage": 0.110197,
-   "modeled": 67,
-   "units": 608
+   "coverage": 0.118506,
+   "modeled": 73,
+   "units": 616
   },
   "projectiles, chain and fork": {
-   "coverage": 0.157625,
-   "modeled": 154,
-   "units": 977
+   "coverage": 0.158537,
+   "modeled": 156,
+   "units": 984
   },
   "shock, freeze, chill and electrocute": {
-   "coverage": 0.282236,
+   "coverage": 0.281728,
    "modeled": 313,
-   "units": 1109
+   "units": 1111
   },
   "skill gem levels and support slots": {
    "coverage": 0.003922,
@@ -2356,19 +2355,19 @@
    "units": 255
   },
   "skill timing: cooldown, duration, speed, cost": {
-   "coverage": 0.436109,
+   "coverage": 0.425241,
    "modeled": 529,
-   "units": 1213
+   "units": 1244
   },
   "skill-specific parameters": {
    "coverage": 0.0,
    "modeled": 0,
-   "units": 290
+   "units": 308
   },
   "stun, pin and crowd control": {
-   "coverage": 0.403244,
+   "coverage": 0.401384,
    "modeled": 348,
-   "units": 863
+   "units": 867
   },
   "totems, ballistae and banners": {
    "coverage": 0.065982,
@@ -2381,26 +2380,26 @@
    "units": 637
   },
   "triggers and meta skills": {
-   "coverage": 0.001259,
-   "modeled": 2,
-   "units": 1589
+   "coverage": 0.057767,
+   "modeled": 74,
+   "units": 1281
   }
  },
  "overall": {
-  "balanced": 0.25164,
+  "balanced": 0.256995,
   "by_status": {
-   "conditional": 406,
+   "conditional": 387,
    "gate": 2,
    "ignored": 102,
-   "missing": 18166,
-   "modeled": 8739,
+   "missing": 18067,
+   "modeled": 8860,
    "modeled_declared": 231,
    "neutral": 34,
-   "partial": 1187
+   "partial": 1184
   },
-  "coverage": 0.302733,
-  "families_mean": 0.25168,
-  "modeled": 8739,
+  "coverage": 0.306925,
+  "families_mean": 0.252975,
+  "modeled": 8860,
   "units": 28867
  },
  "pins": {

@@ -11,11 +11,11 @@ Steam build 27491293, schema `b7b9b258...`. Snapshot hashes (SHA-256): `client_s
 
 | Category | Coverage | modeled | modeled_declared | partial | conditional | neutral | ignored | gate | missing | Units |
 |---|---|---|---|---|---|---|---|---|---|---|
-| overall (pooled, CI tracked) | 30.69% | 8860 | 231 | 919 | 387 | 34 | 102 | 2 | 18332 | 28867 |
-| skills | 10.89% | 826 | 0 | 110 | 0 | 0 | 0 | 0 | 6649 | 7585 |
-| supports | 10.53% | 163 | 0 | 3 | 0 | 34 | 102 | 2 | 1244 | 1548 |
-| mods (rollable, unique, implicit, runes, soul cores) | 38.32% | 5065 | 54 | 617 | 195 | 0 | 0 | 0 | 7286 | 13217 |
-| passives (tree, ascendancies, keystones) | 43.06% | 2806 | 177 | 189 | 192 | 0 | 0 | 0 | 3153 | 6517 |
+| overall (pooled, CI tracked) | 30.69% | 8860 | 231 | 1184 | 387 | 34 | 102 | 2 | 18067 | 28867 |
+| skills | 10.89% | 826 | 0 | 121 | 0 | 0 | 0 | 0 | 6638 | 7585 |
+| supports | 10.53% | 163 | 0 | 13 | 0 | 34 | 102 | 2 | 1234 | 1548 |
+| mods (rollable, unique, implicit, runes, soul cores) | 38.32% | 5065 | 54 | 744 | 195 | 0 | 0 | 0 | 7159 | 13217 |
+| passives (tree, ascendancies, keystones) | 43.06% | 2806 | 177 | 306 | 192 | 0 | 0 | 0 | 3036 | 6517 |
 | balanced (mean of the four) | 25.70% | | | | | | | | | |
 | mechanic families (mean of 35) | 25.30% | | | | | | | | | |
 
@@ -40,8 +40,8 @@ Groups: item prefix mods 42.38%, item suffix 23.54%, item unique 23.28%, item im
 
 ## Change in #329 (triggers and meta skills: energy, thresholds, invocations)
 
-Against main before this PR (overall 30.27%, modeled 8739, partial 922, mods 38.20%, passives 42.55%, skills 10.09%, supports 9.82%, balanced 25.16%,
-families mean 25.17%): overall 30.69% (modeled 8860, +121, partial 919), mods 38.32%, passives 43.06%, skills 10.89%, supports 10.53%, balanced 25.70%,
+Against main before this PR (overall 30.27%, modeled 8739, partial 1187, mods 38.20%, passives 42.55%, skills 10.09%, supports 9.82%, balanced 25.16%,
+families mean 25.17%): overall 30.69% (modeled 8860, +121, partial 1184), mods 38.32%, passives 43.06%, skills 10.89%, supports 10.53%, balanced 25.70%,
 families mean 25.30%. The "triggers and meta skills" family went from 0.13% (2 of 1589 units) to 5.78% (74 of 1281 units).
 
 Reclassified. The energy trigger model was counted like the mana model (`partial`, "scored only in the opt-in trigger model"), while every other opt-in model
