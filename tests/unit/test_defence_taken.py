@@ -122,7 +122,8 @@ def test_block_chance_rounds_caps_and_follows_the_override():
     big = dt.split([row("BlockChance", "BASE", 80), row("BlockProjectileChance", "BASE", 20)]).mitigation
     assert dt.block_chances(big, 50)[0] == {"strike": 50, "projectile": 50}
     capped = dt.split([row("BlockChance", "BASE", 99), row("BlockChanceMax", "BASE", 90)]).mitigation
-    assert dt.block_chances(capped, 50)[1] == 90
+    assert dt.block_chances(capped, 50)[1] == 140  # no client clamp (#339): 50 + 90
+    assert dt.block_chances(capped, 50, reference_cap=True)[1] == 90
     over = dt.split([row("BlockChance", "BASE", 80), row("BlockChanceMax", "OVERRIDE", 75)]).mitigation
     assert dt.block_chances(over, 50)[0]["strike"] == 75
     with pytest.raises(ValueError):

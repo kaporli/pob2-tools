@@ -96,7 +96,7 @@ def build(name, category, out, boss, level, life, damage_table, accuracy_table, 
     pools, hit = ci.inputs(name, out, boss, level, life, damage_table, accuracy_table, crit_bonus)
     read = dt.split(rows)
     assert not read.rest and not read.ignored, (name, read.rest, read.ignored)
-    kwargs = dt.fields(read.mitigation, pools.armour, pools.evasion, rules)
+    kwargs = dt.fields(read.mitigation, pools.armour, pools.evasion, rules, reference_block_cap=True)
     return inc.mitigated(pools, **kwargs), inc.sourced(hit, CATEGORY[category]), read.mitigation, seconds, {dt._family(r) for r in rows}
 
 
@@ -180,7 +180,7 @@ def main() -> int:
         check("TotalNumberOfHits", name, result.total_hits, r["TotalNumberOfHits"])
         check("EHPSurvivalTime", name, result.time_to_death, r["EHPSurvivalTime"])
         plain = inc.mitigated(inc.Defences(defences.life, defences.energy_shield, defences.armour, defences.evasion, defences.resistances),
-                              **{k: v for k, v in dt.fields(mit, defences.armour, defences.evasion, rules).items()
+                              **{k: v for k, v in dt.fields(mit, defences.armour, defences.evasion, rules, reference_block_cap=True).items()
                                  if k in ("taken", "taken_as", "reduction")})
         check("NumberOfDamagingHits", name, inc.survival(plain, hit, 1, rules=rules).hits, r["NumberOfDamagingHits"])
         for kind in TYPES:
