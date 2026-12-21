@@ -1,4 +1,5 @@
-"""Meta gem trigger rows: oracle outputs from Path of Building for Cast on Critical and the melee hit meta gems (#329).
+"""Meta gem trigger rows: oracle outputs from Path of Building for Cast on Critical, the melee hit meta gems, Cast on Elemental
+Ailment and Elemental Invocation (#329).
 
     python scripts/trigger_oracle.py --pob-root <PoB 0.26.0 checkout> --mcp <pob2-mcp checkout> [--out FILE]
 
@@ -46,6 +47,10 @@ GEMS = {  # name: (gem id, skill id, variant id)
     "Fireball": ("Metadata/Items/Gems/SkillGemFireball", "FireballPlayer", "Fireball"),
     "Spark": ("Metadata/Items/Gems/SkillGemSpark", "SparkPlayer", "Spark"),
     "Sunder": ("Metadata/Items/Gems/SkillGemSunder", "SunderPlayer", "Sunder"),
+    "Cast on Elemental Ailment": ("Metadata/Items/Gems/SkillGemCastOnElementalAilment", "MetaCastOnElementalAilmentPlayer",
+                                  "CastOnElementalAilment"),
+    "Elemental Invocation": ("Metadata/Items/Gems/SkillGemElementalInvocation", "MetaElementalInvocationPlayer", "ElementalInvocation"),
+    "Frostbolt": ("Metadata/Items/Gems/SkillGemFrostbolt", "FrostboltPlayer", "FrostBolt"),
     "Boundless Energy": ("Metadata/Items/Gems/SkillGemBoundlessEnergySupport", "SupportBoundlessEnergyPlayer", "BoundlessEnergySupport"),
     "Energy Retention": ("Metadata/Items/Gems/SkillGemEnergyRetentionSupport", "SupportEnergyRetentionPlayer", "EnergyRetentionSupport"),
 }
@@ -64,6 +69,16 @@ ROWS = (
     ("fire-hit-sunder-unique-l20", "Warrior", 6, 90, "Fire Spell on Hit", 20, (("Fireball", 20),), (), ("Sunder", 20), "mace", 20, 20),
     ("fire-hit-sunder-rare-l20", "Warrior", 6, 90, "Fire Spell on Hit", 20, (("Fireball", 20),), (), ("Sunder", 20), "mace", 5, 20),
     ("lightning-hit-sunder-unique-l20", "Warrior", 6, 90, "Thundergod's Wrath", 20, (("Spark", 20),), (), ("Sunder", 20), "mace", 20, 20),
+    # Shock, Freeze and Ignite events (the elemental ailment and ailment models of the engine give the event rates)
+    ("coea-fireball-spark-rare-l20", "Witch", 1, 90, "Cast on Elemental Ailment", 20, (("Fireball", 20),), (), ("Spark", 20), None, 5, 20),
+    ("coea-fireball-spark-unique-l70", "Witch", 1, 90, "Cast on Elemental Ailment", 20, (("Fireball", 20),), (), ("Spark", 20), None, 20, 70),
+    ("coea-fireball-frostbolt-rare-l20", "Witch", 1, 90, "Cast on Elemental Ailment", 20, (("Fireball", 20),), (), ("Frostbolt", 20), None, 5, 20),
+    ("coea-spark-fireball-rare-l20", "Witch", 1, 90, "Cast on Elemental Ailment", 20, (("Spark", 20),), (), ("Fireball", 20), None, 5, 20),
+    ("coea-spark-fireball-unique-l84", "Witch", 1, 90, "Cast on Elemental Ailment", 20, (("Spark", 20),), (), ("Fireball", 20), None, 20, 84),
+    # An Invocation: Energy kept, triggers per use over its cooldown
+    ("invocation-fireball-spark-rare-l20", "Witch", 1, 90, "Elemental Invocation", 20, (("Fireball", 20),), (), ("Spark", 20), None, 5, 20),
+    ("invocation-fireball-spark-unique-l70", "Witch", 1, 90, "Elemental Invocation", 20, (("Fireball", 20),), (), ("Spark", 20), None, 20, 70),
+    ("invocation-spark-fireball-retention-l20", "Witch", 1, 90, "Elemental Invocation", 20, (("Spark", 20),), (("Energy Retention", 1),), ("Fireball", 20), None, 5, 20),
 )
 GROUP = ('\t\t\t<Skill enabled="true" includeInFullDPS="true" label="" mainActiveSkill="1" mainActiveSkillCalcs="1" set1="true" set2="true">\n'
          '{gems}\n\t\t\t</Skill>')

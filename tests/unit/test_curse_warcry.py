@@ -190,6 +190,11 @@ def curse_snapshot():
     return snap
 
 
+def fire_build(**kw):
+    """The bow build with its physical hit gained as fire too, so a resistance changes the hit."""
+    return build(extra_gain=(("DamageGainAsFire", 100),), **kw)
+
+
 def curse_scorer():
     s = tsb.buff_scorer(buffs_snapshot())
     s.curse_warcry = curse_snapshot()
@@ -208,10 +213,11 @@ def test_score_curses_mixes_the_curse_states_and_takes_the_casting_time_off():
     s = curse_scorer()
     resist = cs.EnemyProfile("r", Enemy(0, (("fire", 60),)), bare().hit, 10.0)
     despair = B.BuffSkill("FlammabilityPlayer", 18)
-    got = s.score_curses(build(buffs=(despair,)), resist)
+    got = s.score_curses(fire_build(buffs=(despair,)), resist)
     assert got.status == "scored" and got.rule.endswith("+buffs+curses")
-    on = s.score(build(buffs=(despair,)), resist).dps
-    off = s.score(build(), resist).dps
+    on = s.score(fire_build(buffs=(despair,)), resist).dps
+    off = s.score(fire_build(), resist).dps
+    assert on > off
     # cast 0.7 s, delay 1.5 s: up from 2.2 s of 10 s; one cast covers 9 s
     assert got.curses[0]["landing_s"] == F(22, 10) and got.curses[0]["uptime"] == F(78, 100) and got.curses[0]["casts"] == 1
     assert got.casting_share == F(7, 100)
@@ -223,25 +229,25 @@ def test_curse_duration_and_delay_stats_of_the_build_change_the_score():
     s = curse_scorer()
     resist = cs.EnemyProfile("r", Enemy(0, (("fire", 60),)), bare().hit, 10.0)
     despair = (B.BuffSkill("FlammabilityPlayer", 18),)
-    base = s.score_curses(build(buffs=despair), resist)
-    fast = s.score_curses(build(buffs=despair), resist, C.Scenario(stats=(("declared", "curse_delay_+%", -50),)))
+    base = s.score_curses(fire_build(buffs=despair), resist)
+    fast = s.score_curses(fire_build(buffs=despair), resist, C.Scenario(stats=(("declared", "curse_delay_+%", -50),)))
     assert fast.curses[0]["delay_ms"] == 750 and fast.dps > base.dps
     assert ("declared", "curse_delay_+%", -50) in fast.consumed
-    short = s.score_curses(build(buffs=despair), resist, C.Scenario(stats=(("declared", "base_curse_duration_+%", -80),)))
+    short = s.score_curses(fire_build(buffs=despair), resist, C.Scenario(stats=(("declared", "base_curse_duration_+%", -80),)))
     assert short.curses[0]["duration_ms"] == 1800 and short.curses[0]["casts"] == 5 and short.dps < base.dps  # 7.8 s in 1.8 s casts
 
 
 def test_vulnerability_elemental_weakness_enfeeble_and_temporal_chains_reach_the_hit_and_the_survival():
     s = curse_scorer()
-    armoured = cs.EnemyProfile("a", Enemy(3000, (("fire", 40),)), bare().hit, 10.0)
-    plain = s.score_curses(build(buffs=(B.BuffSkill("EnfeeblePlayer", 20),)), armoured)
-    vuln = s.score_curses(build(buffs=(B.BuffSkill("VulnerabilityPlayer", 20),)), armoured)
+    armoured = cs.EnemyProfile("a", Enemy(1500, (("fire", 40),)), bare().hit, 10.0)
+    plain = s.score_curses(fire_build(buffs=(B.BuffSkill("EnfeeblePlayer", 20),)), armoured)
+    vuln = s.score_curses(fire_build(buffs=(B.BuffSkill("VulnerabilityPlayer", 20),)), armoured)
     assert vuln.curses[0]["effects"] == {"armour": 1000} and vuln.dps > plain.dps
-    ew = s.score_curses(build(buffs=(B.BuffSkill("ElementalWeaknessPlayer", 20),)), armoured)
+    ew = s.score_curses(fire_build(buffs=(B.BuffSkill("ElementalWeaknessPlayer", 20),)), armoured)
     assert ew.curses[0]["effects"] == {"elemental_resistance": 30} and ew.dps > plain.dps
     enf = plain
     assert enf.survival["enemy_reduced_pct"] == pytest.approx(20 * 0.78)
-    tc = s.score_curses(build(buffs=(B.BuffSkill("TemporalChainsPlayer", 20),)), armoured)
+    tc = s.score_curses(fire_build(buffs=(B.BuffSkill("TemporalChainsPlayer", 20),)), armoured)
     assert tc.survival["enemy_hit_rate"] == pytest.approx(bare().hit.hit_rate * (1 - 0.4 * 0.78))
     assert tc.survival["time_to_death"] > enf.community.survival["time_to_death"]
 
