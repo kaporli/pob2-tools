@@ -26,8 +26,8 @@ def tables():
         return {"StatSet": stat_set, "GemLevel": 1, "AdditionalStats": [], "AdditionalStatsValues": [], "FloatStats": [],
                 "FloatStatsValues": []}
 
-    def active(types):
-        return {"ActiveSkillTypes": types, "SkillTotemId": 1, "SkillMine": 8, "WeaponRequirements": None}
+    def active(types, aid="a", mine=8):
+        return {"Id": aid, "ActiveSkillTypes": types, "SkillTotemId": 1, "SkillMine": mine, "WeaponRequirements": None}
 
     def per(effect_row, cd):
         return {"GrantedEffect": effect_row, "Level": 1, "Cooldown": cd, "StoredUses": 4 if cd else 0, "AttackTime": 0}
@@ -35,9 +35,12 @@ def tables():
     return {
         "Stats": [{"Id": s} for s in STATS],
         "ActiveSkillType": [{"Id": t} for t in TYPES],
-        "ActiveSkills": [active([0]), active([1, 2]), active([3])],
+        "ActiveSkills": [active([0]), active([1, 2]), active([3]), active([3], "smoke_mine", 1), active([3], "cold_projectile_mine", 5),
+                         active([3], "plain", 8), active([3], "plain2", 8)],
+        "SkillGemInfo": [{"Id": "StormblastMine1"}, {"Id": "Firebolt"}],
         "GrantedEffects": [effect("TotemPlayer", 0, 0, 600), effect("TrapThrowPlayer", 1, 1, 1000),
-                           effect("ChildPlayer", 2, 2, 1000), effect("SupportUrgentPlayer", 3, None, 0, True, [0])],
+                           effect("ChildPlayer", 2, 2, 1000), effect("SupportUrgentPlayer", 3, None, 0, True, [0]),
+                           effect("SmokeMineMonster", 0, 3, 1000)],
         "GrantedEffectStatSets": [
             {"Id": "a", "ImplicitStats": [], "ConstantStats": [0, 1], "ConstantStatsValues": [12000, 1]},
             {"Id": "b", "ImplicitStats": [4], "ConstantStats": [], "ConstantStatsValues": []},
@@ -72,7 +75,14 @@ def test_catalog_reads_deployers_children_constants_and_supports(snap):
     assert snap["game"]["TrapBaseLimit"] == 5 and snap["game"]["TrapBaseArmingTimeMs"] == 400
     assert "SupportUrgentPlayer" in snap["supports"]
     assert set(cat.children_of(snap)) == {"ChildPlayer"}
-    assert snap["mines"]["player_effect_ids"] == [] and snap["mines"]["skill_types"] == []
+
+
+def test_mine_search_reports_mine_rows_and_that_no_gem_registers_them(snap):
+    m = snap["mines"]
+    assert m["default_skill_mine"] == 8  # the most common value, not a typed one
+    assert [(r["active_skill"], r["skill_mine"]) for r in m["mine_rows"]] == [("smoke_mine", 1), ("cold_projectile_mine", 5)]
+    assert m["mine_rows"][0]["effects"] == ["SmokeMineMonster"] and m["mine_rows"][0]["registered_by_a_gem"] == []
+    assert m["player_mine_skills"] == [] and m["skill_gem_info_ids"] == ["StormblastMine1"]
 
 
 def test_totem_plan_uses_cast_time_limit_and_tick_rounded_duration(snap):
@@ -103,13 +113,31 @@ def test_trap_plan_throw_cooldown_limit_and_arming(snap):
     p = dep.plan(snap, "TrapThrowPlayer", 1, timing(cd=3000000, stored=4), 556000)
     assert (p.place_us, p.cooldown_us, p.stored_uses, p.limit, p.arming_us, p.duration_us) == (556000, 3000000, 4, 5, 400000, 0)
     out = dep.deployed(p)
-    assert out["rate"] == Fraction(1, 3) and out["limited_by"] == "throw rate"
+    assert out["rate"] == Fraction(1, 3) and out["limited_by"] == "throw rate" and out["triggers_per_trap"] == 1
 
 
 def test_trap_limit_binds_when_traps_wait_long(snap):
     p = dep.plan(snap, "TrapThrowPlayer", 1, timing(cd=1000000, stored=4), 556000)
     out = dep.deployed(p, dep.Scenario(wait_us=9600000))
     assert out["limited_by"] == "limit" and out["rate"] == Fraction(1, 2)
+
+
+def test_rearm_repeat_manual_and_hold_come_from_client_stats(snap):
+    stats = [("weapon", "trap_rearm_surpassing_%_chance", 100), ("weapon", "trap_implicit_trap_rearm_time_override_ms", 4000)]
+    base = (snap, "TrapThrowPlayer", 1, timing(cd=3000000, stored=4), 556000)
+    p = dep.plan(*base, stats)
+    assert (p.rearm_pct, p.rearm_us) == (100, 4000000)
+    out = dep.deployed(p, dep.Scenario(wait_us=1000000))
+    assert out["rate"] == 1 and out["triggers_per_trap"] is None  # limit 5 / (4 s + 1 s)
+    assert dep.deployed(p)["rate"] == Fraction(5, 4)  # no wait: limit / rearm time
+    manual = dep.plan(*base, stats + [("m", "traps_can_be_manually_triggered", 1)])
+    assert manual.manual and dep.deployed(manual, dep.Scenario(wait_us=10 ** 7))["rate"] == Fraction(5, 4)
+    some = dep.plan(*base, [("s", "hazard_rearm_surpassing_%_chance", 25), ("s", "trap_repeat_count", 1)])
+    assert dep.deployed(some)["triggers_per_trap"] == Fraction(2) / Fraction(3, 4)
+    held = dep.plan(*base, [("s", "hazards_cant_trigger_x_seconds_after_creation", 3)])
+    assert held.arming_us == 3000000
+    with pytest.raises(ValueError):
+        dep.deployed(dep.plan(*base, [("w", "trap_rearm_surpassing_%_chance", 100)]))
 
 
 def test_trap_damage_row_applies_to_traps_only(snap):
@@ -132,5 +160,72 @@ def test_coverage_claims_follow_the_verified_lists():
     c = cm.deployed_claims(info)
     assert c["deployers"] == {"DarkEffigyPlayer"} and c["children"] == {"DarkEffigyProjectilePlayer"}
     assert "base_totem_duration" in c["stats"] and "summon_totem_cast_speed_+%" in c["mod_stats"]
+    assert not set(dep.KIND_FLAGS) & c["stats"]  # recognition flags are not consumed as numbers
     assert cm.deployed_claims(None)["deployers"] == set()
     assert set(dep.VERIFIED_MOD_STATS) <= set(dep.STATS) and set(dep.VERIFIED_SUPPORT_STATS) <= set(dep.STATS)
+
+
+class FakeReplay:
+    class _Timed:
+        @staticmethod
+        def timing_row(skill, level):
+            return timing(cast_us=600000) if skill == "TotemPlayer" else timing(cd=3000000, stored=4)
+
+    _timed = _Timed()
+
+    def weapon_implicit_stats(self, base):
+        return ([("trap_rearm_surpassing_%_chance", 100), ("trap_implicit_trap_rearm_time_override_ms", 4000)]
+                if base == "trap" else [])
+
+    def resolve(self, request):
+        return type("T", (), {"weapon_us": 556000})(), None
+
+
+class FakeScorer:
+    def __init__(self, snap):
+        self.deployables, self.replay = snap, FakeReplay()
+        self.scored = None
+
+    def _request(self, build, enemy, counts):
+        return build
+
+    def raw_stats(self, build):
+        return [("amulet", "totem_damage_+%", 40)]
+
+    def _score_one(self, build, enemy):
+        from pob2opt.evaluation import client_score as cs
+        self.scored = build
+        return cs.Score("scored", (), True, Fraction(0), Fraction(10), None, Fraction(2), 100, None, Fraction(1), cs.THRESHOLD)
+
+
+def test_score_deployed_scores_the_child_with_the_plan(snap):
+    from pob2opt.evaluation import client_score as cs, deployed_score as ds
+    scorer = FakeScorer(snap)
+    r = ds.score_deployed(scorer, cs.Build("Witch", 50, "TotemPlayer", 1, (), (), (), None), None)
+    assert r.status == "scored" and r.child == "ChildPlayer" and r.kind == "totem"
+    assert scorer.scored.skill == "ChildPlayer" and scorer.scored.extra_rows[0]["value"] == 40
+    assert (r.damage, r.rate, r.dps_per_unit, r.dps) == (10, 2, 20, 20)
+    item = {"slot": "Weapon 1", "base_id": "trap", "mods": []}
+    t = ds.score_deployed(scorer, cs.Build("Ranger", 50, "TrapThrowPlayer", 1, (), (item,), (), None), None,
+                          dep.Scenario(wait_us=1000000))
+    assert t.status == "scored" and t.plan["rearm_pct"] == 100 and t.plan["rearm_us"] == 4000000
+    assert "trap_rearm_surpassing_%_chance" in scorer.scored.neutral_weapon_stats
+    assert t.dps == 10  # limit 5 / (4 s + 1 s) = 1 trigger per second
+    assert ds.score_deployed(scorer, cs.Build("Witch", 50, "Nope", 1, (), (), (), None), None).status == "refused"
+    assert ds.score_deployed(FakeScorer(None), cs.Build("Witch", 50, "TotemPlayer", 1, (), (), (), None), None).status == "refused"
+
+
+def test_from_client_with_deployables_needs_its_hash_and_uses_the_promoted_inputs(monkeypatch):
+    from pob2opt.evaluation import client_score as cs
+    keys = {k: "0" * 64 for k in cs.PIN_KEYS}
+    with pytest.raises(ValueError, match="deployables"):
+        cs.from_client(None, None, keys, deployables=True)
+    calls = []
+
+    def captures(install, tools, supports):
+        calls.append(supports)
+        raise RuntimeError("stop")
+    monkeypatch.setattr(cat, "captures", captures)
+    with pytest.raises(RuntimeError, match="stop"):
+        cs.from_client(None, None, {**keys, "deployables": "0" * 64}, deployables=True)
+    assert calls == ["v3"]

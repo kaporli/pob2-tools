@@ -48,22 +48,31 @@ DAMAGE_INC = {"totem_damage_+%": ("totem", "ballista"), "ballista_damage_+%": ("
 DAMAGE_MORE = {"support_trap_damage_+%_final": ("trap",), "support_clustertrap_damage_+%_final": ("trap",),
                "support_grenade_ballista_damage_+%_final": ("ballista",)}
 EXTRA_THROW_COUNT = EXTRA_TRAPS
+# Trap re-triggering and arming, all client stat ids: the chance a trap rearms after it goes off (percent; the worn trap tool's
+# implicit and the Rearm support), the time it takes (ms; the trap tool's), extra triggers of one trap, a trap the player sets off
+# by hand, and the seconds after creation in which a hazard cannot trigger (Controlled Hazard).
+REARM_CHANCE = ("trap_rearm_surpassing_%_chance", "hazard_rearm_surpassing_%_chance")
+REARM_TIME = ("trap_implicit_trap_rearm_time_override_ms",)
+REPEAT_COUNT = ("trap_repeat_count",)
+MANUAL_TRIGGER = ("traps_can_be_manually_triggered",)
+NO_TRIGGER_SECONDS = ("hazards_cant_trigger_x_seconds_after_creation",)
+TRAP_IMPLICIT = (*REARM_CHANCE[:1], *REARM_TIME, *TRAP_LIMIT)  # worn trap tool implicits read here; the hit model skips them
 # Stat ids on the deployer and its supports that carry no number the model uses: they name the kind or the owner of a skill, or the
 # skill deals no damage itself. Read as flags by `catalog.deployables`, so a deployer is recognised by its types and these.
 KIND_FLAGS = ("is_hazard", "base_deal_no_damage", "base_skill_summons_ballista_totems", "base_skill_summons_melee_attacking_totems",
               "skill_used_by_totem", "skill_used_by_melee_totem", "base_skill_is_ballistified", "supported_by_spell_totem")
 # Stats of a deployer's own stat set that the model reads for a number.
 DEPLOYER_STATS = ("base_totem_duration", "base_number_of_totems_allowed")
-MOD_STATS = tuple(sorted({*PLACEMENT_SPEED, *TOTEM_ATTACK_SPEED, *TOTEM_CAST_SPEED, *BALLISTA_ATTACK_SPEED, *TOTEM_DURATION,
+MOD_STATS = tuple(sorted({*REARM_CHANCE, *REARM_TIME, *REPEAT_COUNT, *MANUAL_TRIGGER, *PLACEMENT_SPEED, *TOTEM_ATTACK_SPEED, *TOTEM_CAST_SPEED, *BALLISTA_ATTACK_SPEED, *TOTEM_DURATION,
                           *TRAP_DURATION, *TOTEM_LIMIT, *BALLISTA_LIMIT, *TRAP_LIMIT, *TRAP_COOLDOWN, *DAMAGE_INC}))
-# What the oracle comparison (scripts/check_deployables_pob.py) covers: the deployers, the mod stats and the support stats it reads. The
+# What the oracle comparison covers: the deployers, the mod stats and the support stats it reads. The
 # coverage map counts a stat or a skill as modeled only for these.
 VERIFIED_DEPLOYERS = ("DarkEffigyPlayer", "ShockwaveTotemPlayer", "SiegeBallistaPlayer", "ArtilleryBallistaPlayer",
                       "ShrapnelTrapThrowPlayer", "FireTrapThrowPlayer", "ClusterTrapThrowPlayer", "FreezingTrapThrowPlayer",
                       "ElectrocutionTrapThrowPlayer")
 VERIFIED_MOD_STATS = ("totem_damage_+%", "summon_totem_cast_speed_+%", "number_of_additional_totems_allowed", "totem_duration_+%")
 VERIFIED_SUPPORT_STATS = ("summon_totem_cast_speed_+%",)
-SUPPORT_STATS = tuple(sorted({*PLACEMENT_SPEED, *TOTEM_ATTACK_SPEED, *TOTEM_CAST_SPEED, *SPELL_TOTEM_MORE, *GRENADE_BALLISTA_MORE,
+SUPPORT_STATS = tuple(sorted({*REARM_CHANCE, *NO_TRIGGER_SECONDS, *PLACEMENT_SPEED, *TOTEM_ATTACK_SPEED, *TOTEM_CAST_SPEED, *SPELL_TOTEM_MORE, *GRENADE_BALLISTA_MORE,
                               *TOTEM_DURATION, *TOTEM_LIMIT_SET, *EXTRA_TRAPS, *DAMAGE_MORE}))
 STATS = tuple(sorted({*DEPLOYER_STATS, *KIND_FLAGS, *MOD_STATS, *SUPPORT_STATS}))
 
@@ -71,11 +80,10 @@ STATS = tuple(sorted({*DEPLOYER_STATS, *KIND_FLAGS, *MOD_STATS, *SUPPORT_STATS})
 @dataclass(frozen=True)
 class Scenario:
     """What the client does not state. totems: how many totems are placed (None: as many as the limit allows).
-    wait_us: how long a thrown trap waits for an enemy after it is armed. triggers: how many times one trap goes off."""
+    wait_us: how long a thrown trap waits for an enemy to arrive after it is armed (and again after each rearm)."""
 
     totems: int | None = None
     wait_us: int = 0
-    triggers: int = 1
 
 
 @dataclass(frozen=True)
@@ -89,7 +97,11 @@ class Plan:
     stored_uses: int
     limit: int  # totems placed at once, or traps alive at once
     duration_us: int  # totem duration, 0 when the deployed skill does not expire
-    arming_us: int  # trap arming time, 0 for a totem
+    arming_us: int  # trap arming time (at least the seconds a hazard cannot trigger after creation), 0 for a totem
+    rearm_pct: int  # chance a trap rearms after it goes off, percent (0 to 100)
+    rearm_us: int  # time a trap takes to rearm
+    repeats: int  # additional triggers of one trap (trap_repeat_count)
+    manual: bool  # the player sets the trap off: no wait for an enemy
     throws: int  # traps thrown by one throw
     child_speed_pct: int  # speed of the skill the totem uses, a whole percent
     rows: tuple  # the damage rows for the deployed hit
@@ -166,6 +178,12 @@ def plan(snapshot, effect, level, timing_row, weapon_us, stats=(), supports=(), 
             unapplied += [(s, st, "the client gives traps no expiry") for s, st, _ in _stats(allstats, TRAP_DURATION)]
         dur = _ceil_tick(expiry * (100 + dur_inc) // 100) if expiry else 0
         throws = 1 + sum(take(EXTRA_THROW_COUNT, "additional traps per throw"))
+        hold = sum(take(NO_TRIGGER_SECONDS, "seconds a hazard cannot trigger after creation")) * 10 ** 6
+        arming = max(arming, hold)
+        rearm_pct = min(100, sum(take(REARM_CHANCE, "rearm chance")))
+        rearm_us = sum(take(REARM_TIME, "rearm time")) * 1000
+        repeats = sum(take(REPEAT_COUNT, "additional triggers"))
+        manual = bool(take(MANUAL_TRIGGER, "manual trigger"))
     else:
         base = d["constants"].get("base_number_of_totems_allowed")
         if base is None:
@@ -175,7 +193,7 @@ def plan(snapshot, effect, level, timing_row, weapon_us, stats=(), supports=(), 
             limit += sum(take(BALLISTA_LIMIT, "ballista limit"))
         if take(TOTEM_LIMIT_SET, "totem limit set to 1"):
             limit = 1
-        arming = 0
+        arming, rearm_pct, rearm_us, repeats, manual = 0, 0, 0, 0, False
         base_dur = d["constants"].get("base_totem_duration")
         if base_dur is None:
             raise ValueError(f"{effect}: the client states no totem duration")
@@ -203,7 +221,8 @@ def plan(snapshot, effect, level, timing_row, weapon_us, stats=(), supports=(), 
         rows.append(_row(src, st, "INC" if st in DAMAGE_INC else "MORE", v))
         applied.append((src, st, v, "damage"))
     child = next((c["effect"] for c in d["children"] if not c["support"] and "Hit" in c["types"]), None)
-    return Plan(effect, kind, level, child, duration, cooldown, stored, limit, dur, arming, throws, int(child_speed),
+    return Plan(effect, kind, level, child, duration, cooldown, stored, limit, dur, arming, rearm_pct, rearm_us, repeats, manual,
+                throws, int(child_speed),
                 tuple(rows), tuple(applied), tuple(unapplied))
 
 
@@ -211,18 +230,34 @@ def deployed(plan_, scenario=Scenario()):
     """The deployed count the plan sustains and, for a trap, its trigger rate per second (Fractions).
 
     Totem: one placement takes `place_us` and a totem lives `duration_us`, so at most duration / place totems can be kept up; the
-    limit and the scenario's `totems` cap that. Trap: a trap is alive from its throw until it goes off (arming plus the scenario's
-    wait), so at most limit / lifetime traps go off per second; the throw rate (one throw per longer of the throw time and the
-    cooldown, `throws` traps each) caps that."""
-    if plan_.kind == "trap":
-        life = Fraction(plan_.arming_us + scenario.wait_us, 10 ** 6)
-        throw_rate = Fraction(10 ** 6, max(plan_.place_us, plan_.cooldown_us)) * plan_.throws
-        cap = Fraction(plan_.limit) / life if life else throw_rate
-        rate = min(throw_rate, cap)
-        return {"traps": min(Fraction(plan_.limit), rate * life), "rate": rate * scenario.triggers, "throw_rate": throw_rate,
-                "limited_by": "limit" if cap < throw_rate else "throw rate"}
-    want = plan_.limit if scenario.totems is None else scenario.totems
-    if type(want) is not int or want < 0 or want > plan_.limit:
-        raise ValueError(f"totems: 0 to {plan_.limit}")
-    keep = Fraction(plan_.duration_us, plan_.place_us)
-    return {"totems": min(Fraction(want), keep), "limited_by": "duration" if keep < want else "limit"}
+    limit and the scenario's `totems` cap that.
+
+    Trap: one trap goes off `triggers` times, on average. With the client's rearm chance p it rearms after each trigger, so the
+    triggers are (1 + repeats) / (1 - p); at p = 100% they do not end. A trap is alive from its throw until its last trigger:
+    arming plus the wait for an enemy, then (rearm time plus the wait) per further trigger. `manual` traps need no wait. At most
+    limit traps are alive, so at most limit x triggers / lifetime triggers go off per second, and no more than the throw rate (one
+    throw per the longer of the throw time and the cooldown, `throws` traps each) times the triggers per trap."""
+    if plan_.kind != "trap":
+        want = plan_.limit if scenario.totems is None else scenario.totems
+        if type(want) is not int or want < 0 or want > plan_.limit:
+            raise ValueError(f"totems: 0 to {plan_.limit}")
+        keep = Fraction(plan_.duration_us, plan_.place_us)
+        return {"totems": min(Fraction(want), keep), "limited_by": "duration" if keep < want else "limit"}
+    wait = 0 if plan_.manual else scenario.wait_us
+    p = Fraction(plan_.rearm_pct, 100)
+    throw_rate = Fraction(10 ** 6, max(plan_.place_us, plan_.cooldown_us)) * plan_.throws
+    first = plan_.arming_us + wait
+    cycle = plan_.rearm_us + wait
+    limit = Fraction(plan_.limit)
+    if p == 1:
+        if not cycle:
+            raise ValueError("a trap that always rearms needs a rearm time or a declared wait")
+        rate, by = limit * 10 ** 6 / cycle, "limit"
+        return {"traps": limit, "rate": rate, "throw_rate": throw_rate, "triggers_per_trap": None, "limited_by": by}
+    triggers = Fraction(1 + plan_.repeats) / (1 - p)
+    life = Fraction(first) + (triggers - 1) * cycle
+    want = throw_rate * triggers
+    cap = limit * triggers * 10 ** 6 / life if life else want
+    rate = min(want, cap)
+    return {"traps": min(limit, rate / triggers * life / 10 ** 6), "rate": rate, "throw_rate": throw_rate,
+            "triggers_per_trap": triggers, "limited_by": "limit" if cap < want else "throw rate"}

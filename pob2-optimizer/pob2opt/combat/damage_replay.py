@@ -809,6 +809,17 @@ class DamageReplay:
                              speed, req.recovery_pct, req.drain_during_action, cost_mult, req.charges, cost_pct)
         return timed, hit
 
+    def weapon_implicit_stats(self, weapon_id):
+        """[(stat id, value)] of the fixed-roll implicit stats of a weapon base (a stat whose range is one value); [] for an unknown
+        base. The deployables model reads the trap tool's implicits (rearm, limit) from here."""
+        weapon = self._weapons.get((weapon_id,))
+        out = []
+        for row in (weapon or {}).get("implicit_rows", ()):
+            for x in self._mods.get(row, {}).get("stats", ()):
+                if x["min"] == x["max"]:
+                    out.append((x["stat_id"], x["min"]))
+        return out
+
     def resolve(self, request, weapon_id=None):
         """(TimedRequest, BaseHit) of one hit request without running the timeline: the damage and the timing inputs the replay
         would schedule. Raises ValueError for what `run` would report as unsupported."""

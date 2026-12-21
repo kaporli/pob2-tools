@@ -1,0 +1,60 @@
+{
+ "constants": [],
+ "default_skill_mine": 8,
+ "effect_ids": [
+  "SupportUnderminePlayer"
+ ],
+ "mine_like": [
+  {
+   "detonation_time_ms": 2500,
+   "effect": "ExplosiveSpearPlayer",
+   "limit": {
+    "base_number_of_remote_spear_mines_allowed": 1
+   }
+  }
+ ],
+ "mine_rows": [
+  {
+   "active_skill": "smoke_mine",
+   "effects": [
+    "MonsterModShroudWalker",
+    "MonsterModShroudWalker2",
+    "PlayerMonsterModShroudWalker",
+    "PlayerMonsterModShroudWalker2"
+   ],
+   "registered_by_a_gem": [],
+   "skill_mine": 1
+  },
+  {
+   "active_skill": "mortar_barrage_mine",
+   "effects": [],
+   "registered_by_a_gem": [],
+   "skill_mine": 6
+  },
+  {
+   "active_skill": "mine_lightning_explosion",
+   "effects": [],
+   "registered_by_a_gem": [],
+   "skill_mine": 7
+  },
+  {
+   "active_skill": "cold_projectile_mine",
+   "effects": [],
+   "registered_by_a_gem": [],
+   "skill_mine": 5
+  }
+ ],
+ "player_mine_skills": [],
+ "skill_gem_info_ids": [
+  "ExplosiveTrap&TrapMineDamage",
+  "StormblastMine&AddedLightning",
+  "StormblastMine&ChargedMines",
+  "StormblastMine&ConcentratedEffect",
+  "StormblastMine&IncreasedAoE",
+  "StormblastMine&LightningPenetration",
+  "StormblastMine&SwiftAssembly",
+  "StormblastMine&Trap&MineDamage"
+ ],
+ "skill_types": [],
+ "stat_ids_with_mine": 8
+}

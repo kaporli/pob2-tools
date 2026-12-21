@@ -14,9 +14,15 @@ Opt-in. Rule `deployables/1`. Every number comes from the client. Path of Buildi
   `GameConstants` gives `TrapBaseLimit` (5), `TrapBaseArmingTimeMs` (400), `TrapBaseExpirationDurationMs` (0, no expiry) and
   `TrapBaseDetectionRadius`. The keyword popup says a trap is a two-handed ranged weapon that cannot attack directly.
 * Weapons: the weapon requirement sits on the deployer (Crossbow, Trap, Any Martial Weapon); the child names none and uses it.
-* Mines: the client has no player mine skill in build 27491293. Search (recorded in the snapshot, `mines`): no `ActiveSkillType`
-  with "mine" in its id, no `GameConstants` row, no `...Player` effect id with "mine", no `ActiveSkills.SkillMine` entry other than
-  the default row. Grenades (`DetonatesAfterTime`) and `Detonator` skills are not mines and are not modeled here.
+* Mines: mine skills exist in the client, but no player gem grants one in build 27491293. `ActiveSkills.SkillMine` holds the same
+  untyped default (8, the most common value) on 1426 rows and a typed value on four: `smoke_mine` (1), `cold_projectile_mine` (5),
+  `mortar_barrage_mine` (6) and `mine_lightning_explosion` (7). Only `smoke_mine` has `GrantedEffects` rows, and those are monster
+  mods (`MonsterModShroudWalker`, `PlayerMonsterModShroudWalker`, ...); no `GemEffects` row registers them. `SkillGemInfo` still lists
+  `StormblastMine` rows, and `SupportUnderminePlayer` names a mine; no active skill gem carries them. The search and its result are
+  in the snapshot (`mines`, copied to `docs/evidence/DEPLOYABLES/mines.json`).
+* Remote spear mines: `ExplosiveSpearPlayer` (a gem) limits its spears with `base_number_of_remote_spear_mines_allowed` (1 at level 1)
+  and detonates them after `base_skill_detonation_time` (2500 ms). It is listed in the snapshot (`mines.mine_like`) and not scored:
+  it is a charge-consuming attack that needs a charge method.
 
 ## Inputs and the opt-in path
 
@@ -41,8 +47,14 @@ Two small hooks: `HitRequest.extra_rows` (modifier rows judged with the characte
 * Totem limit: `base_number_of_totems_allowed` plus `number_of_additional_totems_allowed` (and `additional_ballista_totems_allowed`
   for a ballista); `number_of_totems_allowed_is_1` sets it to 1. Duration: `base_totem_duration` x (1 + `totem_duration_+%`), rounded
   up to a whole 33 ms client tick.
-* Trap limit: `TrapBaseLimit` plus `base_number_of_traps_allowed`. Arming time and expiry from `GameConstants`. Throw cooldown and
-  stored uses from the per-level row; `placing_traps_cooldown_recovery_+%` scales the cooldown.
+* Trap limit: `TrapBaseLimit` plus `base_number_of_traps_allowed`. Arming time from `GameConstants`, at least
+  `hazards_cant_trigger_x_seconds_after_creation` seconds (Controlled Hazard). Throw cooldown and stored uses from the per-level row;
+  `placing_traps_cooldown_recovery_+%` scales the cooldown.
+* Trap re-triggering, from client stats: the rearm chance (`trap_rearm_surpassing_%_chance`, the worn trap tool's implicit, and
+  `hazard_rearm_surpassing_%_chance`, the Rearm support; summed, at most 100), the rearm time
+  (`trap_implicit_trap_rearm_time_override_ms`), extra triggers (`trap_repeat_count`) and `traps_can_be_manually_triggered` (no wait
+  for an enemy). The trap tool's implicits are fixed rolls read from the weapon base (`DamageReplay.weapon_implicit_stats`); the hit
+  model skips them for the child (`Build.neutral_weapon_stats`).
 * Damage: the child is scored at the deployer's level by the ordinary hit model with the weapon of the deployer. `totem_damage_+%`,
   `ballista_damage_+%`, `trap_damage_+%`, `hazard_damage_+%` are INC rows, supports' `..._damage_+%_final` are MORE rows, of the kind
   that fits the deployer.
@@ -53,9 +65,11 @@ Two small hooks: `HitRequest.extra_rows` (modifier rows judged with the characte
 
 * Totems kept up: `min(limit or declared count, duration / placement time)`. A new totem is placed as soon as the placement time
   allows. The client states no other rule.
-* Trap triggers: a trap is alive from its throw until it goes off (arming time plus the declared `wait_us`, default 0), so at most
-  limit / lifetime traps go off per second, capped by the throw rate (one throw per the longer of the throw time and the cooldown).
-  `triggers` (default 1) is how often one trap goes off. Stored uses are an opening burst and are not scored.
+* Trap triggers: only the wait for an enemy to arrive (`wait_us`, default 0) is declared. One trap goes off (1 + repeats) / (1 - p)
+  times on average (p the rearm chance; without end at p = 100%). A trap lives from its throw to its last trigger (arming plus the
+  wait, then rearm time plus the wait per further trigger), so at most limit x triggers / lifetime triggers go off per second, and no
+  more than the throw rate (one throw per the longer of the throw time and the cooldown) times the triggers per trap. Stored uses
+  are an opening burst and are not scored. A trap that always rearms with no rearm time and no wait is refused.
 * Speeds are whole percents; the Spell Totem MORE speed is rounded down to a whole percent.
 * Payment is not scored (unlimited mana), as in `client-score.md`.
 
@@ -76,8 +90,10 @@ Not compared, with the reason:
 
 ## Coverage map
 
-`scripts/coverage_map.py` claims, for the nine compared deployers and their children, the deployer stats the model reads and the
-kind flags, plus the four mod stats and the one support stat of the oracle rows. Overall 18.86% to 19.18% (+93 units; skills
-9.81% to 10.18%, supports 9.63% to 9.82%, mods 23.80% to 23.95%, passives 14.96% to 15.61%). Unclaimed: the other deployers (meta
+`scripts/coverage_map.py` claims, for the nine compared deployers and their hit children, the deployer stats a scorer path consumes as
+numbers (`base_totem_duration`, `base_number_of_totems_allowed`) plus the four mod stats and the one support stat of the oracle rows.
+Overall 18.86% to 19.12% (+76 units; skills 9.81% to 9.95%, supports 9.63% to 9.82%, mods 25.97% to 26.13%, passives 17.14% to
+17.78%). The kind flags (`is_hazard`, `skill_used_by_totem`, ...) only recognise a skill and stay unclaimed, so a deployer is partial
+at best. Unclaimed: the other deployers (meta
 totems, Ancestral Warrior, Concussive, Poison, Null and Weaver traps, Flame Effigy), totem life and resistances, supports other than
 placement speed, movement while performing the action.

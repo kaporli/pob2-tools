@@ -72,10 +72,14 @@ def score_deployed(scorer, build, enemy, scenario=None):
         return _refused([f"{build.skill}: no level {build.skill_level}"], deployer=build.skill, kind=d["kind"], child=child)
     own = {s[0] for s in build.supports if s[0] in snap["supports"]}
     kept = tuple(s for s in build.supports if s[0] not in own)
-    first = replace(build, skill=child, supports=kept, speed_pct=100, extra_rows=())
+    weapon = next((i["base_id"] for i in build.items if i["slot"] == "Weapon 1"), None)
+    implicit = scorer.replay.weapon_implicit_stats(weapon) if weapon else []
+    # the trap tool's rearm and limit implicits are read by the plan; the hit does not need them
+    neutral = frozenset(st for st, _ in implicit if st in deployables.TRAP_IMPLICIT)
+    first = replace(build, skill=child, supports=kept, speed_pct=100, extra_rows=(), neutral_weapon_stats=neutral)
     try:
         treq, _ = scorer.replay.resolve(scorer._request(first, enemy, dict(build.counts)))
-        stats = scorer.raw_stats(build)
+        stats = scorer.raw_stats(build) + [(f"weapon:{weapon}", st, v) for st, v in implicit if st in neutral]
         plan = deployables.plan(snap, build.skill, build.skill_level, row, treq.weapon_us, stats,
                                 tuple(s for s in build.supports if s[0] in own), build.speed_pct)
     except ValueError as exc:
@@ -95,8 +99,8 @@ def score_deployed(scorer, build, enemy, scenario=None):
         rate = sc.rate
         unit = sc.damage * rate
         dps = unit * out["totems"]
-    shown = {k: plan.__dict__[k] for k in ("place_us", "cooldown_us", "stored_uses", "limit", "duration_us", "arming_us", "throws",
-                                           "child_speed_pct")}
+    shown = {k: plan.__dict__[k] for k in ("place_us", "cooldown_us", "stored_uses", "limit", "duration_us", "arming_us", "rearm_pct",
+                                           "rearm_us", "repeats", "manual", "throws", "child_speed_pct")}
     shown["applied"] = [list(a) for a in plan.applied]
     shown["unapplied"] = [list(u) for u in plan.unapplied]
     return _finish(DeployedScore("scored", (), plan.kind, build.skill, child, shown, out, sc.damage, rate, dps, unit, sc.coverage,

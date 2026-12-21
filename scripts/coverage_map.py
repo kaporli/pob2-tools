@@ -242,16 +242,17 @@ def minion_claims():
 
 def deployed_claims(info):
     """The deployed-skill claims of the opt-in deployables model (docs/specs/deployables.md): deployers and children it verified
-    against the oracle, the stat ids it reads on a deployer, and the kind flags it reads on a child. `info` is the collection's
+    against the oracle and the stat ids it consumes as numbers on a deployer. `info` is the collection's
     `deployables` (None: no claims)."""
-    out = {"deployers": set(), "children": set(), "stats": set(), "flags": set(), "mod_stats": set(), "support_stats": set()}
+    out = {"deployers": set(), "children": set(), "stats": set(), "mod_stats": set(), "support_stats": set()}
     if not info:
         return out
     from pob2opt.combat import deployables as d
     out["deployers"] = set(d.VERIFIED_DEPLOYERS) & set(info["deployers"])
     out["children"] = {c for c, p in info["children"].items() if p in out["deployers"]}
-    out["stats"] = set(d.DEPLOYER_STATS) | set(d.KIND_FLAGS)
-    out["flags"] = set(d.KIND_FLAGS)
+    # Only a stat a ClientScorer path consumes as a number counts. The kind flags (`is_hazard`, `skill_used_by_totem`, ...) only
+    # recognise a skill and stay unclaimed.
+    out["stats"] = set(d.DEPLOYER_STATS)
     out["mod_stats"], out["support_stats"] = set(d.VERIFIED_MOD_STATS), set(d.VERIFIED_SUPPORT_STATS)
     return out
 
@@ -409,8 +410,6 @@ def analyse(data, lex_version=2):
                 ufam = fam
             elif kind == "hit":
                 st, rd, why = classify_skill_stat(stat, claims_skill)
-                if st == "missing" and stat in dep["flags"] and s["id"] in dep["children"]:
-                    st, rd, why = "modeled", "combat/deployables.py (opt-in deployables model)", ""
                 ufam = family_of(stat, words.get(stat, ""))[0]
             elif kind == "delivery" and fam == MINION_FAMILY:
                 if stat in claims_minion_skill:
@@ -426,7 +425,7 @@ def analyse(data, lex_version=2):
                           "status": st, "reader": rd, "reason": why, "family": ufam})
         if s["id"] in dep["deployers"]:
             status = "modeled" if per and all(p == "modeled" for p in per) else ("partial" if "modeled" in per else "missing")
-            reason = "" if status == "modeled" else "deployer stats the model does not read (placement movement and defences)"
+            reason = "" if status == "modeled" else "stats that only recognise the skill, and movement and defence stats, are not consumed as numbers"
         elif kind == "hit":
             status = "modeled" if per and all(p == "modeled" for p in per) else (
                 "partial" if "modeled" in per else "missing")

@@ -310,12 +310,12 @@
    "by_category": {
     "mods": 53,
     "passives": 141,
-    "skills": 321,
+    "skills": 337,
     "supports": 60
    },
    "by_status": {
     "ignored": 1,
-    "missing": 574
+    "missing": 590
    },
    "examples": [
     "active_block_cannot_be_stunned",
@@ -329,7 +329,7 @@
    "top_reasons": [
     [
      "totems, ballistae and banners: the engine has no delivery model",
-     311
+     326
     ],
     [
      "open subject",
@@ -340,8 +340,8 @@
      30
     ]
    ],
-   "unlocks_stats": 248,
-   "unlocks_units": 575,
+   "unlocks_stats": 249,
+   "unlocks_units": 591,
    "work": "totem, ballista and banner entities placed in the world"
   },
   {
@@ -874,11 +874,11 @@
    "by_category": {
     "mods": 143,
     "passives": 29,
-    "skills": 89,
+    "skills": 90,
     "supports": 28
    },
    "by_status": {
-    "missing": 289
+    "missing": 290
    },
    "examples": [
     "active_skill_is_ignored_by_mantra_of_destruction",
@@ -892,7 +892,7 @@
    "top_reasons": [
     [
      "no engine reader for this skill stat",
-     89
+     90
     ],
     [
      "item-local stat",
@@ -904,7 +904,7 @@
     ]
    ],
    "unlocks_stats": 131,
-   "unlocks_units": 289,
+   "unlocks_units": 290,
    "work": "per-skill tuning values: angles, segments, stages, counts, limits and flags of one skill"
   },
   {
@@ -1820,18 +1820,18 @@
     "conditional": 0,
     "gate": 0,
     "ignored": 0,
-    "missing": 6813,
-    "modeled": 772,
+    "missing": 6830,
+    "modeled": 755,
     "neutral": 0,
     "partial": 0
    },
-   "coverage": 0.10178,
+   "coverage": 0.099539,
    "distinct_stats": 1872,
    "entities": {
     "coverage": 0.002782,
-    "missing": 434,
+    "missing": 439,
     "modeled": 2,
-    "partial": 283,
+    "partial": 278,
     "total": 719
    },
    "groups": {
@@ -1882,13 +1882,13 @@
       "conditional": 0,
       "gate": 0,
       "ignored": 0,
-      "missing": 1560,
-      "modeled": 50,
+      "missing": 1575,
+      "modeled": 35,
       "neutral": 0,
       "partial": 0
      },
-     "coverage": 0.031056,
-     "modeled": 50,
+     "coverage": 0.021739,
+     "modeled": 35,
      "units": 1610
     },
     "gem effect": {
@@ -1910,13 +1910,13 @@
       "conditional": 0,
       "gate": 0,
       "ignored": 0,
-      "missing": 2273,
-      "modeled": 553,
+      "missing": 2275,
+      "modeled": 551,
       "neutral": 0,
       "partial": 0
      },
-     "coverage": 0.195683,
-     "modeled": 553,
+     "coverage": 0.194975,
+     "modeled": 551,
      "units": 2826
     },
     "item delivery": {
@@ -2004,7 +2004,7 @@
      "units": 158
     }
    },
-   "modeled": 772,
+   "modeled": 755,
    "units": 7585
   },
   "supports": {
@@ -2227,8 +2227,8 @@
    "units": 872
   },
   "skill-specific parameters": {
-   "coverage": 0.003448,
-   "modeled": 1,
+   "coverage": 0.0,
+   "modeled": 0,
    "units": 290
   },
   "stun, pin and crowd control": {
@@ -2237,8 +2237,8 @@
    "units": 802
   },
   "totems, ballistae and banners": {
-   "coverage": 0.094488,
-   "modeled": 60,
+   "coverage": 0.069291,
+   "modeled": 44,
    "units": 635
   },
   "traps and mines": {
@@ -2253,19 +2253,19 @@
   }
  },
  "overall": {
-  "balanced": 0.159767,
+  "balanced": 0.159207,
   "by_status": {
    "conditional": 2387,
    "gate": 2,
    "ignored": 102,
-   "missing": 20442,
-   "modeled": 5536,
+   "missing": 20459,
+   "modeled": 5519,
    "neutral": 34,
    "partial": 364
   },
-  "coverage": 0.191776,
-  "families_mean": 0.180071,
-  "modeled": 5536,
+  "coverage": 0.191187,
+  "families_mean": 0.179252,
+  "modeled": 5519,
   "units": 28867
  },
  "pins": {

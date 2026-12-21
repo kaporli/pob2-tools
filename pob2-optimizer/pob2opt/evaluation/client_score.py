@@ -78,6 +78,7 @@ class Build:
     derive_low_life: bool = False  # opt-in: a worn "You count as on Low Life" mod (client stat you_count_as_low_life) declares LOW_LIFE_WORDS
     speed_pct: int = 100  # #333: the skill's attack or cast speed as a whole percent (the deployables model gives the totem's)
     extra_rows: tuple = ()  # #333: extra modifier rows for the hit (`HitRequest.extra_rows`)
+    neutral_weapon_stats: frozenset = frozenset()  # #333: weapon implicit stat ids another model reads (the hit skips them)
     hands: tuple = ()  # opt-in dual wield: the weapon slots a strike alternates between, e.g. ("Weapon 1", "Weapon 2"); see `_score_hands`
 
 
@@ -795,8 +796,8 @@ class ClientScorer:
                              rewards=build.rewards, jewels=tuple(build.jewels), choices=tuple(build.choices),
                              enemy_states=tuple(build.enemy_states), ascendancy=build.ascendancy, charges=build.charges,
                              distance=build.distance, hand=hand, buffs=buffs, speed_pct=build.speed_pct, extra_rows=build.extra_rows,
-                             neutral_weapon_stats=(implicits.neutral_for(self.replay.skill_tags(build.skill))
-                                                   if build.derive_weapon_neutrals else frozenset()))
+                             neutral_weapon_stats=((implicits.neutral_for(self.replay.skill_tags(build.skill))
+                                                    if build.derive_weapon_neutrals else frozenset()) | build.neutral_weapon_stats))
 
     def _score_one(self, build: Build, enemy: EnemyProfile, probe=None, hand=None) -> Score:
         counts = dict(build.counts)
@@ -991,16 +992,18 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", cove
     from ..catalog import (action_profiles, enemy_states, gear, jewels, keystones, passives as passives_catalog, skill_conversions, skill_costs, skill_timing, typed_v3)
     if "enemy_states" in hashes and not round3:
         raise ValueError("an enemy states hash needs round3")
+    if deployables and "deployables" not in hashes:
+        raise ValueError("deployables need the hash of the deployables snapshot")
     missing = [k for k in PIN_KEYS if k not in hashes]
     if missing:
         raise ValueError(f"missing snapshot hashes: {missing}")
     if defence_stats and not round3:
         raise ValueError("defence stats need round3")
-    constants = client_constants.capture_pinned(install, tools, hashes["constants"], defence=defence_stats)
-    inputs = []
-    if deployables:  # #333, opt-in: the four input snapshots with the deployed children promoted; their hashes are their own
+    if deployables:  # #333, opt-in: the input snapshots made ready for deployed children; their hashes are their own
         from ..catalog import deployables as deployables_catalog
         promoted = deployables_catalog.captures(install, tools, supports)
+    constants = client_constants.capture_pinned(install, tools, hashes["constants"], defence=defence_stats)
+    inputs = []
     for module, key in ((skill_costs, "cost"), (skill_timing, "timing"), (action_profiles, "profile"), (typed_v3, "damage")):
         if deployables:
             snap = promoted[key]

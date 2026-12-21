@@ -11,13 +11,13 @@ Steam build 27491293, schema `b7b9b258...`. Snapshot hashes (SHA-256): `client_s
 
 | Category | Coverage | modeled | partial | conditional | neutral | ignored | gate | missing | Units |
 |---|---|---|---|---|---|---|---|---|---|
-| overall (pooled, CI tracked) | 19.18% | 5536 | 364 | 2387 | 34 | 102 | 2 | 20442 | 28867 |
-| skills | 10.18% | 772 | 0 | 0 | 0 | 0 | 0 | 6813 | 7585 |
+| overall (pooled, CI tracked) | 19.12% | 5519 | 364 | 2387 | 34 | 102 | 2 | 20459 | 28867 |
+| skills | 9.95% | 755 | 0 | 0 | 0 | 0 | 0 | 6830 | 7585 |
 | supports | 9.82% | 152 | 0 | 0 | 34 | 102 | 2 | 1258 | 1548 |
 | mods (rollable, unique, implicit, runes, soul cores) | 26.13% | 3453 | 315 | 1003 | 0 | 0 | 0 | 8446 | 13217 |
 | passives (tree, ascendancies, keystones) | 17.78% | 1159 | 49 | 1384 | 0 | 0 | 0 | 3925 | 6517 |
-| balanced (mean of the four) | 15.98% | | | | | | | | |
-| mechanic families (mean of 35) | 18.01% | | | | | | | | |
+| balanced (mean of the four) | 15.92% | | | | | | | | |
+| mechanic families (mean of 35) | 17.93% | | | | | | | | |
 
 Statuses: `partial` is scored only in an opt-in model (Mana) or a mix; `conditional` needs a condition nothing evaluates;
 `neutral`, `ignored` and `gate` are support stats the catalog sets apart and does not apply; `missing` has no reader, no consumer
@@ -33,7 +33,7 @@ Groups: item prefix mods 42.38%, item suffix 23.54%, item unique 23.28%, item im
 12.09%, flask mods 51.85% prefix, 72.50% suffix, 32.84% unique, 100.00% implicit (#332 flask model, ClientScorer flasks=), crafted unique 51.35%, reforged and conqueror mods 0%. Passives: small
 18.87%, notable 15.63%, ascendancy small 29.91%, ascendancy notable
 1.84%, keystone 15.79%. Skills: hit skills 19.49% of their stats (gems), item-granted
-19.28%, ascendancy-granted 30.30%; minion delivery 0.86% to 4.49% by grant (the stats the opt-in minion model reads), other delivery and effect families 0%. Deployed skills (#333): the nine oracle-compared deployers, their hit children, four mod stats and one support stat are modeled in the opt-in deployables model (18.86% to 19.18% overall; `docs/specs/deployables.md`).
+19.28%, ascendancy-granted 30.30%; minion delivery 0.86% to 4.49% by grant (the stats the opt-in minion model reads), other delivery and effect families 0%. Deployed skills (#333): the nine oracle-compared deployers, their hit children, four mod stats and one support stat are modeled in the opt-in deployables model (18.86% to 19.12% overall; only stats a scorer path consumes as numbers; `docs/specs/deployables.md`).
 
 ## Change in #332 (flasks and charms)
 

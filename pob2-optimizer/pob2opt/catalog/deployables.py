@@ -37,6 +37,7 @@ TABLES = (
     ("GrantedEffectsPerLevel", ("GrantedEffect", "Level", "Cooldown", "StoredUses", "AttackTime")),
     ("ActiveSkillType", ("Id",)),
     ("ActiveSkills", ("Id", "ActiveSkillTypes", "SkillTotemId", "SkillMine", "WeaponRequirements")),
+    ("SkillGemInfo", ("Id",)),
     ("GemEffects", ("Id", "GrantedEffect", "AdditionalGrantedEffects")),
     ("GameConstants", ("Id", "Value", "Divisor")),
 )
@@ -49,6 +50,63 @@ def _stat_map(stats, ids, values):
             raise ValueError("stat reference out of range")
         out[stats[s]] = v
     return out
+
+
+MINE_STAT = re.compile(r"(^|_)mines?(_|$)")
+
+
+def find_mines(tables, stats, kinds, effects, actives, per_set):
+    """What the client holds about mines, from every table that can name one.
+
+    * `ActiveSkills.SkillMine` is a row reference; every row but the mine rows holds the same untyped default, which is the most
+      common value, not a typed one. The rows with another value are the mine skills.
+    * For each: the `GrantedEffects` rows that use it and whether a gem (`GemEffects`, primary or additional effect) registers one,
+      so "a player can place it" is a read of the tables.
+    * `SkillGemInfo` ids and effect ids that name a mine.
+    * `mine_like`: skills whose stat sets carry a mine-limit stat (the Explosive Spear's remote spear mines), with the numbers.
+    """
+    counts = {}
+    for a in actives:
+        counts[a["SkillMine"]] = counts.get(a["SkillMine"], 0) + 1
+    default = max(counts, key=lambda k: (counts[k], str(k))) if counts else None
+    registered = set()
+    for g in tables["GemEffects"]:
+        if isinstance(g["GrantedEffect"], int):
+            registered.add(g["GrantedEffect"])
+        registered.update(g["AdditionalGrantedEffects"] or [])
+    by_active = {}
+    for i, e in enumerate(effects):
+        if isinstance(e["ActiveSkill"], int):
+            by_active.setdefault(e["ActiveSkill"], []).append(i)
+    rows = []
+    for i, a in enumerate(actives):
+        if a["SkillMine"] == default:
+            continue
+        rows.append({"active_skill": a["Id"], "skill_mine": a["SkillMine"],
+                     "effects": sorted(effects[e]["Id"] for e in by_active.get(i, [])),
+                     "registered_by_a_gem": sorted(effects[e]["Id"] for e in by_active.get(i, []) if e in registered)})
+    like = []
+    for i, e in enumerate(effects):
+        found = {}
+        cs = tables["GrantedEffectStatSets"][e["StatSet"]]
+        names = _stat_map(stats, cs["ConstantStats"], cs["ConstantStatsValues"])
+        first = per_set.get(e["StatSet"], {}).get(1)
+        if first is not None:
+            names.update(_stat_map(stats, first["AdditionalStats"], first["AdditionalStatsValues"]))
+        for k, v in names.items():
+            if MINE_STAT.search(k) and "allowed" in k:
+                found[k] = v
+        if found and e["Id"].endswith("Player") and i in registered:
+            like.append({"effect": e["Id"], "limit": found,
+                         "detonation_time_ms": names.get("base_skill_detonation_time")})
+    return {"default_skill_mine": default, "mine_rows": rows,
+            "skill_gem_info_ids": sorted(r["Id"] for r in tables.get("SkillGemInfo", []) if re.search("mine", r["Id"], re.I)),
+            "effect_ids": sorted(e["Id"] for e in effects if re.search("mine", e["Id"], re.I) and e["Id"].endswith("Player")),
+            "skill_types": sorted(k for k in kinds if re.search("mine", k, re.I)),
+            "stat_ids_with_mine": sum(1 for s in stats if MINE_STAT.search(s)),
+            "constants": [r["Id"] for r in tables["GameConstants"] if re.search("mine", r["Id"], re.I)],
+            "mine_like": like,
+            "player_mine_skills": sorted(e for r in rows for e in r["registered_by_a_gem"])}
 
 
 def build(tables):
@@ -121,13 +179,7 @@ def build(tables):
     if absent:
         raise ValueError(f"GameConstants rows not in the client: {absent}")
     game = {g: rows[g]["Value"] / rows[g]["Divisor"] for g in GAME}
-    # Mines: the search the snapshot records for "no player mine skill".
-    mine_stats = sorted(s for s in stats if re.search(r"(^|_)mines?(_|$)", s))
-    mine_types = sorted(k for k in kinds if re.search(r"mine", k, re.I))
-    mine_effects = sorted(e["Id"] for e in effects if re.search(r"mine", e["Id"], re.I) and e["Id"].endswith("Player"))
-    mines = {"player_effect_ids": mine_effects, "skill_types": mine_types, "stat_ids": len(mine_stats),
-             "active_skill_rows_with_a_mine_entry": sum(1 for a in actives if a["SkillMine"] not in (None, 8)),
-             "constants": [k for k in rows if re.search(r"mine", k, re.I)]}
+    mines = find_mines(tables, stats, kinds, effects, actives, per_set)
     return {"schema": SCHEMA, "deployers": deployers, "supports": supports, "game": game, "mines": mines,
             "child_of": children_seen}
 
