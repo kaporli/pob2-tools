@@ -28,5 +28,5 @@ MCP server; absolute paths, the engine changes the working directory; the script
 
 ## Coverage
 
-`docs/evidence/COVERAGE-MAP/` is regenerated: overall 20.16 to 20.58 percent (modeled 5819 to 5941); the family "item properties" 28.57 to 42.11 percent
+`docs/evidence/COVERAGE-MAP/` is regenerated: overall 21.21 to 21.63 percent (modeled 6122 to 6244); the family "item properties" 28.57 to 42.11 percent
 (174 of 609 units to 259 of 615). See the README there.
