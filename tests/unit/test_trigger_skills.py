@@ -290,9 +290,12 @@ def test_the_coverage_claims_split_numbers_declared_events_and_flags():
     assert m["skills"] == ["ailment", "invocation", "meta"]
     assert {"meta_support", "plain_support", "invocation_support", "boundless", "retention", "capacitor"} <= set(m["supports"])
     assert trg.AT_MAX in m["flags"] and trg.AT_MAX not in m["numbers"]
-    assert "melee_kill_invocation_gain_X_centienergy_per_monster_power_on_melee_kill" in m["declared"]
-    assert "melee_kill_invocation_gain_X_centienergy_per_monster_power_on_melee_kill" not in m["numbers"]
-    assert CRIT in m["numbers"] and SHOCK in m["numbers"] and trg.MAX_STAT in m["numbers"]
+    kill = "melee_kill_invocation_gain_X_centienergy_per_monster_power_on_melee_kill"
+    assert m["partial"][kill] == trg.KILL_WHY and kill not in m["numbers"]
+    assert m["partial"][FREEZE] == trg.FREEZE_WHY and FREEZE not in m["numbers"]  # the Freeze rate is above the oracle's
+    assert m["partial"][trg.MAX_INC_STAT] == trg.CAPACITOR_WHY and trg.MAX_INC_STAT not in m["numbers"]
+    assert CRIT in m["numbers"] and SHOCK in m["numbers"] and IGNITE in m["numbers"] and trg.MAX_STAT in m["numbers"]
+    assert "ailment" not in m["partial_gems"]  # Shock and Ignite settle its numbers
     assert set(trg.claims()) == set(trg.GLOBAL) | set(trg.SPELL_STATS)
 
 
@@ -322,13 +325,16 @@ def test_shock_events_need_the_elemental_snapshot():
     assert out.triggered_dps is None and "elemental ailments snapshot" in out.reasons[0]
 
 
-def test_a_gem_whose_every_event_is_declared_is_listed_apart():
+def test_a_gem_whose_every_event_is_partial_is_listed_apart():
     s = snapshot()
     kill = "melee_kill_invocation_gain_X_centienergy_per_monster_power_on_melee_kill"
     s["stat_text"][kill] = {"text": "Gains {0} [Energy] per [Power] of enemies you kill with [Melee] [Attack|Attacks]", "divisor": 100}
     s["effects"]["reaper"] = {**s["effects"]["invocation"], "constants": {trg.MAX_STAT: 500, kill: 3000}}
+    s["effects"]["freezer"] = {**s["effects"]["ailment"], "constants": {FREEZE: 1000}}
     m = trg.modeled(s)
-    assert "reaper" in m["skills"] and m["declared_only"] == ["reaper", "invocation_support"]
+    assert "reaper" in m["skills"] and m["partial_gems"]["reaper"] == trg.KILL_WHY
+    assert "invocation_support" not in m["partial_gems"]  # the Shock Invocation shares it here
+    assert m["partial_gems"]["freezer"] == trg.FREEZE_WHY and "plain_support" not in m["partial_gems"]  # "ailment" settles it
     assert trg.plan(s, "reaper", 1, [("ball", 1)]).melee_only
 
 

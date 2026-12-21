@@ -51,13 +51,16 @@ stats count as `partial`). Refused with a reason, not scored: every other Energy
   Melee Kill (300), Cast on Melee Stun (200, 1000); Spellslinger's handler divides by ten (`divide_by_ten_1dp_if_required`) a stat named
   centienergy. The name and the shown unit disagree, so these stay refused. Searched for the rule that settles the unit: the full dump
   (`index.sqlite`: each stat id, "centienergy", "Cast when Damage Taken") holds the format strings above, `OngoingTriggerVariations` (each gem's
-  Energy stats and the buffs that hold its Energy count, no unit) and `CharacterPanelStats` (the character panel rows), and no unit or scale. The executable (`PathOfExileSteam.exe`, build 27491293, stats referenced by `Stats` row + 1) has no
-  `mov edx, <index>` load of any Energy gain stat: `cast_on_damage_taken_gain_X_centienergy_when_hit` 17533, `cast_when_stunned_...` 17532,
-  `cast_on_melee_kill_...` 17530, `cast_on_melee_stun_..._on_stun` 17657 and `..._on_heavy_stun` 17658, `spellslinger_invocation_...` 22571,
-  `cast_on_crit_...` 17534, `cast_on_shock_...` 17527, `cast_on_freeze_...` 17528, `cast_on_ignite_...` 17529, `cast_on_death_...` 17531,
-  `melee_kill_invocation_...` 19683, `elemental_invocation_..._on_shock` 19468 (the few byte matches are inside
-  call displacements, not stat loads). The Energy gain is applied server-side; only the cost, the maximum and `energy_generated_+%`
-  (`mov edx` at RVA 0x27c501b) are read by the client.
+  Energy stats and the buffs that hold its Energy count, no unit) and `CharacterPanelStats` (the character panel rows), and no unit or scale. The executable (`PathOfExileSteam.exe`, build 27491293; `scripts/exe_stat_loads.py`, result
+  `docs/evidence/TRIGGERS/exe-stat-loads.json`) shows no code-immediate load (`mov edx, <Stats row + 1>`, the getter's call form) of any
+  Energy gain stat: `cast_on_crit_...` 17534, `cast_on_shock_...` 17527, `cast_on_freeze_...` 17528, `cast_on_ignite_...` 17529,
+  `cast_on_melee_kill_...` 17530, `cast_on_death_...` 17531, `cast_when_stunned_...` 17532, `cast_on_damage_taken_...` 17533,
+  `cast_on_melee_stun_...` 17657 and 17658, `elemental_invocation_..._on_shock` 19468, `melee_kill_invocation_...` 19683,
+  `spellslinger_invocation_...` 22571 (the few byte matches are not that instruction). It does show loads of the cost (RVA 0x27c4c0f), the
+  maximum (0x281690b), `skill_maximum_energy_+%` (0x28168c5), `invocation_skill_maximum_energy_+%` (0x2816879) and `energy_generated_+%`
+  (0x27c501b). No load in that form is what the scan shows, not proof the client never reads the stats; the Energy gain looks applied
+  server-side. The refusal rests on the disagreement between the stat name and the unit its description shows. Crit, Shock, Freeze and
+  Ignite have no such load either; they are modelled because their description divides by 100 as their name says.
 * A stat is only modelled when its text states the divisor 100 and its rule (`plan` refuses otherwise).
 
 Other triggers (the item and support granted `Triggered` skills such as Dreamer's Wrath, the Herald of Chayula additional effect) do not
@@ -100,6 +103,12 @@ the spell's other increased damage (100 + 400 percent is x6, not x10) and `trigg
     Spells") holding: the hidden support gives them the Triggered type, so the hit model applies the rows that need those wordings.
 14. Energy Capacitor (`skill_maximum_energy_+%`) on a gem whose maximum is the total of its socketed skills is refused: the executable applies
     the increase to `generic_ongoing_trigger_maximum_energy`, and how the client sets that stat for such a gem is not in the client files.
+    In the coverage map the stat is `partial` (Invocations only).
+15. Freeze-fed Energy (Cast on Freeze, the Freeze stats of Cast on Elemental Ailment and Elemental Invocation) is scored, but the Freeze rate
+    is the elemental ailment model's freeze cycle, which does not apply the client's `FreezeThresholdModifier` (500) and
+    `FreezeModifierDuration` (14 s) (docs/specs/elemental-ailments.md, choices 1 and 4). It is above the oracle's (0.179 against 0.0144
+    Freezes per second on `coea-fireball-frostbolt-rare-l20`), so Freeze-fed Energy is inflated and those stats are `partial` in the
+    coverage map until the elemental model settles freeze buildup (#344). Cast on Freeze's other numbers are `partial` with it.
 
 ## Oracle
 

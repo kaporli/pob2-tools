@@ -543,11 +543,11 @@ def analyse(data, lex_version=2):
 
     # skills
     trig = data.get("triggers") or {"skills": [], "supports": [], "stats": []}
-    # Only a stat `score_trigger` consumes as a number counts as modeled (as for the other opt-in models). A stat whose event rate is
-    # declared (a kill) is partial; the flags that only recognise the rule stay missing.
-    trig_numbers, trig_declared = set(trig.get("numbers", ())), set(trig.get("declared", ()))
-    trig_flags, trig_declared_only = set(trig.get("flags", ())), set(trig.get("declared_only", ()))
-    declared_why = "the event rate is declared (a kill rate), not derived from the build"
+    # Only a stat `score_trigger` consumes as a number for every build counts as modeled (as for the other opt-in models). A stat whose
+    # number is not settled for every build (a declared kill rate, the Freeze rate, Energy Capacitor outside Invocations) is partial with
+    # its reason, and so are the numbers of a gem whose every event is such; the flags that only recognise the rule stay missing.
+    trig_numbers, trig_partial = set(trig.get("numbers", ())), dict(trig.get("partial", {}))
+    trig_flags, trig_partial_gems = set(trig.get("flags", ())), dict(trig.get("partial_gems", {}))
     for s in data["skills"]:
         fam, kind = skill_family(s["types"], s["stats"])
         if s["id"] in trig["skills"]:
@@ -557,10 +557,12 @@ def analyse(data, lex_version=2):
         per, first = [], len(units)
         for stat in s["stats"]:
             if kind == "trigger":
-                if stat in trig_numbers and s["id"] not in trig_declared_only:
+                if stat in trig_partial:
+                    st, rd, why = "partial", TRIGGER_READER, trig_partial[stat]
+                elif stat in trig_numbers and s["id"] in trig_partial_gems:
+                    st, rd, why = "partial", TRIGGER_READER, trig_partial_gems[s["id"]]
+                elif stat in trig_numbers:
                     st, rd, why = "modeled", TRIGGER_READER, ""
-                elif stat in trig_numbers or stat in trig_declared:
-                    st, rd, why = "partial", TRIGGER_READER, declared_why
                 elif stat in trig_flags:
                     st, rd, why = "missing", "", "rule flag: the energy trigger model recognises the rule by it and consumes no number"
                 else:
@@ -615,12 +617,13 @@ def analyse(data, lex_version=2):
         per = []
         for stat, (kind, why) in s["stats"].items():
             st = kind if kind in SUPPORT_BUCKETS else "modeled" if kind == "modeled" else "missing"
-            claimed = s["id"] in trig["supports"] and stat in trig.get("numbers", trig["stats"])
+            claimed = s["id"] in trig["supports"] and (stat in trig_numbers or stat in trig_partial)
             claimed = claimed and st == "missing"  # a stat the support catalog already models keeps its status
+            trig_why = trig_partial.get(stat) or trig_partial_gems.get(s["id"], "")
             if claimed:
-                # consumed as a number by the opt-in trigger model (score_trigger), as the other opt-in models are; partial when only
-                # with a declared event rate
-                st = "partial" if s["id"] in trig_declared_only else "modeled"
+                # consumed as a number by the opt-in trigger model (score_trigger), as the other opt-in models are; partial with its
+                # reason when the number is not settled for every build
+                st = "partial" if trig_why else "modeled"
             if stat in dep["support_stats"]:
                 st = "modeled"
             per.append(st)
@@ -629,7 +632,7 @@ def analyse(data, lex_version=2):
             units.append({"category": "supports", "entity": s["id"], "group": "support", "stat": stat, "status": st,
                           "reader": reader if st in ("modeled", "partial") else "",
                           "reason": "" if st == "modeled" else (f"{st}: counted apart, not applied" if st in SUPPORT_BUCKETS
-                                                                else declared_why if claimed else (why or kind)),
+                                                                else trig_why if claimed else (why or kind)),
                           "family": family_of(stat, words.get(stat, ""))[0]})
         if s["modeled"] and all(p == "modeled" for p in per):
             status, reason = "modeled", ""

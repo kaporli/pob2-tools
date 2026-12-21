@@ -403,20 +403,29 @@ def spell_rate(spell, rate):
     return rate
 
 
-# What `score_trigger` consumes as a number that changes the triggered damage per second.
-SKILL_STATS = frozenset(s for s, (e, _, _) in EVENTS.items() if e in DERIVED_EVENTS) | {GEN_STAT, MAX_STAT}
-SUPPORT_NUMBERS = frozenset({COST_STAT, DAMAGE_STAT, INCREASED} | SUPPORT_STATS)
+# What `score_trigger` consumes as a number that changes the triggered damage per second, for every build that uses the gem.
+# A Freeze-fed or kill-fed gain is consumed too, but its event rate is not settled by the build alone (`PARTIAL`).
+FREEZE_WHY = ("the Freeze rate is the elemental ailment model's freeze cycle, which does not apply the client's FreezeThresholdModifier "
+              "and FreezeModifierDuration (docs/specs/elemental-ailments.md, choices 1 and 4): it is above the oracle's (#344)")
+KILL_WHY = "the event rate is declared (a kill rate), not derived from the build"
+CAPACITOR_WHY = ("read for Invocations only: refused on a gem whose maximum Energy is the total of its socketed skills (the client does "
+                 "not state how they combine)")
+EVENT_WHY = {"freeze": FREEZE_WHY, "kill": KILL_WHY}
+SKILL_STATS = frozenset(s for s, (e, _, _) in EVENTS.items() if e not in EVENT_WHY) | {GEN_STAT, MAX_STAT}
+SUPPORT_NUMBERS = frozenset({COST_STAT, DAMAGE_STAT, INCREASED} | SUPPORT_STATS) - {MAX_INC_STAT}
+PARTIAL = {**{s: EVENT_WHY[e] for s, (e, _, _) in EVENTS.items() if e in EVENT_WHY}, MAX_INC_STAT: CAPACITOR_WHY}
 # Read to recognise the rule, never as a number: they stay out of the modeled count (as the deployables model's kind flags).
 FLAGS = frozenset({AT_MAX, TOTAL, TRIGGERED_BY, INVOCATION_FLAG, "skilltype:Triggered"})
-CLAIMED = SKILL_STATS | SUPPORT_NUMBERS | frozenset(EVENTS)
+CLAIMED = SKILL_STATS | SUPPORT_NUMBERS | frozenset(PARTIAL)
 READER = "energy trigger model (opt-in, score_trigger)"
 
 
 def modeled(snapshot):
     """What this model reads, for the coverage map: {"skills": meta gem effect ids it can plan, "supports": the hidden supports of
     those and the Energy supports (their stats are only Energy modifiers), "stats": every stat id it reads, "numbers": those it
-    consumes as a number for every build, "declared": those whose event rate is declared, "flags": those that only recognise the
-    rule, "declared_only": the gems (and their hidden supports) whose every Energy event is declared}."""
+    consumes as a number for every build, "partial": {stat: reason} of those it reads but whose number is not settled for every build,
+    "flags": those that only recognise the rule, "partial_gems": {gem or hidden support: reason} of the gems whose every Energy event
+    is partial (their numbers are consumed only through those events)}."""
     skills = []
     spell = next((e for e, x in snapshot["effects"].items() if not x["support"] and "Spell" in x["types"]
                   and "Channel" not in x["types"] and x["cast_ms"] > 0), None)
@@ -431,14 +440,20 @@ def modeled(snapshot):
         keys = set(entry["constants"]) | set(entry["levels"])
         if entry["support"] and keys and keys <= SUPPORT_STATS:
             supports.add(eid)
-    declared = sorted(s for s, (e, _, _) in EVENTS.items() if e not in DERIVED_EVENTS)
-    # A gem whose every Energy event is declared: its numbers and its hidden support's are consumed only with a declared rate.
-    only_declared = sorted(eid for eid in skills
-                           if all(EVENTS[s][0] not in DERIVED_EVENTS for s in snapshot["effects"][eid]["constants"] if s in EVENTS))
-    only_declared += sorted({h for eid in only_declared for h in snapshot["effects"][eid]["hidden_supports"]})
+    partial_gems = {}
+    for eid in skills:
+        events = {EVENTS[s][0] for s in snapshot["effects"][eid]["constants"] if s in EVENTS}
+        if events <= set(EVENT_WHY):
+            why = "; ".join(EVENT_WHY[e] for e in sorted(events))
+            partial_gems[eid] = why
+            partial_gems.update({h: why for h in snapshot["effects"][eid]["hidden_supports"]})
+    for eid in skills:  # a hidden support a settled gem also uses stays settled
+        if eid not in partial_gems:
+            for h in snapshot["effects"][eid]["hidden_supports"]:
+                partial_gems.pop(h, None)
     return {"skills": sorted(skills), "supports": sorted(supports), "stats": sorted(CLAIMED),
-            "numbers": sorted(SKILL_STATS | SUPPORT_NUMBERS), "declared": declared, "flags": sorted(FLAGS),
-            "declared_only": only_declared}
+            "numbers": sorted(SKILL_STATS | SUPPORT_NUMBERS), "partial": dict(sorted(PARTIAL.items())), "flags": sorted(FLAGS),
+            "partial_gems": dict(sorted(partial_gems.items()))}
 
 
 def claims():
