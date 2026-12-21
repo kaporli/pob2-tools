@@ -132,7 +132,8 @@ configuration), Decay consumption (PoB models Decay inflicted only). `tests/unit
 ## Not done
 
 * **Decay not stated by the client:** a Decay lifetime or cap (none stated), how much Decay one Dreamer's Wrath hit consumes (its 1 chaos per
-  Decay is read, the amount consumed per hit is not), Decay transferred from killed targets (`inflict_%_of_killed_targets_decay_to_another_target`,
+  Decay is read; the amount is the Consume rule, the whole stock, and the explosion is scored by `score_dreamers_wrath`, #338,
+  `docs/specs/dreamers-wrath.md`, not by this layer), Decay transferred from killed targets (`inflict_%_of_killed_targets_decay_to_another_target`,
   needs a kill rate), `decay_inflicted_+%_per_100_max_life` (needs the maximum Life), the order a killing hit adds and consumes, and the recipient
   of a transfer. See `docs/specs/chayula-rules.md`. Decay supports are read only as stat rows (`Scenario.stats`); no support stat set is read.
 * **Base number of instances:** an engine model choice (above), not a client value; the merge mode names are not readable.

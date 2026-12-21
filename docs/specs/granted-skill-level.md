@@ -119,7 +119,8 @@ profile and typed damage rows at every level and reaches the hit model, which re
 score is shown by a fixture in `tests/unit/test_gem_links2.py` (the same hit as the /1 snapshots give), and the client facts (rows present,
 the refusal is the hit tag rule and not "unknown skill") by an opt-in test (`POB2_CLIENT_INSTALL`, `POB2_CLIENT_TOOLS`). The explosion damage of
 the Herald is its second stat set (`part=2`), which has no damage evidence in the client (`stat set part: no damage evidence`); it is Decay
-based, and the Decay work (#23) owns it.
+based. Dreamer's Wrath is scored by the opt-in `ClientScorer.score_dreamers_wrath` (#338, `docs/specs/dreamers-wrath.md`), at the level this
+document resolves.
 
 ## Oracle
 

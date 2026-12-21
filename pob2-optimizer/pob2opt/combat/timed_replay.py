@@ -129,6 +129,14 @@ class TimedReplay:
         its own `charges` method; without one the skill is refused as before."""
         self._charges = snapshot
 
+    def use_time_us(self, skill, level, kind, weapon_us=0, speed_pct=100, recovery_pct=100):
+        """(duration_us, cooldown_us, stored uses) of a use of the skill level from the client timing row, with no activation rule
+        checked: the use time of a skill the timed replay refuses (a NonWeaponAttack such as Dreamer's Wrath). Refused for an unknown level."""
+        row = self._timing.get((skill, level))
+        if row is None:
+            raise ValueError("no timing row for this skill level")
+        return resolve(row, kind, weapon_us, speed_pct, recovery_pct)
+
     def pays_mana(self, skill, level):
         """True when the skill level has a Mana or ManaPerMinute cost (False for an unknown level)."""
         cost = self._costs.get((skill, level))

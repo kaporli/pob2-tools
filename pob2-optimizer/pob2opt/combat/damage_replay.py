@@ -67,6 +67,11 @@ class HitRequest:
     # Opt-in, declared by the caller: weapon base stat ids that cannot change this hit (a chain stat on a melee strike). They are
     # skipped like the neutral stats; a stat the engine refuses stays refused unless it is named here. Default () keeps earlier results.
     neutral_weapon_stats: frozenset = frozenset()
+    # Opt-in (Dreamer's Wrath): the base damage of a hit that is not based on the weapon, ((damage type, amount), ...) with integer
+    # amounts. The skill must be an Attack with the NonWeaponAttack type; the weapon, its local stats and flat added damage do not
+    # apply, the hit always hits, and the crit chance is the stat set's own. Only `DamageReplay.unweighted_hit` reads it.
+    # Default () keeps earlier results.
+    base_damage: tuple = ()
 
 
 @dataclass(frozen=True)
@@ -164,6 +169,20 @@ def _check_sources(profiles, damage):
                 raise ValueError("different client inputs")
         elif value != other:
             raise ValueError("different damage and profile sources")
+
+
+_DAMAGE_TYPES = ("physical", "fire", "cold", "lightning", "chaos")
+
+
+def _base_damage(base):
+    """{type: (amount, amount)} of `HitRequest.base_damage`: positive integer amounts of known types, each type once."""
+    out = {}
+    for item in base:
+        if (not isinstance(item, tuple) or len(item) != 2 or item[0] not in _DAMAGE_TYPES or type(item[1]) is not int
+                or item[1] <= 0 or item[0] in out):
+            raise ValueError("base damage must be ((damage type, positive whole amount), ...), each type once")
+        out[item[0]] = (item[1], item[1])
+    return out
 
 
 def _spell_range(spell):
@@ -601,7 +620,9 @@ class DamageReplay:
                 # from scaling refuses the hit (the whole item).
                 ids = {w[0] for w in self._weapons}
                 quality_of = {it["slot"]: item_quality_catalog.limit(it, ids, self.item_quality, self._gear)[1] for it in req.items}
-            if req.hand is not None:
+            if req.base_damage:
+                block = None  # not based on the weapon: its local stats do not apply, any number of weapons may be worn
+            elif req.hand is not None:
                 # Opt-in (dual wield): the hit is one hand's. The other weapon's global rows still apply, its local stats do not.
                 if req.hand not in char.local:
                     raise ValueError(f"hand {req.hand} wears no weapon")
@@ -627,14 +648,23 @@ class DamageReplay:
             part = self._parts.get((req.skill, req.level, req.part))
             if part is None:
                 raise ValueError("unknown stat set part")
-            if part["status"] != "ok":
-                raise ValueError("stat set part: " + part["status"])
-            if DAMAGE_STATS.intersection(part["ignored"]):
-                raise ValueError("stat set part ignores damage stats")
-            stat_row, multiplier, spell = part["stat_level_row"], part["multiplier_bp"], part["spell"]
+            if req.base_damage:
+                if part["status"] not in ("ok", "no damage evidence"):
+                    raise ValueError("stat set part: " + part["status"])
+                stat_row, multiplier, spell = part.get("stat_level_row", stat_row), 10000, {}
+            else:
+                if part["status"] != "ok":
+                    raise ValueError("stat set part: " + part["status"])
+                if DAMAGE_STATS.intersection(part["ignored"]):
+                    raise ValueError("stat set part ignores damage stats")
+                stat_row, multiplier, spell = part["stat_level_row"], part["multiplier_bp"], part["spell"]
         if "Hit" not in self._tags[req.skill]:
             raise ValueError("no direct hit tag")
         attack = "Attack" in self._tags[req.skill]
+        if req.base_damage:
+            if not self._typed or not self._v4 or not attack or "NonWeaponAttack" not in self._tags[req.skill]:
+                raise ValueError("a base damage needs an Attack with the NonWeaponAttack type and typed-hit/5 or later")
+            weapon_id = None
         restriction = self._reqs[(req.skill,)]
         name = restriction["requirement_id"]
         if weapon_id is not None and not isinstance(weapon_id, str):
@@ -642,14 +672,16 @@ class DamageReplay:
         weapon = self._weapons.get((weapon_id,))
         if weapon_id is not None and weapon is None:
             raise ValueError("unknown weapon base")
-        if attack or name is not None:
+        if (attack or name is not None) and not req.base_damage:
             if name not in _SIMPLE or weapon is None:
                 raise ValueError("missing weapon or unsupported requirement")
             if not any((_number(choice["class_row"]), choice["class_id"]) ==
                        (_number(weapon["class_row"]), weapon["class_id"]) for choice in restriction["allowed"]):
                 raise ValueError("incompatible weapon class")
         multiplier = _number(multiplier)
-        if attack:
+        if req.base_damage:
+            lo, hi, weapon_us = 0, 0, 0
+        elif attack:
             if (weapon["implicit_rows"] and not self._typed) or spell or weapon["class_id"] in ("Crossbow", "Talisman", "TrapTool"):
                 raise ValueError("weapon or skill needs additional damage rules")
             lo, hi = _number(weapon["damage_min"]), _number(weapon["damage_max"])
@@ -684,15 +716,18 @@ class DamageReplay:
         if self._typed:
             key = req.skill, req.level
             meta = self._meta[key]
-            if meta["offset_ms"]:
+            if meta["offset_ms"] and not req.base_damage:
                 if not attack or key in self._fixed or meta["offset_ms"] < 0:
                     raise ValueError("unresolved attack-time offset")
                 weapon_us += meta["offset_ms"] * 1000
-            raw = weapon_ranges(weapon, self._mods, req.neutral_weapon_stats) if attack else spell
+            if req.base_damage:
+                raw = _base_damage(req.base_damage)
+            else:
+                raw = weapon_ranges(weapon, self._mods, req.neutral_weapon_stats) if attack else spell
             mods = character = weapon_crit = None
             if self._v4:
                 local = block is not None and attack
-                if attack:
+                if attack and not req.base_damage:
                     raw = modifiers.local_ranges(raw, block or modifiers.NO_LOCAL)
                 if local:
                     weapon_crit = modifiers.local_crit(weapon["crit_raw"], block)
@@ -720,7 +755,7 @@ class DamageReplay:
                     character["conditions"] = tuple(sorted({c for e in mods.enabled for c in e[4]}))
                     character["counts"] = tuple(sorted({(c, req.counts[c]) for e in mods.enabled for c in e[4]
                                                         if modifiers.is_counted(c)}))
-            if mods is not None and mods.flat:
+            if mods is not None and mods.flat and not req.base_damage:
                 # Flat added damage joins the base before the skill multiplier.
                 raw = dict(raw)
                 for kind, (x, y) in mods.flat.items():
@@ -747,14 +782,16 @@ class DamageReplay:
                     if not ranges:
                         raise ValueError("no fire damage after Avatar of Fire")
                 character["conversion"] = tuple(conv_mods)
-            crit = self._crit_input(req, attack, weapon, mods, weapon_crit, char.rows if char else ()) if self._crit else None
+            # A base damage hit always hits (client stat global_always_hit): the crit input is the spell one, which has no accuracy.
+            crit = (self._crit_input(req, attack and not req.base_damage, weapon, mods, weapon_crit, char.rows if char else ())
+                    if self._crit else None)
             if req.character is not None:
                 character["base"] = (("class", req.character[0]), ("level", req.character[1]),
                                      ("accuracy", class_catalog.accuracy(
                                          self._class, *req.character, list(char.rows) + self._reward_attributes(req))),
                                      ("incomplete", class_catalog.incomplete(char.refused, char.partial)))
             details = resolve_hit(req, ranges, self._tags[req.skill], self._supports, meta,
-                                  weapon["implicit_rows"] if attack else (), crit,
+                                  weapon["implicit_rows"] if attack and not req.base_damage else (), crit,
                                   increased=tuple(mods.inc) if mods else (),
                                   more=tuple(mods.more) if mods else (), character=character, scope=scope,
                                   rules=self._rules)
@@ -813,6 +850,20 @@ class DamageReplay:
         except (ValueError, TypeError):
             return req
         return replace(req, level=req.level + bonus) if bonus else req
+
+    def unweighted_hit(self, request):
+        """Opt-in (Dreamer's Wrath): `(BaseHit, speed_pct)` of a `HitRequest` with `base_damage`, a hit that is not based on the
+        weapon. The hit is resolved as `run` resolves it (modifiers, crit, enemy) at the request's level, which is final (round 3 gem
+        level rows are not added again), but is not timed: the timed replay refuses a skill of the NonWeaponAttack type. speed_pct is
+        the attack speed percent the request's modifiers give (100 with none)."""
+        if not isinstance(request, HitRequest) or not request.base_damage:
+            raise ValueError("an unweighted hit needs a HitRequest with base_damage")
+        timed, hit = self._resolve(request, None)
+        return hit, timed.speed_pct
+
+    def use_time_us(self, skill, level, kind, weapon_us=0, speed_pct=100, recovery_pct=100):
+        """(duration_us, cooldown_us, stored uses) of a use from the client timing row (`TimedReplay.use_time_us`)."""
+        return self._timed.use_time_us(skill, level, kind, weapon_us, speed_pct, recovery_pct)
 
     def skill_tags(self, skill):
         """The client skill types of an effect id (empty when unknown)."""
