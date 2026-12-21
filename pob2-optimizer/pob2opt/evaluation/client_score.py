@@ -78,6 +78,9 @@ class Build:
     curses: tuple = ()  # #320: effect ids of the curses to apply when the build has more than the curse limit; else the strongest
     derive_weapon_neutrals: bool = False  # opt-in: weapon base stats that need a skill tag the skill lacks are skipped (`implicits.neutral_for`)
     derive_low_life: bool = False  # opt-in: a worn "You count as on Low Life" mod (client stat you_count_as_low_life) declares LOW_LIFE_WORDS
+    speed_pct: int = 100  # #333: the skill's attack or cast speed as a whole percent (the deployables model gives the totem's)
+    extra_rows: tuple = ()  # #333: extra modifier rows for the hit (`HitRequest.extra_rows`)
+    neutral_weapon_stats: frozenset = frozenset()  # #333: weapon implicit stat ids another model reads (the hit skips them)
     hands: tuple = ()  # opt-in dual wield: the weapon slots a strike alternates between, e.g. ("Weapon 1", "Weapon 2"); see `_score_hands`
 
 
@@ -337,6 +340,12 @@ class ClientScorer:
 
     darkness = None  # #311 (opt-in): the catalog.darkness/1 snapshot, set by `from_client` when given a "darkness" hash
     conditions = None  # #343 (opt-in): the catalog.condition_keywords/1 snapshot, set by `from_client` when given a "conditions" hash
+
+    def score_deployed(self, build: Build, enemy: EnemyProfile, scenario=None):
+        """The score of a totem, ballista or trap skill (#333, opt-in; needs the deployables snapshot): `build.skill` is the deployer's
+        effect id. See `evaluation.deployed_score`."""
+        from . import deployed_score
+        return deployed_score.score_deployed(self, build, enemy, scenario)
 
     def score_eclipse(self, build: Build, enemy: EnemyProfile, scenario):
         """The score of `build` weighted by its Eclipse uptime (#311, opt-in; needs the darkness snapshot). See `evaluation.eclipse_score`."""
@@ -848,6 +857,19 @@ class ClientScorer:
             n / cycle, round(sum(hits) / n) if all(h is not None for h in hits) else None, per[0].survival, cov, self.threshold,
             applied, unapplied, refused, partial, self.rule + "+dual-wield", self.pins))
 
+    def _request(self, build: Build, enemy: EnemyProfile, counts, hand=None, buffs=None, conditions=None):
+        key = (build.skill, build.skill_level)
+        return HitRequest(0, build.skill, build.skill_level, "target", drain_during_action=self._drain.get(key, False),
+                             supports=tuple(build.supports), enemy=enemy.enemy, part=build.part,
+                             character=(build.class_name, build.level), nodes=tuple(build.nodes),
+                             items=tuple(build.items), conditions=build.conditions if conditions is None else conditions, counts=counts,
+                             rewards=build.rewards, jewels=tuple(build.jewels), choices=tuple(build.choices),
+                             enemy_states=tuple(build.enemy_states), ascendancy=build.ascendancy, charges=build.charges,
+                             distance=build.distance, hand=hand, buffs=buffs, extra_increased=build.extra_increased, extra_more=build.extra_more,
+                             speed_pct=build.speed_pct, extra_rows=build.extra_rows,
+                             neutral_weapon_stats=((implicits.neutral_for(self.replay.skill_tags(build.skill))
+                                                    if build.derive_weapon_neutrals else frozenset()) | build.neutral_weapon_stats))
+
     def _score_one(self, build: Build, enemy: EnemyProfile, probe=None, hand=None) -> Score:
         counts = dict(build.counts)
         if build.charges is not None:
@@ -883,16 +905,7 @@ class ClientScorer:
             except ValueError as exc:
                 return self._finish(self._refused(["buffs: " + str(exc)]))
             buff_report = self._buff_report(applied_buffs, build)
-        request = HitRequest(0, build.skill, build.skill_level, "target", drain_during_action=self._drain.get(key, False),
-                             supports=tuple(build.supports), enemy=enemy.enemy, part=build.part,
-                             character=(build.class_name, build.level), nodes=tuple(build.nodes),
-                             items=tuple(build.items), conditions=conditions, counts=counts,
-                             rewards=build.rewards, jewels=tuple(build.jewels), choices=tuple(build.choices),
-                             enemy_states=tuple(build.enemy_states), ascendancy=build.ascendancy, charges=build.charges,
-                             distance=build.distance, hand=hand, buffs=applied_buffs, extra_increased=build.extra_increased,
-                             extra_more=build.extra_more,
-                             neutral_weapon_stats=(implicits.neutral_for(self.replay.skill_tags(build.skill))
-                                                   if build.derive_weapon_neutrals else frozenset()))
+        request = self._request(build, enemy, counts, hand, applied_buffs, conditions)
         try:
             res = self.replay.run(Actor(MANA), [Target("target", 10 ** 12)], [request], WINDOW_US)
         except ValueError as exc:
@@ -1020,7 +1033,7 @@ def support_wording_hash(wording):
 
 
 def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", coverage="rows", support_wording=None, round3=False,
-                mana=False, passives="v2", tree="", links2=False, defence_stats=False):
+                mana=False, passives="v2", tree="", links2=False, defence_stats=False, deployables=False):
     """A ClientScorer from a Steam install and the reader tools, every snapshot pinned to a given SHA-256.
 
     hashes: {name: hash} for PIN_KEYS, and optionally "jewels" (catalog.jewels/1, #247), "keystones" (catalog.keystones/1,
@@ -1052,15 +1065,22 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", cove
     from ..catalog import (action_profiles, enemy_states, gear, jewels, keystones, passives as passives_catalog, skill_conversions, skill_costs, skill_timing, typed_v3)
     if "enemy_states" in hashes and not round3:
         raise ValueError("an enemy states hash needs round3")
+    if deployables and "deployables" not in hashes:
+        raise ValueError("deployables need the hash of the deployables snapshot")
     missing = [k for k in PIN_KEYS if k not in hashes]
     if missing:
         raise ValueError(f"missing snapshot hashes: {missing}")
     if defence_stats and not round3:
         raise ValueError("defence stats need round3")
+    if deployables:  # #333, opt-in: the input snapshots made ready for deployed children; their hashes are their own
+        from ..catalog import deployables as deployables_catalog
+        promoted = deployables_catalog.captures(install, tools, supports)
     constants = client_constants.capture_pinned(install, tools, hashes["constants"], defence=defence_stats)
     inputs = []
     for module, key in ((skill_costs, "cost"), (skill_timing, "timing"), (action_profiles, "profile"), (typed_v3, "damage")):
-        if links2:  # #313: the /2 snapshots (additional effects of gems), pinned by the caller's hashes
+        if deployables:
+            snap = promoted[key]
+        elif links2:  # #313: the /2 snapshots (additional effects of gems), pinned by the caller's hashes
             snap = (module.capture(install, tools, supports, links2=True) if module is typed_v3 else module.capture2(install, tools))
         else:
             snap = module.capture(install, tools, supports) if module is typed_v3 else module.capture(install, tools)
@@ -1069,7 +1089,7 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", cove
     if passives not in ("v2", "v3", "v4"):
         raise ValueError(f"unknown passives snapshot {passives!r}")
     pas, gears = passives_catalog.capture(install, tools, overrides=passives == "v3", tree=passives == "v4"), gear.capture(install, tools)
-    conv = skill_conversions.capture(install, tools, links2=links2)
+    conv = promoted["conversions"] if deployables else skill_conversions.capture(install, tools, links2=links2)
     classes = class_base.capture(install, tools)
     jewel_snap = jewels.capture(install, tools) if "jewels" in hashes else None
     keystone_snap = keystones.capture(install, tools) if "keystones" in hashes else None
@@ -1142,7 +1162,12 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", cove
     if "darkness" in hashes:  # #311, opt-in: the Darkness and Eclipse constants (`score_eclipse`)
         from ..catalog import darkness as darkness_catalog
         darkness_snap = darkness_catalog.load(darkness_catalog.capture(install, tools), hashes["darkness"])
-    extra = ((("jewels",) if jewel_snap else ()) + (("darkness",) if darkness_snap else ()) + (("keystones",) if keystone_snap else ())
+    deployed_snap = None
+    if deployables:  # #333, opt-in: totems, ballistae and traps (`ClientScorer.score_deployed`); its hash is "deployables"
+        from ..catalog import deployables as deployables_catalog
+        deployed_snap = deployables_catalog.load(promoted["deployables"], hashes["deployables"])
+        replay.enable_deployables(deployed_snap)
+    extra = ((("deployables",) if deployed_snap else ()) + (("jewels",) if jewel_snap else ()) + (("darkness",) if darkness_snap else ()) + (("keystones",) if keystone_snap else ())
              + (("enemy_states",) if states_snap else ()) + (("charges",) if charge_snap else ())
              + (("mages_legacy",) if legacy_snap else ()) + (("uptime",) if uptime_snap else ())
              + (("ailments",) if ailments_snap else ()) + (("skill_dot",) if skill_dot_rows else ())
@@ -1162,4 +1187,5 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", cove
                         flasks=flasks_snap)
     scorer.darkness = darkness_snap
     scorer.conditions = conditions_snap
+    scorer.deployables = deployed_snap
     return scorer

@@ -39,6 +39,7 @@ WEAPON_CLASS_FLAGS = {
     "Wand": ("Wand", False), "One Hand Axe": ("Axe", True), "Two Hand Axe": ("Axe", True),
     "One Hand Mace": ("Mace", True), "Two Hand Mace": ("Mace", True), "One Hand Sword": ("Sword", True),
     "Two Hand Sword": ("Sword", True), "Talisman": ("Talisman", True),
+    "TrapTool": ("Trap", False),  # #333: a thrown two-handed ranged weapon (the client keyword text); read only when `open_weapon_classes` names it
 }
 
 

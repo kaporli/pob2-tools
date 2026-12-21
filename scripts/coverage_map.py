@@ -240,6 +240,23 @@ def minion_claims():
     return minions.skill_claims(data), minions.claims(data)
 
 
+def deployed_claims(info):
+    """The deployed-skill claims of the opt-in deployables model (docs/specs/deployables.md): deployers and children it verified
+    against the oracle and the stat ids it consumes as numbers on a deployer. `info` is the collection's
+    `deployables` (None: no claims)."""
+    out = {"deployers": set(), "children": set(), "stats": set(), "mod_stats": set(), "support_stats": set()}
+    if not info:
+        return out
+    from pob2opt.combat import deployables as d
+    out["deployers"] = set(d.VERIFIED_DEPLOYERS) & set(info["deployers"])
+    out["children"] = {c for c, p in info["children"].items() if p in out["deployers"]}
+    # Only a stat a ClientScorer path consumes as a number counts. The kind flags (`is_hazard`, `skill_used_by_totem`, ...) only
+    # recognise a skill and stay unclaimed.
+    out["stats"] = set(d.DEPLOYER_STATS)
+    out["mod_stats"], out["support_stats"] = set(d.VERIFIED_MOD_STATS), set(d.VERIFIED_SUPPORT_STATS)
+    return out
+
+
 def gear_claims():
     from pob2opt.catalog import gear
     out = {s: "gear weapon local" for s in gear._LOCAL}
@@ -387,6 +404,7 @@ def analyse(data, lex_version=2):
     rows = {k: v["row"] for k, v in data["stats"].items()}
     words = {k: _english(v) for k, v in texts.items()}
     claims_skill, claims_gear = skill_claims(), gear_claims()
+    dep = deployed_claims(data.get("deployables"))
     flask_own, flask_global, flask_part_own, flask_part_global = flask_claims()
     claims_minion_skill, claims_minion_mod = minion_claims()
     keystone = data["keystones"]
@@ -398,6 +416,8 @@ def analyse(data, lex_version=2):
             k = keystone.get(stat)
             if stat in claims_minion_mod:
                 memo[stat] = ("modeled", claims_minion_mod[stat], "")
+            elif stat in dep["mod_stats"]:
+                memo[stat] = ("modeled", "combat/deployables.py (opt-in deployables model)", "")
             elif k:  # a keystone granted by a node, an item or a jewel arrives as a FLAG row read by the keystone rules
                 memo[stat] = (({"modeled": "modeled", "partial": "partial"}.get(k["status"], "missing")),
                               "keystone rules" if k["status"] != "refused" else "", k["reason"])
@@ -415,6 +435,8 @@ def analyse(data, lex_version=2):
         fam, kind = skill_family(s["types"], s["stats"])
         if s["id"] in trig["skills"]:
             kind = "trigger"  # a meta gem the energy trigger model plans (combat.triggers): its stats are read there or not
+        elif s["id"] in dep["children"]:
+            kind = "hit"  # the opt-in deployables model scores the skill a totem or a trap uses
         per, first = [], len(units)
         for stat in s["stats"]:
             if kind == "trigger":
@@ -422,6 +444,9 @@ def analyse(data, lex_version=2):
                                if stat in trig["stats"]
                                else ("missing", "", "not read by the energy trigger model"))
                 ufam = family_of(stat, words.get(stat, ""))[0] if st == "partial" else fam
+            elif s["id"] in dep["deployers"] and stat in dep["stats"]:
+                st, rd, why = "modeled", "combat/deployables.py (opt-in deployables model)", ""
+                ufam = fam
             elif kind == "hit":
                 st, rd, why = classify_skill_stat(stat, claims_skill)
                 ufam = family_of(stat, words.get(stat, ""))[0]
@@ -437,7 +462,10 @@ def analyse(data, lex_version=2):
             per.append(st)
             units.append({"category": "skills", "entity": s["id"], "group": f"{s.get('source', 'gem')} {kind}", "stat": stat,
                           "status": st, "reader": rd, "reason": why, "family": ufam})
-        if kind in ("hit", "trigger"):
+        if s["id"] in dep["deployers"]:
+            status = "modeled" if per and all(p == "modeled" for p in per) else ("partial" if "modeled" in per else "missing")
+            reason = "" if status == "modeled" else "stats that only recognise the skill, and movement and defence stats, are not consumed as numbers"
+        elif kind in ("hit", "trigger"):
             status = "modeled" if per and all(p == "modeled" for p in per) else (
                 "partial" if ("modeled" in per or "partial" in per) else "missing")
             reason = "" if status == "modeled" else next((u["reason"] for u in units[first:] if u["status"] != "modeled"),
@@ -461,9 +489,13 @@ def analyse(data, lex_version=2):
             claimed = claimed and st == "missing"  # a stat the support catalog already models keeps its status
             if claimed:
                 st = "partial"  # scored only in the opt-in trigger model, as the mana model is
+            if stat in dep["support_stats"]:
+                st = "modeled"
             per.append(st)
+            reader = ("combat/deployables.py (opt-in deployables model)" if stat in dep["support_stats"]
+                      else "energy trigger model (opt-in, score_trigger)" if claimed else "support catalog v4")
             units.append({"category": "supports", "entity": s["id"], "group": "support", "stat": stat, "status": st,
-                          "reader": ("energy trigger model (opt-in, score_trigger)" if claimed else "support catalog v4") if st in ("modeled", "partial") else "",
+                          "reader": reader if st in ("modeled", "partial") else "",
                           "reason": "" if st == "modeled" else (f"{st}: counted apart, not applied" if st in SUPPORT_BUCKETS
                                                                 else (why or kind)),
                           "family": family_of(stat, words.get(stat, ""))[0]})
@@ -688,6 +720,9 @@ def collect(install, tools):
         active = T["ActiveSkills"][e["ActiveSkill"]]
         skills.append({"id": e["Id"], "name": gem_name.get(k, e["Id"]), "source": source_of(gem_effect[k]),
                        "types": sorted(types[t] for t in active["ActiveSkillTypes"]), "stats": sorted(ids)})
+    from pob2opt.catalog import deployables as dep
+    dsnap = dep.capture(install, tools)
+    deployed = {"deployers": sorted(dsnap["deployers"]), "children": dep.children_of(dsnap)}
     survey = hs.survey_v3(T, client_sup, "v4")
     supports = []
     for eid, v in sorted(survey.items()):
@@ -738,7 +773,8 @@ def collect(install, tools):
     # "entry": the gem file's wording first (supports, skills); "base": the stat's own wording, which the item and passive readers use.
     text_stats = {s: {"row": client["stats"].get(s), "entry": client_sup["text"].get(s), "base": client["text"].get(s)} for s in wanted}
     return {"schema": SCHEMA, "pins": pins, "excluded_mod_domains": {str(k): v for k, v in sorted(excluded.items())},
-            "triggers": triggers.modeled(got["triggers"]), "stats": text_stats, "skills": skills, "supports": supports, "mods": mods, "nodes": nodes, "keystones": ks}
+            "triggers": triggers.modeled(got["triggers"]), "stats": text_stats, "skills": skills, "supports": supports, "mods": mods,
+            "nodes": nodes, "keystones": ks, "deployables": deployed}
 
 
 def pinned(data):

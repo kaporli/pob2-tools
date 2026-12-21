@@ -11,7 +11,7 @@ The dump is client data and stays outside the repo: `%LOCALAPPDATA%\pob2-client-
 ## Commands
 
 ```
-python scripts/client_dump.py build [--install DIR] [--tools DIR] [--root DIR] [--force]
+python scripts/client_dump.py build [--install DIR] [--tools DIR] [--root DIR] [--force] [--extra-text EXT,EXT]
 python scripts/client_dump.py search <term> [--build B] [--tol X] [--table T [--column C]] [--scope tables|files] [--prefix] [--limit N] [--json]
 python scripts/client_dump.py show <table> [--row N|IdText] [--column C ...] [--build B]
 python scripts/client_dump.py diff <buildA> <buildB> [--limit N] [--json]
@@ -29,7 +29,7 @@ parses the stat descriptions, builds the index, writes the manifest, then rename
 - Idempotent: a finished dump of the same build is left alone (`--force` rebuilds it).
 - Refuses to mix builds: a dump folder whose recorded `_.index.bin` hash differs from the installed one, a folder
   without a manifest, and an install that changes during the export all stop with an error.
-- Takes about 90 s, one node process (heap capped at 4 GB).
+- Takes about 2.5 minutes, one node process (heap capped at 4 GB).
 
 ## Layout of a dump
 
@@ -40,23 +40,64 @@ parses the stat descriptions, builds the index, writes the manifest, then rename
 | `descriptions.jsonl` | Every `.csd` parsed into entries, all languages. |
 | `index.sqlite` | The search index. |
 | `manifest.json` | Public manifest (see below). |
-| `files.json` | SHA-256 of every file read (tables, text), used by `diff`. |
+| `files.json` | SHA-256 of every file read (tables, text, raw), used by `diff`. |
+| `raw/`, `parsed/` | Raw binary data files and their parsed form (see Binary formats). |
 
 Cells: numbers, strings, booleans, null; arrays as lists; intervals as two element lists; `f32` rounded to 7
 significant digits. Foreign keys and enum rows are `{"r": row, "id": text}`: `r` is the target row number
 (0-based, the DAT row index) and `id` is the target row's `Id` column (or the enumerator name) when it has one,
 else only `r`. Schema columns without a name are called `_col<N>` (N is the 0-based column position).
 
-Tables come from the `schema.json` entries valid for PoE 2. A table fails when its file is not in the client
-(`absent`: the schema also lists tables this build does not ship), or when the schema row width does not match the
-file (`failed`). A column fails when its element type is unknown (schema type `array` with no element): its cells are
-null and it is listed in `failed_columns`. A table with zero rows is parsed and has `rows: 0`.
+Tables come from the `schema.json` entries valid for PoE 2. A table is `absent` when its file is not in the client
+(the schema also lists tables this build does not ship). Before a table is called absent, the whole bundle index is
+searched by name in every directory and extension (`absent_tables` in the manifest lists any hit; there are none for
+build 27491293). A table with zero rows is parsed and has `rows: 0`.
+
+### Inference for what the schema cannot describe
+
+Everything here is flagged `inferred` in the table header and in the manifest, with the evidence. Cells are
+exported and indexed like any other.
+
+- **Untyped arrays** (schema type `array` with no element type). Each cell is a count and an offset into the variable
+  data. The element width is the one for which the arrays pack exactly: the gap from an array to the next block
+  start (any other array or string of the table) equals `count * width`, over at least half of the arrays. If no
+  width packs, the widest that still fits is used and the evidence says so. The type then comes from the values:
+  width 1 bool or u8; 2 i16; 4 i32, or f32 when the integers are large and every float reading is plausible;
+  8 string (every element is an offset of readable UTF-16 text), row key (0xfefefefe nulls), f64 or i64; 16
+  foreign row key (target table unknown) or `raw16` hex. A column whose rows are all empty has no data to infer from:
+  it is exported as empty lists, type `unknown`, and counted in `empty_columns`.
+- **Width mismatch** (file rows wider than the schema). Each insertion point of the extra bytes is scored by how
+  many sampled cells of the shifted columns look wrong (string offsets without readable text, row keys out of
+  range, bools above 1, NaN floats, array bounds). The extra bytes are exported as `_extra<position>_<n>` cells
+  (`i32` when the extra width is a multiple of 4, else `u8`), flagged raw. `tied_positions` lists the positions that
+  score equally; the last one is used (the end of the row). A schema wider than the file stays `failed`.
+
+## Binary formats
+
+The bundle index lists paths; sampled paths of every skipped extension are resolved against the file records
+(`skipped_formats`: `sampled`, `sample_resolved`). `index_stats` has the number of paths and of file records.
+Textures (`dds`) are listed in the index but their data is not in `_.index.bin` (0 of 10 sampled resolve); the
+streamed texture index files `_.index.high.bin` and `_.index.low.bin` are in a different format and are only hashed
+(`other_indexes`).
+
+- `raw/<bundle path>`: raw bytes of `psg`, `dat`, `pjd`, `slg`, `bin`, `mtp`, and of `Data/Balance` tables with no
+  schema entry.
+- `parsed/psg.jsonl`: one object per passive skill graph: `{file, version, variant, header_pad, roots, groups:
+  [{pad, nodes: [{id, pad, links}]}], link_pads}`. Pad bytes are kept as hex. A graph that does not fit is listed in
+  `binary_exports.parsed.psg.failed`.
+- `datcl64` files are the same tables as `datc64` with UTF-32 strings. `datcl64_check` compares every table: row
+  count and width, identical fixed bytes where there are no strings, and the first 50 strings of each string column
+  decoded as UTF-32. They are not exported again.
+- Localised copies (`Data/Balance/<Language>/*.datc64`) are not exported.
+- `remaining_binary` lists every other binary format with its file count and whether it is raw only (no parser) or
+  not exported. `extensionless_top_dirs` shows where the 3.9 million extensionless paths are (shader caches).
 
 Text formats exported (content is sniffed, files that turn out to be binary are counted in
 `binary_in_text_formats`): `ot otc it ais act ao aoc csd et epk trl dgr env gt gft tsi rs tmo tst mtd ecf cht ddt clt
-toy dlp dct ui geal hideout atlas txt xml h` (`TEXT_EXTENSIONS` in the script). Every other extension in the bundle
+toy dlp dct ui geal hideout atlas txt xml h atl ffx fgp filter hlsl inc json tgr tmd` (`TEXT_EXTENSIONS` in the script). Every other extension in the bundle
 index is counted in `skipped_formats` with `looks: binary|text` from two sampled files. Rendering assets such as
-`mat`, `pet` and `fxgraph` look like text and are skipped on purpose. `KeywordPopups` and `ClientStrings` are
+`mat`, `pet`, `fxgraph` and `arm` look like text and are skipped by default (about 3 GB); `build --extra-text mat,pet`
+exports them. Changing the extension set rebuilds the dump. `KeywordPopups` and `ClientStrings` are
 ordinary tables.
 
 ## Manifest
