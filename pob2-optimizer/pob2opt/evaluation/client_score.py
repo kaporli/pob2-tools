@@ -17,7 +17,7 @@ from fractions import Fraction
 from ..catalog import armour_bases, class_base, client_constants, gear, implicits, monster_stats
 from ..catalog import passives as passives_catalog
 from ..catalog.passives import DEFENCE_NAMES
-from ..combat import ailments as ailments_module, charges as charges_module, defence_taken, incoming, mana_model, modifiers
+from ..combat import ailments as ailments_module, charges as charges_module, elemental as elemental_module, defence_taken, incoming, mana_model, modifiers
 from ..combat import flasks as flask_module
 from ..combat.damage_replay import DamageReplay, HitRequest
 from ..combat.defences import defences
@@ -180,6 +180,45 @@ class AilmentScore:
 
 
 @dataclass(frozen=True)
+class ElementalScore:
+    """`ClientScorer.score_elemental` (#344, opt-in): shock, chill, freeze and electrocute of the build's hits and what they do.
+
+    community: the `Score` as before. dps: the hit damage per second times `damage_taken_multiplier` (shock and the damage electrocuted
+    enemies take). ailments: one entry per elemental ailment (see `combat.elemental`). effects: damage taken multiplier, enemy action
+    speed, enemy downtime and the enemy output factor. survival: the community survival re-evaluated with the enemy hit rate times
+    the output factor (None when the community score has none). consumed, skipped, moved, coverage: as in `AilmentScore`."""
+
+    community: Score
+    status: str = "scored"
+    dps: Fraction | None = None
+    hit_dps: Fraction | None = None
+    ailments: dict = field(default_factory=dict)
+    effects: dict = field(default_factory=dict)
+    survival: dict | None = None
+    consumed: tuple = ()
+    skipped: tuple = ()
+    moved: tuple = ()
+    coverage: Fraction = Fraction(0)
+    ranked: bool = False
+    not_modelled: tuple = ()
+    reasons: tuple = ()
+    rule: str = ""
+    digest: str = ""
+
+    def as_dict(self):
+        def plain(x):
+            if isinstance(x, Fraction) or (isinstance(x, float) and x != x or x in (float("inf"), float("-inf"))):
+                return str(x)
+            if isinstance(x, dict):
+                return {k: plain(v) for k, v in x.items()}
+            if isinstance(x, (tuple, list, set)):
+                return [plain(i) for i in x]
+            return x
+        out = {k: plain(getattr(self, k)) for k in self.__dataclass_fields__ if k != "community"}
+        return {"schema": "evaluation.elemental_score/1", **out, "community_digest": self.community.digest}
+
+
+@dataclass(frozen=True)
 class UptimeScore:
     """`ClientScorer.score_uptime`: the community score, the uptime-weighted dps, and each condition with its uptime and sources.
 
@@ -319,6 +358,7 @@ class ClientScorer:
         self.uptime = uptime
         # #315 (opt-in): the ailments snapshot (catalog.ailments/1) and the skill damage over time rows (catalog.skill_dot/1).
         self.ailments, self.skill_dot = ailments, skill_dot
+        self.elemental = None  # #344 (opt-in): catalog.elemental_ailments/1, set by from_client(hashes={'elemental': ...})
         if ailments is not None and (not isinstance(ailments, dict) or ailments.get("schema") != "catalog.ailments/1"):
             raise ValueError("ailments must be a catalog.ailments/1 snapshot")
         if skill_dot is not None and not isinstance(skill_dot, dict):
@@ -777,6 +817,71 @@ class ClientScorer:
                            decay=dec, decay_dps=decay_dps)
         return replace(out, digest=content_hash(out.as_dict()))
 
+    def score_elemental(self, build: Build, enemy: EnemyProfile, scenario) -> "ElementalScore":
+        """The community score of `build` with shock, chill, freeze and electrocute applied (#344, opt-in; needs the snapshot).
+
+        `scenario` is a `combat.elemental.Scenario`. Shock and the damage electrocuted enemies take multiply the hit damage per second;
+        chill slows the enemy, freeze and electrocute stop it, and the enemy's hit rate in the survival model is scaled by that
+        (`effects["enemy_output_factor"]`). `score()` and every digest are unchanged. A refused community score refuses this one."""
+        snap = self.elemental
+        if snap is None:
+            raise ValueError("score_elemental needs the elemental ailments snapshot (hashes={'elemental': ...})")
+        rule = self.rule + "+elemental"
+        probe = {}
+        community = self._score(build, enemy, probe)
+        if community.status != "scored":
+            return ElementalScore(community, "refused", reasons=("community score refused",) + tuple(community.reasons), rule=rule)
+        ranges, crit_mult, crit_pct, hit_pct, rate = probe["ailment_hit"]
+        hit = ailments_module.HitInput(tuple(ranges), Fraction(crit_mult), Fraction(crit_pct) / 100, Fraction(hit_pct, 100), Fraction(rate))
+        opts = modifiers.options_of(self.passives, build.class_name, build.ascendancy)
+        raw = mana_model.raw_stats(self.passives, self.gear, tuple(build.nodes), tuple(build.items), **opts)
+        rows = list(raw) + [tuple(r) for r in scenario.stats]
+        inp = elemental_module.read_stats(rows)
+        try:
+            sh = elemental_module.shock(snap, inp, hit, scenario)
+            ch = elemental_module.chill(snap, inp, hit, scenario)
+            fr = elemental_module.freeze(snap, inp, hit, scenario, ch.get("uptime", Fraction(0)))
+            el = elemental_module.electrocute(snap, inp, hit, scenario)
+        except ValueError as exc:
+            return ElementalScore(community, "refused", reasons=(str(exc),), rule=rule)
+        res = {"shock": sh, "chill": ch, "freeze": fr, "electrocute": el}
+        total = sum((hi + lo for _, lo, hi in hit.ranges), Fraction(0))
+        light = sum((hi + lo for t, lo, hi in hit.ranges if t == "lightning"), Fraction(0))
+        eff = elemental_module.combine(sh, ch, fr, el, light / total if total else Fraction(0))
+        applied = {k for k, v in res.items() if v["applies"]}
+        consumed, skipped = elemental_module.used(inp, applied)
+        unapplied = {tuple(u[:4]) for u in community.unapplied}
+        unread = _unread(community.refused, community.partial)
+        applied_rows = {tuple(a[:4]) for a in community.applied}
+        moved = []
+        for source, stat, value in consumed:
+            if (source, stat) in unread:
+                unread.discard((source, stat))
+                applied_rows.add((source, stat, "", value))
+                moved.append((source, stat, value, "unread stat"))
+                continue
+            names = elemental_module.ROW_NAMES.get(stat, ())
+            found = sorted(u for u in unapplied if u[0] == source and u[1] in names and u[3] == value)
+            if found:
+                unapplied.discard(found[0])
+                applied_rows.add(found[0])
+                moved.append((source, stat, value, "unapplied row " + found[0][1]))
+        units = len(applied_rows) + len(unapplied) + len(unread)
+        cov = Fraction(len(applied_rows), units) if units else Fraction(1)
+        survival = None
+        if community.survival is not None and enemy.hit.hit_rate:
+            s = community.survival
+            factor = float(eff["enemy_output_factor"])
+            total_hits = s["total_hits"]
+            ttd = total_hits / (enemy.hit.hit_rate * factor) if factor > 0 else float("inf")
+            survival = {"time_to_death": _sig(ttd), "survives": not ttd < enemy.window_s, "enemy_hit_rate": enemy.hit.hit_rate * factor,
+                        "total_hits": total_hits, "window_s": enemy.window_s, "community_time_to_death": s["time_to_death"],
+                        "community_survives": s["survives"]}
+        not_modelled = tuple(f"{src} {stat}: {why}" for src, stat, _, why in skipped if not why.startswith("feeds"))
+        out = ElementalScore(community, "scored", community.dps * eff["damage_taken_multiplier"], community.dps, res, eff, survival,
+                             tuple(consumed), tuple(skipped), tuple(moved), cov, cov >= self.threshold, not_modelled, (), rule)
+        return replace(out, digest=content_hash(out.as_dict()))
+
     def _coverage_with_ailments(self, score: Score, consumed):
         """(coverage, moved): the score's coverage with each stat the ailment model read counted as applied. A stat is either an
         unread unit (source, stat) or an unapplied row of the same source and value with one of the names the stat gives."""
@@ -1178,7 +1283,7 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", cove
     extra = ((("deployables",) if deployed_snap else ()) + (("jewels",) if jewel_snap else ()) + (("darkness",) if darkness_snap else ()) + (("keystones",) if keystone_snap else ())
              + (("enemy_states",) if states_snap else ()) + (("charges",) if charge_snap else ())
              + (("mages_legacy",) if legacy_snap else ()) + (("uptime",) if uptime_snap else ())
-             + (("ailments",) if ailments_snap else ()) + (("skill_dot",) if skill_dot_rows else ())
+             + (("ailments",) if ailments_snap else ()) + (("skill_dot",) if skill_dot_rows else ()) + (("elemental",) if "elemental" in hashes else ())
              + (("item_quality",) if "item_quality" in hashes else ()) + (("marks",) if "marks" in hashes else ()) + (("buffs",) if buffs_snap else ())
              + (("socketables",) if "socketables" in hashes else ())
              + (("flasks",) if flasks_snap else ()) + (("conditions",) if conditions_snap else ()))
@@ -1203,4 +1308,7 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", cove
         from ..catalog import granted_skills
         scorer.granted = granted_skills.load(granted_skills.capture(install, tools), hashes["granted"])
     scorer.deployables = deployed_snap
+    if "elemental" in hashes:  # #344, opt-in: shock, chill, freeze and electrocute (`score_elemental`)
+        from ..catalog import elemental_ailments
+        scorer.elemental = elemental_ailments.load(elemental_ailments.capture(install, tools), hashes["elemental"])
     return scorer

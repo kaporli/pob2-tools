@@ -36,6 +36,14 @@ Groups: item prefix mods 42.38%, item suffix 23.54%, item unique 23.28%, item im
 1.84%, keystone 15.79%. Skills: hit skills 19.49% of their stats (gems), item-granted
 19.28%, ascendancy-granted 30.30%; minion delivery 0.86% to 4.49% by grant (the stats the opt-in minion model reads), other delivery and effect families 0%. Deployed skills (#333): the nine oracle-compared deployers, their hit children, four mod stats and one support stat are modeled in the opt-in deployables model (18.86% to 19.12% overall; only stats a scorer path consumes as numbers; `docs/specs/deployables.md`).
 
+## Change in #344 (shock, chill, freeze and electrocute)
+
+Against main before this PR (overall 19.14%, modeled 5524, mods 26.13%, passives 17.78%, skills 10.02%, balanced 15.94%, families mean 17.92%):
+overall 20.16% (modeled 5819), mods 27.11%, passives 20.24%, skills 10.09%, balanced 16.81%, families mean 18.81%. The "shock, freeze, chill and
+electrocute" family went from 0.65% (7 of 1069 units) to 25.82% (276 of 1069). A stat counts as modeled when `ClientScorer.score_elemental` (opt-in,
+`hashes={"elemental": ...}`) consumes it; the stats the client names and the model does not read (a second Shock or Chill, a maximum Shock magnitude)
+stay missing. Spec: `docs/specs/elemental-ailments.md`.
+
 ## Change in #332 (flasks and charms)
 
 Against main before this PR (overall 17.37%, modeled 5013, partial 292, mods 23.80%, passives 14.96%, balanced 14.55%, families mean 16.01%):
