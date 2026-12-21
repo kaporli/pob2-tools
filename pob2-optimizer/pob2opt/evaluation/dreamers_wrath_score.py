@@ -18,8 +18,6 @@ from ..domain.identity import content_hash
 
 SCHEMA = "evaluation.dreamers_wrath_score/1"
 SUFFIX = "+dreamers-wrath"
-# The hit rows the Decay stats (increased and more Decay inflicted) make: the hit model names them DecayInflicted and has no consumer.
-DECAY_ROWS = ("DecayInflicted",)
 
 
 @dataclass(frozen=True)
@@ -96,7 +94,7 @@ def _coverage(scorer, community, explosion, decay_consumed):
             applied.add((source, stat, "", value))
             moved.append((source, stat, value, "unread Decay stat"))
             continue
-        names = ailments_module.ROW_NAMES.get(stat, ()) or DECAY_ROWS
+        names = ailments_module.ROW_NAMES.get(stat, ())
         found = sorted(u for u in unapplied if u[0] == source and u[1] in names and u[3] == value)
         if found:
             unapplied.discard(found[0])

@@ -64,6 +64,11 @@ def test_the_claims_name_only_stats_the_path_reads():
                         "herald_of_chayula_active_maximum_proliferation_depth", "active_skill_base_area_of_effect_radius"}
 
 
+def test_the_decay_rows_are_named_for_the_coverage_of_both_opt_in_paths():
+    from pob2opt.combat import ailments
+    assert ailments.ROW_NAMES["decay_inflicted_+%"] == ailments.ROW_NAMES["support_decay_decay_inflicted_+%_final"] == ("DecayInflicted",)
+
+
 def test_the_coverage_map_reads_the_same_claims():
     import coverage_map
     assert coverage_map.wrath_claims() is dwm.CLAIMS

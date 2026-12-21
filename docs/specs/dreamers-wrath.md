@@ -67,8 +67,15 @@ Every choice here is the engine's; the client states none of it.
    counts exactly those for the Herald and Dreamer's Wrath. The Decay indicator value, the proliferation, the radius and the snap delays are
    reported or left unread and not counted. The committed map (`docs/evidence/COVERAGE-MAP/`) was produced before these claims and is not
    regenerated here: a rerun should move the Herald and Dreamer's Wrath from missing to partial (unverified).
-   `score_ailments` does not move the `DecayInflicted` rows of increased Decay inflicted nodes (its row names have no entry for them); this score
-   does (`decay_nodes`: coverage 1/3 to 1), so the two opt-in paths count that stat differently until the ailments layer gets the same entry.
+   Both opt-in paths move the `DecayInflicted` rows of increased Decay inflicted (`ailments.ROW_NAMES` names them; `decay_nodes`: coverage 1/3 to 1).
+8. **Effectiveness is not applied to the 1 chaos per Decay.** The explosion set has `BaseEffectiveness` 1 and `IncrementalEffectiveness` 0.2735.
+   Evidence (layout-inferred, not read from the executable): the 1 is a constant stat (`ConstantStatsValues`), and the set has no per-level
+   stat at all; effectiveness is the column that generates per-level resolved values (`BaseResolvedValues`, the damage stats of
+   `typed_damage`), which are already in the client rows the engine reads. 9670 stat sets carry a `BaseEffectiveness` (1 is the default) and 6668 of them
+   have no per-level stat; other flat per-X constants sit unscaled in sets with `BaseEffectiveness` 1 (`off_hand_minimum_added_physical_damage_per_5_shield_armour`
+   3, `detonating_arrow_all_damage_%_to_gain_as_fire_per_stage` 120), and the text "Deals {0} [Chaos] damage per [Decay] [Consume|Consumed]" has no
+   handler that scales {0}. So the base damage is 1 per Decay at every gem level. Whether the game scales it by the actor level is unverified;
+   if it did, the explosion damage would grow with the level (a factor of `1 + 0.2735 x (actor level - 1)`), which no client text states.
 
 ## Result
 
@@ -89,14 +96,15 @@ stat set (no damage of its own, a crit chance, the modifiers) and the use rate o
 explosion's crit chance and crit multiplier, the damage per added chaos damage (PoB's explosion with a known flat chaos damage as its base,
 the slope of its average hit; the engine with the same amount as the base) with chaos, attack, general, area, melee (no effect) and crit damage
 modifiers and all together, and the use rate. 10 builds, 40 of 50 rows agree to 1e-6 relative (the level, crit chance, crit multiplier and damage per
-chaos of every build). **The 10 use-rate rows differ by one constant factor: PoB uses 1 second as the base use time of Dreamer's Wrath
-(`CalcOffence.lua` 3083 to 3085: the base time is 1 / (`AttackRate` or 1), and a main hand with no weapon rate gives 1; its `attackTime = 600`
-is read at line 2779, in the off hand pass), the client row says `AttackTime` 600 ms.** Attack speed scales both the same (1.06 against 1.7667
-at 6 percent). The engine follows the client row (`combat.timing.resolve`, as for every skill with an `AttackTime`); the client also holds
-`main_hand_base_weapon_attack_duration_ms` 500 on the set, which no rule here reads (what it applies to is unverified). Which of 600, 500 or
-1000 the game uses is unverified: the use time only sets the period, and a 1 second base would lower the explosion dps by the
-ratio of periods. No PoB row exists for the Decay consumed, the damage per use, the immunity or the rotation: they are the engine's own, and
-the tests state their values.
+chaos of every build). **The 10 use-rate rows differ by one constant factor (5/3): PoB uses 1 second as the base use time of Dreamer's Wrath, the client uses
+600 ms.** Attack speed scales both the same (1.06 against 1.7667 at 6 percent). The executable settles which one is the game's, client-consistent
+and layout-inferred (the functions were read by address, not run): `main_hand_total_base_attack_duration_ms` (around RVA 0x27110c0) takes, in
+order, `active_skill_base_attack_time_override`, the cast time if `cast_time_overrides_attack_duration`, `main_hand_base_weapon_attack_duration_ms`
+(the 500 ms of the set, so only the fallback weapon duration) and finally the unarmed time, and adds `additional_weapon_base_attack_time_ms`; the
+setter at 0x229f15e fills the override from `GrantedEffectsPerLevel.AttackTime` (600). The engine keeps 600 ms (`combat.timing.resolve`, as for
+every skill with an `AttackTime`). PoB's 1 second is a PoB artefact (`CalcOffence.lua` 3083 to 3085: the base time is 1 / (`AttackRate` or 1), and
+its `attackTime` is read at line 2779 in the off hand pass only). No PoB row exists for the Decay consumed, the damage per use, the immunity or
+the rotation: they are the engine's own, and the tests state their values.
 
 ## Not modelled
 

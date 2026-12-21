@@ -4,12 +4,12 @@
    "by_category": {
     "mods": 316,
     "passives": 155,
-    "skills": 944,
+    "skills": 939,
     "supports": 46
    },
    "by_status": {
     "ignored": 4,
-    "missing": 1457
+    "missing": 1452
    },
    "examples": [
     "+1_spirit_per_X_energy_shield_on_body_armour",
@@ -23,7 +23,7 @@
    "top_reasons": [
     [
      "auras, buffs and reservation: the engine has no effect model",
-     936
+     931
     ],
     [
      "open subject",
@@ -34,8 +34,8 @@
      75
     ]
    ],
-   "unlocks_stats": 609,
-   "unlocks_units": 1461,
+   "unlocks_stats": 606,
+   "unlocks_units": 1456,
    "work": "aura, herald, buff and persistent effects with reservation and magnitude"
   },
   {
@@ -1822,18 +1822,18 @@
     "conditional": 0,
     "gate": 0,
     "ignored": 0,
-    "missing": 6818,
-    "modeled": 755,
+    "missing": 6813,
+    "modeled": 760,
     "neutral": 0,
     "partial": 12
    },
-   "coverage": 0.099539,
+   "coverage": 0.100198,
    "distinct_stats": 1872,
    "entities": {
     "coverage": 0.002782,
-    "missing": 436,
+    "missing": 435,
     "modeled": 2,
-    "partial": 281,
+    "partial": 282,
     "total": 719
    },
    "groups": {
@@ -1856,13 +1856,13 @@
       "conditional": 0,
       "gate": 0,
       "ignored": 0,
-      "missing": 194,
-      "modeled": 0,
+      "missing": 189,
+      "modeled": 5,
       "neutral": 0,
       "partial": 0
      },
-     "coverage": 0.0,
-     "modeled": 0,
+     "coverage": 0.025773,
+     "modeled": 5,
      "units": 194
     },
     "ascendancy hit": {
@@ -2048,7 +2048,7 @@
      "units": 158
     }
    },
-   "modeled": 755,
+   "modeled": 760,
    "units": 7585
   },
   "supports": {
@@ -2141,8 +2141,8 @@
    "units": 417
   },
   "auras, buffs and reservation": {
-   "coverage": 0.013504,
-   "modeled": 20,
+   "coverage": 0.01688,
+   "modeled": 25,
    "units": 1481
   },
   "bleeding and poison": {
@@ -2297,19 +2297,19 @@
   }
  },
  "overall": {
-  "balanced": 0.159207,
+  "balanced": 0.159371,
   "by_status": {
    "conditional": 2387,
    "gate": 2,
    "ignored": 102,
-   "missing": 20437,
-   "modeled": 5519,
+   "missing": 20432,
+   "modeled": 5524,
    "neutral": 34,
    "partial": 386
   },
-  "coverage": 0.191187,
-  "families_mean": 0.179145,
-  "modeled": 5519,
+  "coverage": 0.19136,
+  "families_mean": 0.179242,
+  "modeled": 5524,
   "units": 28867
  },
  "pins": {
