@@ -1,0 +1,98 @@
+{
+ "ambush_on_arctic": {
+  "reserved": 36,
+  "spirit": 100
+ },
+ "atmospheric_mana": {
+  "reserved": 60,
+  "spirit": 100
+ },
+ "clarity": {
+  "reserved": 40,
+  "spirit": 100
+ },
+ "clarity_dialla_eff_20": {
+  "reserved": 30,
+  "spirit": 100
+ },
+ "dialla": {
+  "reserved": 27,
+  "spirit": 100
+ },
+ "dialla_ambush_on_arctic": {
+  "reserved": 32,
+  "spirit": 100
+ },
+ "dominating": {
+  "reserved": 0,
+  "spirit": 100
+ },
+ "eff_20": {
+  "reserved": 25,
+  "spirit": 100
+ },
+ "eff_7": {
+  "reserved": 28,
+  "spirit": 100
+ },
+ "eff_aura_on_aura": {
+  "reserved": 25,
+  "spirit": 100
+ },
+ "eff_aura_on_herald": {
+  "reserved": 30,
+  "spirit": 100
+ },
+ "eff_herald_on_aura": {
+  "reserved": 30,
+  "spirit": 100
+ },
+ "eff_herald_on_herald": {
+  "reserved": 25,
+  "spirit": 100
+ },
+ "eff_more_50": {
+  "reserved": 20,
+  "spirit": 100
+ },
+ "eff_spirit_20": {
+  "reserved": 25,
+  "spirit": 100
+ },
+ "herald": {
+  "reserved": 30,
+  "spirit": 100
+ },
+ "pool_equipment_15_inc_7": {
+  "reserved": 30,
+  "spirit": 123
+ },
+ "pool_flat_20": {
+  "reserved": 30,
+  "spirit": 120
+ },
+ "pool_flat_30_inc_20": {
+  "reserved": 30,
+  "spirit": 156
+ },
+ "pool_inc_20": {
+  "reserved": 30,
+  "spirit": 120
+ },
+ "reservation_inc_20": {
+  "reserved": 36,
+  "spirit": 100
+ },
+ "reservation_inc_20_eff_20_more_50": {
+  "reserved": 20,
+  "spirit": 100
+ },
+ "vitality": {
+  "reserved": 50,
+  "spirit": 100
+ },
+ "wp": {
+  "reserved": 30,
+  "spirit": 100
+ }
+}

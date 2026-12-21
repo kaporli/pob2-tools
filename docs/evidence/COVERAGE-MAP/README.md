@@ -11,13 +11,13 @@ Steam build 27491293, schema `b7b9b258...`. Snapshot hashes (SHA-256): `client_s
 
 | Category | Coverage | modeled | modeled_declared | partial | conditional | neutral | ignored | gate | missing | Units |
 |---|---|---|---|---|---|---|---|---|---|---|
-| overall (pooled, CI tracked) | 27.06% | 7811 | 107 | 425 | 625 | 34 | 102 | 2 | 19761 | 28867 |
+| overall (pooled, CI tracked) | 29.80% | 8602 | 107 | 681 | 619 | 34 | 102 | 2 | 18720 | 28867 |
 | skills | 10.09% | 765 | 0 | 12 | 0 | 0 | 0 | 0 | 6808 | 7585 |
 | supports | 9.82% | 152 | 0 | 10 | 0 | 34 | 102 | 2 | 1248 | 1548 |
-| mods (rollable, unique, implicit, runes, soul cores) | 33.89% | 4479 | 11 | 323 | 289 | 0 | 0 | 0 | 8115 | 13217 |
-| passives (tree, ascendancies, keystones) | 37.06% | 2415 | 96 | 80 | 336 | 0 | 0 | 0 | 3590 | 6517 |
-| balanced (mean of the four) | 22.71% | | | | | | | | | |
-| mechanic families (mean of 35) | 22.07% | | | | | | | | | |
+| mods (rollable, unique, implicit, runes, soul cores) | 37.66% | 4978 | 11 | 555 | 283 | 0 | 0 | 0 | 7390 | 13217 |
+| passives (tree, ascendancies, keystones) | 41.54% | 2707 | 96 | 104 | 336 | 0 | 0 | 0 | 3274 | 6517 |
+| balanced (mean of the four) | 24.78% | | | | | | | | | |
+| mechanic families (mean of 35) | 24.99% | | | | | | | | | |
 
 Statuses: `partial` is scored only in an opt-in model (Mana) or a mix; `conditional` needs a condition nothing evaluates;
 `neutral`, `ignored` and `gate` are support stats the catalog sets apart and does not apply; `missing` has no reader, no consumer
@@ -37,6 +37,14 @@ Groups: item prefix mods 42.38%, item suffix 23.54%, item unique 23.28%, item im
 18.87%, notable 15.63%, ascendancy small 29.91%, ascendancy notable
 1.84%, keystone 15.79%. Skills: hit skills 19.49% of their stats (gems), item-granted
 19.28%, ascendancy-granted 30.30%; minion delivery 0.86% to 4.49% by grant (the stats the opt-in minion model reads), other delivery and effect families 0%. Deployed skills (#333): the nine oracle-compared deployers, their hit children, four mod stats and one support stat are modeled in the opt-in deployables model (18.86% to 19.12% overall; only stats a scorer path consumes as numbers; `docs/specs/deployables.md`).
+
+## Change in #351 (Spirit, reservation and auras)
+
+Against main before this PR (overall 29.26%, modeled 8447, balanced 24.42%, families mean 24.69%): overall 29.80% (modeled 8602, +155), balanced
+24.78%, families mean 24.99%. The "auras, buffs and reservation" family went from 2.43% (37 of 1520 units) to 11.97% (182). A stat counts as modeled
+when `ClientScorer` (opt-in, `hashes={"spirit": ...}`) consumes it in the Spirit pool, the reservation of a skill, its efficiency or the minion and
+Life reservation (`catalog.spirit_reservation.READ`); stats the client names and the model does not read stay missing. Spec
+`docs/specs/spirit-reservation.md`, evidence `docs/evidence/spirit-reservation/`.
 
 ## Change in #354 (leech, regeneration and recovery)
 
@@ -105,21 +113,21 @@ overall 27.06% (modeled 7811, modeled_declared 107, conditional 625), mods 33.89
 
 | Rank | Package | Stats | Units |
 |---|---|---|---|
-| 1 | auras, buffs and reservation | 616 | 1482 |
-| 2 | triggers and meta skills | 604 | 1534 |
-| 3 | minions and companions | 603 | 1446 |
-| 4 | charges and resource economy | 392 | 864 |
-| 5 | shock, freeze, chill and electrocute | 322 | 793 |
-| 6 | item properties | 275 | 465 |
-| 7 | totems, ballistae and banners | 261 | 637 |
-| 8 | stun, pin and crowd control | 233 | 511 |
-| 9 | traps and mines | 231 | 635 |
-| 10 | light, visuals and other utility | 228 | 1235 |
+| 1 | triggers and meta skills | 607 | 1587 |
+| 2 | minions and companions | 601 | 1440 |
+| 3 | auras, buffs and reservation | 595 | 1338 |
+| 4 | charges and resource economy | 393 | 865 |
+| 5 | shock, freeze, chill and electrocute | 324 | 795 |
+| 6 | totems, ballistae and banners | 260 | 636 |
+| 7 | stun, pin and crowd control | 235 | 513 |
+| 8 | traps and mines | 231 | 635 |
+| 9 | light, visuals and other utility | 228 | 1235 |
+| 10 | bleeding and poison | 228 | 613 |
 | 11 | skill timing: cooldown, duration, speed, cost | 225 | 661 |
-| 12 | flasks and charms | 224 | 354 |
-| 13 | leech, regeneration and recovery | 223 | 1168 |
-| 14 | bleeding and poison | 212 | 586 |
-| 15 | projectiles, chain and fork | 211 | 803 |
+| 12 | flasks and charms | 223 | 353 |
+| 13 | projectiles, chain and fork | 211 | 803 |
+| 14 | leech, regeneration and recovery | 202 | 746 |
+| 15 | curses, marks and warcries | 194 | 539 |
 
 The full table, the groups and the family coverage are in `coverage-map.md`. "conditions and enemy states" holds every conditional unit:
 the work is evaluating the condition, not the stat. "light, visuals and other utility" is the family of stats whose id names art,
