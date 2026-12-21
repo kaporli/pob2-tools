@@ -17,6 +17,10 @@ Families:
 * scenario state, declared count: states and counts with no source in the build (ground, stealth, empowerment, rage): `Scenario.declared`
   and `Scenario.counts` give them; without a value the uptime is 0 and the basis "no source".
 * skill: "with Spells that cost Life".
+* build facts (#357, remaining): block chance and overcapped block (shield base block from ShieldTypes), unreserved Spirit, worn charms,
+  allocated keystones, socketed Idols and other augments (pools); "while no Mana is Reserved" (no mana reservation source in the client);
+  "while you have no Life Flask uses left" (the flask model's charges from full over the window); Runic Ward full, low and missing
+  (`combat.ward`); the seconds an enemy has been ignited (the ignite state over the time of one kill).
 """
 from __future__ import annotations
 
@@ -41,6 +45,13 @@ POOLS = (
     (re.compile(r"^per (\d+)% (Fire|Cold|Lightning|Chaos) Resistance you have$", re.I), lambda m: ("Resist:" + m[2].lower(), int(m[1]))),
     (re.compile(r"^per (\d+)% (Fire|Cold|Lightning|Chaos) Resistance above 75%$", re.I), lambda m: ("ResistAbove75:" + m[2].lower(), int(m[1]))),
     (re.compile(r"^per (\d+) of the lowest of Armour and Evasion Rating$", re.I), lambda m: ("MinArmourEvasion", int(m[1]))),
+    (re.compile(r"^per (\d+)% Chance to Block(?: Attack Damage)?$", re.I), lambda m: ("Block", int(m[1]))),
+    (re.compile(r"^per Overcapped Block chance$", re.I), lambda m: ("OvercappedBlock", 1)),
+    (re.compile(r"^per (\d+) Unreserved Spirit$", re.I), lambda m: ("UnreservedSpirit", int(m[1]))),
+    (re.compile(r"^per Charm$", re.I), lambda m: ("Charm", 1)),
+    (re.compile(r"^per allocated Keystone$", re.I), lambda m: ("Keystone", 1)),
+    (re.compile(r"^per Idol in your Equipment$", re.I), lambda m: ("Idol", 1)),
+    (re.compile(r"^per non-Idol Augment in your Equipment$", re.I), lambda m: ("NonIdolAugment", 1)),
     (re.compile(r"^per (\d+) (?:Item )?(Armour and Evasion|Armour|Evasion Rating|Energy Shield) on Equipped (Helmet|Boots|Gloves|Body Armour|Shield)$",
                 re.I), lambda m: (f"Slot:{_SLOTS[m[3].lower()]}:{'+'.join(_DEFENCES[m[2].lower()])}", int(m[1]))),
 )
@@ -77,6 +88,11 @@ SCENARIO_STATES = (
     (re.compile(r"^with (?:arrows that Fork|Hits to Targets they Pierce)$", re.I), "projectile_path", False,
      "whether a projectile forks or pierces depends on the layout of the targets"),
     (re.compile(r"^while Bleeding$", re.I), "self_bleed", False, "the chance of an enemy hit to bleed is not in the enemy profile"),
+    (re.compile(r"^for Bone Spells remove 1 Defiler if able to$", re.I), "defiler", ("Bone", "Spell"),
+     "Defiler is a Buff another skill grants (KeywordPopups Defiler: up to 10, from the bones of corpses); the build does not list it"),
+    (re.compile(r"^for Spells which do not already consume Power Charges consume a Power Charge if able to$", re.I), "spell_power_charge",
+     ("Spell",), "a Power Charge at the cast depends on the Power Charge economy with one consumed per cast (the charge model); "
+                 "a Spell that already consumes Power Charges does not get it"),
 )
 SCENARIO_COUNTS = (
     (re.compile(r"^for Every (?:(?P<n>\d+) )?Rage$", re.I), "rage", "Rage depends on the hits dealt and taken over time"),
@@ -93,7 +109,21 @@ SCENARIO_COUNTS = (
     (re.compile(r"^for each time they have Pierced$", re.I), "pierced", "the pierces of a projectile depend on the targets' layout"),
     (re.compile(r"^for each time they have Chained$", re.I), "chained", "the chains of a projectile depend on the targets' layout"),
     (re.compile(r"^per (?P<n>\d+)% of target's Armour that is Broken$", re.I), "armour_broken_pct", "the share of the target's Armour that is Broken (Armour Break is a state of the enemy)"),
+    (re.compile(r"^per Grand Spectrum$", re.I), "unique_jewels",
+     "Grand Spectrum is a unique jewel; the jewel model refuses unique jewels, so the count is declared (Build.spirit_inputs unique_jewels)"),
+    (re.compile(r"^per Red Socket$", re.I), "red_sockets",
+     "the client gives augment sockets no colour (no socket colour column or stat in the tables), so the build cannot count red sockets"),
+    (re.compile(r"^per (?P<n>\d+)% of maximum Life they have missing$", re.I), "minion_missing_life_pct",
+     "the minions' missing Life: the minion model has no damage taken"),
+    (re.compile(r"^for When you Shapeshift to Human form, per second you were Shapeshifted, up to a maximum of \d+%, for \d+ seconds$", re.I),
+     "seconds_shapeshifted", "the seconds spent in a Shapeshift form before reverting are the rotation the player chooses"),
 )
+WARD = re.compile(r"^while on (full|Low) Runic Ward$|^while (missing) Runic Ward$", re.I)
+NO_MANA_RESERVED = re.compile(r"^while no Mana is Reserved$", re.I)
+NO_LIFE_FLASK = re.compile(r"^while you have no Life Flask uses left$", re.I)
+EVER_IGNITED = re.compile(r"^for Enemies Ignited by you permanently for each second they have ever been Ignited by you, up to a maximum of \d+%$",
+                          re.I)
+WEAPONS = re.compile(r"^with Weapons$", re.I)
 
 
 def classify(w):
@@ -138,6 +168,17 @@ def classify(w):
             return ("derived", "declared count", name, per, why)
     if re.match(r"^per Power of target$", w, re.I):
         return ("derived", "count", "power", 1)
+    m = WARD.match(w)
+    if m:
+        return ("derived", "ward", (m.group(1) or m.group(2)).lower())
+    if NO_MANA_RESERVED.match(w):
+        return ("derived", "reservation", "no_mana")
+    if NO_LIFE_FLASK.match(w):
+        return ("derived", "flask", "no_life_uses")
+    if EVER_IGNITED.match(w):
+        return ("derived", "ailment time", "ignite", 1)
+    if WEAPONS.match(w):
+        return ("derived", "gear", "weapons")
     return None
 
 
@@ -145,6 +186,16 @@ def needs_mana_model(info):
     """True when the derivation reads the opt-in mana model (`ClientScorer(mana=True)`): without it the condition has no source."""
     return info[1] == "skill cost" or (info[1] == "resource" and info[2] in ("full_mana", "not_low_mana")) or (
         info[1] == "recent count" and info[2] == "mana_spent")
+
+
+def opt_in_model(info):
+    """The opt-in model a derivation reads ("mana": `ClientScorer(mana=True)`, "flasks": `ClientScorer(flasks=)` with `Build.flasks`),
+    else "". Without it the condition has no source, so a row that needs it is not counted as modeled."""
+    if needs_mana_model(info):
+        return "mana"
+    if info[1] == "flask" or (info[1] == "pool" and info[2] == "Charm"):
+        return "flasks"
+    return ""
 
 
 def scenario_only(info):
@@ -362,13 +413,87 @@ def _recent_count(info, facts, rates, scenario, window_s, recently_s=4):
 
 
 def _scenario_state(info, facts, scenario):
-    name, attack, why = info[2], info[3], info[4]
-    if attack and "Attack" not in facts.tags:
-        return 0.0, "sources", {"note": f"{name} applies to Attacks only: the main skill is not one"}
+    name, need, why = info[2], info[3], info[4]
+    need = ("Attack",) if need is True else tuple(need or ())  # the skill types the state applies to
+    if any(t not in facts.tags for t in need):
+        return 0.0, "sources", {"note": f"{name} applies to {' '.join(need)} skills only: the main skill is not one"}
     return 0.0, "no source", {"note": why + ": declare it (Scenario.declared)"}
 
 
-DERIVES = ("enemy life", "self ailment", "resource", "leech", "recent count", "scenario state", "declared count", "count", "skill cost")
+def _flask_uses(facts, window_s):
+    """"while you have no Life Flask uses left": each worn Life flask from full at the start of the window, used whenever it has the
+    charges of a use and its recovery has ended (the flask model's use rule), refilled by its charge gain; the share of the window in
+    which no Life flask has the charges of a use."""
+    rows = facts.flasks
+    if rows is None:
+        return 0.0, "no source", {"note": "needs the flask model (ClientScorer(flasks=) and Build.flasks)"}
+    life = [r for r in rows if r["kind"] == "life"]
+    if not life:
+        return 1.0, "sources", {"note": "no Life flask worn: no Life flask use is left"}
+    empty = None
+    for r in life:
+        spans = _empty_spans(r, window_s)
+        empty = spans if empty is None else _intersect(empty, spans)
+    share = sum(b - a for a, b in empty) / window_s
+    return min(1.0, share), "sources", {"flasks": [r["name"] for r in life], "window_s": window_s,
+                                        "note": "from full at the start of the window; a use whenever the charges and the recovery allow it"}
+
+
+def _empty_spans(row, window_s):
+    """[(start, end)] of the window in which one flask holds fewer charges than a use takes (a free use chance lowers the cost of a use
+    to its expected value)."""
+    used = row["charges_used"] * (1 - row.get("free_chance_percent", 0) / 100)
+    top, gain = row["max_charges"], row["gain"]["per_s"]
+    if used <= 0:
+        return []
+    if top < used:
+        return [(0.0, window_s)]
+    wait = row.get("recovery_time_s") or 0.0
+    t, charges, ready, spans = 0.0, float(top), 0.0, []
+    for _ in range(100000):
+        if t >= window_s:
+            break
+        if charges + 1e-9 >= used:
+            if t + 1e-12 < ready:  # the recovery of the last use still runs
+                charges = min(top, charges + gain * (ready - t))
+                t = ready
+                continue
+            charges -= used
+            ready = t + wait
+            continue
+        if gain <= 0:
+            spans.append((t, window_s))
+            break
+        t2 = t + (used - charges) / gain
+        spans.append((t, min(t2, window_s)))
+        charges, t = used, t2
+    return spans
+
+
+def _intersect(a, b):
+    out = []
+    for x0, x1 in a:
+        for y0, y1 in b:
+            lo, hi = max(x0, y0), min(x1, y1)
+            if hi > lo:
+                out.append((lo, hi))
+    return out
+
+
+def _ignited_seconds(facts, rates):
+    """The whole seconds a target has been ignited by you, at the middle of one kill: the ignite uptime times half the time a kill takes
+    (monster life over the build's dps), rounded down (a lower bound)."""
+    from . import conditions
+    u, _, _ = conditions._hit_state("ignite", facts, rates["hit"])
+    if not facts.monster_life or not facts.dps:
+        return None, "no source", {"count": 0, "note": "needs Build.enemy_level, the monsters snapshot and a dps"}
+    kill_s = facts.monster_life / facts.dps
+    return None, "sources" if u else "no source", {"count": int(u * kill_s / 2), "ignite_uptime": u, "seconds_per_kill": kill_s,
+                                                   "note": "ignited seconds at the middle of a kill, whole seconds"}
+
+
+DERIVES = ("enemy life", "self ailment", "resource", "leech", "recent count", "scenario state", "declared count", "count", "skill cost",
+           "ward", "reservation", "flask", "ailment time")
 
 
 def derive(info, facts, rates, scenario, window_s):
@@ -388,9 +513,21 @@ def derive(info, facts, rates, scenario, window_s):
     if family == "declared count":
         name, per, why = info[2], info[3], info[4]
         entry = scenario.counts.get(name)
+        if entry is None and name in facts.declared_counts:  # a count the build declares (Build.spirit_inputs)
+            entry = (facts.declared_counts[name], "Build.spirit_inputs")
         if entry is None:
             return None, "no source", {"count": 0, "note": why + f": declare Scenario.counts[{name!r}]"}
         return None, "declared", {"count": int(entry[0]) // per, "label": entry[1]}
+    if family == "ward":
+        from . import ward
+        return ward.state(info[2], facts.ward, facts.survival, scenario, window_s)
+    if family == "reservation":
+        return 1.0, "sources", {"note": "no Mana reservation in the client: no skill or mod row holds a mana reservation stat and the "
+                                        "skills' Reservation column is Spirit (Life where a stat says so)"}
+    if family == "flask":
+        return _flask_uses(facts, window_s)
+    if family == "ailment time":
+        return _ignited_seconds(facts, rates)
     if family == "count":
         kw = facts.keywords
         if not kw or "monster_power" not in kw:

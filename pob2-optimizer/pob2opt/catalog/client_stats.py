@@ -255,9 +255,31 @@ def _join_fragments(needs):
     return out
 
 
-def _result(templates=None, requires=(), reason="", scale="", signed=False, sign=1):
-    return {"templates": templates, "requires": tuple(requires), "reason": reason, "scale": scale, "signed": signed,
-            "sign": sign}
+def _join_scope(scope, tails):
+    """The scope piece ("for Enemies", "for When you Shapeshift to Human form,") and the tail pieces: a scope that cannot stand alone (a stem
+    of `_STEM`, or one ending in a comma) takes the first tail piece; the tail pieces are already joined among themselves."""
+    if scope and tails and (_STEM.match(scope[-1]) or scope[-1].endswith(",")):
+        return scope[:-1] + [scope[-1] + " " + tails[0]] + list(tails[1:])
+    return list(scope) + list(tails)
+
+
+def _result(templates=None, requires=(), reason="", scale="", signed=False, sign=1, per_value=None):
+    out = {"templates": templates, "requires": tuple(requires), "reason": reason, "scale": scale, "signed": signed, "sign": sign}
+    if per_value is not None:
+        out["per_value"] = per_value
+    return out
+
+
+_LITERAL = re.compile(r"^\+?(\d+)%? ")
+
+
+def _per_value(text, needs):
+    """The fixed amount of a stat whose value is the divisor of its condition ("+1 to Maximum Energy Shield per {0} Maximum Life":
+    the row adds 1 per that many Life), else None. The amount is the number the text states; the stat value goes into the condition."""
+    if not any("{0" in n for n in needs):
+        return None
+    m = _LITERAL.match(stat_text.clean(text))
+    return int(m.group(1)) if m else None
 
 
 def derive(stat, row, entry, lex=None):
@@ -365,15 +387,16 @@ def _single(stat, entry, lex):
         else:
             needs.append(f"for {scope}")
     t2, k2, w2, n2 = _tails(tail, lex)
-    tags, keywords, weapons, needs = tags + t2, keywords + k2, w2, needs + n2
+    tags, keywords, weapons, needs = tags + t2, keywords + k2, w2, _join_scope(needs, n2)
+    per = _per_value(pos["text"], needs)
     if rows_ is None:
         if not plain:
             subject = _subject(parsed["rest"], {**lex, "by_length": [], "kind_length": {}}, None)[1]
         name = f"text:{_slug(subject)}" if plain else f"text:{kind.lower()}:{_slug(subject)}"
         return _result([_template(name, kind, tags, keywords, weapons, open_=True)], needs, scale=scale, signed=signed,
-                       sign=wording)
+                       sign=wording, per_value=per)
     return _result([_template(n, kind, set(t) | set(tags), keywords, weapons) for n, t in rows_], needs, scale=scale,
-                   signed=signed, sign=wording)
+                   signed=signed, sign=wording, per_value=per)
 
 
 def _several(stat, entry, lex):
@@ -424,18 +447,22 @@ def _several(stat, entry, lex):
         needs.append(subject)
     t2, k2, w2, n2 = _tails(rest[len(subject):].strip(), lex)
     name = ("Thorns" if p["thorns"] else "") + types[p["dtype"].lower()] + ("Min" if index == 0 else "Max")
-    return _result([_template(name, "BASE", set(tags) | set(t2), set(keywords) | set(k2), w2)], needs + n2)
+    return _result([_template(name, "BASE", set(tags) | set(t2), set(keywords) | set(k2), w2)], _join_scope(needs, n2))
 
 
 def rows(stat, value, source, result):
     """Rows (the passives row shape plus `requires`, `scale`, and `unapplied` when no consumer reads the name) of one
     stat line from derive()'s result."""
     out = []
+    requires, amount = result["requires"], value
+    if result.get("per_value") is not None:  # the stat value is the divisor of the condition: the row adds the stated amount per that many
+        requires = tuple(re.sub(r"\{0[^}]*\}", str(value), w) for w in requires)
+        amount = result["per_value"]
     for t in result["templates"]:
         row = {"source": source, "stat": stat, "name": t["name"], "kind": t["kind"], "value": value,
                "damage_types": _DAMAGE.get(t["name"]), "tags_required": tuple(t["tags"]),
-               "keywords_required": tuple(t["keywords"]), "requires": result["requires"]}
-        row["value"] = value * result["sign"]
+               "keywords_required": tuple(t["keywords"]), "requires": requires}
+        row["value"] = amount * result["sign"]
         if result["scale"]:
             row["scale"] = result["scale"]
         if t["weapons"]:

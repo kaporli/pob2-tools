@@ -241,8 +241,10 @@ def test_the_recorded_pob_rows_agree_and_the_open_list_is_recorded():
     rows = json.loads((root / "count-rows.json").read_text(encoding="utf-8"))["rows"]
     assert len(rows) == 19 and all(r["agree"] for r in rows)
     open_ = json.loads((root / "open-wordings.json").read_text(encoding="utf-8"))
-    assert open_["open_wordings"] == len(open_["rows"]) == 29 and open_["open_occurrences"] == sum(r["occurrences"] for r in open_["rows"])
-    assert all(r["searched"] for r in open_["rows"])
+    assert open_["open_wordings"] == len(open_["rows"]) == 0 and open_["open_occurrences"] == sum(r["occurrences"] for r in open_["rows"])
+    assert len(open_["settled"]) == 29 and all(r["searched"] and r["settled_as"] for r in open_["settled"])
+    for r in open_["settled"]:  # each settled wording is derived by the uptime model now, or filed under a scope family
+        assert up.classify(r["read_as"], 4) is not None or r["settled_as"].startswith("scope: "), r["wording"]
 
 
 def test_a_cap_in_the_counted_wording_stops_the_rows_total():

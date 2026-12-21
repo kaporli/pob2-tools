@@ -474,6 +474,16 @@ class ClientScorer:
             replay.enable_mana()
         self._drain = {(r["effect_id"], r["level"]): any(c["type_id"] == "ManaPerMinute" for c in r["components"])
                        for r in costs["levels"]}
+        # #357: the Ward a skill spends (CostTypes Ward per use, WardPercent of the maximum per use, WardPerMinute)
+        self._ward_costs = {}
+        for r in costs["levels"]:
+            ward = {}
+            for c in r["components"]:
+                key = {"Ward": "flat", "WardPercent": "percent", "WardPerMinute": "per_s"}.get(c["type_id"])
+                if key:
+                    ward[key] = ward.get(key, 0) + c["amount"] / (c.get("divisor") or 1)  # WardPerMinute: divisor 60, per second
+            if ward:
+                self._ward_costs[(r["effect_id"], r["level"])] = tuple(sorted(ward.items()))
 
     darkness = None  # #311 (opt-in): the catalog.darkness/1 snapshot, set by `from_client` when given a "darkness" hash
     conditions = None  # #343 (opt-in): the catalog.condition_keywords/1 snapshot, set by `from_client` when given a "conditions" hash
@@ -819,7 +829,7 @@ class ClientScorer:
                 scenario = self._derive_kills(build, scenario, base)
             except ValueError as exc:
                 return UptimeScore(community, None, (), {}, (), (str(exc),), 0)
-        facts = self._condition_facts(build, enemy, scenario, base, probe, stats)
+        facts = self._condition_facts(build, enemy, scenario, base, probe, stats, flask_rep)
         rates = up.trigger_rates(float(base.rate), base.hit_pct, probe["crit_pct"], probe["melee"], scenario, hit_rate, bow, enabled,
                                  facts=facts)
         states = {t: up.charge_state(t, stats, snap, rates, scenario) for t in up.TYPES}
@@ -875,8 +885,10 @@ class ClientScorer:
         return replace(scenario, kill_rate=rate, derive_kills=False,
                        kill_basis=f"derived: dps {float(base.dps):.6g} / monster life {life} at level {build.enemy_level} (DefaultMonsterStats)")
 
-    def _condition_facts(self, build, enemy, scenario, base, probe, stats):
-        """`combat.conditions.Facts`: the skill's types, the worn weapons, the pools and the states of the enemy the hits inflict."""
+    def _condition_facts(self, build, enemy, scenario, base, probe, stats, flask_rep=None):
+        """`combat.conditions.Facts`: the skill's types, the worn weapons, the pools and the states of the enemy the hits inflict.
+        #357: block, unreserved Spirit, charms (the flask report), keystones and augments as counted pools, the Runic Ward pool, the
+        flask rows and the counts the build declares."""
         from ..combat import conditions as cond
         kw = self.conditions
         classes = {w["base_id"]: w["class_id"] for w in self.weapons}
@@ -909,6 +921,9 @@ class ClientScorer:
                     for key in ("armour", "evasion", "energy_shield"):
                         pools[f"Slot:{item['slot']}:{key}"] = row[key]
                     pools[f"Slot:{item['slot']}:armour+evasion"] = row["armour"] + row["evasion"]
+        pools.update(self._fact_pools(build, stats, kw, probe, flask_rep))
+        from ..combat import ward as ward_module
+        ward = ward_module.pool(stats, build.items, self.armour, pools.get("Life"), kw, self._ward_cost(build), float(base.rate))
         monster_life = None
         if self.monsters is not None and build.enemy_level in (self.monsters or {}):
             monster_life = float(self.monsters[build.enemy_level].life)
@@ -921,7 +936,70 @@ class ClientScorer:
         return cond.Facts(kw, frozenset(self.replay.skill_tags(build.skill)), tuple(weapons), shield, offhand, build.level, len(build.items),
                           pools, any(st == LOW_LIFE_STAT and v for _, st, v in stats), probe.get("survival"), states,
                           build.rarity, None if build.distance is None else float(build.distance), totals, monster_life,
-                          float(base.dps) / hit_events if hit_events else None, taken, hit_rate, self.elemental)
+                          float(base.dps) / hit_events if hit_events else None, taken, hit_rate, self.elemental, ward,
+                          None if flask_rep is None else tuple(flask_rep["flasks"]), dict(build.spirit_inputs), float(base.dps))
+
+    def _ward_cost(self, build):
+        """{"flat", "percent", "per_s"} of the main skill's Ward cost (CostTypes Ward, WardPercent, WardPerMinute at its level), None when
+        it costs no Ward."""
+        row = self._ward_costs.get((build.skill, build.skill_level))
+        return dict(row) if row else None
+
+    def _fact_pools(self, build, stats, kw, probe, flask_rep):
+        """Counted pools of the build for the conditions (#357): Block and OvercappedBlock (the worn shield base's block chance, its local
+        and the global block stats, the client base maximum), UnreservedSpirit, Charm (worn charms the flask model keeps), Keystone
+        (allocated keystone nodes) and Idol and NonIdolAugment (socketed augments by their client type). A pool without its source is left
+        out, so the condition has no source."""
+        out = {}
+        kw = kw or {}
+        if "shield_block" in kw:
+            block = self._block(build, stats, kw)
+            if block is not None:
+                out["Block"], out["OvercappedBlock"] = block
+        spirit = probe.get("spirit")
+        if spirit is not None:
+            out["UnreservedSpirit"] = spirit["free"]
+        elif not build.reservations and not build.buffs and "Spirit" in (probe.get("totals") or {}):
+            out["UnreservedSpirit"] = probe["totals"]["Spirit"]  # no persistent skill: nothing is reserved
+        if flask_rep is not None:
+            out["Charm"] = sum(1 for r in flask_rep["flasks"] if r["kind"] == "charm")
+        if "keystones" in kw:
+            keys = set(kw["keystones"])
+            out["Keystone"] = sum(1 for n in set(build.nodes) if n in keys)
+        if "augment_types" in kw:
+            cores = [c for it in build.items for c in tuple(it.get("soul_cores", ())) + tuple(it.get("runes", ()))]
+            kinds = [kw["augment_types"].get(c) for c in cores]
+            if None not in kinds:
+                out["Idol"] = sum(1 for k in kinds if k == "Idol")
+                out["NonIdolAugment"] = len(kinds) - out["Idol"]
+        return out
+
+    @staticmethod
+    def _block(build, stats, kw):
+        """(block chance, overcapped block) in whole percent, or None without the base maximum. The client's code (executable, Steam build
+        27491293): the shield's block is (ShieldTypes.Block + `local_additional_block_chance_%`) x (100 + `local_block_chance_+%`) / 100 in
+        integers, truncated, and 0 with `local_no_block_chance` (function 0x2b72760); the uncapped chance is the base block times
+        max((100 + increases) / 100, 0) times max((100 + `block_chance_+%_final`) / 100, 0) in float32, rounded half away from zero (function
+        0x263b4f0); `block_%` = min(uncapped, maximum) (0x263c190) and `overcapped_block_%` = max(0, uncapped - maximum) (0x263c760). The
+        maximum is the client base (Character.ot) plus `additional_maximum_block_%`. Read here: the base block of the shield, `additional_block_%`
+        and `shield_block_%` (with a shield held), the increase `block_chance_+%`; the conditional increases of that function (sprinting,
+        surrounded, per mana, active block, per armour, tribute) and other conditional block stats are not read: a floor."""
+        if kw.get("block_max_base") is None:
+            return None
+        off = next((it for it in build.items if it.get("slot") == "Weapon 2"), None)
+        shield = kw["shield_block"].get(off.get("base_id")) if off is not None else None
+
+        def total(st, local=None):
+            return sum(v for src, s_, v in stats if s_ == st and (local is None or src.startswith(f"item:{local}:")))
+        own = 0
+        if shield is not None and not total("local_no_block_chance", "Weapon 2"):
+            n = (shield + total("local_additional_block_chance_%", "Weapon 2")) * (100 + total("local_block_chance_+%", "Weapon 2"))
+            own = n // 100 if n >= 0 else -(-n // 100)  # integer division toward zero
+        base = own + total("additional_block_%") + (total("shield_block_%") if shield is not None else 0)
+        f32, factor = spirit_module.f32, spirit_module._factor
+        chance = spirit_module.round_f32(f32(f32(float(base)) * factor(total("block_chance_+%"))) * factor(total("block_chance_+%_final")))
+        top = kw["block_max_base"] + total("additional_maximum_block_%")
+        return min(chance, top), max(0, chance - top)
 
     def _enemy_states(self, build, enemy, base, probe, stats, kw, scenario=None):
         """{state: {"chance", "duration_s", "basis", "reason"} or {"uptime", ...}} of the states the skill's hits put on the enemy.
@@ -1624,7 +1702,7 @@ class ClientScorer:
                          resist={name: v["capped"] for name, v in d["resistances"].items()},
                          survival=survival,
                          ailment_hit=(b.ranges, b.crit_multiplier, b.crit_pct, b.hit_pct, rate * bound.strikes),
-                         pools=pools, enemy_hit=hit)
+                         pools=pools, enemy_hit=hit, spirit=spirit_report)
         ranked = cov >= self.threshold
         reasons = () if ranked else (f"coverage {float(cov):.4f} below threshold {float(self.threshold):.4f}",)
         return self._finish(Score(

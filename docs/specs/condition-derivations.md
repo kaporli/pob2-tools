@@ -4,7 +4,7 @@ The largest unmodeled coverage family is the conditional stat ("while X", "if yo
 `ClientScorer.score_uptime(build, enemy, scenario)` (spec `condition-uptime.md`) each condition wording now gets an uptime or a count from
 the build and the scenario, and the score is the time average over the condition states. Defaults, `Score` and pinned digests are
 unchanged. Parent #80, #23. Code: `combat/conditions.py` (classify, derive), `combat/condition_states.py` (#357: more families),
-`catalog/condition_keywords.py` (client snapshot, schema /2),
+`catalog/condition_keywords.py` (client snapshot, schema /3 since the last #357 round: Ward rules, shield block, augment types, keystone nodes, base maximum block), `combat/ward.py` (Runic Ward),
 `combat/uptime.py` (`classify`, `evaluate_condition`, `weighted`), `evaluation/client_score.py` (`_condition_facts`, `_enemy_states`).
 
 ## Classification of the wordings in the client
@@ -41,6 +41,12 @@ The counts in this table are #350's. The counts after #357 are under Not derived
 | count (#357) | "per Power of target" | the monster power of `Build.rarity` | KeywordPopups Power (1, 2, 5, 20) |
 | skill cost (#357) | "with Spells that cost Life" | 1 when the main skill is a Spell and the mana report pays in Life | `mana_model` cost resource |
 | recent, more (#357) | "if you've Hit an Enemy with a Melee Attack Recently" | the melee hit stream | as "dealt a Melee Hit" |
+| build facts (#357, last round) | "per 1% / 2% / 5% Chance to Block (Attack Damage)", "per Overcapped Block chance", "per 10 Unreserved Spirit", "per Charm", "per allocated Keystone", "per Idol in your Equipment", "per non-Idol Augment in your Equipment", "per N Maximum Life" (a stat whose value is the divisor) | floor(total / N) of the build's block chance, overcapped block, free Spirit, worn charms, allocated keystones and socketed augments (model choices 37, 41, 42) | ShieldTypes.Block, `object_inherent_base_maximum_block_%_from_ot` (Character.ot, 50), KeywordPopups OvercappedBlock, SoulCores.Type, PassiveSkills.IsKeystone (`condition_keywords` /3); the Spirit report (#351); the flask report (#332) |
+| reservation (#357) | "while no Mana is Reserved" | 1: nothing in the client reserves Mana (model choice 41) | the mana reservation stats are referenced by no table row; GrantedEffectsPerLevel.Reservation is Spirit |
+| ward (#357) | "while on full Runic Ward", "while on Low Runic Ward", "while missing Runic Ward" | the Ward pool (`combat.ward.pool`), what the skill spends and the fatal hit of the survival window (model choice 38) | KeywordPopups Ward (absorbs fatal damage, 5 percent per second), LowWard (35 percent); ArmourTypes.Ward; CostTypes Ward, WardPercent, WardPerMinute |
+| flask (#357) | "while you have no Life Flask uses left" | the worn Life flasks from full over the window (model choice 39) | the flask model (`combat.flasks`, #332) |
+| ailment time (#357) | "for Enemies Ignited by you permanently for each second they have ever been Ignited by you, up to a maximum of 10%" | the ignite state over half a kill, whole seconds (model choice 40) | the ignite state (above); DefaultMonsterStats life |
+| gear, more (#357) | "with Weapons" | 1 when the main skill is an Attack and a Martial Weapon is equipped | KeywordPopups MartialWeapon ("Martial Weapons can be used to Attack") |
 
 Low Life window model (model choice 22): with no recovery between enemy hits, life falls at the pace the build dies (time to death `T`).
 The state starts when the damage taken reaches (energy shield + 65 percent of life) of the pool, at `(that share) x T`, and lasts until the
@@ -61,6 +67,7 @@ Only genuine scenario choices stay declared, each reported with its basis "decla
 | `Scenario.events` (events per second) | "dodge rolled", "triggered a skill", "consumed a corpse", "summoned a totem", "consumed an Elemental Infusion", "used a skill from Ready Stance" |
 | `Scenario.pins` | "against Pinned Enemies", Pin in "Immobilised": the client states which skills pin in their own stat sets, which are not read |
 | `Scenario.declared` (uptime) and `Scenario.counts` (a count), #357 | states and counts with no source in the build, each with its reason in the condition's note (the reasons are in `condition_states.SCENARIO_STATES` and `SCENARIO_COUNTS`): Ambushing, Empowered, Ancestrally Boosted (these three apply to Attacks only: a Spell gets 0), Sprinting, Phasing, Parrying, Unbound, Arcane Surge, Onslaught, Zealotry, Iron Reflexes, Bleeding (on the player), ground states (Consecrated, Chilled, Ignited, Jagged), High Alert, Blood Boils, Open Weakness, Fully Broken Armour, "Arrow Hits at Close Range", "arrows that Fork", "Hits to Targets they Pierce"; counts: Rage, Combo, leaps, ammunition types, curses on you and on the enemy, poison on you, pierces and chains (apart), different spells and attacks cast, the share of Armour Broken |
+| `Scenario.declared`, `Scenario.counts` (#357, last round) | states: "for Bone Spells remove 1 Defiler if able to" (`defiler`, Bone Spells only: Defiler is a Buff another skill grants), "for Spells which do not already consume Power Charges consume a Power Charge if able to" (`spell_power_charge`, Spells only: the Power Charge economy with one charge consumed per cast belongs to the charge model); counts: "per Grand Spectrum" (`unique_jewels`, or `Build.spirit_inputs` unique_jewels, the count the Spirit model already declares: the jewel model refuses unique jewels), "per Red Socket" (`red_sockets`: augment sockets have no colour in the client tables), "per 5% of maximum Life they have missing" (`minion_missing_life_pct`: a minion's Life, which no model damages), "per second you were Shapeshifted" (`seconds_shapeshifted`: the player's rotation; the 80 percent cap of the wording stops the row) |
 | events (#357) | "been Heavy Stunned", "successfully Parried", "Blocked a Hit with a Blocking Skill", "collected a Fire / Cold / Lightning Infusion": `Scenario.events` names `been_heavy_stunned`, `parry`, `active_block`, `collect_infusion_fire`, `collect_infusion_cold`, `collect_infusion_lightning` |
 
 Coverage counts a row whose conditions are scenario-only (space, movement, enemy kind, the declared events and, from #357, the declared states and counts above) as
@@ -107,12 +114,64 @@ A wording whose input is missing has uptime 0 and basis "no source" with the inp
     until the scenario declares it (`Scenario.declared`, `Scenario.counts`); the row is then `modeled_declared`.
 36. Fragments (#357): the stat text reader cut one condition into pieces ("against Enemies that are" + "on Full Life", "per 8 Armour" + "on Equipped Helmet", "while not" + "on Low Mana").
     `client_stats._join_fragments` joins the pieces of a fixed set of stems back into one wording, so a bare fragment is never read as a state (it used to leave "on Full Life" to read as the player's Full Life).
+    The last round joins the scope piece too (`client_stats._join_scope`): a scope that is a stem or ends in a comma takes the first tail piece ("for Enemies" +
+    "for each Elemental Ailment type among your Ailments on them", "for When you Shapeshift to Human form," + "per second you were Shapeshifted, ...").
+    A scope that stands alone ("for Minions", "for Supported Skills") is left as it was.
+37. Block (#357), from the executable (Steam build 27491293, static reading as `docs/specs/client-executable.md`): the shield's block is (`ShieldTypes.Block` +
+    `local_additional_block_chance_%`) x (100 + `local_block_chance_+%`) / 100 in integers, truncated, and 0 with `local_no_block_chance` (function 0x2b72760); the uncapped chance
+    (`uncapped_block_%`, function 0x263b4f0) is the base block (`combined_base_block_%`) times max((100 + the increases) / 100, 0) times max((100 + `block_chance_+%_final`) / 100, 0)
+    in float32, rounded half away from zero; `block_%` = min(uncapped, maximum) (0x263c190) and `overcapped_block_%` = max(0, uncapped - maximum) (0x263c760), which is the
+    KeywordPopups OvercappedBlock text. The maximum is the client base (`object_inherent_base_maximum_block_%_from_ot` in Character.ot: 50) plus `additional_maximum_block_%`.
+    Read: the worn shield's base block and local stats, `additional_block_%`, `shield_block_%` with a shield held, `block_chance_+%` and `block_chance_+%_final`. The other increases
+    of 0x263b4f0 (sprinting, surrounded, per 10% current mana, after an active block, per 100 armour, tribute) and the other conditional block stats are not read: a floor. "Chance to
+    Block" and "Chance to Block Attack Damage" read `block_%` (the client has one block chance for hits and `projectile_block_%` for projectiles); which stat the executable reads
+    for the `*_per_1%_block_chance` stats was not resolved. The opt-in defence model (`combat.defence_taken`, #316) is unchanged and still counts no shield base.
+38. Runic Ward (#357): the pool is round((pieces + `base_maximum_ward` + Life x `base_maximum_life_%_to_gain_as_maximum_ward` / 100) x (1 + `maximum_ward_+%` / 100)), a piece
+    being round(its base `ArmourTypes.Ward` plus its `local_ward`, times 1 + its `local_ward_+%` / 100) (the executable sends `local_ward_+%` through the item's local defence
+    function, 0x2b5b420, the one its Armour goes through); regeneration is 5 percent of the maximum per second (KeywordPopups Ward) times
+    1 + `ward_regeneration_rate_+%` / 100, plus `base_ward_regeneration_per_minute` / 60. Ward falls only when the main skill spends it (CostTypes Ward per use, WardPercent of the
+    maximum per use, WardPerMinute) or when a hit would be fatal (KeywordPopups Ward: it absorbs fatal damage instead of Life). Full: spending keeps it below full for spend /
+    regeneration of the time (at most all of it); with enemy hits that kill within the window (the survival model's time to death T, which has no Ward), it is not full after T.
+    Missing is 1 minus full. Low (35 percent, KeywordPopups LowWard): from the time the net loss (spend, plus after T the rate Life and Energy Shield were lost, less regeneration)
+    takes the Ward to the threshold, or the dip of one use whose cost alone passes it; upper bounds. No Ward means none of the three holds. Ward is not added to the survival model
+    (the time to death and EHP stay), so default scores do not move. Not read (listed in the report): Ward per body armour defences, the final more multipliers, overcap, cost
+    modifiers.
+39. Life flask uses (#357): each worn Life flask starts the window full and is used whenever it holds the charges of a use and its recovery has ended (the flask model's use
+    rule); its charges come back at the model's gain per second. "No Life Flask uses left" holds while no worn Life flask holds the charges of a use. With no Life flask worn it holds
+    (there is no use to have); without the flask model it has no source. A free use chance lowers the cost of a use to its expected value.
+40. Seconds ever ignited (#357): the ignite uptime (the enemy state above) times half the time one kill takes (monster life over the unconditioned dps, as model choice 27),
+    rounded down: the count at the middle of a kill. The 10 percent cap of the wording stops the row (model choice 34).
+41. Facts of the build (#357): unreserved Spirit is the Spirit report's free Spirit (#351) when it runs, else the Spirit pool when the build keeps no persistent skill (nothing is
+    reserved), else no source. Charms are the charms the flask model keeps in the charm slots. Keystones are the allocated nodes flagged `IsKeystone` (a keystone an item grants is
+    not allocated). Augments are the item's `soul_cores` and `runes` by `SoulCores.Type`: Idol, or not; an augment base the snapshot does not know leaves both counts with no source.
+    "while no Mana is Reserved" is always true: no table row references a mana reservation stat (`base_mana_reservation`, `base_mana_reservation_permyriad`,
+    `mana_reservation_permyriad`, `total_base_mana_reservation`: only their `Stats` rows), the skills' `GrantedEffectsPerLevel.Reservation` is Spirit (#351, Life where a stat
+    says so), and the KeywordPopups Reservation text ("usually Spirit, though it can also be Life or Mana") names no source. "with Weapons" holds for an Attack with a Martial Weapon.
+42. A stat whose value is the divisor of its condition ("+1 to Maximum Energy Shield per {0} Maximum Life"): the row adds the amount the text states (1) per that many (the stat
+    value goes into the wording: "per 25 Maximum Life"), so the count is a pool count (`client_stats._per_value`). Before, the stat value was read as the amount and the wording kept
+    the placeholder.
+
+Caveat. "Enemies take {0}% increased Damage for each Elemental Ailment type among your Ailments on them" is read by the lexicon as a Damage increase of the player (as the other
+"Enemies ... take increased Damage" rows); the client's damage taken of the enemy is a separate multiplier, which the hit model does not have. The joined condition now counts the
+ailment types; the row's kind is the lexicon's, not this derivation's.
 
 ## Not derived (open wordings)
 
-#357 started from 120 open wordings (283 occurrences, 120 of the 323 of #350). It derives or classifies all but 29 wordings (37 occurrences, counted per mod or passive unit
-as the coverage map counts, scope wordings excluded; `scripts/check_open_conditions.py`). The 29 and what was searched for each (the client dump by `client_dump.py search`, and the
-executable's strings) are in `docs/evidence/CONDITIONS-357/open-wordings.json`. They fall in four groups:
+#357 started from 120 open wordings (283 occurrences, 120 of the 323 of #350). PR #364 derived or classified all but 29 wordings (37 occurrences, counted per mod or passive unit
+as the coverage map counts, scope wordings excluded; `scripts/check_open_conditions.py`). The last round settles the 29: none is open. How each is read now and what was searched
+(the client dump by `client_dump.py search`, and the executable's strings) are under "settled" in `docs/evidence/CONDITIONS-357/open-wordings.json`:
+
+* Derived from the build: the block counts and Overcapped Block (37), unreserved Spirit, charms, keystones, Idols and other augments, "while no Mana is Reserved", "with Weapons" (41),
+  Runic Ward full, low and missing (38), Life flask uses (39), "per {0} Maximum Life" (42), the seconds ever ignited (40, after the join), "for Enemies" (joined with its count of
+  Elemental Ailment types, a recent count above).
+* Declared (`modeled_declared`): "per Grand Spectrum", "per Red Socket", "per 5% of maximum Life they have missing", the Shapeshift-to-Human seconds (joined), the Bone Spells
+  Defiler and the Lich Power Charge states (Scenario inputs above).
+* Scopes (an entity, not a state; filed under its family and still `conditional`): "for affected targets" (a Banner's targets: totems, ballistae and banners), "for Arrows"
+  (a projectile kind: projectiles, chain and fork).
+
+The rows that need the opt-in flask model ("per Charm", "while you have no Life Flask uses left") are `partial`, as the mana model rows are.
+
+The groups #364 left, kept for the record:
 
 * Needs a fact the condition path does not carry yet (the client has the data): "per Charm", "per allocated Keystone" (the flask report and the keystone catalog hold them), "while no
   Mana is Reserved", "per 10 Unreserved Spirit" (reservations), "while you have no Life Flask uses left" (flask charges over the window), the three block counts ("per 1% / 2% / 5%
@@ -152,6 +211,8 @@ conditions with their uptimes, the community score (every condition off) and the
 Resistance above 75%" and "per N Armour / Evasion / Energy Shield on Equipped Helmet, Gloves, Boots, Shield" from the character. 19 of 19 rows agree: 12 client armour bases by name (PoB's
 ArmourOn, EvasionOn and EnergyShieldOn of a plain item at default quality 0 equal the client base values; PoB gives a non-unique item 20 percent quality unless `main.defaultItemQuality`
 is 0), 3 attribute totals (count 3, 2, 4 and the lowest attribute) and 4 resistance totals (counts 0, 0, 5, 15; the engine's capped reading comes from the executable, see model choice 34, and PoB agrees).
+#357, last round (`scripts/check_conditions_357_block_pob.py`, `docs/evidence/CONDITIONS-357/pob-block.json`, `block-rows.json`): PoB's BlockChance and BlockChanceOverCap of 4 client
+shield bases with 4 sets of local and global block modifiers, against the engine's block counts: 16 of 16 agree. The rule comes from the executable (model choice 37); PoB is the check.
 PoB models no uptime for the other new wordings: Leeching, Full Mana, Ignited, Opening Blows and the like are config checkboxes or not modelled there, so their expected values are in
 `tests/unit/test_condition_states.py`. The enemy-life, self-ailment, resource and leech derivations come from client text, not from PoB.
 
@@ -161,6 +222,8 @@ PoB models no uptime for the other new wordings: Leeching, Full Mana, Ignited, O
 every wording that classifies also evaluates, with and without facts). A row whose conditions are scenario inputs only is `modeled_declared`, a separate bucket that
 is not in the coverage number. Overall 21.21% to 27.06% (modeled 6122 to 7811, modeled_declared 0 to 107, conditional 2374 to 625).
 #357: overall 30.00% to 30.27% (modeled 8661 to 8739, modeled_declared 107 to 231, partial 911 to 922, conditional 619 to 406; mods 37.94% to 38.20%, passives 41.89% to 42.55%).
+#357, last round: overall 30.27% to 30.34% (modeled 8739 to 8759, modeled_declared 231 to 237, partial 922 to 925, conditional 406 to 377; mods 38.20% to 38.31%,
+passives 42.55% to 42.63%). Rows whose condition needs the opt-in flask model are `partial` too.
 Wordings that are derived only with the opt-in mana model (spells that cost Life, Full Mana, not on Low Mana, mana spent recently) make their rows `partial`, not `modeled`.
 With the old collector text the derivations alone give 22.42%. The remainder is a collector fix, not a derivation: the collection read mods and nodes with the gem file's wording
 ("for Supported Skills" on 1310 occurrences, a condition the engine never sees); it now keeps the stat's own text for them (`docs/evidence/COVERAGE-MAP/README.md`).
@@ -174,3 +237,8 @@ end to end through `score_uptime` for gear, movement, Low Life, an enemy state, 
 #357: `tests/unit/test_condition_states.py` (the /2 snapshot parse, each new family with worked values, the declared counts, the fragment join, end to end through `score_uptime` for
 Leeching, Opening Blows and a counted Devotion), `test_condition_derivations.py` (classification table of the new wordings), `test_coverage_map.py`. Dev runs:
 `scripts/check_conditions_357.py` (real client, `docs/evidence/CONDITIONS-357/real-client.json`), `scripts/check_conditions_357_pob.py` (PoB), `scripts/check_open_conditions.py`.
+
+#357, last round: `tests/unit/test_condition_facts.py` (the /3 snapshot and its refusals, the scope join and the divisor stats of the stat text reader, block with a shield base
+and its local and global stats, the Spirit, charm, keystone and augment counts, the Ward pool and its three states with worked values, Life flask uses over a window, the seconds
+ever ignited and its cap, the declared counts and states, end to end through `score_uptime` for missing Ward and unreserved Spirit), the classification table in
+`test_condition_derivations.py`.
