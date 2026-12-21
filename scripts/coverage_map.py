@@ -335,6 +335,25 @@ def leech_claims():
     return leech.claims(), leech.partial_claims()
 
 
+def charge_claims():
+    """The charge and Rage stats the opt-in uptime score consumes (`combat.charge_economy`, `ClientScorer.score_uptime`, #363):
+    (modeled, partial) as {stat id: reader} and {stat id: (reader, reason)}. Skill stats of the same ids are not claimed (the uptime
+    score reads nodes, worn mods, soul cores and the supports' stat sets)."""
+    from pob2opt.combat import charge_economy
+    return charge_economy.claims(), charge_economy.partial_claims()
+
+
+def rage_wording(wording):
+    """True when the uptime model reads the wording as a Rage count or the Rage maximum (#363)."""
+    from pob2opt.combat import uptime
+    info = uptime.classify(wording, RECENTLY_S)
+    return info is not None and len(info) > 1 and info[1] == "rage"
+
+
+SURVIVAL = "combat/defences.py (survival)"
+DECLARED_SUPPORT = "read only as a declared support (Scenario.supports): the hit model reads none of the support's stats"
+
+
 def family_of(stat, text=""):
     """(family, package text) of a stat id and its English description."""
     hay = stat + " | " + text
@@ -395,7 +414,11 @@ def classify_derived(stat, stats, texts, lex):
                 verdicts.append(("conditional", SCORED[name], "needs a condition nothing evaluates: " + "; ".join(open_)))
             else:
                 cond = " (conditions by the uptime model, opt-in)" if r.get("requires") else ""
-                if any(declared_condition(w) for w in r.get("requires", ())):
+                rage_words = [w for w in r.get("requires", ()) if rage_wording(w)]
+                if rage_words and SCORED[name] == SURVIVAL:
+                    # #363: the uptime score weights the dps over the Rage count; the survival keeps the declared count
+                    verdicts.append(("partial", SCORED[name], "a Rage condition weights only the dps: " + "; ".join(rage_words)))
+                elif any(declared_condition(w) for w in r.get("requires", ())):
                     verdicts.append(("modeled_declared", SCORED[name] + cond + "; scenario input declared", ""))
                 else:
                     verdicts.append(("modeled", SCORED[name] + cond, ""))
@@ -484,6 +507,7 @@ def analyse(data, lex_version=2):
     claims_elemental = elemental_claims()
     claims_itemprops = itemprop_claims(data["stats"])
     claims_leech, claims_leech_partial = leech_claims()
+    claims_charge, claims_charge_partial = charge_claims()
     claims_spirit = spirit_claims()
     claims_skill = {**claims_spirit, **claims_elemental, **claims_skill}
     claims_timing_mod, claims_timing_partial, claims_timing_skill = timing_claims()
@@ -513,6 +537,10 @@ def analyse(data, lex_version=2):
                 memo[stat] = ("modeled", claims_leech[stat], "")
             elif stat in claims_leech_partial:
                 memo[stat] = ("partial", *claims_leech_partial[stat])
+            elif stat in claims_charge:
+                memo[stat] = ("modeled", claims_charge[stat], "")
+            elif stat in claims_charge_partial:
+                memo[stat] = ("partial", *claims_charge_partial[stat])
             elif stat in claims_itemprops and claims_itemprops[stat][0] == "modeled":
                 memo[stat] = claims_itemprops[stat]
             elif stat in dep["mod_stats"]:
@@ -590,6 +618,7 @@ def analyse(data, lex_version=2):
     # buckets and are not modeled: none is claimed provably irrelevant to every scored outcome.
     for s in data["supports"]:
         per = []
+        in_build = s["modeled"] or any(kind == "modeled" for kind, _ in s["stats"].values())
         for stat, (kind, why) in s["stats"].items():
             st = kind if kind in SUPPORT_BUCKETS else "modeled" if kind == "modeled" else "missing"
             claimed = s["id"] in trig["supports"] and stat in trig["stats"]
@@ -598,12 +627,20 @@ def analyse(data, lex_version=2):
                 st = "partial"  # scored only in the opt-in trigger model, as the mana model is
             if stat in dep["support_stats"]:
                 st = "modeled"
+            charged = st == "missing" and (stat in claims_charge or stat in claims_charge_partial)
+            if charged:  # #363: a charge or Rage stat of the support's stat set, read by the opt-in uptime score
+                # Only a support the hit model reads is in `Build.supports`; any other reaches the uptime score only as a declared
+                # `Scenario.supports` entry, which is not checked against the build: partial.
+                st = "modeled" if stat in claims_charge and in_build else "partial"
             per.append(st)
             reader = ("combat/deployables.py (opt-in deployables model)" if stat in dep["support_stats"]
+                      else (claims_charge.get(stat) or claims_charge_partial[stat][0]) if charged
                       else "energy trigger model (opt-in, score_trigger)" if claimed else "support catalog v4")
             units.append({"category": "supports", "entity": s["id"], "group": "support", "stat": stat, "status": st,
                           "reader": reader if st in ("modeled", "partial") else "",
                           "reason": "" if st == "modeled" else (f"{st}: counted apart, not applied" if st in SUPPORT_BUCKETS
+                                                                else (claims_charge_partial[stat][1] if stat in claims_charge_partial
+                                                                      else DECLARED_SUPPORT) if charged
                                                                 else (why or kind)),
                           "family": family_of(stat, words.get(stat, ""))[0]})
         if s["modeled"] and all(p == "modeled" for p in per):
