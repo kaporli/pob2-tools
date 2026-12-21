@@ -51,6 +51,8 @@ At 2 kills per second the Frenzy count sits at its maximum; the slow rows are be
 | maximum 10, 1 hit per second, 3 per hit, lose all at maximum | 4.457 | 4.456 |
 
 In all cases the first Rage is lost one full interval after the delay; losing it at the delay itself would give 10.06 in the first case.
+The review of the PR simulated 10.81 for the first case: within the spread of a short run (20 seeds of 100,000 s: mean 10.91, standard
+deviation 0.18, 10.60 to 11.21). The model before the dead time gave 9.63.
 
 ## PoB oracle (Rage)
 
@@ -63,7 +65,10 @@ GameConstants (4 s, 300 per minute) and are not compared; PoB computes no Rage g
 
 `scripts/check_condition_derivations.py` and `scripts/check_conditions_357.py` were rerun with the shared default: apart from the snapshot
 hashes the results equal `docs/evidence/P10-CONDITIONS/real-client.json` and `docs/evidence/CONDITIONS-357/real-client.json`. The
-`P09-UPTIME` consuming rows were not rerun: the consume chain does not read the expiry setting.
+`P09-UPTIME` consuming rows (`flicker-rows.json`) were not rerun: the consume chain does not read the expiry setting; `oracle-rows.json`
+compares maxima and durations only. The Greentusk count (`greentusk-frenzied-riposte.json`) and the worked example of
+`docs/evidence/P09-UPTIME/README.md` do depend on it and were recomputed with `combat.uptime.distribution` from their recorded rates
+(the "independent" reading reproduces the old numbers).
 
 ## Coverage (against main a168bd1)
 

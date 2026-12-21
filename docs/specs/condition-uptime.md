@@ -131,7 +131,7 @@ grant 1 Frenzy Charge". Greentusk makes every hit consume Parried, so every hit 
 `consume_parry_debuff_on_hit_to_gain_X_frenzy_charges` (value = charges per event) is a `consume_parried` trigger, enabled at the hit stream
 by `local_unique_greentusk` (or `virtual_hits_count_as_consuming_parry`), times `Scenario.parried_uptime` (declared, default 1: Engage keeps
 the target Parried). Without the enabler the trigger needs a declared event rate. With the real client and a Flicker Strike weapon
-(0.70 hits a second, 15 s duration) the frenzy count averages 2.998 of 3 and sits at the maximum 99.8 percent of the time
+(0.70 hits a second, 15 s duration) the frenzy count averages 2.9998 of 3 and sits at the maximum 99.99 percent of the time
 (`docs/evidence/P09-UPTIME/greentusk-frenzied-riposte.json`). The off-hand and main-hand swap of Master at Arms is not modelled.
 
 ## Charge-consuming skills (Flicker Strike)
