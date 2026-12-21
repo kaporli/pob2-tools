@@ -1,0 +1,199 @@
+{
+ "rows": [
+  {
+   "agree": true,
+   "differs": null,
+   "engine": {
+    "chance_on_crit": 0.21597969229906175,
+    "chance_on_hit": 0.10798984614953087,
+    "duration": 8.0,
+    "magnitude_factor": 1.5
+   },
+   "kind": "shock",
+   "pob": {
+    "chance_on_crit": 0.21597969229906,
+    "chance_on_hit": 0.10798984614953,
+    "duration": 8,
+    "magnitude_factor": 1.5
+   },
+   "row": "shock_base"
+  },
+  {
+   "agree": true,
+   "differs": null,
+   "engine": {
+    "chance_on_crit": 0.2591756307588741,
+    "chance_on_hit": 0.12958781537943706,
+    "duration": 8.0,
+    "magnitude_factor": 1.5
+   },
+   "kind": "shock",
+   "pob": {
+    "chance_on_crit": 0.25917563075887,
+    "chance_on_hit": 0.12958781537944,
+    "duration": 8,
+    "magnitude_factor": 1.5
+   },
+   "row": "shock_chance_increase"
+  },
+  {
+   "agree": true,
+   "differs": null,
+   "engine": {
+    "chance_on_crit": 10.215979692299062,
+    "chance_on_hit": 10.10798984614953,
+    "duration": 8.0,
+    "magnitude_factor": 1.5
+   },
+   "kind": "shock",
+   "pob": {
+    "chance_on_crit": 10.215979692299,
+    "chance_on_hit": 10.10798984615,
+    "duration": 8,
+    "magnitude_factor": 1.5
+   },
+   "row": "shock_base_chance"
+  },
+  {
+   "agree": true,
+   "differs": null,
+   "engine": {
+    "chance_on_crit": 0.2591756307588741,
+    "chance_on_hit": 0.12958781537943706,
+    "duration": 8.0,
+    "magnitude_factor": 1.5
+   },
+   "kind": "shock",
+   "pob": {
+    "chance_on_crit": 0.25917563075887,
+    "chance_on_hit": 0.12958781537944,
+    "duration": 8,
+    "magnitude_factor": 1.5
+   },
+   "row": "shock_ailment_chance_increase"
+  },
+  {
+   "agree": true,
+   "differs": null,
+   "engine": {
+    "chance_on_crit": 0.21597969229906175,
+    "chance_on_hit": 0.10798984614953087,
+    "duration": 9.6,
+    "magnitude_factor": 1.5
+   },
+   "kind": "shock",
+   "pob": {
+    "chance_on_crit": 0.21597969229906,
+    "chance_on_hit": 0.10798984614953,
+    "duration": 9.6,
+    "magnitude_factor": 1.5
+   },
+   "row": "shock_duration"
+  },
+  {
+   "agree": true,
+   "differs": null,
+   "engine": {
+    "chance_on_crit": 0.21597969229906175,
+    "chance_on_hit": 0.10798984614953087,
+    "duration": 8.0,
+    "magnitude_factor": 1.7
+   },
+   "kind": "shock",
+   "pob": {
+    "chance_on_crit": 0.21597969229906,
+    "chance_on_hit": 0.10798984614953,
+    "duration": 8,
+    "magnitude_factor": 1.7
+   },
+   "row": "shock_magnitude"
+  },
+  {
+   "agree": true,
+   "differs": null,
+   "engine": {
+    "chance_on_crit": 0.28077359998878026,
+    "chance_on_hit": 0.14038679999439013,
+    "duration": 10.0,
+    "magnitude_factor": 1.9
+   },
+   "kind": "shock",
+   "pob": {
+    "chance_on_crit": 0.28077359998878,
+    "chance_on_hit": 0.14038679999439,
+    "duration": 10,
+    "magnitude_factor": 1.9
+   },
+   "row": "shock_all_modifiers"
+  },
+  {
+   "agree": true,
+   "differs": null,
+   "engine": {
+    "buildup_per_hit_percent": 0.17870454401553365,
+    "duration": 1.0
+   },
+   "kind": "freeze",
+   "pob": {
+    "buildup_per_hit_percent": 0.17870454401553,
+    "duration": 1
+   },
+   "row": "freeze_base"
+  },
+  {
+   "agree": true,
+   "differs": null,
+   "engine": {
+    "buildup_per_hit_percent": 0.2144454528186404,
+    "duration": 1.0
+   },
+   "kind": "freeze",
+   "pob": {
+    "buildup_per_hit_percent": 0.21444545281864,
+    "duration": 1
+   },
+   "row": "freeze_buildup_increase"
+  },
+  {
+   "agree": true,
+   "differs": null,
+   "engine": {
+    "buildup_per_hit_percent": 0.17870454401553365,
+    "duration": 1.2
+   },
+   "kind": "freeze",
+   "pob": {
+    "buildup_per_hit_percent": 0.17870454401553,
+    "duration": 1.2
+   },
+   "row": "freeze_duration"
+  },
+  {
+   "agree": false,
+   "differs": "the client's Ailment Application popup says modifiers to Ailment Application apply to Freeze buildup; PoB leaves them out",
+   "engine": {
+    "buildup_per_hit_percent": 0.2144454528186404,
+    "duration": 1.0
+   },
+   "kind": "freeze",
+   "pob": {
+    "buildup_per_hit_percent": 0.17870454401553,
+    "duration": 1
+   },
+   "row": "freeze_ailment_chance_increase"
+  },
+  {
+   "agree": false,
+   "differs": "the client states a minimum chill of 30 percent (damage at 30 percent of the Ailment Threshold); PoB's gate is one percent of it",
+   "engine": {
+    "minimum_chill_damage": 21390.9
+   },
+   "kind": "chill",
+   "pob": {
+    "minimum_chill_damage": 713.03
+   },
+   "row": "chill_gate"
+  }
+ ],
+ "snapshot": "b14082c3d8693b7082eea8c220b5e99e0b2fbf94a3f4a0042adc37e9ac88ce92"
+}

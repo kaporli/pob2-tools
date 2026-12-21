@@ -11,13 +11,13 @@ Steam build 27491293, schema `b7b9b258...`. Snapshot hashes (SHA-256): `client_s
 
 | Category | Coverage | modeled | partial | conditional | neutral | ignored | gate | missing | Units |
 |---|---|---|---|---|---|---|---|---|---|
-| overall (pooled, CI tracked) | 18.86% | 5443 | 364 | 2387 | 34 | 102 | 2 | 20535 | 28867 |
-| skills | 9.81% | 744 | 0 | 0 | 0 | 0 | 0 | 6841 | 7585 |
+| overall (pooled, CI tracked) | 19.88% | 5738 | 386 | 2387 | 34 | 102 | 2 | 20218 | 28867 |
+| skills | 9.87% | 749 | 12 | 0 | 0 | 0 | 0 | 6824 | 7585 |
 | supports | 9.63% | 149 | 0 | 0 | 34 | 102 | 2 | 1261 | 1548 |
-| mods (rollable, unique, implicit, runes, soul cores) | 25.97% | 3433 | 315 | 1003 | 0 | 0 | 0 | 8466 | 13217 |
-| passives (tree, ascendancies, keystones) | 17.14% | 1117 | 49 | 1384 | 0 | 0 | 0 | 3967 | 6517 |
-| balanced (mean of the four) | 15.64% | | | | | | | | |
-| mechanic families (mean of 35) | 17.68% | | | | | | | | |
+| mods (rollable, unique, implicit, runes, soul cores) | 26.96% | 3563 | 315 | 1003 | 0 | 0 | 0 | 8336 | 13217 |
+| passives (tree, ascendancies, keystones) | 19.59% | 1277 | 49 | 1384 | 0 | 0 | 0 | 3807 | 6517 |
+| balanced (mean of the four) | 16.51% | | | | | | | | |
+| mechanic families (mean of 35) | 18.56% | | | | | | | | |
 
 Statuses: `partial` is scored only in an opt-in model (Mana) or a mix; `conditional` needs a condition nothing evaluates;
 `neutral`, `ignored` and `gate` are support stats the catalog sets apart and does not apply; `missing` has no reader, no consumer
@@ -34,6 +34,14 @@ Groups: item prefix mods 42.38%, item suffix 23.54%, item unique 23.28%, item im
 18.87%, notable 15.63%, ascendancy small 29.91%, ascendancy notable
 1.84%, keystone 15.79%. Skills: hit skills 19.49% of their stats (gems), item-granted
 19.28%, ascendancy-granted 30.30%; minion delivery 0.86% to 4.49% by grant (the stats the opt-in minion model reads), other delivery and effect families 0%.
+
+## Change in #344 (shock, chill, freeze and electrocute)
+
+Against main before this PR (overall 18.86%, modeled 5443, mods 25.97%, passives 17.14%, skills 9.81%, balanced 15.64%, families mean 17.67%):
+overall 19.88% (modeled 5738), mods 26.96%, passives 19.59%, skills 9.87%, balanced 16.51%, families mean 18.56%. The "shock, freeze, chill and
+electrocute" family went from 0.65% (7 of 1069 units) to 25.82% (276 of 1069). A stat counts as modeled when `ClientScorer.score_elemental` (opt-in,
+`hashes={"elemental": ...}`) consumes it; the stats the client names and the model does not read (a second Shock or Chill, a maximum Shock magnitude)
+stay missing. Spec: `docs/specs/elemental-ailments.md`.
 
 ## Change in #332 (flasks and charms)
 
