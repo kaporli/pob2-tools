@@ -36,32 +36,46 @@ By stat id, from the allocated nodes, worn items, jewels and the declared rows. 
 | Cost as Life | `spells_cost_life_instead_of_mana_%` (casts), the Blood Magic keystone flag `no_mana`, `skill_cost_base_life_equal_to_base_mana` | |
 | No Mana cost | `attacks_do_not_cost_mana` | attacks |
 
+A dual wield build (`Build.hands`) is refused: the strikes of the hands are scored apart and give no single use timing.
+
 A stat that is read but has nothing to act on (a cooldown stat on a skill with no cooldown, a duration stat on a skill with no duration, a cost
 stat on a skill with no cost) is listed in `skipped` and not counted as read.
 
-## Model choices (tag for #135)
+## Executable rules (static analysis, build 27491293)
 
-The client states the stats and their texts, not the arithmetic below. Each choice was compared with PoB 0.26.0 (`oracle-rows.json`); where PoB
-agrees the choice is matched to it, which is not a client rule.
+The client computes the cost and the cooldown shown on the skill tooltip, so the arithmetic is in `PathOfExileSteam.exe`. Stats are found by Stats
+row + 1 (`docs/specs/client-executable.md`). RVAs are function starts. No code is kept in the repository.
 
-1. Cooldown recovery: percent = 100 + the sum of the increases; the base cooldown divided by it, and for a skill with one stored use rounded up to
-   the tick (the existing `combat.timing` rule). Compared: 5 rows, all agree. More cooldown recovery is a support stat and is not read.
-2. Added uses: added to the client count; with more than one stored use the cooldown is not tick-rounded (existing rule); the steady rate stays one
-   use per cooldown, so the added uses change the rate only through the rounding. No PoB row (PoB does not read the line).
-3. Skill effect duration: base ms x (100 + the sum of the increases) / 100, rounded up to the 33 ms tick. Compared: 4 rows, all agree. Reported only:
-   the duration does not change the damage per second of a hit skill.
-4. Cost: Mana x (1 + the cost increases), divided by (1 + the efficiencies), once, with no rounding between (a reduction and an efficiency together
-   give 60.75, so 61, as in the oracle). A converted share moves to Life, where the Life increases and efficiencies apply. A Mana part is rounded
-   down when a share is converted and half up otherwise; a Life part half up (the tie 40.5 gives 40 and 41 in both). Compared: 13 rows, 12 agree.
-5. The Life cost "equal to the base Mana cost" is the unmodified Mana cost, with the Life modifiers; the Mana cost stays. Agrees on one row.
-6. Cost per second = the whole cost x uses per second (the drain of a rate cost is reported as it is and is not modified). Reported, never a refusal.
+| Step | Rule | RVA |
+|---|---|---|
+| Mana cost | B = `total_base_mana_cost`. B1 = B + trunc((`mana_cost_+%` + `cost_+%`) x B / 100), then x `mana_cost_+%_final`, then x `cost_+%_final`, each as B1 + trunc(B1 x p / 100). Divisor D = 100 + `combined_cost_efficiency_+%` + `combined_mana_cost_efficiency_+%`; D of 0 or less gives the largest cost. X = round half away from zero of B1 x 100 / D, in single precision. Then the flat `virtual_skill_total_mana_cost_+`. Paid = max(0, trunc((100 - P) x X / 100)) | 0x27d17a5 |
+| Combined Mana efficiency | a sum of `base_mana_cost_efficiency_+%` and the conditional efficiency stats; registered as `combined_mana_cost_efficiency_+%` (and `combined_life_cost_efficiency_+%` at 0xeaf00) | 0x2766900, 0xeae50 |
+| Converted share P | the sum of `spells_cost_life_instead_of_mana_%` (for a spell), `base_skill_cost_life_instead_of_mana_%`, the life-flask and corrupted-gem terms, clamped 0 to 100 | 0x27ecea6 |
+| Life cost | L0 = `total_base_life_cost` + round half away (B x `skill_gain_life_cost_%_of_mana_cost` / 100): the share is of the BASE Mana cost, not the increased one. Then the same three truncating steps with `life_cost_+%` + `cost_+%`, `life_cost_+%_final`, `cost_+%_final`; divisor 100 + `combined_cost_efficiency_+%` + `combined_life_cost_efficiency_+%`; round half away; plus `virtual_skill_total_life_cost_+`; at least 0. `skill_gain_life_cost_%_of_mana_cost` is derived from `scaled_skill_cost_life_instead_of_mana_%` | 0x27d2223, 0x114620, 0x114500 |
+| Cooldown time | f = max(0, (`virtual_cooldown_speed_+%` + 100) / 100) in single precision; 0 when f is 0; else `skill_cooldown_time_ms` / f rounded half away to a whole millisecond. The base time is `base_cooldown_time_ms` + `virtual_cooldown_modifier_ms` (at least 0, and not below 100 ms with the reduce-to-100 stat) | 0x2795bf0, 0x2795af8 |
+| Stored uses | max(1, (max(`base_cooldown_count`, 1 if the cooldown modifier is positive) + `virtual_added_cooldown_count`) x k), k = 3 with `support_triple_number_of_cooldown_uses`, 2 with `support_double_number_of_cooldown_uses`, else 1; 0 without a cooldown | 0x2793cc0 |
+| Support cost multiplier | `base_combined_support_cost_multiplier_permyriad` applied with a round half away from zero | 0x27cf32e |
 
-Differs from PoB, by the client text: `base_spell_mana_cost_efficiency_+%` ("increased Mana Cost Efficiency of Spells"). PoB does not read that wording;
-the client states the stat, so the engine applies it.
+The engine now follows these rules in `combat/skill_timing_mods.py`: one `cost` function, used by the timing report and by the opt-in mana sustain check
+(`ClientScorer(mana=True)` also reports the Life cost per use and per second). The old sustain arithmetic (floor, then a second rounding) is gone from that path.
+The oracle agrees on 21 of 22 rows with this arithmetic, including the 40.5 tie (the client's Life part rounds half away, its Mana part truncates).
 
-Searched for rules the client states: the dump (tables, text files, keyword popups) has the stat texts and no formula for cost rounding, cooldown
-rounding beyond the tick, or how efficiency combines with increases. The executable strings only name cooldown functions. The code was not traced:
-the rounding rules are unverified against the client.
+## Model choices that remain (tag for #135)
+
+Searched: stat ids `base_mana_cost_-%`, `base_mana_cost_efficiency_+%`, `base_life_cost_efficiency_+%`, `spells_cost_life_instead_of_mana_%`,
+`base_cooldown_speed_+%`, `added_cooldown_count_if_not_instant` and the derived stats above, through the immediate loads and the registrars (RVAs above).
+These steps were not found and stay model choices:
+
+1. The 33 ms tick: the use time keeps the existing `combat.timing` rule (the cooldown is rounded up to the tick for a skill with one stored use). The
+   cooldown function at 0x2795bf0 rounds to a millisecond only; the tick rule is agreed by the oracle (5 rows) but not located in the client.
+2. How P (the conversion share) and the Life gain percent reach the Mana function as arguments (the callers are virtual), and that
+   `skill_cost_base_life_equal_to_base_mana` adds 100 to that percent. The model adds it.
+3. That the Instant skill type removes `added_cooldown_count_if_not_instant` (the stat name says it; the check was not traced). The model skips it for a skill of the Instant type.
+4. The base cost B is the replay's cost: the supports' multiplier is floored there, the client rounds it half away from zero (0x27cf32e). The pinned replay digests are not changed.
+5. The skill effect duration: base ms x (100 + increases) / 100 rounded up to the tick, compared with the oracle (4 rows). The duration function was not located.
+6. The flat added costs, the `_final` multipliers, and the per-minute (drain) cost are not read: the drain is reported as it is.
+
+Differs from PoB, by the client text: `base_spell_mana_cost_efficiency_+%` ("increased Mana Cost Efficiency of Spells"). PoB does not read that wording.
 
 ## Not read (stays missing)
 
@@ -76,7 +90,8 @@ the rounding rules are unverified against the client.
 
 ## Coverage
 
-A stat is `modeled` when `score_timing` consumes it: the 16 vocabulary stats of mods and passive nodes, and `base_skill_effect_duration` and
-`base_secondary_skill_effect_duration` of a hit skill (the stat is in a stat set of the effect in the snapshot, checked for every unit). The cooldown
-recovery stats sit in the family "leech, regeneration and recovery" because the family regex matches "recovery"; the families were not reordered, so the
-before and after numbers compare like for like. The numbers are in `docs/evidence/COVERAGE-MAP/README.md`.
+Modeled means a `ClientScorer` path uses the stat as a number that changes the score: cooldown recovery (rate and dps) and added cooldown uses (cooldown
+rounding and stored uses). The skill effect duration, the cost stats and the base duration stats of hit skills only fill report fields (the cost also feeds the
+opt-in mana sustain check): they are `partial` in the coverage map, and `TimingScore.consumed` and its coverage count only the modeled ones (`reported` holds the
+others). The cooldown recovery stats are in the skill timing family (the leech family regex no longer matches "Cooldown Recovery"). The numbers are in
+`docs/evidence/COVERAGE-MAP/README.md`.

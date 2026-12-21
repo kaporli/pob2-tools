@@ -58,6 +58,23 @@ def test_cost_increase_reduction_and_efficiency_match_the_oracle_rows():
     assert tm.cost(81, mods(("base_mana_cost_-%", 10), ("base_mana_cost_efficiency_+%", 20)))["mana"] == 61  # no rounding in between
 
 
+def test_cost_follows_the_client_order_and_truncates_each_step():
+    # 25 Mana, +10% cost: 25 + trunc(2.5) = 27; then 27 x 100 / 140 = 19.29 rounds to 19 (the executable rule, one implementation)
+    assert tm.cost(25, mods(("base_mana_cost_-%", -10), ("base_mana_cost_efficiency_+%", 40)))["mana"] == 19
+    assert tm.cost(25, mods(("base_mana_cost_-%", 10)))["mana"] == 23  # 25 + trunc(-2.5) = 23
+    # the attack-wide efficiency applies to the Mana and the Life part
+    both = mods(("base_attack_skill_cost_efficiency_+%", 100), ("skill_cost_base_life_equal_to_base_mana", 1), attack=True)
+    assert tm.cost(80, both) == {"mana": 40, "life": 40}
+    with pytest.raises(ValueError):
+        tm.cost(80, mods(("base_mana_cost_efficiency_+%", -100)))
+
+
+def test_the_life_part_is_a_share_of_the_base_cost_not_of_the_increased_cost():
+    got = tm.cost(100, mods(("spells_cost_life_instead_of_mana_%", 50), ("base_mana_cost_-%", -100)))
+    assert got["life"] == 50  # the share of the base 100, whatever the Mana increases
+    assert got["mana"] == 100  # (200 x 50%)
+
+
 def test_the_conversion_moves_a_share_of_the_cost_to_life():
     assert tm.cost(81, mods(("spells_cost_life_instead_of_mana_%", 40))) == {**tm.cost(81, mods(("spells_cost_life_instead_of_mana_%", 40))),
                                                                           "mana": 48, "life": 32}
@@ -81,6 +98,12 @@ def test_attack_stats_do_not_touch_a_spell_and_attacks_can_be_free():
     assert tm.cost(81, attack)["mana"] == 81  # 81 x 1.2 / 1.2
     assert tm.cost(81, mods(("attacks_do_not_cost_mana", 1), attack=True))["mana"] == 0
     assert tm.cost(81, mods(("attacks_do_not_cost_mana", 1)))["mana"] == 81
+
+
+def test_added_cooldown_uses_are_not_taken_by_an_instant_skill():
+    m = mods(("added_cooldown_count_if_not_instant", 1), tags=("Instant",))
+    assert m["uses_added"] == 0 and m["consumed"] == () and m["skipped"][0][1] == "added_cooldown_count_if_not_instant"
+    assert mods(("added_cooldown_count_if_not_instant", 1))["uses_added"] == 1
 
 
 def test_a_tagged_stat_needs_the_skill_type():
@@ -162,7 +185,7 @@ def test_recovery_changes_the_rate_and_the_cooldown_and_nothing_else():
     assert out.rate == F(10 ** 6, cd["cooldown_us"]) > plain.rate
     assert out.dps == plain.damage * out.rate
     assert out.timing["cooldown"]["uses_per_second_base"] == plain.rate
-    assert [c[1] for c in out.consumed] == ["base_cooldown_speed_+%"] and out.skipped == ()
+    assert [c[1] for c in out.consumed] == ["base_cooldown_speed_+%"] and out.skipped == () and out.reported == ()
 
 
 def test_added_uses_drop_the_tick_rounding_and_are_reported():
@@ -191,6 +214,35 @@ def test_duration_and_cost_are_reported_per_use():
     cost = out.timing["cost"]
     assert cost["resource"] == "mana" and cost["paid"] > 0 and cost["mana"] == (cost["paid"] + 1) // 2  # 100% efficiency halves it
     assert out.dps == out.community.dps  # duration and cost do not change the damage per second
+
+
+def test_duration_and_cost_stats_are_reported_and_not_counted_in_the_coverage():
+    sc = timing_scorer()
+    plain = sc.score_timing(TS.build(), TS.bare())
+    out = sc.score_timing(TS.build(), TS.bare(), tm.Scenario(stats(("skill_effect_duration_+%", 25), ("base_mana_cost_efficiency_+%", 50))))
+    assert out.consumed == () and {r[1] for r in out.reported} == {"skill_effect_duration_+%", "base_mana_cost_efficiency_+%"}
+    assert out.coverage == plain.coverage and out.dps == plain.dps
+
+
+def test_the_mana_sustain_check_and_the_timing_report_use_one_cost():
+    engine, costs = TS.attack_engine(cooldown=(4_000_000, 1))
+    sc = cs.ClientScorer(engine, costs, None, {"damage": "t"}, cs.THRESHOLD, mana=True)
+    sc.durations = None
+    declared = stats(("base_mana_cost_-%", -10), ("base_mana_cost_efficiency_+%", 40), ("spells_cost_life_instead_of_mana_%", 0))
+    out = sc.score_timing(TS.build(nodes=(1,)), TS.profile(), tm.Scenario(declared))
+    m = out.survival["mana"]
+    assert m["cost_per_use"] == out.timing["cost"]["mana"] and m["life_cost_per_use"] == out.timing["cost"]["life"]
+    assert m["cost_increase"] == 10 and m["cost_efficiency"] == 40
+    life = sc.score_timing(TS.build(nodes=(1,)), TS.profile(), tm.Scenario(stats(("skill_cost_base_life_equal_to_base_mana", 1))))
+    assert life.survival["mana"]["life_cost_per_use"] == life.timing["cost"]["life"] > 0
+    assert life.survival["mana"]["cost_per_use"] == life.timing["cost"]["mana"]
+
+
+def test_a_dual_wield_build_is_refused_not_a_crash():
+    sc = timing_scorer()
+    b = TS.build(hands=("Weapon 1", "Weapon 2"))
+    out = sc.score_timing(b, TS.bare())
+    assert out.status == "refused" and "dual wield" in out.reasons[0]
 
 
 def test_without_the_durations_snapshot_the_duration_stat_is_skipped():
@@ -246,11 +298,22 @@ def test_added_uses_in_the_replay_are_validated():
 
 # ---------------------------------------------------------------- the coverage claims
 
-def test_the_coverage_map_claims_the_vocabulary_and_the_duration_stats():
+def test_the_coverage_map_claims_scored_stats_modeled_and_report_only_stats_partial():
     import coverage_map as cm
-    mod, skill = cm.timing_claims()
-    assert set(mod) == set(tm.VOCAB) and set(skill) == set(tm.DURATION_STATS)
-    assert "base_cooldown_speed_+%" in mod and "base_skill_effect_duration" in skill
+    modeled, partial, skill = cm.timing_claims()
+    assert set(modeled) == {"base_cooldown_speed_+%", "base_spell_cooldown_speed_+%", "added_cooldown_count_if_not_instant"}
+    assert set(modeled) | set(partial) == set(tm.VOCAB) and not set(modeled) & set(partial)
+    assert "skill_effect_duration_+%" in partial and "base_mana_cost_-%" in partial
+    assert set(skill) == set(tm.DURATION_STATS)
     # stats that need a state or a skill type the scorer cannot score are not claimed
-    assert "grenade_skill_cooldown_speed_+%" not in mod and "warcry_cooldown_speed_+%" not in mod
-    assert "base_mana_cost_efficiency_+%_while_on_low_mana" not in mod
+    for stat in ("grenade_skill_cooldown_speed_+%", "warcry_cooldown_speed_+%", "base_mana_cost_efficiency_+%_while_on_low_mana"):
+        assert stat not in modeled and stat not in partial
+
+
+def test_the_cooldown_recovery_stats_belong_to_the_timing_family():
+    import coverage_map as cm
+    for stat, text in (("base_cooldown_speed_+%", "Supported Skills have 10% increased Cooldown Recovery Rate"),
+                       ("base_spell_cooldown_speed_+%", "Supported Spells have 10% increased Cooldown Recovery Rate"),
+                       ("warcry_cooldown_speed_+%", "10% increased Warcry Cooldown Recovery Rate")):
+        assert cm.family_of(stat, text)[0] in ("skill timing: cooldown, duration, speed, cost", "curses, marks and warcries")
+    assert cm.family_of("life_recovery_rate_+%", "10% increased Life Recovery Rate")[0] == "leech, regeneration and recovery"

@@ -26,7 +26,17 @@
  },
  "rows": {
   "arc_blood_magic_text": {
-   "consumed": [
+   "consumed": [],
+   "coverage": "1",
+   "coverage_before": "1",
+   "digest": "45be385aab2757b6445dd2c3757e9ded9a5352aa5c4bb0a95ce9440097f5defe",
+   "dps": "1526/5",
+   "moved": [],
+   "plain_dps": "1526/5",
+   "plain_rate": "10/11",
+   "rate": "10/11",
+   "reasons": [],
+   "reported": [
     [
      "declared",
      "base_life_cost_efficiency_+%",
@@ -38,15 +48,6 @@
      100
     ]
    ],
-   "coverage": "1",
-   "coverage_before": "1",
-   "digest": "018abdcd7bea326fedaa644630c17c1f80e334a468474ca05974491da5049288",
-   "dps": "1526/5",
-   "moved": [],
-   "plain_dps": "1526/5",
-   "plain_rate": "10/11",
-   "rate": "10/11",
-   "reasons": [],
    "rule": "client-score/1+round3+mages-legacy+options+timing",
    "skipped": [],
    "status": "scored",
@@ -71,7 +72,17 @@
    }
   },
   "arc_cost_nodes": {
-   "consumed": [
+   "consumed": [],
+   "coverage": "1/3",
+   "coverage_before": "1/3",
+   "digest": "a04a057d9429defca13ad72fbe21e23392908b6a37d97cc3866918414022cb0e",
+   "dps": "1526/5",
+   "moved": [],
+   "plain_dps": "1526/5",
+   "plain_rate": "10/11",
+   "rate": "10/11",
+   "reasons": [],
+   "reported": [
     [
      "passive:2732",
      "base_mana_cost_efficiency_+%",
@@ -88,28 +99,6 @@
      11
     ]
    ],
-   "coverage": "2/3",
-   "coverage_before": "1/3",
-   "digest": "4c019f9301bb933266011ce955ca56ef73d8ca079ff159e781b910bdf8560039",
-   "dps": "1526/5",
-   "moved": [
-    [
-     "passive:2732",
-     "base_mana_cost_efficiency_+%",
-     8,
-     "unapplied row ManaCostEfficiency"
-    ],
-    [
-     "passive:9554",
-     "base_life_cost_+%",
-     11,
-     "unapplied row LifeCost"
-    ]
-   ],
-   "plain_dps": "1526/5",
-   "plain_rate": "10/11",
-   "rate": "10/11",
-   "reasons": [],
    "rule": "client-score/1+round3+mages-legacy+options+timing",
    "skipped": [],
    "status": "scored",
@@ -123,10 +112,10 @@
      "life_efficiency": 0,
      "life_increase": 11,
      "life_per_second": "0",
-     "mana": 83,
+     "mana": 82,
      "mana_efficiency": 8,
      "mana_increase": 10,
-     "mana_per_second": "830/11",
+     "mana_per_second": "820/11",
      "paid": 81,
      "resource": "mana"
     },
@@ -148,7 +137,7 @@
    ],
    "coverage": "1",
    "coverage_before": "0",
-   "digest": "b4c21c2e38c704c6ba984cbe07ba5b716481068feead7135be7a68d80c68740c",
+   "digest": "9428de5329003e78eba92d70e3fad4f787150b03b484b45da672f0a7fc7f0976",
    "dps": "58143621794375/748225609083",
    "moved": [
     [
@@ -168,6 +157,7 @@
    "plain_rate": "1/4",
    "rate": "250000/769231",
    "reasons": [],
+   "reported": [],
    "rule": "client-score/1+round3+mages-legacy+options+timing",
    "skipped": [],
    "status": "scored",
@@ -210,7 +200,7 @@
    ],
    "coverage": "1",
    "coverage_before": "1/2",
-   "digest": "6c6aa64f6b07a76cfcc8f0b6ed9de6e0782fc46eb42e69206664db705b8752e2",
+   "digest": "6d48e179a9165b799cb12a0e7d67c16aea828425eb7c50bba0296b7da7aa7384",
    "dps": "336740/5247",
    "moved": [
     [
@@ -224,6 +214,7 @@
    "plain_rate": "500/3003",
    "rate": "1000/5247",
    "reasons": [],
+   "reported": [],
    "rule": "client-score/1+round3+mages-legacy+options+timing",
    "skipped": [],
    "status": "scored",
@@ -265,7 +256,17 @@
    }
   },
   "frost_bomb_duration_and_cost": {
-   "consumed": [
+   "consumed": [],
+   "coverage": "2/5",
+   "coverage_before": "2/5",
+   "digest": "60bf632d6cd28f0f9010b0265a56af3945c312e566e585fc649c88cbf247690a",
+   "dps": "168370/3003",
+   "moved": [],
+   "plain_dps": "168370/3003",
+   "plain_rate": "500/3003",
+   "rate": "500/3003",
+   "reasons": [],
+   "reported": [
     [
      "passive:2732",
      "base_mana_cost_efficiency_+%",
@@ -282,28 +283,6 @@
      -4
     ]
    ],
-   "coverage": "4/5",
-   "coverage_before": "2/5",
-   "digest": "e06155aaf6cfc649f51dcd406d4ddd976eb082300de647793ba02d76e07de2cc",
-   "dps": "168370/3003",
-   "moved": [
-    [
-     "passive:2732",
-     "base_mana_cost_efficiency_+%",
-     8,
-     "unapplied row ManaCostEfficiency"
-    ],
-    [
-     "passive:71",
-     "skill_effect_duration_+%",
-     -4,
-     "unapplied row Duration"
-    ]
-   ],
-   "plain_dps": "168370/3003",
-   "plain_rate": "500/3003",
-   "rate": "500/3003",
-   "reasons": [],
    "rule": "client-score/1+round3+mages-legacy+options+timing",
    "skipped": [],
    "status": "scored",
@@ -326,10 +305,10 @@
      "life_efficiency": 0,
      "life_increase": 0,
      "life_per_second": "0",
-     "mana": 101,
+     "mana": 100,
      "mana_efficiency": 8,
      "mana_increase": 10,
-     "mana_per_second": "50500/3003",
+     "mana_per_second": "50000/3003",
      "paid": 99,
      "resource": "mana"
     },
@@ -348,13 +327,14 @@
    "consumed": [],
    "coverage": "1",
    "coverage_before": "1",
-   "digest": "adb5684b81f59a41be376c5b0937baab90558ff31f0fff6883b840e71afd2141",
+   "digest": "7f5c3c31678fd3368915b8c2b4158277dff284911a069b951895c4039e6406af",
    "dps": "168370/3003",
    "moved": [],
    "plain_dps": "168370/3003",
    "plain_rate": "500/3003",
    "rate": "500/3003",
    "reasons": [],
+   "reported": [],
    "rule": "client-score/1+round3+mages-legacy+options+timing",
    "skipped": [],
    "status": "scored",

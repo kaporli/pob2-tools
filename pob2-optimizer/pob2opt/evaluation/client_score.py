@@ -286,6 +286,7 @@ class TimingScore:
     reasons: tuple = ()
     rule: str = ""
     digest: str = ""
+    reported: tuple = ()  # stats shown in the report that change no score number (duration, cost)
 
     def as_dict(self):
         def plain(x):
@@ -495,7 +496,7 @@ class ClientScorer:
     def _finish(self, score):
         return Score(**{**score.__dict__, "digest": content_hash(Score(**{**score.__dict__, "digest": ""}).as_dict())})
 
-    def _mana(self, build, d, b, bound, rate, mom, flags):
+    def _mana(self, build, d, b, bound, rate, mom, flags, declared=()):
         """Mana pool, regeneration and sustain of the build (opt-in, `combat.mana_model`): reported, never a refusal."""
         got = modifiers.collect(self.passives, self.gear, self.weapons, tuple(build.nodes), tuple(build.items), scope="all",
                                 jewels=tuple(build.jewels), jewel_index=self.replay.jewel_index,
@@ -503,7 +504,12 @@ class ClientScorer:
         opts = modifiers.options_of(self.passives, build.class_name, build.ascendancy)
         raw = mana_model.raw_stats(self.passives, self.gear, tuple(build.nodes), tuple(build.items), **opts)
         attack = "Attack" in self.replay._tags[build.skill]
-        out = mana_model.report(self.rules, d["Mana"], got.rows, raw, flags, paid=bound.amount,
+        from ..combat import skill_timing_mods as tm
+        tags = self.replay.skill_tags(build.skill)
+        mods = tm.read(list(self.raw_stats(build)) + [tuple(r) for r in declared], tags, attack, flags)
+        paid = tm.cost(bound.amount, mods)
+        paid = {**paid, "mana_increase": mods["mana_increase"], "mana_efficiency": mods["mana_efficiency"] + mods["cost_efficiency"]}
+        out = mana_model.report(self.rules, d["Mana"], got.rows, raw, flags, paid=bound.amount, cost=paid,
                                 drain_per_minute=bound.rate_per_minute or 0, rate=rate, attack=attack,
                                 physical_per_use=dict(b.after).get("physical", Fraction(0)), hit_pct=b.hit_pct or 0,
                                 conditions=build.conditions, counts=dict(build.counts))
@@ -1175,29 +1181,34 @@ class ClientScorer:
     def score_timing(self, build: Build, enemy: EnemyProfile, scenario=None) -> "TimingScore":
         """The community score of `build` with its cooldown recovery and added cooldown uses in the timed replay, and the skill effect
         duration and cost of one use reported (#353, opt-in; the duration needs the durations snapshot). `scenario` is a
-        `combat.skill_timing_mods.Scenario`. `score()` and every digest are unchanged. A refused community score refuses this one."""
+        `combat.skill_timing_mods.Scenario`. The cost is the one the mana sustain check uses (`ClientScorer(mana=True)` feeds the
+        declared stats to it too). `score()` and every digest are unchanged. A refused community score refuses this one, and so does a
+        dual wield build (`Build.hands`)."""
         from ..catalog import skill_durations
         from ..combat import skill_timing_mods as tm
         scenario = scenario if scenario is not None else tm.Scenario()
         rule = self.rule + "+timing"
+        if build.hands:
+            community = self._score(build, enemy)
+            return TimingScore(community, "refused", reasons=("timing: dual wield (Build.hands) is not read",), rule=rule)
         probe = {}
         community = self._score(build, enemy, probe)
         if community.status != "scored":
             return TimingScore(community, "refused", reasons=("community score refused",) + tuple(community.reasons), rule=rule)
+        if not {"bound", "flags", "rate"} <= set(probe):
+            return TimingScore(community, "refused", reasons=("timing: the score gave no use timing",), rule=rule)
         tags = self.replay.skill_tags(build.skill)
         attack = "Attack" in tags
         raw = list(self.raw_stats(build)) + [tuple(r) for r in scenario.stats]
         mods = tm.read(raw, tags, attack, probe["flags"])
         base = probe["bound"]
         has_cd = base.cooldown_us > 0
-        timed, after = community, probe
         try:
             pct = tm.recovery_pct(mods) if has_cd else 100
-            if has_cd and (pct != 100 or mods["uses_added"]):
-                after = {}
-                timed = self._score(replace(build, recovery_pct=pct, stored_add=mods["uses_added"]), enemy, after)
-                if timed.status != "scored":
-                    return TimingScore(community, "refused", reasons=("timing: " + "; ".join(timed.reasons),), rule=rule)
+            after = {"declared": tuple(scenario.stats)}
+            timed = self._score(replace(build, recovery_pct=pct, stored_add=mods["uses_added"] if has_cd else 0), enemy, after)
+            if timed.status != "scored":
+                return TimingScore(community, "refused", reasons=("timing: " + "; ".join(timed.reasons),), rule=rule)
             paid = base.amount
             cost = tm.cost(paid, mods)
             durations = {}
@@ -1218,13 +1229,14 @@ class ClientScorer:
             "duration": durations or None,
             "cost": {"resource": "life" if mods["blood_magic"] else "mana", "paid": paid, "mana": cost["mana"], "life": cost["life"],
                      "mana_per_second": cost["mana"] * rate + Fraction(drain, 60), "life_per_second": cost["life"] * rate,
-                     "drain_per_minute": drain, "mana_increase": mods["mana_increase"], "mana_efficiency": mods["mana_efficiency"],
-                     "life_increase": mods["life_increase"], "life_efficiency": mods["life_efficiency"],
+                     "drain_per_minute": drain, "mana_increase": mods["mana_increase"],
+                     "mana_efficiency": mods["mana_efficiency"] + mods["cost_efficiency"],
+                     "life_increase": mods["life_increase"], "life_efficiency": mods["life_efficiency"] + mods["cost_efficiency"],
                      "converted_percent": mods["converted_pct"], "base_life_cost": mods["base_life_cost"]},
         }
         has_duration = bool(durations)
         pays = bool(paid) or cost["life"] > 0
-        consumed, skipped = [], []
+        consumed, reported, skipped = [], [], list(mods["skipped"])
         for source, stat, value in mods["consumed"]:
             kind = tm.VOCAB[stat]
             if kind in ("recovery", "uses") and not has_cd:
@@ -1233,11 +1245,13 @@ class ClientScorer:
                 skipped.append((source, stat, value, "the skill has no skill effect duration in the snapshot"))
             elif kind == "cost" and not pays:
                 skipped.append((source, stat, value, "the skill has no cost"))
-            else:
+            elif kind in tm.SCORED_KINDS:
                 consumed.append((source, stat, value))
+            else:
+                reported.append((source, stat, value))  # shown in the report (and read by the mana sustain check): no score number
         cov, moved = self._count_consumed(community, consumed, tm.ROW_NAMES)
         out = TimingScore(community, "scored", timed.dps, rate, report, timed.survival, tuple(consumed), tuple(skipped), moved, cov,
-                          cov >= self.threshold, (), rule)
+                          cov >= self.threshold, (), rule, reported=tuple(reported))
         return replace(out, digest=content_hash(out.as_dict()))
 
     @staticmethod
@@ -1499,7 +1513,7 @@ class ClientScorer:
                                                   "life_left": _sig(tl["life_left"]), "energy_shield_left": _sig(tl["energy_shield_left"])})
         if self.mana:
             try:
-                survival["mana"] = self._mana(build, d, b, bound, rate, mom, flags)
+                survival["mana"] = self._mana(build, d, b, bound, rate, mom, flags, (probe or {}).get("declared", ()))
             except ValueError as exc:
                 return self._finish(self._refused(["mana: " + str(exc)]))
             if self.leech is not None:

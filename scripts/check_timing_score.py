@@ -52,7 +52,7 @@ def main(argv=None):
         d = out.as_dict()
         rows[name] = {"status": out.status, "reasons": d["reasons"], "plain_dps": str(plain.dps), "dps": d["dps"], "rate": d["rate"],
                       "plain_rate": str(plain.rate), "timing": d["timing"], "consumed": d["consumed"], "skipped": d["skipped"],
-                      "moved": d["moved"], "coverage_before": str(plain.coverage), "coverage": d["coverage"], "digest": d["digest"],
+                      "moved": d["moved"], "reported": d["reported"], "coverage_before": str(plain.coverage), "coverage": d["coverage"], "digest": d["digest"],
                       "rule": d["rule"]}
         print(name, out.status, float(plain.dps or 0), "->", float(out.dps or 0), "coverage", float(plain.coverage), "->", float(out.coverage),
               [c[1] for c in out.consumed])

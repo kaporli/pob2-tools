@@ -110,7 +110,7 @@ FAMILIES = (
          r"(^|_)fervour", r"(^|_)tempest", r"(^|_)ruin", r"(^|_)vaal", r"(^|_)soul", r"(^|_)essence_drain", r"(^|_)blood_",
          r"(^|_)cadence", r"(^|_)momentum", r"(^|_)parry", r"(^|_)perfect_timing", r"(^|_)coating", r"(^|_)frenzy")),
     ("leech, regeneration and recovery", "life, mana and energy shield leech, regeneration, recoup, recharge and gain on kill",
-     _rx(r"leech", r"regenerat", r"recoup", r"recover", r"recharge", r"on_kill", r"on kill", r"per_enemy_killed", r"gained_on",
+     _rx(r"leech", r"regenerat", r"recoup", r"(?<!cooldown )(?<!cooldown_)recover", r"recharge", r"on_kill", r"on kill", r"per_enemy_killed", r"gained_on",
          r"life_gain", r"mana_gain", r"life_on_", r"mana_on_", r"energy_shield_on", r"(^|_)lifegain", r"(^|_)restore",
          r"(^|_)manaburn", r"energy_shield_delay", r"(^|_)rejuv", r"on_hit_gain", r"on_block")),
     ("block, parry and active defence", "block, parry, deflection, dodge roll, ward and similar active defences",
@@ -295,12 +295,16 @@ def elemental_claims():
 
 
 def timing_claims():
-    """({mod stat id: reader}, {skill stat id: reader}) the opt-in timing score (`combat.skill_timing_mods`, `ClientScorer.score_timing`,
-    #353) consumes: cooldown recovery, added cooldown uses, skill effect duration and the cost stats of the vocabulary, and the base
-    duration stats of a skill. The stats that need a skill type the scorer cannot score or a state nothing evaluates are not claimed."""
-    from pob2opt.combat import skill_timing_mods
+    """({modeled mod stat id: reader}, {partial mod stat id: (reader, reason)}, {skill stat id: (reader, reason)}) of the opt-in timing score
+    (`combat.skill_timing_mods`, `ClientScorer.score_timing`, #353). Cooldown recovery and added cooldown uses change the rate and the dps:
+    modeled. The skill effect duration and the cost stats fill report fields (the cost also feeds the opt-in mana sustain check) and change
+    no score number: partial. The stats that need a skill type the scorer cannot score or a state nothing evaluates are not claimed."""
+    from pob2opt.combat import skill_timing_mods as tm
     reader = "timing model (opt-in, score_timing)"
-    return ({s: reader for s in skill_timing_mods.VOCAB}, {s: reader for s in skill_timing_mods.DURATION_STATS})
+    why = "reported by the timing score, no score number uses it"
+    modeled = {s: reader for s, k in tm.VOCAB.items() if k in tm.SCORED_KINDS}
+    partial = {s: (reader, why) for s, k in tm.VOCAB.items() if k in tm.REPORTED_KINDS}
+    return modeled, partial, {s: (reader, why) for s in tm.DURATION_STATS}
 
 
 def leech_claims():
@@ -458,8 +462,7 @@ def analyse(data, lex_version=2):
     claims_elemental = elemental_claims()
     claims_leech, claims_leech_partial = leech_claims()
     claims_skill = {**claims_elemental, **claims_skill}
-    claims_timing_mod, claims_timing_skill = timing_claims()
-    claims_skill = {**claims_timing_skill, **claims_skill}
+    claims_timing_mod, claims_timing_partial, claims_timing_skill = timing_claims()
     dep = deployed_claims(data.get("deployables"))
     flask_own, flask_global, flask_part_own, flask_part_global = flask_claims()
     claims_minion_skill, claims_minion_mod = minion_claims()
@@ -478,6 +481,8 @@ def analyse(data, lex_version=2):
                 memo[stat] = ("modeled", claims_elemental[stat], "")
             elif stat in claims_timing_mod:
                 memo[stat] = ("modeled", claims_timing_mod[stat], "")
+            elif stat in claims_timing_partial:
+                memo[stat] = ("partial", *claims_timing_partial[stat])
             elif stat in claims_leech:
                 memo[stat] = ("modeled", claims_leech[stat], "")
             elif stat in claims_leech_partial:
@@ -513,6 +518,9 @@ def analyse(data, lex_version=2):
             elif s["id"] in dep["deployers"] and stat in dep["stats"]:
                 st, rd, why = "modeled", "combat/deployables.py (opt-in deployables model)", ""
                 ufam = fam
+            elif kind == "hit" and stat in claims_timing_skill and stat not in claims_skill:
+                st, (rd, why) = "partial", claims_timing_skill[stat]
+                ufam = family_of(stat, words.get(stat, ""))[0]
             elif kind == "hit":
                 st, rd, why = classify_skill_stat(stat, claims_skill)
                 ufam = family_of(stat, words.get(stat, ""))[0]

@@ -25,7 +25,7 @@ MCP server; absolute paths, the engine changes the working directory; the script
   so the tick rounding (33 ms, up) is the same.
 * Duration: Frost Bomb (secondary, 8 s) and Frost Wall (primary, 8 s) with 25 percent increased: 8.019 and 10.032 seconds on both sides.
 * Cost: Arc (81 Mana). Increase, reduction, efficiency, their combinations, attack-only stats having no effect on a spell, 40, 50 and 100 percent converted to
-  Life, Life efficiency, and the base Life cost equal to the base Mana cost: all agree, including the 40.5 tie (40 Mana, 41 Life). Differs: "increased Mana Cost
+  Life, Life efficiency, and the base Life cost equal to the base Mana cost: all agree, including the 40.5 tie (40 Mana, 41 Life), which the client's rounding explains (the Mana part truncates, the Life part rounds half away; see the spec). Differs: "increased Mana Cost
   Efficiency of Spells" (PoB does not read the wording; the client states the stat).
 * No PoB row: added cooldown uses (PoB does not read the line) and Bunkerbuster, which PoB gives no cooldown.
 
@@ -39,5 +39,6 @@ Bunkerbuster in the real score (Expert Planning: +1 cooldown use and 30 percent 
 
 ## Coverage
 
-`docs/evidence/COVERAGE-MAP/` is regenerated: overall 28.81 to 29.81 percent (modeled 8316 to 8605); the family "skill timing: cooldown, duration, speed, cost"
-41.45 to 61.29 percent. See the README there.
+`docs/evidence/COVERAGE-MAP/` is regenerated: overall 28.81 to 29.01 percent (modeled 8316 to 8375; 230 more units partial). Only cooldown recovery and added
+uses count as modeled; duration and cost stats are partial. The skill timing family 41.45 to 43.99 percent and the leech, regeneration and recovery family
+36.13 to 38.86 percent after the cooldown recovery stats moved. See the README there.
