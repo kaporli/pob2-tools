@@ -114,6 +114,10 @@ _SPECIAL = {"Triggered", "InbuiltTrigger", "Instant", "NoAttackOrCastTime", "Dyn
             "TriggersOtherSkill", "TotemCastsAlone"}
 
 
+# #333: a deployed child (the skill a totem or a trap uses) carries these types because its deployer triggers it.
+_DEPLOYED = {"Triggered", "InbuiltTrigger", "TriggersOtherSkill", "TotemCastsAlone"}
+
+
 class TimedReplay:
     def __init__(self, costs, cost_hash, timing, timing_hash, profiles, profile_hash):
         self._costs = _index(costs, cost_hash, allow_rate=True)
@@ -123,6 +127,11 @@ class TimedReplay:
         self._profiles = _profiles(costs, profiles, profile_hash)
         self._profile_hash = profile_hash
         self._charges = None
+        self.deployed = frozenset()  # #333, opt-in: effect ids of deployed children (see catalog.deployables)
+
+    def timing_row(self, skill, level):
+        """The timing row of an effect level (None for an unknown level)."""
+        return self._timing.get((skill, level))
 
     def enable_charges(self, snapshot):
         """Opt in to charge-consuming skills (#298): `snapshot` is a validated catalog.skill_charges/1. A request still needs
@@ -159,6 +168,9 @@ class TimedReplay:
             raise ValueError(cost)
         manual, tags = self._profiles[a.skill]
         special = tags & _SPECIAL
+        if a.skill in self.deployed:
+            # a deployed child is used by its totem or trap, not cast from a gem slot: its own timing and cost apply
+            manual, special = True, special - _DEPLOYED
         use = None
         if request.charges is not None:
             if "ConsumesCharges" not in tags:
