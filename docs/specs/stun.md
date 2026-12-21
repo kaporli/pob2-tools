@@ -80,7 +80,8 @@ again with the enemy's hit rate times one minus its downtime and the player's bl
 7. The player's Light Stun chance is the popup's linear damage over threshold, using one mean hit (no roll spread). The 15 percent
    minimum is the constants' (the StunThreshold popup says 10). `LightStunRatioScale(Player)` is read and not used.
 8. The stunned player cannot act and cannot block for the stun, so dps and block fall by the stunned share. Evasion lowers the stun rate;
-   a blocked hit still stuns.
+   a blocked hit still stuns. A hit that lands during a stun does not restart it (the share is `l*d / (1 + l*d)`): the client has a
+   `cannot_be_stunned_while_stunned` mod stat but does not state the default, so this is a choice.
 9. Pin does not stop the enemy attacking (the popup says moving, being moved, evading). It is reported only, and its stats are
    `partial` in the coverage map.
 10. A Daze chance, a Pin declaration, the enemy level and its rarity are scenario inputs: the client holds which skill dazes or pins in
@@ -106,6 +107,10 @@ from the client rows. PoB also halves avoidance while Energy Shield exceeds the 
 * Player Heavy Stun (shield raised, parry, mounts, sprint, `HeavyStunPlayer`), Fortified, enemy Light Stun and enemy stun by minions.
 * Stun triggers and effects (Cast when Stunned, on Heavy Stun skills, `armour_break_%_of_armour_on_heavy_stunning`, culling),
   `crowd_control_effects_are_triggered_at_%_poise_threshold_instead`, `hits_consume_stun_build_up_to_pin`, `poise_threshold_+%_final_per_additional_player`.
+* Repeated Light Stuns on the player: Character.ot holds `light_stun_threshold_+%_final_per_number_of_times_stunned_in_past_duration_from_ot`
+  50 and `x_ms_for_number_of_times_stunned_in_past_duration_from_ot` 4000 (each stun in the past 4 s changes the Light Stun threshold by
+  50 percent, more). Read from the file, not applied: the model takes one mean hit and a constant threshold, so with many stuns the
+  stunned share is an upper bound. `cannot_be_light_stunned_if_you_have_been_stunned_recently` is the same family.
 * Stun threshold from attributes (`stun_threshold_+_per_strength`), the keystones Unwavering Stance and Indomitable Will.
 * The skill stat sets that dazes or pins (declared in the scenario), freeze and electrocute buildup (same machine, other packages).
 * The exe was not searched for the stun formulas.
@@ -114,4 +119,4 @@ from the client rows. PoB also halves avoidance while Energy Shield exceeds the 
 
 `scripts/coverage_map.py` counts a mod or passive stat as modeled when `combat.stun.claims()` names it: the stats `score_stun` consumes.
 The Pin stats and the stats that need a declared condition are `partial` with the reason. Skill and support stats are unchanged. Overall
-18.86 to 19.86 percent, mods 25.97 to 27.12, passives 17.14 to 19.27, balanced 15.64 to 16.46 (`docs/evidence/COVERAGE-MAP/README.md`).
+19.12 to 20.12 percent, mods 26.13 to 27.27, passives 17.78 to 19.92, balanced 15.92 to 16.74 (`docs/evidence/COVERAGE-MAP/README.md`).

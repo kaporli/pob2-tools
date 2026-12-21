@@ -5,7 +5,7 @@ Spec: `docs/specs/stun.md`. Steam build 27491293. Oracle: PoB 0.26.0 at 2e216b1 
 | File | What |
 |---|---|
 | `stun-snapshot.json` | `catalog.stun/1`: GameConstants rows, popup numbers, poise threshold per level and per variety, rarity modifiers, object file values, stat ids |
-| `pob-results.json` | PoB hit averages, crit, speed, Heavy Stun buildup, stun threshold, avoidance and durations for 16 variants of Fireball level 20 |
+| `pob-results.json` | PoB hit averages, crit, speed, Heavy Stun buildup, stun threshold, avoidance and durations for 17 variants of Fireball level 20 |
 | `oracle-rows.json` | the engine rows beside them (`scripts/check_stun_pob.py`): 21 equal, 3 known differences, 0 different |
 | `real-score.json` | `scripts/check_stun_score.py`: the opt-in score on the real client snapshots, coverage before and after |
 
