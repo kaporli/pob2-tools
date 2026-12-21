@@ -18,6 +18,7 @@ import os
 import re
 import shutil
 import sqlite3
+import struct
 import subprocess
 import sys
 from pathlib import Path
@@ -32,7 +33,9 @@ TOOL_VERSIONS = {"node-win-x64": "22.16.0", "ooz-wasm": "2.0.0",
 # Text formats exported (content is sniffed, files that turn out binary are listed, not exported).
 TEXT_EXTENSIONS = ("ot", "otc", "it", "ais", "act", "ao", "aoc", "csd", "et", "epk", "trl", "dgr", "env", "gt", "gft",
                    "tsi", "rs", "tmo", "tst", "mtd", "ecf", "cht", "ddt", "clt", "toy", "dlp", "dct", "ui", "geal",
-                   "hideout", "atlas", "txt", "xml", "h")
+                   "hideout", "atlas", "txt", "xml", "h", "atl", "ffx", "fgp", "filter", "hlsl", "inc", "json", "tgr", "tmd")
+# Text formats the client has but the default build leaves out (about 3 GB, rendering assets). Add with --extra-text.
+OPTIONAL_TEXT_EXTENSIONS = ("mat", "pet", "fxgraph", "arm")
 
 
 def local_app_data():
@@ -164,14 +167,14 @@ def parse_csd(text, path=""):
 
 # ---------------------------------------------------------------- build
 
-def run_node(stage, install, tools):
+def run_node(stage, install, tools, extensions=TEXT_EXTENSIONS):
     node = Path(tools) / "node_modules/node-win-x64/bin/node.exe"
     if not node.is_file():
         node = shutil.which("node")
         if not node:
             raise ValueError("node not found in the tools directory or on PATH")
     cmd = [str(node), "--max-old-space-size=4000", str(NODE_SCRIPT), str(install), str(tools), str(stage),
-           ",".join(TEXT_EXTENSIONS)]
+           ",".join(extensions)]
     result = subprocess.run(cmd, capture_output=True, timeout=3600)
     if result.returncode:
         raise ValueError("export failed: " + result.stderr.decode(errors="replace")[-2000:])
@@ -208,6 +211,74 @@ def write_descriptions(stage):
     return count
 
 
+def parse_psg(raw):
+    """Passive skill graph (.psg): version, roots, groups of nodes with their links. Raises ValueError if it does not fit."""
+    pos = 0
+
+    def read(fmt):
+        nonlocal pos
+        size = struct.calcsize("<" + fmt)
+        if pos + size > len(raw):
+            raise ValueError(f"truncated at byte {pos}")
+        pos += size
+        return struct.unpack_from("<" + fmt, raw, pos - size)
+
+    def skip(n):
+        nonlocal pos
+        if pos + n > len(raw):
+            raise ValueError(f"truncated at byte {pos}")
+        pos += n
+        return raw[pos - n: pos].hex()
+
+    version, variant = read("BB")
+    if version != 3:
+        raise ValueError(f"unsupported version {version}")
+    header_pad = skip(11)
+    roots = [read("Q")[0] for _ in range(read("I")[0])]
+    groups, link_pads = [], []
+    for _ in range(read("I")[0]):
+        pad = skip(17)
+        nodes = []
+        for _ in range(read("I")[0]):
+            node = read("I")[0]
+            node_pad = skip(8)
+            links = []
+            for _ in range(read("I")[0]):
+                links.append(read("I")[0])
+                link_pad = skip(4)
+                if link_pad != "00000000":
+                    link_pads.append([node, links[-1], link_pad])
+            nodes.append({"id": node, "pad": node_pad, "links": links})
+        groups.append({"pad": pad, "nodes": nodes})
+    if pos != len(raw):
+        raise ValueError(f"{len(raw) - pos} trailing bytes")
+    return {"version": version, "variant": variant, "header_pad": header_pad, "roots": roots, "groups": groups,
+            "link_pads": link_pads}
+
+
+def write_parsed_binary(stage):
+    """parsed/psg.jsonl: one parsed graph per .psg. Returns {ext: {files, parsed, failed: {path: reason}}}."""
+    stage = Path(stage)
+    summary = {}
+    raw_dir = stage / "raw"
+    psgs = sorted(raw_dir.rglob("*.psg")) if raw_dir.is_dir() else []
+    entry = summary["psg"] = {"files": len(psgs), "parsed": 0, "failed": {}, "nodes": 0, "links": 0}
+    (stage / "parsed").mkdir(exist_ok=True)
+    with open(stage / "parsed/psg.jsonl", "w", encoding="utf-8") as out:
+        for path in psgs:
+            name = path.relative_to(raw_dir).as_posix()
+            try:
+                graph = parse_psg(path.read_bytes())
+            except (ValueError, struct.error) as error:
+                entry["failed"][name] = str(error)
+                continue
+            entry["parsed"] += 1
+            entry["nodes"] += sum(len(g["nodes"]) for g in graph["groups"])
+            entry["links"] += sum(len(n["links"]) for g in graph["groups"] for n in g["nodes"])
+            out.write(json.dumps({"file": name, **graph}) + "\n")
+    return summary
+
+
 def has_fts5():
     db = sqlite3.connect(":memory:")
     try:
@@ -228,7 +299,7 @@ def _num(value):
 def _cells(columns, row):
     """(column index, kind, value) for every searchable cell. kind 0 number, 1 string, 2 row reference, 3 id text."""
     for c, (meta, value) in enumerate(zip(columns, row)):
-        if value is None or meta["type"] == "bool":
+        if value is None or meta["type"] == "bool" or meta["type"].startswith("raw"):
             continue
         for item in (value if isinstance(value, list) else [value]):
             if item is None or isinstance(item, bool):
@@ -275,7 +346,8 @@ def build_index(stage, progress=None):
             header = json.loads(handle.readline())
             db.execute("insert into tbls values (?,?,?)", (t, name, header["rowCount"]))
             db.executemany("insert into cols values (?,?,?,?,?)",
-                           [(t, c, m["name"], m["type"] + ("[]" if m["array"] else ""), m["ref"])
+                           [(t, c, m["name"], m["type"] + ("[]" if m["array"] else "") + ("?" if m.get("inferred") else ""),
+                             m["ref"])
                             for c, m in enumerate(header["columns"])])
             id_col = next((c for c, m in enumerate(header["columns"]) if m["name"] == "Id" and m["type"] == "string"
                            and not m["array"]), None)
@@ -332,10 +404,27 @@ def _aggregate(pairs):
     return digest.hexdigest()
 
 
-def make_manifest(stage, raw, build, index_sha, descriptions):
+def remaining_binary(raw, binary):
+    """Binary formats that are not exported, or are exported raw without a parser."""
+    out = {}
+    for ext, info in raw.get("skipped", {}).items():
+        if info["looks"] == "binary" and ext not in raw.get("rawExports", {}):
+            out[ext or "(no extension)"] = {"files": info["count"], "status": "not exported"}
+    for ext, info in raw.get("rawExports", {}).items():
+        if ext in binary and binary[ext]["parsed"] == binary[ext]["files"]:
+            continue
+        if ext == "datc64" and all(v.get("rows") == 0 for v in raw.get("unschemaedInfo", {}).values()):
+            out[ext] = {"files": info["files"], "status": "raw, tables without schema, all with 0 rows"}
+            continue
+        out[ext] = {"files": info["files"], "status": "raw only, no parser"}
+    return dict(sorted(out.items(), key=lambda kv: -kv[1]["files"]))
+
+
+def make_manifest(stage, raw, build, index_sha, descriptions, binary=None, extensions=TEXT_EXTENSIONS):
     stage = Path(stage)
     tables = {}
     parsed = failed = 0
+    inferred = raw.get("inferred", {"columns": {}, "layouts": {}})
     for name in sorted(raw["tables"]):
         info = raw["tables"][name]
         entry = {}
@@ -351,6 +440,10 @@ def make_manifest(stage, raw, build, index_sha, descriptions):
             parsed += 1
             if name in raw["failures"]["columns"]:
                 entry["failed_columns"] = raw["failures"]["columns"][name]
+            if name in inferred["columns"]:
+                entry["inferred_columns"] = inferred["columns"][name]
+            if name in inferred["layouts"]:
+                entry["inferred_layout"] = inferred["layouts"][name]
         tables[name] = entry
     files = raw["files"]
     text = {}
@@ -362,29 +455,43 @@ def make_manifest(stage, raw, build, index_sha, descriptions):
         "dat_schema_sha256": raw["schema_hash"], "tools": TOOL_VERSIONS,
         "counts": {"tables": len(tables), "parsed": parsed, "failed": failed,
                    "failed_columns": sum(len(v) for v in raw["failures"]["columns"].values()),
+                   "inferred_columns": sum(1 for t in inferred["columns"].values() for c in t.values()
+                                           if c["type"] != "unknown"),
+                   "empty_columns": sum(1 for t in inferred["columns"].values() for c in t.values()
+                                        if c["type"] == "unknown"),
+                   "inferred_layout_tables": len(inferred["layouts"]),
                    "text_files": sum(raw["textCounts"].values()), "paths_in_index": raw["pathCount"]},
         "tables": tables, "text": text, "descriptions": descriptions,
         "binary_in_text_formats": raw["binaryInTextFormats"],
-        "unschemaed_tables": raw["unschemaed"],
+        "text_extensions": sorted(extensions),
+        "unschemaed_tables": raw.get("unschemaedInfo", {p: {} for p in raw["unschemaed"]}),
+        "absent_tables": {"searched": len(raw.get("absentNames", {})),
+                          "found_in_index": {n: v for n, v in raw.get("absentNames", {}).items() if v["count"]}},
+        "datcl64_check": raw.get("datcl64Check"),
+        "index_stats": raw.get("indexStats"), "other_indexes": raw.get("otherIndexes"),
+        "extensionless_top_dirs": raw.get("extensionlessTopDirs"),
+        "binary_exports": {"raw": raw.get("rawExports", {}), "parsed": binary or {}},
+        "remaining_binary": remaining_binary(raw, binary or {}),
         "skipped_formats": dict(sorted(raw["skipped"].items(), key=lambda kv: -kv[1]["count"])),
         "bundles": dict(sorted(raw["bundles"].items())),
     }
 
 
-def build_dump(install, tools, root, *, runner=None, force=False, log=print):
+def build_dump(install, tools, root, *, runner=None, force=False, extra_text=(), log=print):
     """Export the installed build into <root>/<build>/. Idempotent. Refuses to mix builds."""
     install, tools, root = Path(install), Path(tools), Path(root)
     build = steam_build(install)
     if runner is None:
         check_tools(tools)
     index_sha = sha256_file(install / "Bundles2/_.index.bin")
+    extensions = tuple(TEXT_EXTENSIONS) + tuple(e for e in extra_text if e not in TEXT_EXTENSIONS)
     dest = root / build
     if (dest / "manifest.json").is_file():
         old = json.loads((dest / "manifest.json").read_text(encoding="utf-8"))
         if old["build"] != build or old["index_bin_sha256"] != index_sha:
             raise ValueError(f"{dest} holds a different bundle index than the installed build {build}; "
                              "refusing to mix builds")
-        if not force and (dest / "index.sqlite").is_file():
+        if not force and (dest / "index.sqlite").is_file() and old.get("text_extensions") == sorted(extensions):
             log(f"build {build} already dumped at {dest}")
             return dest
     elif dest.exists() and any(dest.iterdir()):
@@ -394,7 +501,7 @@ def build_dump(install, tools, root, *, runner=None, force=False, log=print):
     if stage.exists():
         shutil.rmtree(stage)
     stage.mkdir()
-    (runner or (lambda s: run_node(s, install, tools)))(stage)
+    (runner or (lambda s: run_node(s, install, tools, extensions)))(stage)
     if steam_build(install) != build or sha256_file(install / "Bundles2/_.index.bin") != index_sha:
         raise ValueError("Steam installation changed during export")
     raw = json.loads((stage / "raw.json").read_text(encoding="utf-8"))
@@ -402,8 +509,9 @@ def build_dump(install, tools, root, *, runner=None, force=False, log=print):
         raise ValueError("schema changed during export")
     log("export done, parsing descriptions and building the index")
     descriptions = write_descriptions(stage)
+    binary = write_parsed_binary(stage)
     build_index(stage)
-    manifest = make_manifest(stage, raw, build, index_sha, descriptions)
+    manifest = make_manifest(stage, raw, build, index_sha, descriptions, binary, extensions)
     (stage / "manifest.json").write_text(json.dumps(manifest, indent=1, sort_keys=True), encoding="utf-8")
     (stage / "files.json").write_text(json.dumps(raw["files"], sort_keys=True), encoding="utf-8")
     (stage / "raw.json").unlink()
@@ -739,6 +847,8 @@ def main(argv=None):
     b.add_argument("--install", type=Path, default=default_install())
     b.add_argument("--tools", type=Path, default=default_tools())
     b.add_argument("--force", action="store_true", help="rebuild even if this build is already dumped")
+    b.add_argument("--extra-text", default="", help="more text extensions to export, e.g. mat,pet (optional: "
+                   + ",".join(OPTIONAL_TEXT_EXTENSIONS) + ")")
     s = sub.add_parser("search", parents=[common], help="find a stat id, row Id, number or phrase")
     s.add_argument("term")
     s.add_argument("--build")
@@ -763,7 +873,8 @@ def main(argv=None):
     args = parser.parse_args(argv)
     try:
         if args.command == "build":
-            build_dump(args.install, args.tools, args.root, force=args.force)
+            build_dump(args.install, args.tools, args.root, force=args.force,
+                       extra_text=tuple(e for e in args.extra_text.split(",") if e))
         elif args.command == "search":
             result = search(resolve_build(args.root, args.build), args.term, tol=args.tol, table=args.table,
                             column=args.column, scope=args.scope, prefix=args.prefix, limit=args.limit)
