@@ -102,7 +102,7 @@
   },
   {
    "agree": false,
-   "differs": "the 40,000 cap is applied to the expected hit, PoB applies it to the normal and the critical hit apart (a 0.005 percent difference here)",
+   "differs": "PoB caps the lowest and the highest roll of the hit apart, where the type ratios differ (a 0.005 percent difference here); the engine caps the normal and the critical hit",
    "engine": {
     "LifeLeechAmountTotal": 27.360000000000007,
     "LifeLeechDuration": 1.0,
@@ -216,11 +216,11 @@
    "agree": false,
    "differs": "more than one leech instance at a time: PoB takes the strongest roll of the instances, the engine the average hit (the client states no such rule)",
    "engine": {
-    "LifeLeechAmountTotal": 0.09559594687500003,
+    "LifeLeechAmountTotal": 0.09559594687500002,
     "LifeLeechDuration": 1.0,
     "LifeLeechInstances": 1.19,
     "LifeLeechInstantProportion": 0.0,
-    "LifeLeechRateTotal": 0.09559594687500003
+    "LifeLeechRateTotal": 0.09559594687500002
    },
    "kind": "attack",
    "pob": {
@@ -481,5 +481,5 @@
    "row": "es_recharge_base"
   }
  ],
- "snapshot": "c58472e3f719cc4d53d05770047bd114910a615251d00828f467740d604a3480"
+ "snapshot": "75f6f87fa897cd884b74072d86afdb259ef4e2f6468e095d5787b1ecfb9ceaaf"
 }

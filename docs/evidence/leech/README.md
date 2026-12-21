@@ -17,14 +17,14 @@ To rerun PoB replace `--pob-results` by `--pob-root <PoB 0.26.0 checkout> --mcp 
 every 12 builds).
 
 Rows that differ: five attack rows and one mana row have 1.19 leech instances at once (PoB takes the strongest roll of the instances, the engine the average hit), and
-`spell_leech_damage_cap` (the 40,000 cap on the expected hit against the normal and critical hit apart, 0.005 percent). PoB rounds Life, Mana and Energy Shield per
+`spell_leech_damage_cap` (PoB caps the lowest and the highest roll apart, where the type ratios differ, 0.005 percent). PoB rounds Life, Mana and Energy Shield per
 second to 0.1; the comparison rounds the engine value the same way.
 
 ## Snapshot digest (identical on Python 3.10 and 3.12)
 
 | Snapshot | SHA-256 |
 |---|---|
-| `catalog.leech/1` (56 stat ids, 2 constants, 6 popups, Character.ot recovery rates, two monster Leech Resistance tables) | `c58472e3f719cc4d53d05770047bd114910a615251d00828f467740d604a3480` |
+| `catalog.leech/1` (57 stat ids, 2 constants, 7 popups, Character.ot recovery rates, two monster Leech Resistance tables) | `75f6f87fa897cd884b74072d86afdb259ef4e2f6468e095d5787b1ecfb9ceaaf` |
 
 ## Coverage
 

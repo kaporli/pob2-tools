@@ -17,7 +17,7 @@ the nodes and worn items and does not use the stat lexicon.
 | Monsters have a Leech Resistance that grows with level; it reduces how much you recover | popups; DefaultMonsterStats `LeechResistance` and `RareUniqueLeechResistance` per level (permyriad: level 60 is 7336, level 82 is 9316) |
 | Energy Shield recharge: 12.5 percent of the maximum per second after a 4 second delay | ESRecharge popup; Character.ot `energy_shield_recharge_rate_per_minute_%` 750; GameConstants `BaseShieldRegenCooldownTimeMs` 4000 (all three must agree) |
 | Mana regeneration: Character.ot `character_inherent_mana_regeneration_rate_per_minute_%` 240 (4 percent of the maximum per second) | Character.ot |
-| The leech and regeneration stat ids and their texts (56 ids) | `Stats`, `stat_descriptions.csd` |
+| The leech and regeneration stat ids and their texts (57 ids) | `Stats`, `stat_descriptions.csd` |
 
 ## What the client does not state (searched in the data dump and the executable)
 
@@ -27,14 +27,17 @@ the nodes and worn items and does not use the stat lexicon.
   registrars of the leech stats (calcs at RVA 0x26524a0, 0x2655860, 0x26574f0, 0x2791570, 0x2719320, 0x277cbb0, tick 0x21ebcc0).
 * The duration (one second is popup text only), the speed rule (leech rate +% shortens it), what a second hit does while an instance runs, how the
   monster resistance is applied to the amount (nothing in the executable reads `resist_life_leech_permyriad`), where the 40,000 cap is applied
-  (the loaded global has no reader), the removal at full pool (only the flag stat `life_leech_does_not_stop_at_full_life` is registered). Unresolved,
+  (the loaded global has no reader), the removal at full pool (only the flag stat `base_life_leech_does_not_stop_at_full_life` (derived into `life_leech_does_not_stop_at_full_life`) is registered). Unresolved,
   searched: dump + exe. The executable shows Vaal Pact as 33 percent of the rate (a multiplier) and 50 percent more amount.
 
 ## Model choices (the engine's; list for #135)
 
-1. Damage of a hit = the expected damage after the enemy's mitigation (crit included, `typed_hit`); the 40,000 cap is applied to that expected hit.
+1. Damage of a hit = its damage after the enemy's mitigation. The popup says "Hits that deal more than 40,000 total damage", so the cap applies per hit: the
+   normal hit and the critical hit are capped apart and the leech is their expected value. The score derives the critical hit as the normal hit times the crit
+   multiplier (the enemy's mitigation of the larger hit is not redone). The cap is not applied to each roll of the damage range.
 2. Leech per hit = sum of damage by type x share x (1 + increased amount) x (1 - resistance / 10000). Resistance by enemy level (and Rare or Unique
-   column by rarity), from the scenario or the build's `enemy_level` and `rarity`; a score without a level is refused (`leech: ...`).
+   column by rarity; the two columns are equal at every level of the dump, so the pairing of rarities to columns is unverified and moot, and whether Rare and
+   Unique monsters add resistance (the executable has a stat for it) is unverified and not applied), from the scenario or the build's `enemy_level` and `rarity`; a score without a level is refused (`leech: ...`).
 3. Shares by type: physical for attack leech stats, every type for spell leech, "also recovers based on X" gives X the physical share, "instead" moves it.
    Attack stats need an Attack skill, spell stats a non-attack skill. A weapon's local stat counts when the weapon is the striking hand (Weapon 1, or the
    hand of `Build.hands`).
@@ -53,7 +56,10 @@ the nodes and worn items and does not use the stat lexicon.
     constant rates, and the recharge starting `delay` after the last hit that took Energy Shield or Life. Used only when some rate is above 0 (with none the
     hits-to-die answer stands). Flask recovery (#332) is added to the Life and Mana rates when both are on. Leech counts as an average inflow although it
     needs hits.
-11. Sustain: with `mana=True` too, `survival["recovery"]["mana_sustain"]` compares the Mana per second of this model (regeneration, leech, on hit, on kill)
+11. Vaal Pact (`keystone_vaal_pact`) from its client text (KeywordPopups `VaalPact`, parsed): Life leech amount x 1.5, Life leech speed x 0.33 (the executable's
+    multiplier for "67% less quickly"), Life regeneration, Life on hit and Life on kill are 0 ("Cannot Recover Life other than from Leech"). Not being removed at
+    full Life changes nothing here. `cannot_leech_or_regenerate_mana` ("Cannot Leech or Regenerate Mana") also sets Mana regeneration to 0.
+12. Sustain: with `mana=True` too, `survival["recovery"]["mana_sustain"]` compares the Mana per second of this model (regeneration, leech, on hit, on kill)
     with the skill's Mana cost per second of the mana model.
 
 ## Reading
@@ -70,12 +76,14 @@ stationary, per rage, recently, on block), thorns, recoup (see `defence_taken`),
 `scripts/check_leech_pob.py` runs PoB 0.26.0 (2e216b1, `runs/p12-dev`) through `Pob2Engine` on 28 variants (a spell and an attack; Life and Mana leech,
 amount and speed increases, instant, the damage cap, three enemy levels, local weapon leech, instant weapon leech, also and instead types, on hit,
 regeneration, recovery rate, Energy Shield recharge and delay) and compares the engine on PoB's own hit. 21 agree to 1e-6 relative; 7 differ by a rule the
-client does not state (the strongest roll of several instances; the cap applied to the normal and the critical hit apart). PoB rounds Life, Mana and
+client does not state (the strongest roll of several instances; PoB capping the lowest and the highest roll apart, where the type ratios differ, 0.005 percent here). PoB rounds Life, Mana and
 Energy Shield per second to 0.1; the engine does not. See `docs/evidence/leech/README.md`.
 
 ## Coverage
 
-`coverage_map.leech_claims()` claims the vocabulary for mods and passives (skill and support stats are not claimed). Before and after on the same cache:
+`coverage_map.leech_claims()` returns the stats the model reads for every build as modeled (increases, regeneration, recharge, switches, conversion) and the
+stats it reads only in a case as partial: attack or spell scope, the striking weapon (local stats), a declared kill rate. Skill and support stats and the Vaal Pact
+keystone are not claimed here. Before and after on the same cache:
 see `docs/evidence/COVERAGE-MAP/README.md`.
 
 ## What remains

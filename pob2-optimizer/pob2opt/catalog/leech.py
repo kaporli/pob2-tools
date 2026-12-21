@@ -12,7 +12,8 @@ What the client holds, and where:
 * DefaultMonsterStats `LeechResistance` and `RareUniqueLeechResistance` per monster level (permyriad);
 * the stat ids the model reads (each must exist in the Stats table; the English text of `stat_descriptions.csd` is kept).
 What the client does not hold in a readable form: a maximum leech rate (no constant, no stat; searched in the data dump and the
-executable), the rule for a second hit while an instance runs, how the monster Leech Resistance is applied to the amount. See
+executable), the rule for a second hit while an instance runs, how the monster Leech Resistance is applied to the amount. `LeechResistance` and
+`RareUniqueLeechResistance` are equal at every level; which monsters use which column is unverified. See
 docs/specs/leech.md.
 """
 from __future__ import annotations
@@ -28,7 +29,7 @@ SCHEMA = "catalog.leech/1"
 CSD = "Data/StatDescriptions/stat_descriptions.csd"
 MANA_REGEN_STAT = "character_inherent_mana_regeneration_rate_per_minute_%"
 CONSTANTS = ("EffectiveMaxDamageForLeech", "BaseShieldRegenCooldownTimeMs")
-POPUPS = ("Leech", "LifeLeech", "ManaLeech", "EnergyShieldLeech", "ESRecharge", "Recoup")
+POPUPS = ("Leech", "LifeLeech", "ManaLeech", "EnergyShieldLeech", "ESRecharge", "Recoup", "VaalPact")
 TABLES = (("GameConstants", ("Id", "Value", "Divisor")),
           ("KeywordPopups", ("Id", "Term", "Definition")),
           ("DefaultMonsterStats", ("DisplayLevel", "LeechResistance", "RareUniqueLeechResistance")),
@@ -42,7 +43,8 @@ TABLES = (("GameConstants", ("Id", "Value", "Divisor")),
 #   cannot: no leech of that resource; convert: life leech becomes energy shield leech;
 #   hit: flat recovery per landed hit (resource, scope, local); kill: flat recovery per kill; kill_pct: percent of the maximum per kill;
 #   kill_level: flat recovery per kill per character level;
-#   regen_*: regeneration (see combat.leech.sustain).
+#   vaal_pact: the keystone (its client text: more Life leech amount, slower Life leech, no Life recovery but leech);
+#   regen_*: regeneration (see combat.leech).
 _P = ("physical",)
 _ALL = ("physical", "fire", "cold", "lightning", "chaos")
 _EL = ("fire", "cold", "lightning")
@@ -100,6 +102,7 @@ VOCAB = {
     "energy_shield_delay_-%": ("delay_faster",),
     "energy_shield_recharge_starts_X_ms_sooner": ("delay_sooner",),
     "no_life_regeneration": ("no_regen", "life"),
+    "keystone_vaal_pact": ("vaal_pact",),
     "no_mana_regeneration": ("no_regen", "mana"),
 }
 # Stats the client names whose rule it does not state in a readable form, or that need a state nothing here evaluates.
@@ -135,7 +138,12 @@ def rules_from_text(popups):
     if "single instance" not in leech or "is removed when" not in leech or "Leech Resistance" not in leech:
         raise ValueError("the LifeLeech popup no longer states the instance, removal and resistance rules")
     es = _grab(r"rate of ([\d.]+)% per second after a base delay of (\d+) seconds", popups["ESRecharge"], "recharge")
-    return {"leech_duration_s": duration, "leech_damage_cap": cap, "es_recharge_percent_per_s": float(es.group(1)),
+    vp = popups["VaalPact"]
+    more = int(_grab(r"(\d+)% more amount of Life", vp, "Vaal Pact amount").group(1))
+    slower = int(_grab(r"Leech Life\] (\d+)% less quickly", vp, "Vaal Pact speed").group(1))
+    if "Cannot Recover Life other than from" not in vp or "not removed when" not in vp:
+        raise ValueError("the VaalPact popup no longer states its recovery and removal rules")
+    return {"vaal_pact_more_amount_percent": more, "vaal_pact_slower_percent": slower, "leech_duration_s": duration, "leech_damage_cap": cap, "es_recharge_percent_per_s": float(es.group(1)),
             "es_recharge_delay_s": int(es.group(2)), "single_instance": True, "removed_when_full": True}
 
 

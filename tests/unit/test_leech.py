@@ -23,7 +23,9 @@ POPUPS = {"Leech": "Only one instance of Leech for each resource can provide rec
           "LifeLeech": LEECH_TEXT.format(R="Life"), "ManaLeech": LEECH_TEXT.format(R="Mana"),
           "EnergyShieldLeech": LEECH_TEXT.format(R="Energy Shield"),
           "ESRecharge": "Lost [EnergyShield|Energy Shield] will start Recharging at a rate of 12.5% per second after a base delay of 4 seconds.",
-          "Recoup": "Recoup over 8 seconds."}
+          "Recoup": "Recoup over 8 seconds.",
+          "VaalPact": "50% more amount of Life [LifeLeech|Leeched]\r\n[LifeLeech|Leech Life] 67% less quickly\r\nCannot Recover Life other than "
+                      "from [LifeLeech|Leech]\r\n[LifeLeech|Life Leech] effects are not removed when [Reservation|Unreserved] Life is Filled"}
 CONSTANTS = {"EffectiveMaxDamageForLeech": (40000, 1), "BaseShieldRegenCooldownTimeMs": (4000, 1)}
 CHARACTER = {"energy_shield_recharge_rate_per_minute_%": 750, "character_inherent_mana_regeneration_rate_per_minute_%": 480}
 CSD = "\n".join(f"\t1 {s}\n\t\tdescription\n\t\t1 \"text of {s}\"" for s in cat.STATS)
@@ -61,7 +63,7 @@ def leech(rows, after, hit_rate=1.0, crit=0.0, scope="attack", scenario=SC, **kw
 def test_the_snapshot_parses_the_popups_and_checks_them_against_the_constants():
     r = SNAP["rules"]
     assert (r["leech_duration_s"], r["leech_damage_cap"], r["es_recharge_percent_per_s"], r["es_recharge_delay_s"]) == (1, 40000, 12.5, 4)
-    assert r["single_instance"] and r["removed_when_full"]
+    assert r["single_instance"] and r["removed_when_full"] and (r["vaal_pact_more_amount_percent"], r["vaal_pact_slower_percent"]) == (50, 67)
     assert SNAP["regen"] == {"mana_per_minute_percent": 480, "es_recharge_per_minute_percent": 750, "es_recharge_delay_ms": 4000}
     assert SNAP["leech_resistance"][59] == 5000 and set(SNAP["stats"]) == set(cat.STATS) and set(cat.VOCAB) < set(cat.STATS)
     with pytest.raises(ValueError, match="damage cap"):
@@ -74,6 +76,8 @@ def test_the_snapshot_parses_the_popups_and_checks_them_against_the_constants():
         snap(stats=("base_life_leech_amount_+%",))
     with pytest.raises(ValueError, match="no longer states"):
         snap(popups={"ManaLeech": "Mana Leech recovers over a period of one second. 40,000"})
+    with pytest.raises(ValueError, match="VaalPact"):
+        snap(popups={"VaalPact": "50% more amount of Life Leeched. Leech Life] 67% less quickly"})
     with pytest.raises(ValueError, match="lengt"):
         snap(rare=[0])
 
@@ -105,6 +109,16 @@ def test_the_damage_cap_keeps_the_type_ratios_and_a_scale_applies_to_the_whole_h
     assert out["damage_capped"] and out["amount_per_hit"] == pytest.approx(0.05 * 40000)
     assert out["by_type"] == pytest.approx({"physical": 1500, "fire": 500})
     assert not leech(raw((PHYS_ATTACK, 500)), {"physical": 40000})["life"]["damage_capped"]
+
+
+def test_the_cap_applies_to_the_normal_hit_and_the_critical_hit_apart():
+    rows = raw((PHYS_ATTACK, 500))
+    # normal 30000 (not capped), critical 60000 (counts as 40000), a quarter of the hits critical: 0.75 x 30000 + 0.25 x 40000 = 32500
+    out = leech(rows, {"physical": 30000}, crit=0.25, crit_after={"physical": 60000})["life"]
+    assert out["damage_capped"] and out["amount_per_hit"] == pytest.approx(0.05 * 32500)
+    # the old rule capped the mean (0.75 x 30000 + 0.25 x 60000 = 37500) and would give 1875
+    assert out["amount_per_hit"] != pytest.approx(1875)
+    assert leech(rows, {"physical": 30000}, crit=0.25)["life"]["amount_per_hit"] == pytest.approx(1500)
 
 
 def test_monster_leech_resistance_cuts_the_amount_by_its_level_and_rarity():
@@ -173,6 +187,26 @@ def test_cannot_leech_and_conversion_to_energy_shield():
     # Mind Over Matter: half the Mana recovery
     mana = leech(raw(("base_mana_leech_from_physical_attack_damage_permyriad", 500)), {"physical": 100}, flags=frozenset({"mana_recovery_halved"}))
     assert mana["mana"]["rate"] == 2.5
+
+
+def test_vaal_pact_follows_its_client_text():
+    rows = raw((PHYS_ATTACK, 500), ("keystone_vaal_pact", 1), ("life_regeneration_rate_per_minute_%", 60), ("base_life_gain_per_target", 5),
+               ("base_life_gained_on_enemy_death", 4), ("recover_%_maximum_mana_on_kill", 1))
+    out = leech(rows, {"physical": 100}, hit_rate=3.0)["life"]
+    # 5 per hit x 1.5 more; 67 percent less quickly: the instance lasts 1 / 0.33 s
+    assert out["vaal_pact"] and out["amount_per_hit"] == pytest.approx(7.5) and out["duration_s"] == pytest.approx(1 / 0.33)
+    assert out["rate"] == pytest.approx(7.5 / (1 / 0.33))
+    inp = lm.read(SNAP, rows)[0]
+    assert lm.regeneration(SNAP, inp, POOLS)["life"]["per_second"] == 0
+    hit, kill = lm.on_hit_and_kill(inp, POOLS, 2.0, "attack", 10, lm.Scenario(enemy_level=30, kill_rate=1.0))
+    assert hit["life"] == 0 and kill["life"] == 0 and kill["mana"] == 4        # only Life is limited
+    assert leech(raw((PHYS_ATTACK, 500)), {"physical": 100})["life"]["amount_per_hit"] == 5
+
+
+def test_cannot_leech_or_regenerate_mana_blocks_the_regeneration_too():
+    inp = lm.read(SNAP, raw(("cannot_leech_or_regenerate_mana", 1), ("base_mana_leech_from_physical_attack_damage_permyriad", 500)))[0]
+    assert lm.regeneration(SNAP, inp, POOLS)["mana"]["per_second"] == 0
+    assert lm.hit_leech(SNAP, inp, {"physical": 100}, 1.0, 0.0, "attack", SC) == {}
 
 
 # ---------------------------------------------------------------- regeneration, on hit, on kill
@@ -319,10 +353,17 @@ def test_the_scorer_with_a_mana_pool_reports_the_sustain(monkeypatch):
 
 # ---------------------------------------------------------------- the coverage claims
 
-def test_the_coverage_claims_are_exactly_the_vocabulary_and_each_stat_is_read():
+def test_the_coverage_claims_split_into_modeled_and_partial_and_leave_the_keystone_out():
     import coverage_map
-    claims = coverage_map.leech_claims()
-    assert set(claims) == set(cat.VOCAB) and all("combat/leech.py" in v for v in claims.values())
+    modeled, partial = coverage_map.leech_claims()
+    assert set(modeled) | set(partial) == set(cat.VOCAB) - {"keystone_vaal_pact"} and not set(modeled) & set(partial)
+    assert all("combat/leech.py" in v for v in modeled.values()) and all("combat/leech.py" in v[0] for v in partial.values())
+    # regeneration, increases and the leech switches hold for any build; a stat of one scope, one hand or a kill rate is partial
+    for stat in ("life_regeneration_rate_+%", "energy_shield_delay_-%", "base_life_leech_amount_+%", "base_cannot_leech_mana"):
+        assert stat in modeled
+    for stat in ("base_life_leech_from_physical_attack_damage_permyriad", "local_life_gain_per_target", "recover_%_maximum_life_on_kill",
+                 "base_life_gained_on_spell_hit"):
+        assert stat in partial
     # every vocabulary stat changes some number of a report: read alone it is listed as read
     for stat in cat.VOCAB:
         value = 1 if not stat.endswith("%") else 10

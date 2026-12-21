@@ -5,8 +5,7 @@
 
 PoB side: one spell (Fireball, level 20, with added physical damage so that leech has a damage to read) or one attack (Mace Strike,
 level 20, a mace in Weapon 1) with the variant's mod lines on an amulet or on the mace, and the enemy pinned in the configuration. Engine
-side: `combat.leech` fed with PoB's own hit (the expected damage per hit and type after the enemy's mitigation, from the hit and crit averages
-and the crit chance), the hit rate (hit chance x speed), the pools PoB reports and the leech snapshot. The oracle compares the leech and
+side: `combat.leech` fed with PoB's own hit (the normal and the critical hit damage by type after the enemy's mitigation, and the crit chance), the hit rate (hit chance x speed), the pools PoB reports and the leech snapshot. The oracle compares the leech and
 regeneration layer, not the hit. Compared per row: the leech duration, instances, amount per hit, rate and instant share, the on hit gain
 and rate, Life and Mana regeneration, the Energy Shield recharge and its delay. Rows with more than one leech instance at a time differ by
 a rule the client does not state (PoB takes the strongest roll of the instances, the engine the average hit): they are listed as `differs`
@@ -72,7 +71,7 @@ ROWS = {
     "es_recharge_base": (SPELL, [], [], {}, ["+300 to maximum Energy Shield"]),
 }
 # Rows where the engine's stated choice gives a different number than PoB's.
-DIFFERS = {"spell_leech_damage_cap": "the 40,000 cap is applied to the expected hit, PoB applies it to the normal and the critical hit apart (a 0.005 percent difference here)"}
+DIFFERS = {"spell_leech_damage_cap": "PoB caps the lowest and the highest roll of the hit apart, where the type ratios differ (a 0.005 percent difference here); the engine caps the normal and the critical hit"}
 OVERLAP = "more than one leech instance at a time: PoB takes the strongest roll of the instances, the engine the average hit (the client states no such rule)"
 KEYS = ("Speed", "HitChance", "CritChance", "Life", "Mana", "EnergyShield", "LifeRegen", "ManaRegen", "EnergyShieldRecharge",
         "EnergyShieldRechargeDelay", "AverageDamage")
@@ -123,13 +122,14 @@ def engine_side(snapshot, pob):
         p = pob[name]
         crit = (p["CritChance"] or 0) / 100
         t = p["types"]
-        after = {k.lower(): (1 - crit) * t[k + "Hit"] + crit * t[k + "Crit"] for k in ("Physical", "Fire", "Cold", "Lightning", "Chaos")}
+        after = {k.lower(): t[k + "Hit"] for k in ("Physical", "Fire", "Cold", "Lightning", "Chaos")}
+        crit_after = {k.lower(): t[k + "Crit"] for k in ("Physical", "Fire", "Cold", "Lightning", "Chaos")}
         scope = "attack" if skill is ATTACK else "spell"
         raw = [("item:Amulet:x", s, v) for s, v, _ in amulet] + [("item:Weapon 1:y", s, v) for s, v, _ in weapon]
         hit_rate = (p["HitChance"] or 100) / 100 * p["Speed"]
         pools = {"life": p["Life"], "mana": p["Mana"], "energy_shield": p["EnergyShield"]}
         scn = model.Scenario(enemy_level=cfg.get("enemyLevel", CONFIG["enemyLevel"]))
-        rep = model.report(snapshot, raw, pools, after, hit_rate, crit, scope, 1, scn)
+        rep = model.report(snapshot, raw, pools, after, hit_rate, crit, scope, 1, scn, crit_after=crit_after)
         ours, theirs, overlap = {}, {}, False
         for res, key in (("life", "Life"), ("mana", "Mana"), ("energy_shield", "EnergyShield")):
             lr = rep["leech"].get(res)

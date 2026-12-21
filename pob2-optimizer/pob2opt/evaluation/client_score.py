@@ -479,9 +479,14 @@ class ClientScorer:
                       rarity=build.rarity if build.rarity != "Normal" else scn.rarity)
         scope = "attack" if "Attack" in self.replay._tags[build.skill] else "spell"
         landed = float(rate * bound.strikes * Fraction(b.hit_pct or 0, 100))
+        # The expected hit of the breakdown mixes normal and critical hits; the leech caps each apart, so split it: the critical hit is the
+        # normal hit times the crit multiplier (the enemy's mitigation of the larger hit is not redone).
+        crit = Fraction(b.crit_pct) / 100
+        base = 1 + crit * (Fraction(b.crit_multiplier) - 1)
+        normal = {t: v / base for t, v in b.after}
+        crit_hit = {t: v * Fraction(b.crit_multiplier) for t, v in normal.items()}
         rep = leech_module.report(self.leech, raw, {"life": d["Life"], "mana": d["Mana"], "energy_shield": d["EnergyShield"]},
-                                  {t: v for t, v in b.after}, landed, float(b.crit_pct) / 100, scope, build.level, scn, flags,
-                                  hand or "Weapon 1")
+                                  normal, landed, float(crit), scope, build.level, scn, flags, hand or "Weapon 1", crit_after=crit_hit)
         per = rep["per_second"]
         rates = {"life": per["life"], "mana": per["mana"], "energy_shield": per["energy_shield"]}
         return rep, rates
