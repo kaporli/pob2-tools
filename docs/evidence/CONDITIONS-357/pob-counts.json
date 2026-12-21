@@ -1,0 +1,109 @@
+{
+ "attributes": [
+  {
+   "dex": 31,
+   "inc": 3,
+   "int": 41,
+   "lowest": 17,
+   "str": 17
+  },
+  {
+   "dex": 15,
+   "inc": 2,
+   "int": 18,
+   "lowest": 11,
+   "str": 11
+  },
+  {
+   "dex": 23,
+   "inc": 4,
+   "int": 23,
+   "lowest": 23,
+   "str": 57
+  }
+ ],
+ "items": {
+  "Boots|Drakeskin Boots": {
+   "armour": 0,
+   "es": 0,
+   "evasion": 255
+  },
+  "Boots|Sekhema Sandals": {
+   "armour": 0,
+   "es": 83,
+   "evasion": 0
+  },
+  "Boots|Tasalian Greaves": {
+   "armour": 280,
+   "es": 0,
+   "evasion": 0
+  },
+  "Gloves|Massive Mitts": {
+   "armour": 187,
+   "es": 0,
+   "evasion": 0
+  },
+  "Gloves|Polished Bracers": {
+   "armour": 0,
+   "es": 0,
+   "evasion": 170
+  },
+  "Gloves|Sirenscale Gloves": {
+   "armour": 0,
+   "es": 54,
+   "evasion": 0
+  },
+  "Helmet|Ancestral Tiara": {
+   "armour": 0,
+   "es": 109,
+   "evasion": 0
+  },
+  "Helmet|Freebooter Cap": {
+   "armour": 0,
+   "es": 0,
+   "evasion": 340
+  },
+  "Helmet|Imperial Greathelm": {
+   "armour": 374,
+   "es": 0,
+   "evasion": 0
+  },
+  "Weapon 2|Blacksteel Crest Shield": {
+   "armour": 145,
+   "es": 40,
+   "evasion": 0
+  },
+  "Weapon 2|Desert Buckler": {
+   "armour": 0,
+   "es": 0,
+   "evasion": 192
+  },
+  "Weapon 2|Tawhoan Tower Shield": {
+   "armour": 264,
+   "es": 0,
+   "evasion": 0
+  }
+ },
+ "resistance": [
+  {
+   "cold": 75,
+   "inc": 0,
+   "over75": 0
+  },
+  {
+   "cold": 75,
+   "inc": 0,
+   "over75": 0
+  },
+  {
+   "cold": 80,
+   "inc": 5,
+   "over75": 5
+  },
+  {
+   "cold": 90,
+   "inc": 15,
+   "over75": 15
+  }
+ ]
+}

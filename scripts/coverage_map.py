@@ -371,6 +371,13 @@ def declared_condition(wording):
     return conditions.scenario_only(uptime.classify(wording, RECENTLY_S))
 
 
+def needs_mana_model(wording):
+    """True when the uptime model derives the condition only from the opt-in mana model (it has no source without `mana=True`)."""
+    from pob2opt.combat import condition_states, uptime
+    info = uptime.classify(wording, RECENTLY_S)
+    return info is not None and info[0] == "derived" and condition_states.needs_mana_model(info)
+
+
 def evaluated_condition(wording):
     """True when the uptime model (`combat.uptime.classify`, opt-in `score_uptime`) evaluates the condition from the build.
     Enemy states (frozen, withered, exposure and so on) are inputs the caller declares, so they are not evaluated."""
@@ -403,6 +410,10 @@ def classify_derived(stat, stats, texts, lex):
             open_ = [w for w in r.get("requires", ()) if not evaluated_condition(w)]
             if open_:
                 verdicts.append(("conditional", SCORED[name], "needs a condition nothing evaluates: " + "; ".join(open_)))
+            elif any(needs_mana_model(w) for w in r.get("requires", ())):
+                verdicts.append(("partial", SCORED[name] + " (conditions by the uptime model, opt-in)",
+                                 "a condition is derived only with the opt-in mana model (ClientScorer(mana=True)): "
+                                 + "; ".join(w for w in r["requires"] if needs_mana_model(w))))
             else:
                 cond = " (conditions by the uptime model, opt-in)" if r.get("requires") else ""
                 if any(declared_condition(w) for w in r.get("requires", ())):

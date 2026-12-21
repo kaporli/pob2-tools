@@ -891,9 +891,37 @@ class ClientScorer:
                     row = armour_bases.find(self.armour, base_id)
                     shield = bool(row and row["item_class"] in armour_bases.SLOT_CLASSES["Weapon 2"] and row["item_class"] != "Focus")
         states = self._enemy_states(build, enemy, base, probe, stats, kw, scenario)
+        pools = dict(probe.get("totals") or {})
+        totals = {}
+        for _, st, v in stats:
+            totals[st] = totals.get(st, 0) + v
+        attrs = [pools[k] for k in ("Str", "Dex", "Int") if k in pools]
+        pools.update({"Devotion": totals.get("base_devotion", 0), **({"LowestAttribute": min(attrs)} if attrs else {})})
+        if "Armour" in pools and "Evasion" in pools:
+            pools["MinArmourEvasion"] = min(pools["Armour"], pools["Evasion"])
+        for name, total in (probe.get("resist") or {}).items():
+            pools[f"Resist:{name}"] = total
+            pools[f"ResistAbove75:{name}"] = max(0, total - 75)
+        for item in build.items:  # base defences of the worn armour pieces (local modifiers and quality are not added: a floor)
+            if self.armour and item.get("slot") in armour_bases.SLOT_CLASSES:
+                row = armour_bases.find(self.armour, item.get("base_id"))
+                if row and not (item.get("slot") == "Weapon 2" and row["item_class"] == "Focus"):  # a Focus is not a Shield
+                    for key in ("armour", "evasion", "energy_shield"):
+                        pools[f"Slot:{item['slot']}:{key}"] = row[key]
+                    pools[f"Slot:{item['slot']}:armour+evasion"] = row["armour"] + row["evasion"]
+        monster_life = None
+        if self.monsters is not None and build.enemy_level in (self.monsters or {}):
+            monster_life = float(self.monsters[build.enemy_level].life)
+        hit_events = float(base.rate) * probe.get("strikes", 1) * base.hit_pct / 100 if base.hit_pct else 0.0
+        taken, hit_rate = {}, None
+        if probe.get("pools") is not None and probe.get("enemy_hit") is not None and enemy.hit.hit_rate:
+            inc = incoming.taken_per_hit(probe["pools"], probe["enemy_hit"], rules=self.rules)
+            taken = dict(inc.taken)
+            hit_rate = enemy.hit.hit_rate * (1 - inc.evade_chance / 100)
         return cond.Facts(kw, frozenset(self.replay.skill_tags(build.skill)), tuple(weapons), shield, offhand, build.level, len(build.items),
-                          dict(probe.get("totals") or {}), any(st == LOW_LIFE_STAT and v for _, st, v in stats), probe.get("survival"), states,
-                          build.rarity, None if build.distance is None else float(build.distance))
+                          pools, any(st == LOW_LIFE_STAT and v for _, st, v in stats), probe.get("survival"), states,
+                          build.rarity, None if build.distance is None else float(build.distance), totals, monster_life,
+                          float(base.dps) / hit_events if hit_events else None, taken, hit_rate, self.elemental)
 
     def _enemy_states(self, build, enemy, base, probe, stats, kw, scenario=None):
         """{state: {"chance", "duration_s", "basis", "reason"} or {"uptime", ...}} of the states the skill's hits put on the enemy.
@@ -1593,6 +1621,7 @@ class ClientScorer:
         if probe is not None:
             probe.update(crit_pct=float(b.crit_pct), melee="Melee" in self.replay.skill_tags(build.skill), breakdown=b, strikes=bound.strikes, bound=bound, flags=flags, rate=rate,
                          totals={**{k: d[k] for k in ("Life", "Mana", "EnergyShield", "Spirit", "Armour", "Evasion")}, **d["attributes"]},
+                         resist={name: v["capped"] for name, v in d["resistances"].items()},
                          survival=survival,
                          ailment_hit=(b.ranges, b.crit_multiplier, b.crit_pct, b.hit_pct, rate * bound.strikes),
                          pools=pools, enemy_hit=hit)

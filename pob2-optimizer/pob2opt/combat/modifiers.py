@@ -224,6 +224,9 @@ def _class_skip(row, flags):
 COUNTED = re.compile(r"\b(per|for each|for every)\b", re.I)
 
 
+CAP = re.compile(r"\bup to (?:a maximum of )?(\d+)%", re.I)
+
+
 def is_counted(entry):
     return COUNTED.search(entry) is not None
 
@@ -249,7 +252,13 @@ def resolve(row, conditions, counts):
     if len(counted) > 1:
         return "several counts not modeled: " + ", ".join(counted), 1
     if counted:
-        return ("", counts[counted[0]]) if counted[0] in counts else ("count required", 1)
+        if counted[0] not in counts:
+            return "count required", 1
+        n = counts[counted[0]]
+        cap, value = CAP.search(counted[0]), row.get("value")
+        if cap and type(value) is int and value > 0:  # "per Combo consumed, up to 40%": the row's total stops at the cap
+            n = min(n, int(cap.group(1)) // value)
+        return "", n
     return "", 1
 
 
