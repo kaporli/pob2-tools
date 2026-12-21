@@ -11,9 +11,12 @@ What the client holds, and where:
 * level stats of the build: every stat id that reads as a level modifier (`LEVEL_STAT`) is classified from the client
   (`classify_level_stats`): per-gem stats from `SkillGems.GlobalSkillLevelStat`, the others from their English text and the skill
   types it names, supports from `AllowedActiveSkillTypes` and `ExcludedActiveSkillTypes`. What cannot be classified is listed, never dropped.
-About the level of a skill an item grants: `ModGrantedSkills` has no level column. The item line is the client string
-`ItemDisplayGrantedSkill` ("Grants Skill: Level {1} {0}"), where {1} is a property of the item instance, so the level is the item's
-and not a table value; the engine takes it as an input (`combat.granted.resolve(source_level=...)`). No client text says the player
+About the level of a skill an item grants (#339): `ModGrantedSkills` has no level column. A granting stat whose text is "Grants Level
+{0} <skill> Skill" (73 mods) or whose id has `level_x` (6 mods in ModGrantedSkills, all value 1) holds the level in its modifier value
+(`Mods.Stat<k>Value`, a [level, level] range). The 73 text mods are not in ModGrantedSkills, so no gem link exists for them in the
+tables; the other mods of ModGrantedSkills state no level (e.g. `unique_blink_sand`). The snapshot keeps the level as
+`level` of the mod grant (None when no stat of the mod reads so). `combat.granted.resolve` uses it; `source_level` stays as an
+override (the item line `ItemDisplayGrantedSkill` shows an instance level). No client text says the player
 level limits a granted skill's level (`SkillLevelFromGrantedSkill`: "can only be upgraded by getting a new weapon"); that clamp is
 optional (`item_gate`) and is confirmed by the test oracle only (docs/specs/granted-skill-level.md). See docs/specs/granted-skill-level.md.
 """
@@ -24,8 +27,8 @@ import re
 from ..chayula.client import read_files
 from ..domain.identity import content_hash
 
-SCHEMA = "catalog.granted_skills/2"
-PINNED_HASH = "8a926262bd1e8795ffbc9ff187c0719c137cddd44a95a0a00786df40aa3a555c"  # Steam build 27491293
+SCHEMA = "catalog.granted_skills/3"
+PINNED_HASH = "479d13b1b9af99094ba8dbf31d197262356688b2bd4f5833c71e802b5a857ea3"  # Steam build 27491293
 CSD = "Data/StatDescriptions/stat_descriptions.csd"
 # Stat ids that look like level modifiers: "<...>gem_level_+" and "<...>skill_level_+". Each is classified from the client (see
 # `classify_level_stats`); none is dropped.
@@ -48,7 +51,8 @@ TABLES = (
                    "StrengthRequirementPercent", "DexterityRequirementPercent", "IntelligenceRequirementPercent")),
     ("ItemExperiencePerLevel", ("ItemExperienceType", "ItemCurrentLevel", "Level")),
     ("PassiveSkills", ("Id", "PassiveSkillGraphId", "GrantedSkill")),
-    ("Mods", ("Id", "Stat1", "Stat2", "Stat3", "Stat4", "Stat5", "Stat6", "Stat7", "Stat8")),
+    ("Mods", ("Id", "Stat1", "Stat2", "Stat3", "Stat4", "Stat5", "Stat6", "Stat7", "Stat8", "Stat1Value", "Stat2Value", "Stat3Value",
+              "Stat4Value", "Stat5Value", "Stat6Value", "Stat7Value", "Stat8Value")),
     ("BaseItemTypes", ("Id",)),
     ("ModGrantedSkills", ("Mod", "Skill")), ("CharacterSkillDisplayMods", ("Mod", "SkillGem")),
     ("ItemInherentSkills", ("BaseItemType", "SkillsGranted")),
@@ -136,6 +140,7 @@ def wording(csd_text, stat):
     return found.group(1) if found else ""
 
 
+GRANT_LEVEL = re.compile(r"Grants Level \{0\} .+ Skill$")
 _BODY = re.compile(r"\{0:\+d\} to Level of all (.+?)(?: Skills| Skill Gems| Gems)")
 _REQUIRES = re.compile(r"Skills with an? \[(\w+)\] requirement")
 
@@ -249,15 +254,31 @@ def build(tables, csd_text):
     mods = _rows(tables, "Mods")
 
     def mod_stats(row, w):
+        """(mod id, stat ids, stated level or None). A stat whose English text is "Grants Level {0} <skill> Skill", or whose id says
+        `level_x` (the six `local_display_triggers_level_x_*` stats of mods in ModGrantedSkills, value 1), carries the level as its
+        modifier value."""
         m = mods[_int(row, w, 0, len(mods))]
-        return m["Id"], [ids[s] for s in (m[f"Stat{k}"] for k in range(1, 9)) if s is not None]
+        stats, levels = [], set()
+        for k in range(1, 9):
+            if m[f"Stat{k}"] is None:
+                continue
+            sid = ids[m[f"Stat{k}"]]
+            stats.append(sid)
+            if "_level_x_" in sid or GRANT_LEVEL.match(wording(csd_text, sid)):
+                v = m.get(f"Stat{k}Value")
+                if (not isinstance(v, list) or len(v) != 2 or v[0] != v[1] or type(v[0]) is not int or v[0] < 1):
+                    raise ValueError(f"{w}: the level of {sid} is not one positive value: {v!r}")
+                levels.add(v[0])
+        if len(levels) > 1:
+            raise ValueError(f"{w}: several levels {sorted(levels)}")
+        return m["Id"], stats, (levels.pop() if levels else None)
 
     for i, r in enumerate(_rows(tables, "ModGrantedSkills")):
-        mod, stats = mod_stats(r["Mod"], f"ModGrantedSkills[{i}].Mod")
-        grant("mod", f"mod/{mod}", r["Skill"], f"ModGrantedSkills[{i}].Skill", mod_stats=stats)
+        mod, stats, level = mod_stats(r["Mod"], f"ModGrantedSkills[{i}].Mod")
+        grant("mod", f"mod/{mod}", r["Skill"], f"ModGrantedSkills[{i}].Skill", mod_stats=stats, level=level)
     for i, r in enumerate(_rows(tables, "CharacterSkillDisplayMods")):
-        mod, stats = mod_stats(r["Mod"], f"CharacterSkillDisplayMods[{i}].Mod")
-        grant("display_mod", f"mod/{mod}", r["SkillGem"], f"CharacterSkillDisplayMods[{i}].SkillGem", mod_stats=stats)
+        mod, stats, level = mod_stats(r["Mod"], f"CharacterSkillDisplayMods[{i}].Mod")
+        grant("display_mod", f"mod/{mod}", r["SkillGem"], f"CharacterSkillDisplayMods[{i}].SkillGem", mod_stats=stats, level=level)
     bases = _rows(tables, "BaseItemTypes")
     for i, r in enumerate(_rows(tables, "ItemInherentSkills")):
         base = bases[_int(r["BaseItemType"], f"ItemInherentSkills[{i}].BaseItemType", 0, len(bases))]["Id"]

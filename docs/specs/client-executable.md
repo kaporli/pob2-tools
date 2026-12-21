@@ -2,7 +2,8 @@
 
 Static, read-only analysis of the installed game binary for client-side formulas and constants. Nothing was run, patched or
 injected; no network use. Build and addresses below are for Steam build 27491293 (manifest `buildid`). Addresses are RVAs from
-image base 0x140000000. The values live in `pob2opt/catalog/client_executable.py`; no decompiled code, binary or client content is
+image base 0x140000000 (not file offsets); "function" is the start of a function, "instruction" the instruction that uses a value, "data" the
+address of a constant in `.rdata`. The values live in `pob2opt/catalog/client_executable.py`; no decompiled code, binary or client content is
 kept in the repo.
 
 ## Method
@@ -24,27 +25,38 @@ kept in the repo.
 
 | Target | Result | Where |
 |---|---|---|
-| Armour ratio | found: 10 | 0x2b94cd0, constant at 0x2b94cfb: reduction = A / (A + 10 * D), A absolute armour, D the hit damage |
-| Armour cap | found, not a constant: reduction = min(maximum, extra + A/(A+10D)), maximum is the stat `maximum_physical_damage_reduction_%` (50 under `maximum_physical_damage_reduction_is_50%` or the Sacred Bastion keystone, 0x27da230). The 90 is data. | 0x2b94d2e |
-| Resistance floor | found: -200 | 0x271fa78: resistance = min(maximum, max(uncapped, -200)); 0x271f8f0 for fire, same shape per element |
-| Resistance cap | found: maximum resistance = min(sum, 90) | 0x271e59c (0x271e470, fire; the other elements are separate functions of the same shape, not read one by one) |
-| Block cap 90 | not found. Maximum block = `object_inherent_base_maximum_block_%_from_ot` + `combined_additional_maximum_block_%` (0x263c9c0), with `maximum_block_chance_override` and the bulwark override (0x263ca90); block = min(uncapped, maximum) (0x263c190). No 90 in these functions or in 0x263b000 to 0x263d000. | |
-| Deflect chance | found: min(0.95, max(0, 1.5 * (1 - A / (A + 0.12 * B)))), A the accuracy, B the deflection rating, 0 if B is 0, truncated after 100 times. Equals the engine's `100 - round(A/(A+0.12B)*150 - 50)`. | 0x2b94f10 (0.95 at 0x2b94f32, 0.12 at 0x2b94f5b, 1.5 at 0x2b94f6f); callers 0x2757130, 0x2757370 |
-| Deflect: always, rolls | `always_deflect` returns 100; `total_extra_deflect_rolls` n gives 1-(1-p)^(n+1) (n>0) or p^(|n|+1) (n<0) | 0x2757370 |
-| Deflect cap 95 | found: 0.95 | 0x2b94f32 |
-| Armour display | the sheet estimate rounds half away from zero; the physical reduction uses the reference physical damage stat | 0x2758640 |
-| Monster AttackSpeed unit | not client-side. No code reads a monster attack speed column (loader columns are positional, no names in the binary). | |
-| MonsterResistances tier columns | not client-side. The resistance display (weak and strong icons, `UpdateResistanceData`) takes values from the server data; the constants near its icon code are layout sizes (50, 40, -20). | |
-| Withered hit values | not client-side. The only Withered code reads skill duration and chance stats (0x27b3040, 0x27ec660); magnitude and stacks come from the data. | |
-| Per-variety monster Power | not client-side. No derived stat or constant for monster Power; the table in `KeywordPopups.Power` is the source. | |
-| Engulf trigger rate | not client-side. Only `cannot_be_engulfed_in_darkness` and `consume_engulfed_in_darkness_on_hit` are registered (flags); the rate is in the skill stat set. | |
-| Skill-to-minion variety link | not client-side. Data link (skill and monster tables), no code path found. | |
-| Item-granted skill level | not client-side. Searched the stats registered for granting skills by item; none compute a level. | |
+| Armour ratio | found: 10. Full formula: reduction = min(maximum / 100, extra / 100 + A / (A + 10 * D)) - penalty / 100, A the absolute armour, D the hit damage. `extra` is the stat `additional_physical_damage_reduction_%_against_hits`. `penalty` (r9) is 0 in the eight character-sheet estimate callers (0x2758288 to 0x2759afb) and the stat `virtual_enemy_phys_reduction_%_penalty_vs_hit` (or the main hand variant) in the outgoing-hit callers (0x2803f1d, 0x2808560 and others): enemy armour penalty, not a character term. | function 0x2b94cd0; `mulss` at instruction RVA 0x2b94cfb reads 10.0f at data RVA 0x3bd61c8; `minss` at 0x2b94d2e |
+| Armour cap | not a code constant: maximum is the stat `maximum_physical_damage_reduction_%` (forced to 50 by `maximum_physical_damage_reduction_is_50%` or the Sacred Bastion keystone). Its value is in the data. | function 0x27da230 |
+| Resistance floor | found: -200, resistance = min(maximum, max(uncapped, -200)), same shape per element (fire read) | function 0x271f8f0; `mov ecx, 0xffffff38` at instruction RVA 0x271fa78 |
+| Resistance cap | found: maximum resistance = min(sum, 90) (fire read; the other elements not read one by one) | function 0x271e470; `mov ecx, 0x5a` at instruction RVA 0x271e59c |
+| Block cap | no 90 clamp in the code read, and none in the data. Maximum block = base (50, Character.ot `object_inherent_base_maximum_block_%_from_ot`) + `combined_additional_maximum_block_%`, or the override stats `maximum_block_chance_override` and the bulwark one; block = min(uncapped, maximum). No 90 or 95 immediate in 0x263b000 to 0x263d000. | functions 0x263c9c0, 0x263ca90, 0x263c190 |
+| Deflect chance | found: min(0.95, max(0, 1.5 * (1 - A / (A + 0.12 * B)))), A the accuracy, B the deflection rating, 0 if B is 0, truncated after 100 times. Equals the engine's `100 - round(A/(A+0.12B)*150 - 50)` before rounding. | function 0x2b94f10: 0.12f at data RVA 0x3bd57b4 (instruction 0x2b94f53), 1.5f at 0x3bd5da8 (instruction 0x2b94f67); callers 0x2757130, 0x2757370 |
+| Deflect: always, rolls | `always_deflect` gives 100; `total_extra_deflect_rolls` n gives 1-(1-p)^(n+1) (n>0) or p^(abs(n)+1) (n<0) | function 0x2757370 |
+| Deflect cap 95 | found: 0.95 as the immediate 0x3f733333 | instruction RVA 0x2b94f32 |
+| Armour display | the sheet estimate rounds half away from zero; physical reduction uses the reference physical damage stat | function 0x2758640 |
+| Monster AttackSpeed unit | found in data (`MonsterVarieties.AttackSpeed`, i32, 1500 most common); unit unresolved, searched: dump + exe (no code reads the column: loader columns are positional) | |
+| MonsterResistances tier columns | found in data (24 rows, columns Fire1 to Fire5 and the like, values present); tier meaning unresolved, searched: dump + exe (the resistance display's nearby constants are layout sizes) | |
+| Withered hit values | found in data: `KeywordPopups` Withered text (5% per stack, 10 stacks, read by `catalog.client_values`) and BuffDefinitions stats; per-hit values beyond that unresolved, searched: dump + exe (the exe only has duration and chance stats, 0x27b3040, 0x27ec660) | |
+| Per-variety monster Power | by rarity: found in data (`KeywordPopups` Power, read by `client_values`: normal 1, magic 2, rare 5, unique 20). Per variety: unresolved, searched: dump + exe | |
+| Engulf trigger rate | found in data: `KeywordPopups`/`ActiveSkills` text and the stat set `EngulfedInDarknessFromHitWithChaosSkillsPlayer` (read by `client_values`, `engulf_extra_consumes`); the rate itself is unresolved, searched: dump + exe (only `cannot_be_engulfed_in_darkness` and `consume_engulfed_in_darkness_on_hit` are registered stats) | |
+| Skill-to-minion variety link | found in data, not yet wired: `DisplayMinionMonsterType`, `SummonedSpecificMonsters` (183 rows to `MonsterVarieties`), `SkillTotemVariations`, `MercenaryCompanionVarieties`, `MinionGemLevelScaling` (gem level to minion level). Wiring goes to the minions follow-up. | |
+| Item-granted skill level | found in data, wired (#339): see below. | |
 
 For every target both sides were searched: the data dump (`client_dump.py search` over `index.sqlite`: tables, text files, stat
 descriptions; e.g. `MonsterVarieties.AttackSpeed` is a plain i32 column, 1500 most common, with no unit text; `MonsterResistances` has
 24 rows of unnamed tier columns; Withered and Engulf hits are skill texts and stat sets) and the executable (by stat index, by string
-and by constant). "Not client-side" means no computation was found in either. It does not prove the server holds none; it means the client does not.
+and by constant). "Not client-side" means no computation or value was found in either. It does not show the client only forwards the value. It does not prove the server holds none; it means the client does not.
+
+Item-granted skill level (data, #339). The text "Grants Level {0} X Skill" is on 97 stats and 73 mods hold the level in `Stat<k>Value`
+([level, level]), e.g. `GrantsBearTrapUniqueShieldDexInt1` 25. Those mods are not in `ModGrantedSkills` (0 of 73), so the tables give
+no gem link for them. The 161 `ModGrantedSkills` mods: six `local_display_triggers_level_x_*` stats hold 1; the rest state no level
+(`UniqueGrantsBlinkSand1`: `unique_blink_sand`, value [1,1], no level text). `catalog.granted_skills/3` keeps `level` for the six, and
+`combat.granted.resolve` uses it, with `source_level` as the override and the only source for the others. Wiring the 73 needs a
+skill link by name that the tables do not give; open.
+
+Block: `defence_taken.block_chances` and `fields` no longer clamp the maximum to 90; `reference_cap` / `reference_block_cap=True`
+restores it, and `scripts/check_defence_taken.py` passes it, so no #326/#316 evidence row changes. A default engine build with a
+maximum block above 90 now keeps it (opt-in path only). `flasks.py` still defaults its own block cap to 90.
 
 Difference left as is: the sheet's deflect estimate truncates (`cvttss2si`) where the engine rounds, and the sheet's armour
 estimate rounds half away from zero. The engine rounds both. A change would be a new opt-in version; the sheet value is only an
@@ -55,4 +67,4 @@ estimate (`chance_to_deflect_%_estimate`), so the engine keeps its checked round
 `catalog.engine_constants` now reads `ARMOUR_RATIO` (10), `RESIST_FLOOR` (-200), `DEFLECT_RATING_SCALE` (0.12),
 `DEFLECT_ACCURACY_SCALE` (150 = 100 * 1.5), `DEFLECT_ACCURACY_OFFSET` (50 = 150 - 100) and `DEFLECT_CHANCE_CAP` (95) from
 `catalog.client_executable`. Old and new values are equal. `MAX_RESIST_CAP` stays from the client text and a test checks it equals the
-code's 90. `BLOCK_CHANCE_CAP` stays declared. Tests: `tests/unit/test_client_executable.py`.
+code's 90. `BLOCK_CHANCE_CAP` stays declared for the reference flag only. Tests: `tests/unit/test_client_executable.py`.

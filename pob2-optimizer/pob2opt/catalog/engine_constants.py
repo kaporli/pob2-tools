@@ -47,8 +47,9 @@ HITS_MAX_ITERATIONS = 50
 # `object_inherent_base_maximum_block_%_from_ot`); the base percent of damage a deflected hit prevents, 40 (GameConstants
 # `BasePercentDamageDeflected`, KeywordPopups Deflect); where block and deflection apply (ClientStrings CharacterPanelBlockDesc and
 # CharacterPanelDeflectDesc, KeywordPopups Block); the recoup time, 8 seconds (KeywordPopups Recoup).
-# From the executable: the deflect chance formula and its cap (0x2b94f10). No client source found for BLOCK_CHANCE_CAP; it is an engine model choice that come from the reference results the engine is checked against
-# (docs/evidence/defence-taken-316). Searched, build 27491293:
+# From the executable: the deflect chance formula and its cap (instruction at RVA 0x2b94f10). BLOCK_CHANCE_CAP has no client source: it is an
+# engine model choice that comes from the reference results the engine is checked against (docs/evidence/defence-taken-316), and the
+# executable has no such clamp. Searched, build 27491293:
 #   * every DAT table whose name holds Block, Deflect, Evasion, Evade, Accuracy, Hit, Cap, Limit, Maximum or Constant (GameConstants,
 #     DefaultMonsterStats, ArmourTypes, ShieldTypes, DamageCalculationTypes, CharacterPanelStats, CharacterPanelDescriptionModes, KeywordPopups,
 #     ClientStrings, ClientStrings2, KeywordPopupModReference and the stat set tables);
@@ -58,7 +59,7 @@ HITS_MAX_ITERATIONS = 50
 #   * Character.ot (extends nothing: no parent file) and every stat description file (845, Data/StatDescriptions/**/*.csd), including the
 #     text of `additional_maximum_block_%` ("+N% to maximum Block chance"), which gives no cap;
 #   * all KeywordPopups and ClientStrings text: they give the 40 percent and the scope above, no chance formula and no cap.
-BLOCK_CHANCE_CAP = 90  # highest maximum block chance
+BLOCK_CHANCE_CAP = 90  # highest maximum block chance of the reference results; the client has no such clamp (used only with reference_block_cap)
 DEFLECT_CHANCE_CAP = round(client_executable.value("deflect_cap") * 100)  # highest deflect chance (executable)
 # deflect chance = 100 - round(accuracy / (accuracy + rating * DEFLECT_RATING_SCALE) * DEFLECT_ACCURACY_SCALE - DEFLECT_ACCURACY_OFFSET)
 # The executable writes it as 100 * 1.5 * (1 - x); 150 - 150 x equals 100 - (150 x - 50).
