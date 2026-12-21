@@ -71,6 +71,9 @@ class HitRequest:
     # Opt-in, declared by the caller: weapon base stat ids that cannot change this hit (a chain stat on a melee strike). They are
     # skipped like the neutral stats; a stat the engine refuses stays refused unless it is named here. Default () keeps earlier results.
     neutral_weapon_stats: frozenset = frozenset()
+    # #333, opt-in: extra modifier rows (as `hit_supports.v3_rows` makes them: source, stat, name, kind, value, damage_types, requires,
+    # tags_required, keywords_required) judged with the character's rows. The deployables model gives the totem and trap damage rows.
+    extra_rows: tuple = ()
 
 
 @dataclass(frozen=True)
@@ -209,6 +212,9 @@ class DamageReplay:
         self.item_quality = None
         # Opt-in: catalog.mark_effects index ({effect id: {...}}) for the Marked enemy state named by an effect id (round 3).
         self.marks = None
+        # #333, opt-in: weapon classes whose damage the hit model reads (the default refuses Crossbow, Talisman and TrapTool). Set by the deployables path.
+        self.open_weapon_classes = frozenset()
+        self.open_requirements = frozenset()  # #333, opt-in: weapon requirement names beyond `_SIMPLE` (Trap, Crossbow, Any Martial Weapon)
         if (not isinstance(damage, dict) or damage.get("schema") not in ("catalog.base_damage/1", "catalog.typed_damage/1",
                                                                 "catalog.typed_damage/2", "catalog.typed_damage/3", "catalog.typed_damage/4")
                 or content_hash(damage) != damage_hash):
@@ -491,6 +497,24 @@ class DamageReplay:
         """Opt-in charge-consuming skills (#298): the skill charges snapshot (validated by the caller). Used by `ClientScorer`."""
         self._timed.enable_charges(snapshot)
 
+    def enable_deployables(self, snapshot):
+        """Opt in to deployed skills (#333): `snapshot` is a validated catalog.deployables/1 and this engine was built from the
+        promoted inputs (`catalog.deployables.captures`). The children of the snapshot's deployers resolve and time as their own
+        effects, and the weapon requirement of each deployer (Crossbow, Trap, Any Martial Weapon) is read like a simple one."""
+        names, classes, children = set(), set(), set()
+        for d in snapshot["deployers"].values():
+            req = self._reqs.get((d["effect"],))
+            if req is not None and req["requirement_id"] is not None:
+                names.add(req["requirement_id"])
+                classes.update(c["class_id"] for c in req["allowed"])
+            children.update(c["effect"] for c in d["children"] if not c["support"])
+        missing = [c for c in children if (c, 1) not in self._levels]
+        if missing:
+            raise ValueError(f"the engine inputs lack deployed children: {sorted(missing)[:3]}")
+        self.open_requirements = frozenset(names - _SIMPLE)
+        self.open_weapon_classes = frozenset(classes & {"Crossbow", "Talisman", "TrapTool"})
+        self._timed.deployed = frozenset(children)
+
     def enable_mana(self):
         """Opt-in mana model (#280): Mind Over Matter's flags are read. Used by `ClientScorer(mana=True)`."""
         if self._keystones is not None:
@@ -647,14 +671,15 @@ class DamageReplay:
         if weapon_id is not None and weapon is None:
             raise ValueError("unknown weapon base")
         if attack or name is not None:
-            if name not in _SIMPLE or weapon is None:
+            if (name not in _SIMPLE and not (req.skill in self._timed.deployed and name in self.open_requirements)) or weapon is None:
                 raise ValueError("missing weapon or unsupported requirement")
             if not any((_number(choice["class_row"]), choice["class_id"]) ==
                        (_number(weapon["class_row"]), weapon["class_id"]) for choice in restriction["allowed"]):
                 raise ValueError("incompatible weapon class")
         multiplier = _number(multiplier)
         if attack:
-            if (weapon["implicit_rows"] and not self._typed) or spell or weapon["class_id"] in ("Crossbow", "Talisman", "TrapTool"):
+            if (weapon["implicit_rows"] and not self._typed) or spell or (weapon["class_id"] in ("Crossbow", "Talisman", "TrapTool")
+                                                                  and not (req.skill in self._timed.deployed and weapon["class_id"] in self.open_weapon_classes)):
                 raise ValueError("weapon or skill needs additional damage rules")
             lo, hi = _number(weapon["damage_min"]), _number(weapon["damage_max"])
             weapon_us = _number(weapon["speed_us"])
@@ -685,6 +710,7 @@ class DamageReplay:
             support_rows = list(support_rows) + list(req.buffs.rows)
             if req.buffs.enemy:
                 req = replace(req, enemy=buffs_module.apply_enemy(req.enemy, req.buffs.enemy))
+        support_rows = support_rows + [dict(r) for r in req.extra_rows]
         if self._typed:
             key = req.skill, req.level
             meta = self._meta[key]
@@ -786,6 +812,22 @@ class DamageReplay:
         timed = TimedRequest(action, req.level, "attack" if attack else "cast", weapon_us,
                              speed, req.recovery_pct, req.drain_during_action, cost_mult, req.charges, cost_pct)
         return timed, hit
+
+    def weapon_implicit_stats(self, weapon_id):
+        """[(stat id, value)] of the fixed-roll implicit stats of a weapon base (a stat whose range is one value); [] for an unknown
+        base. The deployables model reads the trap tool's implicits (rearm, limit) from here."""
+        weapon = self._weapons.get((weapon_id,))
+        out = []
+        for row in (weapon or {}).get("implicit_rows", ()):
+            for x in self._mods.get(row, {}).get("stats", ()):
+                if x["min"] == x["max"]:
+                    out.append((x["stat_id"], x["min"]))
+        return out
+
+    def resolve(self, request, weapon_id=None):
+        """(TimedRequest, BaseHit) of one hit request without running the timeline: the damage and the timing inputs the replay
+        would schedule. Raises ValueError for what `run` would report as unsupported."""
+        return self._resolve(self._releveled(request), weapon_id)
 
     def _options(self, req):
         """The request's class and ascendancy as `collect` keywords (empty unless the passives hold node options)."""
