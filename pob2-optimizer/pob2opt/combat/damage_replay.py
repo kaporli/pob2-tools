@@ -59,6 +59,10 @@ class HitRequest:
     # Catalog v4: the distance to the target in metres (int or Fraction, whole tenths). A support whose damage scales with distance
     # (Close Combat) applies only when it is declared. Default None keeps every earlier result.
     distance: object = None
+    # #329 (opt-in): extra damage rows, ((percent, None), ...) for every damage type, joining the build's own increased and more
+    # pools (a meta gem's hidden support gives the spells it triggers increased and more damage). Default () changes nothing.
+    extra_increased: tuple = ()
+    extra_more: tuple = ()
     # #320, opt-in: a `combat.buffs.Applied` (rows, gain-as rows and enemy resistance points of buff skills). Default None keeps every earlier result.
     buffs: object = None
     # Dual wield (opt-in): the worn weapon slot ("Weapon 1" or "Weapon 2") whose local stats this hit uses. Default None keeps every
@@ -755,8 +759,8 @@ class DamageReplay:
                                      ("incomplete", class_catalog.incomplete(char.refused, char.partial)))
             details = resolve_hit(req, ranges, self._tags[req.skill], self._supports, meta,
                                   weapon["implicit_rows"] if attack else (), crit,
-                                  increased=tuple(mods.inc) if mods else (),
-                                  more=tuple(mods.more) if mods else (), character=character, scope=scope,
+                                  increased=(tuple(mods.inc) if mods else ()) + tuple(req.extra_increased),
+                                  more=(tuple(mods.more) if mods else ()) + tuple(req.extra_more), character=character, scope=scope,
                                   rules=self._rules)
             before = int(sum(dict(details.before).values()))
             # typed-hit/3 judges positivity on the unscaled range, before supports, hit chance and crit.
