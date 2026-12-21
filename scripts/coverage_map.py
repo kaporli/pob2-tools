@@ -307,6 +307,14 @@ def itemprop_claims(stats):
 NOT_ITEM_PROPERTIES = re.compile(r"^(generic_ongoing_trigger|body_armour_grants|stone_skin_grants|warcry_triggers_corrupting)|corrupted_blood", re.I)
 
 
+def leech_claims():
+    """{stat id: reader} the opt-in leech, regeneration and recovery model (`combat.leech`, `ClientScorer(leech=)`, #354) consumes from
+    the nodes and worn items: (modeled, partial) as {stat id: reader} and {stat id: (reader, reason)}. A stat read only for one scope, for the
+    striking weapon or with a declared kill rate is partial. Skill and support stats of the same ids and the Vaal Pact keystone are not claimed."""
+    from pob2opt.combat import leech
+    return leech.claims(), leech.partial_claims()
+
+
 def family_of(stat, text=""):
     """(family, package text) of a stat id and its English description."""
     hay = stat + " | " + text
@@ -455,6 +463,7 @@ def analyse(data, lex_version=2):
     claims_skill, claims_gear = skill_claims(), gear_claims()
     claims_elemental = elemental_claims()
     claims_itemprops = itemprop_claims(data["stats"])
+    claims_leech, claims_leech_partial = leech_claims()
     claims_skill = {**claims_elemental, **claims_skill}
     dep = deployed_claims(data.get("deployables"))
     flask_own, flask_global, flask_part_own, flask_part_global = flask_claims()
@@ -472,6 +481,10 @@ def analyse(data, lex_version=2):
                 memo[stat] = ("modeled", claims_minion_mod[stat], "")
             elif stat in claims_elemental:
                 memo[stat] = ("modeled", claims_elemental[stat], "")
+            elif stat in claims_leech:
+                memo[stat] = ("modeled", claims_leech[stat], "")
+            elif stat in claims_leech_partial:
+                memo[stat] = ("partial", *claims_leech_partial[stat])
             elif stat in claims_itemprops and claims_itemprops[stat][0] == "modeled":
                 memo[stat] = claims_itemprops[stat]
             elif stat in dep["mod_stats"]:

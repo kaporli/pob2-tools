@@ -24,9 +24,9 @@ MCP server; absolute paths, the engine changes the working directory; the script
 
 | Snapshot | SHA-256 |
 |---|---|
-| `catalog.item_properties/1` (1788 base requirement rows, 92 stat texts) | `03bc41c8ab21c7c990f2e4333d410942189492e2b80d690cab6a296038b12923` |
+| `catalog.item_properties/1` (1788 base requirement rows, drop levels, 93 stat texts) | `4d4b3900dc3b653e115a7d8a93a7cfc205874b824d27dcd835c2f440523eeb58` |
 
 ## Coverage
 
-`docs/evidence/COVERAGE-MAP/` is regenerated: overall 21.21 to 21.63 percent (modeled 6122 to 6244); the family "item properties" 28.57 to 42.11 percent
-(174 of 609 units to 259 of 615). See the README there.
+`docs/evidence/COVERAGE-MAP/` is regenerated: overall 28.81 to 29.26 percent (modeled 8316 to 8447); the family "item properties" 27.23 to 49.26 percent
+(174 of 639 units to 268 of 544; the regex was narrowed). See the README there.

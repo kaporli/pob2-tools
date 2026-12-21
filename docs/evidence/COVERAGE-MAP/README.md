@@ -38,6 +38,18 @@ Groups: item prefix mods 42.38%, item suffix 23.54%, item unique 23.28%, item im
 1.84%, keystone 15.79%. Skills: hit skills 19.49% of their stats (gems), item-granted
 19.28%, ascendancy-granted 30.30%; minion delivery 0.86% to 4.49% by grant (the stats the opt-in minion model reads), other delivery and effect families 0%. Deployed skills (#333): the nine oracle-compared deployers, their hit children, four mod stats and one support stat are modeled in the opt-in deployables model (18.86% to 19.12% overall; only stats a scorer path consumes as numbers; `docs/specs/deployables.md`).
 
+## Change in #354 (leech, regeneration and recovery)
+
+Against main before this PR (overall 27.06%, modeled 7811, partial 425, mods 33.89%, passives 37.06%, balanced 22.71%, families mean 22.07%):
+overall 28.81% (modeled 8316, partial 681), mods 35.81%, passives 40.91%, skills 10.09%, balanced 24.16%, families mean 23.86%. The "leech,
+regeneration and recovery" family went from 0% (0 of 1168 units) to 36.13% modeled (422 units), and 256 more units are partial. A mod or passive
+stat counts as modeled when `ClientScorer(leech=)` reads it for every build (`combat.leech.claims`): leech amount and speed increases, instant leech
+percent, cannot leech, conversion, Life and Mana regeneration, Energy Shield recharge rate and delay, recovery rates. A stat read only in a case is
+`partial` with its reason (`combat.leech.partial_claims`): leech and recovery on hit by attack or spell scope, local weapon stats from the striking
+weapon, also and instead damage types, and recovery on kill, which needs a declared kill rate. Conditional stats (while stationary, on block, per rage),
+thorns, overflow, the Vaal Pact keystone (modeled in the score but left to the keystone rules here) and the stats of skills and supports stay as they were.
+Spec `docs/specs/leech.md`, reference checks `docs/evidence/leech/`.
+
 ## Change in #345 (stun, heavy stun, poise, daze and pin)
 
 Against main before this PR (overall 20.16%, modeled 5819, partial 386, mods 27.11%, passives 20.24%, balanced 16.81%, families mean 18.81%):
@@ -51,9 +63,10 @@ Spec `docs/specs/stun.md`, reference checks `docs/evidence/stun/`.
 
 ## Change in #352 (item properties)
 
-Against main before this PR (overall 21.21%, modeled 6122, mods 28.25%, passives 22.57%, balanced 17.68%, families mean 19.87%):
-overall 21.63% (modeled 6244), mods 29.13%, passives 22.66%, balanced 17.92%, families mean 20.48%. The "item properties" family went from
-28.57% (174 of 609 units) to 42.11% (259 of 615). A stat counts as modeled when a scorer path consumes it (`hashes={"item_properties": ...}`): the requirement
+Against main before this PR (overall 28.81%, modeled 8316, mods 35.81%, passives 40.91%, balanced 24.16%, families mean 23.86%):
+overall 29.26% (modeled 8447), mods 36.76%, passives 41.00%, balanced 24.42%, families mean 24.69%. The "item properties" family went from
+27.23% (174 of 639 units) to 49.26% (268 of 544): its regex no longer takes `corrupted_blood`, `corrupting_cry`, `generic_ongoing_trigger_*`, `stone_skin_*` and
+`body_armour_grants_*` stats (the family has 544 units instead of 639; four conditional "body armour" units stay by scope). A stat counts as modeled when a scorer path consumes it (`hashes={"item_properties": ...}`): the requirement
 check, the stats per socket filled and per corrupted item (only where the stripped text gives rows a consumer reads), the alternate quality that sets a local
 weapon stat, and the stats `catalog.socketables` and `catalog.item_quality` already read. The rest carries its reason in `catalog.item_properties`. Spec: `docs/specs/item-properties.md`.
 
