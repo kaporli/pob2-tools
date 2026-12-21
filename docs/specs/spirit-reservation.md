@@ -4,7 +4,7 @@ The Spirit pool a build has, what each persistent skill reserves (a skill, its l
 legality verdict: reserved Spirit must not exceed the pool. Parent #80, #23. Builds on the buff layer of #320/#327
 (`docs/specs/skill-buffs.md`). The hit model is unchanged: default results and pinned digests are the same.
 
-Opt-in: `from_client(..., hashes={..., "spirit": DIGEST})` (snapshot `catalog.spirit_reservation/1`). The rule id gains `+spirit` and the pins a
+Opt-in: `from_client(..., hashes={..., "spirit": DIGEST})` (snapshot `catalog.spirit_reservation/2`; /1 before the Life chain was decoded in #351 part 2). The rule id gains `+spirit` and the pins a
 `spirit` entry only then. `Build.reservations` is a tuple of `combat.spirit.Reserve(effect, level, supports, socketed)`; the skills of
 `Build.buffs` that reserve Spirit in the client are charged too (the others are listed as reserving nothing). A build with reservations and no
 snapshot is refused. `Score.spirit` (left out of `as_dict` when None) carries the pool, its terms, every skill's steps and the verdict. A

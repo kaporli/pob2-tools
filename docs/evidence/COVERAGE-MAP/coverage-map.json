@@ -83,16 +83,17 @@
   },
   {
    "by_category": {
-    "mods": 205,
-    "passives": 149,
-    "skills": 939,
+    "mods": 194,
+    "passives": 135,
+    "skills": 933,
     "supports": 46
    },
    "by_status": {
     "conditional": 15,
     "ignored": 4,
-    "missing": 1308,
-    "modeled_declared": 12
+    "missing": 1218,
+    "modeled_declared": 12,
+    "partial": 59
    },
    "examples": [
     "action_allowed_queue_time_override_ms",
@@ -106,19 +107,19 @@
    "top_reasons": [
     [
      "auras, buffs and reservation: the engine has no effect model",
-     931
+     924
     ],
     [
      "open subject",
-     121
+     115
     ],
     [
-     "no consumer for PresenceArea",
-     57
+     "the Presence radius changes a score only through a stat with a presence condition, a declared target distance (Build.distance) and the condition keywords snapshot (score_uptime)",
+     58
     ]
    ],
-   "unlocks_stats": 596,
-   "unlocks_units": 1339,
+   "unlocks_stats": 584,
+   "unlocks_units": 1308,
    "work": "aura, herald, buff and persistent effects with reservation and magnitude"
   },
   {
@@ -1363,13 +1364,13 @@
     "conditional": 199,
     "gate": 0,
     "ignored": 0,
-    "missing": 7171,
-    "modeled": 5049,
+    "missing": 7136,
+    "modeled": 5060,
     "modeled_declared": 54,
     "neutral": 0,
-    "partial": 744
+    "partial": 768
    },
-   "coverage": 0.382008,
+   "coverage": 0.38284,
    "distinct_stats": 3681,
    "groups": {
     "abyssaleye socketed": {
@@ -1542,14 +1543,14 @@
       "conditional": 12,
       "gate": 0,
       "ignored": 0,
-      "missing": 57,
-      "modeled": 15,
+      "missing": 54,
+      "modeled": 16,
       "modeled_declared": 0,
       "neutral": 0,
-      "partial": 3
+      "partial": 5
      },
-     "coverage": 0.172414,
-     "modeled": 15,
+     "coverage": 0.183908,
+     "modeled": 16,
      "units": 87
     },
     "item corrupted": {
@@ -1602,14 +1603,14 @@
       "conditional": 42,
       "gate": 0,
       "ignored": 0,
-      "missing": 601,
-      "modeled": 511,
+      "missing": 594,
+      "modeled": 512,
       "modeled_declared": 2,
       "neutral": 0,
-      "partial": 131
+      "partial": 137
      },
-     "coverage": 0.397047,
-     "modeled": 511,
+     "coverage": 0.397824,
+     "modeled": 512,
      "units": 1287
     },
     "item unique": {
@@ -1617,14 +1618,14 @@
       "conditional": 68,
       "gate": 0,
       "ignored": 0,
-      "missing": 4135,
-      "modeled": 2354,
+      "missing": 4115,
+      "modeled": 2361,
       "modeled_declared": 32,
       "neutral": 0,
-      "partial": 276
+      "partial": 289
      },
-     "coverage": 0.342899,
-     "modeled": 2354,
+     "coverage": 0.343918,
+     "modeled": 2361,
      "units": 6865
     },
     "jewel corrupted": {
@@ -1662,14 +1663,14 @@
       "conditional": 6,
       "gate": 0,
       "ignored": 0,
-      "missing": 82,
-      "modeled": 80,
+      "missing": 78,
+      "modeled": 82,
       "modeled_declared": 10,
       "neutral": 0,
-      "partial": 2
+      "partial": 4
      },
-     "coverage": 0.444444,
-     "modeled": 80,
+     "coverage": 0.455556,
+     "modeled": 82,
      "units": 180
     },
     "jewel suffix": {
@@ -1737,11 +1738,11 @@
       "conditional": 4,
       "gate": 0,
       "ignored": 0,
-      "missing": 186,
+      "missing": 185,
       "modeled": 176,
       "modeled_declared": 2,
       "neutral": 0,
-      "partial": 73
+      "partial": 74
      },
      "coverage": 0.399093,
      "modeled": 176,
@@ -1778,7 +1779,7 @@
      "units": 91
     }
    },
-   "modeled": 5049,
+   "modeled": 5060,
    "units": 13217
   },
   "passives": {
@@ -1786,13 +1787,13 @@
     "conditional": 207,
     "gate": 0,
     "ignored": 0,
-    "missing": 3054,
-    "modeled": 2773,
+    "missing": 3006,
+    "modeled": 2787,
     "modeled_declared": 177,
     "neutral": 0,
-    "partial": 306
+    "partial": 340
    },
-   "coverage": 0.425503,
+   "coverage": 0.427651,
    "distinct_stats": 1595,
    "groups": {
     "ascendancy notable": {
@@ -1800,14 +1801,14 @@
       "conditional": 19,
       "gate": 0,
       "ignored": 0,
-      "missing": 374,
-      "modeled": 29,
+      "missing": 373,
+      "modeled": 30,
       "modeled_declared": 5,
       "neutral": 0,
       "partial": 7
      },
-     "coverage": 0.06682,
-     "modeled": 29,
+     "coverage": 0.069124,
+     "modeled": 30,
      "units": 434
     },
     "ascendancy small": {
@@ -1815,11 +1816,11 @@
       "conditional": 10,
       "gate": 0,
       "ignored": 0,
-      "missing": 67,
+      "missing": 66,
       "modeled": 138,
       "modeled_declared": 3,
       "neutral": 0,
-      "partial": 16
+      "partial": 17
      },
      "coverage": 0.589744,
      "modeled": 138,
@@ -1845,14 +1846,14 @@
       "conditional": 53,
       "gate": 0,
       "ignored": 0,
-      "missing": 1030,
-      "modeled": 708,
+      "missing": 1016,
+      "modeled": 712,
       "modeled_declared": 65,
       "neutral": 0,
-      "partial": 95
+      "partial": 105
      },
-     "coverage": 0.362891,
-     "modeled": 708,
+     "coverage": 0.364941,
+     "modeled": 712,
      "units": 1951
     },
     "small": {
@@ -1860,14 +1861,14 @@
       "conditional": 125,
       "gate": 0,
       "ignored": 0,
-      "missing": 1554,
-      "modeled": 1892,
+      "missing": 1522,
+      "modeled": 1901,
       "modeled_declared": 104,
       "neutral": 0,
-      "partial": 184
+      "partial": 207
      },
-     "coverage": 0.490282,
-     "modeled": 1892,
+     "coverage": 0.492615,
+     "modeled": 1901,
      "units": 3859
     },
     "socket": {
@@ -1886,7 +1887,7 @@
      "units": 1
     }
    },
-   "modeled": 2773,
+   "modeled": 2787,
    "units": 6517
   },
   "skills": {
@@ -1894,19 +1895,19 @@
     "conditional": 0,
     "gate": 0,
     "ignored": 0,
-    "missing": 6703,
-    "modeled": 765,
+    "missing": 6696,
+    "modeled": 771,
     "modeled_declared": 0,
     "neutral": 0,
-    "partial": 117
+    "partial": 118
    },
-   "coverage": 0.100857,
+   "coverage": 0.101648,
    "distinct_stats": 1872,
    "entities": {
     "coverage": 0.002782,
-    "missing": 435,
+    "missing": 428,
     "modeled": 2,
-    "partial": 282,
+    "partial": 289,
     "total": 719
    },
    "groups": {
@@ -1990,14 +1991,14 @@
       "conditional": 0,
       "gate": 0,
       "ignored": 0,
-      "missing": 717,
-      "modeled": 0,
+      "missing": 715,
+      "modeled": 2,
       "modeled_declared": 0,
       "neutral": 0,
       "partial": 0
      },
-     "coverage": 0.0,
-     "modeled": 0,
+     "coverage": 0.002789,
+     "modeled": 2,
      "units": 717
     },
     "gem hit": {
@@ -2050,14 +2051,14 @@
       "conditional": 0,
       "gate": 0,
       "ignored": 0,
-      "missing": 326,
-      "modeled": 0,
+      "missing": 321,
+      "modeled": 4,
       "modeled_declared": 0,
       "neutral": 0,
-      "partial": 0
+      "partial": 1
      },
-     "coverage": 0.0,
-     "modeled": 0,
+     "coverage": 0.01227,
+     "modeled": 4,
      "units": 326
     },
     "item hit": {
@@ -2136,7 +2137,7 @@
      "units": 158
     }
    },
-   "modeled": 765,
+   "modeled": 771,
    "units": 7585
   },
   "supports": {
@@ -2231,8 +2232,8 @@
    "units": 428
   },
   "auras, buffs and reservation": {
-   "coverage": 0.119658,
-   "modeled": 182,
+   "coverage": 0.140039,
+   "modeled": 213,
    "units": 1521
   },
   "bleeding and poison": {
@@ -2387,20 +2388,20 @@
   }
  },
  "overall": {
-  "balanced": 0.25164,
+  "balanced": 0.252582,
   "by_status": {
    "conditional": 406,
    "gate": 2,
    "ignored": 102,
-   "missing": 18166,
-   "modeled": 8739,
+   "missing": 18076,
+   "modeled": 8770,
    "modeled_declared": 231,
    "neutral": 34,
-   "partial": 1187
+   "partial": 1246
   },
-  "coverage": 0.302733,
-  "families_mean": 0.25168,
-  "modeled": 8739,
+  "coverage": 0.303807,
+  "families_mean": 0.252263,
+  "modeled": 8770,
   "units": 28867
  },
  "pins": {

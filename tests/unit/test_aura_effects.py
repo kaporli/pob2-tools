@@ -23,7 +23,9 @@ PRESENCE = "Your Presence is the area around you. By default this has a 4 metre 
 AURA_STATS = ["base_fire_damage_resistance_%", "base_total_maximum_energy_shield_+", "base_life_regeneration_rate_per_minute",
               "base_skill_buff_fire_damage_resistance_%_to_apply", "base_skill_buff_total_maximum_energy_shield_+_to_apply",
               "base_skill_buff_life_regeneration_rate_per_minute_to_apply", "skill_buff_grants_maximum_jagged_edges_+", "presence_area_+%",
-              "unique_double_presence_radius", "base_reservation_efficiency_+%", "buff_effect_on_self_+%"]
+              "unique_double_presence_radius", "base_reservation_efficiency_+%", "buff_effect_on_self_+%",
+              "skill_aura_buff_fire_damage_resistance_%_magnitude_to_apply", "support_tempered_valour_%_armour_to_apply", "armour_%",
+              "base_skill_buff_cold_damage_resistance_%_to_apply", "base_cold_damage_resistance_%", "cold_damage_resistance_%"]
 PURITY_CSD = '''description
 	1 base_skill_buff_fire_damage_resistance_%_to_apply
 	1
@@ -40,13 +42,28 @@ description
 
 
 def aura_tables():
-    """The aura effects tables: the buff definitions name the granted stats; one quality row."""
+    """The aura effects tables. Purity's own buff row ("Purity Aura") grants Fire Resistance, Total Energy Shield and regeneration; a
+    buff row of another name lists the cold resistance stat, so Purity's cold statement has no link; "Other" lists both cold ids (two
+    candidates: no link). One quality row."""
     ix = {n: i for i, n in enumerate(AURA_STATS)}
+    purity_stats = ["base_skill_buff_fire_damage_resistance_%_to_apply", "base_skill_buff_total_maximum_energy_shield_+_to_apply",
+                    "base_skill_buff_life_regeneration_rate_per_minute_to_apply", "skill_buff_grants_maximum_jagged_edges_+",
+                    "skill_aura_buff_fire_damage_resistance_%_magnitude_to_apply", "support_tempered_valour_%_armour_to_apply",
+                    "base_skill_buff_cold_damage_resistance_%_to_apply"]
     return {"Stats": [{"Id": n} for n in AURA_STATS],
-            "BuffDefinitions": [{"Id": "player_aura_fire_resist", "Stats": [ix["base_fire_damage_resistance_%"]], "GrantedStats": []},
-                                {"Id": "player_aura_energy_shield", "Stats": [], "GrantedStats": [ix["base_total_maximum_energy_shield_+"]]},
-                                {"Id": "player_aura_life_regen", "Stats": [ix["base_life_regeneration_rate_per_minute"]], "GrantedStats": []}],
-            "GrantedEffects": [{"Id": "AuraPlayer"}, {"Id": "PurityPlayer"}],
+            "BuffDefinitions": [
+                {"Id": "player_aura_purity", "Name": "Purity Aura", "Stats": [ix["base_fire_damage_resistance_%"], ix["armour_%"]],
+                 "GrantedStats": [ix["base_total_maximum_energy_shield_+"], ix["base_life_regeneration_rate_per_minute"]]},
+                {"Id": "charm_cold", "Name": "Sapphire Charm", "Stats": [ix["base_cold_damage_resistance_%"]], "GrantedStats": []},
+                {"Id": "other_buff", "Name": "[DNT] Other", "Stats": [ix["base_cold_damage_resistance_%"], ix["cold_damage_resistance_%"]],
+                 "GrantedStats": []}],
+            "GrantedEffects": [{"Id": "AuraPlayer", "IsSupport": False, "StatSet": None, "AdditionalStatSets": [], "ActiveSkill": None},
+                               {"Id": "PurityPlayer", "IsSupport": False, "StatSet": 0, "AdditionalStatSets": [], "ActiveSkill": 0},
+                               {"Id": "OtherPlayer", "IsSupport": False, "StatSet": 1, "AdditionalStatSets": [], "ActiveSkill": 1}],
+            "GrantedEffectStatSets": [{"Id": "PurityPlayer", "ImplicitStats": [], "ConstantStats": [ix[n] for n in purity_stats[3:]]},
+                                      {"Id": "OtherPlayer", "ImplicitStats": [], "ConstantStats": [ix["base_skill_buff_cold_damage_resistance_%_to_apply"]]}],
+            "GrantedEffectStatSetsPerLevel": [{"StatSet": 0, "AdditionalStats": [ix[n] for n in purity_stats[:3]]}],
+            "ActiveSkills": [{"Id": "purity", "DisplayedName": "Purity"}, {"Id": "other", "DisplayedName": "Other"}],
             "GrantedEffectQualityStats": [{"GrantedEffect": 0, "Stats": [ix["base_reservation_efficiency_+%"], ix["presence_area_+%"]],
                                            "StatsValuesPermille": [500, 2000]}],
             "KeywordPopups": [{"Id": "BuffMagnitude", "Definition": "Magnitudes"}, {"Id": "Aura", "Definition": "Auras apply Buffs"},
@@ -86,12 +103,15 @@ BUFFS = buff_snap()
 
 # ---------------------------------------------------------------- the snapshot
 
-def test_granted_links_take_the_client_naming_and_need_a_buff_definition_that_grants_the_stat():
-    assert AURA["granted"] == {"base_skill_buff_fire_damage_resistance_%_to_apply": "base_fire_damage_resistance_%",
-                               "base_skill_buff_life_regeneration_rate_per_minute_to_apply": "base_life_regeneration_rate_per_minute",
-                               "base_skill_buff_total_maximum_energy_shield_+_to_apply": "base_total_maximum_energy_shield_+"}
-    # skill_buff_grants_maximum_jagged_edges_+ names a stat no buff definition lists: no link
-    assert "skill_buff_grants_maximum_jagged_edges_+" not in AURA["granted"]
+def test_granted_links_are_per_skill_through_its_own_buff_row():
+    link = lambda g, b="player_aura_purity": {"granted": g, "buff": b}  # noqa: E731
+    assert AURA["granted"] == {"PurityPlayer": {
+        "base_skill_buff_fire_damage_resistance_%_to_apply": link("base_fire_damage_resistance_%"),
+        "base_skill_buff_life_regeneration_rate_per_minute_to_apply": link("base_life_regeneration_rate_per_minute"),
+        "base_skill_buff_total_maximum_energy_shield_+_to_apply": link("base_total_maximum_energy_shield_+")}}
+    # not linked: a stat no own buff row lists (jagged edges, cold: only a charm lists it), the derived magnitude stat, a support's
+    # apply stat, and Other's cold statement (its own row lists both base_ and bare ids)
+    assert AC.own_name("[DNT] Other") == "other" and AC.own_name("Purity of Fire Aura") == "purity of fire"
 
 
 def test_presence_radius_and_quality_come_from_the_client():
@@ -249,15 +269,40 @@ def test_the_scorer_passes_the_scaled_radius_to_the_condition_model(monkeypatch)
     s.conditions = tcd.keywords()
     monkeypatch.setattr(cs.ClientScorer, "_enemy_states", lambda self, *a, **k: {})
     stats = [("n", "presence_area_+%", 44)]
-    facts = s._condition_facts(build(distance=4.5), bare(), None, None, {}, stats)
+    b = build(distance=4.5)
+    base = s.score(b, bare())
+    facts = s._condition_facts(b, bare(), None, base, {}, stats)
     assert facts.keywords["presence_metres"] == 4.8
     s.auras = None
-    assert s._condition_facts(build(distance=4.5), bare(), None, None, {}, stats).keywords["presence_metres"] == 4
+    assert s._condition_facts(b, bare(), None, base, {}, stats).keywords["presence_metres"] == 4
 
 
 def test_the_coverage_map_claims_only_routes_with_a_scoring_path():
     import coverage_map as cm
-    got = cm.aura_skill_claims({"PurityPlayer": {"a": "FireResist", "b": "granted:recovery", "c": "ElementalAilmentThreshold"}})
-    assert set(got["PurityPlayer"]) == {"a", "b"}
+    got = cm.aura_skill_claims({"PurityPlayer": {"a": "FireResist", "b": "granted:recovery", "c": "ElementalAilmentThreshold",
+                                                 "d": "granted:energy shield"}})
+    assert {k: v[0] for k, v in got["PurityPlayer"].items()} == {"a": "modeled", "b": "partial", "d": "modeled"}
+    assert "leech" in got["PurityPlayer"]["b"][2]
     assert cm.aura_skill_claims(None) == {} and cm.aura_skill_claims({"X": {"c": "MovementSpeed"}}) == {}
-    assert set(cm.aura_mod_claims()) == {"aura_effect_+%", "buff_effect_on_self_+%", "presence_area_+%", "unique_double_presence_radius"}
+    modeled, partial = cm.aura_mod_claims()
+    assert set(modeled) == {"aura_effect_+%", "buff_effect_on_self_+%"}
+    assert set(partial) == {"presence_area_+%", "unique_double_presence_radius"} and "Build.distance" in partial["presence_area_+%"][1]
+
+
+def test_defence_recovery_and_energy_shield_are_weighted_by_the_buff_uptime():
+    applied = B.resolve(BUFFS, (B.BuffSkill("PurityPlayer", 20),), [])
+    got = A.resolve(AURA, BUFFS, applied, ("base_life_regeneration_rate_per_minute",), {"PurityPlayer": 0.3})
+    assert [(r["name"], r["value"], r["uptime"]) for r in got.defence_rows] == [("FireResist", 40 * 0.3, 0.3)]
+    assert got.recovery == (("buff:PurityPlayer", "base_life_regeneration_rate_per_minute", 2400 * 0.3),)
+    assert got.total_energy_shield == 90  # 300 x 0.3
+
+
+def test_a_buff_with_a_declared_uptime_adds_its_expected_defences_in_the_score():
+    enemy = profile()
+    none = aura_scorer().score(build(), enemy)
+    full = aura_scorer().score(build(buffs=(B.BuffSkill("PurityPlayer", 20),)), enemy)
+    half = aura_scorer().score(build(buffs=(B.BuffSkill("PurityPlayer", 20, uptime=0.5),)), enemy)
+    fire = lambda s: dict(s.survival["resistances"]).get("fire", 0)  # noqa: E731
+    assert fire(full) - fire(none) == 40 and fire(half) - fire(none) == 20
+    assert half.survival["energy_shield"] - none.survival["energy_shield"] == 150
+    assert {r["uptime"] for r in half.auras["routes"]} == {0.5}

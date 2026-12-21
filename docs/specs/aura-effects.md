@@ -5,7 +5,7 @@ and the recovery model, the effect of buffs on you scales them, the Presence rad
 condition, and reserved Life leaves the hits-to-die pool. The reservation steps the executable gives for Life, gem quality and the other
 reservation terms are in `combat.spirit` (`docs/specs/spirit-reservation.md`). Parent #80, #23.
 
-Opt-in: `from_client(..., hashes={..., "auras": DIGEST})` (snapshot `catalog.aura_effects/1`). The rule id gains `+auras` and the pins an
+Opt-in: `from_client(..., hashes={..., "auras": DIGEST})` (snapshot `catalog.aura_effects/2`). The rule id gains `+auras` and the pins an
 `auras` entry only then. `Score.auras` (left out of `as_dict` when None) reports the Presence radius, the effect on self, every route and the
 unreserved Life. Default results and the `+buffs` and `+spirit` results of a build without these inputs are unchanged.
 
@@ -44,26 +44,56 @@ Method as `docs/specs/client-executable.md`; addresses in `catalog.client_execut
   set's pool. The server sets each pool's reserved amount (message handler 0x21f12a1). No code reads `display_skill_reserves_in_all_weapon_sets` or
   `skill_must_reserve_in_all_weapon_sets` (searched by stat index 23762 and 22711; the raw hits are bytes inside other instructions or a sorted id table).
 
+* **Aura magnitude** (calcs 0x2819020, 0x28197d0, 0x281b3e0, one per stat, the same formula): `round half away (f32(to_apply) x max(0, (100 + A) / 100)
+  x max(0, (100 + F) / 100))`, A = `combined_aura_magnitude_+%` (exe 3455, calc 0x2797000: `aura_effect_+%`, for a non-curse `non_curse_aura_effect_+%` and
+  trunc(devotion / 10) x `non_curse_aura_effect_+%_per_10_devotion`, for a banner `banner_aura_effect_+%`, with 100 tribute
+  `aura_effect_+%_if_you_have_at_least_100_tribute`), F = `combined_aura_magnitude_+%_final` (3456, calc 0x27972e0: `enduring_legacy_aura_effect_+%_final`
+  only). The buff layer's aura scale (`aura_effect_+%`, banner terms, round half up) gives the same value for the stats it reads; the other A terms are
+  not read. The effect of buffs on you is not in this calc (it comes from the target).
+* **Unprefixed efficiency stats** (`reservation_efficiency_+%`, `life_reservation_efficiency_+%`, `spirit_reservation_efficiency_+%`) are only derived:
+  their calcs (0x27691b0, 0x2768f80, 0x2768fe0) read the `base_` stat and the terms above, never their own value, the recompute (0x2b75640) writes
+  over any stored value, and no table or text of the dump holds the three ids. The Life chain therefore reads `base_life_reservation_efficiency_+%`.
+
 ## Model choices (for #135)
 
-1. **Granted link.** No client table links a skill stat to the stat its buff grants (searched: `BuffDefinitions` has no skill column, `BuffTemplates`
-   links monster auras, `GrantedEffects` and `ActiveSkills` have no buff column; the executable picks the buff in code). The link is the client's
-   naming: `base_skill_buff_<X>_to_apply`, `skill_buff_grants_<X>` and `<X>_to_grant` grant `base_<X>` or `<X>`, kept only when that id is a `Stats`
-   row a `BuffDefinitions` row lists (53 links in this build). It is used only for a buff statement the grammar cannot read (Discipline's "Total
-   Maximum Energy Shield", Warmth's "Life Regeneration per second").
-2. **Rounding.** A granted value is scaled by the magnitude and the effect on self and rounded half up to a whole number, as the buff layer's
-   rows (`docs/specs/skill-buffs.md` choice 4).
+1. **Granted link, per skill.** No client data links a skill stat to the stat its buff grants, nor a skill to its buff row. Searched: `BuffDefinitions`
+   has no skill column, and no table refers to its rows but `BuffTemplates` (monster auras) and its own `BuffVisual` (`client_dump.py search
+   player_aura_fire_resist`, `player_aura_energy_shield`: four and five hits, all of those); `GrantedEffects`, `GrantedEffectStatSets`,
+   `GrantedEffectStatSetsPerLevel`, `ActiveSkills` and `BuffVisuals` have no buff column. The executable has no link either: the skill stats
+   (Purity of Fire exe 20453, Discipline 18470, Warmth 27734) are read only by the registrars of their `_magnitude_to_apply` stats (20466 registrar
+   0x121a90, calc 0x2819020; 18471 0x121c70, 0x28197d0; 27735 0x122330, 0x281b3e0) and of the curse twin (0x121670); the magnitude stats are
+   read only by their registrars; no aligned u32 or nearby u16 copy of the six indexes is in `.rdata` or `.data`; the `GenericPlayerAura`
+   factories (0x18a92e0, 0x18a8b20) read no stat; the strings "player_aura_fire_resist", "PurityOfFire" and "_magnitude_to_apply" are not in the
+   executable. The buff's values are probably sent by the server (not verified).
+   The engine's rule: a skill's own buff row is the `BuffDefinitions` row whose `Name`, without a "[DNT] " prefix and an " Aura" suffix, is the
+   skill's displayed name ("Purity of Fire Aura", "Discipline", "Warmth Aura", "[DNT] Transience"); the skill stats of the naming
+   `base_skill_buff_<X>_to_apply`, `base_skill_aura_buff_<X>_to_apply`, `skill_buff_grants_<X>` and `<X>_to_grant` grant `base_<X>` or `<X>`,
+   whichever that row lists in `Stats` or `GrantedStats` (both or neither: no link). The derived `skill_aura_buff_<X>_magnitude_to_apply` stats
+   are the client's result of the magnitude step, held by no skill, and are not links. 38 links on 22 skills in this build
+   (`docs/evidence/aura-effects/granted-links.json`). Not linked, by the rule: War Banner's `base_skill_buff_attack_damage_+%_final_to_apply` (its row
+   lists `attack_damage_+%_final_from_war_banner`) and `base_skill_buff_banner_accuracy_+%_to_apply` and `..._banner_attack_speed_+%_to_apply` (the row
+   lists `accuracy_rating_+%` and `attack_speed_+%`), Defiance and Dread Banner's `..._final_to_apply`; those are read through their text by the buff
+   layer. `support_tempered_valour_%_armour_to_apply` is a support's stat (no own buff row). A link is used only for a buff statement the grammar
+   cannot read (Discipline's "Total Maximum Energy Shield", Warmth's "Life Regeneration per second").
+2. **Rounding.** A granted value is the skill's own statement scaled by the magnitude and the effect on self, as the buff layer scales that
+   skill's rows, rounded half up to a whole number (`docs/specs/skill-buffs.md` choice 4). A support's statements are not linked (a support has
+   no buff row of its own), so no granted value takes a support's scaling.
 3. **Effect on self** multiplies every row a buff skill that is not a curse gives the character, and the rows of its supports' buff statements;
    the Flames of Chayula gain and the enemy's resistance points are not scaled by it.
 4. **Total Energy Shield.** "Aura grants +X to Total Maximum Energy Shield" is added after the Energy Shield's increases and more (the word
    "Total"); with Eldritch Battery the build has no Energy Shield and the amount is listed unapplied.
 5. **Presence radius** scales with Presence area as any area does (`geometry_model.scale_radius`: the radius times the square root of the area
-   multiplier, cut to hundredths, in radius units); "doubled" doubles the scaled radius. The condition model compares `Build.distance` with it.
+   multiplier, cut to hundredths, in radius units). "Doubled" is a radius more of 100%, applied to the hundredths factor before the last floor:
+   40 units with 20% increased area is 40 x 1.09 = 43.6, cut to 43; doubled it is 40 x 2.18 = 87.2, cut to 87 (not 2 x 43). The condition model
+   compares `Build.distance` with it.
 6. **Unreserved Life.** The hits-to-die pool (and the leech timeline) uses maximum Life less the reserved Life; regeneration and leech keep the
    maximum (the popup: reserving does not change the maximum).
 7. **Gem quality**: value = trunc(permille x quality / 1000) per stat (the column is permille per point; the rounding is not stated).
    `Reserve.quality` is declared; it needs this snapshot.
-8. **Weapon sets.** A build declares one loadout: one Spirit pool with every worn item (`docs/specs/spirit-reservation.md` choice 5). The client's
+8. **Uptime.** A buff skill with a declared uptime or a rate (a timed buff) gives its defence rows, granted recovery and Total Energy Shield
+   times its share of time on (`combat.buffs.states` of the buff alone): the expected value, as the buff states of `score_uptime` weight the hit.
+   Inside `score_uptime`'s buff states every held buff is on and the others are absent.
+9. **Weapon sets.** A build declares one loadout: one Spirit pool with every worn item (`docs/specs/spirit-reservation.md` choice 5). The client's
    per-set pools hold what the server reserves in each set, which the client does not compute.
 
 ## Routes
@@ -72,10 +102,10 @@ Method as `docs/specs/client-executable.md`; addresses in `catalog.client_execut
 |---|---|---|
 | A buff row named as a defence total (resistances, maximum resistances, Life, Mana, Energy Shield, Armour, Evasion, attributes) | `combat.defences.defences(extra_rows=...)`: survival pools, resistances, EHP | `+auras` |
 | A buff row the hit reads (Damage, Speed, Accuracy, ...) | the hit model (since #320) | `+buffs` |
-| A granted recovery stat (`base_life_regeneration_rate_per_minute`, every stat of `catalog.leech.VOCAB`) | `combat.leech` raw stats: regeneration in the survival timeline | `+auras`, `leech=` (else listed "needs the leech model") |
+| A granted recovery stat (`base_life_regeneration_rate_per_minute`, every stat of `catalog.leech.VOCAB`) | `combat.leech` raw stats: regeneration in the survival timeline | `+auras`, `leech=` (else listed "needs the leech model"; the coverage map counts it partial) |
 | `base_total_maximum_energy_shield_+` | Energy Shield after its modifiers | `+auras` |
 | Reserved Life (`Score.spirit["life_reserved_percent"]`) | the hits-to-die pool | `+auras`, `+spirit` |
-| Presence radius | `combat.conditions` presence check in `score_uptime` | `+auras`, the condition keywords snapshot |
+| Presence radius | `combat.conditions` presence check in `score_uptime` | `+auras`, the condition keywords snapshot, `Build.distance` and a stat with a presence condition (the coverage map counts the area stats partial) |
 
 ## Server-side or not in the client (searched)
 

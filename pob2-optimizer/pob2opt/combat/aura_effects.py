@@ -80,41 +80,65 @@ def unreserved_life(life, percent):
     return max(life - reserved, 0)
 
 
-def defence_rows(applied):
-    """The rows of a `combat.buffs.Applied` a defence total reads (target self; the enemy's points are not rows)."""
+def _skill_of(source):
+    """The buff skill of a row or statement source `buff:<skill>[:<support>]`, and whether it is a support's."""
+    parts = source.split(":")
+    return parts[1], len(parts) > 2
+
+
+def defence_rows(applied, uptimes=None):
+    """The rows of a `combat.buffs.Applied` a defence total reads (target self; the enemy's points are not rows), each value times the
+    uptime of its buff skill (`uptimes`: {effect: share of time on}, 1 when absent)."""
     names = DEFENCE_NAMES | set(class_base.ATTRIBUTES)
-    return tuple(r for r in applied.rows if r["name"] in names and "unapplied" not in r)
+    out = []
+    for r in applied.rows:
+        if r["name"] not in names or "unapplied" in r:
+            continue
+        u = (uptimes or {}).get(_skill_of(r["source"])[0], 1)
+        out.append(r if u == 1 else {**r, "value": r["value"] * u, "uptime": u})
+    return tuple(out)
 
 
-def resolve(snap, buff_snap, applied, recovery_stats=()):
+def resolve(snap, buff_snap, applied, recovery_stats=(), uptimes=None):
     """The `Effects` of the build's buff skills. applied: the `combat.buffs.Applied` of `Build.buffs` (resolved with the effect on self).
-    recovery_stats: stat ids the leech model reads (`catalog.leech.VOCAB`); a granted stat among them goes to `recovery`."""
-    rows = defence_rows(applied)
-    recovery, report, total_es = [], [], 0
+    recovery_stats: stat ids the leech model reads (`catalog.leech.VOCAB`); a granted stat among them goes to `recovery`. uptimes: {effect:
+    share of time the buff is on} (`combat.buffs.states` of each buff alone); the defence rows, the recovery and the Total Energy Shield
+    of a buff are weighted by it (model choice: the expected value of the row, as the hit model's buff states weight the damage).
+
+    A granted value is the skill's own statement (the link is per skill, `catalog.aura_effects` `granted`) scaled as the buff layer scales
+    that skill's rows: magnitude times the effect on self. A support's statements have no own buff row and are not linked."""
+    uptimes = uptimes or {}
+    rows = defence_rows(applied, uptimes)
+    recovery, report, total_es = [], [], Fraction(0)
     for r in rows:
-        report.append({"source": r["source"], "stat": r["stat"], "route": "defences", "row": r["name"], "kind": r["kind"], "value": r["value"]})
+        report.append({"source": r["source"], "stat": r["stat"], "route": "defences", "row": r["name"], "kind": r["kind"], "value": r["value"],
+                       **({"uptime": r["uptime"]} if "uptime" in r else {})})
     for entry in applied.report:
         if CURSE in entry["types"]:
             continue
+        links = snap["granted"].get(entry["skill"], {})
         scale = Fraction(entry.get("aura_effect", {}).get("scale", "1")) * Fraction(entry.get("effect_on_self", {}).get("scale", "1"))
+        u = uptimes.get(entry["skill"], 1)
         for st in entry["statements"]:
             why = st.get("why", "")
-            if st["read"] or any(why.startswith(n) for n in NOT_STATEMENTS):
+            if st["read"] or any(why.startswith(n) for n in NOT_STATEMENTS) or _skill_of(st["source"])[1]:
                 continue
-            got = snap["granted"].get(st["stat"])
-            if got is None:
+            link = links.get(st["stat"])
+            if link is None:
                 continue
+            got = link["granted"]
             value = int(rnd(Fraction(st["value"]) * scale))
-            item = {"source": st["source"], "stat": st["stat"], "granted": got, "value": value}
+            item = {"source": st["source"], "stat": st["stat"], "granted": got, "buff": link["buff"], "value": value,
+                    **({"uptime": u} if u != 1 else {})}
             if got in recovery_stats:
-                recovery.append((st["source"], got, value))
+                recovery.append((st["source"], got, value * u if u != 1 else value))
                 report.append({**item, "route": "recovery (leech model)"})
             elif got == TOTAL_ES:
-                total_es += value
+                total_es += Fraction(value) * Fraction(u)
                 report.append({**item, "route": "Energy Shield after its modifiers"})
             else:
                 report.append({**item, "route": None, "why": "no model reads the granted stat"})
-    return Effects(rows, tuple(recovery), total_es, tuple(report))
+    return Effects(rows, tuple(recovery), int(rnd(total_es)), tuple(report))
 
 
 def granted_consumer(stat, recovery_stats=()):
@@ -131,14 +155,22 @@ READER = "aura effects (opt-in, combat.aura_effects, ClientScorer auras=)"
 MOD_CLAIMS = {
     "aura_effect_+%": "aura and banner magnitude of the buff rows (hit and defences)",
     EFFECT_ON_SELF: "effect of buffs on you (hit and defence rows of buff skills)",
-    "presence_area_+%": "Presence radius of the presence condition (score_uptime)",
-    "unique_double_presence_radius": "Presence radius of the presence condition (score_uptime)",
 }
+# Read, but a score changes only in a case: (reader, reason).
+PRESENCE_PARTIAL = ("the Presence radius changes a score only through a stat with a presence condition, a declared target distance "
+                    "(Build.distance) and the condition keywords snapshot (score_uptime)")
+MOD_PARTIAL = {"presence_area_+%": PRESENCE_PARTIAL, "unique_double_presence_radius": PRESENCE_PARTIAL}
+RECOVERY_PARTIAL = "a granted recovery stat reaches the score only with the leech model as well (leech=)"
 
 
 def claims():
     """{stat id: reader} of the mod and passive stats the opt-in consumes."""
     return {s: f"{READER}: {why}" for s, why in MOD_CLAIMS.items()}
+
+
+def partial_claims():
+    """{stat id: (reader, reason)} of the mod and passive stats the opt-in reads but that change a score only in a case."""
+    return {s: (f"{READER}: Presence radius", why) for s, why in MOD_PARTIAL.items()}
 
 
 def skill_routes(buff_snap, snap, recovery_stats=()):
@@ -161,7 +193,8 @@ def skill_routes(buff_snap, snap, recovery_stats=()):
                 if st["read"] and st.get("row") and not st.get("requires"):
                     got.setdefault(st["stat"], st["row"])
                 elif not st["read"] and not any(st.get("why", "").startswith(n) for n in NOT_STATEMENTS):
-                    route = granted_consumer(snap["granted"].get(st["stat"], ""), recovery_stats)
+                    link = snap["granted"].get(eff, {}).get(st["stat"])
+                    route = granted_consumer(link["granted"], recovery_stats) if link and ":" not in st["source"][len("buff:"):] else None
                     if route:
                         got.setdefault(st["stat"], f"granted:{route}")
         if got:
@@ -169,4 +202,4 @@ def skill_routes(buff_snap, snap, recovery_stats=()):
     return out
 
 
-__all__ = ["Effects", "presence", "effect_on_self", "defence_rows", "resolve", "claims", "skill_routes", "MOD_CLAIMS", "READER"]
+__all__ = ["Effects", "presence", "effect_on_self", "defence_rows", "resolve", "claims", "partial_claims", "skill_routes", "MOD_CLAIMS", "MOD_PARTIAL", "READER", "RECOVERY_PARTIAL"]

@@ -11,13 +11,13 @@ Steam build 27491293, schema `b7b9b258...`. Snapshot hashes (SHA-256): `client_s
 
 | Category | Coverage | modeled | modeled_declared | partial | conditional | neutral | ignored | gate | missing | Units |
 |---|---|---|---|---|---|---|---|---|---|---|
-| overall (pooled, CI tracked) | 30.31% | 8751 | 107 | 911 | 619 | 34 | 102 | 2 | 18341 | 28867 |
-| skills | 10.18% | 772 | 0 | 106 | 0 | 0 | 0 | 0 | 6707 | 7585 |
-| supports | 9.82% | 152 | 0 | 10 | 0 | 34 | 102 | 2 | 1248 | 1548 |
-| mods (rollable, unique, implicit, runes, soul cores) | 38.20% | 5049 | 11 | 611 | 283 | 0 | 0 | 0 | 7263 | 13217 |
-| passives (tree, ascendancies, keystones) | 42.63% | 2778 | 96 | 184 | 336 | 0 | 0 | 0 | 3123 | 6517 |
-| balanced (mean of the four) | 25.21% | | | | | | | | | |
-| mechanic families (mean of 35) | 25.30% | | | | | | | | | |
+| overall (pooled, CI tracked) | 30.38% | 8770 | 231 | 1246 | 406 | 34 | 102 | 2 | 18076 | 28867 |
+| skills | 10.16% | 771 | 0 | 118 | 0 | 0 | 0 | 0 | 6696 | 7585 |
+| supports | 9.82% | 152 | 0 | 20 | 0 | 34 | 102 | 2 | 1238 | 1548 |
+| mods (rollable, unique, implicit, runes, soul cores) | 38.28% | 5060 | 54 | 768 | 199 | 0 | 0 | 0 | 7136 | 13217 |
+| passives (tree, ascendancies, keystones) | 42.77% | 2787 | 177 | 340 | 207 | 0 | 0 | 0 | 3006 | 6517 |
+| balanced (mean of the four) | 25.26% | | | | | | | | | |
+| mechanic families (mean of 35) | 25.23% | | | | | | | | | |
 
 Statuses: `partial` is scored only in an opt-in model (Mana) or a mix; `conditional` needs a condition nothing evaluates;
 `neutral`, `ignored` and `gate` are support stats the catalog sets apart and does not apply; `missing` has no reader, no consumer
@@ -77,14 +77,16 @@ Spec `docs/specs/skill-timing.md`, evidence `docs/evidence/skill-timing/`.
 
 ## Change in #351, part 2 (aura and buff effects)
 
-Against main before this PR (overall 30.00%, modeled 8661, mods 37.94%, passives 41.89%, skills 10.09%, balanced 24.93%, families mean 25.13%):
-overall 30.31% (modeled 8751, +90), mods 38.20%, passives 42.63%, skills 10.18%, balanced 25.21%, families mean 25.30%. The "auras, buffs and
-reservation" family went from 11.97% (182 of 1520 units) to 17.89% (272). A unit counts as modeled only when `ClientScorer` with `hashes={"auras": ...}`
-(`combat.aura_effects`) consumes it as a number: a buff skill stat whose statement becomes a defence row (new route), a hit row (the route of
-#320, now claimed), or grants a recovery stat or Total Energy Shield (7 skill units: the three Purities, Impurity, Discipline, Warmth, Transience); `aura_effect_+%`, `buff_effect_on_self_+%`,
-`presence_area_+%` and `unique_double_presence_radius` on mods and nodes; and the reservation stats the executable showed (`reservation_efficiency_-2%_per_1`,
-`unique_spirit_reservations_are_halved`, `tactician_spirit_reservation_+%_final_for_permanent_buffs`,
-`buff_skills_spirit_reservation_efficiency_+%_per_100_maximum_life`, `base_life_reservation_efficiency_+%`). Most of the family's skill units are flags,
+Against main before this PR (overall 30.27%, modeled 8739, partial 1187, mods 38.20%, passives 42.55%, skills 10.09%, balanced 25.16%, families mean
+25.17%): overall 30.38% (modeled 8770, +31; partial 1246, +59), mods 38.28%, passives 42.77%, skills 10.16%, balanced 25.26%, families mean 25.23%. The
+"auras, buffs and reservation" family went from 11.97% (182 of 1521 units) to 14.00% (213). A unit counts as modeled only when `ClientScorer` with
+`hashes={"auras": ...}` (`combat.aura_effects`) consumes it as a number in every build that holds it: a buff skill stat whose statement becomes a defence
+row (new route) or a hit row (the route of #320, now claimed), or grants Total Energy Shield (6 skill units: Purity of Fire, Ice and Lightning,
+Impurity, Discipline, Transience); `aura_effect_+%` and `buff_effect_on_self_+%` on mods and nodes; and the reservation stats the executable showed
+(`reservation_efficiency_-2%_per_1`, `unique_spirit_reservations_are_halved`, `tactician_spirit_reservation_+%_final_for_permanent_buffs`,
+`buff_skills_spirit_reservation_efficiency_+%_per_100_maximum_life`, `base_life_reservation_efficiency_+%`). Partial with the reason: Warmth's
+granted Life regeneration (it needs the leech model as well) and `presence_area_+%` and `unique_double_presence_radius` (the radius changes a score
+only through a presence-conditioned stat, a declared target distance and the condition keywords snapshot). Most of the family's skill units are flags,
 durations, radii, crossbow ammunition and meta skill stats of other packages; they stay missing. Spec `docs/specs/aura-effects.md`, evidence
 `docs/evidence/aura-effects/`.
 

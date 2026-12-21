@@ -20,6 +20,7 @@
      },
      "routes": [
       {
+       "buff": "player_aura_energy_shield",
        "granted": "base_total_maximum_energy_shield_+",
        "route": "Energy Shield after its modifiers",
        "source": "buff:DisciplinePlayer",
@@ -101,6 +102,7 @@
      },
      "routes": [
       {
+       "buff": "player_aura_energy_shield",
        "granted": "base_total_maximum_energy_shield_+",
        "route": "Energy Shield after its modifiers",
        "source": "buff:DisciplinePlayer",
@@ -602,12 +604,95 @@
     "status": "scored"
    }
   },
+  "purity_of_fire_half_uptime": {
+   "auras": {
+    "auras": {
+     "effect_on_self_increase": 0,
+     "presence": {
+      "base_metres": 4,
+      "doubled": false,
+      "increased": 0,
+      "metres": 4.0,
+      "source": "KeywordPopups.Presence",
+      "units": 40
+     },
+     "routes": [
+      {
+       "kind": "BASE",
+       "route": "defences",
+       "row": "FireResist",
+       "source": "buff:PurityOfFirePlayer",
+       "stat": "base_skill_buff_fire_damage_resistance_%_to_apply",
+       "uptime": 0.5,
+       "value": 20.5
+      }
+     ],
+     "schema": "combat.aura_effects/1",
+     "total_energy_shield": 0
+    },
+    "dps": "1526/5",
+    "ehp": 911.944730622,
+    "energy_shield": 0,
+    "life": 1197,
+    "recovery": {
+     "energy_shield_per_s": 0.0,
+     "energy_shield_recharge_per_s": 0.0,
+     "life_per_s": 0.0,
+     "mana_per_s": 17.64
+    },
+    "resistances": [
+     [
+      "fire",
+      -29
+     ],
+     [
+      "cold",
+      -50
+     ],
+     [
+      "lightning",
+      -50
+     ]
+    ],
+    "rule": "client-score/1+round3+options+buffs+leech+spirit+auras",
+    "status": "scored"
+   },
+   "buffs": {
+    "auras": null,
+    "dps": "1526/5",
+    "ehp": 879.485680888,
+    "energy_shield": 0,
+    "life": 1197,
+    "recovery": {
+     "energy_shield_per_s": 0.0,
+     "energy_shield_recharge_per_s": 0.0,
+     "life_per_s": 0.0,
+     "mana_per_s": 17.64
+    },
+    "resistances": [
+     [
+      "fire",
+      -50
+     ],
+     [
+      "cold",
+      -50
+     ],
+     [
+      "lightning",
+      -50
+     ]
+    ],
+    "rule": "client-score/1+round3+options+buffs+leech+spirit",
+    "status": "scored"
+   }
+  },
   "snapshots": {
-   "auras": "e70ba77f1b945be783b6448b0f8c93c7a20cf1d864b965283555607a2a7e2189",
+   "auras": "a4d9dc609e240c42c3624972f0c9ec90c04646db15dd280654326c6162b09a21",
    "buffs": "635f993d59f4eff61b729397ee4a521e2b8c1ea50c53a88ce0acb73a7f7d62d8",
-   "conditions": "425a72dd377267b27f9e46cf193e662a3e52cddc2b42b2f36e1d5c9cf7750a0e",
+   "conditions": "e2406430f9c0f22736ea85b0add54b3913264264a47c62a3a7c4de4828c02106",
    "leech": "75f6f87fa897cd884b74072d86afdb259ef4e2f6468e095d5787b1ecfb9ceaaf",
-   "spirit": "9baf7779f67a1b85ddd1371a20cde9d386ed2938a19d85c546e4dd09703368a7"
+   "spirit": "82718f2950d5dc259bd6173715460b4e85cb8780a6e8ad6e208dd0b71b106620"
   },
   "warmth": {
    "auras": {
@@ -623,6 +708,7 @@
      },
      "routes": [
       {
+       "buff": "player_aura_recoup",
        "granted": "base_life_regeneration_rate_per_minute",
        "route": "recovery (leech model)",
        "source": "buff:WarmthPlayer",
@@ -630,6 +716,7 @@
        "value": 2400
       },
       {
+       "buff": "player_aura_recoup",
        "granted": "damage_taken_goes_to_mana_%",
        "route": null,
        "source": "buff:WarmthPlayer",

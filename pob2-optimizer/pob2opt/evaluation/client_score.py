@@ -491,7 +491,7 @@ class ClientScorer:
         # #315 (opt-in): the ailments snapshot (catalog.ailments/1) and the skill damage over time rows (catalog.skill_dot/1).
         self.ailments, self.skill_dot = ailments, skill_dot
         self.minions = None  # #351 (opt-in): catalog.minion_stats data for the minion count of minion skills, set by from_client(hashes={'minions': ...})
-        self.spirit = None  # #351 (opt-in): catalog.spirit_reservation/1, set by from_client(hashes={'spirit': ...})
+        self.spirit = None  # #351 (opt-in): catalog.spirit_reservation/2, set by from_client(hashes={'spirit': ...})
         self.auras = None  # #351 (opt-in): catalog.aura_effects/1, set by from_client(hashes={'auras': ...}): buff effects beyond the hit
         self.elemental = None  # #344 (opt-in): catalog.elemental_ailments/1, set by from_client(hashes={'elemental': ...})
         if ailments is not None and (not isinstance(ailments, dict) or ailments.get("schema") != "catalog.ailments/1"):
@@ -685,6 +685,17 @@ class ClientScorer:
                                        quality=self.auras["quality"] if self.auras is not None else None)
         report["buff_skills_without_reservation"] = free
         return report
+
+    def _buff_uptimes(self, build):
+        """#351: {effect: share of time on} of the buff skills that are not always on (a declared uptime, or a rate of a timed buff), from
+        `combat.buffs.states` of each buff alone, as the buff states of `score_uptime` weight the hit."""
+        from ..combat import buffs as buffs_module
+        raw, out = self._buff_raw(build), {}
+        for b in build.buffs:
+            u = sum(st.probability for st in buffs_module.states(self.buffs, (b,), raw) if st.buffs)
+            if abs(u - 1) > 1e-12:  # a stacking buff (the Flames) is held in every state
+                out[b.effect] = u
+        return out
 
     def _aura_report(self, build, aura, d):
         """#351 (opt-in): what the buff skills changed beyond the hit, and the Presence radius of the build."""
@@ -1595,7 +1606,10 @@ class ClientScorer:
             # #351 (opt-in): the buff rows a defence total reads, the granted recovery stats and the total Energy Shield.
             from ..combat import aura_effects
             from ..catalog.leech import VOCAB as LEECH_VOCAB
-            aura = aura_effects.resolve(self.auras, self.buffs, applied_buffs, tuple(LEECH_VOCAB))
+            try:
+                aura = aura_effects.resolve(self.auras, self.buffs, applied_buffs, tuple(LEECH_VOCAB), self._buff_uptimes(build))
+            except ValueError as exc:
+                return self._finish(self._refused(["auras: " + str(exc)]))
         request = self._request(build, enemy, counts, hand, applied_buffs, conditions)
         try:
             res = self.replay.run(Actor(MANA), [Target("target", 10 ** 12)], [request], WINDOW_US)
@@ -1813,7 +1827,7 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", cove
     `+tree` or `+tree-connected`. Optional hashes "item_quality" (catalog.item_quality/1, #305: worn items' "quality" is applied, 0 to the
     client maximum; the rule id gains `+quality`), "socketables" (catalog.socketables/1, #321: the items' `soul_cores` give their client stats by item class, Bonded ones with the Wisdom of the Maji node or a Fox Idol in the item; the rule id gains `+socketables`), "marks" (catalog.mark_effects/1, needs round3: the enemy state ("Marked", effect id)) and
     "buffs" (catalog.skill_buffs/1, #320: a build may carry `combat.buffs.BuffSkill` values; the rule id gains `+buffs`) and
-    "spirit" (catalog.spirit_reservation/1, #351: the Spirit pool, what persistent skills reserve and a refusal when the reservation exceeds
+    "spirit" (catalog.spirit_reservation/2, #351: the Spirit pool, what persistent skills reserve and a refusal when the reservation exceeds
     the pool; `Build.reservations` and the reserving skills of `Build.buffs`; the rule id gains `+spirit`) and
     "auras" (catalog.aura_effects/1, #351: the buff rows of `Build.buffs` reach the defences, granted recovery stats the leech model, "Total
     Maximum Energy Shield" the pool, the effect of buffs on you scales them, the Presence radius of the build replaces the base radius in

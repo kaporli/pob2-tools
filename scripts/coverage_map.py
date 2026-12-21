@@ -315,24 +315,28 @@ def spirit_claims():
 
 
 def aura_mod_claims():
-    """{stat id: reader} of the mod and passive stats the opt-in aura effects (`combat.aura_effects`, ClientScorer auras=, #351) consume:
-    the magnitude of aura rows, the effect of buffs on you and the Presence radius."""
+    """({stat id: reader}, {stat id: (reader, reason)}) of the mod and passive stats the opt-in aura effects (`combat.aura_effects`,
+    ClientScorer auras=, #351) consume: the magnitude of aura rows and the effect of buffs on you (modeled); the Presence radius (partial:
+    it changes a score only through a presence-conditioned stat, a declared distance and the condition keywords snapshot)."""
     from pob2opt.combat import aura_effects
-    return aura_effects.claims()
+    return aura_effects.claims(), aura_effects.partial_claims()
 
 
 def aura_skill_claims(routes):
-    """{effect id: {skill stat: reader}} of the buff skills: a statement read into a row with a scoring path (the hit, or the defences
-    through the opt-in aura effects), or a granted stat the recovery or Energy Shield step reads. `routes` is the collection's "auras"."""
+    """{effect id: {skill stat: (status, reader, reason)}} of the buff skills: a statement read into a row with a scoring path (the hit, or
+    the defences through the opt-in aura effects) or granting Total Energy Shield is modeled; a granted recovery stat is partial (it needs
+    the leech model too). `routes` is the collection's "auras"."""
     from pob2opt.combat import aura_effects
     out = {}
     for eff, stats in (routes or {}).items():
         got = {}
         for stat, route in stats.items():
-            if route.startswith("granted:"):
-                got[stat] = f"{aura_effects.READER}: {route}"
+            if route == "granted:recovery":
+                got[stat] = ("partial", f"{aura_effects.READER}: {route}", aura_effects.RECOVERY_PARTIAL)
+            elif route.startswith("granted:"):
+                got[stat] = ("modeled", f"{aura_effects.READER}: {route}", "")
             elif route in SCORED:
-                got[stat] = f"{aura_effects.READER}: buff row {route} ({SCORED[route]})"
+                got[stat] = ("modeled", f"{aura_effects.READER}: buff row {route} ({SCORED[route]})", "")
         if got:
             out[eff] = got
     return out
@@ -539,7 +543,8 @@ def analyse(data, lex_version=2):
     claims_aura_skill = aura_skill_claims(data.get("auras"))
     claims_delivery, claims_delivery_partial, claims_delivery_skill, claims_delivery_support = delivery_claims()
     claims_skill = {**claims_spirit, **claims_elemental, **claims_skill}
-    claims_spirit = {**claims_spirit, **aura_mod_claims()}  # mods and passives: the aura effects' magnitude, effect on self and Presence
+    claims_aura_mod, claims_aura_partial = aura_mod_claims()
+    claims_spirit = {**claims_spirit, **claims_aura_mod}  # mods and passives: the aura effects' magnitude and effect on self
     claims_timing_mod, claims_timing_partial, claims_timing_skill = timing_claims()
     dep = deployed_claims(data.get("deployables"))
     flask_own, flask_global, flask_part_own, flask_part_global = flask_claims()
@@ -563,6 +568,8 @@ def analyse(data, lex_version=2):
                 memo[stat] = ("partial", *claims_timing_partial[stat])
             elif stat in claims_spirit:
                 memo[stat] = ("modeled", claims_spirit[stat], "")
+            elif stat in claims_aura_partial:
+                memo[stat] = ("partial", *claims_aura_partial[stat])
             elif stat in claims_leech:
                 memo[stat] = ("modeled", claims_leech[stat], "")
             elif stat in claims_leech_partial:
@@ -614,7 +621,7 @@ def analyse(data, lex_version=2):
                 st, rd, why = classify_skill_stat(stat, claims_skill)
                 ufam = family_of(stat, words.get(stat, ""))[0]
             elif stat in claims_aura_skill.get(s["id"], {}):
-                st, rd, why = "modeled", claims_aura_skill[s["id"]][stat], ""
+                st, rd, why = claims_aura_skill[s["id"]][stat]
                 ufam = fam
             elif stat in claims_wrath.get(s["id"], {}):
                 st, rd, why = "modeled", claims_wrath[s["id"]][stat], ""
@@ -643,7 +650,7 @@ def analyse(data, lex_version=2):
                 status, reason = "missing", "no stats"
         elif fam == MINION_FAMILY and kind == "delivery" and "modeled" in per:
             status, reason = "partial", f"{fam}: some stats are read by the minion model"
-        elif s["id"] in claims_aura_skill and "modeled" in per:
+        elif s["id"] in claims_aura_skill and ("modeled" in per or "partial" in per):
             status, reason = "partial", f"{fam}: some stats are read by the opt-in aura effects"
         elif s["id"] in claims_wrath and "modeled" in per:
             status, reason = "partial", f"{fam}: some stats are read by the opt-in Dreamer's Wrath score"

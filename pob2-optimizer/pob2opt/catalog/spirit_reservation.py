@@ -25,7 +25,9 @@ from ..chayula.client import read_files
 from ..domain.identity import content_hash
 from . import client_executable as exe, stat_text
 
-SCHEMA = "catalog.spirit_reservation/1"
+# /2 (#351 part 2): the Life chain, the -2% per 1 efficiency, the final terms and the per 100 Life efficiency follow the executable
+# (`client_executable.LIFE_RESERVATION`, embedded below), so a score that reserves Life cannot move without a pin change.
+SCHEMA = "catalog.spirit_reservation/2"
 TABLES = (("Stats", ("Id",)),
           ("GrantedEffects", ("Id", "IsSupport", "StatSet", "AdditionalStatSets", "ActiveSkill", "AllowedActiveSkillTypes",
                               "ExcludedActiveSkillTypes")),
@@ -163,6 +165,7 @@ def build(t):
         raise ValueError("no reservation data in the client tables")
     return {"schema": SCHEMA, "effects": effects, "item_spirit": dict(sorted(items.items())),
             "efficiency_examples": examples, "exe": {k: v for k, v in sorted(exe.RESERVATION.items())},
+            "exe_life": {k: v for k, v in sorted(exe.LIFE_RESERVATION.items())},
             "terms": {"spirit": list(exe.SPIRIT_TERMS), "efficiency_kinds": dict(exe.EFFICIENCY_KINDS),
                       "non_minion": exe.NON_MINION, "flag_types": dict(FLAG_TYPES)}}
 

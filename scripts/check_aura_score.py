@@ -4,7 +4,7 @@
 
 Scores a Witch (level 90, Arc) against a level 82 enemy that hits with every damage type, once with the buff layer only (`+buffs`, the
 rows reach the hit) and once with the aura effects (`+auras`, the rows also reach the defences and recovery): no buff, Purity of Fire,
-Purity of Ice and Lightning, Discipline (Total Maximum Energy Shield), Warmth (Life regeneration, read by the leech model), each again
+Purity of Ice and Lightning, Purity of Fire on half the time, Discipline (Total Maximum Energy Shield), Warmth (Life regeneration, read by the leech model), each again
 with a passive node of "Aura Skills have X% increased Magnitudes" and of "increased effect of Buffs on you", and the Presence radius of a
 node with "increased Presence Area of Effect". Prints and records every row. The presence condition itself is a unit test
 (tests/unit/test_aura_effects.py): no passive node of the client holds a presence condition, only a unique mod.
@@ -71,6 +71,8 @@ def main(argv=None):
         return cs.Build("Witch", 90, "ArcPlayer", 20, rewards="all", nodes=tuple(nodes), enemy_level=82,
                         buffs=tuple(buffs.BuffSkill(x, 20) for x in skills), **kw)
     cases = [("none", build())] + [(k, build(v)) for k, v in AURAS.items()]
+    cases.append(("purity_of_fire_half_uptime", cs.Build("Witch", 90, "ArcPlayer", 20, rewards="all", enemy_level=82,
+                                                         buffs=(buffs.BuffSkill("PurityOfFirePlayer", 20, uptime=0.5),))))
     for stat, key in (("aura_effect_+%", "aura_magnitude_node"), ("buff_effect_on_self_+%", "effect_on_self_node")):
         if stat in node:
             cases += [(f"purities_{key}", build(AURAS["purities"], (int(node[stat][0]),))),
