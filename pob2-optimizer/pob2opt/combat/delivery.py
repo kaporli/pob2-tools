@@ -3,7 +3,7 @@ target takes per use. Read by `ClientScorer.score_delivery`. See docs/specs/deli
 
 Client facts: the skill's counts, flags and radius (`catalog.skill_geometry/4`, through `combat.geometry.skill_geometry`), the
 mod and passive stats and their roles (`catalog.delivery/1` VOCAB, from the stat wording), the skill flags `projectiles_can_shotgun`
-and `always_pierce`, and the popup rules: one projectile of a group hits a target unless the skill can shotgun; a Surpassing chance
+and `always_pierce` of the part used, and the popup rules: one projectile of a group hits a target unless the skill can shotgun; a Surpassing chance
 occurs once per 100% and rolls the rest; a chance that is not Surpassing caps at 100%; a projectile forks into two. Everything else
 is marked **model choice** (see the spec) or is a declared input (`Scenario`).
 """
@@ -17,9 +17,13 @@ from . import geometry, geometry_model
 
 READER = "delivery model (opt-in, score_delivery)"
 # Area stats (roles `area_inc` of the vocabulary): increased area of effect, added and then scaled into the radius by
-# `geometry.skill_geometry(area_rows=)`. The coverage moves the hit's AreaOfEffect row of the same source and value.
+# `geometry.skill_geometry(area_rows=)`.
 AREA_STATS = ("base_skill_area_of_effect_+%", "attack_area_of_effect_+%", "spell_area_of_effect_+%")
-ROW_NAMES = {s: (geometry_model.AREA,) for s in AREA_STATS}
+# The stat lexicon's row names of the consumed stats (the hit model leaves these rows unapplied): the coverage of a score moves them.
+ROW_NAMES = {**{s: (geometry_model.AREA,) for s in AREA_STATS},
+             "chance_to_fire_1_additional_projectile_%_with_rollover": ("AdditionalProjectileChance",),
+             "chance_to_fire_1_additional_projectile_%_with_rollover_with_bow_attacks": ("AdditionalProjectileChance",),
+             "base_chance_to_pierce_%": ("PierceChance",)}
 PROJECTILE_ROLES = ("projectiles", "projectiles_surpass", "projectiles_two_chance")
 CHAIN_ROLES = ("chains", "chain_chance")
 NEEDS_PROJECTILE = PROJECTILE_ROLES + ("pierce", "pierce_surpass", "always_pierce", "fork", "forks", "fork_chance", "fork_extra_chance")
@@ -181,7 +185,7 @@ def evaluate(snapshot, geo_snapshot, effect_id, level, part, supports, rows, typ
         chain = {"client_chain_range": True}
     geom = geometry.skill_geometry(geo_snapshot, effect_id, level, part=part, supports=tuple(supports), area_rows=tuple(area),
                                    own_area=True, **chain)
-    flags = set(snapshot["skill_flags"].get(effect_id, ()))
+    flags = set(snapshot["skill_flags"].get(effect_id, {}).get(str(geom.part), ()))
     geo_flags = set((geo_snapshot.get("flags") or {}).get(effect_id, {}).get(str(geom.part), ()))
     shotgun = "projectiles_can_shotgun" in flags
     if mode == "contact":

@@ -1677,7 +1677,7 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", cove
         if "skill_geometry" not in hashes:
             raise ValueError("the delivery model also needs the skill geometry /4 hash (hashes['skill_geometry'])")
         scorer.delivery = delivery_catalog.load(delivery_catalog.capture(install, tools), hashes["delivery"])
-        scorer.skill_geometry = skill_geometry.capture_pinned(install, tools, hashes["skill_geometry"], version=4)[0]
+        scorer.skill_geometry = skill_geometry.load(skill_geometry.capture(install, tools, 4), hashes["skill_geometry"])
     if "elemental" in hashes:  # #344, opt-in: shock, chill, freeze and electrocute (`score_elemental`)
         from ..catalog import elemental_ailments
         scorer.elemental = elemental_ailments.load(elemental_ailments.capture(install, tools), hashes["elemental"])

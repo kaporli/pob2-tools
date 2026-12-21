@@ -5,7 +5,7 @@ analysis only). No Path of Building data is used.
 
 | File | What |
 |---|---|
-| `delivery-snapshot.json` | `catalog.delivery/1`, SHA-256 `af1d34cc03d7c3b68820f5e5cd4d82de9c5d0bb24cfb122f9823a591f207bfdc`: the popup rules, the 28 vocabulary stats with their client wording, the skill flags of 147 effects (15 `projectiles_can_shotgun`, 132 `always_pierce`) |
+| `delivery-snapshot.json` | `catalog.delivery/1`, SHA-256 `3ccd44c8c0ec53b88e1540c3f2c00370f6fe7e546144485c4f0426c5012538cf`: the popup rules, the 28 vocabulary stats with their client wording, the skill flags per stat set of 150 effects (15 `projectiles_can_shotgun`, 135 `always_pierce`) |
 
 The geometry the model uses is the pinned `catalog.skill_geometry/4` snapshot (`e235ab94...`, `docs/evidence/P07/geometry-2e216b1/skill_geometry_4.json`).
 
@@ -15,7 +15,7 @@ The geometry the model uses is the pinned `catalog.skill_geometry/4` snapshot (`
 python -m pob2opt.catalog.delivery --install <PoE2 Steam dir> --tools <client tools> --out delivery.json
 ```
 
-`from_client(..., hashes={..., "delivery": "af1d34cc...", "skill_geometry": "e235ab94..."})` enables `ClientScorer.score_delivery`.
+`from_client(..., hashes={..., "delivery": "3ccd44c8...", "skill_geometry": "e235ab94..."})` enables `ClientScorer.score_delivery`.
 
 ## Client sources
 
@@ -64,4 +64,10 @@ Nothing here is recorded as server-side.
 ## Default unchanged
 
 Parity `scripts/check_client_score.py` (commands of `docs/evidence/P07/coverage-gap-cfbc04d/README.md`, without `--supports v3`):
-records `cdcf70147649642d66773b6749ca41c5430710f19572cf6f9bdd2f78d0c62ce5`, 28 of 45 ranked, on Python 3.12.
+records `cdcf70147649642d66773b6749ca41c5430710f19572cf6f9bdd2f78d0c62ce5`, 28 of 45 ranked, on Python 3.12 and 3.10.
+
+## Live check
+
+`from_client` with the `delivery` and `skill_geometry` hashes, Sorceress level 50, six targets on a line 1.5 m apart, enemy level 50:
+Spark level 10 scores 6 projectiles, 1 hit on the primary (no shotgun flag) and 6 hits in all; Arc level 10 with a declared
+`base_additional_chain_chance_%` 50 expects 7.5 chains. Fireball part 1 has no area radius and is refused (its radius is on another part).

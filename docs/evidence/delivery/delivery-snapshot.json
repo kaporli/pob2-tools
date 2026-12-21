@@ -18,447 +18,765 @@
  },
  "schema": "catalog.delivery/1",
  "skill_flags": {
-  "AnchoriteInvisibleSpark": [
-   "always_pierce"
-  ],
-  "ArohonguiBloodMoonFragmentsPlayer": [
-   "projectiles_can_shotgun"
-  ],
-  "BallisticFleshChunkPlayer": [
-   "projectiles_can_shotgun"
-  ],
-  "BetrayalSkeletonSnipe": [
-   "always_pierce"
-  ],
-  "BloodBatherBlazingSpear": [
-   "always_pierce"
-  ],
-  "BloodKnightBlazingLance": [
-   "always_pierce"
-  ],
-  "BurstShotArmourPiercingBoltMonster": [
-   "projectiles_can_shotgun"
-  ],
-  "BurstShotIncendiaryBoltMonster": [
-   "projectiles_can_shotgun"
-  ],
-  "ComboKnifeThrowPlayer": [
-   "projectiles_can_shotgun"
-  ],
-  "CourtesanBloodSpear": [
-   "always_pierce"
-  ],
-  "CourtesanBloodSpear2": [
-   "always_pierce"
-  ],
-  "CourtesanBloodSpear3": [
-   "always_pierce"
-  ],
-  "DeathBlastPlayer": [
-   "always_pierce"
-  ],
-  "DeliriumBossPhysMortarSpray": [
-   "always_pierce"
-  ],
-  "DeliriumCorpseMortar": [
-   "always_pierce"
-  ],
-  "DeliriumDemonColdSpear": [
-   "always_pierce"
-  ],
-  "DeliriumDemonColdSpearGroundTarget": [
-   "always_pierce"
-  ],
-  "DeliriumLightningBallBombard": [
-   "always_pierce"
-  ],
-  "DeliriumLightningBallBombardTriggered": [
-   "always_pierce"
-  ],
-  "DeliriumLightningBallBombardTriggeredUnique": [
-   "always_pierce"
-  ],
-  "DeliriumLightningBallBombardUnique": [
-   "always_pierce"
-  ],
-  "DeliriumMinionVomitMortar": [
-   "always_pierce"
-  ],
-  "EtherealKnivesPlayer": [
-   "projectiles_can_shotgun"
-  ],
-  "ExplosiveSpearPlayer": [
-   "always_pierce"
-  ],
-  "ExplosiveSpearRogueExileHuntress2": [
-   "always_pierce"
-  ],
-  "FireRuneFireDjinn": [
-   "always_pierce"
-  ],
-  "FragmentationRoundsPlayer": [
-   "projectiles_can_shotgun"
-  ],
-  "FragmentationRoundsRogueExileMercenary1": [
-   "projectiles_can_shotgun"
-  ],
-  "FrostboltPlayer": [
-   "always_pierce"
-  ],
-  "FrostboltRogueExileSorceress2": [
-   "always_pierce"
-  ],
-  "GPABalbalaHoveringKnife": [
-   "always_pierce"
-  ],
-  "GPAPerennialKingGlassSpearMultiToss": [
-   "always_pierce"
-  ],
-  "GPAQuadrillaRock": [
-   "always_pierce"
-  ],
-  "GPSDemonClawBossWingBombMega": [
-   "always_pierce"
-  ],
-  "GPSWingedCreatureBallLightning": [
-   "always_pierce"
-  ],
-  "GPStrongboxHurricaneProjectile": [
-   "always_pierce"
-  ],
-  "GlacialLancePlayer": [
-   "always_pierce"
-  ],
-  "HarvestHellionDeathSpark": [
-   "always_pierce"
-  ],
-  "HarvestMeleeSpiderSnipe": [
-   "always_pierce"
-  ],
-  "HarvestSpikerSpike": [
-   "always_pierce"
-  ],
-  "HusbandMonsterBlazingLance": [
-   "always_pierce"
-  ],
-  "IceFragmentsFreezingTrapPlayer": [
-   "projectiles_can_shotgun"
-  ],
-  "IceFragmentsPlayer": [
-   "projectiles_can_shotgun"
-  ],
-  "IncendiaryShotPlayer": [
-   "projectiles_can_shotgun"
-  ],
-  "IncursionAlvaProjectileDecelerating": [
-   "always_pierce"
-  ],
-  "IncursionAlvaProjectileFast": [
-   "always_pierce"
-  ],
-  "IncursionWraithProjectile": [
-   "always_pierce"
-  ],
-  "KnifeThrowSandDjinn": [
-   "always_pierce"
-  ],
-  "LegionHyrriRocketJumpProjectile": [
-   "always_pierce"
-  ],
-  "LegionHyrriSnipe": [
-   "always_pierce"
-  ],
-  "LegionKaruiArcherSnipe": [
-   "always_pierce"
-  ],
-  "LioneyeTriggeredProjectileSanctum": [
-   "always_pierce"
-  ],
-  "MMSMarakethSanctumSentinelsStatueDaemonFireMortar": [
-   "always_pierce"
-  ],
-  "MMSMarakethSanctumSentinelsStatueDaemonIceMortar": [
-   "always_pierce"
-  ],
-  "MMSRitualRatTornadoRatMortar": [
-   "always_pierce"
-  ],
-  "MMSSocketedHeadDoryaniBouncingLightning": [
-   "always_pierce"
-  ],
-  "MPAAoDP1_SpearToss": [
-   "always_pierce"
-  ],
-  "MPAAoDP2_SpearToss": [
-   "always_pierce"
-  ],
-  "MPABaronHumanEpicThrustProj": [
-   "always_pierce"
-  ],
-  "MPSAbyssSoulRelease": [
-   "always_pierce"
-  ],
-  "MPSAoDP1_OrbitTotemPayload": [
-   "always_pierce"
-  ],
-  "MPSArchitectBossIceSpear": [
-   "always_pierce"
-  ],
-  "MPSArchnemesisLivingCrystal": [
-   "always_pierce"
-  ],
-  "MPSBarrelHermitSpiderProj": [
-   "always_pierce"
-  ],
-  "MPSBootyBlasterSoulRelease": [
-   "always_pierce"
-  ],
-  "MPSBreachBossFlickProjectile": [
-   "always_pierce"
-  ],
-  "MPSChimeraUltimatumBossLightningBreath": [
-   "always_pierce"
-  ],
-  "MPSChimeraWetlandsBossLightningBreath": [
-   "always_pierce"
-  ],
-  "MPSDeliriumDemonProjectileSpammableLightning": [
-   "always_pierce"
-  ],
-  "MPSDeliriumEliteMaliceLeapProj": [
-   "always_pierce"
-  ],
-  "MPSElectricStingRayProjectile": [
-   "always_pierce"
-  ],
-  "MPSHellscapePaleHammerhead": [
-   "always_pierce"
-  ],
-  "MPSIceHermitSpiderProjectile": [
-   "always_pierce"
-  ],
-  "MPSJadeAncestorTotemBoarSpirit": [
-   "always_pierce"
-  ],
-  "MPSPlagueNymphRailGun": [
-   "always_pierce"
-  ],
-  "MPSPlagueNymphRailGunIce": [
-   "always_pierce"
-  ],
-  "MPSPrisonerBossBallistaBolt": [
-   "always_pierce"
-  ],
-  "MPSRitualWendigoBossVacuumBlob": [
-   "always_pierce"
-  ],
-  "MPSSanctumHazardProjSpam": [
-   "always_pierce"
-  ],
-  "MPSTangmazuFrostShards": [
-   "always_pierce"
-  ],
-  "MPSTwilightOrderPlagueNymphRailGun": [
-   "always_pierce"
-  ],
-  "MPSTwilightOrderTenderizerProjectile": [
-   "always_pierce"
-  ],
-  "MPSVaalAscendantOverdriveLacerateProj": [
-   "always_pierce"
-  ],
-  "MPSWingedVesselBarrageProjectile": [
-   "always_pierce"
-  ],
-  "MPWAsalaBowSplittingArrow": [
-   "always_pierce"
-  ],
-  "MPWAsalaEpicAllWeaponComboSnipe": [
-   "always_pierce"
-  ],
-  "MPWAzmeriPictBowSnipe": [
-   "always_pierce"
-  ],
-  "MPWBloodClanTrapperBearTrap": [
-   "always_pierce"
-  ],
-  "MPWChronoPrinceThrow": [
-   "always_pierce"
-  ],
-  "MPWChronoPrinceThrowReturn": [
-   "always_pierce"
-  ],
-  "MPWDeliriumDemonWeaponThrowLeft": [
-   "always_pierce"
-  ],
-  "MPWDeliriumDemonWeaponThrowRight": [
-   "always_pierce"
-  ],
-  "MPWExecratusBlackPrinceLacerate1": [
-   "always_pierce"
-  ],
-  "MPWExecratusBlackPrinceLacerate2": [
-   "always_pierce"
-  ],
-  "MPWExecratusBlackPrinceLacerate3": [
-   "always_pierce"
-  ],
-  "MPWExpeditionArbalestSnipe": [
-   "always_pierce"
-  ],
-  "MPWExpeditionMedvedAxeThrow": [
-   "always_pierce"
-  ],
-  "MPWFallenKnightShieldThrow": [
-   "always_pierce"
-  ],
-  "MPWFallenKnightShieldThrowTriggered": [
-   "always_pierce"
-  ],
-  "MPWFarudinSpearThrow": [
-   "always_pierce"
-  ],
-  "MPWGemlingArcherBossLightningJumpShot": [
-   "always_pierce"
-  ],
-  "MPWGemlingArcherBossSnipe": [
-   "always_pierce"
-  ],
-  "MPWGemlingArcherBossSnipeAlleyOfDeath": [
-   "always_pierce"
-  ],
-  "MPWGinsengPod": [
-   "always_pierce"
-  ],
-  "MPWGinsengSpine": [
-   "always_pierce"
-  ],
-  "MPWHeistTemplarRangedSnipe": [
-   "always_pierce"
-  ],
-  "MPWIceSpikerProjectile": [
-   "always_pierce"
-  ],
-  "MPWMutewindGirlGhostSpear": [
-   "always_pierce"
-  ],
-  "MPWOlrothCleave1": [
-   "always_pierce"
-  ],
-  "MPWOlrothCleave2": [
-   "always_pierce"
-  ],
-  "MPWOlrothCleave3": [
-   "always_pierce"
-  ],
-  "MPWPauliusShieldThrow": [
-   "always_pierce"
-  ],
-  "MPWPauliusShieldThrowFinal": [
-   "always_pierce"
-  ],
-  "MPWPerennialKingGlassSpearToss": [
-   "always_pierce"
-  ],
-  "MPWPrisonerBossSpearToss": [
-   "always_pierce"
-  ],
-  "MPWProcessionBowFireArrow": [
-   "always_pierce"
-  ],
-  "MPWScientist4Snipe": [
-   "always_pierce"
-  ],
-  "MPWTriHeadLizardPosionSpray": [
-   "always_pierce"
-  ],
-  "MPWTwilightGuardBossAxe": [
-   "always_pierce"
-  ],
-  "MPWTwilightGuardBossAxeHoly": [
-   "always_pierce"
-  ],
-  "MPWTwilightGuardBossAxeHolyTriggered": [
-   "always_pierce"
-  ],
-  "MPWVaalGuardBowSnipe": [
-   "always_pierce"
-  ],
-  "MarakethWarriorAsalaBowTornado": [
-   "always_pierce"
-  ],
-  "MonsterFreezingPulseWhirlwindExpedition": [
-   "always_pierce"
-  ],
-  "PermafrostBoltsPlayer": [
-   "projectiles_can_shotgun"
-  ],
-  "PlasmaBlastPlayer": [
-   "always_pierce"
-  ],
-  "PlasmaBlastRogueExileMercenary2": [
-   "always_pierce"
-  ],
-  "QuillCrabSpikeShrapnelAudio": [
-   "always_pierce"
-  ],
-  "RustKingHurricaneProjectile": [
-   "always_pierce"
-  ],
-  "SanctumRinSnipe": [
-   "always_pierce"
-  ],
-  "ShardOfWinterFragmentsPlayer": [
-   "projectiles_can_shotgun"
-  ],
-  "ShieldThrowPlayer": [
-   "always_pierce"
-  ],
-  "ShockburstShardsPlayer": [
-   "projectiles_can_shotgun"
-  ],
-  "SkelemancerSkelenado": [
-   "always_pierce"
-  ],
-  "SoulrendPlayer": [
-   "always_pierce"
-  ],
-  "SpookyGhostLightningBounce": [
-   "always_pierce"
-  ],
-  "StaggeringPalmProjectilePlayer": [
-   "always_pierce"
-  ],
-  "StormLancePlayer": [
-   "always_pierce"
-  ],
-  "StormLanceRogueExileHuntress2": [
-   "always_pierce"
-  ],
-  "SupportPiercePlayerThree": [
-   "always_pierce"
-  ],
-  "SupportRicochetPlayerThree": [
-   "always_pierce"
-  ],
-  "TriggeredHaemocrystalsPlayer": [
-   "projectiles_can_shotgun"
-  ],
-  "TriggeredLundarasGalePlayer": [
-   "always_pierce"
-  ],
-  "TwisterPlayer": [
-   "always_pierce"
-  ],
-  "TwisterRogueExileHuntress1": [
-   "always_pierce"
-  ],
-  "VaalIncursionCausticSpark": [
-   "always_pierce"
-  ],
-  "ValdoShaperBolts_PoEM": [
-   "always_pierce"
-  ]
+  "AnchoriteInvisibleSpark": {
+   "1": [
+    "always_pierce"
+   ]
+  },
+  "ArohonguiBloodMoonFragmentsPlayer": {
+   "1": [
+    "projectiles_can_shotgun"
+   ]
+  },
+  "BallisticFleshChunkPlayer": {
+   "1": [
+    "projectiles_can_shotgun"
+   ]
+  },
+  "BetrayalSkeletonSnipe": {
+   "1": [
+    "always_pierce"
+   ]
+  },
+  "BloodBatherBlazingSpear": {
+   "1": [
+    "always_pierce"
+   ]
+  },
+  "BloodKnightBlazingLance": {
+   "1": [
+    "always_pierce"
+   ],
+   "2": [
+    "always_pierce"
+   ]
+  },
+  "BurstShotArmourPiercingBoltMonster": {
+   "1": [
+    "projectiles_can_shotgun"
+   ]
+  },
+  "BurstShotIncendiaryBoltMonster": {
+   "1": [
+    "projectiles_can_shotgun"
+   ]
+  },
+  "ComboKnifeThrowPlayer": {
+   "1": [
+    "projectiles_can_shotgun"
+   ]
+  },
+  "CourtesanBloodSpear": {
+   "1": [
+    "always_pierce"
+   ]
+  },
+  "CourtesanBloodSpear2": {
+   "1": [
+    "always_pierce"
+   ]
+  },
+  "CourtesanBloodSpear3": {
+   "1": [
+    "always_pierce"
+   ]
+  },
+  "DeathBlastPlayer": {
+   "1": [
+    "always_pierce"
+   ]
+  },
+  "DeliriumBossPhysMortarSpray": {
+   "1": [
+    "always_pierce"
+   ]
+  },
+  "DeliriumCorpseMortar": {
+   "1": [
+    "always_pierce"
+   ]
+  },
+  "DeliriumDemonColdSpear": {
+   "1": [
+    "always_pierce"
+   ]
+  },
+  "DeliriumDemonColdSpearGroundTarget": {
+   "1": [
+    "always_pierce"
+   ]
+  },
+  "DeliriumLightningBallBombard": {
+   "1": [
+    "always_pierce"
+   ]
+  },
+  "DeliriumLightningBallBombardTriggered": {
+   "1": [
+    "always_pierce"
+   ]
+  },
+  "DeliriumLightningBallBombardTriggeredUnique": {
+   "1": [
+    "always_pierce"
+   ]
+  },
+  "DeliriumLightningBallBombardUnique": {
+   "1": [
+    "always_pierce"
+   ]
+  },
+  "DeliriumMinionVomitMortar": {
+   "1": [
+    "always_pierce"
+   ]
+  },
+  "ElementalExpressionTriggeredPlayer": {
+   "3": [
+    "always_pierce"
+   ]
+  },
+  "EtherealKnivesPlayer": {
+   "1": [
+    "projectiles_can_shotgun"
+   ]
+  },
+  "ExplosiveSpearPlayer": {
+   "1": [
+    "always_pierce"
+   ]
+  },
+  "ExplosiveSpearRogueExileHuntress2": {
+   "1": [
+    "always_pierce"
+   ]
+  },
+  "FallingThunderPlayer": {
+   "2": [
+    "always_pierce"
+   ]
+  },
+  "FireRuneFireDjinn": {
+   "1": [
+    "always_pierce"
+   ]
+  },
+  "FragmentationRoundsPlayer": {
+   "1": [
+    "projectiles_can_shotgun"
+   ]
+  },
+  "FragmentationRoundsRogueExileMercenary1": {
+   "1": [
+    "projectiles_can_shotgun"
+   ]
+  },
+  "FrostboltPlayer": {
+   "1": [
+    "always_pierce"
+   ]
+  },
+  "FrostboltRogueExileSorceress2": {
+   "1": [
+    "always_pierce"
+   ]
+  },
+  "GPABalbalaHoveringKnife": {
+   "1": [
+    "always_pierce"
+   ]
+  },
+  "GPAPerennialKingGlassSpearMultiToss": {
+   "1": [
+    "always_pierce"
+   ]
+  },
+  "GPAQuadrillaRock": {
+   "1": [
+    "always_pierce"
+   ]
+  },
+  "GPSDemonClawBossWingBombMega": {
+   "1": [
+    "always_pierce"
+   ]
+  },
+  "GPSWingedCreatureBallLightning": {
+   "1": [
+    "always_pierce"
+   ]
+  },
+  "GPStrongboxHurricaneProjectile": {
+   "1": [
+    "always_pierce"
+   ]
+  },
+  "GlacialLancePlayer": {
+   "1": [
+    "always_pierce"
+   ]
+  },
+  "HarvestHellionDeathSpark": {
+   "1": [
+    "always_pierce"
+   ]
+  },
+  "HarvestMeleeSpiderSnipe": {
+   "1": [
+    "always_pierce"
+   ]
+  },
+  "HarvestSpikerSpike": {
+   "1": [
+    "always_pierce"
+   ]
+  },
+  "HusbandMonsterBlazingLance": {
+   "1": [
+    "always_pierce"
+   ],
+   "2": [
+    "always_pierce"
+   ]
+  },
+  "IceFragmentsFreezingTrapPlayer": {
+   "1": [
+    "projectiles_can_shotgun"
+   ]
+  },
+  "IceFragmentsPlayer": {
+   "1": [
+    "projectiles_can_shotgun"
+   ]
+  },
+  "IncendiaryShotPlayer": {
+   "1": [
+    "projectiles_can_shotgun"
+   ]
+  },
+  "IncursionAlvaProjectileDecelerating": {
+   "1": [
+    "always_pierce"
+   ]
+  },
+  "IncursionAlvaProjectileFast": {
+   "1": [
+    "always_pierce"
+   ]
+  },
+  "IncursionWraithProjectile": {
+   "1": [
+    "always_pierce"
+   ]
+  },
+  "KnifeThrowSandDjinn": {
+   "1": [
+    "always_pierce"
+   ]
+  },
+  "LegionHyrriRocketJumpProjectile": {
+   "1": [
+    "always_pierce"
+   ]
+  },
+  "LegionHyrriSnipe": {
+   "1": [
+    "always_pierce"
+   ]
+  },
+  "LegionKaruiArcherSnipe": {
+   "1": [
+    "always_pierce"
+   ]
+  },
+  "LioneyeTriggeredProjectileSanctum": {
+   "1": [
+    "always_pierce"
+   ]
+  },
+  "MMSMarakethSanctumSentinelsStatueDaemonFireMortar": {
+   "1": [
+    "always_pierce"
+   ]
+  },
+  "MMSMarakethSanctumSentinelsStatueDaemonIceMortar": {
+   "1": [
+    "always_pierce"
+   ]
+  },
+  "MMSRitualRatTornadoRatMortar": {
+   "1": [
+    "always_pierce"
+   ]
+  },
+  "MMSSocketedHeadDoryaniBouncingLightning": {
+   "1": [
+    "always_pierce"
+   ]
+  },
+  "MPAAoDP1_SpearToss": {
+   "1": [
+    "always_pierce"
+   ]
+  },
+  "MPAAoDP2_SpearToss": {
+   "1": [
+    "always_pierce"
+   ]
+  },
+  "MPABaronHumanEpicThrustProj": {
+   "1": [
+    "always_pierce"
+   ]
+  },
+  "MPSAbyssSoulRelease": {
+   "1": [
+    "always_pierce"
+   ]
+  },
+  "MPSAoDP1_OrbitTotemPayload": {
+   "1": [
+    "always_pierce"
+   ]
+  },
+  "MPSArchitectBossIceSpear": {
+   "1": [
+    "always_pierce"
+   ]
+  },
+  "MPSArchnemesisLivingCrystal": {
+   "1": [
+    "always_pierce"
+   ]
+  },
+  "MPSBarrelHermitSpiderProj": {
+   "1": [
+    "always_pierce"
+   ]
+  },
+  "MPSBootyBlasterSoulRelease": {
+   "1": [
+    "always_pierce"
+   ]
+  },
+  "MPSBreachBossFlickProjectile": {
+   "1": [
+    "always_pierce"
+   ]
+  },
+  "MPSChimeraUltimatumBossLightningBreath": {
+   "1": [
+    "always_pierce"
+   ]
+  },
+  "MPSChimeraWetlandsBossLightningBreath": {
+   "1": [
+    "always_pierce"
+   ]
+  },
+  "MPSDeliriumDemonProjectileSpammableLightning": {
+   "1": [
+    "always_pierce"
+   ]
+  },
+  "MPSDeliriumEliteMaliceLeapProj": {
+   "1": [
+    "always_pierce"
+   ]
+  },
+  "MPSElectricStingRayProjectile": {
+   "1": [
+    "always_pierce"
+   ]
+  },
+  "MPSHellscapePaleHammerhead": {
+   "1": [
+    "always_pierce"
+   ]
+  },
+  "MPSIceHermitSpiderProjectile": {
+   "1": [
+    "always_pierce"
+   ]
+  },
+  "MPSJadeAncestorTotemBoarSpirit": {
+   "1": [
+    "always_pierce"
+   ]
+  },
+  "MPSPlagueNymphRailGun": {
+   "1": [
+    "always_pierce"
+   ]
+  },
+  "MPSPlagueNymphRailGunIce": {
+   "1": [
+    "always_pierce"
+   ]
+  },
+  "MPSPrisonerBossBallistaBolt": {
+   "1": [
+    "always_pierce"
+   ]
+  },
+  "MPSRitualWendigoBossVacuumBlob": {
+   "1": [
+    "always_pierce"
+   ]
+  },
+  "MPSSanctumHazardProjSpam": {
+   "1": [
+    "always_pierce"
+   ]
+  },
+  "MPSTangmazuFrostShards": {
+   "1": [
+    "always_pierce"
+   ]
+  },
+  "MPSTwilightOrderPlagueNymphRailGun": {
+   "1": [
+    "always_pierce"
+   ]
+  },
+  "MPSTwilightOrderTenderizerProjectile": {
+   "1": [
+    "always_pierce"
+   ]
+  },
+  "MPSVaalAscendantOverdriveLacerateProj": {
+   "1": [
+    "always_pierce"
+   ]
+  },
+  "MPSWingedVesselBarrageProjectile": {
+   "1": [
+    "always_pierce"
+   ]
+  },
+  "MPWAsalaBowSplittingArrow": {
+   "1": [
+    "always_pierce"
+   ]
+  },
+  "MPWAsalaEpicAllWeaponComboSnipe": {
+   "1": [
+    "always_pierce"
+   ]
+  },
+  "MPWAzmeriPictBowSnipe": {
+   "1": [
+    "always_pierce"
+   ]
+  },
+  "MPWBloodClanTrapperBearTrap": {
+   "1": [
+    "always_pierce"
+   ]
+  },
+  "MPWChronoPrinceThrow": {
+   "1": [
+    "always_pierce"
+   ]
+  },
+  "MPWChronoPrinceThrowReturn": {
+   "1": [
+    "always_pierce"
+   ]
+  },
+  "MPWDeliriumDemonWeaponThrowLeft": {
+   "1": [
+    "always_pierce"
+   ]
+  },
+  "MPWDeliriumDemonWeaponThrowRight": {
+   "1": [
+    "always_pierce"
+   ]
+  },
+  "MPWExecratusBlackPrinceLacerate1": {
+   "1": [
+    "always_pierce"
+   ]
+  },
+  "MPWExecratusBlackPrinceLacerate2": {
+   "1": [
+    "always_pierce"
+   ]
+  },
+  "MPWExecratusBlackPrinceLacerate3": {
+   "1": [
+    "always_pierce"
+   ]
+  },
+  "MPWExpeditionArbalestSnipe": {
+   "1": [
+    "always_pierce"
+   ]
+  },
+  "MPWExpeditionMedvedAxeThrow": {
+   "1": [
+    "always_pierce"
+   ]
+  },
+  "MPWFallenKnightShieldThrow": {
+   "1": [
+    "always_pierce"
+   ]
+  },
+  "MPWFallenKnightShieldThrowTriggered": {
+   "1": [
+    "always_pierce"
+   ]
+  },
+  "MPWFarudinSpearThrow": {
+   "1": [
+    "always_pierce"
+   ]
+  },
+  "MPWGemlingArcherBossLightningJumpShot": {
+   "1": [
+    "always_pierce"
+   ]
+  },
+  "MPWGemlingArcherBossSnipe": {
+   "1": [
+    "always_pierce"
+   ]
+  },
+  "MPWGemlingArcherBossSnipeAlleyOfDeath": {
+   "1": [
+    "always_pierce"
+   ]
+  },
+  "MPWGinsengPod": {
+   "1": [
+    "always_pierce"
+   ]
+  },
+  "MPWGinsengSpine": {
+   "1": [
+    "always_pierce"
+   ]
+  },
+  "MPWHeistTemplarRangedSnipe": {
+   "1": [
+    "always_pierce"
+   ]
+  },
+  "MPWIceSpikerProjectile": {
+   "1": [
+    "always_pierce"
+   ]
+  },
+  "MPWMutewindGirlGhostSpear": {
+   "1": [
+    "always_pierce"
+   ]
+  },
+  "MPWOlrothCleave1": {
+   "1": [
+    "always_pierce"
+   ]
+  },
+  "MPWOlrothCleave2": {
+   "1": [
+    "always_pierce"
+   ]
+  },
+  "MPWOlrothCleave3": {
+   "1": [
+    "always_pierce"
+   ]
+  },
+  "MPWPauliusShieldThrow": {
+   "1": [
+    "always_pierce"
+   ]
+  },
+  "MPWPauliusShieldThrowFinal": {
+   "1": [
+    "always_pierce"
+   ]
+  },
+  "MPWPerennialKingGlassSpearToss": {
+   "1": [
+    "always_pierce"
+   ]
+  },
+  "MPWPrisonerBossSpearToss": {
+   "1": [
+    "always_pierce"
+   ]
+  },
+  "MPWProcessionBowFireArrow": {
+   "1": [
+    "always_pierce"
+   ]
+  },
+  "MPWScientist4Snipe": {
+   "1": [
+    "always_pierce"
+   ]
+  },
+  "MPWTriHeadLizardPosionSpray": {
+   "1": [
+    "always_pierce"
+   ]
+  },
+  "MPWTwilightGuardBossAxe": {
+   "1": [
+    "always_pierce"
+   ]
+  },
+  "MPWTwilightGuardBossAxeHoly": {
+   "1": [
+    "always_pierce"
+   ]
+  },
+  "MPWTwilightGuardBossAxeHolyTriggered": {
+   "1": [
+    "always_pierce"
+   ]
+  },
+  "MPWVaalGuardBowSnipe": {
+   "1": [
+    "always_pierce"
+   ]
+  },
+  "MarakethWarriorAsalaBowTornado": {
+   "1": [
+    "always_pierce"
+   ]
+  },
+  "MonsterFreezingPulseWhirlwindExpedition": {
+   "1": [
+    "always_pierce"
+   ]
+  },
+  "PerfectSquallPlayer": {
+   "2": [
+    "always_pierce"
+   ],
+   "3": [
+    "always_pierce"
+   ]
+  },
+  "PermafrostBoltsPlayer": {
+   "1": [
+    "projectiles_can_shotgun"
+   ]
+  },
+  "PlasmaBlastPlayer": {
+   "1": [
+    "always_pierce"
+   ]
+  },
+  "PlasmaBlastRogueExileMercenary2": {
+   "1": [
+    "always_pierce"
+   ]
+  },
+  "QuillCrabSpikeShrapnelAudio": {
+   "1": [
+    "always_pierce"
+   ]
+  },
+  "RustKingHurricaneProjectile": {
+   "1": [
+    "always_pierce"
+   ]
+  },
+  "SanctumRinSnipe": {
+   "1": [
+    "always_pierce"
+   ]
+  },
+  "ShardOfWinterFragmentsPlayer": {
+   "1": [
+    "projectiles_can_shotgun"
+   ]
+  },
+  "ShieldThrowPlayer": {
+   "1": [
+    "always_pierce"
+   ]
+  },
+  "ShockburstShardsPlayer": {
+   "1": [
+    "projectiles_can_shotgun"
+   ]
+  },
+  "SkelemancerSkelenado": {
+   "1": [
+    "always_pierce"
+   ]
+  },
+  "SoulrendPlayer": {
+   "1": [
+    "always_pierce"
+   ]
+  },
+  "SpookyGhostLightningBounce": {
+   "1": [
+    "always_pierce"
+   ]
+  },
+  "StaggeringPalmProjectilePlayer": {
+   "1": [
+    "always_pierce"
+   ]
+  },
+  "StormLancePlayer": {
+   "1": [
+    "always_pierce"
+   ]
+  },
+  "StormLanceRogueExileHuntress2": {
+   "1": [
+    "always_pierce"
+   ]
+  },
+  "SupportPiercePlayerThree": {
+   "1": [
+    "always_pierce"
+   ]
+  },
+  "SupportRicochetPlayerThree": {
+   "1": [
+    "always_pierce"
+   ]
+  },
+  "TriggeredHaemocrystalsPlayer": {
+   "1": [
+    "projectiles_can_shotgun"
+   ]
+  },
+  "TriggeredLundarasGalePlayer": {
+   "1": [
+    "always_pierce"
+   ]
+  },
+  "TwisterPlayer": {
+   "1": [
+    "always_pierce"
+   ]
+  },
+  "TwisterRogueExileHuntress1": {
+   "1": [
+    "always_pierce"
+   ]
+  },
+  "VaalIncursionCausticSpark": {
+   "1": [
+    "always_pierce"
+   ]
+  },
+  "ValdoShaperBolts_PoEM": {
+   "1": [
+    "always_pierce"
+   ]
+  }
  },
  "sources": {
   "bundles": {

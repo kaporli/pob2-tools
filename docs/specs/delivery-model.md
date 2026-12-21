@@ -16,7 +16,7 @@ Evidence: `docs/evidence/delivery/`. Geometry it builds on: `docs/specs/scenario
 | Pierce and Fork take priority over Chain; a chain does not hit a target twice | KeywordPopups `Chain` |
 | Split range 6 m (recorded, not used) | KeywordPopups `Split` |
 | The role and scope of each mod and passive stat (`VOCAB`, 28 stats) | English wording in `Data/StatDescriptions/stat_descriptions.csd`; a wording that changes refuses the capture |
-| `projectiles_can_shotgun`, `always_pierce` per skill (147 effects) | GrantedEffects -> GrantedEffectStatSets ImplicitStats / ConstantStats (primary stat set); `projectiles_can_shotgun` is CharacterPanelStats row 557 `Shotgun` |
+| `projectiles_can_shotgun`, `always_pierce` per skill and part (150 effects) | GrantedEffects -> GrantedEffectStatSets ImplicitStats / ConstantStats (StatSet, then AdditionalStatSets); `projectiles_can_shotgun` is CharacterPanelStats row 557 `Shotgun` |
 | Skill counts, radius, chain range, supports, fork flags, skill types | `catalog.skill_geometry/4` |
 | Which stats feed the client's derived counts | executable registrations, `catalog.delivery.EXECUTABLE` (RVAs in the evidence README) |
 

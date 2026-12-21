@@ -54,8 +54,9 @@ def test_the_snapshot_holds_the_popup_rules_the_roles_and_the_skill_flags():
     assert set(SNAP["stats"]) == set(catalog.VOCAB)
     assert all(SNAP["stats"][s]["role"] == catalog.VOCAB[s][0] for s in catalog.VOCAB)
     assert SNAP["stats"]["base_chance_to_pierce_%"]["wording"] == "{0:+d}% Surpassing chance to Pierce a target"
-    assert SNAP["skill_flags"]["IncendiaryShotPlayer"] == ["projectiles_can_shotgun"]
-    assert "always_pierce" in SNAP["skill_flags"]["GlacialLancePlayer"]
+    assert SNAP["skill_flags"]["IncendiaryShotPlayer"] == {"1": ["projectiles_can_shotgun"]}
+    assert "always_pierce" in SNAP["skill_flags"]["GlacialLancePlayer"]["1"]
+    assert all(k.isdigit() for v in SNAP["skill_flags"].values() for k in v)
 
 
 def test_a_snapshot_with_another_digest_or_a_changed_popup_or_wording_is_refused():
@@ -174,6 +175,20 @@ def test_a_refused_geometry_refuses_the_delivery_score():
     s = scorer(g=geo({"base_number_of_projectiles": 1}, effect="other"))
     out = s.score_delivery(build(), profile(), model.Scenario(line(1)))
     assert out.status == "refused" and out.reasons
+
+
+def test_a_consumed_stat_moves_its_unapplied_lexicon_row_into_the_coverage():
+    s = scorer()
+    reason = "modifier name not used by the hit"
+    score = cs.Score("scored", (), False, unapplied=(("node:7", "PierceChance", "CHANCE", 100, reason),
+                                                     ("node:8", "AreaOfEffect", "INC", 30, reason),
+                                                     ("node:9", "AdditionalProjectileChance", "CHANCE", 150, reason)),
+                     applied=(("node:1", "Damage", "INC", 10),))
+    consumed = (("node:7", "base_chance_to_pierce_%", 100), ("node:8", "base_skill_area_of_effect_+%", 30),
+                ("node:9", "chance_to_fire_1_additional_projectile_%_with_rollover", 150))
+    cov, moved = s._coverage_with_ailments(score, consumed, model.ROW_NAMES)
+    assert cov == 1 and [m[-1] for m in moved] == ["unapplied row PierceChance", "unapplied row AreaOfEffect",
+                                                     "unapplied row AdditionalProjectileChance"]
 
 
 def test_the_claims_cover_the_vocabulary_and_name_the_scoped_stats_partial():

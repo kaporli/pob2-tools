@@ -7,8 +7,8 @@ What the client holds, and where:
   `Pierce`, `Split`, `Return`: recorded as found.
 * `Data/StatDescriptions/stat_descriptions.csd`: the English wording of each mod and passive stat in `VOCAB`. The role of a stat
   comes from its wording; a wording that no longer matches refuses the capture.
-* GrantedEffects -> GrantedEffectStatSets (ImplicitStats, ConstantStats): the skill flags in `SKILL_FLAGS` per effect (primary
-  stat set). `projectiles_can_shotgun` is the "unless otherwise specified" of the Projectile popup (CharacterPanelStats `Shotgun`).
+* GrantedEffects -> GrantedEffectStatSets (ImplicitStats, ConstantStats): the skill flags in `SKILL_FLAGS` per effect and part
+  (part 1 the primary stat set, then `AdditionalStatSets` in order, as `catalog.skill_geometry` numbers them). `projectiles_can_shotgun` is the "unless otherwise specified" of the Projectile popup (CharacterPanelStats `Shotgun`).
 * The executable (static analysis, docs/specs/delivery-model.md): the derived stats that read the stats here, by registration RVA.
 Skill counts, radii and support counts come from `catalog.skill_geometry/4`, not from here.
 """
@@ -39,7 +39,7 @@ SCHEMA = "catalog.delivery/1"
 CSD = "Data/StatDescriptions/stat_descriptions.csd"
 POPUPS = ("Projectile", "Surpassing", "Chain", "Pierce", "Fork", "Split", "Return")
 TABLES = (("Stats", ("Id",)), ("KeywordPopups", ("Id", "Term", "Definition")),
-          ("GrantedEffects", ("Id", "StatSet")),
+          ("GrantedEffects", ("Id", "StatSet", "AdditionalStatSets")),
           ("GrantedEffectStatSets", ("ImplicitStats", "ConstantStats", "ConstantStatsValues")))
 
 # Roles: projectiles (added), projectiles_surpass (Surpassing chance of one more), projectiles_two_chance (chance of two more),
@@ -79,7 +79,7 @@ VOCAB = {
 }
 ROLES = ("projectiles", "projectiles_surpass", "projectiles_two_chance", "pierce", "pierce_surpass", "always_pierce", "chains",
          "chain_chance", "fork", "forks", "fork_chance", "fork_extra_chance", "area_inc")
-# Skill stats read per effect (primary stat set). always_pierce: the skill's projectiles pierce every target.
+# Skill stats read per effect and part. always_pierce: the skill's projectiles pierce every target.
 SKILL_FLAGS = ("projectiles_can_shotgun", "always_pierce")
 # Skill types that gate the model: a projectile skill; one whose projectile count is not modified; one that cannot chain.
 GATE_TYPES = ("Projectile", "ProjectilesNumberModifiersNotApplied", "CannotChain")
@@ -129,7 +129,7 @@ def rules_from_text(popups):
 
 
 def build(popups, stat_ids, csd_text, effects):
-    """The snapshot body (pure). popups: {id: definition}; effects: {effect id: [flag stat ids]}."""
+    """The snapshot body (pure). popups: {id: definition}; effects: {effect id: {part: [flag stat ids]}}."""
     known = set(stat_ids)
     missing = [s for s in (*VOCAB, *SKILL_FLAGS) if s not in known]
     if missing:
@@ -141,25 +141,28 @@ def build(popups, stat_ids, csd_text, effects):
             raise ValueError(f"{stat}: client wording {text!r} does not match its role {role}")
         stats[stat] = {"role": role, "scope": list(scope), "wording": text}
     return {"schema": SCHEMA, "rules": rules_from_text(popups), "popups": {k: popups[k] for k in sorted(popups)},
-            "stats": stats, "skill_flags": {k: sorted(v) for k, v in sorted(effects.items()) if v}}
+            "stats": stats, "skill_flags": {k: {p: sorted(f) for p, f in sorted(v.items())} for k, v in sorted(effects.items()) if v}}
 
 
 def project_flags(tables):
-    """{effect id: [skill flag ids]} from the primary stat set: an implicit stat, or a constant stat with a value other than 0."""
+    """{effect id: {part: [skill flag ids]}}: per stat set, an implicit stat, or a constant stat with a value other than 0."""
     ids = [r["Id"] for r in tables["Stats"]]
     sets = tables["GrantedEffectStatSets"]
     out = {}
     for effect in tables["GrantedEffects"]:
-        ref = effect["StatSet"]
-        if type(ref) is not int or not 0 <= ref < len(sets):
-            continue
-        row = sets[ref]
-        found = {ids[s] for s in row["ImplicitStats"] or () if 0 <= s < len(ids) and ids[s] in SKILL_FLAGS}
-        for s, v in zip(row["ConstantStats"] or (), row["ConstantStatsValues"] or ()):
-            if 0 <= s < len(ids) and ids[s] in SKILL_FLAGS and v:
-                found.add(ids[s])
-        if found:
-            out[effect["Id"]] = sorted(found | set(out.get(effect["Id"], ())))
+        refs = [effect["StatSet"]] + list(effect["AdditionalStatSets"] or ())
+        parts = {}
+        for k, ref in enumerate(refs, 1):
+            if type(ref) is not int or not 0 <= ref < len(sets):
+                continue
+            row = sets[ref]
+            found = {ids[s] for s in row["ImplicitStats"] or () if 0 <= s < len(ids) and ids[s] in SKILL_FLAGS}
+            found |= {ids[s] for s, v in zip(row["ConstantStats"] or (), row["ConstantStatsValues"] or ())
+                      if 0 <= s < len(ids) and ids[s] in SKILL_FLAGS and v}
+            if found:
+                parts[str(k)] = sorted(found)
+        if parts:
+            out[effect["Id"]] = parts
     return out
 
 
