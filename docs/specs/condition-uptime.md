@@ -38,6 +38,9 @@ The classification of each stat (type, trigger) is engine vocabulary read off th
 * `events`: other event rates (`hit_taken`, `block`, `stun`, `consume_<type>`).
 * `sources`: generators the build holds that are not read from nodes or items (a support, a skill, a unique effect):
   `(charge type, trigger, chance percent, label)`.
+* Flask and charm wordings (#332, `docs/specs/flasks.md`): "during any Flask Effect", "during any Life or Mana Flask Effect" and "while you have an
+  active Charm" are boolean conditions that take their uptime from `combat.flasks.uptime_inputs` (through `declared`; without it 0, "no source");
+  "if you've used a Flask, Life Flask or Mana Flask in the past N seconds" is a Poisson use event (`use_flask`, `use_life_flask`, `use_mana_flask`).
 * `declared`: `{condition wording: (uptime, label)}` replaces a computed uptime (matched without regard to case, as stat id words and
   the game's wording differ in case). `charges`: a fixed count per type.
 * `expiry`: "independent" or "shared" (below). `hits_per_use`. `enemy_hits`.

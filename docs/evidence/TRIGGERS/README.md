@@ -17,13 +17,10 @@ Critical's has the final -20 percent. Both are read from the client.
 
 `docs/evidence/COVERAGE-MAP/` rerun with the trigger snapshot pinned (`triggers` in the pins):
 
-| | before | after |
-|---|---|---|
-| modeled units (pooled) | 4646 (16.09%) | 4646 (16.09%) |
-| partial units (pooled) | 292 | 314 |
-| skills partial / supports partial | 0 / 0 | 12 / 10 |
+Trigger rows added on top of main (record regenerated after merging #328, #334, #336): skills partial 12, supports partial 10; modeled
+units are unchanged by this change. Pooled at the merge: 18.86% (5443 modeled, 386 partial).
 
-Opt-in scoring counts as `partial`, as the mana model does, so the modeled coverage number does not move; the partial count rises by 22 units. Counted: three meta skills and their hidden supports, Boundless Energy and Energy Retention. The rest of the trigger package (the item and
+Opt-in scoring counts as `partial`, as the mana model does, so the modeled coverage number does not move. Counted: three meta skills and their hidden supports, Boundless Energy and Energy Retention. The rest of the trigger package (the item and
 support granted `Triggered` skills, invocations, the ailment and defence based meta gems) stays missing for the reasons in the spec.
 
 ## Repeat

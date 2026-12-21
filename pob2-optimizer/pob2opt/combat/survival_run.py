@@ -234,16 +234,18 @@ def evaluate(scenario, route, arrivals, kills, end_us, clear_complete, clear_rea
             "life_left": round(life, 6), "energy_shield_left": round(es, 6),
             "mana_left": None if mana is None else round(mana[0], 6), "min_life": round(min_life, 6),
             "not_modeled": list(NOT_MODELED)}
-    if rec.from_client or rec.energy_shield_recharge_per_s or scenario.evasion:
+    if rec.from_client or rec.energy_shield_recharge_per_s or scenario.evasion or getattr(rec, "flasks", False):
         # Only an opted-in run reports these keys; the default result is unchanged.
         out["recovery"] = {"life_per_s": rec.life_per_s, "energy_shield_recharge_per_s": rec.energy_shield_recharge_per_s,
                            "energy_shield_recharge_delay_s": rec.energy_shield_recharge_delay_s,
-                           "from_client": rec.from_client}
+                           "from_client": rec.from_client,
+                           **({"flasks": True, "mana_per_s": rec.mana_per_s} if getattr(rec, "flasks", False) else {})}
         out["avoidance"] = {"evasion": scenario.evasion,
                             "block": "expected share of each hit" if incoming._opt(d, "block", ()) else "off: no block chance is computed from client data",
                             "deflection": ("expected share of each hit" if incoming._opt(d, "deflection", 0)
                                            else "off: no deflection chance is computed from client data")}
-        out["not_modeled"] = [n for n in NOT_MODELED if not (scenario.evasion and n.startswith("evasion"))
+        out["not_modeled"] = [n.replace("flasks, ", "") if getattr(rec, "flasks", False) else n for n in NOT_MODELED
+                              if not (scenario.evasion and n.startswith("evasion"))
                               and not (rec.from_client and n.startswith("life regeneration"))]
         out["not_modeled"] += (["block and deflection (no chance from client data)"] if not (incoming._opt(d, "block", ()) or incoming._opt(d, "deflection", 0)) else []) + (
             ["recoup (reported by combat.defence_taken, not applied in the timeline)"] if incoming._opt(d, "tracked", False) else [])

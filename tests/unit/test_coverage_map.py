@@ -299,3 +299,44 @@ def test_baseline_reads_the_pins_from_the_live_client_when_one_is_given(tmp_path
 def test_the_committed_record_is_well_formed():
     record = Path(__file__).resolve().parents[2] / "docs" / "evidence" / "COVERAGE-MAP" / "coverage-map.json"
     assert cm.validate_record(json.loads(record.read_text(encoding="utf-8"))) == []
+
+
+def test_flask_stats_are_claimed_from_the_engine_model():
+    """The flask and charm stats the opt-in model reads (#332) are imported from the engine, never listed here."""
+    from pob2opt.combat import flasks
+    own, glob, part_own, part_glob = cm.flask_claims()
+    assert own == flasks.claims(True) and glob == flasks.claims(False) and set(glob) < set(own)
+    assert part_own == flasks.partial_claims(True) and not set(part_own) & set(own)
+    assert "local_flask_mana_to_recover_+%" in part_own and "flask_mana_to_recover_+%" in part_glob
+    assert part_glob["flask_mana_to_recover_+%"][1].startswith("Mana recovery reaches the score only")
+    assert glob["flask_charges_gained_+%"] == flasks.READER and "ClientScorer" in flasks.READER
+    assert "local_flask_use_on_affected_by_freeze" in own and "local_flask_use_on_affected_by_freeze" not in glob
+    assert "local_flask_amount_to_recover_+%" not in glob  # an item or a node cannot carry a flask's own stat for the model
+
+
+def test_flask_wordings_count_as_evaluated_conditions():
+    for w in ("during any Flask Effect", "during any Mana Flask Effect", "while you have an active Charm",
+              "if you've used a Life Flask in the past 8 seconds", "if you've used a Flask in the past 8 seconds"):
+        assert cm.evaluated_condition(w), w
+    assert not cm.evaluated_condition("while you have an active Spirit")
+
+def test_the_minion_model_claims_minion_skill_stats_and_minion_mod_stats():
+    """#330: stats the opt-in minion model reads are modeled, the others of a minion skill stay missing, the skill is partial."""
+    data = collection()
+    data["stats"]["base_skill_effect_duration"] = {"row": srow("base_skill_effect_duration", 3), "entry": None}
+    data["skills"][2]["stats"] = ["minion_skill_stat", "base_skill_effect_duration"]
+    out = cm.analyse(data)
+    claimed = find(out, "skills", "Raise", "base_skill_effect_duration")
+    assert (claimed["status"], claimed["reader"]) == ("modeled", "combat/minions.py (minion model, opt-in)")
+    other = find(out, "skills", "Raise", "minion_skill_stat")
+    assert other["status"] == "missing" and "minion model does not read" in other["reason"]
+    entity = next(e for e in out["entities"] if e["entity"] == "Raise")
+    assert entity["status"] == "partial"
+    mod = find(out, "mods", "M2", "minion_damage_+%")
+    assert (mod["status"], mod["reader"]) == ("modeled", "combat/minions.py (minion model, opt-in)")
+
+
+def test_every_minion_claim_names_a_stat_the_minion_module_applies():
+    skill, mod = cm.minion_claims()
+    assert "base_skill_effect_duration" in skill and "display_minion_monster_type" not in skill
+    assert "minion_damage_+%" in mod and "minion_maximum_life_+%" in mod

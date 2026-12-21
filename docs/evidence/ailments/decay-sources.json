@@ -1,0 +1,176 @@
+{
+ "item_mods": {
+  "BowImplicitMaximumPoisonStacks1": [
+   "number_of_additional_poison_stacks"
+  ],
+  "DecayGain1": [
+   "decay_inflicted_+%"
+  ],
+  "DecayGain2": [
+   "decay_inflicted_+%"
+  ],
+  "UniqueDomhanShadow5": [
+   "number_of_additional_poison_stacks"
+  ],
+  "UniqueDomhanViper5": [
+   "number_of_additional_poison_stacks"
+  ],
+  "UniqueDomhanViperEndgame6": [
+   "number_of_additional_poison_stacks"
+  ],
+  "UniqueLocalInfinitePoisonStackCount1": [
+   "local_hits_with_this_weapon_ignore_poison_limit"
+  ],
+  "UniqueMutatedVaalDamageOverTimeAndDecayPerLife1": [
+   "decay_inflicted_+%_per_100_max_life"
+  ],
+  "UniqueMutatedVaalPoisonStackCount": [
+   "number_of_additional_poison_stacks"
+  ],
+  "UniquePoisonStackCount1": [
+   "number_of_additional_poison_stacks"
+  ]
+ },
+ "nodes": {
+  "14645": [
+   [
+    "decay_inflicted_+%",
+    17
+   ]
+  ],
+  "14799": [
+   [
+    "inflict_%_of_killed_targets_decay_to_another_target",
+    20
+   ]
+  ],
+  "15986": [
+   [
+    "number_of_additional_poison_stacks",
+    1
+   ]
+  ],
+  "17859": [
+   [
+    "decay_inflicted_+%",
+    17
+   ]
+  ],
+  "18378": [
+   [
+    "number_of_additional_poison_stacks",
+    1
+   ]
+  ],
+  "21377": [
+   [
+    "decay_inflicted_+%",
+    17
+   ]
+  ],
+  "2226": [
+   [
+    "decay_inflicted_+%",
+    41
+   ]
+  ],
+  "29074": [
+   [
+    "double_number_of_poison_you_can_inflict",
+    1
+   ]
+  ],
+  "33104": [
+   [
+    "decay_inflicted_+%",
+    17
+   ]
+  ],
+  "3437": [
+   [
+    "decay_inflicted_+%",
+    17
+   ]
+  ],
+  "42064": [
+   [
+    "decay_inflicted_+%",
+    17
+   ]
+  ],
+  "45922": [
+   [
+    "decay_inflicted_+%",
+    17
+   ]
+  ],
+  "4617": [
+   [
+    "number_of_additional_poison_stacks_if_you_have_at_least_100_tribute",
+    1
+   ]
+  ],
+  "46643": [
+   [
+    "decay_inflicted_+%",
+    17
+   ]
+  ],
+  "53756": [
+   [
+    "decay_inflicted_+%",
+    17
+   ]
+  ],
+  "56176": [
+   [
+    "decay_inflicted_+%",
+    17
+   ]
+  ],
+  "57029": [
+   [
+    "decay_inflicted_+%",
+    17
+   ]
+  ],
+  "63759": [
+   [
+    "number_of_additional_poison_stacks",
+    1
+   ]
+  ],
+  "8480": [
+   [
+    "decay_inflicted_+%",
+    17
+   ]
+  ]
+ },
+ "watched_stats": [
+  "decay_inflicted_+%",
+  "support_decay_decay_inflicted_+%_final",
+  "decay_inflicted_+%_per_100_max_life",
+  "base_decay_inflicted_on_hit",
+  "decay_inflicted_on_hit",
+  "inflict_%_of_killed_targets_decay_to_another_target",
+  "base_decay_gained_per_minute",
+  "base_decay_lost_per_minute",
+  "base_decay_to_consume_per_minute",
+  "base_decay_to_inflict_per_minute",
+  "base_chaos_damage_to_deal_per_minute_if_target_has_decay",
+  "base_chaos_damage_taken_per_minute_if_has_decay",
+  "skill_deal_X_chaos_damage_per_decay_consumed",
+  "number_of_additional_poison_stacks",
+  "number_of_additional_poison_stacks_while_dual_wielding",
+  "number_of_additional_poison_stacks_if_you_have_at_least_100_tribute",
+  "chance_to_poison_on_hit_can_apply_multiple_stacks",
+  "number_of_additional_ignites_allowed",
+  "bleeding_stacks_up_to_x_times",
+  "double_number_of_poison_you_can_inflict",
+  "poisons_you_inflict_can_stack_infintely",
+  "generic_poisons_you_inflict_can_stack_infintely",
+  "poisons_inflicted_with_melee_hits_can_stack_infinitely",
+  "local_hits_with_this_weapon_ignore_poison_limit"
+ ]
+}

@@ -1,0 +1,132 @@
+[
+ {
+  "charms": [],
+  "name": "none",
+  "stats": {
+   "ChaosResist": 0,
+   "CharmLimit": 3,
+   "ColdResist": -50,
+   "EmptyCharms": 3,
+   "FireResist": -50,
+   "LightningResist": -50
+  }
+ },
+ {
+  "charms": [
+   "Ruby Charm"
+  ],
+  "name": "ruby",
+  "stats": {
+   "ChaosResist": 0,
+   "CharmLimit": 3,
+   "ColdResist": -50,
+   "EmptyCharms": 2,
+   "FireResist": -25,
+   "LightningResist": -50
+  }
+ },
+ {
+  "charms": [
+   "Sapphire Charm"
+  ],
+  "name": "sapphire",
+  "stats": {
+   "ChaosResist": 0,
+   "CharmLimit": 3,
+   "ColdResist": -25,
+   "EmptyCharms": 2,
+   "FireResist": -50,
+   "LightningResist": -50
+  }
+ },
+ {
+  "charms": [
+   "Topaz Charm"
+  ],
+  "name": "topaz",
+  "stats": {
+   "ChaosResist": 0,
+   "CharmLimit": 3,
+   "ColdResist": -50,
+   "EmptyCharms": 2,
+   "FireResist": -50,
+   "LightningResist": -25
+  }
+ },
+ {
+  "charms": [
+   "Amethyst Charm"
+  ],
+  "name": "amethyst",
+  "stats": {
+   "ChaosResist": 18,
+   "CharmLimit": 3,
+   "ColdResist": -50,
+   "EmptyCharms": 2,
+   "FireResist": -50,
+   "LightningResist": -50
+  }
+ },
+ {
+  "charms": [
+   "Ruby Charm",
+   "Sapphire Charm",
+   "Topaz Charm"
+  ],
+  "name": "ruby sapphire topaz",
+  "stats": {
+   "ChaosResist": 0,
+   "CharmLimit": 3,
+   "ColdResist": -25,
+   "EmptyCharms": 0,
+   "FireResist": -25,
+   "LightningResist": -25
+  }
+ },
+ {
+  "charms": [
+   "Ruby Charm"
+  ],
+  "effect": 20,
+  "name": "ruby effect 20",
+  "stats": {
+   "ChaosResist": 0,
+   "CharmLimit": 3,
+   "ColdResist": -50,
+   "EmptyCharms": 2,
+   "FireResist": -20,
+   "LightningResist": -50
+  }
+ },
+ {
+  "charms": [
+   "Amethyst Charm"
+  ],
+  "effect": 50,
+  "name": "amethyst effect 50",
+  "stats": {
+   "ChaosResist": 27,
+   "CharmLimit": 3,
+   "ColdResist": -50,
+   "EmptyCharms": 2,
+   "FireResist": -50,
+   "LightningResist": -50
+  }
+ },
+ {
+  "charms": [
+   "Ruby Charm",
+   "Sapphire Charm"
+  ],
+  "effect": 20,
+  "name": "ruby sapphire effect 20",
+  "stats": {
+   "ChaosResist": 0,
+   "CharmLimit": 3,
+   "ColdResist": -20,
+   "EmptyCharms": 1,
+   "FireResist": -20,
+   "LightningResist": -50
+  }
+ }
+]
