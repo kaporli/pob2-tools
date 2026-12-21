@@ -40,9 +40,9 @@ Groups: item prefix mods 42.38%, item suffix 23.54%, item unique 23.28%, item im
 
 ## Change in #357 (open condition wordings)
 
-Against main before this PR (overall 29.26%, modeled 8447, modeled_declared 107, conditional 619, mods 36.76%, passives 41.00%, balanced 24.42%, families mean 24.69%):
-overall 29.58% (modeled 8540, modeled_declared 226, conditional 407), mods 37.07%, passives 41.78%, balanced 24.69%, families mean 24.76%. The open wordings fell from
-120 (283 occurrences) to 30 (38 occurrences, per unit, scope wordings excluded): the enemy-life, self-ailment, resource, leech, count and recent-count wordings are derived, the
+Against main before this PR (overall 30.00%, modeled 8661, modeled_declared 107, partial 911, conditional 619, mods 37.94%, passives 41.89%, balanced 24.93%, families mean 25.13%):
+overall 30.27% (modeled 8739, modeled_declared 231, partial 922, conditional 406), mods 38.20%, passives 42.55%, balanced 25.16%, families mean 25.17%. The open wordings fell from
+120 (283 occurrences) to 29 (37 occurrences, per unit, scope wordings excluded): the enemy-life, self-ailment, resource, leech, count and recent-count wordings are derived, the
 states and counts with no source in the build are declared (`modeled_declared`, not in the coverage number), and the pieces of one cut condition are joined. Spec
 `docs/specs/condition-derivations.md`, evidence `docs/evidence/CONDITIONS-357/`.
 

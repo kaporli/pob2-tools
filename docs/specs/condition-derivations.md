@@ -37,7 +37,7 @@ The counts in this table are #350's. The counts after #357 are under Not derived
 | resource (#357) | "while on Full Energy Shield", "while on Full Mana", "while not on Low Mana", "if Energy Shield Recharge has started in the past 2 seconds" | floors from the enemy hit gaps and the mana report (model choice 32); not Low Mana is the complement of Low Mana | KeywordPopups ESRecharge (4 s base delay), LowMana |
 | leech (#357) | "while Leeching", "while Leeching Life" | a hit stream inside one leech instance when the build has a leech stat (model choice 33) | KeywordPopups Leech (over one second) |
 | pool, more (#357) | "per 10 Devotion", "per 5 of your lowest Attribute", "per 5% Cold Resistance you have", "per 1% Cold Resistance above 75%", "per 200 of the lowest of Armour and Evasion Rating", "per 8 Armour on Equipped Helmet" and the Evasion, Energy Shield and Armour-and-Evasion forms on Helmet, Gloves, Boots, Shield | floor(total / N): the stat `base_devotion` summed over the build, the attribute and resistance totals of the defence model (resistance capped), the client base defences of the worn piece (model choice 34) | Stats, ArmourTypes |
-| recent count (#357) | "per Enemy killed Recently", "for each 200 total Mana you have Spent Recently", "per Critical Hit you've dealt with Spells Recently", "for each different (Non-Instant) Spell / Attack you've Cast / used ...", "for each type of Elemental Ailment on Enemy" | whole events expected in the window from the kill, crit and mana streams and the enemy states; one distinct skill (model choice 34) | window 4 s ("Recently") or the wording's 8 s |
+| recent count (#357) | "per Enemy killed Recently", "for each 200 total Mana you have Spent Recently", "per Critical Hit you've dealt with Spells Recently", "for each type of Elemental Ailment on Enemy" | whole events expected in the window from the kill, crit and mana streams and the enemy states; whole events (model choice 34) | window 4 s ("Recently") or the wording's 8 s |
 | count (#357) | "per Power of target" | the monster power of `Build.rarity` | KeywordPopups Power (1, 2, 5, 20) |
 | skill cost (#357) | "with Spells that cost Life" | 1 when the main skill is a Spell and the mana report pays in Life | `mana_model` cost resource |
 | recent, more (#357) | "if you've Hit an Enemy with a Melee Attack Recently" | the melee hit stream | as "dealt a Melee Hit" |
@@ -60,7 +60,7 @@ Only genuine scenario choices stay declared, each reported with its basis "decla
 | `Build.rarity`, `Scenario.enemy_types` | "against Unique / Rare / Rare or Unique Enemies", "against Undead enemies", "against Demons" |
 | `Scenario.events` (events per second) | "dodge rolled", "triggered a skill", "consumed a corpse", "summoned a totem", "consumed an Elemental Infusion", "used a skill from Ready Stance" |
 | `Scenario.pins` | "against Pinned Enemies", Pin in "Immobilised": the client states which skills pin in their own stat sets, which are not read |
-| `Scenario.declared` (uptime) and `Scenario.counts` (a count), #357 | states and counts with no source in the build, each with its reason in the condition's note (the reasons are in `condition_states.SCENARIO_STATES` and `SCENARIO_COUNTS`): Ambushing, Empowered, Ancestrally Boosted (these three apply to Attacks only: a Spell gets 0), Sprinting, Phasing, Parrying, Unbound, Arcane Surge, Onslaught, Zealotry, Iron Reflexes, Bleeding (on the player), ground states (Consecrated, Chilled, Ignited, Jagged), High Alert, Blood Boils, Open Weakness, Fully Broken Armour, "Arrow Hits at Close Range", "arrows that Fork", "Hits to Targets they Pierce"; counts: Rage, Combo, leaps, ammunition types, curses, poison on you, pierces and chains, the share of Armour Broken |
+| `Scenario.declared` (uptime) and `Scenario.counts` (a count), #357 | states and counts with no source in the build, each with its reason in the condition's note (the reasons are in `condition_states.SCENARIO_STATES` and `SCENARIO_COUNTS`): Ambushing, Empowered, Ancestrally Boosted (these three apply to Attacks only: a Spell gets 0), Sprinting, Phasing, Parrying, Unbound, Arcane Surge, Onslaught, Zealotry, Iron Reflexes, Bleeding (on the player), ground states (Consecrated, Chilled, Ignited, Jagged), High Alert, Blood Boils, Open Weakness, Fully Broken Armour, "Arrow Hits at Close Range", "arrows that Fork", "Hits to Targets they Pierce"; counts: Rage, Combo, leaps, ammunition types, curses on you and on the enemy, poison on you, pierces and chains (apart), different spells and attacks cast, the share of Armour Broken |
 | events (#357) | "been Heavy Stunned", "successfully Parried", "Blocked a Hit with a Blocking Skill", "collected a Fire / Cold / Lightning Infusion": `Scenario.events` names `been_heavy_stunned`, `parry`, `active_block`, `collect_infusion_fire`, `collect_infusion_cold`, `collect_infusion_lightning` |
 
 Coverage counts a row whose conditions are scenario-only (space, movement, enemy kind, the declared events and, from #357, the declared states and counts above) as
@@ -85,11 +85,11 @@ A wording whose input is missing has uptime 0 and basis "no source" with the inp
 30. Enemy life states (#357): the hits to kill one monster of `Build.enemy_level` are ceil(life / average hit), life from DefaultMonsterStats (no overkill, no rarity multiplier: as 27).
     Full Life is the first hit. Low Life is the hits that land with the monster at or below 35 percent. An Opening Blow lands with the monster at or above the threshold of its
     rarity (KeywordPopups OpeningBlow: 65, 80, 90, 95 percent). The condition is the share of hits, which is what a hit bonus needs.
-31. Self ailments (#357): the player's Ailment Threshold is half the Life (KeywordPopups AilmentThreshold) times 1 + `ailment_threshold_+%`. Ignite: chance per enemy hit =
-    (Fire taken / threshold) x 1/5; Shock: (Lightning taken / threshold) x 1/4 (KeywordPopups Flammability and Shock), both times 1 minus the avoid chances (`base_avoid_*_%`,
-    `avoid_*_%`). Chill and freeze come from `combat.elemental` with the player's threshold, durations (Chill 2 s, Freeze 2 s) and the same hit. The damage taken is the
+31. Self ailments (#357): the player's Ailment Threshold is half the Life (KeywordPopups AilmentThreshold) times 1 + `ailment_threshold_+%`. Ignite: Flammability stacks (each hit adds one for 8 s, up to 100 percent, KeywordPopups Flammability), so the chance per enemy hit is
+    min(100 percent, (Fire taken / threshold) x 1/5 x (1 + the stacks held by earlier hits in 8 s)), a steady-state value that leaves out the ramp-up; Shock: (Lightning taken / threshold) x 1/4 (KeywordPopups Flammability and Shock), both times 1 minus the avoid chance (`base_avoid_*_%`: the stat that carries the client's text; `avoid_*_%` has no description in the client and is
+    taken as derived from it, so it is not added: the executable's registration of it was not resolved). Chill and freeze come from `combat.elemental` with the player's threshold, durations (Chill 2 s, Freeze 2 s) and the same hit. The damage taken is the
     enemy profile's hit after resistance and armour; the hit rate is the profile's after evasion. Flat threshold stats and ailment immunity are not read. The state is
-    1 - (1 - p)^n over the hits in its duration (the trial rule of 23).
+    1 - (1 - p)^n over the hits in its duration (the trial rule of 23). Shock does not stack.
 32. Full Energy Shield, Full Mana and ES Recharge (#357): floors, as Full Life: full until the first enemy hit (ES) or the first use that pays (Mana); no regeneration between.
     A sustained mana cost or a Life cost leaves Mana full. The recharge starts a base delay (4 s, KeywordPopups ESRecharge, divided by 1 + `energy_shield_delay_-%`) after
     the last loss (the leech model's delay, #354, when it is on); regular hits every g seconds give it min(window, g - delay) of each gap, and 0 when g is at most the delay. "Not on Low Mana" is 1 minus Low Mana.
@@ -98,7 +98,11 @@ A wording whose input is missing has uptime 0 and basis "no source" with the inp
     full pools is not modelled, so this is an upper bound.
 34. Counts (#357): floor(total / N) of the unconditioned build. Item defences are the client base values of the worn piece (no local modifiers, no quality: a floor); "Armour and
     Evasion" is their sum; resistances are the capped totals; the lowest attribute is the minimum of Strength, Dexterity and Intelligence. Counts of recent events are whole
-    events expected in the window (a lower bound); the different skills cast are the main skill only (1 when it is a non-Instant skill of that kind).
+    events expected in the window (a lower bound). "For each different Spell / Attack you've cast" is a declared count (`distinct_spells`, `distinct_attacks`): the other skills a player uses are not in the build.
+    A cap in the wording ("per Combo consumed, up to 40%", "per 20 Dexterity, up to a maximum of 12%") stops the row's total: `modifiers.resolve` limits the count to floor(cap / the row's value).
+    "On Equipped Shield" counts a Shield base only; a Focus in the off hand has no Shield defences to count. Resistances above 75 and "you have" read the capped resistance: the executable's
+    code for `cold_damage_+%_per_cold_resistance_above_75` (function RVA 0x26d1080, `cmp edi, 0x4b` then `edi - 0x4b` times the stat value) takes `edi` from the stat `cold_damage_resistance_%`
+    (Stats row 0x12b), not from `uncapped_cold_damage_resistance_%`, which is a different stat; the other elements were not read (unresolved).
 35. Declared states and counts (#357): where the build has no source and the client names none (stealth, empowerment, ground, rage, combo), the condition is 0 with basis "no source"
     until the scenario declares it (`Scenario.declared`, `Scenario.counts`); the row is then `modeled_declared`.
 36. Fragments (#357): the stat text reader cut one condition into pieces ("against Enemies that are" + "on Full Life", "per 8 Armour" + "on Equipped Helmet", "while not" + "on Low Mana").
@@ -106,16 +110,16 @@ A wording whose input is missing has uptime 0 and basis "no source" with the inp
 
 ## Not derived (open wordings)
 
-#357 started from 120 open wordings (283 occurrences, 120 of the 323 of #350). It derives or classifies all but 30 wordings (38 occurrences, counted per mod or passive unit
-as the coverage map counts, scope wordings excluded; `scripts/check_open_conditions.py`). The 30 and what was searched for each (the client dump by `client_dump.py search`, and the
+#357 started from 120 open wordings (283 occurrences, 120 of the 323 of #350). It derives or classifies all but 29 wordings (37 occurrences, counted per mod or passive unit
+as the coverage map counts, scope wordings excluded; `scripts/check_open_conditions.py`). The 29 and what was searched for each (the client dump by `client_dump.py search`, and the
 executable's strings) are in `docs/evidence/CONDITIONS-357/open-wordings.json`. They fall in four groups:
 
 * Needs a fact the condition path does not carry yet (the client has the data): "per Charm", "per allocated Keystone" (the flask report and the keystone catalog hold them), "while no
   Mana is Reserved", "per 10 Unreserved Spirit" (reservations), "while you have no Life Flask uses left" (flask charges over the window), the three block counts ("per 1% / 2% / 5%
   Chance to Block (Attack Damage)", "per Overcapped Block chance": `ShieldTypes.Block` is in the dump, the armour bases snapshot does not hold it), "per Idol / non-Idol Augment in your
   Equipment", "per Red Socket", "per Grand Spectrum" (socketed and jewel names of the worn items).
-* Runic Ward ("while on full / on Low / missing Runic Ward"): the client says Ward absorbs only fatal damage and regenerates 5 percent per second (KeywordPopups Ward); the pool is not in
-  the defence model and no Low Ward threshold exists in the client (searched: dump, executable strings).
+* Runic Ward ("while on full / on Low / missing Runic Ward"): the client says Ward absorbs only fatal damage and regenerates 5 percent per second (KeywordPopups Ward) and that Low Ward is
+  35 percent of the maximum (KeywordPopups LowWard); the Ward pool (base Ward of the worn pieces, `base_maximum_ward`) is not in the defence model.
 * Stat texts the reader cuts that no join rule covers (parser artefacts, not conditions): "for Enemies" (4 rows, a bare fragment), the Shapeshift-to-Human text, "for Enemies Ignited by you
   permanently" with its second piece, "for Bone Spells remove 1 Defiler if able to", "for Spells which do not already consume Power Charges consume a Power Charge if able to".
 * A value the wording does not carry: "per {0} Maximum Life" (the divisor is a stat value), "per 20 Dexterity, up to a maximum of 12%" (the cap is in percent of the row's value),
@@ -147,7 +151,7 @@ conditions with their uptimes, the community score (every condition off) and the
 #357 (`scripts/check_conditions_357_pob.py`, same PoB, `docs/evidence/CONDITIONS-357/pob-counts.json`, `count-rows.json`): PoB counts "per N of your lowest Attribute", "per 1% Cold
 Resistance above 75%" and "per N Armour / Evasion / Energy Shield on Equipped Helmet, Gloves, Boots, Shield" from the character. 19 of 19 rows agree: 12 client armour bases by name (PoB's
 ArmourOn, EvasionOn and EnergyShieldOn of a plain item at default quality 0 equal the client base values; PoB gives a non-unique item 20 percent quality unless `main.defaultItemQuality`
-is 0), 3 attribute totals (count 3, 2, 4 and the lowest attribute) and 4 resistance totals (counts 0, 0, 5, 15 from the capped resistance above 75: PoB uses the capped value, so the engine does).
+is 0), 3 attribute totals (count 3, 2, 4 and the lowest attribute) and 4 resistance totals (counts 0, 0, 5, 15; the engine's capped reading comes from the executable, see model choice 34, and PoB agrees).
 PoB models no uptime for the other new wordings: Leeching, Full Mana, Ignited, Opening Blows and the like are config checkboxes or not modelled there, so their expected values are in
 `tests/unit/test_condition_states.py`. The enemy-life, self-ailment, resource and leech derivations come from client text, not from PoB.
 
@@ -156,7 +160,8 @@ PoB models no uptime for the other new wordings: Leeching, Full Mana, Ignited, O
 `coverage_map.evaluated_condition` follows `uptime.classify`, so a wording counts as modeled only where `score_uptime` derives it (a test checks that
 every wording that classifies also evaluates, with and without facts). A row whose conditions are scenario inputs only is `modeled_declared`, a separate bucket that
 is not in the coverage number. Overall 21.21% to 27.06% (modeled 6122 to 7811, modeled_declared 0 to 107, conditional 2374 to 625).
-#357: overall 29.26% to 29.58% (modeled 8447 to 8540, modeled_declared 107 to 226, conditional 619 to 407; mods 36.76% to 37.07%, passives 41.00% to 41.78%).
+#357: overall 30.00% to 30.27% (modeled 8661 to 8739, modeled_declared 107 to 231, partial 911 to 922, conditional 619 to 406; mods 37.94% to 38.20%, passives 41.89% to 42.55%).
+Wordings that are derived only with the opt-in mana model (spells that cost Life, Full Mana, not on Low Mana, mana spent recently) make their rows `partial`, not `modeled`.
 With the old collector text the derivations alone give 22.42%. The remainder is a collector fix, not a derivation: the collection read mods and nodes with the gem file's wording
 ("for Supported Skills" on 1310 occurrences, a condition the engine never sees); it now keeps the stat's own text for them (`docs/evidence/COVERAGE-MAP/README.md`).
 

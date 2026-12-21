@@ -241,7 +241,7 @@ def _tails(tail, lex):
 _STEM = re.compile(r"^(?:against enemies(?: that are)?|while (?:not|an enemy)|if you've (?:hit an enemy|blocked a hit)|"
                    r"per critical hit you've dealt|for enemies(?: ignited by you permanently)?|for each type of elemental ailment|"
                    r"per equipped item)$", re.I)
-_ON = re.compile(r"^(?:on (?:equipped|them|enemy|you)\b|with a |for \d+ seconds|for each (?:second|elemental)|per second)", re.I)
+_ON = re.compile(r"^(?:on (?:equipped|them|enemy|you)\b|with an? [^,]*(?:modifier|recently)$|for \d+ seconds|for each (?:second|elemental)|per second)", re.I)
 
 
 def _join_fragments(needs):

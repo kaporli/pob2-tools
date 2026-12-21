@@ -8,6 +8,7 @@ import pytest
 sys.path[:0] = [str(Path(__file__).resolve().parents[2] / "scripts"), str(Path(__file__).resolve().parent)]
 import test_condition_derivations as tcd  # noqa: E402
 
+from pob2opt.combat import condition_states as cond_states  # noqa: E402
 from pob2opt.combat import conditions as cond  # noqa: E402
 from pob2opt.combat import uptime as up  # noqa: E402
 
@@ -42,14 +43,20 @@ def test_enemy_life_shares_of_the_hits_that_kill_one_monster():
 def test_self_ailments_use_half_the_life_as_the_threshold_and_the_client_steps():
     surv = {"life": 1000, "energy_shield": 0}
     f = cond.Facts(KW, survival=surv, taken={"fire": 100.0, "lightning": 200.0}, enemy_hit_rate=1.0)
-    # threshold 500: ignite 1 percent per 5 percent dealt: 100/500/5 = 0.04 per hit, 5 s, one hit a second
-    assert derive("while Ignited", f)[0] == pytest.approx(1 - 0.96 ** 5)
+    # threshold 500: Flammability 1 percent per 5 percent dealt: 100/500/5 = 0.04 per hit; each stack lasts 8 s, so a hit a second holds 8 earlier
+    # stacks: 0.04 x 9 = 0.36 per hit (up to 100 percent); the ignite lasts 5 s
+    assert derive("while Ignited", f)[0] == pytest.approx(1 - 0.64 ** 5)
     # shock 1 percent per 4 percent: 200/500/4 = 0.1 per hit, 4 s
     assert derive("while Shocked", f)[0] == pytest.approx(1 - 0.9 ** 4)
     avoids = cond.Facts(KW, survival=surv, taken={"fire": 100.0}, enemy_hit_rate=1.0, stat_totals={"base_avoid_ignite_%": 50})
-    assert derive("while Ignited", avoids)[0] == pytest.approx(1 - 0.98 ** 5)  # half the chance
+    assert derive("while Ignited", avoids)[0] == pytest.approx(1 - 0.82 ** 5)  # half the chance
+    both = cond.Facts(KW, survival=surv, taken={"fire": 100.0}, enemy_hit_rate=1.0, stat_totals={"base_avoid_ignite_%": 50, "avoid_ignite_%": 50})
+    assert derive("while Ignited", both)[0] == pytest.approx(1 - 0.82 ** 5)  # only the base stat counts: the other is derived from it
     more = cond.Facts(KW, survival=surv, taken={"fire": 100.0}, enemy_hit_rate=1.0, stat_totals={"ailment_threshold_+%": 100})
-    assert derive("while Ignited", more)[0] == pytest.approx(1 - 0.98 ** 5)  # double threshold
+    assert derive("while Ignited", more)[0] == pytest.approx(1 - 0.82 ** 5)  # double threshold: 0.02 x 9
+    slow = cond.Facts(KW, survival=surv, taken={"fire": 100.0}, enemy_hit_rate=0.1)  # no earlier stack within 8 s
+    assert derive("while Ignited", slow)[0] == pytest.approx(0.02)  # half a trial in 5 s: 0.5 x 0.04
+    assert derive("while Ignited", cond.Facts(KW, survival=surv, taken={"fire": 10000.0}, enemy_hit_rate=1.0))[0] == 1.0  # stacks cap at 100 percent
     assert derive("while Ignited", cond.Facts(KW, survival=surv, enemy_hit_rate=0.0))[:2] == (0.0, "sources")  # no enemy hits
     assert derive("while Shocked", cond.Facts(KW, enemy_hit_rate=1.0))[1] == "no source"  # no enemy hit data
     assert derive("while Chilled", cond.Facts(KW, survival=surv, taken={"cold": 50.0}, enemy_hit_rate=1.0))[1] == "no source"  # no elemental snapshot
@@ -99,10 +106,6 @@ def test_recent_counts_follow_the_streams_of_the_window():
     assert derive("for each 200 total Mana you have Spent Recently", paying)[2]["count"] == 2  # 400 in 4 s
     spell = cond.Facts(KW, tags=frozenset({"Spell"}))
     assert derive("per Critical Hit you've dealt with Spells Recently", spell)[1] == "no source"  # no crit chance
-    assert derive("for each different Non-Instant Spell you've Cast Recently", spell)[2]["count"] == 1
-    instant = cond.Facts(KW, tags=frozenset({"Spell", "Instant"}))
-    assert derive("for each different Non-Instant Spell you've Cast Recently", instant)[2]["count"] == 0
-    assert derive("for each different Non-Instant Attack you've used in the past 8 seconds", spell)[2]["count"] == 0  # not an Attack
     states = {"ignite": {"uptime": 0.6, "basis": "t"}, "shock": {"uptime": 0.5, "basis": "t"}}
     assert derive("for each type of Elemental Ailment on Enemy", cond.Facts(KW, states=states))[2]["count"] == 1  # 1.1 expected, rounded down
 
@@ -167,8 +170,13 @@ def test_energy_shield_recharge_started_follows_the_delay_and_the_hit_gaps():
 
 
 def test_declared_pierces_and_chains_and_armour_break():
-    sc = up.Scenario(10, counts={"pierce_chain": (3, "layout"), "armour_broken_pct": (45, "build declares")})
+    sc = up.Scenario(10, counts={"pierced": (3, "layout"), "chained": (1, "layout"), "armour_broken_pct": (45, "build declares"),
+                                 "curses_on_you": (2, "x"), "curses_on_enemy": (4, "y"), "distinct_spells": (3, "z")})
     assert derive("for each time they have Pierced", cond.Facts(KW), sc)[2]["count"] == 3
+    assert derive("for each time they have Chained", cond.Facts(KW), sc)[2]["count"] == 1  # a name of its own
+    assert (derive("per Curse on you", cond.Facts(KW), sc)[2]["count"], derive("per Curse on Enemy", cond.Facts(KW), sc)[2]["count"]) == (2, 4)
+    assert derive("for each different Non-Instant Spell you've Cast Recently", cond.Facts(KW), sc)[2]["count"] == 3  # declared, never the main skill alone
+    assert derive("for each different Non-Instant Spell you've Cast Recently", cond.Facts(KW, tags=frozenset({"Spell"})))[1] == "no source"
     assert derive("per 10% of target's Armour that is Broken", cond.Facts(KW), sc)[2]["count"] == 4
     assert cond.scenario_only(up.classify("against Enemies on Consecrated Ground", 4))
 
@@ -233,6 +241,43 @@ def test_the_recorded_pob_rows_agree_and_the_open_list_is_recorded():
     rows = json.loads((root / "count-rows.json").read_text(encoding="utf-8"))["rows"]
     assert len(rows) == 19 and all(r["agree"] for r in rows)
     open_ = json.loads((root / "open-wordings.json").read_text(encoding="utf-8"))
-    assert open_["open_wordings"] == len(open_["rows"]) == 30 and open_["open_occurrences"] == sum(r["occurrences"] for r in open_["rows"])
+    assert open_["open_wordings"] == len(open_["rows"]) == 29 and open_["open_occurrences"] == sum(r["occurrences"] for r in open_["rows"])
     assert all(r["searched"] for r in open_["rows"])
     assert b"\r" not in (root / "open-wordings.json").read_bytes()
+
+
+def test_a_cap_in_the_counted_wording_stops_the_rows_total():
+    from pob2opt.combat import modifiers
+    row = {"requires": ("per Combo consumed, up to 40%",), "value": 5}
+    assert modifiers.resolve(row, frozenset(), {"per Combo consumed, up to 40%": 3}) == ("", 3)
+    assert modifiers.resolve(row, frozenset(), {"per Combo consumed, up to 40%": 30}) == ("", 8)  # 5 x 8 = 40
+    dex = {"requires": ("per 20 Dexterity, up to a maximum of 12%",), "value": 1}
+    assert modifiers.resolve(dex, frozenset(), {"per 20 Dexterity, up to a maximum of 12%": 20})[1] == 12
+    assert modifiers.resolve({"requires": ("per Frenzy Charge",), "value": 5}, frozenset(), {"per Frenzy Charge": 30})[1] == 30  # no cap
+    info = up.classify("per 20 Dexterity, up to a maximum of 12%", 4)
+    assert info[:3] == ("derived", "pool", "Dex") and info[3] == 20
+    f = cond.Facts(KW, pools={"Dex": 250})
+    assert derive("per 20 Dexterity, up to a maximum of 12%", f)[2]["count"] == 12
+
+
+def test_mana_model_wordings_are_named_for_the_coverage_map():
+    for w in ("with Spells that cost Life", "while on Full Mana", "while not on Low Mana", "for each 200 total Mana you have Spent Recently"):
+        assert cond_states.needs_mana_model(up.classify(w, 4)), w
+    for w in ("while on Full Energy Shield", "while Leeching", "per 10 Devotion"):
+        assert not cond_states.needs_mana_model(up.classify(w, 4)), w
+
+
+def test_the_with_a_piece_joins_only_a_modifier_or_a_recently_clause():
+    from pob2opt.catalog import client_stats
+    join = client_stats._join_fragments
+    assert join(["per Equipped Item", "with a Lightning Resistance Modifier"]) == ["per Equipped Item with a Lightning Resistance Modifier"]
+    assert join(["if you've Blocked a Hit", "with a Blocking Skill Recently"]) == ["if you've Blocked a Hit with a Blocking Skill Recently"]
+    assert join(["per 10 Strength", "with a Sword"]) == ["per 10 Strength", "with a Sword"]
+    assert join(["for Minions", "with Command Skills"]) == ["for Minions", "with Command Skills"]
+    assert join(["per Red Socket", "with a Bow"]) == ["per Red Socket", "with a Bow"]
+
+
+def test_the_recorded_evidence_is_read_without_caring_about_line_endings():
+    import json
+    root = Path(__file__).resolve().parents[2] / "docs" / "evidence" / "CONDITIONS-357"
+    assert json.loads((root / "count-rows.json").read_text(encoding="utf-8"))["rows"]

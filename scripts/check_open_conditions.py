@@ -25,9 +25,9 @@ TERMS = {
     "while no Mana is Reserved": (["no_mana_reserved", "mana_reserved"], "reservations are not in the build facts"),
     "per 10 Unreserved Spirit": (["Unreserved Spirit", "spirit_reserved"], "reservations are not in the build facts"),
     "while you have no Life Flask uses left": (["Life Flask"], "needs the flask model's charges consumed over the window"),
-    "while missing Runic Ward": (["Runic Ward", "maximum_ward"], "Runic Ward absorbs only fatal damage and regenerates at 5 percent per second (KeywordPopups Ward); the pool is not in the defence model; no Low Ward threshold"),
-    "while on Low Runic Ward": (["Low Ward", "Runic Ward"], "no Low Ward threshold in the client; the pool is not in the defence model"),
-    "while on full Runic Ward": (["Runic Ward", "maximum_ward"], "the pool is not in the defence model"),
+    "while missing Runic Ward": (["Runic Ward", "maximum_ward", "base_maximum_ward", "LowWard"], "Ward absorbs only fatal damage and regenerates 5 percent per second (KeywordPopups Ward); Low Ward is 35 percent of the maximum (KeywordPopups LowWard); the Ward pool (base Ward of the worn pieces, `base_maximum_ward`) is not in the defence model"),
+    "while on Low Runic Ward": (["LowWard", "Low Ward", "maximum_ward"], "as above: the 35 percent threshold is in the client, the Ward pool is not in the defence model"),
+    "while on full Runic Ward": (["Runic Ward", "maximum_ward", "base_maximum_ward"], "as above: the Ward pool is not in the defence model"),
     "per 1% Chance to Block Attack Damage": (["ShieldTypes", "Block"], "the shield base's block chance is not in the armour bases snapshot (ShieldTypes holds it)"),
     "per 5% Chance to Block Attack Damage": (["ShieldTypes", "Block"], "as above"),
     "per 2% Chance to Block Attack Damage": (["ShieldTypes", "Block"], "as above"),
@@ -38,17 +38,18 @@ TERMS = {
     "per non-Idol Augment in your Equipment": (["Augment"], "as above"),
     "per Red Socket": (["red socket", "socket colour"], "sockets of the worn items are not in the build facts"),
     "with arrows that Fork": (["Fork"], "scenario state (layout); no stat of the skill says it forks on every use"),
-    "per 20 Dexterity, up to a maximum of 12%": (["attack_speed_+%_per_20_dex_up_to_12%"], "the cap is a percent of the row's value, which the condition wording does not carry"),
     "per {0} Maximum Life": (["ascendancy_beidats_hand_energy_shield_+_per_X_maximum_life"], "the divisor {0} is a stat value the wording does not carry"),
     "for Enemies": (["for Enemies"], "bare fragment of a stat text the reader cuts short"),
     "for affected targets": (["base_banner_resist_all_elements_%_to_apply"], "scope of a banner"),
     "for Arrows": (["arrow_damage_+%_vs_pierced_targets"], "scope: arrows"),
     "with Weapons": (["global_weapon_physical_damage_+%_per_red_socket_on_item"], "scope: weapons"),
-    "for Enemies Ignited by you permanently": (["permanent_fire_damage_+%_per_second_of_ignite_up_to_10%"], "a time-in-state count (ever been ignited) that the ailment model does not track"),
-    "for each second they have ever been Ignited by you, up to a maximum of 10%": (["permanent_fire_damage_+%_per_second_of_ignite_up_to_10%"], "as above"),
-    "for When you Shapeshift to Human form,": (["gain_spell_damage_+%_for_each_second_shapeshifted_capped_when_reverting_for_duration"], "stat text split into three pieces that no join rule covers"),
+    "for Enemies Ignited by you permanently": (["permanent_fire_damage_+%_per_second_of_ignite_up_to_10%", "Ignite", "permanent"], "a time-in-state count (ever been ignited) that the ailment model does not track"),
+    "for each second they have ever been Ignited by you, up to a maximum of 10%": (["permanent_fire_damage_+%_per_second_of_ignite_up_to_10%", "ever been Ignited", "permanent"], "as above"),
     "per second you were Shapeshifted, up to a maximum of 80%,": (["gain_spell_damage_+%_for_each_second_shapeshifted_capped_when_reverting_for_duration"], "as above"),
-    "for Bone Spells remove 1 Defiler if able to": (["skill_consume_bones_buff_to_gain_critical_strike_chance_+%"], "stat text that is a sentence, not a condition"),
+    "for When you Shapeshift to Human form,": (["gain_spell_damage_+%_for_each_second_shapeshifted_capped_when_reverting_for_duration", "Shapeshift", "reverting"], "first piece of the same split stat text"),
+    "for Bone Spells remove 1 Defiler if able to": (["skill_consume_bones_buff_to_gain_critical_strike_chance_+%", "Defiler", "consume_bones"], "stat text that is a sentence, not a condition"),
+    "for Spells which do not already consume Power Charges consume a Power Charge if able to": (["ascendancy_lich_spells_consume_power_charges_for_spell_damage_+%", "Power Charge", "consume_power_charge"], "stat text that is a sentence, not a condition"),
+    "per second you were Shapeshifted, up to a maximum of 80%, for 8 seconds": (["gain_spell_damage_+%_for_each_second_shapeshifted_capped_when_reverting_for_duration", "Shapeshift", "reverting"], "stat text split into pieces that no join rule covers; the per-second count of time shapeshifted is not tracked"),
     "per 5% of maximum Life they have missing": (["undead_minions_damage_+%_final_per_5%_of_maximum_life_missing"], "a minion's life, not the player's"),
 }
 
@@ -83,7 +84,9 @@ def main(argv=None):
     strings = args.strings if args.strings.is_file() else None
     rows, cache = [], {}
     for wording, occurrences in sorted(open_.items(), key=lambda kv: (-kv[1], kv[0])):
-        terms, why = TERMS.get(wording, ([wording], "no derivation in the engine yet"))
+        if wording not in TERMS:
+            raise SystemExit(f"open wording without search terms: {wording!r}")
+        terms, why = TERMS[wording]
         found = []
         for term in terms:
             if term not in cache:

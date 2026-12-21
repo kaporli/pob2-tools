@@ -121,13 +121,16 @@ def player_states(popups):
     ob = _once(_text(popups, "OpeningBlow"), r"Normal Enemies this threshold is at (\d+)% or higher, Magic enemies at (\d+)%, "
                r"Rare at (\d+)% and Unique at (\d+)%", "OpeningBlow").groups()
     half = _once(_text(popups, "AilmentThreshold"), r"player's Ailment Threshold is equal to (half) their Life", "AilmentThreshold").group(1)
-    flam = _once(_text(popups, "Flammability"), r"(\d+)% chance to Ignite the target for every (\d+)% of the target's", "Flammability").groups()
+    flam_text = _text(popups, "Flammability")
+    flam = _once(flam_text, r"(\d+)% chance to Ignite the target for every (\d+)% of the target's", "Flammability").groups()
+    flam_s = int(_once(flam_text, r"Each instance of Flammability has its own independent duration, lasting (\d+) seconds", "Flammability").group(1))
+    _once(flam_text, r"up to 100%", "Flammability")
     power = _once(_text(popups, "Power"), r"Normal: (\d+) Magic: (\d+) Rare: (\d+) Unique monsters always have (\d+) Power", "Power").groups()
     leech = _once(_text(popups, "Leech"), r"over (one) second", "Leech").group(1)
     recharge = _once(_text(popups, "ESRecharge"), r"after a base delay of (\d+) seconds", "ESRecharge").group(1)
     return {"opening_blow_pct": dict(zip(("normal", "magic", "rare", "unique"), map(int, ob))),
             "player_threshold_life_share": _NUMBER_WORDS[half],
-            "flammability": {"percent_per_threshold_percent": [int(x) for x in flam]},
+            "flammability": {"percent_per_threshold_percent": [int(x) for x in flam], "stack_duration_s": flam_s, "maximum_pct": 100},
             "monster_power": dict(zip(("normal", "magic", "rare", "unique"), map(int, power))),
             "leech_seconds": _NUMBER_WORDS[leech],
             "es_recharge_delay_s": int(recharge),

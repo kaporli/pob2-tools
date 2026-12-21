@@ -4,7 +4,7 @@ Spec: `docs/specs/condition-derivations.md`. Steam build 27491293. Parent #80, #
 
 | File | What it is |
 |---|---|
-| `open-wordings.json` | `scripts/check_open_conditions.py`: the 30 wordings (38 occurrences, per mod or passive unit, scope wordings excluded) still open after #357, each with what is missing and what was searched (`client_dump.py search` hit counts and first tables, and the count of lines of the executable strings that hold the term) |
+| `open-wordings.json` | `scripts/check_open_conditions.py`: the 29 wordings (37 occurrences, per mod or passive unit, scope wordings excluded) still open after #357, each with what is missing and what was searched (`client_dump.py search` hit counts and first tables, and the count of lines of the executable strings that hold the term) |
 | `pob-counts.json` | PoB 0.26.0 raw results (`scripts/check_conditions_357_pob.py`, PoB run through `Pob2Engine` on `runs/p12-dev`, oracle only): plain-item defences by slot, attribute totals, cold resistance totals |
 | `count-rows.json` | the 19 rows compared with the engine: 12 client armour bases against PoB's ArmourOn, EvasionOn and EnergyShieldOn, 3 "per 5 of your lowest Attribute" counts, 4 "per 1% Cold Resistance above 75%" counts. 19 agree |
 | `real-client.json` | `scripts/check_conditions_357.py`: Witch level 90, Fireball and Arc level 20, enemy level 82 (Rare), 9 passive nodes found by stat id that carry new wordings, scored with `score_uptime` under `derived` (kills derived) and `declared` (a leech stat and a Rage count declared) |
@@ -15,13 +15,13 @@ Snapshot digests of the real run (SHA-256): `catalog.condition_keywords/2` `3a62
 ## Real client run
 
 Fireball (community dps 296.48): Opening Blows 0.1075 (a Rare at level 82: hits to kill from the monster's life and the average hit, the first hit lands at or above 90 percent),
-"per 5 of your lowest Attribute" count 1, Ignited 0.5414 (the profile's Fire hit against half the Life as threshold, 1 percent per 5 percent, 5 s, a hit every 0.7 s), Chilled 1.0 (the
+"per 5 of your lowest Attribute" count 1, Ignited 1.0 (the profile's Fire hit against half the Life as threshold: the chance per hit with stacked Flammability reaches 100 percent, 5 s, a hit every 0.7 s), Chilled 1.0 (the
 Cold hit is far above the minimum chill and the chill lasts 2 s), Leeching 0 with no leech stat and 0.8333 with the declared stat (one hit trial a second at the hit chance),
-Full Energy Shield 0 (no Energy Shield). Weighted dps 422.27 (`derived`) and 463.16 (`declared`). Arc (community 305.20): Opening Blows 0.101, Leeching 0 and 0.9091, weighted 343.72
-and 389.67. "Ignited", "Chilled" and the others are upper-bound states, as stated in the spec (model choices 30 to 36).
+Full Energy Shield 0 (no Energy Shield). Weighted dps 497.28 (`derived`) and 538.18 (`declared`). Arc (community 305.20): Opening Blows 0.101, Leeching 0 and 0.9091, weighted 343.72
+and 389.67. "Ignited", "Chilled" and the others are steady-state values with Flammability stacking, as stated in the spec (model choices 30 to 36).
 
 ## PoB rows
 
 PoB's ArmourOn, EvasionOn and EnergyShieldOn of a plain item equal the client base values when `main.defaultItemQuality` is 0 (PoB gives a non-unique item 20 percent quality by
 default; the first run, at the default, gave 1.2 times the client values for all 12 bases and was not used). A base name shared by several client bases (the unique shield variants)
-is left out of the rows. "per 1% Cold Resistance above 75%": PoB counts the capped resistance (a build with a -50 penalty, 125 to 150 added), so the engine does too.
+is left out of the rows. "per 1% Cold Resistance above 75%": PoB agrees with the capped reading the engine takes from the executable (a build with a -50 penalty, 125 to 150 added); PoB is not the source of that choice (spec, model choice 34).

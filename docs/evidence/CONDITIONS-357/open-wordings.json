@@ -1,6 +1,6 @@
 {
- "open_occurrences": 38,
- "open_wordings": 30,
+ "open_occurrences": 37,
+ "open_wordings": 29,
  "rows": [
   {
    "missing": "bare fragment of a stat text the reader cuts short",
@@ -63,7 +63,7 @@
    "wording": "per 1% Chance to Block Attack Damage"
   },
   {
-   "missing": "Runic Ward absorbs only fatal damage and regenerates at 5 percent per second (KeywordPopups Ward); the pool is not in the defence model; no Low Ward threshold",
+   "missing": "Ward absorbs only fatal damage and regenerates 5 percent per second (KeywordPopups Ward); Low Ward is 35 percent of the maximum (KeywordPopups LowWard); the Ward pool (base Ward of the worn pieces, `base_maximum_ward`) is not in the defence model",
    "occurrences": 2,
    "searched": [
     {
@@ -85,6 +85,25 @@
      ],
      "table_hits": 3,
      "term": "maximum_ward"
+    },
+    {
+     "exe_strings_lines": 0,
+     "file_hits": 1,
+     "first_tables": [
+      "ModType.Stat",
+      "Mods.Stat1"
+     ],
+     "table_hits": 11,
+     "term": "base_maximum_ward"
+    },
+    {
+     "exe_strings_lines": 0,
+     "file_hits": 44,
+     "first_tables": [
+      "KeywordPopups.Id"
+     ],
+     "table_hits": 1,
+     "term": "LowWard"
     }
    ],
    "wording": "while missing Runic Ward"
@@ -136,6 +155,24 @@
      ],
      "table_hits": 2,
      "term": "skill_consume_bones_buff_to_gain_critical_strike_chance_+%"
+    },
+    {
+     "exe_strings_lines": 6,
+     "file_hits": 83,
+     "first_tables": [
+      "AchievementItems.Name",
+      "BuffDefinitions.Name",
+      "CharacterTextAudio.Text"
+     ],
+     "table_hits": 31,
+     "term": "Defiler"
+    },
+    {
+     "exe_strings_lines": 0,
+     "file_hits": 0,
+     "first_tables": [],
+     "table_hits": 0,
+     "term": "consume_bones"
     }
    ],
    "wording": "for Bone Spells remove 1 Defiler if able to"
@@ -153,26 +190,69 @@
      ],
      "table_hits": 2,
      "term": "permanent_fire_damage_+%_per_second_of_ignite_up_to_10%"
+    },
+    {
+     "exe_strings_lines": 12,
+     "file_hits": 3819,
+     "first_tables": [
+      "ActiveSkills.Description",
+      "ActiveSkills.DisplayedName"
+     ],
+     "table_hits": 299,
+     "term": "Ignite"
+    },
+    {
+     "exe_strings_lines": 19,
+     "file_hits": 22,
+     "first_tables": [
+      "ActiveSkills.Description",
+      "ActiveSkills.ShortDescription",
+      "CharacterTextAudio.Text",
+      "ClientStrings.Text"
+     ],
+     "table_hits": 25,
+     "term": "permanent"
     }
    ],
    "wording": "for Enemies Ignited by you permanently"
   },
   {
-   "missing": "no derivation in the engine yet",
+   "missing": "stat text that is a sentence, not a condition",
    "occurrences": 1,
    "searched": [
+    {
+     "exe_strings_lines": 0,
+     "file_hits": 1,
+     "first_tables": [
+      "ModType.Stat",
+      "Mods.Stat1",
+      "PassiveSkills.Stats",
+      "Stats.Id"
+     ],
+     "table_hits": 4,
+     "term": "ascendancy_lich_spells_consume_power_charges_for_spell_damage_+%"
+    },
+    {
+     "exe_strings_lines": 0,
+     "file_hits": 652,
+     "first_tables": [
+      "ActiveSkills.Description"
+     ],
+     "table_hits": 60,
+     "term": "Power Charge"
+    },
     {
      "exe_strings_lines": 0,
      "file_hits": 0,
      "first_tables": [],
      "table_hits": 0,
-     "term": "for Spells which do not already consume Power Charges consume a Power Charge if able to"
+     "term": "consume_power_charge"
     }
    ],
    "wording": "for Spells which do not already consume Power Charges consume a Power Charge if able to"
   },
   {
-   "missing": "stat text split into three pieces that no join rule covers",
+   "missing": "first piece of the same split stat text",
    "occurrences": 1,
    "searched": [
     {
@@ -184,6 +264,25 @@
      ],
      "table_hits": 2,
      "term": "gain_spell_damage_+%_for_each_second_shapeshifted_capped_when_reverting_for_duration"
+    },
+    {
+     "exe_strings_lines": 121,
+     "file_hits": 1094,
+     "first_tables": [
+      "ActiveSkillType.Id",
+      "ActiveSkills.Description"
+     ],
+     "table_hits": 180,
+     "term": "Shapeshift"
+    },
+    {
+     "exe_strings_lines": 2,
+     "file_hits": 0,
+     "first_tables": [
+      "ClientStrings.Text"
+     ],
+     "table_hits": 1,
+     "term": "reverting"
     }
    ],
    "wording": "for When you Shapeshift to Human form,"
@@ -218,6 +317,25 @@
      ],
      "table_hits": 2,
      "term": "permanent_fire_damage_+%_per_second_of_ignite_up_to_10%"
+    },
+    {
+     "exe_strings_lines": 0,
+     "file_hits": 0,
+     "first_tables": [],
+     "table_hits": 0,
+     "term": "ever been Ignited"
+    },
+    {
+     "exe_strings_lines": 19,
+     "file_hits": 22,
+     "first_tables": [
+      "ActiveSkills.Description",
+      "ActiveSkills.ShortDescription",
+      "CharacterTextAudio.Text",
+      "ClientStrings.Text"
+     ],
+     "table_hits": 25,
+     "term": "permanent"
     }
    ],
    "wording": "for each second they have ever been Ignited by you, up to a maximum of 10%"
@@ -292,23 +410,6 @@
     }
    ],
    "wording": "per 2% Chance to Block Attack Damage"
-  },
-  {
-   "missing": "the cap is a percent of the row's value, which the condition wording does not carry",
-   "occurrences": 1,
-   "searched": [
-    {
-     "exe_strings_lines": 0,
-     "file_hits": 1,
-     "first_tables": [
-      "PassiveSkills.Stats",
-      "Stats.Id"
-     ],
-     "table_hits": 2,
-     "term": "attack_speed_+%_per_20_dex_up_to_12%"
-    }
-   ],
-   "wording": "per 20 Dexterity, up to a maximum of 12%"
   },
   {
    "missing": "as above",
@@ -460,15 +561,37 @@
    "wording": "per non-Idol Augment in your Equipment"
   },
   {
-   "missing": "no derivation in the engine yet",
+   "missing": "stat text split into pieces that no join rule covers; the per-second count of time shapeshifted is not tracked",
    "occurrences": 1,
    "searched": [
     {
      "exe_strings_lines": 0,
+     "file_hits": 1,
+     "first_tables": [
+      "PassiveSkills.Stats",
+      "Stats.Id"
+     ],
+     "table_hits": 2,
+     "term": "gain_spell_damage_+%_for_each_second_shapeshifted_capped_when_reverting_for_duration"
+    },
+    {
+     "exe_strings_lines": 121,
+     "file_hits": 1094,
+     "first_tables": [
+      "ActiveSkillType.Id",
+      "ActiveSkills.Description"
+     ],
+     "table_hits": 180,
+     "term": "Shapeshift"
+    },
+    {
+     "exe_strings_lines": 2,
      "file_hits": 0,
-     "first_tables": [],
-     "table_hits": 0,
-     "term": "per second you were Shapeshifted, up to a maximum of 80%, for 8 seconds"
+     "first_tables": [
+      "ClientStrings.Text"
+     ],
+     "table_hits": 1,
+     "term": "reverting"
     }
    ],
    "wording": "per second you were Shapeshifted, up to a maximum of 80%, for 8 seconds"
@@ -518,9 +641,18 @@
    "wording": "while no Mana is Reserved"
   },
   {
-   "missing": "no Low Ward threshold in the client; the pool is not in the defence model",
+   "missing": "as above: the 35 percent threshold is in the client, the Ward pool is not in the defence model",
    "occurrences": 1,
    "searched": [
+    {
+     "exe_strings_lines": 0,
+     "file_hits": 44,
+     "first_tables": [
+      "KeywordPopups.Id"
+     ],
+     "table_hits": 1,
+     "term": "LowWard"
+    },
     {
      "exe_strings_lines": 0,
      "file_hits": 0,
@@ -532,18 +664,20 @@
     },
     {
      "exe_strings_lines": 0,
-     "file_hits": 110,
+     "file_hits": 0,
      "first_tables": [
-      "ActiveSkills.Description"
+      "CharacterPanelStats.StatsKeys1",
+      "CharacterPanelStats.StatsKeys2",
+      "Stats.Id"
      ],
-     "table_hits": 67,
-     "term": "Runic Ward"
+     "table_hits": 3,
+     "term": "maximum_ward"
     }
    ],
    "wording": "while on Low Runic Ward"
   },
   {
-   "missing": "the pool is not in the defence model",
+   "missing": "as above: the Ward pool is not in the defence model",
    "occurrences": 1,
    "searched": [
     {
@@ -565,6 +699,16 @@
      ],
      "table_hits": 3,
      "term": "maximum_ward"
+    },
+    {
+     "exe_strings_lines": 0,
+     "file_hits": 1,
+     "first_tables": [
+      "ModType.Stat",
+      "Mods.Stat1"
+     ],
+     "table_hits": 11,
+     "term": "base_maximum_ward"
     }
    ],
    "wording": "while on full Runic Ward"

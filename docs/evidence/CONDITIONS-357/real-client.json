@@ -48,15 +48,15 @@
     },
     {
      "basis": "sources",
-     "chance_per_hit": 0.10348830270270268,
+     "chance_per_hit": 1.0,
      "condition": "while Ignited",
      "duration_s": 5,
      "enemy_hits_per_s": 1.4285714285714286,
      "family": "self ailment",
      "kind": "derived",
-     "note": "chance per hit: percent of the player's Ailment Threshold dealt (typed damage after mitigation) over the client's step",
+     "note": "chance per hit: percent of the player's Ailment Threshold dealt (typed damage after mitigation) over the client's step; ignite: Flammability stacks held by earlier hits (steady state)",
      "threshold": 555.0,
-     "uptime": 0.541411499632
+     "uptime": 1.0
     },
     {
      "basis": "sources",
@@ -82,7 +82,7 @@
    ],
    "not_modelled": [],
    "reasons": [],
-   "states": 8,
+   "states": 4,
    "weighted_dps": 389.671418182
   },
   "ArcPlayer/derived": {
@@ -122,15 +122,15 @@
     },
     {
      "basis": "sources",
-     "chance_per_hit": 0.10348830270270268,
+     "chance_per_hit": 1.0,
      "condition": "while Ignited",
      "duration_s": 5,
      "enemy_hits_per_s": 1.4285714285714286,
      "family": "self ailment",
      "kind": "derived",
-     "note": "chance per hit: percent of the player's Ailment Threshold dealt (typed damage after mitigation) over the client's step",
+     "note": "chance per hit: percent of the player's Ailment Threshold dealt (typed damage after mitigation) over the client's step; ignite: Flammability stacks held by earlier hits (steady state)",
      "threshold": 555.0,
-     "uptime": 0.541411499632
+     "uptime": 1.0
     },
     {
      "basis": "no source",
@@ -151,7 +151,7 @@
    ],
    "not_modelled": [],
    "reasons": [],
-   "states": 4,
+   "states": 2,
    "weighted_dps": 343.7196
   },
   "FireballPlayer/declared": {
@@ -191,15 +191,15 @@
     },
     {
      "basis": "sources",
-     "chance_per_hit": 0.10348830270270268,
+     "chance_per_hit": 1.0,
      "condition": "while Ignited",
      "duration_s": 5,
      "enemy_hits_per_s": 1.4285714285714286,
      "family": "self ailment",
      "kind": "derived",
-     "note": "chance per hit: percent of the player's Ailment Threshold dealt (typed damage after mitigation) over the client's step",
+     "note": "chance per hit: percent of the player's Ailment Threshold dealt (typed damage after mitigation) over the client's step; ignite: Flammability stacks held by earlier hits (steady state)",
      "threshold": 555.0,
-     "uptime": 0.541411499632
+     "uptime": 1.0
     },
     {
      "basis": "sources",
@@ -225,8 +225,8 @@
    ],
    "not_modelled": [],
    "reasons": [],
-   "states": 8,
-   "weighted_dps": 463.161117468
+   "states": 4,
+   "weighted_dps": 538.176833945
   },
   "FireballPlayer/derived": {
    "community_dps": 296.4791666666667,
@@ -265,15 +265,15 @@
     },
     {
      "basis": "sources",
-     "chance_per_hit": 0.10348830270270268,
+     "chance_per_hit": 1.0,
      "condition": "while Ignited",
      "duration_s": 5,
      "enemy_hits_per_s": 1.4285714285714286,
      "family": "self ailment",
      "kind": "derived",
-     "note": "chance per hit: percent of the player's Ailment Threshold dealt (typed damage after mitigation) over the client's step",
+     "note": "chance per hit: percent of the player's Ailment Threshold dealt (typed damage after mitigation) over the client's step; ignite: Flammability stacks held by earlier hits (steady state)",
      "threshold": 555.0,
-     "uptime": 0.541411499632
+     "uptime": 1.0
     },
     {
      "basis": "no source",
@@ -294,13 +294,13 @@
    ],
    "not_modelled": [],
    "reasons": [],
-   "states": 4,
-   "weighted_dps": 422.266221271
+   "states": 2,
+   "weighted_dps": 497.281937749
   }
  },
  "snapshots": {
   "ailments": "91f155cc4b0f366c4f5d19f6ba0bc4d82502c7e9ab593ed8514a579dcef34edc",
-  "conditions": "3a62a10261ef493387c236886baba4ba2b9afd248cc99d55a0a65349374a6ee5",
+  "conditions": "e2406430f9c0f22736ea85b0add54b3913264264a47c62a3a7c4de4828c02106",
   "elemental": "afe95fe06b41b4a56049f3361fa6819e1f391cc0fe85d0a42a72e580ba1af57b",
   "stun": "32ac52414240e4d5fd4a1741a04ec6979ab4cd3bed1fb26ee59da5cf5003e469",
   "uptime": "800cff61a54871bc1fd37ca60e00bc7efaec36dbfa0b1b83c2d1e6a3fc83436a"

@@ -37,6 +37,7 @@ _DEFENCES = {"armour": ("armour",), "evasion rating": ("evasion",), "evasion": (
 POOLS = (
     (re.compile(r"^per (\d+) Devotion$", re.I), lambda m: ("Devotion", int(m[1]))),
     (re.compile(r"^per (\d+) of your lowest Attribute$", re.I), lambda m: ("LowestAttribute", int(m[1]))),
+    (re.compile(r"^per (\d+) Dexterity, up to a maximum of \d+%$", re.I), lambda m: ("Dex", int(m[1]))),
     (re.compile(r"^per (\d+)% (Fire|Cold|Lightning|Chaos) Resistance you have$", re.I), lambda m: ("Resist:" + m[2].lower(), int(m[1]))),
     (re.compile(r"^per (\d+)% (Fire|Cold|Lightning|Chaos) Resistance above 75%$", re.I), lambda m: ("ResistAbove75:" + m[2].lower(), int(m[1]))),
     (re.compile(r"^per (\d+) of the lowest of Armour and Evasion Rating$", re.I), lambda m: ("MinArmourEvasion", int(m[1]))),
@@ -47,8 +48,6 @@ RECENT_COUNT = (
     (re.compile(r"^per Enemy killed Recently$", re.I), lambda m: ("kills", 1)),
     (re.compile(r"^for each (\d+) total Mana you have Spent Recently$", re.I), lambda m: ("mana_spent", int(m[1]))),
     (re.compile(r"^per Critical Hit you've dealt with Spells Recently$", re.I), lambda m: ("spell_crits", 1)),
-    (re.compile(r"^for each different (Non-Instant )?(Spell|Attack) you've (?:Cast|used)(?: Recently| in the (?:last|past) (?:eight|8) seconds)$",
-                re.I), lambda m: ("distinct", m[2].lower(), bool(m[1]))),
     (re.compile(r"^for each type of Elemental Ailment on Enemy$|^for Enemies for each Elemental Ailment type among your Ailments on them$|"
                 r"^for each Elemental Ailment type among your Ailments on them$", re.I), lambda m: ("ailment_types", 1)),
 )
@@ -81,12 +80,18 @@ SCENARIO_STATES = (
 )
 SCENARIO_COUNTS = (
     (re.compile(r"^for Every (?:(?P<n>\d+) )?Rage$", re.I), "rage", "Rage depends on the hits dealt and taken over time"),
-    (re.compile(r"^per Combo consumed(?:, up to \d+%)?$", re.I), "combo", "Combo depends on the strikes landed and spent"),
+    (re.compile(r"^per Combo consumed(?:, up to \d+%)?$", re.I), "combo", "Combo depends on the strikes landed and spent (the cap is applied to the row)"),
+    (re.compile(r"^for each different (?:Non-Instant )?Spell you've (?:Cast|used)(?: Recently| in the (?:last|past) (?:eight|8) seconds)$", re.I),
+     "distinct_spells", "the other spells a player casts are not in the build"),
+    (re.compile(r"^for each different (?:Non-Instant )?Attack you've (?:Cast|used)(?: Recently| in the (?:last|past) (?:eight|8) seconds)$", re.I),
+     "distinct_attacks", "the other attacks a player uses are not in the build"),
     (re.compile(r"^per leap$", re.I), "leap", "the leaps of a skill's rotation"),
     (re.compile(r"^for each type of Ammunition fired in the past 10 seconds$", re.I), "ammo_types", "the ammunition the player loads"),
-    (re.compile(r"^per Curse on (?:you|Enemy)$", re.I), "curses", "the curses on the target or on the player"),
+    (re.compile(r"^per Curse on you$", re.I), "curses_on_you", "the curses on the player come from enemies"),
+    (re.compile(r"^per Curse on Enemy$", re.I), "curses_on_enemy", "the curses on the target are not listed in the build"),
     (re.compile(r"^per Poison on you$", re.I), "poison_on_you", "poison on the player comes from the enemy"),
-    (re.compile(r"^for each time they have (?:Pierced|Chained)$", re.I), "pierce_chain", "pierces and chains of a projectile depend on the targets' layout"),
+    (re.compile(r"^for each time they have Pierced$", re.I), "pierced", "the pierces of a projectile depend on the targets' layout"),
+    (re.compile(r"^for each time they have Chained$", re.I), "chained", "the chains of a projectile depend on the targets' layout"),
     (re.compile(r"^per (?P<n>\d+)% of target's Armour that is Broken$", re.I), "armour_broken_pct", "the share of the target's Armour that is Broken (Armour Break is a state of the enemy)"),
 )
 
@@ -134,6 +139,12 @@ def classify(w):
     if re.match(r"^per Power of target$", w, re.I):
         return ("derived", "count", "power", 1)
     return None
+
+
+def needs_mana_model(info):
+    """True when the derivation reads the opt-in mana model (`ClientScorer(mana=True)`): without it the condition has no source."""
+    return info[1] == "skill cost" or (info[1] == "resource" and info[2] in ("full_mana", "not_low_mana")) or (
+        info[1] == "recent count" and info[2] == "mana_spent")
 
 
 def scenario_only(info):
@@ -186,8 +197,12 @@ def _self_chances(facts, rates):
     out = {}
     for state, kind, (a, b) in (("ignite", "fire", kw["flammability"]["percent_per_threshold_percent"]),
                                 ("shock", "lightning", kw["shock_chance"]["percent_per_threshold_percent"])):
-        avoid = min(100, facts.stat_totals.get(f"base_avoid_{state}_%", 0) + facts.stat_totals.get(f"avoid_{state}_%", 0))
-        out[state] = min(1.0, taken.get(kind, 0.0) / thr * a / b) * (1 - avoid / 100), thr
+        avoid = min(100, facts.stat_totals.get(f"base_avoid_{state}_%", 0))
+        one = taken.get(kind, 0.0) / thr * a / b
+        if state == "ignite" and facts.enemy_hit_rate:  # Flammability stacks, each hit adds one for 8 s, up to 100 percent (KeywordPopups Flammability)
+            held = math.floor(facts.enemy_hit_rate * kw["flammability"]["stack_duration_s"] + 1e-9)
+            one = min(kw["flammability"]["maximum_pct"] / 100, one * (1 + held))
+        out[state] = min(1.0, one) * (1 - avoid / 100), thr
     return out, ""
 
 
@@ -211,7 +226,8 @@ def _self_ailment(name, facts, rates, window_s):
         stream = up.Stream(hit_rate * p, "enemy hit rate x chance per hit", hit_rate, p, "trial")
         return 1.0 - up.stream_miss(stream, seconds), "sources", {
             "chance_per_hit": p, "duration_s": seconds, "enemy_hits_per_s": hit_rate, "threshold": thr,
-            "note": "chance per hit: percent of the player's Ailment Threshold dealt (typed damage after mitigation) over the client's step"}
+            "note": "chance per hit: percent of the player's Ailment Threshold dealt (typed damage after mitigation) over the client's step; "
+                    "ignite: Flammability stacks held by earlier hits (steady state)"}
     # chill and freeze: the elemental model with the player's threshold and durations
     snap = facts.elemental
     if snap is None or not facts.taken or not (facts.survival or {}).get("life") or not kw or "player_durations" not in kw:
@@ -238,7 +254,7 @@ def _self_ailment(name, facts, rates, window_s):
             u = float(r["downtime"]) if r.get("applies") else 0.0
     except ValueError as exc:
         return 0.0, "no source", {"note": str(exc)}
-    avoid = min(100, facts.stat_totals.get(f"base_avoid_{name}_%", 0) + facts.stat_totals.get(f"avoid_{name}_%", 0))
+    avoid = min(100, facts.stat_totals.get(f"base_avoid_{name}_%", 0))
     return u * (1 - avoid / 100), "sources", {"threshold": float(thr), "duration_s": kw["player_durations"][name],
                                               "note": "elemental model (combat.elemental) with the player's Ailment Threshold and durations"}
 
@@ -335,11 +351,6 @@ def _recent_count(info, facts, rates, scenario, window_s, recently_s=4):
         r = rates["crit"].events if ok else 0.0
         return None, "sources" if r > 0 else "no source", {"count": int(r * recently_s), "events_per_s": r, "window_s": recently_s,
                                                            "note": "whole critical hits expected in the window (a lower bound)"}
-    if kind == "distinct":
-        word, non_instant = info[3], info[4]
-        ok = word.capitalize() in facts.tags and not (non_instant and "Instant" in facts.tags)
-        return None, "sources", {"count": 1 if ok and use.events > 0 else 0,
-                                 "note": "one skill: the build's main skill is the only one it casts (others are not listed)"}
     if kind == "ailment_types":
         total = 0.0
         for n in conditions.ELEMENTAL:

@@ -905,7 +905,7 @@ class ClientScorer:
         for item in build.items:  # base defences of the worn armour pieces (local modifiers and quality are not added: a floor)
             if self.armour and item.get("slot") in armour_bases.SLOT_CLASSES:
                 row = armour_bases.find(self.armour, item.get("base_id"))
-                if row:
+                if row and not (item.get("slot") == "Weapon 2" and row["item_class"] == "Focus"):  # a Focus is not a Shield
                     for key in ("armour", "evasion", "energy_shield"):
                         pools[f"Slot:{item['slot']}:{key}"] = row[key]
                     pools[f"Slot:{item['slot']}:armour+evasion"] = row["armour"] + row["evasion"]
