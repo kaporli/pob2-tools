@@ -13,8 +13,8 @@ more occurrences of "for Supported Skills" were a collector artefact, see Covera
 
 | Group | Wordings | Occurrences | What it is |
 |---|---|---|---|
-| derived | 126 | 507 | a state or count with a derivation below |
-| scope | 130 | 703 | names another entity or a skill kind, not a state: "for Minions" (495), "for Allies in your Presence", "for Companions", "for Totems", "for Herald Skills", "on Equipped Helmet", "for Hits against you". Filed under that entity's family in the coverage map (`coverage_map.scope_family`), still `conditional` |
+| derived | 109 | 507 | a state or count with a derivation below |
+| scope | 85 | 703 | names another entity or a skill kind, not a state: "for Minions" (495), "for Allies in your Presence", "for Companions", "for Totems", "for Herald Skills", "on Equipped Helmet", "for Hits against you". Filed under that entity's family in the coverage map (`coverage_map.scope_family`), still `conditional` |
 | open | 129 | 324 | no derivation yet, listed under Not derived |
 
 ## Derivations (each consumed by `score_uptime`)
@@ -73,11 +73,17 @@ Shield, "while Sprinting", Ambushing, Command, Empowered, Opening Blows, Ancestr
 of allies, "with Fully Broken Armour" (an enemy-states input of `Build`), Armour and Evasion per item, Support Gems socketed, "per allocated Keystone",
 "per Curse", truncated wordings of the stat text parser ("against Enemies that are", "while not", "on Enemy").
 
+## Limits of the opt-in
+
+* Every derived boolean a build's rows ask for is a free flip of the mixture (2^n states, at most 512): a build with more than nine is refused with the reason,
+  also when a flip changes nothing (an attack-only row on a spell). Declare some conditions (`Scenario.declared`) to reduce them.
+* The charge-consuming path (`Build.charges`, `_consuming_uptime`) gets no derived conditions: its other conditions keep their declared values, as before.
+
 ## Oracle
 
 PoB 0.26.0 (`runs/p12-dev`, `Pob2Engine`, never the MCP server) sets condition flags for what the character wears. `scripts/check_condition_derivations_pob.py` wears
 10 variants of two weapon slots in PoB and in the engine (the engine's class of each base comes from the client by base name) and compares six wordings:
-56 of 60 rows agree (`docs/evidence/P10-CONDITIONS/gear-rows.json`, `pob-gear-flags.json`). The four differences are expected and stated: PoB treats a character
+61 of 65 rows agree (`docs/evidence/P10-CONDITIONS/gear-rows.json`, `pob-gear-flags.json`), the 5 added rows being "per 10 Strength" at Strength 7, 14, 17, 26 and 27: PoB floors, as the engine does (model choice 25). The four differences are expected and stated: PoB treats a character
 holding only a Wand, Staff or Sceptre as Unarmed, the client text says Unarmed means no Martial or Caster Weapon (CasterWeapon: Sceptres, Staves and Wands); PoB
 does not count a Sceptre for "Maces or Sceptres", the wording does. The engine follows the client. PoB models no uptime, so the uptimes, counts, Low Life
 and the states have no counterpart: `tests/unit/test_condition_derivations.py` states their expected values.

@@ -5,7 +5,7 @@ Spec: `docs/specs/condition-derivations.md`. Steam build 27491293.
 | File | What it is |
 |---|---|
 | `pob-gear-flags.json` | PoB 0.26.0 condition flags of 10 weapon-slot variants (`scripts/check_condition_derivations_pob.py`, PoB run through `Pob2Engine` on `runs/p12-dev`, oracle only) |
-| `gear-rows.json` | the 60 rows (10 variants x 6 gear wordings): engine, PoB, agreement. 56 agree; 4 are expected differences (PoB counts a Wand, Staff or Sceptre alone as Unarmed, the client text does not; PoB does not count a Sceptre for "Maces or Sceptres") |
+| `gear-rows.json` | the 65 rows (10 variants x 6 gear wordings, plus "per 10 Strength" at 5 Strength totals): engine, PoB, agreement. 61 agree (PoB floors the per-10 count like the engine); 4 are expected differences (PoB counts a Wand, Staff or Sceptre alone as Unarmed, the client text does not; PoB does not count a Sceptre for "Maces or Sceptres") |
 | `real-client.json` | `scripts/check_condition_derivations.py`: Witch level 90, Fireball level 20, enemy level 82, 12 nodes with conditional stats, scored with `score_uptime` on the real client snapshots, two scenarios |
 
 Snapshot digests of the real run (SHA-256): `catalog.condition_keywords/1` `427d158c...`, `catalog.ailments/1` `91f155cc...`, `catalog.charge_sources/3` `800cff61...`

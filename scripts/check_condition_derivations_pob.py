@@ -33,6 +33,8 @@ WORDINGS = {"while Dual Wielding": "DualWielding", "while holding a Shield": "Us
 # (variant, wording) rows where the client text and PoB differ on purpose (see the module text)
 EXPECTED_DIFFERENCES = {("wand", "with Unarmed Attacks"), ("staff", "with Unarmed Attacks"), ("sceptre", "with Unarmed Attacks"),
                         ("sceptre", "with Maces or Sceptres")}
+PER_STAT_KEY = "per_10_strength"
+PER_STAT_EXTRA = (0, 7, 10, 19, 20)
 SHIELD_CLASSES = ("Shield", "TowerShield", "Targe", "CrestShield", "Buckler")
 
 
@@ -48,6 +50,13 @@ def pob_side(pob_root, mcp):
                 engine.call("equip_item", {"raw": f"Rarity: RARE\nOracle {item}\n{item}", "slot": slot})
         out[name] = engine.eval_lua("local c = {}; for k, v in pairs(build.calcsTab.mainEnv.player.modDB.conditions) do "
                                     "if v then c[#c + 1] = k end end; table.sort(c); return c")
+    out[PER_STAT_KEY] = {}
+    for extra in PER_STAT_EXTRA:  # "1% increased Damage per 10 Strength": PoB's increased Damage total at each Strength
+        engine.call("load_build_xml", {"xml": base.DOC.format(nodes=""), "name": f"strength{extra}"})
+        text = chr(10).join(["Rarity: RARE", "Oracle Amulet", "Lapis Amulet", f"+{extra} to Strength", "1% increased Damage per 10 Strength"])
+        engine.call("equip_item", {"raw": text, "slot": "Amulet"})
+        out[PER_STAT_KEY][str(extra)] = engine.eval_lua(
+            "local env = build.calcsTab.mainEnv; return {str = env.player.output.Str, inc = env.player.modDB:Sum('INC', nil, 'Damage')}")
     return out
 
 
@@ -89,6 +98,8 @@ def main(argv=None):
     eng = engine_side(classes)
     rows, bad = [], 0
     for name in VARIANTS:
+        if name == PER_STAT_KEY:
+            continue
         for w, flag in WORDINGS.items():
             e, p = eng[name][w], flag in pob[name]
             expected = (name, w) in EXPECTED_DIFFERENCES
@@ -96,6 +107,11 @@ def main(argv=None):
             bad += not ok
             rows.append({"variant": name, "wording": w, "pob_flag": flag, "engine": e, "pob": p, "agree": e == p,
                          "expected_difference": expected})
+    for extra, got in pob[PER_STAT_KEY].items():
+        count = cond.derive(cond.classify("per 10 Strength"), cond.Facts(pools={"Str": got["str"]}), {}, None, 10.0)[2]["count"]
+        rows.append({"variant": f"strength {got['str']}", "wording": "per 10 Strength", "pob_flag": "Damage INC per 10 Strength",
+                     "engine": count, "pob": got["inc"], "agree": count == got["inc"], "expected_difference": False})
+        bad += count != got["inc"]
     for r in rows:
         print(r["variant"], r["wording"], r["engine"], r["pob"], "ok" if r["agree"] else ("expected difference" if r["expected_difference"] else "DIFFERENT"))
     agree = sum(r["agree"] for r in rows)

@@ -72,6 +72,28 @@
   "Unarmed",
   "Unencumbered"
  ],
+ "per_10_strength": {
+  "0": {
+   "inc": 0,
+   "str": 7
+  },
+  "10": {
+   "inc": 1,
+   "str": 17
+  },
+  "19": {
+   "inc": 2,
+   "str": 26
+  },
+  "20": {
+   "inc": 2,
+   "str": 27
+  },
+  "7": {
+   "inc": 1,
+   "str": 14
+  }
+ },
  "sceptre": [
   "AttackedRecently",
   "Buffed",

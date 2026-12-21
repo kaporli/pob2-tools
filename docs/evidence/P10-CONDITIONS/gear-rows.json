@@ -548,6 +548,51 @@
    "pob": false,
    "agree": true,
    "expected_difference": false
+  },
+  {
+   "variant": "strength 7",
+   "wording": "per 10 Strength",
+   "pob_flag": "Damage INC per 10 Strength",
+   "engine": 0,
+   "pob": 0,
+   "agree": true,
+   "expected_difference": false
+  },
+  {
+   "variant": "strength 14",
+   "wording": "per 10 Strength",
+   "pob_flag": "Damage INC per 10 Strength",
+   "engine": 1,
+   "pob": 1,
+   "agree": true,
+   "expected_difference": false
+  },
+  {
+   "variant": "strength 17",
+   "wording": "per 10 Strength",
+   "pob_flag": "Damage INC per 10 Strength",
+   "engine": 1,
+   "pob": 1,
+   "agree": true,
+   "expected_difference": false
+  },
+  {
+   "variant": "strength 26",
+   "wording": "per 10 Strength",
+   "pob_flag": "Damage INC per 10 Strength",
+   "engine": 2,
+   "pob": 2,
+   "agree": true,
+   "expected_difference": false
+  },
+  {
+   "variant": "strength 27",
+   "wording": "per 10 Strength",
+   "pob_flag": "Damage INC per 10 Strength",
+   "engine": 2,
+   "pob": 2,
+   "agree": true,
+   "expected_difference": false
   }
  ]
 }
