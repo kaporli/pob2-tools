@@ -37,6 +37,10 @@ and unused ascendancies.
 
 ## Which reader decides
 
+The rule for every reader: a stat is `modeled` only when a `ClientScorer` path consumes it (the hit, defence or survival path, in the default
+scorer or in an opt-in one such as `score_uptime`, `mana=` or `flasks=`). A stat an opt-in reader reads that no scoring path consumes in
+full is `partial` with the reader and the reason named.
+
 1. Skill stats: a stat is modeled when an engine skill reader names it: the damage levels (`damage_levels._STAT`), the conversions
    (`skill_conversions.STAT_MAP`, the area flag), the geometry (`skill_geometry.STATS_4` and `FLAGS`) and the charges
    (`skill_charges.STATS`). A minion skill (a `delivery` skill of the minions and companions family) is read by the opt-in minion model
@@ -52,7 +56,9 @@ and unused ascendancies.
    stat changes the area, an ailment stat changes what a hit applies, a gate stat gates rows). A support is `modeled` when the v4 survey
    models it and every stat is modeled, `partial` when some stat is modeled, `missing` otherwise.
 3. Mod stats: the minion modifier stats (`minions.claims`: parent stats such as `minion_damage_+%`, applied to a minion actor and scored by
-   the minion hit and defence models) are modeled before the lexicon is asked; then the gear locals (`gear._LOCAL`, `gear._LOCAL_ARMOUR`), then the keystone rules, then the stat lexicon version 2 (the
+   the minion hit and defence models) are modeled before the lexicon is asked; then the gear locals (`gear._LOCAL`, `gear._LOCAL_ARMOUR`), the flask and charm
+   stats the opt-in flask model reads (`combat.flasks.claims()`: a flask's own stats on flask-domain mods, the global ones on items, passives and
+   jewels; see `docs/specs/flasks.md`), then the keystone rules, then the stat lexicon version 2 (the
    round 3 opt-in): `client_stats.derive` and `client_stats.rows`. A row is modeled only when it has a consumer, its row name is traced
    to a scoring path, and each condition of the row is evaluated.
    * Scoring paths (`SCORED` in the script, each with the module that reads it): the hit rows (`combat/modifiers.py`), the attributes,

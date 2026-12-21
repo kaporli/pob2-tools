@@ -11,29 +11,41 @@ Steam build 27491293, schema `b7b9b258...`. Snapshot hashes (SHA-256): `client_s
 
 | Category | Coverage | modeled | partial | conditional | neutral | ignored | gate | missing | Units |
 |---|---|---|---|---|---|---|---|---|---|
-| overall (pooled, CI tracked) | 17.69% | 5106 | 292 | 2416 | 34 | 102 | 2 | 20915 | 28867 |
+| overall (pooled, CI tracked) | 19.18% | 5536 | 364 | 2387 | 34 | 102 | 2 | 20442 | 28867 |
 | skills | 10.18% | 772 | 0 | 0 | 0 | 0 | 0 | 6813 | 7585 |
 | supports | 9.82% | 152 | 0 | 0 | 34 | 102 | 2 | 1258 | 1548 |
-| mods (rollable, unique, implicit, runes, soul cores) | 23.95% | 3165 | 270 | 1020 | 0 | 0 | 0 | 8762 | 13217 |
-| passives (tree, ascendancies, keystones) | 15.61% | 1017 | 22 | 1396 | 0 | 0 | 0 | 4082 | 6517 |
-| balanced (mean of the four) | 14.89% | | | | | | | | |
-| mechanic families (mean of 35) | 16.33% | | | | | | | | |
+| mods (rollable, unique, implicit, runes, soul cores) | 26.13% | 3453 | 315 | 1003 | 0 | 0 | 0 | 8446 | 13217 |
+| passives (tree, ascendancies, keystones) | 17.78% | 1159 | 49 | 1384 | 0 | 0 | 0 | 3925 | 6517 |
+| balanced (mean of the four) | 15.98% | | | | | | | | |
+| mechanic families (mean of 35) | 18.01% | | | | | | | | |
 
 Statuses: `partial` is scored only in an opt-in model (Mana) or a mix; `conditional` needs a condition nothing evaluates;
 `neutral`, `ignored` and `gate` are support stats the catalog sets apart and does not apply; `missing` has no reader, no consumer
-or no scoring path. A condition counts as modeled only when the uptime model (`combat.uptime.classify`, opt-in) evaluates it: 119
-mod and node units (76 hit rows, 43 survival rows). Enemy states are caller inputs and stay conditional.
+or no scoring path. A condition counts as modeled only when the uptime model (`combat.uptime.classify`, opt-in) evaluates it: 148
+mod and node units (102 hit rows, 46 survival rows). Enemy states are caller inputs and stay conditional.
 
 Entities: skills 2 modeled, 273 partial, 444 missing of 719. A skill is modeled only when every one of
 its stats has an engine reader, so the skill number is low by construction. Supports (catalog v4) 27 modeled, 97 partial,
 661 missing of 785; a support with a neutral, ignored or gate stat is partial.
 
-Groups: item prefix mods 40.08%, item suffix 17.56%, item unique 21.53%, item implicit
-9.31% (each base implicit counted once), runes 24.11% (bonded 24.04%), soul cores
-12.09%, flask mods 0% (no flask model), crafted unique 51.35%, reforged and conqueror mods 0%. Passives: small
-13.32%, notable 11.84%, ascendancy small 24.79%, ascendancy notable
-1.38%, keystone 15.79%. Skills: hit skills 19.49% of their stats (gems), item-granted
-19.28%, ascendancy-granted 30.30%; minion delivery 0.86% to 4.49% by grant (the stats the opt-in minion model reads), other delivery and effect families 0%. Deployed skills (#333): the nine PoB-compared deployers, their hit children, four mod stats and one support stat are modeled in the opt-in deployables model (17.37% to 17.69% overall; `docs/specs/deployables.md`).
+Groups: item prefix mods 42.38%, item suffix 23.54%, item unique 23.28%, item implicit
+12.50% (each base implicit counted once), runes 25.89% (bonded 25.40%), soul cores
+12.09%, flask mods 51.85% prefix, 72.50% suffix, 32.84% unique, 100.00% implicit (#332 flask model, ClientScorer flasks=), crafted unique 51.35%, reforged and conqueror mods 0%. Passives: small
+18.87%, notable 15.63%, ascendancy small 29.91%, ascendancy notable
+1.84%, keystone 15.79%. Skills: hit skills 19.49% of their stats (gems), item-granted
+19.28%, ascendancy-granted 30.30%; minion delivery 0.86% to 4.49% by grant (the stats the opt-in minion model reads), other delivery and effect families 0%. Deployed skills (#333): the nine oracle-compared deployers, their hit children, four mod stats and one support stat are modeled in the opt-in deployables model (18.86% to 19.18% overall; `docs/specs/deployables.md`).
+
+## Change in #332 (flasks and charms)
+
+Against main before this PR (overall 17.37%, modeled 5013, partial 292, mods 23.80%, passives 14.96%, balanced 14.55%, families mean 16.01%):
+overall 18.86% (modeled 5443, partial 364), mods 25.97%, passives 17.14%, balanced 15.64%,
+families mean 17.68%. The "flasks and charms" family went from 0.14% (1 of 711 units) to 52.16% (386 of 740).
+
+A unit counts as modeled only when a `ClientScorer` path consumes it (`ClientScorer(flasks=)`, `Build.flasks`): recovery and charges reach the
+survival timeline, the effects reach the defence pools, the flask uptimes reach the hit rows through `score_uptime`. A flask's own stats
+count only on flask-domain mods; the global ones on items, passives and jewels. Stats the model reads that no scoring path consumes in full are
+`partial` with their reason: Mana recovery (only a Mind Over Matter Mana pool reads it) and block from a flask (the scorer's profile hit
+declares no source). Spec `docs/specs/flasks.md`, reference checks `docs/evidence/flasks-332/`.
 
 ## Top 15 work packages by distinct stats unlocked
 
@@ -42,16 +54,16 @@ Groups: item prefix mods 40.08%, item suffix 17.56%, item unique 21.53%, item im
 | 1 | auras, buffs and reservation | 609 | 1461 |
 | 2 | triggers and meta skills | 602 | 1518 |
 | 3 | minions and companions | 559 | 1284 |
-| 4 | conditions and enemy states | 503 | 2573 |
-| 5 | charges and resource economy | 394 | 887 |
+| 4 | conditions and enemy states | 490 | 2544 |
+| 5 | charges and resource economy | 391 | 857 |
 | 6 | shock, freeze, chill and electrocute | 334 | 1062 |
-| 7 | flasks and charms | 270 | 710 |
-| 8 | totems, ballistae and banners | 261 | 645 |
-| 9 | stun, pin and crowd control | 250 | 798 |
-| 10 | item properties | 250 | 429 |
-| 11 | light, visuals and other utility | 228 | 1233 |
-| 12 | traps and mines | 228 | 631 |
-| 13 | skill timing: cooldown, duration, speed, cost | 224 | 660 |
+| 7 | totems, ballistae and banners | 261 | 645 |
+| 8 | stun, pin and crowd control | 250 | 798 |
+| 9 | item properties | 250 | 429 |
+| 10 | light, visuals and other utility | 228 | 1233 |
+| 11 | traps and mines | 228 | 631 |
+| 12 | skill timing: cooldown, duration, speed, cost | 224 | 660 |
+| 13 | flasks and charms | 224 | 354 |
 | 14 | leech, regeneration and recovery | 223 | 1168 |
 | 15 | bleeding and poison | 212 | 586 |
 

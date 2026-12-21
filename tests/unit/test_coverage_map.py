@@ -301,6 +301,25 @@ def test_the_committed_record_is_well_formed():
     assert cm.validate_record(json.loads(record.read_text(encoding="utf-8"))) == []
 
 
+def test_flask_stats_are_claimed_from_the_engine_model():
+    """The flask and charm stats the opt-in model reads (#332) are imported from the engine, never listed here."""
+    from pob2opt.combat import flasks
+    own, glob, part_own, part_glob = cm.flask_claims()
+    assert own == flasks.claims(True) and glob == flasks.claims(False) and set(glob) < set(own)
+    assert part_own == flasks.partial_claims(True) and not set(part_own) & set(own)
+    assert "local_flask_mana_to_recover_+%" in part_own and "flask_mana_to_recover_+%" in part_glob
+    assert part_glob["flask_mana_to_recover_+%"][1].startswith("Mana recovery reaches the score only")
+    assert glob["flask_charges_gained_+%"] == flasks.READER and "ClientScorer" in flasks.READER
+    assert "local_flask_use_on_affected_by_freeze" in own and "local_flask_use_on_affected_by_freeze" not in glob
+    assert "local_flask_amount_to_recover_+%" not in glob  # an item or a node cannot carry a flask's own stat for the model
+
+
+def test_flask_wordings_count_as_evaluated_conditions():
+    for w in ("during any Flask Effect", "during any Mana Flask Effect", "while you have an active Charm",
+              "if you've used a Life Flask in the past 8 seconds", "if you've used a Flask in the past 8 seconds"):
+        assert cm.evaluated_condition(w), w
+    assert not cm.evaluated_condition("while you have an active Spirit")
+
 def test_the_minion_model_claims_minion_skill_stats_and_minion_mod_stats():
     """#330: stats the opt-in minion model reads are modeled, the others of a minion skill stay missing, the skill is partial."""
     data = collection()

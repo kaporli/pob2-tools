@@ -263,6 +263,14 @@ def gear_claims():
     return out
 
 
+def flask_claims():
+    """(modeled, modeled global, partial, partial global): the stats the opt-in flask model reads and `ClientScorer(flasks=)` consumes
+    (#332), each {stat id: reader} (partial: {stat id: (reader, reason)}). The model reads a flask's own stats only from the flask, and
+    the global ones from items, passives and jewels."""
+    from pob2opt.combat import flasks
+    return flasks.claims(True), flasks.claims(False), flasks.partial_claims(True), flasks.partial_claims(False)
+
+
 def family_of(stat, text=""):
     """(family, package text) of a stat id and its English description."""
     hay = stat + " | " + text
@@ -365,6 +373,7 @@ def analyse(data, lex_version=2):
     words = {k: _english(v) for k, v in texts.items()}
     claims_skill, claims_gear = skill_claims(), gear_claims()
     dep = deployed_claims(data.get("deployables"))
+    flask_own, flask_global, flask_part_own, flask_part_global = flask_claims()
     claims_minion_skill, claims_minion_mod = minion_claims()
     keystone = data["keystones"]
     units, entities = [], []
@@ -462,6 +471,11 @@ def analyse(data, lex_version=2):
         for stat in m["stats"]:
             if stat in claims_gear:
                 st, rd, why = "modeled", claims_gear[stat], ""
+            elif stat in (flask_own if m["domain"] == "flask" else flask_global):
+                st, rd, why = "modeled", (flask_own if m["domain"] == "flask" else flask_global)[stat], ""
+            elif stat in (flask_part_own if m["domain"] == "flask" else flask_part_global):
+                rd, why = (flask_part_own if m["domain"] == "flask" else flask_part_global)[stat]
+                st = "partial"
             else:
                 st, rd, why = derived(stat)
             unit("mods", m["id"], group, stat, st, rd, why)
@@ -480,7 +494,12 @@ def analyse(data, lex_version=2):
                               "reader": "keystone rules" if st != "missing" else "", "reason": k["reason"],
                               "family": family_of(stat, k["reason"] + " " + words.get(stat, ""))[0]})
                 continue
-            st, rd, why = derived(stat)
+            if stat in flask_global:
+                st, rd, why = "modeled", flask_global[stat], ""
+            elif stat in flask_part_global:
+                (rd, why), st = flask_part_global[stat], "partial"
+            else:
+                st, rd, why = derived(stat)
             unit("passives", n["id"], group, stat, st, rd, why)
         if n["granted_skill"]:
             units.append({"category": "passives", "entity": n["id"], "group": group, "stat": "<grants a skill>",

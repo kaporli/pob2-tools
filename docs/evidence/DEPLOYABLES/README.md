@@ -23,4 +23,4 @@ python scripts/coverage_map.py --install $game --tools $tools --cache <dir> --js
   --md docs/evidence/COVERAGE-MAP/coverage-map.md
 ```
 
-Coverage map: `docs/evidence/COVERAGE-MAP/` rerun, overall 17.37% to 17.69%.
+Coverage map: `docs/evidence/COVERAGE-MAP/` rerun, overall 18.86% to 19.18%.

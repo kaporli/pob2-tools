@@ -1,0 +1,1490 @@
+[{
+    "base":"Lesser Life Flask",
+    "base_data":{
+      "chargesMax":60,
+      "chargesUsed":10,
+      "duration":3,
+      "life":50
+    },
+    "data":{
+      "chargesMax":60,
+      "chargesUsed":10,
+      "duration":3,
+      "effectInc":0,
+      "gainBase":0,
+      "gainInc":0,
+      "gainMod":1,
+      "instantPerc":0,
+      "lifeAdditional":0,
+      "lifeBase":60,
+      "lifeGradual":60,
+      "lifeInstant":0,
+      "lifeTotal":60
+    },
+    "mods":[],
+    "name":"base Lesser Life Flask",
+    "parsed":true,
+    "quality":20
+  },{
+    "base":"Medium Life Flask",
+    "base_data":{
+      "chargesMax":65,
+      "chargesUsed":10,
+      "duration":5,
+      "life":90
+    },
+    "data":{
+      "chargesMax":65,
+      "chargesUsed":10,
+      "duration":5,
+      "effectInc":0,
+      "gainBase":0,
+      "gainInc":0,
+      "gainMod":1,
+      "instantPerc":0,
+      "lifeAdditional":0,
+      "lifeBase":108,
+      "lifeGradual":108,
+      "lifeInstant":0,
+      "lifeTotal":108
+    },
+    "mods":[],
+    "name":"base Medium Life Flask",
+    "parsed":true,
+    "quality":20
+  },{
+    "base":"Greater Life Flask",
+    "base_data":{
+      "chargesMax":70,
+      "chargesUsed":10,
+      "duration":4,
+      "life":150
+    },
+    "data":{
+      "chargesMax":70,
+      "chargesUsed":10,
+      "duration":4,
+      "effectInc":0,
+      "gainBase":0,
+      "gainInc":0,
+      "gainMod":1,
+      "instantPerc":0,
+      "lifeAdditional":0,
+      "lifeBase":180,
+      "lifeGradual":180,
+      "lifeInstant":0,
+      "lifeTotal":180
+    },
+    "mods":[],
+    "name":"base Greater Life Flask",
+    "parsed":true,
+    "quality":20
+  },{
+    "base":"Grand Life Flask",
+    "base_data":{
+      "chargesMax":75,
+      "chargesUsed":10,
+      "duration":5,
+      "life":260
+    },
+    "data":{
+      "chargesMax":75,
+      "chargesUsed":10,
+      "duration":5,
+      "effectInc":0,
+      "gainBase":0,
+      "gainInc":0,
+      "gainMod":1,
+      "instantPerc":0,
+      "lifeAdditional":0,
+      "lifeBase":312,
+      "lifeGradual":312,
+      "lifeInstant":0,
+      "lifeTotal":312
+    },
+    "mods":[],
+    "name":"base Grand Life Flask",
+    "parsed":true,
+    "quality":20
+  },{
+    "base":"Giant Life Flask",
+    "base_data":{
+      "chargesMax":75,
+      "chargesUsed":10,
+      "duration":4,
+      "life":340
+    },
+    "data":{
+      "chargesMax":75,
+      "chargesUsed":10,
+      "duration":4,
+      "effectInc":0,
+      "gainBase":0,
+      "gainInc":0,
+      "gainMod":1,
+      "instantPerc":0,
+      "lifeAdditional":0,
+      "lifeBase":408,
+      "lifeGradual":408,
+      "lifeInstant":0,
+      "lifeTotal":408
+    },
+    "mods":[],
+    "name":"base Giant Life Flask",
+    "parsed":true,
+    "quality":20
+  },{
+    "base":"Colossal Life Flask",
+    "base_data":{
+      "chargesMax":75,
+      "chargesUsed":10,
+      "duration":4,
+      "life":450
+    },
+    "data":{
+      "chargesMax":75,
+      "chargesUsed":10,
+      "duration":4,
+      "effectInc":0,
+      "gainBase":0,
+      "gainInc":0,
+      "gainMod":1,
+      "instantPerc":0,
+      "lifeAdditional":0,
+      "lifeBase":540,
+      "lifeGradual":540,
+      "lifeInstant":0,
+      "lifeTotal":540
+    },
+    "mods":[],
+    "name":"base Colossal Life Flask",
+    "parsed":true,
+    "quality":20
+  },{
+    "base":"Gargantuan Life Flask",
+    "base_data":{
+      "chargesMax":75,
+      "chargesUsed":10,
+      "duration":5,
+      "life":710
+    },
+    "data":{
+      "chargesMax":75,
+      "chargesUsed":10,
+      "duration":5,
+      "effectInc":0,
+      "gainBase":0,
+      "gainInc":0,
+      "gainMod":1,
+      "instantPerc":0,
+      "lifeAdditional":0,
+      "lifeBase":852,
+      "lifeGradual":852,
+      "lifeInstant":0,
+      "lifeTotal":852
+    },
+    "mods":[],
+    "name":"base Gargantuan Life Flask",
+    "parsed":true,
+    "quality":20
+  },{
+    "base":"Transcendent Life Flask",
+    "base_data":{
+      "chargesMax":75,
+      "chargesUsed":10,
+      "duration":4,
+      "life":840
+    },
+    "data":{
+      "chargesMax":75,
+      "chargesUsed":10,
+      "duration":4,
+      "effectInc":0,
+      "gainBase":0,
+      "gainInc":0,
+      "gainMod":1,
+      "instantPerc":0,
+      "lifeAdditional":0,
+      "lifeBase":1008,
+      "lifeGradual":1008,
+      "lifeInstant":0,
+      "lifeTotal":1008
+    },
+    "mods":[],
+    "name":"base Transcendent Life Flask",
+    "parsed":true,
+    "quality":20
+  },{
+    "base":"Ultimate Life Flask",
+    "base_data":{
+      "chargesMax":75,
+      "chargesUsed":10,
+      "duration":3,
+      "life":920
+    },
+    "data":{
+      "chargesMax":75,
+      "chargesUsed":10,
+      "duration":3,
+      "effectInc":0,
+      "gainBase":0,
+      "gainInc":0,
+      "gainMod":1,
+      "instantPerc":0,
+      "lifeAdditional":0,
+      "lifeBase":1104,
+      "lifeGradual":1104,
+      "lifeInstant":0,
+      "lifeTotal":1104
+    },
+    "mods":[],
+    "name":"base Ultimate Life Flask",
+    "parsed":true,
+    "quality":20
+  },{
+    "base":"Lesser Mana Flask",
+    "base_data":{
+      "chargesMax":60,
+      "chargesUsed":10,
+      "duration":2,
+      "mana":50
+    },
+    "data":{
+      "chargesMax":60,
+      "chargesUsed":10,
+      "duration":2,
+      "effectInc":0,
+      "gainBase":0,
+      "gainInc":0,
+      "gainMod":1,
+      "instantPerc":0,
+      "manaBase":60,
+      "manaGradual":60,
+      "manaInstant":0,
+      "manaTotal":60
+    },
+    "mods":[],
+    "name":"base Lesser Mana Flask",
+    "parsed":true,
+    "quality":20
+  },{
+    "base":"Medium Mana Flask",
+    "base_data":{
+      "chargesMax":65,
+      "chargesUsed":10,
+      "duration":3,
+      "mana":70
+    },
+    "data":{
+      "chargesMax":65,
+      "chargesUsed":10,
+      "duration":3,
+      "effectInc":0,
+      "gainBase":0,
+      "gainInc":0,
+      "gainMod":1,
+      "instantPerc":0,
+      "manaBase":84,
+      "manaGradual":84,
+      "manaInstant":0,
+      "manaTotal":84
+    },
+    "mods":[],
+    "name":"base Medium Mana Flask",
+    "parsed":true,
+    "quality":20
+  },{
+    "base":"Greater Mana Flask",
+    "base_data":{
+      "chargesMax":70,
+      "chargesUsed":10,
+      "duration":2.5,
+      "mana":90
+    },
+    "data":{
+      "chargesMax":70,
+      "chargesUsed":10,
+      "duration":2.5,
+      "effectInc":0,
+      "gainBase":0,
+      "gainInc":0,
+      "gainMod":1,
+      "instantPerc":0,
+      "manaBase":108,
+      "manaGradual":108,
+      "manaInstant":0,
+      "manaTotal":108
+    },
+    "mods":[],
+    "name":"base Greater Mana Flask",
+    "parsed":true,
+    "quality":20
+  },{
+    "base":"Grand Mana Flask",
+    "base_data":{
+      "chargesMax":75,
+      "chargesUsed":10,
+      "duration":2.5,
+      "mana":110
+    },
+    "data":{
+      "chargesMax":75,
+      "chargesUsed":10,
+      "duration":2.5,
+      "effectInc":0,
+      "gainBase":0,
+      "gainInc":0,
+      "gainMod":1,
+      "instantPerc":0,
+      "manaBase":132,
+      "manaGradual":132,
+      "manaInstant":0,
+      "manaTotal":132
+    },
+    "mods":[],
+    "name":"base Grand Mana Flask",
+    "parsed":true,
+    "quality":20
+  },{
+    "base":"Giant Mana Flask",
+    "base_data":{
+      "chargesMax":75,
+      "chargesUsed":10,
+      "duration":3.5,
+      "mana":165
+    },
+    "data":{
+      "chargesMax":75,
+      "chargesUsed":10,
+      "duration":3.5,
+      "effectInc":0,
+      "gainBase":0,
+      "gainInc":0,
+      "gainMod":1,
+      "instantPerc":0,
+      "manaBase":198,
+      "manaGradual":198,
+      "manaInstant":0,
+      "manaTotal":198
+    },
+    "mods":[],
+    "name":"base Giant Mana Flask",
+    "parsed":true,
+    "quality":20
+  },{
+    "base":"Colossal Mana Flask",
+    "base_data":{
+      "chargesMax":75,
+      "chargesUsed":10,
+      "duration":2.5,
+      "mana":165
+    },
+    "data":{
+      "chargesMax":75,
+      "chargesUsed":10,
+      "duration":2.5,
+      "effectInc":0,
+      "gainBase":0,
+      "gainInc":0,
+      "gainMod":1,
+      "instantPerc":0,
+      "manaBase":198,
+      "manaGradual":198,
+      "manaInstant":0,
+      "manaTotal":198
+    },
+    "mods":[],
+    "name":"base Colossal Mana Flask",
+    "parsed":true,
+    "quality":20
+  },{
+    "base":"Gargantuan Mana Flask",
+    "base_data":{
+      "chargesMax":75,
+      "chargesUsed":10,
+      "duration":2,
+      "mana":185
+    },
+    "data":{
+      "chargesMax":75,
+      "chargesUsed":10,
+      "duration":2,
+      "effectInc":0,
+      "gainBase":0,
+      "gainInc":0,
+      "gainMod":1,
+      "instantPerc":0,
+      "manaBase":222,
+      "manaGradual":222,
+      "manaInstant":0,
+      "manaTotal":222
+    },
+    "mods":[],
+    "name":"base Gargantuan Mana Flask",
+    "parsed":true,
+    "quality":20
+  },{
+    "base":"Transcendent Mana Flask",
+    "base_data":{
+      "chargesMax":75,
+      "chargesUsed":10,
+      "duration":3.5,
+      "mana":285
+    },
+    "data":{
+      "chargesMax":75,
+      "chargesUsed":10,
+      "duration":3.5,
+      "effectInc":0,
+      "gainBase":0,
+      "gainInc":0,
+      "gainMod":1,
+      "instantPerc":0,
+      "manaBase":342,
+      "manaGradual":342,
+      "manaInstant":0,
+      "manaTotal":342
+    },
+    "mods":[],
+    "name":"base Transcendent Mana Flask",
+    "parsed":true,
+    "quality":20
+  },{
+    "base":"Ultimate Mana Flask",
+    "base_data":{
+      "chargesMax":75,
+      "chargesUsed":10,
+      "duration":3,
+      "mana":310
+    },
+    "data":{
+      "chargesMax":75,
+      "chargesUsed":10,
+      "duration":3,
+      "effectInc":0,
+      "gainBase":0,
+      "gainInc":0,
+      "gainMod":1,
+      "instantPerc":0,
+      "manaBase":372,
+      "manaGradual":372,
+      "manaInstant":0,
+      "manaTotal":372
+    },
+    "mods":[],
+    "name":"base Ultimate Mana Flask",
+    "parsed":true,
+    "quality":20
+  },{
+    "base":"Thawing Charm",
+    "base_data":{
+      "chargesMax":40,
+      "chargesUsed":40,
+      "duration":3
+    },
+    "data":{
+      "chargesMax":40,
+      "chargesUsed":40,
+      "duration":3,
+      "effectInc":0,
+      "gainBase":0,
+      "gainInc":0,
+      "gainMod":1
+    },
+    "mods":[],
+    "name":"base Thawing Charm",
+    "parsed":true,
+    "quality":0
+  },{
+    "base":"Staunching Charm",
+    "base_data":{
+      "chargesMax":40,
+      "chargesUsed":30,
+      "duration":3
+    },
+    "data":{
+      "chargesMax":40,
+      "chargesUsed":30,
+      "duration":3,
+      "effectInc":0,
+      "gainBase":0,
+      "gainInc":0,
+      "gainMod":1
+    },
+    "mods":[],
+    "name":"base Staunching Charm",
+    "parsed":true,
+    "quality":0
+  },{
+    "base":"Antidote Charm",
+    "base_data":{
+      "chargesMax":40,
+      "chargesUsed":20,
+      "duration":3
+    },
+    "data":{
+      "chargesMax":40,
+      "chargesUsed":20,
+      "duration":3,
+      "effectInc":0,
+      "gainBase":0,
+      "gainInc":0,
+      "gainMod":1
+    },
+    "mods":[],
+    "name":"base Antidote Charm",
+    "parsed":true,
+    "quality":0
+  },{
+    "base":"Dousing Charm",
+    "base_data":{
+      "chargesMax":40,
+      "chargesUsed":30,
+      "duration":3
+    },
+    "data":{
+      "chargesMax":40,
+      "chargesUsed":30,
+      "duration":3,
+      "effectInc":0,
+      "gainBase":0,
+      "gainInc":0,
+      "gainMod":1
+    },
+    "mods":[],
+    "name":"base Dousing Charm",
+    "parsed":true,
+    "quality":0
+  },{
+    "base":"Grounding Charm",
+    "base_data":{
+      "chargesMax":40,
+      "chargesUsed":30,
+      "duration":3
+    },
+    "data":{
+      "chargesMax":40,
+      "chargesUsed":30,
+      "duration":3,
+      "effectInc":0,
+      "gainBase":0,
+      "gainInc":0,
+      "gainMod":1
+    },
+    "mods":[],
+    "name":"base Grounding Charm",
+    "parsed":true,
+    "quality":0
+  },{
+    "base":"Stone Charm",
+    "base_data":{
+      "chargesMax":40,
+      "chargesUsed":20,
+      "duration":3
+    },
+    "data":{
+      "chargesMax":40,
+      "chargesUsed":20,
+      "duration":3,
+      "effectInc":0,
+      "gainBase":0,
+      "gainInc":0,
+      "gainMod":1
+    },
+    "mods":[],
+    "name":"base Stone Charm",
+    "parsed":true,
+    "quality":0
+  },{
+    "base":"Silver Charm",
+    "base_data":{
+      "chargesMax":40,
+      "chargesUsed":20,
+      "duration":3
+    },
+    "data":{
+      "chargesMax":40,
+      "chargesUsed":20,
+      "duration":3,
+      "effectInc":0,
+      "gainBase":0,
+      "gainInc":0,
+      "gainMod":1
+    },
+    "mods":[],
+    "name":"base Silver Charm",
+    "parsed":true,
+    "quality":0
+  },{
+    "base":"Ruby Charm",
+    "base_data":{
+      "chargesMax":40,
+      "chargesUsed":20,
+      "duration":4
+    },
+    "data":{
+      "chargesMax":40,
+      "chargesUsed":20,
+      "duration":4,
+      "effectInc":0,
+      "gainBase":0,
+      "gainInc":0,
+      "gainMod":1
+    },
+    "mods":[],
+    "name":"base Ruby Charm",
+    "parsed":true,
+    "quality":0
+  },{
+    "base":"Sapphire Charm",
+    "base_data":{
+      "chargesMax":40,
+      "chargesUsed":20,
+      "duration":4
+    },
+    "data":{
+      "chargesMax":40,
+      "chargesUsed":20,
+      "duration":4,
+      "effectInc":0,
+      "gainBase":0,
+      "gainInc":0,
+      "gainMod":1
+    },
+    "mods":[],
+    "name":"base Sapphire Charm",
+    "parsed":true,
+    "quality":0
+  },{
+    "base":"Topaz Charm",
+    "base_data":{
+      "chargesMax":40,
+      "chargesUsed":20,
+      "duration":4
+    },
+    "data":{
+      "chargesMax":40,
+      "chargesUsed":20,
+      "duration":4,
+      "effectInc":0,
+      "gainBase":0,
+      "gainInc":0,
+      "gainMod":1
+    },
+    "mods":[],
+    "name":"base Topaz Charm",
+    "parsed":true,
+    "quality":0
+  },{
+    "base":"Amethyst Charm",
+    "base_data":{
+      "chargesMax":40,
+      "chargesUsed":30,
+      "duration":4
+    },
+    "data":{
+      "chargesMax":40,
+      "chargesUsed":30,
+      "duration":4,
+      "effectInc":0,
+      "gainBase":0,
+      "gainInc":0,
+      "gainMod":1
+    },
+    "mods":[],
+    "name":"base Amethyst Charm",
+    "parsed":true,
+    "quality":0
+  },{
+    "base":"Golden Charm",
+    "base_data":{
+      "chargesMax":80,
+      "chargesUsed":80,
+      "duration":1
+    },
+    "data":{
+      "chargesMax":80,
+      "chargesUsed":80,
+      "duration":1,
+      "effectInc":0,
+      "gainBase":0,
+      "gainInc":0,
+      "gainMod":1
+    },
+    "mods":[],
+    "name":"base Golden Charm",
+    "parsed":true,
+    "quality":0
+  },{
+    "base":"Cleansing Charm",
+    "base_data":{
+      "chargesMax":40,
+      "chargesUsed":20,
+      "duration":3
+    },
+    "data":{
+      "chargesMax":40,
+      "chargesUsed":20,
+      "duration":3,
+      "effectInc":0,
+      "gainBase":0,
+      "gainInc":0,
+      "gainMod":1
+    },
+    "mods":[],
+    "name":"base Cleansing Charm",
+    "parsed":true,
+    "quality":0
+  },{
+    "base":"Greater Life Flask",
+    "base_data":{
+      "chargesMax":70,
+      "chargesUsed":10,
+      "duration":4,
+      "life":150
+    },
+    "data":{
+      "chargesMax":70,
+      "chargesUsed":10,
+      "duration":4,
+      "effectInc":0,
+      "gainBase":0,
+      "gainInc":0,
+      "gainMod":1,
+      "instantPerc":0,
+      "lifeAdditional":0,
+      "lifeBase":216,
+      "lifeGradual":216,
+      "lifeInstant":0,
+      "lifeTotal":216
+    },
+    "mods":[{
+        "line":"20% increased Amount Recovered"
+      }],
+    "name":"amount_20 Greater Life Flask",
+    "parsed":true,
+    "quality":20
+  },{
+    "base":"Greater Life Flask",
+    "base_data":{
+      "chargesMax":70,
+      "chargesUsed":10,
+      "duration":4,
+      "life":150
+    },
+    "data":{
+      "chargesMax":70,
+      "chargesUsed":10,
+      "duration":4,
+      "effectInc":0,
+      "gainBase":0,
+      "gainInc":0,
+      "gainMod":1,
+      "instantPerc":0,
+      "lifeAdditional":0,
+      "lifeBase":153,
+      "lifeGradual":153,
+      "lifeInstant":0,
+      "lifeTotal":153
+    },
+    "mods":[{
+        "line":"15% reduced Amount Recovered"
+      }],
+    "name":"amount_neg Greater Life Flask",
+    "parsed":true,
+    "quality":20
+  },{
+    "base":"Greater Life Flask",
+    "base_data":{
+      "chargesMax":70,
+      "chargesUsed":10,
+      "duration":4,
+      "life":150
+    },
+    "data":{
+      "chargesMax":70,
+      "chargesUsed":10,
+      "duration":3.1,
+      "effectInc":0,
+      "gainBase":0,
+      "gainInc":0,
+      "gainMod":1,
+      "instantPerc":0,
+      "lifeAdditional":0,
+      "lifeBase":180,
+      "lifeGradual":180,
+      "lifeInstant":0,
+      "lifeTotal":180
+    },
+    "mods":[{
+        "line":"30% increased Recovery rate"
+      }],
+    "name":"speed_30 Greater Life Flask",
+    "parsed":true,
+    "quality":20
+  },{
+    "base":"Greater Life Flask",
+    "base_data":{
+      "chargesMax":70,
+      "chargesUsed":10,
+      "duration":4,
+      "life":150
+    },
+    "data":{
+      "chargesMax":87.5,
+      "chargesUsed":10,
+      "duration":4,
+      "effectInc":0,
+      "gainBase":0,
+      "gainInc":0,
+      "gainMod":1,
+      "instantPerc":0,
+      "lifeAdditional":0,
+      "lifeBase":180,
+      "lifeGradual":180,
+      "lifeInstant":0,
+      "lifeTotal":180
+    },
+    "mods":[{
+        "line":"25% increased maximum Charges"
+      }],
+    "name":"max_25 Greater Life Flask",
+    "parsed":true,
+    "quality":20
+  },{
+    "base":"Greater Life Flask",
+    "base_data":{
+      "chargesMax":70,
+      "chargesUsed":10,
+      "duration":4,
+      "life":150
+    },
+    "data":{
+      "chargesMax":70,
+      "chargesUsed":8,
+      "duration":4,
+      "effectInc":0,
+      "gainBase":0,
+      "gainInc":0,
+      "gainMod":1,
+      "instantPerc":0,
+      "lifeAdditional":0,
+      "lifeBase":180,
+      "lifeGradual":180,
+      "lifeInstant":0,
+      "lifeTotal":180
+    },
+    "mods":[{
+        "line":"20% reduced Charges per use"
+      }],
+    "name":"used_neg_20 Greater Life Flask",
+    "parsed":true,
+    "quality":20
+  },{
+    "base":"Greater Life Flask",
+    "base_data":{
+      "chargesMax":70,
+      "chargesUsed":10,
+      "duration":4,
+      "life":150
+    },
+    "data":{
+      "chargesMax":70,
+      "chargesUsed":14,
+      "duration":4,
+      "effectInc":0,
+      "gainBase":0,
+      "gainInc":0,
+      "gainMod":1,
+      "instantPerc":0,
+      "lifeAdditional":0,
+      "lifeBase":180,
+      "lifeGradual":180,
+      "lifeInstant":0,
+      "lifeTotal":180
+    },
+    "mods":[{
+        "line":"40% increased Charges per use"
+      }],
+    "name":"used_40 Greater Life Flask",
+    "parsed":true,
+    "quality":20
+  },{
+    "base":"Greater Life Flask",
+    "base_data":{
+      "chargesMax":70,
+      "chargesUsed":10,
+      "duration":4,
+      "life":150
+    },
+    "data":{
+      "chargesMax":70,
+      "chargesUsed":10,
+      "duration":4,
+      "effectInc":0,
+      "gainBase":0,
+      "gainInc":0,
+      "gainMod":1,
+      "instantPerc":50,
+      "lifeAdditional":0,
+      "lifeBase":180,
+      "lifeGradual":90,
+      "lifeInstant":90,
+      "lifeTotal":180
+    },
+    "mods":[{
+        "line":"50% of Recovery applied Instantly"
+      }],
+    "name":"instant_50 Greater Life Flask",
+    "parsed":true,
+    "quality":20
+  },{
+    "base":"Greater Life Flask",
+    "base_data":{
+      "chargesMax":70,
+      "chargesUsed":10,
+      "duration":4,
+      "life":150
+    },
+    "data":{
+      "chargesMax":70,
+      "chargesUsed":10,
+      "duration":4,
+      "effectInc":0,
+      "gainBase":0,
+      "gainInc":0,
+      "gainMod":1,
+      "instantPerc":100,
+      "lifeAdditional":0,
+      "lifeBase":180,
+      "lifeGradual":0,
+      "lifeInstant":180,
+      "lifeTotal":180
+    },
+    "mods":[{
+        "line":"100% of Recovery applied Instantly"
+      }],
+    "name":"instant_100 Greater Life Flask",
+    "parsed":true,
+    "quality":20
+  },{
+    "base":"Greater Life Flask",
+    "base_data":{
+      "chargesMax":70,
+      "chargesUsed":10,
+      "duration":4,
+      "life":150
+    },
+    "data":{
+      "chargesMax":70,
+      "chargesUsed":10,
+      "duration":4,
+      "effectInc":0,
+      "gainBase":0,
+      "gainInc":30,
+      "gainMod":1,
+      "instantPerc":0,
+      "lifeAdditional":0,
+      "lifeBase":180,
+      "lifeGradual":180,
+      "lifeInstant":0,
+      "lifeTotal":180
+    },
+    "mods":[{
+        "line":"30% increased Charges gained"
+      }],
+    "name":"gain_30 Greater Life Flask",
+    "parsed":true,
+    "quality":20
+  },{
+    "base":"Greater Life Flask",
+    "base_data":{
+      "chargesMax":70,
+      "chargesUsed":10,
+      "duration":4,
+      "life":150
+    },
+    "data":{
+      "chargesMax":70,
+      "chargesUsed":10,
+      "duration":4,
+      "effectInc":0,
+      "gainBase":0.5,
+      "gainInc":0,
+      "gainMod":1,
+      "instantPerc":0,
+      "lifeAdditional":0,
+      "lifeBase":180,
+      "lifeGradual":180,
+      "lifeInstant":0,
+      "lifeTotal":180
+    },
+    "mods":[{
+        "line":"Gains 0.5 Charges per Second"
+      }],
+    "name":"per_minute_30 Greater Life Flask",
+    "parsed":true,
+    "quality":20
+  },{
+    "base":"Greater Life Flask",
+    "base_data":{
+      "chargesMax":70,
+      "chargesUsed":10,
+      "duration":4,
+      "life":150
+    },
+    "data":{
+      "chargesMax":70,
+      "chargesUsed":10,
+      "duration":4.8,
+      "effectInc":0,
+      "gainBase":0,
+      "gainInc":0,
+      "gainMod":1,
+      "instantPerc":0,
+      "lifeAdditional":0,
+      "lifeBase":180,
+      "lifeGradual":180,
+      "lifeInstant":0,
+      "lifeTotal":180
+    },
+    "mods":[{
+        "line":"20% increased Duration"
+      }],
+    "name":"duration_20 Greater Life Flask",
+    "parsed":true,
+    "quality":20
+  },{
+    "base":"Greater Life Flask",
+    "base_data":{
+      "chargesMax":70,
+      "chargesUsed":10,
+      "duration":4,
+      "life":150
+    },
+    "data":{
+      "chargesMax":77,
+      "chargesUsed":9,
+      "duration":3.3,
+      "effectInc":0,
+      "gainBase":0,
+      "gainInc":0,
+      "gainMod":1,
+      "instantPerc":0,
+      "lifeAdditional":0,
+      "lifeBase":234,
+      "lifeGradual":234,
+      "lifeInstant":0,
+      "lifeTotal":234
+    },
+    "mods":[{
+        "line":"30% increased Amount Recovered"
+      },{
+        "line":"20% increased Recovery rate"
+      },{
+        "line":"10% increased maximum Charges"
+      },{
+        "line":"10% reduced Charges per use"
+      }],
+    "name":"combo Greater Life Flask",
+    "parsed":true,
+    "quality":20
+  },{
+    "base":"Medium Mana Flask",
+    "base_data":{
+      "chargesMax":65,
+      "chargesUsed":10,
+      "duration":3,
+      "mana":70
+    },
+    "data":{
+      "chargesMax":65,
+      "chargesUsed":10,
+      "duration":3,
+      "effectInc":0,
+      "gainBase":0,
+      "gainInc":0,
+      "gainMod":1,
+      "instantPerc":0,
+      "manaBase":100.8,
+      "manaGradual":100.8,
+      "manaInstant":0,
+      "manaTotal":100.8
+    },
+    "mods":[{
+        "line":"20% increased Amount Recovered"
+      }],
+    "name":"amount_20 Medium Mana Flask",
+    "parsed":true,
+    "quality":20
+  },{
+    "base":"Medium Mana Flask",
+    "base_data":{
+      "chargesMax":65,
+      "chargesUsed":10,
+      "duration":3,
+      "mana":70
+    },
+    "data":{
+      "chargesMax":65,
+      "chargesUsed":10,
+      "duration":2.3,
+      "effectInc":0,
+      "gainBase":0,
+      "gainInc":0,
+      "gainMod":1,
+      "instantPerc":0,
+      "manaBase":84,
+      "manaGradual":84,
+      "manaInstant":0,
+      "manaTotal":84
+    },
+    "mods":[{
+        "line":"30% increased Recovery rate"
+      }],
+    "name":"speed_30 Medium Mana Flask",
+    "parsed":true,
+    "quality":20
+  },{
+    "base":"Medium Mana Flask",
+    "base_data":{
+      "chargesMax":65,
+      "chargesUsed":10,
+      "duration":3,
+      "mana":70
+    },
+    "data":{
+      "chargesMax":81.25,
+      "chargesUsed":10,
+      "duration":3,
+      "effectInc":0,
+      "gainBase":0,
+      "gainInc":0,
+      "gainMod":1,
+      "instantPerc":0,
+      "manaBase":84,
+      "manaGradual":84,
+      "manaInstant":0,
+      "manaTotal":84
+    },
+    "mods":[{
+        "line":"25% increased maximum Charges"
+      }],
+    "name":"max_25 Medium Mana Flask",
+    "parsed":true,
+    "quality":20
+  },{
+    "base":"Medium Mana Flask",
+    "base_data":{
+      "chargesMax":65,
+      "chargesUsed":10,
+      "duration":3,
+      "mana":70
+    },
+    "data":{
+      "chargesMax":65,
+      "chargesUsed":8,
+      "duration":3,
+      "effectInc":0,
+      "gainBase":0,
+      "gainInc":0,
+      "gainMod":1,
+      "instantPerc":0,
+      "manaBase":84,
+      "manaGradual":84,
+      "manaInstant":0,
+      "manaTotal":84
+    },
+    "mods":[{
+        "line":"20% reduced Charges per use"
+      }],
+    "name":"used_neg_20 Medium Mana Flask",
+    "parsed":true,
+    "quality":20
+  },{
+    "base":"Medium Mana Flask",
+    "base_data":{
+      "chargesMax":65,
+      "chargesUsed":10,
+      "duration":3,
+      "mana":70
+    },
+    "data":{
+      "chargesMax":65,
+      "chargesUsed":10,
+      "duration":3,
+      "effectInc":0,
+      "gainBase":0,
+      "gainInc":0,
+      "gainMod":1,
+      "instantPerc":50,
+      "manaBase":84,
+      "manaGradual":42,
+      "manaInstant":42,
+      "manaTotal":84
+    },
+    "mods":[{
+        "line":"50% of Recovery applied Instantly"
+      }],
+    "name":"instant_50 Medium Mana Flask",
+    "parsed":true,
+    "quality":20
+  },{
+    "base":"Medium Mana Flask",
+    "base_data":{
+      "chargesMax":65,
+      "chargesUsed":10,
+      "duration":3,
+      "mana":70
+    },
+    "data":{
+      "chargesMax":65,
+      "chargesUsed":10,
+      "duration":3.6,
+      "effectInc":0,
+      "gainBase":0,
+      "gainInc":0,
+      "gainMod":1,
+      "instantPerc":0,
+      "manaBase":84,
+      "manaGradual":84,
+      "manaInstant":0,
+      "manaTotal":84
+    },
+    "mods":[{
+        "line":"20% increased Duration"
+      }],
+    "name":"duration_20 Medium Mana Flask",
+    "parsed":true,
+    "quality":20
+  },{
+    "base":"Medium Mana Flask",
+    "base_data":{
+      "chargesMax":65,
+      "chargesUsed":10,
+      "duration":3,
+      "mana":70
+    },
+    "data":{
+      "chargesMax":71.5,
+      "chargesUsed":9,
+      "duration":2.5,
+      "effectInc":0,
+      "gainBase":0,
+      "gainInc":0,
+      "gainMod":1,
+      "instantPerc":0,
+      "manaBase":109.2,
+      "manaGradual":109.2,
+      "manaInstant":0,
+      "manaTotal":109.2
+    },
+    "mods":[{
+        "line":"30% increased Amount Recovered"
+      },{
+        "line":"20% increased Recovery rate"
+      },{
+        "line":"10% increased maximum Charges"
+      },{
+        "line":"10% reduced Charges per use"
+      }],
+    "name":"combo Medium Mana Flask",
+    "parsed":true,
+    "quality":20
+  },{
+    "base":"Ruby Charm",
+    "base_data":{
+      "chargesMax":40,
+      "chargesUsed":20,
+      "duration":4
+    },
+    "data":{
+      "chargesMax":40,
+      "chargesUsed":20,
+      "duration":4.8,
+      "effectInc":0,
+      "gainBase":0,
+      "gainInc":0,
+      "gainMod":1
+    },
+    "mods":[{
+        "line":"20% increased Duration"
+      }],
+    "name":"duration_20 Ruby Charm",
+    "parsed":true,
+    "quality":0
+  },{
+    "base":"Ruby Charm",
+    "base_data":{
+      "chargesMax":40,
+      "chargesUsed":20,
+      "duration":4
+    },
+    "data":{
+      "chargesMax":50,
+      "chargesUsed":20,
+      "duration":4,
+      "effectInc":0,
+      "gainBase":0,
+      "gainInc":0,
+      "gainMod":1
+    },
+    "mods":[{
+        "line":"25% increased maximum Charges"
+      }],
+    "name":"max_25 Ruby Charm",
+    "parsed":true,
+    "quality":0
+  },{
+    "base":"Ruby Charm",
+    "base_data":{
+      "chargesMax":40,
+      "chargesUsed":20,
+      "duration":4
+    },
+    "data":{
+      "chargesMax":40,
+      "chargesUsed":16,
+      "duration":4,
+      "effectInc":0,
+      "gainBase":0,
+      "gainInc":0,
+      "gainMod":1
+    },
+    "mods":[{
+        "line":"20% reduced Charges per use"
+      }],
+    "name":"used_neg_20 Ruby Charm",
+    "parsed":true,
+    "quality":0
+  },{
+    "base":"Ruby Charm",
+    "base_data":{
+      "chargesMax":40,
+      "chargesUsed":20,
+      "duration":4
+    },
+    "data":{
+      "chargesMax":40,
+      "chargesUsed":28,
+      "duration":4,
+      "effectInc":0,
+      "gainBase":0,
+      "gainInc":0,
+      "gainMod":1
+    },
+    "mods":[{
+        "line":"40% increased Charges per use"
+      }],
+    "name":"used_40 Ruby Charm",
+    "parsed":true,
+    "quality":0
+  },{
+    "base":"Ruby Charm",
+    "base_data":{
+      "chargesMax":40,
+      "chargesUsed":20,
+      "duration":4
+    },
+    "data":{
+      "chargesMax":40,
+      "chargesUsed":20,
+      "duration":4,
+      "effectInc":0,
+      "gainBase":0,
+      "gainInc":30,
+      "gainMod":1
+    },
+    "mods":[{
+        "line":"30% increased Charges gained"
+      }],
+    "name":"gain_30 Ruby Charm",
+    "parsed":true,
+    "quality":0
+  },{
+    "base":"Thawing Charm",
+    "base_data":{
+      "chargesMax":40,
+      "chargesUsed":40,
+      "duration":3
+    },
+    "data":{
+      "chargesMax":40,
+      "chargesUsed":40,
+      "duration":3.6,
+      "effectInc":0,
+      "gainBase":0,
+      "gainInc":0,
+      "gainMod":1
+    },
+    "mods":[{
+        "line":"20% increased Duration"
+      }],
+    "name":"duration_20 Thawing Charm",
+    "parsed":true,
+    "quality":0
+  },{
+    "base":"Thawing Charm",
+    "base_data":{
+      "chargesMax":40,
+      "chargesUsed":40,
+      "duration":3
+    },
+    "data":{
+      "chargesMax":50,
+      "chargesUsed":40,
+      "duration":3,
+      "effectInc":0,
+      "gainBase":0,
+      "gainInc":0,
+      "gainMod":1
+    },
+    "mods":[{
+        "line":"25% increased maximum Charges"
+      }],
+    "name":"max_25 Thawing Charm",
+    "parsed":true,
+    "quality":0
+  },{
+    "base":"Ruby Charm",
+    "base_data":{
+      "chargesMax":40,
+      "chargesUsed":20,
+      "duration":4
+    },
+    "data":{
+      "chargesMax":40,
+      "chargesUsed":20,
+      "duration":4.4,
+      "effectInc":0,
+      "gainBase":0,
+      "gainInc":0,
+      "gainMod":1
+    },
+    "mods":[],
+    "name":"quality_10 Ruby Charm",
+    "parsed":true,
+    "quality":10
+  },{
+    "base":"Ruby Charm",
+    "base_data":{
+      "chargesMax":40,
+      "chargesUsed":20,
+      "duration":4
+    },
+    "data":{
+      "chargesMax":40,
+      "chargesUsed":20,
+      "duration":5.3,
+      "effectInc":0,
+      "gainBase":0,
+      "gainInc":0,
+      "gainMod":1
+    },
+    "mods":[{
+        "line":"20% increased Duration"
+      }],
+    "name":"quality_10 duration_20 Ruby Charm",
+    "parsed":true,
+    "quality":10
+  }]

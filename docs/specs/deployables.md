@@ -77,7 +77,7 @@ Not compared, with the reason:
 ## Coverage map
 
 `scripts/coverage_map.py` claims, for the nine compared deployers and their children, the deployer stats the model reads and the
-kind flags, plus the four mod stats and the one support stat of the oracle rows. Overall 17.37% to 17.69% (+93 units; skills
+kind flags, plus the four mod stats and the one support stat of the oracle rows. Overall 18.86% to 19.18% (+93 units; skills
 9.81% to 10.18%, supports 9.63% to 9.82%, mods 23.80% to 23.95%, passives 14.96% to 15.61%). Unclaimed: the other deployers (meta
 totems, Ancestral Warrior, Concussive, Poison, Null and Weaver traps, Flame Effigy), totem life and resistances, supports other than
 placement speed, movement while performing the action.
