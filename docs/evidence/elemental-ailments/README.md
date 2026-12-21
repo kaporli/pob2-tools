@@ -27,5 +27,5 @@ MCP server; absolute paths, the engine changes the working directory; the script
 
 ## Coverage
 
-`docs/evidence/COVERAGE-MAP/` is regenerated: overall 18.86 to 19.88 percent (modeled 5443 to 5738); the family "shock, freeze, chill and electrocute" 0.65 to
+`docs/evidence/COVERAGE-MAP/` is regenerated: overall 19.12 to 20.14 percent (modeled 5519 to 5814); the family "shock, freeze, chill and electrocute" 0.65 to
 25.82 percent. See the README there.

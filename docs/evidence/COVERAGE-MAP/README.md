@@ -11,13 +11,13 @@ Steam build 27491293, schema `b7b9b258...`. Snapshot hashes (SHA-256): `client_s
 
 | Category | Coverage | modeled | partial | conditional | neutral | ignored | gate | missing | Units |
 |---|---|---|---|---|---|---|---|---|---|
-| overall (pooled, CI tracked) | 19.88% | 5738 | 386 | 2387 | 34 | 102 | 2 | 20218 | 28867 |
-| skills | 9.87% | 749 | 12 | 0 | 0 | 0 | 0 | 6824 | 7585 |
-| supports | 9.63% | 149 | 0 | 0 | 34 | 102 | 2 | 1261 | 1548 |
-| mods (rollable, unique, implicit, runes, soul cores) | 26.96% | 3563 | 315 | 1003 | 0 | 0 | 0 | 8336 | 13217 |
-| passives (tree, ascendancies, keystones) | 19.59% | 1277 | 49 | 1384 | 0 | 0 | 0 | 3807 | 6517 |
-| balanced (mean of the four) | 16.51% | | | | | | | | |
-| mechanic families (mean of 35) | 18.56% | | | | | | | | |
+| overall (pooled, CI tracked) | 20.14% | 5814 | 386 | 2387 | 34 | 102 | 2 | 20142 | 28867 |
+| skills | 10.02% | 760 | 12 | 0 | 0 | 0 | 0 | 6813 | 7585 |
+| supports | 9.82% | 152 | 10 | 0 | 34 | 102 | 2 | 1248 | 1548 |
+| mods (rollable, unique, implicit, runes, soul cores) | 27.11% | 3583 | 315 | 1003 | 0 | 0 | 0 | 8316 | 13217 |
+| passives (tree, ascendancies, keystones) | 20.24% | 1319 | 49 | 1384 | 0 | 0 | 0 | 3765 | 6517 |
+| balanced (mean of the four) | 16.80% | | | | | | | | |
+| mechanic families (mean of 35) | 18.80% | | | | | | | | |
 
 Statuses: `partial` is scored only in an opt-in model (Mana) or a mix; `conditional` needs a condition nothing evaluates;
 `neutral`, `ignored` and `gate` are support stats the catalog sets apart and does not apply; `missing` has no reader, no consumer
@@ -33,12 +33,12 @@ Groups: item prefix mods 42.38%, item suffix 23.54%, item unique 23.28%, item im
 12.09%, flask mods 51.85% prefix, 72.50% suffix, 32.84% unique, 100.00% implicit (#332 flask model, ClientScorer flasks=), crafted unique 51.35%, reforged and conqueror mods 0%. Passives: small
 18.87%, notable 15.63%, ascendancy small 29.91%, ascendancy notable
 1.84%, keystone 15.79%. Skills: hit skills 19.49% of their stats (gems), item-granted
-19.28%, ascendancy-granted 30.30%; minion delivery 0.86% to 4.49% by grant (the stats the opt-in minion model reads), other delivery and effect families 0%.
+19.28%, ascendancy-granted 30.30%; minion delivery 0.86% to 4.49% by grant (the stats the opt-in minion model reads), other delivery and effect families 0%. Deployed skills (#333): the nine oracle-compared deployers, their hit children, four mod stats and one support stat are modeled in the opt-in deployables model (18.86% to 19.12% overall; only stats a scorer path consumes as numbers; `docs/specs/deployables.md`).
 
 ## Change in #344 (shock, chill, freeze and electrocute)
 
-Against main before this PR (overall 18.86%, modeled 5443, mods 25.97%, passives 17.14%, skills 9.81%, balanced 15.64%, families mean 17.67%):
-overall 19.88% (modeled 5738), mods 26.96%, passives 19.59%, skills 9.87%, balanced 16.51%, families mean 18.56%. The "shock, freeze, chill and
+Against main before this PR (overall 19.12%, modeled 5519, mods 26.13%, passives 17.78%, skills 9.95%, balanced 15.92%, families mean 17.91%):
+overall 20.14% (modeled 5814), mods 27.11%, passives 20.24%, skills 10.02%, balanced 16.80%, families mean 18.80%. The "shock, freeze, chill and
 electrocute" family went from 0.65% (7 of 1069 units) to 25.82% (276 of 1069). A stat counts as modeled when `ClientScorer.score_elemental` (opt-in,
 `hashes={"elemental": ...}`) consumes it; the stats the client names and the model does not read (a second Shock or Chill, a maximum Shock magnitude)
 stay missing. Spec: `docs/specs/elemental-ailments.md`.

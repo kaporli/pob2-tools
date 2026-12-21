@@ -3,7 +3,7 @@
 A skill a node, an item or a gem grants has no gem of its own to level, so its level comes from the source and the character:
 
 1. ceiling: a node or base item grants the natural maximum of its gem (the rows of `ItemExperiencePerLevel`, 20 for most); an
-   item modifier grants the level the item states (`source_level`, an input: it is a property of the item instance, see
+   item modifier grants the level its modifier states (the client value, `source_level` overrides it, see
    `catalog.granted_skills`);
 2. base level: the highest gem level at or below the ceiling whose player level requirement (`ItemExperiencePerLevel`) the character
    meets. This clamp has no client text behind it. It is confirmed by the test oracle only (docs/specs/granted-skill-level.md), and for item grants it is off unless
@@ -152,9 +152,10 @@ def _base_level(snapshot, effect_id, character_level, ceiling, gate):
 
 def resolve(snapshot, source, character_level, *, source_level=None, stats=(), supports=(), item_gate=False):
     """Every skill a source grants, with its level. source: "node/<graph id>", "mod/<mod id>" or "base/<base item id>".
-    source_level: the level an item states; required for "mod/" sources, refused for the others. item_gate: also limit the stated
+    source_level: overrides the level a "mod/" grant states in the client (the mod's value); needed only when the client states none;
+    refused for the others. item_gate: also limit the stated
     level of an item grant by the character's level (the clamp the test oracle shows; no client text states it).
-    Refused: an unknown source, a mod grant without a stated level, a character below every level requirement, a level stat that
+    Refused: an unknown source, a mod grant with no level in the client and no source_level, a character below every level requirement, a level stat that
     cannot be classified, a support that does not fit the skill, a final level the client lacks."""
     if type(character_level) is not int or character_level < 1:
         raise ValueError("character_level must be a positive int")
@@ -165,10 +166,11 @@ def resolve(snapshot, source, character_level, *, source_level=None, stats=(), s
     for grant in grants:
         item = grant["kind"] in ("mod", "display_mod")
         if item:
-            if source_level is None:
-                raise ValueError(f"{source}: the item states the level (ItemDisplayGrantedSkill); pass source_level")
-            if type(source_level) is not int or source_level < 1:
+            if source_level is not None and (type(source_level) is not int or source_level < 1):
                 raise ValueError("source_level must be a positive int")
+            stated = source_level if source_level is not None else grant.get("level")
+            if stated is None:
+                raise ValueError(f"{source}: the client states no level for this grant; pass source_level")
         elif source_level is not None:
             raise ValueError(f"{source}: a {grant['kind']} grant has no stated level")
         primaries = [x["effect_id"] for x in grant["effects"] if x["role"] == "primary"]
@@ -178,7 +180,7 @@ def resolve(snapshot, source, character_level, *, source_level=None, stats=(), s
         for x in grant["effects"]:
             if x["role"] == "primary":
                 eid = x["effect_id"]
-                base[eid] = _base_level(snapshot, eid, character_level, source_level if item else gs.natural_max(snapshot, eid),
+                base[eid] = _base_level(snapshot, eid, character_level, stated if item else gs.natural_max(snapshot, eid),
                                         item_gate or not item)
         made = {}
         for x in grant["effects"]:
@@ -194,7 +196,7 @@ def resolve(snapshot, source, character_level, *, source_level=None, stats=(), s
             final = level + sum(v for _, _, v in rows)
             if final not in snapshot["effects"][eid]["levels"]:
                 raise ValueError(f"{eid}: level {final} is not in the client")
-            ceiling = source_level if item else gs.natural_max(snapshot, eid)
+            ceiling = stated if item else gs.natural_max(snapshot, eid)
             made[eid] = GrantedSkill(eid, source, role, final, level, final - level, ceiling, why,
                                      gs.required(snapshot, eid, level), rows, skipped)
         for x in grant["effects"]:

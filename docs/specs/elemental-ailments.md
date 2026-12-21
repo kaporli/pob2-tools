@@ -108,8 +108,8 @@ client's popup values (20 percent, 4 s): those are not compared.
 ## Coverage
 
 The coverage map (`scripts/coverage_map.py`, `elemental_claims`) counts a stat of the vocabulary as modeled because `score_elemental` consumes it; the
-stats the client names and the model does not read (`UNMODELLED`) are not claimed. Before and after on the same cache: overall 18.86 to 19.88 percent
-(modeled 5443 to 5738), mods 25.97 to 26.96, passives 17.14 to 19.59, skills 9.81 to 9.87, balanced 15.64 to 16.51; the family "shock, freeze, chill and
+stats the client names and the model does not read (`UNMODELLED`) are not claimed. Before and after on the same cache: overall 19.12 to 20.14 percent
+(modeled 5519 to 5814), mods 26.13 to 27.11, passives 17.78 to 20.24, skills 9.95 to 10.02, balanced 15.92 to 16.80; the family "shock, freeze, chill and
 electrocute" 0.65 to 25.82 percent (7 to 276 of 1069 units). The score's own coverage (`ElementalScore.coverage`) counts the stats read, as `AilmentScore` does.
 
 ## What remains
