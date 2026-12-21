@@ -93,7 +93,7 @@ unless the caller builds it with `incoming.sourced`.
 | Recoup speed, prevented-damage recoup (`physical damage prevented recouped`), recoup from deflected or blocked hits, recoup per rage | no duration or no tracking of prevented damage in the model |
 | Flat damage taken (`physical_damage_taken_+`, `physical_attack_damage_taken_+`), damage taken per hit source (melee, projectile, spell), over time | needs hit sources and flat taken per type; no row is read |
 | Taken as a random element, bleed taken as fire, `all damage taken as fire` | no random or per-ailment conversion in the model |
-| Stun threshold, ailment threshold, ailment and stun avoidance, duration on you (202 nodes) | survival has no stun or ailment model; the ailments worker owns that model |
+| Stun threshold, ailment threshold, ailment and stun avoidance, duration on you (202 nodes) | survival has no stun or ailment model; the opt-in stun model (`score_stun`, docs/specs/stun.md) reads the stun threshold, avoidance and duration; the ailments worker owns the ailment model |
 | Life, mana, energy shield on kill or on hit, leech | survival has no kill or hit model |
 | Flasks, charms | the opt-in flask model (#332, `docs/specs/flasks.md`): average recovery, charm resistances and during-effect lines; the rest is refused there |
 | Lucky or always deflect, deflect from missing armour or energy shield, deflect cap overrides, `cannot be deflected` | not in the reference scenarios |

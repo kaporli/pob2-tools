@@ -36,6 +36,17 @@ Groups: item prefix mods 42.38%, item suffix 23.54%, item unique 23.28%, item im
 1.84%, keystone 15.79%. Skills: hit skills 19.49% of their stats (gems), item-granted
 19.28%, ascendancy-granted 30.30%; minion delivery 0.86% to 4.49% by grant (the stats the opt-in minion model reads), other delivery and effect families 0%. Deployed skills (#333): the nine oracle-compared deployers, their hit children, four mod stats and one support stat are modeled in the opt-in deployables model (18.86% to 19.12% overall; only stats a scorer path consumes as numbers; `docs/specs/deployables.md`).
 
+## Change in #345 (stun, heavy stun, poise, daze and pin)
+
+Against main before this PR (overall 20.16%, modeled 5819, partial 386, mods 27.11%, passives 20.24%, balanced 16.81%, families mean 18.81%):
+overall 21.21% (modeled 6122, partial 425), mods 28.25%, passives 22.57%, balanced 17.68%, families mean 19.87%. The "stun, pin and crowd
+control" family went from 0.12% (1 of 802 units) to 37.30% (304 of 815).
+
+A mod or passive stat counts as modeled when `ClientScorer(stun=).score_stun` consumes it: the stun threshold, avoidance and duration reach the
+player's dps and the survival; the bonuses against Heavy Stunned, Stunned, Dazed and Pinned enemies (five stats, weighted by the state's uptime) reach the dps; the buildup, Daze and threshold stats reach the enemy's Heavy Stun downtime, which lowers the enemy's hit rate in the
+survival. The Pin stats and the stats that need a declared condition are `partial` with their reason. Skill and support stats are unchanged.
+Spec `docs/specs/stun.md`, reference checks `docs/evidence/stun/`.
+
 ## Change in #344 (shock, chill, freeze and electrocute)
 
 Against main before this PR (overall 19.14%, modeled 5524, mods 26.13%, passives 17.78%, skills 10.02%, balanced 15.94%, families mean 17.92%):

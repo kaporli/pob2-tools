@@ -1,0 +1,173 @@
+[
+ {
+  "engine": "412699/4738100",
+  "field": "heavy_buildup_percent_per_hit",
+  "reference": "10887776745953/125000000000000",
+  "row": "fire_82",
+  "status": "equal"
+ },
+ {
+  "engine": "60808806902985011/592262500000000000",
+  "field": "heavy_buildup_percent_per_hit",
+  "reference": "2566801329773/25000000000000",
+  "row": "physical_82",
+  "status": "equal"
+ },
+ {
+  "engine": "425661648320895077/2961312500000000000",
+  "field": "heavy_buildup_percent_per_hit",
+  "reference": "1796760930841/12500000000000",
+  "row": "physical_buildup_40",
+  "status": "equal"
+ },
+ {
+  "engine": "60808806902985011/236905000000000000",
+  "field": "heavy_buildup_percent_per_hit",
+  "reference": "25668013297729/100000000000000",
+  "row": "physical_buildup_150",
+  "status": "equal"
+ },
+ {
+  "engine": "412699/4738100",
+  "field": "heavy_buildup_percent_per_hit",
+  "reference": "10887776745953/125000000000000",
+  "row": "cold_added",
+  "status": "equal"
+ },
+ {
+  "engine": "785059/4738100",
+  "field": "heavy_buildup_percent_per_hit",
+  "reference": "16569067769781/100000000000000",
+  "row": "lightning_chaos_added",
+  "status": "equal"
+ },
+ {
+  "engine": "107353806902985011/592262500000000000",
+  "field": "heavy_buildup_percent_per_hit",
+  "reference": "1812605169211/10000000000000",
+  "row": "all_types",
+  "status": "equal"
+ },
+ {
+  "engine": "34572400274277011/30000000000000",
+  "field": "heavy_buildup_percent_per_hit",
+  "reference": "11524133424759/10000000000",
+  "row": "level_1",
+  "status": "equal"
+ },
+ {
+  "engine": "82572907224244931/3182500000000000",
+  "field": "heavy_buildup_percent_per_hit",
+  "reference": "25945925286487/1000000000000",
+  "row": "level_30",
+  "status": "equal"
+ },
+ {
+  "engine": "69803/20965",
+  "field": "heavy_buildup_percent_per_hit",
+  "reference": "33295015502027/10000000000000",
+  "row": "level_60",
+  "status": "equal"
+ },
+ {
+  "engine": "2425496489845002743/27181000000000000000",
+  "field": "heavy_buildup_percent_per_hit",
+  "reference": "89234998338729/1000000000000000",
+  "row": "level_85",
+  "status": "equal"
+ },
+ {
+  "engine": "2425496489845002743/44633500000000000000",
+  "field": "heavy_buildup_percent_per_hit",
+  "note": "PoB caps the configured enemy level at 85; the engine reads the client's row for level 100",
+  "reference": "89234998338729/1000000000000000",
+  "row": "level_100",
+  "status": "known"
+ },
+ {
+  "engine": "1187",
+  "field": "stun_threshold",
+  "reference": "1187",
+  "row": "threshold_base",
+  "status": "equal"
+ },
+ {
+  "engine": "0",
+  "field": "avoid_percent",
+  "reference": "0",
+  "row": "threshold_base",
+  "status": "equal"
+ },
+ {
+  "engine": "15431/10",
+  "field": "stun_threshold",
+  "reference": "15431/10",
+  "row": "threshold_inc_30",
+  "status": "equal"
+ },
+ {
+  "engine": "0",
+  "field": "avoid_percent",
+  "reference": "0",
+  "row": "threshold_inc_30",
+  "status": "equal"
+ },
+ {
+  "engine": "1287",
+  "field": "stun_threshold",
+  "reference": "1287",
+  "row": "threshold_flat_100",
+  "status": "equal"
+ },
+ {
+  "engine": "0",
+  "field": "avoid_percent",
+  "reference": "0",
+  "row": "threshold_flat_100",
+  "status": "equal"
+ },
+ {
+  "engine": "16731/10",
+  "field": "stun_threshold",
+  "reference": "16731/10",
+  "row": "threshold_inc_and_flat",
+  "status": "equal"
+ },
+ {
+  "engine": "0",
+  "field": "avoid_percent",
+  "reference": "0",
+  "row": "threshold_inc_and_flat",
+  "status": "equal"
+ },
+ {
+  "engine": "1187",
+  "field": "stun_threshold",
+  "reference": "1187",
+  "row": "avoid_25",
+  "status": "equal"
+ },
+ {
+  "engine": "25",
+  "field": "avoid_percent",
+  "reference": "25",
+  "row": "avoid_25",
+  "status": "equal"
+ },
+ {
+  "engine": "2",
+  "field": "heavy_stun_duration_s",
+  "note": "PoB's 0.35 s is the Light Stun; the client gives the Heavy Stun 2 s",
+  "reference": "0.35",
+  "row": "durations",
+  "status": "known"
+ },
+ {
+  "engine": "1/2",
+  "field": "player_stun_duration_s",
+  "note": "PoB rounds its own base up to server ticks; the client states 500 ms",
+  "reference": "0.528",
+  "row": "durations",
+  "status": "known"
+ }
+]
