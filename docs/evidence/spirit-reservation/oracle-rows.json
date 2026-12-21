@@ -1,0 +1,582 @@
+{
+ "rows": [
+  {
+   "compared": true,
+   "engine": {
+    "reserved": 30,
+    "spirit": 100
+   },
+   "ok": true,
+   "pob": {
+    "reserved": 30,
+    "spirit": 100
+   },
+   "pob_mods": [],
+   "row": "wp",
+   "skill": "WitheringPresencePlayer",
+   "stats": [],
+   "supports": []
+  },
+  {
+   "compared": true,
+   "engine": {
+    "reserved": 30,
+    "spirit": 100
+   },
+   "ok": true,
+   "pob": {
+    "reserved": 30,
+    "spirit": 100
+   },
+   "pob_mods": [],
+   "row": "herald",
+   "skill": "HeraldOfIcePlayer",
+   "stats": [],
+   "supports": []
+  },
+  {
+   "compared": true,
+   "engine": {
+    "reserved": 30,
+    "spirit": 120
+   },
+   "ok": true,
+   "pob": {
+    "reserved": 30,
+    "spirit": 120
+   },
+   "pob_mods": [
+    "+20 to Spirit"
+   ],
+   "row": "pool_flat_20",
+   "skill": "WitheringPresencePlayer",
+   "stats": [
+    [
+     "base_spirit",
+     20
+    ]
+   ],
+   "supports": []
+  },
+  {
+   "compared": true,
+   "engine": {
+    "reserved": 30,
+    "spirit": 120
+   },
+   "ok": true,
+   "pob": {
+    "reserved": 30,
+    "spirit": 120
+   },
+   "pob_mods": [
+    "20% increased Spirit"
+   ],
+   "row": "pool_inc_20",
+   "skill": "WitheringPresencePlayer",
+   "stats": [
+    [
+     "spirit_+%",
+     20
+    ]
+   ],
+   "supports": []
+  },
+  {
+   "compared": true,
+   "engine": {
+    "reserved": 30,
+    "spirit": 156
+   },
+   "ok": true,
+   "pob": {
+    "reserved": 30,
+    "spirit": 156
+   },
+   "pob_mods": [
+    "20% increased Spirit",
+    "+30 to Spirit"
+   ],
+   "row": "pool_flat_30_inc_20",
+   "skill": "WitheringPresencePlayer",
+   "stats": [
+    [
+     "spirit_+%",
+     20
+    ],
+    [
+     "base_spirit",
+     30
+    ]
+   ],
+   "supports": []
+  },
+  {
+   "compared": true,
+   "engine": {
+    "reserved": 30,
+    "spirit": 123
+   },
+   "ok": true,
+   "pob": {
+    "reserved": 30,
+    "spirit": 123
+   },
+   "pob_mods": [
+    "+15 to Spirit",
+    "7% increased Spirit"
+   ],
+   "row": "pool_equipment_15_inc_7",
+   "skill": "WitheringPresencePlayer",
+   "stats": [
+    [
+     "base_spirit_from_equipment",
+     15
+    ],
+    [
+     "spirit_+%",
+     7
+    ]
+   ],
+   "supports": []
+  },
+  {
+   "compared": true,
+   "engine": {
+    "reserved": 25,
+    "spirit": 100
+   },
+   "ok": true,
+   "pob": {
+    "reserved": 25,
+    "spirit": 100
+   },
+   "pob_mods": [
+    "20% increased Reservation Efficiency of Skills"
+   ],
+   "row": "eff_20",
+   "skill": "WitheringPresencePlayer",
+   "stats": [
+    [
+     "reservation_efficiency_+%",
+     20
+    ]
+   ],
+   "supports": []
+  },
+  {
+   "compared": true,
+   "engine": {
+    "reserved": 25,
+    "spirit": 100
+   },
+   "ok": true,
+   "pob": {
+    "reserved": 25,
+    "spirit": 100
+   },
+   "pob_mods": [
+    "20% increased Spirit Reservation Efficiency of Skills"
+   ],
+   "row": "eff_spirit_20",
+   "skill": "WitheringPresencePlayer",
+   "stats": [
+    [
+     "spirit_reservation_efficiency_+%",
+     20
+    ]
+   ],
+   "supports": []
+  },
+  {
+   "compared": true,
+   "engine": {
+    "reserved": 28,
+    "spirit": 100
+   },
+   "ok": true,
+   "pob": {
+    "reserved": 28,
+    "spirit": 100
+   },
+   "pob_mods": [
+    "7% increased Reservation Efficiency of Skills"
+   ],
+   "row": "eff_7",
+   "skill": "WitheringPresencePlayer",
+   "stats": [
+    [
+     "reservation_efficiency_+%",
+     7
+    ]
+   ],
+   "supports": []
+  },
+  {
+   "compared": true,
+   "engine": {
+    "reserved": 25,
+    "spirit": 100
+   },
+   "ok": true,
+   "pob": {
+    "reserved": 25,
+    "spirit": 100
+   },
+   "pob_mods": [
+    "Aura Skills have 20% increased Reservation Efficiency"
+   ],
+   "row": "eff_aura_on_aura",
+   "skill": "WitheringPresencePlayer",
+   "stats": [
+    [
+     "reservation_efficiency_+%_of_aura_skills",
+     20
+    ]
+   ],
+   "supports": []
+  },
+  {
+   "compared": true,
+   "engine": {
+    "reserved": 30,
+    "spirit": 100
+   },
+   "ok": true,
+   "pob": {
+    "reserved": 30,
+    "spirit": 100
+   },
+   "pob_mods": [
+    "Aura Skills have 20% increased Reservation Efficiency"
+   ],
+   "row": "eff_aura_on_herald",
+   "skill": "HeraldOfIcePlayer",
+   "stats": [
+    [
+     "reservation_efficiency_+%_of_aura_skills",
+     20
+    ]
+   ],
+   "supports": []
+  },
+  {
+   "compared": true,
+   "engine": {
+    "reserved": 25,
+    "spirit": 100
+   },
+   "ok": true,
+   "pob": {
+    "reserved": 25,
+    "spirit": 100
+   },
+   "pob_mods": [
+    "Herald Skills have 20% increased Reservation Efficiency"
+   ],
+   "row": "eff_herald_on_herald",
+   "skill": "HeraldOfIcePlayer",
+   "stats": [
+    [
+     "reservation_efficiency_+%_of_herald_skills",
+     20
+    ]
+   ],
+   "supports": []
+  },
+  {
+   "compared": true,
+   "engine": {
+    "reserved": 30,
+    "spirit": 100
+   },
+   "ok": true,
+   "pob": {
+    "reserved": 30,
+    "spirit": 100
+   },
+   "pob_mods": [
+    "Herald Skills have 20% increased Reservation Efficiency"
+   ],
+   "row": "eff_herald_on_aura",
+   "skill": "WitheringPresencePlayer",
+   "stats": [
+    [
+     "reservation_efficiency_+%_of_herald_skills",
+     20
+    ]
+   ],
+   "supports": []
+  },
+  {
+   "compared": true,
+   "engine": {
+    "reserved": 20,
+    "spirit": 100
+   },
+   "ok": true,
+   "pob": {
+    "reserved": 20,
+    "spirit": 100
+   },
+   "pob_mods": [
+    "50% more Reservation Efficiency of Skills"
+   ],
+   "row": "eff_more_50",
+   "skill": "WitheringPresencePlayer",
+   "stats": [
+    [
+     "combined_reservation_efficiency_+%_final",
+     50
+    ]
+   ],
+   "supports": []
+  },
+  {
+   "compared": true,
+   "engine": {
+    "reserved": 36,
+    "spirit": 100
+   },
+   "ok": true,
+   "pob": {
+    "reserved": 36,
+    "spirit": 100
+   },
+   "pob_mods": [
+    "20% increased Reservation"
+   ],
+   "row": "reservation_inc_20",
+   "skill": "WitheringPresencePlayer",
+   "stats": [
+    [
+     "reservation_+%",
+     20
+    ]
+   ],
+   "supports": []
+  },
+  {
+   "compared": true,
+   "engine": {
+    "reserved": 20,
+    "spirit": 100
+   },
+   "ok": true,
+   "pob": {
+    "reserved": 20,
+    "spirit": 100
+   },
+   "pob_mods": [
+    "20% increased Reservation",
+    "20% increased Reservation Efficiency of Skills",
+    "50% more Reservation Efficiency of Skills"
+   ],
+   "row": "reservation_inc_20_eff_20_more_50",
+   "skill": "WitheringPresencePlayer",
+   "stats": [
+    [
+     "reservation_+%",
+     20
+    ],
+    [
+     "reservation_efficiency_+%",
+     20
+    ],
+    [
+     "combined_reservation_efficiency_+%_final",
+     50
+    ]
+   ],
+   "supports": []
+  },
+  {
+   "compared": true,
+   "engine": {
+    "reserved": 27,
+    "spirit": 100
+   },
+   "ok": true,
+   "pob": {
+    "reserved": 27,
+    "spirit": 100
+   },
+   "pob_mods": [],
+   "row": "dialla",
+   "skill": "WitheringPresencePlayer",
+   "stats": [],
+   "supports": [
+    [
+     "SupportDiallasDesirePlayer",
+     1
+    ]
+   ]
+  },
+  {
+   "compared": true,
+   "engine": {
+    "reserved": 40,
+    "spirit": 100
+   },
+   "ok": true,
+   "pob": {
+    "reserved": 40,
+    "spirit": 100
+   },
+   "pob_mods": [],
+   "row": "clarity",
+   "skill": "WitheringPresencePlayer",
+   "stats": [],
+   "supports": [
+    [
+     "SupportClarityPlayer",
+     1
+    ]
+   ]
+  },
+  {
+   "compared": true,
+   "engine": {
+    "reserved": 50,
+    "spirit": 100
+   },
+   "ok": true,
+   "pob": {
+    "reserved": 50,
+    "spirit": 100
+   },
+   "pob_mods": [],
+   "row": "vitality",
+   "skill": "WitheringPresencePlayer",
+   "stats": [],
+   "supports": [
+    [
+     "SupportVitalityPlayer",
+     1
+    ]
+   ]
+  },
+  {
+   "compared": true,
+   "engine": {
+    "reserved": 60,
+    "spirit": 100
+   },
+   "ok": true,
+   "pob": {
+    "reserved": 60,
+    "spirit": 100
+   },
+   "pob_mods": [],
+   "row": "atmospheric_mana",
+   "skill": "WitheringPresencePlayer",
+   "stats": [],
+   "supports": [
+    [
+     "SupportAtmosphericManaPlayer",
+     1
+    ]
+   ]
+  },
+  {
+   "compared": true,
+   "engine": {
+    "reserved": 36,
+    "spirit": 100
+   },
+   "ok": true,
+   "pob": {
+    "reserved": 36,
+    "spirit": 100
+   },
+   "pob_mods": [],
+   "row": "ambush_on_arctic",
+   "skill": "ArcticArmourPlayer",
+   "stats": [],
+   "supports": [
+    [
+     "SupportAmbushPlayer",
+     1
+    ]
+   ]
+  },
+  {
+   "compared": true,
+   "engine": {
+    "reserved": 32,
+    "spirit": 100
+   },
+   "ok": true,
+   "pob": {
+    "reserved": 32,
+    "spirit": 100
+   },
+   "pob_mods": [],
+   "row": "dialla_ambush_on_arctic",
+   "skill": "ArcticArmourPlayer",
+   "stats": [],
+   "supports": [
+    [
+     "SupportDiallasDesirePlayer",
+     1
+    ],
+    [
+     "SupportAmbushPlayer",
+     1
+    ]
+   ]
+  },
+  {
+   "compared": true,
+   "engine": {
+    "reserved": 30,
+    "spirit": 100
+   },
+   "ok": true,
+   "pob": {
+    "reserved": 30,
+    "spirit": 100
+   },
+   "pob_mods": [
+    "20% increased Reservation Efficiency of Skills"
+   ],
+   "row": "clarity_dialla_eff_20",
+   "skill": "WitheringPresencePlayer",
+   "stats": [
+    [
+     "reservation_efficiency_+%",
+     20
+    ]
+   ],
+   "supports": [
+    [
+     "SupportClarityPlayer",
+     1
+    ],
+    [
+     "SupportDiallasDesirePlayer",
+     1
+    ]
+   ]
+  },
+  {
+   "compared": false,
+   "engine": {
+    "reserved": 10,
+    "spirit": 100
+   },
+   "engine_only": "PoB 0.26.0 has no Dominating Aura skill (its build ignores the gem); the client has 40 at the level and base_spirit_reservation -30",
+   "ok": true,
+   "pob": {
+    "reserved": 0,
+    "spirit": 100
+   },
+   "pob_mods": [],
+   "row": "dominating",
+   "skill": "DominatingAuraPlayer",
+   "stats": [],
+   "supports": []
+  }
+ ],
+ "spirit_reservation": "9baf7779f67a1b85ddd1371a20cde9d386ed2938a19d85c546e4dd09703368a7"
+}

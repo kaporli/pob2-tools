@@ -39,6 +39,6 @@ Bunkerbuster in the real score (Expert Planning: +1 cooldown use and 30 percent 
 
 ## Coverage
 
-`docs/evidence/COVERAGE-MAP/` is regenerated: overall 28.81 to 29.01 percent (modeled 8316 to 8375; 230 more units partial). Only cooldown recovery and added
-uses count as modeled; duration and cost stats are partial. The skill timing family 41.45 to 43.99 percent and the leech, regeneration and recovery family
-36.13 to 38.86 percent after the cooldown recovery stats moved. See the README there.
+`docs/evidence/COVERAGE-MAP/` is regenerated: overall 29.80% to 30.00% (modeled 8602 to 8661; 230 more units partial). Only cooldown recovery and added
+uses count as modeled; duration and cost stats are partial. The skill timing family 41.45% to 43.99% and the leech, regeneration and recovery family
+36.13% to 38.86% after the cooldown recovery stats moved. See the README there.

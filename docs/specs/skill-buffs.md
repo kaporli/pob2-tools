@@ -78,7 +78,7 @@ into a row is the one of passives and supports (`catalog.client_stats.derive`).
    level's `base_skill_effect_duration` (Despair 8 s at level 1, 8.4 s at 10, 9 s at 18).
 9. **Blasphemy.** A curse in Blasphemy carries the client's `SupportBlasphemyPlayer` (its final curse effect at the Blasphemy level, and
    `curse_apply_as_aura`): list it in `BuffSkill.supports`. Blasphemy's own Spirit reservation is not scored.
-10. **Reservation** (Spirit) of buff skills is not read; Spirit is outside the hit.
+10. **Reservation** (Spirit) of buff skills is read by the opt-in Spirit model, not by the hit: `docs/specs/spirit-reservation.md` (#351).
 
 ## Result
 
