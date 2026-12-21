@@ -35,6 +35,16 @@ Groups: item prefix mods 42.38%, item suffix 23.54%, item unique 23.28%, item im
 1.84%, keystone 15.79%. Skills: hit skills 19.49% of their stats (gems), item-granted
 19.28%, ascendancy-granted 30.30%; minion delivery 0.86% to 4.49% by grant (the stats the opt-in minion model reads), other delivery and effect families 0%. Deployed skills (#333): the nine oracle-compared deployers, their hit children, four mod stats and one support stat are modeled in the opt-in deployables model (18.86% to 19.12% overall; only stats a scorer path consumes as numbers; `docs/specs/deployables.md`).
 
+## Change in #354 (leech, regeneration and recovery)
+
+Against main before this PR (overall 21.21%, modeled 6122, partial 425, mods 28.25%, passives 22.57%, balanced 17.68%, families mean 19.87%):
+overall 23.84% (modeled 6883, partial 425), mods 31.93%, passives 26.79%, skills 10.09%, balanced 19.66%, families mean 22.29%. The "leech,
+regeneration and recovery" family went from 0% (0 of 1168 units) to 58.05% (678 of 1168). A mod or passive stat counts as modeled when
+`ClientScorer(leech=)` consumes it (`combat.leech.claims`, `catalog.leech.VOCAB`): leech by damage type, leech amount and speed, instant leech,
+life, mana and energy shield on hit and on kill, Life and Mana regeneration, Energy Shield recharge rate and delay, recovery rates. Conditional
+stats (while stationary, on block, per rage), thorns, overflow and the stats of skills and supports stay as they were. Spec `docs/specs/leech.md`,
+reference checks `docs/evidence/leech/`.
+
 ## Change in #345 (stun, heavy stun, poise, daze and pin)
 
 Against main before this PR (overall 20.16%, modeled 5819, partial 386, mods 27.11%, passives 20.24%, balanced 16.81%, families mean 18.81%):
