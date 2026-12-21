@@ -54,6 +54,7 @@ class Scenario:
     #343 (conditions beyond charges; every one a scenario choice, reported as declared): moving_share: the share of time spent moving
     (the route; "while moving" is this, "while stationary" the rest); enemy_distances: metres from you of each enemy (the layout; for
     "while Surrounded", "per Enemy within 2 metres"); enemy_types: monster categories of the enemy ("Undead", "Demon");
+    pins: the skill's hits build up Pin (declared: the client states which skills pin in their own stat sets, which are not read);
     derive_kills: kill_rate = the build's dps / the life of a monster of `Build.enemy_level` (needs the monsters snapshot), one
     pass over the unconditioned dps; kill_basis: where kill_rate came from (set by the scorer)."""
 
@@ -73,6 +74,7 @@ class Scenario:
     enemy_distances: tuple = ()
     enemy_types: tuple = ()
     derive_kills: bool = False
+    pins: bool = False
     kill_basis: str = "declared kill rate"
 
     def __post_init__(self):

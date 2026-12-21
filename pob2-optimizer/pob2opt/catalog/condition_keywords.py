@@ -25,7 +25,6 @@ TABLES = (("Stats", ("Id",)), ("KeywordPopups", ("Id", "Definition")), ("ActiveS
 # state -> ((stat id, skill word the stat needs or None), ...). Shock, freeze, chill and ignite come from the elemental and ailment models, not from here.
 CHANCE_STATS = {
     "blind": (("global_chance_to_blind_on_hit_%", None),),
-    "daze": (("base_chance_to_daze_%", None),),
     "taunt": (("chance_to_taunt_on_hit_%", None), ("virtual_chance_to_taunt_on_hit_%", None)),
     "maim": (("maim_on_hit_%", None),),
     "hinder": (("spells_chance_to_hinder_on_hit_%", "spell"), ("chaos_skill_chance_to_hinder_on_hit_%", "chaos")),

@@ -41,8 +41,8 @@ _SHAPE = re.compile(r"^while Shapeshifted$", re.I)
 # states of the enemy with a derivation: the wording's word -> state name
 _STATE_WORDS = {"bleeding": "bleed", "ignited": "ignite", "burning": "ignite", "shocked": "shock", "frozen": "freeze",
                 "blinded": "blind", "dazed": "daze", "taunted": "taunt", "chilled": "chill", "maimed": "maim", "hindered": "hinder",
-                "immobilised": "immobilised"}
-_ENEMY_STATE = re.compile(r"^against (?P<s>Bleeding|Ignited|Burning|Shocked|Frozen|Blinded|Dazed|Taunted|Chilled|Maimed|Hindered|Immobilised) enem(?:y|ies)$|"
+                "immobilised": "immobilised", "stunned": "heavy_stun", "heavy stunned": "heavy_stun", "pinned": "pin"}
+_ENEMY_STATE = re.compile(r"^against (?P<s>Bleeding|Ignited|Burning|Shocked|Frozen|Blinded|Dazed|Taunted|Chilled|Maimed|Hindered|Immobilised|Heavy Stunned|Stunned|Pinned) enem(?:y|ies)$|"
                           r"^for Enemies (?P<s2>Blinded|Ignited|Frozen|Immobilised) by you$|"
                           r"^against Enemies affected by (?P<g>Elemental )?Ailments$", re.I)
 _WITHIN = re.compile(r"^(?:against Enemies|on targets) within (?P<n>\d+) ?(?:m|metres)$", re.I)
@@ -334,9 +334,8 @@ EVENTS = ((re.compile(r"^dealt a melee hit$", re.I), "melee_hit"),
           (re.compile(r"^summoned a totem$", re.I), "totem"),
           (re.compile(r"^consumed an elemental infusion$", re.I), "consume_infusion"),
           (re.compile(r"^used a skill from ready stance$", re.I), "ready_stance"),
-          (re.compile(r"^been heavy stunned$", re.I), "heavy_stun"),
           (re.compile(r"^shapeshifted to an animal form$", re.I), "shapeshift"))
-DECLARED_EVENTS = ("dodge_roll", "trigger", "corpse", "totem", "consume_infusion", "ready_stance", "heavy_stun")
+DECLARED_EVENTS = ("dodge_roll", "trigger", "corpse", "totem", "consume_infusion", "ready_stance")
 _INFLICT = {"ignited": "ignite", "shocked": "shock", "frozen": "freeze", "chilled": "chill"}
 
 

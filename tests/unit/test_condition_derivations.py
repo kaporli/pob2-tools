@@ -95,14 +95,15 @@ DERIVED = {
     "while you have Energy Shield": "life",
     "against Bleeding Enemies": "enemy state", "against Ignited Enemies": "enemy state", "against Burning Enemies": "enemy state",
     "against Frozen enemies": "enemy state", "against Immobilised Enemies": "enemy state", "against Chilled Enemies": "enemy state",
-    "against Maimed Enemies": "enemy state", "against Hindered Enemies": "enemy state", "against Enemies affected by Elemental Ailments": "enemy state",
+    "against Maimed Enemies": "enemy state", "against Stunned Enemies": "enemy state", "against Heavy Stunned Enemies": "enemy state",
+    "against Pinned Enemies": "enemy state", "against Hindered Enemies": "enemy state", "against Enemies affected by Elemental Ailments": "enemy state",
     "against Enemies affected by Ailments": "enemy state", "for Enemies Blinded by you": "enemy state",
     "while Surrounded": "space", "against Enemies within 2m": "space", "against Enemies further than 6m": "space",
     "while there are no Enemies within 3m": "space", "per Enemy within 2 metres": "space", "against targets in your Presence": "space",
     "while moving": "movement", "while stationary": "movement",
     "against Unique Enemies": "enemy kind", "against Rare and Unique Enemies": "enemy kind", "against Undead enemies": "enemy kind",
 }
-OTHER = ("for Minions", "for Allies in your Presence", "while Sprinting", "against Pinned Enemies", "with Ambushing Skills",
+OTHER = ("for Minions", "for Allies in your Presence", "while Sprinting", "if you have been Heavy Stunned Recently", "with Ambushing Skills",
          "while Ignited", "against Enemies that are", "while not", "if you've Hit an Enemy", "per Curse")
 RECENT = {"if you've dealt a Melee Hit in the past eight seconds": "melee_hit", "if you've dealt a Non-Critical Hit Recently": "non_crit_hit",
           "if you've Cast a Spell Recently": "cast_spell", "if you've Attacked Recently": "attack",
@@ -408,6 +409,10 @@ def test_states_from_the_elemental_model_give_the_time_in_the_state_and_immobili
     sc = up.Scenario(10)
     rates = up.trigger_rates(2.0, 50, 0, False, sc, 1.0, facts=f)
     assert derive("against Frozen Enemies", f, sc, rates)[0] == pytest.approx(0.25)
+    stun = cond.Facts(kw, states={"heavy_stun": {"uptime": 0.2, "duration_s": 3.0, "basis": "stun"}, "daze": {"uptime": 0.1, "basis": "stun"}})
+    assert derive("against Stunned Enemies", stun)[0] == derive("against Heavy Stunned Enemies", stun)[0] == pytest.approx(0.2)  # #348: Stunned is Heavy Stunned
+    assert derive("against Dazed Enemies", stun)[0] == pytest.approx(0.1)
+    assert derive("against Pinned Enemies", stun)[1] == "no source"
     assert derive("against Immobilised Enemies", f, sc, rates)[0] == pytest.approx(1 - 0.75 * 0.5)  # frozen or electrocuted; pin and heavy stun have no source
     assert derive("against Chilled Enemies", f, sc, rates)[0] == pytest.approx(1 - (1 - 0.5 * 0.8) ** 16)
     assert derive("against Enemies affected by Elemental Ailments", f, sc, rates)[0] == pytest.approx(1 - 0.75 * (1 - 0.5 * 0.8) ** 16 * 1.0)

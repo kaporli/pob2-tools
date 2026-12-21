@@ -767,12 +767,12 @@ class ClientScorer:
                 if base_id not in classes and self.armour:
                     row = armour_bases.find(self.armour, base_id)
                     shield = bool(row and row["item_class"] in armour_bases.SLOT_CLASSES["Weapon 2"] and row["item_class"] != "Focus")
-        states = self._enemy_states(build, enemy, base, probe, stats, kw)
+        states = self._enemy_states(build, enemy, base, probe, stats, kw, scenario)
         return cond.Facts(kw, frozenset(self.replay.skill_tags(build.skill)), tuple(weapons), shield, offhand, build.level, len(build.items),
                           dict(probe.get("totals") or {}), any(st == LOW_LIFE_STAT and v for _, st, v in stats), probe.get("survival"), states,
                           build.rarity, None if build.distance is None else float(build.distance))
 
-    def _enemy_states(self, build, enemy, base, probe, stats, kw):
+    def _enemy_states(self, build, enemy, base, probe, stats, kw, scenario=None):
         """{state: {"chance", "duration_s", "basis", "reason"} or {"uptime", ...}} of the states the skill's hits put on the enemy.
         Ignite, bleed and poison: the ailment model (`combat.ailments`, needs the ailments snapshot; ignite needs Build.enemy_level).
         Shock, chill, freeze, electrocute: the elemental model (`combat.elemental`, needs the elemental snapshot and Build.enemy_level;
@@ -805,6 +805,7 @@ class ClientScorer:
                 if res["applies"]:
                     out[name] = {"chance": min(1.0, float(res["chance_per_hit"])), "duration_s": float(res["duration_s"]),
                                  "basis": "ailment model (combat.ailments, client rules)"}
+        self._stun_states(build, enemy, probe, stats, hit, scenario, out)
         if self.elemental is None or build.enemy_level is None:
             why = "needs the elemental ailments snapshot (hashes['elemental'])" if self.elemental is None else "needs Build.enemy_level"
             for name in ("shock", "chill", "freeze", "electrocute"):
@@ -836,6 +837,40 @@ class ClientScorer:
         for name in ("shock", "chill", "freeze", "electrocute"):
             out.setdefault(name, {"chance": None, "reason": "no chance to inflict it from the build's damage"})
         return out
+
+    def _stun_states(self, build, enemy, probe, stats, hit, scenario, out):
+        """Heavy Stunned (a Stunned enemy is taken as Heavy Stunned, as the stun model does), Dazed and Pinned: the share of time in the
+        state from the stun model (`combat.stun`: buildup over the poise threshold, client rules). Needs the stun snapshot and Build.enemy_level;
+        Pinned needs `Scenario.pins` (the client states which skills pin in their own stat sets)."""
+        why = ("needs the stun snapshot (stun=, catalog.stun)" if self.stun is None
+               else "needs Build.enemy_level" if build.enemy_level is None else "")
+        if not why:
+            tags = self.replay.skill_tags(build.skill)
+            weapon = next((w for w in self.weapons if any(i.get("base_id") == w["base_id"] and i.get("slot") == "Weapon 1"
+                                                          for i in build.items)), None)
+            inp = stun_module.read_stats(self.stun, list(stats), "Melee" in tags, "Projectile" in tags, weapon["class_id"] if weapon else None,
+                                         "Attack" in tags, frozenset())
+            ssc = stun_module.Scenario(enemy_level=build.enemy_level, rarity=build.rarity.lower(),
+                                       pins=bool(scenario is not None and scenario.pins))
+            ranges, crit_mult, crit_pct, hit_pct, rate = probe["ailment_hit"]
+            try:
+                avg, crit = stun_module.hit_averages(ranges, crit_mult, enemy.enemy, self.rules)
+                dealt = stun_module.dealt(self.stun, inp, ssc, avg, crit, Fraction(crit_pct) / 100, Fraction(hit_pct, 100), Fraction(rate),
+                                          "Melee" in tags)
+            except ValueError as exc:
+                why = str(exc)
+        if why:
+            for name in ("heavy_stun", "daze", "pin"):
+                out.setdefault(name, {"chance": None, "reason": why})
+            return
+        basis = "stun model (combat.stun, client rules): share of time in the state"
+        heavy = dealt["heavy_stun"]
+        out["heavy_stun"] = {"uptime": float(heavy["downtime"]), "duration_s": float(heavy["duration_s"]), "basis": basis}
+        out["daze"] = {"uptime": float(dealt["daze"]["uptime"]), "basis": basis}
+        if "pin" in dealt:
+            out["pin"] = {"uptime": float(dealt["pin"]["downtime"]), "duration_s": float(dealt["pin"]["duration_s"]), "basis": basis}
+        else:
+            out["pin"] = {"chance": None, "reason": "no skill is declared to build Pin (Scenario.pins)"}
 
     def score_ailments(self, build: Build, enemy: EnemyProfile, scenario) -> "AilmentScore":
         """The community score of `build` with its ailments and damage over time added (#315, opt-in; needs the ailments snapshot).
