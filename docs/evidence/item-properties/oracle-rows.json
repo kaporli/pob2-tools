@@ -1,0 +1,206 @@
+{
+ "rows": [
+  {
+   "agree": true,
+   "differs": null,
+   "engine": [
+    34,
+    0,
+    0
+   ],
+   "pob": [
+    34,
+    0,
+    0
+   ],
+   "row": "req_base"
+  },
+  {
+   "agree": true,
+   "differs": null,
+   "engine": [
+    44,
+    0,
+    0
+   ],
+   "pob": [
+    44,
+    0,
+    0
+   ],
+   "row": "req_flat"
+  },
+  {
+   "agree": true,
+   "differs": null,
+   "engine": [
+    33,
+    0,
+    0
+   ],
+   "pob": [
+    33,
+    0,
+    0
+   ],
+   "row": "req_flat_reduced"
+  },
+  {
+   "agree": true,
+   "differs": null,
+   "engine": [
+    21,
+    21,
+    0
+   ],
+   "pob": [
+    21,
+    21,
+    0
+   ],
+   "row": "req_attribute_increase"
+  },
+  {
+   "agree": true,
+   "differs": null,
+   "engine": [
+    3,
+    6,
+    3
+   ],
+   "pob": [
+    3,
+    6,
+    3
+   ],
+   "row": "req_convert_to_dexterity"
+  },
+  {
+   "agree": true,
+   "differs": null,
+   "engine": [
+    0,
+    0,
+    12
+   ],
+   "pob": [
+    0,
+    0,
+    12
+   ],
+   "row": "req_convert_to_intelligence"
+  },
+  {
+   "agree": true,
+   "differs": null,
+   "engine": [
+    0,
+    0,
+    0
+   ],
+   "pob": [
+    0,
+    0,
+    0
+   ],
+   "row": "req_none"
+  },
+  {
+   "agree": true,
+   "differs": null,
+   "engine": [
+    16,
+    0,
+    16
+   ],
+   "pob": [
+    16,
+    0,
+    16
+   ],
+   "row": "req_strength_and_intelligence"
+  },
+  {
+   "agree": true,
+   "differs": null,
+   "engine": 0,
+   "pob": 0,
+   "row": "per_socket_0"
+  },
+  {
+   "agree": true,
+   "differs": null,
+   "engine": 7,
+   "pob": 7,
+   "row": "per_socket_1"
+  },
+  {
+   "agree": true,
+   "differs": null,
+   "engine": 14,
+   "pob": 14,
+   "row": "per_socket_2"
+  },
+  {
+   "agree": true,
+   "differs": null,
+   "engine": 4,
+   "pob": 4,
+   "row": "per_corrupted_1"
+  },
+  {
+   "agree": true,
+   "differs": null,
+   "engine": 8,
+   "pob": 8,
+   "row": "per_corrupted_2"
+  },
+  {
+   "agree": true,
+   "differs": null,
+   "engine": 12,
+   "pob": 12,
+   "row": "per_corrupted_3"
+  },
+  {
+   "agree": true,
+   "differs": null,
+   "engine": {
+    "attack_speed_increase": 0,
+    "crit_chance": 5.0
+   },
+   "pob": {
+    "attack_speed_increase": 0,
+    "crit_chance": 5
+   },
+   "row": "quality_0"
+  },
+  {
+   "agree": true,
+   "differs": null,
+   "engine": {
+    "attack_speed_increase": 1,
+    "crit_chance": 5.15
+   },
+   "pob": {
+    "attack_speed_increase": 1,
+    "crit_chance": 5.15
+   },
+   "row": "quality_5"
+  },
+  {
+   "agree": true,
+   "differs": null,
+   "engine": {
+    "attack_speed_increase": 7,
+    "crit_chance": 5.75
+   },
+   "pob": {
+    "attack_speed_increase": 7,
+    "crit_chance": 5.75
+   },
+   "row": "quality_20"
+  }
+ ],
+ "snapshot": "4d4b3900dc3b653e115a7d8a93a7cfc205874b824d27dcd835c2f440523eeb58"
+}

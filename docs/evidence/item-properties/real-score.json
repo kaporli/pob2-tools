@@ -1,0 +1,614 @@
+{
+ "build": {
+  "class": "Witch",
+  "enemy_level": 82,
+  "level": 90,
+  "skill": "ArcPlayer"
+ },
+ "pins": {
+  "armour": "1b9e2eb9d2b44eb21ca3f4ea8ad4d5d9d4f2b039e932baa1e2f52f0d51f6155b",
+  "charges": "e0faffe6fe6e30f8fe1110fac2c464bd354f27601da1e3c634ea00fa09f19c9a",
+  "class_base": "01f0657d11f7ebf2140c910f52878de415a4b5ff0d8cca92c041a7aaf318b0cf",
+  "constants": "6eb8b1b7eb8c021a0fcf364441acbaf9d9274976a96a07da3cf2653ddad6ea5b",
+  "conversions": "9011172d1174756786dd947b866c458e3778b5008fb43b830fba6c6b431bbbc4",
+  "cost": "449818cefcbd473b2c59d11bfa110c4af74493e074462e6486812f6a6a5c79d3",
+  "damage": "0635adbb69d0a73de4aa0d215b419ee9a7e89af862ca199ca64de6f657702d9b",
+  "gear": "188fa6d2bc309a14a9ac403fc2868581c096bff8476d9123cda26a1155851af8",
+  "item_properties": "4d4b3900dc3b653e115a7d8a93a7cfc205874b824d27dcd835c2f440523eeb58",
+  "item_quality": "d16f4c0a307adaabb9a692df90069871aa20705ee3084243938b31889fb57d82",
+  "jewels": "23184289b9b7305c429ad3b5ed66d5eb3c7cdd02f4e8007f3eb7798a965ebbed",
+  "keystones": "7501e7ae297df0cab7c58714325a978121d65f8fe40679c028ce07903d6bed72",
+  "mages_legacy": "ee8775608e520e345f97bf39d8503db2f0cc277700f84f6c57038bebbf31d653",
+  "marks": "dc2fcfa66e9c8e1a3dfa6bdf146cc02f6a46dcf29a1999ba8dcd1e4a7dcddff0",
+  "monsters": "896307cbabff01851c876ebff0f7f535841f89dc0cf50301e47e99c0d6e4e723",
+  "passives": "1af67a9861fa7615e5af5a8d416f275c684273ab7659644d992952fd00259a86",
+  "profile": "28f6885316bd90f7a37cedb396c44c47c6c057654950bef09e5f0255bb7efb77",
+  "socketables": "fee1659d0e927ef96c1c3c73fac02c7535576ff3b1023cc5eac40aedfea363c0",
+  "timing": "d5b9648eb2148c2d5ecf9b455fe4a9f79ec67da413bcd4429b5260136f01b895"
+ },
+ "rows": {
+  "alternate_quality_bow": {
+   "limit": [
+    "weapon",
+    0,
+    20
+   ],
+   "local_block": {
+    "accuracy": 0,
+    "added": {},
+    "attack_speed_increase": 2,
+    "base_id": "Metadata/Items/Weapons/TwoHandWeapons/Bows/FourBow4",
+    "crit_bp": 0,
+    "crit_increase": 5,
+    "physical_increase": 0,
+    "slot": "Weapon 1"
+   },
+   "refusals": []
+  },
+  "life_per_corrupted_none": {
+   "with": {
+    "armour": 45,
+    "coverage": "1",
+    "digest": "5501fbfba42ba234ddebe76e4d09995860e26c7481a577ed870a4806e6a170f2",
+    "life": 1110,
+    "reasons": [],
+    "refused": [],
+    "resistances": [
+     [
+      "fire",
+      -60
+     ],
+     [
+      "cold",
+      -60
+     ],
+     [
+      "lightning",
+      -60
+     ]
+    ],
+    "rule": "client-score/1+round3+mages-legacy+quality+socketables+item-properties+options",
+    "status": "scored"
+   },
+   "without": {
+    "armour": 45,
+    "coverage": "0",
+    "digest": "5104d338677e334d39fd4122937eec69a49ce7c5dbef19095470ff1837300046",
+    "life": 1110,
+    "reasons": [
+     "coverage 0.0000 below threshold 0.9000"
+    ],
+    "refused": [],
+    "resistances": [
+     [
+      "fire",
+      -60
+     ],
+     [
+      "cold",
+      -60
+     ],
+     [
+      "lightning",
+      -60
+     ]
+    ],
+    "rule": "client-score/1+round3+mages-legacy+quality+socketables+item-properties+options",
+    "status": "scored"
+   }
+  },
+  "life_per_corrupted_one": {
+   "with": {
+    "armour": 45,
+    "coverage": "1",
+    "digest": "3d0556ec7ccc2b837cb7ff89a87d37cef5ee7894fdb6c5dd6a538eab060aae7a",
+    "life": 1121,
+    "reasons": [],
+    "refused": [],
+    "resistances": [
+     [
+      "fire",
+      -60
+     ],
+     [
+      "cold",
+      -60
+     ],
+     [
+      "lightning",
+      -60
+     ]
+    ],
+    "rule": "client-score/1+round3+mages-legacy+quality+socketables+item-properties+options",
+    "status": "scored"
+   },
+   "without": {
+    "armour": 45,
+    "coverage": "0",
+    "digest": "5104d338677e334d39fd4122937eec69a49ce7c5dbef19095470ff1837300046",
+    "life": 1110,
+    "reasons": [
+     "coverage 0.0000 below threshold 0.9000"
+    ],
+    "refused": [],
+    "resistances": [
+     [
+      "fire",
+      -60
+     ],
+     [
+      "cold",
+      -60
+     ],
+     [
+      "lightning",
+      -60
+     ]
+    ],
+    "rule": "client-score/1+round3+mages-legacy+quality+socketables+item-properties+options",
+    "status": "scored"
+   }
+  },
+  "life_per_corrupted_two": {
+   "with": {
+    "armour": 74,
+    "coverage": "1",
+    "digest": "32720981ae733abd7fa28c249f3012a65b761b564e33f7b415e9a9f4557dabee",
+    "life": 1132,
+    "reasons": [],
+    "refused": [],
+    "resistances": [
+     [
+      "fire",
+      -60
+     ],
+     [
+      "cold",
+      -60
+     ],
+     [
+      "lightning",
+      -60
+     ]
+    ],
+    "rule": "client-score/1+round3+mages-legacy+quality+socketables+item-properties+options",
+    "status": "scored"
+   },
+   "without": {
+    "armour": 74,
+    "coverage": "0",
+    "digest": "e17180edd239244e19a0e102d765549520397004b98a7c324dda55fe32d6ec98",
+    "life": 1110,
+    "reasons": [
+     "coverage 0.0000 below threshold 0.9000"
+    ],
+    "refused": [],
+    "resistances": [
+     [
+      "fire",
+      -60
+     ],
+     [
+      "cold",
+      -60
+     ],
+     [
+      "lightning",
+      -60
+     ]
+    ],
+    "rule": "client-score/1+round3+mages-legacy+quality+socketables+item-properties+options",
+    "status": "scored"
+   }
+  },
+  "life_per_socket_none": {
+   "with": {
+    "armour": 45,
+    "coverage": "1",
+    "digest": "5501fbfba42ba234ddebe76e4d09995860e26c7481a577ed870a4806e6a170f2",
+    "life": 1110,
+    "reasons": [],
+    "refused": [],
+    "resistances": [
+     [
+      "fire",
+      -60
+     ],
+     [
+      "cold",
+      -60
+     ],
+     [
+      "lightning",
+      -60
+     ]
+    ],
+    "rule": "client-score/1+round3+mages-legacy+quality+socketables+item-properties+options",
+    "status": "scored"
+   },
+   "without": {
+    "armour": 45,
+    "coverage": "0",
+    "digest": "121bc080898a8b7aaa774a13435e5e608d2bda72a28956083af6e3fcbfec78c7",
+    "life": 1110,
+    "reasons": [
+     "coverage 0.0000 below threshold 0.9000"
+    ],
+    "refused": [
+     [
+      "item:Body Armour:UniqueBaseLifePerSocketable1",
+      "local_base_maximum_life_+_per_rune_or_soul_core",
+      "item-local stat"
+     ]
+    ],
+    "resistances": [
+     [
+      "fire",
+      -60
+     ],
+     [
+      "cold",
+      -60
+     ],
+     [
+      "lightning",
+      -60
+     ]
+    ],
+    "rule": "client-score/1+round3+mages-legacy+quality+socketables+item-properties+options",
+    "status": "scored"
+   }
+  },
+  "life_per_socket_one_rune": {
+   "with": {
+    "armour": 52,
+    "coverage": "4/5",
+    "digest": "55ef7b8a243677e57fb6660fe3b76a4b17f141c7520b3c135bc5aa7a3c8a649b",
+    "life": 1170,
+    "reasons": [
+     "coverage 0.8000 below threshold 0.9000"
+    ],
+    "refused": [
+     [
+      "item:Body Armour:socket0:Metadata/Items/SoulCores/RuneEnhance",
+      "local_armour_and_evasion_and_energy_shield_+%",
+      "item-local stat"
+     ]
+    ],
+    "resistances": [
+     [
+      "fire",
+      -60
+     ],
+     [
+      "cold",
+      -60
+     ],
+     [
+      "lightning",
+      -60
+     ]
+    ],
+    "rule": "client-score/1+round3+mages-legacy+quality+socketables+item-properties+options",
+    "status": "scored"
+   },
+   "without": {
+    "armour": 52,
+    "coverage": "3/5",
+    "digest": "e65255703a0eb8e49dc4f168be66f93e40b14cea10bf24384863ec99f8e7660e",
+    "life": 1110,
+    "reasons": [
+     "coverage 0.6000 below threshold 0.9000"
+    ],
+    "refused": [
+     [
+      "item:Body Armour:UniqueBaseLifePerSocketable1",
+      "local_base_maximum_life_+_per_rune_or_soul_core",
+      "item-local stat"
+     ],
+     [
+      "item:Body Armour:socket0:Metadata/Items/SoulCores/RuneEnhance",
+      "local_armour_and_evasion_and_energy_shield_+%",
+      "item-local stat"
+     ]
+    ],
+    "resistances": [
+     [
+      "fire",
+      -60
+     ],
+     [
+      "cold",
+      -60
+     ],
+     [
+      "lightning",
+      -60
+     ]
+    ],
+    "rule": "client-score/1+round3+mages-legacy+quality+socketables+item-properties+options",
+    "status": "scored"
+   }
+  },
+  "life_per_socket_two_runes": {
+   "with": {
+    "armour": 59,
+    "coverage": "7/9",
+    "digest": "3e4620419f11005d04b659f89a961d0e93dc039a72bbc10581012ca15b7c139c",
+    "life": 1230,
+    "reasons": [
+     "coverage 0.7778 below threshold 0.9000"
+    ],
+    "refused": [
+     [
+      "item:Body Armour:socket0:Metadata/Items/SoulCores/RuneEnhance",
+      "local_armour_and_evasion_and_energy_shield_+%",
+      "item-local stat"
+     ],
+     [
+      "item:Body Armour:socket1:Metadata/Items/SoulCores/RuneEnhance",
+      "local_armour_and_evasion_and_energy_shield_+%",
+      "item-local stat"
+     ]
+    ],
+    "resistances": [
+     [
+      "fire",
+      -60
+     ],
+     [
+      "cold",
+      -60
+     ],
+     [
+      "lightning",
+      -60
+     ]
+    ],
+    "rule": "client-score/1+round3+mages-legacy+quality+socketables+item-properties+options",
+    "status": "scored"
+   },
+   "without": {
+    "armour": 59,
+    "coverage": "2/3",
+    "digest": "30094b78fcb500292da49a0ec43b9888b82ed6eb9667e1b9fdcf3385f122018b",
+    "life": 1110,
+    "reasons": [
+     "coverage 0.6667 below threshold 0.9000"
+    ],
+    "refused": [
+     [
+      "item:Body Armour:UniqueBaseLifePerSocketable1",
+      "local_base_maximum_life_+_per_rune_or_soul_core",
+      "item-local stat"
+     ],
+     [
+      "item:Body Armour:socket0:Metadata/Items/SoulCores/RuneEnhance",
+      "local_armour_and_evasion_and_energy_shield_+%",
+      "item-local stat"
+     ],
+     [
+      "item:Body Armour:socket1:Metadata/Items/SoulCores/RuneEnhance",
+      "local_armour_and_evasion_and_energy_shield_+%",
+      "item-local stat"
+     ]
+    ],
+    "resistances": [
+     [
+      "fire",
+      -60
+     ],
+     [
+      "cold",
+      -60
+     ],
+     [
+      "lightning",
+      -60
+     ]
+    ],
+    "rule": "client-score/1+round3+mages-legacy+quality+socketables+item-properties+options",
+    "status": "scored"
+   }
+  },
+  "life_while_no_corrupted": {
+   "with": {
+    "armour": 45,
+    "coverage": "1",
+    "digest": "4d71c2593357ec9928421947997bb27fa34378e17717938a6e252eb5a1f35151",
+    "life": 1243,
+    "reasons": [],
+    "refused": [],
+    "resistances": [
+     [
+      "fire",
+      -60
+     ],
+     [
+      "cold",
+      -60
+     ],
+     [
+      "lightning",
+      -60
+     ]
+    ],
+    "rule": "client-score/1+round3+mages-legacy+quality+socketables+item-properties+options",
+    "status": "scored"
+   },
+   "without": {
+    "armour": 45,
+    "coverage": "0",
+    "digest": "27ad7d8643bde7d9c7148e2ce2bfa11831b8b0d47705bbaa1cd91f5ac118085a",
+    "life": 1110,
+    "reasons": [
+     "coverage 0.0000 below threshold 0.9000"
+    ],
+    "refused": [],
+    "resistances": [
+     [
+      "fire",
+      -60
+     ],
+     [
+      "cold",
+      -60
+     ],
+     [
+      "lightning",
+      -60
+     ]
+    ],
+    "rule": "client-score/1+round3+mages-legacy+quality+socketables+item-properties+options",
+    "status": "scored"
+   }
+  },
+  "no_items": {
+   "with": {
+    "armour": 0,
+    "coverage": "1",
+    "digest": "6ed1a8c23468d3544c0f34a910ae5268e617314ff9880367a43277af81e18dde",
+    "life": 1110,
+    "reasons": [],
+    "refused": [],
+    "resistances": [
+     [
+      "fire",
+      -60
+     ],
+     [
+      "cold",
+      -60
+     ],
+     [
+      "lightning",
+      -60
+     ]
+    ],
+    "rule": "client-score/1+round3+mages-legacy+quality+socketables+item-properties+options",
+    "status": "scored"
+   },
+   "without": {
+    "armour": 0,
+    "coverage": "1",
+    "digest": "6ed1a8c23468d3544c0f34a910ae5268e617314ff9880367a43277af81e18dde",
+    "life": 1110,
+    "reasons": [],
+    "refused": [],
+    "resistances": [
+     [
+      "fire",
+      -60
+     ],
+     [
+      "cold",
+      -60
+     ],
+     [
+      "lightning",
+      -60
+     ]
+    ],
+    "rule": "client-score/1+round3+mages-legacy+quality+socketables+item-properties+options",
+    "status": "scored"
+   }
+  },
+  "unmet_strength": {
+   "with": {
+    "armour": null,
+    "coverage": "0",
+    "digest": "e96bf22b2b78a7fea40c18932175ff87e276e8bd83f15bb424b0d80401a45636",
+    "life": null,
+    "reasons": [
+     "item requirements: Body Armour needs 80 Str, the build has 7"
+    ],
+    "refused": [],
+    "resistances": [],
+    "rule": "client-score/1+round3+mages-legacy+quality+socketables+item-properties+options",
+    "status": "refused"
+   },
+   "without": {
+    "armour": 390,
+    "coverage": "1",
+    "digest": "c63e7bf3dc2f2e6ee19f4cf3dad1ef9c82b356dc54c7efec13a78b4a59d3e4a2",
+    "life": 1110,
+    "reasons": [],
+    "refused": [],
+    "resistances": [
+     [
+      "fire",
+      -60
+     ],
+     [
+      "cold",
+      -60
+     ],
+     [
+      "lightning",
+      -60
+     ]
+    ],
+    "rule": "client-score/1+round3+mages-legacy+quality+socketables+item-properties+options",
+    "status": "scored"
+   }
+  },
+  "unmet_strength_but_no_requirements": {
+   "with": {
+    "armour": 390,
+    "coverage": "1",
+    "digest": "c63e7bf3dc2f2e6ee19f4cf3dad1ef9c82b356dc54c7efec13a78b4a59d3e4a2",
+    "life": 1110,
+    "reasons": [],
+    "refused": [],
+    "resistances": [
+     [
+      "fire",
+      -60
+     ],
+     [
+      "cold",
+      -60
+     ],
+     [
+      "lightning",
+      -60
+     ]
+    ],
+    "rule": "client-score/1+round3+mages-legacy+quality+socketables+item-properties+options",
+    "status": "scored"
+   },
+   "without": {
+    "armour": 390,
+    "coverage": "0",
+    "digest": "c0661ca8a3fb62d2af367b71cb881f06a99731752d31565ff5ae6939ee1b1276",
+    "life": 1110,
+    "reasons": [
+     "coverage 0.0000 below threshold 0.9000"
+    ],
+    "refused": [
+     [
+      "item:Body Armour:UniqueLocalNoAttributeRequirements1",
+      "local_no_attribute_requirements",
+      "item-local stat"
+     ]
+    ],
+    "resistances": [
+     [
+      "fire",
+      -60
+     ],
+     [
+      "cold",
+      -60
+     ],
+     [
+      "lightning",
+      -60
+     ]
+    ],
+    "rule": "client-score/1+round3+mages-legacy+quality+socketables+item-properties+options",
+    "status": "scored"
+   }
+  }
+ }
+}

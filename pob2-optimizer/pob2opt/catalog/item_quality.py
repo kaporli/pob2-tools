@@ -87,15 +87,16 @@ def limit(item, weapon_ids, maxima, gear):
     0..maximum, or an item mod that stops quality from scaling (`REFUSED`: only the alternate-quality mods carry them, none rolls
     on a dropped item, and what they change is not modeled). The maximum is the client group maximum, plus the item's
     `local_maximum_quality_+` mods, or the value of a `local_maximum_quality_is_%` mod (the larger when several; the client
-    gives no rule for combining them). `gear` is the gear mods index."""
+    gives no rule for combining them). `gear` is the gear mods index. With `gear.itemprops` the two `REFUSED` stats are read instead: the returned quality is 0 for the kind they name."""
     group, quality = group_of(item, weapon_ids), item.get("quality", 0)
     stats = []
     for mod in item.get("mods", ()):
         entry = gear[mod["mod_id"]] if mod.get("mod_id") in gear else None
         if entry is not None:
             stats += [(sid, v) for (sid, _), v in zip(entry["stats"], mod["values"])]
+    props = getattr(gear, "itemprops", None)  # opt-in `catalog.item_properties` (#352): those two stats are then read
     for sid, _ in stats:
-        if sid in REFUSED:
+        if sid in REFUSED and props is None:
             raise ValueError(f"item:{item['slot']}: {sid} is not modeled")
     if group == "other":
         if type(quality) is not int or quality != 0:
@@ -107,4 +108,10 @@ def limit(item, weapon_ids, maxima, gear):
         top = max(setters)
     if type(quality) is not int or not 0 <= quality <= top:
         raise ValueError(f"item:{item['slot']}: quality {quality!r} is outside 0..{top}; the whole item is refused")
+    if props is not None:
+        # "Quality does not increase Damage" / "Defences" (client text): the quality of that kind gives nothing.
+        ids = {sid for sid, _ in stats}
+        if (group == "weapon" and "local_quality_does_not_increase_damage" in ids) or (
+                group == "armour" and "local_quality_does_not_increase_defences" in ids):
+            return group, 0, top
     return group, quality, top
