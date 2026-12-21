@@ -12,8 +12,9 @@ Model choices (also in docs/specs/condition-uptime.md):
    readings, declared in the scenario: "independent" (each charge lasts the duration alone: count ~ Poisson(rate x duration),
    capped at the maximum, a floor at the cap because a gain at the cap refreshes the oldest; with an additional-charge chance
    the arrivals are treated as Poisson, which ignores their overdispersion) or "shared" (a gain refreshes the
-   duration of all: count is geometric, P(k) = q^k (1 - q) below the cap, q = 1 - exp(-events x duration)). The client does
-   not state it.
+   duration of all: count is geometric, P(k) = q^k (1 - q) below the cap, q = 1 - exp(-events x duration)). The client states
+   the second: KeywordPopups `Charges`, "refreshing whenever you gain another charge of the same type"; "shared" is the default
+   since #363 (before it, "independent").
 4. "Recently" is the client's four seconds (glossary text); "in the past N seconds" is N. Hits and crits of the skill are
    independent trials at the use rate (n = trials in the window, a regular replay, not a Poisson stream): P(at least once) =
    1 - (1 - p)^n, p the chance per trial (hit chance, or hit chance x crit chance). Kills and declared events have no trial
@@ -23,7 +24,8 @@ Model choices (also in docs/specs/condition-uptime.md):
 6. (#363, a `catalog.charge_sources/4` snapshot) A random-type generator ("a Power, Frenzy, or Endurance Charge") gives each type a
    third of its chance (the client states no split: an engine choice). "Cannot gain <type> Charges" leaves the type at 0. A support's
    "cannot generate <type> Charges" drops the generators of the type whose trigger is an event of the skill (hit, crit, kill and
-   the like). Rage is a count of its own (`combat.rage`): "for Every N Rage" counts the Rage per-Rage effects use, divided by N.
+   the like). Rage is a count of its own (`combat.rage`, `classify_rage`): "for Every N Rage" counts the Rage per-Rage effects use,
+   divided by N.
 """
 from __future__ import annotations
 
@@ -60,7 +62,10 @@ class Scenario:
     "while Surrounded", "per Enemy within 2 metres"); enemy_types: monster categories of the enemy ("Undead", "Demon");
     pins: the skill's hits build up Pin (declared: the client states which skills pin in their own stat sets, which are not read);
     derive_kills: kill_rate = the build's dps / the life of a monster of `Build.enemy_level` (needs the monsters snapshot), one
-    pass over the unconditioned dps; kill_basis: where kill_rate came from (set by the scorer)."""
+    pass over the unconditioned dps; kill_basis: where kill_rate came from (set by the scorer).
+
+    #357: counts: {name: (n, label)} declared counts of states the build does not give ("rage", "combo", "leap", "ammo_types", "curses",
+    "poison_on_you"); the states with no source (stealth, empowerment, ground, enemy debuffs) are declared in `declared`."""
 
     duration_s: float = None
     kill_rate: float = 0.0
@@ -68,7 +73,7 @@ class Scenario:
     sources: tuple = ()
     declared: dict = field(default_factory=dict)
     charges: dict = field(default_factory=dict)
-    expiry: str = "independent"
+    expiry: str = "shared"  # #363: the client's reading (KeywordPopups `Charges`: a gain refreshes the type's charges)
     hits_per_use: int = 1
     enemy_hits: bool = True
     stats: tuple = ()
@@ -80,6 +85,7 @@ class Scenario:
     derive_kills: bool = False
     pins: bool = False
     kill_basis: str = "declared kill rate"
+    counts: dict = field(default_factory=dict)
 
     def __post_init__(self):
         for st in self.stats:
@@ -115,6 +121,10 @@ class Scenario:
             raise ValueError("enemy_distances: metres, nonnegative numbers")
         if not all(isinstance(t, str) for t in self.enemy_types):
             raise ValueError("enemy_types: monster category names")
+        for name, entry in self.counts.items():
+            n = entry[0] if isinstance(entry, tuple) and len(entry) == 2 and isinstance(entry[1], str) else None
+            if type(n) is not int or n < 0:
+                raise ValueError(f"counts {name!r}: expected (nonnegative int, label)")
         if self.derive_kills and self.kill_rate:
             raise ValueError("derive_kills and kill_rate are two sources of the kill rate: give one")
 
@@ -230,6 +240,18 @@ EVENTS = ((re.compile(r"^dealt a critical (?:hit|strike)$", re.I), "crit"),
           (re.compile(r"^gained an? " + _TYPE + r" charge$", re.I), "gain"))
 
 
+def classify_rage(wording):
+    """("count", "rage", N), ("max", "rage") or ("below_max", "rage") for a Rage wording, else None (#363). `ClientScorer.score_uptime`
+    reads it before `classify` when the snapshot has the Rage rules; without them the wording stays the declared count of #357."""
+    m = RAGE_COUNT.match(wording.strip())
+    if m:
+        return ("count", "rage", int(m.group(1) or 1))
+    m = RAGE_MAX.match(wording.strip())
+    if m:
+        return ("below_max" if m.group(1) else "max", "rage")
+    return None
+
+
 def classify(wording, recently_s):
     """A tuple describing the condition, or None when the model does not read it.
 
@@ -238,12 +260,6 @@ def classify(wording, recently_s):
     m = COUNT.match(wording)
     if m:
         return ("count", m.group(1).lower())
-    m = RAGE_COUNT.match(wording.strip())
-    if m:
-        return ("count", "rage", int(m.group(1) or 1))
-    m = RAGE_MAX.match(wording.strip())
-    if m:
-        return ("below_max" if m.group(1) else "max", "rage")
     m = AT_MAX.search(wording)
     if m:
         return ("max", (m.group(1) or m.group(2)).lower())
@@ -407,6 +423,8 @@ def charge_state(charge, stats, snapshot, rates, scenario):
         if g and blocked and g["trigger"] in SKILL_TRIGGERS:
             g = None  # the supported skill cannot generate this type
         if rnd and not (blocked and rnd["trigger"] in SKILL_TRIGGERS):
+            # One charge of a random type per kill: the kill stream is Poisson, so the three per-type streams are independent Poisson
+            # streams of a third each (splitting), not three chances on one kill.
             chance = (100 if rnd["kind"] == "always" else value) / len(TYPES)
             r = rates.get(rnd["trigger"], NONE)
             gens.append((source, stat, rnd["trigger"], chance, r.events * chance / 100, r.basis + "; random type, a third each"))
@@ -432,6 +450,8 @@ def charge_state(charge, stats, snapshot, rates, scenario):
             r = rates.get(trig, NONE)
             gens.append(("declared", label, trig, chance, r.events * chance / 100, "declared source; " + r.basis))
             pairs.append((r, chance / 100, 1))
+    if cannot:  # #363: no charge of the type is gained: no generator, no gain stream (the "gained recently" and consume paths read them)
+        gens, pairs, more = [], [], 0
     maximum = sum(v for _, v in maximum_parts)
     inc = sum(v for _, v in duration_inc)
     base, base_label = base_duration(snapshot, scenario)

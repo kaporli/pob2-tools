@@ -5,7 +5,7 @@
 A Monk (level 80) with a one hand mace scores Mace Strike (a Melee Attack) with `ClientScorer.score_uptime` and a captured
 `catalog.charge_sources/4` snapshot. Rage rows: no source, the Rage support (declared), more maximum Rage, no inherent loss, Rage when Hit
 and increased Rage effect. Charge rows: an amulet with "5% increased Damage per Frenzy Charge" (`ChargeBonusDamagePerFrenzyCharge`), a
-Frenzy Charge on kill (kills derived from the dps and the monster life), and the maximum, duration, additional charge, random type and
+Frenzy Charge on kill (2 kills per second, declared; 0.1 in the slow rows), and the maximum, duration, additional charge, random type and
 cannot gain variants. Each row checks the direction the client rule gives. Takes several minutes (the scorer build).
 """
 import argparse
@@ -28,6 +28,7 @@ SKILL = "Melee1HMacePlayer"
 FRENZY_MOD = "ChargeBonusDamagePerFrenzyCharge"
 AMULET = "Metadata/Items/Amulets/FourAmuletB1a"
 KILL_RATE = 2.0
+SLOW_KILL_RATE = 0.1
 
 
 def rows():
@@ -48,10 +49,12 @@ def rows():
         ("frenzy_on_kill", FRENZY_MOD, (kill,), (), (">", "frenzy_no_source")),
         ("frenzy_on_kill_max_plus_1", FRENZY_MOD, (kill, ("max_frenzy_charges", 1, "+1 to Maximum Frenzy Charges")), (),
          (">", "frenzy_on_kill")),
-        ("frenzy_on_kill_duration_50", FRENZY_MOD, (kill, ("base_frenzy_charge_duration_+%", 50, "50% increased Frenzy Charge Duration")),
-         (), (">", "frenzy_on_kill")),
-        ("frenzy_on_kill_additional_50", FRENZY_MOD, (kill, ("chance_to_gain_1_more_frenzy_charge_%", 50, "50% additional charge chance")),
-         (), (">", "frenzy_on_kill")),
+        # at SLOW_KILL_RATE the count stays below the maximum, so duration and the additional charge chance move it
+        ("frenzy_slow", FRENZY_MOD, (kill,), (), (">", "frenzy_no_source")),
+        ("frenzy_slow_duration_50", FRENZY_MOD, (kill, ("base_frenzy_charge_duration_+%", 50, "50% increased Frenzy Charge Duration")),
+         (), (">", "frenzy_slow")),
+        ("frenzy_slow_additional_50", FRENZY_MOD, (kill, ("chance_to_gain_1_more_frenzy_charge_%", 50, "50% additional charge chance")),
+         (), (">", "frenzy_slow")),
         ("frenzy_on_kill_cannot_gain", FRENZY_MOD, (kill, ("cannot_gain_frenzy_charges", 1, "Cannot gain Frenzy Charges")), (),
          ("==", "frenzy_no_source")),
         ("random_charge_on_kill", FRENZY_MOD, (("power_frenzy_or_endurance_charge_on_kill_%", 100, "a random charge on kill"),), (),
@@ -85,9 +88,11 @@ def main(argv=None):
         if mod:
             items.append({"slot": "Amulet", "base_id": AMULET, "mods": [{"mod_id": mod, "values": [5]}]})
         build = cs.Build("Monk", 80, SKILL, 20, items=tuple(items), rewards=None, enemy_level=ENEMY_LEVEL)
-        # Charge rows declare 2 kills per second (the bare build kills too slowly for the maximum to bind); Rage rows derive them.
-        scenario = up.Scenario(stats=stats, supports=supports, kill_rate=KILL_RATE) if mod else up.Scenario(stats=stats, supports=supports,
-                                                                                                          derive_kills=True)
+        # Charge rows declare 2 kills per second (the bare build kills too slowly for the maximum to bind), the slow rows 0.1; Rage
+        # rows derive them. Charge expiry: the default, "shared" (a gain refreshes the type's charges, KeywordPopups `Charges`).
+        rate = SLOW_KILL_RATE if name.startswith("frenzy_slow") else KILL_RATE
+        scenario = (up.Scenario(stats=stats, supports=supports, kill_rate=rate) if mod
+                    else up.Scenario(stats=stats, supports=supports, derive_kills=True))
         r = sc.score_uptime(build, enemy, scenario)
         row = {"name": name, "amulet_mod": mod, "stats": [list(s) for s in stats], "supports": list(supports),
                "community_dps": float(r.community.dps) if r.community.dps is not None else None, "weighted_dps": r.weighted_dps,

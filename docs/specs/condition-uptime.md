@@ -61,10 +61,11 @@ a Hit trigger = use rate x hits per use x hit chance; of a Critical Hit trigger 
      cap, as a gain at the cap would refresh the oldest charge). The count itself stays a Poisson mean, so with an
      additional-charge chance (gains of 1 or 2) it ignores overdispersion.
    * "shared": a gain refreshes all; P(k) = q^k (1 - q) for k below the maximum, P(max) = q^max, q = 1 - exp(-events x duration).
-   The client does not say which; "independent" is the default. In "shared" the additional-charge chance is not applied to the count.
-   #363: the KeywordPopups `Charges` text says charges last 15 s "refreshing whenever you gain another charge of the same type", which
-   reads as "shared". The default stays "independent" so that no opt-in result moves; see `docs/specs/charges-economy.md`, which also
-   covers Rage, the random-type generator, cannot gain and the supports' cannot generate (a `catalog.charge_sources/4` snapshot).
+   The client states "shared" (see below); it is the default since #363. The additional-charge chance adds one charge per event with its chance.
+   #363: the KeywordPopups `Charges` text says charges last 15 s "refreshing whenever you gain another charge of the same type", the
+   "shared" reading, which is the default from #363 on (the opt-in uptime results move; the default score does not). "independent" stays
+   selectable. See `docs/specs/charges-economy.md`, which also covers Rage, the random-type generator, cannot gain and the supports'
+   cannot generate (a `catalog.charge_sources/4` snapshot).
 4. **Recently.** The window is 4 s (client glossary text, reported as `window_source`) or the N of "in the past N seconds". Hits and crits
    of the skill are independent trials at the use rate, not a Poisson stream: uptime = 1 - (1 - p)^n, n = hits in the window, p = hit chance
    (or hit chance x crit chance). Example: 2 hits a second at 30 percent crit, 4 seconds: "haven't crit" is 0.7^8 = 0.058, not e^-2.4 = 0.091.

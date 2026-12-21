@@ -33,9 +33,14 @@ Stats are named by Stats row; the executable refers to row + 1 (`docs/specs/clie
 
 Charges (`combat.uptime.charge_state`, the #309 model, extended):
 
+* Expiry: the KeywordPopups `Charges` text says charges last 15 s "refreshing whenever you gain another charge of the same type". That is
+  the "shared" reading (a gain refreshes every charge of the type), the default of `combat.uptime.Scenario` from this PR on; the
+  "independent" reading stays selectable. Opt-in uptime results move with it; the default score does not.
 * A random-type generator (`power_frenzy_or_endurance_charge_on_kill_%`) gives each type a third of its chance. Engine choice: the client
-  states no split.
-* `cannot_gain_<type>_charges` keeps the type at 0.
+  states no split. Each kill gives at most one charge; kills are a Poisson stream, and by its splitting property the three per-type
+  streams are independent Poisson streams of a third each, so the per-type model is exact for that reading.
+* `cannot_gain_<type>_charges` keeps the type at 0 and removes its generators and gain streams, so "if you've gained a <type> Charge
+  Recently" and the consume chain of a consuming skill see no gain either.
 * A support's `skill_cannot_generate_<type>_charges` (Ferocity, Potential, Rally: an implicit stat of the support's stat set, read as 1)
   drops the generators of the type whose trigger is an event of the supported skill (hit, crit, kill, stun, armour break, Parried). Hits
   taken, blocks and periodic gains stay. Engine choice: which triggers are "the skill's".
@@ -44,26 +49,35 @@ Charges (`combat.uptime.charge_state`, the #309 model, extended):
 
 Rage (`combat.rage`), with the engine choices of the module docstring:
 
-1. Events are Poisson streams. Rage-granting Hits come at r / (1 + 0.5 r) per second for r landed hits per second (the 0.5 s gate as a
-   dead time that does not extend). Hits taken are the enemy hit stream of the uptime model (an upper bound: evasion is not applied).
-2. The state is read at the events that reset the delay (gains and hits taken). Between them Rage stays for the delay, then falls one
-   per loss interval, the first a full interval after the delay.
-3. A gain at the maximum is lost; "gain up to your maximum Rage" sets the maximum; "lose all Rage on reaching maximum" empties it on the
-   gain that reaches it.
-4. The count is the exact time average of that chain (a float linear system).
+1. Hits dealt and hits taken are Poisson streams (the skill's landed hits; the enemy's hits, an upper bound since evasion is not
+   applied). After a Rage gain no Hit, dealt or taken, grants Rage for the 0.5 s gate: the gap between two gains is 0.5 s plus an
+   exponential wait (a dead time that does not extend). A hit taken resets the loss delay whether or not it grants Rage.
+2. The state is read at the gains. Within a gap the delay restarts at each hit taken; after each restart Rage stays for the delay, then
+   falls one per loss interval, the first a full interval after the delay. The losses of a gap and the time spent at each loss count are
+   in closed form (the age of the delay at the end of the gate, then exponential stretches). When the delay plus one interval is shorter
+   than the gate (over 87% faster start of the loss), losses within the gate are not counted and the report says so.
+3. A gain at the maximum is lost; "gain up to your maximum Rage" sets the maximum, only on a Hit that grants Rage ("if you would gain
+   Rage on Hit"); "lose all Rage on reaching maximum" empties it on the gain that reaches it.
+4. Under choices 1 to 3 the count is the time average over the gaps of the chain over the gains, solved as a float linear system.
+   Checked against a Monte Carlo simulation of the same rules (`docs/evidence/CHARGES-ECONOMY/README.md`).
 5. The inherent effect applies to an Attack: the weighted dps is the dps times (100 + effective Rage) / 100 averaged over the Rage count.
    Rows that read Rage ("for Every 10 Rage", "while at maximum Rage", "while not at maximum Rage") read the same count (the effective
    Rage divided by N, as the executable's per-Rage stat says); with one, Rage is one axis of the joint states, else the expected
    multiplier is applied to the weighted value (Rage is independent of the other conditions in the model).
-6. Druidic Rage (keystone): its Rage regeneration per Rage spent is not modelled; with it Rage is reported and not weighted.
-7. Rage is one more axis of the joint condition states (up to maximum + 1 values). With Rage rows and several charge types read at
+6. A skill that consumes charges (`Build.charges`) gets the expected Rage multiplier on its weighted dps, Rage from the landed hits of
+   its stationary uses; Rage rows keep their declared value on that path, as its other conditions do.
+7. A Rage count declared in the scenario (`Scenario.counts["rage"]`, #357) replaces the derived one.
+8. Druidic Rage (keystone): its Rage regeneration per Rage spent is not modelled; with it Rage is reported and not weighted.
+9. Rage is one more axis of the joint condition states (up to maximum + 1 values). With Rage rows and several charge types read at
    once the states can pass `combat.uptime.MAX_STATES` (512); the score is then refused with the reason, as for charges.
 
-The Rage wordings ("for Every N Rage", "while at maximum Rage", "while not at maximum Rage") are read in `combat.uptime.classify` beside
-the charge wordings; `combat.conditions` is unchanged.
+The Rage wordings are read by `combat.uptime.classify_rage`, which `score_uptime` asks before `classify` when the snapshot has the Rage
+rules; without them (a `/2` or `/3` snapshot) a Rage wording stays the declared count of #357. `combat.conditions` is unchanged.
 
-Weapon scope: `local_gain_X_rage_on_hit` counts from Weapon 1 only, for an Attack (the off hand alternation is not modelled);
-`gain_x_rage_on_hit_with_axes` needs a Melee skill and an axe in Weapon 1.
+Weapon scope (partial in the coverage): `local_gain_X_rage_on_hit` counts from Weapon 1 only, for an Attack (the off hand alternation is
+not modelled); `gain_x_rage_on_hit_with_axes` needs a Melee skill and an axe in Weapon 1; `maximum_rage_+_while_wielding_axe` needs an axe
+in Weapon 1. `rage_decay_speed_+%` reaches the loss through `virtual_rage_decay_speed_+%` = `rage_decay_speed_+%` + trunc(Tribute / 10) x
+`rage_decay_speed_+%_per_10_tribute` (executable, registrar 0x10c7a0, function 0x27d6e00).
 
 ## Coverage
 
@@ -77,7 +91,7 @@ they have no effect of their own.
   build's dps and the monster life (`derive_kills`), the leech path of the plain score cannot.
 * partial: generators on blocks, stuns, armour break, enemy blocks, kills of Shocked enemies and corpses (the event rate is a declared
   scenario input); the Parried consumers (Parried uptime assumed 1 unless declared); skip and cannot consume (read only for a skill that
-  consumes charges); the item-local Rage on Hit (Weapon 1 only); a charge stat of a support the hit model does not read (Ferocity,
+  consumes charges); the item-local Rage on Hit, the axe Rage on Hit and the axe maximum (Weapon 1 only); a charge stat of a support the hit model does not read (Ferocity,
   Potential, Rally, Charge Profusion, Guatelitzi's Ablation: it reaches the uptime score only as a declared `Scenario.supports` entry); a survival row with a Rage condition (the uptime score weights the dps,
   not the survival).
 
@@ -88,8 +102,7 @@ they have no effect of their own.
 | Rage gain, loss application, the 0.5 s gate | applied by the server; the rules come from the stat texts and the popup | exe: `gain_x_rage_when_hit`, `lose_all_rage_on_reaching_maximum_rage`, `gain_max_rage_on_rage_gain_from_hit_%_chance`, `gain_x_rage_on_hit_with_axes`, `local_gain_X_rage_on_hit`, `support_rage_gain_rage_on_melee_hit_cooldown_ms`: no `mov edx, <row + 1>` getter in `.text`; GameConstants has no gate row |
 | Random charge type split | engine choice, 1/3 each | exe: `power_frenzy_or_endurance_charge_on_kill_%` (index 3748) has 19 immediate hits, none a getter (field offsets); dump: no table lists type weights |
 | `cannot_gain_*`, `skill_cannot_generate_*` | applied by the server; read from the stat texts | exe: no getter for `cannot_gain_power_charges` or `skill_cannot_generate_frenzy_charges` |
-| Charge expiry reading | the popup says a gain refreshes the type's charges, the "shared" reading; the #309 default stays "independent" so that no existing opt-in result moves | KeywordPopups `Charges` |
-| "Gain up to maximum charges on gain", "lose all charges on reaching maximum" | no closed form under the default independent expiry | left missing |
+| "Gain up to maximum charges on gain", "lose all charges on reaching maximum" | not read: they need a per-event chain over the charge count, left for a later change | left missing |
 | Life or Mana on consuming charges | needs the consumption rate; only Flicker Strike consumes charges in the engine | left missing |
 | Added damage per charge, movement speed per charge | the stat lexicon has no consumer for those rows (hit model, movement not scored) | left missing |
 | Glory | gains are monster Power per Glorious action, 2 per second lost after 15 s without a gain (KeywordPopups `Glory`); needs each Glory skill's own generation and a second skill in the rotation | GameConstants: no Glory row |

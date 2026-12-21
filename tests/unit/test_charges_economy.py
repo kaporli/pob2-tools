@@ -7,6 +7,7 @@ from pathlib import Path
 import pytest
 
 sys.path[:0] = [str(Path(__file__).resolve().parents[2] / "scripts"), str(Path(__file__).resolve().parent)]
+from test_charge_skills import charged  # noqa: E402,F401
 from test_client_score import attack_engine, bare, build, v3_entry  # noqa: E402
 
 from pob2opt.catalog import charge_sources as chs  # noqa: E402
@@ -104,11 +105,14 @@ def test_a_support_that_cannot_generate_drops_the_skill_events_and_keeps_the_hit
 
 
 def test_rage_wordings_are_counts_and_the_maximum():
-    assert up.classify("for Every Rage", 4) == ("count", "rage", 1)
-    assert up.classify("for Every 10 Rage", 4) == ("count", "rage", 10)
-    assert up.classify("per 5 Rage", 4) == ("count", "rage", 5)
-    assert up.classify("while at maximum Rage", 4) == ("max", "rage")
-    assert up.classify("while not at maximum Rage", 4) == ("below_max", "rage")
+    assert up.classify_rage("for Every Rage") == ("count", "rage", 1)
+    assert up.classify_rage("for Every 10 Rage") == ("count", "rage", 10)
+    assert up.classify_rage("per 5 Rage") == ("count", "rage", 5)
+    assert up.classify_rage("while at maximum Rage") == ("max", "rage")
+    assert up.classify_rage("while not at maximum Rage") == ("below_max", "rage")
+    assert up.classify_rage("per Frenzy Charge") is None
+    # without the Rage rules a Rage wording stays the declared count of #357
+    assert up.classify("for Every Rage", 4)[:2] == ("derived", "declared count")
 
 
 # ---------------------------------------------------------------- the Rage model
@@ -200,7 +204,8 @@ def test_older_snapshots_do_not_read_rage_and_the_default_score_is_unchanged():
     b = build(supports=(("SupRageRow", 1),))
     gen = (("base_gain_x_rage_on_hit", 10, "rage on hit"),)
     old = sc3.score_uptime(b, bare(), up.Scenario(stats=gen, enemy_hits=False))
-    assert old.rage is None and "for every rage" in old.not_modelled
+    assert old.rage is None  # the Rage row stays the declared count of #357 (no source: 0)
+    assert any(c["condition"] == "for every rage" and c["kind"] == "derived" for c in old.conditions)
     plain = rage_scorer(None)
     assert sc4.score(b, bare()).digest == plain.score(b, bare()).digest == sc3.score(b, bare()).digest
 
@@ -215,3 +220,121 @@ def test_every_claim_is_a_stat_the_snapshot_reads_and_none_is_both():
     assert "declared" in partial["chance_to_gain_endurance_charge_on_block_%"][1]
     assert "consumes charges" in partial["charge_skip_consume_chance_%"][1]
     assert "keystone_druidic_rage" not in modeled and "keystone_druidic_rage" not in partial
+
+
+# ---------------------------------------------------------------- the scorer, per claimed family (review of #367)
+
+FRENZY_ROW = v3_entry("SupFrenzyRow", ("x_per_frenzy", "Damage", "INC", 10, None, (), ("per_frenzy_charge",), None))
+GAINED_ROW = v3_entry("SupGainedRow", ("x_gained", "Damage", "MORE", 50, None, (), ("if_you've_gained_a_power_charge_recently",), None))
+RAGE10_ROW = v3_entry("SupRage10Row", ("x_per_10_rage", "Damage", "INC", 5, None, (), ("for_every_10_rage",), None))
+
+
+def charge_scorer(snapshot=None):
+    engine, costs = attack_engine((FRENZY_ROW, GAINED_ROW, RAGE10_ROW), "v3")
+    return cs.ClientScorer(engine, costs, None, {"damage": "t"}, cs.THRESHOLD, uptime=snapshot or snap4())
+
+
+def frenzy(sc, *stats, **kw):
+    b = build(supports=(("SupFrenzyRow", 1),))
+    out = sc.score_uptime(b, bare(), up.Scenario(stats=tuple((s, v, "x") for s, v in stats), enemy_hits=False, **kw))
+    return out, float(sc.score(b, bare()).dps)
+
+
+def test_a_periodic_gain_raises_the_frenzy_count_through_the_scorer():
+    sc = charge_scorer()
+    out, plain = frenzy(sc, ("body_armour_implicit_gain_frenzy_charge_every_x_ms", 2000))
+    gen = out.charges["frenzy"]["generators"]
+    assert [g["trigger"] for g in gen] == ["periodic"] and out.charges["frenzy"]["average"] > 0 and out.weighted_dps > plain
+
+
+def test_cannot_generate_removes_the_skill_events_through_the_scorer():
+    sc = charge_scorer()
+    on, plain = frenzy(sc, ("add_frenzy_charge_on_skill_hit_%", 100))
+    off, _ = frenzy(sc, ("add_frenzy_charge_on_skill_hit_%", 100), ("skill_cannot_generate_frenzy_charges", 1))
+    assert on.weighted_dps > plain and off.weighted_dps == pytest.approx(plain) and off.charges["frenzy"]["generators"] == []
+
+
+def test_an_enabler_turns_the_parried_consumer_into_a_frenzy_source_through_the_scorer():
+    sc = charge_scorer()
+    without, plain = frenzy(sc, ("consume_parry_debuff_on_hit_to_gain_X_frenzy_charges", 1))
+    with_it, _ = frenzy(sc, ("consume_parry_debuff_on_hit_to_gain_X_frenzy_charges", 1), ("virtual_hits_count_as_consuming_parry", 1))
+    assert without.weighted_dps == pytest.approx(plain) and with_it.weighted_dps > plain
+
+
+def test_cannot_gain_clears_the_gain_streams_for_the_recent_gain_condition():
+    sc = charge_scorer()
+    b = build(supports=(("SupGainedRow", 1),))
+    gen = (("add_power_charge_on_skill_hit_%", 100, "x"),)
+    on = sc.score_uptime(b, bare(), up.Scenario(stats=gen, enemy_hits=False))
+    off = sc.score_uptime(b, bare(), up.Scenario(stats=gen + (("cannot_gain_power_charges", 1, "x"),), enemy_hits=False))
+    plain = float(sc.score(b, bare()).dps)
+    assert on.weighted_dps > plain and off.weighted_dps == pytest.approx(plain)
+    assert off.charges["power"]["charges_per_s"] == 0 and off.charges["power"]["generators"] == []
+    s = snap4()
+    st = up.charge_state("power", raw(("add_power_charge_on_skill_hit_%", 100), ("cannot_gain_power_charges", 1)), s, rates(),
+                         up.Scenario())
+    assert st.streams == [] and st.gain_uptime(4) == 0.0
+
+
+def test_cannot_gain_leaves_a_consuming_skill_without_charges(charged):
+    from test_charge_generators import consuming_scorer, flicker
+    sc = consuming_scorer(snap4())
+    gen = ("add_power_charge_on_skill_hit_%", 100, "every strike")
+    on = sc.score_uptime(flicker(3), bare(), up.Scenario(10, stats=(gen,)))
+    off = sc.score_uptime(flicker(3), bare(), up.Scenario(10, stats=(gen, ("cannot_gain_power_charges", 1, "x"))))
+    assert on.consuming["charges_per_use"] > 0 and off.consuming["charges_per_use"] == 0
+    assert off.weighted_dps == pytest.approx(float(sc.score(flicker(0), bare()).dps))
+
+
+def test_a_rage_row_per_ten_rage_reads_the_effective_rage_divided_by_ten():
+    sc = charge_scorer()
+    b = build(supports=(("SupRage10Row", 1),))
+    gen = (("base_gain_x_rage_on_hit", 10, "x"), ("no_inherent_rage_loss", 1, "x"), ("rage_effect_+%", 50, "x"))
+    out = sc.score_uptime(b, bare(), up.Scenario(stats=gen, enemy_hits=False))
+    # at the maximum 30 the effective Rage is 45: the row counts 4 (5% x 4 increased) and the inherent effect is 45% more
+    at = float(sc.score(build(supports=b.supports, counts={"for every 10 rage": 4}), bare()).dps)
+    assert out.weighted_dps == pytest.approx(at * 1.45)
+    row = next(c for c in out.conditions if c["condition"] == "for every 10 rage")
+    assert row["per"] == 10 and row["charge"] == "rage"
+
+
+def test_a_declared_rage_count_replaces_the_derived_one():
+    sc = charge_scorer()
+    b = build(supports=(("SupRage10Row", 1),))
+    out = sc.score_uptime(b, bare(), up.Scenario(counts={"rage": (20, "declared")}, enemy_hits=False))
+    at = float(sc.score(build(supports=b.supports, counts={"for every 10 rage": 2}), bare()).dps)
+    assert out.rage["basis"] == "declared" and out.weighted_dps == pytest.approx(at * 1.2)
+
+
+def test_the_rage_gate_also_holds_rage_when_hit_and_gain_to_maximum_needs_a_rage_on_hit():
+    # one gain only: hits taken every 0.2 s on average, 5 Rage each, the gate makes the gaps 0.5 s plus an exponential wait
+    s = snap4()
+    st = rage.state(raw(("gain_x_rage_when_hit", 5)), s, 0.0, 5.0, True, False, False)
+    assert st.gains_per_s == pytest.approx(1 / (0.5 + 1 / 5))
+    none = rage.state(raw(("gain_max_rage_on_rage_gain_from_hit_%_chance", 100)), s, 3.0, 0.0, True, True, False)
+    assert none.basis == "no source" and none.dist[0] == 1.0
+
+
+def test_the_gate_lowers_rage_against_no_gate_and_the_gap_is_the_gate_plus_a_wait():
+    # 0.3 hits per second, 3 Rage each: with the gate the gaps are longer, so fewer gains and less Rage than without it
+    gated = rage.distribution(30, 0.3, 3, 0.0, 0.0, 0, 300, 4.0, 0.5)
+    free = rage.distribution(30, 0.3, 3, 0.0, 0.0, 0, 300, 4.0, 0.0)
+    avg = lambda d: sum(k * p for k, p in enumerate(d))  # noqa: E731
+    assert avg(gated) < avg(free)
+    # maximum 1: the delay runs from the gain, so the loss comes d + tau - 0.5 into the wait (exponential at r):
+    # P(1) = (0.5 + (1 - exp(-r (d + tau - 0.5))) / r) / (0.5 + 1 / r)
+    r, tau, d = 2.0, 0.2, 4.0
+    p1 = (0.5 + (1 - math.exp(-r * (d + tau - 0.5))) / r) / (0.5 + 1 / r)
+    assert rage.distribution(1, r, 1, 0.0, 0.0, 0, 300, d, 0.5)[1] == pytest.approx(p1)
+
+
+def test_one_kill_grants_one_random_charge_a_poisson_split():
+    # kills are a Poisson stream: a random type per kill splits it into three independent Poisson streams of a third each
+    s = snap4()
+    st = {t: up.charge_state(t, raw(("power_frenzy_or_endurance_charge_on_kill_%", 100)), s, rates(), up.Scenario()) for t in up.TYPES}
+    assert sum(x.charges_per_s for x in st.values()) == pytest.approx(0.6)
+    assert all(p[0].kind == "poisson" for x in st.values() for p in x.streams)
+
+
+def test_shared_expiry_is_the_default():
+    assert up.Scenario().expiry == "shared"

@@ -29,7 +29,7 @@ description
 description
 \t1 low_life_damage_+%
 \t1
-\t\t# "{0}% increased Damage while [Sprint|Sprinting]"
+\t\t# "{0}% increased Damage while no Mana is Reserved"
 
 description
 \t1 full_life_damage_+%
@@ -152,7 +152,7 @@ def test_support_buckets_are_not_modeled_and_make_the_entity_partial(result):
 
 def test_conditions_are_modeled_only_when_the_uptime_model_evaluates_them(result):
     low = find(result, "mods", "M3", "low_life_damage_+%")
-    assert low["status"] == "conditional" and "Sprinting" in low["reason"] and low["family"] == "conditions and enemy states"
+    assert low["status"] == "conditional" and "no Mana is Reserved" in low["reason"] and low["family"] == "conditions and enemy states"
     full = find(result, "mods", "M3", "full_life_damage_+%")
     assert full["status"] == "modeled" and "uptime model" in full["reader"]
 
@@ -348,7 +348,7 @@ def test_scope_wordings_take_the_family_of_their_entity_and_states_stay_conditio
     assert cm.scope_family(pre + "for Allies in your Presence; for Companions") == "minions and companions"
     assert cm.scope_family(pre + "for Attacks used by Totems") == "totems, ballistae and banners"
     assert cm.scope_family(pre + "for Hits against you") == "damage taken, reflect and thorns"
-    assert cm.scope_family(pre + "for Minions; while Sprinting") == ""  # one open wording is a state: the unit is a condition
+    assert cm.scope_family(pre + "for Minions; while no Mana is Reserved") == ""  # one open wording is a state: the unit is a condition
     assert cm.scope_family(pre + "for Minions; for Totems") == ""  # two entities: no single family
     assert cm.scope_family("") == ""
 

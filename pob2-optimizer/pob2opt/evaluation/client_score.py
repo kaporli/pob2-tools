@@ -690,7 +690,7 @@ class ClientScorer:
                  "checked": False, "why": "the build lists only the supports the hit model reads, so a declared support cannot be "
                  "checked against the skill's sockets or its tags"} for e in scenario.supports]
 
-    def _consuming_uptime(self, build, enemy, scenario, snap, community, stats, enabled, bow, declared_supports):
+    def _consuming_uptime(self, build, enemy, scenario, snap, community, stats, enabled, bow, declared_supports, axe=False):
         """A skill that consumes charges (`Build.charges` is the community method): the charges a use actually gets.
 
         Per charge count n in 0..maximum the skill is scored with ChargeMethod(n): that gives the use rate, the damage of a use, the
@@ -700,7 +700,8 @@ class ClientScorer:
         strike for hit and crit triggers, time for the others. The weighted dps is total damage over total time in the stationary
         distribution. Declared: a fixed count (`Scenario.charges`) is used as the count of every use; the cannot consume flag
         means the skill gets no charge effect (its dps is the count 0 one) while charges still build up. Other conditions keep
-        the build's declared values."""
+        the build's declared values. #363: with the Rage rules (a `/4` snapshot) an Attack's weighted dps carries the expected Rage
+        multiplier, Rage from the landed hits of the stationary uses and the enemy's hits."""
         from ..combat import uptime as up
         method = build.charges
         ctype = community.charges["charge_type"].lower()
@@ -751,6 +752,19 @@ class ClientScorer:
         cycle = sum(p * t for p, t in zip(used, times))
         damage = sum(p * float(o.damage) for p, o in zip(used, scored))
         weighted = damage / cycle
+        rage_out = None
+        if "rage" in snap:  # #363: Rage is independent of the charge count in the model: the expected multiplier
+            from ..combat import rage as rage_module
+            attack = "Attack" in self.replay.skill_tags(build.skill)
+            landed = sum(p * o.charges["strikes"] * float(o.hit_pct) / 100 for p, o in zip(used, scored)) / cycle
+            declared = scenario.counts.get("rage")
+            rs = rage_module.state(stats, snap, landed, float(enemy.hit.hit_rate or 0) if scenario.enemy_hits else 0.0, attack,
+                                   probe["melee"], axe, None if declared is None else declared[0])
+            effect = attack and not rs.druidic and rs.basis in ("sources", "declared")
+            if effect:
+                weighted *= rs.expected_multiplier()
+            if effect or rs.basis == "sources":
+                rage_out = {**rs.as_dict(), "attack": attack, "effect_weighted": bool(effect)}
         info.update({"charges_per_use": _sig(sum(k * p for k, p in enumerate(used))), "charges_held": _sig(held),
                      "distribution": [_sig(p) for p in pi], "uses_per_s": _sig(1.0 / cycle), "damage_per_use": _sig(damage),
                      "community_dps": _sig(float(community.dps)), "weighted_dps": _sig(weighted),
@@ -762,7 +776,7 @@ class ClientScorer:
         shown.update(distribution=info["distribution"], average=info["charges_held"], at_least_one=_sig(1 - pi[0]),
                      at_maximum=_sig(pi[-1]))
         return UptimeScore(community, _sig(weighted), (), {ctype: shown}, (), (), top + 1, info,
-                           declared_supports=tuple(declared_supports))
+                           declared_supports=tuple(declared_supports), rage=rage_out)
 
     def score_uptime(self, build: Build, enemy: EnemyProfile, scenario) -> "UptimeScore":
         """The community score of `build` and its uptime-weighted score (#309, opt-in; needs the charge sources snapshot).
@@ -805,7 +819,8 @@ class ClientScorer:
                                                       for i in build.items)), None)
         bow = weapon is not None and weapon["class_id"] == "Bow"
         if build.charges is not None:
-            return self._consuming_uptime(build, enemy, scenario, snap, community, stats, enabled, bow, declared_supports)
+            axe = weapon is not None and weapon["class_id"] in ("One Hand Axe", "Two Hand Axe")
+            return self._consuming_uptime(build, enemy, scenario, snap, community, stats, enabled, bow, declared_supports, axe)
         probe = {}
         with modifiers.record_requires() as asked:
             base = self._score(replace(build, conditions=frozenset(), counts={}, flask_active=False), enemy, probe)
@@ -834,21 +849,24 @@ class ClientScorer:
             # #363: Rage from the build's sources (combat.rage). The hit stream is the skill's landed hits, the hits taken the enemy's.
             from ..combat import rage as rage_module
             axe = weapon is not None and weapon["class_id"] in ("One Hand Axe", "Two Hand Axe")
+            declared = scenario.counts.get("rage")
             rage_state = rage_module.state(stats, snap, rates["hit"].events, rates.get("hit_taken", up.NONE).events, attack,
-                                           probe["melee"], axe)
+                                           probe["melee"], axe, None if declared is None else declared[0])
             states["rage"] = rage_state
         known = {}
         # Matching is verbatim: a counted row asks for the game's wording ("per Frenzy Charge") or, from a v3 support, its stat id words.
         counted = {f"per {t.capitalize()} Charge" for t in up.TYPES} | {f"per {t} charge" for t in up.TYPES}
         for w in sorted(row_words | counted):
-            info = up.classify(w, recently)
-            if info is not None and len(info) > 1 and info[1] == "rage" and (rage_state is None or rage_state.druidic):
-                info = None  # no Rage rules in the snapshot (/2, /3), or the Druidic Rage keystone: the Rage rows keep the declared value
+            # #363: a Rage wording reads the Rage count when the snapshot has the Rage rules (and no Druidic Rage keystone); otherwise it
+            # stays what `classify` makes of it (the declared count of #357)
+            info = up.classify_rage(w) if rage_state is not None and not rage_state.druidic else None
+            if info is None:
+                info = up.classify(w, recently)
             if info is not None:
                 known[w] = (info, up.evaluate_condition(w, info, states, rates, scenario, hit_rate, enemy.window_s, recently, facts))
         held = frozenset(w for w in build.conditions if w not in known)  # conditions the model does not read keep the declared value
         # The inherent Rage effect (more Attack damage per Rage) applies to an Attack with a Rage source.
-        rage_effect = rage_state is not None and attack and not rage_state.druidic and rage_state.basis == "sources"
+        rage_effect = rage_state is not None and attack and not rage_state.druidic and rage_state.basis in ("sources", "declared")
 
         unscored = []
 
@@ -883,7 +901,7 @@ class ClientScorer:
         used |= {v[0][2] for v in relevant.values() if v[0][0] == "recent" and v[0][1] in ("gain", "consume")}
         used.discard("rage")
         rage_out = None
-        if rage_state is not None and (rage_effect or rage_state.basis == "sources"
+        if rage_state is not None and (rage_effect or rage_state.basis != "no source"
                                        or any(len(v[0]) > 1 and v[0][1] == "rage" for v in relevant.values())):
             rage_out = {**rage_state.as_dict(), "attack": attack, "effect_weighted": bool(rage_effect)}
         flask_out = None
@@ -924,9 +942,37 @@ class ClientScorer:
                     row = armour_bases.find(self.armour, base_id)
                     shield = bool(row and row["item_class"] in armour_bases.SLOT_CLASSES["Weapon 2"] and row["item_class"] != "Focus")
         states = self._enemy_states(build, enemy, base, probe, stats, kw, scenario)
+        pools = dict(probe.get("totals") or {})
+        totals = {}
+        for _, st, v in stats:
+            totals[st] = totals.get(st, 0) + v
+        attrs = [pools[k] for k in ("Str", "Dex", "Int") if k in pools]
+        pools.update({"Devotion": totals.get("base_devotion", 0), **({"LowestAttribute": min(attrs)} if attrs else {})})
+        if "Armour" in pools and "Evasion" in pools:
+            pools["MinArmourEvasion"] = min(pools["Armour"], pools["Evasion"])
+        for name, total in (probe.get("resist") or {}).items():
+            pools[f"Resist:{name}"] = total
+            pools[f"ResistAbove75:{name}"] = max(0, total - 75)
+        for item in build.items:  # base defences of the worn armour pieces (local modifiers and quality are not added: a floor)
+            if self.armour and item.get("slot") in armour_bases.SLOT_CLASSES:
+                row = armour_bases.find(self.armour, item.get("base_id"))
+                if row and not (item.get("slot") == "Weapon 2" and row["item_class"] == "Focus"):  # a Focus is not a Shield
+                    for key in ("armour", "evasion", "energy_shield"):
+                        pools[f"Slot:{item['slot']}:{key}"] = row[key]
+                    pools[f"Slot:{item['slot']}:armour+evasion"] = row["armour"] + row["evasion"]
+        monster_life = None
+        if self.monsters is not None and build.enemy_level in (self.monsters or {}):
+            monster_life = float(self.monsters[build.enemy_level].life)
+        hit_events = float(base.rate) * probe.get("strikes", 1) * base.hit_pct / 100 if base.hit_pct else 0.0
+        taken, hit_rate = {}, None
+        if probe.get("pools") is not None and probe.get("enemy_hit") is not None and enemy.hit.hit_rate:
+            inc = incoming.taken_per_hit(probe["pools"], probe["enemy_hit"], rules=self.rules)
+            taken = dict(inc.taken)
+            hit_rate = enemy.hit.hit_rate * (1 - inc.evade_chance / 100)
         return cond.Facts(kw, frozenset(self.replay.skill_tags(build.skill)), tuple(weapons), shield, offhand, build.level, len(build.items),
-                          dict(probe.get("totals") or {}), any(st == LOW_LIFE_STAT and v for _, st, v in stats), probe.get("survival"), states,
-                          build.rarity, None if build.distance is None else float(build.distance))
+                          pools, any(st == LOW_LIFE_STAT and v for _, st, v in stats), probe.get("survival"), states,
+                          build.rarity, None if build.distance is None else float(build.distance), totals, monster_life,
+                          float(base.dps) / hit_events if hit_events else None, taken, hit_rate, self.elemental)
 
     def _enemy_states(self, build, enemy, base, probe, stats, kw, scenario=None):
         """{state: {"chance", "duration_s", "basis", "reason"} or {"uptime", ...}} of the states the skill's hits put on the enemy.
@@ -1626,6 +1672,7 @@ class ClientScorer:
         if probe is not None:
             probe.update(crit_pct=float(b.crit_pct), melee="Melee" in self.replay.skill_tags(build.skill), breakdown=b, strikes=bound.strikes, bound=bound, flags=flags, rate=rate,
                          totals={**{k: d[k] for k in ("Life", "Mana", "EnergyShield", "Spirit", "Armour", "Evasion")}, **d["attributes"]},
+                         resist={name: v["capped"] for name, v in d["resistances"].items()},
                          survival=survival,
                          ailment_hit=(b.ranges, b.crit_multiplier, b.crit_pct, b.hit_pct, rate * bound.strikes),
                          pools=pools, enemy_hit=hit)

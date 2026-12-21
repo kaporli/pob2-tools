@@ -11,13 +11,13 @@ Steam build 27491293, schema `b7b9b258...`. Snapshot hashes (SHA-256): `client_s
 
 | Category | Coverage | modeled | modeled_declared | partial | conditional | neutral | ignored | gate | missing | Units |
 |---|---|---|---|---|---|---|---|---|---|---|
-| overall (pooled, CI tracked) | 30.86% | 8909 | 107 | 946 | 612 | 34 | 102 | 2 | 18155 | 28867 |
+| overall (pooled, CI tracked) | 30.00% | 8661 | 107 | 911 | 619 | 34 | 102 | 2 | 18431 | 28867 |
 | skills | 10.09% | 765 | 0 | 106 | 0 | 0 | 0 | 0 | 6714 | 7585 |
-| supports | 9.95% | 154 | 0 | 22 | 0 | 34 | 102 | 2 | 1234 | 1548 |
-| mods (rollable, unique, implicit, runes, soul cores) | 39.03% | 5158 | 11 | 631 | 281 | 0 | 0 | 0 | 7136 | 13217 |
-| passives (tree, ascendancies, keystones) | 43.46% | 2832 | 96 | 187 | 331 | 0 | 0 | 0 | 3071 | 6517 |
-| balanced (mean of the four) | 25.63% | | | | | | | | | |
-| mechanic families (mean of 35) | 26.08% | | | | | | | | | |
+| supports | 9.82% | 152 | 0 | 10 | 0 | 34 | 102 | 2 | 1248 | 1548 |
+| mods (rollable, unique, implicit, runes, soul cores) | 37.94% | 5014 | 11 | 611 | 283 | 0 | 0 | 0 | 7298 | 13217 |
+| passives (tree, ascendancies, keystones) | 41.89% | 2730 | 96 | 184 | 336 | 0 | 0 | 0 | 3171 | 6517 |
+| balanced (mean of the four) | 24.93% | | | | | | | | | |
+| mechanic families (mean of 35) | 25.13% | | | | | | | | | |
 
 Statuses: `partial` is scored only in an opt-in model (Mana) or a mix; `conditional` needs a condition nothing evaluates;
 `neutral`, `ignored` and `gate` are support stats the catalog sets apart and does not apply; `missing` has no reader, no consumer
@@ -38,19 +38,13 @@ Groups: item prefix mods 42.38%, item suffix 23.54%, item unique 23.28%, item im
 1.84%, keystone 15.79%. Skills: hit skills 19.49% of their stats (gems), item-granted
 19.28%, ascendancy-granted 30.30%; minion delivery 0.86% to 4.49% by grant (the stats the opt-in minion model reads), other delivery and effect families 0%. Deployed skills (#333): the nine oracle-compared deployers, their hit children, four mod stats and one support stat are modeled in the opt-in deployables model (18.86% to 19.12% overall; only stats a scorer path consumes as numbers; `docs/specs/deployables.md`).
 
-## Change in #363 (charges and resource economy)
+## Change in #357 (open condition wordings)
 
-Against main before this PR (overall 30.00%, modeled 8661, partial 911, mods 37.94%, passives 41.89%, supports 9.82%, balanced 24.93%,
-families mean 25.13%): overall 30.86% (modeled 8909, partial 946), mods 39.03%, passives 43.46%, supports 9.95%, skills 10.09%, balanced
-25.63%, families mean 26.08%. The "charges and resource economy" family went from 11.01% (107 of 972 units) to 32.00% (311). A stat counts
-as modeled when `ClientScorer.score_uptime` (opt-in, a `catalog.charge_sources/4` snapshot) reads it as a number that changes the score
-(`combat.charge_economy.claims`): charge maxima, durations, additional charge chances, periodic gains, generators on the skill's hits, crits
-and kills and on hits taken, the random-type generator, cannot gain and cannot generate, and the Rage stats (`combat.rage`: Rage on Hit,
-when Hit, maximum, loss, delay, effect, the two gain rules). Generators on declared events, the Parried consumers, skip and cannot consume
-(a consuming skill only), the item-local Rage on Hit and the charge stats of a support the hit model does not read (it reaches the
-uptime score only as a declared `Scenario.supports` entry) are partial with their reason; a survival row with a Rage condition is partial (the
-uptime score weights the dps). `maximum_rage` (30 units), `rage_decay_speed_+%` and `no_inherent_rage_loss` are modeled under the families
-the grammar files them in. Spec `docs/specs/charges-economy.md`, checks `docs/evidence/CHARGES-ECONOMY/`.
+Against main before this PR (overall 30.00%, modeled 8661, modeled_declared 107, partial 911, conditional 619, mods 37.94%, passives 41.89%, balanced 24.93%, families mean 25.13%):
+overall 30.27% (modeled 8739, modeled_declared 231, partial 922, conditional 406), mods 38.20%, passives 42.55%, balanced 25.16%, families mean 25.17%. The open wordings fell from
+120 (283 occurrences) to 29 (37 occurrences, per unit, scope wordings excluded): the enemy-life, self-ailment, resource, leech, count and recent-count wordings are derived, the
+states and counts with no source in the build are declared (`modeled_declared`, not in the coverage number), and the pieces of one cut condition are joined. Spec
+`docs/specs/condition-derivations.md`, evidence `docs/evidence/CONDITIONS-357/`.
 
 ## Change in #353 (cooldown recovery, stored uses, skill duration and cost)
 
