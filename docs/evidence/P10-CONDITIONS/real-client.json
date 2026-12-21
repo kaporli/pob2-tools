@@ -1,0 +1,555 @@
+{
+ "builds": {
+  "arc": {
+   "class": "Witch",
+   "enemy_level": 82,
+   "level": 90,
+   "nodes": {
+    "13696": "against Pinned Enemies",
+    "19722": "against Frozen Enemies",
+    "20008": "against Heavy Stunned Enemies",
+    "21070": "against Stunned Enemies",
+    "21945": "against Dazed Enemies",
+    "4467": "against Blinded Enemies",
+    "46024": "against Shocked Enemies"
+   },
+   "rarity": "Rare",
+   "scenarios": {
+    "derived": {
+     "community_dps": 305.2,
+     "conditions": [
+      {
+       "basis": "no source",
+       "condition": "against Blinded Enemies",
+       "family": "enemy state",
+       "kind": "derived",
+       "note": "no chance to inflict it in the build",
+       "state": "blind",
+       "uptime": 0.0
+      },
+      {
+       "basis": "sources",
+       "chance_basis": "stun model (combat.stun, client rules): share of time in the state",
+       "condition": "against Dazed Enemies",
+       "duration_s": null,
+       "family": "enemy state",
+       "kind": "derived",
+       "state": "daze",
+       "uptime": 0.0
+      },
+      {
+       "basis": "no source",
+       "condition": "against Frozen Enemies",
+       "family": "enemy state",
+       "kind": "derived",
+       "note": "no chance to inflict it from the build's damage",
+       "state": "freeze",
+       "uptime": 0.0
+      },
+      {
+       "basis": "sources",
+       "chance_basis": "stun model (combat.stun, client rules): share of time in the state",
+       "condition": "against Heavy Stunned Enemies",
+       "duration_s": 2.0,
+       "family": "enemy state",
+       "kind": "derived",
+       "state": "heavy_stun",
+       "uptime": 0.000661088412218
+      },
+      {
+       "basis": "no source",
+       "condition": "against Pinned Enemies",
+       "family": "enemy state",
+       "kind": "derived",
+       "note": "no skill is declared to build Pin (Scenario.pins)",
+       "state": "pin",
+       "uptime": 0.0
+      },
+      {
+       "basis": "sources",
+       "chance_basis": "elemental model (combat.elemental, client rules)",
+       "chance_per_hit": 0.0011770893230298866,
+       "condition": "against Shocked Enemies",
+       "duration_s": 8.0,
+       "family": "enemy state",
+       "hits_per_s": 0.9090909090909091,
+       "kind": "derived",
+       "state": "shock",
+       "uptime": 0.00852897451365
+      },
+      {
+       "basis": "sources",
+       "chance_basis": "stun model (combat.stun, client rules): share of time in the state",
+       "condition": "against Stunned Enemies",
+       "duration_s": 2.0,
+       "family": "enemy state",
+       "kind": "derived",
+       "state": "heavy_stun",
+       "uptime": 0.000661088412218
+      }
+     ],
+     "not_modelled": [],
+     "reasons": [],
+     "states": 8,
+     "survival_window_s": 10.0,
+     "weighted_dps": 306.134742591
+    },
+    "route_layout_pins": {
+     "community_dps": 305.2,
+     "conditions": [
+      {
+       "basis": "no source",
+       "condition": "against Blinded Enemies",
+       "family": "enemy state",
+       "kind": "derived",
+       "note": "no chance to inflict it in the build",
+       "state": "blind",
+       "uptime": 0.0
+      },
+      {
+       "basis": "sources",
+       "chance_basis": "stun model (combat.stun, client rules): share of time in the state",
+       "condition": "against Dazed Enemies",
+       "duration_s": null,
+       "family": "enemy state",
+       "kind": "derived",
+       "state": "daze",
+       "uptime": 0.0
+      },
+      {
+       "basis": "no source",
+       "condition": "against Frozen Enemies",
+       "family": "enemy state",
+       "kind": "derived",
+       "note": "no chance to inflict it from the build's damage",
+       "state": "freeze",
+       "uptime": 0.0
+      },
+      {
+       "basis": "sources",
+       "chance_basis": "stun model (combat.stun, client rules): share of time in the state",
+       "condition": "against Heavy Stunned Enemies",
+       "duration_s": 2.0,
+       "family": "enemy state",
+       "kind": "derived",
+       "state": "heavy_stun",
+       "uptime": 0.000661088412218
+      },
+      {
+       "basis": "sources",
+       "chance_basis": "stun model (combat.stun, client rules): share of time in the state",
+       "condition": "against Pinned Enemies",
+       "duration_s": 3.0,
+       "family": "enemy state",
+       "kind": "derived",
+       "state": "pin",
+       "uptime": 0.0
+      },
+      {
+       "basis": "sources",
+       "chance_basis": "elemental model (combat.elemental, client rules)",
+       "chance_per_hit": 0.0011770893230298866,
+       "condition": "against Shocked Enemies",
+       "duration_s": 8.0,
+       "family": "enemy state",
+       "hits_per_s": 0.9090909090909091,
+       "kind": "derived",
+       "state": "shock",
+       "uptime": 0.00852897451365
+      },
+      {
+       "basis": "sources",
+       "chance_basis": "stun model (combat.stun, client rules): share of time in the state",
+       "condition": "against Stunned Enemies",
+       "duration_s": 2.0,
+       "family": "enemy state",
+       "kind": "derived",
+       "state": "heavy_stun",
+       "uptime": 0.000661088412218
+      }
+     ],
+     "not_modelled": [],
+     "reasons": [],
+     "states": 8,
+     "survival_window_s": 10.0,
+     "weighted_dps": 306.134742591
+    }
+   },
+   "skill": "ArcPlayer",
+   "skill_level": 20
+  },
+  "fireball": {
+   "class": "Witch",
+   "enemy_level": 82,
+   "level": 90,
+   "nodes": {
+    "19044": "per 100 maximum Mana",
+    "24630": "against Ignited Enemies",
+    "2999": "when on Low Life / when on Full Life",
+    "3128": "with Cold Skills",
+    "3472": "if you've dealt a Critical Hit Recently",
+    "3608": "while moving",
+    "4709": "against Enemies within 2m",
+    "5088": "with Elemental Skills",
+    "51369": "against Burning Enemies",
+    "6660": "against Enemies affected by Elemental Ailments",
+    "9009": "if you've killed Recently",
+    "9020": "against Rare and Unique Enemies"
+   },
+   "rarity": "Rare",
+   "scenarios": {
+    "derived": {
+     "community_dps": 296.4791666666667,
+     "conditions": [
+      {
+       "basis": "sources",
+       "chance_basis": "ailment model (combat.ailments, client rules)",
+       "chance_per_hit": 0.0066528290067271595,
+       "condition": "against Burning Enemies",
+       "duration_s": 5.0,
+       "family": "enemy state",
+       "hits_per_s": 0.8333333333333334,
+       "kind": "derived",
+       "state": "ignite",
+       "uptime": 0.0274265223155
+      },
+      {
+       "basis": "sources",
+       "condition": "against Enemies affected by Elemental Ailments",
+       "family": "enemy state",
+       "kind": "derived",
+       "note": "independent states",
+       "states": {
+        "chill": 0.0,
+        "freeze": 0.0,
+        "ignite": 0.027427,
+        "shock": 0.0
+       },
+       "uptime": 0.0274265223155
+      },
+      {
+       "basis": "declared",
+       "condition": "against Enemies within 2m",
+       "family": "space",
+       "kind": "derived",
+       "label": "Build.distance",
+       "target_metres": 1.5,
+       "uptime": 1.0
+      },
+      {
+       "basis": "sources",
+       "chance_basis": "ailment model (combat.ailments, client rules)",
+       "chance_per_hit": 0.0066528290067271595,
+       "condition": "against Ignited Enemies",
+       "duration_s": 5.0,
+       "family": "enemy state",
+       "hits_per_s": 0.8333333333333334,
+       "kind": "derived",
+       "state": "ignite",
+       "uptime": 0.0274265223155
+      },
+      {
+       "basis": "declared",
+       "condition": "against Rare and Unique Enemies",
+       "family": "enemy kind",
+       "kind": "derived",
+       "label": "Build.rarity",
+       "uptime": 1.0
+      },
+      {
+       "basis": "sources",
+       "condition": "if you've Killed Recently",
+       "event": "kill",
+       "events_per_s": 0.00899621212121,
+       "kind": "recent",
+       "negated": false,
+       "rate_basis": "derived: dps 296.479 / monster life 32956 at level 82 (DefaultMonsterStats)",
+       "uptime": 0.0353450906441,
+       "window_s": 4,
+       "window_source": "client glossary text"
+      },
+      {
+       "basis": "sources",
+       "condition": "if you've dealt a Critical Hit Recently",
+       "event": "crit",
+       "events_per_s": 0.0583333333333,
+       "kind": "recent",
+       "negated": false,
+       "rate_basis": "hit rate x crit chance",
+       "uptime": 0.21441133,
+       "window_s": 4,
+       "window_source": "client glossary text"
+      },
+      {
+       "basis": "sources",
+       "condition": "per 100 maximum Mana",
+       "count": 4,
+       "family": "pool",
+       "kind": "derived",
+       "note": "one pass: the total of the build without the counted rows",
+       "per": 100,
+       "total": 420
+      },
+      {
+       "basis": "sources",
+       "condition": "when on Full Life",
+       "kind": "full_life",
+       "note": "floor: full until the first enemy hit (0.7 s of a 10.0 s window), no recovery between hits",
+       "uptime": 0.07
+      },
+      {
+       "basis": "sources",
+       "condition": "when on Low Life",
+       "family": "life",
+       "kind": "derived",
+       "note": "upper bound: damage taken with no recovery between hits, until the end of the window or death",
+       "seconds_to_death": 0.69822446237,
+       "seconds_to_low_life": 0.4538459005405,
+       "threshold_pct": 35,
+       "uptime": 0.024437856183
+      },
+      {
+       "basis": "sources",
+       "condition": "with Cold Skills",
+       "family": "skill",
+       "kind": "derived",
+       "needs": [
+        [
+         "Cold"
+        ]
+       ],
+       "skill_types": [
+        "Area",
+        "AreaSpell",
+        "ConsumesInfusion",
+        "Fire",
+        "Hit",
+        "Invokable",
+        "Multicastable",
+        "Projectile",
+        "ProjectilesFromUser",
+        "Spell",
+        "Totemable",
+        "Triggerable"
+       ],
+       "uptime": 0.0
+      },
+      {
+       "basis": "sources",
+       "condition": "with Elemental Skills",
+       "family": "skill",
+       "kind": "derived",
+       "needs": [
+        [
+         "Fire",
+         "Cold",
+         "Lightning"
+        ]
+       ],
+       "skill_types": [
+        "Area",
+        "AreaSpell",
+        "ConsumesInfusion",
+        "Fire",
+        "Hit",
+        "Invokable",
+        "Multicastable",
+        "Projectile",
+        "ProjectilesFromUser",
+        "Spell",
+        "Totemable",
+        "Triggerable"
+       ],
+       "uptime": 1.0
+      }
+     ],
+     "not_modelled": [],
+     "reasons": [],
+     "states": 128,
+     "survival_window_s": 10.0,
+     "weighted_dps": 465.495528429
+    },
+    "route_layout_pins": {
+     "community_dps": 296.4791666666667,
+     "conditions": [
+      {
+       "basis": "sources",
+       "chance_basis": "ailment model (combat.ailments, client rules)",
+       "chance_per_hit": 0.0066528290067271595,
+       "condition": "against Burning Enemies",
+       "duration_s": 5.0,
+       "family": "enemy state",
+       "hits_per_s": 0.8333333333333334,
+       "kind": "derived",
+       "state": "ignite",
+       "uptime": 0.0274265223155
+      },
+      {
+       "basis": "sources",
+       "condition": "against Enemies affected by Elemental Ailments",
+       "family": "enemy state",
+       "kind": "derived",
+       "note": "independent states",
+       "states": {
+        "chill": 0.0,
+        "freeze": 0.0,
+        "ignite": 0.027427,
+        "shock": 0.0
+       },
+       "uptime": 0.0274265223155
+      },
+      {
+       "basis": "declared",
+       "condition": "against Enemies within 2m",
+       "family": "space",
+       "kind": "derived",
+       "label": "Build.distance",
+       "target_metres": 1.5,
+       "uptime": 1.0
+      },
+      {
+       "basis": "sources",
+       "chance_basis": "ailment model (combat.ailments, client rules)",
+       "chance_per_hit": 0.0066528290067271595,
+       "condition": "against Ignited Enemies",
+       "duration_s": 5.0,
+       "family": "enemy state",
+       "hits_per_s": 0.8333333333333334,
+       "kind": "derived",
+       "state": "ignite",
+       "uptime": 0.0274265223155
+      },
+      {
+       "basis": "declared",
+       "condition": "against Rare and Unique Enemies",
+       "family": "enemy kind",
+       "kind": "derived",
+       "label": "Build.rarity",
+       "uptime": 1.0
+      },
+      {
+       "basis": "sources",
+       "condition": "if you've Killed Recently",
+       "event": "kill",
+       "events_per_s": 0.00899621212121,
+       "kind": "recent",
+       "negated": false,
+       "rate_basis": "derived: dps 296.479 / monster life 32956 at level 82 (DefaultMonsterStats)",
+       "uptime": 0.0353450906441,
+       "window_s": 4,
+       "window_source": "client glossary text"
+      },
+      {
+       "basis": "sources",
+       "condition": "if you've dealt a Critical Hit Recently",
+       "event": "crit",
+       "events_per_s": 0.0583333333333,
+       "kind": "recent",
+       "negated": false,
+       "rate_basis": "hit rate x crit chance",
+       "uptime": 0.21441133,
+       "window_s": 4,
+       "window_source": "client glossary text"
+      },
+      {
+       "basis": "sources",
+       "condition": "per 100 maximum Mana",
+       "count": 4,
+       "family": "pool",
+       "kind": "derived",
+       "note": "one pass: the total of the build without the counted rows",
+       "per": 100,
+       "total": 420
+      },
+      {
+       "basis": "sources",
+       "condition": "when on Full Life",
+       "kind": "full_life",
+       "note": "floor: full until the first enemy hit (0.7 s of a 10.0 s window), no recovery between hits",
+       "uptime": 0.07
+      },
+      {
+       "basis": "sources",
+       "condition": "when on Low Life",
+       "family": "life",
+       "kind": "derived",
+       "note": "upper bound: damage taken with no recovery between hits, until the end of the window or death",
+       "seconds_to_death": 0.69822446237,
+       "seconds_to_low_life": 0.4538459005405,
+       "threshold_pct": 35,
+       "uptime": 0.024437856183
+      },
+      {
+       "basis": "sources",
+       "condition": "with Cold Skills",
+       "family": "skill",
+       "kind": "derived",
+       "needs": [
+        [
+         "Cold"
+        ]
+       ],
+       "skill_types": [
+        "Area",
+        "AreaSpell",
+        "ConsumesInfusion",
+        "Fire",
+        "Hit",
+        "Invokable",
+        "Multicastable",
+        "Projectile",
+        "ProjectilesFromUser",
+        "Spell",
+        "Totemable",
+        "Triggerable"
+       ],
+       "uptime": 0.0
+      },
+      {
+       "basis": "sources",
+       "condition": "with Elemental Skills",
+       "family": "skill",
+       "kind": "derived",
+       "needs": [
+        [
+         "Fire",
+         "Cold",
+         "Lightning"
+        ]
+       ],
+       "skill_types": [
+        "Area",
+        "AreaSpell",
+        "ConsumesInfusion",
+        "Fire",
+        "Hit",
+        "Invokable",
+        "Multicastable",
+        "Projectile",
+        "ProjectilesFromUser",
+        "Spell",
+        "Totemable",
+        "Triggerable"
+       ],
+       "uptime": 1.0
+      }
+     ],
+     "not_modelled": [],
+     "reasons": [],
+     "states": 128,
+     "survival_window_s": 10.0,
+     "weighted_dps": 465.495528429
+    }
+   },
+   "skill": "FireballPlayer",
+   "skill_level": 20
+  }
+ },
+ "snapshots": {
+  "ailments": "91f155cc4b0f366c4f5d19f6ba0bc4d82502c7e9ab593ed8514a579dcef34edc",
+  "conditions": "425a72dd377267b27f9e46cf193e662a3e52cddc2b42b2f36e1d5c9cf7750a0e",
+  "elemental": "afe95fe06b41b4a56049f3361fa6819e1f391cc0fe85d0a42a72e580ba1af57b",
+  "stun": "32ac52414240e4d5fd4a1741a04ec6979ab4cd3bed1fb26ee59da5cf5003e469",
+  "uptime": "800cff61a54871bc1fd37ca60e00bc7efaec36dbfa0b1b83c2d1e6a3fc83436a"
+ }
+}

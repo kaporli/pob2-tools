@@ -43,7 +43,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 SCHEMA = "coverage_map/1"
 CATEGORIES = ("skills", "supports", "mods", "passives")
-STATUSES = ("modeled", "partial", "conditional", "neutral", "ignored", "gate", "missing")
+STATUSES = ("modeled", "modeled_declared", "partial", "conditional", "neutral", "ignored", "gate", "missing")
 ROLLABLE_GENERATIONS = {1: "prefix", 2: "suffix", 5: "corrupted"}
 UNIQUE_GENERATION = 3
 
@@ -279,6 +279,13 @@ def flask_claims():
     return flasks.claims(True), flasks.claims(False), flasks.partial_claims(True), flasks.partial_claims(False)
 
 
+def stun_claims():
+    """(modeled, partial): the mod and passive stats the opt-in stun model reads and `ClientScorer(stun=)` consumes (#345), each
+    {stat id: reader} (partial: {stat id: (reader, reason)})."""
+    from pob2opt.combat import stun
+    return stun.claims(), stun.partial_claims()
+
+
 def elemental_claims():
     """{stat id: reader} the opt-in elemental ailment model (`combat.elemental`, `ClientScorer.score_elemental`, #344) consumes: the
     shock, chill, freeze and electrocute stats of the vocabulary. The stats the client names but the model does not read
@@ -309,6 +316,13 @@ def _english(entry):
         return ""
     shown = [v for v in entry["variants"] if "table_only" not in v["modes"]] or entry["variants"]
     return stat_text.clean(shown[0]["text"])
+
+
+def declared_condition(wording):
+    """True when the condition depends on scenario inputs only (space, movement, enemy kind, declared player events): modeled, but by a
+    declared input, not by a source in the build. Such a row is `modeled_declared` and does not count in the coverage number."""
+    from pob2opt.combat import conditions, uptime
+    return conditions.scenario_only(uptime.classify(wording, RECENTLY_S))
 
 
 def evaluated_condition(wording):
@@ -345,11 +359,16 @@ def classify_derived(stat, stats, texts, lex):
                 verdicts.append(("conditional", SCORED[name], "needs a condition nothing evaluates: " + "; ".join(open_)))
             else:
                 cond = " (conditions by the uptime model, opt-in)" if r.get("requires") else ""
-                verdicts.append(("modeled", SCORED[name] + cond, ""))
+                if any(declared_condition(w) for w in r.get("requires", ())):
+                    verdicts.append(("modeled_declared", SCORED[name] + cond + "; scenario input declared", ""))
+                else:
+                    verdicts.append(("modeled", SCORED[name] + cond, ""))
     kinds = {v[0] for v in verdicts}
+    if kinds <= {"modeled", "modeled_declared"}:
+        return next((v for v in verdicts if v[0] == "modeled_declared"), verdicts[0])
     if len(kinds) == 1:
         return verdicts[0]
-    first = next(v for v in verdicts if v[0] != "modeled")
+    first = next(v for v in verdicts if v[0] not in ("modeled", "modeled_declared"))
     return "partial", next((v[1] for v in verdicts if v[1]), ""), first[2]
 
 
@@ -381,9 +400,39 @@ def skill_family(types, stats):
     return "skill timing: cooldown, duration, speed, cost", "effect"
 
 
+# Conditional wordings that name another entity or a skill kind, not a state with an uptime (#343): the unit belongs to the family
+# of that entity. A unit whose open wordings are all of one kind takes that family; any other conditional unit stays a condition.
+SCOPE_FAMILIES = (
+    ("minions and companions", _rx(r"minion", r"companion", r"allies", r"(^|\W)ally(\W|$)", r"shades?(\W|$)", r"golem", r"spectre", r"zombie",
+                                  r"(^|\W)stags?(\W|$)", r"beast", r"sentinel", r"nearby allies")),
+    ("totems, ballistae and banners", _rx(r"totem", r"banner", r"offering", r"hazard", r"sand disk", r"ice crystal", r"storm", r"fissure")),
+    ("traps and mines", _rx(r"(^|\W)traps?(\W|$)", r"detonat")),
+    ("auras, buffs and reservation", _rx(r"herald", r"archon", r"presence", r"aura")),
+    ("curses, marks and warcries", _rx(r"curse", r"(^|\W)mark(ed)?(\W|$)", r"warcr")),
+    ("item properties", _rx(r"equipped (helmet|boots|gloves|body armour|shield|item)", r"body armour", r"corrupted item", r"unique item",
+                           r"magic item", r"socketed", r"support gems?")),
+    ("triggers and meta skills", _rx(r"triggered", r"invocat", r"command", r"ready stance", r"readied")),
+    ("damage taken, reflect and thorns", _rx(r"hits against you", r"^on you$", r"^on them$")),
+)
+OPEN_PREFIX = "needs a condition nothing evaluates: "
+
+
+def scope_family(reason):
+    """The family of the entity the open wordings of a conditional reason name, or "" when any of them is a state."""
+    if not reason.startswith(OPEN_PREFIX):
+        return ""
+    families = set()
+    for w in reason[len(OPEN_PREFIX):].split("; "):
+        hit = next((name for name, rx in SCOPE_FAMILIES if rx.search(w)), None)
+        if hit is None:
+            return ""
+        families.add(hit)
+    return families.pop() if len(families) == 1 else ""
+
+
 def _derived_unit_family(stat, words, status, reason):
     if status == "conditional":
-        return "conditions and enemy states"
+        return scope_family(reason) or "conditions and enemy states"
     return family_of(stat, words.get(stat, ""))[0]
 
 
@@ -392,6 +441,7 @@ def analyse(data, lex_version=2):
     from pob2opt.catalog import client_stats
     lex = client_stats.lexicon(lex_version)
     texts = {k: v["entry"] for k, v in data["stats"].items()}
+    base_texts = {k: v.get("base", v["entry"]) for k, v in data["stats"].items()}  # what mods and passive nodes are read with
     rows = {k: v["row"] for k, v in data["stats"].items()}
     words = {k: _english(v) for k, v in texts.items()}
     claims_skill, claims_gear = skill_claims(), gear_claims()
@@ -401,6 +451,7 @@ def analyse(data, lex_version=2):
     dep = deployed_claims(data.get("deployables"))
     flask_own, flask_global, flask_part_own, flask_part_global = flask_claims()
     claims_minion_skill, claims_minion_mod = minion_claims()
+    stun_modeled, stun_partial = stun_claims()
     claims_wrath = wrath_claims()
     keystone = data["keystones"]
     units, entities = [], []
@@ -421,7 +472,7 @@ def analyse(data, lex_version=2):
                 memo[stat] = (({"modeled": "modeled", "partial": "partial"}.get(k["status"], "missing")),
                               "keystone rules" if k["status"] != "refused" else "", k["reason"])
             else:
-                memo[stat] = classify_derived(stat, rows, texts, lex)
+                memo[stat] = classify_derived(stat, rows, base_texts, lex)
         return memo[stat]
 
     def unit(category, entity, group, stat, status, reader, reason):
@@ -523,6 +574,10 @@ def analyse(data, lex_version=2):
             elif stat in (flask_part_own if m["domain"] == "flask" else flask_part_global):
                 rd, why = (flask_part_own if m["domain"] == "flask" else flask_part_global)[stat]
                 st = "partial"
+            elif stat in stun_modeled:
+                st, rd, why = "modeled", stun_modeled[stat], ""
+            elif stat in stun_partial:
+                (rd, why), st = stun_partial[stat], "partial"
             else:
                 st, rd, why = derived(stat)
             unit("mods", m["id"], group, stat, st, rd, why)
@@ -545,6 +600,10 @@ def analyse(data, lex_version=2):
                 st, rd, why = "modeled", flask_global[stat], ""
             elif stat in flask_part_global:
                 (rd, why), st = flask_part_global[stat], "partial"
+            elif stat in stun_modeled:
+                st, rd, why = "modeled", stun_modeled[stat], ""
+            elif stat in stun_partial:
+                (rd, why), st = stun_partial[stat], "partial"
             else:
                 st, rd, why = derived(stat)
             unit("passives", n["id"], group, stat, st, rd, why)
@@ -774,7 +833,8 @@ def collect(install, tools):
 
     wanted = {s for sk in skills for s in sk["stats"]} | {s for m in mods for s in m["stats"]} | {
         s for n in nodes for s in n["stats"]} | {s for sp in supports for s in sp["stats"]}
-    text_stats = {s: {"row": client["stats"].get(s), "entry": client_sup["text"].get(s)} for s in wanted}
+    # "entry": the gem file's wording first (supports, skills); "base": the stat's own wording, which the item and passive readers use.
+    text_stats = {s: {"row": client["stats"].get(s), "entry": client_sup["text"].get(s), "base": client["text"].get(s)} for s in wanted}
     return {"schema": SCHEMA, "pins": pins, "excluded_mod_domains": {str(k): v for k, v in sorted(excluded.items())},
             "triggers": triggers.modeled(got["triggers"]), "stats": text_stats, "skills": skills, "supports": supports, "mods": mods,
             "nodes": nodes, "keystones": ks, "deployables": deployed}
