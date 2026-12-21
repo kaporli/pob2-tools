@@ -30,6 +30,7 @@ ROW_NAMES = {
     "ignite_duration_+%": ("IgniteDuration",), "base_bleed_duration_+%": ("BleedDuration",),
     "base_poison_duration_+%": ("PoisonDuration",), "base_all_ailment_duration_+%": ("DamagingAilmentDuration",),
     "ailment_chance_+%": ("AilmentChance",),
+    "decay_inflicted_+%": ("DecayInflicted",), "support_decay_decay_inflicted_+%_final": ("DecayInflicted",),
 }
 MODEL = ("engine model choice: expected value over the hit chance and crit chance; the strongest instance of a debuff applies and "
          "the number held is the expected number applied in one duration; ailment chance is capped at 100 percent")

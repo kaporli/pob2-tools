@@ -240,6 +240,13 @@ def minion_claims():
     return minions.skill_claims(data), minions.claims(data)
 
 
+def wrath_claims():
+    """{effect id: {skill stat: reader}} the opt-in Dreamer's Wrath score (`evaluation.dreamers_wrath_score`) reads: only stats a
+    ClientScorer path consumes. The display stats (the Decay indicator), the proliferation and the radius stay unread."""
+    from pob2opt.combat import dreamers_wrath
+    return dreamers_wrath.CLAIMS
+
+
 def deployed_claims(info):
     """The deployed-skill claims of the opt-in deployables model (docs/specs/deployables.md): deployers and children it verified
     against the oracle and the stat ids it consumes as numbers on a deployer. `info` is the collection's
@@ -384,6 +391,7 @@ def analyse(data, lex_version=2):
     flask_own, flask_global, flask_part_own, flask_part_global = flask_claims()
     claims_minion_skill, claims_minion_mod = minion_claims()
     stun_modeled, stun_partial = stun_claims()
+    claims_wrath = wrath_claims()
     keystone = data["keystones"]
     units, entities = [], []
     memo = {}
@@ -427,6 +435,9 @@ def analyse(data, lex_version=2):
             elif kind == "hit":
                 st, rd, why = classify_skill_stat(stat, claims_skill)
                 ufam = family_of(stat, words.get(stat, ""))[0]
+            elif stat in claims_wrath.get(s["id"], {}):
+                st, rd, why = "modeled", claims_wrath[s["id"]][stat], ""
+                ufam = fam
             elif kind == "delivery" and fam == MINION_FAMILY:
                 if stat in claims_minion_skill:
                     st, rd, why = "modeled", claims_minion_skill[stat], ""
@@ -451,6 +462,8 @@ def analyse(data, lex_version=2):
                 status, reason = "missing", "no stats"
         elif fam == MINION_FAMILY and kind == "delivery" and "modeled" in per:
             status, reason = "partial", f"{fam}: some stats are read by the minion model"
+        elif s["id"] in claims_wrath and "modeled" in per:
+            status, reason = "partial", f"{fam}: some stats are read by the opt-in Dreamer's Wrath score"
         else:
             status, reason = "missing", f"{fam}: no engine model"
         entities.append({"category": "skills", "entity": s["id"], "name": s["name"], "status": status, "reason": reason,

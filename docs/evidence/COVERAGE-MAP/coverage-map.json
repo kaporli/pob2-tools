@@ -4,12 +4,12 @@
    "by_category": {
     "mods": 316,
     "passives": 155,
-    "skills": 944,
+    "skills": 939,
     "supports": 46
    },
    "by_status": {
     "ignored": 4,
-    "missing": 1457
+    "missing": 1452
    },
    "examples": [
     "+1_spirit_per_X_energy_shield_on_body_armour",
@@ -23,7 +23,7 @@
    "top_reasons": [
     [
      "auras, buffs and reservation: the engine has no effect model",
-     936
+     931
     ],
     [
      "open subject",
@@ -34,8 +34,8 @@
      75
     ]
    ],
-   "unlocks_stats": 609,
-   "unlocks_units": 1461,
+   "unlocks_stats": 606,
+   "unlocks_units": 1456,
    "work": "aura, herald, buff and persistent effects with reservation and magnitude"
   },
   {
@@ -232,6 +232,43 @@
   },
   {
    "by_category": {
+    "mods": 319,
+    "passives": 293,
+    "skills": 115,
+    "supports": 74
+   },
+   "by_status": {
+    "missing": 801
+   },
+   "examples": [
+    "%_chance_to_blind_on_critical_strike",
+    "abyssal_wasting_also_blinds",
+    "active_block_cannot_be_stunned",
+    "active_block_light_stun_threshold_+%_final",
+    "active_skill_consume_enemy_fully_broken_armour_to_gain_hit_damage_stun_multiplier_+%"
+   ],
+   "package": "stun, pin and crowd control",
+   "rank": 7,
+   "top_reasons": [
+    [
+     "open subject",
+     156
+    ],
+    [
+     "no consumer for StunThreshold",
+     149
+    ],
+    [
+     "no engine reader for this skill stat",
+     113
+    ]
+   ],
+   "unlocks_stats": 251,
+   "unlocks_units": 801,
+   "work": "stun, heavy stun, daze, pin, knockback, blind and thresholds"
+  },
+  {
+   "by_category": {
     "mods": 292,
     "passives": 49,
     "skills": 8,
@@ -251,7 +288,7 @@
     "ambushing_strikes_inflict_corrupted_blood_%_damage_dealt"
    ],
    "package": "item properties",
-   "rank": 7,
+   "rank": 8,
    "top_reasons": [
     [
      "item-local stat",
@@ -289,7 +326,7 @@
     "active_skill_base_tertiary_area_of_effect_radius"
    ],
    "package": "totems, ballistae and banners",
-   "rank": 8,
+   "rank": 9,
    "top_reasons": [
     [
      "totems, ballistae and banners: the engine has no delivery model",
@@ -307,44 +344,6 @@
    "unlocks_stats": 249,
    "unlocks_units": 591,
    "work": "totem, ballista and banner entities placed in the world"
-  },
-  {
-   "by_category": {
-    "mods": 168,
-    "passives": 154,
-    "skills": 115,
-    "supports": 74
-   },
-   "by_status": {
-    "missing": 472,
-    "partial": 39
-   },
-   "examples": [
-    "%_chance_to_blind_on_critical_strike",
-    "abyssal_wasting_also_blinds",
-    "active_block_cannot_be_stunned",
-    "active_block_light_stun_threshold_+%_final",
-    "active_skill_consume_enemy_fully_broken_armour_to_gain_hit_damage_stun_multiplier_+%"
-   ],
-   "package": "stun, pin and crowd control",
-   "rank": 9,
-   "top_reasons": [
-    [
-     "open subject",
-     127
-    ],
-    [
-     "no engine reader for this skill stat",
-     113
-    ],
-    [
-     "no id grammar: other unmodeled stat",
-     43
-    ]
-   ],
-   "unlocks_stats": 233,
-   "unlocks_units": 511,
-   "work": "stun, heavy stun, daze, pin, knockback, blind and thresholds"
   },
   {
    "by_category": {
@@ -1327,12 +1326,12 @@
     "conditional": 1003,
     "gate": 0,
     "ignored": 0,
-    "missing": 8287,
-    "modeled": 3604,
+    "missing": 8446,
+    "modeled": 3453,
     "neutral": 0,
-    "partial": 323
+    "partial": 315
    },
-   "coverage": 0.272679,
+   "coverage": 0.261254,
    "distinct_stats": 3681,
    "groups": {
     "abyssaleye socketed": {
@@ -1368,13 +1367,13 @@
       "conditional": 2,
       "gate": 0,
       "ignored": 0,
-      "missing": 91,
-      "modeled": 2,
+      "missing": 92,
+      "modeled": 1,
       "neutral": 0,
       "partial": 0
      },
-     "coverage": 0.021053,
-     "modeled": 2,
+     "coverage": 0.010526,
+     "modeled": 1,
      "units": 95
     },
     "crafted prefix": {
@@ -1480,13 +1479,13 @@
       "conditional": 16,
       "gate": 0,
       "ignored": 0,
-      "missing": 52,
-      "modeled": 14,
+      "missing": 53,
+      "modeled": 13,
       "neutral": 0,
       "partial": 0
      },
-     "coverage": 0.170732,
-     "modeled": 14,
+     "coverage": 0.158537,
+     "modeled": 13,
      "units": 82
     },
     "idol socketed": {
@@ -1508,13 +1507,13 @@
       "conditional": 10,
       "gate": 0,
       "ignored": 0,
-      "missing": 56,
-      "modeled": 49,
+      "missing": 58,
+      "modeled": 47,
       "neutral": 0,
       "partial": 1
      },
-     "coverage": 0.422414,
-     "modeled": 49,
+     "coverage": 0.405172,
+     "modeled": 47,
      "units": 116
     },
     "item implicit": {
@@ -1522,13 +1521,13 @@
       "conditional": 11,
       "gate": 0,
       "ignored": 0,
-      "missing": 307,
-      "modeled": 55,
+      "missing": 315,
+      "modeled": 47,
       "neutral": 0,
       "partial": 3
      },
-     "coverage": 0.146277,
-     "modeled": 55,
+     "coverage": 0.125,
+     "modeled": 47,
      "units": 376
     },
     "item prefix": {
@@ -1536,13 +1535,13 @@
       "conditional": 202,
       "gate": 0,
       "ignored": 0,
-      "missing": 818,
-      "modeled": 901,
+      "missing": 854,
+      "modeled": 865,
       "neutral": 0,
       "partial": 120
      },
-     "coverage": 0.44145,
-     "modeled": 901,
+     "coverage": 0.423812,
+     "modeled": 865,
      "units": 2041
     },
     "item suffix": {
@@ -1550,13 +1549,13 @@
       "conditional": 106,
       "gate": 0,
       "ignored": 0,
-      "missing": 845,
-      "modeled": 336,
+      "missing": 873,
+      "modeled": 308,
       "neutral": 0,
       "partial": 0
      },
-     "coverage": 0.261072,
-     "modeled": 336,
+     "coverage": 0.239316,
+     "modeled": 308,
      "units": 1287
     },
     "item unique": {
@@ -1564,13 +1563,13 @@
       "conditional": 426,
       "gate": 0,
       "ignored": 0,
-      "missing": 4696,
-      "modeled": 1657,
+      "missing": 4749,
+      "modeled": 1607,
       "neutral": 0,
-      "partial": 86
+      "partial": 83
      },
-     "coverage": 0.241369,
-     "modeled": 1657,
+     "coverage": 0.234086,
+     "modeled": 1607,
      "units": 6865
     },
     "jewel corrupted": {
@@ -1620,13 +1619,13 @@
       "conditional": 12,
       "gate": 0,
       "ignored": 0,
-      "missing": 140,
-      "modeled": 68,
+      "missing": 154,
+      "modeled": 58,
       "neutral": 0,
-      "partial": 6
+      "partial": 2
      },
-     "coverage": 0.300885,
-     "modeled": 68,
+     "coverage": 0.256637,
+     "modeled": 58,
      "units": 226
     },
     "jewel unique": {
@@ -1634,13 +1633,13 @@
       "conditional": 84,
       "gate": 0,
       "ignored": 0,
-      "missing": 426,
-      "modeled": 105,
+      "missing": 428,
+      "modeled": 103,
       "neutral": 0,
       "partial": 7
      },
-     "coverage": 0.16881,
-     "modeled": 105,
+     "coverage": 0.165595,
+     "modeled": 103,
      "units": 622
     },
     "reforged prefix": {
@@ -1676,13 +1675,13 @@
       "conditional": 31,
       "gate": 0,
       "ignored": 0,
-      "missing": 227,
-      "modeled": 116,
+      "missing": 231,
+      "modeled": 112,
       "neutral": 0,
       "partial": 67
      },
-     "coverage": 0.263039,
-     "modeled": 116,
+     "coverage": 0.253968,
+     "modeled": 112,
      "units": 441
     },
     "rune socketed": {
@@ -1690,13 +1689,13 @@
       "conditional": 18,
       "gate": 0,
       "ignored": 0,
-      "missing": 256,
-      "modeled": 111,
+      "missing": 265,
+      "modeled": 102,
       "neutral": 0,
       "partial": 9
      },
-     "coverage": 0.281726,
-     "modeled": 111,
+     "coverage": 0.258883,
+     "modeled": 102,
      "units": 394
     },
     "soulcore socketed": {
@@ -1704,17 +1703,17 @@
       "conditional": 8,
       "gate": 0,
       "ignored": 0,
-      "missing": 69,
+      "missing": 70,
       "modeled": 11,
       "neutral": 0,
-      "partial": 3
+      "partial": 2
      },
      "coverage": 0.120879,
      "modeled": 11,
      "units": 91
     }
    },
-   "modeled": 3604,
+   "modeled": 3453,
    "units": 13217
   },
   "passives": {
@@ -1722,12 +1721,12 @@
     "conditional": 1384,
     "gate": 0,
     "ignored": 0,
-    "missing": 3755,
-    "modeled": 1298,
+    "missing": 3925,
+    "modeled": 1159,
     "neutral": 0,
-    "partial": 80
+    "partial": 49
    },
-   "coverage": 0.199171,
+   "coverage": 0.177843,
    "distinct_stats": 1595,
    "groups": {
     "ascendancy notable": {
@@ -1749,13 +1748,13 @@
       "conditional": 45,
       "gate": 0,
       "ignored": 0,
-      "missing": 108,
-      "modeled": 74,
+      "missing": 112,
+      "modeled": 72,
       "neutral": 0,
-      "partial": 7
+      "partial": 5
      },
-     "coverage": 0.316239,
-     "modeled": 74,
+     "coverage": 0.307692,
+     "modeled": 72,
      "units": 234
     },
     "keystone": {
@@ -1777,13 +1776,13 @@
       "conditional": 354,
       "gate": 0,
       "ignored": 0,
-      "missing": 1229,
-      "modeled": 349,
+      "missing": 1277,
+      "modeled": 308,
       "neutral": 0,
-      "partial": 19
+      "partial": 12
      },
-     "coverage": 0.178883,
-     "modeled": 349,
+     "coverage": 0.157868,
+     "modeled": 308,
      "units": 1951
     },
     "small": {
@@ -1791,13 +1790,13 @@
       "conditional": 959,
       "gate": 0,
       "ignored": 0,
-      "missing": 1994,
-      "modeled": 858,
+      "missing": 2112,
+      "modeled": 762,
       "neutral": 0,
-      "partial": 48
+      "partial": 26
      },
-     "coverage": 0.222337,
-     "modeled": 858,
+     "coverage": 0.19746,
+     "modeled": 762,
      "units": 3859
     },
     "socket": {
@@ -1815,7 +1814,7 @@
      "units": 1
     }
    },
-   "modeled": 1298,
+   "modeled": 1159,
    "units": 6517
   },
   "skills": {
@@ -1823,18 +1822,18 @@
     "conditional": 0,
     "gate": 0,
     "ignored": 0,
-    "missing": 6818,
-    "modeled": 755,
+    "missing": 6813,
+    "modeled": 760,
     "neutral": 0,
     "partial": 12
    },
-   "coverage": 0.099539,
+   "coverage": 0.100198,
    "distinct_stats": 1872,
    "entities": {
     "coverage": 0.002782,
-    "missing": 436,
+    "missing": 435,
     "modeled": 2,
-    "partial": 281,
+    "partial": 282,
     "total": 719
    },
    "groups": {
@@ -1857,13 +1856,13 @@
       "conditional": 0,
       "gate": 0,
       "ignored": 0,
-      "missing": 194,
-      "modeled": 0,
+      "missing": 189,
+      "modeled": 5,
       "neutral": 0,
       "partial": 0
      },
-     "coverage": 0.0,
-     "modeled": 0,
+     "coverage": 0.025773,
+     "modeled": 5,
      "units": 194
     },
     "ascendancy hit": {
@@ -2049,7 +2048,7 @@
      "units": 158
     }
    },
-   "modeled": 755,
+   "modeled": 760,
    "units": 7585
   },
   "supports": {
@@ -2142,8 +2141,8 @@
    "units": 417
   },
   "auras, buffs and reservation": {
-   "coverage": 0.013504,
-   "modeled": 20,
+   "coverage": 0.01688,
+   "modeled": 25,
    "units": 1481
   },
   "bleeding and poison": {
@@ -2277,8 +2276,8 @@
    "units": 290
   },
   "stun, pin and crowd control": {
-   "coverage": 0.362843,
-   "modeled": 291,
+   "coverage": 0.001247,
+   "modeled": 1,
    "units": 802
   },
   "totems, ballistae and banners": {
@@ -2298,19 +2297,19 @@
   }
  },
  "overall": {
-  "balanced": 0.167395,
+  "balanced": 0.159371,
   "by_status": {
    "conditional": 2387,
    "gate": 2,
    "ignored": 102,
-   "missing": 20108,
-   "modeled": 5809,
+   "missing": 20432,
+   "modeled": 5524,
    "neutral": 34,
-   "partial": 425
+   "partial": 386
   },
-  "coverage": 0.201233,
-  "families_mean": 0.189477,
-  "modeled": 5809,
+  "coverage": 0.19136,
+  "families_mean": 0.179242,
+  "modeled": 5524,
   "units": 28867
  },
  "pins": {

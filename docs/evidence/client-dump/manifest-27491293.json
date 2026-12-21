@@ -1,10 +1,61 @@
 {
+ "absent_tables": {
+  "found_in_index": {},
+  "searched": 297
+ },
  "appid": "2694490",
+ "binary_exports": {
+  "parsed": {
+   "psg": {
+    "failed": {},
+    "files": 6,
+    "links": 8859,
+    "nodes": 7478,
+    "parsed": 6
+   }
+  },
+  "raw": {
+   "bin": {
+    "bytes": 262152,
+    "files": 1
+   },
+   "dat": {
+    "bytes": 11818182,
+    "files": 2
+   },
+   "datc64": {
+    "bytes": 108,
+    "files": 9
+   },
+   "mtp": {
+    "bytes": 7342818,
+    "files": 1887
+   },
+   "pjd": {
+    "bytes": 94202,
+    "files": 1
+   },
+   "psg": {
+    "bytes": 271100,
+    "files": 6
+   },
+   "slg": {
+    "bytes": 16,
+    "files": 1
+   }
+  }
+ },
  "binary_in_text_formats": {
   "counts": {
+   "tmd": 744,
    "txt": 4
   },
   "samples": {
+   "tmd": [
+    "metadata/terrain/dungeon/ziggurat/ziggurat_upper_arena_01.tmd",
+    "metadata/terrain/endgame/mapatlasmaven/tiles/maven_arena.tmd",
+    "metadata/terrain/islands/tiles/boatnaut/boatnaut_ocean_fill_2x2_02.tmd"
+   ],
    "txt": [
     "art/uiimages1.txt",
     "art/uishopimages.txt",
@@ -167,17 +218,33 @@
   "Content/metadata/effects/microtransactions/spells/soulfeast/A3B98914432DA688.explosion_mortar.ao.bundle.bin": "a8ab2ac82ae4539732428e2868d33d883d6bd81699528fc0c8cd2edbeb4a67df",
   "Content/metadata/effects/spells/monsters_effects/act4_four/ED93B2C1966D7550.vomit_decal_01.pet.bundle.bin": "3eff665f799c788d0fa0d8d626c8396a22cb55996b47a3ac4a92ae7efe89ca2c",
   "Content/metadata/effects/spells/monsters_effects/act4_four/F1B52535E3154293.onact_attack_01.trl.bundle.bin": "105f145ee8f6e7bf35facd21d1e62d12ac7f28e2a213ac26ce661b9ff0a779a0",
+  "Content/metadata/effects/spells/monsters_effects/league_incursion/236521620F4696CE.mortar.ao.bundle.bin": "f9b4090a5145b038d36a6b0950a447d99950357e1c5e741c65cec5a27132c9a0",
+  "Content/metadata/monsters/thescientist1/orbofstorms.ot.bundle.bin": "87b53943bb33a62581daf2c7d441ff566546ee3e5c20c598f8f51ac783b3b6da",
   "Content/metadata/terrain/doodads/act8/toxic/animated_toxictree01.ao.bundle.bin": "0d54bfbca3467be50fdde0616fdb917beaf4c4ea2f6ef2f2e96adccabd142db3",
   "Content/metadata/terrain/doodads/maps/towerbeacon/towerbeacon_small_sphere.ao.bundle.bin": "0415ae694cc898e18c1ba47e9bb2607a86a4cfea9843d497407db8c8ebb071fd",
   "Content/metadata/terrain/doodads/oriath/domes/113186560F454E2F.wakahourua01_01_lod.ao.bundle.bin": "3493cbd3783581da756e36b6a2f98915a581e35f418d0bf42fa5fabb66ec8fad",
   "Content/metadata/terrain/gallows/leagues/conquerors/9619CAF6334826D9.caveentrancegatedoor.ao.bundle.bin": "aaca90452d95510ea05b187f45c266e23e5580d11b65f9542429907a5675ab9f",
+  "Content/metadata/terrain/gallows/leagues/delirium/C02969B0D9A026FF.room7-witch.ao.bundle.bin": "5a2cae4fdfa5b40e17f775f651ecf0d70b07407f7e2defe608d572af8e93df8a",
   "Content/metadata/terrain/hideoutdecorations/vaal/doryani/truedoryani_hideout26.ao.bundle.bin": "371706e09f9a281584ed3a95fb289ceec003986579b7a68d1e101c8b98a2cea0",
+  "Content/metadata/terrain/woods/grimtangle/areatransitions/6DFCDFF7DF48EC1C.root_pulse.epk.bundle.bin": "02d25f4096e283078499baaf037cfd1fb4385be40e93f00efd9a88309e746ca3",
+  "Content/metadata/terrain/woods/grimtangle/areatransitions/tree_activation.ao.bundle.bin": "9883052f13650f668ffeb543cf9cea779446ca8a6fe630a91a1d3c45b6034f1f",
   "Content/metadata/terrain/worldmaps/maps/doodads/33997A5B1ED97B2F.egm_vampire_fortress.ao.bundle.bin": "3e48e406a64c34fe2b29cdc33004cc7cbf3e9050f9380a80e9ffead915d6c205",
+  "Content/metadata/terrain/worldmaps/maps/doodads/71567D77BA2264E1.precursorwall_low_high_stcv_02.ao.bundle.bin": "e0d7265f28185aeb3ea869a53ae564ae89810f1921f40059c4a2eecbb669007f",
   "Folders/art.bundle.bin": "9ee6c978736d1eec4cd5e17e67134ce6bb43e6971516783b7fedad5d6c161878",
+  "Folders/art/2dart/1D/fonts.bundle.bin": "31e7a76f22bb2d1413609379e21e408165d5fcbf0d4c66accaed77e3a51d7d8b",
   "Folders/art/2dart/48/fonts.bundle.bin": "d2adb57de31c63604119bf6121733517bb0462b0028f603ab656b43f3728c6fb",
+  "Folders/art/2dart/6B/fonts.bundle.bin": "9e0f8351dd6e7244e30aa574f8efcc65e175b0e4b01c09e631526127ab9a9577",
+  "Folders/art/2dart/D1/fonts.bundle.bin": "ed345ed7112a3666eea736842b4ef7005a54d8668e1b7a0789c92d53620285fe",
+  "Folders/art/2dart/E2/fonts.bundle.bin": "afd0700e4992ee80f1787c6a2cdef429df2c8916e591717f78bba9b3cb062d22",
   "Folders/art/2dart/cursors.bundle.bin": "66a607392c27df358dfee341272d457f436a02d15e23872f7d92c6b219407558",
   "Folders/art/2dart/installer.bundle.bin": "0d948416cf3c29bae0ff7f27606d2cbd521c113eb675da77af50203f565a5b1d",
+  "Folders/art/2dart/lookup.bundle.bin": "5d7003254128acddd16c64928d91cbabaab86e6acfa99b746917c2bc12b35dad",
   "Folders/art/2dart/npchovers.bundle.bin": "faaaacfbbfa5d2da382fd2116b4b0454e85527a1bede566bd8fb7c60f9ca081e",
+  "Folders/audio/haptics.1.bundle.bin": "6c245ca485447192abe3f2f2bb6b0fb77d03283ee584fcdf696fa8c4d277b44c",
+  "Folders/audio/haptics.2.bundle.bin": "9d2c1f849f2bca425e46c9c30b1a6555b1d2b52b5023b68dbe15f335399e4641",
+  "Folders/audio/haptics.21.bundle.bin": "f5e61b1408bea7187d93cf5cdb9a3dacd192a8f24c590c32f254fc5403635543",
+  "Folders/audio/haptics.4.bundle.bin": "bf0f7edfdfda468c339882eb7a2b57fa1a3d94c62eeafc339c774ab18d0be337",
+  "Folders/audio/haptics.6.bundle.bin": "6f00beba5ba63a37f4c3a36bad34e7dc9fba171c00d8468460ac64c33a00107f",
   "Folders/audio/haptics.E.bundle.bin": "6fb8548d3cc89973e91f2847402c11deb0697041797c52ae25649fe3a31bbda0",
   "Folders/audio/haptics.F.bundle.bin": "94488950818d9564435ce0d40fa495e6af1a0ab9136106add8dd006e7a6ae58c",
   "Folders/cachedhlslshaders/vulkan.bundle.bin": "97c060ee6ef8f50e8457d554928ceb32c4cff1faaf2cd6f38e748efec2e3c0f8",
@@ -188,45 +255,64 @@
   "Folders/data/01/balance.datc64.bundle.bin": "68773f6a225fd393fe342903307f5630927a1cb329d48aba72fa54e42135e4e4",
   "Folders/data/02/balance.datc64.1.bundle.bin": "8ec9c0fc07fff31d14fb5c54be149361ef820046f934ef5ce5f20cbbd720c80b",
   "Folders/data/03/balance.datc64.bundle.bin": "fdde5305c2379476e9310233ab467f9a35a3c915b16eff57430025a908cbee55",
+  "Folders/data/03/balance.datcl64.bundle.bin": "88d46e90e544f6c5a2b6276b95044b2f7cc29514fd3a986f7e66e03884ecdd84",
   "Folders/data/04/balance.datc64.bundle.bin": "371aa787ee56b6c6ff146a92a5ba527b39441c984c45f6c4c10b57ba781978ae",
   "Folders/data/05/balance.datc64.bundle.bin": "692d2999917714d422c83f37d9ca47c96d6399ee90bdd162df34d23589fecf2c",
   "Folders/data/07/balance.datc64.bundle.bin": "2b9859c192164120d6ea8e73174b0f275c5715c596cd0862721b245064bd761a",
   "Folders/data/08/balance.datc64.bundle.bin": "ad7930813a60eb379c7d09208a91ec18ef15ecef33219ee875042c1d8fbad2dc",
+  "Folders/data/08/balance.datcl64.1.bundle.bin": "0b1147f303137e208b1fa2b63b4c60e1ab8636f0e9ff8e49f800550e90c9961b",
+  "Folders/data/08/balance.datcl64.bundle.bin": "aae73d6e9756898e7542c5fe83092f4f2f7320517c11f544e20cb736fdb4dab6",
   "Folders/data/09/balance.datc64.bundle.bin": "ba231dacc0e14712a3cd13484fdea98933b82606cef6fe2a4a8522a498f7406a",
   "Folders/data/0B/balance.datc64.bundle.bin": "41fd8490e364d185857ce8a1a446fd6b1f5346bb743386e638bdba91195d0164",
   "Folders/data/0C/balance.datc64.bundle.bin": "65ae74b38e1bf3a2bd0f62f2b527e9acd6df15579a1fcf5d48b2105cefc18f85",
   "Folders/data/0D/balance.datc64.bundle.bin": "baeb0b7118031bc9f7ea88faf4b1a6d39d076c57094af8ca03d9c42e93f55d79",
   "Folders/data/0E/balance.datc64.bundle.bin": "cc771f37eeabf0309b8e539399a4d620a5e87a982ef6521cb46b724c174c8715",
   "Folders/data/0E/statdescriptions.bundle.bin": "d1da9218b8a63f52dab6f4a54698654046a37f72184463a2695896d7d2ab3b02",
+  "Folders/data/0F/balance.datcl64.bundle.bin": "eb56d87536eb43f056a8915d564c9262a759a0bb0dda46946ef920d1c4ff21ba",
   "Folders/data/10/balance.datc64.bundle.bin": "cfe63f65f5309a13e6e5a4ca2621dd2a3ae67941064fd5e71930860e9e98e4c4",
   "Folders/data/12/balance.datc64.bundle.bin": "4ca5e117b839f158298af0f37ec7b25bb2846d3872d8dcd498dad648e28adbd5",
+  "Folders/data/12/balance.datcl64.bundle.bin": "1732cf90c2f92faaa5e77e1937e540a215887404bc005990e715626de665c8e7",
   "Folders/data/13/balance.datc64.bundle.bin": "e1cac89a957ce85992acd8aa8de4894909bce29886ed0d9fa3908c7b92b8bd7f",
   "Folders/data/14/balance.datc64.bundle.bin": "20b28a1b69483b769948919375f4f7bd2ae32f55ad845067a06a394d6d85f84c",
+  "Folders/data/14/balance.datcl64.bundle.bin": "5c447277ffbd3680025a780146a16e458fac5e983f65d765d9a677a1a52e4ea8",
   "Folders/data/15/balance.datc64.1.bundle.bin": "5bbf92a23cb73fb13a41ae8fa57a4d911a3cb459fd99ec425e49ecc351b42fd7",
   "Folders/data/16/balance.datc64.bundle.bin": "706c0a0e9469cf6bca2813d8e760a0cc9a9121c0d09ac7f6e2037df3f17e944c",
   "Folders/data/18/balance.datc64.bundle.bin": "2d7d05e8db19a6b2e1d4b8e17a09a53ae2a844aee1a8b363fd546f180edb4c70",
+  "Folders/data/18/balance.datcl64.bundle.bin": "e5d60012c08cca284017db24ef2ee55456365a96294976a9f4124a6e77a3c291",
   "Folders/data/19/balance.datc64.bundle.bin": "86a24b045b6efd14fc157dcd3a94d8e8a4cda9d81aea97ea5d016e7244b5cbcf",
+  "Folders/data/19/balance.datcl64.bundle.bin": "a90d57de776e0f69e7e3de6ab711ddd58504eda2f12f9d1653c3c59265f311c3",
   "Folders/data/1A/balance.datc64.bundle.bin": "9789268e82afd45bdd5ef0b4940d75bd02d08e61370c20df4d850b9b22ece802",
+  "Folders/data/1A/balance.datcl64.bundle.bin": "3c52d1718149a671cb3ae1bcd98efa24ec092f7b4403bfd24d3035a72165fb85",
   "Folders/data/1B/balance.datc64.bundle.bin": "da45d65d0962c6f34884ef1796489deda8c59705b8af0ba02cbfd136ee5f8b05",
   "Folders/data/1C/balance.datc64.bundle.bin": "2e37686f20ebf326ce35ae958e8a6d080097fcd518ab580c212f306b4078f891",
+  "Folders/data/1C/balance.datcl64.bundle.bin": "2d278360528449ecae4a260626bd2b18fd54d4bbb4133068e3dd692359ab90c6",
   "Folders/data/1D/balance.datc64.bundle.bin": "636f381bde233986abd155ddce89bf7bd3b3e3537be8ff4f5322b0cd7440db1b",
   "Folders/data/1E/statdescriptions.bundle.bin": "619618a150fc1a5b0a3a27b649b8f02a2389eff97d9b44a2b388818dfc96c0a5",
   "Folders/data/1F/balance.datc64.bundle.bin": "4334d91c3d5ee42f9f5ced12e45a26abc5b9d3f43c59bee0d464449300aa0075",
+  "Folders/data/1F/balance.datcl64.bundle.bin": "35ed6f902a548ea8f070a620ed5949d61571bfa8065fc813a6c9d0cf95ce9ca4",
   "Folders/data/20/balance.datc64.bundle.bin": "e0d04deab4353f57f72fa19dce0161ee58ce06bef0d3772998572e87205632d4",
+  "Folders/data/21/balance.datcl64.bundle.bin": "b33a911a8e887b6aa8561a3e4a3d815827af6b834f9403d8611dfa3421cef30e",
   "Folders/data/22/balance.datc64.bundle.bin": "e1fe736dd3207355fc5b8ae0d41cb771b450971c25f108758042392b637a33d6",
+  "Folders/data/23/balance.datcl64.bundle.bin": "14180c7dec76da20497d6151def648885b1ea4da37814ad1050a9cfb836285d5",
   "Folders/data/23/statdescriptions.bundle.bin": "be0ce1a29f3c4396c16180aa696e3f7ca0780327080bb95d226be8b450899c2f",
+  "Folders/data/24/balance.datcl64.bundle.bin": "b99f3c7651619876e08f3e84ab5fc86b6adb7337f655ea311fe715bf0c9712c3",
   "Folders/data/24/statdescriptions.bundle.bin": "8776c18faabd7f2826d89678f0bf54e1541b7f7d6a6b9cd7981381d33e18a51d",
   "Folders/data/25/balance.datc64.bundle.bin": "3e0e687011796a36b4d584172e5310a907f95c605986a7def12db2ca444f1d70",
+  "Folders/data/25/balance.datcl64.bundle.bin": "d24d27e40d104d6918e8b1c957cdd07196153e71b14f1346ff270636f904dedc",
   "Folders/data/25/statdescriptions.bundle.bin": "1c06779bd7e136f207dfb576cf74d17f6f2a71ea778f61c345f685dcce9755ab",
   "Folders/data/26/balance.datc64.bundle.bin": "988c9fc5a03f9092ca3c7fda93f3a05d5f8ebabd2b82c0583314dbbd4395bd77",
+  "Folders/data/26/balance.datcl64.bundle.bin": "4ed2dd79f86aa6d111a0ac4817419418612b07d440af5033f79f5051f66d3a60",
   "Folders/data/27/balance.datc64.1.bundle.bin": "86b9a37c7e184ae2bf7a1b6c57f9f3c44a7f35c1d319229359e74104f70fbd0e",
   "Folders/data/28/balance.datc64.bundle.bin": "f36eeff2fda59a2f65c42e0d54ca652eac7e98e3e0b333b4891269e145b917f9",
+  "Folders/data/28/balance.datcl64.bundle.bin": "7fb7ffb71103814df6c05fba2d12462de633dfc64f5a15bafdaee945b5e2ce78",
   "Folders/data/29/balance.datc64.bundle.bin": "f088b0ce8e56b316bce949a2e2208c282a4854bbadda41df8bbc848ca88cde8d",
+  "Folders/data/29/balance.datcl64.bundle.bin": "7fbd79503768e58ebf2840e26e55755d360165e1dffc4adea327f85d3cbc99dc",
   "Folders/data/2A/balance.datc64.bundle.bin": "4e33968a6f32aba773bed346256a1cc88a7559ee1c5a2a9aa652ecabbacada0f",
   "Folders/data/2B/balance.datc64.bundle.bin": "0e917ffdbbd8880ab68e2f3835485008860ea8debce9e49d361f62302e01ecd4",
   "Folders/data/2C/balance.datc64.1.bundle.bin": "5ae213b4805b19a8f416e15e73941a47d4500d15a842ca38b18bc363f4bf8351",
   "Folders/data/2C/balance.datc64.bundle.bin": "a9cdf0ecd80a350fbc2a1169a7c646267a0a7185f4b61f04a495ed8b07da99dd",
   "Folders/data/2D/balance.datc64.bundle.bin": "1801d135fd404639e477479c7cb548178895adaf8920dac58bed9a1353c18977",
+  "Folders/data/2D/balance.datcl64.bundle.bin": "47f530935ab2b307bc6618bc544ede6655eac7f9d490e3688ca25d4320260f69",
   "Folders/data/2E/balance.datc64.bundle.bin": "c3cc0ea8b379655b365c631687ea8e4053cc269023d30bc730c6a41790108121",
   "Folders/data/2E/statdescriptions.bundle.bin": "7587cbde5fa45a48521f5e402db3fbb87454fd40f4cf51f7e73ba651fee8fe25",
   "Folders/data/2F/balance.datc64.bundle.bin": "85946fbf4f2cbf7e3247ab64900b635696b9699812b4f669302411ee77d192a2",
@@ -237,29 +323,45 @@
   "Folders/data/34/balance.datc64.bundle.bin": "4261f0e2c83a3a49e87d7cce207026ff5c5a54ac16c779ce8ee4b2f39ee4ccf6",
   "Folders/data/34/statdescriptions.bundle.bin": "d8f82d8e71ede27558281820ce8c2547d5fd419ae248ce54ba748b0050e61568",
   "Folders/data/35/balance.datc64.bundle.bin": "1fc7643939d1f780549db9e3b355c0ec919921ed1d67fbec297a16831712f256",
+  "Folders/data/36/balance.datcl64.bundle.bin": "83c14784b6c3787eeb2845bbecef59194e5e4efab6ed169f3e30ef33f85a19ac",
+  "Folders/data/37/balance.datcl64.bundle.bin": "8ec9ba7a2b711af0860adc30036c947e19d07d76d3efc0929ab9e9d4cfe933d7",
   "Folders/data/38/balance.datc64.bundle.bin": "2e117616681735c48dd680d52f7c35fc063e9eccf213f1d85496e42f71d7cb85",
+  "Folders/data/38/balance.datcl64.bundle.bin": "d856d971f7c6556c3e97c6350bbb9c9165c6e62b13231c67964c60ed7603184a",
   "Folders/data/39/balance.datc64.bundle.bin": "538f8bc78364dc0126af65c22ac429238aaff9d496657df349886cf536a0e4f4",
   "Folders/data/3A/balance.datc64.bundle.bin": "f00e185c693f0e309c6b077ea0ce505bbb9b45ec2d4f66d7a4efdb5709609c16",
   "Folders/data/3C/balance.datc64.bundle.bin": "1d16060ac531360b44c8a411d99e309bdb40bddf864a3090b41a5737bc78b952",
   "Folders/data/3D/balance.datc64.bundle.bin": "299101fee61d63a08b68220344ff5f2feb5c684c4421ee153cb072c4895a389f",
   "Folders/data/3E/balance.datc64.bundle.bin": "0d0c3f8ea21df030e7eb1b474ea622857414b365587e12dfa14da91328345b4d",
   "Folders/data/3E/statdescriptions.bundle.bin": "3c4562415294852d27e8bf0022773933f219ea966fd302319bef39b6d129fea3",
+  "Folders/data/3F/balance.datcl64.bundle.bin": "e09c111d2cc0ce956ac9887ddaa11c45c02ab54df5246567e7153129d2fac7be",
   "Folders/data/3F/statdescriptions.bundle.bin": "6c7a4ad16a377d4ff2d6b4b8aca9013ea82590b28d135d9a25533e60ed36be7e",
+  "Folders/data/40/balance.datc64.bundle.bin": "423fb7964e97162f5fa172579f5f45ea785a0aaba211a8942be7f91e91d13d50",
   "Folders/data/41/balance.datc64.bundle.bin": "add98e60bc685fdfb828a76dda4c646b7f1b9ebd1fad9e5292cb24d50e4d9b57",
+  "Folders/data/41/balance.datcl64.bundle.bin": "2ca0a72822f3384073995bf4ee605af0140d19193fc29d678c3306b95042e232",
   "Folders/data/42/balance.datc64.bundle.bin": "c879906f778345a1ef4ea2d018a710bc3577bae14edce1b7b35dce9b20d4cacd",
+  "Folders/data/42/balance.datcl64.bundle.bin": "a308668abb1884d63cbc2fc3ffc0b342b25ddf432617e37ee748129ebbb63c02",
   "Folders/data/43/balance.datc64.bundle.bin": "737471d624b9481fa94a67f095c280a114a169a98b285b7cf4ab59a978c62c62",
   "Folders/data/44/balance.datc64.bundle.bin": "d22cc8cbea94d49b2baa78416c49bcc1c2ed73799644ecb97806df3e853e7f81",
   "Folders/data/45/balance.datc64.bundle.bin": "5384197c7364e283bd3db93fd1c893439d47e23a93ddf73b06df7398d2e665b3",
   "Folders/data/46/balance.datc64.bundle.bin": "017c04ccb3ad8d7a9cee9dc712f23183cbfba8e4143174a3b5fe3f4e999ec7d8",
+  "Folders/data/46/balance.datcl64.bundle.bin": "bfc52be87552ed4cb87080df251a07946f982e68b9388997b1f1165c55e6dd15",
+  "Folders/data/47/balance.datcl64.bundle.bin": "425103e00ece3153c8d33fae3a1c0ad360563b231cab8484ef972e9ef8cc97a1",
   "Folders/data/48/balance.datc64.bundle.bin": "d02c2451842949ef8b748331c514d289b085fd4c5d31af9292668da347e34f31",
+  "Folders/data/48/balance.datcl64.bundle.bin": "1d656eee2a59b2b33c38fbb576b7159f9d810dcef26724741c385725b6bd2791",
   "Folders/data/49/balance.datc64.bundle.bin": "a07603092162fc5fa332f6ff76ba9528e9840a7ec59b3d779af5a8c343ac0f0d",
+  "Folders/data/4A/balance.datcl64.bundle.bin": "54f0e0eaafbe15faddd984eaeb8d2aa710b647aa5395e9055a997d0b14161236",
   "Folders/data/4C/balance.datc64.bundle.bin": "ac898f79fc24da762bc36659a41d0202d8910ed4282da09182f241a6434f3642",
   "Folders/data/4C/statdescriptions.bundle.bin": "a17affff6bb24117b5e1e07e80f78f3335c401186c5cc4206bb7c1469b5e2cd4",
+  "Folders/data/4D/balance.datcl64.bundle.bin": "a50dec33eb56d06b87e109918d1f4d288df345ce6c520a0018d08ffc71c5b4c8",
   "Folders/data/4F/balance.datc64.bundle.bin": "9c86620652360660cbda70d76e7be423b465bf88fad0de5a20c0f6fcea29ce37",
+  "Folders/data/4F/balance.datcl64.bundle.bin": "11c1d2f41296dbfcb67997743bc85012badc7f1f5f9526fdc99f9979694fd205",
   "Folders/data/50/balance.datc64.bundle.bin": "dfdc4f17917431fa2b188509d225b0eb63264fc0f9419263d79887a24fb939a5",
+  "Folders/data/51/balance.datcl64.bundle.bin": "cdfc47336b6f0d174f7ada2809a28bc4c15ff2a7b5c5c48fa2b0d6ccccda9fa3",
   "Folders/data/51/statdescriptions.bundle.bin": "3d65f503ca7484294168a394ff513ea2f628440840cfe95e5f335203117bf4fc",
   "Folders/data/54/balance.datc64.bundle.bin": "26b010418774cbdf6d9793a140244b6e14356f1a8b5ba011864adae290788df9",
   "Folders/data/55/statdescriptions.bundle.bin": "ba4ffa376ca2716754a921ae82c74832465ff0facf7ee00b4a32355ccaa45704",
+  "Folders/data/56/balance.datcl64.bundle.bin": "3288e1f3782a69cbdb1298769b320fb38fee33523a18638685d3f133ac12a2a2",
+  "Folders/data/57/balance.datcl64.bundle.bin": "f9a9d083c5b663630e099c2d8da848fbcd28a851611d665dd5c40b657c4a70c5",
   "Folders/data/58/balance.datc64.bundle.bin": "7c9968217b9f4df467bed1e6db9674d7e21d045fc8cb453634cf169f4d020bb4",
   "Folders/data/59/balance.datc64.bundle.bin": "1f51abb50f9943f8adb57555073266423ca9c67520ed4c31a3f0d33a72e9ce66",
   "Folders/data/5C/balance.datc64.bundle.bin": "8721c4497eb3d0a51d42562c33eb970421d2051c22745beb096c93d16ff61a55",
@@ -268,70 +370,112 @@
   "Folders/data/60/balance.datc64.bundle.bin": "21803596402346b803c4fae7bc0fb0fd76f3662e44980bd45b898676a3fc71a7",
   "Folders/data/61/balance.datc64.bundle.bin": "d23053dfe5ee4f2ed4bc18ef8dd5a21f4c4d4a8c2fc37c2f75acaebd57ca165f",
   "Folders/data/62/balance.datc64.bundle.bin": "dca100bb0b056ad56bab9766cdb7476a689de7c8346b13c2e5e1a9aedf775cf8",
+  "Folders/data/63/balance.datcl64.bundle.bin": "4a4f5c9532842eec9c123ec55443bde2edc7abddc50ba25fdfb350bc3ce921e6",
   "Folders/data/65/balance.datc64.bundle.bin": "1a1f32a66022dba050c8edb652dc67ed8f032322d7994c7c6ac4c223ad64f4a1",
   "Folders/data/66/balance.datc64.bundle.bin": "77af73b6729445d9f3f5852c2db101dbd83ddd5b489c3fb3656550f049fcc498",
   "Folders/data/67/balance.datc64.bundle.bin": "1221eb750598328ef5c338af8a2ee6be5b2ec68bfdeeb6260f48c78cb50221c7",
   "Folders/data/69/balance.datc64.bundle.bin": "76b42dadbc5e5268501509d0794585e665419d65414e150f69d6ef3fd378212a",
   "Folders/data/6A/balance.datc64.bundle.bin": "1f7a8c9427d476ab725577986dab2e7071d10ec90e18839580242e6e067ee7f1",
   "Folders/data/6C/balance.datc64.bundle.bin": "33e6735c36180ac4380d00508716ef5bd8a74822c9ec890d8c6ddb230534daf8",
+  "Folders/data/6C/balance.datcl64.bundle.bin": "0d8aca90e1f8f34c5c7fe323e3444e522f189fb5f081dcb5747682c6fc1f09b6",
   "Folders/data/6D/balance.datc64.bundle.bin": "481e37ebc4914c9c8af191c5a3cafa89a946aa5eeaa2b6685bb288f599c4470b",
   "Folders/data/6E/balance.datc64.bundle.bin": "770f32985cc6b96db615b4e61789b72da32296dddd2a2ac0573cbc40209cd5f0",
+  "Folders/data/6F/balance.datcl64.bundle.bin": "4a8b006c6202e2e16e403b79e8e5b41218ac3e6b3a882e246ec659dc3155ba87",
   "Folders/data/6F/statdescriptions.bundle.bin": "6077983d49b9df919207fbacf49585cb23e488c6c7006645eb03ab4ca060eeff",
   "Folders/data/70/balance.datc64.bundle.bin": "a850998a129dcc9d0d704fba8c3fd41c09fa03967a1e66d958d2a83dc94be08c",
+  "Folders/data/70/balance.datcl64.bundle.bin": "afdd788a288f970a56022550a56e464e445458e22a1d49b40afde8feaa32549f",
+  "Folders/data/71/balance.datcl64.bundle.bin": "182c7f16d703e0fcaa50ad09ca9783785224fc7760467df4d173fa20a0540dc9",
   "Folders/data/71/statdescriptions.bundle.bin": "e0fa57be2b68acc81966ea6745d734b68b825ba5974b9e139c81b8f4e1d4103a",
   "Folders/data/73/balance.datc64.bundle.bin": "8968c735454f8107395e8cf53f442d9e4bf69bef6c397d64fe771ef4b3f605d3",
   "Folders/data/74/statdescriptions.bundle.bin": "d9e7f7f6287f61d01e1a30be8d1d184664796d911faafc65a82c3a86d1fdc881",
   "Folders/data/75/statdescriptions.bundle.bin": "37e16d6377616be51ba3648d14aba0d0b01674925c7f4948d09cbc82e94c78c2",
+  "Folders/data/76/balance.datcl64.bundle.bin": "196354d652b0d6c2dd9b9caad773875957b09c6349f19f166a5dda9b83c55ff1",
   "Folders/data/78/balance.datc64.bundle.bin": "c751ec4b6f162c19fadc577a347aaf557ff30af5c95fb1818ba2a9d4525f8293",
+  "Folders/data/78/balance.datcl64.bundle.bin": "2aac1dd4ca69904b65df3c743a6945e2452a776ecc7b7d7cca42fd97d6878f23",
   "Folders/data/79/balance.datc64.bundle.bin": "b5518e6dea4814c0c53c0cf5b0e21d0aba3165393bfbefc2e7805d3e027ab634",
   "Folders/data/7A/balance.datc64.bundle.bin": "6ff72fe1a978f1a17d70620b5ee5aaac3b889a735e10bc2cea2ca8a486c61772",
+  "Folders/data/7A/balance.datcl64.bundle.bin": "8260019aaaca5c2296a5f73a7d5792c29877c062d84b5a826cb5d181bddcfe27",
   "Folders/data/7A/statdescriptions.bundle.bin": "c80339ec48427c053ac64b0a9cb51b5c45c98e0cdecf14d0d83c119b7cc8f1af",
   "Folders/data/7C/statdescriptions.bundle.bin": "8aaa9e67322e60d7029ee3734a7d7f587eba21732f77d4d87a118bd508b45cd4",
   "Folders/data/7D/balance.datc64.bundle.bin": "74138884e97929d3371579cae6f55fcce23a21e2922af05e70cc977ad3a6ea29",
+  "Folders/data/7D/balance.datcl64.bundle.bin": "47cfd402a063760211ffeaec21e5627a92338c51b3222ed869397810a301e3a0",
+  "Folders/data/7E/balance.datcl64.bundle.bin": "2d2b05bad81654ab1a91f807a21233d409fb020668fec82a48c82ed7b8c1c2ca",
   "Folders/data/7F/balance.datc64.bundle.bin": "9141e417d5d3e863b9f8254b753906089d9b376ad1e69e6a77ee27c81bbc2fb8",
+  "Folders/data/7F/balance.datcl64.bundle.bin": "1c1edb8a0a9e554f991e31752dea4a63bad41cfdbb7dc86618d7b34ce433735f",
   "Folders/data/80/balance.datc64.bundle.bin": "8eb388c232fc245f9bcce857b302768022c6baf9f8df626e0e34f792dae9c674",
+  "Folders/data/81/balance.datcl64.bundle.bin": "56b93d5aef7e9d5cd361a8af455bf616f892dcae275fdc221f88ac482993786f",
   "Folders/data/82/statdescriptions.bundle.bin": "7b45fadb531ec9aed69f6ceab158245255edf86bf7ca8b6212b0630545d1c0e5",
   "Folders/data/85/balance.datc64.bundle.bin": "ea75f329f733f8c2e860369e8e3804125429f184b85695678a295bd54b326de6",
   "Folders/data/86/balance.datc64.bundle.bin": "6267024b146edcf2a0bafd6fcb39659bb06026e2033d6c285965c9768d737761",
   "Folders/data/88/balance.datc64.bundle.bin": "791e07ae2bf7265ff302e1dd68b13d84f893a9092797dc3d6077636e2551679c",
+  "Folders/data/89/balance.datcl64.bundle.bin": "eb1375e2d7c57a19471204c402579b5fbdeb26e6608310904f0e49cea3ef8993",
+  "Folders/data/8A/balance.datcl64.bundle.bin": "3c357836538e2c16042cd0acc56be2b54f28a00b56588356a80fb26b23a7bb39",
   "Folders/data/8B/balance.datc64.bundle.bin": "23099b86a269356857a0df24455605f1944d2948bcaf0f6aae2df9e6ae76cb2b",
   "Folders/data/8D/balance.datc64.bundle.bin": "8c2bfcbdca52021b1cb5f6e3b79ea6e94718d66b85278de22cfeb3fb253b1594",
+  "Folders/data/8D/balance.datcl64.1.bundle.bin": "2a806a13d6f58273dab61809bbf2e0b50bb832fc89edbc2c86985f35ea1b194e",
+  "Folders/data/8D/balance.datcl64.bundle.bin": "26f573513726d4277884970f0465227e87793d134b1625ebaa8fce91a1b2ae87",
+  "Folders/data/8E/balance.datcl64.bundle.bin": "b728fcb24a679cc397f64b47050025cc9287bdacd585d5844258531a000216d5",
+  "Folders/data/8F/balance.datcl64.bundle.bin": "0b29715ed7aa7c3e5ebb0f3b4953e72eee181ec9c3ff42ce2769df7840c00424",
+  "Folders/data/90/balance.datcl64.bundle.bin": "db0adb0a2e68352845c03dc7eb7d72ab66e5deaa21803a8b2dfdc75fbc9c1a05",
   "Folders/data/91/balance.datc64.bundle.bin": "4f49a4432ef4fa97d0607ff9f9315f4cad13ab87a68e34a1bca9927ff71dfee8",
+  "Folders/data/91/balance.datcl64.bundle.bin": "297320622de19b0aa67692214e48ee06b6fe2c6e2f1106023794663569ee63b4",
+  "Folders/data/92/balance.datc64.1.bundle.bin": "3a0b217bf2275d6d6285b8b62231213f8d04cb7a7e8d80b6d67a508b420acbbb",
   "Folders/data/92/balance.datc64.bundle.bin": "9031594faa281124dc8f6d1f3e755caf8a3863b85820f17f20a7267b4b677c16",
+  "Folders/data/92/balance.datcl64.bundle.bin": "e66ca1223144c965b781edaae9fe71cba9e8d9131059bef501dd6b687ec83110",
+  "Folders/data/93/balance.datcl64.bundle.bin": "e91380adc07eb2fc83c8c552444696867aab76450686f65c20d6ff3b18453246",
   "Folders/data/94/balance.datc64.bundle.bin": "f715c744238998ab3d9df933457d68cad623eb10381f3ae0e5c6532d63417ad9",
   "Folders/data/95/balance.datc64.bundle.bin": "862f6222b7a792d475d907ed234b02552c86aece8d5be18f65c6e6a838da2877",
+  "Folders/data/96/balance.datcl64.bundle.bin": "5bf9acf75fc3347affbbf43af8f130783bea699db3ffd8949119b380cc3e4f1a",
   "Folders/data/99/balance.datc64.bundle.bin": "363c98b1e6558f1aa91cced971e270c1731d2269d148c3fb29dfe6c326dd2bd2",
   "Folders/data/9A/balance.datc64.bundle.bin": "332290c10d7aa5b1eae6fd61c97beb4085076b6524c83cce9a262ddcffecaf05",
   "Folders/data/9A/statdescriptions.bundle.bin": "75ae2c90ff899fe5849965fde568355ca90ad0aa1273e7237f22b60b52311894",
   "Folders/data/9B/balance.datc64.bundle.bin": "87ed7be19a853c33c1dc45415793167656c99a93ac796b6c657a25caab5803e7",
+  "Folders/data/9B/balance.datcl64.bundle.bin": "9c13a74a5978979c72330b9e053a5c0b818fc0931294bea4e13f9da3880d906c",
   "Folders/data/9C/balance.datc64.bundle.bin": "9f052aee9a8f5aa506a3073b2fbae67b694300cd53abb33ce315743ba471337e",
+  "Folders/data/9C/balance.datcl64.bundle.bin": "76c29c95cb687b4ba6814b744612b780468580655aa8130aae397ed047d14cea",
   "Folders/data/9D/balance.datc64.bundle.bin": "20eb15195db1168326d914dec845bdb6688650552212536214c5bff99295d198",
   "Folders/data/9E/statdescriptions.bundle.bin": "d74beeabefc5f2131f96f0cd107874bd867f5c942d76ba823a628579b99914b3",
   "Folders/data/9F/balance.datc64.bundle.bin": "db80f0da40bb5a58823189acf8135b29a1ef1a2a37a75f9db41c9ac14af5c0f2",
   "Folders/data/A0/balance.datc64.bundle.bin": "a8b5341f1b3995ee4995900a51f40bf385c838e33b566c88701ef06058d40f96",
+  "Folders/data/A0/balance.datcl64.bundle.bin": "ad0cbd1d4cfddb3179e84f97b673be743ca67ba831e0165de537f593ccf76144",
+  "Folders/data/A1/balance.datcl64.bundle.bin": "f8c50bae9bb3fc37d7134e915d872912dcba2623f215b41c8b4d54051eac2475",
   "Folders/data/A1/statdescriptions.bundle.bin": "bf61319f503b3909c00e8d02609a08ae25dea185a42056354f149acd2a5994fa",
+  "Folders/data/A2/balance.datcl64.bundle.bin": "d23448b6138bf48cbb39a728b9716547aba2c84705669c342311f94daf437fe0",
   "Folders/data/A5/balance.datc64.bundle.bin": "2697cdf595884dec3edeb7f572f08ec1a0ea23c3723ac8ab5f856d90348f70e7",
   "Folders/data/A6/balance.datc64.bundle.bin": "5f0bbdb64ca4646749a5ace2de8f249afa0b89757f016b537fcedbab71856b5a",
   "Folders/data/A8/balance.datc64.bundle.bin": "6d21c013892a08d3b0a99dd1ea4f7a4df07d94aac18423b4a7328ecc78c693c7",
+  "Folders/data/A9/balance.datcl64.bundle.bin": "14f48c322812e5caddef93db486044af44c9ab95859d999a29e987ce65cb07ad",
   "Folders/data/A9/statdescriptions.bundle.bin": "523b9e4c64b18f2dccee23739c7738d052e085388b70cbdcee3295fe153abc49",
   "Folders/data/AA/balance.datc64.bundle.bin": "afe71ca5ae892bee21006cdb97d9f5d744acaf9741c76d55f887e561daff48ac",
+  "Folders/data/AA/balance.datcl64.bundle.bin": "d759fb1037f25cf7cda9cc4150ed03bb6e05805268e33f092883e2879d7f546a",
   "Folders/data/AC/balance.datc64.bundle.bin": "8a2674b855889e94264de10ee6ee7989685d78b53e9277481d445b894f3de314",
   "Folders/data/AE/balance.datc64.bundle.bin": "2b45e125f24b7b1687f0937943c8f091e326b193ead35b6c385501592ff83de3",
   "Folders/data/B1/balance.datc64.bundle.bin": "feae1f572a9c684579f489c8f1c42e450aee920701a2aef1f1bc6b648ba0a259",
+  "Folders/data/B2/balance.datcl64.bundle.bin": "3d30092f93619542c3d9653bd3a04c1386060f5ec453200d13f14dd784815d1f",
+  "Folders/data/B3/balance.datcl64.bundle.bin": "e262fcbed4fc36276a20925f981943339e41e6448e4d1174adba2343a043a25c",
+  "Folders/data/B5/balance.datcl64.bundle.bin": "cadd7840195491de4dae59f7509691f7e042b39b15b7a22cf46c1bbdc94c27af",
   "Folders/data/B6/balance.datc64.bundle.bin": "a272c170def7b2bc2a1a4804ef8a5f74f347fca2b942516a713b7e4c12756b4a",
   "Folders/data/B7/balance.datc64.bundle.bin": "9e6af3073cbeee6df14791b9b20da6dfc4aedb49ef7112ef722d89d98111e8a6",
   "Folders/data/B9/balance.datc64.bundle.bin": "fb95f0d3e17876cfe64a889b0fbe02f4c566ffdbb50cb12fde12d1d5b00e5174",
+  "Folders/data/B9/balance.datcl64.bundle.bin": "1f50120f4ebcb2ba88b3c9d03fd01c2d0d6cc9a6874b547ae30d488b022e7cd4",
   "Folders/data/BB/statdescriptions.bundle.bin": "0f7e8360947b5e48ee4200bdb97d69de38aaf07c6b32d1cfa052d7d4eb106442",
   "Folders/data/BD/balance.datc64.bundle.bin": "241d66d95255744e7af6cb451ba62b20391e534e252772f79e2b4f23d9601b68",
   "Folders/data/C0/balance.datc64.bundle.bin": "3d25a1e6e963454e08c91155af9f39fc0eb70a3faa086fc186cf7637329fded9",
   "Folders/data/C2/balance.datc64.bundle.bin": "5cc6e01da3841e2238247c3a4545f8743653c5fe31df089000e2318697b77ef8",
+  "Folders/data/C3/balance.datcl64.bundle.bin": "e3959b3f0b31d5bdec3e5482544986278a493c3cd2f34e82d43c23ab4af76371",
   "Folders/data/C4/balance.datc64.bundle.bin": "0a3ce720437f30a23d8fbc891ee90266494e590162bdfa29be78ff100cfaeef8",
   "Folders/data/C5/balance.datc64.bundle.bin": "4adac8f81f33e0098256bc06705a800bcd84732c0429c029fadbf7c4e96b9a3f",
+  "Folders/data/C5/balance.datcl64.bundle.bin": "9db01c5d87eb06847f83200cf8df632656bc4165e9e16aa8108336ae9a9ad558",
   "Folders/data/C7/balance.datc64.bundle.bin": "4a19372095e5d4f4423abdec22abf824a2e810451e07bce0d748fcab3ea259ff",
+  "Folders/data/CB/balance.datcl64.bundle.bin": "fe67aebdb71c63bbb096642d2d7bc193f081db838af6ac3bc70d7a8df39000c5",
   "Folders/data/CD/balance.datc64.bundle.bin": "fd185dcf7ffd09030ed56778b5bbf6d2d6faccb5b277a18b1640bc12f3f0b88a",
+  "Folders/data/CD/balance.datcl64.bundle.bin": "4ea7eb4436e73664c3397b03fffcb3cfc3ea331f67f11d14884ea980d6e12e81",
   "Folders/data/CE/balance.datc64.bundle.bin": "ffeefa41eacca603b802ba29015710949bc3515791838755ac52c68f7ac60b2e",
   "Folders/data/D0/balance.datc64.bundle.bin": "51eafc53f6928d9db45daef713e5f3dd996fa535b24aa62f10223a009afdfc5a",
+  "Folders/data/D2/balance.datcl64.bundle.bin": "c54cb560767746dc79f8fd48dddec44c4df4cc606fb2cb7a1114f96a96a141dd",
   "Folders/data/D5/balance.datc64.bundle.bin": "582d87139374a3745fdabd895795dda00b6b1002aff24fad09f94a86191dac56",
+  "Folders/data/D6/balance.datcl64.bundle.bin": "b777193483665b71b0f851187e495e43eb7d264067d2cbe22318cd1f02154287",
+  "Folders/data/D7/balance.datcl64.bundle.bin": "51356e4424c7d7c7d9d86ccbd567e7bc9e623394f17d5339719eab630f43af11",
   "Folders/data/D8/statdescriptions.bundle.bin": "571687fe33d792ab8617259114a0a2825bbf76c3a7f25b620b2a97a7db2ce62f",
   "Folders/data/DA/balance.datc64.bundle.bin": "b45f7063a80a09826df90ecd6922a7a0a8642207c797821cb599df67871c63da",
   "Folders/data/DB/balance.datc64.bundle.bin": "d487171dffd9de80ec8f9ebd4178e801fe9700246919073803110fb84a97ce0f",
@@ -340,23 +484,56 @@
   "Folders/data/DD/balance.datc64.bundle.bin": "7eac09e59d42c5ab11713aa04dfa5aa6f5850beb1a86febca00ea57c6fd35935",
   "Folders/data/DD/statdescriptions.bundle.bin": "7b02a3bbce8b8a4600cdec261dd68d04e4b3736a9e6894fa7a2338cc8d4513bf",
   "Folders/data/E0/balance.datc64.bundle.bin": "2ee745906340ba4543df4baa5a8993d926c40835fad0ed709d0ff3bbffb0d7db",
+  "Folders/data/E0/balance.datcl64.bundle.bin": "6a9ce646808dc8f2f2d7485230d125f100d510de33ae98f097813d9caf5cf522",
   "Folders/data/E1/balance.datc64.bundle.bin": "afb0a9de523d6eeab9ee37bc5438024e95646c941b7c17e121e0c1276076a958",
+  "Folders/data/E1/balance.datcl64.bundle.bin": "c2151f310dc83f5c8b661df350b64aa1d00121170b40db5d5ff28e693e23b781",
+  "Folders/data/E2/balance.datcl64.bundle.bin": "6b92b738c7f1d0364c43fc87c9b686c32a82ed4d0f78feb9ea162254d0570f6b",
   "Folders/data/E4/balance.datc64.bundle.bin": "8de01291fe7c06ee5406d2b4a15d09c15cd22907cfd3e932b70541996c3412f9",
+  "Folders/data/E6/balance.datcl64.bundle.bin": "d87f0d2bbc6d9290cfeb80a13a2af7f757e061f0be36bff913833e41b2512a47",
   "Folders/data/E8/statdescriptions.bundle.bin": "405b4422ade2ee32fea3ce415b5f70ada76ae0da08eda9d598c3bb87458bdb90",
+  "Folders/data/EA/balance.datcl64.bundle.bin": "fa38a718db9410e853ae5313f617cd472943d941ed212b1ce1c35591c96cf192",
+  "Folders/data/EB/balance.datcl64.bundle.bin": "e6b5a44e4b011bd98e13b682fd7fdb9d931c1c51bfe7c20145f92224855210c9",
+  "Folders/data/EC/balance.datcl64.1.bundle.bin": "c84d4247e3772d553f2895fdd4eb191c122fc67fd85ee304439bc4fd27c2eeb4",
+  "Folders/data/EC/balance.datcl64.bundle.bin": "fb41dadef4780c50d6268bd80fbae7ffa721e2cb9603e824ac269ea1323ba53b",
+  "Folders/data/ED/balance.datcl64.bundle.bin": "b6331288933bca0393f7a7be28fe4bd3d2684760f6fa303b9f8376b856d835b1",
+  "Folders/data/EE/balance.datcl64.1.bundle.bin": "d01be9bf3242452bea6120a2110b403c2046f0bf55a3051f54cee8a19f1efefd",
+  "Folders/data/EE/balance.datcl64.bundle.bin": "0e25e7708f228d7fa9e87e4f2b93125c1ca1cdba6e63e890843e1597ab939a90",
+  "Folders/data/F1/balance.datcl64.bundle.bin": "fdc4ff5a3b571dae0c4145a416481081be6a0a56951281408d7501df805ff6d8",
+  "Folders/data/F3/balance.datcl64.bundle.bin": "4fd8281858e8ccf728debe6f3f3316b57dbd504f99c8d9c83d9df14dd2d7e52e",
   "Folders/data/F5/statdescriptions.bundle.bin": "b2bc08bfc46a866dbb6047bb689d4cc377b52be9eac465ff12018e4c42d4f1d7",
+  "Folders/data/F6/balance.datcl64.bundle.bin": "de5b1fbcc3a1411aefcc3b1991e831e4eb226250d07b963f4bef018b4715b7d5",
+  "Folders/data/F9/balance.datcl64.bundle.bin": "71cc66606051704bfd929a7e76ee38d1a6f8fcec821813251a3e735cdd443647",
   "Folders/data/FA/balance.datc64.bundle.bin": "9b79c517f4ecaa5d1238b7f6a222967bc361c8ec7868e366642f709b97c9873b",
+  "Folders/data/FA/balance.datcl64.bundle.bin": "a1e721a14b80b3fe125cbc6cc0cb159d54bed87bfa7fcfe30346ec7aeeec5753",
   "Folders/data/statdescriptions.1.bundle.bin": "e40e9b0ba32c9946af95cad3058fc628b244406c2b007742323c8e9808731b3e",
   "Folders/data/statdescriptions.bundle.bin": "f567100bf599f041e1d31704564729fc571a4b81bd1636ecfdf1cd019829ae17",
   "Folders/metadata.bundle.bin": "7709cbced16599418d330b3a2413eee5b0e40295cc5ae87024f6aeae38ac8213",
+  "Folders/metadata/00/characters.bundle.bin": "144b68fae41c816dba3cf4bf3d34c936699f48cd4c5d6532dd81cd2eba60afd8",
+  "Folders/metadata/02/characters.bundle.bin": "a88e755a5719406ae4b9f35a649501ff370c441ba301cc85dcadddbee9fe0efa",
+  "Folders/metadata/22/characters.bundle.bin": "df9a5e07da443cc1bcb43a4e4d2b62ba504b68f5733be3e06269d8c784766dd6",
+  "Folders/metadata/effects.bundle.bin": "a7113337d11ea09ce603dd78f19be2e72eeb0135228e213b505c12662b86d5bf",
   "Folders/metadata/itemfilters.bundle.bin": "823d3879c16cc66f96d432c5f43a71711b94e1cab84383ebc13134e30ac1c58b",
   "Folders/metadata/leagueskillgraphs.bundle.bin": "536fe26d6782b0b54c76bd6c864d19b07c64fefc37038584269cccafab74901b",
+  "Folders/metadata/mapdevices.bundle.bin": "f0d686009ef81b30dd4b473db7fc69e44981aa67b058967f0e6987645d4cd378",
+  "Folders/metadata/pet.bundle.bin": "75a2be04b27dbdddeb465954d49b39408026811b5ba9da4e356503c4739cb046",
   "Folders/metadata/shrines.bundle.bin": "2860fb970a138f0054bdb31e51a7d3c97a2bfa2f95514aa5732197ead1856d9f",
   "Folders/metadata/skills.bundle.bin": "2aadecc84c7fb91b3cfaa3ad7e3f0a863f91d3434eb331c8bb79a2443daaaf36",
   "Folders/metadata/terrain.bundle.bin": "9f39c63716ea1c6d7b09211162d36d48796b05ffda72554b4fe1a0805a8c8e6a",
   "Folders/metadata/ui.bundle.bin": "fb46b9d21b5d4abc008592ce9fe0dceea24d0e010cf21b05e5efbd25289019e2",
   "Folders/shaders.bundle.bin": "8ead3e1d7547dd3822e4421af156d725cc1decb42bcc228fe992dc000e4b2397",
   "Shared.bundle.bin": "d8695a3e74a1c0412435771e25b76d45d8d06f94bc20504209ac8fc0fba3f0ff",
+  "Streaming/Content/data/balance/worldareas/g2_worldmap.vworld.bundle.bin": "6dcecbe07574c25f7beec771be24a8d1c46cd2cca6e626492c9e7918c32e8d80",
+  "Streaming/Content/metadata/effects/environment/act2/0D02CB1EC779B719.104AC95D8EDF1359.soulcoaster_03.ao.bundle.bin": "b8fb94586eb0d08563197f9850a3245862a6dff74a8e6c8b391aa607a0069dba",
+  "Streaming/Content/metadata/effects/microtransactions/hideout/1128C54FD5D60089.harlequin_tent1.ao.bundle.bin": "2e839c4e248e6384be064afc48776c31ddb1300bccd43a660b4bb718ac8633bc",
+  "Streaming/Content/metadata/effects/microtransactions/misc/AF7CEA24241B741E.3C07A8EA0264326C.projectile_impact.pet.bundle.bin": "ded72d08b94054f64679b3abb65e8b0e4f1b46bd059ef9d3f3330be543c38835",
   "Streaming/Content/metadata/effects/microtransactions/spells/104AC95D8EDF1359.B9109F2A6AC29435.bladevortex_daggers.pet.bundle.bin": "a8f7dedc027e8fd4e6584b7abaddcffa936387b9c634e0f5884347332dc7a25e",
+  "Streaming/Content/metadata/effects/spells/lightning_cone/lightningcone.ao.bundle.bin": "96208e4e36acd68a8ba5d32ecd557de946a8899e7c990aa0cd3bddb2bb88feda",
+  "Streaming/Content/metadata/effects/spells/monsters_effects/2BC74FC430E2EC26.C49BD9319F60DAD3.ice_helmet.pet.bundle.bin": "6f8026cf4c548618bfedb4e95f40dcbc25be464f844c02e2d42510312caabf22",
+  "Streaming/Content/metadata/effects/spells/monsters_effects/33F3D69C97E75412.06A27104DD5B79C9.rig.ao.bundle.bin": "38060dc2166095a1914befe392294d8f69bfa54b36ba80cf7acdfef54e000e81",
+  "Streaming/Content/metadata/effects/spells/monsters_effects/396CFEEAED7F67D1.6BDCB92F8C52F45E.coral2.ao.bundle.bin": "f451e696618b145c2a64f462bc8b8bf8951cc3c964bb4d374e779338dda60a81",
+  "Streaming/Content/metadata/items/weapons/onehandweapons/1A73E6197169A6E7.DFA561AA669B1832.offeringwanddrop.ao.bundle.bin": "73f6e6e8062aa7d9ff9dd730516928ba99a8edbb43cb725ce19aed7a3b32812a",
+  "Streaming/Content/metadata/monsters/totems/darkeffigytotem/chayula_darkeffigy_totem.ao.bundle.bin": "51a1b02c22119826f0dc3294d0646381678890b6fa902cbf146b87fd06deea8f",
+  "Streaming/Folders/audio/dialogue/npc/vorana.bundle.bin": "94d438c739e3a3dfda8b5744362373f71e3770d0f78a4754cbe484b7d7a0999e",
   "Streaming/Folders/audio/dialogue/nullfile.bundle.bin": "0d987d10caa5dfaab98560cd8196430f7e8a48d0a3db91a436a36fc736bb2f7b",
   "Tiny.V0.1.bundle.bin": "448b1f2240d166305eadc33caf1f6b54789365fe427365eaf692b60f7f6c475b",
   "Tiny.V0.2.bundle.bin": "4869472b3ae0c0405792dc156b2c5c4563d7452f2b578886a9e227c2f1a4ee3f",
@@ -396,173 +573,328 @@
   "_.index.bin": "9602bed98e9179312edc077a0920d33fc4bb345caf34ca7cfb77f8a6d275f983"
  },
  "counts": {
-  "failed": 299,
-  "failed_columns": 76,
-  "parsed": 1094,
+  "empty_columns": 65,
+  "failed": 297,
+  "failed_columns": 0,
+  "inferred_columns": 11,
+  "inferred_layout_tables": 2,
+  "parsed": 1096,
   "paths_in_index": 5027170,
   "tables": 1393,
-  "text_files": 127509
+  "text_files": 141589
  },
  "dat_schema_sha256": "b7b9b258b4eab7631890c5d75814ca0b4b25aaea7470f6549ee0fbad80e0006c",
+ "datcl64_check": {
+  "fixed_identical": 433,
+  "mismatched": [],
+  "same_shape": 1096,
+  "string_cells": 48524,
+  "string_equal": 48524,
+  "tables": 1096
+ },
  "descriptions": {
   "entries": 23046,
   "files": 849,
   "variants": 376129
  },
+ "extensionless_top_dirs": {
+  "cachedhlslshaders": 3260,
+  "metadata": 1,
+  "shadercacheagc": 637045,
+  "shadercached3d11": 644149,
+  "shadercached3d12": 644158,
+  "shadercached3d12_xs": 644158,
+  "shadercachemetal": 652426,
+  "shadercachevulkan": 644158
+ },
  "index_bin_sha256": "9602bed98e9179312edc077a0920d33fc4bb345caf34ca7cfb77f8a6d275f983",
+ "index_stats": {
+  "file_records": 4915200,
+  "paths": 5027170
+ },
+ "other_indexes": {
+  "_.index.high.bin": {
+   "bytes": 1822638,
+   "sha256": "ba1a1b4ecaec9b365ce7e8f0d6d043be00b945030d336ea509a641813e4afb1c"
+  },
+  "_.index.low.bin": {
+   "bytes": 1628942,
+   "sha256": "e765ff1b48bc9537a627987045f7498e30760f0739cf1d6bd62840942d3549eb"
+  }
+ },
+ "remaining_binary": {
+  "(no extension)": {
+   "files": 3869355,
+   "status": "not exported"
+  },
+  "amd": {
+   "files": 19573,
+   "status": "not exported"
+  },
+  "ast": {
+   "files": 19903,
+   "status": "not exported"
+  },
+  "bin": {
+   "files": 1,
+   "status": "raw only, no parser"
+  },
+  "bmp": {
+   "files": 46,
+   "status": "not exported"
+  },
+  "dat": {
+   "files": 2,
+   "status": "raw only, no parser"
+  },
+  "datc64": {
+   "files": 9,
+   "status": "raw, tables without schema, all with 0 rows"
+  },
+  "datcl64": {
+   "files": 3475,
+   "status": "not exported"
+  },
+  "dds": {
+   "files": 166178,
+   "status": "not exported"
+  },
+  "fmt": {
+   "files": 33175,
+   "status": "not exported"
+  },
+  "header": {
+   "files": 231585,
+   "status": "not exported"
+  },
+  "jpg": {
+   "files": 2,
+   "status": "not exported"
+  },
+  "mtp": {
+   "files": 1887,
+   "status": "raw only, no parser"
+  },
+  "ogg": {
+   "files": 68841,
+   "status": "not exported"
+  },
+  "pjd": {
+   "files": 1,
+   "status": "raw only, no parser"
+  },
+  "png": {
+   "files": 18,
+   "status": "not exported"
+  },
+  "slg": {
+   "files": 1,
+   "status": "raw only, no parser"
+  },
+  "sm": {
+   "files": 35295,
+   "status": "not exported"
+  },
+  "smd": {
+   "files": 35115,
+   "status": "not exported"
+  },
+  "tdt": {
+   "files": 30520,
+   "status": "not exported"
+  },
+  "tgm": {
+   "files": 20506,
+   "status": "not exported"
+  },
+  "tgt": {
+   "files": 19945,
+   "status": "not exported"
+  },
+  "ttf": {
+   "files": 28,
+   "status": "not exported"
+  },
+  "wav": {
+   "files": 132,
+   "status": "not exported"
+  }
+ },
  "schema": 1,
  "skipped_formats": {
   "": {
    "count": 3869355,
-   "looks": "binary"
+   "looks": "binary",
+   "sample_resolved": 10,
+   "sampled": 10
   },
   "amd": {
    "count": 19573,
-   "looks": "binary"
+   "looks": "binary",
+   "sample_resolved": 10,
+   "sampled": 10
   },
   "arm": {
    "count": 18524,
-   "looks": "text"
+   "looks": "text",
+   "sample_resolved": 10,
+   "sampled": 10
   },
   "ast": {
    "count": 19903,
-   "looks": "binary"
-  },
-  "atl": {
-   "count": 1005,
-   "looks": "text"
+   "looks": "binary",
+   "sample_resolved": 10,
+   "sampled": 10
   },
   "bin": {
    "count": 1,
-   "looks": "binary"
+   "looks": "binary",
+   "sample_resolved": 1,
+   "sampled": 1
   },
   "bmp": {
    "count": 46,
-   "looks": "binary"
+   "looks": "binary",
+   "sample_resolved": 10,
+   "sampled": 10
   },
   "dat": {
    "count": 2,
-   "looks": "binary"
+   "looks": "binary",
+   "sample_resolved": 2,
+   "sampled": 2
   },
   "datc64": {
    "count": 3475,
-   "looks": "binary"
+   "looks": "binary",
+   "sample_resolved": 10,
+   "sampled": 10
   },
   "datcl64": {
    "count": 3475,
-   "looks": "binary"
+   "looks": "binary",
+   "sample_resolved": 10,
+   "sampled": 10
   },
   "dds": {
    "count": 166178,
-   "looks": "binary"
-  },
-  "ffx": {
-   "count": 28,
-   "looks": "text"
-  },
-  "fgp": {
-   "count": 18,
-   "looks": "text"
-  },
-  "filter": {
-   "count": 1,
-   "looks": "text"
+   "looks": "binary",
+   "sample_resolved": 0,
+   "sampled": 10
   },
   "fmt": {
    "count": 33175,
-   "looks": "binary"
+   "looks": "binary",
+   "sample_resolved": 10,
+   "sampled": 10
   },
   "fxgraph": {
    "count": 13149,
-   "looks": "text"
+   "looks": "text",
+   "sample_resolved": 10,
+   "sampled": 10
   },
   "header": {
    "count": 231585,
-   "looks": "binary"
-  },
-  "hlsl": {
-   "count": 145,
-   "looks": "text"
-  },
-  "inc": {
-   "count": 2,
-   "looks": "text"
+   "looks": "binary",
+   "sample_resolved": 8,
+   "sampled": 10
   },
   "jpg": {
    "count": 2,
-   "looks": "binary"
-  },
-  "json": {
-   "count": 4,
-   "looks": "text"
+   "looks": "binary",
+   "sample_resolved": 2,
+   "sampled": 2
   },
   "mat": {
    "count": 251631,
-   "looks": "text"
+   "looks": "text",
+   "sample_resolved": 10,
+   "sampled": 10
   },
   "mtp": {
    "count": 1887,
-   "looks": "binary"
+   "looks": "binary",
+   "sample_resolved": 10,
+   "sampled": 10
   },
   "ogg": {
    "count": 68841,
-   "looks": "binary"
+   "looks": "binary",
+   "sample_resolved": 10,
+   "sampled": 10
   },
   "pet": {
    "count": 42464,
-   "looks": "text"
+   "looks": "text",
+   "sample_resolved": 10,
+   "sampled": 10
   },
   "pjd": {
    "count": 1,
-   "looks": "binary"
+   "looks": "binary",
+   "sample_resolved": 1,
+   "sampled": 1
   },
   "png": {
    "count": 18,
-   "looks": "binary"
+   "looks": "binary",
+   "sample_resolved": 10,
+   "sampled": 10
   },
   "psg": {
    "count": 6,
-   "looks": "binary"
+   "looks": "binary",
+   "sample_resolved": 6,
+   "sampled": 6
   },
   "slg": {
    "count": 1,
-   "looks": "binary"
+   "looks": "binary",
+   "sample_resolved": 1,
+   "sampled": 1
   },
   "sm": {
    "count": 35295,
-   "looks": "binary"
+   "looks": "binary",
+   "sample_resolved": 10,
+   "sampled": 10
   },
   "smd": {
    "count": 35115,
-   "looks": "binary"
+   "looks": "binary",
+   "sample_resolved": 10,
+   "sampled": 10
   },
   "tdt": {
    "count": 30520,
-   "looks": "binary"
+   "looks": "binary",
+   "sample_resolved": 10,
+   "sampled": 10
   },
   "tgm": {
    "count": 20506,
-   "looks": "binary"
-  },
-  "tgr": {
-   "count": 145,
-   "looks": "text"
+   "looks": "binary",
+   "sample_resolved": 10,
+   "sampled": 10
   },
   "tgt": {
    "count": 19945,
-   "looks": "binary"
-  },
-  "tmd": {
-   "count": 13476,
-   "looks": "text"
+   "looks": "binary",
+   "sample_resolved": 10,
+   "sampled": 10
   },
   "ttf": {
    "count": 28,
-   "looks": "binary"
+   "looks": "binary",
+   "sample_resolved": 10,
+   "sampled": 10
   },
   "wav": {
    "count": 132,
-   "looks": "binary"
+   "looks": "binary",
+   "sample_resolved": 10,
+   "sampled": 10
   }
  },
  "tables": {
@@ -722,11 +1054,14 @@
   },
   "AdvancedCraftingBenchTabFilterTypes": {
    "columns": 5,
-   "failed_columns": {
-    "_col4": "array of unknown element type, not readable"
+   "inferred_columns": {
+    "_col4": {
+     "evidence": "every row has an empty array, the element type cannot be inferred",
+     "type": "unknown"
+    }
    },
    "rows": 12,
-   "sha256": "49aa1f79f267eaad355bd4e4b49662e5b6324e060347df52664865eaa11852d5",
+   "sha256": "511e961518415da04e7166f18371e70d219467d7ea7bfa9c9ec165bf80bf8346",
    "status": "ok"
   },
   "AdvancedSkillsTutorial": {
@@ -1452,13 +1787,22 @@
   },
   "BaseItemTypes": {
    "columns": 36,
-   "failed_columns": {
-    "_col31": "array of unknown element type, not readable",
-    "_col32": "array of unknown element type, not readable",
-    "_col33": "array of unknown element type, not readable"
+   "inferred_columns": {
+    "_col31": {
+     "evidence": "every row has an empty array, the element type cannot be inferred",
+     "type": "unknown"
+    },
+    "_col32": {
+     "evidence": "every row has an empty array, the element type cannot be inferred",
+     "type": "unknown"
+    },
+    "_col33": {
+     "evidence": "every row has an empty array, the element type cannot be inferred",
+     "type": "unknown"
+    }
    },
    "rows": 5921,
-   "sha256": "6e3a43f2bf5cc841d80d84a7b3ea65a4c64783e2e5ea1aa777da4b846b580974",
+   "sha256": "3d860d6448a0a016eae1ba370a0cee505e7bdfaf85a72e170d11671b26a67a21",
    "status": "ok"
   },
   "BattlePassRewards": {
@@ -1830,11 +2174,14 @@
   },
   "BrequelFruitRewardTypes": {
    "columns": 9,
-   "failed_columns": {
-    "_col5": "array of unknown element type, not readable"
+   "inferred_columns": {
+    "_col5": {
+     "evidence": "every row has an empty array, the element type cannot be inferred",
+     "type": "unknown"
+    }
    },
    "rows": 5,
-   "sha256": "b3d18921e45e0e0409bce22016cf62e53ff287104d9604dc09bdbd3e34ca89e0",
+   "sha256": "bd631c333cf7feade9ac1f0cec1215663629701d23d35caa649680dd2131b9d6",
    "status": "ok"
   },
   "BrequelFruitTypes": {
@@ -1948,11 +2295,14 @@
   },
   "BuffVisuals": {
    "columns": 32,
-   "failed_columns": {
-    "_col24": "array of unknown element type, not readable"
+   "inferred_columns": {
+    "_col24": {
+     "evidence": "every row has an empty array, the element type cannot be inferred",
+     "type": "unknown"
+    }
    },
    "rows": 3293,
-   "sha256": "ec10214318dfd627a2622a9f3bb8137d869c47832743badff90eae71eb9c8980",
+   "sha256": "babd9eeef821984be7764ad5f28caa1af2bb2803a735d8067bbee009f0c7d845",
    "status": "ok"
   },
   "BuffVisualsArtVariations": {
@@ -2076,12 +2426,18 @@
   },
   "CharacterStartStates": {
    "columns": 18,
-   "failed_columns": {
-    "_col13": "array of unknown element type, not readable",
-    "_col14": "array of unknown element type, not readable"
+   "inferred_columns": {
+    "_col13": {
+     "evidence": "every row has an empty array, the element type cannot be inferred",
+     "type": "unknown"
+    },
+    "_col14": {
+     "evidence": "every row has an empty array, the element type cannot be inferred",
+     "type": "unknown"
+    }
    },
    "rows": 142,
-   "sha256": "ce7d6a447f77e22fa8ea021ff1fd1de02804ac59c061a0b77e3060bce2b294c4",
+   "sha256": "22d30f2013c5d90e45843a5106e5f438bc3835c65e53120d6487e7244714b5fa",
    "status": "ok"
   },
   "CharacterTextAudio": {
@@ -2098,11 +2454,14 @@
   },
   "Characters": {
    "columns": 68,
-   "failed_columns": {
-    "_col46": "array of unknown element type, not readable"
+   "inferred_columns": {
+    "_col46": {
+     "evidence": "every row has an empty array, the element type cannot be inferred",
+     "type": "unknown"
+    }
    },
    "rows": 12,
-   "sha256": "f97eee57350c5e60f0f057f5fc3a0b36ae52d6f8b5232df48dd44f5d1d51598c",
+   "sha256": "bd1898da84f360711bb3d05a449973353a19cb395a6cbad93a140f3be6922a14",
    "status": "ok"
   },
   "ChargeVariations": {
@@ -2141,13 +2500,24 @@
   },
   "Chests": {
    "columns": 48,
-   "failed_columns": {
-    "_col45": "array of unknown element type, not readable",
-    "_col46": "array of unknown element type, not readable",
-    "_col47": "array of unknown element type, not readable"
+   "inferred_columns": {
+    "_col45": {
+     "evidence": "every row has an empty array, the element type cannot be inferred",
+     "type": "unknown"
+    },
+    "_col46": {
+     "elements": 89,
+     "evidence": "element width 4 from 5/5 packed offset gaps",
+     "type": "i32",
+     "width": 4
+    },
+    "_col47": {
+     "evidence": "every row has an empty array, the element type cannot be inferred",
+     "type": "unknown"
+    }
    },
    "rows": 1318,
-   "sha256": "d9388dc9a3d2b3f71b060c25d1373bfdb9753841e4ad6fc9b03a3fcf2eb2db74",
+   "sha256": "b5c285a2c7ecae249a75dd6cc7fb7f34808b720acd91b1cd9056e0a1db411db2",
    "status": "ok"
   },
   "ChieftainLifeScalingPerLevel": {
@@ -2406,11 +2776,16 @@
   },
   "ConquerorsTroopTypes": {
    "columns": 30,
-   "failed_columns": {
-    "_col10": "array of unknown element type, not readable"
+   "inferred_columns": {
+    "_col10": {
+     "elements": 8,
+     "evidence": "element width 4 from 1/1 packed offset gaps",
+     "type": "i32",
+     "width": 4
+    }
    },
    "rows": 137,
-   "sha256": "cb1506f17daa23271751be54ad795a744ac19bba422a461d79c2b1a89bf72722",
+   "sha256": "90d791d458432a91b542ad4ea2087cc74e4dfaae9ec84e17b09f5e1ccb76c401",
    "status": "ok"
   },
   "ConquerorsTroopVeterancy": {
@@ -2439,12 +2814,18 @@
   },
   "ContentCultures": {
    "columns": 8,
-   "failed_columns": {
-    "_col4": "array of unknown element type, not readable",
-    "_col5": "array of unknown element type, not readable"
+   "inferred_columns": {
+    "_col4": {
+     "evidence": "every row has an empty array, the element type cannot be inferred",
+     "type": "unknown"
+    },
+    "_col5": {
+     "evidence": "every row has an empty array, the element type cannot be inferred",
+     "type": "unknown"
+    }
    },
    "rows": 17,
-   "sha256": "5cba9e9674a651576428bcd2a56f034c9bb80d09da3c6761b0e7a96958489a5f",
+   "sha256": "3e259c23f7559e36ccb5302ae4253731500c806a2aec0db88ec26f921cb760b6",
    "status": "ok"
   },
   "CoreLeagues": {
@@ -2507,15 +2888,30 @@
   },
   "CraftingBenchOptions": {
    "columns": 17,
-   "failed_columns": {
-    "_col10": "array of unknown element type, not readable",
-    "_col12": "array of unknown element type, not readable",
-    "_col13": "array of unknown element type, not readable",
-    "_col2": "array of unknown element type, not readable",
-    "_col9": "array of unknown element type, not readable"
+   "inferred_columns": {
+    "_col10": {
+     "evidence": "every row has an empty array, the element type cannot be inferred",
+     "type": "unknown"
+    },
+    "_col12": {
+     "evidence": "every row has an empty array, the element type cannot be inferred",
+     "type": "unknown"
+    },
+    "_col13": {
+     "evidence": "every row has an empty array, the element type cannot be inferred",
+     "type": "unknown"
+    },
+    "_col2": {
+     "evidence": "every row has an empty array, the element type cannot be inferred",
+     "type": "unknown"
+    },
+    "_col9": {
+     "evidence": "every row has an empty array, the element type cannot be inferred",
+     "type": "unknown"
+    }
    },
    "rows": 85,
-   "sha256": "ae873526e1b3f70792e04aac1d10ffc1a07e8d19f5e617e3bc7796b74264d80f",
+   "sha256": "40b3f61d6ce76cee60c718dde61be7a9bcae33cff144eb22c92d010ea121b711",
    "status": "ok"
   },
   "CraftingBenchSortCategories": {
@@ -3051,11 +3447,16 @@
   },
   "DuplicantType": {
    "columns": 13,
-   "failed_columns": {
-    "_col11": "array of unknown element type, not readable"
+   "inferred_columns": {
+    "_col11": {
+     "elements": 6,
+     "evidence": "element width 4 from 2/2 packed offset gaps",
+     "type": "i32",
+     "width": 4
+    }
    },
    "rows": 4,
-   "sha256": "353872ff911eff9191763682a19a8c59ba6e1f762e3ae45f188a991b5c2485dc",
+   "sha256": "9fcea3aff722f6bdb64975fb7e0a9df9b9a2a8b48b9ff6ec79de51a46bacf4d9",
    "status": "ok"
   },
   "DuplicantVarieties": {
@@ -3088,12 +3489,20 @@
   },
   "EffectDrivenSkill": {
    "columns": 29,
-   "failed_columns": {
-    "_col2": "array of unknown element type, not readable",
-    "_col8": "array of unknown element type, not readable"
+   "inferred_columns": {
+    "_col2": {
+     "evidence": "every row has an empty array, the element type cannot be inferred",
+     "type": "unknown"
+    },
+    "_col8": {
+     "elements": 45,
+     "evidence": "element width 4 from 4/4 packed offset gaps",
+     "type": "i32",
+     "width": 4
+    }
    },
    "rows": 177,
-   "sha256": "327260c1a9a3d83b0e1a045efd7a4b822b4fad7dc4b9fff6adabfb7af4aa6d99",
+   "sha256": "4fc14729e39e9bea27afb0ef8e5f2e321ee843e8e36a18a20f5bcb3396c6d609",
    "status": "ok"
   },
   "EffectivenessCostConstants": {
@@ -3204,11 +3613,16 @@
   },
   "EndgameMapContentAddition": {
    "columns": 20,
-   "failed_columns": {
-    "_col3": "array of unknown element type, not readable"
+   "inferred_columns": {
+    "_col3": {
+     "elements": 136,
+     "evidence": "element width 16 from 17/17 packed offset gaps; foreign row keys, target table unknown",
+     "type": "foreignrow",
+     "width": 16
+    }
    },
    "rows": 31,
-   "sha256": "12889dfdb333e7a70e4adbf0df33d674254fe2159629cdc679ff1985e7ace7ce",
+   "sha256": "b6ce7cd4d5a3c4600feb389192f14a391738d682d61242f7185d0bbee1d4ac31",
    "status": "ok"
   },
   "EndgameMapContentFrameType": {
@@ -3224,9 +3638,28 @@
    "status": "ok"
   },
   "EndgameMapContentVisualIdentity": {
-   "reason": "row width mismatch 40/43",
-   "rows": null,
-   "status": "failed"
+   "columns": 7,
+   "inferred_layout": {
+    "before": null,
+    "extra_bytes": 3,
+    "inserted_before_column": 4,
+    "mismatches_by_position": {
+     "0": 372,
+     "1": 248,
+     "2": 124,
+     "3": 0,
+     "4": 0
+    },
+    "row_width": 43,
+    "schema_width": 40,
+    "tied_positions": [
+     3,
+     4
+    ]
+   },
+   "rows": 124,
+   "sha256": "a52a1a71cecb7c4fefa37428432aa81a9d55b80835aea407b1b43886584f1847",
+   "status": "ok"
   },
   "EndgameMapContentWeightings": {
    "columns": 4,
@@ -3258,11 +3691,14 @@
   },
   "EndgameMapNodeStats": {
    "columns": 9,
-   "failed_columns": {
-    "_col4": "array of unknown element type, not readable"
+   "inferred_columns": {
+    "_col4": {
+     "evidence": "every row has an empty array, the element type cannot be inferred",
+     "type": "unknown"
+    }
    },
    "rows": 8,
-   "sha256": "b6b7de1757b7467dc273bf53e8f121d58073ede2cfedfec8890aa935628a0977",
+   "sha256": "3c9a6c8ac27948cd66cd9510805e749cfe1c4511cb587da539470bf6fb45095e",
    "status": "ok"
   },
   "EndgameMapObjectives": {
@@ -3345,12 +3781,18 @@
   },
   "EndgameSplinterRecipes": {
    "columns": 10,
-   "failed_columns": {
-    "_col6": "array of unknown element type, not readable",
-    "_col7": "array of unknown element type, not readable"
+   "inferred_columns": {
+    "_col6": {
+     "evidence": "every row has an empty array, the element type cannot be inferred",
+     "type": "unknown"
+    },
+    "_col7": {
+     "evidence": "every row has an empty array, the element type cannot be inferred",
+     "type": "unknown"
+    }
    },
    "rows": 12,
-   "sha256": "c167c0227b0d8154482c7772a42c2906cdb54a2365d0589d24b9cfef83b75f29",
+   "sha256": "8729dd93ff5be0bba791ab75522c60a8f9a84f3f78ee5d9b6468b454553233b4",
    "status": "ok"
   },
   "EndlessLedgeChests": {
@@ -3419,11 +3861,14 @@
   },
   "Essences": {
    "columns": 13,
-   "failed_columns": {
-    "_col11": "array of unknown element type, not readable"
+   "inferred_columns": {
+    "_col11": {
+     "evidence": "every row has an empty array, the element type cannot be inferred",
+     "type": "unknown"
+    }
    },
    "rows": 95,
-   "sha256": "aac0ad11832d05e9447f94c55305a87d115d2235ab3940c801c4a13a2decb5e8",
+   "sha256": "bd7e2d1ee13e3b6463020513f9cf0bc8af70bf17349c9c23c7d0824e5cd02581",
    "status": "ok"
   },
   "EvergreenAchievements": {
@@ -3434,12 +3879,18 @@
   },
   "ExecuteGEAL": {
    "columns": 45,
-   "failed_columns": {
-    "_col13": "array of unknown element type, not readable",
-    "_col37": "array of unknown element type, not readable"
+   "inferred_columns": {
+    "_col13": {
+     "evidence": "every row has an empty array, the element type cannot be inferred",
+     "type": "unknown"
+    },
+    "_col37": {
+     "evidence": "every row has an empty array, the element type cannot be inferred",
+     "type": "unknown"
+    }
    },
    "rows": 357,
-   "sha256": "c91ac6787c6f100717536491f3cd1f00e3d1693acebb66536a98dd65c4afcf89",
+   "sha256": "05ad49a4e6fc3db9def7f55f7cca4ea8e079e1e8eaa772ae531d34c4c5ac8a00",
    "status": "ok"
   },
   "ExpandingPulse": {
@@ -3516,11 +3967,14 @@
   },
   "Expedition2VerisiumCrafts": {
    "columns": 9,
-   "failed_columns": {
-    "_col6": "array of unknown element type, not readable"
+   "inferred_columns": {
+    "_col6": {
+     "evidence": "every row has an empty array, the element type cannot be inferred",
+     "type": "unknown"
+    }
    },
    "rows": 811,
-   "sha256": "f64e139380def3249f545aa3d5eea90ccfee17eba68dc25eea0e660da1c9d691",
+   "sha256": "f927916d2ef7a54888c37204a35159ba482167faa3f435e26bce613a4253e219",
    "status": "ok"
   },
   "Expedition2WarpingRuneStatToTag": {
@@ -3555,11 +4009,14 @@
   },
   "ExpeditionDeals": {
    "columns": 8,
-   "failed_columns": {
-    "_col5": "array of unknown element type, not readable"
+   "inferred_columns": {
+    "_col5": {
+     "evidence": "every row has an empty array, the element type cannot be inferred",
+     "type": "unknown"
+    }
    },
    "rows": 39,
-   "sha256": "be00eed68abe44c88d1072a54e5d917ba42887d7d7ef35e763f57dc219f3c2e2",
+   "sha256": "945e0aa7878d47cdbdeb7a97db0381ddd288ca684a8bdb9c67506780a2188f87",
    "status": "ok"
   },
   "ExpeditionDealsDialogue": {
@@ -3922,12 +4379,20 @@
   },
   "GeometryAttack": {
    "columns": 68,
-   "failed_columns": {
-    "_col14": "array of unknown element type, not readable",
-    "_col41": "array of unknown element type, not readable"
+   "inferred_columns": {
+    "_col14": {
+     "elements": 4,
+     "evidence": "element width 4 from 3/3 packed offset gaps",
+     "type": "i32",
+     "width": 4
+    },
+    "_col41": {
+     "evidence": "every row has an empty array, the element type cannot be inferred",
+     "type": "unknown"
+    }
    },
    "rows": 3229,
-   "sha256": "03d20a0ce1ff2a18aea4f4d1eb34d6a5da9287814c367bffb59ba1039566b8df",
+   "sha256": "1e881d2c7a9637e66963b068182cc10cf4366b59f53b7f3f87d4717b479cc572",
    "status": "ok"
   },
   "GeometryChannel": {
@@ -4770,11 +5235,14 @@
   },
   "ItemClasses": {
    "columns": 28,
-   "failed_columns": {
-    "_col4": "array of unknown element type, not readable"
+   "inferred_columns": {
+    "_col4": {
+     "evidence": "every row has an empty array, the element type cannot be inferred",
+     "type": "unknown"
+    }
    },
    "rows": 124,
-   "sha256": "1d11dd74382cb720a96e90a40c0d7ebaaa497989bb3cce289b7e94bd1fed6fbb",
+   "sha256": "3a0ff0d801f339d6fac9fc10e8fb48d32f266c5b9be5e048f39a221e669336b7",
    "status": "ok"
   },
   "ItemConditions": {
@@ -4910,11 +5378,14 @@
   },
   "ItemisedVisualEffect": {
    "columns": 25,
-   "failed_columns": {
-    "_col12": "array of unknown element type, not readable"
+   "inferred_columns": {
+    "_col12": {
+     "evidence": "every row has an empty array, the element type cannot be inferred",
+     "type": "unknown"
+    }
    },
    "rows": 5017,
-   "sha256": "a183b2fb2e034d36cc0ed1c38f9d9e8456713b7bb04b50cc00efb1fb6c4ec69d",
+   "sha256": "7bda323e02351a9badc9b6f61c0ad232d72e4151d765d247137a3a89a37e2138",
    "status": "ok"
   },
   "ItemisedVisualEffectExclusiveTypes": {
@@ -5341,9 +5812,47 @@
    "status": "ok"
   },
   "MapPins": {
-   "reason": "row width mismatch 226/258",
-   "rows": null,
-   "status": "failed"
+   "columns": 31,
+   "inferred_layout": {
+    "before": null,
+    "extra_bytes": 32,
+    "inserted_before_column": 23,
+    "mismatches_by_position": {
+     "0": 4103,
+     "1": 4102,
+     "10": 2025,
+     "11": 1623,
+     "12": 1609,
+     "13": 1207,
+     "14": 805,
+     "15": 403,
+     "16": 1,
+     "17": 1,
+     "18": 1,
+     "19": 1,
+     "2": 3716,
+     "20": 1,
+     "21": 1,
+     "22": 0,
+     "23": 0,
+     "3": 3716,
+     "4": 3314,
+     "5": 2912,
+     "6": 2912,
+     "7": 2912,
+     "8": 2534,
+     "9": 2414
+    },
+    "row_width": 258,
+    "schema_width": 226,
+    "tied_positions": [
+     22,
+     23
+    ]
+   },
+   "rows": 803,
+   "sha256": "f01f1a0679e4388c7958744eedde028ef4d9b3df430397f744601af6947d6385",
+   "status": "ok"
   },
   "MapPurchaseCosts": {
    "reason": "table file not in the bundle index",
@@ -5427,11 +5936,14 @@
   },
   "MavenFights": {
    "columns": 16,
-   "failed_columns": {
-    "_col13": "array of unknown element type, not readable"
+   "inferred_columns": {
+    "_col13": {
+     "evidence": "every row has an empty array, the element type cannot be inferred",
+     "type": "unknown"
+    }
    },
    "rows": 0,
-   "sha256": "b655ce388788791ad096e06a73ba540343e6f11457bcf9d7e2f6d4a99dca4e7d",
+   "sha256": "1d82fb95988c6ec64f365814a20341b5739d17215f26e8f24a3c0dde8e262b11",
    "status": "ok"
   },
   "MavenJewelRadiusKeystones": {
@@ -5664,13 +6176,22 @@
   },
   "MicrotransactionOnKillConditions": {
    "columns": 11,
-   "failed_columns": {
-    "_col2": "array of unknown element type, not readable",
-    "_col3": "array of unknown element type, not readable",
-    "_col9": "array of unknown element type, not readable"
+   "inferred_columns": {
+    "_col2": {
+     "evidence": "every row has an empty array, the element type cannot be inferred",
+     "type": "unknown"
+    },
+    "_col3": {
+     "evidence": "every row has an empty array, the element type cannot be inferred",
+     "type": "unknown"
+    },
+    "_col9": {
+     "evidence": "every row has an empty array, the element type cannot be inferred",
+     "type": "unknown"
+    }
    },
    "rows": 10,
-   "sha256": "df2f6adf18964e40233994bc951ccae16a6949f3a2d014eb056e0de11f7b57dd",
+   "sha256": "d591f6d7a0e5550e7f9a2f5222e55319b9f4290779eff6a19d7943c4c15197ce",
    "status": "ok"
   },
   "MicrotransactionOnKillEffects": {
@@ -5877,11 +6398,14 @@
   },
   "MiscParticles": {
    "columns": 4,
-   "failed_columns": {
-    "_col3": "array of unknown element type, not readable"
+   "inferred_columns": {
+    "_col3": {
+     "evidence": "every row has an empty array, the element type cannot be inferred",
+     "type": "unknown"
+    }
    },
    "rows": 24,
-   "sha256": "387baefadecb6c7b5d4ebc8436103492145f0b329b1c0dbe50128ea119d7f5bc",
+   "sha256": "feb23829ec584897184763ee95f917f1b987623b9d50e9711e917bd29a6ca865",
    "status": "ok"
   },
   "MiscParticlesArtVariations": {
@@ -6005,11 +6529,14 @@
   },
   "ModType": {
    "columns": 4,
-   "failed_columns": {
-    "_col2": "array of unknown element type, not readable"
+   "inferred_columns": {
+    "_col2": {
+     "evidence": "every row has an empty array, the element type cannot be inferred",
+     "type": "unknown"
+    }
    },
    "rows": 13250,
-   "sha256": "d55c3c15baea74eeed5d8404b3551191a19025d923d7864751ed6417f30223f2",
+   "sha256": "db9b0c59635e1111ca8a4c89a5fa71fb95a7738222d2f1068a9964194188f2f0",
    "status": "ok"
   },
   "Mods": {
@@ -6056,11 +6583,14 @@
   },
   "MonsterDeathAchievements": {
    "columns": 22,
-   "failed_columns": {
-    "_col19": "array of unknown element type, not readable"
+   "inferred_columns": {
+    "_col19": {
+     "evidence": "every row has an empty array, the element type cannot be inferred",
+     "type": "unknown"
+    }
    },
    "rows": 6,
-   "sha256": "396d5529758636d113b62a86761e6ae271ce3f20eece49968854eacd52028c2a",
+   "sha256": "5ffdd93e6e2b6ec048bbd46b83407849ac7a0507ce2ea0f6e28ae3d12275ef35",
    "status": "ok"
   },
   "MonsterDeathConditions": {
@@ -6190,13 +6720,24 @@
   },
   "MonsterVarieties": {
    "columns": 128,
-   "failed_columns": {
-    "_col107": "array of unknown element type, not readable",
-    "_col123": "array of unknown element type, not readable",
-    "_col125": "array of unknown element type, not readable"
+   "inferred_columns": {
+    "_col107": {
+     "elements": 43,
+     "evidence": "element width 16 from 43/43 packed offset gaps; foreign row keys, target table unknown",
+     "type": "foreignrow",
+     "width": 16
+    },
+    "_col123": {
+     "evidence": "every row has an empty array, the element type cannot be inferred",
+     "type": "unknown"
+    },
+    "_col125": {
+     "evidence": "every row has an empty array, the element type cannot be inferred",
+     "type": "unknown"
+    }
    },
    "rows": 3465,
-   "sha256": "1c71bed17a455b0b2e35adfcb73799a7debd2b37e9c1cf95e075dc3c3881215f",
+   "sha256": "ee7a6750d97aa5f1c4841a33496dad1e4ad2fcbcb020e9b3fb33f98df65a45f7",
    "status": "ok"
   },
   "MonsterVarietiesArtVariations": {
@@ -6273,13 +6814,26 @@
   },
   "NPCAudio": {
    "columns": 16,
-   "failed_columns": {
-    "_col13": "array of unknown element type, not readable",
-    "_col14": "array of unknown element type, not readable",
-    "_col15": "array of unknown element type, not readable"
+   "inferred_columns": {
+    "_col13": {
+     "evidence": "every row has an empty array, the element type cannot be inferred",
+     "type": "unknown"
+    },
+    "_col14": {
+     "elements": 4,
+     "evidence": "element width 2 from 2/2 packed offset gaps",
+     "type": "i16",
+     "width": 2
+    },
+    "_col15": {
+     "elements": 6,
+     "evidence": "element width 2 from 2/2 packed offset gaps",
+     "type": "i16",
+     "width": 2
+    }
    },
    "rows": 493,
-   "sha256": "9a035b5afcf27ca567e022698627a8d3e66289af3ee1e649355b29262aa7cd18",
+   "sha256": "8297d249e24a4b280688c4ac6b7c21c4c342d7ba0be1ba90cdcabdf51e9adfb2",
    "status": "ok"
   },
   "NPCConversations": {
@@ -6313,11 +6867,14 @@
   },
   "NPCFollowerVariations": {
    "columns": 20,
-   "failed_columns": {
-    "_col11": "array of unknown element type, not readable"
+   "inferred_columns": {
+    "_col11": {
+     "evidence": "every row has an empty array, the element type cannot be inferred",
+     "type": "unknown"
+    }
    },
    "rows": 21,
-   "sha256": "53c6e373b37dc5fb516c3b7b9c694c5589bbcaa792c301eefe1737cec2bc201a",
+   "sha256": "c25b9463f94d2e185f275d2ec471dbbeaf6c29089e292da3c0362d4a60db5b1d",
    "status": "ok"
   },
   "NPCMaster": {
@@ -6346,16 +6903,34 @@
   },
   "NPCShop": {
    "columns": 18,
-   "failed_columns": {
-    "_col14": "array of unknown element type, not readable",
-    "_col3": "array of unknown element type, not readable",
-    "_col4": "array of unknown element type, not readable",
-    "_col5": "array of unknown element type, not readable",
-    "_col6": "array of unknown element type, not readable",
-    "_col7": "array of unknown element type, not readable"
+   "inferred_columns": {
+    "_col14": {
+     "evidence": "every row has an empty array, the element type cannot be inferred",
+     "type": "unknown"
+    },
+    "_col3": {
+     "evidence": "every row has an empty array, the element type cannot be inferred",
+     "type": "unknown"
+    },
+    "_col4": {
+     "evidence": "every row has an empty array, the element type cannot be inferred",
+     "type": "unknown"
+    },
+    "_col5": {
+     "evidence": "every row has an empty array, the element type cannot be inferred",
+     "type": "unknown"
+    },
+    "_col6": {
+     "evidence": "every row has an empty array, the element type cannot be inferred",
+     "type": "unknown"
+    },
+    "_col7": {
+     "evidence": "every row has an empty array, the element type cannot be inferred",
+     "type": "unknown"
+    }
    },
    "rows": 55,
-   "sha256": "6065506cdda6f03484a0676c4dc7b94dd101614d052ae939d6f5bd0819d97db9",
+   "sha256": "9bab2980fbc0abf04f01315c486d9476db400f73ce78795ad76a54ab17ebba6a",
    "status": "ok"
   },
   "NPCShopGamblerVisualIdentity": {
@@ -6407,11 +6982,14 @@
   },
   "NPCTalkDialogueTextAudio": {
    "columns": 22,
-   "failed_columns": {
-    "_col10": "array of unknown element type, not readable"
+   "inferred_columns": {
+    "_col10": {
+     "evidence": "every row has an empty array, the element type cannot be inferred",
+     "type": "unknown"
+    }
    },
    "rows": 15958,
-   "sha256": "724ddf396bc37e00400bb69e5a4a3d9ff49565ac53ca8909ee79ad5efb5217bf",
+   "sha256": "7a08e342d14c38dd68fce5a3572b8a873a77ead3d1ebfc6705ead4f165583a1e",
    "status": "ok"
   },
   "NPCTalkMobileGroup": {
@@ -6613,11 +7191,14 @@
   },
   "PantheonPanelLayout": {
    "columns": 24,
-   "failed_columns": {
-    "_col23": "array of unknown element type, not readable"
+   "inferred_columns": {
+    "_col23": {
+     "evidence": "every row has an empty array, the element type cannot be inferred",
+     "type": "unknown"
+    }
    },
    "rows": 16,
-   "sha256": "817c5bbf3ee7885ca08a05b5b15533612cc070795b49f46fd0f602de78746b18",
+   "sha256": "4085b0cdd816f59d32eafeab29fb0fb3247045b082a393320d8dd617273eeb5a",
    "status": "ok"
   },
   "PantheonSouls": {
@@ -6979,11 +7560,14 @@
   },
   "QuestItems": {
    "columns": 17,
-   "failed_columns": {
-    "_col4": "array of unknown element type, not readable"
+   "inferred_columns": {
+    "_col4": {
+     "evidence": "every row has an empty array, the element type cannot be inferred",
+     "type": "unknown"
+    }
    },
    "rows": 237,
-   "sha256": "f026b0309293d8341c6b4e5f8fc3480b97de885861ad051ba83ce82674b0553b",
+   "sha256": "0634892198f2b3e5aaf21b47ecdf72f849db70abaaf3643a5b6ae82c6eb60dde",
    "status": "ok"
   },
   "QuestRewardOffers": {
@@ -7000,13 +7584,22 @@
   },
   "QuestRewards": {
    "columns": 25,
-   "failed_columns": {
-    "_col12": "array of unknown element type, not readable",
-    "_col15": "array of unknown element type, not readable",
-    "_col19": "array of unknown element type, not readable"
+   "inferred_columns": {
+    "_col12": {
+     "evidence": "every row has an empty array, the element type cannot be inferred",
+     "type": "unknown"
+    },
+    "_col15": {
+     "evidence": "every row has an empty array, the element type cannot be inferred",
+     "type": "unknown"
+    },
+    "_col19": {
+     "evidence": "every row has an empty array, the element type cannot be inferred",
+     "type": "unknown"
+    }
    },
    "rows": 216,
-   "sha256": "641c14e2198de3624a0c1a21fd7dee6ebcead2a0da3de3a9c10a5c44e37ac988",
+   "sha256": "7615fc385528421cc9066f8e3dad2cf7965851d989083967f6f79071e9bbc86a",
    "status": "ok"
   },
   "QuestStates": {
@@ -7212,11 +7805,14 @@
   },
   "Rulesets": {
    "columns": 6,
-   "failed_columns": {
-    "_col4": "array of unknown element type, not readable"
+   "inferred_columns": {
+    "_col4": {
+     "evidence": "every row has an empty array, the element type cannot be inferred",
+     "type": "unknown"
+    }
    },
    "rows": 104,
-   "sha256": "56071f98dc430695946f41dd52250859709285d468e59c2c6c61b5a5d41e7630",
+   "sha256": "1bcfc7fd87c41af2aa734018fc8078752109705741d04e2b0e22951be95ae96d",
    "status": "ok"
   },
   "RunicCircles": {
@@ -7474,11 +8070,14 @@
   },
   "ShopItemRecommendation": {
    "columns": 12,
-   "failed_columns": {
-    "_col4": "array of unknown element type, not readable"
+   "inferred_columns": {
+    "_col4": {
+     "evidence": "every row has an empty array, the element type cannot be inferred",
+     "type": "unknown"
+    }
    },
    "rows": 155,
-   "sha256": "0e5923ea551141e9234cc682e00cf4036a1a71981afe8ecd520c22843b180373",
+   "sha256": "4521af399a6f8bf6e47ac2bf82e7ca92df80f8858d13d62bf27cf1f7d2637231",
    "status": "ok"
   },
   "ShopItemToStashId": {
@@ -7591,11 +8190,14 @@
   },
   "SkillGems": {
    "columns": 35,
-   "failed_columns": {
-    "_col30": "array of unknown element type, not readable"
+   "inferred_columns": {
+    "_col30": {
+     "evidence": "every row has an empty array, the element type cannot be inferred",
+     "type": "unknown"
+    }
    },
    "rows": 1492,
-   "sha256": "84e629535ef18ea65f5ef0cfd50742a188b70d5f67e0e56c86186ff36eae873c",
+   "sha256": "a1ce1f667eb9d010b90ed422640292d090946ecd4b7138cfb616240392e0065a",
    "status": "ok"
   },
   "SkillGemsForUniqueStat": {
@@ -7736,11 +8338,14 @@
   },
   "SpawnObject": {
    "columns": 16,
-   "failed_columns": {
-    "_col2": "array of unknown element type, not readable"
+   "inferred_columns": {
+    "_col2": {
+     "evidence": "every row has an empty array, the element type cannot be inferred",
+     "type": "unknown"
+    }
    },
    "rows": 187,
-   "sha256": "4ef152f5ab97c215b0949ea03fdded87648dfe5d8a8d9809b8250ba527feb599",
+   "sha256": "a1c011f71ca66cad90c44d30947aed5688fffb9c9cdddf3f6aed86b9d592eb55",
    "status": "ok"
   },
   "SpecialMapPins": {
@@ -8061,11 +8666,16 @@
   },
   "TableMonsterSpawners": {
    "columns": 41,
-   "failed_columns": {
-    "_col40": "array of unknown element type, not readable"
+   "inferred_columns": {
+    "_col40": {
+     "elements": 2,
+     "evidence": "element width 16 from 2/2 packed offset gaps; foreign row keys, target table unknown",
+     "type": "foreignrow",
+     "width": 16
+    }
    },
    "rows": 319,
-   "sha256": "ec083a5488368993e0a46862acd37f54240cdc6702c8717a1ba2da344a46106e",
+   "sha256": "367d7e05a2aa7e78a605d50f7feb0acb534668bd72fed6801ee5dd4e5e4b782c",
    "status": "ok"
   },
   "TacticianTotemBuffs": {
@@ -8124,11 +8734,14 @@
   },
   "TencentAutoLootPetCurrencies": {
    "columns": 4,
-   "failed_columns": {
-    "_col3": "array of unknown element type, not readable"
+   "inferred_columns": {
+    "_col3": {
+     "evidence": "every row has an empty array, the element type cannot be inferred",
+     "type": "unknown"
+    }
    },
    "rows": 48,
-   "sha256": "3359606976f1b8041b900d3cadc021a0d2e854d36fbcdec02c21b11343e5de31",
+   "sha256": "b9e80972b300d7224496e5c131f165d997d4ebea965861c1842b449d6f2041f3",
    "status": "ok"
   },
   "TencentAutoLootPetCurrenciesExcludable": {
@@ -8180,11 +8793,14 @@
   },
   "Tips": {
    "columns": 9,
-   "failed_columns": {
-    "_col7": "array of unknown element type, not readable"
+   "inferred_columns": {
+    "_col7": {
+     "evidence": "every row has an empty array, the element type cannot be inferred",
+     "type": "unknown"
+    }
    },
    "rows": 89,
-   "sha256": "2ee0ae392e0223e0fc569e3022a9ea907442c12e558d100ce928ecd66b3ede81",
+   "sha256": "b612610f671d71dd198f846c2e60b092f6d41c7df7a1c408af78c355fde169e3",
    "status": "ok"
   },
   "Topologies": {
@@ -8254,22 +8870,34 @@
   },
   "TreasureHunterMissions": {
    "columns": 15,
-   "failed_columns": {
-    "_col3": "array of unknown element type, not readable",
-    "_col4": "array of unknown element type, not readable",
-    "_col5": "array of unknown element type, not readable"
+   "inferred_columns": {
+    "_col3": {
+     "evidence": "every row has an empty array, the element type cannot be inferred",
+     "type": "unknown"
+    },
+    "_col4": {
+     "evidence": "every row has an empty array, the element type cannot be inferred",
+     "type": "unknown"
+    },
+    "_col5": {
+     "evidence": "every row has an empty array, the element type cannot be inferred",
+     "type": "unknown"
+    }
    },
    "rows": 9,
-   "sha256": "9e999b36c60d85ee1b13e6a694d519d3f9ab97ab380e0546cc86f25b1f43e5e3",
+   "sha256": "76a6571f6fb43747150f76f9cce2c61ed666374f78ed2e9572edb3a231e57f68",
    "status": "ok"
   },
   "TriggerBeam": {
    "columns": 17,
-   "failed_columns": {
-    "_col15": "array of unknown element type, not readable"
+   "inferred_columns": {
+    "_col15": {
+     "evidence": "every row has an empty array, the element type cannot be inferred",
+     "type": "unknown"
+    }
    },
    "rows": 112,
-   "sha256": "ae84ed081abe0e118a596dcc9a47dd819007e594e659780aa81eaa1ec3ec1d6d",
+   "sha256": "81f088d69385de95744ed28b5b8bf74556e11dea65472648273cc3b8bb7f83ed",
    "status": "ok"
   },
   "TriggerSpawners": {
@@ -8368,11 +8996,14 @@
   },
   "UltimatumModifiers": {
    "columns": 28,
-   "failed_columns": {
-    "_col13": "array of unknown element type, not readable"
+   "inferred_columns": {
+    "_col13": {
+     "evidence": "every row has an empty array, the element type cannot be inferred",
+     "type": "unknown"
+    }
    },
    "rows": 122,
-   "sha256": "3a59623391adf80be28a9564e94409e7701b13a4b204c1b3e5ad45f58c9c6b95",
+   "sha256": "6706494b8951d253de5820f49ef5b2c0d3cce27c126b9d94fc4e0749e71df1d4",
    "status": "ok"
   },
   "UltimatumMonsterPackFamily": {
@@ -8733,12 +9364,20 @@
   },
   "WorldAreas": {
    "columns": 77,
-   "failed_columns": {
-    "_col53": "array of unknown element type, not readable",
-    "_col75": "array of unknown element type, not readable"
+   "inferred_columns": {
+    "_col53": {
+     "elements": 3,
+     "evidence": "element width 4 from 3/3 packed offset gaps",
+     "type": "i32",
+     "width": 4
+    },
+    "_col75": {
+     "evidence": "every row has an empty array, the element type cannot be inferred",
+     "type": "unknown"
+    }
    },
    "rows": 558,
-   "sha256": "f7ade3a6e8c1397594dd649d3fb74bbe00dcacdbad710ca2d4fe933d4cafe06e",
+   "sha256": "8c8fe35d584472d05b1363ddd21166fb21e4f64ad059cc15543702b5b6a34dff",
    "status": "ok"
   },
   "WorldDescriptionButton": {
@@ -8803,6 +9442,10 @@
    "files": 86423,
    "sha256": "11debd1ce43901f09291dd8822b663ee16f121887d280102dec61960c0803ea5"
   },
+  "atl": {
+   "files": 1005,
+   "sha256": "185c33bf251267e7942a8604f94e2d0d172de4db4482c3e75536c20669cc91ac"
+  },
   "atlas": {
    "files": 76,
    "sha256": "db06ab7da5111579c66b4c59025f96ca749df1315c0f0d1d12b420e50934e1d3"
@@ -8851,6 +9494,18 @@
    "files": 1938,
    "sha256": "c6e29ede72ab82bd3c4c8c1d9c0c5a72c92310c5e8c20982da467ffbe7cb02b3"
   },
+  "ffx": {
+   "files": 28,
+   "sha256": "3c482f82c99ae5854049612933d5b1421acb0cd39145f498b3fb459162a94b56"
+  },
+  "fgp": {
+   "files": 18,
+   "sha256": "58411f8c7a45b532958be3adfb06c616b65666a24b3f1d50064c9e65e261b6c0"
+  },
+  "filter": {
+   "files": 1,
+   "sha256": "e8f139abf0b85c9885ce08ce9f51ff85a9a57f211f0ed2725466780e10d9e3a6"
+  },
   "geal": {
    "files": 115,
    "sha256": "202bfc35a04c878cc6f08648bda6f96b031e54c2b9a59ae2b01e8cf12b619bec"
@@ -8871,9 +9526,21 @@
    "files": 93,
    "sha256": "b50c275de6f72d582162f771646cf05cf38ec6d09e7865e657db6335b0264368"
   },
+  "hlsl": {
+   "files": 145,
+   "sha256": "5812836060ade9a9da3d34d84bbfb913dbac93c4f214070b60e2028b87af36d8"
+  },
+  "inc": {
+   "files": 2,
+   "sha256": "00da060202659b92607699aac3f98d4a7b4f70787aad08d8697ad40104c1e685"
+  },
   "it": {
    "files": 309,
    "sha256": "af4f1f85cc1496bbf0802c37a5d5a46248bc2c843bc2f2be37c6f6401a00b8fb"
+  },
+  "json": {
+   "files": 4,
+   "sha256": "076280056ff9293242418eb9ce14a1c7c3b594b9bdbc51d5a8f9d64bd3c2c003"
   },
   "mtd": {
    "files": 508,
@@ -8886,6 +9553,14 @@
   "rs": {
    "files": 553,
    "sha256": "f6da803a336fc2c63c690912ab4a18b25789842e37946111f702a8ec442d9b76"
+  },
+  "tgr": {
+   "files": 145,
+   "sha256": "ad2aa77511cef0770951e3678ff760005999eae5215028bab746a89589a4e049"
+  },
+  "tmd": {
+   "files": 12732,
+   "sha256": "6068a8c5676de8190c1f1ee7977d41ba16c6fca50518b47db67be55b6badec53"
   },
   "tmo": {
    "files": 523,
@@ -8920,21 +9595,102 @@
    "sha256": "785b379a2a7891d268cbaf2f814de5f0fa6679ccfc2adf9d37f66fe28f82ada8"
   }
  },
+ "text_extensions": [
+  "act",
+  "ais",
+  "ao",
+  "aoc",
+  "atl",
+  "atlas",
+  "cht",
+  "clt",
+  "csd",
+  "dct",
+  "ddt",
+  "dgr",
+  "dlp",
+  "ecf",
+  "env",
+  "epk",
+  "et",
+  "ffx",
+  "fgp",
+  "filter",
+  "geal",
+  "gft",
+  "gt",
+  "h",
+  "hideout",
+  "hlsl",
+  "inc",
+  "it",
+  "json",
+  "mtd",
+  "ot",
+  "otc",
+  "rs",
+  "tgr",
+  "tmd",
+  "tmo",
+  "toy",
+  "trl",
+  "tsi",
+  "tst",
+  "txt",
+  "ui",
+  "xml"
+ ],
  "tools": {
   "node-win-x64": "22.16.0",
   "ooz-wasm": "2.0.0",
   "pathofexile-dat": "16.1.1",
   "pathofexile-dat-schema": "8.0.0"
  },
- "unschemaed_tables": [
-  "data/balance/additionallifescalingperlevel.datc64",
-  "data/balance/atlaspoem.datc64",
-  "data/balance/eventcoins.datc64",
-  "data/balance/missiontilemap.datc64",
-  "data/balance/mobileatlaseldermemories.datc64",
-  "data/balance/mobileatlasinventorylayout.datc64",
-  "data/balance/mobilequestaudio.datc64",
-  "data/balance/specialareabonusmapstats.datc64",
-  "data/balance/tencentcharacterpanelstatslistener.datc64"
- ]
+ "unschemaed_tables": {
+  "data/balance/additionallifescalingperlevel.datc64": {
+   "row_width": 0,
+   "rows": 0,
+   "variable_bytes": 8
+  },
+  "data/balance/atlaspoem.datc64": {
+   "row_width": 0,
+   "rows": 0,
+   "variable_bytes": 8
+  },
+  "data/balance/eventcoins.datc64": {
+   "row_width": 0,
+   "rows": 0,
+   "variable_bytes": 8
+  },
+  "data/balance/missiontilemap.datc64": {
+   "row_width": 0,
+   "rows": 0,
+   "variable_bytes": 8
+  },
+  "data/balance/mobileatlaseldermemories.datc64": {
+   "row_width": 0,
+   "rows": 0,
+   "variable_bytes": 8
+  },
+  "data/balance/mobileatlasinventorylayout.datc64": {
+   "row_width": 0,
+   "rows": 0,
+   "variable_bytes": 8
+  },
+  "data/balance/mobilequestaudio.datc64": {
+   "row_width": 0,
+   "rows": 0,
+   "variable_bytes": 8
+  },
+  "data/balance/specialareabonusmapstats.datc64": {
+   "row_width": 0,
+   "rows": 0,
+   "variable_bytes": 8
+  },
+  "data/balance/tencentcharacterpanelstatslistener.datc64": {
+   "row_width": 0,
+   "rows": 0,
+   "variable_bytes": 8
+  }
+ }
 }
