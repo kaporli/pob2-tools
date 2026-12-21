@@ -95,7 +95,8 @@ def state(kind, ward, survival, scenario, window_s):
     spend_share = (min(1.0, spend / regen) if regen > 0 else 1.0) if spend > 0 else 0.0
     before = fatal if fatal is not None else window_s
     full = before / window_s * (1 - spend_share)
-    detail = {"maximum_ward": top, "regen_per_s": regen, "spend_per_s": spend, "fatal_at_s": fatal, "below_full_from_spending": spend_share}
+    detail = {"maximum_ward": top, "regen_per_s": regen, "spend_per_s": spend, "fatal_at_s": fatal, "below_full_from_spending": spend_share,
+              "not_read": ward.get("not_read", [])}
     if kind == "full":
         return full, "sources", {**detail, "note": "full unless the skill spends Ward or a hit is fatal"}
     if kind == "missing":

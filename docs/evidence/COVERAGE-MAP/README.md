@@ -11,15 +11,15 @@ Steam build 27491293, schema `b7b9b258...`. Snapshot hashes (SHA-256): `client_s
 
 | Category | Coverage | modeled | modeled_declared | partial | conditional | neutral | ignored | gate | missing | Units |
 |---|---|---|---|---|---|---|---|---|---|---|
-| overall (pooled, CI tracked) | 30.00% | 8661 | 107 | 911 | 619 | 34 | 102 | 2 | 18431 | 28867 |
-| skills | 10.09% | 765 | 0 | 106 | 0 | 0 | 0 | 0 | 6714 | 7585 |
-| supports | 9.82% | 152 | 0 | 10 | 0 | 34 | 102 | 2 | 1248 | 1548 |
-| mods (rollable, unique, implicit, runes, soul cores) | 37.94% | 5014 | 11 | 611 | 283 | 0 | 0 | 0 | 7298 | 13217 |
-| passives (tree, ascendancies, keystones) | 41.89% | 2730 | 96 | 184 | 336 | 0 | 0 | 0 | 3171 | 6517 |
-| balanced (mean of the four) | 24.93% | | | | | | | | | |
-| mechanic families (mean of 35) | 25.13% | | | | | | | | | |
+| overall (pooled, CI tracked) | 30.69% | 8860 | 231 | 1184 | 387 | 34 | 102 | 2 | 18067 | 28867 |
+| skills | 10.89% | 826 | 0 | 121 | 0 | 0 | 0 | 0 | 6638 | 7585 |
+| supports | 10.53% | 163 | 0 | 13 | 0 | 34 | 102 | 2 | 1234 | 1548 |
+| mods (rollable, unique, implicit, runes, soul cores) | 38.32% | 5065 | 54 | 744 | 195 | 0 | 0 | 0 | 7159 | 13217 |
+| passives (tree, ascendancies, keystones) | 43.06% | 2806 | 177 | 306 | 192 | 0 | 0 | 0 | 3036 | 6517 |
+| balanced (mean of the four) | 25.70% | | | | | | | | | |
+| mechanic families (mean of 35) | 25.30% | | | | | | | | | |
 
-Statuses: `partial` is scored only in an opt-in model (Mana) or a mix; `conditional` needs a condition nothing evaluates;
+Statuses: `partial` is read by a model but not consumed as a number for every build (the opt-in mana model, a declared event rate, a report field) or a mix; `conditional` needs a condition nothing evaluates;
 `neutral`, `ignored` and `gate` are support stats the catalog sets apart and does not apply; `missing` has no reader, no consumer
 or no scoring path. A condition counts as modeled only when the uptime model (`combat.uptime.classify`, opt-in `ClientScorer.score_uptime`) derives it from the build and
 the scenario (#343, `docs/specs/condition-derivations.md`). A row whose conditions depend on scenario inputs only (space, movement, enemy kind, declared
@@ -37,6 +37,44 @@ Groups: item prefix mods 42.38%, item suffix 23.54%, item unique 23.28%, item im
 18.87%, notable 15.63%, ascendancy small 29.91%, ascendancy notable
 1.84%, keystone 15.79%. Skills: hit skills 19.49% of their stats (gems), item-granted
 19.28%, ascendancy-granted 30.30%; minion delivery 0.86% to 4.49% by grant (the stats the opt-in minion model reads), other delivery and effect families 0%. Deployed skills (#333): the nine oracle-compared deployers, their hit children, four mod stats and one support stat are modeled in the opt-in deployables model (18.86% to 19.12% overall; only stats a scorer path consumes as numbers; `docs/specs/deployables.md`).
+
+## Change in #329 (triggers and meta skills: energy, thresholds, invocations)
+
+Against main before this PR (overall 30.27%, modeled 8739, partial 1187, mods 38.20%, passives 42.55%, skills 10.09%, supports 9.82%, balanced 25.16%,
+families mean 25.17%): overall 30.69% (modeled 8860, +121, partial 1184), mods 38.32%, passives 43.06%, skills 10.89%, supports 10.53%, balanced 25.70%,
+families mean 25.30%. The "triggers and meta skills" family went from 0.13% (2 of 1589 units) to 5.78% (74 of 1281 units).
+
+Reclassified. The energy trigger model was counted like the mana model (`partial`, "scored only in the opt-in trigger model"), while every other opt-in model
+(stun, leech, elemental ailments, flasks, deployables, Dreamer's Wrath) counts a stat as modeled when a `ClientScorer` path consumes it as a number. A meta
+gem's Energy stat, its `energy_generated_+%`, an Invocation's `generic_ongoing_trigger_maximum_energy`, and the hidden support's cost per cast time, increased
+and final damage, Boundless Energy and Energy Retention now count as modeled (`combat.triggers.modeled`: `numbers`). The rule flags
+(`generic_ongoing_trigger_triggers_at_maximum_energy`, `..._is_total_of_socketed_skills`, `triggered_by_generic_ongoing_trigger`,
+`generic_ongoing_triggerer_is_invocation_skill`, the added Triggered type) only recognise the rule: missing with that reason. A gem whose every event rate is
+declared (Reaper's Invocation: a kill rate) is `partial`. Freeze-fed Energy (Cast on Freeze, the Freeze stats of Cast on Elemental Ailment
+and Elemental Invocation) is `partial`: the Freeze rate comes from the elemental ailment model's freeze cycle, which does not apply the client's
+`FreezeThresholdModifier` and `FreezeModifierDuration`, and is above the oracle's (#344). Energy Capacitor (`skill_maximum_energy_+%`) is `partial`: read
+for Invocations only. `ReadiedSkill` is no longer a delivery marker: a Readied skill (Perforate, Blade Plunge, Charged
+Slash, the sword default attacks) is used by hand and scored as a hit (it scores with a sword in the default scorer): the 308 units of the 15 Readied skills
+are hit stats now (44 modeled, 9 partial) and 307 of them leave this family.
+
+Newly modeled. Shock and Ignite Energy (Cast on Elemental Ailment, Cast on Shock, Cast on Ignite, Elemental Invocation; Freeze is scored, `partial`), Invocations
+(Energy kept, triggers per use over the Invocation's cooldown, maximum Energy and its increases), and the build's Energy modifiers from nodes, items and
+jewels (`energy_generated_+%`, `ascendancy_energy_generated_+%_final`, `energy_generation_is_doubled`, the refund chance, `invocation_skill_maximum_energy_+%`,
+`invocation_spell_chance_to_cost_half_energy_%`) and the triggered spells' stats under "for Triggered Spells", "for Invocated Spells" and "for Invocation
+Spells" (`combat.triggers.claims`). Spec `docs/specs/trigger-skills.md`, evidence `docs/evidence/TRIGGERS/`.
+
+## Change in #361 (skill delivery: projectiles, area, chain, pierce, fork)
+
+The skill groups named "delivery" above (gem, item, ascendancy, passive delivery) are minion, totem, trap and trigger skills (`DELIVERY`);
+this change does not touch them. It reads stats of the families "projectiles, chain and fork" and "area, range and geometry" on hit skills,
+supports, mods and passives. Against main before this PR (overall 30.27%, modeled 8739, partial 922): modeled unchanged (8739, 30.27%),
+partial 1187 (+265: 146 units of "projectiles, chain and fork", 119 of "area, range and geometry"; 127 mod, 117 passive, 11 skill and 10
+support units). Category and family coverage numbers do not change.
+
+`ClientScorer.score_delivery` reads each of these stats only in a case: a skill kind (attacks, spells, bows, lightning, grenades, melee), the
+Projectile type and a count that can be modified, a skill that can chain or fork, an area or a contact use, a support that can support the
+skill. Each is therefore `partial` with that case as its reason (`combat.delivery.partial_claims`), as the leech model counts its scoped stats.
+Skill flags that only recognise a projectile skill stay unclaimed. Spec `docs/specs/delivery-model.md`, evidence `docs/evidence/delivery/`.
 
 ## Change in #357 (open condition wordings)
 

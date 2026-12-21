@@ -8,7 +8,7 @@ import pytest
 
 sys.path[:0] = [str(Path(__file__).resolve().parents[2] / "scripts"), str(Path(__file__).resolve().parent)]
 import test_condition_derivations as tcd  # noqa: E402
-from test_client_score import wear  # noqa: E402
+from test_client_score import cs, wear  # noqa: E402
 
 from pob2opt.catalog import client_stats, condition_keywords as ck  # noqa: E402
 from pob2opt.combat import condition_states as cond_states  # noqa: E402
@@ -110,6 +110,21 @@ def test_spirit_charms_keystones_and_augments_are_counted_from_the_build():
     f = cond.Facts(KW, pools={"UnreservedSpirit": 95, "Charm": 2})
     assert derive("per 10 Unreserved Spirit", f)[2]["count"] == 9 and derive("per Charm", f)[2]["count"] == 2
     assert derive("per allocated Keystone", cond.Facts(KW))[1] == "no source"
+
+
+def test_a_worn_idol_without_a_charge_stat_reaches_the_weighted_score():
+    engine, costs = tcd.attack_engine((*tcd.SUPPORTS, tcd.v3_entry("SupIdol", ("x_idol", "Damage", "INC", 10, None, (), ("per_idol_in_your_equipment",), None))), "v3")
+    sc = cs.ClientScorer(engine, costs, None, {"damage": "t"}, cs.THRESHOLD, uptime=tcd.tcu.snap())
+    sc.conditions = KW
+
+    def score(*cores):
+        return sc.score_uptime(tcd.build(supports=(("SupIdol", 1),), items=(dict(wear("Weapon 1", "bow1"), soul_cores=cores),)), tcd.bare(), up.Scenario(10))
+    none, two = score("rune1"), score("idol1", "idol1")
+    assert none.reasons == () and two.reasons == ()
+    assert tcd.conds(two)["per idol in your equipment"]["count"] == 2
+    assert two.weighted_dps > none.weighted_dps
+    refused = score("mystery")
+    assert refused.weighted_dps is None and "soul core mystery" in refused.reasons[0]
 
 
 def test_no_mana_is_ever_reserved_and_weapons_need_an_attack_with_a_martial_weapon():

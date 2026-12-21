@@ -34,3 +34,26 @@ The engine's block chance and overcapped block come from the executable (spec mo
 from zero, the maximum and the overcap from the `block_%` and `overcapped_block_%` code. PoB agrees on all 16 rows (bases 20, 25, 25 and 28, the client values). A first engine
 version that rounded the shield's own block differed on 2 rows (Venerable Defender with +5% and 20% increased: 39.6; Aegis Buckler with +6% and 30% increased: 33.8); the
 executable's code (function 0x2b72760, integer division) settled it, not PoB.
+
+## Coverage (last round)
+
+The record in `docs/evidence/COVERAGE-MAP/` is regenerated from the live client (Steam build 27491293). Before is main a168bd1 (#365 and #366 merged).
+
+| | before | after |
+|---|---|---|
+| overall | 30.69% | 30.76% |
+| modeled | 8860 | 8880 |
+| modeled_declared | 231 | 237 |
+| partial | 1184 | 1187 |
+| conditional | 387 | 358 |
+| mods | 38.32% | 38.44% |
+| passives | 43.06% | 43.13% |
+| balanced | 25.70% | 25.75% |
+| mechanic families, mean | 25.30% | 25.37% |
+
+Skills (10.89%) and supports (10.53%) do not move. The 29 units that leave `conditional`: 20 modeled, 6 `modeled_declared`, 3 `partial` (per Charm and the Life flask rows need
+the opt-in flask model). Occurrences whose other wording names an entity (Banners' affected targets, Arrows, Undead Minions, Companions, Minions) stay `conditional` under that
+entity's family.
+
+Two modeled units have no reachable carrier yet: "per allocated Keystone" and "while no Mana is Reserved" are each on one unique jewel mod, and the jewel model refuses unique
+jewels. The coverage map counts a unit by its stat, not by its carrier, as for the other unique jewel mods.

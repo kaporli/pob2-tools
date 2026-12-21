@@ -141,9 +141,14 @@ A wording whose input is missing has uptime 0 and basis "no source" with the inp
     (there is no use to have); without the flask model it has no source. A free use chance lowers the cost of a use to its expected value.
 40. Seconds ever ignited (#357): the ignite uptime (the enemy state above) times half the time one kill takes (monster life over the unconditioned dps, as model choice 27),
     rounded down: the count at the middle of a kill. The 10 percent cap of the wording stops the row (model choice 34).
-41. Facts of the build (#357): unreserved Spirit is the Spirit report's free Spirit (#351) when it runs, else the Spirit pool when the build keeps no persistent skill (nothing is
-    reserved), else no source. Charms are the charms the flask model keeps in the charm slots. Keystones are the allocated nodes flagged `IsKeystone` (a keystone an item grants is
+41. Facts of the build (#357): unreserved Spirit is the Spirit report's free Spirit (#351) with the Spirit snapshot. Without it, a build that keeps no persistent skill has
+    the Spirit of the defence totals (nothing is reserved; the Spirit of item bases is not in those totals: a floor), else no source. Charms are the charms the flask model keeps in the charm slots. Keystones are the allocated nodes flagged `IsKeystone` (a keystone an item grants is
     not allocated). Augments are the item's `soul_cores` and `runes` by `SoulCores.Type`: Idol, or not; an augment base the snapshot does not know leaves both counts with no source.
+    An augment the client knows but that has no charge stat no longer makes `score_uptime` refuse (the charge snapshot lists only augments with charge stats); its other stats are
+    not among the uptime sources (chance stats, Block, Ward), a floor. "per allocated Keystone" is carried only by a unique jewel mod
+    (`AllAttributesPerAssignedKeystoneUniqueJewel32`), as is "while no Mana is Reserved" (`SpellDamageWithNoManaReservedUniqueJewel30`): the readers take the stat and the
+    condition is derived, but `catalog.jewels` refuses unique jewels, so no build reaches these two rows yet. The coverage map counts a unit by its stat, not by its carrier
+    (all unique jewel mods).
     "while no Mana is Reserved" is always true: no table row references a mana reservation stat (`base_mana_reservation`, `base_mana_reservation_permyriad`,
     `mana_reservation_permyriad`, `total_base_mana_reservation`: only their `Stats` rows), the skills' `GrantedEffectsPerLevel.Reservation` is Spirit (#351, Life where a stat
     says so), and the KeywordPopups Reservation text ("usually Spirit, though it can also be Life or Mana") names no source. "with Weapons" holds for an Attack with a Martial Weapon.
@@ -222,8 +227,8 @@ PoB models no uptime for the other new wordings: Leeching, Full Mana, Ignited, O
 every wording that classifies also evaluates, with and without facts). A row whose conditions are scenario inputs only is `modeled_declared`, a separate bucket that
 is not in the coverage number. Overall 21.21% to 27.06% (modeled 6122 to 7811, modeled_declared 0 to 107, conditional 2374 to 625).
 #357: overall 30.00% to 30.27% (modeled 8661 to 8739, modeled_declared 107 to 231, partial 911 to 922, conditional 619 to 406; mods 37.94% to 38.20%, passives 41.89% to 42.55%).
-#357, last round: overall 30.27% to 30.34% (modeled 8739 to 8759, modeled_declared 231 to 237, partial 922 to 925, conditional 406 to 377; mods 38.20% to 38.31%,
-passives 42.55% to 42.63%). Rows whose condition needs the opt-in flask model are `partial` too.
+#357, last round: overall 30.69% to 30.76% (modeled 8860 to 8880, modeled_declared 231 to 237, partial 1184 to 1187, conditional 387 to 358; mods 38.32% to 38.44%,
+passives 43.06% to 43.13%). Rows whose condition needs the opt-in flask model are `partial` too.
 Wordings that are derived only with the opt-in mana model (spells that cost Life, Full Mana, not on Low Mana, mana spent recently) make their rows `partial`, not `modeled`.
 With the old collector text the derivations alone give 22.42%. The remainder is a collector fix, not a derivation: the collection read mods and nodes with the gem file's wording
 ("for Supported Skills" on 1310 occurrences, a condition the engine never sees); it now keeps the stat's own text for them (`docs/evidence/COVERAGE-MAP/README.md`).
