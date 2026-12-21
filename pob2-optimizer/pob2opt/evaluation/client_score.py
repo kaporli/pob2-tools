@@ -492,7 +492,7 @@ class ClientScorer:
         self.ailments, self.skill_dot = ailments, skill_dot
         self.minions = None  # #351 (opt-in): catalog.minion_stats data for the minion count of minion skills, set by from_client(hashes={'minions': ...})
         self.spirit = None  # #351 (opt-in): catalog.spirit_reservation/2, set by from_client(hashes={'spirit': ...})
-        self.auras = None  # #351 (opt-in): catalog.aura_effects/1, set by from_client(hashes={'auras': ...}): buff effects beyond the hit
+        self.auras = None  # #351 (opt-in): catalog.aura_effects/2, set by from_client(hashes={'auras': ...}): buff effects beyond the hit
         self.elemental = None  # #344 (opt-in): catalog.elemental_ailments/1, set by from_client(hashes={'elemental': ...})
         if ailments is not None and (not isinstance(ailments, dict) or ailments.get("schema") != "catalog.ailments/1"):
             raise ValueError("ailments must be a catalog.ailments/1 snapshot")
@@ -1829,7 +1829,7 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", cove
     "buffs" (catalog.skill_buffs/1, #320: a build may carry `combat.buffs.BuffSkill` values; the rule id gains `+buffs`) and
     "spirit" (catalog.spirit_reservation/2, #351: the Spirit pool, what persistent skills reserve and a refusal when the reservation exceeds
     the pool; `Build.reservations` and the reserving skills of `Build.buffs`; the rule id gains `+spirit`) and
-    "auras" (catalog.aura_effects/1, #351: the buff rows of `Build.buffs` reach the defences, granted recovery stats the leech model, "Total
+    "auras" (catalog.aura_effects/2, #351: the buff rows of `Build.buffs` reach the defences, granted recovery stats the leech model, "Total
     Maximum Energy Shield" the pool, the effect of buffs on you scales them, the Presence radius of the build replaces the base radius in
     `score_uptime`, and reserved Life leaves the hits-to-die pool; `Score.auras` reports it; the rule id gains `+auras`) and
     "flasks" (catalog.flasks/1, #332: a build may carry `combat.flasks.Item`s; the flask effects change the pools, the flask recovery the
