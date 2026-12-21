@@ -480,8 +480,9 @@
     "supports": 85
    },
    "by_status": {
-    "missing": 802,
-    "modeled_declared": 21
+    "missing": 656,
+    "modeled_declared": 21,
+    "partial": 146
    },
    "examples": [
     "%_chance_for_crossbow_reload_to_be_instant",
@@ -495,15 +496,15 @@
    "top_reasons": [
     [
      "no engine reader for this skill stat",
-     384
+     373
     ],
     [
      "open subject",
-     108
+     67
     ],
     [
-     "text is not a sentence shape the grammar reads",
-     53
+     "read only for a skill of the kind the stat names (attack, spell, bow, lightning, grenade, melee)",
+     63
     ]
    ],
    "unlocks_stats": 217,
@@ -636,9 +637,10 @@
     "supports": 42
    },
    "by_status": {
-    "missing": 625,
+    "missing": 506,
     "modeled_declared": 6,
-    "neutral": 11
+    "neutral": 11,
+    "partial": 119
    },
    "examples": [
     "action_attack_or_cast_time_uses_animation_length",
@@ -655,12 +657,12 @@
      267
     ],
     [
-     "no consumer for AreaOfEffect",
-     149
-    ],
-    [
      "item-local stat",
      130
+    ],
+    [
+     "read only for a skill of the kind the stat names (attack, spell, bow, lightning, grenade, melee)",
+     85
     ]
    ],
    "unlocks_stats": 184,
@@ -1361,11 +1363,11 @@
     "conditional": 199,
     "gate": 0,
     "ignored": 0,
-    "missing": 7298,
+    "missing": 7171,
     "modeled": 5049,
     "modeled_declared": 54,
     "neutral": 0,
-    "partial": 617
+    "partial": 744
    },
    "coverage": 0.382008,
    "distinct_stats": 3681,
@@ -1525,11 +1527,11 @@
       "conditional": 4,
       "gate": 0,
       "ignored": 0,
-      "missing": 45,
+      "missing": 44,
       "modeled": 32,
       "modeled_declared": 0,
       "neutral": 0,
-      "partial": 1
+      "partial": 2
      },
      "coverage": 0.390244,
      "modeled": 32,
@@ -1540,11 +1542,11 @@
       "conditional": 12,
       "gate": 0,
       "ignored": 0,
-      "missing": 59,
+      "missing": 57,
       "modeled": 15,
       "modeled_declared": 0,
       "neutral": 0,
-      "partial": 1
+      "partial": 3
      },
      "coverage": 0.172414,
      "modeled": 15,
@@ -1555,11 +1557,11 @@
       "conditional": 4,
       "gate": 0,
       "ignored": 0,
-      "missing": 42,
+      "missing": 40,
       "modeled": 65,
       "modeled_declared": 0,
       "neutral": 0,
-      "partial": 5
+      "partial": 7
      },
      "coverage": 0.560345,
      "modeled": 65,
@@ -1570,11 +1572,11 @@
       "conditional": 2,
       "gate": 0,
       "ignored": 0,
-      "missing": 270,
+      "missing": 262,
       "modeled": 92,
       "modeled_declared": 0,
       "neutral": 0,
-      "partial": 12
+      "partial": 20
      },
      "coverage": 0.244681,
      "modeled": 92,
@@ -1585,11 +1587,11 @@
       "conditional": 27,
       "gate": 0,
       "ignored": 0,
-      "missing": 766,
+      "missing": 762,
       "modeled": 1110,
       "modeled_declared": 3,
       "neutral": 0,
-      "partial": 135
+      "partial": 139
      },
      "coverage": 0.543851,
      "modeled": 1110,
@@ -1600,11 +1602,11 @@
       "conditional": 42,
       "gate": 0,
       "ignored": 0,
-      "missing": 653,
+      "missing": 601,
       "modeled": 511,
       "modeled_declared": 2,
       "neutral": 0,
-      "partial": 79
+      "partial": 131
      },
      "coverage": 0.397047,
      "modeled": 511,
@@ -1615,11 +1617,11 @@
       "conditional": 68,
       "gate": 0,
       "ignored": 0,
-      "missing": 4182,
+      "missing": 4135,
       "modeled": 2354,
       "modeled_declared": 32,
       "neutral": 0,
-      "partial": 229
+      "partial": 276
      },
      "coverage": 0.342899,
      "modeled": 2354,
@@ -1660,11 +1662,11 @@
       "conditional": 6,
       "gate": 0,
       "ignored": 0,
-      "missing": 84,
+      "missing": 82,
       "modeled": 80,
       "modeled_declared": 10,
       "neutral": 0,
-      "partial": 0
+      "partial": 2
      },
      "coverage": 0.444444,
      "modeled": 80,
@@ -1675,11 +1677,11 @@
       "conditional": 2,
       "gate": 0,
       "ignored": 0,
-      "missing": 108,
+      "missing": 104,
       "modeled": 104,
       "modeled_declared": 0,
       "neutral": 0,
-      "partial": 12
+      "partial": 16
      },
      "coverage": 0.460177,
      "modeled": 104,
@@ -1735,11 +1737,11 @@
       "conditional": 4,
       "gate": 0,
       "ignored": 0,
-      "missing": 187,
+      "missing": 186,
       "modeled": 176,
       "modeled_declared": 2,
       "neutral": 0,
-      "partial": 72
+      "partial": 73
      },
      "coverage": 0.399093,
      "modeled": 176,
@@ -1750,11 +1752,11 @@
       "conditional": 3,
       "gate": 0,
       "ignored": 0,
-      "missing": 208,
+      "missing": 204,
       "modeled": 155,
       "modeled_declared": 1,
       "neutral": 0,
-      "partial": 27
+      "partial": 31
      },
      "coverage": 0.393401,
      "modeled": 155,
@@ -1784,11 +1786,11 @@
     "conditional": 207,
     "gate": 0,
     "ignored": 0,
-    "missing": 3171,
+    "missing": 3054,
     "modeled": 2773,
     "modeled_declared": 177,
     "neutral": 0,
-    "partial": 189
+    "partial": 306
    },
    "coverage": 0.425503,
    "distinct_stats": 1595,
@@ -1798,11 +1800,11 @@
       "conditional": 19,
       "gate": 0,
       "ignored": 0,
-      "missing": 376,
+      "missing": 374,
       "modeled": 29,
       "modeled_declared": 5,
       "neutral": 0,
-      "partial": 5
+      "partial": 7
      },
      "coverage": 0.06682,
      "modeled": 29,
@@ -1813,11 +1815,11 @@
       "conditional": 10,
       "gate": 0,
       "ignored": 0,
-      "missing": 73,
+      "missing": 67,
       "modeled": 138,
       "modeled_declared": 3,
       "neutral": 0,
-      "partial": 10
+      "partial": 16
      },
      "coverage": 0.589744,
      "modeled": 138,
@@ -1843,11 +1845,11 @@
       "conditional": 53,
       "gate": 0,
       "ignored": 0,
-      "missing": 1065,
+      "missing": 1030,
       "modeled": 708,
       "modeled_declared": 65,
       "neutral": 0,
-      "partial": 60
+      "partial": 95
      },
      "coverage": 0.362891,
      "modeled": 708,
@@ -1858,11 +1860,11 @@
       "conditional": 125,
       "gate": 0,
       "ignored": 0,
-      "missing": 1628,
+      "missing": 1554,
       "modeled": 1892,
       "modeled_declared": 104,
       "neutral": 0,
-      "partial": 110
+      "partial": 184
      },
      "coverage": 0.490282,
      "modeled": 1892,
@@ -1892,11 +1894,11 @@
     "conditional": 0,
     "gate": 0,
     "ignored": 0,
-    "missing": 6714,
+    "missing": 6703,
     "modeled": 765,
     "modeled_declared": 0,
     "neutral": 0,
-    "partial": 106
+    "partial": 117
    },
    "coverage": 0.100857,
    "distinct_stats": 1872,
@@ -2003,11 +2005,11 @@
       "conditional": 0,
       "gate": 0,
       "ignored": 0,
-      "missing": 2197,
+      "missing": 2187,
       "modeled": 555,
       "modeled_declared": 0,
       "neutral": 0,
-      "partial": 74
+      "partial": 84
      },
      "coverage": 0.196391,
      "modeled": 555,
@@ -2063,11 +2065,11 @@
       "conditional": 0,
       "gate": 0,
       "ignored": 0,
-      "missing": 412,
+      "missing": 411,
       "modeled": 102,
       "modeled_declared": 0,
       "neutral": 0,
-      "partial": 15
+      "partial": 16
      },
      "coverage": 0.192817,
      "modeled": 102,
@@ -2142,19 +2144,19 @@
     "conditional": 0,
     "gate": 2,
     "ignored": 102,
-    "missing": 1248,
+    "missing": 1238,
     "modeled": 152,
     "modeled_declared": 0,
     "neutral": 34,
-    "partial": 10
+    "partial": 20
    },
    "coverage": 0.098191,
    "distinct_stats": 1035,
    "entities": {
     "coverage": 0.034395,
-    "missing": 654,
+    "missing": 653,
     "modeled": 27,
-    "partial": 104,
+    "partial": 105,
     "total": 785
    },
    "groups": {
@@ -2163,11 +2165,11 @@
       "conditional": 0,
       "gate": 2,
       "ignored": 102,
-      "missing": 1248,
+      "missing": 1238,
       "modeled": 152,
       "modeled_declared": 0,
       "neutral": 34,
-      "partial": 10
+      "partial": 20
      },
      "coverage": 0.098191,
      "modeled": 152,
@@ -2390,11 +2392,11 @@
    "conditional": 406,
    "gate": 2,
    "ignored": 102,
-   "missing": 18431,
+   "missing": 18166,
    "modeled": 8739,
    "modeled_declared": 231,
    "neutral": 34,
-   "partial": 922
+   "partial": 1187
   },
   "coverage": 0.302733,
   "families_mean": 0.25168,
