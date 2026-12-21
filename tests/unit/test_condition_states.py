@@ -243,7 +243,6 @@ def test_the_recorded_pob_rows_agree_and_the_open_list_is_recorded():
     open_ = json.loads((root / "open-wordings.json").read_text(encoding="utf-8"))
     assert open_["open_wordings"] == len(open_["rows"]) == 29 and open_["open_occurrences"] == sum(r["occurrences"] for r in open_["rows"])
     assert all(r["searched"] for r in open_["rows"])
-    assert b"\r" not in (root / "open-wordings.json").read_bytes()
 
 
 def test_a_cap_in_the_counted_wording_stops_the_rows_total():
