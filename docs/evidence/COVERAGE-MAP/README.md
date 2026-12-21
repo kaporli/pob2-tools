@@ -38,6 +38,18 @@ Groups: item prefix mods 42.38%, item suffix 23.54%, item unique 23.28%, item im
 1.84%, keystone 15.79%. Skills: hit skills 19.49% of their stats (gems), item-granted
 19.28%, ascendancy-granted 30.30%; minion delivery 0.86% to 4.49% by grant (the stats the opt-in minion model reads), other delivery and effect families 0%. Deployed skills (#333): the nine oracle-compared deployers, their hit children, four mod stats and one support stat are modeled in the opt-in deployables model (18.86% to 19.12% overall; only stats a scorer path consumes as numbers; `docs/specs/deployables.md`).
 
+## Change in #354 (leech, regeneration and recovery)
+
+Against main before this PR (overall 27.06%, modeled 7811, partial 425, mods 33.89%, passives 37.06%, balanced 22.71%, families mean 22.07%):
+overall 28.81% (modeled 8316, partial 681), mods 35.81%, passives 40.91%, skills 10.09%, balanced 24.16%, families mean 23.86%. The "leech,
+regeneration and recovery" family went from 0% (0 of 1168 units) to 36.13% modeled (422 units), and 256 more units are partial. A mod or passive
+stat counts as modeled when `ClientScorer(leech=)` reads it for every build (`combat.leech.claims`): leech amount and speed increases, instant leech
+percent, cannot leech, conversion, Life and Mana regeneration, Energy Shield recharge rate and delay, recovery rates. A stat read only in a case is
+`partial` with its reason (`combat.leech.partial_claims`): leech and recovery on hit by attack or spell scope, local weapon stats from the striking
+weapon, also and instead damage types, and recovery on kill, which needs a declared kill rate. Conditional stats (while stationary, on block, per rage),
+thorns, overflow, the Vaal Pact keystone (modeled in the score but left to the keystone rules here) and the stats of skills and supports stay as they were.
+Spec `docs/specs/leech.md`, reference checks `docs/evidence/leech/`.
+
 ## Change in #345 (stun, heavy stun, poise, daze and pin)
 
 Against main before this PR (overall 20.16%, modeled 5819, partial 386, mods 27.11%, passives 20.24%, balanced 16.81%, families mean 18.81%):
