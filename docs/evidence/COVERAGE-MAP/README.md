@@ -11,13 +11,13 @@ Steam build 27491293, schema `b7b9b258...`. Snapshot hashes (SHA-256): `client_s
 
 | Category | Coverage | modeled | modeled_declared | partial | conditional | neutral | ignored | gate | missing | Units |
 |---|---|---|---|---|---|---|---|---|---|---|
-| overall (pooled, CI tracked) | 29.80% | 8602 | 107 | 681 | 619 | 34 | 102 | 2 | 18720 | 28867 |
-| skills | 10.09% | 765 | 0 | 12 | 0 | 0 | 0 | 0 | 6808 | 7585 |
+| overall (pooled, CI tracked) | 30.00% | 8661 | 107 | 911 | 619 | 34 | 102 | 2 | 18431 | 28867 |
+| skills | 10.09% | 765 | 0 | 106 | 0 | 0 | 0 | 0 | 6714 | 7585 |
 | supports | 9.82% | 152 | 0 | 10 | 0 | 34 | 102 | 2 | 1248 | 1548 |
-| mods (rollable, unique, implicit, runes, soul cores) | 37.66% | 4978 | 11 | 555 | 283 | 0 | 0 | 0 | 7390 | 13217 |
-| passives (tree, ascendancies, keystones) | 41.54% | 2707 | 96 | 104 | 336 | 0 | 0 | 0 | 3274 | 6517 |
-| balanced (mean of the four) | 24.78% | | | | | | | | | |
-| mechanic families (mean of 35) | 24.99% | | | | | | | | | |
+| mods (rollable, unique, implicit, runes, soul cores) | 37.94% | 5014 | 11 | 611 | 283 | 0 | 0 | 0 | 7298 | 13217 |
+| passives (tree, ascendancies, keystones) | 41.89% | 2730 | 96 | 184 | 336 | 0 | 0 | 0 | 3171 | 6517 |
+| balanced (mean of the four) | 24.93% | | | | | | | | | |
+| mechanic families (mean of 35) | 25.13% | | | | | | | | | |
 
 Statuses: `partial` is scored only in an opt-in model (Mana) or a mix; `conditional` needs a condition nothing evaluates;
 `neutral`, `ignored` and `gate` are support stats the catalog sets apart and does not apply; `missing` has no reader, no consumer
@@ -45,6 +45,22 @@ overall 29.58% (modeled 8540, modeled_declared 226, conditional 407), mods 37.07
 120 (283 occurrences) to 30 (38 occurrences, per unit, scope wordings excluded): the enemy-life, self-ailment, resource, leech, count and recent-count wordings are derived, the
 states and counts with no source in the build are declared (`modeled_declared`, not in the coverage number), and the pieces of one cut condition are joined. Spec
 `docs/specs/condition-derivations.md`, evidence `docs/evidence/CONDITIONS-357/`.
+
+## Change in #353 (cooldown recovery, stored uses, skill duration and cost)
+
+Against main before this PR (overall 29.80%, modeled 8602, partial 681, mods 37.66%, passives 41.54%, skills 10.09%, balanced 24.78%, families mean 24.99%):
+overall 30.00% (modeled 8661, partial 911), mods 37.94%, passives 41.89%, skills 10.09%, balanced 24.93%, families mean 25.13%.
+
+A stat counts as modeled only when `ClientScorer.score_timing` uses it as a number that changes the score: cooldown recovery (`base_cooldown_speed_+%`,
+`base_spell_cooldown_speed_+%`, which change the rate and the dps) and added cooldown uses (`added_cooldown_count_if_not_instant`, which change the cooldown rounding and the
+stored uses). The skill effect duration, the Mana and Life cost stats and the base skill effect duration of hit skills (`base_skill_effect_duration`,
+`base_secondary_skill_effect_duration`) only fill report fields (the cost also feeds the opt-in mana sustain check): they are `partial` (230 more units), not counted.
+Stats that need a skill type the scorer cannot score, a state nothing evaluates, or a support stat row stay missing. Speed was already modeled.
+
+Families. The cooldown recovery stats were filed under "leech, regeneration and recovery" because its regex matched "recover" in "Cooldown Recovery Rate"; the regex now
+excludes a "cooldown" before it, so they join the skill timing family. Before: leech, regeneration and recovery 36.13% (422 of 1168 units); skill timing 41.45% (468 of 1129 units).
+After: leech, regeneration and recovery 38.86% (422 of 1086 units); skill timing 43.99% (527 of 1198 units).
+Spec `docs/specs/skill-timing.md`, evidence `docs/evidence/skill-timing/`.
 
 ## Change in #351 (Spirit, reservation and auras)
 
