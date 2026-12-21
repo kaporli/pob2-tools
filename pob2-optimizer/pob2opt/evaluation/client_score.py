@@ -18,6 +18,7 @@ from ..catalog import armour_bases, class_base, client_constants, gear, implicit
 from ..catalog import passives as passives_catalog
 from ..catalog.passives import DEFENCE_NAMES
 from ..combat import ailments as ailments_module, charges as charges_module, defence_taken, incoming, mana_model, modifiers
+from ..combat import flasks as flask_module
 from ..combat.damage_replay import DamageReplay, HitRequest
 from ..combat.defences import defences
 from ..combat.encounter import Actor, Target
@@ -67,6 +68,9 @@ class Build:
     charges: object = None  # #298, opt-in: a combat.charges.ChargeMethod for a skill that consumes charges (needs the charges snapshot)
     distance: object = None  # support catalog v4: metres to the target, for supports whose damage scales with distance
     buffs: tuple = ()  # #320, opt-in: `combat.buffs.BuffSkill` values (buff and persistent skills the build keeps up); needs the buffs snapshot
+    flasks: tuple = ()  # #332, opt-in: worn `combat.flasks.Item`s (flasks and charms); needs `ClientScorer(flasks=)`, the rule id gains `+flasks`
+    flask_scenario: object = None  # #332: a `combat.flasks.Scenario` (kills per second, rarity mix, charm trigger events); default Scenario()
+    flask_active: object = True  # #332: True (the community method: every flask effect holds), False, an uptime 0..1 or {"flask": u, "charm": u}
     rarity: str = "Normal"  # #320: the enemy's rarity, which lessens curses (client text); read only with buffs
     enemy_level: int | None = None  # #320: the enemy's level, against a curse's level cap (needed when the curse has one at its level)
     curses: tuple = ()  # #320: effect ids of the curses to apply when the build has more than the curse limit; else the strongest
@@ -189,6 +193,7 @@ class UptimeScore:
     consuming: dict | None = None  # a skill that consumes charges: the charges a use gets and the steady-state rate and damage
     declared_supports: tuple = ()  # supports named in the scenario: declared, not checked against the build
     buff_states: tuple = ()  # #320: the joint states of the buff skills with their probability and weighted dps
+    flasks: dict | None = None  # #332: the flask report, its uptimes and the survival with the effects scaled by their uptime
 
     def as_dict(self):
         return {"schema": "evaluation.uptime_score/1", "community_dps": str(self.community.dps), "weighted_dps": self.weighted_dps,
@@ -196,7 +201,8 @@ class UptimeScore:
                 "reasons": list(self.reasons), "states": self.states, "community_digest": self.community.digest,
                 **({"consuming": self.consuming} if self.consuming is not None else {}),
                 **({"declared_supports": list(self.declared_supports)} if self.declared_supports else {}),
-                **({"buff_states": list(self.buff_states)} if self.buff_states else {})}
+                **({"buff_states": list(self.buff_states)} if self.buff_states else {}),
+                **({"flasks": self.flasks} if self.flasks is not None else {})}
 
 
 def _sig(x, digits=12):
@@ -261,7 +267,7 @@ class ClientScorer:
 
     def __init__(self, replay: DamageReplay, costs: dict, armour=None, pins=None, threshold=THRESHOLD, monsters=None,
                  snapshots=None, coverage="rows", mana=False, charges=None, tree="", mages_legacy=None, uptime=None, buffs=None,
-                 ailments=None, skill_dot=None):
+                 ailments=None, skill_dot=None, flasks=None):
         index, passives, gear, rules, weapon_rows = replay.inputs
         if index is None or passives is None or gear is None or replay.rule not in ("typed-hit/5", "typed-hit/6", "typed-hit/8"):
             raise ValueError("a whole-build score needs an engine with class base, passives and gear (typed-hit/5 or later)")
@@ -285,6 +291,7 @@ class ClientScorer:
                      + ("+socketables" if getattr(gear, "socketables", None) is not None else "")
                      + ("+options" if getattr(passives, "overrides", None) is not None else "")
                      + ("+buffs" if buffs is not None else "")
+                     + ("+flasks" if flasks is not None else "")
                      + {"": "", "on-tree": "+tree", "connected": "+tree-connected"}[tree])
         # #303 (opt-in): "on-tree" refuses a build that allocates a node off the passive tree; "connected" also one not joined
         # to the class start. Needs the passives snapshot with the tree (catalog.passives/4).
@@ -313,6 +320,12 @@ class ClientScorer:
             raise ValueError("skill_dot must be the rows of load() of a catalog.skill_dot/1 snapshot")
         # #320 (opt-in): the skill buffs snapshot (catalog.skill_buffs/1) lets a build carry `Build.buffs`.
         self.buffs = buffs
+        # #332 (opt-in): the flasks snapshot (catalog.flasks/1) lets a build carry `Build.flasks`.
+        if flasks is not None:
+            from ..catalog import flasks as flask_catalog
+            if not isinstance(flasks, flask_catalog.Flasks):
+                raise ValueError("flasks must be a catalog.flasks.load() index")
+        self.flasks = flasks
         if charges is not None:
             replay.enable_charges(charges)
         if self.mana:
@@ -346,6 +359,25 @@ class ClientScorer:
                                 physical_per_use=dict(b.after).get("physical", Fraction(0)), hit_pct=b.hit_pct or 0,
                                 conditions=build.conditions, counts=dict(build.counts))
         return {**{k: _sig(v) if isinstance(v, float) else v for k, v in out.items()}, "mind_over_matter": mom}
+
+    def _flask_report(self, build, stats=None):
+        """#332: the `combat.flasks` report of the build's worn flasks and charms. The rest of the build's stats (nodes, worn mods, jewels)
+        are the global flask stats."""
+        scenario = build.flask_scenario if build.flask_scenario is not None else flask_module.Scenario()
+        rows = tuple(self.raw_stats(build)) if stats is None else tuple(stats)
+        return flask_module.report(self.flasks, tuple(build.flasks), replace(scenario, stats=tuple(scenario.stats) + rows))
+
+    @staticmethod
+    def _flask_summary(rep, tl):
+        def row(r):
+            return {"slot": r["slot"], "name": r["name"], "kind": r["kind"], "uses_per_s": _sig(r["uses_per_s"]),
+                    "use_basis": r["use_basis"], "effect_uptime": _sig(r["effect_uptime"]), "charges_used": r["charges_used"],
+                    "max_charges": r["max_charges"], "duration_s": _sig(r["duration_s"])}
+        return {"schema": flask_module.SCHEMA, "items": [row(r) for r in rep["flasks"]], "charm_slots": rep["charm_slots"],
+                "life_per_s": _sig(rep["rates"]["life_per_s"]), "mana_per_s": _sig(rep["rates"]["mana_per_s"]),
+                "uptime": {k: _sig(v) for k, v in rep["uptime"].items()}, "refused": [list(x) for x in rep["refused"]],
+                "died_at_s": None if tl["died_at_s"] is None else _sig(tl["died_at_s"]), "life_left": _sig(tl["life_left"]),
+                "declared": rep["declared"]}
 
     def _buff_mixture(self, build, enemy, scenario, community):
         """#320: the time average over the joint states of the buff skills (`combat.buffs.states`), each state scored by `score_uptime`
@@ -516,6 +548,21 @@ class ClientScorer:
         stats, missing = self._uptime_stats(build, scenario, snap)
         if missing:
             return UptimeScore(community, None, (), {}, (), tuple(missing), 0)
+        flask_rep = None
+        if build.flasks:
+            # #332: the flask model gives "during any Flask Effect", "while you have an active Charm" their uptime and the "used a flask"
+            # events their rate. What the caller declared in the scenario wins.
+            if self.flasks is None:
+                return UptimeScore(community, None, (), {}, (), ("flasks: the scorer has no flasks snapshot (flasks=)",), 0)
+            if build.flask_scenario is None:
+                build = replace(build, flask_scenario=flask_module.Scenario(kill_rate=scenario.kill_rate,
+                                                                            events=tuple(dict(scenario.events).items())))
+            try:
+                flask_rep = self._flask_report(build, stats)
+            except ValueError as exc:
+                return UptimeScore(community, None, (), {}, (), ("flasks: " + str(exc),), 0)
+            f_events, f_declared = flask_module.uptime_inputs(flask_rep)
+            scenario = replace(scenario, events={**f_events, **dict(scenario.events)}, declared={**f_declared, **dict(scenario.declared)})
         enabled = up.enabled_triggers(stats, snap)
         declared_supports = self._declared_supports(build, scenario, snap)
         weapon = next((w for w in self.weapons if any(i.get("base_id") == w["base_id"] and i.get("slot") == "Weapon 1"
@@ -524,7 +571,7 @@ class ClientScorer:
         if build.charges is not None:
             return self._consuming_uptime(build, enemy, scenario, snap, community, stats, enabled, bow, declared_supports)
         probe = {}
-        base = self._score(replace(build, conditions=frozenset(), counts={}), enemy, probe)
+        base = self._score(replace(build, conditions=frozenset(), counts={}, flask_active=False), enemy, probe)
         if base.status != "scored":
             return UptimeScore(community, None, (), {}, (), ("uptime base score refused: " + "; ".join(base.reasons),), 0)
         recently = snap["recently_seconds"]
@@ -552,7 +599,7 @@ class ClientScorer:
         unscored = []
 
         def evaluate(conditions, counts):
-            out = self._score(replace(build, conditions=conditions, counts=counts), enemy)
+            out = self._score(replace(build, conditions=conditions, counts=counts, flask_active=False), enemy)
             if out.status != "scored":
                 unscored.append((tuple(sorted(conditions)), tuple(sorted(counts.items())), "; ".join(out.reasons)))
                 return Fraction(0)
@@ -570,9 +617,17 @@ class ClientScorer:
             return UptimeScore(community, None, (), {}, (), reasons, n)
         used = {v[0][1] for v in relevant.values() if v[0][0] in ("count", "max", "have")}
         used |= {v[0][2] for v in relevant.values() if v[0][0] == "recent" and v[0][1] in ("gain", "consume")}
+        flask_out = None
+        if flask_rep is not None:
+            # The survival with each effect scaled by its uptime (an average): the effect rows of items and passives are weighted above.
+            avg = self._score(replace(build, flask_active={"flask": flask_rep["uptime"]["any"], "charm": flask_rep["uptime"]["charm"]}), enemy)
+            flask_out = {"uptime": {k: _sig(v) for k, v in flask_rep["uptime"].items()},
+                         "events": {k: _sig(v) for k, v in f_events.items()},
+                         "average_survival": avg.survival if avg.status == "scored" else None,
+                         "refused": [list(x) for x in flask_rep["refused"]]}
         return UptimeScore(community, _sig(value), tuple(c.as_dict() for _, c in relevant.values()),
                            {t: states[t].as_dict() for t in sorted(used)}, tuple(sorted(row_words - set(known))), (), n,
-                           declared_supports=tuple(declared_supports))
+                           declared_supports=tuple(declared_supports), flasks=flask_out)
 
     def score_ailments(self, build: Build, enemy: EnemyProfile, scenario) -> "AilmentScore":
         """The community score of `build` with its ailments and damage over time added (#315, opt-in; needs the ailments snapshot).
@@ -738,6 +793,17 @@ class ClientScorer:
             except ValueError as exc:
                 return self._finish(self._refused(["passives: " + str(exc)]))
         key = (build.skill, build.skill_level)
+        flask_rep = None
+        conditions = build.conditions
+        if build.flasks:
+            if self.flasks is None:
+                return self._finish(self._refused(["flasks: the scorer has no flasks snapshot (flasks=, catalog.flasks)"]))
+            try:
+                flask_rep = self._flask_report(build)
+            except ValueError as exc:
+                return self._finish(self._refused(["flasks: " + str(exc)]))
+            if build.flask_active is True:  # the community method: the effects hold, so the rows that ask for them apply
+                conditions = frozenset(conditions) | flask_module.condition_words(flask_rep)
         applied_buffs = buff_report = None
         if build.buffs:
             if self.buffs is None:
@@ -750,7 +816,7 @@ class ClientScorer:
         request = HitRequest(0, build.skill, build.skill_level, "target", drain_during_action=self._drain.get(key, False),
                              supports=tuple(build.supports), enemy=enemy.enemy, part=build.part,
                              character=(build.class_name, build.level), nodes=tuple(build.nodes),
-                             items=tuple(build.items), conditions=build.conditions, counts=counts,
+                             items=tuple(build.items), conditions=conditions, counts=counts,
                              rewards=build.rewards, jewels=tuple(build.jewels), choices=tuple(build.choices),
                              enemy_states=tuple(build.enemy_states), ascendancy=build.ascendancy, charges=build.charges,
                              distance=build.distance, hand=hand, buffs=applied_buffs,
@@ -767,7 +833,7 @@ class ClientScorer:
         try:
             d = defences(self.index, build.class_name, build.level, tuple(build.nodes), tuple(build.items),
                          self.passives, self.gear, build.resistance_penalty, build.rewards, self.weapons,
-                         self.armour, build.conditions, counts, tuple(build.jewels),
+                         self.armour, conditions, counts, tuple(build.jewels),
                          self.replay.jewel_index, self.replay.keystone_index, self.replay.round3, tuple(build.choices), build.ascendancy,
                          item_quality=self.replay.item_quality, defence_stats=defence, rules=self.rules)
         except ValueError as exc:
@@ -797,6 +863,10 @@ class ClientScorer:
         pools = incoming.mitigated(
             incoming.Defences(d["Life"], d["EnergyShield"], d["Armour"], d["Evasion"], resistances,
                               d.get("armour_elemental", 0), mana=d["Mana"] if mom else 0, mana_share=100 if mom else 0), **extra)
+        if flask_rep is not None:  # #332: charm and flask effects change the pools (resistances, reduction, block) by their share of time
+            pools = flask_module.apply_defences(pools, flask_rep, build.flask_active,
+                                                {_RESIST[n].lower(): r["max"] for n, r in d["resistances"].items()})
+            resistances = tuple((n, v) for n, v in pools.resistances if v)  # the survival report shows what the pools hold
         hit = enemy.hit
         dealt = self.replay.intimidated_pct(request)
         if dealt:
@@ -814,6 +884,12 @@ class ClientScorer:
                     "evasion": d["Evasion"], "resistances": resistances, "ehp": _sig(s.ehp), "hits": _sig(s.hits),
                     "total_hits": _sig(s.total_hits), "time_to_death": _sig(s.time_to_death), "survives": not s.dies_before,
                     "window_s": enemy.window_s}
+        if flask_rep is not None:
+            # #332: the hits-to-die search becomes a timeline with the average flask recovery (the same answer with none).
+            rates = flask_rep["rates"]
+            tl = flask_module.survives(pools, hit, self.rules, enemy.window_s, rates["life_per_s"], rates["mana_per_s"])
+            survival["survives"] = tl["survives"]
+            survival["flasks"] = self._flask_summary(flask_rep, tl)
         if defence:
             # Opt-in (#316): what block, deflection and damage taken did to the hit, and the recoup rows (reported, not in the hit count).
             # Block and deflection apply only to a hit that declares its kind (`incoming.SourcedHit`); a plain profile hit gets neither.
@@ -895,7 +971,9 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", cove
     "v4"): "on-tree" or "connected" refuses a build with nodes off the tree (or not joined to the class start); the rule id gains
     `+tree` or `+tree-connected`. Optional hashes "item_quality" (catalog.item_quality/1, #305: worn items' "quality" is applied, 0 to the
     client maximum; the rule id gains `+quality`), "socketables" (catalog.socketables/1, #321: the items' `soul_cores` give their client stats by item class, Bonded ones with the Wisdom of the Maji node or a Fox Idol in the item; the rule id gains `+socketables`), "marks" (catalog.mark_effects/1, needs round3: the enemy state ("Marked", effect id)) and
-    "buffs" (catalog.skill_buffs/1, #320: a build may carry `combat.buffs.BuffSkill` values; the rule id gains `+buffs`).
+    "buffs" (catalog.skill_buffs/1, #320: a build may carry `combat.buffs.BuffSkill` values; the rule id gains `+buffs`) and
+    "flasks" (catalog.flasks/1, #332: a build may carry `combat.flasks.Item`s; the flask effects change the pools, the flask recovery the
+    survival timeline and `score_uptime` takes the flask uptimes; the rule id gains `+flasks`).
     links2 (#313): cost, timing, profile and damage snapshots are the /2 captures (`gem_links2`: the additional effects of gems, such as
     Dreamer's Wrath, are replayable) and conversions is /3; the hashes are those of the /2 snapshots. Default False keeps every pin."""
     from ..catalog import (action_profiles, enemy_states, gear, jewels, keystones, passives as passives_catalog, skill_conversions, skill_costs, skill_timing, typed_v3)
@@ -970,6 +1048,10 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", cove
     if "buffs" in hashes:
         from ..catalog import skill_buffs
         buffs_snap = skill_buffs.load(skill_buffs.capture(install, tools), hashes["buffs"])
+    flasks_snap = None
+    if "flasks" in hashes:
+        from ..catalog import flasks as flask_catalog
+        flasks_snap = flask_catalog.load(flask_catalog.capture(install, tools), hashes["flasks"])
     legacy_snap = None
     if "mages_legacy" in hashes:
         from ..catalog import mages_legacy
@@ -988,7 +1070,8 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", cove
              + (("mages_legacy",) if legacy_snap else ()) + (("uptime",) if uptime_snap else ())
              + (("ailments",) if ailments_snap else ()) + (("skill_dot",) if skill_dot_rows else ())
              + (("item_quality",) if "item_quality" in hashes else ()) + (("marks",) if "marks" in hashes else ()) + (("buffs",) if buffs_snap else ())
-             + (("socketables",) if "socketables" in hashes else ()))
+             + (("socketables",) if "socketables" in hashes else ())
+             + (("flasks",) if flasks_snap else ()))
     pins = {k: hashes[k] for k in PIN_KEYS + extra}
     if support_wording:
         pins["support_wording"] = support_wording
@@ -998,6 +1081,7 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", cove
                          **({"jewels": jewel_snap} if jewel_snap else {}),
                          **({"keystones": keystone_snap} if keystone_snap else {}),
                          **({"enemy_states": states_snap} if states_snap else {})},
-                        coverage, mana, charge_snap, tree, legacy_snap, uptime_snap, buffs_snap, ailments_snap, skill_dot_rows)
+                        coverage, mana, charge_snap, tree, legacy_snap, uptime_snap, buffs_snap, ailments_snap, skill_dot_rows,
+                        flasks=flasks_snap)
     scorer.darkness = darkness_snap
     return scorer
