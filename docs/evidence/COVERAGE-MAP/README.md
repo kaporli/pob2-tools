@@ -11,13 +11,13 @@ Steam build 27491293, schema `b7b9b258...`. Snapshot hashes (SHA-256): `client_s
 
 | Category | Coverage | modeled | partial | conditional | neutral | ignored | gate | missing | Units |
 |---|---|---|---|---|---|---|---|---|---|
-| overall (pooled, CI tracked) | 20.19% | 5827 | 425 | 2374 | 34 | 102 | 2 | 20103 | 28867 |
-| skills | 10.02% | 760 | 12 | 0 | 0 | 0 | 0 | 6818 | 7585 |
+| overall (pooled, CI tracked) | 21.21% | 6122 | 425 | 2374 | 34 | 102 | 2 | 19808 | 28867 |
+| skills | 10.09% | 765 | 12 | 0 | 0 | 0 | 0 | 6808 | 7585 |
 | supports | 9.82% | 152 | 10 | 0 | 34 | 102 | 2 | 1248 | 1548 |
-| mods (rollable, unique, implicit, runes, soul cores) | 27.27% | 3604 | 323 | 1003 | 0 | 0 | 0 | 8287 | 13217 |
-| passives (tree, ascendancies, keystones) | 20.12% | 1311 | 80 | 1371 | 0 | 0 | 0 | 3755 | 6517 |
-| balanced (mean of the four) | 16.81% | | | | | | | | |
-| mechanic families (mean of 35) | 18.99% | | | | | | | | |
+| mods (rollable, unique, implicit, runes, soul cores) | 28.25% | 3734 | 323 | 1003 | 0 | 0 | 0 | 8157 | 13217 |
+| passives (tree, ascendancies, keystones) | 22.57% | 1471 | 80 | 1371 | 0 | 0 | 0 | 3595 | 6517 |
+| balanced (mean of the four) | 17.68% | | | | | | | | |
+| mechanic families (mean of 35) | 19.87% | | | | | | | | |
 
 Statuses: `partial` is scored only in an opt-in model (Mana) or a mix; `conditional` needs a condition nothing evaluates;
 `neutral`, `ignored` and `gate` are support stats the catalog sets apart and does not apply; `missing` has no reader, no consumer
@@ -37,14 +37,22 @@ Groups: item prefix mods 42.38%, item suffix 23.54%, item unique 23.28%, item im
 
 ## Change in #345 (stun, heavy stun, poise, daze and pin)
 
-Against main before this PR (overall 19.14%, modeled 5524, partial 386, mods 26.13%, passives 17.78%, balanced 15.94%, families mean 17.92%):
-overall 20.19% (modeled 5827, partial 425), mods 27.27%, passives 20.12%, balanced 16.81%, families mean 18.99%. The "stun, pin and crowd
+Against main before this PR (overall 20.16%, modeled 5819, partial 386, mods 27.11%, passives 20.24%, balanced 16.81%, families mean 18.81%):
+overall 21.21% (modeled 6122, partial 425), mods 28.25%, passives 22.57%, balanced 17.68%, families mean 19.87%. The "stun, pin and crowd
 control" family went from 0.12% (1 of 802 units) to 37.30% (304 of 815).
 
 A mod or passive stat counts as modeled when `ClientScorer(stun=).score_stun` consumes it: the stun threshold, avoidance and duration reach the
 player's dps and the survival; the bonuses against Heavy Stunned, Stunned, Dazed and Pinned enemies (five stats, weighted by the state's uptime) reach the dps; the buildup, Daze and threshold stats reach the enemy's Heavy Stun downtime, which lowers the enemy's hit rate in the
 survival. The Pin stats and the stats that need a declared condition are `partial` with their reason. Skill and support stats are unchanged.
 Spec `docs/specs/stun.md`, reference checks `docs/evidence/stun/`.
+
+## Change in #344 (shock, chill, freeze and electrocute)
+
+Against main before this PR (overall 19.14%, modeled 5524, mods 26.13%, passives 17.78%, skills 10.02%, balanced 15.94%, families mean 17.92%):
+overall 20.16% (modeled 5819), mods 27.11%, passives 20.24%, skills 10.09%, balanced 16.81%, families mean 18.81%. The "shock, freeze, chill and
+electrocute" family went from 0.65% (7 of 1069 units) to 25.82% (276 of 1069). A stat counts as modeled when `ClientScorer.score_elemental` (opt-in,
+`hashes={"elemental": ...}`) consumes it; the stats the client names and the model does not read (a second Shock or Chill, a maximum Shock magnitude)
+stay missing. Spec: `docs/specs/elemental-ailments.md`.
 
 ## Change in #332 (flasks and charms)
 

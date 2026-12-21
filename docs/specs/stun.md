@@ -164,4 +164,4 @@ from the client rows. PoB also halves avoidance while Energy Shield exceeds the 
 
 `scripts/coverage_map.py` counts a mod or passive stat as modeled when `combat.stun.claims()` names it: the stats `score_stun` consumes.
 The Pin stats and the stats that need a declared condition are `partial` with the reason; the five stats of bonuses against enemy states are modeled. Skill and support stats are unchanged. Overall
-19.14 to 20.19 percent, mods 26.13 to 27.27, passives 17.78 to 20.12, balanced 15.94 to 16.81 (`docs/evidence/COVERAGE-MAP/README.md`).
+20.16 to 21.21 percent, mods 27.11 to 28.25, passives 20.24 to 22.57, balanced 16.81 to 17.68 (`docs/evidence/COVERAGE-MAP/README.md`).

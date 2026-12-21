@@ -193,14 +193,14 @@
   },
   {
    "by_category": {
-    "mods": 450,
-    "passives": 397,
-    "skills": 121,
+    "mods": 338,
+    "passives": 243,
+    "skills": 118,
     "supports": 94
    },
    "by_status": {
     "ignored": 42,
-    "missing": 1011,
+    "missing": 742,
     "neutral": 9
    },
    "examples": [
@@ -215,19 +215,19 @@
    "top_reasons": [
     [
      "open subject",
-     314
+     242
     ],
     [
      "no engine reader for this skill stat",
-     119
+     116
     ],
     [
-     "no consumer for FreezeBuildup",
-     84
+     "no consumer for SlowPotencyOnYou",
+     51
     ]
    ],
-   "unlocks_stats": 334,
-   "unlocks_units": 1062,
+   "unlocks_stats": 322,
+   "unlocks_units": 793,
    "work": "shock, freeze, chill, electrocute and the elemental ailment thresholds"
   },
   {
@@ -612,45 +612,6 @@
   },
   {
    "by_category": {
-    "mods": 352,
-    "passives": 32,
-    "skills": 15,
-    "supports": 18
-   },
-   "by_status": {
-    "ignored": 4,
-    "missing": 410,
-    "partial": 3
-   },
-   "examples": [
-    "all_attack_damage_can_electrocute",
-    "all_damage_can_chill",
-    "all_damage_can_freeze",
-    "all_damage_can_poison",
-    "all_damage_can_shock"
-   ],
-   "package": "map, atlas and league content",
-   "rank": 17,
-   "top_reasons": [
-    [
-     "open subject",
-     170
-    ],
-    [
-     "item-local stat",
-     53
-    ],
-    [
-     "no consumer for ItemRarity",
-     53
-    ]
-   ],
-   "unlocks_stats": 190,
-   "unlocks_units": 417,
-   "work": "content outside a character's build: maps, atlas, heist, expedition, ritual, gold"
-  },
-  {
-   "by_category": {
     "mods": 188,
     "passives": 121,
     "skills": 169,
@@ -667,7 +628,7 @@
     "active_skill_show_assassins_mark_pin_range"
    ],
    "package": "curses, marks and warcries",
-   "rank": 18,
+   "rank": 17,
    "top_reasons": [
     [
      "curses, marks and warcries: the engine has no effect model",
@@ -685,6 +646,45 @@
    "unlocks_stats": 185,
    "unlocks_units": 524,
    "work": "curse, mark and warcry application, limits, effect and duration"
+  },
+  {
+   "by_category": {
+    "mods": 337,
+    "passives": 29,
+    "skills": 13,
+    "supports": 18
+   },
+   "by_status": {
+    "ignored": 4,
+    "missing": 390,
+    "partial": 3
+   },
+   "examples": [
+    "all_attack_damage_can_electrocute",
+    "all_damage_can_poison",
+    "all_damage_taken_chills_you_while_bleeding",
+    "all_damage_taken_chills_you_while_poisoned",
+    "all_damage_to_bleeding_enemies_contributes_to_chill"
+   ],
+   "package": "map, atlas and league content",
+   "rank": 18,
+   "top_reasons": [
+    [
+     "open subject",
+     152
+    ],
+    [
+     "item-local stat",
+     53
+    ],
+    [
+     "no consumer for ItemRarity",
+     53
+    ]
+   ],
+   "unlocks_stats": 184,
+   "unlocks_units": 397,
+   "work": "content outside a character's build: maps, atlas, heist, expedition, ritual, gold"
   },
   {
    "by_category": {
@@ -1062,14 +1062,14 @@
   },
   {
    "by_category": {
-    "mods": 183,
-    "passives": 97,
+    "mods": 180,
+    "passives": 94,
     "skills": 35,
     "supports": 29
    },
    "by_status": {
     "ignored": 17,
-    "missing": 322,
+    "missing": 316,
     "neutral": 4,
     "partial": 1
    },
@@ -1085,7 +1085,7 @@
    "top_reasons": [
     [
      "open subject",
-     79
+     73
     ],
     [
      "no consumer for FlammabilityMagnitude",
@@ -1096,8 +1096,8 @@
      41
     ]
    ],
-   "unlocks_stats": 117,
-   "unlocks_units": 344,
+   "unlocks_stats": 116,
+   "unlocks_units": 338,
    "work": "ignite chance, magnitude, duration and ignite-based mechanics"
   },
   {
@@ -1327,12 +1327,12 @@
     "conditional": 1003,
     "gate": 0,
     "ignored": 0,
-    "missing": 8287,
-    "modeled": 3604,
+    "missing": 8157,
+    "modeled": 3734,
     "neutral": 0,
     "partial": 323
    },
-   "coverage": 0.272679,
+   "coverage": 0.282515,
    "distinct_stats": 3681,
    "groups": {
     "abyssaleye socketed": {
@@ -1508,13 +1508,13 @@
       "conditional": 10,
       "gate": 0,
       "ignored": 0,
-      "missing": 56,
-      "modeled": 49,
+      "missing": 54,
+      "modeled": 51,
       "neutral": 0,
       "partial": 1
      },
-     "coverage": 0.422414,
-     "modeled": 49,
+     "coverage": 0.439655,
+     "modeled": 51,
      "units": 116
     },
     "item implicit": {
@@ -1522,13 +1522,13 @@
       "conditional": 11,
       "gate": 0,
       "ignored": 0,
-      "missing": 307,
-      "modeled": 55,
+      "missing": 305,
+      "modeled": 57,
       "neutral": 0,
       "partial": 3
      },
-     "coverage": 0.146277,
-     "modeled": 55,
+     "coverage": 0.151596,
+     "modeled": 57,
      "units": 376
     },
     "item prefix": {
@@ -1536,13 +1536,13 @@
       "conditional": 202,
       "gate": 0,
       "ignored": 0,
-      "missing": 818,
-      "modeled": 901,
+      "missing": 817,
+      "modeled": 902,
       "neutral": 0,
       "partial": 120
      },
-     "coverage": 0.44145,
-     "modeled": 901,
+     "coverage": 0.44194,
+     "modeled": 902,
      "units": 2041
     },
     "item suffix": {
@@ -1550,13 +1550,13 @@
       "conditional": 106,
       "gate": 0,
       "ignored": 0,
-      "missing": 845,
-      "modeled": 336,
+      "missing": 835,
+      "modeled": 346,
       "neutral": 0,
       "partial": 0
      },
-     "coverage": 0.261072,
-     "modeled": 336,
+     "coverage": 0.268842,
+     "modeled": 346,
      "units": 1287
     },
     "item unique": {
@@ -1564,13 +1564,13 @@
       "conditional": 426,
       "gate": 0,
       "ignored": 0,
-      "missing": 4696,
-      "modeled": 1657,
+      "missing": 4624,
+      "modeled": 1729,
       "neutral": 0,
       "partial": 86
      },
-     "coverage": 0.241369,
-     "modeled": 1657,
+     "coverage": 0.251857,
+     "modeled": 1729,
      "units": 6865
     },
     "jewel corrupted": {
@@ -1606,13 +1606,13 @@
       "conditional": 54,
       "gate": 0,
       "ignored": 0,
-      "missing": 90,
-      "modeled": 36,
+      "missing": 88,
+      "modeled": 38,
       "neutral": 0,
       "partial": 0
      },
-     "coverage": 0.2,
-     "modeled": 36,
+     "coverage": 0.211111,
+     "modeled": 38,
      "units": 180
     },
     "jewel suffix": {
@@ -1620,13 +1620,13 @@
       "conditional": 12,
       "gate": 0,
       "ignored": 0,
-      "missing": 140,
-      "modeled": 68,
+      "missing": 128,
+      "modeled": 80,
       "neutral": 0,
       "partial": 6
      },
-     "coverage": 0.300885,
-     "modeled": 68,
+     "coverage": 0.353982,
+     "modeled": 80,
      "units": 226
     },
     "jewel unique": {
@@ -1634,13 +1634,13 @@
       "conditional": 84,
       "gate": 0,
       "ignored": 0,
-      "missing": 426,
-      "modeled": 105,
+      "missing": 420,
+      "modeled": 111,
       "neutral": 0,
       "partial": 7
      },
-     "coverage": 0.16881,
-     "modeled": 105,
+     "coverage": 0.178457,
+     "modeled": 111,
      "units": 622
     },
     "reforged prefix": {
@@ -1676,13 +1676,13 @@
       "conditional": 31,
       "gate": 0,
       "ignored": 0,
-      "missing": 227,
-      "modeled": 116,
+      "missing": 208,
+      "modeled": 135,
       "neutral": 0,
       "partial": 67
      },
-     "coverage": 0.263039,
-     "modeled": 116,
+     "coverage": 0.306122,
+     "modeled": 135,
      "units": 441
     },
     "rune socketed": {
@@ -1690,13 +1690,13 @@
       "conditional": 18,
       "gate": 0,
       "ignored": 0,
-      "missing": 256,
-      "modeled": 111,
+      "missing": 254,
+      "modeled": 113,
       "neutral": 0,
       "partial": 9
      },
-     "coverage": 0.281726,
-     "modeled": 111,
+     "coverage": 0.286802,
+     "modeled": 113,
      "units": 394
     },
     "soulcore socketed": {
@@ -1704,17 +1704,17 @@
       "conditional": 8,
       "gate": 0,
       "ignored": 0,
-      "missing": 69,
-      "modeled": 11,
+      "missing": 67,
+      "modeled": 13,
       "neutral": 0,
       "partial": 3
      },
-     "coverage": 0.120879,
-     "modeled": 11,
+     "coverage": 0.142857,
+     "modeled": 13,
      "units": 91
     }
    },
-   "modeled": 3604,
+   "modeled": 3734,
    "units": 13217
   },
   "passives": {
@@ -1722,12 +1722,12 @@
     "conditional": 1371,
     "gate": 0,
     "ignored": 0,
-    "missing": 3755,
-    "modeled": 1311,
+    "missing": 3595,
+    "modeled": 1471,
     "neutral": 0,
     "partial": 80
    },
-   "coverage": 0.201166,
+   "coverage": 0.225717,
    "distinct_stats": 1595,
    "groups": {
     "ascendancy notable": {
@@ -1735,13 +1735,13 @@
       "conditional": 26,
       "gate": 0,
       "ignored": 0,
-      "missing": 395,
-      "modeled": 11,
+      "missing": 392,
+      "modeled": 14,
       "neutral": 0,
       "partial": 2
      },
-     "coverage": 0.025346,
-     "modeled": 11,
+     "coverage": 0.032258,
+     "modeled": 14,
      "units": 434
     },
     "ascendancy small": {
@@ -1749,13 +1749,13 @@
       "conditional": 45,
       "gate": 0,
       "ignored": 0,
-      "missing": 108,
-      "modeled": 74,
+      "missing": 102,
+      "modeled": 80,
       "neutral": 0,
       "partial": 7
      },
-     "coverage": 0.316239,
-     "modeled": 74,
+     "coverage": 0.34188,
+     "modeled": 80,
      "units": 234
     },
     "keystone": {
@@ -1777,13 +1777,13 @@
       "conditional": 349,
       "gate": 0,
       "ignored": 0,
-      "missing": 1229,
-      "modeled": 354,
+      "missing": 1180,
+      "modeled": 403,
       "neutral": 0,
       "partial": 19
      },
-     "coverage": 0.181445,
-     "modeled": 354,
+     "coverage": 0.206561,
+     "modeled": 403,
      "units": 1951
     },
     "small": {
@@ -1791,13 +1791,13 @@
       "conditional": 951,
       "gate": 0,
       "ignored": 0,
-      "missing": 1994,
-      "modeled": 866,
+      "missing": 1892,
+      "modeled": 968,
       "neutral": 0,
       "partial": 48
      },
-     "coverage": 0.22441,
-     "modeled": 866,
+     "coverage": 0.250842,
+     "modeled": 968,
      "units": 3859
     },
     "socket": {
@@ -1815,7 +1815,7 @@
      "units": 1
     }
    },
-   "modeled": 1311,
+   "modeled": 1471,
    "units": 6517
   },
   "skills": {
@@ -1823,12 +1823,12 @@
     "conditional": 0,
     "gate": 0,
     "ignored": 0,
-    "missing": 6813,
-    "modeled": 760,
+    "missing": 6808,
+    "modeled": 765,
     "neutral": 0,
     "partial": 12
    },
-   "coverage": 0.100198,
+   "coverage": 0.100857,
    "distinct_stats": 1872,
    "entities": {
     "coverage": 0.002782,
@@ -1927,13 +1927,13 @@
       "conditional": 0,
       "gate": 0,
       "ignored": 0,
-      "missing": 2275,
-      "modeled": 551,
+      "missing": 2271,
+      "modeled": 555,
       "neutral": 0,
       "partial": 0
      },
-     "coverage": 0.194975,
-     "modeled": 551,
+     "coverage": 0.196391,
+     "modeled": 555,
      "units": 2826
     },
     "gem trigger": {
@@ -2039,17 +2039,17 @@
       "conditional": 0,
       "gate": 0,
       "ignored": 0,
-      "missing": 132,
-      "modeled": 26,
+      "missing": 131,
+      "modeled": 27,
       "neutral": 0,
       "partial": 0
      },
-     "coverage": 0.164557,
-     "modeled": 26,
+     "coverage": 0.170886,
+     "modeled": 27,
      "units": 158
     }
    },
-   "modeled": 760,
+   "modeled": 765,
    "units": 7585
   },
   "supports": {
@@ -2202,8 +2202,8 @@
    "units": 439
   },
   "ignite and burning": {
-   "coverage": 0.014327,
-   "modeled": 5,
+   "coverage": 0.031519,
+   "modeled": 11,
    "units": 349
   },
   "item properties": {
@@ -2227,8 +2227,8 @@
    "units": 1235
   },
   "map, atlas and league content": {
-   "coverage": 0.145492,
-   "modeled": 71,
+   "coverage": 0.186475,
+   "modeled": 91,
    "units": 488
   },
   "minions and companions": {
@@ -2257,8 +2257,8 @@
    "units": 880
   },
   "shock, freeze, chill and electrocute": {
-   "coverage": 0.006548,
-   "modeled": 7,
+   "coverage": 0.258185,
+   "modeled": 276,
    "units": 1069
   },
   "skill gem levels and support slots": {
@@ -2298,19 +2298,19 @@
   }
  },
  "overall": {
-  "balanced": 0.168058,
+  "balanced": 0.17682,
   "by_status": {
    "conditional": 2374,
    "gate": 2,
    "ignored": 102,
-   "missing": 20103,
-   "modeled": 5827,
+   "missing": 19808,
+   "modeled": 6122,
    "neutral": 34,
    "partial": 425
   },
-  "coverage": 0.201857,
-  "families_mean": 0.189864,
-  "modeled": 5827,
+  "coverage": 0.212076,
+  "families_mean": 0.198715,
+  "modeled": 6122,
   "units": 28867
  },
  "pins": {

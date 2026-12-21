@@ -144,3 +144,4 @@ configuration), Decay consumption (PoB models Decay inflicted only). `tests/unit
 * A DoT skill as the main skill (the hit score refuses a skill without a hit), and the DoT of a skill that has both a hit and a DoT part.
 * The 35791394 per-second DoT cap of the oracle is not applied.
 * Uptime weighting with ailments (`score_uptime` does not see them); ailments are steady state.
+* Shock, chill, freeze and electrocute are modelled apart, see `docs/specs/elemental-ailments.md` (#344).
