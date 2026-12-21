@@ -11,13 +11,13 @@ Steam build 27491293, schema `b7b9b258...`. Snapshot hashes (SHA-256): `client_s
 
 | Category | Coverage | modeled | partial | conditional | neutral | ignored | gate | missing | Units |
 |---|---|---|---|---|---|---|---|---|---|
-| overall (pooled, CI tracked) | 20.16% | 5819 | 386 | 2387 | 34 | 102 | 2 | 20137 | 28867 |
+| overall (pooled, CI tracked) | 20.64% | 5959 | 386 | 2387 | 34 | 102 | 2 | 19997 | 28867 |
 | skills | 10.09% | 765 | 12 | 0 | 0 | 0 | 0 | 6808 | 7585 |
 | supports | 9.82% | 152 | 10 | 0 | 34 | 102 | 2 | 1248 | 1548 |
-| mods (rollable, unique, implicit, runes, soul cores) | 27.11% | 3583 | 315 | 1003 | 0 | 0 | 0 | 8316 | 13217 |
-| passives (tree, ascendancies, keystones) | 20.24% | 1319 | 49 | 1384 | 0 | 0 | 0 | 3765 | 6517 |
-| balanced (mean of the four) | 16.81% | | | | | | | | |
-| mechanic families (mean of 35) | 18.81% | | | | | | | | |
+| mods (rollable, unique, implicit, runes, soul cores) | 27.94% | 3693 | 315 | 1003 | 0 | 0 | 0 | 8206 | 13217 |
+| passives (tree, ascendancies, keystones) | 20.70% | 1349 | 49 | 1384 | 0 | 0 | 0 | 3735 | 6517 |
+| balanced (mean of the four) | 17.14% | | | | | | | | |
+| mechanic families (mean of 35) | 19.08% | | | | | | | | |
 
 Statuses: `partial` is scored only in an opt-in model (Mana) or a mix; `conditional` needs a condition nothing evaluates;
 `neutral`, `ignored` and `gate` are support stats the catalog sets apart and does not apply; `missing` has no reader, no consumer
@@ -34,6 +34,16 @@ Groups: item prefix mods 42.38%, item suffix 23.54%, item unique 23.28%, item im
 18.87%, notable 15.63%, ascendancy small 29.91%, ascendancy notable
 1.84%, keystone 15.79%. Skills: hit skills 19.49% of their stats (gems), item-granted
 19.28%, ascendancy-granted 30.30%; minion delivery 0.86% to 4.49% by grant (the stats the opt-in minion model reads), other delivery and effect families 0%. Deployed skills (#333): the nine oracle-compared deployers, their hit children, four mod stats and one support stat are modeled in the opt-in deployables model (18.86% to 19.12% overall; only stats a scorer path consumes as numbers; `docs/specs/deployables.md`).
+
+## Change in #351 (Spirit, reservation and auras)
+
+Against main before this PR (overall 20.16%, modeled 5819, mods 27.11%, passives 20.24%, skills 10.09%, balanced 16.81%, families mean 18.81%):
+overall 20.64% (modeled 5959), mods 27.94%, passives 20.70%, skills 10.09%, balanced 17.14%, families mean 19.08%. The "auras, buffs and reservation"
+family went from 1.69% (25 of 1481 units) to 10.80% (160). A stat counts as modeled when `ClientScorer` (opt-in, `hashes={"spirit": ...}`) consumes it in
+the Spirit pool, the reservation of a skill or its efficiency (`catalog.spirit_reservation.READ`); the stats the client names and the model does not
+read (Spirit from body armour, life and per level, the Life reservation of Atzir's Communion, the weapon-set flags) stay missing. The package is now
+rank 2 by stats unlocked (593): what is left in it is aura and buff effects on defences and regeneration, and the minion and Meta reservation inputs.
+Spec: `docs/specs/spirit-reservation.md`, evidence `docs/evidence/spirit-reservation/`.
 
 ## Change in #344 (shock, chill, freeze and electrocute)
 
@@ -59,16 +69,16 @@ declares no source). Spec `docs/specs/flasks.md`, reference checks `docs/evidenc
 
 | Rank | Package | Stats | Units |
 |---|---|---|---|
-| 1 | auras, buffs and reservation | 609 | 1461 |
-| 2 | triggers and meta skills | 602 | 1518 |
-| 3 | minions and companions | 559 | 1284 |
+| 1 | triggers and meta skills | 599 | 1510 |
+| 2 | auras, buffs and reservation | 593 | 1321 |
+| 3 | minions and companions | 555 | 1246 |
 | 4 | conditions and enemy states | 490 | 2544 |
 | 5 | charges and resource economy | 391 | 857 |
-| 6 | shock, freeze, chill and electrocute | 334 | 1062 |
-| 7 | totems, ballistae and banners | 261 | 645 |
-| 8 | stun, pin and crowd control | 250 | 798 |
-| 9 | item properties | 250 | 429 |
-| 10 | light, visuals and other utility | 228 | 1233 |
+| 6 | shock, freeze, chill and electrocute | 322 | 793 |
+| 7 | stun, pin and crowd control | 251 | 801 |
+| 8 | item properties | 251 | 435 |
+| 9 | totems, ballistae and banners | 249 | 591 |
+| 10 | light, visuals and other utility | 228 | 1235 |
 | 11 | traps and mines | 228 | 631 |
 | 12 | skill timing: cooldown, duration, speed, cost | 224 | 660 |
 | 13 | flasks and charms | 224 | 354 |

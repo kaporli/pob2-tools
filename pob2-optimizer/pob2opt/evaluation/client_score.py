@@ -17,7 +17,7 @@ from fractions import Fraction
 from ..catalog import armour_bases, class_base, client_constants, gear, implicits, monster_stats
 from ..catalog import passives as passives_catalog
 from ..catalog.passives import DEFENCE_NAMES
-from ..combat import ailments as ailments_module, charges as charges_module, elemental as elemental_module, defence_taken, incoming, mana_model, modifiers
+from ..combat import spirit as spirit_module, ailments as ailments_module, charges as charges_module, elemental as elemental_module, defence_taken, incoming, mana_model, modifiers
 from ..combat import flasks as flask_module
 from ..combat.damage_replay import DamageReplay, HitRequest
 from ..combat.defences import defences
@@ -81,6 +81,7 @@ class Build:
     speed_pct: int = 100  # #333: the skill's attack or cast speed as a whole percent (the deployables model gives the totem's)
     extra_rows: tuple = ()  # #333: extra modifier rows for the hit (`HitRequest.extra_rows`)
     neutral_weapon_stats: frozenset = frozenset()  # #333: weapon implicit stat ids another model reads (the hit skips them)
+    reservations: tuple = ()  # #351, opt-in: `combat.spirit.Reserve` values (persistent skills that reserve Spirit); needs the spirit snapshot
     hands: tuple = ()  # opt-in dual wield: the weapon slots a strike alternates between, e.g. ("Weapon 1", "Weapon 2"); see `_score_hands`
 
 
@@ -122,6 +123,7 @@ class Score:
     digest: str = ""
     charges: dict | None = None  # #298: the charge assumption and what a use consumes; left out of as_dict (and the digest) when None
     buffs: dict | None = None  # #320: what the buff skills changed and what was not read; left out of as_dict (and the digest) when None
+    spirit: dict | None = None  # #351: the Spirit pool, what each persistent skill reserves and the verdict; left out of as_dict when None
 
     def as_dict(self):
         def plain(x):
@@ -133,7 +135,8 @@ class Score:
                 return [plain(i) for i in x]
             return x
         return {k: plain(getattr(self, k)) for k in self.__dataclass_fields__
-                if (k != "charges" or self.charges is not None) and (k != "buffs" or self.buffs is not None)}
+                if (k != "charges" or self.charges is not None) and (k != "buffs" or self.buffs is not None)
+                and (k != "spirit" or self.spirit is not None)}
 
 
 @dataclass(frozen=True)
@@ -358,6 +361,7 @@ class ClientScorer:
         self.uptime = uptime
         # #315 (opt-in): the ailments snapshot (catalog.ailments/1) and the skill damage over time rows (catalog.skill_dot/1).
         self.ailments, self.skill_dot = ailments, skill_dot
+        self.spirit = None  # #351 (opt-in): catalog.spirit_reservation/1, set by from_client(hashes={'spirit': ...})
         self.elemental = None  # #344 (opt-in): catalog.elemental_ailments/1, set by from_client(hashes={'elemental': ...})
         if ailments is not None and (not isinstance(ailments, dict) or ailments.get("schema") != "catalog.ailments/1"):
             raise ValueError("ailments must be a catalog.ailments/1 snapshot")
@@ -468,6 +472,27 @@ class ClientScorer:
         except KeyError as exc:
             raise ValueError(f"item mod {exc} is not in the gear index") from None
         return raw
+
+    def _spirit(self, build, d):
+        """#351: the Spirit pool of the build and the reservation of its persistent skills (`combat.spirit`): the explicit `Build.reservations`
+        and the skills of `Build.buffs` that reserve Spirit in the client (the others are listed as reserving nothing)."""
+        raw = self._buff_raw(build)
+        taken, _ = class_base.reward_rows(self.index, build.rewards)
+        info = spirit_module.pool(self.spirit, raw, taken, tuple(build.items), d["attributes"],
+                                  "no_spirit" in d.get("keystones", {}).get("flags", ()))
+        listed = {r.effect for r in build.reservations}
+        auto, free = [], []
+        for b in build.buffs:
+            eff = self.spirit["effects"].get(b.effect)
+            if b.effect in listed:
+                continue
+            if eff is None or eff["support"] or not eff["levels"] and not eff["stats"]:
+                free.append(b.effect)
+            else:
+                auto.append(spirit_module.Reserve(b.effect, b.level, b.supports))
+        report = spirit_module.resolve(self.spirit, tuple(build.reservations) + tuple(auto), raw, info)
+        report["buff_skills_without_reservation"] = free
+        return report
 
     def _resolve_buffs(self, build):
         """The `combat.buffs.Applied` of the build's buff skills."""
@@ -967,6 +992,16 @@ class ClientScorer:
                          item_quality=self.replay.item_quality, defence_stats=defence, rules=self.rules)
         except ValueError as exc:
             return self._finish(self._refused(["defences: " + str(exc)]))
+        spirit_report = None
+        if build.reservations and self.spirit is None:
+            return self._finish(self._refused(["spirit: the scorer has no spirit snapshot (hashes={'spirit': ...}, catalog.spirit_reservation)"]))
+        if self.spirit is not None and (build.reservations or build.buffs):
+            try:
+                spirit_report = self._spirit(build, d)
+            except ValueError as exc:
+                return self._finish(self._refused(["spirit: " + str(exc)]))
+            if not spirit_report["legal"]:
+                return self._finish(self._refused(["spirit: " + g for g in spirit_module.reasons(spirit_report)]))
         _, reward_ignored = class_base.reward_rows(self.index, build.rewards)
         cov, applied, unapplied, refused, partial, _ = coverage_of(
             (b.applied, b.unapplied, b.refused, b.partial), (d["applied"], d["ignored"], d["refused"], d["partial"]),
@@ -1040,7 +1075,7 @@ class ClientScorer:
         return self._finish(Score(
             "scored", reasons, ranked, damage * rate, damage, strike * 100 / b.hit_pct if b.hit_pct else None, rate,
             b.hit_pct, survival, cov, self.threshold, applied, unapplied, refused, partial, self.rule, self.pins,
-            charges=charge_info, buffs=buff_report))
+            charges=charge_info, buffs=buff_report, spirit=spirit_report))
 
 
 def to_candidate(identity, spend, score: Score, seed=0):
@@ -1101,6 +1136,8 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", cove
     `+tree` or `+tree-connected`. Optional hashes "item_quality" (catalog.item_quality/1, #305: worn items' "quality" is applied, 0 to the
     client maximum; the rule id gains `+quality`), "socketables" (catalog.socketables/1, #321: the items' `soul_cores` give their client stats by item class, Bonded ones with the Wisdom of the Maji node or a Fox Idol in the item; the rule id gains `+socketables`), "marks" (catalog.mark_effects/1, needs round3: the enemy state ("Marked", effect id)) and
     "buffs" (catalog.skill_buffs/1, #320: a build may carry `combat.buffs.BuffSkill` values; the rule id gains `+buffs`) and
+    "spirit" (catalog.spirit_reservation/1, #351: the Spirit pool, what persistent skills reserve and a refusal when the reservation exceeds
+    the pool; `Build.reservations` and the reserving skills of `Build.buffs`; the rule id gains `+spirit`) and
     "flasks" (catalog.flasks/1, #332: a build may carry `combat.flasks.Item`s; the flask effects change the pools, the flask recovery the
     survival timeline and `score_uptime` takes the flask uptimes; the rule id gains `+flasks`).
     links2 (#313): cost, timing, profile and damage snapshots are the /2 captures (`gem_links2`: the additional effects of gems, such as
@@ -1213,7 +1250,7 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", cove
              + (("item_quality",) if "item_quality" in hashes else ()) + (("marks",) if "marks" in hashes else ()) + (("buffs",) if buffs_snap else ())
              + (("socketables",) if "socketables" in hashes else ())
              + (("flasks",) if flasks_snap else ()))
-    extra += tuple(k for k in ("dreamers_wrath", "granted") if k in hashes)  # #338, opt-in pins
+    extra += tuple(k for k in ("dreamers_wrath", "granted", "spirit") if k in hashes)  # #338, opt-in pins
     pins = {k: hashes[k] for k in PIN_KEYS + extra}
     if support_wording:
         pins["support_wording"] = support_wording
@@ -1233,6 +1270,10 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", cove
         from ..catalog import granted_skills
         scorer.granted = granted_skills.load(granted_skills.capture(install, tools), hashes["granted"])
     scorer.deployables = deployed_snap
+    if "spirit" in hashes:  # #351, opt-in: the Spirit pool, reservation and legality (`Build.reservations`, persistent buffs)
+        from ..catalog import spirit_reservation
+        scorer.spirit = spirit_reservation.load(spirit_reservation.capture(install, tools), hashes["spirit"])
+        scorer.rule += spirit_module.SUFFIX
     if "elemental" in hashes:  # #344, opt-in: shock, chill, freeze and electrocute (`score_elemental`)
         from ..catalog import elemental_ailments
         scorer.elemental = elemental_ailments.load(elemental_ailments.capture(install, tools), hashes["elemental"])

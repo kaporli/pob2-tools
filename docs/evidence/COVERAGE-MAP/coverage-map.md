@@ -11,13 +11,13 @@ Steam build 27491293, schema `b7b9b258b4eab7631890c5d75814ca0b4b25aaea7470f6549e
 
 | Category | Coverage | modeled | partial | conditional | neutral | ignored | gate | missing | Units |
 |---|---|---|---|---|---|---|---|---|---|
-| overall (pooled) | 20.16% | 5819 | 386 | 2387 | 34 | 102 | 2 | 20137 | 28867 |
+| overall (pooled) | 20.64% | 5959 | 386 | 2387 | 34 | 102 | 2 | 19997 | 28867 |
 | skills | 10.09% | 765 | 12 | 0 | 0 | 0 | 0 | 6808 | 7585 |
 | supports | 9.82% | 152 | 10 | 0 | 34 | 102 | 2 | 1248 | 1548 |
-| mods | 27.11% | 3583 | 315 | 1003 | 0 | 0 | 0 | 8316 | 13217 |
-| passives | 20.24% | 1319 | 49 | 1384 | 0 | 0 | 0 | 3765 | 6517 |
-| balanced (mean of the four) | 16.81% | | | | | | | | |
-| mechanic families (mean) | 18.81% | | | | | | | | |
+| mods | 27.94% | 3693 | 315 | 1003 | 0 | 0 | 0 | 8206 | 13217 |
+| passives | 20.70% | 1349 | 49 | 1384 | 0 | 0 | 0 | 3735 | 6517 |
+| balanced (mean of the four) | 17.14% | | | | | | | | |
+| mechanic families (mean) | 19.08% | | | | | | | | |
 
 ## Entities
 
@@ -48,7 +48,7 @@ Steam build 27491293, schema `b7b9b258b4eab7631890c5d75814ca0b4b25aaea7470f6549e
 | supports | support | 9.82% | 1548 |
 | mods | abyssaleye socketed | 0.00% | 12 |
 | mods | congealedmist socketed | 0.00% | 1 |
-| mods | conqueror suffix | 1.05% | 95 |
+| mods | conqueror suffix | 2.11% | 95 |
 | mods | crafted prefix | 0.00% | 1 |
 | mods | crafted suffix | 37.50% | 8 |
 | mods | crafted unique | 51.35% | 37 |
@@ -56,28 +56,28 @@ Steam build 27491293, schema `b7b9b258b4eab7631890c5d75814ca0b4b25aaea7470f6549e
 | mods | flask prefix | 51.85% | 81 |
 | mods | flask suffix | 72.50% | 40 |
 | mods | flask unique | 32.84% | 67 |
-| mods | idol bonded | 15.85% | 82 |
-| mods | idol socketed | 9.20% | 87 |
-| mods | item corrupted | 42.24% | 116 |
-| mods | item implicit | 13.03% | 376 |
-| mods | item prefix | 42.43% | 2041 |
-| mods | item suffix | 24.71% | 1287 |
-| mods | item unique | 24.46% | 6865 |
+| mods | idol bonded | 21.95% | 82 |
+| mods | idol socketed | 11.49% | 87 |
+| mods | item corrupted | 43.97% | 116 |
+| mods | item implicit | 14.10% | 376 |
+| mods | item prefix | 43.90% | 2041 |
+| mods | item suffix | 24.94% | 1287 |
+| mods | item unique | 25.29% | 6865 |
 | mods | jewel corrupted | 63.64% | 11 |
 | mods | jewel implicit | 0.00% | 1 |
 | mods | jewel prefix | 21.11% | 180 |
 | mods | jewel suffix | 30.97% | 226 |
-| mods | jewel unique | 17.52% | 622 |
+| mods | jewel unique | 17.68% | 622 |
 | mods | reforged prefix | 0.00% | 21 |
 | mods | reforged suffix | 0.00% | 21 |
-| mods | rune bonded | 29.71% | 441 |
-| mods | rune socketed | 26.40% | 394 |
-| mods | soulcore socketed | 14.29% | 91 |
-| passives | ascendancy notable | 3.23% | 434 |
-| passives | ascendancy small | 33.33% | 234 |
+| mods | rune bonded | 30.39% | 441 |
+| mods | rune socketed | 26.65% | 394 |
+| mods | soulcore socketed | 15.38% | 91 |
+| passives | ascendancy notable | 3.92% | 434 |
+| passives | ascendancy small | 34.62% | 234 |
 | passives | keystone | 15.79% | 38 |
-| passives | notable | 18.30% | 1951 |
-| passives | small | 22.39% | 3859 |
+| passives | notable | 18.76% | 1951 |
+| passives | small | 22.78% | 3859 |
 | passives | socket | 0.00% | 1 |
 
 ## Mechanic families
@@ -85,11 +85,11 @@ Steam build 27491293, schema `b7b9b258b4eab7631890c5d75814ca0b4b25aaea7470f6549e
 | Family | Coverage | Modeled | Units |
 |---|---|---|---|
 | conditions and enemy states | 0.00% | 0 | 2544 |
-| minions and companions | 24.32% | 402 | 1653 |
+| minions and companions | 24.62% | 407 | 1653 |
 | damage scaling and elemental rules | 56.85% | 929 | 1634 |
 | life, mana and energy shield pools | 66.47% | 1011 | 1521 |
 | triggers and meta skills | 0.13% | 2 | 1512 |
-| auras, buffs and reservation | 1.69% | 25 | 1481 |
+| auras, buffs and reservation | 10.80% | 160 | 1481 |
 | light, visuals and other utility | 0.00% | 0 | 1235 |
 | leech, regeneration and recovery | 0.00% | 0 | 1168 |
 | shock, freeze, chill and electrocute | 25.82% | 276 | 1069 |
@@ -124,9 +124,9 @@ Steam build 27491293, schema `b7b9b258b4eab7631890c5d75814ca0b4b25aaea7470f6549e
 
 | Rank | Work package | Stats | Units | Skills / supports / mods / passives | Most common reason |
 |---|---|---|---|---|---|
-| 1 | auras, buffs and reservation | 606 | 1456 | 939 / 46 / 316 / 155 | auras, buffs and reservation: the engine has no effect model |
-| 2 | triggers and meta skills | 599 | 1510 | 1255 / 187 / 34 / 34 | triggers and meta skills: the engine has no delivery model |
-| 3 | minions and companions | 557 | 1251 | 583 / 126 / 397 / 145 | minions and companions: the minion model does not read this stat |
+| 1 | triggers and meta skills | 599 | 1510 | 1255 / 187 / 34 / 34 | triggers and meta skills: the engine has no delivery model |
+| 2 | auras, buffs and reservation | 593 | 1321 | 939 / 46 / 208 / 128 | auras, buffs and reservation: the engine has no effect model |
+| 3 | minions and companions | 555 | 1246 | 583 / 126 / 395 / 142 | minions and companions: the minion model does not read this stat |
 | 4 | conditions and enemy states | 490 | 2544 | 132 / 4 / 1023 / 1385 | needs a condition nothing evaluates: for Supported Skills |
 | 5 | charges and resource economy | 391 | 857 | 137 / 102 / 389 / 229 | open subject |
 | 6 | shock, freeze, chill and electrocute | 322 | 793 | 118 / 94 / 338 / 243 | open subject |

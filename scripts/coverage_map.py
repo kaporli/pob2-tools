@@ -204,7 +204,7 @@ SCORED = {
         "FireResistMax", "ColdResistMax", "LightningResistMax", "ChaosResistMax")},
 }
 OPT_IN = {"Mana": "combat/mana_model.py (opt-in mana model; the default scorer does not pay mana)"}
-UNSCORED = {"Spirit": "the Spirit pool is computed by combat/defences.py but no score reads it"}
+UNSCORED = {"Spirit": "the Spirit pool is computed by combat/defences.py; only the opt-in spirit model (combat/spirit.py) reads it"}
 RECENTLY_S = 4  # the uptime model's "recently" window (ClientStrings, see docs/specs/condition-uptime.md)
 
 SUPPORT_BUCKETS = ("neutral", "ignored", "gate")
@@ -285,6 +285,13 @@ def elemental_claims():
     (`catalog.elemental_ailments.UNMODELLED`) are not claimed."""
     from pob2opt.catalog import elemental_ailments
     return {s: "elemental ailment model (opt-in, score_elemental)" for s in elemental_ailments.VOCAB}
+
+
+def spirit_claims():
+    """{stat id: reader} the opt-in Spirit and reservation model (`combat.spirit`, `ClientScorer(spirit=)`, #351) consumes: the Spirit pool,
+    reservation, efficiency and the reservation stats of skills. The terms the model names unread (`combat.spirit.pool`) are not claimed."""
+    from pob2opt.catalog import spirit_reservation
+    return spirit_reservation.claims()
 
 
 def family_of(stat, text=""):
@@ -389,7 +396,8 @@ def analyse(data, lex_version=2):
     words = {k: _english(v) for k, v in texts.items()}
     claims_skill, claims_gear = skill_claims(), gear_claims()
     claims_elemental = elemental_claims()
-    claims_skill = {**claims_elemental, **claims_skill}
+    claims_spirit = spirit_claims()
+    claims_skill = {**claims_spirit, **claims_elemental, **claims_skill}
     dep = deployed_claims(data.get("deployables"))
     flask_own, flask_global, flask_part_own, flask_part_global = flask_claims()
     claims_minion_skill, claims_minion_mod = minion_claims()
@@ -405,6 +413,8 @@ def analyse(data, lex_version=2):
                 memo[stat] = ("modeled", claims_minion_mod[stat], "")
             elif stat in claims_elemental:
                 memo[stat] = ("modeled", claims_elemental[stat], "")
+            elif stat in claims_spirit:
+                memo[stat] = ("modeled", claims_spirit[stat], "")
             elif stat in dep["mod_stats"]:
                 memo[stat] = ("modeled", "combat/deployables.py (opt-in deployables model)", "")
             elif k:  # a keystone granted by a node, an item or a jewel arrives as a FLAG row read by the keystone rules

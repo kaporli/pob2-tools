@@ -161,7 +161,7 @@ def test_a_row_is_modeled_only_with_a_traced_scoring_path(result):
     mana = find(result, "mods", "M3", "base_maximum_mana")
     assert mana["status"] == "partial" and "opt-in" in mana["reason"]
     spirit = find(result, "mods", "M3", "base_spirit")
-    assert spirit["status"] == "missing" and "no scoring path" in spirit["reason"]
+    assert spirit["status"] == "modeled" and "Spirit and reservation model" in spirit["reader"]  # #351: the opt-in spirit model reads it
 
 
 def test_a_herald_is_a_standing_effect_not_a_hit_skill(result):

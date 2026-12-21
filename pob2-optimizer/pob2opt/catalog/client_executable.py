@@ -27,6 +27,47 @@ VALUES = {
     "deflect_cap": (0.95, 0x2b94f32, None, "highest deflect fraction, mov dword ptr [rsp+0x38], 0x3f733333 (32 bit float)"),
 }
 
+# Reservation and Spirit (#351). Functions of the build above, read by stat index (exe index = Stats row + 1). Integer steps truncate toward
+# zero (the compiler's divide by 100 and by 10000); the last step is a float divide rounded half away from zero (add or subtract 0.5, then
+# cvttss2si) and clamped at 0. Order of the Spirit reservation of a skill (function 0x27d4b20 and its twin 0x27d4e49):
+#   base      = (base_spirit_reservation + additional_base_spirit_reservation) * combined_support_reservation_multiplier_permyriad / 10000
+#               (0x27d1280, truncated; the permyriad stat is the product of the supports' reservation multipliers)
+#   base     += base * reservation_+% / 100                      (0x3258, truncated)
+#   base     += base * reservation_+%_final / 100                (0x325d, truncated)
+#   divisor   = (100 + reservation_efficiency_+% + spirit_reservation_efficiency_+%) * (100 + combined_reservation_efficiency_+%_final) / 100
+#   reserved  = max(0, round_half_away(base * 100 / divisor))     (a divisor of 0 or less reserves everything)
+# `reservation_efficiency_+%` of a skill is the sum of base_reservation_efficiency_+% and the stats of the kinds the skill is (function
+# 0x27691b0, flags skill_is_aura_skill, skill_is_herald_skill, skill_is_meta, skill_creates_minions, skill_creates_companions, ...).
+# Spirit (function 0x27f4340): the pool is round_half_away(total_base_spirit_after_conversion * (100 + increases) / 100), no minimum;
+# the base adds base_spirit, base_spirit_from_equipment (0x27f4a67, none with cannot_gain_spirit_from_equipment) and the attribute,
+# body armour and life terms listed in `SPIRIT_TERMS`.
+RESERVATION = {
+    "reservation_base": 0x27d1280, "reservation_chain": 0x27d4b20, "efficiency_kinds": 0x27691b0, "spirit_pool": 0x27f4340,
+    "spirit_base": 0x27f4a67, "half": 0.5, "hundred": 100, "permyriad": 10000,
+}
+SPIRIT_TERMS = (
+    "base_spirit", "base_spirit_from_equipment", "base_spirit_per_socketed_idol", "cannot_gain_spirit_from_equipment",
+    "ascendancy_beidats_will_spirit_+_per_X_maximum_life", "unique_prism_guardian_spirit_+_per_X_maximum_life",
+    "+1_spirit_per_X_evasion_rating_on_body_armour", "+1_spirit_per_X_energy_shield_on_body_armour",
+    "spirit_+_if_at_least_200_strength", "spirit_+_if_at_least_200_intelligence", "spirit_+_if_at_least_200_dexterity",
+    "spirit_+_per_empty_charm_slot", "max_life_%_as_spirit", "spirit_+_per_2_levels",
+    "spirit_+%", "spirit_+%_per_stackable_unique_jewel", "spirit_+%_per_equipped_corrupted_item",
+    "spirit_+%_if_you_have_at_least_100_tribute", "vivisection_spirit_+%_final", "keystone_lord_of_the_wilds",
+    "virtual_spirit_does_not_exist",
+)
+# Stats that raise or lower the efficiency of a skill of one kind, with the client's own flag stat for the kind.
+EFFICIENCY_KINDS = {
+    "reservation_efficiency_+%_of_aura_skills": "skill_is_aura_skill",
+    "reservation_efficiency_+%_of_herald_skills": "skill_is_herald_skill",
+    "reservation_efficiency_+%_of_meta_skills": "skill_is_meta",
+    "reservation_efficiency_+%_of_minion_skills": "skill_creates_minions",
+    "reservation_efficiency_+%_of_companion_skills": "skill_creates_companions",
+    "reservation_efficiency_+%_of_skeleton_minion_skills": "base_skill_creates_skeleton_minions",
+    "reservation_efficiency_+%_of_undead_minion_skills": "base_skill_creates_undead_minions",
+    "reservation_efficiency_+%_of_remnant_skills": "skill_is_remnant_skill",
+}
+NON_MINION = "reservation_efficiency_+%_of_non_minion_skills"
+
 
 def value(name):
     return VALUES[name][0]
