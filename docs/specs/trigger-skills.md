@@ -54,7 +54,8 @@ stats count as `partial`). Refused with a reason, not scored: every other Energy
   Energy stats and the buffs that hold its Energy count, no unit) and `CharacterPanelStats` (the character panel rows), and no unit or scale. The executable (`PathOfExileSteam.exe`, build 27491293, stats referenced by `Stats` row + 1) has no
   `mov edx, <index>` load of any Energy gain stat: `cast_on_damage_taken_gain_X_centienergy_when_hit` 17533, `cast_when_stunned_...` 17532,
   `cast_on_melee_kill_...` 17530, `cast_on_melee_stun_..._on_stun` 17657 and `..._on_heavy_stun` 17658, `spellslinger_invocation_...` 22571,
-  `cast_on_crit_...` 17534, `cast_on_shock_...` 17527, `cast_on_freeze_...` 17528, `cast_on_ignite_...` 17529 (the few byte matches are inside
+  `cast_on_crit_...` 17534, `cast_on_shock_...` 17527, `cast_on_freeze_...` 17528, `cast_on_ignite_...` 17529, `cast_on_death_...` 17531,
+  `melee_kill_invocation_...` 19683, `elemental_invocation_..._on_shock` 19468 (the few byte matches are inside
   call displacements, not stat loads). The Energy gain is applied server-side; only the cost, the maximum and `energy_generated_+%`
   (`mov edx` at RVA 0x27c501b) are read by the client.
 * A stat is only modelled when its text states the divisor 100 and its rule (`plan` refuses otherwise).
