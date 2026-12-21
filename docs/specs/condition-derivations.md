@@ -156,7 +156,7 @@ PoB models no uptime for the other new wordings: Leeching, Full Mana, Ignited, O
 `coverage_map.evaluated_condition` follows `uptime.classify`, so a wording counts as modeled only where `score_uptime` derives it (a test checks that
 every wording that classifies also evaluates, with and without facts). A row whose conditions are scenario inputs only is `modeled_declared`, a separate bucket that
 is not in the coverage number. Overall 21.21% to 27.06% (modeled 6122 to 7811, modeled_declared 0 to 107, conditional 2374 to 625).
-#357: overall 27.06% to 27.38% (modeled 7811 to 7904, modeled_declared 107 to 226, conditional 625 to 413; mods 33.89% to 34.21%, passives 37.06% to 37.84%).
+#357: overall 29.26% to 29.58% (modeled 8447 to 8540, modeled_declared 107 to 226, conditional 619 to 407; mods 36.76% to 37.07%, passives 41.00% to 41.78%).
 With the old collector text the derivations alone give 22.42%. The remainder is a collector fix, not a derivation: the collection read mods and nodes with the gem file's wording
 ("for Supported Skills" on 1310 occurrences, a condition the engine never sees); it now keeps the stat's own text for them (`docs/evidence/COVERAGE-MAP/README.md`).
 

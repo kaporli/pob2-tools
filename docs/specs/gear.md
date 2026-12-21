@@ -92,7 +92,8 @@ stat, weapon specific, minion companion or ally, conversion extra or added damag
 ailment buildup or status, defence resource or recovery, penetration, area duration
 cooldown or movement, critical or damage with unmodeled scope, else `unmodeled stat`.
 Local stats not in the table (local crit multiplier, armour, evasion, energy shield,
-requirements, block, sockets, leech) land in those reasons. PoB-side refusals match
+requirements, block, sockets, leech) land in those reasons. With the opt-in item properties (`docs/specs/item-properties.md`, #352) attribute
+requirements, stats per socket filled or corrupted item and alternate weapon quality are read. PoB-side refusals match
 passives (`condition`, `multiplier`, `per stat`, `unsupported flag/keyword`, ...).
 
 ## Snapshot

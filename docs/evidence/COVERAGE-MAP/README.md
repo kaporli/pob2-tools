@@ -40,8 +40,8 @@ Groups: item prefix mods 42.38%, item suffix 23.54%, item unique 23.28%, item im
 
 ## Change in #357 (open condition wordings)
 
-Against main before this PR (overall 27.06%, modeled 7811, modeled_declared 107, conditional 625, mods 33.89%, passives 37.06%, balanced 22.71%, families mean 22.07%):
-overall 27.38% (modeled 7904, modeled_declared 226, conditional 413), mods 34.21%, passives 37.84%, balanced 22.99%, families mean 22.16%. The open wordings fell from
+Against main before this PR (overall 29.26%, modeled 8447, modeled_declared 107, conditional 619, mods 36.76%, passives 41.00%, balanced 24.42%, families mean 24.69%):
+overall 29.58% (modeled 8540, modeled_declared 226, conditional 407), mods 37.07%, passives 41.78%, balanced 24.69%, families mean 24.76%. The open wordings fell from
 120 (283 occurrences) to 30 (38 occurrences, per unit, scope wordings excluded): the enemy-life, self-ailment, resource, leech, count and recent-count wordings are derived, the
 states and counts with no source in the build are declared (`modeled_declared`, not in the coverage number), and the pieces of one cut condition are joined. Spec
 `docs/specs/condition-derivations.md`, evidence `docs/evidence/CONDITIONS-357/`.
@@ -68,6 +68,15 @@ A mod or passive stat counts as modeled when `ClientScorer(stun=).score_stun` co
 player's dps and the survival; the bonuses against Heavy Stunned, Stunned, Dazed and Pinned enemies (five stats, weighted by the state's uptime) reach the dps; the buildup, Daze and threshold stats reach the enemy's Heavy Stun downtime, which lowers the enemy's hit rate in the
 survival. The Pin stats and the stats that need a declared condition are `partial` with their reason. Skill and support stats are unchanged.
 Spec `docs/specs/stun.md`, reference checks `docs/evidence/stun/`.
+
+## Change in #352 (item properties)
+
+Against main before this PR (overall 28.81%, modeled 8316, mods 35.81%, passives 40.91%, balanced 24.16%, families mean 23.86%):
+overall 29.26% (modeled 8447), mods 36.76%, passives 41.00%, balanced 24.42%, families mean 24.69%. The "item properties" family went from
+27.23% (174 of 639 units) to 49.26% (268 of 544): its regex no longer takes `corrupted_blood`, `corrupting_cry`, `generic_ongoing_trigger_*`, `stone_skin_*` and
+`body_armour_grants_*` stats (the family has 544 units instead of 639; four conditional "body armour" units stay by scope). A stat counts as modeled when a scorer path consumes it (`hashes={"item_properties": ...}`): the requirement
+check, the stats per socket filled and per corrupted item (only where the stripped text gives rows a consumer reads), the alternate quality that sets a local
+weapon stat, and the stats `catalog.socketables` and `catalog.item_quality` already read. The rest carries its reason in `catalog.item_properties`. Spec: `docs/specs/item-properties.md`.
 
 ## Change in #344 (shock, chill, freeze and electrocute)
 
