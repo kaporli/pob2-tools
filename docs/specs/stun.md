@@ -113,7 +113,8 @@ from the client rows. PoB also halves avoidance while Energy Shield exceeds the 
   stunned share is an upper bound. `cannot_be_light_stunned_if_you_have_been_stunned_recently` is the same family.
 * Stun threshold from attributes (`stun_threshold_+_per_strength`), the keystones Unwavering Stance and Indomitable Will.
 * The skill stat sets that dazes or pins (declared in the scenario), freeze and electrocute buildup (same machine, other packages).
-* The exe was not searched for the stun formulas.
+* The executable was not searched for the stun formulas (`docs/specs/client-executable.md` lists no stun target); the Light Stun ratio
+  scales and the Heavy Stun duration rules are the open items for that search.
 
 ## Coverage
 
