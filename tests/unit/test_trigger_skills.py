@@ -330,3 +330,10 @@ def test_a_gem_whose_every_event_is_declared_is_listed_apart():
     m = trg.modeled(s)
     assert "reaper" in m["skills"] and m["declared_only"] == ["reaper", "invocation_support"]
     assert trg.plan(s, "reaper", 1, [("ball", 1)]).melee_only
+
+
+def test_stored_energy_and_spell_costs_follow_the_clients_rounding():
+    assert trg.stored_energy(500, 0) == 500 and trg.stored_energy(500, 33) == 665
+    assert trg.stored_energy(5, 10) == 6  # 5.5 rounds half away from zero
+    assert trg.stored_energy(500, -200) == 0  # the factor is held at 0
+    assert trg.plan(snapshot(cast_ms=1005), "meta", 1, [("ball", 1)]).costs == (F(100),)  # 1005 ms // 10 ms

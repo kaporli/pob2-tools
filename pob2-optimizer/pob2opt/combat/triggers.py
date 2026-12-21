@@ -298,17 +298,27 @@ def plan(snapshot, meta, meta_level, spells, supports=(), recovery_pct=100, stat
         if s["cast_ms"] <= 0:
             raise ValueError(f"{eid}: no base cast time, so no Energy cost")
         out.append(Spell(eid, lvl, s["cast_ms"], cooldown_us(s, lvl, recovery_pct)))
-        costs.append(Fraction(s["cast_ms"], ms))
+        # The client's Energy cost of a socketed skill (executable, function RVA 0x27c4be0): (base cast time + 2 x added total cast
+        # time) in ms, integer-divided by the hidden support's ms per Energy. Added total cast time is not read (none here).
+        costs.append(Fraction(s["cast_ms"] // ms))
     total = sum(costs, Fraction(0))
     capacity, invoke_cd = None, 0
     if invocation:
-        capacity = Fraction(entry["constants"][MAX_STAT]) * Fraction(100 + max_inc, 100)
+        capacity = stored_energy(entry["constants"][MAX_STAT], max_inc)
         if capacity < total:
             raise ValueError(f"{meta}: it cannot store enough Energy ({capacity}) to trigger its socketed spells ({total})")
         invoke_cd = cooldown_us(entry, meta_level, recovery_pct)
     return Plan(meta, meta_level, gains, hidden[0], ms, generated, min(refund, 100), sup["constants"].get(DAMAGE_STAT, 0),
                 level_value(sup, INCREASED, meta_level) or 0, tuple(out), tuple(costs), total, tuple(read), tuple(more),
                 invocation, capacity, invoke_cd, min(built["half_cost"], 100), tuple(rows))
+
+
+def stored_energy(base, increased_pct):
+    """An Invocation's maximum Energy as the client computes it (executable, function RVA 0x2816800): the base times
+    max(0, (100 + increased) / 100), rounded half away from zero. `increased` sums `invocation_skill_maximum_energy_+%` (Invocations
+    only) and `skill_maximum_energy_+%`."""
+    x = Fraction(base) * max(Fraction(0), Fraction(100 + increased_pct, 100))
+    return Fraction(floor(x + Fraction(1, 2)) if x >= 0 else -floor(-x + Fraction(1, 2)))
 
 
 def energy_per_event(p, pw, ail_threshold, damage, source_more_pct=0, gain=None):
