@@ -36,8 +36,8 @@ Model choices (also in docs/specs/curses-warcries.md):
    Blasphemy support) is cast never and is up all the window.
 2. Casting time: every cast of a curse takes its cast time over (100 + cast speed increases) / 100, during which the main skill is not
    used: the main skill's damage per second is scaled by (1 - casting time / window). Cast speed: `base_cast_speed_+%`, `skill_speed_+%`
-   and `curse_cast_speed_+%` add (the SkillSpeed keyword text says skill speed adds with cast speed; the function at 0x2712150 reads
-   `curse_cast_speed_+%` beside the conditional cast speed stats, but its sum was not followed to the end).
+   and `curse_cast_speed_+%` add (the SkillSpeed keyword text says skill speed adds with cast speed; `curse_cast_speed_+%` is read by the
+   calculator of `intermediary_combined_cast_speed_+%`, 0x2712150, registered at 0xd5a00; its sum was not followed to the end).
 3. Enemy effects of one curse are scaled by the curse's effect as `combat.buffs` computes it and rounded as it rounds (a resistance or an
    armour value to a whole point, half up). Total Armour does not go below 0. A slow is also lessened by the enemy's rarity (Slow keyword
    text) and never takes the enemy below the floor of its speed. Less damage dealt joins the enemy hit's `reduced_pct` (less multiplies).

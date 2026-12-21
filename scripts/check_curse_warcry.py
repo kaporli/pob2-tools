@@ -68,8 +68,14 @@ def main(argv=None):
         bases.setdefault(w["class_id"], k[0])
     items = ({"slot": "Weapon 1", "base_id": bases["One Hand Mace"], "mods": []},)
 
-    def fighter(nodes=()):
-        return cs.Build("Monk", 90, "Melee1HMacePlayer", 20, items=items, nodes=nodes, rewards=None, enemy_level=82)
+    def fighter(nodes=(), curse=()):
+        return cs.Build("Monk", 90, "Melee1HMacePlayer", 20, items=items, nodes=nodes, rewards=None, enemy_level=82,
+                        buffs=tuple(buffs.BuffSkill(e, 20) for e in curse))
+
+    hit = sc.score_curses(fighter(curse=("VulnerabilityPlayer",)), enemy)  # Total Armour needs a physical hit
+    out["curses"]["VulnerabilityPlayer on a mace hit"] = {"status": hit.status, "without": str(sc.score(fighter(), enemy).dps), "dps": hit.as_dict()["dps"],
+                                                          "curse": hit.as_dict()["curses"], "digest": hit.digest}
+    print("Vulnerability, mace", hit.status, *hit.reasons, float(sc.score(fighter(), enemy).dps), float(hit.dps or 0))
 
     layout = geometry.Layout(tuple(geometry.Place(f"e{i}", 5 * i + 5, 0, 1) for i in range(4)))
     rare = {f"e{i}": "rare" for i in range(4)}

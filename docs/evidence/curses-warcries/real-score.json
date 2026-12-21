@@ -230,12 +230,36 @@
    "after": [
     "scored",
     "18521689193/54000000",
-    0.69822446237
+    0.69822446237,
+    [
+     [
+      "FlammabilityPlayer",
+      false,
+      750,
+      7400,
+      "1",
+      4,
+      "571/600",
+      null
+     ]
+    ]
    ],
    "before": [
     "scored",
     "4604112737/13500000",
-    0.69822446237
+    0.69822446237,
+    [
+     [
+      "FlammabilityPlayer",
+      false,
+      1500,
+      7400,
+      "1",
+      4,
+      "139/150",
+      null
+     ]
+    ]
    ],
    "declared": -50,
    "node": null
@@ -243,13 +267,37 @@
   "base_curse_duration_+%": {
    "after": [
     "scored",
-    "4604112737/13500000",
-    0.69822446237
+    "25755078797/75000000",
+    0.69822446237,
+    [
+     [
+      "FlammabilityPlayer",
+      false,
+      1500,
+      8880,
+      "1",
+      3,
+      "114/125",
+      null
+     ]
+    ]
    ],
    "before": [
     "scored",
-    "4604112737/13500000",
-    0.69822446237
+    "4161300941/12500000",
+    0.69822446237,
+    [
+     [
+      "FlammabilityPlayer",
+      false,
+      1500,
+      7400,
+      "1",
+      4,
+      "114/125",
+      null
+     ]
+    ]
    ],
    "declared": null,
    "node": 22710
@@ -258,12 +306,14 @@
    "after": [
     "scored",
     "1939689817/153697500",
-    null
+    null,
+    []
    ],
    "before": [
     "scored",
     "1524246061/153697500",
-    null
+    null,
+    []
    ],
    "declared": 50,
    "node": null
@@ -272,12 +322,14 @@
    "after": [
     "scored",
     "16177209061/1536975000",
-    null
+    null,
+    []
    ],
    "before": [
     "scored",
     "1524246061/153697500",
-    null
+    null,
+    []
    ],
    "declared": null,
    "node": 46683
@@ -285,26 +337,74 @@
   "curse_apply_as_aura [SupportBlasphemyPlayer]": {
    "after": [
     "scored",
-    "4267834207/13500000",
-    0.69822446237
+    "1693489/4800",
+    0.69822446237,
+    [
+     [
+      "FlammabilityPlayer",
+      true,
+      0,
+      0,
+      "67/100",
+      0,
+      "1",
+      null
+     ]
+    ]
    ],
    "before": [
     "scored",
     "4604112737/13500000",
-    0.69822446237
+    0.69822446237,
+    [
+     [
+      "FlammabilityPlayer",
+      false,
+      1500,
+      7400,
+      "1",
+      4,
+      "139/150",
+      null
+     ]
+    ]
    ],
    "reasons": []
   },
   "curse_apply_as_aura [SupportCulturalBannerEzomytePlayer]": {
    "after": [
     "scored",
-    "46208057/140625",
-    0.69822446237
+    "441161/1200",
+    0.69822446237,
+    [
+     [
+      "FlammabilityPlayer",
+      true,
+      0,
+      0,
+      "21/25",
+      0,
+      "1",
+      null
+     ]
+    ]
    ],
    "before": [
     "scored",
     "4604112737/13500000",
-    0.69822446237
+    0.69822446237,
+    [
+     [
+      "FlammabilityPlayer",
+      false,
+      1500,
+      7400,
+      "1",
+      4,
+      "139/150",
+      null
+     ]
+    ]
    ],
    "reasons": []
   },
@@ -312,12 +412,36 @@
    "after": [
     "scored",
     "206363731/600000",
-    0.69822446237
+    0.69822446237,
+    [
+     [
+      "FlammabilityPlayer",
+      false,
+      1350,
+      7400,
+      "103/100",
+      4,
+      "559/600",
+      null
+     ]
+    ]
    ],
    "before": [
     "scored",
     "4604112737/13500000",
-    0.69822446237
+    0.69822446237,
+    [
+     [
+      "FlammabilityPlayer",
+      false,
+      1500,
+      7400,
+      "1",
+      4,
+      "139/150",
+      null
+     ]
+    ]
    ],
    "declared": null,
    "node": 21208
@@ -326,12 +450,36 @@
    "after": [
     "scored",
     "4671368443/13500000",
-    0.69822446237
+    0.69822446237,
+    [
+     [
+      "FlammabilityPlayer",
+      false,
+      1500,
+      7400,
+      "53/50",
+      4,
+      "139/150",
+      null
+     ]
+    ]
    ],
    "before": [
     "scored",
     "4604112737/13500000",
-    0.69822446237
+    0.69822446237,
+    [
+     [
+      "FlammabilityPlayer",
+      false,
+      1500,
+      7400,
+      "1",
+      4,
+      "139/150",
+      null
+     ]
+    ]
    ],
    "declared": null,
    "node": 30061
@@ -340,25 +488,93 @@
    "after": [
     "scored",
     "403292309/1125000",
-    0.69822446237
+    0.69822446237,
+    [
+     [
+      "FlammabilityPlayer",
+      false,
+      1500,
+      7400,
+      "5/4",
+      4,
+      "139/150",
+      null
+     ]
+    ]
    ],
    "before": [
     "scored",
     "4604112737/13500000",
-    0.69822446237
+    0.69822446237,
+    [
+     [
+      "FlammabilityPlayer",
+      false,
+      1500,
+      7400,
+      "1",
+      4,
+      "139/150",
+      null
+     ]
+    ]
    ],
    "reasons": []
   },
   "curse_ignores_curse_limit [SupportAtzirisAllurePlayer]": {
    "after": [
     "scored",
-    "4604112737/13500000",
-    0.69822446237
+    "15640395547/36000000",
+    0.69822446237,
+    [
+     [
+      "FlammabilityPlayer",
+      false,
+      1500,
+      7400,
+      "1",
+      4,
+      "139/150",
+      null
+     ],
+     [
+      "ElementalWeaknessPlayer",
+      false,
+      1500,
+      9000,
+      "1",
+      4,
+      "271/300",
+      null
+     ]
+    ]
    ],
    "before": [
     "scored",
     "4604112737/13500000",
-    0.69822446237
+    0.69822446237,
+    [
+     [
+      "FlammabilityPlayer",
+      false,
+      1500,
+      7400,
+      "1",
+      4,
+      "139/150",
+      null
+     ],
+     [
+      "ElementalWeaknessPlayer",
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      "curse limit 1: not the strongest"
+     ]
+    ]
    ],
    "reasons": []
   },
@@ -366,12 +582,36 @@
    "after": [
     "scored",
     "8395734991/24000000",
-    0.69822446237
+    0.69822446237,
+    [
+     [
+      "FlammabilityPlayer",
+      false,
+      1500,
+      11100,
+      "1",
+      3,
+      "139/150",
+      null
+     ]
+    ]
    ],
    "before": [
     "scored",
     "4604112737/13500000",
-    0.69822446237
+    0.69822446237,
+    [
+     [
+      "FlammabilityPlayer",
+      false,
+      1500,
+      7400,
+      "1",
+      4,
+      "139/150",
+      null
+     ]
+    ]
    ],
    "declared": 50,
    "node": null
@@ -380,12 +620,36 @@
    "after": [
     "scored",
     "79353237173/216000000",
-    0.69822446237
+    0.69822446237,
+    [
+     [
+      "FlammabilityPlayer",
+      false,
+      1500,
+      2147483647,
+      "1",
+      1,
+      "139/150",
+      null
+     ]
+    ]
    ],
    "before": [
     "scored",
     "4604112737/13500000",
-    0.69822446237
+    0.69822446237,
+    [
+     [
+      "FlammabilityPlayer",
+      false,
+      1500,
+      7400,
+      "1",
+      4,
+      "139/150",
+      null
+     ]
+    ]
    ],
    "declared": null,
    "node": 59
@@ -394,12 +658,56 @@
    "after": [
     "scored",
     "36665189561/72000000",
-    0.69822446237
+    0.69822446237,
+    [
+     [
+      "FlammabilityPlayer",
+      false,
+      1500,
+      2147483647,
+      "1",
+      1,
+      "139/150",
+      null
+     ],
+     [
+      "ElementalWeaknessPlayer",
+      false,
+      1500,
+      2147483647,
+      "1",
+      1,
+      "271/300",
+      null
+     ]
+    ]
    ],
    "before": [
     "scored",
     "4604112737/13500000",
-    0.69822446237
+    0.69822446237,
+    [
+     [
+      "FlammabilityPlayer",
+      false,
+      1500,
+      7400,
+      "1",
+      4,
+      "139/150",
+      null
+     ],
+     [
+      "ElementalWeaknessPlayer",
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      "curse limit 1: not the strongest"
+     ]
+    ]
    ],
    "declared": null,
    "node": 59
@@ -407,26 +715,74 @@
   "support_blasphemy_curse_effect_+%_final [SupportBlasphemyPlayer]": {
    "after": [
     "scored",
-    "4267834207/13500000",
-    0.69822446237
+    "1693489/4800",
+    0.69822446237,
+    [
+     [
+      "FlammabilityPlayer",
+      true,
+      0,
+      0,
+      "67/100",
+      0,
+      "1",
+      null
+     ]
+    ]
    ],
    "before": [
     "scored",
     "4604112737/13500000",
-    0.69822446237
+    0.69822446237,
+    [
+     [
+      "FlammabilityPlayer",
+      false,
+      1500,
+      7400,
+      "1",
+      4,
+      "139/150",
+      null
+     ]
+    ]
    ],
    "reasons": []
   },
   "support_blasphemy_curse_effect_+%_final [SupportCulturalBannerEzomytePlayer]": {
    "after": [
     "scored",
-    "46208057/140625",
-    0.69822446237
+    "441161/1200",
+    0.69822446237,
+    [
+     [
+      "FlammabilityPlayer",
+      true,
+      0,
+      0,
+      "21/25",
+      0,
+      "1",
+      null
+     ]
+    ]
    ],
    "before": [
     "scored",
     "4604112737/13500000",
-    0.69822446237
+    0.69822446237,
+    [
+     [
+      "FlammabilityPlayer",
+      false,
+      1500,
+      7400,
+      "1",
+      4,
+      "139/150",
+      null
+     ]
+    ]
    ],
    "reasons": []
   },
@@ -434,12 +790,36 @@
    "after": [
     "scored",
     "18521689193/54000000",
-    0.69822446237
+    0.69822446237,
+    [
+     [
+      "FlammabilityPlayer",
+      false,
+      750,
+      7400,
+      "1",
+      4,
+      "571/600",
+      null
+     ]
+    ]
    ],
    "before": [
     "scored",
     "4604112737/13500000",
-    0.69822446237
+    0.69822446237,
+    [
+     [
+      "FlammabilityPlayer",
+      false,
+      1500,
+      7400,
+      "1",
+      4,
+      "139/150",
+      null
+     ]
+    ]
    ],
    "reasons": []
   },
@@ -447,12 +827,36 @@
    "after": [
     "scored",
     "6229093703/21600000",
-    0.69822446237
+    0.69822446237,
+    [
+     [
+      "FlammabilityPlayer",
+      false,
+      1500,
+      2960,
+      "1",
+      10,
+      "139/150",
+      null
+     ]
+    ]
    ],
    "before": [
     "scored",
     "4604112737/13500000",
-    0.69822446237
+    0.69822446237,
+    [
+     [
+      "FlammabilityPlayer",
+      false,
+      1500,
+      7400,
+      "1",
+      4,
+      "139/150",
+      null
+     ]
+    ]
    ],
    "reasons": []
   },
@@ -460,12 +864,36 @@
    "after": [
     "scored",
     "18353308001/54000000",
-    0.69822446237
+    0.69822446237,
+    [
+     [
+      "FlammabilityPlayer",
+      false,
+      1950,
+      7400,
+      "1",
+      4,
+      "547/600",
+      null
+     ]
+    ]
    ],
    "before": [
     "scored",
     "4604112737/13500000",
-    0.69822446237
+    0.69822446237,
+    [
+     [
+      "FlammabilityPlayer",
+      false,
+      1500,
+      7400,
+      "1",
+      4,
+      "139/150",
+      null
+     ]
+    ]
    ],
    "reasons": []
   },
@@ -473,12 +901,36 @@
    "after": [
     "scored",
     "9313463719/27000000",
-    0.69822446237
+    0.69822446237,
+    [
+     [
+      "FlammabilityPlayer",
+      false,
+      0,
+      7400,
+      "1",
+      4,
+      "293/300",
+      null
+     ]
+    ]
    ],
    "before": [
     "scored",
     "4604112737/13500000",
-    0.69822446237
+    0.69822446237,
+    [
+     [
+      "FlammabilityPlayer",
+      false,
+      1500,
+      7400,
+      "1",
+      4,
+      "139/150",
+      null
+     ]
+    ]
    ],
    "declared": 1,
    "node": null
@@ -487,12 +939,14 @@
    "after": [
     "scored",
     "10229427/681250",
-    null
+    null,
+    []
    ],
    "before": [
     "scored",
     "1524246061/153697500",
-    null
+    null,
+    []
    ],
    "declared": null,
    "node": 29645
@@ -501,12 +955,14 @@
    "after": [
     "scored",
     "1316524183/153697500",
-    null
+    null,
+    []
    ],
    "before": [
     "scored",
-    "1316524183/153697500",
-    null
+    "221760461/30739500",
+    null,
+    []
    ],
    "declared": null,
    "node": 28613
@@ -515,12 +971,14 @@
    "after": [
     "scored",
     "6392471/632500",
-    null
+    null,
+    []
    ],
    "before": [
     "scored",
     "1524246061/153697500",
-    null
+    null,
+    []
    ],
    "declared": null,
    "node": 4015
@@ -529,12 +987,14 @@
    "after": [
     "scored",
     "1731967939/153697500",
-    null
+    null,
+    []
    ],
    "before": [
     "scored",
     "1524246061/153697500",
-    null
+    null,
+    []
    ],
    "declared": null,
    "node": 31373
@@ -542,13 +1002,15 @@
   "warcry_monster_power_+%": {
    "after": [
     "scored",
-    "1524246061/153697500",
-    null
+    "1731967939/153697500",
+    null,
+    []
    ],
    "before": [
     "scored",
     "1524246061/153697500",
-    null
+    null,
+    []
    ],
    "declared": null,
    "node": 27540
@@ -557,12 +1019,14 @@
    "after": [
     "scored",
     "308945068627/30739500000",
-    null
+    null,
+    []
    ],
    "before": [
     "scored",
     "1524246061/153697500",
-    null
+    null,
+    []
    ],
    "declared": null,
    "node": 1994

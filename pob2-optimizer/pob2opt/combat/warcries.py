@@ -26,7 +26,8 @@ Executable rules (static analysis of the client at build 27491293; RVAs of funct
 * Warcry speed `virtual_warcry_speed_+%` (0x28037d0): round half away from zero of 100 x max(0, (100 + `warcry_speed_+%` + tribute term +
   `virtual_skill_speed_+%`) / 100) x the final skill speed and Ready Stance factors - 100; a warcry's use speed is 1 + it / 100 in place of
   cast speed (0x275a911).
-* Warcry cooldown: `warcry_cooldown_speed_+%` is added to `virtual_cooldown_speed_+%` for a warcry (0x2793f50, beside `base_cooldown_speed_+%`);
+* Warcry cooldown: `warcry_cooldown_speed_+%` is read for a warcry (registrar 0xf8140) by the calculator of `virtual_cooldown_speed_+%`
+  (0x2793f50, registered at 0xf8230), beside `base_cooldown_speed_+%`;
   the cooldown time is then the skill timing rule of #362 (`combat.skill_timing_mods`, the tick rule of `combat.timing`).
 
 Model choices (also in docs/specs/curses-warcries.md):

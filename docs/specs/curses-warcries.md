@@ -35,8 +35,9 @@ Static analysis, build 27491293, RVAs of function starts, stats by Stats row + 1
 | Minimum Power: the largest of 10 with the flag stat, a skill's and quality's | 0x1d99c50 |
 | Empowered count: own + added + 3 on a chance + Power term with minimum benefit and cap | 0x1d9a290, 0x1d9a6f0, 0x27ed8d0 |
 | Chance not to count an empowered attack, rolled per attack | 0x1dd79b0 |
+| Curse cast speed, read by the calculator of `intermediary_combined_cast_speed_+%` | 0x2712150, registered at 0xd5a00 |
 | Warcry speed in place of cast speed | 0x28037d0, 0x275a911 |
-| Warcry cooldown recovery adds to the general one for a warcry; the bypass flag skips the cooldown | 0x2793f50, registrar 0xf8140; 0x2795940 |
+| Warcry cooldown recovery adds to the general one for a warcry; the bypass flag skips the cooldown | 0x2793f50 (`virtual_cooldown_speed_+%`, registered at 0xf8230), 0xf8140; 0x2795940 |
 
 ## Engine choices
 
