@@ -48,9 +48,10 @@ DURATION_STATS = ("base_skill_effect_duration", "base_secondary_skill_effect_dur
 VOCAB = {**{s: "recovery" for s in RECOVERY}, **{s: "uses" for s in USES}, **{s: "duration" for s in DURATION},
          **{s: "cost" for s in (*MANA_INCREASE, *LIFE_INCREASE, *MANA_EFFICIENCY, *LIFE_EFFICIENCY, *ALL_EFFICIENCY, *CONVERT,
                                 BASE_LIFE, NO_ATTACK_MANA)}}
-# lexicon row names a stat gives, for the coverage count of the hit rows it leaves unapplied
+# lexicon row names a stat gives, for the coverage count of the hit rows it leaves unapplied (none: the stat is listed unread)
 ROW_NAMES = {
     "base_cooldown_speed_+%": ("CooldownRecovery",), "base_spell_cooldown_speed_+%": ("CooldownRecovery",),
+    "added_cooldown_count_if_not_instant": (),  # no lexicon row: the hit model lists it as an unread stat
     "skill_effect_duration_+%": ("Duration",),
     "base_mana_cost_-%": ("text:mana_cost_of_skills", "text:mana_cost"), "attack_mana_cost_+%": ("text:mana_cost_of_attacks",),
     "movement_skills_mana_cost_+%": ("text:movement_skill_mana_cost",), "base_life_cost_+%": ("LifeCost", "text:life_cost"),

@@ -1,0 +1,399 @@
+{
+ "build": {
+  "class": "Witch",
+  "enemy_level": 82,
+  "level": 90,
+  "skill_level": 20
+ },
+ "pins": {
+  "armour": "1b9e2eb9d2b44eb21ca3f4ea8ad4d5d9d4f2b039e932baa1e2f52f0d51f6155b",
+  "charges": "e0faffe6fe6e30f8fe1110fac2c464bd354f27601da1e3c634ea00fa09f19c9a",
+  "class_base": "01f0657d11f7ebf2140c910f52878de415a4b5ff0d8cca92c041a7aaf318b0cf",
+  "constants": "6eb8b1b7eb8c021a0fcf364441acbaf9d9274976a96a07da3cf2653ddad6ea5b",
+  "conversions": "9011172d1174756786dd947b866c458e3778b5008fb43b830fba6c6b431bbbc4",
+  "cost": "449818cefcbd473b2c59d11bfa110c4af74493e074462e6486812f6a6a5c79d3",
+  "damage": "0635adbb69d0a73de4aa0d215b419ee9a7e89af862ca199ca64de6f657702d9b",
+  "durations": "6b9afab3b4e75339853d8df3ebf4dc25a4f4940c69b6c148511660536aae613b",
+  "gear": "188fa6d2bc309a14a9ac403fc2868581c096bff8476d9123cda26a1155851af8",
+  "jewels": "23184289b9b7305c429ad3b5ed66d5eb3c7cdd02f4e8007f3eb7798a965ebbed",
+  "keystones": "7501e7ae297df0cab7c58714325a978121d65f8fe40679c028ce07903d6bed72",
+  "mages_legacy": "ee8775608e520e345f97bf39d8503db2f0cc277700f84f6c57038bebbf31d653",
+  "marks": "dc2fcfa66e9c8e1a3dfa6bdf146cc02f6a46dcf29a1999ba8dcd1e4a7dcddff0",
+  "monsters": "896307cbabff01851c876ebff0f7f535841f89dc0cf50301e47e99c0d6e4e723",
+  "passives": "1af67a9861fa7615e5af5a8d416f275c684273ab7659644d992952fd00259a86",
+  "profile": "28f6885316bd90f7a37cedb396c44c47c6c057654950bef09e5f0255bb7efb77",
+  "timing": "d5b9648eb2148c2d5ecf9b455fe4a9f79ec67da413bcd4429b5260136f01b895"
+ },
+ "rows": {
+  "arc_blood_magic_text": {
+   "consumed": [
+    [
+     "declared",
+     "base_life_cost_efficiency_+%",
+     20
+    ],
+    [
+     "declared",
+     "spells_cost_life_instead_of_mana_%",
+     100
+    ]
+   ],
+   "coverage": "1",
+   "coverage_before": "1",
+   "digest": "018abdcd7bea326fedaa644630c17c1f80e334a468474ca05974491da5049288",
+   "dps": "1526/5",
+   "moved": [],
+   "plain_dps": "1526/5",
+   "plain_rate": "10/11",
+   "rate": "10/11",
+   "reasons": [],
+   "rule": "client-score/1+round3+mages-legacy+options+timing",
+   "skipped": [],
+   "status": "scored",
+   "timing": {
+    "cooldown": null,
+    "cost": {
+     "base_life_cost": false,
+     "converted_percent": 100,
+     "drain_per_minute": 0,
+     "life": 68,
+     "life_efficiency": 20,
+     "life_increase": 0,
+     "life_per_second": "680/11",
+     "mana": 0,
+     "mana_efficiency": 0,
+     "mana_increase": 0,
+     "mana_per_second": "0",
+     "paid": 81,
+     "resource": "mana"
+    },
+    "duration": null
+   }
+  },
+  "arc_cost_nodes": {
+   "consumed": [
+    [
+     "passive:2732",
+     "base_mana_cost_efficiency_+%",
+     8
+    ],
+    [
+     "passive:3567",
+     "base_mana_cost_-%",
+     -10
+    ],
+    [
+     "passive:9554",
+     "base_life_cost_+%",
+     11
+    ]
+   ],
+   "coverage": "2/3",
+   "coverage_before": "1/3",
+   "digest": "4c019f9301bb933266011ce955ca56ef73d8ca079ff159e781b910bdf8560039",
+   "dps": "1526/5",
+   "moved": [
+    [
+     "passive:2732",
+     "base_mana_cost_efficiency_+%",
+     8,
+     "unapplied row ManaCostEfficiency"
+    ],
+    [
+     "passive:9554",
+     "base_life_cost_+%",
+     11,
+     "unapplied row LifeCost"
+    ]
+   ],
+   "plain_dps": "1526/5",
+   "plain_rate": "10/11",
+   "rate": "10/11",
+   "reasons": [],
+   "rule": "client-score/1+round3+mages-legacy+options+timing",
+   "skipped": [],
+   "status": "scored",
+   "timing": {
+    "cooldown": null,
+    "cost": {
+     "base_life_cost": false,
+     "converted_percent": 0,
+     "drain_per_minute": 0,
+     "life": 0,
+     "life_efficiency": 0,
+     "life_increase": 11,
+     "life_per_second": "0",
+     "mana": 83,
+     "mana_efficiency": 8,
+     "mana_increase": 10,
+     "mana_per_second": "830/11",
+     "paid": 81,
+     "resource": "mana"
+    },
+    "duration": null
+   }
+  },
+  "bunkerbuster_expert_planning": {
+   "consumed": [
+    [
+     "passive:58418",
+     "added_cooldown_count_if_not_instant",
+     1
+    ],
+    [
+     "passive:58418",
+     "base_cooldown_speed_+%",
+     30
+    ]
+   ],
+   "coverage": "1",
+   "coverage_before": "0",
+   "digest": "b4c21c2e38c704c6ba984cbe07ba5b716481068feead7135be7a68d80c68740c",
+   "dps": "58143621794375/748225609083",
+   "moved": [
+    [
+     "passive:58418",
+     "added_cooldown_count_if_not_instant",
+     1,
+     "unread stat"
+    ],
+    [
+     "passive:58418",
+     "base_cooldown_speed_+%",
+     30,
+     "unapplied row CooldownRecovery"
+    ]
+   ],
+   "plain_dps": "93029794871/1556308800",
+   "plain_rate": "1/4",
+   "rate": "250000/769231",
+   "reasons": [],
+   "rule": "client-score/1+round3+mages-legacy+options+timing",
+   "skipped": [],
+   "status": "scored",
+   "timing": {
+    "cooldown": {
+     "base_us": 4000000,
+     "cooldown_us": 3076924,
+     "recovery_percent": 130,
+     "stored_uses": 4,
+     "stored_uses_added": 1,
+     "stored_uses_base": 3,
+     "uses_per_second": "250000/769231",
+     "uses_per_second_base": "1/4"
+    },
+    "cost": {
+     "base_life_cost": false,
+     "converted_percent": 0,
+     "drain_per_minute": 0,
+     "life": 0,
+     "life_efficiency": 0,
+     "life_increase": 0,
+     "life_per_second": "0",
+     "mana": 0,
+     "mana_efficiency": 0,
+     "mana_increase": 0,
+     "mana_per_second": "0",
+     "paid": 0,
+     "resource": "mana"
+    },
+    "duration": null
+   }
+  },
+  "frost_bomb_careful_planning": {
+   "consumed": [
+    [
+     "passive:363",
+     "base_cooldown_speed_+%",
+     15
+    ]
+   ],
+   "coverage": "1",
+   "coverage_before": "1/2",
+   "digest": "6c6aa64f6b07a76cfcc8f0b6ed9de6e0782fc46eb42e69206664db705b8752e2",
+   "dps": "336740/5247",
+   "moved": [
+    [
+     "passive:363",
+     "base_cooldown_speed_+%",
+     15,
+     "unapplied row CooldownRecovery"
+    ]
+   ],
+   "plain_dps": "168370/3003",
+   "plain_rate": "500/3003",
+   "rate": "1000/5247",
+   "reasons": [],
+   "rule": "client-score/1+round3+mages-legacy+options+timing",
+   "skipped": [],
+   "status": "scored",
+   "timing": {
+    "cooldown": {
+     "base_us": 6006000,
+     "cooldown_us": 5247000,
+     "recovery_percent": 115,
+     "stored_uses": 1,
+     "stored_uses_added": 0,
+     "stored_uses_base": 1,
+     "uses_per_second": "1000/5247",
+     "uses_per_second_base": "500/3003"
+    },
+    "cost": {
+     "base_life_cost": false,
+     "converted_percent": 0,
+     "drain_per_minute": 0,
+     "life": 0,
+     "life_efficiency": 0,
+     "life_increase": 0,
+     "life_per_second": "0",
+     "mana": 99,
+     "mana_efficiency": 0,
+     "mana_increase": 0,
+     "mana_per_second": "1000/53",
+     "paid": 99,
+     "resource": "mana"
+    },
+    "duration": {
+     "0": {
+      "base_secondary_skill_effect_duration": {
+       "base_ms": 8000,
+       "increase": 0,
+       "ms": 8019
+      }
+     }
+    }
+   }
+  },
+  "frost_bomb_duration_and_cost": {
+   "consumed": [
+    [
+     "passive:2732",
+     "base_mana_cost_efficiency_+%",
+     8
+    ],
+    [
+     "passive:3567",
+     "base_mana_cost_-%",
+     -10
+    ],
+    [
+     "passive:71",
+     "skill_effect_duration_+%",
+     -4
+    ]
+   ],
+   "coverage": "4/5",
+   "coverage_before": "2/5",
+   "digest": "e06155aaf6cfc649f51dcd406d4ddd976eb082300de647793ba02d76e07de2cc",
+   "dps": "168370/3003",
+   "moved": [
+    [
+     "passive:2732",
+     "base_mana_cost_efficiency_+%",
+     8,
+     "unapplied row ManaCostEfficiency"
+    ],
+    [
+     "passive:71",
+     "skill_effect_duration_+%",
+     -4,
+     "unapplied row Duration"
+    ]
+   ],
+   "plain_dps": "168370/3003",
+   "plain_rate": "500/3003",
+   "rate": "500/3003",
+   "reasons": [],
+   "rule": "client-score/1+round3+mages-legacy+options+timing",
+   "skipped": [],
+   "status": "scored",
+   "timing": {
+    "cooldown": {
+     "base_us": 6006000,
+     "cooldown_us": 6006000,
+     "recovery_percent": 100,
+     "stored_uses": 1,
+     "stored_uses_added": 0,
+     "stored_uses_base": 1,
+     "uses_per_second": "500/3003",
+     "uses_per_second_base": "500/3003"
+    },
+    "cost": {
+     "base_life_cost": false,
+     "converted_percent": 0,
+     "drain_per_minute": 0,
+     "life": 0,
+     "life_efficiency": 0,
+     "life_increase": 0,
+     "life_per_second": "0",
+     "mana": 101,
+     "mana_efficiency": 8,
+     "mana_increase": 10,
+     "mana_per_second": "50500/3003",
+     "paid": 99,
+     "resource": "mana"
+    },
+    "duration": {
+     "0": {
+      "base_secondary_skill_effect_duration": {
+       "base_ms": 8000,
+       "increase": -4,
+       "ms": 7689
+      }
+     }
+    }
+   }
+  },
+  "frost_bomb_plain": {
+   "consumed": [],
+   "coverage": "1",
+   "coverage_before": "1",
+   "digest": "adb5684b81f59a41be376c5b0937baab90558ff31f0fff6883b840e71afd2141",
+   "dps": "168370/3003",
+   "moved": [],
+   "plain_dps": "168370/3003",
+   "plain_rate": "500/3003",
+   "rate": "500/3003",
+   "reasons": [],
+   "rule": "client-score/1+round3+mages-legacy+options+timing",
+   "skipped": [],
+   "status": "scored",
+   "timing": {
+    "cooldown": {
+     "base_us": 6006000,
+     "cooldown_us": 6006000,
+     "recovery_percent": 100,
+     "stored_uses": 1,
+     "stored_uses_added": 0,
+     "stored_uses_base": 1,
+     "uses_per_second": "500/3003",
+     "uses_per_second_base": "500/3003"
+    },
+    "cost": {
+     "base_life_cost": false,
+     "converted_percent": 0,
+     "drain_per_minute": 0,
+     "life": 0,
+     "life_efficiency": 0,
+     "life_increase": 0,
+     "life_per_second": "0",
+     "mana": 99,
+     "mana_efficiency": 0,
+     "mana_increase": 0,
+     "mana_per_second": "1500/91",
+     "paid": 99,
+     "resource": "mana"
+    },
+    "duration": {
+     "0": {
+      "base_secondary_skill_effect_duration": {
+       "base_ms": 8000,
+       "increase": 0,
+       "ms": 8019
+      }
+     }
+    }
+   }
+  }
+ }
+}

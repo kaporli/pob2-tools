@@ -11,13 +11,13 @@ Steam build 27491293, schema `b7b9b258b4eab7631890c5d75814ca0b4b25aaea7470f6549e
 
 | Category | Coverage | modeled | modeled_declared | partial | conditional | neutral | ignored | gate | missing | Units |
 |---|---|---|---|---|---|---|---|---|---|---|
-| overall (pooled) | 28.81% | 8316 | 107 | 681 | 625 | 34 | 102 | 2 | 19000 | 28867 |
-| skills | 10.09% | 765 | 0 | 12 | 0 | 0 | 0 | 0 | 6808 | 7585 |
+| overall (pooled) | 29.81% | 8605 | 107 | 681 | 625 | 34 | 102 | 2 | 18711 | 28867 |
+| skills | 11.33% | 859 | 0 | 12 | 0 | 0 | 0 | 0 | 6714 | 7585 |
 | supports | 9.82% | 152 | 0 | 10 | 0 | 34 | 102 | 2 | 1248 | 1548 |
-| mods | 35.81% | 4733 | 11 | 555 | 289 | 0 | 0 | 0 | 7629 | 13217 |
-| passives | 40.91% | 2666 | 96 | 104 | 336 | 0 | 0 | 0 | 3315 | 6517 |
-| balanced (mean of the four) | 24.16% | | | | | | | | | |
-| mechanic families (mean) | 23.86% | | | | | | | | | |
+| mods | 36.51% | 4825 | 11 | 555 | 289 | 0 | 0 | 0 | 7537 | 13217 |
+| passives | 42.49% | 2769 | 96 | 104 | 336 | 0 | 0 | 0 | 3212 | 6517 |
+| balanced (mean of the four) | 25.03% | | | | | | | | | |
+| mechanic families (mean) | 24.61% | | | | | | | | | |
 
 ## Entities
 
@@ -36,17 +36,17 @@ Steam build 27491293, schema `b7b9b258b4eab7631890c5d75814ca0b4b25aaea7470f6549e
 | skills | ascendancy trigger | 0.00% | 6 |
 | skills | gem delivery | 2.18% | 1605 |
 | skills | gem effect | 0.00% | 717 |
-| skills | gem hit | 19.64% | 2826 |
+| skills | gem hit | 22.26% | 2826 |
 | skills | gem trigger | 0.00% | 5 |
 | skills | item delivery | 2.26% | 664 |
 | skills | item effect | 0.00% | 326 |
-| skills | item hit | 19.28% | 529 |
+| skills | item hit | 22.12% | 529 |
 | skills | item trigger | 0.00% | 6 |
 | skills | passive delivery | 0.86% | 116 |
 | skills | passive effect | 0.00% | 72 |
-| skills | passive hit | 17.09% | 158 |
+| skills | passive hit | 20.25% | 158 |
 | supports | support | 9.82% | 1548 |
-| mods | abyssaleye socketed | 16.67% | 12 |
+| mods | abyssaleye socketed | 25.00% | 12 |
 | mods | congealedmist socketed | 0.00% | 1 |
 | mods | conqueror suffix | 2.11% | 95 |
 | mods | crafted prefix | 0.00% | 1 |
@@ -56,28 +56,28 @@ Steam build 27491293, schema `b7b9b258b4eab7631890c5d75814ca0b4b25aaea7470f6549e
 | mods | flask prefix | 51.85% | 81 |
 | mods | flask suffix | 72.50% | 40 |
 | mods | flask unique | 32.84% | 67 |
-| mods | idol bonded | 30.49% | 82 |
-| mods | idol socketed | 11.49% | 87 |
+| mods | idol bonded | 31.71% | 82 |
+| mods | idol socketed | 12.64% | 87 |
 | mods | item corrupted | 53.45% | 116 |
-| mods | item implicit | 19.15% | 376 |
-| mods | item prefix | 52.62% | 2041 |
-| mods | item suffix | 37.92% | 1287 |
-| mods | item unique | 31.48% | 6865 |
+| mods | item implicit | 19.68% | 376 |
+| mods | item prefix | 53.26% | 2041 |
+| mods | item suffix | 39.24% | 1287 |
+| mods | item unique | 32.08% | 6865 |
 | mods | jewel corrupted | 63.64% | 11 |
 | mods | jewel implicit | 0.00% | 1 |
 | mods | jewel prefix | 44.44% | 180 |
-| mods | jewel suffix | 45.13% | 226 |
-| mods | jewel unique | 28.78% | 622 |
+| mods | jewel suffix | 46.90% | 226 |
+| mods | jewel unique | 29.42% | 622 |
 | mods | reforged prefix | 0.00% | 21 |
 | mods | reforged suffix | 0.00% | 21 |
-| mods | rune bonded | 38.78% | 441 |
+| mods | rune bonded | 40.14% | 441 |
 | mods | rune socketed | 37.82% | 394 |
-| mods | soulcore socketed | 15.38% | 91 |
-| passives | ascendancy notable | 3.92% | 434 |
-| passives | ascendancy small | 52.56% | 234 |
+| mods | soulcore socketed | 17.58% | 91 |
+| passives | ascendancy notable | 4.84% | 434 |
+| passives | ascendancy small | 55.56% | 234 |
 | passives | keystone | 15.79% | 38 |
-| passives | notable | 33.93% | 1951 |
-| passives | small | 48.15% | 3859 |
+| passives | notable | 35.83% | 1951 |
+| passives | small | 49.57% | 3859 |
 | passives | socket | 0.00% | 1 |
 
 ## Mechanic families
@@ -91,8 +91,8 @@ Steam build 27491293, schema `b7b9b258b4eab7631890c5d75814ca0b4b25aaea7470f6549e
 | auras, buffs and reservation | 2.44% | 37 | 1519 |
 | light, visuals and other utility | 0.00% | 0 | 1235 |
 | accuracy, hit chance and weapon rules | 72.39% | 847 | 1170 |
-| leech, regeneration and recovery | 36.13% | 422 | 1168 |
-| skill timing: cooldown, duration, speed, cost | 41.45% | 468 | 1129 |
+| leech, regeneration and recovery | 41.10% | 480 | 1168 |
+| skill timing: cooldown, duration, speed, cost | 61.29% | 692 | 1129 |
 | shock, freeze, chill and electrocute | 27.58% | 302 | 1095 |
 | area, range and geometry | 34.36% | 335 | 975 |
 | charges and resource economy | 11.02% | 107 | 971 |
@@ -104,8 +104,8 @@ Steam build 27491293, schema `b7b9b258b4eab7631890c5d75814ca0b4b25aaea7470f6549e
 | item properties | 27.23% | 174 | 639 |
 | traps and mines | 0.31% | 2 | 637 |
 | bleeding and poison | 3.62% | 22 | 608 |
-| penetration and conversion | 10.33% | 62 | 600 |
-| movement and travel | 1.24% | 7 | 564 |
+| penetration and conversion | 11.33% | 68 | 600 |
+| movement and travel | 1.42% | 8 | 564 |
 | curses, marks and warcries | 2.36% | 13 | 551 |
 | map, atlas and league content | 18.65% | 91 | 488 |
 | block, parry and active defence | 0.65% | 3 | 460 |
@@ -134,16 +134,16 @@ Steam build 27491293, schema `b7b9b258b4eab7631890c5d75814ca0b4b25aaea7470f6549e
 | 8 | stun, pin and crowd control | 233 | 511 | 115 / 74 / 168 / 154 | no engine reader for this skill stat |
 | 9 | traps and mines | 231 | 635 | 533 / 20 / 38 / 44 | traps and mines: the engine has no delivery model |
 | 10 | light, visuals and other utility | 228 | 1235 | 199 / 14 / 684 / 338 | no description text |
-| 11 | skill timing: cooldown, duration, speed, cost | 225 | 661 | 395 / 40 / 117 / 109 | no engine reader for this skill stat |
-| 12 | flasks and charms | 224 | 354 | 9 / 21 / 241 / 83 | item-local stat |
+| 11 | flasks and charms | 224 | 354 | 9 / 21 / 241 / 83 | item-local stat |
+| 12 | skill timing: cooldown, duration, speed, cost | 216 | 437 | 301 / 40 / 64 / 32 | no engine reader for this skill stat |
 | 13 | bleeding and poison | 212 | 586 | 65 / 51 / 267 / 203 | open subject |
 | 14 | projectiles, chain and fork | 211 | 803 | 384 / 84 / 223 / 112 | no engine reader for this skill stat |
-| 15 | leech, regeneration and recovery | 202 | 746 | 7 / 32 / 530 / 177 | needs a declared kill rate (Scenario.kill_rate) |
+| 15 | leech, regeneration and recovery | 201 | 688 | 7 / 32 / 494 / 155 | needs a declared kill rate (Scenario.kill_rate) |
 | 16 | curses, marks and warcries | 193 | 538 | 169 / 46 / 198 / 125 | curses, marks and warcries: the engine has no effect model |
 | 17 | map, atlas and league content | 184 | 397 | 13 / 18 / 337 / 29 | open subject |
 | 18 | area, range and geometry | 182 | 640 | 267 / 42 / 196 / 135 | no engine reader for this skill stat |
 | 19 | conditions and enemy states | 172 | 428 | 132 / 4 / 141 / 151 | no engine reader for this skill stat |
-| 20 | penetration and conversion | 165 | 538 | 65 / 32 / 351 / 90 | open subject |
+| 20 | penetration and conversion | 163 | 532 | 65 / 32 / 349 / 86 | open subject |
 | 21 | damage scaling and elemental rules | 158 | 736 | 141 / 25 / 519 / 51 | no engine reader for this skill stat |
 | 22 | granted skills and slots | 142 | 424 | 4 / 2 / 338 / 80 | item-local stat |
 | 23 | block, parry and active defence | 137 | 457 | 29 / 19 / 264 / 145 | item-local stat |
@@ -155,7 +155,7 @@ Steam build 27491293, schema `b7b9b258b4eab7631890c5d75814ca0b4b25aaea7470f6549e
 | 29 | ignite and burning | 116 | 338 | 35 / 29 / 180 / 94 | no consumer for FlammabilityMagnitude |
 | 30 | life, mana and energy shield pools | 92 | 531 | 2 / 13 / 386 / 130 | Mana is scored only in an opt-in model |
 | 31 | armour break and enemy debuffs | 85 | 343 | 22 / 21 / 172 / 128 | open subject |
-| 32 | movement and travel | 53 | 557 | 369 / 6 / 105 / 77 | no engine reader for this skill stat |
+| 32 | movement and travel | 52 | 556 | 369 / 6 / 104 / 77 | no engine reader for this skill stat |
 | 33 | critical strikes | 41 | 75 | 0 / 10 / 53 / 12 | open subject |
 | 34 | skill gem levels and support slots | 35 | 254 | 0 / 10 / 242 / 2 | no consumer for SkillLevel |
 | 35 | attributes and requirements | 20 | 24 | 1 / 0 / 22 / 1 | open subject |
