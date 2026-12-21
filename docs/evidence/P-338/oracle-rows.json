@@ -1,0 +1,486 @@
+{
+ "comparison": [
+  [
+   "all",
+   "herald level",
+   18,
+   18,
+   "agree"
+  ],
+  [
+   "all",
+   "explosion crit chance (percent)",
+   14,
+   14.0,
+   "agree"
+  ],
+  [
+   "all",
+   "explosion crit multiplier",
+   2.15,
+   2.15,
+   "agree"
+  ],
+  [
+   "all",
+   "explosion damage per added chaos",
+   1.78794,
+   1.78794,
+   "agree"
+  ],
+  [
+   "all",
+   "Dreamer's Wrath use rate (per second)",
+   1.06,
+   1.766665842222607,
+   "differ"
+  ],
+  [
+   "area_damage",
+   "herald level",
+   18,
+   18,
+   "agree"
+  ],
+  [
+   "area_damage",
+   "explosion crit chance (percent)",
+   14,
+   14.0,
+   "agree"
+  ],
+  [
+   "area_damage",
+   "explosion crit multiplier",
+   2,
+   2.0,
+   "agree"
+  ],
+  [
+   "area_damage",
+   "explosion damage per added chaos",
+   1.3794,
+   1.3794,
+   "agree"
+  ],
+  [
+   "area_damage",
+   "Dreamer's Wrath use rate (per second)",
+   1,
+   1.6666666666666667,
+   "differ"
+  ],
+  [
+   "attack_damage",
+   "herald level",
+   18,
+   18,
+   "agree"
+  ],
+  [
+   "attack_damage",
+   "explosion crit chance (percent)",
+   14,
+   14.0,
+   "agree"
+  ],
+  [
+   "attack_damage",
+   "explosion crit multiplier",
+   2,
+   2.0,
+   "agree"
+  ],
+  [
+   "attack_damage",
+   "explosion damage per added chaos",
+   1.3794,
+   1.3794,
+   "agree"
+  ],
+  [
+   "attack_damage",
+   "Dreamer's Wrath use rate (per second)",
+   1,
+   1.6666666666666667,
+   "differ"
+  ],
+  [
+   "attack_speed",
+   "herald level",
+   18,
+   18,
+   "agree"
+  ],
+  [
+   "attack_speed",
+   "explosion crit chance (percent)",
+   14,
+   14.0,
+   "agree"
+  ],
+  [
+   "attack_speed",
+   "explosion crit multiplier",
+   2,
+   2.0,
+   "agree"
+  ],
+  [
+   "attack_speed",
+   "explosion damage per added chaos",
+   1.2654,
+   1.2654,
+   "agree"
+  ],
+  [
+   "attack_speed",
+   "Dreamer's Wrath use rate (per second)",
+   1.06,
+   1.766665842222607,
+   "differ"
+  ],
+  [
+   "base",
+   "herald level",
+   18,
+   18,
+   "agree"
+  ],
+  [
+   "base",
+   "explosion crit chance (percent)",
+   14,
+   14.0,
+   "agree"
+  ],
+  [
+   "base",
+   "explosion crit multiplier",
+   2,
+   2.0,
+   "agree"
+  ],
+  [
+   "base",
+   "explosion damage per added chaos",
+   1.2654,
+   1.2654,
+   "agree"
+  ],
+  [
+   "base",
+   "Dreamer's Wrath use rate (per second)",
+   1,
+   1.6666666666666667,
+   "differ"
+  ],
+  [
+   "base_level_100",
+   "herald level",
+   20,
+   20,
+   "agree"
+  ],
+  [
+   "base_level_100",
+   "explosion crit chance (percent)",
+   14,
+   14.0,
+   "agree"
+  ],
+  [
+   "base_level_100",
+   "explosion crit multiplier",
+   2,
+   2.0,
+   "agree"
+  ],
+  [
+   "base_level_100",
+   "explosion damage per added chaos",
+   1.2654,
+   1.2654,
+   "agree"
+  ],
+  [
+   "base_level_100",
+   "Dreamer's Wrath use rate (per second)",
+   1,
+   1.6666666666666667,
+   "differ"
+  ],
+  [
+   "chaos_damage",
+   "herald level",
+   18,
+   18,
+   "agree"
+  ],
+  [
+   "chaos_damage",
+   "explosion crit chance (percent)",
+   14,
+   14.0,
+   "agree"
+  ],
+  [
+   "chaos_damage",
+   "explosion crit multiplier",
+   2,
+   2.0,
+   "agree"
+  ],
+  [
+   "chaos_damage",
+   "explosion damage per added chaos",
+   1.4136,
+   1.4136,
+   "agree"
+  ],
+  [
+   "chaos_damage",
+   "Dreamer's Wrath use rate (per second)",
+   1,
+   1.6666666666666667,
+   "differ"
+  ],
+  [
+   "crit_multiplier",
+   "herald level",
+   18,
+   18,
+   "agree"
+  ],
+  [
+   "crit_multiplier",
+   "explosion crit chance (percent)",
+   14,
+   14.0,
+   "agree"
+  ],
+  [
+   "crit_multiplier",
+   "explosion crit multiplier",
+   2.15,
+   2.15,
+   "agree"
+  ],
+  [
+   "crit_multiplier",
+   "explosion damage per added chaos",
+   1.28871,
+   1.28871,
+   "agree"
+  ],
+  [
+   "crit_multiplier",
+   "Dreamer's Wrath use rate (per second)",
+   1,
+   1.6666666666666667,
+   "differ"
+  ],
+  [
+   "damage",
+   "herald level",
+   18,
+   18,
+   "agree"
+  ],
+  [
+   "damage",
+   "explosion crit chance (percent)",
+   14,
+   14.0,
+   "agree"
+  ],
+  [
+   "damage",
+   "explosion crit multiplier",
+   2,
+   2.0,
+   "agree"
+  ],
+  [
+   "damage",
+   "explosion damage per added chaos",
+   1.3794,
+   1.3794,
+   "agree"
+  ],
+  [
+   "damage",
+   "Dreamer's Wrath use rate (per second)",
+   1,
+   1.6666666666666667,
+   "differ"
+  ],
+  [
+   "melee_damage_no_effect",
+   "herald level",
+   18,
+   18,
+   "agree"
+  ],
+  [
+   "melee_damage_no_effect",
+   "explosion crit chance (percent)",
+   14,
+   14.0,
+   "agree"
+  ],
+  [
+   "melee_damage_no_effect",
+   "explosion crit multiplier",
+   2,
+   2.0,
+   "agree"
+  ],
+  [
+   "melee_damage_no_effect",
+   "explosion damage per added chaos",
+   1.2654,
+   1.2654,
+   "agree"
+  ],
+  [
+   "melee_damage_no_effect",
+   "Dreamer's Wrath use rate (per second)",
+   1,
+   1.6666666666666667,
+   "differ"
+  ]
+ ],
+ "engine": {
+  "all": {
+   "base_crit_pct": "14",
+   "crit_multiplier": "43/20",
+   "crit_pct": "14",
+   "damage_per_decay": "89397/50000",
+   "herald_base_level": 18,
+   "herald_level": 18,
+   "hit_pct": 100,
+   "reasons": [],
+   "speed_pct": 106,
+   "status": "scored",
+   "wrath_seconds": "283019/500000"
+  },
+  "area_damage": {
+   "base_crit_pct": "14",
+   "crit_multiplier": "2",
+   "crit_pct": "14",
+   "damage_per_decay": "6897/5000",
+   "herald_base_level": 18,
+   "herald_level": 18,
+   "hit_pct": 100,
+   "reasons": [],
+   "speed_pct": 100,
+   "status": "scored",
+   "wrath_seconds": "3/5"
+  },
+  "attack_damage": {
+   "base_crit_pct": "14",
+   "crit_multiplier": "2",
+   "crit_pct": "14",
+   "damage_per_decay": "6897/5000",
+   "herald_base_level": 18,
+   "herald_level": 18,
+   "hit_pct": 100,
+   "reasons": [],
+   "speed_pct": 100,
+   "status": "scored",
+   "wrath_seconds": "3/5"
+  },
+  "attack_speed": {
+   "base_crit_pct": "14",
+   "crit_multiplier": "2",
+   "crit_pct": "14",
+   "damage_per_decay": "6327/5000",
+   "herald_base_level": 18,
+   "herald_level": 18,
+   "hit_pct": 100,
+   "reasons": [],
+   "speed_pct": 106,
+   "status": "scored",
+   "wrath_seconds": "283019/500000"
+  },
+  "base": {
+   "base_crit_pct": "14",
+   "crit_multiplier": "2",
+   "crit_pct": "14",
+   "damage_per_decay": "6327/5000",
+   "herald_base_level": 18,
+   "herald_level": 18,
+   "hit_pct": 100,
+   "reasons": [],
+   "speed_pct": 100,
+   "status": "scored",
+   "wrath_seconds": "3/5"
+  },
+  "base_level_100": {
+   "base_crit_pct": "14",
+   "crit_multiplier": "2",
+   "crit_pct": "14",
+   "damage_per_decay": "6327/5000",
+   "herald_base_level": 20,
+   "herald_level": 20,
+   "hit_pct": 100,
+   "reasons": [],
+   "speed_pct": 100,
+   "status": "scored",
+   "wrath_seconds": "3/5"
+  },
+  "chaos_damage": {
+   "base_crit_pct": "14",
+   "crit_multiplier": "2",
+   "crit_pct": "14",
+   "damage_per_decay": "1767/1250",
+   "herald_base_level": 18,
+   "herald_level": 18,
+   "hit_pct": 100,
+   "reasons": [],
+   "speed_pct": 100,
+   "status": "scored",
+   "wrath_seconds": "3/5"
+  },
+  "crit_multiplier": {
+   "base_crit_pct": "14",
+   "crit_multiplier": "43/20",
+   "crit_pct": "14",
+   "damage_per_decay": "128871/100000",
+   "herald_base_level": 18,
+   "herald_level": 18,
+   "hit_pct": 100,
+   "reasons": [],
+   "speed_pct": 100,
+   "status": "scored",
+   "wrath_seconds": "3/5"
+  },
+  "damage": {
+   "base_crit_pct": "14",
+   "crit_multiplier": "2",
+   "crit_pct": "14",
+   "damage_per_decay": "6897/5000",
+   "herald_base_level": 18,
+   "herald_level": 18,
+   "hit_pct": 100,
+   "reasons": [],
+   "speed_pct": 100,
+   "status": "scored",
+   "wrath_seconds": "3/5"
+  },
+  "melee_damage_no_effect": {
+   "base_crit_pct": "14",
+   "crit_multiplier": "2",
+   "crit_pct": "14",
+   "damage_per_decay": "6327/5000",
+   "herald_base_level": 18,
+   "herald_level": 18,
+   "hit_pct": 100,
+   "reasons": [],
+   "speed_pct": 100,
+   "status": "scored",
+   "wrath_seconds": "3/5"
+  }
+ }
+}
