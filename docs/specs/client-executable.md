@@ -41,8 +41,10 @@ kept in the repo.
 | Skill-to-minion variety link | not client-side. Data link (skill and monster tables), no code path found. | |
 | Item-granted skill level | not client-side. Searched the stats registered for granting skills by item; none compute a level. | |
 
-"Not client-side" means: searched the data dump (#337) and the executable by stat index, by string and by constant, and found no
-computation. It does not prove the server holds none; it means the client does not.
+For every target both sides were searched: the data dump (`client_dump.py search` over `index.sqlite`: tables, text files, stat
+descriptions; e.g. `MonsterVarieties.AttackSpeed` is a plain i32 column, 1500 most common, with no unit text; `MonsterResistances` has
+24 rows of unnamed tier columns; Withered and Engulf hits are skill texts and stat sets) and the executable (by stat index, by string
+and by constant). "Not client-side" means no computation was found in either. It does not prove the server holds none; it means the client does not.
 
 Difference left as is: the sheet's deflect estimate truncates (`cvttss2si`) where the engine rounds, and the sheet's armour
 estimate rounds half away from zero. The engine rounds both. A change would be a new opt-in version; the sheet value is only an
