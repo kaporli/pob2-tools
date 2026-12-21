@@ -11,7 +11,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT / "scripts"), str(ROOT / "tests"), str(Path(__file__).resolve().parent)]
 import test_client_score as tcs  # noqa: E402
-from test_client_score import attack_engine, build, profile  # noqa: E402
+from test_client_score import ALL_V3, attack_engine, build, profile, v3_entry  # noqa: E402
 
 from pob2opt.catalog import stun as catalog  # noqa: E402
 from pob2opt.combat import stun as model  # noqa: E402
@@ -171,7 +171,7 @@ def test_a_missing_level_is_refused():
 
 # ---- stun taken -----------------------------------------------------------------------------------------------------------------
 
-def taken(*pairs, life=1000, es=0, damage=None, rate=1, evade=0, melee=False, **kw):
+def taken(*pairs, life=1000, es=0, damage=None, rate=0, evade=0, melee=False, **kw):
     return model.taken(SNAP, inputs(*pairs, **kw), life, es, damage or {"fire": 300}, rate, evade, melee)
 
 
@@ -199,13 +199,38 @@ def test_avoidance_and_immunity_remove_the_chance():
 
 
 def test_duration_is_the_base_scaled_by_duration_and_recovery_and_the_share_follows():
-    t = taken()
+    t = taken(rate=F(1, 100))              # so rare that the repeat rule is negligible
     assert t["duration_s"] == F(1, 2)
     assert taken(("stun_duration_on_self_+%", 100))["duration_s"] == 1
     assert taken(("base_stun_recovery_+%", 100))["duration_s"] == F(1, 4)
-    lam = F(3, 10)
-    assert t["stuns_per_s"] == lam and t["stunned_share"] == lam / 2 / (1 + lam / 2)
-    assert taken(evade=50)["stuns_per_s"] == lam / 2
+    lam = t["stuns_per_s"]
+    assert lam == F(1, 100) * t["chance_per_hit"] and t["stunned_share"] == lam / 2 / (1 + lam / 2)
+    assert abs(taken(rate=F(1, 100), evade=50)["stuns_per_s"] - lam / 2) < F(1, 10 ** 4)
+
+
+def test_each_recent_stun_raises_the_threshold_linearly_and_the_count_is_the_steady_state():
+    # Character.ot: 50 percent more threshold for each stun in the past 4 s, so the threshold is (100 + 50 N) / 100 times.
+    t = taken(rate=1)
+    n = t["recent_stuns"]
+    assert t["threshold_final_multiplier"] == 1 + n / 2
+    assert abs(n - 4 * t["stuns_per_s"]) < F(1, 10 ** 9)                    # N is the stuns in the 4 s window
+    assert abs(t["chance_per_hit"] - F(3, 10) / (1 + n / 2)) < F(1, 10 ** 9)   # the chance of the raised threshold
+    assert t["chance_per_hit"] < F(3, 10) and n > 0
+    assert taken(rate=0)["recent_stuns"] == 0 and taken(rate=0)["threshold_final_multiplier"] == 1
+
+
+def test_a_chance_the_ramp_pushes_under_the_minimum_rests_at_the_minimum():
+    t = taken(rate=10, damage={"fire": 200})                                # 20 percent before the ramp, 15 percent is the floor
+    assert t["chance_before_minimum"] == F(1, 5)
+    n = t["recent_stuns"]
+    assert F(1, 5) / (1 + n / 2) == F(15, 100)                              # the threshold has risen to where the chance is the minimum
+    assert abs(n - 4 * t["stuns_per_s"]) < F(1, 10 ** 9)
+    assert taken(rate=10, damage={"fire": 100})["stunned_share"] == 0
+
+
+def test_a_certain_stun_holds_the_cap_until_the_ramp_pulls_it_down():
+    t = taken(rate=F(1, 2), damage={"fire": 20000})                          # 20 times the threshold: still over 1 at N = 2
+    assert t["chance_per_hit"] == 1 and t["recent_stuns"] == 2 and t["threshold_final_multiplier"] == 2
 
 
 def test_condition_and_scope_stats_need_their_condition_or_weapon():
@@ -285,12 +310,61 @@ def test_unconsumed_stats_are_listed_as_skipped_not_read():
     assert [c[1] for c in out.consumed] == ["hit_damage_pin_multiplier_+%"] and "pin" in out.dealt
 
 
+# ---- bonuses against enemy states --------------------------------------------------------------------------------------------------
+
+HEAVY_ROW = v3_entry("SupHeavy", ("x_heavy", "Damage", "MORE", 50, None, (), ("against Heavy Stunned Enemies",), None))
+DAZED_ROW = v3_entry("SupDazed", ("x_dazed", "Damage", "MORE", 30, None, (), ("against Dazed Enemies",), None))
+STUNNED_ROW = v3_entry("SupStunned", ("x_stunned", "Damage", "MORE", 20, None, (), ("against Stunned Enemies",), None))
+OTHER_ROW = v3_entry("SupOther", ("x_other", "Damage", "MORE", 70, None, (), ("while on Low Life",), None))
+
+
+def state_scorer(*rows):
+    engine, costs = attack_engine((*ALL_V3, *rows), "v3")
+    return cs.ClientScorer(engine, costs, None, {"damage": "t"}, cs.THRESHOLD, stun=SNAP)
+
+
+def with_(*ids, **kw):
+    return build(supports=tuple((i, 1) for i in ids), **kw)
+
+
+def test_a_bonus_against_heavy_stunned_enemies_is_weighted_by_the_downtime():
+    s = state_scorer(HEAVY_ROW)
+    scenario = model.Scenario(enemy_level=1)
+    out = s.score_stun(with_("SupHeavy"), profile(), scenario)
+    plain = s.score(with_("SupHeavy"), profile()).dps
+    held = s.score(with_("SupHeavy", conditions=frozenset({"against Heavy Stunned Enemies"})), profile()).dps
+    assert held > plain and out.hit_dps == plain
+    d = out.enemy_downtime
+    assert abs(out.dps - (plain * (1 - d) + held * d) * (1 - out.player_stunned)) < F(1, 10 ** 8)
+    assert out.states == {"heavy": {"uptime": d, "words": ["against Heavy Stunned Enemies", "against Stunned Enemies"]}}
+    assert [c[1] for c in out.consumed] == ["Damage"]
+    assert out.coverage > s.score(with_("SupHeavy"), profile()).coverage
+    plain_out = state_scorer().score_stun(build(), profile(), scenario)
+    assert plain_out.states == {}
+
+
+def test_stunned_and_heavy_stunned_share_a_state_and_dazed_is_its_own():
+    s = state_scorer(STUNNED_ROW, DAZED_ROW)
+    daze = rows(("base_chance_to_daze_%", 100))
+    out = s.score_stun(with_("SupStunned", "SupDazed"), profile(), model.Scenario(enemy_level=1, stats=daze))
+    assert sorted(out.states) == ["dazed", "heavy"] and out.states["dazed"]["uptime"] > F(9, 10)
+    # without a daze chance the Dazed state has no uptime and is not used
+    assert sorted(s.score_stun(with_("SupStunned", "SupDazed"), profile(), model.Scenario(enemy_level=1)).states) == ["heavy"]
+
+
+def test_a_row_with_another_unmet_condition_or_a_declared_state_is_left_alone():
+    assert state_scorer(OTHER_ROW).score_stun(with_("SupOther"), profile(), model.Scenario(enemy_level=1)).states == {}
+    given = state_scorer(HEAVY_ROW).score_stun(with_("SupHeavy", conditions=frozenset({"against Heavy Stunned Enemies"})), profile(),
+                                               model.Scenario(enemy_level=1))
+    assert given.states == {}                              # the caller holds the state: no weighting on top
+
+
 # ---- coverage and the reference ---------------------------------------------------------------------------------------------------
 
 def test_the_coverage_claims_cover_the_vocabulary_and_name_what_is_only_partial():
     import coverage_map
     modeled, partial = coverage_map.stun_claims()
-    assert set(modeled) | set(partial) == set(catalog.VOCAB) and not set(modeled) & set(partial)
+    assert set(modeled) | set(partial) == set(catalog.VOCAB) | set(model.STATE_STATS) and not set(modeled) & set(partial)
     assert "stun_threshold_+%" in modeled and "hit_damage_pin_multiplier_+%" in partial
     assert all(reason for _, reason in partial.values())
 

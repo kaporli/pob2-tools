@@ -22,7 +22,7 @@ not the MCP server; the script restarts the engine every 12 builds).
 
 ## Snapshot digest (identical on Python 3.10 and 3.12)
 
-`catalog.stun/1`: `6ecef419a2db7beff4caceddb87929ad772f92ac6c25f786f2e710033da38561`.
+`catalog.stun/1`: `32ac52414240e4d5fd4a1741a04ec6979ab4cd3bed1fb26ee59da5cf5003e469`.
 
 ## Oracle result
 
@@ -33,10 +33,16 @@ percent increased, +100, both) and avoidance (25). Known differences: configured
 
 ## Real client run (`real-score.json`)
 
-A Witch level 90 with Fireball level 20 against the natural level 82 monster (poise threshold 236905), with six allocated nodes that carry stun
-stats (three of stun threshold, two of stun buildup, one more threshold).
+A Witch level 90 with Fireball level 20 against the natural level 82 monster (poise threshold 236905), with allocated nodes that carry stun
+stats. The Light Stun repeat rule (50 percent a stun in the past 4 s) is on: with the preset's fast, large hit the player is stunned
+about 4.2 times a second at a chance of 24 percent, so the stunned share is 25.8 percent (it was 41.7 percent before the rule).
 
-* `none_allocated`: enemy downtime 0.14 percent, the player stunned 41.7 percent of the time (the preset hit is large against a Witch's life).
-* `nodes`: 4 of the 6 stats move units from unread or unapplied to applied (score coverage 0 to 4/7); the threshold nodes cut the stunned share
-  to 35.2 percent; downtime 0.19 percent; survival time to death 0.6995 s against 0.6982 s without the enemy's downtime (the community score).
+* `none_allocated`: enemy downtime 0.14 percent, the player stunned 25.8 percent of the time.
+* `nodes`: six nodes (three of stun threshold, two of stun buildup, one more threshold); 4 of the 6 stats move units to applied (score
+  coverage 0 to 4/7); the threshold nodes cut the stunned share to 20.9 percent; downtime 0.19 percent; time to death 0.6995 s against
+  0.6982 s without the enemy's downtime (the community score).
+* `state_bonus_nodes`: five nodes with bonuses against enemy states (nodes 2645, 13696, 20008, 21070, 21945) against a level 1 enemy with a
+  declared 50 percent Daze chance and Pin: Heavy Stun uptime 73.9 percent, Daze uptime 96.4 percent. Four rows apply and count as read (three
+  Damage rows, 20, 15 and 75, and one CritMultiplier 15); score coverage 0 to 4/5. The fifth
+  (node 13696) is the mace one and stays unapplied without a mace.
 * `nodes_daze_unique`: a declared 25 percent Daze chance against a unique enemy (poise x6): downtime 0.044 percent, time to death 0.6985 s.

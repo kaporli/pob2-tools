@@ -23,6 +23,18 @@ from pob2opt.evaluation import client_score as cs  # noqa: E402
 PICK = ("hit_damage_stun_multiplier_+%", "stun_threshold_+%", "base_avoid_stun_%", "base_stun_recovery_+%")
 
 
+def state_nodes(sc):
+    """One passive node (the lowest graph id, at most two stats) for each stat whose rows need an enemy state."""
+    found = {}
+    for g in sorted(sc.passives, key=lambda k: int(k) if str(k).isdigit() else 0):
+        n = sc.passives[g]
+        if isinstance(n, dict) and "stats" in n and len(n["stats"]) <= 2:
+            for st, _ in n["stats"]:
+                if st in model.STATE_STATS and st not in found:
+                    found[st] = int(g)
+    return tuple(sorted(set(found.values())))
+
+
 def nodes(sc, count=6):
     """The first `count` passive nodes (by graph id) that carry one of the stats above and no other stat the vocabulary lacks."""
     found = []
@@ -55,6 +67,8 @@ def main(argv=None):
     plain = sc.score(build, enemy)
     cases = {"none_allocated": (plain_build, model.Scenario(enemy_level=82)),
              "nodes": (build, model.Scenario(enemy_level=82)),
+             "state_bonus_nodes": (cs.Build("Witch", 90, "FireballPlayer", 20, nodes=state_nodes(sc), rewards=None),
+                                   model.Scenario(enemy_level=1, pins=True, stats=(("declared", "base_chance_to_daze_%", 50),))),
              "nodes_daze_unique": (build, model.Scenario(enemy_level=82, rarity="unique",
                                                          stats=(("declared", "base_chance_to_daze_%", 25),)))}
     rows = {"hit_only": {"dps": str(plain.dps), "coverage": str(plain.coverage), "digest": plain.digest,
@@ -66,13 +80,13 @@ def main(argv=None):
         rows[name] = {"status": out.status, "reasons": out.reasons, "hit_dps": d["hit_dps"], "dps": d["dps"],
                       "enemy_downtime": d["enemy_downtime"], "player_stunned": d["player_stunned"],
                       "coverage_before": str(base.coverage), "coverage": d["coverage"], "moved": d["moved"], "consumed": d["consumed"],
-                      "skipped": d["skipped"], "dealt": d["dealt"], "taken": d["taken"], "survival": d["survival"],
+                      "skipped": d["skipped"], "states": d["states"], "dealt": d["dealt"], "taken": d["taken"], "survival": d["survival"],
                       "community_time_to_death": str(base.survival["time_to_death"]), "digest": d["digest"], "rule": d["rule"]}
         print(name, out.status, "downtime", float(out.enemy_downtime or 0), "player stunned", float(out.player_stunned or 0),
               "coverage", float(base.coverage), "->", float(out.coverage))
     if args.json:
         args.json.write_text(json.dumps({"build": {"class": "Witch", "level": 90, "skill": "FireballPlayer", "skill_level": 20,
-                                                    "nodes": list(picked), "enemy_level": 82},
+                                                    "nodes": list(picked), "state_nodes": list(state_nodes(sc)), "enemy_level": 82},
                                           "pins": dict(sc.pins), "rows": rows}, indent=1, sort_keys=True) + "\n",
                              encoding="utf-8", newline="\n")
     return 0

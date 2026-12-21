@@ -200,6 +200,7 @@ class StunScore:
     dealt: dict = field(default_factory=dict)
     taken: dict = field(default_factory=dict)
     survival: dict = field(default_factory=dict)
+    states: dict = field(default_factory=dict)
     consumed: tuple = ()
     skipped: tuple = ()
     moved: tuple = ()
@@ -764,7 +765,7 @@ class ClientScorer:
         time the enemy is Heavy Stunned; its hits stop meanwhile, so the survival is run again with the enemy's hit rate lowered by that
         share. Taken: the chance that a landing enemy hit Light Stuns the player (damage over the stun threshold, minus avoidance), its
         duration, and the share of time the player is stunned: the dps falls by that share and the block chance is off for it. The
-        result is reported beside `community`, which and `score()` and every digest stay as they were. A refused community score
+        result is reported beside `community`; `score()` and every digest stay as they were. A refused community score
         refuses this one."""
         snap = self.stun
         if snap is None:
@@ -809,15 +810,54 @@ class ClientScorer:
                     "survives": not s2.dies_before, "window_s": enemy.window_s, "enemy_hit_rate": _sig(ehit2.hit_rate)}
         applied = {"heavy", "taken"} | ({"pin"} if scenario.pins else set()) | ({"daze"} if dealt["daze"]["chance_per_hit"] else set())
         consumed, skipped = stun_module.used(inp, applied)
-        cov, moved = self._coverage_with_ailments(community, consumed, stun_module.ROW_NAMES)
-        dps = stun_module.tidy(community.dps * (1 - stunned))
+        weighted = self._state_weighting(build, enemy, community, {"heavy": down, "dazed": dealt["daze"]["uptime"],
+                                                                   "pinned": dealt["pin"]["downtime"] if "pin" in dealt else Fraction(0)})
+        if weighted["refused"]:
+            return StunScore(community, "refused", reasons=weighted["refused"], rule=rule)
+        consumed = list(consumed) + weighted["consumed"]
+        cov, moved = self._coverage_with_ailments(community, consumed, {**stun_module.ROW_NAMES, **stun_module.STATE_ROW_NAMES})
+        dps = stun_module.tidy(weighted["dps"] * (1 - stunned))
         down, stunned = stun_module.tidy(down), stun_module.tidy(stunned)
-        not_modelled = ("damage, critical and other bonuses against stunned, dazed and pinned enemies: not read",
+        not_modelled = ("bonuses against stunned, dazed and pinned enemies that the stat lexicon does not word as a simple condition: not read",
                         "player Heavy Stun (shield raise, parry, mounts, sprint): not modelled",
                         "enemy Light Stun: not modelled", "stun triggers (Cast when Stunned, on Heavy Stun skills): not modelled")
-        out = StunScore(community, "scored", dps, community.dps, down, stunned, dealt, taken, survival, tuple(consumed), tuple(skipped),
+        out = StunScore(community, "scored", dps, community.dps, down, stunned, dealt, taken, survival, weighted["states"], tuple(consumed), tuple(skipped),
                         moved, cov, cov >= self.threshold, not_modelled, (), rule)
         return replace(out, digest=content_hash(out.as_dict()))
+
+    def _state_weighting(self, build: Build, enemy: EnemyProfile, community: Score, uptimes):
+        """The dps weighted by the uptime of the enemy states (Heavy Stunned, Dazed, Pinned) that some hit rows need as a condition
+        (`combat.stun.state_rows`): each combination of the states, with the states independent, is scored with its condition words
+        and weighted by its probability. A dict: dps, the rows applied (`consumed`), the states used, a refusal."""
+        rows = stun_module.state_rows(community.unapplied, build.conditions)
+        out = {"dps": community.dps, "consumed": [], "states": {}, "refused": ()}
+        used = sorted({stun_module.STATE_WORDS[w] for _, words in rows for w in words if w in stun_module.STATE_WORDS
+                       and w not in build.conditions})
+        used = [s for s in used if uptimes[s] > 0]
+        if not used:
+            return out
+        words_of = {s: frozenset(w for w, st in stun_module.STATE_WORDS.items() if st == s) for s in used}
+        total, applied = Fraction(0), set()
+        for mask in range(1 << len(used)):
+            prob, conditions = Fraction(1), set(build.conditions)
+            for i, s in enumerate(used):
+                on = bool(mask >> i & 1)
+                prob *= uptimes[s] if on else 1 - uptimes[s]
+                if on:
+                    conditions |= words_of[s]
+            if prob == 0:
+                continue
+            got = self._score(replace(build, conditions=frozenset(conditions)), enemy)
+            if got.status != "scored":
+                out["refused"] = ("a stun state was not scored: " + "; ".join(got.reasons),)
+                return out
+            total += prob * got.dps
+            left = {tuple(u) for u in got.unapplied}
+            applied |= {tuple(u) for u, _ in rows if tuple(u) not in left}
+        out["dps"] = stun_module.tidy(total)
+        out["consumed"] = [(u[0], u[1], u[3]) for u in sorted(applied, key=str)]
+        out["states"] = {s: {"uptime": stun_module.tidy(uptimes[s]), "words": sorted(words_of[s])} for s in used}
+        return out
 
     def _coverage_with_ailments(self, score: Score, consumed, row_names=None):
         """(coverage, moved): the score's coverage with each stat the ailment model read counted as applied. A stat is either an

@@ -44,6 +44,7 @@ class Inputs:
         self.daze_chance = Fraction(0)
         self.daze_magnitude = Fraction(0)
         self.daze_duration = Fraction(0)
+        self.daze_permyriad = Fraction(0)
         self.threshold_inc = Fraction(0)
         self.threshold_add = Fraction(0)
         self.threshold_es_pct = Fraction(0)
@@ -59,7 +60,7 @@ class Inputs:
 
 
 _PART = {"buildup_inc": "heavy", "pin_inc": "pin", "pin_duration_inc": "pin", "daze_chance": "daze", "daze_magnitude": "daze",
-         "daze_duration": "daze"}
+         "daze_duration": "daze", "daze_permyriad": "daze"}
 
 
 def read_stats(snapshot, stats, melee=False, projectile=False, weapon_class=None, attack=False, conditions=frozenset()):
@@ -91,7 +92,7 @@ def read_stats(snapshot, stats, melee=False, projectile=False, weapon_class=None
             out.skipped.append((source, stat, value, "needs a " + " or ".join(WEAPON_SCOPE[stat]) + " in the main hand"))
             continue
         v = Fraction(value)
-        if role in ("buildup_inc", "pin_inc", "pin_duration_inc", "daze_chance", "daze_magnitude", "daze_duration", "threshold_inc",
+        if role in ("buildup_inc", "pin_inc", "pin_duration_inc", "daze_chance", "daze_magnitude", "daze_duration", "daze_permyriad", "threshold_inc",
                     "threshold_add", "threshold_es_pct", "avoid", "recovery_inc", "duration_self_inc"):
             setattr(out, role, getattr(out, role) + v)
         elif role == "threshold_from_es":
@@ -182,7 +183,11 @@ def _daze(snapshot, inp, rate_landing):
         return p, Fraction(0), Fraction(0)
     duration = r["daze_duration"] * max(Fraction(100) + inp.daze_duration, Fraction(0)) / 100
     uptime = _sig(1 - math.exp(-float(p * rate_landing * duration)))
-    extra = Fraction(r["daze_more_buildup"], 100) * max(Fraction(100) + inp.daze_magnitude, Fraction(0)) / 100
+    if inp.daze_permyriad:
+        # The build sets the buff's own stat: a final change of the threshold in permyriad, so the buildup is its inverse.
+        extra = Fraction(10000, 10000 + max(inp.daze_permyriad, Fraction(-9999))) - 1
+    else:
+        extra = Fraction(r["daze_more_buildup"], 100) * max(Fraction(100) + inp.daze_magnitude, Fraction(0)) / 100
     return p, extra, uptime
 
 
@@ -262,26 +267,76 @@ def dealt(snapshot, inp, scenario, hit, crit, crit_p, hit_p, rate, melee):
     return out
 
 
+RAMP_STAT = "light_stun_threshold_+%_final_per_number_of_times_stunned_in_past_duration_from_ot"
+RAMP_WINDOW = "x_ms_for_number_of_times_stunned_in_past_duration_from_ot"
+
+
 def taken(snapshot, inp, life, energy_shield, damage, hit_rate, evade_pct, melee):
     """The player side. damage: {type: damage taken from one landing hit} (after mitigation, before block); hit_rate: enemy hits a
-    second; evade_pct: chance to evade. A dict: chance per hit, duration, stunned share of the time."""
-    r, ot = snapshot["rules"], snapshot["ot"]["character"]
+    second; evade_pct: chance to evade. A dict: chance per hit, duration, stunned share.
+
+    Repeat rule (Character.ot): each stun in the past 4 s multiplies the threshold by one more 50 percent (linear: 100 + 50 x N). In
+    steady state N is 4 s times the stun rate and the rate depends on N, so N solves `s N^2 + N = window x rate x raw`. A chance
+    under the minimum is no stun: the count then rests where the chance equals the minimum, with stuns often enough to hold it."""
+    ot = snapshot["ot"]["character"]
     base = Fraction(energy_shield if inp.threshold_from_es else life)
     threshold = (base + inp.threshold_add + Fraction(energy_shield) * inp.threshold_es_pct / 100) * max(100 + inp.threshold_inc, 0) / 100
     mon = snapshot["ot"]["monster"]
     phys_w = 1 + Fraction(mon["physical_hit_damage_stun_multiplier_+%_final_from_ot"], 100)
     melee_w = 1 + Fraction(mon["melee_hit_damage_stun_multiplier_+%_final_from_ot"], 100) if melee else 1
     weighted = sum((_sig(v) * (phys_w if t == "physical" else 1) for t, v in damage.items()), Fraction(0)) * melee_w
-    raw = Fraction(1) if threshold <= 0 else min(weighted / threshold, Fraction(1))
+    raw0 = Fraction(10 ** 9) if threshold <= 0 else weighted / threshold      # uncapped: the ramp can bring it under 1
     minimum = Fraction(snapshot["constants"]["LightStunMinimumChancePlayer"], 100)
     avoid = Fraction(100) if inp.cannot_stun or inp.cannot_light_stun else min(inp.avoid, Fraction(100))
-    chance = (raw if raw >= minimum else Fraction(0)) * (100 - avoid) / 100
+    keep = (100 - avoid) / 100
     duration = (Fraction(ot["stun_base_duration_override_ms"], 1000) * max(100 + inp.duration_self_inc, Fraction(0)) / 100
                 / max(Fraction(100) + inp.recovery_inc, Fraction(1)) * 100)
+    step, window = Fraction(ot[RAMP_STAT], 100), Fraction(ot[RAMP_WINDOW], 1000)
+    rate = Fraction(hit_rate) * (1 - Fraction(evade_pct) / 100) * keep      # stuns a second at chance 1
+    n, p = Fraction(0), min(raw0, Fraction(1)) if min(raw0, Fraction(1)) >= minimum else Fraction(0)
+    if p and rate > 0 and step > 0:
+        n = window * rate
+        if raw0 / (1 + step * n) >= 1:
+            p = Fraction(1)
+        else:
+            n = _sig((-1 + math.sqrt(1 + 4 * float(step * window * rate * raw0))) / (2 * float(step)))
+            p = raw0 / (1 + step * n)
+            if p < minimum:
+                n = (raw0 / minimum - 1) / step
+                p = n / (window * rate)
+    elif p and rate > 0:
+        n = window * rate * p
+    chance = keep * p
     lam = Fraction(hit_rate) * (1 - Fraction(evade_pct) / 100) * chance
-    stunned = lam * duration / (1 + lam * duration)
-    return {"threshold": threshold, "weighted_damage": weighted, "chance_before_minimum": raw, "chance_per_hit": chance, "avoid": avoid,
-            "duration_s": duration, "stuns_per_s": lam, "stunned_share": stunned}
+    return {"threshold": threshold, "weighted_damage": weighted, "chance_before_minimum": min(raw0, Fraction(1)), "chance_per_hit": chance,
+            "avoid": avoid, "recent_stuns": n, "threshold_final_multiplier": 1 + step * n, "duration_s": duration,
+            "stuns_per_s": lam, "stunned_share": lam * duration / (1 + lam * duration)}
+
+
+# Conditions of the hit rows that name an enemy state, as the stat lexicon words them (the game's words, verbatim), and the state each
+# one means. A Stunned enemy is taken as Heavy Stunned (the Light Stun of an enemy is not modelled), so both words share a state.
+STATE_WORDS = {"against Heavy Stunned Enemies": "heavy", "against Stunned Enemies": "heavy",
+               "against Dazed Enemies": "dazed", "against Pinned Enemies": "pinned"}
+# Mod and passive stats whose rows those words enable and the hit path applies once the condition holds.
+STATE_STATS = {"damage_+%_vs_dazed_enemies": "dazed", "hit_damage_+%_against_pinned_enemies": "pinned",
+               "critical_strike_multiplier_+_vs_stunned_enemies": "heavy",
+               "projectile_damage_+%_against_heavy_stunned_enemies": "heavy",
+               "passive_tree_mace_damage_+%_final_vs_heavy_stunned_enemies": "heavy"}
+# Row names (the lexicon's) of those stats, for moving their units to applied in a score's coverage.
+STATE_ROW_NAMES = {"Damage": ("Damage",), "CritMultiplier": ("CritMultiplier",)}
+
+
+def state_rows(unapplied, held):
+    """[(unapplied entry, words)] of the rows whose only unmet conditions name an enemy state; held: conditions already given."""
+    out = []
+    for u in unapplied:
+        reason = u[4] if len(u) > 4 else ""
+        if not str(reason).startswith("requires "):
+            continue
+        words = str(reason)[len("requires "):].split(", ")
+        if all(w in STATE_WORDS or w in held for w in words) and any(w in STATE_WORDS and w not in held for w in words):
+            out.append((u, words))
+    return out
 
 
 READER = "stun model (opt-in, score_stun)"
@@ -298,7 +353,7 @@ PARTIAL = {
 def claims():
     """{stat id: reader} of the mod and passive stats the scorer consumes (the coverage map imports it)."""
     from ..catalog.stun import VOCAB
-    return {s: READER for s in sorted(VOCAB) if s not in PARTIAL}
+    return {s: READER for s in sorted({*VOCAB, *STATE_STATS}) if s not in PARTIAL}
 
 
 def partial_claims():

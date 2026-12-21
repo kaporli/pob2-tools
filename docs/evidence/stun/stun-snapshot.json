@@ -19,11 +19,13 @@
  "ot": {
   "character": {
    "base_heavy_stun_duration_ms": 3000,
+   "light_stun_threshold_+%_final_per_number_of_times_stunned_in_past_duration_from_ot": 50,
    "melee_hit_damage_stun_multiplier_+%_final_from_ot": 50,
    "physical_hit_damage_stun_multiplier_+%_final_from_ot": 50,
    "poise_decay_%_per_second": 50,
    "poise_decay_delay_ms": 2000,
-   "stun_base_duration_override_ms": 500
+   "stun_base_duration_override_ms": 500,
+   "x_ms_for_number_of_times_stunned_in_past_duration_from_ot": 4000
   },
   "monster": {
    "base_heavy_stun_duration_ms": 2000,
@@ -231,6 +233,9 @@
   },
   "daze_magnitude_+%": {
    "wording": "{0}% increased [BuffMagnitude|Magnitude] of [Daze]"
+  },
+  "dazed_stun_threshold_+permyriad_final": {
+   "wording": ""
   },
   "hit_damage_pin_multiplier_+%": {
    "wording": "{0}% increased [Pinned|Pin] Buildup"

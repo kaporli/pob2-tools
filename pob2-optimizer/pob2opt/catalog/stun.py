@@ -10,7 +10,7 @@ What the client holds, and where:
 * DefaultMonsterStats `PoiseThreshold` per monster level and MonsterVarieties `PoiseThreshold` (percent of that level's row);
 * the monster rarity modifiers (`MonsterMagic2`, `MonsterRare2`, `MonsterUnique2`: stat `poise_threshold_+%_final_from_rarity`);
 * Metadata/Monsters/Monster.ot and Metadata/Characters/Character.ot: stun bonuses by damage type, base heavy stun duration, base light
-  stun duration, poise decay delay and rate;
+  stun duration, poise decay delay and rate; in Character.ot also the Light Stun repeat rule (50 percent a stun in the past 4000 ms);
 * the stat ids this model reads; each must exist in the Stats table.
 `catalog.monster_varieties/1` is not changed: the variety poise column is stored here, by variety id.
 Not found in the client in a readable form: what `LightStunRatioScale` and `LightStunRatioScalePlayer` scale (searched GameConstants,
@@ -35,6 +35,9 @@ CONSTANTS = ("LightStunMinimumChance", "LightStunRatioScale", "LightStunMinimumC
 POPUPS = ("Stun", "LightStun", "HeavyStun", "HeavyStunPlayer", "StunThreshold", "PrimedStun", "Daze", "Pinned", "Cold")
 OT_STATS = ("melee_hit_damage_stun_multiplier_+%_final_from_ot", "physical_hit_damage_stun_multiplier_+%_final_from_ot",
             "base_heavy_stun_duration_ms", "poise_decay_delay_ms", "poise_decay_%_per_second", "stun_base_duration_override_ms")
+# Character.ot only: the Light Stun repeat rule on the player (each stun in the past `x_ms` raises the threshold, a final increase).
+OT_CHARACTER = ("light_stun_threshold_+%_final_per_number_of_times_stunned_in_past_duration_from_ot",
+                "x_ms_for_number_of_times_stunned_in_past_duration_from_ot")
 RARITIES = {"magic": "MonsterMagic2", "rare": "MonsterRare2", "unique": "MonsterUnique2"}
 RARITY_STAT = "poise_threshold_+%_final_from_rarity"
 TABLES = (("GameConstants", ("Id", "Value", "Divisor")),
@@ -58,6 +61,7 @@ VOCAB = {
     "quarterstaff_hit_damage_stun_multiplier_+%": ("buildup_inc", False),
     "hit_damage_pin_multiplier_+%": ("pin_inc", False),
     "pin_duration_+%": ("pin_duration_inc", False),
+    "dazed_stun_threshold_+permyriad_final": ("daze_permyriad", False),
     "base_chance_to_daze_%": ("daze_chance", False),
     "local_weapon_daze_chance_%": ("daze_chance", True),
     "daze_magnitude_+%": ("daze_magnitude", False),
@@ -144,7 +148,7 @@ def build(constants, popups, levels, varieties, rarity, ot, stat_ids, csd_text):
     """The snapshot body (pure; `capture` reads the tables). constants: {id: (value, divisor)}; levels: [(level, poise)];
     varieties: [[id, poise]]; rarity: {rarity: percent}; ot: {"monster": {...}, "character": {...}}."""
     known = set(stat_ids)
-    missing = [s for s in (*STATS, *OT_STATS, RARITY_STAT) if s not in known]
+    missing = [s for s in (*STATS, *OT_STATS, *OT_CHARACTER, RARITY_STAT) if s not in known]
     if missing:
         raise ValueError("stats missing from the client: " + ", ".join(missing))
     for name in CONSTANTS:
@@ -157,6 +161,9 @@ def build(constants, popups, levels, varieties, rarity, ot, stat_ids, csd_text):
         lacking = [x for x in OT_STATS if x not in ot[who]]
         if lacking:
             raise ValueError(f"the {who} object file lacks " + ", ".join(lacking))
+    lacking = [x for x in OT_CHARACTER if x not in ot["character"]]
+    if lacking:
+        raise ValueError("the character object file lacks " + ", ".join(lacking))
     chp = ot["character"]
     if (chp["physical_hit_damage_stun_multiplier_+%_final_from_ot"] != rules["player_physical_more"]
             or chp["melee_hit_damage_stun_multiplier_+%_final_from_ot"] != rules["player_physical_more"]
@@ -200,7 +207,7 @@ def capture(install, tools):
     if sorted(rarity) != sorted(RARITIES):
         raise ValueError("a monster rarity modifier lacks " + RARITY_STAT)
     levels = [(int(r["DisplayLevel"]), r["PoiseThreshold"]) for r in t["DefaultMonsterStats"]]
-    ot = {"monster": parse_ot(raw["contents"][MONSTER_OT], OT_STATS), "character": parse_ot(raw["contents"][CHARACTER_OT], OT_STATS)}
+    ot = {"monster": parse_ot(raw["contents"][MONSTER_OT], OT_STATS), "character": parse_ot(raw["contents"][CHARACTER_OT], OT_STATS + OT_CHARACTER)}
     body = build(constants, popups, levels, [(r["Id"], r["PoiseThreshold"]) for r in t["MonsterVarieties"]], rarity, ot, ids,
                  raw["contents"][CSD])
     return {**body, "sources": {"steam_build": build_id, "tools": versions, "schema_sha256": digest,
