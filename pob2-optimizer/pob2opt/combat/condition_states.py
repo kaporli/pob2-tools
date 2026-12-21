@@ -254,7 +254,8 @@ def _es_recharge(info, facts, scenario):
     rate = facts.enemy_hit_rate if scenario.enemy_hits else None
     if not rate:
         return 0.0, "sources", {"note": "no enemy hits: no Energy Shield is lost, so no recharge starts"}
-    delay = kw["es_recharge_delay_s"] / max(0.01, 1 + facts.stat_totals.get("energy_shield_delay_-%", 0) / 100)
+    rec = (s.get("recovery") or {}).get("recharge_delay_s")  # the leech model's delay (sooner and faster start stats applied) when it is on
+    delay = rec if rec is not None else kw["es_recharge_delay_s"] / max(0.01, 1 + facts.stat_totals.get("energy_shield_delay_-%", 0) / 100)
     gap = 1.0 / rate
     return max(0.0, min(float(info[3]), gap - delay)) / gap, "sources", {
         "delay_s": delay, "seconds_between_hits": gap, "note": "regular enemy hits; the recharge starts a delay after the last loss (sooner-start stats not read)"}
@@ -297,15 +298,21 @@ def _leech(kind, facts, rates):
     hit = rates["hit"]
     if not kw or "leech_seconds" not in kw:
         return 0.0, "no source", {"note": "needs the condition keywords snapshot (/2)"}
-    have = {st for st, v in facts.stat_totals.items() if v and _LEECH_STAT.search(st) and not st.startswith("virtual_")
-            and (kind == "any" or "life_leech" in st)}
+    rec = ((facts.survival or {}).get("recovery") or {}).get("leech")
+    if rec is not None:  # the leech model is on (ClientScorer(leech=)): it matched the stats to the skill's damage types, scope and the enemy's resistance
+        have = {r for r, row in rec.items() if row.get("rate", 0) > 0 and (kind == "any" or r == "life")}
+        source = "leech model (combat.leech)"
+    else:
+        have = {st for st, v in facts.stat_totals.items() if v and _LEECH_STAT.search(st) and not st.startswith("virtual_")
+                and (kind == "any" or "life_leech" in st)}
+        source = "leech stats of the build (damage types not matched to the skill's)"
     if not have:
-        return 0.0, "no source", {"note": "no leech stat in the build"}
+        return 0.0, "no source", {"note": "no leech in the build"}
     if hit.kind != "trial":
         return 0.0, "no source", {"note": "no hit stream"}
     u = 1.0 - up.stream_miss(hit, kw["leech_seconds"])
-    return u, "sources", {"stats": sorted(have)[:6], "instance_s": kw["leech_seconds"],
-                          "note": "a hit with a leech stat starts one second of recovery; damage types of the stat are not matched to the skill"}
+    return u, "sources", {"leeching": sorted(have)[:6], "instance_s": kw["leech_seconds"], "source": source,
+                          "note": "a hit with leech starts one second of recovery; recovery that stops at full pools is not modelled (an upper bound)"}
 
 
 def _recent_count(info, facts, rates, scenario, window_s, recently_s=4):

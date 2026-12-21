@@ -1,0 +1,485 @@
+{
+ "rows": [
+  {
+   "agree": true,
+   "differs": null,
+   "engine": {
+    "LifeLeechAmountTotal": 0.27234991343283566,
+    "LifeLeechDuration": 1.0,
+    "LifeLeechInstances": 0.83333333333333,
+    "LifeLeechInstantProportion": 0.0,
+    "LifeLeechRateTotal": 0.22695826119402882
+   },
+   "kind": "spell",
+   "pob": {
+    "LifeLeechAmountTotal": 0.27234991343284,
+    "LifeLeechDuration": 1,
+    "LifeLeechInstances": 0.83333333333333,
+    "LifeLeechInstantProportion": 0,
+    "LifeLeechRateTotal": 0.22695826119403
+   },
+   "row": "spell_life_leech"
+  },
+  {
+   "agree": true,
+   "differs": null,
+   "engine": {
+    "LifeLeechAmountTotal": 0.32681989611940276,
+    "LifeLeechDuration": 1.0,
+    "LifeLeechInstances": 0.83333333333333,
+    "LifeLeechInstantProportion": 0.0,
+    "LifeLeechRateTotal": 0.27234991343283455
+   },
+   "kind": "spell",
+   "pob": {
+    "LifeLeechAmountTotal": 0.3268198961194,
+    "LifeLeechDuration": 1,
+    "LifeLeechInstances": 0.83333333333333,
+    "LifeLeechInstantProportion": 0,
+    "LifeLeechRateTotal": 0.27234991343284
+   },
+   "row": "spell_leech_amount_increase"
+  },
+  {
+   "agree": true,
+   "differs": null,
+   "engine": {
+    "LifeLeechAmountTotal": 0.27234991343283566,
+    "LifeLeechDuration": 0.8,
+    "LifeLeechInstances": 0.6666666666666641,
+    "LifeLeechInstantProportion": 0.0,
+    "LifeLeechRateTotal": 0.22695826119402882
+   },
+   "kind": "spell",
+   "pob": {
+    "LifeLeechAmountTotal": 0.27234991343284,
+    "LifeLeechDuration": 0.8,
+    "LifeLeechInstances": 0.66666666666667,
+    "LifeLeechInstantProportion": 0,
+    "LifeLeechRateTotal": 0.22695826119403
+   },
+   "row": "spell_leech_faster"
+  },
+  {
+   "agree": true,
+   "differs": null,
+   "engine": {
+    "LifeLeechAmountTotal": 0.27234991343283566,
+    "LifeLeechDuration": 0.8,
+    "LifeLeechInstances": 0.6666666666666641,
+    "LifeLeechInstantProportion": 0.0,
+    "LifeLeechRateTotal": 0.22695826119402882
+   },
+   "kind": "spell",
+   "pob": {
+    "LifeLeechAmountTotal": 0.27234991343284,
+    "LifeLeechDuration": 0.8,
+    "LifeLeechInstances": 0.66666666666667,
+    "LifeLeechInstantProportion": 0,
+    "LifeLeechRateTotal": 0.22695826119403
+   },
+   "row": "spell_leech_all_faster"
+  },
+  {
+   "agree": true,
+   "differs": null,
+   "engine": {
+    "LifeLeechAmountTotal": 0.27234991343283566,
+    "LifeLeechDuration": 1.0,
+    "LifeLeechInstances": 0.83333333333333,
+    "LifeLeechInstantProportion": 0.4,
+    "LifeLeechRateTotal": 0.2269582611940288
+   },
+   "kind": "spell",
+   "pob": {
+    "LifeLeechAmountTotal": 0.27234991343284,
+    "LifeLeechDuration": 1,
+    "LifeLeechInstances": 0.83333333333333,
+    "LifeLeechInstantProportion": 0.4,
+    "LifeLeechRateTotal": 0.22695826119403
+   },
+   "row": "spell_leech_instant_part"
+  },
+  {
+   "agree": false,
+   "differs": "PoB caps the lowest and the highest roll of the hit apart, where the type ratios differ (a 0.005 percent difference here); the engine caps the normal and the critical hit",
+   "engine": {
+    "LifeLeechAmountTotal": 27.360000000000007,
+    "LifeLeechDuration": 1.0,
+    "LifeLeechInstances": 0.83333333333333,
+    "LifeLeechInstantProportion": 0.0,
+    "LifeLeechRateTotal": 22.799999999999915
+   },
+   "kind": "spell",
+   "pob": {
+    "LifeLeechAmountTotal": 27.358593921072,
+    "LifeLeechDuration": 1,
+    "LifeLeechInstances": 0.83333333333333,
+    "LifeLeechInstantProportion": 0,
+    "LifeLeechRateTotal": 22.79882826756
+   },
+   "row": "spell_leech_damage_cap"
+  },
+  {
+   "agree": true,
+   "differs": null,
+   "engine": {
+    "LifeLeechAmountTotal": 1.1708945999999998,
+    "LifeLeechDuration": 1.0,
+    "LifeLeechInstances": 0.83333333333333,
+    "LifeLeechInstantProportion": 0.0,
+    "LifeLeechRateTotal": 0.9757454999999959
+   },
+   "kind": "spell",
+   "pob": {
+    "LifeLeechAmountTotal": 1.1708946,
+    "LifeLeechDuration": 1,
+    "LifeLeechInstances": 0.83333333333333,
+    "LifeLeechInstantProportion": 0,
+    "LifeLeechRateTotal": 0.9757455
+   },
+   "row": "spell_leech_enemy_level_60"
+  },
+  {
+   "agree": true,
+   "differs": null,
+   "engine": {
+    "LifeLeechAmountTotal": 4.9823721712296525,
+    "LifeLeechDuration": 1.0,
+    "LifeLeechInstances": 0.83333333333333,
+    "LifeLeechInstantProportion": 0.0,
+    "LifeLeechRateTotal": 4.151976809358027
+   },
+   "kind": "spell",
+   "pob": {
+    "LifeLeechAmountTotal": 4.9823721712296,
+    "LifeLeechDuration": 1,
+    "LifeLeechInstances": 0.83333333333333,
+    "LifeLeechInstantProportion": 0,
+    "LifeLeechRateTotal": 4.151976809358
+   },
+   "row": "spell_leech_enemy_level_30"
+  },
+  {
+   "agree": true,
+   "differs": null,
+   "engine": {
+    "LifeOnHitRate": 4.16666666666665
+   },
+   "kind": "spell",
+   "pob": {
+    "LifeOnHitRate": 4.1666666666667
+   },
+   "row": "spell_life_on_hit"
+  },
+  {
+   "agree": false,
+   "differs": "more than one leech instance at a time: PoB takes the strongest roll of the instances, the engine the average hit (the client states no such rule)",
+   "engine": {
+    "LifeLeechAmountTotal": 0.06373063125000002,
+    "LifeLeechDuration": 1.0,
+    "LifeLeechInstances": 1.19,
+    "LifeLeechInstantProportion": 0.0,
+    "LifeLeechRateTotal": 0.06373063125000002
+   },
+   "kind": "attack",
+   "pob": {
+    "LifeLeechAmountTotal": 0.06544437944784,
+    "LifeLeechDuration": 1,
+    "LifeLeechInstances": 1.19,
+    "LifeLeechInstantProportion": 0,
+    "LifeLeechRateTotal": 0.06544437944784
+   },
+   "row": "attack_life_leech"
+  },
+  {
+   "agree": false,
+   "differs": "more than one leech instance at a time: PoB takes the strongest roll of the instances, the engine the average hit (the client states no such rule)",
+   "engine": {
+    "LifeLeechAmountTotal": 0.03186531562500001,
+    "LifeLeechDuration": 1.0,
+    "LifeLeechInstances": 1.19,
+    "LifeLeechInstantProportion": 0.0,
+    "LifeLeechRateTotal": 0.03186531562500001
+   },
+   "kind": "attack",
+   "pob": {
+    "LifeLeechAmountTotal": 0.03272218972392,
+    "LifeLeechDuration": 1,
+    "LifeLeechInstances": 1.19,
+    "LifeLeechInstantProportion": 0,
+    "LifeLeechRateTotal": 0.03272218972392
+   },
+   "row": "attack_local_life_leech"
+  },
+  {
+   "agree": false,
+   "differs": "more than one leech instance at a time: PoB takes the strongest roll of the instances, the engine the average hit (the client states no such rule)",
+   "engine": {
+    "LifeLeechAmountTotal": 0.09559594687500002,
+    "LifeLeechDuration": 1.0,
+    "LifeLeechInstances": 1.19,
+    "LifeLeechInstantProportion": 0.0,
+    "LifeLeechRateTotal": 0.09559594687500002
+   },
+   "kind": "attack",
+   "pob": {
+    "LifeLeechAmountTotal": 0.09816656917176,
+    "LifeLeechDuration": 1,
+    "LifeLeechInstances": 1.19,
+    "LifeLeechInstantProportion": 0,
+    "LifeLeechRateTotal": 0.09816656917176
+   },
+   "row": "attack_amulet_and_local_leech"
+  },
+  {
+   "agree": true,
+   "differs": null,
+   "engine": {
+    "LifeLeechAmountTotal": 0.03186531562500001,
+    "LifeLeechDuration": 0.0,
+    "LifeLeechInstances": 0.0,
+    "LifeLeechInstantProportion": 1.0,
+    "LifeLeechRateTotal": 0.03791972559375001
+   },
+   "kind": "attack",
+   "pob": {
+    "LifeLeechAmountTotal": 0.031865315625,
+    "LifeLeechDuration": 0,
+    "LifeLeechInstances": 0,
+    "LifeLeechInstantProportion": 1,
+    "LifeLeechRateTotal": 0.03791972559375
+   },
+   "row": "attack_local_instant"
+  },
+  {
+   "agree": false,
+   "differs": "more than one leech instance at a time: PoB takes the strongest roll of the instances, the engine the average hit (the client states no such rule)",
+   "engine": {
+    "ManaLeechAmountTotal": 0.06373063125000002,
+    "ManaLeechDuration": 1.0,
+    "ManaLeechInstances": 1.19,
+    "ManaLeechInstantProportion": 0.0,
+    "ManaLeechRateTotal": 0.06373063125000002
+   },
+   "kind": "attack",
+   "pob": {
+    "ManaLeechAmountTotal": 0.06544437944784,
+    "ManaLeechDuration": 1,
+    "ManaLeechInstances": 1.19,
+    "ManaLeechInstantProportion": 0,
+    "ManaLeechRateTotal": 0.06544437944784
+   },
+   "row": "attack_mana_leech"
+  },
+  {
+   "agree": true,
+   "differs": null,
+   "engine": {
+    "ManaLeechAmountTotal": 0.08284982062500003,
+    "ManaLeechDuration": 0.8333333333333334,
+    "ManaLeechInstances": 0.9916666666666667,
+    "ManaLeechInstantProportion": 0.0,
+    "ManaLeechRateTotal": 0.09859128654375003
+   },
+   "kind": "attack",
+   "pob": {
+    "ManaLeechAmountTotal": 0.082849820625,
+    "ManaLeechDuration": 0.83333333333333,
+    "ManaLeechInstances": 0.99166666666667,
+    "ManaLeechInstantProportion": 0,
+    "ManaLeechRateTotal": 0.09859128654375
+   },
+   "row": "attack_mana_leech_amount_rate"
+  },
+  {
+   "agree": true,
+   "differs": null,
+   "engine": {
+    "LifeOnHitRate": 5.949999999999999
+   },
+   "kind": "attack",
+   "pob": {
+    "LifeOnHitRate": 5.95
+   },
+   "row": "attack_life_on_hit"
+  },
+  {
+   "agree": true,
+   "differs": null,
+   "engine": {
+    "LifeOnHitRate": 5.949999999999999
+   },
+   "kind": "attack",
+   "pob": {
+    "LifeOnHitRate": 5.95
+   },
+   "row": "attack_local_life_on_hit"
+  },
+  {
+   "agree": true,
+   "differs": null,
+   "engine": {
+    "ManaOnHitRate": 4.76
+   },
+   "kind": "attack",
+   "pob": {
+    "ManaOnHitRate": 4.76
+   },
+   "row": "attack_mana_on_hit"
+  },
+  {
+   "agree": false,
+   "differs": "more than one leech instance at a time: PoB takes the strongest roll of the instances, the engine the average hit (the client states no such rule)",
+   "engine": {
+    "LifeLeechAmountTotal": 0.11721088125000005,
+    "LifeLeechDuration": 1.0,
+    "LifeLeechInstances": 1.19,
+    "LifeLeechInstantProportion": 0.0,
+    "LifeLeechRateTotal": 0.11721088125000005
+   },
+   "kind": "attack",
+   "pob": {
+    "LifeLeechAmountTotal": 0.12073711608848,
+    "LifeLeechDuration": 1,
+    "LifeLeechInstances": 1.19,
+    "LifeLeechInstantProportion": 0,
+    "LifeLeechRateTotal": 0.12073711608848
+   },
+   "row": "attack_leech_also_fire"
+  },
+  {
+   "agree": false,
+   "differs": "more than one leech instance at a time: PoB takes the strongest roll of the instances, the engine the average hit (the client states no such rule)",
+   "engine": {
+    "LifeLeechAmountTotal": 0.05348025000000002,
+    "LifeLeechDuration": 1.0,
+    "LifeLeechInstances": 1.19,
+    "LifeLeechInstantProportion": 0.0,
+    "LifeLeechRateTotal": 0.05348025000000002
+   },
+   "kind": "attack",
+   "pob": {
+    "LifeLeechAmountTotal": 0.055292736640639,
+    "LifeLeechDuration": 1,
+    "LifeLeechInstances": 1.19,
+    "LifeLeechInstantProportion": 0,
+    "LifeLeechRateTotal": 0.055292736640639
+   },
+   "row": "attack_leech_chaos_instead"
+  },
+  {
+   "agree": true,
+   "differs": null,
+   "engine": {
+    "LifeRegen": 0.0,
+    "ManaRegen": 17.32
+   },
+   "kind": "spell",
+   "pob": {
+    "LifeRegen": 0,
+    "ManaRegen": 17.3
+   },
+   "row": "life_regeneration_increase"
+  },
+  {
+   "agree": true,
+   "differs": null,
+   "engine": {
+    "LifeRegen": 16.869999999999997,
+    "ManaRegen": 17.32
+   },
+   "kind": "spell",
+   "pob": {
+    "LifeRegen": 16.9,
+    "ManaRegen": 17.3
+   },
+   "row": "life_regeneration_flat_percent"
+  },
+  {
+   "agree": true,
+   "differs": null,
+   "engine": {
+    "LifeRegen": 13.650499999999997,
+    "ManaRegen": 17.32
+   },
+   "kind": "spell",
+   "pob": {
+    "LifeRegen": 13.7,
+    "ManaRegen": 17.3
+   },
+   "row": "life_recovery_rate"
+  },
+  {
+   "agree": true,
+   "differs": null,
+   "engine": {
+    "LifeRegen": 0.0,
+    "ManaRegen": 22.516000000000002
+   },
+   "kind": "spell",
+   "pob": {
+    "LifeRegen": 0,
+    "ManaRegen": 22.5
+   },
+   "row": "mana_regeneration_increase"
+  },
+  {
+   "agree": true,
+   "differs": null,
+   "engine": {
+    "LifeRegen": 0.0,
+    "ManaRegen": 19.32
+   },
+   "kind": "spell",
+   "pob": {
+    "LifeRegen": 0,
+    "ManaRegen": 19.3
+   },
+   "row": "mana_regeneration_flat"
+  },
+  {
+   "agree": true,
+   "differs": null,
+   "engine": {
+    "EnergyShieldRecharge": 45.0,
+    "EnergyShieldRechargeDelay": 4.0
+   },
+   "kind": "spell",
+   "pob": {
+    "EnergyShieldRecharge": 45,
+    "EnergyShieldRechargeDelay": 4
+   },
+   "row": "es_recharge_rate"
+  },
+  {
+   "agree": true,
+   "differs": null,
+   "engine": {
+    "EnergyShieldRecharge": 37.5,
+    "EnergyShieldRechargeDelay": 3.2
+   },
+   "kind": "spell",
+   "pob": {
+    "EnergyShieldRecharge": 37.5,
+    "EnergyShieldRechargeDelay": 3.2
+   },
+   "row": "es_recharge_faster_start"
+  },
+  {
+   "agree": true,
+   "differs": null,
+   "engine": {
+    "EnergyShieldRecharge": 37.5,
+    "EnergyShieldRechargeDelay": 4.0
+   },
+   "kind": "spell",
+   "pob": {
+    "EnergyShieldRecharge": 37.5,
+    "EnergyShieldRechargeDelay": 4
+   },
+   "row": "es_recharge_base"
+  }
+ ],
+ "snapshot": "75f6f87fa897cd884b74072d86afdb259ef4e2f6468e095d5787b1ecfb9ceaaf"
+}

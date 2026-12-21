@@ -75,6 +75,10 @@ def test_leeching_needs_a_leech_stat_and_hits_inside_one_second():
     mana = cond.Facts(KW, stat_totals={"main_hand_mana_leech_from_physical_attack_damage_permyriad": 200})
     assert derive("while Leeching", mana)[0] == 1.0 and derive("while Leeching Life", mana)[1] == "no source"
     assert derive("while Leeching", cond.Facts(KW))[1] == "no source"
+    modelled = cond.Facts(KW, survival={"recovery": {"leech": {"life": {"rate": 3.0}, "mana": {"rate": 0.0}}}},
+                          stat_totals={"main_hand_mana_leech_from_physical_attack_damage_permyriad": 200})
+    assert derive("while Leeching Life", modelled)[0] == 1.0 and derive("while Leeching", modelled)[2]["leeching"] == ["life"]  # the leech model wins
+    assert derive("while Leeching", cond.Facts(KW, survival={"recovery": {"leech": {"life": {"rate": 0.0}}}}))[1] == "no source"
 
 
 def test_pool_counts_of_the_new_totals():
@@ -157,6 +161,8 @@ def test_energy_shield_recharge_started_follows_the_delay_and_the_hit_gaps():
     assert derive(w, cond.Facts(KW, survival={"energy_shield": 100}, enemy_hit_rate=1.0))[0] == 0.0  # hits keep it from starting
     faster = cond.Facts(KW, survival={"energy_shield": 100}, enemy_hit_rate=0.5, stat_totals={"energy_shield_delay_-%": 100})  # delay 2 s, gap 2 s
     assert derive(w, faster)[0] == 0.0
+    modelled = cond.Facts(KW, survival={"energy_shield": 100, "recovery": {"recharge_delay_s": 1.0}}, enemy_hit_rate=0.5)  # the leech model's delay wins
+    assert derive(w, modelled)[0] == pytest.approx(1.0 / 2.0)  # gap 2 s, delay 1 s: 1 s of each gap
     assert derive(w, cond.Facts(KW, survival={"energy_shield": 0}, enemy_hit_rate=0.2))[0] == 0.0
 
 
@@ -190,7 +196,7 @@ def test_leeching_weights_the_score_by_the_hit_stream_inside_one_second():
     out = sc.score_uptime(b, tcd.bare(), up.Scenario(10, stats=(stat,)))
     c = tcd.conds(out)["while leeching"]
     off = float(sc._score(tcd.build(supports=b.supports), tcd.bare()).dps)
-    assert c["basis"] == "sources" and 0 < c["uptime"] <= 1 and c["instance_s"] == 1
+    assert c["basis"] == "sources" and 0 < c["uptime"] <= 1 and c["instance_s"] == 1 and c["leeching"]
     assert out.weighted_dps == pytest.approx(off * (1 + 0.5 * c["uptime"]))
     none = sc.score_uptime(b, tcd.bare(), up.Scenario(10))
     assert tcd.conds(none)["while leeching"]["basis"] == "no source" and none.weighted_dps == pytest.approx(off)

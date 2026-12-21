@@ -92,8 +92,8 @@ A wording whose input is missing has uptime 0 and basis "no source" with the inp
     1 - (1 - p)^n over the hits in its duration (the trial rule of 23).
 32. Full Energy Shield, Full Mana and ES Recharge (#357): floors, as Full Life: full until the first enemy hit (ES) or the first use that pays (Mana); no regeneration between.
     A sustained mana cost or a Life cost leaves Mana full. The recharge starts a base delay (4 s, KeywordPopups ESRecharge, divided by 1 + `energy_shield_delay_-%`) after
-    the last loss; regular hits every g seconds give it min(window, g - delay) of each gap, and 0 when g is at most the delay. "Not on Low Mana" is 1 minus Low Mana.
-33. Leeching (#357): a hit of the skill starts one second of recovery (KeywordPopups Leech); the uptime is the chance of a hit in the last second when the build has a leech
+    the last loss (the leech model's delay, #354, when it is on); regular hits every g seconds give it min(window, g - delay) of each gap, and 0 when g is at most the delay. "Not on Low Mana" is 1 minus Low Mana.
+33. Leeching (#357): with the leech model on (`ClientScorer(leech=)`, #354) the build leeches a resource when its recovery report has a leech rate for it (damage types, scope and the enemy's leech resistance matched); without it the leech stat ids of the build decide. A hit of the skill starts one second of recovery (KeywordPopups Leech); the uptime is the chance of a hit in the last second when the build has a leech
     stat (life, mana or energy shield by the stat id; Life only for "Leeching Life"). The leech stat's damage types are not matched to the skill's, and recovery that stops at
     full pools is not modelled, so this is an upper bound.
 34. Counts (#357): floor(total / N) of the unconditioned build. Item defences are the client base values of the worn piece (no local modifiers, no quality: a floor); "Armour and

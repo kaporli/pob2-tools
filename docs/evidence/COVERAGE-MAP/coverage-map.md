@@ -11,13 +11,13 @@ Steam build 27491293, schema `b7b9b258b4eab7631890c5d75814ca0b4b25aaea7470f6549e
 
 | Category | Coverage | modeled | modeled_declared | partial | conditional | neutral | ignored | gate | missing | Units |
 |---|---|---|---|---|---|---|---|---|---|---|
-| overall (pooled) | 27.38% | 7904 | 226 | 425 | 413 | 34 | 102 | 2 | 19761 | 28867 |
+| overall (pooled) | 29.13% | 8409 | 226 | 681 | 413 | 34 | 102 | 2 | 19000 | 28867 |
 | skills | 10.09% | 765 | 0 | 12 | 0 | 0 | 0 | 0 | 6808 | 7585 |
 | supports | 9.82% | 152 | 0 | 10 | 0 | 34 | 102 | 2 | 1248 | 1548 |
-| mods | 34.21% | 4521 | 53 | 323 | 205 | 0 | 0 | 0 | 8115 | 13217 |
-| passives | 37.84% | 2466 | 173 | 80 | 208 | 0 | 0 | 0 | 3590 | 6517 |
-| balanced (mean of the four) | 22.99% | | | | | | | | | |
-| mechanic families (mean) | 22.16% | | | | | | | | | |
+| mods | 36.13% | 4775 | 53 | 555 | 205 | 0 | 0 | 0 | 7629 | 13217 |
+| passives | 41.69% | 2717 | 173 | 104 | 208 | 0 | 0 | 0 | 3315 | 6517 |
+| balanced (mean of the four) | 24.43% | | | | | | | | | |
+| mechanic families (mean) | 23.94% | | | | | | | | | |
 
 ## Entities
 
@@ -46,7 +46,7 @@ Steam build 27491293, schema `b7b9b258b4eab7631890c5d75814ca0b4b25aaea7470f6549e
 | skills | passive effect | 0.00% | 72 |
 | skills | passive hit | 17.09% | 158 |
 | supports | support | 9.82% | 1548 |
-| mods | abyssaleye socketed | 16.67% | 12 |
+| mods | abyssaleye socketed | 25.00% | 12 |
 | mods | congealedmist socketed | 0.00% | 1 |
 | mods | conqueror suffix | 2.11% | 95 |
 | mods | crafted prefix | 0.00% | 1 |
@@ -56,28 +56,28 @@ Steam build 27491293, schema `b7b9b258b4eab7631890c5d75814ca0b4b25aaea7470f6549e
 | mods | flask prefix | 51.85% | 81 |
 | mods | flask suffix | 72.50% | 40 |
 | mods | flask unique | 32.84% | 67 |
-| mods | idol bonded | 31.71% | 82 |
+| mods | idol bonded | 32.93% | 82 |
 | mods | idol socketed | 11.49% | 87 |
-| mods | item corrupted | 50.00% | 116 |
-| mods | item implicit | 17.29% | 376 |
+| mods | item corrupted | 53.45% | 116 |
+| mods | item implicit | 19.15% | 376 |
 | mods | item prefix | 52.62% | 2041 |
-| mods | item suffix | 33.57% | 1287 |
-| mods | item unique | 30.01% | 6865 |
+| mods | item suffix | 38.07% | 1287 |
+| mods | item unique | 31.99% | 6865 |
 | mods | jewel corrupted | 63.64% | 11 |
 | mods | jewel implicit | 0.00% | 1 |
-| mods | jewel prefix | 42.22% | 180 |
-| mods | jewel suffix | 41.59% | 226 |
-| mods | jewel unique | 28.13% | 622 |
+| mods | jewel prefix | 44.44% | 180 |
+| mods | jewel suffix | 45.13% | 226 |
+| mods | jewel unique | 28.94% | 622 |
 | mods | reforged prefix | 0.00% | 21 |
 | mods | reforged suffix | 0.00% | 21 |
-| mods | rune bonded | 36.28% | 441 |
-| mods | rune socketed | 33.25% | 394 |
+| mods | rune bonded | 38.78% | 441 |
+| mods | rune socketed | 38.07% | 394 |
 | mods | soulcore socketed | 15.38% | 91 |
-| passives | ascendancy notable | 3.69% | 434 |
-| passives | ascendancy small | 48.29% | 234 |
+| passives | ascendancy notable | 3.92% | 434 |
+| passives | ascendancy small | 53.42% | 234 |
 | passives | keystone | 15.79% | 38 |
-| passives | notable | 32.70% | 1951 |
-| passives | small | 43.87% | 3859 |
+| passives | notable | 35.83% | 1951 |
+| passives | small | 48.46% | 3859 |
 | passives | socket | 0.00% | 1 |
 
 ## Mechanic families
@@ -90,7 +90,7 @@ Steam build 27491293, schema `b7b9b258b4eab7631890c5d75814ca0b4b25aaea7470f6549e
 | triggers and meta skills | 0.13% | 2 | 1536 |
 | auras, buffs and reservation | 2.43% | 37 | 1520 |
 | light, visuals and other utility | 0.00% | 0 | 1235 |
-| leech, regeneration and recovery | 1.43% | 17 | 1185 |
+| leech, regeneration and recovery | 37.05% | 439 | 1185 |
 | accuracy, hit chance and weapon rules | 72.56% | 854 | 1177 |
 | skill timing: cooldown, duration, speed, cost | 42.17% | 482 | 1143 |
 | shock, freeze, chill and electrocute | 28.27% | 313 | 1107 |
@@ -115,7 +115,7 @@ Steam build 27491293, schema `b7b9b258b4eab7631890c5d75814ca0b4b25aaea7470f6549e
 | ignite and burning | 8.38% | 31 | 370 |
 | armour break and enemy debuffs | 0.00% | 0 | 352 |
 | other | 2.90% | 10 | 345 |
-| damage over time | 0.00% | 0 | 313 |
+| damage over time | 26.52% | 83 | 313 |
 | skill-specific parameters | 0.00% | 0 | 290 |
 | skill gem levels and support slots | 0.39% | 1 | 255 |
 | conditions and enemy states | 0.00% | 0 | 209 |
@@ -136,9 +136,9 @@ Steam build 27491293, schema `b7b9b258b4eab7631890c5d75814ca0b4b25aaea7470f6549e
 | 10 | light, visuals and other utility | 228 | 1235 | 199 / 14 / 684 / 338 | no description text |
 | 11 | skill timing: cooldown, duration, speed, cost | 225 | 661 | 395 / 40 / 117 / 109 | no engine reader for this skill stat |
 | 12 | flasks and charms | 224 | 354 | 9 / 21 / 241 / 83 | item-local stat |
-| 13 | leech, regeneration and recovery | 223 | 1168 | 7 / 32 / 715 / 414 | variants differ in wording |
-| 14 | projectiles, chain and fork | 216 | 810 | 384 / 84 / 227 / 115 | no engine reader for this skill stat |
-| 15 | bleeding and poison | 214 | 594 | 65 / 51 / 270 / 208 | open subject |
+| 13 | projectiles, chain and fork | 216 | 810 | 384 / 84 / 227 / 115 | no engine reader for this skill stat |
+| 14 | bleeding and poison | 214 | 594 | 65 / 51 / 270 / 208 | open subject |
+| 15 | leech, regeneration and recovery | 202 | 746 | 7 / 32 / 530 / 177 | needs a declared kill rate (Scenario.kill_rate) |
 | 16 | curses, marks and warcries | 195 | 545 | 169 / 46 / 204 / 126 | curses, marks and warcries: the engine has no effect model |
 | 17 | map, atlas and league content | 185 | 398 | 13 / 18 / 337 / 30 | open subject |
 | 18 | area, range and geometry | 184 | 642 | 267 / 42 / 198 / 135 | no engine reader for this skill stat |
@@ -150,7 +150,7 @@ Steam build 27491293, schema `b7b9b258b4eab7631890c5d75814ca0b4b25aaea7470f6549e
 | 24 | damage taken, reflect and thorns | 127 | 343 | 44 / 11 / 245 / 43 | open subject |
 | 25 | accuracy, hit chance and weapon rules | 126 | 323 | 101 / 7 / 168 / 47 | no engine reader for this skill stat |
 | 26 | other | 123 | 335 | 150 / 27 / 102 / 56 | no engine reader for this skill stat |
-| 27 | damage over time | 122 | 313 | 102 / 9 / 163 / 39 | damage over time: the engine has no effect model |
+| 27 | damage over time | 120 | 230 | 102 / 9 / 94 / 25 | damage over time: the engine has no effect model |
 | 28 | ignite and burning | 117 | 339 | 35 / 29 / 180 / 95 | no consumer for FlammabilityMagnitude |
 | 29 | life, mana and energy shield pools | 96 | 537 | 2 / 13 / 390 / 132 | Mana is scored only in an opt-in model |
 | 30 | armour break and enemy debuffs | 88 | 352 | 22 / 21 / 177 / 132 | open subject |
