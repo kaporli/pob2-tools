@@ -20,7 +20,7 @@
   "monsters": "896307cbabff01851c876ebff0f7f535841f89dc0cf50301e47e99c0d6e4e723",
   "passives": "1af67a9861fa7615e5af5a8d416f275c684273ab7659644d992952fd00259a86",
   "profile": "28f6885316bd90f7a37cedb396c44c47c6c057654950bef09e5f0255bb7efb77",
-  "spirit": "460896ee4c65238a06a9cd6b68e2bec1218236dee667a64fbbe4a9bb2b10a9f1",
+  "spirit": "9baf7779f67a1b85ddd1371a20cde9d386ed2938a19d85c546e4dd09703368a7",
   "timing": "d5b9648eb2148c2d5ecf9b455fe4a9f79ec67da413bcd4429b5260136f01b895"
  },
  "rows": {
@@ -710,6 +710,7 @@
     ],
     "free": 40,
     "legal": true,
+    "life_reserved_percent": 0,
     "pool": 100,
     "pool_base": "100",
     "pool_increase_percent": "0",
@@ -732,7 +733,7 @@
     ],
     "pool_unread": [],
     "reserved": 60,
-    "schema": "combat.spirit/1",
+    "schema": "combat.spirit/2",
     "skills": [
      {
       "base_after_modifiers": 30,
@@ -829,6 +830,7 @@
     "buff_skills_without_reservation": [],
     "free": 73,
     "legal": true,
+    "life_reserved_percent": 0,
     "pool": 100,
     "pool_base": "100",
     "pool_increase_percent": "0",
@@ -851,7 +853,7 @@
     ],
     "pool_unread": [],
     "reserved": 27,
-    "schema": "combat.spirit/1",
+    "schema": "combat.spirit/2",
     "skills": [
      {
       "base_after_modifiers": 27,
@@ -925,6 +927,7 @@
     "buff_skills_without_reservation": [],
     "free": 10,
     "legal": true,
+    "life_reserved_percent": 0,
     "pool": 130,
     "pool_base": "130",
     "pool_increase_percent": "0",
@@ -952,7 +955,7 @@
     ],
     "pool_unread": [],
     "reserved": 120,
-    "schema": "combat.spirit/1",
+    "schema": "combat.spirit/2",
     "skills": [
      {
       "base_after_modifiers": 30,
@@ -1194,6 +1197,7 @@
     "buff_skills_without_reservation": [],
     "free": 70,
     "legal": true,
+    "life_reserved_percent": 0,
     "pool": 100,
     "pool_base": "100",
     "pool_increase_percent": "0",
@@ -1216,7 +1220,7 @@
     ],
     "pool_unread": [],
     "reserved": 30,
-    "schema": "combat.spirit/1",
+    "schema": "combat.spirit/2",
     "skills": [
      {
       "base_after_modifiers": 30,
@@ -1258,6 +1262,97 @@
        "NoAttackOrCastTime",
        "OngoingSkill",
        "Persistent"
+      ]
+     }
+    ],
+    "weapon_sets": "one loadout: every worn item counts"
+   },
+   "status": "scored"
+  },
+  "skeletal_warriors_5_minions": {
+   "reasons": [
+    "spirit: reserved Spirit 180 exceeds the Spirit pool 100 (Skeletal Warrior Minion 180)"
+   ],
+   "status": "refused"
+  },
+  "skeletal_warriors_minion_model": {
+   "coverage": "1",
+   "dps": "1526/5",
+   "rule": "client-score/1+round3+options+buffs+spirit",
+   "spirit": {
+    "buff_skills_without_reservation": [],
+    "free": 100,
+    "legal": true,
+    "life_reserved_percent": 0,
+    "pool": 100,
+    "pool_base": "100",
+    "pool_increase_percent": "0",
+    "pool_terms": [
+     [
+      "reward:passive:QuestFlagRewardPassiveGemcrustSkullUsed",
+      "base_spirit",
+      40
+     ],
+     [
+      "reward:passive:QuestFlagRewardPassiveSpiritDraught1Used",
+      "base_spirit",
+      30
+     ],
+     [
+      "reward:passive:QuestFlagRewardPassiveSpiritDraught2Used",
+      "base_spirit",
+      30
+     ]
+    ],
+    "pool_unread": [],
+    "reserved": 0,
+    "schema": "combat.spirit/2",
+    "skills": [
+     {
+      "base_after_modifiers": 60,
+      "combined_final_efficiency_percent": 0,
+      "effect": "SummonSkeletalWarriorsPlayer",
+      "efficiency_percent": 0,
+      "efficiency_stats": [],
+      "level": 1,
+      "minions": {
+       "basis": "minion model: minions per use",
+       "count": 2,
+       "free": 2,
+       "paid": 0
+      },
+      "name": "Skeletal Warrior Minion",
+      "reserved": 0,
+      "reserved_life_percent": 0,
+      "steps": [
+       [
+        "skill",
+        60
+       ],
+       [
+        "multiplier_permyriad",
+        10000
+       ],
+       [
+        "increase_percent",
+        0
+       ],
+       [
+        "final_percent",
+        0
+       ]
+      ],
+      "supports": [],
+      "types": [
+       "CreatesMinion",
+       "CreatesSkeletonMinion",
+       "CreatesUndeadMinion",
+       "HasReservation",
+       "Minion",
+       "MinionsCanExplode",
+       "MultipleReservation",
+       "Persistent",
+       "Physical"
       ]
      }
     ],

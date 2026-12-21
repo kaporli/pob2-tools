@@ -82,6 +82,7 @@ class Build:
     speed_pct: int = 100  # #333: the skill's attack or cast speed as a whole percent (the deployables model gives the totem's)
     extra_rows: tuple = ()  # #333: extra modifier rows for the hit (`HitRequest.extra_rows`)
     neutral_weapon_stats: frozenset = frozenset()  # #333: weapon implicit stat ids another model reads (the hit skips them)
+    spirit_inputs: tuple = ()  # #351: declared counts the build does not hold, ((name, n), ...) with name in `combat.spirit.DECLARED` (tribute, idols, unique_jewels)
     reservations: tuple = ()  # #351, opt-in: `combat.spirit.Reserve` values (persistent skills that reserve Spirit); needs the spirit snapshot
     hands: tuple = ()  # opt-in dual wield: the weapon slots a strike alternates between, e.g. ("Weapon 1", "Weapon 2"); see `_score_hands`
 
@@ -405,6 +406,7 @@ class ClientScorer:
         self.uptime = uptime
         # #315 (opt-in): the ailments snapshot (catalog.ailments/1) and the skill damage over time rows (catalog.skill_dot/1).
         self.ailments, self.skill_dot = ailments, skill_dot
+        self.minions = None  # #351 (opt-in): catalog.minion_stats data for the minion count of minion skills, set by from_client(hashes={'minions': ...})
         self.spirit = None  # #351 (opt-in): catalog.spirit_reservation/1, set by from_client(hashes={'spirit': ...})
         self.elemental = None  # #344 (opt-in): catalog.elemental_ailments/1, set by from_client(hashes={'elemental': ...})
         if ailments is not None and (not isinstance(ailments, dict) or ailments.get("schema") != "catalog.ailments/1"):
@@ -522,13 +524,31 @@ class ClientScorer:
             raise ValueError(f"item mod {exc} is not in the gear index") from None
         return raw
 
+    def _empty_charm_slots(self, build, raw):
+        """Charm slots (the stats of the build, capped by the client's limit) less the charms worn; None when the flask model cannot tell."""
+        slots = sum(v for _, st, v in raw if st in ("num_charm_slots", "local_additional_charm_slots"))
+        if dict(build.spirit_inputs).get("tribute", 0) >= 100:
+            slots += sum(v for _, st, v in raw if st == "num_charm_slots_+_if_you_have_at_least_100_tribute")
+        worn = 0
+        if build.flasks:
+            if self.flasks is None:
+                return None
+            try:
+                worn = sum(1 for r in flask_module.report(self.flasks, tuple(build.flasks))["flasks"] if r["kind"] == "charm")
+            except (ValueError, KeyError):
+                return None
+        cap = None if self.flasks is None else self.flasks.charge_rules.get("charm_slots_cap")
+        return max((slots if cap is None else min(slots, cap)) - worn, 0)
+
     def _spirit(self, build, d):
         """#351: the Spirit pool of the build and the reservation of its persistent skills (`combat.spirit`): the explicit `Build.reservations`
         and the skills of `Build.buffs` that reserve Spirit in the client (the others are listed as reserving nothing)."""
         raw = self._buff_raw(build)
         taken, _ = class_base.reward_rows(self.index, build.rewards)
         info = spirit_module.pool(self.spirit, raw, taken, tuple(build.items), d["attributes"],
-                                  "no_spirit" in d.get("keystones", {}).get("flags", ()))
+                                  "no_spirit" in d.get("keystones", {}).get("flags", ()), level=build.level, life=d["Life"],
+                                  armour=self.armour, empty_charm_slots=self._empty_charm_slots(build, raw),
+                                  declared=dict(build.spirit_inputs))
         listed = {r.effect for r in build.reservations}
         auto, free = [], []
         for b in build.buffs:
@@ -539,7 +559,7 @@ class ClientScorer:
                 free.append(b.effect)
             else:
                 auto.append(spirit_module.Reserve(b.effect, b.level, b.supports))
-        report = spirit_module.resolve(self.spirit, tuple(build.reservations) + tuple(auto), raw, info)
+        report = spirit_module.resolve(self.spirit, tuple(build.reservations) + tuple(auto), raw, info, self.minions)
         report["buff_skills_without_reservation"] = free
         return report
 
@@ -1546,7 +1566,7 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", cove
              + (("item_quality",) if "item_quality" in hashes else ()) + (("marks",) if "marks" in hashes else ()) + (("buffs",) if buffs_snap else ())
              + (("socketables",) if "socketables" in hashes else ())
              + (("flasks",) if flasks_snap else ()) + (("stun",) if stun_snap else ()) + (("conditions",) if conditions_snap else ()))
-    extra += tuple(k for k in ("dreamers_wrath", "granted", "spirit") if k in hashes)  # #338, opt-in pins
+    extra += tuple(k for k in ("dreamers_wrath", "granted", "spirit", "minions") if k in hashes)  # #338, opt-in pins
     pins = {k: hashes[k] for k in PIN_KEYS + extra}
     if support_wording:
         pins["support_wording"] = support_wording
@@ -1567,6 +1587,9 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", cove
         from ..catalog import granted_skills
         scorer.granted = granted_skills.load(granted_skills.capture(install, tools), hashes["granted"])
     scorer.deployables = deployed_snap
+    if "minions" in hashes:  # #351, opt-in: the minion model's count of minions for minion skills that reserve Spirit
+        from ..catalog import minion_stats
+        scorer.minions = minion_stats.load(minion_stats.capture(install, tools), hashes["minions"])
     if "spirit" in hashes:  # #351, opt-in: the Spirit pool, reservation and legality (`Build.reservations`, persistent buffs)
         from ..catalog import spirit_reservation
         scorer.spirit = spirit_reservation.load(spirit_reservation.capture(install, tools), hashes["spirit"])

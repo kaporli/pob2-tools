@@ -41,9 +41,18 @@ VALUES = {
 # Spirit (function 0x27f4340): the pool is round_half_away(total_base_spirit_after_conversion * (100 + increases) / 100), no minimum;
 # the base adds base_spirit, base_spirit_from_equipment (0x27f4a67, none with cannot_gain_spirit_from_equipment) and the attribute,
 # body armour and life terms listed in `SPIRIT_TERMS`.
+# Totem branch of function 0x27d1280 (keystone_ancestral_bond with skill_summons_totems): the base is round_half_away(7500 / (100 +
+# totem_reservation_efficiency_+%)) in float32, 0x7fffffff when the divisor is not positive, replacing base_spirit_reservation and the
+# additional reservation, then the permyriad multiplier as above. The keystone text says "Totems reserve 75 Spirit each" (7500 / 100).
+# Float arithmetic of the last reservation step is float32: float(base) x 100 / divisor, with divisor = float(100 + spirit efficiency
+# + efficiency) x max((100 + combined final) / 100, 0) (function 0x1c1b70 is max with 0); round by sign (+0.5 when the value is not
+# negative, else -0.5), then truncate. Spirit pool (0x27f4340): float32 base x max((100 + increases) / 100, 0) x max((100 + vivisection final)
+# / 100, 0) x (0.5 with keystone_lord_of_the_wilds) rounded by sign; the base is clamped at 0 (0x27f4a24, cmovg) and the life conversion
+# (0x27f47a0) is round(before + life x max(percent / 100, 0)).
 RESERVATION = {
     "reservation_base": 0x27d1280, "reservation_chain": 0x27d4b20, "efficiency_kinds": 0x27691b0, "spirit_pool": 0x27f4340,
-    "spirit_base": 0x27f4a67, "half": 0.5, "hundred": 100, "permyriad": 10000,
+    "spirit_base": 0x27f4a24, "spirit_conversion": 0x27f47a0, "totem_base": 7500, "half": 0.5, "hundred": 100, "permyriad": 10000,
+    "lord_of_the_wilds": 0.5,
 }
 SPIRIT_TERMS = (
     "base_spirit", "base_spirit_from_equipment", "base_spirit_per_socketed_idol", "cannot_gain_spirit_from_equipment",

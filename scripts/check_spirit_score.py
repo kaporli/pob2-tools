@@ -97,6 +97,11 @@ def main(argv=None):
              ("buff_layer_auras", build(buffs=(buffs.BuffSkill("WitheringPresencePlayer", 20), buffs.BuffSkill("HeraldOfIcePlayer", 20),
                                               buffs.BuffSkill("WarBannerPlayer", 14)))),
              ("dialla_support", build(reservations=(spirit.Reserve("WitheringPresencePlayer", 20, (("SupportDiallasDesirePlayer", 1),)),)))]
+    from pob2opt.catalog import minion_stats
+    msnap = json.loads((Path(__file__).resolve().parents[1] / "docs" / "evidence" / "MINIONS" / "snapshot.json").read_text(encoding="utf-8"))
+    sc.minions = minion_stats.load(msnap, content_hash(msnap))
+    cases += [("skeletal_warriors_minion_model", build(reservations=(spirit.Reserve("SummonSkeletalWarriorsPlayer", 1),))),
+              ("skeletal_warriors_5_minions", build(reservations=(spirit.Reserve("SummonSkeletalWarriorsPlayer", 1, minions=5),)))]
     for stat, key in (("base_spirit", "spirit_node"), ("reservation_efficiency_+%_of_herald_skills", "herald_efficiency_node")):
         if stat in node:
             cases.append((f"four_reservations_with_{key}", build(nodes=(node[stat],), reservations=heralds(4))))

@@ -6,7 +6,7 @@ Spec: `docs/specs/spirit-reservation.md`. Steam build 27491293. Oracle: PoB 0.26
 |---|---|
 | `pob-results.json` | PoB's Spirit and reserved Spirit for 24 rows (skill, supports, custom modifier lines) |
 | `oracle-rows.json` | the engine rows beside them (`scripts/check_spirit_pob.py`): 23 of 23 compared rows agree, 1 engine-only row (Dominating Aura, not in PoB) |
-| `real-score.json` | `scripts/check_spirit_score.py`: the opt-in score on the real client snapshots (a Witch, level 90, campaign Spirit 100: no reservation, one Herald, buff-layer auras, four reservations refused for 120 over 100, the same with a Spirit node or a Herald efficiency node) and the audit of all 339 buff skills through the buff layer, with what each reserves |
+| `real-score.json` | `scripts/check_spirit_score.py`: the opt-in score on the real client snapshots (a Witch, level 90, campaign Spirit 100: no reservation, one Herald, buff-layer auras, Skeletal Warriors with the minion model (2 free minions) and with 5 declared, four reservations refused for 120 over 100, the same with a Spirit node or a Herald efficiency node) and the audit of all 339 buff skills through the buff layer, with what each reserves |
 
 ```
 python scripts/check_spirit_pob.py --install <PoE2 Steam dir> --tools <client tools> --pob-results docs/evidence/spirit-reservation/pob-results.json \
@@ -21,7 +21,7 @@ class, not the MCP server; absolute paths).
 
 | Snapshot | SHA-256 |
 |---|---|
-| `catalog.spirit_reservation/1` (159 granted effects, 16 base items, the executable steps) | `460896ee4c65238a06a9cd6b68e2bec1218236dee667a64fbbe4a9bb2b10a9f1` |
+| `catalog.spirit_reservation/1` (159 granted effects, 16 base items, the executable steps) | `9baf7779f67a1b85ddd1371a20cde9d386ed2938a19d85c546e4dd09703368a7` |
 
 ## Coverage
 

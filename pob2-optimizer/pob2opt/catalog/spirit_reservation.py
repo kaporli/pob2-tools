@@ -50,13 +50,20 @@ BUILD_STATS = (
     + ("reservation_+%", "reservation_+%_final", "reservation_efficiency_+%", "base_reservation_efficiency_+%",
        "spirit_reservation_efficiency_+%", "base_spirit_reservation_efficiency_+%", "combined_reservation_efficiency_+%_final",
        "reservation_efficiency_+%_with_unique_abyss_jewel_socketed", "reservation_efficiency_+%_of_skills_per_socketed_idol",
-       "local_spirit_+%", "local_spirit"))
+       "local_spirit_+%", "local_spirit", "keystone_ancestral_bond", "totem_reservation_efficiency_+%", "spirit_does_not_exist",
+       "local_cannot_give_spirit", "local_spirit_+_per_rune_or_soul_core", "body_armour_grants_spirit_+%", "life_reservation_+%",
+       "life_reservation_+%_final", "life_reservation_efficiency_+%", "num_charm_slots", "local_additional_charm_slots",
+       "num_charm_slots_+_if_you_have_at_least_100_tribute", "tribute"))
 
 
 # Model choice: the client sets the flag stat of each efficiency kind in code; a skill has the flag of the skill type of the same name.
 FLAG_TYPES = {"skill_is_aura_skill": "Aura", "skill_is_herald_skill": "Herald", "skill_is_meta": "Meta", "skill_creates_minions": "CreatesMinion",
               "skill_creates_companions": "Companion", "base_skill_creates_skeleton_minions": "CreatesSkeletonMinion",
               "base_skill_creates_undead_minions": "CreatesUndeadMinion", "skill_is_remnant_skill": "GeneratesRemnants"}
+
+
+TOTEM_TYPE = "SummonsTotem"  # model choice: skill_summons_totems is the skill type of the same name
+MULTIPLE_TYPE = "MultipleReservation"  # the client type of the skills that reserve per minion
 
 
 def half_away(x):
@@ -90,7 +97,7 @@ def build(t):
     for inc, left in examples:
         if half_away(Fraction(100 * 100, 100 + inc)) != left:
             raise ValueError(f"the Efficiency popup states {inc}% -> {left}%, which the client divisor does not give")
-    absent = sorted(v for v in FLAG_TYPES.values() if v not in types)
+    absent = sorted(v for v in tuple(FLAG_TYPES.values()) + (TOTEM_TYPE, MULTIPLE_TYPE) if v not in types)
     if absent or set(FLAG_TYPES) != set(exe.EFFICIENCY_KINDS.values()):
         raise ValueError(f"skill types missing from the client: {absent}")
     names = [r["Id"] for r in t["GrantedEffects"]]
@@ -179,7 +186,16 @@ READ = (("base_spirit", "base_spirit_from_equipment", "cannot_gain_spirit_from_e
          "spirit_+_if_at_least_200_strength", "spirit_+_if_at_least_200_intelligence", "spirit_+_if_at_least_200_dexterity",
          "reservation_+%", "reservation_+%_final", "reservation_efficiency_+%", "base_reservation_efficiency_+%",
          "spirit_reservation_efficiency_+%", "base_spirit_reservation_efficiency_+%", "combined_reservation_efficiency_+%_final",
-         exe.NON_MINION) + tuple(exe.EFFICIENCY_KINDS)
+         exe.NON_MINION, "keystone_ancestral_bond", "totem_reservation_efficiency_+%", "spirit_does_not_exist", "local_cannot_give_spirit",
+         "local_spirit", "local_spirit_+_per_rune_or_soul_core", "body_armour_grants_spirit_+%", "max_life_%_as_spirit",
+         "spirit_+_per_2_levels", "+1_spirit_per_X_energy_shield_on_body_armour", "+1_spirit_per_X_evasion_rating_on_body_armour",
+         "ascendancy_beidats_will_spirit_+_per_X_maximum_life", "unique_prism_guardian_spirit_+_per_X_maximum_life",
+         "spirit_+_per_empty_charm_slot", "spirit_+%_per_equipped_corrupted_item", "vivisection_spirit_+%_final",
+         "keystone_lord_of_the_wilds", "spirit_+%_if_you_have_at_least_100_tribute", "spirit_+%_per_stackable_unique_jewel",
+         "base_spirit_per_socketed_idol", "life_reservation_+%", "life_reservation_+%_final", "num_charm_slots",
+         "local_additional_charm_slots", "num_charm_slots_+_if_you_have_at_least_100_tribute", "skill_reserves_life_instead_of_spirit",
+         "skill_reserves_X_life_permyriad_per_spirit_instead_of_spirit", "first_X_minions_have_0_base_spirit_reservation")
+        + tuple(exe.EFFICIENCY_KINDS)
         + ("base_spirit_reservation", "additional_base_spirit_reservation", "blasphemy_base_spirit_reservation_per_socketed_curse",
            "enduring_legacy_base_spirit_reservation_per_socketed_banner", "skill_no_cost_or_reservation", "skill_no_spirit_reservation",
            "base_skill_no_spirit_reservation"))

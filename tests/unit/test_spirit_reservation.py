@@ -19,7 +19,7 @@ EFFICIENCY = ("Efficiency modifiers act as divisors to the stat they modify. For
               "your Reservations to be 67% of their base value, 100% increased Reservation Efficiency causes your Reservations to be "
               "50% of their base value, and so on.")
 TYPES = ["Aura", "Herald", "Meta", "CreatesMinion", "Companion", "CreatesSkeletonMinion", "CreatesUndeadMinion", "GeneratesRemnants",
-         "HasReservation", "Persistent", "Minion", "Spell"]
+         "HasReservation", "Persistent", "Minion", "Spell", "SummonsTotem", "MultipleReservation"]
 EXTRA = ["skill_no_spirit_reservation"]
 
 
@@ -32,6 +32,9 @@ def tables(efficiency=EFFICIENCY):
                ("MinionPlayer", False, "Minion skill", ["CreatesMinion", "HasReservation", "Persistent"]),
                ("FreePlayer", False, "Free skill", ["Aura", "Persistent"]),
                ("CursesPlayer", False, "Blasphemy", ["Aura", "HasReservation", "Persistent"]),
+               ("TotemPlayer", False, "Totem skill", ["SummonsTotem", "HasReservation", "Persistent"]),
+               ("SkeletonsPlayer", False, "Skeletons", ["CreatesMinion", "MultipleReservation", "HasReservation", "Persistent"]),
+               ("LifeSupport", True, None, []),
                ("DiscountSupport", True, None, []), ("HeavySupport", True, None, []), ("ExtraSupport", True, None, []),
                ("AuraOnlySupport", True, None, ["Aura"])]
     ge, sets, per_set, active, per_level = [], [], [], [], []
@@ -43,6 +46,10 @@ def tables(efficiency=EFFICIENCY):
         const, constv = [], []
         if eid == "FreePlayer":
             const, constv = [sid["skill_no_spirit_reservation"]], [1]
+        if eid == "SkeletonsPlayer":
+            const, constv = [sid["first_X_minions_have_0_base_spirit_reservation"]], [2]
+        if eid == "LifeSupport":
+            const, constv = [sid["skill_reserves_life_instead_of_spirit"], sid[S.LIFE_PER_SPIRIT]], [1, 66]
         if eid == "CursesPlayer":
             const, constv = [sid["blasphemy_base_spirit_reservation_per_socketed_curse"]], [60]
         sets.append({"Id": eid + "Set", "ImplicitStats": [], "ConstantStats": const, "ConstantStatsValues": constv})
@@ -50,7 +57,7 @@ def tables(efficiency=EFFICIENCY):
                    "AllowedActiveSkillTypes": [t[k] for k in kinds] if support else [],
                    "ExcludedActiveSkillTypes": []})
     levels = {"AuraPlayer": [(1, 30, 100), (2, 31, 100)], "HeraldPlayer": [(1, 30, 100)], "MinionPlayer": [(1, 40, 100)],
-              "FreePlayer": [(1, 30, 100)], "CursesPlayer": [(1, 0, 100)], "DiscountSupport": [(1, 0, 90)],
+              "FreePlayer": [(1, 30, 100)], "CursesPlayer": [(1, 0, 100)], "TotemPlayer": [(1, 40, 100)], "SkeletonsPlayer": [(1, 30, 100)], "LifeSupport": [(1, 0, 100)], "DiscountSupport": [(1, 0, 90)],
               "HeavySupport": [(1, 0, 140)], "ExtraSupport": [(1, 10, 100)], "AuraOnlySupport": [(1, 0, 110)]}
     for eid, rows in levels.items():
         n = [e["Id"] for e in ge].index(eid)
@@ -191,14 +198,62 @@ def test_a_skill_that_reserves_per_socketed_curse_needs_the_declared_count():
     assert reserve(S.Reserve("CursesPlayer", 1, socketed=2))["reserved"] == 120
 
 
-def test_a_skill_the_client_marks_as_reserving_nothing_is_free_and_life_reservation_is_refused():
+def test_a_skill_the_client_marks_as_reserving_nothing_is_free():
     assert reserve(S.Reserve("FreePlayer", 1))["reserved"] == 0
-    t = tables()
-    t["GrantedEffectStatSets"][0]["ConstantStats"] = [t["Stats"].index({"Id": "skill_reserves_life_instead_of_spirit"})]
-    t["GrantedEffectStatSets"][0]["ConstantStatsValues"] = [1]
-    life = sr.build(t)
-    with pytest.raises(ValueError, match="reserves Life"):
-        S.reserve_one(life, S.Reserve("AuraPlayer", 1), [])
+
+
+def test_a_skill_that_reserves_life_instead_reserves_no_spirit_and_a_share_of_life():
+    got = reserve(S.Reserve("AuraPlayer", 1, (("LifeSupport", 1),)), rewards=R100)
+    assert got["reserved"] == 0 and got["legal"]
+    assert got["skills"][0]["reserved_life_percent"] == F(198, 10)  # 66 permyriad x 30 = 1980 permyriad = 19.8%
+    two = reserve(*[S.Reserve(n, 1, (("LifeSupport", 1),)) for n in ("AuraPlayer", "HeraldPlayer", "MinionPlayer")], rewards=R100)
+    assert two["life_reserved_percent"] == F(198 + 198 + 264, 10)
+
+
+def test_the_totem_branch_replaces_the_base_with_7500_over_the_totem_efficiency():
+    key = ("p", "keystone_ancestral_bond", 1)
+    assert reserve(S.Reserve("TotemPlayer", 1), raw=[key])["reserved"] == 75
+    assert reserve(S.Reserve("TotemPlayer", 1))["reserved"] == 40  # without the keystone the skill's own amount
+    assert reserve(S.Reserve("AuraPlayer", 1), raw=[key])["reserved"] == 30  # not a totem skill
+    got = reserve(S.Reserve("TotemPlayer", 1), raw=[key, ("q", "totem_reservation_efficiency_+%", 50)])
+    assert got["reserved"] == 50 and got["skills"][0]["note"].startswith("keystone_ancestral_bond")  # 7500 / 150
+    both = reserve(S.Reserve("TotemPlayer", 1, (("DiscountSupport", 1),)), raw=[key])
+    assert both["reserved"] == 67  # trunc(75 x 9000 / 10000)
+    assert reserve(S.Reserve("TotemPlayer", 1), raw=[key, ("q", "totem_reservation_efficiency_+%", -100)])["reserved"] > 10 ** 9
+
+
+def test_minion_skills_reserve_per_minion_beyond_the_free_ones():
+    got = reserve(S.Reserve("SkeletonsPlayer", 1, minions=5))
+    assert got["reserved"] == 90 and got["skills"][0]["minions"] == {"count": 5, "free": 2, "paid": 3, "basis": "declared"}
+    assert reserve(S.Reserve("SkeletonsPlayer", 1, minions=2))["reserved"] == 0
+    with pytest.raises(ValueError, match="declare `minions`"):
+        reserve(S.Reserve("SkeletonsPlayer", 1))
+
+    class Data:
+        def skill(self, i):
+            raise KeyError(i)
+    with pytest.raises(ValueError, match="minion model has no summon count"):
+        S.resolve(SNAP, (S.Reserve("SkeletonsPlayer", 1),), [], S.pool(SNAP, [], R100), Data())
+
+
+def test_the_minion_model_gives_the_count(monkeypatch):
+    from pob2opt.combat import minions as M
+    monkeypatch.setattr(M, "summon", lambda data, effect, level: type("Sm", (), {"initial": 4})())
+    got = S.resolve(SNAP, (S.Reserve("SkeletonsPlayer", 1),), [], S.pool(SNAP, [], R100), object())
+    assert got["reserved"] == 60 and got["skills"][0]["minions"]["basis"] == "minion model: minions per use"
+
+
+def test_a_meta_skill_takes_its_supports_from_the_trigger_plan():
+    plan = type("P", (), {"meta": "AuraPlayer", "meta_level": 1, "supports": (("DiscountSupport", 1, "stat", 5),), "support": "HeavySupport"})()
+    r = S.from_plan(SNAP, plan)
+    assert r == S.Reserve("AuraPlayer", 1, (("DiscountSupport", 1), ("HeavySupport", 1)))
+    assert reserve(r)["reserved"] == 37
+
+
+def test_float32_arithmetic_is_the_clients():
+    assert S.f32(0.1) != 0.1 and S.round_f32(2.5) == 3 and S.round_f32(-2.5) == -3 and S.round_f32(11.538) == 12
+    assert S._factor(-150) == 0.0 and S._factor(50) == 1.5  # the client's max(x, 0)
+    assert S.round_f32(16777217.0) == 16777216  # not representable in float32
 
 
 def test_a_divisor_of_zero_or_less_reserves_everything_and_a_skill_is_kept_up_once():
@@ -305,17 +360,17 @@ def test_buff_skills_that_reserve_in_the_client_are_charged_and_the_others_are_l
                                                                 "WarBannerPlayer": {"name": "War Banner", "types": ["Banner"], "sets": [], "buffs": [], "csd": ""}},
                "supports": {}, "stats": {}, "text": {}, "popups": {}, "flames": None, "curse_rarity": {}, "curse_limit": 1, "lexicon_sha256": ""}
     got = s._spirit(build(rewards="all", buffs=(B.BuffSkill("AuraPlayer", 1), B.BuffSkill("WarBannerPlayer", 14))),
-                    {"attributes": {"Str": 0, "Dex": 0, "Int": 0}})
+                    {"attributes": {"Str": 0, "Dex": 0, "Int": 0}, "Life": 100})
     assert got["reserved"] == 30 and got["buff_skills_without_reservation"] == ["WarBannerPlayer"]
     both = s._spirit(build(rewards="all", buffs=(B.BuffSkill("AuraPlayer", 1),), reservations=(S.Reserve("AuraPlayer", 2),)),
-                     {"attributes": {"Str": 0, "Dex": 0, "Int": 0}})
+                     {"attributes": {"Str": 0, "Dex": 0, "Int": 0}, "Life": 100})
     assert both["reserved"] == 31  # the explicit reservation wins over the buff skill's own level
 
 
 def test_the_claims_are_exactly_the_stats_the_model_reads():
     claims = sr.claims()
     assert set(claims) == set(sr.READ) and "spirit_+%" in claims and "reservation_efficiency_+%_of_aura_skills" in claims
-    assert "base_spirit_per_socketed_idol" not in claims  # named by the client, listed unread by `combat.spirit.pool`
+    assert "spirit_+_per_2_levels" in claims and "body_armour_grants_spirit_+%" in claims and "spirit_does_not_exist" in claims
     assert set(sr.READ) <= set(sr.BUILD_STATS) | set(sr.RESERVE_STATS)
 
 
@@ -323,3 +378,50 @@ def test_the_rule_id_suffix_and_the_executable_steps_are_named():
     assert S.SUFFIX == "+spirit" and exe.RESERVATION["spirit_pool"] == 0x27f4340
     assert copy.deepcopy(SNAP)["terms"]["non_minion"] == exe.NON_MINION
     assert cs.Build.__dataclass_fields__["reservations"].default == ()
+
+
+# ---------------------------------------------------------------- pool terms the client names
+
+def test_dropped_spirit_stats_apply():
+    assert S.pool(SNAP, [("p", "spirit_does_not_exist", 1)], R100)["pool"] == 0
+    items = [{"slot": "Weapon 1", "base_id": "Sceptre1"}]
+    got = S.pool(SNAP, [("item:Weapon 1:X", "local_cannot_give_spirit", 1)], [], items)
+    assert got["pool"] == 0 and ["item:Weapon 1", "local_cannot_give_spirit", -100] in got["terms"]
+
+
+def test_rune_and_flat_local_spirit_and_body_armour_grants():
+    items = [{"slot": "Weapon 1", "base_id": "Sceptre1", "soul_cores": ["a", "b"]}, {"slot": "Body Armour", "base_id": "Chest1"}]
+    raw = [("item:Weapon 1:X", "local_spirit_+_per_rune_or_soul_core", 10), ("item:Weapon 1:Y", "local_spirit", 5),
+           ("item:Body Armour:Z", "base_spirit_from_equipment", 40), ("p", "body_armour_grants_spirit_+%", 50)]
+    assert S.pool(SNAP, raw, [], items)["pool"] == 125 + 60  # (100 + 2 x 10 + 5) and 40 x 1.5
+
+
+def test_life_level_charm_and_corrupted_terms():
+    raw = [("a", "ascendancy_beidats_will_spirit_+_per_X_maximum_life", 25), ("b", "spirit_+_per_2_levels", 3),
+           ("c", "spirit_+_per_empty_charm_slot", 4), ("d", "spirit_+%_per_equipped_corrupted_item", 10)]
+    items = [{"slot": "Ring 1", "base_id": "R", "corrupted": True}, {"slot": "Ring 2", "base_id": "R", "corrupted": True}]
+    got = S.pool(SNAP, raw, [], items, None, level=91, life=1000, empty_charm_slots=2)
+    assert got["base"] == 184 and got["pool"] == 221  # 40 + 136 + 8 = 184, increased 20%: 220.8
+    none = S.pool(SNAP, raw, [], items)
+    assert set(none["unread"]) == {"ascendancy_beidats_will_spirit_+_per_X_maximum_life", "spirit_+_per_2_levels", "spirit_+_per_empty_charm_slot"}
+
+
+def test_body_armour_energy_shield_and_evasion_per_x():
+    armour = {"Chest1": {"id": "Chest1", "name": "Chest", "energy_shield": 100, "evasion": 250}}
+    raw = [("a", "+1_spirit_per_X_energy_shield_on_body_armour", 8), ("b", "+1_spirit_per_X_evasion_rating_on_body_armour", 20)]
+    items = [{"slot": "Body Armour", "base_id": "Chest1"}]
+    assert S.pool(SNAP, raw, [], items, armour=armour)["pool"] == 12 + 12
+    assert S.pool(SNAP, raw, [], [], armour=armour)["unread"] == sorted(s for _, s, _ in raw)
+
+
+def test_life_conversion_lord_of_the_wilds_vivisection_and_declared_inputs():
+    assert S.pool(SNAP, [("a", "max_life_%_as_spirit", 5)], R100, (), None, life=1000)["pool"] == 150  # 100 + 1000 x 5%
+    got = S.pool(SNAP, [("a", "keystone_lord_of_the_wilds", 1), ("b", "vivisection_spirit_+%_final", 20)], R100)
+    assert got["pool"] == 60 and got["lord_of_the_wilds"]  # 100 x 0.5 x 1.2
+    raw = [("a", "spirit_+%_if_you_have_at_least_100_tribute", 30), ("b", "base_spirit_per_socketed_idol", 5),
+           ("c", "spirit_+%_per_stackable_unique_jewel", 2)]
+    assert set(S.pool(SNAP, raw, R100)["unread"]) == {s for _, s, _ in raw}
+    got = S.pool(SNAP, raw, R100, declared={"tribute": 100, "idols": 2, "unique_jewels": 3})
+    assert got["base"] == 110 and got["pool"] == 150  # 110 x 1.36 = 149.6
+    with pytest.raises(ValueError, match="declared spirit inputs"):
+        S.pool(SNAP, [], R100, declared={"x": 1})
