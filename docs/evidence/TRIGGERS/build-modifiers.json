@@ -1,0 +1,58 @@
+{
+ "checks": {
+  "damage_+%_with_invocated_spells (triggers21)": {
+   "applied": [
+    [
+     "passive:3438",
+     "Damage",
+     "INC",
+     "15"
+    ]
+   ],
+   "damage_with": "327313/800",
+   "damage_without": "14231/40",
+   "unapplied": []
+  },
+  "energy_generated_+% (triggers18, on the source build)": {
+   "build_rows": [
+    [
+     "passive:3688",
+     "energy_generated_+%",
+     15
+    ]
+   ],
+   "energy_per_event_with": "2839/100",
+   "energy_per_event_without": "2591/100",
+   "generated_pct_with": 72,
+   "generated_pct_without": 57
+  },
+  "invocation_spell_critical_strike_multiplier_+ (triggers27)": {
+   "applied": [
+    [
+     "passive:16024",
+     "CritMultiplier",
+     "INC",
+     "20"
+    ]
+   ],
+   "damage_with": "36043/100",
+   "damage_without": "14231/40",
+   "unapplied": []
+  },
+  "triggered_spell_spell_damage_+% (triggers25_)": {
+   "applied": [
+    [
+     "passive:9069",
+     "Damage",
+     "INC",
+     "14"
+    ]
+   ],
+   "damage_with": "811167/2500",
+   "damage_without": "14231/50",
+   "unapplied": []
+  }
+ },
+ "kind": "engine run, no oracle",
+ "steam_build": 27491293
+}
