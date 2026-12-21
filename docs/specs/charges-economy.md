@@ -59,7 +59,8 @@ Rage (`combat.rage`), with the engine choices of the module docstring:
 3. A gain at the maximum is lost; "gain up to your maximum Rage" sets the maximum, only on a Hit that grants Rage ("if you would gain
    Rage on Hit"); "lose all Rage on reaching maximum" empties it on the gain that reaches it.
 4. Under choices 1 to 3 the count is the time average over the gaps of the chain over the gains, solved as a float linear system.
-   Checked against a Monte Carlo simulation of the same rules (`docs/evidence/CHARGES-ECONOMY/README.md`).
+   Checked against a Monte Carlo simulation of the same rules, six cases, every probability within 0.002
+   (`scripts/check_rage_simulation.py`, `docs/evidence/CHARGES-ECONOMY/rage-simulation.json`).
 5. The inherent effect applies to an Attack: the weighted dps is the dps times (100 + effective Rage) / 100 averaged over the Rage count.
    Rows that read Rage ("for Every 10 Rage", "while at maximum Rage", "while not at maximum Rage") read the same count (the effective
    Rage divided by N, as the executable's per-Rage stat says); with one, Rage is one axis of the joint states, else the expected
