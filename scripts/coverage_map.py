@@ -287,6 +287,15 @@ def elemental_claims():
     return {s: "elemental ailment model (opt-in, score_elemental)" for s in elemental_ailments.VOCAB}
 
 
+def timing_claims():
+    """({mod stat id: reader}, {skill stat id: reader}) the opt-in timing score (`combat.skill_timing_mods`, `ClientScorer.score_timing`,
+    #353) consumes: cooldown recovery, added cooldown uses, skill effect duration and the cost stats of the vocabulary, and the base
+    duration stats of a skill. The stats that need a skill type the scorer cannot score or a state nothing evaluates are not claimed."""
+    from pob2opt.combat import skill_timing_mods
+    reader = "timing model (opt-in, score_timing)"
+    return ({s: reader for s in skill_timing_mods.VOCAB}, {s: reader for s in skill_timing_mods.DURATION_STATS})
+
+
 def family_of(stat, text=""):
     """(family, package text) of a stat id and its English description."""
     hay = stat + " | " + text
@@ -390,6 +399,8 @@ def analyse(data, lex_version=2):
     claims_skill, claims_gear = skill_claims(), gear_claims()
     claims_elemental = elemental_claims()
     claims_skill = {**claims_elemental, **claims_skill}
+    claims_timing_mod, claims_timing_skill = timing_claims()
+    claims_skill = {**claims_timing_skill, **claims_skill}
     dep = deployed_claims(data.get("deployables"))
     flask_own, flask_global, flask_part_own, flask_part_global = flask_claims()
     claims_minion_skill, claims_minion_mod = minion_claims()
@@ -405,6 +416,8 @@ def analyse(data, lex_version=2):
                 memo[stat] = ("modeled", claims_minion_mod[stat], "")
             elif stat in claims_elemental:
                 memo[stat] = ("modeled", claims_elemental[stat], "")
+            elif stat in claims_timing_mod:
+                memo[stat] = ("modeled", claims_timing_mod[stat], "")
             elif stat in dep["mod_stats"]:
                 memo[stat] = ("modeled", "combat/deployables.py (opt-in deployables model)", "")
             elif k:  # a keystone granted by a node, an item or a jewel arrives as a FLAG row read by the keystone rules

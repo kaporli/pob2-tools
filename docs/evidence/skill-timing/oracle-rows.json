@@ -1,0 +1,305 @@
+{
+ "pins": {
+  "armour": "1b9e2eb9d2b44eb21ca3f4ea8ad4d5d9d4f2b039e932baa1e2f52f0d51f6155b",
+  "charges": "e0faffe6fe6e30f8fe1110fac2c464bd354f27601da1e3c634ea00fa09f19c9a",
+  "class_base": "01f0657d11f7ebf2140c910f52878de415a4b5ff0d8cca92c041a7aaf318b0cf",
+  "constants": "6eb8b1b7eb8c021a0fcf364441acbaf9d9274976a96a07da3cf2653ddad6ea5b",
+  "conversions": "9011172d1174756786dd947b866c458e3778b5008fb43b830fba6c6b431bbbc4",
+  "cost": "449818cefcbd473b2c59d11bfa110c4af74493e074462e6486812f6a6a5c79d3",
+  "damage": "0635adbb69d0a73de4aa0d215b419ee9a7e89af862ca199ca64de6f657702d9b",
+  "durations": "6b9afab3b4e75339853d8df3ebf4dc25a4f4940c69b6c148511660536aae613b",
+  "gear": "188fa6d2bc309a14a9ac403fc2868581c096bff8476d9123cda26a1155851af8",
+  "jewels": "23184289b9b7305c429ad3b5ed66d5eb3c7cdd02f4e8007f3eb7798a965ebbed",
+  "keystones": "7501e7ae297df0cab7c58714325a978121d65f8fe40679c028ce07903d6bed72",
+  "mages_legacy": "ee8775608e520e345f97bf39d8503db2f0cc277700f84f6c57038bebbf31d653",
+  "marks": "dc2fcfa66e9c8e1a3dfa6bdf146cc02f6a46dcf29a1999ba8dcd1e4a7dcddff0",
+  "monsters": "896307cbabff01851c876ebff0f7f535841f89dc0cf50301e47e99c0d6e4e723",
+  "passives": "1af67a9861fa7615e5af5a8d416f275c684273ab7659644d992952fd00259a86",
+  "profile": "28f6885316bd90f7a37cedb396c44c47c6c057654950bef09e5f0255bb7efb77",
+  "timing": "d5b9648eb2148c2d5ecf9b455fe4a9f79ec67da413bcd4429b5260136f01b895"
+ },
+ "rows": [
+  {
+   "agree": true,
+   "differs": null,
+   "engine": {
+    "cooldown_s": 6.006,
+    "uses_per_second": 0.1665001665001665
+   },
+   "pob": {
+    "cooldown_s": 6.006,
+    "uses_per_second": 0.16650016650017
+   },
+   "row": "cooldown_base"
+  },
+  {
+   "agree": true,
+   "differs": null,
+   "engine": {
+    "cooldown_s": 5.247,
+    "uses_per_second": 0.1905850962454736
+   },
+   "pob": {
+    "cooldown_s": 5.247,
+    "uses_per_second": 0.19058509624547
+   },
+   "row": "recovery_15"
+  },
+  {
+   "agree": true,
+   "differs": null,
+   "engine": {
+    "cooldown_s": 5.016,
+    "uses_per_second": 0.19936204146730463
+   },
+   "pob": {
+    "cooldown_s": 5.016,
+    "uses_per_second": 0.1993620414673
+   },
+   "row": "recovery_20"
+  },
+  {
+   "agree": true,
+   "differs": null,
+   "engine": {
+    "cooldown_s": 4.026,
+    "uses_per_second": 0.24838549428713363
+   },
+   "pob": {
+    "cooldown_s": 4.026,
+    "uses_per_second": 0.24838549428713
+   },
+   "row": "recovery_two_sources"
+  },
+  {
+   "agree": true,
+   "differs": null,
+   "engine": {
+    "cooldown_s": 4.818,
+    "uses_per_second": 0.20755500207555003
+   },
+   "pob": {
+    "cooldown_s": 4.818,
+    "uses_per_second": 0.20755500207555
+   },
+   "row": "recovery_spell"
+  },
+  {
+   "agree": true,
+   "differs": null,
+   "engine": {
+    "duration_s": 10.032
+   },
+   "pob": {
+    "duration_s": 10.032
+   },
+   "row": "duration_secondary_25"
+  },
+  {
+   "agree": true,
+   "differs": null,
+   "engine": {
+    "duration_s": 8.019
+   },
+   "pob": {
+    "duration_s": 8.019
+   },
+   "row": "duration_secondary_base"
+  },
+  {
+   "agree": true,
+   "differs": null,
+   "engine": {
+    "duration_s": 10.032
+   },
+   "pob": {
+    "duration_s": 10.032
+   },
+   "row": "duration_primary_25"
+  },
+  {
+   "agree": true,
+   "differs": null,
+   "engine": {
+    "cooldown_s": 4.026,
+    "duration_s": 10.032,
+    "uses_per_second": 0.24838549428713363
+   },
+   "pob": {
+    "cooldown_s": 4.026,
+    "duration_s": 10.032,
+    "uses_per_second": 0.24838549428713
+   },
+   "row": "recovery_and_duration"
+  },
+  {
+   "agree": true,
+   "differs": null,
+   "engine": {
+    "life": 0,
+    "mana": 81
+   },
+   "pob": {
+    "life": 0,
+    "mana": 81
+   },
+   "row": "cost_base"
+  },
+  {
+   "agree": true,
+   "differs": null,
+   "engine": {
+    "life": 0,
+    "mana": 89
+   },
+   "pob": {
+    "life": 0,
+    "mana": 89
+   },
+   "row": "cost_increase_10"
+  },
+  {
+   "agree": true,
+   "differs": null,
+   "engine": {
+    "life": 0,
+    "mana": 73
+   },
+   "pob": {
+    "life": 0,
+    "mana": 73
+   },
+   "row": "cost_reduction_10"
+  },
+  {
+   "agree": true,
+   "differs": null,
+   "engine": {
+    "life": 0,
+    "mana": 74
+   },
+   "pob": {
+    "life": 0,
+    "mana": 74
+   },
+   "row": "cost_efficiency_10"
+  },
+  {
+   "agree": true,
+   "differs": null,
+   "engine": {
+    "life": 0,
+    "mana": 81
+   },
+   "pob": {
+    "life": 0,
+    "mana": 81
+   },
+   "row": "cost_increase_and_efficiency"
+  },
+  {
+   "agree": true,
+   "differs": null,
+   "engine": {
+    "life": 0,
+    "mana": 61
+   },
+   "pob": {
+    "life": 0,
+    "mana": 61
+   },
+   "row": "cost_reduction_and_efficiency"
+  },
+  {
+   "agree": false,
+   "differs": "PoB does not read the wording 'Mana Cost Efficiency of Spells'; the client text (base_spell_mana_cost_efficiency_+%) states it, so the engine applies it",
+   "engine": {
+    "life": 0,
+    "mana": 68
+   },
+   "pob": {
+    "life": 0,
+    "mana": 81
+   },
+   "row": "cost_spell_efficiency"
+  },
+  {
+   "agree": true,
+   "differs": null,
+   "engine": {
+    "life": 0,
+    "mana": 81
+   },
+   "pob": {
+    "life": 0,
+    "mana": 81
+   },
+   "row": "cost_attack_modifiers_on_a_spell"
+  },
+  {
+   "agree": true,
+   "differs": null,
+   "engine": {
+    "life": 32,
+    "mana": 48
+   },
+   "pob": {
+    "life": 32,
+    "mana": 48
+   },
+   "row": "cost_convert_40"
+  },
+  {
+   "agree": true,
+   "differs": null,
+   "engine": {
+    "life": 27,
+    "mana": 48
+   },
+   "pob": {
+    "life": 27,
+    "mana": 48
+   },
+   "row": "cost_convert_40_life_modifiers"
+  },
+  {
+   "agree": true,
+   "differs": null,
+   "engine": {
+    "life": 81,
+    "mana": 0
+   },
+   "pob": {
+    "life": 81,
+    "mana": 0
+   },
+   "row": "cost_convert_100"
+  },
+  {
+   "agree": true,
+   "differs": null,
+   "engine": {
+    "life": 41,
+    "mana": 40
+   },
+   "pob": {
+    "life": 41,
+    "mana": 40
+   },
+   "row": "cost_convert_50_tie"
+  },
+  {
+   "agree": true,
+   "differs": null,
+   "engine": {
+    "life": 81,
+    "mana": 81
+   },
+   "pob": {
+    "life": 81,
+    "mana": 81
+   },
+   "row": "cost_base_life"
+  }
+ ]
+}
