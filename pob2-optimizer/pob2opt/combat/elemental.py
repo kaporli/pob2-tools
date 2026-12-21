@@ -49,7 +49,11 @@ class Scenario:
     drenched: the enemy is Drenched (more chance to shock and more freeze buildup, from the client popup);
     stats: ((source, stat id, value), ...) stat rows that are not on a node or item (a skill's own stats, a support);
     impale_explosions: ((label, stored damage, explosions per second), ...) Electrified Impale explosions on the target;
-    conditions: the conditions that hold (reserved: no elemental stat of the vocabulary names one)."""
+    conditions: the conditions that hold (reserved: no elemental stat of the vocabulary names one);
+    rarity: "normal", "magic", "rare" or "unique" (the Slow popup: less slow effect on higher rarities; the enemy profile holds no
+    rarity, so the caller states it); players: players in the area (10 percent less slow effect for each beyond the first);
+    consumed: ((ailment, seconds it lasts before the build consumes it), ...) for freeze or electrocute: the Consume popup gives the enemy
+    1 second of immunity to a debuff after it is consumed."""
 
     enemy_level: int | None = None
     threshold_inc: tuple = ()
@@ -57,6 +61,9 @@ class Scenario:
     stats: tuple = ()
     impale_explosions: tuple = ()
     conditions: frozenset = frozenset()
+    rarity: str = "normal"
+    players: int = 1
+    consumed: tuple = ()
 
 
 class Inputs:
@@ -250,10 +257,25 @@ def chill(snapshot, inp, hit, scenario):
     duration = Fraction(c["BaseChillDuration"]) * max(Fraction(100 + inp.duration_inc["chill"], 100), Fraction(0))
     n = hit.hit * hit.rate * duration
     uptime, average = strongest([(1 - hit.crit, mn), (hit.crit, mc)], n)
+    slow, less = slow_effect(snapshot, average, scenario)
     out.update(applies=True, duration_s=duration, hits_in_duration=n, uptime=uptime, magnitude_percent=average,
-               action_speed_factor=1 - average / 100, maximum_percent=maximum, minimum_percent=minimum,
+               slow_percent=slow, slow_less_percent=less, action_speed_factor=1 - slow / 100, maximum_percent=maximum, minimum_percent=minimum,
                stacking="strongest instance applies (client Debuff popup); a second Chill is not modelled")
     return out
+
+
+def slow_effect(snapshot, slow, scenario):
+    """(slow percent, percent less) after the Slow popup's rules: less effect on higher rarities and for each player beyond the first,
+    and a monster is never slowed below the floor (25 percent of its base speed). Slows multiply, so the factor is 1 - slow."""
+    r = snapshot["rules"]
+    if scenario.rarity not in ("normal", "magic", "rare", "unique"):
+        raise ValueError("rarity must be normal, magic, rare or unique")
+    if type(scenario.players) is not int or scenario.players < 1:
+        raise ValueError("players must be 1 or more")
+    keep = Fraction(100 - (0 if scenario.rarity == "normal" else r[f"slow_less_{scenario.rarity}_percent"]), 100)
+    keep *= max(Fraction(100 - r["slow_less_per_extra_player_percent"] * (scenario.players - 1), 100), Fraction(0))
+    slow = min(slow * keep, Fraction(100 - r["slow_floor_percent_of_base_speed"]))
+    return slow, 100 - keep * 100
 
 
 def _buildup(name, snapshot, inp, hit, scenario, chill_uptime):
@@ -310,7 +332,12 @@ def _buildup(name, snapshot, inp, hit, scenario, chill_uptime):
         out["hits_to_fill"] = hits
     else:
         fill = Fraction(100) / per_s
-    out.update(applies=True, time_to_fill_s=fill, downtime=duration / (duration + fill), cycle_s=duration + fill,
+    held, immune = duration, Fraction(0)
+    for ail, secs in scenario.consumed:
+        if ail == name:
+            held, immune = min(duration, Fraction(str(secs))), Fraction(r["consume_immunity_s"])
+    out.update(applies=True, time_to_fill_s=fill, downtime=held / (held + fill + immune), cycle_s=held + fill + immune,
+               held_s=held, consume_immunity_s=immune,
                primed_at_percent=r["primed_percent"]["PrimedFreeze" if name == "freeze" else "PrimedElectrocution"],
                consumes_extra={"rare": r[f"{name}_extra_consumes_rare"], "unique": r[f"{name}_extra_consumes_unique"]})
     return out
@@ -324,15 +351,20 @@ def electrocute(snapshot, inp, hit, scenario):
     out = _buildup("electrocute", snapshot, inp, hit, scenario, Fraction(0))
     taken = Fraction(inp.taken)
     out["damage_taken_multiplier"] = 1 + (out["downtime"] * taken / 100 if out.get("applies") else 0)
+    # Jolt (client popup): each Electrocute applies a Jolt, 5 percent more lightning damage taken for the Electrocute duration
+    out["jolt_lightning_taken_percent"] = snapshot["rules"]["jolt_lightning_taken_percent"] if out.get("applies") else 0
+    out["jolt_uptime"] = out["downtime"] if out.get("applies") else Fraction(0)
     out["damage_taken_percent"] = taken
     return out
 
 
-def combine(shock_out, chill_out, freeze_out, electrocute_out):
+def combine(shock_out, chill_out, freeze_out, electrocute_out, lightning_share=Fraction(0)):
     """The effects the scorer uses: damage taken multiplier, enemy action speed and downtime, enemy output factor."""
     downtime = 1 - (1 - freeze_out.get("downtime", Fraction(0))) * (1 - electrocute_out.get("downtime", Fraction(0)))
     speed = chill_out.get("action_speed_factor", Fraction(1))
     taken = shock_out.get("damage_taken_multiplier", Fraction(1)) * electrocute_out.get("damage_taken_multiplier", Fraction(1))
+    jolt = 1 + lightning_share * electrocute_out.get("jolt_uptime", Fraction(0)) * electrocute_out.get("jolt_lightning_taken_percent", 0) / 100
+    taken *= jolt
     return {"damage_taken_multiplier": taken, "enemy_action_speed": speed, "enemy_downtime": downtime,
             "enemy_output_factor": (1 - downtime) * speed,
-            "downtime_basis": "freeze and electrocute are independent: 1 - (1 - freeze) x (1 - electrocute)"}
+            "jolt_multiplier": jolt, "downtime_basis": "freeze and electrocute are independent: 1 - (1 - freeze) x (1 - electrocute)"}

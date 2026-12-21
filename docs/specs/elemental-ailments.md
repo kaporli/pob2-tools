@@ -22,6 +22,9 @@ Evidence: `docs/evidence/elemental-ailments/`. What remains is at the end.
 | Drenched: 50 percent more chance to Shock, 25 percent more Freeze buildup | Drenched popup; `DrenchedShockChanceMultiplier`, `DrenchedFreezeBuildupMultiplier` |
 | Modifiers to Ailment Application apply to Shock chance and to Freeze and Electrocution buildup | AilmentApplication popup |
 | Electrified Impale explosion: 40 percent of the stored damage, lightning, can electrocute; 800 percent more Electrocution buildup | ElectrifiedImpale popup; `ElectrifiedImpaleAOEMoreElectrocutionBuildup` 800 |
+| Slow: 15, 30, 50 percent less effect on Magic, Rare, Unique monsters; 10 percent less per player beyond the first; never below 25 percent of base speed | Slow popup |
+| A consumed debuff leaves the enemy immune to it for 1 second | Consume popup |
+| Jolt: 5 percent more lightning damage taken for the Electrocute duration | Jolt popup |
 | Strongest instance of a debuff applies unless stated | Debuff popup (parsed; the qualifier is required) |
 | Ailment Threshold per monster level | DefaultMonsterStats `AilmentThreshold` (level 82: 71303) |
 | Stat vocabulary: 43 stats, each must exist in `Stats`, English text kept | `catalog/elemental_ailments.py` `VOCAB` |
@@ -49,10 +52,14 @@ Evidence: `docs/evidence/elemental-ailments/`. What remains is at the end.
 
 Not client values; each is a choice of the engine:
 
-1. Buildup per hit is `scale x damage / PoiseThreshold x 100`. The client gives the scales and the Poise Threshold column but states no formula; the form
-   (and the Poise Threshold, not the Ailment Threshold, as the bar) is the one the oracle's freeze rows agree with. The ailment threshold stays the
-   divisor of shock chance and chill, as the popups say. A threshold increase (`Scenario.threshold_inc`, rarity or boss) divides both; the client holds
-   no rarity value for it.
+1. Buildup per hit is `scale x damage / PoiseThreshold x 100`. **The client does not settle the bar.** The AilmentThreshold popup only says a higher
+   Ailment Threshold lowers Freeze and Electrocute buildup; the Freeze and Electrocute Threshold popups say only that the threshold sets the buildup
+   needed. No readable table or code says which monster column is the base. The engine takes `DefaultMonsterStats.PoiseThreshold` because it is the column
+   the oracle's freeze rows agree with (PoB's table equals it at all 100 levels); that is the only support. `FreezeThresholdModifier` and
+   `ElectrocuteThresholdModifier` (both 500, the same as the Pin and Heavy Stun ones) are captured and not used: applied as a 500 percent factor they
+   would give a bar 5 times the oracle's, and the client states neither their unit nor where they apply (the executable has no reader, below). A threshold
+   increase (`Scenario.threshold_inc`) divides both bars; the client holds no rarity value for it. The Ailment Threshold stays the divisor of shock chance
+   and chill, as the popups say.
 2. Chill magnitude is `ChillEffectMultiplier` percent of the damage over the threshold. The popup states that it depends on the chilling damage over the
    threshold, with the minimum and maximum; the slope is the model's.
 3. Hits land at a steady rate; the share of time an ailment is on is `1 - (1 - p) ^ n` with n the hits in one duration (one real power, rounded to 12
@@ -63,11 +70,18 @@ Not client values; each is a choice of the engine:
 5. `freeze_buildup_+%_if_chilled` counts for the share of time the target is chilled by the build's own hits. Increases to ailment application are added
    to the freeze or electrocute buildup increases (the popup names them; whether they add or multiply is not stated).
 6. Freeze and electrocute downtime are independent; chill slows only while the enemy acts.
-7. Elemental stats of the skill's own stat set are not read from the stat sets (the pinned `skill_dot` rows hold none); declare them in `Scenario.stats`.
+7. Enemy rarity and players (`Scenario.rarity`, `players`) are declared: the enemy profile holds no rarity. The Slow popup's rules are applied to chill, the
+   only action-speed reduction modelled: 15, 30 and 50 percent less slow effect on Magic, Rare and Unique monsters, 10 percent less for each player beyond the
+   first, and never below 25 percent of base speed (all parsed from the popup).
+8. Consume (popup): a debuff the build consumes gives the enemy 1 second of immunity to it. Consumption is declared per ailment
+   (`Scenario.consumed`: seconds the ailment lasts before it is consumed); buildup during the immunity is not counted. Without a declaration nothing is consumed.
+9. Jolt (popup): each Electrocute applies a Jolt, 5 percent more lightning damage taken for the Electrocute duration; the lightning share of the hit gets it
+   for the electrocute time share (`effects["jolt_multiplier"]`). One Jolt per Electrocute is the model's reading of "each Jolt".
+10. Elemental stats of the skill's own stat set are not read from the stat sets (the pinned `skill_dot` rows hold none); declare them in `Scenario.stats`.
 
 ## Client executable (searched)
 
-The game executable was searched for the formulas (the method of the executable analysis of #339: stats by their `Stats` row index, constants by name). Results, Steam
+The game executable was searched for the formulas (`docs/specs/client-executable.md`, #339; the method: stats by their `Stats` row index, constants by name). Results, Steam
 build 27491293, RVAs from image base 0x140000000:
 
 * The constants above are loaded by name in one function (0x2b12d40 on, `FreezeDamageScale` stored at 0x4d61db8, `ShockChanceMultiplier` at 0x4d61dfc,
@@ -108,8 +122,8 @@ client's popup values (20 percent, 4 s): those are not compared.
 ## Coverage
 
 The coverage map (`scripts/coverage_map.py`, `elemental_claims`) counts a stat of the vocabulary as modeled because `score_elemental` consumes it; the
-stats the client names and the model does not read (`UNMODELLED`) are not claimed. Before and after on the same cache: overall 19.12 to 20.14 percent
-(modeled 5519 to 5814), mods 26.13 to 27.11, passives 17.78 to 20.24, skills 9.95 to 10.02, balanced 15.92 to 16.80; the family "shock, freeze, chill and
+stats the client names and the model does not read (`UNMODELLED`) are not claimed. Before and after on the same cache: overall 19.14 to 20.16 percent
+(modeled 5524 to 5819), mods 26.13 to 27.11, passives 17.78 to 20.24, skills 10.02 to 10.09, balanced 15.94 to 16.81; the family "shock, freeze, chill and
 electrocute" 0.65 to 25.82 percent (7 to 276 of 1069 units). The score's own coverage (`ElementalScore.coverage`) counts the stats read, as `AilmentScore` does.
 
 ## What remains

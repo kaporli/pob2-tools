@@ -11,13 +11,13 @@ Steam build 27491293, schema `b7b9b258...`. Snapshot hashes (SHA-256): `client_s
 
 | Category | Coverage | modeled | partial | conditional | neutral | ignored | gate | missing | Units |
 |---|---|---|---|---|---|---|---|---|---|
-| overall (pooled, CI tracked) | 20.14% | 5814 | 386 | 2387 | 34 | 102 | 2 | 20142 | 28867 |
-| skills | 10.02% | 760 | 12 | 0 | 0 | 0 | 0 | 6813 | 7585 |
+| overall (pooled, CI tracked) | 20.16% | 5819 | 386 | 2387 | 34 | 102 | 2 | 20137 | 28867 |
+| skills | 10.09% | 765 | 12 | 0 | 0 | 0 | 0 | 6808 | 7585 |
 | supports | 9.82% | 152 | 10 | 0 | 34 | 102 | 2 | 1248 | 1548 |
 | mods (rollable, unique, implicit, runes, soul cores) | 27.11% | 3583 | 315 | 1003 | 0 | 0 | 0 | 8316 | 13217 |
 | passives (tree, ascendancies, keystones) | 20.24% | 1319 | 49 | 1384 | 0 | 0 | 0 | 3765 | 6517 |
-| balanced (mean of the four) | 16.80% | | | | | | | | |
-| mechanic families (mean of 35) | 18.80% | | | | | | | | |
+| balanced (mean of the four) | 16.81% | | | | | | | | |
+| mechanic families (mean of 35) | 18.81% | | | | | | | | |
 
 Statuses: `partial` is scored only in an opt-in model (Mana) or a mix; `conditional` needs a condition nothing evaluates;
 `neutral`, `ignored` and `gate` are support stats the catalog sets apart and does not apply; `missing` has no reader, no consumer
@@ -37,8 +37,8 @@ Groups: item prefix mods 42.38%, item suffix 23.54%, item unique 23.28%, item im
 
 ## Change in #344 (shock, chill, freeze and electrocute)
 
-Against main before this PR (overall 19.12%, modeled 5519, mods 26.13%, passives 17.78%, skills 9.95%, balanced 15.92%, families mean 17.91%):
-overall 20.14% (modeled 5814), mods 27.11%, passives 20.24%, skills 10.02%, balanced 16.80%, families mean 18.80%. The "shock, freeze, chill and
+Against main before this PR (overall 19.14%, modeled 5524, mods 26.13%, passives 17.78%, skills 10.02%, balanced 15.94%, families mean 17.92%):
+overall 20.16% (modeled 5819), mods 27.11%, passives 20.24%, skills 10.09%, balanced 16.81%, families mean 18.81%. The "shock, freeze, chill and
 electrocute" family went from 0.65% (7 of 1069 units) to 25.82% (276 of 1069). A stat counts as modeled when `ClientScorer.score_elemental` (opt-in,
 `hashes={"elemental": ...}`) consumes it; the stats the client names and the model does not read (a second Shock or Chill, a maximum Shock magnitude)
 stay missing. Spec: `docs/specs/elemental-ailments.md`.

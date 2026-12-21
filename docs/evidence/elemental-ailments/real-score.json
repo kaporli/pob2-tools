@@ -30,7 +30,7 @@
   "conversions": "9011172d1174756786dd947b866c458e3778b5008fb43b830fba6c6b431bbbc4",
   "cost": "449818cefcbd473b2c59d11bfa110c4af74493e074462e6486812f6a6a5c79d3",
   "damage": "0635adbb69d0a73de4aa0d215b419ee9a7e89af862ca199ca64de6f657702d9b",
-  "elemental": "b14082c3d8693b7082eea8c220b5e99e0b2fbf94a3f4a0042adc37e9ac88ce92",
+  "elemental": "afe95fe06b41b4a56049f3361fa6819e1f391cc0fe85d0a42a72e580ba1af57b",
   "gear": "188fa6d2bc309a14a9ac403fc2868581c096bff8476d9123cda26a1155851af8",
   "jewels": "23184289b9b7305c429ad3b5ed66d5eb3c7cdd02f4e8007f3eb7798a965ebbed",
   "keystones": "7501e7ae297df0cab7c58714325a978121d65f8fe40679c028ce07903d6bed72",
@@ -135,14 +135,15 @@
    ],
    "coverage": "4/11",
    "coverage_before": "1/22",
-   "digest": "643ab78f9032037de9c7c9af0d3ea62533dfeb15e2409458a60fb00960502192",
+   "digest": "10a8cca2b64baeb0de338a222c0d44dc7e922fa10dc29375d375c6c387b41aae",
    "dps": "252",
    "effects": {
     "damage_taken_multiplier": "1",
     "downtime_basis": "freeze and electrocute are independent: 1 - (1 - freeze) x (1 - electrocute)",
     "enemy_action_speed": "1",
     "enemy_downtime": "5/311",
-    "enemy_output_factor": "306/311"
+    "enemy_output_factor": "306/311",
+    "jolt_multiplier": "1"
    },
    "hit_dps": "252",
    "moved": [
@@ -401,14 +402,15 @@
    ],
    "coverage": "9/22",
    "coverage_before": "1/22",
-   "digest": "e3e8ae46b53ffe8d8790dc0de153aa51725f96ffa18d16dcde1fb5912576a3df",
-   "dps": "25625184947738044996621/81845742187500000000",
+   "digest": "86b3663453986b049d028cc13c4a99468ce539ff36cc13b9d165d4d2f63d6e87",
+   "dps": "1084152693268138520076343098541/3429747463282031250000000000",
    "effects": {
-    "damage_taken_multiplier": "33584777126786428567/32738296875000000000",
+    "damage_taken_multiplier": "9946354984111362569507734849/9603292897189687500000000000",
     "downtime_basis": "freeze and electrocute are independent: 1 - (1 - freeze) x (1 - electrocute)",
     "enemy_action_speed": "1",
     "enemy_downtime": "2821507/14666757",
-    "enemy_output_factor": "11845250/14666757"
+    "enemy_output_factor": "11845250/14666757",
+    "jolt_multiplier": "296156647/293335140"
    },
    "hit_dps": "1526/5",
    "moved": [
@@ -638,14 +640,15 @@
    ],
    "coverage": "9/22",
    "coverage_before": "1/22",
-   "digest": "4eb25bf5b8a6b9ee5afbf2ec6120bab3f1b8940f4f27d6367c048fc0b34ccb12",
+   "digest": "abdbbbe6bff70258144ffefb0ecad546719241e4402c84c87f181b97483c4452",
    "dps": "1199929106754511/3906250000000",
    "effects": {
     "damage_taken_multiplier": "1572646273597/1562500000000",
     "downtime_basis": "freeze and electrocute are independent: 1 - (1 - freeze) x (1 - electrocute)",
     "enemy_action_speed": "1",
     "enemy_downtime": "0",
-    "enemy_output_factor": "1"
+    "enemy_output_factor": "1",
+    "jolt_multiplier": "1"
    },
    "hit_dps": "1526/5",
    "moved": [

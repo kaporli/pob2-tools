@@ -35,7 +35,12 @@ POPUPS = {
     "AilmentThreshold": "x", "AilmentApplication": "x",
     "ElectrifiedImpale": "Electrified Impales cause an explosion that deals unscalable [Lightning] damage equal to 40% of the stored "
                          "damage to the target.",
-    "Debuff": "Unless otherwise stated, Debuffs of the same type do not stack — only the copy with the strongest effect applies.",
+    "Slow": "Higher [Rarity] enemies are less affected by Slows: 15% less Slow effect on Magic monsters 30% less Slow effect on Rare monsters "
+            "50% less Slow effect on Unique monsters. Additionally, Slows have 10% less effect on all monsters for each player in the area "
+            "beyond the first and monsters cannot be slowed below 25% of their base speed.",
+    "Consume": "Consuming a [Debuff] on an enemy causes the enemy to be immune to that [Debuff] for 1 second.",
+    "Jolt": "Each Jolt increases [Lightning] Damage taken by the target by 5%.",
+    "Debuff": "Unless otherwise stated, Debuffs of the same type do not stack, only the copy with the strongest effect applies.",
 }
 CONSTANTS = {"ShockChanceMultiplier": (25, 1), "MiscAilmentChanceMultiplier": (25, 1), "AilmentChanceExponent": (1, 1),
              "BaseShockMagnitude": (20, 1), "ChillEffectMultiplier": (100, 1), "ChillMaxEffect": (50, 1),
@@ -345,3 +350,39 @@ def test_load_checks_the_schema_and_the_digest():
     assert cat.load(SNAP, content_hash(SNAP)) is SNAP
     with pytest.raises(ValueError, match="stale"):
         cat.load(SNAP, "0" * 64)
+
+
+# ---------------------------------------------------------------- slow, consume, jolt
+
+def test_the_slow_popup_rules_apply_to_chill():
+    cold = hit([("cold", 4000, 4000)])
+    def factor(**kw):
+        return em.chill(SNAP, read(), cold, em.Scenario(enemy_level=82, **kw))["action_speed_factor"]
+    assert factor() == F(6, 10)
+    assert factor(rarity="magic") == 1 - F(40) * F(85, 100) / 100
+    assert factor(rarity="rare") == 1 - F(40) * F(70, 100) / 100 and factor(rarity="unique") == 1 - F(20, 100)
+    assert factor(players=3) == 1 - F(40) * F(80, 100) / 100
+    big = em.chill(SNAP, read(("chill_effect_+%", 300)), hit([("cold", 9000, 9000)]), SC)
+    assert big["slow_percent"] == 50
+    s = snap()
+    s["rules"] = {**s["rules"], "slow_floor_percent_of_base_speed": 60}
+    assert em.chill(s, read(), cold, SC)["action_speed_factor"] == F(6, 10)
+    assert em.chill(s, read(), hit([("cold", 5000, 5000)]), SC)["action_speed_factor"] == F(6, 10)
+    with pytest.raises(ValueError, match="rarity"):
+        factor(rarity="boss")
+    with pytest.raises(ValueError, match="players"):
+        factor(players=0)
+
+
+def test_a_consumed_freeze_gives_one_second_of_immunity():
+    e = em.freeze(SNAP, read(), COLD, em.Scenario(enemy_level=82, consumed=(("freeze", 1),)))
+    assert e["held_s"] == 1 and e["consume_immunity_s"] == 1 and e["cycle_s"] == 12 and e["downtime"] == F(1, 12)
+    assert em.freeze(SNAP, read(), COLD, SC)["consume_immunity_s"] == 0
+
+
+def test_electrocute_applies_jolt_to_lightning_damage_for_its_duration():
+    el = em.electrocute(SNAP, read(("all_damage_can_electrocute", 1)), hit([("lightning", 1000, 1000)]), SC)
+    assert el["jolt_uptime"] == el["downtime"] and el["jolt_lightning_taken_percent"] == 5
+    eff = em.combine({}, {}, {}, el, F(1, 2))
+    assert eff["jolt_multiplier"] == 1 + F(1, 2) * el["downtime"] * F(5, 100)
+    assert em.combine({}, {}, {}, el)["jolt_multiplier"] == 1

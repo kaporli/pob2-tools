@@ -777,7 +777,9 @@ class ClientScorer:
         except ValueError as exc:
             return ElementalScore(community, "refused", reasons=(str(exc),), rule=rule)
         res = {"shock": sh, "chill": ch, "freeze": fr, "electrocute": el}
-        eff = elemental_module.combine(sh, ch, fr, el)
+        total = sum((hi + lo for _, lo, hi in hit.ranges), Fraction(0))
+        light = sum((hi + lo for t, lo, hi in hit.ranges if t == "lightning"), Fraction(0))
+        eff = elemental_module.combine(sh, ch, fr, el, light / total if total else Fraction(0))
         applied = {k for k, v in res.items() if v["applies"]}
         consumed, skipped = elemental_module.used(inp, applied)
         unapplied = {tuple(u[:4]) for u in community.unapplied}

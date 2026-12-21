@@ -35,7 +35,7 @@ CONSTANTS = ("ShockChanceMultiplier", "MiscAilmentChanceMultiplier", "AilmentCha
              "FreezeModifierDuration", "ElectrocuteDuration", "ElectrocuteDurationPlayer", "ElectrocuteDamageScale",
              "ElectrocuteThresholdModifier", "ElectrocuteModifierDuration", "ElectrifiedImpaleAOEMoreElectrocutionBuildup")
 POPUPS = ("Shock", "Chill", "Freeze", "Electrocute", "Frozen", "Drenched", "PrimedFreeze", "PrimedElectrocution",
-          "AilmentThreshold", "AilmentApplication", "ElectrifiedImpale", "Debuff")
+          "AilmentThreshold", "AilmentApplication", "ElectrifiedImpale", "Debuff", "Slow", "Consume", "Jolt")
 BUFFS = ("shocked", "chilled", "frozen", "additional_shock", "additional_chill", "electrocuted_enemy_damage_taken")
 TABLES = (("GameConstants", ("Id", "Value", "Divisor")),
           ("KeywordPopups", ("Id", "Term", "Definition")),
@@ -136,6 +136,16 @@ def rules_from_text(popups):
         "electrified_explosion_percent": _nums(r"equal to (\d+)% of the stored damage", popups["ElectrifiedImpale"],
                                                "explosion share"),
     }
+    sl = popups["Slow"]
+    out.update({
+        "slow_less_magic_percent": _nums(r"(\d+)% less Slow effect on Magic", sl, "slow magic"),
+        "slow_less_rare_percent": _nums(r"(\d+)% less Slow effect on Rare", sl, "slow rare"),
+        "slow_less_unique_percent": _nums(r"(\d+)% less Slow effect on Unique", sl, "slow unique"),
+        "slow_less_per_extra_player_percent": _nums(r"have (\d+)% less effect on all monsters for each player", sl, "slow players"),
+        "slow_floor_percent_of_base_speed": _nums(r"below (\d+)% of their base speed", sl, "slow floor"),
+        "consume_immunity_s": _nums(r"immune to that \[Debuff\] for (\d+) second", popups["Consume"], "consume immunity"),
+        "jolt_lightning_taken_percent": _nums(r"by the target by (\d+)%", popups["Jolt"], "jolt"),
+    })
     prime = {}
     for key in ("PrimedFreeze", "PrimedElectrocution"):
         prime[key] = _nums(r"at least (\d+)% .*? Primed at (\d+)% buildup, Rare at (\d+)%, and Unique at (\d+)%", popups[key],

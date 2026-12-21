@@ -23,9 +23,9 @@ MCP server; absolute paths, the engine changes the working directory; the script
 
 | Snapshot | SHA-256 |
 |---|---|
-| `catalog.elemental_ailments/1` (46 stat ids, 24 constants, 12 popups, 6 buff rows, two monster threshold tables) | `b14082c3d8693b7082eea8c220b5e99e0b2fbf94a3f4a0042adc37e9ac88ce92` |
+| `catalog.elemental_ailments/1` (46 stat ids, 24 constants, 15 popups, 6 buff rows, two monster threshold tables) | `afe95fe06b41b4a56049f3361fa6819e1f391cc0fe85d0a42a72e580ba1af57b` |
 
 ## Coverage
 
-`docs/evidence/COVERAGE-MAP/` is regenerated: overall 19.12 to 20.14 percent (modeled 5519 to 5814); the family "shock, freeze, chill and electrocute" 0.65 to
+`docs/evidence/COVERAGE-MAP/` is regenerated: overall 19.14 to 20.16 percent (modeled 5524 to 5819); the family "shock, freeze, chill and electrocute" 0.65 to
 25.82 percent. See the README there.
