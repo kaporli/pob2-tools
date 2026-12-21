@@ -16,6 +16,9 @@ Families (client sources in docs/specs/condition-derivations.md):
   target distance, against the client's thresholds (Surrounded: 5 enemies within 3 metres; Presence: 4 metres).
 * movement: "while moving", "while stationary": `Scenario.moving_share` (the route).
 * enemy kind: "against Unique Enemies": `Build.rarity`; "against Undead enemies": `Scenario.enemy_types`.
+* #357, in `combat.condition_states`: enemy life (Opening Blows, enemies on Full or Low Life), self ailments (Ignited, Shocked, Chilled, Frozen),
+  resources (Full Energy Shield, Full Mana), leech, more counts (devotion, resistance, item defences), counts of recent events, and the
+  states and counts the scenario declares.
 """
 from __future__ import annotations
 
@@ -23,7 +26,8 @@ import math
 import re
 from dataclasses import dataclass, field
 
-FAMILIES = ("skill", "gear", "pool", "life", "enemy state", "space", "movement", "enemy kind")
+FAMILIES = ("skill", "gear", "pool", "life", "enemy state", "space", "movement", "enemy kind", "enemy life", "self ailment", "resource", "leech",
+            "recent count", "scenario state", "declared count", "count", "skill cost")
 
 _SKILL = re.compile(r"^(?:with|for) (?P<w>[A-Za-z]+(?: Attack)?) Skills?$|^with (?P<w2>Warcries)$", re.I)
 # the worn class sets of a named weapon wording: ItemClasses ids of the client's plural weapon words (`catalog.condition_keywords.WEAPON_WORDS`)
@@ -43,7 +47,7 @@ _STATE_WORDS = {"bleeding": "bleed", "ignited": "ignite", "burning": "ignite", "
                 "blinded": "blind", "dazed": "daze", "taunted": "taunt", "chilled": "chill", "maimed": "maim", "hindered": "hinder",
                 "immobilised": "immobilised", "stunned": "heavy_stun", "heavy stunned": "heavy_stun", "pinned": "pin"}
 _ENEMY_STATE = re.compile(r"^against (?P<s>Bleeding|Ignited|Burning|Shocked|Frozen|Blinded|Dazed|Taunted|Chilled|Maimed|Hindered|Immobilised|Heavy Stunned|Stunned|Pinned) enem(?:y|ies)$|"
-                          r"^for Enemies (?P<s2>Blinded|Ignited|Frozen|Immobilised) by you$|"
+                          r"^for Enemies (?P<s2>Blinded|Ignited|Frozen|Immobilised|Pinned) by you$|^for Enemies you (?P<s3>Shock)$|"
                           r"^against Enemies affected by (?P<g>Elemental )?Ailments$", re.I)
 _WITHIN = re.compile(r"^(?:against Enemies|on targets) within (?P<n>\d+) ?(?:m|metres)$", re.I)
 _FURTHER = re.compile(r"^against Enemies further than (?P<n>\d+)m$", re.I)
@@ -51,7 +55,7 @@ _NONE_WITHIN = re.compile(r"^while there are no Enemies within (?P<n>\d+)m$", re
 _PER_ENEMY = re.compile(r"^per Enemy within (?P<n>\d+) metres$", re.I)
 _PRESENCE = re.compile(r"^(?:against targets|for Enemies) in your Presence$", re.I)
 _MOVING = re.compile(r"^while (moving|stationary)$", re.I)
-_KIND = re.compile(r"^against (Rare and Unique|Rare or Unique|Unique|Rare) (?:E|e)nemies$|^against (Undead|Demons) enemies$", re.I)
+_KIND = re.compile(r"^against (Rare and Unique|Rare or Unique|Unique|Rare) (?:E|e)nemies$|^against (Undead|Demons)(?: enemies)?$", re.I)
 ELEMENTAL = ("ignite", "shock", "freeze", "chill")
 ALL_AILMENTS = ("ignite", "bleed", "poison", "shock", "freeze", "chill")
 IMMOBILISED = ("freeze", "electrocute", "pin", "heavy_stun")  # client popup Immobilised: Frozen, Pinned, Heavy Stunned or Electrocuted
@@ -80,17 +84,26 @@ class Facts:
     states: dict = field(default_factory=dict)
     rarity: str = "Normal"
     distance: float | None = None
+    # #357: totals of the stat ids of the build, the monster of the build's enemy level, the build's average hit, the enemy's hit on the player
+    # (damage per type that reaches the pools), the enemy's hit rate and the elemental snapshot (player ailments)
+    stat_totals: dict = field(default_factory=dict)
+    monster_life: float | None = None
+    hit_damage: float | None = None
+    taken: dict = field(default_factory=dict)
+    enemy_hit_rate: float | None = None
+    elemental: dict | None = None
 
 
 def classify(wording):
     """("derived", family, ...) when this module derives the wording, else None."""
     w = wording.strip()
+    from . import condition_states
     m = _SKILL.match(w)
     if m:
         words = (m.group("w") or m.group("w2")).lower().split()
         if all(x in SKILL_VOCAB for x in words):
             return ("derived", "skill", tuple(words))
-        return None
+        return condition_states.classify(w)
     m = _GEAR.match(w)
     if m:
         return ("derived", "gear", next(g for g in m.groups() if g).lower())
@@ -115,7 +128,7 @@ def classify(wording):
     if m:
         if m.group("g") is not None or w.lower().endswith("ailments"):
             return ("derived", "enemy state", "elemental" if m.group("g") else "any")
-        return ("derived", "enemy state", _STATE_WORDS[(m.group("s") or m.group("s2")).lower()])
+        return ("derived", "enemy state", _STATE_WORDS[(m.group("s") or m.group("s2") or {"shock": "shocked"}[m.group("s3").lower()]).lower()])
     for rx, kind in ((_WITHIN, "within"), (_FURTHER, "further"), (_NONE_WITHIN, "none_within"), (_PER_ENEMY, "per_enemy")):
         m = rx.match(w)
         if m:
@@ -132,7 +145,7 @@ def classify(wording):
         kind = (m.group(1) or m.group(2)).lower()
         return ("derived", "enemy kind", {"rare and unique": "rarity:Rare,Unique", "rare or unique": "rarity:Rare,Unique", "unique": "rarity:Unique", "rare": "rarity:Rare",
                                           "undead": "type:Undead", "demons": "type:Demon"}[kind])
-    return None
+    return condition_states.classify(w)
 
 
 def _vocab():
@@ -231,6 +244,7 @@ def _low_mana(facts, scenario, window_s):
 
 def derive(info, facts, rates, scenario, window_s):
     """(uptime or None, basis, detail) of a derived condition. A count has uptime None and detail["count"]."""
+    from . import condition_states
     _, family = info[0], info[1]
     key = info[2:]
     if family == "skill":
@@ -257,6 +271,8 @@ def derive(info, facts, rates, scenario, window_s):
         if key[0] == "es":
             es = (facts.survival or {}).get("energy_shield", 0)
             return (1.0 if es else 0.0), "sources", {"energy_shield": es}
+    if family in condition_states.DERIVES:
+        return condition_states.derive(info, facts, rates, scenario, window_s)
     if family == "enemy state":
         hit = rates["hit"]
         if key[0] == "immobilised":
@@ -334,8 +350,14 @@ EVENTS = ((re.compile(r"^dealt a melee hit$", re.I), "melee_hit"),
           (re.compile(r"^summoned a totem$", re.I), "totem"),
           (re.compile(r"^consumed an elemental infusion$", re.I), "consume_infusion"),
           (re.compile(r"^used a skill from ready stance$", re.I), "ready_stance"),
-          (re.compile(r"^shapeshifted to an animal form$", re.I), "shapeshift"))
-DECLARED_EVENTS = ("dodge_roll", "trigger", "corpse", "totem", "consume_infusion", "ready_stance")
+          (re.compile(r"^shapeshifted to an animal form$", re.I), "shapeshift"),
+          (re.compile(r"^hit an enemy with a melee attack$", re.I), "melee_hit"),
+          (re.compile(r"^been heavy stunned$", re.I), "been_heavy_stunned"),
+          (re.compile(r"^successfully parried$", re.I), "parry"),
+          (re.compile(r"^blocked a hit with a blocking skill$", re.I), "active_block"),
+          (re.compile(r"^collected an? (fire|cold|lightning) infusion$", re.I), "collect_infusion_{0}"))
+DECLARED_EVENTS = ("dodge_roll", "trigger", "corpse", "totem", "consume_infusion", "ready_stance", "been_heavy_stunned", "parry", "active_block",
+                   "collect_infusion_fire", "collect_infusion_cold", "collect_infusion_lightning")
 _INFLICT = {"ignited": "ignite", "shocked": "shock", "frozen": "freeze", "chilled": "chill"}
 
 
@@ -396,5 +418,6 @@ def scenario_only(info):
     if info is None:
         return False
     if info[0] == "derived":
-        return info[1] in ("space", "movement", "enemy kind")
+        from . import condition_states
+        return info[1] in ("space", "movement", "enemy kind") or condition_states.scenario_only(info)
     return info[0] == "recent" and info[1] in DECLARED_EVENTS

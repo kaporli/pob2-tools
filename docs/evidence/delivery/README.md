@@ -72,8 +72,8 @@ Nothing here is recorded as server-side.
 
 ## Coverage (`docs/evidence/COVERAGE-MAP/`)
 
-Every stat the model reads is read only in a case, so it is `partial` and the coverage numbers do not move: modeled 8661 (30.00%) before and
-after, partial 911 to 1176 (+265: 146 in "projectiles, chain and fork", 119 in "area, range and geometry").
+Every stat the model reads is read only in a case, so it is `partial` and the coverage numbers do not move: modeled 8739 (30.27%) before and
+after, partial 922 to 1187 (+265: 146 in "projectiles, chain and fork", 119 in "area, range and geometry").
 
 ## Default unchanged
 

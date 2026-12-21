@@ -232,7 +232,27 @@ def _tails(tail, lex):
             weapons += lex["weapons"][words.lower()]
         else:
             needs.append(f"{marker} {words}")
-    return tags, keywords, weapons, needs
+    return tags, keywords, weapons, _join_fragments(needs)
+
+
+# The tail splitter cuts at every marker, so one condition can arrive as two or three pieces ("against Enemies that are" + "on Full Life").
+# A piece that cannot stand alone (a stem below, or one ending in a comma) takes the piece after it; a counted piece takes a following
+# item slot or target ("per 8 Armour" + "on Equipped Helmet").
+_STEM = re.compile(r"^(?:against enemies(?: that are)?|while (?:not|an enemy)|if you've (?:hit an enemy|blocked a hit)|"
+                   r"per critical hit you've dealt|for enemies(?: ignited by you permanently)?|for each type of elemental ailment|"
+                   r"per equipped item)$", re.I)
+_ON = re.compile(r"^(?:on (?:equipped|them|enemy|you)\b|with an? [^,]*(?:modifier|recently)$|for \d+ seconds|for each (?:second|elemental)|per second)", re.I)
+
+
+def _join_fragments(needs):
+    out = []
+    for piece in needs:
+        last = out[-1] if out else ""
+        if out and (_STEM.match(last) or last.endswith(",") or (_ON.match(piece) and re.match(r"^(?:per|for each|for) ", last, re.I))):
+            out[-1] = last + " " + piece
+        else:
+            out.append(piece)
+    return out
 
 
 def _result(templates=None, requires=(), reason="", scale="", signed=False, sign=1):
