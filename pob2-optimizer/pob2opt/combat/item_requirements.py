@@ -6,6 +6,10 @@ It does not state how they combine: the order below is an engine model choice (d
   base (client table), then `local_requirements_%_to_convert_to_*` (a share of each other attribute's base moves to the target),
   then the item's flat additions, then the sum of the item's and the global increases, rounded down.
 
+Level requirement (settled by the executable, see docs/specs/item-properties.md): if `local_level_requirement_override` is non-zero the requirement
+is its value (at least 0); otherwise the larger of the base item's `DropLevel` and 4/5 of the highest level of the item's mods (rounded down), plus
+`local_level_requirement_+` minus `local_level_requirement_-`, at least 0. Which mods count, and DropLevel as the base term, are engine model choices.
+
 A requirement the character does not meet makes the item unwearable (client text, KeywordPopups Attributes: attributes are used "to meet
 requirements to use Equipment"); the score refuses the build and names the item, the attribute and the shortfall.
 """
@@ -49,7 +53,7 @@ def requirements(props, gear, soc, item, global_stats):
         if sid in ip.REQ_UNJUDGED or sid == ip.REQ_GLOBAL_WEAPON_INC:
             raise ValueError(f"item:{slot}: {sid} is not evaluated ({ip.REQ_UNJUDGED.get(sid, 'it applies to martial weapons, a class group the engine does not resolve here')})")
     gl = list(global_stats)
-    if (any(s == ip.REQ_NONE and v for s, v in stats) or any(s == ip.REQ_GLOBAL_NONE and v for s, v in gl)
+    if (any(s in (ip.REQ_NONE, ip.REQ_TABULA) and v for s, v in stats) or any(s == ip.REQ_GLOBAL_NONE and v for s, v in gl)
             or (slot == "Gloves" and any(s == ip.REQ_IGNORE_GLOVES and v for s, v in gl))):
         return {a: 0 for a in ip.ATTRIBUTES}
     base = dict(zip(("Str", "Dex", "Int"), found))
@@ -71,12 +75,34 @@ def requirements(props, gear, soc, item, global_stats):
     return out
 
 
-def unmet(props, gear, soc, items, global_stats, attributes):
+def level_requirement(props, gear, item):
+    """The level an item asks for: the executable's rule (override, else max(DropLevel, 4/5 of the highest mod level), plus the level stats)."""
+    base = item["base_id"]
+    if base not in props.drop_levels:
+        raise ValueError(f"item:{item['slot']}: {base} has no DropLevel in the client")
+    stats, top = [], 0
+    for mod in item.get("mods", ()):
+        entry = gear[mod["mod_id"]] if mod.get("mod_id") in gear else None
+        if entry is not None:
+            stats += [(sid, v) for (sid, _), v in zip(entry["stats"], mod["values"])]
+            top = max(top, entry["level"])
+    override = sum(v for s, v in stats if s == ip.LEVEL_OVERRIDE)
+    if override:
+        return max(0, override)
+    shift = sum(v for s, v in stats if s == ip.LEVEL_ADD) - sum(v for s, v in stats if s == ip.LEVEL_REDUCE)
+    return max(0, max(props.drop_levels[base], top * 4 // 5) + shift)
+
+
+def unmet(props, gear, soc, items, global_stats, attributes, level=None):
     """[{"slot", "attribute", "needs", "has"}] of every requirement of a worn item that the attributes do not meet, and the
     requirements of each item as {slot: {attribute: n}}."""
     asked, short = {}, []
     for item in items:
         need = requirements(props, gear, soc, item, global_stats)
+        if level is not None:
+            need["Level"] = level_requirement(props, gear, item)
+            if need["Level"] > level:
+                short.append({"slot": item["slot"], "attribute": "Level", "needs": need["Level"], "has": level})
         asked[item["slot"]] = need
         for a in ip.ATTRIBUTES:
             if need[a] > attributes[a]:

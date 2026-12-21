@@ -68,9 +68,13 @@ full is `partial` with the reader and the reason named.
      so it is `missing`.
    * Conditions: a row with a `requires` entry is `conditional`, unless every entry is evaluated by the uptime model
      (`combat.uptime.classify`: charge counts and maximums, "while you have", herald, full life, "recently" and "in the past N seconds"
-     events). Those are `modeled` and their reader says so. The uptime model is opt-in (`score_uptime`). Enemy states (frozen,
-     withered, exposure, intimidate, fully broken armour) are caller inputs (`HitRequest.enemy_states`), not states the engine computes
-     over time, so they stay `conditional`. Scope words ("for Minions", "for Supported Skills") are not conditions anything evaluates.
+     events, and the derived families of `docs/specs/condition-derivations.md`: skill types, worn gear, pool counts, Low Life and Low Mana,
+     states of the enemy, space, movement, enemy kind). Those are `modeled` and their reader says so. The uptime model is opt-in
+     (`score_uptime`) and a wording is evaluated only where it derives an uptime or a count from the build or from a labelled scenario input.
+     Enemy states the engine has no chance source for (pinned, maimed, chilled, stunned) and the build-level `HitRequest.enemy_states` stay
+     `conditional`. A wording that names another entity ("for Minions", "for Totems", "on Equipped Helmet") is a scope, not a state: it stays
+     `conditional` and its unit takes the family of that entity (`scope_family`), not "conditions and enemy states".
+   * The text a mod or node stat is read with is the stat's own (`base`); the gem file's wording (`entry`, "Supported Skills have ...") is used for skills and supports.
 4. Node stats: the same chain. A keystone stat is decided by `keystones.status_of` through an index with the Mind Over Matter opt-in
    (`keystones.enable_mana`): `modeled`, `partial` (the rule lists unmodeled lines) or refused (`missing` with the rule's reason).
    Ascendancy nodes are kept apart in the group table.

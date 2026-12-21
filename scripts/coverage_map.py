@@ -43,7 +43,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 SCHEMA = "coverage_map/1"
 CATEGORIES = ("skills", "supports", "mods", "passives")
-STATUSES = ("modeled", "partial", "conditional", "neutral", "ignored", "gate", "missing")
+STATUSES = ("modeled", "modeled_declared", "partial", "conditional", "neutral", "ignored", "gate", "missing")
 ROLLABLE_GENERATIONS = {1: "prefix", 2: "suffix", 5: "corrupted"}
 UNIQUE_GENERATION = 3
 
@@ -72,9 +72,9 @@ FAMILIES = (
     ("flasks and charms", "flask and charm charges, effect, duration and use rules",
      _rx(r"flask", r"charm", r"(^|_)tincture", r"(^|_)utility_flask")),
     ("item properties", "item level, requirements, sockets, quality, corruption, swap and equip rules",
-     _rx(r"item_quality", r"quality", r"socket", r"requirement", r"corrupt", r"unmodifiable", r"(^|_)mirrored",
+     _rx(r"item_quality", r"quality", r"socket", r"requirement", r"corrupt(?!ed[ _]blood|ing)", r"unmodifiable", r"(^|_)mirrored",
          r"weapon_swap", r"swap", r"local_.*(range|rarity)", r"(^|_)level_requirement", r"imbued", r"sealed",
-         r"inherent_", r"local_implicit", r"item_found", r"(^|_)grants_", r"has_x_mods")),
+         r"inherent_", r"local_implicit", r"item_found", r"(^|(?<!armour)_)grants_", r"has_x_mods")),
     ("minions and companions", "minion, companion, spectre and ally entities with their own damage, life and skills",
      _rx(r"minion", r"companion", r"spectre", r"(^|_)ally(_|$)", r"allies", r"shade", r"(^|_)command", r"puppet",
          r"skeleton", r"zombie", r"raise_", r"summon", r"familiar", r"(^|_)wolf", r"(^|_)bear(_|$)", r"wyvern",
@@ -302,10 +302,17 @@ def itemprop_claims(stats):
     return item_properties.claims({s: {"row": v["row"], "entry": v["entry"]} for s, v in stats.items()})
 
 
+# Stat ids the item properties regex matches through their text (socketed skills, corrupted blood, body armour, corrupting cry) that belong to
+# other packages: they fall through to the next family.
+NOT_ITEM_PROPERTIES = re.compile(r"^(generic_ongoing_trigger|body_armour_grants|stone_skin_grants|warcry_triggers_corrupting)|corrupted_blood", re.I)
+
+
 def family_of(stat, text=""):
     """(family, package text) of a stat id and its English description."""
     hay = stat + " | " + text
     for name, package, rx in FAMILIES:
+        if name == "item properties" and NOT_ITEM_PROPERTIES.search(stat):
+            continue
         if rx.search(hay):
             return name, package
     return OTHER
@@ -317,6 +324,13 @@ def _english(entry):
         return ""
     shown = [v for v in entry["variants"] if "table_only" not in v["modes"]] or entry["variants"]
     return stat_text.clean(shown[0]["text"])
+
+
+def declared_condition(wording):
+    """True when the condition depends on scenario inputs only (space, movement, enemy kind, declared player events): modeled, but by a
+    declared input, not by a source in the build. Such a row is `modeled_declared` and does not count in the coverage number."""
+    from pob2opt.combat import conditions, uptime
+    return conditions.scenario_only(uptime.classify(wording, RECENTLY_S))
 
 
 def evaluated_condition(wording):
@@ -353,11 +367,16 @@ def classify_derived(stat, stats, texts, lex):
                 verdicts.append(("conditional", SCORED[name], "needs a condition nothing evaluates: " + "; ".join(open_)))
             else:
                 cond = " (conditions by the uptime model, opt-in)" if r.get("requires") else ""
-                verdicts.append(("modeled", SCORED[name] + cond, ""))
+                if any(declared_condition(w) for w in r.get("requires", ())):
+                    verdicts.append(("modeled_declared", SCORED[name] + cond + "; scenario input declared", ""))
+                else:
+                    verdicts.append(("modeled", SCORED[name] + cond, ""))
     kinds = {v[0] for v in verdicts}
+    if kinds <= {"modeled", "modeled_declared"}:
+        return next((v for v in verdicts if v[0] == "modeled_declared"), verdicts[0])
     if len(kinds) == 1:
         return verdicts[0]
-    first = next(v for v in verdicts if v[0] != "modeled")
+    first = next(v for v in verdicts if v[0] not in ("modeled", "modeled_declared"))
     return "partial", next((v[1] for v in verdicts if v[1]), ""), first[2]
 
 
@@ -389,9 +408,39 @@ def skill_family(types, stats):
     return "skill timing: cooldown, duration, speed, cost", "effect"
 
 
+# Conditional wordings that name another entity or a skill kind, not a state with an uptime (#343): the unit belongs to the family
+# of that entity. A unit whose open wordings are all of one kind takes that family; any other conditional unit stays a condition.
+SCOPE_FAMILIES = (
+    ("minions and companions", _rx(r"minion", r"companion", r"allies", r"(^|\W)ally(\W|$)", r"shades?(\W|$)", r"golem", r"spectre", r"zombie",
+                                  r"(^|\W)stags?(\W|$)", r"beast", r"sentinel", r"nearby allies")),
+    ("totems, ballistae and banners", _rx(r"totem", r"banner", r"offering", r"hazard", r"sand disk", r"ice crystal", r"storm", r"fissure")),
+    ("traps and mines", _rx(r"(^|\W)traps?(\W|$)", r"detonat")),
+    ("auras, buffs and reservation", _rx(r"herald", r"archon", r"presence", r"aura")),
+    ("curses, marks and warcries", _rx(r"curse", r"(^|\W)mark(ed)?(\W|$)", r"warcr")),
+    ("item properties", _rx(r"equipped (helmet|boots|gloves|body armour|shield|item)", r"body armour", r"corrupted item", r"unique item",
+                           r"magic item", r"socketed", r"support gems?")),
+    ("triggers and meta skills", _rx(r"triggered", r"invocat", r"command", r"ready stance", r"readied")),
+    ("damage taken, reflect and thorns", _rx(r"hits against you", r"^on you$", r"^on them$")),
+)
+OPEN_PREFIX = "needs a condition nothing evaluates: "
+
+
+def scope_family(reason):
+    """The family of the entity the open wordings of a conditional reason name, or "" when any of them is a state."""
+    if not reason.startswith(OPEN_PREFIX):
+        return ""
+    families = set()
+    for w in reason[len(OPEN_PREFIX):].split("; "):
+        hit = next((name for name, rx in SCOPE_FAMILIES if rx.search(w)), None)
+        if hit is None:
+            return ""
+        families.add(hit)
+    return families.pop() if len(families) == 1 else ""
+
+
 def _derived_unit_family(stat, words, status, reason):
     if status == "conditional":
-        return "conditions and enemy states"
+        return scope_family(reason) or "conditions and enemy states"
     return family_of(stat, words.get(stat, ""))[0]
 
 
@@ -400,6 +449,7 @@ def analyse(data, lex_version=2):
     from pob2opt.catalog import client_stats
     lex = client_stats.lexicon(lex_version)
     texts = {k: v["entry"] for k, v in data["stats"].items()}
+    base_texts = {k: v.get("base", v["entry"]) for k, v in data["stats"].items()}  # what mods and passive nodes are read with
     rows = {k: v["row"] for k, v in data["stats"].items()}
     words = {k: _english(v) for k, v in texts.items()}
     claims_skill, claims_gear = skill_claims(), gear_claims()
@@ -422,7 +472,7 @@ def analyse(data, lex_version=2):
                 memo[stat] = ("modeled", claims_minion_mod[stat], "")
             elif stat in claims_elemental:
                 memo[stat] = ("modeled", claims_elemental[stat], "")
-            elif stat in claims_itemprops:
+            elif stat in claims_itemprops and claims_itemprops[stat][0] == "modeled":
                 memo[stat] = claims_itemprops[stat]
             elif stat in dep["mod_stats"]:
                 memo[stat] = ("modeled", "combat/deployables.py (opt-in deployables model)", "")
@@ -430,7 +480,7 @@ def analyse(data, lex_version=2):
                 memo[stat] = (({"modeled": "modeled", "partial": "partial"}.get(k["status"], "missing")),
                               "keystone rules" if k["status"] != "refused" else "", k["reason"])
             else:
-                memo[stat] = classify_derived(stat, rows, texts, lex)
+                memo[stat] = classify_derived(stat, rows, base_texts, lex)
         return memo[stat]
 
     def unit(category, entity, group, stat, status, reader, reason):
@@ -791,7 +841,8 @@ def collect(install, tools):
 
     wanted = {s for sk in skills for s in sk["stats"]} | {s for m in mods for s in m["stats"]} | {
         s for n in nodes for s in n["stats"]} | {s for sp in supports for s in sp["stats"]}
-    text_stats = {s: {"row": client["stats"].get(s), "entry": client_sup["text"].get(s)} for s in wanted}
+    # "entry": the gem file's wording first (supports, skills); "base": the stat's own wording, which the item and passive readers use.
+    text_stats = {s: {"row": client["stats"].get(s), "entry": client_sup["text"].get(s), "base": client["text"].get(s)} for s in wanted}
     return {"schema": SCHEMA, "pins": pins, "excluded_mod_domains": {str(k): v for k, v in sorted(excluded.items())},
             "triggers": triggers.modeled(got["triggers"]), "stats": text_stats, "skills": skills, "supports": supports, "mods": mods,
             "nodes": nodes, "keystones": ks, "deployables": deployed}

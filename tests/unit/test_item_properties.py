@@ -44,12 +44,18 @@ MODS = {
     "Range": [("local_weapon_range_+", (1, 50))],
     "SockEffect": [("local_socketed_items_effect_+%", (1, 100))],
     "GlobalInc": [("global_item_attribute_requirements_+%", (-100, 100))],
+    "LvlAdd": [("local_level_requirement_+", (-50, 50))],
+    "LvlReduce": [("local_level_requirement_-", (-50, 50))],
+    "LvlOverride": [("local_level_requirement_override", (1, 100))],
+    "HighLevel": [("local_strength_requirement_+", (0, 0))],
+    "Unmet": [("take_physical_damage_equal_to_%_total_unmet_strength_requirements_on_attack", (1, 100))],
+    "Tabula": [("local_unique_tabula_rasa_no_requirement_or_energy_shield", (1, 1))],
     "IgnoreGloves": [("ignore_attribute_requirements_for_gloves", (1, 1))],
 }
 
 
 def index(props=True, socketed=True):
-    idx = GearIndex({m: {"id": m, "level": 1, "granted": False, "stats": [[s, list(r)] for s, r in st]} for m, st in MODS.items()})
+    idx = GearIndex({m: {"id": m, "level": 80 if m == "HighLevel" else 1, "granted": False, "stats": [[s, list(r)] for s, r in st]} for m, st in MODS.items()})
     idx.derived = {}
     idx.itemprops = PROPS if props else None
     idx.socketables = SOC if socketed else None
@@ -263,7 +269,10 @@ def test_claims_model_what_a_scorer_path_reads_and_refuse_the_rest_with_a_reason
     assert claims["local_strength_requirement_+"][0] == "modeled"
     assert claims["local_critical_strike_chance_+%_per_4%_quality"][0] == "modeled"
     assert claims["local_maximum_quality_+"][0] == "modeled"
-    for stat in ("local_weapon_range_+", "local_level_requirement_+", "local_accuracy_rating_+%_per_2%_quality",
+    for stat in ("local_level_requirement_+", "local_level_requirement_override",
+                 "take_physical_damage_equal_to_%_total_unmet_strength_requirements_on_attack"):
+        assert claims[stat][0] == "modeled", stat
+    for stat in ("local_weapon_range_+", "local_accuracy_rating_+%_per_2%_quality",
                  "local_resist_all_elements_+%_per_rune_or_soul_core", "all_resistances_%_per_equipped_corrupted_item"):
         status, _, reason = claims[stat]
         assert status == "missing" and reason, stat
@@ -273,3 +282,38 @@ def test_claims_model_what_a_scorer_path_reads_and_refuse_the_rest_with_a_reason
 def test_every_modeled_claim_has_a_reader_and_every_other_a_reason():
     for stat, (status, reader, reason) in ip.claims(SNAP["stat_text"]).items():
         assert (status == "modeled" and reader and not reason) or (status == "missing" and reason and not reader), stat
+
+
+# level requirement (executable: override, else max(DropLevel, 4/5 of the top mod level) plus the level stats)
+
+def level_of(item):
+    return item_requirements.level_requirement(PROPS, index(), item)
+
+
+def test_level_requirement_is_the_drop_level_unless_a_mod_is_higher():
+    assert level_of(worn("Body Armour", BODY)) == 20                      # DropLevel 20
+    assert level_of(worn("Body Armour", BODY, [("HighLevel", [0])])) == 64  # 4/5 of a level 80 mod
+    assert level_of(worn("Amulet", "Metadata/Items/Amulets/FourAmulet1")) == 1
+
+
+def test_level_stats_add_reduce_and_the_override_wins():
+    assert level_of(worn("Body Armour", BODY, [("LvlAdd", [-5])])) == 15
+    assert level_of(worn("Body Armour", BODY, [("LvlAdd", [10]), ("LvlReduce", [3])])) == 27
+    assert level_of(worn("Body Armour", BODY, [("LvlAdd", [-50])])) == 0
+    assert level_of(worn("Body Armour", BODY, [("LvlAdd", [10]), ("LvlOverride", [90])])) == 90
+
+
+def test_unmet_level_is_reported_like_an_attribute():
+    items = [worn("Body Armour", BODY, [("LvlOverride", [90])])]
+    short, asked = item_requirements.unmet(PROPS, index(), SOC, items, [], {"Str": 99, "Dex": 99, "Int": 99}, 80)
+    assert short == [{"slot": "Body Armour", "attribute": "Level", "needs": 90, "has": 80}]
+    assert asked["Body Armour"]["Level"] == 90
+    short, _ = item_requirements.unmet(PROPS, index(), SOC, items, [], {"Str": 99, "Dex": 99, "Int": 99}, 90)
+    assert short == []
+
+
+def test_stats_that_cannot_change_the_check_do_not_refuse_the_build():
+    # unmet Strength damage contributes nothing (an unmet requirement refuses anyway); Tabula Rasa's stat is no requirement
+    assert need(worn("Body Armour", BODY, [("Unmet", [5])])) == {"Str": 34, "Dex": 0, "Int": 0}
+    assert need(worn("Body Armour", BODY, [("Tabula", [1])])) == {"Str": 0, "Dex": 0, "Int": 0}
+    assert need(worn("Body Armour", BODY, [("LvlAdd", [5])])) == {"Str": 34, "Dex": 0, "Int": 0}

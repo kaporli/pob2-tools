@@ -1,4 +1,12 @@
 {
+ "drop_levels": {
+  "Metadata/Items/Amulets/FourAmulet1": 1,
+  "Metadata/Items/Armours/BodyArmours/FourBodyStr5": 20,
+  "Metadata/Items/Armours/Boots/FourBootsStrDex2": 16,
+  "Metadata/Items/Armours/Gloves/FourGlovesStrInt1": 5,
+  "Metadata/Items/Armours/Helmets/FourHelmetStr5": 33,
+  "Metadata/Items/Weapons/TwoHandWeapons/Bows/FourBow4": 16
+ },
  "requirements": {
   "Metadata/Items/Armours/BodyArmours/FourBodyStr5": [
    34,
@@ -1443,6 +1451,33 @@
    "entry": null,
    "row": {
     "Id": "local_level_requirement_+",
+    "IsLocal": true,
+    "IsWeaponLocal": false,
+    "Semantic": 3
+   }
+  },
+  "local_level_requirement_-": {
+   "entry": {
+    "stats": [
+     "local_level_requirement_-"
+    ],
+    "variants": [
+     {
+      "conds": [
+       [
+        null,
+        null,
+        null
+       ]
+      ],
+      "handlers": {},
+      "modes": [],
+      "text": "{0:+d} reduced Level Requirement"
+     }
+    ]
+   },
+   "row": {
+    "Id": "local_level_requirement_-",
     "IsLocal": true,
     "IsWeaponLocal": false,
     "Semantic": 3

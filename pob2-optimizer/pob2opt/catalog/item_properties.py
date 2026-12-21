@@ -21,7 +21,7 @@ from ..chayula.client import read_files, read_tables
 from ..domain.identity import content_hash
 
 SCHEMA = "catalog.item_properties/1"
-TABLES = (("AttributeRequirements", ("BaseItemType", "ReqStr", "ReqInt", "ReqDex")), ("BaseItemTypes", ("Id",)))
+TABLES = (("AttributeRequirements", ("BaseItemType", "ReqStr", "ReqInt", "ReqDex")), ("BaseItemTypes", ("Id", "DropLevel")))
 ATTRIBUTES = ("Str", "Dex", "Int")
 
 # Text ending -> what the stat scales with. "sockets": runes and soul cores socketed in the item (the stat id says
@@ -98,13 +98,16 @@ REQ_UNJUDGED = {
     "ignore_strength_requirements_of_melee_weapons_and_skills": "depends on the skill being a melee skill and on skill gem requirements, which are not checked",
     "strength_can_satisfy_dexterity_and_intelligence_requirements_of_melee_weapons_and_skills": "an attribute that satisfies another one is not evaluated",
     "dexterity_can_satisfy_strength_and_intelligence_requirements_of_melee_weapons_and_skills": "an attribute that satisfies another one is not evaluated",
-    "local_level_requirement_+": "the client gives this stat no text and no rule for how level requirements combine",
-    "local_level_requirement_override": "the client gives this stat no text and no rule for how level requirements combine",
-    "local_unique_tabula_rasa_no_requirement_or_energy_shield": "the client gives this stat no text",
-    "take_physical_damage_equal_to_%_total_unmet_strength_requirements_on_attack": "an item with unmet requirements cannot be worn here",
 }
+# Level requirement stats (read by the requirement check): `+` adds, `-` is a reduction (text "{0:+d} reduced Level Requirement"), the override sets it.
+LEVEL_ADD, LEVEL_REDUCE, LEVEL_OVERRIDE = "local_level_requirement_+", "local_level_requirement_-", "local_level_requirement_override"
+# Stats the check reads that give no requirement of their own: `take_physical_...` is the damage taken for unmet Strength, which is zero because an unmet
+# requirement already refuses the build; Tabula Rasa's stat (no client text) is read from its id as no requirement (model choice).
+REQ_ZERO = "take_physical_damage_equal_to_%_total_unmet_strength_requirements_on_attack"
+REQ_TABULA = "local_unique_tabula_rasa_no_requirement_or_energy_shield"
 REQ_STATS = (set(REQ_ADD) | set(REQ_INC) | set(REQ_CONVERT)
-             | {REQ_NONE, REQ_GLOBAL_INC, REQ_GLOBAL_WEAPON_INC, REQ_GLOBAL_NONE, REQ_IGNORE_GLOVES, REQ_IGNORE_MAIN_STR, *REQ_UNJUDGED})
+             | {REQ_NONE, REQ_GLOBAL_INC, REQ_GLOBAL_WEAPON_INC, REQ_GLOBAL_NONE, REQ_IGNORE_GLOVES, REQ_IGNORE_MAIN_STR, *REQ_UNJUDGED,
+                LEVEL_ADD, LEVEL_REDUCE, LEVEL_OVERRIDE, REQ_ZERO, REQ_TABULA})
 
 # Stats the client names that no scoring path of the scorer reads, with the reason.
 REFUSED = {
@@ -193,6 +196,8 @@ def capture(install, tools):
         if base in req:
             raise ValueError(f"duplicate attribute requirements for {base}")
         req[base] = [r["ReqStr"], r["ReqDex"], r["ReqInt"]]
+    jewellery = ("/Rings/", "/Amulets/", "/Belts/")
+    levels = {r["Id"]: r["DropLevel"] for r in t["BaseItemTypes"] if r["Id"] in req or any(j in r["Id"] for j in jewellery)}
     wide = read_tables(install, tools, stats=True)[3]
     data = client_stats.project(wide)
     stat_text = {}
@@ -204,7 +209,7 @@ def capture(install, tools):
     if missing:
         raise ValueError("stats missing from the client: " + ", ".join(missing))
     check_texts(stat_text)
-    return {"schema": SCHEMA, "requirements": dict(sorted(req.items())), "stat_text": stat_text,
+    return {"schema": SCHEMA, "requirements": dict(sorted(req.items())), "drop_levels": dict(sorted(levels.items())), "stat_text": stat_text,
             "sources": {"steam_build": build, "tools": versions, "schema_sha256": digest, "files": raw["files"],
                         "bundles": raw["bundles"]}}
 
@@ -216,6 +221,7 @@ class ItemProperties:
     def __init__(self, body, strict=True):
         self.body = body
         self.requirements = {k: tuple(v) for k, v in body["requirements"].items()}
+        self.drop_levels = dict(body.get("drop_levels", {}))
         text = body["stat_text"]
         check_texts(text, strict)
         from . import client_stats
@@ -317,7 +323,7 @@ def claims(stat_text):
 
 def load(snapshot, digest):
     if (not isinstance(snapshot, dict) or snapshot.get("schema") != SCHEMA or content_hash(snapshot) != digest
-            or not isinstance(snapshot.get("requirements"), dict) or not isinstance(snapshot.get("stat_text"), dict)):
+            or not isinstance(snapshot.get("requirements"), dict) or not isinstance(snapshot.get("drop_levels"), dict) or not isinstance(snapshot.get("stat_text"), dict)):
         raise ValueError("invalid or stale item properties snapshot")
     return ItemProperties(snapshot)
 

@@ -29,7 +29,7 @@ description
 description
 \t1 low_life_damage_+%
 \t1
-\t\t# "{0}% increased Damage while on [LowLife|Low Life]"
+\t\t# "{0}% increased Damage while [Sprint|Sprinting]"
 
 description
 \t1 full_life_damage_+%
@@ -152,7 +152,7 @@ def test_support_buckets_are_not_modeled_and_make_the_entity_partial(result):
 
 def test_conditions_are_modeled_only_when_the_uptime_model_evaluates_them(result):
     low = find(result, "mods", "M3", "low_life_damage_+%")
-    assert low["status"] == "conditional" and "Low Life" in low["reason"] and low["family"] == "conditions and enemy states"
+    assert low["status"] == "conditional" and "Sprinting" in low["reason"] and low["family"] == "conditions and enemy states"
     full = find(result, "mods", "M3", "full_life_damage_+%")
     assert full["status"] == "modeled" and "uptime model" in full["reader"]
 
@@ -340,3 +340,14 @@ def test_every_minion_claim_names_a_stat_the_minion_module_applies():
     skill, mod = cm.minion_claims()
     assert "base_skill_effect_duration" in skill and "display_minion_monster_type" not in skill
     assert "minion_damage_+%" in mod and "minion_maximum_life_+%" in mod
+
+
+def test_scope_wordings_take_the_family_of_their_entity_and_states_stay_conditions():
+    pre = cm.OPEN_PREFIX
+    assert cm.scope_family(pre + "for Minions") == "minions and companions"
+    assert cm.scope_family(pre + "for Allies in your Presence; for Companions") == "minions and companions"
+    assert cm.scope_family(pre + "for Attacks used by Totems") == "totems, ballistae and banners"
+    assert cm.scope_family(pre + "for Hits against you") == "damage taken, reflect and thorns"
+    assert cm.scope_family(pre + "for Minions; while Sprinting") == ""  # one open wording is a state: the unit is a condition
+    assert cm.scope_family(pre + "for Minions; for Totems") == ""  # two entities: no single family
+    assert cm.scope_family("") == ""

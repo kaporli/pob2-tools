@@ -14,7 +14,7 @@
   "cost": "449818cefcbd473b2c59d11bfa110c4af74493e074462e6486812f6a6a5c79d3",
   "damage": "0635adbb69d0a73de4aa0d215b419ee9a7e89af862ca199ca64de6f657702d9b",
   "gear": "188fa6d2bc309a14a9ac403fc2868581c096bff8476d9123cda26a1155851af8",
-  "item_properties": "03bc41c8ab21c7c990f2e4333d410942189492e2b80d690cab6a296038b12923",
+  "item_properties": "4d4b3900dc3b653e115a7d8a93a7cfc205874b824d27dcd835c2f440523eeb58",
   "item_quality": "d16f4c0a307adaabb9a692df90069871aa20705ee3084243938b31889fb57d82",
   "jewels": "23184289b9b7305c429ad3b5ed66d5eb3c7cdd02f4e8007f3eb7798a965ebbed",
   "keystones": "7501e7ae297df0cab7c58714325a978121d65f8fe40679c028ce07903d6bed72",
@@ -49,7 +49,7 @@
    "with": {
     "armour": 45,
     "coverage": "1",
-    "digest": "be3e7af44a9a37db95a152e36f5235944e82bd126ee3aacbd787315720fa6f0e",
+    "digest": "5501fbfba42ba234ddebe76e4d09995860e26c7481a577ed870a4806e6a170f2",
     "life": 1110,
     "reasons": [],
     "refused": [],
@@ -73,7 +73,7 @@
    "without": {
     "armour": 45,
     "coverage": "0",
-    "digest": "0984856214299b6f61cdfd2f56628b976d87f0f0776bd2cb698a478aa17c2a36",
+    "digest": "5104d338677e334d39fd4122937eec69a49ce7c5dbef19095470ff1837300046",
     "life": 1110,
     "reasons": [
      "coverage 0.0000 below threshold 0.9000"
@@ -101,7 +101,7 @@
    "with": {
     "armour": 45,
     "coverage": "1",
-    "digest": "ddcba7fd3a6db576d7456253bce3383c6c0e923652821f21b768d3fafb2f1e8a",
+    "digest": "3d0556ec7ccc2b837cb7ff89a87d37cef5ee7894fdb6c5dd6a538eab060aae7a",
     "life": 1121,
     "reasons": [],
     "refused": [],
@@ -125,7 +125,7 @@
    "without": {
     "armour": 45,
     "coverage": "0",
-    "digest": "0984856214299b6f61cdfd2f56628b976d87f0f0776bd2cb698a478aa17c2a36",
+    "digest": "5104d338677e334d39fd4122937eec69a49ce7c5dbef19095470ff1837300046",
     "life": 1110,
     "reasons": [
      "coverage 0.0000 below threshold 0.9000"
@@ -153,7 +153,7 @@
    "with": {
     "armour": 74,
     "coverage": "1",
-    "digest": "eef6615c874bebde36dd37cdf552eadd0a54e391981014a04025623210397034",
+    "digest": "32720981ae733abd7fa28c249f3012a65b761b564e33f7b415e9a9f4557dabee",
     "life": 1132,
     "reasons": [],
     "refused": [],
@@ -177,7 +177,7 @@
    "without": {
     "armour": 74,
     "coverage": "0",
-    "digest": "5b64345d422693968242679bf7d1d9a05269820b6bf9669340ffa027bcc9085e",
+    "digest": "e17180edd239244e19a0e102d765549520397004b98a7c324dda55fe32d6ec98",
     "life": 1110,
     "reasons": [
      "coverage 0.0000 below threshold 0.9000"
@@ -205,7 +205,7 @@
    "with": {
     "armour": 45,
     "coverage": "1",
-    "digest": "be3e7af44a9a37db95a152e36f5235944e82bd126ee3aacbd787315720fa6f0e",
+    "digest": "5501fbfba42ba234ddebe76e4d09995860e26c7481a577ed870a4806e6a170f2",
     "life": 1110,
     "reasons": [],
     "refused": [],
@@ -229,7 +229,7 @@
    "without": {
     "armour": 45,
     "coverage": "0",
-    "digest": "a68f601ddaf7c3e2a0d0e5e8d40559d2f4ee82902014bfd8b582dbedb2d12c15",
+    "digest": "121bc080898a8b7aaa774a13435e5e608d2bda72a28956083af6e3fcbfec78c7",
     "life": 1110,
     "reasons": [
      "coverage 0.0000 below threshold 0.9000"
@@ -263,7 +263,7 @@
    "with": {
     "armour": 52,
     "coverage": "4/5",
-    "digest": "d776ad95093989f846c88d144eb54f324ac8779e921d57e35ff14732eb09dad6",
+    "digest": "55ef7b8a243677e57fb6660fe3b76a4b17f141c7520b3c135bc5aa7a3c8a649b",
     "life": 1170,
     "reasons": [
      "coverage 0.8000 below threshold 0.9000"
@@ -295,7 +295,7 @@
    "without": {
     "armour": 52,
     "coverage": "3/5",
-    "digest": "d3fd92b8d6fa329e10850994dea6d0379990b4a3fa53222026b97e21f78062c9",
+    "digest": "e65255703a0eb8e49dc4f168be66f93e40b14cea10bf24384863ec99f8e7660e",
     "life": 1110,
     "reasons": [
      "coverage 0.6000 below threshold 0.9000"
@@ -334,7 +334,7 @@
    "with": {
     "armour": 59,
     "coverage": "7/9",
-    "digest": "f92ab08b6d995bfa8b486189a153aebbf61f19ed69023e2fe3df9cd1057d2a2d",
+    "digest": "3e4620419f11005d04b659f89a961d0e93dc039a72bbc10581012ca15b7c139c",
     "life": 1230,
     "reasons": [
      "coverage 0.7778 below threshold 0.9000"
@@ -371,7 +371,7 @@
    "without": {
     "armour": 59,
     "coverage": "2/3",
-    "digest": "9813f9724b937bf9948918a031717ce2d259aa4e95efaca349b38313dbca551d",
+    "digest": "30094b78fcb500292da49a0ec43b9888b82ed6eb9667e1b9fdcf3385f122018b",
     "life": 1110,
     "reasons": [
      "coverage 0.6667 below threshold 0.9000"
@@ -415,7 +415,7 @@
    "with": {
     "armour": 45,
     "coverage": "1",
-    "digest": "efa1bce0c3c67e78e566b9a67be47affc80c6f183675002a41c1820c34950da0",
+    "digest": "4d71c2593357ec9928421947997bb27fa34378e17717938a6e252eb5a1f35151",
     "life": 1243,
     "reasons": [],
     "refused": [],
@@ -439,7 +439,7 @@
    "without": {
     "armour": 45,
     "coverage": "0",
-    "digest": "909d0c166f5d8cea5ef8c0374e2ec17c7ef92caf840b3de2aa962e825a487fe5",
+    "digest": "27ad7d8643bde7d9c7148e2ce2bfa11831b8b0d47705bbaa1cd91f5ac118085a",
     "life": 1110,
     "reasons": [
      "coverage 0.0000 below threshold 0.9000"
@@ -467,7 +467,7 @@
    "with": {
     "armour": 0,
     "coverage": "1",
-    "digest": "339f7326a11f4d0cb3c8ebe5ef727d21726645aed7ba39c25bda49feac2a30e6",
+    "digest": "6ed1a8c23468d3544c0f34a910ae5268e617314ff9880367a43277af81e18dde",
     "life": 1110,
     "reasons": [],
     "refused": [],
@@ -491,7 +491,7 @@
    "without": {
     "armour": 0,
     "coverage": "1",
-    "digest": "339f7326a11f4d0cb3c8ebe5ef727d21726645aed7ba39c25bda49feac2a30e6",
+    "digest": "6ed1a8c23468d3544c0f34a910ae5268e617314ff9880367a43277af81e18dde",
     "life": 1110,
     "reasons": [],
     "refused": [],
@@ -517,7 +517,7 @@
    "with": {
     "armour": null,
     "coverage": "0",
-    "digest": "4f40dcf09981a88951a02d0392906b9423c5db55cf7df3e710e10598a1466969",
+    "digest": "e96bf22b2b78a7fea40c18932175ff87e276e8bd83f15bb424b0d80401a45636",
     "life": null,
     "reasons": [
      "item requirements: Body Armour needs 80 Str, the build has 7"
@@ -530,7 +530,7 @@
    "without": {
     "armour": 390,
     "coverage": "1",
-    "digest": "24e5c56b517542357ae0e7a42294a39c86c3e02d65bc4fee2117edaab1851a4d",
+    "digest": "c63e7bf3dc2f2e6ee19f4cf3dad1ef9c82b356dc54c7efec13a78b4a59d3e4a2",
     "life": 1110,
     "reasons": [],
     "refused": [],
@@ -556,7 +556,7 @@
    "with": {
     "armour": 390,
     "coverage": "1",
-    "digest": "24e5c56b517542357ae0e7a42294a39c86c3e02d65bc4fee2117edaab1851a4d",
+    "digest": "c63e7bf3dc2f2e6ee19f4cf3dad1ef9c82b356dc54c7efec13a78b4a59d3e4a2",
     "life": 1110,
     "reasons": [],
     "refused": [],
@@ -580,7 +580,7 @@
    "without": {
     "armour": 390,
     "coverage": "0",
-    "digest": "fcf2cc0e590c905964e1bff7c9a20f81621a3cc77eda44688505c89079798f61",
+    "digest": "c0661ca8a3fb62d2af367b71cb881f06a99731752d31565ff5ae6939ee1b1276",
     "life": 1110,
     "reasons": [
      "coverage 0.0000 below threshold 0.9000"
