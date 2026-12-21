@@ -11,13 +11,13 @@ Steam build 27491293, schema `b7b9b258...`. Snapshot hashes (SHA-256): `client_s
 
 | Category | Coverage | modeled | partial | conditional | neutral | ignored | gate | missing | Units |
 |---|---|---|---|---|---|---|---|---|---|
-| overall (pooled, CI tracked) | 19.12% | 5519 | 364 | 2387 | 34 | 102 | 2 | 20459 | 28867 |
-| skills | 9.95% | 755 | 0 | 0 | 0 | 0 | 0 | 6830 | 7585 |
-| supports | 9.82% | 152 | 0 | 0 | 34 | 102 | 2 | 1258 | 1548 |
+| overall (pooled, CI tracked) | 19.12% | 5519 | 386 | 2387 | 34 | 102 | 2 | 20437 | 28867 |
+| skills | 9.95% | 755 | 12 | 0 | 0 | 0 | 0 | 6818 | 7585 |
+| supports | 9.82% | 152 | 10 | 0 | 34 | 102 | 2 | 1248 | 1548 |
 | mods (rollable, unique, implicit, runes, soul cores) | 26.13% | 3453 | 315 | 1003 | 0 | 0 | 0 | 8446 | 13217 |
 | passives (tree, ascendancies, keystones) | 17.78% | 1159 | 49 | 1384 | 0 | 0 | 0 | 3925 | 6517 |
 | balanced (mean of the four) | 15.92% | | | | | | | | |
-| mechanic families (mean of 35) | 17.93% | | | | | | | | |
+| mechanic families (mean of 35) | 17.91% | | | | | | | | |
 
 Statuses: `partial` is scored only in an opt-in model (Mana) or a mix; `conditional` needs a condition nothing evaluates;
 `neutral`, `ignored` and `gate` are support stats the catalog sets apart and does not apply; `missing` has no reader, no consumer

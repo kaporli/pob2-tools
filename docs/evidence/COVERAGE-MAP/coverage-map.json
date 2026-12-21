@@ -42,13 +42,14 @@
    "by_category": {
     "mods": 34,
     "passives": 34,
-    "skills": 1264,
+    "skills": 1255,
     "supports": 187
    },
    "by_status": {
     "gate": 2,
     "ignored": 8,
-    "missing": 1509
+    "missing": 1494,
+    "partial": 6
    },
    "examples": [
     "%_chance_to_trigger_skill_on_parry",
@@ -62,7 +63,7 @@
    "top_reasons": [
     [
      "triggers and meta skills: the engine has no delivery model",
-     1249
+     1232
     ],
     [
      "no id grammar: other unmodeled stat",
@@ -73,8 +74,8 @@
      50
     ]
    ],
-   "unlocks_stats": 602,
-   "unlocks_units": 1519,
+   "unlocks_stats": 599,
+   "unlocks_units": 1510,
    "work": "trigger conditions, energy, meta gems and invocation"
   },
   {
@@ -270,14 +271,14 @@
    "by_category": {
     "mods": 292,
     "passives": 49,
-    "skills": 2,
+    "skills": 8,
     "supports": 86
    },
    "by_status": {
     "ignored": 1,
-    "missing": 426,
+    "missing": 419,
     "neutral": 1,
-    "partial": 1
+    "partial": 14
    },
    "examples": [
     "abyss_socketable_movement_speed_is_only_base_+%_per_15_spirit_up_to_+40%",
@@ -302,8 +303,8 @@
      69
     ]
    ],
-   "unlocks_stats": 250,
-   "unlocks_units": 429,
+   "unlocks_stats": 251,
+   "unlocks_units": 435,
    "work": "item level, requirements, sockets, quality, corruption, swap and equip rules"
   },
   {
@@ -612,12 +613,13 @@
    "by_category": {
     "mods": 352,
     "passives": 32,
-    "skills": 12,
+    "skills": 15,
     "supports": 18
    },
    "by_status": {
     "ignored": 4,
-    "missing": 410
+    "missing": 410,
+    "partial": 3
    },
    "examples": [
     "all_attack_damage_can_electrocute",
@@ -642,8 +644,8 @@
      53
     ]
    ],
-   "unlocks_stats": 187,
-   "unlocks_units": 414,
+   "unlocks_stats": 190,
+   "unlocks_units": 417,
    "work": "content outside a character's build: maps, atlas, heist, expedition, ritual, gold"
   },
   {
@@ -1820,18 +1822,18 @@
     "conditional": 0,
     "gate": 0,
     "ignored": 0,
-    "missing": 6830,
+    "missing": 6818,
     "modeled": 755,
     "neutral": 0,
-    "partial": 0
+    "partial": 12
    },
    "coverage": 0.099539,
    "distinct_stats": 1872,
    "entities": {
     "coverage": 0.002782,
-    "missing": 439,
+    "missing": 436,
     "modeled": 2,
-    "partial": 278,
+    "partial": 281,
     "total": 719
    },
    "groups": {
@@ -1840,14 +1842,14 @@
       "conditional": 0,
       "gate": 0,
       "ignored": 0,
-      "missing": 319,
+      "missing": 313,
       "modeled": 15,
       "neutral": 0,
       "partial": 0
      },
-     "coverage": 0.04491,
+     "coverage": 0.045732,
      "modeled": 15,
-     "units": 334
+     "units": 328
     },
     "ascendancy effect": {
      "by_status": {
@@ -1877,19 +1879,33 @@
      "modeled": 10,
      "units": 33
     },
+    "ascendancy trigger": {
+     "by_status": {
+      "conditional": 0,
+      "gate": 0,
+      "ignored": 0,
+      "missing": 2,
+      "modeled": 0,
+      "neutral": 0,
+      "partial": 4
+     },
+     "coverage": 0.0,
+     "modeled": 0,
+     "units": 6
+    },
     "gem delivery": {
      "by_status": {
       "conditional": 0,
       "gate": 0,
       "ignored": 0,
-      "missing": 1575,
+      "missing": 1570,
       "modeled": 35,
       "neutral": 0,
       "partial": 0
      },
-     "coverage": 0.021739,
+     "coverage": 0.021807,
      "modeled": 35,
-     "units": 1610
+     "units": 1605
     },
     "gem effect": {
      "by_status": {
@@ -1919,19 +1935,33 @@
      "modeled": 551,
      "units": 2826
     },
+    "gem trigger": {
+     "by_status": {
+      "conditional": 0,
+      "gate": 0,
+      "ignored": 0,
+      "missing": 1,
+      "modeled": 0,
+      "neutral": 0,
+      "partial": 4
+     },
+     "coverage": 0.0,
+     "modeled": 0,
+     "units": 5
+    },
     "item delivery": {
      "by_status": {
       "conditional": 0,
       "gate": 0,
       "ignored": 0,
-      "missing": 655,
+      "missing": 649,
       "modeled": 15,
       "neutral": 0,
       "partial": 0
      },
-     "coverage": 0.022388,
+     "coverage": 0.02259,
      "modeled": 15,
-     "units": 670
+     "units": 664
     },
     "item effect": {
      "by_status": {
@@ -1960,6 +1990,20 @@
      "coverage": 0.192817,
      "modeled": 102,
      "units": 529
+    },
+    "item trigger": {
+     "by_status": {
+      "conditional": 0,
+      "gate": 0,
+      "ignored": 0,
+      "missing": 2,
+      "modeled": 0,
+      "neutral": 0,
+      "partial": 4
+     },
+     "coverage": 0.0,
+     "modeled": 0,
+     "units": 6
     },
     "passive delivery": {
      "by_status": {
@@ -2012,18 +2056,18 @@
     "conditional": 0,
     "gate": 2,
     "ignored": 102,
-    "missing": 1258,
+    "missing": 1248,
     "modeled": 152,
     "neutral": 34,
-    "partial": 0
+    "partial": 10
    },
    "coverage": 0.098191,
    "distinct_stats": 1035,
    "entities": {
     "coverage": 0.034395,
-    "missing": 658,
+    "missing": 654,
     "modeled": 27,
-    "partial": 100,
+    "partial": 104,
     "total": 785
    },
    "groups": {
@@ -2032,10 +2076,10 @@
       "conditional": 0,
       "gate": 2,
       "ignored": 102,
-      "missing": 1258,
+      "missing": 1248,
       "modeled": 152,
       "neutral": 34,
-      "partial": 0
+      "partial": 10
      },
      "coverage": 0.098191,
      "modeled": 152,
@@ -2162,9 +2206,9 @@
    "units": 349
   },
   "item properties": {
-   "coverage": 0.288557,
+   "coverage": 0.285714,
    "modeled": 174,
-   "units": 603
+   "units": 609
   },
   "leech, regeneration and recovery": {
    "coverage": 0.0,
@@ -2182,9 +2226,9 @@
    "units": 1235
   },
   "map, atlas and league content": {
-   "coverage": 0.146392,
+   "coverage": 0.145492,
    "modeled": 71,
-   "units": 485
+   "units": 488
   },
   "minions and companions": {
    "coverage": 0.243194,
@@ -2247,9 +2291,9 @@
    "units": 632
   },
   "triggers and meta skills": {
-   "coverage": 0.001315,
+   "coverage": 0.001323,
    "modeled": 2,
-   "units": 1521
+   "units": 1512
   }
  },
  "overall": {
@@ -2258,13 +2302,13 @@
    "conditional": 2387,
    "gate": 2,
    "ignored": 102,
-   "missing": 20459,
+   "missing": 20437,
    "modeled": 5519,
    "neutral": 34,
-   "partial": 364
+   "partial": 386
   },
   "coverage": 0.191187,
-  "families_mean": 0.179252,
+  "families_mean": 0.179145,
   "modeled": 5519,
   "units": 28867
  },
@@ -2274,7 +2318,8 @@
    "client_stats": "0d1b66c89225b62f58f91bb30a200bf3145125942ff4613b7f8323b239f0ab9c",
    "keystones": "7501e7ae297df0cab7c58714325a978121d65f8fe40679c028ce07903d6bed72",
    "passives": "1af67a9861fa7615e5af5a8d416f275c684273ab7659644d992952fd00259a86",
-   "support_text": "428821e76b8c9b534aeffbd597984659d17453810b6b19f5cb41eeca5d4c838d"
+   "support_text": "428821e76b8c9b534aeffbd597984659d17453810b6b19f5cb41eeca5d4c838d",
+   "triggers": "48ddb41fcaea64d67e7f93431a4789c331919df98990629451a948df219c87b6"
   },
   "steam_build": "27491293"
  },

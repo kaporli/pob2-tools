@@ -66,6 +66,8 @@ class Build:
     choices: tuple = ()  # round 3: ((passive graph id, "Str" | "Dex" | "Int"), ...), the attribute of each "+5 to any Attribute" node
     ascendancy: str | None = None  # client ascendancy id ("Witch3b"); read only with passives="v3" (switchable node options)
     charges: object = None  # #298, opt-in: a combat.charges.ChargeMethod for a skill that consumes charges (needs the charges snapshot)
+    extra_increased: tuple = ()  # #329 (opt-in): ((percent, None), ...) extra increased damage of every type, in the build's own pool
+    extra_more: tuple = ()  # #329 (opt-in): ((percent, None), ...) extra more damage multipliers
     distance: object = None  # support catalog v4: metres to the target, for supports whose damage scales with distance
     buffs: tuple = ()  # #320, opt-in: `combat.buffs.BuffSkill` values (buff and persistent skills the build keeps up); needs the buffs snapshot
     flasks: tuple = ()  # #332, opt-in: worn `combat.flasks.Item`s (flasks and charms); needs `ClientScorer(flasks=)`, the rule id gains `+flasks`
@@ -795,7 +797,8 @@ class ClientScorer:
                              items=tuple(build.items), conditions=build.conditions if conditions is None else conditions, counts=counts,
                              rewards=build.rewards, jewels=tuple(build.jewels), choices=tuple(build.choices),
                              enemy_states=tuple(build.enemy_states), ascendancy=build.ascendancy, charges=build.charges,
-                             distance=build.distance, hand=hand, buffs=buffs, speed_pct=build.speed_pct, extra_rows=build.extra_rows,
+                             distance=build.distance, hand=hand, buffs=buffs, extra_increased=build.extra_increased, extra_more=build.extra_more,
+                             speed_pct=build.speed_pct, extra_rows=build.extra_rows,
                              neutral_weapon_stats=((implicits.neutral_for(self.replay.skill_tags(build.skill))
                                                     if build.derive_weapon_neutrals else frozenset()) | build.neutral_weapon_stats))
 
