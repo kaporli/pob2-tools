@@ -1,0 +1,176 @@
+"""Thresholds, durations and vocabulary of the conditional-stat wordings, read from the client (#343).
+
+What the client holds, and where (all in the KeywordPopups table, `Definition` of the row named below; text parsed, not typed in):
+* LowLife: "A player or monster is on Low Life if it has 35% of its Maximum Life or less."
+* LowMana: "You are on Low Mana if you have 35% of your Maximum Mana or less."
+* Surrounded: "You are Surrounded if there are at least 5 enemies within 3 metres of you."
+* Presence: "... By default this has a 4 metre radius."
+* Shock (seconds on non-players), Freeze, Blind, Daze, Taunt: the default duration of the state.
+Each parse must match once, else the capture refuses. The ActiveSkillType ids the skill vocabulary names and the stat ids of the
+chance vocabulary must exist in the client (`ActiveSkillType`, `Stats`); the stat text is kept in the snapshot.
+"""
+from __future__ import annotations
+
+import hashlib
+import re
+
+from ..chayula.client import read_files
+from ..domain.identity import content_hash
+
+SCHEMA = "catalog.condition_keywords/1"
+TABLES = (("Stats", ("Id",)), ("KeywordPopups", ("Id", "Definition")), ("ActiveSkillType", ("Id",)), ("ItemClasses", ("Id",)))
+
+# Engine vocabulary: the stat ids whose value is a chance per hit to inflict a state on the enemy (sum of all of them).
+# Each id must exist in the client; no condition is attached to these stats.
+# state -> ((stat id, skill word the stat needs or None), ...). Shock, freeze, chill and ignite come from the elemental and ailment models, not from here.
+CHANCE_STATS = {
+    "blind": (("global_chance_to_blind_on_hit_%", None),),
+    "taunt": (("chance_to_taunt_on_hit_%", None), ("virtual_chance_to_taunt_on_hit_%", None)),
+    "maim": (("maim_on_hit_%", None),),
+    "hinder": (("spells_chance_to_hinder_on_hit_%", "spell"), ("chaos_skill_chance_to_hinder_on_hit_%", "chaos")),
+}
+# Stats that always inflict the state on hit (a flag, value ignored unless 0).
+ALWAYS_STATS = {"maim": ("global_maim_on_hit",)}
+# Engine vocabulary: the plural weapon words of the client's weapon lists -> the ItemClasses ids they name.
+WEAPON_WORDS = {
+    "axes": ("One Hand Axe", "Two Hand Axe"), "bows": ("Bow",), "claws": ("Claw",), "crossbows": ("Crossbow",), "daggers": ("Dagger",),
+    "flails": ("Flail",), "maces": ("One Hand Mace", "Two Hand Mace"), "quarterstaves": ("Warstaff",), "spears": ("Spear",),
+    "swords": ("One Hand Sword", "Two Hand Sword"), "talismans": ("Talisman",), "traps": ("TrapTool",),
+    "sceptres": ("Sceptre",), "staves": ("Staff",), "wands": ("Wand",),
+}
+# Engine vocabulary: the ActiveSkillType ids a skill word of a condition names ("with Lightning Skills").
+SKILL_WORDS = {
+    "lightning": ("Lightning",), "cold": ("Cold",), "fire": ("Fire",), "chaos": ("Chaos",), "physical": ("Physical",),
+    "elemental": ("Fire", "Cold", "Lightning"), "bow": ("Bow",), "movement": ("Movement",), "channelling": ("Channel",),
+    "warcry": ("Warcry",), "warcries": ("Warcry",), "shield": ("ShieldSkill",), "herald": ("Herald",), "curse": ("AppliesCurse",),
+    "projectile": ("Projectile",), "melee": ("Melee",), "spell": ("Spell",), "attack": ("Attack",), "aura": ("Aura",),
+    "detonator": ("Detonator",), "mark": ("Mark",), "banner": ("Banner",), "minion": ("Minion",), "slam": ("Slam",),
+    "strike": ("Strike",), "nova": ("Nova",), "grenade": ("Grenade",), "orb": ("Orb",), "trap": ("ThrowsTrap",),
+    "plant": ("Plant",), "fragment": ("Fragment",),
+}
+# state -> (KeywordPopups row, pattern of its default duration on non-players)
+DURATIONS = {
+    "shock": ("Shock", r"lasts (\d+) seconds on players or (\d+) seconds on non-players", 2),
+    "freeze": ("Freeze", r"Freeze lasts (\d+) seconds on non-players and (\d+) seconds on players", 1),
+    "blind": ("Blind", r"lasts for (\d+) seconds", 1),
+    "daze": ("Daze", r"Daze lasts for (\d+) seconds", 1),
+    "chill": ("Chill", r"lasts (\d+) seconds on players or (\d+) seconds on non-players", 2),
+    "hinder": ("Hinder", r"Hinder lasts for (\d+) seconds", 1),
+    "maim": ("Maim", r"Maim lasts for (\d+) seconds", 1),
+    "pin": ("Pinned", r"Pinned lasts for (\d+) seconds", 1),
+    "taunt": ("Taunt", r"Taunt lasts for (\d+) seconds", 1),
+}
+
+
+def _text(popups, row):
+    found = [r["Definition"] for r in popups if r["Id"] == row]
+    if len(found) != 1:
+        raise ValueError(f"KeywordPopups row {row} not found once")
+    return re.sub(r"\s+", " ", found[0])
+
+
+def _once(text, pattern, what):
+    m = re.search(pattern, text)
+    if not m:
+        raise ValueError(f"the {what} popup is not as expected")
+    return m
+
+
+def _words(text, what):
+    """The plural weapon words of a client weapon list (`[Axe|Axes]` links, or plain words), checked against the vocabulary."""
+    found = [w.lower() for w in re.findall(r"\[[^|\]]+\|([^\]]+)\]", text)] or re.findall(r"[A-Z][a-z]+s\b", text)
+    found = [w for w in found if w in WEAPON_WORDS]
+    if not found:
+        raise ValueError(f"no weapon words in the {what} text")
+    return found
+
+
+def weapon_sets(popups):
+    """({martial class ids}, {caster class ids}, dual wield count) parsed from KeywordPopups MartialWeapon, CasterWeapon, DualWield and Unarmed."""
+    martial_text, caster_text = _text(popups, "MartialWeapon"), _text(popups, "CasterWeapon")
+    m = _once(martial_text, r"^(.*?) are Martial Weapons", "MartialWeapon")
+    c = _once(caster_text, r"Caster Weapons are (.*?)\.", "CasterWeapon")
+    martial = _words(m.group(1), "MartialWeapon")
+    caster = [w.lower() for w in re.findall(r"[A-Z][a-z]+s\b", c.group(1)) if w.lower() in WEAPON_WORDS]
+    if not caster:
+        raise ValueError("no weapon words in the CasterWeapon text")
+    dual = _text(popups, "DualWield")
+    d = _once(dual, r"Dual Wielding refers to using (\w+) \[MartialWeapon\|Martial Weapons\], one in each hand", "DualWield")
+    count = {"two": 2}.get(d.group(1))
+    if count is None:
+        raise ValueError("the DualWield popup is not as expected")
+    _once(_text(popups, "Unarmed"), r"Unarmed while you have no equipped \[MartialWeapon\|Martial\] or \[CasterWeapon\|Caster Weapon\]", "Unarmed")
+    return martial, caster, count
+
+
+def build(popups, stat_ids, type_ids, class_ids=None):
+    """The snapshot body from the KeywordPopups rows, the Stats ids and the ActiveSkillType ids (pure; `capture` reads them)."""
+    known = set(stat_ids)
+    stats = [s for ids in CHANCE_STATS.values() for s, _ in ids] + [s for ids in ALWAYS_STATS.values() for s in ids]
+    missing = [s for s in stats if s not in known]
+    if missing:
+        raise ValueError("stats missing from the client: " + ", ".join(missing))
+    types = set(type_ids)
+    bad = sorted({t for ts in SKILL_WORDS.values() for t in ts if t not in types})
+    if bad:
+        raise ValueError("skill types missing from the client: " + ", ".join(bad))
+    martial, caster, dual = weapon_sets(popups)
+    if class_ids is not None:
+        absent = sorted({c for w in martial + caster for c in WEAPON_WORDS[w] if c not in set(class_ids)})
+        if absent:
+            raise ValueError("item classes missing from the client: " + ", ".join(absent))
+    low_life, low_mana = _text(popups, "LowLife"), _text(popups, "LowMana")
+    surrounded, presence = _text(popups, "Surrounded"), _text(popups, "Presence")
+    sm = _once(surrounded, r"at least (\d+) enemies within (\d+) metres", "Surrounded")
+    durations = {}
+    for state, (row, pattern, group) in DURATIONS.items():
+        text = _text(popups, row)
+        durations[state] = {"seconds": int(_once(text, pattern, row).group(group)), "source": f"KeywordPopups.{row}",
+                            "text_sha256": hashlib.sha256(text.encode("utf-8")).hexdigest()}
+    return {"schema": SCHEMA,
+            "low_life_pct": int(_once(low_life, r"has (\d+)% of its Maximum Life or less", "LowLife").group(1)),
+            "low_mana_pct": int(_once(low_mana, r"have (\d+)% of your Maximum Mana or less", "LowMana").group(1)),
+            "surrounded": {"enemies": int(sm.group(1)), "metres": int(sm.group(2))},
+            "presence_metres": int(_once(presence, r"has a (\d+) metre radius", "Presence").group(1)),
+            "durations": durations, "chance_stats": {k: [list(x) for x in v] for k, v in CHANCE_STATS.items()},
+            "always_stats": {k: list(v) for k, v in ALWAYS_STATS.items()},
+            "weapons": {"martial": sorted({c for w in martial for c in WEAPON_WORDS[w]}), "caster": sorted({c for w in caster for c in WEAPON_WORDS[w]}),
+                        "dual_wield_weapons": dual},
+            "chill": {"minimum_pct": int(_once(_text(popups, "Chill"), r"minimum of (\d+)%", "Chill").group(1)),
+                      "maximum_pct": int(_once(_text(popups, "Chill"), r"default maximum of (\d+)%", "Chill").group(1)),
+                      "cold_hits_chill": "does not require a chance to inflict Chill" in _text(popups, "Chill")},
+            "shock_chance": {"percent_per_threshold_percent": [int(x) for x in _once(
+                _text(popups, "Shock"), r"has (\d+)% chance to Shock for every (\d+)%", "Shock").groups()]},
+            "skill_words": {k: list(v) for k, v in SKILL_WORDS.items()}}
+
+
+def capture(install, tools):
+    build_id, versions, digest, raw = read_files(install, tools, (), TABLES)
+    t = raw["tables"]
+    body = build(t["KeywordPopups"], [r["Id"] for r in t["Stats"]], [r["Id"] for r in t["ActiveSkillType"]],
+                 [r["Id"] for r in t["ItemClasses"]])
+    return {**body, "sources": {"steam_build": build_id, "tools": versions, "schema_sha256": digest, "files": raw["files"],
+                                "bundles": raw["bundles"]}}
+
+
+def load(snapshot, digest):
+    if (not isinstance(snapshot, dict) or snapshot.get("schema") != SCHEMA or content_hash(snapshot) != digest
+            or not isinstance(snapshot.get("durations"), dict)):
+        raise ValueError("invalid or stale condition keywords snapshot")
+    return snapshot
+
+
+def main():
+    import argparse
+    from pathlib import Path
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--install", type=Path, required=True)
+    parser.add_argument("--tools", type=Path, required=True)
+    args = parser.parse_args()
+    snap = capture(args.install.resolve(), args.tools.resolve())
+    print(snap["sources"]["steam_build"], snap["low_life_pct"], content_hash(snap))
+
+
+if __name__ == "__main__":
+    main()

@@ -73,8 +73,8 @@ a Hit trigger = use rate x hits per use x hit chance; of a Critical Hit trigger 
 6. **Herald.** A Herald is a separate skill the build does not list, so there is no source: 0 unless declared (for example 1 for a
    reserved Herald).
 7. **No source, zero uptime.** A condition the build and the scenario give no event for has uptime 0, basis "no source".
-8. **Conditions the model does not read** (enemy states, movement, a count of something else) keep what the build declares
-   (`Build.conditions`) and are listed in `not_modelled`.
+8. **Conditions the model does not read** keep what the build declares (`Build.conditions`) and are listed in `not_modelled`. Enemy states,
+   movement, gear, skill types, Low Life and counts of pools are read since #343: `condition-derivations.md`.
 9. **Counted rows** ("per Frenzy Charge") use the count of the state. The wording is matched verbatim, so both the game's
    ("per Frenzy Charge") and a v3 support's stat id words ("per frenzy charge") are tried; one no row asks for adds no states.
 
