@@ -56,7 +56,10 @@ class Scenario:
     "while Surrounded", "per Enemy within 2 metres"); enemy_types: monster categories of the enemy ("Undead", "Demon");
     pins: the skill's hits build up Pin (declared: the client states which skills pin in their own stat sets, which are not read);
     derive_kills: kill_rate = the build's dps / the life of a monster of `Build.enemy_level` (needs the monsters snapshot), one
-    pass over the unconditioned dps; kill_basis: where kill_rate came from (set by the scorer)."""
+    pass over the unconditioned dps; kill_basis: where kill_rate came from (set by the scorer).
+
+    #357: counts: {name: (n, label)} declared counts of states the build does not give ("rage", "combo", "leap", "ammo_types", "curses",
+    "poison_on_you"); the states with no source (stealth, empowerment, ground, enemy debuffs) are declared in `declared`."""
 
     duration_s: float = None
     kill_rate: float = 0.0
@@ -76,6 +79,7 @@ class Scenario:
     derive_kills: bool = False
     pins: bool = False
     kill_basis: str = "declared kill rate"
+    counts: dict = field(default_factory=dict)
 
     def __post_init__(self):
         for st in self.stats:
@@ -111,6 +115,10 @@ class Scenario:
             raise ValueError("enemy_distances: metres, nonnegative numbers")
         if not all(isinstance(t, str) for t in self.enemy_types):
             raise ValueError("enemy_types: monster category names")
+        for name, entry in self.counts.items():
+            n = entry[0] if isinstance(entry, tuple) and len(entry) == 2 and isinstance(entry[1], str) else None
+            if type(n) is not int or n < 0:
+                raise ValueError(f"counts {name!r}: expected (nonnegative int, label)")
         if self.derive_kills and self.kill_rate:
             raise ValueError("derive_kills and kill_rate are two sources of the kill rate: give one")
 
