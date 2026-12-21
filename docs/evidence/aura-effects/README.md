@@ -3,7 +3,7 @@
 Kind of evidence: a dev run of the engine on the live client (Steam build 27491293). No Path of Building data. Spec: `docs/specs/aura-effects.md`.
 
 `real-score.json`: `scripts/check_aura_score.py`. `granted-links.json`: every granted link of the live client (38 on 22 skills) with the own buff row
-that admits it (`docs/specs/aura-effects.md` choice 1).
+that admits it (`docs/specs/aura-effects.md` choice 1); `OngoingBuffVariations` gives the same granted stat for the 8 links it also holds.
 
 In `real-score.json`, a Witch (level 90, Arc, campaign rewards) against a level 82 enemy that hits with every damage
 type, scored twice: with the buff layer only (rule `...+buffs+leech+spirit`, the buff rows reach the hit) and with the aura effects (`...+auras`).
@@ -30,3 +30,28 @@ Reproduce:
 ```
 PYTHONPATH="pob2-optimizer;scripts" python scripts/check_aura_score.py --install <game> --tools <tools> --json docs/evidence/aura-effects/real-score.json
 ```
+
+## Coverage
+
+Record regenerated against the live client on main a168bd1 (`docs/evidence/COVERAGE-MAP/coverage-map.json`); `--check-record` and `--baseline` against main's record pass.
+
+| | main | with this change |
+|---|---|---|
+| overall (modeled units) | 30.69% (8860) | 30.80% (8891, +31) |
+| partial units | 1184 | 1243 (+59) |
+| auras, buffs and reservation | 11.93% (182 of 1525) | 13.97% (213 of 1525) |
+| skills | 10.89% | 10.97% |
+| mods | 38.32% | 38.41% |
+| passives | 43.06% | 43.27% |
+| balanced (mean of the four) | 25.70% | 25.79% |
+| mechanic families (mean) | 25.30% | 25.36% |
+
+A unit counts as modeled only when `ClientScorer` with `hashes={"auras": ...}` consumes it as a number in every build that holds it: a buff skill stat
+whose statement becomes a defence row or a hit row, or grants Total Energy Shield (6 skill units: Purity of Fire, Ice and Lightning, Impurity,
+Discipline, Transience); `aura_effect_+%` and `buff_effect_on_self_+%` on mods and nodes; and the reservation stats decoded from the executable
+(`reservation_efficiency_-2%_per_1`, `unique_spirit_reservations_are_halved`, `tactician_spirit_reservation_+%_final_for_permanent_buffs`,
+`buff_skills_spirit_reservation_efficiency_+%_per_100_maximum_life`, `base_life_reservation_efficiency_+%`).
+
+Partial, with the reason in the record: Warmth's granted Life regeneration (needs the leech model as well); `presence_area_+%` and
+`unique_double_presence_radius` (they change a score only through a presence-conditioned stat, a declared target distance and the condition keywords
+snapshot).

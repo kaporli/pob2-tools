@@ -3,10 +3,9 @@
 The snapshot holds three things the buff layer (`catalog.skill_buffs`, `combat.buffs`) does not:
 
 * `granted`: per buff skill, for a skill stat that sets what its buff grants (`base_skill_buff_<X>_to_apply`, `base_skill_aura_buff_<X>_to_apply`,
-  `skill_buff_grants_<X>`, `<X>_to_grant`), the stat its own buff grants. The client has no table that names either link (searched:
-  `BuffDefinitions` has no skill column and no table refers to its rows but `BuffTemplates` (monster auras) and its own `BuffVisual`;
-  `GrantedEffects`, `GrantedEffectStatSets`, `GrantedEffectStatSetsPerLevel` and `ActiveSkills` have no buff column). Model choice, recorded in
-  docs/specs/aura-effects.md: the skill's own buff row is the `BuffDefinitions` row whose `Name`, without a "[DNT] " prefix and an " Aura"
+  `skill_buff_grants_<X>`, `<X>_to_grant`), the stat its own buff grants. The client names that link for 30 skills only
+  (`OngoingBuffVariations`: no Purity, Discipline, Warmth or banner; it agrees with the rule here on every stat both name). Model choice, with the
+  search record, in docs/specs/aura-effects.md: the skill's own buff row is the `BuffDefinitions` row whose `Name`, without a "[DNT] " prefix and an " Aura"
   suffix, is the skill's displayed name (Purity of Fire: "Purity of Fire Aura", `player_aura_fire_resist`); the granted stat is `base_<X>` or
   `<X>`, whichever that row lists in `Stats` or `GrantedStats` (none or both: no link). Discipline:
   `base_skill_buff_total_maximum_energy_shield_+_to_apply` grants `base_total_maximum_energy_shield_+` of `player_aura_energy_shield`.

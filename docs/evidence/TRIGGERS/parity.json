@@ -371,6 +371,264 @@
    },
    "reasons": [],
    "status": "ok"
+  },
+  {
+   "checks": {
+    "energy_per_second": true,
+    "max_energy": true,
+    "threshold": true,
+    "trigger_rate": true,
+    "triggered_dps": true
+   },
+   "engine": {
+    "energy_per_event": "157/20",
+    "energy_per_second": 1.2612503246753246,
+    "events_per_trigger": "16",
+    "max_energy": 120.0,
+    "source_hit_pct": 100,
+    "source_speed": 1.4285714285714286,
+    "threshold": 275.0,
+    "trigger_rate": 0.010041801948051947,
+    "triggered_dps": 3.5726220880681816
+   },
+   "id": "coea-fireball-spark-rare-l20",
+   "oracle": {
+    "energy_per_second": 1.2612503246753,
+    "max_energy": 120,
+    "source_speed": 1.4285714285714,
+    "threshold": 275,
+    "trigger_rate": 0.010041801948052,
+    "triggered_dps": 3.5726220880682
+   },
+   "reasons": [],
+   "status": "ok"
+  },
+  {
+   "checks": {
+    "energy_per_second": true,
+    "max_energy": true,
+    "threshold": true,
+    "trigger_rate": true,
+    "triggered_dps": true
+   },
+   "engine": {
+    "energy_per_event": "157/5",
+    "energy_per_second": 0.07592903662121592,
+    "events_per_trigger": "4",
+    "max_energy": 120.0,
+    "source_hit_pct": 100,
+    "source_speed": 1.4285714285714286,
+    "threshold": 18272.0,
+    "trigger_rate": 0.0006045305463472604,
+    "triggered_dps": 0.21507685512669658
+   },
+   "id": "coea-fireball-spark-unique-l70",
+   "oracle": {
+    "energy_per_second": 0.075929036621216,
+    "max_energy": 120,
+    "source_speed": 1.4285714285714,
+    "threshold": 18272,
+    "trigger_rate": 0.00060453054634726,
+    "triggered_dps": 0.2150768551267
+   },
+   "reasons": [],
+   "status": "ok"
+  },
+  {
+   "checks": {
+    "energy_per_second": false,
+    "max_energy": true,
+    "threshold": true,
+    "trigger_rate": false,
+    "triggered_dps": false
+   },
+   "engine": {
+    "energy_per_event": "157/2",
+    "energy_per_second": 14.017857142857142,
+    "events_per_trigger": "2",
+    "max_energy": 120.0,
+    "source_hit_pct": 100,
+    "source_speed": 1.25,
+    "threshold": 275.0,
+    "trigger_rate": 0.08928571428571429,
+    "triggered_dps": 31.765625
+   },
+   "id": "coea-fireball-frostbolt-rare-l20",
+   "known": "the Freeze rate: the oracle raises the Freeze threshold by 500 percent for 14 s per Freeze (FreezeThresholdModifier, FreezeModifierDuration); the engine's elemental ailment model does not apply them, as the client states neither their unit nor where they apply (docs/specs/elemental-ailments.md)",
+   "oracle": {
+    "energy_per_second": 1.1278735632184,
+    "max_energy": 120,
+    "source_speed": 1.25,
+    "threshold": 275,
+    "trigger_rate": 0.007183908045977,
+    "triggered_dps": 2.5558548850575
+   },
+   "reasons": [],
+   "status": "known difference"
+  },
+  {
+   "checks": {
+    "energy_per_second": true,
+    "max_energy": true,
+    "threshold": true,
+    "trigger_rate": true,
+    "triggered_dps": true
+   },
+   "engine": {
+    "energy_per_event": "157/20",
+    "energy_per_second": 6.541666666666667,
+    "events_per_trigger": "9",
+    "max_energy": 70.0,
+    "source_hit_pct": 100,
+    "source_speed": 0.8333333333333334,
+    "threshold": 275.0,
+    "trigger_rate": 0.09259259259259259,
+    "triggered_dps": 11.455092592592592
+   },
+   "id": "coea-spark-fireball-rare-l20",
+   "oracle": {
+    "energy_per_second": 6.5416666666667,
+    "max_energy": 70,
+    "source_speed": 0.83333333333333,
+    "threshold": 275,
+    "trigger_rate": 0.092592592592593,
+    "triggered_dps": 11.455092592593
+   },
+   "reasons": [],
+   "status": "ok"
+  },
+  {
+   "checks": {
+    "energy_per_second": true,
+    "max_energy": true,
+    "threshold": true,
+    "trigger_rate": true,
+    "triggered_dps": true
+   },
+   "engine": {
+    "energy_per_event": "7/50",
+    "energy_per_second": 0.0007180007236442841,
+    "events_per_trigger": "500",
+    "max_energy": 70.0,
+    "source_hit_pct": 100,
+    "source_speed": 0.8333333333333334,
+    "threshold": 77079.0,
+    "trigger_rate": 1.0257153194918345e-05,
+    "triggered_dps": 0.001268963707509323
+   },
+   "id": "coea-spark-fireball-unique-l84",
+   "oracle": {
+    "energy_per_second": 0.00071800072364428,
+    "max_energy": 70,
+    "source_speed": 0.83333333333333,
+    "threshold": 77079,
+    "trigger_rate": 1.0257153194918e-05,
+    "triggered_dps": 0.0012689637075093
+   },
+   "reasons": [],
+   "status": "ok"
+  },
+  {
+   "checks": {
+    "energy_per_second": true,
+    "max_energy": true,
+    "threshold": true,
+    "trigger_rate": true,
+    "trigger_rate_cap": true,
+    "triggered_dps": true
+   },
+   "engine": {
+    "energy_per_event": "42/5",
+    "energy_per_second": 1.3496181818181818,
+    "events_per_trigger": "100/7",
+    "max_energy": 120.0,
+    "source_hit_pct": 100,
+    "source_speed": 1.4285714285714286,
+    "threshold": 275.0,
+    "trigger_rate": 0.011246818181818182,
+    "trigger_rate_cap": 17.316017316017316,
+    "triggered_dps": 4.001336738636364
+   },
+   "id": "invocation-fireball-spark-rare-l20",
+   "oracle": {
+    "energy_per_second": 1.3496181818182,
+    "max_energy": 120,
+    "source_speed": 1.4285714285714,
+    "threshold": 275,
+    "trigger_rate": 0.011246818181818,
+    "trigger_rate_cap": 17.316017316017,
+    "triggered_dps": 4.0013367386364
+   },
+   "reasons": [],
+   "status": "ok"
+  },
+  {
+   "checks": {
+    "energy_per_second": true,
+    "max_energy": true,
+    "threshold": true,
+    "trigger_rate": true,
+    "trigger_rate_cap": true,
+    "triggered_dps": true
+   },
+   "engine": {
+    "energy_per_event": "168/5",
+    "energy_per_second": 0.0812489054290718,
+    "events_per_trigger": "25/7",
+    "max_energy": 120.0,
+    "source_hit_pct": 100,
+    "source_speed": 1.4285714285714286,
+    "threshold": 18272.0,
+    "trigger_rate": 0.0006770742119089316,
+    "trigger_rate_cap": 17.316017316017316,
+    "triggered_dps": 0.24088607774190018
+   },
+   "id": "invocation-fireball-spark-unique-l70",
+   "oracle": {
+    "energy_per_second": 0.081248905429072,
+    "max_energy": 120,
+    "source_speed": 1.4285714285714,
+    "threshold": 18272,
+    "trigger_rate": 0.00067707421190893,
+    "trigger_rate_cap": 17.316017316017,
+    "triggered_dps": 0.2408860777419
+   },
+   "reasons": [],
+   "status": "ok"
+  },
+  {
+   "checks": {
+    "energy_per_second": true,
+    "max_energy": true,
+    "threshold": true,
+    "trigger_rate": true,
+    "trigger_rate_cap": true,
+    "triggered_dps": true
+   },
+   "engine": {
+    "energy_per_event": "42/5",
+    "energy_per_second": 7.0,
+    "events_per_trigger": "55/8",
+    "max_energy": 70.0,
+    "source_hit_pct": 100,
+    "source_speed": 0.8333333333333334,
+    "threshold": 275.0,
+    "trigger_rate": 0.12121212121212122,
+    "trigger_rate_cap": 34.63203463203463,
+    "triggered_dps": 14.995757575757576
+   },
+   "id": "invocation-spark-fireball-retention-l20",
+   "oracle": {
+    "energy_per_second": 7,
+    "max_energy": 70,
+    "source_speed": 0.83333333333333,
+    "threshold": 275,
+    "trigger_rate": 0.12121212121212,
+    "trigger_rate_cap": 34.632034632035,
+    "triggered_dps": 14.995757575758
+   },
+   "reasons": [],
+   "status": "ok"
   }
  ]
 }

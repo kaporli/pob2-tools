@@ -56,10 +56,16 @@ Method as `docs/specs/client-executable.md`; addresses in `catalog.client_execut
 
 ## Model choices (for #135)
 
-1. **Granted link, per skill.** No client data links a skill stat to the stat its buff grants, nor a skill to its buff row. Searched: `BuffDefinitions`
-   has no skill column, and no table refers to its rows but `BuffTemplates` (monster auras) and its own `BuffVisual` (`client_dump.py search
-   player_aura_fire_resist`, `player_aura_energy_shield`: four and five hits, all of those); `GrantedEffects`, `GrantedEffectStatSets`,
-   `GrantedEffectStatSetsPerLevel`, `ActiveSkills` and `BuffVisuals` have no buff column. The executable has no link either: the skill stats
+1. **Granted link, per skill.** The client links a skill to its buff row and to the skill stats that fill it for 30 skills only
+   (`OngoingBuffVariations`: `ActiveSkill`, `BuffDefinition1`, `BuffDefinition1Stats`, in the order of the buff row's `Stats`; and
+   `OngoingTriggerVariations.BuffReserve` for Trail of Caltrops, buff row only). No Purity, Discipline, Warmth or banner is among them, so the
+   engine uses the rule below for every skill. Where the tables name the same skill stat they agree with it: all 8 links of Scrap Collector, Grim
+   Bargain, Cloak of Darkness and Jagged Edge, and the buff row of Trail of Caltrops. The stats only the table links (Berserk, Archmage, Siren's Scales
+   and others) are none the scorer reads as a granted value, and the table is not read. For the other skills, searched: `player_aura_fire_resist` and
+   `player_aura_energy_shield` (`client_dump.py search`: four and five hits) are referred to only by `BuffTemplates` (monster auras) and their own
+   `BuffVisual`; `GrantedEffects`, `GrantedEffectStatSets`, `GrantedEffectStatSetsPerLevel`, `ActiveSkills` and `BuffVisuals` have no
+   column that refers to `BuffDefinitions`, and for the 22 linked skills no number in their `GrantedEffects`, `ActiveSkills` or main
+   `GrantedEffectStatSets` row, unnamed columns included, is the buff's row index or that index + 1. The executable has no link either: the skill stats
    (Purity of Fire exe 20453, Discipline 18470, Warmth 27734) are read only by the registrars of their `_magnitude_to_apply` stats (20466 registrar
    0x121a90, calc 0x2819020; 18471 0x121c70, 0x28197d0; 27735 0x122330, 0x281b3e0) and of the curse twin (0x121670); the magnitude stats are
    read only by their registrars; no aligned u32 or nearby u16 copy of the six indexes is in `.rdata` or `.data`; the `GenericPlayerAura`
