@@ -47,16 +47,24 @@ descriptions; e.g. `MonsterVarieties.AttackSpeed` is a plain i32 column, 1500 mo
 24 rows of unnamed tier columns; Withered and Engulf hits are skill texts and stat sets) and the executable (by stat index, by string
 and by constant). "Not client-side" means no computation or value was found in either. It does not show the client only forwards the value. It does not prove the server holds none; it means the client does not.
 
-Item-granted skill level (data, #339). The text "Grants Level {0} X Skill" is on 97 stats and 73 mods hold the level in `Stat<k>Value`
-([level, level]), e.g. `GrantsBearTrapUniqueShieldDexInt1` 25. Those mods are not in `ModGrantedSkills` (0 of 73), so the tables give
-no gem link for them. The 161 `ModGrantedSkills` mods: six `local_display_triggers_level_x_*` stats hold 1; the rest state no level
-(`UniqueGrantsBlinkSand1`: `unique_blink_sand`, value [1,1], no level text). `catalog.granted_skills/3` keeps `level` for the six, and
-`combat.granted.resolve` uses it, with `source_level` as the override and the only source for the others. Wiring the 73 needs a
-skill link by name that the tables do not give; open.
+Item-granted skill level (data, #339). The text "Grants Level {0} X Skill" is on 97 stats; 73 mods hold the level in `Stat<k>Value`
+([level, level]), e.g. `GrantsBearTrapUniqueShieldDexInt1` 25. Those mods are not in `ModGrantedSkills` (0 of 73). Link rule
+(`granted_skills.build`, snapshot `/3`, grant field `link: "name"`): the skill name in the stat text is matched, case and separators
+ignored, against `ActiveSkills.DisplayedName` of a granted effect, or `GrantedEffects.Id` equal to the name or the name plus `Player`;
+the link is accepted only when exactly one effect and exactly one `SkillGems` row match. Mods with several levels are skipped. Result:
+4 mods linked (`IcestormUniqueStaff12` level 1, the three `GrantsPurityOf*Unique__1` level 25). Open, listed by skill: Anger, Aspect of
+the Avian, Aspect of the Cat, Aspect of the Crab, Aspect of the Spider, Bear Trap, Blight, Blood Offering, Determination, Discipline,
+Doryani's Touch, Envy, Gluttony of Elements, Grace, Haste, Hatred, Illusory Warp, Intimidating Cry, Lightning Warp, Malevolence,
+Petrification Statue, Precision, Pride, Purity of Fire, Purity of Ice, Purity of Lightning (the Heist mods), Reckoning, Scorching Ray,
+Summon Stone Golem, Vaal Impurity of Fire, of Ice and of Lightning, Wrath, Zealotry. Most name skills with no granted effect in this build
+(Bear Trap, Envy, Gluttony of Elements, Haste...); the others match more than one effect or gem (e.g. Lightning Warp). The six
+`local_display_triggers_level_x_*` mods in `ModGrantedSkills` hold level 1; the other 155 state no level (`UniqueGrantsBlinkSand1`:
+`unique_blink_sand`, value [1,1], no level text). `combat.granted.resolve` uses the stated level, with `source_level` as the override
+and the only source for the rest.
 
 Block: `defence_taken.block_chances` and `fields` no longer clamp the maximum to 90; `reference_cap` / `reference_block_cap=True`
 restores it, and `scripts/check_defence_taken.py` passes it, so no #326/#316 evidence row changes. A default engine build with a
-maximum block above 90 now keeps it (opt-in path only). `flasks.py` still defaults its own block cap to 90.
+maximum block above 90 now keeps it (opt-in path only). `flasks.apply_defences` follows the same rule (no clamp; `reference_block_cap=True` or `block_max` clamps).
 
 Difference left as is: the sheet's deflect estimate truncates (`cvttss2si`) where the engine rounds, and the sheet's armour
 estimate rounds half away from zero. The engine rounds both. A change would be a new opt-in version; the sheet value is only an

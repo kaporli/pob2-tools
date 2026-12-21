@@ -24,10 +24,11 @@ LEVEL_TEXT = {
     "supported_active_skill_gem_level_+_if_no_other_supports": "",
     "bolt_gem_level_+": "{0:+d} to Level of [Bolt] Skills",  # named by SkillGems.GlobalSkillLevelStat of the bolt gem
 }
-STATS = sorted({*LEVEL_TEXT, "decay_per_hit", "base_duration", "not_a_level_stat", "grants_bolt_level"})
+STATS = sorted({*LEVEL_TEXT, "decay_per_hit", "base_duration", "not_a_level_stat", "grants_bolt_level", "grants_nothing_level"})
 SID = {s: i for i, s in enumerate(STATS)}
 CSD = "description\n" + "\n".join(f'\t1 {s}\n\t1\n\t\t# "{x}"' if x else f"\t1 {s}" for s, x in LEVEL_TEXT.items())
 CSD += '\n\t1 grants_bolt_level\n\t1\n\t\t# "Grants Level {0} Bolt Skill"'
+CSD += '\n\t1 grants_nothing_level\n\t1\n\t\t# "Grants Level {0} Nothing Skill"'
 TYPES = ["Attack", "Spell", "Chaos", "Fire", "Herald", "SingleLevelSkill"]
 TID = {x: i for i, x in enumerate(TYPES)}
 STRINGS = [{"Id": i, "Text": f"text of {i}"} for i in gs.WORDING_IDS]
@@ -386,3 +387,24 @@ def test_item_level_comes_from_the_mod_value():
         t["Mods"][1]["Stat1Value"] = bad
         with pytest.raises(ValueError):
             gs.build(t, CSD)
+
+
+def test_level_mods_outside_mod_granted_skills_link_by_skill_name_when_unique():
+    t = tables()
+    stats = {f"Stat{k}": None for k in range(1, 9)}
+    t["Mods"] = t["Mods"] + [{"Id": "LinkedByName", **stats, "Stat1": SID["grants_bolt_level"], "Stat1Value": [12, 12]},
+                             {"Id": "NoSuchSkill", **stats, "Stat1": SID["grants_nothing_level"], "Stat1Value": [5, 5]}]
+    snap = {**gs.build(t, CSD), "sources": {"steam_build": "0"}}
+    got = gs.grants_of(snap, "mod/LinkedByName")
+    assert len(got) == 1 and got[0]["level"] == 12 and got[0]["link"] == "name"
+    assert [e["effect_id"] for e in got[0]["effects"]] == ["BoltPlayer"]
+    assert gs.grants_of(snap, "mod/NoSuchSkill") == []
+    assert granted.level_of(snap, "BoltPlayer", "mod/LinkedByName", 99).base_level == 12
+    # a second effect with the same name makes the match ambiguous: no link
+    t["GrantedEffects"] = t["GrantedEffects"] + [{"Id": "Bolt", "IsSupport": False, "ActiveSkill": None, "StatSet": 3,
+                                                   "AdditionalStatSets": [], "AllowedActiveSkillTypes": [],
+                                                   "ExcludedActiveSkillTypes": []}]
+    t["GemEffects"] = t["GemEffects"] + [{"Id": "Bolt2", "GrantedEffect": 4, "AdditionalGrantedEffects": [], "SupportText": ""}]
+    t["SkillGems"] = t["SkillGems"] + [{"BaseItemType": 2, "GemEffects": [3], "ItemExperienceType": 0, "Tier": 0,
+                                        "GlobalSkillLevelStat": None, **PERCENT}]
+    assert gs.grants_of({**gs.build(t, CSD), "sources": {"steam_build": "0"}}, "mod/LinkedByName") == []

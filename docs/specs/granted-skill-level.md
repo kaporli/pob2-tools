@@ -21,7 +21,7 @@ old pinned digest is the same. Parent #80, #23. Prerequisite for the Eclipse, Gl
 | Level stats of the build | classified below |
 | Supports: where they fit and their level | `GrantedEffects.AllowedActiveSkillTypes` and `ExcludedActiveSkillTypes` (kept per support, with `GemEffects.SupportText`), the support's constant stats |
 
-Snapshot `catalog.granted_skills/3` (adds `level` to mod grants, #339; the /2 digest was 8a926262bd1e8795ffbc9ff187c0719c137cddd44a95a0a00786df40aa3a555c), Steam build 27491293, digest `479d13b1b9af99094ba8dbf31d197262356688b2bd4f5833c71e802b5a857ea3`
+Snapshot `catalog.granted_skills/3` (adds `level` to mod grants, #339; the /2 digest was 8a926262bd1e8795ffbc9ff187c0719c137cddd44a95a0a00786df40aa3a555c), Steam build 27491293, digest `e6696a551809ae83a245d23aba9367c90673e15bc02a951dee9003ed9986640a`
 (same on Python 3.10 and 3.12), 380 grants (all tier 0 gems), 1203 effects. Capture with
 `python -m pob2opt.catalog.granted_skills --install <PoE2 Steam dir> --tools <client tools> [--out FILE]`; `load(snapshot)` checks the pin.
 
@@ -45,7 +45,7 @@ mapping them would be engine vocabulary, so they refuse until the client names t
 ## What the client does not hold: the level an item states
 
 `ModGrantedSkills` has no level column. The item line is the client string `ItemDisplayGrantedSkill`, "Grants Skill: <underline>{Level {1}
-{0}}", where `{1}` is a property of the item instance, so the level is the item's. Since #339 the mod's own value is used when the client has one (the six `level_x` trigger mods, value 1) and `source_level` overrides it or supplies it for the rest (73 "Grants Level {0} X Skill" mods hold a level but are not linked to a gem in ModGrantedSkills; the other mods state none). The base
+{0}}", where `{1}` is a property of the item instance, so the level is the item's. Since #339 the mod's own value is used when the client has one (the six `level_x` trigger mods, value 1) and `source_level` overrides it or supplies it for the rest (73 "Grants Level {0} X Skill" mods hold a level and are not in ModGrantedSkills; 4 link to a gem by skill name, the rest stay open, see docs/specs/client-executable.md; the other mods state none). The base
 item's drop level (72 for the dagger base) does not give 19. The same strings file says `SkillLevelFromGrantedSkill`: "This skill is from a
 weapon and can only be upgraded by getting a new weapon", and `ItemDisplaySkillGemLevelIsCopyingGemLevelFromParent`: "Effect scaled with the
 Level of the {0} Gem this is Socketed into" (a skill follows the level of its gem). Both are kept in `client_strings`.
