@@ -1,0 +1,706 @@
+{
+ "build": {
+  "class": "Witch",
+  "enemy_level": 82,
+  "level": 90,
+  "skill": "ArcPlayer"
+ },
+ "rows": {
+  "discipline": {
+   "auras": {
+    "auras": {
+     "effect_on_self_increase": 0,
+     "presence": {
+      "base_metres": 4,
+      "doubled": false,
+      "increased": 0,
+      "metres": 4.0,
+      "source": "KeywordPopups.Presence",
+      "units": 40
+     },
+     "routes": [
+      {
+       "granted": "base_total_maximum_energy_shield_+",
+       "route": "Energy Shield after its modifiers",
+       "source": "buff:DisciplinePlayer",
+       "stat": "base_skill_buff_total_maximum_energy_shield_+_to_apply",
+       "value": 328
+      }
+     ],
+     "schema": "combat.aura_effects/1",
+     "total_energy_shield": 328
+    },
+    "dps": "1526/5",
+    "ehp": 1067.73014211,
+    "energy_shield": 328,
+    "life": 1197,
+    "recovery": {
+     "energy_shield_per_s": 0.0,
+     "energy_shield_recharge_per_s": 41.0,
+     "life_per_s": 0.0,
+     "mana_per_s": 17.64
+    },
+    "resistances": [
+     [
+      "fire",
+      -50
+     ],
+     [
+      "cold",
+      -50
+     ],
+     [
+      "lightning",
+      -50
+     ]
+    ],
+    "rule": "client-score/1+round3+options+buffs+leech+spirit+auras",
+    "status": "scored"
+   },
+   "buffs": {
+    "auras": null,
+    "dps": "1526/5",
+    "ehp": 879.485680888,
+    "energy_shield": 0,
+    "life": 1197,
+    "recovery": {
+     "energy_shield_per_s": 0.0,
+     "energy_shield_recharge_per_s": 0.0,
+     "life_per_s": 0.0,
+     "mana_per_s": 17.64
+    },
+    "resistances": [
+     [
+      "fire",
+      -50
+     ],
+     [
+      "cold",
+      -50
+     ],
+     [
+      "lightning",
+      -50
+     ]
+    ],
+    "rule": "client-score/1+round3+options+buffs+leech+spirit",
+    "status": "scored"
+   }
+  },
+  "discipline_aura_magnitude_node": {
+   "auras": {
+    "auras": {
+     "effect_on_self_increase": 0,
+     "presence": {
+      "base_metres": 4,
+      "doubled": false,
+      "increased": 0,
+      "metres": 4.0,
+      "source": "KeywordPopups.Presence",
+      "units": 40
+     },
+     "routes": [
+      {
+       "granted": "base_total_maximum_energy_shield_+",
+       "route": "Energy Shield after its modifiers",
+       "source": "buff:DisciplinePlayer",
+       "stat": "base_skill_buff_total_maximum_energy_shield_+_to_apply",
+       "value": 344
+      }
+     ],
+     "schema": "combat.aura_effects/1",
+     "total_energy_shield": 344
+    },
+    "dps": "1526/5",
+    "ehp": 1079.48600751,
+    "energy_shield": 344,
+    "life": 1197,
+    "recovery": {
+     "energy_shield_per_s": 0.0,
+     "energy_shield_recharge_per_s": 43.0,
+     "life_per_s": 0.0,
+     "mana_per_s": 17.64
+    },
+    "resistances": [
+     [
+      "fire",
+      -50
+     ],
+     [
+      "cold",
+      -50
+     ],
+     [
+      "lightning",
+      -50
+     ]
+    ],
+    "rule": "client-score/1+round3+options+buffs+leech+spirit+auras",
+    "status": "scored"
+   },
+   "buffs": {
+    "auras": null,
+    "dps": "1526/5",
+    "ehp": 879.485680888,
+    "energy_shield": 0,
+    "life": 1197,
+    "recovery": {
+     "energy_shield_per_s": 0.0,
+     "energy_shield_recharge_per_s": 0.0,
+     "life_per_s": 0.0,
+     "mana_per_s": 17.64
+    },
+    "resistances": [
+     [
+      "fire",
+      -50
+     ],
+     [
+      "cold",
+      -50
+     ],
+     [
+      "lightning",
+      -50
+     ]
+    ],
+    "rule": "client-score/1+round3+options+buffs+leech+spirit",
+    "status": "scored"
+   }
+  },
+  "nodes": {
+   "aura_effect_+%": [
+    "12066",
+    5
+   ],
+   "presence_area_+%": [
+    "17792",
+    20
+   ]
+  },
+  "none": {
+   "auras": {
+    "auras": {
+     "effect_on_self_increase": 0,
+     "presence": {
+      "base_metres": 4,
+      "doubled": false,
+      "increased": 0,
+      "metres": 4.0,
+      "source": "KeywordPopups.Presence",
+      "units": 40
+     },
+     "routes": [],
+     "schema": "combat.aura_effects/1",
+     "total_energy_shield": 0
+    },
+    "dps": "1526/5",
+    "ehp": 879.485680888,
+    "energy_shield": 0,
+    "life": 1197,
+    "recovery": {
+     "energy_shield_per_s": 0.0,
+     "energy_shield_recharge_per_s": 0.0,
+     "life_per_s": 0.0,
+     "mana_per_s": 17.64
+    },
+    "resistances": [
+     [
+      "fire",
+      -50
+     ],
+     [
+      "cold",
+      -50
+     ],
+     [
+      "lightning",
+      -50
+     ]
+    ],
+    "rule": "client-score/1+round3+options+buffs+leech+spirit+auras",
+    "status": "scored"
+   },
+   "buffs": {
+    "auras": null,
+    "dps": "1526/5",
+    "ehp": 879.485680888,
+    "energy_shield": 0,
+    "life": 1197,
+    "recovery": {
+     "energy_shield_per_s": 0.0,
+     "energy_shield_recharge_per_s": 0.0,
+     "life_per_s": 0.0,
+     "mana_per_s": 17.64
+    },
+    "resistances": [
+     [
+      "fire",
+      -50
+     ],
+     [
+      "cold",
+      -50
+     ],
+     [
+      "lightning",
+      -50
+     ]
+    ],
+    "rule": "client-score/1+round3+options+buffs+leech+spirit",
+    "status": "scored"
+   }
+  },
+  "presence_area_node": {
+   "auras": {
+    "auras": {
+     "effect_on_self_increase": 0,
+     "presence": {
+      "base_metres": 4,
+      "doubled": false,
+      "increased": 20,
+      "metres": 4.3,
+      "source": "KeywordPopups.Presence",
+      "units": 43
+     },
+     "routes": [],
+     "schema": "combat.aura_effects/1",
+     "total_energy_shield": 0
+    },
+    "dps": "1526/5",
+    "ehp": 879.485680888,
+    "energy_shield": 0,
+    "life": 1197,
+    "recovery": {
+     "energy_shield_per_s": 0.0,
+     "energy_shield_recharge_per_s": 0.0,
+     "life_per_s": 0.0,
+     "mana_per_s": 17.64
+    },
+    "resistances": [
+     [
+      "fire",
+      -50
+     ],
+     [
+      "cold",
+      -50
+     ],
+     [
+      "lightning",
+      -50
+     ]
+    ],
+    "rule": "client-score/1+round3+options+buffs+leech+spirit+auras",
+    "status": "scored"
+   },
+   "buffs": {
+    "auras": null,
+    "dps": "1526/5",
+    "ehp": 879.485680888,
+    "energy_shield": 0,
+    "life": 1197,
+    "recovery": {
+     "energy_shield_per_s": 0.0,
+     "energy_shield_recharge_per_s": 0.0,
+     "life_per_s": 0.0,
+     "mana_per_s": 17.64
+    },
+    "resistances": [
+     [
+      "fire",
+      -50
+     ],
+     [
+      "cold",
+      -50
+     ],
+     [
+      "lightning",
+      -50
+     ]
+    ],
+    "rule": "client-score/1+round3+options+buffs+leech+spirit",
+    "status": "scored"
+   }
+  },
+  "purities": {
+   "auras": {
+    "auras": {
+     "effect_on_self_increase": 0,
+     "presence": {
+      "base_metres": 4,
+      "doubled": false,
+      "increased": 0,
+      "metres": 4.0,
+      "source": "KeywordPopups.Presence",
+      "units": 40
+     },
+     "routes": [
+      {
+       "kind": "BASE",
+       "route": "defences",
+       "row": "FireResist",
+       "source": "buff:PurityOfFirePlayer",
+       "stat": "base_skill_buff_fire_damage_resistance_%_to_apply",
+       "value": 41
+      },
+      {
+       "kind": "BASE",
+       "route": "defences",
+       "row": "ColdResist",
+       "source": "buff:PurityOfIcePlayer",
+       "stat": "base_skill_buff_cold_damage_resistance_%_to_apply",
+       "value": 41
+      },
+      {
+       "kind": "BASE",
+       "route": "defences",
+       "row": "LightningResist",
+       "source": "buff:PurityOfLightningPlayer",
+       "stat": "base_skill_buff_lightning_damage_resistance_%_to_apply",
+       "value": 41
+      }
+     ],
+     "schema": "combat.aura_effects/1",
+     "total_energy_shield": 0
+    },
+    "dps": "1526/5",
+    "ehp": 1111.12751975,
+    "energy_shield": 0,
+    "life": 1197,
+    "recovery": {
+     "energy_shield_per_s": 0.0,
+     "energy_shield_recharge_per_s": 0.0,
+     "life_per_s": 0.0,
+     "mana_per_s": 17.64
+    },
+    "resistances": [
+     [
+      "fire",
+      -9
+     ],
+     [
+      "cold",
+      -9
+     ],
+     [
+      "lightning",
+      -9
+     ]
+    ],
+    "rule": "client-score/1+round3+options+buffs+leech+spirit+auras",
+    "status": "scored"
+   },
+   "buffs": {
+    "auras": null,
+    "dps": "1526/5",
+    "ehp": 879.485680888,
+    "energy_shield": 0,
+    "life": 1197,
+    "recovery": {
+     "energy_shield_per_s": 0.0,
+     "energy_shield_recharge_per_s": 0.0,
+     "life_per_s": 0.0,
+     "mana_per_s": 17.64
+    },
+    "resistances": [
+     [
+      "fire",
+      -50
+     ],
+     [
+      "cold",
+      -50
+     ],
+     [
+      "lightning",
+      -50
+     ]
+    ],
+    "rule": "client-score/1+round3+options+buffs+leech+spirit",
+    "status": "scored"
+   }
+  },
+  "purities_aura_magnitude_node": {
+   "auras": {
+    "auras": {
+     "effect_on_self_increase": 0,
+     "presence": {
+      "base_metres": 4,
+      "doubled": false,
+      "increased": 0,
+      "metres": 4.0,
+      "source": "KeywordPopups.Presence",
+      "units": 40
+     },
+     "routes": [
+      {
+       "kind": "BASE",
+       "route": "defences",
+       "row": "FireResist",
+       "source": "buff:PurityOfFirePlayer",
+       "stat": "base_skill_buff_fire_damage_resistance_%_to_apply",
+       "value": 43
+      },
+      {
+       "kind": "BASE",
+       "route": "defences",
+       "row": "ColdResist",
+       "source": "buff:PurityOfIcePlayer",
+       "stat": "base_skill_buff_cold_damage_resistance_%_to_apply",
+       "value": 43
+      },
+      {
+       "kind": "BASE",
+       "route": "defences",
+       "row": "LightningResist",
+       "source": "buff:PurityOfLightningPlayer",
+       "stat": "base_skill_buff_lightning_damage_resistance_%_to_apply",
+       "value": 43
+      }
+     ],
+     "schema": "combat.aura_effects/1",
+     "total_energy_shield": 0
+    },
+    "dps": "1526/5",
+    "ehp": 1125.58904929,
+    "energy_shield": 0,
+    "life": 1197,
+    "recovery": {
+     "energy_shield_per_s": 0.0,
+     "energy_shield_recharge_per_s": 0.0,
+     "life_per_s": 0.0,
+     "mana_per_s": 17.64
+    },
+    "resistances": [
+     [
+      "fire",
+      -7
+     ],
+     [
+      "cold",
+      -7
+     ],
+     [
+      "lightning",
+      -7
+     ]
+    ],
+    "rule": "client-score/1+round3+options+buffs+leech+spirit+auras",
+    "status": "scored"
+   },
+   "buffs": {
+    "auras": null,
+    "dps": "1526/5",
+    "ehp": 879.485680888,
+    "energy_shield": 0,
+    "life": 1197,
+    "recovery": {
+     "energy_shield_per_s": 0.0,
+     "energy_shield_recharge_per_s": 0.0,
+     "life_per_s": 0.0,
+     "mana_per_s": 17.64
+    },
+    "resistances": [
+     [
+      "fire",
+      -50
+     ],
+     [
+      "cold",
+      -50
+     ],
+     [
+      "lightning",
+      -50
+     ]
+    ],
+    "rule": "client-score/1+round3+options+buffs+leech+spirit",
+    "status": "scored"
+   }
+  },
+  "purity_of_fire": {
+   "auras": {
+    "auras": {
+     "effect_on_self_increase": 0,
+     "presence": {
+      "base_metres": 4,
+      "doubled": false,
+      "increased": 0,
+      "metres": 4.0,
+      "source": "KeywordPopups.Presence",
+      "units": 40
+     },
+     "routes": [
+      {
+       "kind": "BASE",
+       "route": "defences",
+       "row": "FireResist",
+       "source": "buff:PurityOfFirePlayer",
+       "stat": "base_skill_buff_fire_damage_resistance_%_to_apply",
+       "value": 41
+      }
+     ],
+     "schema": "combat.aura_effects/1",
+     "total_energy_shield": 0
+    },
+    "dps": "1526/5",
+    "ehp": 945.166760882,
+    "energy_shield": 0,
+    "life": 1197,
+    "recovery": {
+     "energy_shield_per_s": 0.0,
+     "energy_shield_recharge_per_s": 0.0,
+     "life_per_s": 0.0,
+     "mana_per_s": 17.64
+    },
+    "resistances": [
+     [
+      "fire",
+      -9
+     ],
+     [
+      "cold",
+      -50
+     ],
+     [
+      "lightning",
+      -50
+     ]
+    ],
+    "rule": "client-score/1+round3+options+buffs+leech+spirit+auras",
+    "status": "scored"
+   },
+   "buffs": {
+    "auras": null,
+    "dps": "1526/5",
+    "ehp": 879.485680888,
+    "energy_shield": 0,
+    "life": 1197,
+    "recovery": {
+     "energy_shield_per_s": 0.0,
+     "energy_shield_recharge_per_s": 0.0,
+     "life_per_s": 0.0,
+     "mana_per_s": 17.64
+    },
+    "resistances": [
+     [
+      "fire",
+      -50
+     ],
+     [
+      "cold",
+      -50
+     ],
+     [
+      "lightning",
+      -50
+     ]
+    ],
+    "rule": "client-score/1+round3+options+buffs+leech+spirit",
+    "status": "scored"
+   }
+  },
+  "snapshots": {
+   "auras": "e70ba77f1b945be783b6448b0f8c93c7a20cf1d864b965283555607a2a7e2189",
+   "buffs": "635f993d59f4eff61b729397ee4a521e2b8c1ea50c53a88ce0acb73a7f7d62d8",
+   "conditions": "425a72dd377267b27f9e46cf193e662a3e52cddc2b42b2f36e1d5c9cf7750a0e",
+   "leech": "75f6f87fa897cd884b74072d86afdb259ef4e2f6468e095d5787b1ecfb9ceaaf",
+   "spirit": "9baf7779f67a1b85ddd1371a20cde9d386ed2938a19d85c546e4dd09703368a7"
+  },
+  "warmth": {
+   "auras": {
+    "auras": {
+     "effect_on_self_increase": 0,
+     "presence": {
+      "base_metres": 4,
+      "doubled": false,
+      "increased": 0,
+      "metres": 4.0,
+      "source": "KeywordPopups.Presence",
+      "units": 40
+     },
+     "routes": [
+      {
+       "granted": "base_life_regeneration_rate_per_minute",
+       "route": "recovery (leech model)",
+       "source": "buff:WarmthPlayer",
+       "stat": "base_skill_buff_life_regeneration_rate_per_minute_to_apply",
+       "value": 2400
+      },
+      {
+       "granted": "damage_taken_goes_to_mana_%",
+       "route": null,
+       "source": "buff:WarmthPlayer",
+       "stat": "base_skill_buff_damage_taken_goes_to_mana_%_to_apply",
+       "value": 15,
+       "why": "no model reads the granted stat"
+      }
+     ],
+     "schema": "combat.aura_effects/1",
+     "total_energy_shield": 0
+    },
+    "dps": "1526/5",
+    "ehp": 879.485680888,
+    "energy_shield": 0,
+    "life": 1197,
+    "recovery": {
+     "energy_shield_per_s": 0.0,
+     "energy_shield_recharge_per_s": 0.0,
+     "life_per_s": 40.0,
+     "mana_per_s": 17.64
+    },
+    "resistances": [
+     [
+      "fire",
+      -50
+     ],
+     [
+      "cold",
+      -50
+     ],
+     [
+      "lightning",
+      -50
+     ]
+    ],
+    "rule": "client-score/1+round3+options+buffs+leech+spirit+auras",
+    "status": "scored"
+   },
+   "buffs": {
+    "auras": null,
+    "dps": "1526/5",
+    "ehp": 879.485680888,
+    "energy_shield": 0,
+    "life": 1197,
+    "recovery": {
+     "energy_shield_per_s": 0.0,
+     "energy_shield_recharge_per_s": 0.0,
+     "life_per_s": 0.0,
+     "mana_per_s": 17.64
+    },
+    "resistances": [
+     [
+      "fire",
+      -50
+     ],
+     [
+      "cold",
+      -50
+     ],
+     [
+      "lightning",
+      -50
+     ]
+    ],
+    "rule": "client-score/1+round3+options+buffs+leech+spirit",
+    "status": "scored"
+   }
+  }
+ },
+ "rules": {
+  "auras": "client-score/1+round3+options+buffs+leech+spirit+auras",
+  "buffs": "client-score/1+round3+options+buffs+leech+spirit"
+ }
+}

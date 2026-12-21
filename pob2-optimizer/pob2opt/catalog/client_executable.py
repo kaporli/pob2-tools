@@ -54,6 +54,21 @@ RESERVATION = {
     "spirit_base": 0x27f4a24, "spirit_conversion": 0x27f47a0, "totem_base": 7500, "half": 0.5, "hundred": 100, "permyriad": 10000,
     "lord_of_the_wilds": 0.5,
 }
+# Life reservation and the reservation terms decoded for #351 (aura effects). Kept apart from RESERVATION, which the spirit snapshot embeds.
+# life_reservation_permyriad (0x27d5550): X x total_base_spirit_reservation, one truncation of (life_reservation_+% + reservation_+%), the
+# Life final then reservation_+%_final, divided by f32(100 + life_reservation_efficiency_+% + reservation_efficiency_+%) x max((100 +
+# combined final) / 100, 0), round by sign; the Spirit chain returns 0 when skill_reserves_life_instead_of_spirit is set (0x27d50e0).
+# life_reservation_efficiency_+% is base_life_reservation_efficiency_+% only (0x2768f80). Reserved Life = ceil(f32(permyriad sum) x
+# f32(maximum Life) x 1e-4f) (0x280b10, ceil 0x2118f0). reservation_efficiency_+% (0x27691b0) subtracts 2 x reservation_efficiency_-2%_per_1
+# (instruction 0x276975c). reservation_+%_final (0x27680c0): round by sign (100 x ... x tactician (persistent buff skills) x 0.5 when
+# unique_spirit_reservations_are_halved - 100). spirit_reservation_efficiency_+% (0x2768fe0) adds trunc(maximum Life / 100) x
+# buff_skills_spirit_reservation_efficiency_+%_per_100_maximum_life for a buff skill. Three Spirit pools, one per weapon set (0x21e74f0);
+# the server sets each pool's reserved amount (0x21f12a1).
+LIFE_RESERVATION = {
+    "life_chain": 0x27d5550, "life_instead_flag": 0x27d50e0, "life_efficiency": 0x2768f80, "reserved_life": 0x280b10, "ceil": 0x2118f0,
+    "minus_two_per_one": 0x276975c, "final": 0x27680c0, "spirit_efficiency": 0x2768fe0, "weapon_set_pools": 0x21e74f0,
+    "server_reserved": 0x21f12a1,
+}
 SPIRIT_TERMS = (
     "base_spirit", "base_spirit_from_equipment", "base_spirit_per_socketed_idol", "cannot_gain_spirit_from_equipment",
     "ascendancy_beidats_will_spirit_+_per_X_maximum_life", "unique_prism_guardian_spirit_+_per_X_maximum_life",

@@ -11,13 +11,13 @@ Steam build 27491293, schema `b7b9b258...`. Snapshot hashes (SHA-256): `client_s
 
 | Category | Coverage | modeled | modeled_declared | partial | conditional | neutral | ignored | gate | missing | Units |
 |---|---|---|---|---|---|---|---|---|---|---|
-| overall (pooled, CI tracked) | 30.00% | 8661 | 107 | 911 | 619 | 34 | 102 | 2 | 18431 | 28867 |
-| skills | 10.09% | 765 | 0 | 106 | 0 | 0 | 0 | 0 | 6714 | 7585 |
+| overall (pooled, CI tracked) | 30.31% | 8751 | 107 | 911 | 619 | 34 | 102 | 2 | 18341 | 28867 |
+| skills | 10.18% | 772 | 0 | 106 | 0 | 0 | 0 | 0 | 6707 | 7585 |
 | supports | 9.82% | 152 | 0 | 10 | 0 | 34 | 102 | 2 | 1248 | 1548 |
-| mods (rollable, unique, implicit, runes, soul cores) | 37.94% | 5014 | 11 | 611 | 283 | 0 | 0 | 0 | 7298 | 13217 |
-| passives (tree, ascendancies, keystones) | 41.89% | 2730 | 96 | 184 | 336 | 0 | 0 | 0 | 3171 | 6517 |
-| balanced (mean of the four) | 24.93% | | | | | | | | | |
-| mechanic families (mean of 35) | 25.13% | | | | | | | | | |
+| mods (rollable, unique, implicit, runes, soul cores) | 38.20% | 5049 | 11 | 611 | 283 | 0 | 0 | 0 | 7263 | 13217 |
+| passives (tree, ascendancies, keystones) | 42.63% | 2778 | 96 | 184 | 336 | 0 | 0 | 0 | 3123 | 6517 |
+| balanced (mean of the four) | 25.21% | | | | | | | | | |
+| mechanic families (mean of 35) | 25.30% | | | | | | | | | |
 
 Statuses: `partial` is scored only in an opt-in model (Mana) or a mix; `conditional` needs a condition nothing evaluates;
 `neutral`, `ignored` and `gate` are support stats the catalog sets apart and does not apply; `missing` has no reader, no consumer
@@ -27,7 +27,7 @@ player events: "while moving", "while Surrounded", "against Unique Enemies", "if
 consumes the declared input, but the build supplies nothing, so it is counted apart and is not in the coverage number. A wording that names another entity
 (minions, totems, allies, items) is not a state with an uptime and is filed under that entity's family.
 
-Entities: skills 2 modeled, 273 partial, 444 missing of 719. A skill is modeled only when every one of
+Entities: skills 2 modeled, 289 partial, 428 missing of 719. A skill is modeled only when every one of
 its stats has an engine reader, so the skill number is low by construction. Supports (catalog v4) 27 modeled, 97 partial,
 661 missing of 785; a support with a neutral, ignored or gate stat is partial.
 
@@ -36,7 +36,7 @@ Groups: item prefix mods 42.38%, item suffix 23.54%, item unique 23.28%, item im
 12.09%, flask mods 51.85% prefix, 72.50% suffix, 32.84% unique, 100.00% implicit (#332 flask model, ClientScorer flasks=), crafted unique 51.35%, reforged and conqueror mods 0%. Passives: small
 18.87%, notable 15.63%, ascendancy small 29.91%, ascendancy notable
 1.84%, keystone 15.79%. Skills: hit skills 19.49% of their stats (gems), item-granted
-19.28%, ascendancy-granted 30.30%; minion delivery 0.86% to 4.49% by grant (the stats the opt-in minion model reads), other delivery and effect families 0%. Deployed skills (#333): the nine oracle-compared deployers, their hit children, four mod stats and one support stat are modeled in the opt-in deployables model (18.86% to 19.12% overall; only stats a scorer path consumes as numbers; `docs/specs/deployables.md`).
+19.28%, ascendancy-granted 30.30%; minion delivery 0.86% to 4.49% by grant (the stats the opt-in minion model reads), other delivery families 0%, effect skills 0.28% (gems) and 1.53% (item-granted) with the opt-in aura effects (#351). Deployed skills (#333): the nine oracle-compared deployers, their hit children, four mod stats and one support stat are modeled in the opt-in deployables model (18.86% to 19.12% overall; only stats a scorer path consumes as numbers; `docs/specs/deployables.md`).
 
 ## Change in #353 (cooldown recovery, stored uses, skill duration and cost)
 
@@ -53,6 +53,19 @@ Families. The cooldown recovery stats were filed under "leech, regeneration and 
 excludes a "cooldown" before it, so they join the skill timing family. Before: leech, regeneration and recovery 36.13% (422 of 1168 units); skill timing 41.45% (468 of 1129 units).
 After: leech, regeneration and recovery 38.86% (422 of 1086 units); skill timing 43.99% (527 of 1198 units).
 Spec `docs/specs/skill-timing.md`, evidence `docs/evidence/skill-timing/`.
+
+## Change in #351, part 2 (aura and buff effects)
+
+Against main before this PR (overall 30.00%, modeled 8661, mods 37.94%, passives 41.89%, skills 10.09%, balanced 24.93%, families mean 25.13%):
+overall 30.31% (modeled 8751, +90), mods 38.20%, passives 42.63%, skills 10.18%, balanced 25.21%, families mean 25.30%. The "auras, buffs and
+reservation" family went from 11.97% (182 of 1520 units) to 17.89% (272). A unit counts as modeled only when `ClientScorer` with `hashes={"auras": ...}`
+(`combat.aura_effects`) consumes it as a number: a buff skill stat whose statement becomes a defence or hit row, or grants a recovery stat or Total
+Energy Shield (7 skill units: the three Purities, Impurity, Discipline, Warmth, Transience); `aura_effect_+%`, `buff_effect_on_self_+%`,
+`presence_area_+%` and `unique_double_presence_radius` on mods and nodes; and the reservation stats the executable showed (`reservation_efficiency_-2%_per_1`,
+`unique_spirit_reservations_are_halved`, `tactician_spirit_reservation_+%_final_for_permanent_buffs`,
+`buff_skills_spirit_reservation_efficiency_+%_per_100_maximum_life`, `base_life_reservation_efficiency_+%`). Most of the family's skill units are flags,
+durations, radii, crossbow ammunition and meta skill stats of other packages; they stay missing. Spec `docs/specs/aura-effects.md`, evidence
+`docs/evidence/aura-effects/`.
 
 ## Change in #351 (Spirit, reservation and auras)
 

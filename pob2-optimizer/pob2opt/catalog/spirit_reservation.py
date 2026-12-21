@@ -53,7 +53,9 @@ BUILD_STATS = (
        "local_spirit_+%", "local_spirit", "keystone_ancestral_bond", "totem_reservation_efficiency_+%", "spirit_does_not_exist",
        "local_cannot_give_spirit", "local_spirit_+_per_rune_or_soul_core", "body_armour_grants_spirit_+%", "life_reservation_+%",
        "life_reservation_+%_final", "life_reservation_efficiency_+%", "num_charm_slots", "local_additional_charm_slots",
-       "num_charm_slots_+_if_you_have_at_least_100_tribute", "tribute"))
+       "num_charm_slots_+_if_you_have_at_least_100_tribute", "tribute", "reservation_efficiency_-2%_per_1",
+       "unique_spirit_reservations_are_halved", "tactician_spirit_reservation_+%_final_for_permanent_buffs",
+       "buff_skills_spirit_reservation_efficiency_+%_per_100_maximum_life", "base_life_reservation_efficiency_+%"))
 
 
 # Model choice: the client sets the flag stat of each efficiency kind in code; a skill has the flag of the skill type of the same name.
@@ -198,7 +200,11 @@ READ = (("base_spirit", "base_spirit_from_equipment", "cannot_gain_spirit_from_e
         + tuple(exe.EFFICIENCY_KINDS)
         + ("base_spirit_reservation", "additional_base_spirit_reservation", "blasphemy_base_spirit_reservation_per_socketed_curse",
            "enduring_legacy_base_spirit_reservation_per_socketed_banner", "skill_no_cost_or_reservation", "skill_no_spirit_reservation",
-           "base_skill_no_spirit_reservation"))
+           "base_skill_no_spirit_reservation")
+        # Read since the executable's Life and efficiency functions were decoded (docs/specs/aura-effects.md).
+        + ("reservation_efficiency_-2%_per_1", "unique_spirit_reservations_are_halved",
+           "tactician_spirit_reservation_+%_final_for_permanent_buffs", "buff_skills_spirit_reservation_efficiency_+%_per_100_maximum_life",
+           "base_life_reservation_efficiency_+%"))
 
 
 def claims():

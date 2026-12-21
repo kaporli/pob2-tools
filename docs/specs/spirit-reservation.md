@@ -77,10 +77,11 @@ slots, and `spirit_+_per_2_levels` times the level over 2 (truncated). Then the 
 5. **One weapon set.** The client lets weapon sets differ (the Spirit popup). A build declares one loadout: every worn item counts.
 6. **Clamp.** The client clamps the base at 0 (cmovg in 0x27f4a24); the engine adds no other clamp (the increase factors are clamped at 0 as
    in the client, so the result is not negative).
-7. **Life instead of Spirit.** A skill with `skill_reserves_life_instead_of_spirit` reserves no Spirit (client). Its Life reservation is
-   `skill_reserves_X_life_permyriad_per_spirit_instead_of_spirit` times the base (after the support multiplier), through the same increase, final and
-   efficiency steps, reported as a percent of maximum Life and refused above 100. The Life function of the executable was not decoded step by step:
-   which efficiency stats it uses (here the Spirit ones plus `life_reservation_efficiency_+%`) is a model choice.
+7. **Life instead of Spirit.** A skill with `skill_reserves_life_instead_of_spirit` reserves no Spirit (client). Its Life reservation is the
+   executable's function 0x27d5550, decoded in #351 (`docs/specs/aura-effects.md`): the permyriad per Spirit times the base after the support
+   multiplier, one truncation of the Life and generic increases, the Life final then the generic final, the generic and Life efficiency only (no
+   Spirit efficiency); reported as a percent of maximum Life and refused above 100. With `+auras` the reserved Life (the client's ceiling) leaves the
+   hits-to-die pool.
 8. **Minions.** `MultipleReservation` skills reserve per minion beyond `first_X_minions_have_0_base_spirit_reservation` (Skeletal Warriors: 2). The
    count of minions is `combat.minions.summon(...).initial` (minions per use) when the scorer has the minion data (`hashes={"minions": ...}`), else
    `Reserve.minions` declared, else the build is refused. The per-minion amount is the skill's reservation through the steps above.
@@ -123,10 +124,12 @@ terms of choice 4 and the float32 steps have unit tests on synthetic tables and 
 
 ## What remains
 
-* Companion Spirit (companion skills reserve through the companion variety) and Spectre costs are not read.
+* Companion Spirit and Spectre costs per monster variety: not in the client data (searched, `docs/specs/aura-effects.md`).
 * `spirit_+_per_2_levels` is a soul core stat: it needs the socketables snapshot to appear in the raw stats of an item.
-* Gem quality that raises Spirit reservation efficiency (`base_spirit_reservation_efficiency_+%` on the gem's quality) is not read.
-* Weapon sets with different Spirit are not modelled.
-* The effects of auras on the player's defences, regeneration, movement speed and enemy thresholds (the statements listed unread above) need
-  consumers in the defence and survival models; the buff layer reads their text but the scorer does not use those rows.
-* Mana reservation of skills and the Life function's own efficiency stats (model choice 7).
+* Gem quality: read with `+auras` (`Reserve.quality`, `GrantedEffectQualityStats`); the Thaumaturgy alternative quality stats are not.
+* Weapon sets with different Spirit are not modelled: the client keeps one pool per set and the server sets what each holds (`docs/specs/aura-effects.md`).
+* Defences and regeneration of auras: read with `+auras` (`docs/specs/aura-effects.md`); movement speed and enemy thresholds remain.
+* Mana reservation: no skill in the client holds a Mana reservation base (`docs/specs/aura-effects.md`).
+* Decoded in #351 and read: `reservation_efficiency_-2%_per_1`, `unique_spirit_reservations_are_halved`,
+  `tactician_spirit_reservation_+%_final_for_permanent_buffs`, `buff_skills_spirit_reservation_efficiency_+%_per_100_maximum_life`,
+  `base_life_reservation_efficiency_+%`.
