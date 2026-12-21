@@ -49,7 +49,13 @@ class Scenario:
     parried_uptime: the share of hits that land on a Parried enemy, where a stat makes hits consume Parried; None assumes 1
     and the report says so.
     supports: effect ids of supports the build has that the hit model does not read (its damage catalog refuses them): their
-    charge stats are read from the client all the same."""
+    charge stats are read from the client all the same.
+
+    #343 (conditions beyond charges; every one a scenario choice, reported as declared): moving_share: the share of time spent moving
+    (the route; "while moving" is this, "while stationary" the rest); enemy_distances: metres from you of each enemy (the layout; for
+    "while Surrounded", "per Enemy within 2 metres"); enemy_types: monster categories of the enemy ("Undead", "Demon");
+    derive_kills: kill_rate = the build's dps / the life of a monster of `Build.enemy_level` (needs the monsters snapshot), one
+    pass over the unconditioned dps; kill_basis: where kill_rate came from (set by the scorer)."""
 
     duration_s: float = None
     kill_rate: float = 0.0
@@ -63,6 +69,11 @@ class Scenario:
     stats: tuple = ()
     parried_uptime: float | None = None
     supports: tuple = ()
+    moving_share: float | None = None
+    enemy_distances: tuple = ()
+    enemy_types: tuple = ()
+    derive_kills: bool = False
+    kill_basis: str = "declared kill rate"
 
     def __post_init__(self):
         for st in self.stats:
@@ -92,6 +103,14 @@ class Scenario:
                 raise ValueError("sources: (charge type, trigger, chance percent, label)")
         if type(self.hits_per_use) is not int or self.hits_per_use < 0:
             raise ValueError("hits_per_use must be a nonnegative int")
+        if self.moving_share is not None and (isinstance(self.moving_share, bool) or not 0 <= self.moving_share <= 1):
+            raise ValueError("moving_share must be in 0..1")
+        if not all(isinstance(d, (int, float)) and not isinstance(d, bool) and d >= 0 for d in self.enemy_distances):
+            raise ValueError("enemy_distances: metres, nonnegative numbers")
+        if not all(isinstance(t, str) for t in self.enemy_types):
+            raise ValueError("enemy_types: monster category names")
+        if self.derive_kills and self.kill_rate:
+            raise ValueError("derive_kills and kill_rate are two sources of the kill rate: give one")
 
 
 def sig(x, digits=12):
@@ -178,8 +197,9 @@ _TYPE = r"(power|frenzy|endurance)"
 COUNT = re.compile(r"^per " + _TYPE + r" charges?$", re.I)
 AT_MAX = re.compile(r"\bat (?:maximum|max) " + _TYPE + r" charges?\b|\bhave maximum " + _TYPE + r" charges?\b", re.I)
 HAVE = re.compile(r"\b(?:while|if|when) you have (?:at least )?(?:an?|one|\d+) " + _TYPE + r" charges?\b", re.I)
+NO_CHARGE = re.compile(r"\bwhile you have no " + _TYPE + r" charges?\b", re.I)
 HERALD = re.compile(r"\bwhile affected by (?:a |an )?herald\b", re.I)
-FULL_LIFE = re.compile(r"\bwhile on full life\b|\bwhile at full life\b", re.I)
+FULL_LIFE = re.compile(r"\bwhile on full life\b|\bwhile at full life\b|^(?:when )?on full life$", re.I)
 # Flask and charm effect (#332): "during any Flask Effect", "during any Mana Flask Effect", "while you have an active Charm".
 FLASK_EFFECT = re.compile(r"^during any (?:(life|mana) )?flask effect$|^while you have an active (charm)$", re.I)
 RECENT = re.compile(r"\bif you(?:'ve not| have not| haven't|'ve| have)\s+(.+?)\s+(recently|in the past (\w+|\d+) seconds?)$",
@@ -202,7 +222,7 @@ EVENTS = ((re.compile(r"^dealt a critical (?:hit|strike)$", re.I), "crit"),
 def classify(wording, recently_s):
     """A tuple describing the condition, or None when the model does not read it.
 
-    ("count", type), ("max", type), ("have", type), ("herald",), ("full_life",), ("flask_effect", "any|life|mana|charm"),
+    ("count", type), ("max", type), ("have", type), ("none", type), ("herald",), ("full_life",), ("flask_effect", "any|life|mana|charm"),
     ("recent", event, type or None, window seconds, negated)."""
     m = COUNT.match(wording)
     if m:
@@ -213,6 +233,9 @@ def classify(wording, recently_s):
     m = HAVE.search(wording)
     if m:
         return ("have", m.group(1).lower())
+    m = NO_CHARGE.search(wording)
+    if m:
+        return ("none", m.group(1).lower())
     if HERALD.search(wording):
         return ("herald",)
     if FULL_LIFE.search(wording):
@@ -235,7 +258,13 @@ def classify(wording, recently_s):
             if hit:
                 charge = hit.group(1).lower() if hit.groups() else None
                 return ("recent", event, charge, window, negated)
-    return None
+        from . import conditions
+        event = conditions.event_name(phrase)
+        if event:
+            return ("recent", event, None, window, negated)
+        return None
+    from . import conditions
+    return conditions.classify(wording)
 
 
 @dataclass
@@ -277,7 +306,7 @@ class ChargeState:
                 "at_least_one": sig(self.at_least_one), "at_maximum": sig(self.at_max)}
 
 
-def trigger_rates(score_rate, hit_pct, crit_pct, melee, scenario, enemy_hit_rate, bow=False, enabled=(), per_hit=None):
+def trigger_rates(score_rate, hit_pct, crit_pct, melee, scenario, enemy_hit_rate, bow=False, enabled=(), per_hit=None, facts=None):
     """{trigger: Stream}: what each generator trigger occurs at, from the replay or declared.
 
     score_rate: uses per second. per_hit: hits per second when the skill's own rate is not the hit stream (a skill whose use
@@ -293,7 +322,7 @@ def trigger_rates(score_rate, hit_pct, crit_pct, melee, scenario, enemy_hit_rate
     rates = {"hit": hit, "crit": crit,
              "melee_crit": crit._replace(basis="hit rate x crit chance, Melee skill only") if melee else none("not a Melee skill"),
              "bow_crit": crit._replace(basis="hit rate x crit chance, Bow only") if bow else none("not a Bow attack"),
-             "kill": Stream(float(scenario.kill_rate), "declared kill rate", None, None, "poisson") if scenario.kill_rate else NONE,
+             "kill": Stream(float(scenario.kill_rate), scenario.kill_basis, None, None, "poisson") if scenario.kill_rate else NONE,
              "use": Stream(score_rate, "use rate, timed replay", score_rate, 1.0, "trial")}
     if "consume_parried" in enabled:
         share = 1.0 if scenario.parried_uptime is None else scenario.parried_uptime
@@ -312,6 +341,9 @@ def trigger_rates(score_rate, hit_pct, crit_pct, melee, scenario, enemy_hit_rate
             rates[name] = NONE
     for name, v in scenario.events.items():
         rates.setdefault(name, Stream(float(v), "declared", None, None, "poisson"))
+    if facts is not None:  # #343: the recent events of the skill's types, of the enemy states and of the declared player actions
+        from . import conditions
+        rates.update(conditions.event_streams(facts, rates, scenario))
     return rates
 
 
@@ -408,16 +440,22 @@ class Condition:
         return out
 
 
-def evaluate_condition(wording, info, charges, rates, scenario, enemy_hit_rate, window_s, recently_s=4):
-    """`Condition` of a classified wording. charges: {type: ChargeState}."""
+def evaluate_condition(wording, info, charges, rates, scenario, enemy_hit_rate, window_s, recently_s=4, facts=None):
+    """`Condition` of a classified wording. charges: {type: ChargeState}. facts: `combat.conditions.Facts` for the derived wordings."""
     kind = info[0]
     declared = {k.lower(): v for k, v in scenario.declared.items()}  # the game's wording and a stat id's words differ in case
     if wording.lower() in declared:
         u, label = declared[wording.lower()]
         return Condition(wording, kind, float(u), "declared", {"label": label})
-    if kind in ("count", "max", "have"):
+    if kind == "derived":
+        from . import conditions
+        if facts is None:
+            return Condition(wording, kind, 0.0, "no source", {"family": info[1], "note": "no build facts (score_uptime gives them)"})
+        u, basis, detail = conditions.derive(info, facts, rates, scenario, window_s)
+        return Condition(wording, kind, u, basis, {"family": info[1], **detail})
+    if kind in ("count", "max", "have", "none"):
         st = charges[info[1]]
-        u = None if kind == "count" else (st.at_max if kind == "max" else st.at_least_one)
+        u = None if kind == "count" else (st.at_max if kind == "max" else st.at_least_one if kind == "have" else st.dist[0])
         detail = {"charge": info[1], "average_charges": sig(st.average), "maximum": st.maximum}
         return Condition(wording, kind, u, st.basis, detail)
     if kind == "herald":
@@ -458,10 +496,11 @@ def weighted(evaluate, conditions, charges, base_conditions):
     base_conditions: wordings that hold in every state. Raises ValueError when the states exceed MAX_STATES.
     Returns (value, number of distinct states evaluated)."""
     def charged(info, cond):  # a declared "at maximum" or "have" uptime is a plain yes or no condition
-        return info[0] == "count" or (info[0] in ("max", "have") and cond.basis != "declared")
+        return info[0] == "count" or (info[0] in ("max", "have", "none") and cond.basis != "declared")
 
+    fixed_counts = {w: c.detail["count"] for w, (info, c) in conditions.items() if info[0] == "derived" and c.uptime is None}
     used = sorted({info[1] for info, c in conditions.values() if charged(info, c)})
-    flips = sorted(w for w, (info, c) in conditions.items() if not charged(info, c))
+    flips = sorted(w for w, (info, c) in conditions.items() if not charged(info, c) and w not in fixed_counts)
     axes = [[(t, k, p) for k, p in enumerate(charges[t].dist) if p > 0] for t in used]
     fixed = [w for w in flips if conditions[w][1].uptime >= 1]
     free = [w for w in flips if 0 < conditions[w][1].uptime < 1]
@@ -472,7 +511,7 @@ def weighted(evaluate, conditions, charges, base_conditions):
     for combo in itertools.product(*axes):
         p_charge = math.prod(p for _, _, p in combo)
         ks = {t: k for t, k, _ in combo}
-        held, counts = set(base_conditions) | set(fixed), {}
+        held, counts = set(base_conditions) | set(fixed), dict(fixed_counts)
         for w, (info, c) in conditions.items():
             if not charged(info, c):
                 continue
@@ -481,6 +520,8 @@ def weighted(evaluate, conditions, charges, base_conditions):
             elif info[0] == "max" and ks[info[1]] == charges[info[1]].maximum > 0:
                 held.add(w)
             elif info[0] == "have" and ks[info[1]] >= 1:
+                held.add(w)
+            elif info[0] == "none" and ks[info[1]] == 0:
                 held.add(w)
         for bits in itertools.product((0, 1), repeat=len(free)):
             p, on = p_charge, set(held)

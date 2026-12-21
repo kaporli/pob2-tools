@@ -1,6 +1,8 @@
 """Character modifiers of the typed hit (typed-hit/5 and later): collect rows, bucket them, apply the local block."""
 from __future__ import annotations
 
+import contextlib
+import contextvars
 import math
 import re
 from dataclasses import dataclass, field
@@ -250,6 +252,20 @@ def resolve(row, conditions, counts):
     return "", 1
 
 
+_RECORD = contextvars.ContextVar("requires_record", default=None)
+
+
+@contextlib.contextmanager
+def record_requires():
+    """Collect the `requires` wordings of every row `bucket` sees (applied or not) while the block runs. Changes no result."""
+    seen = set()
+    token = _RECORD.set(seen)
+    try:
+        yield seen
+    finally:
+        _RECORD.reset(token)
+
+
 def conditions_hold(row, conditions, counts=None):
     """typed-hit/7: the row's `requires` are met by the supplied conditions and counts."""
     return resolve(row, conditions, counts or {})[0] == ""
@@ -276,6 +292,8 @@ def bucket(rows, tags, attack, extra=(), weapon_slots=(), weapon_flags=None, con
         # Rows with a requirement nobody supplies (a condition, a weapon class), a unit the hit does not convert, a name no
         # consumer reads, or a kind the hit lacks.
         why_req, factor = resolve(row, conditions, counts)
+        if _RECORD.get() is not None and row.get("requires"):
+            _RECORD.get().update(row["requires"])
         skip = (why_req if why_req
                 else row["unapplied"] if row.get("unapplied") and not _flat_consumed(row, weapon_flags)
                 else _class_skip(row, weapon_flags) or (

@@ -1,0 +1,394 @@
+{
+ "build": {
+  "class": "Witch",
+  "distance_m": 1.5,
+  "enemy_level": 82,
+  "level": 90,
+  "nodes": {
+   "19044": "per 100 maximum Mana",
+   "24630": "against Ignited Enemies",
+   "2999": "when on Low Life / when on Full Life",
+   "3128": "with Cold Skills",
+   "3472": "if you've dealt a Critical Hit Recently",
+   "3608": "while moving",
+   "4709": "against Enemies within 2m",
+   "5088": "with Elemental Skills",
+   "51369": "against Burning Enemies",
+   "6660": "against Enemies affected by Elemental Ailments",
+   "9009": "if you've killed Recently",
+   "9020": "against Rare and Unique Enemies"
+  },
+  "rarity": "Rare",
+  "skill": "FireballPlayer",
+  "skill_level": 20
+ },
+ "scenarios": {
+  "derived": {
+   "community_dps": 296.4791666666667,
+   "conditions": [
+    {
+     "basis": "sources",
+     "chance_basis": "ailment model (combat.ailments, client rules)",
+     "chance_per_hit": 0.0066528290067271595,
+     "condition": "against Burning Enemies",
+     "duration_s": 5.0,
+     "family": "enemy state",
+     "hits_per_s": 0.8333333333333334,
+     "kind": "derived",
+     "state": "ignite",
+     "uptime": 0.0274265223155
+    },
+    {
+     "basis": "sources",
+     "condition": "against Enemies affected by Elemental Ailments",
+     "family": "enemy state",
+     "kind": "derived",
+     "note": "independent states",
+     "states": {
+      "freeze": 0.0,
+      "ignite": 0.027427,
+      "shock": 0.0
+     },
+     "uptime": 0.0274265223155
+    },
+    {
+     "basis": "declared",
+     "condition": "against Enemies within 2m",
+     "family": "space",
+     "kind": "derived",
+     "label": "Build.distance",
+     "target_metres": 1.5,
+     "uptime": 1.0
+    },
+    {
+     "basis": "sources",
+     "chance_basis": "ailment model (combat.ailments, client rules)",
+     "chance_per_hit": 0.0066528290067271595,
+     "condition": "against Ignited Enemies",
+     "duration_s": 5.0,
+     "family": "enemy state",
+     "hits_per_s": 0.8333333333333334,
+     "kind": "derived",
+     "state": "ignite",
+     "uptime": 0.0274265223155
+    },
+    {
+     "basis": "declared",
+     "condition": "against Rare and Unique Enemies",
+     "family": "enemy kind",
+     "kind": "derived",
+     "label": "Build.rarity",
+     "uptime": 1.0
+    },
+    {
+     "basis": "sources",
+     "condition": "if you've Killed Recently",
+     "event": "kill",
+     "events_per_s": 0.00899621212121,
+     "kind": "recent",
+     "negated": false,
+     "rate_basis": "derived: dps 296.479 / monster life 32956 at level 82 (DefaultMonsterStats)",
+     "uptime": 0.0353450906441,
+     "window_s": 4,
+     "window_source": "client glossary text"
+    },
+    {
+     "basis": "sources",
+     "condition": "if you've dealt a Critical Hit Recently",
+     "event": "crit",
+     "events_per_s": 0.0583333333333,
+     "kind": "recent",
+     "negated": false,
+     "rate_basis": "hit rate x crit chance",
+     "uptime": 0.21441133,
+     "window_s": 4,
+     "window_source": "client glossary text"
+    },
+    {
+     "basis": "sources",
+     "condition": "per 100 maximum Mana",
+     "count": 4,
+     "family": "pool",
+     "kind": "derived",
+     "note": "one pass: the total of the build without the counted rows",
+     "per": 100,
+     "total": 420
+    },
+    {
+     "basis": "sources",
+     "condition": "when on Full Life",
+     "kind": "full_life",
+     "note": "floor: full until the first enemy hit (0.7 s of a 10.0 s window), no recovery between hits",
+     "uptime": 0.07
+    },
+    {
+     "basis": "sources",
+     "condition": "when on Low Life",
+     "family": "life",
+     "kind": "derived",
+     "note": "upper bound: damage taken with no recovery between hits, until the end of the window or death",
+     "seconds_to_death": 0.69822446237,
+     "seconds_to_low_life": 0.4538459005405,
+     "threshold_pct": 35,
+     "uptime": 0.024437856183
+    },
+    {
+     "basis": "no source",
+     "condition": "while moving",
+     "family": "movement",
+     "kind": "derived",
+     "note": "no route declared (Scenario.moving_share): never moving",
+     "uptime": 0.0
+    },
+    {
+     "basis": "sources",
+     "condition": "with Cold Skills",
+     "family": "skill",
+     "kind": "derived",
+     "needs": [
+      [
+       "Cold"
+      ]
+     ],
+     "skill_types": [
+      "Area",
+      "AreaSpell",
+      "ConsumesInfusion",
+      "Fire",
+      "Hit",
+      "Invokable",
+      "Multicastable",
+      "Projectile",
+      "ProjectilesFromUser",
+      "Spell",
+      "Totemable",
+      "Triggerable"
+     ],
+     "uptime": 0.0
+    },
+    {
+     "basis": "sources",
+     "condition": "with Elemental Skills",
+     "family": "skill",
+     "kind": "derived",
+     "needs": [
+      [
+       "Fire",
+       "Cold",
+       "Lightning"
+      ]
+     ],
+     "skill_types": [
+      "Area",
+      "AreaSpell",
+      "ConsumesInfusion",
+      "Fire",
+      "Hit",
+      "Invokable",
+      "Multicastable",
+      "Projectile",
+      "ProjectilesFromUser",
+      "Spell",
+      "Totemable",
+      "Triggerable"
+     ],
+     "uptime": 1.0
+    }
+   ],
+   "not_modelled": [
+    "against Rare or Unique Enemies",
+    "for Plant Skills"
+   ],
+   "reasons": [],
+   "states": 128,
+   "survival_window_s": 10.0,
+   "weighted_dps": 465.495528429
+  },
+  "route_and_layout": {
+   "community_dps": 296.4791666666667,
+   "conditions": [
+    {
+     "basis": "sources",
+     "chance_basis": "ailment model (combat.ailments, client rules)",
+     "chance_per_hit": 0.0066528290067271595,
+     "condition": "against Burning Enemies",
+     "duration_s": 5.0,
+     "family": "enemy state",
+     "hits_per_s": 0.8333333333333334,
+     "kind": "derived",
+     "state": "ignite",
+     "uptime": 0.0274265223155
+    },
+    {
+     "basis": "sources",
+     "condition": "against Enemies affected by Elemental Ailments",
+     "family": "enemy state",
+     "kind": "derived",
+     "note": "independent states",
+     "states": {
+      "freeze": 0.0,
+      "ignite": 0.027427,
+      "shock": 0.0
+     },
+     "uptime": 0.0274265223155
+    },
+    {
+     "basis": "declared",
+     "condition": "against Enemies within 2m",
+     "family": "space",
+     "kind": "derived",
+     "label": "Build.distance",
+     "target_metres": 1.5,
+     "uptime": 1.0
+    },
+    {
+     "basis": "sources",
+     "chance_basis": "ailment model (combat.ailments, client rules)",
+     "chance_per_hit": 0.0066528290067271595,
+     "condition": "against Ignited Enemies",
+     "duration_s": 5.0,
+     "family": "enemy state",
+     "hits_per_s": 0.8333333333333334,
+     "kind": "derived",
+     "state": "ignite",
+     "uptime": 0.0274265223155
+    },
+    {
+     "basis": "declared",
+     "condition": "against Rare and Unique Enemies",
+     "family": "enemy kind",
+     "kind": "derived",
+     "label": "Build.rarity",
+     "uptime": 1.0
+    },
+    {
+     "basis": "sources",
+     "condition": "if you've Killed Recently",
+     "event": "kill",
+     "events_per_s": 0.00899621212121,
+     "kind": "recent",
+     "negated": false,
+     "rate_basis": "derived: dps 296.479 / monster life 32956 at level 82 (DefaultMonsterStats)",
+     "uptime": 0.0353450906441,
+     "window_s": 4,
+     "window_source": "client glossary text"
+    },
+    {
+     "basis": "sources",
+     "condition": "if you've dealt a Critical Hit Recently",
+     "event": "crit",
+     "events_per_s": 0.0583333333333,
+     "kind": "recent",
+     "negated": false,
+     "rate_basis": "hit rate x crit chance",
+     "uptime": 0.21441133,
+     "window_s": 4,
+     "window_source": "client glossary text"
+    },
+    {
+     "basis": "sources",
+     "condition": "per 100 maximum Mana",
+     "count": 4,
+     "family": "pool",
+     "kind": "derived",
+     "note": "one pass: the total of the build without the counted rows",
+     "per": 100,
+     "total": 420
+    },
+    {
+     "basis": "sources",
+     "condition": "when on Full Life",
+     "kind": "full_life",
+     "note": "floor: full until the first enemy hit (0.7 s of a 10.0 s window), no recovery between hits",
+     "uptime": 0.07
+    },
+    {
+     "basis": "sources",
+     "condition": "when on Low Life",
+     "family": "life",
+     "kind": "derived",
+     "note": "upper bound: damage taken with no recovery between hits, until the end of the window or death",
+     "seconds_to_death": 0.69822446237,
+     "seconds_to_low_life": 0.4538459005405,
+     "threshold_pct": 35,
+     "uptime": 0.024437856183
+    },
+    {
+     "basis": "declared",
+     "condition": "while moving",
+     "family": "movement",
+     "kind": "derived",
+     "label": "Scenario.moving_share",
+     "uptime": 0.3
+    },
+    {
+     "basis": "sources",
+     "condition": "with Cold Skills",
+     "family": "skill",
+     "kind": "derived",
+     "needs": [
+      [
+       "Cold"
+      ]
+     ],
+     "skill_types": [
+      "Area",
+      "AreaSpell",
+      "ConsumesInfusion",
+      "Fire",
+      "Hit",
+      "Invokable",
+      "Multicastable",
+      "Projectile",
+      "ProjectilesFromUser",
+      "Spell",
+      "Totemable",
+      "Triggerable"
+     ],
+     "uptime": 0.0
+    },
+    {
+     "basis": "sources",
+     "condition": "with Elemental Skills",
+     "family": "skill",
+     "kind": "derived",
+     "needs": [
+      [
+       "Fire",
+       "Cold",
+       "Lightning"
+      ]
+     ],
+     "skill_types": [
+      "Area",
+      "AreaSpell",
+      "ConsumesInfusion",
+      "Fire",
+      "Hit",
+      "Invokable",
+      "Multicastable",
+      "Projectile",
+      "ProjectilesFromUser",
+      "Spell",
+      "Totemable",
+      "Triggerable"
+     ],
+     "uptime": 1.0
+    }
+   ],
+   "not_modelled": [
+    "against Rare or Unique Enemies",
+    "for Plant Skills"
+   ],
+   "reasons": [],
+   "states": 256,
+   "survival_window_s": 10.0,
+   "weighted_dps": 465.495528429
+  }
+ },
+ "snapshots": {
+  "ailments": "91f155cc4b0f366c4f5d19f6ba0bc4d82502c7e9ab593ed8514a579dcef34edc",
+  "conditions": "ec3b441a2e23a586e67c346f7136722e66e924d38e0021f1be8fb5f2e707e7e6",
+  "uptime": "800cff61a54871bc1fd37ca60e00bc7efaec36dbfa0b1b83c2d1e6a3fc83436a"
+ }
+}

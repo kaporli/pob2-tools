@@ -1,0 +1,553 @@
+{
+ "classes": {
+  "Golden Blade": "One Hand Sword",
+  "Wooden Club": "One Hand Mace",
+  "Withered Wand": "Wand",
+  "Ashen Staff": "Staff",
+  "Crude Bow": "Bow",
+  "Rattling Sceptre": "Sceptre",
+  "Splintered Tower Shield": "TowerShield"
+ },
+ "rows": [
+  {
+   "variant": "none",
+   "wording": "while Dual Wielding",
+   "pob_flag": "DualWielding",
+   "engine": false,
+   "pob": false,
+   "agree": true,
+   "expected_difference": false
+  },
+  {
+   "variant": "none",
+   "wording": "while holding a Shield",
+   "pob_flag": "UsingShield",
+   "engine": false,
+   "pob": false,
+   "agree": true,
+   "expected_difference": false
+  },
+  {
+   "variant": "none",
+   "wording": "while wielding a Martial Weapon",
+   "pob_flag": "UsingMartialWeapon",
+   "engine": false,
+   "pob": false,
+   "agree": true,
+   "expected_difference": false
+  },
+  {
+   "variant": "none",
+   "wording": "with Unarmed Attacks",
+   "pob_flag": "Unarmed",
+   "engine": true,
+   "pob": true,
+   "agree": true,
+   "expected_difference": false
+  },
+  {
+   "variant": "none",
+   "wording": "while your Off Hand is empty",
+   "pob_flag": "OffHandIsEmpty",
+   "engine": true,
+   "pob": true,
+   "agree": true,
+   "expected_difference": false
+  },
+  {
+   "variant": "none",
+   "wording": "with Maces or Sceptres",
+   "pob_flag": "UsingMace",
+   "engine": false,
+   "pob": false,
+   "agree": true,
+   "expected_difference": false
+  },
+  {
+   "variant": "sword",
+   "wording": "while Dual Wielding",
+   "pob_flag": "DualWielding",
+   "engine": false,
+   "pob": false,
+   "agree": true,
+   "expected_difference": false
+  },
+  {
+   "variant": "sword",
+   "wording": "while holding a Shield",
+   "pob_flag": "UsingShield",
+   "engine": false,
+   "pob": false,
+   "agree": true,
+   "expected_difference": false
+  },
+  {
+   "variant": "sword",
+   "wording": "while wielding a Martial Weapon",
+   "pob_flag": "UsingMartialWeapon",
+   "engine": true,
+   "pob": true,
+   "agree": true,
+   "expected_difference": false
+  },
+  {
+   "variant": "sword",
+   "wording": "with Unarmed Attacks",
+   "pob_flag": "Unarmed",
+   "engine": false,
+   "pob": false,
+   "agree": true,
+   "expected_difference": false
+  },
+  {
+   "variant": "sword",
+   "wording": "while your Off Hand is empty",
+   "pob_flag": "OffHandIsEmpty",
+   "engine": true,
+   "pob": true,
+   "agree": true,
+   "expected_difference": false
+  },
+  {
+   "variant": "sword",
+   "wording": "with Maces or Sceptres",
+   "pob_flag": "UsingMace",
+   "engine": false,
+   "pob": false,
+   "agree": true,
+   "expected_difference": false
+  },
+  {
+   "variant": "bow",
+   "wording": "while Dual Wielding",
+   "pob_flag": "DualWielding",
+   "engine": false,
+   "pob": false,
+   "agree": true,
+   "expected_difference": false
+  },
+  {
+   "variant": "bow",
+   "wording": "while holding a Shield",
+   "pob_flag": "UsingShield",
+   "engine": false,
+   "pob": false,
+   "agree": true,
+   "expected_difference": false
+  },
+  {
+   "variant": "bow",
+   "wording": "while wielding a Martial Weapon",
+   "pob_flag": "UsingMartialWeapon",
+   "engine": true,
+   "pob": true,
+   "agree": true,
+   "expected_difference": false
+  },
+  {
+   "variant": "bow",
+   "wording": "with Unarmed Attacks",
+   "pob_flag": "Unarmed",
+   "engine": false,
+   "pob": false,
+   "agree": true,
+   "expected_difference": false
+  },
+  {
+   "variant": "bow",
+   "wording": "while your Off Hand is empty",
+   "pob_flag": "OffHandIsEmpty",
+   "engine": true,
+   "pob": true,
+   "agree": true,
+   "expected_difference": false
+  },
+  {
+   "variant": "bow",
+   "wording": "with Maces or Sceptres",
+   "pob_flag": "UsingMace",
+   "engine": false,
+   "pob": false,
+   "agree": true,
+   "expected_difference": false
+  },
+  {
+   "variant": "dual_sword",
+   "wording": "while Dual Wielding",
+   "pob_flag": "DualWielding",
+   "engine": true,
+   "pob": true,
+   "agree": true,
+   "expected_difference": false
+  },
+  {
+   "variant": "dual_sword",
+   "wording": "while holding a Shield",
+   "pob_flag": "UsingShield",
+   "engine": false,
+   "pob": false,
+   "agree": true,
+   "expected_difference": false
+  },
+  {
+   "variant": "dual_sword",
+   "wording": "while wielding a Martial Weapon",
+   "pob_flag": "UsingMartialWeapon",
+   "engine": true,
+   "pob": true,
+   "agree": true,
+   "expected_difference": false
+  },
+  {
+   "variant": "dual_sword",
+   "wording": "with Unarmed Attacks",
+   "pob_flag": "Unarmed",
+   "engine": false,
+   "pob": false,
+   "agree": true,
+   "expected_difference": false
+  },
+  {
+   "variant": "dual_sword",
+   "wording": "while your Off Hand is empty",
+   "pob_flag": "OffHandIsEmpty",
+   "engine": false,
+   "pob": false,
+   "agree": true,
+   "expected_difference": false
+  },
+  {
+   "variant": "dual_sword",
+   "wording": "with Maces or Sceptres",
+   "pob_flag": "UsingMace",
+   "engine": false,
+   "pob": false,
+   "agree": true,
+   "expected_difference": false
+  },
+  {
+   "variant": "sword_shield",
+   "wording": "while Dual Wielding",
+   "pob_flag": "DualWielding",
+   "engine": false,
+   "pob": false,
+   "agree": true,
+   "expected_difference": false
+  },
+  {
+   "variant": "sword_shield",
+   "wording": "while holding a Shield",
+   "pob_flag": "UsingShield",
+   "engine": true,
+   "pob": true,
+   "agree": true,
+   "expected_difference": false
+  },
+  {
+   "variant": "sword_shield",
+   "wording": "while wielding a Martial Weapon",
+   "pob_flag": "UsingMartialWeapon",
+   "engine": true,
+   "pob": true,
+   "agree": true,
+   "expected_difference": false
+  },
+  {
+   "variant": "sword_shield",
+   "wording": "with Unarmed Attacks",
+   "pob_flag": "Unarmed",
+   "engine": false,
+   "pob": false,
+   "agree": true,
+   "expected_difference": false
+  },
+  {
+   "variant": "sword_shield",
+   "wording": "while your Off Hand is empty",
+   "pob_flag": "OffHandIsEmpty",
+   "engine": false,
+   "pob": false,
+   "agree": true,
+   "expected_difference": false
+  },
+  {
+   "variant": "sword_shield",
+   "wording": "with Maces or Sceptres",
+   "pob_flag": "UsingMace",
+   "engine": false,
+   "pob": false,
+   "agree": true,
+   "expected_difference": false
+  },
+  {
+   "variant": "wand",
+   "wording": "while Dual Wielding",
+   "pob_flag": "DualWielding",
+   "engine": false,
+   "pob": false,
+   "agree": true,
+   "expected_difference": false
+  },
+  {
+   "variant": "wand",
+   "wording": "while holding a Shield",
+   "pob_flag": "UsingShield",
+   "engine": false,
+   "pob": false,
+   "agree": true,
+   "expected_difference": false
+  },
+  {
+   "variant": "wand",
+   "wording": "while wielding a Martial Weapon",
+   "pob_flag": "UsingMartialWeapon",
+   "engine": false,
+   "pob": false,
+   "agree": true,
+   "expected_difference": false
+  },
+  {
+   "variant": "wand",
+   "wording": "with Unarmed Attacks",
+   "pob_flag": "Unarmed",
+   "engine": false,
+   "pob": true,
+   "agree": false,
+   "expected_difference": true
+  },
+  {
+   "variant": "wand",
+   "wording": "while your Off Hand is empty",
+   "pob_flag": "OffHandIsEmpty",
+   "engine": true,
+   "pob": true,
+   "agree": true,
+   "expected_difference": false
+  },
+  {
+   "variant": "wand",
+   "wording": "with Maces or Sceptres",
+   "pob_flag": "UsingMace",
+   "engine": false,
+   "pob": false,
+   "agree": true,
+   "expected_difference": false
+  },
+  {
+   "variant": "staff",
+   "wording": "while Dual Wielding",
+   "pob_flag": "DualWielding",
+   "engine": false,
+   "pob": false,
+   "agree": true,
+   "expected_difference": false
+  },
+  {
+   "variant": "staff",
+   "wording": "while holding a Shield",
+   "pob_flag": "UsingShield",
+   "engine": false,
+   "pob": false,
+   "agree": true,
+   "expected_difference": false
+  },
+  {
+   "variant": "staff",
+   "wording": "while wielding a Martial Weapon",
+   "pob_flag": "UsingMartialWeapon",
+   "engine": false,
+   "pob": false,
+   "agree": true,
+   "expected_difference": false
+  },
+  {
+   "variant": "staff",
+   "wording": "with Unarmed Attacks",
+   "pob_flag": "Unarmed",
+   "engine": false,
+   "pob": true,
+   "agree": false,
+   "expected_difference": true
+  },
+  {
+   "variant": "staff",
+   "wording": "while your Off Hand is empty",
+   "pob_flag": "OffHandIsEmpty",
+   "engine": true,
+   "pob": true,
+   "agree": true,
+   "expected_difference": false
+  },
+  {
+   "variant": "staff",
+   "wording": "with Maces or Sceptres",
+   "pob_flag": "UsingMace",
+   "engine": false,
+   "pob": false,
+   "agree": true,
+   "expected_difference": false
+  },
+  {
+   "variant": "mace",
+   "wording": "while Dual Wielding",
+   "pob_flag": "DualWielding",
+   "engine": false,
+   "pob": false,
+   "agree": true,
+   "expected_difference": false
+  },
+  {
+   "variant": "mace",
+   "wording": "while holding a Shield",
+   "pob_flag": "UsingShield",
+   "engine": false,
+   "pob": false,
+   "agree": true,
+   "expected_difference": false
+  },
+  {
+   "variant": "mace",
+   "wording": "while wielding a Martial Weapon",
+   "pob_flag": "UsingMartialWeapon",
+   "engine": true,
+   "pob": true,
+   "agree": true,
+   "expected_difference": false
+  },
+  {
+   "variant": "mace",
+   "wording": "with Unarmed Attacks",
+   "pob_flag": "Unarmed",
+   "engine": false,
+   "pob": false,
+   "agree": true,
+   "expected_difference": false
+  },
+  {
+   "variant": "mace",
+   "wording": "while your Off Hand is empty",
+   "pob_flag": "OffHandIsEmpty",
+   "engine": true,
+   "pob": true,
+   "agree": true,
+   "expected_difference": false
+  },
+  {
+   "variant": "mace",
+   "wording": "with Maces or Sceptres",
+   "pob_flag": "UsingMace",
+   "engine": true,
+   "pob": true,
+   "agree": true,
+   "expected_difference": false
+  },
+  {
+   "variant": "sceptre",
+   "wording": "while Dual Wielding",
+   "pob_flag": "DualWielding",
+   "engine": false,
+   "pob": false,
+   "agree": true,
+   "expected_difference": false
+  },
+  {
+   "variant": "sceptre",
+   "wording": "while holding a Shield",
+   "pob_flag": "UsingShield",
+   "engine": false,
+   "pob": false,
+   "agree": true,
+   "expected_difference": false
+  },
+  {
+   "variant": "sceptre",
+   "wording": "while wielding a Martial Weapon",
+   "pob_flag": "UsingMartialWeapon",
+   "engine": false,
+   "pob": false,
+   "agree": true,
+   "expected_difference": false
+  },
+  {
+   "variant": "sceptre",
+   "wording": "with Unarmed Attacks",
+   "pob_flag": "Unarmed",
+   "engine": false,
+   "pob": true,
+   "agree": false,
+   "expected_difference": true
+  },
+  {
+   "variant": "sceptre",
+   "wording": "while your Off Hand is empty",
+   "pob_flag": "OffHandIsEmpty",
+   "engine": true,
+   "pob": true,
+   "agree": true,
+   "expected_difference": false
+  },
+  {
+   "variant": "sceptre",
+   "wording": "with Maces or Sceptres",
+   "pob_flag": "UsingMace",
+   "engine": true,
+   "pob": false,
+   "agree": false,
+   "expected_difference": true
+  },
+  {
+   "variant": "shield_only",
+   "wording": "while Dual Wielding",
+   "pob_flag": "DualWielding",
+   "engine": false,
+   "pob": false,
+   "agree": true,
+   "expected_difference": false
+  },
+  {
+   "variant": "shield_only",
+   "wording": "while holding a Shield",
+   "pob_flag": "UsingShield",
+   "engine": true,
+   "pob": true,
+   "agree": true,
+   "expected_difference": false
+  },
+  {
+   "variant": "shield_only",
+   "wording": "while wielding a Martial Weapon",
+   "pob_flag": "UsingMartialWeapon",
+   "engine": false,
+   "pob": false,
+   "agree": true,
+   "expected_difference": false
+  },
+  {
+   "variant": "shield_only",
+   "wording": "with Unarmed Attacks",
+   "pob_flag": "Unarmed",
+   "engine": true,
+   "pob": true,
+   "agree": true,
+   "expected_difference": false
+  },
+  {
+   "variant": "shield_only",
+   "wording": "while your Off Hand is empty",
+   "pob_flag": "OffHandIsEmpty",
+   "engine": false,
+   "pob": false,
+   "agree": true,
+   "expected_difference": false
+  },
+  {
+   "variant": "shield_only",
+   "wording": "with Maces or Sceptres",
+   "pob_flag": "UsingMace",
+   "engine": false,
+   "pob": false,
+   "agree": true,
+   "expected_difference": false
+  }
+ ]
+}
