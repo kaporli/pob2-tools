@@ -240,6 +240,22 @@ def minion_claims():
     return minions.skill_claims(data), minions.claims(data)
 
 
+def deployed_claims(info):
+    """The deployed-skill claims of the opt-in deployables model (docs/specs/deployables.md): deployers and children it verified
+    against the oracle, the stat ids it reads on a deployer, and the kind flags it reads on a child. `info` is the collection's
+    `deployables` (None: no claims)."""
+    out = {"deployers": set(), "children": set(), "stats": set(), "flags": set(), "mod_stats": set(), "support_stats": set()}
+    if not info:
+        return out
+    from pob2opt.combat import deployables as d
+    out["deployers"] = set(d.VERIFIED_DEPLOYERS) & set(info["deployers"])
+    out["children"] = {c for c, p in info["children"].items() if p in out["deployers"]}
+    out["stats"] = set(d.DEPLOYER_STATS) | set(d.KIND_FLAGS)
+    out["flags"] = set(d.KIND_FLAGS)
+    out["mod_stats"], out["support_stats"] = set(d.VERIFIED_MOD_STATS), set(d.VERIFIED_SUPPORT_STATS)
+    return out
+
+
 def gear_claims():
     from pob2opt.catalog import gear
     out = {s: "gear weapon local" for s in gear._LOCAL}
@@ -348,6 +364,7 @@ def analyse(data, lex_version=2):
     rows = {k: v["row"] for k, v in data["stats"].items()}
     words = {k: _english(v) for k, v in texts.items()}
     claims_skill, claims_gear = skill_claims(), gear_claims()
+    dep = deployed_claims(data.get("deployables"))
     claims_minion_skill, claims_minion_mod = minion_claims()
     keystone = data["keystones"]
     units, entities = [], []
@@ -358,6 +375,8 @@ def analyse(data, lex_version=2):
             k = keystone.get(stat)
             if stat in claims_minion_mod:
                 memo[stat] = ("modeled", claims_minion_mod[stat], "")
+            elif stat in dep["mod_stats"]:
+                memo[stat] = ("modeled", "combat/deployables.py (opt-in deployables model)", "")
             elif k:  # a keystone granted by a node, an item or a jewel arrives as a FLAG row read by the keystone rules
                 memo[stat] = (({"modeled": "modeled", "partial": "partial"}.get(k["status"], "missing")),
                               "keystone rules" if k["status"] != "refused" else "", k["reason"])
@@ -372,10 +391,17 @@ def analyse(data, lex_version=2):
     # skills
     for s in data["skills"]:
         fam, kind = skill_family(s["types"], s["stats"])
+        if s["id"] in dep["children"]:
+            kind = "hit"  # the opt-in deployables model scores the skill a totem or a trap uses
         per, first = [], len(units)
         for stat in s["stats"]:
-            if kind == "hit":
+            if s["id"] in dep["deployers"] and stat in dep["stats"]:
+                st, rd, why = "modeled", "combat/deployables.py (opt-in deployables model)", ""
+                ufam = fam
+            elif kind == "hit":
                 st, rd, why = classify_skill_stat(stat, claims_skill)
+                if st == "missing" and stat in dep["flags"] and s["id"] in dep["children"]:
+                    st, rd, why = "modeled", "combat/deployables.py (opt-in deployables model)", ""
                 ufam = family_of(stat, words.get(stat, ""))[0]
             elif kind == "delivery" and fam == MINION_FAMILY:
                 if stat in claims_minion_skill:
@@ -389,7 +415,10 @@ def analyse(data, lex_version=2):
             per.append(st)
             units.append({"category": "skills", "entity": s["id"], "group": f"{s.get('source', 'gem')} {kind}", "stat": stat,
                           "status": st, "reader": rd, "reason": why, "family": ufam})
-        if kind == "hit":
+        if s["id"] in dep["deployers"]:
+            status = "modeled" if per and all(p == "modeled" for p in per) else ("partial" if "modeled" in per else "missing")
+            reason = "" if status == "modeled" else "deployer stats the model does not read (placement movement and defences)"
+        elif kind == "hit":
             status = "modeled" if per and all(p == "modeled" for p in per) else (
                 "partial" if "modeled" in per else "missing")
             reason = "" if status == "modeled" else next((u["reason"] for u in units[first:] if u["status"] != "modeled"),
@@ -409,9 +438,12 @@ def analyse(data, lex_version=2):
         per = []
         for stat, (kind, why) in s["stats"].items():
             st = kind if kind in SUPPORT_BUCKETS else "modeled" if kind == "modeled" else "missing"
+            if stat in dep["support_stats"]:
+                st = "modeled"
             per.append(st)
             units.append({"category": "supports", "entity": s["id"], "group": "support", "stat": stat, "status": st,
-                          "reader": "support catalog v4" if st == "modeled" else "",
+                          "reader": ("combat/deployables.py (opt-in deployables model)" if stat in dep["support_stats"] else "support catalog v4")
+                          if st == "modeled" else "",
                           "reason": "" if st == "modeled" else (f"{st}: counted apart, not applied" if st in SUPPORT_BUCKETS
                                                                 else (why or kind)),
                           "family": family_of(stat, words.get(stat, ""))[0]})
@@ -624,6 +656,9 @@ def collect(install, tools):
         active = T["ActiveSkills"][e["ActiveSkill"]]
         skills.append({"id": e["Id"], "name": gem_name.get(k, e["Id"]), "source": source_of(gem_effect[k]),
                        "types": sorted(types[t] for t in active["ActiveSkillTypes"]), "stats": sorted(ids)})
+    from pob2opt.catalog import deployables as dep
+    dsnap = dep.capture(install, tools)
+    deployed = {"deployers": sorted(dsnap["deployers"]), "children": dep.children_of(dsnap)}
     survey = hs.survey_v3(T, client_sup, "v4")
     supports = []
     for eid, v in sorted(survey.items()):
@@ -673,7 +708,7 @@ def collect(install, tools):
         s for n in nodes for s in n["stats"]} | {s for sp in supports for s in sp["stats"]}
     text_stats = {s: {"row": client["stats"].get(s), "entry": client_sup["text"].get(s)} for s in wanted}
     return {"schema": SCHEMA, "pins": pins, "excluded_mod_domains": {str(k): v for k, v in sorted(excluded.items())},
-            "stats": text_stats, "skills": skills, "supports": supports, "mods": mods, "nodes": nodes, "keystones": ks}
+            "stats": text_stats, "skills": skills, "supports": supports, "mods": mods, "nodes": nodes, "keystones": ks, "deployables": deployed}
 
 
 def pinned(data):

@@ -1,0 +1,6034 @@
+{
+ "pins": {
+  "conversions": "e03249d4c8c4a4c9b2cf35ff152e83d6a6a6cdfaa5dc68b902c4c359966bddf8",
+  "cost": "aad87e09cebaff1d3d155d21732156e5f338643a851f094ce299a92a429c8f34",
+  "damage": "8093d1444f094017e5a4b8a586e3a4057028378db7dddee017acbf3120ddf6a1",
+  "deployables": "352a6896a0560b594e716faaf74b5e251cb54d91090c94eb54315d2a4a8a4371",
+  "profile": "44b7d9bec44a4126a43be8ca458904ec7aa1c5b6addb95452ffce9c85916bb0d",
+  "timing": "5455ef359fd052f24ce160bc280f57aa5ed5b427f6f4f0e73cba89baa46e435d"
+ },
+ "rows": [
+  {
+   "deployer": "DarkEffigyPlayer",
+   "dps": "321/100",
+   "fields": [
+    {
+     "engine": "321/100",
+     "field": "child AverageDamage (one use, hit chance included)",
+     "match": true,
+     "note": "PoB rounds damage range ends",
+     "pob": 3.21
+    },
+    {
+     "engine": "1",
+     "field": "child Speed (uses per second)",
+     "match": true,
+     "note": "",
+     "pob": 1
+    },
+    {
+     "engine": "321/100",
+     "field": "child TotalDPS (one totem)",
+     "match": true,
+     "note": "",
+     "pob": 3.21
+    },
+    {
+     "engine": "1",
+     "field": "totem limit",
+     "match": true,
+     "note": "",
+     "pob": 1
+    },
+    {
+     "engine": "8019/1000",
+     "field": "totem duration s",
+     "match": true,
+     "note": "",
+     "pob": 8.019
+    },
+    {
+     "engine": "1",
+     "field": "placement time s (not compared: PoB has one base for every totem, the client one per skill)",
+     "match": null,
+     "note": "model difference",
+     "pob": 0.6
+    }
+   ],
+   "level": 1,
+   "plan": {
+    "arming_us": 0,
+    "child_speed_pct": 100,
+    "cooldown_us": 0,
+    "duration_us": 8019000,
+    "limit": 1,
+    "place_us": 1000000,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "ok",
+   "supports": [],
+   "variant": "base"
+  },
+  {
+   "deployer": "DarkEffigyPlayer",
+   "dps": "2247/500",
+   "fields": [
+    {
+     "engine": "2247/500",
+     "field": "child AverageDamage (one use, hit chance included)",
+     "match": true,
+     "note": "PoB rounds damage range ends",
+     "pob": 4.815
+    },
+    {
+     "engine": "1",
+     "field": "child Speed (uses per second)",
+     "match": true,
+     "note": "",
+     "pob": 1
+    },
+    {
+     "engine": "2247/500",
+     "field": "child TotalDPS (one totem)",
+     "match": true,
+     "note": "",
+     "pob": 4.815
+    },
+    {
+     "engine": "1",
+     "field": "totem limit",
+     "match": true,
+     "note": "",
+     "pob": 1
+    },
+    {
+     "engine": "8019/1000",
+     "field": "totem duration s",
+     "match": true,
+     "note": "",
+     "pob": 8.019
+    },
+    {
+     "engine": "1",
+     "field": "placement time ratio to the base variant",
+     "match": true,
+     "note": "",
+     "pob": 1.0
+    }
+   ],
+   "level": 1,
+   "plan": {
+    "arming_us": 0,
+    "child_speed_pct": 100,
+    "cooldown_us": 0,
+    "duration_us": 8019000,
+    "limit": 1,
+    "place_us": 1000000,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "ok",
+   "supports": [],
+   "variant": "totem_damage"
+  },
+  {
+   "deployer": "DarkEffigyPlayer",
+   "dps": "321/50",
+   "fields": [
+    {
+     "engine": "321/100",
+     "field": "child AverageDamage (one use, hit chance included)",
+     "match": true,
+     "note": "PoB rounds damage range ends",
+     "pob": 3.21
+    },
+    {
+     "engine": "1",
+     "field": "child Speed (uses per second)",
+     "match": true,
+     "note": "",
+     "pob": 1
+    },
+    {
+     "engine": "321/100",
+     "field": "child TotalDPS (one totem)",
+     "match": true,
+     "note": "",
+     "pob": 3.21
+    },
+    {
+     "engine": "2",
+     "field": "totem limit",
+     "match": true,
+     "note": "",
+     "pob": 2
+    },
+    {
+     "engine": "8019/1000",
+     "field": "totem duration s",
+     "match": true,
+     "note": "",
+     "pob": 8.019
+    },
+    {
+     "engine": "1",
+     "field": "placement time ratio to the base variant",
+     "match": true,
+     "note": "",
+     "pob": 1.0
+    }
+   ],
+   "level": 1,
+   "plan": {
+    "arming_us": 0,
+    "child_speed_pct": 100,
+    "cooldown_us": 0,
+    "duration_us": 8019000,
+    "limit": 2,
+    "place_us": 1000000,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "ok",
+   "supports": [],
+   "variant": "more_totems"
+  },
+  {
+   "deployer": "DarkEffigyPlayer",
+   "dps": "321/100",
+   "fields": [
+    {
+     "engine": "321/100",
+     "field": "child AverageDamage (one use, hit chance included)",
+     "match": true,
+     "note": "PoB rounds damage range ends",
+     "pob": 3.21
+    },
+    {
+     "engine": "1",
+     "field": "child Speed (uses per second)",
+     "match": true,
+     "note": "",
+     "pob": 1
+    },
+    {
+     "engine": "321/100",
+     "field": "child TotalDPS (one totem)",
+     "match": true,
+     "note": "",
+     "pob": 3.21
+    },
+    {
+     "engine": "1",
+     "field": "totem limit",
+     "match": true,
+     "note": "",
+     "pob": 1
+    },
+    {
+     "engine": "8019/1000",
+     "field": "totem duration s",
+     "match": true,
+     "note": "",
+     "pob": 8.019
+    },
+    {
+     "engine": "826447/1000000",
+     "field": "placement time ratio to the base variant",
+     "match": true,
+     "note": "",
+     "pob": 0.8264462809917356
+    }
+   ],
+   "level": 1,
+   "plan": {
+    "arming_us": 0,
+    "child_speed_pct": 100,
+    "cooldown_us": 0,
+    "duration_us": 8019000,
+    "limit": 1,
+    "place_us": 826447,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "ok",
+   "supports": [],
+   "variant": "placement"
+  },
+  {
+   "deployer": "DarkEffigyPlayer",
+   "dps": "321/100",
+   "fields": [
+    {
+     "engine": "321/100",
+     "field": "child AverageDamage (one use, hit chance included)",
+     "match": true,
+     "note": "PoB rounds damage range ends",
+     "pob": 3.21
+    },
+    {
+     "engine": "1",
+     "field": "child Speed (uses per second)",
+     "match": true,
+     "note": "",
+     "pob": 1
+    },
+    {
+     "engine": "321/100",
+     "field": "child TotalDPS (one totem)",
+     "match": true,
+     "note": "",
+     "pob": 3.21
+    },
+    {
+     "engine": "1",
+     "field": "totem limit",
+     "match": true,
+     "note": "",
+     "pob": 1
+    },
+    {
+     "engine": "2607/250",
+     "field": "totem duration s",
+     "match": true,
+     "note": "",
+     "pob": 10.428
+    },
+    {
+     "engine": "1",
+     "field": "placement time ratio to the base variant",
+     "match": true,
+     "note": "",
+     "pob": 1.0
+    }
+   ],
+   "level": 1,
+   "plan": {
+    "arming_us": 0,
+    "child_speed_pct": 100,
+    "cooldown_us": 0,
+    "duration_us": 10428000,
+    "limit": 1,
+    "place_us": 1000000,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "ok",
+   "supports": [],
+   "variant": "duration"
+  },
+  {
+   "deployer": "DarkEffigyPlayer",
+   "dps": "321/100",
+   "fields": [
+    {
+     "engine": "321/100",
+     "field": "child AverageDamage (one use, hit chance included)",
+     "match": true,
+     "note": "PoB rounds damage range ends",
+     "pob": 3.21
+    },
+    {
+     "engine": "1",
+     "field": "child Speed (uses per second)",
+     "match": true,
+     "note": "",
+     "pob": 1
+    },
+    {
+     "engine": "321/100",
+     "field": "child TotalDPS (one totem)",
+     "match": true,
+     "note": "",
+     "pob": 3.21
+    },
+    {
+     "engine": "1",
+     "field": "totem limit",
+     "match": true,
+     "note": "",
+     "pob": 1
+    },
+    {
+     "engine": "8019/1000",
+     "field": "totem duration s",
+     "match": true,
+     "note": "",
+     "pob": 8.019
+    },
+    {
+     "engine": "138889/250000",
+     "field": "placement time ratio to the base variant",
+     "match": true,
+     "note": "",
+     "pob": 0.5555555555555556
+    }
+   ],
+   "level": 1,
+   "plan": {
+    "arming_us": 0,
+    "child_speed_pct": 100,
+    "cooldown_us": 0,
+    "duration_us": 8019000,
+    "limit": 1,
+    "place_us": 555556,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "ok",
+   "supports": [
+    [
+     "SupportUrgentTotemsPlayer",
+     "Urgent Totems I",
+     1
+    ]
+   ],
+   "variant": "urgent"
+  },
+  {
+   "deployer": "DarkEffigyPlayer",
+   "dps": "5243/200",
+   "fields": [
+    {
+     "engine": "5243/200",
+     "field": "child AverageDamage (one use, hit chance included)",
+     "match": true,
+     "note": "PoB rounds damage range ends",
+     "pob": 26.215
+    },
+    {
+     "engine": "1",
+     "field": "child Speed (uses per second)",
+     "match": true,
+     "note": "",
+     "pob": 1
+    },
+    {
+     "engine": "5243/200",
+     "field": "child TotalDPS (one totem)",
+     "match": true,
+     "note": "",
+     "pob": 26.215
+    },
+    {
+     "engine": "1",
+     "field": "totem limit",
+     "match": true,
+     "note": "",
+     "pob": 1
+    },
+    {
+     "engine": "8019/1000",
+     "field": "totem duration s",
+     "match": true,
+     "note": "",
+     "pob": 8.019
+    },
+    {
+     "engine": "1",
+     "field": "placement time s (not compared: PoB has one base for every totem, the client one per skill)",
+     "match": null,
+     "note": "model difference",
+     "pob": 0.6
+    }
+   ],
+   "level": 10,
+   "plan": {
+    "arming_us": 0,
+    "child_speed_pct": 100,
+    "cooldown_us": 0,
+    "duration_us": 8019000,
+    "limit": 1,
+    "place_us": 1000000,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "ok",
+   "supports": [],
+   "variant": "base"
+  },
+  {
+   "deployer": "DarkEffigyPlayer",
+   "dps": "36701/1000",
+   "fields": [
+    {
+     "engine": "36701/1000",
+     "field": "child AverageDamage (one use, hit chance included)",
+     "match": true,
+     "note": "PoB rounds damage range ends",
+     "pob": 36.915
+    },
+    {
+     "engine": "1",
+     "field": "child Speed (uses per second)",
+     "match": true,
+     "note": "",
+     "pob": 1
+    },
+    {
+     "engine": "36701/1000",
+     "field": "child TotalDPS (one totem)",
+     "match": true,
+     "note": "",
+     "pob": 36.915
+    },
+    {
+     "engine": "1",
+     "field": "totem limit",
+     "match": true,
+     "note": "",
+     "pob": 1
+    },
+    {
+     "engine": "8019/1000",
+     "field": "totem duration s",
+     "match": true,
+     "note": "",
+     "pob": 8.019
+    },
+    {
+     "engine": "1",
+     "field": "placement time ratio to the base variant",
+     "match": true,
+     "note": "",
+     "pob": 1.0
+    }
+   ],
+   "level": 10,
+   "plan": {
+    "arming_us": 0,
+    "child_speed_pct": 100,
+    "cooldown_us": 0,
+    "duration_us": 8019000,
+    "limit": 1,
+    "place_us": 1000000,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "ok",
+   "supports": [],
+   "variant": "totem_damage"
+  },
+  {
+   "deployer": "DarkEffigyPlayer",
+   "dps": "5243/100",
+   "fields": [
+    {
+     "engine": "5243/200",
+     "field": "child AverageDamage (one use, hit chance included)",
+     "match": true,
+     "note": "PoB rounds damage range ends",
+     "pob": 26.215
+    },
+    {
+     "engine": "1",
+     "field": "child Speed (uses per second)",
+     "match": true,
+     "note": "",
+     "pob": 1
+    },
+    {
+     "engine": "5243/200",
+     "field": "child TotalDPS (one totem)",
+     "match": true,
+     "note": "",
+     "pob": 26.215
+    },
+    {
+     "engine": "2",
+     "field": "totem limit",
+     "match": true,
+     "note": "",
+     "pob": 2
+    },
+    {
+     "engine": "8019/1000",
+     "field": "totem duration s",
+     "match": true,
+     "note": "",
+     "pob": 8.019
+    },
+    {
+     "engine": "1",
+     "field": "placement time ratio to the base variant",
+     "match": true,
+     "note": "",
+     "pob": 1.0
+    }
+   ],
+   "level": 10,
+   "plan": {
+    "arming_us": 0,
+    "child_speed_pct": 100,
+    "cooldown_us": 0,
+    "duration_us": 8019000,
+    "limit": 2,
+    "place_us": 1000000,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "ok",
+   "supports": [],
+   "variant": "more_totems"
+  },
+  {
+   "deployer": "DarkEffigyPlayer",
+   "dps": "5243/200",
+   "fields": [
+    {
+     "engine": "5243/200",
+     "field": "child AverageDamage (one use, hit chance included)",
+     "match": true,
+     "note": "PoB rounds damage range ends",
+     "pob": 26.215
+    },
+    {
+     "engine": "1",
+     "field": "child Speed (uses per second)",
+     "match": true,
+     "note": "",
+     "pob": 1
+    },
+    {
+     "engine": "5243/200",
+     "field": "child TotalDPS (one totem)",
+     "match": true,
+     "note": "",
+     "pob": 26.215
+    },
+    {
+     "engine": "1",
+     "field": "totem limit",
+     "match": true,
+     "note": "",
+     "pob": 1
+    },
+    {
+     "engine": "8019/1000",
+     "field": "totem duration s",
+     "match": true,
+     "note": "",
+     "pob": 8.019
+    },
+    {
+     "engine": "826447/1000000",
+     "field": "placement time ratio to the base variant",
+     "match": true,
+     "note": "",
+     "pob": 0.8264462809917356
+    }
+   ],
+   "level": 10,
+   "plan": {
+    "arming_us": 0,
+    "child_speed_pct": 100,
+    "cooldown_us": 0,
+    "duration_us": 8019000,
+    "limit": 1,
+    "place_us": 826447,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "ok",
+   "supports": [],
+   "variant": "placement"
+  },
+  {
+   "deployer": "DarkEffigyPlayer",
+   "dps": "5243/200",
+   "fields": [
+    {
+     "engine": "5243/200",
+     "field": "child AverageDamage (one use, hit chance included)",
+     "match": true,
+     "note": "PoB rounds damage range ends",
+     "pob": 26.215
+    },
+    {
+     "engine": "1",
+     "field": "child Speed (uses per second)",
+     "match": true,
+     "note": "",
+     "pob": 1
+    },
+    {
+     "engine": "5243/200",
+     "field": "child TotalDPS (one totem)",
+     "match": true,
+     "note": "",
+     "pob": 26.215
+    },
+    {
+     "engine": "1",
+     "field": "totem limit",
+     "match": true,
+     "note": "",
+     "pob": 1
+    },
+    {
+     "engine": "2607/250",
+     "field": "totem duration s",
+     "match": true,
+     "note": "",
+     "pob": 10.428
+    },
+    {
+     "engine": "1",
+     "field": "placement time ratio to the base variant",
+     "match": true,
+     "note": "",
+     "pob": 1.0
+    }
+   ],
+   "level": 10,
+   "plan": {
+    "arming_us": 0,
+    "child_speed_pct": 100,
+    "cooldown_us": 0,
+    "duration_us": 10428000,
+    "limit": 1,
+    "place_us": 1000000,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "ok",
+   "supports": [],
+   "variant": "duration"
+  },
+  {
+   "deployer": "DarkEffigyPlayer",
+   "dps": "5243/200",
+   "fields": [
+    {
+     "engine": "5243/200",
+     "field": "child AverageDamage (one use, hit chance included)",
+     "match": true,
+     "note": "PoB rounds damage range ends",
+     "pob": 26.215
+    },
+    {
+     "engine": "1",
+     "field": "child Speed (uses per second)",
+     "match": true,
+     "note": "",
+     "pob": 1
+    },
+    {
+     "engine": "5243/200",
+     "field": "child TotalDPS (one totem)",
+     "match": true,
+     "note": "",
+     "pob": 26.215
+    },
+    {
+     "engine": "1",
+     "field": "totem limit",
+     "match": true,
+     "note": "",
+     "pob": 1
+    },
+    {
+     "engine": "8019/1000",
+     "field": "totem duration s",
+     "match": true,
+     "note": "",
+     "pob": 8.019
+    },
+    {
+     "engine": "138889/250000",
+     "field": "placement time ratio to the base variant",
+     "match": true,
+     "note": "",
+     "pob": 0.5555555555555556
+    }
+   ],
+   "level": 10,
+   "plan": {
+    "arming_us": 0,
+    "child_speed_pct": 100,
+    "cooldown_us": 0,
+    "duration_us": 8019000,
+    "limit": 1,
+    "place_us": 555556,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "ok",
+   "supports": [
+    [
+     "SupportUrgentTotemsPlayer",
+     "Urgent Totems I",
+     1
+    ]
+   ],
+   "variant": "urgent"
+  },
+  {
+   "deployer": "DarkEffigyPlayer",
+   "dps": "21079/200",
+   "fields": [
+    {
+     "engine": "21079/200",
+     "field": "child AverageDamage (one use, hit chance included)",
+     "match": true,
+     "note": "PoB rounds damage range ends",
+     "pob": 105.395
+    },
+    {
+     "engine": "1",
+     "field": "child Speed (uses per second)",
+     "match": true,
+     "note": "",
+     "pob": 1
+    },
+    {
+     "engine": "21079/200",
+     "field": "child TotalDPS (one totem)",
+     "match": true,
+     "note": "",
+     "pob": 105.395
+    },
+    {
+     "engine": "1",
+     "field": "totem limit",
+     "match": true,
+     "note": "",
+     "pob": 1
+    },
+    {
+     "engine": "8019/1000",
+     "field": "totem duration s",
+     "match": true,
+     "note": "",
+     "pob": 8.019
+    },
+    {
+     "engine": "1",
+     "field": "placement time s (not compared: PoB has one base for every totem, the client one per skill)",
+     "match": null,
+     "note": "model difference",
+     "pob": 0.6
+    }
+   ],
+   "level": 20,
+   "plan": {
+    "arming_us": 0,
+    "child_speed_pct": 100,
+    "cooldown_us": 0,
+    "duration_us": 8019000,
+    "limit": 1,
+    "place_us": 1000000,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "ok",
+   "supports": [],
+   "variant": "base"
+  },
+  {
+   "deployer": "DarkEffigyPlayer",
+   "dps": "147553/1000",
+   "fields": [
+    {
+     "engine": "147553/1000",
+     "field": "child AverageDamage (one use, hit chance included)",
+     "match": true,
+     "note": "PoB rounds damage range ends",
+     "pob": 147.66
+    },
+    {
+     "engine": "1",
+     "field": "child Speed (uses per second)",
+     "match": true,
+     "note": "",
+     "pob": 1
+    },
+    {
+     "engine": "147553/1000",
+     "field": "child TotalDPS (one totem)",
+     "match": true,
+     "note": "",
+     "pob": 147.66
+    },
+    {
+     "engine": "1",
+     "field": "totem limit",
+     "match": true,
+     "note": "",
+     "pob": 1
+    },
+    {
+     "engine": "8019/1000",
+     "field": "totem duration s",
+     "match": true,
+     "note": "",
+     "pob": 8.019
+    },
+    {
+     "engine": "1",
+     "field": "placement time ratio to the base variant",
+     "match": true,
+     "note": "",
+     "pob": 1.0
+    }
+   ],
+   "level": 20,
+   "plan": {
+    "arming_us": 0,
+    "child_speed_pct": 100,
+    "cooldown_us": 0,
+    "duration_us": 8019000,
+    "limit": 1,
+    "place_us": 1000000,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "ok",
+   "supports": [],
+   "variant": "totem_damage"
+  },
+  {
+   "deployer": "DarkEffigyPlayer",
+   "dps": "21079/100",
+   "fields": [
+    {
+     "engine": "21079/200",
+     "field": "child AverageDamage (one use, hit chance included)",
+     "match": true,
+     "note": "PoB rounds damage range ends",
+     "pob": 105.395
+    },
+    {
+     "engine": "1",
+     "field": "child Speed (uses per second)",
+     "match": true,
+     "note": "",
+     "pob": 1
+    },
+    {
+     "engine": "21079/200",
+     "field": "child TotalDPS (one totem)",
+     "match": true,
+     "note": "",
+     "pob": 105.395
+    },
+    {
+     "engine": "2",
+     "field": "totem limit",
+     "match": true,
+     "note": "",
+     "pob": 2
+    },
+    {
+     "engine": "8019/1000",
+     "field": "totem duration s",
+     "match": true,
+     "note": "",
+     "pob": 8.019
+    },
+    {
+     "engine": "1",
+     "field": "placement time ratio to the base variant",
+     "match": true,
+     "note": "",
+     "pob": 1.0
+    }
+   ],
+   "level": 20,
+   "plan": {
+    "arming_us": 0,
+    "child_speed_pct": 100,
+    "cooldown_us": 0,
+    "duration_us": 8019000,
+    "limit": 2,
+    "place_us": 1000000,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "ok",
+   "supports": [],
+   "variant": "more_totems"
+  },
+  {
+   "deployer": "DarkEffigyPlayer",
+   "dps": "21079/200",
+   "fields": [
+    {
+     "engine": "21079/200",
+     "field": "child AverageDamage (one use, hit chance included)",
+     "match": true,
+     "note": "PoB rounds damage range ends",
+     "pob": 105.395
+    },
+    {
+     "engine": "1",
+     "field": "child Speed (uses per second)",
+     "match": true,
+     "note": "",
+     "pob": 1
+    },
+    {
+     "engine": "21079/200",
+     "field": "child TotalDPS (one totem)",
+     "match": true,
+     "note": "",
+     "pob": 105.395
+    },
+    {
+     "engine": "1",
+     "field": "totem limit",
+     "match": true,
+     "note": "",
+     "pob": 1
+    },
+    {
+     "engine": "8019/1000",
+     "field": "totem duration s",
+     "match": true,
+     "note": "",
+     "pob": 8.019
+    },
+    {
+     "engine": "826447/1000000",
+     "field": "placement time ratio to the base variant",
+     "match": true,
+     "note": "",
+     "pob": 0.8264462809917356
+    }
+   ],
+   "level": 20,
+   "plan": {
+    "arming_us": 0,
+    "child_speed_pct": 100,
+    "cooldown_us": 0,
+    "duration_us": 8019000,
+    "limit": 1,
+    "place_us": 826447,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "ok",
+   "supports": [],
+   "variant": "placement"
+  },
+  {
+   "deployer": "DarkEffigyPlayer",
+   "dps": "21079/200",
+   "fields": [
+    {
+     "engine": "21079/200",
+     "field": "child AverageDamage (one use, hit chance included)",
+     "match": true,
+     "note": "PoB rounds damage range ends",
+     "pob": 105.395
+    },
+    {
+     "engine": "1",
+     "field": "child Speed (uses per second)",
+     "match": true,
+     "note": "",
+     "pob": 1
+    },
+    {
+     "engine": "21079/200",
+     "field": "child TotalDPS (one totem)",
+     "match": true,
+     "note": "",
+     "pob": 105.395
+    },
+    {
+     "engine": "1",
+     "field": "totem limit",
+     "match": true,
+     "note": "",
+     "pob": 1
+    },
+    {
+     "engine": "2607/250",
+     "field": "totem duration s",
+     "match": true,
+     "note": "",
+     "pob": 10.428
+    },
+    {
+     "engine": "1",
+     "field": "placement time ratio to the base variant",
+     "match": true,
+     "note": "",
+     "pob": 1.0
+    }
+   ],
+   "level": 20,
+   "plan": {
+    "arming_us": 0,
+    "child_speed_pct": 100,
+    "cooldown_us": 0,
+    "duration_us": 10428000,
+    "limit": 1,
+    "place_us": 1000000,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "ok",
+   "supports": [],
+   "variant": "duration"
+  },
+  {
+   "deployer": "DarkEffigyPlayer",
+   "dps": "21079/200",
+   "fields": [
+    {
+     "engine": "21079/200",
+     "field": "child AverageDamage (one use, hit chance included)",
+     "match": true,
+     "note": "PoB rounds damage range ends",
+     "pob": 105.395
+    },
+    {
+     "engine": "1",
+     "field": "child Speed (uses per second)",
+     "match": true,
+     "note": "",
+     "pob": 1
+    },
+    {
+     "engine": "21079/200",
+     "field": "child TotalDPS (one totem)",
+     "match": true,
+     "note": "",
+     "pob": 105.395
+    },
+    {
+     "engine": "1",
+     "field": "totem limit",
+     "match": true,
+     "note": "",
+     "pob": 1
+    },
+    {
+     "engine": "8019/1000",
+     "field": "totem duration s",
+     "match": true,
+     "note": "",
+     "pob": 8.019
+    },
+    {
+     "engine": "138889/250000",
+     "field": "placement time ratio to the base variant",
+     "match": true,
+     "note": "",
+     "pob": 0.5555555555555556
+    }
+   ],
+   "level": 20,
+   "plan": {
+    "arming_us": 0,
+    "child_speed_pct": 100,
+    "cooldown_us": 0,
+    "duration_us": 8019000,
+    "limit": 1,
+    "place_us": 555556,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "ok",
+   "supports": [
+    [
+     "SupportUrgentTotemsPlayer",
+     "Urgent Totems I",
+     1
+    ]
+   ],
+   "variant": "urgent"
+  },
+  {
+   "deployer": "FlameEffigyPlayer",
+   "dps": "963/200",
+   "fields": [
+    {
+     "engine": null,
+     "field": "unmapped",
+     "match": null,
+     "note": "PoB has no skill with this id: no oracle row",
+     "pob": null
+    }
+   ],
+   "level": 1,
+   "plan": {
+    "arming_us": 0,
+    "child_speed_pct": 100,
+    "cooldown_us": 0,
+    "duration_us": 8019000,
+    "limit": 1,
+    "place_us": 1000000,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "unmapped",
+   "supports": [],
+   "variant": "base"
+  },
+  {
+   "deployer": "FlameEffigyPlayer",
+   "dps": "6741/1000",
+   "fields": [
+    {
+     "engine": null,
+     "field": "unmapped",
+     "match": null,
+     "note": "PoB has no skill with this id: no oracle row",
+     "pob": null
+    }
+   ],
+   "level": 1,
+   "plan": {
+    "arming_us": 0,
+    "child_speed_pct": 100,
+    "cooldown_us": 0,
+    "duration_us": 8019000,
+    "limit": 1,
+    "place_us": 1000000,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "unmapped",
+   "supports": [],
+   "variant": "totem_damage"
+  },
+  {
+   "deployer": "FlameEffigyPlayer",
+   "dps": "963/100",
+   "fields": [
+    {
+     "engine": null,
+     "field": "unmapped",
+     "match": null,
+     "note": "PoB has no skill with this id: no oracle row",
+     "pob": null
+    }
+   ],
+   "level": 1,
+   "plan": {
+    "arming_us": 0,
+    "child_speed_pct": 100,
+    "cooldown_us": 0,
+    "duration_us": 8019000,
+    "limit": 2,
+    "place_us": 1000000,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "unmapped",
+   "supports": [],
+   "variant": "more_totems"
+  },
+  {
+   "deployer": "FlameEffigyPlayer",
+   "dps": "963/200",
+   "fields": [
+    {
+     "engine": null,
+     "field": "unmapped",
+     "match": null,
+     "note": "PoB has no skill with this id: no oracle row",
+     "pob": null
+    }
+   ],
+   "level": 1,
+   "plan": {
+    "arming_us": 0,
+    "child_speed_pct": 100,
+    "cooldown_us": 0,
+    "duration_us": 8019000,
+    "limit": 1,
+    "place_us": 826447,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "unmapped",
+   "supports": [],
+   "variant": "placement"
+  },
+  {
+   "deployer": "FlameEffigyPlayer",
+   "dps": "963/200",
+   "fields": [
+    {
+     "engine": null,
+     "field": "unmapped",
+     "match": null,
+     "note": "PoB has no skill with this id: no oracle row",
+     "pob": null
+    }
+   ],
+   "level": 1,
+   "plan": {
+    "arming_us": 0,
+    "child_speed_pct": 100,
+    "cooldown_us": 0,
+    "duration_us": 10428000,
+    "limit": 1,
+    "place_us": 1000000,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "unmapped",
+   "supports": [],
+   "variant": "duration"
+  },
+  {
+   "deployer": "FlameEffigyPlayer",
+   "dps": "963/200",
+   "fields": [
+    {
+     "engine": null,
+     "field": "unmapped",
+     "match": null,
+     "note": "PoB has no skill with this id: no oracle row",
+     "pob": null
+    }
+   ],
+   "level": 1,
+   "plan": {
+    "arming_us": 0,
+    "child_speed_pct": 100,
+    "cooldown_us": 0,
+    "duration_us": 8019000,
+    "limit": 1,
+    "place_us": 555556,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "unmapped",
+   "supports": [
+    [
+     "SupportUrgentTotemsPlayer",
+     "Urgent Totems I",
+     1
+    ]
+   ],
+   "variant": "urgent"
+  },
+  {
+   "deployer": "FlameEffigyPlayer",
+   "dps": "1819/50",
+   "fields": [
+    {
+     "engine": null,
+     "field": "unmapped",
+     "match": null,
+     "note": "PoB has no skill with this id: no oracle row",
+     "pob": null
+    }
+   ],
+   "level": 10,
+   "plan": {
+    "arming_us": 0,
+    "child_speed_pct": 100,
+    "cooldown_us": 0,
+    "duration_us": 8019000,
+    "limit": 1,
+    "place_us": 1000000,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "unmapped",
+   "supports": [],
+   "variant": "base"
+  },
+  {
+   "deployer": "FlameEffigyPlayer",
+   "dps": "12733/250",
+   "fields": [
+    {
+     "engine": null,
+     "field": "unmapped",
+     "match": null,
+     "note": "PoB has no skill with this id: no oracle row",
+     "pob": null
+    }
+   ],
+   "level": 10,
+   "plan": {
+    "arming_us": 0,
+    "child_speed_pct": 100,
+    "cooldown_us": 0,
+    "duration_us": 8019000,
+    "limit": 1,
+    "place_us": 1000000,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "unmapped",
+   "supports": [],
+   "variant": "totem_damage"
+  },
+  {
+   "deployer": "FlameEffigyPlayer",
+   "dps": "1819/25",
+   "fields": [
+    {
+     "engine": null,
+     "field": "unmapped",
+     "match": null,
+     "note": "PoB has no skill with this id: no oracle row",
+     "pob": null
+    }
+   ],
+   "level": 10,
+   "plan": {
+    "arming_us": 0,
+    "child_speed_pct": 100,
+    "cooldown_us": 0,
+    "duration_us": 8019000,
+    "limit": 2,
+    "place_us": 1000000,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "unmapped",
+   "supports": [],
+   "variant": "more_totems"
+  },
+  {
+   "deployer": "FlameEffigyPlayer",
+   "dps": "1819/50",
+   "fields": [
+    {
+     "engine": null,
+     "field": "unmapped",
+     "match": null,
+     "note": "PoB has no skill with this id: no oracle row",
+     "pob": null
+    }
+   ],
+   "level": 10,
+   "plan": {
+    "arming_us": 0,
+    "child_speed_pct": 100,
+    "cooldown_us": 0,
+    "duration_us": 8019000,
+    "limit": 1,
+    "place_us": 826447,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "unmapped",
+   "supports": [],
+   "variant": "placement"
+  },
+  {
+   "deployer": "FlameEffigyPlayer",
+   "dps": "1819/50",
+   "fields": [
+    {
+     "engine": null,
+     "field": "unmapped",
+     "match": null,
+     "note": "PoB has no skill with this id: no oracle row",
+     "pob": null
+    }
+   ],
+   "level": 10,
+   "plan": {
+    "arming_us": 0,
+    "child_speed_pct": 100,
+    "cooldown_us": 0,
+    "duration_us": 10428000,
+    "limit": 1,
+    "place_us": 1000000,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "unmapped",
+   "supports": [],
+   "variant": "duration"
+  },
+  {
+   "deployer": "FlameEffigyPlayer",
+   "dps": "1819/50",
+   "fields": [
+    {
+     "engine": null,
+     "field": "unmapped",
+     "match": null,
+     "note": "PoB has no skill with this id: no oracle row",
+     "pob": null
+    }
+   ],
+   "level": 10,
+   "plan": {
+    "arming_us": 0,
+    "child_speed_pct": 100,
+    "cooldown_us": 0,
+    "duration_us": 8019000,
+    "limit": 1,
+    "place_us": 555556,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "unmapped",
+   "supports": [
+    [
+     "SupportUrgentTotemsPlayer",
+     "Urgent Totems I",
+     1
+    ]
+   ],
+   "variant": "urgent"
+  },
+  {
+   "deployer": "FlameEffigyPlayer",
+   "dps": "15301/100",
+   "fields": [
+    {
+     "engine": null,
+     "field": "unmapped",
+     "match": null,
+     "note": "PoB has no skill with this id: no oracle row",
+     "pob": null
+    }
+   ],
+   "level": 20,
+   "plan": {
+    "arming_us": 0,
+    "child_speed_pct": 100,
+    "cooldown_us": 0,
+    "duration_us": 8019000,
+    "limit": 1,
+    "place_us": 1000000,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "unmapped",
+   "supports": [],
+   "variant": "base"
+  },
+  {
+   "deployer": "FlameEffigyPlayer",
+   "dps": "107107/500",
+   "fields": [
+    {
+     "engine": null,
+     "field": "unmapped",
+     "match": null,
+     "note": "PoB has no skill with this id: no oracle row",
+     "pob": null
+    }
+   ],
+   "level": 20,
+   "plan": {
+    "arming_us": 0,
+    "child_speed_pct": 100,
+    "cooldown_us": 0,
+    "duration_us": 8019000,
+    "limit": 1,
+    "place_us": 1000000,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "unmapped",
+   "supports": [],
+   "variant": "totem_damage"
+  },
+  {
+   "deployer": "FlameEffigyPlayer",
+   "dps": "15301/50",
+   "fields": [
+    {
+     "engine": null,
+     "field": "unmapped",
+     "match": null,
+     "note": "PoB has no skill with this id: no oracle row",
+     "pob": null
+    }
+   ],
+   "level": 20,
+   "plan": {
+    "arming_us": 0,
+    "child_speed_pct": 100,
+    "cooldown_us": 0,
+    "duration_us": 8019000,
+    "limit": 2,
+    "place_us": 1000000,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "unmapped",
+   "supports": [],
+   "variant": "more_totems"
+  },
+  {
+   "deployer": "FlameEffigyPlayer",
+   "dps": "15301/100",
+   "fields": [
+    {
+     "engine": null,
+     "field": "unmapped",
+     "match": null,
+     "note": "PoB has no skill with this id: no oracle row",
+     "pob": null
+    }
+   ],
+   "level": 20,
+   "plan": {
+    "arming_us": 0,
+    "child_speed_pct": 100,
+    "cooldown_us": 0,
+    "duration_us": 8019000,
+    "limit": 1,
+    "place_us": 826447,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "unmapped",
+   "supports": [],
+   "variant": "placement"
+  },
+  {
+   "deployer": "FlameEffigyPlayer",
+   "dps": "15301/100",
+   "fields": [
+    {
+     "engine": null,
+     "field": "unmapped",
+     "match": null,
+     "note": "PoB has no skill with this id: no oracle row",
+     "pob": null
+    }
+   ],
+   "level": 20,
+   "plan": {
+    "arming_us": 0,
+    "child_speed_pct": 100,
+    "cooldown_us": 0,
+    "duration_us": 10428000,
+    "limit": 1,
+    "place_us": 1000000,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "unmapped",
+   "supports": [],
+   "variant": "duration"
+  },
+  {
+   "deployer": "FlameEffigyPlayer",
+   "dps": "15301/100",
+   "fields": [
+    {
+     "engine": null,
+     "field": "unmapped",
+     "match": null,
+     "note": "PoB has no skill with this id: no oracle row",
+     "pob": null
+    }
+   ],
+   "level": 20,
+   "plan": {
+    "arming_us": 0,
+    "child_speed_pct": 100,
+    "cooldown_us": 0,
+    "duration_us": 8019000,
+    "limit": 1,
+    "place_us": 555556,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "unmapped",
+   "supports": [
+    [
+     "SupportUrgentTotemsPlayer",
+     "Urgent Totems I",
+     1
+    ]
+   ],
+   "variant": "urgent"
+  },
+  {
+   "deployer": "ShockwaveTotemPlayer",
+   "dps": "975/476",
+   "fields": [
+    {
+     "engine": "273/80",
+     "field": "child AverageDamage (one use, hit chance included)",
+     "match": true,
+     "note": "PoB rounds damage range ends",
+     "pob": 3.675
+    },
+    {
+     "engine": "500/833",
+     "field": "child Speed (uses per second)",
+     "match": true,
+     "note": "",
+     "pob": 0.6
+    },
+    {
+     "engine": "975/476",
+     "field": "child TotalDPS (one totem)",
+     "match": true,
+     "note": "",
+     "pob": 2.205
+    },
+    {
+     "engine": "1",
+     "field": "totem limit",
+     "match": true,
+     "note": "",
+     "pob": 1
+    },
+    {
+     "engine": "3003/250",
+     "field": "totem duration s",
+     "match": true,
+     "note": "",
+     "pob": 12.012
+    },
+    {
+     "engine": "3/5",
+     "field": "placement time s (not compared: PoB has one base for every totem, the client one per skill)",
+     "match": null,
+     "note": "model difference",
+     "pob": 0.6
+    }
+   ],
+   "level": 1,
+   "plan": {
+    "arming_us": 0,
+    "child_speed_pct": 100,
+    "cooldown_us": 0,
+    "duration_us": 12012000,
+    "limit": 1,
+    "place_us": 600000,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "ok",
+   "supports": [],
+   "variant": "base"
+  },
+  {
+   "deployer": "ShockwaveTotemPlayer",
+   "dps": "195/68",
+   "fields": [
+    {
+     "engine": "1911/400",
+     "field": "child AverageDamage (one use, hit chance included)",
+     "match": true,
+     "note": "PoB rounds damage range ends",
+     "pob": 4.725
+    },
+    {
+     "engine": "500/833",
+     "field": "child Speed (uses per second)",
+     "match": true,
+     "note": "",
+     "pob": 0.6
+    },
+    {
+     "engine": "195/68",
+     "field": "child TotalDPS (one totem)",
+     "match": true,
+     "note": "",
+     "pob": 2.835
+    },
+    {
+     "engine": "1",
+     "field": "totem limit",
+     "match": true,
+     "note": "",
+     "pob": 1
+    },
+    {
+     "engine": "3003/250",
+     "field": "totem duration s",
+     "match": true,
+     "note": "",
+     "pob": 12.012
+    },
+    {
+     "engine": "1",
+     "field": "placement time ratio to the base variant",
+     "match": true,
+     "note": "",
+     "pob": 1.0
+    }
+   ],
+   "level": 1,
+   "plan": {
+    "arming_us": 0,
+    "child_speed_pct": 100,
+    "cooldown_us": 0,
+    "duration_us": 12012000,
+    "limit": 1,
+    "place_us": 600000,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "ok",
+   "supports": [],
+   "variant": "totem_damage"
+  },
+  {
+   "deployer": "ShockwaveTotemPlayer",
+   "dps": "975/238",
+   "fields": [
+    {
+     "engine": "273/80",
+     "field": "child AverageDamage (one use, hit chance included)",
+     "match": true,
+     "note": "PoB rounds damage range ends",
+     "pob": 3.675
+    },
+    {
+     "engine": "500/833",
+     "field": "child Speed (uses per second)",
+     "match": true,
+     "note": "",
+     "pob": 0.6
+    },
+    {
+     "engine": "975/476",
+     "field": "child TotalDPS (one totem)",
+     "match": true,
+     "note": "",
+     "pob": 2.205
+    },
+    {
+     "engine": "2",
+     "field": "totem limit",
+     "match": true,
+     "note": "",
+     "pob": 2
+    },
+    {
+     "engine": "3003/250",
+     "field": "totem duration s",
+     "match": true,
+     "note": "",
+     "pob": 12.012
+    },
+    {
+     "engine": "1",
+     "field": "placement time ratio to the base variant",
+     "match": true,
+     "note": "",
+     "pob": 1.0
+    }
+   ],
+   "level": 1,
+   "plan": {
+    "arming_us": 0,
+    "child_speed_pct": 100,
+    "cooldown_us": 0,
+    "duration_us": 12012000,
+    "limit": 2,
+    "place_us": 600000,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "ok",
+   "supports": [],
+   "variant": "more_totems"
+  },
+  {
+   "deployer": "ShockwaveTotemPlayer",
+   "dps": "975/476",
+   "fields": [
+    {
+     "engine": "273/80",
+     "field": "child AverageDamage (one use, hit chance included)",
+     "match": true,
+     "note": "PoB rounds damage range ends",
+     "pob": 3.675
+    },
+    {
+     "engine": "500/833",
+     "field": "child Speed (uses per second)",
+     "match": true,
+     "note": "",
+     "pob": 0.6
+    },
+    {
+     "engine": "975/476",
+     "field": "child TotalDPS (one totem)",
+     "match": true,
+     "note": "",
+     "pob": 2.205
+    },
+    {
+     "engine": "1",
+     "field": "totem limit",
+     "match": true,
+     "note": "",
+     "pob": 1
+    },
+    {
+     "engine": "3003/250",
+     "field": "totem duration s",
+     "match": true,
+     "note": "",
+     "pob": 12.012
+    },
+    {
+     "engine": "123967/150000",
+     "field": "placement time ratio to the base variant",
+     "match": true,
+     "note": "",
+     "pob": 0.8264462809917356
+    }
+   ],
+   "level": 1,
+   "plan": {
+    "arming_us": 0,
+    "child_speed_pct": 100,
+    "cooldown_us": 0,
+    "duration_us": 12012000,
+    "limit": 1,
+    "place_us": 495868,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "ok",
+   "supports": [],
+   "variant": "placement"
+  },
+  {
+   "deployer": "ShockwaveTotemPlayer",
+   "dps": "975/476",
+   "fields": [
+    {
+     "engine": "273/80",
+     "field": "child AverageDamage (one use, hit chance included)",
+     "match": true,
+     "note": "PoB rounds damage range ends",
+     "pob": 3.675
+    },
+    {
+     "engine": "500/833",
+     "field": "child Speed (uses per second)",
+     "match": true,
+     "note": "",
+     "pob": 0.6
+    },
+    {
+     "engine": "975/476",
+     "field": "child TotalDPS (one totem)",
+     "match": true,
+     "note": "",
+     "pob": 2.205
+    },
+    {
+     "engine": "1",
+     "field": "totem limit",
+     "match": true,
+     "note": "",
+     "pob": 1
+    },
+    {
+     "engine": "15609/1000",
+     "field": "totem duration s",
+     "match": true,
+     "note": "",
+     "pob": 15.609
+    },
+    {
+     "engine": "1",
+     "field": "placement time ratio to the base variant",
+     "match": true,
+     "note": "",
+     "pob": 1.0
+    }
+   ],
+   "level": 1,
+   "plan": {
+    "arming_us": 0,
+    "child_speed_pct": 100,
+    "cooldown_us": 0,
+    "duration_us": 15609000,
+    "limit": 1,
+    "place_us": 600000,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "ok",
+   "supports": [],
+   "variant": "duration"
+  },
+  {
+   "deployer": "ShockwaveTotemPlayer",
+   "dps": "975/476",
+   "fields": [
+    {
+     "engine": "273/80",
+     "field": "child AverageDamage (one use, hit chance included)",
+     "match": true,
+     "note": "PoB rounds damage range ends",
+     "pob": 3.675
+    },
+    {
+     "engine": "500/833",
+     "field": "child Speed (uses per second)",
+     "match": true,
+     "note": "",
+     "pob": 0.6
+    },
+    {
+     "engine": "975/476",
+     "field": "child TotalDPS (one totem)",
+     "match": true,
+     "note": "",
+     "pob": 2.205
+    },
+    {
+     "engine": "1",
+     "field": "totem limit",
+     "match": true,
+     "note": "",
+     "pob": 1
+    },
+    {
+     "engine": "3003/250",
+     "field": "totem duration s",
+     "match": true,
+     "note": "",
+     "pob": 12.012
+    },
+    {
+     "engine": "166667/300000",
+     "field": "placement time ratio to the base variant",
+     "match": true,
+     "note": "",
+     "pob": 0.5555555555555556
+    }
+   ],
+   "level": 1,
+   "plan": {
+    "arming_us": 0,
+    "child_speed_pct": 100,
+    "cooldown_us": 0,
+    "duration_us": 12012000,
+    "limit": 1,
+    "place_us": 333334,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "ok",
+   "supports": [
+    [
+     "SupportUrgentTotemsPlayer",
+     "Urgent Totems I",
+     1
+    ]
+   ],
+   "variant": "urgent"
+  },
+  {
+   "deployer": "ShockwaveTotemPlayer",
+   "dps": "897/238",
+   "fields": [
+    {
+     "engine": "6279/1000",
+     "field": "child AverageDamage (one use, hit chance included)",
+     "match": true,
+     "note": "PoB rounds damage range ends",
+     "pob": 6.3
+    },
+    {
+     "engine": "500/833",
+     "field": "child Speed (uses per second)",
+     "match": true,
+     "note": "",
+     "pob": 0.6
+    },
+    {
+     "engine": "897/238",
+     "field": "child TotalDPS (one totem)",
+     "match": true,
+     "note": "",
+     "pob": 3.78
+    },
+    {
+     "engine": "1",
+     "field": "totem limit",
+     "match": true,
+     "note": "",
+     "pob": 1
+    },
+    {
+     "engine": "3003/250",
+     "field": "totem duration s",
+     "match": true,
+     "note": "",
+     "pob": 12.012
+    },
+    {
+     "engine": "3/5",
+     "field": "placement time s (not compared: PoB has one base for every totem, the client one per skill)",
+     "match": null,
+     "note": "model difference",
+     "pob": 0.6
+    }
+   ],
+   "level": 10,
+   "plan": {
+    "arming_us": 0,
+    "child_speed_pct": 100,
+    "cooldown_us": 0,
+    "duration_us": 12012000,
+    "limit": 1,
+    "place_us": 600000,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "ok",
+   "supports": [],
+   "variant": "base"
+  },
+  {
+   "deployer": "ShockwaveTotemPlayer",
+   "dps": "897/170",
+   "fields": [
+    {
+     "engine": "43953/5000",
+     "field": "child AverageDamage (one use, hit chance included)",
+     "match": true,
+     "note": "PoB rounds damage range ends",
+     "pob": 8.925
+    },
+    {
+     "engine": "500/833",
+     "field": "child Speed (uses per second)",
+     "match": true,
+     "note": "",
+     "pob": 0.6
+    },
+    {
+     "engine": "897/170",
+     "field": "child TotalDPS (one totem)",
+     "match": true,
+     "note": "",
+     "pob": 5.355
+    },
+    {
+     "engine": "1",
+     "field": "totem limit",
+     "match": true,
+     "note": "",
+     "pob": 1
+    },
+    {
+     "engine": "3003/250",
+     "field": "totem duration s",
+     "match": true,
+     "note": "",
+     "pob": 12.012
+    },
+    {
+     "engine": "1",
+     "field": "placement time ratio to the base variant",
+     "match": true,
+     "note": "",
+     "pob": 1.0
+    }
+   ],
+   "level": 10,
+   "plan": {
+    "arming_us": 0,
+    "child_speed_pct": 100,
+    "cooldown_us": 0,
+    "duration_us": 12012000,
+    "limit": 1,
+    "place_us": 600000,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "ok",
+   "supports": [],
+   "variant": "totem_damage"
+  },
+  {
+   "deployer": "ShockwaveTotemPlayer",
+   "dps": "897/119",
+   "fields": [
+    {
+     "engine": "6279/1000",
+     "field": "child AverageDamage (one use, hit chance included)",
+     "match": true,
+     "note": "PoB rounds damage range ends",
+     "pob": 6.3
+    },
+    {
+     "engine": "500/833",
+     "field": "child Speed (uses per second)",
+     "match": true,
+     "note": "",
+     "pob": 0.6
+    },
+    {
+     "engine": "897/238",
+     "field": "child TotalDPS (one totem)",
+     "match": true,
+     "note": "",
+     "pob": 3.78
+    },
+    {
+     "engine": "2",
+     "field": "totem limit",
+     "match": true,
+     "note": "",
+     "pob": 2
+    },
+    {
+     "engine": "3003/250",
+     "field": "totem duration s",
+     "match": true,
+     "note": "",
+     "pob": 12.012
+    },
+    {
+     "engine": "1",
+     "field": "placement time ratio to the base variant",
+     "match": true,
+     "note": "",
+     "pob": 1.0
+    }
+   ],
+   "level": 10,
+   "plan": {
+    "arming_us": 0,
+    "child_speed_pct": 100,
+    "cooldown_us": 0,
+    "duration_us": 12012000,
+    "limit": 2,
+    "place_us": 600000,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "ok",
+   "supports": [],
+   "variant": "more_totems"
+  },
+  {
+   "deployer": "ShockwaveTotemPlayer",
+   "dps": "897/238",
+   "fields": [
+    {
+     "engine": "6279/1000",
+     "field": "child AverageDamage (one use, hit chance included)",
+     "match": true,
+     "note": "PoB rounds damage range ends",
+     "pob": 6.3
+    },
+    {
+     "engine": "500/833",
+     "field": "child Speed (uses per second)",
+     "match": true,
+     "note": "",
+     "pob": 0.6
+    },
+    {
+     "engine": "897/238",
+     "field": "child TotalDPS (one totem)",
+     "match": true,
+     "note": "",
+     "pob": 3.78
+    },
+    {
+     "engine": "1",
+     "field": "totem limit",
+     "match": true,
+     "note": "",
+     "pob": 1
+    },
+    {
+     "engine": "3003/250",
+     "field": "totem duration s",
+     "match": true,
+     "note": "",
+     "pob": 12.012
+    },
+    {
+     "engine": "123967/150000",
+     "field": "placement time ratio to the base variant",
+     "match": true,
+     "note": "",
+     "pob": 0.8264462809917356
+    }
+   ],
+   "level": 10,
+   "plan": {
+    "arming_us": 0,
+    "child_speed_pct": 100,
+    "cooldown_us": 0,
+    "duration_us": 12012000,
+    "limit": 1,
+    "place_us": 495868,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "ok",
+   "supports": [],
+   "variant": "placement"
+  },
+  {
+   "deployer": "ShockwaveTotemPlayer",
+   "dps": "897/238",
+   "fields": [
+    {
+     "engine": "6279/1000",
+     "field": "child AverageDamage (one use, hit chance included)",
+     "match": true,
+     "note": "PoB rounds damage range ends",
+     "pob": 6.3
+    },
+    {
+     "engine": "500/833",
+     "field": "child Speed (uses per second)",
+     "match": true,
+     "note": "",
+     "pob": 0.6
+    },
+    {
+     "engine": "897/238",
+     "field": "child TotalDPS (one totem)",
+     "match": true,
+     "note": "",
+     "pob": 3.78
+    },
+    {
+     "engine": "1",
+     "field": "totem limit",
+     "match": true,
+     "note": "",
+     "pob": 1
+    },
+    {
+     "engine": "15609/1000",
+     "field": "totem duration s",
+     "match": true,
+     "note": "",
+     "pob": 15.609
+    },
+    {
+     "engine": "1",
+     "field": "placement time ratio to the base variant",
+     "match": true,
+     "note": "",
+     "pob": 1.0
+    }
+   ],
+   "level": 10,
+   "plan": {
+    "arming_us": 0,
+    "child_speed_pct": 100,
+    "cooldown_us": 0,
+    "duration_us": 15609000,
+    "limit": 1,
+    "place_us": 600000,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "ok",
+   "supports": [],
+   "variant": "duration"
+  },
+  {
+   "deployer": "ShockwaveTotemPlayer",
+   "dps": "897/238",
+   "fields": [
+    {
+     "engine": "6279/1000",
+     "field": "child AverageDamage (one use, hit chance included)",
+     "match": true,
+     "note": "PoB rounds damage range ends",
+     "pob": 6.3
+    },
+    {
+     "engine": "500/833",
+     "field": "child Speed (uses per second)",
+     "match": true,
+     "note": "",
+     "pob": 0.6
+    },
+    {
+     "engine": "897/238",
+     "field": "child TotalDPS (one totem)",
+     "match": true,
+     "note": "",
+     "pob": 3.78
+    },
+    {
+     "engine": "1",
+     "field": "totem limit",
+     "match": true,
+     "note": "",
+     "pob": 1
+    },
+    {
+     "engine": "3003/250",
+     "field": "totem duration s",
+     "match": true,
+     "note": "",
+     "pob": 12.012
+    },
+    {
+     "engine": "166667/300000",
+     "field": "placement time ratio to the base variant",
+     "match": true,
+     "note": "",
+     "pob": 0.5555555555555556
+    }
+   ],
+   "level": 10,
+   "plan": {
+    "arming_us": 0,
+    "child_speed_pct": 100,
+    "cooldown_us": 0,
+    "duration_us": 12012000,
+    "limit": 1,
+    "place_us": 333334,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "ok",
+   "supports": [
+    [
+     "SupportUrgentTotemsPlayer",
+     "Urgent Totems I",
+     1
+    ]
+   ],
+   "variant": "urgent"
+  },
+  {
+   "deployer": "ShockwaveTotemPlayer",
+   "dps": "1287/238",
+   "fields": [
+    {
+     "engine": "9009/1000",
+     "field": "child AverageDamage (one use, hit chance included)",
+     "match": true,
+     "note": "PoB rounds damage range ends",
+     "pob": 8.925
+    },
+    {
+     "engine": "500/833",
+     "field": "child Speed (uses per second)",
+     "match": true,
+     "note": "",
+     "pob": 0.6
+    },
+    {
+     "engine": "1287/238",
+     "field": "child TotalDPS (one totem)",
+     "match": true,
+     "note": "",
+     "pob": 5.355
+    },
+    {
+     "engine": "1",
+     "field": "totem limit",
+     "match": true,
+     "note": "",
+     "pob": 1
+    },
+    {
+     "engine": "3003/250",
+     "field": "totem duration s",
+     "match": true,
+     "note": "",
+     "pob": 12.012
+    },
+    {
+     "engine": "3/5",
+     "field": "placement time s (not compared: PoB has one base for every totem, the client one per skill)",
+     "match": null,
+     "note": "model difference",
+     "pob": 0.6
+    }
+   ],
+   "level": 20,
+   "plan": {
+    "arming_us": 0,
+    "child_speed_pct": 100,
+    "cooldown_us": 0,
+    "duration_us": 12012000,
+    "limit": 1,
+    "place_us": 600000,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "ok",
+   "supports": [],
+   "variant": "base"
+  },
+  {
+   "deployer": "ShockwaveTotemPlayer",
+   "dps": "1287/170",
+   "fields": [
+    {
+     "engine": "63063/5000",
+     "field": "child AverageDamage (one use, hit chance included)",
+     "match": true,
+     "note": "PoB rounds damage range ends",
+     "pob": 12.6
+    },
+    {
+     "engine": "500/833",
+     "field": "child Speed (uses per second)",
+     "match": true,
+     "note": "",
+     "pob": 0.6
+    },
+    {
+     "engine": "1287/170",
+     "field": "child TotalDPS (one totem)",
+     "match": true,
+     "note": "",
+     "pob": 7.56
+    },
+    {
+     "engine": "1",
+     "field": "totem limit",
+     "match": true,
+     "note": "",
+     "pob": 1
+    },
+    {
+     "engine": "3003/250",
+     "field": "totem duration s",
+     "match": true,
+     "note": "",
+     "pob": 12.012
+    },
+    {
+     "engine": "1",
+     "field": "placement time ratio to the base variant",
+     "match": true,
+     "note": "",
+     "pob": 1.0
+    }
+   ],
+   "level": 20,
+   "plan": {
+    "arming_us": 0,
+    "child_speed_pct": 100,
+    "cooldown_us": 0,
+    "duration_us": 12012000,
+    "limit": 1,
+    "place_us": 600000,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "ok",
+   "supports": [],
+   "variant": "totem_damage"
+  },
+  {
+   "deployer": "ShockwaveTotemPlayer",
+   "dps": "1287/119",
+   "fields": [
+    {
+     "engine": "9009/1000",
+     "field": "child AverageDamage (one use, hit chance included)",
+     "match": true,
+     "note": "PoB rounds damage range ends",
+     "pob": 8.925
+    },
+    {
+     "engine": "500/833",
+     "field": "child Speed (uses per second)",
+     "match": true,
+     "note": "",
+     "pob": 0.6
+    },
+    {
+     "engine": "1287/238",
+     "field": "child TotalDPS (one totem)",
+     "match": true,
+     "note": "",
+     "pob": 5.355
+    },
+    {
+     "engine": "2",
+     "field": "totem limit",
+     "match": true,
+     "note": "",
+     "pob": 2
+    },
+    {
+     "engine": "3003/250",
+     "field": "totem duration s",
+     "match": true,
+     "note": "",
+     "pob": 12.012
+    },
+    {
+     "engine": "1",
+     "field": "placement time ratio to the base variant",
+     "match": true,
+     "note": "",
+     "pob": 1.0
+    }
+   ],
+   "level": 20,
+   "plan": {
+    "arming_us": 0,
+    "child_speed_pct": 100,
+    "cooldown_us": 0,
+    "duration_us": 12012000,
+    "limit": 2,
+    "place_us": 600000,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "ok",
+   "supports": [],
+   "variant": "more_totems"
+  },
+  {
+   "deployer": "ShockwaveTotemPlayer",
+   "dps": "1287/238",
+   "fields": [
+    {
+     "engine": "9009/1000",
+     "field": "child AverageDamage (one use, hit chance included)",
+     "match": true,
+     "note": "PoB rounds damage range ends",
+     "pob": 8.925
+    },
+    {
+     "engine": "500/833",
+     "field": "child Speed (uses per second)",
+     "match": true,
+     "note": "",
+     "pob": 0.6
+    },
+    {
+     "engine": "1287/238",
+     "field": "child TotalDPS (one totem)",
+     "match": true,
+     "note": "",
+     "pob": 5.355
+    },
+    {
+     "engine": "1",
+     "field": "totem limit",
+     "match": true,
+     "note": "",
+     "pob": 1
+    },
+    {
+     "engine": "3003/250",
+     "field": "totem duration s",
+     "match": true,
+     "note": "",
+     "pob": 12.012
+    },
+    {
+     "engine": "123967/150000",
+     "field": "placement time ratio to the base variant",
+     "match": true,
+     "note": "",
+     "pob": 0.8264462809917356
+    }
+   ],
+   "level": 20,
+   "plan": {
+    "arming_us": 0,
+    "child_speed_pct": 100,
+    "cooldown_us": 0,
+    "duration_us": 12012000,
+    "limit": 1,
+    "place_us": 495868,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "ok",
+   "supports": [],
+   "variant": "placement"
+  },
+  {
+   "deployer": "ShockwaveTotemPlayer",
+   "dps": "1287/238",
+   "fields": [
+    {
+     "engine": "9009/1000",
+     "field": "child AverageDamage (one use, hit chance included)",
+     "match": true,
+     "note": "PoB rounds damage range ends",
+     "pob": 8.925
+    },
+    {
+     "engine": "500/833",
+     "field": "child Speed (uses per second)",
+     "match": true,
+     "note": "",
+     "pob": 0.6
+    },
+    {
+     "engine": "1287/238",
+     "field": "child TotalDPS (one totem)",
+     "match": true,
+     "note": "",
+     "pob": 5.355
+    },
+    {
+     "engine": "1",
+     "field": "totem limit",
+     "match": true,
+     "note": "",
+     "pob": 1
+    },
+    {
+     "engine": "15609/1000",
+     "field": "totem duration s",
+     "match": true,
+     "note": "",
+     "pob": 15.609
+    },
+    {
+     "engine": "1",
+     "field": "placement time ratio to the base variant",
+     "match": true,
+     "note": "",
+     "pob": 1.0
+    }
+   ],
+   "level": 20,
+   "plan": {
+    "arming_us": 0,
+    "child_speed_pct": 100,
+    "cooldown_us": 0,
+    "duration_us": 15609000,
+    "limit": 1,
+    "place_us": 600000,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "ok",
+   "supports": [],
+   "variant": "duration"
+  },
+  {
+   "deployer": "ShockwaveTotemPlayer",
+   "dps": "1287/238",
+   "fields": [
+    {
+     "engine": "9009/1000",
+     "field": "child AverageDamage (one use, hit chance included)",
+     "match": true,
+     "note": "PoB rounds damage range ends",
+     "pob": 8.925
+    },
+    {
+     "engine": "500/833",
+     "field": "child Speed (uses per second)",
+     "match": true,
+     "note": "",
+     "pob": 0.6
+    },
+    {
+     "engine": "1287/238",
+     "field": "child TotalDPS (one totem)",
+     "match": true,
+     "note": "",
+     "pob": 5.355
+    },
+    {
+     "engine": "1",
+     "field": "totem limit",
+     "match": true,
+     "note": "",
+     "pob": 1
+    },
+    {
+     "engine": "3003/250",
+     "field": "totem duration s",
+     "match": true,
+     "note": "",
+     "pob": 12.012
+    },
+    {
+     "engine": "166667/300000",
+     "field": "placement time ratio to the base variant",
+     "match": true,
+     "note": "",
+     "pob": 0.5555555555555556
+    }
+   ],
+   "level": 20,
+   "plan": {
+    "arming_us": 0,
+    "child_speed_pct": 100,
+    "cooldown_us": 0,
+    "duration_us": 12012000,
+    "limit": 1,
+    "place_us": 333334,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "ok",
+   "supports": [
+    [
+     "SupportUrgentTotemsPlayer",
+     "Urgent Totems I",
+     1
+    ]
+   ],
+   "variant": "urgent"
+  },
+  {
+   "deployer": "SiegeBallistaPlayer",
+   "dps": "1071/1000",
+   "fields": [
+    {
+     "engine": "1071/400",
+     "field": "child AverageDamage (one use, hit chance included)",
+     "match": true,
+     "note": "PoB rounds damage range ends",
+     "pob": 2.625
+    },
+    {
+     "engine": "2/5",
+     "field": "child Speed (uses per second)",
+     "match": true,
+     "note": "",
+     "pob": 0.4
+    },
+    {
+     "engine": "1071/1000",
+     "field": "child TotalDPS (one totem)",
+     "match": true,
+     "note": "",
+     "pob": 1.05
+    },
+    {
+     "engine": "1",
+     "field": "totem limit",
+     "match": true,
+     "note": "",
+     "pob": 1
+    },
+    {
+     "engine": "3003/250",
+     "field": "totem duration s",
+     "match": true,
+     "note": "",
+     "pob": 12.012
+    },
+    {
+     "engine": "1",
+     "field": "placement time s (not compared: PoB has one base for every totem, the client one per skill)",
+     "match": null,
+     "note": "model difference",
+     "pob": 0.6
+    }
+   ],
+   "level": 1,
+   "plan": {
+    "arming_us": 0,
+    "child_speed_pct": 100,
+    "cooldown_us": 0,
+    "duration_us": 12012000,
+    "limit": 1,
+    "place_us": 1000000,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "ok",
+   "supports": [],
+   "variant": "base"
+  },
+  {
+   "deployer": "SiegeBallistaPlayer",
+   "dps": "7497/5000",
+   "fields": [
+    {
+     "engine": "7497/2000",
+     "field": "child AverageDamage (one use, hit chance included)",
+     "match": true,
+     "note": "PoB rounds damage range ends",
+     "pob": 4.2
+    },
+    {
+     "engine": "2/5",
+     "field": "child Speed (uses per second)",
+     "match": true,
+     "note": "",
+     "pob": 0.4
+    },
+    {
+     "engine": "7497/5000",
+     "field": "child TotalDPS (one totem)",
+     "match": true,
+     "note": "",
+     "pob": 1.68
+    },
+    {
+     "engine": "1",
+     "field": "totem limit",
+     "match": true,
+     "note": "",
+     "pob": 1
+    },
+    {
+     "engine": "3003/250",
+     "field": "totem duration s",
+     "match": true,
+     "note": "",
+     "pob": 12.012
+    },
+    {
+     "engine": "1",
+     "field": "placement time ratio to the base variant",
+     "match": true,
+     "note": "",
+     "pob": 1.0
+    }
+   ],
+   "level": 1,
+   "plan": {
+    "arming_us": 0,
+    "child_speed_pct": 100,
+    "cooldown_us": 0,
+    "duration_us": 12012000,
+    "limit": 1,
+    "place_us": 1000000,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "ok",
+   "supports": [],
+   "variant": "totem_damage"
+  },
+  {
+   "deployer": "SiegeBallistaPlayer",
+   "dps": "1071/500",
+   "fields": [
+    {
+     "engine": "1071/400",
+     "field": "child AverageDamage (one use, hit chance included)",
+     "match": true,
+     "note": "PoB rounds damage range ends",
+     "pob": 2.625
+    },
+    {
+     "engine": "2/5",
+     "field": "child Speed (uses per second)",
+     "match": true,
+     "note": "",
+     "pob": 0.4
+    },
+    {
+     "engine": "1071/1000",
+     "field": "child TotalDPS (one totem)",
+     "match": true,
+     "note": "",
+     "pob": 1.05
+    },
+    {
+     "engine": "2",
+     "field": "totem limit",
+     "match": true,
+     "note": "",
+     "pob": 2
+    },
+    {
+     "engine": "3003/250",
+     "field": "totem duration s",
+     "match": true,
+     "note": "",
+     "pob": 12.012
+    },
+    {
+     "engine": "1",
+     "field": "placement time ratio to the base variant",
+     "match": true,
+     "note": "",
+     "pob": 1.0
+    }
+   ],
+   "level": 1,
+   "plan": {
+    "arming_us": 0,
+    "child_speed_pct": 100,
+    "cooldown_us": 0,
+    "duration_us": 12012000,
+    "limit": 2,
+    "place_us": 1000000,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "ok",
+   "supports": [],
+   "variant": "more_totems"
+  },
+  {
+   "deployer": "SiegeBallistaPlayer",
+   "dps": "1071/1000",
+   "fields": [
+    {
+     "engine": "1071/400",
+     "field": "child AverageDamage (one use, hit chance included)",
+     "match": true,
+     "note": "PoB rounds damage range ends",
+     "pob": 2.625
+    },
+    {
+     "engine": "2/5",
+     "field": "child Speed (uses per second)",
+     "match": true,
+     "note": "",
+     "pob": 0.4
+    },
+    {
+     "engine": "1071/1000",
+     "field": "child TotalDPS (one totem)",
+     "match": true,
+     "note": "",
+     "pob": 1.05
+    },
+    {
+     "engine": "1",
+     "field": "totem limit",
+     "match": true,
+     "note": "",
+     "pob": 1
+    },
+    {
+     "engine": "3003/250",
+     "field": "totem duration s",
+     "match": true,
+     "note": "",
+     "pob": 12.012
+    },
+    {
+     "engine": "826447/1000000",
+     "field": "placement time ratio to the base variant",
+     "match": true,
+     "note": "",
+     "pob": 0.8264462809917356
+    }
+   ],
+   "level": 1,
+   "plan": {
+    "arming_us": 0,
+    "child_speed_pct": 100,
+    "cooldown_us": 0,
+    "duration_us": 12012000,
+    "limit": 1,
+    "place_us": 826447,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "ok",
+   "supports": [],
+   "variant": "placement"
+  },
+  {
+   "deployer": "SiegeBallistaPlayer",
+   "dps": "1071/1000",
+   "fields": [
+    {
+     "engine": "1071/400",
+     "field": "child AverageDamage (one use, hit chance included)",
+     "match": true,
+     "note": "PoB rounds damage range ends",
+     "pob": 2.625
+    },
+    {
+     "engine": "2/5",
+     "field": "child Speed (uses per second)",
+     "match": true,
+     "note": "",
+     "pob": 0.4
+    },
+    {
+     "engine": "1071/1000",
+     "field": "child TotalDPS (one totem)",
+     "match": true,
+     "note": "",
+     "pob": 1.05
+    },
+    {
+     "engine": "1",
+     "field": "totem limit",
+     "match": true,
+     "note": "",
+     "pob": 1
+    },
+    {
+     "engine": "15609/1000",
+     "field": "totem duration s",
+     "match": true,
+     "note": "",
+     "pob": 15.609
+    },
+    {
+     "engine": "1",
+     "field": "placement time ratio to the base variant",
+     "match": true,
+     "note": "",
+     "pob": 1.0
+    }
+   ],
+   "level": 1,
+   "plan": {
+    "arming_us": 0,
+    "child_speed_pct": 100,
+    "cooldown_us": 0,
+    "duration_us": 15609000,
+    "limit": 1,
+    "place_us": 1000000,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "ok",
+   "supports": [],
+   "variant": "duration"
+  },
+  {
+   "deployer": "SiegeBallistaPlayer",
+   "dps": "1071/1000",
+   "fields": [
+    {
+     "engine": "1071/400",
+     "field": "child AverageDamage (one use, hit chance included)",
+     "match": true,
+     "note": "PoB rounds damage range ends",
+     "pob": 2.625
+    },
+    {
+     "engine": "2/5",
+     "field": "child Speed (uses per second)",
+     "match": true,
+     "note": "",
+     "pob": 0.4
+    },
+    {
+     "engine": "1071/1000",
+     "field": "child TotalDPS (one totem)",
+     "match": true,
+     "note": "",
+     "pob": 1.05
+    },
+    {
+     "engine": "1",
+     "field": "totem limit",
+     "match": true,
+     "note": "",
+     "pob": 1
+    },
+    {
+     "engine": "3003/250",
+     "field": "totem duration s",
+     "match": true,
+     "note": "",
+     "pob": 12.012
+    },
+    {
+     "engine": "138889/250000",
+     "field": "placement time ratio to the base variant",
+     "match": true,
+     "note": "",
+     "pob": 0.5555555555555556
+    }
+   ],
+   "level": 1,
+   "plan": {
+    "arming_us": 0,
+    "child_speed_pct": 100,
+    "cooldown_us": 0,
+    "duration_us": 12012000,
+    "limit": 1,
+    "place_us": 555556,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "ok",
+   "supports": [
+    [
+     "SupportUrgentTotemsPlayer",
+     "Urgent Totems I",
+     1
+    ]
+   ],
+   "variant": "urgent"
+  },
+  {
+   "deployer": "SiegeBallistaPlayer",
+   "dps": "20349/10000",
+   "fields": [
+    {
+     "engine": "20349/4000",
+     "field": "child AverageDamage (one use, hit chance included)",
+     "match": true,
+     "note": "PoB rounds damage range ends",
+     "pob": 5.25
+    },
+    {
+     "engine": "2/5",
+     "field": "child Speed (uses per second)",
+     "match": true,
+     "note": "",
+     "pob": 0.4
+    },
+    {
+     "engine": "20349/10000",
+     "field": "child TotalDPS (one totem)",
+     "match": true,
+     "note": "",
+     "pob": 2.1
+    },
+    {
+     "engine": "1",
+     "field": "totem limit",
+     "match": true,
+     "note": "",
+     "pob": 1
+    },
+    {
+     "engine": "3003/250",
+     "field": "totem duration s",
+     "match": true,
+     "note": "",
+     "pob": 12.012
+    },
+    {
+     "engine": "1",
+     "field": "placement time s (not compared: PoB has one base for every totem, the client one per skill)",
+     "match": null,
+     "note": "model difference",
+     "pob": 0.6
+    }
+   ],
+   "level": 10,
+   "plan": {
+    "arming_us": 0,
+    "child_speed_pct": 100,
+    "cooldown_us": 0,
+    "duration_us": 12012000,
+    "limit": 1,
+    "place_us": 1000000,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "ok",
+   "supports": [],
+   "variant": "base"
+  },
+  {
+   "deployer": "SiegeBallistaPlayer",
+   "dps": "142443/50000",
+   "fields": [
+    {
+     "engine": "142443/20000",
+     "field": "child AverageDamage (one use, hit chance included)",
+     "match": true,
+     "note": "PoB rounds damage range ends",
+     "pob": 7.35
+    },
+    {
+     "engine": "2/5",
+     "field": "child Speed (uses per second)",
+     "match": true,
+     "note": "",
+     "pob": 0.4
+    },
+    {
+     "engine": "142443/50000",
+     "field": "child TotalDPS (one totem)",
+     "match": true,
+     "note": "",
+     "pob": 2.94
+    },
+    {
+     "engine": "1",
+     "field": "totem limit",
+     "match": true,
+     "note": "",
+     "pob": 1
+    },
+    {
+     "engine": "3003/250",
+     "field": "totem duration s",
+     "match": true,
+     "note": "",
+     "pob": 12.012
+    },
+    {
+     "engine": "1",
+     "field": "placement time ratio to the base variant",
+     "match": true,
+     "note": "",
+     "pob": 1.0
+    }
+   ],
+   "level": 10,
+   "plan": {
+    "arming_us": 0,
+    "child_speed_pct": 100,
+    "cooldown_us": 0,
+    "duration_us": 12012000,
+    "limit": 1,
+    "place_us": 1000000,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "ok",
+   "supports": [],
+   "variant": "totem_damage"
+  },
+  {
+   "deployer": "SiegeBallistaPlayer",
+   "dps": "20349/5000",
+   "fields": [
+    {
+     "engine": "20349/4000",
+     "field": "child AverageDamage (one use, hit chance included)",
+     "match": true,
+     "note": "PoB rounds damage range ends",
+     "pob": 5.25
+    },
+    {
+     "engine": "2/5",
+     "field": "child Speed (uses per second)",
+     "match": true,
+     "note": "",
+     "pob": 0.4
+    },
+    {
+     "engine": "20349/10000",
+     "field": "child TotalDPS (one totem)",
+     "match": true,
+     "note": "",
+     "pob": 2.1
+    },
+    {
+     "engine": "2",
+     "field": "totem limit",
+     "match": true,
+     "note": "",
+     "pob": 2
+    },
+    {
+     "engine": "3003/250",
+     "field": "totem duration s",
+     "match": true,
+     "note": "",
+     "pob": 12.012
+    },
+    {
+     "engine": "1",
+     "field": "placement time ratio to the base variant",
+     "match": true,
+     "note": "",
+     "pob": 1.0
+    }
+   ],
+   "level": 10,
+   "plan": {
+    "arming_us": 0,
+    "child_speed_pct": 100,
+    "cooldown_us": 0,
+    "duration_us": 12012000,
+    "limit": 2,
+    "place_us": 1000000,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "ok",
+   "supports": [],
+   "variant": "more_totems"
+  },
+  {
+   "deployer": "SiegeBallistaPlayer",
+   "dps": "20349/10000",
+   "fields": [
+    {
+     "engine": "20349/4000",
+     "field": "child AverageDamage (one use, hit chance included)",
+     "match": true,
+     "note": "PoB rounds damage range ends",
+     "pob": 5.25
+    },
+    {
+     "engine": "2/5",
+     "field": "child Speed (uses per second)",
+     "match": true,
+     "note": "",
+     "pob": 0.4
+    },
+    {
+     "engine": "20349/10000",
+     "field": "child TotalDPS (one totem)",
+     "match": true,
+     "note": "",
+     "pob": 2.1
+    },
+    {
+     "engine": "1",
+     "field": "totem limit",
+     "match": true,
+     "note": "",
+     "pob": 1
+    },
+    {
+     "engine": "3003/250",
+     "field": "totem duration s",
+     "match": true,
+     "note": "",
+     "pob": 12.012
+    },
+    {
+     "engine": "826447/1000000",
+     "field": "placement time ratio to the base variant",
+     "match": true,
+     "note": "",
+     "pob": 0.8264462809917356
+    }
+   ],
+   "level": 10,
+   "plan": {
+    "arming_us": 0,
+    "child_speed_pct": 100,
+    "cooldown_us": 0,
+    "duration_us": 12012000,
+    "limit": 1,
+    "place_us": 826447,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "ok",
+   "supports": [],
+   "variant": "placement"
+  },
+  {
+   "deployer": "SiegeBallistaPlayer",
+   "dps": "20349/10000",
+   "fields": [
+    {
+     "engine": "20349/4000",
+     "field": "child AverageDamage (one use, hit chance included)",
+     "match": true,
+     "note": "PoB rounds damage range ends",
+     "pob": 5.25
+    },
+    {
+     "engine": "2/5",
+     "field": "child Speed (uses per second)",
+     "match": true,
+     "note": "",
+     "pob": 0.4
+    },
+    {
+     "engine": "20349/10000",
+     "field": "child TotalDPS (one totem)",
+     "match": true,
+     "note": "",
+     "pob": 2.1
+    },
+    {
+     "engine": "1",
+     "field": "totem limit",
+     "match": true,
+     "note": "",
+     "pob": 1
+    },
+    {
+     "engine": "15609/1000",
+     "field": "totem duration s",
+     "match": true,
+     "note": "",
+     "pob": 15.609
+    },
+    {
+     "engine": "1",
+     "field": "placement time ratio to the base variant",
+     "match": true,
+     "note": "",
+     "pob": 1.0
+    }
+   ],
+   "level": 10,
+   "plan": {
+    "arming_us": 0,
+    "child_speed_pct": 100,
+    "cooldown_us": 0,
+    "duration_us": 15609000,
+    "limit": 1,
+    "place_us": 1000000,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "ok",
+   "supports": [],
+   "variant": "duration"
+  },
+  {
+   "deployer": "SiegeBallistaPlayer",
+   "dps": "20349/10000",
+   "fields": [
+    {
+     "engine": "20349/4000",
+     "field": "child AverageDamage (one use, hit chance included)",
+     "match": true,
+     "note": "PoB rounds damage range ends",
+     "pob": 5.25
+    },
+    {
+     "engine": "2/5",
+     "field": "child Speed (uses per second)",
+     "match": true,
+     "note": "",
+     "pob": 0.4
+    },
+    {
+     "engine": "20349/10000",
+     "field": "child TotalDPS (one totem)",
+     "match": true,
+     "note": "",
+     "pob": 2.1
+    },
+    {
+     "engine": "1",
+     "field": "totem limit",
+     "match": true,
+     "note": "",
+     "pob": 1
+    },
+    {
+     "engine": "3003/250",
+     "field": "totem duration s",
+     "match": true,
+     "note": "",
+     "pob": 12.012
+    },
+    {
+     "engine": "138889/250000",
+     "field": "placement time ratio to the base variant",
+     "match": true,
+     "note": "",
+     "pob": 0.5555555555555556
+    }
+   ],
+   "level": 10,
+   "plan": {
+    "arming_us": 0,
+    "child_speed_pct": 100,
+    "cooldown_us": 0,
+    "duration_us": 12012000,
+    "limit": 1,
+    "place_us": 555556,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "ok",
+   "supports": [
+    [
+     "SupportUrgentTotemsPlayer",
+     "Urgent Totems I",
+     1
+    ]
+   ],
+   "variant": "urgent"
+  },
+  {
+   "deployer": "SiegeBallistaPlayer",
+   "dps": "31059/10000",
+   "fields": [
+    {
+     "engine": "31059/4000",
+     "field": "child AverageDamage (one use, hit chance included)",
+     "match": true,
+     "note": "PoB rounds damage range ends",
+     "pob": 7.875
+    },
+    {
+     "engine": "2/5",
+     "field": "child Speed (uses per second)",
+     "match": true,
+     "note": "",
+     "pob": 0.4
+    },
+    {
+     "engine": "31059/10000",
+     "field": "child TotalDPS (one totem)",
+     "match": true,
+     "note": "",
+     "pob": 3.15
+    },
+    {
+     "engine": "1",
+     "field": "totem limit",
+     "match": true,
+     "note": "",
+     "pob": 1
+    },
+    {
+     "engine": "3003/250",
+     "field": "totem duration s",
+     "match": true,
+     "note": "",
+     "pob": 12.012
+    },
+    {
+     "engine": "1",
+     "field": "placement time s (not compared: PoB has one base for every totem, the client one per skill)",
+     "match": null,
+     "note": "model difference",
+     "pob": 0.6
+    }
+   ],
+   "level": 20,
+   "plan": {
+    "arming_us": 0,
+    "child_speed_pct": 100,
+    "cooldown_us": 0,
+    "duration_us": 12012000,
+    "limit": 1,
+    "place_us": 1000000,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "ok",
+   "supports": [],
+   "variant": "base"
+  },
+  {
+   "deployer": "SiegeBallistaPlayer",
+   "dps": "217413/50000",
+   "fields": [
+    {
+     "engine": "217413/20000",
+     "field": "child AverageDamage (one use, hit chance included)",
+     "match": true,
+     "note": "PoB rounds damage range ends",
+     "pob": 10.5
+    },
+    {
+     "engine": "2/5",
+     "field": "child Speed (uses per second)",
+     "match": true,
+     "note": "",
+     "pob": 0.4
+    },
+    {
+     "engine": "217413/50000",
+     "field": "child TotalDPS (one totem)",
+     "match": true,
+     "note": "",
+     "pob": 4.2
+    },
+    {
+     "engine": "1",
+     "field": "totem limit",
+     "match": true,
+     "note": "",
+     "pob": 1
+    },
+    {
+     "engine": "3003/250",
+     "field": "totem duration s",
+     "match": true,
+     "note": "",
+     "pob": 12.012
+    },
+    {
+     "engine": "1",
+     "field": "placement time ratio to the base variant",
+     "match": true,
+     "note": "",
+     "pob": 1.0
+    }
+   ],
+   "level": 20,
+   "plan": {
+    "arming_us": 0,
+    "child_speed_pct": 100,
+    "cooldown_us": 0,
+    "duration_us": 12012000,
+    "limit": 1,
+    "place_us": 1000000,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "ok",
+   "supports": [],
+   "variant": "totem_damage"
+  },
+  {
+   "deployer": "SiegeBallistaPlayer",
+   "dps": "31059/5000",
+   "fields": [
+    {
+     "engine": "31059/4000",
+     "field": "child AverageDamage (one use, hit chance included)",
+     "match": true,
+     "note": "PoB rounds damage range ends",
+     "pob": 7.875
+    },
+    {
+     "engine": "2/5",
+     "field": "child Speed (uses per second)",
+     "match": true,
+     "note": "",
+     "pob": 0.4
+    },
+    {
+     "engine": "31059/10000",
+     "field": "child TotalDPS (one totem)",
+     "match": true,
+     "note": "",
+     "pob": 3.15
+    },
+    {
+     "engine": "2",
+     "field": "totem limit",
+     "match": true,
+     "note": "",
+     "pob": 2
+    },
+    {
+     "engine": "3003/250",
+     "field": "totem duration s",
+     "match": true,
+     "note": "",
+     "pob": 12.012
+    },
+    {
+     "engine": "1",
+     "field": "placement time ratio to the base variant",
+     "match": true,
+     "note": "",
+     "pob": 1.0
+    }
+   ],
+   "level": 20,
+   "plan": {
+    "arming_us": 0,
+    "child_speed_pct": 100,
+    "cooldown_us": 0,
+    "duration_us": 12012000,
+    "limit": 2,
+    "place_us": 1000000,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "ok",
+   "supports": [],
+   "variant": "more_totems"
+  },
+  {
+   "deployer": "SiegeBallistaPlayer",
+   "dps": "31059/10000",
+   "fields": [
+    {
+     "engine": "31059/4000",
+     "field": "child AverageDamage (one use, hit chance included)",
+     "match": true,
+     "note": "PoB rounds damage range ends",
+     "pob": 7.875
+    },
+    {
+     "engine": "2/5",
+     "field": "child Speed (uses per second)",
+     "match": true,
+     "note": "",
+     "pob": 0.4
+    },
+    {
+     "engine": "31059/10000",
+     "field": "child TotalDPS (one totem)",
+     "match": true,
+     "note": "",
+     "pob": 3.15
+    },
+    {
+     "engine": "1",
+     "field": "totem limit",
+     "match": true,
+     "note": "",
+     "pob": 1
+    },
+    {
+     "engine": "3003/250",
+     "field": "totem duration s",
+     "match": true,
+     "note": "",
+     "pob": 12.012
+    },
+    {
+     "engine": "826447/1000000",
+     "field": "placement time ratio to the base variant",
+     "match": true,
+     "note": "",
+     "pob": 0.8264462809917356
+    }
+   ],
+   "level": 20,
+   "plan": {
+    "arming_us": 0,
+    "child_speed_pct": 100,
+    "cooldown_us": 0,
+    "duration_us": 12012000,
+    "limit": 1,
+    "place_us": 826447,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "ok",
+   "supports": [],
+   "variant": "placement"
+  },
+  {
+   "deployer": "SiegeBallistaPlayer",
+   "dps": "31059/10000",
+   "fields": [
+    {
+     "engine": "31059/4000",
+     "field": "child AverageDamage (one use, hit chance included)",
+     "match": true,
+     "note": "PoB rounds damage range ends",
+     "pob": 7.875
+    },
+    {
+     "engine": "2/5",
+     "field": "child Speed (uses per second)",
+     "match": true,
+     "note": "",
+     "pob": 0.4
+    },
+    {
+     "engine": "31059/10000",
+     "field": "child TotalDPS (one totem)",
+     "match": true,
+     "note": "",
+     "pob": 3.15
+    },
+    {
+     "engine": "1",
+     "field": "totem limit",
+     "match": true,
+     "note": "",
+     "pob": 1
+    },
+    {
+     "engine": "15609/1000",
+     "field": "totem duration s",
+     "match": true,
+     "note": "",
+     "pob": 15.609
+    },
+    {
+     "engine": "1",
+     "field": "placement time ratio to the base variant",
+     "match": true,
+     "note": "",
+     "pob": 1.0
+    }
+   ],
+   "level": 20,
+   "plan": {
+    "arming_us": 0,
+    "child_speed_pct": 100,
+    "cooldown_us": 0,
+    "duration_us": 15609000,
+    "limit": 1,
+    "place_us": 1000000,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "ok",
+   "supports": [],
+   "variant": "duration"
+  },
+  {
+   "deployer": "SiegeBallistaPlayer",
+   "dps": "31059/10000",
+   "fields": [
+    {
+     "engine": "31059/4000",
+     "field": "child AverageDamage (one use, hit chance included)",
+     "match": true,
+     "note": "PoB rounds damage range ends",
+     "pob": 7.875
+    },
+    {
+     "engine": "2/5",
+     "field": "child Speed (uses per second)",
+     "match": true,
+     "note": "",
+     "pob": 0.4
+    },
+    {
+     "engine": "31059/10000",
+     "field": "child TotalDPS (one totem)",
+     "match": true,
+     "note": "",
+     "pob": 3.15
+    },
+    {
+     "engine": "1",
+     "field": "totem limit",
+     "match": true,
+     "note": "",
+     "pob": 1
+    },
+    {
+     "engine": "3003/250",
+     "field": "totem duration s",
+     "match": true,
+     "note": "",
+     "pob": 12.012
+    },
+    {
+     "engine": "138889/250000",
+     "field": "placement time ratio to the base variant",
+     "match": true,
+     "note": "",
+     "pob": 0.5555555555555556
+    }
+   ],
+   "level": 20,
+   "plan": {
+    "arming_us": 0,
+    "child_speed_pct": 100,
+    "cooldown_us": 0,
+    "duration_us": 12012000,
+    "limit": 1,
+    "place_us": 555556,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "ok",
+   "supports": [
+    [
+     "SupportUrgentTotemsPlayer",
+     "Urgent Totems I",
+     1
+    ]
+   ],
+   "variant": "urgent"
+  },
+  {
+   "deployer": "ArtilleryBallistaPlayer",
+   "dps": "3213/5000",
+   "fields": [
+    {
+     "engine": "3213/2000",
+     "field": "child AverageDamage (one use, hit chance included)",
+     "match": true,
+     "note": "PoB rounds damage range ends",
+     "pob": 1.575
+    },
+    {
+     "engine": "2/5",
+     "field": "child Speed (uses per second)",
+     "match": true,
+     "note": "",
+     "pob": 0.4
+    },
+    {
+     "engine": "3213/5000",
+     "field": "child TotalDPS (one totem)",
+     "match": true,
+     "note": "",
+     "pob": 0.63
+    },
+    {
+     "engine": "1",
+     "field": "totem limit",
+     "match": true,
+     "note": "",
+     "pob": 1
+    },
+    {
+     "engine": "3003/250",
+     "field": "totem duration s",
+     "match": true,
+     "note": "",
+     "pob": 12.012
+    },
+    {
+     "engine": "1",
+     "field": "placement time s (not compared: PoB has one base for every totem, the client one per skill)",
+     "match": null,
+     "note": "model difference",
+     "pob": 0.6
+    }
+   ],
+   "level": 1,
+   "plan": {
+    "arming_us": 0,
+    "child_speed_pct": 100,
+    "cooldown_us": 0,
+    "duration_us": 12012000,
+    "limit": 1,
+    "place_us": 1000000,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "ok",
+   "supports": [],
+   "variant": "base"
+  },
+  {
+   "deployer": "ArtilleryBallistaPlayer",
+   "dps": "22491/25000",
+   "fields": [
+    {
+     "engine": "22491/10000",
+     "field": "child AverageDamage (one use, hit chance included)",
+     "match": true,
+     "note": "PoB rounds damage range ends",
+     "pob": 2.625
+    },
+    {
+     "engine": "2/5",
+     "field": "child Speed (uses per second)",
+     "match": true,
+     "note": "",
+     "pob": 0.4
+    },
+    {
+     "engine": "22491/25000",
+     "field": "child TotalDPS (one totem)",
+     "match": true,
+     "note": "",
+     "pob": 1.05
+    },
+    {
+     "engine": "1",
+     "field": "totem limit",
+     "match": true,
+     "note": "",
+     "pob": 1
+    },
+    {
+     "engine": "3003/250",
+     "field": "totem duration s",
+     "match": true,
+     "note": "",
+     "pob": 12.012
+    },
+    {
+     "engine": "1",
+     "field": "placement time ratio to the base variant",
+     "match": true,
+     "note": "",
+     "pob": 1.0
+    }
+   ],
+   "level": 1,
+   "plan": {
+    "arming_us": 0,
+    "child_speed_pct": 100,
+    "cooldown_us": 0,
+    "duration_us": 12012000,
+    "limit": 1,
+    "place_us": 1000000,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "ok",
+   "supports": [],
+   "variant": "totem_damage"
+  },
+  {
+   "deployer": "ArtilleryBallistaPlayer",
+   "dps": "3213/2500",
+   "fields": [
+    {
+     "engine": "3213/2000",
+     "field": "child AverageDamage (one use, hit chance included)",
+     "match": true,
+     "note": "PoB rounds damage range ends",
+     "pob": 1.575
+    },
+    {
+     "engine": "2/5",
+     "field": "child Speed (uses per second)",
+     "match": true,
+     "note": "",
+     "pob": 0.4
+    },
+    {
+     "engine": "3213/5000",
+     "field": "child TotalDPS (one totem)",
+     "match": true,
+     "note": "",
+     "pob": 0.63
+    },
+    {
+     "engine": "2",
+     "field": "totem limit",
+     "match": true,
+     "note": "",
+     "pob": 2
+    },
+    {
+     "engine": "3003/250",
+     "field": "totem duration s",
+     "match": true,
+     "note": "",
+     "pob": 12.012
+    },
+    {
+     "engine": "1",
+     "field": "placement time ratio to the base variant",
+     "match": true,
+     "note": "",
+     "pob": 1.0
+    }
+   ],
+   "level": 1,
+   "plan": {
+    "arming_us": 0,
+    "child_speed_pct": 100,
+    "cooldown_us": 0,
+    "duration_us": 12012000,
+    "limit": 2,
+    "place_us": 1000000,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "ok",
+   "supports": [],
+   "variant": "more_totems"
+  },
+  {
+   "deployer": "ArtilleryBallistaPlayer",
+   "dps": "3213/5000",
+   "fields": [
+    {
+     "engine": "3213/2000",
+     "field": "child AverageDamage (one use, hit chance included)",
+     "match": true,
+     "note": "PoB rounds damage range ends",
+     "pob": 1.575
+    },
+    {
+     "engine": "2/5",
+     "field": "child Speed (uses per second)",
+     "match": true,
+     "note": "",
+     "pob": 0.4
+    },
+    {
+     "engine": "3213/5000",
+     "field": "child TotalDPS (one totem)",
+     "match": true,
+     "note": "",
+     "pob": 0.63
+    },
+    {
+     "engine": "1",
+     "field": "totem limit",
+     "match": true,
+     "note": "",
+     "pob": 1
+    },
+    {
+     "engine": "3003/250",
+     "field": "totem duration s",
+     "match": true,
+     "note": "",
+     "pob": 12.012
+    },
+    {
+     "engine": "826447/1000000",
+     "field": "placement time ratio to the base variant",
+     "match": true,
+     "note": "",
+     "pob": 0.8264462809917356
+    }
+   ],
+   "level": 1,
+   "plan": {
+    "arming_us": 0,
+    "child_speed_pct": 100,
+    "cooldown_us": 0,
+    "duration_us": 12012000,
+    "limit": 1,
+    "place_us": 826447,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "ok",
+   "supports": [],
+   "variant": "placement"
+  },
+  {
+   "deployer": "ArtilleryBallistaPlayer",
+   "dps": "3213/5000",
+   "fields": [
+    {
+     "engine": "3213/2000",
+     "field": "child AverageDamage (one use, hit chance included)",
+     "match": true,
+     "note": "PoB rounds damage range ends",
+     "pob": 1.575
+    },
+    {
+     "engine": "2/5",
+     "field": "child Speed (uses per second)",
+     "match": true,
+     "note": "",
+     "pob": 0.4
+    },
+    {
+     "engine": "3213/5000",
+     "field": "child TotalDPS (one totem)",
+     "match": true,
+     "note": "",
+     "pob": 0.63
+    },
+    {
+     "engine": "1",
+     "field": "totem limit",
+     "match": true,
+     "note": "",
+     "pob": 1
+    },
+    {
+     "engine": "15609/1000",
+     "field": "totem duration s",
+     "match": true,
+     "note": "",
+     "pob": 15.609
+    },
+    {
+     "engine": "1",
+     "field": "placement time ratio to the base variant",
+     "match": true,
+     "note": "",
+     "pob": 1.0
+    }
+   ],
+   "level": 1,
+   "plan": {
+    "arming_us": 0,
+    "child_speed_pct": 100,
+    "cooldown_us": 0,
+    "duration_us": 15609000,
+    "limit": 1,
+    "place_us": 1000000,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "ok",
+   "supports": [],
+   "variant": "duration"
+  },
+  {
+   "deployer": "ArtilleryBallistaPlayer",
+   "dps": "3213/5000",
+   "fields": [
+    {
+     "engine": "3213/2000",
+     "field": "child AverageDamage (one use, hit chance included)",
+     "match": true,
+     "note": "PoB rounds damage range ends",
+     "pob": 1.575
+    },
+    {
+     "engine": "2/5",
+     "field": "child Speed (uses per second)",
+     "match": true,
+     "note": "",
+     "pob": 0.4
+    },
+    {
+     "engine": "3213/5000",
+     "field": "child TotalDPS (one totem)",
+     "match": true,
+     "note": "",
+     "pob": 0.63
+    },
+    {
+     "engine": "1",
+     "field": "totem limit",
+     "match": true,
+     "note": "",
+     "pob": 1
+    },
+    {
+     "engine": "3003/250",
+     "field": "totem duration s",
+     "match": true,
+     "note": "",
+     "pob": 12.012
+    },
+    {
+     "engine": "138889/250000",
+     "field": "placement time ratio to the base variant",
+     "match": true,
+     "note": "",
+     "pob": 0.5555555555555556
+    }
+   ],
+   "level": 1,
+   "plan": {
+    "arming_us": 0,
+    "child_speed_pct": 100,
+    "cooldown_us": 0,
+    "duration_us": 12012000,
+    "limit": 1,
+    "place_us": 555556,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "ok",
+   "supports": [
+    [
+     "SupportUrgentTotemsPlayer",
+     "Urgent Totems I",
+     1
+    ]
+   ],
+   "variant": "urgent"
+  },
+  {
+   "deployer": "ArtilleryBallistaPlayer",
+   "dps": "6069/5000",
+   "fields": [
+    {
+     "engine": "6069/2000",
+     "field": "child AverageDamage (one use, hit chance included)",
+     "match": true,
+     "note": "PoB rounds damage range ends",
+     "pob": 3.15
+    },
+    {
+     "engine": "2/5",
+     "field": "child Speed (uses per second)",
+     "match": true,
+     "note": "",
+     "pob": 0.4
+    },
+    {
+     "engine": "6069/5000",
+     "field": "child TotalDPS (one totem)",
+     "match": true,
+     "note": "",
+     "pob": 1.26
+    },
+    {
+     "engine": "1",
+     "field": "totem limit",
+     "match": true,
+     "note": "",
+     "pob": 1
+    },
+    {
+     "engine": "3003/250",
+     "field": "totem duration s",
+     "match": true,
+     "note": "",
+     "pob": 12.012
+    },
+    {
+     "engine": "1",
+     "field": "placement time s (not compared: PoB has one base for every totem, the client one per skill)",
+     "match": null,
+     "note": "model difference",
+     "pob": 0.6
+    }
+   ],
+   "level": 10,
+   "plan": {
+    "arming_us": 0,
+    "child_speed_pct": 100,
+    "cooldown_us": 0,
+    "duration_us": 12012000,
+    "limit": 1,
+    "place_us": 1000000,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "ok",
+   "supports": [],
+   "variant": "base"
+  },
+  {
+   "deployer": "ArtilleryBallistaPlayer",
+   "dps": "42483/25000",
+   "fields": [
+    {
+     "engine": "42483/10000",
+     "field": "child AverageDamage (one use, hit chance included)",
+     "match": true,
+     "note": "PoB rounds damage range ends",
+     "pob": 4.2
+    },
+    {
+     "engine": "2/5",
+     "field": "child Speed (uses per second)",
+     "match": true,
+     "note": "",
+     "pob": 0.4
+    },
+    {
+     "engine": "42483/25000",
+     "field": "child TotalDPS (one totem)",
+     "match": true,
+     "note": "",
+     "pob": 1.68
+    },
+    {
+     "engine": "1",
+     "field": "totem limit",
+     "match": true,
+     "note": "",
+     "pob": 1
+    },
+    {
+     "engine": "3003/250",
+     "field": "totem duration s",
+     "match": true,
+     "note": "",
+     "pob": 12.012
+    },
+    {
+     "engine": "1",
+     "field": "placement time ratio to the base variant",
+     "match": true,
+     "note": "",
+     "pob": 1.0
+    }
+   ],
+   "level": 10,
+   "plan": {
+    "arming_us": 0,
+    "child_speed_pct": 100,
+    "cooldown_us": 0,
+    "duration_us": 12012000,
+    "limit": 1,
+    "place_us": 1000000,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "ok",
+   "supports": [],
+   "variant": "totem_damage"
+  },
+  {
+   "deployer": "ArtilleryBallistaPlayer",
+   "dps": "6069/2500",
+   "fields": [
+    {
+     "engine": "6069/2000",
+     "field": "child AverageDamage (one use, hit chance included)",
+     "match": true,
+     "note": "PoB rounds damage range ends",
+     "pob": 3.15
+    },
+    {
+     "engine": "2/5",
+     "field": "child Speed (uses per second)",
+     "match": true,
+     "note": "",
+     "pob": 0.4
+    },
+    {
+     "engine": "6069/5000",
+     "field": "child TotalDPS (one totem)",
+     "match": true,
+     "note": "",
+     "pob": 1.26
+    },
+    {
+     "engine": "2",
+     "field": "totem limit",
+     "match": true,
+     "note": "",
+     "pob": 2
+    },
+    {
+     "engine": "3003/250",
+     "field": "totem duration s",
+     "match": true,
+     "note": "",
+     "pob": 12.012
+    },
+    {
+     "engine": "1",
+     "field": "placement time ratio to the base variant",
+     "match": true,
+     "note": "",
+     "pob": 1.0
+    }
+   ],
+   "level": 10,
+   "plan": {
+    "arming_us": 0,
+    "child_speed_pct": 100,
+    "cooldown_us": 0,
+    "duration_us": 12012000,
+    "limit": 2,
+    "place_us": 1000000,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "ok",
+   "supports": [],
+   "variant": "more_totems"
+  },
+  {
+   "deployer": "ArtilleryBallistaPlayer",
+   "dps": "6069/5000",
+   "fields": [
+    {
+     "engine": "6069/2000",
+     "field": "child AverageDamage (one use, hit chance included)",
+     "match": true,
+     "note": "PoB rounds damage range ends",
+     "pob": 3.15
+    },
+    {
+     "engine": "2/5",
+     "field": "child Speed (uses per second)",
+     "match": true,
+     "note": "",
+     "pob": 0.4
+    },
+    {
+     "engine": "6069/5000",
+     "field": "child TotalDPS (one totem)",
+     "match": true,
+     "note": "",
+     "pob": 1.26
+    },
+    {
+     "engine": "1",
+     "field": "totem limit",
+     "match": true,
+     "note": "",
+     "pob": 1
+    },
+    {
+     "engine": "3003/250",
+     "field": "totem duration s",
+     "match": true,
+     "note": "",
+     "pob": 12.012
+    },
+    {
+     "engine": "826447/1000000",
+     "field": "placement time ratio to the base variant",
+     "match": true,
+     "note": "",
+     "pob": 0.8264462809917356
+    }
+   ],
+   "level": 10,
+   "plan": {
+    "arming_us": 0,
+    "child_speed_pct": 100,
+    "cooldown_us": 0,
+    "duration_us": 12012000,
+    "limit": 1,
+    "place_us": 826447,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "ok",
+   "supports": [],
+   "variant": "placement"
+  },
+  {
+   "deployer": "ArtilleryBallistaPlayer",
+   "dps": "6069/5000",
+   "fields": [
+    {
+     "engine": "6069/2000",
+     "field": "child AverageDamage (one use, hit chance included)",
+     "match": true,
+     "note": "PoB rounds damage range ends",
+     "pob": 3.15
+    },
+    {
+     "engine": "2/5",
+     "field": "child Speed (uses per second)",
+     "match": true,
+     "note": "",
+     "pob": 0.4
+    },
+    {
+     "engine": "6069/5000",
+     "field": "child TotalDPS (one totem)",
+     "match": true,
+     "note": "",
+     "pob": 1.26
+    },
+    {
+     "engine": "1",
+     "field": "totem limit",
+     "match": true,
+     "note": "",
+     "pob": 1
+    },
+    {
+     "engine": "15609/1000",
+     "field": "totem duration s",
+     "match": true,
+     "note": "",
+     "pob": 15.609
+    },
+    {
+     "engine": "1",
+     "field": "placement time ratio to the base variant",
+     "match": true,
+     "note": "",
+     "pob": 1.0
+    }
+   ],
+   "level": 10,
+   "plan": {
+    "arming_us": 0,
+    "child_speed_pct": 100,
+    "cooldown_us": 0,
+    "duration_us": 15609000,
+    "limit": 1,
+    "place_us": 1000000,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "ok",
+   "supports": [],
+   "variant": "duration"
+  },
+  {
+   "deployer": "ArtilleryBallistaPlayer",
+   "dps": "6069/5000",
+   "fields": [
+    {
+     "engine": "6069/2000",
+     "field": "child AverageDamage (one use, hit chance included)",
+     "match": true,
+     "note": "PoB rounds damage range ends",
+     "pob": 3.15
+    },
+    {
+     "engine": "2/5",
+     "field": "child Speed (uses per second)",
+     "match": true,
+     "note": "",
+     "pob": 0.4
+    },
+    {
+     "engine": "6069/5000",
+     "field": "child TotalDPS (one totem)",
+     "match": true,
+     "note": "",
+     "pob": 1.26
+    },
+    {
+     "engine": "1",
+     "field": "totem limit",
+     "match": true,
+     "note": "",
+     "pob": 1
+    },
+    {
+     "engine": "3003/250",
+     "field": "totem duration s",
+     "match": true,
+     "note": "",
+     "pob": 12.012
+    },
+    {
+     "engine": "138889/250000",
+     "field": "placement time ratio to the base variant",
+     "match": true,
+     "note": "",
+     "pob": 0.5555555555555556
+    }
+   ],
+   "level": 10,
+   "plan": {
+    "arming_us": 0,
+    "child_speed_pct": 100,
+    "cooldown_us": 0,
+    "duration_us": 12012000,
+    "limit": 1,
+    "place_us": 555556,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "ok",
+   "supports": [
+    [
+     "SupportUrgentTotemsPlayer",
+     "Urgent Totems I",
+     1
+    ]
+   ],
+   "variant": "urgent"
+  },
+  {
+   "deployer": "ArtilleryBallistaPlayer",
+   "dps": "4641/2500",
+   "fields": [
+    {
+     "engine": "4641/1000",
+     "field": "child AverageDamage (one use, hit chance included)",
+     "match": true,
+     "note": "PoB rounds damage range ends",
+     "pob": 4.725
+    },
+    {
+     "engine": "2/5",
+     "field": "child Speed (uses per second)",
+     "match": true,
+     "note": "",
+     "pob": 0.4
+    },
+    {
+     "engine": "4641/2500",
+     "field": "child TotalDPS (one totem)",
+     "match": true,
+     "note": "",
+     "pob": 1.89
+    },
+    {
+     "engine": "1",
+     "field": "totem limit",
+     "match": true,
+     "note": "",
+     "pob": 1
+    },
+    {
+     "engine": "3003/250",
+     "field": "totem duration s",
+     "match": true,
+     "note": "",
+     "pob": 12.012
+    },
+    {
+     "engine": "1",
+     "field": "placement time s (not compared: PoB has one base for every totem, the client one per skill)",
+     "match": null,
+     "note": "model difference",
+     "pob": 0.6
+    }
+   ],
+   "level": 20,
+   "plan": {
+    "arming_us": 0,
+    "child_speed_pct": 100,
+    "cooldown_us": 0,
+    "duration_us": 12012000,
+    "limit": 1,
+    "place_us": 1000000,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "ok",
+   "supports": [],
+   "variant": "base"
+  },
+  {
+   "deployer": "ArtilleryBallistaPlayer",
+   "dps": "32487/12500",
+   "fields": [
+    {
+     "engine": "32487/5000",
+     "field": "child AverageDamage (one use, hit chance included)",
+     "match": true,
+     "note": "PoB rounds damage range ends",
+     "pob": 6.3
+    },
+    {
+     "engine": "2/5",
+     "field": "child Speed (uses per second)",
+     "match": true,
+     "note": "",
+     "pob": 0.4
+    },
+    {
+     "engine": "32487/12500",
+     "field": "child TotalDPS (one totem)",
+     "match": true,
+     "note": "",
+     "pob": 2.52
+    },
+    {
+     "engine": "1",
+     "field": "totem limit",
+     "match": true,
+     "note": "",
+     "pob": 1
+    },
+    {
+     "engine": "3003/250",
+     "field": "totem duration s",
+     "match": true,
+     "note": "",
+     "pob": 12.012
+    },
+    {
+     "engine": "1",
+     "field": "placement time ratio to the base variant",
+     "match": true,
+     "note": "",
+     "pob": 1.0
+    }
+   ],
+   "level": 20,
+   "plan": {
+    "arming_us": 0,
+    "child_speed_pct": 100,
+    "cooldown_us": 0,
+    "duration_us": 12012000,
+    "limit": 1,
+    "place_us": 1000000,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "ok",
+   "supports": [],
+   "variant": "totem_damage"
+  },
+  {
+   "deployer": "ArtilleryBallistaPlayer",
+   "dps": "4641/1250",
+   "fields": [
+    {
+     "engine": "4641/1000",
+     "field": "child AverageDamage (one use, hit chance included)",
+     "match": true,
+     "note": "PoB rounds damage range ends",
+     "pob": 4.725
+    },
+    {
+     "engine": "2/5",
+     "field": "child Speed (uses per second)",
+     "match": true,
+     "note": "",
+     "pob": 0.4
+    },
+    {
+     "engine": "4641/2500",
+     "field": "child TotalDPS (one totem)",
+     "match": true,
+     "note": "",
+     "pob": 1.89
+    },
+    {
+     "engine": "2",
+     "field": "totem limit",
+     "match": true,
+     "note": "",
+     "pob": 2
+    },
+    {
+     "engine": "3003/250",
+     "field": "totem duration s",
+     "match": true,
+     "note": "",
+     "pob": 12.012
+    },
+    {
+     "engine": "1",
+     "field": "placement time ratio to the base variant",
+     "match": true,
+     "note": "",
+     "pob": 1.0
+    }
+   ],
+   "level": 20,
+   "plan": {
+    "arming_us": 0,
+    "child_speed_pct": 100,
+    "cooldown_us": 0,
+    "duration_us": 12012000,
+    "limit": 2,
+    "place_us": 1000000,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "ok",
+   "supports": [],
+   "variant": "more_totems"
+  },
+  {
+   "deployer": "ArtilleryBallistaPlayer",
+   "dps": "4641/2500",
+   "fields": [
+    {
+     "engine": "4641/1000",
+     "field": "child AverageDamage (one use, hit chance included)",
+     "match": true,
+     "note": "PoB rounds damage range ends",
+     "pob": 4.725
+    },
+    {
+     "engine": "2/5",
+     "field": "child Speed (uses per second)",
+     "match": true,
+     "note": "",
+     "pob": 0.4
+    },
+    {
+     "engine": "4641/2500",
+     "field": "child TotalDPS (one totem)",
+     "match": true,
+     "note": "",
+     "pob": 1.89
+    },
+    {
+     "engine": "1",
+     "field": "totem limit",
+     "match": true,
+     "note": "",
+     "pob": 1
+    },
+    {
+     "engine": "3003/250",
+     "field": "totem duration s",
+     "match": true,
+     "note": "",
+     "pob": 12.012
+    },
+    {
+     "engine": "826447/1000000",
+     "field": "placement time ratio to the base variant",
+     "match": true,
+     "note": "",
+     "pob": 0.8264462809917356
+    }
+   ],
+   "level": 20,
+   "plan": {
+    "arming_us": 0,
+    "child_speed_pct": 100,
+    "cooldown_us": 0,
+    "duration_us": 12012000,
+    "limit": 1,
+    "place_us": 826447,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "ok",
+   "supports": [],
+   "variant": "placement"
+  },
+  {
+   "deployer": "ArtilleryBallistaPlayer",
+   "dps": "4641/2500",
+   "fields": [
+    {
+     "engine": "4641/1000",
+     "field": "child AverageDamage (one use, hit chance included)",
+     "match": true,
+     "note": "PoB rounds damage range ends",
+     "pob": 4.725
+    },
+    {
+     "engine": "2/5",
+     "field": "child Speed (uses per second)",
+     "match": true,
+     "note": "",
+     "pob": 0.4
+    },
+    {
+     "engine": "4641/2500",
+     "field": "child TotalDPS (one totem)",
+     "match": true,
+     "note": "",
+     "pob": 1.89
+    },
+    {
+     "engine": "1",
+     "field": "totem limit",
+     "match": true,
+     "note": "",
+     "pob": 1
+    },
+    {
+     "engine": "15609/1000",
+     "field": "totem duration s",
+     "match": true,
+     "note": "",
+     "pob": 15.609
+    },
+    {
+     "engine": "1",
+     "field": "placement time ratio to the base variant",
+     "match": true,
+     "note": "",
+     "pob": 1.0
+    }
+   ],
+   "level": 20,
+   "plan": {
+    "arming_us": 0,
+    "child_speed_pct": 100,
+    "cooldown_us": 0,
+    "duration_us": 15609000,
+    "limit": 1,
+    "place_us": 1000000,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "ok",
+   "supports": [],
+   "variant": "duration"
+  },
+  {
+   "deployer": "ArtilleryBallistaPlayer",
+   "dps": "4641/2500",
+   "fields": [
+    {
+     "engine": "4641/1000",
+     "field": "child AverageDamage (one use, hit chance included)",
+     "match": true,
+     "note": "PoB rounds damage range ends",
+     "pob": 4.725
+    },
+    {
+     "engine": "2/5",
+     "field": "child Speed (uses per second)",
+     "match": true,
+     "note": "",
+     "pob": 0.4
+    },
+    {
+     "engine": "4641/2500",
+     "field": "child TotalDPS (one totem)",
+     "match": true,
+     "note": "",
+     "pob": 1.89
+    },
+    {
+     "engine": "1",
+     "field": "totem limit",
+     "match": true,
+     "note": "",
+     "pob": 1
+    },
+    {
+     "engine": "3003/250",
+     "field": "totem duration s",
+     "match": true,
+     "note": "",
+     "pob": 12.012
+    },
+    {
+     "engine": "138889/250000",
+     "field": "placement time ratio to the base variant",
+     "match": true,
+     "note": "",
+     "pob": 0.5555555555555556
+    }
+   ],
+   "level": 20,
+   "plan": {
+    "arming_us": 0,
+    "child_speed_pct": 100,
+    "cooldown_us": 0,
+    "duration_us": 12012000,
+    "limit": 1,
+    "place_us": 555556,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "ok",
+   "supports": [
+    [
+     "SupportUrgentTotemsPlayer",
+     "Urgent Totems I",
+     1
+    ]
+   ],
+   "variant": "urgent"
+  },
+  {
+   "deployer": "ShrapnelTrapThrowPlayer",
+   "dps": "77/80",
+   "fields": [
+    {
+     "engine": null,
+     "field": "unmapped",
+     "match": null,
+     "note": "PoB gives the deployed Shrapnel Trap 6.6 at levels 1, 10 and 20 although its own data scales the multiplier (0.35 at level 1); the cause is unverified, so there is no oracle row",
+     "pob": null
+    }
+   ],
+   "level": 1,
+   "plan": {
+    "arming_us": 400000,
+    "child_speed_pct": 100,
+    "cooldown_us": 3000000,
+    "duration_us": 0,
+    "limit": 5,
+    "place_us": 556000,
+    "stored_uses": 4,
+    "throws": 1
+   },
+   "status": "unmapped",
+   "supports": [],
+   "variant": "base"
+  },
+  {
+   "deployer": "ShrapnelTrapThrowPlayer",
+   "dps": "1001/800",
+   "fields": [
+    {
+     "engine": null,
+     "field": "unmapped",
+     "match": null,
+     "note": "PoB does not apply Trap Damage to the deployed skill (it is not flagged as a trap): no oracle row",
+     "pob": null
+    }
+   ],
+   "level": 1,
+   "plan": {
+    "arming_us": 400000,
+    "child_speed_pct": 100,
+    "cooldown_us": 3000000,
+    "duration_us": 0,
+    "limit": 5,
+    "place_us": 556000,
+    "stored_uses": 4,
+    "throws": 1
+   },
+   "status": "unmapped",
+   "supports": [],
+   "variant": "trap_damage"
+  },
+  {
+   "deployer": "ShrapnelTrapThrowPlayer",
+   "dps": "759/400",
+   "fields": [
+    {
+     "engine": null,
+     "field": "unmapped",
+     "match": null,
+     "note": "PoB gives the deployed Shrapnel Trap 6.6 at levels 1, 10 and 20 although its own data scales the multiplier (0.35 at level 1); the cause is unverified, so there is no oracle row",
+     "pob": null
+    }
+   ],
+   "level": 10,
+   "plan": {
+    "arming_us": 400000,
+    "child_speed_pct": 100,
+    "cooldown_us": 3000000,
+    "duration_us": 0,
+    "limit": 5,
+    "place_us": 556000,
+    "stored_uses": 4,
+    "throws": 1
+   },
+   "status": "unmapped",
+   "supports": [],
+   "variant": "base"
+  },
+  {
+   "deployer": "ShrapnelTrapThrowPlayer",
+   "dps": "9867/4000",
+   "fields": [
+    {
+     "engine": null,
+     "field": "unmapped",
+     "match": null,
+     "note": "PoB does not apply Trap Damage to the deployed skill (it is not flagged as a trap): no oracle row",
+     "pob": null
+    }
+   ],
+   "level": 10,
+   "plan": {
+    "arming_us": 400000,
+    "child_speed_pct": 100,
+    "cooldown_us": 3000000,
+    "duration_us": 0,
+    "limit": 5,
+    "place_us": 556000,
+    "stored_uses": 4,
+    "throws": 1
+   },
+   "status": "unmapped",
+   "supports": [],
+   "variant": "trap_damage"
+  },
+  {
+   "deployer": "ShrapnelTrapThrowPlayer",
+   "dps": "1397/400",
+   "fields": [
+    {
+     "engine": null,
+     "field": "unmapped",
+     "match": null,
+     "note": "PoB gives the deployed Shrapnel Trap 6.6 at levels 1, 10 and 20 although its own data scales the multiplier (0.35 at level 1); the cause is unverified, so there is no oracle row",
+     "pob": null
+    }
+   ],
+   "level": 20,
+   "plan": {
+    "arming_us": 400000,
+    "child_speed_pct": 100,
+    "cooldown_us": 3000000,
+    "duration_us": 0,
+    "limit": 5,
+    "place_us": 556000,
+    "stored_uses": 4,
+    "throws": 1
+   },
+   "status": "unmapped",
+   "supports": [],
+   "variant": "base"
+  },
+  {
+   "deployer": "ShrapnelTrapThrowPlayer",
+   "dps": "18161/4000",
+   "fields": [
+    {
+     "engine": null,
+     "field": "unmapped",
+     "match": null,
+     "note": "PoB does not apply Trap Damage to the deployed skill (it is not flagged as a trap): no oracle row",
+     "pob": null
+    }
+   ],
+   "level": 20,
+   "plan": {
+    "arming_us": 400000,
+    "child_speed_pct": 100,
+    "cooldown_us": 3000000,
+    "duration_us": 0,
+    "limit": 5,
+    "place_us": 556000,
+    "stored_uses": 4,
+    "throws": 1
+   },
+   "status": "unmapped",
+   "supports": [],
+   "variant": "trap_damage"
+  },
+  {
+   "deployer": "FireTrapThrowPlayer",
+   "dps": "121/80",
+   "fields": [
+    {
+     "engine": "363/40",
+     "field": "child AverageDamage (one use, hit chance included)",
+     "match": true,
+     "note": "PoB rounds damage range ends",
+     "pob": 9.35
+    },
+    {
+     "engine": "6",
+     "field": "throw cooldown s",
+     "match": true,
+     "note": "",
+     "pob": 6
+    },
+    {
+     "engine": "5",
+     "field": "trap limit (not compared: PoB's value is 0 here; the client states TrapBaseLimit)",
+     "match": null,
+     "note": "model difference",
+     "pob": 0
+    }
+   ],
+   "level": 1,
+   "plan": {
+    "arming_us": 400000,
+    "child_speed_pct": 100,
+    "cooldown_us": 6000000,
+    "duration_us": 0,
+    "limit": 5,
+    "place_us": 556000,
+    "stored_uses": 2,
+    "throws": 1
+   },
+   "status": "ok",
+   "supports": [],
+   "variant": "base"
+  },
+  {
+   "deployer": "FireTrapThrowPlayer",
+   "dps": "1573/800",
+   "fields": [
+    {
+     "engine": null,
+     "field": "unmapped",
+     "match": null,
+     "note": "PoB does not apply Trap Damage to the deployed skill (it is not flagged as a trap): no oracle row",
+     "pob": null
+    }
+   ],
+   "level": 1,
+   "plan": {
+    "arming_us": 400000,
+    "child_speed_pct": 100,
+    "cooldown_us": 6000000,
+    "duration_us": 0,
+    "limit": 5,
+    "place_us": 556000,
+    "stored_uses": 2,
+    "throws": 1
+   },
+   "status": "unmapped",
+   "supports": [],
+   "variant": "trap_damage"
+  },
+  {
+   "deployer": "FireTrapThrowPlayer",
+   "dps": "2387/800",
+   "fields": [
+    {
+     "engine": "7161/400",
+     "field": "child AverageDamage (one use, hit chance included)",
+     "match": true,
+     "note": "PoB rounds damage range ends",
+     "pob": 18.15
+    },
+    {
+     "engine": "6",
+     "field": "throw cooldown s",
+     "match": true,
+     "note": "",
+     "pob": 6
+    },
+    {
+     "engine": "5",
+     "field": "trap limit (not compared: PoB's value is 0 here; the client states TrapBaseLimit)",
+     "match": null,
+     "note": "model difference",
+     "pob": 0
+    }
+   ],
+   "level": 10,
+   "plan": {
+    "arming_us": 400000,
+    "child_speed_pct": 100,
+    "cooldown_us": 6000000,
+    "duration_us": 0,
+    "limit": 5,
+    "place_us": 556000,
+    "stored_uses": 2,
+    "throws": 1
+   },
+   "status": "ok",
+   "supports": [],
+   "variant": "base"
+  },
+  {
+   "deployer": "FireTrapThrowPlayer",
+   "dps": "31031/8000",
+   "fields": [
+    {
+     "engine": null,
+     "field": "unmapped",
+     "match": null,
+     "note": "PoB does not apply Trap Damage to the deployed skill (it is not flagged as a trap): no oracle row",
+     "pob": null
+    }
+   ],
+   "level": 10,
+   "plan": {
+    "arming_us": 400000,
+    "child_speed_pct": 100,
+    "cooldown_us": 6000000,
+    "duration_us": 0,
+    "limit": 5,
+    "place_us": 556000,
+    "stored_uses": 2,
+    "throws": 1
+   },
+   "status": "unmapped",
+   "supports": [],
+   "variant": "trap_damage"
+  },
+  {
+   "deployer": "FireTrapThrowPlayer",
+   "dps": "2189/400",
+   "fields": [
+    {
+     "engine": "6567/200",
+     "field": "child AverageDamage (one use, hit chance included)",
+     "match": true,
+     "note": "PoB rounds damage range ends",
+     "pob": 33
+    },
+    {
+     "engine": "6",
+     "field": "throw cooldown s",
+     "match": true,
+     "note": "",
+     "pob": 6
+    },
+    {
+     "engine": "5",
+     "field": "trap limit (not compared: PoB's value is 0 here; the client states TrapBaseLimit)",
+     "match": null,
+     "note": "model difference",
+     "pob": 0
+    }
+   ],
+   "level": 20,
+   "plan": {
+    "arming_us": 400000,
+    "child_speed_pct": 100,
+    "cooldown_us": 6000000,
+    "duration_us": 0,
+    "limit": 5,
+    "place_us": 556000,
+    "stored_uses": 2,
+    "throws": 1
+   },
+   "status": "ok",
+   "supports": [],
+   "variant": "base"
+  },
+  {
+   "deployer": "FireTrapThrowPlayer",
+   "dps": "28457/4000",
+   "fields": [
+    {
+     "engine": null,
+     "field": "unmapped",
+     "match": null,
+     "note": "PoB does not apply Trap Damage to the deployed skill (it is not flagged as a trap): no oracle row",
+     "pob": null
+    }
+   ],
+   "level": 20,
+   "plan": {
+    "arming_us": 400000,
+    "child_speed_pct": 100,
+    "cooldown_us": 6000000,
+    "duration_us": 0,
+    "limit": 5,
+    "place_us": 556000,
+    "stored_uses": 2,
+    "throws": 1
+   },
+   "status": "unmapped",
+   "supports": [],
+   "variant": "trap_damage"
+  },
+  {
+   "deployer": "ClusterTrapThrowPlayer",
+   "dps": "125/243",
+   "fields": [
+    {
+     "engine": "33/8",
+     "field": "child AverageDamage (one use, hit chance included)",
+     "match": true,
+     "note": "PoB rounds damage range ends",
+     "pob": 4.4
+    },
+    {
+     "engine": "8019/1000",
+     "field": "throw cooldown s",
+     "match": true,
+     "note": "",
+     "pob": 8.019
+    },
+    {
+     "engine": "5",
+     "field": "trap limit (not compared: PoB's value is 0 here; the client states TrapBaseLimit)",
+     "match": null,
+     "note": "model difference",
+     "pob": 0
+    }
+   ],
+   "level": 1,
+   "plan": {
+    "arming_us": 400000,
+    "child_speed_pct": 100,
+    "cooldown_us": 8019000,
+    "duration_us": 0,
+    "limit": 5,
+    "place_us": 556000,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "ok",
+   "supports": [],
+   "variant": "base"
+  },
+  {
+   "deployer": "ClusterTrapThrowPlayer",
+   "dps": "325/486",
+   "fields": [
+    {
+     "engine": null,
+     "field": "unmapped",
+     "match": null,
+     "note": "PoB does not apply Trap Damage to the deployed skill (it is not flagged as a trap): no oracle row",
+     "pob": null
+    }
+   ],
+   "level": 1,
+   "plan": {
+    "arming_us": 400000,
+    "child_speed_pct": 100,
+    "cooldown_us": 8019000,
+    "duration_us": 0,
+    "limit": 5,
+    "place_us": 556000,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "unmapped",
+   "supports": [],
+   "variant": "trap_damage"
+  },
+  {
+   "deployer": "ClusterTrapThrowPlayer",
+   "dps": "55/54",
+   "fields": [
+    {
+     "engine": "3267/400",
+     "field": "child AverageDamage (one use, hit chance included)",
+     "match": true,
+     "note": "PoB rounds damage range ends",
+     "pob": 8.25
+    },
+    {
+     "engine": "8019/1000",
+     "field": "throw cooldown s",
+     "match": true,
+     "note": "",
+     "pob": 8.019
+    },
+    {
+     "engine": "5",
+     "field": "trap limit (not compared: PoB's value is 0 here; the client states TrapBaseLimit)",
+     "match": null,
+     "note": "model difference",
+     "pob": 0
+    }
+   ],
+   "level": 10,
+   "plan": {
+    "arming_us": 400000,
+    "child_speed_pct": 100,
+    "cooldown_us": 8019000,
+    "duration_us": 0,
+    "limit": 5,
+    "place_us": 556000,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "ok",
+   "supports": [],
+   "variant": "base"
+  },
+  {
+   "deployer": "ClusterTrapThrowPlayer",
+   "dps": "143/108",
+   "fields": [
+    {
+     "engine": null,
+     "field": "unmapped",
+     "match": null,
+     "note": "PoB does not apply Trap Damage to the deployed skill (it is not flagged as a trap): no oracle row",
+     "pob": null
+    }
+   ],
+   "level": 10,
+   "plan": {
+    "arming_us": 400000,
+    "child_speed_pct": 100,
+    "cooldown_us": 8019000,
+    "duration_us": 0,
+    "limit": 5,
+    "place_us": 556000,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "unmapped",
+   "supports": [],
+   "variant": "trap_damage"
+  },
+  {
+   "deployer": "ClusterTrapThrowPlayer",
+   "dps": "905/486",
+   "fields": [
+    {
+     "engine": "5973/400",
+     "field": "child AverageDamage (one use, hit chance included)",
+     "match": true,
+     "note": "PoB rounds damage range ends",
+     "pob": 14.85
+    },
+    {
+     "engine": "8019/1000",
+     "field": "throw cooldown s",
+     "match": true,
+     "note": "",
+     "pob": 8.019
+    },
+    {
+     "engine": "5",
+     "field": "trap limit (not compared: PoB's value is 0 here; the client states TrapBaseLimit)",
+     "match": null,
+     "note": "model difference",
+     "pob": 0
+    }
+   ],
+   "level": 20,
+   "plan": {
+    "arming_us": 400000,
+    "child_speed_pct": 100,
+    "cooldown_us": 8019000,
+    "duration_us": 0,
+    "limit": 5,
+    "place_us": 556000,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "ok",
+   "supports": [],
+   "variant": "base"
+  },
+  {
+   "deployer": "ClusterTrapThrowPlayer",
+   "dps": "2353/972",
+   "fields": [
+    {
+     "engine": null,
+     "field": "unmapped",
+     "match": null,
+     "note": "PoB does not apply Trap Damage to the deployed skill (it is not flagged as a trap): no oracle row",
+     "pob": null
+    }
+   ],
+   "level": 20,
+   "plan": {
+    "arming_us": 400000,
+    "child_speed_pct": 100,
+    "cooldown_us": 8019000,
+    "duration_us": 0,
+    "limit": 5,
+    "place_us": 556000,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "unmapped",
+   "supports": [],
+   "variant": "trap_damage"
+  },
+  {
+   "deployer": "FreezingTrapThrowPlayer",
+   "dps": "11/16",
+   "fields": [
+    {
+     "engine": "33/8",
+     "field": "child AverageDamage (one use, hit chance included)",
+     "match": true,
+     "note": "PoB rounds damage range ends",
+     "pob": 4.4
+    },
+    {
+     "engine": "6",
+     "field": "throw cooldown s",
+     "match": true,
+     "note": "",
+     "pob": 6
+    },
+    {
+     "engine": "5",
+     "field": "trap limit (not compared: PoB's value is 0 here; the client states TrapBaseLimit)",
+     "match": null,
+     "note": "model difference",
+     "pob": 0
+    }
+   ],
+   "level": 1,
+   "plan": {
+    "arming_us": 400000,
+    "child_speed_pct": 100,
+    "cooldown_us": 6000000,
+    "duration_us": 0,
+    "limit": 5,
+    "place_us": 556000,
+    "stored_uses": 2,
+    "throws": 1
+   },
+   "status": "ok",
+   "supports": [],
+   "variant": "base"
+  },
+  {
+   "deployer": "FreezingTrapThrowPlayer",
+   "dps": "143/160",
+   "fields": [
+    {
+     "engine": null,
+     "field": "unmapped",
+     "match": null,
+     "note": "PoB does not apply Trap Damage to the deployed skill (it is not flagged as a trap): no oracle row",
+     "pob": null
+    }
+   ],
+   "level": 1,
+   "plan": {
+    "arming_us": 400000,
+    "child_speed_pct": 100,
+    "cooldown_us": 6000000,
+    "duration_us": 0,
+    "limit": 5,
+    "place_us": 556000,
+    "stored_uses": 2,
+    "throws": 1
+   },
+   "status": "unmapped",
+   "supports": [],
+   "variant": "trap_damage"
+  },
+  {
+   "deployer": "FreezingTrapThrowPlayer",
+   "dps": "1089/800",
+   "fields": [
+    {
+     "engine": "3267/400",
+     "field": "child AverageDamage (one use, hit chance included)",
+     "match": true,
+     "note": "PoB rounds damage range ends",
+     "pob": 8.25
+    },
+    {
+     "engine": "6",
+     "field": "throw cooldown s",
+     "match": true,
+     "note": "",
+     "pob": 6
+    },
+    {
+     "engine": "5",
+     "field": "trap limit (not compared: PoB's value is 0 here; the client states TrapBaseLimit)",
+     "match": null,
+     "note": "model difference",
+     "pob": 0
+    }
+   ],
+   "level": 10,
+   "plan": {
+    "arming_us": 400000,
+    "child_speed_pct": 100,
+    "cooldown_us": 6000000,
+    "duration_us": 0,
+    "limit": 5,
+    "place_us": 556000,
+    "stored_uses": 2,
+    "throws": 1
+   },
+   "status": "ok",
+   "supports": [],
+   "variant": "base"
+  },
+  {
+   "deployer": "FreezingTrapThrowPlayer",
+   "dps": "14157/8000",
+   "fields": [
+    {
+     "engine": null,
+     "field": "unmapped",
+     "match": null,
+     "note": "PoB does not apply Trap Damage to the deployed skill (it is not flagged as a trap): no oracle row",
+     "pob": null
+    }
+   ],
+   "level": 10,
+   "plan": {
+    "arming_us": 400000,
+    "child_speed_pct": 100,
+    "cooldown_us": 6000000,
+    "duration_us": 0,
+    "limit": 5,
+    "place_us": 556000,
+    "stored_uses": 2,
+    "throws": 1
+   },
+   "status": "unmapped",
+   "supports": [],
+   "variant": "trap_damage"
+  },
+  {
+   "deployer": "FreezingTrapThrowPlayer",
+   "dps": "1991/800",
+   "fields": [
+    {
+     "engine": "5973/400",
+     "field": "child AverageDamage (one use, hit chance included)",
+     "match": true,
+     "note": "PoB rounds damage range ends",
+     "pob": 14.85
+    },
+    {
+     "engine": "6",
+     "field": "throw cooldown s",
+     "match": true,
+     "note": "",
+     "pob": 6
+    },
+    {
+     "engine": "5",
+     "field": "trap limit (not compared: PoB's value is 0 here; the client states TrapBaseLimit)",
+     "match": null,
+     "note": "model difference",
+     "pob": 0
+    }
+   ],
+   "level": 20,
+   "plan": {
+    "arming_us": 400000,
+    "child_speed_pct": 100,
+    "cooldown_us": 6000000,
+    "duration_us": 0,
+    "limit": 5,
+    "place_us": 556000,
+    "stored_uses": 2,
+    "throws": 1
+   },
+   "status": "ok",
+   "supports": [],
+   "variant": "base"
+  },
+  {
+   "deployer": "FreezingTrapThrowPlayer",
+   "dps": "25883/8000",
+   "fields": [
+    {
+     "engine": null,
+     "field": "unmapped",
+     "match": null,
+     "note": "PoB does not apply Trap Damage to the deployed skill (it is not flagged as a trap): no oracle row",
+     "pob": null
+    }
+   ],
+   "level": 20,
+   "plan": {
+    "arming_us": 400000,
+    "child_speed_pct": 100,
+    "cooldown_us": 6000000,
+    "duration_us": 0,
+    "limit": 5,
+    "place_us": 556000,
+    "stored_uses": 2,
+    "throws": 1
+   },
+   "status": "unmapped",
+   "supports": [],
+   "variant": "trap_damage"
+  },
+  {
+   "deployer": "ElectrocutionTrapThrowPlayer",
+   "dps": "429/400",
+   "fields": [
+    {
+     "engine": "429/80",
+     "field": "child AverageDamage (one use, hit chance included)",
+     "match": true,
+     "note": "PoB rounds damage range ends",
+     "pob": 5.5
+    },
+    {
+     "engine": "5",
+     "field": "throw cooldown s",
+     "match": true,
+     "note": "",
+     "pob": 5
+    },
+    {
+     "engine": "5",
+     "field": "trap limit (not compared: PoB's value is 0 here; the client states TrapBaseLimit)",
+     "match": null,
+     "note": "model difference",
+     "pob": 0
+    }
+   ],
+   "level": 1,
+   "plan": {
+    "arming_us": 400000,
+    "child_speed_pct": 100,
+    "cooldown_us": 5000000,
+    "duration_us": 0,
+    "limit": 5,
+    "place_us": 556000,
+    "stored_uses": 2,
+    "throws": 1
+   },
+   "status": "ok",
+   "supports": [],
+   "variant": "base"
+  },
+  {
+   "deployer": "ElectrocutionTrapThrowPlayer",
+   "dps": "5577/4000",
+   "fields": [
+    {
+     "engine": null,
+     "field": "unmapped",
+     "match": null,
+     "note": "PoB does not apply Trap Damage to the deployed skill (it is not flagged as a trap): no oracle row",
+     "pob": null
+    }
+   ],
+   "level": 1,
+   "plan": {
+    "arming_us": 400000,
+    "child_speed_pct": 100,
+    "cooldown_us": 5000000,
+    "duration_us": 0,
+    "limit": 5,
+    "place_us": 556000,
+    "stored_uses": 2,
+    "throws": 1
+   },
+   "status": "unmapped",
+   "supports": [],
+   "variant": "trap_damage"
+  },
+  {
+   "deployer": "ElectrocutionTrapThrowPlayer",
+   "dps": "264/125",
+   "fields": [
+    {
+     "engine": "264/25",
+     "field": "child AverageDamage (one use, hit chance included)",
+     "match": true,
+     "note": "PoB rounds damage range ends",
+     "pob": 11
+    },
+    {
+     "engine": "5",
+     "field": "throw cooldown s",
+     "match": true,
+     "note": "",
+     "pob": 5
+    },
+    {
+     "engine": "5",
+     "field": "trap limit (not compared: PoB's value is 0 here; the client states TrapBaseLimit)",
+     "match": null,
+     "note": "model difference",
+     "pob": 0
+    }
+   ],
+   "level": 10,
+   "plan": {
+    "arming_us": 400000,
+    "child_speed_pct": 100,
+    "cooldown_us": 5000000,
+    "duration_us": 0,
+    "limit": 5,
+    "place_us": 556000,
+    "stored_uses": 2,
+    "throws": 1
+   },
+   "status": "ok",
+   "supports": [],
+   "variant": "base"
+  },
+  {
+   "deployer": "ElectrocutionTrapThrowPlayer",
+   "dps": "1716/625",
+   "fields": [
+    {
+     "engine": null,
+     "field": "unmapped",
+     "match": null,
+     "note": "PoB does not apply Trap Damage to the deployed skill (it is not flagged as a trap): no oracle row",
+     "pob": null
+    }
+   ],
+   "level": 10,
+   "plan": {
+    "arming_us": 400000,
+    "child_speed_pct": 100,
+    "cooldown_us": 5000000,
+    "duration_us": 0,
+    "limit": 5,
+    "place_us": 556000,
+    "stored_uses": 2,
+    "throws": 1
+   },
+   "status": "unmapped",
+   "supports": [],
+   "variant": "trap_damage"
+  },
+  {
+   "deployer": "ElectrocutionTrapThrowPlayer",
+   "dps": "1551/400",
+   "fields": [
+    {
+     "engine": "1551/80",
+     "field": "child AverageDamage (one use, hit chance included)",
+     "match": true,
+     "note": "PoB rounds damage range ends",
+     "pob": 19.25
+    },
+    {
+     "engine": "5",
+     "field": "throw cooldown s",
+     "match": true,
+     "note": "",
+     "pob": 5
+    },
+    {
+     "engine": "5",
+     "field": "trap limit (not compared: PoB's value is 0 here; the client states TrapBaseLimit)",
+     "match": null,
+     "note": "model difference",
+     "pob": 0
+    }
+   ],
+   "level": 20,
+   "plan": {
+    "arming_us": 400000,
+    "child_speed_pct": 100,
+    "cooldown_us": 5000000,
+    "duration_us": 0,
+    "limit": 5,
+    "place_us": 556000,
+    "stored_uses": 2,
+    "throws": 1
+   },
+   "status": "ok",
+   "supports": [],
+   "variant": "base"
+  },
+  {
+   "deployer": "ElectrocutionTrapThrowPlayer",
+   "dps": "20163/4000",
+   "fields": [
+    {
+     "engine": null,
+     "field": "unmapped",
+     "match": null,
+     "note": "PoB does not apply Trap Damage to the deployed skill (it is not flagged as a trap): no oracle row",
+     "pob": null
+    }
+   ],
+   "level": 20,
+   "plan": {
+    "arming_us": 400000,
+    "child_speed_pct": 100,
+    "cooldown_us": 5000000,
+    "duration_us": 0,
+    "limit": 5,
+    "place_us": 556000,
+    "stored_uses": 2,
+    "throws": 1
+   },
+   "status": "unmapped",
+   "supports": [],
+   "variant": "trap_damage"
+  }
+ ],
+ "summary": {
+  "ok": 84,
+  "unmapped": 36
+ }
+}

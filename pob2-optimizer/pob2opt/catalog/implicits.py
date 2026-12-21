@@ -129,6 +129,10 @@ def project_implicits(tables: dict, weapons: list) -> list:
 
 
 
+# Weapon implicit mods the client gives no stats: they only display a line (the trap tool names its trap skill).
+DISPLAY_ONLY = ("TrapImplicitDisplay",)
+
+
 def _resolve(weapon: dict, mods: dict, neutral=frozenset()) -> tuple:
     ctx = "weapon"
     dmin = _int(_field(weapon, "damage_min", ctx), ctx + ".damage_min")
@@ -156,6 +160,8 @@ def _resolve(weapon: dict, mods: dict, neutral=frozenset()) -> tuple:
             raise ValueError(f"{mctx}: granted effects unsupported")
         stats = _list(_field(mod, "stats", mctx), mctx + ".stats")
         if not stats:
+            if str(mod.get("mod_id", "")).startswith(DISPLAY_ONLY):
+                continue  # a trap tool's implicit names its trap skill in the item text and has no stat (#333)
             raise ValueError(f"{mctx}: no stats")
         for x in stats:
             stat_id = _str(_field(x, "stat_id", mctx), mctx + ".stat_id")
