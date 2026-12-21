@@ -146,9 +146,10 @@ def gap_losses(maximum, gain_rate, taken_rate, granting_taken, delay_s, tau, loc
     c = rho / kappa
     # S = sum over further stretches c^i fresh^(*i): S = e0 + c fresh * S, solved in order of n (fresh[0] > 0)
     s = [0.0] * (m + 1)
-    for n in range(m + 1):
+    for n in range(m):
         acc = (1.0 if n == 0 else 0.0) + c * sum(fresh[j] * s[n - j] for j in range(1, n + 1))
         s[n] = acc / (1 - c * fresh[0])
+    s[m] = max(0.0, 1 / (1 - c) - sum(s[:m]))  # m or more losses: the rest of the total mass
     total = _capped_convolve(first, s, m)
     norm = sum(total)
     dist = [x / norm for x in total]

@@ -338,3 +338,26 @@ def test_one_kill_grants_one_random_charge_a_poisson_split():
 
 def test_shared_expiry_is_the_default():
     assert up.Scenario().expiry == "shared"
+
+
+def test_losses_beyond_the_maximum_over_several_stretches_empty_the_rage():
+    # Hits taken that grant no Rage split a gap into stretches; the averages of `scripts/check_rage_simulation.py` (4,000,000 s each).
+    avg = lambda d: sum(k * p for k, p in enumerate(d))  # noqa: E731
+    assert avg(rage.distribution(10, 0.4, 2, 0.2, 0.2, 0, 600, 1.0, 0.5)) == pytest.approx(2.192, abs=0.01)
+    assert avg(rage.distribution(30, 0.3, 3, 0.0, 0.5, 0, 300, 4.0, 0.5)) == pytest.approx(27.933, abs=0.03)
+    # the loss counts of a gap: the mean number of losses capped at 2 does not depend on where the count is capped
+    small, large = (rage.gap_losses(m, 0.3, 0.5, False, 1.0, 0.2, 0.5)[0] for m in (2, 200))
+    assert small == pytest.approx([large[0], large[1], sum(large[2:])])
+
+
+def test_rage_raises_the_weighted_dps_of_a_consuming_skill(charged):
+    from test_charge_generators import consuming_scorer, flicker
+    sc = consuming_scorer(snap4())
+    gen = ("add_power_charge_on_skill_hit_%", 100, "every strike")
+    plain = sc.score_uptime(flicker(3), bare(), up.Scenario(10, stats=(gen,), enemy_hits=False))
+    out = sc.score_uptime(flicker(3), bare(), up.Scenario(10, stats=(gen, ("base_gain_x_rage_on_hit", 10, "x")), enemy_hits=False))
+    assert plain.rage is None and out.rage["effect_weighted"] and out.rage["average"] > 0
+    assert out.consuming["charges_per_use"] == plain.consuming["charges_per_use"]
+    assert out.weighted_dps == pytest.approx(plain.weighted_dps * out.rage["expected_attack_multiplier"]) and out.weighted_dps > plain.weighted_dps
+    declared = sc.score_uptime(flicker(3), bare(), up.Scenario(10, stats=(gen,), counts={"rage": (20, "declared")}, enemy_hits=False))
+    assert declared.weighted_dps == pytest.approx(plain.weighted_dps * 1.2)

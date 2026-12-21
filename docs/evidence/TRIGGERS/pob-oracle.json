@@ -819,6 +819,547 @@
    ],
    "supports": [],
    "weapon": "mace"
+  },
+  {
+   "class": "Witch",
+   "enemy_level": 20,
+   "id": "coea-fireball-spark-rare-l20",
+   "info": {
+    "level": 20,
+    "power": 20
+   },
+   "level": 90,
+   "meta": "Cast on Elemental Ailment",
+   "meta_level": 20,
+   "out": {
+    "source": {
+     "AverageDamage": 123.715,
+     "Cooldown": null,
+     "CritChance": 9,
+     "CritMultiplier": 2,
+     "EnemyAilmentThreshold": 275,
+     "EnergyPerSecond": null,
+     "HitChance": 100,
+     "HitSpeed": null,
+     "MaxEnergy": null,
+     "PreEffectiveCritChance": 9,
+     "SkillTriggerRate": null,
+     "Speed": 1.4285714285714,
+     "Time": 0.7,
+     "TotalDPS": 176.73571428571,
+     "TotalDot": 0,
+     "TriggerRateCap": null
+    },
+    "triggered": {
+     "AverageDamage": 355.775,
+     "Cooldown": null,
+     "CritChance": 7,
+     "CritMultiplier": 2,
+     "EnemyAilmentThreshold": 275,
+     "EnergyPerSecond": 1.2612503246753,
+     "HitChance": 100,
+     "HitSpeed": null,
+     "MaxEnergy": 120,
+     "PreEffectiveCritChance": 7,
+     "SkillTriggerRate": 0.010041801948052,
+     "Speed": 0.010041801948052,
+     "Time": 99.583720648264,
+     "TotalDPS": 3.5726220880682,
+     "TotalDot": 0,
+     "TriggerRateCap": null
+    }
+   },
+   "picked": {
+    "level": 20,
+    "message": "Cast on Elemental Ailment's Trigger: Spark"
+   },
+   "power": 5,
+   "source": [
+    "Spark",
+    20
+   ],
+   "spells": [
+    [
+     "Fireball",
+     20
+    ]
+   ],
+   "supports": [],
+   "weapon": null
+  },
+  {
+   "class": "Witch",
+   "enemy_level": 70,
+   "id": "coea-fireball-spark-unique-l70",
+   "info": {
+    "level": 70,
+    "power": 20
+   },
+   "level": 90,
+   "meta": "Cast on Elemental Ailment",
+   "meta_level": 20,
+   "out": {
+    "source": {
+     "AverageDamage": 123.715,
+     "Cooldown": null,
+     "CritChance": 9,
+     "CritMultiplier": 2,
+     "EnemyAilmentThreshold": 18272,
+     "EnergyPerSecond": null,
+     "HitChance": 100,
+     "HitSpeed": null,
+     "MaxEnergy": null,
+     "PreEffectiveCritChance": 9,
+     "SkillTriggerRate": null,
+     "Speed": 1.4285714285714,
+     "Time": 0.7,
+     "TotalDPS": 176.73571428571,
+     "TotalDot": 0,
+     "TriggerRateCap": null
+    },
+    "triggered": {
+     "AverageDamage": 355.775,
+     "Cooldown": null,
+     "CritChance": 7,
+     "CritMultiplier": 2,
+     "EnemyAilmentThreshold": 18272,
+     "EnergyPerSecond": 0.075929036621216,
+     "HitChance": 100,
+     "HitSpeed": null,
+     "MaxEnergy": 120,
+     "PreEffectiveCritChance": 7,
+     "SkillTriggerRate": 0.00060453054634726,
+     "Speed": 0.00060453054634726,
+     "Time": 1654.1761306228,
+     "TotalDPS": 0.2150768551267,
+     "TotalDot": 0,
+     "TriggerRateCap": null
+    }
+   },
+   "picked": {
+    "level": 20,
+    "message": "Cast on Elemental Ailment's Trigger: Spark"
+   },
+   "power": 20,
+   "source": [
+    "Spark",
+    20
+   ],
+   "spells": [
+    [
+     "Fireball",
+     20
+    ]
+   ],
+   "supports": [],
+   "weapon": null
+  },
+  {
+   "class": "Witch",
+   "enemy_level": 20,
+   "id": "coea-fireball-frostbolt-rare-l20",
+   "info": {
+    "level": 20,
+    "power": 20
+   },
+   "level": 90,
+   "meta": "Cast on Elemental Ailment",
+   "meta_level": 20,
+   "out": {
+    "source": {
+     "AverageDamage": 201.6,
+     "Cooldown": null,
+     "CritChance": 12,
+     "CritMultiplier": 2,
+     "EnemyAilmentThreshold": 275,
+     "EnergyPerSecond": null,
+     "HitChance": 100,
+     "HitSpeed": null,
+     "MaxEnergy": null,
+     "PreEffectiveCritChance": 12,
+     "SkillTriggerRate": null,
+     "Speed": 1.25,
+     "Time": 0.8,
+     "TotalDPS": 252,
+     "TotalDot": 0,
+     "TriggerRateCap": null
+    },
+    "triggered": {
+     "AverageDamage": 355.775,
+     "Cooldown": null,
+     "CritChance": 7,
+     "CritMultiplier": 2,
+     "EnemyAilmentThreshold": 275,
+     "EnergyPerSecond": 1.1278735632184,
+     "HitChance": 100,
+     "HitSpeed": null,
+     "MaxEnergy": 120,
+     "PreEffectiveCritChance": 7,
+     "SkillTriggerRate": 0.007183908045977,
+     "Speed": 0.007183908045977,
+     "Time": 139.2,
+     "TotalDPS": 2.5558548850575,
+     "TotalDot": 0,
+     "TriggerRateCap": null
+    }
+   },
+   "picked": {
+    "level": 20,
+    "message": "Cast on Elemental Ailment's Trigger: Frostbolt"
+   },
+   "power": 5,
+   "source": [
+    "Frostbolt",
+    20
+   ],
+   "spells": [
+    [
+     "Fireball",
+     20
+    ]
+   ],
+   "supports": [],
+   "weapon": null
+  },
+  {
+   "class": "Witch",
+   "enemy_level": 20,
+   "id": "coea-spark-fireball-rare-l20",
+   "info": {
+    "level": 20,
+    "power": 20
+   },
+   "level": 90,
+   "meta": "Cast on Elemental Ailment",
+   "meta_level": 20,
+   "out": {
+    "source": {
+     "AverageDamage": 355.775,
+     "Cooldown": null,
+     "CritChance": 7,
+     "CritMultiplier": 2,
+     "EnemyAilmentThreshold": 275,
+     "EnergyPerSecond": null,
+     "HitChance": 100,
+     "HitSpeed": null,
+     "MaxEnergy": null,
+     "PreEffectiveCritChance": 7,
+     "SkillTriggerRate": null,
+     "Speed": 0.83333333333333,
+     "Time": 1.2,
+     "TotalDPS": 296.47916666667,
+     "TotalDot": 0,
+     "TriggerRateCap": null
+    },
+    "triggered": {
+     "AverageDamage": 123.715,
+     "Cooldown": null,
+     "CritChance": 9,
+     "CritMultiplier": 2,
+     "EnemyAilmentThreshold": 275,
+     "EnergyPerSecond": 6.5416666666667,
+     "HitChance": 100,
+     "HitSpeed": null,
+     "MaxEnergy": 70,
+     "PreEffectiveCritChance": 9,
+     "SkillTriggerRate": 0.092592592592593,
+     "Speed": 0.092592592592593,
+     "Time": 10.8,
+     "TotalDPS": 11.455092592593,
+     "TotalDot": 0,
+     "TriggerRateCap": null
+    }
+   },
+   "picked": {
+    "level": 20,
+    "message": "Cast on Elemental Ailment's Trigger: Fireball"
+   },
+   "power": 5,
+   "source": [
+    "Fireball",
+    20
+   ],
+   "spells": [
+    [
+     "Spark",
+     20
+    ]
+   ],
+   "supports": [],
+   "weapon": null
+  },
+  {
+   "class": "Witch",
+   "enemy_level": 84,
+   "id": "coea-spark-fireball-unique-l84",
+   "info": {
+    "level": 84,
+    "power": 20
+   },
+   "level": 90,
+   "meta": "Cast on Elemental Ailment",
+   "meta_level": 20,
+   "out": {
+    "source": {
+     "AverageDamage": 355.775,
+     "Cooldown": null,
+     "CritChance": 7,
+     "CritMultiplier": 2,
+     "EnemyAilmentThreshold": 77079,
+     "EnergyPerSecond": null,
+     "HitChance": 100,
+     "HitSpeed": null,
+     "MaxEnergy": null,
+     "PreEffectiveCritChance": 7,
+     "SkillTriggerRate": null,
+     "Speed": 0.83333333333333,
+     "Time": 1.2,
+     "TotalDPS": 296.47916666667,
+     "TotalDot": 0,
+     "TriggerRateCap": null
+    },
+    "triggered": {
+     "AverageDamage": 123.715,
+     "Cooldown": null,
+     "CritChance": 9,
+     "CritMultiplier": 2,
+     "EnemyAilmentThreshold": 77079,
+     "EnergyPerSecond": 0.00071800072364428,
+     "HitChance": 100,
+     "HitSpeed": null,
+     "MaxEnergy": 70,
+     "PreEffectiveCritChance": 9,
+     "SkillTriggerRate": 1.0257153194918e-05,
+     "Speed": 1.0257153194918e-05,
+     "Time": 97492.937952358,
+     "TotalDPS": 0.0012689637075093,
+     "TotalDot": 0,
+     "TriggerRateCap": null
+    }
+   },
+   "picked": {
+    "level": 20,
+    "message": "Cast on Elemental Ailment's Trigger: Fireball"
+   },
+   "power": 20,
+   "source": [
+    "Fireball",
+    20
+   ],
+   "spells": [
+    [
+     "Spark",
+     20
+    ]
+   ],
+   "supports": [],
+   "weapon": null
+  },
+  {
+   "class": "Witch",
+   "enemy_level": 20,
+   "id": "invocation-fireball-spark-rare-l20",
+   "info": {
+    "level": 20,
+    "power": 20
+   },
+   "level": 90,
+   "meta": "Elemental Invocation",
+   "meta_level": 20,
+   "out": {
+    "source": {
+     "AverageDamage": 123.715,
+     "Cooldown": null,
+     "CritChance": 9,
+     "CritMultiplier": 2,
+     "EnemyAilmentThreshold": 275,
+     "EnergyPerSecond": null,
+     "HitChance": 100,
+     "HitSpeed": null,
+     "MaxEnergy": null,
+     "PreEffectiveCritChance": 9,
+     "SkillTriggerRate": null,
+     "Speed": 1.4285714285714,
+     "Time": 0.7,
+     "TotalDPS": 176.73571428571,
+     "TotalDot": 0,
+     "TriggerRateCap": null
+    },
+    "triggered": {
+     "AverageDamage": 355.775,
+     "Cooldown": null,
+     "CritChance": 7,
+     "CritMultiplier": 2,
+     "EnemyAilmentThreshold": 275,
+     "EnergyPerSecond": 1.3496181818182,
+     "HitChance": 100,
+     "HitSpeed": null,
+     "MaxEnergy": 120,
+     "PreEffectiveCritChance": 7,
+     "SkillTriggerRate": 0.011246818181818,
+     "Speed": 0.011246818181818,
+     "Time": 88.914036293093,
+     "TotalDPS": 4.0013367386364,
+     "TotalDot": 0,
+     "TriggerRateCap": 17.316017316017
+    }
+   },
+   "picked": {
+    "level": 20,
+    "message": "Elemental Invocation's Trigger: Spark"
+   },
+   "power": 5,
+   "source": [
+    "Spark",
+    20
+   ],
+   "spells": [
+    [
+     "Fireball",
+     20
+    ]
+   ],
+   "supports": [],
+   "weapon": null
+  },
+  {
+   "class": "Witch",
+   "enemy_level": 70,
+   "id": "invocation-fireball-spark-unique-l70",
+   "info": {
+    "level": 70,
+    "power": 20
+   },
+   "level": 90,
+   "meta": "Elemental Invocation",
+   "meta_level": 20,
+   "out": {
+    "source": {
+     "AverageDamage": 123.715,
+     "Cooldown": null,
+     "CritChance": 9,
+     "CritMultiplier": 2,
+     "EnemyAilmentThreshold": 18272,
+     "EnergyPerSecond": null,
+     "HitChance": 100,
+     "HitSpeed": null,
+     "MaxEnergy": null,
+     "PreEffectiveCritChance": 9,
+     "SkillTriggerRate": null,
+     "Speed": 1.4285714285714,
+     "Time": 0.7,
+     "TotalDPS": 176.73571428571,
+     "TotalDot": 0,
+     "TriggerRateCap": null
+    },
+    "triggered": {
+     "AverageDamage": 355.775,
+     "Cooldown": null,
+     "CritChance": 7,
+     "CritMultiplier": 2,
+     "EnemyAilmentThreshold": 18272,
+     "EnergyPerSecond": 0.081248905429072,
+     "HitChance": 100,
+     "HitSpeed": null,
+     "MaxEnergy": 120,
+     "PreEffectiveCritChance": 7,
+     "SkillTriggerRate": 0.00067707421190893,
+     "Speed": 0.00067707421190893,
+     "Time": 1476.9429737704,
+     "TotalDPS": 0.2408860777419,
+     "TotalDot": 0,
+     "TriggerRateCap": 17.316017316017
+    }
+   },
+   "picked": {
+    "level": 20,
+    "message": "Elemental Invocation's Trigger: Spark"
+   },
+   "power": 20,
+   "source": [
+    "Spark",
+    20
+   ],
+   "spells": [
+    [
+     "Fireball",
+     20
+    ]
+   ],
+   "supports": [],
+   "weapon": null
+  },
+  {
+   "class": "Witch",
+   "enemy_level": 20,
+   "id": "invocation-spark-fireball-retention-l20",
+   "info": {
+    "level": 20,
+    "power": 20
+   },
+   "level": 90,
+   "meta": "Elemental Invocation",
+   "meta_level": 20,
+   "out": {
+    "source": {
+     "AverageDamage": 355.775,
+     "Cooldown": null,
+     "CritChance": 7,
+     "CritMultiplier": 2,
+     "EnemyAilmentThreshold": 275,
+     "EnergyPerSecond": null,
+     "HitChance": 100,
+     "HitSpeed": null,
+     "MaxEnergy": null,
+     "PreEffectiveCritChance": 7,
+     "SkillTriggerRate": null,
+     "Speed": 0.83333333333333,
+     "Time": 1.2,
+     "TotalDPS": 296.47916666667,
+     "TotalDot": 0,
+     "TriggerRateCap": null
+    },
+    "triggered": {
+     "AverageDamage": 123.715,
+     "Cooldown": null,
+     "CritChance": 9,
+     "CritMultiplier": 2,
+     "EnemyAilmentThreshold": 275,
+     "EnergyPerSecond": 7,
+     "HitChance": 100,
+     "HitSpeed": null,
+     "MaxEnergy": 70,
+     "PreEffectiveCritChance": 9,
+     "SkillTriggerRate": 0.12121212121212,
+     "Speed": 0.12121212121212,
+     "Time": 8.25,
+     "TotalDPS": 14.995757575758,
+     "TotalDot": 0,
+     "TriggerRateCap": 34.632034632035
+    }
+   },
+   "picked": {
+    "level": 20,
+    "message": "Elemental Invocation's Trigger: Fireball"
+   },
+   "power": 5,
+   "source": [
+    "Fireball",
+    20
+   ],
+   "spells": [
+    [
+     "Spark",
+     20
+    ]
+   ],
+   "supports": [
+    [
+     "Energy Retention",
+     1
+    ]
+   ],
+   "weapon": null
   }
  ]
 }
