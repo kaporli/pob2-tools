@@ -11,13 +11,13 @@ Steam build 27491293, schema `b7b9b258...`. Snapshot hashes (SHA-256): `client_s
 
 | Category | Coverage | modeled | modeled_declared | partial | conditional | neutral | ignored | gate | missing | Units |
 |---|---|---|---|---|---|---|---|---|---|---|
-| overall (pooled, CI tracked) | 27.54% | 7951 | 107 | 425 | 625 | 34 | 102 | 2 | 19621 | 28867 |
+| overall (pooled, CI tracked) | 29.35% | 8473 | 107 | 681 | 625 | 34 | 102 | 2 | 18843 | 28867 |
 | skills | 10.09% | 765 | 0 | 12 | 0 | 0 | 0 | 0 | 6808 | 7585 |
 | supports | 9.82% | 152 | 0 | 10 | 0 | 34 | 102 | 2 | 1248 | 1548 |
-| mods (rollable, unique, implicit, runes, soul cores) | 34.72% | 4589 | 11 | 323 | 289 | 0 | 0 | 0 | 8005 | 13217 |
-| passives (tree, ascendancies, keystones) | 37.52% | 2445 | 96 | 80 | 336 | 0 | 0 | 0 | 3560 | 6517 |
-| balanced (mean of the four) | 23.04% | | | | | | | | | |
-| mechanic families (mean of 35) | 22.34% | | | | | | | | | |
+| mods (rollable, unique, implicit, runes, soul cores) | 36.73% | 4855 | 11 | 555 | 289 | 0 | 0 | 0 | 7507 | 13217 |
+| passives (tree, ascendancies, keystones) | 41.45% | 2701 | 96 | 104 | 336 | 0 | 0 | 0 | 3280 | 6517 |
+| balanced (mean of the four) | 24.52% | | | | | | | | | |
+| mechanic families (mean of 35) | 24.17% | | | | | | | | | |
 
 Statuses: `partial` is scored only in an opt-in model (Mana) or a mix; `conditional` needs a condition nothing evaluates;
 `neutral`, `ignored` and `gate` are support stats the catalog sets apart and does not apply; `missing` has no reader, no consumer
@@ -40,11 +40,23 @@ Groups: item prefix mods 42.38%, item suffix 23.54%, item unique 23.28%, item im
 
 ## Change in #351 (Spirit, reservation and auras)
 
-Against main before this PR (overall 27.06%, modeled 7811, mods 33.89%, passives 37.06%, balanced 22.71%, families mean 22.07%): overall 27.54%
-(modeled 7951), mods 34.72%, passives 37.52%, skills 10.09%, balanced 23.04%, families mean 22.34%. The "auras, buffs and reservation" family rose
-by 140 modeled units. A stat counts as modeled when `ClientScorer` (opt-in, `hashes={"spirit": ...}`) consumes it in the Spirit pool, the reservation of
-a skill or its efficiency (`catalog.spirit_reservation.READ`); stats the client names and the model does not read stay missing. Spec
+Against main before this PR (overall 28.81%, modeled 8316, balanced 24.16%, families mean 23.86%): overall 29.35% (modeled 8473, +157), balanced
+24.52%, families mean 24.17%. The "auras, buffs and reservation" family went from 2.44% (37 of 1519 units) to 11.92% (181). A stat counts as modeled
+when `ClientScorer` (opt-in, `hashes={"spirit": ...}`) consumes it in the Spirit pool, the reservation of a skill, its efficiency or the minion and
+Life reservation (`catalog.spirit_reservation.READ`); stats the client names and the model does not read stay missing. Spec
 `docs/specs/spirit-reservation.md`, evidence `docs/evidence/spirit-reservation/`.
+
+## Change in #354 (leech, regeneration and recovery)
+
+Against main before this PR (overall 27.06%, modeled 7811, partial 425, mods 33.89%, passives 37.06%, balanced 22.71%, families mean 22.07%):
+overall 28.81% (modeled 8316, partial 681), mods 35.81%, passives 40.91%, skills 10.09%, balanced 24.16%, families mean 23.86%. The "leech,
+regeneration and recovery" family went from 0% (0 of 1168 units) to 36.13% modeled (422 units), and 256 more units are partial. A mod or passive
+stat counts as modeled when `ClientScorer(leech=)` reads it for every build (`combat.leech.claims`): leech amount and speed increases, instant leech
+percent, cannot leech, conversion, Life and Mana regeneration, Energy Shield recharge rate and delay, recovery rates. A stat read only in a case is
+`partial` with its reason (`combat.leech.partial_claims`): leech and recovery on hit by attack or spell scope, local weapon stats from the striking
+weapon, also and instead damage types, and recovery on kill, which needs a declared kill rate. Conditional stats (while stationary, on block, per rage),
+thorns, overflow, the Vaal Pact keystone (modeled in the score but left to the keystone rules here) and the stats of skills and supports stay as they were.
+Spec `docs/specs/leech.md`, reference checks `docs/evidence/leech/`.
 
 ## Change in #345 (stun, heavy stun, poise, daze and pin)
 
@@ -93,20 +105,20 @@ overall 27.06% (modeled 7811, modeled_declared 107, conditional 625), mods 33.89
 | Rank | Package | Stats | Units |
 |---|---|---|---|
 | 1 | triggers and meta skills | 604 | 1534 |
-| 2 | auras, buffs and reservation | 603 | 1347 |
-| 3 | minions and companions | 601 | 1441 |
+| 2 | minions and companions | 601 | 1440 |
+| 3 | auras, buffs and reservation | 595 | 1338 |
 | 4 | charges and resource economy | 392 | 864 |
 | 5 | shock, freeze, chill and electrocute | 322 | 793 |
-| 6 | item properties | 275 | 465 |
-| 7 | totems, ballistae and banners | 261 | 637 |
+| 6 | item properties | 270 | 460 |
+| 7 | totems, ballistae and banners | 260 | 636 |
 | 8 | stun, pin and crowd control | 233 | 511 |
 | 9 | traps and mines | 231 | 635 |
 | 10 | light, visuals and other utility | 228 | 1235 |
 | 11 | skill timing: cooldown, duration, speed, cost | 225 | 661 |
-| 12 | flasks and charms | 224 | 354 |
-| 13 | leech, regeneration and recovery | 223 | 1168 |
-| 14 | bleeding and poison | 212 | 586 |
-| 15 | projectiles, chain and fork | 211 | 803 |
+| 12 | flasks and charms | 223 | 353 |
+| 13 | bleeding and poison | 212 | 586 |
+| 14 | projectiles, chain and fork | 211 | 803 |
+| 15 | leech, regeneration and recovery | 202 | 746 |
 
 The full table, the groups and the family coverage are in `coverage-map.md`. "conditions and enemy states" holds every conditional unit:
 the work is evaluating the condition, not the stat. "light, visuals and other utility" is the family of stats whose id names art,

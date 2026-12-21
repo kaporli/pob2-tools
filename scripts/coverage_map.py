@@ -301,6 +301,14 @@ def spirit_claims():
     return spirit_reservation.claims()
 
 
+def leech_claims():
+    """{stat id: reader} the opt-in leech, regeneration and recovery model (`combat.leech`, `ClientScorer(leech=)`, #354) consumes from
+    the nodes and worn items: (modeled, partial) as {stat id: reader} and {stat id: (reader, reason)}. A stat read only for one scope, for the
+    striking weapon or with a declared kill rate is partial. Skill and support stats of the same ids and the Vaal Pact keystone are not claimed."""
+    from pob2opt.combat import leech
+    return leech.claims(), leech.partial_claims()
+
+
 def family_of(stat, text=""):
     """(family, package text) of a stat id and its English description."""
     hay = stat + " | " + text
@@ -446,6 +454,7 @@ def analyse(data, lex_version=2):
     words = {k: _english(v) for k, v in texts.items()}
     claims_skill, claims_gear = skill_claims(), gear_claims()
     claims_elemental = elemental_claims()
+    claims_leech, claims_leech_partial = leech_claims()
     claims_spirit = spirit_claims()
     claims_skill = {**claims_spirit, **claims_elemental, **claims_skill}
     dep = deployed_claims(data.get("deployables"))
@@ -466,6 +475,10 @@ def analyse(data, lex_version=2):
                 memo[stat] = ("modeled", claims_elemental[stat], "")
             elif stat in claims_spirit:
                 memo[stat] = ("modeled", claims_spirit[stat], "")
+            elif stat in claims_leech:
+                memo[stat] = ("modeled", claims_leech[stat], "")
+            elif stat in claims_leech_partial:
+                memo[stat] = ("partial", *claims_leech_partial[stat])
             elif stat in dep["mod_stats"]:
                 memo[stat] = ("modeled", "combat/deployables.py (opt-in deployables model)", "")
             elif k:  # a keystone granted by a node, an item or a jewel arrives as a FLAG row read by the keystone rules
