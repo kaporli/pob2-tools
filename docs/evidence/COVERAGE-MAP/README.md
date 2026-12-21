@@ -35,6 +35,14 @@ Groups: item prefix mods 42.38%, item suffix 23.54%, item unique 23.28%, item im
 1.84%, keystone 15.79%. Skills: hit skills 19.49% of their stats (gems), item-granted
 19.28%, ascendancy-granted 30.30%; minion delivery 0.86% to 4.49% by grant (the stats the opt-in minion model reads), other delivery and effect families 0%. Deployed skills (#333): the nine oracle-compared deployers, their hit children, four mod stats and one support stat are modeled in the opt-in deployables model (18.86% to 19.12% overall; only stats a scorer path consumes as numbers; `docs/specs/deployables.md`).
 
+## Change in #352 (item properties)
+
+Against main before this PR (overall 20.16%, modeled 5819, mods 27.11%, passives 20.24%, skills 10.09%, balanced 16.81%, families mean 18.81%):
+overall 20.58% (modeled 5941), mods 27.99%, passives 20.33%, skills 10.09%, balanced 17.06%, families mean 19.41%. The "item properties" family went from
+28.57% (174 of 609 units) to 42.11% (259 of 615). A stat counts as modeled when a scorer path consumes it (`hashes={"item_properties": ...}`): the requirement
+check, the stats per socket filled and per corrupted item (only where the stripped text gives rows a consumer reads), the alternate quality that sets a local
+weapon stat, and the stats `catalog.socketables` and `catalog.item_quality` already read. The rest carries its reason in `catalog.item_properties`. Spec: `docs/specs/item-properties.md`.
+
 ## Change in #344 (shock, chill, freeze and electrocute)
 
 Against main before this PR (overall 19.14%, modeled 5524, mods 26.13%, passives 17.78%, skills 10.02%, balanced 15.94%, families mean 17.92%):

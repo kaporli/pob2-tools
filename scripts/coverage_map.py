@@ -287,6 +287,14 @@ def elemental_claims():
     return {s: "elemental ailment model (opt-in, score_elemental)" for s in elemental_ailments.VOCAB}
 
 
+def itemprop_claims(stats):
+    """{stat id: (status, reader, reason)} the opt-in item properties (`catalog.item_properties`, #352) consume. `stats` is the
+    collection's {stat: {"row", "entry"}}. A stat is modeled when a scorer path reads it (rows applied by a consumer, a local weapon
+    stat, the requirement check, the quality limit, the effect of socketed items); the others carry the reason."""
+    from pob2opt.catalog import item_properties
+    return item_properties.claims({s: {"row": v["row"], "entry": v["entry"]} for s, v in stats.items()})
+
+
 def family_of(stat, text=""):
     """(family, package text) of a stat id and its English description."""
     hay = stat + " | " + text
@@ -389,6 +397,7 @@ def analyse(data, lex_version=2):
     words = {k: _english(v) for k, v in texts.items()}
     claims_skill, claims_gear = skill_claims(), gear_claims()
     claims_elemental = elemental_claims()
+    claims_itemprops = itemprop_claims(data["stats"])
     claims_skill = {**claims_elemental, **claims_skill}
     dep = deployed_claims(data.get("deployables"))
     flask_own, flask_global, flask_part_own, flask_part_global = flask_claims()
@@ -405,6 +414,8 @@ def analyse(data, lex_version=2):
                 memo[stat] = ("modeled", claims_minion_mod[stat], "")
             elif stat in claims_elemental:
                 memo[stat] = ("modeled", claims_elemental[stat], "")
+            elif stat in claims_itemprops:
+                memo[stat] = claims_itemprops[stat]
             elif stat in dep["mod_stats"]:
                 memo[stat] = ("modeled", "combat/deployables.py (opt-in deployables model)", "")
             elif k:  # a keystone granted by a node, an item or a jewel arrives as a FLAG row read by the keystone rules
