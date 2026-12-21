@@ -1,0 +1,329 @@
+{
+ "build": {
+  "class": "Witch",
+  "enemy_level": 82,
+  "level": 90,
+  "nodes": [
+   342,
+   644,
+   917,
+   1525,
+   1628,
+   2393
+  ],
+  "skill": "FireballPlayer",
+  "skill_level": 20
+ },
+ "pins": {
+  "armour": "1b9e2eb9d2b44eb21ca3f4ea8ad4d5d9d4f2b039e932baa1e2f52f0d51f6155b",
+  "charges": "e0faffe6fe6e30f8fe1110fac2c464bd354f27601da1e3c634ea00fa09f19c9a",
+  "class_base": "01f0657d11f7ebf2140c910f52878de415a4b5ff0d8cca92c041a7aaf318b0cf",
+  "constants": "6eb8b1b7eb8c021a0fcf364441acbaf9d9274976a96a07da3cf2653ddad6ea5b",
+  "conversions": "9011172d1174756786dd947b866c458e3778b5008fb43b830fba6c6b431bbbc4",
+  "cost": "449818cefcbd473b2c59d11bfa110c4af74493e074462e6486812f6a6a5c79d3",
+  "damage": "0635adbb69d0a73de4aa0d215b419ee9a7e89af862ca199ca64de6f657702d9b",
+  "gear": "188fa6d2bc309a14a9ac403fc2868581c096bff8476d9123cda26a1155851af8",
+  "jewels": "23184289b9b7305c429ad3b5ed66d5eb3c7cdd02f4e8007f3eb7798a965ebbed",
+  "keystones": "7501e7ae297df0cab7c58714325a978121d65f8fe40679c028ce07903d6bed72",
+  "mages_legacy": "ee8775608e520e345f97bf39d8503db2f0cc277700f84f6c57038bebbf31d653",
+  "marks": "dc2fcfa66e9c8e1a3dfa6bdf146cc02f6a46dcf29a1999ba8dcd1e4a7dcddff0",
+  "monsters": "896307cbabff01851c876ebff0f7f535841f89dc0cf50301e47e99c0d6e4e723",
+  "passives": "1af67a9861fa7615e5af5a8d416f275c684273ab7659644d992952fd00259a86",
+  "profile": "28f6885316bd90f7a37cedb396c44c47c6c057654950bef09e5f0255bb7efb77",
+  "stun": "6ecef419a2db7beff4caceddb87929ad772f92ac6c25f786f2e710033da38561",
+  "timing": "d5b9648eb2148c2d5ecf9b455fe4a9f79ec67da413bcd4429b5260136f01b895"
+ },
+ "rows": {
+  "hit_only": {
+   "coverage": "0",
+   "digest": "65d1a5d216f0673bc18c759ccbec56a8c8d2278d548b5e9939838b37ba78ece9",
+   "dps": "14231/48",
+   "survival_time_to_death": "0.69822446237"
+  },
+  "nodes": {
+   "community_time_to_death": "0.69822446237",
+   "consumed": [
+    [
+     "passive:342",
+     "stun_threshold_+%",
+     12
+    ],
+    [
+     "passive:644",
+     "hit_damage_stun_multiplier_+%",
+     15
+    ],
+    [
+     "passive:917",
+     "stun_threshold_+%",
+     12
+    ],
+    [
+     "passive:1525",
+     "hit_damage_stun_multiplier_+%",
+     15
+    ],
+    [
+     "passive:1628",
+     "stun_threshold_+%",
+     17
+    ],
+    [
+     "passive:2393",
+     "stun_threshold_+%",
+     12
+    ]
+   ],
+   "coverage": "4/7",
+   "coverage_before": "0",
+   "dealt": {
+    "daze": {
+     "chance_per_hit": "0",
+     "extra_buildup": "0",
+     "uptime": "0"
+    },
+    "heavy_stun": {
+     "cycle_s": "107384620391/100000000",
+     "downtime": "23280801207/12500000000000",
+     "duration_s": "2",
+     "fill_s": "107184620391/100000000",
+     "hits_to_fill": "441567862739/500000000",
+     "net_per_hit": "56616439079/500000000000",
+     "penalty_window_s": "29/2",
+     "per_hit": "56616439079/500000000000",
+     "prime_percent": "40",
+     "primed_uptime": "593993553289/1000000000000",
+     "stuns": true
+    },
+    "landing_hits_per_s": "833333333333/1000000000000",
+    "poise_threshold": "236905"
+   },
+   "digest": "2040c7601ab6f978bb4e4ffd52af04596bf6d9d7849caea2daafc49209b41306",
+   "dps": "38415706113/200000000",
+   "enemy_downtime": "23280801207/12500000000000",
+   "hit_dps": "14231/48",
+   "moved": [
+    [
+     "passive:342",
+     "stun_threshold_+%",
+     12,
+     "unapplied row StunThreshold"
+    ],
+    [
+     "passive:917",
+     "stun_threshold_+%",
+     12,
+     "unapplied row StunThreshold"
+    ],
+    [
+     "passive:1628",
+     "stun_threshold_+%",
+     17,
+     "unapplied row StunThreshold"
+    ],
+    [
+     "passive:2393",
+     "stun_threshold_+%",
+     12,
+     "unapplied row StunThreshold"
+    ]
+   ],
+   "player_stunned": "176067406819/500000000000",
+   "reasons": [],
+   "rule": "client-score/1+round3+mages-legacy+options+stun",
+   "skipped": [],
+   "status": "scored",
+   "survival": {
+    "enemy_hit_rate": 1.42591076558,
+    "hits": 0.997463517671,
+    "survives": false,
+    "time_to_death": 0.699527306863,
+    "total_hits": 0.997463517671,
+    "window_s": 10.0
+   },
+   "taken": {
+    "avoid": "0",
+    "chance_before_minimum": "380471701113/500000000000",
+    "chance_per_hit": "380471701113/500000000000",
+    "duration_s": "1/2",
+    "stunned_share": "176067406819/500000000000",
+    "stuns_per_s": "54353100159/50000000000",
+    "threshold": "16983/10",
+    "weighted_damage": "64615509/50000"
+   }
+  },
+  "nodes_daze_unique": {
+   "community_time_to_death": "0.69822446237",
+   "consumed": [
+    [
+     "passive:342",
+     "stun_threshold_+%",
+     12
+    ],
+    [
+     "passive:644",
+     "hit_damage_stun_multiplier_+%",
+     15
+    ],
+    [
+     "passive:917",
+     "stun_threshold_+%",
+     12
+    ],
+    [
+     "passive:1525",
+     "hit_damage_stun_multiplier_+%",
+     15
+    ],
+    [
+     "passive:1628",
+     "stun_threshold_+%",
+     17
+    ],
+    [
+     "passive:2393",
+     "stun_threshold_+%",
+     12
+    ],
+    [
+     "declared",
+     "base_chance_to_daze_%",
+     25
+    ]
+   ],
+   "coverage": "4/7",
+   "coverage_before": "0",
+   "dealt": {
+    "daze": {
+     "chance_per_hit": "1/4",
+     "extra_buildup": "1/2",
+     "uptime": "405562198581/500000000000"
+    },
+    "heavy_stun": {
+     "cycle_s": "226897544301/50000000",
+     "downtime": "88145511057/200000000000000",
+     "duration_s": "2",
+     "fill_s": "226797544301/50000000",
+     "hits_to_fill": "94247240681/25000000",
+     "net_per_hit": "66314938823/2500000000000",
+     "penalty_window_s": "29/2",
+     "per_hit": "66314938823/2500000000000",
+     "prime_percent": "70",
+     "primed_uptime": "59901938119/200000000000",
+     "stuns": true
+    },
+    "landing_hits_per_s": "833333333333/1000000000000",
+    "poise_threshold": "1421430"
+   },
+   "digest": "4b4c4bcf7f135167193096e56be51ac3545e0e2ff2d5e557dea79b285ac213f2",
+   "dps": "38415706113/200000000",
+   "enemy_downtime": "88145511057/200000000000000",
+   "hit_dps": "14231/48",
+   "moved": [
+    [
+     "passive:342",
+     "stun_threshold_+%",
+     12,
+     "unapplied row StunThreshold"
+    ],
+    [
+     "passive:917",
+     "stun_threshold_+%",
+     12,
+     "unapplied row StunThreshold"
+    ],
+    [
+     "passive:1628",
+     "stun_threshold_+%",
+     17,
+     "unapplied row StunThreshold"
+    ],
+    [
+     "passive:2393",
+     "stun_threshold_+%",
+     12,
+     "unapplied row StunThreshold"
+    ]
+   ],
+   "player_stunned": "176067406819/500000000000",
+   "reasons": [],
+   "rule": "client-score/1+round3+mages-legacy+options+stun",
+   "skipped": [],
+   "status": "scored",
+   "survival": {
+    "enemy_hit_rate": 1.42794181778,
+    "hits": 0.997463517671,
+    "survives": false,
+    "time_to_death": 0.698532324813,
+    "total_hits": 0.997463517671,
+    "window_s": 10.0
+   },
+   "taken": {
+    "avoid": "0",
+    "chance_before_minimum": "380471701113/500000000000",
+    "chance_per_hit": "380471701113/500000000000",
+    "duration_s": "1/2",
+    "stunned_share": "176067406819/500000000000",
+    "stuns_per_s": "54353100159/50000000000",
+    "threshold": "16983/10",
+    "weighted_damage": "64615509/50000"
+   }
+  },
+  "none_allocated": {
+   "community_time_to_death": "0.69822446237",
+   "consumed": [],
+   "coverage": "1",
+   "coverage_before": "1",
+   "dealt": {
+    "daze": {
+     "chance_per_hit": "0",
+     "extra_buildup": "0",
+     "uptime": "0"
+    },
+    "heavy_stun": {
+     "cycle_s": "34794376627/25000000",
+     "downtime": "28740276359/20000000000000",
+     "duration_s": "2",
+     "fill_s": "34744376627/25000000",
+     "hits_to_fill": "14350955539/12500000",
+     "net_per_hit": "217755534919/2500000000000",
+     "penalty_window_s": "29/2",
+     "per_hit": "217755534919/2500000000000",
+     "prime_percent": "40",
+     "primed_uptime": "595365630437/1000000000000",
+     "stuns": true
+    },
+    "landing_hits_per_s": "833333333333/1000000000000",
+    "poise_threshold": "236905"
+   },
+   "digest": "74ec848cb7a6dcb3261cfc0492d7007c3e980b6914d20abd078b1fb5e81b5cf5",
+   "dps": "43236545139/250000000",
+   "enemy_downtime": "28740276359/20000000000000",
+   "hit_dps": "14231/48",
+   "moved": [],
+   "player_stunned": "416666666667/1000000000000",
+   "reasons": [],
+   "rule": "client-score/1+round3+mages-legacy+options+stun",
+   "skipped": [],
+   "status": "scored",
+   "survival": {
+    "enemy_hit_rate": 1.42651855169,
+    "hits": 0.997463517671,
+    "survives": false,
+    "time_to_death": 0.699229264485,
+    "total_hits": 0.997463517671,
+    "window_s": 10.0
+   },
+   "taken": {
+    "avoid": "0",
+    "chance_before_minimum": "1",
+    "chance_per_hit": "1",
+    "duration_s": "1/2",
+    "stunned_share": "416666666667/1000000000000",
+    "stuns_per_s": "142857142857/100000000000",
+    "threshold": "1110",
+    "weighted_damage": "64615509/50000"
+   }
+  }
+ }
+}

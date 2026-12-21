@@ -255,6 +255,13 @@ def flask_claims():
     return flasks.claims(True), flasks.claims(False), flasks.partial_claims(True), flasks.partial_claims(False)
 
 
+def stun_claims():
+    """(modeled, partial): the mod and passive stats the opt-in stun model reads and `ClientScorer(stun=)` consumes (#345), each
+    {stat id: reader} (partial: {stat id: (reader, reason)})."""
+    from pob2opt.combat import stun
+    return stun.claims(), stun.partial_claims()
+
+
 def family_of(stat, text=""):
     """(family, package text) of a stat id and its English description."""
     hay = stat + " | " + text
@@ -358,6 +365,7 @@ def analyse(data, lex_version=2):
     claims_skill, claims_gear = skill_claims(), gear_claims()
     flask_own, flask_global, flask_part_own, flask_part_global = flask_claims()
     claims_minion_skill, claims_minion_mod = minion_claims()
+    stun_modeled, stun_partial = stun_claims()
     keystone = data["keystones"]
     units, entities = [], []
     memo = {}
@@ -456,6 +464,10 @@ def analyse(data, lex_version=2):
             elif stat in (flask_part_own if m["domain"] == "flask" else flask_part_global):
                 rd, why = (flask_part_own if m["domain"] == "flask" else flask_part_global)[stat]
                 st = "partial"
+            elif stat in stun_modeled:
+                st, rd, why = "modeled", stun_modeled[stat], ""
+            elif stat in stun_partial:
+                (rd, why), st = stun_partial[stat], "partial"
             else:
                 st, rd, why = derived(stat)
             unit("mods", m["id"], group, stat, st, rd, why)
@@ -478,6 +490,10 @@ def analyse(data, lex_version=2):
                 st, rd, why = "modeled", flask_global[stat], ""
             elif stat in flask_part_global:
                 (rd, why), st = flask_part_global[stat], "partial"
+            elif stat in stun_modeled:
+                st, rd, why = "modeled", stun_modeled[stat], ""
+            elif stat in stun_partial:
+                (rd, why), st = stun_partial[stat], "partial"
             else:
                 st, rd, why = derived(stat)
             unit("passives", n["id"], group, stat, st, rd, why)
