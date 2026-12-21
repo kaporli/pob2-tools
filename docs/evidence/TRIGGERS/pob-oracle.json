@@ -1,0 +1,824 @@
+{
+ "kind": "oracle",
+ "not_a_claim": "Path of Building outputs for plain meta gem builds. Test oracle only, not engine data.",
+ "rows": [
+  {
+   "class": "Witch",
+   "enemy_level": 84,
+   "id": "coc-fireball-spark-unique-l84",
+   "info": {
+    "level": 84,
+    "power": 20
+   },
+   "level": 90,
+   "meta": "Cast on Critical",
+   "meta_level": 20,
+   "out": {
+    "source": {
+     "AverageDamage": 123.715,
+     "Cooldown": null,
+     "CritChance": 9,
+     "CritMultiplier": 2,
+     "EnemyAilmentThreshold": 77079,
+     "EnergyPerSecond": null,
+     "HitChance": 100,
+     "HitSpeed": null,
+     "MaxEnergy": null,
+     "PreEffectiveCritChance": 9,
+     "SkillTriggerRate": null,
+     "Speed": 1.4285714285714,
+     "Time": 0.7,
+     "TotalDPS": 176.73571428571,
+     "TotalDot": 0,
+     "TriggerRateCap": null
+    },
+    "triggered": {
+     "AverageDamage": 284.62,
+     "Cooldown": null,
+     "CritChance": 7,
+     "CritMultiplier": 2,
+     "EnemyAilmentThreshold": 77079,
+     "EnergyPerSecond": 0.011571428571429,
+     "HitChance": 100,
+     "HitSpeed": null,
+     "MaxEnergy": 120,
+     "PreEffectiveCritChance": 7,
+     "SkillTriggerRate": 9.6380381237952e-05,
+     "Speed": 9.6380381237952e-05,
+     "Time": 10375.555555556,
+     "TotalDPS": 0.027431784107946,
+     "TotalDot": 0,
+     "TriggerRateCap": null
+    }
+   },
+   "picked": {
+    "level": 20,
+    "message": "Cast on Critical's Trigger: Spark"
+   },
+   "power": 20,
+   "source": [
+    "Spark",
+    20
+   ],
+   "spells": [
+    [
+     "Fireball",
+     20
+    ]
+   ],
+   "supports": [],
+   "weapon": null
+  },
+  {
+   "class": "Witch",
+   "enemy_level": 20,
+   "id": "coc-fireball-spark-unique-l20",
+   "info": {
+    "level": 20,
+    "power": 20
+   },
+   "level": 90,
+   "meta": "Cast on Critical",
+   "meta_level": 20,
+   "out": {
+    "source": {
+     "AverageDamage": 123.715,
+     "Cooldown": null,
+     "CritChance": 9,
+     "CritMultiplier": 2,
+     "EnemyAilmentThreshold": 275,
+     "EnergyPerSecond": null,
+     "HitChance": 100,
+     "HitSpeed": null,
+     "MaxEnergy": null,
+     "PreEffectiveCritChance": 9,
+     "SkillTriggerRate": null,
+     "Speed": 1.4285714285714,
+     "Time": 0.7,
+     "TotalDPS": 176.73571428571,
+     "TotalDot": 0,
+     "TriggerRateCap": null
+    },
+    "triggered": {
+     "AverageDamage": 284.62,
+     "Cooldown": null,
+     "CritChance": 7,
+     "CritMultiplier": 2,
+     "EnemyAilmentThreshold": 275,
+     "EnergyPerSecond": 3.3312857142857,
+     "HitChance": 100,
+     "HitSpeed": null,
+     "MaxEnergy": 120,
+     "PreEffectiveCritChance": 7,
+     "SkillTriggerRate": 0.025714285714286,
+     "Speed": 0.025714285714286,
+     "Time": 38.888888888889,
+     "TotalDPS": 7.3188,
+     "TotalDot": 0,
+     "TriggerRateCap": null
+    }
+   },
+   "picked": {
+    "level": 20,
+    "message": "Cast on Critical's Trigger: Spark"
+   },
+   "power": 20,
+   "source": [
+    "Spark",
+    20
+   ],
+   "spells": [
+    [
+     "Fireball",
+     20
+    ]
+   ],
+   "supports": [],
+   "weapon": null
+  },
+  {
+   "class": "Witch",
+   "enemy_level": 20,
+   "id": "coc-fireball-spark-rare-l20",
+   "info": {
+    "level": 20,
+    "power": 20
+   },
+   "level": 90,
+   "meta": "Cast on Critical",
+   "meta_level": 20,
+   "out": {
+    "source": {
+     "AverageDamage": 123.715,
+     "Cooldown": null,
+     "CritChance": 9,
+     "CritMultiplier": 2,
+     "EnemyAilmentThreshold": 275,
+     "EnergyPerSecond": null,
+     "HitChance": 100,
+     "HitSpeed": null,
+     "MaxEnergy": null,
+     "PreEffectiveCritChance": 9,
+     "SkillTriggerRate": null,
+     "Speed": 1.4285714285714,
+     "Time": 0.7,
+     "TotalDPS": 176.73571428571,
+     "TotalDot": 0,
+     "TriggerRateCap": null
+    },
+    "triggered": {
+     "AverageDamage": 284.62,
+     "Cooldown": null,
+     "CritChance": 7,
+     "CritMultiplier": 2,
+     "EnemyAilmentThreshold": 275,
+     "EnergyPerSecond": 0.83185714285714,
+     "HitChance": 100,
+     "HitSpeed": null,
+     "MaxEnergy": 120,
+     "PreEffectiveCritChance": 7,
+     "SkillTriggerRate": 0.0067669172932331,
+     "Speed": 0.0067669172932331,
+     "Time": 147.77777777778,
+     "TotalDPS": 1.926,
+     "TotalDot": 0,
+     "TriggerRateCap": null
+    }
+   },
+   "picked": {
+    "level": 20,
+    "message": "Cast on Critical's Trigger: Spark"
+   },
+   "power": 5,
+   "source": [
+    "Spark",
+    20
+   ],
+   "spells": [
+    [
+     "Fireball",
+     20
+    ]
+   ],
+   "supports": [],
+   "weapon": null
+  },
+  {
+   "class": "Witch",
+   "enemy_level": 20,
+   "id": "coc-fireball-spark-lvl1-l20",
+   "info": {
+    "level": 20,
+    "power": 20
+   },
+   "level": 90,
+   "meta": "Cast on Critical",
+   "meta_level": 1,
+   "out": {
+    "source": {
+     "AverageDamage": 123.715,
+     "Cooldown": null,
+     "CritChance": 9,
+     "CritMultiplier": 2,
+     "EnemyAilmentThreshold": 275,
+     "EnergyPerSecond": null,
+     "HitChance": 100,
+     "HitSpeed": null,
+     "MaxEnergy": null,
+     "PreEffectiveCritChance": 9,
+     "SkillTriggerRate": null,
+     "Speed": 1.4285714285714,
+     "Time": 0.7,
+     "TotalDPS": 176.73571428571,
+     "TotalDot": 0,
+     "TriggerRateCap": null
+    },
+    "triggered": {
+     "AverageDamage": 284.62,
+     "Cooldown": null,
+     "CritChance": 7,
+     "CritMultiplier": 2,
+     "EnemyAilmentThreshold": 275,
+     "EnergyPerSecond": 2.1214285714286,
+     "HitChance": 100,
+     "HitSpeed": null,
+     "MaxEnergy": 120,
+     "PreEffectiveCritChance": 7,
+     "SkillTriggerRate": 0.016071428571429,
+     "Speed": 0.016071428571429,
+     "Time": 62.222222222222,
+     "TotalDPS": 4.57425,
+     "TotalDot": 0,
+     "TriggerRateCap": null
+    }
+   },
+   "picked": {
+    "level": 20,
+    "message": "Cast on Critical's Trigger: Spark"
+   },
+   "power": 20,
+   "source": [
+    "Spark",
+    20
+   ],
+   "spells": [
+    [
+     "Fireball",
+     20
+    ]
+   ],
+   "supports": [],
+   "weapon": null
+  },
+  {
+   "class": "Witch",
+   "enemy_level": 70,
+   "id": "coc-fireball-spark-lvl10-l70",
+   "info": {
+    "level": 70,
+    "power": 20
+   },
+   "level": 90,
+   "meta": "Cast on Critical",
+   "meta_level": 10,
+   "out": {
+    "source": {
+     "AverageDamage": 34.88,
+     "Cooldown": null,
+     "CritChance": 9,
+     "CritMultiplier": 2,
+     "EnemyAilmentThreshold": 18272,
+     "EnergyPerSecond": null,
+     "HitChance": 100,
+     "HitSpeed": null,
+     "MaxEnergy": null,
+     "PreEffectiveCritChance": 9,
+     "SkillTriggerRate": null,
+     "Speed": 1.4285714285714,
+     "Time": 0.7,
+     "TotalDPS": 49.828571428571,
+     "TotalDot": 0,
+     "TriggerRateCap": null
+    },
+    "triggered": {
+     "AverageDamage": 70.62,
+     "Cooldown": null,
+     "CritChance": 7,
+     "CritMultiplier": 2,
+     "EnemyAilmentThreshold": 18272,
+     "EnergyPerSecond": 0.010285714285714,
+     "HitChance": 100,
+     "HitSpeed": null,
+     "MaxEnergy": 120,
+     "PreEffectiveCritChance": 7,
+     "SkillTriggerRate": 8.5714285714286e-05,
+     "Speed": 8.5714285714286e-05,
+     "Time": 11666.666666667,
+     "TotalDPS": 0.0060531428571429,
+     "TotalDot": 0,
+     "TriggerRateCap": null
+    }
+   },
+   "picked": {
+    "level": 10,
+    "message": "Cast on Critical's Trigger: Spark"
+   },
+   "power": 20,
+   "source": [
+    "Spark",
+    10
+   ],
+   "spells": [
+    [
+     "Fireball",
+     10
+    ]
+   ],
+   "supports": [],
+   "weapon": null
+  },
+  {
+   "class": "Witch",
+   "enemy_level": 20,
+   "id": "coc-fireball-boundless-l20",
+   "info": {
+    "level": 20,
+    "power": 20
+   },
+   "level": 90,
+   "meta": "Cast on Critical",
+   "meta_level": 20,
+   "out": {
+    "source": {
+     "AverageDamage": 123.715,
+     "Cooldown": null,
+     "CritChance": 9,
+     "CritMultiplier": 2,
+     "EnemyAilmentThreshold": 275,
+     "EnergyPerSecond": null,
+     "HitChance": 100,
+     "HitSpeed": null,
+     "MaxEnergy": null,
+     "PreEffectiveCritChance": 9,
+     "SkillTriggerRate": null,
+     "Speed": 1.4285714285714,
+     "Time": 0.7,
+     "TotalDPS": 176.73571428571,
+     "TotalDot": 0,
+     "TriggerRateCap": null
+    },
+    "triggered": {
+     "AverageDamage": 284.62,
+     "Cooldown": null,
+     "CritChance": 7,
+     "CritMultiplier": 2,
+     "EnemyAilmentThreshold": 275,
+     "EnergyPerSecond": 4.0744285714286,
+     "HitChance": 100,
+     "HitSpeed": null,
+     "MaxEnergy": 120,
+     "PreEffectiveCritChance": 7,
+     "SkillTriggerRate": 0.032142857142857,
+     "Speed": 0.032142857142857,
+     "Time": 31.111111111111,
+     "TotalDPS": 9.1485,
+     "TotalDot": 0,
+     "TriggerRateCap": null
+    }
+   },
+   "picked": {
+    "level": 20,
+    "message": "Cast on Critical's Trigger: Spark"
+   },
+   "power": 20,
+   "source": [
+    "Spark",
+    20
+   ],
+   "spells": [
+    [
+     "Fireball",
+     20
+    ]
+   ],
+   "supports": [
+    [
+     "Boundless Energy",
+     1
+    ]
+   ],
+   "weapon": null
+  },
+  {
+   "class": "Witch",
+   "enemy_level": 20,
+   "id": "coc-fireball-retention-l20",
+   "info": {
+    "level": 20,
+    "power": 20
+   },
+   "level": 90,
+   "meta": "Cast on Critical",
+   "meta_level": 20,
+   "out": {
+    "source": {
+     "AverageDamage": 123.715,
+     "Cooldown": null,
+     "CritChance": 9,
+     "CritMultiplier": 2,
+     "EnemyAilmentThreshold": 275,
+     "EnergyPerSecond": null,
+     "HitChance": 100,
+     "HitSpeed": null,
+     "MaxEnergy": null,
+     "PreEffectiveCritChance": 9,
+     "SkillTriggerRate": null,
+     "Speed": 1.4285714285714,
+     "Time": 0.7,
+     "TotalDPS": 176.73571428571,
+     "TotalDot": 0,
+     "TriggerRateCap": null
+    },
+    "triggered": {
+     "AverageDamage": 284.62,
+     "Cooldown": null,
+     "CritChance": 7,
+     "CritMultiplier": 2,
+     "EnemyAilmentThreshold": 275,
+     "EnergyPerSecond": 3.3312857142857,
+     "HitChance": 100,
+     "HitSpeed": null,
+     "MaxEnergy": 120,
+     "PreEffectiveCritChance": 7,
+     "SkillTriggerRate": 0.029900332225914,
+     "Speed": 0.029900332225914,
+     "Time": 33.444444444444,
+     "TotalDPS": 8.5102325581395,
+     "TotalDot": 0,
+     "TriggerRateCap": null
+    }
+   },
+   "picked": {
+    "level": 20,
+    "message": "Cast on Critical's Trigger: Spark"
+   },
+   "power": 20,
+   "source": [
+    "Spark",
+    20
+   ],
+   "spells": [
+    [
+     "Fireball",
+     20
+    ]
+   ],
+   "supports": [
+    [
+     "Energy Retention",
+     1
+    ]
+   ],
+   "weapon": null
+  },
+  {
+   "class": "Witch",
+   "enemy_level": 20,
+   "id": "coc-two-spells-l20",
+   "info": {
+    "level": 20,
+    "power": 20
+   },
+   "level": 90,
+   "meta": "Cast on Critical",
+   "meta_level": 20,
+   "out": {
+    "source": {
+     "AverageDamage": 123.715,
+     "Cooldown": null,
+     "CritChance": 9,
+     "CritMultiplier": 2,
+     "EnemyAilmentThreshold": 275,
+     "EnergyPerSecond": null,
+     "HitChance": 100,
+     "HitSpeed": null,
+     "MaxEnergy": null,
+     "PreEffectiveCritChance": 9,
+     "SkillTriggerRate": null,
+     "Speed": 1.4285714285714,
+     "Time": 0.7,
+     "TotalDPS": 176.73571428571,
+     "TotalDot": 0,
+     "TriggerRateCap": null
+    },
+    "triggered": {
+     "AverageDamage": 284.62,
+     "Cooldown": null,
+     "CritChance": 7,
+     "CritMultiplier": 2,
+     "EnemyAilmentThreshold": 275,
+     "EnergyPerSecond": 3.3312857142857,
+     "HitChance": 100,
+     "HitSpeed": null,
+     "MaxEnergy": 190,
+     "PreEffectiveCritChance": 7,
+     "SkillTriggerRate": 0.016071428571429,
+     "Speed": 0.016071428571429,
+     "Time": 62.222222222222,
+     "TotalDPS": 4.57425,
+     "TotalDot": 0,
+     "TriggerRateCap": null
+    }
+   },
+   "picked": {
+    "level": 20,
+    "message": "Cast on Critical's Trigger: Spark"
+   },
+   "power": 20,
+   "source": [
+    "Spark",
+    20
+   ],
+   "spells": [
+    [
+     "Fireball",
+     20
+    ],
+    [
+     "Spark",
+     10
+    ]
+   ],
+   "supports": [],
+   "weapon": null
+  },
+  {
+   "class": "Warrior",
+   "enemy_level": 84,
+   "id": "fire-hit-sunder-unique-l84",
+   "info": {
+    "level": 84,
+    "power": 20
+   },
+   "level": 90,
+   "meta": "Fire Spell on Hit",
+   "meta_level": 20,
+   "out": {
+    "source": {
+     "AverageDamage": 54.6,
+     "Cooldown": null,
+     "CritChance": 5,
+     "CritMultiplier": 2,
+     "EnemyAilmentThreshold": 77079,
+     "EnergyPerSecond": null,
+     "HitChance": 100,
+     "HitSpeed": null,
+     "MaxEnergy": null,
+     "PreEffectiveCritChance": 5,
+     "SkillTriggerRate": null,
+     "Speed": 0.71960297766749,
+     "Time": 1.3896551724138,
+     "TotalDPS": 39.290322580645,
+     "TotalDot": 0,
+     "TriggerRateCap": null
+    },
+    "triggered": {
+     "AverageDamage": 1778.875,
+     "Cooldown": null,
+     "CritChance": 7,
+     "CritMultiplier": 2,
+     "EnemyAilmentThreshold": 77079,
+     "EnergyPerSecond": 0.0435,
+     "HitChance": 100,
+     "HitSpeed": null,
+     "MaxEnergy": 120,
+     "PreEffectiveCritChance": 7,
+     "SkillTriggerRate": 0.0003625,
+     "Speed": 0.0003625,
+     "Time": 2758.6206896552,
+     "TotalDPS": 0.6448421875,
+     "TotalDot": 0,
+     "TriggerRateCap": null
+    }
+   },
+   "picked": {
+    "level": 20,
+    "message": "Fire Spell on Melee Hit's Trigger: Mace Strike"
+   },
+   "power": 20,
+   "source": [
+    "Sunder",
+    20
+   ],
+   "spells": [
+    [
+     "Fireball",
+     20
+    ]
+   ],
+   "supports": [],
+   "weapon": "mace"
+  },
+  {
+   "class": "Warrior",
+   "enemy_level": 20,
+   "id": "fire-hit-sunder-unique-l20",
+   "info": {
+    "level": 20,
+    "power": 20
+   },
+   "level": 90,
+   "meta": "Fire Spell on Hit",
+   "meta_level": 20,
+   "out": {
+    "source": {
+     "AverageDamage": 54.6,
+     "Cooldown": null,
+     "CritChance": 5,
+     "CritMultiplier": 2,
+     "EnemyAilmentThreshold": 275,
+     "EnergyPerSecond": null,
+     "HitChance": 100,
+     "HitSpeed": null,
+     "MaxEnergy": null,
+     "PreEffectiveCritChance": 5,
+     "SkillTriggerRate": null,
+     "Speed": 0.71960297766749,
+     "Time": 1.3896551724138,
+     "TotalDPS": 39.290322580645,
+     "TotalDot": 0,
+     "TriggerRateCap": null
+    },
+    "triggered": {
+     "AverageDamage": 1778.875,
+     "Cooldown": null,
+     "CritChance": 7,
+     "CritMultiplier": 2,
+     "EnemyAilmentThreshold": 275,
+     "EnergyPerSecond": 13.0355,
+     "HitChance": 100,
+     "HitSpeed": null,
+     "MaxEnergy": 120,
+     "PreEffectiveCritChance": 7,
+     "SkillTriggerRate": 0.10357142857143,
+     "Speed": 0.10357142857143,
+     "Time": 9.6551724137931,
+     "TotalDPS": 184.240625,
+     "TotalDot": 0,
+     "TriggerRateCap": null
+    }
+   },
+   "picked": {
+    "level": 20,
+    "message": "Fire Spell on Melee Hit's Trigger: Mace Strike"
+   },
+   "power": 20,
+   "source": [
+    "Sunder",
+    20
+   ],
+   "spells": [
+    [
+     "Fireball",
+     20
+    ]
+   ],
+   "supports": [],
+   "weapon": "mace"
+  },
+  {
+   "class": "Warrior",
+   "enemy_level": 20,
+   "id": "fire-hit-sunder-rare-l20",
+   "info": {
+    "level": 20,
+    "power": 20
+   },
+   "level": 90,
+   "meta": "Fire Spell on Hit",
+   "meta_level": 20,
+   "out": {
+    "source": {
+     "AverageDamage": 54.6,
+     "Cooldown": null,
+     "CritChance": 5,
+     "CritMultiplier": 2,
+     "EnemyAilmentThreshold": 275,
+     "EnergyPerSecond": null,
+     "HitChance": 100,
+     "HitSpeed": null,
+     "MaxEnergy": null,
+     "PreEffectiveCritChance": 5,
+     "SkillTriggerRate": null,
+     "Speed": 0.71960297766749,
+     "Time": 1.3896551724138,
+     "TotalDPS": 39.290322580645,
+     "TotalDot": 0,
+     "TriggerRateCap": null
+    },
+    "triggered": {
+     "AverageDamage": 1778.875,
+     "Cooldown": null,
+     "CritChance": 7,
+     "CritMultiplier": 2,
+     "EnemyAilmentThreshold": 275,
+     "EnergyPerSecond": 3.3605459057072,
+     "HitChance": 100,
+     "HitSpeed": null,
+     "MaxEnergy": 120,
+     "PreEffectiveCritChance": 7,
+     "SkillTriggerRate": 0.027677037602596,
+     "Speed": 0.027677037602596,
+     "Time": 36.131034482759,
+     "TotalDPS": 49.233990265318,
+     "TotalDot": 0,
+     "TriggerRateCap": null
+    }
+   },
+   "picked": {
+    "level": 20,
+    "message": "Fire Spell on Melee Hit's Trigger: Sunder"
+   },
+   "power": 5,
+   "source": [
+    "Sunder",
+    20
+   ],
+   "spells": [
+    [
+     "Fireball",
+     20
+    ]
+   ],
+   "supports": [],
+   "weapon": "mace"
+  },
+  {
+   "class": "Warrior",
+   "enemy_level": 20,
+   "id": "lightning-hit-sunder-unique-l20",
+   "info": {
+    "level": 20,
+    "power": 20
+   },
+   "level": 90,
+   "meta": "Thundergod's Wrath",
+   "meta_level": 20,
+   "out": {
+    "source": {
+     "AverageDamage": 54.6,
+     "Cooldown": null,
+     "CritChance": 5,
+     "CritMultiplier": 2,
+     "EnemyAilmentThreshold": 275,
+     "EnergyPerSecond": null,
+     "HitChance": 100,
+     "HitSpeed": null,
+     "MaxEnergy": null,
+     "PreEffectiveCritChance": 5,
+     "SkillTriggerRate": null,
+     "Speed": 0.71960297766749,
+     "Time": 1.3896551724138,
+     "TotalDPS": 39.290322580645,
+     "TotalDot": 0,
+     "TriggerRateCap": null
+    },
+    "triggered": {
+     "AverageDamage": 371.145,
+     "Cooldown": null,
+     "CritChance": 9,
+     "CritMultiplier": 2,
+     "EnemyAilmentThreshold": 275,
+     "EnergyPerSecond": 13.0355,
+     "HitChance": 100,
+     "HitSpeed": null,
+     "MaxEnergy": 70,
+     "PreEffectiveCritChance": 9,
+     "SkillTriggerRate": 0.18125,
+     "Speed": 0.18125,
+     "Time": 5.5172413793103,
+     "TotalDPS": 67.27003125,
+     "TotalDot": 0,
+     "TriggerRateCap": null
+    }
+   },
+   "picked": {
+    "level": 20,
+    "message": "Thundergod's Wrath's Trigger: Mace Strike"
+   },
+   "power": 20,
+   "source": [
+    "Sunder",
+    20
+   ],
+   "spells": [
+    [
+     "Spark",
+     20
+    ]
+   ],
+   "supports": [],
+   "weapon": "mace"
+  }
+ ]
+}

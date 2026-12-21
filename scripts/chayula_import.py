@@ -4,7 +4,8 @@ The export carries client mod ids and stat values for every item mod, so no text
 
   items      worn items by slot, Weapon 1 and the off-hand (Weapon 2) included; each mod id is checked against the gear snapshot
              and its values against the stat ids the export gives. Rune and soul core lines are listed with the client table
-             that holds them. Flasks and charms are listed and not scored (the scorer reads no flask or charm slot).
+             that holds them. Flasks and charms are listed and not scored (the scorer reads no flask or charm slot);
+             `scripts/flask_import.py` reads them for the opt-in flask model.
   jewels     jewels in passive sockets, as `catalog.jewels.resolve` takes them.
   gems       each skill group: gem names go to client granted effect ids (SkillGems, GemEffects, GrantedEffects); a support is
              applied when the support catalog holds (effect id, level) and refused with its reason otherwise.
@@ -105,7 +106,7 @@ def import_items(char, scorer, names):
         row = {"inventory": inv, "base": eq["baseType"], "rarity": eq.get("rarity"), "unmapped": []}
         listing.append(row)
         if inv == "Flask":
-            row["reason"] = "flask or charm: the scorer reads no flask or charm slot, so the item is not scored"
+            row["reason"] = "flask or charm: the hit scorer reads no flask or charm slot, so the item is not scored here (scripts/flask_import.py reads it for combat.flasks)"
             row["lines"] = [plain(m["description"]) for k in ("implicitMods", "explicitMods") for m in eq.get(k, ())]
             continue
         slot = SLOT_OF.get(inv)
