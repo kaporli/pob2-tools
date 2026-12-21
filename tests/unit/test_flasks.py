@@ -412,3 +412,12 @@ def test_scenario_validation():
                 {"events": (("a", -1),)}, {"stats": (("s", "x"),)}):
         with pytest.raises(ValueError):
             model.Scenario(**bad)
+
+
+def test_flask_block_has_no_cap_unless_the_reference_flag_is_set():
+    d = incoming.MitigatedDefences(life=1000, block=(("strike", 80), ("projectile", 80)))
+    rep = model.report(INDEX, [model.Item(INDEX.base("Ruby Charm")["id"], (("local_unique_flask_block_%_while_healing", 20),))],
+                       model.Scenario(stats=ONE_SLOT))
+    assert dict(model.apply_defences(d, rep).block) == {"strike": 100, "projectile": 100}
+    assert dict(model.apply_defences(d, rep, reference_block_cap=True).block) == {"strike": 90, "projectile": 90}
+    assert dict(model.apply_defences(d, rep, block_max=95).block) == {"strike": 95, "projectile": 95}
