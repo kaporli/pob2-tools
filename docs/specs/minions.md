@@ -16,7 +16,7 @@ Snapshot `catalog.minion_stats/1` (`catalog/minion_stats.py`), steam build 27491
 | Gem level to minion level (40 rows, level 10 gives 20) | `MinionGemLevelScaling` |
 | Variety life percent, damage percent, attack time (ms), base critical chance (`AttackCrit`: 0.05, Hyena 0.08), basic attack effect | `MonsterVarieties` rows whose id has `PlayerSummoned` (69) |
 | Variety own monster mods (e.g. Raging Spirits +40% attack speed final, `MonsterSummonedSkullFastAttack1`) | `MonsterVarieties` `Mods`, `Mods2`, `Special_Mods`, `Part1_Mods`, `Part2_Mods`, `Endgame_Mods` |
-| The one skill-to-variety link the client holds (Summon Ancestral Warrior) | `display_minion_monster_type` 31 and `DisplayMinionMonsterType` (one row) |
+| Skill-to-variety links the client holds | the rules of the section below (Summon Ancestral Warrior, 5 exile skills, Dead Ringer, spectres); the rest is declared |
 | Type: armour and evasion percent, damage spread, "base damage ignores attack speed", resistance rows | `MonsterTypes`, `MonsterResistances` |
 | Minion intrinsic stats: attack damage bonus 70 (crit), `global_always_hit`, stun duration | `PlayerMinionIntrinsicStats` |
 | Monster critical damage bonus 30 | Monster.ot (`catalog/client_constants`) |
@@ -53,17 +53,53 @@ Snapshot `catalog.minion_stats/1` (`catalog/minion_stats.py`), steam build 27491
    efficiency (minion, undead minion), the companion stats (maximum life, attack speed, elemental and chaos resistance, for skills with
    the Companion type), and the limit stats of the minion types.
 
+## Skill to variety link (#356)
+
+Snapshot `catalog.minion_links/1` (`catalog/minion_links.py`, `docs/evidence/MINIONS/links.json`, build 27491293). Rules, tried in this
+order; `declared` skips them all. 62 player summon skills (the primary effect of a skill gem with `CreatesMinion`, `Companion` or
+`CreatesShades`) of the 132 minion skills:
+
+| Rule | Client data | Skills |
+|---|---|---|
+| `variety_hash` | stat `spectre_monster_variety_hash` equals `MonsterVarieties.HASH16` of exactly one variety. The executable reads it that way: 16 bit value, table `MonsterVarieties.dat`, function 0x21b11a0 | the 5 Rogue Exile spectre and beast skills (not gems); varieties outside the player summoned set |
+| `display_type` | stat `display_minion_monster_type` is the key of `DisplayMinionMonsterType`; only 31 has a row | Summon Ancestral Warrior |
+| `character_class` | a minion type named like a `Characters` column (`DeadRinger`; `Clone`, `MirageWarrior` match no skill) takes that column's variety for the declared class | Dead Ringer (12 varieties, one per class) |
+| `spectre_override` | the declared monster, mapped by `SpectreOverrides` when its row has a spectre (200 rows), else itself | Summon Spectre |
+
+Resolved by a rule: 3 of 62 gem skills (Ancestral Warrior fully; Dead Ringer needs the class, Summon Spectre the monster). The other 59
+stay declared, among them every Summon Skeletal skill, Raise Zombie and Husk, Raging Spirits, Unearth, the companions, djinn and
+beetles. "Variety set by level": nothing in the client says so (`MinionGemLevelScaling` is gem level to minion level only;
+`SkillTotemVariations.TotemSkinId` is a cosmetic skin of a totem). A variety the minion snapshot lacks (the hash varieties, Dead
+Ringer) is returned by `Links.resolve` but refused by `minions.resolve_variety`: this model has numbers for player summoned varieties only.
+
+Search record for the 59 (all by key and by text; none found). Dump (`client_dump.py`): the stat and `alternate_minion` names (stat
+sets only, no description file), each of the 69 player summoned varieties by HASH16 over every table (hits are unrelated numbers: delve
+scaling, item visuals, passive graph ids, level values), the Ancestral Warrior row 3142 and its HASH16 over `GrantedEffects`,
+`GrantedEffectsPerLevel`, `GrantedEffectStatSets`, `ActiveSkills`, `MinionType`, `SkillGems` (no hit: the one skill the client links is
+not linked by a column either), every table with a column referencing `MonsterVarieties`, `MinionType` or `DisplayMinionMonsterType`
+(only `DisplayMinionMonsterType`, `SummonedSpecificMonsters`, `SkillTotemVariations`, `MercenaryCompanionVarieties`, `Characters`,
+`SpectreOverrides` and bestiary, league and pack tables), the text files (`.ot` base classes `PlayerSummonedMinionBase`,
+`PlayerSummonedDjinnBase`: stats only; `.act`: `Character.act` maps an animation to the `spell_summon` template with the skill name,
+animation only; `.ao` and `.epk`: effect folders only, e.g. the Arm of Saresh zombie skin names `necromancer_raisezombie`, an
+association no client code applies). Not wired: `MercenaryCompanionVarieties` (one row, Squire, to `SummonedMercenaryCompanionClone`, keyed
+by 45829 which matches no skill, variety or hash, and the variety is not the Squire's player summoned one), `SkillTotemVariations` (11 totem
+skills, none a minion skill), `SummonedSpecificMonsters` (read with `alternate_minion`, monster skills), `GrantedEffects.MinionType`
+(limit group). Executable: no string names a player summoned variety (`PlayerSummoned`, `Metadata/Monsters/...Skeleton...` absent); the
+function at 0x276d310 reads stat 448 (`display_minion_monster_type`) and 447 (`display_minion_monster_level`), loads
+`DisplayMinionMonsterType.dat` then `DefaultMonsterStats.dat` and returns 0 when the type has no row (the skill panel life), so values
+1, 2, 8 and 20 are display groups.
+
+Oracle: PoB 0.26.0 names the minion of 33 skills (`scripts/check_minion_links_pob.py`, `docs/evidence/MINIONS/varieties.json`). Each is
+matched to the client varieties on life, damage, attack time, damage spread, the attack speed flag and name. None of the 33 is resolved by
+a client rule (Ancestral Warrior, the exile skills and Dead Ringer are not named by PoB), so there is no disagreement to find; the record
+shows the declared varieties of the oracle runs are among PoB's candidates (a skill with MTX skins has 2 to 4 candidates, the base one
+and its skins), and 11 PoB minions (djinn, Azmerian, Mist Raven, ancestral spirits, Tactician) match no player summoned variety.
+
 ## Declared inputs (what the client does not state)
 
-* The variety a skill summons, except Summon Ancestral Warrior (`Data.variety_of`). The client has no table linking the other skills to
-  their variety. Searched, no link: ActiveSkills (AIFile, AiScript, SkillTotemId, MinionActiveSkillTypes), GrantedEffects (`MinionType` is
-  only the limit group; no MonsterVarieties column names it), the stat sets and per-level stats, `SummonedSpecificMonsters`, `MinionType`,
-  `MonsterCategories` (6 broad categories, `MonsterVarieties.MonsterCategory` holds many player-summoned varieties each; the
-  `display_minion_monster_type` values 1, 2, 20 are not category ids), `DisplayMinionMonsterType` (one row, id 31), the stat
-  descriptions of the minion skills, the gem items (`SkillGemSummonBeast.it`, `SkillGemSummonSpectre.it`: a `TamedMonster` block with no
-  fields), the skill effect `.ao` files (animation and particle events only), the monster `.ot`, `.act` and `.ais` files (the variety's
-  `AOFiles`, `ACTFiles` and `AISFile` name the monster's own files and nothing about the skill), `Metadata/Skills/*.geal`. The caller
-  passes the variety id for the rest.
+* The variety a skill summons, unless a client rule below resolves it (`Data.variety_of`, `catalog.minion_links`,
+  `minions.resolve_variety`); a declared variety always overrides the rule. The client holds no table from a skill to its variety: the
+  server spawns the minion and the client receives its stats (a packet check in the executable says so).
 * The enemy and the resistance tier (the five columns of a resistance row are not described; the minion rows hold the same value in
   the first four).
 * The number of minions and the gem level.
@@ -100,9 +136,11 @@ units. The resummon and no-hit flags are reported by `summon` but no score reads
 ## Reproduce
 
 ```
+PYTHONPATH=pob2-optimizer python -m pob2opt.catalog.minion_links --install <game> --tools <tools> --out docs/evidence/MINIONS/links.json
+PYTHONPATH="pob2-optimizer;scripts" python scripts/check_minion_links_pob.py --pob2-mcp ~/PycharmProjects/pob2-mcp --pob-root runs/p12-dev --out docs/evidence/MINIONS/varieties.json
 PYTHONPATH=pob2-optimizer python -m pob2opt.catalog.minion_stats --install <game> --tools <tools> --out docs/evidence/MINIONS/snapshot.json
 PYTHONPATH="pob2-optimizer;scripts" python scripts/check_minions_pob.py --install <game> --tools <tools> \
   --pob2-mcp ~/PycharmProjects/pob2-mcp --pob-root runs/p12-dev --out docs/evidence/MINIONS/parity.json
 ```
 
-Tests: `tests/unit/test_minions.py`, `tests/unit/test_coverage_map.py`.
+Tests: `tests/unit/test_minions.py`, `tests/unit/test_minion_links.py`, `tests/unit/test_coverage_map.py`.
