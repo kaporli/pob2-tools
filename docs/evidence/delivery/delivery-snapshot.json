@@ -1,0 +1,671 @@
+{
+ "popups": {
+  "Chain": "Effects that Chain are redirected to another target after colliding with an enemy.\r\n[Projectile|Projectiles] [Split|Splitting], [Pierce|Piercing] or [Fork|Forking] take priority over Chaining.\r\nProjectiles have a base chaining distance of 6 metres whereas other effects have a chaining distance of 4 metres. Enemies cannot be targeted more than once in the same Chain.",
+  "Fork": "[Projectile|Projectiles] that Fork split into two the first time they collide with an enemy and do not [Split] from it or [Pierce] it.",
+  "Pierce": "[Projectile|Projectiles] that Pierce can pass through a target while still damaging them.",
+  "Projectile": "A Projectile is a moving [Attack] or [Spell] that usually impacts with targets when it hits them.\r\n\r\nWhen a group of multiple Projectiles is fired from the same source at the same time, only one Projectile in the group can hit each target unless otherwise specified.",
+  "Return": "[Projectile|Projectiles] which Return will Return to the entity which originated them after reaching the end of their travel, or on hitting a final target.",
+  "Split": "The first time a [Projectile] or beam that can Split collides with a target, it splits into a multiple which will all aim at different targets within 6 metres if able. If there aren't enough targets, the rest will be aimed in random directions.",
+  "Surpassing": "By default, chance-based stats cap at 100% chance for the result to occur. However, some chances can surpass 100%. In this case, the event for which you have a chance to effect will occur once for each 100% chance for that event you have, and then have a normal percentage chance for it to occur again based on the remaining value.\r\n\r\nFor example, a Surpassing 215% chance for an event to occur will cause the event to occur twice (once for each 100% chance) and have a 15% chance for it to occur a third time."
+ },
+ "rules": {
+  "chain_after_pierce_and_fork": true,
+  "chain_once_per_target": true,
+  "fork_into_two": true,
+  "one_hit_per_target": true,
+  "split_range_m": 6,
+  "surpassing": true
+ },
+ "schema": "catalog.delivery/1",
+ "skill_flags": {
+  "AnchoriteInvisibleSpark": [
+   "always_pierce"
+  ],
+  "ArohonguiBloodMoonFragmentsPlayer": [
+   "projectiles_can_shotgun"
+  ],
+  "BallisticFleshChunkPlayer": [
+   "projectiles_can_shotgun"
+  ],
+  "BetrayalSkeletonSnipe": [
+   "always_pierce"
+  ],
+  "BloodBatherBlazingSpear": [
+   "always_pierce"
+  ],
+  "BloodKnightBlazingLance": [
+   "always_pierce"
+  ],
+  "BurstShotArmourPiercingBoltMonster": [
+   "projectiles_can_shotgun"
+  ],
+  "BurstShotIncendiaryBoltMonster": [
+   "projectiles_can_shotgun"
+  ],
+  "ComboKnifeThrowPlayer": [
+   "projectiles_can_shotgun"
+  ],
+  "CourtesanBloodSpear": [
+   "always_pierce"
+  ],
+  "CourtesanBloodSpear2": [
+   "always_pierce"
+  ],
+  "CourtesanBloodSpear3": [
+   "always_pierce"
+  ],
+  "DeathBlastPlayer": [
+   "always_pierce"
+  ],
+  "DeliriumBossPhysMortarSpray": [
+   "always_pierce"
+  ],
+  "DeliriumCorpseMortar": [
+   "always_pierce"
+  ],
+  "DeliriumDemonColdSpear": [
+   "always_pierce"
+  ],
+  "DeliriumDemonColdSpearGroundTarget": [
+   "always_pierce"
+  ],
+  "DeliriumLightningBallBombard": [
+   "always_pierce"
+  ],
+  "DeliriumLightningBallBombardTriggered": [
+   "always_pierce"
+  ],
+  "DeliriumLightningBallBombardTriggeredUnique": [
+   "always_pierce"
+  ],
+  "DeliriumLightningBallBombardUnique": [
+   "always_pierce"
+  ],
+  "DeliriumMinionVomitMortar": [
+   "always_pierce"
+  ],
+  "EtherealKnivesPlayer": [
+   "projectiles_can_shotgun"
+  ],
+  "ExplosiveSpearPlayer": [
+   "always_pierce"
+  ],
+  "ExplosiveSpearRogueExileHuntress2": [
+   "always_pierce"
+  ],
+  "FireRuneFireDjinn": [
+   "always_pierce"
+  ],
+  "FragmentationRoundsPlayer": [
+   "projectiles_can_shotgun"
+  ],
+  "FragmentationRoundsRogueExileMercenary1": [
+   "projectiles_can_shotgun"
+  ],
+  "FrostboltPlayer": [
+   "always_pierce"
+  ],
+  "FrostboltRogueExileSorceress2": [
+   "always_pierce"
+  ],
+  "GPABalbalaHoveringKnife": [
+   "always_pierce"
+  ],
+  "GPAPerennialKingGlassSpearMultiToss": [
+   "always_pierce"
+  ],
+  "GPAQuadrillaRock": [
+   "always_pierce"
+  ],
+  "GPSDemonClawBossWingBombMega": [
+   "always_pierce"
+  ],
+  "GPSWingedCreatureBallLightning": [
+   "always_pierce"
+  ],
+  "GPStrongboxHurricaneProjectile": [
+   "always_pierce"
+  ],
+  "GlacialLancePlayer": [
+   "always_pierce"
+  ],
+  "HarvestHellionDeathSpark": [
+   "always_pierce"
+  ],
+  "HarvestMeleeSpiderSnipe": [
+   "always_pierce"
+  ],
+  "HarvestSpikerSpike": [
+   "always_pierce"
+  ],
+  "HusbandMonsterBlazingLance": [
+   "always_pierce"
+  ],
+  "IceFragmentsFreezingTrapPlayer": [
+   "projectiles_can_shotgun"
+  ],
+  "IceFragmentsPlayer": [
+   "projectiles_can_shotgun"
+  ],
+  "IncendiaryShotPlayer": [
+   "projectiles_can_shotgun"
+  ],
+  "IncursionAlvaProjectileDecelerating": [
+   "always_pierce"
+  ],
+  "IncursionAlvaProjectileFast": [
+   "always_pierce"
+  ],
+  "IncursionWraithProjectile": [
+   "always_pierce"
+  ],
+  "KnifeThrowSandDjinn": [
+   "always_pierce"
+  ],
+  "LegionHyrriRocketJumpProjectile": [
+   "always_pierce"
+  ],
+  "LegionHyrriSnipe": [
+   "always_pierce"
+  ],
+  "LegionKaruiArcherSnipe": [
+   "always_pierce"
+  ],
+  "LioneyeTriggeredProjectileSanctum": [
+   "always_pierce"
+  ],
+  "MMSMarakethSanctumSentinelsStatueDaemonFireMortar": [
+   "always_pierce"
+  ],
+  "MMSMarakethSanctumSentinelsStatueDaemonIceMortar": [
+   "always_pierce"
+  ],
+  "MMSRitualRatTornadoRatMortar": [
+   "always_pierce"
+  ],
+  "MMSSocketedHeadDoryaniBouncingLightning": [
+   "always_pierce"
+  ],
+  "MPAAoDP1_SpearToss": [
+   "always_pierce"
+  ],
+  "MPAAoDP2_SpearToss": [
+   "always_pierce"
+  ],
+  "MPABaronHumanEpicThrustProj": [
+   "always_pierce"
+  ],
+  "MPSAbyssSoulRelease": [
+   "always_pierce"
+  ],
+  "MPSAoDP1_OrbitTotemPayload": [
+   "always_pierce"
+  ],
+  "MPSArchitectBossIceSpear": [
+   "always_pierce"
+  ],
+  "MPSArchnemesisLivingCrystal": [
+   "always_pierce"
+  ],
+  "MPSBarrelHermitSpiderProj": [
+   "always_pierce"
+  ],
+  "MPSBootyBlasterSoulRelease": [
+   "always_pierce"
+  ],
+  "MPSBreachBossFlickProjectile": [
+   "always_pierce"
+  ],
+  "MPSChimeraUltimatumBossLightningBreath": [
+   "always_pierce"
+  ],
+  "MPSChimeraWetlandsBossLightningBreath": [
+   "always_pierce"
+  ],
+  "MPSDeliriumDemonProjectileSpammableLightning": [
+   "always_pierce"
+  ],
+  "MPSDeliriumEliteMaliceLeapProj": [
+   "always_pierce"
+  ],
+  "MPSElectricStingRayProjectile": [
+   "always_pierce"
+  ],
+  "MPSHellscapePaleHammerhead": [
+   "always_pierce"
+  ],
+  "MPSIceHermitSpiderProjectile": [
+   "always_pierce"
+  ],
+  "MPSJadeAncestorTotemBoarSpirit": [
+   "always_pierce"
+  ],
+  "MPSPlagueNymphRailGun": [
+   "always_pierce"
+  ],
+  "MPSPlagueNymphRailGunIce": [
+   "always_pierce"
+  ],
+  "MPSPrisonerBossBallistaBolt": [
+   "always_pierce"
+  ],
+  "MPSRitualWendigoBossVacuumBlob": [
+   "always_pierce"
+  ],
+  "MPSSanctumHazardProjSpam": [
+   "always_pierce"
+  ],
+  "MPSTangmazuFrostShards": [
+   "always_pierce"
+  ],
+  "MPSTwilightOrderPlagueNymphRailGun": [
+   "always_pierce"
+  ],
+  "MPSTwilightOrderTenderizerProjectile": [
+   "always_pierce"
+  ],
+  "MPSVaalAscendantOverdriveLacerateProj": [
+   "always_pierce"
+  ],
+  "MPSWingedVesselBarrageProjectile": [
+   "always_pierce"
+  ],
+  "MPWAsalaBowSplittingArrow": [
+   "always_pierce"
+  ],
+  "MPWAsalaEpicAllWeaponComboSnipe": [
+   "always_pierce"
+  ],
+  "MPWAzmeriPictBowSnipe": [
+   "always_pierce"
+  ],
+  "MPWBloodClanTrapperBearTrap": [
+   "always_pierce"
+  ],
+  "MPWChronoPrinceThrow": [
+   "always_pierce"
+  ],
+  "MPWChronoPrinceThrowReturn": [
+   "always_pierce"
+  ],
+  "MPWDeliriumDemonWeaponThrowLeft": [
+   "always_pierce"
+  ],
+  "MPWDeliriumDemonWeaponThrowRight": [
+   "always_pierce"
+  ],
+  "MPWExecratusBlackPrinceLacerate1": [
+   "always_pierce"
+  ],
+  "MPWExecratusBlackPrinceLacerate2": [
+   "always_pierce"
+  ],
+  "MPWExecratusBlackPrinceLacerate3": [
+   "always_pierce"
+  ],
+  "MPWExpeditionArbalestSnipe": [
+   "always_pierce"
+  ],
+  "MPWExpeditionMedvedAxeThrow": [
+   "always_pierce"
+  ],
+  "MPWFallenKnightShieldThrow": [
+   "always_pierce"
+  ],
+  "MPWFallenKnightShieldThrowTriggered": [
+   "always_pierce"
+  ],
+  "MPWFarudinSpearThrow": [
+   "always_pierce"
+  ],
+  "MPWGemlingArcherBossLightningJumpShot": [
+   "always_pierce"
+  ],
+  "MPWGemlingArcherBossSnipe": [
+   "always_pierce"
+  ],
+  "MPWGemlingArcherBossSnipeAlleyOfDeath": [
+   "always_pierce"
+  ],
+  "MPWGinsengPod": [
+   "always_pierce"
+  ],
+  "MPWGinsengSpine": [
+   "always_pierce"
+  ],
+  "MPWHeistTemplarRangedSnipe": [
+   "always_pierce"
+  ],
+  "MPWIceSpikerProjectile": [
+   "always_pierce"
+  ],
+  "MPWMutewindGirlGhostSpear": [
+   "always_pierce"
+  ],
+  "MPWOlrothCleave1": [
+   "always_pierce"
+  ],
+  "MPWOlrothCleave2": [
+   "always_pierce"
+  ],
+  "MPWOlrothCleave3": [
+   "always_pierce"
+  ],
+  "MPWPauliusShieldThrow": [
+   "always_pierce"
+  ],
+  "MPWPauliusShieldThrowFinal": [
+   "always_pierce"
+  ],
+  "MPWPerennialKingGlassSpearToss": [
+   "always_pierce"
+  ],
+  "MPWPrisonerBossSpearToss": [
+   "always_pierce"
+  ],
+  "MPWProcessionBowFireArrow": [
+   "always_pierce"
+  ],
+  "MPWScientist4Snipe": [
+   "always_pierce"
+  ],
+  "MPWTriHeadLizardPosionSpray": [
+   "always_pierce"
+  ],
+  "MPWTwilightGuardBossAxe": [
+   "always_pierce"
+  ],
+  "MPWTwilightGuardBossAxeHoly": [
+   "always_pierce"
+  ],
+  "MPWTwilightGuardBossAxeHolyTriggered": [
+   "always_pierce"
+  ],
+  "MPWVaalGuardBowSnipe": [
+   "always_pierce"
+  ],
+  "MarakethWarriorAsalaBowTornado": [
+   "always_pierce"
+  ],
+  "MonsterFreezingPulseWhirlwindExpedition": [
+   "always_pierce"
+  ],
+  "PermafrostBoltsPlayer": [
+   "projectiles_can_shotgun"
+  ],
+  "PlasmaBlastPlayer": [
+   "always_pierce"
+  ],
+  "PlasmaBlastRogueExileMercenary2": [
+   "always_pierce"
+  ],
+  "QuillCrabSpikeShrapnelAudio": [
+   "always_pierce"
+  ],
+  "RustKingHurricaneProjectile": [
+   "always_pierce"
+  ],
+  "SanctumRinSnipe": [
+   "always_pierce"
+  ],
+  "ShardOfWinterFragmentsPlayer": [
+   "projectiles_can_shotgun"
+  ],
+  "ShieldThrowPlayer": [
+   "always_pierce"
+  ],
+  "ShockburstShardsPlayer": [
+   "projectiles_can_shotgun"
+  ],
+  "SkelemancerSkelenado": [
+   "always_pierce"
+  ],
+  "SoulrendPlayer": [
+   "always_pierce"
+  ],
+  "SpookyGhostLightningBounce": [
+   "always_pierce"
+  ],
+  "StaggeringPalmProjectilePlayer": [
+   "always_pierce"
+  ],
+  "StormLancePlayer": [
+   "always_pierce"
+  ],
+  "StormLanceRogueExileHuntress2": [
+   "always_pierce"
+  ],
+  "SupportPiercePlayerThree": [
+   "always_pierce"
+  ],
+  "SupportRicochetPlayerThree": [
+   "always_pierce"
+  ],
+  "TriggeredHaemocrystalsPlayer": [
+   "projectiles_can_shotgun"
+  ],
+  "TriggeredLundarasGalePlayer": [
+   "always_pierce"
+  ],
+  "TwisterPlayer": [
+   "always_pierce"
+  ],
+  "TwisterRogueExileHuntress1": [
+   "always_pierce"
+  ],
+  "VaalIncursionCausticSpark": [
+   "always_pierce"
+  ],
+  "ValdoShaperBolts_PoEM": [
+   "always_pierce"
+  ]
+ },
+ "sources": {
+  "bundles": {
+   "Folders/data/28/balance.datc64.bundle.bin": "f36eeff2fda59a2f65c42e0d54ca652eac7e98e3e0b333b4891269e145b917f9",
+   "Folders/data/5D/balance.datc64.bundle.bin": "3a61290cfd8fac5f17068c8453c6cc56f7169bbccf6196d649be52d7172b7129",
+   "Folders/data/8D/balance.datc64.bundle.bin": "8c2bfcbdca52021b1cb5f6e3b79ea6e94718d66b85278de22cfeb3fb253b1594",
+   "Folders/data/D0/balance.datc64.bundle.bin": "51eafc53f6928d9db45daef713e5f3dd996fa535b24aa62f10223a009afdfc5a",
+   "Folders/data/F5/statdescriptions.bundle.bin": "b2bc08bfc46a866dbb6047bb689d4cc377b52be9eac465ff12018e4c42d4f1d7",
+   "_.index.bin": "9602bed98e9179312edc077a0920d33fc4bb345caf34ca7cfb77f8a6d275f983"
+  },
+  "files": {
+   "Data/Balance/GrantedEffectStatSets.datc64": "eef245d0f393ed4f9c7e1881923f7d670f1f8b477c11a728ca94e0c8c2abca29",
+   "Data/Balance/GrantedEffects.datc64": "52e21159f520c95c43254bb711b2c531daebd048b6b388120517ff6c8640ad3f",
+   "Data/Balance/KeywordPopups.datc64": "37a4916835214a09dbbec4568c62bdbfc367a571ce0520b9461a1e126ea29f2c",
+   "Data/Balance/Stats.datc64": "2b4fa19b6a51eb1f2d4611fb33e295c07810be9a64fe1a1edd211cd0b5705091",
+   "Data/StatDescriptions/stat_descriptions.csd": "343c97b6f3a1deb658b66b627711dd594d9306d70c6947367d40465d927974f4"
+  },
+  "schema_sha256": "b7b9b258b4eab7631890c5d75814ca0b4b25aaea7470f6549ee0fbad80e0006c",
+  "steam_build": "27491293",
+  "tools": {
+   "node-win-x64": "22.16.0",
+   "ooz-wasm": "2.0.0",
+   "pathofexile-dat": "16.1.1",
+   "pathofexile-dat-schema": "8.0.0"
+  }
+ },
+ "stats": {
+  "arrow_base_number_of_targets_to_pierce": {
+   "role": "pierce",
+   "scope": [
+    "Bow"
+   ],
+   "wording": "Arrows Pierce an additional Target"
+  },
+  "arrows_fork": {
+   "role": "fork",
+   "scope": [
+    "Bow"
+   ],
+   "wording": "Arrows Fork"
+  },
+  "attack_area_of_effect_+%": {
+   "role": "area_inc",
+   "scope": [
+    "Attack"
+   ],
+   "wording": "{0}% increased Area of Effect for Attacks"
+  },
+  "attack_projectiles_fork": {
+   "role": "fork",
+   "scope": [
+    "Attack"
+   ],
+   "wording": "Projectiles from Attacks Fork"
+  },
+  "attack_projectiles_fork_additional_times": {
+   "role": "forks",
+   "scope": [
+    "Attack"
+   ],
+   "wording": "Projectiles from Attacks Fork an additional time"
+  },
+  "attacks_num_of_additional_chains": {
+   "role": "chains",
+   "scope": [
+    "Attack"
+   ],
+   "wording": "Attacks Chain an additional time"
+  },
+  "attacks_number_of_additional_projectiles": {
+   "role": "projectiles",
+   "scope": [
+    "Attack"
+   ],
+   "wording": "Attacks fire an additional Projectile"
+  },
+  "base_additional_chain_chance_%": {
+   "role": "chain_chance",
+   "scope": [],
+   "wording": "Projectiles have {0}% additional chance to Chain"
+  },
+  "base_arrows_always_pierce": {
+   "role": "always_pierce",
+   "scope": [
+    "Bow"
+   ],
+   "wording": "Arrows Pierce all Targets"
+  },
+  "base_chance_to_pierce_%": {
+   "role": "pierce_surpass",
+   "scope": [],
+   "wording": "{0:+d}% Surpassing chance to Pierce a target"
+  },
+  "base_skill_area_of_effect_+%": {
+   "role": "area_inc",
+   "scope": [],
+   "wording": "{0}% increased Area of Effect"
+  },
+  "chance_to_fire_1_additional_projectile_%_with_rollover": {
+   "role": "projectiles_surpass",
+   "scope": [],
+   "wording": "{0:+d}% Surpassing chance to fire an additional Projectile"
+  },
+  "chance_to_fire_1_additional_projectile_%_with_rollover_with_bow_attacks": {
+   "role": "projectiles_surpass",
+   "scope": [
+    "Attack",
+    "Bow"
+   ],
+   "wording": "Bow Attacks have {0:+d}% Surpassing chance to fire an additional Projectile"
+  },
+  "chance_to_fork_extra_projectile_%": {
+   "role": "fork_extra_chance",
+   "scope": [],
+   "wording": "Projectiles have {0}% chance for an additional Projectile when Forking"
+  },
+  "grenade_skill_number_of_additional_projectiles": {
+   "role": "projectiles",
+   "scope": [
+    "Grenade"
+   ],
+   "wording": "Grenade Skills Fire an additional Projectile"
+  },
+  "lightning_skill_additional_chain_chance_%": {
+   "role": "chain_chance",
+   "scope": [
+    "Lightning"
+   ],
+   "wording": "{0}% chance for Lightning Skills to Chain an additional time"
+  },
+  "lightning_skill_additional_chains": {
+   "role": "chains",
+   "scope": [
+    "Lightning"
+   ],
+   "wording": "Lightning Skills Chain {0:+d} times"
+  },
+  "melee_attacks_number_of_additional_projectiles": {
+   "role": "projectiles",
+   "scope": [
+    "Attack",
+    "Melee"
+   ],
+   "wording": "Melee Attacks fire an additional Projectile"
+  },
+  "number_of_additional_arrows": {
+   "role": "projectiles",
+   "scope": [
+    "Attack",
+    "Bow"
+   ],
+   "wording": "Bow Attacks fire an additional Arrow"
+  },
+  "number_of_additional_chains_for_spell_projectiles": {
+   "role": "chains",
+   "scope": [
+    "Spell"
+   ],
+   "wording": "Projectiles from Spells Chain +{0} times"
+  },
+  "number_of_additional_projectiles": {
+   "role": "projectiles",
+   "scope": [],
+   "wording": "Skills fire an additional Projectile"
+  },
+  "number_of_chains": {
+   "role": "chains",
+   "scope": [],
+   "wording": "Skills Chain {0:+d} times"
+  },
+  "projectile_base_number_of_targets_to_pierce": {
+   "role": "pierce",
+   "scope": [],
+   "wording": "Projectiles Pierce an additional Target"
+  },
+  "projectile_chance_to_fork_%": {
+   "role": "fork_chance",
+   "scope": [],
+   "wording": "Projectiles have {0}% chance to Fork"
+  },
+  "projectiles_from_spells_fork": {
+   "role": "fork",
+   "scope": [
+    "Spell"
+   ],
+   "wording": "Projectiles from Spells Fork"
+  },
+  "spell_area_of_effect_+%": {
+   "role": "area_inc",
+   "scope": [
+    "Spell"
+   ],
+   "wording": "Spell Skills have {0}% increased Area of Effect"
+  },
+  "spell_skills_fire_2_additional_projectiles_final_chance_%": {
+   "role": "projectiles_two_chance",
+   "scope": [
+    "Spell"
+   ],
+   "wording": "{0}% chance for Spell Skills to fire 2 additional Projectiles"
+  },
+  "spells_number_of_additional_projectiles": {
+   "role": "projectiles",
+   "scope": [
+    "Spell"
+   ],
+   "wording": "Spells fire an additional Projectile"
+  }
+ }
+}

@@ -302,6 +302,16 @@ def leech_claims():
     return leech.claims(), leech.partial_claims()
 
 
+def delivery_claims():
+    """(modeled, partial, skill, support): the stats the opt-in delivery model (`combat.delivery`, `ClientScorer.score_delivery`, #361)
+    consumes. modeled and partial are mod and passive stats ({stat id: reader} and {stat id: (reader, reason)}; a stat limited to one
+    skill kind is partial); skill: the skill flags it reads ({stat id: reader}); support: the support stats it reads through
+    `geometry.skill_geometry(supports=)` ({stat id: reader})."""
+    from pob2opt.combat import delivery
+    return (delivery.claims(), delivery.partial_claims(), {x: delivery.READER for x in delivery.SKILL_STATS},
+            {x: delivery.READER for x in delivery.SUPPORT_STATS})
+
+
 def family_of(stat, text=""):
     """(family, package text) of a stat id and its English description."""
     hay = stat + " | " + text
@@ -448,7 +458,8 @@ def analyse(data, lex_version=2):
     claims_skill, claims_gear = skill_claims(), gear_claims()
     claims_elemental = elemental_claims()
     claims_leech, claims_leech_partial = leech_claims()
-    claims_skill = {**claims_elemental, **claims_skill}
+    claims_delivery, claims_delivery_partial, claims_delivery_skill, claims_delivery_support = delivery_claims()
+    claims_skill = {**claims_elemental, **claims_delivery_skill, **claims_skill}
     dep = deployed_claims(data.get("deployables"))
     flask_own, flask_global, flask_part_own, flask_part_global = flask_claims()
     claims_minion_skill, claims_minion_mod = minion_claims()
@@ -469,6 +480,10 @@ def analyse(data, lex_version=2):
                 memo[stat] = ("modeled", claims_leech[stat], "")
             elif stat in claims_leech_partial:
                 memo[stat] = ("partial", *claims_leech_partial[stat])
+            elif stat in claims_delivery:
+                memo[stat] = ("modeled", claims_delivery[stat], "")
+            elif stat in claims_delivery_partial:
+                memo[stat] = ("partial", *claims_delivery_partial[stat])
             elif stat in dep["mod_stats"]:
                 memo[stat] = ("modeled", "combat/deployables.py (opt-in deployables model)", "")
             elif k:  # a keystone granted by a node, an item or a jewel arrives as a FLAG row read by the keystone rules
@@ -549,8 +564,12 @@ def analyse(data, lex_version=2):
                 st = "partial"  # scored only in the opt-in trigger model, as the mana model is
             if stat in dep["support_stats"]:
                 st = "modeled"
+            delivered = stat in claims_delivery_support and st != "modeled"
+            if delivered:
+                st = "modeled"  # consumed by the opt-in delivery model through geometry.skill_geometry(supports=)
             per.append(st)
             reader = ("combat/deployables.py (opt-in deployables model)" if stat in dep["support_stats"]
+                      else claims_delivery_support[stat] if delivered
                       else "energy trigger model (opt-in, score_trigger)" if claimed else "support catalog v4")
             units.append({"category": "supports", "entity": s["id"], "group": "support", "stat": stat, "status": st,
                           "reader": reader if st in ("modeled", "partial") else "",

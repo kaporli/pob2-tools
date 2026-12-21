@@ -38,6 +38,21 @@ Groups: item prefix mods 42.38%, item suffix 23.54%, item unique 23.28%, item im
 1.84%, keystone 15.79%. Skills: hit skills 19.49% of their stats (gems), item-granted
 19.28%, ascendancy-granted 30.30%; minion delivery 0.86% to 4.49% by grant (the stats the opt-in minion model reads), other delivery and effect families 0%. Deployed skills (#333): the nine oracle-compared deployers, their hit children, four mod stats and one support stat are modeled in the opt-in deployables model (18.86% to 19.12% overall; only stats a scorer path consumes as numbers; `docs/specs/deployables.md`).
 
+## Change in #361 (skill delivery: projectiles, area, chain, pierce, fork)
+
+The skill groups named "delivery" above (gem, item, ascendancy, passive delivery) are minion, totem, trap and trigger skills (`DELIVERY`);
+this change does not touch them. It moves the stat families "projectiles, chain and fork" and "area, range and geometry", on hit skills,
+supports, mods and passives. Against main before this PR (overall 28.81%, modeled 8316, partial 681): overall 29.22% (modeled 8434, partial 829),
+skills 10.23%, supports 10.53%, mods 36.25%, passives 41.49%, balanced 24.63%, families mean 24.21%. "projectiles, chain and fork" went from
+16.09% (154 of 957) to 24.76% (237); "area, range and geometry" from 34.36% (335 of 975) to 37.95% (370). The delivery groups are unchanged.
+
+A stat counts as modeled when `ClientScorer.score_delivery` consumes it for every skill it can apply to (`combat.delivery.claims`): added
+projectiles, pierce and chains, the Surpassing projectile and pierce chances, the chain and fork chances, the extra fork projectile chance and
+increased area of effect. A stat the client limits to one skill kind (attacks, spells, bows, lightning, grenades, melee) is `partial`
+(`combat.delivery.partial_claims`), as the leech model does. On skills, `projectiles_can_shotgun` and `always_pierce` are modeled; on supports,
+the counts and area stats read through `geometry.skill_geometry(supports=)`. Skill flags that only recognise a projectile skill stay unclaimed.
+Spec `docs/specs/delivery-model.md`, evidence `docs/evidence/delivery/`.
+
 ## Change in #354 (leech, regeneration and recovery)
 
 Against main before this PR (overall 27.06%, modeled 7811, partial 425, mods 33.89%, passives 37.06%, balanced 22.71%, families mean 22.07%):
