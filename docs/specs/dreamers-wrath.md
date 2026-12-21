@@ -65,7 +65,10 @@ Every choice here is the engine's; the client states none of it.
    attack, a Melee strike, does not use). Only stats a path of the scorer consumes move: `combat.dreamers_wrath.CLAIMS` lists the skill stats
    (the chaos per Decay, the Decay per hit, `global_always_hit`, `cannot_inflict_decay`, `base_deal_no_damage`) and `scripts/coverage_map.py`
    counts exactly those for the Herald and Dreamer's Wrath. The Decay indicator value, the proliferation, the radius and the snap delays are
-   reported or left unread and not counted.
+   reported or left unread and not counted. The committed map (`docs/evidence/COVERAGE-MAP/`) was produced before these claims and is not
+   regenerated here: a rerun should move the Herald and Dreamer's Wrath from missing to partial (unverified).
+   `score_ailments` does not move the `DecayInflicted` rows of increased Decay inflicted nodes (its row names have no entry for them); this score
+   does (`decay_nodes`: coverage 1/3 to 1), so the two opt-in paths count that stat differently until the ailments layer gets the same entry.
 
 ## Result
 
