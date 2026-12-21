@@ -12,7 +12,7 @@ Rules, each from the client wording of the stat:
 * Damage taken as: `{0}% of Physical Damage from Hits taken as Fire Damage` moves that share of a source type to the target type before
   resistance; what is left stays (at least 0); shares are not capped at 100 in total.
 * Block: the chance is round(sum of BASE x (1 + increased / 100) x more), at most the maximum (client base plus modifiers, or the override,
-  at most BLOCK_CHANCE_CAP). A shield base's block chance is not in the armour bases snapshot, so it counts 0. A block prevents
+  no clamp: the client has none; the reference-match flag applies BLOCK_CHANCE_CAP). A shield base's block chance is not in the armour bases snapshot, so it counts 0. A block prevents
   `block_effect` percent of the hit.
 * Deflection: rating = (flat + Evasion x share + Armour x share) x (1 + increased / 100) x more, one pool (the client says "increased
   Deflection Rating" and that Energy Shield recharge modifiers can also apply to it); a deflected hit prevents the client base plus
@@ -256,9 +256,13 @@ def _rnd(x):
     return math.floor(x + 0.5)
 
 
-def block_chances(m, base_max):
-    """({source: percent} of the block sources, the maximum used). base_max: the client base maximum block (Character.ot)."""
-    top = min(m.block_override if m.block_override is not None else base_max + m.block_max, BLOCK_CHANCE_CAP)
+def block_chances(m, base_max, reference_cap=False):
+    """({source: percent} of the block sources, the maximum used). base_max: the client base maximum block (Character.ot).
+    The client clamps the maximum nowhere (executable and data, #339): it is the override, or base plus modifiers. reference_cap
+    clamps it to BLOCK_CHANCE_CAP, only to match a reference result that does."""
+    top = m.block_override if m.block_override is not None else base_max + m.block_max
+    if reference_cap:
+        top = min(top, BLOCK_CHANCE_CAP)
     mod = (1 + m.block_inc / 100) * m.block_more
     plain = min(_rnd(m.block_base * mod), top)
     projectile = min(plain + m.block_projectile * mod, top)
@@ -274,9 +278,10 @@ def taken_multipliers(m):
     return out
 
 
-def fields(m, armour, evasion, rules):
+def fields(m, armour, evasion, rules, reference_block_cap=False):
     """Keyword arguments of `incoming.Defences` for a Mitigation. rules: client constants (/3 snapshot) for the base maximum block and the base
-    deflect effect; a snapshot without them refuses the block and deflection rows that need them (ValueError)."""
+    deflect effect; a snapshot without them refuses the block and deflection rows that need them (ValueError).
+    reference_block_cap: see `block_chances`."""
     out = {}
     taken = taken_multipliers(m)
     if taken:
@@ -289,7 +294,7 @@ def fields(m, armour, evasion, rules):
     if uses_block:
         if rules.block_max_base is None:
             raise ValueError("block needs a client constants /3 snapshot")
-        chances, _ = block_chances(m, rules.block_max_base)
+        chances, _ = block_chances(m, rules.block_max_base, reference_block_cap)
         out["block"] = tuple(chances.items())
         if m.block_taken_seen:
             out["block_effect"] = 100 - m.block_taken

@@ -440,12 +440,13 @@ def _share(active, kind):
     return float(value)
 
 
-def apply_defences(d, rep, active=True, max_resist=None, block_max=None):
+def apply_defences(d, rep, active=True, max_resist=None, block_max=None, reference_block_cap=False):
     """`d` (an `incoming.Defences` or `MitigatedDefences`) with the effects of the worn flasks and charms: resistances (charm buffs, "to
     Elemental Resistances during Effect"), maximum elemental resistances, additional physical damage reduction and chance to block
     during the effect. active: True (every effect holds, the worst case for a hit that lands while they last), False (unchanged), an
     uptime 0..1 (each effect scaled, an average) or {"flask": uptime, "charm": uptime}. max_resist: {type: maximum} (default 75, plus the
-    maximum lines). block_max: the block cap in percent (default `defence_taken.BLOCK_CHANCE_CAP`)."""
+    maximum lines). block_max: the block cap in percent. Without it the client
+    has no cap (#339) and block is not clamped; reference_block_cap uses `defence_taken.BLOCK_CHANCE_CAP` to match a reference result."""
     from dataclasses import fields, replace
     from . import defence_taken, incoming
     sums = {"ElementalResist": 0.0, "ElementalResistMax": 0.0, "PhysicalDamageReduction": 0.0, "BlockChance": 0.0}
@@ -474,10 +475,12 @@ def apply_defences(d, rep, active=True, max_resist=None, block_max=None):
             d = incoming.MitigatedDefences(**base)
         changes["reduction"] = min(max(d.reduction + sums["PhysicalDamageReduction"], 0), 100)
         if sums["BlockChance"]:
-            cap = block_max if block_max is not None else defence_taken.BLOCK_CHANCE_CAP
+            cap = block_max if block_max is not None else (defence_taken.BLOCK_CHANCE_CAP if reference_block_cap else None)
             blocks = dict(d.block)
             for src in incoming.BLOCK_SOURCES:
-                blocks[src] = min(blocks.get(src, 0) + sums["BlockChance"], cap)
+                blocks[src] = blocks.get(src, 0) + sums["BlockChance"]
+                if cap is not None:
+                    blocks[src] = min(blocks[src], cap)
             changes["block"] = tuple(blocks.items())
     return replace(d, **changes)
 
