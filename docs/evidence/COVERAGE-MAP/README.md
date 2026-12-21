@@ -11,35 +11,35 @@ Steam build 27491293, schema `b7b9b258...`. Snapshot hashes (SHA-256): `client_s
 
 | Category | Coverage | modeled | partial | conditional | neutral | ignored | gate | missing | Units |
 |---|---|---|---|---|---|---|---|---|---|
-| overall (pooled, CI tracked) | 17.58% | 5076 | 364 | 2566 | 34 | 102 | 2 | 20723 | 28867 |
-| skills | 9.04% | 686 | 0 | 0 | 0 | 0 | 0 | 6899 | 7585 |
+| overall (pooled, CI tracked) | 18.86% | 5443 | 364 | 2387 | 34 | 102 | 2 | 20535 | 28867 |
+| skills | 9.81% | 744 | 0 | 0 | 0 | 0 | 0 | 6841 | 7585 |
 | supports | 9.63% | 149 | 0 | 0 | 34 | 102 | 2 | 1261 | 1548 |
-| mods (rollable, unique, implicit, runes, soul cores) | 24.85% | 3284 | 315 | 1068 | 0 | 0 | 0 | 8550 | 13217 |
-| passives (tree, ascendancies, keystones) | 14.68% | 957 | 49 | 1498 | 0 | 0 | 0 | 4013 | 6517 |
-| balanced (mean of the four) | 14.55% | | | | | | | | |
-| mechanic families (mean of 35) | 17.05% | | | | | | | | |
+| mods (rollable, unique, implicit, runes, soul cores) | 25.97% | 3433 | 315 | 1003 | 0 | 0 | 0 | 8466 | 13217 |
+| passives (tree, ascendancies, keystones) | 17.14% | 1117 | 49 | 1384 | 0 | 0 | 0 | 3967 | 6517 |
+| balanced (mean of the four) | 15.64% | | | | | | | | |
+| mechanic families (mean of 35) | 17.68% | | | | | | | | |
 
 Statuses: `partial` is scored only in an opt-in model (Mana) or a mix; `conditional` needs a condition nothing evaluates;
 `neutral`, `ignored` and `gate` are support stats the catalog sets apart and does not apply; `missing` has no reader, no consumer
 or no scoring path. A condition counts as modeled only when the uptime model (`combat.uptime.classify`, opt-in) evaluates it: 148
 mod and node units (102 hit rows, 46 survival rows). Enemy states are caller inputs and stay conditional.
 
-Entities: skills 2 modeled, 232 partial, 485 missing of 719. A skill is modeled only when every one of
+Entities: skills 2 modeled, 273 partial, 444 missing of 719. A skill is modeled only when every one of
 its stats has an engine reader, so the skill number is low by construction. Supports (catalog v4) 27 modeled, 97 partial,
 661 missing of 785; a support with a neutral, ignored or gate stat is partial.
 
-Groups: item prefix mods 41.50%, item suffix 20.36%, item unique 22.56%, item implicit
-11.97% (each base implicit counted once), runes 25.38% (bonded 24.72%), soul cores
-12.09%, flask mods 51.85% prefix, 72.50% suffix, 32.84% unique, 100% implicit (#332 flask model, ClientScorer flasks=), crafted unique 51.35%, reforged and conqueror mods 0% (conqueror suffix 1.05%). Passives: small
-15.65%, notable 14.15%, ascendancy small 27.35%, ascendancy notable
-1.61%, keystone 15.79%. Skills: hit skills 19.49% of their stats (gems), item-granted
-19.28%, ascendancy-granted 30.30%; delivery and effect families 0%.
+Groups: item prefix mods 42.38%, item suffix 23.54%, item unique 23.28%, item implicit
+12.50% (each base implicit counted once), runes 25.89% (bonded 25.40%), soul cores
+12.09%, flask mods 51.85% prefix, 72.50% suffix, 32.84% unique, 100.00% implicit (#332 flask model, ClientScorer flasks=), crafted unique 51.35%, reforged and conqueror mods 0%. Passives: small
+18.87%, notable 15.63%, ascendancy small 29.91%, ascendancy notable
+1.84%, keystone 15.79%. Skills: hit skills 19.49% of their stats (gems), item-granted
+19.28%, ascendancy-granted 30.30%; minion delivery 0.86% to 4.49% by grant (the stats the opt-in minion model reads), other delivery and effect families 0%.
 
 ## Change in #332 (flasks and charms)
 
-Overall 16.09% to 17.58% (modeled units 4646 to 5076, partial 292 to 364), mods 22.67% to 24.85%, passives 12.51% to 14.68%, balanced
-13.46% to 14.55%, families mean 15.37% to 17.05%. The "flasks and charms" family went from 0.14% (1 of 711 units) to 52.16% (386 of 740);
-its backlog package fell from 270 stats and 710 units to 224 stats and 354 units.
+Against main before this PR (overall 17.37%, modeled 5013, partial 292, mods 23.80%, passives 14.96%, balanced 14.55%, families mean 16.01%):
+overall 18.86% (modeled 5443, partial 364), mods 25.97%, passives 17.14%, balanced 15.64%,
+families mean 17.68%. The "flasks and charms" family went from 0.14% (1 of 711 units) to 52.16% (386 of 740).
 
 A unit counts as modeled only when a `ClientScorer` path consumes it (`ClientScorer(flasks=)`, `Build.flasks`): recovery and charges reach the
 survival timeline, the effects reach the defence pools, the flask uptimes reach the hit rows through `score_uptime`. A flask's own stats
@@ -52,9 +52,9 @@ declares no source). Spec `docs/specs/flasks.md`, reference checks `docs/evidenc
 | Rank | Package | Stats | Units |
 |---|---|---|---|
 | 1 | auras, buffs and reservation | 609 | 1461 |
-| 2 | triggers and meta skills | 603 | 1519 |
-| 3 | minions and companions | 590 | 1471 |
-| 4 | conditions and enemy states | 506 | 2723 |
+| 2 | triggers and meta skills | 602 | 1518 |
+| 3 | minions and companions | 559 | 1284 |
+| 4 | conditions and enemy states | 490 | 2544 |
 | 5 | charges and resource economy | 391 | 857 |
 | 6 | shock, freeze, chill and electrocute | 334 | 1062 |
 | 7 | totems, ballistae and banners | 261 | 645 |
@@ -116,6 +116,8 @@ Tests: `python -m pytest tests/unit/test_coverage_map.py -q` (CPython 3.10 and 3
 
 * The mechanic family is a first-match regular expression table. The category numbers do not use it; the grouping of the backlog does.
 * Skills count a stat modeled only when an engine skill reader names it: the engine reads damage levels, conversions, geometry and charges
-  from a skill, not its other stats (movement while performing, duration, and so on).
+  from a skill, not its other stats (movement while performing, duration, and so on). The opt-in minion model (`combat/minions.py`,
+  `docs/specs/minions.md`) also claims the summon count, duration, limit, damage multiplier and conversion stats of minion skills and
+  the minion modifier stats of mods and nodes.
 * A granted skill is tagged by its grant (ascendancy, passive, item); some of them are also obtainable as gems.
 * Mod domains other than item, flask, jewel, crafted, reforged and conqueror are excluded (counts in `excluded_mod_domains`).

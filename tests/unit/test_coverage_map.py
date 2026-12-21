@@ -319,3 +319,24 @@ def test_flask_wordings_count_as_evaluated_conditions():
               "if you've used a Life Flask in the past 8 seconds", "if you've used a Flask in the past 8 seconds"):
         assert cm.evaluated_condition(w), w
     assert not cm.evaluated_condition("while you have an active Spirit")
+
+def test_the_minion_model_claims_minion_skill_stats_and_minion_mod_stats():
+    """#330: stats the opt-in minion model reads are modeled, the others of a minion skill stay missing, the skill is partial."""
+    data = collection()
+    data["stats"]["base_skill_effect_duration"] = {"row": srow("base_skill_effect_duration", 3), "entry": None}
+    data["skills"][2]["stats"] = ["minion_skill_stat", "base_skill_effect_duration"]
+    out = cm.analyse(data)
+    claimed = find(out, "skills", "Raise", "base_skill_effect_duration")
+    assert (claimed["status"], claimed["reader"]) == ("modeled", "combat/minions.py (minion model, opt-in)")
+    other = find(out, "skills", "Raise", "minion_skill_stat")
+    assert other["status"] == "missing" and "minion model does not read" in other["reason"]
+    entity = next(e for e in out["entities"] if e["entity"] == "Raise")
+    assert entity["status"] == "partial"
+    mod = find(out, "mods", "M2", "minion_damage_+%")
+    assert (mod["status"], mod["reader"]) == ("modeled", "combat/minions.py (minion model, opt-in)")
+
+
+def test_every_minion_claim_names_a_stat_the_minion_module_applies():
+    skill, mod = cm.minion_claims()
+    assert "base_skill_effect_duration" in skill and "display_minion_monster_type" not in skill
+    assert "minion_damage_+%" in mod and "minion_maximum_life_+%" in mod

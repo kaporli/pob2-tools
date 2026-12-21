@@ -131,7 +131,7 @@ repository (the existing fixture is synthetic), so the inventory id and the shap
 
 Claimed stats (`combat.flasks.claims()` and `partial_claims()`, imported by `scripts/coverage_map.py`): 64 stat ids, each read by the model (the
 test `test_a_claimed_stat_changes_the_report` runs every one) and reaching the scorer (`tests/unit/test_flask_scorer.py`). With them and the
-uptime wordings the map goes from 16.09% to 17.58% overall; flask mods from 0% to 52% prefix, 73% suffix, 33% unique, 100% implicit; the family
+uptime wordings the map goes from 17.37% to 18.86% overall; flask mods from 0% to 52% prefix, 73% suffix, 33% unique, 100% implicit; the family
 "flasks and charms" from 0.14% to 52.16%. A flask's own stats count
 only on flask-domain mods (the model reads them from the flask); the global stats count on items, passives and jewels.
 
