@@ -176,8 +176,10 @@ DELIVERY = (
                                        "Hazard"}),
     ("traps and mines", {"ThrowsTrap", "Detonator", "DetonatesAfterTime"}),
     ("triggers and meta skills", {"Meta", "Triggered", "InbuiltTrigger", "Invocation", "SkillGrantedBySupport",
-                                  "ReadiedSkill", "EmpowersOtherSkill"}),
+                                  "EmpowersOtherSkill"}),
 )
+# `ReadiedSkill` is not a delivery: a Readied skill is used by hand like any other and only has stronger effects from Ready Stance
+# (ActiveSkills ready_stance). Its hit is scored as a hit; the "while Readied" stats stay unread.
 # A skill with one of these types is a standing effect (herald, aura, persistent buff, curse, mark, warcry) even when it
 # also carries `Hit` for the damage its effect deals: the engine models the hit of a cast skill, not a standing effect.
 STANDING = (
@@ -203,6 +205,7 @@ SCORED = {
         "FireResist", "ColdResist", "LightningResist", "ChaosResist",
         "FireResistMax", "ColdResistMax", "LightningResistMax", "ChaosResistMax")},
 }
+TRIGGER_READER = "energy trigger model (opt-in, score_trigger)"
 OPT_IN = {"Mana": "combat/mana_model.py (opt-in mana model; the default scorer does not pay mana)"}
 UNSCORED = {"Spirit": "the Spirit pool is computed by combat/defences.py; only the opt-in spirit model (combat/spirit.py) reads it"}
 RECENTLY_S = 4  # the uptime model's "recently" window (ClientStrings, see docs/specs/condition-uptime.md)
@@ -269,6 +272,13 @@ def gear_claims():
     out = {s: "gear weapon local" for s in gear._LOCAL}
     out.update({s: "gear armour local" for s in gear._LOCAL_ARMOUR})
     return out
+
+
+def trigger_claims():
+    """{stat id: reader} of the mod and passive stats the opt-in energy trigger model (`combat.triggers`, `score_trigger`, #329)
+    consumes from the build: the Energy modifiers and the triggered spells' stats the hit model applies under the trigger wordings."""
+    from pob2opt.combat import triggers
+    return triggers.claims()
 
 
 def flask_claims():
@@ -513,6 +523,7 @@ def analyse(data, lex_version=2):
     claims_minion_skill, claims_minion_mod = minion_claims()
     stun_modeled, stun_partial = stun_claims()
     claims_wrath = wrath_claims()
+    claims_trigger = trigger_claims()
     keystone = data["keystones"]
     units, entities = [], []
     memo = {}
@@ -524,6 +535,8 @@ def analyse(data, lex_version=2):
                 memo[stat] = ("modeled", claims_minion_mod[stat], "")
             elif stat in claims_elemental:
                 memo[stat] = ("modeled", claims_elemental[stat], "")
+            elif stat in claims_trigger:
+                memo[stat] = ("modeled", claims_trigger[stat], "")
             elif stat in claims_timing_mod:
                 memo[stat] = ("modeled", claims_timing_mod[stat], "")
             elif stat in claims_timing_partial:
@@ -555,6 +568,11 @@ def analyse(data, lex_version=2):
 
     # skills
     trig = data.get("triggers") or {"skills": [], "supports": [], "stats": []}
+    # Only a stat `score_trigger` consumes as a number for every build counts as modeled (as for the other opt-in models). A stat whose
+    # number is not settled for every build (a declared kill rate, the Freeze rate, Energy Capacitor outside Invocations) is partial with
+    # its reason, and so are the numbers of a gem whose every event is such; the flags that only recognise the rule stay missing.
+    trig_numbers, trig_partial = set(trig.get("numbers", ())), dict(trig.get("partial", {}))
+    trig_flags, trig_partial_gems = set(trig.get("flags", ())), dict(trig.get("partial_gems", {}))
     for s in data["skills"]:
         fam, kind = skill_family(s["types"], s["stats"])
         if s["id"] in trig["skills"]:
@@ -564,10 +582,17 @@ def analyse(data, lex_version=2):
         per, first = [], len(units)
         for stat in s["stats"]:
             if kind == "trigger":
-                st, rd, why = (("partial", "energy trigger model (opt-in, score_trigger)", "scored only in the opt-in trigger model")
-                               if stat in trig["stats"]
-                               else ("missing", "", "not read by the energy trigger model"))
-                ufam = family_of(stat, words.get(stat, ""))[0] if st == "partial" else fam
+                if stat in trig_partial:
+                    st, rd, why = "partial", TRIGGER_READER, trig_partial[stat]
+                elif stat in trig_numbers and s["id"] in trig_partial_gems:
+                    st, rd, why = "partial", TRIGGER_READER, trig_partial_gems[s["id"]]
+                elif stat in trig_numbers:
+                    st, rd, why = "modeled", TRIGGER_READER, ""
+                elif stat in trig_flags:
+                    st, rd, why = "missing", "", "rule flag: the energy trigger model recognises the rule by it and consumes no number"
+                else:
+                    st, rd, why = "missing", "", "not read by the energy trigger model"
+                ufam = fam
             elif s["id"] in dep["deployers"] and stat in dep["stats"]:
                 st, rd, why = "modeled", "combat/deployables.py (opt-in deployables model)", ""
                 ufam = fam
@@ -620,10 +645,13 @@ def analyse(data, lex_version=2):
         per = []
         for stat, (kind, why) in s["stats"].items():
             st = kind if kind in SUPPORT_BUCKETS else "modeled" if kind == "modeled" else "missing"
-            claimed = s["id"] in trig["supports"] and stat in trig["stats"]
+            claimed = s["id"] in trig["supports"] and (stat in trig_numbers or stat in trig_partial)
             claimed = claimed and st == "missing"  # a stat the support catalog already models keeps its status
+            trig_why = trig_partial.get(stat) or trig_partial_gems.get(s["id"], "")
             if claimed:
-                st = "partial"  # scored only in the opt-in trigger model, as the mana model is
+                # consumed as a number by the opt-in trigger model (score_trigger), as the other opt-in models are; partial with its
+                # reason when the number is not settled for every build
+                st = "partial" if trig_why else "modeled"
             if stat in dep["support_stats"]:
                 st = "modeled"
             delivered = stat in claims_delivery_support and st == "missing"
@@ -632,11 +660,12 @@ def analyse(data, lex_version=2):
             per.append(st)
             reader = ("combat/deployables.py (opt-in deployables model)" if stat in dep["support_stats"]
                       else claims_delivery_support[stat][0] if delivered
-                      else "energy trigger model (opt-in, score_trigger)" if claimed else "support catalog v4")
+                      else TRIGGER_READER if claimed else "support catalog v4")
             units.append({"category": "supports", "entity": s["id"], "group": "support", "stat": stat, "status": st,
                           "reader": reader if st in ("modeled", "partial") else "",
                           "reason": "" if st == "modeled" else (f"{st}: counted apart, not applied" if st in SUPPORT_BUCKETS
-                                                                else claims_delivery_support[stat][1] if delivered else (why or kind)),
+                                                                else claims_delivery_support[stat][1] if delivered
+                                                                else trig_why if claimed else (why or kind)),
                           "family": family_of(stat, words.get(stat, ""))[0]})
         if s["modeled"] and all(p == "modeled" for p in per):
             status, reason = "modeled", ""
