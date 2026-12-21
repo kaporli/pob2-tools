@@ -36,6 +36,14 @@ POPUPS = [
                                         "[Talisman|Talismans] and [Trap|Traps] are Martial Weapons."},
     {"Id": "CasterWeapon", "Definition": "Caster Weapons are Sceptres, Staves and Wands."},
     {"Id": "DualWield", "Definition": "Dual Wielding refers to using two [MartialWeapon|Martial Weapons], one in each hand."},
+    {"Id": "Bleeding", "Definition": "By default, Bleeding lasts 5 seconds on players and 8 seconds on non-players."},
+    {"Id": "Ignite", "Definition": "Ignite is an Ailment that deals Fire damage over time, and lasts for 5 seconds by default."},
+    {"Id": "ESRecharge", "Definition": "Lost Energy Shield will start Recharging at a rate of 12.5% per second after a base delay of 4 seconds."},
+    {"Id": "OpeningBlow", "Definition": "For Normal Enemies this threshold is at 65% or higher, Magic enemies at 80%, Rare at 90% and Unique at 95%."},
+    {"Id": "AilmentThreshold", "Definition": "By default a player's Ailment Threshold is equal to half their Life."},
+    {"Id": "Flammability", "Definition": "The base Magnitude of Flammability is 1% chance to Ignite the target for every 5% of the target's Ailment Threshold dealt as Fire damage."},
+    {"Id": "Power", "Definition": "This value is then multiplied according to the monster's Rarity: Normal: 1 Magic: 2 Rare: 5 Unique monsters always have 20 Power."},
+    {"Id": "Leech", "Definition": "Leech recovers an amount of Life over one second."},
     {"Id": "Unarmed", "Definition": "You are considered Unarmed while you have no equipped [MartialWeapon|Martial] or [CasterWeapon|Caster Weapon]."},
 ]
 STAT_IDS = [s for ids in ck.CHANCE_STATS.values() for s, _ in ids] + [s for ids in ck.ALWAYS_STATS.values() for s in ids]
@@ -103,19 +111,47 @@ DERIVED = {
     "while moving": "movement", "while stationary": "movement",
     "against Unique Enemies": "enemy kind", "against Rare and Unique Enemies": "enemy kind", "against Undead enemies": "enemy kind",
 }
-OTHER = ("for Minions", "for Allies in your Presence", "while Sprinting", "if you have been Heavy Stunned Recently", "with Ambushing Skills",
-         "while Ignited", "against Enemies that are", "while not", "if you've Hit an Enemy", "per Curse")
+OTHER = ("for Minions", "for Allies in your Presence", "against Enemies that are", "while not", "if you've Hit an Enemy", "per Curse",
+         "against Enemies", "for Enemies", "per {0} Item Evasion", "while on full Runic Ward", "per Red Socket")
+NEW = {  # #357
+    "against Enemies that are on Full Life": "enemy life", "against Enemies that are on Low Life": "enemy life",
+    "against Enemies on Low Life": "enemy life", "for Opening Blows": "enemy life",
+    "while Ignited": "self ailment", "while Shocked": "self ailment", "while you are Chilled": "self ailment", "while Frozen": "self ailment",
+    "while Chilled or Frozen": "self ailment", "while on Full Energy Shield": "resource", "while on Full Mana": "resource",
+    "while not on Low Mana": "resource", "while Leeching": "leech", "while Leeching Life": "leech",
+    "per 10 Devotion": "pool", "per 5 of your lowest Attribute": "pool", "per 5% Cold Resistance you have": "pool",
+    "per 1% Cold Resistance above 75%": "pool", "per 8 Armour on Equipped Helmet": "pool", "per 8 Item Armour on Equipped Helmet": "pool",
+    "per 75 Item Armour and Evasion on Equipped Shield": "pool", "per 1 Item Energy Shield on Equipped Boots": "pool",
+    "per 200 of the lowest of Armour and Evasion Rating": "pool", "with Spells that cost Life": "skill cost",
+    "per Enemy killed Recently": "recent count", "for each 200 total Mana you have Spent Recently": "recent count",
+    "per Critical Hit you've dealt with Spells Recently": "recent count",
+    "for each different Non-Instant Spell you've Cast Recently": "recent count",
+    "for each different Non-Instant Attack you've used in the past 8 seconds": "recent count",
+    "for each type of Elemental Ailment on Enemy": "recent count",
+    "for each Elemental Ailment type among your Ailments on them": "recent count",
+    "with Ambushing Skills": "scenario state", "for Empowered Attacks": "scenario state", "while Sprinting": "scenario state",
+    "while Bleeding": "scenario state", "on Consecrated Ground": "scenario state", "against High Alert Enemies": "scenario state",
+    "against Enemies with Fully Broken Armour": "scenario state", "for Every Rage": "declared count", "for Every 10 Rage": "declared count",
+    "per Combo consumed": "declared count", "per Power of target": "count", "against Demons": "enemy kind",
+    "for Enemies Pinned by you": "enemy state", "for Enemies you Shock": "enemy state",
+}
 RECENT = {"if you've dealt a Melee Hit in the past eight seconds": "melee_hit", "if you've dealt a Non-Critical Hit Recently": "non_crit_hit",
           "if you've Cast a Spell Recently": "cast_spell", "if you've Attacked Recently": "attack",
           "if you've used a Movement Skill Recently": "use_movement", "if you have used a Fire Skill Recently": "use_fire",
           "if you've Ignited an Enemy Recently": "inflict_ignite", "if you've Frozen an Enemy Recently": "inflict_freeze",
           "if you've killed a Bleeding Enemy Recently": "kill_bleeding", "if you've Dodge Rolled Recently": "dodge_roll",
           "if you've Triggered a Skill Recently": "trigger", "if you have Consumed a Corpse Recently": "corpse",
-          "if you have Shapeshifted to an Animal form Recently": "shapeshift", "if you haven't Dodge Rolled Recently": "dodge_roll"}
+          "if you have Shapeshifted to an Animal form Recently": "shapeshift", "if you haven't Dodge Rolled Recently": "dodge_roll",
+          "if you've Hit an Enemy with a Melee Attack Recently": "melee_hit", "if you have been Heavy Stunned Recently": "been_heavy_stunned",
+          "if you've successfully Parried Recently": "parry", "if you've Blocked a Hit with a Blocking Skill Recently": "active_block",
+          "if you've collected a Fire Infusion in the past 8 seconds": "collect_infusion_fire"}
 
 
 def test_every_derived_wording_classifies_into_its_family_and_the_others_do_not():
     for w, family in DERIVED.items():
+        info = up.classify(w, 4)
+        assert info is not None and info[:2] == ("derived", family), w
+    for w, family in NEW.items():
         info = up.classify(w, 4)
         assert info is not None and info[:2] == ("derived", family), w
     for w in OTHER:
@@ -146,7 +182,7 @@ def test_recent_wordings_name_an_event_and_a_window():
 def test_a_wording_that_classifies_evaluates_without_facts_or_with_empty_ones():
     r = up.trigger_rates(1.0, 100, 0, False, up.Scenario(10), 1.0)
     st = {t: up.charge_state(t, [], tcu.snap(), r, up.Scenario(10)) for t in up.TYPES}
-    for w in [*DERIVED, *RECENT]:
+    for w in [*DERIVED, *NEW, *RECENT]:
         info = up.classify(w, 4)
         for facts in (None, cond.Facts()):
             rates = up.trigger_rates(1.0, 100, 0, False, up.Scenario(10), 1.0, facts=facts)

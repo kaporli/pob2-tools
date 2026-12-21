@@ -1,0 +1,279 @@
+{
+ "rows": [
+  {
+   "row": "item defences",
+   "slot": "Helmet",
+   "base": "Imperial Greathelm",
+   "engine": {
+    "armour": 374,
+    "evasion": 0,
+    "es": 0
+   },
+   "pob": {
+    "armour": 374,
+    "es": 0,
+    "evasion": 0
+   },
+   "agree": true
+  },
+  {
+   "row": "item defences",
+   "slot": "Helmet",
+   "base": "Freebooter Cap",
+   "engine": {
+    "armour": 0,
+    "evasion": 340,
+    "es": 0
+   },
+   "pob": {
+    "armour": 0,
+    "es": 0,
+    "evasion": 340
+   },
+   "agree": true
+  },
+  {
+   "row": "item defences",
+   "slot": "Helmet",
+   "base": "Ancestral Tiara",
+   "engine": {
+    "armour": 0,
+    "evasion": 0,
+    "es": 109
+   },
+   "pob": {
+    "armour": 0,
+    "es": 109,
+    "evasion": 0
+   },
+   "agree": true
+  },
+  {
+   "row": "item defences",
+   "slot": "Gloves",
+   "base": "Massive Mitts",
+   "engine": {
+    "armour": 187,
+    "evasion": 0,
+    "es": 0
+   },
+   "pob": {
+    "armour": 187,
+    "es": 0,
+    "evasion": 0
+   },
+   "agree": true
+  },
+  {
+   "row": "item defences",
+   "slot": "Gloves",
+   "base": "Polished Bracers",
+   "engine": {
+    "armour": 0,
+    "evasion": 170,
+    "es": 0
+   },
+   "pob": {
+    "armour": 0,
+    "es": 0,
+    "evasion": 170
+   },
+   "agree": true
+  },
+  {
+   "row": "item defences",
+   "slot": "Gloves",
+   "base": "Sirenscale Gloves",
+   "engine": {
+    "armour": 0,
+    "evasion": 0,
+    "es": 54
+   },
+   "pob": {
+    "armour": 0,
+    "es": 54,
+    "evasion": 0
+   },
+   "agree": true
+  },
+  {
+   "row": "item defences",
+   "slot": "Boots",
+   "base": "Tasalian Greaves",
+   "engine": {
+    "armour": 280,
+    "evasion": 0,
+    "es": 0
+   },
+   "pob": {
+    "armour": 280,
+    "es": 0,
+    "evasion": 0
+   },
+   "agree": true
+  },
+  {
+   "row": "item defences",
+   "slot": "Boots",
+   "base": "Drakeskin Boots",
+   "engine": {
+    "armour": 0,
+    "evasion": 255,
+    "es": 0
+   },
+   "pob": {
+    "armour": 0,
+    "es": 0,
+    "evasion": 255
+   },
+   "agree": true
+  },
+  {
+   "row": "item defences",
+   "slot": "Boots",
+   "base": "Sekhema Sandals",
+   "engine": {
+    "armour": 0,
+    "evasion": 0,
+    "es": 83
+   },
+   "pob": {
+    "armour": 0,
+    "es": 83,
+    "evasion": 0
+   },
+   "agree": true
+  },
+  {
+   "row": "item defences",
+   "slot": "Weapon 2",
+   "base": "Tawhoan Tower Shield",
+   "engine": {
+    "armour": 264,
+    "evasion": 0,
+    "es": 0
+   },
+   "pob": {
+    "armour": 264,
+    "es": 0,
+    "evasion": 0
+   },
+   "agree": true
+  },
+  {
+   "row": "item defences",
+   "slot": "Weapon 2",
+   "base": "Desert Buckler",
+   "engine": {
+    "armour": 0,
+    "evasion": 192,
+    "es": 0
+   },
+   "pob": {
+    "armour": 0,
+    "es": 0,
+    "evasion": 192
+   },
+   "agree": true
+  },
+  {
+   "row": "item defences",
+   "slot": "Weapon 2",
+   "base": "Blacksteel Crest Shield",
+   "engine": {
+    "armour": 145,
+    "evasion": 0,
+    "es": 40
+   },
+   "pob": {
+    "armour": 145,
+    "es": 40,
+    "evasion": 0
+   },
+   "agree": true
+  },
+  {
+   "row": "per 5 of your lowest Attribute",
+   "pob_totals": {
+    "dex": 31,
+    "inc": 3,
+    "int": 41,
+    "lowest": 17,
+    "str": 17
+   },
+   "engine": 3,
+   "pob": 3,
+   "agree": true
+  },
+  {
+   "row": "per 5 of your lowest Attribute",
+   "pob_totals": {
+    "dex": 15,
+    "inc": 2,
+    "int": 18,
+    "lowest": 11,
+    "str": 11
+   },
+   "engine": 2,
+   "pob": 2,
+   "agree": true
+  },
+  {
+   "row": "per 5 of your lowest Attribute",
+   "pob_totals": {
+    "dex": 23,
+    "inc": 4,
+    "int": 23,
+    "lowest": 23,
+    "str": 57
+   },
+   "engine": 4,
+   "pob": 4,
+   "agree": true
+  },
+  {
+   "row": "per 1% Cold Resistance above 75%",
+   "pob_totals": {
+    "cold": 75,
+    "inc": 0,
+    "over75": 0
+   },
+   "engine": 0,
+   "pob": 0,
+   "agree": true
+  },
+  {
+   "row": "per 1% Cold Resistance above 75%",
+   "pob_totals": {
+    "cold": 75,
+    "inc": 0,
+    "over75": 0
+   },
+   "engine": 0,
+   "pob": 0,
+   "agree": true
+  },
+  {
+   "row": "per 1% Cold Resistance above 75%",
+   "pob_totals": {
+    "cold": 80,
+    "inc": 5,
+    "over75": 5
+   },
+   "engine": 5,
+   "pob": 5,
+   "agree": true
+  },
+  {
+   "row": "per 1% Cold Resistance above 75%",
+   "pob_totals": {
+    "cold": 90,
+    "inc": 15,
+    "over75": 15
+   },
+   "engine": 15,
+   "pob": 15,
+   "agree": true
+  }
+ ]
+}

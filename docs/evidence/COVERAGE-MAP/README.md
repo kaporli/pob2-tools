@@ -38,6 +38,14 @@ Groups: item prefix mods 42.38%, item suffix 23.54%, item unique 23.28%, item im
 1.84%, keystone 15.79%. Skills: hit skills 19.49% of their stats (gems), item-granted
 19.28%, ascendancy-granted 30.30%; minion delivery 0.86% to 4.49% by grant (the stats the opt-in minion model reads), other delivery and effect families 0%. Deployed skills (#333): the nine oracle-compared deployers, their hit children, four mod stats and one support stat are modeled in the opt-in deployables model (18.86% to 19.12% overall; only stats a scorer path consumes as numbers; `docs/specs/deployables.md`).
 
+## Change in #357 (open condition wordings)
+
+Against main before this PR (overall 27.06%, modeled 7811, modeled_declared 107, conditional 625, mods 33.89%, passives 37.06%, balanced 22.71%, families mean 22.07%):
+overall 27.38% (modeled 7904, modeled_declared 226, conditional 413), mods 34.21%, passives 37.84%, balanced 22.99%, families mean 22.16%. The open wordings fell from
+120 (283 occurrences) to 30 (38 occurrences, per unit, scope wordings excluded): the enemy-life, self-ailment, resource, leech, count and recent-count wordings are derived, the
+states and counts with no source in the build are declared (`modeled_declared`, not in the coverage number), and the pieces of one cut condition are joined. Spec
+`docs/specs/condition-derivations.md`, evidence `docs/evidence/CONDITIONS-357/`.
+
 ## Change in #345 (stun, heavy stun, poise, daze and pin)
 
 Against main before this PR (overall 20.16%, modeled 5819, partial 386, mods 27.11%, passives 20.24%, balanced 16.81%, families mean 18.81%):
