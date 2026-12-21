@@ -29,16 +29,34 @@ Marked **client**, **model choice** or **declared**.
 
 * Mode (**declared**, default contact for a skill with the Projectile type, else area). An area use reads the area stats only; a contact use
   reads the projectile, pierce, chain and fork stats only. A stat that changes nothing for the mode is listed as skipped, not consumed.
-* Counts (**model choice**: the skill's counts and the mods' add). Projectiles: skill count (or override) + added + Surpassing roll
-  (**client**: floor(p/100) plus a p mod 100 chance) + 2 times the capped "2 additional projectiles" chance. Pierce: skill + added + Surpassing
-  roll; `always_pierce` (skill flag or `base_arrows_always_pierce`) pierces every target of the layout. Chains: skill + added + capped chance.
-  Forks: the skill's forks, or 1 when a mod forks the projectile or the fork chance rolls; additional forks add only to a forking projectile;
-  "an additional Projectile when Forking" adds one fork with its chance. `projectiles_cannot_fork` blocks all forks.
-* Rolls (**model choice**): each chance is rolled once per use, independently; the expectation is exact over every combination. The client
-  text does not say whether pierce is rolled per target or per projectile.
+* Counts (**model choice**: the skill's counts and the mods' add; floored at 1 projectile and at 0 pierce, chains and forks). Projectiles:
+  skill count (or override) + added + Surpassing roll (**client**: floor(p/100) plus a p mod 100 chance) + 2 times the capped
+  "2 additional projectiles" chance. Pierce: skill + added + Surpassing roll; `always_pierce` (skill flag or `base_arrows_always_pierce`)
+  pierces every target of the layout. Chains: skill + added + capped chance; none for `CannotChain` or the flags `base_projectiles_cannot_chain`
+  and `skill_cannot_chain_from_enemies` (mod chains included, **client** flags of the /4 snapshot). Forks: the skill's forks, or 1 when a mod
+  forks the projectile or the fork chance rolls; additional forks add only to a forking projectile; "an additional Projectile when Forking"
+  adds one fork with its chance. `projectiles_cannot_fork` blocks all forks and the fork stats.
+* Rolls (**client**, executable). The additional projectile chances (reads at 0x1d7c05c and 0x1d7c0ca), the chain chance
+  (`additional_chain_chance_%`, read at 0x1d7c2a6) are rolled once per use in the function at 0x1d7bf80; the pierce chance (0x1cf376c)
+  and the fork chance (0x1cf395e) once per use in the function at 0x1cf3390. Both write to the skill's action object, the same object that
+  holds the use's added projectile count (+0x3c4) and added chains (+0x3cc); the pierce roll adds to +0x6e0, which the getter at 0x1cf8250
+  adds to `projectile_number_of_targets_to_pierce` for every projectile of the use. The projectile and chain rolls draw 0 to 99
+  (0x14063b190 with 0 and 99) and succeed when the chance is above the draw; the pierce and fork rolls pass the chance to a roll callback
+  (+0x10 of the object at +0x38 of the caller's state; not disassembled). A Surpassing chance adds floor(p / 100) first and rolls the rest
+  (division by 100 at 0x1cf377e and 0x1d7c07a). So every projectile of a
+  use shares the rolls, as the model computes them. The expectation is exact over every combination.
+  The extra projectile when forking is rolled at each fork event (0x1d023f0 in the fork function at 0x1d022c0: 2 projectiles, 3 when the
+  roll succeeds; base fork angle pi/2 radians stored at 0x1d022f3, scaled by `forking_angle_+%`). The model rolls it once per use
+  (**model choice**): exact for one projectile and while the layout does not cap the targets.
 * Hits: `geometry.resolve_use` for each combination (nearest targets up to the ceiling, or the path model with `Scenario.paths`).
   Without `projectiles_can_shotgun` a target takes at most one hit of a use (**client**). With it, extra projectiles go to the selected targets
-  round-robin, nearest first (**model choice**, the existing geometry stacking).
+  round-robin, nearest first (**model choice**, the existing geometry stacking). The flag is read by a virtual getter at 0x1d0d5b0 (five
+  vtables); how the hit code spreads shotgunning projectiles was not traced. Under the stacking rule, pierce adds no hit once the
+  selected targets outnumber the projectiles (**model choice**, disclosed: Incendiary Shot, 10 projectiles, pierce 1, 6 targets gives 10 hits
+  with or without the pierce).
+* Fork (**client**, KeywordPopups row 68): a projectile forks into two the first time it collides and does not pierce that target. The
+  ceiling is 1 + (1 + forks) x (1 + pierce + chains) targets per forking projectile (`combat.delivery.Delivered`). The path model pierces
+  before it forks, so a skill that forks and pierces is refused there.
 * Area: the `area_inc` stats in scope are INC rows of the area multiplier, with the skill's own area stats and its supports
   (`skill_geometry(own_area=True)`); the radius follows `docs/specs/scenario-geometry.md`.
 * Score: `dps` = community dps x expected hits on the primary target per use; `total_dps` = community dps x expected hits on all targets.
@@ -46,8 +64,10 @@ Marked **client**, **model choice** or **declared**.
 
 ## Coverage
 
-`combat.delivery.claims()` (modeled) and `partial_claims()` (read only for one skill kind, as the leech model does for its scoped stats),
-`SKILL_STATS` (the two skill flags) and `SUPPORT_STATS` (support counts and area stats read through `skill_geometry(supports=)`).
+Every vocabulary stat, the two skill flags (`SKILL_STATS`) and the support stats read through `skill_geometry(supports=)`
+(`SUPPORT_STATS`) are `partial` (`combat.delivery.partial_claims`, with the case as the reason): each is read only in a case (a skill kind,
+the Projectile type, a skill that can chain, an area or a contact use, a support that can support the skill), as the leech model counts
+its scoped stats. `claims()` (modeled) is empty.
 Recognition flags of a skill (`base_is_projectile`, `projectile_uses_contact_position`, `skill_can_fire_arrows`, ...) are not claimed:
 they only recognise a skill.
 

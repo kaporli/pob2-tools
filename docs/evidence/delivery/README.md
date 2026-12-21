@@ -40,15 +40,33 @@ Derived stats whose registration lists the stats read here (`catalog.delivery.EX
 The registrations confirm which stats feed each count and that the bow and spell variants join the general stat. The calculating functions
 were not disassembled: the arithmetic comes from the popups (Surpassing, the 100% cap) and is marked as such in the spec.
 
+## Executable: when the chances roll (static analysis)
+
+| What | RVA | Finding |
+|---|---|---|
+| `display_projectile_number_of_targets_to_pierce` calc | 0x27b6660 | 0 under `virtual_projectiles_cannot_pierce`; else `projectile_number_of_targets_to_pierce`, plus `unscaled_number_of_additional_projectiles` when projectile modifiers apply to pierce, scaled by 10000 + `combined_projectile_count_+permyriad_final` in that case. A display value: no chance is read there. |
+| Pierce chance roll | 0x1cf376c in 0x1cf3390 | reads `base_chance_to_pierce_%`, adds floor(p / 100) to the action object's +0x6e0, rolls the rest through a roll callback, +1 on success. |
+| Fork chance roll | 0x1cf395e in 0x1cf3390 | reads `virtual_projectile_chance_to_fork_%`, sets the fork flag +0x6e2 on success. Same function also rolls `projectile_randomly_fork_chain_or_pierce` (a draw of 0 to 299: 200 and up sets the fork flag, 100 to 199 adds one at +0x6da, below 100 adds one pierce). |
+| Pierce getter | 0x1cf8250 | `projectile_number_of_targets_to_pierce` + the rolled +0x6e0. |
+| Projectile chances | 0x1d7c05c, 0x1d7c0ca in 0x1d7bf80 | the Surpassing 1-projectile chance adds floor(p / 100) and a 0 to 99 roll to +0x3c4; the 2-projectile chance adds 2 on a 0 to 99 roll. |
+| Chain chance | 0x1d7c2a6 in 0x1d7bf80 | reads `additional_chain_chance_%` (registered at 0xf6acd, calc 0x2790630: lightning, local attack and base chain chances summed), +1 to +0x3cc on a 0 to 99 roll. |
+| Fork event | 0x1d022c0 | spawns 2 projectiles at an angle of pi/2 radians (0x1d022f3) scaled by `forking_angle_+%`; `virtual_chance_to_fork_extra_projectile_%` (0x1d02362) at 100 or more gives 3, else a 0 to 99 roll (0x1d023f0) gives 3. Called from 0x1cf90aa, 0x1cfc331, 0x1d0ec29. |
+| Shotgun flag | 0x1d0d5b0 | virtual getter returning `projectiles_can_shotgun` (in five vtables). |
+
+The functions at 0x1d7bf80 and 0x1cf3390 work on one object type (the stats accessor through +0x1cc, the same fields +0x124, +0x168,
++0x3a0, +0x3f8), which holds the use's added projectiles (+0x3c4) and chains (+0x3cc) as well as the rolled pierce (+0x6e0) and fork flag
+(+0x6e2); its constructor at 0x1cf2090 is called from many skill implementations. So the pierce, fork, chain and projectile chances are
+rolled once per use and shared by its projectiles, as the model computes them. The extra projectile when forking is rolled per fork event;
+the model rolls it once per use (model choice, exact for one projectile).
+
 ## Searched and not settled by the client files read
 
-* When pierce is rolled (per target, per projectile or per use): searched KeywordPopups `Pierce` and `Surpassing`, CharacterPanelStats rows 548
-  and 549, the stat wording of `base_chance_to_pierce_%`, and the registration of `display_projectile_number_of_targets_to_pierce`
-  (0x101871, calc 0x27b6660, reads `virtual_projectiles_cannot_pierce`, `virtual_always_pierce`). Not settled; the model rolls once per use
-  (model choice). The calc function was not analysed.
-* How shotgunning projectiles spread over the targets: the Projectile popup says only that the skill is the exception. Model choice.
-* Projectile count and chain final multipliers (`combined_projectile_count_+permyriad_final`, `combined_chain_count_+%_final`): seen as
-  inputs of derived stats in the executable, not read by the model.
+* How shotgunning projectiles spread over the targets: the Projectile popup says only that the skill is the exception; the flag's getter
+  is at 0x1d0d5b0 and its callers go through vtables, not traced. Model choice (the geometry stacking).
+* The roll callback used by the pierce and fork chances (+0x10 of the object at +0x38 of the caller): not disassembled; the arithmetic
+  is taken as the other rolls' (a chance out of 100), which the Surpassing popup states.
+* Projectile count and chain final multipliers (`combined_projectile_count_+permyriad_final`, `combined_chain_count_+%_final`): seen in
+  the executable, not read by the model.
 
 Nothing here is recorded as server-side.
 

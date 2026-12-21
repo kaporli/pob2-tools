@@ -117,11 +117,33 @@ def test_pierce_chain_and_fork_raise_the_targets_up_to_the_layout():
     assert run(g, ("projectile_base_number_of_targets_to_pierce", 2))["hits"]["targets"] == 3
     assert run(g, ("number_of_chains", 1))["hits"]["targets"] == 2
     fork = run(g, ("projectile_chance_to_fork_%", 50))
-    assert fork["expected"]["forks"] == F(1, 2) and fork["hits"]["targets"] == F(3, 2)
+    # Fork popup: the first hit ends the forking projectile and its two halves carry the budget: 1 + 2 x 1 targets.
+    assert fork["expected"]["forks"] == F(1, 2) and fork["hits"]["targets"] == 2
     extra = run(geo({"base_number_of_projectiles": 1}, flags=()), ("attack_projectiles_fork", 1), ("chance_to_fork_extra_projectile_%", 100))
-    assert extra["expected"]["forks"] == 2 and extra["hits"]["targets"] == 3
+    assert extra["expected"]["forks"] == 2 and extra["hits"]["targets"] == 4
     blocked = run(geo({"base_number_of_projectiles": 1}, flags=("projectiles_cannot_fork",)), ("attack_projectiles_fork", 1))
-    assert blocked["expected"]["forks"] == 0
+    assert blocked["expected"]["forks"] == 0 and blocked["consumed"] == () and "cannot fork" in blocked["skipped"][0][-1]
+
+
+def test_a_cannot_chain_flag_stops_the_mod_chains_too():
+    g = geo({"base_number_of_projectiles": 1}, flags=("base_projectiles_cannot_chain",))
+    out = run(g, ("number_of_chains", 2), ("base_additional_chain_chance_%", 50))
+    assert out["expected"]["chains"] == 0 and out["hits"]["targets"] == 1 and out["consumed"] == ()
+    assert all("cannot chain" in x[-1] for x in out["skipped"])
+
+
+def test_negative_counts_floor_at_one_projectile_and_no_pierce():
+    out = run(geo({"base_number_of_projectiles": 1}), ("number_of_additional_projectiles", -3),
+              ("projectile_base_number_of_targets_to_pierce", -2))
+    assert out["expected"]["projectiles"] == 1 and out["expected"]["pierce"] == 0 and out["hits"]["targets"] == 1
+
+
+def test_the_path_model_refuses_a_skill_that_forks_and_pierces():
+    from pob2opt.combat import geometry_model
+    g = geo({"base_number_of_projectiles": 1})
+    paths = geometry_model.Paths(pierce_half_width_units=10, fork_range_units=60)
+    with pytest.raises(ValueError, match="Fork popup"):
+        run(g, ("attack_projectiles_fork", 1), ("projectile_base_number_of_targets_to_pierce", 1), paths=paths, chain_range_units=60)
 
 
 def test_always_pierce_reaches_every_target_on_the_line():
@@ -191,11 +213,11 @@ def test_a_consumed_stat_moves_its_unapplied_lexicon_row_into_the_coverage():
                                                      "unapplied row AdditionalProjectileChance"]
 
 
-def test_the_claims_cover_the_vocabulary_and_name_the_scoped_stats_partial():
+def test_every_vocabulary_stat_is_partial_with_the_case_it_is_read_in():
     full, part = model.claims(), model.partial_claims()
-    assert set(full) | set(part) == set(catalog.VOCAB) and not set(full) & set(part)
-    assert "base_skill_area_of_effect_+%" in full and "attack_area_of_effect_+%" in part
-    assert all(not catalog.VOCAB[s][1] for s in full) and all(catalog.VOCAB[s][1] for s in part)
+    assert full == {} and set(part) == set(catalog.VOCAB)
+    assert part["attack_area_of_effect_+%"][1] == model.SCOPED and part["base_skill_area_of_effect_+%"][1] == model.AREA_ONLY
+    assert part["number_of_chains"][1] == model.CHAIN_ONLY and part["base_chance_to_pierce_%"][1] == model.PROJECTILE_ONLY
     assert set(model.SKILL_STATS) == set(catalog.SKILL_FLAGS)
 
 

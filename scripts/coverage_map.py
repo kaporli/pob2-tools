@@ -337,12 +337,11 @@ def leech_claims():
 
 def delivery_claims():
     """(modeled, partial, skill, support): the stats the opt-in delivery model (`combat.delivery`, `ClientScorer.score_delivery`, #361)
-    consumes. modeled and partial are mod and passive stats ({stat id: reader} and {stat id: (reader, reason)}; a stat limited to one
-    skill kind is partial); skill: the skill flags it reads ({stat id: reader}); support: the support stats it reads through
-    `geometry.skill_geometry(supports=)` ({stat id: reader})."""
+    consumes. modeled: {stat id: reader}; partial, skill and support: {stat id: (reader, reason)}. A stat read only in a case (a skill
+    kind, the Projectile type, a skill that can chain, an area or a contact use, a support that can support the skill) is partial."""
     from pob2opt.combat import delivery
-    return (delivery.claims(), delivery.partial_claims(), {x: delivery.READER for x in delivery.SKILL_STATS},
-            {x: delivery.READER for x in delivery.SUPPORT_STATS})
+    return (delivery.claims(), delivery.partial_claims(), {x: (delivery.READER, delivery.SKILL_ONLY) for x in delivery.SKILL_STATS},
+            {x: (delivery.READER, delivery.SUPPORT_ONLY) for x in delivery.SUPPORT_STATS})
 
 
 def family_of(stat, text=""):
@@ -496,7 +495,7 @@ def analyse(data, lex_version=2):
     claims_leech, claims_leech_partial = leech_claims()
     claims_spirit = spirit_claims()
     claims_delivery, claims_delivery_partial, claims_delivery_skill, claims_delivery_support = delivery_claims()
-    claims_skill = {**claims_spirit, **claims_elemental, **claims_delivery_skill, **claims_skill}
+    claims_skill = {**claims_spirit, **claims_elemental, **claims_skill}
     claims_timing_mod, claims_timing_partial, claims_timing_skill = timing_claims()
     dep = deployed_claims(data.get("deployables"))
     flask_own, flask_global, flask_part_own, flask_part_global = flask_claims()
@@ -564,6 +563,9 @@ def analyse(data, lex_version=2):
             elif kind == "hit" and stat in claims_timing_skill and stat not in claims_skill:
                 st, (rd, why) = "partial", claims_timing_skill[stat]
                 ufam = family_of(stat, words.get(stat, ""))[0]
+            elif kind == "hit" and stat in claims_delivery_skill and stat not in claims_skill:
+                st, (rd, why) = "partial", claims_delivery_skill[stat]
+                ufam = family_of(stat, words.get(stat, ""))[0]
             elif kind == "hit":
                 st, rd, why = classify_skill_stat(stat, claims_skill)
                 ufam = family_of(stat, words.get(stat, ""))[0]
@@ -613,17 +615,17 @@ def analyse(data, lex_version=2):
                 st = "partial"  # scored only in the opt-in trigger model, as the mana model is
             if stat in dep["support_stats"]:
                 st = "modeled"
-            delivered = stat in claims_delivery_support and st != "modeled"
+            delivered = stat in claims_delivery_support and st == "missing"
             if delivered:
-                st = "modeled"  # consumed by the opt-in delivery model through geometry.skill_geometry(supports=)
+                st = "partial"  # read by the opt-in delivery model through geometry.skill_geometry(supports=), only in a case
             per.append(st)
             reader = ("combat/deployables.py (opt-in deployables model)" if stat in dep["support_stats"]
-                      else claims_delivery_support[stat] if delivered
+                      else claims_delivery_support[stat][0] if delivered
                       else "energy trigger model (opt-in, score_trigger)" if claimed else "support catalog v4")
             units.append({"category": "supports", "entity": s["id"], "group": "support", "stat": stat, "status": st,
                           "reader": reader if st in ("modeled", "partial") else "",
                           "reason": "" if st == "modeled" else (f"{st}: counted apart, not applied" if st in SUPPORT_BUCKETS
-                                                                else (why or kind)),
+                                                                else claims_delivery_support[stat][1] if delivered else (why or kind)),
                           "family": family_of(stat, words.get(stat, ""))[0]})
         if s["modeled"] and all(p == "modeled" for p in per):
             status, reason = "modeled", ""

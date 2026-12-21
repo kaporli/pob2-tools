@@ -26,6 +26,9 @@ ROW_NAMES = {**{s: (geometry_model.AREA,) for s in AREA_STATS},
              "base_chance_to_pierce_%": ("PierceChance",)}
 PROJECTILE_ROLES = ("projectiles", "projectiles_surpass", "projectiles_two_chance")
 CHAIN_ROLES = ("chains", "chain_chance")
+FORK_ROLES = ("fork", "forks", "fork_chance", "fork_extra_chance")
+# Skill flags of the /4 geometry snapshot that stop chains (`geometry.skill_geometry` zeroes the skill's chains for them).
+CHAIN_FLAGS = ("base_projectiles_cannot_chain", "skill_cannot_chain_from_enemies")
 NEEDS_PROJECTILE = PROJECTILE_ROLES + ("pierce", "pierce_surpass", "always_pierce", "fork", "forks", "fork_chance", "fork_extra_chance")
 # Roles a skill reads whatever it is. A stat whose role or wording limits it to a skill kind (scope) is partial for the coverage map.
 CONTACT = ("projectiles", "projectiles_surpass", "projectiles_two_chance", "pierce", "pierce_surpass", "always_pierce", "chains",
@@ -72,9 +75,10 @@ class Inputs:
     skipped: list = field(default_factory=list)
 
 
-def read_stats(snapshot, rows, types):
-    """Inputs of raw rows [(source, stat id, value)] for a skill with the client types `types`. A stat out of its scope, on a skill
-    that is not a projectile (projectile roles), whose projectile count is not modified, or that cannot chain is skipped with why."""
+def read_stats(snapshot, rows, types, flags=frozenset()):
+    """Inputs of raw rows [(source, stat id, value)] for a skill with the client types `types` and the geometry flags `flags` of its
+    part. A stat out of its scope, on a skill that is not a projectile (projectile roles), whose projectile count is not modified,
+    that cannot chain (type or flag) or cannot fork is skipped with why."""
     vocab = snapshot["stats"]
     inp = Inputs()
     for source, stat, value in rows:
@@ -92,6 +96,10 @@ def read_stats(snapshot, rows, types):
             inp.skipped.append((*row, "the skill's projectile count is not modified (ProjectilesNumberModifiersNotApplied)"))
         elif role in CHAIN_ROLES and "CannotChain" in types:
             inp.skipped.append((*row, "the skill cannot chain (CannotChain)"))
+        elif role in CHAIN_ROLES and set(CHAIN_FLAGS) & set(flags):
+            inp.skipped.append((*row, "the skill cannot chain (" + ", ".join(sorted(set(CHAIN_FLAGS) & set(flags))) + ")"))
+        elif role in FORK_ROLES and "projectiles_cannot_fork" in flags:
+            inp.skipped.append((*row, "the skill cannot fork (projectiles_cannot_fork)"))
         elif type(value) is not int:
             inp.skipped.append((*row, "value is not an integer"))
         else:
@@ -120,9 +128,26 @@ def _capped(pct):
     return _bernoulli(Fraction(min(max(pct, 0), 100), 100))
 
 
+@dataclass(frozen=True)
+class Delivered(geometry.SkillGeometry):
+    """A skill geometry whose ceiling applies the Fork popup (row 68): a projectile forks into two the first time it collides and does
+    not pierce that target, so the forking projectile's first hit ends it and each of its 1 + forks halves carries the pierce and chain
+    budget: 1 + (1 + forks) x (1 + pierce + chains) targets per projectile. Without forks it is the geometry ceiling."""
+
+    @property
+    def contact_cap(self):
+        if not self.forks:
+            return self.projectiles * (1 + self.pierce + self.chains)
+        return self.projectiles * (1 + (1 + self.forks) * (1 + self.pierce + self.chains))
+
+
 def outcomes(geom, inp, flags, fork_blocked, n_targets):
-    """[(probability, SkillGeometry)]: each combination of the chance rolls, with the counts of the skill and the mods added
-    (**model choice**: counts add; each chance is rolled once per use and the rolls are independent)."""
+    """[(probability, Delivered)]: each combination of the chance rolls, with the counts of the skill and the mods added (**model
+    choice**; a count is floored at 1 projectile and 0 pierce, chains and forks). Executable: the additional projectile chances (0x1d7c05c,
+    0x1d7c0ca), the chain chance (0x1d7c2a6), the pierce chance (0x1cf376c) and the fork chance (0x1cf395e) are rolled once per use on
+    the skill's action object, a roll of 0 to 99 against the chance (a Surpassing chance adds floor(p / 100) first). The extra projectile
+    when forking is rolled at each fork event (0x1d023f0); here it is rolled once per use (**model choice**), which is exact for one
+    projectile."""
     s = inp.sums
     always = "always_pierce" in flags or s["always_pierce"] > 0
     forked = geom.forks > 0 or s["fork"] > 0
@@ -141,9 +166,9 @@ def outcomes(geom, inp, flags, fork_blocked, n_targets):
             forks = base + (s["forks"] if base else 0)
         extra = _capped(s["fork_extra_chance"]) if forks else [(Fraction(1), 0)]
         for p2, k2 in extra:
-            g = replace(geom, projectiles=geom.projectiles + s["projectiles"] + extra_proj + two,
-                        pierce=n_targets if always else geom.pierce + s["pierce"] + extra_pierce,
-                        chains=geom.chains + s["chains"] + extra_chain, forks=forks + k2)
+            g = Delivered(**{**vars(geom), "projectiles": max(1, geom.projectiles + s["projectiles"] + extra_proj + two),
+                             "pierce": n_targets if always else max(0, geom.pierce + s["pierce"] + extra_pierce),
+                             "chains": max(0, geom.chains + s["chains"] + extra_chain), "forks": max(0, forks + k2)})
             out.append((prob * p2, g))
     return out
 
@@ -176,7 +201,7 @@ def evaluate(snapshot, geo_snapshot, effect_id, level, part, supports, rows, typ
     consumed and skipped stats. Raises ValueError on what the geometry refuses."""
     types = set(types) | set((geo_snapshot.get("skill_types") or {}).get("active", {}).get(effect_id, ()))
     mode = scenario.mode or ("contact" if "Projectile" in types else "area")
-    inp = read_stats(snapshot, list(rows), types)
+    inp = read_stats(snapshot, list(rows), types)  # for the area rows, which do not depend on the part's flags
     area = [(src, geometry_model.AREA, "INC", value) for (src, stat, value), role in inp.feeds.items() if role == "area_inc"]
     chain = {}
     if scenario.chain_range_units is not None:
@@ -187,9 +212,13 @@ def evaluate(snapshot, geo_snapshot, effect_id, level, part, supports, rows, typ
                                    own_area=True, **chain)
     flags = set(snapshot["skill_flags"].get(effect_id, {}).get(str(geom.part), ()))
     geo_flags = set((geo_snapshot.get("flags") or {}).get(effect_id, {}).get(str(geom.part), ()))
+    inp = read_stats(snapshot, list(rows), types, geo_flags)
     shotgun = "projectiles_can_shotgun" in flags
     if mode == "contact":
         outs = outcomes(geom, inp, flags, "projectiles_cannot_fork" in geo_flags, len(scenario.places))
+        if scenario.paths is not None and any(g.forks and g.pierce for _, g in outs):
+            raise ValueError("the path model pierces before it forks; the Fork popup says a forking projectile does not pierce "
+                             "that target: use the ceiling model (no paths) for a skill that forks and pierces")
     else:
         outs = [(Fraction(1), geom)]
     exp = resolve(scenario.places, outs, scenario, mode, shotgun)
@@ -207,27 +236,39 @@ def evaluate(snapshot, geo_snapshot, effect_id, level, part, supports, rows, typ
 
 
 SCOPED = "read only for a skill of the kind the stat names (attack, spell, bow, lightning, grenade, melee)"
-PROJECTILE_ONLY = "read for contact uses of projectile skills (it changes nothing for an area use)"
+PROJECTILE_ONLY = ("read only for contact uses of projectile skills whose count it can change (not for an area use, a skill without the "
+                   "Projectile type, ProjectilesNumberModifiersNotApplied or a cannot-fork flag)")
+CHAIN_ONLY = "read only for contact uses of skills that can chain (not CannotChain, base_projectiles_cannot_chain or skill_cannot_chain_from_enemies)"
+AREA_ONLY = "read only for area uses (it changes the radius)"
+SKILL_ONLY = "read only for contact uses of the skill that carries it"
+SUPPORT_ONLY = "read only through geometry.skill_geometry(supports=) for a skill the support can support, in the use it changes"
 
 
-def claims(snapshot_vocab=None):
-    """{stat id: reader} of the mod and passive stats `score_delivery` consumes for every skill the stat can apply to (the coverage
-    map imports it). The vocabulary is `catalog.delivery.VOCAB`; scoped stats are partial."""
-    from ..catalog.delivery import VOCAB
-    out = {s: READER for s, (role, scope, _) in VOCAB.items() if not scope}
-    return dict(sorted(out.items()))
+def _reason(role, scope):
+    if scope:
+        return SCOPED
+    if role == "area_inc":
+        return AREA_ONLY
+    if role in CHAIN_ROLES:
+        return CHAIN_ONLY
+    return PROJECTILE_ONLY
+
+
+def claims():
+    """{stat id: reader} of the mod and passive stats `score_delivery` consumes for every build (the coverage map imports it). None:
+    each vocabulary stat is read only in a case (a skill kind, the Projectile type, a skill that can chain, an area or contact use)."""
+    return {}
 
 
 def partial_claims():
-    """{stat id: (reader, reason)} of the stats read only for one skill kind."""
+    """{stat id: (reader, reason)} of the vocabulary stats, each read only in a case (as the leech model counts its scoped stats)."""
     from ..catalog.delivery import VOCAB
-    out = {s: (READER, SCOPED) for s, (role, scope, _) in VOCAB.items() if scope}
-    return dict(sorted(out.items()))
+    return {s: (READER, _reason(role, scope)) for s, (role, scope, _) in sorted(VOCAB.items())}
 
 
-# Skill stats `score_delivery` reads besides the ones `catalog.skill_geometry` already claims.
+# Skill stats `score_delivery` reads besides the ones `catalog.skill_geometry` already claims: partial (SKILL_ONLY).
 SKILL_STATS = ("projectiles_can_shotgun", "always_pierce")
-# Support stats `score_delivery` consumes through `geometry.skill_geometry(supports=)`.
+# Support stats `score_delivery` consumes through `geometry.skill_geometry(supports=)`: partial (SUPPORT_ONLY).
 SUPPORT_STATS = ("number_of_additional_projectiles", "number_of_chains", "projectile_base_number_of_targets_to_pierce",
                  "number_of_additional_forks_base", "projectiles_fork", "support_area_of_effect_+%_final",
                  "support_concentrated_effect_skill_area_of_effect_+%_final")
