@@ -25,4 +25,4 @@ class, not the MCP server; absolute paths).
 
 ## Coverage
 
-`docs/evidence/COVERAGE-MAP/` is regenerated: overall 28.81 to 29.35 percent (modeled 8316 to 8473); the family "auras, buffs and reservation" 2.44 to 11.92 percent (37 to 181 of 1519 units).
+`docs/evidence/COVERAGE-MAP/` is regenerated: overall 29.26 to 29.80 percent (modeled 8447 to 8602); the family "auras, buffs and reservation" 2.43 to 11.97 percent (37 to 182 of 1520 units).

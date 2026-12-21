@@ -18,7 +18,7 @@ from ..catalog import armour_bases, class_base, client_constants, gear, implicit
 from ..catalog import passives as passives_catalog
 from ..catalog.passives import DEFENCE_NAMES
 from ..combat import spirit as spirit_module, ailments as ailments_module, charges as charges_module, elemental as elemental_module, defence_taken, incoming, leech as leech_module, mana_model, modifiers
-from ..combat import flasks as flask_module
+from ..combat import flasks as flask_module, item_requirements
 from ..combat import stun as stun_module
 from ..combat.damage_replay import DamageReplay, HitRequest
 from ..combat.defences import defences
@@ -381,6 +381,7 @@ class ClientScorer:
                      + ("+mages-legacy" if mages_legacy is not None else "")
                      + ("+quality" if getattr(replay, "item_quality", None) is not None else "")
                      + ("+socketables" if getattr(gear, "socketables", None) is not None else "")
+                     + ("+item-properties" if getattr(gear, "itemprops", None) is not None else "")
                      + ("+options" if getattr(passives, "overrides", None) is not None else "")
                      + ("+buffs" if buffs is not None else "")
                      + ("+flasks" if flasks is not None else "")
@@ -1330,6 +1331,18 @@ class ClientScorer:
                          item_quality=self.replay.item_quality, defence_stats=defence, rules=self.rules)
         except ValueError as exc:
             return self._finish(self._refused(["defences: " + str(exc)]))
+        props = getattr(self.gear, "itemprops", None)
+        if props is not None:  # #352, opt-in: an item whose attribute requirements the character does not meet cannot be worn
+            try:
+                short, asked = item_requirements.unmet(props, self.gear, getattr(self.gear, "socketables", None), build.items,
+                                                       [(st, v) for _, st, v in self.raw_stats(build)], d["attributes"], build.level)
+            except ValueError as exc:
+                return self._finish(self._refused(["item properties: " + str(exc)]))
+            if short:
+                return self._finish(self._refused([f"item requirements: {x['slot']} needs {x['needs']} {x['attribute']}, the build has {x['has']}"
+                                                   for x in short]))
+            if probe is not None:
+                probe["requirements"] = asked
         spirit_report = None
         if build.reservations and self.spirit is None:
             return self._finish(self._refused(["spirit: the scorer has no spirit snapshot (hashes={'spirit': ...}, catalog.spirit_reservation)"]))
@@ -1616,6 +1629,9 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", cove
     if "socketables" in hashes:
         from ..catalog import socketables
         replay.inputs[2].socketables = socketables.load(socketables.capture(install, tools), hashes["socketables"])
+    if "item_properties" in hashes:  # #352, opt-in: requirements, per-socket and per-corrupted-item stats, alternate quality
+        from ..catalog import item_properties
+        replay.inputs[2].itemprops = item_properties.load(item_properties.capture(install, tools), hashes["item_properties"])
     darkness_snap = None
     if "darkness" in hashes:  # #311, opt-in: the Darkness and Eclipse constants (`score_eclipse`)
         from ..catalog import darkness as darkness_catalog
@@ -1630,7 +1646,7 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", cove
              + (("mages_legacy",) if legacy_snap else ()) + (("uptime",) if uptime_snap else ())
              + (("ailments",) if ailments_snap else ()) + (("skill_dot",) if skill_dot_rows else ()) + (("elemental",) if "elemental" in hashes else ())
              + (("item_quality",) if "item_quality" in hashes else ()) + (("marks",) if "marks" in hashes else ()) + (("buffs",) if buffs_snap else ())
-             + (("socketables",) if "socketables" in hashes else ())
+             + (("socketables",) if "socketables" in hashes else ()) + (("item_properties",) if "item_properties" in hashes else ())
              + (("flasks",) if flasks_snap else ()) + (("stun",) if stun_snap else ()) + (("conditions",) if conditions_snap else ())
              + (("leech",) if leech_snap else ()))
     extra += tuple(k for k in ("dreamers_wrath", "granted", "spirit", "minions") if k in hashes)  # #338, opt-in pins
