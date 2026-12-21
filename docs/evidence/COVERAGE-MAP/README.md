@@ -38,6 +38,27 @@ Groups: item prefix mods 42.38%, item suffix 23.54%, item unique 23.28%, item im
 1.84%, keystone 15.79%. Skills: hit skills 19.49% of their stats (gems), item-granted
 19.28%, ascendancy-granted 30.30%; minion delivery 0.86% to 4.49% by grant (the stats the opt-in minion model reads), other delivery families 0%, effect skills 0.28% (gems) and 1.53% (item-granted) with the opt-in aura effects (#351). Deployed skills (#333): the nine oracle-compared deployers, their hit children, four mod stats and one support stat are modeled in the opt-in deployables model (18.86% to 19.12% overall; only stats a scorer path consumes as numbers; `docs/specs/deployables.md`).
 
+## Change in #361 (skill delivery: projectiles, area, chain, pierce, fork)
+
+The skill groups named "delivery" above (gem, item, ascendancy, passive delivery) are minion, totem, trap and trigger skills (`DELIVERY`);
+this change does not touch them. It reads stats of the families "projectiles, chain and fork" and "area, range and geometry" on hit skills,
+supports, mods and passives. Against main before this PR (overall 30.27%, modeled 8739, partial 922): modeled unchanged (8739, 30.27%),
+partial 1187 (+265: 146 units of "projectiles, chain and fork", 119 of "area, range and geometry"; 127 mod, 117 passive, 11 skill and 10
+support units). Category and family coverage numbers do not change.
+
+`ClientScorer.score_delivery` reads each of these stats only in a case: a skill kind (attacks, spells, bows, lightning, grenades, melee), the
+Projectile type and a count that can be modified, a skill that can chain or fork, an area or a contact use, a support that can support the
+skill. Each is therefore `partial` with that case as its reason (`combat.delivery.partial_claims`), as the leech model counts its scoped stats.
+Skill flags that only recognise a projectile skill stay unclaimed. Spec `docs/specs/delivery-model.md`, evidence `docs/evidence/delivery/`.
+
+## Change in #357 (open condition wordings)
+
+Against main before this PR (overall 30.00%, modeled 8661, modeled_declared 107, partial 911, conditional 619, mods 37.94%, passives 41.89%, balanced 24.93%, families mean 25.13%):
+overall 30.27% (modeled 8739, modeled_declared 231, partial 922, conditional 406), mods 38.20%, passives 42.55%, balanced 25.16%, families mean 25.17%. The open wordings fell from
+120 (283 occurrences) to 29 (37 occurrences, per unit, scope wordings excluded): the enemy-life, self-ailment, resource, leech, count and recent-count wordings are derived, the
+states and counts with no source in the build are declared (`modeled_declared`, not in the coverage number), and the pieces of one cut condition are joined. Spec
+`docs/specs/condition-derivations.md`, evidence `docs/evidence/CONDITIONS-357/`.
+
 ## Change in #353 (cooldown recovery, stored uses, skill duration and cost)
 
 Against main before this PR (overall 29.80%, modeled 8602, partial 681, mods 37.66%, passives 41.54%, skills 10.09%, balanced 24.78%, families mean 24.99%):

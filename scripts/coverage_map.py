@@ -366,6 +366,15 @@ def leech_claims():
     return leech.claims(), leech.partial_claims()
 
 
+def delivery_claims():
+    """(modeled, partial, skill, support): the stats the opt-in delivery model (`combat.delivery`, `ClientScorer.score_delivery`, #361)
+    consumes. modeled: {stat id: reader}; partial, skill and support: {stat id: (reader, reason)}. A stat read only in a case (a skill
+    kind, the Projectile type, a skill that can chain, an area or a contact use, a support that can support the skill) is partial."""
+    from pob2opt.combat import delivery
+    return (delivery.claims(), delivery.partial_claims(), {x: (delivery.READER, delivery.SKILL_ONLY) for x in delivery.SKILL_STATS},
+            {x: (delivery.READER, delivery.SUPPORT_ONLY) for x in delivery.SUPPORT_STATS})
+
+
 def family_of(stat, text=""):
     """(family, package text) of a stat id and its English description."""
     hay = stat + " | " + text
@@ -390,6 +399,13 @@ def declared_condition(wording):
     declared input, not by a source in the build. Such a row is `modeled_declared` and does not count in the coverage number."""
     from pob2opt.combat import conditions, uptime
     return conditions.scenario_only(uptime.classify(wording, RECENTLY_S))
+
+
+def needs_mana_model(wording):
+    """True when the uptime model derives the condition only from the opt-in mana model (it has no source without `mana=True`)."""
+    from pob2opt.combat import condition_states, uptime
+    info = uptime.classify(wording, RECENTLY_S)
+    return info is not None and info[0] == "derived" and condition_states.needs_mana_model(info)
 
 
 def evaluated_condition(wording):
@@ -424,6 +440,10 @@ def classify_derived(stat, stats, texts, lex):
             open_ = [w for w in r.get("requires", ()) if not evaluated_condition(w)]
             if open_:
                 verdicts.append(("conditional", SCORED[name], "needs a condition nothing evaluates: " + "; ".join(open_)))
+            elif any(needs_mana_model(w) for w in r.get("requires", ())):
+                verdicts.append(("partial", SCORED[name] + " (conditions by the uptime model, opt-in)",
+                                 "a condition is derived only with the opt-in mana model (ClientScorer(mana=True)): "
+                                 + "; ".join(w for w in r["requires"] if needs_mana_model(w))))
             else:
                 cond = " (conditions by the uptime model, opt-in)" if r.get("requires") else ""
                 if any(declared_condition(w) for w in r.get("requires", ())):
@@ -517,6 +537,7 @@ def analyse(data, lex_version=2):
     claims_leech, claims_leech_partial = leech_claims()
     claims_spirit = spirit_claims()
     claims_aura_skill = aura_skill_claims(data.get("auras"))
+    claims_delivery, claims_delivery_partial, claims_delivery_skill, claims_delivery_support = delivery_claims()
     claims_skill = {**claims_spirit, **claims_elemental, **claims_skill}
     claims_spirit = {**claims_spirit, **aura_mod_claims()}  # mods and passives: the aura effects' magnitude, effect on self and Presence
     claims_timing_mod, claims_timing_partial, claims_timing_skill = timing_claims()
@@ -546,6 +567,10 @@ def analyse(data, lex_version=2):
                 memo[stat] = ("modeled", claims_leech[stat], "")
             elif stat in claims_leech_partial:
                 memo[stat] = ("partial", *claims_leech_partial[stat])
+            elif stat in claims_delivery:
+                memo[stat] = ("modeled", claims_delivery[stat], "")
+            elif stat in claims_delivery_partial:
+                memo[stat] = ("partial", *claims_delivery_partial[stat])
             elif stat in claims_itemprops and claims_itemprops[stat][0] == "modeled":
                 memo[stat] = claims_itemprops[stat]
             elif stat in dep["mod_stats"]:
@@ -581,6 +606,9 @@ def analyse(data, lex_version=2):
                 ufam = fam
             elif kind == "hit" and stat in claims_timing_skill and stat not in claims_skill:
                 st, (rd, why) = "partial", claims_timing_skill[stat]
+                ufam = family_of(stat, words.get(stat, ""))[0]
+            elif kind == "hit" and stat in claims_delivery_skill and stat not in claims_skill:
+                st, (rd, why) = "partial", claims_delivery_skill[stat]
                 ufam = family_of(stat, words.get(stat, ""))[0]
             elif kind == "hit":
                 st, rd, why = classify_skill_stat(stat, claims_skill)
@@ -636,13 +664,17 @@ def analyse(data, lex_version=2):
                 st = "partial"  # scored only in the opt-in trigger model, as the mana model is
             if stat in dep["support_stats"]:
                 st = "modeled"
+            delivered = stat in claims_delivery_support and st == "missing"
+            if delivered:
+                st = "partial"  # read by the opt-in delivery model through geometry.skill_geometry(supports=), only in a case
             per.append(st)
             reader = ("combat/deployables.py (opt-in deployables model)" if stat in dep["support_stats"]
+                      else claims_delivery_support[stat][0] if delivered
                       else "energy trigger model (opt-in, score_trigger)" if claimed else "support catalog v4")
             units.append({"category": "supports", "entity": s["id"], "group": "support", "stat": stat, "status": st,
                           "reader": reader if st in ("modeled", "partial") else "",
                           "reason": "" if st == "modeled" else (f"{st}: counted apart, not applied" if st in SUPPORT_BUCKETS
-                                                                else (why or kind)),
+                                                                else claims_delivery_support[stat][1] if delivered else (why or kind)),
                           "family": family_of(stat, words.get(stat, ""))[0]})
         if s["modeled"] and all(p == "modeled" for p in per):
             status, reason = "modeled", ""

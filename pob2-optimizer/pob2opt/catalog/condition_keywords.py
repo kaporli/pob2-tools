@@ -6,6 +6,9 @@ What the client holds, and where (all in the KeywordPopups table, `Definition` o
 * Surrounded: "You are Surrounded if there are at least 5 enemies within 3 metres of you."
 * Presence: "... By default this has a 4 metre radius."
 * Shock (seconds on non-players), Freeze, Blind, Daze, Taunt: the default duration of the state.
+* /2 adds: OpeningBlow (the enemy life threshold by rarity), AilmentThreshold (a player's is half their Life), Flammability (1 percent chance
+  to Ignite per 5 percent of the threshold dealt as Fire), Shock, Chill, Freeze, Bleeding on players (seconds), Leech (one second), ESRecharge (the base delay),
+  Power (monster power by rarity).
 Each parse must match once, else the capture refuses. The ActiveSkillType ids the skill vocabulary names and the stat ids of the
 chance vocabulary must exist in the client (`ActiveSkillType`, `Stats`); the stat text is kept in the snapshot.
 """
@@ -17,7 +20,7 @@ import re
 from ..chayula.client import read_files
 from ..domain.identity import content_hash
 
-SCHEMA = "catalog.condition_keywords/1"
+SCHEMA = "catalog.condition_keywords/2"
 TABLES = (("Stats", ("Id",)), ("KeywordPopups", ("Id", "Definition")), ("ActiveSkillType", ("Id",)), ("ItemClasses", ("Id",)))
 
 # Engine vocabulary: the stat ids whose value is a chance per hit to inflict a state on the enemy (sum of all of them).
@@ -103,6 +106,37 @@ def weapon_sets(popups):
     return martial, caster, count
 
 
+PLAYER_DURATIONS = {  # state -> (KeywordPopups row, pattern of its default duration on players)
+    "shock": ("Shock", r"lasts (\d+) seconds on players"),
+    "chill": ("Chill", r"lasts (\d+) seconds on players"),
+    "freeze": ("Freeze", r"(\d+) seconds on players"),
+    "bleed": ("Bleeding", r"lasts (\d+) seconds on players"),
+    "ignite": ("Ignite", r"lasts for (\d+) seconds by default"),
+}
+_NUMBER_WORDS = {"half": 0.5, "one": 1}
+
+
+def player_states(popups):
+    """The parts of the /2 snapshot that describe the player as the target and the enemy's life thresholds (each parse must match once)."""
+    ob = _once(_text(popups, "OpeningBlow"), r"Normal Enemies this threshold is at (\d+)% or higher, Magic enemies at (\d+)%, "
+               r"Rare at (\d+)% and Unique at (\d+)%", "OpeningBlow").groups()
+    half = _once(_text(popups, "AilmentThreshold"), r"player's Ailment Threshold is equal to (half) their Life", "AilmentThreshold").group(1)
+    flam_text = _text(popups, "Flammability")
+    flam = _once(flam_text, r"(\d+)% chance to Ignite the target for every (\d+)% of the target's", "Flammability").groups()
+    flam_s = int(_once(flam_text, r"Each instance of Flammability has its own independent duration, lasting (\d+) seconds", "Flammability").group(1))
+    _once(flam_text, r"up to 100%", "Flammability")
+    power = _once(_text(popups, "Power"), r"Normal: (\d+) Magic: (\d+) Rare: (\d+) Unique monsters always have (\d+) Power", "Power").groups()
+    leech = _once(_text(popups, "Leech"), r"over (one) second", "Leech").group(1)
+    recharge = _once(_text(popups, "ESRecharge"), r"after a base delay of (\d+) seconds", "ESRecharge").group(1)
+    return {"opening_blow_pct": dict(zip(("normal", "magic", "rare", "unique"), map(int, ob))),
+            "player_threshold_life_share": _NUMBER_WORDS[half],
+            "flammability": {"percent_per_threshold_percent": [int(x) for x in flam], "stack_duration_s": flam_s, "maximum_pct": 100},
+            "monster_power": dict(zip(("normal", "magic", "rare", "unique"), map(int, power))),
+            "leech_seconds": _NUMBER_WORDS[leech],
+            "es_recharge_delay_s": int(recharge),
+            "player_durations": {state: int(_once(_text(popups, row), pattern, row).group(1)) for state, (row, pattern) in PLAYER_DURATIONS.items()}}
+
+
 def build(popups, stat_ids, type_ids, class_ids=None):
     """The snapshot body from the KeywordPopups rows, the Stats ids and the ActiveSkillType ids (pure; `capture` reads them)."""
     known = set(stat_ids)
@@ -141,7 +175,7 @@ def build(popups, stat_ids, type_ids, class_ids=None):
                       "cold_hits_chill": "does not require a chance to inflict Chill" in _text(popups, "Chill")},
             "shock_chance": {"percent_per_threshold_percent": [int(x) for x in _once(
                 _text(popups, "Shock"), r"has (\d+)% chance to Shock for every (\d+)%", "Shock").groups()]},
-            "skill_words": {k: list(v) for k, v in SKILL_WORDS.items()}}
+            "skill_words": {k: list(v) for k, v in SKILL_WORDS.items()}, **player_states(popups)}
 
 
 def capture(install, tools):

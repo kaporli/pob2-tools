@@ -232,6 +232,46 @@ class StunScore:
 
 
 @dataclass(frozen=True)
+class DeliveryScore:
+    """`ClientScorer.score_delivery` (#361, opt-in): the community score of the build with its skill delivered to a declared target
+    layout. community: the `Score` as before (one hit per use on one target). hits: expected hits per use on the primary target,
+    in all, and distinct targets hit. dps: community dps times the primary's hits per use; total_dps: times all hits per use.
+    expected: the expected projectile, pierce, chain and fork counts of a contact use; radius_units: the area radius of an area use.
+    consumed: (source, stat, value) the model read; moved: units moved from unapplied or unread to applied."""
+
+    community: Score
+    status: str = "scored"
+    dps: Fraction | None = None
+    total_dps: Fraction | None = None
+    mode: str = ""
+    hits: dict = field(default_factory=dict)
+    expected: dict = field(default_factory=dict)
+    radius_units: int | None = None
+    shotgun: bool = False
+    consumed: tuple = ()
+    skipped: tuple = ()
+    moved: tuple = ()
+    coverage: Fraction = Fraction(0)
+    ranked: bool = False
+    not_modelled: tuple = ()
+    reasons: tuple = ()
+    rule: str = ""
+    digest: str = ""
+
+    def as_dict(self):
+        def plain(x):
+            if isinstance(x, Fraction):
+                return str(x)
+            if isinstance(x, dict):
+                return {k: plain(v) for k, v in x.items()}
+            if isinstance(x, (tuple, list, set)):
+                return [plain(i) for i in x]
+            return x
+        out = {k: plain(getattr(self, k)) for k in self.__dataclass_fields__ if k != "community"}
+        return {"schema": "evaluation.delivery_score/1", **out, "community_digest": self.community.digest}
+
+
+@dataclass(frozen=True)
 class ElementalScore:
     """`ClientScorer.score_elemental` (#344, opt-in): shock, chill, freeze and electrocute of the build's hits and what they do.
 
@@ -481,6 +521,8 @@ class ClientScorer:
     conditions = None  # #343 (opt-in): the catalog.condition_keywords/1 snapshot, set by `from_client` when given a "conditions" hash
     dreamers_wrath = None  # #338 (opt-in): the catalog.dreamers_wrath/1 snapshot (with `rules`), set by `from_client` for a "dreamers_wrath" hash
     granted = None  # #338 (opt-in): the catalog.granted_skills snapshot, set by `from_client` for a "granted" hash
+    delivery = None  # #361 (opt-in): the catalog.delivery/1 snapshot, set by `from_client` for a "delivery" hash
+    skill_geometry = None  # #361 (opt-in): the catalog.skill_geometry/4 snapshot, set with it (hash "skill_geometry")
 
     def score_dreamers_wrath(self, build: Build, enemy: EnemyProfile, scenario):
         """The rotation of the build's main attack and Dreamer's Wrath, with the explosion of the Herald of Chayula (#338, opt-in; needs the
@@ -920,9 +962,37 @@ class ClientScorer:
                     row = armour_bases.find(self.armour, base_id)
                     shield = bool(row and row["item_class"] in armour_bases.SLOT_CLASSES["Weapon 2"] and row["item_class"] != "Focus")
         states = self._enemy_states(build, enemy, base, probe, stats, kw, scenario)
+        pools = dict(probe.get("totals") or {})
+        totals = {}
+        for _, st, v in stats:
+            totals[st] = totals.get(st, 0) + v
+        attrs = [pools[k] for k in ("Str", "Dex", "Int") if k in pools]
+        pools.update({"Devotion": totals.get("base_devotion", 0), **({"LowestAttribute": min(attrs)} if attrs else {})})
+        if "Armour" in pools and "Evasion" in pools:
+            pools["MinArmourEvasion"] = min(pools["Armour"], pools["Evasion"])
+        for name, total in (probe.get("resist") or {}).items():
+            pools[f"Resist:{name}"] = total
+            pools[f"ResistAbove75:{name}"] = max(0, total - 75)
+        for item in build.items:  # base defences of the worn armour pieces (local modifiers and quality are not added: a floor)
+            if self.armour and item.get("slot") in armour_bases.SLOT_CLASSES:
+                row = armour_bases.find(self.armour, item.get("base_id"))
+                if row and not (item.get("slot") == "Weapon 2" and row["item_class"] == "Focus"):  # a Focus is not a Shield
+                    for key in ("armour", "evasion", "energy_shield"):
+                        pools[f"Slot:{item['slot']}:{key}"] = row[key]
+                    pools[f"Slot:{item['slot']}:armour+evasion"] = row["armour"] + row["evasion"]
+        monster_life = None
+        if self.monsters is not None and build.enemy_level in (self.monsters or {}):
+            monster_life = float(self.monsters[build.enemy_level].life)
+        hit_events = float(base.rate) * probe.get("strikes", 1) * base.hit_pct / 100 if base.hit_pct else 0.0
+        taken, hit_rate = {}, None
+        if probe.get("pools") is not None and probe.get("enemy_hit") is not None and enemy.hit.hit_rate:
+            inc = incoming.taken_per_hit(probe["pools"], probe["enemy_hit"], rules=self.rules)
+            taken = dict(inc.taken)
+            hit_rate = enemy.hit.hit_rate * (1 - inc.evade_chance / 100)
         return cond.Facts(kw, frozenset(self.replay.skill_tags(build.skill)), tuple(weapons), shield, offhand, build.level, len(build.items),
-                          dict(probe.get("totals") or {}), any(st == LOW_LIFE_STAT and v for _, st, v in stats), probe.get("survival"), states,
-                          build.rarity, None if build.distance is None else float(build.distance))
+                          pools, any(st == LOW_LIFE_STAT and v for _, st, v in stats), probe.get("survival"), states,
+                          build.rarity, None if build.distance is None else float(build.distance), totals, monster_life,
+                          float(base.dps) / hit_events if hit_events else None, taken, hit_rate, self.elemental)
 
     def _enemy_states(self, build, enemy, base, probe, stats, kw, scenario=None):
         """{state: {"chance", "duration_s", "basis", "reason"} or {"uptime", ...}} of the states the skill's hits put on the enemy.
@@ -1083,6 +1153,38 @@ class ClientScorer:
         out = AilmentScore(community, "scored", community.dps + ailment_dps + dot_dps + decay_dps, community.dps, ailment_dps, dot_dps,
                            res, tuple(dots), tuple(consumed), tuple(skipped), moved, cov, cov >= self.threshold, not_modelled, (), rule,
                            decay=dec, decay_dps=decay_dps)
+        return replace(out, digest=content_hash(out.as_dict()))
+
+    def score_delivery(self, build: Build, enemy: EnemyProfile, scenario) -> "DeliveryScore":
+        """The community score of `build` with its skill delivered to the declared targets of `scenario` (a `combat.delivery.Scenario`;
+        #361, opt-in; needs the delivery and skill geometry snapshots). The skill's projectile, pierce, chain and fork counts and its
+        radius, plus the mod and passive stats of the delivery vocabulary, decide the hits each target takes per use; the dps on the
+        primary target and over all targets are the community dps times those hits. `score()` and every digest stay as they were."""
+        if self.delivery is None or self.skill_geometry is None:
+            raise ValueError("score_delivery needs the delivery and skill geometry snapshots (hashes 'delivery', 'skill_geometry')")
+        rule = self.rule + "+delivery"
+        community = self._score(build, enemy)
+        if community.status != "scored":
+            return DeliveryScore(community, "refused", reasons=("community score refused",) + tuple(community.reasons), rule=rule)
+        types = self.replay.skill_tags(build.skill)
+        opts = modifiers.options_of(self.passives, build.class_name, build.ascendancy)
+        raw = mana_model.raw_stats(self.passives, self.gear, tuple(build.nodes), tuple(build.items), **opts)
+        rows = list(raw) + [tuple(r) for r in scenario.stats]
+        from ..combat import delivery as delivery_module
+        try:
+            got = delivery_module.evaluate(self.delivery, self.skill_geometry, build.skill, build.skill_level, build.part,
+                                           build.supports, rows, types, scenario)
+        except ValueError as exc:
+            return DeliveryScore(community, "refused", reasons=(str(exc),), rule=rule)
+        cov, moved = self._coverage_with_ailments(community, got["consumed"], delivery_module.ROW_NAMES)
+        hits = got["hits"]
+        not_modelled = ("Return, Split and terrain chains: not modelled",
+                        "projectile speed and travel time: not modelled (no base speed is read)",
+                        "final multipliers of the projectile and chain counts (combined_projectile_count_+permyriad_final): not read",
+                        "local weapon delivery stats and conditional delivery stats: not read")
+        out = DeliveryScore(community, "scored", community.dps * hits["primary"], community.dps * hits["total"], got["mode"],
+                            hits, got["expected"], got["radius_units"], got["shotgun"], got["consumed"], got["skipped"], moved,
+                            cov, cov >= self.threshold, not_modelled, (), rule)
         return replace(out, digest=content_hash(out.as_dict()))
 
     def score_stun(self, build: Build, enemy: EnemyProfile, scenario) -> "StunScore":
@@ -1641,6 +1743,7 @@ class ClientScorer:
         if probe is not None:
             probe.update(crit_pct=float(b.crit_pct), melee="Melee" in self.replay.skill_tags(build.skill), breakdown=b, strikes=bound.strikes, bound=bound, flags=flags, rate=rate,
                          totals={**{k: d[k] for k in ("Life", "Mana", "EnergyShield", "Spirit", "Armour", "Evasion")}, **d["attributes"]},
+                         resist={name: v["capped"] for name, v in d["resistances"].items()},
                          survival=survival,
                          ailment_hit=(b.ranges, b.crit_multiplier, b.crit_pct, b.hit_pct, rate * bound.strikes),
                          pools=pools, enemy_hit=hit)
@@ -1846,7 +1949,7 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", cove
              + (("socketables",) if "socketables" in hashes else ()) + (("item_properties",) if "item_properties" in hashes else ())
              + (("flasks",) if flasks_snap else ()) + (("stun",) if stun_snap else ()) + (("conditions",) if conditions_snap else ())
              + (("leech",) if leech_snap else ()))
-    extra += tuple(k for k in ("dreamers_wrath", "granted", "spirit", "minions", "auras") if k in hashes)  # #338, opt-in pins
+    extra += tuple(k for k in ("dreamers_wrath", "granted", "spirit", "minions", "delivery", "skill_geometry", "auras") if k in hashes)  # #338, #351, #361, opt-in pins
 
     pins = {k: hashes[k] for k in PIN_KEYS + extra}
     if support_wording:
@@ -1868,6 +1971,12 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", cove
         from ..catalog import granted_skills
         scorer.granted = granted_skills.load(granted_skills.capture(install, tools), hashes["granted"])
     scorer.deployables = deployed_snap
+    if "delivery" in hashes:  # #361, opt-in: projectiles, pierce, chain, fork and area against declared targets (`score_delivery`)
+        from ..catalog import delivery as delivery_catalog, skill_geometry
+        if "skill_geometry" not in hashes:
+            raise ValueError("the delivery model also needs the skill geometry /4 hash (hashes['skill_geometry'])")
+        scorer.delivery = delivery_catalog.load(delivery_catalog.capture(install, tools), hashes["delivery"])
+        scorer.skill_geometry = skill_geometry.load(skill_geometry.capture(install, tools, 4), hashes["skill_geometry"])
     if "durations" in hashes:  # #353, opt-in: skill effect durations (`score_timing`)
         from ..catalog import skill_durations
         scorer.durations = skill_durations.load(skill_durations.capture(install, tools), hashes["durations"])
