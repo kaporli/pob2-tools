@@ -87,10 +87,11 @@ explosion's crit chance and crit multiplier, the damage per added chaos damage (
 the slope of its average hit; the engine with the same amount as the base) with chaos, attack, general, area, melee (no effect) and crit damage
 modifiers and all together, and the use rate. 10 builds, 40 of 50 rows agree to 1e-6 relative (the level, crit chance, crit multiplier and damage per
 chaos of every build). **The 10 use-rate rows differ by one constant factor: PoB uses 1 second as the base use time of Dreamer's Wrath
-(its data has `castTime = 1`; its `attackTime = 600` is read only for an off hand), the client row says `AttackTime` 600 ms.** Attack speed
-scales both the same (1.06 against 1.7667 at 6 percent). The engine follows the client row; the client also holds
-`main_hand_base_weapon_attack_duration_ms` 500 on the set, which no rule here reads (it belongs to the weapon replaced by "nothing"). Which of
-600, 500 or 1000 the game uses is unverified: the use time only sets the period, and a 1 second base would lower the explosion dps by the
+(`CalcOffence.lua` 3083 to 3085: the base time is 1 / (`AttackRate` or 1), and a main hand with no weapon rate gives 1; its `attackTime = 600`
+is read at line 2779, in the off hand pass), the client row says `AttackTime` 600 ms.** Attack speed scales both the same (1.06 against 1.7667
+at 6 percent). The engine follows the client row (`combat.timing.resolve`, as for every skill with an `AttackTime`); the client also holds
+`main_hand_base_weapon_attack_duration_ms` 500 on the set, which no rule here reads (what it applies to is unverified). Which of 600, 500 or
+1000 the game uses is unverified: the use time only sets the period, and a 1 second base would lower the explosion dps by the
 ratio of periods. No PoB row exists for the Decay consumed, the damage per use, the immunity or the rotation: they are the engine's own, and
 the tests state their values.
 

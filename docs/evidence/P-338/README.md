@@ -80,7 +80,9 @@ Decay is not modelled). Enemy level 82, no boss, chaos resistance 0. PoB's regul
 | Damage per added chaos (slope of the average hit) | 1.2654 base, 1.4136 chaos, 1.3794 attack, general or area, 1.28871 crit damage, 1.78794 all; melee no effect | the same to 1e-6 | 10 of 10 |
 | Dreamer's Wrath use rate | 1.00 per second (1.06 with 6 percent attack speed) | 1.667 (1.7667) | 0 of 10: constant factor 5/3 |
 
-The use rate differs by the base use time only: PoB 1 s, the client `AttackTime` 600 ms. Attack speed scales both alike. Which base the game uses is
-unverified (the set also holds `main_hand_base_weapon_attack_duration_ms` 500). No PoB row for the Decay consumed, the damage per use, the immunity or
+The use rate differs by the base use time only: PoB 1 s (`CalcOffence.lua` 3083 to 3085: 1 / (`AttackRate` or 1), no weapon rate here; its
+`attackTime` 600 is read at line 2779 in the off hand pass), the client `AttackTime` 600 ms. Attack speed scales both alike. Which base the game
+uses is unverified (the set also holds `main_hand_base_weapon_attack_duration_ms` 500, which nothing here reads). A 1 s base would lower
+`explosion_dps` by the ratio of the periods (five attacks: period 4.05 s to 4.45 s, explosion dps 87.11 to about 79.3). No PoB row for the Decay consumed, the damage per use, the immunity or
 the rotation (PoB does not model them); `tests/unit/test_dreamers_wrath_score.py` states their values and checks the committed rows against the
 rotation arithmetic.

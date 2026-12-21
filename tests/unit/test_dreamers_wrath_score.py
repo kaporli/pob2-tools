@@ -204,7 +204,9 @@ EVIDENCE = ROOT / "docs" / "evidence" / "P-338" / "score.json"
 def test_the_committed_evidence_is_the_rotation_it_states():
     rows = json.loads(EVIDENCE.read_text(encoding="utf-8"))["rows"]
     assert rows
-    for row in rows:
+    assert [r["status"] for r in rows].count("refused") == 1 and "does not allocate" in next(
+        r for r in rows if r["status"] == "refused")["reasons"][0]
+    for row in (r for r in rows if r["status"] == "scored"):
         d, u, e = row["decay"], row["use"], row["explosion"]
         r = dwm.cycle(attacks=row["attacks_per_use"], attack_s=F(u["attack_seconds"]), use_s=F(u["wrath_seconds"]),
                       decay_per_attack=F(d["per_attack"]), decay_per_second=F(d["per_second"]), immune_s=d["immune_seconds"])
@@ -220,6 +222,8 @@ def test_the_committed_evidence_is_the_rotation_it_states():
 def test_client_snapshot_holds_the_facts_the_model_reads():
     install, tools = Path(os.environ["POB2_CLIENT_INSTALL"]), Path(os.environ["POB2_CLIENT_TOOLS"])
     snap = cat.load(s := cat.capture(install, tools), content_hash(s))
+    if str(snap["sources"]["steam_build"]) == "27491293":  # the pin of docs/evidence/P-338/README.md, the same on every interpreter
+        assert content_hash(s) == "2317fb7d6dee5a16b0c29c5500d710b26449492be25a7058415cde059b8c7212"
     herald, wrath = cat.effect(snap, "primary")[1], cat.effect(snap, "additional")[1]
     assert snap["rules"]["immune_seconds"] == 1
     part2 = cat.stat_set(snap, "primary", 2)[1]
