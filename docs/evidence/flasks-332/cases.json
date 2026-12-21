@@ -1,0 +1,577 @@
+[
+ {
+  "base": "Lesser Life Flask",
+  "lines": [],
+  "name": "base Lesser Life Flask",
+  "stats": []
+ },
+ {
+  "base": "Medium Life Flask",
+  "lines": [],
+  "name": "base Medium Life Flask",
+  "stats": []
+ },
+ {
+  "base": "Greater Life Flask",
+  "lines": [],
+  "name": "base Greater Life Flask",
+  "stats": []
+ },
+ {
+  "base": "Grand Life Flask",
+  "lines": [],
+  "name": "base Grand Life Flask",
+  "stats": []
+ },
+ {
+  "base": "Giant Life Flask",
+  "lines": [],
+  "name": "base Giant Life Flask",
+  "stats": []
+ },
+ {
+  "base": "Colossal Life Flask",
+  "lines": [],
+  "name": "base Colossal Life Flask",
+  "stats": []
+ },
+ {
+  "base": "Gargantuan Life Flask",
+  "lines": [],
+  "name": "base Gargantuan Life Flask",
+  "stats": []
+ },
+ {
+  "base": "Transcendent Life Flask",
+  "lines": [],
+  "name": "base Transcendent Life Flask",
+  "stats": []
+ },
+ {
+  "base": "Ultimate Life Flask",
+  "lines": [],
+  "name": "base Ultimate Life Flask",
+  "stats": []
+ },
+ {
+  "base": "Lesser Mana Flask",
+  "lines": [],
+  "name": "base Lesser Mana Flask",
+  "stats": []
+ },
+ {
+  "base": "Medium Mana Flask",
+  "lines": [],
+  "name": "base Medium Mana Flask",
+  "stats": []
+ },
+ {
+  "base": "Greater Mana Flask",
+  "lines": [],
+  "name": "base Greater Mana Flask",
+  "stats": []
+ },
+ {
+  "base": "Grand Mana Flask",
+  "lines": [],
+  "name": "base Grand Mana Flask",
+  "stats": []
+ },
+ {
+  "base": "Giant Mana Flask",
+  "lines": [],
+  "name": "base Giant Mana Flask",
+  "stats": []
+ },
+ {
+  "base": "Colossal Mana Flask",
+  "lines": [],
+  "name": "base Colossal Mana Flask",
+  "stats": []
+ },
+ {
+  "base": "Gargantuan Mana Flask",
+  "lines": [],
+  "name": "base Gargantuan Mana Flask",
+  "stats": []
+ },
+ {
+  "base": "Transcendent Mana Flask",
+  "lines": [],
+  "name": "base Transcendent Mana Flask",
+  "stats": []
+ },
+ {
+  "base": "Ultimate Mana Flask",
+  "lines": [],
+  "name": "base Ultimate Mana Flask",
+  "stats": []
+ },
+ {
+  "base": "Thawing Charm",
+  "lines": [],
+  "name": "base Thawing Charm",
+  "stats": []
+ },
+ {
+  "base": "Staunching Charm",
+  "lines": [],
+  "name": "base Staunching Charm",
+  "stats": []
+ },
+ {
+  "base": "Antidote Charm",
+  "lines": [],
+  "name": "base Antidote Charm",
+  "stats": []
+ },
+ {
+  "base": "Dousing Charm",
+  "lines": [],
+  "name": "base Dousing Charm",
+  "stats": []
+ },
+ {
+  "base": "Grounding Charm",
+  "lines": [],
+  "name": "base Grounding Charm",
+  "stats": []
+ },
+ {
+  "base": "Stone Charm",
+  "lines": [],
+  "name": "base Stone Charm",
+  "stats": []
+ },
+ {
+  "base": "Silver Charm",
+  "lines": [],
+  "name": "base Silver Charm",
+  "stats": []
+ },
+ {
+  "base": "Ruby Charm",
+  "lines": [],
+  "name": "base Ruby Charm",
+  "stats": []
+ },
+ {
+  "base": "Sapphire Charm",
+  "lines": [],
+  "name": "base Sapphire Charm",
+  "stats": []
+ },
+ {
+  "base": "Topaz Charm",
+  "lines": [],
+  "name": "base Topaz Charm",
+  "stats": []
+ },
+ {
+  "base": "Amethyst Charm",
+  "lines": [],
+  "name": "base Amethyst Charm",
+  "stats": []
+ },
+ {
+  "base": "Golden Charm",
+  "lines": [],
+  "name": "base Golden Charm",
+  "stats": []
+ },
+ {
+  "base": "Cleansing Charm",
+  "lines": [],
+  "name": "base Cleansing Charm",
+  "stats": []
+ },
+ {
+  "base": "Greater Life Flask",
+  "lines": [
+   "20% increased Amount Recovered"
+  ],
+  "name": "amount_20 Greater Life Flask",
+  "stats": [
+   [
+    "local_flask_amount_to_recover_+%",
+    20
+   ]
+  ]
+ },
+ {
+  "base": "Greater Life Flask",
+  "lines": [
+   "15% reduced Amount Recovered"
+  ],
+  "name": "amount_neg Greater Life Flask",
+  "stats": [
+   [
+    "local_flask_amount_to_recover_+%",
+    -15
+   ]
+  ]
+ },
+ {
+  "base": "Greater Life Flask",
+  "lines": [
+   "30% increased Recovery rate"
+  ],
+  "name": "speed_30 Greater Life Flask",
+  "stats": [
+   [
+    "local_flask_recovery_speed_+%",
+    30
+   ]
+  ]
+ },
+ {
+  "base": "Greater Life Flask",
+  "lines": [
+   "25% increased maximum Charges"
+  ],
+  "name": "max_25 Greater Life Flask",
+  "stats": [
+   [
+    "local_max_charges_+%",
+    25
+   ]
+  ]
+ },
+ {
+  "base": "Greater Life Flask",
+  "lines": [
+   "20% reduced Charges per use"
+  ],
+  "name": "used_neg_20 Greater Life Flask",
+  "stats": [
+   [
+    "local_charges_used_+%",
+    -20
+   ]
+  ]
+ },
+ {
+  "base": "Greater Life Flask",
+  "lines": [
+   "40% increased Charges per use"
+  ],
+  "name": "used_40 Greater Life Flask",
+  "stats": [
+   [
+    "local_charges_used_+%",
+    40
+   ]
+  ]
+ },
+ {
+  "base": "Greater Life Flask",
+  "lines": [
+   "50% of Recovery applied Instantly"
+  ],
+  "name": "instant_50 Greater Life Flask",
+  "stats": [
+   [
+    "local_flask_recovery_amount_%_to_recover_instantly",
+    50
+   ]
+  ]
+ },
+ {
+  "base": "Greater Life Flask",
+  "lines": [
+   "100% of Recovery applied Instantly"
+  ],
+  "name": "instant_100 Greater Life Flask",
+  "stats": [
+   [
+    "local_flask_recovery_amount_%_to_recover_instantly",
+    100
+   ]
+  ]
+ },
+ {
+  "base": "Greater Life Flask",
+  "lines": [
+   "30% increased Charges gained"
+  ],
+  "name": "gain_30 Greater Life Flask",
+  "stats": [
+   [
+    "local_charges_added_+%",
+    30
+   ]
+  ]
+ },
+ {
+  "base": "Greater Life Flask",
+  "lines": [
+   "Gains 0.5 Charges per Second"
+  ],
+  "name": "per_minute_30 Greater Life Flask",
+  "stats": [
+   [
+    "local_flask_gain_X_charges_every_minute",
+    30
+   ]
+  ]
+ },
+ {
+  "base": "Greater Life Flask",
+  "lines": [
+   "20% increased Duration"
+  ],
+  "name": "duration_20 Greater Life Flask",
+  "stats": [
+   [
+    "local_flask_duration_+%",
+    20
+   ]
+  ]
+ },
+ {
+  "base": "Greater Life Flask",
+  "lines": [
+   "30% increased Amount Recovered",
+   "20% increased Recovery rate",
+   "10% increased maximum Charges",
+   "10% reduced Charges per use"
+  ],
+  "name": "combo Greater Life Flask",
+  "stats": [
+   [
+    "local_flask_amount_to_recover_+%",
+    30
+   ],
+   [
+    "local_flask_recovery_speed_+%",
+    20
+   ],
+   [
+    "local_max_charges_+%",
+    10
+   ],
+   [
+    "local_charges_used_+%",
+    -10
+   ]
+  ]
+ },
+ {
+  "base": "Medium Mana Flask",
+  "lines": [
+   "20% increased Amount Recovered"
+  ],
+  "name": "amount_20 Medium Mana Flask",
+  "stats": [
+   [
+    "local_flask_amount_to_recover_+%",
+    20
+   ]
+  ]
+ },
+ {
+  "base": "Medium Mana Flask",
+  "lines": [
+   "30% increased Recovery rate"
+  ],
+  "name": "speed_30 Medium Mana Flask",
+  "stats": [
+   [
+    "local_flask_recovery_speed_+%",
+    30
+   ]
+  ]
+ },
+ {
+  "base": "Medium Mana Flask",
+  "lines": [
+   "25% increased maximum Charges"
+  ],
+  "name": "max_25 Medium Mana Flask",
+  "stats": [
+   [
+    "local_max_charges_+%",
+    25
+   ]
+  ]
+ },
+ {
+  "base": "Medium Mana Flask",
+  "lines": [
+   "20% reduced Charges per use"
+  ],
+  "name": "used_neg_20 Medium Mana Flask",
+  "stats": [
+   [
+    "local_charges_used_+%",
+    -20
+   ]
+  ]
+ },
+ {
+  "base": "Medium Mana Flask",
+  "lines": [
+   "50% of Recovery applied Instantly"
+  ],
+  "name": "instant_50 Medium Mana Flask",
+  "stats": [
+   [
+    "local_flask_recovery_amount_%_to_recover_instantly",
+    50
+   ]
+  ]
+ },
+ {
+  "base": "Medium Mana Flask",
+  "lines": [
+   "20% increased Duration"
+  ],
+  "name": "duration_20 Medium Mana Flask",
+  "stats": [
+   [
+    "local_flask_duration_+%",
+    20
+   ]
+  ]
+ },
+ {
+  "base": "Medium Mana Flask",
+  "lines": [
+   "30% increased Amount Recovered",
+   "20% increased Recovery rate",
+   "10% increased maximum Charges",
+   "10% reduced Charges per use"
+  ],
+  "name": "combo Medium Mana Flask",
+  "stats": [
+   [
+    "local_flask_amount_to_recover_+%",
+    30
+   ],
+   [
+    "local_flask_recovery_speed_+%",
+    20
+   ],
+   [
+    "local_max_charges_+%",
+    10
+   ],
+   [
+    "local_charges_used_+%",
+    -10
+   ]
+  ]
+ },
+ {
+  "base": "Ruby Charm",
+  "lines": [
+   "20% increased Duration"
+  ],
+  "name": "duration_20 Ruby Charm",
+  "stats": [
+   [
+    "local_flask_duration_+%",
+    20
+   ]
+  ]
+ },
+ {
+  "base": "Ruby Charm",
+  "lines": [
+   "25% increased maximum Charges"
+  ],
+  "name": "max_25 Ruby Charm",
+  "stats": [
+   [
+    "local_max_charges_+%",
+    25
+   ]
+  ]
+ },
+ {
+  "base": "Ruby Charm",
+  "lines": [
+   "20% reduced Charges per use"
+  ],
+  "name": "used_neg_20 Ruby Charm",
+  "stats": [
+   [
+    "local_charges_used_+%",
+    -20
+   ]
+  ]
+ },
+ {
+  "base": "Ruby Charm",
+  "lines": [
+   "40% increased Charges per use"
+  ],
+  "name": "used_40 Ruby Charm",
+  "stats": [
+   [
+    "local_charges_used_+%",
+    40
+   ]
+  ]
+ },
+ {
+  "base": "Ruby Charm",
+  "lines": [
+   "30% increased Charges gained"
+  ],
+  "name": "gain_30 Ruby Charm",
+  "stats": [
+   [
+    "local_charges_added_+%",
+    30
+   ]
+  ]
+ },
+ {
+  "base": "Thawing Charm",
+  "lines": [
+   "20% increased Duration"
+  ],
+  "name": "duration_20 Thawing Charm",
+  "stats": [
+   [
+    "local_flask_duration_+%",
+    20
+   ]
+  ]
+ },
+ {
+  "base": "Thawing Charm",
+  "lines": [
+   "25% increased maximum Charges"
+  ],
+  "name": "max_25 Thawing Charm",
+  "stats": [
+   [
+    "local_max_charges_+%",
+    25
+   ]
+  ]
+ },
+ {
+  "base": "Ruby Charm",
+  "lines": [],
+  "name": "quality_10 Ruby Charm",
+  "quality": 10,
+  "stats": []
+ },
+ {
+  "base": "Ruby Charm",
+  "lines": [
+   "20% increased Duration"
+  ],
+  "name": "quality_10 duration_20 Ruby Charm",
+  "quality": 10,
+  "stats": [
+   [
+    "local_charm_duration_+%",
+    20
+   ]
+  ]
+ }
+]

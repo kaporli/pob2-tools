@@ -180,6 +180,8 @@ AT_MAX = re.compile(r"\bat (?:maximum|max) " + _TYPE + r" charges?\b|\bhave maxi
 HAVE = re.compile(r"\b(?:while|if|when) you have (?:at least )?(?:an?|one|\d+) " + _TYPE + r" charges?\b", re.I)
 HERALD = re.compile(r"\bwhile affected by (?:a |an )?herald\b", re.I)
 FULL_LIFE = re.compile(r"\bwhile on full life\b|\bwhile at full life\b", re.I)
+# Flask and charm effect (#332): "during any Flask Effect", "during any Mana Flask Effect", "while you have an active Charm".
+FLASK_EFFECT = re.compile(r"^during any (?:(life|mana) )?flask effect$|^while you have an active (charm)$", re.I)
 RECENT = re.compile(r"\bif you(?:'ve not| have not| haven't|'ve| have)\s+(.+?)\s+(recently|in the past (\w+|\d+) seconds?)$",
                     re.I)
 _NUM = {"two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "eight": 8, "ten": 10}
@@ -190,6 +192,9 @@ EVENTS = ((re.compile(r"^dealt a critical (?:hit|strike)$", re.I), "crit"),
           (re.compile(r"^been hit$|^taken a hit$|^taken damage$", re.I), "hit_taken"),
           (re.compile(r"^blocked$", re.I), "block"),
           (re.compile(r"^used a skill$", re.I), "use"),
+          (re.compile(r"^used a flask$", re.I), "use_flask"),
+          (re.compile(r"^used a life flask$", re.I), "use_life_flask"),
+          (re.compile(r"^used a mana flask$", re.I), "use_mana_flask"),
           (re.compile(r"^consumed an? " + _TYPE + r" charge$", re.I), "consume"),
           (re.compile(r"^gained an? " + _TYPE + r" charge$", re.I), "gain"))
 
@@ -197,7 +202,7 @@ EVENTS = ((re.compile(r"^dealt a critical (?:hit|strike)$", re.I), "crit"),
 def classify(wording, recently_s):
     """A tuple describing the condition, or None when the model does not read it.
 
-    ("count", type), ("max", type), ("have", type), ("herald",), ("full_life",),
+    ("count", type), ("max", type), ("have", type), ("herald",), ("full_life",), ("flask_effect", "any|life|mana|charm"),
     ("recent", event, type or None, window seconds, negated)."""
     m = COUNT.match(wording)
     if m:
@@ -212,6 +217,9 @@ def classify(wording, recently_s):
         return ("herald",)
     if FULL_LIFE.search(wording):
         return ("full_life",)
+    m = FLASK_EFFECT.match(wording.strip())
+    if m:
+        return ("flask_effect", (m.group(1) or m.group(2) or "any").lower())
     m = RECENT.search(wording)
     if m:
         negated = bool(re.search(r"haven't|have not|'ve not", wording, re.I))
@@ -415,6 +423,10 @@ def evaluate_condition(wording, info, charges, rates, scenario, enemy_hit_rate, 
     if kind == "herald":
         return Condition(wording, kind, 0.0, "no source",
                          {"note": "a Herald is a separate reserved skill the build does not list: declare it"})
+    if kind == "flask_effect":
+        # The uptime comes from the flask model (`combat.flasks`, declared through `Scenario.declared`); without it no flask is worn.
+        return Condition(wording, kind, 0.0, "no source", {"scope": info[1],
+                         "note": "no flask or charm model declared: pass combat.flasks.declared_conditions"})
     if kind == "full_life":
         rate = enemy_hit_rate if scenario.enemy_hits else None
         if not rate:
