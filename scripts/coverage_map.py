@@ -247,6 +247,14 @@ def gear_claims():
     return out
 
 
+def flask_claims():
+    """(modeled, modeled global, partial, partial global): the stats the opt-in flask model reads and `ClientScorer(flasks=)` consumes
+    (#332), each {stat id: reader} (partial: {stat id: (reader, reason)}). The model reads a flask's own stats only from the flask, and
+    the global ones from items, passives and jewels."""
+    from pob2opt.combat import flasks
+    return flasks.claims(True), flasks.claims(False), flasks.partial_claims(True), flasks.partial_claims(False)
+
+
 def family_of(stat, text=""):
     """(family, package text) of a stat id and its English description."""
     hay = stat + " | " + text
@@ -348,6 +356,7 @@ def analyse(data, lex_version=2):
     rows = {k: v["row"] for k, v in data["stats"].items()}
     words = {k: _english(v) for k, v in texts.items()}
     claims_skill, claims_gear = skill_claims(), gear_claims()
+    flask_own, flask_global, flask_part_own, flask_part_global = flask_claims()
     claims_minion_skill, claims_minion_mod = minion_claims()
     keystone = data["keystones"]
     units, entities = [], []
@@ -370,11 +379,19 @@ def analyse(data, lex_version=2):
                       "reader": reader, "reason": reason, "family": _derived_unit_family(stat, words, status, reason)})
 
     # skills
+    trig = data.get("triggers") or {"skills": [], "supports": [], "stats": []}
     for s in data["skills"]:
         fam, kind = skill_family(s["types"], s["stats"])
+        if s["id"] in trig["skills"]:
+            kind = "trigger"  # a meta gem the energy trigger model plans (combat.triggers): its stats are read there or not
         per, first = [], len(units)
         for stat in s["stats"]:
-            if kind == "hit":
+            if kind == "trigger":
+                st, rd, why = (("partial", "energy trigger model (opt-in, score_trigger)", "scored only in the opt-in trigger model")
+                               if stat in trig["stats"]
+                               else ("missing", "", "not read by the energy trigger model"))
+                ufam = family_of(stat, words.get(stat, ""))[0] if st == "partial" else fam
+            elif kind == "hit":
                 st, rd, why = classify_skill_stat(stat, claims_skill)
                 ufam = family_of(stat, words.get(stat, ""))[0]
             elif kind == "delivery" and fam == MINION_FAMILY:
@@ -389,9 +406,9 @@ def analyse(data, lex_version=2):
             per.append(st)
             units.append({"category": "skills", "entity": s["id"], "group": f"{s.get('source', 'gem')} {kind}", "stat": stat,
                           "status": st, "reader": rd, "reason": why, "family": ufam})
-        if kind == "hit":
+        if kind in ("hit", "trigger"):
             status = "modeled" if per and all(p == "modeled" for p in per) else (
-                "partial" if "modeled" in per else "missing")
+                "partial" if ("modeled" in per or "partial" in per) else "missing")
             reason = "" if status == "modeled" else next((u["reason"] for u in units[first:] if u["status"] != "modeled"),
                                                          "no damage stat the engine reads")
             if not per:
@@ -409,16 +426,20 @@ def analyse(data, lex_version=2):
         per = []
         for stat, (kind, why) in s["stats"].items():
             st = kind if kind in SUPPORT_BUCKETS else "modeled" if kind == "modeled" else "missing"
+            claimed = s["id"] in trig["supports"] and stat in trig["stats"]
+            claimed = claimed and st == "missing"  # a stat the support catalog already models keeps its status
+            if claimed:
+                st = "partial"  # scored only in the opt-in trigger model, as the mana model is
             per.append(st)
             units.append({"category": "supports", "entity": s["id"], "group": "support", "stat": stat, "status": st,
-                          "reader": "support catalog v4" if st == "modeled" else "",
+                          "reader": ("energy trigger model (opt-in, score_trigger)" if claimed else "support catalog v4") if st in ("modeled", "partial") else "",
                           "reason": "" if st == "modeled" else (f"{st}: counted apart, not applied" if st in SUPPORT_BUCKETS
                                                                 else (why or kind)),
                           "family": family_of(stat, words.get(stat, ""))[0]})
         if s["modeled"] and all(p == "modeled" for p in per):
             status, reason = "modeled", ""
         else:
-            status = "partial" if "modeled" in per else "missing"
+            status = "partial" if ("modeled" in per or "partial" in per) else "missing"
             extra = sorted({p for p in per if p in SUPPORT_BUCKETS})
             reason = (s["reasons"] or ([f"stats counted apart: {', '.join(extra)}"] if extra else ["no stat the engine reads"]))[0]
         entities.append({"category": "supports", "entity": s["id"], "name": s["name"], "status": status, "reason": reason,
@@ -430,6 +451,11 @@ def analyse(data, lex_version=2):
         for stat in m["stats"]:
             if stat in claims_gear:
                 st, rd, why = "modeled", claims_gear[stat], ""
+            elif stat in (flask_own if m["domain"] == "flask" else flask_global):
+                st, rd, why = "modeled", (flask_own if m["domain"] == "flask" else flask_global)[stat], ""
+            elif stat in (flask_part_own if m["domain"] == "flask" else flask_part_global):
+                rd, why = (flask_part_own if m["domain"] == "flask" else flask_part_global)[stat]
+                st = "partial"
             else:
                 st, rd, why = derived(stat)
             unit("mods", m["id"], group, stat, st, rd, why)
@@ -448,7 +474,12 @@ def analyse(data, lex_version=2):
                               "reader": "keystone rules" if st != "missing" else "", "reason": k["reason"],
                               "family": family_of(stat, k["reason"] + " " + words.get(stat, ""))[0]})
                 continue
-            st, rd, why = derived(stat)
+            if stat in flask_global:
+                st, rd, why = "modeled", flask_global[stat], ""
+            elif stat in flask_part_global:
+                (rd, why), st = flask_part_global[stat], "partial"
+            else:
+                st, rd, why = derived(stat)
             unit("passives", n["id"], group, stat, st, rd, why)
         if n["granted_skill"]:
             units.append({"category": "passives", "entity": n["id"], "group": group, "stat": "<grants a skill>",
@@ -531,16 +562,17 @@ def backlog(units, minimum=1):
 # Collection from the client
 # ---------------------------------------------------------------------------------------------------------------------
 
-SNAPSHOT_NAMES = ("client_stats", "support_text", "passives", "keystones")
+SNAPSHOT_NAMES = ("client_stats", "support_text", "passives", "keystones", "triggers")
 
 
 def snapshots(install, tools):
     """Capture the four engine snapshots from the live client: ({name: snapshot}, pins)."""
-    from pob2opt.catalog import client_stats, keystones, passives
+    from pob2opt.catalog import client_stats, keystones, passives, trigger_skills
     from pob2opt.domain.identity import content_hash
     snap = client_stats.capture(install, tools)
     got = {"client_stats": snap, "support_text": client_stats.capture_support(install, tools),
-           "passives": passives.capture(install, tools, tree=True), "keystones": keystones.capture(install, tools)}
+           "passives": passives.capture(install, tools, tree=True), "keystones": keystones.capture(install, tools),
+           "triggers": trigger_skills.capture(install, tools)}
     pins = {"steam_build": snap["steam_build"], "schema_sha256": snap["schema_sha256"],
             "snapshots": {k: content_hash(v) for k, v in got.items()}}
     return got, pins
@@ -554,6 +586,7 @@ def live_pins(install, tools):
 def collect(install, tools):
     """Read the client with the engine's captures and reduce everything `analyse` needs. Returns a JSON-able dict."""
     from pob2opt.catalog import client_stats, gear, hit_supports as hs, keystones, passives
+    from pob2opt.combat import triggers
     from pob2opt.chayula.client import read_files, read_tables
     import supports_ceiling as sc
 
@@ -673,7 +706,7 @@ def collect(install, tools):
         s for n in nodes for s in n["stats"]} | {s for sp in supports for s in sp["stats"]}
     text_stats = {s: {"row": client["stats"].get(s), "entry": client_sup["text"].get(s)} for s in wanted}
     return {"schema": SCHEMA, "pins": pins, "excluded_mod_domains": {str(k): v for k, v in sorted(excluded.items())},
-            "stats": text_stats, "skills": skills, "supports": supports, "mods": mods, "nodes": nodes, "keystones": ks}
+            "triggers": triggers.modeled(got["triggers"]), "stats": text_stats, "skills": skills, "supports": supports, "mods": mods, "nodes": nodes, "keystones": ks}
 
 
 def pinned(data):
