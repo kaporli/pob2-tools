@@ -58,7 +58,7 @@ Nothing here is recorded as server-side.
 |---|---|---|
 | projectiles, chain and fork | 16.09% (154 of 957) | 24.76% (237 of 957) |
 | area, range and geometry | 34.36% (335 of 975) | 37.95% (370 of 975) |
-| overall pooled | 28.81% (8316) | 29.22% (8434) |
+| overall pooled | 29.26% (8447) | 29.67% (8565) |
 | partial units | 681 | 829 |
 
 ## Default unchanged

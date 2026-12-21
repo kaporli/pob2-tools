@@ -2,8 +2,8 @@
 minion's attack through the typed hit and timed models, summon count, duration and spirit reservation.
 
 Opt-in: nothing else imports this module, so no default result changes. The data is a `catalog.minion_stats` snapshot.
-Inputs the client does not state stay explicit: the variety a skill summons (no table links them), the enemy and the resistance
-tier. The base critical chance is the variety's `AttackCrit`; its own monster mods (Mods, Mods2, Special, Part1, Part2, Endgame) are read. See docs/specs/minions.md.
+Inputs the client does not state stay explicit: the variety a skill summons (`resolve_variety`: the client rules of
+`catalog.minion_links`, else declared), the enemy and the resistance tier. The base critical chance is the variety's `AttackCrit`; its own monster mods (Mods, Mods2, Special, Part1, Part2, Endgame) are read. See docs/specs/minions.md.
 
 A minion modifier is a stat the parent has ("minion_damage_+%"). The client's `MinionStats` table names the stat the minion gets
 for it and, for some rows, the minion types it is limited to; a stat with a virtual namesake ("virtual_minion_damage_+%") is the
@@ -138,6 +138,15 @@ def collect(data, parent_stats, minion_type=None, skill_types=()):
             continue
         totals[field] = totals.get(field, 0) + value
     return Collected(tuple(sorted(totals.items())), tuple(unread), tuple(out))
+
+
+def resolve_variety(data, links, skill_id, **given):
+    """The variety a skill creates (`catalog.minion_links.Links.resolve`: `declared`, `character_class`, `monster`) as a Link. It must be a
+    player summoned variety of the minion snapshot, the only ones this model has the numbers for."""
+    link = links.resolve(skill_id, **given)
+    if link.variety not in data.varieties:
+        raise ValueError(f"{skill_id}: {link.variety} is not a player summoned variety of the minion snapshot")
+    return link
 
 
 def minion_level(data, gem_level):

@@ -42,8 +42,8 @@ Groups: item prefix mods 42.38%, item suffix 23.54%, item unique 23.28%, item im
 
 The skill groups named "delivery" above (gem, item, ascendancy, passive delivery) are minion, totem, trap and trigger skills (`DELIVERY`);
 this change does not touch them. It moves the stat families "projectiles, chain and fork" and "area, range and geometry", on hit skills,
-supports, mods and passives. Against main before this PR (overall 28.81%, modeled 8316, partial 681): overall 29.22% (modeled 8434, partial 829),
-skills 10.23%, supports 10.53%, mods 36.25%, passives 41.49%, balanced 24.63%, families mean 24.21%. "projectiles, chain and fork" went from
+supports, mods and passives. Against main before this PR (overall 29.26%, modeled 8447, partial 681): overall 29.67% (modeled 8565, partial 829),
+skills 10.23%, supports 10.53%, mods 37.19%, passives 41.58%, balanced 24.88%, families mean 25.04%. "projectiles, chain and fork" went from
 16.09% (154 of 957) to 24.76% (237); "area, range and geometry" from 34.36% (335 of 975) to 37.95% (370). The delivery groups are unchanged.
 
 A stat counts as modeled when `ClientScorer.score_delivery` consumes it for every skill it can apply to (`combat.delivery.claims`): added
@@ -75,6 +75,15 @@ A mod or passive stat counts as modeled when `ClientScorer(stun=).score_stun` co
 player's dps and the survival; the bonuses against Heavy Stunned, Stunned, Dazed and Pinned enemies (five stats, weighted by the state's uptime) reach the dps; the buildup, Daze and threshold stats reach the enemy's Heavy Stun downtime, which lowers the enemy's hit rate in the
 survival. The Pin stats and the stats that need a declared condition are `partial` with their reason. Skill and support stats are unchanged.
 Spec `docs/specs/stun.md`, reference checks `docs/evidence/stun/`.
+
+## Change in #352 (item properties)
+
+Against main before this PR (overall 28.81%, modeled 8316, mods 35.81%, passives 40.91%, balanced 24.16%, families mean 23.86%):
+overall 29.26% (modeled 8447), mods 36.76%, passives 41.00%, balanced 24.42%, families mean 24.69%. The "item properties" family went from
+27.23% (174 of 639 units) to 49.26% (268 of 544): its regex no longer takes `corrupted_blood`, `corrupting_cry`, `generic_ongoing_trigger_*`, `stone_skin_*` and
+`body_armour_grants_*` stats (the family has 544 units instead of 639; four conditional "body armour" units stay by scope). A stat counts as modeled when a scorer path consumes it (`hashes={"item_properties": ...}`): the requirement
+check, the stats per socket filled and per corrupted item (only where the stripped text gives rows a consumer reads), the alternate quality that sets a local
+weapon stat, and the stats `catalog.socketables` and `catalog.item_quality` already read. The rest carries its reason in `catalog.item_properties`. Spec: `docs/specs/item-properties.md`.
 
 ## Change in #344 (shock, chill, freeze and electrocute)
 

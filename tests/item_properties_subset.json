@@ -1,0 +1,2719 @@
+{
+ "drop_levels": {
+  "Metadata/Items/Amulets/FourAmulet1": 1,
+  "Metadata/Items/Armours/BodyArmours/FourBodyStr5": 20,
+  "Metadata/Items/Armours/Boots/FourBootsStrDex2": 16,
+  "Metadata/Items/Armours/Gloves/FourGlovesStrInt1": 5,
+  "Metadata/Items/Armours/Helmets/FourHelmetStr5": 33,
+  "Metadata/Items/Weapons/TwoHandWeapons/Bows/FourBow4": 16
+ },
+ "requirements": {
+  "Metadata/Items/Armours/BodyArmours/FourBodyStr5": [
+   34,
+   0,
+   0
+  ],
+  "Metadata/Items/Armours/Boots/FourBootsStrDex2": [
+   14,
+   14,
+   0
+  ],
+  "Metadata/Items/Armours/Gloves/FourGlovesStrInt1": [
+   6,
+   0,
+   6
+  ],
+  "Metadata/Items/Armours/Helmets/FourHelmetStr5": [
+   48,
+   0,
+   0
+  ],
+  "Metadata/Items/Weapons/TwoHandWeapons/Bows/FourBow4": [
+   0,
+   31,
+   0
+  ]
+ },
+ "schema": "catalog.item_properties/1",
+ "sources": {
+  "note": "subset of the captured snapshot for tests: five bases, every stat text",
+  "steam_build": "27491293"
+ },
+ "stat_text": {
+  "all_resistances_%_per_equipped_corrupted_item": {
+   "entry": {
+    "stats": [
+     "all_resistances_%_per_equipped_corrupted_item"
+    ],
+    "variants": [
+     {
+      "conds": [
+       [
+        null,
+        null,
+        null
+       ]
+      ],
+      "handlers": {},
+      "modes": [],
+      "text": "{0:+d}% to all Resistances for each Corrupted Item [Equipped]"
+     }
+    ]
+   },
+   "row": {
+    "Id": "all_resistances_%_per_equipped_corrupted_item",
+    "IsLocal": false,
+    "IsWeaponLocal": false,
+    "Semantic": 1
+   }
+  },
+  "all_skill_gem_quality_+": {
+   "entry": {
+    "stats": [
+     "all_skill_gem_quality_+"
+    ],
+    "variants": [
+     {
+      "conds": [
+       [
+        null,
+        null,
+        null
+       ]
+      ],
+      "handlers": {},
+      "modes": [],
+      "text": "{0:+d}% to [Quality] of all Skills"
+     }
+    ]
+   },
+   "row": {
+    "Id": "all_skill_gem_quality_+",
+    "IsLocal": false,
+    "IsWeaponLocal": false,
+    "Semantic": 3
+   }
+  },
+  "base_chaos_damage_resistance_%_per_equipped_corrupted_item": {
+   "entry": {
+    "stats": [
+     "base_chaos_damage_resistance_%_per_equipped_corrupted_item"
+    ],
+    "variants": [
+     {
+      "conds": [
+       [
+        null,
+        null,
+        null
+       ]
+      ],
+      "handlers": {},
+      "modes": [],
+      "text": "{0:+d}% to [Resistances|Chaos Resistance] for each Corrupted Item [Equipped]"
+     }
+    ]
+   },
+   "row": {
+    "Id": "base_chaos_damage_resistance_%_per_equipped_corrupted_item",
+    "IsLocal": false,
+    "IsWeaponLocal": false,
+    "Semantic": 1
+   }
+  },
+  "chaos_damage_+%_per_equipped_corrupted_item": {
+   "entry": {
+    "stats": [
+     "chaos_damage_+%_per_equipped_corrupted_item"
+    ],
+    "variants": [
+     {
+      "conds": [
+       [
+        1,
+        null,
+        null
+       ]
+      ],
+      "handlers": {},
+      "modes": [],
+      "text": "{0}% increased Chaos Damage for each Corrupted Item [Equipped]"
+     },
+     {
+      "conds": [
+       [
+        null,
+        -1,
+        null
+       ]
+      ],
+      "handlers": {
+       "negate": [
+        1
+       ]
+      },
+      "modes": [],
+      "text": "{0}% reduced Chaos Damage for each Corrupted Item [Equipped]"
+     }
+    ]
+   },
+   "row": {
+    "Id": "chaos_damage_+%_per_equipped_corrupted_item",
+    "IsLocal": false,
+    "IsWeaponLocal": false,
+    "Semantic": 1
+   }
+  },
+  "corrupted_gem_experience_gain_+%": {
+   "entry": {
+    "stats": [
+     "corrupted_gem_experience_gain_+%"
+    ],
+    "variants": [
+     {
+      "conds": [
+       [
+        1,
+        null,
+        null
+       ]
+      ],
+      "handlers": {},
+      "modes": [],
+      "text": "{0}% increased Experience Gain for Corrupted Gems"
+     },
+     {
+      "conds": [
+       [
+        null,
+        -1,
+        null
+       ]
+      ],
+      "handlers": {
+       "negate": [
+        1
+       ]
+      },
+      "modes": [],
+      "text": "{0}% reduced Experience Gain for Corrupted Gems"
+     }
+    ]
+   },
+   "row": {
+    "Id": "corrupted_gem_experience_gain_+%",
+    "IsLocal": false,
+    "IsWeaponLocal": false,
+    "Semantic": 1
+   }
+  },
+  "dexterity_can_satisfy_strength_and_intelligence_requirements_of_melee_weapons_and_skills": {
+   "entry": {
+    "stats": [
+     "dexterity_can_satisfy_strength_and_intelligence_requirements_of_melee_weapons_and_skills"
+    ],
+    "variants": [
+     {
+      "conds": [
+       [
+        null,
+        null,
+        null
+       ]
+      ],
+      "handlers": {},
+      "modes": [],
+      "text": "[Dexterity] can satisfy other [Attributes|Attribute] Requirements of [Melee] Weapons and [Melee] Skills"
+     }
+    ]
+   },
+   "row": {
+    "Id": "dexterity_can_satisfy_strength_and_intelligence_requirements_of_melee_weapons_and_skills",
+    "IsLocal": false,
+    "IsWeaponLocal": false,
+    "Semantic": 4
+   }
+  },
+  "energy_shield_recharge_rate_per_minute_with_all_corrupted_equipped_items": {
+   "entry": {
+    "stats": [
+     "energy_shield_recharge_rate_per_minute_with_all_corrupted_equipped_items"
+    ],
+    "variants": [
+     {
+      "conds": [
+       [
+        1,
+        null,
+        null
+       ]
+      ],
+      "handlers": {
+       "per_minute_to_per_second": [
+        1
+       ]
+      },
+      "modes": [],
+      "text": "Regenerate {0} [EnergyShield|Energy Shield] per second if all [Equipped] items are Corrupted"
+     }
+    ]
+   },
+   "row": {
+    "Id": "energy_shield_recharge_rate_per_minute_with_all_corrupted_equipped_items",
+    "IsLocal": false,
+    "IsWeaponLocal": false,
+    "Semantic": 3
+   }
+  },
+  "global_equipment_no_attribute_requirements": {
+   "entry": {
+    "stats": [
+     "global_equipment_no_attribute_requirements"
+    ],
+    "variants": [
+     {
+      "conds": [
+       [
+        1,
+        null,
+        null
+       ]
+      ],
+      "handlers": {},
+      "modes": [],
+      "text": "[Equipment] has no [Attributes|Attribute] Requirements"
+     },
+     {
+      "conds": [
+       [
+        null,
+        -1,
+        null
+       ]
+      ],
+      "handlers": {
+       "negate": [
+        1
+       ]
+      },
+      "modes": [],
+      "text": "[Equipment] has no [Attributes|Attribute] Requirements"
+     }
+    ]
+   },
+   "row": {
+    "Id": "global_equipment_no_attribute_requirements",
+    "IsLocal": false,
+    "IsWeaponLocal": false,
+    "Semantic": 4
+   }
+  },
+  "global_item_attribute_requirements_+%": {
+   "entry": {
+    "stats": [
+     "global_item_attribute_requirements_+%"
+    ],
+    "variants": [
+     {
+      "conds": [
+       [
+        1,
+        null,
+        null
+       ]
+      ],
+      "handlers": {},
+      "modes": [],
+      "text": "Equipment and Skill Gems have {0}% increased [Attributes|Attribute] Requirements"
+     },
+     {
+      "conds": [
+       [
+        null,
+        -1,
+        null
+       ]
+      ],
+      "handlers": {
+       "negate": [
+        1
+       ]
+      },
+      "modes": [],
+      "text": "Equipment and Skill Gems have {0}% reduced [Attributes|Attribute] Requirements"
+     }
+    ]
+   },
+   "row": {
+    "Id": "global_item_attribute_requirements_+%",
+    "IsLocal": false,
+    "IsWeaponLocal": false,
+    "Semantic": 1
+   }
+  },
+  "global_weapon_attribute_requirements_+%": {
+   "entry": {
+    "stats": [
+     "global_weapon_attribute_requirements_+%"
+    ],
+    "variants": [
+     {
+      "conds": [
+       [
+        1,
+        null,
+        null
+       ]
+      ],
+      "handlers": {},
+      "modes": [],
+      "text": "[MartialWeapon|Martial Weapons] have {0}% increased [Attributes|Attribute] Requirements"
+     },
+     {
+      "conds": [
+       [
+        null,
+        -1,
+        null
+       ]
+      ],
+      "handlers": {
+       "negate": [
+        1
+       ]
+      },
+      "modes": [],
+      "text": "[MartialWeapon|Martial Weapons] have {0}% reduced [Attributes|Attribute] Requirements"
+     }
+    ]
+   },
+   "row": {
+    "Id": "global_weapon_attribute_requirements_+%",
+    "IsLocal": false,
+    "IsWeaponLocal": false,
+    "Semantic": 1
+   }
+  },
+  "ignore_attribute_requirements_for_gloves": {
+   "entry": {
+    "stats": [
+     "ignore_attribute_requirements_for_gloves"
+    ],
+    "variants": [
+     {
+      "conds": [
+       [
+        null,
+        null,
+        null
+       ]
+      ],
+      "handlers": {},
+      "modes": [],
+      "text": "Ignore [Attributes|Attribute] Requirements to equip Gloves"
+     }
+    ]
+   },
+   "row": {
+    "Id": "ignore_attribute_requirements_for_gloves",
+    "IsLocal": false,
+    "IsWeaponLocal": false,
+    "Semantic": 4
+   }
+  },
+  "ignore_strength_requirements_of_melee_weapons_and_skills": {
+   "entry": {
+    "stats": [
+     "ignore_strength_requirements_of_melee_weapons_and_skills"
+    ],
+    "variants": [
+     {
+      "conds": [
+       [
+        1,
+        null,
+        null
+       ]
+      ],
+      "handlers": {},
+      "modes": [],
+      "text": "Ignore [Strength|Strength] Requirements to equip [Melee] Weapons and Melee Skills"
+     }
+    ]
+   },
+   "row": {
+    "Id": "ignore_strength_requirements_of_melee_weapons_and_skills",
+    "IsLocal": false,
+    "IsWeaponLocal": false,
+    "Semantic": 4
+   }
+  },
+  "ignore_strength_requirements_of_weapons_equipped_in_main_hand": {
+   "entry": {
+    "stats": [
+     "ignore_strength_requirements_of_weapons_equipped_in_main_hand"
+    ],
+    "variants": [
+     {
+      "conds": [
+       [
+        null,
+        null,
+        null
+       ]
+      ],
+      "handlers": {},
+      "modes": [],
+      "text": "Ignore [Strength|Strength] Requirements of main hand Weapon"
+     }
+    ]
+   },
+   "row": {
+    "Id": "ignore_strength_requirements_of_weapons_equipped_in_main_hand",
+    "IsLocal": false,
+    "IsWeaponLocal": false,
+    "Semantic": 4
+   }
+  },
+  "item_can_have_catalyst_quality_in_addition_to_base_quality": {
+   "entry": {
+    "stats": [
+     "item_can_have_catalyst_quality_in_addition_to_base_quality"
+    ],
+    "variants": [
+     {
+      "conds": [
+       [
+        null,
+        null,
+        null
+       ]
+      ],
+      "handlers": {},
+      "modes": [],
+      "text": "Catalysts can be applied to this item"
+     }
+    ]
+   },
+   "row": {
+    "Id": "item_can_have_catalyst_quality_in_addition_to_base_quality",
+    "IsLocal": true,
+    "IsWeaponLocal": false,
+    "Semantic": 4
+   }
+  },
+  "jewellery_attack_quality": {
+   "entry": null,
+   "row": {
+    "Id": "jewellery_attack_quality",
+    "IsLocal": true,
+    "IsWeaponLocal": false,
+    "Semantic": 1
+   }
+  },
+  "jewellery_caster_quality": {
+   "entry": null,
+   "row": {
+    "Id": "jewellery_caster_quality",
+    "IsLocal": true,
+    "IsWeaponLocal": false,
+    "Semantic": 1
+   }
+  },
+  "jewellery_chaos_quality": {
+   "entry": null,
+   "row": {
+    "Id": "jewellery_chaos_quality",
+    "IsLocal": true,
+    "IsWeaponLocal": false,
+    "Semantic": 1
+   }
+  },
+  "jewellery_cold_quality": {
+   "entry": null,
+   "row": {
+    "Id": "jewellery_cold_quality",
+    "IsLocal": true,
+    "IsWeaponLocal": false,
+    "Semantic": 1
+   }
+  },
+  "jewellery_defense_quality": {
+   "entry": null,
+   "row": {
+    "Id": "jewellery_defense_quality",
+    "IsLocal": true,
+    "IsWeaponLocal": false,
+    "Semantic": 1
+   }
+  },
+  "jewellery_fire_quality": {
+   "entry": null,
+   "row": {
+    "Id": "jewellery_fire_quality",
+    "IsLocal": true,
+    "IsWeaponLocal": false,
+    "Semantic": 1
+   }
+  },
+  "jewellery_life_quality": {
+   "entry": null,
+   "row": {
+    "Id": "jewellery_life_quality",
+    "IsLocal": true,
+    "IsWeaponLocal": false,
+    "Semantic": 1
+   }
+  },
+  "jewellery_lightning_quality": {
+   "entry": null,
+   "row": {
+    "Id": "jewellery_lightning_quality",
+    "IsLocal": true,
+    "IsWeaponLocal": false,
+    "Semantic": 1
+   }
+  },
+  "jewellery_mana_quality": {
+   "entry": null,
+   "row": {
+    "Id": "jewellery_mana_quality",
+    "IsLocal": true,
+    "IsWeaponLocal": false,
+    "Semantic": 1
+   }
+  },
+  "jewellery_physical_quality": {
+   "entry": null,
+   "row": {
+    "Id": "jewellery_physical_quality",
+    "IsLocal": true,
+    "IsWeaponLocal": false,
+    "Semantic": 1
+   }
+  },
+  "jewellery_speed_quality": {
+   "entry": null,
+   "row": {
+    "Id": "jewellery_speed_quality",
+    "IsLocal": true,
+    "IsWeaponLocal": false,
+    "Semantic": 1
+   }
+  },
+  "life_+%_with_no_corrupted_equipped_items": {
+   "entry": {
+    "stats": [
+     "life_+%_with_no_corrupted_equipped_items"
+    ],
+    "variants": [
+     {
+      "conds": [
+       [
+        1,
+        null,
+        null
+       ]
+      ],
+      "handlers": {},
+      "modes": [],
+      "text": "{0}% increased Maximum Life if no [Equipped] Items are Corrupted"
+     }
+    ]
+   },
+   "row": {
+    "Id": "life_+%_with_no_corrupted_equipped_items",
+    "IsLocal": false,
+    "IsWeaponLocal": false,
+    "Semantic": 1
+   }
+  },
+  "life_regeneration_per_minute_with_no_corrupted_equipped_items": {
+   "entry": {
+    "stats": [
+     "life_regeneration_per_minute_with_no_corrupted_equipped_items"
+    ],
+    "variants": [
+     {
+      "conds": [
+       [
+        1,
+        null,
+        null
+       ]
+      ],
+      "handlers": {
+       "per_minute_to_per_second": [
+        1
+       ]
+      },
+      "modes": [],
+      "text": "Regenerate {0} Life per second if no [Equipped] Items are Corrupted"
+     }
+    ]
+   },
+   "row": {
+    "Id": "life_regeneration_per_minute_with_no_corrupted_equipped_items",
+    "IsLocal": false,
+    "IsWeaponLocal": false,
+    "Semantic": 3
+   }
+  },
+  "local_accuracy_rating_+%_per_2%_quality": {
+   "entry": {
+    "stats": [
+     "local_accuracy_rating_+%_per_2%_quality"
+    ],
+    "variants": [
+     {
+      "conds": [
+       [
+        1,
+        null,
+        null
+       ]
+      ],
+      "handlers": {},
+      "modes": [],
+      "text": "Grants {0}% increased Accuracy per 2% Quality"
+     }
+    ]
+   },
+   "row": {
+    "Id": "local_accuracy_rating_+%_per_2%_quality",
+    "IsLocal": true,
+    "IsWeaponLocal": false,
+    "Semantic": 1
+   }
+  },
+  "local_all_attributes_+%_per_rune_or_soul_core": {
+   "entry": {
+    "stats": [
+     "local_all_attributes_+%_per_rune_or_soul_core"
+    ],
+    "variants": [
+     {
+      "conds": [
+       [
+        1,
+        null,
+        null
+       ]
+      ],
+      "handlers": {},
+      "modes": [],
+      "text": "{0}% increased [Attributes|Attributes] per Socket filled"
+     },
+     {
+      "conds": [
+       [
+        null,
+        -1,
+        null
+       ]
+      ],
+      "handlers": {
+       "negate": [
+        1
+       ]
+      },
+      "modes": [],
+      "text": "{0}% reduced [Attributes|Attributes] per Socket filled"
+     }
+    ]
+   },
+   "row": {
+    "Id": "local_all_attributes_+%_per_rune_or_soul_core",
+    "IsLocal": true,
+    "IsWeaponLocal": false,
+    "Semantic": 1
+   }
+  },
+  "local_all_attributes_+_per_rune_or_soul_core": {
+   "entry": {
+    "stats": [
+     "local_all_attributes_+_per_rune_or_soul_core"
+    ],
+    "variants": [
+     {
+      "conds": [
+       [
+        null,
+        null,
+        null
+       ]
+      ],
+      "handlers": {},
+      "modes": [],
+      "text": "{0:+d} to all [Attributes] per Socket filled"
+     }
+    ]
+   },
+   "row": {
+    "Id": "local_all_attributes_+_per_rune_or_soul_core",
+    "IsLocal": true,
+    "IsWeaponLocal": false,
+    "Semantic": 3
+   }
+  },
+  "local_area_of_effect_+%_per_4%_quality": {
+   "entry": {
+    "stats": [
+     "local_area_of_effect_+%_per_4%_quality"
+    ],
+    "variants": [
+     {
+      "conds": [
+       [
+        1,
+        null,
+        null
+       ]
+      ],
+      "handlers": {},
+      "modes": [],
+      "text": "Grants {0}% increased Area of Effect per 4% Quality"
+     }
+    ]
+   },
+   "row": {
+    "Id": "local_area_of_effect_+%_per_4%_quality",
+    "IsLocal": true,
+    "IsWeaponLocal": false,
+    "Semantic": 1
+   }
+  },
+  "local_attack_speed_+%_per_8%_quality": {
+   "entry": {
+    "stats": [
+     "local_attack_speed_+%_per_8%_quality"
+    ],
+    "variants": [
+     {
+      "conds": [
+       [
+        1,
+        null,
+        null
+       ]
+      ],
+      "handlers": {},
+      "modes": [],
+      "text": "{0}% increased [Attack] Speed per 8% Quality"
+     }
+    ]
+   },
+   "row": {
+    "Id": "local_attack_speed_+%_per_8%_quality",
+    "IsLocal": true,
+    "IsWeaponLocal": false,
+    "Semantic": 1
+   }
+  },
+  "local_attribute_requirements_+%": {
+   "entry": {
+    "stats": [
+     "local_attribute_requirements_+%"
+    ],
+    "variants": [
+     {
+      "conds": [
+       [
+        1,
+        null,
+        null
+       ]
+      ],
+      "handlers": {},
+      "modes": [],
+      "text": "{0}% increased [Attributes|Attribute] Requirements"
+     },
+     {
+      "conds": [
+       [
+        null,
+        -1,
+        null
+       ]
+      ],
+      "handlers": {
+       "negate": [
+        1
+       ]
+      },
+      "modes": [],
+      "text": "{0}% reduced [Attributes|Attribute] Requirements"
+     }
+    ]
+   },
+   "row": {
+    "Id": "local_attribute_requirements_+%",
+    "IsLocal": true,
+    "IsWeaponLocal": false,
+    "Semantic": 1
+   }
+  },
+  "local_base_chaos_damage_resistance_%_per_rune_or_soul_core": {
+   "entry": {
+    "stats": [
+     "local_base_chaos_damage_resistance_%_per_rune_or_soul_core"
+    ],
+    "variants": [
+     {
+      "conds": [
+       [
+        null,
+        null,
+        null
+       ]
+      ],
+      "handlers": {},
+      "modes": [],
+      "text": "{0:+d}% to [Resistances|Chaos Resistance] per Socket filled"
+     }
+    ]
+   },
+   "row": {
+    "Id": "local_base_chaos_damage_resistance_%_per_rune_or_soul_core",
+    "IsLocal": true,
+    "IsWeaponLocal": false,
+    "Semantic": 1
+   }
+  },
+  "local_base_life_regeneration_rate_per_minute_+_per_rune_or_soul_core": {
+   "entry": {
+    "stats": [
+     "local_base_life_regeneration_rate_per_minute_+_per_rune_or_soul_core"
+    ],
+    "variants": [
+     {
+      "conds": [
+       [
+        null,
+        null,
+        null
+       ]
+      ],
+      "handlers": {
+       "per_minute_to_per_second": [
+        1
+       ]
+      },
+      "modes": [],
+      "text": "{0} Life Regeneration per second per Socket filled"
+     }
+    ]
+   },
+   "row": {
+    "Id": "local_base_life_regeneration_rate_per_minute_+_per_rune_or_soul_core",
+    "IsLocal": true,
+    "IsWeaponLocal": false,
+    "Semantic": 3
+   }
+  },
+  "local_base_maximum_life_+_per_rune_or_soul_core": {
+   "entry": {
+    "stats": [
+     "local_base_maximum_life_+_per_rune_or_soul_core"
+    ],
+    "variants": [
+     {
+      "conds": [
+       [
+        null,
+        null,
+        null
+       ]
+      ],
+      "handlers": {},
+      "modes": [],
+      "text": "{0:+d} to maximum Life per Socket filled"
+     }
+    ]
+   },
+   "row": {
+    "Id": "local_base_maximum_life_+_per_rune_or_soul_core",
+    "IsLocal": true,
+    "IsWeaponLocal": false,
+    "Semantic": 3
+   }
+  },
+  "local_base_maximum_mana_+_per_rune_or_soul_core": {
+   "entry": {
+    "stats": [
+     "local_base_maximum_mana_+_per_rune_or_soul_core"
+    ],
+    "variants": [
+     {
+      "conds": [
+       [
+        null,
+        null,
+        null
+       ]
+      ],
+      "handlers": {},
+      "modes": [],
+      "text": "{0:+d} to maximum Mana per Socket filled"
+     }
+    ]
+   },
+   "row": {
+    "Id": "local_base_maximum_mana_+_per_rune_or_soul_core",
+    "IsLocal": true,
+    "IsWeaponLocal": false,
+    "Semantic": 3
+   }
+  },
+  "local_base_self_critical_strike_multiplier_-%_per_rune_or_soul_core": {
+   "entry": {
+    "stats": [
+     "local_base_self_critical_strike_multiplier_-%_per_rune_or_soul_core"
+    ],
+    "variants": [
+     {
+      "conds": [
+       [
+        1,
+        null,
+        null
+       ]
+      ],
+      "handlers": {},
+      "modes": [],
+      "text": "Hits against you have {0}% reduced [CriticalDamageBonus|Critical Damage Bonus] per Socket filled"
+     },
+     {
+      "conds": [
+       [
+        null,
+        -1,
+        null
+       ]
+      ],
+      "handlers": {
+       "negate": [
+        1
+       ]
+      },
+      "modes": [],
+      "text": "Hits against you have {0}% increased [CriticalDamageBonus|Critical Damage Bonus] per Socket filled"
+     }
+    ]
+   },
+   "row": {
+    "Id": "local_base_self_critical_strike_multiplier_-%_per_rune_or_soul_core",
+    "IsLocal": true,
+    "IsWeaponLocal": false,
+    "Semantic": 1
+   }
+  },
+  "local_can_only_socket_runes": {
+   "entry": {
+    "stats": [
+     "local_can_only_socket_runes"
+    ],
+    "variants": [
+     {
+      "conds": [
+       [
+        null,
+        null,
+        null
+       ]
+      ],
+      "handlers": {},
+      "modes": [],
+      "text": "Only [Rune|Runes] can be Socketed in this item"
+     }
+    ]
+   },
+   "row": {
+    "Id": "local_can_only_socket_runes",
+    "IsLocal": true,
+    "IsWeaponLocal": false,
+    "Semantic": 4
+   }
+  },
+  "local_can_only_socket_soul_cores": {
+   "entry": {
+    "stats": [
+     "local_can_only_socket_soul_cores"
+    ],
+    "variants": [
+     {
+      "conds": [
+       [
+        null,
+        null,
+        null
+       ]
+      ],
+      "handlers": {},
+      "modes": [],
+      "text": "Only [SoulCore|Soul Cores] can be Socketed in this item"
+     }
+    ]
+   },
+   "row": {
+    "Id": "local_can_only_socket_soul_cores",
+    "IsLocal": true,
+    "IsWeaponLocal": false,
+    "Semantic": 4
+   }
+  },
+  "local_critical_strike_chance_+%_per_4%_quality": {
+   "entry": {
+    "stats": [
+     "local_critical_strike_chance_+%_per_4%_quality"
+    ],
+    "variants": [
+     {
+      "conds": [
+       [
+        1,
+        null,
+        null
+       ]
+      ],
+      "handlers": {},
+      "modes": [],
+      "text": "{0}% increased [Critical|Critical Hit] Chance per 4% Quality"
+     }
+    ]
+   },
+   "row": {
+    "Id": "local_critical_strike_chance_+%_per_4%_quality",
+    "IsLocal": true,
+    "IsWeaponLocal": false,
+    "Semantic": 1
+   }
+  },
+  "local_dexterity_requirement_+": {
+   "entry": {
+    "stats": [
+     "local_dexterity_requirement_+"
+    ],
+    "variants": [
+     {
+      "conds": [
+       [
+        null,
+        null,
+        null
+       ]
+      ],
+      "handlers": {},
+      "modes": [],
+      "text": "{0:+d} [Dexterity] Requirement"
+     }
+    ]
+   },
+   "row": {
+    "Id": "local_dexterity_requirement_+",
+    "IsLocal": true,
+    "IsWeaponLocal": false,
+    "Semantic": 3
+   }
+  },
+  "local_dexterity_requirement_+%": {
+   "entry": {
+    "stats": [
+     "local_dexterity_requirement_+%"
+    ],
+    "variants": [
+     {
+      "conds": [
+       [
+        1,
+        null,
+        null
+       ]
+      ],
+      "handlers": {},
+      "modes": [],
+      "text": "{0}% increased [Dexterity] Requirement"
+     },
+     {
+      "conds": [
+       [
+        -99,
+        -1,
+        null
+       ]
+      ],
+      "handlers": {
+       "negate": [
+        1
+       ]
+      },
+      "modes": [],
+      "text": "{0}% reduced [Dexterity] Requirement"
+     },
+     {
+      "conds": [
+       [
+        null,
+        -100,
+        null
+       ]
+      ],
+      "handlers": {},
+      "modes": [],
+      "text": "No [Dexterity] Requirement"
+     }
+    ]
+   },
+   "row": {
+    "Id": "local_dexterity_requirement_+%",
+    "IsLocal": true,
+    "IsWeaponLocal": false,
+    "Semantic": 1
+   }
+  },
+  "local_elemental_damage_+%_per_2%_quality": {
+   "entry": {
+    "stats": [
+     "local_elemental_damage_+%_per_2%_quality"
+    ],
+    "variants": [
+     {
+      "conds": [
+       [
+        1,
+        null,
+        null
+       ]
+      ],
+      "handlers": {},
+      "modes": [],
+      "text": "Grants {0}% increased Elemental Damage per 2% Quality"
+     }
+    ]
+   },
+   "row": {
+    "Id": "local_elemental_damage_+%_per_2%_quality",
+    "IsLocal": true,
+    "IsWeaponLocal": false,
+    "Semantic": 1
+   }
+  },
+  "local_force_corruption_outcome_two_enchants": {
+   "entry": {
+    "stats": [
+     "local_force_corruption_outcome_two_enchants"
+    ],
+    "variants": [
+     {
+      "conds": [
+       [
+        1,
+        null,
+        null
+       ]
+      ],
+      "handlers": {},
+      "modes": [],
+      "text": "On Corruption, Item gains two Enchantments"
+     }
+    ]
+   },
+   "row": {
+    "Id": "local_force_corruption_outcome_two_enchants",
+    "IsLocal": true,
+    "IsWeaponLocal": false,
+    "Semantic": 4
+   }
+  },
+  "local_global_armour_evasion_energy_shield_+%_per_rune_or_soul_core": {
+   "entry": {
+    "stats": [
+     "local_global_armour_evasion_energy_shield_+%_per_rune_or_soul_core"
+    ],
+    "variants": [
+     {
+      "conds": [
+       [
+        1,
+        null,
+        null
+       ]
+      ],
+      "handlers": {},
+      "modes": [],
+      "text": "{0}% increased Global [Armour], [Evasion] and [EnergyShield|Energy Shield] per Socket filled"
+     },
+     {
+      "conds": [
+       [
+        null,
+        -1,
+        null
+       ]
+      ],
+      "handlers": {
+       "negate": [
+        1
+       ]
+      },
+      "modes": [],
+      "text": "{0}% reduced Global [Armour], [Evasion] and [EnergyShield|Energy Shield] per Socket filled"
+     }
+    ]
+   },
+   "row": {
+    "Id": "local_global_armour_evasion_energy_shield_+%_per_rune_or_soul_core",
+    "IsLocal": true,
+    "IsWeaponLocal": false,
+    "Semantic": 1
+   }
+  },
+  "local_has_no_sockets": {
+   "entry": {
+    "stats": [
+     "local_has_no_sockets"
+    ],
+    "variants": [
+     {
+      "conds": [
+       [
+        null,
+        null,
+        null
+       ]
+      ],
+      "handlers": {},
+      "modes": [],
+      "text": "Has no Sockets"
+     }
+    ]
+   },
+   "row": {
+    "Id": "local_has_no_sockets",
+    "IsLocal": true,
+    "IsWeaponLocal": false,
+    "Semantic": 4
+   }
+  },
+  "local_intelligence_requirement_+": {
+   "entry": {
+    "stats": [
+     "local_intelligence_requirement_+"
+    ],
+    "variants": [
+     {
+      "conds": [
+       [
+        null,
+        null,
+        null
+       ]
+      ],
+      "handlers": {},
+      "modes": [],
+      "text": "{0:+d} [Intelligence] Requirement"
+     }
+    ]
+   },
+   "row": {
+    "Id": "local_intelligence_requirement_+",
+    "IsLocal": true,
+    "IsWeaponLocal": false,
+    "Semantic": 3
+   }
+  },
+  "local_intelligence_requirement_+%": {
+   "entry": {
+    "stats": [
+     "local_intelligence_requirement_+%"
+    ],
+    "variants": [
+     {
+      "conds": [
+       [
+        1,
+        null,
+        null
+       ]
+      ],
+      "handlers": {},
+      "modes": [],
+      "text": "{0}% increased [Intelligence] Requirement"
+     },
+     {
+      "conds": [
+       [
+        -99,
+        -1,
+        null
+       ]
+      ],
+      "handlers": {
+       "negate": [
+        1
+       ]
+      },
+      "modes": [],
+      "text": "{0}% reduced [Intelligence] Requirement"
+     },
+     {
+      "conds": [
+       [
+        null,
+        -100,
+        null
+       ]
+      ],
+      "handlers": {},
+      "modes": [],
+      "text": "No [Intelligence] Requirement"
+     }
+    ]
+   },
+   "row": {
+    "Id": "local_intelligence_requirement_+%",
+    "IsLocal": true,
+    "IsWeaponLocal": false,
+    "Semantic": 1
+   }
+  },
+  "local_item_allow_modification_while_corrupted": {
+   "entry": {
+    "stats": [
+     "local_item_allow_modification_while_corrupted"
+    ],
+    "variants": [
+     {
+      "conds": [
+       [
+        null,
+        null,
+        null
+       ]
+      ],
+      "handlers": {},
+      "modes": [],
+      "text": "Can be modified while Corrupted"
+     }
+    ]
+   },
+   "row": {
+    "Id": "local_item_allow_modification_while_corrupted",
+    "IsLocal": true,
+    "IsWeaponLocal": false,
+    "Semantic": 4
+   }
+  },
+  "local_item_found_rarity_+%_per_rune_or_soul_core": {
+   "entry": {
+    "stats": [
+     "local_item_found_rarity_+%_per_rune_or_soul_core"
+    ],
+    "variants": [
+     {
+      "conds": [
+       [
+        1,
+        null,
+        null
+       ]
+      ],
+      "handlers": {},
+      "modes": [],
+      "text": "{0}% increased [ItemRarity|Rarity of Items] found per Socket filled"
+     },
+     {
+      "conds": [
+       [
+        null,
+        -1,
+        null
+       ]
+      ],
+      "handlers": {
+       "negate": [
+        1
+       ]
+      },
+      "modes": [],
+      "text": "{0}% reduced [ItemRarity|Rarity of Items] found per Socket filled"
+     }
+    ]
+   },
+   "row": {
+    "Id": "local_item_found_rarity_+%_per_rune_or_soul_core",
+    "IsLocal": true,
+    "IsWeaponLocal": false,
+    "Semantic": 1
+   }
+  },
+  "local_level_requirement_+": {
+   "entry": null,
+   "row": {
+    "Id": "local_level_requirement_+",
+    "IsLocal": true,
+    "IsWeaponLocal": false,
+    "Semantic": 3
+   }
+  },
+  "local_level_requirement_-": {
+   "entry": {
+    "stats": [
+     "local_level_requirement_-"
+    ],
+    "variants": [
+     {
+      "conds": [
+       [
+        null,
+        null,
+        null
+       ]
+      ],
+      "handlers": {},
+      "modes": [],
+      "text": "{0:+d} reduced Level Requirement"
+     }
+    ]
+   },
+   "row": {
+    "Id": "local_level_requirement_-",
+    "IsLocal": true,
+    "IsWeaponLocal": false,
+    "Semantic": 3
+   }
+  },
+  "local_level_requirement_override": {
+   "entry": null,
+   "row": {
+    "Id": "local_level_requirement_override",
+    "IsLocal": true,
+    "IsWeaponLocal": false,
+    "Semantic": 3
+   }
+  },
+  "local_maximum_life_+%_per_rune_or_soul_core": {
+   "entry": {
+    "stats": [
+     "local_maximum_life_+%_per_rune_or_soul_core"
+    ],
+    "variants": [
+     {
+      "conds": [
+       [
+        1,
+        null,
+        null
+       ]
+      ],
+      "handlers": {},
+      "modes": [],
+      "text": "{0}% increased Maximum Life per Socket filled"
+     },
+     {
+      "conds": [
+       [
+        null,
+        -1,
+        null
+       ]
+      ],
+      "handlers": {
+       "negate": [
+        1
+       ]
+      },
+      "modes": [],
+      "text": "{0}% reduced Maximum Life per Socket filled"
+     }
+    ]
+   },
+   "row": {
+    "Id": "local_maximum_life_+%_per_rune_or_soul_core",
+    "IsLocal": true,
+    "IsWeaponLocal": false,
+    "Semantic": 1
+   }
+  },
+  "local_maximum_mana_+%_per_rune_or_soul_core": {
+   "entry": {
+    "stats": [
+     "local_maximum_mana_+%_per_rune_or_soul_core"
+    ],
+    "variants": [
+     {
+      "conds": [
+       [
+        1,
+        null,
+        null
+       ]
+      ],
+      "handlers": {},
+      "modes": [],
+      "text": "{0}% increased Maximum Mana per Socket filled"
+     },
+     {
+      "conds": [
+       [
+        null,
+        -1,
+        null
+       ]
+      ],
+      "handlers": {
+       "negate": [
+        1
+       ]
+      },
+      "modes": [],
+      "text": "{0}% reduced Maximum Mana per Socket filled"
+     }
+    ]
+   },
+   "row": {
+    "Id": "local_maximum_mana_+%_per_rune_or_soul_core",
+    "IsLocal": true,
+    "IsWeaponLocal": false,
+    "Semantic": 1
+   }
+  },
+  "local_no_attribute_requirements": {
+   "entry": {
+    "stats": [
+     "local_no_attribute_requirements"
+    ],
+    "variants": [
+     {
+      "conds": [
+       [
+        null,
+        null,
+        null
+       ]
+      ],
+      "handlers": {},
+      "modes": [],
+      "text": "Has no [Attributes|Attribute] Requirements"
+     }
+    ]
+   },
+   "row": {
+    "Id": "local_no_attribute_requirements",
+    "IsLocal": true,
+    "IsWeaponLocal": false,
+    "Semantic": 4
+   }
+  },
+  "local_one_socket_each_colour_only": {
+   "entry": {
+    "stats": [
+     "local_one_socket_each_colour_only"
+    ],
+    "variants": [
+     {
+      "conds": [
+       [
+        null,
+        null,
+        null
+       ]
+      ],
+      "handlers": {},
+      "modes": [],
+      "text": "Has one socket of each colour"
+     }
+    ]
+   },
+   "row": {
+    "Id": "local_one_socket_each_colour_only",
+    "IsLocal": true,
+    "IsWeaponLocal": false,
+    "Semantic": 4
+   }
+  },
+  "local_quality_does_not_increase_damage": {
+   "entry": {
+    "stats": [
+     "local_quality_does_not_increase_damage"
+    ],
+    "variants": [
+     {
+      "conds": [
+       [
+        1,
+        null,
+        null
+       ]
+      ],
+      "handlers": {},
+      "modes": [],
+      "text": "Quality does not increase Damage"
+     }
+    ]
+   },
+   "row": {
+    "Id": "local_quality_does_not_increase_damage",
+    "IsLocal": true,
+    "IsWeaponLocal": false,
+    "Semantic": 4
+   }
+  },
+  "local_quality_does_not_increase_defences": {
+   "entry": {
+    "stats": [
+     "local_quality_does_not_increase_defences"
+    ],
+    "variants": [
+     {
+      "conds": [
+       [
+        1,
+        null,
+        null
+       ]
+      ],
+      "handlers": {},
+      "modes": [],
+      "text": "Quality does not increase Defences"
+     }
+    ]
+   },
+   "row": {
+    "Id": "local_quality_does_not_increase_defences",
+    "IsLocal": true,
+    "IsWeaponLocal": false,
+    "Semantic": 4
+   }
+  },
+  "local_requirements_%_to_convert_to_dexterity": {
+   "entry": {
+    "stats": [
+     "local_requirements_%_to_convert_to_dexterity"
+    ],
+    "variants": [
+     {
+      "conds": [
+       [
+        null,
+        null,
+        null
+       ]
+      ],
+      "handlers": {},
+      "modes": [],
+      "text": "[StatConversion|Convert] {0}% of Requirements to [Dexterity|Dexterity]"
+     }
+    ]
+   },
+   "row": {
+    "Id": "local_requirements_%_to_convert_to_dexterity",
+    "IsLocal": true,
+    "IsWeaponLocal": false,
+    "Semantic": 1
+   }
+  },
+  "local_requirements_%_to_convert_to_intelligence": {
+   "entry": {
+    "stats": [
+     "local_requirements_%_to_convert_to_intelligence"
+    ],
+    "variants": [
+     {
+      "conds": [
+       [
+        null,
+        null,
+        null
+       ]
+      ],
+      "handlers": {},
+      "modes": [],
+      "text": "[StatConversion|Convert] {0}% of Requirements to [Intelligence|Intelligence]"
+     }
+    ]
+   },
+   "row": {
+    "Id": "local_requirements_%_to_convert_to_intelligence",
+    "IsLocal": true,
+    "IsWeaponLocal": false,
+    "Semantic": 1
+   }
+  },
+  "local_requirements_%_to_convert_to_strength": {
+   "entry": {
+    "stats": [
+     "local_requirements_%_to_convert_to_strength"
+    ],
+    "variants": [
+     {
+      "conds": [
+       [
+        null,
+        null,
+        null
+       ]
+      ],
+      "handlers": {},
+      "modes": [],
+      "text": "[StatConversion|Convert] {0}% of Requirements to [Strength|Strength]"
+     }
+    ]
+   },
+   "row": {
+    "Id": "local_requirements_%_to_convert_to_strength",
+    "IsLocal": true,
+    "IsWeaponLocal": false,
+    "Semantic": 1
+   }
+  },
+  "local_resist_all_elements_+%_per_rune_or_soul_core": {
+   "entry": {
+    "stats": [
+     "local_resist_all_elements_+%_per_rune_or_soul_core"
+    ],
+    "variants": [
+     {
+      "conds": [
+       [
+        1,
+        null,
+        null
+       ]
+      ],
+      "handlers": {},
+      "modes": [],
+      "text": "+{0}% to all [Resistances|Elemental Resistances] per Socket filled"
+     },
+     {
+      "conds": [
+       [
+        null,
+        -1,
+        null
+       ]
+      ],
+      "handlers": {
+       "negate": [
+        1
+       ]
+      },
+      "modes": [],
+      "text": "-{0}% to all [Resistances|Elemental Resistances] per Socket filled"
+     }
+    ]
+   },
+   "row": {
+    "Id": "local_resist_all_elements_+%_per_rune_or_soul_core",
+    "IsLocal": true,
+    "IsWeaponLocal": false,
+    "Semantic": 1
+   }
+  },
+  "local_socketed_active_skill_gem_level_+": {
+   "entry": {
+    "stats": [
+     "local_socketed_active_skill_gem_level_+"
+    ],
+    "variants": [
+     {
+      "conds": [
+       [
+        null,
+        null,
+        null
+       ]
+      ],
+      "handlers": {},
+      "modes": [],
+      "text": "{0:+d} to Level of Socketed Skill Gems"
+     }
+    ]
+   },
+   "row": {
+    "Id": "local_socketed_active_skill_gem_level_+",
+    "IsLocal": true,
+    "IsWeaponLocal": false,
+    "Semantic": 3
+   }
+  },
+  "local_socketed_augments_have_no_effect": {
+   "entry": {
+    "stats": [
+     "local_socketed_augments_have_no_effect"
+    ],
+    "variants": [
+     {
+      "conds": [
+       [
+        null,
+        null,
+        null
+       ]
+      ],
+      "handlers": {},
+      "modes": [],
+      "text": "[DNT-UNUSED] Socketed [Augment|Augments] have no Effect"
+     }
+    ]
+   },
+   "row": {
+    "Id": "local_socketed_augments_have_no_effect",
+    "IsLocal": true,
+    "IsWeaponLocal": false,
+    "Semantic": 4
+   }
+  },
+  "local_socketed_aura_gem_level_+": {
+   "entry": {
+    "stats": [
+     "local_socketed_aura_gem_level_+"
+    ],
+    "variants": [
+     {
+      "conds": [
+       [
+        null,
+        null,
+        null
+       ]
+      ],
+      "handlers": {},
+      "modes": [],
+      "text": "{0:+d} to Level of Socketed Aura Gems"
+     }
+    ]
+   },
+   "row": {
+    "Id": "local_socketed_aura_gem_level_+",
+    "IsLocal": true,
+    "IsWeaponLocal": false,
+    "Semantic": 3
+   }
+  },
+  "local_socketed_curse_gem_level_+": {
+   "entry": {
+    "stats": [
+     "local_socketed_curse_gem_level_+"
+    ],
+    "variants": [
+     {
+      "conds": [
+       [
+        null,
+        null,
+        null
+       ]
+      ],
+      "handlers": {},
+      "modes": [],
+      "text": "{0:+d} to Level of Socketed [Curse] Gems"
+     }
+    ]
+   },
+   "row": {
+    "Id": "local_socketed_curse_gem_level_+",
+    "IsLocal": true,
+    "IsWeaponLocal": false,
+    "Semantic": 3
+   }
+  },
+  "local_socketed_elemental_gem_level_+": {
+   "entry": {
+    "stats": [
+     "local_socketed_elemental_gem_level_+"
+    ],
+    "variants": [
+     {
+      "conds": [
+       [
+        null,
+        null,
+        null
+       ]
+      ],
+      "handlers": {},
+      "modes": [],
+      "text": "{0:+d} to Level of Socketed Elemental Gems"
+     }
+    ]
+   },
+   "row": {
+    "Id": "local_socketed_elemental_gem_level_+",
+    "IsLocal": true,
+    "IsWeaponLocal": false,
+    "Semantic": 3
+   }
+  },
+  "local_socketed_herald_gem_level_+": {
+   "entry": {
+    "stats": [
+     "local_socketed_herald_gem_level_+"
+    ],
+    "variants": [
+     {
+      "conds": [
+       [
+        null,
+        null,
+        null
+       ]
+      ],
+      "handlers": {},
+      "modes": [],
+      "text": "{0:+d} to Level of Socketed [Herald] Gems"
+     }
+    ]
+   },
+   "row": {
+    "Id": "local_socketed_herald_gem_level_+",
+    "IsLocal": true,
+    "IsWeaponLocal": false,
+    "Semantic": 3
+   }
+  },
+  "local_socketed_items_effect_+%": {
+   "entry": {
+    "stats": [
+     "local_socketed_items_effect_+%"
+    ],
+    "variants": [
+     {
+      "conds": [
+       [
+        1,
+        null,
+        null
+       ]
+      ],
+      "handlers": {},
+      "modes": [],
+      "text": "{0}% increased effect of Socketed [Augment] Items"
+     },
+     {
+      "conds": [
+       [
+        null,
+        -1,
+        null
+       ]
+      ],
+      "handlers": {
+       "negate": [
+        1
+       ]
+      },
+      "modes": [],
+      "text": "{0}% reduced effect of Socketed [Augment] Items"
+     }
+    ]
+   },
+   "row": {
+    "Id": "local_socketed_items_effect_+%",
+    "IsLocal": true,
+    "IsWeaponLocal": false,
+    "Semantic": 1
+   }
+  },
+  "local_socketed_movement_gem_level_+": {
+   "entry": {
+    "stats": [
+     "local_socketed_movement_gem_level_+"
+    ],
+    "variants": [
+     {
+      "conds": [
+       [
+        null,
+        null,
+        null
+       ]
+      ],
+      "handlers": {},
+      "modes": [],
+      "text": "{0:+d} to Level of Socketed Movement Gems"
+     }
+    ]
+   },
+   "row": {
+    "Id": "local_socketed_movement_gem_level_+",
+    "IsLocal": true,
+    "IsWeaponLocal": false,
+    "Semantic": 3
+   }
+  },
+  "local_socketed_non_vaal_gem_level_+": {
+   "entry": {
+    "stats": [
+     "local_socketed_non_vaal_gem_level_+"
+    ],
+    "variants": [
+     {
+      "conds": [
+       [
+        null,
+        null,
+        null
+       ]
+      ],
+      "handlers": {},
+      "modes": [],
+      "text": "{0:+d} to Level of Socketed Non-Vaal Gems"
+     }
+    ]
+   },
+   "row": {
+    "Id": "local_socketed_non_vaal_gem_level_+",
+    "IsLocal": true,
+    "IsWeaponLocal": false,
+    "Semantic": 3
+   }
+  },
+  "local_socketed_strength_gem_level_+": {
+   "entry": {
+    "stats": [
+     "local_socketed_strength_gem_level_+"
+    ],
+    "variants": [
+     {
+      "conds": [
+       [
+        null,
+        null,
+        null
+       ]
+      ],
+      "handlers": {},
+      "modes": [],
+      "text": "{0:+d} to Level of Socketed [Strength] Gems"
+     }
+    ]
+   },
+   "row": {
+    "Id": "local_socketed_strength_gem_level_+",
+    "IsLocal": true,
+    "IsWeaponLocal": false,
+    "Semantic": 3
+   }
+  },
+  "local_socketed_support_gem_level_+": {
+   "entry": {
+    "stats": [
+     "local_socketed_support_gem_level_+"
+    ],
+    "variants": [
+     {
+      "conds": [
+       [
+        null,
+        null,
+        null
+       ]
+      ],
+      "handlers": {},
+      "modes": [],
+      "text": "{0:+d} to Level of Socketed Support Gems"
+     }
+    ]
+   },
+   "row": {
+    "Id": "local_socketed_support_gem_level_+",
+    "IsLocal": true,
+    "IsWeaponLocal": false,
+    "Semantic": 3
+   }
+  },
+  "local_socketed_vaal_gem_level_+": {
+   "entry": {
+    "stats": [
+     "local_socketed_vaal_gem_level_+"
+    ],
+    "variants": [
+     {
+      "conds": [
+       [
+        null,
+        null,
+        null
+       ]
+      ],
+      "handlers": {},
+      "modes": [],
+      "text": "{0:+d} to Level of Socketed Vaal Gems"
+     }
+    ]
+   },
+   "row": {
+    "Id": "local_socketed_vaal_gem_level_+",
+    "IsLocal": true,
+    "IsWeaponLocal": false,
+    "Semantic": 3
+   }
+  },
+  "local_spirit_+_per_rune_or_soul_core": {
+   "entry": {
+    "stats": [
+     "local_spirit_+_per_rune_or_soul_core"
+    ],
+    "variants": [
+     {
+      "conds": [
+       [
+        null,
+        null,
+        null
+       ]
+      ],
+      "handlers": {},
+      "modes": [],
+      "text": "{0:+d} to [Spirit|Spirit] per Socket filled"
+     }
+    ]
+   },
+   "row": {
+    "Id": "local_spirit_+_per_rune_or_soul_core",
+    "IsLocal": true,
+    "IsWeaponLocal": false,
+    "Semantic": 3
+   }
+  },
+  "local_strength_and_intelligence_requirement_+": {
+   "entry": {
+    "stats": [
+     "local_strength_and_intelligence_requirement_+"
+    ],
+    "variants": [
+     {
+      "conds": [
+       [
+        null,
+        null,
+        null
+       ]
+      ],
+      "handlers": {},
+      "modes": [],
+      "text": "{0:+d} [Strength] and [Intelligence] Requirement"
+     }
+    ]
+   },
+   "row": {
+    "Id": "local_strength_and_intelligence_requirement_+",
+    "IsLocal": true,
+    "IsWeaponLocal": false,
+    "Semantic": 3
+   }
+  },
+  "local_strength_requirement_+": {
+   "entry": {
+    "stats": [
+     "local_strength_requirement_+"
+    ],
+    "variants": [
+     {
+      "conds": [
+       [
+        null,
+        null,
+        null
+       ]
+      ],
+      "handlers": {},
+      "modes": [],
+      "text": "{0:+d} [Strength] Requirement"
+     }
+    ]
+   },
+   "row": {
+    "Id": "local_strength_requirement_+",
+    "IsLocal": true,
+    "IsWeaponLocal": false,
+    "Semantic": 3
+   }
+  },
+  "local_strength_requirement_+%": {
+   "entry": {
+    "stats": [
+     "local_strength_requirement_+%"
+    ],
+    "variants": [
+     {
+      "conds": [
+       [
+        1,
+        null,
+        null
+       ]
+      ],
+      "handlers": {},
+      "modes": [],
+      "text": "{0}% increased [Strength] Requirement"
+     },
+     {
+      "conds": [
+       [
+        -99,
+        -1,
+        null
+       ]
+      ],
+      "handlers": {
+       "negate": [
+        1
+       ]
+      },
+      "modes": [],
+      "text": "{0}% reduced [Strength] Requirement"
+     },
+     {
+      "conds": [
+       [
+        null,
+        -100,
+        null
+       ]
+      ],
+      "handlers": {},
+      "modes": [],
+      "text": "No [Strength] Requirement"
+     }
+    ]
+   },
+   "row": {
+    "Id": "local_strength_requirement_+%",
+    "IsLocal": true,
+    "IsWeaponLocal": false,
+    "Semantic": 1
+   }
+  },
+  "local_stun_threshold_+_per_rune_or_soul_core": {
+   "entry": {
+    "stats": [
+     "local_stun_threshold_+_per_rune_or_soul_core"
+    ],
+    "variants": [
+     {
+      "conds": [
+       [
+        null,
+        null,
+        null
+       ]
+      ],
+      "handlers": {},
+      "modes": [],
+      "text": "{0:+d} to [StunThreshold|Stun Threshold] per Socket filled"
+     }
+    ]
+   },
+   "row": {
+    "Id": "local_stun_threshold_+_per_rune_or_soul_core",
+    "IsLocal": true,
+    "IsWeaponLocal": false,
+    "Semantic": 3
+   }
+  },
+  "local_unique_tabula_rasa_no_requirement_or_energy_shield": {
+   "entry": null,
+   "row": {
+    "Id": "local_unique_tabula_rasa_no_requirement_or_energy_shield",
+    "IsLocal": true,
+    "IsWeaponLocal": false,
+    "Semantic": 4
+   }
+  },
+  "local_weapon_range_+": {
+   "entry": {
+    "stats": [
+     "local_weapon_range_+"
+    ],
+    "variants": [
+     {
+      "conds": [
+       [
+        null,
+        null,
+        null
+       ]
+      ],
+      "handlers": {},
+      "modes": [],
+      "text": "{0:+d} to Weapon Range"
+     }
+    ]
+   },
+   "row": {
+    "Id": "local_weapon_range_+",
+    "IsLocal": true,
+    "IsWeaponLocal": true,
+    "Semantic": 3
+   }
+  },
+  "local_weapon_range_+_per_10%_quality": {
+   "entry": {
+    "stats": [
+     "local_weapon_range_+_per_10%_quality"
+    ],
+    "variants": [
+     {
+      "conds": [
+       [
+        1,
+        null,
+        null
+       ]
+      ],
+      "handlers": {},
+      "modes": [],
+      "text": "{0:+d} Weapon Range per 10% Quality"
+     }
+    ]
+   },
+   "row": {
+    "Id": "local_weapon_range_+_per_10%_quality",
+    "IsLocal": true,
+    "IsWeaponLocal": false,
+    "Semantic": 3
+   }
+  },
+  "mana_recharge_rate_per_minute_with_all_corrupted_equipped_items": {
+   "entry": {
+    "stats": [
+     "mana_recharge_rate_per_minute_with_all_corrupted_equipped_items"
+    ],
+    "variants": [
+     {
+      "conds": [
+       [
+        1,
+        null,
+        null
+       ]
+      ],
+      "handlers": {
+       "per_minute_to_per_second": [
+        1
+       ]
+      },
+      "modes": [],
+      "text": "Regenerate {0} Mana per second if all [Equipped] Items are Corrupted"
+     }
+    ]
+   },
+   "row": {
+    "Id": "mana_recharge_rate_per_minute_with_all_corrupted_equipped_items",
+    "IsLocal": false,
+    "IsWeaponLocal": false,
+    "Semantic": 3
+   }
+  },
+  "maximum_divinity_+%_per_equipped_corrupted_item": {
+   "entry": {
+    "stats": [
+     "maximum_divinity_+%_per_equipped_corrupted_item"
+    ],
+    "variants": [
+     {
+      "conds": [
+       [
+        1,
+        null,
+        null
+       ]
+      ],
+      "handlers": {},
+      "modes": [],
+      "text": "{0}% increased maximum [Divinity] per [Corrupted] Item [Equipped]"
+     },
+     {
+      "conds": [
+       [
+        null,
+        -1,
+        null
+       ]
+      ],
+      "handlers": {
+       "negate": [
+        1
+       ]
+      },
+      "modes": [],
+      "text": "{0}% reduced maximum [Divinity] per [Corrupted] Item [Equipped]"
+     }
+    ]
+   },
+   "row": {
+    "Id": "maximum_divinity_+%_per_equipped_corrupted_item",
+    "IsLocal": false,
+    "IsWeaponLocal": false,
+    "Semantic": 1
+   }
+  },
+  "maximum_life_+%_per_equipped_corrupted_item": {
+   "entry": {
+    "stats": [
+     "maximum_life_+%_per_equipped_corrupted_item"
+    ],
+    "variants": [
+     {
+      "conds": [
+       [
+        1,
+        null,
+        null
+       ]
+      ],
+      "handlers": {},
+      "modes": [],
+      "text": "{0}% increased Maximum Life for each Corrupted Item [Equipped]"
+     },
+     {
+      "conds": [
+       [
+        null,
+        -1,
+        null
+       ]
+      ],
+      "handlers": {
+       "negate": [
+        1
+       ]
+      },
+      "modes": [],
+      "text": "{0}% reduced Maximum Life for each Corrupted Item [Equipped]"
+     }
+    ]
+   },
+   "row": {
+    "Id": "maximum_life_+%_per_equipped_corrupted_item",
+    "IsLocal": false,
+    "IsWeaponLocal": false,
+    "Semantic": 1
+   }
+  },
+  "skill_speed_+%_per_equipped_corrupted_item": {
+   "entry": {
+    "stats": [
+     "skill_speed_+%_per_equipped_corrupted_item"
+    ],
+    "variants": [
+     {
+      "conds": [
+       [
+        1,
+        null,
+        null
+       ]
+      ],
+      "handlers": {},
+      "modes": [],
+      "text": "{0}% increased [SkillSpeed|Skill Speed] for each Corrupted Item [Equipped]"
+     },
+     {
+      "conds": [
+       [
+        null,
+        -1,
+        null
+       ]
+      ],
+      "handlers": {
+       "negate": [
+        1
+       ]
+      },
+      "modes": [],
+      "text": "{0}% reduced [SkillSpeed|Skill Speed] for each Corrupted Item [Equipped]"
+     }
+    ]
+   },
+   "row": {
+    "Id": "skill_speed_+%_per_equipped_corrupted_item",
+    "IsLocal": false,
+    "IsWeaponLocal": false,
+    "Semantic": 1
+   }
+  },
+  "spirit_+%_per_equipped_corrupted_item": {
+   "entry": {
+    "stats": [
+     "spirit_+%_per_equipped_corrupted_item"
+    ],
+    "variants": [
+     {
+      "conds": [
+       [
+        1,
+        null,
+        null
+       ]
+      ],
+      "handlers": {},
+      "modes": [],
+      "text": "{0}% increased [Spirit] for each Corrupted Item [Equipped]"
+     },
+     {
+      "conds": [
+       [
+        null,
+        -1,
+        null
+       ]
+      ],
+      "handlers": {
+       "negate": [
+        1
+       ]
+      },
+      "modes": [],
+      "text": "{0}% reduced [Spirit] for each Corrupted Item [Equipped]"
+     }
+    ]
+   },
+   "row": {
+    "Id": "spirit_+%_per_equipped_corrupted_item",
+    "IsLocal": false,
+    "IsWeaponLocal": false,
+    "Semantic": 1
+   }
+  },
+  "strength_can_satisfy_dexterity_and_intelligence_requirements_of_melee_weapons_and_skills": {
+   "entry": {
+    "stats": [
+     "strength_can_satisfy_dexterity_and_intelligence_requirements_of_melee_weapons_and_skills"
+    ],
+    "variants": [
+     {
+      "conds": [
+       [
+        null,
+        null,
+        null
+       ]
+      ],
+      "handlers": {},
+      "modes": [],
+      "text": "[Strength] can satisfy other [Attributes|Attribute] Requirements of [Melee] Weapons and [Melee] Skills"
+     }
+    ]
+   },
+   "row": {
+    "Id": "strength_can_satisfy_dexterity_and_intelligence_requirements_of_melee_weapons_and_skills",
+    "IsLocal": false,
+    "IsWeaponLocal": false,
+    "Semantic": 4
+   }
+  },
+  "supported_active_skill_gem_quality_%": {
+   "entry": {
+    "stats": [
+     "supported_active_skill_gem_quality_%"
+    ],
+    "variants": [
+     {
+      "conds": [
+       [
+        null,
+        null,
+        null
+       ]
+      ],
+      "handlers": {},
+      "modes": [],
+      "text": "{0:+d}% to [Quality] of Supported Skills"
+     }
+    ]
+   },
+   "row": {
+    "Id": "supported_active_skill_gem_quality_%",
+    "IsLocal": false,
+    "IsWeaponLocal": false,
+    "Semantic": 1
+   }
+  },
+  "take_physical_damage_equal_to_%_total_unmet_strength_requirements_on_attack": {
+   "entry": {
+    "stats": [
+     "take_physical_damage_equal_to_%_total_unmet_strength_requirements_on_attack"
+    ],
+    "variants": [
+     {
+      "conds": [
+       [
+        100,
+        100,
+        null
+       ]
+      ],
+      "handlers": {},
+      "modes": [],
+      "text": "Take [Physical|Physical Damage] per total unmet [Strength|Strength] Requirement when you [Attack|Attack]"
+     },
+     {
+      "conds": [
+       [
+        null,
+        null,
+        null
+       ]
+      ],
+      "handlers": {},
+      "modes": [],
+      "text": "Take [Physical|Physical Damage] equal to {0}% of your total unmet [Strength|Strength] Requirements when you [Attack|Attack]"
+     }
+    ]
+   },
+   "row": {
+    "Id": "take_physical_damage_equal_to_%_total_unmet_strength_requirements_on_attack",
+    "IsLocal": false,
+    "IsWeaponLocal": false,
+    "Semantic": 1
+   }
+  },
+  "weapon_swap_speed_+%": {
+   "entry": {
+    "stats": [
+     "weapon_swap_speed_+%"
+    ],
+    "variants": [
+     {
+      "conds": [
+       [
+        1,
+        null,
+        null
+       ]
+      ],
+      "handlers": {},
+      "modes": [],
+      "text": "{0}% increased Weapon Swap Speed"
+     },
+     {
+      "conds": [
+       [
+        null,
+        -1,
+        null
+       ]
+      ],
+      "handlers": {
+       "negate": [
+        1
+       ]
+      },
+      "modes": [],
+      "text": "{0}% reduced Weapon Swap Speed"
+     }
+    ]
+   },
+   "row": {
+    "Id": "weapon_swap_speed_+%",
+    "IsLocal": false,
+    "IsWeaponLocal": false,
+    "Semantic": 1
+   }
+  }
+ }
+}
