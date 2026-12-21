@@ -340,6 +340,14 @@ class ClientScorer:
 
     darkness = None  # #311 (opt-in): the catalog.darkness/1 snapshot, set by `from_client` when given a "darkness" hash
     conditions = None  # #343 (opt-in): the catalog.condition_keywords/1 snapshot, set by `from_client` when given a "conditions" hash
+    dreamers_wrath = None  # #338 (opt-in): the catalog.dreamers_wrath/1 snapshot (with `rules`), set by `from_client` for a "dreamers_wrath" hash
+    granted = None  # #338 (opt-in): the catalog.granted_skills snapshot, set by `from_client` for a "granted" hash
+
+    def score_dreamers_wrath(self, build: Build, enemy: EnemyProfile, scenario):
+        """The rotation of the build's main attack and Dreamer's Wrath, with the explosion of the Herald of Chayula (#338, opt-in; needs the
+        Dreamer's Wrath, granted skills, ailments and skill_dot snapshots and a links2 scorer). See `evaluation.dreamers_wrath_score`."""
+        from . import dreamers_wrath_score
+        return dreamers_wrath_score.score_dreamers_wrath(self, build, enemy, scenario)
 
     def score_deployed(self, build: Build, enemy: EnemyProfile, scenario=None):
         """The score of a totem, ballista or trap skill (#333, opt-in; needs the deployables snapshot): `build.skill` is the deployer's
@@ -1174,6 +1182,7 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", cove
              + (("item_quality",) if "item_quality" in hashes else ()) + (("marks",) if "marks" in hashes else ()) + (("buffs",) if buffs_snap else ())
              + (("socketables",) if "socketables" in hashes else ())
              + (("flasks",) if flasks_snap else ()) + (("conditions",) if conditions_snap else ()))
+    extra += tuple(k for k in ("dreamers_wrath", "granted") if k in hashes)  # #338, opt-in pins
     pins = {k: hashes[k] for k in PIN_KEYS + extra}
     if support_wording:
         pins["support_wording"] = support_wording
@@ -1187,5 +1196,11 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", cove
                         flasks=flasks_snap)
     scorer.darkness = darkness_snap
     scorer.conditions = conditions_snap
+    if "dreamers_wrath" in hashes:  # #338, opt-in: the explosion of the Herald of Chayula and the rules of Consume (`score_dreamers_wrath`)
+        from ..catalog import dreamers_wrath as dw_catalog
+        scorer.dreamers_wrath = dw_catalog.load(dw_catalog.capture(install, tools), hashes["dreamers_wrath"])
+    if "granted" in hashes:
+        from ..catalog import granted_skills
+        scorer.granted = granted_skills.load(granted_skills.capture(install, tools), hashes["granted"])
     scorer.deployables = deployed_snap
     return scorer

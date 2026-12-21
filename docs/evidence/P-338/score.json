@@ -1,0 +1,952 @@
+{
+ "enemy_level": 82,
+ "hashes": {
+  "ailments": "91f155cc4b0f366c4f5d19f6ba0bc4d82502c7e9ab593ed8514a579dcef34edc",
+  "armour": "1b9e2eb9d2b44eb21ca3f4ea8ad4d5d9d4f2b039e932baa1e2f52f0d51f6155b",
+  "class_base": "01f0657d11f7ebf2140c910f52878de415a4b5ff0d8cca92c041a7aaf318b0cf",
+  "constants": "6eb8b1b7eb8c021a0fcf364441acbaf9d9274976a96a07da3cf2653ddad6ea5b",
+  "conversions": "e03249d4c8c4a4c9b2cf35ff152e83d6a6a6cdfaa5dc68b902c4c359966bddf8",
+  "cost": "c97ed38f28df1168a92309d16ccf2c1ef082bf7dd1bbaca43020fb67d70ffbf2",
+  "damage": "fa652e04435b2e0bb7bddfbce33711f0f4c02a3dfe04b449bcea739182d22161",
+  "dreamers_wrath": "2317fb7d6dee5a16b0c29c5500d710b26449492be25a7058415cde059b8c7212",
+  "gear": "188fa6d2bc309a14a9ac403fc2868581c096bff8476d9123cda26a1155851af8",
+  "granted": "8a926262bd1e8795ffbc9ff187c0719c137cddd44a95a0a00786df40aa3a555c",
+  "jewels": "23184289b9b7305c429ad3b5ed66d5eb3c7cdd02f4e8007f3eb7798a965ebbed",
+  "keystones": "7501e7ae297df0cab7c58714325a978121d65f8fe40679c028ce07903d6bed72",
+  "monsters": "896307cbabff01851c876ebff0f7f535841f89dc0cf50301e47e99c0d6e4e723",
+  "passives": "1af67a9861fa7615e5af5a8d416f275c684273ab7659644d992952fd00259a86",
+  "profile": "44b7d9bec44a4126a43be8ca458904ec7aa1c5b6addb95452ffce9c85916bb0d",
+  "skill_dot": "77afac2b047e941eaa2f714f694bcd639ca87d4cf4efbd0884b9cd9be7838094",
+  "timing": "9b47d24521da8714b3d6fb3107898e9e51340df0a37a7c7c800b5006e928968e"
+ },
+ "rows": [
+  {
+   "attacks_per_use": 1,
+   "consumed": "0",
+   "coverage": "1",
+   "coverage_before": "1",
+   "damage_per_use": "0",
+   "decay": {
+    "accrual_seconds": "29/100",
+    "attacks_counted": 0,
+    "attacks_in_immunity": 1,
+    "attacks_per_use": 1,
+    "consumed": "0",
+    "gains": [
+     {
+      "kind": "non-Herald attack hits",
+      "per_hit": 85,
+      "per_second": "6970/69",
+      "source": "HeraldOfChayulaPlayer"
+     }
+    ],
+    "immune_seconds": 1,
+    "indicator": 845,
+    "multiplier": "1",
+    "per_attack": "697/10",
+    "per_second": "0"
+   },
+   "digest": "1cc31933634ce3c55c37790629e6fe80f5957d0d16864a9893b9770916e7fd80",
+   "explosion": {
+    "base_crit_pct": "14",
+    "chaos_per_decay": 1,
+    "crit_multiplier": "2",
+    "crit_pct": "14",
+    "damage_per_decay_after_enemy": "6327/5000",
+    "hit_pct": 100,
+    "modifiers": [
+     [
+      "passive:32771",
+      "ChaosDamage",
+      "INC",
+      11
+     ]
+    ],
+    "ranges_per_decay": [
+     [
+      "chaos",
+      "111/100",
+      "111/100"
+     ]
+    ],
+    "speed_pct": 100,
+    "unapplied": []
+   },
+   "explosion_dps": "0",
+   "herald": {
+    "additional": "HeraldOfChayulaActivePlayer",
+    "base_level": 18,
+    "bonus": 0,
+    "bonus_rows": [],
+    "effect": "HeraldOfChayulaPlayer",
+    "level": 18,
+    "limited_by": "character",
+    "skipped_rows": [],
+    "source": "node/34817"
+   },
+   "main_dps": "554853/134375",
+   "moved": [],
+   "name": "one_attack_in_the_immunity",
+   "reasons": [],
+   "rule": "client-score/1+round3+options+dreamers-wrath",
+   "status": "scored",
+   "total_dps": "554853/134375",
+   "use": {
+    "attack_rate": "100/69",
+    "attack_seconds": "69/100",
+    "attack_share": "23/43",
+    "period_seconds": "129/100",
+    "wrath_seconds": "3/5"
+   }
+  },
+  {
+   "attacks_per_use": 2,
+   "consumed": "697/10",
+   "coverage": "1",
+   "coverage_before": "1",
+   "damage_per_use": "4409919/50000",
+   "decay": {
+    "accrual_seconds": "49/50",
+    "attacks_counted": 1,
+    "attacks_in_immunity": 1,
+    "attacks_per_use": 2,
+    "consumed": "697/10",
+    "gains": [
+     {
+      "kind": "non-Herald attack hits",
+      "per_hit": 85,
+      "per_second": "6970/69",
+      "source": "HeraldOfChayulaPlayer"
+     }
+    ],
+    "immune_seconds": 1,
+    "indicator": 845,
+    "multiplier": "1",
+    "per_attack": "697/10",
+    "per_second": "0"
+   },
+   "digest": "6811c1f7b34933b30928a210bd48ccf0007653b27e3a038ed7e22749080c5a30",
+   "explosion": {
+    "base_crit_pct": "14",
+    "chaos_per_decay": 1,
+    "crit_multiplier": "2",
+    "crit_pct": "14",
+    "damage_per_decay_after_enemy": "6327/5000",
+    "hit_pct": 100,
+    "modifiers": [
+     [
+      "passive:32771",
+      "ChaosDamage",
+      "INC",
+      11
+     ]
+    ],
+    "ranges_per_decay": [
+     [
+      "chaos",
+      "111/100",
+      "111/100"
+     ]
+    ],
+    "speed_pct": 100,
+    "unapplied": []
+   },
+   "explosion_dps": "489991/11000",
+   "herald": {
+    "additional": "HeraldOfChayulaActivePlayer",
+    "base_level": 18,
+    "bonus": 0,
+    "bonus_rows": [],
+    "effect": "HeraldOfChayulaPlayer",
+    "level": 18,
+    "limited_by": "character",
+    "skipped_rows": [],
+    "source": "node/34817"
+   },
+   "main_dps": "184951/34375",
+   "moved": [],
+   "name": "two_attacks",
+   "reasons": [],
+   "rule": "client-score/1+round3+options+dreamers-wrath",
+   "status": "scored",
+   "total_dps": "13729383/275000",
+   "use": {
+    "attack_rate": "100/69",
+    "attack_seconds": "69/100",
+    "attack_share": "23/33",
+    "period_seconds": "99/50",
+    "wrath_seconds": "3/5"
+   }
+  },
+  {
+   "attacks_per_use": 3,
+   "consumed": "697/5",
+   "coverage": "1",
+   "coverage_before": "1",
+   "damage_per_use": "4409919/25000",
+   "decay": {
+    "accrual_seconds": "167/100",
+    "attacks_counted": 2,
+    "attacks_in_immunity": 1,
+    "attacks_per_use": 3,
+    "consumed": "697/5",
+    "gains": [
+     {
+      "kind": "non-Herald attack hits",
+      "per_hit": 85,
+      "per_second": "6970/69",
+      "source": "HeraldOfChayulaPlayer"
+     }
+    ],
+    "immune_seconds": 1,
+    "indicator": 845,
+    "multiplier": "1",
+    "per_attack": "697/10",
+    "per_second": "0"
+   },
+   "digest": "7ce8208ad36a294d6708bea7a371b0e80befcf996c3976abd1aa003a7fdb6874",
+   "explosion": {
+    "base_crit_pct": "14",
+    "chaos_per_decay": 1,
+    "crit_multiplier": "2",
+    "crit_pct": "14",
+    "damage_per_decay_after_enemy": "6327/5000",
+    "hit_pct": 100,
+    "modifiers": [
+     [
+      "passive:32771",
+      "ChaosDamage",
+      "INC",
+      11
+     ]
+    ],
+    "ranges_per_decay": [
+     [
+      "chaos",
+      "111/100",
+      "111/100"
+     ]
+    ],
+    "speed_pct": 100,
+    "unapplied": []
+   },
+   "explosion_dps": "1469973/22250",
+   "herald": {
+    "additional": "HeraldOfChayulaActivePlayer",
+    "base_level": 18,
+    "bonus": 0,
+    "bonus_rows": [],
+    "effect": "HeraldOfChayulaPlayer",
+    "level": 18,
+    "limited_by": "character",
+    "skipped_rows": [],
+    "source": "node/34817"
+   },
+   "main_dps": "1664559/278125",
+   "moved": [],
+   "name": "three_attacks",
+   "reasons": [],
+   "rule": "client-score/1+round3+options+dreamers-wrath",
+   "status": "scored",
+   "total_dps": "40078443/556250",
+   "use": {
+    "attack_rate": "100/69",
+    "attack_seconds": "69/100",
+    "attack_share": "69/89",
+    "period_seconds": "267/100",
+    "wrath_seconds": "3/5"
+   }
+  },
+  {
+   "attacks_per_use": 5,
+   "consumed": "1394/5",
+   "coverage": "1",
+   "coverage_before": "1",
+   "damage_per_use": "4409919/12500",
+   "decay": {
+    "accrual_seconds": "61/20",
+    "attacks_counted": 4,
+    "attacks_in_immunity": 1,
+    "attacks_per_use": 5,
+    "consumed": "1394/5",
+    "gains": [
+     {
+      "kind": "non-Herald attack hits",
+      "per_hit": 85,
+      "per_second": "6970/69",
+      "source": "HeraldOfChayulaPlayer"
+     }
+    ],
+    "immune_seconds": 1,
+    "indicator": 845,
+    "multiplier": "1",
+    "per_attack": "697/10",
+    "per_second": "0"
+   },
+   "digest": "73ddc4b181e2344970e82e80ee0731eeb86fd69f214c3f41cbd992467f10f3ea",
+   "explosion": {
+    "base_crit_pct": "14",
+    "chaos_per_decay": 1,
+    "crit_multiplier": "2",
+    "crit_pct": "14",
+    "damage_per_decay_after_enemy": "6327/5000",
+    "hit_pct": 100,
+    "modifiers": [
+     [
+      "passive:32771",
+      "ChaosDamage",
+      "INC",
+      11
+     ]
+    ],
+    "ranges_per_decay": [
+     [
+      "chaos",
+      "111/100",
+      "111/100"
+     ]
+    ],
+    "speed_pct": 100,
+    "unapplied": []
+   },
+   "explosion_dps": "489991/5625",
+   "herald": {
+    "additional": "HeraldOfChayulaActivePlayer",
+    "base_level": 18,
+    "bonus": 0,
+    "bonus_rows": [],
+    "effect": "HeraldOfChayulaPlayer",
+    "level": 18,
+    "limited_by": "character",
+    "skipped_rows": [],
+    "source": "node/34817"
+   },
+   "main_dps": "184951/28125",
+   "moved": [],
+   "name": "five_attacks",
+   "reasons": [],
+   "rule": "client-score/1+round3+options+dreamers-wrath",
+   "status": "scored",
+   "total_dps": "878302/9375",
+   "use": {
+    "attack_rate": "100/69",
+    "attack_seconds": "69/100",
+    "attack_share": "23/27",
+    "period_seconds": "81/20",
+    "wrath_seconds": "3/5"
+   }
+  },
+  {
+   "attacks_per_use": 10,
+   "consumed": "6273/10",
+   "coverage": "1",
+   "coverage_before": "1",
+   "damage_per_use": "39689271/50000",
+   "decay": {
+    "accrual_seconds": "13/2",
+    "attacks_counted": 9,
+    "attacks_in_immunity": 1,
+    "attacks_per_use": 10,
+    "consumed": "6273/10",
+    "gains": [
+     {
+      "kind": "non-Herald attack hits",
+      "per_hit": 85,
+      "per_second": "6970/69",
+      "source": "HeraldOfChayulaPlayer"
+     }
+    ],
+    "immune_seconds": 1,
+    "indicator": 845,
+    "multiplier": "1",
+    "per_attack": "697/10",
+    "per_second": "0"
+   },
+   "digest": "51d8454dc982f252098c6dd77c6d5712a199ef7af8d6f64a35825de56763b824",
+   "explosion": {
+    "base_crit_pct": "14",
+    "chaos_per_decay": 1,
+    "crit_multiplier": "2",
+    "crit_pct": "14",
+    "damage_per_decay_after_enemy": "6327/5000",
+    "hit_pct": 100,
+    "modifiers": [
+     [
+      "passive:32771",
+      "ChaosDamage",
+      "INC",
+      11
+     ]
+    ],
+    "ranges_per_decay": [
+     [
+      "chaos",
+      "111/100",
+      "111/100"
+     ]
+    ],
+    "speed_pct": 100,
+    "unapplied": []
+   },
+   "explosion_dps": "13229757/125000",
+   "herald": {
+    "additional": "HeraldOfChayulaActivePlayer",
+    "base_level": 18,
+    "bonus": 0,
+    "bonus_rows": [],
+    "effect": "HeraldOfChayulaPlayer",
+    "level": 18,
+    "limited_by": "character",
+    "skipped_rows": [],
+    "source": "node/34817"
+   },
+   "main_dps": "554853/78125",
+   "moved": [],
+   "name": "ten_attacks",
+   "reasons": [],
+   "rule": "client-score/1+round3+options+dreamers-wrath",
+   "status": "scored",
+   "total_dps": "70587609/625000",
+   "use": {
+    "attack_rate": "100/69",
+    "attack_seconds": "69/100",
+    "attack_share": "23/25",
+    "period_seconds": "15/2",
+    "wrath_seconds": "3/5"
+   }
+  },
+  {
+   "attacks_per_use": 5,
+   "consumed": "1558/5",
+   "coverage": "1",
+   "coverage_before": "1",
+   "damage_per_use": "4928733/12500",
+   "decay": {
+    "accrual_seconds": "61/20",
+    "attacks_counted": 4,
+    "attacks_in_immunity": 1,
+    "attacks_per_use": 5,
+    "consumed": "1558/5",
+    "gains": [
+     {
+      "kind": "non-Herald attack hits",
+      "per_hit": 95,
+      "per_second": "7790/69",
+      "source": "HeraldOfChayulaPlayer"
+     }
+    ],
+    "immune_seconds": 1,
+    "indicator": 955,
+    "multiplier": "1",
+    "per_attack": "779/10",
+    "per_second": "0"
+   },
+   "digest": "74366d1a9d2ad7a57b4c5a7e79b8f1b7eb0c818f0fef23dd80dd946ce4641641",
+   "explosion": {
+    "base_crit_pct": "14",
+    "chaos_per_decay": 1,
+    "crit_multiplier": "2",
+    "crit_pct": "14",
+    "damage_per_decay_after_enemy": "6327/5000",
+    "hit_pct": 100,
+    "modifiers": [
+     [
+      "passive:32771",
+      "ChaosDamage",
+      "INC",
+      11
+     ]
+    ],
+    "ranges_per_decay": [
+     [
+      "chaos",
+      "111/100",
+      "111/100"
+     ]
+    ],
+    "speed_pct": 100,
+    "unapplied": []
+   },
+   "explosion_dps": "547637/5625",
+   "herald": {
+    "additional": "HeraldOfChayulaActivePlayer",
+    "base_level": 18,
+    "bonus": 1,
+    "bonus_rows": [
+     [
+      "support:SupportChaosMasteryPlayer",
+      "supported_chaos_skill_gem_level_+",
+      1
+     ]
+    ],
+    "effect": "HeraldOfChayulaPlayer",
+    "level": 19,
+    "limited_by": "character",
+    "skipped_rows": [],
+    "source": "node/34817"
+   },
+   "main_dps": "184951/28125",
+   "moved": [],
+   "name": "chaos_mastery_level_19",
+   "reasons": [],
+   "rule": "client-score/1+round3+options+dreamers-wrath",
+   "status": "scored",
+   "total_dps": "2923136/28125",
+   "use": {
+    "attack_rate": "100/69",
+    "attack_seconds": "69/100",
+    "attack_share": "23/27",
+    "period_seconds": "81/20",
+    "wrath_seconds": "3/5"
+   }
+  },
+  {
+   "attacks_per_use": 5,
+   "consumed": "1394/5",
+   "coverage": "1",
+   "coverage_before": "1",
+   "damage_per_use": "1231599/3125",
+   "decay": {
+    "accrual_seconds": "61/20",
+    "attacks_counted": 4,
+    "attacks_in_immunity": 1,
+    "attacks_per_use": 5,
+    "consumed": "1394/5",
+    "gains": [
+     {
+      "kind": "non-Herald attack hits",
+      "per_hit": 85,
+      "per_second": "6970/69",
+      "source": "HeraldOfChayulaPlayer"
+     }
+    ],
+    "immune_seconds": 1,
+    "indicator": 845,
+    "multiplier": "1",
+    "per_attack": "697/10",
+    "per_second": "0"
+   },
+   "digest": "26a97ddb0e42a48150876fa6415822848a782e141e5ecac16420046c116bf348",
+   "explosion": {
+    "base_crit_pct": "14",
+    "chaos_per_decay": 1,
+    "crit_multiplier": "2",
+    "crit_pct": "14",
+    "damage_per_decay_after_enemy": "1767/1250",
+    "hit_pct": 100,
+    "modifiers": [
+     [
+      "passive:858",
+      "ChaosDamage",
+      "INC",
+      13
+     ],
+     [
+      "passive:32771",
+      "ChaosDamage",
+      "INC",
+      11
+     ]
+    ],
+    "ranges_per_decay": [
+     [
+      "chaos",
+      "31/25",
+      "31/25"
+     ]
+    ],
+    "speed_pct": 100,
+    "unapplied": []
+   },
+   "explosion_dps": "1642132/16875",
+   "herald": {
+    "additional": "HeraldOfChayulaActivePlayer",
+    "base_level": 18,
+    "bonus": 0,
+    "bonus_rows": [],
+    "effect": "HeraldOfChayulaPlayer",
+    "level": 18,
+    "limited_by": "character",
+    "skipped_rows": [],
+    "source": "node/34817"
+   },
+   "main_dps": "184951/28125",
+   "moved": [],
+   "name": "chaos_damage_node",
+   "reasons": [],
+   "rule": "client-score/1+round3+options+dreamers-wrath",
+   "status": "scored",
+   "total_dps": "8765513/84375",
+   "use": {
+    "attack_rate": "100/69",
+    "attack_seconds": "69/100",
+    "attack_share": "23/27",
+    "period_seconds": "81/20",
+    "wrath_seconds": "3/5"
+   }
+  },
+  {
+   "attacks_per_use": 5,
+   "consumed": "1394/5",
+   "coverage": "1",
+   "coverage_before": "1",
+   "damage_per_use": "4807209/12500",
+   "decay": {
+    "accrual_seconds": "61/20",
+    "attacks_counted": 4,
+    "attacks_in_immunity": 1,
+    "attacks_per_use": 5,
+    "consumed": "1394/5",
+    "gains": [
+     {
+      "kind": "non-Herald attack hits",
+      "per_hit": 85,
+      "per_second": "6970/69",
+      "source": "HeraldOfChayulaPlayer"
+     }
+    ],
+    "immune_seconds": 1,
+    "indicator": 845,
+    "multiplier": "1",
+    "per_attack": "697/10",
+    "per_second": "0"
+   },
+   "digest": "de29a04a60dc4e8e07e2fc4ba253405444f91d6e4cd5daadc7c8cea4847ae740",
+   "explosion": {
+    "base_crit_pct": "14",
+    "chaos_per_decay": 1,
+    "crit_multiplier": "2",
+    "crit_pct": "14",
+    "damage_per_decay_after_enemy": "6897/5000",
+    "hit_pct": 100,
+    "modifiers": [
+     [
+      "passive:32771",
+      "ChaosDamage",
+      "INC",
+      11
+     ],
+     [
+      "passive:36737",
+      "Damage",
+      "INC",
+      10
+     ]
+    ],
+    "ranges_per_decay": [
+     [
+      "chaos",
+      "121/100",
+      "121/100"
+     ]
+    ],
+    "speed_pct": 100,
+    "unapplied": []
+   },
+   "explosion_dps": "1602403/16875",
+   "herald": {
+    "additional": "HeraldOfChayulaActivePlayer",
+    "base_level": 18,
+    "bonus": 0,
+    "bonus_rows": [],
+    "effect": "HeraldOfChayulaPlayer",
+    "level": 18,
+    "limited_by": "character",
+    "skipped_rows": [],
+    "source": "node/34817"
+   },
+   "main_dps": "2034461/281250",
+   "moved": [],
+   "name": "area_damage_node",
+   "reasons": [],
+   "rule": "client-score/1+round3+options+dreamers-wrath",
+   "status": "scored",
+   "total_dps": "86223533/843750",
+   "use": {
+    "attack_rate": "100/69",
+    "attack_seconds": "69/100",
+    "attack_share": "23/27",
+    "period_seconds": "81/20",
+    "wrath_seconds": "3/5"
+   }
+  },
+  {
+   "attacks_per_use": 5,
+   "consumed": "46699/125",
+   "coverage": "1",
+   "coverage_before": "1/3",
+   "damage_per_use": "295464573/625000",
+   "decay": {
+    "accrual_seconds": "61/20",
+    "attacks_counted": 4,
+    "attacks_in_immunity": 1,
+    "attacks_per_use": 5,
+    "consumed": "46699/125",
+    "gains": [
+     {
+      "kind": "non-Herald attack hits",
+      "per_hit": 85,
+      "per_second": "46699/345",
+      "source": "HeraldOfChayulaPlayer"
+     }
+    ],
+    "immune_seconds": 1,
+    "indicator": 845,
+    "multiplier": "67/50",
+    "per_attack": "46699/500",
+    "per_second": "0"
+   },
+   "digest": "b236677df07f752ebe455956476be28e9198ee16117c220ad75dd86a0a4d480e",
+   "explosion": {
+    "base_crit_pct": "14",
+    "chaos_per_decay": 1,
+    "crit_multiplier": "2",
+    "crit_pct": "14",
+    "damage_per_decay_after_enemy": "6327/5000",
+    "hit_pct": 100,
+    "modifiers": [
+     [
+      "passive:32771",
+      "ChaosDamage",
+      "INC",
+      11
+     ]
+    ],
+    "ranges_per_decay": [
+     [
+      "chaos",
+      "111/100",
+      "111/100"
+     ]
+    ],
+    "speed_pct": 100,
+    "unapplied": [
+     [
+      "passive:21377",
+      "DecayInflicted",
+      "INC",
+      17,
+      "no consumer for DecayInflicted"
+     ],
+     [
+      "passive:45922",
+      "DecayInflicted",
+      "INC",
+      17,
+      "no consumer for DecayInflicted"
+     ]
+    ]
+   },
+   "explosion_dps": "32829397/281250",
+   "herald": {
+    "additional": "HeraldOfChayulaActivePlayer",
+    "base_level": 18,
+    "bonus": 0,
+    "bonus_rows": [],
+    "effect": "HeraldOfChayulaPlayer",
+    "level": 18,
+    "limited_by": "character",
+    "skipped_rows": [],
+    "source": "node/34817"
+   },
+   "main_dps": "184951/28125",
+   "moved": [
+    [
+     "passive:21377",
+     "decay_inflicted_+%",
+     17,
+     "unapplied row DecayInflicted"
+    ],
+    [
+     "passive:45922",
+     "decay_inflicted_+%",
+     17,
+     "unapplied row DecayInflicted"
+    ]
+   ],
+   "name": "decay_nodes",
+   "reasons": [],
+   "rule": "client-score/1+round3+options+dreamers-wrath",
+   "status": "scored",
+   "total_dps": "34678907/281250",
+   "use": {
+    "attack_rate": "100/69",
+    "attack_seconds": "69/100",
+    "attack_share": "23/27",
+    "period_seconds": "81/20",
+    "wrath_seconds": "3/5"
+   }
+  },
+  {
+   "attacks_per_use": 5,
+   "consumed": "2091/5",
+   "coverage": "1",
+   "coverage_before": "1",
+   "damage_per_use": "13229757/25000",
+   "decay": {
+    "accrual_seconds": "61/20",
+    "attacks_counted": 4,
+    "attacks_in_immunity": 1,
+    "attacks_per_use": 5,
+    "consumed": "2091/5",
+    "gains": [
+     {
+      "kind": "non-Herald attack hits",
+      "per_hit": 85,
+      "per_second": "3485/23",
+      "source": "HeraldOfChayulaPlayer"
+     }
+    ],
+    "immune_seconds": 1,
+    "indicator": 845,
+    "multiplier": "3/2",
+    "per_attack": "2091/20",
+    "per_second": "0"
+   },
+   "digest": "1c262b72418971be358be4695c9be6c86d901bed17626886f95a88e331c72fc3",
+   "explosion": {
+    "base_crit_pct": "14",
+    "chaos_per_decay": 1,
+    "crit_multiplier": "2",
+    "crit_pct": "14",
+    "damage_per_decay_after_enemy": "6327/5000",
+    "hit_pct": 100,
+    "modifiers": [
+     [
+      "passive:32771",
+      "ChaosDamage",
+      "INC",
+      11
+     ]
+    ],
+    "ranges_per_decay": [
+     [
+      "chaos",
+      "111/100",
+      "111/100"
+     ]
+    ],
+    "speed_pct": 100,
+    "unapplied": []
+   },
+   "explosion_dps": "489991/3750",
+   "herald": {
+    "additional": "HeraldOfChayulaActivePlayer",
+    "base_level": 18,
+    "bonus": 0,
+    "bonus_rows": [],
+    "effect": "HeraldOfChayulaPlayer",
+    "level": 18,
+    "limited_by": "character",
+    "skipped_rows": [],
+    "source": "node/34817"
+   },
+   "main_dps": "184951/28125",
+   "moved": [],
+   "name": "increased_decay_inflicted",
+   "reasons": [],
+   "rule": "client-score/1+round3+options+dreamers-wrath",
+   "status": "scored",
+   "total_dps": "7719767/56250",
+   "use": {
+    "attack_rate": "100/69",
+    "attack_seconds": "69/100",
+    "attack_share": "23/27",
+    "period_seconds": "81/20",
+    "wrath_seconds": "3/5"
+   }
+  },
+  {
+   "attacks_per_use": 5,
+   "consumed": "168799/400",
+   "coverage": "1",
+   "coverage_before": "1",
+   "damage_per_use": "1067991273/2000000",
+   "decay": {
+    "accrual_seconds": "61/20",
+    "attacks_counted": 4,
+    "attacks_in_immunity": 1,
+    "attacks_per_use": 5,
+    "consumed": "168799/400",
+    "gains": [
+     {
+      "kind": "non-Herald attack hits",
+      "per_hit": 85,
+      "per_second": "6970/69",
+      "source": "HeraldOfChayulaPlayer"
+     },
+     {
+      "kind": "skill",
+      "per_second": "939/20",
+      "source": "ContagionPlayer"
+     }
+    ],
+    "immune_seconds": 1,
+    "indicator": 845,
+    "multiplier": "1",
+    "per_attack": "697/10",
+    "per_second": "939/20"
+   },
+   "digest": "1706dc155cfa344c87a13a0110ef5bd6e4b30b7ba4d15eb830c066b394d66bca",
+   "explosion": {
+    "base_crit_pct": "14",
+    "chaos_per_decay": 1,
+    "crit_multiplier": "2",
+    "crit_pct": "14",
+    "damage_per_decay_after_enemy": "6327/5000",
+    "hit_pct": 100,
+    "modifiers": [
+     [
+      "passive:32771",
+      "ChaosDamage",
+      "INC",
+      11
+     ]
+    ],
+    "ranges_per_decay": [
+     [
+      "chaos",
+      "111/100",
+      "111/100"
+     ]
+    ],
+    "speed_pct": 100,
+    "unapplied": []
+   },
+   "explosion_dps": "118665697/900000",
+   "herald": {
+    "additional": "HeraldOfChayulaActivePlayer",
+    "base_level": 18,
+    "bonus": 0,
+    "bonus_rows": [],
+    "effect": "HeraldOfChayulaPlayer",
+    "level": 18,
+    "limited_by": "character",
+    "skipped_rows": [],
+    "source": "node/34817"
+   },
+   "main_dps": "184951/28125",
+   "moved": [],
+   "name": "contagion_inflicts_decay",
+   "reasons": [],
+   "rule": "client-score/1+round3+options+dreamers-wrath",
+   "status": "scored",
+   "total_dps": "13842681/100000",
+   "use": {
+    "attack_rate": "100/69",
+    "attack_seconds": "69/100",
+    "attack_share": "23/27",
+    "period_seconds": "81/20",
+    "wrath_seconds": "3/5"
+   }
+  },
+  {
+   "attacks_per_use": 5,
+   "name": "node_not_allocated",
+   "reasons": [
+    "the build does not allocate node/34817, which grants the Herald of Chayula"
+   ],
+   "status": "refused"
+  }
+ ]
+}

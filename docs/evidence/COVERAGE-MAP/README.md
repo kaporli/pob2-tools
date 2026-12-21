@@ -11,13 +11,13 @@ Steam build 27491293, schema `b7b9b258...`. Snapshot hashes (SHA-256): `client_s
 
 | Category | Coverage | modeled | partial | conditional | neutral | ignored | gate | missing | Units |
 |---|---|---|---|---|---|---|---|---|---|
-| overall (pooled, CI tracked) | 25.25% | 7288 | 386 | 665 | 34 | 102 | 2 | 20390 | 28867 |
-| skills | 9.95% | 755 | 12 | 0 | 0 | 0 | 0 | 6818 | 7585 |
+| overall (pooled, CI tracked) | 25.26% | 7293 | 386 | 665 | 34 | 102 | 2 | 20385 | 28867 |
+| skills | 10.02% | 760 | 12 | 0 | 0 | 0 | 0 | 6813 | 7585 |
 | supports | 9.82% | 152 | 10 | 0 | 34 | 102 | 2 | 1248 | 1548 |
 | mods (rollable, unique, implicit, runes, soul cores) | 31.75% | 4196 | 315 | 302 | 0 | 0 | 0 | 8404 | 13217 |
 | passives (tree, ascendancies, keystones) | 33.53% | 2185 | 49 | 363 | 0 | 0 | 0 | 3920 | 6517 |
-| balanced (mean of the four) | 21.26% | | | | | | | | |
-| mechanic families (mean of 35) | 20.35% | | | | | | | | |
+| balanced (mean of the four) | 21.28% | | | | | | | | |
+| mechanic families (mean of 35) | 20.36% | | | | | | | | |
 
 Statuses: `partial` is scored only in an opt-in model (Mana) or a mix; `conditional` needs a condition nothing evaluates;
 `neutral`, `ignored` and `gate` are support stats the catalog sets apart and does not apply; `missing` has no reader, no consumer
@@ -50,20 +50,20 @@ declares no source). Spec `docs/specs/flasks.md`, reference checks `docs/evidenc
 
 ## Change in #343 (conditions and enemy states)
 
-Against main before this PR (overall 19.12%, modeled 5519, conditional 2387, mods 26.13%, passives 17.78%, balanced 15.92%, families mean 17.91%):
-overall 25.25% (modeled 7288, conditional 665), mods 31.75%, passives 33.53%, balanced 21.26%, families mean 20.35%. Two changes make the difference:
+Against main before this PR (overall 19.14%, modeled 5524, conditional 2387, mods 26.13%, passives 17.78%, balanced 15.94%, families mean 17.92%):
+overall 25.26% (modeled 7293, conditional 665), mods 31.75%, passives 33.53%, balanced 21.28%, families mean 20.36%. Two changes make the difference:
 
-1. Conditions derived (`score_uptime`): +431 modeled units, conditional 2387 to 1956 (overall 20.61% on its own).
+1. Conditions derived (`score_uptime`): modeled 5524 to 5955, conditional 2387 to 1956 (overall 20.63% on its own).
 2. The collector read every stat with the gem file's wording first ("Supported Skills have ... Accuracy Rating"), also for the mods and passive nodes,
    which the engine reads with the stat's own wording. 1310 mod and node units then showed a "for Supported Skills" condition that the engine
-   never sees. The collection now keeps both texts (`base` for mods and nodes, `entry` for skills and supports). +4.6 points on its own, and
-   not a condition derivation: a reviewer who wants the conditions number alone has the 20.61% above.
+   never sees. The collection now keeps both texts (`base` for mods and nodes, `entry` for skills and supports). The rest of the rise, and
+   not a condition derivation: a reviewer who wants the conditions number alone has the 20.63% above.
 
 ## Top 15 work packages by distinct stats unlocked
 
 | Rank | Package | Stats | Units |
 |---|---|---|---|
-| 1 | auras, buffs and reservation | 616 | 1476 |
+| 1 | auras, buffs and reservation | 613 | 1471 |
 | 2 | triggers and meta skills | 603 | 1532 |
 | 3 | minions and companions | 601 | 1443 |
 | 4 | charges and resource economy | 391 | 857 |

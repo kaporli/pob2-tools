@@ -94,8 +94,8 @@ conditions with their uptimes, the community score (every condition off) and the
 ## Coverage
 
 `coverage_map.evaluated_condition` follows `uptime.classify`, so a wording counts as modeled only where `score_uptime` derives it (a test checks that
-every wording that classifies also evaluates, with and without facts). Overall 19.12% to 25.25% (modeled 5519 to 7288, conditional 2387 to 665);
-conditions alone 20.61%. The remainder is a collector fix, not a derivation: the collection read mods and nodes with the gem file's wording
+every wording that classifies also evaluates, with and without facts). Overall 19.14% to 25.26% (modeled 5524 to 7293, conditional 2387 to 665);
+conditions alone 20.63% (modeled 5955, conditional 1956). The remainder is a collector fix, not a derivation: the collection read mods and nodes with the gem file's wording
 ("for Supported Skills" on 1310 occurrences, a condition the engine never sees); it now keeps the stat's own text for them (`docs/evidence/COVERAGE-MAP/README.md`).
 
 ## Tests

@@ -1,0 +1,1790 @@
+{
+ "buff": {
+  "description": "Non-Herald [Attack] [Hit|Hits] inflict [Decay]. Slain Enemies with [Decay] explode dealing [Chaos] [Attack] Damage",
+  "id": "herald_of_chayula",
+  "stats": [
+   "base_decay_inflicted_on_hit_with_non_herald_attacks",
+   "trigger_herald_of_chayula_explosion_with_skill_instance_id_on_killing_blow"
+  ]
+ },
+ "effects": {
+  "HeraldOfChayulaActivePlayer": {
+   "active_skill": "herald_of_chayula_active",
+   "cast_time_ms": 1000,
+   "gem": true,
+   "manual": true,
+   "per_level": {
+    "1": {
+     "attack_time_ms": 600,
+     "cooldown_bypass": 5,
+     "cooldown_group": 66,
+     "cooldown_ms": 0,
+     "cost": [],
+     "stored_uses": 0
+    },
+    "10": {
+     "attack_time_ms": 600,
+     "cooldown_bypass": 5,
+     "cooldown_group": 66,
+     "cooldown_ms": 0,
+     "cost": [],
+     "stored_uses": 0
+    },
+    "11": {
+     "attack_time_ms": 600,
+     "cooldown_bypass": 5,
+     "cooldown_group": 66,
+     "cooldown_ms": 0,
+     "cost": [],
+     "stored_uses": 0
+    },
+    "12": {
+     "attack_time_ms": 600,
+     "cooldown_bypass": 5,
+     "cooldown_group": 66,
+     "cooldown_ms": 0,
+     "cost": [],
+     "stored_uses": 0
+    },
+    "13": {
+     "attack_time_ms": 600,
+     "cooldown_bypass": 5,
+     "cooldown_group": 66,
+     "cooldown_ms": 0,
+     "cost": [],
+     "stored_uses": 0
+    },
+    "14": {
+     "attack_time_ms": 600,
+     "cooldown_bypass": 5,
+     "cooldown_group": 66,
+     "cooldown_ms": 0,
+     "cost": [],
+     "stored_uses": 0
+    },
+    "15": {
+     "attack_time_ms": 600,
+     "cooldown_bypass": 5,
+     "cooldown_group": 66,
+     "cooldown_ms": 0,
+     "cost": [],
+     "stored_uses": 0
+    },
+    "16": {
+     "attack_time_ms": 600,
+     "cooldown_bypass": 5,
+     "cooldown_group": 66,
+     "cooldown_ms": 0,
+     "cost": [],
+     "stored_uses": 0
+    },
+    "17": {
+     "attack_time_ms": 600,
+     "cooldown_bypass": 5,
+     "cooldown_group": 66,
+     "cooldown_ms": 0,
+     "cost": [],
+     "stored_uses": 0
+    },
+    "18": {
+     "attack_time_ms": 600,
+     "cooldown_bypass": 5,
+     "cooldown_group": 66,
+     "cooldown_ms": 0,
+     "cost": [],
+     "stored_uses": 0
+    },
+    "19": {
+     "attack_time_ms": 600,
+     "cooldown_bypass": 5,
+     "cooldown_group": 66,
+     "cooldown_ms": 0,
+     "cost": [],
+     "stored_uses": 0
+    },
+    "2": {
+     "attack_time_ms": 600,
+     "cooldown_bypass": 5,
+     "cooldown_group": 66,
+     "cooldown_ms": 0,
+     "cost": [],
+     "stored_uses": 0
+    },
+    "20": {
+     "attack_time_ms": 600,
+     "cooldown_bypass": 5,
+     "cooldown_group": 66,
+     "cooldown_ms": 0,
+     "cost": [],
+     "stored_uses": 0
+    },
+    "21": {
+     "attack_time_ms": 600,
+     "cooldown_bypass": 5,
+     "cooldown_group": 66,
+     "cooldown_ms": 0,
+     "cost": [],
+     "stored_uses": 0
+    },
+    "22": {
+     "attack_time_ms": 600,
+     "cooldown_bypass": 5,
+     "cooldown_group": 66,
+     "cooldown_ms": 0,
+     "cost": [],
+     "stored_uses": 0
+    },
+    "23": {
+     "attack_time_ms": 600,
+     "cooldown_bypass": 5,
+     "cooldown_group": 66,
+     "cooldown_ms": 0,
+     "cost": [],
+     "stored_uses": 0
+    },
+    "24": {
+     "attack_time_ms": 600,
+     "cooldown_bypass": 5,
+     "cooldown_group": 66,
+     "cooldown_ms": 0,
+     "cost": [],
+     "stored_uses": 0
+    },
+    "25": {
+     "attack_time_ms": 600,
+     "cooldown_bypass": 5,
+     "cooldown_group": 66,
+     "cooldown_ms": 0,
+     "cost": [],
+     "stored_uses": 0
+    },
+    "26": {
+     "attack_time_ms": 600,
+     "cooldown_bypass": 5,
+     "cooldown_group": 66,
+     "cooldown_ms": 0,
+     "cost": [],
+     "stored_uses": 0
+    },
+    "27": {
+     "attack_time_ms": 600,
+     "cooldown_bypass": 5,
+     "cooldown_group": 66,
+     "cooldown_ms": 0,
+     "cost": [],
+     "stored_uses": 0
+    },
+    "28": {
+     "attack_time_ms": 600,
+     "cooldown_bypass": 5,
+     "cooldown_group": 66,
+     "cooldown_ms": 0,
+     "cost": [],
+     "stored_uses": 0
+    },
+    "29": {
+     "attack_time_ms": 600,
+     "cooldown_bypass": 5,
+     "cooldown_group": 66,
+     "cooldown_ms": 0,
+     "cost": [],
+     "stored_uses": 0
+    },
+    "3": {
+     "attack_time_ms": 600,
+     "cooldown_bypass": 5,
+     "cooldown_group": 66,
+     "cooldown_ms": 0,
+     "cost": [],
+     "stored_uses": 0
+    },
+    "30": {
+     "attack_time_ms": 600,
+     "cooldown_bypass": 5,
+     "cooldown_group": 66,
+     "cooldown_ms": 0,
+     "cost": [],
+     "stored_uses": 0
+    },
+    "31": {
+     "attack_time_ms": 600,
+     "cooldown_bypass": 5,
+     "cooldown_group": 66,
+     "cooldown_ms": 0,
+     "cost": [],
+     "stored_uses": 0
+    },
+    "32": {
+     "attack_time_ms": 600,
+     "cooldown_bypass": 5,
+     "cooldown_group": 66,
+     "cooldown_ms": 0,
+     "cost": [],
+     "stored_uses": 0
+    },
+    "33": {
+     "attack_time_ms": 600,
+     "cooldown_bypass": 5,
+     "cooldown_group": 66,
+     "cooldown_ms": 0,
+     "cost": [],
+     "stored_uses": 0
+    },
+    "34": {
+     "attack_time_ms": 600,
+     "cooldown_bypass": 5,
+     "cooldown_group": 66,
+     "cooldown_ms": 0,
+     "cost": [],
+     "stored_uses": 0
+    },
+    "35": {
+     "attack_time_ms": 600,
+     "cooldown_bypass": 5,
+     "cooldown_group": 66,
+     "cooldown_ms": 0,
+     "cost": [],
+     "stored_uses": 0
+    },
+    "36": {
+     "attack_time_ms": 600,
+     "cooldown_bypass": 5,
+     "cooldown_group": 66,
+     "cooldown_ms": 0,
+     "cost": [],
+     "stored_uses": 0
+    },
+    "37": {
+     "attack_time_ms": 600,
+     "cooldown_bypass": 5,
+     "cooldown_group": 66,
+     "cooldown_ms": 0,
+     "cost": [],
+     "stored_uses": 0
+    },
+    "38": {
+     "attack_time_ms": 600,
+     "cooldown_bypass": 5,
+     "cooldown_group": 66,
+     "cooldown_ms": 0,
+     "cost": [],
+     "stored_uses": 0
+    },
+    "39": {
+     "attack_time_ms": 600,
+     "cooldown_bypass": 5,
+     "cooldown_group": 66,
+     "cooldown_ms": 0,
+     "cost": [],
+     "stored_uses": 0
+    },
+    "4": {
+     "attack_time_ms": 600,
+     "cooldown_bypass": 5,
+     "cooldown_group": 66,
+     "cooldown_ms": 0,
+     "cost": [],
+     "stored_uses": 0
+    },
+    "40": {
+     "attack_time_ms": 600,
+     "cooldown_bypass": 5,
+     "cooldown_group": 66,
+     "cooldown_ms": 0,
+     "cost": [],
+     "stored_uses": 0
+    },
+    "5": {
+     "attack_time_ms": 600,
+     "cooldown_bypass": 5,
+     "cooldown_group": 66,
+     "cooldown_ms": 0,
+     "cost": [],
+     "stored_uses": 0
+    },
+    "6": {
+     "attack_time_ms": 600,
+     "cooldown_bypass": 5,
+     "cooldown_group": 66,
+     "cooldown_ms": 0,
+     "cost": [],
+     "stored_uses": 0
+    },
+    "7": {
+     "attack_time_ms": 600,
+     "cooldown_bypass": 5,
+     "cooldown_group": 66,
+     "cooldown_ms": 0,
+     "cost": [],
+     "stored_uses": 0
+    },
+    "8": {
+     "attack_time_ms": 600,
+     "cooldown_bypass": 5,
+     "cooldown_group": 66,
+     "cooldown_ms": 0,
+     "cost": [],
+     "stored_uses": 0
+    },
+    "9": {
+     "attack_time_ms": 600,
+     "cooldown_bypass": 5,
+     "cooldown_group": 66,
+     "cooldown_ms": 0,
+     "cost": [],
+     "stored_uses": 0
+    }
+   },
+   "role": "additional",
+   "stat_sets": [
+    {
+     "constants": {
+      "attack_maximum_action_distance_+": 120,
+      "herald_of_chayula_active_maximum_proliferation_depth": 20,
+      "main_hand_base_weapon_attack_duration_ms": 500,
+      "movement_speed_+%_final_while_performing_action": -70,
+      "movement_speed_acceleration_+%_per_second_while_performing_action": 160,
+      "movement_speed_while_performing_action_locked_duration_%": 50,
+      "skill_specific_stat_description_mode": 1
+     },
+     "ignored": [],
+     "implicit": [
+      "can_perform_skill_while_moving",
+      "is_area_damage",
+      "attack_is_not_melee_override",
+      "replace_main_hand_unarmed_attack_stats_with_nothing_type",
+      "display_statset_no_hit_damage",
+      "base_deal_no_damage"
+     ],
+     "levels": {
+      "1": {
+       "additional": {},
+       "attack_crit_raw": 0,
+       "base_multiplier": 0,
+       "floats": {},
+       "spell_crit_raw": 0
+      },
+      "10": {
+       "additional": {},
+       "attack_crit_raw": 0,
+       "base_multiplier": 0,
+       "floats": {},
+       "spell_crit_raw": 0
+      },
+      "11": {
+       "additional": {},
+       "attack_crit_raw": 0,
+       "base_multiplier": 0,
+       "floats": {},
+       "spell_crit_raw": 0
+      },
+      "12": {
+       "additional": {},
+       "attack_crit_raw": 0,
+       "base_multiplier": 0,
+       "floats": {},
+       "spell_crit_raw": 0
+      },
+      "13": {
+       "additional": {},
+       "attack_crit_raw": 0,
+       "base_multiplier": 0,
+       "floats": {},
+       "spell_crit_raw": 0
+      },
+      "14": {
+       "additional": {},
+       "attack_crit_raw": 0,
+       "base_multiplier": 0,
+       "floats": {},
+       "spell_crit_raw": 0
+      },
+      "15": {
+       "additional": {},
+       "attack_crit_raw": 0,
+       "base_multiplier": 0,
+       "floats": {},
+       "spell_crit_raw": 0
+      },
+      "16": {
+       "additional": {},
+       "attack_crit_raw": 0,
+       "base_multiplier": 0,
+       "floats": {},
+       "spell_crit_raw": 0
+      },
+      "17": {
+       "additional": {},
+       "attack_crit_raw": 0,
+       "base_multiplier": 0,
+       "floats": {},
+       "spell_crit_raw": 0
+      },
+      "18": {
+       "additional": {},
+       "attack_crit_raw": 0,
+       "base_multiplier": 0,
+       "floats": {},
+       "spell_crit_raw": 0
+      },
+      "19": {
+       "additional": {},
+       "attack_crit_raw": 0,
+       "base_multiplier": 0,
+       "floats": {},
+       "spell_crit_raw": 0
+      },
+      "2": {
+       "additional": {},
+       "attack_crit_raw": 0,
+       "base_multiplier": 0,
+       "floats": {},
+       "spell_crit_raw": 0
+      },
+      "20": {
+       "additional": {},
+       "attack_crit_raw": 0,
+       "base_multiplier": 0,
+       "floats": {},
+       "spell_crit_raw": 0
+      },
+      "21": {
+       "additional": {},
+       "attack_crit_raw": 0,
+       "base_multiplier": 0,
+       "floats": {},
+       "spell_crit_raw": 0
+      },
+      "22": {
+       "additional": {},
+       "attack_crit_raw": 0,
+       "base_multiplier": 0,
+       "floats": {},
+       "spell_crit_raw": 0
+      },
+      "23": {
+       "additional": {},
+       "attack_crit_raw": 0,
+       "base_multiplier": 0,
+       "floats": {},
+       "spell_crit_raw": 0
+      },
+      "24": {
+       "additional": {},
+       "attack_crit_raw": 0,
+       "base_multiplier": 0,
+       "floats": {},
+       "spell_crit_raw": 0
+      },
+      "25": {
+       "additional": {},
+       "attack_crit_raw": 0,
+       "base_multiplier": 0,
+       "floats": {},
+       "spell_crit_raw": 0
+      },
+      "26": {
+       "additional": {},
+       "attack_crit_raw": 0,
+       "base_multiplier": 0,
+       "floats": {},
+       "spell_crit_raw": 0
+      },
+      "27": {
+       "additional": {},
+       "attack_crit_raw": 0,
+       "base_multiplier": 0,
+       "floats": {},
+       "spell_crit_raw": 0
+      },
+      "28": {
+       "additional": {},
+       "attack_crit_raw": 0,
+       "base_multiplier": 0,
+       "floats": {},
+       "spell_crit_raw": 0
+      },
+      "29": {
+       "additional": {},
+       "attack_crit_raw": 0,
+       "base_multiplier": 0,
+       "floats": {},
+       "spell_crit_raw": 0
+      },
+      "3": {
+       "additional": {},
+       "attack_crit_raw": 0,
+       "base_multiplier": 0,
+       "floats": {},
+       "spell_crit_raw": 0
+      },
+      "30": {
+       "additional": {},
+       "attack_crit_raw": 0,
+       "base_multiplier": 0,
+       "floats": {},
+       "spell_crit_raw": 0
+      },
+      "31": {
+       "additional": {},
+       "attack_crit_raw": 0,
+       "base_multiplier": 0,
+       "floats": {},
+       "spell_crit_raw": 0
+      },
+      "32": {
+       "additional": {},
+       "attack_crit_raw": 0,
+       "base_multiplier": 0,
+       "floats": {},
+       "spell_crit_raw": 0
+      },
+      "33": {
+       "additional": {},
+       "attack_crit_raw": 0,
+       "base_multiplier": 0,
+       "floats": {},
+       "spell_crit_raw": 0
+      },
+      "34": {
+       "additional": {},
+       "attack_crit_raw": 0,
+       "base_multiplier": 0,
+       "floats": {},
+       "spell_crit_raw": 0
+      },
+      "35": {
+       "additional": {},
+       "attack_crit_raw": 0,
+       "base_multiplier": 0,
+       "floats": {},
+       "spell_crit_raw": 0
+      },
+      "36": {
+       "additional": {},
+       "attack_crit_raw": 0,
+       "base_multiplier": 0,
+       "floats": {},
+       "spell_crit_raw": 0
+      },
+      "37": {
+       "additional": {},
+       "attack_crit_raw": 0,
+       "base_multiplier": 0,
+       "floats": {},
+       "spell_crit_raw": 0
+      },
+      "38": {
+       "additional": {},
+       "attack_crit_raw": 0,
+       "base_multiplier": 0,
+       "floats": {},
+       "spell_crit_raw": 0
+      },
+      "39": {
+       "additional": {},
+       "attack_crit_raw": 0,
+       "base_multiplier": 0,
+       "floats": {},
+       "spell_crit_raw": 0
+      },
+      "4": {
+       "additional": {},
+       "attack_crit_raw": 0,
+       "base_multiplier": 0,
+       "floats": {},
+       "spell_crit_raw": 0
+      },
+      "40": {
+       "additional": {},
+       "attack_crit_raw": 0,
+       "base_multiplier": 0,
+       "floats": {},
+       "spell_crit_raw": 0
+      },
+      "5": {
+       "additional": {},
+       "attack_crit_raw": 0,
+       "base_multiplier": 0,
+       "floats": {},
+       "spell_crit_raw": 0
+      },
+      "6": {
+       "additional": {},
+       "attack_crit_raw": 0,
+       "base_multiplier": 0,
+       "floats": {},
+       "spell_crit_raw": 0
+      },
+      "7": {
+       "additional": {},
+       "attack_crit_raw": 0,
+       "base_multiplier": 0,
+       "floats": {},
+       "spell_crit_raw": 0
+      },
+      "8": {
+       "additional": {},
+       "attack_crit_raw": 0,
+       "base_multiplier": 0,
+       "floats": {},
+       "spell_crit_raw": 0
+      },
+      "9": {
+       "additional": {},
+       "attack_crit_raw": 0,
+       "base_multiplier": 0,
+       "floats": {},
+       "spell_crit_raw": 0
+      }
+     },
+     "part": 1,
+     "set_id": "HeraldOfChayulaActivePlayer"
+    }
+   ],
+   "types": [
+    "Attack",
+    "Chaos",
+    "NonWeaponAttack",
+    "Triggerable",
+    "UsableWhileMoving",
+    "UseGlobalStats"
+   ]
+  },
+  "HeraldOfChayulaPlayer": {
+   "active_skill": "herald_of_chayula",
+   "cast_time_ms": 1000,
+   "gem": false,
+   "manual": false,
+   "per_level": {
+    "1": {
+     "attack_time_ms": 0,
+     "cooldown_bypass": 5,
+     "cooldown_group": 66,
+     "cooldown_ms": 0,
+     "cost": [],
+     "stored_uses": 0
+    },
+    "10": {
+     "attack_time_ms": 0,
+     "cooldown_bypass": 5,
+     "cooldown_group": 66,
+     "cooldown_ms": 0,
+     "cost": [],
+     "stored_uses": 0
+    },
+    "11": {
+     "attack_time_ms": 0,
+     "cooldown_bypass": 5,
+     "cooldown_group": 66,
+     "cooldown_ms": 0,
+     "cost": [],
+     "stored_uses": 0
+    },
+    "12": {
+     "attack_time_ms": 0,
+     "cooldown_bypass": 5,
+     "cooldown_group": 66,
+     "cooldown_ms": 0,
+     "cost": [],
+     "stored_uses": 0
+    },
+    "13": {
+     "attack_time_ms": 0,
+     "cooldown_bypass": 5,
+     "cooldown_group": 66,
+     "cooldown_ms": 0,
+     "cost": [],
+     "stored_uses": 0
+    },
+    "14": {
+     "attack_time_ms": 0,
+     "cooldown_bypass": 5,
+     "cooldown_group": 66,
+     "cooldown_ms": 0,
+     "cost": [],
+     "stored_uses": 0
+    },
+    "15": {
+     "attack_time_ms": 0,
+     "cooldown_bypass": 5,
+     "cooldown_group": 66,
+     "cooldown_ms": 0,
+     "cost": [],
+     "stored_uses": 0
+    },
+    "16": {
+     "attack_time_ms": 0,
+     "cooldown_bypass": 5,
+     "cooldown_group": 66,
+     "cooldown_ms": 0,
+     "cost": [],
+     "stored_uses": 0
+    },
+    "17": {
+     "attack_time_ms": 0,
+     "cooldown_bypass": 5,
+     "cooldown_group": 66,
+     "cooldown_ms": 0,
+     "cost": [],
+     "stored_uses": 0
+    },
+    "18": {
+     "attack_time_ms": 0,
+     "cooldown_bypass": 5,
+     "cooldown_group": 66,
+     "cooldown_ms": 0,
+     "cost": [],
+     "stored_uses": 0
+    },
+    "19": {
+     "attack_time_ms": 0,
+     "cooldown_bypass": 5,
+     "cooldown_group": 66,
+     "cooldown_ms": 0,
+     "cost": [],
+     "stored_uses": 0
+    },
+    "2": {
+     "attack_time_ms": 0,
+     "cooldown_bypass": 5,
+     "cooldown_group": 66,
+     "cooldown_ms": 0,
+     "cost": [],
+     "stored_uses": 0
+    },
+    "20": {
+     "attack_time_ms": 0,
+     "cooldown_bypass": 5,
+     "cooldown_group": 66,
+     "cooldown_ms": 0,
+     "cost": [],
+     "stored_uses": 0
+    },
+    "21": {
+     "attack_time_ms": 0,
+     "cooldown_bypass": 5,
+     "cooldown_group": 66,
+     "cooldown_ms": 0,
+     "cost": [],
+     "stored_uses": 0
+    },
+    "22": {
+     "attack_time_ms": 0,
+     "cooldown_bypass": 5,
+     "cooldown_group": 66,
+     "cooldown_ms": 0,
+     "cost": [],
+     "stored_uses": 0
+    },
+    "23": {
+     "attack_time_ms": 0,
+     "cooldown_bypass": 5,
+     "cooldown_group": 66,
+     "cooldown_ms": 0,
+     "cost": [],
+     "stored_uses": 0
+    },
+    "24": {
+     "attack_time_ms": 0,
+     "cooldown_bypass": 5,
+     "cooldown_group": 66,
+     "cooldown_ms": 0,
+     "cost": [],
+     "stored_uses": 0
+    },
+    "25": {
+     "attack_time_ms": 0,
+     "cooldown_bypass": 5,
+     "cooldown_group": 66,
+     "cooldown_ms": 0,
+     "cost": [],
+     "stored_uses": 0
+    },
+    "26": {
+     "attack_time_ms": 0,
+     "cooldown_bypass": 5,
+     "cooldown_group": 66,
+     "cooldown_ms": 0,
+     "cost": [],
+     "stored_uses": 0
+    },
+    "27": {
+     "attack_time_ms": 0,
+     "cooldown_bypass": 5,
+     "cooldown_group": 66,
+     "cooldown_ms": 0,
+     "cost": [],
+     "stored_uses": 0
+    },
+    "28": {
+     "attack_time_ms": 0,
+     "cooldown_bypass": 5,
+     "cooldown_group": 66,
+     "cooldown_ms": 0,
+     "cost": [],
+     "stored_uses": 0
+    },
+    "29": {
+     "attack_time_ms": 0,
+     "cooldown_bypass": 5,
+     "cooldown_group": 66,
+     "cooldown_ms": 0,
+     "cost": [],
+     "stored_uses": 0
+    },
+    "3": {
+     "attack_time_ms": 0,
+     "cooldown_bypass": 5,
+     "cooldown_group": 66,
+     "cooldown_ms": 0,
+     "cost": [],
+     "stored_uses": 0
+    },
+    "30": {
+     "attack_time_ms": 0,
+     "cooldown_bypass": 5,
+     "cooldown_group": 66,
+     "cooldown_ms": 0,
+     "cost": [],
+     "stored_uses": 0
+    },
+    "31": {
+     "attack_time_ms": 0,
+     "cooldown_bypass": 5,
+     "cooldown_group": 66,
+     "cooldown_ms": 0,
+     "cost": [],
+     "stored_uses": 0
+    },
+    "32": {
+     "attack_time_ms": 0,
+     "cooldown_bypass": 5,
+     "cooldown_group": 66,
+     "cooldown_ms": 0,
+     "cost": [],
+     "stored_uses": 0
+    },
+    "33": {
+     "attack_time_ms": 0,
+     "cooldown_bypass": 5,
+     "cooldown_group": 66,
+     "cooldown_ms": 0,
+     "cost": [],
+     "stored_uses": 0
+    },
+    "34": {
+     "attack_time_ms": 0,
+     "cooldown_bypass": 5,
+     "cooldown_group": 66,
+     "cooldown_ms": 0,
+     "cost": [],
+     "stored_uses": 0
+    },
+    "35": {
+     "attack_time_ms": 0,
+     "cooldown_bypass": 5,
+     "cooldown_group": 66,
+     "cooldown_ms": 0,
+     "cost": [],
+     "stored_uses": 0
+    },
+    "36": {
+     "attack_time_ms": 0,
+     "cooldown_bypass": 5,
+     "cooldown_group": 66,
+     "cooldown_ms": 0,
+     "cost": [],
+     "stored_uses": 0
+    },
+    "37": {
+     "attack_time_ms": 0,
+     "cooldown_bypass": 5,
+     "cooldown_group": 66,
+     "cooldown_ms": 0,
+     "cost": [],
+     "stored_uses": 0
+    },
+    "38": {
+     "attack_time_ms": 0,
+     "cooldown_bypass": 5,
+     "cooldown_group": 66,
+     "cooldown_ms": 0,
+     "cost": [],
+     "stored_uses": 0
+    },
+    "39": {
+     "attack_time_ms": 0,
+     "cooldown_bypass": 5,
+     "cooldown_group": 66,
+     "cooldown_ms": 0,
+     "cost": [],
+     "stored_uses": 0
+    },
+    "4": {
+     "attack_time_ms": 0,
+     "cooldown_bypass": 5,
+     "cooldown_group": 66,
+     "cooldown_ms": 0,
+     "cost": [],
+     "stored_uses": 0
+    },
+    "40": {
+     "attack_time_ms": 0,
+     "cooldown_bypass": 5,
+     "cooldown_group": 66,
+     "cooldown_ms": 0,
+     "cost": [],
+     "stored_uses": 0
+    },
+    "5": {
+     "attack_time_ms": 0,
+     "cooldown_bypass": 5,
+     "cooldown_group": 66,
+     "cooldown_ms": 0,
+     "cost": [],
+     "stored_uses": 0
+    },
+    "6": {
+     "attack_time_ms": 0,
+     "cooldown_bypass": 5,
+     "cooldown_group": 66,
+     "cooldown_ms": 0,
+     "cost": [],
+     "stored_uses": 0
+    },
+    "7": {
+     "attack_time_ms": 0,
+     "cooldown_bypass": 5,
+     "cooldown_group": 66,
+     "cooldown_ms": 0,
+     "cost": [],
+     "stored_uses": 0
+    },
+    "8": {
+     "attack_time_ms": 0,
+     "cooldown_bypass": 5,
+     "cooldown_group": 66,
+     "cooldown_ms": 0,
+     "cost": [],
+     "stored_uses": 0
+    },
+    "9": {
+     "attack_time_ms": 0,
+     "cooldown_bypass": 5,
+     "cooldown_group": 66,
+     "cooldown_ms": 0,
+     "cost": [],
+     "stored_uses": 0
+    }
+   },
+   "role": "primary",
+   "stat_sets": [
+    {
+     "constants": {
+      "skill_desired_amount_override": 1,
+      "skill_specific_stat_description_mode": 1
+     },
+     "ignored": [],
+     "implicit": [
+      "base_deal_no_damage"
+     ],
+     "levels": {
+      "1": {
+       "additional": {},
+       "attack_crit_raw": 700,
+       "base_multiplier": 0,
+       "floats": {
+        "skill_grants_apply_X_decay_on_hit_with_non_herald_attacks": 4,
+        "skill_show_decay_indicator_when_enemies_have_X_decay": 41
+       },
+       "spell_crit_raw": 0
+      },
+      "10": {
+       "additional": {},
+       "attack_crit_raw": 700,
+       "base_multiplier": 0,
+       "floats": {
+        "skill_grants_apply_X_decay_on_hit_with_non_herald_attacks": 29,
+        "skill_show_decay_indicator_when_enemies_have_X_decay": 291
+       },
+       "spell_crit_raw": 0
+      },
+      "11": {
+       "additional": {},
+       "attack_crit_raw": 700,
+       "base_multiplier": 0,
+       "floats": {
+        "skill_grants_apply_X_decay_on_hit_with_non_herald_attacks": 34,
+        "skill_show_decay_indicator_when_enemies_have_X_decay": 337
+       },
+       "spell_crit_raw": 0
+      },
+      "12": {
+       "additional": {},
+       "attack_crit_raw": 700,
+       "base_multiplier": 0,
+       "floats": {
+        "skill_grants_apply_X_decay_on_hit_with_non_herald_attacks": 39,
+        "skill_show_decay_indicator_when_enemies_have_X_decay": 388
+       },
+       "spell_crit_raw": 0
+      },
+      "13": {
+       "additional": {},
+       "attack_crit_raw": 700,
+       "base_multiplier": 0,
+       "floats": {
+        "skill_grants_apply_X_decay_on_hit_with_non_herald_attacks": 45,
+        "skill_show_decay_indicator_when_enemies_have_X_decay": 446
+       },
+       "spell_crit_raw": 0
+      },
+      "14": {
+       "additional": {},
+       "attack_crit_raw": 700,
+       "base_multiplier": 0,
+       "floats": {
+        "skill_grants_apply_X_decay_on_hit_with_non_herald_attacks": 51,
+        "skill_show_decay_indicator_when_enemies_have_X_decay": 509
+       },
+       "spell_crit_raw": 0
+      },
+      "15": {
+       "additional": {},
+       "attack_crit_raw": 700,
+       "base_multiplier": 0,
+       "floats": {
+        "skill_grants_apply_X_decay_on_hit_with_non_herald_attacks": 58,
+        "skill_show_decay_indicator_when_enemies_have_X_decay": 580
+       },
+       "spell_crit_raw": 0
+      },
+      "16": {
+       "additional": {},
+       "attack_crit_raw": 700,
+       "base_multiplier": 0,
+       "floats": {
+        "skill_grants_apply_X_decay_on_hit_with_non_herald_attacks": 66,
+        "skill_show_decay_indicator_when_enemies_have_X_decay": 659
+       },
+       "spell_crit_raw": 0
+      },
+      "17": {
+       "additional": {},
+       "attack_crit_raw": 700,
+       "base_multiplier": 0,
+       "floats": {
+        "skill_grants_apply_X_decay_on_hit_with_non_herald_attacks": 75,
+        "skill_show_decay_indicator_when_enemies_have_X_decay": 747
+       },
+       "spell_crit_raw": 0
+      },
+      "18": {
+       "additional": {},
+       "attack_crit_raw": 700,
+       "base_multiplier": 0,
+       "floats": {
+        "skill_grants_apply_X_decay_on_hit_with_non_herald_attacks": 85,
+        "skill_show_decay_indicator_when_enemies_have_X_decay": 845
+       },
+       "spell_crit_raw": 0
+      },
+      "19": {
+       "additional": {},
+       "attack_crit_raw": 700,
+       "base_multiplier": 0,
+       "floats": {
+        "skill_grants_apply_X_decay_on_hit_with_non_herald_attacks": 95,
+        "skill_show_decay_indicator_when_enemies_have_X_decay": 955
+       },
+       "spell_crit_raw": 0
+      },
+      "2": {
+       "additional": {},
+       "attack_crit_raw": 700,
+       "base_multiplier": 0,
+       "floats": {
+        "skill_grants_apply_X_decay_on_hit_with_non_herald_attacks": 5,
+        "skill_show_decay_indicator_when_enemies_have_X_decay": 55
+       },
+       "spell_crit_raw": 0
+      },
+      "20": {
+       "additional": {},
+       "attack_crit_raw": 700,
+       "base_multiplier": 0,
+       "floats": {
+        "skill_grants_apply_X_decay_on_hit_with_non_herald_attacks": 108,
+        "skill_show_decay_indicator_when_enemies_have_X_decay": 1076
+       },
+       "spell_crit_raw": 0
+      },
+      "21": {
+       "additional": {},
+       "attack_crit_raw": 700,
+       "base_multiplier": 0,
+       "floats": {
+        "skill_grants_apply_X_decay_on_hit_with_non_herald_attacks": 121,
+        "skill_show_decay_indicator_when_enemies_have_X_decay": 1213
+       },
+       "spell_crit_raw": 0
+      },
+      "22": {
+       "additional": {},
+       "attack_crit_raw": 700,
+       "base_multiplier": 0,
+       "floats": {
+        "skill_grants_apply_X_decay_on_hit_with_non_herald_attacks": 136,
+        "skill_show_decay_indicator_when_enemies_have_X_decay": 1365
+       },
+       "spell_crit_raw": 0
+      },
+      "23": {
+       "additional": {},
+       "attack_crit_raw": 700,
+       "base_multiplier": 0,
+       "floats": {
+        "skill_grants_apply_X_decay_on_hit_with_non_herald_attacks": 153,
+        "skill_show_decay_indicator_when_enemies_have_X_decay": 1535
+       },
+       "spell_crit_raw": 0
+      },
+      "24": {
+       "additional": {},
+       "attack_crit_raw": 700,
+       "base_multiplier": 0,
+       "floats": {
+        "skill_grants_apply_X_decay_on_hit_with_non_herald_attacks": 173,
+        "skill_show_decay_indicator_when_enemies_have_X_decay": 1725
+       },
+       "spell_crit_raw": 0
+      },
+      "25": {
+       "additional": {},
+       "attack_crit_raw": 700,
+       "base_multiplier": 0,
+       "floats": {
+        "skill_grants_apply_X_decay_on_hit_with_non_herald_attacks": 194,
+        "skill_show_decay_indicator_when_enemies_have_X_decay": 1938
+       },
+       "spell_crit_raw": 0
+      },
+      "26": {
+       "additional": {},
+       "attack_crit_raw": 700,
+       "base_multiplier": 0,
+       "floats": {
+        "skill_grants_apply_X_decay_on_hit_with_non_herald_attacks": 218,
+        "skill_show_decay_indicator_when_enemies_have_X_decay": 2177
+       },
+       "spell_crit_raw": 0
+      },
+      "27": {
+       "additional": {},
+       "attack_crit_raw": 700,
+       "base_multiplier": 0,
+       "floats": {
+        "skill_grants_apply_X_decay_on_hit_with_non_herald_attacks": 244,
+        "skill_show_decay_indicator_when_enemies_have_X_decay": 2444
+       },
+       "spell_crit_raw": 0
+      },
+      "28": {
+       "additional": {},
+       "attack_crit_raw": 700,
+       "base_multiplier": 0,
+       "floats": {
+        "skill_grants_apply_X_decay_on_hit_with_non_herald_attacks": 274,
+        "skill_show_decay_indicator_when_enemies_have_X_decay": 2745
+       },
+       "spell_crit_raw": 0
+      },
+      "29": {
+       "additional": {},
+       "attack_crit_raw": 700,
+       "base_multiplier": 0,
+       "floats": {
+        "skill_grants_apply_X_decay_on_hit_with_non_herald_attacks": 308,
+        "skill_show_decay_indicator_when_enemies_have_X_decay": 3082
+       },
+       "spell_crit_raw": 0
+      },
+      "3": {
+       "additional": {},
+       "attack_crit_raw": 700,
+       "base_multiplier": 0,
+       "floats": {
+        "skill_grants_apply_X_decay_on_hit_with_non_herald_attacks": 7,
+        "skill_show_decay_indicator_when_enemies_have_X_decay": 74
+       },
+       "spell_crit_raw": 0
+      },
+      "30": {
+       "additional": {},
+       "attack_crit_raw": 700,
+       "base_multiplier": 0,
+       "floats": {
+        "skill_grants_apply_X_decay_on_hit_with_non_herald_attacks": 346,
+        "skill_show_decay_indicator_when_enemies_have_X_decay": 3461
+       },
+       "spell_crit_raw": 0
+      },
+      "31": {
+       "additional": {},
+       "attack_crit_raw": 700,
+       "base_multiplier": 0,
+       "floats": {
+        "skill_grants_apply_X_decay_on_hit_with_non_herald_attacks": 389,
+        "skill_show_decay_indicator_when_enemies_have_X_decay": 3888
+       },
+       "spell_crit_raw": 0
+      },
+      "32": {
+       "additional": {},
+       "attack_crit_raw": 700,
+       "base_multiplier": 0,
+       "floats": {
+        "skill_grants_apply_X_decay_on_hit_with_non_herald_attacks": 437,
+        "skill_show_decay_indicator_when_enemies_have_X_decay": 4368
+       },
+       "spell_crit_raw": 0
+      },
+      "33": {
+       "additional": {},
+       "attack_crit_raw": 700,
+       "base_multiplier": 0,
+       "floats": {
+        "skill_grants_apply_X_decay_on_hit_with_non_herald_attacks": 491,
+        "skill_show_decay_indicator_when_enemies_have_X_decay": 4910
+       },
+       "spell_crit_raw": 0
+      },
+      "34": {
+       "additional": {},
+       "attack_crit_raw": 700,
+       "base_multiplier": 0,
+       "floats": {
+        "skill_grants_apply_X_decay_on_hit_with_non_herald_attacks": 552,
+        "skill_show_decay_indicator_when_enemies_have_X_decay": 5520
+       },
+       "spell_crit_raw": 0
+      },
+      "35": {
+       "additional": {},
+       "attack_crit_raw": 700,
+       "base_multiplier": 0,
+       "floats": {
+        "skill_grants_apply_X_decay_on_hit_with_non_herald_attacks": 621,
+        "skill_show_decay_indicator_when_enemies_have_X_decay": 6210
+       },
+       "spell_crit_raw": 0
+      },
+      "36": {
+       "additional": {},
+       "attack_crit_raw": 700,
+       "base_multiplier": 0,
+       "floats": {
+        "skill_grants_apply_X_decay_on_hit_with_non_herald_attacks": 699,
+        "skill_show_decay_indicator_when_enemies_have_X_decay": 6989
+       },
+       "spell_crit_raw": 0
+      },
+      "37": {
+       "additional": {},
+       "attack_crit_raw": 700,
+       "base_multiplier": 0,
+       "floats": {
+        "skill_grants_apply_X_decay_on_hit_with_non_herald_attacks": 787,
+        "skill_show_decay_indicator_when_enemies_have_X_decay": 7870
+       },
+       "spell_crit_raw": 0
+      },
+      "38": {
+       "additional": {},
+       "attack_crit_raw": 700,
+       "base_multiplier": 0,
+       "floats": {
+        "skill_grants_apply_X_decay_on_hit_with_non_herald_attacks": 887,
+        "skill_show_decay_indicator_when_enemies_have_X_decay": 8868
+       },
+       "spell_crit_raw": 0
+      },
+      "39": {
+       "additional": {},
+       "attack_crit_raw": 700,
+       "base_multiplier": 0,
+       "floats": {
+        "skill_grants_apply_X_decay_on_hit_with_non_herald_attacks": 1000,
+        "skill_show_decay_indicator_when_enemies_have_X_decay": 9998
+       },
+       "spell_crit_raw": 0
+      },
+      "4": {
+       "additional": {},
+       "attack_crit_raw": 700,
+       "base_multiplier": 0,
+       "floats": {
+        "skill_grants_apply_X_decay_on_hit_with_non_herald_attacks": 10,
+        "skill_show_decay_indicator_when_enemies_have_X_decay": 96
+       },
+       "spell_crit_raw": 0
+      },
+      "40": {
+       "additional": {},
+       "attack_crit_raw": 700,
+       "base_multiplier": 0,
+       "floats": {
+        "skill_grants_apply_X_decay_on_hit_with_non_herald_attacks": 1128,
+        "skill_show_decay_indicator_when_enemies_have_X_decay": 11281
+       },
+       "spell_crit_raw": 0
+      },
+      "5": {
+       "additional": {},
+       "attack_crit_raw": 700,
+       "base_multiplier": 0,
+       "floats": {
+        "skill_grants_apply_X_decay_on_hit_with_non_herald_attacks": 12,
+        "skill_show_decay_indicator_when_enemies_have_X_decay": 120
+       },
+       "spell_crit_raw": 0
+      },
+      "6": {
+       "additional": {},
+       "attack_crit_raw": 700,
+       "base_multiplier": 0,
+       "floats": {
+        "skill_grants_apply_X_decay_on_hit_with_non_herald_attacks": 15,
+        "skill_show_decay_indicator_when_enemies_have_X_decay": 148
+       },
+       "spell_crit_raw": 0
+      },
+      "7": {
+       "additional": {},
+       "attack_crit_raw": 700,
+       "base_multiplier": 0,
+       "floats": {
+        "skill_grants_apply_X_decay_on_hit_with_non_herald_attacks": 18,
+        "skill_show_decay_indicator_when_enemies_have_X_decay": 178
+       },
+       "spell_crit_raw": 0
+      },
+      "8": {
+       "additional": {},
+       "attack_crit_raw": 700,
+       "base_multiplier": 0,
+       "floats": {
+        "skill_grants_apply_X_decay_on_hit_with_non_herald_attacks": 21,
+        "skill_show_decay_indicator_when_enemies_have_X_decay": 212
+       },
+       "spell_crit_raw": 0
+      },
+      "9": {
+       "additional": {},
+       "attack_crit_raw": 700,
+       "base_multiplier": 0,
+       "floats": {
+        "skill_grants_apply_X_decay_on_hit_with_non_herald_attacks": 25,
+        "skill_show_decay_indicator_when_enemies_have_X_decay": 249
+       },
+       "spell_crit_raw": 0
+      }
+     },
+     "part": 1,
+     "set_id": "HeraldOfChayulaPlayer"
+    },
+    {
+     "constants": {
+      "active_skill_base_area_of_effect_radius": 20,
+      "attack_maximum_action_distance_+": 120,
+      "movement_speed_+%_final_while_performing_action": -70,
+      "movement_speed_acceleration_+%_per_second_while_performing_action": 160,
+      "movement_speed_while_performing_action_locked_duration_%": 50,
+      "skill_deal_X_chaos_damage_per_decay_consumed": 1,
+      "skill_specific_stat_description_mode": 1,
+      "snap_maximum_proliferation_depth": 1,
+      "snap_proliferation_base_delay_ms": 50,
+      "snap_proliferation_delay_range_ms": 200
+     },
+     "ignored": [
+      "skill_desired_amount_override",
+      "skill_grants_apply_X_decay_on_hit_with_non_herald_attacks",
+      "skill_show_decay_indicator_when_enemies_have_X_decay",
+      "base_deal_no_damage"
+     ],
+     "implicit": [
+      "can_perform_skill_while_moving",
+      "is_area_damage",
+      "base_skill_show_average_damage_instead_of_dps",
+      "attack_is_not_melee_override",
+      "skill_can_add_multiple_charges_per_action",
+      "replace_main_hand_unarmed_attack_stats_with_nothing_type",
+      "display_statset_hide_usage_stats",
+      "global_always_hit",
+      "secondary_skill_triggered_by_primary_skill_of_gem",
+      "cannot_inflict_decay"
+     ],
+     "levels": {
+      "1": {
+       "additional": {},
+       "attack_crit_raw": 700,
+       "base_multiplier": 0,
+       "floats": {},
+       "spell_crit_raw": 0
+      },
+      "10": {
+       "additional": {},
+       "attack_crit_raw": 700,
+       "base_multiplier": 0,
+       "floats": {},
+       "spell_crit_raw": 0
+      },
+      "11": {
+       "additional": {},
+       "attack_crit_raw": 700,
+       "base_multiplier": 0,
+       "floats": {},
+       "spell_crit_raw": 0
+      },
+      "12": {
+       "additional": {},
+       "attack_crit_raw": 700,
+       "base_multiplier": 0,
+       "floats": {},
+       "spell_crit_raw": 0
+      },
+      "13": {
+       "additional": {},
+       "attack_crit_raw": 700,
+       "base_multiplier": 0,
+       "floats": {},
+       "spell_crit_raw": 0
+      },
+      "14": {
+       "additional": {},
+       "attack_crit_raw": 700,
+       "base_multiplier": 0,
+       "floats": {},
+       "spell_crit_raw": 0
+      },
+      "15": {
+       "additional": {},
+       "attack_crit_raw": 700,
+       "base_multiplier": 0,
+       "floats": {},
+       "spell_crit_raw": 0
+      },
+      "16": {
+       "additional": {},
+       "attack_crit_raw": 700,
+       "base_multiplier": 0,
+       "floats": {},
+       "spell_crit_raw": 0
+      },
+      "17": {
+       "additional": {},
+       "attack_crit_raw": 700,
+       "base_multiplier": 0,
+       "floats": {},
+       "spell_crit_raw": 0
+      },
+      "18": {
+       "additional": {},
+       "attack_crit_raw": 700,
+       "base_multiplier": 0,
+       "floats": {},
+       "spell_crit_raw": 0
+      },
+      "19": {
+       "additional": {},
+       "attack_crit_raw": 700,
+       "base_multiplier": 0,
+       "floats": {},
+       "spell_crit_raw": 0
+      },
+      "2": {
+       "additional": {},
+       "attack_crit_raw": 700,
+       "base_multiplier": 0,
+       "floats": {},
+       "spell_crit_raw": 0
+      },
+      "20": {
+       "additional": {},
+       "attack_crit_raw": 700,
+       "base_multiplier": 0,
+       "floats": {},
+       "spell_crit_raw": 0
+      },
+      "21": {
+       "additional": {},
+       "attack_crit_raw": 700,
+       "base_multiplier": 0,
+       "floats": {},
+       "spell_crit_raw": 0
+      },
+      "22": {
+       "additional": {},
+       "attack_crit_raw": 700,
+       "base_multiplier": 0,
+       "floats": {},
+       "spell_crit_raw": 0
+      },
+      "23": {
+       "additional": {},
+       "attack_crit_raw": 700,
+       "base_multiplier": 0,
+       "floats": {},
+       "spell_crit_raw": 0
+      },
+      "24": {
+       "additional": {},
+       "attack_crit_raw": 700,
+       "base_multiplier": 0,
+       "floats": {},
+       "spell_crit_raw": 0
+      },
+      "25": {
+       "additional": {},
+       "attack_crit_raw": 700,
+       "base_multiplier": 0,
+       "floats": {},
+       "spell_crit_raw": 0
+      },
+      "26": {
+       "additional": {},
+       "attack_crit_raw": 700,
+       "base_multiplier": 0,
+       "floats": {},
+       "spell_crit_raw": 0
+      },
+      "27": {
+       "additional": {},
+       "attack_crit_raw": 700,
+       "base_multiplier": 0,
+       "floats": {},
+       "spell_crit_raw": 0
+      },
+      "28": {
+       "additional": {},
+       "attack_crit_raw": 700,
+       "base_multiplier": 0,
+       "floats": {},
+       "spell_crit_raw": 0
+      },
+      "29": {
+       "additional": {},
+       "attack_crit_raw": 700,
+       "base_multiplier": 0,
+       "floats": {},
+       "spell_crit_raw": 0
+      },
+      "3": {
+       "additional": {},
+       "attack_crit_raw": 700,
+       "base_multiplier": 0,
+       "floats": {},
+       "spell_crit_raw": 0
+      },
+      "30": {
+       "additional": {},
+       "attack_crit_raw": 700,
+       "base_multiplier": 0,
+       "floats": {},
+       "spell_crit_raw": 0
+      },
+      "31": {
+       "additional": {},
+       "attack_crit_raw": 700,
+       "base_multiplier": 0,
+       "floats": {},
+       "spell_crit_raw": 0
+      },
+      "32": {
+       "additional": {},
+       "attack_crit_raw": 700,
+       "base_multiplier": 0,
+       "floats": {},
+       "spell_crit_raw": 0
+      },
+      "33": {
+       "additional": {},
+       "attack_crit_raw": 700,
+       "base_multiplier": 0,
+       "floats": {},
+       "spell_crit_raw": 0
+      },
+      "34": {
+       "additional": {},
+       "attack_crit_raw": 700,
+       "base_multiplier": 0,
+       "floats": {},
+       "spell_crit_raw": 0
+      },
+      "35": {
+       "additional": {},
+       "attack_crit_raw": 700,
+       "base_multiplier": 0,
+       "floats": {},
+       "spell_crit_raw": 0
+      },
+      "36": {
+       "additional": {},
+       "attack_crit_raw": 700,
+       "base_multiplier": 0,
+       "floats": {},
+       "spell_crit_raw": 0
+      },
+      "37": {
+       "additional": {},
+       "attack_crit_raw": 700,
+       "base_multiplier": 0,
+       "floats": {},
+       "spell_crit_raw": 0
+      },
+      "38": {
+       "additional": {},
+       "attack_crit_raw": 700,
+       "base_multiplier": 0,
+       "floats": {},
+       "spell_crit_raw": 0
+      },
+      "39": {
+       "additional": {},
+       "attack_crit_raw": 700,
+       "base_multiplier": 0,
+       "floats": {},
+       "spell_crit_raw": 0
+      },
+      "4": {
+       "additional": {},
+       "attack_crit_raw": 700,
+       "base_multiplier": 0,
+       "floats": {},
+       "spell_crit_raw": 0
+      },
+      "40": {
+       "additional": {},
+       "attack_crit_raw": 700,
+       "base_multiplier": 0,
+       "floats": {},
+       "spell_crit_raw": 0
+      },
+      "5": {
+       "additional": {},
+       "attack_crit_raw": 700,
+       "base_multiplier": 0,
+       "floats": {},
+       "spell_crit_raw": 0
+      },
+      "6": {
+       "additional": {},
+       "attack_crit_raw": 700,
+       "base_multiplier": 0,
+       "floats": {},
+       "spell_crit_raw": 0
+      },
+      "7": {
+       "additional": {},
+       "attack_crit_raw": 700,
+       "base_multiplier": 0,
+       "floats": {},
+       "spell_crit_raw": 0
+      },
+      "8": {
+       "additional": {},
+       "attack_crit_raw": 700,
+       "base_multiplier": 0,
+       "floats": {},
+       "spell_crit_raw": 0
+      },
+      "9": {
+       "additional": {},
+       "attack_crit_raw": 700,
+       "base_multiplier": 0,
+       "floats": {},
+       "spell_crit_raw": 0
+      }
+     },
+     "part": 2,
+     "set_id": "HeraldOfChayulaExplosionPlayer"
+    }
+   ],
+   "types": [
+    "Area",
+    "Attack",
+    "AttackInPlace",
+    "Buff",
+    "Chaos",
+    "HasReservation",
+    "Herald",
+    "Hit",
+    "NoAttackOrCastTime",
+    "NonWeaponAttack",
+    "OngoingSkill",
+    "Persistent",
+    "UseGlobalStats"
+   ]
+  }
+ },
+ "gem": "HeraldOfChayula",
+ "popups": {
+  "Consume": "Multiple effects on enemies can be Consumed. Only one Consumption benefit can occur at once, and Consumption effects from Skills will take priority over those from other sources.\r\n\r\nConsuming a [Debuff] on an enemy causes the enemy to be immune to that [Debuff] for 1 second.\r\n\r\nSome effects allow [Debuff|Debuffs] you inflict to be Consumed multiple times before actually being removed. In these cases, the enemy does not become immune until the [Debuff] has been Consumed enough times to fully remove it.",
+  "Decay": "Decay is a [Debuff] that is applied to enemies by a number of [Chaos] skills. \r\n\r\nDecay does not inherently affect the target, but several skills which inflict damage over time can remove Decay from the target to deal higher damage until all the Decay is depleted.\r\n\r\nDecay is displayed as purple cracks on an enemy, and being fully Decayed indicates that you can use a Decay removing skill for at least 3 seconds.",
+  "Herald": "Herald Skills are a type of [Persistent] [Buff] that grant powerful effects on killing enemies.",
+  "KillingBlow": "A Killing Blow is any [Hit|Hit] which successfully reduces a target to zero Life, killing them. Damage over time cannot cause Killing Blows."
+ },
+ "schema": "catalog.dreamers_wrath/1",
+ "sources": {
+  "bundles": {
+   "Folders/data/20/balance.datc64.bundle.bin": "e0d04deab4353f57f72fa19dce0161ee58ce06bef0d3772998572e87205632d4",
+   "Folders/data/28/balance.datc64.bundle.bin": "f36eeff2fda59a2f65c42e0d54ca652eac7e98e3e0b333b4891269e145b917f9",
+   "Folders/data/2A/balance.datc64.bundle.bin": "4e33968a6f32aba773bed346256a1cc88a7559ee1c5a2a9aa652ecabbacada0f",
+   "Folders/data/32/balance.datc64.bundle.bin": "5214094f9fcfb6e04c1f0db28ea4bf7582c5b943feb4dfd61df396cb2911800d",
+   "Folders/data/5D/balance.datc64.bundle.bin": "3a61290cfd8fac5f17068c8453c6cc56f7169bbccf6196d649be52d7172b7129",
+   "Folders/data/61/balance.datc64.bundle.bin": "d23053dfe5ee4f2ed4bc18ef8dd5a21f4c4d4a8c2fc37c2f75acaebd57ca165f",
+   "Folders/data/6F/statdescriptions.bundle.bin": "6077983d49b9df919207fbacf49585cb23e488c6c7006645eb03ab4ca060eeff",
+   "Folders/data/8D/balance.datc64.bundle.bin": "8c2bfcbdca52021b1cb5f6e3b79ea6e94718d66b85278de22cfeb3fb253b1594",
+   "Folders/data/A0/balance.datc64.bundle.bin": "a8b5341f1b3995ee4995900a51f40bf385c838e33b566c88701ef06058d40f96",
+   "Folders/data/D0/balance.datc64.bundle.bin": "51eafc53f6928d9db45daef713e5f3dd996fa535b24aa62f10223a009afdfc5a",
+   "Folders/data/statdescriptions.bundle.bin": "f567100bf599f041e1d31704564729fc571a4b81bd1636ecfdf1cd019829ae17",
+   "_.index.bin": "9602bed98e9179312edc077a0920d33fc4bb345caf34ca7cfb77f8a6d275f983"
+  },
+  "files": {
+   "Data/Balance/ActiveSkillType.datc64": "f7c207a1138c18657ee7ada1a4307bc438030408199fb79bcf558ffb176c5a64",
+   "Data/Balance/ActiveSkills.datc64": "b3830d34467ccd92ab9f4d69f88e453592fa0374d2b1ee920f9a882c3c88a458",
+   "Data/Balance/BuffDefinitions.datc64": "e63965204d4703b3896126517dea6aeba93db582c4f1c3a9e91da7fad046b181",
+   "Data/Balance/GemEffects.datc64": "f3bbbee06eff57d257119554f59d6610b88d843a4992e7173e260079cb7a3e0d",
+   "Data/Balance/GrantedEffectStatSets.datc64": "eef245d0f393ed4f9c7e1881923f7d670f1f8b477c11a728ca94e0c8c2abca29",
+   "Data/Balance/GrantedEffectStatSetsPerLevel.datc64": "78ed5d623ec682e0c8fe3c604762aa725812ba89a853b18852eaadc030b9a395",
+   "Data/Balance/GrantedEffects.datc64": "52e21159f520c95c43254bb711b2c531daebd048b6b388120517ff6c8640ad3f",
+   "Data/Balance/GrantedEffectsPerLevel.datc64": "7c1c8dcf2add4206b4fb27dcc5492cde367e642a048ab64f83386e5f255f2930",
+   "Data/Balance/KeywordPopups.datc64": "37a4916835214a09dbbec4568c62bdbfc367a571ce0520b9461a1e126ea29f2c",
+   "Data/Balance/Stats.datc64": "2b4fa19b6a51eb1f2d4611fb33e295c07810be9a64fe1a1edd211cd0b5705091",
+   "Data/StatDescriptions/specific_skill_stat_descriptions/herald_of_chayula.csd": "2580a34cc3ae2d5db9e84d73879e824f1799102373b97bd3490ea9614313c915",
+   "Data/StatDescriptions/specific_skill_stat_descriptions/herald_of_chayula_active.csd": "4526b9b941db1c9d8e7e6909eb4ffa5f2d4e85e7c2361cd30a4877d2d28a137f"
+  },
+  "schema_sha256": "b7b9b258b4eab7631890c5d75814ca0b4b25aaea7470f6549ee0fbad80e0006c",
+  "steam_build": "27491293",
+  "tools": {
+   "node-win-x64": "22.16.0",
+   "ooz-wasm": "2.0.0",
+   "pathofexile-dat": "16.1.1",
+   "pathofexile-dat-schema": "8.0.0"
+  }
+ },
+ "texts": {
+  "active_use": "Causes Herald of Chayula to Explode on [Decay|Decayed] target",
+  "explosion_on_killing_blow": "[Attack|Attack] [KillingBlow|Killing Blows] on targets with [Decay] cause an Explosion",
+  "proliferation": "Explosions cause further explosions when [Hit|Hitting] [Decay|Decayed] targets, up to {0} times"
+ },
+ "wording": {
+  "active_skill_area_of_effect_radius": "Explosion radius@{0}m",
+  "cannot_inflict_decay": "",
+  "herald_of_chayula_active_maximum_proliferation_depth": "Explosions cause further explosions when [Hit|Hitting] [Decay|Decayed] targets, up to {0} times",
+  "skill_deal_X_chaos_damage_per_decay_consumed": "Deals {0} [Chaos] damage per [Decay] [Consume|Consumed]",
+  "skill_grants_apply_X_decay_on_hit_with_non_herald_attacks": "Non-[Herald] [Attack] [Hit|Hits] inflict {0} [Decay]",
+  "skill_specific_stat_description_mode": "[Attack|Attack] [KillingBlow|Killing Blows] on targets with [Decay] cause an Explosion"
+ }
+}

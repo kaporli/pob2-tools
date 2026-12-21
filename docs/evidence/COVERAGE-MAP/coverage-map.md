@@ -11,19 +11,19 @@ Steam build 27491293, schema `b7b9b258b4eab7631890c5d75814ca0b4b25aaea7470f6549e
 
 | Category | Coverage | modeled | partial | conditional | neutral | ignored | gate | missing | Units |
 |---|---|---|---|---|---|---|---|---|---|
-| overall (pooled) | 25.25% | 7288 | 386 | 665 | 34 | 102 | 2 | 20390 | 28867 |
-| skills | 9.95% | 755 | 12 | 0 | 0 | 0 | 0 | 6818 | 7585 |
+| overall (pooled) | 25.26% | 7293 | 386 | 665 | 34 | 102 | 2 | 20385 | 28867 |
+| skills | 10.02% | 760 | 12 | 0 | 0 | 0 | 0 | 6813 | 7585 |
 | supports | 9.82% | 152 | 10 | 0 | 34 | 102 | 2 | 1248 | 1548 |
 | mods | 31.75% | 4196 | 315 | 302 | 0 | 0 | 0 | 8404 | 13217 |
 | passives | 33.53% | 2185 | 49 | 363 | 0 | 0 | 0 | 3920 | 6517 |
-| balanced (mean of the four) | 21.26% | | | | | | | | |
-| mechanic families (mean) | 20.35% | | | | | | | | |
+| balanced (mean of the four) | 21.28% | | | | | | | | |
+| mechanic families (mean) | 20.36% | | | | | | | | |
 
 ## Entities
 
 | Category | Modeled | Partial | Missing | Total |
 |---|---|---|---|---|
-| skills | 2 | 281 | 436 | 719 |
+| skills | 2 | 282 | 435 | 719 |
 | supports | 27 | 104 | 654 | 785 |
 
 ## Groups
@@ -31,7 +31,7 @@ Steam build 27491293, schema `b7b9b258b4eab7631890c5d75814ca0b4b25aaea7470f6549e
 | Category | Group | Coverage | Units |
 |---|---|---|---|
 | skills | ascendancy delivery | 4.57% | 328 |
-| skills | ascendancy effect | 0.00% | 194 |
+| skills | ascendancy effect | 2.58% | 194 |
 | skills | ascendancy hit | 30.30% | 33 |
 | skills | ascendancy trigger | 0.00% | 6 |
 | skills | gem delivery | 2.18% | 1605 |
@@ -88,7 +88,7 @@ Steam build 27491293, schema `b7b9b258b4eab7631890c5d75814ca0b4b25aaea7470f6549e
 | minions and companions | 21.87% | 404 | 1847 |
 | life, mana and energy shield pools | 67.45% | 1057 | 1567 |
 | triggers and meta skills | 0.26% | 4 | 1536 |
-| auras, buffs and reservation | 2.83% | 43 | 1519 |
+| auras, buffs and reservation | 3.16% | 48 | 1519 |
 | light, visuals and other utility | 0.00% | 0 | 1235 |
 | accuracy, hit chance and weapon rules | 72.82% | 852 | 1170 |
 | leech, regeneration and recovery | 0.00% | 0 | 1168 |
@@ -124,7 +124,7 @@ Steam build 27491293, schema `b7b9b258b4eab7631890c5d75814ca0b4b25aaea7470f6549e
 
 | Rank | Work package | Stats | Units | Skills / supports / mods / passives | Most common reason |
 |---|---|---|---|---|---|
-| 1 | auras, buffs and reservation | 616 | 1476 | 944 / 46 / 316 / 170 | auras, buffs and reservation: the engine has no effect model |
+| 1 | auras, buffs and reservation | 613 | 1471 | 939 / 46 / 316 / 170 | auras, buffs and reservation: the engine has no effect model |
 | 2 | triggers and meta skills | 603 | 1532 | 1255 / 187 / 38 / 52 | triggers and meta skills: the engine has no delivery model |
 | 3 | minions and companions | 601 | 1443 | 583 / 126 / 507 / 227 | minions and companions: the minion model does not read this stat |
 | 4 | charges and resource economy | 391 | 857 | 137 / 102 / 389 / 229 | open subject |

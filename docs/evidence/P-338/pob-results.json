@@ -1,0 +1,370 @@
+{
+ "all": {
+  "character_level": 80,
+  "explosion": {
+   "high": {
+    "avg": 357.588,
+    "chaos_max": 308,
+    "crit": 14,
+    "hit": 100,
+    "multi": 2.15
+   },
+   "level": 18,
+   "low": {
+    "avg": 178.794,
+    "chaos_max": 154,
+    "crit": 14,
+    "hit": 100,
+    "multi": 2.15
+   }
+  },
+  "nodes": [
+   [
+    168,
+    "13% increased Chaos Damage"
+   ],
+   [
+    279,
+    "10% increased Attack Damage"
+   ],
+   [
+    380,
+    "10% increased Damage"
+   ],
+   [
+    6121,
+    "10% increased Area Damage"
+   ],
+   [
+    129,
+    "15% increased Critical Damage Bonus"
+   ],
+   [
+    20,
+    "3% increased Attack Speed"
+   ],
+   [
+    206,
+    "3% increased Attack Speed"
+   ]
+  ],
+  "wrath": {
+   "AverageHit": 0,
+   "CritChance": 0,
+   "CritMultiplier": 2.15,
+   "HitChance": 100,
+   "Speed": 1.06,
+   "Time": 0.94339622641509
+  },
+  "wrath_level": 18
+ },
+ "area_damage": {
+  "character_level": 80,
+  "explosion": {
+   "high": {
+    "avg": 275.88,
+    "chaos_max": 242,
+    "crit": 14,
+    "hit": 100,
+    "multi": 2
+   },
+   "level": 18,
+   "low": {
+    "avg": 137.94,
+    "chaos_max": 121,
+    "crit": 14,
+    "hit": 100,
+    "multi": 2
+   }
+  },
+  "nodes": [
+   [
+    6121,
+    "10% increased Area Damage"
+   ]
+  ],
+  "wrath": {
+   "AverageHit": 0,
+   "CritChance": 0,
+   "CritMultiplier": 2,
+   "HitChance": 100,
+   "Speed": 1,
+   "Time": 1
+  },
+  "wrath_level": 18
+ },
+ "attack_damage": {
+  "character_level": 80,
+  "explosion": {
+   "high": {
+    "avg": 275.88,
+    "chaos_max": 242,
+    "crit": 14,
+    "hit": 100,
+    "multi": 2
+   },
+   "level": 18,
+   "low": {
+    "avg": 137.94,
+    "chaos_max": 121,
+    "crit": 14,
+    "hit": 100,
+    "multi": 2
+   }
+  },
+  "nodes": [
+   [
+    279,
+    "10% increased Attack Damage"
+   ]
+  ],
+  "wrath": {
+   "AverageHit": 0,
+   "CritChance": 0,
+   "CritMultiplier": 2,
+   "HitChance": 100,
+   "Speed": 1,
+   "Time": 1
+  },
+  "wrath_level": 18
+ },
+ "attack_speed": {
+  "character_level": 80,
+  "explosion": {
+   "high": {
+    "avg": 253.08,
+    "chaos_max": 222,
+    "crit": 14,
+    "hit": 100,
+    "multi": 2
+   },
+   "level": 18,
+   "low": {
+    "avg": 126.54,
+    "chaos_max": 111,
+    "crit": 14,
+    "hit": 100,
+    "multi": 2
+   }
+  },
+  "nodes": [
+   [
+    20,
+    "3% increased Attack Speed"
+   ],
+   [
+    206,
+    "3% increased Attack Speed"
+   ]
+  ],
+  "wrath": {
+   "AverageHit": 0,
+   "CritChance": 0,
+   "CritMultiplier": 2,
+   "HitChance": 100,
+   "Speed": 1.06,
+   "Time": 0.94339622641509
+  },
+  "wrath_level": 18
+ },
+ "base": {
+  "character_level": 80,
+  "explosion": {
+   "high": {
+    "avg": 253.08,
+    "chaos_max": 222,
+    "crit": 14,
+    "hit": 100,
+    "multi": 2
+   },
+   "level": 18,
+   "low": {
+    "avg": 126.54,
+    "chaos_max": 111,
+    "crit": 14,
+    "hit": 100,
+    "multi": 2
+   }
+  },
+  "nodes": [],
+  "wrath": {
+   "AverageHit": 0,
+   "CritChance": 0,
+   "CritMultiplier": 2,
+   "HitChance": 100,
+   "Speed": 1,
+   "Time": 1
+  },
+  "wrath_level": 18
+ },
+ "base_level_100": {
+  "character_level": 100,
+  "explosion": {
+   "high": {
+    "avg": 253.08,
+    "chaos_max": 222,
+    "crit": 14,
+    "hit": 100,
+    "multi": 2
+   },
+   "level": 20,
+   "low": {
+    "avg": 126.54,
+    "chaos_max": 111,
+    "crit": 14,
+    "hit": 100,
+    "multi": 2
+   }
+  },
+  "nodes": [],
+  "wrath": {
+   "AverageHit": 0,
+   "CritChance": 0,
+   "CritMultiplier": 2,
+   "HitChance": 100,
+   "Speed": 1,
+   "Time": 1
+  },
+  "wrath_level": 20
+ },
+ "chaos_damage": {
+  "character_level": 80,
+  "explosion": {
+   "high": {
+    "avg": 282.72,
+    "chaos_max": 248,
+    "crit": 14,
+    "hit": 100,
+    "multi": 2
+   },
+   "level": 18,
+   "low": {
+    "avg": 141.36,
+    "chaos_max": 124,
+    "crit": 14,
+    "hit": 100,
+    "multi": 2
+   }
+  },
+  "nodes": [
+   [
+    168,
+    "13% increased Chaos Damage"
+   ]
+  ],
+  "wrath": {
+   "AverageHit": 0,
+   "CritChance": 0,
+   "CritMultiplier": 2,
+   "HitChance": 100,
+   "Speed": 1,
+   "Time": 1
+  },
+  "wrath_level": 18
+ },
+ "crit_multiplier": {
+  "character_level": 80,
+  "explosion": {
+   "high": {
+    "avg": 257.742,
+    "chaos_max": 222,
+    "crit": 14,
+    "hit": 100,
+    "multi": 2.15
+   },
+   "level": 18,
+   "low": {
+    "avg": 128.871,
+    "chaos_max": 111,
+    "crit": 14,
+    "hit": 100,
+    "multi": 2.15
+   }
+  },
+  "nodes": [
+   [
+    129,
+    "15% increased Critical Damage Bonus"
+   ]
+  ],
+  "wrath": {
+   "AverageHit": 0,
+   "CritChance": 0,
+   "CritMultiplier": 2.15,
+   "HitChance": 100,
+   "Speed": 1,
+   "Time": 1
+  },
+  "wrath_level": 18
+ },
+ "damage": {
+  "character_level": 80,
+  "explosion": {
+   "high": {
+    "avg": 275.88,
+    "chaos_max": 242,
+    "crit": 14,
+    "hit": 100,
+    "multi": 2
+   },
+   "level": 18,
+   "low": {
+    "avg": 137.94,
+    "chaos_max": 121,
+    "crit": 14,
+    "hit": 100,
+    "multi": 2
+   }
+  },
+  "nodes": [
+   [
+    380,
+    "10% increased Damage"
+   ]
+  ],
+  "wrath": {
+   "AverageHit": 0,
+   "CritChance": 0,
+   "CritMultiplier": 2,
+   "HitChance": 100,
+   "Speed": 1,
+   "Time": 1
+  },
+  "wrath_level": 18
+ },
+ "melee_damage_no_effect": {
+  "character_level": 80,
+  "explosion": {
+   "high": {
+    "avg": 253.08,
+    "chaos_max": 222,
+    "crit": 14,
+    "hit": 100,
+    "multi": 2
+   },
+   "level": 18,
+   "low": {
+    "avg": 126.54,
+    "chaos_max": 111,
+    "crit": 14,
+    "hit": 100,
+    "multi": 2
+   }
+  },
+  "nodes": [
+   [
+    1,
+    "10% increased Melee Damage"
+   ]
+  ],
+  "wrath": {
+   "AverageHit": 0,
+   "CritChance": 0,
+   "CritMultiplier": 2,
+   "HitChance": 100,
+   "Speed": 1,
+   "Time": 1
+  },
+  "wrath_level": 18
+ }
+}
