@@ -72,9 +72,9 @@ FAMILIES = (
     ("flasks and charms", "flask and charm charges, effect, duration and use rules",
      _rx(r"flask", r"charm", r"(^|_)tincture", r"(^|_)utility_flask")),
     ("item properties", "item level, requirements, sockets, quality, corruption, swap and equip rules",
-     _rx(r"item_quality", r"quality", r"socket", r"requirement", r"corrupt", r"unmodifiable", r"(^|_)mirrored",
+     _rx(r"item_quality", r"quality", r"socket", r"requirement", r"corrupt(?!ed[ _]blood|ing)", r"unmodifiable", r"(^|_)mirrored",
          r"weapon_swap", r"swap", r"local_.*(range|rarity)", r"(^|_)level_requirement", r"imbued", r"sealed",
-         r"inherent_", r"local_implicit", r"item_found", r"(^|_)grants_", r"has_x_mods")),
+         r"inherent_", r"local_implicit", r"item_found", r"(^|(?<!armour)_)grants_", r"has_x_mods")),
     ("minions and companions", "minion, companion, spectre and ally entities with their own damage, life and skills",
      _rx(r"minion", r"companion", r"spectre", r"(^|_)ally(_|$)", r"allies", r"shade", r"(^|_)command", r"puppet",
          r"skeleton", r"zombie", r"raise_", r"summon", r"familiar", r"(^|_)wolf", r"(^|_)bear(_|$)", r"wyvern",
@@ -207,7 +207,7 @@ SCORED = {
 }
 TRIGGER_READER = "energy trigger model (opt-in, score_trigger)"
 OPT_IN = {"Mana": "combat/mana_model.py (opt-in mana model; the default scorer does not pay mana)"}
-UNSCORED = {"Spirit": "the Spirit pool is computed by combat/defences.py but no score reads it"}
+UNSCORED = {"Spirit": "the Spirit pool is computed by combat/defences.py; only the opt-in spirit model (combat/spirit.py) reads it"}
 RECENTLY_S = 4  # the uptime model's "recently" window (ClientStrings, see docs/specs/condition-uptime.md)
 
 SUPPORT_BUCKETS = ("neutral", "ignored", "gate")
@@ -304,6 +304,26 @@ def elemental_claims():
     return {s: "elemental ailment model (opt-in, score_elemental)" for s in elemental_ailments.VOCAB}
 
 
+def spirit_claims():
+    """{stat id: reader} the opt-in Spirit and reservation model (`combat.spirit`, `ClientScorer(spirit=)`, #351) consumes: the Spirit pool,
+    reservation, efficiency and the reservation stats of skills. The terms the model names unread (`combat.spirit.pool`) are not claimed."""
+    from pob2opt.catalog import spirit_reservation
+    return spirit_reservation.claims()
+
+
+def itemprop_claims(stats):
+    """{stat id: (status, reader, reason)} the opt-in item properties (`catalog.item_properties`, #352) consume. `stats` is the
+    collection's {stat: {"row", "entry"}}. A stat is modeled when a scorer path reads it (rows applied by a consumer, a local weapon
+    stat, the requirement check, the quality limit, the effect of socketed items); the others carry the reason."""
+    from pob2opt.catalog import item_properties
+    return item_properties.claims({s: {"row": v["row"], "entry": v["entry"]} for s, v in stats.items()})
+
+
+# Stat ids the item properties regex matches through their text (socketed skills, corrupted blood, body armour, corrupting cry) that belong to
+# other packages: they fall through to the next family.
+NOT_ITEM_PROPERTIES = re.compile(r"^(generic_ongoing_trigger|body_armour_grants|stone_skin_grants|warcry_triggers_corrupting)|corrupted_blood", re.I)
+
+
 def leech_claims():
     """{stat id: reader} the opt-in leech, regeneration and recovery model (`combat.leech`, `ClientScorer(leech=)`, #354) consumes from
     the nodes and worn items: (modeled, partial) as {stat id: reader} and {stat id: (reader, reason)}. A stat read only for one scope, for the
@@ -316,6 +336,8 @@ def family_of(stat, text=""):
     """(family, package text) of a stat id and its English description."""
     hay = stat + " | " + text
     for name, package, rx in FAMILIES:
+        if name == "item properties" and NOT_ITEM_PROPERTIES.search(stat):
+            continue
         if rx.search(hay):
             return name, package
     return OTHER
@@ -457,8 +479,10 @@ def analyse(data, lex_version=2):
     words = {k: _english(v) for k, v in texts.items()}
     claims_skill, claims_gear = skill_claims(), gear_claims()
     claims_elemental = elemental_claims()
+    claims_itemprops = itemprop_claims(data["stats"])
     claims_leech, claims_leech_partial = leech_claims()
-    claims_skill = {**claims_elemental, **claims_skill}
+    claims_spirit = spirit_claims()
+    claims_skill = {**claims_spirit, **claims_elemental, **claims_skill}
     dep = deployed_claims(data.get("deployables"))
     flask_own, flask_global, flask_part_own, flask_part_global = flask_claims()
     claims_minion_skill, claims_minion_mod = minion_claims()
@@ -478,10 +502,14 @@ def analyse(data, lex_version=2):
                 memo[stat] = ("modeled", claims_elemental[stat], "")
             elif stat in claims_trigger:
                 memo[stat] = ("modeled", claims_trigger[stat], "")
+            elif stat in claims_spirit:
+                memo[stat] = ("modeled", claims_spirit[stat], "")
             elif stat in claims_leech:
                 memo[stat] = ("modeled", claims_leech[stat], "")
             elif stat in claims_leech_partial:
                 memo[stat] = ("partial", *claims_leech_partial[stat])
+            elif stat in claims_itemprops and claims_itemprops[stat][0] == "modeled":
+                memo[stat] = claims_itemprops[stat]
             elif stat in dep["mod_stats"]:
                 memo[stat] = ("modeled", "combat/deployables.py (opt-in deployables model)", "")
             elif k:  # a keystone granted by a node, an item or a jewel arrives as a FLAG row read by the keystone rules

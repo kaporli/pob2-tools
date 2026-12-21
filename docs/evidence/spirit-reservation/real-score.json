@@ -1,0 +1,1365 @@
+{
+ "build": {
+  "class": "Witch",
+  "enemy_level": 82,
+  "level": 90,
+  "skill": "ArcPlayer"
+ },
+ "pins": {
+  "armour": "1b9e2eb9d2b44eb21ca3f4ea8ad4d5d9d4f2b039e932baa1e2f52f0d51f6155b",
+  "buffs": "635f993d59f4eff61b729397ee4a521e2b8c1ea50c53a88ce0acb73a7f7d62d8",
+  "class_base": "01f0657d11f7ebf2140c910f52878de415a4b5ff0d8cca92c041a7aaf318b0cf",
+  "constants": "6eb8b1b7eb8c021a0fcf364441acbaf9d9274976a96a07da3cf2653ddad6ea5b",
+  "conversions": "9011172d1174756786dd947b866c458e3778b5008fb43b830fba6c6b431bbbc4",
+  "cost": "449818cefcbd473b2c59d11bfa110c4af74493e074462e6486812f6a6a5c79d3",
+  "damage": "0635adbb69d0a73de4aa0d215b419ee9a7e89af862ca199ca64de6f657702d9b",
+  "gear": "188fa6d2bc309a14a9ac403fc2868581c096bff8476d9123cda26a1155851af8",
+  "jewels": "23184289b9b7305c429ad3b5ed66d5eb3c7cdd02f4e8007f3eb7798a965ebbed",
+  "keystones": "7501e7ae297df0cab7c58714325a978121d65f8fe40679c028ce07903d6bed72",
+  "marks": "dc2fcfa66e9c8e1a3dfa6bdf146cc02f6a46dcf29a1999ba8dcd1e4a7dcddff0",
+  "monsters": "896307cbabff01851c876ebff0f7f535841f89dc0cf50301e47e99c0d6e4e723",
+  "passives": "1af67a9861fa7615e5af5a8d416f275c684273ab7659644d992952fd00259a86",
+  "profile": "28f6885316bd90f7a37cedb396c44c47c6c057654950bef09e5f0255bb7efb77",
+  "spirit": "9baf7779f67a1b85ddd1371a20cde9d386ed2938a19d85c546e4dd09703368a7",
+  "timing": "d5b9648eb2148c2d5ecf9b455fe4a9f79ec67da413bcd4429b5260136f01b895"
+ },
+ "rows": {
+  "audit": {
+   "aura_skills": 23,
+   "aura_skills_detail": [
+    {
+     "effect": "AlchemistsBoonPlayer",
+     "level": 40,
+     "name": "Alchemist's Boon",
+     "read": 0,
+     "reserves_spirit": 30,
+     "rows": 0,
+     "statements": 2,
+     "types": [
+      "OngoingSkill",
+      "HasReservation",
+      "Buff",
+      "Persistent",
+      "Aura",
+      "AttackInPlace"
+     ],
+     "unread": [
+      [
+       "not a buff statement (no buff phrase in its client text)",
+       2
+      ]
+     ]
+    },
+    {
+     "effect": "ApplyTangmazuSwarmAuraPlayer",
+     "level": 1,
+     "name": "Winged Entropy",
+     "read": 0,
+     "reserves_spirit": null,
+     "rows": 0,
+     "statements": 6,
+     "types": [
+      "Buff",
+      "HasReservation",
+      "Aura",
+      "OngoingSkill",
+      "Persistent",
+      "AffectsPresence",
+      "AttackInPlace"
+     ],
+     "unread": [
+      [
+       "no client text",
+       3
+      ],
+      [
+       "not a buff statement (no buff phrase in its client text)",
+       3
+      ]
+     ]
+    },
+    {
+     "effect": "BlasphemyPlayer",
+     "level": 40,
+     "name": "Blasphemy",
+     "read": 0,
+     "reserves_spirit": 0,
+     "rows": 0,
+     "statements": 1,
+     "types": [
+      "Area",
+      "Buff",
+      "HasReservation",
+      "Aura",
+      "AreaSpell",
+      "OngoingSkill",
+      "Persistent",
+      "Meta",
+      "IsBlasphemy",
+      "AttackInPlace"
+     ],
+     "unread": [
+      [
+       "no client text",
+       1
+      ]
+     ]
+    },
+    {
+     "effect": "BlasphemyRogueExileWitch2",
+     "level": 1,
+     "name": "Blasphemy",
+     "read": 0,
+     "reserves_spirit": 0,
+     "rows": 0,
+     "statements": 2,
+     "types": [
+      "Area",
+      "Buff",
+      "HasReservation",
+      "Aura",
+      "AreaSpell",
+      "OngoingSkill",
+      "Persistent",
+      "Meta",
+      "IsBlasphemy",
+      "AttackInPlace"
+     ],
+     "unread": [
+      [
+       "no client text",
+       2
+      ]
+     ]
+    },
+    {
+     "effect": "CulturalBannerEzomytePlayer",
+     "level": 40,
+     "name": "Ezomyte Standard",
+     "read": 0,
+     "reserves_spirit": null,
+     "rows": 0,
+     "statements": 3,
+     "types": [
+      "OngoingSkill",
+      "HasReservation",
+      "Persistent",
+      "Buff",
+      "NoAttackOrCastTime",
+      "AffectedByCooldownRate",
+      "Area",
+      "Aura",
+      "AreaSpell",
+      "Persistent",
+      "Meta",
+      "IsBlasphemy",
+      "Limit"
+     ],
+     "unread": [
+      [
+       "no client text",
+       2
+      ],
+      [
+       "not a buff statement (no buff phrase in its client text)",
+       1
+      ]
+     ]
+    },
+    {
+     "effect": "DefianceBannerPlayer",
+     "level": 40,
+     "name": "Defiance Banner",
+     "read": 1,
+     "reserves_spirit": null,
+     "rows": 2,
+     "statements": 7,
+     "types": [
+      "Banner",
+      "Area",
+      "Duration",
+      "UsableWhileMoving",
+      "Buff",
+      "Aura",
+      "HasUsageCondition",
+      "UsableWhileShapeshifted",
+      "CanGainGlory"
+     ],
+     "unread": [
+      [
+       "no client text",
+       1
+      ],
+      [
+       "no consumer for <stat>",
+       1
+      ],
+      [
+       "not a buff statement (no buff phrase in its client text)",
+       4
+      ]
+     ]
+    },
+    {
+     "effect": "DisciplinePlayer",
+     "level": 40,
+     "name": "Discipline",
+     "read": 0,
+     "reserves_spirit": null,
+     "rows": 1,
+     "statements": 2,
+     "types": [
+      "Buff",
+      "HasReservation",
+      "Aura",
+      "OngoingSkill",
+      "Persistent",
+      "AffectsPresence",
+      "AttackInPlace"
+     ],
+     "unread": [
+      [
+       "no client text",
+       1
+      ],
+      [
+       "open subject",
+       1
+      ]
+     ]
+    },
+    {
+     "effect": "DominatingAuraPlayer",
+     "level": 40,
+     "name": "[DNT-UNUSED] Dominating Aura",
+     "read": 0,
+     "reserves_spirit": 40,
+     "rows": 0,
+     "statements": 2,
+     "types": [
+      "Minion",
+      "Aura",
+      "Spell",
+      "Area",
+      "Duration",
+      "OngoingSkill",
+      "HasReservation",
+      "Persistent",
+      "AttackInPlace"
+     ],
+     "unread": [
+      [
+       "no client text",
+       2
+      ]
+     ]
+    },
+    {
+     "effect": "DreadBannerPlayer",
+     "level": 40,
+     "name": "Dread Banner",
+     "read": 1,
+     "reserves_spirit": null,
+     "rows": 2,
+     "statements": 8,
+     "types": [
+      "Banner",
+      "Area",
+      "Duration",
+      "UsableWhileMoving",
+      "Buff",
+      "Aura",
+      "HasUsageCondition",
+      "UsableWhileShapeshifted",
+      "CanGainGlory"
+     ],
+     "unread": [
+      [
+       "no client text",
+       1
+      ],
+      [
+       "no consumer for <stat>",
+       1
+      ],
+      [
+       "not a buff statement (no buff phrase in its client text)",
+       4
+      ],
+      [
+       "text is not a sentence shape the grammar reads",
+       1
+      ]
+     ]
+    },
+    {
+     "effect": "FulminationPlayer",
+     "level": 40,
+     "name": "Fulmination",
+     "read": 0,
+     "reserves_spirit": null,
+     "rows": 0,
+     "statements": 3,
+     "types": [
+      "Buff",
+      "HasReservation",
+      "Aura",
+      "OngoingSkill",
+      "Persistent",
+      "AffectsPresence",
+      "Hit",
+      "NoAttackOrCastTime",
+      "Lightning"
+     ],
+     "unread": [
+      [
+       "no client text",
+       1
+      ],
+      [
+       "not a buff statement (no buff phrase in its client text)",
+       2
+      ]
+     ]
+    },
+    {
+     "effect": "HeartOfIcePlayer",
+     "level": 40,
+     "name": "Heart of Ice",
+     "read": 0,
+     "reserves_spirit": null,
+     "rows": 0,
+     "statements": 4,
+     "types": [
+      "Buff",
+      "HasReservation",
+      "Aura",
+      "OngoingSkill",
+      "Persistent",
+      "AffectsPresence",
+      "Cold",
+      "Spell",
+      "AttackInPlace"
+     ],
+     "unread": [
+      [
+       "no client text",
+       2
+      ],
+      [
+       "not a buff statement (no buff phrase in its client text)",
+       2
+      ]
+     ]
+    },
+    {
+     "effect": "ImpurityPlayer",
+     "level": 40,
+     "name": "Impurity",
+     "read": 1,
+     "reserves_spirit": null,
+     "rows": 1,
+     "statements": 2,
+     "types": [
+      "Buff",
+      "HasReservation",
+      "Aura",
+      "OngoingSkill",
+      "Persistent",
+      "Chaos",
+      "AffectsPresence",
+      "AttackInPlace"
+     ],
+     "unread": [
+      [
+       "no client text",
+       1
+      ]
+     ]
+    },
+    {
+     "effect": "MalicePlayer",
+     "level": 40,
+     "name": "Malice",
+     "read": 0,
+     "reserves_spirit": null,
+     "rows": 0,
+     "statements": 3,
+     "types": [
+      "Buff",
+      "HasReservation",
+      "Aura",
+      "OngoingSkill",
+      "Persistent",
+      "Duration",
+      "AffectsPresence",
+      "AttackInPlace"
+     ],
+     "unread": [
+      [
+       "no client text",
+       1
+      ],
+      [
+       "not a buff statement (no buff phrase in its client text)",
+       2
+      ]
+     ]
+    },
+    {
+     "effect": "OverwhelmingPresencePlayer",
+     "level": 40,
+     "name": "Overwhelming Presence",
+     "read": 0,
+     "reserves_spirit": 30,
+     "rows": 0,
+     "statements": 2,
+     "types": [
+      "Buff",
+      "HasReservation",
+      "Aura",
+      "OngoingSkill",
+      "Persistent",
+      "AffectsPresence",
+      "AttackInPlace"
+     ],
+     "unread": [
+      [
+       "not a buff statement (no buff phrase in its client text)",
+       2
+      ]
+     ]
+    },
+    {
+     "effect": "PurityOfFirePlayer",
+     "level": 40,
+     "name": "Purity of Fire",
+     "read": 1,
+     "reserves_spirit": null,
+     "rows": 1,
+     "statements": 2,
+     "types": [
+      "Buff",
+      "HasReservation",
+      "Aura",
+      "OngoingSkill",
+      "Persistent",
+      "Fire",
+      "AffectsPresence",
+      "AttackInPlace"
+     ],
+     "unread": [
+      [
+       "no client text",
+       1
+      ]
+     ]
+    },
+    {
+     "effect": "PurityOfIcePlayer",
+     "level": 40,
+     "name": "Purity of Ice",
+     "read": 1,
+     "reserves_spirit": null,
+     "rows": 1,
+     "statements": 2,
+     "types": [
+      "Buff",
+      "HasReservation",
+      "Aura",
+      "OngoingSkill",
+      "Persistent",
+      "Cold",
+      "AffectsPresence",
+      "AttackInPlace"
+     ],
+     "unread": [
+      [
+       "no client text",
+       1
+      ]
+     ]
+    },
+    {
+     "effect": "PurityOfLightningPlayer",
+     "level": 40,
+     "name": "Purity of Lightning",
+     "read": 1,
+     "reserves_spirit": null,
+     "rows": 1,
+     "statements": 2,
+     "types": [
+      "Buff",
+      "HasReservation",
+      "Aura",
+      "OngoingSkill",
+      "Persistent",
+      "Lightning",
+      "AffectsPresence",
+      "AttackInPlace"
+     ],
+     "unread": [
+      [
+       "no client text",
+       1
+      ]
+     ]
+    },
+    {
+     "effect": "TransiencePlayer",
+     "level": 40,
+     "name": "Transience",
+     "read": 1,
+     "reserves_spirit": null,
+     "rows": 2,
+     "statements": 3,
+     "types": [
+      "Buff",
+      "HasReservation",
+      "Aura",
+      "OngoingSkill",
+      "Persistent",
+      "AffectsPresence",
+      "AttackInPlace"
+     ],
+     "unread": [
+      [
+       "no client text",
+       1
+      ],
+      [
+       "no consumer for <stat>",
+       1
+      ]
+     ]
+    },
+    {
+     "effect": "UniqueWitheringPresencePlayer",
+     "level": 40,
+     "name": "Withering Presence",
+     "read": 0,
+     "reserves_spirit": null,
+     "rows": 0,
+     "statements": 3,
+     "types": [
+      "Buff",
+      "HasReservation",
+      "Aura",
+      "OngoingSkill",
+      "Persistent",
+      "AffectsPresence",
+      "Chaos",
+      "Duration",
+      "AttackInPlace"
+     ],
+     "unread": [
+      [
+       "no client text",
+       1
+      ],
+      [
+       "not a buff statement (no buff phrase in its client text)",
+       2
+      ]
+     ]
+    },
+    {
+     "effect": "WarBannerPlayer",
+     "level": 40,
+     "name": "War Banner",
+     "read": 3,
+     "reserves_spirit": null,
+     "rows": 3,
+     "statements": 8,
+     "types": [
+      "Banner",
+      "Area",
+      "Duration",
+      "UsableWhileMoving",
+      "Buff",
+      "Aura",
+      "HasUsageCondition",
+      "UsableWhileShapeshifted",
+      "CanGainGlory"
+     ],
+     "unread": [
+      [
+       "no client text",
+       1
+      ],
+      [
+       "not a buff statement (no buff phrase in its client text)",
+       4
+      ]
+     ]
+    },
+    {
+     "effect": "WarmthPlayer",
+     "level": 40,
+     "name": "Warmth",
+     "read": 0,
+     "reserves_spirit": null,
+     "rows": 3,
+     "statements": 5,
+     "types": [
+      "Buff",
+      "HasReservation",
+      "Aura",
+      "OngoingSkill",
+      "Persistent",
+      "AffectsPresence",
+      "AttackInPlace"
+     ],
+     "unread": [
+      [
+       "no client text",
+       1
+      ],
+      [
+       "no consumer for <stat>",
+       1
+      ],
+      [
+       "open subject",
+       2
+      ],
+      [
+       "text is not a sentence shape the grammar reads",
+       1
+      ]
+     ]
+    },
+    {
+     "effect": "WitheringPresencePlayer",
+     "level": 40,
+     "name": "Withering Presence",
+     "read": 0,
+     "reserves_spirit": 30,
+     "rows": 0,
+     "statements": 2,
+     "types": [
+      "Buff",
+      "HasReservation",
+      "Aura",
+      "OngoingSkill",
+      "Persistent",
+      "AffectsPresence",
+      "Chaos",
+      "Duration",
+      "AttackInPlace"
+     ],
+     "unread": [
+      [
+       "not a buff statement (no buff phrase in its client text)",
+       2
+      ]
+     ]
+    },
+    {
+     "effect": "WitheringPresenceRogueExileRanger2",
+     "level": 1,
+     "name": "Withering Presence",
+     "read": 0,
+     "reserves_spirit": 30,
+     "rows": 0,
+     "statements": 3,
+     "types": [
+      "Buff",
+      "HasReservation",
+      "Aura",
+      "OngoingSkill",
+      "Persistent",
+      "AffectsPresence",
+      "Chaos",
+      "Duration",
+      "AttackInPlace"
+     ],
+     "unread": [
+      [
+       "no client text",
+       1
+      ],
+      [
+       "not a buff statement (no buff phrase in its client text)",
+       2
+      ]
+     ]
+    }
+   ],
+   "read": 18,
+   "reserving_buff_skills": 85,
+   "skills": 339,
+   "statements": 1316,
+   "unread_reasons": {
+    "enemy effect text:elemental_resistances BASE is not modelled": 4,
+    "negative variant has no negate handler": 1,
+    "no client text": 602,
+    "no consumer for <stat>": 4,
+    "not a buff statement (no buff phrase in its client text)": 675,
+    "open subject": 3,
+    "text is not a sentence shape the grammar reads": 9
+   }
+  },
+  "buff_layer_auras": {
+   "coverage": "0",
+   "dps": "1526/5",
+   "rule": "client-score/1+round3+options+buffs+spirit",
+   "spirit": {
+    "buff_skills_without_reservation": [
+     "WarBannerPlayer"
+    ],
+    "free": 40,
+    "legal": true,
+    "life_reserved_percent": 0,
+    "pool": 100,
+    "pool_base": "100",
+    "pool_increase_percent": "0",
+    "pool_terms": [
+     [
+      "reward:passive:QuestFlagRewardPassiveGemcrustSkullUsed",
+      "base_spirit",
+      40
+     ],
+     [
+      "reward:passive:QuestFlagRewardPassiveSpiritDraught1Used",
+      "base_spirit",
+      30
+     ],
+     [
+      "reward:passive:QuestFlagRewardPassiveSpiritDraught2Used",
+      "base_spirit",
+      30
+     ]
+    ],
+    "pool_unread": [],
+    "reserved": 60,
+    "schema": "combat.spirit/2",
+    "skills": [
+     {
+      "base_after_modifiers": 30,
+      "combined_final_efficiency_percent": 0,
+      "effect": "WitheringPresencePlayer",
+      "efficiency_percent": 0,
+      "efficiency_stats": [],
+      "level": 20,
+      "name": "Withering Presence",
+      "reserved": 30,
+      "steps": [
+       [
+        "skill",
+        30
+       ],
+       [
+        "multiplier_permyriad",
+        10000
+       ],
+       [
+        "increase_percent",
+        0
+       ],
+       [
+        "final_percent",
+        0
+       ]
+      ],
+      "supports": [],
+      "types": [
+       "AffectsPresence",
+       "AttackInPlace",
+       "Aura",
+       "Buff",
+       "Chaos",
+       "Duration",
+       "HasReservation",
+       "OngoingSkill",
+       "Persistent"
+      ]
+     },
+     {
+      "base_after_modifiers": 30,
+      "combined_final_efficiency_percent": 0,
+      "effect": "HeraldOfIcePlayer",
+      "efficiency_percent": 0,
+      "efficiency_stats": [],
+      "level": 20,
+      "name": "Herald of Ice",
+      "reserved": 30,
+      "steps": [
+       [
+        "skill",
+        30
+       ],
+       [
+        "multiplier_permyriad",
+        10000
+       ],
+       [
+        "increase_percent",
+        0
+       ],
+       [
+        "final_percent",
+        0
+       ]
+      ],
+      "supports": [],
+      "types": [
+       "Area",
+       "Attack",
+       "AttackInPlace",
+       "Buff",
+       "Cold",
+       "HasReservation",
+       "Herald",
+       "Hit",
+       "NoAttackOrCastTime",
+       "OngoingSkill",
+       "Persistent"
+      ]
+     }
+    ],
+    "weapon_sets": "one loadout: every worn item counts"
+   },
+   "status": "scored"
+  },
+  "dialla_support": {
+   "coverage": "1",
+   "dps": "1526/5",
+   "rule": "client-score/1+round3+options+buffs+spirit",
+   "spirit": {
+    "buff_skills_without_reservation": [],
+    "free": 73,
+    "legal": true,
+    "life_reserved_percent": 0,
+    "pool": 100,
+    "pool_base": "100",
+    "pool_increase_percent": "0",
+    "pool_terms": [
+     [
+      "reward:passive:QuestFlagRewardPassiveGemcrustSkullUsed",
+      "base_spirit",
+      40
+     ],
+     [
+      "reward:passive:QuestFlagRewardPassiveSpiritDraught1Used",
+      "base_spirit",
+      30
+     ],
+     [
+      "reward:passive:QuestFlagRewardPassiveSpiritDraught2Used",
+      "base_spirit",
+      30
+     ]
+    ],
+    "pool_unread": [],
+    "reserved": 27,
+    "schema": "combat.spirit/2",
+    "skills": [
+     {
+      "base_after_modifiers": 27,
+      "combined_final_efficiency_percent": 0,
+      "effect": "WitheringPresencePlayer",
+      "efficiency_percent": 0,
+      "efficiency_stats": [],
+      "level": 20,
+      "name": "Withering Presence",
+      "reserved": 27,
+      "steps": [
+       [
+        "skill",
+        30
+       ],
+       [
+        "multiplier_permyriad",
+        9000
+       ],
+       [
+        "increase_percent",
+        0
+       ],
+       [
+        "final_percent",
+        0
+       ]
+      ],
+      "supports": [
+       {
+        "effect": "SupportDiallasDesirePlayer",
+        "level": 1,
+        "multiplier_percent": 90,
+        "reservation": 0
+       }
+      ],
+      "types": [
+       "AffectsPresence",
+       "AttackInPlace",
+       "Aura",
+       "Buff",
+       "Chaos",
+       "Duration",
+       "HasReservation",
+       "OngoingSkill",
+       "Persistent"
+      ]
+     }
+    ],
+    "weapon_sets": "one loadout: every worn item counts"
+   },
+   "status": "scored"
+  },
+  "four_reservations_refused": {
+   "reasons": [
+    "spirit: reserved Spirit 120 exceeds the Spirit pool 100 (Herald of Ice 30, Herald of Thunder 30, Herald of Ash 30, Withering Presence 30)"
+   ],
+   "status": "refused"
+  },
+  "four_reservations_with_herald_efficiency_node": {
+   "reasons": [
+    "spirit: reserved Spirit 114 exceeds the Spirit pool 100 (Herald of Ice 28, Herald of Thunder 28, Herald of Ash 28, Withering Presence 30)"
+   ],
+   "status": "refused"
+  },
+  "four_reservations_with_spirit_node": {
+   "coverage": "1",
+   "dps": "1526/5",
+   "rule": "client-score/1+round3+options+buffs+spirit",
+   "spirit": {
+    "buff_skills_without_reservation": [],
+    "free": 10,
+    "legal": true,
+    "life_reserved_percent": 0,
+    "pool": 130,
+    "pool_base": "130",
+    "pool_increase_percent": "0",
+    "pool_terms": [
+     [
+      "passive:14354",
+      "base_spirit",
+      30
+     ],
+     [
+      "reward:passive:QuestFlagRewardPassiveGemcrustSkullUsed",
+      "base_spirit",
+      40
+     ],
+     [
+      "reward:passive:QuestFlagRewardPassiveSpiritDraught1Used",
+      "base_spirit",
+      30
+     ],
+     [
+      "reward:passive:QuestFlagRewardPassiveSpiritDraught2Used",
+      "base_spirit",
+      30
+     ]
+    ],
+    "pool_unread": [],
+    "reserved": 120,
+    "schema": "combat.spirit/2",
+    "skills": [
+     {
+      "base_after_modifiers": 30,
+      "combined_final_efficiency_percent": 0,
+      "effect": "HeraldOfIcePlayer",
+      "efficiency_percent": 0,
+      "efficiency_stats": [],
+      "level": 20,
+      "name": "Herald of Ice",
+      "reserved": 30,
+      "steps": [
+       [
+        "skill",
+        30
+       ],
+       [
+        "multiplier_permyriad",
+        10000
+       ],
+       [
+        "increase_percent",
+        0
+       ],
+       [
+        "final_percent",
+        0
+       ]
+      ],
+      "supports": [],
+      "types": [
+       "Area",
+       "Attack",
+       "AttackInPlace",
+       "Buff",
+       "Cold",
+       "HasReservation",
+       "Herald",
+       "Hit",
+       "NoAttackOrCastTime",
+       "OngoingSkill",
+       "Persistent"
+      ]
+     },
+     {
+      "base_after_modifiers": 30,
+      "combined_final_efficiency_percent": 0,
+      "effect": "HeraldOfThunderPlayer",
+      "efficiency_percent": 0,
+      "efficiency_stats": [],
+      "level": 20,
+      "name": "Herald of Thunder",
+      "reserved": 30,
+      "steps": [
+       [
+        "skill",
+        30
+       ],
+       [
+        "multiplier_permyriad",
+        10000
+       ],
+       [
+        "increase_percent",
+        0
+       ],
+       [
+        "final_percent",
+        0
+       ]
+      ],
+      "supports": [],
+      "types": [
+       "Area",
+       "Attack",
+       "AttackInPlace",
+       "Buff",
+       "HasReservation",
+       "Herald",
+       "Hit",
+       "Lightning",
+       "NoAttackOrCastTime",
+       "OngoingSkill",
+       "Persistent"
+      ]
+     },
+     {
+      "base_after_modifiers": 30,
+      "combined_final_efficiency_percent": 0,
+      "effect": "HeraldOfAshPlayer",
+      "efficiency_percent": 0,
+      "efficiency_stats": [],
+      "level": 20,
+      "name": "Herald of Ash",
+      "reserved": 30,
+      "steps": [
+       [
+        "skill",
+        30
+       ],
+       [
+        "multiplier_permyriad",
+        10000
+       ],
+       [
+        "increase_percent",
+        0
+       ],
+       [
+        "final_percent",
+        0
+       ]
+      ],
+      "supports": [],
+      "types": [
+       "Area",
+       "Attack",
+       "AttackInPlace",
+       "Buff",
+       "CausesBurning",
+       "Fire",
+       "HasReservation",
+       "Herald",
+       "Hit",
+       "NonWeaponAttack",
+       "OngoingSkill",
+       "Persistent",
+       "UseGlobalStats"
+      ]
+     },
+     {
+      "base_after_modifiers": 30,
+      "combined_final_efficiency_percent": 0,
+      "effect": "WitheringPresencePlayer",
+      "efficiency_percent": 0,
+      "efficiency_stats": [],
+      "level": 20,
+      "name": "Withering Presence",
+      "reserved": 30,
+      "steps": [
+       [
+        "skill",
+        30
+       ],
+       [
+        "multiplier_permyriad",
+        10000
+       ],
+       [
+        "increase_percent",
+        0
+       ],
+       [
+        "final_percent",
+        0
+       ]
+      ],
+      "supports": [],
+      "types": [
+       "AffectsPresence",
+       "AttackInPlace",
+       "Aura",
+       "Buff",
+       "Chaos",
+       "Duration",
+       "HasReservation",
+       "OngoingSkill",
+       "Persistent"
+      ]
+     }
+    ],
+    "weapon_sets": "one loadout: every worn item counts"
+   },
+   "status": "scored"
+  },
+  "nodes": {
+   "base_spirit": [
+    [
+     "14354",
+     30
+    ],
+    [
+     "46213",
+     30
+    ]
+   ],
+   "base_spirit_reservation_efficiency_+%": [
+    [
+     "2745",
+     5
+    ],
+    [
+     "37778",
+     -20
+    ]
+   ],
+   "reservation_efficiency_+%_of_companion_skills": [
+    [
+     "10315",
+     25
+    ],
+    [
+     "44699",
+     8
+    ]
+   ],
+   "reservation_efficiency_+%_of_herald_skills": [
+    [
+     "11450",
+     6
+    ],
+    [
+     "178",
+     8
+    ]
+   ],
+   "spirit_+%": [
+    [
+     "12128",
+     10
+    ],
+    [
+     "13821",
+     4
+    ]
+   ]
+  },
+  "none": {
+   "coverage": "1",
+   "dps": "1526/5",
+   "rule": "client-score/1+round3+options+buffs+spirit",
+   "spirit": null,
+   "status": "scored"
+  },
+  "one_herald": {
+   "coverage": "1",
+   "dps": "1526/5",
+   "rule": "client-score/1+round3+options+buffs+spirit",
+   "spirit": {
+    "buff_skills_without_reservation": [],
+    "free": 70,
+    "legal": true,
+    "life_reserved_percent": 0,
+    "pool": 100,
+    "pool_base": "100",
+    "pool_increase_percent": "0",
+    "pool_terms": [
+     [
+      "reward:passive:QuestFlagRewardPassiveGemcrustSkullUsed",
+      "base_spirit",
+      40
+     ],
+     [
+      "reward:passive:QuestFlagRewardPassiveSpiritDraught1Used",
+      "base_spirit",
+      30
+     ],
+     [
+      "reward:passive:QuestFlagRewardPassiveSpiritDraught2Used",
+      "base_spirit",
+      30
+     ]
+    ],
+    "pool_unread": [],
+    "reserved": 30,
+    "schema": "combat.spirit/2",
+    "skills": [
+     {
+      "base_after_modifiers": 30,
+      "combined_final_efficiency_percent": 0,
+      "effect": "HeraldOfIcePlayer",
+      "efficiency_percent": 0,
+      "efficiency_stats": [],
+      "level": 20,
+      "name": "Herald of Ice",
+      "reserved": 30,
+      "steps": [
+       [
+        "skill",
+        30
+       ],
+       [
+        "multiplier_permyriad",
+        10000
+       ],
+       [
+        "increase_percent",
+        0
+       ],
+       [
+        "final_percent",
+        0
+       ]
+      ],
+      "supports": [],
+      "types": [
+       "Area",
+       "Attack",
+       "AttackInPlace",
+       "Buff",
+       "Cold",
+       "HasReservation",
+       "Herald",
+       "Hit",
+       "NoAttackOrCastTime",
+       "OngoingSkill",
+       "Persistent"
+      ]
+     }
+    ],
+    "weapon_sets": "one loadout: every worn item counts"
+   },
+   "status": "scored"
+  },
+  "skeletal_warriors_5_minions": {
+   "reasons": [
+    "spirit: reserved Spirit 180 exceeds the Spirit pool 100 (Skeletal Warrior Minion 180)"
+   ],
+   "status": "refused"
+  },
+  "skeletal_warriors_minion_model": {
+   "coverage": "1",
+   "dps": "1526/5",
+   "rule": "client-score/1+round3+options+buffs+spirit",
+   "spirit": {
+    "buff_skills_without_reservation": [],
+    "free": 100,
+    "legal": true,
+    "life_reserved_percent": 0,
+    "pool": 100,
+    "pool_base": "100",
+    "pool_increase_percent": "0",
+    "pool_terms": [
+     [
+      "reward:passive:QuestFlagRewardPassiveGemcrustSkullUsed",
+      "base_spirit",
+      40
+     ],
+     [
+      "reward:passive:QuestFlagRewardPassiveSpiritDraught1Used",
+      "base_spirit",
+      30
+     ],
+     [
+      "reward:passive:QuestFlagRewardPassiveSpiritDraught2Used",
+      "base_spirit",
+      30
+     ]
+    ],
+    "pool_unread": [],
+    "reserved": 0,
+    "schema": "combat.spirit/2",
+    "skills": [
+     {
+      "base_after_modifiers": 60,
+      "combined_final_efficiency_percent": 0,
+      "effect": "SummonSkeletalWarriorsPlayer",
+      "efficiency_percent": 0,
+      "efficiency_stats": [],
+      "level": 1,
+      "minions": {
+       "basis": "minion model: minions per use",
+       "count": 2,
+       "free": 2,
+       "paid": 0
+      },
+      "name": "Skeletal Warrior Minion",
+      "reserved": 0,
+      "reserved_life_percent": 0,
+      "steps": [
+       [
+        "skill",
+        60
+       ],
+       [
+        "multiplier_permyriad",
+        10000
+       ],
+       [
+        "increase_percent",
+        0
+       ],
+       [
+        "final_percent",
+        0
+       ]
+      ],
+      "supports": [],
+      "types": [
+       "CreatesMinion",
+       "CreatesSkeletonMinion",
+       "CreatesUndeadMinion",
+       "HasReservation",
+       "Minion",
+       "MinionsCanExplode",
+       "MultipleReservation",
+       "Persistent",
+       "Physical"
+      ]
+     }
+    ],
+    "weapon_sets": "one loadout: every worn item counts"
+   },
+   "status": "scored"
+  }
+ },
+ "rule": "client-score/1+round3+options+buffs+spirit"
+}
