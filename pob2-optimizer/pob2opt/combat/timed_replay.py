@@ -27,6 +27,7 @@ class TimedRequest:
     cost_mult: int = 1   # Eldritch Battery (#276): the Mana and ManaPerMinute components are paid this many times
     charges: object = None  # #298, opt-in: a combat.charges.ChargeMethod; needed by (and only valid for) a ConsumesCharges skill
     cost_pct: object = 100  # support catalog v4: the supports' cost multipliers as a percent (int or Fraction, above 0); 100 changes nothing
+    stored_add: int = 0  # #353, opt-in: cooldown uses added to a skill that has a cooldown (`combat.skill_timing_mods`)
 
 
 @dataclass(frozen=True)
@@ -190,8 +191,12 @@ class TimedReplay:
             raise ValueError("channel duration is unresolved")
         if request.drain_during_action is not (cost.rate_per_minute is not None):
             raise ValueError("rate components require an explicit action-length drain")
-        duration, cooldown, uses = resolve(self._timing[key], request.kind, request.weapon_us,
-                                           request.speed_pct, request.recovery_pct)
+        row = self._timing[key]
+        if type(request.stored_add) is not int or request.stored_add < 0:
+            raise ValueError("invalid added cooldown uses")
+        if request.stored_add and row["cooldown_us"] > 0:
+            row = {**row, "stored_uses": row["stored_uses"] + request.stored_add}
+        duration, cooldown, uses = resolve(row, request.kind, request.weapon_us, request.speed_pct, request.recovery_pct)
         if type(request.cost_mult) is not int or request.cost_mult < 1:
             raise ValueError("invalid cost multiplier")
         pct = request.cost_pct

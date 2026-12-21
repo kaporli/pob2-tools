@@ -11,13 +11,13 @@ Steam build 27491293, schema `b7b9b258...`. Snapshot hashes (SHA-256): `client_s
 
 | Category | Coverage | modeled | modeled_declared | partial | conditional | neutral | ignored | gate | missing | Units |
 |---|---|---|---|---|---|---|---|---|---|---|
-| overall (pooled, CI tracked) | 27.06% | 7811 | 107 | 425 | 625 | 34 | 102 | 2 | 19761 | 28867 |
-| skills | 10.09% | 765 | 0 | 12 | 0 | 0 | 0 | 0 | 6808 | 7585 |
+| overall (pooled, CI tracked) | 30.00% | 8661 | 107 | 911 | 619 | 34 | 102 | 2 | 18431 | 28867 |
+| skills | 10.09% | 765 | 0 | 106 | 0 | 0 | 0 | 0 | 6714 | 7585 |
 | supports | 9.82% | 152 | 0 | 10 | 0 | 34 | 102 | 2 | 1248 | 1548 |
-| mods (rollable, unique, implicit, runes, soul cores) | 33.89% | 4479 | 11 | 323 | 289 | 0 | 0 | 0 | 8115 | 13217 |
-| passives (tree, ascendancies, keystones) | 37.06% | 2415 | 96 | 80 | 336 | 0 | 0 | 0 | 3590 | 6517 |
-| balanced (mean of the four) | 22.71% | | | | | | | | | |
-| mechanic families (mean of 35) | 22.07% | | | | | | | | | |
+| mods (rollable, unique, implicit, runes, soul cores) | 37.94% | 5014 | 11 | 611 | 283 | 0 | 0 | 0 | 7298 | 13217 |
+| passives (tree, ascendancies, keystones) | 41.89% | 2730 | 96 | 184 | 336 | 0 | 0 | 0 | 3171 | 6517 |
+| balanced (mean of the four) | 24.93% | | | | | | | | | |
+| mechanic families (mean of 35) | 25.13% | | | | | | | | | |
 
 Statuses: `partial` is scored only in an opt-in model (Mana) or a mix; `conditional` needs a condition nothing evaluates;
 `neutral`, `ignored` and `gate` are support stats the catalog sets apart and does not apply; `missing` has no reader, no consumer
@@ -42,9 +42,9 @@ Groups: item prefix mods 42.38%, item suffix 23.54%, item unique 23.28%, item im
 
 The skill groups named "delivery" above (gem, item, ascendancy, passive delivery) are minion, totem, trap and trigger skills (`DELIVERY`);
 this change does not touch them. It moves the stat families "projectiles, chain and fork" and "area, range and geometry", on hit skills,
-supports, mods and passives. Against main before this PR (overall 29.26%, modeled 8447, partial 681): overall 29.67% (modeled 8565, partial 829),
-skills 10.23%, supports 10.53%, mods 37.19%, passives 41.58%, balanced 24.88%, families mean 25.04%. "projectiles, chain and fork" went from
-16.09% (154 of 957) to 24.76% (237); "area, range and geometry" from 34.36% (335 of 975) to 37.95% (370). The delivery groups are unchanged.
+supports, mods and passives. Against main before this PR (overall 30.00%, modeled 8661, partial 911): overall 30.41% (modeled 8779, partial 1059),
+skills 10.23%, supports 10.53%, mods 38.37%, passives 42.47%, balanced 25.40%, families mean 25.48%. "projectiles, chain and fork" went from
+15.88% (154 of 970) to 24.43% (237); "area, range and geometry" from 34.36% (335 of 975) to 37.95% (370). The delivery groups are unchanged.
 
 A stat counts as modeled when `ClientScorer.score_delivery` consumes it for every skill it can apply to (`combat.delivery.claims`): added
 projectiles, pierce and chains, the Surpassing projectile and pierce chances, the chain and fork chances, the extra fork projectile chance and
@@ -52,6 +52,30 @@ increased area of effect. A stat the client limits to one skill kind (attacks, s
 (`combat.delivery.partial_claims`), as the leech model does. On skills, `projectiles_can_shotgun` and `always_pierce` are modeled; on supports,
 the counts and area stats read through `geometry.skill_geometry(supports=)`. Skill flags that only recognise a projectile skill stay unclaimed.
 Spec `docs/specs/delivery-model.md`, evidence `docs/evidence/delivery/`.
+
+## Change in #353 (cooldown recovery, stored uses, skill duration and cost)
+
+Against main before this PR (overall 29.80%, modeled 8602, partial 681, mods 37.66%, passives 41.54%, skills 10.09%, balanced 24.78%, families mean 24.99%):
+overall 30.00% (modeled 8661, partial 911), mods 37.94%, passives 41.89%, skills 10.09%, balanced 24.93%, families mean 25.13%.
+
+A stat counts as modeled only when `ClientScorer.score_timing` uses it as a number that changes the score: cooldown recovery (`base_cooldown_speed_+%`,
+`base_spell_cooldown_speed_+%`, which change the rate and the dps) and added cooldown uses (`added_cooldown_count_if_not_instant`, which change the cooldown rounding and the
+stored uses). The skill effect duration, the Mana and Life cost stats and the base skill effect duration of hit skills (`base_skill_effect_duration`,
+`base_secondary_skill_effect_duration`) only fill report fields (the cost also feeds the opt-in mana sustain check): they are `partial` (230 more units), not counted.
+Stats that need a skill type the scorer cannot score, a state nothing evaluates, or a support stat row stay missing. Speed was already modeled.
+
+Families. The cooldown recovery stats were filed under "leech, regeneration and recovery" because its regex matched "recover" in "Cooldown Recovery Rate"; the regex now
+excludes a "cooldown" before it, so they join the skill timing family. Before: leech, regeneration and recovery 36.13% (422 of 1168 units); skill timing 41.45% (468 of 1129 units).
+After: leech, regeneration and recovery 38.86% (422 of 1086 units); skill timing 43.99% (527 of 1198 units).
+Spec `docs/specs/skill-timing.md`, evidence `docs/evidence/skill-timing/`.
+
+## Change in #351 (Spirit, reservation and auras)
+
+Against main before this PR (overall 29.26%, modeled 8447, balanced 24.42%, families mean 24.69%): overall 29.80% (modeled 8602, +155), balanced
+24.78%, families mean 24.99%. The "auras, buffs and reservation" family went from 2.43% (37 of 1520 units) to 11.97% (182). A stat counts as modeled
+when `ClientScorer` (opt-in, `hashes={"spirit": ...}`) consumes it in the Spirit pool, the reservation of a skill, its efficiency or the minion and
+Life reservation (`catalog.spirit_reservation.READ`); stats the client names and the model does not read stay missing. Spec
+`docs/specs/spirit-reservation.md`, evidence `docs/evidence/spirit-reservation/`.
 
 ## Change in #354 (leech, regeneration and recovery)
 
@@ -120,21 +144,21 @@ overall 27.06% (modeled 7811, modeled_declared 107, conditional 625), mods 33.89
 
 | Rank | Package | Stats | Units |
 |---|---|---|---|
-| 1 | auras, buffs and reservation | 616 | 1482 |
-| 2 | triggers and meta skills | 604 | 1534 |
-| 3 | minions and companions | 603 | 1446 |
-| 4 | charges and resource economy | 392 | 864 |
-| 5 | shock, freeze, chill and electrocute | 322 | 793 |
-| 6 | item properties | 275 | 465 |
-| 7 | totems, ballistae and banners | 261 | 637 |
-| 8 | stun, pin and crowd control | 233 | 511 |
-| 9 | traps and mines | 231 | 635 |
-| 10 | light, visuals and other utility | 228 | 1235 |
+| 1 | triggers and meta skills | 607 | 1587 |
+| 2 | minions and companions | 601 | 1440 |
+| 3 | auras, buffs and reservation | 595 | 1338 |
+| 4 | charges and resource economy | 393 | 865 |
+| 5 | shock, freeze, chill and electrocute | 324 | 795 |
+| 6 | totems, ballistae and banners | 260 | 636 |
+| 7 | stun, pin and crowd control | 235 | 513 |
+| 8 | traps and mines | 231 | 635 |
+| 9 | light, visuals and other utility | 228 | 1235 |
+| 10 | bleeding and poison | 228 | 613 |
 | 11 | skill timing: cooldown, duration, speed, cost | 225 | 661 |
-| 12 | flasks and charms | 224 | 354 |
-| 13 | leech, regeneration and recovery | 223 | 1168 |
-| 14 | bleeding and poison | 212 | 586 |
-| 15 | projectiles, chain and fork | 211 | 803 |
+| 12 | flasks and charms | 223 | 353 |
+| 13 | projectiles, chain and fork | 211 | 803 |
+| 14 | leech, regeneration and recovery | 202 | 746 |
+| 15 | curses, marks and warcries | 194 | 539 |
 
 The full table, the groups and the family coverage are in `coverage-map.md`. "conditions and enemy states" holds every conditional unit:
 the work is evaluating the condition, not the stat. "light, visuals and other utility" is the family of stats whose id names art,

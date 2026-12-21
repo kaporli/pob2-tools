@@ -113,13 +113,17 @@ def cost_per_use(paid, rows, attack, conditions=frozenset(), counts=None):
 
 
 def report(constants, mana, rows, raw, flags, *, paid, drain_per_minute, rate, attack, physical_per_use, hit_pct,
-           conditions=frozenset(), counts=None):
+           conditions=frozenset(), counts=None, cost=None):
     """The mana sustain of one build and skill. mana: the pool (`defences()["Mana"]`), rows: the lexicon rows of the build,
     raw: `raw_stats` of it, flags: the keystone flags, paid: the Mana cost of one use from the replay, drain_per_minute: the
     ManaPerMinute cost (0 for none), rate: uses per second (Fraction), attack: the skill is an Attack, physical_per_use: the expected
     physical damage of one use, hit_pct: hit chance in percent."""
     regen = regeneration(constants, mana, rows, flags, conditions, counts)
-    per_use, cost_inc, cost_eff, left = cost_per_use(paid, rows, attack, conditions, counts)
+    if cost is None:
+        per_use, cost_inc, cost_eff, left = cost_per_use(paid, rows, attack, conditions, counts)
+        life_use = 0
+    else:  # #353: the cost of `combat.skill_timing_mods.cost` (the client's order), with the Life cost and the conversion
+        per_use, life_use, cost_inc, cost_eff, left = cost["mana"], cost["life"], cost["mana_increase"], cost["mana_efficiency"], []
     cost_s = float(per_use * rate) + drain_per_minute / 60
     stats = [(s, st, v) for s, st, v in raw]
     leech_inc, _ = _sum(rows, LEECH_AMOUNT, "INC", conditions, counts or {})
@@ -136,7 +140,8 @@ def report(constants, mana, rows, raw, flags, *, paid, drain_per_minute, rate, a
     net = total - cost_s
     unread = sorted({(s, st) for s, st, _ in stats if st in ON_KILL})
     return {"schema": SCHEMA, "mana": mana, "regeneration": regen["per_second"], "leech": leech_s, "on_hit": gain_s,
-            "gain": total, "cost_resource": "life" if "no_mana" in flags else "mana", "cost_per_use": per_use, "cost_per_second": cost_s, "ratio": ratio, "sustains": sustains,
+            "gain": total, "cost_resource": "life" if "no_mana" in flags else "mana", "cost_per_use": per_use,
+            **({"life_cost_per_use": life_use, "life_cost_per_second": float(life_use * rate)} if cost is not None else {}), "cost_per_second": cost_s, "ratio": ratio, "sustains": sustains,
             "seconds_to_empty": None if sustains else mana / -net,
             "cost_increase": cost_inc, "cost_efficiency": cost_eff, "regen_increase": regen["increase"],
             "recovery_more": regen["more"], "unread": unread, "left_out": regen["left_out"] + left}
