@@ -72,12 +72,8 @@ Nothing here is recorded as server-side.
 
 ## Coverage (`docs/evidence/COVERAGE-MAP/`)
 
-| | before | after |
-|---|---|---|
-| projectiles, chain and fork | 15.88% (154 of 970) | 24.43% (237 of 970) |
-| area, range and geometry | 34.36% (335 of 975) | 37.95% (370 of 975) |
-| overall pooled | 30.00% (8661) | 30.41% (8779) |
-| partial units | 911 | 1059 |
+Every stat the model reads is read only in a case, so it is `partial` and the coverage numbers do not move: modeled 8661 (30.00%) before and
+after, partial 911 to 1176 (+265: 146 in "projectiles, chain and fork", 119 in "area, range and geometry").
 
 ## Default unchanged
 

@@ -41,17 +41,15 @@ Groups: item prefix mods 42.38%, item suffix 23.54%, item unique 23.28%, item im
 ## Change in #361 (skill delivery: projectiles, area, chain, pierce, fork)
 
 The skill groups named "delivery" above (gem, item, ascendancy, passive delivery) are minion, totem, trap and trigger skills (`DELIVERY`);
-this change does not touch them. It moves the stat families "projectiles, chain and fork" and "area, range and geometry", on hit skills,
-supports, mods and passives. Against main before this PR (overall 30.00%, modeled 8661, partial 911): overall 30.41% (modeled 8779, partial 1059),
-skills 10.23%, supports 10.53%, mods 38.37%, passives 42.47%, balanced 25.40%, families mean 25.48%. "projectiles, chain and fork" went from
-15.88% (154 of 970) to 24.43% (237); "area, range and geometry" from 34.36% (335 of 975) to 37.95% (370). The delivery groups are unchanged.
+this change does not touch them. It reads stats of the families "projectiles, chain and fork" and "area, range and geometry" on hit skills,
+supports, mods and passives. Against main before this PR (overall 30.00%, modeled 8661, partial 911): modeled unchanged (8661, 30.00%),
+partial 1176 (+265: 146 units of "projectiles, chain and fork", 119 of "area, range and geometry"; 127 mod, 117 passive, 11 skill and 10
+support units). Category and family coverage numbers do not change.
 
-A stat counts as modeled when `ClientScorer.score_delivery` consumes it for every skill it can apply to (`combat.delivery.claims`): added
-projectiles, pierce and chains, the Surpassing projectile and pierce chances, the chain and fork chances, the extra fork projectile chance and
-increased area of effect. A stat the client limits to one skill kind (attacks, spells, bows, lightning, grenades, melee) is `partial`
-(`combat.delivery.partial_claims`), as the leech model does. On skills, `projectiles_can_shotgun` and `always_pierce` are modeled; on supports,
-the counts and area stats read through `geometry.skill_geometry(supports=)`. Skill flags that only recognise a projectile skill stay unclaimed.
-Spec `docs/specs/delivery-model.md`, evidence `docs/evidence/delivery/`.
+`ClientScorer.score_delivery` reads each of these stats only in a case: a skill kind (attacks, spells, bows, lightning, grenades, melee), the
+Projectile type and a count that can be modified, a skill that can chain or fork, an area or a contact use, a support that can support the
+skill. Each is therefore `partial` with that case as its reason (`combat.delivery.partial_claims`), as the leech model counts its scoped stats.
+Skill flags that only recognise a projectile skill stay unclaimed. Spec `docs/specs/delivery-model.md`, evidence `docs/evidence/delivery/`.
 
 ## Change in #353 (cooldown recovery, stored uses, skill duration and cost)
 
