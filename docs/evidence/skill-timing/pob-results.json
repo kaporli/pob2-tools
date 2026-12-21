@@ -1,0 +1,178 @@
+{
+ "cooldown_base": {
+  "Cooldown": 6.006,
+  "Duration": null,
+  "DurationSecondary": 8.019,
+  "LifeCost": 0,
+  "ManaCost": 99,
+  "Speed": 0.16650016650017
+ },
+ "cost_attack_modifiers_on_a_spell": {
+  "Cooldown": null,
+  "Duration": null,
+  "DurationSecondary": null,
+  "LifeCost": 0,
+  "ManaCost": 81,
+  "Speed": 0.90909090909091
+ },
+ "cost_base": {
+  "Cooldown": null,
+  "Duration": null,
+  "DurationSecondary": null,
+  "LifeCost": 0,
+  "ManaCost": 81,
+  "Speed": 0.90909090909091
+ },
+ "cost_base_life": {
+  "Cooldown": null,
+  "Duration": null,
+  "DurationSecondary": null,
+  "LifeCost": 81,
+  "ManaCost": 81,
+  "Speed": 0.90909090909091
+ },
+ "cost_convert_100": {
+  "Cooldown": null,
+  "Duration": null,
+  "DurationSecondary": null,
+  "LifeCost": 81,
+  "ManaCost": 0,
+  "Speed": 0.90909090909091
+ },
+ "cost_convert_40": {
+  "Cooldown": null,
+  "Duration": null,
+  "DurationSecondary": null,
+  "LifeCost": 32,
+  "ManaCost": 48,
+  "Speed": 0.90909090909091
+ },
+ "cost_convert_40_life_modifiers": {
+  "Cooldown": null,
+  "Duration": null,
+  "DurationSecondary": null,
+  "LifeCost": 27,
+  "ManaCost": 48,
+  "Speed": 0.90909090909091
+ },
+ "cost_convert_50_tie": {
+  "Cooldown": null,
+  "Duration": null,
+  "DurationSecondary": null,
+  "LifeCost": 41,
+  "ManaCost": 40,
+  "Speed": 0.90909090909091
+ },
+ "cost_efficiency_10": {
+  "Cooldown": null,
+  "Duration": null,
+  "DurationSecondary": null,
+  "LifeCost": 0,
+  "ManaCost": 74,
+  "Speed": 0.90909090909091
+ },
+ "cost_increase_10": {
+  "Cooldown": null,
+  "Duration": null,
+  "DurationSecondary": null,
+  "LifeCost": 0,
+  "ManaCost": 89,
+  "Speed": 0.90909090909091
+ },
+ "cost_increase_and_efficiency": {
+  "Cooldown": null,
+  "Duration": null,
+  "DurationSecondary": null,
+  "LifeCost": 0,
+  "ManaCost": 81,
+  "Speed": 0.90909090909091
+ },
+ "cost_reduction_10": {
+  "Cooldown": null,
+  "Duration": null,
+  "DurationSecondary": null,
+  "LifeCost": 0,
+  "ManaCost": 73,
+  "Speed": 0.90909090909091
+ },
+ "cost_reduction_and_efficiency": {
+  "Cooldown": null,
+  "Duration": null,
+  "DurationSecondary": null,
+  "LifeCost": 0,
+  "ManaCost": 61,
+  "Speed": 0.90909090909091
+ },
+ "cost_spell_efficiency": {
+  "Cooldown": null,
+  "Duration": null,
+  "DurationSecondary": null,
+  "LifeCost": 0,
+  "ManaCost": 81,
+  "Speed": 0.90909090909091
+ },
+ "duration_primary_25": {
+  "Cooldown": 3.003,
+  "Duration": 10.032,
+  "DurationSecondary": null,
+  "LifeCost": 0,
+  "ManaCost": 79,
+  "Speed": 0.33300033300033
+ },
+ "duration_secondary_25": {
+  "Cooldown": 6.006,
+  "Duration": null,
+  "DurationSecondary": 10.032,
+  "LifeCost": 0,
+  "ManaCost": 99,
+  "Speed": 0.16650016650017
+ },
+ "duration_secondary_base": {
+  "Cooldown": 6.006,
+  "Duration": null,
+  "DurationSecondary": 8.019,
+  "LifeCost": 0,
+  "ManaCost": 99,
+  "Speed": 0.16650016650017
+ },
+ "recovery_15": {
+  "Cooldown": 5.247,
+  "Duration": null,
+  "DurationSecondary": 8.019,
+  "LifeCost": 0,
+  "ManaCost": 99,
+  "Speed": 0.19058509624547
+ },
+ "recovery_20": {
+  "Cooldown": 5.016,
+  "Duration": null,
+  "DurationSecondary": 8.019,
+  "LifeCost": 0,
+  "ManaCost": 99,
+  "Speed": 0.1993620414673
+ },
+ "recovery_and_duration": {
+  "Cooldown": 4.026,
+  "Duration": null,
+  "DurationSecondary": 10.032,
+  "LifeCost": 0,
+  "ManaCost": 99,
+  "Speed": 0.24838549428713
+ },
+ "recovery_spell": {
+  "Cooldown": 4.818,
+  "Duration": null,
+  "DurationSecondary": 8.019,
+  "LifeCost": 0,
+  "ManaCost": 99,
+  "Speed": 0.20755500207555
+ },
+ "recovery_two_sources": {
+  "Cooldown": 4.026,
+  "Duration": null,
+  "DurationSecondary": 8.019,
+  "LifeCost": 0,
+  "ManaCost": 99,
+  "Speed": 0.24838549428713
+ }
+}

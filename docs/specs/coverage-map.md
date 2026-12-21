@@ -58,7 +58,8 @@ full is `partial` with the reader and the reason named.
 3. Mod stats: the minion modifier stats (`minions.claims`: parent stats such as `minion_damage_+%`, applied to a minion actor and scored by
    the minion hit and defence models) are modeled before the lexicon is asked; then the gear locals (`gear._LOCAL`, `gear._LOCAL_ARMOUR`), the flask and charm
    stats the opt-in flask model reads (`combat.flasks.claims()`: a flask's own stats on flask-domain mods, the global ones on items, passives and
-   jewels; see `docs/specs/flasks.md`), then the keystone rules, then the stat lexicon version 2 (the
+   jewels; see `docs/specs/flasks.md`), the cooldown recovery, added uses, skill effect duration and cost stats the opt-in timing score reads
+   (`skill_timing_mods.VOCAB`, `ClientScorer.score_timing`; see `docs/specs/skill-timing.md`), then the keystone rules, then the stat lexicon version 2 (the
    round 3 opt-in): `client_stats.derive` and `client_stats.rows`. A row is modeled only when it has a consumer, its row name is traced
    to a scoring path, and each condition of the row is evaluated.
    * Scoring paths (`SCORED` in the script, each with the module that reads it): the hit rows (`combat/modifiers.py`), the attributes,
