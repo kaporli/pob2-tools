@@ -11,13 +11,13 @@ Steam build 27491293, schema `b7b9b258...`. Snapshot hashes (SHA-256): `client_s
 
 | Category | Coverage | modeled | modeled_declared | partial | conditional | neutral | ignored | gate | missing | Units |
 |---|---|---|---|---|---|---|---|---|---|---|
-| overall (pooled, CI tracked) | 30.44% | 8788 | 107 | 902 | 600 | 34 | 102 | 2 | 18332 | 28867 |
-| skills | 10.94% | 830 | 0 | 106 | 0 | 0 | 0 | 0 | 6649 | 7585 |
-| supports | 10.66% | 165 | 0 | 1 | 0 | 34 | 102 | 2 | 1244 | 1548 |
-| mods (rollable, unique, implicit, runes, soul cores) | 38.06% | 5030 | 11 | 611 | 279 | 0 | 0 | 0 | 7286 | 13217 |
-| passives (tree, ascendancies, keystones) | 42.40% | 2763 | 96 | 184 | 321 | 0 | 0 | 0 | 3153 | 6517 |
-| balanced (mean of the four) | 25.51% | | | | | | | | | |
-| mechanic families (mean of 35) | 25.28% | | | | | | | | | |
+| overall (pooled, CI tracked) | 30.69% | 8860 | 231 | 919 | 387 | 34 | 102 | 2 | 18332 | 28867 |
+| skills | 10.89% | 826 | 0 | 110 | 0 | 0 | 0 | 0 | 6649 | 7585 |
+| supports | 10.53% | 163 | 0 | 3 | 0 | 34 | 102 | 2 | 1244 | 1548 |
+| mods (rollable, unique, implicit, runes, soul cores) | 38.32% | 5065 | 54 | 617 | 195 | 0 | 0 | 0 | 7286 | 13217 |
+| passives (tree, ascendancies, keystones) | 43.06% | 2806 | 177 | 189 | 192 | 0 | 0 | 0 | 3153 | 6517 |
+| balanced (mean of the four) | 25.70% | | | | | | | | | |
+| mechanic families (mean of 35) | 25.30% | | | | | | | | | |
 
 Statuses: `partial` is read by a model but not consumed as a number for every build (the opt-in mana model, a declared event rate, a report field) or a mix; `conditional` needs a condition nothing evaluates;
 `neutral`, `ignored` and `gate` are support stats the catalog sets apart and does not apply; `missing` has no reader, no consumer
@@ -40,21 +40,24 @@ Groups: item prefix mods 42.38%, item suffix 23.54%, item unique 23.28%, item im
 
 ## Change in #329 (triggers and meta skills: energy, thresholds, invocations)
 
-Against main before this PR (overall 30.00%, modeled 8661, partial 911, mods 37.94%, passives 41.89%, skills 10.09%, supports 9.82%, balanced 24.93%,
-families mean 25.13%): overall 30.44% (modeled 8788, +127, partial 902), mods 38.06%, passives 42.40%, skills 10.94%, supports 10.66%, balanced 25.51%,
-families mean 25.28%. The "triggers and meta skills" family went from 0.13% (2 of 1589 units) to 6.25% (80 of 1281 units).
+Against main before this PR (overall 30.27%, modeled 8739, partial 922, mods 38.20%, passives 42.55%, skills 10.09%, supports 9.82%, balanced 25.16%,
+families mean 25.17%): overall 30.69% (modeled 8860, +121, partial 919), mods 38.32%, passives 43.06%, skills 10.89%, supports 10.53%, balanced 25.70%,
+families mean 25.30%. The "triggers and meta skills" family went from 0.13% (2 of 1589 units) to 5.78% (74 of 1281 units).
 
 Reclassified. The energy trigger model was counted like the mana model (`partial`, "scored only in the opt-in trigger model"), while every other opt-in model
 (stun, leech, elemental ailments, flasks, deployables, Dreamer's Wrath) counts a stat as modeled when a `ClientScorer` path consumes it as a number. A meta
 gem's Energy stat, its `energy_generated_+%`, an Invocation's `generic_ongoing_trigger_maximum_energy`, and the hidden support's cost per cast time, increased
-and final damage, Boundless Energy, Energy Retention and Energy Capacitor now count as modeled (`combat.triggers.modeled`: `numbers`). The rule flags
+and final damage, Boundless Energy and Energy Retention now count as modeled (`combat.triggers.modeled`: `numbers`). The rule flags
 (`generic_ongoing_trigger_triggers_at_maximum_energy`, `..._is_total_of_socketed_skills`, `triggered_by_generic_ongoing_trigger`,
 `generic_ongoing_triggerer_is_invocation_skill`, the added Triggered type) only recognise the rule: missing with that reason. A gem whose every event rate is
-declared (Reaper's Invocation: a kill rate) is `partial`. `ReadiedSkill` is no longer a delivery marker: a Readied skill (Perforate, Blade Plunge, Charged
+declared (Reaper's Invocation: a kill rate) is `partial`. Freeze-fed Energy (Cast on Freeze, the Freeze stats of Cast on Elemental Ailment
+and Elemental Invocation) is `partial`: the Freeze rate comes from the elemental ailment model's freeze cycle, which does not apply the client's
+`FreezeThresholdModifier` and `FreezeModifierDuration`, and is above the oracle's (#344). Energy Capacitor (`skill_maximum_energy_+%`) is `partial`: read
+for Invocations only. `ReadiedSkill` is no longer a delivery marker: a Readied skill (Perforate, Blade Plunge, Charged
 Slash, the sword default attacks) is used by hand and scored as a hit (it scores with a sword in the default scorer): the 308 units of the 15 Readied skills
 are hit stats now (44 modeled, 9 partial) and 307 of them leave this family.
 
-Newly modeled. Shock, Freeze and Ignite Energy (Cast on Elemental Ailment, Cast on Shock, Cast on Freeze, Cast on Ignite, Elemental Invocation), Invocations
+Newly modeled. Shock and Ignite Energy (Cast on Elemental Ailment, Cast on Shock, Cast on Ignite, Elemental Invocation; Freeze is scored, `partial`), Invocations
 (Energy kept, triggers per use over the Invocation's cooldown, maximum Energy and its increases), and the build's Energy modifiers from nodes, items and
 jewels (`energy_generated_+%`, `ascendancy_energy_generated_+%_final`, `energy_generation_is_doubled`, the refund chance, `invocation_skill_maximum_energy_+%`,
 `invocation_spell_chance_to_cost_half_energy_%`) and the triggered spells' stats under "for Triggered Spells", "for Invocated Spells" and "for Invocation
