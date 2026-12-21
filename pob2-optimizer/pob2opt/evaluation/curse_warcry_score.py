@@ -1,0 +1,284 @@
+"""Curse and warcry scores of a build (#368, opt-in). See docs/specs/curses-warcries.md.
+
+`ClientScorer.score_curses(build, enemy, scenario)`: the curses of `Build.buffs` (client type AppliesCurse) with their duration, activation
+delay, casting time and uptime over the fight window (`combat.curses`), and the enemy effects `combat.buffs` leaves unread (all elemental
+resistances, Total Armour, damage dealt, action speed). The dps is the time average over the states of the curses, less the share of the
+window spent casting them; the survival is run again with the enemy's hit rate and damage scaled by the curses.
+
+`ClientScorer.score_warcry(build, enemy, scenario)`: a warcry the build uses (`combat.warcries`): the Power of the declared enemies in its
+radius, the empowered uses of one warcry, the warcry's use time and cooldown, and the rotation; the empowered uses are scored with
+`empowered_attack_damage_+%` and the warcry's own gain-as.
+
+`score()` and every pinned digest are unchanged: both are separate methods and read nothing in the default path.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass, field, replace
+from fractions import Fraction
+
+from ..combat import buffs as buffs_module, curses as curses_module, incoming, warcries as warcries_module
+from ..domain.identity import content_hash
+
+
+def _plain(x):
+    if isinstance(x, Fraction) or (isinstance(x, float) and (x != x or x in (float("inf"), float("-inf")))):
+        return str(x)
+    if isinstance(x, dict):
+        return {str(k): _plain(v) for k, v in x.items()}
+    if isinstance(x, (tuple, list, set)):
+        return [_plain(i) for i in x]
+    return x
+
+
+def _sig(x):
+    return float(f"{float(x):.12g}")
+
+
+@dataclass(frozen=True)
+class CurseScore:
+    """community: the `Score` of the build as declared (every curse on, the #320 method). dps: the time average over the curse states, less
+    the casting share. curses: per curse its cast, delay, duration, landing, casts, uptime and enemy effects. states: (probability, curses
+    up). survival: the hit count and time to death with the enemy's hit rate and damage scaled by the curses. consumed: (source, stat, value)
+    the model read from the build. not_modelled: what the client states and the model leaves out."""
+
+    community: object
+    status: str = "scored"
+    dps: Fraction | None = None
+    casting_share: Fraction | None = None
+    curses: tuple = ()
+    states: tuple = ()
+    survival: dict = field(default_factory=dict)
+    consumed: tuple = ()
+    skill_stats: tuple = ()
+    not_modelled: tuple = ()
+    reasons: tuple = ()
+    rule: str = ""
+    digest: str = ""
+
+    def as_dict(self):
+        out = {k: _plain(getattr(self, k)) for k in self.__dataclass_fields__ if k != "community"}
+        return {"schema": "evaluation.curse_score/1", **out, "community_digest": self.community.digest}
+
+
+@dataclass(frozen=True)
+class WarcryScore:
+    """community: the `Score` of the build without the warcry. dps: plain and empowered uses mixed by the rotation, less the warcry's use
+    time. warcry: radius, Power counted, empowered uses and their parts, use time, cooldown, rotation. empowered: the `Score` of an empowered
+    use. consumed: (source, stat, value) the model read from the build."""
+
+    community: object
+    status: str = "scored"
+    dps: Fraction | None = None
+    empowered_dps: Fraction | None = None
+    warcry: dict = field(default_factory=dict)
+    consumed: tuple = ()
+    skill_stats: tuple = ()
+    not_modelled: tuple = ()
+    reasons: tuple = ()
+    rule: str = ""
+    digest: str = ""
+
+    def as_dict(self):
+        out = {k: _plain(getattr(self, k)) for k in self.__dataclass_fields__ if k != "community"}
+        return {"schema": "evaluation.warcry_score/1", **out, "community_digest": self.community.digest}
+
+
+def _skill(snap, effect, level, kind):
+    sk = snap["skills"].get(effect)
+    if sk is None or kind not in sk["types"]:
+        raise ValueError(f"{effect}: not a {kind} skill in the client snapshot")
+    lv = sk["levels"].get(str(level))
+    if lv is None:
+        raise ValueError(f"{effect} has no level {level}")
+    return sk, lv
+
+
+# ---------------------------------------------------------------------------------------------------------------- curses
+
+CURSE_NOT_MODELLED = (
+    "curse area and the enemies it reaches: the score is of one target",
+    "Temporal Chains: other effects on the target expire slower (base_temporal_chains_other_buff_time_passed_+%_to_apply)",
+    "curses on the player (curse_effect_on_self_+%, self_curse_duration_+%): no enemy curse is declared",
+    "curse on hit and curse zones (Cursed Ground, Hexblast, Doedre's Undoing): not read",
+    "Hex Master: the keystone is refused by the keystone rules, so its doubled delay is never reached",
+)
+
+
+def score_curses(scorer, build, enemy, scenario=None):
+    snap, rule = scorer.curse_warcry, scorer.rule + curses_module.SUFFIX
+    if snap is None:
+        raise ValueError("score_curses needs the curse and warcry snapshot (hashes={'curse_warcry': ...})")
+    if scorer.buffs is None:
+        raise ValueError("score_curses needs the skill buffs snapshot (hashes={'buffs': ...}): the curse effects are read there")
+    scenario = scenario or curses_module.Scenario()
+    probe = {}
+    community = scorer._score(build, enemy, probe)
+
+    def refuse(*why):
+        return CurseScore(community, "refused", reasons=tuple(why), rule=rule)
+
+    if community.status != "scored":
+        return refuse("community score refused", *community.reasons)
+    if "pools" not in probe:
+        return refuse("curses: a build with several hands is not modelled")
+    entries = {e["skill"]: e for e in (community.buffs or {}).get("skills", ())}
+    cursed = [b for b in build.buffs if "AppliesCurse" in entries.get(b.effect, {}).get("types", ())]
+    if not cursed:
+        return refuse("curses: the build has no curse skill in Build.buffs")
+    raw = list(scorer._buff_raw(build)) + [tuple(r) for r in scenario.stats]
+    window = enemy.window_s
+    built, consumed, skill_stats, left_out = [], [], [], []
+    try:
+        for b in cursed:
+            entry = entries[b.effect]
+            if b.uptime is not None or b.rate is not None:
+                raise ValueError(f"{b.effect}: the curse model derives the uptime; a declared uptime or rate is refused")
+            if entry.get("applied") is False:
+                left_out.append({"curse": b.effect, "why": entry.get("not_applied_because", "")})
+                continue
+            sk, lv = _skill(snap, b.effect, b.level, "AppliesCurse")
+            stats = lv["stats"]
+            sup_rows = []
+            for sid, slevel in b.supports:
+                s = scorer.buffs["supports"].get(sid)
+                if s is None:
+                    raise ValueError(f"{sid}: not a support of buff skills in the client snapshot")
+                sup_rows += [(f"support:{sid}", st, v) for st, v in buffs_module._levels(s["sets"], slevel, sid).items()]
+            rows = raw + sup_rows
+            aura = any(st == curses_module.AURA and v for _, st, v in sup_rows)
+            delay, used_d = (curses_module.delay_ms(stats[curses_module.DELAY_BASE], rows, scenario.on_low_mana)
+                             if curses_module.DELAY_BASE in stats and not aura else (0, []))
+            if curses_module.DURATION_BASE not in stats and not aura:
+                raise ValueError(f"{b.effect}: the client states no duration for this curse")
+            dur, used_t = curses_module.duration_ms(stats.get(curses_module.DURATION_BASE, 0), rows, aura)
+            scale = Fraction(entry["curse_effect"]["scale"])
+            effects, read = curses_module.enemy_effects(stats, scale, build.rarity, snap["slow"])
+            speed, used_c = curses_module.total(raw, curses_module.CAST_SPEED)
+            cast = curses_module.cast_us(sk["cast_ms"], speed + scenario.cast_speed) if not aura else 0
+            c = curses_module.Curse(b.effect, b.level, sk["cast_ms"], delay, dur, aura, scale, effects)
+            c.consumed = [r for r in used_d + used_t + ([] if aura else used_c) if r[0] in {x[0] for x in raw}]
+            consumed += c.consumed
+            skill_stats += [(b.effect, s) for s in read + [x for x in (curses_module.DELAY_BASE, curses_module.DURATION_BASE)
+                                                           if x in stats and not aura]]
+            built.append((c, cast))
+    except ValueError as exc:
+        return refuse(str(exc))
+    planned, casting = curses_module.plan(built, window)
+    states = curses_module.states(planned, window)
+    by = {c.effect: c for c, _ in built}
+    total, rate_f, dmg_f, scored = Fraction(0), Fraction(0), Fraction(0), []
+    names = {c.effect for c, _ in built}
+    for p, up in states:
+        keep = tuple(x for x in build.buffs if x.effect not in names or x.effect in up)
+        b2 = replace(build, buffs=keep, curses=tuple(x for x in build.curses if x not in names or x in up))
+        e2, slow, less = enemy.enemy, Fraction(0), Fraction(0)
+        points = {}
+        for name in up:
+            fx = by[name].effects
+            if "elemental_resistance" in fx:
+                for t in curses_module.ELEMENTS:
+                    points[t] = points.get(t, Fraction(0)) + fx["elemental_resistance"]
+            if "armour" in fx:
+                e2 = replace(e2, armour=max(0, e2.armour - int(fx["armour"])))
+            keep_rate = 1 - fx.get("action_speed", Fraction(0)) / 100
+            slow = 1 - (1 - slow) * keep_rate
+            less = 1 - (1 - less) * (1 - fx.get("damage_dealt", Fraction(0)) / 100)
+        if points:
+            e2 = buffs_module.apply_enemy(e2, tuple(sorted(points.items())))
+        got = scorer._score(b2, replace(enemy, enemy=e2))
+        if got.status != "scored":
+            return refuse("a curse state was not scored: " + "; ".join(got.reasons))
+        total += p * got.dps
+        rate_f += p * (1 - slow)
+        dmg_f += p * (1 - less)
+        scored.append((p, up, got.dps))
+    share = casting / Fraction(window).limit_denominator(10 ** 6)
+    dps = total * (1 - share)
+    ehit = probe["enemy_hit"]
+    ehit2 = replace(ehit, hit_rate=ehit.hit_rate * float(rate_f),
+                    reduced_pct=float(100 - (100 - Fraction(ehit.reduced_pct).limit_denominator(10 ** 9)) * dmg_f))
+    s2 = incoming.survival(probe["pools"], ehit2, window, rules=scorer.rules)
+    survival = {"hits": _sig(s2.hits), "total_hits": _sig(s2.total_hits), "time_to_death": _sig(s2.time_to_death),
+                "survives": not s2.dies_before, "window_s": window, "enemy_hit_rate": _sig(ehit2.hit_rate),
+                "enemy_reduced_pct": _sig(ehit2.reduced_pct)}
+    report = tuple({"curse": c.effect, "level": c.level, "cast_ms": c.cast_ms, "cast_us": cast_, "delay_ms": c.delay_ms,
+                    "duration_ms": c.duration_ms, "aura": c.aura, "scale": c.scale, "effects": c.effects, "landing_s": land,
+                    "casts": n, "uptime": up} for (c, land, n, up), (_, cast_) in zip(planned, built))
+    out = CurseScore(community, "scored", dps, share, report + tuple({"curse": x["curse"], "left_out": x["why"]} for x in left_out),
+                     tuple((p, list(up), d) for p, up, d in scored), survival, tuple(sorted(set(consumed), key=str)),
+                     tuple(sorted(set(skill_stats))), CURSE_NOT_MODELLED, (), rule)
+    return replace(out, digest=content_hash(out.as_dict()))
+
+
+# ---------------------------------------------------------------------------------------------------------------- warcries
+
+WARCRY_NOT_MODELLED = (
+    "the warcry's buffs and debuffs other than its empowered gain-as (Intimidate, guard, rage, Dark Whispers sharing, explosions, aftershocks)",
+    "endurance charges a warcry consumes and the empowered uses they add (charges are owned by the charge model)",
+    "Fortifying Cry's own empowered count (shielding_cry_an_additional_empowered_attack_per_X_mp)",
+    "supports socketed in the warcry, unless their stats are declared in Scenario.stats",
+    "a minimum Power from a virtual call of the client (not traced) and warcries with infinite Power",
+)
+
+
+def _kind_ok(kind, popup_kind, tags):
+    """A warcry empowers its kind ("Attack" or "Slam") of the popup's skill class ("Melee")."""
+    need = {"Attack": {"Attack", popup_kind}, "Slam": {"Slam"}}.get(kind)
+    if need is None:
+        raise ValueError(f"the warcry empowers {kind!r}, a kind the model does not read")
+    return need <= set(tags)
+
+
+def score_warcry(scorer, build, enemy, scenario):
+    snap, rule = scorer.curse_warcry, scorer.rule + warcries_module.SUFFIX
+    if snap is None:
+        raise ValueError("score_warcry needs the curse and warcry snapshot (hashes={'curse_warcry': ...})")
+    if not isinstance(scenario, warcries_module.Scenario):
+        raise TypeError("scenario must be a combat.warcries.Scenario")
+    community = scorer._score(build, enemy)
+
+    def refuse(*why):
+        return WarcryScore(community, "refused", reasons=tuple(why), rule=rule)
+
+    if community.status != "scored":
+        return refuse("community score refused", *community.reasons)
+    try:
+        effect, level = scenario.warcry
+        sk, lv = _skill(snap, effect, level, "Warcry")
+        stats = lv["stats"]
+        if build.skill in snap["cannot_be_empowered"]:
+            raise ValueError(f"{build.skill} cannot be empowered by warcries (client stat)")
+        tags = scorer.replay.skill_tags(build.skill)
+        if sk.get("empowers") is None:
+            raise ValueError(f"{effect}: the client states no empowered count of Power for this warcry")
+        if not _kind_ok(sk["empowers"], snap["warcry"]["empowers"], tags):
+            raise ValueError(f"{effect} empowers {snap['warcry']['empowers']} {sk['empowers']} skills; {build.skill} is not one")
+        raw = list(scorer._buff_raw(build)) + [tuple(r) for r in scenario.stats]
+        r_units, used_r = warcries_module.radius(stats, raw)
+        p100, counted = warcries_module.power_hundred(scenario.layout, scenario.rarities, scenario.origin, r_units, snap["power"])
+        p100s, used_p = warcries_module.scaled_power(p100, raw)
+        count, parts, used_e = warcries_module.empowered(stats, raw, p100s)
+        use, speed, used_s = warcries_module.use_us(sk["cast_ms"], raw)
+        cd, recovery, used_c = warcries_module.cooldown_us(lv["cooldown_ms"], lv["stored_uses"], raw)
+        rot = warcries_module.rotation(Fraction(use, 10 ** 6), Fraction(cd, 10 ** 6), count, community.rate)
+    except ValueError as exc:
+        return refuse(str(exc))
+    inc, used_i = warcries_module._sum(raw, warcries_module.EMPOWERED_INC)
+    gain = tuple((name, stats[s]) for s, name in warcries_module.GAIN.items() if stats.get(s))
+    emp_build = replace(build, extra_increased=tuple(build.extra_increased) + (((inc, None),) if inc else ()),
+                        extra_gain=tuple(build.extra_gain) + gain)
+    emp = scorer._score(emp_build, enemy) if (inc or gain) else community
+    if emp.status != "scored":
+        return refuse("the empowered use was not scored: " + "; ".join(emp.reasons))
+    share = rot["empowered_share"]
+    dps = (community.dps * (1 - share) + emp.dps * share) * (1 - rot["warcry_time_share"])
+    used = used_r + used_p + used_e + used_s + used_c + (used_i if (inc and share) else [])
+    own = {x[0] for x in raw}
+    consumed = tuple(sorted({r for r in used if r[0] in own}, key=str))
+    skill_stats = tuple(sorted((effect, s) for s in warcries_module.SKILL_READ if s in stats))
+    info = {"effect": effect, "level": level, "empowers": sk["empowers"], "radius_units": r_units, "places_counted": list(counted),
+            "power_hundred": p100, "power_hundred_scaled": p100s, "empowered_uses": count, "empowered_parts": parts,
+            "use_us": use, "warcry_speed_pct": speed, "cooldown_us": cd, "cooldown_recovery_pct": recovery, "rotation": rot,
+            "empowered_increased": inc, "empowered_gain": [list(g) for g in gain]}
+    out = WarcryScore(community, "scored", dps, emp.dps, info, consumed, skill_stats, WARCRY_NOT_MODELLED, (), rule)
+    return replace(out, digest=content_hash(out.as_dict()))
