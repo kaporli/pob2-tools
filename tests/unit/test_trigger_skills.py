@@ -14,6 +14,15 @@ from pob2opt.combat import triggers as trg  # noqa: E402
 from pob2opt.evaluation import client_score as cs, trigger_score as tr  # noqa: E402
 
 CRIT = "cast_on_crit_gain_X_centienergy_per_monster_power_on_crit"
+SHOCK = "cast_on_shock_gain_X_centienergy_per_monster_power_on_shock"
+FREEZE = "cast_on_freeze_gain_X_centienergy_per_monster_power_on_freeze"
+IGNITE = "cast_on_ignite_gain_X_centienergy_per_monster_power_on_ignite"
+CRIT_TEXT = ("Gains {0} [Energy] per [Power] of enemies you [Critical|Critically Hit] with Skills, modified by the percentage of the "
+             "enemy's [AilmentThreshold|Ailment Threshold] the Critical Hit will deal")
+SHOCK_TEXT = "Gains {0} [Energy] per [Power] of enemies you [Shock] with [Hit|Hits] from Skills"
+FREEZE_TEXT = "Gains {0} [Energy] per [Power] of enemies you [Freeze] with [Hit|Hits] from Skills"
+IGNITE_TEXT = ("Gains {0} [Energy] per [Power] of enemies you [Ignite] with [Hit|Hits] from Skills, modified by the percentage of the "
+               "enemy's [AilmentThreshold|Ailment Threshold] the [Ignite] will deal")
 POWER_TEXT = ("Monster Power is a number.\r\n\r\nNormal: 1\r\nMagic: 2\r\nRare: 5\r\n\r\nUnique monsters always have 20 Power.\r\n"
               "An average monster has a Power of 1.")
 
@@ -26,17 +35,30 @@ def snapshot(cast_ms=1000, cooldown=None, divisor=100):
         "schema": ts.SCHEMA,
         "monster_power": {"Normal": 1, "Magic": 2, "Rare": 5, "Unique": 20, "average": 1},
         "ailment_threshold": [100 * n for n in range(1, 101)],
-        "stat_text": {CRIT: {"text": "t", "divisor": divisor}},
+        "stat_text": {CRIT: {"text": CRIT_TEXT, "divisor": divisor}, SHOCK: {"text": SHOCK_TEXT, "divisor": 100},
+                      FREEZE: {"text": FREEZE_TEXT, "divisor": 100}, IGNITE: {"text": IGNITE_TEXT, "divisor": 100}},
         "effects": {
             "meta": {"support": False, "cast_ms": 0, "types": ["Meta", "TriggersOtherSkill"], "constants": {CRIT: 100},
                      "implicit": [trg.AT_MAX, trg.TOTAL], "levels": {trg.GEN_STAT: {"1": 0, "2": 50}},
                      "hidden_supports": ["meta_support"]},
-            "meta_support": {"support": True, "cast_ms": 0, "types": [], "implicit": [],
+            "meta_support": {"support": True, "cast_ms": 0, "types": [], "implicit": [trg.TRIGGERED_BY],
                              "constants": {trg.DAMAGE_STAT: -20, trg.COST_STAT: 10}, "levels": {}},
+            "ailment": {"support": False, "cast_ms": 0, "types": ["Meta", "TriggersOtherSkill"],
+                        "constants": {SHOCK: 100, FREEZE: 1000, IGNITE: 100}, "implicit": [trg.AT_MAX, trg.TOTAL],
+                        "levels": {trg.GEN_STAT: {"1": 0}}, "hidden_supports": ["plain_support"]},
+            "invocation": {"support": False, "cast_ms": 0, "types": ["Invocation", "Meta", "TriggersOtherSkill"],
+                           "constants": {trg.MAX_STAT: 500, SHOCK: 100}, "implicit": [], "levels": {trg.GEN_STAT: {"1": 0}},
+                           "hidden_supports": ["invocation_support"], "cooldown": {"1": [200, 1]}},
+            "plain_support": {"support": True, "cast_ms": 0, "types": [], "implicit": [trg.TRIGGERED_BY],
+                              "constants": {trg.COST_STAT: 10}, "levels": {}},
+            "invocation_support": {"support": True, "cast_ms": 0, "types": [], "implicit": [trg.TRIGGERED_BY, trg.INVOCATION_FLAG],
+                                   "constants": {trg.COST_STAT: 10}, "levels": {}},
+            "capacitor": {"support": True, "cast_ms": 0, "types": [], "implicit": [], "constants": {trg.MAX_INC_STAT: 80},
+                          "levels": {}},
             "boundless": {"support": True, "cast_ms": 0, "types": [], "implicit": [], "constants": {trg.GEN_STAT: 35}, "levels": {}},
             "retention": {"support": True, "cast_ms": 0, "types": [], "implicit": [],
                           "constants": {trg.REFUND_STAT: 35}, "levels": {}},
-            "odd": {"support": True, "cast_ms": 0, "types": [], "implicit": [], "constants": {"skill_maximum_energy_+%": 80},
+            "odd": {"support": True, "cast_ms": 0, "types": [], "implicit": [], "constants": {"odd_stat": 80},
                     "levels": {}},
             "ball": spell,
             "channel": {**spell, "types": ["Spell", "Channel"]},
@@ -205,3 +227,106 @@ def test_the_hidden_supports_increased_damage_shares_the_pool_of_the_spells_own_
     assert abs(got / plain - F(48, 10)) < F(1, 100), (got, plain)
     alone = tr.score_trigger(scorer, snap, "meta", tcs.build(), (tcs.build(),), enemy, tr.TriggerScenario("Rare", 10), meta_level=1)
     assert abs(alone.spells[0].damage / plain - F(4)) < F(1, 100)  # (1 + 4) x 0.8
+
+
+# ---------------------------------------------------------------- more Energy rules (ailments, Invocations, the build's modifiers)
+
+def test_an_ailment_meta_gem_reads_one_gain_per_stat_with_the_rule_its_text_states():
+    p = trg.plan(snapshot(), "ailment", 1, [("ball", 1)])
+    assert [(g.event, g.rule, g.per_power) for g in p.gains] == [("freeze", "power", 10), ("ignite", "threshold", 1),
+                                                               ("shock", "power", 1)]
+    shock = next(g for g in p.gains if g.event == "shock")
+    assert trg.energy_per_event(p, F(5), F(1000), 10 ** 9, gain=shock) == 5  # per Power, the damage is not read
+    ignite = next(g for g in p.gains if g.event == "ignite")
+    assert trg.energy_per_event(p, F(5), F(1000), 100, gain=ignite) == F(1, 2)  # 1 x 5 x 100 / 1000
+    assert trg.mixed(p, ((F(5), F(1)), (F(1), F(3)))) == (F(2), F(4))  # weighted by the event rates
+    assert trg.mixed(p, ((F(5), 0),)) == (0, 0)
+
+
+def test_a_text_that_does_not_state_the_rule_is_refused():
+    s = snapshot()
+    s["stat_text"][SHOCK]["text"] = IGNITE_TEXT
+    with pytest.raises(ValueError, match="power rule"):
+        trg.plan(s, "ailment", 1, [("ball", 1)])
+
+
+def test_an_invocation_keeps_its_energy_and_is_held_to_what_one_use_pays_per_cooldown():
+    p = trg.plan(snapshot(), "invocation", 1, [("ball", 1)])
+    assert p.invocation and p.capacity == 500 and p.max_energy == 100 and p.invoke_cooldown_us == 231000
+    assert p.conditions == trg.TRIGGERED_WORDS | trg.INVOCATED_WORDS
+    assert trg.events_per_trigger(p, F(30)) == F(100, 30)  # no whole number of events: the excess is kept
+    assert trg.invocation_cap(p) == F(5 * 10 ** 6, 231000)  # 500 // 100 triggers per use, one use per cooldown
+    assert trg.trigger_rate(p, F(30), F(3)) == (F(9, 10), F(10, 3))
+    assert trg.trigger_rate(p, F(100), F(100))[0] == trg.invocation_cap(p)
+    with pytest.raises(ValueError, match="cannot store enough"):
+        trg.plan(snapshot(cast_ms=6000), "invocation", 1, [("ball", 1)])
+    big = trg.plan(snapshot(cast_ms=6000), "invocation", 1, [("ball", 1)], [("capacitor", 1)])
+    assert big.capacity == 900
+
+
+def test_increased_maximum_energy_of_a_meta_gem_whose_maximum_is_its_spells_is_refused():
+    with pytest.raises(ValueError, match="maximum Energy"):
+        trg.plan(snapshot(), "meta", 1, [("ball", 1)], [("capacitor", 1)])
+
+
+def test_the_builds_energy_modifiers_are_read_and_invocation_only_ones_need_an_invocation():
+    rows = (("node:1", trg.GEN_STAT, 20), ("node:2", "ascendancy_energy_generated_+%_final", 50),
+            ("item:x", "energy_generation_is_doubled", 1), ("node:3", trg.REFUND_STAT, 10),
+            ("node:4", "invocation_skill_maximum_energy_+%", 20), ("node:5", "invocation_spell_chance_to_cost_half_energy_%", 50),
+            ("node:6", "unrelated_stat", 5))
+    p = trg.plan(snapshot(), "meta", 2, [("ball", 1)], stats=rows)
+    assert p.generated_pct == 70 and p.refund_pct == 10 and p.more == (F(3, 2), F(2)) and p.half_cost_pct == 0
+    assert len(p.build) == 4  # the Invocation-only rows are not read for a meta gem
+    # 1 Energy x 1.7 x 1.5 x 2, capped at Power first
+    assert trg.energy_per_event(p, F(1), F(100), 10 ** 6) == F(51, 10)
+    inv = trg.plan(snapshot(), "invocation", 1, [("ball", 1)], stats=rows)
+    assert inv.capacity == 600 and inv.half_cost_pct == 50 and inv.refund_pct == 10
+    # each spell pays (1 - 0.5 / 2) x (1 - 0.1 / 2) of its cost in the mean
+    assert trg.mean_cost(inv) == 100 * F(3, 4) * F(19, 20)
+
+
+def test_the_coverage_claims_split_numbers_declared_events_and_flags():
+    m = trg.modeled(snapshot())
+    assert m["skills"] == ["ailment", "invocation", "meta"]
+    assert {"meta_support", "plain_support", "invocation_support", "boundless", "retention", "capacitor"} <= set(m["supports"])
+    assert trg.AT_MAX in m["flags"] and trg.AT_MAX not in m["numbers"]
+    assert "melee_kill_invocation_gain_X_centienergy_per_monster_power_on_melee_kill" in m["declared"]
+    assert "melee_kill_invocation_gain_X_centienergy_per_monster_power_on_melee_kill" not in m["numbers"]
+    assert CRIT in m["numbers"] and SHOCK in m["numbers"] and trg.MAX_STAT in m["numbers"]
+    assert set(trg.claims()) == set(trg.GLOBAL) | set(trg.SPELL_STATS)
+
+
+def test_the_triggered_spells_are_scored_with_the_trigger_wordings_holding():
+    scorer = tcs.scorer()
+    seen = []
+    real = scorer._score
+
+    def spy(build, enemy, probe=None):
+        seen.append(build)
+        return real(build, enemy, probe)
+    scorer._score = spy
+    snap = snapshot()
+    snap["effects"]["fire"] = {**snap["effects"]["ball"]}
+    out = tr.score_trigger(scorer, snap, "meta", tcs.build(), (tcs.build(),), tcs.bare(), tr.TriggerScenario("Rare", 10),
+                           meta_level=1)
+    assert out.triggered_dps is not None, out.reasons
+    assert seen[-1].conditions >= trg.TRIGGERED_WORDS and not (seen[-1].conditions & trg.INVOCATED_WORDS)
+
+
+def test_shock_events_need_the_elemental_snapshot():
+    scorer = tcs.scorer()
+    snap = snapshot()
+    snap["effects"]["fire"] = {**snap["effects"]["ball"]}
+    out = tr.score_trigger(scorer, snap, "invocation", tcs.build(), (tcs.build(),), tcs.bare(), tr.TriggerScenario("Rare", 10),
+                           meta_level=1)
+    assert out.triggered_dps is None and "elemental ailments snapshot" in out.reasons[0]
+
+
+def test_a_gem_whose_every_event_is_declared_is_listed_apart():
+    s = snapshot()
+    kill = "melee_kill_invocation_gain_X_centienergy_per_monster_power_on_melee_kill"
+    s["stat_text"][kill] = {"text": "Gains {0} [Energy] per [Power] of enemies you kill with [Melee] [Attack|Attacks]", "divisor": 100}
+    s["effects"]["reaper"] = {**s["effects"]["invocation"], "constants": {trg.MAX_STAT: 500, kill: 3000}}
+    m = trg.modeled(s)
+    assert "reaper" in m["skills"] and m["declared_only"] == ["reaper", "invocation_support"]
+    assert trg.plan(s, "reaper", 1, [("ball", 1)]).melee_only

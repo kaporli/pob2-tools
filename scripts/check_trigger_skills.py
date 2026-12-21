@@ -13,9 +13,10 @@ import json
 from fractions import Fraction
 from pathlib import Path
 
-from pob2opt.catalog import trigger_skills as ts
+from pob2opt.catalog import ailments as ailments_catalog, elemental_ailments, trigger_skills as ts
 from pob2opt.combat import incoming, uptime as up
 from pob2opt.combat.mitigation import Enemy
+from pob2opt.domain.identity import content_hash
 from pob2opt.evaluation import client_score as cs, trigger_score as tr
 
 HASHES = {
@@ -33,7 +34,15 @@ HASHES = {
 }
 SKILLS = {"Cast on Critical": "MetaCastOnCritPlayer", "Fire Spell on Hit": "MetaCastFireSpellOnHitPlayer",
           "Thundergod's Wrath": "MetaCastLightningSpellOnHitPlayer", "Fireball": "FireballPlayer", "Spark": "SparkPlayer",
-          "Sunder": "SunderPlayer", "Mace Strike": "Melee1HMacePlayer", "Boundless Energy": "SupportBoundlessEnergyPlayer", "Energy Retention": "SupportEnergyRetentionPlayer"}
+          "Sunder": "SunderPlayer", "Mace Strike": "Melee1HMacePlayer", "Boundless Energy": "SupportBoundlessEnergyPlayer", "Energy Retention": "SupportEnergyRetentionPlayer",
+          "Cast on Elemental Ailment": "MetaCastOnElementalAilmentPlayer", "Elemental Invocation": "MetaElementalInvocationPlayer",
+          "Frostbolt": "FrostboltPlayer"}
+# Rows where the oracle and the engine differ for a stated reason outside the trigger rules. A listed row that agrees fails (stale).
+KNOWN = {
+    "coea-fireball-frostbolt-rare-l20": "the Freeze rate: the oracle raises the Freeze threshold by 500 percent for 14 s per Freeze "
+                                        "(FreezeThresholdModifier, FreezeModifierDuration); the engine's elemental ailment model does not "
+                                        "apply them, as the client states neither their unit nor where they apply (docs/specs/elemental-ailments.md)",
+}
 WEAPON = "Metadata/Items/Weapons/OneHandWeapons/OneHandMaces/FourOneHandMace1"  # "Wooden Club"
 RARITY = {20: "Unique", 5: "Rare"}
 TOL = 1e-3  # relative: the oracle prints 14 significant digits, the engine is exact; the first two rows differ by rounding only
@@ -51,7 +60,10 @@ def main(argv=None):
     ap.add_argument("--json", type=Path)
     args = ap.parse_args(argv)
     install, tools = args.install.resolve(), args.tools.resolve()
-    scorer = cs.from_client(install, tools, HASHES)
+    # Shock and Freeze events come from the elemental ailment model, Ignites from the ailment model: their snapshots are captured
+    # here and pinned by their own hash (opt-in; the P07 set above is unchanged).
+    extra = {"elemental": elemental_ailments.capture(install, tools), "ailments": ailments_catalog.capture(install, tools)}
+    scorer = cs.from_client(install, tools, {**HASHES, **{k: content_hash(v) for k, v in extra.items()}})
     snapshot = ts.capture(install, tools)
     oracle = json.loads(args.oracle.read_text(encoding="utf-8"))
     enemy = cs.EnemyProfile("bare", Enemy(), incoming.Hit((("physical", 100.0),), 100, hit_rate=1 / 0.7), 10.0)
@@ -87,11 +99,20 @@ def main(argv=None):
                   "energy_per_second": close(engine["energy_per_second"], o["EnergyPerSecond"], 0.01),
                   "trigger_rate": close(engine["trigger_rate"], o["SkillTriggerRate"], 0.01),
                   "triggered_dps": close(engine["triggered_dps"], o["TotalDPS"], 0.02)}
-        row.update(status="ok" if all(checks.values()) else "mismatch", checks=checks, engine=engine, oracle=oracle_row)
+        if "TriggerRateCap" in o and o["TriggerRateCap"] is not None:
+            oracle_row["trigger_rate_cap"] = o["TriggerRateCap"]
+            engine["trigger_rate_cap"] = None if e.get("invocation_cap") is None else float(Fraction(e["invocation_cap"]))
+            checks["trigger_rate_cap"] = engine["trigger_rate_cap"] is not None and close(engine["trigger_rate_cap"], o["TriggerRateCap"], 1e-6)
+        agree = all(checks.values())
+        status = "ok" if agree else "mismatch"
+        if r["id"] in KNOWN:
+            status = "stale known difference" if agree else "known difference"
+            row["known"] = KNOWN[r["id"]]
+        row.update(status=status, checks=checks, engine=engine, oracle=oracle_row)
         rows.append(row)
-        if row["status"] != "ok":
-            bad.append(f"{r['id']}: {[k for k, v in checks.items() if not v]}")
-    print(f"{len(rows)} rows, {sum(x['status'] == 'ok' for x in rows)} ok")
+        if status in ("mismatch", "stale known difference"):
+            bad.append(f"{r['id']}: {status} {[k for k, v in checks.items() if not v]}")
+    print(f"{len(rows)} rows, {sum(x['status'] == 'ok' for x in rows)} ok, {sum(x['status'] == 'known difference' for x in rows)} known differences")
     for line in bad:
         print("FAIL", line)
     if args.json:
