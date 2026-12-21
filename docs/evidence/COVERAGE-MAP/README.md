@@ -11,18 +11,19 @@ Steam build 27491293, schema `b7b9b258...`. Snapshot hashes (SHA-256): `client_s
 
 | Category | Coverage | modeled | partial | conditional | neutral | ignored | gate | missing | Units |
 |---|---|---|---|---|---|---|---|---|---|
-| overall (pooled, CI tracked) | 19.12% | 5519 | 386 | 2387 | 34 | 102 | 2 | 20437 | 28867 |
+| overall (pooled, CI tracked) | 25.25% | 7288 | 386 | 665 | 34 | 102 | 2 | 20390 | 28867 |
 | skills | 9.95% | 755 | 12 | 0 | 0 | 0 | 0 | 6818 | 7585 |
 | supports | 9.82% | 152 | 10 | 0 | 34 | 102 | 2 | 1248 | 1548 |
-| mods (rollable, unique, implicit, runes, soul cores) | 26.13% | 3453 | 315 | 1003 | 0 | 0 | 0 | 8446 | 13217 |
-| passives (tree, ascendancies, keystones) | 17.78% | 1159 | 49 | 1384 | 0 | 0 | 0 | 3925 | 6517 |
-| balanced (mean of the four) | 15.92% | | | | | | | | |
-| mechanic families (mean of 35) | 17.91% | | | | | | | | |
+| mods (rollable, unique, implicit, runes, soul cores) | 31.75% | 4196 | 315 | 302 | 0 | 0 | 0 | 8404 | 13217 |
+| passives (tree, ascendancies, keystones) | 33.53% | 2185 | 49 | 363 | 0 | 0 | 0 | 3920 | 6517 |
+| balanced (mean of the four) | 21.26% | | | | | | | | |
+| mechanic families (mean of 35) | 20.35% | | | | | | | | |
 
 Statuses: `partial` is scored only in an opt-in model (Mana) or a mix; `conditional` needs a condition nothing evaluates;
 `neutral`, `ignored` and `gate` are support stats the catalog sets apart and does not apply; `missing` has no reader, no consumer
-or no scoring path. A condition counts as modeled only when the uptime model (`combat.uptime.classify`, opt-in) evaluates it: 148
-mod and node units (102 hit rows, 46 survival rows). Enemy states are caller inputs and stay conditional.
+or no scoring path. A condition counts as modeled only when the uptime model (`combat.uptime.classify`, opt-in `ClientScorer.score_uptime`) derives it from the build and
+the scenario (#343, `docs/specs/condition-derivations.md`). What is derived and what stays a scenario input is listed there; a wording that
+names another entity (minions, totems, allies, items) is not a state with an uptime and is filed under that entity's family.
 
 Entities: skills 2 modeled, 273 partial, 444 missing of 719. A skill is modeled only when every one of
 its stats has an engine reader, so the skill number is low by construction. Supports (catalog v4) 27 modeled, 97 partial,
@@ -47,25 +48,36 @@ count only on flask-domain mods; the global ones on items, passives and jewels. 
 `partial` with their reason: Mana recovery (only a Mind Over Matter Mana pool reads it) and block from a flask (the scorer's profile hit
 declares no source). Spec `docs/specs/flasks.md`, reference checks `docs/evidence/flasks-332/`.
 
+## Change in #343 (conditions and enemy states)
+
+Against main before this PR (overall 19.12%, modeled 5519, conditional 2387, mods 26.13%, passives 17.78%, balanced 15.92%, families mean 17.91%):
+overall 25.25% (modeled 7288, conditional 665), mods 31.75%, passives 33.53%, balanced 21.26%, families mean 20.35%. Two changes make the difference:
+
+1. Conditions derived (`score_uptime`): +431 modeled units, conditional 2387 to 1956 (overall 20.61% on its own).
+2. The collector read every stat with the gem file's wording first ("Supported Skills have ... Accuracy Rating"), also for the mods and passive nodes,
+   which the engine reads with the stat's own wording. 1310 mod and node units then showed a "for Supported Skills" condition that the engine
+   never sees. The collection now keeps both texts (`base` for mods and nodes, `entry` for skills and supports). +4.6 points on its own, and
+   not a condition derivation: a reviewer who wants the conditions number alone has the 20.61% above.
+
 ## Top 15 work packages by distinct stats unlocked
 
 | Rank | Package | Stats | Units |
 |---|---|---|---|
-| 1 | auras, buffs and reservation | 609 | 1461 |
-| 2 | triggers and meta skills | 602 | 1518 |
-| 3 | minions and companions | 559 | 1284 |
-| 4 | conditions and enemy states | 490 | 2544 |
-| 5 | charges and resource economy | 391 | 857 |
-| 6 | shock, freeze, chill and electrocute | 334 | 1062 |
-| 7 | totems, ballistae and banners | 261 | 645 |
-| 8 | stun, pin and crowd control | 250 | 798 |
-| 9 | item properties | 250 | 429 |
-| 10 | light, visuals and other utility | 228 | 1233 |
-| 11 | traps and mines | 228 | 631 |
-| 12 | skill timing: cooldown, duration, speed, cost | 224 | 660 |
-| 13 | flasks and charms | 224 | 354 |
-| 14 | leech, regeneration and recovery | 223 | 1168 |
-| 15 | bleeding and poison | 212 | 586 |
+| 1 | auras, buffs and reservation | 616 | 1476 |
+| 2 | triggers and meta skills | 603 | 1532 |
+| 3 | minions and companions | 601 | 1443 |
+| 4 | charges and resource economy | 391 | 857 |
+| 5 | shock, freeze, chill and electrocute | 334 | 1062 |
+| 6 | item properties | 275 | 465 |
+| 7 | totems, ballistae and banners | 261 | 637 |
+| 8 | stun, pin and crowd control | 251 | 801 |
+| 9 | traps and mines | 231 | 635 |
+| 10 | light, visuals and other utility | 228 | 1235 |
+| 11 | skill timing: cooldown, duration, speed, cost | 224 | 660 |
+| 12 | flasks and charms | 224 | 354 |
+| 13 | leech, regeneration and recovery | 223 | 1168 |
+| 14 | bleeding and poison | 212 | 586 |
+| 15 | projectiles, chain and fork | 206 | 789 |
 
 The full table, the groups and the family coverage are in `coverage-map.md`. "conditions and enemy states" holds every conditional unit:
 the work is evaluating the condition, not the stat. "light, visuals and other utility" is the family of stats whose id names art,

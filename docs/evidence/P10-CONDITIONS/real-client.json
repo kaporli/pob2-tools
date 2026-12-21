@@ -81,6 +81,40 @@
      "uptime": 1.0
     },
     {
+     "basis": "declared",
+     "condition": "against Rare or Unique Enemies",
+     "family": "enemy kind",
+     "kind": "derived",
+     "label": "Build.rarity",
+     "uptime": 1.0
+    },
+    {
+     "basis": "sources",
+     "condition": "for Plant Skills",
+     "family": "skill",
+     "kind": "derived",
+     "needs": [
+      [
+       "Plant"
+      ]
+     ],
+     "skill_types": [
+      "Area",
+      "AreaSpell",
+      "ConsumesInfusion",
+      "Fire",
+      "Hit",
+      "Invokable",
+      "Multicastable",
+      "Projectile",
+      "ProjectilesFromUser",
+      "Spell",
+      "Totemable",
+      "Triggerable"
+     ],
+     "uptime": 0.0
+    },
+    {
      "basis": "sources",
      "condition": "if you've Killed Recently",
      "event": "kill",
@@ -195,10 +229,7 @@
      "uptime": 1.0
     }
    ],
-   "not_modelled": [
-    "against Rare or Unique Enemies",
-    "for Plant Skills"
-   ],
+   "not_modelled": [],
    "reasons": [],
    "states": 128,
    "survival_window_s": 10.0,
@@ -260,6 +291,40 @@
      "kind": "derived",
      "label": "Build.rarity",
      "uptime": 1.0
+    },
+    {
+     "basis": "declared",
+     "condition": "against Rare or Unique Enemies",
+     "family": "enemy kind",
+     "kind": "derived",
+     "label": "Build.rarity",
+     "uptime": 1.0
+    },
+    {
+     "basis": "sources",
+     "condition": "for Plant Skills",
+     "family": "skill",
+     "kind": "derived",
+     "needs": [
+      [
+       "Plant"
+      ]
+     ],
+     "skill_types": [
+      "Area",
+      "AreaSpell",
+      "ConsumesInfusion",
+      "Fire",
+      "Hit",
+      "Invokable",
+      "Multicastable",
+      "Projectile",
+      "ProjectilesFromUser",
+      "Spell",
+      "Totemable",
+      "Triggerable"
+     ],
+     "uptime": 0.0
     },
     {
      "basis": "sources",
@@ -376,10 +441,7 @@
      "uptime": 1.0
     }
    ],
-   "not_modelled": [
-    "against Rare or Unique Enemies",
-    "for Plant Skills"
-   ],
+   "not_modelled": [],
    "reasons": [],
    "states": 256,
    "survival_window_s": 10.0,
@@ -388,7 +450,7 @@
  },
  "snapshots": {
   "ailments": "91f155cc4b0f366c4f5d19f6ba0bc4d82502c7e9ab593ed8514a579dcef34edc",
-  "conditions": "ec3b441a2e23a586e67c346f7136722e66e924d38e0021f1be8fb5f2e707e7e6",
+  "conditions": "427d158cd319dd7985b05b535e1ec429a92e08c3fe368d20e39a4cbbfdda040d",
   "uptime": "800cff61a54871bc1fd37ca60e00bc7efaec36dbfa0b1b83c2d1e6a3fc83436a"
  }
 }
