@@ -181,6 +181,7 @@ DELIVERY = (
     ("triggers and meta skills", {"Meta", "Triggered", "InbuiltTrigger", "Invocation", "SkillGrantedBySupport",
                                   "EmpowersOtherSkill"}),
 )
+WARCRY_FAMILY = "curses, marks and warcries"
 # `ReadiedSkill` is not a delivery: a Readied skill is used by hand like any other and only has stronger effects from Ready Stance
 # (ActiveSkills ready_stance). Its hit is scored as a hit; the "while Readied" stats stay unread.
 # A skill with one of these types is a standing effect (herald, aura, persistent buff, curse, mark, warcry) even when it
@@ -410,6 +411,22 @@ def delivery_claims():
             {x: (delivery.READER, delivery.SUPPORT_ONLY) for x in delivery.SUPPORT_STATS})
 
 
+def curse_warcry_claims():
+    """(modeled, partial, support modeled, support partial) stat claims of the opt-in curse and warcry models (`combat.curses`,
+    `combat.warcries`, `ClientScorer.score_curses` / `score_warcry`, #368). A stat is modeled when the model applies it to everything its
+    own text names (curses, warcries); one read for only a part of it, or only when declared, is partial with the reason."""
+    from pob2opt.combat import curses, warcries
+    (cm, cp), (wm, wp) = curses.support_claims(), warcries.support_claims()
+    return ({**curses.claims(), **warcries.claims()}, {**curses.partial_claims(), **warcries.partial_claims()}, {**cm, **wm}, {**cp, **wp})
+
+
+def curse_warcry_skill_claims(types, stats):
+    """(modeled, partial) claims of one curse or warcry skill's own stats (#368)."""
+    from pob2opt.combat import curses, warcries
+    (cm, cp), (wm, wp) = curses.skill_claims(types, stats), warcries.skill_claims(types, stats)
+    return {**cm, **wm}, {**cp, **wp}
+
+
 def family_of(stat, text=""):
     """(family, package text) of a stat id and its English description."""
     hay = stat + " | " + text
@@ -522,6 +539,8 @@ def classify_skill_stat(stat, claims):
 def skill_family(types, stats):
     """(family, kind) of a skill from its types and stat ids. kind: 'delivery' or 'effect' (no engine model) or 'hit'."""
     ts = set(types)
+    if "Warcry" in ts and "Meta" not in ts:
+        return WARCRY_FAMILY, "effect"  # a warcry empowers other skills (EmpowersOtherSkill) but is used by hand: not a trigger (#368)
     for name, markers in DELIVERY:
         if ts & markers:
             return name, "delivery"
@@ -595,6 +614,7 @@ def analyse(data, lex_version=2):
     claims_aura_mod, claims_aura_partial = aura_mod_claims()
     claims_spirit = {**claims_spirit, **claims_aura_mod}  # mods and passives: the aura effects' magnitude and effect on self
     claims_timing_mod, claims_timing_partial, claims_timing_skill = timing_claims()
+    claims_cw, claims_cw_partial, claims_cw_support, claims_cw_support_partial = curse_warcry_claims()
     dep = deployed_claims(data.get("deployables"))
     flask_own, flask_global, flask_part_own, flask_part_global = flask_claims()
     claims_minion_skill, claims_minion_mod = minion_claims()
@@ -614,6 +634,10 @@ def analyse(data, lex_version=2):
                 memo[stat] = ("modeled", claims_elemental[stat], "")
             elif stat in claims_trigger:
                 memo[stat] = ("modeled", claims_trigger[stat], "")
+            elif stat in claims_cw:
+                memo[stat] = ("modeled", claims_cw[stat], "")
+            elif stat in claims_cw_partial:
+                memo[stat] = ("partial", *claims_cw_partial[stat])
             elif stat in claims_timing_mod:
                 memo[stat] = ("modeled", claims_timing_mod[stat], "")
             elif stat in claims_timing_partial:
@@ -663,6 +687,7 @@ def analyse(data, lex_version=2):
         elif s["id"] in dep["children"]:
             kind = "hit"  # the opt-in deployables model scores the skill a totem or a trap uses
         per, first = [], len(units)
+        cw_modeled, cw_partial = curse_warcry_skill_claims(s["types"], s["stats"])
         for stat in s["stats"]:
             if kind == "trigger":
                 if stat in trig_partial:
@@ -688,6 +713,12 @@ def analyse(data, lex_version=2):
             elif kind == "hit":
                 st, rd, why = classify_skill_stat(stat, claims_skill)
                 ufam = family_of(stat, words.get(stat, ""))[0]
+            elif kind == "effect" and stat in cw_modeled:
+                st, rd, why = "modeled", cw_modeled[stat], ""
+                ufam = fam
+            elif kind == "effect" and stat in cw_partial:
+                st, (rd, why) = "partial", cw_partial[stat]
+                ufam = fam
             elif stat in claims_aura_skill.get(s["id"], {}):
                 st, rd, why = claims_aura_skill[s["id"]][stat]
                 ufam = fam
@@ -699,6 +730,9 @@ def analyse(data, lex_version=2):
                     st, rd, why = "modeled", claims_minion_skill[stat], ""
                 else:
                     st, rd, why = "missing", "", f"{fam}: the minion model does not read this stat"
+                ufam = fam
+            elif fam == WARCRY_FAMILY and set(s["types"]) & {"AppliesCurse", "Warcry"}:
+                st, rd, why = "missing", "", f"{fam}: not read by the opt-in curse and warcry models"
                 ufam = fam
             else:
                 st, rd, why = "missing", "", f"{fam}: the engine has no {'delivery' if kind == 'delivery' else 'effect'} model"
@@ -718,6 +752,8 @@ def analyse(data, lex_version=2):
                 status, reason = "missing", "no stats"
         elif fam == MINION_FAMILY and kind == "delivery" and "modeled" in per:
             status, reason = "partial", f"{fam}: some stats are read by the minion model"
+        elif kind == "effect" and (cw_modeled or cw_partial):
+            status, reason = "partial", f"{fam}: some stats are read by the opt-in curse and warcry models"
         elif s["id"] in claims_aura_skill and ("modeled" in per or "partial" in per):
             status, reason = "partial", f"{fam}: some stats are read by the opt-in aura effects"
         elif s["id"] in claims_wrath and "modeled" in per:
@@ -751,14 +787,21 @@ def analyse(data, lex_version=2):
                 st = "modeled" if stat in claims_charge and in_build else "partial"
             elif delivered:
                 st = "partial"  # read by the opt-in delivery model through geometry.skill_geometry(supports=), only in a case
+            cursed = stat in claims_cw_support or stat in claims_cw_support_partial
+            if cursed and st == "missing":
+                st = "modeled" if stat in claims_cw_support else "partial"
+            else:
+                cursed = False
             per.append(st)
             reader = ("combat/deployables.py (opt-in deployables model)" if stat in dep["support_stats"]
+                      else (claims_cw_support.get(stat) or claims_cw_support_partial[stat][0]) if cursed
                       else (claims_charge.get(stat) or claims_charge_partial[stat][0]) if charged
                       else claims_delivery_support[stat][0] if delivered
                       else TRIGGER_READER if claimed else "support catalog v4")
             units.append({"category": "supports", "entity": s["id"], "group": "support", "stat": stat, "status": st,
                           "reader": reader if st in ("modeled", "partial") else "",
                           "reason": "" if st == "modeled" else (f"{st}: counted apart, not applied" if st in SUPPORT_BUCKETS
+                                                                else claims_cw_support_partial[stat][1] if cursed
                                                                 else (claims_charge_partial[stat][1] if stat in claims_charge_partial
                                                                       else DECLARED_SUPPORT) if charged
                                                                 else claims_delivery_support[stat][1] if delivered
