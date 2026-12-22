@@ -170,13 +170,13 @@ def charge_use(scorer, build, enemy, sc):
         base, source = weapon["speed_us"] / 1000, "weapon base"
     speed, basis = 100, "cannot be modified"
     if not attack["fixed_speed"]:
-        speed, basis = 100 + more, "not read"
+        speed = 100 + more
         other = replace(build, skill=effect, skill_level=level, supports=(), part=1, charges=None)
         try:
             request = replace(scorer._request(other, enemy, dict(build.counts)), base_damage=(("physical", 1),))
             speed, basis = Fraction(speed * scorer.replay.unweighted_hit(request)[1], 100), "modifiers"
-        except ValueError:
-            pass
+        except ValueError:  # the hit model does not read this skill: its own attack speed only, and the report says so
+            basis = "not read"
     if speed <= 0:
         raise ValueError(f"{effect}: no attack speed")
     seconds = float((base + attack["added_ms"]) / speed / 10)
