@@ -1,0 +1,137 @@
+"""Curses on the player: magnitude, duration, uptime and limit (#368, opt-in; `ClientScorer.score_cursed`).
+
+Client data: the curse skills with their stats per level (`catalog.curse_warcry`: the map modifier, monster and player curses), the stat texts ("increased effect of
+Curses on you", "increased Duration of Curses on you", "You are Unaffected by Curses", "Immune to Curses", "An additional Curse can be applied to you", "Curses you
+inflict are reflected back to you") and the Curse keyword text (one curse on a target by default).
+
+Executable (static analysis, build 27491293): the client registers the sums `virtual_curse_effect_on_self_+%` (0x27d9150), `virtual_self_curse_duration_+%`
+(0x2734600, with `self_curse_duration_+%_per_10_devotion` per 10 devotion), `virtual_unaffected_by_curses` (0x27f2800) and `virtual_immune_to_curses` (0x27cca70), and
+no function of the client reads them: a curse is applied to the player by the server. What the sums do to a curse is therefore an engine choice.
+
+Model choices (docs/specs/curses-warcries.md):
+1. The curses are declared: effect, level and how often each is applied (None: it never runs out). The build makes one itself only when its own curses are reflected.
+2. Magnitude = the curse's stat x (100 + effect on self) / 100, at least 0, rounded half away to a whole number, the form of the client's curse magnitudes.
+3. Duration = the curse's x (100 + duration on self) / 100, at least 0. Uptime = min(1, duration / time between applications); curses are up independently.
+4. Unaffected: the curses count, without effect. Immune: there is no curse.
+5. Over the limit (the keyword text's one plus the additional ones), the curses declared last stay.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass
+from fractions import Fraction
+from itertools import product
+
+from . import curses
+
+SCHEMA = "combat.self_curses/1"
+SUFFIX = "+cursed"
+EFFECT = "curse_effect_on_self_+%"
+DURATION = "self_curse_duration_+%"
+DURATION_DEVOTION = "self_curse_duration_+%_per_10_devotion"
+UNAFFECTED = "unaffected_by_curses"
+IMMUNE = "immune_to_curses"
+ADDITIONAL = "number_of_additional_curses_allowed_on_self"
+REFLECTED = "curses_reflected_to_self"
+PER_CURSE = "damage_+%_per_active_curse_on_self"
+TAKEN_FINAL = "hand_wraps_damage_taken_+%_final_while_cursed"
+WORDS = "per Curse on you"
+ELEMENTS = ("fire", "cold", "lightning")
+RESISTS = {**{f"base_skill_buff_{t}_damage_resistance_%_to_apply": (t,) for t in (*ELEMENTS, "chaos")},
+           "base_skill_buff_all_elements_resistance_%_to_apply": ELEMENTS, "base_chaos_damage_resistance_%": ("chaos",)}
+ARMOUR = "base_skill_buff_total_armour_-_to_grant"
+DEALT = "base_skill_buff_damage_+%_final_to_apply"
+SPEED = "base_skill_debuff_action_speed_+%_final_to_inflict"
+READ = (*RESISTS, ARMOUR, DEALT, SPEED)
+STATES_MAX = 6  # curses that are up only part of the time: two states each
+
+
+@dataclass(frozen=True)
+class Scenario:
+    """curses: ((effect id, level, seconds between applications or None), ...) an enemy or a map keeps on the player. stats: extra (source, stat id, value) rows.
+    counts: {"devotion": n} for the duration term per 10 devotion."""
+
+    curses: tuple = ()
+    stats: tuple = ()
+    counts: dict | None = None
+
+
+def magnitude(value, effect_on_self):
+    x = Fraction(value) * max(Fraction(100 + effect_on_self, 100), Fraction(0))
+    return int(x + Fraction(1, 2)) if x >= 0 else -int(-x + Fraction(1, 2))
+
+
+def duration_on_self(rows, counts):
+    """(percent, rows read, rows left for a missing count)."""
+    inc, used = curses.total(rows, (DURATION,))
+    per, got = curses.total(rows, (DURATION_DEVOTION,))
+    if got and "devotion" not in (counts or {}):
+        return inc, used, got
+    return inc + per * ((counts or {}).get("devotion", 0) // 10), used + got, []
+
+
+def uptime(duration_ms, on_self, every_s):
+    if every_s is None:
+        return Fraction(1)
+    if every_s <= 0:
+        raise ValueError("the time between two applications of a curse must be positive")
+    kept = Fraction(duration_ms, 1000) * max(Fraction(100 + on_self, 100), Fraction(0))
+    return min(Fraction(1), kept / Fraction(every_s).limit_denominator(10 ** 6))
+
+
+def effects(stats, effect_on_self, scale=Fraction(1)):
+    """({"resist": {type: points lost}, "armour", "dealt", "speed"}, stats read) of one curse on the player."""
+    out, read = {"resist": {}, "armour": 0, "dealt": 0, "speed": 0}, []
+    for stat, value in stats.items():
+        if stat not in READ:
+            continue
+        read.append(stat)
+        got = magnitude(Fraction(value) * scale, effect_on_self)
+        if stat in RESISTS:
+            for t in RESISTS[stat]:
+                out["resist"][t] = out["resist"].get(t, 0) - got
+        elif stat == ARMOUR:
+            out["armour"] += got
+        elif stat == DEALT:
+            out["dealt"] = min(100, -got)
+        else:
+            out["speed"] = min(100, -got)
+    return out, read
+
+
+def states(uptimes):
+    """[(probability, indexes up)] of independent curses."""
+    if sum(0 < u < 1 for u in uptimes) > STATES_MAX:
+        raise ValueError(f"more than {STATES_MAX} curses are up only part of the time")
+    out = []
+    for on in product((False, True), repeat=len(uptimes)):
+        p = Fraction(1)
+        for u, x in zip(uptimes, on):
+            p *= u if x else 1 - u
+        if p:
+            out.append((p, tuple(i for i, x in enumerate(on) if x)))
+    return out
+
+
+# ---------------------------------------------------------------------------------------------------------------- coverage claims
+
+READER = "curses on the player (opt-in, score_cursed)"
+WHY = "acts on the curses the scenario declares on the player (or on the build's own reflected curses)"
+
+
+def declared_claims():
+    """{stat id: (reader, reason)} of the stats that act on declared curses on the player (status modeled_declared)."""
+    return {s: (READER, WHY) for s in (EFFECT, DURATION, UNAFFECTED, IMMUNE, ADDITIONAL, TAKEN_FINAL)}
+
+
+def support_claims():
+    """({}, {stat id: (reader, reason)}): the support that reflects a curse also changes its magnitude, by a final the model does not read."""
+    return {}, {REFLECTED: (READER, "the support's own curse magnitude final is not read")}
+
+
+def claims():
+    """`curses_reflected_to_self` puts the build's own curses on the player: nothing is declared."""
+    return {REFLECTED: READER}
+
+
+def partial_claims():
+    return {DURATION_DEVOTION: (READER, "read only with a declared devotion (Scenario.counts)")}

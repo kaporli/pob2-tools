@@ -542,6 +542,7 @@ class ClientScorer:
     granted = None  # #338 (opt-in): the catalog.granted_skills snapshot, set by `from_client` for a "granted" hash
     delivery = None  # #361 (opt-in): the catalog.delivery/1 snapshot, set by `from_client` for a "delivery" hash
     skill_geometry = None  # #361 (opt-in): the catalog.skill_geometry/4 snapshot, set with it (hash "skill_geometry")
+    movement = None  # #370 (opt-in): the catalog.movement/1 snapshot, set by `from_client` for a "movement" hash
 
     def score_dreamers_wrath(self, build: Build, enemy: EnemyProfile, scenario):
         """The rotation of the build's main attack and Dreamer's Wrath, with the explosion of the Herald of Chayula (#338, opt-in; needs the
@@ -555,7 +556,7 @@ class ClientScorer:
         from . import deployed_score
         return deployed_score.score_deployed(self, build, enemy, scenario)
 
-    curse_warcry = None  # #368 (opt-in): the catalog.curse_warcry/1 snapshot, set by `from_client` for a "curse_warcry" hash
+    curse_warcry = None  # #368 (opt-in): the catalog.curse_warcry/4 snapshot, set by `from_client` for a "curse_warcry" hash
 
     def score_curses(self, build: Build, enemy: EnemyProfile, scenario=None):
         """The score of `build` with the duration, activation delay, casting time and uptime of its curses and their enemy effects (#368, opt-in;
@@ -569,10 +570,26 @@ class ClientScorer:
         from . import curse_warcry_score
         return curse_warcry_score.score_warcry(self, build, enemy, scenario)
 
+    def score_mark(self, build: Build, enemy: EnemyProfile, scenario):
+        """The score of `build` with a mark it keeps on the target (#368, opt-in; needs the curse and warcry snapshot). See `evaluation.mark_score`."""
+        from . import mark_score
+        return mark_score.score_mark(self, build, enemy, scenario)
+
+    def score_cursed(self, build: Build, enemy: EnemyProfile, scenario):
+        """The score of `build` under curses on the player (#368, opt-in; needs the curse and warcry snapshot). See `evaluation.self_curse_score`."""
+        from . import self_curse_score
+        return self_curse_score.score_cursed(self, build, enemy, scenario)
+
     def score_eclipse(self, build: Build, enemy: EnemyProfile, scenario):
         """The score of `build` weighted by its Eclipse uptime (#311, opt-in; needs the darkness snapshot). See `evaluation.eclipse_score`."""
         from . import eclipse_score
         return eclipse_score.score_eclipse(self, build, enemy, scenario)
+
+    def score_movement(self, build: Build, enemy: EnemyProfile, scenario):
+        """The damage of `build` over a declared route, with the time it takes to move (#370, opt-in; needs the movement, uptime and
+        conditions snapshots). `scenario` is a `combat.movement.Scenario`. See `evaluation.movement_score`."""
+        from . import movement_score
+        return movement_score.score_movement(self, build, enemy, scenario)
 
     def _refused(self, reasons, **extra):
         return Score("refused", tuple(reasons), False, threshold=self.threshold, rule=self.rule, pins=self.pins, **extra)
@@ -1947,7 +1964,7 @@ class ClientScorer:
         if probe is not None:
             probe.update(crit_pct=float(b.crit_pct), melee="Melee" in self.replay.skill_tags(build.skill), breakdown=b, strikes=bound.strikes, bound=bound, flags=flags, rate=rate,
                          totals={**{k: d[k] for k in ("Life", "Mana", "EnergyShield", "Spirit", "Armour", "Evasion")}, **d["attributes"]},
-                         resist={name: v["capped"] for name, v in d["resistances"].items()},
+                         resist={name: v["capped"] for name, v in d["resistances"].items()}, resistances=d["resistances"],
                          survival=survival,
                          ailment_hit=(b.ranges, b.crit_multiplier, b.crit_pct, b.hit_pct, rate * bound.strikes),
                          pools=pools, enemy_hit=hit, spirit=free_spirit)
@@ -2155,6 +2172,7 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", cove
              + (("leech",) if leech_snap else ()))
     extra += tuple(k for k in ("dreamers_wrath", "granted", "spirit", "minions", "delivery", "skill_geometry", "auras") if k in hashes)  # #338, #351, #361, opt-in pins
     extra += ("curse_warcry",) if "curse_warcry" in hashes else ()  # #368, opt-in pin
+    extra += ("movement",) if "movement" in hashes else ()  # #370, opt-in pin
 
     pins = {k: hashes[k] for k in PIN_KEYS + extra}
     if support_wording:
@@ -2182,6 +2200,11 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", cove
             raise ValueError("the delivery model also needs the skill geometry /4 hash (hashes['skill_geometry'])")
         scorer.delivery = delivery_catalog.load(delivery_catalog.capture(install, tools), hashes["delivery"])
         scorer.skill_geometry = skill_geometry.load(skill_geometry.capture(install, tools, 4), hashes["skill_geometry"])
+    if "movement" in hashes:  # #370, opt-in: movement speed and travel over a declared route (`score_movement`)
+        from ..catalog import movement as movement_catalog
+        if not {"uptime", "conditions"} <= set(hashes):
+            raise ValueError("the movement model also needs the hashes 'uptime' and 'conditions'")
+        scorer.movement = movement_catalog.load(movement_catalog.capture(install, tools), hashes["movement"])
     if "durations" in hashes:  # #353, opt-in: skill effect durations (`score_timing`)
         from ..catalog import skill_durations
         scorer.durations = skill_durations.load(skill_durations.capture(install, tools), hashes["durations"])
