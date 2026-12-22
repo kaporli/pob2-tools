@@ -4,8 +4,9 @@ Two readers over the client tables.
 
 * `capture` / `build`: the deployer skills (an active skill with the `SummonsTotem` or `ThrowsTrap` type), the effects their gem
   registers beside them (`GemEffects.AdditionalGrantedEffects`: the skill the totem or the trap uses), each deployer's cast time,
-  per-level cooldown, stored uses and attack time, its constant and per-level stats, the `GameConstants` trap rows, and the
-  deployable supports with their stats. Nothing is typed in: a value that is not in these tables is a declared scenario input
+  per-level cooldown, stored uses and attack time, its constant and per-level stats, the `GameConstants` trap rows, the monster
+  variety of each totem with its life percent, the totem level of each gem level with the ally life of that level, and the
+  deployable supports with their stats and type expressions (client order). Nothing is typed in: a value that is not in these tables is a declared scenario input
   (`combat.deployables`).
 * `captures`: the engine input snapshots of the /2 family (the effect a gem registers beside its own is a skill of its own, #313)
   with what a deployed child needs: no cost, and its deployer's weapon. The default snapshots and their pinned digests are not
@@ -21,7 +22,7 @@ import re
 from ..chayula.client import read_files
 from ..domain.identity import content_hash
 
-SCHEMA = "catalog.deployables/1"
+SCHEMA = "catalog.deployables/2"
 TOTEM, TRAP, BALLISTA = "SummonsTotem", "ThrowsTrap", "TotemsAreBallistae"
 DEPLOYER_TYPES = (TOTEM, TRAP)
 # The GameConstants rows of the trap rules: arming time and expiry (ms), the base number of traps and the detection radius.
@@ -40,6 +41,11 @@ TABLES = (
     ("SkillGemInfo", ("Id",)),
     ("GemEffects", ("Id", "GrantedEffect", "AdditionalGrantedEffects")),
     ("GameConstants", ("Id", "Value", "Divisor")),
+    ("SkillTotemVariations", ("SkillTotemsKey", "TotemSkinId", "MonsterVarietiesKey")),
+    ("MonsterVarieties", ("Id", "MonsterType", "LifeMultiplier")),
+    ("MonsterTypes", ("Id", "EnergyShieldFromLife")),
+    ("MinionGemLevelScaling", ("GemLevel", "MinionLevel")),
+    ("DefaultMonsterStats", ("DisplayLevel", "AllyLife")),
 )
 
 
@@ -109,6 +115,20 @@ def find_mines(tables, stats, kinds, effects, actives, per_set):
             "player_mine_skills": sorted(e for r in rows for e in r["registered_by_a_gem"])}
 
 
+def totem_varieties(tables):
+    """{SkillTotemId: {"variety", "life_pct"}}: the monster a totem is, without a skin (`TotemSkinId` 0). A variety whose type turns life
+    into Energy Shield is refused: no totem of the client does."""
+    out = {}
+    for r in tables["SkillTotemVariations"]:
+        if r["TotemSkinId"] != 0 or r["MonsterVarietiesKey"] is None:
+            continue
+        v = tables["MonsterVarieties"][r["MonsterVarietiesKey"]]
+        if tables["MonsterTypes"][v["MonsterType"]]["EnergyShieldFromLife"]:
+            raise ValueError(f"{v['Id']}: a totem with Energy Shield from life is not modeled")
+        out[r["SkillTotemsKey"]] = {"variety": v["Id"], "life_pct": v["LifeMultiplier"]}
+    return out
+
+
 def build(tables):
     """The snapshot body from the raw tables of `TABLES`."""
     stats = [r["Id"] for r in tables["Stats"]]
@@ -140,6 +160,7 @@ def build(tables):
                 "implicit": sorted(stats[i] for i in s["ImplicitStats"]),
                 "constants": _stat_map(stats, s["ConstantStats"], s["ConstantStatsValues"]), "levels": levels}
 
+    varieties = totem_varieties(tables)
     deployers, children_seen = {}, {}
     for g in tables["GemEffects"]:
         row = g["GrantedEffect"]
@@ -151,6 +172,8 @@ def build(tables):
         d = body(row)
         d["gem"] = g["Id"]
         d["kind"] = "trap" if TRAP in types else ("ballista" if BALLISTA in types else "totem")
+        if d["kind"] != "trap":
+            d["totem"] = varieties.get(actives[effects[row]["ActiveSkill"]]["SkillTotemId"])
         d["children"] = []
         for c in g["AdditionalGrantedEffects"]:
             if effects[c]["IsSupport"]:
@@ -169,8 +192,8 @@ def build(tables):
         names = set(b["constants"]) | {k for lv in b["levels"].values() for k in lv["stats"]}
         if not any(STAT_WORDS.search(n) for n in names) and not STAT_WORDS.search(e["Id"]):
             continue
-        b.update(allowed=sorted(kinds[t] for t in e["AllowedActiveSkillTypes"]),
-                 excluded=sorted(kinds[t] for t in e["ExcludedActiveSkillTypes"]),
+        b.update(allowed=[kinds[t] for t in e["AllowedActiveSkillTypes"]],
+                 excluded=[kinds[t] for t in e["ExcludedActiveSkillTypes"]],
                  added=sorted(kinds[t] for t in e["AddedActiveSkillTypes"]))
         supports[e["Id"]] = b
 
@@ -181,6 +204,8 @@ def build(tables):
     game = {g: rows[g]["Value"] / rows[g]["Divisor"] for g in GAME}
     mines = find_mines(tables, stats, kinds, effects, actives, per_set)
     return {"schema": SCHEMA, "deployers": deployers, "supports": supports, "game": game, "mines": mines,
+            "totem_level": {str(r["GemLevel"]): r["MinionLevel"] for r in tables["MinionGemLevelScaling"]},
+            "ally_life": {str(int(r["DisplayLevel"])): r["AllyLife"] for r in tables["DefaultMonsterStats"]},
             "child_of": children_seen}
 
 
@@ -200,6 +225,11 @@ def load(snapshot, digest):
 # ---------------------------------------------------------------------------------------------------------------------
 # Engine inputs with the deployed children
 # ---------------------------------------------------------------------------------------------------------------------
+
+
+def scored_child(deployer):
+    """The effect id of the child the deployables model scores: the first one that is a skill with a direct hit, or None."""
+    return next((c["effect"] for c in deployer["children"] if not c["support"] and "Hit" in c["types"]), None)
 
 
 def children_of(snapshot):

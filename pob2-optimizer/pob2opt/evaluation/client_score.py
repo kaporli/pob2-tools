@@ -534,6 +534,12 @@ class ClientScorer:
         from . import deployed_score
         return deployed_score.score_deployed(self, build, enemy, scenario)
 
+    def score_banner(self, build: Build, enemy: EnemyProfile, banner, scenario=None):
+        """The dps of an attack build that places `banner` (a `combat.buffs.BuffSkill`) whenever its Glory is there (#333, opt-in; needs the
+        skill buffs snapshot). See `evaluation.banner_score`."""
+        from . import banner_score
+        return banner_score.score_banner(self, build, enemy, banner, scenario)
+
     def score_eclipse(self, build: Build, enemy: EnemyProfile, scenario):
         """The score of `build` weighted by its Eclipse uptime (#311, opt-in; needs the darkness snapshot). See `evaluation.eclipse_score`."""
         from . import eclipse_score

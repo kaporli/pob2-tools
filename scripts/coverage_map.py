@@ -251,20 +251,16 @@ def wrath_claims():
 
 
 def deployed_claims(info):
-    """The deployed-skill claims of the opt-in deployables model (docs/specs/deployables.md): deployers and children it verified
-    against the oracle and the stat ids it consumes as numbers on a deployer. `info` is the collection's
+    """What the opt-in deployables model reads (`combat.deployables.claims`, docs/specs/deployables.md). `info` is the collection's
     `deployables` (None: no claims)."""
-    out = {"deployers": set(), "children": set(), "stats": set(), "mod_stats": set(), "support_stats": set()}
-    if not info:
-        return out
-    from pob2opt.combat import deployables as d
-    out["deployers"] = set(d.VERIFIED_DEPLOYERS) & set(info["deployers"])
-    out["children"] = {c for c, p in info["children"].items() if p in out["deployers"]}
-    # Only a stat a ClientScorer path consumes as a number counts. The kind flags (`is_hazard`, `skill_used_by_totem`, ...) only
-    # recognise a skill and stay unclaimed.
-    out["stats"] = set(d.DEPLOYER_STATS)
-    out["mod_stats"], out["support_stats"] = set(d.VERIFIED_MOD_STATS), set(d.VERIFIED_SUPPORT_STATS)
-    return out
+    from pob2opt.combat import deployables
+    return deployables.claims(info)
+
+
+def banner_claims():
+    """What the opt-in banner model reads (`combat.banners.claims`, `score_banner`, docs/specs/deployables.md)."""
+    from pob2opt.combat import banners
+    return banners.claims()
 
 
 def gear_claims():
@@ -519,6 +515,9 @@ def analyse(data, lex_version=2):
     claims_skill = {**claims_spirit, **claims_elemental, **claims_skill}
     claims_timing_mod, claims_timing_partial, claims_timing_skill = timing_claims()
     dep = deployed_claims(data.get("deployables"))
+    claims_banner_mod, claims_banner_support, claims_banner_skill = banner_claims()
+    dep["mod_stats"].update(claims_banner_mod)
+    dep["support_stats"].update(claims_banner_support)
     flask_own, flask_global, flask_part_own, flask_part_global = flask_claims()
     claims_minion_skill, claims_minion_mod = minion_claims()
     stun_modeled, stun_partial = stun_claims()
@@ -554,7 +553,7 @@ def analyse(data, lex_version=2):
             elif stat in claims_itemprops and claims_itemprops[stat][0] == "modeled":
                 memo[stat] = claims_itemprops[stat]
             elif stat in dep["mod_stats"]:
-                memo[stat] = ("modeled", "combat/deployables.py (opt-in deployables model)", "")
+                memo[stat] = ("partial", *dep["mod_stats"][stat])
             elif k:  # a keystone granted by a node, an item or a jewel arrives as a FLAG row read by the keystone rules
                 memo[stat] = (({"modeled": "modeled", "partial": "partial"}.get(k["status"], "missing")),
                               "keystone rules" if k["status"] != "refused" else "", k["reason"])
@@ -594,7 +593,7 @@ def analyse(data, lex_version=2):
                     st, rd, why = "missing", "", "not read by the energy trigger model"
                 ufam = fam
             elif s["id"] in dep["deployers"] and stat in dep["stats"]:
-                st, rd, why = "modeled", "combat/deployables.py (opt-in deployables model)", ""
+                st, rd, why = dep["stats"][stat]
                 ufam = fam
             elif kind == "hit" and stat in claims_timing_skill and stat not in claims_skill:
                 st, (rd, why) = "partial", claims_timing_skill[stat]
@@ -605,6 +604,9 @@ def analyse(data, lex_version=2):
             elif kind == "hit":
                 st, rd, why = classify_skill_stat(stat, claims_skill)
                 ufam = family_of(stat, words.get(stat, ""))[0]
+            elif stat in claims_banner_skill.get(s["id"], {}):
+                st, rd, why = "modeled", claims_banner_skill[s["id"]][stat], ""
+                ufam = fam
             elif stat in claims_wrath.get(s["id"], {}):
                 st, rd, why = "modeled", claims_wrath[s["id"]][stat], ""
                 ufam = fam
@@ -632,6 +634,8 @@ def analyse(data, lex_version=2):
                 status, reason = "missing", "no stats"
         elif fam == MINION_FAMILY and kind == "delivery" and "modeled" in per:
             status, reason = "partial", f"{fam}: some stats are read by the minion model"
+        elif s["id"] in claims_banner_skill and "modeled" in per:
+            status, reason = "partial", f"{fam}: some stats are read by the opt-in banner model"
         elif s["id"] in claims_wrath and "modeled" in per:
             status, reason = "partial", f"{fam}: some stats are read by the opt-in Dreamer's Wrath score"
         else:
@@ -652,18 +656,20 @@ def analyse(data, lex_version=2):
                 # consumed as a number by the opt-in trigger model (score_trigger), as the other opt-in models are; partial with its
                 # reason when the number is not settled for every build
                 st = "partial" if trig_why else "modeled"
-            if stat in dep["support_stats"]:
-                st = "modeled"
+            deployed = stat in dep["support_stats"] and st == "missing"
+            if deployed:
+                st = "partial"
             delivered = stat in claims_delivery_support and st == "missing"
             if delivered:
                 st = "partial"  # read by the opt-in delivery model through geometry.skill_geometry(supports=), only in a case
             per.append(st)
-            reader = ("combat/deployables.py (opt-in deployables model)" if stat in dep["support_stats"]
+            reader = (dep["support_stats"][stat][0] if deployed
                       else claims_delivery_support[stat][0] if delivered
                       else TRIGGER_READER if claimed else "support catalog v4")
             units.append({"category": "supports", "entity": s["id"], "group": "support", "stat": stat, "status": st,
                           "reader": reader if st in ("modeled", "partial") else "",
                           "reason": "" if st == "modeled" else (f"{st}: counted apart, not applied" if st in SUPPORT_BUCKETS
+                                                                else dep["support_stats"][stat][1] if deployed
                                                                 else claims_delivery_support[stat][1] if delivered
                                                                 else trig_why if claimed else (why or kind)),
                           "family": family_of(stat, words.get(stat, ""))[0]})
@@ -898,7 +904,8 @@ def collect(install, tools):
                        "types": sorted(types[t] for t in active["ActiveSkillTypes"]), "stats": sorted(ids)})
     from pob2opt.catalog import deployables as dep
     dsnap = dep.capture(install, tools)
-    deployed = {"deployers": sorted(dsnap["deployers"]), "children": dep.children_of(dsnap)}
+    deployed = {"deployers": sorted(dsnap["deployers"]), "children": dep.children_of(dsnap),
+                "scored": {k: dep.scored_child(v) for k, v in sorted(dsnap["deployers"].items())}}
     survey = hs.survey_v3(T, client_sup, "v4")
     supports = []
     for eid, v in sorted(survey.items()):

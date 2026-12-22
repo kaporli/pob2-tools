@@ -53,18 +53,33 @@ DEPLOYERS = (("DarkEffigyPlayer", "Dark Effigy", "Witch", None), ("FlameEffigyPl
              ("ArtilleryBallistaPlayer", "Artillery Ballista", "Mercenary", "crossbow"),
              ("ShrapnelTrapThrowPlayer", "Shrapnel Trap", "Ranger", "trap"), ("FireTrapThrowPlayer", "Fire Trap", "Ranger", "trap"),
              ("ClusterTrapThrowPlayer", "Cluster Trap", "Ranger", "trap"), ("FreezingTrapThrowPlayer", "Freezing Trap", "Ranger", "trap"),
-             ("ElectrocutionTrapThrowPlayer", "Electrocution Trap", "Ranger", "trap"))
+             ("ElectrocutionTrapThrowPlayer", "Electrocution Trap", "Ranger", "trap"),
+             ("ConcussiveTrapThrowPlayer", "Concussive Trap", "Ranger", "trap"), ("NullTrapThrowPlayer", "Null Trap", "Ranger", "trap"),
+             ("PoisonTrapThrowPlayer", "Poison Trap", "Ranger", "trap"))
 LEVELS = (1, 10, 20)
 # Amulet mods worn in a variant: (client mod id, value, the PoB line). Values lie in the client range of the mod.
 MODS = {"totem_damage": ("TotemDamageUnique__1_", 40, "40% increased Totem Damage"),
         "more_totems": ("UniqueAdditionalTotems1", 1, "+1 to maximum number of Summoned Totems"),
         "placement": ("SummonTotemCastSpeedEssence1", 21, "21% increased Totem Placement speed"),
         "duration": ("UniqueMutatedVaalTotemDuration", 30, "30% increased Totem Duration"),
-        "trap_damage": ("TrapDamageUniqueBelt6", 30, "30% increased Trap Damage")}
+        "trap_damage": ("TrapDamageUniqueBelt6", 30, "30% increased Trap Damage"),
+        "ballista_limit": ("CrossbowImplicitAdditionalBallistaTotem1", 1, "+1 to maximum number of Summoned Ballista Totems"),
+        "attack_speed_per_totem": ("AttacksByTotemsHaveReducedAttackSpeedPerTotemUnique_1", 5,
+                                   "Attacks used by Totems have 5% increased Attack Speed per Summoned Totem"),
+        "cast_speed_per_totem": ("SpellsCastByTotemsHaveReducedCastSpeedPerTotemUnique_1", 5,
+                                 "Spells Cast by Totems have 5% increased Cast Speed per Summoned Totem"),
+        "totem_life": ("TotemLifeUnique__2_", 25, "25% increased Totem Life"),
+        "trap_cooldown": ("TrapCooldownRecoveryWeapon1", 20, "20% increased Cooldown Recovery Rate for throwing Traps"),
+        "trap_level": ("GlobalTrapSkillGemLevel1", 1, "+1 to Level of all Trap Skills")}
 # (name, mod keys worn, supports (effect id, gem name, level), applies to kinds)
 VARIANTS = (("base", (), (), None), ("totem_damage", ("totem_damage",), (), ("totem", "ballista")),
             ("more_totems", ("more_totems",), (), ("totem", "ballista")), ("placement", ("placement",), (), ("totem", "ballista")),
             ("duration", ("duration",), (), ("totem", "ballista")), ("trap_damage", ("trap_damage",), (), ("trap",)),
+            ("ballista_limit", ("ballista_limit",), (), ("ballista",)),
+            ("attack_speed_per_totem", ("attack_speed_per_totem",), (), ("totem", "ballista")),
+            ("cast_speed_per_totem", ("cast_speed_per_totem",), (), ("totem", "ballista")),
+            ("totem_life", ("totem_life",), (), ("totem", "ballista")), ("trap_cooldown", ("trap_cooldown",), (), ("trap",)),
+            ("trap_level", ("trap_level",), (), ("trap",)),
             ("urgent", (), (("SupportUrgentTotemsPlayer", "Urgent Totems I", 1),), ("totem", "ballista")))
 FIELDS = ("AverageDamage", "AverageHit", "Speed", "TotalDPS", "HitChance", "TotemPlacementTime", "ActiveTotemLimit", "TotemDuration",
           "ActiveTrapLimit", "Cooldown", "TrapCooldown", "TrapThrowingTime", "TotemLife")
@@ -201,6 +216,7 @@ def compare(row, base=None):
         add("child Speed (uses per second)", en["rate"], pob_child.get("Speed"))
         add("child TotalDPS (one totem)", en["dps_per_unit"], pob_child.get("TotalDPS"), "", True)
         add("totem limit", plan["limit"], pob_parent.get("ActiveTotemLimit"))
+        add("totem life", plan["life"], pob_parent.get("TotemLife"))
         add("totem duration s", Fraction(plan["duration_us"], 10 ** 6), pob_parent.get("TotemDuration"))
         # PoB gives every totem one base placement time (0.6 s); the client gives each deployer its own cast time. The base times
         # are listed as a known difference and the effect of the build's placement speed is compared as a ratio to the base variant.

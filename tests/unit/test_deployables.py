@@ -11,7 +11,8 @@ from pob2opt.combat import deployables as dep
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
 import coverage_map as cm  # noqa: E402
 
-STATS = ["base_totem_duration", "base_number_of_totems_allowed", "summon_totem_cast_speed_+%", "skill_used_by_totem", "is_hazard"]
+STATS = ["base_totem_duration", "base_number_of_totems_allowed", "summon_totem_cast_speed_+%", "skill_used_by_totem", "is_hazard",
+         "support_totem_life_+%_final", "number_of_totems_allowed_is_1", dep.NEAR_DAMAGE, dep.NEAR_CAP]
 TYPES = ["SummonsTotem", "ThrowsTrap", "Attack", "Hit", "TotemsAreBallistae"]
 
 
@@ -40,19 +41,28 @@ def tables():
         "SkillGemInfo": [{"Id": "StormblastMine1"}, {"Id": "Firebolt"}],
         "GrantedEffects": [effect("TotemPlayer", 0, 0, 600), effect("TrapThrowPlayer", 1, 1, 1000),
                            effect("ChildPlayer", 2, 2, 1000), effect("SupportUrgentPlayer", 3, None, 0, True, [0]),
-                           effect("SmokeMineMonster", 0, 3, 1000)],
+                           effect("SmokeMineMonster", 0, 3, 1000), effect("SupportHardyPlayer", 4, None, 0, True, [0]),
+                           effect("SupportGreatwoodPlayer", 5, None, 0, True, [0])],
         "GrantedEffectStatSets": [
             {"Id": "a", "ImplicitStats": [], "ConstantStats": [0, 1], "ConstantStatsValues": [12000, 1]},
             {"Id": "b", "ImplicitStats": [4], "ConstantStats": [], "ConstantStatsValues": []},
             {"Id": "c", "ImplicitStats": [3], "ConstantStats": [], "ConstantStatsValues": []},
-            {"Id": "d", "ImplicitStats": [], "ConstantStats": [2], "ConstantStatsValues": [80]}],
-        "GrantedEffectStatSetsPerLevel": [level(0), level(1), level(2), level(3)],
+            {"Id": "d", "ImplicitStats": [], "ConstantStats": [2], "ConstantStatsValues": [80]},
+            {"Id": "e", "ImplicitStats": [], "ConstantStats": [5], "ConstantStatsValues": [30]},
+            {"Id": "f", "ImplicitStats": [6], "ConstantStats": [7, 8], "ConstantStatsValues": [10, 5]}],
+        "GrantedEffectStatSetsPerLevel": [level(n) for n in range(6)],
         "GrantedEffectsPerLevel": [per(0, 0), per(1, 3000), per(2, 0), per(3, 0)],
         "GemEffects": [{"Id": "Totem", "GrantedEffect": 0, "AdditionalGrantedEffects": [2]},
                        {"Id": "Trap", "GrantedEffect": 1, "AdditionalGrantedEffects": [2]}],
         "GameConstants": [{"Id": "TrapBaseArmingTimeMs", "Value": 400, "Divisor": 1},
                           {"Id": "TrapBaseExpirationDurationMs", "Value": 0, "Divisor": 1},
-                          {"Id": "TrapBaseLimit", "Value": 5, "Divisor": 1}, {"Id": "TrapBaseDetectionRadius", "Value": 16, "Divisor": 1}]}
+                          {"Id": "TrapBaseLimit", "Value": 5, "Divisor": 1}, {"Id": "TrapBaseDetectionRadius", "Value": 16, "Divisor": 1}],
+        "SkillTotemVariations": [{"SkillTotemsKey": 1, "TotemSkinId": 1, "MonsterVarietiesKey": None},
+                                 {"SkillTotemsKey": 1, "TotemSkinId": 0, "MonsterVarietiesKey": 0}],
+        "MonsterVarieties": [{"Id": "T", "MonsterType": 0, "LifeMultiplier": 65}],
+        "MonsterTypes": [{"Id": "T", "EnergyShieldFromLife": 0}],
+        "MinionGemLevelScaling": [{"GemLevel": 1, "MinionLevel": 2}],
+        "DefaultMonsterStats": [{"DisplayLevel": "1", "AllyLife": 60}, {"DisplayLevel": "2", "AllyLife": 100}]}
 
 
 @pytest.fixture(scope="module")
@@ -74,6 +84,8 @@ def test_catalog_reads_deployers_children_constants_and_supports(snap):
     assert snap["deployers"]["TrapThrowPlayer"]["levels"]["1"]["cooldown_ms"] == 3000
     assert snap["game"]["TrapBaseLimit"] == 5 and snap["game"]["TrapBaseArmingTimeMs"] == 400
     assert "SupportUrgentPlayer" in snap["supports"]
+    assert t["totem"] == {"variety": "T", "life_pct": 65} and snap["totem_level"] == {"1": 2}
+    assert cat.scored_child(t) == "ChildPlayer"
     assert set(cat.children_of(snap)) == {"ChildPlayer"}
 
 
@@ -122,22 +134,94 @@ def test_trap_limit_binds_when_traps_wait_long(snap):
     assert out["limited_by"] == "limit" and out["rate"] == Fraction(1, 2)
 
 
-def test_rearm_repeat_manual_and_hold_come_from_client_stats(snap):
+def trap(snap, stats=(), supports=(), **kw):
+    return dep.plan(snap, "TrapThrowPlayer", 1, timing(cd=3000000, stored=4), 556000, stats, supports, **kw)
+
+
+def test_rearm_chance_adds_one_trigger_per_hundred_percent(snap):
     stats = [("weapon", "trap_rearm_surpassing_%_chance", 100), ("weapon", "trap_implicit_trap_rearm_time_override_ms", 4000)]
-    base = (snap, "TrapThrowPlayer", 1, timing(cd=3000000, stored=4), 556000)
-    p = dep.plan(*base, stats)
+    p = trap(snap, stats)
     assert (p.rearm_pct, p.rearm_us) == (100, 4000000)
-    out = dep.deployed(p, dep.Scenario(wait_us=1000000))
-    assert out["rate"] == 1 and out["triggers_per_trap"] is None  # limit 5 / (4 s + 1 s)
-    assert dep.deployed(p)["rate"] == Fraction(5, 4)  # no wait: limit / rearm time
-    manual = dep.plan(*base, stats + [("m", "traps_can_be_manually_triggered", 1)])
-    assert manual.manual and dep.deployed(manual, dep.Scenario(wait_us=10 ** 7))["rate"] == Fraction(5, 4)
-    some = dep.plan(*base, [("s", "hazard_rearm_surpassing_%_chance", 25), ("s", "trap_repeat_count", 1)])
-    assert dep.deployed(some)["triggers_per_trap"] == Fraction(2) / Fraction(3, 4)
-    held = dep.plan(*base, [("s", "hazards_cant_trigger_x_seconds_after_creation", 3)])
-    assert held.arming_us == 3000000
-    with pytest.raises(ValueError):
-        dep.deployed(dep.plan(*base, [("w", "trap_rearm_surpassing_%_chance", 100)]))
+    out = dep.deployed(p)
+    assert out["triggers_per_trap"] == 2 and out["rate"] == Fraction(2, 3)  # one throw per 3 s cooldown, two triggers each
+    assert dep.deployed(trap(snap, stats + [("s", "hazard_rearm_surpassing_%_chance", 25)]))["triggers_per_trap"] == Fraction(9, 4)
+    late = dep.deployed(p, dep.Scenario(wait_us=10 ** 7))  # alive 0.4 + 10 + 4 + 10 s: the limit of 5 binds
+    assert late["limited_by"] == "limit" and late["rate"] == Fraction(5 * 2 * 10) / 244
+    assert dep.deployed(trap(snap, stats + [("m", "traps_can_be_manually_triggered", 1)]), dep.Scenario(wait_us=10 ** 7)) == out
+    assert trap(snap, stats[:1]).rearm_us == 400000  # no stated rearm time: the arming time again
+
+
+def test_arming_time_modifiers_and_the_hold(snap):
+    assert trap(snap, [("s", "skill_detonation_time_+%", 50), ("s", "trap_arming_duration_+%", -25)]).arming_us == 500000
+    assert trap(snap, [("s", "hazards_cant_trigger_x_seconds_after_creation", 3)]).arming_us == 3000000
+
+
+def test_trap_cooldown_recovery_sums_and_each_trap_spends_a_use(snap):
+    p = trap(snap, [("a", "placing_traps_cooldown_recovery_+%", 30), ("a", "base_cooldown_speed_+%", 20),
+                    ("a", "trap_skill_added_cooldown_count", 1)])
+    assert p.cooldown_us == 2000000 and p.stored_uses == 5
+    two = trap(snap, [("s", "base_number_of_additional_traps_to_attempt_to_throw", 1)])
+    assert two.throws == 2 and dep.deployed(two)["rate"] == Fraction(1, 3)  # the cooldown, not the throw, sets the rate
+
+
+def test_placement_speed_is_for_totems_only(snap):
+    p = trap(snap, [("a", "summon_totem_cast_speed_+%", 50)])
+    assert p.place_us == 556000 and p.unapplied[0][1] == "summon_totem_cast_speed_+%"
+
+
+def test_totem_speed_rows_follow_the_kind_of_the_skill(snap):
+    stats = [("n", "totem_skill_attack_speed_+%", 10), ("n", "totem_skill_cast_speed_+%", 20),
+             ("n", "ascendency_tactician_totem_skill_speed_+%_final", 15), ("n", "totems_spells_cast_speed_+%_per_active_totem", 4),
+             ("n", "totems_attack_speed_+%_per_active_totem", 5), ("n", "number_of_additional_totems_allowed", 2)]
+    p = dep.plan(snap, "TotemPlayer", 1, timing(cast_us=600000), 0, stats)  # its skill is a spell
+    speed = [(r["stat"], r["kind"], r["value"], r["source"]) for r in p.rows if r["name"] == "Speed"]
+    assert speed == [("totem_skill_cast_speed_+%", "INC", 20, "n"),
+                     ("ascendency_tactician_totem_skill_speed_+%_final", "MORE", 15, "deployed:n")]
+    assert {u[1] for u in p.unapplied} == {"totem_skill_attack_speed_+%", "totems_attack_speed_+%_per_active_totem"}
+    rows = dep.standing_rows(p, dep.deployed(p))
+    assert [(r["stat"], r["value"]) for r in rows] == [("totems_spells_cast_speed_+%_per_active_totem", 12)]  # three totems
+
+
+def test_escalating_speed_is_the_average_over_the_lifetime(snap):
+    grow = [("s", dep.AGE_SPEED, 5), ("s", dep.AGE_SPEED_CAP, 20)]
+    p = dep.plan(snap, "TotemPlayer", 1, timing(cast_us=600000), 0, grow)
+    row, = dep.standing_rows(p, dep.deployed(p))
+    assert row["value"] == 16  # 20 less 20 x 20 / (2 x 5 x 12.012) = 16.67, cut
+    short = dep.plan(snap, "TotemPlayer", 1, timing(cast_us=600000), 0, grow + [("s", "totem_duration_+%", -75)])
+    assert dep.standing_rows(short, dep.deployed(short))[0]["value"] == 7  # 5 x 3.003 / 2
+
+
+def test_totem_life_and_a_declared_hit_rate_shorten_the_lifetime(snap):
+    p = dep.plan(snap, "TotemPlayer", 1, timing(cast_us=600000), 0, [("n", "totem_life_+%", 50)], (("SupportHardyPlayer", 1),))
+    assert p.life == 127  # 100 at totem level 2, 65% of it, x 1.5 x 1.3 = 126.75, rounded
+    hit = (("fire", 50), ("physical", 10))
+    assert dep.lifetime_us(p, dep.Scenario(), hit) == p.duration_us
+    assert dep.lifetime_us(p, dep.Scenario(hits_per_second=1), hit) == Fraction(p.life * 10 ** 6, 60)
+    assert dep.deployed(p, dep.Scenario(hits_per_second=100), hit)["limited_by"] == "duration"
+    tough = dep.plan(snap, "TotemPlayer", 1, timing(cast_us=600000), 0,
+                     [("n", "totem_elemental_resistance_%", 90), ("n", "totem_maximum_all_elemental_resistances_%", 5),
+                      ("n", "totem_additional_physical_damage_reduction_%", 50), ("n", "totems_regenerate_%_life_per_minute", 600)])
+    # 50 x 20% + 10 x 50% = 15 a second, less 10% of 65 life
+    assert dep.lifetime_us(tough, dep.Scenario(hits_per_second=1), hit) == min(p.duration_us, Fraction(65 * 10 ** 6) / Fraction(17, 2))
+
+
+def test_greatwood_sets_the_limit_and_scales_with_declared_totems(snap):
+    p = dep.plan(snap, "TotemPlayer", 1, timing(cast_us=600000), 0, [("a", "number_of_additional_totems_allowed", 2)],
+                 (("SupportGreatwoodPlayer", 1),))
+    assert p.limit == 1 and not dep.standing_rows(p, dep.deployed(p))
+    near = dep.Scenario(totems_near=9)
+    row, = dep.standing_rows(p, dep.deployed(p, near), near)
+    assert (row["kind"], row["value"], row["name"]) == ("MORE", 50, "Damage")  # 10% for each of at most 5
+
+
+def test_supports_that_do_not_fit_are_refused(snap):
+    assert dep.refused_supports(snap, "TotemPlayer", (("SupportUrgentPlayer", 1),)) == []
+    assert "does not support" in dep.refused_supports(snap, "TrapThrowPlayer", (("SupportUrgentPlayer", 1),))[0]
+
+
+def test_gem_levels_of_the_kind(snap):
+    stats = [("a", "trap_skill_gem_level_+", 2), ("a", "hazard_skill_gem_level_+", 1), ("a", "totem_skill_gem_level_+", 4)]
+    assert dep.level_bonus(snap, "TrapThrowPlayer", stats)[0] == 3 and dep.level_bonus(snap, "TotemPlayer", stats)[0] == 4
 
 
 def test_trap_damage_row_applies_to_traps_only(snap):
@@ -154,15 +238,17 @@ def test_unknown_deployer_and_level_refuse(snap):
         dep.plan(snap, "TotemPlayer", 9, timing(cast_us=600000), 0)
 
 
-def test_coverage_claims_follow_the_verified_lists():
-    info = {"deployers": ["DarkEffigyPlayer", "MetaMortarCannonPlayer"],
-            "children": {"DarkEffigyProjectilePlayer": "DarkEffigyPlayer", "Other": "MetaMortarCannonPlayer"}}
+def test_coverage_claims_are_partial_for_stats_of_one_kind():
+    info = {"deployers": ["DarkEffigyPlayer", "FreezingTrapThrowPlayer", "MetaMortarCannonPlayer"],
+            "scored": {"DarkEffigyPlayer": "DarkEffigyProjectilePlayer", "FreezingTrapThrowPlayer": "FreezingTrapPlayer",
+                       "MetaMortarCannonPlayer": None}}
     c = cm.deployed_claims(info)
-    assert c["deployers"] == {"DarkEffigyPlayer"} and c["children"] == {"DarkEffigyProjectilePlayer"}
-    assert "base_totem_duration" in c["stats"] and "summon_totem_cast_speed_+%" in c["mod_stats"]
-    assert not set(dep.KIND_FLAGS) & c["stats"]  # recognition flags are not consumed as numbers
+    assert c["deployers"] == {"DarkEffigyPlayer", "FreezingTrapThrowPlayer"}
+    assert c["children"] == {"DarkEffigyProjectilePlayer", "FreezingTrapPlayer"}  # not the other skills a trap sets off
+    assert c["stats"]["base_number_of_totems_allowed"][0] == "modeled" and c["stats"]["base_totem_duration"][0] == "partial"
+    assert not set(dep.KIND_FLAGS) & (set(c["stats"]) | set(c["mod_stats"]) | set(c["support_stats"]))
+    assert all(why for _, why in [*c["mod_stats"].values(), *c["support_stats"].values()])
     assert cm.deployed_claims(None)["deployers"] == set()
-    assert set(dep.VERIFIED_MOD_STATS) <= set(dep.STATS) and set(dep.VERIFIED_SUPPORT_STATS) <= set(dep.STATS)
 
 
 class FakeReplay:
@@ -185,6 +271,7 @@ class FakeScorer:
     def __init__(self, snap):
         self.deployables, self.replay = snap, FakeReplay()
         self.scored = None
+        self.rules = type("R", (), {"monster_max_resist": 75})()
 
     def _request(self, build, enemy, counts):
         return build
@@ -204,13 +291,16 @@ def test_score_deployed_scores_the_child_with_the_plan(snap):
     r = ds.score_deployed(scorer, cs.Build("Witch", 50, "TotemPlayer", 1, (), (), (), None), None)
     assert r.status == "scored" and r.child == "ChildPlayer" and r.kind == "totem"
     assert scorer.scored.skill == "ChildPlayer" and scorer.scored.extra_rows[0]["value"] == 40
+    assert scorer.scored.conditions == {"while you have a Totem"}
     assert (r.damage, r.rate, r.dps_per_unit, r.dps) == (10, 2, 20, 20)
     item = {"slot": "Weapon 1", "base_id": "trap", "mods": []}
     t = ds.score_deployed(scorer, cs.Build("Ranger", 50, "TrapThrowPlayer", 1, (), (item,), (), None), None,
                           dep.Scenario(wait_us=1000000))
     assert t.status == "scored" and t.plan["rearm_pct"] == 100 and t.plan["rearm_us"] == 4000000
     assert "trap_rearm_surpassing_%_chance" in scorer.scored.neutral_weapon_stats
-    assert t.dps == 10  # limit 5 / (4 s + 1 s) = 1 trigger per second
+    assert t.dps == Fraction(20, 3)  # one throw per 3 s, two triggers of 10
+    refused = ds.score_deployed(scorer, cs.Build("Ranger", 50, "TrapThrowPlayer", 1, (), (item,), (("SupportUrgentPlayer", 1),), None), None)
+    assert refused.status == "refused" and "does not support" in refused.reasons[0]
     assert ds.score_deployed(scorer, cs.Build("Witch", 50, "Nope", 1, (), (), (), None), None).status == "refused"
     assert ds.score_deployed(FakeScorer(None), cs.Build("Witch", 50, "TotemPlayer", 1, (), (), (), None), None).status == "refused"
 
