@@ -321,6 +321,13 @@ def timing_claims():
     return modeled, partial, {s: (reader, why) for s in tm.DURATION_STATS}
 
 
+def movement_claims():
+    """({mod stat id: (status, reader, reason)}, {skill stat id: (reader, reason)}, {support stat id: (reader, reason)}, {stat id of a
+    travel skill, which may deal no damage: (reader, reason)}) of the opt-in movement score (`combat.movement`, `score_movement`, #370)."""
+    from pob2opt.combat import movement
+    return movement.claims(), movement.skill_claims(), movement.support_claims(), movement.travel_claims()
+
+
 def spirit_claims():
     """{stat id: reader} the opt-in Spirit and reservation model (`combat.spirit`, `ClientScorer(spirit=)`, #351) consumes: the Spirit pool,
     reservation, efficiency and the reservation stats of skills. The terms the model names unread (`combat.spirit.pool`) are not claimed."""
@@ -621,6 +628,9 @@ def analyse(data, lex_version=2):
     claims_aura_mod, claims_aura_partial = aura_mod_claims()
     claims_spirit = {**claims_spirit, **claims_aura_mod}  # mods and passives: the aura effects' magnitude and effect on self
     claims_timing_mod, claims_timing_partial, claims_timing_skill = timing_claims()
+    claims_movement, movement_skill, movement_support, movement_travel = movement_claims()
+    claims_timing_skill = {**movement_skill, **claims_timing_skill}  # stats of hit skills that are read only in a case: partial
+    claims_delivery_support = {**movement_support, **claims_delivery_support}
     claims_cw, claims_cw_partial, claims_cw_support, claims_cw_support_partial = curse_warcry_claims()
     dep = deployed_claims(data.get("deployables"))
     flask_own, flask_global, flask_part_own, flask_part_global = flask_claims()
@@ -646,6 +656,8 @@ def analyse(data, lex_version=2):
                 memo[stat] = ("modeled", claims_elemental[stat], "")
             elif stat in claims_trigger:
                 memo[stat] = ("modeled", claims_trigger[stat], "")
+            elif stat in claims_movement:
+                memo[stat] = claims_movement[stat]
             elif stat in claims_cw:
                 memo[stat] = ("modeled", claims_cw[stat], "")
             elif stat in claims_cw_partial:
@@ -739,6 +751,9 @@ def analyse(data, lex_version=2):
                 ufam = fam
             elif stat in claims_wrath.get(s["id"], {}):
                 st, rd, why = "modeled", claims_wrath[s["id"]][stat], ""
+                ufam = fam
+            elif stat in movement_travel:
+                st, (rd, why) = "partial", movement_travel[stat]
                 ufam = fam
             elif kind == "delivery" and fam == MINION_FAMILY:
                 if stat in claims_minion_skill:
