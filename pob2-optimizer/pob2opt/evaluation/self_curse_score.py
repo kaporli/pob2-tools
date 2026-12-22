@@ -68,6 +68,9 @@ def _reflected(scorer, build, raw, entries, snap, counts):
         scale = Fraction(max(100 + entry["curse_effect"]["increased"], 0), 100)
         for m in entry["curse_effect"]["more"]:
             scale *= Fraction(max(100 + m, 0), 100)
+        coil, got = curses_module.total(raw, (curses_module.MAGNITUDE_FINAL,))
+        scale *= Fraction(max(100 + coil, 0), 100)
+        used = used + [r for r in got if r not in used]
         every = None if aura or not ms else Fraction(ms, 1000)
         out.append((b.effect, b.level, every, lv["stats"], ms, scale, "reflected"))
     return out, used

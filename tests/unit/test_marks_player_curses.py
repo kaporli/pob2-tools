@@ -287,6 +287,8 @@ def test_the_build_s_own_curses_come_back_when_they_are_reflected():
     assert got.status == "scored" and got.curses[0]["origin"] == "reflected" and got.dps == got.community.dps * F(8, 10)
     taken = s.score_cursed(b, bare(), S.Scenario(stats=(("d", S.REFLECTED, 1), ("d", S.TAKEN_FINAL, 20))))
     assert taken.survival["total_hits"] < got.survival["total_hits"]
+    none = s.score_cursed(b, bare(), S.Scenario(stats=(("d", S.REFLECTED, 1), ("d", C.MAGNITUDE_FINAL, -100))))
+    assert none.dps == none.community.dps and ("d", C.MAGNITUDE_FINAL, -100) in none.consumed
 
 
 def test_default_scoring_is_unchanged():
