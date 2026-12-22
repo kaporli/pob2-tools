@@ -51,8 +51,8 @@ already does that, so nothing was added. Hit totals: 0x27ba8c0, 0x27bab00, 0x27b
 
 ## Rules from the text
 
-16 stats are read only by a check that asks whether the attacker has a stat that depends on the target (0x27aaca0, and 0x27a5500 for recently revived minions).
-15 are loaded by none of the functions. The server applies them; the client only says what they do in the description. Both lists are in the script.
+16 stats are read only by a check that asks whether the attacker has a stat that depends on the target (0x27aaca0, and 0x27a5520 for recently revived minions).
+15 are loaded by none of the functions; two of those are read by skill code (0x1d79e40, 0x1d81460), the others nowhere (stat index of #374). The server applies them; the client only says what they do in the description. Both lists are in the script.
 
 ## Model choices
 
