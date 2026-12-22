@@ -178,7 +178,7 @@ def score_debuffs(scorer, build, enemy, scenario=None):
     consumed += [(source, name, value) for source, name, _, value in sorted(enabled, key=str)]
     names = {**model.ROW_NAMES, **{name: (name,) for _, name, _, _ in enabled}}
     coverage, moved = scorer._coverage_with_ailments(community, consumed, names)
-    out = DebuffScore(community, "scored", model.num(total), community.dps, report,
+    out = DebuffScore(community, "scored", model.num(total) if len(states) > 1 else cache[key], community.dps, report,
                       _survival(pools, ehit, dims, enemy.window_s, scorer.rules, community.survival),
                       {"joint": len(states), "scored": len(cache)}, ids, tuple(consumed), tuple(skipped), moved, coverage,
                       coverage >= scorer.threshold, NOT_MODELLED, (), rule)

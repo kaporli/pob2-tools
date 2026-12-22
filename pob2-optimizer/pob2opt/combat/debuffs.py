@@ -460,9 +460,16 @@ DAMAGE_TAKEN = ("physical_damage_taken_+%", "physical_damage_taken_%_as_fire", "
 PARTIAL = {
     "spells_chance_to_hinder_on_hit_%": "Hinder slows movement, which no score reads; its uptime weights 'against Hindered Enemies' rows only",
     "hinder_duration_+%": "Hinder slows movement, which no score reads; its uptime weights 'against Hindered Enemies' rows only",
+    "reduce_enemy_chaos_resistance_with_weapons_%": "scoped to one skill kind: attacks with weapons",
     "physical_damage_taken_+%_while_moving": "read by the defence model only when the build declares 'while moving'",
     "physical_damage_taken_+%_per_rage": "read by the defence model only with a declared Rage count",
 }
+PARTIAL.update({s: "damage taken needs two opt-ins: round3 and defence_stats" for s in DAMAGE_TAKEN})
+PARTIAL.update({s: {"attack": "scoped to one skill kind: attacks", "spell": "scoped to one skill kind: spells",
+                    "local": "scoped to one skill kind: attacks with this weapon"}[scope]
+                for s, (_, scope) in VOCAB.items() if scope in ("attack", "spell", "local") and s not in PARTIAL})
+# Supports whose skills the scorer cannot score.
+SUPPORT_PARTIAL = {"SupportExposingCryPlayer": "supports Warcries only, and no Warcry is scored as a hit"}
 # Vocabulary only a scenario input turns on.
 DECLARED = tuple(CONDITION)
 # Support effects are scored from the vocabulary when every one of their stats is in it (`catalog.debuffs` snapshot `supports`).
@@ -472,8 +479,7 @@ def claims():
     """{stat id: reader} of the mod and passive stats a scoring path consumes as a number (the coverage map imports it)."""
     out = {s: READER for s, (_, scope) in VOCAB.items() if s not in PARTIAL and s not in DECLARED and scope != "support"}
     out.update({s: READER for s in STATE_STATS})
-    out.update({s: ROUND3 for s in PENETRATION})
-    out.update({s: TAKEN for s in DAMAGE_TAKEN})
+    out.update({s: ROUND3 for s in PENETRATION if s not in PARTIAL})
     return dict(sorted(out.items()))
 
 
@@ -484,15 +490,27 @@ def declared_claims():
 
 def partial_claims():
     """{stat id: (reader, reason)} of the stats read but consumed only in a case."""
-    return {s: (TAKEN if s.startswith("physical_damage_taken") else READER, why) for s, why in sorted(PARTIAL.items())}
+    def reader(s):
+        return TAKEN if s.startswith("physical_damage_taken") else ROUND3 if s in PENETRATION else READER
+    return {s: (reader(s), why) for s, why in sorted(PARTIAL.items())}
 
 
-def skill_claims(snapshot):
-    """{stat id: reader} of the vocabulary stats some skill's own stat sets hold."""
-    held = {s for r in snapshot["skills"] for s in r["stats"]}
-    return {s: READER for s in sorted(held) if s in VOCAB and s not in PARTIAL and s not in DECLARED}
+def held(snapshot):
+    """What the coverage map keeps of the snapshot: {"skills": stats some skill holds, "supports": {support effect id: its stats}}."""
+    return {"skills": sorted({s for r in snapshot["skills"] for s in r["stats"]}),
+            "supports": {e: sorted(row["stats"]) for e, row in snapshot["supports"].items()}}
 
 
-def support_claims(snapshot):
-    """{support effect id: {stat id: reader}} of the supports a build can hold in `score_debuffs`."""
-    return {e: {s: READER for s in row["stats"]} for e, row in snapshot["supports"].items()}
+def _status(stat):
+    return ("partial", READER, PARTIAL[stat]) if stat in PARTIAL else ("modeled", READER, "")
+
+
+def skill_claims(kept):
+    """{stat id: (status, reader, reason)} of the vocabulary stats of skills. A stat that needs a scenario input is not claimed."""
+    return {s: _status(s) for s in (kept or {}).get("skills", ()) if s in VOCAB and s not in DECLARED}
+
+
+def support_claims(kept):
+    """{(support effect id, stat id): (status, reader, reason)} of the supports `score_debuffs` reads."""
+    return {(e, s): ("partial", READER, SUPPORT_PARTIAL[e]) if e in SUPPORT_PARTIAL else _status(s)
+            for e, stats in (kept or {}).get("supports", {}).items() for s in stats}
