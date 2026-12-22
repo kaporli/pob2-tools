@@ -328,3 +328,11 @@ def test_skill_slots_are_nine_and_up_to_three_more():
     assert gl.slots(snap, ten, []) == ["10 skill gems, the build has 9 skill slots"]
     assert gl.slots(snap, ten[:9] + ["sup"], []) == [] == gl.slots(snap, ten, [("n", gl.SLOTS, 1)]) == gl.slots(snap, [*ten, "m"], [])
     assert gl.slots(snap, ten, [("n", gl.SLOTS, -2)]) and "12 skill slots" in gl.slots(snap, all13, [("n", gl.SLOTS, 9)])[0]
+
+
+def test_more_speed_from_quality_reaches_the_hit():
+    from pob2opt.combat import modifiers
+    lv = gl.Level("A", 1, 1, 0, 0, 20, 20, quality_stats=(("active_skill_cast_speed_+%_final", 20),))
+    rows, _, unread = gem_score.quality_rows(lv)
+    got = modifiers.bucket(list(rows), {"Spell"}, False)
+    assert got.speed_more == [20] and not got.unapplied and not unread
