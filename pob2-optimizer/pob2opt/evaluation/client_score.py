@@ -541,6 +541,14 @@ class ClientScorer:
         from . import eclipse_score
         return eclipse_score.score_eclipse(self, build, enemy, scenario)
 
+    resources = None  # #375 (opt-in): the catalog.resources/1 snapshot, set by `from_client` for a "resources" hash
+
+    def score_resources(self, build: Build, enemy: EnemyProfile, scenario):
+        """The score of `build` with Glory, Combo, Infusions or Darkness modelled (#375, opt-in; needs the resources snapshot; a banner also
+        the buffs one). See `evaluation.resource_score`."""
+        from . import resource_score
+        return resource_score.score_resources(self, build, enemy, scenario)
+
     def _refused(self, reasons, **extra):
         return Score("refused", tuple(reasons), False, threshold=self.threshold, rule=self.rule, pins=self.pins, **extra)
 
@@ -1964,6 +1972,7 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", cove
              + (("flasks",) if flasks_snap else ()) + (("stun",) if stun_snap else ()) + (("conditions",) if conditions_snap else ())
              + (("leech",) if leech_snap else ()))
     extra += tuple(k for k in ("dreamers_wrath", "granted", "spirit", "minions", "delivery", "skill_geometry", "auras") if k in hashes)  # #338, #351, #361, opt-in pins
+    extra += ("resources",) if "resources" in hashes else ()  # #375, opt-in pin
 
     pins = {k: hashes[k] for k in PIN_KEYS + extra}
     if support_wording:
@@ -1991,6 +2000,9 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", cove
             raise ValueError("the delivery model also needs the skill geometry /4 hash (hashes['skill_geometry'])")
         scorer.delivery = delivery_catalog.load(delivery_catalog.capture(install, tools), hashes["delivery"])
         scorer.skill_geometry = skill_geometry.load(skill_geometry.capture(install, tools, 4), hashes["skill_geometry"])
+    if "resources" in hashes:  # #375, opt-in: Glory, Combo, Infusions and Darkness (`score_resources`)
+        from ..catalog import resources as resources_catalog
+        scorer.resources = resources_catalog.load(resources_catalog.capture(install, tools), hashes["resources"])
     if "durations" in hashes:  # #353, opt-in: skill effect durations (`score_timing`)
         from ..catalog import skill_durations
         scorer.durations = skill_durations.load(skill_durations.capture(install, tools), hashes["durations"])
