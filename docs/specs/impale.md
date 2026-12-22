@@ -83,6 +83,9 @@ Impales inflicted and extracted, explosion damage per other enemy, whole-number 
     by cumulative rounding, at most 50 a second, 1 Darkness each. `impale.eclipse_events` makes `combat.eclipse` trace events; the
     Eclipse replay's cap is a parameter (`impale_cap_per_s`, default 50, the client value); `impale.eclipse_cap(rules)` gives it from
     the snapshot so there is one reader.
+12. `impale_magnitude_+%_per_impale_extracted_last_8_seconds_up_to_40%` (#388) adds min(n x value, 40) to the increased magnitude, as the
+    executable does (function 0x27b9980, build 27491293). The term is the expectation of that minimum over the number n extracted in the past
+    8 seconds: the numbers each simulated Hit extracted, taken as independent, are convolved up to the cap (E[min(4n, 40)] is 36.5 for 20 even chances).
 
 ## Not modelled (listed in the result as `unmodelled` when the build has the stat)
 

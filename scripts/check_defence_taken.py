@@ -9,16 +9,21 @@ reads them, `fields` builds the `incoming.Defences`, and the enemy hit is the re
 Compared: the block and deflect chances and effect, ConfiguredDamageChance, TotalEHP, the hit counts, EHPSurvivalTime, the five maximum
 hits (a case with damage taken as another type must refuse), and the recoup rows. Integers and chances must be equal, floats to a
 relative 1e-9. A mismatch or an unmapped case fails the run.
+
+The engine truncates the deflect chance as the client does (#388); the reference rounds it. The rows are compared with the reference's
+rounding (`reference_deflect`), so everything after the chance is still checked, and the client's value is asserted to be that or one less.
 """
 import argparse
 import json
 import math
 import sys
 from pathlib import Path
+from unittest import mock
 
 import check_incoming as ci
 from pob2opt.catalog import client_constants
-from pob2opt.combat import defence_taken as dt
+from pob2opt.catalog import engine_constants as ec
+from pob2opt.combat import client_rules, defence_taken as dt
 from pob2opt.combat import incoming as inc
 from pob2opt.combat.incoming import TYPES
 
@@ -100,7 +105,20 @@ def build(name, category, out, boss, level, life, damage_table, accuracy_table, 
     return inc.mitigated(pools, **kwargs), inc.sourced(hit, CATEGORY[category]), read.mitigation, seconds, {dt._family(r) for r in rows}
 
 
+def reference_deflect(rating, accuracy, rolls=0):
+    """The deflect chance as the reference rounds it."""
+    if rating < 1:
+        return 0
+    raw = accuracy / (accuracy + rating * ec.DEFLECT_RATING_SCALE) * ec.DEFLECT_ACCURACY_SCALE - ec.DEFLECT_ACCURACY_OFFSET
+    return max(min(100 - inc.pob_round(raw), ec.DEFLECT_CHANCE_CAP), 0)
+
+
 def main() -> int:
+    with mock.patch.object(inc, "deflect_chance", reference_deflect):
+        return _main()
+
+
+def _main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--raw", type=Path, required=True)
     ap.add_argument("--pob-src", type=Path, help="only for rows without the enemy tables (the rows of custom_taken.lua carry them)")
@@ -173,6 +191,8 @@ def main() -> int:
         check("DeflectChance", name, incoming.deflect_chance, r["DeflectChance"], True)
         check("DeflectionRating", name, deflection, r["DeflectionRating"])
         if deflection:
+            ours = client_rules.deflect(deflection, hit.accuracy)
+            check("DeflectChance (client truncates)", name, incoming.deflect_chance - ours in (0, 1), True, True)
             check("DeflectEffect", name, effect, r["DeflectEffect"], True)
         check("ConfiguredDamageChance", name, incoming.damage_chance, r["ConfiguredDamageChance"])
         check("TotalEHP", name, result.ehp, r["TotalEHP"])
