@@ -97,8 +97,8 @@ damage taken of the player. `scripts/check_debuffs_score.py` checks on the real 
 
 Crushing Blow and Break or Crush on Heavy Stun, consumers of Fully Broken Armour, exposure on ignite, shock, freeze or from ground effects,
 breaks that need a Final Strike, a Parried or a Pinned enemy, Debilitate, Withered, Sunder on Knockback, movement speed, and Armour Break of the
-player's own armour (the client holds no break amount of a monster). Overwhelm: `physical_reduction` has no penalty term, and no stat of the
-vocabulary feeds one. Daze belongs to `score_stun`.
+player's own armour (the client holds no break amount of a monster). Overwhelm: `physical_reduction` has no penalty term. The client's stats for
+it (`enemy_phys_reduction_%_penalty_vs_hit`, its weapon forms, `*_overwhelm_%_*`) are not read; no unit of the coverage map holds one. Daze belongs to `score_stun`.
 
 The supports Breachlord's Rift, Brittle Armour, Meginord's Pride and Uul-Netol's Embrace hold a stat of the vocabulary beside one no model reads:
 the hit model refuses them. `enemies_in_presence_are_blinded_by_the_wendigo` (one unique) is not read either.
