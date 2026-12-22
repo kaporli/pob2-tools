@@ -109,6 +109,10 @@ VOCAB = {
 }
 SKILL_STATS = ("skill_base_life_loss_%_per_minute_per_rage_while_not_losing_rage_to_apply", "demon_form_life_loss_per_minute_per_stack",
                "skill_mana_degeneration_per_minute")
+_CONDITIONS = {c for entries in VOCAB.values() for _, _, c in entries if c}
+COUNTS = frozenset(c.partition(" while ")[0] for c in _CONDITIONS if c.startswith("per "))
+# The wordings a caller can declare: the rest of the conditions are facts of the build.
+DECLARED = frozenset({c for c in _CONDITIONS if c[:3] in ("if ", "whi")} | {*LOW_LIFE, *LOW_MANA})
 
 
 def rhaz(x):
@@ -190,6 +194,12 @@ class Scenario:
             raise TypeError("sources must be combat.dot_taken.Source values")
         for name, n in self.counts:
             _number(n, name)
+        for what, unknown in (("condition", self.conditions - DECLARED), ("count", {n for n, _ in self.counts} - COUNTS),
+                              ("stat", {r[1] for r in self.stats} - set(VOCAB))):
+            if unknown:
+                raise ValueError(f"{what} not read by this model: {sorted(unknown)}")
+        if len({e for e, _ in self.skills}) < len(set(self.skills)):
+            raise ValueError("a buff skill is listed with two levels")
         if self.window_s is not None:
             _number(self.window_s, "window_s", positive=True)
 

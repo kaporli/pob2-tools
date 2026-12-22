@@ -394,3 +394,41 @@ def test_a_claim_never_lowers_a_status():
     claim = ("modeled_declared", "r", "")
     assert m.better(("missing", "", "why"), claim) == claim and m.better(("modeled", "x", ""), claim)[0] == "modeled"
     assert m.better(("ignored", "", ""), claim)[0] == "ignored" and m.better(("missing", "", "why"), None) == ("missing", "", "why")
+
+
+def test_a_scenario_refuses_what_the_model_does_not_read():
+    for bad in ({"conditions": {"while Sprintin"}}, {"counts": {"per Endurance": 3}}, {"stats": (("x", "no_such_stat", 1),)},
+                {"skills": (("Berserk", 1), ("Berserk", 2))}):
+        with pytest.raises(ValueError):
+            m.Scenario(**bad)
+    m.Scenario(conditions={"while Sprinting", "on Low Life"}, counts={"per Entropic Wasting": 2, "per Rage": 0},
+               stats=(("x", "self_poison_duration_+%", 1),), skills=(("Berserk", 1), ("Berserk", 1)))
+
+
+def _dies(stats=(), life=1000, mana=300, shield=400, resistance=0, reduction=0, rec=(20, 30, 20, 120, 4)):
+    f = m.Facts(frozenset(), {}, life, mana, shield)
+    inp = m.Inputs([("x", s, v) for s, v in dict(stats).items()], f)
+    sources = (m.Source("ignite", 200, duration_s=4, every_s=5), m.Source("bleeding", 150, duration_s=3), m.Source("caustic_ground", 120))
+    phases = m.plan(sources, m.Defence({t: resistance for t in m.TYPES[1:]}, reduction), inp, f)["phases"]
+    return m.advance(m.Pools(life, mana, shield), phases, m.Recovery(*rec), 0, 1000) or 1000
+
+
+def test_more_of_a_helpful_stat_never_shortens_the_survival():
+    sweeps = [[_dies(**{k: v}) for v in values] for k, values in (
+        ("life", (500, 1000, 2000)), ("mana", (0, 300, 900)), ("shield", (0, 100, 400, 1500)), ("resistance", (-60, 0, 40, 75)),
+        ("reduction", (0, 20, 60)), ("rec", ((0, 0, 0, 0, 4), (20, 0, 0, 0, 4), (20, 30, 0, 0, 4), (20, 30, 20, 0, 4), (20, 30, 20, 120, 4))))]
+    sweeps += [[_dies({stat: v}) for v in values] for stat, values in (
+        ("debuff_time_passed_+%", (0, 20, 60)), ("base_self_ignite_duration_-%", (0, 40, 100)), ("base_avoid_ignite_%", (0, 50, 100)),
+        ("self_bleed_duration_+%", (0, -50, -100)), ("ignite_effect_on_self_+%", (0, -30, -100)))]
+    for row in sweeps:
+        assert row == sorted(row) and row[0] < 1000
+    assert all(row[-1] > row[0] for row in sweeps[:1] + sweeps[2:5] + sweeps[6:])
+
+
+def test_life_regeneration_is_wasted_while_life_is_full_so_less_bypass_can_be_worse():
+    def dies(bypass, regeneration):
+        f = m.Facts(frozenset(), {}, 1000, 0, 1000)
+        inp = m.Inputs([("x", "base_all_damage_bypass_energy_shield_%", bypass)], f)
+        phases = m.plan((m.Source("burning_ground", 150),), m.Defence({}), inp, f)["phases"]
+        return m.advance(m.Pools(1000, 0, 1000), phases, m.Recovery(regeneration), 0, 60)
+    assert dies(20, 20) > dies(10, 20) and dies(20, 0) == pytest.approx(dies(10, 0))

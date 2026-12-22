@@ -40,6 +40,8 @@ Amounts are whole numbers per minute. "Rounded" is half away from zero. No perce
 | Mana and Energy Shield lost: percent of the maximum, rounded | 0x27c8dd0, 0x27d9650 |
 | Chaos damage per Endurance Charge is damage and is mitigated | 0x26e7a40 |
 | Duration on you: Bleeding and Poison add their stat to the one for all ailments; Ignite adds its reductions and takes off the increase | 0x278a050, 0x278af60, 0x2753250, 0x2752780 |
+| Poison taken as fire, cold or lightning uses the same factors as other damage of that type | 0x26f5c30, 0x26f6010, 0x26f6440, 0x26f6820, 0x26f6c60 |
+| Chaos damage is applied to Energy Shield before the other damage | 0x21ecad0 |
 | Chaos Inoculation: immune to chaos damage and to Bleeding | 0x27249a0, 0x274e8b0 |
 | Unaffected by Ignite when maximum Life and Mana differ by at most 500 (with the stat) | 0x274f7e0 |
 
@@ -65,7 +67,22 @@ a lethal fire amount is multiplied by 0.63 and a nonlethal one by 1.37.
 9. `sustained`: Life does not fall once the sources that end have ended and the pools that drain are empty. Nonlethal damage never fails it.
 10. The character's level scaling of damage taken from enemies (0x27c2620) is 0 for a player and left out.
 
+## More of a helpful stat
+
+6000 random cases with each defence, pool, recovery, avoidance and duration stat raised by a step: the survival never falls, with two exceptions.
+Less damage around Energy Shield, or more taken from Mana before Life, can shorten the survival (up to 10 percent in the sweep):
+
+* Life or Mana is full longer, and what it regenerates meanwhile is wasted.
+* Regenerated Energy Shield goes to chaos damage first, at half value.
+
+Both follow from the client's rules. Without any recovery what is left is under 0.1 percent (rounding to whole amounts per minute).
+
+A condition, count or stat of a `Scenario` that the model does not read is refused, and so is a buff skill with two levels. A count is taken as
+declared: a maximum (Endurance Charges) is not checked.
+
 ## Open
+
+* `energy_shield_recharge_not_delayed_by_damage` (read by 0x21eb450): no mod or node carries it, only buffs. Not read.
 
 * Runic Ward: fatal damage over time goes to it (0x21eb6e0). The survival has no Ward pool.
 * Duration of Ignite on you: the shield, rare abyss jewel, Fortification and "as all elemental ailments" terms of 0x2752780 are not read. No mod or

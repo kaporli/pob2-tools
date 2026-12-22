@@ -103,6 +103,8 @@ def _skill_rows(scorer, build, scenario):
         return []
     if scorer.buffs is None:
         raise ValueError("a buff skill needs the skill buffs snapshot (buffs=, catalog.skill_buffs)")
+    if len({e for e, _ in keys}) < len(set(keys)):
+        raise ValueError("a buff skill is listed with two levels")
     out = []
     for effect, level in dict.fromkeys(keys):
         skill = scorer.buffs["skills"].get(effect)
