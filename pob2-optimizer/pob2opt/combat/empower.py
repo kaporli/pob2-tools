@@ -5,14 +5,15 @@ docs/specs/empowering.md. Executable rules (static analysis, build 27491293, RVA
 
 * Warcry Power (0x1d985d0): the counted Power, in hundredths, times (100 + warcry_monster_power_+%) / 100, cut to a whole hundredth.
 * Uses a warcry Empowers (0x1d9a290, 0x1d9a6f0): the Power, at least the Power of one use when any is counted, at most the cap, cut to a
-  whole number, integer-divided by the Power per use; plus warcry_empowers_next_x_melee_attacks (0x27ed8d0).
+  whole number, integer-divided by the Power per use; plus warcry_empowers_next_x_melee_attacks (0x27ed8d0) and 3 at a chance of
+  chance_to_gain_3_additional_exerted_attacks_%, both whatever the Power (0x1d9a290).
 * Warcry speed (0x28037d0): 100 + warcry_speed_+% + skill speed. Warcry cooldown recovery joins the other increases (0x2793f50).
 * Barrage and Unleash cooldown (0x1cade50, 0x15f9820): percent x the use time of the Empowered skill in ms / 100, cut, is added.
 * An Empowered Attack does not count with a chance of chance_for_exerted_attacks_to_not_reduce_count_% (0x1dd7980).
 
 **Model choices**: the empowering skill is used as soon as it can be and the source skill the rest of the time; the Empowered uses follow
-the empowering use; the added time of Barrage and Unleash is part of the cooldown that recovery shortens; a chance not to count is taken
-as its mean; charges spent to bypass a cooldown are not modelled.
+the empowering use; the added time of Barrage and Unleash is part of the cooldown that recovery shortens; a chance not to count, or
+of 3 more, is taken as its mean; charges spent to bypass a cooldown are not modelled.
 """
 from __future__ import annotations
 
@@ -26,11 +27,12 @@ READER = "empowering skill model (opt-in, score_empowered)"
 PER_POWER, POWER_CAP = "warcry_empowers_per_X_monster_power", "warcry_empowers_per_X_monster_power_mp_cap"
 MINIMUM = "warcry_minimum_benefit_if_monster_power_present"
 MORE_POWER, MORE_ATTACKS = "warcry_monster_power_+%", "warcry_empowers_next_x_melee_attacks"
+THREE_MORE = "chance_to_gain_3_additional_exerted_attacks_%"
 KEEP_COUNT = "chance_for_exerted_attacks_to_not_reduce_count_%"
 WARCRY_SPEED, WARCRY_RECOVERY = "warcry_speed_+%", "warcry_cooldown_speed_+%"
 SKILL_SPEED, CAST_SPEED = "skill_speed_+%", "base_cast_speed_+%"
 LASTS = "base_osm_duration"
-MODS = (MORE_POWER, MORE_ATTACKS, KEEP_COUNT, WARCRY_SPEED, WARCRY_RECOVERY)
+MODS = (MORE_POWER, MORE_ATTACKS, THREE_MORE, KEEP_COUNT, WARCRY_SPEED, WARCRY_RECOVERY)
 
 
 @dataclass(frozen=True)
@@ -78,22 +80,22 @@ RULES = {
 REFUSED = {
     "AncestralCryPlayer": "Ancestral Boost (echoes, more damage) and the Glory that pays for it are not modelled",
     "FortifyingCryPlayer": "its Shield Wave and Guard are not modelled",
-    "IntimidatePlayer": "the shockwave of an Empowered hit has no damage in its client stat sets",
-    "WolfArcticHowlPlayer": "how its added Cold damage scales with Power (the id says per 5, the text does not) is not settled",
+    "IntimidatePlayer": "the shockwave an Empowered hit triggers is a separate skill (TriggeredIntimidateShockwavePlayer), not scored here",
+    "WolfArcticHowlPlayer": "the Cold damage it adds to Empowered Attacks is not built into the hit, and its Shapeshift is not modelled",
     "EchoingStrikesPlayer": "its afterimages strike other locations, not the target",
     "EmergencyReloadPlayer": "the bolts a reload Empowers are not in the snapshots",
     "DarkTempestPlayer": "the client marks it as unused", "MechanicalLimitsPlayer": "the client marks it as unused",
     "ImbuedAttacksPlayer": "the client marks it as unused",
     "PrimalBountyPlayer": "the Owl Feathers that trigger it are not modelled",
-    "TemperWeaponPlayer": "Combust has no damage in its client stat sets",
+    "TemperWeaponPlayer": "Combust is a separate skill (TemperWeaponCombustionPlayer), not scored here, and the hammer hits are not counted",
     "ViperStrikePlayer": "Stealth, which it needs, is not modelled",
     "AlignFatePlayer": "which Spell its visages cast is not in the build",
     "FerociousRoarMetaPlayer": "its Empowered Attacks break Armour, which the hit against this enemy does not track",
-    "RainOfBladesPlayer": "its blades have no damage in its client stat sets",
+    "RainOfBladesPlayer": "its falling blades are a separate skill (RainOfBladesTriggeredPlayer), not scored here",
     "SlicingWindsPlayer": "its wind wave and the Frenzy Charges that scale it are not modelled",
     "SpiritOfTheFoxPlayer": "the client marks it as unused",
     "TriggeredOverchannelPlayer": "the bonus is on its support and grows with the time channelled, which the build does not state",
-    "TriskelionCascadePlayer": "how many of its cascades reach one target is not in the client data",
+    "TriskelionCascadePlayer": "its Cascades fall around the caster: how many reach the target depends on a position the build does not state",
 }
 
 
@@ -162,8 +164,7 @@ def plan(snapshot, skill, level, *, quality=0, stats=(), power=1, recovery_incre
     elif rule.count is None:
         counted_power = Fraction(str(power))
         count = Fraction(counted(value(PER_POWER), value(POWER_CAP), counted_power, bool(value(MINIMUM)), get(MORE_POWER)))
-        if count:
-            count += get(MORE_ATTACKS)
+        count += get(MORE_ATTACKS) + Fraction(3 * min(max(get(THREE_MORE), 0), 100), 100)
     elif rule.count:
         count = Fraction(value(rule.count))
     if count is not None and "Attack" in rule.needs:

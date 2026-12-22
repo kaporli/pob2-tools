@@ -44,7 +44,7 @@ stats count as `modeled_declared`). Added with the triggered skills (#329):
 |---|---|---|
 | Spellslinger | value / 100 per 10 ms of base cast time of a Spell cast (the text says value / 10 per 0.1 seconds: the same) | the source's uses |
 | Cast while Channelling | value per second (whole Energy, in id and text) | a Channelled source, all the time |
-| Cast on Block, Curse on Block | value / 100 per Block | declared `block` per second |
+| Cast on Block | value / 100 per Block | declared `block` per second |
 | Cast on Dodge | value / 100 per metre rolled | declared `dodge_roll_metres` per second |
 | Cast on Charm Use | value / 100 per charge used | declared `charm_charges` per second |
 | Barrier Invocation | 1 per N Energy Shield lost to a Hit | declared `energy_shield_lost` per second |
@@ -52,6 +52,7 @@ stats count as `modeled_declared`). Added with the triggered skills (#329):
 These do not read Monster Power or the Ailment Threshold. A gain in small steps (metres, seconds, Energy Shield) loses no Energy at a
 trigger; a Block or a charge does (choice as for the others). Refused with a reason, not scored: every other Energy rule.
 
+* Curse on Block: the same Energy as Cast on Block, but its hidden support takes only skills that apply a Curse, which are no Spells that hit.
 * Ranged Attack on Shock, Freeze and Ignite, Arcane Archery: they trigger attacks (cost per attack time); the model scores triggered spells only.
 * Cast on Death, Cast on Minion Death (its number is a share of the Minion's defensiveness), Dark Invocation (Darkness gained), Feral Invocation (a clone that uses attacks), Manaforged Invocation (no description text for its Energy stat): the engine has no
   event model for them, or the triggered skill is not a spell the hit model scores.

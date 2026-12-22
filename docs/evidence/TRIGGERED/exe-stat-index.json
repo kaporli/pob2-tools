@@ -1,0 +1,1629 @@
+{
+"build": "27491293",
+"command": "python scripts/exe_stat_index.py stat <id> (#374)",
+"exe": "PathOfExileSteam.exe",
+"rows": {
+"%_chance_to_trigger_skill_on_parry": {
+"functions": [],
+"index": 25056,
+"rule": true,
+"status": "no reference found"
+},
+"active_skill_damage_tick_interval_ms": {
+"functions": [],
+"index": 28175,
+"rule": false,
+"status": "no reference found"
+},
+"ancestral_cry_projectile_triggered_by_empowered_skill_on_hit": {
+"functions": [],
+"index": 22651,
+"rule": false,
+"status": "no reference found"
+},
+"apply_linked_curses_with_dark_ritual": {
+"functions": [
+"0x279b510"
+],
+"index": 8191,
+"rule": false,
+"status": "read in code"
+},
+"archon_of_chayula_tornado_attack_interval_ms": {
+"functions": [
+"0x1e548b0",
+"0x1e55220"
+],
+"index": 26390,
+"rule": false,
+"status": "read in code"
+},
+"attack_minimum_added_physical_damage": {
+"functions": [
+"0x2673a60",
+"0x26787e0"
+],
+"index": 31,
+"rule": false,
+"status": "read in code"
+},
+"attack_trigger_on_hit_%": {
+"functions": [],
+"index": 3181,
+"rule": false,
+"status": "no reference found"
+},
+"attack_trigger_on_hitting_bleeding_enemy_%": {
+"functions": [],
+"index": 4945,
+"rule": false,
+"status": "no reference found"
+},
+"attack_trigger_on_kill_%": {
+"functions": [],
+"index": 4268,
+"rule": true,
+"status": "no reference found"
+},
+"attack_trigger_on_melee_hit_%": {
+"functions": [],
+"index": 4536,
+"rule": false,
+"status": "no reference found"
+},
+"attack_trigger_on_melee_hit_with_atleast_150_strength_%": {
+"functions": [],
+"index": 10927,
+"rule": false,
+"status": "no reference found"
+},
+"attack_trigger_when_critically_hit_%": {
+"functions": [
+"0x279a490"
+],
+"index": 4265,
+"rule": false,
+"status": "read in code"
+},
+"avarius_cast_on_charge_contact": {
+"functions": [],
+"index": 5059,
+"rule": false,
+"status": "no reference found"
+},
+"base_number_of_runic_aftershocks_allowed": {
+"functions": [
+"0x2762390"
+],
+"index": 26433,
+"rule": true,
+"status": "read in code"
+},
+"blade_pillar_beam_frequency_ms": {
+"functions": [
+"0x1fbbb80",
+"0x1fbcdd0"
+],
+"index": 25812,
+"rule": false,
+"status": "read in code"
+},
+"blade_pillar_number_of_beams_to_create": {
+"functions": [
+"0x1efd4d0",
+"0x1fbbb80"
+],
+"index": 25813,
+"rule": false,
+"status": "read in code"
+},
+"cast_linked_spells_on_attack_hit_%": {
+"functions": [],
+"index": 1753,
+"rule": false,
+"status": "no reference found"
+},
+"cast_on_any_damage_taken_%": {
+"functions": [],
+"index": 3308,
+"rule": false,
+"status": "no reference found"
+},
+"cast_on_attack_use_%": {
+"functions": [],
+"index": 5986,
+"rule": false,
+"status": "no reference found"
+},
+"cast_on_crit_%": {
+"functions": [],
+"index": 5013,
+"rule": false,
+"status": "no reference found"
+},
+"cast_on_cyclone_contact_%": {
+"functions": [],
+"index": 4939,
+"rule": false,
+"status": "no reference found"
+},
+"cast_on_damage_taken_%": {
+"functions": [],
+"index": 1817,
+"rule": true,
+"status": "no reference found"
+},
+"cast_on_damage_taken_threshold": {
+"functions": [
+"0x27dc180"
+],
+"index": 1818,
+"rule": false,
+"status": "read in code"
+},
+"cast_on_death_%": {
+"functions": [],
+"index": 1766,
+"rule": false,
+"status": "no reference found"
+},
+"cast_on_gain_avians_flight_or_avians_might_%": {
+"functions": [
+"0x1f48c30"
+],
+"index": 6891,
+"rule": false,
+"status": "read in code"
+},
+"cast_on_gain_skill": {
+"functions": [],
+"index": 3886,
+"rule": false,
+"status": "no reference found"
+},
+"cast_on_hit_%": {
+"functions": [],
+"index": 3182,
+"rule": false,
+"status": "no reference found"
+},
+"cast_on_hit_if_cursed_%": {
+"functions": [],
+"index": 7133,
+"rule": false,
+"status": "no reference found"
+},
+"cast_on_lose_cats_stealth": {
+"functions": [],
+"index": 6907,
+"rule": false,
+"status": "no reference found"
+},
+"cast_on_melee_hit_if_cursed_%": {
+"functions": [],
+"index": 10817,
+"rule": false,
+"status": "no reference found"
+},
+"cast_on_skill_use_%": {
+"functions": [],
+"index": 5930,
+"rule": false,
+"status": "no reference found"
+},
+"cast_on_stunned_%": {
+"functions": [],
+"index": 1816,
+"rule": false,
+"status": "no reference found"
+},
+"cast_spell_on_linked_attack_crit": {
+"functions": [],
+"index": 8608,
+"rule": false,
+"status": "no reference found"
+},
+"cast_spell_on_linked_melee_kill": {
+"functions": [],
+"index": 8609,
+"rule": false,
+"status": "no reference found"
+},
+"cast_spell_while_linked_skill_channelling": {
+"functions": [],
+"index": 8610,
+"rule": false,
+"status": "no reference found"
+},
+"cast_when_cast_curse_%": {
+"functions": [],
+"index": 5908,
+"rule": false,
+"status": "no reference found"
+},
+"cast_when_critically_hit_%": {
+"functions": [],
+"index": 3180,
+"rule": false,
+"status": "no reference found"
+},
+"cast_when_damage_taken_trigger_threshold_+%": {
+"functions": [
+"0x27dc180"
+],
+"index": 11908,
+"rule": false,
+"status": "read in code"
+},
+"cast_when_hit_%": {
+"functions": [],
+"index": 4266,
+"rule": true,
+"status": "no reference found"
+},
+"chance_to_be_trigger_elemental_expression_%": {
+"functions": [],
+"index": 19184,
+"rule": true,
+"status": "no reference found"
+},
+"chance_to_be_triggered_by_amazon_infusion_%": {
+"functions": [],
+"index": 21181,
+"rule": false,
+"status": "no reference found"
+},
+"chance_to_be_triggered_by_chaos_spear_%": {
+"functions": [],
+"index": 21183,
+"rule": false,
+"status": "no reference found"
+},
+"chance_to_be_triggered_by_reload_infusion_%": {
+"functions": [],
+"index": 21974,
+"rule": false,
+"status": "no reference found"
+},
+"chance_to_cast_on_kill_%": {
+"functions": [],
+"index": 5385,
+"rule": false,
+"status": "no reference found"
+},
+"chance_to_cast_on_kill_%_target_self": {
+"functions": [],
+"index": 3167,
+"rule": false,
+"status": "no reference found"
+},
+"chance_to_cast_on_owned_kill_%": {
+"functions": [],
+"index": 4513,
+"rule": false,
+"status": "no reference found"
+},
+"chance_to_cast_on_rampage_tier_%": {
+"functions": [],
+"index": 3482,
+"rule": false,
+"status": "no reference found"
+},
+"chance_to_cast_when_your_trap_is_triggered_%": {
+"functions": [],
+"index": 6038,
+"rule": false,
+"status": "no reference found"
+},
+"chance_to_counter_strike_when_hit_%": {
+"functions": [
+"0x279a490"
+],
+"index": 1963,
+"rule": false,
+"status": "read in code"
+},
+"chance_to_trigger_arctic_tomb_on_taken_hit_%": {
+"functions": [],
+"index": 27399,
+"rule": false,
+"status": "no reference found"
+},
+"chance_to_trigger_carried_spectral_bell_shockwave_on_crit_%": {
+"functions": [],
+"index": 25059,
+"rule": true,
+"status": "no reference found"
+},
+"chance_to_trigger_haemocrystals_%": {
+"functions": [],
+"index": 20781,
+"rule": false,
+"status": "no reference found"
+},
+"chance_to_trigger_hunters_mark_explosion_%": {
+"functions": [],
+"index": 21076,
+"rule": false,
+"status": "no reference found"
+},
+"chance_to_trigger_on_animate_guardian_kill_%": {
+"functions": [],
+"index": 7038,
+"rule": false,
+"status": "no reference found"
+},
+"chance_to_trigger_on_animate_weapon_kill_%": {
+"functions": [],
+"index": 7041,
+"rule": false,
+"status": "no reference found"
+},
+"chance_to_trigger_shocked_ground_on_mark_activated_%": {
+"functions": [],
+"index": 24497,
+"rule": false,
+"status": "no reference found"
+},
+"chance_to_trigger_titanic_arrow_on_impact": {
+"functions": [],
+"index": 20743,
+"rule": false,
+"status": "no reference found"
+},
+"chance_to_trigger_volcanic_eruption": {
+"functions": [],
+"index": 20968,
+"rule": false,
+"status": "no reference found"
+},
+"chance_to_trigger_wind_dancer_on_taken_hit_%": {
+"functions": [],
+"index": 18245,
+"rule": false,
+"status": "no reference found"
+},
+"charged_bolts_projectile_triggered_by_empowered_skill_on_hit": {
+"functions": [],
+"index": 29417,
+"rule": false,
+"status": "no reference found"
+},
+"consume_enemy_fully_broken_armour_to_trigger_armour_implosion": {
+"functions": [],
+"index": 28256,
+"rule": true,
+"status": "no reference found"
+},
+"consume_ignite_freeze_shock_on_hit_to_trigger_elemental_discharge": {
+"functions": [],
+"index": 18188,
+"rule": true,
+"status": "no reference found"
+},
+"curse_supported_by_blasphemy": {
+"functions": [],
+"index": 18400,
+"rule": false,
+"status": "no reference found"
+},
+"curse_triggered_by_hextouch": {
+"functions": [],
+"index": 12342,
+"rule": false,
+"status": "no reference found"
+},
+"dangerous_resolve_explosion_cooldown_ms": {
+"functions": [],
+"index": 24204,
+"rule": true,
+"status": "no reference found"
+},
+"dangerous_resolve_explosion_on_receive_hit_chance_%": {
+"functions": [],
+"index": 24203,
+"rule": false,
+"status": "no reference found"
+},
+"elemental_storm_cooldown_recovery_speed_+%_final": {
+"functions": [
+"0x2793f50"
+],
+"index": 18562,
+"rule": false,
+"status": "read in code"
+},
+"engulfed_in_darkness_triggered_on_hit_with_chaos_skill": {
+"functions": [],
+"index": 29103,
+"rule": false,
+"status": "no reference found"
+},
+"gain_dangerous_resolve_stack_per_X_ms_channeling": {
+"functions": [],
+"index": 24200,
+"rule": false,
+"status": "no reference found"
+},
+"grounding_rod_create_rod_on_electrocuting_enemy": {
+"functions": [],
+"index": 28221,
+"rule": true,
+"status": "no reference found"
+},
+"grounding_shocks_chance_%_to_create_orb_on_shocking_enemy": {
+"functions": [],
+"index": 22312,
+"rule": true,
+"status": "no reference found"
+},
+"imbue_weapon_combust_trigger_chance_%": {
+"functions": [],
+"index": 21438,
+"rule": false,
+"status": "no reference found"
+},
+"is_triggered_elemental_storm": {
+"functions": [
+"0x2793f50"
+],
+"index": 18560,
+"rule": true,
+"status": "read in code"
+},
+"is_triggered_sand_disk_blood_ground": {
+"functions": [],
+"index": 29414,
+"rule": false,
+"status": "no reference found"
+},
+"local_%_chance_to_trigger_molten_shower_on_hit_with_this_weapon_per_25_strength": {
+"functions": [],
+"index": 26054,
+"rule": true,
+"status": "no reference found"
+},
+"main_hand_total_minimum_base_physical_damage": {
+"functions": [
+"0x268fe80",
+"0x2691a10",
+"0x26937e0",
+"0x26955b0",
+"0x26973f0"
+],
+"index": 1539,
+"rule": false,
+"status": "derived"
+},
+"main_hand_weapon_maximum_physical_damage": {
+"functions": [
+"0x266f3e0",
+"0x2672ff0",
+"0x26799a0"
+],
+"index": 816,
+"rule": false,
+"status": "read in code"
+},
+"main_hand_weapon_minimum_physical_damage": {
+"functions": [
+"0x266ef90",
+"0x2672e70",
+"0x26787e0"
+],
+"index": 815,
+"rule": false,
+"status": "read in code"
+},
+"mark_supported_by_deadeye_meta_gem": {
+"functions": [],
+"index": 23406,
+"rule": false,
+"status": "no reference found"
+},
+"maximum_dangerous_resolve_stacks": {
+"functions": [],
+"index": 24202,
+"rule": false,
+"status": "no reference found"
+},
+"melee_counterattack_trigger_on_block_%": {
+"functions": [
+"0x279a490"
+],
+"index": 2455,
+"rule": false,
+"status": "read in code"
+},
+"melee_counterattack_trigger_on_hit_%": {
+"functions": [
+"0x279a490"
+],
+"index": 2472,
+"rule": false,
+"status": "read in code"
+},
+"monster_cast_spell_%_on_attack_hit": {
+"functions": [],
+"index": 2318,
+"rule": false,
+"status": "no reference found"
+},
+"monster_skill_triggered_by_geal": {
+"functions": [],
+"index": 25825,
+"rule": false,
+"status": "no reference found"
+},
+"number_of_tornados_allowed": {
+"functions": [
+"0x1e49f80",
+"0x2761a50"
+],
+"index": 13629,
+"rule": false,
+"status": "read in code"
+},
+"plague_burst_triggered_by_bursting_plague_death": {
+"functions": [],
+"index": 18108,
+"rule": false,
+"status": "no reference found"
+},
+"poison_clouds_trigger_cloud_of_vipers": {
+"functions": [],
+"index": 29883,
+"rule": true,
+"status": "no reference found"
+},
+"sand_disk_hit_frequency_ms": {
+"functions": [
+"0x2026330",
+"0x2026e40"
+],
+"index": 25064,
+"rule": false,
+"status": "read in code"
+},
+"secondary_skill_triggered_by_primary_skill_of_gem": {
+"functions": [],
+"index": 25823,
+"rule": false,
+"status": "no reference found"
+},
+"skill_has_double_limit": {
+"functions": [
+"0x272e6e0",
+"0x272e8a0",
+"0x275e830",
+"0x275eab0",
+"0x275ee70",
+"0x275f140"
+],
+"index": 22856,
+"more_functions": 81,
+"rule": false,
+"status": "read in code"
+},
+"skill_has_trigger_from_unique_item": {
+"functions": [
+"0x2783af0"
+],
+"index": 5775,
+"rule": false,
+"status": "read in code"
+},
+"skill_into_the_shadows_triggered_when_hit": {
+"functions": [],
+"index": 29483,
+"rule": false,
+"status": "no reference found"
+},
+"skill_is_triggered_after_trap_from_same_weapon_set": {
+"functions": [],
+"index": 28086,
+"rule": true,
+"status": "no reference found"
+},
+"skill_is_triggered_before_trap_from_same_weapon_set": {
+"functions": [],
+"index": 28087,
+"rule": true,
+"status": "no reference found"
+},
+"skill_is_triggered_by_trap": {
+"functions": [
+"0x1699930",
+"0x16e1e50",
+"0x16fdde0",
+"0x1cf3aa0",
+"0x1cf60f0",
+"0x1d86890"
+],
+"index": 28085,
+"more_functions": 12,
+"rule": false,
+"status": "read in code"
+},
+"skill_is_triggered_when_your_hazard_triggers": {
+"functions": [],
+"index": 29136,
+"rule": true,
+"status": "no reference found"
+},
+"skill_triggered_by_bear_warcry": {
+"functions": [
+"0x1dc9520"
+],
+"index": 17516,
+"rule": false,
+"status": "read in code"
+},
+"skill_triggered_by_cultural_banner_ezomyte": {
+"functions": [],
+"index": 28107,
+"rule": false,
+"status": "no reference found"
+},
+"skill_triggered_by_owl_feathers": {
+"functions": [],
+"index": 25559,
+"rule": false,
+"status": "no reference found"
+},
+"skill_triggered_by_snipe": {
+"functions": [
+"0x27aaca0"
+],
+"index": 10052,
+"rule": false,
+"status": "read in code"
+},
+"skill_triggered_by_support_which_grants_it": {
+"functions": [],
+"index": 24685,
+"rule": false,
+"status": "no reference found"
+},
+"skill_triggered_from_minion_death_location_with_context_life_and_size": {
+"functions": [],
+"index": 3516,
+"rule": false,
+"status": "no reference found"
+},
+"skill_triggered_manually_by_other_skill": {
+"functions": [],
+"index": 23652,
+"rule": false,
+"status": "no reference found"
+},
+"skill_triggered_on_hit_while_have_vivid_stag_wisps": {
+"functions": [],
+"index": 23904,
+"rule": true,
+"status": "no reference found"
+},
+"skill_triggered_when_summoning_totem": {
+"functions": [],
+"index": 25826,
+"rule": false,
+"status": "no reference found"
+},
+"skill_triggered_when_you_focus_chance_%": {
+"functions": [],
+"index": 8005,
+"rule": false,
+"status": "no reference found"
+},
+"solar_orb_base_pulse_frequency_ms": {
+"functions": [
+"0x27f9f60"
+],
+"index": 17964,
+"rule": false,
+"status": "read in code"
+},
+"spawn_doedre_toads_on_cursed_ground": {
+"functions": [],
+"index": 25822,
+"rule": true,
+"status": "no reference found"
+},
+"spell_has_trigger_from_crafted_item_mod": {
+"functions": [
+"0x2783af0"
+],
+"index": 12120,
+"rule": false,
+"status": "read in code"
+},
+"spend_endurance_charge_to_trigger_crater_on_slam_landing": {
+"functions": [
+"0x1e74210"
+],
+"index": 29950,
+"rule": true,
+"status": "read in code"
+},
+"spend_frenzy_charge_to_trigger_buried_blade_on_hit": {
+"functions": [],
+"index": 29952,
+"rule": true,
+"status": "no reference found"
+},
+"spend_power_charge_to_trigger_moonbeam_on_hit": {
+"functions": [],
+"index": 29948,
+"rule": true,
+"status": "no reference found"
+},
+"stomping_ground_trigger_on_footstep_%_chance": {
+"functions": [],
+"index": 19171,
+"rule": false,
+"status": "no reference found"
+},
+"support_%_chance_to_trigger_deadly_current_on_shock_or_electrocute": {
+"functions": [],
+"index": 24046,
+"rule": true,
+"status": "no reference found"
+},
+"support_%_chance_to_trigger_forward_sword_on_attack_hit": {
+"functions": [],
+"index": 27514,
+"rule": true,
+"status": "no reference found"
+},
+"support_%_chance_trigger_flesh_chunks_on_applying_bleed": {
+"functions": [],
+"index": 27839,
+"rule": true,
+"status": "no reference found"
+},
+"support_%_chance_trigger_flesh_chunks_on_slice": {
+"functions": [],
+"index": 27840,
+"rule": true,
+"status": "no reference found"
+},
+"support_armour_explosion": {
+"functions": [],
+"index": 18566,
+"rule": true,
+"status": "no reference found"
+},
+"support_bone_spire_trigger_on_hit": {
+"functions": [],
+"index": 29030,
+"rule": true,
+"status": "no reference found"
+},
+"support_cast_on_mana_spent": {
+"functions": [],
+"index": 4405,
+"rule": false,
+"status": "no reference found"
+},
+"support_catalysing_elements_triggers_elemental_discharge": {
+"functions": [],
+"index": 24416,
+"rule": true,
+"status": "no reference found"
+},
+"support_crater_trigger_fissure_on_landing": {
+"functions": [
+"0x1d793d0"
+],
+"index": 22884,
+"rule": true,
+"status": "read in code"
+},
+"support_explosive_growth_trigger_explosion_on_plant_growth": {
+"functions": [],
+"index": 24041,
+"rule": true,
+"status": "no reference found"
+},
+"support_fan_the_flames_trigger_explosion_on_hit_vs_ignited_enemies": {
+"functions": [],
+"index": 24043,
+"rule": true,
+"status": "no reference found"
+},
+"support_lundaras_gale_base_repeat_interval_ms": {
+"functions": [
+"0x2795720"
+],
+"index": 28188,
+"rule": true,
+"status": "read in code"
+},
+"support_mana_flare_%_of_current_mana_consumed": {
+"functions": [
+"0x1e2a040"
+],
+"index": 18257,
+"rule": false,
+"status": "read in code"
+},
+"support_on_endurance_charge_gain_next_X_attacks_trigger_seviras_wrath_beam_on_use": {
+"functions": [],
+"index": 24288,
+"rule": true,
+"status": "no reference found"
+},
+"support_on_frenzy_charge_gain_next_X_attacks_trigger_empowered_moonbeam_on_use": {
+"functions": [],
+"index": 24287,
+"rule": true,
+"status": "no reference found"
+},
+"support_stomping_ground": {
+"functions": [],
+"index": 18583,
+"rule": true,
+"status": "no reference found"
+},
+"support_trigger_blood_nova_on_attack_hit": {
+"functions": [],
+"index": 29021,
+"rule": true,
+"status": "no reference found"
+},
+"support_trigger_brambleslam_on_slam": {
+"functions": [
+"0x1e74210"
+],
+"index": 22007,
+"rule": true,
+"status": "read in code"
+},
+"support_trigger_buried_blade_on_hit_%": {
+"functions": [],
+"index": 27813,
+"rule": true,
+"status": "no reference found"
+},
+"support_trigger_buried_blade_on_hit_base_minimum_interval_ms": {
+"functions": [
+"0x2795500"
+],
+"index": 27814,
+"rule": false,
+"status": "read in code"
+},
+"support_trigger_destructive_escape_on_entering_stealth": {
+"functions": [],
+"index": 29079,
+"rule": true,
+"status": "no reference found"
+},
+"support_trigger_empowered_fire_explosion_on_kill": {
+"functions": [
+"0x1c17c00"
+],
+"index": 27760,
+"rule": true,
+"status": "read in code"
+},
+"support_trigger_mana_flare_on_crit": {
+"functions": [],
+"index": 18255,
+"rule": true,
+"status": "no reference found"
+},
+"support_trigger_pummel_on_heavy_stun": {
+"functions": [],
+"index": 25917,
+"rule": true,
+"status": "no reference found"
+},
+"support_volcanic_eruption_%_chance_to_trigger_vs_ignited_enemies": {
+"functions": [],
+"index": 20969,
+"rule": true,
+"status": "no reference found"
+},
+"tornado_base_damage_interval_ms": {
+"functions": [
+"0x27ee7a0"
+],
+"index": 13589,
+"rule": false,
+"status": "read in code"
+},
+"tornado_damage_frequency_+%": {
+"functions": [
+"0x27ee7a0"
+],
+"index": 13591,
+"rule": false,
+"status": "read in code"
+},
+"trigger_after_spending_200_mana_%_chance": {
+"functions": [],
+"index": 7926,
+"rule": false,
+"status": "no reference found"
+},
+"trigger_anchor_drop_%": {
+"functions": [],
+"index": 27352,
+"rule": true,
+"status": "no reference found"
+},
+"trigger_anchor_drop_on_heavy_stunning_rare_or_unique_enemy": {
+"functions": [],
+"index": 27353,
+"rule": true,
+"status": "no reference found"
+},
+"trigger_ballistic_ice_chunk_on_hit_frozen_target": {
+"functions": [],
+"index": 22206,
+"rule": false,
+"status": "no reference found"
+},
+"trigger_caltrops_at_end_of_projectile_flight": {
+"functions": [
+"0x1d03d10"
+],
+"index": 20682,
+"rule": true,
+"status": "read in code"
+},
+"trigger_chargedflame_%": {
+"functions": [],
+"index": 28542,
+"rule": false,
+"status": "no reference found"
+},
+"trigger_doom_blast_when_curse_is_removed": {
+"functions": [],
+"index": 11378,
+"rule": true,
+"status": "no reference found"
+},
+"trigger_doom_blast_when_target_is_killed": {
+"functions": [],
+"index": 27512,
+"rule": true,
+"status": "no reference found"
+},
+"trigger_elemental_discharge_on_consume_ignite": {
+"functions": [],
+"index": 29959,
+"rule": true,
+"status": "no reference found"
+},
+"trigger_elemental_storm_on_crit": {
+"functions": [],
+"index": 18559,
+"rule": true,
+"status": "no reference found"
+},
+"trigger_eternal_mana_tempest_chance_%": {
+"functions": [],
+"index": 27633,
+"rule": false,
+"status": "no reference found"
+},
+"trigger_eternal_screams_on_applying_pin": {
+"functions": [],
+"index": 28213,
+"rule": true,
+"status": "no reference found"
+},
+"trigger_eternal_screams_on_applying_pin_chance_%": {
+"functions": [],
+"index": 28212,
+"rule": true,
+"status": "no reference found"
+},
+"trigger_from_hayhoxis_binding_after_x_ms": {
+"functions": [],
+"index": 24179,
+"rule": true,
+"status": "no reference found"
+},
+"trigger_frostfire_%": {
+"functions": [],
+"index": 27357,
+"rule": false,
+"status": "no reference found"
+},
+"trigger_geyser_chance_%": {
+"functions": [],
+"index": 27291,
+"rule": true,
+"status": "no reference found"
+},
+"trigger_on_X_units_travelled": {
+"functions": [],
+"index": 18584,
+"rule": false,
+"status": "no reference found"
+},
+"trigger_on_armour_break_%_chance": {
+"functions": [],
+"index": 18567,
+"rule": false,
+"status": "no reference found"
+},
+"trigger_on_attack_hit_against_rare_or_unique": {
+"functions": [],
+"index": 14275,
+"rule": false,
+"status": "no reference found"
+},
+"trigger_on_block_%_chance": {
+"functions": [],
+"index": 12041,
+"rule": false,
+"status": "no reference found"
+},
+"trigger_on_bow_attack_%": {
+"functions": [],
+"index": 8914,
+"rule": false,
+"status": "no reference found"
+},
+"trigger_on_deal_knockback_%_chance": {
+"functions": [],
+"index": 12826,
+"rule": false,
+"status": "no reference found"
+},
+"trigger_on_heavy_stun_%": {
+"functions": [],
+"index": 26820,
+"rule": true,
+"status": "no reference found"
+},
+"trigger_on_hit_against_rare_or_unique_if_no_marked_enemy": {
+"functions": [],
+"index": 11396,
+"rule": false,
+"status": "no reference found"
+},
+"trigger_on_hit_vs_frozen_enemy_%": {
+"functions": [],
+"index": 7022,
+"rule": true,
+"status": "no reference found"
+},
+"trigger_on_reaching_maximum_rage_in_presence_of_unique": {
+"functions": [],
+"index": 18924,
+"rule": false,
+"status": "no reference found"
+},
+"trigger_on_skill_use_%_if_you_have_a_spirit_charge": {
+"functions": [],
+"index": 6708,
+"rule": false,
+"status": "no reference found"
+},
+"trigger_on_skill_use_%_if_you_have_a_void_arrow": {
+"functions": [],
+"index": 6804,
+"rule": false,
+"status": "no reference found"
+},
+"trigger_on_skill_use_from_chest_%": {
+"functions": [],
+"index": 6766,
+"rule": false,
+"status": "no reference found"
+},
+"trigger_on_slam_%_chance": {
+"functions": [],
+"index": 11192,
+"rule": false,
+"status": "no reference found"
+},
+"trigger_on_stunned_while_performing_supported_skill": {
+"functions": [],
+"index": 18229,
+"rule": false,
+"status": "no reference found"
+},
+"trigger_on_trigger_link_target_hit": {
+"functions": [],
+"index": 13709,
+"rule": false,
+"status": "no reference found"
+},
+"trigger_toad_spawn_chance_%": {
+"functions": [],
+"index": 22068,
+"rule": true,
+"status": "no reference found"
+},
+"trigger_wild_strike_on_attack_crit": {
+"functions": [],
+"index": 19183,
+"rule": true,
+"status": "no reference found"
+},
+"triggered_buried_blade_on_hit_from_frenzy_charge_spent": {
+"functions": [],
+"index": 29953,
+"rule": true,
+"status": "no reference found"
+},
+"triggered_by_ascendancy_create_shade_when_hit": {
+"functions": [],
+"index": 28665,
+"rule": false,
+"status": "no reference found"
+},
+"triggered_by_bone_shrapnel_support_%": {
+"functions": [],
+"index": 20561,
+"rule": false,
+"status": "no reference found"
+},
+"triggered_by_brand_support": {
+"functions": [
+"0x1cfeb50",
+"0x27d7dd0",
+"0x27dae40"
+],
+"index": 10801,
+"rule": false,
+"status": "read in code"
+},
+"triggered_by_burning_runes_support_%": {
+"functions": [],
+"index": 19691,
+"rule": false,
+"status": "no reference found"
+},
+"triggered_by_chaos_frog_explosion_chance_%": {
+"functions": [],
+"index": 25839,
+"rule": false,
+"status": "no reference found"
+},
+"triggered_by_charged_staff": {
+"functions": [],
+"index": 17953,
+"rule": false,
+"status": "no reference found"
+},
+"triggered_by_cross_slash": {
+"functions": [],
+"index": 23890,
+"rule": false,
+"status": "no reference found"
+},
+"triggered_by_curse_zones_are_hazards_%": {
+"functions": [],
+"index": 22960,
+"rule": false,
+"status": "no reference found"
+},
+"triggered_by_divine_cry": {
+"functions": [],
+"index": 13091,
+"rule": false,
+"status": "no reference found"
+},
+"triggered_by_escape_shot_%": {
+"functions": [],
+"index": 23642,
+"rule": false,
+"status": "no reference found"
+},
+"triggered_by_fidelio_unique_mark_activation": {
+"functions": [],
+"index": 29240,
+"rule": false,
+"status": "no reference found"
+},
+"triggered_by_fiery_death_support_%": {
+"functions": [],
+"index": 18197,
+"rule": false,
+"status": "no reference found"
+},
+"triggered_by_fist_of_kalguur_support_%": {
+"functions": [],
+"index": 26432,
+"rule": false,
+"status": "no reference found"
+},
+"triggered_by_flame_pillar_support_%": {
+"functions": [],
+"index": 22716,
+"rule": false,
+"status": "no reference found"
+},
+"triggered_by_flame_pillar_unique_%": {
+"functions": [],
+"index": 23682,
+"rule": false,
+"status": "no reference found"
+},
+"triggered_by_freezing_word_bomb": {
+"functions": [],
+"index": 19358,
+"rule": false,
+"status": "no reference found"
+},
+"triggered_by_frozen_locus_destroy": {
+"functions": [],
+"index": 19400,
+"rule": false,
+"status": "no reference found"
+},
+"triggered_by_frozen_spite_support_%": {
+"functions": [],
+"index": 22208,
+"rule": false,
+"status": "no reference found"
+},
+"triggered_by_generic_ongoing_trigger": {
+"functions": [],
+"index": 17526,
+"rule": false,
+"status": "no reference found"
+},
+"triggered_by_hand_of_chayula": {
+"functions": [],
+"index": 19247,
+"rule": false,
+"status": "no reference found"
+},
+"triggered_by_infernal_cry": {
+"functions": [],
+"index": 10862,
+"rule": false,
+"status": "no reference found"
+},
+"triggered_by_item_buff": {
+"functions": [],
+"index": 7907,
+"rule": false,
+"status": "no reference found"
+},
+"triggered_by_lich_consuming_power": {
+"functions": [],
+"index": 23657,
+"rule": false,
+"status": "no reference found"
+},
+"triggered_by_lightless_eye": {
+"functions": [],
+"index": 27225,
+"rule": false,
+"status": "no reference found"
+},
+"triggered_by_lingering_illusion": {
+"functions": [],
+"index": 17692,
+"rule": false,
+"status": "no reference found"
+},
+"triggered_by_lingering_mirage": {
+"functions": [
+"0x277d3f0"
+],
+"index": 22114,
+"rule": false,
+"status": "read in code"
+},
+"triggered_by_manaforged_arrows_support_%_chance": {
+"functions": [],
+"index": 17035,
+"rule": false,
+"status": "no reference found"
+},
+"triggered_by_meta_minion": {
+"functions": [],
+"index": 13188,
+"rule": false,
+"status": "no reference found"
+},
+"triggered_by_reprieve_support_on_skill_use": {
+"functions": [],
+"index": 28167,
+"rule": false,
+"status": "no reference found"
+},
+"triggered_by_shadow_illusion": {
+"functions": [],
+"index": 23461,
+"rule": false,
+"status": "no reference found"
+},
+"triggered_by_shadow_illusion_death": {
+"functions": [],
+"index": 29454,
+"rule": false,
+"status": "no reference found"
+},
+"triggered_by_shattered_moon_unique_wand": {
+"functions": [],
+"index": 27766,
+"rule": false,
+"status": "no reference found"
+},
+"triggered_by_shockwave_support": {
+"functions": [],
+"index": 9126,
+"rule": false,
+"status": "no reference found"
+},
+"triggered_by_soulbreaker_support_%": {
+"functions": [],
+"index": 19113,
+"rule": false,
+"status": "no reference found"
+},
+"triggered_by_spiked_gauntlets_support_%": {
+"functions": [],
+"index": 20846,
+"rule": false,
+"status": "no reference found"
+},
+"triggered_by_spiritual_cry": {
+"functions": [],
+"index": 10869,
+"rule": false,
+"status": "no reference found"
+},
+"triggered_by_staggering_palm_on_hit_with_other_skill": {
+"functions": [],
+"index": 18222,
+"rule": false,
+"status": "no reference found"
+},
+"triggered_by_support_electrocute_lineage_%": {
+"functions": [],
+"index": 24728,
+"rule": false,
+"status": "no reference found"
+},
+"triggered_by_support_fan_the_flames_%": {
+"functions": [],
+"index": 24044,
+"rule": false,
+"status": "no reference found"
+},
+"triggered_by_support_rune_forged_blades_%": {
+"functions": [],
+"index": 26046,
+"rule": false,
+"status": "no reference found"
+},
+"triggered_by_supported_spell_consuming_ignite_freeze_shock_on_hit": {
+"functions": [],
+"index": 18189,
+"rule": false,
+"status": "no reference found"
+},
+"triggered_by_unique_weapon_main_hand_hit_%": {
+"functions": [
+"0x28035e0"
+],
+"index": 19721,
+"rule": false,
+"status": "read in code"
+},
+"triggered_by_unique_weapon_off_hand_hit_%": {
+"functions": [
+"0x2803640"
+],
+"index": 19722,
+"rule": false,
+"status": "read in code"
+},
+"triggered_by_unleash_the_elements": {
+"functions": [],
+"index": 24090,
+"rule": false,
+"status": "no reference found"
+},
+"triggered_by_void_illusion": {
+"functions": [],
+"index": 23460,
+"rule": false,
+"status": "no reference found"
+},
+"triggered_by_void_illusion_death": {
+"functions": [],
+"index": 29453,
+"rule": false,
+"status": "no reference found"
+},
+"triggered_by_walking_calamity": {
+"functions": [],
+"index": 25824,
+"rule": false,
+"status": "no reference found"
+},
+"triggered_crater_on_slam_landing_from_endurance_charge_spent": {
+"functions": [
+"0x1e74210"
+],
+"index": 29951,
+"rule": true,
+"status": "read in code"
+},
+"triggered_elemental_discharge_on_consume_ignite": {
+"functions": [],
+"index": 29945,
+"rule": true,
+"status": "no reference found"
+},
+"triggered_moonbeam_on_hit_from_power_charge_spent": {
+"functions": [],
+"index": 29949,
+"rule": true,
+"status": "no reference found"
+},
+"triggered_on_critical_strike_%": {
+"functions": [],
+"index": 20303,
+"rule": true,
+"status": "no reference found"
+},
+"triggered_on_death_%": {
+"functions": [],
+"index": 23397,
+"rule": false,
+"status": "no reference found"
+},
+"triggered_on_drench": {
+"functions": [],
+"index": 29947,
+"rule": true,
+"status": "no reference found"
+},
+"triggered_on_killing_shocked_enemy_%_with_enemy_location_as_origin": {
+"functions": [],
+"index": 20136,
+"rule": true,
+"status": "no reference found"
+},
+"triggered_on_pin": {
+"functions": [],
+"index": 29946,
+"rule": true,
+"status": "no reference found"
+},
+"triggered_on_poison": {
+"functions": [],
+"index": 29944,
+"rule": true,
+"status": "no reference found"
+},
+"triggered_on_reaching_max_valour": {
+"functions": [],
+"index": 28071,
+"rule": false,
+"status": "no reference found"
+},
+"triggered_on_siege_of_time_use": {
+"functions": [],
+"index": 28686,
+"rule": false,
+"status": "no reference found"
+},
+"triggered_on_spell_cast_%": {
+"functions": [],
+"index": 20134,
+"rule": true,
+"status": "no reference found"
+},
+"triggered_on_using_life_flask": {
+"functions": [],
+"index": 29943,
+"rule": true,
+"status": "no reference found"
+},
+"triggered_prismatic_burst": {
+"functions": [
+"0x27f6c00",
+"0x27f6e30",
+"0x27f7060"
+],
+"index": 17054,
+"rule": false,
+"status": "read in code"
+},
+"triggered_rain_of_blades_%": {
+"functions": [
+"0x27dd3f0"
+],
+"index": 26605,
+"rule": false,
+"status": "read in code"
+},
+"unique_bow_minion_spells_triggered": {
+"functions": [],
+"index": 2549,
+"rule": false,
+"status": "no reference found"
+},
+"unique_cospris_malice_cold_spells_triggered": {
+"functions": [],
+"index": 4640,
+"rule": false,
+"status": "no reference found"
+},
+"unique_curse_enemies_with_socketed_curse_on_hit_%_chance": {
+"functions": [],
+"index": 7533,
+"rule": false,
+"status": "no reference found"
+},
+"unique_kaoms_roots_trigger_mountains_wake_every_X_ms_while_moving": {
+"functions": [],
+"index": 26949,
+"rule": true,
+"status": "no reference found"
+},
+"unique_mjolner_lightning_spells_triggered": {
+"functions": [],
+"index": 2409,
+"rule": false,
+"status": "no reference found"
+},
+"unique_spells_triggered_on_shocked_kill": {
+"functions": [],
+"index": 5073,
+"rule": false,
+"status": "no reference found"
+},
+"unique_trigger_thunderous_impact_on_landing": {
+"functions": [
+"0x1d7ca50"
+],
+"index": 27152,
+"rule": true,
+"status": "read in code"
+},
+"virtual_total_limit_+": {
+"functions": [
+"0x272e6e0",
+"0x272e8a0",
+"0x275e830",
+"0x275eab0",
+"0x275ee70",
+"0x275f140"
+],
+"index": 18411,
+"more_functions": 81,
+"rule": false,
+"status": "derived"
+},
+"vivid_stag_maximum_stag_wisps_allowed": {
+"functions": [],
+"index": 22383,
+"rule": false,
+"status": "no reference found"
+},
+"vivid_stag_metres_travled_per_wisp_gain": {
+"functions": [],
+"index": 22382,
+"rule": false,
+"status": "no reference found"
+},
+"weaponmaster_trigger_buried_blade_on_slam": {
+"functions": [],
+"index": 29821,
+"rule": true,
+"status": "no reference found"
+},
+"weaponmaster_trigger_sand_disk_on_heavy_stun_%_chance": {
+"functions": [],
+"index": 30102,
+"rule": true,
+"status": "no reference found"
+}
+}
+}

@@ -12,4 +12,7 @@ in `tests/unit/test_empowering.py`.
 $env:PYTHONPATH = "$PWD\pob2-optimizer;$PWD\scripts"
 $game = 'C:/Program Files (x86)/Steam/steamapps/common/Path of Exile 2'; $tools = "$env:LOCALAPPDATA/pob2-chayula-audit/client-v1"
 python scripts/check_empowering.py --install $game --tools $tools --json docs/evidence/EMPOWERING/check.json
+python scripts/exe_stat_index.py func 0x1d985d0 0x1d9a290 0x1d9a6f0 0x27ed8d0 0x28037d0 0x2793f50 0x1cade50 0x15f9820 0x1dd7980 0x1dc44b0
 ```
+
+The last line lists the stats each function cited in the spec reads (stat index, #374); the formulas were read in the decompiled client.

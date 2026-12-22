@@ -59,6 +59,8 @@ FLAT = {
     "spellslinger_invocation_gain_X_centienergy_per_10ms_base_cast_time": ("per 0.1 seconds of base", 1, lambda v: Fraction(v, 100)),
     "barrier_invocation_gain_1_energy_per_X_energy_shield_damage_taken_when_hit": ("gain 1 [Energy] for each {0}", 1, lambda v: Fraction(1, v)),
 }
+# Meta gems whose Energy rule is read but whose socketed skills this model cannot score.
+REFUSED_GEMS = {"MetaCastCurseOnBlockPlayer": "it takes only Skills that apply a Curse (its hidden support); the model scores Spells that hit"}
 # Events no model of the build gives: their rate per second is declared (`TriggerScenario.events`, a `combat.uptime.Scenario`).
 DECLARED_EVENTS = ("block", "dodge_roll_metres", "charm_charges", "energy_shield_lost")
 # Events whose rate the engine derives from the build (the source's timed replay, the elemental and ailment models). A kill needs
@@ -261,6 +263,8 @@ def plan(snapshot, meta, meta_level, spells, supports=(), recovery_pct=100, stat
     entry = effects.get(meta)
     if entry is None or entry["support"] or "Meta" not in entry["types"]:
         raise ValueError(f"{meta}: not a meta gem in the trigger skills snapshot")
+    if meta in REFUSED_GEMS:
+        raise ValueError(f"{meta}: {REFUSED_GEMS[meta]}")
     stats_of = [s for s in entry["constants"] if s in EVENTS]
     unknown = [s for s in entry["constants"] if "_gain_" in s and s not in EVENTS]
     if not stats_of or unknown:

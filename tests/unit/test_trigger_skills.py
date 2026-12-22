@@ -371,6 +371,14 @@ def test_a_flat_gain_is_per_unit_of_its_event_whatever_the_enemy(stat, value, pe
     assert trg.energy_per_event(p, 20, 100, F(3)) == trg.energy_per_event(p, 1, 100, F(3)) == 3 * per_unit
 
 
+def test_a_gem_that_takes_only_curses_is_refused_and_not_claimed():
+    snap = flat(BLOCK, 2500)
+    snap["effects"]["MetaCastCurseOnBlockPlayer"] = snap["effects"].pop("meta")
+    with pytest.raises(ValueError, match="only Skills that apply a Curse"):
+        trg.plan(snap, "MetaCastCurseOnBlockPlayer", 1, [("ball", 1)])
+    assert "MetaCastCurseOnBlockPlayer" not in trg.modeled(snap)["skills"]
+
+
 def test_a_flat_gain_whose_text_changed_is_refused():
     snap = flat(BLOCK, 2500)
     snap["stat_text"][BLOCK]["divisor"] = 1

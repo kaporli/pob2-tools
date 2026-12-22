@@ -47,7 +47,7 @@ def snapshot():
 
 def stats(**kw):
     names = {"power": emp.MORE_POWER, "attacks": emp.MORE_ATTACKS, "keep": emp.KEEP_COUNT, "speed": emp.WARCRY_SPEED, "recovery": emp.WARCRY_RECOVERY,
-             "skill": emp.SKILL_SPEED, "cast": emp.CAST_SPEED}
+             "three": emp.THREE_MORE, "skill": emp.SKILL_SPEED, "cast": emp.CAST_SPEED}
     return tuple(("node", names[k], v) for k, v in kw.items())
 
 
@@ -64,7 +64,8 @@ def test_the_plan_of_a_warcry_reads_the_builds_modifiers_and_quality():
     assert (p.count, p.gain, p.use_ms, p.recovery, p.cooldown_ms) == (2, (("DamageGainAsFire", 40),), 800, 100, 8000)
     p = emp.plan(snapshot(), "InfernalCryPlayer", 1, power=20, stats=stats(attacks=1, keep=50, speed=40, skill=20, cast=99, recovery=25))
     assert (p.count, p.use_ms, p.recovery) == (6, 500, 125)  # (2 + 1) uses, half of them not counted
-    assert emp.plan(snapshot(), "InfernalCryPlayer", 1, power=0, stats=stats(attacks=1)).count == 0  # nobody in range
+    assert emp.plan(snapshot(), "InfernalCryPlayer", 1, power=0, stats=stats(attacks=1)).count == 1  # nobody in range: only the added one
+    assert emp.plan(snapshot(), "InfernalCryPlayer", 1, power=20, stats=stats(three=25)).count == F(11, 4)
     assert emp.plan(snapshot(), "InfernalCryPlayer", 1, stats=stats(keep=100)).count is None
     # cast speed is for the Spells, warcry speed is not
     assert emp.plan(snapshot(), "UnleashPlayer", 1, stats=stats(cast=50, speed=900)).use_ms == 500
