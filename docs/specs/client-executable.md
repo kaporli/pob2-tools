@@ -21,6 +21,24 @@ kept in the repo.
 * `GameConstants` rows are loaded by name in one function (0x2b150c0 on) into globals. `DefaultMaxEvadeChancePercent` and
   `BasePercentDamageDeflected` have no reader through a rip-relative load (searched .text); the client does not use them there.
 
+### Stat index (#374)
+
+`scripts/exe_stat_index.py` indexes every stat reference of the executable in one pass (about 3 minutes, one process, under 400 MB) into a
+SQLite file outside the repo, with queries by stat, function and calculating function. Counts, limits and the recall check:
+`docs/evidence/EXE-STAT-INDEX/README.md`. Facts it rests on:
+
+* The getter is 0x2b74a70 (stat in edx, checked against 30152 = rows + 1). Around it: a cached getter for calculating functions
+  (0x26397e0, 0x2639860 as a flag), sorted stat lists (get 0x29252b0, has 0x2925360, set 0x2925410, add 0x2925680; the search step is
+  0x29252a0), an item getter (0x2b60d80), a component writer (0x2b74d50), and a virtual getter in vtable slot 0 of the stats object.
+* The registrar is 0x26398f0: derived stat in edx, calculating function in r8, {begin, end} of the input stats behind r9. 5270 calls, one per
+  static initialiser. With r8 = 0 (953 calls) it is a link, not a formula: the recalculation (0x2b75640) leaves the stat's own value, stops
+  when that is 0, and otherwise goes on to what uses the stat. When a stat is registered twice (15 stats) the later initialiser sets the
+  function; only `virtual_global_apply_X_armour_break_on_crit` has two different ones (none, then 0x27fde90).
+* A second function, 0x2639a20 (derived stat in ecx, input in edx), adds one input at run time. Three functions call it over table rows
+  (0x2639ad0, 0x2783980, 0x27ec2b0), so a few stats have more inputs than their registration names. Which ones is not resolved.
+* The stats with a calculating function are exactly those with `IsVirtual` in `Stats`: 4317 of 4317.
+* 35 derived stats share the function 0x12f4b0, which returns 0: the client registers them and does not calculate them.
+
 ## Results
 
 | Target | Result | Where |
