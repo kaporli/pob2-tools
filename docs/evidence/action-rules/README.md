@@ -55,6 +55,8 @@ The rules cover the kinds in the last cell, but no build reaches them, so their 
 | `modifiers_to_number_of_projectiles_instead_apply_to_splitting` | loaded in the split count (0x278ee88, 0x278ef86): a build with it is refused |
 | `combined_projectile_count_+permyriad_final` | loaded in the count functions around 0x278f9f0: not read |
 
+Blind, Maim and Intimidate stats are not claimed here: the debuff model (#378) owns them.
+
 ## Open
 
 * How the cost multipliers of several supports are joined and rounded into one (unverified, above). The product rounded once is a model choice.

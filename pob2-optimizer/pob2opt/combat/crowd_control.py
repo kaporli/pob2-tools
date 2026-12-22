@@ -389,10 +389,14 @@ PARTIAL = {**{s: SECOND for s in EVERY_SKILL}, "attacks_chance_to_blind_on_hit_%
 FINALS = (*STUN_FINALS, *PIN_FINALS, *PIN_DURATION_FINALS)
 
 
+# Blind, Maim and Intimidate: the model reads them, the debuff model (#378) claims them in the coverage map.
+DEBUFFS = frozenset({*BLIND, *MAIM, *MAIM_ALWAYS, *INTIMIDATE, BLIND_EFFECT, INTIMIDATE_EFFECT, "cannot_inflict_blind", "cannot_inflict_maim"})
+
+
 def partial_claims():
     """{stat id: (reader, reason)} of the mod and passive stats. All partial: the model is a second opt-in of `score_stun`. A stat the first
     stun model already claims as modeled keeps that claim (the coverage map asks it first)."""
-    return {s: (READER, why) for s, why in PARTIAL.items()}
+    return {s: (READER, why) for s, why in PARTIAL.items() if s not in DEBUFFS}
 
 
 def skill_claims():

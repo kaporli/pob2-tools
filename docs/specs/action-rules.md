@@ -43,3 +43,4 @@ The rules, each with its function, are in the module docstrings, with the model 
 Every stat these rules add is `partial`. A flight stat is read only for projectile skills. A timing stat is read for a kind of skill or reported only; a kind
 of skill that never scores (warcry, grenade, trap thrower, mark, guard, curse, persistent, command) is not claimed. A crowd control number applies to
 every skill, but needs a second opt-in on top of the stun model (the `actions` snapshot and the scenario). What the first models claim keeps its status.
+Blind, Maim and Intimidate are read here but claimed by the debuff model (#378).

@@ -217,4 +217,5 @@ def test_the_immobilisation_final_multiplies_stun_and_pin():
 def test_every_claim_is_partial_with_its_reason():
     claims = cc.partial_claims()
     assert claims[cc.IMMOBILISE][1] == cc.SECOND and all(why for _, why in claims.values())
-    assert {cc.CULL, "global_maim_on_hit", "base_fire_damage_can_pin"} <= set(claims)
+    assert {cc.CULL, "base_fire_damage_can_pin"} <= set(claims)
+    assert not cc.DEBUFFS & (set(claims) | set(cc.skill_claims()))  # claimed by the debuff model
