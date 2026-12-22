@@ -20,7 +20,7 @@
   "monsters": "896307cbabff01851c876ebff0f7f535841f89dc0cf50301e47e99c0d6e4e723",
   "passives": "1af67a9861fa7615e5af5a8d416f275c684273ab7659644d992952fd00259a86",
   "profile": "28f6885316bd90f7a37cedb396c44c47c6c057654950bef09e5f0255bb7efb77",
-  "resources": "a68da2ebdcfe2e25072bb7efab315989595017853e9b87bfe83ccdc7cf7084c3",
+  "resources": "36fb232b70e511620087474d40968f0b2e2317e1407abd36de20e026242c49e6",
   "stun": "32ac52414240e4d5fd4a1741a04ec6979ab4cd3bed1fb26ee59da5cf5003e469",
   "timing": "d5b9648eb2148c2d5ecf9b455fe4a9f79ec67da413bcd4429b5260136f01b895",
   "uptime": "f2cc9b11c4191e4374695c071c02b0b481af7498ede64479f7da14f74e756f7f"
@@ -483,7 +483,7 @@
    "main_dps": null,
    "ranked": false,
    "reasons": [
-    "NightmarePlayer part 1: hit: missing weapon or unsupported requirement"
+    "NightmarePlayer: stat set 1 deals no damage"
    ],
    "status": "refused"
   },
@@ -507,7 +507,7 @@
     "glory_generated_from_unique_monsters_+%_final",
     "skill_glory_gain_per_2_seconds"
    ],
-   "dps": 0.8028,
+   "dps": 1.0919,
    "main_dps": 0.8297,
    "ranked": true,
    "reasons": [],
@@ -563,7 +563,7 @@
    "consumed": [
     "active_skill_required_number_of_combo_stacks"
    ],
-   "dps": 8.6851,
+   "dps": 10.3909,
    "main_dps": 9.5712,
    "ranked": true,
    "reasons": [],
@@ -725,8 +725,8 @@
     "support_combo_finisher_damage_+%_final",
     "support_combo_finisher_required_number_of_combo_stacks"
    ],
-   "dps": 3.2448,
-   "main_dps": 1.5711,
+   "dps": 5.6631,
+   "main_dps": 4.2735,
    "ranked": false,
    "reasons": [],
    "status": "scored",
@@ -1405,12 +1405,12 @@
     "active_skill_required_number_of_combo_stacks",
     "combo_falloff_speed_+%"
    ],
-   "dps": 1.7243,
+   "dps": 2.3363,
    "main_dps": 1.6126,
    "ranked": true,
    "reasons": [],
    "status": "scored",
-   "without": 1.7208
+   "without": 2.3136
   },
   "support GarukhansResolve": {
    "consumed": [
