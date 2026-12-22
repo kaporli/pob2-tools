@@ -8,6 +8,10 @@ One score models one resource (`Scenario.resource`). The build's skill is the ma
 scenario with its level and supports. Every support is checked against the skill's types. What a support does beyond the resource and the
 damage it is read for is listed in `unread`.
 
+The formulas also read stats that no passive, mod, skill or support of this build has, so the model leaves them out:
+`maximum_verisium_infusion_stacks` (0x278cac0, added to the highest type), `<type>_infusion_duration_+%` (0x278ceb0),
+`additional_base_combo_stacks_decay_delay_ms` (0x27c0570).
+
 ## What the client states
 
 | Value | Source |

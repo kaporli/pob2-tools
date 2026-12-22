@@ -26,7 +26,7 @@ HASHES = {**ref.HASHES, "damage": ref.V4_HASHES["damage"], "passives": ref.V4_HA
           "elemental": "afe95fe06b41b4a56049f3361fa6819e1f391cc0fe85d0a42a72e580ba1af57b",
           "charges": ref.CHARGES_HASH,
           "durations": "6b9afab3b4e75339853d8df3ebf4dc25a4f4940c69b6c148511660536aae613b",
-          "uptime": "800cff61a54871bc1fd37ca60e00bc7efaec36dbfa0b1b83c2d1e6a3fc83436a",
+          "uptime": "f2cc9b11c4191e4374695c071c02b0b481af7498ede64479f7da14f74e756f7f",
           "conditions": "e2406430f9c0f22736ea85b0add54b3913264264a47c62a3a7c4de4828c02106",
           "darkness": "a5de946bc3d6b71db6a2d3ee851a2e83f6bb7cb588c3f600ee60ec20605a2360",
           "buffs": "635f993d59f4eff61b729397ee4a521e2b8c1ea50c53a88ce0acb73a7f7d62d8",
@@ -108,6 +108,8 @@ OTHER = {
     "support FireInhibition": (SPELL, {**INFUSION, "sources": SOURCES[1:2]}, {"supports": (("SupportFireInhibitionPlayer", 1),)}),
     "support ColdInhibition": (SPELL, {**INFUSION, "sources": SOURCES[2:]}, {"supports": (("SupportColdInhibitionPlayer", 1),)}),
     "support LightningInhibition": (("FireballPlayer", None), INFUSION, {"supports": (("SupportLightningInhibitionPlayer", 1),)}),
+    **{f"cannot consume {t}": (("FirestormPlayer", None), {"resource": "infusion", "sources": SOURCES},
+                               {"supports": ((f"Support{t.title()}InhibitionPlayer", 1),)}) for t in res.TYPES},
     **{f"event {event} {skill}": (main, {"resource": "glory", "spender": res.Use(skill, 20), "events": {event: 0}}, {"events": {event: rate}})
        for event, rate, skill, main in (("heavy_stun", 0.05, "HammerOfTheGodsPlayer", MACE_STRIKE), ("attack_hit", 0.3, "WarBannerPlayer", MACE_STRIKE),
                                         ("chaos_hit", 0.3, "ArchonOfChayulaPlayer", STRIKE), ("elemental_hit", 0.3, "ApocalypsePlayer", SPELL),

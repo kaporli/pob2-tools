@@ -23,9 +23,57 @@
   "resources": "95cca70aec2065668ada90d69790769686f7856d940fa5ebfd9b3814cb15fc5d",
   "stun": "32ac52414240e4d5fd4a1741a04ec6979ab4cd3bed1fb26ee59da5cf5003e469",
   "timing": "d5b9648eb2148c2d5ecf9b455fe4a9f79ec67da413bcd4429b5260136f01b895",
-  "uptime": "800cff61a54871bc1fd37ca60e00bc7efaec36dbfa0b1b83c2d1e6a3fc83436a"
+  "uptime": "f2cc9b11c4191e4374695c071c02b0b481af7498ede64479f7da14f74e756f7f"
  },
  "rows": {
+  "cannot consume cold": {
+   "consumed": [
+    "active_skill_consumes_a_cold_infusion",
+    "active_skill_consumes_a_fire_infusion",
+    "active_skill_consumes_a_lightning_infusion",
+    "cannot_consume_cold_infusions",
+    "firestorm_damage_+%_final_if_consumed_fire_infusion",
+    "support_cold_inhibitor_fire_and_lightning_damage_+%_final_if_you_have_a_cold_infusion"
+   ],
+   "dps": 83.4147,
+   "main_dps": 63.6268,
+   "ranked": true,
+   "reasons": [],
+   "status": "scored",
+   "without": 72.5345
+  },
+  "cannot consume fire": {
+   "consumed": [
+    "active_skill_consumes_a_cold_infusion",
+    "active_skill_consumes_a_fire_infusion",
+    "active_skill_consumes_a_lightning_infusion",
+    "cannot_consume_fire_infusions",
+    "firestorm_damage_+%_final_if_consumed_fire_infusion",
+    "support_fire_inhibitor_cold_and_lightning_damage_+%_final_if_you_have_a_fire_infusion"
+   ],
+   "dps": 63.6268,
+   "main_dps": 63.6268,
+   "ranked": true,
+   "reasons": [],
+   "status": "scored",
+   "without": 72.5345
+  },
+  "cannot consume lightning": {
+   "consumed": [
+    "active_skill_consumes_a_cold_infusion",
+    "active_skill_consumes_a_fire_infusion",
+    "active_skill_consumes_a_lightning_infusion",
+    "cannot_consume_lightning_infusions",
+    "firestorm_damage_+%_final_if_consumed_fire_infusion",
+    "support_lightning_inhibitor_fire_and_cold_damage_+%_final_if_you_have_a_lightning_infusion"
+   ],
+   "dps": 83.4147,
+   "main_dps": 63.6268,
+   "ranked": true,
+   "reasons": [],
+   "status": "scored",
+   "without": 72.5345
+  },
   "consumer ArcPlayer": {
    "consumed": [
     "active_skill_consumes_a_lightning_infusion",

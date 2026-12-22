@@ -22,7 +22,7 @@ OWN.update({f"active_skill_generates_mp_%_glory_per_{e}": f"event {e} {s}Player"
     ("heavy_stun", "HammerOfTheGods"), ("attack_hit", "WarBanner"), ("chaos_hit", "ArchonOfChayula"), ("elemental_hit", "Apocalypse"),
     ("ignite", "AncestralCry"))})
 OWN.update({"active_skill_hundred_times_generates_glory_per_shock": "event shock ShockAndAwePlayer", res.UNIQUE_FINAL: "event attack_hit WarBannerPlayer",
-            res.CANNOT_CONSUME_ANY: "support InfusionInhibition", **{res.CANNOT_CONSUME[t]: f"support {t.title()}Inhibition" for t in res.TYPES}})
+            res.CANNOT_CONSUME_ANY: "support InfusionInhibition", **{res.CANNOT_CONSUME[t]: f"cannot consume {t}" for t in res.TYPES}})
 OWN.update({s: "consumer FirestormPlayer" for s in (*res.CONSUMES.values(), "firestorm_damage_+%_final_if_consumed_fire_infusion")})
 OWN["arc_damage_+%_final_from_infusion_consumption"] = "consumer ArcPlayer"
 OWN.update(zip(res.HELD_MORE, ("support InfusionInhibition", "support FireInhibition", "support ColdInhibition", "support LightningInhibition")))
