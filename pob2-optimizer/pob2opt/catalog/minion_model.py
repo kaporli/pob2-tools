@@ -6,19 +6,20 @@ Sources, all read from the installed client:
 * KeywordPopups Reviving, Onslaught, UnholyMight, Gigantic, SoulEater, PuppetMaster, Recently, Shade: the numbers they state. The text
   itself is not kept.
 * GameConstants BaseShadeLifetimeMs, BaseMaximumNumberOfShadesLimit.
-* GrantedEffects.CastTime, GrantedEffectsPerLevel Cooldown, StoredUses, AttackSpeedMultiplier of the effects of player summoned varieties
-  and of the command skills.
-* GrantedEffectStatSets of the supports that carry one of `SUPPORT_STATS`.
+* GrantedEffects.CastTime, GrantedEffectsPerLevel Cooldown, StoredUses, AttackSpeedMultiplier of the effects of the varieties of
+  `catalog.minion_stats` and of the command skills.
+* GrantedEffectStatSets of the supports that carry one of `SUPPORT_STATS`, and the ids of all supports.
 """
 from __future__ import annotations
 
 import re
 
 from ..chayula.client import read_files
+from ..combat.curses import SKILL_FINAL, SKILL_INC
 from ..domain.identity import content_hash
-from .minion_stats import VARIETY_MARK
+from .minion_stats import ART_TABLES, VARIETY_MARK, linked_varieties
 
-SCHEMA = "catalog.minion_model/1"
+SCHEMA = "catalog.minion_model/2"
 CHARACTER_OT = "metadata/characters/character.ot"
 OT_STATS = ("global_resummon_time_ms", "global_companion_resummon_time_ms", "base_presence_radius")
 CONSTANTS = ("BaseShadeLifetimeMs", "BaseMaximumNumberOfShadesLimit")
@@ -27,9 +28,11 @@ TABLES = (
     ("GameConstants", ("Id", "Value", "Divisor")),
     ("KeywordPopups", ("Id", "Definition")),
     ("MonsterVarieties", ("Id", "GrantedEffects")),
-    ("GrantedEffects", ("Id", "IsSupport", "StatSet", "CastTime", "ActiveSkill")),
-    ("ActiveSkills", ("Id", "ActiveSkillTypes")),
+    ("GrantedEffects", ("Id", "IsSupport", "StatSet", "CastTime", "ActiveSkill", "MinionType")),
+    ("ActiveSkills", ("Id", "ActiveSkillTypes", "DisplayedName")),
     ("ActiveSkillType", ("Id",)),
+    ("MinionType", ("Id",)),
+    *ART_TABLES,
     ("GrantedEffectsPerLevel", ("GrantedEffect", "Level", "Cooldown", "StoredUses", "AttackSpeedMultiplier")),
     ("GrantedEffectStatSets", ("Id", "ImplicitStats", "ConstantStats", "ConstantStatsValues")),
 )
@@ -48,8 +51,9 @@ POPUPS = {
     "Recently": (("seconds", r"past (\d+) seconds"),),
     "Shade": (("duration_s", r"default duration of (\d+) seconds"), ("limit", r"default Shade \[Limit\] of (\d+)")),
 }
-# Support stats the minion score reads (`combat.minion_mods`), so the snapshot holds the supports that carry them.
+# Support stats the minion score reads (`combat.minion_mods`, durations by `combat.curses`), so the snapshot holds the supports that carry them.
 SUPPORT_STATS = frozenset({
+    *SKILL_INC, *SKILL_FINAL,
     "support_command_skill_damage_+%_final", "minion_command_skill_cooldown_speed_+%", "support_minion_damage_with_non_command_skills_+%_final",
     "feeding_frenzy_minion_damage_+%_final", "feeding_frenzy_minion_damage_taken_+%_final", "support_meat_shield_minion_damage_+%_final",
     "support_minion_defensive_stance_minion_damage_taken_+%_final", "support_trusty_companion_minion_life_+%_final",
@@ -99,7 +103,8 @@ def build(t, ot_text):
         raise ValueError("GameConstants lacks one of " + ", ".join(CONSTANTS))
     kinds = [r["Id"] for r in t["ActiveSkillType"]]
     effects = t["GrantedEffects"]
-    wanted = {e for r in t["MonsterVarieties"] if VARIETY_MARK in r["Id"] for e in r["GrantedEffects"]}
+    linked = set(linked_varieties(t).values())
+    wanted = {e for i, r in enumerate(t["MonsterVarieties"]) if VARIETY_MARK in r["Id"] or i in linked for e in r["GrantedEffects"]}
     for i, g in enumerate(effects):
         if g["ActiveSkill"] is not None and "CommandsMinions" in {kinds[x] for x in t["ActiveSkills"][g["ActiveSkill"]]["ActiveSkillTypes"]}:
             wanted.add(i)
@@ -121,7 +126,7 @@ def build(t, ot_text):
         if got:
             supports[g["Id"]] = got
     return {"schema": SCHEMA, "ot": ot, "constants": constants, "popups": popup_values({r["Id"]: r["Definition"] for r in t["KeywordPopups"]}),
-            "timing": timing, "supports": supports}
+            "timing": timing, "supports": supports, "support_ids": sorted(g["Id"] for g in effects if g["IsSupport"])}
 
 
 def capture(install, tools):

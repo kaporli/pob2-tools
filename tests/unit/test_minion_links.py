@@ -32,7 +32,39 @@ def test_display_type_key_resolves_ancestral_warrior_only():
     assert LINKS.display_types == {31: ANCESTRAL}
     # 1, 2, 8 and 20 are display groups: the executable returns 0 for a value with no row
     for skill in ("RaiseZombiePlayer", "SummonSkeletalWarriorsPlayer", "SummonInfernalHoundPlayer", "RagingSpiritsPlayer"):
-        assert LINKS.rule_of(skill) is None
+        assert LINKS.rule_of(skill) == "art_variation"
+
+
+def test_the_art_row_names_the_minion_of_a_skill():
+    assert LINKS.resolve("RaiseZombiePlayer") == minion_links.Link(ZOMBIE, "art_variation")
+    # one row holds the eight skeleton skills and their minions in the same order
+    for skill, name in (("SummonSkeletalWarriorsPlayer", "SkeletonWarrior"), ("SummonSkeletalSnipersPlayer", "SkeletonArcher"),
+                        ("SummonSkeletalClericsPlayer", "SkeletonCleric"), ("SummonSkeletalReaversPlayer", "SkeletonReaver")):
+        assert name in LINKS.resolve(skill).variety
+    assert LINKS.resolve("SummonFireDjinnPlayer").variety == V + "MarakethTimeDjinn/FireDjinn"
+    # a class dependent minion keeps its class rule, a placeholder skill has none
+    assert LINKS.skill("DeadRingerPlayer").art_variety is None and LINKS.rule_of("SummonBloodboundCourtesanPlayer") is None
+    assert all(DATA.variety_of(i) == s.art_variety for i, s in LINKS.skills.items() if s.art_variety)
+
+
+def tables(art, skills=("A", "B"), names=("A", "B"), minion_type=None):
+    """Tables of one art row for two summon skills."""
+    return {"MinionType": [{"Id": "DeadRinger"}], "ActiveSkillType": [{"Id": "CreatesMinion"}],
+            "MonsterVarietiesArtVariations": [{"Id": "x", "MonsterVarietiesKeys": [7]}, {"Id": "y", "MonsterVarietiesKeys": [8]},
+                                              {"Id": "y", "MonsterVarietiesKeys": [9]}],
+            "SkillArtVariations": [{"Id": "s", "ActiveSkill": [0, 1], "MonsterVarieties": art}],
+            "ActiveSkills": [{"Id": n, "DisplayedName": m, "ActiveSkillTypes": [0]} for n, m in zip(skills, names)],
+            "GrantedEffects": [{"IsSupport": False, "ActiveSkill": k, "MinionType": minion_type} for k in (0, 1)]}
+
+
+def test_an_art_row_is_read_by_position_or_for_all_its_skills():
+    link = minion_stats.linked_varieties
+    assert link(tables([0, 1])) == {0: 7, 1: 8} and link(tables([0])) == {0: 7, 1: 7} and link(tables([])) == {}
+    assert link(tables([0, 1], names=("[DNT] A", "B"))) == {1: 8} and link(tables([0, 1], minion_type=0)) == {}
+    with pytest.raises(ValueError, match="3 minion art rows for 2 skills"):
+        link(tables([0, 1, 1]))
+    with pytest.raises(ValueError, match="not the base art row"):
+        link(tables([2]))
 
 
 def test_variety_hash_is_the_monster_variety_hash16():
@@ -67,7 +99,7 @@ def test_spectre_goes_through_the_override_table_when_it_has_a_row():
 
 def test_declared_is_the_override_and_unlinked_skills_need_it():
     with pytest.raises(ValueError, match="no skill to variety link"):
-        LINKS.resolve("RaiseZombiePlayer")
+        LINKS.resolve("SummonBeastPlayer")
     assert LINKS.resolve("RaiseZombiePlayer", declared=ZOMBIE) == minion_links.Link(ZOMBIE, "declared")
     assert LINKS.resolve("SummonAncestralWarriorPlayer", declared=ZOMBIE).variety == ZOMBIE
     with pytest.raises(ValueError, match="unknown minion skill"):
@@ -77,9 +109,15 @@ def test_declared_is_the_override_and_unlinked_skills_need_it():
 def test_player_summon_skills_resolved_and_unresolved_are_counted():
     summon = [i for i, s in LINKS.skills.items() if s.summon]
     assert len(summon) == 62
-    resolved = sorted(i for i in summon if LINKS.rule_of(i))
-    assert resolved == ["DeadRingerPlayer", "SummonAncestralWarriorPlayer", "SummonSpectrePlayer"]
-    assert len(LINKS.unresolved()) == 59 and "RaiseZombiePlayer" in LINKS.unresolved()
+    by_rule = {}
+    for i in summon:
+        by_rule.setdefault(LINKS.rule_of(i), []).append(i)
+    assert len(by_rule["art_variation"]) == 45 and by_rule["character_class"] == ["DeadRingerPlayer"]
+    assert by_rule["display_type"] == ["SummonAncestralWarriorPlayer"] and by_rule["spectre_override"] == ["SummonSpectrePlayer"]
+    assert LINKS.unresolved() == sorted(by_rule[None]) == [
+        "AncestralSpiritsPlayer", "BloodstalkerPlayer", "CurtainCallPlayer", "DuplicityPlayer", "GraveCommandPlayer", "IntoTheShadowsPlayer",
+        "ShadowAssaultPlayer", "ShadowExtractionPlayer", "ShadowstepPlayer", "ShroudPlayer", "SoulCrystalPlayer", "SummonBeastPlayer",
+        "SummonBloodboundCourtesanPlayer", "TameBeastPlayer"]
     assert LS["not_wired"] and "MercenaryCompanionVarieties" in LS["not_wired"]
 
 
@@ -95,9 +133,7 @@ def test_pob_names_agree_with_the_client_where_both_name_a_minion():
     assert ev["snapshot"] == content_hash(SNAPSHOT) and ev["links"] == content_hash(LS)
     rows = {r["skill"]: r for r in ev["rows"]}
     assert len(rows) == 33
-    for r in rows.values():
-        if "agrees" in r:
-            assert r["agrees"]
+    assert sum("agrees" in r for r in rows.values()) == 28 and all(r["agrees"] for r in rows.values() if "agrees" in r)
     # the varieties the minion tests declare are among PoB's numeric candidates
     for skill, variety in (("RaiseZombiePlayer", ZOMBIE), ("RagingSpiritsPlayer", V + "RagingSpirit/RagingSpiritPlayerSummoned"),
                            ("UnearthPlayer", V + "SkeletalConstruct/BoneConstructPlayerSummoned"),

@@ -358,7 +358,7 @@ def summon(data, skill_id, gem_level, collected=None):
     ms = stats.get("base_skill_effect_duration")
     duration = None
     if ms is not None:
-        ticks = -(-Fraction(ms * (100 + c.get("duration_inc")), 100) // TICK_MS)
+        ticks = -(-Fraction(ms * max(100 + c.get("duration_inc"), 0), 100) // TICK_MS)
         duration = int(ticks) * TICK_MS * 1000
     spirit = None
     if 1 <= gem_level <= len(s.reservation):

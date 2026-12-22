@@ -10,8 +10,8 @@ minions. One minion is resolved with the parent's modifiers (`combat.minion_mods
   minions) or one loss per kill (the others);
 * player: the player's time to death with the share of a hit a companion takes, and with shades that enemies cannot tell from the player.
 
-Without a variety (59 of 62 summon skills name none in the client) the factors, times, limits and the player's part are still scored and the
-rest is None. Model choices: docs/specs/minion-score.md.
+The variety of the minion is the one the client's art row names for the skill, or the declared one. Without either (spectres and tamed beasts
+are any monster) the factors, times, limits and the player's part are still scored and the rest is None. Model choices: docs/specs/minion-score.md.
 """
 from __future__ import annotations
 
@@ -20,7 +20,7 @@ from fractions import Fraction
 from math import floor, inf
 
 from ..catalog.hit_supports import scale
-from ..combat import ailments, conversion, elemental, incoming, leech, minion_mods, minions, modifiers, stun
+from ..combat import ailments, conversion, curses, elemental, incoming, leech, minion_mods, minions, modifiers, stun
 from ..combat.defences import defences
 from ..combat.minion_mods import COMPANION_NEAR, PRESENCE, final_percent
 from ..combat.modifiers import rnd
@@ -36,10 +36,10 @@ UNIT = minions.UNIT
 @dataclass(frozen=True)
 class Scenario:
     """skill, gem_level: the summon skill and the level it is used at before `minion_skill_gem_level_+`. variety: the monster variety of
-    the minion, declared unless the client links it. count: minions active (default: the client's limit, else the number a use summons).
-    supports: effect ids supporting the summon skill. conditions, counts: `combat.minion_mods` CONDITIONS and COUNTS.
-    command: the minion's own effect a command skill makes one minion use whenever its cooldown allows; command_skill: that command skill
-    (its use time is taken from the player's dps). enemy_level: the monster level, for ignite, shock, freeze and stun. shades: ((skill id,
+    the minion, declared unless the client links it. count: minions active, at most the limit (default: the client's limit, else the number a
+    use summons). supports: effect ids supporting the summon skill, each once. conditions, counts: `combat.minion_mods` CONDITIONS and COUNTS.
+    command: the minion's own effect a command skill makes one minion use, at the rate up to its cooldown that gives the most dps (never
+    included); force_command: at every cooldown instead. command_skill: that command skill (its use time is taken from the player's dps). enemy_level: the monster level, for ignite, shock, freeze and stun. shades: ((skill id,
     gem level, support ids) | None). stats: ((source, stat id, value), ...) stats that are on no node or item."""
 
     skill: str
@@ -51,6 +51,7 @@ class Scenario:
     counts: dict = field(default_factory=dict)
     command: str | None = None
     command_skill: str | None = None
+    force_command: bool = False
     enemy_level: int | None = None
     shades: tuple | None = None
     stats: tuple = ()
@@ -259,7 +260,7 @@ def uptime(count, kill_s, revive_s=None, extra_s=0.0, duration_s=None):
     if kill_s is None or count < 1:
         return 1.0
     if revive_s is None:
-        if duration_s is None:
+        if not duration_s:
             return 0.0
         return sum(min((k + 1) * kill_s + extra_s, duration_s) for k in range(count)) / (count * duration_s)
     end, deaths = kill_s + extra_s + revive_s, [kill_s]
@@ -303,6 +304,29 @@ def player_life(p, hit, rules, share=0, pool=0, revive_s=None):
     return None
 
 
+_DURATION_INC = tuple(k for k in curses.SKILL_INC if not k.startswith("curse_"))
+
+
+def skill_duration(base_ms, rows, types, facts, counts, increased=0):
+    """(milliseconds, rows read, rows skipped) of a skill duration: (base + added) x (100 + increased + V) / 100 x F, rounded, with V the
+    skill effect duration (0x27313e0, floored) and F its finals (0x2732510), as `combat.curses` reads them. `increased` is the duration
+    stat of the thing the skill makes (minions 0x276aad0, shades 0x272e150), added to V."""
+    known = {**facts, **counts}
+    extra, used = curses._per(rows, "B", known)
+    v, got = curses.total(rows, _DURATION_INC + ((curses.CHAOS_DURATION,) if "Chaos" in types else ()))
+    per, more = curses._per(rows, "V", known)
+    used = used + got + more
+    final = curses._product(rows, curses.SKILL_FINAL, used)
+    skipped = [(s, st, x, f"needs the count {curses.PER[st][1]!r}, which the minion score does not take") for s, st, x in rows
+               if x and st in curses.PER and curses.PER[st][0] in "VB" and curses.PER[st][1] not in known]
+    total = Fraction((base_ms + extra) * max(100 + increased + max(v + per, curses.V_FLOOR), 0), 100) * max(100 + final, 0) / 100
+    return int(rnd(total)), used, skipped
+
+
+def _with_supports(model, rows, supports):
+    return rows + [(f"support:{e}", st, v) for e in supports for st, v in sorted(model["supports"].get(e, {}).items())]
+
+
 def shades(data, model, scenario, rows, p, hit, rules, facts, helmet):
     """The build's shades: limit (0x272e6e0), life (0x272e430), lifetime (0x272e150), and how many of the enemy's hits they take. The client
     text says enemies cannot tell a shade from the player, so each of the player and the living shades is hit equally often."""
@@ -317,8 +341,12 @@ def shades(data, model, scenario, rows, p, hit, rules, facts, helmet):
     limit = max(model["constants"]["BaseMaximumNumberOfShadesLimit"] + m.get("shade_limit"), 0)
     life = max(int(rnd(Fraction(m.get("shade_base_life") * max(100 + m.get("shade_life_inc"), 0), 100)
                        * final_percent(m.lists.get("shade_life_final", ())) / 100)), 1)
-    base_ms = stats.get("base_skill_effect_duration", model["constants"]["BaseShadeLifetimeMs"])
-    lifetime = None if m.get("shade_no_expiry") else rnd(Fraction(base_ms * max(100 + m.get("shade_duration_inc"), 0), 100)) / 1000
+    base_ms = (stats.get("base_skill_effect_duration") or model["constants"]["BaseShadeLifetimeMs"]) + stats.get("shade_base_idle_lifetime_ms_+", 0)
+    lifetime = None
+    if not m.get("shade_no_expiry"):
+        ms, used, skipped = skill_duration(base_ms, _with_supports(model, rows, supports), skill.types, facts, scenario.counts, m.get("shade_duration_inc"))
+        lifetime = Fraction(ms, 1000)
+        m = replace(m, consumed=m.consumed + tuple(used), skipped=m.skipped + tuple(skipped))
     shade_res = min(m.get("shade_resist"), rules.monster_max_resist)
     res = tuple((e, shade_res) for e in minion_mods.ELEMENTS) if shade_res else ()
     immune = not helmet and any(st == "shades_cannot_be_damaged_by_enemies_while_no_helmet" and v for _, st, v in rows)
@@ -350,7 +378,8 @@ def _facts(scorer, build):
                  scorer.replay.jewel_index, scorer.replay.keystone_index, scorer.replay.round3, tuple(build.choices), build.ascendancy,
                  item_quality=scorer.replay.item_quality, defence_stats=bool(getattr(scorer.replay, "defence_stats", False)), rules=scorer.rules)
     a = d["attributes"]
-    return d, {"max_life": int(d["Life"]), "strength": int(a["Str"]), "dexterity": int(a["Dex"]), "evasion": int(d["Evasion"])}
+    return d, {"max_life": int(d["Life"]), "strength": int(a["Str"]), "dexterity": int(a["Dex"]), "intelligence": int(a["Int"]),
+               "evasion": int(d["Evasion"])}
 
 
 def _limit(m, named, limit):
@@ -409,7 +438,19 @@ def _score(scorer, build, enemy, scenario, data, model, rule):
     count = scenario.count if scenario.count is not None else limit if limit is not None else summon.initial
     if type(count) is not int or count < 0:
         raise ValueError("count must be a whole number")
-    duration = None if summon.duration_us is None or "no_minion_duration" in stats else Fraction(summon.duration_us, 10 ** 6)
+    if limit is not None and count > limit:
+        raise ValueError(f"count {count} is above the limit of {limit} active minions")
+    for effect in scenario.supports:
+        if effect not in model["supports"]:
+            notes.append(f"{effect}: no stat of it is read")
+    duration, timed = None, ([], [])
+    if summon.duration_us is not None and "no_minion_duration" not in stats:
+        ms, *timed = skill_duration(stats["base_skill_effect_duration"], _with_supports(model, rows, scenario.supports), skill.types, facts,
+                                    scenario.counts, m.get("duration_inc"))
+        duration = Fraction(-(-ms // minions.TICK_MS) * minions.TICK_MS, 1000)
+        if duration <= 0:
+            count = 0
+            notes.append("the minions' duration is 0: none is active")
     revive = None
     if summon.resummons:
         ot = model["ot"]
@@ -422,11 +463,29 @@ def _score(scorer, build, enemy, scenario, data, model, rule):
                "life": Fraction(max(100 + m.get("life_inc"), 0), 100) * final_percent(
                    list(m.lists.get("life_final", ())) + ([popups["Gigantic"]["more_life"]] if m.get("gigantic") else [])) / 100}
 
+    # the player's own part: its score with the stats that depend on minions
+    tags = _tags(scorer, build)
+    counts = {"active_minions": count, **scenario.counts}
+    probe = {}
+    community = scorer._score(build, enemy, probe)
+    # a stat whose words the build declares is already in that score: counted once
+    held = {source for source, name, kind, _ in community.applied if (name, kind) == ("Damage", "INC")}
+    applied = {(src, st) for src, st, _ in rows if src in held and minion_mods.PLAYER_WORDS.get(st) in build.conditions | set(dict(build.counts))}
+    inc, p_used, p_skipped, sharing = minion_mods.player_rows(rows, scenario.conditions, counts, "Attack" in tags, "Spell" in tags, applied)
+    if "minion" in sharing or ("companion" in sharing and "Companion" in skill.types):
+        inc += m.get("damage_inc")
+    if inc:
+        probe = {}
+        community = scorer._score(replace(build, extra_increased=tuple(build.extra_increased) + ((inc, None),)), enemy, probe)
+    own = community.dps if community.status == "scored" else None  # before the command's use time and the damage the enemy takes
+    if own is None:
+        notes.append("the player's own skill is not scored: " + "; ".join(community.reasons))
+
     # the variety: declared, or the one the client names for the skill
     variety = scenario.variety or data.variety_of(skill.id)
     pool = hit = died = None
     report, ail, effects, command = None, {}, None, None
-    minion_hit = ailment_dps = Fraction(0)
+    minion_hit = ailment_dps = busy = Fraction(0)
     taken, output = Fraction(1), Fraction(1)
     enemy_hit = enemy.hit
     if variety is None:
@@ -439,31 +498,49 @@ def _score(scorer, build, enemy, scenario, data, model, rule):
             hit = attack(data, model, variety, level, m, enemy.enemy, rules, **common)
         except ValueError as exc:
             notes.append(str(exc))
-        attacks = Fraction(0)
-        if hit:
-            attacks = Fraction(10 ** 6, hit["use_us"])
-            minion_hit = hit["per_hit"] * attacks * count
+        attacks = Fraction(10 ** 6, hit["use_us"]) if hit else Fraction(0)
+        ignite = _life_ignite(scorer, m, pool, enemy) if count else None
+        plan = {"per_hit": Fraction(0), "use_s": Fraction(0), "cast_s": Fraction(0)}
+
+        def at(rate):
+            """The dps parts with `rate` commands a second: the commanded minion does not attack meanwhile, and its own hit adds no ailment."""
+            basic = attacks * max(count - rate * plan["use_s"], 0)
+            hits = (hit["per_hit"] * basic if hit else 0) + rate * plan["per_hit"]
+            found = ({}, None, Fraction(1), Fraction(1))
+            if basic and hit["per_hit"] > 0:
+                found = _on_enemy(scorer, enemy, scenario, m, hit, basic)
+            got = dict(found[0])
+            if ignite and ignite > got.get("ignite", 0):
+                got["ignite"] = ignite
+            burning, busy = sum(got.values(), Fraction(0)), min(rate * plan["cast_s"], Fraction(1))
+            total = (hits + (own or 0) * (1 - busy)) * found[2] + burning
+            return total, hits, burning, busy, got, found[1:]
+
+        rate = Fraction(0)
         if scenario.command and count:
             cmd = attack(data, model, variety, level, m, enemy.enemy, rules, effect=scenario.command, **common)
             cd = Fraction(cmd["timing"]["cooldown_ms"] * 1000 * 100, max(100 + m.get("command_cdr"), 1))
             if cmd["timing"]["stored_uses"] == 1:  # as `timing.resolve`: a single use returns on a server tick
                 cd = Fraction(-(-cd // _TICK_US) * _TICK_US)
-            period = max(cd, Fraction(cmd["use_us"]))
-            basic = hit["per_hit"] * attacks if hit else Fraction(0)
-            gain = (cmd["per_hit"] * 10 ** 6 - basic * cmd["use_us"]) / period
-            minion_hit += gain  # one minion carries out the command (client popup Command) and does not attack meanwhile
-            command = {"effect": scenario.command, "per_hit": cmd["per_hit"], "cooldown_s": cd / 10 ** 6, "uses_per_s": 10 ** 6 / period,
-                       "dps_gain": gain, "player_share": Fraction(0)}
+            most = 10 ** 6 / max(cd, Fraction(cmd["use_us"]))
+            plan.update(per_hit=cmd["per_hit"], use_s=Fraction(cmd["use_us"], 10 ** 6))
             if scenario.command_skill:
                 if "CommandsMinions" not in data.skill(scenario.command_skill).types:
                     raise ValueError(f"{scenario.command_skill} is not a command skill")
-                command["player_share"] = min(_effect_rows(model, scenario.command_skill)["cast_ms"] * 1000 / period, Fraction(1))
-        if hit and count and hit["per_hit"] > 0:
-            ail, effects, taken, output = _on_enemy(scorer, enemy, scenario, m, hit, attacks * count, notes)
-        ignite = _life_ignite(scorer, m, pool, enemy) if count else None
-        if ignite and ignite > ail.get("ignite", Fraction(0)):
-            ail = {**ail, "ignite": ignite}
-        ailment_dps = sum(ail.values(), Fraction(0))
+                plan["cast_s"] = Fraction(_effect_rows(model, scenario.command_skill)["cast_ms"], 1000)
+            rate = most if scenario.force_command else _best_rate(lambda x: at(x)[0], most)
+            if rate:
+                notes.append("the command's own hit adds no ailment, shock, freeze or stun: not modeled")
+            else:
+                notes.append("the command is not used: it adds no dps" + (", though the scenario declares a state only commands give"
+                             if minion_mods.COMMANDED in scenario.conditions or stacks or scenario.counts.get("command_skills_used") else ""))
+        best = at(rate)
+        _, minion_hit, ailment_dps, busy, ail, (effects, taken, output) = best
+        if scenario.command and count:
+            command = {"effect": scenario.command, "per_hit": plan["per_hit"], "use_s": plan["use_s"], "cooldown_s": cd / 10 ** 6, "uses_per_s": rate,
+                       "most_uses_per_s": most, "dps_gain": best[0] - at(Fraction(0))[0], "player_share": busy}
+        if scenario.enemy_level is None and hit and count:
+            notes.append("enemy_level is not declared: ignite, shock, chill, freeze and stun of the minions' hits are left out")
         if enemy_hit.hit_rate and output != 1:
             enemy_hit = replace(enemy_hit, hit_rate=max(float(enemy_hit.hit_rate * output), 1e-9))
         died, report = lasts(pool, m, enemy_hit, rules, facts)
@@ -472,19 +549,6 @@ def _score(scorer, build, enemy, scenario, data, model, rule):
             report.update(ranges=hit["ranges"], per_hit=hit["per_hit"], crit_pct=hit["crit_pct"], crit_multiplier=hit["crit_multiplier"],
                           attack_s=Fraction(hit["use_us"], 10 ** 6))
 
-    # the player's own part: its score with the stats that depend on minions
-    tags = _tags(scorer, build)
-    counts = {"active_minions": count, **scenario.counts}
-    inc, p_used, p_skipped, sharing = minion_mods.player_rows(rows, scenario.conditions, counts, "Attack" in tags, "Spell" in tags)
-    if "minion" in sharing or ("companion" in sharing and "Companion" in skill.types):
-        inc += m.get("damage_inc")
-    probe = {}
-    community = scorer._score(replace(build, extra_increased=tuple(build.extra_increased) + (((inc, None),) if inc else ())), enemy, probe)
-    player_dps = None
-    if community.status == "scored":
-        player_dps = community.dps * (1 - command["player_share"] if command else 1)
-    else:
-        notes.append("the player's own skill is not scored: " + "; ".join(community.reasons))
     me = probe.get("pools")
     if me is None:
         res = tuple((k.lower(), v["capped"]) for k, v in d["resistances"].items() if v["capped"])
@@ -499,6 +563,7 @@ def _score(scorer, build, enemy, scenario, data, model, rule):
         helmet = any(it["slot"] == "Helmet" for it in build.items)
         shade_mods, shade_rep = shades(data, model, scenario, rows, me, on_me, rules, facts, helmet)
         shared = with_shades(shared, on_me.hit_rate, shade_rep)
+    player_dps = None if own is None else own * (1 - busy)
     player = {"time_to_death_alone": alone, "time_to_death": shared, "companion_share_pct": share, "increased_damage": inc,
               "survives": shared is None or shared >= enemy.window_s, "window_s": enemy.window_s}
 
@@ -515,9 +580,9 @@ def _score(scorer, build, enemy, scenario, data, model, rule):
     elif player_dps is not None:
         dps = player_dps
         notes.append("dps is the player's own part only")
-    consumed = {tuple(c) for c in list(m.consumed) + p_used + (list(shade_mods.consumed) if shade_mods else [])}
+    consumed = {tuple(c) for c in list(m.consumed) + timed[0] + p_used + (list(shade_mods.consumed) if shade_mods else [])}
     unused = {c for c in consumed if scenario.shades is None and _shade_stat(c[1])}
-    skipped = {tuple(s) for s in list(m.skipped) + p_skipped} | {(*c, "needs Scenario.shades") for c in unused}
+    skipped = {tuple(s) for s in list(m.skipped) + timed[1] + p_skipped} | {(*c, "needs Scenario.shades") for c in unused}
     consumed -= unused
     notes += ["minion spells, area hits, movement, projectiles and pathing: not modeled", "the minions always attack the one target in range"]
     return MinionScore("scored", (), dps, player_dps, minion_dps, attacked, report, count, limit, duration, per_summon, revive, summon.spirit,
@@ -536,7 +601,33 @@ def _tags(scorer, build):
         return frozenset()
 
 
-def _on_enemy(scorer, enemy, scenario, m, hit, rate, notes):
+def _best_rate(dps, most):
+    """The rate from 0 to `most` with the highest dps; 0 on a tie. Without an ailment the dps is a line in the rate, so an end is the best;
+    with them it bends, so the best of a few points is refined by golden section."""
+    points = [most * k / 8 for k in range(9)]
+    values = [dps(x) for x in points]
+    k = max(range(9), key=lambda i: (values[i], -i))
+    low, high = float(points[max(k - 1, 0)]), float(points[min(k + 1, 8)])
+    best = (values[k], points[k])
+    step = (5 ** 0.5 - 1) / 2
+    a, b = high - step * (high - low), low + step * (high - low)
+    fa, fb = (dps(Fraction(x).limit_denominator(10 ** 9)) for x in (a, b))
+    for _ in range(40):
+        if fa >= fb:
+            high, b, fb = b, a, fa
+            a = high - step * (high - low)
+            fa = dps(Fraction(a).limit_denominator(10 ** 9))
+        else:
+            low, a, fa = a, b, fb
+            b = low + step * (high - low)
+            fb = dps(Fraction(b).limit_denominator(10 ** 9))
+    for f, x in ((fa, a), (fb, b)):
+        if f > best[0]:
+            best = (f, Fraction(x).limit_denominator(10 ** 9))
+    return best[1]
+
+
+def _on_enemy(scorer, enemy, scenario, m, hit, rate):
     """Ailment dps, and the shock, chill, freeze, electrocution and heavy stun of all the minions' hits together:
     ({ailment: dps}, report, damage taken multiplier, enemy output factor)."""
     rows = [tuple(r) for r in m.passed]
@@ -551,7 +642,6 @@ def _on_enemy(scorer, enemy, scenario, m, hit, rate, notes):
         if res["applies"]:
             out[name] = res["dps"]
     if scenario.enemy_level is None:
-        notes.append("enemy_level is not declared: ignite, shock, chill, freeze and stun of the minions' hits are left out")
         return out, None, Fraction(1), Fraction(1)
     states = elemental.Scenario(enemy_level=scenario.enemy_level)
     e = elemental.read_stats(rows)

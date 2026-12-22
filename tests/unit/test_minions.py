@@ -41,7 +41,7 @@ def hit(variety, gem, parents=(), enemy=BARE, skill="RaiseZombiePlayer", **kw):
 
 def test_snapshot_is_pinned_to_the_client_build_and_digest():
     assert SNAPSHOT["sources"]["steam_build"] == "27491293"
-    assert DIGEST == "143273ade83b45e8a14c2642bc4e083c3272814277c5719ef3e81e1fe12bf22f"
+    assert DIGEST == "56118eb513f908cc53b47e78773611616def65ee37784809d570a4894fbcf488"
     assert (len(DATA.levels), len(DATA.gem_levels)) == (100, 40)
 
 
@@ -247,6 +247,12 @@ def test_resistance_caps_come_from_the_client_constants():
     assert (fixture["fire"], fixture["chaos"]) == (cc.RULES.monster_max_resist,) * 2
 
 
-def test_the_client_links_one_skill_to_its_variety_the_rest_are_declared():
+def test_a_duration_is_never_negative():
+    s = mn.summon(DATA, "RaiseZombiePlayer", 10, mn.collect(DATA, [("base_minion_duration_+%", -150)], "ZombieMinion", DATA.skill("RaiseZombiePlayer").types))
+    assert s.duration_us == 0
+
+
+def test_the_client_links_a_skill_to_its_variety():
     assert DATA.variety_of("SummonAncestralWarriorPlayer") == V + "FallenKarui/PlayerSummoned/AncestralWarriorPlayerSummoned_"
-    assert DATA.variety_of("RaiseZombiePlayer") is None
+    assert DATA.variety_of("RaiseZombiePlayer") == ZOMBIE  # its art row
+    assert DATA.variety_of("SummonSpectrePlayer") is None  # any monster

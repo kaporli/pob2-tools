@@ -156,6 +156,7 @@ READS = {
 # Ailment, stun and elemental stats: the client map names the stat the minion gets, and the models of the player's hit read it.
 PASSED = ("minion_base_damaging_ailment_effect_+%", "minions_chance_to_poison_on_hit_%", "companion_chance_to_poison_on_hit_%",
           "minion_hit_damage_stun_multiplier_+%", "minion_hit_damage_immobilisation_multiplier_+%")
+LEVEL_BOUND = ("minion_base_damaging_ailment_effect_+%", "minion_hit_damage_stun_multiplier_+%", "minion_hit_damage_immobilisation_multiplier_+%")
 # Immobilised (client popup): frozen, pinned, heavy stunned or electrocuted, so the buildup of each is increased.
 IMMOBILISATION = ("hit_damage_stun_multiplier_+%", "hit_damage_freeze_multiplier_+%", "hit_damage_electrocute_multiplier_+%")
 # Limit stats the client adds `temporary_minion_limit_+` to (every limit formula of the executable that loads it).
@@ -175,6 +176,15 @@ PLAYER = {
     "damage_+%_per_different_companion_in_presence": ("damage", None, "companion_types_in_presence"),
     "minion_damage_increases_and_reductions_also_affects_you": ("minion_damage", None, None),
     "companion_damage_increases_and_reductions_also_affects_you": ("companion_damage", None, None),
+}
+# The client's words for the state a player stat above waits for. The ordinary score applies the stat when `Build.conditions` (or
+# `Build.counts`) holds them, so this module then leaves it out.
+PLAYER_WORDS = {
+    "damage_+%_while_in_presence_of_companion": "while your Companion is in your Presence",
+    "attack_damage_+%_while_ally_in_presence": "while you have an Ally in your Presence",
+    "spell_damage_+%_while_companion_in_presence": "while your Companion is in your Presence",
+    "spell_damage_+%_if_minion_died_recently": "if a Minion has been killed Recently",
+    "damage_+%_per_different_companion_in_presence": "per each different Companion in your Presence",
 }
 # Supports of the minion skill (values from the minion model snapshot): stat -> (field, scope). "group": the finals the client multiplies
 # and rounds to a whole percent together (0x27c5690).
@@ -326,6 +336,11 @@ def read(data, model, skill, rows, supports=(), facts=None, conditions=frozenset
     for name, n in counts.items():
         if name not in COUNTS or type(n) is not int or n < 0:
             raise ValueError(f"counts: {name!r} must be one of {', '.join(sorted(COUNTS))} with a whole number")
+    for effect in supports:
+        if effect not in model["support_ids"]:
+            raise ValueError(f"unknown support {effect!r}")
+    if len(set(supports)) != len(supports):
+        raise ValueError("a support is listed twice: a skill takes each support once")
     known = {**(facts or {}), **counts}
     table = {}
     for parent, targets, types, only in data.stat_map:
@@ -353,13 +368,8 @@ def read(data, model, skill, rows, supports=(), facts=None, conditions=frozenset
             if per[0] not in known:
                 return skipped.append((source, stat, value, f"needs the declared count {per[0]!r}"))
             if field not in ("puppet_effect", "puppet_max"):  # those two scale the declared stacks, once
-                times = known[per[0]] // per[1]
-                if field in _LISTS:
-                    for _ in range(times):
-                        add(field, value)
-                    return consumed.append((source, stat, value))
-                value_ = value * times
-                add(field, value_)
+                # the steps add up before a final multiplies: the text says "for each", and no client function compounds one
+                add(field, value * (known[per[0]] // per[1]))
                 return consumed.append((source, stat, value))
         add(field, value)
         consumed.append((source, stat, value))
@@ -428,15 +438,17 @@ def read(data, model, skill, rows, supports=(), facts=None, conditions=frozenset
     return Mods(base, sums, lists, tuple(passed), tuple(consumed), tuple(skipped))
 
 
-def player_rows(rows, conditions, counts, attack, spell):
+def player_rows(rows, conditions, counts, attack, spell, applied=frozenset()):
     """(increased damage of the player's hit, consumed, skipped, sharing) of `PLAYER`. sharing: which minion damage pools also count for the
-    player ("minion", "companion")."""
+    player ("minion", "companion"). applied: (source, stat) pairs the ordinary score already counted."""
     total, consumed, skipped, sharing = 0, [], [], set()
     for source, stat, value in rows:
         if stat not in PLAYER:
             continue
         field, need, per = PLAYER[stat]
-        if need is not None and need not in conditions:
+        if (source, stat) in applied:
+            skipped.append((source, stat, value, "already in the player's score (Build.conditions or Build.counts)"))
+        elif need is not None and need not in conditions:
             skipped.append((source, stat, value, f"needs the declared state {need!r}"))
         elif per is not None and per not in counts:
             skipped.append((source, stat, value, f"needs the declared count {per!r}"))
@@ -463,6 +475,8 @@ def claims():
 
     unread = {k: ("missing", why) for k, why in NOT_READ.items()}
     mods = {**unread, **{k: row(r.declared) for k, r in READS.items()}, **{k: ("modeled", "") for k in PASSED},
+            **{k: ("modeled_declared", "needs Scenario.enemy_level: the ailment, stun or freeze it scales depends on the monster level")
+               for k in LEVEL_BOUND},
             **{k: row(need is not None or per is not None) for k, (_, need, per) in PLAYER.items()},
             **{k: ("partial", why) for k, why in PARTIAL.items()}}
     read_supports = {*SUPPORT, *SUPPORT_DECLARED, *SUPPORT_SHARED, *(k for pair in CAPPED for k in pair[:2])}

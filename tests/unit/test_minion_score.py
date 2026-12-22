@@ -18,7 +18,7 @@ from test_client_score import attack_engine, build, profile  # noqa: E402
 from test_minions import DATA, SPIRIT, V, ZOMBIE  # noqa: E402
 
 from pob2opt.catalog import minion_model  # noqa: E402
-from pob2opt.combat import incoming, minion_mods as mm, minions as mn  # noqa: E402
+from pob2opt.combat import curses, incoming, minion_mods as mm, minions as mn  # noqa: E402
 from pob2opt.domain.identity import content_hash  # noqa: E402
 from pob2opt.evaluation import client_score as cs, minion_score as ms  # noqa: E402
 
@@ -28,7 +28,7 @@ MODEL = minion_model.load(RAW, DIGEST)
 SNIPER = V + "Skeletons/PlayerSummoned/SkeletonArcherPlayerSummoned"
 WARRIOR = V + "Skeletons/PlayerSummoned/SkeletonWarriorPlayerSummoned"
 WOLF = V + "Wolves/WolfCompanionPlayerSummoned"
-FACTS = {"max_life": 2050, "strength": 120, "dexterity": 160, "evasion": 1000}
+FACTS = {"max_life": 2050, "strength": 120, "dexterity": 160, "intelligence": 90, "evasion": 1000}
 # A hit of every type that any minion survives a few of, so that resistances, reduction and life all show.
 ENEMY = dataclasses.replace(profile(), hit=incoming.Hit(
     (("physical", 60.0), ("fire", 40.0), ("cold", 40.0), ("lightning", 40.0), ("chaos", 30.0)), 200, hit_rate=1.0))
@@ -44,9 +44,9 @@ def make():
 SCORER = make()
 
 
-def score(skill="RaiseZombiePlayer", variety=ZOMBIE, *stats, enemy=ENEMY, **kw):
+def score(skill="RaiseZombiePlayer", variety=ZOMBIE, *stats, enemy=ENEMY, player=None, **kw):
     kw.setdefault("enemy_level", 20)
-    out = SCORER.score_minions(build(), enemy, ms.Scenario(skill, 10, variety, stats=tuple(("d", k, v) for k, v in stats), **kw))
+    out = SCORER.score_minions(player or build(), enemy, ms.Scenario(skill, 10, variety, stats=tuple(("d", k, v) for k, v in stats), **kw))
     assert out.status == "scored", out.reasons
     return out
 
@@ -59,7 +59,7 @@ def read(skill, *stats, **kw):
 # ---- snapshot -------------------------------------------------------------------------------------------------------------------
 
 def test_the_snapshot_holds_the_client_values():
-    assert DIGEST == "6e76c5d6c9b4f13e4b3390652580cf5778ef9d12b5302a6b7b37358d7d21fb2c"
+    assert DIGEST == "5722f27e00a7e11dd82c0a4a34d7b7907de8e5a7b58633defe9a20b5852acf62"
     assert MODEL["ot"] == {"global_resummon_time_ms": 7500, "global_companion_resummon_time_ms": 15000, "base_presence_radius": 40}
     assert MODEL["constants"] == {"BaseShadeLifetimeMs": 6000, "BaseMaximumNumberOfShadesLimit": 3}
     assert MODEL["popups"]["Shade"] == {"duration_s": 6, "limit": 3}  # the popup and the constants agree
@@ -112,6 +112,24 @@ def test_finals_of_the_client_group_are_rounded_once():
     assert ms._damage_mores(m) == [-15] and sorted(m.lists["taken_final"]) == [-35, 20]
 
 
+def test_a_final_per_type_adds_up_before_it_multiplies():
+    """7% more for each of 10 types is 70% more, not 1.07 to the tenth."""
+    m = read("SummonSkeletalWarriorsPlayer", supports=("SupportMusterPlayer",), counts={"undead_reviving_types": 10})
+    each = dict(MODEL["supports"]["SupportMusterPlayer"])["support_undead_minion_damage_+%_final_per_different_persistent_undead_minion"]
+    assert m.lists["damage_final"] == [10 * each]
+    m = read("WolfPackPlayer", ("companion_damage_+%_final_from_idol_per_different_dead_companion", 7), counts={"dead_companion_types": 10})
+    assert m.lists["damage_final"] == [70]
+
+
+def test_an_unknown_or_repeated_support_is_refused():
+    with pytest.raises(ValueError, match="unknown support"):
+        read("RaiseZombiePlayer", supports=("SupportFeedingFrenzy",))
+    with pytest.raises(ValueError, match="twice"):
+        read("RaiseZombiePlayer", supports=("SupportFeedingFrenzyPlayer",) * 2)
+    unread = next(k for k in MODEL["support_ids"] if k not in MODEL["supports"])
+    assert f"{unread}: no stat of it is read" in score(supports=(unread,)).notes
+
+
 def test_the_player_stats_that_depend_on_minions():
     rows = [("d", "damage_+%_while_in_presence_of_companion", 20), ("d", "spell_damage_+%_while_companion_in_presence", 10),
             ("d", "damage_+%_per_active_minion", 2), ("d", "minion_damage_increases_and_reductions_also_affects_you", 1)]
@@ -120,6 +138,33 @@ def test_the_player_stats_that_depend_on_minions():
     total, _, skipped, _ = mm.player_rows(rows, frozenset(), {}, True, False)
     assert total == 0 and len(skipped) == 3
     assert mm.player_rows([("d", "spell_damage_+%_if_minion_died_recently", 15)], frozenset({mm.DIED}), {}, False, True)[0] == 15
+
+
+def test_a_state_the_build_already_declares_counts_once():
+    """`Build.conditions` makes the ordinary score apply the stat; the scenario's state then adds nothing."""
+    stat, words = "damage_+%_while_in_presence_of_companion", "while your Companion is in your Presence"
+    assert mm.PLAYER_WORDS[stat] == words and set(mm.PLAYER_WORDS) < set(mm.PLAYER)
+    rows = [("node:1", stat, 20), ("node:2", stat, 5)]
+    total, used, skipped, _ = mm.player_rows(rows, frozenset({mm.COMPANION_NEAR}), {}, True, False, {("node:1", stat)})
+    assert total == 5 and used == [rows[1]] and "already" in skipped[0][3]
+
+
+def test_the_companion_state_counts_once_however_it_is_declared(monkeypatch):
+    stat, words = "damage_+%_while_in_presence_of_companion", "while your Companion is in your Presence"
+    plain = SCORER._score
+
+    def with_stat(b, enemy, probe=None):  # the ordinary score of a build whose node 1 carries the stat
+        on = words in b.conditions
+        out = plain(dataclasses.replace(b, conditions=frozenset(), extra_increased=tuple(b.extra_increased) + (((20, None),) if on else ())), enemy, probe)
+        return dataclasses.replace(out, applied=out.applied + ((("node:1", "Damage", "INC", 20),) if on else ()))
+
+    monkeypatch.setattr(SCORER, "_score", with_stat)
+    monkeypatch.setattr(SCORER, "raw_stats", lambda b: [("node:1", stat, 20)])
+    near = dataclasses.replace(build(), conditions=frozenset({words}))
+    state = {"conditions": frozenset({mm.COMPANION_NEAR}), "count": 1}
+    none, one, two, both = (score("WolfPackPlayer", None, player=p, **kw).player_dps
+                            for p, kw in ((build(), {"count": 1}), (near, {"count": 1}), (build(), state), (near, state)))
+    assert none < one == two == both
 
 
 # ---- one minion -----------------------------------------------------------------------------------------------------------------
@@ -152,16 +197,51 @@ def test_added_damage_counts_when_the_minions_are_in_presence():
     assert ("fire", 7, 14) in wolf.minion["ranges"]
 
 
+SNIPE = dict(count=3, command="GasShotSkeletonSniperMinion")
+
+
 def test_a_command_attack_uses_its_own_multiplier_speed_and_cooldown():
-    plain = score("SummonSkeletalSnipersPlayer", SNIPER, count=3)
-    out = score("SummonSkeletalSnipersPlayer", SNIPER, count=3, command="GasShotSkeletonSniperMinion", command_skill="CommandSkeletalSniperPlayer")
+    plain = score("SummonSkeletalSnipersPlayer", None, count=3)
+    out = score("SummonSkeletalSnipersPlayer", None, **SNIPE, command_skill="CommandSkeletalSniperPlayer", force_command=True)
     ticks = -(-4000 // 33) * 33
-    assert out.command["cooldown_s"] == F(ticks, 1000)
+    assert out.command["cooldown_s"] == F(ticks, 1000) and out.command["uses_per_s"] == out.command["most_uses_per_s"] == F(1000, ticks)
     assert out.command["player_share"] == F(1250, ticks) and out.player_dps == plain.player_dps * (1 - F(1250, ticks))
-    faster = score("SummonSkeletalSnipersPlayer", SNIPER, ("minion_command_skill_cooldown_speed_+%", 100), count=3, command="GasShotSkeletonSniperMinion")
+    faster = score("SummonSkeletalSnipersPlayer", None, ("minion_command_skill_cooldown_speed_+%", 100), **SNIPE)
     assert faster.command["cooldown_s"] == F(-(-2000 // 33) * 33, 1000)
-    only = score("SummonSkeletalSnipersPlayer", SNIPER, count=3, command="GasShotSkeletonSniperMinion", supports=("SupportCommandment",))
-    assert only.minion["per_hit"] == 0 and only.minion_dps == only.command["per_hit"] * only.command["uses_per_s"]
+    only = score("SummonSkeletalSnipersPlayer", None, **SNIPE, supports=("SupportCommandment",))
+    assert only.minion["per_hit"] == 0 and only.minion_dps == only.command["per_hit"] * only.command["uses_per_s"] > 0
+
+
+def test_a_command_that_costs_dps_is_not_used():
+    plain = score("SummonSkeletalSnipersPlayer", None, count=3)
+    kw = dict(SNIPE, command_skill="CommandSkeletalSniperPlayer")
+    out, forced = score("SummonSkeletalSnipersPlayer", None, **kw), score("SummonSkeletalSnipersPlayer", None, force_command=True, **kw)
+    assert forced.dps < plain.dps == out.dps and out.command["uses_per_s"] == 0 == out.command["dps_gain"]
+    assert forced.command["dps_gain"] == forced.dps - plain.dps and any("not used" in n for n in out.notes)
+
+
+@pytest.mark.parametrize("command_skill", [None, "CommandSkeletalSniperPlayer"])
+@pytest.mark.parametrize("supports", [(), ("SupportCommandment",)])
+@pytest.mark.parametrize("level", [None, 20])
+def test_more_cooldown_speed_never_lowers_the_dps(command_skill, supports, level):
+    got = [score("SummonSkeletalSnipersPlayer", None, ("minion_command_skill_cooldown_speed_+%", v), **SNIPE, supports=supports,
+                 command_skill=command_skill, enemy_level=level).dps for v in (0, 100, 400)]
+    assert all(b >= a * (1 - F(1, 10 ** 9)) for a, b in zip(got, got[1:]))
+    assert got[0] >= score("SummonSkeletalSnipersPlayer", None, count=3, supports=supports, enemy_level=level).dps
+
+
+def test_the_best_rate_is_found_between_the_ends():
+    assert float(ms._best_rate(lambda x: -(x - F(3, 10)) ** 2, F(1))) == pytest.approx(0.3, abs=1e-6)
+    assert ms._best_rate(lambda x: x, F(1, 4)) == F(1, 4) and ms._best_rate(lambda x: -x, F(1)) == 0 == ms._best_rate(lambda x: F(1), F(1))
+
+
+def test_the_commanded_minion_adds_no_basic_hit_to_the_ailments(monkeypatch):
+    """The hits that ignite, shock and stun are the basic attacks left after the command's use time."""
+    rates, real = [], ms._on_enemy
+    monkeypatch.setattr(ms, "_on_enemy", lambda *a: rates.append(a[5]) or real(*a))
+    out = score("SummonSkeletalSnipersPlayer", None, **SNIPE, force_command=True)
+    attacks = 1 / out.minion["attack_s"]
+    assert rates == [attacks * (3 - out.command["uses_per_s"] * out.command["use_s"]), 3 * attacks]
 
 
 def test_an_effect_with_its_own_base_damage_is_refused():
@@ -185,6 +265,35 @@ def test_the_temporary_limit_adds_to_the_limit_and_the_dps():
     a, b = score(), score("RaiseZombiePlayer", ZOMBIE, ("temporary_minion_limit_+", 2))
     assert (a.limit, b.limit, b.count) == (10, 12, 12) and b.minion_dps > a.minion_dps
     assert score("SummonSkeletalWarriorsPlayer", WARRIOR, ("temporary_minion_limit_+", 2)).limit is None
+
+
+def test_a_count_above_the_limit_is_refused():
+    out = SCORER.score_minions(build(), ENEMY, ms.Scenario("RaiseZombiePlayer", 10, count=11))
+    assert out.status == "refused" and "above the limit of 10" in out.reasons[0]
+    assert score(count=10).count == 10
+
+
+def test_a_duration_of_nothing_leaves_no_minion():
+    for less in (-100, -150):
+        out = score("RaiseZombiePlayer", None, ("base_minion_duration_+%", less))
+        assert (out.count, out.duration_s, out.minion_dps) == (0, 0, 0) and any("duration is 0" in n for n in out.notes)
+    assert ms.uptime(2, 1.0, None, 0.0, 0.0) == 0.0
+
+
+def test_the_general_skill_duration_reaches_minions_and_shades():
+    """(base + added) x (100 + own + general) / 100 x finals, rounded: the rule `combat.curses` reads too."""
+    rows = [("d", "skill_effect_duration_+%", 20), ("d", "passive_mastery_more_skill_effect_duration_+%_final", 10),
+            ("d", "skill_effect_duration_per_100_int", 100), ("d", "curse_skill_effect_duration_+%", 500)]
+    ms_, used, skipped = ms.skill_duration(6000, rows, (), {"intelligence": 250}, {}, 30)
+    assert ms_ == 10230 and len(used) == 3 and not skipped  # 6200 x 1.5 x 1.1
+    assert ms.skill_duration(6000, [("d", "chaos_skill_effect_duration_+%", 50)], (), {}, {})[0] == 6000
+    assert ms.skill_duration(6000, [("d", "chaos_skill_effect_duration_+%", 50)], ("Chaos",), {}, {})[0] == 9000
+    assert "tribute" in ms.skill_duration(6000, [("d", "skill_effect_duration_+%_per_10_tribute", 1)], (), {}, {})[2][0][3]
+    # 20 s, in whole server ticks of 33 ms
+    assert score().duration_s == F(20031, 1000) and score("RaiseZombiePlayer", None, ("skill_effect_duration_+%", 50)).duration_s == F(30030, 1000)
+    assert score(supports=("ProlongedDurationSupportPlayer",)).duration_s == F(26004, 1000)
+    assert shaded(("skill_effect_duration_+%", 25), ("shade_duration_+%", 25)).shades["lifetime_s"] == 9
+    assert shaded(supports=("ProlongedDurationSupportPlayer",)).shades["lifetime_s"] == F(78, 10)
 
 
 def test_the_revive_time_is_the_base_over_the_speed():
@@ -226,6 +335,16 @@ def test_infernal_legion_burns_the_enemy_and_the_minion():
     assert on.minion["survival"]["seconds"] < out.minion["survival"]["seconds"]
 
 
+def test_a_companion_gets_evasion_from_its_summoner():
+    key = "companion_evasion_rating_+_per_10_summoner_evasion_rating"
+    support = next(k for k, v in MODEL["supports"].items() if key in v)
+    m = read("WolfPackPlayer", supports=(support,))
+    assert m.get("evasion_flat") == MODEL["supports"][support][key] > 0
+    one = lambda x: ms.pools(DATA, WOLF, 20, x, SCORER.rules, MODEL["popups"], facts=FACTS).evasion  # noqa: E731
+    assert one(m) - one(read("WolfPackPlayer")) == 100 * m.get("evasion_flat")  # 1000 evasion: 100 steps of 10
+    assert read("RaiseZombiePlayer", supports=(support,)).get("evasion_flat") == 0
+
+
 def test_a_companion_takes_its_share_before_the_player():
     out = score("WolfPackPlayer", WOLF)
     held = score("WolfPackPlayer", WOLF, ("companion_takes_%_damage_before_you", 30))
@@ -256,11 +375,16 @@ def test_shades_take_hits_until_their_life_or_lifetime_ends():
 # ---- without a variety, refusals, the default score ------------------------------------------------------------------------------
 
 def test_without_a_variety_the_factors_times_and_limits_are_scored():
-    out = score("SummonSkeletalWarriorsPlayer", None, ("minion_damage_+%", 50), ("minion_maximum_life_+%", 20), ("minion_resummon_speed_+%", 25),
+    out = score("SummonSpectrePlayer", None, ("minion_damage_+%", 50), ("minion_maximum_life_+%", 20), ("minion_resummon_speed_+%", 25),
                 supports=("SupportFeedingFrenzyPlayer",))
-    assert out.factors == {"damage": F(195, 100), "attack_speed": 1, "life": F(6, 5)} and out.revive_s == 6
+    assert out.factors == {"damage": F(195, 100) * F(5, 4), "attack_speed": 1, "life": F(6, 5)} and out.revive_s == 6
     assert out.minion is None and out.minion_dps is None and out.dps == out.player_dps
     assert any("names no variety" in n for n in out.notes)
+
+
+def test_the_client_link_gives_the_variety():
+    assert score("SummonSkeletalWarriorsPlayer", None, count=2).minion["variety"] == WARRIOR
+    assert score("SummonSkeletalWarriorsPlayer", None, count=2).dps == score("SummonSkeletalWarriorsPlayer", WARRIOR, count=2).dps
 
 
 def test_it_needs_its_snapshots_and_changes_no_other_score():
@@ -275,10 +399,12 @@ def test_it_needs_its_snapshots_and_changes_no_other_score():
 
 # ---- every claim moves a result --------------------------------------------------------------------------------------------------
 
-CASES = [("RaiseZombiePlayer", ZOMBIE, {}), ("WolfPackPlayer", WOLF, {"count": 1}), ("SummonSkeletalWarriorsPlayer", WARRIOR, {"count": 3}),
-         ("SummonSkeletalSnipersPlayer", SNIPER, {"count": 3, "command": "GasShotSkeletonSniperMinion"}),
-         ("RagingSpiritsPlayer", SPIRIT, {}), ("RaiseZombiePlayer", ZOMBIE, {"shades": ("CreateShadePlayer", 1, ()), "enemy": FAST})]
-HELD = {"conditions": mm.CONDITIONS, "counts": {c: 100 for c in mm.COUNTS}}
+# No case declares a variety: the client's link gives it. A stat claimed modeled must move a result without any declared state, count,
+# enemy level, command or shades.
+CASES = [("RaiseZombiePlayer", {}), ("WolfPackPlayer", {"count": 1}), ("SummonSkeletalWarriorsPlayer", {"count": 3}),
+         ("SummonSkeletalSnipersPlayer", {"count": 3, "command": "GasShotSkeletonSniperMinion"}),
+         ("RagingSpiritsPlayer", {}), ("RaiseZombiePlayer", {"shades": ("CreateShadePlayer", 1, ()), "enemy": FAST})]
+HELD = {"conditions": mm.CONDITIONS, "counts": {c: 100 for c in mm.COUNTS}, "enemy_level": 20}
 WITH = {"minion_life_recovery_rate_+%": ("minion_life_regeneration_rate_per_minute_%", 600)}  # what a stat needs beside it
 WITH.update({f"minion_base_maximum_{e}_damage_resistance_%": ("minion_elemental_resistance_%", 90) for e in mm.ELEMENTS})
 WITH["minion_maximum_all_elemental_resistances_%"] = ("minion_elemental_resistance_%", 90)
@@ -295,18 +421,18 @@ _seen = {}
 def result(case, stats, held):
     key = (case, stats, held)
     if key not in _seen:
-        skill, variety, kw = CASES[case]
-        o = score(skill, variety, *stats, **{**kw, **(HELD if held else {})})
+        skill, kw = CASES[case]
+        o = score(skill, None, *stats, **{**kw, **(HELD if held else {"enemy_level": None})})
         s = o.minion["survival"]
         _seen[key] = (o.dps, o.dps_attacked, o.damage_per_summon, o.limit, o.revive_s, s["seconds"], s["taken_per_hit"], s["life"], o.spirit,
-                      o.player["time_to_death"], str(o.command))
+                      o.player["time_to_death"])
     return _seen[key]
 
 
 def moves(stat, held):
     """held: with every state and count, and the cases that declare a command or shades; else only what the build and its summon give."""
     beside = (WITH[stat],) if stat in WITH else ()
-    cases = [c for c, (_, _, kw) in enumerate(CASES) if held or not {"command", "shades"} & set(kw)]
+    cases = [c for c, (_, kw) in enumerate(CASES) if held or not {"command", "shades"} & set(kw)]
     return any(result(c, beside + ((stat, v),), held) != result(c, beside, held) for v in (30, 200) for c in cases)
 
 
