@@ -12,8 +12,9 @@ base of 1 poison is a client value (0x2763da0), not a model choice.
 
 `score_ailments` also reads the 34 stats of that vocabulary that need no kind of skill, condition or count (#388): more magnitude, chance and
 duration, each ailment's own chance and faster damage, `ailment_effect_+%`, `poison_chance_+%`. Before, it left them unread (listed in the
-community score's unread stats): 50 percent increased and 30 percent more poison magnitude gave x 1.5, the client gives x 1.95 (0x28147d0). The
-limited ones are listed in `skipped` as "read by score_dot only". The stats of supports, and the main skill's own
+community score's unread stats): 50 percent increased and 30 percent more poison magnitude gave x 1.5, the client gives x 1.95 (0x28147d0). A
+skill's own damage over time and Decay damage take the dot multipliers and the more damage of that vocabulary too: 100 a second with 50 percent
+increased and 30 percent more is 195, not 150. The limited ones are listed in `skipped` as "read by score_dot only". The stats of supports, and the main skill's own
 stats among the new ones (`active_skill_poison_effect_+%_final` and the like), are read by `score_dot` only; `score_ailments` does not list the
 skill's own.
 

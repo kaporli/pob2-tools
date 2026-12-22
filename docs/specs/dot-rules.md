@@ -32,6 +32,24 @@ RVAs are for build 27491293. Increases of one line add up; "more" factors multip
 The client's ailment damage estimates (0x28136b0, 0x2813f00, 0x28147d0) use the magnitude only: dot multipliers and `damage_over_time_+%` do
 not reach ignite, bleeding or poison. A "per 10", "per 12" or "per 100" stat counts whole steps: the client divides first, then multiplies.
 
+Skill damage over time also takes the more damage that hits take, 19 stats (`HIT_MORE`): all damage 0x26b76a0; physical 0x26c9c30; elemental
+0x26cd3c0; fire, cold, lightning 0x26cf5e0, 0x26d1d80, 0x26d3c60; spell 0x26c1790 and projectile 0x26ad5c0 when the skill's stat set says that
+spell or projectile modifiers apply (0x26c8c60). That function divides `support_controlled_destruction_spell_damage_+%_final` out again, so it is
+not read. A support that holds one of the 19 changes the hit: it is never taken out of the hit, so it counts only when the hit catalog reads it.
+
+Each of those client functions returns a whole percent, rounded half away from zero, and passes it on: the group of kinds of skill
+(0x26b47a0) into all damage (0x26b76a0), spell and projectile into the skill's own factor (0x26c8c60). The damage per minute is a whole number
+too (0x26d6d30, 0x26d8780, 0x26e0be0). Both scores round the same way (`combat.dot_damage.more`): 13 and 13 percent more give 28 percent.
+
+**Damage with a condition or count.** `combat.dot_damage` takes these rows from the hit model (nodes, items, jewels, supports), so one declared
+condition or count (`Build.conditions`, `Build.counts`) moves the hit and the damage over time together: on low Life, per charge, per Combo,
+while Leeching, for Channelling Skills. A counted row stops at the cap its text states, the smaller of the cap and value x count. What changes
+no number is in `DotScore.skipped` with a reason, and `DotScore.unread` holds the part of it that may change the damage in the client: a condition
+or count nobody declared, a stat behind a gate no model here has (minion, companion and thorns modifiers that reach the player, buffs that give
+damage), and the skill's own stats that are not read (Incinerate per stage, Vine Arrow while wet, Tornado, Contagion after a spread). A stat no
+damage over time formula of the client names (melee, area) is marked as for hits only. Unread rows lower the coverage.
+The client reads `attack_damage_+%_while_moving` for every skill, its text says attacks: the text is followed.
+
 Popup rules: a chance stops at 100 percent unless it can surpass it (Surpassing); Recently is 4 seconds; Aggravated Bleeding deals the moving
 damage and gains nothing on a moving target (Aggravate); `no_extra_bleeding_damage_while_moving` and `bleeding_stacks_up_to_x_times` take that extra
 damage away (their texts), for a moving target and for Aggravated Bleeding; Crimson Assault is Aggravated, 1 second base duration, 50 percent more
@@ -105,7 +123,8 @@ not searched for: unverified.
   `your_ailments_deal_damage_faster_%_while_affected_by_malevolence` (one mod).
 * `poison_chance_+%` reaches a build only through `Scenario.stats`: the two mods that hold it are Abyss mods (domain UNVEILED), which the gear
   snapshot and the coverage map leave out.
-* Skill damage over time: the client multiplies all damage, type and skill `_+%_final` families (0x26d6d30, 0x26d8780, 0x26e0be0). Of these only
-  the two supports in the vocabulary are read. `score_ailments` reads none, nor the dot multipliers, nor stats of supports (it names those).
+* Skill damage over time: the rows of `DotScore.unread` (above). `score_ailments` reads no row with a condition for it and names those it has.
+* `score_ailments` does not read the stats of supports; it names them.
 * Strikes that alternate hands (`Build.hands`) are refused. Area damage does not reach skill damage over time.
-* Conditional damage increases reach skill damage over time only when the vocabulary names them.
+* The caps of counted rows: the hit model uses whole steps under the cap, the client the smaller of the cap and the product (4 percent each up to 50:
+  48 or 50). Damage over time follows the client; the hit model is unchanged.
