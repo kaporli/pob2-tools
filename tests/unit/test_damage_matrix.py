@@ -363,6 +363,7 @@ def test_a_support_only_these_stats_kept_out():
     rep = run(eng, supports=(("Added", 1),))
     assert ranges(rep)["fire"] == base.get("fire", 0) + sum(base.values()) * F(1, 4)
     assert run(engine(), supports=(("Added", 1),)).status == "unsupported"
+    assert eng.has_support("Added", 1) and not engine().has_support("Added", 1)  # `score_dot` leaves it to the hit
     barred = engine(snap(supports=[{**FIRE_ADDED, "excluded": ["Attack"]}]))
     assert "does not support" in run(barred, supports=(("Added", 1),)).gaps[0]
 

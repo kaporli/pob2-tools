@@ -47,12 +47,12 @@ A Witch with Fireball 20, 40% fire resistance, with the enemy debuffs (#378) als
 
 ## Coverage
 
-One cached collection of the live client, analysed with the code of main 415182f (it gives main's own record, 9763 units) and with this branch.
+One cached collection of the live client, analysed with the code of main 701f1e8 (it gives main's own record, 10225 units) and with this branch.
 
 | | main | this branch |
 |---|---|---|
 | penetration and conversion, modeled units | 73 of 617 (11.8%) | 396 of 609 (65.0%) |
-| overall, modeled units of 28867 | 9763 (33.82%) | 10126 (35.08%) |
+| overall, modeled units of 28867 | 10225 (35.42%) | 10588 (36.68%) |
 
 421 units change, all from missing: 363 to modeled (323 in the family), 44 to conditional, 11 to partial, 3 to declared. 8 units leave the family: a unit that is
 no longer missing is filed by its description. The penetration units of the family "armour break and enemy debuffs" stay with the debuffs model (#378, #393).
