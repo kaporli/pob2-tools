@@ -32,6 +32,9 @@ for Ignite, Bleeding and Poison only. They count when the elemental model claims
 in "damage over time" is life and energy shield regeneration, damage over time taken, ground effects and area or movement stats of skills that
 family rules put there.
 
+With the runes, soul cores and idols read (same collection): bleeding and poison 43.48% (287), ignite and burning 55.53% (206), damage over time 37.20% (138),
+overall 33.87% (9776), partial 2252.
+
 ## Formulas
 
 `scripts/check_dot_formulas.py` with the local table `dot-formulas.json` (not in the repository): each function a term of the model rests on reads
