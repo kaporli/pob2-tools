@@ -217,7 +217,7 @@
    "active": {
     "action": "ParryPlayer"
    },
-   "community_digest": "0100714a9263eb117fdb29cdd125a8cad7176a946478b40a1ef8b5cc061d2ddc",
+   "community_digest": "bdd68c59f57c89008e23be70c024f8b6e521337d753c3b911f8e037b0988d15e",
    "community_total_hits": 1.01184137018,
    "consumed": [
     [
@@ -256,8 +256,8 @@
      75
     ]
    ],
-   "coverage": "8/17",
-   "coverage_before": "2/17",
+   "coverage": "9/17",
+   "coverage_before": "3/17",
    "defence": {
     "active_share": 0.0,
     "always_hits": false,
@@ -277,7 +277,7 @@
      "physical": 0.85
     },
     "blocks_per_landing": 0.22,
-    "blocks_per_s": 0.314285714286,
+    "blocks_per_s": 0.314283804323,
     "damage_kept": {
      "chaos": 0.813,
      "cold": 0.813,
@@ -291,7 +291,7 @@
      "prevented": 43.0,
      "rating": 0
     },
-    "evade": 0.0,
+    "evade": 0.000607715453953,
     "gain_per_block": {
      "energy_shield": 0.0,
      "life": 5.0,
@@ -300,7 +300,7 @@
     "hit_kind": "strike",
     "passive_block": 0.22
    },
-   "digest": "6887af265aa6395904d8f69f1ab887aee0ce5ba74d1d5d4829e99bf66fb3447d",
+   "digest": "0b1fa5cffd18fe1837cdeb4e0875b410c47e8c8a3d460219847e12859664c4f1",
    "dps": "791557565217/100000000000",
    "dps_without": "568932/71875",
    "hit_pct": 84,
@@ -363,11 +363,11 @@
    "skill": "Melee1HMacePlayer",
    "status": "scored",
    "survival": {
-    "ehp": 969.319275268,
-    "hits": 1.2457931704,
+    "ehp": 969.32525554,
+    "hits": 1.24579328233,
     "survives": false,
-    "time_to_death": 0.872055219282,
-    "total_hits": 1.2457931704,
+    "time_to_death": 0.872060599478,
+    "total_hits": 1.2458008564,
     "window_s": 10.0
    },
    "ward": null
@@ -452,968 +452,15 @@
   },
   "buckler_projectile": {
    "active": {
-    "action": "ParryPlayer",
-    "cost_s": 0.75,
-    "downtime": 0.0,
-    "every": 6,
-    "gap_s": 4.2,
-    "multiplier": 1.27234713463,
-    "per_block_pct": 103.611803952,
-    "seconds_to_heavy_stun": null
+    "action": "ParryPlayer"
    },
-   "community_digest": "0100714a9263eb117fdb29cdd125a8cad7176a946478b40a1ef8b5cc061d2ddc",
+   "community_digest": "bdd68c59f57c89008e23be70c024f8b6e521337d753c3b911f8e037b0988d15e",
    "community_total_hits": 1.01184137018,
    "consumed": [
     [
      "passive:440",
      "block_chance_+%",
      5
-    ],
-    [
-     "passive:5083",
-     "parry_stun_threshold_+%_during_parry",
-     20
-    ],
-    [
-     "passive:6900",
-     "additional_maximum_block_%",
-     1
-    ],
-    [
-     "passive:10850",
-     "block_chance_+%",
-     3
-    ],
-    [
-     "passive:10850",
-     "parried_magnitude_+%",
-     5
-    ],
-    [
-     "passive:19288",
-     "keystone_glancing_blows",
-     1
-    ],
-    [
-     "passive:20504",
-     "recover_X_life_on_block",
-     5
-    ],
-    [
-     "passive:20582",
-     "parry_skill_effect_duration_+%",
-     15
-    ],
-    [
-     "passive:52068",
-     "base_block_%_damage_taken",
-     15
-    ],
-    [
-     "passive:52068",
-     "maximum_block_chance_override",
-     75
-    ]
-   ],
-   "coverage": "11/17",
-   "coverage_before": "2/17",
-   "defence": {
-    "active_share": 0.166666666667,
-    "always_hits": false,
-    "block": {
-     "chance": 22,
-     "effective": 22,
-     "effective_maximum": 75,
-     "maximum": 75,
-     "uncapped": 22
-    },
-    "blockable": true,
-    "blocked_share": {
-     "chaos": 0.85,
-     "cold": 0.85,
-     "fire": 0.85,
-     "lightning": 0.85,
-     "physical": 0.85
-    },
-    "blocks_per_landing": 0.35,
-    "blocks_per_s": 0.5,
-    "damage_kept": {
-     "chaos": 0.7025,
-     "cold": 0.7025,
-     "fire": 0.7025,
-     "lightning": 0.7025,
-     "physical": 0.7025
-    },
-    "deflect": {
-     "chance": 0,
-     "effective": 0,
-     "prevented": 43.0,
-     "rating": 0
-    },
-    "evade": 0.0,
-    "gain_per_block": {
-     "energy_shield": 0.0,
-     "life": 5.0,
-     "mana": 0.0
-    },
-    "hit_kind": "projectile",
-    "passive_block": 0.22
-   },
-   "digest": "41fafdd81be0bccba403c0f3957500c85c33a1381ffc8b03b24603d95c1bbef1",
-   "dps": "31473/3125",
-   "dps_without": "568932/71875",
-   "hit_pct": 84,
-   "moved": [
-    [
-     "passive:440",
-     "block_chance_+%",
-     5,
-     "unapplied row BlockChance"
-    ],
-    [
-     "passive:5083",
-     "parry_stun_threshold_+%_during_parry",
-     20,
-     "unapplied row StunThreshold"
-    ],
-    [
-     "passive:6900",
-     "additional_maximum_block_%",
-     1,
-     "unapplied row BlockChanceMax"
-    ],
-    [
-     "passive:10850",
-     "block_chance_+%",
-     3,
-     "unapplied row BlockChance"
-    ],
-    [
-     "passive:10850",
-     "parried_magnitude_+%",
-     5,
-     "unapplied row ParriedDebuffMagnitude"
-    ],
-    [
-     "passive:20504",
-     "recover_X_life_on_block",
-     5,
-     "unapplied row LifeRecoverFlat"
-    ],
-    [
-     "passive:20582",
-     "parry_skill_effect_duration_+%",
-     15,
-     "unapplied row ParriedDebuffDuration"
-    ],
-    [
-     "passive:52068",
-     "base_block_%_damage_taken",
-     15,
-     "unread stat"
-    ],
-    [
-     "passive:52068",
-     "maximum_block_chance_override",
-     75,
-     "unread stat"
-    ]
-   ],
-   "parried": {
-    "duration_s": 2.3,
-    "helps": true,
-    "more_pct": 52
-   },
-   "picked_not_consumed": [
-    "base_damage_%_deflected",
-    "base_deflection_rating_%_of_evasion_rating",
-    "deflection_rating_+%",
-    "maximum_ward_+%"
-   ],
-   "ranked": false,
-   "reasons": [],
-   "rule": "client-score/1+round3+mages-legacy+options+block/1",
-   "schema": "evaluation.block_score/1",
-   "skill": "Melee1HMacePlayer",
-   "status": "scored",
-   "survival": {
-    "ehp": 1122.43564985,
-    "hits": 1.44258213209,
-    "survives": false,
-    "time_to_death": 1.00980749247,
-    "total_hits": 1.44258213209,
-    "window_s": 10.0
-   },
-   "ward": null
-  },
-  "buckler_spell": {
-   "active": {
-    "action": null
-   },
-   "community_digest": "0100714a9263eb117fdb29cdd125a8cad7176a946478b40a1ef8b5cc061d2ddc",
-   "community_total_hits": 1.01184137018,
-   "consumed": [
-    [
-     "passive:19288",
-     "keystone_glancing_blows",
-     1
-    ]
-   ],
-   "coverage": "2/17",
-   "coverage_before": "2/17",
-   "defence": {
-    "active_share": 0.0,
-    "always_hits": false,
-    "block": null,
-    "blockable": true,
-    "blocked_share": {
-     "chaos": 0.85,
-     "cold": 0.85,
-     "fire": 0.85,
-     "lightning": 0.85,
-     "physical": 0.85
-    },
-    "blocks_per_landing": 0.0,
-    "blocks_per_s": 0.0,
-    "damage_kept": {
-     "chaos": 1.0,
-     "cold": 1.0,
-     "fire": 1.0,
-     "lightning": 1.0,
-     "physical": 1.0
-    },
-    "deflect": null,
-    "evade": 0.0,
-    "gain_per_block": {
-     "energy_shield": 0.0,
-     "life": 5.0,
-     "mana": 0.0
-    },
-    "hit_kind": "spell",
-    "passive_block": 0.0
-   },
-   "digest": "2bb0cc43b64f150b9021eeef1b7f7115f7b228ec8316bcf3c69a6829f09702f0",
-   "dps": "791557565217/100000000000",
-   "dps_without": "568932/71875",
-   "hit_pct": 84,
-   "moved": [],
-   "parried": null,
-   "picked_not_consumed": [
-    "additional_maximum_block_%",
-    "base_block_%_damage_taken",
-    "base_damage_%_deflected",
-    "base_deflection_rating_%_of_evasion_rating",
-    "block_chance_+%",
-    "deflection_rating_+%",
-    "maximum_ward_+%",
-    "parried_magnitude_+%",
-    "parry_skill_effect_duration_+%",
-    "parry_stun_threshold_+%_during_parry",
-    "recover_X_life_on_block"
-   ],
-   "ranked": false,
-   "reasons": [],
-   "rule": "client-score/1+round3+mages-legacy+options+block/1",
-   "schema": "evaluation.block_score/1",
-   "skill": "Melee1HMacePlayer",
-   "status": "scored",
-   "survival": {
-    "ehp": 787.28746226,
-    "hits": 1.01184137018,
-    "survives": false,
-    "time_to_death": 0.708288959124,
-    "total_hits": 1.01184137018,
-    "window_s": 10.0
-   },
-   "ward": null
-  },
-  "buckler_strike": {
-   "active": {
-    "action": "ParryPlayer",
-    "cost_s": 0.75,
-    "downtime": 0.138850939028,
-    "every": 6,
-    "gap_s": 4.2,
-    "multiplier": 1.09568054022,
-    "per_block_pct": 137.803699256,
-    "seconds_to_heavy_stun": 18.6059035754
-   },
-   "community_digest": "0100714a9263eb117fdb29cdd125a8cad7176a946478b40a1ef8b5cc061d2ddc",
-   "community_total_hits": 1.01184137018,
-   "consumed": [
-    [
-     "passive:440",
-     "block_chance_+%",
-     5
-    ],
-    [
-     "passive:5083",
-     "parry_stun_threshold_+%_during_parry",
-     20
-    ],
-    [
-     "passive:6900",
-     "additional_maximum_block_%",
-     1
-    ],
-    [
-     "passive:10850",
-     "block_chance_+%",
-     3
-    ],
-    [
-     "passive:10850",
-     "parried_magnitude_+%",
-     5
-    ],
-    [
-     "passive:19288",
-     "keystone_glancing_blows",
-     1
-    ],
-    [
-     "passive:20504",
-     "recover_X_life_on_block",
-     5
-    ],
-    [
-     "passive:20582",
-     "parry_skill_effect_duration_+%",
-     15
-    ],
-    [
-     "passive:52068",
-     "base_block_%_damage_taken",
-     15
-    ],
-    [
-     "passive:52068",
-     "maximum_block_chance_override",
-     75
-    ]
-   ],
-   "coverage": "11/17",
-   "coverage_before": "2/17",
-   "defence": {
-    "active_share": 0.143524843495,
-    "always_hits": false,
-    "block": {
-     "chance": 22,
-     "effective": 22,
-     "effective_maximum": 75,
-     "maximum": 75,
-     "uncapped": 22
-    },
-    "blockable": true,
-    "blocked_share": {
-     "chaos": 0.85,
-     "cold": 0.85,
-     "fire": 0.85,
-     "lightning": 0.85,
-     "physical": 0.85
-    },
-    "blocks_per_landing": 0.305786454385,
-    "blocks_per_s": 0.436837791978,
-    "damage_kept": {
-     "chaos": 0.740081513773,
-     "cold": 0.740081513773,
-     "fire": 0.740081513773,
-     "lightning": 0.740081513773,
-     "physical": 0.740081513773
-    },
-    "deflect": {
-     "chance": 0,
-     "effective": 0,
-     "prevented": 43.0,
-     "rating": 0
-    },
-    "evade": 0.0,
-    "gain_per_block": {
-     "energy_shield": 0.0,
-     "life": 5.0,
-     "mana": 0.0
-    },
-    "hit_kind": "strike",
-    "passive_block": 0.189452793414
-   },
-   "digest": "1cb74069c654325e10aba49ab74c0f991b7d9728bf9ea0b7c9ab5a33759d6589",
-   "dps": "867294220671/100000000000",
-   "dps_without": "568932/71875",
-   "hit_pct": 84,
-   "moved": [
-    [
-     "passive:440",
-     "block_chance_+%",
-     5,
-     "unapplied row BlockChance"
-    ],
-    [
-     "passive:5083",
-     "parry_stun_threshold_+%_during_parry",
-     20,
-     "unapplied row StunThreshold"
-    ],
-    [
-     "passive:6900",
-     "additional_maximum_block_%",
-     1,
-     "unapplied row BlockChanceMax"
-    ],
-    [
-     "passive:10850",
-     "block_chance_+%",
-     3,
-     "unapplied row BlockChance"
-    ],
-    [
-     "passive:10850",
-     "parried_magnitude_+%",
-     5,
-     "unapplied row ParriedDebuffMagnitude"
-    ],
-    [
-     "passive:20504",
-     "recover_X_life_on_block",
-     5,
-     "unapplied row LifeRecoverFlat"
-    ],
-    [
-     "passive:20582",
-     "parry_skill_effect_duration_+%",
-     15,
-     "unapplied row ParriedDebuffDuration"
-    ],
-    [
-     "passive:52068",
-     "base_block_%_damage_taken",
-     15,
-     "unread stat"
-    ],
-    [
-     "passive:52068",
-     "maximum_block_chance_override",
-     75,
-     "unread stat"
-    ]
-   ],
-   "parried": {
-    "duration_s": 2.3,
-    "helps": true,
-    "more_pct": 52
-   },
-   "picked_not_consumed": [
-    "base_damage_%_deflected",
-    "base_deflection_rating_%_of_evasion_rating",
-    "deflection_rating_+%",
-    "maximum_ward_+%"
-   ],
-   "ranked": false,
-   "reasons": [],
-   "rule": "client-score/1+round3+mages-legacy+options+block/1",
-   "schema": "evaluation.block_score/1",
-   "skill": "Melee1HMacePlayer",
-   "status": "scored",
-   "survival": {
-    "ehp": 1065.22924988,
-    "hits": 1.36905904821,
-    "survives": false,
-    "time_to_death": 0.958341333749,
-    "total_hits": 1.36905904821,
-    "window_s": 10.0
-   },
-   "ward": null
-  },
-  "evasion_ward_projectile": {
-   "active": {
-    "action": "ParryPlayer",
-    "cost_s": 0.75,
-    "downtime": 0.0,
-    "every": 6,
-    "gap_s": 4.2,
-    "multiplier": 1.27234713463,
-    "per_block_pct": 102.642080833,
-    "seconds_to_heavy_stun": null
-   },
-   "community_digest": "f901aa8896195b831e1dd6ccc01ae97a85bfa92712eac5b8c0fd64f11aa070f4",
-   "community_total_hits": 1.10219941367,
-   "consumed": [
-    [
-     "passive:331",
-     "base_deflection_rating_%_of_evasion_rating",
-     4
-    ],
-    [
-     "passive:440",
-     "block_chance_+%",
-     5
-    ],
-    [
-     "passive:5083",
-     "parry_stun_threshold_+%_during_parry",
-     20
-    ],
-    [
-     "passive:6900",
-     "additional_maximum_block_%",
-     1
-    ],
-    [
-     "passive:10850",
-     "block_chance_+%",
-     3
-    ],
-    [
-     "passive:10850",
-     "parried_magnitude_+%",
-     5
-    ],
-    [
-     "passive:19288",
-     "keystone_glancing_blows",
-     1
-    ],
-    [
-     "passive:20504",
-     "recover_X_life_on_block",
-     5
-    ],
-    [
-     "passive:20582",
-     "parry_skill_effect_duration_+%",
-     15
-    ],
-    [
-     "passive:34541",
-     "deflection_rating_+%",
-     6
-    ],
-    [
-     "passive:42103",
-     "base_damage_%_deflected",
-     3
-    ],
-    [
-     "passive:52068",
-     "base_block_%_damage_taken",
-     15
-    ],
-    [
-     "passive:52068",
-     "maximum_block_chance_override",
-     75
-    ],
-    [
-     "passive:13317",
-     "maximum_ward_+%",
-     5
-    ]
-   ],
-   "coverage": "14/17",
-   "coverage_before": "2/17",
-   "defence": {
-    "active_share": 0.166666666667,
-    "always_hits": false,
-    "block": {
-     "chance": 22,
-     "effective": 22,
-     "effective_maximum": 75,
-     "maximum": 75,
-     "uncapped": 22
-    },
-    "blockable": true,
-    "blocked_share": {
-     "chaos": 0.85,
-     "cold": 0.85,
-     "fire": 0.85,
-     "lightning": 0.85,
-     "physical": 0.85
-    },
-    "blocks_per_landing": 0.35,
-    "blocks_per_s": 0.5,
-    "damage_kept": {
-     "chaos": 0.7025,
-     "cold": 0.7025,
-     "fire": 0.7025,
-     "lightning": 0.7025,
-     "physical": 0.7025
-    },
-    "deflect": {
-     "chance": 0,
-     "effective": 0,
-     "prevented": 43.0,
-     "rating": 29
-    },
-    "evade": 0.0,
-    "gain_per_block": {
-     "energy_shield": 0.0,
-     "life": 5.0,
-     "mana": 0.0
-    },
-    "hit_kind": "projectile",
-    "passive_block": 0.22
-   },
-   "digest": "822dcb5cb98b44e1202e2609308b98f15bb78fedda894aa73008e8d0b2a45f42",
-   "dps": "31473/3125",
-   "dps_without": "568932/71875",
-   "hit_pct": 84,
-   "moved": [
-    [
-     "passive:331",
-     "base_deflection_rating_%_of_evasion_rating",
-     4,
-     "unapplied row DeflectionFromEvasion"
-    ],
-    [
-     "passive:440",
-     "block_chance_+%",
-     5,
-     "unapplied row BlockChance"
-    ],
-    [
-     "passive:5083",
-     "parry_stun_threshold_+%_during_parry",
-     20,
-     "unapplied row StunThreshold"
-    ],
-    [
-     "passive:6900",
-     "additional_maximum_block_%",
-     1,
-     "unapplied row BlockChanceMax"
-    ],
-    [
-     "passive:10850",
-     "block_chance_+%",
-     3,
-     "unapplied row BlockChance"
-    ],
-    [
-     "passive:10850",
-     "parried_magnitude_+%",
-     5,
-     "unapplied row ParriedDebuffMagnitude"
-    ],
-    [
-     "passive:20504",
-     "recover_X_life_on_block",
-     5,
-     "unapplied row LifeRecoverFlat"
-    ],
-    [
-     "passive:20582",
-     "parry_skill_effect_duration_+%",
-     15,
-     "unapplied row ParriedDebuffDuration"
-    ],
-    [
-     "passive:42103",
-     "base_damage_%_deflected",
-     3,
-     "unread stat"
-    ],
-    [
-     "passive:52068",
-     "base_block_%_damage_taken",
-     15,
-     "unread stat"
-    ],
-    [
-     "passive:52068",
-     "maximum_block_chance_override",
-     75,
-     "unread stat"
-    ],
-    [
-     "passive:13317",
-     "maximum_ward_+%",
-     5,
-     "unapplied row WardMax"
-    ]
-   ],
-   "parried": {
-    "duration_s": 2.3,
-    "helps": true,
-    "more_pct": 52
-   },
-   "picked_not_consumed": [],
-   "ranked": false,
-   "reasons": [],
-   "rule": "client-score/1+round3+mages-legacy+options+block/1",
-   "schema": "evaluation.block_score/1",
-   "skill": "Melee1HMacePlayer",
-   "status": "scored",
-   "survival": {
-    "ehp": 1346.9210054,
-    "hits": 1.73109627799,
-    "survives": false,
-    "time_to_death": 1.21176739459,
-    "total_hits": 1.73109627799,
-    "window_s": 10.0
-   },
-   "ward": {
-    "as_life": 211.0,
-    "maximum": 211,
-    "not_read": [],
-    "regen_per_s": 10.55
-   }
-  },
-  "evasion_ward_strike": {
-   "active": {
-    "action": "ParryPlayer",
-    "cost_s": 0.75,
-    "downtime": 0.134284020327,
-    "every": 6,
-    "gap_s": 4.2,
-    "multiplier": 1.10149124614,
-    "per_block_pct": 136.513967508,
-    "seconds_to_heavy_stun": 19.3407073507
-   },
-   "community_digest": "f901aa8896195b831e1dd6ccc01ae97a85bfa92712eac5b8c0fd64f11aa070f4",
-   "community_total_hits": 1.10219941367,
-   "consumed": [
-    [
-     "passive:331",
-     "base_deflection_rating_%_of_evasion_rating",
-     4
-    ],
-    [
-     "passive:440",
-     "block_chance_+%",
-     5
-    ],
-    [
-     "passive:5083",
-     "parry_stun_threshold_+%_during_parry",
-     20
-    ],
-    [
-     "passive:6900",
-     "additional_maximum_block_%",
-     1
-    ],
-    [
-     "passive:10850",
-     "block_chance_+%",
-     3
-    ],
-    [
-     "passive:10850",
-     "parried_magnitude_+%",
-     5
-    ],
-    [
-     "passive:19288",
-     "keystone_glancing_blows",
-     1
-    ],
-    [
-     "passive:20504",
-     "recover_X_life_on_block",
-     5
-    ],
-    [
-     "passive:20582",
-     "parry_skill_effect_duration_+%",
-     15
-    ],
-    [
-     "passive:34541",
-     "deflection_rating_+%",
-     6
-    ],
-    [
-     "passive:42103",
-     "base_damage_%_deflected",
-     3
-    ],
-    [
-     "passive:52068",
-     "base_block_%_damage_taken",
-     15
-    ],
-    [
-     "passive:52068",
-     "maximum_block_chance_override",
-     75
-    ],
-    [
-     "passive:13317",
-     "maximum_ward_+%",
-     5
-    ]
-   ],
-   "coverage": "14/17",
-   "coverage_before": "2/17",
-   "defence": {
-    "active_share": 0.144285996612,
-    "always_hits": false,
-    "block": {
-     "chance": 22,
-     "effective": 22,
-     "effective_maximum": 75,
-     "maximum": 75,
-     "uncapped": 22
-    },
-    "blockable": true,
-    "blocked_share": {
-     "chaos": 0.85,
-     "cold": 0.85,
-     "fire": 0.85,
-     "lightning": 0.85,
-     "physical": 0.85
-    },
-    "blocks_per_landing": 0.3072631597,
-    "blocks_per_s": 0.438947371,
-    "damage_kept": {
-     "chaos": 0.738826314255,
-     "cold": 0.738826314255,
-     "fire": 0.738826314255,
-     "lightning": 0.738826314255,
-     "physical": 0.738826314255
-    },
-    "deflect": {
-     "chance": 0,
-     "effective": 0,
-     "prevented": 43.0,
-     "rating": 29
-    },
-    "evade": 0.0,
-    "gain_per_block": {
-     "energy_shield": 0.0,
-     "life": 5.0,
-     "mana": 0.0
-    },
-    "hit_kind": "strike",
-    "passive_block": 0.190457515528
-   },
-   "digest": "86296ddcf4129e2a17c581a2d2f1ea1094a8615ab341d7a104e926e07ff661e7",
-   "dps": "108986716113/12500000000",
-   "dps_without": "568932/71875",
-   "hit_pct": 84,
-   "moved": [
-    [
-     "passive:331",
-     "base_deflection_rating_%_of_evasion_rating",
-     4,
-     "unapplied row DeflectionFromEvasion"
-    ],
-    [
-     "passive:440",
-     "block_chance_+%",
-     5,
-     "unapplied row BlockChance"
-    ],
-    [
-     "passive:5083",
-     "parry_stun_threshold_+%_during_parry",
-     20,
-     "unapplied row StunThreshold"
-    ],
-    [
-     "passive:6900",
-     "additional_maximum_block_%",
-     1,
-     "unapplied row BlockChanceMax"
-    ],
-    [
-     "passive:10850",
-     "block_chance_+%",
-     3,
-     "unapplied row BlockChance"
-    ],
-    [
-     "passive:10850",
-     "parried_magnitude_+%",
-     5,
-     "unapplied row ParriedDebuffMagnitude"
-    ],
-    [
-     "passive:20504",
-     "recover_X_life_on_block",
-     5,
-     "unapplied row LifeRecoverFlat"
-    ],
-    [
-     "passive:20582",
-     "parry_skill_effect_duration_+%",
-     15,
-     "unapplied row ParriedDebuffDuration"
-    ],
-    [
-     "passive:42103",
-     "base_damage_%_deflected",
-     3,
-     "unread stat"
-    ],
-    [
-     "passive:52068",
-     "base_block_%_damage_taken",
-     15,
-     "unread stat"
-    ],
-    [
-     "passive:52068",
-     "maximum_block_chance_override",
-     75,
-     "unread stat"
-    ],
-    [
-     "passive:13317",
-     "maximum_ward_+%",
-     5,
-     "unapplied row WardMax"
-    ]
-   ],
-   "parried": {
-    "duration_s": 2.3,
-    "helps": true,
-    "more_pct": 52
-   },
-   "picked_not_consumed": [],
-   "ranked": false,
-   "reasons": [],
-   "rule": "client-score/1+round3+mages-legacy+options+block/1",
-   "schema": "evaluation.block_score/1",
-   "skill": "Melee1HMacePlayer",
-   "status": "scored",
-   "survival": {
-    "ehp": 1280.49293295,
-    "hits": 1.64572127194,
-    "survives": false,
-    "time_to_death": 1.15200489036,
-    "total_hits": 1.64572127194,
-    "window_s": 10.0
-   },
-   "ward": {
-    "as_life": 211.0,
-    "maximum": 211,
-    "not_read": [],
-    "regen_per_s": 10.55
-   }
-  },
-  "tower_raised": {
-   "active": {
-    "action": "ShieldBlockPlayer",
-    "cost_s": 0.55,
-    "downtime": 0.267183480283,
-    "every": 4,
-    "gap_s": 2.8,
-    "multiplier": 0.588870417629,
-    "per_block_pct": 99.2186634645,
-    "seconds_to_heavy_stun": 8.22823909928
-   },
-   "community_digest": "519019792397e9f8b912dbf23b159ca9372091207fcd064a596716dd7c2beb8e",
-   "community_total_hits": 1.01184137018,
-   "consumed": [
-    [
-     "passive:440",
-     "block_chance_+%",
-     5
-    ],
-    [
-     "passive:5083",
-     "parry_stun_threshold_+%_during_parry",
-     20
     ],
     [
      "passive:6900",
@@ -1447,9 +494,816 @@
     ]
    ],
    "coverage": "9/17",
-   "coverage_before": "2/17",
+   "coverage_before": "3/17",
    "defence": {
-    "active_share": 0.183204129929,
+    "active_share": 0.0,
+    "always_hits": false,
+    "block": {
+     "chance": 22,
+     "effective": 22,
+     "effective_maximum": 75,
+     "maximum": 75,
+     "uncapped": 22
+    },
+    "blockable": true,
+    "blocked_share": {
+     "chaos": 0.85,
+     "cold": 0.85,
+     "fire": 0.85,
+     "lightning": 0.85,
+     "physical": 0.85
+    },
+    "blocks_per_landing": 0.22,
+    "blocks_per_s": 0.314283804323,
+    "damage_kept": {
+     "chaos": 0.813,
+     "cold": 0.813,
+     "fire": 0.813,
+     "lightning": 0.813,
+     "physical": 0.813
+    },
+    "deflect": {
+     "chance": 0,
+     "effective": 0,
+     "prevented": 43.0,
+     "rating": 0
+    },
+    "evade": 0.000607715453953,
+    "gain_per_block": {
+     "energy_shield": 0.0,
+     "life": 5.0,
+     "mana": 0.0
+    },
+    "hit_kind": "projectile",
+    "passive_block": 0.22
+   },
+   "digest": "1db1267007200148357eb44163343cb62ad412058932aef5074fddc591c37e7e",
+   "dps": "791557565217/100000000000",
+   "dps_without": "568932/71875",
+   "hit_pct": 84,
+   "moved": [
+    [
+     "passive:440",
+     "block_chance_+%",
+     5,
+     "unapplied row BlockChance"
+    ],
+    [
+     "passive:6900",
+     "additional_maximum_block_%",
+     1,
+     "unapplied row BlockChanceMax"
+    ],
+    [
+     "passive:10850",
+     "block_chance_+%",
+     3,
+     "unapplied row BlockChance"
+    ],
+    [
+     "passive:20504",
+     "recover_X_life_on_block",
+     5,
+     "unapplied row LifeRecoverFlat"
+    ],
+    [
+     "passive:52068",
+     "base_block_%_damage_taken",
+     15,
+     "unread stat"
+    ],
+    [
+     "passive:52068",
+     "maximum_block_chance_override",
+     75,
+     "unread stat"
+    ]
+   ],
+   "parried": {
+    "duration_s": 2.3,
+    "helps": true,
+    "more_pct": 52
+   },
+   "picked_not_consumed": [
+    "base_damage_%_deflected",
+    "base_deflection_rating_%_of_evasion_rating",
+    "deflection_rating_+%",
+    "maximum_ward_+%",
+    "parried_magnitude_+%",
+    "parry_skill_effect_duration_+%",
+    "parry_stun_threshold_+%_during_parry"
+   ],
+   "ranked": false,
+   "reasons": [],
+   "rule": "client-score/1+round3+mages-legacy+options+block/1",
+   "schema": "evaluation.block_score/1",
+   "skill": "Melee1HMacePlayer",
+   "status": "scored",
+   "survival": {
+    "ehp": 969.32525554,
+    "hits": 1.24579328233,
+    "survives": false,
+    "time_to_death": 0.872060599478,
+    "total_hits": 1.2458008564,
+    "window_s": 10.0
+   },
+   "ward": null
+  },
+  "buckler_spell": {
+   "active": {
+    "action": null
+   },
+   "community_digest": "bdd68c59f57c89008e23be70c024f8b6e521337d753c3b911f8e037b0988d15e",
+   "community_total_hits": 1.01184137018,
+   "consumed": [
+    [
+     "passive:19288",
+     "keystone_glancing_blows",
+     1
+    ]
+   ],
+   "coverage": "3/17",
+   "coverage_before": "3/17",
+   "defence": {
+    "active_share": 0.0,
+    "always_hits": false,
+    "block": null,
+    "blockable": true,
+    "blocked_share": {
+     "chaos": 0.85,
+     "cold": 0.85,
+     "fire": 0.85,
+     "lightning": 0.85,
+     "physical": 0.85
+    },
+    "blocks_per_landing": 0.0,
+    "blocks_per_s": 0.0,
+    "damage_kept": {
+     "chaos": 1.0,
+     "cold": 1.0,
+     "fire": 1.0,
+     "lightning": 1.0,
+     "physical": 1.0
+    },
+    "deflect": null,
+    "evade": 0.000607715453953,
+    "gain_per_block": {
+     "energy_shield": 0.0,
+     "life": 5.0,
+     "mana": 0.0
+    },
+    "hit_kind": "spell",
+    "passive_block": 0.0
+   },
+   "digest": "c5e28be786365536772d38835d3c73c02457206e3918cfde66a32ce3fb34c56f",
+   "dps": "791557565217/100000000000",
+   "dps_without": "568932/71875",
+   "hit_pct": 84,
+   "moved": [],
+   "parried": null,
+   "picked_not_consumed": [
+    "additional_maximum_block_%",
+    "base_block_%_damage_taken",
+    "base_damage_%_deflected",
+    "base_deflection_rating_%_of_evasion_rating",
+    "block_chance_+%",
+    "deflection_rating_+%",
+    "maximum_ward_+%",
+    "parried_magnitude_+%",
+    "parry_skill_effect_duration_+%",
+    "parry_stun_threshold_+%_during_parry",
+    "recover_X_life_on_block"
+   ],
+   "ranked": false,
+   "reasons": [],
+   "rule": "client-score/1+round3+mages-legacy+options+block/1",
+   "schema": "evaluation.block_score/1",
+   "skill": "Melee1HMacePlayer",
+   "status": "scored",
+   "survival": {
+    "ehp": 787.292319476,
+    "hits": 1.01184146109,
+    "survives": false,
+    "time_to_death": 0.708293328955,
+    "total_hits": 1.01184761279,
+    "window_s": 10.0
+   },
+   "ward": null
+  },
+  "buckler_strike": {
+   "active": {
+    "action": "ParryPlayer"
+   },
+   "community_digest": "bdd68c59f57c89008e23be70c024f8b6e521337d753c3b911f8e037b0988d15e",
+   "community_total_hits": 1.01184137018,
+   "consumed": [
+    [
+     "passive:440",
+     "block_chance_+%",
+     5
+    ],
+    [
+     "passive:6900",
+     "additional_maximum_block_%",
+     1
+    ],
+    [
+     "passive:10850",
+     "block_chance_+%",
+     3
+    ],
+    [
+     "passive:19288",
+     "keystone_glancing_blows",
+     1
+    ],
+    [
+     "passive:20504",
+     "recover_X_life_on_block",
+     5
+    ],
+    [
+     "passive:52068",
+     "base_block_%_damage_taken",
+     15
+    ],
+    [
+     "passive:52068",
+     "maximum_block_chance_override",
+     75
+    ]
+   ],
+   "coverage": "9/17",
+   "coverage_before": "3/17",
+   "defence": {
+    "active_share": 0.0,
+    "always_hits": false,
+    "block": {
+     "chance": 22,
+     "effective": 22,
+     "effective_maximum": 75,
+     "maximum": 75,
+     "uncapped": 22
+    },
+    "blockable": true,
+    "blocked_share": {
+     "chaos": 0.85,
+     "cold": 0.85,
+     "fire": 0.85,
+     "lightning": 0.85,
+     "physical": 0.85
+    },
+    "blocks_per_landing": 0.22,
+    "blocks_per_s": 0.314283804323,
+    "damage_kept": {
+     "chaos": 0.813,
+     "cold": 0.813,
+     "fire": 0.813,
+     "lightning": 0.813,
+     "physical": 0.813
+    },
+    "deflect": {
+     "chance": 0,
+     "effective": 0,
+     "prevented": 43.0,
+     "rating": 0
+    },
+    "evade": 0.000607715453953,
+    "gain_per_block": {
+     "energy_shield": 0.0,
+     "life": 5.0,
+     "mana": 0.0
+    },
+    "hit_kind": "strike",
+    "passive_block": 0.22
+   },
+   "digest": "0b1fa5cffd18fe1837cdeb4e0875b410c47e8c8a3d460219847e12859664c4f1",
+   "dps": "791557565217/100000000000",
+   "dps_without": "568932/71875",
+   "hit_pct": 84,
+   "moved": [
+    [
+     "passive:440",
+     "block_chance_+%",
+     5,
+     "unapplied row BlockChance"
+    ],
+    [
+     "passive:6900",
+     "additional_maximum_block_%",
+     1,
+     "unapplied row BlockChanceMax"
+    ],
+    [
+     "passive:10850",
+     "block_chance_+%",
+     3,
+     "unapplied row BlockChance"
+    ],
+    [
+     "passive:20504",
+     "recover_X_life_on_block",
+     5,
+     "unapplied row LifeRecoverFlat"
+    ],
+    [
+     "passive:52068",
+     "base_block_%_damage_taken",
+     15,
+     "unread stat"
+    ],
+    [
+     "passive:52068",
+     "maximum_block_chance_override",
+     75,
+     "unread stat"
+    ]
+   ],
+   "parried": {
+    "duration_s": 2.3,
+    "helps": true,
+    "more_pct": 52
+   },
+   "picked_not_consumed": [
+    "base_damage_%_deflected",
+    "base_deflection_rating_%_of_evasion_rating",
+    "deflection_rating_+%",
+    "maximum_ward_+%",
+    "parried_magnitude_+%",
+    "parry_skill_effect_duration_+%",
+    "parry_stun_threshold_+%_during_parry"
+   ],
+   "ranked": false,
+   "reasons": [],
+   "rule": "client-score/1+round3+mages-legacy+options+block/1",
+   "schema": "evaluation.block_score/1",
+   "skill": "Melee1HMacePlayer",
+   "status": "scored",
+   "survival": {
+    "ehp": 969.32525554,
+    "hits": 1.24579328233,
+    "survives": false,
+    "time_to_death": 0.872060599478,
+    "total_hits": 1.2458008564,
+    "window_s": 10.0
+   },
+   "ward": null
+  },
+  "evasion_ward_projectile": {
+   "active": {
+    "action": "ParryPlayer"
+   },
+   "community_digest": "7f4a0b90ef2345d968f157a9b8be1cca7d82a5eceaa3201e931915e040a27bcb",
+   "community_total_hits": 1.10219941367,
+   "consumed": [
+    [
+     "passive:331",
+     "base_deflection_rating_%_of_evasion_rating",
+     4
+    ],
+    [
+     "passive:440",
+     "block_chance_+%",
+     5
+    ],
+    [
+     "passive:6900",
+     "additional_maximum_block_%",
+     1
+    ],
+    [
+     "passive:10850",
+     "block_chance_+%",
+     3
+    ],
+    [
+     "passive:19288",
+     "keystone_glancing_blows",
+     1
+    ],
+    [
+     "passive:20504",
+     "recover_X_life_on_block",
+     5
+    ],
+    [
+     "passive:34541",
+     "deflection_rating_+%",
+     6
+    ],
+    [
+     "passive:42103",
+     "base_damage_%_deflected",
+     3
+    ],
+    [
+     "passive:52068",
+     "base_block_%_damage_taken",
+     15
+    ],
+    [
+     "passive:52068",
+     "maximum_block_chance_override",
+     75
+    ],
+    [
+     "passive:13317",
+     "maximum_ward_+%",
+     5
+    ]
+   ],
+   "coverage": "12/17",
+   "coverage_before": "3/17",
+   "defence": {
+    "active_share": 0.0,
+    "always_hits": false,
+    "block": {
+     "chance": 22,
+     "effective": 22,
+     "effective_maximum": 75,
+     "maximum": 75,
+     "uncapped": 22
+    },
+    "blockable": true,
+    "blocked_share": {
+     "chaos": 0.85,
+     "cold": 0.85,
+     "fire": 0.85,
+     "lightning": 0.85,
+     "physical": 0.85
+    },
+    "blocks_per_landing": 0.22,
+    "blocks_per_s": 0.312688593371,
+    "damage_kept": {
+     "chaos": 0.813,
+     "cold": 0.813,
+     "fire": 0.813,
+     "lightning": 0.813,
+     "physical": 0.813
+    },
+    "deflect": {
+     "chance": 0,
+     "effective": 0,
+     "prevented": 43.0,
+     "rating": 29
+    },
+    "evade": 0.508174836636,
+    "gain_per_block": {
+     "energy_shield": 0.0,
+     "life": 5.0,
+     "mana": 0.0
+    },
+    "hit_kind": "projectile",
+    "passive_block": 0.22
+   },
+   "digest": "ad03dae1ca9d08eb5525ee07df465b64fc2502b66a2ace25d601e4bd975d1545",
+   "dps": "791557565217/100000000000",
+   "dps_without": "568932/71875",
+   "hit_pct": 84,
+   "moved": [
+    [
+     "passive:331",
+     "base_deflection_rating_%_of_evasion_rating",
+     4,
+     "unapplied row DeflectionFromEvasion"
+    ],
+    [
+     "passive:440",
+     "block_chance_+%",
+     5,
+     "unapplied row BlockChance"
+    ],
+    [
+     "passive:6900",
+     "additional_maximum_block_%",
+     1,
+     "unapplied row BlockChanceMax"
+    ],
+    [
+     "passive:10850",
+     "block_chance_+%",
+     3,
+     "unapplied row BlockChance"
+    ],
+    [
+     "passive:20504",
+     "recover_X_life_on_block",
+     5,
+     "unapplied row LifeRecoverFlat"
+    ],
+    [
+     "passive:42103",
+     "base_damage_%_deflected",
+     3,
+     "unread stat"
+    ],
+    [
+     "passive:52068",
+     "base_block_%_damage_taken",
+     15,
+     "unread stat"
+    ],
+    [
+     "passive:52068",
+     "maximum_block_chance_override",
+     75,
+     "unread stat"
+    ],
+    [
+     "passive:13317",
+     "maximum_ward_+%",
+     5,
+     "unapplied row WardMax"
+    ]
+   ],
+   "parried": {
+    "duration_s": 2.3,
+    "helps": true,
+    "more_pct": 52
+   },
+   "picked_not_consumed": [
+    "parried_magnitude_+%",
+    "parry_skill_effect_duration_+%",
+    "parry_stun_threshold_+%_during_parry"
+   ],
+   "ranked": false,
+   "reasons": [],
+   "rule": "client-score/1+round3+mages-legacy+options+block/1",
+   "schema": "evaluation.block_score/1",
+   "skill": "Melee1HMacePlayer",
+   "status": "scored",
+   "survival": {
+    "ehp": 1169.32024118,
+    "hits": 1.49520232003,
+    "survives": false,
+    "time_to_death": 1.05198756009,
+    "total_hits": 1.50283937155,
+    "window_s": 10.0
+   },
+   "ward": {
+    "as_life": 211.0,
+    "maximum": 211,
+    "not_read": [],
+    "regen_per_s": 10.55
+   }
+  },
+  "evasion_ward_strike": {
+   "active": {
+    "action": "ParryPlayer"
+   },
+   "community_digest": "7f4a0b90ef2345d968f157a9b8be1cca7d82a5eceaa3201e931915e040a27bcb",
+   "community_total_hits": 1.10219941367,
+   "consumed": [
+    [
+     "passive:331",
+     "base_deflection_rating_%_of_evasion_rating",
+     4
+    ],
+    [
+     "passive:440",
+     "block_chance_+%",
+     5
+    ],
+    [
+     "passive:6900",
+     "additional_maximum_block_%",
+     1
+    ],
+    [
+     "passive:10850",
+     "block_chance_+%",
+     3
+    ],
+    [
+     "passive:19288",
+     "keystone_glancing_blows",
+     1
+    ],
+    [
+     "passive:20504",
+     "recover_X_life_on_block",
+     5
+    ],
+    [
+     "passive:34541",
+     "deflection_rating_+%",
+     6
+    ],
+    [
+     "passive:42103",
+     "base_damage_%_deflected",
+     3
+    ],
+    [
+     "passive:52068",
+     "base_block_%_damage_taken",
+     15
+    ],
+    [
+     "passive:52068",
+     "maximum_block_chance_override",
+     75
+    ],
+    [
+     "passive:13317",
+     "maximum_ward_+%",
+     5
+    ]
+   ],
+   "coverage": "12/17",
+   "coverage_before": "3/17",
+   "defence": {
+    "active_share": 0.0,
+    "always_hits": false,
+    "block": {
+     "chance": 22,
+     "effective": 22,
+     "effective_maximum": 75,
+     "maximum": 75,
+     "uncapped": 22
+    },
+    "blockable": true,
+    "blocked_share": {
+     "chaos": 0.85,
+     "cold": 0.85,
+     "fire": 0.85,
+     "lightning": 0.85,
+     "physical": 0.85
+    },
+    "blocks_per_landing": 0.22,
+    "blocks_per_s": 0.312688593371,
+    "damage_kept": {
+     "chaos": 0.813,
+     "cold": 0.813,
+     "fire": 0.813,
+     "lightning": 0.813,
+     "physical": 0.813
+    },
+    "deflect": {
+     "chance": 0,
+     "effective": 0,
+     "prevented": 43.0,
+     "rating": 29
+    },
+    "evade": 0.508174836636,
+    "gain_per_block": {
+     "energy_shield": 0.0,
+     "life": 5.0,
+     "mana": 0.0
+    },
+    "hit_kind": "strike",
+    "passive_block": 0.22
+   },
+   "digest": "de0c3aba0e50fc53ef7de730b97c10a0bf0ee104b9073c122769429a4c8ddb72",
+   "dps": "791557565217/100000000000",
+   "dps_without": "568932/71875",
+   "hit_pct": 84,
+   "moved": [
+    [
+     "passive:331",
+     "base_deflection_rating_%_of_evasion_rating",
+     4,
+     "unapplied row DeflectionFromEvasion"
+    ],
+    [
+     "passive:440",
+     "block_chance_+%",
+     5,
+     "unapplied row BlockChance"
+    ],
+    [
+     "passive:6900",
+     "additional_maximum_block_%",
+     1,
+     "unapplied row BlockChanceMax"
+    ],
+    [
+     "passive:10850",
+     "block_chance_+%",
+     3,
+     "unapplied row BlockChance"
+    ],
+    [
+     "passive:20504",
+     "recover_X_life_on_block",
+     5,
+     "unapplied row LifeRecoverFlat"
+    ],
+    [
+     "passive:42103",
+     "base_damage_%_deflected",
+     3,
+     "unread stat"
+    ],
+    [
+     "passive:52068",
+     "base_block_%_damage_taken",
+     15,
+     "unread stat"
+    ],
+    [
+     "passive:52068",
+     "maximum_block_chance_override",
+     75,
+     "unread stat"
+    ],
+    [
+     "passive:13317",
+     "maximum_ward_+%",
+     5,
+     "unapplied row WardMax"
+    ]
+   ],
+   "parried": {
+    "duration_s": 2.3,
+    "helps": true,
+    "more_pct": 52
+   },
+   "picked_not_consumed": [
+    "parried_magnitude_+%",
+    "parry_skill_effect_duration_+%",
+    "parry_stun_threshold_+%_during_parry"
+   ],
+   "ranked": false,
+   "reasons": [],
+   "rule": "client-score/1+round3+mages-legacy+options+block/1",
+   "schema": "evaluation.block_score/1",
+   "skill": "Melee1HMacePlayer",
+   "status": "scored",
+   "survival": {
+    "ehp": 1169.32024118,
+    "hits": 1.49520232003,
+    "survives": false,
+    "time_to_death": 1.05198756009,
+    "total_hits": 1.50283937155,
+    "window_s": 10.0
+   },
+   "ward": {
+    "as_life": 211.0,
+    "maximum": 211,
+    "not_read": [],
+    "regen_per_s": 10.55
+   }
+  },
+  "tower_raised": {
+   "active": {
+    "action": "ShieldBlockPlayer",
+    "cost_s": 0.55,
+    "downtime": 0.267857142857,
+    "every": 4,
+    "gap_s": 2.8,
+    "multiplier": 0.588329081633,
+    "per_block_pct": 99.2185622394,
+    "seconds_to_heavy_stun": 8.2
+   },
+   "community_digest": "aa4541f93616ad1a24cf7ef04ab5b1ef92b889ac25cbfc2faf0d2bcad8ee97e8",
+   "community_total_hits": 1.01184137018,
+   "consumed": [
+    [
+     "passive:440",
+     "block_chance_+%",
+     5
+    ],
+    [
+     "passive:5083",
+     "parry_stun_threshold_+%_during_parry",
+     20
+    ],
+    [
+     "passive:6900",
+     "additional_maximum_block_%",
+     1
+    ],
+    [
+     "passive:10850",
+     "block_chance_+%",
+     3
+    ],
+    [
+     "passive:19288",
+     "keystone_glancing_blows",
+     1
+    ],
+    [
+     "passive:20504",
+     "recover_X_life_on_block",
+     5
+    ],
+    [
+     "passive:52068",
+     "base_block_%_damage_taken",
+     15
+    ],
+    [
+     "passive:52068",
+     "maximum_block_chance_override",
+     75
+    ]
+   ],
+   "coverage": "10/17",
+   "coverage_before": "3/17",
+   "defence": {
+    "active_share": 0.183035714286,
     "always_hits": false,
     "block": {
      "chance": 27,
@@ -1466,14 +1320,14 @@
      "lightning": 0.85,
      "physical": 0.85
     },
-    "blocks_per_landing": 0.344815736772,
-    "blocks_per_s": 0.492593909674,
+    "blocks_per_landing": 0.344532183912,
+    "blocks_per_s": 0.492188466521,
     "damage_kept": {
-     "chaos": 0.706906623744,
-     "cold": 0.706906623744,
-     "fire": 0.706906623744,
-     "lightning": 0.706906623744,
-     "physical": 0.706906623744
+     "chaos": 0.707147780393,
+     "cold": 0.707147780393,
+     "fire": 0.707147780393,
+     "lightning": 0.707147780393,
+     "physical": 0.707147780393
     },
     "deflect": {
      "chance": 0,
@@ -1481,17 +1335,17 @@
      "prevented": 43.0,
      "rating": 0
     },
-    "evade": 0.0,
+    "evade": 7.46948122209e-05,
     "gain_per_block": {
      "energy_shield": 0.0,
      "life": 5.0,
      "mana": 0.0
     },
     "hit_kind": "strike",
-    "passive_block": 0.197860460323
+    "passive_block": 0.197678571429
    },
-   "digest": "739afbdf741273f3404b9691185a06ad89ad2801d93a8b15ed1e37519fc2a595",
-   "dps": "466124834007/100000000000",
+   "digest": "c3b009a17e36abe7e7eed926c341f11b3bc2b885dfb9bb8fbb023a9c5edc2e65",
+   "dps": "116424083851/25000000000",
    "dps_without": "568932/71875",
    "hit_pct": 84,
    "moved": [
@@ -1554,11 +1408,11 @@
    "skill": "Melee1HMacePlayer",
    "status": "scored",
    "survival": {
-    "ehp": 1115.41311627,
-    "hits": 1.43355659779,
+    "ehp": 1115.03213754,
+    "hits": 1.43306592947,
     "survives": false,
-    "time_to_death": 1.00348961846,
-    "total_hits": 1.43355659779,
+    "time_to_death": 1.00314686813,
+    "total_hits": 1.43306695447,
     "window_s": 10.0
    },
    "ward": null
@@ -1567,7 +1421,7 @@
    "active": {
     "action": "ShieldBlockPlayer"
    },
-   "community_digest": "519019792397e9f8b912dbf23b159ca9372091207fcd064a596716dd7c2beb8e",
+   "community_digest": "aa4541f93616ad1a24cf7ef04ab5b1ef92b889ac25cbfc2faf0d2bcad8ee97e8",
    "community_total_hits": 1.01184137018,
    "consumed": [
     [
@@ -1606,8 +1460,8 @@
      75
     ]
    ],
-   "coverage": "8/17",
-   "coverage_before": "2/17",
+   "coverage": "9/17",
+   "coverage_before": "3/17",
    "defence": {
     "active_share": 0.0,
     "always_hits": false,
@@ -1627,7 +1481,7 @@
      "physical": 0.85
     },
     "blocks_per_landing": 0.27,
-    "blocks_per_s": 0.385714285714,
+    "blocks_per_s": 0.3857138922,
     "damage_kept": {
      "chaos": 0.7705,
      "cold": 0.7705,
@@ -1641,7 +1495,7 @@
      "prevented": 43.0,
      "rating": 0
     },
-    "evade": 0.0,
+    "evade": 0.000102022182546,
     "gain_per_block": {
      "energy_shield": 0.0,
      "life": 5.0,
@@ -1650,7 +1504,7 @@
     "hit_kind": "strike",
     "passive_block": 0.27
    },
-   "digest": "8b03990db6b537d0b2b37c709d18861e3510fe71d8f594167195544989742b6d",
+   "digest": "a2aa750c928015c20073a04adcd8814d45cea59508dc3f3d95eacd307303c3a2",
    "dps": "791557565217/100000000000",
    "dps_without": "568932/71875",
    "hit_pct": 84,
@@ -1709,11 +1563,11 @@
    "skill": "Melee1HMacePlayer",
    "status": "scored",
    "survival": {
-    "ehp": 1023.01280751,
-    "hits": 1.31480142957,
+    "ehp": 1023.01392131,
+    "hits": 1.31480145042,
     "survives": false,
-    "time_to_death": 0.920361000698,
-    "total_hits": 1.31480142957,
+    "time_to_death": 0.920362002732,
+    "total_hits": 1.31480286105,
     "window_s": 10.0
    },
    "ward": null

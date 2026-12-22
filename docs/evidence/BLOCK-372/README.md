@@ -75,15 +75,16 @@ monster hitting every 0.7 s. "Hits" is the number of enemy hits survived, "cover
 | Case | dps | Hits | Covered |
 |---|---|---|---|
 | Buckler, no passives, Strike | 7.92 to 7.92 | 1.01 to 1.26 | all |
-| Buckler, passives, never Parry | 7.92 to 7.92 | 1.01 to 1.25 | 2 to 8 of 17 |
-| Buckler, passives, Strike, Parry on every 6th hit | 7.92 to 8.67 | 1.01 to 1.37 | 2 to 11 of 17 |
-| The same, Projectile | 7.92 to 10.07 | 1.01 to 1.44 | 2 to 11 of 17 |
-| The same, Spell (not blockable) | 7.92 to 7.92 | 1.01 to 1.01 | 2 to 2 of 17 |
-| Tower shield, Strike | 7.92 to 7.92 | 1.01 to 1.31 | 2 to 8 of 17 |
-| Tower shield raised on every 4th hit | 7.92 to 4.66 | 1.01 to 1.43 | 2 to 9 of 17 |
-| Strike with an evasion body armour and Runic Ward boots | 7.92 to 8.72 | 1.10 to 1.65 | 2 to 14 of 17 |
+| Buckler, passives, Strike or Projectile | 7.92 to 7.92 | 1.01 to 1.25 | 3 to 9 of 17 |
+| The same, Spell (not blockable) | 7.92 to 7.92 | 1.01 to 1.01 | 3 to 3 of 17 |
+| Tower shield, Strike | 7.92 to 7.92 | 1.01 to 1.31 | 3 to 9 of 17 |
+| Tower shield raised on every 4th hit | 7.92 to 4.66 | 1.01 to 1.43 | 3 to 10 of 17 |
+| Buckler, evasion body armour and Runic Ward boots | 7.92 to 7.92 | 1.10 to 1.50 | 3 to 12 of 17 |
 | Buckler with a local block modifier | 7.92 to 7.92 | 1.01 to 1.31 | 0 to all |
 | A skill that always hits | 19.79 to 23.82 | 1.01 to 1.26 | all |
 
-With the evasion and Ward pieces every picked stat is read. No spear can be scored by the engine: the implicit
+This Warrior survives one hit, so nearly every active block fills the Heavy Stun bar and no number of Parries gives more dps: the stats of
+Parry are not read here. `test_the_number_of_parries_is_the_best_of_all` covers builds where Parry pays.
+
+No spear can be scored by the engine: the implicit
 `SpearImplicitDisplaySpearThrow1` has no stat and `catalog.implicits` refuses it. That is outside this change and stays open.
