@@ -89,6 +89,7 @@ class Build:
     triggered_us: int | None = None  # #329, opt-in (`score_triggered`): the time between two uses of a Triggered skill
     base_damage: tuple = ()  # #329, opt-in (`score_triggered`): `HitRequest.base_damage` of a triggered attack without a weapon
     always_hit: bool = False  # #329, opt-in (`score_triggered`): `HitRequest.always_hit`
+    extra_gain: tuple = ()  # #329, opt-in (`score_empowered`): `HitRequest.extra_gain`
     hands: tuple = ()  # opt-in dual wield: the weapon slots a strike alternates between, e.g. ("Weapon 1", "Weapon 2"); see `_score_hands`
 
 
@@ -1566,7 +1567,7 @@ class ClientScorer:
                              distance=build.distance, hand=hand, buffs=buffs, extra_increased=build.extra_increased, extra_more=build.extra_more,
                              speed_pct=build.speed_pct, extra_rows=build.extra_rows,
                              recovery_pct=build.recovery_pct, stored_add=build.stored_add,
-                             triggered_us=build.triggered_us, base_damage=build.base_damage, always_hit=build.always_hit,
+                             triggered_us=build.triggered_us, base_damage=build.base_damage, always_hit=build.always_hit, extra_gain=build.extra_gain,
                              neutral_weapon_stats=((implicits.neutral_for(self.replay.skill_tags(build.skill))
                                                     if build.derive_weapon_neutrals else frozenset()) | build.neutral_weapon_stats))
 

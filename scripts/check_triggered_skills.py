@@ -5,7 +5,7 @@
 Two parts. Parity: each oracle row is scored by `evaluation.triggered_score` on the same plain build and a bare enemy, and the trigger
 rate, the damage of one trigger and the crit chance are compared. Sweep: every triggered skill with a rule is scored on the first of a
 few plain sources that sets it off; a skill that scores is listed with its rate and dps, the rest with the reason. The sweep must give
-exactly the skills in `combat.triggered.VERIFIED`. The oracle is a test input, never engine data.
+exactly the skills in `combat.triggered_claims.VERIFIED`. The oracle is a test input, never engine data.
 """
 import argparse
 import json
@@ -260,20 +260,31 @@ def layout(scorer, snapshot, found):
     return bad
 
 
+def live_scorer(install, tools):
+    """The scorer of both checks, with the snapshots its models read."""
+    extra = {"elemental": elemental_ailments.capture(install, tools), "ailments": ailments.capture(install, tools),
+             "stun": stun.capture(install, tools), "delivery": delivery.capture(install, tools),
+             "skill_geometry": skill_geometry.capture(install, tools, 4), "cost": skill_costs.capture2(install, tools),
+             "timing": skill_timing.capture2(install, tools), "profile": action_profiles.capture2(install, tools),
+             "damage": typed_v3.capture(install, tools, "v3", links2=True), "conversions": skill_conversions.capture(install, tools, links2=True)}
+    return cs.from_client(install, tools, {**HASHES, **{k: content_hash(v) for k, v in extra.items()}}, links2=True)
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--install", type=Path, required=True)
     ap.add_argument("--tools", type=Path, required=True)
     ap.add_argument("--oracle", type=Path, default=Path("docs/evidence/TRIGGERED/pob-oracle.json"))
     ap.add_argument("--json", type=Path)
+    ap.add_argument("--empowering-json", type=Path, help="also run scripts/check_empowering.py on this scorer and write its rows here")
     args = ap.parse_args(argv)
     install, tools = args.install.resolve(), args.tools.resolve()
-    extra = {"elemental": elemental_ailments.capture(install, tools), "ailments": ailments.capture(install, tools),
-             "stun": stun.capture(install, tools), "delivery": delivery.capture(install, tools),
-             "skill_geometry": skill_geometry.capture(install, tools, 4), "cost": skill_costs.capture2(install, tools),
-             "timing": skill_timing.capture2(install, tools), "profile": action_profiles.capture2(install, tools),
-             "damage": typed_v3.capture(install, tools, "v3", links2=True), "conversions": skill_conversions.capture(install, tools, links2=True)}
-    scorer = cs.from_client(install, tools, {**HASHES, **{k: content_hash(v) for k, v in extra.items()}}, links2=True)
+    scorer = live_scorer(install, tools)
+    if args.empowering_json:
+        import check_empowering
+        from pob2opt.catalog import empowering
+        if check_empowering.report(scorer, empowering.capture(install, tools), args.empowering_json):
+            raise SystemExit("empowering check failed")
     report(scorer, te.capture(install, tools), json.loads(args.oracle.read_text(encoding="utf-8")), args.json)
 
 

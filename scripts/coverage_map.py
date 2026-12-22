@@ -562,7 +562,8 @@ def analyse(data, lex_version=2):
     stun_modeled, stun_partial = stun_claims()
     claims_wrath = wrath_claims()
     claims_trigger = trigger_claims()
-    from pob2opt.combat import triggered_claims
+    from pob2opt.combat import empower_claims, triggered_claims
+    edone = data.get("empowering") or {"skills": {}, "mods": {}}  # the opt-in empowering skill model (score_empowered)
     tdone = data.get("triggered") or {"skills": {}, "supports": {}, "mods": {}}  # the opt-in triggered skill model (score_triggered)
     keystone = data["keystones"]
     units, entities = [], []
@@ -577,6 +578,8 @@ def analyse(data, lex_version=2):
                 memo[stat] = ("modeled", claims_elemental[stat], "")
             elif stat in claims_trigger:
                 memo[stat] = ("modeled", claims_trigger[stat], "")
+            elif stat in edone["mods"]:
+                memo[stat] = (edone["mods"][stat][0], empower_claims.READER, edone["mods"][stat][1])
             elif stat in tdone["mods"]:
                 memo[stat] = (tdone["mods"][stat][0], triggered_claims.READER, tdone["mods"][stat][1])
             elif stat in claims_timing_mod:
@@ -642,6 +645,9 @@ def analyse(data, lex_version=2):
             elif kind == "triggered":
                 st, rd, why = triggered_claims.skill_stat(tdone["skills"][s["id"]], stat, claims_skill, claims_delivery_skill)
                 ufam = fam
+            elif stat in edone["skills"].get(s["id"], {}):
+                st, rd, why = edone["skills"][s["id"]][stat][0], empower_claims.READER, edone["skills"][s["id"]][stat][1]
+                ufam = fam
             elif s["id"] in dep["deployers"] and stat in dep["stats"]:
                 st, rd, why = "modeled", "combat/deployables.py (opt-in deployables model)", ""
                 ufam = fam
@@ -686,6 +692,8 @@ def analyse(data, lex_version=2):
             status, reason = "partial", f"{fam}: some stats are read by the minion model"
         elif s["id"] in claims_aura_skill and ("modeled" in per or "partial" in per):
             status, reason = "partial", f"{fam}: some stats are read by the opt-in aura effects"
+        elif s["id"] in edone["skills"] and {"modeled", "modeled_declared"} & set(per):
+            status, reason = "partial", f"{fam}: some stats are read by the opt-in empowering skill model"
         elif s["id"] in claims_wrath and "modeled" in per:
             status, reason = "partial", f"{fam}: some stats are read by the opt-in Dreamer's Wrath score"
         else:
@@ -882,8 +890,8 @@ def live_pins(install, tools):
 def collect(install, tools):
     """Read the client with the engine's captures and reduce everything `analyse` needs. Returns a JSON-able dict."""
     from pob2opt.catalog import client_stats, gear, hit_supports as hs, keystones, passives
-    from pob2opt.catalog import triggered_effects
-    from pob2opt.combat import triggered_claims, triggers
+    from pob2opt.catalog import empowering, triggered_effects
+    from pob2opt.combat import empower_claims, triggered_claims, triggers
     from pob2opt.chayula.client import read_files, read_tables
     import supports_ceiling as sc
 
@@ -1009,7 +1017,8 @@ def collect(install, tools):
     return {"schema": SCHEMA, "pins": pins, "excluded_mod_domains": {str(k): v for k, v in sorted(excluded.items())},
             "triggers": triggers.modeled(got["triggers"]), "stats": text_stats, "skills": skills, "supports": supports, "mods": mods,
             "nodes": nodes, "keystones": ks, "deployables": deployed, "auras": aura_collect(install, tools),
-            "triggered": triggered_claims.modeled(triggered_effects.capture(install, tools))}
+            "triggered": triggered_claims.modeled(triggered_effects.capture(install, tools)),
+            "empowering": empower_claims.modeled(empowering.capture(install, tools))}
 
 
 def pinned(data):

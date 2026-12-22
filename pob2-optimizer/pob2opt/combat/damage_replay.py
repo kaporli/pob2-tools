@@ -86,6 +86,8 @@ class HitRequest:
     # cast time and cooldown. Default None keeps the refusal of triggered skills.
     triggered_us: int | None = None
     always_hit: bool = False  # #329, opt-in: the skill's stat set says `global_always_hit`: no accuracy roll
+    # #329, opt-in: conversion rows ((row name, whole percent), ...) an empowering skill gives this use (`combat.empower`).
+    extra_gain: tuple = ()
 
 
 @dataclass(frozen=True)
@@ -828,6 +830,8 @@ class DamageReplay:
                 conv_mods = list(conv_mods) + r3.gain
             if req.buffs and req.buffs.gain:
                 conv_mods = list(conv_mods) + list(req.buffs.gain)
+            if req.extra_gain:
+                conv_mods = conversion.after_skill(conv_mods, req.extra_gain, bool(keystone_conv))
             if conv_mods:
                 # Conversion and gain-as act on the base by type, before INC and MORE.
                 ranges = conversion.apply(ranges, conv_mods)
