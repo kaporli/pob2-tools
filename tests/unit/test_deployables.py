@@ -322,7 +322,9 @@ KINDS = {"DarkEffigyPlayer": "totem", "SummonMetaTotemSpellTotemPlayer": "totem"
 def claims(**more):
     kinds = {**KINDS, **more}
     scored = {**dict.fromkeys(kinds), "DarkEffigyPlayer": "DarkEffigyProjectilePlayer", "FreezingTrapThrowPlayer": "FreezingTrapPlayer"}
-    return cm.deployed_claims({"deployers": sorted(kinds), "kinds": kinds, "scored": scored})
+    own = {"totem": (["SummonsTotem"], []), "ballista": (["SummonsTotem"], [cat.BALLISTA_FLAG]), "trap": (["ThrowsTrap"], [])}
+    skills = [{"id": k, "types": own[v][0], "stats": own[v][1]} for k, v in kinds.items()]
+    return cm.deployed_claims({"deployers": sorted(kinds), "scored": scored}, skills)
 
 
 def test_a_stat_is_modeled_only_when_every_skill_of_its_kind_is_scored():

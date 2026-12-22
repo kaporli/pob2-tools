@@ -254,11 +254,13 @@ def wrath_claims():
     return dreamers_wrath.CLAIMS
 
 
-def deployed_claims(info):
+def deployed_claims(info, skills=()):
     """What the opt-in deployables model reads (`combat.deployables.claims`, docs/specs/deployables.md). `info` is the collection's
-    `deployables` (None: no claims)."""
+    `deployables` (None: no claims); the kind of each deployer comes from the types and stats of its row in `skills`."""
+    from pob2opt.catalog.deployables import kind_of
     from pob2opt.combat import deployables
-    return deployables.claims(info)
+    rows = {s["id"]: kind_of(s["types"], s["stats"]) for s in skills}
+    return deployables.claims(info and {**info, "kinds": {d: rows[d] for d in info["deployers"]}})
 
 
 def banner_claims():
@@ -621,7 +623,7 @@ def analyse(data, lex_version=2):
     claims_timing_skill = {**movement_skill, **claims_timing_skill}  # stats of hit skills that are read only in a case: partial
     claims_delivery_support = {**movement_support, **claims_delivery_support}
     claims_cw, claims_cw_partial, claims_cw_support, claims_cw_support_partial = curse_warcry_claims()
-    dep = deployed_claims(data.get("deployables"))
+    dep = deployed_claims(data.get("deployables"), data["skills"])
     claims_banner_mod, claims_banner_support, claims_banner_skill = banner_claims()
     dep["mod_stats"].update(claims_banner_mod)
     dep["support_stats"].update(claims_banner_support)
@@ -831,7 +833,7 @@ def analyse(data, lex_version=2):
         if s["modeled"] and all(p == "modeled" for p in per):
             status, reason = "modeled", ""
         else:
-            status = "partial" if ("modeled" in per or "partial" in per) else "missing"
+            status = "partial" if set(per) & {"modeled", "modeled_declared", "partial"} else "missing"
             extra = sorted({p for p in per if p in SUPPORT_BUCKETS})
             reason = (s["reasons"] or ([f"stats counted apart: {', '.join(extra)}"] if extra else ["no stat the engine reads"]))[0]
         entities.append({"category": "supports", "entity": s["id"], "name": s["name"], "status": status, "reason": reason,
@@ -1070,7 +1072,7 @@ def collect(install, tools):
                        "types": sorted(types[t] for t in active["ActiveSkillTypes"]), "stats": sorted(ids)})
     from pob2opt.catalog import deployables as dep
     dsnap = dep.capture(install, tools)
-    deployed = {"deployers": sorted(dsnap["deployers"]), "kinds": dep.kinds_of(dsnap), "children": dep.children_of(dsnap),
+    deployed = {"deployers": sorted(dsnap["deployers"]), "children": dep.children_of(dsnap),
                 "scored": {k: dep.scored_child(v) for k, v in sorted(dsnap["deployers"].items())}}
     survey = hs.survey_v3(T, client_sup, "v4")
     supports = []

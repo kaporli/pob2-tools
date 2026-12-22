@@ -174,7 +174,7 @@ def build(tables):
             continue
         d = body(row)
         d["gem"] = g["Id"]
-        d["kind"] = "trap" if TRAP in types else ("ballista" if BALLISTA in types else "totem")
+        d["kind"] = kind_of(types, ())
         if d["kind"] != "trap":
             d["totem"] = varieties.get(actives[effects[row]["ActiveSkill"]]["SkillTotemId"])
         d["children"] = []
@@ -241,9 +241,9 @@ def scored_child(deployer):
     return None if first is None or NO_HIT in first["implicit"] else first["effect"]
 
 
-def kinds_of(snapshot):
-    """{deployer: "totem", "ballista" or "trap"}; a totem whose own stats call it a ballista is one."""
-    return {k: "ballista" if BALLISTA_FLAG in d["implicit"] else d["kind"] for k, d in snapshot["deployers"].items()}
+def kind_of(types, stats):
+    """"trap", "ballista" or "totem" from a deployer's client types and its own stat ids; a totem its stats call a ballista is one."""
+    return "trap" if TRAP in types else "ballista" if BALLISTA in types or BALLISTA_FLAG in stats else "totem"
 
 
 def children_of(snapshot):
