@@ -148,6 +148,7 @@ class Bucket:
     speed_more: list = field(default_factory=list)  # catalog v4: MORE Speed values of the supports
     acc_more: list = field(default_factory=list)   # keystone flags (#258): MORE accuracy values
     never_crit: bool = False                       # keystone flag: the hit cannot crit
+    crit_bonus: int | None = None                  # client_rules: the critical damage bonus is this percent, whatever the modifiers say
     applied: list = field(default_factory=list)    # (source, name, kind, value)
     unapplied: list = field(default_factory=list)  # (source, name, kind, value, reason)
     enabled: list = field(default_factory=list)    # typed-hit/7: (source, name, kind, value, requires) applied by a condition
@@ -175,7 +176,9 @@ class Bucket:
 
     def multiplier(self, bonus):
         """extra = (100 + BASE) / 100 * (1 + INC / 100) * product of MORE, then round(extra, 2) (no enemy modifiers)
-        and 1 + max(0, extra)."""
+        and 1 + max(0, extra). A set `crit_bonus` replaces it all (`client_rules.crit_bonus`)."""
+        if self.crit_bonus is not None:
+            return 1 + Fraction(self.crit_bonus, 100)
         extra = Fraction(bonus + self.mult_base, 100) * Fraction(100 + self.mult_inc, 100)
         for v in self.mult_more:
             extra *= Fraction(100 + v, 100)
@@ -347,8 +350,10 @@ def bucket(rows, tags, attack, extra=(), weapon_slots=(), weapon_flags=None, con
             if not why:
                 t, end = _FLAT[name]
                 b.flat.setdefault(t, [0, 0])[end] += value
-        elif name in ("Speed", "Accuracy") and kind == "MORE" and support_more and src.startswith("support:"):
+        elif name in ("Speed", "Accuracy") and kind == "MORE" and (support_more and src.startswith("support:")
+                                                                   or src.startswith("deployed:")):
             # Catalog v4: the supports' MORE Speed and MORE Accuracy rows (other sources keep the listed-not-guessed refusal below).
+            # "deployed:" rows are the ones the deployables model (#333) gives the skill a totem uses.
             if name == "Accuracy" and not attack:
                 why = why or "spell hits cannot miss"
             if not why:

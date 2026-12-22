@@ -53,18 +53,32 @@ DEPLOYERS = (("DarkEffigyPlayer", "Dark Effigy", "Witch", None), ("FlameEffigyPl
              ("ArtilleryBallistaPlayer", "Artillery Ballista", "Mercenary", "crossbow"),
              ("ShrapnelTrapThrowPlayer", "Shrapnel Trap", "Ranger", "trap"), ("FireTrapThrowPlayer", "Fire Trap", "Ranger", "trap"),
              ("ClusterTrapThrowPlayer", "Cluster Trap", "Ranger", "trap"), ("FreezingTrapThrowPlayer", "Freezing Trap", "Ranger", "trap"),
-             ("ElectrocutionTrapThrowPlayer", "Electrocution Trap", "Ranger", "trap"))
+             ("ElectrocutionTrapThrowPlayer", "Electrocution Trap", "Ranger", "trap"),
+             ("ConcussiveTrapThrowPlayer", "Concussive Trap", "Ranger", "trap"), ("NullTrapThrowPlayer", "Null Trap", "Ranger", "trap"))
 LEVELS = (1, 10, 20)
 # Amulet mods worn in a variant: (client mod id, value, the PoB line). Values lie in the client range of the mod.
 MODS = {"totem_damage": ("TotemDamageUnique__1_", 40, "40% increased Totem Damage"),
         "more_totems": ("UniqueAdditionalTotems1", 1, "+1 to maximum number of Summoned Totems"),
         "placement": ("SummonTotemCastSpeedEssence1", 21, "21% increased Totem Placement speed"),
         "duration": ("UniqueMutatedVaalTotemDuration", 30, "30% increased Totem Duration"),
-        "trap_damage": ("TrapDamageUniqueBelt6", 30, "30% increased Trap Damage")}
+        "trap_damage": ("TrapDamageUniqueBelt6", 30, "30% increased Trap Damage"),
+        "ballista_limit": ("CrossbowImplicitAdditionalBallistaTotem1", 1, "+1 to Ballista Totem Limit"),
+        "attack_speed_per_totem": ("AttacksByTotemsHaveReducedAttackSpeedPerTotemUnique_1", 5,
+                                   "Attacks used by Totems have 5% increased Attack Speed per Summoned Totem"),
+        "cast_speed_per_totem": ("SpellsCastByTotemsHaveReducedCastSpeedPerTotemUnique_1", 5,
+                                 "Spells Cast by Totems have 5% increased Cast Speed per Summoned Totem"),
+        "totem_life": ("TotemLifeUnique__2_", 25, "25% increased Totem Life"),
+        "trap_cooldown": ("TrapCooldownRecoveryWeapon1", 20, "20% increased Cooldown Recovery Rate for throwing Traps"),
+        "trap_level": ("GlobalTrapSkillGemLevel1", 1, "+1 to Level of all Trap Skills")}
 # (name, mod keys worn, supports (effect id, gem name, level), applies to kinds)
 VARIANTS = (("base", (), (), None), ("totem_damage", ("totem_damage",), (), ("totem", "ballista")),
             ("more_totems", ("more_totems",), (), ("totem", "ballista")), ("placement", ("placement",), (), ("totem", "ballista")),
             ("duration", ("duration",), (), ("totem", "ballista")), ("trap_damage", ("trap_damage",), (), ("trap",)),
+            ("ballista_limit", ("ballista_limit",), (), ("ballista",)),
+            ("attack_speed_per_totem", ("attack_speed_per_totem",), (), ("totem", "ballista")),
+            ("cast_speed_per_totem", ("cast_speed_per_totem",), (), ("totem", "ballista")),
+            ("totem_life", ("totem_life",), (), ("totem", "ballista")), ("trap_cooldown", ("trap_cooldown",), (), ("trap",)),
+            ("trap_level", ("trap_level",), (), ("trap",)),
             ("urgent", (), (("SupportUrgentTotemsPlayer", "Urgent Totems I", 1),), ("totem", "ballista")))
 FIELDS = ("AverageDamage", "AverageHit", "Speed", "TotalDPS", "HitChance", "TotemPlacementTime", "ActiveTotemLimit", "TotemDuration",
           "ActiveTrapLimit", "Cooldown", "TrapCooldown", "TrapThrowingTime", "TotemLife")
@@ -192,15 +206,22 @@ def compare(row, base=None):
     if row["deployer"] == "ShrapnelTrapThrowPlayer" and "trap_damage" not in row["mods"]:
         return [("unmapped", None, None, None, "PoB gives the deployed Shrapnel Trap 6.6 at levels 1, 10 and 20 although its own data "
                  "scales the multiplier (0.35 at level 1); the cause is unverified, so there is no oracle row")]
-    if kind == "trap" and "trap_damage" in row["mods"]:
-        return [("unmapped", None, None, None, "PoB does not apply Trap Damage to the deployed skill (it is not flagged as a trap): "
-                 "no oracle row")]
+    unread = {"trap_damage": "PoB does not apply Trap Damage to the deployed skill (it is not flagged as a trap)",
+              "trap_cooldown": "PoB does not apply the cooldown recovery of throwing traps to the throw (it is not flagged as a trap)",
+              "attack_speed_per_totem": "PoB does not read this line", "cast_speed_per_totem": "PoB does not read this line"}
+    for key, why in unread.items():
+        if key in row["mods"]:
+            return [("unmapped", None, None, None, why + ": no oracle row")]
+    if row["deployer"] == "NullTrapThrowPlayer" and row["mods"]:
+        return [("unmapped", None, None, None, "PoB's Null Trap damage falls to a fraction once an amulet is changed in the same process; "
+                 "the base variant agrees; the cause is unverified, so there is no oracle row")]
     add("child AverageDamage (one use, hit chance included)", en["damage"], pob_child.get("AverageDamage"),
         "PoB rounds damage range ends", True)
     if kind != "trap":
         add("child Speed (uses per second)", en["rate"], pob_child.get("Speed"))
         add("child TotalDPS (one totem)", en["dps_per_unit"], pob_child.get("TotalDPS"), "", True)
         add("totem limit", plan["limit"], pob_parent.get("ActiveTotemLimit"))
+        add("totem life", plan["life"], pob_parent.get("TotemLife"))
         add("totem duration s", Fraction(plan["duration_us"], 10 ** 6), pob_parent.get("TotemDuration"))
         # PoB gives every totem one base placement time (0.6 s); the client gives each deployer its own cast time. The base times
         # are listed as a known difference and the effect of the build's placement speed is compared as a ratio to the base variant.
@@ -217,6 +238,21 @@ def compare(row, base=None):
         out.append(("trap limit (not compared: PoB's value is 0 here; the client states TrapBaseLimit)", str(plan["limit"]),
                     pob_parent.get("ActiveTrapLimit"), None, "model difference"))
     return out
+
+
+def parity(rows):
+    """The evidence file of compared rows: the snapshot digests, one entry per scenario and the counts."""
+    out, summary = [], {}
+    for r in rows:
+        status = "unmapped" if r["fields"][0][0] == "unmapped" else "ok" if r["ok"] else "different"
+        summary[status] = summary.get(status, 0) + 1
+        plan = (r["engine"] or {}).get("plan") or {}
+        out.append({"deployer": r["deployer"], "level": r["level"], "variant": r["variant"], "supports": r["supports"], "status": status,
+                    "dps": (r["engine"] or {}).get("dps"), "plan": {k: v for k, v in plan.items() if k not in ("applied", "unapplied")},
+                    "fields": [dict(zip(("field", "engine", "pob", "match", "note"), f)) for f in r["fields"]]})
+    summary["fields_compared"] = sum(f["match"] is not None for r in out for f in r["fields"])
+    summary["fields_different"] = sum(f["match"] is False for r in out for f in r["fields"])
+    return {"pins": rows[0]["pins"], "summary": summary, "rows": out}
 
 
 def main(argv=None):
@@ -260,7 +296,7 @@ def main(argv=None):
                 f"{c[0]} {c[1]} vs {c[2]}" for c in cmp_ if c[3] is False))
     print(len(rows), "scenarios,", bad, "with differences")
     if args.json:
-        args.json.write_text(json.dumps(rows, indent=1, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
+        args.json.write_text(json.dumps(parity(rows), indent=1, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     return 0
 
 
