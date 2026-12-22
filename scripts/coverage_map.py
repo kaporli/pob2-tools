@@ -614,11 +614,13 @@ def analyse(data, lex_version=2):
                       "reader": reader, "reason": reason, "family": _derived_unit_family(stat, words, status, reason)})
 
     # skills
+    from pob2opt.combat import triggers
     trig = data.get("triggers") or {"skills": [], "supports": [], "stats": []}
     # Only a stat `score_trigger` consumes as a number for every build counts as modeled (as for the other opt-in models). A stat whose
     # number is not settled for every build (a declared kill rate, the Freeze rate, Energy Capacitor outside Invocations) is partial with
     # its reason, and so are the numbers of a gem whose every event is such; the flags that only recognise the rule stay missing.
     trig_numbers, trig_partial = set(trig.get("numbers", ())), dict(trig.get("partial", {}))
+    not_settled = lambda why: "modeled_declared" if why in triggers.DECLARED_REASONS else "partial"  # noqa: E731
     trig_flags, trig_partial_gems = set(trig.get("flags", ())), dict(trig.get("partial_gems", {}))
     for s in data["skills"]:
         fam, kind = skill_family(s["types"], s["stats"])
@@ -632,9 +634,9 @@ def analyse(data, lex_version=2):
         for stat in s["stats"]:
             if kind == "trigger":
                 if stat in trig_partial:
-                    st, rd, why = "partial", TRIGGER_READER, trig_partial[stat]
+                    st, rd, why = not_settled(trig_partial[stat]), TRIGGER_READER, trig_partial[stat]
                 elif stat in trig_numbers and s["id"] in trig_partial_gems:
-                    st, rd, why = "partial", TRIGGER_READER, trig_partial_gems[s["id"]]
+                    st, rd, why = not_settled(trig_partial_gems[s["id"]]), TRIGGER_READER, trig_partial_gems[s["id"]]
                 elif stat in trig_numbers:
                     st, rd, why = "modeled", TRIGGER_READER, ""
                 elif stat in trig_flags:
@@ -713,7 +715,7 @@ def analyse(data, lex_version=2):
             if claimed:
                 # consumed as a number by the opt-in trigger model (score_trigger), as the other opt-in models are; partial with its
                 # reason when the number is not settled for every build
-                st = "partial" if trig_why else "modeled"
+                st = not_settled(trig_why) if trig_why else "modeled"
             if stat in dep["support_stats"]:
                 st = "modeled"
             trigd = tdone["supports"].get(s["id"], {}).get(stat) if st in ("missing", "ignored") else None

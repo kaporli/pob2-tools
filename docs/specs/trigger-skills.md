@@ -38,18 +38,28 @@ come from the elemental ailment model (`ClientScorer.score_elemental`, `TriggerS
 Modelled: Cast on Critical (a Critical Hit of the source skill), Fire Spell on Hit and Thundergod's Wrath (a Hit of a Melee Attack
 source), Cast on Shock, Cast on Freeze, Cast on Ignite and Cast on Elemental Ailment (the source's Shocks, Freezes and Ignites), Elemental
 Invocation (the same events, as an Invocation) and Reaper's Invocation (Melee kills; the kill rate is declared or derived from the dps, so its
-stats count as `partial`). Refused with a reason, not scored: every other Energy rule.
+stats count as `modeled_declared`). Added with the triggered skills (#329):
+
+| Gem | Energy | Event rate |
+|---|---|---|
+| Spellslinger | value / 100 per 10 ms of base cast time of a Spell cast (the text says value / 10 per 0.1 seconds: the same) | the source's uses |
+| Cast while Channelling | value per second (whole Energy, in id and text) | a Channelled source, all the time |
+| Cast on Block, Curse on Block | value / 100 per Block | declared `block` per second |
+| Cast on Dodge | value / 100 per metre rolled | declared `dodge_roll_metres` per second |
+| Cast on Charm Use | value / 100 per charge used | declared `charm_charges` per second |
+| Barrier Invocation | 1 per N Energy Shield lost to a Hit | declared `energy_shield_lost` per second |
+
+These do not read Monster Power or the Ailment Threshold. A gain in small steps (metres, seconds, Energy Shield) loses no Energy at a
+trigger; a Block or a charge does (choice as for the others). Refused with a reason, not scored: every other Energy rule.
 
 * Ranged Attack on Shock, Freeze and Ignite, Arcane Archery: they trigger attacks (cost per attack time); the model scores triggered spells only.
-* Cast on Block, Dodge, Charm use, Death, Minion Death, Channelling, Barrier Invocation (Energy Shield lost), Dark Invocation (Darkness
-  gained), Feral Invocation (a clone that uses attacks), Manaforged Invocation (no description text for its Energy stat): the engine has no
+* Cast on Death, Cast on Minion Death (its number is a share of the Minion's defensiveness), Dark Invocation (Darkness gained), Feral Invocation (a clone that uses attacks), Manaforged Invocation (no description text for its Energy stat): the engine has no
   event model for them, or the triggered skill is not a spell the hit model scores.
 * Unit of the Energy stats ("centienergy"). The handlers in `skill_stat_descriptions.csd` divide most families by 100
   (`divide_by_one_hundred_2dp_if_required`: Cast on Critical, the Hit gems, Block, Ignite, Shock, Freeze, the Elemental and Reaper's
   Invocations), so a stat of 100 gives 1 Energy. A few handlers do not divide and show the raw value: Cast on Death
   (`cast_on_death_gain_X_centienergy_on_death` 100 beside a maximum of 100), Cast when Damage Taken (30), Cast when Stunned (50), Cast on
-  Melee Kill (300), Cast on Melee Stun (200, 1000); Spellslinger's handler divides by ten (`divide_by_ten_1dp_if_required`) a stat named
-  centienergy. The name and the shown unit disagree, so these stay refused. Searched for the rule that settles the unit: the full dump
+  Melee Kill (300), Cast on Melee Stun (200, 1000). The name and the shown unit disagree, so these stay refused. Searched for the rule that settles the unit: the full dump
   (`index.sqlite`: each stat id, "centienergy", "Cast when Damage Taken") holds the format strings above, `OngoingTriggerVariations` (each gem's
   Energy stats and the buffs that hold its Energy count, no unit) and `CharacterPanelStats` (the character panel rows), and no unit or scale. The executable (`PathOfExileSteam.exe`, build 27491293; `scripts/exe_stat_loads.py`, result
   `docs/evidence/TRIGGERS/exe-stat-loads.json`) shows no code-immediate load (`mov edx, <Stats row + 1>`, the getter's call form) of any
@@ -61,7 +71,7 @@ stats count as `partial`). Refused with a reason, not scored: every other Energy
   (0x27c501b). No load in that form is what the scan shows, not proof the client never reads the stats; the Energy gain looks applied
   server-side. The refusal rests on the disagreement between the stat name and the unit its description shows. Crit, Shock, Freeze and
   Ignite have no such load either; they are modelled because their description divides by 100 as their name says.
-* A stat is only modelled when its text states the divisor 100 and its rule (`plan` refuses otherwise).
+* A stat is only modelled when its text states its divisor and its rule (`plan` refuses otherwise).
 
 Other triggers (the item and support granted `Triggered` skills such as Dreamer's Wrath, the Herald of Chayula additional effect) do not
 use Energy and each has its own condition; they are not in this change. Dreamer's Wrath is a `Triggerable` Attack with no hit damage of

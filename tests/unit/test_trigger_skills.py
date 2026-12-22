@@ -343,3 +343,61 @@ def test_stored_energy_and_spell_costs_follow_the_clients_rounding():
     assert trg.stored_energy(5, 10) == 6  # 5.5 rounds half away from zero
     assert trg.stored_energy(500, -200) == 0  # the factor is held at 0
     assert trg.plan(snapshot(cast_ms=1005), "meta", 1, [("ball", 1)]).costs == (F(100),)  # 1005 ms // 10 ms
+
+
+BLOCK, DODGE = "cast_on_block_gain_X_centienergy_on_block", "cast_on_dodge_roll_gain_X_centienergy_per_unit_travelled_while_dodge_rolling"
+CHANNEL = "cast_while_channelling_gain_X_energy_per_second_while_channelling"
+SLING = "spellslinger_invocation_gain_X_centienergy_per_10ms_base_cast_time"
+BARRIER = "barrier_invocation_gain_1_energy_per_X_energy_shield_damage_taken_when_hit"
+FLAT_TEXT = {BLOCK: ("Gains {0} [Energy|Energy] when you [Block|Block]", 100), DODGE: ("Gain {0} [Energy] per metre travelled while dodge rolling", 100),
+             CHANNEL: ("Gains {0} Energy per second while you are Channelling", 1),
+             SLING: ("Gains {0} [Energy] per 0.1 seconds of base\\ncast time of [Spell|Spells] you cast", 1),
+             BARRIER: ("When [Hit] by an Enemy, gain 1 [Energy] for each {0} [EnergyShield|Energy Shield] lost to damage taken", 1)}
+
+
+def flat(stat, value, meta="meta"):
+    snap = snapshot()
+    snap["stat_text"][stat] = dict(zip(("text", "divisor"), FLAT_TEXT[stat]))
+    constants = snap["effects"][meta]["constants"]
+    snap["effects"][meta]["constants"] = {**{k: v for k, v in constants.items() if k not in trg.EVENTS}, stat: value}
+    snap["effects"]["fire"] = {**snap["effects"]["ball"]}
+    return snap
+
+
+@pytest.mark.parametrize("stat,value,per_unit", [(BLOCK, 2500, 25), (DODGE, 200, 2), (CHANNEL, 60, 60), (SLING, 20, F(1, 5)), (BARRIER, 10, F(1, 10))])
+def test_a_flat_gain_is_per_unit_of_its_event_whatever_the_enemy(stat, value, per_unit):
+    p = trg.plan(flat(stat, value), "meta", 1, [("ball", 1)])
+    assert p.per_power == per_unit
+    assert trg.energy_per_event(p, 20, 100, F(3)) == trg.energy_per_event(p, 1, 100, F(3)) == 3 * per_unit
+
+
+def test_a_flat_gain_whose_text_changed_is_refused():
+    snap = flat(BLOCK, 2500)
+    snap["stat_text"][BLOCK]["divisor"] = 1
+    with pytest.raises(ValueError, match="does not state the flat rule"):
+        trg.plan(snap, "meta", 1, [("ball", 1)])
+
+
+def test_a_steady_gain_loses_no_step_and_a_flat_one_does():
+    steady = trg.plan(flat(DODGE, 3000), "meta", 1, [("ball", 1)])  # 30 Energy a metre, 100 a trigger
+    assert trg.events_per_trigger(steady, F(30)) == F(100, 30)
+    assert trg.events_per_trigger(trg.plan(flat(BLOCK, 3000), "meta", 1, [("ball", 1)]), F(30)) == 4
+
+
+def test_declared_energy_events_must_be_declared_and_cast_and_channel_come_from_the_source():
+    from pob2opt.combat import uptime as up
+    scorer = tcs.scorer()
+    go = lambda snap, meta="meta", events=None: tr.score_trigger(  # noqa: E731
+        scorer, snap, meta, tcs.build(), (tcs.build(),), tcs.bare(), tr.TriggerScenario("Rare", 10, events=up.Scenario(1.0, events=events or {})), meta_level=1)
+    assert "declare it" in go(flat(BLOCK, 2500)).reasons[0]
+    assert go(flat(BLOCK, 2500), events={"block": 2}).trigger_rate == F(2, 4)  # 25 of 100 Energy a Block
+    assert go(flat(DODGE, 200), events={"dodge_roll_metres": 5}).trigger_rate == F(10, 100)
+    assert "not a Spell" in go(flat(SLING, 20, "invocation"), "invocation").reasons[0]
+    assert "not Channelled" in go(flat(CHANNEL, 60)).reasons[0]
+    tags = scorer.replay.skill_tags
+    scorer.replay.skill_tags = lambda skill: frozenset(tags(skill)) | {"Spell", "Channel"}
+    assert go(flat(CHANNEL, 60)).trigger_rate == F(60, 100)
+    out = go(flat(SLING, 20, "invocation"), "invocation")
+    assert out.trigger_rate == out.community.rate * 20 / 100  # a second of cast time gives 20 Energy
+    got = trg.modeled(flat(BLOCK, 2500))
+    assert got["partial"][BLOCK] == trg.DECLARED_WHY and got["partial_gems"]["meta"] in trg.DECLARED_REASONS and SLING in got["numbers"]
