@@ -32,7 +32,7 @@ Engine model choices:
   leech over time and regeneration, not to the instant part, on hit or on kill.
 * Regeneration: Life = (flat per minute / 60 + maximum Life x percent per minute / 6000) x (1 + regeneration and recovery increases / 100).
   Mana = (maximum Mana x the client rate / 6000 + flat / 60) x the same. Energy Shield recharge = maximum x the client rate / 6000 x
-  (1 + recharge increases / 100) x (1 + recovery increases / 100), after a delay of (client delay - sooner) / (1 + faster / 100). Nothing is
+  (1 + (recharge increases + recovery increases) / 100), one sum as in the executable (0x2656f70), after a delay of (client delay - sooner) / (1 + faster / 100). Nothing is
   rounded.
 * On hit: a flat amount per landed hit (hit rate). On kill: flat, per character level and percent of the maximum per kill, times a
   declared kill rate (`Scenario.kill_rate`, no client value). Both average rates, not paced.
@@ -190,7 +190,8 @@ def hit_leech(snapshot, inp, after, hit_rate, crit_chance, scope, scenario, flag
     for src in ("life", "mana", "energy_shield"):
         dst = moves.get(src, src)
         shares = _types_of(inp, src, scope)
-        by_type = {t: ((1 - crit_chance) * normal.get(t, 0.0) + crit_chance * crit.get(t, 0.0)) * float(share)
+        crit_part = 0.0 if src in inp.get("no_crit", ()) else crit_chance  # "Cannot Leech Life from Critical Hits" (combat.sustain)
+        by_type = {t: ((1 - crit_chance) * normal.get(t, 0.0) + crit_part * crit.get(t, 0.0)) * float(share)
                    for t, share in shares.items()}
         raw = sum(by_type.values())
         if not shares or raw <= 0 or src in inp["cannot"] or dst in inp["cannot"]:
@@ -244,7 +245,7 @@ def regeneration(snapshot, inp, pools, flags=frozenset()):
     mana_base = pools["mana"] * g["mana_per_minute_percent"] / 6000 + float(inp["regen_flat"]["mana"]) / 60
     mana = 0.0 if "mana" in inp["no_regen"] else mana_base * (1 + mana_inc / 100) * mana_more
     es_base = pools["energy_shield"] * g["es_recharge_per_minute_percent"] / 6000
-    es_rate = es_base * (1 + float(inp["recharge_inc"]) / 100) * (1 + float(inp["recovery_inc"]["energy_shield"]) / 100)
+    es_rate = es_base * max(1 + float(inp["recharge_inc"] + inp["recovery_inc"]["energy_shield"]) / 100, 0)
     sooner = float(inp["delay_sooner"]) / 1000
     delay = max(g["es_recharge_delay_ms"] / 1000 - sooner, 0) / max(1 + float(inp["delay_faster"]) / 100, 0.01)
     return {"life": {"per_second": life, "base": life_base, "increase": life_inc},
@@ -268,12 +269,16 @@ def on_hit_and_kill(inp, pools, hit_rate, scope, level, scenario):
     return hit, kill
 
 
-def report(snapshot, raw, pools, after, hit_rate, crit_chance, scope, level, scenario, flags=frozenset(), hand="Weapon 1", crit_after=None):
+def report(snapshot, raw, pools, after, hit_rate, crit_chance, scope, level, scenario, flags=frozenset(), hand="Weapon 1", crit_after=None,
+           adjust=None):
     """The leech, regeneration, on hit and on kill recovery of one build and skill. pools: maxima of life, mana, energy_shield;
-    after, crit_after: {type: damage of a normal and of a critical hit after mitigation}; hit_rate: landed hits per second; scope: "attack" or "spell"."""
+    after, crit_after: {type: damage of a normal and of a critical hit after mitigation}; hit_rate: landed hits per second; scope: "attack" or "spell".
+    adjust: a function that adds the terms of `combat.sustain` to the inputs `read` returns (None changes nothing)."""
     if scenario.enemy_level is None:
         raise ValueError("the leech scenario needs enemy_level (Leech Resistance depends on it)")
     inp, unread, seen = read(snapshot, raw, hand)
+    if adjust is not None:
+        adjust(inp)
     leech = hit_leech(snapshot, inp, after, hit_rate, crit_chance, scope, scenario, flags, crit_after=crit_after)
     regen = regeneration(snapshot, inp, pools, flags)
     hit, kill = on_hit_and_kill(inp, pools, hit_rate, scope, level, scenario)
