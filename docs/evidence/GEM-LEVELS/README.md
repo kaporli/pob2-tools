@@ -35,7 +35,7 @@ of m gems", with both numbers read from the record.
 
 ## Coverage
 
-Both sides from one cached collection. "Before" is `scripts/coverage_map.py` of main a8cd7c8; it gives main's recorded number.
+Both sides from one cached collection. "Before" is `scripts/coverage_map.py` of main 116ce3d; it gives main's recorded number.
 
 | | Units | Before | After |
 |---|---|---|---|
