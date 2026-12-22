@@ -2,7 +2,9 @@
 
 A skill counts only when `scripts/check_triggered_skills.py` scores it on the live client (`VERIFIED`, compared there). Its stats are
 `modeled` when the build gives the trigger rate, `modeled_declared` when the event is a declared input, and `partial` when the rate
-rests on a number that is not settled. Flags for display, movement, sound and AI stay missing. The same script changes each claimed
+rests on a number that is not settled or when a stat of a support or modifier also applies to a skill that is refused: a stat several
+skills read takes the worst of them. Flags stay missing: those for display, movement, sound and AI, and those that only switch a trigger on or
+name its event (`combat.triggered.ON_OFF`, `SWITCHES`, `LINKED`), as in `combat.triggers.FLAGS`. The same script changes each claimed
 number in the snapshot and checks that the dps moves.
 """
 from __future__ import annotations
@@ -41,8 +43,8 @@ MANA_WHY = "the Mana left at a trigger is declared: what each trigger takes is n
 
 
 READER = trd.READER
-# Read only to see that the trigger is there: the event is declared and the number itself is not used.
-RECOGNISED = frozenset({"trigger_from_hayhoxis_binding_after_x_ms"})
+FLAGS = trd.ON_OFF | frozenset(trd.SWITCHES.values()) | frozenset(trd.LINKED.values())
+FLAG_WHY = "rule flag: the triggered skill model recognises the trigger by it and consumes no number"
 
 
 def verdict(rule):
@@ -92,10 +94,11 @@ def modeled(snapshot):
     """{"skills": {effect: {"status", "reason", "geometry", "stats": own stats read as numbers}}, "supports": {support: {stat: [status,
     reason]}}, "mods": {stat of a modifier or passive: [status, reason]}} for the skills in `VERIFIED`."""
     skills, supports, mods = {}, {}, {}
-    order = ("modeled", "modeled_declared", "partial")
+    order = ("modeled", "modeled_declared", "partial", "missing")
 
-    def add(table, stat, got):  # a stat several skills read takes the best of them
-        if stat not in table or order.index(got[0]) < order.index(table[stat][0]):
+    def add(table, stat, got):  # a stat several skills read takes the worst of them
+        got = ("missing", FLAG_WHY) if stat in FLAGS else got
+        if stat not in table or order.index(got[0]) > order.index(table[stat][0]):
             table[stat] = list(got)
 
     for effect in sorted(VERIFIED & set(snapshot["effects"])):
@@ -111,14 +114,24 @@ def modeled(snapshot):
             verdicts.append(got)
             numbers = _numbers(entry, part)
             stats |= (own | numbers) & keys
-            read = {x for s in given for x in (s, trd.MIN_INTERVAL.get(s), *trd.STAGES.get(s, ())) if x} - RECOGNISED
+            read = {x for s in given for x in (s, trd.MIN_INTERVAL.get(s), *trd.STAGES.get(s, ())) if x}
             for s in read | (numbers & _keys(part[0]) if part else set()):
                 add(supports.setdefault(support, {}) if support else mods, s, got)
-        status, why = min(verdicts, key=lambda v: order.index(v[0]))
+        status, why = max(verdicts, key=lambda v: order.index(v[0]))
         for switch in (trd.SWITCHES.get(effect), trd.LINKED.get(effect)):
             if switch:
                 add(mods, switch, (status, why))
-        skills[effect] = {"status": status, "reason": why, "geometry": effect not in NO_GEOMETRY, "stats": sorted(stats)}
+        skills[effect] = {"status": status, "reason": why, "geometry": effect not in NO_GEOMETRY, "stats": sorted(stats - FLAGS),
+                          "flags": sorted(stats & FLAGS)}
+    # A support or modifier that also grants a skill the model refuses: its stats are read for some of their cases only.
+    for effect, entry in sorted(snapshot["effects"].items()):
+        why = trd.REFUSED.get(effect, trd.NO_HIT if "Hit" not in entry["types"] else "not scored")
+        if effect in VERIFIED or why == trd.UNUSED:
+            continue
+        for g in entry["grants"]:
+            table = supports.get(g["id"], {}) if g["kind"] == "support" else mods
+            for s in set(table) & (set(table) if g["kind"] == "support" else set(g["stats"])):
+                add(table, s, ("partial", f"not read for every skill it triggers: {effect} is refused ({why})"))
     return {"skills": skills, "supports": supports, "mods": mods}
 
 
@@ -129,6 +142,8 @@ def skill_stat(claim, stat, hit, delivered):
     from ..catalog import damage_levels, skill_conversions, skill_geometry
     if stat in claim["stats"]:
         return claim["status"], READER, claim["reason"]
+    if stat in claim.get("flags", ()):
+        return "missing", "", FLAG_WHY
     geometry = stat in skill_geometry.STATS_4 + skill_geometry.FLAGS
     damage = stat in damage_levels._STAT or stat in skill_conversions.STAT_MAP or stat == skill_conversions.AREA_STAT
     if stat in hit and (damage or (geometry and claim["geometry"])):

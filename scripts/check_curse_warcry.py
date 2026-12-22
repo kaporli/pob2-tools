@@ -9,8 +9,10 @@ worn client mod that carries it, when there is one, else as a declared row. A cl
 changes nothing fails the script. Takes about three minutes.
 """
 import argparse
+import copy
 import json
 import sys
+from dataclasses import replace
 from fractions import Fraction as F
 from pathlib import Path
 
@@ -95,16 +97,40 @@ def main(argv=None):
     layout = geometry.Layout(tuple(geometry.Place(f"e{i}", 5 * i + 5, 0, 1) for i in range(4)))
     rare = {f"e{i}": "rare" for i in range(4)}
 
-    def cry(eff="InfernalCryPlayer", nodes=(), stats=(), rarities=rare, mod=None):
-        where = layout if rarities else None  # no rarities: no enemy in range
-        return sc.score_warcry(fighter(nodes, items=armed(mod)), enemy, warcries.Scenario((eff, 20), where, rarities, stats=stats))
+    def cry(eff="InfernalCryPlayer", nodes=(), stats=(), rarities=rare, mod=None, quality=0, forced=True, where=layout):
+        """Forced: a number changes the rotation also when the warcry is not worth its use. Seismic Cry empowers a Slam."""
+        where = where if rarities else None  # no rarities: no enemy in range
+        build = fighter(nodes, items=armed(mod))
+        return sc.score_warcry(replace(build, skill="SunderPlayer") if eff == "SeismicCryPlayer" else build, enemy,
+                               warcries.Scenario((eff, 20, quality), where, rarities, stats=stats, heavy_stunned=True, forced=forced))
 
     for eff in WARCRIES:
         got = cry(eff)
         d = got.as_dict()
         out["warcries"][eff] = {"status": got.status, "reasons": d["reasons"], "plain": str(got.community.dps), "empowered": d["empowered_dps"],
-                                "dps": d["dps"], "warcry": d["warcry"], "digest": d["digest"]}
+                                "dps": d["dps"], "worth_a_use": cry(eff, forced=False).used, "quality_20": str(cry(eff, quality=20).dps), "warcry": d["warcry"], "digest": d["digest"]}
         print(eff, got.status, *got.reasons, float(got.community.dps), float(got.empowered_dps or 0), float(got.dps or 0))
+        if got.status != "scored":
+            failed.append(eff)
+            continue
+        own, lone = snap["skills"][eff]["levels"]["20"]["stats"], geometry.Layout((geometry.Place("e0", 45, 0, 1),))
+        cases = ({}, {"rarities": {e: "unique" for e in rare}}, {"rarities": {"e0": "normal"}}, {"rarities": {"e0": "unique"}, "where": lone})
+        for stat, (_, why) in warcries.skill_claims(snap["skills"][eff]["types"], own)[1].items():
+            if why not in warcries.DECLARED_REASONS:
+                continue
+            moved = []
+            for new in (0, own[stat] // 2, own[stat] * 2):  # each number of the skill changed in a copy of the snapshot
+                other = copy.deepcopy(snap)
+                other["skills"][eff]["levels"]["20"]["stats"][stat] = new
+                plain_dps = [cry(eff, **c).dps for c in cases]
+                sc.curse_warcry = other
+                try:
+                    moved.append(sum(a != b for a, b in zip(plain_dps, [cry(eff, **c).dps for c in cases])))
+                finally:
+                    sc.curse_warcry = snap
+            out["warcries"][eff].setdefault("claimed_numbers", {})[stat] = moved
+            if not any(moved):
+                failed.append(f"{eff} {stat}")
 
     def key(o):
         d = o.as_dict()

@@ -622,7 +622,7 @@ def analyse(data, lex_version=2):
     claims_wrath = wrath_claims()
     claims_trigger = trigger_claims()
     from pob2opt.combat import empower_claims, triggered_claims
-    edone = data.get("empowering") or {"skills": {}, "mods": {}}  # the opt-in empowering skill model (score_empowered)
+    edone = data.get("empowering") or {"skills": {}}  # the opt-in empowering skill model (score_empowered)
     tdone = data.get("triggered") or {"skills": {}, "supports": {}, "mods": {}}  # the opt-in triggered skill model (score_triggered)
     keystone = data["keystones"]
     units, entities = [], []
@@ -637,10 +637,9 @@ def analyse(data, lex_version=2):
                 memo[stat] = ("modeled", claims_elemental[stat], "")
             elif stat in claims_trigger:
                 memo[stat] = ("modeled", claims_trigger[stat], "")
-            elif stat in edone["mods"]:
-                memo[stat] = (edone["mods"][stat][0], empower_claims.READER, edone["mods"][stat][1])
             elif stat in tdone["mods"]:
-                memo[stat] = (tdone["mods"][stat][0], triggered_claims.READER, tdone["mods"][stat][1])
+                got, why = tdone["mods"][stat]
+                memo[stat] = (got, triggered_claims.READER if got != "missing" else "", why)
             elif stat in claims_cw:
                 memo[stat] = ("modeled", claims_cw[stat], "")
             elif stat in claims_cw_partial:
@@ -681,7 +680,7 @@ def analyse(data, lex_version=2):
                       "reader": reader, "reason": reason, "family": _derived_unit_family(stat, words, status, reason)})
 
     # skills
-    from pob2opt.combat import triggers
+    from pob2opt.combat import triggers, warcries
     trig = data.get("triggers") or {"skills": [], "supports": [], "stats": []}
     # Only a stat `score_trigger` consumes as a number for every build counts as modeled (as for the other opt-in models). A stat whose
     # number is not settled for every build (a declared kill rate, the Freeze rate, Energy Capacitor outside Invocations) is partial with
@@ -734,8 +733,8 @@ def analyse(data, lex_version=2):
                 st, rd, why = "modeled", cw_modeled[stat], ""
                 ufam = fam
             elif kind == "effect" and stat in cw_partial:
-                st, (rd, why) = "partial", cw_partial[stat]
-                ufam = fam
+                rd, why = cw_partial[stat]
+                st, ufam = "modeled_declared" if why in warcries.DECLARED_REASONS else "partial", fam
             elif stat in claims_aura_skill.get(s["id"], {}):
                 st, rd, why = claims_aura_skill[s["id"]][stat]
                 ufam = fam
@@ -799,7 +798,7 @@ def analyse(data, lex_version=2):
             if stat in dep["support_stats"]:
                 st = "modeled"
             trigd = tdone["supports"].get(s["id"], {}).get(stat) if st in ("missing", "ignored") else None
-            if trigd:  # the trigger stat of a support, read by the opt-in triggered skill model
+            if trigd and (trigd[0] != "missing" or st == "missing"):  # the trigger stat of a support, read by the opt-in triggered skill model
                 st, claimed, trig_why = trigd[0], True, trigd[1]
             charged = st == "missing" and (stat in claims_charge or stat in claims_charge_partial)
             delivered = stat in claims_delivery_support and st == "missing" and not charged

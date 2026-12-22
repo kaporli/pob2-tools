@@ -130,6 +130,7 @@ Numbers around the trigger:
 | Deadly Resolve: a stage per 1000 ms of channelling, 3 at most, one spent per trigger, at most one trigger per second | `gain_dangerous_resolve_stack_per_X_ms_channeling`, `maximum_dangerous_resolve_stacks`, `dangerous_resolve_explosion_cooldown_ms`; support description |
 | Deadly Resolve: 1% more damage per 5 to 108 Armour, by gem level | `dangerous_resolve_attack_damage_+1%_final_per_X_armour` |
 | Damage taken per trigger | `cast_on_damage_taken_threshold`, Lightning only (`cast_on_damage_taken_only_tracks_lightning`) |
+| Duration: the client's calculator without the terms of curses and buffs | `combat.curses.duration_ms` (0x2733e60) |
 | Time between hits | `tornado_base_damage_interval_ms`, `solar_orb_base_pulse_frequency_ms`, `sand_disk_hit_frequency_ms`, `grounding_shocks_pulse_delay_ms`, `active_skill_damage_tick_interval_ms` |
 | Limits | `number_of_tornados_allowed`, `geyser_base_limit`, `base_number_of_runic_aftershocks_allowed`; at most one Static Shocks on a target (description) |
 | Blood Nova, Mana Flare: base damage is a percent of current Life or Mana | `support_blood_nova_%_of_current_life_consumed`, `support_mana_flare_%_of_current_mana_consumed` |
@@ -141,14 +142,28 @@ Numbers around the trigger:
 2. One stored use: the wait is the cooldown plus the time to the next success. Several uses recharge one after the other; the loss is
    solved over the backlog. An event with no use left is lost.
 3. A target state holds at an event with the probability of its uptime, independent of the event.
-4. All hits of a repeating effect land on the target, which stays in it: floor(duration / interval) hits.
+4. All hits of a repeating effect land on the target, which stays in it: floor(duration / interval) hits. At a limit, those that exist hit once an interval each.
 5. Extra beams, projectiles or fragments of one trigger count as one hit on the target. Only the first hit of a Blade Pillar is scored, and one pillar per slam on the target.
 6. What the trigger costs (Runic Ward, charges, Life, Mana, Crushing Pressure) is taken as payable and is not deducted. The Life or Mana left at a trigger is
    `pool_share`, full by default.
 7. A skill a support grants runs at the gem level of the skill it supports. A skill without a weapon requirement row works with any worn
    weapon. Flat Attack damage of the build is added to weapon ranges the skill brings itself.
 8. "Next N attacks" after a charge gain: N later uses per gain, never more than the use rate.
-9. `support_bone_spire_trigger_on_hit` consumes the Pin, so its rate is declared (`pin_consumed`), not the rate of hits on Pinned enemies.
+9. A damaging ailment of several triggered skills, or of several stat sets of one, counts once: the strongest of its type ("Debuffs of the same type do not stack"). A
+   type without a limit on the instances held adds up. The source's own ailments are not in the result.
+10. A triggered skill listed twice is refused: one skill has one cooldown.
+11. Poisson events against N stored uses: the loss queue M/D/1/N, solved by the flow across each level, which has no differences and so stays exact at any rate; it
+    rises to one trigger per cooldown.
+12. `support_bone_spire_trigger_on_hit` consumes the Pin, so its rate is declared (`pin_consumed`), not the rate of hits on Pinned enemies.
+
+## Coverage claims
+
+`combat/triggered_claims.py`. Only a skill the live check scores is claimed, and only the stats read as a number. A stat several skills read takes the worst of them.
+
+* A support or modifier that also grants a skill refused here is `partial`, and the reason names the skill: Fan the Flames, Deadly Current, Explosive Growth and
+  Catalysing Elements grant an attack and a spell, and one of the two is refused. A skill the client marks as unused does not count.
+* **Flags stay missing**, as in the Energy trigger model: the 9 that switch a trigger on (`SWITCHES`, `LINKED`), and the 36 other trigger stats that only name the event
+  (`ON_OFF`: a value above 0 makes the trigger certain, and the number is not read).
 
 ## Refused
 

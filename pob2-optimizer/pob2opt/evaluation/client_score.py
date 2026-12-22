@@ -89,9 +89,8 @@ class Build:
     triggered_us: int | None = None  # #329, opt-in (`score_triggered`): the time between two uses of a Triggered skill
     base_damage: tuple = ()  # #329, opt-in (`score_triggered`): `HitRequest.base_damage` of a triggered attack without a weapon
     always_hit: bool = False  # #329, opt-in (`score_triggered`): `HitRequest.always_hit`
-    extra_gain: tuple = ()  # #329, opt-in (`score_empowered`): `HitRequest.extra_gain`
+    extra_gain: tuple = ()  # #329, #368, opt-in (`score_empowered`, `score_warcry`): `HitRequest.extra_gain`, the only place it is applied
     hands: tuple = ()  # opt-in dual wield: the weapon slots a strike alternates between, e.g. ("Weapon 1", "Weapon 2"); see `_score_hands`
-    extra_gain: tuple = ()  # #368 (`score_warcry`): ((conversion row name, percent), ...) gain-as rows of the hit, as a buff's gain joins it
 
 
 @dataclass(frozen=True)
@@ -1795,10 +1794,6 @@ class ClientScorer:
                 aura = aura_effects.resolve(self.auras, self.buffs, applied_buffs, tuple(LEECH_VOCAB), self._buff_uptimes(build))
             except ValueError as exc:
                 return self._finish(self._refused(["auras: " + str(exc)]))
-        if build.extra_gain:  # #368, opt-in: the warcry's gain-as of its empowered uses joins the hit as a buff's gain does
-            from ..combat import buffs as buffs_module
-            applied_buffs = (buffs_module.Applied(gain=tuple(build.extra_gain)) if applied_buffs is None
-                             else replace(applied_buffs, gain=tuple(applied_buffs.gain) + tuple(build.extra_gain)))
         request = self._request(build, enemy, counts, hand, applied_buffs, conditions)
         try:
             res = self.replay.run(Actor(MANA), [Target("target", 10 ** 12)], [request], WINDOW_US)

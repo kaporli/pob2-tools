@@ -5,7 +5,7 @@ Coverage family "curses, marks and warcries". Two methods of `ClientScorer`, bot
 * `score_curses(build, enemy, combat.curses.Scenario)`: hashes `curse_warcry` and `buffs` in `from_client`; rule suffix `+curses`.
 * `score_warcry(build, enemy, combat.warcries.Scenario)`: hash `curse_warcry`; rule suffix `+warcry`.
 
-Code: `catalog/curse_warcry.py` (snapshot `catalog.curse_warcry/1`), `combat/curses.py`, `combat/warcries.py`, `evaluation/curse_warcry_score.py`.
+Code (whole empowered uses, shared with `empowering.md`: `combat/empowered_uses.py`): `catalog/curse_warcry.py` (snapshot `catalog.curse_warcry/2`), `combat/curses.py`, `combat/warcries.py`, `evaluation/curse_warcry_score.py`.
 Check: `scripts/check_curse_warcry.py`. Evidence: `docs/evidence/curses-warcries/`. Tests: `tests/unit/test_curse_warcry.py`.
 
 ## Client data
@@ -18,6 +18,11 @@ Check: `scripts/check_curse_warcry.py`. Evidence: `docs/evidence/curses-warcries
 | Less slow on Magic, Rare and Unique (15, 30, 50 percent) and the floor of 25 percent of base speed | KeywordPopups `Slow` (parsed) |
 | Power per rarity: normal 1, magic 2, rare 5, unique 20 | KeywordPopups `Power` (parsed) |
 | A warcry empowers Melee skills; the kind (Attack or Slam) | KeywordPopups `Warcry`; the skill's own text of `warcry_empowers_per_X_monster_power` |
+| A warcry whose own text empowers "subsequent Attacks" empowers any Attack: Whispers of the Damned | ActiveSkills `Description`. Executable: 0x1dba020 asks for Melee, 0x1dba0a0 does not |
+| Gem quality of a warcry | GrantedEffectQualityStats, thousandths of the value per percent, cut |
+| Seismic Cry: one more aftershock, `seismic_cry_slam_skill_aftershock_damage_+%_final`; an aftershock deals the damage of the impact unless its skill says otherwise | the stats' texts; KeywordPopups `Aftershock`; `active_skill_aftershock_damage_+%_final` of the slam |
+| `base_skill_effect_duration` is no limit on the empowered uses | Infernal Cry: "Destabilises Enemies for {0} seconds" (`infernal_cry.csd`); Whispers: "Links enemies' fates for {0} second duration" (`whispers_of_the_damned.csd`); Seismic Cry has no such stat. Read by nothing, claimed by nothing |
+| Empowered attacks: `empowered_attack_damage_+%` joins the increased damage of all types | 0x26b0100, only when the hit is an Empowered Attack |
 | Skills no warcry empowers | stat `cannot_be_empowered_by_warcries` (implicit stat of the stat set) |
 
 A support states its flags (`curse_apply_as_aura`, `curse_apply_as_curse_zone`, `curse_ignores_curse_limit`) as implicit stats of its stat set. `combat.buffs`
@@ -49,9 +54,14 @@ Static analysis, build 27491293, RVAs of function starts, stats by Stats row + 1
 2. The casting time of curses, and the use time of the warcry, is taken off the main skill's time.
 3. A curse effect is scaled and rounded as `combat.buffs` does (resistance and armour to a whole point, half up). A slow is lessened by rarity and stops at the floor.
 4. Damage is the time average over the curse states. Survival runs once, with the enemy's hit rate and damage at their time average.
-5. The warcry is used again once it is off cooldown and its empowered attacks are spent. Cycle = max(cooldown, use time + empowered uses / rate).
+5. The warcry is used again once it is off cooldown and its empowered attacks are spent. Cycle = max(cooldown, use time + empowered uses / rate), averaged over
+   the whole numbers of uses. When this scores below never using the warcry, it is not used: `dps` is the better of the two, `used` says which,
+   `rotation_dps` is the score with the warcry. `Scenario.forced` scores the rotation in any case.
 6. The warcry counts the declared enemies (`combat.geometry.Layout`) within its radius of the player.
-7. The chance of 3 more empowered attacks is its expected value; a chance p not to count one divides the count by 1 - p.
+7. The chance of 3 more empowered attacks is two cases. A chance not to count one is rolled per attack, so the uses until the count is spent are a negative
+   binomial. **The uses never outlast the window**: one use of the warcry empowers at most the whole uses that fit in `EnemyProfile.window_s` after it. This is what
+   bounds a chance of 100%, where the count is never spent. The client states no time limit for the empowered attacks of a warcry (Empowered popup, dump searches
+   `exert`, `empower`; no warcry has `base_osm_duration`, the time other empowering skills state).
 8. The strongest curse under the limit is still the one `combat.buffs` picks by per-type resistance. Declare `Build.curses` to pick another, such as Elemental Weakness.
 
 ## Rows the curse score does not read
@@ -62,7 +72,11 @@ declared, no declared Power Charge use, a state or skill kind outside the model)
 ## Coverage claims
 
 * Curses: `score_curses` scores any main skill, so a curse stat applied to every curse the build casts is `modeled`. It needs the buffs snapshot too.
-* Warcries: `score_warcry` scores only a main skill the warcry empowers (a Melee Attack or Slam), so every warcry stat it reads is `partial`.
+* Infernal Cry, Whispers of the Damned, Seismic Cry: their own Power, cap, radius, gain and aftershock stats are `modeled_declared`. Every kind of skill they empower is
+  scored; the enemies in range, their rarity and (Seismic) that one is Heavy Stunned are declared.
+* The other warcries: `partial`. What Intimidating Cry (its shockwave), Arctic Howl (its added cold) and Ferocious Roar (its broken Armour) give the attacks they
+  empower is not scored; Ancestral Cry and Fortifying Cry are refused.
+* The modifiers of every warcry (Power, count, chance, speed, cooldown, area): `partial` for the same reason.
 * A stat read only when declared, or only on a soul core, is `partial`.
 
 ## Not modeled
@@ -70,7 +84,7 @@ declared, no declared Power Charge use, a state or skill kind outside the model)
 * Curse zones (refused), curses applied by a hit, curse area on several targets, Curse of Repulsion's detonation, the slower expiry under Temporal Chains.
 * Curses on the player (`curse_effect_on_self_+%`, `self_curse_duration_+%`): no enemy curse is declared.
 * Marks: `mark_effect_+%`, mark use speed and duration. The mark state of the hit model reads only the mark that names nearby enemies.
-* Warcry buffs and debuffs other than the empowered gain-as: Intimidate, guard, rage, Arctic Howl's added cold, explosions, aftershocks.
+* Warcry buffs and debuffs other than the empowered gain-as: Intimidate, guard, rage, Arctic Howl's added cold, explosions, the hit of the warcry itself.
 * Ancestral Cry and Fortifying Cry (no `warcry_empowers_per_X_monster_power`: refused), the empowered uses from endurance charges and ice crystals.
 * Warcry supports: the snapshot has none; their stats count only when declared in `Scenario.stats`.
 * Hex Master: refused by the keystone rules (`docs/specs/keystones.md`), as before.

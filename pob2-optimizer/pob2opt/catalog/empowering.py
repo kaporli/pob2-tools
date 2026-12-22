@@ -1,9 +1,8 @@
 """Skills that Empower other skills, read from the client (#329): their stats, times and quality, and the rule texts beside them.
 
 Per granted effect of the client type `EmpowersOtherSkill` that a gem row carries: its types, use time, cooldown and stored uses by
-level, the stats of each stat set (constant, implicit, per level) and its quality stats. Also kept: the Power of a monster by rarity
-and the time a Repeat adds, parsed from the client's keyword texts, and the final aftershock damage of the skills that state one.
-Nothing here is a game value written by hand. The rules are in `combat.empower`. See docs/specs/empowering.md.
+level, the stats of each stat set (constant, implicit, per level) and its quality stats. Also kept: the time a Repeat adds, parsed from the
+client's keyword text. Nothing here is a game value written by hand. The rules are in `combat.empower`; those of the warcries in `combat.warcries`. See docs/specs/empowering.md.
 """
 from __future__ import annotations
 
@@ -12,13 +11,10 @@ import re
 from ..chayula.client import read_files
 from ..domain.identity import content_hash
 from . import triggered_effects as te
-from .trigger_skills import monster_power
 
 SCHEMA = "catalog.empowering/1"
 EMPOWERS = "EmpowersOtherSkill"
-AFTERSHOCK = "active_skill_aftershock_damage_+%_final"
 _REPEAT = re.compile(r"take (\d+)% longer to perform for each time they \[?(?:Repeat\|)?Repeat\]?")
-_AFTERSHOCK = re.compile(r"If not otherwise specified, the \[?(?:Aftershock\|)?Aftershock\]? will deal the same damage as the initial impact")
 _KEEP = ("GrantedEffects", "GrantedEffectStatSets", "GrantedEffectStatSetsPerLevel", "GrantedEffectsPerLevel", "GrantedEffectQualityStats",
          "GemEffects", "Stats", "ActiveSkills", "ActiveSkillType")
 TABLES = tuple(t for t in te.TABLES if t[0] in _KEEP) + (("KeywordPopups", ("Id", "Definition")),)
@@ -57,14 +53,10 @@ def project(tables):
         out[e["Id"]] = {"types": types(e), "cast_ms": e["CastTime"], "levels": sorted(have.get(i, ())), "cooldown": cooldowns.get(i, {}),
                         "quality": quality.get(i, {}),
                         "parts": [te._part(sets[s], names, levels.get(s, {})) for s in [e["StatSet"], *e["AdditionalStatSets"]]]}
-    index = names.index(AFTERSHOCK)
-    shock = {s: v for s, r in enumerate(sets) for k, v in zip(r["ConstantStats"], r["ConstantStatsValues"]) if k == index}
-    texts = {r["Id"]: r["Definition"].replace("\r", "") for r in tables["KeywordPopups"] if r["Id"] in ("Power", "Repeat", "Aftershock")}
-    repeat = _REPEAT.search(texts["Repeat"])
-    if not repeat or not _AFTERSHOCK.search(texts["Aftershock"]):
-        raise ValueError("the client text of Repeat or Aftershock changed")
-    return {"effects": dict(sorted(out.items())), "power": monster_power(texts["Power"]), "repeat_time_percent": int(repeat[1]),
-            "aftershock_final": {e["Id"]: shock[e["StatSet"]] for e in effects if not e["IsSupport"] and e["StatSet"] in shock}}
+    repeat = _REPEAT.search(next(r["Definition"] for r in tables["KeywordPopups"] if r["Id"] == "Repeat").replace("\r", ""))
+    if not repeat:
+        raise ValueError("the client text of Repeat changed")
+    return {"effects": dict(sorted(out.items())), "repeat_time_percent": int(repeat[1])}
 
 
 def capture(install, tools):

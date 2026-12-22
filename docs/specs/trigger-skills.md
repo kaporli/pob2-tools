@@ -50,7 +50,7 @@ stats count as `modeled_declared`). Added with the triggered skills (#329):
 | Barrier Invocation | 1 per N Energy Shield lost to a Hit | declared `energy_shield_lost` per second |
 
 These do not read Monster Power or the Ailment Threshold. A gain in small steps (metres, seconds, Energy Shield) loses no Energy at a
-trigger; a Block or a charge does (choice as for the others). Refused with a reason, not scored: every other Energy rule.
+trigger; a Block or a charge does (choice 4 below). Refused with a reason, not scored: every other Energy rule.
 
 * Curse on Block: the same Energy as Cast on Block, but its hidden support takes only skills that apply a Curse, which are no Spells that hit.
 * Ranged Attack on Shock, Freeze and Ignite, Arcane Archery: they trigger attacks (cost per attack time); the model scores triggered spells only.
@@ -92,7 +92,9 @@ the spell's other increased damage (100 + 400 percent is x6, not x10) and `trigg
    of a threshold is at most 100.
 2. The damage is the unmitigated landed hit: a Critical Hit (crit multiplier applied) for crit events, the hit averaged over crits for hits.
 3. Events per second are the source's use rate x strikes x hit chance (x crit chance), from the timed replay (`combat.uptime.trigger_rates`).
-4. The Energy beyond the maximum is lost (client text), so a trigger takes a whole number of events.
+4. The Energy beyond the maximum is lost, so a trigger takes a whole number of events. Client text (`skill_stat_descriptions.csd`): "Trigger all Socketed
+   Spells and loses all Energy on reaching maximum Energy". A steady gain (metres, seconds, Energy Shield) has no overflow because its steps are taken
+   as infinitely small: a model choice, the client states no step size (dump: "maximum Energy", "excess Energy"; the executable has no reader).
 5. Only base cast time sets the Energy cost: the Energy text says total use time modifiers count double; plain spells have none, and the model
    does not read such modifiers.
 6. All socketed spells fire on every trigger. A spell on cooldown is skipped for that trigger and its Energy is still spent. A spell with

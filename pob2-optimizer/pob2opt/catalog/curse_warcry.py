@@ -5,7 +5,8 @@ A curse skill is a granted effect whose active skill has the client type Applies
 milliseconds), and per gem level its stats (every stat set, `GrantedEffectStatSets`, `GrantedEffectStatSetsPerLevel`), its cooldown and
 stored uses (`GrantedEffectsPerLevel`). For a warcry it keeps the kind of skill the warcry empowers, parsed from the English text of
 `warcry_empowers_per_X_monster_power` in the skill's own description file ("Empowers one [Attack] per ...", "one [Slam]"). It keeps the
-skills that carry `cannot_be_empowered_by_warcries`, and parses three keyword texts (`KeywordPopups`): Warcry (what a warcry empowers),
+skills that carry `cannot_be_empowered_by_warcries`, a warcry's quality stats (thousandths of the value per quality percent), whether its text
+empowers any Attack, and the final aftershock damage of the skills that state one, and parses three keyword texts (`KeywordPopups`): Warcry (what a warcry empowers),
 Power (monster Power by rarity) and Slow (less slow effect by rarity and the floor of a slowed monster's speed).
 
 `combat.curses` and `combat.warcries` read it. The arithmetic of curse duration, curse activation delay, warcry speed and the empowered
@@ -19,10 +20,11 @@ from ..chayula.client import read_files
 from ..domain.identity import content_hash
 from . import client_stats, stat_text
 
-SCHEMA = "catalog.curse_warcry/1"
+SCHEMA = "catalog.curse_warcry/2"  # 2: gem quality and the attacks a warcry empowers by its own text, final aftershock damage (#329)
 KINDS = ("AppliesCurse", "Warcry")
 POPUPS = ("Warcry", "Power", "Slow")
 RARITIES = ("normal", "magic", "rare", "unique")
+AFTERSHOCK = "active_skill_aftershock_damage_+%_final"
 EMPOWER_STAT = "warcry_empowers_per_X_monster_power"
 NO_EMPOWER = "cannot_be_empowered_by_warcries"
 TABLES = (("Stats", ("Id",)),
@@ -31,7 +33,8 @@ TABLES = (("Stats", ("Id",)),
           ("GrantedEffectStatSets", ("Id", "ImplicitStats", "ConstantStats", "ConstantStatsValues")),
           ("GrantedEffectStatSetsPerLevel", ("StatSet", "GemLevel", "AdditionalStats", "AdditionalStatsValues", "FloatStats",
                                               "FloatStatsValues")),
-          ("ActiveSkills", ("Id", "DisplayedName", "ActiveSkillTypes", "StatDescription")),
+          ("GrantedEffectQualityStats", ("GrantedEffect", "Stats", "StatsValuesPermille")),
+          ("ActiveSkills", ("Id", "DisplayedName", "ActiveSkillTypes", "StatDescription", "Description")),
           ("ActiveSkillType", ("Id",)),
           ("KeywordPopups", ("Id", "Definition")))
 GENERIC = "Data/StatDescriptions/skill_stat_descriptions.csd"
@@ -90,6 +93,11 @@ def empowered_kind(entry):
     raise ValueError("the empower text of the warcry is not the recorded wording")
 
 
+def any_attack(description):
+    """Whether the skill's own text says it empowers "subsequent Attacks" and not "subsequent Melee Attacks" (Whispers of the Damned)."""
+    return bool(re.search(r"Empower\w* subsequent Attacks", _plain(description or "")))
+
+
 def build(t, texts, popups):
     """The snapshot body from decoded tables `t`, {description file: {stat id: parsed entry}} and {popup id: definition}."""
     stats = [r["Id"] for r in t["Stats"]]
@@ -115,7 +123,8 @@ def build(t, texts, popups):
                 got.update({stats[s]: v for s, v in zip(p["FloatStats"], p["FloatStatsValues"])})
         return const, levels
 
-    skills, blocked = {}, []
+    skills, blocked, aftershock = {}, [], {}
+    quality = {r["GrantedEffect"]: {stats[s]: v for s, v in zip(r["Stats"], r["StatsValuesPermille"])} for r in t["GrantedEffectQualityStats"]}
     for i, effect in enumerate(t["GrantedEffects"]):
         ref = effect["ActiveSkill"]
         if effect["IsSupport"] or type(ref) is not int or not 0 <= ref < len(t["ActiveSkills"]):
@@ -123,6 +132,8 @@ def build(t, texts, popups):
         const, levels = merged(effect)
         if NO_EMPOWER in const or any(NO_EMPOWER in lv for lv in levels.values()):
             blocked.append(effect["Id"])
+        if const.get(AFTERSHOCK):
+            aftershock[effect["Id"]] = const[AFTERSHOCK]
         active = t["ActiveSkills"][ref]
         kinds = _names(active["ActiveSkillTypes"], types)
         if not set(kinds) & set(KINDS):
@@ -138,8 +149,10 @@ def build(t, texts, popups):
             text = texts.get(active["StatDescription"], {}).get(EMPOWER_STAT) or texts.get(GENERIC, {}).get(EMPOWER_STAT)
             has = any(EMPOWER_STAT in v["stats"] for v in lvls.values())
             entry["empowers"] = empowered_kind(text) if has and text else None
+            entry["any_attack"] = any_attack(active["Description"])
+            entry["quality"] = quality.get(i, {})
         skills[effect["Id"]] = entry
-    return {"schema": SCHEMA, "skills": dict(sorted(skills.items())), "cannot_be_empowered": sorted(blocked),
+    return {"schema": SCHEMA, "skills": dict(sorted(skills.items())), "cannot_be_empowered": sorted(blocked), "aftershock_final": dict(sorted(aftershock.items())),
             "warcry": warcry_rule(popups), "power": power(popups), "slow": slow(popups),
             "popups": {k: popups[k] for k in POPUPS}}
 

@@ -174,10 +174,10 @@ def sensitivity(scorer, snapshot, claims, found):
         effect = next(e for e in found if any(g["kind"] == "support" and g["id"] == support for g in snapshot["effects"][e]["grants"]))
         result, src, spec, sc = found[effect]
         got = (result, src, replace(spec, by=(support, 1)), sc)  # two tiers of a support can grant the same skill
-        for stat in stats:
+        for stat in (s for s, (status, _) in stats.items() if status != "missing"):  # a flag has no number to change
             tried(f"{support} {stat}", got, lambda change, busy, k=support, s=stat, g=got: dps(
                 {**snapshot, "supports": {**snapshot["supports"], k: _with([snapshot["supports"][k]], s, change)[0]}}, g, busy=busy))
-    for stat in claims["mods"]:
+    for stat in (s for s, (status, _) in claims["mods"].items() if status != "missing"):
         effect = next(e for e, got in found.items() if any(r[0] == stat for r in got[3].events.stats))
         rows_ = found[effect][3].events.stats
         tried(f"{effect} (modifier) {stat}", found[effect], lambda change, busy, e=effect, s=stat, old=rows_: dps(

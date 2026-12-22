@@ -84,12 +84,13 @@ class TriggeredResult:
     parts: tuple  # ((part, share), ...)
     declared: bool  # the event rate is declared, not derived from the build
     notes: tuple = ()
+    ailments: tuple = ()  # ((ailment, dps, instances held at most or None for no limit), ...), the strongest stat set of each
     all_targets_dps: Fraction | None = None  # hits on every target of the declared layout (`TriggeredScenario.delivery`)
 
     def as_dict(self):
         return {"effect": self.effect, "level": self.level, "trigger": self.trigger, "events": str(self.events), "basis": self.basis,
                 "rate": str(self.rate), "hits": str(self.hits), "damage": str(self.damage), "dps": str(self.dps),
-                "ailment_dps": str(self.ailment_dps), "parts": [[p, str(s)] for p, s in self.parts], "declared": self.declared,
+                "ailment_dps": str(self.ailment_dps), "ailments": [[n, str(d), m] for n, d, m in self.ailments], "parts": [[p, str(s)] for p, s in self.parts], "declared": self.declared,
                 "notes": list(self.notes), "all_targets_dps": None if self.all_targets_dps is None else str(self.all_targets_dps)}
 
 
@@ -97,7 +98,7 @@ class TriggeredResult:
 class TriggeredScore:
     community: object  # the plain Score of the source skill
     status: str
-    triggered_dps: Fraction | None = None
+    triggered_dps: Fraction | None = None  # the hits of every skill and of each ailment the strongest (`strongest`)
     total_dps: Fraction | None = None  # source dps (with the uptime of "if you've Triggered a Skill Recently") plus triggered dps
     source_dps: Fraction | None = None
     recent_uptime: Fraction | None = None
@@ -111,6 +112,16 @@ class TriggeredScore:
                 "community_digest": self.community.digest, "source_dps": plain(self.source_dps),
                 "triggered_dps": plain(self.triggered_dps), "total_dps": plain(self.total_dps),
                 "recent_uptime": plain(self.recent_uptime), "skills": [s.as_dict() for s in self.skills], "reasons": list(self.reasons)}
+
+
+def strongest(rows):
+    """The ailments that count of ((name, dps, limit), ...): damaging ailments of one type do not stack over the skills (client text: debuffs of the
+    same type do not stack), so of each the strongest; without a limit on the instances held (None) they add up."""
+    out = {}
+    for name, dps, limit in rows:
+        best, _ = out.get(name, (Fraction(0), limit))
+        out[name] = (best + dps if limit is None else max(best, dps), limit)
+    return tuple((name, dps, limit) for name, (dps, limit) in sorted(out.items()))
 
 
 class _Events:
@@ -322,11 +333,14 @@ def _score_skill(scorer, snapshot, source, spec, enemy, scenario, events, stats)
     if not rate:
         return TriggeredResult(spec.effect, spec.level, plan.as_dict(), stream.events, stream.basis, Fraction(0), Fraction(0), Fraction(0),
                                Fraction(0), Fraction(0), parts, declared, notes + ("never triggered",))
-    dps = ailment = hit_sum = damage_sum = everyone = Fraction(0)
+    dps = hit_sum = damage_sum = everyone = Fraction(0)
+    ailments = []
+    counted = {"strength": int(events.probe["totals"]["Str"]), "intelligence": int(events.probe["totals"]["Int"]),
+               **{k: v for k, v in dict(source.spirit_inputs).items() if k == "tribute"}}
     pools = {k: Fraction(events.probe["totals"][k]) * Fraction(str(scenario.pool_share.get(k, 1))) for k in ("Life", "Mana")}
     pin_s = events.pin()["duration_s"] if rule.event == "pin" else None
     for part, share in parts:
-        hits, limit, basis = trd.hits_per_trigger(entry, spec.level, part, duration_increase=mods["duration_increase"], pin_s=pin_s,
+        hits, limit, basis = trd.hits_per_trigger(entry, spec.level, part, rows=stats, counts=counted, pin_s=pin_s,
                                                   granting=(snapshot["supports"][support],) if support else ())
         if spec.hits is not None:
             hits, basis = Fraction(str(spec.hits)), "declared hits per trigger"
@@ -363,13 +377,14 @@ def _score_skill(scorer, snapshot, source, spec, enemy, scenario, events, stats)
             got = scorer.score_ailments(built, enemy, scenario.ailments or ailments_module.Scenario(enemy_level=scenario.enemy_level))
             if got.status != "scored":
                 raise ValueError(f"{spec.effect}: ailments refused: " + "; ".join(got.reasons))
-            ailment += got.ailment_dps
+            ailments += [(n, x["dps"], x["max_stacks"]) for n, x in got.ailments.items()]
         dps += landing * out.damage
         hit_sum += share * hits
         damage_sum += share * out.damage
         notes += (basis,)
-    return TriggeredResult(spec.effect, spec.level, plan.as_dict(), stream.events, stream.basis, rate, hit_sum, damage_sum, dps, ailment,
-                           parts, declared, tuple(dict.fromkeys(notes)), None if scenario.delivery is None else everyone)
+    ailments = strongest(ailments)
+    return TriggeredResult(spec.effect, spec.level, plan.as_dict(), stream.events, stream.basis, rate, hit_sum, damage_sum, dps,
+                           sum((x[1] for x in ailments), Fraction(0)), parts, declared, tuple(dict.fromkeys(notes)), ailments, None if scenario.delivery is None else everyone)
 
 
 def _matching(snapshot, effect, support, source_types):
@@ -395,6 +410,9 @@ def score_triggered(scorer, snapshot, source: Build, skills, enemy: EnemyProfile
         return TriggeredScore(community, "refused", reasons=("community score refused",) + tuple(community.reasons))
     if source.charges is not None or source.hands:
         return TriggeredScore(community, "refused", reasons=("a source with a charge method or several hands is not modelled",))
+    twice = sorted({s.effect for s in skills if sum(x.effect == s.effect for x in skills) > 1})
+    if twice:
+        return TriggeredScore(community, "refused", reasons=(f"listed more than once: {', '.join(twice)} (one skill, one cooldown)",))
     events = _Events(scorer, source, enemy, scenario, base, probe)
     stats = [tuple(r) for r in scorer.raw_stats(source)] + [(label, stat, value) for stat, value, label in scenario.events.stats]
     results = []
@@ -409,5 +427,6 @@ def score_triggered(scorer, snapshot, source: Build, skills, enemy: EnemyProfile
                 source_dps = community.dps * (1 - recent) + with_words.dps * recent
     except ValueError as exc:
         return TriggeredScore(community, "refused", skills=tuple(results), reasons=(str(exc),))
-    dps = sum((r.dps + r.ailment_dps for r in results), Fraction(0))
+    ailments = strongest(x for r in results for x in r.ailments)
+    dps = sum((r.dps for r in results), Fraction(0)) + sum((x[1] for x in ailments), Fraction(0))
     return TriggeredScore(community, "scored", dps, source_dps + dps, source_dps, recent, tuple(results))

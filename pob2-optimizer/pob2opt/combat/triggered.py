@@ -21,6 +21,7 @@ import re
 from dataclasses import dataclass
 from fractions import Fraction
 
+from . import curses
 from .triggers import TICK_US, TRIGGERED_WORDS
 
 RECENT_WORDS = "if you've Triggered a Skill Recently"
@@ -160,6 +161,9 @@ TICKS = {"tornado_base_damage_interval_ms": DURATION, "solar_orb_base_pulse_freq
 # How many can exist. Read only for a skill that deals its damage over or at the end of its duration: a skill that hits as it appears (a
 # blade pillar) has dealt its hit before a later one replaces it.
 LIMITS = ("number_of_tornados_allowed", "geyser_base_limit", "base_number_of_runic_aftershocks_allowed")
+# Trigger stats that only name the event: a value above 0 makes the trigger certain, and no number is read.
+ON_OFF = frozenset(s for s, r in RULES.items() if not r.percent and r.event not in ("interval", "ms_moving")
+                   and s not in (*COUNTS, *MIN_INTERVAL, *LIMITS))
 ONE_PER_TARGET = ("grounding_shocks_pulse_delay_ms",)  # the skill's description: at most one on a target
 FINAL_DAMAGE = "active_skill_damage_+%_final"
 FINAL_VS_UNIQUE = "active_skill_damage_+%_final_vs_unique_enemies"
@@ -389,14 +393,20 @@ def _poisson_held(rate, cooldown, uses):
     rho = float(rate * cooldown)
     if rho == 0:
         return Fraction(0)
-    a = [math.exp(-rho + j * math.log(rho) - math.lgamma(j + 1)) for j in range(uses + 1)]
-    # Unnormalised chain over 0..uses-1 left behind: pi[j+1] from the balance of state j.
-    pi = [1.0]
+    # The chance of at least m events in a cooldown, without a difference of near equal numbers at a low rate.
+    p = [math.exp(-rho + j * math.log(rho) - math.lgamma(j + 1)) for j in range(uses + 40)]
+    tail = [sum(p[m:]) if rho < 1 else max(1 - sum(p[:m]), 0.0) for m in range(uses + 1)]
+    # Unnormalised chain over 0..uses-1 left behind, by the flow across each level: up from the states below, down only by an empty
+    # cooldown. Every term is positive, so nothing cancels. Past 1e200 the empty state has no weight left: never idle.
+    pi, idle = [1.0], None
     for j in range(uses - 1):
-        flow = pi[j] - pi[0] * a[j] - sum(pi[i] * a[j - i + 1] for i in range(1, j + 1))
-        pi.append(max(flow / a[0], 0.0))
-    idle = pi[0] / sum(pi)
-    return Fraction(1 / (float(cooldown) + idle / float(rate))).limit_denominator(10 ** 9)
+        up = tail[j + 1] + sum(pi[i] * tail[j + 2 - i] for i in range(1, j + 1))
+        if p[0] == 0 or up > 1e200 * p[0]:
+            idle = 0.0
+            break
+        pi.append(up / p[0])
+    idle = 1 / sum(pi) if idle is None else idle
+    return min(Fraction(1 / (float(cooldown) + idle / float(rate))).limit_denominator(10 ** 9), 1 / cooldown, rate)
 
 
 def _trial_held(trials, p, cooldown, uses):
@@ -408,6 +418,8 @@ def _trial_held(trials, p, cooldown, uses):
         return trials / (math.ceil(ratio) - 1 + 1 / p)
     if p == 1:
         return 1 / cooldown
+    if ratio > 64:  # so many trials in a recharge that their successes are as good as Poisson
+        return min(_poisson_held(trials * p, cooldown, uses), 1 / cooldown)
     # The backlog (time until every use is back) at each trial, on a grid of 1/q trials; a trigger needs backlog <= (uses - 1) cooldowns.
     q = max(1, min(12, int(64 / ratio)))
     step = ratio.limit_denominator(q)
@@ -450,19 +462,28 @@ def triggers(stream, plan):
     return rate
 
 
-def hits_per_trigger(entry, level, part=1, *, duration_increase=0, pin_s=None, granting=()):
+def lasting(base, rows, types, counts):
+    """The effect duration in milliseconds by the client's calculator (`combat.curses.duration_ms`), without the terms of curses and buffs."""
+    curse = {*curses.CURSE_INC, *curses.CURSE_FINAL, curses.NEVER_EXPIRE, curses.CONSUMED, "curse_skill_effect_duration_+%",
+             *(s for s, (at, *_) in curses.PER.items() if at == "C")}
+    return curses.duration_ms(base, [r for r in rows if r[1] not in curse], types=types, counts=counts)[0]
+
+
+def hits_per_trigger(entry, level, part=1, *, rows=(), counts=None, pin_s=None, granting=()):
     """(hits one trigger gives a target that stays in it, triggers a second its limit allows or None, basis) (choice 4).
-    granting: the stat sets of the support that grants the skill, which can hold the limit."""
+    rows, counts: the build's stats and what they count, for the duration. granting: the stat sets of the support that grants the skill,
+    which can hold the limit."""
     chosen = entry["parts"][part - 1]
     parts = (chosen, entry["parts"][0])
     limit = None
     lasts = stat_value(parts, DURATION, level)
     if lasts is not None:
-        lasts = Fraction(lasts) * (100 + duration_increase) / 100
+        lasts = Fraction(lasting(lasts, rows, entry["types"], counts))
+    held_at_once = None
     for stat in LIMITS:
         n = stat_value(parts, stat, level) or stat_value(granting, stat, level)
         if n and lasts:
-            limit = Fraction(n * 1000) / lasts
+            limit, held_at_once = Fraction(n * 1000) / lasts, n
     for stat, by in TICKS.items():
         every = stat_value(parts, stat, level)
         if not every:
@@ -475,9 +496,12 @@ def hits_per_trigger(entry, level, part=1, *, duration_increase=0, pin_s=None, g
             raise ValueError(f"{stat} without a duration")
         else:
             total, why = lasts, "its duration"
+        hits = Fraction(total // every)
         if stat in ONE_PER_TARGET:
-            limit = Fraction(1000) / total
-        return Fraction(total // every), limit, f"one hit every {every} ms of {why} ({float(total):g} ms)"
+            limit, held_at_once = Fraction(1000) / total, 1
+        if held_at_once and hits:  # those that exist hit once an interval each, so that a longer duration never gives less
+            limit = Fraction(held_at_once * 1000) / (every * hits)
+        return hits, limit, f"one hit every {every} ms of {why} ({float(total):g} ms)"
     return Fraction(1), limit, "one hit per trigger"
 
 

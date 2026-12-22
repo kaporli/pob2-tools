@@ -10,10 +10,10 @@ sys.path[:0] = [str(Path(__file__).resolve().parents[2] / "scripts"), str(Path(_
 import test_client_score as tcs  # noqa: E402
 
 from pob2opt.catalog import empowering as em  # noqa: E402
-from pob2opt.combat import conversion, empower as emp, empower_claims as claims  # noqa: E402
+from pob2opt.combat import conversion, empower as emp, empower_claims as claims, warcries  # noqa: E402
 from pob2opt.evaluation import empower_score as es  # noqa: E402
 
-FIRE = "infernal_cry_exerted_attack_all_damage_%_to_gain_as_fire_%"
+CHAOS = "mantra_of_destruction_grant_all_damage_%_to_gain_as_chaos_with_attacks"
 
 
 def entry(types, constants=None, levels=None, implicit=(), cooldown=None, quality=None, cast_ms=800):
@@ -22,12 +22,8 @@ def entry(types, constants=None, levels=None, implicit=(), cooldown=None, qualit
 
 
 def snapshot():
-    cry = {emp.PER_POWER: 10, emp.POWER_CAP: 50}
-    return {"schema": em.SCHEMA, "power": {"Normal": 1, "Magic": 2, "Rare": 5, "Unique": 20, "average": 1}, "repeat_time_percent": 5,
-            "aftershock_final": {"slow": -70}, "effects": {
-                "InfernalCryPlayer": entry(["Warcry"], cry, {FIRE: {"1": 30}}, [emp.MINIMUM], [8000, 1], {FIRE: 500}),
-                "SeismicCryPlayer": entry(["Warcry"], {**cry, "seismic_cry_slam_skill_additional_aftershocks": 1}, None, [emp.MINIMUM], [8000, 1],
-                                          {"seismic_cry_slam_skill_aftershock_damage_+%_final": 500}),
+    return {"schema": em.SCHEMA, "repeat_time_percent": 5, "effects": {
+                "InfernalCryPlayer": entry(["Warcry"], None, None, (), [8000, 1]),
                 "BarragePlayer": entry(["Spell"], {"empower_barrage_base_number_of_barrage_repeats": 2, emp.LASTS: 5000,
                                                    "empower_barrage_damage_-%_final_with_repeated_projectiles": 50,
                                                    "empowered_barrage_maximum_cooldown_ms": 30000},
@@ -39,41 +35,38 @@ def snapshot():
                                                            "shearing_bolts_non_skill_base_physical_damage_%_to_convert_to_cold": 100},
                                                None, (), [12000, 1], None, 700),
                 "MantraOfDestructionPlayer": entry(["Spell"], {"active_skill_required_number_of_combo_stacks": 8, "skill_empowers_next_x_melee_attacks": 1},
-                                                   {"mantra_of_destruction_grant_all_damage_%_to_gain_as_chaos_with_attacks": {"1": 50}}, (), None,
-                                                   {"active_skill_required_number_of_combo_stacks": -50}, 600),
+                                                   {CHAOS: {"1": 50}}, (), None,
+                                                   {"active_skill_required_number_of_combo_stacks": -50, CHAOS: 500}, 600),
                 "ManaTempestPlayer": entry(["Spell"], None, {"non_skill_base_all_damage_%_to_gain_as_lightning_with_spells_from_buff": {"1": 40}}, (),
                                            [1000, 1], None, 600)}}
 
 
 def stats(**kw):
-    names = {"power": emp.MORE_POWER, "attacks": emp.MORE_ATTACKS, "keep": emp.KEEP_COUNT, "speed": emp.WARCRY_SPEED, "recovery": emp.WARCRY_RECOVERY,
-             "three": emp.THREE_MORE, "skill": emp.SKILL_SPEED, "cast": emp.CAST_SPEED}
+    names = {"keep": warcries.KEEP, "skill": emp.SKILL_SPEED, "cast": emp.CAST_SPEED}
     return tuple(("node", names[k], v) for k, v in kw.items())
 
 
-def test_a_warcry_empowers_by_the_power_it_counts():
-    count = lambda power, inc=0, minimum=True, cap=50: emp.counted(10, cap, power, minimum, inc)  # noqa: E731
-    assert [count(p) for p in (0, 1, 9, 10, 19, 20, 50, 200)] == [0, 1, 1, 1, 1, 2, 5, 5]
-    assert count(1, minimum=False) == 0
-    assert count(19, 10) == 2  # 20.9 Power
-    assert count(200, cap=0) == 20
+def turn(p, use_s, hit_p=F(1), window=F(60), action_ms=None):
+    return emp.cycle(p, use_s, hit_p, 5, window, use_s * 1000 if action_ms is None else action_ms)
 
 
-def test_the_plan_of_a_warcry_reads_the_builds_modifiers_and_quality():
-    p = emp.plan(snapshot(), "InfernalCryPlayer", 1, quality=20, power=20)
-    assert (p.count, p.gain, p.use_ms, p.recovery, p.cooldown_ms) == (2, (("DamageGainAsFire", 40),), 800, 100, 8000)
-    p = emp.plan(snapshot(), "InfernalCryPlayer", 1, power=20, stats=stats(attacks=1, keep=50, speed=40, skill=20, cast=99, recovery=25))
-    assert (p.count, p.use_ms, p.recovery) == (6, 500, 125)  # (2 + 1) uses, half of them not counted
-    assert emp.plan(snapshot(), "InfernalCryPlayer", 1, power=0, stats=stats(attacks=1)).count == 1  # nobody in range: only the added one
-    assert emp.plan(snapshot(), "InfernalCryPlayer", 1, power=20, stats=stats(three=25)).count == F(11, 4)
-    assert emp.plan(snapshot(), "InfernalCryPlayer", 1, stats=stats(keep=100)).count is None
-    # cast speed is for the Spells, warcry speed is not
-    assert emp.plan(snapshot(), "UnleashPlayer", 1, stats=stats(cast=50, speed=900)).use_ms == 500
+def test_the_plan_reads_the_builds_modifiers_and_quality():
+    p = emp.plan(snapshot(), "MantraOfDestructionPlayer", 1, quality=20)
+    assert (p.count, p.gain, p.use_ms, p.recovery, p.cooldown_ms, p.combo) == (1, (("DamageGainAsChaos", 60),), 600, 100, 0, 7)
+    p = emp.plan(snapshot(), "IceTippedArrowsPlayer", 1, stats=stats(keep=50, skill=40, cast=35), recovery_increase=25)
+    assert (p.count, p.keep, p.use_ms, p.recovery, p.lasts_ms) == (4, 50, 400, 125, 20000)
+    assert emp.plan(snapshot(), "UnleashPlayer", 1, stats=stats(keep=50)).keep == 0  # an Empowered Spell is no Empowered Attack
+    with pytest.raises(ValueError, match="quality"):
+        emp.plan(snapshot(), "UnleashPlayer", 1, quality=-1)
 
 
 def test_what_has_no_rule_is_refused_with_a_reason():
-    with pytest.raises(ValueError, match="Glory"):
-        emp.plan(snapshot(), "AncestralCryPlayer", 1)
+    with pytest.raises(ValueError, match="score_warcry"):
+        emp.plan(snapshot(), "InfernalCryPlayer", 1)
+    snap = snapshot()
+    snap["effects"]["EchoingStrikesPlayer"] = entry(["Attack"])
+    with pytest.raises(ValueError, match="afterimages"):
+        emp.plan(snap, "EchoingStrikesPlayer", 1)
     with pytest.raises(ValueError, match="no rule"):
         emp.plan(snapshot(), "FireballPlayer", 1)
     with pytest.raises(ValueError, match="no gem level 2"):
@@ -81,32 +74,43 @@ def test_what_has_no_rule_is_refused_with_a_reason():
     assert not set(emp.RULES) & set(emp.REFUSED)
 
 
-def test_the_cycle_of_a_warcry():
-    p = emp.plan(snapshot(), "InfernalCryPlayer", 1, power=20)
-    c = emp.cycle(p, F(1), F(1), 5)
-    assert c.seconds == F(8019, 1000)  # 8 s, up to the server tick
-    assert (c.empowered, c.plain) == (2, F(8019, 1000) - F(8, 10) - 2)
-    slow = emp.cycle(p, F(5), F(1), 5)  # fewer uses than it Empowers
-    assert slow.empowered == (F(8019, 1000) - F(8, 10)) / 5 and slow.plain == 0
+def test_the_cycle_holds_all_its_empowered_uses():
+    p = emp.plan(snapshot(), "IceTippedArrowsPlayer", 1)
+    c = turn(p, F(1))
+    assert c.seconds == F(12012, 1000)  # 12 s, up to the server tick
+    assert (c.empowered, c.plain) == (4, F(12012, 1000) - F(7, 10) - 4)
+    slow = turn(p, F(4))  # four uses take longer than the cooldown: the cycle waits for them
+    assert (slow.seconds, slow.empowered, slow.plain) == (F(7, 10) + 16, 4, 0)
+
+
+def test_the_empowerment_ends_with_its_time_and_the_window():
+    p = emp.plan(snapshot(), "IceTippedArrowsPlayer", 1)  # 20 s
+    assert [turn(p, F(s)).empowered for s in (5, 7, 10, 20, 30)] == [4, 3, 2, 1, 1]  # the uses that start before it ends
+    kept = emp.plan(snapshot(), "IceTippedArrowsPlayer", 1, stats=stats(keep=100))
+    assert turn(kept, F(1)).empowered == 20 and turn(kept, F(1), window=F(10)).empowered == 9  # 9.3 s are left for whole uses
+    half = turn(emp.plan(snapshot(), "IceTippedArrowsPlayer", 1, stats=stats(keep=50)), F(1))
+    assert float(half.empowered) == pytest.approx(8, rel=0.01) and half.plain > 0
 
 
 def test_barrage_and_unleash_wait_for_the_time_of_the_use_they_repeat():
     p = emp.plan(snapshot(), "BarragePlayer", 1, quality=20)
     assert (p.repeats, p.repeat_pct) == (2, 55)
-    c = emp.cycle(p, F(1), F(1), 5)
+    c = turn(p, F(1))
     assert c.seconds == F(6006, 1000)  # 2 s + 400% of 1 s
     assert c.plain == F(6006, 1000) - F(7, 10) - F(11, 10)  # two Repeats: the use takes 10% longer
-    assert emp.cycle(p, F(20), F(1), 5).seconds == F(30030, 1000)  # at most 30 s
-    assert emp.cycle(emp.plan(snapshot(), "UnleashPlayer", 1), F(7, 10), F(1), 5).seconds == F(8019, 1000)
+    assert turn(p, F(20)).seconds == F(30030, 1000)  # at most 30 s
+    assert turn(emp.plan(snapshot(), "UnleashPlayer", 1), F(7, 10)).seconds == F(8019, 1000)
+    waits = turn(p, F(3), action_ms=1000)  # a skill with a cooldown of 3 s: its attack time counts, not the time between two uses
+    assert waits.seconds == F(6006, 1000)
 
 
 def test_combo_is_built_by_strikes_that_hit():
     p = emp.plan(snapshot(), "MantraOfDestructionPlayer", 1)
-    c = emp.cycle(p, F(1, 2), F(4, 5), 5)  # 8 Combo in 10 Strikes, one of them Empowered
+    c = turn(p, F(1, 2), F(4, 5))  # 8 Combo in 10 Strikes, one of them Empowered
     assert (c.seconds, c.empowered, c.plain) == (F(6, 10) + 5, 1, 9)
-    assert emp.cycle(emp.plan(snapshot(), "MantraOfDestructionPlayer", 1, quality=20), F(1, 2), F(1), 5).plain == 6  # 7 Combo
+    assert turn(emp.plan(snapshot(), "MantraOfDestructionPlayer", 1, quality=20), F(1, 2)).plain == 6  # 7 Combo
     with pytest.raises(ValueError, match="never hits"):
-        emp.cycle(p, F(1), 0, 5)
+        turn(p, F(1), 0)
 
 
 def test_a_later_conversion_takes_what_the_skills_own_leaves():
@@ -139,17 +143,14 @@ def test_the_plain_score_is_untouched_and_the_mean_of_the_cycle_is_the_dps():
     assert out.community == plain and not out.declared
     assert out.empowered_damage == plain.damage * 3  # the use and two full Repeats
     c = out.cycle
-    assert out.dps == (c.empowered * plain.damage * 3 + c.plain * plain.damage) / c.seconds
+    assert out.used and out.dps == out.rotation_dps == (c.empowered * plain.damage * 3 + c.plain * plain.damage) / c.seconds
     assert out.empowered_share == c.empowered / (c.empowered + c.plain)
 
 
 def test_what_a_skill_cannot_empower_is_refused():
     assert "cannot Empower" in run("UnleashPlayer").reasons[0]
     assert "cannot Empower" in run("UnleashPlayer", "Spell", "Unleashable", "Cooldown").reasons[0]
-    assert "cannot Empower" in run("InfernalCryPlayer").reasons[0]
     assert "Quarterstaff" in run("MantraOfDestructionPlayer", "Attack", "Strike").reasons[0]
-    assert "Heavy Stunned" in run("SeismicCryPlayer", "Attack", "Slam").reasons[0]
-    assert "afterimages" in run("EchoingStrikesPlayer").reasons[0]
 
 
 def test_a_sustained_effect_takes_the_declared_share_of_uses():
@@ -160,22 +161,28 @@ def test_a_sustained_effect_takes_the_declared_share_of_uses():
     assert "0 to 1" in run("ManaTempestPlayer", "Spell", scenario=es.EmpowerScenario(inside_share=2)).reasons[0]
 
 
+def test_the_added_cooldown_reads_the_attack_or_cast_time():
+    """The client multiplies the percent with the skill's own time in ms (0x1cade50, 0x15f9820)."""
+    out, s, probe = run("UnleashPlayer", "Spell", "Unleashable"), tcs.scorer(), {}
+    s._score(tcs.build(), tcs.bare(), probe)
+    ms = F(probe["bound"].duration_us, 1000 * probe["bound"].strikes)
+    assert out.cycle.seconds == F(emp.trd._tick(1000 + int(ms) * 10, 100), 10 ** 6)
+
+
 def test_every_claimed_stat_is_one_the_rules_name():
-    got = claims.modeled(snapshot())
-    assert got["skills"]["InfernalCryPlayer"] == {s: ["modeled", ""] for s in (FIRE, emp.PER_POWER, emp.POWER_CAP, emp.MINIMUM)}
-    assert {v[0] for v in got["skills"]["SeismicCryPlayer"].values()} == {v[0] for v in got["skills"]["ManaTempestPlayer"].values()} == {"modeled_declared"}
-    assert "empowered_barrage_maximum_cooldown_ms" not in got["skills"]["BarragePlayer"] and emp.LASTS not in got["skills"]["BarragePlayer"]
-    assert set(got["mods"]) == set(emp.MODS) and {v[0] for v in got["mods"].values()} == {"partial"}
+    got = claims.modeled(snapshot())["skills"]
+    assert got["MantraOfDestructionPlayer"] == {s: ["modeled", ""] for s in (CHAOS, "active_skill_required_number_of_combo_stacks", "skill_empowers_next_x_melee_attacks")}
+    assert {v[0] for v in got["ManaTempestPlayer"].values()} == {"modeled_declared"}
+    assert "empowered_barrage_maximum_cooldown_ms" not in got["BarragePlayer"] and emp.LASTS not in got["BarragePlayer"]
+    assert "InfernalCryPlayer" not in got  # `warcries.skill_claims`
 
 
 # ---------------------------------------------------------------- the client projection
 
 def tables():
-    names = ["cost", "flag", em.AFTERSHOCK]
-    text = ("Monster Power is a number.\r\n\r\nNormal: 1\r\nMagic: 2\r\nRare: 5\r\n\r\nUnique monsters always have 20 Power.\r\n"
-            "An average monster has a Power of 1.")
+    names = ["cost", "flag"]
     sets = [{"Id": "S", "ImplicitStats": [1], "ConstantStats": [0], "ConstantStatsValues": [7]},
-            {"Id": "Q", "ImplicitStats": [], "ConstantStats": [2], "ConstantStatsValues": [-70]}]
+            {"Id": "Q", "ImplicitStats": [], "ConstantStats": [], "ConstantStatsValues": []}]
     effect = {"IsSupport": False, "AdditionalStatSets": [], "CastTime": 800, "AllowedActiveSkillTypes": [], "ExcludedActiveSkillTypes": []}
     return {"Stats": [{"Id": n} for n in names], "ActiveSkillType": [{"Id": em.EMPOWERS}, {"Id": "Slam"}],
             "ActiveSkills": [{"Id": "a", "ActiveSkillTypes": [0]}, {"Id": "b", "ActiveSkillTypes": [1]}],
@@ -186,8 +193,7 @@ def tables():
                                                "AdditionalStatsValues": []}],
             "GrantedEffectsPerLevel": [{"GrantedEffect": 0, "Level": 1, "Cooldown": 8000, "StoredUses": 1}],
             "GrantedEffectQualityStats": [{"GrantedEffect": 0, "Stats": [0], "StatsValuesPermille": [500]}],
-            "KeywordPopups": [{"Id": "Power", "Definition": text}, {"Id": "Repeat", "Definition": "Skills take 5% longer to perform for each time they [Repeat|Repeat]."},
-                              {"Id": "Aftershock", "Definition": "If not otherwise specified, the [Aftershock|Aftershock] will deal the same damage as the initial impact, in the same area."}]}
+            "KeywordPopups": [{"Id": "Repeat", "Definition": "Skills take 5% longer to perform for each time they [Repeat|Repeat]."}]}
 
 
 def test_projection_keeps_the_empowering_gem_skills_and_the_rule_texts():
@@ -195,8 +201,8 @@ def test_projection_keeps_the_empowering_gem_skills_and_the_rule_texts():
     assert list(got["effects"]) == ["Cry"]
     assert got["effects"]["Cry"] == entry([em.EMPOWERS], {"cost": 7}, {"cost": {"1": 9}}, ["flag"], [8000, 1], {"cost": 500}) | {
         "parts": [{"set": "S", "constants": {"cost": 7}, "implicit": ["flag"], "levels": {"cost": {"1": 9}}}]}
-    assert (got["power"]["Unique"], got["repeat_time_percent"], got["aftershock_final"]) == (20, 5, {"Slam": -70})
+    assert got["repeat_time_percent"] == 5
     changed = tables()
-    changed["KeywordPopups"][1]["Definition"] = "Skills Repeat."
+    changed["KeywordPopups"][0]["Definition"] = "Skills Repeat."
     with pytest.raises(ValueError, match="changed"):
         em.project(changed)

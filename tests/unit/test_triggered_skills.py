@@ -1,7 +1,10 @@
 """Triggered skills outside the Energy gems (#329): the client projection, the trigger rules and cooldown, and the scored build.
 Synthetic snapshots only; the client run and the oracle rows are in docs/evidence/TRIGGERED/README.md."""
 import copy
+import math
+import random
 import sys
+import time
 from fractions import Fraction as F
 from pathlib import Path
 from types import MappingProxyType
@@ -136,6 +139,42 @@ def test_poisson_events_follow_the_loss_queue():
     assert abs(float(trd.held(trd.Stream(F(2), ""), 10 ** 6, 3)) - 0.98760) < 1e-4  # checked by simulation
 
 
+def simulated(rate, uses, p=None, n=60000):
+    """Triggers per second over n events, cooldown 1 s: a Poisson stream, or trials at `rate` with chance p."""
+    rng, now, back, done = random.Random(3), 0.0, [], 0
+    for _ in range(n):
+        now += rng.expovariate(rate) if p is None else 1 / rate
+        if p is not None and rng.random() >= p:
+            continue
+        back = [t for t in back if t > now + 1e-9]
+        if len(back) < uses:
+            back.append(max(back[-1] if back else 0.0, now) + 1)
+            done += 1
+    return done / now
+
+
+@pytest.mark.parametrize("uses", [1, 2, 3, 6])
+def test_poisson_events_stay_finite_and_rise_to_one_trigger_a_cooldown(uses):
+    ratios = (F(1, 10 ** 6), F(1, 100), F(1, 10), F(1, 2), F(9, 10), F(1), F(11, 10), F(2), F(5), F(20), F(100), F(400), F(744), F(750), F(5000), F(10 ** 6))
+    got = [trd.held(trd.Stream(r, ""), 10 ** 6, uses) for r in ratios]
+    assert all(0 < g <= min(r, 1) for g, r in zip(got, ratios)) and got == sorted(got)
+    assert float(got[-1]) == pytest.approx(1, abs=2e-6) and float(got[1]) == pytest.approx(0.01, rel=0.011 if uses == 1 else 1e-3)
+    for r, g in zip(ratios, got):
+        if F(1, 10) <= r <= 20:
+            assert float(g) == pytest.approx(simulated(float(r), uses), rel=0.02)
+    more = [trd.held(trd.Stream(F(1), ""), 10 ** 6, u) for u in range(1, 9)]
+    assert more == sorted(more)
+
+
+def test_many_trials_in_a_recharge_are_quick_and_match_a_simulation():
+    start = time.perf_counter()
+    assert float(trd.held(stream(1000, F(1, 1000)), 10 ** 6, 3)) == pytest.approx(simulated(1000, 3, 0.001, 4 * 10 ** 6 // 8), rel=0.05)
+    assert trd.held(stream(10 ** 5, F(1, 2)), 10 ** 6, 6) == pytest.approx(1, abs=1e-6)
+    near = [float(trd.held(stream(t, F(2) / t), 10 ** 6, 3)) for t in (63, 65)]
+    assert near[0] == pytest.approx(near[1], rel=0.02)  # where the Poisson form takes over
+    assert not math.isnan(near[1]) and time.perf_counter() - start < 20
+
+
 # ---------------------------------------------------------------- the plan
 
 def test_the_plan_reads_chance_cooldown_uses_and_recovery():
@@ -181,7 +220,14 @@ def test_the_granting_modifier_and_the_support_give_the_trigger():
 def test_hits_per_trigger_come_from_the_interval_the_duration_and_the_limit():
     e = effect({"tornado_base_damage_interval_ms": 250, trd.DURATION: 5000, "number_of_tornados_allowed": 10})
     assert trd.hits_per_trigger(e, 1)[:2] == (20, 2)
-    assert trd.hits_per_trigger(e, 1, duration_increase=10)[0] == 22
+    longer = lambda v: [("passive", "skill_effect_duration_+%", v)]  # noqa: E731
+    assert trd.hits_per_trigger(e, 1, rows=longer(10))[0] == 22
+    # the client's duration calculator, less the terms of curses
+    tribute = [("passive", "skill_effect_duration_+%_per_10_tribute", 1), ("passive", "base_curse_duration_+%", 90), ("passive", "curses_never_expire", 1)]
+    assert trd.hits_per_trigger(e, 1, rows=tribute, counts={"tribute": 200})[0] == 24
+    assert trd.hits_per_trigger(e, 1, rows=longer(-500))[0] == 0
+    per_s = [min(F(50), limit or 50) * n for v in range(0, 60, 3) for n, limit, _ in [trd.hits_per_trigger(e, 1, rows=longer(v))]]
+    assert per_s == sorted(per_s) and per_s[-1] == 40  # ten at once, four hits a second each
     e = effect({"active_skill_damage_tick_interval_ms": 500})
     assert trd.hits_per_trigger(e, 1, pin_s=F(3))[0] == 6
     with pytest.raises(ValueError):
@@ -415,8 +461,69 @@ def test_only_a_verified_skill_is_claimed_and_only_the_stats_read(monkeypatch):
 
 def test_a_declared_support_trigger_is_claimed_as_declared(monkeypatch):
     monkeypatch.setattr(claims, "VERIFIED", frozenset({"boom"}))
+    dismember = "support_%_chance_trigger_flesh_chunks_on_slice"
+    got = claims.modeled(supported({dismember: 50}))
+    assert got["supports"]["Sup"][dismember][0] == "modeled_declared" == got["skills"]["boom"]["status"]
+
+
+def test_a_stat_that_only_names_the_event_or_switches_the_trigger_is_a_flag(monkeypatch):
+    monkeypatch.setattr(claims, "VERIFIED", frozenset({"boom", "AnchorDropPlayer"}))
     got = claims.modeled(supported({}, ["support_armour_explosion"]))
-    assert got["supports"]["Sup"]["support_armour_explosion"][0] == "modeled_declared" == got["skills"]["boom"]["status"]
+    assert got["supports"]["Sup"]["support_armour_explosion"] == ["missing", claims.FLAG_WHY]
+    own = claims.modeled(snapshot(boom=effect(implicit=["triggered_on_pin"])))["skills"]["boom"]
+    assert own["stats"] == [] and claims.skill_stat(own, "triggered_on_pin", {}, {}) == ("missing", "", claims.FLAG_WHY)
+    mods = claims.modeled(snapshot(AnchorDropPlayer=effect({"trigger_anchor_drop_%": 50})))["mods"]
+    assert mods == {trd.SWITCHES["AnchorDropPlayer"]: ["missing", claims.FLAG_WHY]}
+    assert len(claims.FLAGS) == len(trd.ON_OFF) + len(trd.SWITCHES)  # the linked modifier is a trigger stat too
+    assert not trd.ON_OFF & {s for s, r in trd.RULES.items() if r.percent}
+
+
+@pytest.mark.parametrize("refused,why", [("TriggeredFanTheFlamesSpellPlayer", trd.SPELL_MULTIPLIER), ("TriggeredDeadlyCurrentAttackPlayer", trd.NO_BASE),
+                                         ("TriggeredExplosiveGrowthAttackPlayer", trd.NO_BASE), ("TriggeredCatalysingDischargeAttackPlayer", trd.SURFACE)])
+def test_a_support_stat_whose_sibling_skill_is_refused_is_partial(monkeypatch, refused, why):
+    monkeypatch.setattr(claims, "VERIFIED", frozenset({"boom"}))
+    stat = "support_volcanic_eruption_%_chance_to_trigger_vs_ignited_enemies"
+    snap = supported({stat: 50})
+    assert claims.modeled(snap)["supports"]["Sup"][stat][0] == "modeled"
+    snap["effects"][refused] = effect(grants=[{"kind": "support", "id": "Sup", "stats": {}}])
+    got = claims.modeled(snap)
+    assert got["supports"]["Sup"][stat][0] == "partial" and refused in got["supports"]["Sup"][stat][1] and why in got["supports"]["Sup"][stat][1]
+    snap["effects"]["TriggeredTitanicArrowsPlayer"] = snap["effects"].pop(refused)  # the client never uses this one
+    assert claims.modeled(snap)["supports"]["Sup"][stat][0] == "modeled"
+
+
+def test_a_modifier_stat_takes_the_worst_of_the_skills_it_triggers(monkeypatch):
+    monkeypatch.setattr(claims, "VERIFIED", frozenset({"boom", "bang"}))
+    shower = "local_%_chance_to_trigger_molten_shower_on_hit_with_this_weapon_per_25_strength"
+    grant = {"grants": [{"kind": "mod", "id": "M", "stats": {shower: [5, 5]}}]}
+    mana = effect({"support_mana_flare_%_of_current_mana_consumed": 10}, **grant)
+    for names in (("boom", "bang"), ("bang", "boom")):
+        got = claims.modeled(snapshot(**dict(zip(names, (effect(**grant), mana)))))
+        assert got["mods"][shower] == ["partial", claims.MANA_WHY]
+
+
+# ---------------------------------------------------------------- what counts once
+
+def test_a_skill_listed_twice_is_refused():
+    snap = snapshot(boom=effect({"triggered_on_spell_cast_%": 50}))
+    twice = ts.score_triggered(scorer("boom"), snap, tcs.build(), (ts.TriggeredSkill("boom", 1), ts.TriggeredSkill("boom", 2)), tcs.bare(), SCENARIO)
+    assert twice.status == "refused" and "boom" in twice.reasons[0] and "more than once" in twice.reasons[0]
+
+
+def test_of_an_ailment_only_the_strongest_counts():
+    rows = (("ignite", F(5), 1), ("ignite", F(9), 1), ("poison", F(2), None), ("poison", F(3), None), ("bleed", F(4), 2))
+    assert ts.strongest(rows) == (("bleed", F(4), 2), ("ignite", F(9), 1), ("poison", F(5), None))
+
+
+def test_the_ailments_of_two_triggered_skills_do_not_add_up():
+    from types import SimpleNamespace as NS
+    snap = snapshot(boom=effect({"cast_when_hit_%": 100}), bang=effect({"cast_when_hit_%": 50}))
+    s, sc = scorer("boom", "bang"), ts.TriggeredScenario("rare", 50, assume_granted=True, with_ailments=True)
+    per = {"boom": {"ignite": {"dps": F(7), "max_stacks": 1}, "bleed": {"dps": F(1), "max_stacks": 1}}, "bang": {"ignite": {"dps": F(4), "max_stacks": 1}}}
+    s.score_ailments = lambda build, enemy, scenario: NS(status="scored", ailments=per[build.skill])
+    out = ts.score_triggered(s, snap, tcs.build(), (ts.TriggeredSkill("boom", 1), ts.TriggeredSkill("bang", 1)), tcs.bare(), sc)
+    assert out.status == "scored", out.reasons
+    assert [x.ailment_dps for x in out.skills] == [8, 4] and out.triggered_dps == sum(x.dps for x in out.skills) + 8
 
 
 def test_no_skill_is_both_verified_and_refused():

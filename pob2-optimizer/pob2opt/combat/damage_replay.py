@@ -86,7 +86,7 @@ class HitRequest:
     # cast time and cooldown. Default None keeps the refusal of triggered skills.
     triggered_us: int | None = None
     always_hit: bool = False  # #329, opt-in: the skill's stat set says `global_always_hit`: no accuracy roll
-    # #329, opt-in: conversion rows ((row name, whole percent), ...) an empowering skill gives this use (`combat.empower`).
+    # #329, opt-in: conversion and gain rows ((row name, whole percent), ...) another skill gives this use (`combat.empower`, `combat.warcries`).
     extra_gain: tuple = ()
 
 
