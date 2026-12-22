@@ -20,6 +20,7 @@ from test_minions import DATA, V, ZOMBIE  # noqa: E402
 
 from pob2opt.catalog import minion_model  # noqa: E402
 from pob2opt.combat import incoming, minion_mods as mm, minions as mn  # noqa: E402
+from pob2opt.combat.minion_reach import Reach  # noqa: E402
 from pob2opt.domain.identity import content_hash  # noqa: E402
 from pob2opt.evaluation import client_score as cs, minion_score as ms  # noqa: E402
 
@@ -484,16 +485,55 @@ def test_every_claimed_skill_stat_moves_a_result():
             assert m.get(field) or m.lists.get(field), (s.id, stat)
 
 
-def test_a_damage_stat_of_a_skill_whose_minion_has_no_attack_is_partial():
-    links = json.loads((ROOT / "docs/evidence/MINIONS/links.json").read_text(encoding="utf-8"))["skills"]
-    fields = {k for k, (f, _) in mm.SKILL.items() if f in ("damage_inc", "attack_speed_inc")} | set(mn.SKILL_MORE)
-    want = set()
-    for s in (DATA.skill(x["id"]) for x in links if x["summon"]):
-        variety = DATA.variety_of(s.id)
-        if variety is None or mn.attack_effect(DATA, variety) is None:
-            has = set(dict(s.constants)) | {k for _, row in s.level_stats for k, _ in row}
-            want |= {(s.id, k) for k in fields & has}
-    assert mm.SKILL_PARTIAL == want
+# ---- the coverage status: every minion kind a stat reaches ------------------------------------------------------------------------
+
+LINKED = json.loads((ROOT / "docs/evidence/MINIONS/links.json").read_text(encoding="utf-8"))["skills"]
+SUMMONS = [s["id"] for s in LINKED if s["summon"]]
+REACH = Reach(DATA, SUMMONS)
+
+
+def test_a_stat_is_partial_while_a_kind_it_reaches_is_not_scored():
+    assert len(REACH.kinds) == 53  # 62 summons less the 9 that make shades
+    assert REACH.status("minion_damage_+%") == ("partial", "scored for 20 of 53 minion kinds (8 have no known monster, 25 no weapon attack the score reads)")
+    assert REACH.status("minion_maximum_life_+%") == ("partial", "scored for 45 of 53 minion kinds (8 have no known monster)")
+    status, why = REACH.status("minion_damage_+%_per_rage", "modeled_declared", "declared")
+    assert status == "partial" and why.startswith("scored for 20 of 53") and why.endswith("; declared")
+    assert REACH.status("temporary_minion_limit_+")[1] == "scored for 4 of 5 minion kinds (not WardboundMinionsPlayer)"
+    scored, kinds = REACH.of("minion_damage_+%")
+    assert "SummonFireDjinnPlayer" in kinds and "SummonFireDjinnPlayer" not in scored and "RaiseZombiePlayer" in scored
+
+
+def test_a_stat_of_kinds_that_are_all_scored_stays_modeled():
+    for stat in ("zombie_physical_damage_+%_final", "zombie_maximum_life_+", "number_of_zombies_allowed_+%", "base_number_of_zombies_allowed",
+                 "reservation_efficiency_+%_of_minion_skills", "minion_damage_increases_and_reductions_also_affects_you"):
+        assert REACH.status(stat) == ("modeled", ""), stat
+    assert REACH.status("shade_maximum_life_+%", "modeled_declared", "x") == ("modeled_declared", "x")
+    assert REACH.status("minion_accuracy_rating_+%", "missing", "x") == ("missing", "x")
+
+
+def test_an_attack_stat_does_not_reach_a_kind_that_only_casts():
+    kinds = REACH.of("minion_attack_speed_+%")[1]
+    assert "SummonSkeletalFrostMagesPlayer" not in kinds and {"SummonFireDjinnPlayer", "SummonSpectrePlayer"} <= set(kinds)
+    assert "SummonSkeletalFrostMagesPlayer" in REACH.of("minion_attack_and_cast_speed_+%")[1]
+
+
+def test_a_skills_own_stat_depends_on_its_own_minion():
+    for skill, stat, status in (("RaiseZombiePlayer", "base_skill_effect_duration", "modeled"), ("BeetleSwarmPlayer", "base_skill_effect_duration", "partial"),
+                                ("AncestralSpiritsPlayer", "minion_1%_damage_+%_per_X_player_strength", "partial"),
+                                ("ManifestWeaponPlayer", "minion_1%_damage_+%_per_X_player_strength", "modeled"),
+                                ("SquireCompanionPlayer", "active_skill_minion_damage_taken_+%_final", "modeled")):
+        assert REACH.skill_status(skill, stat)[0] == status, (skill, stat)
+
+
+def test_the_status_rises_by_itself_when_the_last_kind_is_scored():
+    """Give every kind a monster with the zombie's weapon attack: the same code then says modeled."""
+    zombie = DATA.variety(ZOMBIE).effects
+    varieties = {k: dataclasses.replace(v, effects=zombie) for k, v in DATA.varieties.items()}
+    skills = {k: dataclasses.replace(s, variety=DATA.variety_of(k) or ZOMBIE) for k, s in DATA.skills.items()}
+    done = Reach(dataclasses.replace(DATA, varieties=varieties, skills=skills), SUMMONS)
+    for stat in ("minion_damage_+%", "minion_maximum_life_+%", "minion_resummon_speed_+%", "companion_damage_+%", "minion_skill_gem_level_+"):
+        assert done.status(stat) == ("modeled", ""), stat
+    assert done.status("minion_damage_+%_per_rage", "modeled_declared", "declared") == ("modeled_declared", "declared")
 
 
 def test_the_squires_own_stats_change_how_long_it_lasts():

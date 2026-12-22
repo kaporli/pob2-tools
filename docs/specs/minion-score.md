@@ -80,6 +80,22 @@ RVAs of the registered formulas; `scripts/exe_minion_formulas.py` lists the stat
     loads either stat (executable index: no reference), and the text says "for each".
 11. Conversion to cold after a revive (Crazed Minions) converts what the skill's own conversion leaves.
 
+## Coverage status
+
+`combat/minion_reach.py` computes the status of every minion stat from the snapshots. A kind is a player summon skill that makes a minion: 53 of
+the 62 (the other 9 make shades). A stat is `partial`, with "scored for n of m minion kinds", while one of the kinds it reaches is not scored,
+and becomes `modeled` or `modeled_declared` by itself when the last one is.
+
+| Stat | A kind is scored when | Now |
+|---|---|---|
+| damage, speed, crit, gem level, limit, count, duration, revive | it gets a dps: its monster is known and has a weapon attack the score reads | 20 of 53 |
+| life, resistances, defences, recovery | its monster is known | 45 of 53 |
+| reservation efficiency | always: every kind has its Spirit cost | 53 of 53 |
+
+A stat of fewer kinds is counted over those (zombie stats: 1 of 1, so modeled). An attack stat does not reach a kind that only casts. A stat of a
+skill's own row depends on that skill's minion alone. Command cooldown is partial while commands that cast are refused. A kind counts as scored
+with its basic attack; its other attacks and its death effects are listed below as not modeled.
+
 ## Not modeled
 
 Minion spells (own base damage, cast speed), area and several targets, movement, projectiles, accuracy (the client says minions always hit),

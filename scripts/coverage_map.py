@@ -247,6 +247,16 @@ def minion_claims():
     return minions.skill_claims(data), minions.claims(data)
 
 
+def minion_reach():
+    """The status of a minion stat by the minion kinds it reaches (`combat.minion_reach`), from the two committed minion snapshots."""
+    from pob2opt.catalog import minion_stats
+    from pob2opt.combat.minion_reach import Reach
+    from pob2opt.domain.identity import content_hash
+    snap = json.loads(MINION_SNAPSHOT.read_text(encoding="utf-8"))
+    links = json.loads((MINION_SNAPSHOT.parent / "links.json").read_text(encoding="utf-8"))
+    return Reach(minion_stats.load(snap, content_hash(snap)), [s["id"] for s in links["skills"] if s["summon"]])
+
+
 def minion_score_claims():
     """({mod stat: (status, reader, reason)}, {support stat: ...}, {skill stat: ...}) of the opt-in minion score (`combat.minion_mods`)."""
     from pob2opt.combat import minion_mods
@@ -635,6 +645,12 @@ def analyse(data, lex_version=2):
     flask_own, flask_global, flask_part_own, flask_part_global = flask_claims()
     claims_minion_skill, claims_minion_mod = minion_claims()
     minion_mod, minion_support, minion_skill = minion_score_claims()
+    reach = minion_reach()
+
+    def minion_row(got, stat, st, rd, why):  # got: `reach.status` or, for a skill's own stat, `reach.skill_status`
+        st, why = got(stat, st, why)
+        return st, rd, why
+
     stun_modeled, stun_partial = stun_claims()
     claims_wrath = wrath_claims()
     claims_trigger = trigger_claims()
@@ -646,7 +662,7 @@ def analyse(data, lex_version=2):
         if stat not in memo:
             k = keystone.get(stat)
             if stat in claims_minion_mod:
-                memo[stat] = ("modeled", claims_minion_mod[stat], "")
+                memo[stat] = minion_row(reach.status, stat, "modeled", claims_minion_mod[stat], "")
             elif stat in claims_elemental:
                 memo[stat] = ("modeled", claims_elemental[stat], "")
             elif stat in claims_trigger:
@@ -688,7 +704,7 @@ def analyse(data, lex_version=2):
                 memo[stat] = classify_derived(stat, rows, base_texts, lex)
             if stat in minion_mod and (memo[stat][0] == "missing" or memo[stat][0] == "conditional" and minion_mod[stat][0] != "missing"):
                 # only what no other model reads
-                memo[stat] = minion_mod[stat]
+                memo[stat] = minion_row(reach.status, stat, *minion_mod[stat])
         return memo[stat]
 
     def unit(category, entity, group, stat, status, reader, reason):
@@ -751,12 +767,9 @@ def analyse(data, lex_version=2):
                 st, (rd, why) = "partial", movement_travel[stat]
                 ufam = fam
             elif kind == "delivery" and fam == MINION_FAMILY:
-                if (s["id"], stat) in minion_skill:
-                    st, rd, why = minion_skill[s["id"], stat]
-                elif stat in claims_minion_skill:
-                    st, rd, why = "modeled", claims_minion_skill[stat], ""
-                elif stat in minion_skill:
-                    st, rd, why = minion_skill[stat]
+                if stat in claims_minion_skill or stat in minion_skill:
+                    row = ("modeled", claims_minion_skill[stat], "") if stat in claims_minion_skill else minion_skill[stat]
+                    st, rd, why = minion_row(lambda *a, skill=s["id"]: reach.skill_status(skill, *a), stat, *row)
                 else:
                     st, rd, why = "missing", "", f"{fam}: the minion model does not read this stat"
                 ufam = fam

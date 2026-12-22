@@ -272,17 +272,6 @@ NOT_READ = {
                  "movement_speed_acceleration_+%_per_second_while_performing_action", "movement_speed_while_performing_action_locked_duration_%")},
 }
 
-# Skill stats that scale the attacks of a minion the score has no attack for: no variety is known, or it only casts. No build gets a number.
-NO_VARIETY = "read into the damage or speed factor; the score has no weapon attack for the minion of this skill"
-SKILL_PARTIAL = {
-    ("SummonSpectrePlayer", "active_skill_hidden_minion_damage_+%_final"), ("SummonBeastPlayer", "active_skill_hidden_minion_damage_+%_final"),
-    ("SummonBeastPlayer", "active_skill_minion_damage_+%_final"), ("SoulCrystalPlayer", "active_skill_hidden_minion_damage_+%_final"),
-    ("SoulCrystalPlayer", "active_skill_minion_damage_+%_final"), ("SupportingFirePlayer", "minion_1%_damage_+%_per_X_player_strength"),
-    ("AncestralSpiritsPlayer", "minion_1%_damage_+%_per_X_player_strength"),
-    ("AncestralSpiritsPlayer", "active_skill_minion_1%_attack_speed_+%_per_X_player_dexterity"),
-    ("AzmerianSwarmPlayer", "active_skill_minion_1%_attack_speed_+%_per_X_player_dexterity")}
-
-
 def undead(skill):
     return "CreatesUndeadMinion" in skill.types
 
@@ -471,7 +460,8 @@ DECLARED_SUPPORT = "read only as a declared support of the minion skill (Scenari
 def claims():
     """({mod stat: (status, reason)}, {support stat: ...}, {skill stat: ...}) for the coverage map. modeled: `score_minions` reads the stat
     as a number that changes a result of a build; modeled_declared: it does once the scenario declares the state or count the stat names;
-    partial: read, but not wholly, or only as a declared support; missing: not read, with the reason. A skill entry may be a (skill, stat) pair. The tests change every claimed stat and check a result moves."""
+    partial: read, but not wholly, or only as a declared support; missing: not read, with the reason. `combat.minion_reach` lowers a claim
+    to partial while a minion kind the stat reaches is not scored. The tests change every claimed stat and check a result moves."""
     def row(declared):
         return ("modeled_declared", "the scenario declares the state, the count, the command or the shades it depends on") if declared else ("modeled", "")
 
@@ -483,4 +473,4 @@ def claims():
             **{k: ("partial", why) for k, why in PARTIAL.items()}}
     read_supports = {*SUPPORT, *SUPPORT_DECLARED, *SUPPORT_SHARED, *(k for pair in CAPPED for k in pair[:2])}
     supports = {**unread, **{k: ("partial", DECLARED_SUPPORT) for k in read_supports}}
-    return mods, supports, {**unread, **{k: row(field.startswith("shade")) for k, (field, _) in SKILL.items()}, **{k: ("partial", NO_VARIETY) for k in SKILL_PARTIAL}}
+    return mods, supports, {**unread, **{k: row(field.startswith("shade")) for k, (field, _) in SKILL.items()}}
