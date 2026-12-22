@@ -1,132 +1,11 @@
 {
- "open_occurrences": 37,
- "open_wordings": 29,
- "rows": [
+ "open_occurrences": 0,
+ "open_wordings": 0,
+ "rows": [],
+ "schema": "conditions-357/open-wordings/2",
+ "settled": [
   {
-   "missing": "bare fragment of a stat text the reader cuts short",
-   "occurrences": 4,
-   "searched": [
-    {
-     "exe_strings_lines": 0,
-     "file_hits": 4,
-     "first_tables": [
-      "ActiveSkills.Description",
-      "ActiveSkills.ShortDescription",
-      "BuffDefinitions.Description"
-     ],
-     "table_hits": 3,
-     "term": "for Enemies"
-    }
-   ],
-   "wording": "for Enemies"
-  },
-  {
-   "missing": "jewels with a stackable unique name are not counted",
-   "occurrences": 3,
-   "searched": [
-    {
-     "exe_strings_lines": 0,
-     "file_hits": 29,
-     "first_tables": [
-      "LeagueInfo.Description",
-      "Words.Text",
-      "Words.Text2"
-     ],
-     "table_hits": 3,
-     "term": "Grand Spectrum"
-    }
-   ],
-   "wording": "per Grand Spectrum"
-  },
-  {
-   "missing": "the shield base's block chance is not in the armour bases snapshot (ShieldTypes holds it)",
-   "occurrences": 2,
-   "searched": [
-    {
-     "exe_strings_lines": 3,
-     "file_hits": 0,
-     "first_tables": [],
-     "table_hits": 0,
-     "term": "ShieldTypes"
-    },
-    {
-     "exe_strings_lines": 185,
-     "file_hits": 2108,
-     "first_tables": [
-      "ActiveSkills.Description",
-      "ActiveSkills.DisplayedName"
-     ],
-     "table_hits": 493,
-     "term": "Block"
-    }
-   ],
-   "wording": "per 1% Chance to Block Attack Damage"
-  },
-  {
-   "missing": "Ward absorbs only fatal damage and regenerates 5 percent per second (KeywordPopups Ward); Low Ward is 35 percent of the maximum (KeywordPopups LowWard); the Ward pool (base Ward of the worn pieces, `base_maximum_ward`) is not in the defence model",
-   "occurrences": 2,
-   "searched": [
-    {
-     "exe_strings_lines": 0,
-     "file_hits": 110,
-     "first_tables": [
-      "ActiveSkills.Description"
-     ],
-     "table_hits": 67,
-     "term": "Runic Ward"
-    },
-    {
-     "exe_strings_lines": 0,
-     "file_hits": 0,
-     "first_tables": [
-      "CharacterPanelStats.StatsKeys1",
-      "CharacterPanelStats.StatsKeys2",
-      "Stats.Id"
-     ],
-     "table_hits": 3,
-     "term": "maximum_ward"
-    },
-    {
-     "exe_strings_lines": 0,
-     "file_hits": 1,
-     "first_tables": [
-      "ModType.Stat",
-      "Mods.Stat1"
-     ],
-     "table_hits": 11,
-     "term": "base_maximum_ward"
-    },
-    {
-     "exe_strings_lines": 0,
-     "file_hits": 44,
-     "first_tables": [
-      "KeywordPopups.Id"
-     ],
-     "table_hits": 1,
-     "term": "LowWard"
-    }
-   ],
-   "wording": "while missing Runic Ward"
-  },
-  {
-   "missing": "needs the flask model's charges consumed over the window",
-   "occurrences": 2,
-   "searched": [
-    {
-     "exe_strings_lines": 0,
-     "file_hits": 89,
-     "first_tables": [
-      "BaseItemTypes.Name"
-     ],
-     "table_hits": 77,
-     "term": "Life Flask"
-    }
-   ],
-   "wording": "while you have no Life Flask uses left"
-  },
-  {
-   "missing": "scope: arrows",
-   "occurrences": 1,
+   "read_as": "for Arrows",
    "searched": [
     {
      "exe_strings_lines": 0,
@@ -138,24 +17,23 @@
      ],
      "table_hits": 3,
      "term": "arrow_damage_+%_vs_pierced_targets"
+    },
+    {
+     "exe_strings_lines": 134,
+     "file_hits": 672,
+     "first_tables": [
+      "ActiveSkills.DisplayedName"
+     ],
+     "table_hits": 649,
+     "term": "Arrow"
     }
    ],
+   "settled_as": "scope: projectiles, chain and fork",
    "wording": "for Arrows"
   },
   {
-   "missing": "stat text that is a sentence, not a condition",
-   "occurrences": 1,
+   "read_as": "for Bone Spells remove 1 Defiler if able to",
    "searched": [
-    {
-     "exe_strings_lines": 0,
-     "file_hits": 1,
-     "first_tables": [
-      "PassiveSkills.Stats",
-      "Stats.Id"
-     ],
-     "table_hits": 2,
-     "term": "skill_consume_bones_buff_to_gain_critical_strike_chance_+%"
-    },
     {
      "exe_strings_lines": 6,
      "file_hits": 83,
@@ -169,17 +47,47 @@
     },
     {
      "exe_strings_lines": 0,
-     "file_hits": 0,
-     "first_tables": [],
-     "table_hits": 0,
-     "term": "consume_bones"
+     "file_hits": 13,
+     "first_tables": [
+      "GemTags.Name",
+      "KeywordPopups.Id"
+     ],
+     "table_hits": 2,
+     "term": "BoneSkill"
     }
    ],
+   "settled_as": "derived: scenario state defiler ('Bone', 'Spell')",
    "wording": "for Bone Spells remove 1 Defiler if able to"
   },
   {
-   "missing": "a time-in-state count (ever been ignited) that the ailment model does not track",
-   "occurrences": 1,
+   "read_as": "for Enemies for each Elemental Ailment type among your Ailments on them",
+   "searched": [
+    {
+     "exe_strings_lines": 0,
+     "file_hits": 4,
+     "first_tables": [
+      "ActiveSkills.Description",
+      "ActiveSkills.ShortDescription",
+      "BuffDefinitions.Description"
+     ],
+     "table_hits": 3,
+     "term": "for Enemies"
+    },
+    {
+     "exe_strings_lines": 0,
+     "file_hits": 546,
+     "first_tables": [
+      "ActiveSkills.Description"
+     ],
+     "table_hits": 22,
+     "term": "ElementalAilments"
+    }
+   ],
+   "settled_as": "derived: recent count ailment_types 1",
+   "wording": "for Enemies"
+  },
+  {
+   "read_as": "for Enemies Ignited by you permanently for each second they have ever been Ignited by you, up to a maximum of 10%",
    "searched": [
     {
      "exe_strings_lines": 0,
@@ -200,25 +108,13 @@
      ],
      "table_hits": 299,
      "term": "Ignite"
-    },
-    {
-     "exe_strings_lines": 19,
-     "file_hits": 22,
-     "first_tables": [
-      "ActiveSkills.Description",
-      "ActiveSkills.ShortDescription",
-      "CharacterTextAudio.Text",
-      "ClientStrings.Text"
-     ],
-     "table_hits": 25,
-     "term": "permanent"
     }
    ],
+   "settled_as": "derived: ailment time ignite 1",
    "wording": "for Enemies Ignited by you permanently"
   },
   {
-   "missing": "stat text that is a sentence, not a condition",
-   "occurrences": 1,
+   "read_as": "for Spells which do not already consume Power Charges consume a Power Charge if able to",
    "searched": [
     {
      "exe_strings_lines": 0,
@@ -230,7 +126,7 @@
       "Stats.Id"
      ],
      "table_hits": 4,
-     "term": "ascendancy_lich_spells_consume_power_charges_for_spell_damage_+%"
+     "term": "ascendancy_lich_spells_consume_power_charges_for_spell_damage_+%_final"
     },
     {
      "exe_strings_lines": 0,
@@ -240,20 +136,13 @@
      ],
      "table_hits": 60,
      "term": "Power Charge"
-    },
-    {
-     "exe_strings_lines": 0,
-     "file_hits": 0,
-     "first_tables": [],
-     "table_hits": 0,
-     "term": "consume_power_charge"
     }
    ],
+   "settled_as": "derived: scenario state spell_power_charge ('Spell',)",
    "wording": "for Spells which do not already consume Power Charges consume a Power Charge if able to"
   },
   {
-   "missing": "first piece of the same split stat text",
-   "occurrences": 1,
+   "read_as": "for When you Shapeshift to Human form, per second you were Shapeshifted, up to a maximum of 80%, for 8 seconds",
    "searched": [
     {
      "exe_strings_lines": 0,
@@ -274,22 +163,13 @@
      ],
      "table_hits": 180,
      "term": "Shapeshift"
-    },
-    {
-     "exe_strings_lines": 2,
-     "file_hits": 0,
-     "first_tables": [
-      "ClientStrings.Text"
-     ],
-     "table_hits": 1,
-     "term": "reverting"
     }
    ],
+   "settled_as": "derived: declared count seconds_shapeshifted 1",
    "wording": "for When you Shapeshift to Human form,"
   },
   {
-   "missing": "scope of a banner",
-   "occurrences": 1,
+   "read_as": "for affected targets",
    "searched": [
     {
      "exe_strings_lines": 0,
@@ -300,13 +180,23 @@
      ],
      "table_hits": 2,
      "term": "base_banner_resist_all_elements_%_to_apply"
+    },
+    {
+     "exe_strings_lines": 69,
+     "file_hits": 758,
+     "first_tables": [
+      "ActiveSkillType.Id",
+      "ActiveSkills.DisplayedName"
+     ],
+     "table_hits": 179,
+     "term": "Banner"
     }
    ],
+   "settled_as": "scope: totems, ballistae and banners",
    "wording": "for affected targets"
   },
   {
-   "missing": "as above",
-   "occurrences": 1,
+   "read_as": "for Enemies Ignited by you permanently for each second they have ever been Ignited by you, up to a maximum of 10%",
    "searched": [
     {
      "exe_strings_lines": 0,
@@ -317,32 +207,43 @@
      ],
      "table_hits": 2,
      "term": "permanent_fire_damage_+%_per_second_of_ignite_up_to_10%"
-    },
-    {
-     "exe_strings_lines": 0,
-     "file_hits": 0,
-     "first_tables": [],
-     "table_hits": 0,
-     "term": "ever been Ignited"
-    },
-    {
-     "exe_strings_lines": 19,
-     "file_hits": 22,
-     "first_tables": [
-      "ActiveSkills.Description",
-      "ActiveSkills.ShortDescription",
-      "CharacterTextAudio.Text",
-      "ClientStrings.Text"
-     ],
-     "table_hits": 25,
-     "term": "permanent"
     }
    ],
+   "settled_as": "derived: ailment time ignite 1",
    "wording": "for each second they have ever been Ignited by you, up to a maximum of 10%"
   },
   {
-   "missing": "as above",
-   "occurrences": 1,
+   "read_as": "per 1% Chance to Block",
+   "searched": [
+    {
+     "exe_strings_lines": 0,
+     "file_hits": 1,
+     "first_tables": [
+      "ModType.Stat",
+      "PassiveSkills.Stats",
+      "Stats.Id"
+     ],
+     "table_hits": 3,
+     "term": "damage_+%_per_1%_block_chance"
+    },
+    {
+     "exe_strings_lines": 0,
+     "file_hits": 29,
+     "first_tables": [
+      "ActiveSkills.Description",
+      "BuffDefinitions.Description",
+      "KeywordPopups.Definition",
+      "KeywordPopups.Id"
+     ],
+     "table_hits": 6,
+     "term": "ChanceToBlock"
+    }
+   ],
+   "settled_as": "derived: pool Block 1",
+   "wording": "per 1% Chance to Block"
+  },
+  {
+   "read_as": "per 1% Chance to Block Attack Damage",
    "searched": [
     {
      "exe_strings_lines": 3,
@@ -350,30 +251,6 @@
      "first_tables": [],
      "table_hits": 0,
      "term": "ShieldTypes"
-    },
-    {
-     "exe_strings_lines": 185,
-     "file_hits": 2108,
-     "first_tables": [
-      "ActiveSkills.Description",
-      "ActiveSkills.DisplayedName"
-     ],
-     "table_hits": 493,
-     "term": "Block"
-    }
-   ],
-   "wording": "per 1% Chance to Block"
-  },
-  {
-   "missing": "reservations are not in the build facts",
-   "occurrences": 1,
-   "searched": [
-    {
-     "exe_strings_lines": 0,
-     "file_hits": 1,
-     "first_tables": [],
-     "table_hits": 0,
-     "term": "Unreserved Spirit"
     },
     {
      "exe_strings_lines": 0,
@@ -382,62 +259,97 @@
       "Stats.Id"
      ],
      "table_hits": 1,
-     "term": "spirit_reserved"
+     "term": "base_block_chance_%_from_shield"
+    },
+    {
+     "exe_strings_lines": 0,
+     "file_hits": 0,
+     "first_tables": [
+      "Stats.Id"
+     ],
+     "table_hits": 1,
+     "term": "overcapped_block_%"
+    },
+    {
+     "exe_strings_lines": 0,
+     "file_hits": 7,
+     "first_tables": [
+      "CharacterPanelStats.StatsKeys1",
+      "CharacterPanelStats.StatsKeys6",
+      "ModType.Stat"
+     ],
+     "table_hits": 15,
+     "term": "block_%"
     }
    ],
+   "settled_as": "derived: pool Block 1",
+   "wording": "per 1% Chance to Block Attack Damage"
+  },
+  {
+   "read_as": "per 10 Unreserved Spirit",
+   "searched": [
+    {
+     "exe_strings_lines": 0,
+     "file_hits": 1,
+     "first_tables": [
+      "ModType.Stat",
+      "Mods.Stat1",
+      "Stats.Id"
+     ],
+     "table_hits": 3,
+     "term": "spell_damage_+%_per_10_unreserved_spirit"
+    },
+    {
+     "exe_strings_lines": 52,
+     "file_hits": 1537,
+     "first_tables": [
+      "CharacterPanelStats.Text",
+      "ClientStrings.Text"
+     ],
+     "table_hits": 71,
+     "term": "Reservation"
+    }
+   ],
+   "settled_as": "derived: pool UnreservedSpirit 10",
    "wording": "per 10 Unreserved Spirit"
   },
   {
-   "missing": "as above",
-   "occurrences": 1,
+   "read_as": "per 2% Chance to Block Attack Damage",
    "searched": [
     {
-     "exe_strings_lines": 3,
-     "file_hits": 0,
-     "first_tables": [],
-     "table_hits": 0,
-     "term": "ShieldTypes"
-    },
-    {
-     "exe_strings_lines": 185,
-     "file_hits": 2108,
+     "exe_strings_lines": 0,
+     "file_hits": 1,
      "first_tables": [
-      "ActiveSkills.Description",
-      "ActiveSkills.DisplayedName"
+      "PassiveSkills.Stats",
+      "Stats.Id"
      ],
-     "table_hits": 493,
-     "term": "Block"
+     "table_hits": 2,
+     "term": "damage_+%_with_shield_skills_per_2%_attack_block"
     }
    ],
+   "settled_as": "derived: pool Block 2",
    "wording": "per 2% Chance to Block Attack Damage"
   },
   {
-   "missing": "as above",
-   "occurrences": 1,
+   "read_as": "per 5% Chance to Block Attack Damage",
    "searched": [
     {
-     "exe_strings_lines": 3,
-     "file_hits": 0,
-     "first_tables": [],
-     "table_hits": 0,
-     "term": "ShieldTypes"
-    },
-    {
-     "exe_strings_lines": 185,
-     "file_hits": 2108,
+     "exe_strings_lines": 0,
+     "file_hits": 1,
      "first_tables": [
-      "ActiveSkills.Description",
-      "ActiveSkills.DisplayedName"
+      "ModType.Stat",
+      "Mods.Stat1",
+      "Stats.Id"
      ],
-     "table_hits": 493,
-     "term": "Block"
+     "table_hits": 3,
+     "term": "spell_damage_+%_per_5%_block_chance"
     }
    ],
+   "settled_as": "derived: pool Block 5",
    "wording": "per 5% Chance to Block Attack Damage"
   },
   {
-   "missing": "a minion's life, not the player's",
-   "occurrences": 1,
+   "read_as": "per 5% of maximum Life they have missing",
    "searched": [
     {
      "exe_strings_lines": 0,
@@ -451,12 +363,23 @@
      "term": "undead_minions_damage_+%_final_per_5%_of_maximum_life_missing"
     }
    ],
+   "settled_as": "derived: declared count minion_missing_life_pct 5",
    "wording": "per 5% of maximum Life they have missing"
   },
   {
-   "missing": "the worn charm count is in the flask model's report; the condition path does not read it yet",
-   "occurrences": 1,
+   "read_as": "per Charm",
    "searched": [
+    {
+     "exe_strings_lines": 0,
+     "file_hits": 1,
+     "first_tables": [
+      "ModType.Stat",
+      "Mods.Stat1",
+      "Stats.Id"
+     ],
+     "table_hits": 3,
+     "term": "maximum_life_+_per_charm"
+    },
     {
      "exe_strings_lines": 43,
      "file_hits": 749,
@@ -469,12 +392,69 @@
      "term": "Charm"
     }
    ],
+   "settled_as": "derived: pool Charm 1",
    "wording": "per Charm"
   },
   {
-   "missing": "socketed augments of the worn items are not in the build facts",
-   "occurrences": 1,
+   "read_as": "per Grand Spectrum",
    "searched": [
+    {
+     "exe_strings_lines": 0,
+     "file_hits": 29,
+     "first_tables": [
+      "LeagueInfo.Description",
+      "Words.Text",
+      "Words.Text2"
+     ],
+     "table_hits": 3,
+     "term": "Grand Spectrum"
+    },
+    {
+     "exe_strings_lines": 0,
+     "file_hits": 1,
+     "first_tables": [
+      "ModType.Stat",
+      "Mods.Stat1",
+      "Stats.Id"
+     ],
+     "table_hits": 3,
+     "term": "elemental_damage_+%_per_stackable_unique_jewel"
+    },
+    {
+     "exe_strings_lines": 0,
+     "file_hits": 1,
+     "first_tables": [
+      "ModType.Stat",
+      "Mods.Stat1",
+      "Stats.Id"
+     ],
+     "table_hits": 3,
+     "term": "spirit_+%_per_stackable_unique_jewel"
+    }
+   ],
+   "settled_as": "derived: declared count unique_jewels 1",
+   "wording": "per Grand Spectrum"
+  },
+  {
+   "read_as": "per Idol in your Equipment",
+   "searched": [
+    {
+     "exe_strings_lines": 3,
+     "file_hits": 0,
+     "first_tables": [],
+     "table_hits": 0,
+     "term": "SoulCoreTypes"
+    },
+    {
+     "exe_strings_lines": 0,
+     "file_hits": 0,
+     "first_tables": [
+      "SoulCoreTypes.SocketedStat",
+      "Stats.Id"
+     ],
+     "table_hits": 2,
+     "term": "num_socketed_idols"
+    },
     {
      "exe_strings_lines": 4,
      "file_hits": 137,
@@ -483,13 +463,25 @@
      ],
      "table_hits": 259,
      "term": "Idol"
+    },
+    {
+     "exe_strings_lines": 0,
+     "file_hits": 1,
+     "first_tables": [
+      "ModType.Stat",
+      "Mods.Stat1",
+      "PassiveSkills.Stats",
+      "Stats.Id"
+     ],
+     "table_hits": 4,
+     "term": "companion_damage_+%_per_socketed_idol"
     }
    ],
+   "settled_as": "derived: pool Idol 1",
    "wording": "per Idol in your Equipment"
   },
   {
-   "missing": "as above; the maximum block comes from the executable (docs/specs/client-executable.md)",
-   "occurrences": 1,
+   "read_as": "per Overcapped Block chance",
    "searched": [
     {
      "exe_strings_lines": 0,
@@ -499,13 +491,31 @@
      ],
      "table_hits": 1,
      "term": "OvercappedBlock"
+    },
+    {
+     "exe_strings_lines": 0,
+     "file_hits": 0,
+     "first_tables": [
+      "Stats.Id"
+     ],
+     "table_hits": 1,
+     "term": "overcapped_block_%"
+    },
+    {
+     "exe_strings_lines": 0,
+     "file_hits": 2,
+     "first_tables": [
+      "Stats.Id"
+     ],
+     "table_hits": 1,
+     "term": "object_inherent_base_maximum_block_%_from_ot"
     }
    ],
+   "settled_as": "derived: pool OvercappedBlock 1",
    "wording": "per Overcapped Block chance"
   },
   {
-   "missing": "sockets of the worn items are not in the build facts",
-   "occurrences": 1,
+   "read_as": "per Red Socket",
    "searched": [
     {
      "exe_strings_lines": 0,
@@ -516,18 +526,57 @@
     },
     {
      "exe_strings_lines": 0,
+     "file_hits": 0,
+     "first_tables": [],
+     "table_hits": 0,
+     "term": "red_socket"
+    },
+    {
+     "exe_strings_lines": 0,
      "file_hits": 1,
      "first_tables": [],
      "table_hits": 0,
      "term": "socket colour"
+    },
+    {
+     "exe_strings_lines": 2,
+     "file_hits": 0,
+     "first_tables": [],
+     "table_hits": 0,
+     "term": "socket_colour"
+    },
+    {
+     "exe_strings_lines": 0,
+     "file_hits": 0,
+     "first_tables": [],
+     "table_hits": 0,
+     "term": "SocketColour"
     }
    ],
+   "settled_as": "derived: declared count red_sockets 1",
    "wording": "per Red Socket"
   },
   {
-   "missing": "keystone nodes are known to the keystone catalog; the count of allocated ones is not passed to the conditions",
-   "occurrences": 1,
+   "read_as": "per allocated Keystone",
    "searched": [
+    {
+     "exe_strings_lines": 0,
+     "file_hits": 1,
+     "first_tables": [
+      "ModType.Stat",
+      "Mods.Stat1",
+      "Stats.Id"
+     ],
+     "table_hits": 3,
+     "term": "all_attributes_+%_per_assigned_keystone"
+    },
+    {
+     "exe_strings_lines": 0,
+     "file_hits": 0,
+     "first_tables": [],
+     "table_hits": 0,
+     "term": "IsKeystone"
+    },
     {
      "exe_strings_lines": 41,
      "file_hits": 10,
@@ -540,12 +589,22 @@
      "term": "keystone"
     }
    ],
+   "settled_as": "derived: pool Keystone 1",
    "wording": "per allocated Keystone"
   },
   {
-   "missing": "as above",
-   "occurrences": 1,
+   "read_as": "per non-Idol Augment in your Equipment",
    "searched": [
+    {
+     "exe_strings_lines": 0,
+     "file_hits": 1,
+     "first_tables": [
+      "PassiveSkills.Stats",
+      "Stats.Id"
+     ],
+     "table_hits": 2,
+     "term": "resist_all_elements_%_per_socketed_non_idol_augment"
+    },
     {
      "exe_strings_lines": 17,
      "file_hits": 36,
@@ -558,11 +617,11 @@
      "term": "Augment"
     }
    ],
+   "settled_as": "derived: pool NonIdolAugment 1",
    "wording": "per non-Idol Augment in your Equipment"
   },
   {
-   "missing": "stat text split into pieces that no join rule covers; the per-second count of time shapeshifted is not tracked",
-   "occurrences": 1,
+   "read_as": "for When you Shapeshift to Human form, per second you were Shapeshifted, up to a maximum of 80%, for 8 seconds",
    "searched": [
     {
      "exe_strings_lines": 0,
@@ -573,32 +632,13 @@
      ],
      "table_hits": 2,
      "term": "gain_spell_damage_+%_for_each_second_shapeshifted_capped_when_reverting_for_duration"
-    },
-    {
-     "exe_strings_lines": 121,
-     "file_hits": 1094,
-     "first_tables": [
-      "ActiveSkillType.Id",
-      "ActiveSkills.Description"
-     ],
-     "table_hits": 180,
-     "term": "Shapeshift"
-    },
-    {
-     "exe_strings_lines": 2,
-     "file_hits": 0,
-     "first_tables": [
-      "ClientStrings.Text"
-     ],
-     "table_hits": 1,
-     "term": "reverting"
     }
    ],
+   "settled_as": "derived: declared count seconds_shapeshifted 1",
    "wording": "per second you were Shapeshifted, up to a maximum of 80%, for 8 seconds"
   },
   {
-   "missing": "the divisor {0} is a stat value the wording does not carry",
-   "occurrences": 1,
+   "read_as": "per 1 Maximum Life",
    "searched": [
     {
      "exe_strings_lines": 0,
@@ -612,11 +652,67 @@
      "term": "ascendancy_beidats_hand_energy_shield_+_per_X_maximum_life"
     }
    ],
+   "settled_as": "derived: pool Life 1",
    "wording": "per {0} Maximum Life"
   },
   {
-   "missing": "reservations are not in the build facts",
-   "occurrences": 1,
+   "read_as": "while missing Runic Ward",
+   "searched": [
+    {
+     "exe_strings_lines": 0,
+     "file_hits": 110,
+     "first_tables": [
+      "ActiveSkills.Description"
+     ],
+     "table_hits": 67,
+     "term": "Runic Ward"
+    },
+    {
+     "exe_strings_lines": 0,
+     "file_hits": 44,
+     "first_tables": [
+      "KeywordPopups.Id"
+     ],
+     "table_hits": 1,
+     "term": "LowWard"
+    },
+    {
+     "exe_strings_lines": 0,
+     "file_hits": 1,
+     "first_tables": [
+      "ModType.Stat",
+      "Mods.Stat1"
+     ],
+     "table_hits": 11,
+     "term": "base_maximum_ward"
+    },
+    {
+     "exe_strings_lines": 0,
+     "file_hits": 1,
+     "first_tables": [
+      "ModType.Stat",
+      "Mods.Stat1",
+      "PassiveSkills.Stats"
+     ],
+     "table_hits": 7,
+     "term": "maximum_ward_+%"
+    },
+    {
+     "exe_strings_lines": 0,
+     "file_hits": 0,
+     "first_tables": [
+      "CostTypes.Stat",
+      "Stats.Id"
+     ],
+     "table_hits": 2,
+     "term": "base_ward_cost"
+    }
+   ],
+   "settled_as": "derived: ward missing",
+   "wording": "while missing Runic Ward"
+  },
+  {
+   "read_as": "while no Mana is Reserved",
    "searched": [
     {
      "exe_strings_lines": 0,
@@ -631,18 +727,54 @@
      "exe_strings_lines": 0,
      "file_hits": 0,
      "first_tables": [
-      "CharacterPanelStats.StatsKeys2",
-      "ItemVisualIdentity.UniqueStat2"
+      "Stats.Id"
      ],
-     "table_hits": 9,
-     "term": "mana_reserved"
+     "table_hits": 1,
+     "term": "base_mana_reservation"
+    },
+    {
+     "exe_strings_lines": 0,
+     "file_hits": 0,
+     "first_tables": [
+      "Stats.Id"
+     ],
+     "table_hits": 1,
+     "term": "base_mana_reservation_permyriad"
+    },
+    {
+     "exe_strings_lines": 0,
+     "file_hits": 0,
+     "first_tables": [
+      "Stats.Id"
+     ],
+     "table_hits": 1,
+     "term": "mana_reservation_permyriad"
+    },
+    {
+     "exe_strings_lines": 0,
+     "file_hits": 0,
+     "first_tables": [
+      "Stats.Id"
+     ],
+     "table_hits": 1,
+     "term": "total_base_mana_reservation"
+    },
+    {
+     "exe_strings_lines": 52,
+     "file_hits": 1537,
+     "first_tables": [
+      "CharacterPanelStats.Text",
+      "ClientStrings.Text"
+     ],
+     "table_hits": 71,
+     "term": "Reservation"
     }
    ],
+   "settled_as": "derived: reservation no_mana",
    "wording": "while no Mana is Reserved"
   },
   {
-   "missing": "as above: the 35 percent threshold is in the client, the Ward pool is not in the defence model",
-   "occurrences": 1,
+   "read_as": "while on Low Runic Ward",
    "searched": [
     {
      "exe_strings_lines": 0,
@@ -655,31 +787,31 @@
     },
     {
      "exe_strings_lines": 0,
-     "file_hits": 0,
+     "file_hits": 1,
      "first_tables": [
-      "KeywordPopups.Definition"
-     ],
-     "table_hits": 1,
-     "term": "Low Ward"
-    },
-    {
-     "exe_strings_lines": 0,
-     "file_hits": 0,
-     "first_tables": [
-      "CharacterPanelStats.StatsKeys1",
-      "CharacterPanelStats.StatsKeys2",
+      "SoulCoreStats.Stats",
       "Stats.Id"
      ],
-     "table_hits": 3,
-     "term": "maximum_ward"
+     "table_hits": 2,
+     "term": "armour_and_evasion_rating_+%_while_on_low_ward"
     }
    ],
+   "settled_as": "derived: ward low",
    "wording": "while on Low Runic Ward"
   },
   {
-   "missing": "as above: the Ward pool is not in the defence model",
-   "occurrences": 1,
+   "read_as": "while on full Runic Ward",
    "searched": [
+    {
+     "exe_strings_lines": 0,
+     "file_hits": 1,
+     "first_tables": [
+      "SoulCoreStats.BondedStats",
+      "Stats.Id"
+     ],
+     "table_hits": 2,
+     "term": "additional_maximum_all_elemental_resistances_%_while_on_full_ward"
+    },
     {
      "exe_strings_lines": 0,
      "file_hits": 110,
@@ -688,34 +820,39 @@
      ],
      "table_hits": 67,
      "term": "Runic Ward"
-    },
+    }
+   ],
+   "settled_as": "derived: ward full",
+   "wording": "while on full Runic Ward"
+  },
+  {
+   "read_as": "while you have no Life Flask uses left",
+   "searched": [
     {
      "exe_strings_lines": 0,
-     "file_hits": 0,
+     "file_hits": 89,
      "first_tables": [
-      "CharacterPanelStats.StatsKeys1",
-      "CharacterPanelStats.StatsKeys2",
-      "Stats.Id"
+      "BaseItemTypes.Name"
      ],
-     "table_hits": 3,
-     "term": "maximum_ward"
+     "table_hits": 77,
+     "term": "Life Flask"
     },
     {
      "exe_strings_lines": 0,
      "file_hits": 1,
      "first_tables": [
-      "ModType.Stat",
-      "Mods.Stat1"
+      "PassiveSkills.Stats",
+      "Stats.Id"
      ],
-     "table_hits": 11,
-     "term": "base_maximum_ward"
+     "table_hits": 3,
+     "term": "attack_damage_+%_when_no_remaining_life_flask_uses"
     }
    ],
-   "wording": "while on full Runic Ward"
+   "settled_as": "derived: flask no_life_uses",
+   "wording": "while you have no Life Flask uses left"
   },
   {
-   "missing": "scope: weapons",
-   "occurrences": 1,
+   "read_as": "with Weapons",
    "searched": [
     {
      "exe_strings_lines": 0,
@@ -727,10 +864,19 @@
      ],
      "table_hits": 3,
      "term": "global_weapon_physical_damage_+%_per_red_socket_on_item"
+    },
+    {
+     "exe_strings_lines": 0,
+     "file_hits": 282,
+     "first_tables": [
+      "ActiveSkills.Description"
+     ],
+     "table_hits": 61,
+     "term": "MartialWeapon"
     }
    ],
+   "settled_as": "derived: gear weapons",
    "wording": "with Weapons"
   }
- ],
- "schema": "conditions-357/open-wordings/1"
+ ]
 }
