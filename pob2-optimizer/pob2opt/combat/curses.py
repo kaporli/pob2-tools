@@ -231,18 +231,19 @@ def states(planned, window_s):
 
 READER = "curse model (opt-in, score_curses)"
 LOW_LEVEL = "a level cap the client states only below gem level 18; from there on it is 0, no cap"
+SOUL_CORE = "the client gives it only on a bonded soul core, which this model does not read; read when declared in Scenario.stats"
 LOW_MANA = "read only with the declared Low Mana state of the scenario"
 OTHER_USE = "the support uses the curse through another skill; the plan casts it by hand"
 
 
 def claims():
     """{stat id: reader} of the mod and passive stats `score_curses` consumes for every curse the model casts: each text names curses only."""
-    return {s: READER for s in ("curse_effect_+%", "number_of_additional_curses_allowed", "curse_ignores_curse_limit", NEVER_EXPIRE, NO_DELAY, *DELAY_INC,
+    return {s: READER for s in ("curse_effect_+%", "number_of_additional_curses_allowed", "curse_ignores_curse_limit", NEVER_EXPIRE, NO_DELAY, "curse_delay_+%",
                                 "curse_skill_effect_duration_+%", "base_curse_duration_+%")}
 
 
 def partial_claims():
-    return {"no_curse_delay_while_on_low_mana": (READER, LOW_MANA)}
+    return {"no_curse_delay_while_on_low_mana": (READER, LOW_MANA), "base_curse_delay_+%": (READER, SOUL_CORE)}
 
 
 def support_claims():

@@ -3,8 +3,9 @@
     python scripts/check_curse_warcry.py --install <PoE2 Steam dir> --tools <client tools> --json docs/evidence/curses-warcries/real-score.json
 
 Curses: a Witch with Fireball level 20 and each curse gem level 20. Warcries: a Monk
-with a mace and each warcry level 20 against four rare enemies in range. Every mod, passive and support stat the coverage map claims as modeled
-must change the result: from a passive node of the client that carries the stat when there is one, else as a declared row. A claimed stat that
+with a mace and each warcry level 20 against four rare enemies in range. Every mod, passive and support stat the coverage map claims for
+the curse model and every one the warcry model reads must change the result: from a passive node of the client that carries the stat and from a
+worn client mod that carries it, when there is one, else as a declared row. A claimed stat that
 changes nothing fails the script. Takes about three minutes.
 """
 import argparse
@@ -35,6 +36,16 @@ def node_of(sc, stat):
     return min(found)[1] if found else None
 
 
+def mod_of(sc, stat):
+    """The first client mod the gear index accepts that carries `stat` with a value other than 0, as a worn mod, or None."""
+    for mod_id in sorted(sc.gear):
+        entry = sc.gear[mod_id]
+        if entry["granted"] or not any(s == stat and hi for s, (_, hi) in entry["stats"]):
+            continue
+        return {"mod_id": mod_id, "values": [hi for _, (_, hi) in entry["stats"]]}
+    return None
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--install", type=Path, required=True)
@@ -52,8 +63,15 @@ def main(argv=None):
     out = {"pins": dict(sc.pins), "snapshot": content_hash(snap), "curses": {}, "warcries": {}, "sensitivity": {}}
     failed = []
 
-    def caster(effects, nodes=(), supports=()):
-        return cs.Build("Witch", 90, "FireballPlayer", 20, nodes=nodes, rewards=None, enemy_level=82,
+    bases = {}
+    for k, w in sc.replay._weapons.items():
+        bases.setdefault(w["class_id"], k[0])
+
+    def armed(mod=None):
+        return ({"slot": "Weapon 1", "base_id": bases["One Hand Mace"], "mods": [mod] if mod else []},)
+
+    def caster(effects, nodes=(), supports=(), items=()):
+        return cs.Build("Witch", 90, "FireballPlayer", 20, nodes=nodes, items=items, rewards=None, enemy_level=82,
                         buffs=tuple(buffs.BuffSkill(e, 20, supports) for e in effects))
 
     for eff in CURSES:
@@ -63,12 +81,7 @@ def main(argv=None):
                               "dps": d["dps"], "curse": d["curses"], "survival": d["survival"], "digest": d["digest"]}
         print(eff, got.status, *got.reasons, float(got.dps or 0), got.survival.get("time_to_death"))
 
-    bases = {}
-    for k, w in sc.replay._weapons.items():
-        bases.setdefault(w["class_id"], k[0])
-    items = ({"slot": "Weapon 1", "base_id": bases["One Hand Mace"], "mods": []},)
-
-    def fighter(nodes=(), curse=()):
+    def fighter(nodes=(), curse=(), items=armed()):
         return cs.Build("Monk", 90, "Melee1HMacePlayer", 20, items=items, nodes=nodes, rewards=None, enemy_level=82,
                         buffs=tuple(buffs.BuffSkill(e, 20) for e in curse))
 
@@ -76,13 +89,15 @@ def main(argv=None):
     out["curses"]["VulnerabilityPlayer on a mace hit"] = {"status": hit.status, "without": str(sc.score(fighter(), enemy).dps), "dps": hit.as_dict()["dps"],
                                                           "curse": hit.as_dict()["curses"], "digest": hit.digest}
     print("Vulnerability, mace", hit.status, *hit.reasons, float(sc.score(fighter(), enemy).dps), float(hit.dps or 0))
+    if hit.status != "scored" or not hit.curses[0]["effects"].get("armour") or hit.dps <= sc.score(fighter(), enemy).dps:
+        failed.append("Vulnerability on a mace hit")
 
     layout = geometry.Layout(tuple(geometry.Place(f"e{i}", 5 * i + 5, 0, 1) for i in range(4)))
     rare = {f"e{i}": "rare" for i in range(4)}
 
-    def cry(eff="InfernalCryPlayer", nodes=(), stats=(), rarities=rare):
+    def cry(eff="InfernalCryPlayer", nodes=(), stats=(), rarities=rare, mod=None):
         where = layout if rarities else None  # no rarities: no enemy in range
-        return sc.score_warcry(fighter(nodes), enemy, warcries.Scenario((eff, 20), where, rarities, stats=stats))
+        return sc.score_warcry(fighter(nodes, items=armed(mod)), enemy, warcries.Scenario((eff, 20), where, rarities, stats=stats))
 
     for eff in WARCRIES:
         got = cry(eff)
@@ -97,19 +112,32 @@ def main(argv=None):
         return [d["status"], d["dps"], d.get("survival", {}).get("time_to_death"), extra]
 
     two = ("FlammabilityPlayer", "ElementalWeaknessPlayer")
-    for stat in sorted(set(curses.claims()) - {"curse_ignores_curse_limit"}):  # read from worn mods, checked in the unit tests and below
-        effects = two if stat == "number_of_additional_curses_allowed" else two[:1]
+    def worn(stat, score):
+        """The result with a client mod that carries the stat worn, against the same item without it."""
+        mod = mod_of(sc, stat)
+        if mod is None:
+            return
+        before, after = score(None), score(mod)
+        out["sensitivity"][f"{stat} [worn {mod['mod_id']}]"] = {"values": mod["values"], "reasons": list(after.reasons), "before": key(before), "after": key(after),
+                                                              "consumed": [list(c) for c in after.consumed if c[1] == stat]}
+
+    for stat in sorted({*curses.claims(), "base_curse_delay_+%"}):
+        effects = two if stat in ("number_of_additional_curses_allowed", "curse_ignores_curse_limit") else two[:1]
         node, row = node_of(sc, stat), (("declared", stat, VALUE.get(stat, 1 if stat in FLAGS else 50)),)
-        # A duration changes the number of casts in steps: a window of 25 s has a step in reach of one node.
         foe = cs.EnemyProfile(enemy.name, enemy.enemy, enemy.hit, 25.0) if stat == "base_curse_duration_+%" else enemy
+        worn(stat, lambda mod, e=effects, f=foe: sc.score_curses(caster(e, items=armed(mod)), f))
+        if node is None and stat == "curse_ignores_curse_limit":
+            continue  # read by the curse limit of the buffs from the worn mod, not from a declared row
+        # A duration changes the number of casts in steps: a window of 25 s has a step in reach of one node.
         before = sc.score_curses(caster(effects), foe)
         after = sc.score_curses(caster(effects, (node,)), foe) if node else sc.score_curses(caster(effects), foe, curses.Scenario(stats=row))
         out["sensitivity"][stat] = {"node": node, "declared": None if node else row[0][2], "before": key(before), "after": key(after)}
-    for stat in sorted(warcries.claims()):
+    for stat in sorted(set(warcries.partial_claims()) - {"warcry_skill_area_of_effect_+%"}):
         node, row = node_of(sc, stat), (("declared", stat, VALUE.get(stat, 1 if stat in FLAGS else 50)),)
         # 28 Power is one step below three empowered attacks; the minimum Power is seen with no enemy in range.
         weak = ({} if stat == "warcries_have_minimum_10_power" else
                 {"e0": "unique", "e1": "rare", "e2": "magic"} if stat == "warcry_monster_power_+%" else rare)
+        worn(stat, lambda mod, w=weak: cry(rarities=w, mod=mod))
         before = cry(rarities=weak)
         after = cry(rarities=weak, nodes=(node,)) if node else cry(rarities=weak, stats=row)
         out["sensitivity"][stat] = {"node": node, "declared": None if node else row[0][2], "before": key(before), "after": key(after)}

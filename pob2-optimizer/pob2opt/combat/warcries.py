@@ -27,8 +27,8 @@ Executable rules (static analysis of the client at build 27491293; RVAs of funct
   `virtual_skill_speed_+%`) / 100) x the final skill speed and Ready Stance factors - 100; a warcry's use speed is 1 + it / 100 in place of
   cast speed (0x275a911).
 * Warcry cooldown: `warcry_cooldown_speed_+%` is read for a warcry (registrar 0xf8140) by the calculator of `virtual_cooldown_speed_+%`
-  (0x2793f50, registered at 0xf8230), beside `base_cooldown_speed_+%`;
-  the cooldown time is then the skill timing rule of #362 (`combat.skill_timing_mods`, the tick rule of `combat.timing`).
+  (0x2793f50, registered at 0xf8230), beside `base_cooldown_speed_+%`.
+  This module sums the two itself (`combat.skill_timing_mods` has no warcry stats) and applies the tick rule of `combat.timing`.
 
 Model choices (also in docs/specs/curses-warcries.md):
 1. Rotation: the warcry is used again as soon as it is off cooldown and the attacks it empowered are used. One cycle is the warcry's use time,
@@ -238,18 +238,21 @@ def rotation(use_s, cooldown_s, count, rate):
 # ---------------------------------------------------------------------------------------------------------------- coverage claims
 
 READER = "warcry model (opt-in, score_warcry)"
+MELEE_ONLY = "read only when the main skill is a Melee Attack or Slam, the kind the warcry empowers"
 IN_RANGE = "read only through the declared enemies the radius takes in"
 DECLARED = "a warcry's support: read only when declared in Scenario.stats"
 
 
 def claims():
-    """{stat id: reader} of the mod and passive stats `score_warcry` consumes for every warcry the model uses: each text names warcries only.
-    `empowered_attack_damage_+%` is consumed too but keeps its status in the coverage map: other skills also empower attacks."""
-    return {s: READER for s in (POWER_INC, WARCRY_EMPOWERS, CHANCE_3, KEEP, MIN_POWER, BYPASS, "warcry_speed_+%", COOLDOWN)}
+    """No stat is claimed as modeled: `score_warcry` scores only a main skill of the kind the warcry empowers (MELEE_ONLY)."""
+    return {}
 
 
 def partial_claims():
-    return {"warcry_skill_area_of_effect_+%": (READER, IN_RANGE)}
+    """{stat id: (reader, reason)} of the mod and passive stats `score_warcry` consumes. `empowered_attack_damage_+%` is consumed too but keeps
+    its status in the coverage map: other skills also empower attacks."""
+    return {**{s: (READER, MELEE_ONLY) for s in (POWER_INC, WARCRY_EMPOWERS, CHANCE_3, KEEP, MIN_POWER, BYPASS, "warcry_speed_+%", COOLDOWN)},
+            "warcry_skill_area_of_effect_+%": (READER, IN_RANGE)}
 
 
 def support_claims():
@@ -261,4 +264,4 @@ def skill_claims(types, stats):
     """({stat id: reader}, {stat id: (reader, reason)}) of a warcry's own stats; empty when its text states no empowered count of Power."""
     if "Warcry" not in types or PER_X not in stats:
         return {}, {}
-    return ({s: READER for s in SKILL_READ if s in stats and s != RADIUS}, {RADIUS: (READER, IN_RANGE)} if RADIUS in stats else {})
+    return {}, {s: (READER, IN_RANGE if s == RADIUS else MELEE_ONLY) for s in SKILL_READ if s in stats}

@@ -384,7 +384,7 @@ def test_a_skill_is_claimed_only_for_the_stats_its_score_reads():
     assert set(got) == {"base_skill_buff_total_armour_-_to_grant", "curse_delay_duration_ms"} and set(part) == {C.LEVEL_CAP}
     assert cm.curse_warcry_skill_claims(["AppliesCurse"], ["curse_delay_duration_ms"]) == ({}, {})  # no enemy effect the model reads
     got, part = cm.curse_warcry_skill_claims(["Warcry"], [PER, W.RADIUS, "warcry_intimidate_for_ms"])
-    assert set(got) == {PER} and set(part) == {W.RADIUS}
+    assert got == {} and set(part) == {PER, W.RADIUS} and "Melee" in part[PER][1]
     assert cm.curse_warcry_skill_claims(["Warcry"], [W.RADIUS]) == ({}, {})  # refused by score_warcry
 
 

@@ -645,6 +645,9 @@ def analyse(data, lex_version=2):
                 else:
                     st, rd, why = "missing", "", f"{fam}: the minion model does not read this stat"
                 ufam = fam
+            elif fam == WARCRY_FAMILY and set(s["types"]) & {"AppliesCurse", "Warcry"}:
+                st, rd, why = "missing", "", f"{fam}: not read by the opt-in curse and warcry models"
+                ufam = fam
             else:
                 st, rd, why = "missing", "", f"{fam}: the engine has no {'delivery' if kind == 'delivery' else 'effect'} model"
                 ufam = fam
@@ -663,7 +666,7 @@ def analyse(data, lex_version=2):
                 status, reason = "missing", "no stats"
         elif fam == MINION_FAMILY and kind == "delivery" and "modeled" in per:
             status, reason = "partial", f"{fam}: some stats are read by the minion model"
-        elif kind == "effect" and cw_modeled:
+        elif kind == "effect" and (cw_modeled or cw_partial):
             status, reason = "partial", f"{fam}: some stats are read by the opt-in curse and warcry models"
         elif s["id"] in claims_wrath and "modeled" in per:
             status, reason = "partial", f"{fam}: some stats are read by the opt-in Dreamer's Wrath score"

@@ -205,6 +205,30 @@
     "window_s": 30.0
    },
    "without": "14231/48"
+  },
+  "VulnerabilityPlayer on a mace hit": {
+   "curse": [
+    {
+     "aura": false,
+     "cast_ms": 700,
+     "cast_us": 700000,
+     "casts": 4,
+     "curse": "VulnerabilityPlayer",
+     "delay_ms": 1500,
+     "duration_ms": 9000,
+     "effects": {
+      "armour": "19210"
+     },
+     "landing_s": "11/5",
+     "level": 20,
+     "scale": "1",
+     "uptime": "139/150"
+    }
+   ],
+   "digest": "f0afc6db91b2177fa3542f55b9c7bf66bf86a249ed8c8192793d88a61d11a077",
+   "dps": "98700147/3593750",
+   "status": "scored",
+   "without": "92157/11500"
   }
  },
  "pins": {
@@ -302,6 +326,53 @@
    "declared": null,
    "node": 22710
   },
+  "base_curse_duration_+% [worn DecayInfluenceIncreasedCurseDuration1]": {
+   "after": [
+    "scored",
+    "6635587987/18750000",
+    0.69822446237,
+    [
+     [
+      "FlammabilityPlayer",
+      false,
+      1500,
+      14726,
+      "1",
+      2,
+      "114/125",
+      null
+     ]
+    ]
+   ],
+   "before": [
+    "scored",
+    "4161300941/12500000",
+    0.69822446237,
+    [
+     [
+      "FlammabilityPlayer",
+      false,
+      1500,
+      7400,
+      "1",
+      4,
+      "114/125",
+      null
+     ]
+    ]
+   ],
+   "consumed": [
+    [
+     "item:Weapon 1:DecayInfluenceIncreasedCurseDuration1",
+     "base_curse_duration_+%",
+     99
+    ]
+   ],
+   "reasons": [],
+   "values": [
+    99
+   ]
+  },
   "chance_for_exerted_attacks_to_not_reduce_count_%": {
    "after": [
     "scored",
@@ -317,6 +388,31 @@
    ],
    "declared": 50,
    "node": null
+  },
+  "chance_for_exerted_attacks_to_not_reduce_count_% [worn UniqueChanceForExertedAttackToNoteReduceCount1]": {
+   "after": [
+    "scored",
+    "3256214/307395",
+    null,
+    []
+   ],
+   "before": [
+    "scored",
+    "1524246061/153697500",
+    null,
+    []
+   ],
+   "consumed": [
+    [
+     "item:Weapon 1:UniqueChanceForExertedAttackToNoteReduceCount1",
+     "chance_for_exerted_attacks_to_not_reduce_count_%",
+     20
+    ]
+   ],
+   "reasons": [],
+   "values": [
+    20
+   ]
   },
   "chance_to_gain_3_additional_exerted_attacks_%": {
    "after": [
@@ -446,6 +542,53 @@
    "declared": null,
    "node": 21208
   },
+  "curse_delay_+% [worn DecayInfluenceFasterCurseActivation1]": {
+   "after": [
+    "scored",
+    "9229273123/27000000",
+    0.69822446237,
+    [
+     [
+      "FlammabilityPlayer",
+      false,
+      1200,
+      7400,
+      "1",
+      4,
+      "281/300",
+      null
+     ]
+    ]
+   ],
+   "before": [
+    "scored",
+    "4604112737/13500000",
+    0.69822446237,
+    [
+     [
+      "FlammabilityPlayer",
+      false,
+      1500,
+      7400,
+      "1",
+      4,
+      "139/150",
+      null
+     ]
+    ]
+   ],
+   "consumed": [
+    [
+     "item:Weapon 1:DecayInfluenceFasterCurseActivation1",
+     "curse_delay_+%",
+     -20
+    ]
+   ],
+   "reasons": [],
+   "values": [
+    -20
+   ]
+  },
   "curse_effect_+%": {
    "after": [
     "scored",
@@ -521,6 +664,47 @@
    ],
    "reasons": []
   },
+  "curse_effect_+% [worn CurseEffectiveness1]": {
+   "after": [
+    "scored",
+    "17176817/50000",
+    0.69822446237,
+    [
+     [
+      "FlammabilityPlayer",
+      false,
+      1500,
+      7400,
+      "103/100",
+      4,
+      "139/150",
+      null
+     ]
+    ]
+   ],
+   "before": [
+    "scored",
+    "4604112737/13500000",
+    0.69822446237,
+    [
+     [
+      "FlammabilityPlayer",
+      false,
+      1500,
+      7400,
+      "1",
+      4,
+      "139/150",
+      null
+     ]
+    ]
+   ],
+   "consumed": [],
+   "reasons": [],
+   "values": [
+    3
+   ]
+  },
   "curse_ignores_curse_limit [SupportAtzirisAllurePlayer]": {
    "after": [
     "scored",
@@ -578,6 +762,67 @@
    ],
    "reasons": []
   },
+  "curse_ignores_curse_limit [worn UniqueCursesIgnoreLimit1]": {
+   "after": [
+    "scored",
+    "15640395547/36000000",
+    0.69822446237,
+    [
+     [
+      "FlammabilityPlayer",
+      false,
+      1500,
+      7400,
+      "1",
+      4,
+      "139/150",
+      null
+     ],
+     [
+      "ElementalWeaknessPlayer",
+      false,
+      1500,
+      9000,
+      "1",
+      4,
+      "271/300",
+      null
+     ]
+    ]
+   ],
+   "before": [
+    "scored",
+    "4604112737/13500000",
+    0.69822446237,
+    [
+     [
+      "FlammabilityPlayer",
+      false,
+      1500,
+      7400,
+      "1",
+      4,
+      "139/150",
+      null
+     ],
+     [
+      "ElementalWeaknessPlayer",
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      "curse limit 1: not the strongest"
+     ]
+    ]
+   ],
+   "consumed": [],
+   "reasons": [],
+   "values": [
+    1
+   ]
+  },
   "curse_skill_effect_duration_+%": {
    "after": [
     "scored",
@@ -616,6 +861,53 @@
    "declared": 50,
    "node": null
   },
+  "curse_skill_effect_duration_+% [worn IncreasedCurseDurationUniqueHelmetInt9]": {
+   "after": [
+    "scored",
+    "8395734991/24000000",
+    0.69822446237,
+    [
+     [
+      "FlammabilityPlayer",
+      false,
+      1500,
+      11100,
+      "1",
+      3,
+      "139/150",
+      null
+     ]
+    ]
+   ],
+   "before": [
+    "scored",
+    "4604112737/13500000",
+    0.69822446237,
+    [
+     [
+      "FlammabilityPlayer",
+      false,
+      1500,
+      7400,
+      "1",
+      4,
+      "139/150",
+      null
+     ]
+    ]
+   ],
+   "consumed": [
+    [
+     "item:Weapon 1:IncreasedCurseDurationUniqueHelmetInt9",
+     "curse_skill_effect_duration_+%",
+     50
+    ]
+   ],
+   "reasons": [],
+   "values": [
+    50
+   ]
+  },
   "curses_never_expire": {
    "after": [
     "scored",
@@ -653,6 +945,53 @@
    ],
    "declared": null,
    "node": 59
+  },
+  "curses_never_expire [worn UniqueCursesNeverExpire1]": {
+   "after": [
+    "scored",
+    "79353237173/216000000",
+    0.69822446237,
+    [
+     [
+      "FlammabilityPlayer",
+      false,
+      1500,
+      2147483647,
+      "1",
+      1,
+      "139/150",
+      null
+     ]
+    ]
+   ],
+   "before": [
+    "scored",
+    "4604112737/13500000",
+    0.69822446237,
+    [
+     [
+      "FlammabilityPlayer",
+      false,
+      1500,
+      7400,
+      "1",
+      4,
+      "139/150",
+      null
+     ]
+    ]
+   ],
+   "consumed": [
+    [
+     "item:Weapon 1:UniqueCursesNeverExpire1",
+     "curses_never_expire",
+     1
+    ]
+   ],
+   "reasons": [],
+   "values": [
+    1
+   ]
   },
   "number_of_additional_curses_allowed": {
    "after": [
@@ -711,6 +1050,67 @@
    ],
    "declared": null,
    "node": 59
+  },
+  "number_of_additional_curses_allowed [worn AdditionalCurseOnEnemiesUnique__1]": {
+   "after": [
+    "scored",
+    "15640395547/36000000",
+    0.69822446237,
+    [
+     [
+      "FlammabilityPlayer",
+      false,
+      1500,
+      7400,
+      "1",
+      4,
+      "139/150",
+      null
+     ],
+     [
+      "ElementalWeaknessPlayer",
+      false,
+      1500,
+      9000,
+      "1",
+      4,
+      "271/300",
+      null
+     ]
+    ]
+   ],
+   "before": [
+    "scored",
+    "4604112737/13500000",
+    0.69822446237,
+    [
+     [
+      "FlammabilityPlayer",
+      false,
+      1500,
+      7400,
+      "1",
+      4,
+      "139/150",
+      null
+     ],
+     [
+      "ElementalWeaknessPlayer",
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      "curse limit 1: not the strongest"
+     ]
+    ]
+   ],
+   "consumed": [],
+   "reasons": [],
+   "values": [
+    1
+   ]
   },
   "support_blasphemy_curse_effect_+%_final [SupportBlasphemyPlayer]": {
    "after": [
@@ -935,6 +1335,53 @@
    "declared": 1,
    "node": null
   },
+  "unique_no_curse_delay [worn UniqueCurseNoActivationDelay1]": {
+   "after": [
+    "scored",
+    "9313463719/27000000",
+    0.69822446237,
+    [
+     [
+      "FlammabilityPlayer",
+      false,
+      0,
+      7400,
+      "1",
+      4,
+      "293/300",
+      null
+     ]
+    ]
+   ],
+   "before": [
+    "scored",
+    "4604112737/13500000",
+    0.69822446237,
+    [
+     [
+      "FlammabilityPlayer",
+      false,
+      1500,
+      7400,
+      "1",
+      4,
+      "139/150",
+      null
+     ]
+    ]
+   ],
+   "consumed": [
+    [
+     "item:Weapon 1:UniqueCurseNoActivationDelay1",
+     "unique_no_curse_delay",
+     1
+    ]
+   ],
+   "reasons": [],
+   "values": [
+    1
+   ]
+  },
   "warcries_bypass_cooldown": {
    "after": [
     "scored",
@@ -983,6 +1430,31 @@
    "declared": null,
    "node": 4015
   },
+  "warcry_cooldown_speed_+% [worn BerserkInfluenceWarcryCooldown1]": {
+   "after": [
+    "scored",
+    "1199853421/113217500",
+    null,
+    []
+   ],
+   "before": [
+    "scored",
+    "1524246061/153697500",
+    null,
+    []
+   ],
+   "consumed": [
+    [
+     "item:Weapon 1:BerserkInfluenceWarcryCooldown1",
+     "warcry_cooldown_speed_+%",
+     36
+    ]
+   ],
+   "reasons": [],
+   "values": [
+    36
+   ]
+  },
   "warcry_empowers_next_x_melee_attacks": {
    "after": [
     "scored",
@@ -998,6 +1470,31 @@
    ],
    "declared": null,
    "node": 31373
+  },
+  "warcry_empowers_next_x_melee_attacks [worn MaceImplicitWarcryExert1]": {
+   "after": [
+    "scored",
+    "1731967939/153697500",
+    null,
+    []
+   ],
+   "before": [
+    "scored",
+    "1524246061/153697500",
+    null,
+    []
+   ],
+   "consumed": [
+    [
+     "item:Weapon 1:MaceImplicitWarcryExert1",
+     "warcry_empowers_next_x_melee_attacks",
+     1
+    ]
+   ],
+   "reasons": [],
+   "values": [
+    1
+   ]
   },
   "warcry_monster_power_+%": {
    "after": [
@@ -1015,6 +1512,31 @@
    "declared": null,
    "node": 27540
   },
+  "warcry_monster_power_+% [worn BerserkInfluencePowerWithWarcries1]": {
+   "after": [
+    "scored",
+    "1731967939/153697500",
+    null,
+    []
+   ],
+   "before": [
+    "scored",
+    "1524246061/153697500",
+    null,
+    []
+   ],
+   "consumed": [
+    [
+     "item:Weapon 1:BerserkInfluencePowerWithWarcries1",
+     "warcry_monster_power_+%",
+     34
+    ]
+   ],
+   "reasons": [],
+   "values": [
+    34
+   ]
+  },
   "warcry_speed_+%": {
    "after": [
     "scored",
@@ -1030,6 +1552,31 @@
    ],
    "declared": null,
    "node": 1994
+  },
+  "warcry_speed_+% [worn BerserkInfluenceWarcrySpeed1]": {
+   "after": [
+    "scored",
+    "77838597629/7684875000",
+    null,
+    []
+   ],
+   "before": [
+    "scored",
+    "1524246061/153697500",
+    null,
+    []
+   ],
+   "consumed": [
+    [
+     "item:Weapon 1:BerserkInfluenceWarcrySpeed1",
+     "warcry_speed_+%",
+     36
+    ]
+   ],
+   "reasons": [],
+   "values": [
+    36
+   ]
   }
  },
  "snapshot": "6c4e44dee131fca4016c76a4fb12b8b97a9defb853521b6168c6f389d4cd2db6",

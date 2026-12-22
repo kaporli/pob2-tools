@@ -51,6 +51,12 @@ Static analysis, build 27491293, RVAs of function starts, stats by Stats row + 1
 7. The chance of 3 more empowered attacks is its expected value; a chance p not to count one divides the count by 1 - p.
 8. The strongest curse under the limit is still the one `combat.buffs` picks by per-type resistance. Declare `Build.curses` to pick another, such as Elemental Weakness.
 
+## Coverage claims
+
+* Curses: `score_curses` scores any main skill, so a curse stat applied to every curse the build casts is `modeled`. It needs the buffs snapshot too.
+* Warcries: `score_warcry` scores only a main skill the warcry empowers (a Melee Attack or Slam), so every warcry stat it reads is `partial`.
+* A stat read only when declared, or only on a soul core, is `partial`.
+
 ## Not modeled
 
 * Curse zones (refused), curses applied by a hit, curse area on several targets, Curse of Repulsion's detonation, the slower expiry under Temporal Chains.
