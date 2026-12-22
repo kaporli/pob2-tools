@@ -18,9 +18,11 @@ Executable rules (static analysis of the client at build 27491293; RVAs of funct
 Model choices (docs/specs/curses-warcries.md):
 1. The effect scales the stats a mark puts on its target, not the buff it gives when it activates: a mark that extends it further carries a flag for that.
    The result is rounded half away to a whole number, the form the client uses for curse magnitudes.
-2. The mark is used again as soon as it is gone and its cooldown is over: cycle = max(cooldown, use time + time marked). Its use time comes off the main skill.
-3. Sniper's Mark: the first hit that lands as a crit activates it. That crit's damage bonus is multiplied by (100 + effect) / 100, since the stat is one of the target,
-   not a term of the player's own sum.
+2. The mark is used again as soon as it is gone and its cooldown is over, cycle = max(cooldown, use time + time marked), or when the buff of its last activation
+   ends, whichever gives more damage. Its use time comes off the main skill, so a mark can lower the score; it is not left out for that.
+3. Sniper's Mark: the first hit that lands as a crit activates it ("Next Critical Hit against Marked Enemy has X% increased Critical Damage Bonus"). The stat is a
+   term of the target's sum, which the client keeps apart from the attacker's own increases, so it multiplies the bonus (100 + X) / 100. Added to the attacker's
+   increases it would give less to a build that has many.
 4. Freezing, Voltaic and Assassin's Mark: the buildup bar starts empty when the mark lands and fills in whole hits (`combat.elemental`); at the Primed percent the next hit
    freezes or electrocutes ("becomes Frozen when Hit while Primed"). Assassin's Mark activates on the first of the two; Heavy Stun and Pin are not counted.
 5. A mark that is not consumed the first time it activates gives a second activation within its duration.

@@ -1,6 +1,6 @@
 # Curses and warcries (#368)
 
-Spec: `docs/specs/curses-warcries.md`. Steam build 27491293. `catalog.curse_warcry/2` hash: see `snapshot` in `real-score.json`.
+Spec: `docs/specs/curses-warcries.md`. Steam build 27491293. `catalog.curse_warcry/3` hash: see `snapshot` in `real-score.json`.
 
 | File | What |
 |---|---|

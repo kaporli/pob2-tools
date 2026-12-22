@@ -7,7 +7,7 @@ Coverage family "curses, marks and warcries". Four methods of `ClientScorer`, al
 * `score_mark(build, enemy, combat.marks.Scenario)`: hash `curse_warcry`, and `elemental` for the marks that activate on Freeze or Electrocute; rule suffix `+mark`.
 * `score_cursed(build, enemy, combat.self_curses.Scenario)`: curses on the player. Hash `curse_warcry`; rule suffix `+cursed`.
 
-Code: `catalog/curse_warcry.py` (snapshot `catalog.curse_warcry/2`), `combat/curses.py`, `combat/warcries.py`, `combat/marks.py`, `combat/self_curses.py`,
+Code: `catalog/curse_warcry.py` (snapshot `catalog.curse_warcry/3`), `combat/curses.py`, `combat/warcries.py`, `combat/marks.py`, `combat/self_curses.py`,
 `evaluation/curse_warcry_score.py`, `evaluation/mark_score.py`, `evaluation/self_curse_score.py`. Check: `scripts/check_curse_warcry.py`. Evidence:
 `docs/evidence/curses-warcries/`. Tests: `tests/unit/test_curse_warcry.py`, `tests/unit/test_marks_player_curses.py`.
 
@@ -73,8 +73,10 @@ Static analysis, build 27491293, RVAs of function starts, stats by Stats row + 1
     curse and the damage per curse on the enemy count the curses up.
 13. Mark effect scales what a mark puts on its target, rounded half away, not the buff its activation gives. No function of the client reads `mark_effect_+%`; Assassin's
     Mark carries a flag that extends it to Critical Weakness, which shows it does not reach that by itself.
-14. A mark is used again when it is gone and off cooldown. Sniper's Mark activates on the first landing crit, and that crit's damage bonus is multiplied by the mark's
-    stat. The other marks activate when the main skill freezes or electrocutes the target, from an empty bar, in whole hits.
+14. A mark is used again when it is gone and off cooldown, or when the buff of its last activation ends, whichever gives more damage; it is not left out when it costs
+    more than it gives. Sniper's Mark activates on the first landing crit ("Next Critical Hit against Marked Enemy has X% increased Critical Damage Bonus"). Its stat is a
+    term of the target's own sum (0x2707fb0), so it multiplies the bonus instead of joining the attacker's increases. The other marks activate when the main skill
+    freezes or electrocutes the target, from an empty bar, in whole hits.
 15. Critical Weakness adds to the total crit chance: the score is interpolated between the build's own chance and a sure crit.
 16. Curses on the player are declared: effect, level and the time between applications. Magnitude and duration are multiplied by (100 + the stat on self) / 100, magnitude
     rounded half away. Curses are up independently. Over the limit, the last declared stay. Unaffected: they count without effect. Immune: there is none.

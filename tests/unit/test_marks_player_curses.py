@@ -125,6 +125,10 @@ def test_freezing_mark_gives_its_buff_once_the_target_freezes():
     assert got.status == "scored", got.reasons
     assert got.mark["activated_by"] == "freeze" and got.mark["buff_s"] >= 10 and any(on for _, _, on, _ in got.states)
     assert sum(p for p, *_ in got.states) + got.mark["use_s"] / got.mark["cycle_s"] == 1
+    # The buff outlasts the time the next freeze needs: the mark waits for it, and pays for its use.
+    assert got.mark["cycle_s"] == got.mark["buff_s"] and got.dps > got.community.dps
+    told = s.score_mark(replace(cold, conditions=frozenset({"for Enemies you Mark"})), bare(), M.Scenario(("FreezingMarkPlayer", 20)))
+    assert told.status == "refused" and "condition on marked enemies" in told.reasons[0]
     weak = s.score_mark(replace(cold, extra_more=((9900, None),)), bare(), M.Scenario(("AssassinsMarkPlayer", 20)))
     assert weak.status == "scored" and weak.mark["critical_weakness_total_crit_pct"] == F(144, 10)  # 10 stacks of 1.44
     assert max(d for *_, d in weak.states) > weak.community.dps
@@ -173,7 +177,7 @@ def test_the_area_of_a_curse_decides_whether_it_reaches_the_declared_target():
     b = tcw.fire_build(buffs=(B.BuffSkill("FlammabilityPlayer", 18),))
     layout = G.Layout((G.Place("near", 10, 0, 1), G.Place("boss", 36, 0, 1)))
     out = s.score_curses(b, FIRE60, C.Scenario(layout=layout, target="boss"))
-    assert out.status == "scored" and out.curses[-1]["left_out"].endswith("does not reach boss") and out.dps == s.score(tcw.fire_build(), FIRE60).dps * F(93, 100)
+    assert out.status == "scored" and out.curses[0]["not_reached"] == "boss" and out.curses[0]["uptime"] == 0 and out.dps == s.score(tcw.fire_build(), FIRE60).dps * F(93, 100)
     wide = s.score_curses(b, FIRE60, C.Scenario(layout=layout, target="boss", stats=(("d", "curse_area_of_effect_+%", 44),)))
     assert wide.curses[0]["radius_units"] == 36 and wide.curses[0]["reached"] == ("near", "boss") and wide.dps > out.dps
     with pytest.raises(ValueError, match="place of the layout"):

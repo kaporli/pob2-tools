@@ -419,8 +419,8 @@ def curse_warcry_claims():
     from pob2opt.combat import curses, marks, self_curses, warcries
     (cm, cp), (km, kp), (wm, wp) = curses.support_claims(), marks.support_claims(), warcries.support_claims()
     return ({**curses.claims(), **marks.claims(), **self_curses.claims(), **warcries.claims()},
-            {**curses.partial_claims(), **self_curses.partial_claims(), **warcries.partial_claims()}, {**cm, **km, **self_curses.claims(), **wm},
-            {**cp, **kp, **wp}, self_curses.declared_claims())
+            {**curses.partial_claims(), **self_curses.partial_claims(), **warcries.partial_claims()}, {**cm, **km, **wm},
+            {**cp, **kp, **self_curses.support_claims()[1], **wp}, self_curses.declared_claims())
 
 
 def curse_warcry_skill_claims(types, stats):

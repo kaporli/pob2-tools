@@ -552,7 +552,7 @@ class ClientScorer:
         from . import deployed_score
         return deployed_score.score_deployed(self, build, enemy, scenario)
 
-    curse_warcry = None  # #368 (opt-in): the catalog.curse_warcry/2 snapshot, set by `from_client` for a "curse_warcry" hash
+    curse_warcry = None  # #368 (opt-in): the catalog.curse_warcry/3 snapshot, set by `from_client` for a "curse_warcry" hash
 
     def score_curses(self, build: Build, enemy: EnemyProfile, scenario=None):
         """The score of `build` with the duration, activation delay, casting time and uptime of its curses and their enemy effects (#368, opt-in;

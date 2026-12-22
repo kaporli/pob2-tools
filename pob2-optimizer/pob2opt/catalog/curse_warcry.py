@@ -20,7 +20,7 @@ from ..chayula.client import read_files
 from ..domain.identity import content_hash
 from . import client_stats, skill_buffs, stat_text
 
-SCHEMA = "catalog.curse_warcry/2"  # 2: mark skills and the keyword texts of `DEBUFFS`
+SCHEMA = "catalog.curse_warcry/3"  # 2: #395 (warcry quality); 3: mark skills and the texts of `DEBUFFS`
 KINDS = ("AppliesCurse", "Mark", "Warcry")
 POPUPS = ("Warcry", "Power", "Slow", "Intimidate", "CriticalWeakness", "Curse")
 # Keyword text -> ((pattern, names of its numbers), ...). A text that no longer says this refuses the snapshot.

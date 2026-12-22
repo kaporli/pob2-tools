@@ -125,8 +125,8 @@ def score_mark(scorer, build, enemy, scenario):
         most = 2 if most else 1
         taken, got = M.total(raw, (M.TAKEN,))
         used += got
-        if set(M.WORDS.values()) & set(build.conditions):
-            raise ValueError(f"the build declares one of {sorted(M.WORDS.values())}: the model decides it from the mark")
+        if set(M.WORDS.values()) & set(build.conditions) or any("Enemies you Mark" in str(c) for c in build.conditions):
+            raise ValueError(f"the build declares a condition on marked enemies ({sorted(M.WORDS.values())}, for Enemies you Mark): the model decides it from the mark")
         crit, got = M.total(raw, (M.CRIT_VS_MARKED,))
         more, got2 = M.total(raw, (M.DAMAGE_VS_MARKED,))
         used += got + got2
@@ -179,24 +179,31 @@ def score_mark(scorer, build, enemy, scenario):
                     read += [*(s for s in M.GAIN if s in stats), M.BUFF_DURATION_BASE]
                     buff = lambda b, m: (lift if m else scored)(replace(b, extra_gain=tuple(b.extra_gain) + gain)).dps  # noqa: E731
                 b_length += (acts - 1) * first
-        cycle = max(cooldown, use + time)
+        soonest = max(cooldown, use + time)
+        memo = {}
+
+        def rate_of(is_marked, with_buff):
+            key = (is_marked, with_buff)
+            if key not in memo:
+                memo[key] = buff(marked_build if is_marked else build, is_marked) if with_buff else (marked.dps if is_marked else community.dps)
+            return memo[key]
+
+        def over(cycle):
+            """(dps, states) of a cycle of this length: the mark's use, the time marked, and the wait for the next use."""
+            states, total = [], Fraction(0)
+            for is_marked, a, b in ((True, use, use + time), (False, use + time, cycle)):
+                on = M.overlap(b_start, b_length, cycle, a, b) if buff is not None else Fraction(0)
+                for with_buff, seconds in ((False, b - a - on), (True, on)):
+                    if seconds > 0:
+                        states.append((seconds / cycle, is_marked, with_buff, rate_of(is_marked, with_buff)))
+                        total += seconds * states[-1][3]
+            return (total + acts * bonus) / cycle, states
+
+        # Again as soon as it can be, or as the buff of the last activation ends: the better of the two (choice 2).
+        cycle = max((soonest, *((b_length,) if b_length > soonest else ())), key=lambda c: (over(c)[0], -c))
+        dps, states = over(cycle)
     except ValueError as exc:
         return refuse(str(exc))
-    spans = ((True, use, use + time), (False, use + time, cycle))
-    states, total = [], Fraction(0)
-    try:
-        for is_marked, a, b in spans:
-            on = M.overlap(b_start, b_length, cycle, a, b) if buff is not None else Fraction(0)
-            who = marked_build if is_marked else build
-            for with_buff, seconds in ((False, b - a - on), (True, on)):
-                if seconds <= 0:
-                    continue
-                dps = buff(who, is_marked) if with_buff else (marked.dps if is_marked else community.dps)
-                states.append((seconds / cycle, is_marked, with_buff, dps))
-                total += seconds * dps
-    except ValueError as exc:
-        return refuse(str(exc))
-    dps = (total + acts * bonus) / cycle
     share = time / cycle
     ehit = probe["enemy_hit"]
     no_crit, got = M.total(raw, (M.NO_CRIT,))

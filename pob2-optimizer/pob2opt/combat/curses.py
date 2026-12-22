@@ -49,8 +49,8 @@ Model choices (also in docs/specs/curses-warcries.md):
    used: the main skill's damage per second is scaled by (1 - casting time / window). Cast speed: `base_cast_speed_+%`, `skill_speed_+%`
    and `curse_cast_speed_+%` add (the SkillSpeed keyword text says skill speed adds with cast speed; `curse_cast_speed_+%` is read by the
    calculator of `intermediary_combined_cast_speed_+%`, 0x2712150, registered at 0xd5a00; its sum was not followed to the end).
-3. Enemy effects of one curse are scaled by the curse's effect as `combat.buffs` computes it and rounded as it rounds (a resistance or an
-   armour value to a whole point, half up). Total Armour does not go below 0. A slow is also lessened by the enemy's rarity (Slow keyword
+3. Enemy effects of one curse are scaled by the curse's effect as `combat.buffs` computes it (the enemy's rarity included) and rounded half away from 0 to a whole
+   number, the client's rule for curse magnitudes (0x2817b80 to 0x2818b70). Total Armour does not go below 0. A slow is also lessened by the enemy's rarity (Slow keyword
    text) and never takes the enemy below the floor of its speed. Less damage dealt joins the enemy hit's `reduced_pct` (less multiplies).
 4. Damage: the score is the time average over the states of the curses (each state scored with the curses that are up in it); the
    survival is run once with the enemy's hit rate and damage scaled by the time average of the slow and the less damage (the curses' uptimes

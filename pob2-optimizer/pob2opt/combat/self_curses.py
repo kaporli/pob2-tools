@@ -123,6 +123,11 @@ def declared_claims():
     return {s: (READER, WHY) for s in (EFFECT, DURATION, UNAFFECTED, IMMUNE, ADDITIONAL, TAKEN_FINAL)}
 
 
+def support_claims():
+    """({}, {stat id: (reader, reason)}): the support that reflects a curse also changes its magnitude, by a final the model does not read."""
+    return {}, {REFLECTED: (READER, "the support's own curse magnitude final is not read")}
+
+
 def claims():
     """`curses_reflected_to_self` puts the build's own curses on the player: nothing is declared."""
     return {REFLECTED: READER}

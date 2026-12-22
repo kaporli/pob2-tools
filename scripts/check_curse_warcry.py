@@ -15,6 +15,7 @@ from fractions import Fraction as F
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import coverage_map  # noqa: E402
 import p09_reference_run as ref  # noqa: E402
 
 from pob2opt.catalog import curse_warcry, elemental_ailments, skill_buffs  # noqa: E402
@@ -171,8 +172,9 @@ def main(argv=None):
         b = replace(b, nodes=tuple(nodes), items=(*armed(mod), *light) if base is None else b.items)
         return sc.score_mark(b, enemy, marks.Scenario((eff, 20), stats))
 
+    shock = (("declared", "base_lightning_damage_can_electrocute", 1),)  # by itself lightning damage builds up no electrocute
     for eff in MARKS:
-        got = mark(eff, base=None if eff == "SnipersMarkPlayer" else ice)
+        got = (mark(eff, shock, base=replace(ice, skill="SparkPlayer")) if eff == "VoltaicMarkPlayer" else mark(eff, base=None if eff == "SnipersMarkPlayer" else ice))
         d = got.as_dict()
         out["marks"][eff] = {"status": got.status, "reasons": d["reasons"], "without": str(got.community.dps), "dps": d["dps"], "mark": d["mark"], "digest": d["digest"]}
         print(eff, got.status, *got.reasons, float(got.community.dps), float(got.dps or 0))
@@ -213,6 +215,8 @@ def main(argv=None):
         after = score(nodes=(node,)) if node else score(stats=(("declared", stat, value),))
         out["sensitivity"][f"{stat} [{'node' if node else 'declared'}]"] = {"node": node, "declared": None if node else value, "before": key(before),
                                                                         "after": key(after), "reasons": list(after.reasons)}
+    claimed = set().union(*(set(x) for x in (coverage_map.curse_warcry_claims()[i] for i in (0, 2, 4))))
+    failed += [f"{s}: claimed and not tried" for s in sorted(claimed - {k.split(" [")[0] for k in out["sensitivity"]})]
     for stat, r in out["sensitivity"].items():
         same = "refused" in r or r["before"][1:3] + r["before"][4:] == r["after"][1:3] + r["after"][4:] or r["after"][0] != "scored"
         same = same or stat.startswith(curses.AURA) and not all(c[1] for c in r["after"][3])

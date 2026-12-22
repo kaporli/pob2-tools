@@ -239,8 +239,9 @@ def score_curses(scorer, build, enemy, scenario=None):
             seen[b.effect] = info
             consumed += c.consumed
             if scenario.target is not None and scenario.target not in info["reached"]:
-                left_out.append({"curse": b.effect, "why": f"the radius of {info['radius_units']} units does not reach {scenario.target}"})
+                info["not_reached"] = scenario.target
                 if aura:
+                    left_out.append({"curse": b.effect, "why": f"the radius of {info['radius_units']} units does not reach {scenario.target}"})
                     continue
                 c.duration_ms = 0  # it is still cast: its casting time counts, its effect does not
             if by_hit:
