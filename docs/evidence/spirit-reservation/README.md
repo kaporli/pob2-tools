@@ -22,6 +22,10 @@ class, not the MCP server; absolute paths).
 | Snapshot | SHA-256 |
 |---|---|
 | `catalog.spirit_reservation/1` (159 granted effects, 16 base items, the executable steps) | `9baf7779f67a1b85ddd1371a20cde9d386ed2938a19d85c546e4dd09703368a7` |
+| `catalog.spirit_reservation/2` (#351 part 2: adds the decoded Life chain addresses, `exe_life`) | `82718f2950d5dc259bd6173715460b4e85cb8780a6e8ad6e208dd0b71b106620` |
+
+`real-score.json` was rerun with `/2`: every row is equal to the `/1` run; only the `spirit` pin changed. `oracle-rows.json` was
+rerun with `/2` against the saved `pob-results.json` (PoB itself was not rerun): 23 of 23 agree, only the pin changed.
 
 ## Coverage
 
