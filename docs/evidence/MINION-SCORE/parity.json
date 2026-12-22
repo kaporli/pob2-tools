@@ -1,0 +1,173 @@
+{
+ "schema": "check_minion_score_pob/1",
+ "rows": [
+  {
+   "scenario": "Raise Zombie L10 companion_damage",
+   "field": "level",
+   "engine": 20.0,
+   "pob": 20,
+   "equal": true
+  },
+  {
+   "scenario": "Raise Zombie L10 companion_chaos",
+   "field": "level",
+   "engine": 20.0,
+   "pob": 20,
+   "equal": true
+  },
+  {
+   "scenario": "Raise Zombie L10 companion_cold",
+   "field": "level",
+   "engine": 20.0,
+   "pob": 20,
+   "equal": true
+  },
+  {
+   "scenario": "Raise Zombie L10 ally_damage",
+   "field": "level",
+   "engine": 20.0,
+   "pob": 20,
+   "equal": true
+  },
+  {
+   "scenario": "Raise Zombie L10 ally_speed",
+   "field": "level",
+   "engine": 20.0,
+   "pob": 20,
+   "equal": true
+  },
+  {
+   "scenario": "Raise Zombie L10 ally_crit",
+   "field": "level",
+   "engine": 20.0,
+   "pob": 20,
+   "equal": true
+  },
+  {
+   "scenario": "Raise Zombie L10 ally_bonus",
+   "field": "level",
+   "engine": 20.0,
+   "pob": 20,
+   "equal": true
+  },
+  {
+   "scenario": "Raise Zombie L10 ally_fire",
+   "field": "level",
+   "engine": 20.0,
+   "pob": 20,
+   "equal": true
+  },
+  {
+   "scenario": "Raise Zombie L10 ally_resist",
+   "field": "level",
+   "engine": 20.0,
+   "pob": 20,
+   "equal": true
+  },
+  {
+   "scenario": "Raise Zombie L10 minion_damage",
+   "field": "level",
+   "engine": 20.0,
+   "pob": 20,
+   "equal": true
+  },
+  {
+   "scenario": "Raise Zombie L10 minion_life",
+   "field": "level",
+   "engine": 20.0,
+   "pob": 20,
+   "equal": true
+  },
+  {
+   "scenario": "Wolf Pack L10 companion_damage",
+   "field": "level",
+   "engine": 20.0,
+   "pob": 20,
+   "equal": true
+  },
+  {
+   "scenario": "Wolf Pack L10 companion_chaos",
+   "field": "level",
+   "engine": 20.0,
+   "pob": 20,
+   "equal": true
+  },
+  {
+   "scenario": "Wolf Pack L10 companion_cold",
+   "field": "level",
+   "engine": 20.0,
+   "pob": 20,
+   "equal": true
+  },
+  {
+   "scenario": "Wolf Pack L10 ally_damage",
+   "field": "level",
+   "engine": 20.0,
+   "pob": 20,
+   "equal": true
+  },
+  {
+   "scenario": "Wolf Pack L10 ally_speed",
+   "field": "level",
+   "engine": 20.0,
+   "pob": 20,
+   "equal": true
+  },
+  {
+   "scenario": "Wolf Pack L10 ally_crit",
+   "field": "level",
+   "engine": 20.0,
+   "pob": 20,
+   "equal": true
+  },
+  {
+   "scenario": "Wolf Pack L10 ally_bonus",
+   "field": "level",
+   "engine": 20.0,
+   "pob": 20,
+   "equal": true
+  },
+  {
+   "scenario": "Wolf Pack L10 ally_fire",
+   "field": "level",
+   "engine": 20.0,
+   "pob": 20,
+   "equal": true
+  },
+  {
+   "scenario": "Wolf Pack L10 ally_resist",
+   "field": "level",
+   "engine": 20.0,
+   "pob": 20,
+   "equal": true
+  },
+  {
+   "scenario": "Wolf Pack L10 minion_damage",
+   "field": "level",
+   "engine": 20.0,
+   "pob": 20,
+   "equal": true
+  },
+  {
+   "scenario": "Wolf Pack L10 minion_life",
+   "field": "level",
+   "engine": 20.0,
+   "pob": 20,
+   "equal": true
+  },
+  {
+   "scenario": "Wolf Pack L10 companion_damage+minion_damage+ally_damage+ally_fire+companion_chaos",
+   "field": "level",
+   "engine": 20.0,
+   "pob": 20,
+   "equal": true
+  },
+  {
+   "scenario": "Raise Zombie L10 minion_damage+ally_damage+ally_fire+ally_crit+ally_bonus",
+   "field": "level",
+   "engine": 20.0,
+   "pob": 20,
+   "equal": true
+  }
+ ]
+}

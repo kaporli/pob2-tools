@@ -55,7 +55,7 @@ def engine_side(data, model, rules, name, level, mods, enemy):
     lvl = mn.minion_level(data, level)
     pool = ms.pools(data, variety, lvl, got, rules, model["popups"], facts=facts)
     hit = ms.attack(data, model, variety, lvl, got, enemy, rules, skill=skill, facts=facts, popups=model["popups"])
-    out = {"level": lvl, "life": pool.life, "evasion": pool.evasion, **{f"{k}_resist": dict(pool.resistances).get(k, 0)
+    out = {"level": lvl, "life": pool.life, "armour": pool.armour, "evasion": pool.evasion, "spirit": 0, "duration": None, "limit": None, **{f"{k}_resist": dict(pool.resistances).get(k, 0)
                                                                          for k in ("fire", "cold", "lightning", "chaos")},
            "speed": Fraction(10 ** 6, hit["use_us"]), "crit_pct": hit["crit_pct"], "crit_multiplier": hit["crit_multiplier"],
            "average_hit": hit["per_hit"]}
@@ -81,20 +81,27 @@ def main():
                 for n, lvl, m in SCENARIOS]
     rows, bad = [], 0
     for (name, level, mods), pob in zip(SCENARIOS, base.run_pob(variants, args.pob2_mcp, args.pob_root)):
-        eng = engine_side(data, model, rules, name, level, mods, Enemy(pob.get("enemy_armour", 0)) if "enemy_armour" in pob else Enemy())
-        for key, value in eng.items():
-            if key not in pob or pob[key] is None:
-                continue
-            tol = Fraction(1, 1000) * max(abs(Fraction(value)), 1)
-            ok = base.close(value, pob[key], tol)
-            bad += not ok
-            rows.append({"scenario": f"{name} L{level} " + "+".join(mods), "field": key, "engine": float(value), "pob": pob[key], "equal": ok})
-    args.out.write_text(json.dumps({"schema": "check_minion_score_pob/1", "rows": rows}, indent=1) + "\n", encoding="utf-8", newline="\n")
+        title = f"{name} L{level} " + "+".join(mods)
+        if "error" in pob:
+            raise SystemExit(f"{title}: {pob['error']}")
+        e = pob["enemy"]
+        enemy = Enemy(armour=int(e["armour"]), resistances=tuple((n, int(e[n])) for n in ("fire", "cold", "lightning", "chaos")))
+        fields = [f for f in base.compare(pob, engine_side(data, model, rules, name, level, mods, enemy)) if f["field"] != "spirit"]
+        missing = {"life", "evasion", "fire_resist", "speed", "crit_pct", "physical_min", "average_hit"} - {f["field"] for f in fields}
+        if missing:  # a check that compares nothing must not pass
+            raise SystemExit(f"{title}: PoB gave no {sorted(missing)}")
+        bad += sum(not f["ok"] for f in fields)
+        rows.append({"scenario": title, "fields": fields})
+    total = sum(len(r["fields"]) for r in rows)
+    args.out.write_text(json.dumps({"schema": "check_minion_score_pob/2", "fields": total, "mismatches": bad, "rows": rows}, indent=1) + "\n",
+                        encoding="utf-8", newline="\n")
     for r in rows:
-        if not r["equal"]:
-            print(r)
-    print(f"{len(rows)} fields, {bad} differ")
+        for f in r["fields"]:
+            if not f["ok"]:
+                print(r["scenario"], f)
+    print(f"{total} fields, {bad} differ")
+    return 1 if bad else 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

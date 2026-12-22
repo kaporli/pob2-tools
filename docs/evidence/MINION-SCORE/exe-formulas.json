@@ -1,0 +1,301 @@
+{
+ "registered": 4269,
+ "formulas": {
+  "virtual_minion_damage_+%": {
+   "rva": "0x2782470",
+   "reads": [
+    "have_hit_an_enemy_recently",
+    "minion_damage_+%_if_enemy_hit_recently",
+    "number_of_active_heralds",
+    "minion_damage_+%_while_affected_by_a_herald",
+    "have_used_a_minion_skill_recently",
+    "minion_damage_+%_if_have_used_a_minion_skill_recently",
+    "on_full_mana",
+    "minion_damage_+%_while_missing_mana",
+    "number_of_different_command_skills_used_in_last_15_seconds",
+    "minion_damage_+%_from_rage",
+    "minion_damage_+%_per_100_max_life",
+    "minion_damage_+%",
+    "minion_damage_+%_per_10_rampage_stacks",
+    "current_rampage_stacks",
+    "minion_damage_+%_per_active_spectre",
+    "number_of_active_spectres",
+    "minion_damage_+%_per_5_dex",
+    "dexterity",
+    "minion_damage_+%_per_10_tribute",
+    "tribute",
+    "minion_damage_+%_per_different_command_skills_used_in_last_15_seconds"
+   ]
+  },
+  "virtual_minion_damage_+%_final": {
+   "rva": "0x27c5690",
+   "reads": [
+    "skill_is_herald_skill",
+    "keystone_herald_minion_damage_+%_final",
+    "dominate_minion_damage_+%_final",
+    "active_skill_minion_damage_+%_final",
+    "support_minion_damage_+%_final",
+    "support_meat_shield_minion_damage_+%_final",
+    "deathmark_minion_damage_+%_final",
+    "blight_tower_damage_+%_final_from_atlas_passive",
+    "feeding_frenzy_minion_damage_+%_final",
+    "covenant_of_ktash_minion_damage_+%_final",
+    "archon_of_undeath_minion_damage_+%_final"
+   ]
+  },
+  "virtual_minion_attack_speed_+%": {
+   "rva": "0x27963d0",
+   "reads": [
+    "minion_has_killed_enemy_recently",
+    "have_killed_recently",
+    "minion_attack_and_cast_speed_+%_if_you_or_minions_have_killed_enemy_recently",
+    "number_of_active_heralds",
+    "minion_attack_and_cast_speed_+%_while_you_are_affected_by_a_herald",
+    "minion_attack_speed_+%",
+    "minion_attack_and_cast_speed_+%_per_active_skeleton",
+    "number_of_active_skeletons",
+    "minion_attack_speed_+%_per_50_dex",
+    "dexterity",
+    "minion_attack_and_cast_speed_+%",
+    "minion_attack_and_cast_speed_+%_per_10_devotion",
+    "base_devotion",
+    "minion_attack_and_cast_speed_+%_per_50_tribute",
+    "tribute",
+    "minion_attack_speed_+%_from_rage"
+   ]
+  },
+  "virtual_minion_cast_speed_+%": {
+   "rva": "0x27968d0",
+   "reads": [
+    "minion_has_killed_enemy_recently",
+    "have_killed_recently",
+    "minion_attack_and_cast_speed_+%_if_you_or_minions_have_killed_enemy_recently",
+    "number_of_active_heralds",
+    "minion_attack_and_cast_speed_+%_while_you_are_affected_by_a_herald",
+    "minion_cast_speed_+%",
+    "minion_attack_and_cast_speed_+%_per_active_skeleton",
+    "number_of_active_skeletons",
+    "minion_attack_and_cast_speed_+%",
+    "minion_attack_and_cast_speed_+%_per_10_devotion",
+    "base_devotion",
+    "minion_attack_and_cast_speed_+%_per_50_tribute",
+    "tribute"
+   ]
+  },
+  "virtual_minion_critical_strike_chance_+%": {
+   "rva": "0x27d8a20",
+   "reads": [
+    "modifiers_to_claw_critical_strike_chance_apply_minion_critical_strike_chance",
+    "claw_critical_strike_chance_+%",
+    "minion_critical_strike_chance_+%_per_recent_attack_crit_cap",
+    "minion_critical_strike_chance_+%_per_recent_attack_crit_up_to_cap",
+    "number_of_recent_attack_crits",
+    "minion_critical_strike_chance_+%_per_100_max_life",
+    "virtual_maximum_power_charges",
+    "minion_critical_strike_chance_+%_per_maximum_power_charge",
+    "minion_critical_strike_chance_+%"
+   ]
+  },
+  "virtual_minion_critical_strike_multiplier_+": {
+   "rva": "0x27d8cf0",
+   "reads": [
+    "modifiers_to_claw_critical_strike_multiplier_apply_minion_critical_strike_multiplier",
+    "claw_critical_strike_multiplier_+",
+    "minion_critical_strike_multiplier_+_per_recent_attack_crit_cap",
+    "minion_critical_strike_multiplier_+_per_recent_attack_crit_up_to_cap",
+    "number_of_recent_attack_crits",
+    "number_of_stackable_unique_jewels",
+    "minion_critical_strike_multiplier_+_per_stackable_unique_jewel",
+    "minion_critical_strike_multiplier_+"
+   ]
+  },
+  "virtual_companion_damage_+%": {
+   "rva": "0x27d8fa0",
+   "reads": [
+    "companion_damage_+%",
+    "companion_damage_+%_per_socketed_idol",
+    "num_socketed_idols"
+   ]
+  },
+  "virtual_minion_elemental_resistance_%": {
+   "rva": "0x2783350",
+   "reads": [
+    "minion_elemental_resistance_%",
+    "minion_elemental_resistance_30%"
+   ]
+  },
+  "virtual_minion_additional_physical_damage_reduction_%": {
+   "rva": "0x2796030",
+   "reads": [
+    "minion_additional_physical_damage_reduction_%",
+    "physical_damage_reduction_and_minion_physical_damage_reduction_%",
+    "physical_damage_reduction_and_minion_physical_damage_reduction_%_per_raised_zombie",
+    "number_of_active_zombies"
+   ]
+  },
+  "virtual_minion_resummon_speed_+%": {
+   "rva": "0x27b2e60",
+   "reads": [
+    "number_of_active_companions",
+    "number_of_active_minions",
+    "minion_resummon_speed_+%_if_all_active_minions_are_companions",
+    "tribute",
+    "minion_resummon_speed_+%_if_you_have_at_least_100_tribute",
+    "minion_resummon_speed_+%"
+   ]
+  },
+  "virtual_minion_skill_area_of_effect_+%": null,
+  "virtual_minion_cooldown_recovery_+%": {
+   "rva": "0x2796ef0",
+   "reads": [
+    "minion_cooldown_recovery_+%",
+    "minion_cooldown_recovery_+%_per_10_tribute",
+    "tribute"
+   ]
+  },
+  "minion_duration": {
+   "rva": "0x276aad0",
+   "reads": [
+    "no_minion_duration",
+    "base_skill_effect_duration",
+    "virtual_additional_skill_effect_duration",
+    "fixed_skill_effect_duration",
+    "summons_demon_shade",
+    "shade_duration_+%",
+    "virtual_skill_effect_duration_+%",
+    "base_minion_duration_+%",
+    "minion_duration_+%_per_active_zombie",
+    "number_of_active_zombies",
+    "non_ghost_minion_duration_+%",
+    "virtual_skill_effect_duration_pluspercent_final",
+    "skill_specific_minion_duration_+%_final"
+   ]
+  },
+  "number_of_zombies_allowed": {
+   "rva": "0x275eab0",
+   "reads": [
+    "you_cannot_have_non_golem_minions",
+    "you_cannot_have_non_animated_minions",
+    "you_cannot_have_non_spectre_minions",
+    "number_of_zombies_allowed_+1_per_X_strength",
+    "strength",
+    "temporary_minion_limit_+",
+    "virtual_total_limit_+",
+    "number_of_zombies_allowed_+%",
+    "skill_has_double_limit",
+    "temporary_minion_limit_+%_final_from_archon_of_undeath"
+   ]
+  },
+  "number_of_husks_allowed": {
+   "rva": "0x275ee70",
+   "reads": [
+    "you_cannot_have_non_golem_minions",
+    "you_cannot_have_non_animated_minions",
+    "you_cannot_have_non_spectre_minions",
+    "base_number_of_husks_allowed",
+    "virtual_total_limit_+",
+    "temporary_minion_limit_+",
+    "skill_has_double_limit",
+    "temporary_minion_limit_+%_final_from_archon_of_undeath"
+   ]
+  },
+  "number_of_raging_spirits_allowed": {
+   "rva": "0x275f410",
+   "reads": [
+    "you_cannot_have_non_golem_minions",
+    "you_cannot_have_non_animated_minions",
+    "you_cannot_have_non_spectre_minions",
+    "base_number_of_raging_spirits_allowed",
+    "number_of_raging_spirits_is_limited_to_3",
+    "virtual_total_limit_+",
+    "temporary_minion_limit_+",
+    "%_number_of_raging_spirits_allowed",
+    "skill_has_double_limit",
+    "temporary_minion_limit_+%_final_from_archon_of_undeath"
+   ]
+  },
+  "number_of_skeletal_constructs_allowed": {
+   "rva": "0x275f140",
+   "reads": [
+    "you_cannot_have_non_golem_minions",
+    "you_cannot_have_non_animated_minions",
+    "you_cannot_have_non_spectre_minions",
+    "base_number_of_skeletal_constructs_allowed",
+    "virtual_total_limit_+",
+    "temporary_minion_limit_+",
+    "skill_has_double_limit",
+    "temporary_minion_limit_+%_final_from_archon_of_undeath"
+   ]
+  },
+  "number_of_skeletons_allowed": {
+   "rva": "0x2764040",
+   "reads": [
+    "you_cannot_have_non_golem_minions",
+    "you_cannot_have_non_animated_minions",
+    "you_cannot_have_non_spectre_minions",
+    "base_number_of_skeletons_allowed",
+    "number_of_skeletons_allowed_per_2_old"
+   ]
+  },
+  "number_of_spectres_allowed": {
+   "rva": "0x275e750",
+   "reads": [
+    "you_cannot_have_non_golem_minions",
+    "you_cannot_have_non_animated_minions"
+   ]
+  },
+  "number_of_wardbound_minions_allowed": {
+   "rva": "0x27608e0",
+   "reads": [
+    "you_cannot_have_non_golem_minions",
+    "you_cannot_have_non_animated_minions",
+    "you_cannot_have_non_spectre_minions",
+    "base_number_of_wardbound_minions_allowed",
+    "virtual_total_limit_+",
+    "temporary_minion_limit_+",
+    "skill_has_double_limit",
+    "temporary_minion_limit_+%_final_from_archon_of_undeath"
+   ]
+  },
+  "virtual_number_of_wolves_allowed": {
+   "rva": "0x2764a50",
+   "reads": [
+    "you_cannot_have_non_golem_minions",
+    "you_cannot_have_non_animated_minions",
+    "you_cannot_have_non_spectre_minions",
+    "number_of_wolves_allowed",
+    "virtual_total_limit_+",
+    "temporary_minion_limit_+",
+    "skill_has_double_limit",
+    "temporary_minion_limit_+%_final_from_archon_of_undeath"
+   ]
+  },
+  "virtual_max_azmerian_swarms": {
+   "rva": "0x27fb5e0",
+   "reads": [
+    "max_azmerian_swarms",
+    "virtual_total_limit_+",
+    "temporary_minion_limit_+",
+    "skill_has_double_limit",
+    "temporary_minion_limit_+%_final_from_archon_of_undeath"
+   ]
+  }
+ },
+ "temporary_limits": [
+  "maximum_phantasmal_eye_allowed",
+  "number_of_dominated_spectres_allowed",
+  "number_of_husks_allowed",
+  "number_of_living_lightning_allowed",
+  "number_of_raging_spirits_allowed",
+  "number_of_skeletal_constructs_allowed",
+  "number_of_spirits_of_solerai_allowed",
+  "number_of_verisium_octopus_allowed",
+  "number_of_verisium_runes_allowed",
+  "number_of_wardbound_minions_allowed",
+  "number_of_zombies_allowed",
+  "virtual_max_azmerian_swarms",
+  "virtual_maximum_hatching_elementals_allowed",
+  "virtual_number_of_wolves_allowed",
+  "virtual_ravenous_swarm_maximum_swarm_count"
+ ]
+}

@@ -41,19 +41,28 @@ class Image:
         return self.md.disasm(self.text[rva - self.va:rva - self.va + size], rva)
 
     def registered(self):
-        """{stat id: formula RVA}: every call to the registrar with the index and formula set up in the 64 bytes before it."""
+        """{stat id: formula RVA}: every call to the registrar with the index and formula set up before it in the same stub (up to 160 bytes)."""
         out, i = {}, self.text.find(b"\xe8")
         while i >= 0:
             if self.va + i + 5 + struct.unpack_from("<i", self.text, i + 1)[0] == REGISTRAR:
-                window = self.text[max(i - 64, 0):i]
-                edx, lea = window.rfind(b"\xba"), window.rfind(b"\x4c\x8d\x05")
-                if edx >= 0 and lea >= 0 and lea + 7 <= len(window) and edx + 5 <= len(window):
-                    stat = self.names.get(struct.unpack_from("<I", window, edx + 1)[0])
+                window = self.text[max(i - 160, 0):i].rpartition(b"\xcc\xcc")[2]
+                lea = window.rfind(b"\x4c\x8d\x05", 0, len(window) - 4)
+                stat = self.loaded(window)
+                if lea >= 0 and stat:
                     at = self.va + i - len(window) + lea
-                    if stat:
-                        out[stat] = at + 7 + struct.unpack_from("<i", window, lea + 3)[0]
+                    out[stat] = at + 7 + struct.unpack_from("<i", window, lea + 3)[0]
             i = self.text.find(b"\xe8", i + 1)
         return out
+
+    def loaded(self, window):
+        """The stat of the last `mov edx, <index>` in `window`. A 0xba byte inside another operand reads as a huge index: skip it."""
+        at = window.rfind(b"\xba", 0, len(window) - 4)
+        while at >= 0:
+            stat = self.names.get(struct.unpack_from("<I", window, at + 1)[0])
+            if stat:
+                return stat
+            at = window.rfind(b"\xba", 0, at)
+        return None
 
     def reads(self, rva, size=0x4000):
         """Stat ids loaded by the function at `rva`, in code order."""

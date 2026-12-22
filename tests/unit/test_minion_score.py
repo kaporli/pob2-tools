@@ -171,6 +171,13 @@ def test_an_effect_with_its_own_base_damage_is_refused():
 
 # ---- counts, times and the enemy ------------------------------------------------------------------------------------------------
 
+def test_the_temporary_limits_are_those_of_the_executable_scan():
+    record = json.loads((ROOT / "docs/evidence/MINION-SCORE/exe-formulas.json").read_text(encoding="utf-8"))
+    assert mm.TEMPORARY_LIMITS == set(record["temporary_limits"])
+    loads = {stat for f in record["formulas"].values() if f for stat in f["reads"]}
+    assert {"temporary_minion_limit_+", "number_of_zombies_allowed_+%", "minion_resummon_speed_+%"} <= loads
+
+
 def test_the_temporary_limit_adds_to_the_limit_and_the_dps():
     a, b = score(), score("RaiseZombiePlayer", ZOMBIE, ("temporary_minion_limit_+", 2))
     assert (a.limit, b.limit, b.count) == (10, 12, 12) and b.minion_dps > a.minion_dps
