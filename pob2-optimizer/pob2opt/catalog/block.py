@@ -2,16 +2,18 @@
 
 What the client holds, and where:
 * GameConstants: `BasePercentDamageDeflected`, `ParryBaseDamageTakenPluspercentFinalMagnitude`, `ParryBaseDurationMS`;
-* KeywordPopups: Parry, ParryingShield, ParriedDebuff, Block, HeavyStunPlayer, Ward, Deflect. The rules this model leans on are looked up in
-  the text; a text that no longer states one refuses the snapshot;
+* KeywordPopups: Parry, ParryingShield, ParriedDebuff, Block, HeavyStunPlayer, Ward, Deflect. The model was read from these
+  texts; a changed text refuses the snapshot;
 * GrantedEffects, GrantedEffectsPerLevel, GrantedEffectStatSets: the action time and stun constants of the Parry and Raise Shield skills, and
   the skill parts (effect, stat set number from 1) that always hit, or consume Parried on hit;
 * BaseItemTypes, ItemClasses: the class of every off hand base (Buckler, Targe, TowerShield, CrestShield, Focus);
-* the stat ids `combat.block` reads; each must exist in the Stats table.
+* the stat ids `combat.block` reads, each with a hash of its text; each must exist in the Stats table.
 The block of a shield base and the base maximum are in `catalog.condition_keywords` (/3), the player's stun bar in `catalog.stun`. The rules
 that combine the stats are in the executable: docs/evidence/BLOCK-372/README.md, checked by scripts/check_block_rules.py.
 """
 from __future__ import annotations
+
+import hashlib
 
 from ..chayula.client import read_files
 from ..domain.identity import content_hash
@@ -28,23 +30,31 @@ SWORD = "One Hand Sword"
 ACTIONS = {"parry": "ParryPlayer", "parry_swords": "ParrySwordPlayer", "raise": "ShieldBlockPlayer"}
 ACTION_STATS = ("active_skill_heavy_stun_decay_after_action_delay_ms", "stun_threshold_+%_final_while_performing_action")
 SKILL_LISTS = ("global_always_hit", "consume_parried_on_hit")
-PHRASES = {
-    "Parry": ("Skill granted by [Buckler|Bucklers], [Targe|Targes] and dual wielded [Sword|Swords]",),
-    "ParryingShield": ("[Buckler|Bucklers] or [Targe|Targes]",),
-    "Block": ("completely prevents the damage of an incoming [Hit]",),
-    "HeavyStunPlayer": ("stun bar only empties when they are not taking these actions", "cannot [Block], [Deflect] or [Evasion|Evade]"),
-    "Ward": ("you will drop to 1 Life and your Runic Ward will take the remaining damage",),
-    "Deflect": ("preventing 40% of the damage",),
-    "GlancingBlows": ("Chance to [Evasion|Evade] is [Unlucky]", "Chance to [Deflect] is [Lucky]"),
+# sha256 (16 digits) of the KeywordPopups definitions the model was read from; what each states is in docs/specs/block.md.
+POPUPS = {
+    "Parry": "ec2e7fc9dc29afad",
+    "ParryingShield": "fe6c7f7b53447041",
+    "Block": "a7c9a719e5923261",
+    "HeavyStunPlayer": "eae60d63affb207c",
+    "Ward": "809927577ec5eec6",
+    "Deflect": "5bec2c353686b54b",
+    "GlancingBlows": "3adebaae7cea3406",
 }
+DEFLECTED_PCT = 40  # the share the Deflect popup states
 TABLES = (("GameConstants", ("Id", "Value", "Divisor")), ("KeywordPopups", ("Id", "Definition")), ("Stats", ("Id",)),
           ("ItemClasses", ("Id",)), ("BaseItemTypes", ("Id", "ItemClass")),
           ("GrantedEffects", ("Id", "IsSupport", "StatSet", "AdditionalStatSets")), ("GrantedEffectsPerLevel", ("GrantedEffect", "AttackTime")),
           ("GrantedEffectStatSets", ("Id", "ImplicitStats", "ConstantStats", "ConstantStatsValues")))
 
 
+def text_hash(text):
+    """A client text is kept as a hash only: it shows that the text changed, not what it says."""
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()[:16]
+
+
 def build(constants, popups, stat_ids, offhand, actions, skills, csd_text, vocab=None):
-    """The snapshot body (pure; `capture` reads the tables). constants: {id: value}; offhand: {base id: class}; actions: {name: {"effect",
+    """The snapshot body (pure; `capture` reads the tables). constants: {id: value}; popups: {id: `text_hash` of
+    the definition}; offhand: {base id: class}; actions: {name: {"effect",
     "action_ms", stat: value}}; skills: {stat: [[effect id, part]]}."""
     if vocab is None:
         from ..combat.block import STATS as vocab
@@ -55,11 +65,10 @@ def build(constants, popups, stat_ids, offhand, actions, skills, csd_text, vocab
     for name in CONSTANTS:
         if name not in constants:
             raise ValueError(f"GameConstants lacks {name}")
-    for name, phrases in PHRASES.items():
-        for phrase in phrases:
-            if phrase not in popups.get(name, ""):
-                raise ValueError(f"the popup {name} no longer states: {phrase}")
-    if f"preventing {constants['BasePercentDamageDeflected']}% of the damage" not in popups["Deflect"]:
+    changed = [name for name, digest in POPUPS.items() if popups.get(name) != digest]
+    if changed:
+        raise ValueError("popup texts changed, read their rules again: " + ", ".join(changed))
+    if constants["BasePercentDamageDeflected"] != DEFLECTED_PCT:
         raise ValueError("the Deflect popup differs from GameConstants")
     for name in ACTIONS:
         if actions.get(name, {}).get("action_ms", 0) <= 0:
@@ -68,7 +77,7 @@ def build(constants, popups, stat_ids, offhand, actions, skills, csd_text, vocab
         raise ValueError("no Buckler or Targe bases")
     return {"schema": SCHEMA, "constants": {k: constants[k] for k in CONSTANTS}, "offhand": dict(sorted(offhand.items())),
             "actions": {k: actions[k] for k in sorted(ACTIONS)}, "skills": {k: sorted(skills[k]) for k in SKILL_LISTS},
-            "stats": {s: wording(csd_text, s) for s in sorted(vocab)}}
+            "stats": {s: text_hash(repr(wording(csd_text, s))) for s in sorted(vocab)}}
 
 
 def capture(install, tools):
@@ -107,7 +116,7 @@ def capture(install, tools):
             for s in SKILL_LISTS:
                 if s in have:
                     skills[s].append([r["Id"], part])
-    body = build(constants, {r["Id"]: r["Definition"] for r in t["KeywordPopups"]}, ids, offhand, actions, skills, raw["contents"][CSD])
+    body = build(constants, {r["Id"]: text_hash(r["Definition"]) for r in t["KeywordPopups"]}, ids, offhand, actions, skills, raw["contents"][CSD])
     return {**body, "sources": {"steam_build": build_id, "tools": versions, "schema_sha256": digest, "files": raw["files"],
                                 "bundles": raw["bundles"]}}
 

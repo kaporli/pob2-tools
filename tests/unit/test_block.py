@@ -57,13 +57,13 @@ def test_the_snapshot_holds_the_client_values():
 
 
 def test_a_popup_that_drops_a_rule_refuses_the_snapshot():
-    popups = {k: " ".join(v) for k, v in catalog.PHRASES.items()}
+    popups = dict(catalog.POPUPS)
     actions = {k: {"effect": "x", "action_ms": 1} for k in catalog.ACTIONS}
     args = dict(stat_ids=[*model.STATS, *catalog.ACTION_STATS, *catalog.SKILL_LISTS], offhand={"a": "Buckler", "b": "Targe"}, actions=actions,
                 skills={s: [] for s in catalog.SKILL_LISTS}, csd_text="")
     assert catalog.build(SNAP["constants"], popups, **args)["schema"] == catalog.SCHEMA
     with pytest.raises(ValueError, match="Ward"):
-        catalog.build(SNAP["constants"], {**popups, "Ward": "Runic Ward regenerates."}, **args)
+        catalog.build(SNAP["constants"], {**popups, "Ward": catalog.text_hash("another text")}, **args)
     with pytest.raises(ValueError, match="Deflect"):
         catalog.build({**SNAP["constants"], "BasePercentDamageDeflected": 45}, popups, **args)
     with pytest.raises(ValueError, match="missing"):

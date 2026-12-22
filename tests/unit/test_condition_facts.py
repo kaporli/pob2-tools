@@ -338,7 +338,7 @@ def test_missing_ward_and_unreserved_spirit_weight_the_score():
 
 
 def test_a_per_two_percent_block_row_reaches_the_score_multiplied_first():
-    text = entry("{0}% increased Damage with Shield Skills per 2% Chance to Block [Attack] Damage")  # the client's text (#372)
+    text = entry("{0}% increased Damage per 2% Chance to Block [Attack] Damage")  # the counted part as the client words it (#372)
     two = "per 2% Chance to Block Attack Damage"
     assert two in client_stats.derive("s", ROW, text, client_stats.lexicon(4))["requires"]
     row = tcd.v3_entry("SupBlock", ("x_block", "Damage", "INC", 3, None, (), (two,), None))
