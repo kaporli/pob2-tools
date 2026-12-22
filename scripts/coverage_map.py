@@ -250,6 +250,22 @@ def minion_claims():
     return minions.skill_claims(data), minions.claims(data)
 
 
+def minion_reach():
+    """The status of a minion stat by the minion kinds it reaches (`combat.minion_reach`), from the two committed minion snapshots."""
+    from pob2opt.catalog import minion_stats
+    from pob2opt.combat.minion_reach import Reach
+    from pob2opt.domain.identity import content_hash
+    snap = json.loads(MINION_SNAPSHOT.read_text(encoding="utf-8"))
+    links = json.loads((MINION_SNAPSHOT.parent / "links.json").read_text(encoding="utf-8"))
+    return Reach(minion_stats.load(snap, content_hash(snap)), [s["id"] for s in links["skills"] if s["summon"]])
+
+
+def minion_score_claims():
+    """({mod stat: (status, reader, reason)}, {support stat: ...}, {skill stat: ...}) of the opt-in minion score (`combat.minion_mods`)."""
+    from pob2opt.combat import minion_mods
+    return tuple({k: (st, minion_mods.READER if st != "missing" else "", why) for k, (st, why) in c.items()} for c in minion_mods.claims())
+
+
 def wrath_claims():
     """{effect id: {skill stat: reader}} the opt-in Dreamer's Wrath score (`evaluation.dreamers_wrath_score`) reads: only stats a
     ClientScorer path consumes. The display stats (the Decay indicator), the proliferation and the radius stay unread."""
@@ -313,6 +329,16 @@ def elemental_claims():
     (`catalog.elemental_ailments.UNMODELLED`) are not claimed."""
     from pob2opt.catalog import elemental_ailments
     return {s: "elemental ailment model (opt-in, score_elemental)" for s in elemental_ailments.VOCAB}
+
+
+ANY_ATTRIBUTE = "display_passive_attribute_text"  # "+5 to any Attribute": the attribute is the player's declared choice
+
+
+def ailment_claims():
+    """{stat id: reader} of the stats that add a damage type to an ailment, read by the opt-in ailment score (`score_ailments`).
+    The other stats of `catalog.ailments.VOCAB` are left to #315."""
+    from pob2opt.catalog import ailments
+    return {s: "ailment model (opt-in, score_ailments)" for s, (role, _, _) in ailments.VOCAB.items() if role == "can"}
 
 
 def timing_claims():
@@ -650,6 +676,7 @@ def analyse(data, lex_version=2):
     words = {k: _english(v) for k, v in texts.items()}
     claims_skill, claims_gear = skill_claims(), gear_claims()
     claims_elemental = elemental_claims()
+    claims_ailment = ailment_claims()
     claims_itemprops = itemprop_claims(data["stats"])
     claims_leech, claims_leech_partial = leech_claims()
     claims_charge, claims_charge_partial = charge_claims()
@@ -670,6 +697,13 @@ def analyse(data, lex_version=2):
     dep["support_stats"].update(claims_banner_support)
     flask_own, flask_global, flask_part_own, flask_part_global = flask_claims()
     claims_minion_skill, claims_minion_mod = minion_claims()
+    minion_mod, minion_support, minion_skill = minion_score_claims()
+    reach = minion_reach()
+
+    def minion_row(got, stat, st, rd, why):  # got: `reach.status` or, for a skill's own stat, `reach.skill_status`
+        st, why = got(stat, st, why)
+        return st, rd, why
+
     stun_modeled, stun_partial = stun_claims()
     claims_wrath = wrath_claims()
     claims_trigger = trigger_claims()
@@ -687,7 +721,9 @@ def analyse(data, lex_version=2):
             if stat in claims_client:
                 memo[stat] = claims_client[stat]
             elif stat in claims_minion_mod:
-                memo[stat] = ("modeled", claims_minion_mod[stat], "")
+                memo[stat] = minion_row(reach.status, stat, "modeled", claims_minion_mod[stat], "")
+            elif stat in claims_ailment:
+                memo[stat] = ("modeled", claims_ailment[stat], "")
             elif stat in claims_elemental:
                 memo[stat] = ("modeled", claims_elemental[stat], "")
             elif stat in claims_trigger:
@@ -735,6 +771,9 @@ def analyse(data, lex_version=2):
                               "keystone rules" if k["status"] != "refused" else "", k["reason"])
             else:
                 memo[stat] = classify_derived(stat, rows, base_texts, lex)
+            if stat in minion_mod and (memo[stat][0] == "missing" or memo[stat][0] == "conditional" and minion_mod[stat][0] != "missing"):
+                # only what no other model reads
+                memo[stat] = minion_row(reach.status, stat, *minion_mod[stat])
         return memo[stat]
 
     def unit(category, entity, group, stat, status, reader, reason):
@@ -805,8 +844,9 @@ def analyse(data, lex_version=2):
                 st, (rd, why) = "partial", movement_travel[stat]
                 ufam = fam
             elif kind == "delivery" and fam == MINION_FAMILY:
-                if stat in claims_minion_skill:
-                    st, rd, why = "modeled", claims_minion_skill[stat], ""
+                if stat in claims_minion_skill or stat in minion_skill:
+                    row = ("modeled", claims_minion_skill[stat], "") if stat in claims_minion_skill else minion_skill[stat]
+                    st, rd, why = minion_row(lambda *a, skill=s["id"]: reach.skill_status(skill, *a), stat, *row)
                 else:
                     st, rd, why = "missing", "", f"{fam}: the minion model does not read this stat"
                 ufam = fam
@@ -889,8 +929,11 @@ def analyse(data, lex_version=2):
                 st = "modeled" if stat in claims_cw_support else "partial"
             else:
                 cursed = False
+            by_minions = minion_support.get(stat) if st == "missing" else None  # the opt-in minion score reads the supports of a minion skill
+            if by_minions:
+                st = by_minions[0]
             per.append(st)
-            reader = (dep["support_stats"][stat][0] if deployed
+            reader = (by_minions[1] if by_minions else dep["support_stats"][stat][0] if deployed
                       else debuffed[1] if debuffed
                       else (claims_cw_support.get(stat) or claims_cw_support_partial[stat][0]) if cursed
                       else (claims_charge.get(stat) or claims_charge_partial[stat][0]) if charged
@@ -899,10 +942,10 @@ def analyse(data, lex_version=2):
                       else claims_conversion[stat][1] if converted
                       else TRIGGER_READER if claimed else "support catalog v4")
             units.append({"category": "supports", "entity": s["id"], "group": "support", "stat": stat, "status": st,
-                          "reader": reader if st in ("modeled", "partial", "modeled_declared", "conditional") else "",
-                          "reason": (trig_why if converted else "") if st == "modeled" else (f"{st}: counted apart, not applied" if st in SUPPORT_BUCKETS
-                                                                else dep["support_stats"][stat][1] if deployed
-                                                                else claims_cw_support_partial[stat][1] if cursed
+                          "reader": reader if st in ("modeled", "modeled_declared", "partial", "conditional") else "",
+                          "reason": (trig_why if converted else "") if st == "modeled" else by_minions[2] if by_minions else (f"{st}: counted apart, not applied" if st in SUPPORT_BUCKETS
+                                                                 else dep["support_stats"][stat][1] if deployed
+                                                                 else claims_cw_support_partial[stat][1] if cursed
                                                                 else (claims_charge_partial[stat][1] if stat in claims_charge_partial
                                                                       else DECLARED_SUPPORT) if charged
                                                                 else claims_delivery_support[stat][1] if delivered
@@ -955,7 +998,9 @@ def analyse(data, lex_version=2):
                               "reader": "keystone rules" if st != "missing" else "", "reason": k["reason"],
                               "family": family_of(stat, k["reason"] + " " + words.get(stat, ""))[0]})
                 continue
-            if stat in flask_global:
+            if stat == ANY_ATTRIBUTE:  # round3.choose reads passive sources only
+                st, rd, why = "modeled_declared", "combat/round3.choose (round3; Build.choices names the attribute)", ""
+            elif stat in flask_global:
                 st, rd, why = "modeled", flask_global[stat], ""
             elif stat in flask_part_global:
                 (rd, why), st = flask_part_global[stat], "partial"
@@ -975,7 +1020,7 @@ def analyse(data, lex_version=2):
                claims_delivery_skill, claims_delivery_support, claims_timing_mod, claims_timing_partial, claims_timing_skill,
                claims_elemental, claims_trigger, claims_minion_skill, claims_minion_mod, stun_modeled, stun_partial, flask_own,
                flask_global, flask_part_own, flask_part_global, dep["stats"], dep["mod_stats"], dep["support_stats"],
-               claims_spirit, claims_aura_mod, claims_aura_partial, claims_charge, claims_charge_partial,
+               claims_ailment, claims_cw, claims_cw_partial, claims_cw_support, claims_cw_support_partial, claims_spirit, claims_aura_mod, claims_aura_partial, claims_charge, claims_charge_partial,
                *claims_aura_skill.values(),
                {s for s, v in claims_itemprops.items() if v[0] in stat_status.READ}, *claims_wrath.values()]
     stat_status.apply(units, claimed=set().union(*claimed))
