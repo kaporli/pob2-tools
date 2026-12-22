@@ -598,6 +598,8 @@ def analyse(data, lex_version=2):
     stun_modeled, stun_partial = stun_claims()
     claims_wrath = wrath_claims()
     claims_trigger = trigger_claims()
+    from pob2opt.combat import dot_taken  # #392, opt-in (`ClientScorer.score_dot_taken`): damage over time taken by the player
+    claims_dot_taken, claims_dot_taken_skill = dot_taken.claims(), dot_taken.skill_claims()
     keystone = data["keystones"]
     units, entities = [], []
     memo = {}
@@ -700,6 +702,7 @@ def analyse(data, lex_version=2):
             else:
                 st, rd, why = "missing", "", f"{fam}: the engine has no {'delivery' if kind == 'delivery' else 'effect'} model"
                 ufam = fam
+            st, rd, why = dot_taken.better((st, rd, why), claims_dot_taken_skill.get(stat))
             per.append(st)
             units.append({"category": "skills", "entity": s["id"], "group": f"{s.get('source', 'gem')} {kind}", "stat": stat,
                           "status": st, "reader": rd, "reason": why, "family": ufam})
@@ -787,6 +790,8 @@ def analyse(data, lex_version=2):
                 (rd, why), st = stun_partial[stat], "partial"
             else:
                 st, rd, why = derived(stat)
+            if m["domain"] in ("item", "jewel"):  # what `ClientScorer.raw_stats` reads
+                st, rd, why = dot_taken.better((st, rd, why), claims_dot_taken.get(stat))
             unit("mods", m["id"], group, stat, st, rd, why)
         if m["granted"]:
             units.append({"category": "mods", "entity": m["id"], "group": group, "stat": "<grants a skill>", "status": "missing",
@@ -799,8 +804,9 @@ def analyse(data, lex_version=2):
             if n["kind"] == "keystone" and stat in keystone:
                 k = keystone[stat]
                 st = {"modeled": "modeled", "partial": "partial"}.get(k["status"], "missing")
+                st, rd, why = dot_taken.better((st, "keystone rules" if st != "missing" else "", k["reason"]), claims_dot_taken.get(stat))
                 units.append({"category": "passives", "entity": n["id"], "group": group, "stat": stat, "status": st,
-                              "reader": "keystone rules" if st != "missing" else "", "reason": k["reason"],
+                              "reader": rd, "reason": why,
                               "family": family_of(stat, k["reason"] + " " + words.get(stat, ""))[0]})
                 continue
             if stat in flask_global:
@@ -813,6 +819,7 @@ def analyse(data, lex_version=2):
                 (rd, why), st = stun_partial[stat], "partial"
             else:
                 st, rd, why = derived(stat)
+            st, rd, why = dot_taken.better((st, rd, why), claims_dot_taken.get(stat))
             unit("passives", n["id"], group, stat, st, rd, why)
         if n["granted_skill"]:
             units.append({"category": "passives", "entity": n["id"], "group": group, "stat": "<grants a skill>",
