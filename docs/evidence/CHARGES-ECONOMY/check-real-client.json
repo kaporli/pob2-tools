@@ -1,0 +1,1200 @@
+{
+ "build": {
+  "class": "Monk",
+  "enemy_level": 82,
+  "level": 80,
+  "skill": "Melee1HMacePlayer",
+  "skill_level": 20,
+  "weapon": "Metadata/Items/Weapons/OneHandWeapons/OneHandMaces/FourOneHandMace1"
+ },
+ "failures": [],
+ "rows": [
+  {
+   "amulet_mod": null,
+   "charges": {},
+   "community_dps": 7.7196939130434785,
+   "conditions": [],
+   "name": "rage_none",
+   "rage": null,
+   "reasons": [],
+   "states": 1,
+   "stats": [],
+   "supports": [],
+   "weighted_dps": 7.71969391304
+  },
+  {
+   "amulet_mod": null,
+   "charges": {},
+   "community_dps": 7.7196939130434785,
+   "conditions": [],
+   "expect": "> rage_none",
+   "name": "rage_support",
+   "ok": true,
+   "rage": {
+    "at_maximum": 0.999940190082,
+    "attack": true,
+    "average": 29.99985322,
+    "basis": "sources",
+    "distribution": [
+     1.07960395551e-11,
+     7.42476360042e-12,
+     1.25309597592e-11,
+     3.83586009068e-11,
+     4.75282809875e-11,
+     8.02140927578e-11,
+     1.52586132758e-10,
+     2.40312012338e-10,
+     4.05576324105e-10,
+     7.01699817576e-10,
+     1.16705517751e-09,
+     1.9696452631e-09,
+     3.34138460085e-09,
+     5.62206462222e-09,
+     9.48838540819e-09,
+     1.60307953863e-08,
+     2.7038042706e-08,
+     4.56322302309e-08,
+     7.70309267648e-08,
+     1.29988245926e-07,
+     2.1938176132e-07,
+     3.70268806915e-07,
+     6.24887164456e-07,
+     1.05462493955e-06,
+     1.77991255375e-06,
+     3.00394939204e-06,
+     5.06977918885e-06,
+     8.55630682124e-06,
+     1.44405011241e-05,
+     2.43713000778e-05,
+     0.999940190082
+    ],
+    "effect_pct": 0,
+    "effect_weighted": true,
+    "expected_attack_multiplier": 1.2999985322,
+    "gains_per_s": 0.745454545455,
+    "loss_delay_s": 4.0,
+    "loss_per_minute": 300.0,
+    "maximum": 30,
+    "notes": [],
+    "parts": [
+     [
+      "GameConstants.BaseMaximumRage",
+      30
+     ],
+     [
+      "support:SupportRagePlayer",
+      "gain_x_rage_on_melee_hit",
+      3
+     ]
+    ],
+    "rage_per_gain": 3,
+    "resets_per_s": 2.17402597403,
+    "schema": "combat.rage/1"
+   },
+   "reasons": [],
+   "states": 1,
+   "stats": [],
+   "supports": [
+    "SupportRagePlayer"
+   ],
+   "weighted_dps": 10.035590756
+  },
+  {
+   "amulet_mod": null,
+   "charges": {},
+   "community_dps": 7.7196939130434785,
+   "conditions": [],
+   "expect": "> rage_support",
+   "name": "rage_support_max_plus_10",
+   "ok": true,
+   "rage": {
+    "at_maximum": 0.99994019007,
+    "attack": true,
+    "average": 39.9998532197,
+    "basis": "sources",
+    "distribution": [
+     5.74439986486e-14,
+     3.96021062782e-14,
+     6.68374680809e-14,
+     2.04445661099e-13,
+     2.53505726766e-13,
+     4.27844885047e-13,
+     8.13691036358e-13,
+     1.2817730974e-12,
+     2.16325774382e-12,
+     3.74252375698e-12,
+     6.22482383443e-12,
+     1.05056684578e-11,
+     1.78220134224e-11,
+     2.99868957158e-11,
+     5.06090276313e-11,
+     8.55046634941e-11,
+     1.44215163278e-10,
+     2.43392600758e-10,
+     4.10866370649e-10,
+     6.93329628784e-10,
+     1.1701356077e-09,
+     1.97493481907e-09,
+     3.33301509453e-09,
+     5.62514489417e-09,
+     9.4936743878e-09,
+     1.60224265059e-08,
+     2.70411228196e-08,
+     4.56375186967e-08,
+     7.70225585628e-08,
+     1.29991325881e-07,
+     2.19387049242e-07,
+     3.70260439384e-07,
+     6.24890244249e-07,
+     1.05463022693e-06,
+     1.77990418686e-06,
+     3.00395247166e-06,
+     5.06978447568e-06,
+     8.55629845497e-06,
+     1.44405042034e-05,
+     2.4371305364e-05,
+     0.99994019007
+    ],
+    "effect_pct": 0,
+    "effect_weighted": true,
+    "expected_attack_multiplier": 1.3999985322,
+    "gains_per_s": 0.745454545455,
+    "loss_delay_s": 4.0,
+    "loss_per_minute": 300.0,
+    "maximum": 40,
+    "notes": [],
+    "parts": [
+     [
+      "GameConstants.BaseMaximumRage",
+      30
+     ],
+     [
+      "support:SupportRagePlayer",
+      "gain_x_rage_on_melee_hit",
+      3
+     ],
+     [
+      "declared:+10 to Maximum Rage",
+      "maximum_rage",
+      10
+     ]
+    ],
+    "rage_per_gain": 3,
+    "resets_per_s": 2.17402597403,
+    "schema": "combat.rage/1"
+   },
+   "reasons": [],
+   "states": 1,
+   "stats": [
+    [
+     "maximum_rage",
+     10,
+     "+10 to Maximum Rage"
+    ]
+   ],
+   "supports": [
+    "SupportRagePlayer"
+   ],
+   "weighted_dps": 10.8075601473
+  },
+  {
+   "amulet_mod": null,
+   "charges": {},
+   "community_dps": 7.7196939130434785,
+   "conditions": [],
+   "expect": "> rage_support",
+   "name": "rage_support_no_loss",
+   "ok": true,
+   "rage": {
+    "at_maximum": 1.0,
+    "attack": true,
+    "average": 30.0,
+    "basis": "sources",
+    "distribution": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "effect_pct": 0,
+    "effect_weighted": true,
+    "expected_attack_multiplier": 1.3,
+    "gains_per_s": 0.745454545455,
+    "loss_delay_s": 4.0,
+    "loss_per_minute": 0.0,
+    "maximum": 30,
+    "notes": [],
+    "parts": [
+     [
+      "GameConstants.BaseMaximumRage",
+      30
+     ],
+     [
+      "support:SupportRagePlayer",
+      "gain_x_rage_on_melee_hit",
+      3
+     ],
+     [
+      "declared:No Inherent loss of Rage",
+      "no_inherent_rage_loss",
+      1
+     ]
+    ],
+    "rage_per_gain": 3,
+    "resets_per_s": 2.17402597403,
+    "schema": "combat.rage/1"
+   },
+   "reasons": [],
+   "states": 1,
+   "stats": [
+    [
+     "no_inherent_rage_loss",
+     1,
+     "No Inherent loss of Rage"
+    ]
+   ],
+   "supports": [
+    "SupportRagePlayer"
+   ],
+   "weighted_dps": 10.035602087
+  },
+  {
+   "amulet_mod": null,
+   "charges": {},
+   "community_dps": 7.7196939130434785,
+   "conditions": [],
+   "expect": ">= rage_support",
+   "name": "rage_support_slower_start",
+   "ok": true,
+   "rage": {
+    "at_maximum": 0.999999681067,
+    "attack": true,
+    "average": 29.9999992173,
+    "basis": "sources",
+    "distribution": [
+     5.75243475642e-14,
+     3.95655002614e-14,
+     6.67766122943e-14,
+     2.04573045262e-13,
+     2.53288225341e-13,
+     4.27486796849e-13,
+     8.13283475417e-13,
+     1.28076916831e-12,
+     2.16161607483e-12,
+     3.73976210183e-12,
+     6.22042685755e-12,
+     1.04985152198e-11,
+     1.78105786508e-11,
+     2.99680382571e-11,
+     5.05785072958e-11,
+     8.54554245489e-11,
+     1.44135675569e-10,
+     2.43264749343e-10,
+     4.10661329208e-10,
+     6.93001377963e-10,
+     1.16961193555e-09,
+     1.9741023064e-09,
+     3.33169625126e-09,
+     5.62306486669e-09,
+     9.49041013669e-09,
+     1.60173324717e-08,
+     2.70332265268e-08,
+     4.56253752518e-08,
+     7.70040603971e-08,
+     1.29963476245e-07,
+     0.999999681067
+    ],
+    "effect_pct": 0,
+    "effect_weighted": true,
+    "expected_attack_multiplier": 1.29999999217,
+    "gains_per_s": 0.745454545455,
+    "loss_delay_s": 6.0,
+    "loss_per_minute": 300.0,
+    "maximum": 30,
+    "notes": [],
+    "parts": [
+     [
+      "GameConstants.BaseMaximumRage",
+      30
+     ],
+     [
+      "support:SupportRagePlayer",
+      "gain_x_rage_on_melee_hit",
+      3
+     ],
+     [
+      "declared:Inherent Rage loss starts 2 seconds later",
+      "rage_loss_delay_ms_+",
+      2000
+     ]
+    ],
+    "rage_per_gain": 3,
+    "resets_per_s": 2.17402597403,
+    "schema": "combat.rage/1"
+   },
+   "reasons": [],
+   "states": 1,
+   "stats": [
+    [
+     "rage_loss_delay_ms_+",
+     2000,
+     "Inherent Rage loss starts 2 seconds later"
+    ]
+   ],
+   "supports": [
+    "SupportRagePlayer"
+   ],
+   "weighted_dps": 10.0356020265
+  },
+  {
+   "amulet_mod": null,
+   "charges": {},
+   "community_dps": 7.7196939130434785,
+   "conditions": [],
+   "expect": "> rage_none",
+   "name": "rage_when_hit",
+   "ok": true,
+   "rage": {
+    "at_maximum": 0.996184204652,
+    "attack": true,
+    "average": 29.9846438417,
+    "basis": "sources",
+    "distribution": [
+     6.31400016379e-07,
+     2.08811686885e-07,
+     2.77868258707e-07,
+     3.69762681145e-07,
+     4.92047709961e-07,
+     1.73360361484e-06,
+     1.22691700764e-06,
+     1.63228294132e-06,
+     2.17157919522e-06,
+     2.88905545217e-06,
+     4.91631057586e-06,
+     5.46504908234e-06,
+     7.26972481289e-06,
+     9.6703423616e-06,
+     1.28636940356e-05,
+     1.81782205251e-05,
+     2.31097315267e-05,
+     3.07395142761e-05,
+     4.08883029847e-05,
+     5.43877579496e-05,
+     7.34047474408e-05,
+     9.65724588863e-05,
+     0.000128454118404,
+     0.000170860931416,
+     0.000227267586172,
+     0.000303350510436,
+     0.000402433086748,
+     0.000535286309183,
+     0.000711997697228,
+     0.00094704592491,
+     0.996184204652
+    ],
+    "effect_pct": 0,
+    "effect_weighted": true,
+    "expected_attack_multiplier": 1.29984643842,
+    "gains_per_s": 0.833333333333,
+    "loss_delay_s": 4.0,
+    "loss_per_minute": 300.0,
+    "maximum": 30,
+    "notes": [],
+    "parts": [
+     [
+      "GameConstants.BaseMaximumRage",
+      30
+     ],
+     [
+      "declared:Gain 5 Rage when Hit by an Enemy",
+      "gain_x_rage_when_hit",
+      5
+     ]
+    ],
+    "rage_per_gain": 0,
+    "resets_per_s": 2.2619047619,
+    "schema": "combat.rage/1"
+   },
+   "reasons": [],
+   "states": 1,
+   "stats": [
+    [
+     "gain_x_rage_when_hit",
+     5,
+     "Gain 5 Rage when Hit by an Enemy"
+    ]
+   ],
+   "supports": [],
+   "weighted_dps": 10.0344166385
+  },
+  {
+   "amulet_mod": null,
+   "charges": {},
+   "community_dps": 7.7196939130434785,
+   "conditions": [],
+   "expect": "> rage_support",
+   "name": "rage_support_effect_50",
+   "ok": true,
+   "rage": {
+    "at_maximum": 0.999940190082,
+    "attack": true,
+    "average": 29.99985322,
+    "basis": "sources",
+    "distribution": [
+     1.07960395551e-11,
+     7.42476360042e-12,
+     1.25309597592e-11,
+     3.83586009068e-11,
+     4.75282809875e-11,
+     8.02140927578e-11,
+     1.52586132758e-10,
+     2.40312012338e-10,
+     4.05576324105e-10,
+     7.01699817576e-10,
+     1.16705517751e-09,
+     1.9696452631e-09,
+     3.34138460085e-09,
+     5.62206462222e-09,
+     9.48838540819e-09,
+     1.60307953863e-08,
+     2.7038042706e-08,
+     4.56322302309e-08,
+     7.70309267648e-08,
+     1.29988245926e-07,
+     2.1938176132e-07,
+     3.70268806915e-07,
+     6.24887164456e-07,
+     1.05462493955e-06,
+     1.77991255375e-06,
+     3.00394939204e-06,
+     5.06977918885e-06,
+     8.55630682124e-06,
+     1.44405011241e-05,
+     2.43713000778e-05,
+     0.999940190082
+    ],
+    "effect_pct": 50,
+    "effect_weighted": true,
+    "expected_attack_multiplier": 1.44999761052,
+    "gains_per_s": 0.745454545455,
+    "loss_delay_s": 4.0,
+    "loss_per_minute": 300.0,
+    "maximum": 30,
+    "notes": [],
+    "parts": [
+     [
+      "GameConstants.BaseMaximumRage",
+      30
+     ],
+     [
+      "support:SupportRagePlayer",
+      "gain_x_rage_on_melee_hit",
+      3
+     ],
+     [
+      "declared:50% increased effects of Rage",
+      "rage_effect_+%",
+      50
+     ]
+    ],
+    "rage_per_gain": 3,
+    "resets_per_s": 2.17402597403,
+    "schema": "combat.rage/1"
+   },
+   "reasons": [],
+   "states": 1,
+   "stats": [
+    [
+     "rage_effect_+%",
+     50,
+     "50% increased effects of Rage"
+    ]
+   ],
+   "supports": [
+    "SupportRagePlayer"
+   ],
+   "weighted_dps": 11.1935377278
+  },
+  {
+   "amulet_mod": "ChargeBonusDamagePerFrenzyCharge",
+   "charges": {
+    "frenzy": {
+     "additional_charge_chance_pct": 0,
+     "at_least_one": 0.0,
+     "at_maximum": 0.0,
+     "average": 0.0,
+     "basis": "no source",
+     "charge": "frenzy",
+     "charges_per_s": 0.0,
+     "distribution": [
+      1.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "duration_parts": [
+      [
+       "base (client)",
+       15
+      ]
+     ],
+     "duration_s": 15.0,
+     "generators": [],
+     "maximum": 3,
+     "maximum_parts": [
+      [
+       "Character.ot base",
+       3
+      ]
+     ]
+    }
+   },
+   "community_dps": 7.7196939130434785,
+   "conditions": [
+    {
+     "average_charges": 0.0,
+     "basis": "no source",
+     "charge": "frenzy",
+     "condition": "per Frenzy Charge",
+     "kind": "count",
+     "maximum": 3
+    }
+   ],
+   "name": "frenzy_no_source",
+   "rage": null,
+   "reasons": [],
+   "states": 1,
+   "stats": [],
+   "supports": [],
+   "weighted_dps": 7.71969391304
+  },
+  {
+   "amulet_mod": "ChargeBonusDamagePerFrenzyCharge",
+   "charges": {
+    "frenzy": {
+     "additional_charge_chance_pct": 0,
+     "at_least_one": 0.999999694098,
+     "at_maximum": 0.999999082293,
+     "average": 2.99999816459,
+     "basis": "sources",
+     "charge": "frenzy",
+     "charges_per_s": 1.0,
+     "distribution": [
+      3.05902320474e-07,
+      3.05902226898e-07,
+      3.05902133322e-07,
+      0.999999082293
+     ],
+     "duration_parts": [
+      [
+       "base (client)",
+       15
+      ]
+     ],
+     "duration_s": 15.0,
+     "generators": [
+      {
+       "chance_pct": 50,
+       "events_per_s": 1.0,
+       "rate_basis": "declared kill rate",
+       "source": "declared:50% chance to gain a Frenzy Charge on kill",
+       "stat": "add_frenzy_charge_on_kill_%_chance",
+       "trigger": "kill"
+      }
+     ],
+     "maximum": 3,
+     "maximum_parts": [
+      [
+       "Character.ot base",
+       3
+      ]
+     ]
+    }
+   },
+   "community_dps": 7.7196939130434785,
+   "conditions": [
+    {
+     "average_charges": 2.99999816459,
+     "basis": "sources",
+     "charge": "frenzy",
+     "condition": "per Frenzy Charge",
+     "kind": "count",
+     "maximum": 3
+    }
+   ],
+   "expect": "> frenzy_no_source",
+   "name": "frenzy_on_kill",
+   "ok": true,
+   "rage": null,
+   "reasons": [],
+   "states": 4,
+   "stats": [
+    [
+     "add_frenzy_charge_on_kill_%_chance",
+     50,
+     "50% chance to gain a Frenzy Charge on kill"
+    ]
+   ],
+   "supports": [],
+   "weighted_dps": 8.87764729156
+  },
+  {
+   "amulet_mod": "ChargeBonusDamagePerFrenzyCharge",
+   "charges": {
+    "frenzy": {
+     "additional_charge_chance_pct": 0,
+     "at_least_one": 0.999999694098,
+     "at_maximum": 0.999998776391,
+     "average": 3.99999694098,
+     "basis": "sources",
+     "charge": "frenzy",
+     "charges_per_s": 1.0,
+     "distribution": [
+      3.05902320474e-07,
+      3.05902226898e-07,
+      3.05902133322e-07,
+      3.05902039746e-07,
+      0.999998776391
+     ],
+     "duration_parts": [
+      [
+       "base (client)",
+       15
+      ]
+     ],
+     "duration_s": 15.0,
+     "generators": [
+      {
+       "chance_pct": 50,
+       "events_per_s": 1.0,
+       "rate_basis": "declared kill rate",
+       "source": "declared:50% chance to gain a Frenzy Charge on kill",
+       "stat": "add_frenzy_charge_on_kill_%_chance",
+       "trigger": "kill"
+      }
+     ],
+     "maximum": 4,
+     "maximum_parts": [
+      [
+       "Character.ot base",
+       3
+      ],
+      [
+       "declared:+1 to Maximum Frenzy Charges",
+       1
+      ]
+     ]
+    }
+   },
+   "community_dps": 7.7196939130434785,
+   "conditions": [
+    {
+     "average_charges": 3.99999694098,
+     "basis": "sources",
+     "charge": "frenzy",
+     "condition": "per Frenzy Charge",
+     "kind": "count",
+     "maximum": 4
+    }
+   ],
+   "expect": "> frenzy_on_kill",
+   "name": "frenzy_on_kill_max_plus_1",
+   "ok": true,
+   "rage": null,
+   "reasons": [],
+   "states": 5,
+   "stats": [
+    [
+     "add_frenzy_charge_on_kill_%_chance",
+     50,
+     "50% chance to gain a Frenzy Charge on kill"
+    ],
+    [
+     "max_frenzy_charges",
+     1,
+     "+1 to Maximum Frenzy Charges"
+    ]
+   ],
+   "supports": [],
+   "weighted_dps": 9.26363151492
+  },
+  {
+   "amulet_mod": "ChargeBonusDamagePerFrenzyCharge",
+   "charges": {
+    "frenzy": {
+     "additional_charge_chance_pct": 0,
+     "at_least_one": 0.527633447259,
+     "at_maximum": 0.14689159766,
+     "average": 0.952922099586,
+     "basis": "sources",
+     "charge": "frenzy",
+     "charges_per_s": 0.05,
+     "distribution": [
+      0.472366552741,
+      0.249236392593,
+      0.131505457006,
+      0.14689159766
+     ],
+     "duration_parts": [
+      [
+       "base (client)",
+       15
+      ]
+     ],
+     "duration_s": 15.0,
+     "generators": [
+      {
+       "chance_pct": 50,
+       "events_per_s": 0.05,
+       "rate_basis": "declared kill rate",
+       "source": "declared:50% chance to gain a Frenzy Charge on kill",
+       "stat": "add_frenzy_charge_on_kill_%_chance",
+       "trigger": "kill"
+      }
+     ],
+     "maximum": 3,
+     "maximum_parts": [
+      [
+       "Character.ot base",
+       3
+      ]
+     ]
+    }
+   },
+   "community_dps": 7.7196939130434785,
+   "conditions": [
+    {
+     "average_charges": 0.952922099586,
+     "basis": "sources",
+     "charge": "frenzy",
+     "condition": "per Frenzy Charge",
+     "kind": "count",
+     "maximum": 3
+    }
+   ],
+   "expect": "> frenzy_no_source",
+   "name": "frenzy_slow",
+   "ok": true,
+   "rage": null,
+   "reasons": [],
+   "states": 4,
+   "stats": [
+    [
+     "add_frenzy_charge_on_kill_%_chance",
+     50,
+     "50% chance to gain a Frenzy Charge on kill"
+    ]
+   ],
+   "supports": [],
+   "weighted_dps": 8.08750725963
+  },
+  {
+   "amulet_mod": "ChargeBonusDamagePerFrenzyCharge",
+   "charges": {
+    "frenzy": {
+     "additional_charge_chance_pct": 0,
+     "at_least_one": 0.675347532642,
+     "at_maximum": 0.308022153299,
+     "average": 1.43946397579,
+     "basis": "sources",
+     "charge": "frenzy",
+     "charges_per_s": 0.05,
+     "distribution": [
+      0.324652467358,
+      0.219253242796,
+      0.148072136546,
+      0.308022153299
+     ],
+     "duration_parts": [
+      [
+       "base (client)",
+       15
+      ],
+      [
+       "declared:50% increased Frenzy Charge Duration",
+       50
+      ]
+     ],
+     "duration_s": 22.5,
+     "generators": [
+      {
+       "chance_pct": 50,
+       "events_per_s": 0.05,
+       "rate_basis": "declared kill rate",
+       "source": "declared:50% chance to gain a Frenzy Charge on kill",
+       "stat": "add_frenzy_charge_on_kill_%_chance",
+       "trigger": "kill"
+      }
+     ],
+     "maximum": 3,
+     "maximum_parts": [
+      [
+       "Character.ot base",
+       3
+      ]
+     ]
+    }
+   },
+   "community_dps": 7.7196939130434785,
+   "conditions": [
+    {
+     "average_charges": 1.43946397579,
+     "basis": "sources",
+     "charge": "frenzy",
+     "condition": "per Frenzy Charge",
+     "kind": "count",
+     "maximum": 3
+    }
+   ],
+   "expect": "> frenzy_slow",
+   "name": "frenzy_slow_duration_50",
+   "ok": true,
+   "rage": null,
+   "reasons": [],
+   "states": 4,
+   "stats": [
+    [
+     "add_frenzy_charge_on_kill_%_chance",
+     50,
+     "50% chance to gain a Frenzy Charge on kill"
+    ],
+    [
+     "base_frenzy_charge_duration_+%",
+     50,
+     "50% increased Frenzy Charge Duration"
+    ]
+   ],
+   "supports": [],
+   "weighted_dps": 8.27530497764
+  },
+  {
+   "amulet_mod": "ChargeBonusDamagePerFrenzyCharge",
+   "charges": {
+    "frenzy": {
+     "additional_charge_chance_pct": 50,
+     "at_least_one": 0.527633447259,
+     "at_maximum": 0.245520690415,
+     "average": 1.17616938864,
+     "basis": "sources",
+     "charge": "frenzy",
+     "charges_per_s": 0.075,
+     "distribution": [
+      0.472366552741,
+      0.124618196296,
+      0.157494560548,
+      0.245520690415
+     ],
+     "duration_parts": [
+      [
+       "base (client)",
+       15
+      ]
+     ],
+     "duration_s": 15.0,
+     "generators": [
+      {
+       "chance_pct": 50,
+       "events_per_s": 0.05,
+       "rate_basis": "declared kill rate",
+       "source": "declared:50% chance to gain a Frenzy Charge on kill",
+       "stat": "add_frenzy_charge_on_kill_%_chance",
+       "trigger": "kill"
+      }
+     ],
+     "maximum": 3,
+     "maximum_parts": [
+      [
+       "Character.ot base",
+       3
+      ]
+     ]
+    }
+   },
+   "community_dps": 7.7196939130434785,
+   "conditions": [
+    {
+     "average_charges": 1.17616938864,
+     "basis": "sources",
+     "charge": "frenzy",
+     "condition": "per Frenzy Charge",
+     "kind": "count",
+     "maximum": 3
+    }
+   ],
+   "expect": "> frenzy_slow",
+   "name": "frenzy_slow_additional_50",
+   "ok": true,
+   "rage": null,
+   "reasons": [],
+   "states": 4,
+   "stats": [
+    [
+     "add_frenzy_charge_on_kill_%_chance",
+     50,
+     "50% chance to gain a Frenzy Charge on kill"
+    ],
+    [
+     "chance_to_gain_1_more_frenzy_charge_%",
+     50,
+     "50% additional charge chance"
+    ]
+   ],
+   "supports": [],
+   "weighted_dps": 8.17367729655
+  },
+  {
+   "amulet_mod": "ChargeBonusDamagePerFrenzyCharge",
+   "charges": {
+    "frenzy": {
+     "additional_charge_chance_pct": 0,
+     "at_least_one": 0.0,
+     "at_maximum": 0.0,
+     "average": 0.0,
+     "basis": "cannot gain: cannot_gain_frenzy_charges (declared:Cannot gain Frenzy Charges)",
+     "charge": "frenzy",
+     "charges_per_s": 0.0,
+     "distribution": [
+      1.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "duration_parts": [
+      [
+       "base (client)",
+       15
+      ]
+     ],
+     "duration_s": 15.0,
+     "generators": [],
+     "maximum": 3,
+     "maximum_parts": [
+      [
+       "Character.ot base",
+       3
+      ]
+     ]
+    }
+   },
+   "community_dps": 7.7196939130434785,
+   "conditions": [
+    {
+     "average_charges": 0.0,
+     "basis": "cannot gain: cannot_gain_frenzy_charges (declared:Cannot gain Frenzy Charges)",
+     "charge": "frenzy",
+     "condition": "per Frenzy Charge",
+     "kind": "count",
+     "maximum": 3
+    }
+   ],
+   "expect": "== frenzy_no_source",
+   "name": "frenzy_on_kill_cannot_gain",
+   "ok": true,
+   "rage": null,
+   "reasons": [],
+   "states": 1,
+   "stats": [
+    [
+     "add_frenzy_charge_on_kill_%_chance",
+     50,
+     "50% chance to gain a Frenzy Charge on kill"
+    ],
+    [
+     "cannot_gain_frenzy_charges",
+     1,
+     "Cannot gain Frenzy Charges"
+    ]
+   ],
+   "supports": [],
+   "weighted_dps": 7.71969391304
+  },
+  {
+   "amulet_mod": "ChargeBonusDamagePerFrenzyCharge",
+   "charges": {
+    "frenzy": {
+     "additional_charge_chance_pct": 0,
+     "at_least_one": 0.99995460007,
+     "at_maximum": 0.999863806394,
+     "average": 2.99972760867,
+     "basis": "sources",
+     "charge": "frenzy",
+     "charges_per_s": 0.666666666667,
+     "distribution": [
+      4.53999297625e-05,
+      4.53978686089e-05,
+      4.53958075488e-05,
+      0.999863806394
+     ],
+     "duration_parts": [
+      [
+       "base (client)",
+       15
+      ]
+     ],
+     "duration_s": 15.0,
+     "generators": [
+      {
+       "chance_pct": 33.333333333333336,
+       "events_per_s": 0.666666666667,
+       "rate_basis": "declared kill rate; random type, a third each",
+       "source": "declared:a random charge on kill",
+       "stat": "power_frenzy_or_endurance_charge_on_kill_%",
+       "trigger": "kill"
+      }
+     ],
+     "maximum": 3,
+     "maximum_parts": [
+      [
+       "Character.ot base",
+       3
+      ]
+     ]
+    }
+   },
+   "community_dps": 7.7196939130434785,
+   "conditions": [
+    {
+     "average_charges": 2.99972760867,
+     "basis": "sources",
+     "charge": "frenzy",
+     "condition": "per Frenzy Charge",
+     "kind": "count",
+     "maximum": 3
+    }
+   ],
+   "expect": "< frenzy_on_kill_full",
+   "name": "random_charge_on_kill",
+   "ok": true,
+   "rage": null,
+   "reasons": [],
+   "states": 4,
+   "stats": [
+    [
+     "power_frenzy_or_endurance_charge_on_kill_%",
+     100,
+     "a random charge on kill"
+    ]
+   ],
+   "supports": [],
+   "weighted_dps": 8.87754286111
+  },
+  {
+   "amulet_mod": "ChargeBonusDamagePerFrenzyCharge",
+   "charges": {
+    "frenzy": {
+     "additional_charge_chance_pct": 0,
+     "at_least_one": 1.0,
+     "at_maximum": 1.0,
+     "average": 3.0,
+     "basis": "sources",
+     "charge": "frenzy",
+     "charges_per_s": 2.0,
+     "distribution": [
+      9.35918009759e-14,
+      9.35918009759e-14,
+      9.35918009759e-14,
+      1.0
+     ],
+     "duration_parts": [
+      [
+       "base (client)",
+       15
+      ]
+     ],
+     "duration_s": 15.0,
+     "generators": [
+      {
+       "chance_pct": 100,
+       "events_per_s": 2.0,
+       "rate_basis": "declared kill rate",
+       "source": "declared:a Frenzy Charge on kill",
+       "stat": "add_frenzy_charge_on_kill_%_chance",
+       "trigger": "kill"
+      }
+     ],
+     "maximum": 3,
+     "maximum_parts": [
+      [
+       "Character.ot base",
+       3
+      ]
+     ]
+    }
+   },
+   "community_dps": 7.7196939130434785,
+   "conditions": [
+    {
+     "average_charges": 3.0,
+     "basis": "sources",
+     "charge": "frenzy",
+     "condition": "per Frenzy Charge",
+     "kind": "count",
+     "maximum": 3
+    }
+   ],
+   "expect": "> frenzy_on_kill",
+   "name": "frenzy_on_kill_full",
+   "ok": true,
+   "rage": null,
+   "reasons": [],
+   "states": 4,
+   "stats": [
+    [
+     "add_frenzy_charge_on_kill_%_chance",
+     100,
+     "a Frenzy Charge on kill"
+    ]
+   ],
+   "supports": [],
+   "weighted_dps": 8.877648
+  }
+ ],
+ "snapshot": {
+  "rage": {
+   "hit_interval_s": 0.5,
+   "loss_delay_ms": 4000.0,
+   "loss_per_minute": 300.0,
+   "maximum": 30,
+   "more_attack_damage_pct": 1.0,
+   "sources": {
+    "game_constants": [
+     "BaseMaximumRage",
+     "BaseRageLossPerMinute",
+     "BaseRageLossDelayMs"
+    ],
+    "popup": "KeywordPopups.Rage",
+    "text_sha256": "b12e4a43ebd7154a5fd0b9ee59e62748f40ba9b623af1a1b9d62d228e50c9d81"
+   }
+  },
+  "schema": "catalog.charge_sources/4",
+  "sha256": "f2cc9b11c4191e4374695c071c02b0b481af7498ede64479f7da14f74e756f7f",
+  "steam_build": "27491293"
+ }
+}
