@@ -11,7 +11,7 @@ deflects Attacks, and the engine does not guess which one hits. No kind: refused
 | Rule | Formula | Client source |
 |---|---|---|
 | Shield block | (base + local added) x (100 + local increased) / 100, truncated; or the stated value of "instead of the Shield's value" | function 0x2b72760, 0x263a070 |
-| Block chance | round(sum of bases x increases), at most the maximum | 0x263b4f0, 0x263c190 |
+| Block chance | round(sum of bases x increases), at most the maximum. Other stats count this number as it is, also below 0 or, with an override, above 100; the roll of a hit keeps it in 0 to 100. The condition facts (`ClientScorer._block`) use the same function | 0x263b4f0, 0x263c190, 0x263c250 |
 | Projectile block | the same with the projectile base and increases added before the rounding | 0x263bb20 |
 | Maximum | 50 + additions; an override replaces it; nothing is added when the additions go to Resistances | Character.ot, 0x263c8c0, 0x263c9c0, 0x263ca90 |
 | Chance override | the bulwark link's or Merit of Service's value replaces the capped chance, for projectiles too (declared rows only) | 0x263c250, 0x263c4a0 |
@@ -21,20 +21,24 @@ deflects Attacks, and the engine does not guess which one hits. No kind: refused
 | Deflection rating | (evasion share + armour share + flat) x increases, one pool | 0x27f74d0 |
 | Deflect chance | 1.5 x (1 - accuracy / (accuracy + 0.12 x rating)), at most 95 percent | 0x2b94f10 |
 | Damage deflected | 40 + additions | GameConstants, 0x27f8520 |
-| Evasion | cap 95, or 50, before the rolls; never with the stat; Glancing Blows: evasion rolls twice for the worst, deflection for the best (`client_rules`, #388) | 0x2756b70, 0x2756af0, KeywordPopups |
+| Evasion | `client_rules.evade` (#388), once: cap 95 or 50, before the rolls; never with the stat; Glancing Blows takes one roll away. The cap of a passive that also doubles Armour stays unread, as there | 0x2756f00, 0x2756b70, 0x277c3f0 |
 | Per 2% block chance | value x block / 2, truncated once; the per 5% stats use whole steps (block / 5, truncated, x value) | 0x26b0100, 0x265ff70; 0x26bf9c0, 0x26c2e00, 0x263a070 |
 | Gains on block | amount x blocks per landing hit (`defence` also gives `blocks_per_s` and, per damage type, `blocked_share`) | stat texts |
 | Runic Ward | takes the hits that would be fatal, regenerates 5 percent a second between them | KeywordPopups Ward, `combat.ward` |
-| Parried | 50 percent more Attack damage taken x magnitude, 2 s x duration, cannot evade Attacks | GameConstants, 0x281c690, 0x281c450, buff `parried` |
+| Parried | 50 percent more Attack damage taken x magnitude, cannot evade Attacks | GameConstants, 0x281c690, buff `parried` |
+| Parried duration | (2 s + added) x (the increases every duration shares, at least -99, + Parry's own + per 10 Tribute) x the shared final multiplier (`effect_duration`) | 0x281c450, 0x281c1d0, 0x2731330 |
 | Player Heavy Stun | every active block builds it by the stopped damage x 0.65 over the stun threshold (Parry: 40 percent less threshold); evasion is an equal chance to avoid it; empties 50 percent a second after 2 s without; stunned 3 s: no block, deflection, evasion or damage | 0x2643be0, 0x27e0c50, 0x27ffd00, GameConstants, Character.ot, skill constants |
 | Always hits | a skill part with `global_always_hit` uses hit chance 100 (both accuracy checks) | GrantedEffectStatSets |
 
 ## Model choices
 
-1. The kind of the enemy hit is declared. A projectile-only stat is `partial` for that reason.
-2. Parry is used on every n-th enemy hit with the n that gives the most dps, or never when none gives more. A better Parried can make
-   another n the best dps, with fewer hits blocked or more time Heavy Stunned: the dps never falls, the hits survived can. `active_every` fixes n. One Parry costs its action time
-   (0.75 s) plus `active_wait_s`; the debuff counts for at most the time left to attack. A skill that consumes Parried gets one use of it.
+1. The kind of the enemy hit is declared, like the enemy's level.
+2. Parry is used on every n-th enemy hit with the n that gives the most dps, or never when none gives more. Every n that can be the best is
+   compared (`block.best_every` states the bound; a test compares with every n one by one). One Parry costs its action time (0.75 s) plus
+   `active_wait_s`; the debuff counts for at most the time left to attack. A skill that consumes Parried gets one use of it. A use that takes
+   longer than Parried lasts gets nothing from it: the hit comes at the end of the use. When a Parry stat makes another n the best, the dps
+   never falls, but fewer hits may be blocked or more time spent Heavy Stunned, so the hits survived can fall. That is the choice of n, not a
+   rule of the client: at the old n both numbers are at least what they were. `active_every` fixes n.
 3. Raise Shield costs dps and gives none, so it is only used when the scenario declares how often (`active_every`).
 4. Buckler, Targe or two one hand swords: Parry. Tower or Crest shield: Raise Shield. The client states this link in KeywordPopups only.
 5. The player's Heavy Stun bar is counted block by block from one Stun to the next: the peak right after a block Stuns, however much the bar

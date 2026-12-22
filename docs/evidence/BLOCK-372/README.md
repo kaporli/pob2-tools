@@ -5,7 +5,7 @@ Spec: `docs/specs/block.md`. Steam build 27491293.
 | File | What |
 |---|---|
 | `block-snapshot.json` | `catalog.block/1`, digest `a3a987ba5ea998fbd04fd70dbc89c03c39c9467059b28a5b05dddb7b284ed49b` |
-| `exe-rules.json` | `scripts/check_block_rules.py`: 18 functions with the stats and constants they load, 7 stats no function loads |
+| `exe-rules.json` | `scripts/check_block_rules.py`: 18 functions, whether they load the stats and constants of the rule, 7 stats no function loads. `--addresses` adds the addresses, for local use |
 | `real-score.json` | `scripts/check_block_score.py`: the score on the real client snapshots |
 
 ```
@@ -54,17 +54,18 @@ The stats per 1% have no order. The engine counted whole steps for all of them; 
 
 One client collection, counted with and without the claims of `combat/block.py`:
 
-| | Before (record of main 116ce3d) | After |
+| | Before (main with #389) | After |
 |---|---|---|
-| Block, parry and active defence | 13 of 478 (2.7%) | 311 of 478 (65.1%) |
-| All units modeled | 9220 of 28867 (31.94%) | 9592 of 28867 (33.23%) |
-| Balanced | 26.81% | 27.82% |
+| Block, parry and active defence | 16 of 471 (3.4%) | 280 of 471 (59.4%) |
+| All units modeled | 9736 of 28867 (33.73%) | 10058 of 28867 (34.84%) |
+| Balanced | 27.70% | 28.61% |
 
-No unit loses its status and none changes family. The other 74 units are block, deflection, Ward and stun threshold stats in the families of
-recovery, charges, stun and others.
+322 units become modeled and 104 partial. No unit loses its status and none changes family.
 
-`global_always_hit` (18 units) and `consume_parried_on_hit` (3) are partial: the score reads them for the scored skill, but not for the Herald
-parts or the skills the scorer refuses (every spear skill). They can move to modeled when those are scored.
+Partial, with the reason in the map: stats of socketed augments and their Bonded stats (`raw_stats` reads nodes, item mods and jewels), radius
+and unique jewels (refused by the scorer), the implicit of a spear (see below), stats that need a declared condition or count, stats that need an
+active block Recently, the off hand alias of `additional_block_%`, `global_always_hit` (18 units) and `consume_parried_on_hit` (3). The evade cap,
+"cannot evade", Glancing Blows and the lucky deflect stats are claimed by `combat/client_rules.py` (#388) and not again here.
 
 ## On the real client snapshots
 
