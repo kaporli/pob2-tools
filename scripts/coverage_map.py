@@ -387,6 +387,24 @@ def block_claims():
     return block.claims(), block.partial_claims(), block.skill_claims()
 
 
+def charge_claims():
+    """The charge and Rage stats the opt-in uptime score consumes (`combat.charge_economy`, `ClientScorer.score_uptime`, #363):
+    (modeled, partial) as {stat id: reader} and {stat id: (reader, reason)}. Skill stats of the same ids are not claimed (the uptime
+    score reads nodes, worn mods, soul cores and the supports' stat sets)."""
+    from pob2opt.combat import charge_economy
+    return charge_economy.claims(), charge_economy.partial_claims()
+
+
+def rage_wording(wording):
+    """True when the uptime model reads the wording as a Rage count or the Rage maximum (#363)."""
+    from pob2opt.combat import uptime
+    return uptime.classify_rage(wording) is not None
+
+
+SURVIVAL = "combat/defences.py (survival)"
+DECLARED_SUPPORT = "read only as a declared support (Scenario.supports): the hit model reads none of the support's stats"
+
+
 def delivery_claims():
     """(modeled, partial, skill, support): the stats the opt-in delivery model (`combat.delivery`, `ClientScorer.score_delivery`, #361)
     consumes. modeled: {stat id: reader}; partial, skill and support: {stat id: (reader, reason)}. A stat read only in a case (a skill
@@ -419,6 +437,8 @@ def declared_condition(wording):
     """True when the condition depends on scenario inputs only (space, movement, enemy kind, declared player events): modeled, but by a
     declared input, not by a source in the build. Such a row is `modeled_declared` and does not count in the coverage number."""
     from pob2opt.combat import conditions, uptime
+    if uptime.classify_rage(wording) is not None:  # #363: the Rage count comes from the build's Rage sources (combat.rage)
+        return False
     return conditions.scenario_only(uptime.classify(wording, RECENTLY_S))
 
 
@@ -441,7 +461,7 @@ def evaluated_condition(wording):
     """True when the uptime model (`combat.uptime.classify`, opt-in `score_uptime`) evaluates the condition from the build.
     Enemy states (frozen, withered, exposure and so on) are inputs the caller declares, so they are not evaluated."""
     from pob2opt.combat import uptime
-    return uptime.classify(wording, RECENTLY_S) is not None
+    return uptime.classify_rage(wording) is not None or uptime.classify(wording, RECENTLY_S) is not None
 
 
 def classify_derived(stat, stats, texts, lex):
@@ -476,7 +496,11 @@ def classify_derived(stat, stats, texts, lex):
                                  + ": " + "; ".join(need)))
             else:
                 cond = " (conditions by the uptime model, opt-in)" if r.get("requires") else ""
-                if any(declared_condition(w) for w in r.get("requires", ())):
+                rage_words = [w for w in r.get("requires", ()) if rage_wording(w)]
+                if rage_words and SCORED[name] == SURVIVAL:
+                    # #363: the uptime score weights the dps over the Rage count; the survival keeps the declared count
+                    verdicts.append(("partial", SCORED[name], "a Rage condition weights only the dps: " + "; ".join(rage_words)))
+                elif any(declared_condition(w) for w in r.get("requires", ())):
                     verdicts.append(("modeled_declared", SCORED[name] + cond + "; scenario input declared", ""))
                 else:
                     verdicts.append(("modeled", SCORED[name] + cond, ""))
@@ -567,6 +591,7 @@ def analyse(data, lex_version=2):
     claims_elemental = elemental_claims()
     claims_itemprops = itemprop_claims(data["stats"])
     claims_leech, claims_leech_partial = leech_claims()
+    claims_charge, claims_charge_partial = charge_claims()
     claims_spirit = spirit_claims()
     claims_aura_skill = aura_skill_claims(data.get("auras"))
     claims_delivery, claims_delivery_partial, claims_delivery_skill, claims_delivery_support = delivery_claims()
@@ -606,6 +631,10 @@ def analyse(data, lex_version=2):
                 memo[stat] = ("modeled", claims_leech[stat], "")
             elif stat in claims_leech_partial:
                 memo[stat] = ("partial", *claims_leech_partial[stat])
+            elif stat in claims_charge:
+                memo[stat] = ("modeled", claims_charge[stat], "")
+            elif stat in claims_charge_partial:
+                memo[stat] = ("partial", *claims_charge_partial[stat])
             elif stat in claims_delivery:
                 memo[stat] = ("modeled", claims_delivery[stat], "")
             elif stat in claims_delivery_partial:
@@ -711,6 +740,7 @@ def analyse(data, lex_version=2):
     # buckets and are not modeled: none is claimed provably irrelevant to every scored outcome.
     for s in data["supports"]:
         per = []
+        in_build = s["modeled"] or any(kind == "modeled" for kind, _ in s["stats"].values())
         for stat, (kind, why) in s["stats"].items():
             st = kind if kind in SUPPORT_BUCKETS else "modeled" if kind == "modeled" else "missing"
             claimed = s["id"] in trig["supports"] and (stat in trig_numbers or stat in trig_partial)
@@ -722,16 +752,24 @@ def analyse(data, lex_version=2):
                 st = "partial" if trig_why else "modeled"
             if stat in dep["support_stats"]:
                 st = "modeled"
-            delivered = stat in claims_delivery_support and st == "missing"
-            if delivered:
+            charged = st == "missing" and (stat in claims_charge or stat in claims_charge_partial)
+            delivered = stat in claims_delivery_support and st == "missing" and not charged
+            if charged:  # #363: a charge or Rage stat of the support's stat set, read by the opt-in uptime score
+                # Only a support the hit model reads is in `Build.supports`; any other reaches the uptime score only as a declared
+                # `Scenario.supports` entry, which is not checked against the build: partial.
+                st = "modeled" if stat in claims_charge and in_build else "partial"
+            elif delivered:
                 st = "partial"  # read by the opt-in delivery model through geometry.skill_geometry(supports=), only in a case
             per.append(st)
             reader = ("combat/deployables.py (opt-in deployables model)" if stat in dep["support_stats"]
+                      else (claims_charge.get(stat) or claims_charge_partial[stat][0]) if charged
                       else claims_delivery_support[stat][0] if delivered
                       else TRIGGER_READER if claimed else "support catalog v4")
             units.append({"category": "supports", "entity": s["id"], "group": "support", "stat": stat, "status": st,
                           "reader": reader if st in ("modeled", "partial") else "",
                           "reason": "" if st == "modeled" else (f"{st}: counted apart, not applied" if st in SUPPORT_BUCKETS
+                                                                else (claims_charge_partial[stat][1] if stat in claims_charge_partial
+                                                                      else DECLARED_SUPPORT) if charged
                                                                 else claims_delivery_support[stat][1] if delivered
                                                                 else trig_why if claimed else (why or kind)),
                           "family": family_of(stat, words.get(stat, ""))[0]})
