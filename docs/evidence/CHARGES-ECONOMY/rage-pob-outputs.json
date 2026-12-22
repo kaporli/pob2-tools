@@ -1,0 +1,122 @@
+{
+ "effect_50_at_10@0": {
+  "AverageDamage": 13307.714484375,
+  "MaximumRage": 30,
+  "Rage": 0,
+  "RageEffect": 0,
+  "Speed": 1.4,
+  "TotalDPS": 18630.800278125
+ },
+ "effect_50_at_10@10": {
+  "AverageDamage": 15303.8218125,
+  "MaximumRage": 30,
+  "Rage": 10,
+  "RageEffect": 15,
+  "Speed": 1.4,
+  "TotalDPS": 21425.3505375
+ },
+ "effect_50_at_7@0": {
+  "AverageDamage": 13307.714484375,
+  "MaximumRage": 30,
+  "Rage": 0,
+  "RageEffect": 0,
+  "Speed": 1.4,
+  "TotalDPS": 18630.800278125
+ },
+ "effect_50_at_7@7": {
+  "AverageDamage": 14638.452703125,
+  "MaximumRage": 30,
+  "Rage": 7,
+  "RageEffect": 10,
+  "Speed": 1.4,
+  "TotalDPS": 20493.833784375
+ },
+ "maximum_plus_10_at_40@0": {
+  "AverageDamage": 13307.714484375,
+  "MaximumRage": 40,
+  "Rage": 0,
+  "RageEffect": 0,
+  "Speed": 1.4,
+  "TotalDPS": 18630.800278125
+ },
+ "maximum_plus_10_at_40@40": {
+  "AverageDamage": 18631.049893904,
+  "MaximumRage": 40,
+  "Rage": 40,
+  "RageEffect": 40,
+  "Speed": 1.4,
+  "TotalDPS": 26083.469851466
+ },
+ "maximum_plus_25_at_10@0": {
+  "AverageDamage": 13307.714484375,
+  "MaximumRage": 55,
+  "Rage": 0,
+  "RageEffect": 0,
+  "Speed": 1.4,
+  "TotalDPS": 18630.800278125
+ },
+ "maximum_plus_25_at_10@10": {
+  "AverageDamage": 14638.452703125,
+  "MaximumRage": 55,
+  "Rage": 10,
+  "RageEffect": 10,
+  "Speed": 1.4,
+  "TotalDPS": 20493.833784375
+ },
+ "rage_0@0": {
+  "AverageDamage": 13307.714484375,
+  "MaximumRage": 30,
+  "Rage": 0,
+  "RageEffect": 0,
+  "Speed": 1.4,
+  "TotalDPS": 18630.800278125
+ },
+ "rage_10@0": {
+  "AverageDamage": 13307.714484375,
+  "MaximumRage": 30,
+  "Rage": 0,
+  "RageEffect": 0,
+  "Speed": 1.4,
+  "TotalDPS": 18630.800278125
+ },
+ "rage_10@10": {
+  "AverageDamage": 14638.452703125,
+  "MaximumRage": 30,
+  "Rage": 10,
+  "RageEffect": 10,
+  "Speed": 1.4,
+  "TotalDPS": 20493.833784375
+ },
+ "rage_30@0": {
+  "AverageDamage": 13307.714484375,
+  "MaximumRage": 30,
+  "Rage": 0,
+  "RageEffect": 0,
+  "Speed": 1.4,
+  "TotalDPS": 18630.800278125
+ },
+ "rage_30@30": {
+  "AverageDamage": 17300.087502872,
+  "MaximumRage": 30,
+  "Rage": 30,
+  "RageEffect": 30,
+  "Speed": 1.4,
+  "TotalDPS": 24220.122504021
+ },
+ "rage_above_maximum@0": {
+  "AverageDamage": 13307.714484375,
+  "MaximumRage": 30,
+  "Rage": 0,
+  "RageEffect": 0,
+  "Speed": 1.4,
+  "TotalDPS": 18630.800278125
+ },
+ "rage_above_maximum@50": {
+  "AverageDamage": 17300.087502872,
+  "MaximumRage": 30,
+  "Rage": 30,
+  "RageEffect": 30,
+  "Speed": 1.4,
+  "TotalDPS": 24220.122504021
+ }
+}
