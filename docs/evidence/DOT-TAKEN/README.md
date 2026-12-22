@@ -40,22 +40,25 @@ The class base snapshot was captured with the defence constants for this check (
 
 ## Coverage
 
-`coverage_map.py --cache` on one collection of build 27491293, before (main 116ce3d, equal to its record) and after:
+`coverage_map.py --cache` on one collection of build 27491293, before (main 701f1e8, equal to its record) and after:
 
 | | Before | After |
 |---|---:|---:|
-| modeled, all | 9220 (31.94%) | 9228 (31.97%) |
-| modeled_declared, all | 230 | 353 |
-| partial, all | 1422 | 1465 |
-| missing, all | 17222 | 17048 |
-| discovered, all | 9498 (32.90%) | 9506 (32.93%) |
-| balanced | 26.81% | 26.82% |
-| families mean | 26.66% | 26.74% |
-| family "damage over time" | 83 of 317 (26.18%) | 91 of 317 (28.71%) |
+| modeled, all | 10225 (35.42%) | 10298 (35.67%) |
+| modeled_declared, all | 667 | 677 |
+| partial, all | 3226 | 3311 |
+| missing, all | 13992 | 13824 |
+| discovered, all | 10667 (36.95%) | 10740 (37.21%) |
+| balanced | 29.73% | 29.89% |
+| families mean | 32.29% | 32.75% |
+| family "damage over time" | 136 of 371 (36.66%) | 148 of 371 (39.89%) |
+| family "bleeding and poison" | 276 of 660 | 305 of 660 |
 
-Counting rule: modeled is only what the build supplies by itself (Life and Energy Shield lost per second). What acts on a declared source, count or
-condition is modeled_declared. Mana lost, the damage taken stats (they also need `defence_stats=True`) and the buff skills (they need the skill
-buffs snapshot) are partial. The Mana before Life stats are used and not claimed.
+Counting rule: modeled is what the build supplies by itself (8 units: Life and Energy Shield lost per second) and what needs only the enemy's
+damage over time as input (65 units: duration, immunity, avoidance and magnitude for Bleeding, Poison and Ignite, Heartstopper, Chaos
+Inoculation). What needs a state or count of the player is modeled_declared. A stat that also names hits, other ailments or other debuffs is
+partial, as are Mana lost, the damage taken stats (they need `defence_stats=True`) and the buff skills (they need the skill buffs snapshot).
+The Mana before Life stats are used for damage over time and not claimed.
 
 ## Default unchanged
 
