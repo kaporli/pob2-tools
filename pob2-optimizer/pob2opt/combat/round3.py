@@ -171,8 +171,9 @@ class Taken:
             if stacks > base["withered_max_stacks"]:
                 raise ValueError(f"Withered has at most {base['withered_max_stacks']} stacks")
             out["chaos_taken_pct"] = Fraction(stacks * per) * scale(WITHERED)  # WITHERED_MODEL
-        return PenEnemy(enemy.armour, enemy.resistances, enemy.evasion, tuple(sorted(self.pen.items())), self.elemental_floor,
-                        tuple(sorted(self.crit_pen.items())), tuple(sorted(self.plain_pen.items())), **out)
+        met = PenEnemy(enemy.armour, enemy.resistances, enemy.evasion, tuple(sorted(self.pen.items())), self.elemental_floor,
+                       tuple(sorted(self.crit_pen.items())), tuple(sorted(self.plain_pen.items())), **out)
+        return enemy.with_hit(met) if hasattr(enemy, "with_hit") else met  # #378: an enemy with debuffs keeps them
 
 
 def _key(r, value):
