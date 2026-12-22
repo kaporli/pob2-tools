@@ -16,7 +16,7 @@ from test_client_score import attack_engine, build, profile, wear  # noqa: E402
 
 from pob2opt.catalog import block as catalog  # noqa: E402
 from pob2opt.catalog import stun as stun_catalog  # noqa: E402
-from pob2opt.combat import block as model, incoming  # noqa: E402
+from pob2opt.combat import block as model, conditions, incoming, modifiers  # noqa: E402
 from pob2opt.domain.identity import content_hash  # noqa: E402
 from pob2opt.evaluation import client_score as cs  # noqa: E402
 
@@ -341,3 +341,23 @@ def test_the_stats_of_worn_items_and_their_units_are_read():
     assert got.defence["block"]["chance"] == 36                   # 20 + 10 on the shield, 6 from the global stat
     assert {("item:Weapon 2:own", "local_additional_block_chance_%", 10), ("item:Weapon 2:wide", "additional_block_%", 6)} == set(got.consumed)
     assert len(got.moved) == 2 and got.coverage > got.community.coverage
+
+
+def test_per_two_percent_block_multiplies_before_it_divides():
+    # the client: 3 x 55 / 2 = 82 (0x26b0100, 0x265ff70); per 5%: 55 / 5 = 11 steps, x 3 = 33; 54 / 5 = 10 steps
+    def value(wording, count, v):
+        why, factor = modifiers.resolve({"requires": (wording,), "value": v}, frozenset(), {wording: count})
+        assert why == ""
+        return v * factor
+
+    two = "per 2% Chance to Block Attack Damage"
+    assert value(two, 55, 3) == 82 and type(value(two, 55, 3)) is int
+    assert value("per 2% Chance to Block", 1, 2) == 1  # 1 x 2 / 2, where whole steps give 0
+    assert value(two, 55, -3) == -82  # truncated towards 0
+    assert value("per 5% Chance to Block", 11, 3) == 33
+    got = 3
+    got *= modifiers.resolve({"requires": (two,), "value": 3}, frozenset(), {two: 55})[1]
+    assert got == 82
+    for block, n in ((55, 11), (54, 10)):
+        info = conditions.classify("per 5% Chance to Block Attack Damage")
+        assert conditions.derive(info, conditions.Facts({}, pools={"Block": block}), None, None, 4)[2]["count"] == n

@@ -97,6 +97,7 @@ def test_block_from_the_shield_base_its_local_stats_and_the_global_ones():
     f = cond.Facts(KW, pools={"Block": 55, "OvercappedBlock": 14})
     assert derive("per 5% Chance to Block Attack Damage", f)[2]["count"] == 11
     assert derive("per 1% Chance to Block", f)[2]["count"] == 55
+    assert derive("per 2% Chance to Block Attack Damage", f)[2]["count"] == 55  # the row multiplies first (#372)
     assert derive("per Overcapped Block chance", f)[2]["count"] == 14
 
 
