@@ -18,9 +18,11 @@ VALUE = {"number_of_additional_totems_allowed": 1, "additional_ballista_totems_a
          "totem_skill_gem_level_+": 1, "trap_skill_gem_level_+": 1, "hazard_skill_gem_level_+": 1, "trap_skill_added_cooldown_count": 1,
          "base_limit_+": 1, "elemental_skill_limit_+": 1, "additional_melee_attacking_totems_allowed": 1,
          "additional_attacking_totems_allowed": 1, "when_placing_a_ballista_totem_place_totems_equal_to_your_max_totem_count": 1,
-         "trap_implicit_trap_rearm_time_override_ms": 4000, "totem_duration_+%": -30, "totem_elemental_resistance_%": -20, "totems_regenerate_%_life_per_minute": 300}
-SUBJECTS = (("DarkEffigyPlayer", "Witch", None), ("ShockwaveTotemPlayer", "Warrior", "mace"), ("SiegeBallistaPlayer", "Mercenary", "crossbow"),
-            ("FireTrapThrowPlayer", "Ranger", "trap"))
+         "trap_implicit_trap_rearm_time_override_ms": 4000, "totem_duration_+%": -30, "totem_elemental_resistance_%": -20,
+         "totems_regenerate_%_life_per_minute": 300}
+SUBJECTS = (("DarkEffigyPlayer", "Witch", None), ("ShockwaveTotemPlayer", "Warrior", "mace"),
+            ("SiegeBallistaPlayer", "Mercenary", "crossbow"), ("FireTrapThrowPlayer", "Ranger", "trap"))
+ELEMENTAL = ("FlameEffigyPlayer", "Witch", None)  # the only totem scored with an elemental type
 TOTEM_SPEED_NODE = 24259  # a passive node whose only stat is attack_speed_+%_while_totem_active
 
 
@@ -47,16 +49,24 @@ def main(argv=None):
     crowded = {"number_of_additional_totems_allowed": 40}
     waits = dep.Scenario(wait_us=30 * 10 ** 6)
 
+    known = {}
+
     def dps(subject, scenario, stats, supports=(), nodes=()):
+        key = (subject, scenario, tuple(sorted(stats.items())), supports, nodes)
+        if key not in known:
+            known[key] = score(*key)
+        return known[key]
+
+    def score(subject, scenario, stats, supports, nodes):
         eff, cls, weapon = subject
         items = ({"slot": "Weapon 1", "base_id": WEAPONS[weapon][1], "mods": []},) if weapon else ()
-        extra[:] = [("probe", s, v) for s, v in stats.items()]
+        extra[:] = [("probe", s, v) for s, v in stats]
         r = scorer.score_deployed(cs.Build(cls, 50, eff, LEVEL, nodes, items, supports, None), enemy, scenario)
         return r.dps if r.status == "scored" else None
 
     def changed(scenario, base, stats=None, supports=()):
         out = {}
-        for subject in SUBJECTS:
+        for subject in (*SUBJECTS, ELEMENTAL) if "elemental_skill_limit_+" in (stats or {}) else SUBJECTS:
             a, b = dps(subject, scenario, base), dps(subject, scenario, {**base, **(stats or {})}, supports)
             if a and b and a != b:
                 out[subject[0]] = str(round(Fraction(b, a), 6))
@@ -81,7 +91,7 @@ def main(argv=None):
         got = changed(dep.Scenario(), {}, add)
         scenario, base = case(why)
         if stat == dep.REARM_TIME[0]:
-            base = {dep.REARM_CHANCE[0]: 100}
+            scenario, base = dep.Scenario(wait_us=2 * 10 ** 7), {dep.REARM_CHANCE[0]: 100}  # thrown traps leave some of the limit free
         if stat == dep.TOTEM_RESIST_MAX[0]:
             base = {dep.TOTEM_RESIST[0]: 100}  # past the cap: the skill's own resistance is 0 at LEVEL
         later = changed(scenario, base, add)

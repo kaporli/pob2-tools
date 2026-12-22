@@ -1,9 +1,10 @@
 # Totems, ballistae, traps and banners (#333)
 
-Opt-in. Rules `deployables/2` and `banners/1`. Every number comes from the client. Path of Building (PoB) 0.26.0 is an oracle only. Evidence:
+Opt-in. Rules `deployables/3` and `banners/2`. Every number comes from the client. Path of Building (PoB) 0.26.0 is an oracle only. Evidence:
 `docs/evidence/DEPLOYABLES/`. Code: `catalog/deployables.py` (reader), `combat/deployables.py` (plan), `evaluation/deployed_score.py`
 (`ClientScorer.score_deployed`), `combat/banners.py` and `evaluation/banner_score.py` (`ClientScorer.score_banner`),
-`scripts/check_deployables_pob.py` (oracle), `scripts/check_deployables_claims.py` (every claimed stat scored with and without it).
+`combat/effect_duration.py` (the duration rule), `scripts/check_deployables_pob.py` (oracle), `scripts/check_deployables_claims.py` (every
+claimed stat scored with and without it), `scripts/trap_rearm_animation.mjs` (rearm times).
 Tests: `tests/unit/test_deployables.py`, `tests/unit/test_banners.py`.
 
 ## What the client says
@@ -55,10 +56,14 @@ Static analysis of build 27491293, RVAs, no code kept. The functions that read e
 |---|---|
 | Trap throw recovery = 100 + `base_cooldown_speed_+%` + `placing_traps_cooldown_recovery_+%` (only when the skill throws traps), all summed | 0x2793f50, 0x2794337 |
 | Rearm: the trap stores R = `hazard_rearm_surpassing_%_chance` + `trap_rearm_surpassing_%_chance` when it is made. After each trigger it rearms always when R > 99, else on a roll below R; when it rearms, R drops by 100 | 0x1ed1e1a, 0x1ed1150, 0x1ed121e |
-| Rearm time: `trap_implicit_trap_rearm_time_override_ms` for a trap; without it no number is set | 0x1ed1281 |
-| Arming time = `TrapBaseArmingTimeMs` x (100 + `trap_arming_duration_+%` + the detonation time increases) / 100, rounded half away from zero | 0x282e8c0, 0x28221e0 |
-| Trap limit = `TrapBaseLimit` + `base_number_of_traps_allowed` + `number_of_additional_traps_allowed` | 0x276c580 |
-| Totem duration = base x (100 + `totem_duration_+%` + skill effect duration increases) / 100, rounded half away from zero | 0x276b430 |
+| Rearm time: `trap_implicit_trap_rearm_time_override_ms` when the trap has it (Lead and Heavy Trap, 4000 ms). Else the length of the trap model's animation `detonate_nondestructive_01`; 1.25 s (constant at 0x3bd5d14) only for a model without one | 0x1ed11f0, 0x1ed16fb |
+| After the rearm time the trap arms again: arming time and hold as after the throw | 0x1ed1760, 0x1ed19e0 |
+| Arming time = `TrapBaseArmingTimeMs` x (100 + `trap_arming_duration_+%` + the detonation time increases) / 100, rounded half away from zero, plus `hazards_cant_trigger_x_seconds_after_creation` seconds; at least one tick (1/30 s) | 0x282e8c0, 0x28221e0, 0x1ed1980 |
+| A trap goes off at least 1 tick after it is set off, and 6 ticks (0.2 s, constant at 0x3bd56b0) after the player's previous one | 0x1ed2320 |
+| A trap that will not rearm leaves the limit when it is set off. One that rearms keeps its place. A trap thrown at the limit removes the oldest, which does not go off | 0x1ed2140, 0x1c14e90, 0x2225b10, 0x1ee0c50 |
+| Limit of a trap or totem skill = base + the stats of its kind + `base_limit_+` + the `..._skill_limit_+` of its types, x 2 with `skill_has_double_limit`; totems x 2 again with `keystone_ancestral_bond` | 0x276c580, 0x276be50, 0x276c360, 0x275d7c0 |
+| Totem duration = (base + added ms) x (100 + V + `totem_duration_+%`) / 100 x F, rounded half away from zero. V: the sum of the skill effect duration increases, at least -99. F: the product of the final multipliers | 0x276b430; V 0x27313e0, F 0x2732510, added 0x2732b30 |
+| Ballistae placed at once: with `when_placing_a_ballista_totem_place_totems_equal_to_your_max_totem_count` all of the limit | 0x27c6750 |
 | Speed of a totem's skill: `totem_skill_attack_speed_+%` and `ballista_attack_speed_+%` join the attack speed sum, `totem_skill_cast_speed_+%` the cast speed sum | 0x270bb70, 0x2712150 |
 | `ascendency_tactician_totem_skill_speed_+%_final` multiplies the speed of a skill used by a totem | 0x2802d80 |
 | Totem level: the gem level through `MinionGemLevelScaling` | 0x276bc30 |
@@ -73,38 +78,50 @@ Static analysis of build 27491293, RVAs, no code kept. The functions that read e
 * Level: `totem_skill_gem_level_+` or `trap_skill_gem_level_+` and `hazard_skill_gem_level_+` raise the deployer and its child.
 * Placement or throw time: the deployer's timing row (cast time for a totem, weapon attack time for a trap) at the declared speed, for a
   totem plus `summon_totem_cast_speed_+%`, with the engine's integer ceilings. A trap throw is an attack and does not take that stat.
-* Totem limit: `base_number_of_totems_allowed` plus `number_of_additional_totems_allowed` (and `additional_ballista_totems_allowed`
-  for a ballista); `number_of_totems_allowed_is_1` sets it to 1. Duration, level, life and trap limit as in the table; the duration is
-  rounded up to a whole 33 ms client tick.
+* Totem limit: the base is `base_number_of_totems_allowed`. The kind's stats are `number_of_additional_totems_allowed`,
+  `additional_ballista_totems_allowed` (ballistae), `additional_melee_attacking_totems_allowed` (Shockwave Totem) and
+  `additional_attacking_totems_allowed` (both); `number_of_totems_allowed_is_1` sets the limit to 1. A trap's base is `TrapBaseLimit`, its
+  stats `base_number_of_traps_allowed` and `number_of_additional_traps_allowed`.
+* Duration: the stat lists and the arithmetic are those of `combat.curses` (#368), shared through `combat/effect_duration.py`; the result is
+  rounded up to a whole 33 ms client tick. The plan lists every duration row it does not read in `unapplied`, with the reason: the terms
+  per Strength, Intelligence, Tribute, charge or Frozen enemy without their count in `Scenario.counts`, and those that need a state
+  (`effect_duration.NOT_READ`). `totem_duration_+%_final_from_spell_totem` belongs to Spell Totem, which is refused. A support that admits
+  only the deployed skill does not change its deployer's limit or duration.
 * Speed of a totem's skill: INC rows judged with the build's own increases, the attack stats for a child that is an Attack and the cast
   stats for one that is not; the per active totem stats count the whole totems kept up; the multipliers are MORE rows.
 * Escalating Totems: the speed a totem gains per second of its life up to a cap, as the average over its lifetime, cut to a whole percent.
-* Trap triggers: 1 + R / 100 per trap on average, which is finite at any R. A trap lives from its throw to its last trigger: arming
-  (at least `hazards_cant_trigger_x_seconds_after_creation`) plus the wait, then rearm time plus the wait per further trigger. At most
-  limit x triggers / lifetime triggers go off per second, and at most the throw rate times the triggers per trap. A trap thrown spends
-  a cooldown use (the client says so for the extra trap of a support), so traps are thrown at most once per cooldown.
+* Rearm time without the override: 233 ms for every trap model but two (the Medallion and the Refined Trap, whose model the Masterwork
+  Trap shares: 1500 ms) and 233 ms for a trap with legs (`traps_have_legs`), read from the animation files (`trap-rearm.json`). No player
+  trap reaches the 1.25 s constant.
+* Trap triggers: 1 + R / 100 per trap on average. The first one holds a place of the limit for the arming time and the wait; each further
+  one for a tick, the rearm time, the arming time and the wait.
+* At the limit the player keeps throwing: a rearming trap is the slower use of a place, and the client lets a new trap replace the oldest
+  one. So traps are thrown as fast as the cooldown, the throw time and the limit allow, and rearmed traps get the places that are left.
+  Rearm chance therefore never lowers the score. With the limit already filled by thrown traps it adds nothing (`limited_by`: "limit").
+* All traps together go off at most 5 times per second (`limited_by`: "trap spacing"). A trap thrown spends a cooldown use (the client says
+  so for the extra trap of a support), so traps are thrown at most once per cooldown.
 * Damage and crit: the child is scored by the ordinary hit model with the weapon of the deployer. `totem_damage_+%`,
   `ballista_damage_+%`, `trap_damage_+%`, `hazard_damage_+%`, the trap and hazard crit stats and `ballista_critical_damage_+%` are rows
   of the build; supports' `..._damage_+%_final` are MORE rows of the kind that fits.
 * The trap tool's implicits (rearm chance and time, limit) are fixed rolls read from the weapon base
   (`DamageReplay.weapon_implicit_stats`); the hit model skips them for the child (`Build.neutral_weapon_stats`).
 * While a totem is kept up, the condition "while you have a Totem" holds for the totem's skill.
-* A deployable support whose client type lists admit neither the deployer nor its child is refused. Support stats the model does not read
-  are listed in the plan's `unapplied`.
+* A deployable support whose client type lists admit neither the deployer nor its child is refused, and so is Splintering Totem. Support
+  stats the model does not read are listed in the plan's `unapplied`.
 * Totem DPS = one totem's hit x its rate x totems kept up. Trap DPS = hit x triggers per second.
 
 ## Declared inputs and model choices (#135)
 
 Of a deployed skill (`deployables.Scenario`):
 
-* `totems`: totems placed, default the limit. Kept up: `min(limit or declared, lifetime / placement time)`; a new totem is placed as
+* `totems`: totems placed, default the limit. Kept up: `min(limit or declared, lifetime x totems per placement / placement time)`; a new totem is placed as
   soon as the placement time allows.
 * `wait_us`: the wait for an enemy, default 0; none for `traps_can_be_manually_triggered`.
 * `hits_per_second`: how often the enemy's hit lands on one totem, default 0. The totem then loses the expected hit, lowered by its
   resistance (75% at most plus `totem_maximum_all_elemental_resistances_%`) and physical reduction, less its regeneration, and is
   replaced when it dies.
 * `totems_near`: allied totems near one supported by Greatwood, default 0.
-* Without a stated rearm time a trap takes its arming time again (engine choice: the client sets no number).
+* `counts`: the attributes, Tribute and charges the duration terms per a count need, default none.
 * Stored uses are an opening burst: reported, not scored. Payment is not scored (unlimited mana), as in `client-score.md`.
 
 ## Banners (`combat/banners.py`)
@@ -120,13 +137,18 @@ one banner stands at a time.
 * Glory per second = enemies hit (`banners.Scenario.enemies`, default 1) x Glory per hit / mean time between hits that count, plus
   `banners_gain_X_glory_per_second`. After a hit that counts, the next is the first use at least 0.5 s later that lands (engine choice:
   uses are evenly spaced);
-* the banner is placed again as soon as its Glory is there. Placing takes the banner's cast time, in which the build does not attack
-  (engine choice). When the Glory comes before the banner ends, the next one is placed as it ends and there is no gap. Otherwise the gap
-  is the missing Glory over the Glory per second without the banner;
+* the next banner is placed when the last one has ended and its Glory is there. Placing it earlier would spend standing time, so more Glory
+  never lowers the score. Placing takes the banner's cast time, in which the build does not attack (engine choice). When the Glory comes
+  late, the gap is the missing Glory over the Glory per second without the banner;
+* the banner is placed only when the cycle gives more dps than never placing it; the report says `placed` and why not. Defiance and Dread
+  Banner change no dps, so by default they are not placed. `banners.Scenario.every_s` declares that the character places one every so many
+  seconds, whatever it costs; faster than the Glory and the duration allow is refused;
+* the duration follows the general rule above with `banner_duration_+%` in its sum; rows not read are in the report's `unread`;
 * `on_banner_expiry_recover_%_of_required_glory` gives that share back when the banner expires. No code of the client loads this stat
   or `glory_generated_from_unique_monsters_+%_final`: both follow their client text;
 * `support_glory_required_+%_final` and `difficulty_of_meeting_conditional_requirement_+%` change the cost.
 
+Placement speed is not read: the client also applies the skill speed increases and final multipliers of a banner (0x2803c80).
 The Glory lost after 15 s without a gain is not reached while attacking and is not scored.
 
 ## Oracle
@@ -155,29 +177,39 @@ Not compared, with the reason:
   trap carries the `Hazard` type.
 * The map lists only the first effect of a gem. The skill a totem or trap uses, and the banner itself (its gem's first effect is the
   reservation), are not in the count, so scoring them adds nothing.
-* A mod or passive stat of these families names a totem, a trap, a ballista or a banner. Such a stat counts as partial by rule: it is read
-  only for a skill of that kind.
+* A mod or passive stat of these families names a totem, a trap, a ballista or a banner. It counts as modeled once every skill of that
+  kind is scored with it. The skills that are still refused are named below.
 
 ## Coverage claims
 
-`combat.deployables.claims` and `combat.banners.claims`. Modeled: `base_number_of_totems_allowed` of the deployers scored. Every
-mod, passive and support stat is partial with its reason: read only for the kind it names, or in addition only when the placements bind,
-the trap limit binds, or an input is declared. This moves `totem_damage_+%`, `summon_totem_cast_speed_+%`,
-`number_of_additional_totems_allowed`, `totem_duration_+%` and the deployers' `base_totem_duration`, counted as modeled before, to
-partial. Placement speed and duration change a default score only when the placements bind. Numbers: `docs/evidence/DEPLOYABLES/README.md`.
+`combat.deployables.claims` and `combat.banners.claims`. Modeled: `base_number_of_totems_allowed` and `base_totem_duration` of the deployers
+scored. Every other stat is partial, with what is missing as its reason:
+
+* totem stats: the totems with a socketed skill are refused (Spell Totem, Mortar Cannon, Ancestral Warrior Totem, Ballista);
+* ballista stats: Mortar Cannon and Ballista are refused;
+* trap stats: Weaver Trap (a socketed skill) and Poison Trap (no hit damage) are refused;
+* hazard stats: also the hazards that are not traps;
+* limit and duration stats of every skill: read for totems and traps only;
+* stats that change the score only with a declared input (hits on a totem, a wait, totems near).
+
+65 units that counted as modeled before are partial for the first of these reasons: `totem_damage_+%` 29, `summon_totem_cast_speed_+%` 27,
+`number_of_additional_totems_allowed` 6, `totem_duration_+%` 3. They return when the four totems are scored.
+Numbers: `docs/evidence/DEPLOYABLES/README.md`.
 
 ## Server-side or open
 
 * Splintering Totem: after its number of actions a totem with splinters left places 2 more (a loop of two, 0x1c2e1b0) with one splinter
-  less. How long the pieces stand and whether the first one stays was not traced, so it is not scored.
-* Not found in the client: the rearm time without the trap tool's stat (the code at 0x1ed1281 sets none). Which targets monsters choose was not searched; the
-  hits on a totem are declared. `trap_repeat_count` has no text, no source and no load
-  and is no longer read.
+  less. How long the pieces stand and whether the first one stays was not traced, so a totem with this support is refused.
+* Read by the client and not modelled: more totem damage per Rage, per curse on the character, per Devotion and while no totem was summoned
+  recently (0x26ae760); the skill speed terms of the placement of totems and banners (0x2803ae0, 0x2803c80).
+* Which targets monsters choose was not searched; the hits on a totem are declared. `trap_repeat_count` has no text, no source and no
+  load and is not read.
 * Not modeled: Poison Trap (its first stat set deals no hit damage, `display_statset_no_hit_damage`: the gas poisons without a hit; refused);
   hazards that are not traps; the meta totems (Spell Totem, Ballista, Mortar Cannon, Ancestral Warrior) and Weaver Trap,
   whose skill is a socketed gem (Spell Totem and Ancestral Warrior also use charges); Izaro's Prototype (no direct hit); the second skill a
   Freezing or Null Trap sets off; offerings; the banner made permanent by Enduring Legacy; the areas of totems, traps and banners;
   `trap_skill_added_cooldown_count` as an opening burst; the defences the character gains while it has a totem.
 * No totem or trap skill of a player gem reserves Spirit; the banners' reservation effects are `combat.spirit`'s.
-* Mines: no player gem (above). There is no trap throwing speed stat in this build (searched `trap_throw`, "Trap Throwing",
-  "throwing speed").
+* Mines: no player gem (above). Trap throwing speed: the client has two such stats, `flamethrower_tower_trap_throwing_speed_+%` and
+  `lightning_tower_trap_throwing_speed_+%`. No code reads them (stat index of #374), and in the dump only `ModType` names them: no mod, passive
+  or skill gives them (searched the 202 stat ids with `trap`, and `throwing_speed`). Attack speed applies to the throw.
