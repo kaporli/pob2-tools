@@ -37,21 +37,22 @@ executable's code (function 0x2b72760, integer division) settled it, not PoB.
 
 ## Coverage (last round)
 
-The record in `docs/evidence/COVERAGE-MAP/` is regenerated from the live client (Steam build 27491293). Before is main a168bd1 (#365 and #366 merged).
+Main 00d4ba2 against this change, both on one cached collection of the live client (Steam build 27491293). The collection is older than #369, so its skills row is 6 units below
+main's record on both sides; the difference is what counts. The record in `docs/evidence/COVERAGE-MAP/` is main's here and is regenerated at the merge.
 
 | | before | after |
 |---|---|---|
-| overall | 30.69% | 30.76% |
-| modeled | 8860 | 8880 |
+| overall | 30.78% | 30.85% |
+| modeled | 8885 | 8905 |
 | modeled_declared | 231 | 237 |
-| partial | 1184 | 1187 |
+| partial | 1242 | 1245 |
 | conditional | 387 | 358 |
-| mods | 38.32% | 38.44% |
-| passives | 43.06% | 43.13% |
-| balanced | 25.70% | 25.75% |
-| mechanic families, mean | 25.30% | 25.37% |
+| mods | 38.41% | 38.52% |
+| passives | 43.27% | 43.35% |
+| balanced | 25.77% | 25.82% |
+| mechanic families, mean | 25.34% | 25.42% |
 
-Skills (10.89%) and supports (10.53%) do not move. The 29 units that leave `conditional`: 20 modeled, 6 `modeled_declared`, 3 `partial` (per Charm and the Life flask rows need
+Skills and supports do not move. The 29 units that leave `conditional`: 20 modeled, 6 `modeled_declared`, 3 `partial` (per Charm and the Life flask rows need
 the opt-in flask model). Occurrences whose other wording names an entity (Banners' affected targets, Arrows, Undead Minions, Companions, Minions) stay `conditional` under that
 entity's family.
 
