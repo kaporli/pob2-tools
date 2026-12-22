@@ -6,7 +6,7 @@ listed in `Score.gaps`. A stat that changes the hit and is not read keeps the ba
 """
 from __future__ import annotations
 
-from ..catalog import implicits
+from ..catalog import implicits, no_damage
 from ..catalog.damage_levels import _STAT
 from ..catalog.skill_conversions import AREA_STAT, STAT_MAP
 
@@ -22,9 +22,8 @@ BASE_STATS = {
     "base_item_found_rarity_+%": "item rarity",
     "local_readied_stance_movement_speed_penalty_+%_final": "movement speed while readied",
 }
-NO_DAMAGE = "base_deal_no_damage"  # client: deal_no_damage, 0x2703bc0
 ALWAYS_HIT = frozenset({"global_always_hit", "base_skill_cannot_be_avoided_by_dodge_roll_or_evaded_or_blocked"})  # 0x275ce60: hit chance 100
-READ = frozenset(_STAT) | frozenset(STAT_MAP) | {AREA_STAT, NO_DAMAGE} | ALWAYS_HIT
+READ = frozenset(_STAT) | frozenset(STAT_MAP) | {AREA_STAT, no_damage.FLAG} | ALWAYS_HIT
 
 
 def partial_claims():
@@ -71,11 +70,6 @@ class Open:
 
     def always_hits(self, skill, part):
         return bool(self.stats(skill, part) & ALWAYS_HIT)
-
-    def check(self, skill, part):
-        """Refuse a stat set the client says deals no damage (the default takes the weapon damage of such a set)."""
-        if NO_DAMAGE in self.stats(skill, part):
-            raise ValueError("the stat set deals no damage")
 
     def gaps(self, skill, part):
         """The skill's own stats the hit does not read, for the scored stat set."""

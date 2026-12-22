@@ -5,7 +5,7 @@ from fractions import Fraction
 
 from ..domain.identity import content_hash
 from ..catalog import enemy_states as enemy_states_catalog
-from ..catalog import class_base as class_catalog, client_constants, gear as gear_catalog, jewels as jewels_catalog, keystones as keystones_catalog, passives as passives_catalog, skill_conversions
+from ..catalog import class_base as class_catalog, client_constants, gear as gear_catalog, jewels as jewels_catalog, keystones as keystones_catalog, no_damage, passives as passives_catalog, skill_conversions
 from ..catalog.implicits import weapon_ranges
 from ..catalog.hit_supports import is_v3, v3_rows
 from ..catalog.stat_sets import DAMAGE_STATS, STATUSES
@@ -234,6 +234,7 @@ class DamageReplay:
         self.marks = None
         # #333, opt-in: weapon classes whose damage the hit model reads (the default refuses Crossbow, Talisman and TrapTool). Set by the deployables path.
         self.open_weapon_classes = frozenset()
+        self.no_damage = None  # #391: the stat sets that deal no damage (catalog.no_damage), set by `from_client`; None checks nothing
         self.open_skills = None  # #391, opt-in: a combat.open_skills.Open; weapon bases refused by default are read
         self.open_requirements = frozenset()  # #333, opt-in: weapon requirement names beyond `_SIMPLE` (Trap, Crossbow, Any Martial Weapon)
         if (not isinstance(damage, dict) or damage.get("schema") not in ("catalog.base_damage/1", "catalog.typed_damage/1",
@@ -691,8 +692,8 @@ class DamageReplay:
         if "Hit" not in self._tags[req.skill]:
             raise ValueError("no direct hit tag")
         attack = "Attack" in self._tags[req.skill]
-        if self.open_skills is not None:
-            self.open_skills.check(req.skill, req.part)
+        if self.no_damage and not req.base_damage:  # a base damage has its own source, not the stat set's weapon or spell damage
+            no_damage.check(self.no_damage, req.skill, req.part)
         if req.base_damage:
             if not self._typed or not self._v4 or not attack or "NonWeaponAttack" not in self._tags[req.skill]:
                 raise ValueError("a base damage needs an Attack with the NonWeaponAttack type and typed-hit/5 or later")

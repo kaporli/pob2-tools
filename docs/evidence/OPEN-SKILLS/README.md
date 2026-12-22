@@ -1,6 +1,6 @@
 # Refused skills and weapon bases (#391): evidence
 
-Spec: `docs/specs/open-skills.md`. Base 116ce3d, Steam build 27491293. From the repository root, `PYTHONPATH` = `pob2-optimizer` and `scripts`:
+Spec: `docs/specs/open-skills.md`. Base 110e5bb, Steam build 27491293. From the repository root, `PYTHONPATH` = `pob2-optimizer` and `scripts`:
 
 ```powershell
 python scripts/refused_skills.py --install $game --tools $tools --json docs/evidence/OPEN-SKILLS/census.json
@@ -14,8 +14,8 @@ weapon class the skill can use with the plainest base of the class. A skill coun
 
 | | Total | Before | After |
 |---|---|---|---|
-| Skills (non-support gem effects) | 965 | 163 | 178 |
-| Stat sets that score | | 217 | 244 |
+| Skills (non-support gem effects) | 965 | 162 | 178 |
+| Stat sets that score | | 212 | 244 |
 | Weapon bases | 456 | 191 | 248 |
 | of which spears | 37 | 0 | 37 |
 | of which one-handed swords | 27 | 1 | 21 |
@@ -23,7 +23,8 @@ weapon class the skill can use with the plainest base of the class. A skill coun
 Of the 248 bases, 165 are ranked on this bare build (13 of 37 spears, 9 of 21 one-handed swords). The others have an implicit stat the hit does not
 read, and with no other modifier worn that one unit puts the coverage at 0. `unread` in `census.json` names it per base.
 
-16 skills are new and one is gone (`NightmarePlayer`: its only stat set deals no damage).
+`before` already has the default refusal of stat sets that deal no damage. Without it five more sets scored (217) and one more skill (163,
+`NightmarePlayer`): see the last findings. 16 skills are new with the opt-in.
 
 ## Groups of refused skills
 
@@ -32,12 +33,12 @@ By the first reason, which hides later ones. "Other branch" follows the skill's 
 | Reason | Before | After | After, no other branch |
 |---|---|---|---|
 | no direct hit tag | 360 | 360 | 136 |
-| missing weapon or unsupported requirement | 233 | 194 | 62 |
-| missing payment components | 63 | 63 | 29 |
-| the stat set deals no damage | 0 | 43 | 35 |
-| no resolved spell damage | 43 | 42 | 12 |
+| missing weapon or unsupported requirement | 194 | 194 | 62 |
+| missing payment components | 61 | 63 | 29 |
+| the stat set deals no damage | 45 | 43 | 35 |
+| no resolved spell damage | 42 | 42 | 12 |
 | skill damage conversion refused | 37 | 37 | 14 |
-| weapon base: no stats | 27 | 0 | 0 |
+| weapon base: no stats | 25 | 0 | 0 |
 | the skill consumes charges | 9 | 16 | 14 |
 | manual gem without special timing | 8 | 8 | 0 |
 | unsupported cost type, unit or amount | 8 | 8 | 5 |
@@ -67,11 +68,20 @@ words, and `func <address>` for the functions.
   `leech_%_blood_loss_of_target_on_kill` at 0x198a240 (recovery).
 - `local_weapon_implicit_strikes_are_ancestral_boosted_once_every_x_ms`: no reference by id in the stat index, only its main and off hand aliases.
 
-## Findings on the default
+## Stat sets that deal no damage
 
-- The default scores five stat sets that the client says deal no damage: FrozenLocus, Nightmare, RollingSlam, Sandblast and TempestBell, each the first
-  set. The default is unchanged here.
-- The default uses the accuracy for skills that always hit.
+- 653 effects have a flagged set, 269 of them gem effects. Tables with `base_deal_no_damage`: `GrantedEffectStatSets.ImplicitStats` (643 rows) and
+  `IgnoredStats` (40), `BuffDefinitions` (7 buffs of encounters and states such as the grace period), `CharacterPanelStats`, `MinionStats`. No constant,
+  level row, quality stat, support or item mod has it.
+- The default gave five of them a dps: the first sets of FrozenLocus, RollingSlam, Sandblast and TempestBell, and the only set of Nightmare. It now
+  refuses them. No other stat set of the census changed.
+- The other inputs of `deal_no_damage` (0x2703bc0) are on no gem effect. `base_deal_no_spell_damage` is on FeastOfFlesh, which has no Hit type.
+  Item mods that stop damage (all spells, critical or non-critical strikes, non-elemental damage, all but one weapon) are not read by the hit: they stay
+  unread units of the coverage.
+
+## Found on the default, not changed
+
+The default uses the accuracy for skills that always hit.
 
 ## Open
 

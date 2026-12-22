@@ -98,6 +98,7 @@ def group_of(reason):
     reason = re.sub(r"^hit: ", "", reason)
     reason = re.sub(r"^mod\[\d+\]: ", "weapon base: ", reason)
     reason = re.sub(r"((?:unmodeled hit modifier|unknown) stat) .*", r"\1", reason)
+    reason = re.sub(r"^stat set \d+ (deals no damage).*", r"the stat set \1", reason)
     return re.sub(r"(skill damage conversion refused).*", r"\1", reason)
 
 
@@ -266,9 +267,6 @@ def summary(data):
                                             sum(r["class"] == c for r in bases.values())] for c in sorted({r["class"] for r in bases.values()})}}
     out["total_skills"], out["total_bases"] = len(skills), len(bases)
     out["newly_scored"] = [e for e, r in skills.items() if main_reason(r["before"]) != "scored" and main_reason(after(r)) == "scored"]
-    out["no_longer_scored"] = [e for e, r in skills.items() if main_reason(r["before"]) == "scored" and main_reason(after(r)) != "scored"]
-    out["sets_without_damage_scored_before"] = sorted(f"{e} {p}" for e, r in skills.items() for p, got in after(r).items()
-                                                      if "scored" in r["before"][p] and any("deals no damage" in x for x in got))
     out["needs"] = dict(Counter(r["needs"] for r in skills.values() if "needs" in r).most_common())
     return out
 

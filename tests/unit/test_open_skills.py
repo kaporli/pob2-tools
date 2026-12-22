@@ -107,18 +107,6 @@ def test_a_damage_range_that_starts_at_zero_is_kept_only_when_opened():
     assert set(modifiers.local_ranges(ranges, modifiers.NO_LOCAL, True)) == {"lightning", "physical"}
 
 
-def test_a_stat_set_without_damage_is_refused_when_opened():
-    stats = ("base_deal_no_damage",)
-    assert score(scorer(implicits=())).status == "scored"
-    s = score(scorer(implicits=(), opened=snapshot(stats)))
-    assert s.status == "refused" and s.reasons == ("hit: the stat set deals no damage",)
-    # A later set has the primary set's stats without the ones it ignores.
-    assert Open(snapshot(stats)).check("other", 1) is None
-    with pytest.raises(ValueError, match="deals no damage"):
-        Open(snapshot(stats)).check("fire", 2)
-    assert Open(snapshot(stats, ignored=stats)).check("fire", 2) is None
-
-
 def test_a_skill_that_always_hits_ignores_the_accuracy():
     from pob2opt.combat.mitigation import Enemy
     evasive = cs.EnemyProfile("evasive", Enemy(evasion=5000), bare().hit, 10.0)
@@ -191,6 +179,7 @@ def test_the_census_summary_follows_from_its_rows():
 
 def test_the_census_groups_drop_the_ids():
     assert census.group_of("hit: mod[1993]: no stats") == "weapon base: no stats"
+    assert census.group_of("hit: stat set 2 deals no damage (x); stat sets without that flag: 1") == "the stat set deals no damage"
     assert census.group_of("hit: skill damage conversion refused: x (y)") == "skill damage conversion refused"
     assert census.main_reason({"1": {"hit: a": ["Bow"], "hit: b": ["Claw", "Spear"]}}) == "b"
     assert census.main_reason({"1": {"hit: a": []}, "2": {"scored": []}}) == "scored"

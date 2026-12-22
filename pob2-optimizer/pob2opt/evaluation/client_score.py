@@ -2042,8 +2042,9 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", cove
     "open_skills" (catalog.open_skills/1, #391: spear and one-handed sword bases are read, base stats that are skipped count as unread and
     `Score.gaps` lists the skill's stats the hit does not read; the rule id gains `+open`; docs/specs/open-skills.md).
     links2 (#313): cost, timing, profile and damage snapshots are the /2 captures (`gem_links2`: the additional effects of gems, such as
-    Dreamer's Wrath, are replayable) and conversions is /3; the hashes are those of the /2 snapshots. Default False keeps every pin."""
-    from ..catalog import (action_profiles, enemy_states, gear, jewels, keystones, passives as passives_catalog, skill_conversions, skill_costs, skill_timing, typed_v3)
+    Dreamer's Wrath, are replayable) and conversions is /3; the hashes are those of the /2 snapshots. Default False keeps every pin.
+    A stat set the client says deals no damage is always refused (catalog.no_damage, #391): read from the client on each call, no pin."""
+    from ..catalog import (action_profiles, enemy_states, gear, jewels, keystones, no_damage, passives as passives_catalog, skill_conversions, skill_costs, skill_timing, typed_v3)
     if "enemy_states" in hashes and not round3:
         raise ValueError("an enemy states hash needs round3")
     if deployables and "deployables" not in hashes:
@@ -2084,6 +2085,7 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", cove
                           jewels=(jewel_snap, hashes["jewels"]) if jewel_snap is not None else None,
                           keystones=(keystone_snap, hashes["keystones"]) if keystone_snap is not None else None, round3=round3,
                           defence_stats=defence_stats, enemy_states=(states_snap, hashes["enemy_states"]) if states_snap is not None else None)
+    replay.no_damage = no_damage.load(no_damage.capture(install, tools), inputs[6]["sources"])
     if "item_quality" in hashes:
         from ..catalog import item_quality
         replay.item_quality = item_quality.load(item_quality.capture(install, tools), hashes["item_quality"])
