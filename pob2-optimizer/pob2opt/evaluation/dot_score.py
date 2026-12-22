@@ -29,6 +29,7 @@ NOT_MODELLED = (
     "Ailments spread, consumed, refreshed or reapplied, and ailments on the player, are not modelled.",
     "Damage modifiers of the build that reach damage over time in the client but are not read are in `unread`, with the reason.",
 )
+NO_HIT = "the skill does not hit"
 EXTRA = ("extra_increased", "extra_more")  # Build fields: percents without a stat
 # Names the hit model's lexicon gives stats read here: a row of the community score with the name, source and value is the same unit.
 _NAMES = {
@@ -102,12 +103,13 @@ def _facts(scorer, build, probe, scenario, skill):
 
 
 def _lines(scorer, rows, request, facts, skill, main, raw):
-    """`dot_damage.Lines` of one skill."""
+    """`dot_damage.Lines` of one skill, and the wordings its rows ask for (recorded for `score_uptime`)."""
     flags = frozenset()
     if "Attack" in facts.types:
         flags = frozenset(modifiers.WEAPON_CLASS_FLAGS[c][0] for s, c in facts.weapons if s == "Weapon 1" and c in modifiers.WEAPON_CLASS_FLAGS)
     if not main:
         rows = [r for r in rows if not r["source"].startswith("support:")]
+    modifiers.note_requires(dot_damage.asked(rows, cat.VOCAB, facts.types))
     lines = dot_damage.read(rows, cat.VOCAB, facts.types, flags, request.conditions, request.counts, main)
     seen = {(x.source, x.stat) for x in lines.held} | {x[:2] for x in lines.skipped}
     extra = [("build", stat, x[0], "a modifier another model added to the hit: not read here") for stat in EXTRA for x in getattr(request, stat)]
@@ -142,6 +144,15 @@ def _split(scorer, snap, build):
             own.append(key)
         rows += [(f"support:{key[0]}", stat, value) for stat, value in sorted((stats or {}).items())]
     return tuple(keep), tuple(own), rows, bad
+
+
+def _socketed(rows):
+    """[(source, stat, value)] of the runes and cores in the items, as the hit model's rows hold them (scaled by the item's effect)."""
+    out = {}
+    for row in rows:
+        if ":socket" in row["source"] and type(row["value"]) is int:
+            out.setdefault((row["source"], row["stat"]), row["value"])
+    return [(*k, v) for k, v in out.items()]
 
 
 def _is_unread(stat, why):
@@ -190,10 +201,12 @@ def score_dot(scorer, build, enemy, scenario):
     if reasons:
         return DotScore(community, "refused", reasons, rule)
     ranges, crit_mult, crit_pct, hit_pct, rate = probe["ailment_hit"]
-    hit = HitInput(tuple(ranges), Fraction(crit_mult), Fraction(crit_pct) / 100, Fraction(hit_pct, 100), Fraction(rate))
+    # A skill without a hit has no ranges: its uses are not hits, so nothing "on hit" happens.
+    hit = HitInput(tuple(ranges), Fraction(crit_mult), Fraction(crit_pct) / 100, Fraction(hit_pct, 100) if ranges else Fraction(0), Fraction(rate))
     common = scorer.raw_stats(build) + [tuple(r) for r in scenario.stats]
     request = probe["request"]
     hit_rows, level = scorer.replay.modifier_rows(request)
+    common += _socketed(hit_rows)
     main = (build.skill, level, build.part)
     if main not in snap["skills"] and (build.skill, build.skill_level, build.part) in snap["skills"]:
         return DotScore(community, "refused", (f"no damage over time stats for {build.skill} at its level with the gem levels, {level}",), rule)
@@ -236,7 +249,7 @@ def score_dot(scorer, build, enemy, scenario):
     done = set(consumed)
     skipped = {}
     for _, _, i, _ in skills:
-        for source, stat, value, why in [*i.skipped, *((x.source, x.stat, x.value, "changed no number here") for x in i.rows),
+        for source, stat, value, why in [*i.skipped, *((x.source, x.stat, x.value, "changed no number here" if ranges else NO_HIT) for x in i.rows),
                                          *((x.source, x.stat, x.value, dot_damage.OTHER_TERM + x.term) for x in i.lines.held)]:
             if (source, stat, value) not in done:
                 skipped.setdefault((source, stat, value), why)

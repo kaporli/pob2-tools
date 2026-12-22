@@ -250,6 +250,16 @@ def raw_unread(stats, seen):
     return [(s, st, v, GATED.get(st) or NO_ROW) for s, st, v in stats if v and (st in GATED or st in TERM) and (s, st) not in seen]
 
 
+def asked(rows, vocab, types):
+    """The wordings the rows ask for that a condition or a count could settle, for `modifiers.record_requires` (`score_uptime`)."""
+    out = set()
+    for row in rows:
+        if row["stat"] in TERM and row["stat"] not in vocab and not row.get("unapplied"):
+            if "Attack" in types or "Attack" not in (*row["tags_required"], *row["keywords_required"]):
+                out |= {c for c in row.get("requires") or () if _own_kind(c, types) is None}
+    return out
+
+
 def whole(factor):
     """A factor as the client holds it between two functions: a whole percent, half away from zero."""
     percent = max(Fraction(factor), Fraction(0)) * 100 - 100

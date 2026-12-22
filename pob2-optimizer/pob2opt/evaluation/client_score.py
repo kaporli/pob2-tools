@@ -1041,13 +1041,23 @@ class ClientScorer:
         return UptimeScore(community, _sig(weighted), (), {ctype: shown}, (), (), top + 1, info,
                            declared_supports=tuple(declared_supports), rage=rage_out)
 
-    def score_uptime(self, build: Build, enemy: EnemyProfile, scenario) -> "UptimeScore":
+    def score_dot_uptime(self, build: Build, enemy: EnemyProfile, scenario, uptime) -> "UptimeScore":
+        """`score_dot` weighted by the uptime of the build's conditions and counts (`score_uptime`): one state of the build moves the hit, its
+        ailments and the damage over time together. scenario: `combat.dot_rules.Scenario`; uptime: `combat.uptime.Scenario`."""
+        return self.score_uptime(build, enemy, uptime, lambda b, e: self.score_dot(b, e, scenario))
+
+    def score_uptime(self, build: Build, enemy: EnemyProfile, scenario, scored=None) -> "UptimeScore":
         """The community score of `build` and its uptime-weighted score (#309, opt-in; needs the charge sources snapshot).
 
         community: `score(build)` as given (its conditions and counts are the declared, charges-assumed method). weighted: the
         time average of the score over the states of the build's conditions, each with an uptime from the build's own
-        sources and the scenario (`combat.uptime`). A build with a charge method is refused (consumption is not modelled)."""
+        sources and the scenario (`combat.uptime`). A build with a charge method is refused (consumption is not modelled).
+        scored: the score of one state, (build, enemy) -> a result with status, reasons and dps (default: the community score)."""
         from ..combat import uptime as up
+        if scored is None:
+            scored = self._score
+        elif build.charges is not None or build.buffs:
+            return UptimeScore(self.score(build, enemy), None, (), {}, (), ("a charge method or skill buffs with another score per state: not modelled",), 0)
         snap = self.uptime
         if snap is None:
             raise ValueError("score_uptime needs the charge sources snapshot (uptime=, catalog.charge_sources)")
@@ -1077,6 +1087,8 @@ class ClientScorer:
         probe = {}
         with modifiers.record_requires() as asked:
             base = self._score(replace(build, conditions=frozenset(), counts={}, flask_active=False), enemy, probe)
+            if scored != self._score and base.status == "scored":
+                scored(replace(build, conditions=frozenset(), counts={}, flask_active=False), enemy)  # the wordings its own rows ask for
         if base.status != "scored":
             return UptimeScore(community, None, (), {}, (), ("uptime base score refused: " + "; ".join(base.reasons),), 0)
         recently = snap["recently_seconds"]
@@ -1134,13 +1146,15 @@ class ClientScorer:
         held = frozenset(w for w in build.conditions if w not in known)  # conditions the model does not read keep the declared value
         # The inherent Rage effect (more Attack damage per Rage) applies to an Attack with a Rage source.
         rage_effect = rage_state is not None and attack and not rage_state.druidic and rage_state.basis in ("sources", "declared")
+        if rage_effect and scored != self._score:  # Rage is more damage of the hits only, and it moves ailment chance too
+            return UptimeScore(community, None, (), {}, (), ("the inherent effect of Rage with another score per state: not modelled",), 0)
 
         unscored = []
 
         def evaluate(conditions, counts):
             counts = dict(counts)
             effective = counts.pop(RAGE_KEY, None)
-            out = self._score(replace(build, conditions=conditions, counts=counts, flask_active=False), enemy)
+            out = scored(replace(build, conditions=conditions, counts=counts, flask_active=False), enemy)
             if out.status != "scored":
                 unscored.append((tuple(sorted(conditions)), tuple(sorted(counts.items())), "; ".join(out.reasons)))
                 return Fraction(0)

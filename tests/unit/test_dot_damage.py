@@ -11,7 +11,7 @@ from test_client_score import bare, build  # noqa: E402
 from test_dot_rules import scorer  # noqa: E402
 
 from pob2opt.catalog import dot_rules as cat  # noqa: E402
-from pob2opt.combat import dot_damage as dd, dot_rules as dr  # noqa: E402
+from pob2opt.combat import dot_damage as dd, dot_rules as dr, modifiers  # noqa: E402
 
 SPELL_DOT = {"base_chaos_damage_to_deal_per_minute": 60000, cat.SPELL_FLAG: 1}
 
@@ -152,3 +152,29 @@ def test_more_of_a_stat_never_lowers_the_damage_over_time(stat):
         inc, _, more, _ = factor([dd.Line("x", stat, n, F(n), term, kind)] if n else [], flags, damage_type)
         values.append((100 + inc) * more)
     assert values == sorted(values) and values[0] < values[-1]
+
+
+def test_a_skill_without_a_hit_scores_its_damage_over_time_and_nothing_on_hit():
+    sc, b = dotted([])
+    real = sc._score
+
+    def no_hit(build_, enemy, probe=None):
+        out = real(build_, enemy, probe)
+        probe["ailment_hit"] = ((), probe["ailment_hit"][1], 0, 100, F(2))
+        return replace(out, dps=F(0))
+    sc._score = no_hit
+    stats = tuple(("declared", s, 50) for s in ("base_chance_to_poison_on_hit_%", "withered_on_hit_chance_%", "base_decay_inflicted_on_hit"))
+    out = sc.score_dot(b, bare(), dr.Scenario(enemy_level=82, stats=stats))
+    assert out.status == "scored" and out.dps == out.dot_dps == 1000 and out.withered["stacks"] == 0 and not out.decay_dps
+    assert {s[1] for s in out.skipped if s[3] == "the skill does not hit"} == {s[1] for s in stats} and not out.consumed
+
+
+def test_uptime_weights_the_hit_and_the_damage_over_time_together():
+    asked = dd.asked([LEECH, row("channelled_skill_damage_+%", requires=("for Channelling Skills",)), row("damage_+%", requires=("x",)),
+                      row("elemental_damage_with_attack_skills_+%_while_using_flask", keywords=("Attack",), requires=("during any Flask Effect",))],
+                     cat.VOCAB, frozenset({"Spell"}))
+    assert asked == {"while Leeching"}  # the skill's types settle the second, the vocabulary reads the third, a spell has no use for the last
+    sc, b = dotted([LEECH])
+    with modifiers.record_requires() as seen:
+        sc.score_dot(b, bare(), dr.Scenario())
+    assert "while Leeching" in seen

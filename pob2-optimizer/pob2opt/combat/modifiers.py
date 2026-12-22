@@ -315,6 +315,12 @@ def record_requires():
         _RECORD.reset(token)
 
 
+def note_requires(words):
+    """Add wordings to the open `record_requires` block, if any: the rows another model reads ask for them."""
+    if _RECORD.get() is not None:
+        _RECORD.get().update(words)
+
+
 def conditions_hold(row, conditions, counts=None):
     """typed-hit/7: the row's `requires` are met by the supplied conditions and counts."""
     return resolve(row, conditions, counts or {})[0] == ""
