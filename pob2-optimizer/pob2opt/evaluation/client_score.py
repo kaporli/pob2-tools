@@ -530,6 +530,14 @@ class ClientScorer:
         from . import dreamers_wrath_score
         return dreamers_wrath_score.score_dreamers_wrath(self, build, enemy, scenario)
 
+    debuffs = None  # #378 (opt-in): the catalog.debuffs/1 snapshot, set by `from_client` for a "debuffs" hash
+
+    def score_debuffs(self, build: Build, enemy: EnemyProfile, scenario=None):
+        """The score of `build` with the Armour Break, Exposure and other debuffs its hits put on the enemy (#378, opt-in; needs the
+        debuffs snapshot). See `evaluation.debuff_score`."""
+        from . import debuff_score
+        return debuff_score.score_debuffs(self, build, enemy, scenario)
+
     def score_deployed(self, build: Build, enemy: EnemyProfile, scenario=None):
         """The score of a totem, ballista or trap skill (#333, opt-in; needs the deployables snapshot): `build.skill` is the deployer's
         effect id. See `evaluation.deployed_score`."""
@@ -1963,7 +1971,7 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", cove
              + (("socketables",) if "socketables" in hashes else ()) + (("item_properties",) if "item_properties" in hashes else ())
              + (("flasks",) if flasks_snap else ()) + (("stun",) if stun_snap else ()) + (("conditions",) if conditions_snap else ())
              + (("leech",) if leech_snap else ()))
-    extra += tuple(k for k in ("dreamers_wrath", "granted", "spirit", "minions", "delivery", "skill_geometry", "auras") if k in hashes)  # #338, #351, #361, opt-in pins
+    extra += tuple(k for k in ("dreamers_wrath", "granted", "spirit", "minions", "delivery", "skill_geometry", "debuffs", "auras") if k in hashes)  # #338, #351, #361, opt-in pins
 
     pins = {k: hashes[k] for k in PIN_KEYS + extra}
     if support_wording:
@@ -2006,6 +2014,9 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", cove
         from ..combat import aura_effects
         scorer.auras = aura_catalog.load(aura_catalog.capture(install, tools), hashes["auras"])
         scorer.rule += aura_effects.SUFFIX
+    if "debuffs" in hashes:  # #378, opt-in: Armour Break, Exposure and other debuffs on the enemy (`score_debuffs`)
+        from ..catalog import debuffs as debuffs_catalog
+        scorer.debuffs = debuffs_catalog.load(debuffs_catalog.capture(install, tools), hashes["debuffs"])
     if "elemental" in hashes:  # #344, opt-in: shock, chill, freeze and electrocute (`score_elemental`)
         from ..catalog import elemental_ailments
         scorer.elemental = elemental_ailments.load(elemental_ailments.capture(install, tools), hashes["elemental"])

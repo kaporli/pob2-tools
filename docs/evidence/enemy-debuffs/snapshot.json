@@ -1,0 +1,7556 @@
+{
+ "break_final": {
+  "magic": 100,
+  "normal": 200,
+  "rare": 0,
+  "unique": 0
+ },
+ "exposure_final": {
+  "magic": -15,
+  "normal": 0,
+  "rare": -30,
+  "unique": -50
+ },
+ "rules": {
+  "blind_less": 20,
+  "blind_seconds": 4,
+  "break_times_magic": 2,
+  "break_times_normal": 3,
+  "broken_physical_taken": 25,
+  "broken_seconds": 15,
+  "crushed_reduction": 15,
+  "crushed_seconds": 4,
+  "debilitate_dealt": 10,
+  "debilitate_seconds": 1,
+  "debilitate_slow": 20,
+  "exposure_less_magic": 15,
+  "exposure_less_rare": 30,
+  "exposure_less_unique": 50,
+  "exposure_points": 30,
+  "exposure_seconds": 4,
+  "hinder_seconds": 4,
+  "hinder_slow": 30,
+  "intimidate_dealt": 10,
+  "intimidate_seconds": 4,
+  "intimidate_taken": 10,
+  "maim_evasion": 15,
+  "maim_seconds": 4,
+  "maim_slow": 30,
+  "sundered_physical_taken": 25
+ },
+ "schema": "catalog.debuffs/1",
+ "skills": [
+  {
+   "effect_id": "AnchorDropPlayer",
+   "level": 1,
+   "part": 1,
+   "stats": {
+    "chance_to_crush_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "AnchorDropPlayer",
+   "level": 2,
+   "part": 1,
+   "stats": {
+    "chance_to_crush_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "AnchorDropPlayer",
+   "level": 3,
+   "part": 1,
+   "stats": {
+    "chance_to_crush_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "AnchorDropPlayer",
+   "level": 4,
+   "part": 1,
+   "stats": {
+    "chance_to_crush_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "AnchorDropPlayer",
+   "level": 5,
+   "part": 1,
+   "stats": {
+    "chance_to_crush_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "AnchorDropPlayer",
+   "level": 6,
+   "part": 1,
+   "stats": {
+    "chance_to_crush_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "AnchorDropPlayer",
+   "level": 7,
+   "part": 1,
+   "stats": {
+    "chance_to_crush_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "AnchorDropPlayer",
+   "level": 8,
+   "part": 1,
+   "stats": {
+    "chance_to_crush_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "AnchorDropPlayer",
+   "level": 9,
+   "part": 1,
+   "stats": {
+    "chance_to_crush_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "AnchorDropPlayer",
+   "level": 10,
+   "part": 1,
+   "stats": {
+    "chance_to_crush_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "AnchorDropPlayer",
+   "level": 11,
+   "part": 1,
+   "stats": {
+    "chance_to_crush_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "AnchorDropPlayer",
+   "level": 12,
+   "part": 1,
+   "stats": {
+    "chance_to_crush_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "AnchorDropPlayer",
+   "level": 13,
+   "part": 1,
+   "stats": {
+    "chance_to_crush_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "AnchorDropPlayer",
+   "level": 14,
+   "part": 1,
+   "stats": {
+    "chance_to_crush_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "AnchorDropPlayer",
+   "level": 15,
+   "part": 1,
+   "stats": {
+    "chance_to_crush_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "AnchorDropPlayer",
+   "level": 16,
+   "part": 1,
+   "stats": {
+    "chance_to_crush_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "AnchorDropPlayer",
+   "level": 17,
+   "part": 1,
+   "stats": {
+    "chance_to_crush_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "AnchorDropPlayer",
+   "level": 18,
+   "part": 1,
+   "stats": {
+    "chance_to_crush_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "AnchorDropPlayer",
+   "level": 19,
+   "part": 1,
+   "stats": {
+    "chance_to_crush_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "AnchorDropPlayer",
+   "level": 20,
+   "part": 1,
+   "stats": {
+    "chance_to_crush_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "AnchorDropPlayer",
+   "level": 21,
+   "part": 1,
+   "stats": {
+    "chance_to_crush_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "AnchorDropPlayer",
+   "level": 22,
+   "part": 1,
+   "stats": {
+    "chance_to_crush_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "AnchorDropPlayer",
+   "level": 23,
+   "part": 1,
+   "stats": {
+    "chance_to_crush_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "AnchorDropPlayer",
+   "level": 24,
+   "part": 1,
+   "stats": {
+    "chance_to_crush_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "AnchorDropPlayer",
+   "level": 25,
+   "part": 1,
+   "stats": {
+    "chance_to_crush_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "AnchorDropPlayer",
+   "level": 26,
+   "part": 1,
+   "stats": {
+    "chance_to_crush_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "AnchorDropPlayer",
+   "level": 27,
+   "part": 1,
+   "stats": {
+    "chance_to_crush_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "AnchorDropPlayer",
+   "level": 28,
+   "part": 1,
+   "stats": {
+    "chance_to_crush_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "AnchorDropPlayer",
+   "level": 29,
+   "part": 1,
+   "stats": {
+    "chance_to_crush_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "AnchorDropPlayer",
+   "level": 30,
+   "part": 1,
+   "stats": {
+    "chance_to_crush_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "AnchorDropPlayer",
+   "level": 31,
+   "part": 1,
+   "stats": {
+    "chance_to_crush_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "AnchorDropPlayer",
+   "level": 32,
+   "part": 1,
+   "stats": {
+    "chance_to_crush_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "AnchorDropPlayer",
+   "level": 33,
+   "part": 1,
+   "stats": {
+    "chance_to_crush_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "AnchorDropPlayer",
+   "level": 34,
+   "part": 1,
+   "stats": {
+    "chance_to_crush_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "AnchorDropPlayer",
+   "level": 35,
+   "part": 1,
+   "stats": {
+    "chance_to_crush_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "AnchorDropPlayer",
+   "level": 36,
+   "part": 1,
+   "stats": {
+    "chance_to_crush_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "AnchorDropPlayer",
+   "level": 37,
+   "part": 1,
+   "stats": {
+    "chance_to_crush_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "AnchorDropPlayer",
+   "level": 38,
+   "part": 1,
+   "stats": {
+    "chance_to_crush_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "AnchorDropPlayer",
+   "level": 39,
+   "part": 1,
+   "stats": {
+    "chance_to_crush_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "AnchorDropPlayer",
+   "level": 40,
+   "part": 1,
+   "stats": {
+    "chance_to_crush_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "ArmourBreakerPlayer",
+   "level": 1,
+   "part": 1,
+   "stats": {
+    "apply_X_armour_break_on_hit": 3
+   }
+  },
+  {
+   "effect_id": "ArmourBreakerPlayer",
+   "level": 2,
+   "part": 1,
+   "stats": {
+    "apply_X_armour_break_on_hit": 6
+   }
+  },
+  {
+   "effect_id": "ArmourBreakerPlayer",
+   "level": 3,
+   "part": 1,
+   "stats": {
+    "apply_X_armour_break_on_hit": 11
+   }
+  },
+  {
+   "effect_id": "ArmourBreakerPlayer",
+   "level": 4,
+   "part": 1,
+   "stats": {
+    "apply_X_armour_break_on_hit": 24
+   }
+  },
+  {
+   "effect_id": "ArmourBreakerPlayer",
+   "level": 5,
+   "part": 1,
+   "stats": {
+    "apply_X_armour_break_on_hit": 40
+   }
+  },
+  {
+   "effect_id": "ArmourBreakerPlayer",
+   "level": 6,
+   "part": 1,
+   "stats": {
+    "apply_X_armour_break_on_hit": 60
+   }
+  },
+  {
+   "effect_id": "ArmourBreakerPlayer",
+   "level": 7,
+   "part": 1,
+   "stats": {
+    "apply_X_armour_break_on_hit": 88
+   }
+  },
+  {
+   "effect_id": "ArmourBreakerPlayer",
+   "level": 8,
+   "part": 1,
+   "stats": {
+    "apply_X_armour_break_on_hit": 123
+   }
+  },
+  {
+   "effect_id": "ArmourBreakerPlayer",
+   "level": 9,
+   "part": 1,
+   "stats": {
+    "apply_X_armour_break_on_hit": 183
+   }
+  },
+  {
+   "effect_id": "ArmourBreakerPlayer",
+   "level": 10,
+   "part": 1,
+   "stats": {
+    "apply_X_armour_break_on_hit": 266
+   }
+  },
+  {
+   "effect_id": "ArmourBreakerPlayer",
+   "level": 11,
+   "part": 1,
+   "stats": {
+    "apply_X_armour_break_on_hit": 380
+   }
+  },
+  {
+   "effect_id": "ArmourBreakerPlayer",
+   "level": 12,
+   "part": 1,
+   "stats": {
+    "apply_X_armour_break_on_hit": 534
+   }
+  },
+  {
+   "effect_id": "ArmourBreakerPlayer",
+   "level": 13,
+   "part": 1,
+   "stats": {
+    "apply_X_armour_break_on_hit": 791
+   }
+  },
+  {
+   "effect_id": "ArmourBreakerPlayer",
+   "level": 14,
+   "part": 1,
+   "stats": {
+    "apply_X_armour_break_on_hit": 1156
+   }
+  },
+  {
+   "effect_id": "ArmourBreakerPlayer",
+   "level": 15,
+   "part": 1,
+   "stats": {
+    "apply_X_armour_break_on_hit": 1672
+   }
+  },
+  {
+   "effect_id": "ArmourBreakerPlayer",
+   "level": 16,
+   "part": 1,
+   "stats": {
+    "apply_X_armour_break_on_hit": 2263
+   }
+  },
+  {
+   "effect_id": "ArmourBreakerPlayer",
+   "level": 17,
+   "part": 1,
+   "stats": {
+    "apply_X_armour_break_on_hit": 2717
+   }
+  },
+  {
+   "effect_id": "ArmourBreakerPlayer",
+   "level": 18,
+   "part": 1,
+   "stats": {
+    "apply_X_armour_break_on_hit": 3254
+   }
+  },
+  {
+   "effect_id": "ArmourBreakerPlayer",
+   "level": 19,
+   "part": 1,
+   "stats": {
+    "apply_X_armour_break_on_hit": 4120
+   }
+  },
+  {
+   "effect_id": "ArmourBreakerPlayer",
+   "level": 20,
+   "part": 1,
+   "stats": {
+    "apply_X_armour_break_on_hit": 4918
+   }
+  },
+  {
+   "effect_id": "ArmourBreakerPlayer",
+   "level": 21,
+   "part": 1,
+   "stats": {
+    "apply_X_armour_break_on_hit": 5244
+   }
+  },
+  {
+   "effect_id": "ArmourBreakerPlayer",
+   "level": 22,
+   "part": 1,
+   "stats": {
+    "apply_X_armour_break_on_hit": 5591
+   }
+  },
+  {
+   "effect_id": "ArmourBreakerPlayer",
+   "level": 23,
+   "part": 1,
+   "stats": {
+    "apply_X_armour_break_on_hit": 5961
+   }
+  },
+  {
+   "effect_id": "ArmourBreakerPlayer",
+   "level": 24,
+   "part": 1,
+   "stats": {
+    "apply_X_armour_break_on_hit": 6351
+   }
+  },
+  {
+   "effect_id": "ArmourBreakerPlayer",
+   "level": 25,
+   "part": 1,
+   "stats": {
+    "apply_X_armour_break_on_hit": 6768
+   }
+  },
+  {
+   "effect_id": "ArmourBreakerPlayer",
+   "level": 26,
+   "part": 1,
+   "stats": {
+    "apply_X_armour_break_on_hit": 7210
+   }
+  },
+  {
+   "effect_id": "ArmourBreakerPlayer",
+   "level": 27,
+   "part": 1,
+   "stats": {
+    "apply_X_armour_break_on_hit": 7678
+   }
+  },
+  {
+   "effect_id": "ArmourBreakerPlayer",
+   "level": 28,
+   "part": 1,
+   "stats": {
+    "apply_X_armour_break_on_hit": 8177
+   }
+  },
+  {
+   "effect_id": "ArmourBreakerPlayer",
+   "level": 29,
+   "part": 1,
+   "stats": {
+    "apply_X_armour_break_on_hit": 8708
+   }
+  },
+  {
+   "effect_id": "ArmourBreakerPlayer",
+   "level": 30,
+   "part": 1,
+   "stats": {
+    "apply_X_armour_break_on_hit": 9269
+   }
+  },
+  {
+   "effect_id": "ArmourBreakerPlayer",
+   "level": 31,
+   "part": 1,
+   "stats": {
+    "apply_X_armour_break_on_hit": 9864
+   }
+  },
+  {
+   "effect_id": "ArmourBreakerPlayer",
+   "level": 32,
+   "part": 1,
+   "stats": {
+    "apply_X_armour_break_on_hit": 10498
+   }
+  },
+  {
+   "effect_id": "ArmourBreakerPlayer",
+   "level": 33,
+   "part": 1,
+   "stats": {
+    "apply_X_armour_break_on_hit": 11169
+   }
+  },
+  {
+   "effect_id": "ArmourBreakerPlayer",
+   "level": 34,
+   "part": 1,
+   "stats": {
+    "apply_X_armour_break_on_hit": 11880
+   }
+  },
+  {
+   "effect_id": "ArmourBreakerPlayer",
+   "level": 35,
+   "part": 1,
+   "stats": {
+    "apply_X_armour_break_on_hit": 12637
+   }
+  },
+  {
+   "effect_id": "ArmourBreakerPlayer",
+   "level": 36,
+   "part": 1,
+   "stats": {
+    "apply_X_armour_break_on_hit": 13440
+   }
+  },
+  {
+   "effect_id": "ArmourBreakerPlayer",
+   "level": 37,
+   "part": 1,
+   "stats": {
+    "apply_X_armour_break_on_hit": 14290
+   }
+  },
+  {
+   "effect_id": "ArmourBreakerPlayer",
+   "level": 38,
+   "part": 1,
+   "stats": {
+    "apply_X_armour_break_on_hit": 15192
+   }
+  },
+  {
+   "effect_id": "ArmourBreakerPlayer",
+   "level": 39,
+   "part": 1,
+   "stats": {
+    "apply_X_armour_break_on_hit": 16103
+   }
+  },
+  {
+   "effect_id": "ArmourBreakerPlayer",
+   "level": 40,
+   "part": 1,
+   "stats": {
+    "apply_X_armour_break_on_hit": 17055
+   }
+  },
+  {
+   "effect_id": "BlazingGlarePlayer",
+   "level": 1,
+   "part": 1,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "BlazingGlarePlayer",
+   "level": 2,
+   "part": 1,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "BlazingGlarePlayer",
+   "level": 3,
+   "part": 1,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "BlazingGlarePlayer",
+   "level": 4,
+   "part": 1,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "BlazingGlarePlayer",
+   "level": 5,
+   "part": 1,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "BlazingGlarePlayer",
+   "level": 6,
+   "part": 1,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "BlazingGlarePlayer",
+   "level": 7,
+   "part": 1,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "BlazingGlarePlayer",
+   "level": 8,
+   "part": 1,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "BlazingGlarePlayer",
+   "level": 9,
+   "part": 1,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "BlazingGlarePlayer",
+   "level": 10,
+   "part": 1,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "BlazingGlarePlayer",
+   "level": 11,
+   "part": 1,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "BlazingGlarePlayer",
+   "level": 12,
+   "part": 1,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "BlazingGlarePlayer",
+   "level": 13,
+   "part": 1,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "BlazingGlarePlayer",
+   "level": 14,
+   "part": 1,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "BlazingGlarePlayer",
+   "level": 15,
+   "part": 1,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "BlazingGlarePlayer",
+   "level": 16,
+   "part": 1,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "BlazingGlarePlayer",
+   "level": 17,
+   "part": 1,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "BlazingGlarePlayer",
+   "level": 18,
+   "part": 1,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "BlazingGlarePlayer",
+   "level": 19,
+   "part": 1,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "BlazingGlarePlayer",
+   "level": 20,
+   "part": 1,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "BlazingGlarePlayer",
+   "level": 21,
+   "part": 1,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "BlazingGlarePlayer",
+   "level": 22,
+   "part": 1,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "BlazingGlarePlayer",
+   "level": 23,
+   "part": 1,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "BlazingGlarePlayer",
+   "level": 24,
+   "part": 1,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "BlazingGlarePlayer",
+   "level": 25,
+   "part": 1,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "BlazingGlarePlayer",
+   "level": 26,
+   "part": 1,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "BlazingGlarePlayer",
+   "level": 27,
+   "part": 1,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "BlazingGlarePlayer",
+   "level": 28,
+   "part": 1,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "BlazingGlarePlayer",
+   "level": 29,
+   "part": 1,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "BlazingGlarePlayer",
+   "level": 30,
+   "part": 1,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "BlazingGlarePlayer",
+   "level": 31,
+   "part": 1,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "BlazingGlarePlayer",
+   "level": 32,
+   "part": 1,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "BlazingGlarePlayer",
+   "level": 33,
+   "part": 1,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "BlazingGlarePlayer",
+   "level": 34,
+   "part": 1,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "BlazingGlarePlayer",
+   "level": 35,
+   "part": 1,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "BlazingGlarePlayer",
+   "level": 36,
+   "part": 1,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "BlazingGlarePlayer",
+   "level": 37,
+   "part": 1,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "BlazingGlarePlayer",
+   "level": 38,
+   "part": 1,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "BlazingGlarePlayer",
+   "level": 39,
+   "part": 1,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "BlazingGlarePlayer",
+   "level": 40,
+   "part": 1,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "BonespearFieldPlayer",
+   "level": 1,
+   "part": 1,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "BonespearFieldPlayer",
+   "level": 2,
+   "part": 1,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "BonespearFieldPlayer",
+   "level": 3,
+   "part": 1,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "BonespearFieldPlayer",
+   "level": 4,
+   "part": 1,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "BonespearFieldPlayer",
+   "level": 5,
+   "part": 1,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "BonespearFieldPlayer",
+   "level": 6,
+   "part": 1,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "BonespearFieldPlayer",
+   "level": 7,
+   "part": 1,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "BonespearFieldPlayer",
+   "level": 8,
+   "part": 1,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "BonespearFieldPlayer",
+   "level": 9,
+   "part": 1,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "BonespearFieldPlayer",
+   "level": 10,
+   "part": 1,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "BonespearFieldPlayer",
+   "level": 11,
+   "part": 1,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "BonespearFieldPlayer",
+   "level": 12,
+   "part": 1,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "BonespearFieldPlayer",
+   "level": 13,
+   "part": 1,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "BonespearFieldPlayer",
+   "level": 14,
+   "part": 1,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "BonespearFieldPlayer",
+   "level": 15,
+   "part": 1,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "BonespearFieldPlayer",
+   "level": 16,
+   "part": 1,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "BonespearFieldPlayer",
+   "level": 17,
+   "part": 1,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "BonespearFieldPlayer",
+   "level": 18,
+   "part": 1,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "BonespearFieldPlayer",
+   "level": 19,
+   "part": 1,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "BonespearFieldPlayer",
+   "level": 20,
+   "part": 1,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "BonespearFieldPlayer",
+   "level": 21,
+   "part": 1,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "BonespearFieldPlayer",
+   "level": 22,
+   "part": 1,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "BonespearFieldPlayer",
+   "level": 23,
+   "part": 1,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "BonespearFieldPlayer",
+   "level": 24,
+   "part": 1,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "BonespearFieldPlayer",
+   "level": 25,
+   "part": 1,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "BonespearFieldPlayer",
+   "level": 26,
+   "part": 1,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "BonespearFieldPlayer",
+   "level": 27,
+   "part": 1,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "BonespearFieldPlayer",
+   "level": 28,
+   "part": 1,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "BonespearFieldPlayer",
+   "level": 29,
+   "part": 1,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "BonespearFieldPlayer",
+   "level": 30,
+   "part": 1,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "BonespearFieldPlayer",
+   "level": 31,
+   "part": 1,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "BonespearFieldPlayer",
+   "level": 32,
+   "part": 1,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "BonespearFieldPlayer",
+   "level": 33,
+   "part": 1,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "BonespearFieldPlayer",
+   "level": 34,
+   "part": 1,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "BonespearFieldPlayer",
+   "level": 35,
+   "part": 1,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "BonespearFieldPlayer",
+   "level": 36,
+   "part": 1,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "BonespearFieldPlayer",
+   "level": 37,
+   "part": 1,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "BonespearFieldPlayer",
+   "level": 38,
+   "part": 1,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "BonespearFieldPlayer",
+   "level": 39,
+   "part": 1,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "BonespearFieldPlayer",
+   "level": 40,
+   "part": 1,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "ChannelledSandScourPlayer",
+   "level": 1,
+   "part": 1,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "ChannelledSandScourPlayer",
+   "level": 2,
+   "part": 1,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "ChannelledSandScourPlayer",
+   "level": 3,
+   "part": 1,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "ChannelledSandScourPlayer",
+   "level": 4,
+   "part": 1,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "ChannelledSandScourPlayer",
+   "level": 5,
+   "part": 1,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "ChannelledSandScourPlayer",
+   "level": 6,
+   "part": 1,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "ChannelledSandScourPlayer",
+   "level": 7,
+   "part": 1,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "ChannelledSandScourPlayer",
+   "level": 8,
+   "part": 1,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "ChannelledSandScourPlayer",
+   "level": 9,
+   "part": 1,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "ChannelledSandScourPlayer",
+   "level": 10,
+   "part": 1,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "ChannelledSandScourPlayer",
+   "level": 11,
+   "part": 1,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "ChannelledSandScourPlayer",
+   "level": 12,
+   "part": 1,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "ChannelledSandScourPlayer",
+   "level": 13,
+   "part": 1,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "ChannelledSandScourPlayer",
+   "level": 14,
+   "part": 1,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "ChannelledSandScourPlayer",
+   "level": 15,
+   "part": 1,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "ChannelledSandScourPlayer",
+   "level": 16,
+   "part": 1,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "ChannelledSandScourPlayer",
+   "level": 17,
+   "part": 1,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "ChannelledSandScourPlayer",
+   "level": 18,
+   "part": 1,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "ChannelledSandScourPlayer",
+   "level": 19,
+   "part": 1,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "ChannelledSandScourPlayer",
+   "level": 20,
+   "part": 1,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "ChannelledSandScourPlayer",
+   "level": 21,
+   "part": 1,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "ChannelledSandScourPlayer",
+   "level": 22,
+   "part": 1,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "ChannelledSandScourPlayer",
+   "level": 23,
+   "part": 1,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "ChannelledSandScourPlayer",
+   "level": 24,
+   "part": 1,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "ChannelledSandScourPlayer",
+   "level": 25,
+   "part": 1,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "ChannelledSandScourPlayer",
+   "level": 26,
+   "part": 1,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "ChannelledSandScourPlayer",
+   "level": 27,
+   "part": 1,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "ChannelledSandScourPlayer",
+   "level": 28,
+   "part": 1,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "ChannelledSandScourPlayer",
+   "level": 29,
+   "part": 1,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "ChannelledSandScourPlayer",
+   "level": 30,
+   "part": 1,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "ChannelledSandScourPlayer",
+   "level": 31,
+   "part": 1,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "ChannelledSandScourPlayer",
+   "level": 32,
+   "part": 1,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "ChannelledSandScourPlayer",
+   "level": 33,
+   "part": 1,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "ChannelledSandScourPlayer",
+   "level": 34,
+   "part": 1,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "ChannelledSandScourPlayer",
+   "level": 35,
+   "part": 1,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "ChannelledSandScourPlayer",
+   "level": 36,
+   "part": 1,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "ChannelledSandScourPlayer",
+   "level": 37,
+   "part": 1,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "ChannelledSandScourPlayer",
+   "level": 38,
+   "part": 1,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "ChannelledSandScourPlayer",
+   "level": 39,
+   "part": 1,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "ChannelledSandScourPlayer",
+   "level": 40,
+   "part": 1,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "CrushingEarthPlayer",
+   "level": 1,
+   "part": 1,
+   "stats": {
+    "armour_break_physical_damage_%_dealt_as_armour_break": 20
+   }
+  },
+  {
+   "effect_id": "CrushingEarthPlayer",
+   "level": 2,
+   "part": 1,
+   "stats": {
+    "armour_break_physical_damage_%_dealt_as_armour_break": 20
+   }
+  },
+  {
+   "effect_id": "CrushingEarthPlayer",
+   "level": 3,
+   "part": 1,
+   "stats": {
+    "armour_break_physical_damage_%_dealt_as_armour_break": 20
+   }
+  },
+  {
+   "effect_id": "CrushingEarthPlayer",
+   "level": 4,
+   "part": 1,
+   "stats": {
+    "armour_break_physical_damage_%_dealt_as_armour_break": 20
+   }
+  },
+  {
+   "effect_id": "CrushingEarthPlayer",
+   "level": 5,
+   "part": 1,
+   "stats": {
+    "armour_break_physical_damage_%_dealt_as_armour_break": 20
+   }
+  },
+  {
+   "effect_id": "CrushingEarthPlayer",
+   "level": 6,
+   "part": 1,
+   "stats": {
+    "armour_break_physical_damage_%_dealt_as_armour_break": 20
+   }
+  },
+  {
+   "effect_id": "CrushingEarthPlayer",
+   "level": 7,
+   "part": 1,
+   "stats": {
+    "armour_break_physical_damage_%_dealt_as_armour_break": 20
+   }
+  },
+  {
+   "effect_id": "CrushingEarthPlayer",
+   "level": 8,
+   "part": 1,
+   "stats": {
+    "armour_break_physical_damage_%_dealt_as_armour_break": 20
+   }
+  },
+  {
+   "effect_id": "CrushingEarthPlayer",
+   "level": 9,
+   "part": 1,
+   "stats": {
+    "armour_break_physical_damage_%_dealt_as_armour_break": 20
+   }
+  },
+  {
+   "effect_id": "CrushingEarthPlayer",
+   "level": 10,
+   "part": 1,
+   "stats": {
+    "armour_break_physical_damage_%_dealt_as_armour_break": 20
+   }
+  },
+  {
+   "effect_id": "CrushingEarthPlayer",
+   "level": 11,
+   "part": 1,
+   "stats": {
+    "armour_break_physical_damage_%_dealt_as_armour_break": 20
+   }
+  },
+  {
+   "effect_id": "CrushingEarthPlayer",
+   "level": 12,
+   "part": 1,
+   "stats": {
+    "armour_break_physical_damage_%_dealt_as_armour_break": 20
+   }
+  },
+  {
+   "effect_id": "CrushingEarthPlayer",
+   "level": 13,
+   "part": 1,
+   "stats": {
+    "armour_break_physical_damage_%_dealt_as_armour_break": 20
+   }
+  },
+  {
+   "effect_id": "CrushingEarthPlayer",
+   "level": 14,
+   "part": 1,
+   "stats": {
+    "armour_break_physical_damage_%_dealt_as_armour_break": 20
+   }
+  },
+  {
+   "effect_id": "CrushingEarthPlayer",
+   "level": 15,
+   "part": 1,
+   "stats": {
+    "armour_break_physical_damage_%_dealt_as_armour_break": 20
+   }
+  },
+  {
+   "effect_id": "CrushingEarthPlayer",
+   "level": 16,
+   "part": 1,
+   "stats": {
+    "armour_break_physical_damage_%_dealt_as_armour_break": 20
+   }
+  },
+  {
+   "effect_id": "CrushingEarthPlayer",
+   "level": 17,
+   "part": 1,
+   "stats": {
+    "armour_break_physical_damage_%_dealt_as_armour_break": 20
+   }
+  },
+  {
+   "effect_id": "CrushingEarthPlayer",
+   "level": 18,
+   "part": 1,
+   "stats": {
+    "armour_break_physical_damage_%_dealt_as_armour_break": 20
+   }
+  },
+  {
+   "effect_id": "CrushingEarthPlayer",
+   "level": 19,
+   "part": 1,
+   "stats": {
+    "armour_break_physical_damage_%_dealt_as_armour_break": 20
+   }
+  },
+  {
+   "effect_id": "CrushingEarthPlayer",
+   "level": 20,
+   "part": 1,
+   "stats": {
+    "armour_break_physical_damage_%_dealt_as_armour_break": 20
+   }
+  },
+  {
+   "effect_id": "CrushingEarthPlayer",
+   "level": 21,
+   "part": 1,
+   "stats": {
+    "armour_break_physical_damage_%_dealt_as_armour_break": 20
+   }
+  },
+  {
+   "effect_id": "CrushingEarthPlayer",
+   "level": 22,
+   "part": 1,
+   "stats": {
+    "armour_break_physical_damage_%_dealt_as_armour_break": 20
+   }
+  },
+  {
+   "effect_id": "CrushingEarthPlayer",
+   "level": 23,
+   "part": 1,
+   "stats": {
+    "armour_break_physical_damage_%_dealt_as_armour_break": 20
+   }
+  },
+  {
+   "effect_id": "CrushingEarthPlayer",
+   "level": 24,
+   "part": 1,
+   "stats": {
+    "armour_break_physical_damage_%_dealt_as_armour_break": 20
+   }
+  },
+  {
+   "effect_id": "CrushingEarthPlayer",
+   "level": 25,
+   "part": 1,
+   "stats": {
+    "armour_break_physical_damage_%_dealt_as_armour_break": 20
+   }
+  },
+  {
+   "effect_id": "CrushingEarthPlayer",
+   "level": 26,
+   "part": 1,
+   "stats": {
+    "armour_break_physical_damage_%_dealt_as_armour_break": 20
+   }
+  },
+  {
+   "effect_id": "CrushingEarthPlayer",
+   "level": 27,
+   "part": 1,
+   "stats": {
+    "armour_break_physical_damage_%_dealt_as_armour_break": 20
+   }
+  },
+  {
+   "effect_id": "CrushingEarthPlayer",
+   "level": 28,
+   "part": 1,
+   "stats": {
+    "armour_break_physical_damage_%_dealt_as_armour_break": 20
+   }
+  },
+  {
+   "effect_id": "CrushingEarthPlayer",
+   "level": 29,
+   "part": 1,
+   "stats": {
+    "armour_break_physical_damage_%_dealt_as_armour_break": 20
+   }
+  },
+  {
+   "effect_id": "CrushingEarthPlayer",
+   "level": 30,
+   "part": 1,
+   "stats": {
+    "armour_break_physical_damage_%_dealt_as_armour_break": 20
+   }
+  },
+  {
+   "effect_id": "CrushingEarthPlayer",
+   "level": 31,
+   "part": 1,
+   "stats": {
+    "armour_break_physical_damage_%_dealt_as_armour_break": 20
+   }
+  },
+  {
+   "effect_id": "CrushingEarthPlayer",
+   "level": 32,
+   "part": 1,
+   "stats": {
+    "armour_break_physical_damage_%_dealt_as_armour_break": 20
+   }
+  },
+  {
+   "effect_id": "CrushingEarthPlayer",
+   "level": 33,
+   "part": 1,
+   "stats": {
+    "armour_break_physical_damage_%_dealt_as_armour_break": 20
+   }
+  },
+  {
+   "effect_id": "CrushingEarthPlayer",
+   "level": 34,
+   "part": 1,
+   "stats": {
+    "armour_break_physical_damage_%_dealt_as_armour_break": 20
+   }
+  },
+  {
+   "effect_id": "CrushingEarthPlayer",
+   "level": 35,
+   "part": 1,
+   "stats": {
+    "armour_break_physical_damage_%_dealt_as_armour_break": 20
+   }
+  },
+  {
+   "effect_id": "CrushingEarthPlayer",
+   "level": 36,
+   "part": 1,
+   "stats": {
+    "armour_break_physical_damage_%_dealt_as_armour_break": 20
+   }
+  },
+  {
+   "effect_id": "CrushingEarthPlayer",
+   "level": 37,
+   "part": 1,
+   "stats": {
+    "armour_break_physical_damage_%_dealt_as_armour_break": 20
+   }
+  },
+  {
+   "effect_id": "CrushingEarthPlayer",
+   "level": 38,
+   "part": 1,
+   "stats": {
+    "armour_break_physical_damage_%_dealt_as_armour_break": 20
+   }
+  },
+  {
+   "effect_id": "CrushingEarthPlayer",
+   "level": 39,
+   "part": 1,
+   "stats": {
+    "armour_break_physical_damage_%_dealt_as_armour_break": 20
+   }
+  },
+  {
+   "effect_id": "CrushingEarthPlayer",
+   "level": 40,
+   "part": 1,
+   "stats": {
+    "armour_break_physical_damage_%_dealt_as_armour_break": 20
+   }
+  },
+  {
+   "effect_id": "FlashGrenadePlayer",
+   "level": 1,
+   "part": 1,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "FlashGrenadePlayer",
+   "level": 2,
+   "part": 1,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "FlashGrenadePlayer",
+   "level": 3,
+   "part": 1,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "FlashGrenadePlayer",
+   "level": 4,
+   "part": 1,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "FlashGrenadePlayer",
+   "level": 5,
+   "part": 1,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "FlashGrenadePlayer",
+   "level": 6,
+   "part": 1,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "FlashGrenadePlayer",
+   "level": 7,
+   "part": 1,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "FlashGrenadePlayer",
+   "level": 8,
+   "part": 1,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "FlashGrenadePlayer",
+   "level": 9,
+   "part": 1,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "FlashGrenadePlayer",
+   "level": 10,
+   "part": 1,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "FlashGrenadePlayer",
+   "level": 11,
+   "part": 1,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "FlashGrenadePlayer",
+   "level": 12,
+   "part": 1,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "FlashGrenadePlayer",
+   "level": 13,
+   "part": 1,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "FlashGrenadePlayer",
+   "level": 14,
+   "part": 1,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "FlashGrenadePlayer",
+   "level": 15,
+   "part": 1,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "FlashGrenadePlayer",
+   "level": 16,
+   "part": 1,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "FlashGrenadePlayer",
+   "level": 17,
+   "part": 1,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "FlashGrenadePlayer",
+   "level": 18,
+   "part": 1,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "FlashGrenadePlayer",
+   "level": 19,
+   "part": 1,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "FlashGrenadePlayer",
+   "level": 20,
+   "part": 1,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "FlashGrenadePlayer",
+   "level": 21,
+   "part": 1,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "FlashGrenadePlayer",
+   "level": 22,
+   "part": 1,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "FlashGrenadePlayer",
+   "level": 23,
+   "part": 1,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "FlashGrenadePlayer",
+   "level": 24,
+   "part": 1,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "FlashGrenadePlayer",
+   "level": 25,
+   "part": 1,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "FlashGrenadePlayer",
+   "level": 26,
+   "part": 1,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "FlashGrenadePlayer",
+   "level": 27,
+   "part": 1,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "FlashGrenadePlayer",
+   "level": 28,
+   "part": 1,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "FlashGrenadePlayer",
+   "level": 29,
+   "part": 1,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "FlashGrenadePlayer",
+   "level": 30,
+   "part": 1,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "FlashGrenadePlayer",
+   "level": 31,
+   "part": 1,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "FlashGrenadePlayer",
+   "level": 32,
+   "part": 1,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "FlashGrenadePlayer",
+   "level": 33,
+   "part": 1,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "FlashGrenadePlayer",
+   "level": 34,
+   "part": 1,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "FlashGrenadePlayer",
+   "level": 35,
+   "part": 1,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "FlashGrenadePlayer",
+   "level": 36,
+   "part": 1,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "FlashGrenadePlayer",
+   "level": 37,
+   "part": 1,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "FlashGrenadePlayer",
+   "level": 38,
+   "part": 1,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "FlashGrenadePlayer",
+   "level": 39,
+   "part": 1,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "FlashGrenadePlayer",
+   "level": 40,
+   "part": 1,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "LeapSlamPlayer",
+   "level": 1,
+   "part": 1,
+   "stats": {
+    "cannot_break_armour": 1
+   }
+  },
+  {
+   "effect_id": "LeapSlamPlayer",
+   "level": 2,
+   "part": 1,
+   "stats": {
+    "cannot_break_armour": 1
+   }
+  },
+  {
+   "effect_id": "LeapSlamPlayer",
+   "level": 3,
+   "part": 1,
+   "stats": {
+    "cannot_break_armour": 1
+   }
+  },
+  {
+   "effect_id": "LeapSlamPlayer",
+   "level": 4,
+   "part": 1,
+   "stats": {
+    "cannot_break_armour": 1
+   }
+  },
+  {
+   "effect_id": "LeapSlamPlayer",
+   "level": 5,
+   "part": 1,
+   "stats": {
+    "cannot_break_armour": 1
+   }
+  },
+  {
+   "effect_id": "LeapSlamPlayer",
+   "level": 6,
+   "part": 1,
+   "stats": {
+    "cannot_break_armour": 1
+   }
+  },
+  {
+   "effect_id": "LeapSlamPlayer",
+   "level": 7,
+   "part": 1,
+   "stats": {
+    "cannot_break_armour": 1
+   }
+  },
+  {
+   "effect_id": "LeapSlamPlayer",
+   "level": 8,
+   "part": 1,
+   "stats": {
+    "cannot_break_armour": 1
+   }
+  },
+  {
+   "effect_id": "LeapSlamPlayer",
+   "level": 9,
+   "part": 1,
+   "stats": {
+    "cannot_break_armour": 1
+   }
+  },
+  {
+   "effect_id": "LeapSlamPlayer",
+   "level": 10,
+   "part": 1,
+   "stats": {
+    "cannot_break_armour": 1
+   }
+  },
+  {
+   "effect_id": "LeapSlamPlayer",
+   "level": 11,
+   "part": 1,
+   "stats": {
+    "cannot_break_armour": 1
+   }
+  },
+  {
+   "effect_id": "LeapSlamPlayer",
+   "level": 12,
+   "part": 1,
+   "stats": {
+    "cannot_break_armour": 1
+   }
+  },
+  {
+   "effect_id": "LeapSlamPlayer",
+   "level": 13,
+   "part": 1,
+   "stats": {
+    "cannot_break_armour": 1
+   }
+  },
+  {
+   "effect_id": "LeapSlamPlayer",
+   "level": 14,
+   "part": 1,
+   "stats": {
+    "cannot_break_armour": 1
+   }
+  },
+  {
+   "effect_id": "LeapSlamPlayer",
+   "level": 15,
+   "part": 1,
+   "stats": {
+    "cannot_break_armour": 1
+   }
+  },
+  {
+   "effect_id": "LeapSlamPlayer",
+   "level": 16,
+   "part": 1,
+   "stats": {
+    "cannot_break_armour": 1
+   }
+  },
+  {
+   "effect_id": "LeapSlamPlayer",
+   "level": 17,
+   "part": 1,
+   "stats": {
+    "cannot_break_armour": 1
+   }
+  },
+  {
+   "effect_id": "LeapSlamPlayer",
+   "level": 18,
+   "part": 1,
+   "stats": {
+    "cannot_break_armour": 1
+   }
+  },
+  {
+   "effect_id": "LeapSlamPlayer",
+   "level": 19,
+   "part": 1,
+   "stats": {
+    "cannot_break_armour": 1
+   }
+  },
+  {
+   "effect_id": "LeapSlamPlayer",
+   "level": 20,
+   "part": 1,
+   "stats": {
+    "cannot_break_armour": 1
+   }
+  },
+  {
+   "effect_id": "LeapSlamPlayer",
+   "level": 21,
+   "part": 1,
+   "stats": {
+    "cannot_break_armour": 1
+   }
+  },
+  {
+   "effect_id": "LeapSlamPlayer",
+   "level": 22,
+   "part": 1,
+   "stats": {
+    "cannot_break_armour": 1
+   }
+  },
+  {
+   "effect_id": "LeapSlamPlayer",
+   "level": 23,
+   "part": 1,
+   "stats": {
+    "cannot_break_armour": 1
+   }
+  },
+  {
+   "effect_id": "LeapSlamPlayer",
+   "level": 24,
+   "part": 1,
+   "stats": {
+    "cannot_break_armour": 1
+   }
+  },
+  {
+   "effect_id": "LeapSlamPlayer",
+   "level": 25,
+   "part": 1,
+   "stats": {
+    "cannot_break_armour": 1
+   }
+  },
+  {
+   "effect_id": "LeapSlamPlayer",
+   "level": 26,
+   "part": 1,
+   "stats": {
+    "cannot_break_armour": 1
+   }
+  },
+  {
+   "effect_id": "LeapSlamPlayer",
+   "level": 27,
+   "part": 1,
+   "stats": {
+    "cannot_break_armour": 1
+   }
+  },
+  {
+   "effect_id": "LeapSlamPlayer",
+   "level": 28,
+   "part": 1,
+   "stats": {
+    "cannot_break_armour": 1
+   }
+  },
+  {
+   "effect_id": "LeapSlamPlayer",
+   "level": 29,
+   "part": 1,
+   "stats": {
+    "cannot_break_armour": 1
+   }
+  },
+  {
+   "effect_id": "LeapSlamPlayer",
+   "level": 30,
+   "part": 1,
+   "stats": {
+    "cannot_break_armour": 1
+   }
+  },
+  {
+   "effect_id": "LeapSlamPlayer",
+   "level": 31,
+   "part": 1,
+   "stats": {
+    "cannot_break_armour": 1
+   }
+  },
+  {
+   "effect_id": "LeapSlamPlayer",
+   "level": 32,
+   "part": 1,
+   "stats": {
+    "cannot_break_armour": 1
+   }
+  },
+  {
+   "effect_id": "LeapSlamPlayer",
+   "level": 33,
+   "part": 1,
+   "stats": {
+    "cannot_break_armour": 1
+   }
+  },
+  {
+   "effect_id": "LeapSlamPlayer",
+   "level": 34,
+   "part": 1,
+   "stats": {
+    "cannot_break_armour": 1
+   }
+  },
+  {
+   "effect_id": "LeapSlamPlayer",
+   "level": 35,
+   "part": 1,
+   "stats": {
+    "cannot_break_armour": 1
+   }
+  },
+  {
+   "effect_id": "LeapSlamPlayer",
+   "level": 36,
+   "part": 1,
+   "stats": {
+    "cannot_break_armour": 1
+   }
+  },
+  {
+   "effect_id": "LeapSlamPlayer",
+   "level": 37,
+   "part": 1,
+   "stats": {
+    "cannot_break_armour": 1
+   }
+  },
+  {
+   "effect_id": "LeapSlamPlayer",
+   "level": 38,
+   "part": 1,
+   "stats": {
+    "cannot_break_armour": 1
+   }
+  },
+  {
+   "effect_id": "LeapSlamPlayer",
+   "level": 39,
+   "part": 1,
+   "stats": {
+    "cannot_break_armour": 1
+   }
+  },
+  {
+   "effect_id": "LeapSlamPlayer",
+   "level": 40,
+   "part": 1,
+   "stats": {
+    "cannot_break_armour": 1
+   }
+  },
+  {
+   "effect_id": "RedirectionPlayer",
+   "level": 1,
+   "part": 1,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "RedirectionPlayer",
+   "level": 2,
+   "part": 1,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "RedirectionPlayer",
+   "level": 3,
+   "part": 1,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "RedirectionPlayer",
+   "level": 4,
+   "part": 1,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "RedirectionPlayer",
+   "level": 5,
+   "part": 1,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "RedirectionPlayer",
+   "level": 6,
+   "part": 1,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "RedirectionPlayer",
+   "level": 7,
+   "part": 1,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "RedirectionPlayer",
+   "level": 8,
+   "part": 1,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "RedirectionPlayer",
+   "level": 9,
+   "part": 1,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "RedirectionPlayer",
+   "level": 10,
+   "part": 1,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "RedirectionPlayer",
+   "level": 11,
+   "part": 1,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "RedirectionPlayer",
+   "level": 12,
+   "part": 1,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "RedirectionPlayer",
+   "level": 13,
+   "part": 1,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "RedirectionPlayer",
+   "level": 14,
+   "part": 1,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "RedirectionPlayer",
+   "level": 15,
+   "part": 1,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "RedirectionPlayer",
+   "level": 16,
+   "part": 1,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "RedirectionPlayer",
+   "level": 17,
+   "part": 1,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "RedirectionPlayer",
+   "level": 18,
+   "part": 1,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "RedirectionPlayer",
+   "level": 19,
+   "part": 1,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "RedirectionPlayer",
+   "level": 20,
+   "part": 1,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "RedirectionPlayer",
+   "level": 21,
+   "part": 1,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "RedirectionPlayer",
+   "level": 22,
+   "part": 1,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "RedirectionPlayer",
+   "level": 23,
+   "part": 1,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "RedirectionPlayer",
+   "level": 24,
+   "part": 1,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "RedirectionPlayer",
+   "level": 25,
+   "part": 1,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "RedirectionPlayer",
+   "level": 26,
+   "part": 1,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "RedirectionPlayer",
+   "level": 27,
+   "part": 1,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "RedirectionPlayer",
+   "level": 28,
+   "part": 1,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "RedirectionPlayer",
+   "level": 29,
+   "part": 1,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "RedirectionPlayer",
+   "level": 30,
+   "part": 1,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "RedirectionPlayer",
+   "level": 31,
+   "part": 1,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "RedirectionPlayer",
+   "level": 32,
+   "part": 1,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "RedirectionPlayer",
+   "level": 33,
+   "part": 1,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "RedirectionPlayer",
+   "level": 34,
+   "part": 1,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "RedirectionPlayer",
+   "level": 35,
+   "part": 1,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "RedirectionPlayer",
+   "level": 36,
+   "part": 1,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "RedirectionPlayer",
+   "level": 37,
+   "part": 1,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "RedirectionPlayer",
+   "level": 38,
+   "part": 1,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "RedirectionPlayer",
+   "level": 39,
+   "part": 1,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "RedirectionPlayer",
+   "level": 40,
+   "part": 1,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "ReleaseDartsPlayer",
+   "level": 1,
+   "part": 1,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "ReleaseDartsPlayer",
+   "level": 2,
+   "part": 1,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "ReleaseDartsPlayer",
+   "level": 3,
+   "part": 1,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "ReleaseDartsPlayer",
+   "level": 4,
+   "part": 1,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "ReleaseDartsPlayer",
+   "level": 5,
+   "part": 1,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "ReleaseDartsPlayer",
+   "level": 6,
+   "part": 1,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "ReleaseDartsPlayer",
+   "level": 7,
+   "part": 1,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "ReleaseDartsPlayer",
+   "level": 8,
+   "part": 1,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "ReleaseDartsPlayer",
+   "level": 9,
+   "part": 1,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "ReleaseDartsPlayer",
+   "level": 10,
+   "part": 1,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "ReleaseDartsPlayer",
+   "level": 11,
+   "part": 1,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "ReleaseDartsPlayer",
+   "level": 12,
+   "part": 1,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "ReleaseDartsPlayer",
+   "level": 13,
+   "part": 1,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "ReleaseDartsPlayer",
+   "level": 14,
+   "part": 1,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "ReleaseDartsPlayer",
+   "level": 15,
+   "part": 1,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "ReleaseDartsPlayer",
+   "level": 16,
+   "part": 1,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "ReleaseDartsPlayer",
+   "level": 17,
+   "part": 1,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "ReleaseDartsPlayer",
+   "level": 18,
+   "part": 1,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "ReleaseDartsPlayer",
+   "level": 19,
+   "part": 1,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "ReleaseDartsPlayer",
+   "level": 20,
+   "part": 1,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "ReleaseDartsPlayer",
+   "level": 21,
+   "part": 1,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "ReleaseDartsPlayer",
+   "level": 22,
+   "part": 1,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "ReleaseDartsPlayer",
+   "level": 23,
+   "part": 1,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "ReleaseDartsPlayer",
+   "level": 24,
+   "part": 1,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "ReleaseDartsPlayer",
+   "level": 25,
+   "part": 1,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "ReleaseDartsPlayer",
+   "level": 26,
+   "part": 1,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "ReleaseDartsPlayer",
+   "level": 27,
+   "part": 1,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "ReleaseDartsPlayer",
+   "level": 28,
+   "part": 1,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "ReleaseDartsPlayer",
+   "level": 29,
+   "part": 1,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "ReleaseDartsPlayer",
+   "level": 30,
+   "part": 1,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "ReleaseDartsPlayer",
+   "level": 31,
+   "part": 1,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "ReleaseDartsPlayer",
+   "level": 32,
+   "part": 1,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "ReleaseDartsPlayer",
+   "level": 33,
+   "part": 1,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "ReleaseDartsPlayer",
+   "level": 34,
+   "part": 1,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "ReleaseDartsPlayer",
+   "level": 35,
+   "part": 1,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "ReleaseDartsPlayer",
+   "level": 36,
+   "part": 1,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "ReleaseDartsPlayer",
+   "level": 37,
+   "part": 1,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "ReleaseDartsPlayer",
+   "level": 38,
+   "part": 1,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "ReleaseDartsPlayer",
+   "level": 39,
+   "part": 1,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "ReleaseDartsPlayer",
+   "level": 40,
+   "part": 1,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "ResonatingShieldPlayer",
+   "level": 1,
+   "part": 1,
+   "stats": {
+    "apply_X_armour_break_on_hit": 2
+   }
+  },
+  {
+   "effect_id": "ResonatingShieldPlayer",
+   "level": 2,
+   "part": 1,
+   "stats": {
+    "apply_X_armour_break_on_hit": 3
+   }
+  },
+  {
+   "effect_id": "ResonatingShieldPlayer",
+   "level": 3,
+   "part": 1,
+   "stats": {
+    "apply_X_armour_break_on_hit": 5
+   }
+  },
+  {
+   "effect_id": "ResonatingShieldPlayer",
+   "level": 4,
+   "part": 1,
+   "stats": {
+    "apply_X_armour_break_on_hit": 9
+   }
+  },
+  {
+   "effect_id": "ResonatingShieldPlayer",
+   "level": 5,
+   "part": 1,
+   "stats": {
+    "apply_X_armour_break_on_hit": 14
+   }
+  },
+  {
+   "effect_id": "ResonatingShieldPlayer",
+   "level": 6,
+   "part": 1,
+   "stats": {
+    "apply_X_armour_break_on_hit": 21
+   }
+  },
+  {
+   "effect_id": "ResonatingShieldPlayer",
+   "level": 7,
+   "part": 1,
+   "stats": {
+    "apply_X_armour_break_on_hit": 31
+   }
+  },
+  {
+   "effect_id": "ResonatingShieldPlayer",
+   "level": 8,
+   "part": 1,
+   "stats": {
+    "apply_X_armour_break_on_hit": 43
+   }
+  },
+  {
+   "effect_id": "ResonatingShieldPlayer",
+   "level": 9,
+   "part": 1,
+   "stats": {
+    "apply_X_armour_break_on_hit": 63
+   }
+  },
+  {
+   "effect_id": "ResonatingShieldPlayer",
+   "level": 10,
+   "part": 1,
+   "stats": {
+    "apply_X_armour_break_on_hit": 91
+   }
+  },
+  {
+   "effect_id": "ResonatingShieldPlayer",
+   "level": 11,
+   "part": 1,
+   "stats": {
+    "apply_X_armour_break_on_hit": 128
+   }
+  },
+  {
+   "effect_id": "ResonatingShieldPlayer",
+   "level": 12,
+   "part": 1,
+   "stats": {
+    "apply_X_armour_break_on_hit": 179
+   }
+  },
+  {
+   "effect_id": "ResonatingShieldPlayer",
+   "level": 13,
+   "part": 1,
+   "stats": {
+    "apply_X_armour_break_on_hit": 262
+   }
+  },
+  {
+   "effect_id": "ResonatingShieldPlayer",
+   "level": 14,
+   "part": 1,
+   "stats": {
+    "apply_X_armour_break_on_hit": 380
+   }
+  },
+  {
+   "effect_id": "ResonatingShieldPlayer",
+   "level": 15,
+   "part": 1,
+   "stats": {
+    "apply_X_armour_break_on_hit": 545
+   }
+  },
+  {
+   "effect_id": "ResonatingShieldPlayer",
+   "level": 16,
+   "part": 1,
+   "stats": {
+    "apply_X_armour_break_on_hit": 732
+   }
+  },
+  {
+   "effect_id": "ResonatingShieldPlayer",
+   "level": 17,
+   "part": 1,
+   "stats": {
+    "apply_X_armour_break_on_hit": 871
+   }
+  },
+  {
+   "effect_id": "ResonatingShieldPlayer",
+   "level": 18,
+   "part": 1,
+   "stats": {
+    "apply_X_armour_break_on_hit": 1034
+   }
+  },
+  {
+   "effect_id": "ResonatingShieldPlayer",
+   "level": 19,
+   "part": 1,
+   "stats": {
+    "apply_X_armour_break_on_hit": 1298
+   }
+  },
+  {
+   "effect_id": "ResonatingShieldPlayer",
+   "level": 20,
+   "part": 1,
+   "stats": {
+    "apply_X_armour_break_on_hit": 1537
+   }
+  },
+  {
+   "effect_id": "ResonatingShieldPlayer",
+   "level": 21,
+   "part": 1,
+   "stats": {
+    "apply_X_armour_break_on_hit": 1625
+   }
+  },
+  {
+   "effect_id": "ResonatingShieldPlayer",
+   "level": 22,
+   "part": 1,
+   "stats": {
+    "apply_X_armour_break_on_hit": 1719
+   }
+  },
+  {
+   "effect_id": "ResonatingShieldPlayer",
+   "level": 23,
+   "part": 1,
+   "stats": {
+    "apply_X_armour_break_on_hit": 1817
+   }
+  },
+  {
+   "effect_id": "ResonatingShieldPlayer",
+   "level": 24,
+   "part": 1,
+   "stats": {
+    "apply_X_armour_break_on_hit": 1921
+   }
+  },
+  {
+   "effect_id": "ResonatingShieldPlayer",
+   "level": 25,
+   "part": 1,
+   "stats": {
+    "apply_X_armour_break_on_hit": 2030
+   }
+  },
+  {
+   "effect_id": "ResonatingShieldPlayer",
+   "level": 26,
+   "part": 1,
+   "stats": {
+    "apply_X_armour_break_on_hit": 2146
+   }
+  },
+  {
+   "effect_id": "ResonatingShieldPlayer",
+   "level": 27,
+   "part": 1,
+   "stats": {
+    "apply_X_armour_break_on_hit": 2267
+   }
+  },
+  {
+   "effect_id": "ResonatingShieldPlayer",
+   "level": 28,
+   "part": 1,
+   "stats": {
+    "apply_X_armour_break_on_hit": 2396
+   }
+  },
+  {
+   "effect_id": "ResonatingShieldPlayer",
+   "level": 29,
+   "part": 1,
+   "stats": {
+    "apply_X_armour_break_on_hit": 2531
+   }
+  },
+  {
+   "effect_id": "ResonatingShieldPlayer",
+   "level": 30,
+   "part": 1,
+   "stats": {
+    "apply_X_armour_break_on_hit": 2674
+   }
+  },
+  {
+   "effect_id": "ResonatingShieldPlayer",
+   "level": 31,
+   "part": 1,
+   "stats": {
+    "apply_X_armour_break_on_hit": 2824
+   }
+  },
+  {
+   "effect_id": "ResonatingShieldPlayer",
+   "level": 32,
+   "part": 1,
+   "stats": {
+    "apply_X_armour_break_on_hit": 2982
+   }
+  },
+  {
+   "effect_id": "ResonatingShieldPlayer",
+   "level": 33,
+   "part": 1,
+   "stats": {
+    "apply_X_armour_break_on_hit": 3149
+   }
+  },
+  {
+   "effect_id": "ResonatingShieldPlayer",
+   "level": 34,
+   "part": 1,
+   "stats": {
+    "apply_X_armour_break_on_hit": 3325
+   }
+  },
+  {
+   "effect_id": "ResonatingShieldPlayer",
+   "level": 35,
+   "part": 1,
+   "stats": {
+    "apply_X_armour_break_on_hit": 3510
+   }
+  },
+  {
+   "effect_id": "ResonatingShieldPlayer",
+   "level": 36,
+   "part": 1,
+   "stats": {
+    "apply_X_armour_break_on_hit": 3706
+   }
+  },
+  {
+   "effect_id": "ResonatingShieldPlayer",
+   "level": 37,
+   "part": 1,
+   "stats": {
+    "apply_X_armour_break_on_hit": 3912
+   }
+  },
+  {
+   "effect_id": "ResonatingShieldPlayer",
+   "level": 38,
+   "part": 1,
+   "stats": {
+    "apply_X_armour_break_on_hit": 4128
+   }
+  },
+  {
+   "effect_id": "ResonatingShieldPlayer",
+   "level": 39,
+   "part": 1,
+   "stats": {
+    "apply_X_armour_break_on_hit": 4344
+   }
+  },
+  {
+   "effect_id": "ResonatingShieldPlayer",
+   "level": 40,
+   "part": 1,
+   "stats": {
+    "apply_X_armour_break_on_hit": 4568
+   }
+  },
+  {
+   "effect_id": "ShatteringConcoctionPlayer",
+   "level": 1,
+   "part": 1,
+   "stats": {
+    "inflict_all_exposure_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "ShatteringConcoctionPlayer",
+   "level": 2,
+   "part": 1,
+   "stats": {
+    "inflict_all_exposure_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "ShatteringConcoctionPlayer",
+   "level": 3,
+   "part": 1,
+   "stats": {
+    "inflict_all_exposure_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "ShatteringConcoctionPlayer",
+   "level": 4,
+   "part": 1,
+   "stats": {
+    "inflict_all_exposure_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "ShatteringConcoctionPlayer",
+   "level": 5,
+   "part": 1,
+   "stats": {
+    "inflict_all_exposure_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "ShatteringConcoctionPlayer",
+   "level": 6,
+   "part": 1,
+   "stats": {
+    "inflict_all_exposure_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "ShatteringConcoctionPlayer",
+   "level": 7,
+   "part": 1,
+   "stats": {
+    "inflict_all_exposure_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "ShatteringConcoctionPlayer",
+   "level": 8,
+   "part": 1,
+   "stats": {
+    "inflict_all_exposure_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "ShatteringConcoctionPlayer",
+   "level": 9,
+   "part": 1,
+   "stats": {
+    "inflict_all_exposure_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "ShatteringConcoctionPlayer",
+   "level": 10,
+   "part": 1,
+   "stats": {
+    "inflict_all_exposure_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "ShatteringConcoctionPlayer",
+   "level": 11,
+   "part": 1,
+   "stats": {
+    "inflict_all_exposure_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "ShatteringConcoctionPlayer",
+   "level": 12,
+   "part": 1,
+   "stats": {
+    "inflict_all_exposure_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "ShatteringConcoctionPlayer",
+   "level": 13,
+   "part": 1,
+   "stats": {
+    "inflict_all_exposure_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "ShatteringConcoctionPlayer",
+   "level": 14,
+   "part": 1,
+   "stats": {
+    "inflict_all_exposure_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "ShatteringConcoctionPlayer",
+   "level": 15,
+   "part": 1,
+   "stats": {
+    "inflict_all_exposure_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "ShatteringConcoctionPlayer",
+   "level": 16,
+   "part": 1,
+   "stats": {
+    "inflict_all_exposure_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "ShatteringConcoctionPlayer",
+   "level": 17,
+   "part": 1,
+   "stats": {
+    "inflict_all_exposure_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "ShatteringConcoctionPlayer",
+   "level": 18,
+   "part": 1,
+   "stats": {
+    "inflict_all_exposure_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "ShatteringConcoctionPlayer",
+   "level": 19,
+   "part": 1,
+   "stats": {
+    "inflict_all_exposure_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "ShatteringConcoctionPlayer",
+   "level": 20,
+   "part": 1,
+   "stats": {
+    "inflict_all_exposure_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "ShatteringConcoctionPlayer",
+   "level": 21,
+   "part": 1,
+   "stats": {
+    "inflict_all_exposure_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "ShatteringConcoctionPlayer",
+   "level": 22,
+   "part": 1,
+   "stats": {
+    "inflict_all_exposure_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "ShatteringConcoctionPlayer",
+   "level": 23,
+   "part": 1,
+   "stats": {
+    "inflict_all_exposure_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "ShatteringConcoctionPlayer",
+   "level": 24,
+   "part": 1,
+   "stats": {
+    "inflict_all_exposure_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "ShatteringConcoctionPlayer",
+   "level": 25,
+   "part": 1,
+   "stats": {
+    "inflict_all_exposure_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "ShatteringConcoctionPlayer",
+   "level": 26,
+   "part": 1,
+   "stats": {
+    "inflict_all_exposure_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "ShatteringConcoctionPlayer",
+   "level": 27,
+   "part": 1,
+   "stats": {
+    "inflict_all_exposure_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "ShatteringConcoctionPlayer",
+   "level": 28,
+   "part": 1,
+   "stats": {
+    "inflict_all_exposure_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "ShatteringConcoctionPlayer",
+   "level": 29,
+   "part": 1,
+   "stats": {
+    "inflict_all_exposure_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "ShatteringConcoctionPlayer",
+   "level": 30,
+   "part": 1,
+   "stats": {
+    "inflict_all_exposure_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "ShatteringConcoctionPlayer",
+   "level": 31,
+   "part": 1,
+   "stats": {
+    "inflict_all_exposure_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "ShatteringConcoctionPlayer",
+   "level": 32,
+   "part": 1,
+   "stats": {
+    "inflict_all_exposure_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "ShatteringConcoctionPlayer",
+   "level": 33,
+   "part": 1,
+   "stats": {
+    "inflict_all_exposure_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "ShatteringConcoctionPlayer",
+   "level": 34,
+   "part": 1,
+   "stats": {
+    "inflict_all_exposure_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "ShatteringConcoctionPlayer",
+   "level": 35,
+   "part": 1,
+   "stats": {
+    "inflict_all_exposure_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "ShatteringConcoctionPlayer",
+   "level": 36,
+   "part": 1,
+   "stats": {
+    "inflict_all_exposure_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "ShatteringConcoctionPlayer",
+   "level": 37,
+   "part": 1,
+   "stats": {
+    "inflict_all_exposure_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "ShatteringConcoctionPlayer",
+   "level": 38,
+   "part": 1,
+   "stats": {
+    "inflict_all_exposure_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "ShatteringConcoctionPlayer",
+   "level": 39,
+   "part": 1,
+   "stats": {
+    "inflict_all_exposure_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "ShatteringConcoctionPlayer",
+   "level": 40,
+   "part": 1,
+   "stats": {
+    "inflict_all_exposure_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "SmashToSmithereensPlayer",
+   "level": 1,
+   "part": 1,
+   "stats": {
+    "armour_break_fire_damage_%_dealt_as_armour_break": 200
+   }
+  },
+  {
+   "effect_id": "SmashToSmithereensPlayer",
+   "level": 2,
+   "part": 1,
+   "stats": {
+    "armour_break_fire_damage_%_dealt_as_armour_break": 200
+   }
+  },
+  {
+   "effect_id": "SmashToSmithereensPlayer",
+   "level": 3,
+   "part": 1,
+   "stats": {
+    "armour_break_fire_damage_%_dealt_as_armour_break": 200
+   }
+  },
+  {
+   "effect_id": "SmashToSmithereensPlayer",
+   "level": 4,
+   "part": 1,
+   "stats": {
+    "armour_break_fire_damage_%_dealt_as_armour_break": 200
+   }
+  },
+  {
+   "effect_id": "SmashToSmithereensPlayer",
+   "level": 5,
+   "part": 1,
+   "stats": {
+    "armour_break_fire_damage_%_dealt_as_armour_break": 200
+   }
+  },
+  {
+   "effect_id": "SmashToSmithereensPlayer",
+   "level": 6,
+   "part": 1,
+   "stats": {
+    "armour_break_fire_damage_%_dealt_as_armour_break": 200
+   }
+  },
+  {
+   "effect_id": "SmashToSmithereensPlayer",
+   "level": 7,
+   "part": 1,
+   "stats": {
+    "armour_break_fire_damage_%_dealt_as_armour_break": 200
+   }
+  },
+  {
+   "effect_id": "SmashToSmithereensPlayer",
+   "level": 8,
+   "part": 1,
+   "stats": {
+    "armour_break_fire_damage_%_dealt_as_armour_break": 200
+   }
+  },
+  {
+   "effect_id": "SmashToSmithereensPlayer",
+   "level": 9,
+   "part": 1,
+   "stats": {
+    "armour_break_fire_damage_%_dealt_as_armour_break": 200
+   }
+  },
+  {
+   "effect_id": "SmashToSmithereensPlayer",
+   "level": 10,
+   "part": 1,
+   "stats": {
+    "armour_break_fire_damage_%_dealt_as_armour_break": 200
+   }
+  },
+  {
+   "effect_id": "SmashToSmithereensPlayer",
+   "level": 11,
+   "part": 1,
+   "stats": {
+    "armour_break_fire_damage_%_dealt_as_armour_break": 200
+   }
+  },
+  {
+   "effect_id": "SmashToSmithereensPlayer",
+   "level": 12,
+   "part": 1,
+   "stats": {
+    "armour_break_fire_damage_%_dealt_as_armour_break": 200
+   }
+  },
+  {
+   "effect_id": "SmashToSmithereensPlayer",
+   "level": 13,
+   "part": 1,
+   "stats": {
+    "armour_break_fire_damage_%_dealt_as_armour_break": 200
+   }
+  },
+  {
+   "effect_id": "SmashToSmithereensPlayer",
+   "level": 14,
+   "part": 1,
+   "stats": {
+    "armour_break_fire_damage_%_dealt_as_armour_break": 200
+   }
+  },
+  {
+   "effect_id": "SmashToSmithereensPlayer",
+   "level": 15,
+   "part": 1,
+   "stats": {
+    "armour_break_fire_damage_%_dealt_as_armour_break": 200
+   }
+  },
+  {
+   "effect_id": "SmashToSmithereensPlayer",
+   "level": 16,
+   "part": 1,
+   "stats": {
+    "armour_break_fire_damage_%_dealt_as_armour_break": 200
+   }
+  },
+  {
+   "effect_id": "SmashToSmithereensPlayer",
+   "level": 17,
+   "part": 1,
+   "stats": {
+    "armour_break_fire_damage_%_dealt_as_armour_break": 200
+   }
+  },
+  {
+   "effect_id": "SmashToSmithereensPlayer",
+   "level": 18,
+   "part": 1,
+   "stats": {
+    "armour_break_fire_damage_%_dealt_as_armour_break": 200
+   }
+  },
+  {
+   "effect_id": "SmashToSmithereensPlayer",
+   "level": 19,
+   "part": 1,
+   "stats": {
+    "armour_break_fire_damage_%_dealt_as_armour_break": 200
+   }
+  },
+  {
+   "effect_id": "SmashToSmithereensPlayer",
+   "level": 20,
+   "part": 1,
+   "stats": {
+    "armour_break_fire_damage_%_dealt_as_armour_break": 200
+   }
+  },
+  {
+   "effect_id": "SmashToSmithereensPlayer",
+   "level": 21,
+   "part": 1,
+   "stats": {
+    "armour_break_fire_damage_%_dealt_as_armour_break": 200
+   }
+  },
+  {
+   "effect_id": "SmashToSmithereensPlayer",
+   "level": 22,
+   "part": 1,
+   "stats": {
+    "armour_break_fire_damage_%_dealt_as_armour_break": 200
+   }
+  },
+  {
+   "effect_id": "SmashToSmithereensPlayer",
+   "level": 23,
+   "part": 1,
+   "stats": {
+    "armour_break_fire_damage_%_dealt_as_armour_break": 200
+   }
+  },
+  {
+   "effect_id": "SmashToSmithereensPlayer",
+   "level": 24,
+   "part": 1,
+   "stats": {
+    "armour_break_fire_damage_%_dealt_as_armour_break": 200
+   }
+  },
+  {
+   "effect_id": "SmashToSmithereensPlayer",
+   "level": 25,
+   "part": 1,
+   "stats": {
+    "armour_break_fire_damage_%_dealt_as_armour_break": 200
+   }
+  },
+  {
+   "effect_id": "SmashToSmithereensPlayer",
+   "level": 26,
+   "part": 1,
+   "stats": {
+    "armour_break_fire_damage_%_dealt_as_armour_break": 200
+   }
+  },
+  {
+   "effect_id": "SmashToSmithereensPlayer",
+   "level": 27,
+   "part": 1,
+   "stats": {
+    "armour_break_fire_damage_%_dealt_as_armour_break": 200
+   }
+  },
+  {
+   "effect_id": "SmashToSmithereensPlayer",
+   "level": 28,
+   "part": 1,
+   "stats": {
+    "armour_break_fire_damage_%_dealt_as_armour_break": 200
+   }
+  },
+  {
+   "effect_id": "SmashToSmithereensPlayer",
+   "level": 29,
+   "part": 1,
+   "stats": {
+    "armour_break_fire_damage_%_dealt_as_armour_break": 200
+   }
+  },
+  {
+   "effect_id": "SmashToSmithereensPlayer",
+   "level": 30,
+   "part": 1,
+   "stats": {
+    "armour_break_fire_damage_%_dealt_as_armour_break": 200
+   }
+  },
+  {
+   "effect_id": "SmashToSmithereensPlayer",
+   "level": 31,
+   "part": 1,
+   "stats": {
+    "armour_break_fire_damage_%_dealt_as_armour_break": 200
+   }
+  },
+  {
+   "effect_id": "SmashToSmithereensPlayer",
+   "level": 32,
+   "part": 1,
+   "stats": {
+    "armour_break_fire_damage_%_dealt_as_armour_break": 200
+   }
+  },
+  {
+   "effect_id": "SmashToSmithereensPlayer",
+   "level": 33,
+   "part": 1,
+   "stats": {
+    "armour_break_fire_damage_%_dealt_as_armour_break": 200
+   }
+  },
+  {
+   "effect_id": "SmashToSmithereensPlayer",
+   "level": 34,
+   "part": 1,
+   "stats": {
+    "armour_break_fire_damage_%_dealt_as_armour_break": 200
+   }
+  },
+  {
+   "effect_id": "SmashToSmithereensPlayer",
+   "level": 35,
+   "part": 1,
+   "stats": {
+    "armour_break_fire_damage_%_dealt_as_armour_break": 200
+   }
+  },
+  {
+   "effect_id": "SmashToSmithereensPlayer",
+   "level": 36,
+   "part": 1,
+   "stats": {
+    "armour_break_fire_damage_%_dealt_as_armour_break": 200
+   }
+  },
+  {
+   "effect_id": "SmashToSmithereensPlayer",
+   "level": 37,
+   "part": 1,
+   "stats": {
+    "armour_break_fire_damage_%_dealt_as_armour_break": 200
+   }
+  },
+  {
+   "effect_id": "SmashToSmithereensPlayer",
+   "level": 38,
+   "part": 1,
+   "stats": {
+    "armour_break_fire_damage_%_dealt_as_armour_break": 200
+   }
+  },
+  {
+   "effect_id": "SmashToSmithereensPlayer",
+   "level": 39,
+   "part": 1,
+   "stats": {
+    "armour_break_fire_damage_%_dealt_as_armour_break": 200
+   }
+  },
+  {
+   "effect_id": "SmashToSmithereensPlayer",
+   "level": 40,
+   "part": 1,
+   "stats": {
+    "armour_break_fire_damage_%_dealt_as_armour_break": 200
+   }
+  },
+  {
+   "effect_id": "SpearfieldPlayer",
+   "level": 1,
+   "part": 1,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "SpearfieldPlayer",
+   "level": 2,
+   "part": 1,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "SpearfieldPlayer",
+   "level": 3,
+   "part": 1,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "SpearfieldPlayer",
+   "level": 4,
+   "part": 1,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "SpearfieldPlayer",
+   "level": 5,
+   "part": 1,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "SpearfieldPlayer",
+   "level": 6,
+   "part": 1,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "SpearfieldPlayer",
+   "level": 7,
+   "part": 1,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "SpearfieldPlayer",
+   "level": 8,
+   "part": 1,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "SpearfieldPlayer",
+   "level": 9,
+   "part": 1,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "SpearfieldPlayer",
+   "level": 10,
+   "part": 1,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "SpearfieldPlayer",
+   "level": 11,
+   "part": 1,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "SpearfieldPlayer",
+   "level": 12,
+   "part": 1,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "SpearfieldPlayer",
+   "level": 13,
+   "part": 1,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "SpearfieldPlayer",
+   "level": 14,
+   "part": 1,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "SpearfieldPlayer",
+   "level": 15,
+   "part": 1,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "SpearfieldPlayer",
+   "level": 16,
+   "part": 1,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "SpearfieldPlayer",
+   "level": 17,
+   "part": 1,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "SpearfieldPlayer",
+   "level": 18,
+   "part": 1,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "SpearfieldPlayer",
+   "level": 19,
+   "part": 1,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "SpearfieldPlayer",
+   "level": 20,
+   "part": 1,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "SpearfieldPlayer",
+   "level": 21,
+   "part": 1,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "SpearfieldPlayer",
+   "level": 22,
+   "part": 1,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "SpearfieldPlayer",
+   "level": 23,
+   "part": 1,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "SpearfieldPlayer",
+   "level": 24,
+   "part": 1,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "SpearfieldPlayer",
+   "level": 25,
+   "part": 1,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "SpearfieldPlayer",
+   "level": 26,
+   "part": 1,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "SpearfieldPlayer",
+   "level": 27,
+   "part": 1,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "SpearfieldPlayer",
+   "level": 28,
+   "part": 1,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "SpearfieldPlayer",
+   "level": 29,
+   "part": 1,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "SpearfieldPlayer",
+   "level": 30,
+   "part": 1,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "SpearfieldPlayer",
+   "level": 31,
+   "part": 1,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "SpearfieldPlayer",
+   "level": 32,
+   "part": 1,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "SpearfieldPlayer",
+   "level": 33,
+   "part": 1,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "SpearfieldPlayer",
+   "level": 34,
+   "part": 1,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "SpearfieldPlayer",
+   "level": 35,
+   "part": 1,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "SpearfieldPlayer",
+   "level": 36,
+   "part": 1,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "SpearfieldPlayer",
+   "level": 37,
+   "part": 1,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "SpearfieldPlayer",
+   "level": 38,
+   "part": 1,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "SpearfieldPlayer",
+   "level": 39,
+   "part": 1,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "SpearfieldPlayer",
+   "level": 40,
+   "part": 1,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "SunderPlayer",
+   "level": 1,
+   "part": 1,
+   "stats": {
+    "cannot_break_armour": 1
+   }
+  },
+  {
+   "effect_id": "SunderPlayer",
+   "level": 2,
+   "part": 1,
+   "stats": {
+    "cannot_break_armour": 1
+   }
+  },
+  {
+   "effect_id": "SunderPlayer",
+   "level": 3,
+   "part": 1,
+   "stats": {
+    "cannot_break_armour": 1
+   }
+  },
+  {
+   "effect_id": "SunderPlayer",
+   "level": 4,
+   "part": 1,
+   "stats": {
+    "cannot_break_armour": 1
+   }
+  },
+  {
+   "effect_id": "SunderPlayer",
+   "level": 5,
+   "part": 1,
+   "stats": {
+    "cannot_break_armour": 1
+   }
+  },
+  {
+   "effect_id": "SunderPlayer",
+   "level": 6,
+   "part": 1,
+   "stats": {
+    "cannot_break_armour": 1
+   }
+  },
+  {
+   "effect_id": "SunderPlayer",
+   "level": 7,
+   "part": 1,
+   "stats": {
+    "cannot_break_armour": 1
+   }
+  },
+  {
+   "effect_id": "SunderPlayer",
+   "level": 8,
+   "part": 1,
+   "stats": {
+    "cannot_break_armour": 1
+   }
+  },
+  {
+   "effect_id": "SunderPlayer",
+   "level": 9,
+   "part": 1,
+   "stats": {
+    "cannot_break_armour": 1
+   }
+  },
+  {
+   "effect_id": "SunderPlayer",
+   "level": 10,
+   "part": 1,
+   "stats": {
+    "cannot_break_armour": 1
+   }
+  },
+  {
+   "effect_id": "SunderPlayer",
+   "level": 11,
+   "part": 1,
+   "stats": {
+    "cannot_break_armour": 1
+   }
+  },
+  {
+   "effect_id": "SunderPlayer",
+   "level": 12,
+   "part": 1,
+   "stats": {
+    "cannot_break_armour": 1
+   }
+  },
+  {
+   "effect_id": "SunderPlayer",
+   "level": 13,
+   "part": 1,
+   "stats": {
+    "cannot_break_armour": 1
+   }
+  },
+  {
+   "effect_id": "SunderPlayer",
+   "level": 14,
+   "part": 1,
+   "stats": {
+    "cannot_break_armour": 1
+   }
+  },
+  {
+   "effect_id": "SunderPlayer",
+   "level": 15,
+   "part": 1,
+   "stats": {
+    "cannot_break_armour": 1
+   }
+  },
+  {
+   "effect_id": "SunderPlayer",
+   "level": 16,
+   "part": 1,
+   "stats": {
+    "cannot_break_armour": 1
+   }
+  },
+  {
+   "effect_id": "SunderPlayer",
+   "level": 17,
+   "part": 1,
+   "stats": {
+    "cannot_break_armour": 1
+   }
+  },
+  {
+   "effect_id": "SunderPlayer",
+   "level": 18,
+   "part": 1,
+   "stats": {
+    "cannot_break_armour": 1
+   }
+  },
+  {
+   "effect_id": "SunderPlayer",
+   "level": 19,
+   "part": 1,
+   "stats": {
+    "cannot_break_armour": 1
+   }
+  },
+  {
+   "effect_id": "SunderPlayer",
+   "level": 20,
+   "part": 1,
+   "stats": {
+    "cannot_break_armour": 1
+   }
+  },
+  {
+   "effect_id": "SunderPlayer",
+   "level": 21,
+   "part": 1,
+   "stats": {
+    "cannot_break_armour": 1
+   }
+  },
+  {
+   "effect_id": "SunderPlayer",
+   "level": 22,
+   "part": 1,
+   "stats": {
+    "cannot_break_armour": 1
+   }
+  },
+  {
+   "effect_id": "SunderPlayer",
+   "level": 23,
+   "part": 1,
+   "stats": {
+    "cannot_break_armour": 1
+   }
+  },
+  {
+   "effect_id": "SunderPlayer",
+   "level": 24,
+   "part": 1,
+   "stats": {
+    "cannot_break_armour": 1
+   }
+  },
+  {
+   "effect_id": "SunderPlayer",
+   "level": 25,
+   "part": 1,
+   "stats": {
+    "cannot_break_armour": 1
+   }
+  },
+  {
+   "effect_id": "SunderPlayer",
+   "level": 26,
+   "part": 1,
+   "stats": {
+    "cannot_break_armour": 1
+   }
+  },
+  {
+   "effect_id": "SunderPlayer",
+   "level": 27,
+   "part": 1,
+   "stats": {
+    "cannot_break_armour": 1
+   }
+  },
+  {
+   "effect_id": "SunderPlayer",
+   "level": 28,
+   "part": 1,
+   "stats": {
+    "cannot_break_armour": 1
+   }
+  },
+  {
+   "effect_id": "SunderPlayer",
+   "level": 29,
+   "part": 1,
+   "stats": {
+    "cannot_break_armour": 1
+   }
+  },
+  {
+   "effect_id": "SunderPlayer",
+   "level": 30,
+   "part": 1,
+   "stats": {
+    "cannot_break_armour": 1
+   }
+  },
+  {
+   "effect_id": "SunderPlayer",
+   "level": 31,
+   "part": 1,
+   "stats": {
+    "cannot_break_armour": 1
+   }
+  },
+  {
+   "effect_id": "SunderPlayer",
+   "level": 32,
+   "part": 1,
+   "stats": {
+    "cannot_break_armour": 1
+   }
+  },
+  {
+   "effect_id": "SunderPlayer",
+   "level": 33,
+   "part": 1,
+   "stats": {
+    "cannot_break_armour": 1
+   }
+  },
+  {
+   "effect_id": "SunderPlayer",
+   "level": 34,
+   "part": 1,
+   "stats": {
+    "cannot_break_armour": 1
+   }
+  },
+  {
+   "effect_id": "SunderPlayer",
+   "level": 35,
+   "part": 1,
+   "stats": {
+    "cannot_break_armour": 1
+   }
+  },
+  {
+   "effect_id": "SunderPlayer",
+   "level": 36,
+   "part": 1,
+   "stats": {
+    "cannot_break_armour": 1
+   }
+  },
+  {
+   "effect_id": "SunderPlayer",
+   "level": 37,
+   "part": 1,
+   "stats": {
+    "cannot_break_armour": 1
+   }
+  },
+  {
+   "effect_id": "SunderPlayer",
+   "level": 38,
+   "part": 1,
+   "stats": {
+    "cannot_break_armour": 1
+   }
+  },
+  {
+   "effect_id": "SunderPlayer",
+   "level": 39,
+   "part": 1,
+   "stats": {
+    "cannot_break_armour": 1
+   }
+  },
+  {
+   "effect_id": "SunderPlayer",
+   "level": 40,
+   "part": 1,
+   "stats": {
+    "cannot_break_armour": 1
+   }
+  },
+  {
+   "effect_id": "TwisterPlayer",
+   "level": 1,
+   "part": 1,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "TwisterPlayer",
+   "level": 2,
+   "part": 1,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "TwisterPlayer",
+   "level": 3,
+   "part": 1,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "TwisterPlayer",
+   "level": 4,
+   "part": 1,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "TwisterPlayer",
+   "level": 5,
+   "part": 1,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "TwisterPlayer",
+   "level": 6,
+   "part": 1,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "TwisterPlayer",
+   "level": 7,
+   "part": 1,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "TwisterPlayer",
+   "level": 8,
+   "part": 1,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "TwisterPlayer",
+   "level": 9,
+   "part": 1,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "TwisterPlayer",
+   "level": 10,
+   "part": 1,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "TwisterPlayer",
+   "level": 11,
+   "part": 1,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "TwisterPlayer",
+   "level": 12,
+   "part": 1,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "TwisterPlayer",
+   "level": 13,
+   "part": 1,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "TwisterPlayer",
+   "level": 14,
+   "part": 1,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "TwisterPlayer",
+   "level": 15,
+   "part": 1,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "TwisterPlayer",
+   "level": 16,
+   "part": 1,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "TwisterPlayer",
+   "level": 17,
+   "part": 1,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "TwisterPlayer",
+   "level": 18,
+   "part": 1,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "TwisterPlayer",
+   "level": 19,
+   "part": 1,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "TwisterPlayer",
+   "level": 20,
+   "part": 1,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "TwisterPlayer",
+   "level": 21,
+   "part": 1,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "TwisterPlayer",
+   "level": 22,
+   "part": 1,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "TwisterPlayer",
+   "level": 23,
+   "part": 1,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "TwisterPlayer",
+   "level": 24,
+   "part": 1,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "TwisterPlayer",
+   "level": 25,
+   "part": 1,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "TwisterPlayer",
+   "level": 26,
+   "part": 1,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "TwisterPlayer",
+   "level": 27,
+   "part": 1,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "TwisterPlayer",
+   "level": 28,
+   "part": 1,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "TwisterPlayer",
+   "level": 29,
+   "part": 1,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "TwisterPlayer",
+   "level": 30,
+   "part": 1,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "TwisterPlayer",
+   "level": 31,
+   "part": 1,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "TwisterPlayer",
+   "level": 32,
+   "part": 1,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "TwisterPlayer",
+   "level": 33,
+   "part": 1,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "TwisterPlayer",
+   "level": 34,
+   "part": 1,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "TwisterPlayer",
+   "level": 35,
+   "part": 1,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "TwisterPlayer",
+   "level": 36,
+   "part": 1,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "TwisterPlayer",
+   "level": 37,
+   "part": 1,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "TwisterPlayer",
+   "level": 38,
+   "part": 1,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "TwisterPlayer",
+   "level": 39,
+   "part": 1,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "TwisterPlayer",
+   "level": 40,
+   "part": 1,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "BonespearFieldPlayer",
+   "level": 1,
+   "part": 2,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "BonespearFieldPlayer",
+   "level": 2,
+   "part": 2,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "BonespearFieldPlayer",
+   "level": 3,
+   "part": 2,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "BonespearFieldPlayer",
+   "level": 4,
+   "part": 2,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "BonespearFieldPlayer",
+   "level": 5,
+   "part": 2,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "BonespearFieldPlayer",
+   "level": 6,
+   "part": 2,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "BonespearFieldPlayer",
+   "level": 7,
+   "part": 2,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "BonespearFieldPlayer",
+   "level": 8,
+   "part": 2,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "BonespearFieldPlayer",
+   "level": 9,
+   "part": 2,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "BonespearFieldPlayer",
+   "level": 10,
+   "part": 2,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "BonespearFieldPlayer",
+   "level": 11,
+   "part": 2,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "BonespearFieldPlayer",
+   "level": 12,
+   "part": 2,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "BonespearFieldPlayer",
+   "level": 13,
+   "part": 2,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "BonespearFieldPlayer",
+   "level": 14,
+   "part": 2,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "BonespearFieldPlayer",
+   "level": 15,
+   "part": 2,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "BonespearFieldPlayer",
+   "level": 16,
+   "part": 2,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "BonespearFieldPlayer",
+   "level": 17,
+   "part": 2,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "BonespearFieldPlayer",
+   "level": 18,
+   "part": 2,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "BonespearFieldPlayer",
+   "level": 19,
+   "part": 2,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "BonespearFieldPlayer",
+   "level": 20,
+   "part": 2,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "BonespearFieldPlayer",
+   "level": 21,
+   "part": 2,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "BonespearFieldPlayer",
+   "level": 22,
+   "part": 2,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "BonespearFieldPlayer",
+   "level": 23,
+   "part": 2,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "BonespearFieldPlayer",
+   "level": 24,
+   "part": 2,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "BonespearFieldPlayer",
+   "level": 25,
+   "part": 2,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "BonespearFieldPlayer",
+   "level": 26,
+   "part": 2,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "BonespearFieldPlayer",
+   "level": 27,
+   "part": 2,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "BonespearFieldPlayer",
+   "level": 28,
+   "part": 2,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "BonespearFieldPlayer",
+   "level": 29,
+   "part": 2,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "BonespearFieldPlayer",
+   "level": 30,
+   "part": 2,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "BonespearFieldPlayer",
+   "level": 31,
+   "part": 2,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "BonespearFieldPlayer",
+   "level": 32,
+   "part": 2,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "BonespearFieldPlayer",
+   "level": 33,
+   "part": 2,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "BonespearFieldPlayer",
+   "level": 34,
+   "part": 2,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "BonespearFieldPlayer",
+   "level": 35,
+   "part": 2,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "BonespearFieldPlayer",
+   "level": 36,
+   "part": 2,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "BonespearFieldPlayer",
+   "level": 37,
+   "part": 2,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "BonespearFieldPlayer",
+   "level": 38,
+   "part": 2,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "BonespearFieldPlayer",
+   "level": 39,
+   "part": 2,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "BonespearFieldPlayer",
+   "level": 40,
+   "part": 2,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "ChannelledSandScourPlayer",
+   "level": 1,
+   "part": 2,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "ChannelledSandScourPlayer",
+   "level": 2,
+   "part": 2,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "ChannelledSandScourPlayer",
+   "level": 3,
+   "part": 2,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "ChannelledSandScourPlayer",
+   "level": 4,
+   "part": 2,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "ChannelledSandScourPlayer",
+   "level": 5,
+   "part": 2,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "ChannelledSandScourPlayer",
+   "level": 6,
+   "part": 2,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "ChannelledSandScourPlayer",
+   "level": 7,
+   "part": 2,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "ChannelledSandScourPlayer",
+   "level": 8,
+   "part": 2,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "ChannelledSandScourPlayer",
+   "level": 9,
+   "part": 2,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "ChannelledSandScourPlayer",
+   "level": 10,
+   "part": 2,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "ChannelledSandScourPlayer",
+   "level": 11,
+   "part": 2,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "ChannelledSandScourPlayer",
+   "level": 12,
+   "part": 2,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "ChannelledSandScourPlayer",
+   "level": 13,
+   "part": 2,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "ChannelledSandScourPlayer",
+   "level": 14,
+   "part": 2,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "ChannelledSandScourPlayer",
+   "level": 15,
+   "part": 2,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "ChannelledSandScourPlayer",
+   "level": 16,
+   "part": 2,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "ChannelledSandScourPlayer",
+   "level": 17,
+   "part": 2,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "ChannelledSandScourPlayer",
+   "level": 18,
+   "part": 2,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "ChannelledSandScourPlayer",
+   "level": 19,
+   "part": 2,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "ChannelledSandScourPlayer",
+   "level": 20,
+   "part": 2,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "ChannelledSandScourPlayer",
+   "level": 21,
+   "part": 2,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "ChannelledSandScourPlayer",
+   "level": 22,
+   "part": 2,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "ChannelledSandScourPlayer",
+   "level": 23,
+   "part": 2,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "ChannelledSandScourPlayer",
+   "level": 24,
+   "part": 2,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "ChannelledSandScourPlayer",
+   "level": 25,
+   "part": 2,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "ChannelledSandScourPlayer",
+   "level": 26,
+   "part": 2,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "ChannelledSandScourPlayer",
+   "level": 27,
+   "part": 2,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "ChannelledSandScourPlayer",
+   "level": 28,
+   "part": 2,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "ChannelledSandScourPlayer",
+   "level": 29,
+   "part": 2,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "ChannelledSandScourPlayer",
+   "level": 30,
+   "part": 2,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "ChannelledSandScourPlayer",
+   "level": 31,
+   "part": 2,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "ChannelledSandScourPlayer",
+   "level": 32,
+   "part": 2,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "ChannelledSandScourPlayer",
+   "level": 33,
+   "part": 2,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "ChannelledSandScourPlayer",
+   "level": 34,
+   "part": 2,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "ChannelledSandScourPlayer",
+   "level": 35,
+   "part": 2,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "ChannelledSandScourPlayer",
+   "level": 36,
+   "part": 2,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "ChannelledSandScourPlayer",
+   "level": 37,
+   "part": 2,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "ChannelledSandScourPlayer",
+   "level": 38,
+   "part": 2,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "ChannelledSandScourPlayer",
+   "level": 39,
+   "part": 2,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "ChannelledSandScourPlayer",
+   "level": 40,
+   "part": 2,
+   "stats": {
+    "global_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "PerfectSquallPlayer",
+   "level": 1,
+   "part": 2,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "PerfectSquallPlayer",
+   "level": 1,
+   "part": 3,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "PerfectSquallPlayer",
+   "level": 2,
+   "part": 2,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "PerfectSquallPlayer",
+   "level": 2,
+   "part": 3,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "PerfectSquallPlayer",
+   "level": 3,
+   "part": 2,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "PerfectSquallPlayer",
+   "level": 3,
+   "part": 3,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "PerfectSquallPlayer",
+   "level": 4,
+   "part": 2,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "PerfectSquallPlayer",
+   "level": 4,
+   "part": 3,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "PerfectSquallPlayer",
+   "level": 5,
+   "part": 2,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "PerfectSquallPlayer",
+   "level": 5,
+   "part": 3,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "PerfectSquallPlayer",
+   "level": 6,
+   "part": 2,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "PerfectSquallPlayer",
+   "level": 6,
+   "part": 3,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "PerfectSquallPlayer",
+   "level": 7,
+   "part": 2,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "PerfectSquallPlayer",
+   "level": 7,
+   "part": 3,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "PerfectSquallPlayer",
+   "level": 8,
+   "part": 2,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "PerfectSquallPlayer",
+   "level": 8,
+   "part": 3,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "PerfectSquallPlayer",
+   "level": 9,
+   "part": 2,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "PerfectSquallPlayer",
+   "level": 9,
+   "part": 3,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "PerfectSquallPlayer",
+   "level": 10,
+   "part": 2,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "PerfectSquallPlayer",
+   "level": 10,
+   "part": 3,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "PerfectSquallPlayer",
+   "level": 11,
+   "part": 2,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "PerfectSquallPlayer",
+   "level": 11,
+   "part": 3,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "PerfectSquallPlayer",
+   "level": 12,
+   "part": 2,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "PerfectSquallPlayer",
+   "level": 12,
+   "part": 3,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "PerfectSquallPlayer",
+   "level": 13,
+   "part": 2,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "PerfectSquallPlayer",
+   "level": 13,
+   "part": 3,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "PerfectSquallPlayer",
+   "level": 14,
+   "part": 2,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "PerfectSquallPlayer",
+   "level": 14,
+   "part": 3,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "PerfectSquallPlayer",
+   "level": 15,
+   "part": 2,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "PerfectSquallPlayer",
+   "level": 15,
+   "part": 3,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "PerfectSquallPlayer",
+   "level": 16,
+   "part": 2,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "PerfectSquallPlayer",
+   "level": 16,
+   "part": 3,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "PerfectSquallPlayer",
+   "level": 17,
+   "part": 2,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "PerfectSquallPlayer",
+   "level": 17,
+   "part": 3,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "PerfectSquallPlayer",
+   "level": 18,
+   "part": 2,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "PerfectSquallPlayer",
+   "level": 18,
+   "part": 3,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "PerfectSquallPlayer",
+   "level": 19,
+   "part": 2,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "PerfectSquallPlayer",
+   "level": 19,
+   "part": 3,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "PerfectSquallPlayer",
+   "level": 20,
+   "part": 2,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "PerfectSquallPlayer",
+   "level": 20,
+   "part": 3,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "PerfectSquallPlayer",
+   "level": 21,
+   "part": 2,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "PerfectSquallPlayer",
+   "level": 21,
+   "part": 3,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "PerfectSquallPlayer",
+   "level": 22,
+   "part": 2,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "PerfectSquallPlayer",
+   "level": 22,
+   "part": 3,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "PerfectSquallPlayer",
+   "level": 23,
+   "part": 2,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "PerfectSquallPlayer",
+   "level": 23,
+   "part": 3,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "PerfectSquallPlayer",
+   "level": 24,
+   "part": 2,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "PerfectSquallPlayer",
+   "level": 24,
+   "part": 3,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "PerfectSquallPlayer",
+   "level": 25,
+   "part": 2,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "PerfectSquallPlayer",
+   "level": 25,
+   "part": 3,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "PerfectSquallPlayer",
+   "level": 26,
+   "part": 2,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "PerfectSquallPlayer",
+   "level": 26,
+   "part": 3,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "PerfectSquallPlayer",
+   "level": 27,
+   "part": 2,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "PerfectSquallPlayer",
+   "level": 27,
+   "part": 3,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "PerfectSquallPlayer",
+   "level": 28,
+   "part": 2,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "PerfectSquallPlayer",
+   "level": 28,
+   "part": 3,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "PerfectSquallPlayer",
+   "level": 29,
+   "part": 2,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "PerfectSquallPlayer",
+   "level": 29,
+   "part": 3,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "PerfectSquallPlayer",
+   "level": 30,
+   "part": 2,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "PerfectSquallPlayer",
+   "level": 30,
+   "part": 3,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "PerfectSquallPlayer",
+   "level": 31,
+   "part": 2,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "PerfectSquallPlayer",
+   "level": 31,
+   "part": 3,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "PerfectSquallPlayer",
+   "level": 32,
+   "part": 2,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "PerfectSquallPlayer",
+   "level": 32,
+   "part": 3,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "PerfectSquallPlayer",
+   "level": 33,
+   "part": 2,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "PerfectSquallPlayer",
+   "level": 33,
+   "part": 3,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "PerfectSquallPlayer",
+   "level": 34,
+   "part": 2,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "PerfectSquallPlayer",
+   "level": 34,
+   "part": 3,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "PerfectSquallPlayer",
+   "level": 35,
+   "part": 2,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "PerfectSquallPlayer",
+   "level": 35,
+   "part": 3,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "PerfectSquallPlayer",
+   "level": 36,
+   "part": 2,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "PerfectSquallPlayer",
+   "level": 36,
+   "part": 3,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "PerfectSquallPlayer",
+   "level": 37,
+   "part": 2,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "PerfectSquallPlayer",
+   "level": 37,
+   "part": 3,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "PerfectSquallPlayer",
+   "level": 38,
+   "part": 2,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "PerfectSquallPlayer",
+   "level": 38,
+   "part": 3,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "PerfectSquallPlayer",
+   "level": 39,
+   "part": 2,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "PerfectSquallPlayer",
+   "level": 39,
+   "part": 3,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "PerfectSquallPlayer",
+   "level": 40,
+   "part": 2,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "PerfectSquallPlayer",
+   "level": 40,
+   "part": 3,
+   "stats": {
+    "attacks_chance_to_blind_on_hit_%": 100
+   }
+  },
+  {
+   "effect_id": "PrimalStrikesPlayer",
+   "level": 1,
+   "part": 3,
+   "stats": {
+    "all_exposure_on_hit_magnitude": 50
+   }
+  },
+  {
+   "effect_id": "PrimalStrikesPlayer",
+   "level": 2,
+   "part": 3,
+   "stats": {
+    "all_exposure_on_hit_magnitude": 50
+   }
+  },
+  {
+   "effect_id": "PrimalStrikesPlayer",
+   "level": 3,
+   "part": 3,
+   "stats": {
+    "all_exposure_on_hit_magnitude": 50
+   }
+  },
+  {
+   "effect_id": "PrimalStrikesPlayer",
+   "level": 4,
+   "part": 3,
+   "stats": {
+    "all_exposure_on_hit_magnitude": 50
+   }
+  },
+  {
+   "effect_id": "PrimalStrikesPlayer",
+   "level": 5,
+   "part": 3,
+   "stats": {
+    "all_exposure_on_hit_magnitude": 50
+   }
+  },
+  {
+   "effect_id": "PrimalStrikesPlayer",
+   "level": 6,
+   "part": 3,
+   "stats": {
+    "all_exposure_on_hit_magnitude": 50
+   }
+  },
+  {
+   "effect_id": "PrimalStrikesPlayer",
+   "level": 7,
+   "part": 3,
+   "stats": {
+    "all_exposure_on_hit_magnitude": 50
+   }
+  },
+  {
+   "effect_id": "PrimalStrikesPlayer",
+   "level": 8,
+   "part": 3,
+   "stats": {
+    "all_exposure_on_hit_magnitude": 50
+   }
+  },
+  {
+   "effect_id": "PrimalStrikesPlayer",
+   "level": 9,
+   "part": 3,
+   "stats": {
+    "all_exposure_on_hit_magnitude": 50
+   }
+  },
+  {
+   "effect_id": "PrimalStrikesPlayer",
+   "level": 10,
+   "part": 3,
+   "stats": {
+    "all_exposure_on_hit_magnitude": 50
+   }
+  },
+  {
+   "effect_id": "PrimalStrikesPlayer",
+   "level": 11,
+   "part": 3,
+   "stats": {
+    "all_exposure_on_hit_magnitude": 50
+   }
+  },
+  {
+   "effect_id": "PrimalStrikesPlayer",
+   "level": 12,
+   "part": 3,
+   "stats": {
+    "all_exposure_on_hit_magnitude": 50
+   }
+  },
+  {
+   "effect_id": "PrimalStrikesPlayer",
+   "level": 13,
+   "part": 3,
+   "stats": {
+    "all_exposure_on_hit_magnitude": 50
+   }
+  },
+  {
+   "effect_id": "PrimalStrikesPlayer",
+   "level": 14,
+   "part": 3,
+   "stats": {
+    "all_exposure_on_hit_magnitude": 50
+   }
+  },
+  {
+   "effect_id": "PrimalStrikesPlayer",
+   "level": 15,
+   "part": 3,
+   "stats": {
+    "all_exposure_on_hit_magnitude": 50
+   }
+  },
+  {
+   "effect_id": "PrimalStrikesPlayer",
+   "level": 16,
+   "part": 3,
+   "stats": {
+    "all_exposure_on_hit_magnitude": 50
+   }
+  },
+  {
+   "effect_id": "PrimalStrikesPlayer",
+   "level": 17,
+   "part": 3,
+   "stats": {
+    "all_exposure_on_hit_magnitude": 50
+   }
+  },
+  {
+   "effect_id": "PrimalStrikesPlayer",
+   "level": 18,
+   "part": 3,
+   "stats": {
+    "all_exposure_on_hit_magnitude": 50
+   }
+  },
+  {
+   "effect_id": "PrimalStrikesPlayer",
+   "level": 19,
+   "part": 3,
+   "stats": {
+    "all_exposure_on_hit_magnitude": 50
+   }
+  },
+  {
+   "effect_id": "PrimalStrikesPlayer",
+   "level": 20,
+   "part": 3,
+   "stats": {
+    "all_exposure_on_hit_magnitude": 50
+   }
+  },
+  {
+   "effect_id": "PrimalStrikesPlayer",
+   "level": 21,
+   "part": 3,
+   "stats": {
+    "all_exposure_on_hit_magnitude": 50
+   }
+  },
+  {
+   "effect_id": "PrimalStrikesPlayer",
+   "level": 22,
+   "part": 3,
+   "stats": {
+    "all_exposure_on_hit_magnitude": 50
+   }
+  },
+  {
+   "effect_id": "PrimalStrikesPlayer",
+   "level": 23,
+   "part": 3,
+   "stats": {
+    "all_exposure_on_hit_magnitude": 50
+   }
+  },
+  {
+   "effect_id": "PrimalStrikesPlayer",
+   "level": 24,
+   "part": 3,
+   "stats": {
+    "all_exposure_on_hit_magnitude": 50
+   }
+  },
+  {
+   "effect_id": "PrimalStrikesPlayer",
+   "level": 25,
+   "part": 3,
+   "stats": {
+    "all_exposure_on_hit_magnitude": 50
+   }
+  },
+  {
+   "effect_id": "PrimalStrikesPlayer",
+   "level": 26,
+   "part": 3,
+   "stats": {
+    "all_exposure_on_hit_magnitude": 50
+   }
+  },
+  {
+   "effect_id": "PrimalStrikesPlayer",
+   "level": 27,
+   "part": 3,
+   "stats": {
+    "all_exposure_on_hit_magnitude": 50
+   }
+  },
+  {
+   "effect_id": "PrimalStrikesPlayer",
+   "level": 28,
+   "part": 3,
+   "stats": {
+    "all_exposure_on_hit_magnitude": 50
+   }
+  },
+  {
+   "effect_id": "PrimalStrikesPlayer",
+   "level": 29,
+   "part": 3,
+   "stats": {
+    "all_exposure_on_hit_magnitude": 50
+   }
+  },
+  {
+   "effect_id": "PrimalStrikesPlayer",
+   "level": 30,
+   "part": 3,
+   "stats": {
+    "all_exposure_on_hit_magnitude": 50
+   }
+  },
+  {
+   "effect_id": "PrimalStrikesPlayer",
+   "level": 31,
+   "part": 3,
+   "stats": {
+    "all_exposure_on_hit_magnitude": 50
+   }
+  },
+  {
+   "effect_id": "PrimalStrikesPlayer",
+   "level": 32,
+   "part": 3,
+   "stats": {
+    "all_exposure_on_hit_magnitude": 50
+   }
+  },
+  {
+   "effect_id": "PrimalStrikesPlayer",
+   "level": 33,
+   "part": 3,
+   "stats": {
+    "all_exposure_on_hit_magnitude": 50
+   }
+  },
+  {
+   "effect_id": "PrimalStrikesPlayer",
+   "level": 34,
+   "part": 3,
+   "stats": {
+    "all_exposure_on_hit_magnitude": 50
+   }
+  },
+  {
+   "effect_id": "PrimalStrikesPlayer",
+   "level": 35,
+   "part": 3,
+   "stats": {
+    "all_exposure_on_hit_magnitude": 50
+   }
+  },
+  {
+   "effect_id": "PrimalStrikesPlayer",
+   "level": 36,
+   "part": 3,
+   "stats": {
+    "all_exposure_on_hit_magnitude": 50
+   }
+  },
+  {
+   "effect_id": "PrimalStrikesPlayer",
+   "level": 37,
+   "part": 3,
+   "stats": {
+    "all_exposure_on_hit_magnitude": 50
+   }
+  },
+  {
+   "effect_id": "PrimalStrikesPlayer",
+   "level": 38,
+   "part": 3,
+   "stats": {
+    "all_exposure_on_hit_magnitude": 50
+   }
+  },
+  {
+   "effect_id": "PrimalStrikesPlayer",
+   "level": 39,
+   "part": 3,
+   "stats": {
+    "all_exposure_on_hit_magnitude": 50
+   }
+  },
+  {
+   "effect_id": "PrimalStrikesPlayer",
+   "level": 40,
+   "part": 3,
+   "stats": {
+    "all_exposure_on_hit_magnitude": 50
+   }
+  },
+  {
+   "effect_id": "SpearfieldPlayer",
+   "level": 1,
+   "part": 2,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "SpearfieldPlayer",
+   "level": 2,
+   "part": 2,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "SpearfieldPlayer",
+   "level": 3,
+   "part": 2,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "SpearfieldPlayer",
+   "level": 4,
+   "part": 2,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "SpearfieldPlayer",
+   "level": 5,
+   "part": 2,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "SpearfieldPlayer",
+   "level": 6,
+   "part": 2,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "SpearfieldPlayer",
+   "level": 7,
+   "part": 2,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "SpearfieldPlayer",
+   "level": 8,
+   "part": 2,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "SpearfieldPlayer",
+   "level": 9,
+   "part": 2,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "SpearfieldPlayer",
+   "level": 10,
+   "part": 2,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "SpearfieldPlayer",
+   "level": 11,
+   "part": 2,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "SpearfieldPlayer",
+   "level": 12,
+   "part": 2,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "SpearfieldPlayer",
+   "level": 13,
+   "part": 2,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "SpearfieldPlayer",
+   "level": 14,
+   "part": 2,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "SpearfieldPlayer",
+   "level": 15,
+   "part": 2,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "SpearfieldPlayer",
+   "level": 16,
+   "part": 2,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "SpearfieldPlayer",
+   "level": 17,
+   "part": 2,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "SpearfieldPlayer",
+   "level": 18,
+   "part": 2,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "SpearfieldPlayer",
+   "level": 19,
+   "part": 2,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "SpearfieldPlayer",
+   "level": 20,
+   "part": 2,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "SpearfieldPlayer",
+   "level": 21,
+   "part": 2,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "SpearfieldPlayer",
+   "level": 22,
+   "part": 2,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "SpearfieldPlayer",
+   "level": 23,
+   "part": 2,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "SpearfieldPlayer",
+   "level": 24,
+   "part": 2,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "SpearfieldPlayer",
+   "level": 25,
+   "part": 2,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "SpearfieldPlayer",
+   "level": 26,
+   "part": 2,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "SpearfieldPlayer",
+   "level": 27,
+   "part": 2,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "SpearfieldPlayer",
+   "level": 28,
+   "part": 2,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "SpearfieldPlayer",
+   "level": 29,
+   "part": 2,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "SpearfieldPlayer",
+   "level": 30,
+   "part": 2,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "SpearfieldPlayer",
+   "level": 31,
+   "part": 2,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "SpearfieldPlayer",
+   "level": 32,
+   "part": 2,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "SpearfieldPlayer",
+   "level": 33,
+   "part": 2,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "SpearfieldPlayer",
+   "level": 34,
+   "part": 2,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "SpearfieldPlayer",
+   "level": 35,
+   "part": 2,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "SpearfieldPlayer",
+   "level": 36,
+   "part": 2,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "SpearfieldPlayer",
+   "level": 37,
+   "part": 2,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "SpearfieldPlayer",
+   "level": 38,
+   "part": 2,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "SpearfieldPlayer",
+   "level": 39,
+   "part": 2,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "SpearfieldPlayer",
+   "level": 40,
+   "part": 2,
+   "stats": {
+    "global_maim_on_hit": 1
+   }
+  },
+  {
+   "effect_id": "SunderPlayer",
+   "level": 1,
+   "part": 2,
+   "stats": {
+    "cannot_break_armour": 1
+   }
+  },
+  {
+   "effect_id": "SunderPlayer",
+   "level": 2,
+   "part": 2,
+   "stats": {
+    "cannot_break_armour": 1
+   }
+  },
+  {
+   "effect_id": "SunderPlayer",
+   "level": 3,
+   "part": 2,
+   "stats": {
+    "cannot_break_armour": 1
+   }
+  },
+  {
+   "effect_id": "SunderPlayer",
+   "level": 4,
+   "part": 2,
+   "stats": {
+    "cannot_break_armour": 1
+   }
+  },
+  {
+   "effect_id": "SunderPlayer",
+   "level": 5,
+   "part": 2,
+   "stats": {
+    "cannot_break_armour": 1
+   }
+  },
+  {
+   "effect_id": "SunderPlayer",
+   "level": 6,
+   "part": 2,
+   "stats": {
+    "cannot_break_armour": 1
+   }
+  },
+  {
+   "effect_id": "SunderPlayer",
+   "level": 7,
+   "part": 2,
+   "stats": {
+    "cannot_break_armour": 1
+   }
+  },
+  {
+   "effect_id": "SunderPlayer",
+   "level": 8,
+   "part": 2,
+   "stats": {
+    "cannot_break_armour": 1
+   }
+  },
+  {
+   "effect_id": "SunderPlayer",
+   "level": 9,
+   "part": 2,
+   "stats": {
+    "cannot_break_armour": 1
+   }
+  },
+  {
+   "effect_id": "SunderPlayer",
+   "level": 10,
+   "part": 2,
+   "stats": {
+    "cannot_break_armour": 1
+   }
+  },
+  {
+   "effect_id": "SunderPlayer",
+   "level": 11,
+   "part": 2,
+   "stats": {
+    "cannot_break_armour": 1
+   }
+  },
+  {
+   "effect_id": "SunderPlayer",
+   "level": 12,
+   "part": 2,
+   "stats": {
+    "cannot_break_armour": 1
+   }
+  },
+  {
+   "effect_id": "SunderPlayer",
+   "level": 13,
+   "part": 2,
+   "stats": {
+    "cannot_break_armour": 1
+   }
+  },
+  {
+   "effect_id": "SunderPlayer",
+   "level": 14,
+   "part": 2,
+   "stats": {
+    "cannot_break_armour": 1
+   }
+  },
+  {
+   "effect_id": "SunderPlayer",
+   "level": 15,
+   "part": 2,
+   "stats": {
+    "cannot_break_armour": 1
+   }
+  },
+  {
+   "effect_id": "SunderPlayer",
+   "level": 16,
+   "part": 2,
+   "stats": {
+    "cannot_break_armour": 1
+   }
+  },
+  {
+   "effect_id": "SunderPlayer",
+   "level": 17,
+   "part": 2,
+   "stats": {
+    "cannot_break_armour": 1
+   }
+  },
+  {
+   "effect_id": "SunderPlayer",
+   "level": 18,
+   "part": 2,
+   "stats": {
+    "cannot_break_armour": 1
+   }
+  },
+  {
+   "effect_id": "SunderPlayer",
+   "level": 19,
+   "part": 2,
+   "stats": {
+    "cannot_break_armour": 1
+   }
+  },
+  {
+   "effect_id": "SunderPlayer",
+   "level": 20,
+   "part": 2,
+   "stats": {
+    "cannot_break_armour": 1
+   }
+  },
+  {
+   "effect_id": "SunderPlayer",
+   "level": 21,
+   "part": 2,
+   "stats": {
+    "cannot_break_armour": 1
+   }
+  },
+  {
+   "effect_id": "SunderPlayer",
+   "level": 22,
+   "part": 2,
+   "stats": {
+    "cannot_break_armour": 1
+   }
+  },
+  {
+   "effect_id": "SunderPlayer",
+   "level": 23,
+   "part": 2,
+   "stats": {
+    "cannot_break_armour": 1
+   }
+  },
+  {
+   "effect_id": "SunderPlayer",
+   "level": 24,
+   "part": 2,
+   "stats": {
+    "cannot_break_armour": 1
+   }
+  },
+  {
+   "effect_id": "SunderPlayer",
+   "level": 25,
+   "part": 2,
+   "stats": {
+    "cannot_break_armour": 1
+   }
+  },
+  {
+   "effect_id": "SunderPlayer",
+   "level": 26,
+   "part": 2,
+   "stats": {
+    "cannot_break_armour": 1
+   }
+  },
+  {
+   "effect_id": "SunderPlayer",
+   "level": 27,
+   "part": 2,
+   "stats": {
+    "cannot_break_armour": 1
+   }
+  },
+  {
+   "effect_id": "SunderPlayer",
+   "level": 28,
+   "part": 2,
+   "stats": {
+    "cannot_break_armour": 1
+   }
+  },
+  {
+   "effect_id": "SunderPlayer",
+   "level": 29,
+   "part": 2,
+   "stats": {
+    "cannot_break_armour": 1
+   }
+  },
+  {
+   "effect_id": "SunderPlayer",
+   "level": 30,
+   "part": 2,
+   "stats": {
+    "cannot_break_armour": 1
+   }
+  },
+  {
+   "effect_id": "SunderPlayer",
+   "level": 31,
+   "part": 2,
+   "stats": {
+    "cannot_break_armour": 1
+   }
+  },
+  {
+   "effect_id": "SunderPlayer",
+   "level": 32,
+   "part": 2,
+   "stats": {
+    "cannot_break_armour": 1
+   }
+  },
+  {
+   "effect_id": "SunderPlayer",
+   "level": 33,
+   "part": 2,
+   "stats": {
+    "cannot_break_armour": 1
+   }
+  },
+  {
+   "effect_id": "SunderPlayer",
+   "level": 34,
+   "part": 2,
+   "stats": {
+    "cannot_break_armour": 1
+   }
+  },
+  {
+   "effect_id": "SunderPlayer",
+   "level": 35,
+   "part": 2,
+   "stats": {
+    "cannot_break_armour": 1
+   }
+  },
+  {
+   "effect_id": "SunderPlayer",
+   "level": 36,
+   "part": 2,
+   "stats": {
+    "cannot_break_armour": 1
+   }
+  },
+  {
+   "effect_id": "SunderPlayer",
+   "level": 37,
+   "part": 2,
+   "stats": {
+    "cannot_break_armour": 1
+   }
+  },
+  {
+   "effect_id": "SunderPlayer",
+   "level": 38,
+   "part": 2,
+   "stats": {
+    "cannot_break_armour": 1
+   }
+  },
+  {
+   "effect_id": "SunderPlayer",
+   "level": 39,
+   "part": 2,
+   "stats": {
+    "cannot_break_armour": 1
+   }
+  },
+  {
+   "effect_id": "SunderPlayer",
+   "level": 40,
+   "part": 2,
+   "stats": {
+    "cannot_break_armour": 1
+   }
+  }
+ ],
+ "sources": {
+  "bundles": {
+   "Folders/data/28/balance.datc64.bundle.bin": "f36eeff2fda59a2f65c42e0d54ca652eac7e98e3e0b333b4891269e145b917f9",
+   "Folders/data/38/balance.datc64.bundle.bin": "2e117616681735c48dd680d52f7c35fc063e9eccf213f1d85496e42f71d7cb85",
+   "Folders/data/5D/balance.datc64.bundle.bin": "3a61290cfd8fac5f17068c8453c6cc56f7169bbccf6196d649be52d7172b7129",
+   "Folders/data/61/balance.datc64.bundle.bin": "d23053dfe5ee4f2ed4bc18ef8dd5a21f4c4d4a8c2fc37c2f75acaebd57ca165f",
+   "Folders/data/6F/statdescriptions.bundle.bin": "6077983d49b9df919207fbacf49585cb23e488c6c7006645eb03ab4ca060eeff",
+   "Folders/data/8D/balance.datc64.bundle.bin": "8c2bfcbdca52021b1cb5f6e3b79ea6e94718d66b85278de22cfeb3fb253b1594",
+   "Folders/data/C0/balance.datc64.bundle.bin": "3d25a1e6e963454e08c91155af9f39fc0eb70a3faa086fc186cf7637329fded9",
+   "Folders/data/D0/balance.datc64.bundle.bin": "51eafc53f6928d9db45daef713e5f3dd996fa535b24aa62f10223a009afdfc5a",
+   "Tiny.VF.bundle.bin": "1401529e654074e41fc22344734cc7a4e480d1bcece90e839073c8e8569c5e18",
+   "_.index.bin": "9602bed98e9179312edc077a0920d33fc4bb345caf34ca7cfb77f8a6d275f983"
+  },
+  "files": {
+   "Data/Balance/ActiveSkillType.datc64": "f7c207a1138c18657ee7ada1a4307bc438030408199fb79bcf558ffb176c5a64",
+   "Data/Balance/GameConstants.datc64": "e739efb87e4da9b6e9819d804ac18e258f6c8ec51b383ffcecfab890a7384577",
+   "Data/Balance/GrantedEffectStatSets.datc64": "eef245d0f393ed4f9c7e1881923f7d670f1f8b477c11a728ca94e0c8c2abca29",
+   "Data/Balance/GrantedEffectStatSetsPerLevel.datc64": "78ed5d623ec682e0c8fe3c604762aa725812ba89a853b18852eaadc030b9a395",
+   "Data/Balance/GrantedEffects.datc64": "52e21159f520c95c43254bb711b2c531daebd048b6b388120517ff6c8640ad3f",
+   "Data/Balance/KeywordPopups.datc64": "37a4916835214a09dbbec4568c62bdbfc367a571ce0520b9461a1e126ea29f2c",
+   "Data/Balance/Mods.datc64": "f46a2eeaa13b4d2faedbf2fec1f61fd052c1081d86d7cf69cb446b1801b3129a",
+   "Data/Balance/Stats.datc64": "2b4fa19b6a51eb1f2d4611fb33e295c07810be9a64fe1a1edd211cd0b5705091",
+   "metadata/characters/character.ot": "00b034ffba1097335eaa0ee370c0aeec4b2f7acea91f8c55ab313788dc30a40b"
+  },
+  "schema_sha256": "b7b9b258b4eab7631890c5d75814ca0b4b25aaea7470f6549ee0fbad80e0006c",
+  "steam_build": "27491293",
+  "tools": {
+   "node-win-x64": "22.16.0",
+   "ooz-wasm": "2.0.0",
+   "pathofexile-dat": "16.1.1",
+   "pathofexile-dat-schema": "8.0.0"
+  }
+ },
+ "supports": {
+  "SupportArmourDemolisherPlayer": {
+   "allowed": [
+    "Hit"
+   ],
+   "excluded": [],
+   "stats": {
+    "support_increased_armour_break_armour_break_amount_+%_final": 50
+   }
+  },
+  "SupportArmourDemolisherPlayerTwo": {
+   "allowed": [
+    "Hit"
+   ],
+   "excluded": [],
+   "stats": {
+    "support_increased_armour_break_armour_break_amount_+%_final": 70
+   }
+  },
+  "SupportBlindPlayerTwo": {
+   "allowed": [
+    "Hit"
+   ],
+   "excluded": [],
+   "stats": {
+    "blind_effect_+%": 40
+   }
+  },
+  "SupportColdPenetrationPlayer": {
+   "allowed": [
+    "Hit"
+   ],
+   "excluded": [],
+   "stats": {
+    "base_reduce_enemy_cold_resistance_%": 30
+   }
+  },
+  "SupportExposingCryPlayer": {
+   "allowed": [
+    "Warcry"
+   ],
+   "excluded": [],
+   "stats": {
+    "all_exposure_on_hit_for_duration_ms": 5000
+   }
+  },
+  "SupportFirePenetrationPlayer": {
+   "allowed": [
+    "Hit"
+   ],
+   "excluded": [],
+   "stats": {
+    "base_reduce_enemy_fire_resistance_%": 30
+   }
+  },
+  "SupportFirePenetrationPlayerTwo": {
+   "allowed": [
+    "Hit"
+   ],
+   "excluded": [],
+   "stats": {
+    "hits_ignore_enemy_fire_resistance": 1
+   }
+  },
+  "SupportLightningPenetrationPlayer": {
+   "allowed": [
+    "Hit"
+   ],
+   "excluded": [],
+   "stats": {
+    "base_reduce_enemy_lightning_resistance_%": 30
+   }
+  },
+  "SupportMaimPlayer": {
+   "allowed": [
+    "Attack",
+    "Hit",
+    "AND"
+   ],
+   "excluded": [],
+   "stats": {
+    "maim_on_hit_%": 100
+   }
+  },
+  "SupportPotentExposurePlayer": {
+   "allowed": [
+    "Hit",
+    "Spell",
+    "DamageOverTime",
+    "Attack"
+   ],
+   "excluded": [],
+   "stats": {
+    "exposure_effect_+%": 30
+   }
+  },
+  "SupportStyrnsFerocity": {
+   "allowed": [
+    "Attack",
+    "Hit",
+    "OR",
+    "ShieldSkill",
+    "AND"
+   ],
+   "excluded": [],
+   "stats": {
+    "crushed_target_%_physical_damage_taken_as_armour_break": 10,
+    "support_knights_ferocity_crush_on_hit_ms": 8000
+   }
+  },
+  "SupportUruksSmeltingPlayer": {
+   "allowed": [],
+   "excluded": [],
+   "stats": {
+    "support_demolisher_physical_damage_taken_+%_on_fully_armour_breaking_up_to_20%": 5,
+    "support_increased_armour_break_armour_break_amount_+%_final": 70
+   }
+  }
+ }
+}
