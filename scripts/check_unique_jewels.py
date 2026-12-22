@@ -23,7 +23,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from pob2opt.combat import unique_jewels as uj  # noqa: E402
 
-copyreg.pickle(MappingProxyType, lambda m: (MappingProxyType, (dict(m),)))  # for --cache
+def _proxy(rows):
+    return MappingProxyType(rows)
+
+
+copyreg.pickle(MappingProxyType, lambda m: (_proxy, (dict(m),)))  # for --cache
 BASE = "Metadata/Items/Jewels/JewelStr"
 RULES = (0x22BC4D0, 0x22CFA54)  # the jewel code: totals, passives in radius, conquered passives
 

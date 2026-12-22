@@ -776,7 +776,7 @@ def claims(tables, mods, node_stats, status, no_minion_score=frozenset()):
     gives.update({g: {s} for g, (_, s) in THRESHOLDS.items()})
     gives.update({g: {s} for g, s in tables["grants"]})
     gives.update({g: {s} for g, s, _, _ in tables["conquest"]["extra"]})
-    gives.update({UNARMED_SPEED: {"unarmed_melee_attack_speed_+%"}, SKILL: {"all_skill_gem_level_+"}, SKILL_LEVEL: {"all_skill_gem_level_+"}})
+    gives.update({UNARMED_SPEED: {"unarmed_melee_attack_speed_+%"}})
 
     def conquered(mod, stat):
         rows = [r for k in ("passives", "additions") for r in tables["conquest"][k] if r["version"] == tables["conquerors"].get(mod)]
@@ -792,13 +792,15 @@ def claims(tables, mods, node_stats, status, no_minion_score=frozenset()):
             return conquered(mod, stat)
         if stat in ALLOCATION:
             return "partial", READER, "decides what the build may allocate or socket, no number"
+        if stat in (SKILL, SKILL_LEVEL):
+            return "partial", READER, "gives levels of one skill; only the round 3 scorer (a second opt-in) reads them"
         if stat == TO_MINIONS:
             return "partial", READER, "the passives stop counting for the player; what the minions gain is not scored"
         if stat in SCALES:
             return "modeled", READER, ""
         return _combine(gives[stat], on_passive) if stat in gives else None
 
-    known, out = set(gives) | ALLOCATION | SCALES | set(_NEVER) | {CONQUERED, CONQUEROR, TO_MINIONS}, {}
+    known, out = set(gives) | ALLOCATION | SCALES | set(_NEVER) | {CONQUERED, CONQUEROR, TO_MINIONS, SKILL, SKILL_LEVEL}, {}
     for m in mods:
         unique = m["domain"] == "jewel" and m["kind"] == "unique"
         if not unique and not known & set(m["stats"]):
