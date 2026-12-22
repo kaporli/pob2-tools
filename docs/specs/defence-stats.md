@@ -48,7 +48,8 @@ compared value is equal (counts and floats to 1e-9): `EvadeChance`, `PhysicalDam
 `Total{Life,Mana,EnergyShield}RecoupRecovery`, `LifeRecoup`, `LifeRecoupRecoveryMax` and `LifeRecoupRecoveryAvg`.
 62 rows are where the client text and the reference differ; the engine follows the client text and the check asserts that instead of comparing:
 block and deflection on a spell (the reference applies both to every kind), deflection on a projectile spell, and increased deflection rating
-on a flat plus gained rating (the reference scales the gained part only; the client text gives one pool). Output: `check.txt`. Offline test:
+on a flat plus gained rating (the reference scales the gained part only; the client text gives one pool). The reference rounds the deflect
+chance and the client truncates it (#388): the check compares with the reference's rounding and asserts the engine's value is that or one less. Output: `check.txt`. Offline test:
 `test_the_reference_rows_match`.
 
     python docs/evidence/defence-taken-316/run.py <PoB checkout at 2e216b1> docs/evidence/defence-taken-316   # writes pob_taken.json (needs pob2-mcp on PYTHONPATH)
