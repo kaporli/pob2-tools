@@ -141,7 +141,6 @@
    "companion_tangmazu_thurible_visual_effect",
    "display_additional_socketable_mods_for_idols",
    "display_generic_ongoing_trigger_hide_energy_stats",
-   "display_golden_radiance",
    "display_reforged_currency_hash_1",
    "display_reforged_currency_hash_2",
    "display_reforged_currency_hash_3",
@@ -167,7 +166,6 @@
    "support_crazed_minions_revived_recently_visual",
    "support_crazed_minions_two_revived_recently_visual",
    "totem_art_variation_from_ancestral_commander_unique",
-   "unique_reveal_weakness_art_variation",
    "visual_flaming_arrows"
   ]
  },
@@ -278,12 +276,9 @@
    "essence_grants_additional_attributes",
    "essence_grants_additional_attributes_increase",
    "expedition_sentinel_tag_limit",
-   "map_adds_X_extra_synthesis_mods",
-   "map_adds_X_extra_synthesis_special_mods",
    "map_conquerors_power_modifier_%",
    "map_heist_monster_life_+%_final_from_sextant",
-   "map_heist_npc_perks_effect_+%_final",
-   "map_random_zana_mod"
+   "map_heist_npc_perks_effect_+%_final"
   ]
  },
  "other": {
@@ -372,8 +367,6 @@
    "demigods_virtue",
    "disable_all_skill_indicators",
    "disable_quadruped_head_control",
-   "enable_grand_design_clip_handling",
-   "enable_lioneyes_glow_task",
    "extra_gore",
    "head_hunt_without_a_corpse",
    "krillsons_choice",

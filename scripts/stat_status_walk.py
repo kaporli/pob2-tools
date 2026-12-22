@@ -33,9 +33,9 @@ VERDICTS = {
     # effect, model, animation, footprint and glow selection, and asset preload
     "art": "0x162ee60 0x16464a0 0x16c2f80 0x16f6670 0x16f6e70 0x18a4b70 0x18ce810 0x18fdc10 0x1908c00 0x1a61680 0x1b4b440 "
            "0x1c29270 0x1d004a0 0x1d4a7b0 0x1eb8ad0 0x1eee030 0x1fcfba0 0x1ff4cb0 0x1ff6c00 0x200fde0 0x203d6d0 0x21f4d20 "
-           "0x230ca50 0x2315e90 0x276dfd0 0x27dd3f0 0x27dd570 0x27de390 0x27de660 0x27f2f50 0x27f3010 0x27f30d0 0x27f3190 "
+           "0x230ca50 0x2315e90 0x276dee0 0x276dfd0 0x27dd3f0 0x27dd570 0x27de390 0x27de660 0x27f2f50 0x27f3010 0x27f30d0 0x27f3190 "
            "0x2822920 0x2822c60 0x2822d10 0x2827f70 0x2828010 0x28280b0 0x2828bf0 0x282cb30 0x282d780 0x282da80 0x282dee0 "
-           "0x2b86dd0",
+           "0x2b86dd0 0x434c60 0x483df0",
 }
 # derived stats: each is an art variation or visual override id
 DERIVED_ART = """parry_skill_art_variation skill_art_variation_charged_strike_thunderfist
@@ -46,7 +46,7 @@ virtual_blind_art_variation virtual_broken_armour_consume_art_variation virtual_
 virtual_endurance_charge_art_variation virtual_frenzy_charge_art_variation virtual_ice_fragment_art_variation
 virtual_ignite_visual_override virtual_impale_art_variation virtual_pinned_art_variation virtual_power_charge_art_variation
 virtual_power_siphon_skill_art_variation virtual_raise_zombie_skill_art_variation virtual_werewolf_skill_art_variation
-werebear_art_variation werewolf_art_variation"""
+werebear_art_variation werewolf_art_variation belmunds_bandolier_art_variation"""
 
 
 def verdicts():

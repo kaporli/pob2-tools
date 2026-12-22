@@ -289,6 +289,12 @@
    "index": 8869,
    "readers": []
   },
+  "display_golden_radiance": {
+   "derived": [],
+   "feeds": [],
+   "index": 1177,
+   "readers": []
+  },
   "display_heist_contract_lockdown_timer_+%": {
    "derived": [],
    "feeds": [],
@@ -362,6 +368,25 @@
    "feeds": [],
    "index": 25639,
    "readers": []
+  },
+  "enable_grand_design_clip_handling": {
+   "derived": [
+    "belmunds_bandolier_art_variation"
+   ],
+   "feeds": [],
+   "index": 22270,
+   "readers": [
+    "0x276dee0"
+   ]
+  },
+  "enable_lioneyes_glow_task": {
+   "derived": [],
+   "feeds": [],
+   "index": 22289,
+   "readers": [
+    "0x18fdc10",
+    "0x1908c00"
+   ]
   },
   "essence_abyss_guaranteed_pick": {
    "derived": [],
@@ -661,6 +686,18 @@
    "index": 4709,
    "readers": []
   },
+  "map_adds_X_extra_synthesis_mods": {
+   "derived": [],
+   "feeds": [],
+   "index": 9850,
+   "readers": []
+  },
+  "map_adds_X_extra_synthesis_special_mods": {
+   "derived": [],
+   "feeds": [],
+   "index": 9851,
+   "readers": []
+  },
   "map_boss_surrounded_by_tormented_spirits": {
    "derived": [],
    "feeds": [],
@@ -823,6 +860,12 @@
    "derived": [],
    "feeds": [],
    "index": 23885,
+   "readers": []
+  },
+  "map_random_zana_mod": {
+   "derived": [],
+   "feeds": [],
+   "index": 11113,
    "readers": []
   },
   "map_spawn_bestiary_encounters": {
@@ -1168,6 +1211,15 @@
    "index": 20540,
    "readers": []
   },
+  "unique_reveal_weakness_art_variation": {
+   "derived": [],
+   "feeds": [],
+   "index": 27208,
+   "readers": [
+    "0x434c60",
+    "0x483df0"
+   ]
+  },
   "unique_vaal_werewolf_effects_visuals": {
    "derived": [],
    "feeds": [],
@@ -1335,6 +1387,7 @@
   "0x22e79d0": "crafting",
   "0x230ca50": "art",
   "0x2315e90": "art",
+  "0x276dee0": "art",
   "0x276dfd0": "art",
   "0x27dd3f0": "art",
   "0x27dd570": "art",
@@ -1360,6 +1413,8 @@
   "0x2ac1af0": "display",
   "0x2b600b0": "crafting",
   "0x2b86dd0": "art",
+  "0x434c60": "art",
+  "0x483df0": "art",
   "0x55ab60": "crafting",
   "0x6c83e0": "display",
   "0xa42920": "inventory",
@@ -1368,6 +1423,7 @@
   "0xa54670": "inventory",
   "0xa54950": "inventory",
   "0xbfac00": "display",
+  "belmunds_bandolier_art_variation": "art",
   "parry_skill_art_variation": "art",
   "skill_art_variation_charged_strike_thunderfist": "art",
   "skill_art_variation_flicker_strike_thunderfist": "art",

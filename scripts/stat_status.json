@@ -339,13 +339,13 @@
     },
     "executable": {
      "functions": [],
-     "result": "stat index: no reference found; 1109 run-time getter calls take an index no load names, which this search cannot tie to any stat"
+     "result": "stat index: no reference found; 319 run-time getter calls take an index no load names, which this search cannot tie to any stat"
     },
     "no_reader": {
      "description_entries": 0,
      "description_text": "",
      "index_status": "no reference found",
-     "unresolved_sites": 1109
+     "unresolved_sites": 319
     }
    },
    "status": "server_side"
@@ -381,13 +381,13 @@
     },
     "executable": {
      "functions": [],
-     "result": "stat index: no reference found; 1109 run-time getter calls take an index no load names, which this search cannot tie to any stat"
+     "result": "stat index: no reference found; 319 run-time getter calls take an index no load names, which this search cannot tie to any stat"
     },
     "no_reader": {
      "description_entries": 2,
      "description_text": "",
      "index_status": "no reference found",
-     "unresolved_sites": 1109
+     "unresolved_sites": 319
     }
    },
    "status": "server_side"
@@ -486,13 +486,13 @@
     },
     "executable": {
      "functions": [],
-     "result": "stat index: no reference found; 1109 run-time getter calls take an index no load names, which this search cannot tie to any stat"
+     "result": "stat index: no reference found; 319 run-time getter calls take an index no load names, which this search cannot tie to any stat"
     },
     "no_reader": {
      "description_entries": 0,
      "description_text": "",
      "index_status": "no reference found",
-     "unresolved_sites": 1109
+     "unresolved_sites": 319
     }
    },
    "status": "server_side"
@@ -595,13 +595,13 @@
     },
     "executable": {
      "functions": [],
-     "result": "stat index: no reference found; 1109 run-time getter calls take an index no load names, which this search cannot tie to any stat"
+     "result": "stat index: no reference found; 319 run-time getter calls take an index no load names, which this search cannot tie to any stat"
     },
     "no_reader": {
      "description_entries": 0,
      "description_text": "",
      "index_status": "no reference found",
-     "unresolved_sites": 1109
+     "unresolved_sites": 319
     }
    },
    "status": "server_side"
@@ -673,6 +673,24 @@
     "exe_mov_edx_functions": 1,
     "exe_other_immediates": 0,
     "index": 8869
+   },
+   "status": "non_scoring"
+  },
+  "display_golden_radiance": {
+   "evidence": [
+    {
+     "entries": 1,
+     "kind": "description",
+     "ref": [
+      "stat_descriptions.csd:103147"
+     ]
+    }
+   ],
+   "reason": "cosmetic line: the text names a look or a glow and nothing else",
+   "search": {
+    "exe_mov_edx_functions": 2,
+    "exe_other_immediates": 3,
+    "index": 1177
    },
    "status": "non_scoring"
   },
@@ -887,13 +905,13 @@
     },
     "executable": {
      "functions": [],
-     "result": "stat index: no reference found; 1109 run-time getter calls take an index no load names, which this search cannot tie to any stat"
+     "result": "stat index: no reference found; 319 run-time getter calls take an index no load names, which this search cannot tie to any stat"
     },
     "no_reader": {
      "description_entries": 0,
      "description_text": "",
      "index_status": "no reference found",
-     "unresolved_sites": 1109
+     "unresolved_sites": 319
     }
    },
    "status": "server_side"
@@ -923,16 +941,65 @@
     },
     "executable": {
      "functions": [],
-     "result": "stat index: no reference found; 1109 run-time getter calls take an index no load names, which this search cannot tie to any stat"
+     "result": "stat index: no reference found; 319 run-time getter calls take an index no load names, which this search cannot tie to any stat"
     },
     "no_reader": {
      "description_entries": 0,
      "description_text": "",
      "index_status": "no reference found",
-     "unresolved_sites": 1109
+     "unresolved_sites": 319
     }
    },
    "status": "server_side"
+  },
+  "enable_grand_design_clip_handling": {
+   "evidence": [
+    {
+     "kind": "table",
+     "ref": [
+      "PreloadFromStats.Stat"
+     ]
+    },
+    {
+     "kind": "executable",
+     "note": "0x276dee0 computes an art variation; 0x1908c00 keeps the object in a glow task list",
+     "ref": [
+      "0x276dee0"
+     ]
+    }
+   ],
+   "reason": "art choice: the asset preload table lists it and the reader acts on visuals only",
+   "search": {
+    "exe_mov_edx_functions": 1,
+    "exe_other_immediates": 1,
+    "index": 22270
+   },
+   "status": "non_scoring"
+  },
+  "enable_lioneyes_glow_task": {
+   "evidence": [
+    {
+     "kind": "table",
+     "ref": [
+      "PreloadFromStats.Stat"
+     ]
+    },
+    {
+     "kind": "executable",
+     "note": "0x276dee0 computes an art variation; 0x1908c00 keeps the object in a glow task list",
+     "ref": [
+      "0x18fdc10",
+      "0x1908c00"
+     ]
+    }
+   ],
+   "reason": "art choice: the asset preload table lists it and the reader acts on visuals only",
+   "search": {
+    "exe_mov_edx_functions": 2,
+    "exe_other_immediates": 1,
+    "index": 22289
+   },
+   "status": "non_scoring"
   },
   "essence_abyss_guaranteed_pick": {
    "evidence": [
@@ -994,13 +1061,13 @@
     },
     "executable": {
      "functions": [],
-     "result": "stat index: no reference found; 1109 run-time getter calls take an index no load names, which this search cannot tie to any stat"
+     "result": "stat index: no reference found; 319 run-time getter calls take an index no load names, which this search cannot tie to any stat"
     },
     "no_reader": {
      "description_entries": 0,
      "description_text": "",
      "index_status": "no reference found",
-     "unresolved_sites": 1109
+     "unresolved_sites": 319
     }
    },
    "status": "server_side"
@@ -1172,13 +1239,13 @@
     },
     "executable": {
      "functions": [],
-     "result": "stat index: no reference found; 1109 run-time getter calls take an index no load names, which this search cannot tie to any stat"
+     "result": "stat index: no reference found; 319 run-time getter calls take an index no load names, which this search cannot tie to any stat"
     },
     "no_reader": {
      "description_entries": 0,
      "description_text": "",
      "index_status": "no reference found",
-     "unresolved_sites": 1109
+     "unresolved_sites": 319
     }
    },
    "status": "server_side"
@@ -1407,13 +1474,13 @@
     },
     "executable": {
      "functions": [],
-     "result": "stat index: no reference found; 1109 run-time getter calls take an index no load names, which this search cannot tie to any stat"
+     "result": "stat index: no reference found; 319 run-time getter calls take an index no load names, which this search cannot tie to any stat"
     },
     "no_reader": {
      "description_entries": 0,
      "description_text": "",
      "index_status": "no reference found",
-     "unresolved_sites": 1109
+     "unresolved_sites": 319
     }
    },
    "status": "server_side"
@@ -1652,13 +1719,13 @@
     },
     "executable": {
      "functions": [],
-     "result": "stat index: no reference found; 1109 run-time getter calls take an index no load names, which this search cannot tie to any stat"
+     "result": "stat index: no reference found; 319 run-time getter calls take an index no load names, which this search cannot tie to any stat"
     },
     "no_reader": {
      "description_entries": 0,
      "description_text": "",
      "index_status": "no reference found",
-     "unresolved_sites": 1109
+     "unresolved_sites": 319
     }
    },
    "status": "server_side"
@@ -1782,6 +1849,44 @@
     "exe_mov_edx_functions": 0,
     "exe_other_immediates": 0,
     "index": 4709
+   },
+   "status": "non_scoring"
+  },
+  "map_adds_X_extra_synthesis_mods": {
+   "evidence": [
+    {
+     "entries": 2,
+     "kind": "description",
+     "ref": [
+      "stat_descriptions.csd:354071",
+      "map_stat_descriptions.csd:74"
+     ]
+    }
+   ],
+   "reason": "map and league content: which content an area holds or what it pays, not a number of the character. Monster life, damage and power stay missing",
+   "search": {
+    "exe_mov_edx_functions": 1,
+    "exe_other_immediates": 0,
+    "index": 9850
+   },
+   "status": "non_scoring"
+  },
+  "map_adds_X_extra_synthesis_special_mods": {
+   "evidence": [
+    {
+     "entries": 2,
+     "kind": "description",
+     "ref": [
+      "stat_descriptions.csd:354121",
+      "map_stat_descriptions.csd:75"
+     ]
+    }
+   ],
+   "reason": "map and league content: which content an area holds or what it pays, not a number of the character. Monster life, damage and power stay missing",
+   "search": {
+    "exe_mov_edx_functions": 1,
+    "exe_other_immediates": 0,
+    "index": 9851
    },
    "status": "non_scoring"
   },
@@ -2046,13 +2151,13 @@
     },
     "executable": {
      "functions": [],
-     "result": "stat index: no reference found; 1109 run-time getter calls take an index no load names, which this search cannot tie to any stat"
+     "result": "stat index: no reference found; 319 run-time getter calls take an index no load names, which this search cannot tie to any stat"
     },
     "no_reader": {
      "description_entries": 0,
      "description_text": "",
      "index_status": "no reference found",
-     "unresolved_sites": 1109
+     "unresolved_sites": 319
     }
    },
    "status": "server_side"
@@ -2210,13 +2315,13 @@
     },
     "executable": {
      "functions": [],
-     "result": "stat index: no reference found; 1109 run-time getter calls take an index no load names, which this search cannot tie to any stat"
+     "result": "stat index: no reference found; 319 run-time getter calls take an index no load names, which this search cannot tie to any stat"
     },
     "no_reader": {
      "description_entries": 0,
      "description_text": "",
      "index_status": "no reference found",
-     "unresolved_sites": 1109
+     "unresolved_sites": 319
     }
    },
    "status": "server_side"
@@ -2318,6 +2423,25 @@
    },
    "status": "non_scoring"
   },
+  "map_random_zana_mod": {
+   "evidence": [
+    {
+     "entries": 2,
+     "kind": "description",
+     "ref": [
+      "stat_descriptions.csd:377036",
+      "map_stat_descriptions.csd:77"
+     ]
+    }
+   ],
+   "reason": "map and league content: which content an area holds or what it pays, not a number of the character. Monster life, damage and power stay missing",
+   "search": {
+    "exe_mov_edx_functions": 0,
+    "exe_other_immediates": 0,
+    "index": 11113
+   },
+   "status": "non_scoring"
+  },
   "map_spawn_bestiary_encounters": {
    "evidence": [
     {
@@ -2415,13 +2539,13 @@
     },
     "executable": {
      "functions": [],
-     "result": "stat index: no reference found; 1109 run-time getter calls take an index no load names, which this search cannot tie to any stat"
+     "result": "stat index: no reference found; 319 run-time getter calls take an index no load names, which this search cannot tie to any stat"
     },
     "no_reader": {
      "description_entries": 0,
      "description_text": "",
      "index_status": "no reference found",
-     "unresolved_sites": 1109
+     "unresolved_sites": 319
     }
    },
    "status": "server_side"
@@ -2946,13 +3070,13 @@
     },
     "executable": {
      "functions": [],
-     "result": "stat index: no reference found; 1109 run-time getter calls take an index no load names, which this search cannot tie to any stat"
+     "result": "stat index: no reference found; 319 run-time getter calls take an index no load names, which this search cannot tie to any stat"
     },
     "no_reader": {
      "description_entries": 0,
      "description_text": "",
      "index_status": "no reference found",
-     "unresolved_sites": 1109
+     "unresolved_sites": 319
     }
    },
    "status": "server_side"
@@ -3034,13 +3158,13 @@
     },
     "executable": {
      "functions": [],
-     "result": "stat index: no reference found; 1109 run-time getter calls take an index no load names, which this search cannot tie to any stat"
+     "result": "stat index: no reference found; 319 run-time getter calls take an index no load names, which this search cannot tie to any stat"
     },
     "no_reader": {
      "description_entries": 0,
      "description_text": "",
      "index_status": "no reference found",
-     "unresolved_sites": 1109
+     "unresolved_sites": 319
     }
    },
    "status": "server_side"
@@ -3243,16 +3367,35 @@
     },
     "executable": {
      "functions": [],
-     "result": "stat index: no reference found; 1109 run-time getter calls take an index no load names, which this search cannot tie to any stat"
+     "result": "stat index: no reference found; 319 run-time getter calls take an index no load names, which this search cannot tie to any stat"
     },
     "no_reader": {
      "description_entries": 0,
      "description_text": "",
      "index_status": "no reference found",
-     "unresolved_sites": 1109
+     "unresolved_sites": 319
     }
    },
    "status": "server_side"
+  },
+  "unique_reveal_weakness_art_variation": {
+   "evidence": [
+    {
+     "kind": "executable",
+     "note": "the readers pick the reveal weakness effect assets when it is 1",
+     "ref": [
+      "0x434c60",
+      "0x483df0"
+     ]
+    }
+   ],
+   "reason": "art choice",
+   "search": {
+    "exe_mov_edx_functions": 2,
+    "exe_other_immediates": 0,
+    "index": 27208
+   },
+   "status": "non_scoring"
   },
   "unique_vaal_werewolf_effects_visuals": {
    "evidence": [
@@ -3657,13 +3800,13 @@
     },
     "executable": {
      "functions": [],
-     "result": "stat index: no reference found; 1109 run-time getter calls take an index no load names, which this search cannot tie to any stat"
+     "result": "stat index: no reference found; 319 run-time getter calls take an index no load names, which this search cannot tie to any stat"
     },
     "no_reader": {
      "description_entries": 0,
      "description_text": "",
      "index_status": "no reference found",
-     "unresolved_sites": 1109
+     "unresolved_sites": 319
     }
    },
    "stat": "dummy_stat_display_nothing",
