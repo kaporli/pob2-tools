@@ -316,7 +316,7 @@ def dimensions(inp, hit, enemy, rules, snapshot, rarity, block_rate=0.0):
     if crushed:
         dims["crushed"] = _on_off(crushed, reduction=-float(r["crushed_reduction"]))
         report["crushed"] = {"uptime": crushed, "duration_s": crush_s, "reduction": -r["crushed_reduction"]}
-    # Exposure: one dimension per source; the strongest of one kind counts, kinds add (0x271f8d0)
+    # Exposure: one dimension per source; the strongest of one kind counts, kinds add (0x271f680)
     scale = _more(inp["exposure_effect"]) * _more(snapshot["exposure_final"][rarity])
     seconds = r["exposure_seconds"]
     sources = []

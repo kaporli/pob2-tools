@@ -79,6 +79,14 @@ class _Seen(model.DebuffedEnemy):
         return replace(log[1], exposure=log[-1].exposure) if len(log) > 1 else None
 
 
+def _supportable(replay, build):
+    """Whether the skill takes supports. A level the engine does not know is left to the hit model, which refuses it."""
+    try:
+        return replay.takes_supports(build.skill, build.skill_level)
+    except KeyError:
+        return True
+
+
 def _own_supports(snapshot, build, tags, supportable):
     """(supports left to the hit model, [(source, stat, value)], ids read here, their cost multiplier in percent). A support whose every
     stat is in the vocabulary is read here, after the checks the hit model makes of a support: the skill can be supported, and its types
@@ -143,7 +151,7 @@ def score_debuffs(scorer, build, enemy, scenario=None):
     attack = "Attack" in tags
     probe, asked, refused, cost = {}, set(), None, Fraction(100)
     try:
-        left, support_rows, ids, cost = _own_supports(snap, build, set(tags), scorer.replay.takes_supports(build.skill, build.skill_level))
+        left, support_rows, ids, cost = _own_supports(snap, build, set(tags), _supportable(scorer.replay, build))
     except ValueError as exc:
         left, support_rows, ids, refused = build.supports, [], (), str(exc)
     build = replace(build, supports=left)

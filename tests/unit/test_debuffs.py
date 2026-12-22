@@ -309,6 +309,12 @@ def test_the_skill_of_the_engine_says_whether_it_takes_supports():
     assert not engine.takes_supports("fire", 1)
 
 
+@pytest.mark.parametrize("supports", [(), (("SupportFirePenetrationPlayerTwo", 1),)])
+def test_an_unknown_skill_level_is_refused_by_the_hit_model(supports):
+    out = v4_scorer().score_debuffs(build(skill_level=99, supports=supports), profile())
+    assert out.status == "refused" and out.reasons[0] == "community score refused"
+
+
 # ---- every claimed stat moves the score
 
 BASE = (("apply_X_armour_break_on_hit", 40), ("chance_to_crush_on_hit_%", 10), ("base_inflict_cold_exposure_on_hit_%_chance", 10),
