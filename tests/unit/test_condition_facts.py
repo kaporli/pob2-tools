@@ -113,6 +113,8 @@ def test_the_maximum_block_overrides_replace_the_base_and_the_added_maximum():
     instead = ("item:Weapon 2:u", "maximum_block_modifiers_apply_to_maximum_resistances_instead", 1)
     assert block(b, base + [instead], KW) == (50, 20)  # the added maximum goes to the resistances
     assert block(b, base + [instead, ("passive:3", "maximum_block_chance_override", 75)], KW) == (70, 0)
+    # `cannot_block` zeroes the roll of a hit, not the `block_%` the per-block stats read
+    assert block(b, base + [("item:Weapon 2:u", "cannot_block", 1)], KW) == (55, 15)
     merit = ("buff", "unique_merit_of_service_block_%_override", 40)  # replaces the block chance itself, the overcap stays
     assert block(b, base + [merit], KW) == (40, 15)
     assert block(b, base + [merit, ("buff", "override_block_%_from_bulwark_link", 60)], KW) == (60, 15)
@@ -205,8 +207,10 @@ def test_life_flask_uses_run_out_when_the_charges_do_not_keep_up():
     assert cond_states._empty_spans(FLASK, 30.0) == [(6.0, 20.0), (20.0, 30.0)]
     u, basis, _ = derive("while you have no Life Flask uses left", cond.Facts(KW, flasks=(FLASK,)), window=30.0)
     assert basis == "sources" and u == pytest.approx(24 / 30)
-    assert derive("while you have no Life Flask uses left", cond.Facts(KW, flasks=()))[0] == 1.0  # no Life flask worn
-    assert derive("while you have no Life Flask uses left", cond.Facts(KW))[1] == "no source"  # no flask model
+    mana = {**FLASK, "kind": "mana"}
+    for f in (cond.Facts(KW), cond.Facts(KW, flasks=()), cond.Facts(KW, flasks=(mana,)),  # no Life flask, with or without another flask
+              cond.Facts(KW, flasks=(mana,), life_flasks_refused=("unknown",)), cond.Facts(KW, flasks=(FLASK,), life_flasks_refused=("unknown",))):
+        assert derive("while you have no Life Flask uses left", f)[:2] == (0.0, "no source")
     fast = {**FLASK, "gain": {"per_s": 10.0}}
     assert cond_states._empty_spans(fast, 30.0) == []  # 20 charges in 2 s, a use every 3 s
     assert cond_states.opt_in_model(up.classify("while you have no Life Flask uses left", 4)) == "flasks"
@@ -262,6 +266,10 @@ def test_derived_kills_fill_the_flasks_like_the_same_declared_kill_rate():
     none, z = dry(sc, life, up.Scenario(10))
     assert c["uptime"] == pytest.approx(d["uptime"]) and got.weighted_dps == pytest.approx(same.weighted_dps)
     assert c["uptime"] < z["uptime"]  # without kills the flask runs dry earlier and stays dry
+    unknown = (flask_model.Item("Metadata/Items/Flasks/NoSuchFlask"),)
+    for flasks in ((), worn(sc, "Greater Mana Flask"), unknown):  # none worn, only a Mana flask, a refused one: the same, no reward
+        out, n = dry(sc, flasks, up.Scenario(10))
+        assert (n["uptime"], n["basis"]) == (0.0, "no source")
     own, o = dry(sc, life, up.Scenario(10, derive_kills=True), flask_scenario=flask_model.Scenario(kill_rate=0.0))
     assert o["uptime"] == pytest.approx(z["uptime"])  # the flask scenario of the build wins
 

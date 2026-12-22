@@ -427,12 +427,12 @@ def _flask_uses(facts, window_s):
     """"while you have no Life Flask uses left": each worn Life flask from full at the start of the window, used whenever it has the
     charges of a use and its recovery has ended (the flask model's use rule), refilled by its charge gain; the share of the window in
     which no Life flask has the charges of a use."""
-    rows = facts.flasks
-    if rows is None:
-        return 0.0, "no source", {"note": "needs the flask model (ClientScorer(flasks=) and Build.flasks)"}
-    life = [r for r in rows if r["kind"] == "life"]
+    if facts.life_flasks_refused:
+        return 0.0, "no source", {"refused": list(facts.life_flasks_refused), "note": "the flask model refuses a worn flask: its uses are unknown"}
+    life = [r for r in facts.flasks or () if r["kind"] == "life"]
     if not life:
-        return 1.0, "sources", {"note": "no Life flask worn: no Life flask use is left"}
+        return 0.0, "no source", {"note": "no Life flask in the build: whether the condition then holds is not in the client's code, so it "
+                                          "does not count (Scenario.declared)"}
     empty = None
     for r in life:
         spans = _empty_spans(r, window_s, facts.flask_use_cap)

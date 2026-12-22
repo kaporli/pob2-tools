@@ -120,12 +120,17 @@ A wording whose input is missing has uptime 0 and basis "no source" with the inp
 37. Block (#357), from the executable (Steam build 27491293, static reading as `docs/specs/client-executable.md`): the shield's block is (`ShieldTypes.Block` +
     `local_additional_block_chance_%`) x (100 + `local_block_chance_+%`) / 100 in integers, truncated, and 0 with `local_no_block_chance` (function 0x2b72760); the uncapped chance
     (`uncapped_block_%`, function 0x263b4f0) is the base block (`combined_base_block_%`) times max((100 + the increases) / 100, 0) times max((100 + `block_chance_+%_final`) / 100, 0)
-    in float32, rounded half away from zero; `block_%` = min(uncapped, maximum) (0x263c190) and `overcapped_block_%` = max(0, uncapped - maximum) (0x263c760), which is the
-    KeywordPopups OvercappedBlock text. The maximum is the client base (`object_inherent_base_maximum_block_%_from_ot` in Character.ot: 50) plus `additional_maximum_block_%`.
+    in float32, rounded half away from zero; `block_%` (0x263c250) = `override_block_%_from_bulwark_link` when not 0, else `unique_merit_of_service_block_%_override` when not 0, else
+    min(uncapped, maximum) (0x263c190); `overcapped_block_%` = max(0, uncapped - maximum) (0x263c760), which is the KeywordPopups OvercappedBlock text. The maximum (0x263ca90) is
+    `maximum_block_chance_override` when not 0 (75 on `AscendancyWarrior2Notable9`), else `override_maximum_block_%_from_bulwark_link` when not 0, else the client base
+    (`object_inherent_base_maximum_block_%_from_ot` in Character.ot: 50) plus `additional_maximum_block_%`; with `maximum_block_modifiers_apply_to_maximum_resistances_instead`
+    (`UniqueMaximumBlockToMaximumResistances1`) the base alone (0x263c9c0). `cannot_block` does not enter: 0x263cb80 reads it (with no Energy Shield under
+    `cannot_block_while_no_energy_shield`, and Heavy Stun) and only the chance rolled for a hit (0x263c340, 0x263c5f0) becomes 0; `block_%` and the overcap keep their value.
     Read: the worn shield's base block and local stats, `additional_block_%`, `shield_block_%` with a shield held, `block_chance_+%` and `block_chance_+%_final`. The other increases
     of 0x263b4f0 (sprinting, surrounded, per 10% current mana, after an active block, per 100 armour, tribute) and the other conditional block stats are not read: a floor. "Chance to
-    Block" and "Chance to Block Attack Damage" read `block_%` (the client has one block chance for hits and `projectile_block_%` for projectiles); which stat the executable reads
-    for the `*_per_1%_block_chance` stats was not resolved. The opt-in defence model (`combat.defence_taken`, #316) is unchanged and still counts no shield base.
+    Block" and "Chance to Block Attack Damage" read `block_%` (the client has one block chance for hits and `projectile_block_%` for projectiles); the handlers of
+    the per-block stats read `block_%`: seen in 0x26bf9c0 (spells, per 5%), 0x2673a60 (added physical), 0x265ff70 (gain as fire) and 0x26b0100 (shield skills, per 2%). The last one
+    multiplies before it divides (value x block / 2, truncated); the engine counts whole steps first, so it can be lower by less than one step's value. The opt-in defence model (`combat.defence_taken`, #316) is unchanged and still counts no shield base.
 38. Runic Ward (#357): the pool is round((pieces + `base_maximum_ward` + Life x `base_maximum_life_%_to_gain_as_maximum_ward` / 100) x (1 + `maximum_ward_+%` / 100)), a piece
     being round(its base `ArmourTypes.Ward` plus its `local_ward`, times 1 + its `local_ward_+%` / 100) (the executable sends `local_ward_+%` through the item's local defence
     function, 0x2b5b420, the one its Armour goes through); regeneration is 5 percent of the maximum per second (KeywordPopups Ward) times
@@ -137,8 +142,12 @@ A wording whose input is missing has uptime 0 and basis "no source" with the inp
     (the time to death and EHP stay), so default scores do not move. Not read (listed in the report): Ward per body armour defences, the final more multipliers, overcap, cost
     modifiers.
 39. Life flask uses (#357): each worn Life flask starts the window full and is used whenever it holds the charges of a use and its recovery has ended (the flask model's use
-    rule); its charges come back at the model's gain per second. "No Life Flask uses left" holds while no worn Life flask holds the charges of a use. With no Life flask worn it holds
-    (there is no use to have); without the flask model it has no source. A free use chance lowers the cost of a use to its expected value.
+    rule); its charges come back at the model's gain per second. "No Life Flask uses left" holds while no worn Life flask holds the charges of a use. A use needs its full charges; a
+    free use chance lowers what it removes to the expected value. `flasks.Scenario.use_rate_cap` spaces the uses. With `derive_kills` the flask model runs again with the derived
+    kill rate. No Life flask (no flask at all, or only a Mana flask or charms) and a Life flask the flask model refuses count 0 with no source: the client has no handler of the
+    condition (searched: the one code load of `attack_damage_+%_when_no_remaining_life_flask_uses`, 0x27ac2cc in 0x27aaca0, only asks if the build has a stat of a list; the
+    other byte matches of its index 0x5a48 in the code are offsets, not loads; in the tables only its `Stats` row and the two small passives that carry it, in the
+    executable's strings nothing). The text could also hold with no Life flask at all: the engine gives no credit there, and the caller may declare it.
 40. Seconds ever ignited (#357): the ignite uptime (the enemy state above) times half the time one kill takes (monster life over the unconditioned dps, as model choice 27),
     rounded down: the count at the middle of a kill. The 10 percent cap of the wording stops the row (model choice 34).
 41. Facts of the build (#357): unreserved Spirit is the Spirit report's free Spirit (#351) with the Spirit snapshot. Without it, a build that keeps no persistent skill has
