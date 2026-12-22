@@ -55,22 +55,31 @@ a lethal fire amount is multiplied by 0.63 and a nonlethal one by 1.37.
    multiplies it. The executable computes that sum (0x27debd0) and nothing in it uses the result, so where it applies is a choice.
 2. Duration = declared x (100 + duration on you) / 100 / ((100 + faster expiry) / 100). The client has both sums (expiry: 0x27bc580); the
    division is the engine's reading of "expire faster". Faster expiry shortens every declared source with a duration.
-3. Repeated applications count by the share of time at least one is on. Each is avoided on its own with the chance to avoid. The average is what
-   flows. An application without an interval runs once from the start, and the chance to avoid is not applied to it.
+3. A renewed source is on for its duration after each application, and the pools follow each burst and pause. A new application renews the
+   source and does not add to it. The first is at the start of the window.
+   Each application is avoided on its own with the chance to avoid. The pools then follow the chance that one is there at that moment (one
+   application: 1 less the chance; n that overlap: 1 less the chance to the power n). This is an expectation, not a worst case:
+   `without_hits["if_none_avoided"]` tells how it ends when nothing is avoided.
 4. An immunity and "unaffected" both make the source 0.
-5. Heartstopper: 50 percent less in the first second, 50 percent more after it (KeywordPopups `Heartstopper`; the 1.5 is also in 0x2772080). Only
-   the start of the window counts as a start.
+5. Heartstopper: 50 percent less in the first second, 50 percent more after it (KeywordPopups `Heartstopper`; the 1.5 is also in 0x2772080). By
+   its text the second runs from the moment damage over time starts to be taken. It is read as: from none to some, so each burst after a pause
+   starts it again, and a source that joins others does not. The executable only reads the buff that gives the 50 percent less, and its name is
+   not in the executable, so when it is given is a choice.
 6. The final values are rounded to whole percent once, where the client rounds at each step. Two or more final values on one type can differ by
    one percent.
 7. Factors are exact fractions, where the client uses single precision. An amount that lands on a half can round the other way.
 8. The pools move continuously, not per tick, with the average recovery of the community score.
-9. `sustained`: Life does not fall once the sources that end have ended and the pools that drain are empty. Nonlethal damage never fails it.
+9. `sustained`: Life lasts for good from full pools, every burst and the sources that end included. The pattern is followed round by round until
+   death or until a round leaves the pools as it found them. Nonlethal damage never fails it. None when the pattern repeats too late to follow
+   (intervals without a short common multiple).
 10. The character's level scaling of damage taken from enemies (0x27c2620) is 0 for a player and left out.
 
 ## More of a helpful stat
 
-6000 random cases with each defence, pool, recovery, avoidance and duration stat raised by a step: the survival never falls, with two exceptions.
-Less damage around Energy Shield, or more taken from Mana before Life, can shorten the survival (up to 10 percent in the sweep):
+Random cases with each defence, pool, recovery, avoidance and duration stat raised by a step: the survival never falls, with two exceptions.
+Less damage around Energy Shield, or more taken from Mana before Life, can shorten the survival. Example: 1000 damage per
+second, Life 1000, regeneration 500, the other pool 1000. Mana before Life 50 to 90 percent: 4.00 to 3.11 s. Around Energy Shield 50 to 0
+percent: 4.00 to 3.00 s. The causes:
 
 * Life or Mana is full longer, and what it regenerates meanwhile is wasted.
 * Regenerated Energy Shield goes to chaos damage first, at half value.
@@ -82,7 +91,7 @@ declared: a maximum (Endurance Charges) is not checked.
 
 ## Open
 
-* `energy_shield_recharge_not_delayed_by_damage` (read by 0x21eb450): no mod or node carries it, only buffs. Not read.
+* `energy_shield_recharge_not_delayed_by_damage`: no mod or node carries it, only buffs. Not read.
 
 * Runic Ward: fatal damage over time goes to it (0x21eb6e0). The survival has no Ward pool.
 * Duration of Ignite on you: the shield, rare abyss jewel, Fortification and "as all elemental ailments" terms of 0x2752780 are not read. No mod or
@@ -93,7 +102,10 @@ declared: a maximum (Endurance Charges) is not checked.
 * Mods named `ChaosDegenerationAura*` and `LightningDegenAura*`: they put an aura on the field (their mod rows name a buff template with a radius),
   and whether the wearer stands in it is not settled. They are not read. Declare the damage as a source.
 * Energy Shield lost by the Covenant of Ktash and Ward lost in Leylines: no snapshot holds the first skill, the second needs a Ward pool.
-* Hits take Mana before Life only with Mind Over Matter, as before.
+* Hits: a share that goes around Energy Shield is not read, and they take Mana before Life only with Mind Over Matter. The four Mana before Life
+  stats are read for damage over time and claimed by the model of the hits (#398). Pools that another opt-in stretched for hits (#406) are not
+  used: this model takes the real Life and Energy Shield.
+* Recoup, Guard and recovery with a condition: only the rates of the recovery model are used. #398 has a timeline with them.
 * The stats of soul cores and runes are not in `ClientScorer.raw_stats`, so the Life lost while sprinting of a soul core is not read.
 * `from_client(defence_stats=True)` refuses on a live client: the constants inside the class base snapshot are captured without the defence values
   and then differ. Increased and more damage taken therefore need a scorer built by hand.

@@ -6,25 +6,25 @@ Steam build 27491293. Spec: `docs/specs/damage-over-time-taken.md`.
 
 `python scripts/exe_stat_loads.py --exe <PathOfExileSteam.exe> --stats <client dump>/tables/Stats.jsonl STAT ...`
 
-| Stat | Index | Loads | Meaning here |
-|---|---:|---|---|
-| `base_bleeding_magnitude_+%_on_self` | 24514 | none | no rule found: not read |
-| `no_extra_bleeding_damage_while_moving` | 3236 | none (68 byte matches, none a load) | no rule found: declare the amount as it is while moving |
-| `demon_form_life_loss_per_minute_per_stack` | 19433 | none (7 byte matches) | no rule found; read from its wording as Life lost per declared Demonflame |
-| `skill_base_life_loss_%_per_minute_per_rage_while_not_losing_rage_to_apply` | 23759 | none | the skill's value; the stat it gives the character is read by 0x27bf240 |
-| `chance_to_be_poisoned_%` | 7238 | 0x534ddf, no formula | not read |
-| `ignite_effect_on_self_+%` (control) | 3413 | 0x27dec5b | read |
-| `life_degeneration_%_per_minute_not_in_grace` (control) | 15577 | 0x27bf2dd | read |
+No load was found of `base_bleeding_magnitude_+%_on_self` and `no_extra_bleeding_damage_while_moving` (not read: declare the amount as it is)
+nor of `demon_form_life_loss_per_minute_per_stack` and `skill_base_life_loss_%_per_minute_per_rage_while_not_losing_rage_to_apply` (read by
+their wording). `chance_to_be_poisoned_%` is loaded without a formula and not read. The two controls were found.
 
 The scan finds direct loads only, so "none" does not prove the rule is on the server. No stat is classified server_side here.
 
 Carriers were searched in the dump by stat id (`python scripts/client_dump.py search STAT`): the first is on a node and a soul core bond, the
 second on a unique mod, `burning_damage_taken_+%` and `degen_effect_+%` only on buffs and on a mod type, and
 `additional_elemental_damage_reduction_as_half_of_chaos_resistance` only on a mod type.
-The sum of duration on you for elemental ailments (0x2752780) has four more terms that are not read, because no mod or node carries them (same search):
+The sum of duration on you for elemental ailments has four more terms that are not read, because no mod or node carries them (same search):
 `elemental_ailment_duration_on_self_+%_while_holding_shield` (description only), `elemental_ailment_on_self_duration_+%_with_rare_abyss_jewel_socketed`
 and `has_ignite_duration_on_self_as_all_elemental_ailments_on_self` (a mod type each), `duration_of_ailments_on_self_+%_per_fortification` (a mastery row).
 Demonflame is the name of the buff `demon_form_buff` (BuffDefinitions).
+
+## Bursts
+
+Random patterns (1 to 3 sources, renewed or not, with Energy Shield, recharge, Mana before Life, chaos and Heartstopper) against a simulation by
+ticks of 2 ms that shares no code with the model: 1600 over four seeds. Death or survival agrees except in 4, where a burst takes exactly the
+last point of Life as it ends. `sustained` agrees with a simulation of 600 s in every case that lives. A smaller version is in the tests.
 
 ## Real mods and nodes
 

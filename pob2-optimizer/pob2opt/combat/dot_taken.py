@@ -694,12 +694,11 @@ def _average(plan, rec, **state):
     total, quiet = [0.0, 0.0, 0.0], 0.0 if any(p[2] for p in parts) else rec.delay_s
     for lap in (0, 1):  # the first lap only finds how long the stretch at the start of a round has been quiet
         for time, flow, blocked in parts:
-            quiet = 0.0 if blocked else quiet
             wait = 0.0 if blocked else min(max(rec.delay_s - quiet, 0.0), time)
             for on, seconds in ((False, wait), (not blocked and rec.recharge > 0, time - wait)):
                 if lap:
                     total = [a + r * seconds for a, r in zip(total, rates(flow, rec, recharging=on, **state))]
-            quiet += time
+            quiet = 0.0 if blocked else quiet + time
     return dict(zip(("life", "mana", "energy_shield"), (x / length for x in total)))
 
 
@@ -763,23 +762,52 @@ SUMMED = ("base_damage_taken_+%", "fire_damage_taken_+%", "lightning_damage_take
           "damage_taken_+%_if_you_have_taken_a_savage_hit_recently", "damage_taken_+%_while_es_full",
           "damage_taken_+%_if_not_hit_recently_final", "hand_wraps_damage_taken_+%_final_on_low_life",
           "hand_wraps_damage_taken_+%_final_while_cursed", "ascendancy_shaman_reactive_growth_elemental_damage_taken_+%_final")
+_ENEMY = "the damage over time on the character is an input: "
+# Read for all the stat says, once the enemy's damage over time is given: {stat: that input}. No state of the player is asked for.
+_BY_SOURCE = {
+    "Bleeding": ("self_bleed_duration_+%", "immune_to_bleeding", "base_unaffected_by_bleeding", "bleeding_damage_on_self_taken_as_fire_instead",
+                 "keystone_chaos_inoculation"),
+    "Poison": ("self_poison_duration_+%", "immune_to_poison", "cannot_be_poisoned"),
+    "Ignite": ("base_self_ignite_duration_-%", "ignite_effect_on_self_+%", "base_avoid_ignite_%", "base_cannot_be_ignited",
+               "unaffected_by_ignite", "cannot_be_ignited_with_strength_higher_than_dex"),
+    "Bleeding, Poison or Ignite": ("body_armour_grants_unaffected_by_damaging_ailments",),
+    "physical damage over time": ("base_physical_damage_over_time_taken_+%",),
+    "any damage over time": ("keystone_heartstopper", "unique_body_armour_unfaltering_faith_damage_over_time_does_not_bypass_energy_shield"),
+}
+_HITS = "read for damage over time; the hits it also names are not"
+_OTHERS = "read for Ignite, Bleeding and Poison; the other ailments it names are not"
+_PART = {
+    "debuff_time_passed_+%": "read for damage over time; the other debuffs on the character are not",
+    "base_all_ailment_duration_on_self_+%": _OTHERS,
+    "self_elemental_status_duration_-%": "read for Ignite; Chill, Freeze and Shock are not",
+    "self_elemental_status_duration_-%_per_10_devotion": "read for Ignite; Chill, Freeze and Shock are not",
+    "immune_to_burning_shocks_and_chilled_ground": "read for burning ground; shocked and chilled ground are not",
+    "unaffected_by_ignite_and_shock_while_max_life_mana_within_500": "read for Ignite; Shock is not",
+    **{s: _HITS for s in VOCAB if VOCAB[s][0][0] in ("as", "as_fire", "bypass", "all_bypass", "not_extra_hard", "more")},
+    "unique_body_armour_shavronnes_wrappings_damage_cannot_bypass_energy_shield": _HITS,
+    **{s: "Mana lost changes the survival only when damage is taken from Mana before Life" for s in _MANA_LOSS},
+}
 
 
 def claims():
     """{stat id: (status, reader, reason)} for the coverage map, for the nodes and the item and jewel mods the scorer reads. modeled: the
-    build alone gives the amount. modeled_declared: it acts on a declared source, count or condition. partial: with the reason. The share
-    of damage taken from Mana before Life is read here and claimed by the model of that stat, not by this one."""
+    build alone gives the amount, or the enemy's damage over time is the only input. modeled_declared: it needs a state or count of the
+    player. partial: with what is missing. The share of damage taken from Mana before Life is read here and claimed by the model of that
+    stat (hits), not by this one."""
+    source = {s: name for name, stats in _BY_SOURCE.items() for s in stats}
     out = {}
     for stat, entries in VOCAB.items():
         if stat in SKILL_STATS or stat in _NO_CARRIER or entries[0][0] == "mana_first":
             continue
         if stat in _OWN:
             out[stat] = ("modeled", READER, "")
-        elif stat in _MANA_LOSS:
-            out[stat] = ("partial", READER, "Mana lost changes the survival only when damage is taken from Mana before Life")
+        elif stat in source:
+            out[stat] = ("modeled", READER, _ENEMY + source[stat])
+        elif stat in _PART:
+            out[stat] = ("partial", READER, _PART[stat])
         else:
             out[stat] = ("modeled_declared", READER, "")
-    out.update({s: ("partial", READER, "read for declared damage over time, and only with defence_stats=True") for s in SUMMED})
+    out.update({s: ("partial", READER, "read for damage over time, and only with defence_stats=True") for s in SUMMED})
     return out
 
 

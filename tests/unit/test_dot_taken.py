@@ -20,6 +20,7 @@ HALF = "additional_elemental_damage_reduction_as_half_of_chaos_resistance"
 SHAVRONNE = "unique_body_armour_shavronnes_wrappings_damage_cannot_bypass_energy_shield"
 UNFALTERING = "unique_body_armour_unfaltering_faith_damage_over_time_does_not_bypass_energy_shield"
 BLACK_DOUBT = "unique_body_armour_black_doubt_drain_%_mana_to_recover_life_until_full_and_dot_bypasses_es"
+BYPASS = "base_all_damage_bypass_energy_shield_%"
 SOFT = "base_chaos_damage_does_not_damage_energy_shield_extra_hard"
 
 
@@ -162,7 +163,7 @@ def test_duration_on_you_and_faster_expiry():
 
 def test_repeated_applications_count_by_their_share_of_time_and_avoidance_thins_them():
     once = m.effective(m.Source("ignite", 10, duration_s=1, every_s=4), inputs())
-    assert once["uptime"] == F(1, 4) and once["average_per_minute"] == 150 and once["duration_s"] is None
+    assert once["uptime"] == F(1, 4) and once["average_per_minute"] == 150 and once["duration_s"] == 1
     assert m.effective(m.Source("ignite", 10, duration_s=4, every_s=2), inputs())["uptime"] == 1
     # 5 s every 2 s, half avoided: the last 2.5 applications count; half the time 2 of them (0.25 all avoided), half the time 3 (0.125)
     avoided = m.effective(m.Source("ignite", 10, duration_s=5, every_s=2), inputs(("base_avoid_ignite_%", 50)))
@@ -271,12 +272,119 @@ def test_nonlethal_damage_stops_at_one_life_and_lethal_damage_does_not():
     assert died is None and p.life == 1
 
 
+def constant(f):
+    return {"cycle": [(None, f, {})], "settled_s": 0.0, "period_s": 1.0}
+
+
 def test_the_balance_says_what_holds():
     pools = m.Pools(100, 50, 40)
-    b = m.balance(m.Flow(life_normal=600), m.Recovery(life=12), pools)
+    b = m.balance(constant(m.Flow(life_normal=600)), m.Recovery(life=12), pools)
     assert b["with_energy_shield"]["energy_shield"] == -10 and not b["energy_shield_holds"] and b["at_the_end"]["life"] == 2 and b["sustained"]
-    assert not m.balance(m.Flow(life_normal=600), m.Recovery(life=9), pools)["sustained"]
-    assert m.balance(m.Flow(life_normal_n=600), m.Recovery(), pools)["sustained"]
+    assert not m.balance(constant(m.Flow(life_normal=600)), m.Recovery(life=9), pools)["sustained"]
+    assert m.balance(constant(m.Flow(life_normal_n=600)), m.Recovery(), pools)["sustained"]
+    # a loss of a thousandth per second kills in 100000 s: the rounds that take the same are skipped
+    assert m.balance(constant(m.Flow(life_bypass=60)), m.Recovery(life=0.999), pools)["sustained"] is False
+
+
+# ---------------------------------------------------------------- bursts
+
+def burst(*sources, life=1000, shield=0, rec=m.Recovery(), rows=(), window=60, avoidance=True):
+    f = m.Facts(life=life, energy_shield=shield)
+    plan = m.plan(sources, m.Defence(), inputs(*rows, life=life, energy_shield=shield), f, window, avoidance)
+    pools = m.Pools(life, 0, shield)
+    died = m.advance(pools, plan["phases"], rec, 0, window)
+    return died, pools, m.balance(plan, rec, m.Pools(life, 0, shield)), plan
+
+
+def fire(amount, duration, every=None):
+    return m.Source("other", amount, "fire", duration_s=duration, every_s=every)
+
+
+def test_a_burst_that_kills_is_not_spread_over_the_pause():
+    died, _, b, _ = burst(fire(600, 2, 4))                                              # 1000 / 600 s, inside the first burst
+    assert died == pytest.approx(1000 / 600) and not b["sustained"]
+    died, _, b, _ = burst(fire(600, 2, 4), life=500, rec=m.Recovery(300))               # 300 per second on average, 500 / (600 - 300) s
+    assert died == pytest.approx(500 / 300) and b["sustained"] is False
+    assert burst(fire(2000, 1, 10), rec=m.Recovery(250))[0] == pytest.approx(1000 / 1750)
+
+
+def test_energy_shield_recharges_between_bursts():
+    rec = m.Recovery(recharge=100, delay_s=4)
+    died, pools, b, plan = burst(fire(100, 1, 10), shield=500, rec=rec)                 # 100 lost, 5 s of recharge before the next one
+    assert died is None and pools.energy_shield == 500 and pools.life == 1000 and b["sustained"] and b["energy_shield_holds"]
+    assert (plan["settled_s"], plan["period_s"]) == (1, 10) and [p[0] for p in plan["cycle"]] == [1, 10, None]
+    assert b["with_energy_shield"]["energy_shield"] == pytest.approx((5 * 100 - 100) / 10)
+    slow = burst(fire(100, 1, 4), shield=500, rec=rec)                                  # 3 s of pause: the recharge never starts
+    assert slow[2]["sustained"] is False and slow[1].energy_shield == 0
+
+
+def test_the_pattern_of_two_sources_repeats_at_their_common_multiple():
+    _, _, b, plan = burst(fire(100, 1, 2), fire(100, 1, 3), rec=m.Recovery(90))
+    assert plan["period_s"] == 6 and b["at_the_end"]["life"] == pytest.approx(90 - (3 * 100 + 2 * 100) / 6) and b["sustained"]
+    odd = burst(fire(100, 0.5, 1.000001), fire(100, 0.5, 1.000003))
+    assert odd[3]["cycle"] is None and odd[2]["sustained"] is None and odd[2]["at_the_end"] is None
+    with pytest.raises(ValueError, match="too often"):
+        burst(fire(1, 0.0001, 0.001))
+
+
+def test_a_source_renewed_before_it_ends_is_constant():
+    _, _, _, plan = burst(fire(100, 4, 2))
+    assert [(u, f.life_normal) for u, f, _ in plan["phases"]] == [(None, 6000)]
+
+
+def test_avoidance_counts_as_the_chance_that_an_application_is_there():
+    half, full = ("base_avoid_ignite_%", 50), ("base_avoid_ignite_%", 100)
+    one = m.Source("ignite", 200, duration_s=4)
+    assert [(u, f.life_normal) for u, f, _ in burst(one, rows=(half,))[3]["phases"]] == [(4, 6000), (None, 0)]
+    assert burst(one, rows=(full,))[3]["phases"] == [(None, m.Flow(), {})] and m.effective(one, inputs(full))["average_per_minute"] == 0
+    assert m.effective(m.Source("ignite", 200), inputs(full))["average_per_minute"] == 0
+    # 5 s every 2 s: one application is there, then two, three, and from 5 s on two or three
+    again = burst(m.Source("ignite", 100, duration_s=5, every_s=2), rows=(half,), window=9)[3]["phases"]
+    assert [(u, f.life_normal) for u, f, _ in again] == [(2, 3000), (4, 4500), (5, 5250), (6, 4500), (7, 5250), (8, 4500), (None, 5250)]
+    bare_phases = burst(one, rows=(half,), avoidance=False)[3]["phases"]
+    assert bare_phases[0][1].life_normal == 12000
+
+
+def test_a_duration_of_nothing_deals_nothing():
+    for every in (None, 2):
+        row = m.effective(m.Source("ignite", 200, duration_s=4, every_s=every), inputs(("base_self_ignite_duration_-%", 100)))
+        assert row["duration_s"] == 0 and row["average_per_minute"] == 0 and row["uptime"] == 0
+
+
+def test_heartstopper_starts_again_with_each_burst():
+    heart = (("keystone_heartstopper", 1),)
+    phases = burst(fire(100, 2, 5), rows=heart, window=8)[3]["phases"]
+    assert [(u, f.life_normal) for u, f, _ in phases] == [(1, 3000), (2, 9000), (5, 0), (6, 3000), (7, 9000), (None, 0)]
+    # damage that never stops starts once
+    phases = burst(fire(100, 2, 5), m.Source("caustic_ground", 10), rows=heart, window=8)[3]["phases"]
+    assert [f.life_extra for _, f, _ in phases] == [300] + [900] * (len(phases) - 1)
+
+
+def by_ticks(life, shield, sources, rec, seconds, dt=0.002):
+    """The time of death with fire (amount, duration, interval) applied tick by tick: a check that shares no code with the model."""
+    now, es, quiet = life, shield, 0.0
+    for i in range(int(seconds / dt)):
+        t = (i + 0.5) * dt
+        loss = sum(a for a, d, e in sources if t % e < d) * dt
+        taken_es = min(es, loss)
+        quiet = 0.0 if loss else quiet + dt
+        es = min(shield, es - taken_es + (rec.recharge * dt if quiet > rec.delay_s else 0))
+        now = min(life, now + rec.life * dt) - (loss - taken_es)
+        if now <= 0:
+            return t
+    return None
+
+
+def test_the_timeline_agrees_with_a_simulation_by_ticks():
+    cases = [(1000, es, ((a, d, e), (150, 1, 2.5)), m.Recovery(life=regen, recharge=200, delay_s=1))
+             for es in (0, 300) for a, d, e in ((330, 1, 4), (700, 0.5, 5), (230, 2, 3)) for regen in (0, 45, 200)]
+    results = []
+    for life, es, sources, rec in cases:
+        died = burst(*(fire(*s) for s in sources), life=life, shield=es, rec=rec, window=40)[0]
+        ticks = by_ticks(life, es, sources, rec, 40)
+        results.append(died)
+        assert (died is None) == (ticks is None) and (died is None or died == pytest.approx(ticks, abs=0.02)), (es, sources, rec)
+    assert None in results and len({r for r in results if r}) > 6
 
 
 # ---------------------------------------------------------------- the scorer
@@ -381,13 +489,18 @@ def test_damage_taken_stats_come_from_the_defence_model():
 
 # ---------------------------------------------------------------- the coverage claims
 
-def test_only_what_the_build_supplies_is_modeled():
+def test_what_the_claims_say():
     got = m.claims()
-    assert {s for s, c in got.items() if c[0] == "modeled"} == {"life_degeneration_%_per_minute_not_in_grace", "energy_shield_lost_per_minute_%"}
-    assert got["self_bleed_duration_+%"][0] == got["immune_to_poison"][0] == "modeled_declared"
-    assert got["mana_degeneration_per_minute_%"][0] == got["base_damage_taken_+%"][0] == "partial"
-    assert HALF not in got and not any("removed_from_mana" in s for s in got) and not set(m.SKILL_STATS) & set(got)
-    assert all(c[0] == "partial" and c[2] for c in m.skill_claims().values())
+    kinds = {k: {s for s, v in got.items() if v[0] == k} for k in ("modeled", "modeled_declared", "partial")}
+    assert {s for s in kinds["modeled"] if not got[s][2]} == {"life_degeneration_%_per_minute_not_in_grace", "energy_shield_lost_per_minute_%"}
+    assert all("is an input" in got[s][2] for s in kinds["modeled"] if s not in m._OWN)          # an enemy source, named in the reason
+    assert {"self_bleed_duration_+%", "immune_to_poison", "base_avoid_ignite_%", "keystone_heartstopper"} <= kinds["modeled"]
+    # whatever asks for a state or a count of the player is declared, whatever names more than this model reads is partial
+    asks = {s for s, e in m.VOCAB.items() if any(c and (c in m.DECLARED or c == "low life" or c.startswith("per ")) for _, _, c in e)}
+    assert kinds["modeled_declared"] == {s for s in asks & set(got) if s not in m._PART} and not asks & kinds["modeled"]
+    assert {"debuff_time_passed_+%", "base_all_damage_bypass_energy_shield_%", "base_all_ailment_duration_on_self_+%"} <= kinds["partial"]
+    assert all(got[s][2] for s in kinds["partial"]) and not any("removed_from_mana_before_life" in s for s in got)
+    assert all(v[0] == "partial" for v in m.skill_claims().values())
 
 
 def test_a_claim_never_lowers_a_status():
@@ -432,3 +545,42 @@ def test_life_regeneration_is_wasted_while_life_is_full_so_less_bypass_can_be_wo
         phases = m.plan((m.Source("burning_ground", 150),), m.Defence({}), inp, f)["phases"]
         return m.advance(m.Pools(1000, 0, 1000), phases, m.Recovery(regeneration), 0, 60)
     assert dies(20, 20) > dies(10, 20) and dies(20, 0) == pytest.approx(dies(10, 0))
+
+
+def test_the_size_of_the_two_falls_the_spec_names():
+    def dies(stat, value, mana=0, shield=0):
+        f = m.Facts(frozenset(), {}, 1000, mana, shield)
+        phases = m.plan((m.Source("burning_ground", 1000),), m.Defence({}), m.Inputs([("x", stat, value)], f), f)["phases"]
+        return m.advance(m.Pools(1000, mana, shield), phases, m.Recovery(500), 0, 60)
+    mana, bypass = "base_damage_removed_from_mana_before_life_%", "base_all_damage_bypass_energy_shield_%"
+    # half: Life holds (500 against 500) for the 2 s the other pool lasts, then 1000 / 500 s. More: that pool is empty sooner
+    assert [dies(mana, v, mana=1000) for v in (50, 90)] == [pytest.approx(4), pytest.approx(1 / 0.9 + 2)]
+    assert [dies(bypass, v, shield=1000) for v in (50, 0)] == [pytest.approx(4), pytest.approx(3)]
+
+
+def test_pools_an_opt_in_stretched_for_hits_are_not_used(monkeypatch):
+    """#406 turns what goes around Energy Shield or to Mana into larger or smaller pools for the hits; here both are counted apart."""
+    sc, scenario = scorer(monkeypatch), m.Scenario(sources=(m.Source("caustic_ground", 100),), stats=(("x", BYPASS, 30),))
+    plain = sc.score_dot_taken(build(nodes=(19, 21)), bare(), scenario)
+    score = sc._score
+
+    def stretched(b, enemy, probe):
+        out = score(b, enemy, probe)
+        probe["pools"] = replace(probe["pools"], life=2 * probe["pools"].life, energy_shield=probe["pools"].energy_shield // 2)
+        return out
+    monkeypatch.setattr(sc, "_score", stretched)
+    again = sc.score_dot_taken(build(nodes=(19, 21)), bare(), scenario)
+    assert (again.without_hits, again.survival, again.net) == (plain.without_hits, plain.survival, plain.net)
+
+
+def test_the_score_reports_bursts_and_what_avoidance_hides(monkeypatch):
+    sc = scorer(monkeypatch)
+    ignite = m.Source("ignite", 400, duration_s=2, every_s=5)
+    scenario = m.Scenario(sources=(ignite,), stats=(("x", "base_avoid_ignite_%", 60),), window_s=30)
+    out = sc.score_dot_taken(build(nodes=(19, 21)), bare(), scenario)
+    assert out.taken["repeats_every_s"] == 5 and [p["until_s"] for p in out.taken["phases"]] == [2, 5, None]
+    life, shield = out.community.survival["life"], out.community.survival["energy_shield"]
+    assert 400 * 1.6 * 2 > life + shield and out.without_hits["if_none_avoided"]["died_at_s"] < 2                # the first burst kills
+    assert out.without_hits["died_at_s"] is None or out.without_hits["died_at_s"] > 2
+    assert "refused" == sc.score_dot_taken(build(nodes=(19, 21)), bare(), m.Scenario(sources=(m.Source(
+        "ignite", 1, duration_s=0.0001, every_s=0.0002),))).status
