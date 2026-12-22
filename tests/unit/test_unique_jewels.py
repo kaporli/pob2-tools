@@ -369,6 +369,7 @@ def test_opt_in_scores_a_unique_jewel_the_default_refuses():
     out = sc.score(b, bare())
     assert out.status == "scored" and out.rule.endswith(uj.SUFFIX) and out.dps > plain.dps
     assert (f"passive:{SOCKET_A}", "damage_+%", 35) in {tuple(r) for r in sc.raw_stats(b)} and sc.passives[PLAIN]["stats"] == [["damage_+%", 1]]
+    assert sc.score(empty, bare()) == plain and sc.score(b, bare()) == out  # a scored jewel leaves nothing behind
     ordinary = build(nodes=(SOCKET_A,), jewels=(jewel(rarity="Magic", mods=[("JAttack", [10])]),))
     old = scorer().score(ordinary, bare())
     assert old.status == "scored" and sc.score(ordinary, bare()).dps == old.dps  # the same number as the jewel's own rows

@@ -360,13 +360,13 @@ def aura_collect(install, tools):
 
 
 def jewel_claims(data, status, minion):
-    """{(mod id, stat): (status, reader, reason)} of the opt-in unique jewel model (`combat.unique_jewels`). status: a stat on a passive."""
+    """{(mod id, stat): (status, reader, reason)} of the opt-in unique jewel model (`combat.unique_jewels`). status: a stat on a passive.
+    minion: the stats the minion model claims; no ClientScorer method hands it a build's stats yet, so a jewel cannot use them (#330)."""
     from pob2opt.combat import unique_jewels
-    from pob2opt.evaluation.client_score import ClientScorer
     if not data.get("jewels"):
         return {}
     return unique_jewels.claims(data["jewels"], data["mods"], {s for n in data["nodes"] for s in n["stats"]}, status,
-                                frozenset() if hasattr(ClientScorer, "score_minions") else frozenset(minion))
+                                frozenset(minion))
 
 
 def itemprop_claims(stats):

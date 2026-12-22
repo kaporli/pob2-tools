@@ -114,7 +114,9 @@ Magic and rare jewels, Time-Lost bases and radius affixes included, go the same 
 
 * No client table links a unique's name to its mods: the build declares both, and any unique mod of the snapshot is accepted.
 * `local_unique_jewel_notable_passive_in_radius_does_nothing` and `unique_jewel_grants_x_voices_jewel_sockets` have no reader in the executable
-  (`scripts/check_unique_jewels.py --exe`): the rule is their text.
+  (`scripts/check_unique_jewels.py --exe`) and no row in a client table but `Mods` and `ModType`: the rule is their text.
+* `unique_jewel_grants_notable_hash_1` to `3` go through the code of passives a mod grants by id (0x2ad6230, called at 0x2ace9eb). That a notable the build already
+  has counts once is a choice.
 * For `..._one_additional_maximum_lightning_damage_per_X_dex` the client also adds what the stat already holds in the list it writes to (0x22c8385). Not
   reproduced: it matters only when something else put the same stat there first.
 * Passives applied to minions stop counting for the player. What the minions gain is not scored.

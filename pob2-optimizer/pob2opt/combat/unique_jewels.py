@@ -171,7 +171,7 @@ EFFECT_ANY = "local_unique_jewel_non_keystone_passive_in_radius_effect_+%"
 EFFECT_KIND = {"small": "local_jewel_small_passive_in_radius_effect_+%", "notable": "local_jewel_notable_passive_in_radius_effect_+%"}
 EFFECT_BOTH = "local_jewel_small_and_notable_passive_in_radius_effect_+%"
 NOTHING_SMALL = "local_jewel_allocated_non_notable_passives_in_radius_grant_nothing"
-# The executable has no reader of this one (scripts/check_unique_jewels.py --exe): the rule is its stat description.
+# The executable has no reader of this one and no client table names it but Mods and ModType: the rule is its stat description.
 NOTHING_NOTABLE = "local_unique_jewel_notable_passive_in_radius_does_nothing"
 COPY = "local_jewel_copy_stats_from_unallocated_non_notable_passives_in_radius"
 UNARMED_SPEED = "local_unique_jewel_skills_in_radius_grant_%_unarmed_melee_attack_speed"

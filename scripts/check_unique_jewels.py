@@ -4,24 +4,27 @@
     python scripts/check_unique_jewels.py --exe <PathOfExileSteam.exe> --stats <Stats.jsonl of the client dump>
 
 The first form puts every unique jewel mod in a socket, with and without each of its stats, over every jewel socket and with the
-passives around it allocated, and records what changes: the passives, the stats the socket gives, a count or the tree rules. A unit
-the coverage map calls modeled must be reached. It then scores a Witch (level 90) with one jewel per rule, with and without the
-deciding stat. --cache FILE keeps the captured scorer. The second form checks the readers of the local stats in the executable.
+passives around it allocated, and records what changes: the passives, the stats the socket gives, a count or the tree rules. With
+--collection FILE (collection.json of scripts/coverage_map.py --cache) every jewel unique unit the coverage map calls modeled must be
+reached and must arrive in the score of a level 90 Witch with Arc; the run fails otherwise. --cache FILE keeps the captured scorer.
+The second form checks the readers of the local stats in the executable.
 """
 import argparse
-import copy
+import copyreg
 import json
 import pickle
 import sys
 from collections import Counter
 from fractions import Fraction as F
 from pathlib import Path
+from types import MappingProxyType
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from pob2opt.combat import unique_jewels as uj  # noqa: E402
 
-BASE, RADIUS_BASE = "Metadata/Items/Jewels/JewelStr", "Metadata/Items/Jewels/JewelRadiusStr"
+copyreg.pickle(MappingProxyType, lambda m: (MappingProxyType, (dict(m),)))  # for --cache
+BASE = "Metadata/Items/Jewels/JewelStr"
 RULES = (0x22BC4D0, 0x22CFA54)  # the jewel code: totals, passives in radius, conquered passives
 
 
@@ -132,7 +135,7 @@ def with_and_without(sc, mod, socket, stat, call, attribute="Int", alone=False, 
 
 
 def reach(sc):
-    """{(mod, stat): (reached, what changed)} of every unique mod in the snapshots."""
+    """{(mod, stat): (first case that reaches it: socket, attribute chosen, alone; what changed)} of every unique mod."""
     places, out = sockets(sc), {}
 
     def changed_index(build):
@@ -147,9 +150,10 @@ def reach(sc):
     for mod in every_mod(sc):
         local = bool({s for s, _ in mod["stats"]} & uj.READ) or mod["radius"] in (1, 2)
         for stat in dict.fromkeys(s for s, _ in mod["stats"]):
-            changed, why = Counter(), ""
+            changed, why, first = Counter(), "", None
             for s in places if local else places[:1]:
                 for attribute, alone in [("Int", False), ("Str", False), ("Int", True)][:3 if stat in (*uj.THRESHOLDS, uj.COPY) else 1]:
+                    before = sum(changed.values())
                     a, b = with_and_without(sc, mod, s, stat, changed_index, attribute, alone)
                     if isinstance(a, ValueError):
                         why = str(a)[:160]
@@ -159,51 +163,60 @@ def reach(sc):
                         for g in a[0]:
                             changed.update(q for q in {*a[0][g], *b[0][g]} if a[0][g][q] != b[0][g][q])
                         changed.update(k for k in a[1] if a[1][k] != b[1][k])
-            out[mod["id"], stat] = (bool(changed), [q for q, _ in changed.most_common(6)] if changed else why)
+                    if first is None and sum(changed.values()) > before:
+                        first = (s, attribute, alone)
+            out[mod["id"], stat] = (first, [q for q, _ in changed.most_common(6)] if changed else why)
     return out
 
 
-def scores(sc):
-    """Each local stat on a level 90 Witch with Arc: the first socket where a number of the score moves with it."""
+def numbers(sc):
+    """A function of a build: the numbers of its score, the applied rows and the raw stats, on the level 82 enemy."""
     from pob2opt.combat import enemy_presets
     from pob2opt.evaluation import client_score as cs
     enemy = cs.profile(enemy_presets.natural(sc.monsters, sc.rules, 82), {"physical": 1, "fire": 1, "cold": 1, "lightning": 1, "chaos": F(2, 5)},
                        F(1, 2), crit_chance=5, hit_rate=1 / 0.7)
 
-    def numbers(build):
+    def call(build):
         o = sc.score(build, enemy)
         if o.status != "scored":
             raise ValueError(str(list(o.reasons)[:2]))
         s = o.as_dict()["survival"]
-        return {"dps": float(o.dps), "hit chance": o.hit_pct, **{k: s[k] for k in ("life", "energy_shield", "armour", "evasion", "resistances", "ehp")},
-                "recovery": s.get("recovery"), "rule": o.rule}
+        return {"dps": float(o.dps), "damage": float(o.damage), **{k: s[k] for k in ("life", "energy_shield", "armour", "evasion", "resistances", "ehp")},
+                "recovery": s.get("recovery")}, Counter(tuple(map(str, a[:4])) for a in o.applied), Counter(map(tuple, sc.raw_stats(build)))
+    return call
 
-    def compare(a, b):
-        if isinstance(a, ValueError) or isinstance(b, ValueError):
-            return {"with": str(a)[:200], "without": str(b)[:200], "moved": ["refused without it"] if not isinstance(a, ValueError) else []}
-        moved = sorted(k for k in a if a[k] != b[k])
-        return {**{n: {k: r[k] for k in ("dps", "life", "energy_shield", "armour", "evasion", "ehp")} for n, r in (("with", a), ("without", b))},
-                "moved": moved, "rule": a["rule"]}
 
-    rows, mods = {}, every_mod(sc)
-    local = uj.READ | {g["stat"] for g in sc.unique_jewels.grants} | {t[0] for t in sc.unique_jewels.transforms}
-    for stat in sorted(local - {uj.STACKS, *uj._NEVER}):
-        mod = next((m for m in mods if any(s == stat for s, _ in m["stats"])), None)
-        for s in sockets(sc)[:8] if mod else ():
-            alone = stat == uj.COPY
-            row = {"mod": mod["id"], "socket": s, **compare(*with_and_without(sc, mod, s, stat, numbers, "Int", alone, 1000))}
-            if stat not in rows or row["moved"]:
-                rows[stat] = row
-            if row["moved"]:
-                break
-    held = sockets(sc)[:3]
-    for mod in mods:
+def score_units(sc, units, got):
+    """How far each modeled unit gets in a score of its first case. "number": a number of the score moves. "applied": a row the
+    score applied changes. "raw": the build's raw stats change, for a model with its own score method. Else the reason."""
+    mods, call, out = {m["id"]: m for m in every_mod(sc)}, numbers(sc), {}
+    for unit in units:
+        key = unit["entity"], unit["stat"]
+        socket, attribute, alone = got[key][0]
+        try:
+            a, b = with_and_without(sc, mods[key[0]], socket, key[1], call, attribute, alone)
+        except Exception as exc:  # recorded, the audit goes on
+            a = b = exc
+        if isinstance(a, Exception):
+            out[key] = ["refused", str(a)[:200]]
+        elif isinstance(b, Exception):
+            out[key] = ["number", "refused without it"]
+        else:
+            moved = sorted(k for k in a[0] if a[0][k] != b[0][k])
+            out[key] = ["number", ", ".join(moved)] if moved else ["applied", ""] if a[1] != b[1] else ["raw", unit["reader"]] if a[2] != b[2] else ["nothing", ""]
+    return out
+
+
+def spectrum(sc):
+    """The score with 0 to 3 Grand Spectrum jewels of every kind: the count comes from the jewels."""
+    from pob2opt.evaluation.client_score import Build
+    call, held, out = numbers(sc), sockets(sc)[:3], {}
+    for mod in every_mod(sc):
         if any(s == uj.STACKS for s, _ in mod["stats"]):
-            one = [numbers(cs.Build("Witch", 90, "ArcPlayer", 20, rewards="all", nodes=tuple(held), enemy_level=82, jewels=tuple(
-                jewel(x, (mod["id"], rolls(sc, mod)), name="Grand Spectrum") for x in held[:n]))) for n in range(4)]
-            moved = sorted(k for k in one[0] if k != "rule" and one[0][k] != one[3][k])
-            rows[mod["id"]] = {"moved": moved, "by jewels held": [{k: r[k] for k in moved} for r in one]}
-    return rows
+            one = [call(Build("Witch", 90, "ArcPlayer", 20, rewards="all", nodes=tuple(held), enemy_level=82, jewels=tuple(
+                jewel(x, (mod["id"], rolls(sc, mod)), name="Grand Spectrum") for x in held[:n])))[0] for n in range(4)]
+            out[mod["id"]] = [{k: r[k] for k in one[0] if one[0][k] != one[3][k]} for r in one]
+    return out
 
 
 def check_exe(exe, stats, out=None):
@@ -224,7 +237,7 @@ def check_exe(exe, stats, out=None):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    for name in ("--install", "--tools", "--json", "--cache", "--exe", "--stats"):
+    for name in ("--install", "--tools", "--json", "--cache", "--collection", "--exe", "--stats"):
         ap.add_argument(name, type=Path)
     args = ap.parse_args(argv)
     if args.exe:
@@ -235,12 +248,22 @@ def main(argv=None):
         sc, pins = build_scorer(args.install.resolve(), args.tools.resolve())
         if args.cache:
             args.cache.write_bytes(pickle.dumps((sc, pins)))
-    got = reach(copy.copy(sc))
-    result = {"pins": pins, "reach": [[m, s, ok, what] for (m, s), (ok, what) in sorted(got.items())], "scores": scores(sc)}
-    print(Counter(ok for ok, _ in got.values()), {s: r["moved"] for s, r in result["scores"].items()})
+    got = reach(sc)
+    result = {"pins": pins, "reach": {f"{m} | {s}": [list(first) if first else None, what] for (m, s), (first, what) in got.items()}, "spectrum": spectrum(sc)}
+    print("reached", sum(1 for f, _ in got.values() if f), "of", len(got))
+    lost = []
+    if args.collection:
+        import coverage_map
+        units = coverage_map.analyse(json.loads(args.collection.read_text(encoding="utf-8")))["units"]
+        units = [u for u in units if u["group"] == "jewel unique" and u["status"] in ("modeled", "modeled_declared")]
+        lost = [(u["entity"], u["stat"]) for u in units if not got[u["entity"], u["stat"]][0]]
+        found = score_units(sc, [u for u in units if (u["entity"], u["stat"]) not in lost], got)
+        lost += [k for k, v in found.items() if v[0] in ("nothing", "refused")]
+        result["modeled units"] = {f"{m} | {s}": v for (m, s), v in sorted(found.items())}
+        print("modeled units", len(units), Counter(v[0] for v in found.values()), "not reached:", lost)
     if args.json:
         args.json.write_text(json.dumps(result, indent=1, sort_keys=True, default=str) + "\n", encoding="utf-8", newline="\n")
-    return 0
+    return 1 if lost else 0
 
 
 if __name__ == "__main__":
