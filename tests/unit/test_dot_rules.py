@@ -62,7 +62,7 @@ def rows(*pairs, source="amulet"):
 
 def run(name, pairs, h, facts=SPELL, scenario=None, enemy=Enemy(), taken=F(0), source="amulet"):
     inp = dr.read(rows(*pairs, source=source), facts)
-    out = dr.ailment(name, RULES, AIL, inp, h, scenario or dr.Scenario(enemy_level=82), enemy, LIMITS, F(taken))
+    out = dr.ailment(name, RULES, AIL, [(inp, h)], scenario or dr.Scenario(enemy_level=82), enemy, LIMITS, F(taken))
     out["used"] = {r.stat for r in inp.used}
     out["skipped"] = {s[1]: s[3] for s in inp.skipped}
     return out
@@ -186,6 +186,50 @@ def test_the_expected_strongest_instances_agree_with_a_simulation(limit, hits, k
     active, value = am.strongest(limit, F(str(hits)), [tuple(F(str(x)) for x in k) for k in kinds])
     held, total = simulate(limit, hits, kinds)
     assert float(active) == pytest.approx(held, rel=0.01) and float(value) == pytest.approx(total, rel=0.01)
+
+
+def alternate(limit, window, kinds, n=40000):
+    """(active, value) of strikes that alternate between the hands. window: hits an instance lasts; kinds: (chance, low, high) of each hand."""
+    rng, held, value = random.Random(7), 0, 0.0
+    for _ in range(n):
+        alive, start = [], rng.randrange(len(kinds))
+        for k in range(math.floor(window + rng.random())):
+            chance, lo, hi = kinds[(start + k) % len(kinds)]
+            alive += [lo + (hi - lo) * rng.random()] * (rng.random() < chance)
+        alive = sorted(alive, reverse=True)[:limit]
+        held, value = held + len(alive), value + sum(alive)
+    return held / n, value / n
+
+
+@pytest.mark.parametrize("limit, window, kinds", [
+    (1, 8, [(0.5, 100, 200), (0.2, 300, 400)]), (2, 12, [(0.5, 100, 200), (0.2, 150, 400)]), (1, 6, [(1, 100, 100), (0.5, 50, 300)])])
+def test_hands_that_strike_in_turn_agree_with_a_simulation(limit, window, kinds):
+    active, value = am.strongest_of(limit, [(F(window, 2), [(F(1), *(F(str(x)) for x in k))]) for k in kinds])
+    held, total = alternate(limit, window, kinds)
+    assert float(active) == pytest.approx(held, rel=0.01) and float(value) == pytest.approx(total, rel=0.01)
+
+
+def two_hands(name, pairs, first, second, scenario=None):
+    """`run` for strikes that alternate: each hand strikes half of the time. first, second: [(stat, value)] of that hand's weapon."""
+    sc, half = scenario or dr.Scenario(enemy_level=82), old.hit([("physical", 100, 100)], rate=F(1, 2))
+    raw = rows(*pairs) + rows(*first, source="item:Weapon 1") + rows(*second, source="item:Weapon 2")
+    hands = [(dr.read(raw, attack(weapons=(("Weapon 1", "One Hand Axe"), ("Weapon 2", "One Hand Axe")), hand=h)), half) for h in ("Weapon 1", "Weapon 2")]
+    return dr.ailment(name, RULES, AIL, hands, sc, Enemy(), LIMITS, F(0))
+
+
+def test_each_hand_inflicts_with_its_own_weapon_and_both_share_the_limit():
+    bleed = ("local_chance_to_bleed_on_hit_%", 40)
+    one = run("bleed", [bleed], HIT, attack(), source="item:Weapon 1")
+    both, first, second = two_hands("bleed", [], [bleed], [bleed]), two_hands("bleed", [], [bleed], []), two_hands("bleed", [], [], [bleed])
+    assert float(both["dps"]) == pytest.approx(float(one["dps"]), rel=1e-6) and both["chance_per_hit"] == one["chance_per_hit"]
+    assert first["dps"] == second["dps"] < both["dps"] and first["chance_per_hit"] == F(1, 5)
+    assert first["hands"][1]["reason"] == "no chance to inflict" and "reason" not in first["hands"][0]
+
+
+def test_a_weapon_that_ignores_the_poison_limit_adds_its_poisons_to_the_limited_ones():
+    sure, free = ("chance_to_poison_on_hit_%", 100), ("local_hits_with_this_weapon_ignore_poison_limit", 1)
+    limited, mixed, free_both = (two_hands("poison", [sure], *x) for x in (([], []), ([free], []), ([free], [free])))
+    assert (limited["active"], mixed["active"], free_both["active"]) == (1, 2, 4) or limited["active"] == 1 < mixed["active"] < free_both["active"]
 
 
 def dps(name, base, stat, values, h, facts=SPELL):
@@ -389,7 +433,7 @@ def test_contributing_types_are_added_and_removed_and_the_dealt_type_meets_its_r
 # ---------------------------------------------------------------- Withered, skill damage over time, Decay
 
 def wither(pairs, h=HIT, facts=SPELL, **kw):
-    return dr.withered(AIL, AIL["rules"], dr.read(rows(*pairs), facts), h, dr.Scenario(enemy_level=82, **kw))[0]
+    return dr.withered(AIL, AIL["rules"], [(dr.read(rows(*pairs), facts), h)], dr.Scenario(enemy_level=82, **kw))[0]
 
 
 def test_withered_stacks_are_kept_up_by_the_hits_or_declared_and_scale_with_the_magnitude():
@@ -536,7 +580,7 @@ def test_refusals_state_what_is_missing():
 def test_a_stat_counts_as_modeled_only_when_the_build_alone_settles_it():
     c = dr.claims()
     assert c["base_poison_effect_+%"][0] == c["poison_duration_+%_with_over_150_intelligence"][0] == "modeled"
-    assert c["bleed_on_hit_with_attacks_%"][0] == c["local_poison_on_hit_%"][0] == "partial"
+    assert c["bleed_on_hit_with_attacks_%"][0] == c["local_poison_on_hit_%"][0] == "modeled"  # every attack, with either hand
     assert c["poison_duration_+%_per_power_charge"][0] == c["base_poison_effect_+%_while_poisoned"][0] == "modeled_declared"
     assert all(status in ("modeled", "modeled_declared", "partial") and (status == "modeled" or why) for status, _, why in c.values())
 
@@ -569,23 +613,26 @@ READ = sorted(s for s in cat.VOCAB if s in dr.claims() and dr.status_of(cat.VOCA
 
 @pytest.mark.parametrize("stat", READ)
 def test_every_claimed_stat_changes_the_score(stat):
-    """The claim's own test: with the stat the total differs from without it, in at least one setting."""
+    """The claim's own test: with the stat the total differs from without it, in at least one setting. A stat for one kind of skill is read
+    for that kind, a weapon's own for the hand that holds it."""
     rule = cat.VOCAB[stat]
-    facts = dict(types=frozenset({"Spell"}), attributes={"Int": 200, "Dex": 100}, life=1000, rarity="Rare",
-                 weapons=(("Weapon 1", "Wand"), ("Weapon 2", "Wand")),
+    local, main = rule.scope == "weapon", {"bow": "Bow", "one handed attack": "One Hand Axe"}.get(rule.scope, "Wand")
+    kinds = {"Projectile", "Melee", "Fire", "Cold", "Lightning", "Physical"} | {"Attack" if local or "attack" in rule.scope or rule.scope == "bow" else "Spell"}
+    facts = dict(types=frozenset(kinds), hand="Weapon 2" if local else "Weapon 1", attributes={"Int": 200, "Dex": 100}, life=1000, rarity="Rare",
+                 weapons=(("Weapon 1", main), ("Weapon 2", "Wand")),
                  shield=True, counts={k: 100 for k in dr.DECLARED_COUNTS}, conditions=frozenset({rule.when}))
     ranges = [(t, 100, 200) for t in am.TYPES]
     low = {"base_chance_to_ignite_%": 5, "base_chance_to_inflict_bleeding_%": 7, "base_chance_to_poison_on_hit_%": 20,
            "number_of_additional_poison_stacks": 1, "withered_on_hit_for_4_seconds_%_chance": 20, "withered_on_hit_chance_%": 5,
            "base_decay_inflicted_on_hit": 5}
     high = {**low, "base_chance_to_poison_on_hit_%": 150, "withered_on_hit_chance_%": 150}
-    skill = {s: 6000 for s in cat.SKILL_DOT} | {cat.SPELL_FLAG: 1, cat.DECAY_CONSUME: 60000, cat.DECAY_DAMAGE: 6000}
+    skill = {s: 6000 for s in cat.SKILL_DOT} | {cat.SPELL_FLAG: 1, cat.PROJECTILE_FLAG: 1, cat.DECAY_CONSUME: 60000, cat.DECAY_DAMAGE: 6000}
 
     def total(pairs, rate):
-        inp = dr.read(rows(*pairs), dr.Facts(**facts))
+        inp = dr.read(rows(*pairs, source="item:Weapon 2" if local else "amulet"), dr.Facts(**facts))
         h, sc = old.hit(ranges, crit=F(1, 4), rate=rate), dr.Scenario(enemy_level=82, moving=rule.role == "no_moving")
-        w, _ = dr.withered(AIL, AIL["rules"], inp, h, sc)
-        parts = [dr.ailment(n, RULES, AIL, inp, h, sc, Enemy(resistances=(("fire", 40),)), LIMITS, w["percent"])["dps"] for n in dr.AILMENTS]
+        w, _ = dr.withered(AIL, AIL["rules"], [(inp, h)], sc)
+        parts = [dr.ailment(n, RULES, AIL, [(inp, h)], sc, Enemy(resistances=(("fire", 40),)), LIMITS, w["percent"])["dps"] for n in dr.AILMENTS]
         parts += [d["dps"] for d in dr.skill_dot(("s", 1, 1), skill, inp, Enemy(), LIMITS, w["percent"])]
         return sum(parts) + dr.decay([(("s", 1, 1), skill, inp, True)], h, Enemy(), LIMITS, w["percent"])["dps"]
     value = 60 if rule.role == "chance_whole" else 30  # under 50 the client's rounding gives no change

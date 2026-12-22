@@ -109,7 +109,7 @@ def compare(rules, snapshot, pob):
         enemy = Enemy(resistances=(("fire", cfg["enemyFireResist"]), ("chaos", cfg["enemyChaosResist"])))
         hit, scenario = base.hit_input(p, ailment), dot_rules.Scenario(enemy_level=cfg["enemyLevel"])
         inp = dot_rules.read(_stats(rules, stats, support), dot_rules.Facts(types=frozenset({"Spell", "Projectile", "Fire"})))
-        e = dot_rules.ailment(ailment, rules["rules"], snapshot, inp, hit, scenario, enemy, limits, 0)
+        e = dot_rules.ailment(ailment, rules["rules"], snapshot, [(inp, hit)], scenario, enemy, limits, 0)
         middle = sum((lo + hi) / 2 for t, lo, hi in hit.ranges if t in e["source_types"])
         weigh = (1 - hit.crit) * e["chance_on_hit"], hit.crit * e["chance_on_crit"]
         value = middle * (weigh[0] * e["magnitude_factor"] + weigh[1] * hit.crit_multiplier * e["magnitude_factor_crit"]) / sum(weigh)

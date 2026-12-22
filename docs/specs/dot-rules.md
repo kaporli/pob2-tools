@@ -47,6 +47,11 @@ damaging ailments (0x2786760), the ailment's own with Crimson Assault (0x2787260
 damage over time together. The conditions and counts that only a damage over time row asks for are asked for too. Refused: a charge method,
 skill buffs, and the inherent effect of Rage.
 
+**Two hands.** Strikes that alternate (`Build.hands`): each hand has its own hit, chance, magnitude, duration and weapon stats, and strikes for its
+share of the cycle. All instances are on one target, so the hands share the limit: the strongest of both count (`ailments.strongest_of`, one steady
+stream per hand, checked against a simulation of strict alternation). A weapon whose hits ignore the Poison limit adds its Poisons to the limited
+ones of the other hand. Refused when the skill's own damage over time differs between the hands.
+
 **Runes, soul cores and idols.** Their stats are read from the items (`Build.items` with sockets), scaled by the item's effect as in the hit model.
 
 **A skill without a hit** is scored when the hit model admits it with 0 damage per second: no ailment applies, and a stat that needs a hit
@@ -69,7 +74,8 @@ magnitude.
 ## What a stat needs
 
 * Kind of skill (attack, spell, projectile, melee, bow, one handed, damage type) or the weapon that carries it: the skill's client types and
-  the main hand weapon. Counted `partial` in the coverage map, except on the skill's own stat set, where the type is fixed.
+  weapon of the hand that strikes. Counted as modeled: it is read for every skill and hand the hit model scores. On a skill's own stat set it is
+  `partial` when the skill's types do not say that it holds.
 * A stat that reaches Shock, Chill, Freeze or Electrocute too (`combat.dot_rules.ALSO_ELEMENTAL`: all or elemental ailments) is `partial` here. It
   counts as modeled when the elemental model (`combat.elemental`) claims it as well. The elemental model reads no support
   stats, so on a support it stays partial.
@@ -137,6 +143,6 @@ not searched for: unverified.
   snapshot and the coverage map leave out.
 * Skill damage over time: the rows of `DotScore.unread` (above). `score_ailments` reads no row with a condition for it and names those it has.
 * `score_ailments` does not read the stats of supports; it names them.
-* Strikes that alternate hands (`Build.hands`) are refused. Area damage does not reach skill damage over time.
+* A skill that hits with both hands at once: the hit model has no rule for it. Area damage does not reach skill damage over time.
 * The caps of counted rows: the hit model uses whole steps under the cap, the client the smaller of the cap and the product (4 percent each up to 50:
   48 or 50). Damage over time follows the client; the hit model is unchanged.

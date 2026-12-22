@@ -1933,6 +1933,8 @@ class ClientScorer:
             return self._finish(self._refused(["hands: the defences differ between the hands"]))
         if probe is not None:  # the mean crit chance over the hands (a hand's own is in its Score); melee is the skill's
             probe.update(crit_pct=sum(p["crit_pct"] for p in probes) / n, melee=probes[0]["melee"])
+            spent = sum((1 / s.rate for s in per), Fraction(0))  # one use of each hand; `share` is the part of the time a hand strikes
+            probe["hands"] = [(h, p, 1 / s.rate / spent) for h, p, s in zip(build.hands, probes, per)]
         applied = tuple(sorted({tuple(a) for s in per for a in s.applied}))
         done = {a[:4] for a in applied}
         unapplied = tuple(sorted({tuple(u) for s in per for u in s.unapplied if tuple(u[:4]) not in done}))
