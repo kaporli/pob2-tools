@@ -31,10 +31,14 @@ time is neither converted nor gained.
 | Penetration of a type is a sum; elemental penetration is added to fire, cold and lightning. | 0x2748390, 0x2748c10, 0x2748f90, 0x2749270; per hand 0x27a6f90 to 0x27a7e60 |
 | Weapon stats (`local_*_penetration_%`) are read through their `main_hand_*` and `off_hand_*` twins (`Stats.MainHandAlias_Stat`), for hits of that weapon only. | per hand functions |
 | Order: "Resisted by" value, cannot penetrate or ignore, ignore, penetration. | 0x2804150 |
-| Penetration takes a positive resistance to 0, or to -50 with the stat that allows it. | constant in 0x2804150; the 0 is in the popups `Penetration` and `ResistedBy` |
+| Penetration takes a positive resistance to 0, or to -50 with the stat that allows it, and never raises a resistance already below. | text only: the popups `Penetration` and `ResistedBy`, the description of `elemental_penetration_can_go_down_to_override`. The constant -50 is in 0x2804150 |
 | Critical hits only: Zealotry's penetration. | 0x27c7920 |
 | Ignored elemental and chaos resistance. | 0x27bfdd0, 0x27bfdf0, 0x27bfe10 |
 | Chance to treat resistance as inverted. | 0x272ddb0 |
+
+0x2804150 calculates `estimate_mitigated_main_hand_minimum_fire_damage`, a tooltip estimate against an enemy with 0 resistance. It uses the lower of the
+floor (0 or -50) and minus the penetration, so 30% penetration shows 30% more damage. That contradicts the client's own text for a real enemy; the text is
+followed. The function is a source for the order, the sums and the constant only.
 
 ## Damage taken as another type
 
