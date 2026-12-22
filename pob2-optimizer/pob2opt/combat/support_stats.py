@@ -32,9 +32,12 @@ def neutral(inp, model):
 
 
 def side(model):
-    """{stat id: (role, target)} of the stats of `model` that only supports carry."""
+    """{stat id: (role, target)} of the stats of `model` that only supports carry. A stat the model's own
+    vocabulary has is left to it, so that no stat is applied twice."""
+    from ..catalog import ailments, elemental_ailments, stun
     from ..catalog.support_effects import VOCAB
-    return {s: (a[1], a[2]) for s, (channel, a, _) in VOCAB.items() if channel == "side" and (a[0] == model or a[0] == "both" and model != "stun")}
+    own = {"ailments": ailments, "elemental": elemental_ailments, "stun": stun}[model].VOCAB
+    return {s: (a[1], a[2]) for s, (channel, a, _) in VOCAB.items() if channel == "side" and s not in own and (a[0] == model or a[0] == "both" and model != "stun")}
 
 
 def apply(model, inp, rows):

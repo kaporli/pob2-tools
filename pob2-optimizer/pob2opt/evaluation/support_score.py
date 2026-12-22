@@ -370,11 +370,25 @@ def score_supported(scorer, build: Build, enemy: EnemyProfile, scenario: Scenari
     cov, _ = scorer._count_consumed(supported, [(s, x, v) for s, x, v in consumed], {})
     output = (1 - (_f(st.enemy_downtime) if st else 0)) * (_f(el.effects["enemy_output_factor"]) if el else 1)
     ranked = cov >= scorer.threshold
-    result = SupportScore("scored", without, supported, dps, kill, hit_dps, ail, taken, stunned, output, delivered, supported.survival,
+    result = SupportScore("scored", without, supported, dps, kill, hit_dps, ail, taken, stunned, output, delivered,
+                          _survival(supported.survival, st, output, enemy),
                           b.skill_level, pct, hits, tuple(report), out["ailments"].ailments if out.get("ailments") else {},
                           el.ailments if el else {}, st.dealt if st else {}, consumed, tuple(dict.fromkeys(tuple(r) for r in skipped)), cov, ranked,
                           () if ranked else (f"coverage {float(cov):.4f} below threshold {float(scorer.threshold):.4f}",), rule)
     return replace(result, digest=content_hash(result.as_dict()))
+
+
+def _survival(survival, stun, output, enemy):
+    """The survival with the enemy hitting `output` times as often (Heavy Stun, Freeze, Electrocute, Chill), as `score_stun` and
+    `score_elemental` do it, and the player's block off while it is stunned (`stun.survival`). time_to_death None: the enemy never hits."""
+    if not survival or not enemy.hit.hit_rate:
+        return survival
+    total = stun.survival["total_hits"] if stun and stun.survival else survival["total_hits"]
+    rate = float(_f(enemy.hit.hit_rate) * output)
+    death = _sig(total / rate) if rate > 0 else None
+    # a timeline with leech or flasks that the build survives is survived with fewer enemy hits too
+    survives = death is None or death >= enemy.window_s or bool(survival["survives"] and total >= survival["total_hits"])
+    return {**survival, "total_hits": total, "time_to_death": death, "survives": survives, "enemy_hit_rate": _sig(rate)}
 
 
 def _states(scorer, b, enemy, scn, entry, rules, stats, withered):

@@ -102,6 +102,17 @@ def test_only_support_rows_reach_the_side_inputs():
     assert inp.effect_more["poison"] == 1 and not inp.consumed
 
 
+def test_a_stat_in_the_vocabulary_of_the_model_is_not_applied_a_second_time(monkeypatch):
+    from pob2opt.catalog import elemental_ailments
+    row = ("support:A", "support_pure_shock_shock_duration_+%_final", 50)
+    assert em.read_stats([row]).duration_more["shock"] == F(3, 2)
+    monkeypatch.setattr(elemental_ailments, "VOCAB", {**elemental_ailments.VOCAB, row[1]: ("duration", ("shock",))})
+    assert row[1] not in support_stats.side("elemental") and row[1] in VOCAB
+    inp = em.read_stats([])
+    support_stats.apply("elemental", inp, [row])
+    assert inp.duration_more["shock"] == 1 and row not in inp.consumed
+
+
 def test_every_side_stat_has_a_role_its_model_knows():
     for model in ("ailments", "elemental", "stun"):
         for stat in support_stats.side(model):
@@ -167,6 +178,18 @@ def test_a_poison_support_adds_ailment_damage(make):
     assert abs(b.ailment_dps / a.ailment_dps - F(3, 2)) < F(1, 10 ** 6)
     assert ("support:B", "support_deadly_poison_poison_effect_+%_final", 50) in b.consumed
     assert b.dps == b.hit_dps * b.damage_taken_multiplier * (1 - b.player_stunned) + b.ailment_dps
+
+
+def test_a_stunned_enemy_hits_less_often_in_the_survival(make):
+    stat = "support_overpower_hit_damage_stun_multiplier_+%_final"
+    sc = make(A=support((stat, 400)))
+    none, more = score(sc), score(sc, "A")
+    assert more.dps == none.dps and more.enemy_output_factor < none.enemy_output_factor <= 1
+    assert more.survival["time_to_death"] > none.survival["time_to_death"]
+    assert more.survival["total_hits"] == none.survival["total_hits"]
+    for out in (none, more):
+        assert abs(out.survival["enemy_hit_rate"] / (bare().hit.hit_rate * float(out.enemy_output_factor)) - 1) < 1e-9
+        assert abs(out.survival["time_to_death"] * out.survival["enemy_hit_rate"] / out.survival["total_hits"] - 1) < 1e-9
 
 
 def test_leech_of_a_support_reaches_the_recovery(make):

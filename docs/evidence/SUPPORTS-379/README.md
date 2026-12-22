@@ -27,3 +27,8 @@ Overall 9214 to 9434 of 28867 (31.9% to 32.7%).
 
 Search for the stats the client does not use: `scripts/check_support_stats_exe.py` on the stat index of #374 (by stat id and index). 41 of 171
 vocabulary stats have no load, registration or list. The output holds client addresses and is not committed.
+
+`enemy_output_factor` alone does not count as a change: a stat that slows or stops the enemy counts when the survival moves.
+
+The eight parts are `--only` with `^Support[AB]`, `^SupportC`, `^Support[D-E]`, `^Support[F-H]`, `^Support[I-O]`, `^Support[P-R]`, `^SupportS` and
+`^(?!Support[A-S])`. The committed file joins their `rows`, takes each claim from `support_effects.claim` and keeps the skill, the change and the outputs.

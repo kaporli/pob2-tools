@@ -79,6 +79,7 @@ The rules that the scoring uses, one function address (RVA) for each:
    The recovery percent is rounded down to a whole number.
 2. dps = hit dps x damage taken multiplier (Shock, Electrocute) x (1 - share of time the player is stunned) + damage over time.
    `kill_dps` divides by the life a Culling Strike leaves to deal.
+   The survival takes the enemy's hits times `enemy_output_factor` (Heavy Stun, Freeze, Electrocute, Chill), as the stun and elemental scores do.
 3. A buff's time share with `n` chances in its duration is `1 - (1 - p)^n`; buffs of different supports multiply as if independent.
 4. The target stands in the area of every Aftershock and Echo. The chances of one, two and three additional Aftershocks are separate rolls.
    An Aftershock counts as a full hit for ailments, stun and leech, but a repeat counts as a hit of its share of damage.

@@ -18,7 +18,7 @@
    "support_ruthless_big_hit_max_count": {
     "change": "no limit",
     "changed": [
-     "enemy_output"
+     "survival"
     ],
     "claim": "modeled",
     "skill": "EscapeShotPlayer"
@@ -26,7 +26,7 @@
    "support_ruthless_big_hit_stun_damage_+%_final": {
     "change": "left out",
     "changed": [
-     "enemy_output"
+     "survival"
     ],
     "claim": "modeled",
     "skill": "EscapeShotPlayer"
@@ -50,8 +50,8 @@
     "changed": [
      "dps",
      "kill_dps",
-     "enemy_output",
-     "total_dps"
+     "total_dps",
+     "survival"
     ],
     "claim": "modeled",
     "skill": "EscapeShotPlayer"
@@ -63,8 +63,8 @@
     "changed": [
      "dps",
      "kill_dps",
-     "enemy_output",
-     "total_dps"
+     "total_dps",
+     "survival"
     ],
     "claim": "modeled",
     "skill": "SnapPlayer"
@@ -76,8 +76,8 @@
     "changed": [
      "dps",
      "kill_dps",
-     "enemy_output",
-     "total_dps"
+     "total_dps",
+     "survival"
     ],
     "claim": "modeled",
     "skill": "ArcPlayer"
@@ -111,7 +111,7 @@
     "changed": [
      "dps",
      "kill_dps",
-     "enemy_output"
+     "survival"
     ],
     "claim": "modeled",
     "skill": "ClawRakePlayer"
@@ -123,7 +123,7 @@
     "changed": [
      "dps",
      "kill_dps",
-     "enemy_output"
+     "survival"
     ],
     "claim": "modeled",
     "skill": "ClawRakePlayer"
@@ -133,7 +133,7 @@
     "changed": [
      "dps",
      "kill_dps",
-     "enemy_output"
+     "survival"
     ],
     "claim": "modeled",
     "skill": "ClawRakePlayer"
@@ -145,7 +145,7 @@
     "changed": [
      "dps",
      "kill_dps",
-     "enemy_output"
+     "survival"
     ],
     "claim": "modeled",
     "skill": "ClawRakePlayer"
@@ -201,7 +201,6 @@
     "changed": [
      "dps",
      "kill_dps",
-     "enemy_output",
      "total_dps",
      "survival"
     ],
@@ -213,7 +212,7 @@
    "never_freeze": {
     "change": "left out",
     "changed": [
-     "enemy_output"
+     "survival"
     ],
     "claim": "modeled",
     "skill": "EscapeShotPlayer"
@@ -223,7 +222,7 @@
    "never_freeze": {
     "change": "left out",
     "changed": [
-     "enemy_output"
+     "survival"
     ],
     "claim": "modeled",
     "skill": "EscapeShotPlayer"
@@ -305,8 +304,8 @@
     "changed": [
      "dps",
      "kill_dps",
-     "enemy_output",
-     "total_dps"
+     "total_dps",
+     "survival"
     ],
     "claim": "modeled",
     "skill": "AbyssalLivingBomb"
@@ -316,8 +315,8 @@
     "changed": [
      "dps",
      "kill_dps",
-     "enemy_output",
-     "total_dps"
+     "total_dps",
+     "survival"
     ],
     "claim": "modeled",
     "skill": "AbyssalLivingBomb"
@@ -367,7 +366,7 @@
    "cannot_cause_stun_but_allow_stun_buildup": {
     "change": "left out",
     "changed": [
-     "enemy_output"
+     "survival"
     ],
     "claim": "modeled",
     "skill": "BladePlungePlayer"
@@ -383,7 +382,7 @@
    "cannot_cause_stun_but_allow_stun_buildup": {
     "change": "left out",
     "changed": [
-     "enemy_output"
+     "survival"
     ],
     "claim": "modeled",
     "skill": "BladePlungePlayer"
@@ -401,8 +400,8 @@
     "changed": [
      "dps",
      "kill_dps",
-     "enemy_output",
-     "total_dps"
+     "total_dps",
+     "survival"
     ],
     "claim": "modeled",
     "skill": "AbyssalLivingBomb"
@@ -414,7 +413,7 @@
     "changed": [
      "dps",
      "kill_dps",
-     "enemy_output"
+     "survival"
     ],
     "claim": "modeled",
     "skill": "CrushingFearPlayer"
@@ -424,8 +423,8 @@
     "changed": [
      "dps",
      "kill_dps",
-     "enemy_output",
-     "total_dps"
+     "total_dps",
+     "survival"
     ],
     "claim": "modeled",
     "skill": "ToxicGrowthPlayer"
@@ -437,8 +436,8 @@
     "changed": [
      "dps",
      "kill_dps",
-     "enemy_output",
-     "total_dps"
+     "total_dps",
+     "survival"
     ],
     "claim": "modeled",
     "skill": "AbyssalLivingBomb"
@@ -450,8 +449,8 @@
     "changed": [
      "dps",
      "kill_dps",
-     "enemy_output",
-     "total_dps"
+     "total_dps",
+     "survival"
     ],
     "claim": "modeled_declared",
     "skill": "BladePlungePlayer"
@@ -461,8 +460,8 @@
     "changed": [
      "dps",
      "kill_dps",
-     "enemy_output",
-     "total_dps"
+     "total_dps",
+     "survival"
     ],
     "claim": "modeled_declared",
     "skill": "BladePlungePlayer"
@@ -474,8 +473,8 @@
     "changed": [
      "dps",
      "kill_dps",
-     "enemy_output",
-     "total_dps"
+     "total_dps",
+     "survival"
     ],
     "claim": "modeled_declared",
     "skill": "BladePlungePlayer"
@@ -485,8 +484,8 @@
     "changed": [
      "dps",
      "kill_dps",
-     "enemy_output",
-     "total_dps"
+     "total_dps",
+     "survival"
     ],
     "claim": "modeled_declared",
     "skill": "BladePlungePlayer"
@@ -550,7 +549,6 @@
     "changed": [
      "dps",
      "kill_dps",
-     "enemy_output",
      "total_dps",
      "survival"
     ],
@@ -640,7 +638,6 @@
     "changed": [
      "dps",
      "kill_dps",
-     "enemy_output",
      "total_dps",
      "survival"
     ],
@@ -664,7 +661,7 @@
    "spell_daze_on_critical_hit_dealing_physical_damage": {
     "change": "left out",
     "changed": [
-     "enemy_output"
+     "survival"
     ],
     "claim": "modeled",
     "skill": "AbyssalLivingBomb"
@@ -676,8 +673,8 @@
     "changed": [
      "dps",
      "kill_dps",
-     "enemy_output",
-     "total_dps"
+     "total_dps",
+     "survival"
     ],
     "claim": "modeled",
     "skill": "AbyssalLivingBomb"
@@ -689,7 +686,6 @@
     "changed": [
      "dps",
      "kill_dps",
-     "enemy_output",
      "total_dps",
      "survival"
     ],
@@ -703,7 +699,6 @@
     "changed": [
      "dps",
      "kill_dps",
-     "enemy_output",
      "total_dps",
      "survival"
     ],
@@ -735,7 +730,7 @@
    "cannot_daze": {
     "change": "left out",
     "changed": [
-     "enemy_output"
+     "survival"
     ],
     "claim": "modeled",
     "skill": "EscapeShotPlayer"
@@ -851,8 +846,8 @@
     "changed": [
      "dps",
      "kill_dps",
-     "enemy_output",
-     "total_dps"
+     "total_dps",
+     "survival"
     ],
     "claim": "modeled",
     "skill": "AbyssalLivingBomb"
@@ -864,8 +859,8 @@
     "changed": [
      "dps",
      "kill_dps",
-     "enemy_output",
-     "total_dps"
+     "total_dps",
+     "survival"
     ],
     "claim": "modeled",
     "skill": "EscapeShotPlayer"
@@ -877,8 +872,8 @@
     "changed": [
      "dps",
      "kill_dps",
-     "enemy_output",
-     "total_dps"
+     "total_dps",
+     "survival"
     ],
     "claim": "modeled",
     "skill": "EscapeShotPlayer"
@@ -890,8 +885,8 @@
     "changed": [
      "dps",
      "kill_dps",
-     "enemy_output",
-     "total_dps"
+     "total_dps",
+     "survival"
     ],
     "claim": "modeled",
     "skill": "ArcPlayer"
@@ -901,7 +896,7 @@
    "cannot_inflict_elemental_ailments": {
     "change": "left out",
     "changed": [
-     "enemy_output"
+     "survival"
     ],
     "claim": "modeled",
     "skill": "EscapeShotPlayer"
@@ -925,8 +920,8 @@
     "changed": [
      "dps",
      "kill_dps",
-     "enemy_output",
-     "total_dps"
+     "total_dps",
+     "survival"
     ],
     "claim": "modeled",
     "skill": "AbyssalLivingBomb"
@@ -938,8 +933,8 @@
     "changed": [
      "dps",
      "kill_dps",
-     "enemy_output",
-     "total_dps"
+     "total_dps",
+     "survival"
     ],
     "claim": "modeled",
     "skill": "ArcPlayer"
@@ -983,7 +978,6 @@
     "changed": [
      "dps",
      "kill_dps",
-     "enemy_output",
      "total_dps",
      "survival"
     ],
@@ -1007,8 +1001,8 @@
     "changed": [
      "dps",
      "kill_dps",
-     "enemy_output",
-     "total_dps"
+     "total_dps",
+     "survival"
     ],
     "claim": "modeled",
     "skill": "ArcPlayer"
@@ -1020,8 +1014,8 @@
     "changed": [
      "dps",
      "kill_dps",
-     "enemy_output",
-     "total_dps"
+     "total_dps",
+     "survival"
     ],
     "claim": "modeled",
     "skill": "AbyssalLivingBomb"
@@ -1039,8 +1033,8 @@
     "changed": [
      "dps",
      "kill_dps",
-     "enemy_output",
-     "total_dps"
+     "total_dps",
+     "survival"
     ],
     "claim": "modeled",
     "skill": "BladePlungePlayer"
@@ -1070,8 +1064,8 @@
     "changed": [
      "dps",
      "kill_dps",
-     "enemy_output",
-     "total_dps"
+     "total_dps",
+     "survival"
     ],
     "claim": "modeled",
     "skill": "AbyssalLivingBomb"
@@ -1083,8 +1077,8 @@
     "changed": [
      "dps",
      "kill_dps",
-     "enemy_output",
-     "total_dps"
+     "total_dps",
+     "survival"
     ],
     "claim": "modeled",
     "skill": "AbyssalLivingBomb"
@@ -1094,8 +1088,8 @@
     "changed": [
      "dps",
      "kill_dps",
-     "enemy_output",
-     "total_dps"
+     "total_dps",
+     "survival"
     ],
     "claim": "modeled",
     "skill": "AbyssalLivingBomb"
@@ -1107,8 +1101,8 @@
     "changed": [
      "dps",
      "kill_dps",
-     "enemy_output",
-     "total_dps"
+     "total_dps",
+     "survival"
     ],
     "claim": "modeled",
     "skill": "AbyssalLivingBomb"
@@ -1136,8 +1130,8 @@
     "changed": [
      "dps",
      "kill_dps",
-     "enemy_output",
-     "total_dps"
+     "total_dps",
+     "survival"
     ],
     "claim": "modeled",
     "skill": "EssenceDrainPlayer"
@@ -1149,8 +1143,8 @@
     "changed": [
      "dps",
      "kill_dps",
-     "enemy_output",
-     "total_dps"
+     "total_dps",
+     "survival"
     ],
     "claim": "modeled_declared",
     "skill": "EscapeShotPlayer"
@@ -1162,8 +1156,8 @@
     "changed": [
      "dps",
      "kill_dps",
-     "enemy_output",
-     "total_dps"
+     "total_dps",
+     "survival"
     ],
     "claim": "modeled_declared",
     "skill": "EscapeShotPlayer"
@@ -1186,7 +1180,6 @@
     "changed": [
      "dps",
      "kill_dps",
-     "enemy_output",
      "total_dps",
      "survival"
     ],
@@ -1246,7 +1239,7 @@
    "support_hypothermia_hit_damage_freeze_multiplier_+%_final": {
     "change": "left out",
     "changed": [
-     "enemy_output"
+     "survival"
     ],
     "claim": "modeled",
     "skill": "EscapeShotPlayer"
@@ -1256,7 +1249,7 @@
    "never_freeze": {
     "change": "left out",
     "changed": [
-     "enemy_output"
+     "survival"
     ],
     "claim": "modeled",
     "skill": "SnipePlayer"
@@ -1272,7 +1265,7 @@
    "never_freeze": {
     "change": "left out",
     "changed": [
-     "enemy_output"
+     "survival"
     ],
     "claim": "modeled",
     "skill": "EscapeShotPlayer"
@@ -1296,8 +1289,8 @@
     "changed": [
      "dps",
      "kill_dps",
-     "enemy_output",
-     "total_dps"
+     "total_dps",
+     "survival"
     ],
     "claim": "modeled",
     "skill": "AbyssalLivingBomb"
@@ -1501,8 +1494,8 @@
     "changed": [
      "dps",
      "kill_dps",
-     "enemy_output",
-     "total_dps"
+     "total_dps",
+     "survival"
     ],
     "claim": "modeled",
     "skill": "GasArrowPlayer"
@@ -1514,8 +1507,8 @@
     "changed": [
      "dps",
      "kill_dps",
-     "enemy_output",
-     "total_dps"
+     "total_dps",
+     "survival"
     ],
     "claim": "modeled",
     "skill": "AbyssalLivingBomb"
@@ -1621,7 +1614,7 @@
    "freeze_duration_+%": {
     "change": "left out",
     "changed": [
-     "enemy_output"
+     "survival"
     ],
     "claim": "modeled",
     "skill": "EscapeShotPlayer"
@@ -1697,8 +1690,8 @@
     "changed": [
      "dps",
      "kill_dps",
-     "enemy_output",
-     "total_dps"
+     "total_dps",
+     "survival"
     ],
     "claim": "modeled_declared",
     "skill": "ArcPlayer"
@@ -1710,7 +1703,6 @@
     "changed": [
      "dps",
      "kill_dps",
-     "enemy_output",
      "total_dps",
      "survival"
     ],
@@ -1736,8 +1728,8 @@
     "changed": [
      "dps",
      "kill_dps",
-     "enemy_output",
-     "total_dps"
+     "total_dps",
+     "survival"
     ],
     "claim": "modeled",
     "skill": "ToxicGrowthPlayer"
@@ -1749,8 +1741,8 @@
     "changed": [
      "dps",
      "kill_dps",
-     "enemy_output",
-     "total_dps"
+     "total_dps",
+     "survival"
     ],
     "claim": "modeled",
     "skill": "ToxicGrowthPlayer"
@@ -1812,7 +1804,7 @@
    "never_freeze": {
     "change": "left out",
     "changed": [
-     "enemy_output"
+     "survival"
     ],
     "claim": "modeled",
     "skill": "EscapeShotPlayer"
@@ -1824,8 +1816,8 @@
     "changed": [
      "dps",
      "kill_dps",
-     "enemy_output",
-     "total_dps"
+     "total_dps",
+     "survival"
     ],
     "claim": "modeled",
     "skill": "AbyssalLivingBomb"
@@ -1837,8 +1829,8 @@
     "changed": [
      "dps",
      "kill_dps",
-     "enemy_output",
-     "total_dps"
+     "total_dps",
+     "survival"
     ],
     "claim": "modeled",
     "skill": "AbyssalLivingBomb"
@@ -1848,7 +1840,7 @@
    "physical_damage_can_freeze": {
     "change": "left out",
     "changed": [
-     "enemy_output"
+     "survival"
     ],
     "claim": "modeled",
     "skill": "EscapeShotPlayer"
@@ -1918,8 +1910,8 @@
     "changed": [
      "dps",
      "kill_dps",
-     "enemy_output",
-     "total_dps"
+     "total_dps",
+     "survival"
     ],
     "claim": "modeled",
     "skill": "EscapeShotPlayer"
@@ -1951,8 +1943,8 @@
     "changed": [
      "dps",
      "kill_dps",
-     "enemy_output",
-     "total_dps"
+     "total_dps",
+     "survival"
     ],
     "claim": "modeled",
     "skill": "AbyssalLivingBomb"
@@ -1972,8 +1964,8 @@
     "changed": [
      "dps",
      "kill_dps",
-     "enemy_output",
-     "total_dps"
+     "total_dps",
+     "survival"
     ],
     "claim": "modeled_declared",
     "skill": "EscapeShotPlayer"
@@ -1993,8 +1985,8 @@
     "changed": [
      "dps",
      "kill_dps",
-     "enemy_output",
-     "total_dps"
+     "total_dps",
+     "survival"
     ],
     "claim": "modeled",
     "skill": "AbyssalLivingBomb"
@@ -2032,7 +2024,7 @@
    "support_pin_buildup_pin_instead_of_stun": {
     "change": "left out",
     "changed": [
-     "enemy_output"
+     "survival"
     ],
     "claim": "modeled",
     "skill": "AbyssalLivingBomb"
@@ -2048,7 +2040,7 @@
    "support_pin_buildup_pin_instead_of_stun": {
     "change": "left out",
     "changed": [
-     "enemy_output"
+     "survival"
     ],
     "claim": "modeled",
     "skill": "AbyssalLivingBomb"
@@ -2086,7 +2078,7 @@
    "support_pin_buildup_pin_instead_of_stun": {
     "change": "left out",
     "changed": [
-     "enemy_output"
+     "survival"
     ],
     "claim": "modeled",
     "skill": "AbyssalLivingBomb"
@@ -2226,8 +2218,8 @@
     "changed": [
      "dps",
      "kill_dps",
-     "enemy_output",
-     "total_dps"
+     "total_dps",
+     "survival"
     ],
     "claim": "modeled",
     "skill": "EscapeShotPlayer"
@@ -2239,8 +2231,8 @@
     "changed": [
      "dps",
      "kill_dps",
-     "enemy_output",
-     "total_dps"
+     "total_dps",
+     "survival"
     ],
     "claim": "modeled",
     "skill": "EscapeShotPlayer"
@@ -2252,8 +2244,8 @@
     "changed": [
      "dps",
      "kill_dps",
-     "enemy_output",
-     "total_dps"
+     "total_dps",
+     "survival"
     ],
     "claim": "modeled",
     "skill": "ArcPlayer"
@@ -2265,8 +2257,8 @@
     "changed": [
      "dps",
      "kill_dps",
-     "enemy_output",
-     "total_dps"
+     "total_dps",
+     "survival"
     ],
     "claim": "modeled",
     "skill": "ArcPlayer"
@@ -2278,8 +2270,8 @@
     "changed": [
      "dps",
      "kill_dps",
-     "enemy_output",
-     "total_dps"
+     "total_dps",
+     "survival"
     ],
     "claim": "modeled",
     "skill": "ArcPlayer"
@@ -2291,8 +2283,8 @@
     "changed": [
      "dps",
      "kill_dps",
-     "enemy_output",
-     "total_dps"
+     "total_dps",
+     "survival"
     ],
     "claim": "modeled",
     "skill": "EscapeShotPlayer"
@@ -2304,8 +2296,8 @@
     "changed": [
      "dps",
      "kill_dps",
-     "enemy_output",
-     "total_dps"
+     "total_dps",
+     "survival"
     ],
     "claim": "modeled_declared",
     "skill": "BladePlungePlayer"
@@ -2317,8 +2309,8 @@
     "changed": [
      "dps",
      "kill_dps",
-     "enemy_output",
-     "total_dps"
+     "total_dps",
+     "survival"
     ],
     "claim": "modeled_declared",
     "skill": "BladePlungePlayer"
@@ -2330,7 +2322,7 @@
     "changed": [
      "dps",
      "kill_dps",
-     "enemy_output"
+     "survival"
     ],
     "claim": "modeled",
     "skill": "ClawRakePlayer"
@@ -2348,7 +2340,7 @@
    "support_winterblast_chill_effect_+%_final": {
     "change": "left out",
     "changed": [
-     "enemy_output"
+     "survival"
     ],
     "claim": "modeled",
     "skill": "IceNovaPlayer"
@@ -2372,7 +2364,6 @@
     "changed": [
      "dps",
      "kill_dps",
-     "enemy_output",
      "survival"
     ],
     "claim": "modeled",
@@ -2385,7 +2376,6 @@
     "changed": [
      "dps",
      "kill_dps",
-     "enemy_output",
      "survival"
     ],
     "claim": "modeled",
@@ -2398,7 +2388,6 @@
     "changed": [
      "dps",
      "kill_dps",
-     "enemy_output",
      "survival"
     ],
     "claim": "modeled",
@@ -2432,7 +2421,7 @@
    "never_freeze": {
     "change": "left out",
     "changed": [
-     "enemy_output"
+     "survival"
     ],
     "claim": "modeled",
     "skill": "EscapeShotPlayer"
@@ -2479,8 +2468,8 @@
     "changed": [
      "dps",
      "kill_dps",
-     "enemy_output",
-     "total_dps"
+     "total_dps",
+     "survival"
     ],
     "claim": "modeled",
     "skill": "AbyssalLivingBomb"
@@ -2492,8 +2481,7 @@
     "changed": [
      "dps",
      "kill_dps",
-     "total_dps",
-     "player_stunned"
+     "total_dps"
     ],
     "claim": "modeled",
     "skill": "BladePlungePlayer"
@@ -2505,8 +2493,7 @@
     "changed": [
      "dps",
      "kill_dps",
-     "total_dps",
-     "player_stunned"
+     "total_dps"
     ],
     "claim": "modeled",
     "skill": "BladePlungePlayer"
@@ -2528,7 +2515,7 @@
    "support_overpower_hit_damage_stun_multiplier_+%_final": {
     "change": "left out",
     "changed": [
-     "enemy_output"
+     "survival"
     ],
     "claim": "modeled",
     "skill": "AbyssalLivingBomb"
@@ -2538,7 +2525,7 @@
    "support_overpower_hit_damage_stun_multiplier_+%_final": {
     "change": "left out",
     "changed": [
-     "enemy_output"
+     "survival"
     ],
     "claim": "modeled",
     "skill": "AbyssalLivingBomb"
@@ -2548,7 +2535,7 @@
    "support_overpower_hit_damage_stun_multiplier_+%_final": {
     "change": "left out",
     "changed": [
-     "enemy_output"
+     "survival"
     ],
     "claim": "modeled",
     "skill": "AbyssalLivingBomb"
@@ -2560,8 +2547,8 @@
     "changed": [
      "dps",
      "kill_dps",
-     "enemy_output",
-     "total_dps"
+     "total_dps",
+     "survival"
     ],
     "claim": "modeled_declared",
     "skill": "AbyssalLivingBomb"
@@ -2571,8 +2558,8 @@
     "changed": [
      "dps",
      "kill_dps",
-     "enemy_output",
-     "total_dps"
+     "total_dps",
+     "survival"
     ],
     "claim": "modeled_declared",
     "skill": "AbyssalLivingBomb"
@@ -2660,7 +2647,7 @@
     "changed": [
      "dps",
      "kill_dps",
-     "enemy_output"
+     "survival"
     ],
     "claim": "modeled",
     "skill": "ClawRakePlayer"
@@ -2670,7 +2657,7 @@
     "changed": [
      "dps",
      "kill_dps",
-     "enemy_output"
+     "survival"
     ],
     "claim": "modeled",
     "skill": "ClawRakePlayer"
@@ -2680,7 +2667,7 @@
     "changed": [
      "dps",
      "kill_dps",
-     "enemy_output"
+     "survival"
     ],
     "claim": "modeled",
     "skill": "ClawRakePlayer"
@@ -2690,7 +2677,7 @@
    "chaos_damage_can_freeze": {
     "change": "left out",
     "changed": [
-     "enemy_output"
+     "survival"
     ],
     "claim": "modeled",
     "skill": "EscapeShotPlayer"
@@ -2700,8 +2687,8 @@
     "changed": [
      "dps",
      "kill_dps",
-     "enemy_output",
-     "total_dps"
+     "total_dps",
+     "survival"
     ],
     "claim": "modeled",
     "skill": "EscapeShotPlayer"
@@ -2713,8 +2700,8 @@
     "changed": [
      "dps",
      "kill_dps",
-     "enemy_output",
-     "total_dps"
+     "total_dps",
+     "survival"
     ],
     "claim": "modeled",
     "skill": "AbyssalLivingBomb"
@@ -2726,8 +2713,8 @@
     "changed": [
      "dps",
      "kill_dps",
-     "enemy_output",
-     "total_dps"
+     "total_dps",
+     "survival"
     ],
     "claim": "modeled",
     "skill": "AbyssalLivingBomb"
@@ -2739,8 +2726,8 @@
     "changed": [
      "dps",
      "kill_dps",
-     "enemy_output",
-     "total_dps"
+     "total_dps",
+     "survival"
     ],
     "claim": "modeled",
     "skill": "AbyssalLivingBomb"
@@ -2752,7 +2739,6 @@
     "changed": [
      "dps",
      "kill_dps",
-     "enemy_output",
      "survival"
     ],
     "claim": "modeled",
@@ -2771,8 +2757,8 @@
     "changed": [
      "dps",
      "kill_dps",
-     "enemy_output",
-     "total_dps"
+     "total_dps",
+     "survival"
     ],
     "claim": "modeled",
     "skill": "SnapPlayer"
@@ -2782,8 +2768,8 @@
     "changed": [
      "dps",
      "kill_dps",
-     "enemy_output",
-     "total_dps"
+     "total_dps",
+     "survival"
     ],
     "claim": "modeled",
     "skill": "SnapPlayer"
@@ -2793,8 +2779,8 @@
     "changed": [
      "dps",
      "kill_dps",
-     "enemy_output",
-     "total_dps"
+     "total_dps",
+     "survival"
     ],
     "claim": "modeled",
     "skill": "SnapPlayer"
@@ -2806,8 +2792,8 @@
     "changed": [
      "dps",
      "kill_dps",
-     "enemy_output",
-     "total_dps"
+     "total_dps",
+     "survival"
     ],
     "claim": "modeled",
     "skill": "EtherealKnivesPlayer"
@@ -2868,8 +2854,8 @@
     "changed": [
      "dps",
      "kill_dps",
-     "enemy_output",
-     "total_dps"
+     "total_dps",
+     "survival"
     ],
     "claim": "modeled_declared",
     "skill": "SnipePlayer"
@@ -2881,8 +2867,8 @@
     "changed": [
      "dps",
      "kill_dps",
-     "enemy_output",
-     "total_dps"
+     "total_dps",
+     "survival"
     ],
     "claim": "modeled_declared",
     "skill": "SnipePlayer"
@@ -2936,7 +2922,7 @@
     "changed": [
      "dps",
      "kill_dps",
-     "enemy_output"
+     "survival"
     ],
     "claim": "modeled",
     "skill": "FlameWallPlayer"
@@ -2948,8 +2934,8 @@
     "changed": [
      "dps",
      "kill_dps",
-     "enemy_output",
-     "total_dps"
+     "total_dps",
+     "survival"
     ],
     "claim": "modeled",
     "skill": "AbyssalLivingBomb"
@@ -2961,8 +2947,8 @@
     "changed": [
      "dps",
      "kill_dps",
-     "enemy_output",
-     "total_dps"
+     "total_dps",
+     "survival"
     ],
     "claim": "modeled",
     "skill": "SnapPlayer"
@@ -2972,8 +2958,8 @@
     "changed": [
      "dps",
      "kill_dps",
-     "enemy_output",
-     "total_dps"
+     "total_dps",
+     "survival"
     ],
     "claim": "modeled",
     "skill": "SnapPlayer"
@@ -2989,8 +2975,8 @@
     "changed": [
      "dps",
      "kill_dps",
-     "enemy_output",
-     "total_dps"
+     "total_dps",
+     "survival"
     ],
     "claim": "modeled",
     "skill": "SnapPlayer"
@@ -3002,8 +2988,7 @@
     "changed": [
      "dps",
      "kill_dps",
-     "total_dps",
-     "player_stunned"
+     "total_dps"
     ],
     "claim": "modeled",
     "skill": "AbyssalLivingBomb"

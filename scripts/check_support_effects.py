@@ -60,9 +60,10 @@ copyreg.pickle(types.MappingProxyType, lambda m: (_proxy, (dict(m),)))
 
 
 def fingerprint(s):
-    """The outputs of a supported score a stat can move."""
-    return {"dps": s.dps, "kill_dps": s.kill_dps, "enemy_output": s.enemy_output_factor, "total_dps": s.delivery.get("total_dps"),
-            "survival": json.dumps(s.survival, sort_keys=True, default=str), "player_stunned": s.player_stunned}
+    """The outputs of a supported score a stat can move. The enemy output factor counts only through the survival."""
+    survival = {k: v for k, v in (s.survival or {}).items() if k != "enemy_hit_rate"}
+    return {"dps": s.dps, "kill_dps": s.kill_dps, "total_dps": s.delivery.get("total_dps"),
+            "survival": json.dumps(survival, sort_keys=True, default=str)}
 
 
 def panel(sc, enemy):
