@@ -30,6 +30,9 @@ READER = "combat/deployables.py (opt-in deployables model)"
 # Client stat ids this model reads and the role of each. The roles are engine vocabulary; the ids and values are the client's.
 # Placement speed of a totem (INC, additive with the declared speed percent). A trap throw is an attack and does not take it.
 PLACEMENT_SPEED = ("summon_totem_cast_speed_+%",)
+# Any skill speed joins it (0x2803ae0). The increases that need a state are left out and named in the plan.
+SKILL_SPEED = ("skill_speed_+%",)
+SKILL_SPEED_STATE = "skill_speed_+%_"
 # Speed of the skill the totem uses, summed with the build's own increases: attacks, casts, ballista attacks (INC).
 TOTEM_ATTACK_SPEED = ("totem_skill_attack_speed_+%",)
 TOTEM_CAST_SPEED = ("totem_skill_cast_speed_+%",)
@@ -77,6 +80,11 @@ FIXED_LIMIT = "non_modifiable_totem_limit"
 IDLE = "ancestral_warrior_totem_total_use_time_%_as_idle_after_animation"
 ADDS_COOLDOWN = "skill_base_cooldown_is_added_to_mortar_cannon"
 GRENADE_COOLDOWN = ("grenade_skill_cooldown_speed_+%",)
+# Izaro's Prototype: a totem whose pulse sets off every trap near it. Until then nothing else sets them off (0x1ed2320), and a trap a pulse sets
+# off always rearms (100 points of rearm chance come with it). The time between pulses: 0x27952e0.
+DETONATOR = "skill_summons_charge_detonator"
+PULSE_EVERY = "base_cooldown_modifiable_repeat_interval_ms"
+PULSE_DAMAGE = "izaros_prototype_triggered_hazards_damage_+%_final"
 SPLINTERS = "support_splinter_totem_X_times"
 TRAP_COOLDOWN = ("placing_traps_cooldown_recovery_+%",)
 TRAP_USES = ("trap_skill_added_cooldown_count",)
@@ -87,6 +95,10 @@ TRAP_LEVEL = ("trap_skill_gem_level_+", "hazard_skill_gem_level_+")
 # Damage: INC rows of the build, MORE rows of the supports. Each applies to the deployed skill's hit.
 DAMAGE_INC = {"totem_damage_+%": ("totem", "ballista"), "ballista_damage_+%": ("ballista",), "trap_damage_+%": ("trap",),
               "hazard_damage_+%": ("trap",)}
+# The same increase once per count: 10 Devotion of the build, a curse on the character, a Rage (`Scenario.counts`).
+DAMAGE_PER = {"totem_damage_+%_per_10_devotion": ("devotion", 10), "totem_damage_+%_per_active_curse_on_self": ("curses_on_self", 1),
+              "totem_damage_+%_per_rage": ("rage", 1)}
+DEVOTION, RAGE_EFFECT, NO_RAGE_EFFECT = "base_devotion", "rage_effect_+%", "keystone_druidic_rage"
 DAMAGE_MORE = {"support_trap_damage_+%_final": ("trap",), "support_clustertrap_damage_+%_final": ("trap",),
                "support_grenade_ballista_damage_+%_final": ("ballista",)}
 # Greatwood: more damage per allied totem near the supported one, up to a number of totems.
@@ -207,7 +219,8 @@ class Scenario:
     wait_us: how long a thrown trap waits for an enemy to arrive after it is armed (and again after each rearm).
     hits_per_second: how often the enemy's hit lands on one totem (0: totems are not hit and last their duration).
     totems_near: allied totems near a totem supported by Greatwood.
-    counts: what the duration terms per a count need (`combat.curses.COUNTS`), {"strength": 150, ...}; a term without one is unread.
+    counts: what the duration terms per a count need (`combat.curses.COUNTS`), {"strength": 150, ...}, and "rage" and "curses_on_self" for
+    the totem damage per Rage and per curse; a term without its count is unread.
     charges_per_s: {"power": x, "endurance": y}, the charges the character has to spend on totems that cost charges (None: enough)."""
 
     totems: int | None = None
@@ -220,11 +233,13 @@ class Scenario:
 
 @dataclass(frozen=True)
 class Socketed:
-    """The skill gem in a totem that uses a socketed skill: a client effect id, its gem level and its stat set part."""
+    """The skill gem in a totem that uses a socketed skill: a client effect id, its gem level and its stat set part. For Izaro's Prototype: the
+    trap skill whose traps it sets off, with the supports in the trap's own gem ((effect id, level), ...)."""
 
     skill: str
     level: int
     part: int = 1
+    supports: tuple = ()
 
 
 @dataclass(frozen=True)
@@ -354,6 +369,24 @@ def _limit(base, d, effect, take, extra=(), doubled=()):
     return max(n, 0)
 
 
+def skill_speed(stats):
+    """(increased skill speed of placing a totem or a banner, [(source, stat, why)] of the skill speed left out)."""
+    left = [(src, st, "needs a state the placement model does not decide") for src, st, v in stats
+            if v and (st.startswith(SKILL_SPEED_STATE) or st == "mark_use_speed_+%")]
+    return sum(v for _, st, v in stats if st in SKILL_SPEED), left
+
+
+def damage_counts(stats, counts=None):
+    """{"devotion", "rage", "curses_on_self": how many count} for `DAMAGE_PER`; a count nobody states is missing. Rage counts as the client's
+    per Rage effects do: x (100 + rage effect) / 100, cut to a whole number, and not at all with Druidic Rage."""
+    counts = counts or {}
+    out = {"devotion": sum(v for _, st, v in stats if st == DEVOTION), **{k: counts[k] for k in ("rage", "curses_on_self") if k in counts}}
+    if "rage" in out:
+        effect = max(0, 100 + sum(v for _, st, v in stats if st == RAGE_EFFECT))
+        out["rage"] = 0 if any(st == NO_RAGE_EFFECT and v for _, st, v in stats) else int(Fraction(out["rage"]) * effect / 100)
+    return out
+
+
 def level_bonus(snapshot, effect, stats):
     """(gem levels the build adds to a deployer, the stats that add them)."""
     names = TRAP_LEVEL if snapshot["deployers"][effect]["kind"] == "trap" else TOTEM_LEVEL
@@ -444,7 +477,8 @@ def plan(snapshot, effect, level, timing_row, weapon_us, stats=(), supports=(), 
         rearm_pct = max(0, sum(take(REARM_CHANCE, "rearm chance")))
         manual = bool(take(MANUAL_TRIGGER, "manual trigger"))
     else:
-        inc = sum(take(PLACEMENT_SPEED, "placement speed"))
+        inc = sum(take(PLACEMENT_SPEED + SKILL_SPEED, "placement speed"))
+        unapplied += skill_speed([r for r in allstats if r[0] not in child_only])[1]
         if socketed is not None and socketed["cooldown_us"]:
             meta = snapshot["supports"][meta_support(snapshot, effect)]
             if ADDS_COOLDOWN in meta["implicit"]:
@@ -498,6 +532,14 @@ def plan(snapshot, effect, level, timing_row, weapon_us, stats=(), supports=(), 
                  "maximum": sum(take(TOTEM_RESIST_MAX, "totem maximum resistance")),
                  "physical": sum(take(TOTEM_PHYS_REDUCTION, "totem physical reduction")),
                  "regen": sum(take(TOTEM_REGEN, "totem regeneration"))}
+        have = damage_counts(allstats, counts)
+        for src, st, v in _stats(allstats, tuple(DAMAGE_PER)):
+            name, per = DAMAGE_PER[st]
+            if name not in have:
+                unapplied.append((src, st, f"needs the count {name!r} (Scenario.counts)"))
+            elif v * (have[name] // per):
+                rows.append(_row(src, st, "INC", v * (have[name] // per)))
+                applied.append((src, st, v, f"damage per {name}"))
         # the speed of the skill a totem uses: increases join the build's own, multipliers follow
         mine, other = (TOTEM_ATTACK_SPEED, TOTEM_CAST_SPEED) if child_attack else (TOTEM_CAST_SPEED, TOTEM_ATTACK_SPEED)
         skip(other, f"the totem's skill is {'an attack' if child_attack else 'a spell'}")
@@ -599,6 +641,33 @@ def deployed(plan_, scenario=Scenario(), hit=(), maximum=75):
                "limit" if thrown < throw_rate or rearmed < thrown * chance else "throw rate")
     return {"traps": thrown * first + rearmed * again, "rate": rate, "throw_rate": throw_rate, "thrown": thrown,
             "triggers_per_trap": (thrown + rearmed) / thrown if thrown else 1 + chance, "limited_by": limited}
+
+
+def pulses(snapshot, effect, level, stats=()):
+    """(seconds between two pulses, damage percent of what a pulse sets off) of a detonator totem."""
+    d = snapshot["deployers"][effect]
+    child = next(c for c in d["children"] if not c["support"])
+    own = {**child["constants"], **child["levels"][str(level)]["stats"]}
+    recovery = tm.recovery_pct(tm.read(list(stats), frozenset(child["types"]), False))
+    return Fraction(_half_away(Fraction(own[PULSE_EVERY] * 100, recovery)), 1000), own.get(PULSE_DAMAGE, 0)
+
+
+def pulsed(trap, every_s, totems):
+    """Triggers per second when `totems` detonators stand over a full limit of traps (`trap`: the trap's `Plan`). The pulses of several
+    totems are evenly spaced, and a trap that is not armed yet when one comes waits for the next. A totem that would only pulse out of step
+    with the rearming is placed in step with another, so one more totem never sets off fewer traps."""
+    again = (CLIENT_TICK_US + trap.rearm_us + trap.arming_us) / 10 ** 6
+
+    def rate(n):
+        gap = Fraction(every_s) / n
+        return 1 / (gap * -(-again // gap))
+
+    whole = int(totems)
+    best = [Fraction(0)]
+    for n in range(1, whole + 2):
+        best.append(max(best[-1], rate(n)))
+    per_trap = best[whole] + (best[whole + 1] - best[whole]) * (Fraction(totems) - whole)
+    return min(per_trap * trap.limit, 10 ** 6 / TRAP_SPACING_US)
 
 
 def standing_rows(plan_, out, scenario=Scenario()):

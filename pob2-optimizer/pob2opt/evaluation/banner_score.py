@@ -1,4 +1,4 @@
-"""The dps of an attack build that places a banner (#333, opt-in). Rule `banners/2`.
+"""The dps of an attack build that places a banner (#333, opt-in). Rule `banners/3`.
 
 The build is scored with the banner's buff held and without it, and the two are weighted by the share of time the banner stands
 (`combat.banners`): the Glory its attacks earn, its duration and the time it takes to place. A banner that costs more dps than it gives is
@@ -10,10 +10,10 @@ from __future__ import annotations
 from dataclasses import dataclass, replace
 from fractions import Fraction
 
-from ..combat import banners, buffs as buffs_module
+from ..combat import banners, buffs as buffs_module, deployables
 from ..domain.identity import content_hash
 
-RULE = "banners/2"
+RULE = "banners/3"
 
 
 @dataclass(frozen=True)
@@ -73,9 +73,13 @@ def score_banner(scorer, build, enemy, banner, scenario=None):
         for sid, level in banner.supports:
             for stat, v in buffs_module._levels(snap["supports"][sid]["sets"], level, sid).items():
                 own[stat] = own.get(stat, 0) + v
-        b = banners.banner(own, scorer._buff_raw(build), build.rarity, skill["types"], scenario.counts)
+        raw = scorer._buff_raw(build)
+        faster, left = deployables.skill_speed([*raw, *(("banner", st, v) for st, v in own.items())])
+        b = banners.banner(own, raw, build.rarity, skill["types"], scenario.counts)
         glory = [banners.glory_per_second(b, s.rate if attack else 0, Fraction(s.hit_pct, 100), scenario) for s in (held, without)]
-        place = Fraction(timing["cast_us"], 10 ** 6)
+        if faster <= -100:
+            raise ValueError("the skill speed leaves no speed to place it")
+        place = Fraction(timing["cast_us"], 10 ** 6) * 100 / (100 + faster)
         out = banners.cycle(b, place, *glory, scenario.every_s)
     except ValueError as exc:
         return refused("banner: " + str(exc))
@@ -90,5 +94,5 @@ def score_banner(scorer, build, enemy, banner, scenario=None):
               "glory_per_hit": b.per_hit, "glory_per_second_with": glory[0], "glory_per_second_without": glory[1],
               "glory_recovered": b.recovered, "increased_generation": b.generation, "off_s": out["off_s"], "cycle_s": out["cycle_s"],
               "placed": placed, **({} if placed else {"not_placed": why}),
-              "applied": [list(a) for a in b.applied], "unread": [list(u) for u in b.unread], "digests": [without.digest, held.digest]}
+              "applied": [list(a) for a in b.applied], "unread": [list(u) for u in (*b.unread, *left)], "digests": [without.digest, held.digest]}
     return _finish(BannerScore("scored", (), dps, without.dps, held.dps, out["uptime"], report))

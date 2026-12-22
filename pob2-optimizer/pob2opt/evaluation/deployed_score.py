@@ -7,12 +7,13 @@ or throw timing, limits and duration around it (`combat.deployables`). See docs/
 
 A totem that uses a socketed skill (Spell Totem, Mortar Cannon, Ancestral Warrior Totem) takes it as `socketed`, a
 `combat.deployables.Socketed`. `build.supports` are the supports in the same gem: each one applies to the totem, to the socketed skill or to
-both, as the client's skill types say. When a placement costs any mix of charges, the mix with the most dps is taken.
+both, as the client's skill types say. Izaro's Prototype takes the trap skill whose traps it sets off the same way (`_score_detonator`). When a placement costs any mix of charges, the mix with the most dps is taken.
 """
 from __future__ import annotations
 
 from dataclasses import dataclass, replace
 from fractions import Fraction
+from types import SimpleNamespace
 
 from ..catalog import deployables as catalog
 from ..combat import deployables
@@ -64,9 +65,69 @@ def score_deployed(scorer, build, enemy, scenario=None, socketed=None):
     snap = getattr(scorer, "deployables", None)
     if snap is None or build.skill not in snap["deployers"]:
         return _score(scorer, build, enemy, scenario, socketed)
+    if deployables.DETONATOR in snap["deployers"][build.skill]["implicit"]:
+        return _score_detonator(scorer, build, enemy, scenario or deployables.Scenario(), socketed)
+    if socketed is not None and socketed.supports:
+        return _refused(["the supports of a socketed skill are the ones in the totem's gem: list them in build.supports"], deployer=build.skill)
     mixes = deployables.charge_mixes(snap, build.skill, scorer.raw_stats(build))
     scores = [_score(scorer, build, enemy, scenario, socketed, m) for m in mixes]
     return max(scores, key=lambda s: -1 if s.dps is None else s.dps)
+
+
+def _score_detonator(scorer, build, enemy, scenario, trap):
+    """The traps of the character while Izaro's Prototype stands. It deals no damage: the dps is the traps', set off by its pulses while a
+    totem stands and by enemies while none does. When the pulses give less, the totem is not placed (report `deployed["placed"]`)."""
+    snap, kind = scorer.deployables, "totem"
+    d = snap["deployers"][build.skill]
+    if trap is None or snap["deployers"].get(trap.skill, {}).get("kind") != "trap":
+        return _refused([f"{build.skill} sets off the character's traps: name the trap skill (socketed)"], deployer=build.skill, kind=kind)
+    wrong = deployables.refused_supports(snap, build.skill, [s for s in build.supports if s[0] in snap["supports"]])
+    unknown = [s[0] for s in build.supports if s[0] not in snap["supports"]]
+    if wrong or unknown:
+        return _refused(["support: " + w for w in wrong] + [f"support: {u} is not read for {build.skill}" for u in unknown],
+                        deployer=build.skill, kind=kind)
+    raw = scorer.raw_stats(build)
+    bonus, levels = deployables.level_bonus(snap, build.skill, raw)
+    level = build.skill_level + bonus
+    row = scorer.replay._timed.timing_row(build.skill, level)
+    if row is None:
+        return _refused([f"{build.skill}: no level {level}"], deployer=build.skill, kind=kind)
+    try:
+        plan = deployables.plan(snap, build.skill, level, row, 0, raw, tuple(build.supports), build.speed_pct, counts=scenario.counts)
+        every, less = deployables.pulses(snap, build.skill, level, raw + deployables.support_stats(snap, build.supports))
+        hit = tuple((t, v * (1 + enemy.hit.crit_chance / 100 * enemy.hit.crit_bonus / 100)) for t, v in enemy.hit.damage)
+        out = deployables.deployed(plan, scenario, hit if scenario.hits_per_second else (), scorer.rules.monster_max_resist)
+    except ValueError as exc:
+        return _refused(["plan: " + str(exc)], deployer=build.skill, kind=kind, child=trap.skill)
+    thrown = replace(build, skill=trap.skill, skill_level=trap.level, part=trap.part, supports=trap.supports, speed_pct=100)
+    alone = _score(scorer, thrown, enemy, replace(scenario, totems=None), None)
+    pulse = _row(deployables.PULSE_DAMAGE, less)
+    held = _score(scorer, replace(thrown, extra_rows=tuple(build.extra_rows) + (pulse,)), enemy, replace(scenario, totems=None), None)
+    for s in (alone, held):
+        if s.status != "scored":
+            return _refused(["trap: " + r for r in s.reasons], deployer=build.skill, kind=kind, child=trap.skill)
+    totems = out["totems"]
+    rate = deployables.pulsed(SimpleNamespace(**{k: held.plan[k] for k in ("rearm_us", "arming_us", "limit")}), every, max(totems, 1))
+    up = min(totems, Fraction(1))
+    with_it = up * held.damage * rate + (1 - up) * alone.dps
+    placed = with_it > alone.dps
+    shown = _shown(plan, levels)
+    shown["trap"] = held.plan
+    out = {**out, "pulse_every_s": every, "triggers_per_s": rate, "placed": placed, "dps_without": alone.dps, "dps_with": with_it}
+    return _finish(DeployedScore("scored", () if placed else ("placing it costs more dps than it gives",), kind, build.skill, trap.skill, shown,
+                                 out, held.damage if placed else alone.damage, rate if placed else alone.rate, max(with_it, alone.dps), None,
+                                 held.coverage, held.applied, held.unapplied, held.child_digest))
+
+
+def _row(stat, value):
+    return deployables._row("deployed:detonator", stat, "MORE", value)
+
+
+def _shown(plan, levels):
+    out = {k: plan.__dict__[k] for k in ("level", "place_us", "cooldown_us", "stored_uses", "limit", "duration_us", "arming_us", "rearm_pct",
+                                         "rearm_us", "manual", "throws", "life", "guard", "idle_pct", "child_recovery_pct")}
+    return {**out, "charges": dict(plan.charges), "applied": [list(a) for a in levels + plan.applied],
+            "unapplied": [list(u) for u in plan.unapplied]}
 
 
 def _score(scorer, build, enemy, scenario, socketed, charges=()):
@@ -142,10 +203,6 @@ def _score(scorer, build, enemy, scenario, socketed, charges=()):
         rate = sc.rate * 100 / (100 + plan.idle_pct)
         unit = sc.damage * rate
         dps = unit * out["totems"]
-    shown = {k: plan.__dict__[k] for k in ("level", "place_us", "cooldown_us", "stored_uses", "limit", "duration_us", "arming_us",
-                                           "rearm_pct", "rearm_us", "manual", "throws", "life", "guard", "idle_pct", "child_recovery_pct")}
-    shown["charges"] = dict(plan.charges)
-    shown["applied"] = [list(a) for a in levels + plan.applied]
-    shown["unapplied"] = [list(u) for u in plan.unapplied]
+    shown = _shown(plan, levels)
     return _finish(DeployedScore("scored", (), plan.kind, build.skill, child, shown, out, sc.damage, rate, dps, unit, sc.coverage,
                                  sc.applied, sc.unapplied, sc.digest))
