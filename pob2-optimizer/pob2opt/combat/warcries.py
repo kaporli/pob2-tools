@@ -10,8 +10,8 @@ Executable rules (static analysis of the client at build 27491293; RVAs of funct
 * Power counted (0x1d985d0): P100, a hundred times the Power of the enemies counted, becomes trunc(P100 x (100 + `warcry_monster_power_+%`) / 100
   x (100 + `support_echoing_cry_warcry_monster_power_+%_final`) / 100) in single precision; then a minimum from a virtual call and
   999999 with `warcries_have_infinite_power`. The minimum Power is the largest of 10 with `warcries_have_minimum_10_power`,
-  `minimum_power_from_skill_specific_stat` and `minimum_power_from_quality` (0x1d99c50); that this function is the target of the virtual call
-  is inferred, not traced.
+  `minimum_power_from_skill_specific_stat` and `minimum_power_from_quality` (0x1d99c50, slot 0x940 of the action
+  classes' virtual tables, for example the one at 0x36b6598; the slot the Power function calls).
 * Empowered attacks of one use (0x1d9a290): `virtual_skill_empowers_next_x_melee_attacks` + 3 when a roll under
   `chance_to_gain_3_additional_exerted_attacks_%` succeeds + a count read from the action (not traced) + the Power term + the endurance
   charge term (`warcry_exerts_x_additional_attacks_per_endurance_charge_consumed`) + the ice crystal term +
