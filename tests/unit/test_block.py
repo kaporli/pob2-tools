@@ -12,11 +12,12 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT / "scripts"), str(Path(__file__).resolve().parent)]
+from test_client_rules import EVASION, GRAPH, scorer as rules_scorer  # noqa: E402,F401
 from test_client_score import attack_engine, build, profile, wear  # noqa: E402
 
 from pob2opt.catalog import block as catalog  # noqa: E402
 from pob2opt.catalog import stun as stun_catalog  # noqa: E402
-from pob2opt.combat import block as model, conditions, incoming, modifiers  # noqa: E402
+from pob2opt.combat import block as model, client_rules as rules, conditions, incoming, modifiers  # noqa: E402
 from pob2opt.domain.identity import content_hash  # noqa: E402
 from pob2opt.evaluation import client_score as cs  # noqa: E402
 
@@ -173,14 +174,31 @@ def test_deflection_is_one_pool_scaled_once():
     # 1.5 x (1 - 1000 / (1000 + 0.12 x 420)) = 7.2 percent
     assert got["chance"] == 7
     lucky = model.deflection(read(("additional_deflection_rating", 50000), ("keystone_glancing_blows", 1)), 0, 0, 10000)
-    assert lucky["chance"] == 56 and lucky["effective"] == math.floor(100 * (1 - 0.44 ** 2) + 0.5)
+    assert lucky["chance"] == 56 and lucky["effective"] == int(100 * (1 - (1 - 0.5625) ** 2))
 
 
 def test_evasion_caps_and_the_unlucky_roll():
-    assert model.evasion_chance(read(), 60) == 60
-    assert model.evasion_chance(read(("maximum_chance_to_evade_is_50%", 1)), 60) == 50
-    assert model.evasion_chance(read(("keystone_glancing_blows", 1)), 60) == 36
-    assert model.evasion_chance(read(("base_cannot_evade", 1)), 60) == 0
+    def chance(*pairs, luck=0):
+        return model.evasion_chance(read(*pairs), lambda cap, rolls: 100 * rules.rolled(min(60, cap or 95) / 100, rolls), luck)
+    assert chance() == 60 and chance(("maximum_chance_to_evade_is_50%", 1)) == 50 and chance(("base_cannot_evade", 1)) == 0
+    assert chance(("keystone_glancing_blows", 1)) == pytest.approx(36) and chance(luck=1) == pytest.approx(84)
+    assert chance(("keystone_glancing_blows", 1), luck=1) == 60  # they cancel
+    assert chance(("keystone_glancing_blows", 1), ("maximum_chance_to_evade_is_50%", 1)) == 25
+
+
+@pytest.mark.parametrize("stat,conditions,evade", [(None, (), 77), (rules.EVADE_50, (), 50), (rules.CANNOT_EVADE, (), 0),
+                                                   (rules.EVADE_LUCKY_STEALTH, (rules.STEALTH_BROKEN,), 100 * (1 - (1 - 0.76623) ** 2))])
+def test_the_cap_and_the_rolls_of_the_community_score_are_not_counted_twice(rules_scorer, stat, conditions, evade):
+    """The defences already carry them (#388, `client_rules.rolls`)."""
+    sc = rules_scorer
+    sc.stun, sc.block, sc.conditions = STUN, SNAP, KW
+    b = build(nodes=((GRAPH[stat],) if stat else ()) + (EVASION,), conditions=frozenset(conditions))
+    got = sc.score_block(b, profile(), model.Scenario(hit_kind="strike"))
+    plain = got.community.survival
+    assert got.status == "scored" and got.defence["evade"] == pytest.approx(evade, rel=1e-4)
+    assert got.survival["hits"] / got.survival["total_hits"] == pytest.approx(plain["hits"] / plain["total_hits"], rel=1e-4)
+    unlucky = sc.score_block(b, profile(), model.Scenario(hit_kind="strike", stats=rows(("keystone_glancing_blows", 1))))
+    assert unlucky.survival["total_hits"] <= got.survival["total_hits"]
 
 
 # ---- Parry -------------------------------------------------------------------------------------------------------------------------

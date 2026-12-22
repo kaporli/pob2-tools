@@ -10,7 +10,7 @@ import math
 from dataclasses import dataclass, fields, replace
 from fractions import Fraction
 
-from ..combat import block, incoming, stun, typed_hit
+from ..combat import block, client_rules, incoming, stun, typed_hit
 from ..domain.identity import content_hash
 
 NOT_MODELLED = (
@@ -140,11 +140,15 @@ def score_block(scorer, build, enemy, scenario=None):
     player = {"scale": con["HeavyStunDamageScalePlayer"], "modifier": con["HeavyStunThresholdModifierPlayer"],
               "modifier_s": con["HeavyStunModifierDurationPlayer"], "duration_s": Fraction(ot["base_heavy_stun_duration_ms"], 1000),
               "decay_per_s": ot["poise_decay_%_per_second"], "weighted": float(weighted)}
+    luck = int(client_rules.STEALTH_BROKEN in build.conditions and any(s == client_rules.EVADE_LUCKY_STEALTH and v for _, s, v in raw))
+
+    def natural(cap, rolls):
+        return incoming.evade_chance(pools.evasion, hit.accuracy, rules=scorer.rules, cap=cap, rolls=rolls)
     try:
         got = block.evaluate(
             snap, raw, state, scenario, kind=kind, shield_base=kw["shield_block"].get(state["off_hand_base"]), base_max=kw["block_max_base"],
             life=totals["Life"], energy_shield=totals["EnergyShield"], armour=pools.armour, evasion=pools.evasion,
-            natural_evade=landing.evade_chance, accuracy=hit.accuracy, crit_chance=hit.crit_chance, crit_bonus=hit.crit_bonus,
+            natural_evade=natural, evade_luck=luck, accuracy=hit.accuracy, crit_chance=hit.crit_chance, crit_bonus=hit.crit_bonus,
             hits_per_s=float(hit.hit_rate), ward_pool=ward_pool, player_stun=player, threshold=threshold, attack=attack,
             sure=1.0 if always else sure, use_s=1 / rate, once=skill in snap["skills"]["consume_parried_on_hit"])
     except ValueError as exc:
@@ -160,9 +164,14 @@ def score_block(scorer, build, enemy, scenario=None):
     known = {f.name: getattr(pools, f.name) for f in fields(incoming.MitigatedDefences) if hasattr(pools, f.name)}
     known.update(taken=tuple(merged.items()), block=(("strike", 100 * share),), block_effect=0, deflection=0, deflect_effect=0,
                  block_gain=tuple(max(g, 0.0) * scale for g in per_block))
+    # The chance to evade is already decided: it enters as the cap. A lucky one can pass the client's cap, so it enters as one extra roll.
+    cap, passes = got["evade"], got["evade"] > natural(None, 0)
+    if passes:
+        cap = 100 * (1 - math.sqrt(1 - cap / 100))
+    known.update(evade_cap=None, evade_rolls=int(passes), deflect_rolls=0)
     pools2 = incoming.MitigatedDefences(**known)
     hit2 = incoming.sourced(hit, "strike")
-    rules = replace(scorer.rules, evade_cap=got["evade"])
+    rules = replace(scorer.rules, evade_cap=cap)
     per = incoming.taken_per_hit(pools2, hit2, rules=rules)
     extra = block.ward_as_life(ward_pool, sum(per.taken.values()), float(hit.hit_rate) * got["lands"])
     if extra == math.inf:

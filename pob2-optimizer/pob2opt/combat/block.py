@@ -278,17 +278,17 @@ def deflection(inp, evasion, armour, accuracy):
     """{"rating", "chance", "effective", "prevented"} (percent; 0x27f74d0, 0x2b94f10, 0x27f7cd0, 0x27f8520)."""
     raw = int(evasion) * inp["of_evasion"] // 100 + int(armour) * inp["of_armour"] // 100 + inp["flat"]
     rating = round_f32(f32(f32(float(raw)) * _factor(inp["rating_inc"])))
-    chance = deflect_chance(rating, accuracy)
     luck = _clamp(inp["deflect_luck"] + ("deflect_lucky" in inp.flags) + ("glancing" in inp.flags), -1, 1)
-    return {"rating": rating, "chance": chance, "effective": 100 if "always_deflect" in inp.flags else lucky(chance, luck)}
+    return {"rating": rating, "chance": deflect_chance(rating, accuracy),
+            "effective": 100 if "always_deflect" in inp.flags else deflect_chance(rating, accuracy, luck)}
 
 
-def evasion_chance(inp, natural):
-    """The chance to evade in percent. natural: the chance under the client's default cap."""
+def evasion_chance(inp, natural, luck=0):
+    """The chance to evade in percent. natural(cap, rolls): the chance under a cap (None: the client's default) with extra rolls.
+    luck: 1 when it is lucky; Glancing Blows takes one roll away (0x277c3f0)."""
     if "cannot_evade" in inp.flags:
         return 0
-    chance = min(natural, 50) if "cap_50" in inp.flags else natural
-    return lucky(chance, -1) if "glancing" in inp.flags else chance
+    return natural(50 if "cap_50" in inp.flags else None, luck - ("glancing" in inp.flags))
 
 
 # ---- Parry -------------------------------------------------------------------------------------------------------------------------
@@ -344,10 +344,10 @@ def active_plan(every, hits_per_s, cost_s, more, duration_s, sure, use_s, once):
 # ---- one evaluation ----------------------------------------------------------------------------------------------------------------
 
 def evaluate(snapshot, stats, state, scenario, *, kind, shield_base, base_max, life, energy_shield, armour, evasion, natural_evade,
-             accuracy, crit_chance, crit_bonus, hits_per_s, ward_pool, player_stun, threshold, attack, sure, use_s, once):
+             evade_luck=0, accuracy, crit_chance, crit_bonus, hits_per_s, ward_pool, player_stun, threshold, attack, sure, use_s, once):
     """Everything the enemy hit of `kind` meets, and the active block that is chosen. Pure.
 
-    natural_evade: percent under the client's cap. player_stun: see `stun_bar`; plus "weighted": the stun damage of one hit. threshold: a
+    natural_evade, evade_luck: see `evasion_chance`. player_stun: see `stun_bar`; plus "weighted": the stun damage of one hit. threshold: a
     function of extra percent of Stun Threshold. sure: damage multiplier of a hit that cannot be evaded. Returns a dict; `factors` is the
     share of each damage type a landing hit keeps, `blocks_per_landing` the blocks a landing hit stands for (active ones included), `blocks_per_s`
     the same per second, `blocked_share` the share of each type a block prevents."""
@@ -358,7 +358,7 @@ def evaluate(snapshot, stats, state, scenario, *, kind, shield_base, base_max, l
     first = read(stats, state, scenario, **kw)
     action = snapshot["actions"][state["action"]] if state["action"] and can_block and "cannot" not in first.flags else None
     parries = bool(action) and state["action"] != "raise"
-    evade = evasion_chance(first, natural_evade)
+    evade = evasion_chance(first, natural_evade, evade_luck)
 
     more, duration = debuff(snapshot, first)
     helped = parries and (attack != ("spell_debuff" in first.flags))
@@ -394,7 +394,7 @@ def evaluate(snapshot, stats, state, scenario, *, kind, shield_base, base_max, l
     inp = read(stats, state, scenario, active_recently=recently, **kw)
     down = chosen["downtime"] if chosen else 0.0
     active = (1 - down) / chosen["every"] if chosen else 0.0     # share of the enemy's hits met by the active block
-    evade = evasion_chance(inp, natural_evade) * (1 - down)
+    evade = evasion_chance(inp, natural_evade, evade_luck) * (1 - down)
     lands = 1 - evade / 100
     window = math.floor(RECENTLY_S * hits_per_s * lands)          # landing hits inside "Recently"
 

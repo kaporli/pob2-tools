@@ -21,7 +21,7 @@ deflects Attacks, and the engine does not guess which one hits. No kind: refused
 | Deflection rating | (evasion share + armour share + flat) x increases, one pool | 0x27f74d0 |
 | Deflect chance | 1.5 x (1 - accuracy / (accuracy + 0.12 x rating)), at most 95 percent | 0x2b94f10 |
 | Damage deflected | 40 + additions | GameConstants, 0x27f8520 |
-| Evasion | cap 95, or 50; never with the stat; Glancing Blows: evasion rolls twice for the worst, deflection for the best | 0x2756b70, 0x2756af0, KeywordPopups |
+| Evasion | cap 95, or 50, before the rolls; never with the stat; Glancing Blows: evasion rolls twice for the worst, deflection for the best (`client_rules`, #388) | 0x2756b70, 0x2756af0, KeywordPopups |
 | Per 2% block chance | value x block / 2, truncated once; the per 5% stats use whole steps (block / 5, truncated, x value) | 0x26b0100, 0x265ff70; 0x26bf9c0, 0x26c2e00, 0x263a070 |
 | Gains on block | amount x blocks per landing hit (`defence` also gives `blocks_per_s` and, per damage type, `blocked_share`) | stat texts |
 | Runic Ward | takes the hits that would be fatal, regenerates 5 percent a second between them | KeywordPopups Ward, `combat.ward` |
