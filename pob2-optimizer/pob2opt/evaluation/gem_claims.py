@@ -23,8 +23,9 @@ def load(path=RECORD):
 
 
 def _level(stat, row):
-    """A level stat is modeled when a level moves the score of every gem it reaches (n of m in the record), else partial."""
-    main, (n, m) = row["by"].get("main skill", 0), (row["scored"], row["gems"])
+    """A level stat is modeled when a level moves the score of every gem it reaches (n of m in the record), else partial. A "flat" gem is
+    scored and has the same client rows at every level, so it counts as covered; gems a player cannot get are not in the record."""
+    main, (n, m) = row["by"].get("main skill", 0) + row["by"].get("flat", 0), (row["scored"], row["gems"])
     if stat in MINION:
         return "partial", f"this model scores {main} of the {row['gems']} gems it reaches, as a main skill, and no minion"
     if main == m:
