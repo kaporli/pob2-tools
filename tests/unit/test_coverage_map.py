@@ -353,6 +353,37 @@ def test_scope_wordings_take_the_family_of_their_entity_and_states_stay_conditio
     assert cm.scope_family("") == ""
 
 
+def test_damaging_ailment_stats_are_not_in_the_shock_family():
+    assert cm.family_of("damaging_ailment_duration_+%")[0] == "damage over time"
+    assert cm.family_of("support_x_+%_final", "more Damage with Damaging Ailments, freezes")[0] == "damage over time"
+    assert cm.family_of("support_x_damage_over_time_+%_final", "more non-Ailment Damage over Time")[0] == "damage over time"
+    assert cm.family_of("withered_on_hit_chance_%_for_every_100%_target_ailment_threshold")[0] == "bleeding and poison"
+    assert cm.family_of("ailment_effect_+%")[0] == cm.family_of("non_damaging_ailment_effect_+%")[0] == cm.SHOCK_FAMILY
+
+
+def test_the_damage_over_time_rules_claim_what_they_read_and_never_lower_a_unit():
+    from pob2opt.combat import dot_rules
+    assert dot_rules.better(("modeled", "a", ""), ("partial", "b", "why")) == ("modeled", "a", "")
+    assert dot_rules.better(("ignored", "", "x"), ("modeled_declared", "b", "why")) == ("modeled_declared", "b", "why")
+    data = collection()
+    dot = {"skills": {"Dot": [[], ["base_chaos_damage_to_deal_per_minute"]]}, "supports": {"Split": "split", "Refused": "stats not read: x"}}
+    data["dot_rules"] = dot
+    data["stats"]["faster_burn_%"] = {"row": srow("faster_burn_%"), "entry": None}
+    data["skills"].append({"id": "Dot", "name": "Dot", "types": ["Spell", "Hit"], "stats": ["base_chaos_damage_to_deal_per_minute", "base_ignite_effect_+%"]})
+    for name in ("Split", "Refused"):
+        data["supports"].append({"id": name, "name": name, "modeled": False, "reasons": ["no modeled stat"],
+                                 "stats": {"faster_burn_%": ["ignored", "x"]}})
+    for domain in ("item", "rune"):
+        data["mods"].append({"id": domain, "domain": domain, "kind": "x", "stats": ["faster_burn_%"], "granted": False})
+    out = cm.analyse(data)
+    assert find(out, "mods", "item", "faster_burn_%")["status"] == "modeled"
+    assert find(out, "mods", "rune", "faster_burn_%")["status"] == "missing"  # sockets are no rows of `raw_stats`
+    assert find(out, "supports", "Split", "faster_burn_%")["status"] == "modeled"
+    assert find(out, "supports", "Refused", "faster_burn_%")["status"] == "ignored"
+    assert find(out, "skills", "Dot", "base_chaos_damage_to_deal_per_minute")["status"] == "modeled_declared"
+    assert find(out, "skills", "Dot", "base_ignite_effect_+%")["status"] == "missing"  # the skill's rows hold no value for it
+
+
 def test_charge_and_rage_stats_are_claimed_from_the_uptime_model():
     """The charge and Rage stats `score_uptime` reads (#363) are imported from the engine; a Rage wording on a survival row is partial."""
     from pob2opt.combat import charge_economy, rage

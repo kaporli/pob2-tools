@@ -121,6 +121,7 @@ def test_only_unread_units_of_a_classified_stat_change():
 NAMED_NOT_READ = {
     "impale_art_variation", "impale_visuals_are_ice",  # combat/impale.py lists them among the stats it does not need
     "local_item_found_rarity_+%_per_rune_or_soul_core",  # catalog/item_properties.py scales it into a rarity row nothing consumes
+    "support_scouring_flame_ignite_art_variation",  # catalog/dot_rules.py lists it among the support stats that change no damage
 }
 
 
