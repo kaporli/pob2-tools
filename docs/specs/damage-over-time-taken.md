@@ -39,7 +39,7 @@ Amounts are whole numbers per minute. "Rounded" is half away from zero. No perce
 | Life lost per minute is not damage: no mitigation, straight to Life, percent of the maximum truncated. It can kill | 0x27bf240 |
 | Mana and Energy Shield lost: percent of the maximum, rounded | 0x27c8dd0, 0x27d9650 |
 | Chaos damage per Endurance Charge is damage and is mitigated | 0x26e7a40 |
-| Duration on you: Bleeding and Poison add their stat to the one for all ailments; Ignite adds its reductions and takes off the increase | 0x278a050, 0x278af60, 0x2753250 |
+| Duration on you: Bleeding and Poison add their stat to the one for all ailments; Ignite adds its reductions and takes off the increase | 0x278a050, 0x278af60, 0x2753250, 0x2752780 |
 | Chaos Inoculation: immune to chaos damage and to Bleeding | 0x27249a0, 0x274e8b0 |
 | Unaffected by Ignite when maximum Life and Mana differ by at most 500 (with the stat) | 0x274f7e0 |
 
@@ -68,6 +68,8 @@ a lethal fire amount is multiplied by 0.63 and a nonlethal one by 1.37.
 ## Open
 
 * Runic Ward: fatal damage over time goes to it (0x21eb6e0). The survival has no Ward pool.
+* Duration of Ignite on you: the shield, rare abyss jewel, Fortification and "as all elemental ailments" terms of 0x2752780 are not read. No mod or
+  node carries them.
 * Corrupted Blood (`virtual_corrupted_blood_X_per_minute`, 0x27c7f70, and its loss and removal stats): a mechanic of its own.
 * Damage taken that alternates every 5 seconds between Hits and damage over time (`has_trickster_alternating_damage_taken_+%_final`,
   `has_alternating_damage_taken_+%_final`): the phase at the start is not known.

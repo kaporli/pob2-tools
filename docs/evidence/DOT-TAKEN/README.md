@@ -8,17 +8,22 @@ Steam build 27491293. Spec: `docs/specs/damage-over-time-taken.md`.
 
 | Stat | Index | Loads | Meaning here |
 |---|---:|---|---|
-| `base_bleeding_magnitude_+%_on_self` | 24514 | none | server-side or wording only: not read |
-| `no_extra_bleeding_damage_while_moving` | 3236 | none (68 byte matches, none a load) | server-side: declare the amount as it is while moving |
-| `demon_form_life_loss_per_minute_per_stack` | 19433 | none (7 byte matches) | server-side; read as Life lost per declared Demonflame |
+| `base_bleeding_magnitude_+%_on_self` | 24514 | none | no rule found: not read |
+| `no_extra_bleeding_damage_while_moving` | 3236 | none (68 byte matches, none a load) | no rule found: declare the amount as it is while moving |
+| `demon_form_life_loss_per_minute_per_stack` | 19433 | none (7 byte matches) | no rule found; read from its wording as Life lost per declared Demonflame |
 | `skill_base_life_loss_%_per_minute_per_rage_while_not_losing_rage_to_apply` | 23759 | none | the skill's value; the stat it gives the character is read by 0x27bf240 |
 | `chance_to_be_poisoned_%` | 7238 | 0x534ddf, no formula | not read |
 | `ignite_effect_on_self_+%` (control) | 3413 | 0x27dec5b | read |
 | `life_degeneration_%_per_minute_not_in_grace` (control) | 15577 | 0x27bf2dd | read |
 
+The scan finds direct loads only, so "none" does not prove the rule is on the server. No stat is classified server_side here.
+
 Carriers were searched in the dump by stat id (`python scripts/client_dump.py search STAT`): the first is on a node and a soul core bond, the
 second on a unique mod, `burning_damage_taken_+%` and `degen_effect_+%` only on buffs and on a mod type, and
 `additional_elemental_damage_reduction_as_half_of_chaos_resistance` only on a mod type.
+The sum of duration on you for elemental ailments (0x2752780) has four more terms that are not read, because no mod or node carries them (same search):
+`elemental_ailment_duration_on_self_+%_while_holding_shield` (description only), `elemental_ailment_on_self_duration_+%_with_rare_abyss_jewel_socketed`
+and `has_ignite_duration_on_self_as_all_elemental_ailments_on_self` (a mod type each), `duration_of_ailments_on_self_+%_per_fortification` (a mastery row).
 Demonflame is the name of the buff `demon_form_buff` (BuffDefinitions).
 
 ## Real mods and nodes
@@ -43,7 +48,10 @@ The class base snapshot was captured with the defence constants for this check (
 | modeled_declared, all | 230 | 353 |
 | partial, all | 1422 | 1465 |
 | missing, all | 17222 | 17048 |
-| family "damage over time" | 26.18% | 28.71% |
+| discovered, all | 9498 (32.90%) | 9506 (32.93%) |
+| balanced | 26.81% | 26.82% |
+| families mean | 26.66% | 26.74% |
+| family "damage over time" | 83 of 317 (26.18%) | 91 of 317 (28.71%) |
 
 Counting rule: modeled is only what the build supplies by itself (Life and Energy Shield lost per second). What acts on a declared source, count or
 condition is modeled_declared. Mana lost, the damage taken stats (they also need `defence_stats=True`) and the buff skills (they need the skill
