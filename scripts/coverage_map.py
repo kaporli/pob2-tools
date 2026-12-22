@@ -243,6 +243,12 @@ def minion_claims():
     return minions.skill_claims(data), minions.claims(data)
 
 
+def minion_score_claims():
+    """({mod stat: (status, reader, reason)}, {support stat: ...}, {skill stat: ...}) of the opt-in minion score (`combat.minion_mods`)."""
+    from pob2opt.combat import minion_mods
+    return tuple({k: (st, minion_mods.READER if st != "missing" else "", why) for k, (st, why) in c.items()} for c in minion_mods.claims())
+
+
 def wrath_claims():
     """{effect id: {skill stat: reader}} the opt-in Dreamer's Wrath score (`evaluation.dreamers_wrath_score`) reads: only stats a
     ClientScorer path consumes. The display stats (the Decay indicator), the proliferation and the radius stay unread."""
@@ -521,6 +527,7 @@ def analyse(data, lex_version=2):
     dep = deployed_claims(data.get("deployables"))
     flask_own, flask_global, flask_part_own, flask_part_global = flask_claims()
     claims_minion_skill, claims_minion_mod = minion_claims()
+    minion_mod, minion_support, minion_skill = minion_score_claims()
     stun_modeled, stun_partial = stun_claims()
     claims_wrath = wrath_claims()
     claims_trigger = trigger_claims()
@@ -560,6 +567,9 @@ def analyse(data, lex_version=2):
                               "keystone rules" if k["status"] != "refused" else "", k["reason"])
             else:
                 memo[stat] = classify_derived(stat, rows, base_texts, lex)
+            if stat in minion_mod and (memo[stat][0] == "missing" or memo[stat][0] == "conditional" and minion_mod[stat][0] != "missing"):
+                # only what no other model reads
+                memo[stat] = minion_mod[stat]
         return memo[stat]
 
     def unit(category, entity, group, stat, status, reader, reason):
@@ -609,8 +619,12 @@ def analyse(data, lex_version=2):
                 st, rd, why = "modeled", claims_wrath[s["id"]][stat], ""
                 ufam = fam
             elif kind == "delivery" and fam == MINION_FAMILY:
-                if stat in claims_minion_skill:
+                if (s["id"], stat) in minion_skill:
+                    st, rd, why = minion_skill[s["id"], stat]
+                elif stat in claims_minion_skill:
                     st, rd, why = "modeled", claims_minion_skill[stat], ""
+                elif stat in minion_skill:
+                    st, rd, why = minion_skill[stat]
                 else:
                     st, rd, why = "missing", "", f"{fam}: the minion model does not read this stat"
                 ufam = fam
@@ -657,13 +671,16 @@ def analyse(data, lex_version=2):
             delivered = stat in claims_delivery_support and st == "missing"
             if delivered:
                 st = "partial"  # read by the opt-in delivery model through geometry.skill_geometry(supports=), only in a case
+            by_minions = minion_support.get(stat) if st == "missing" else None  # the opt-in minion score reads the supports of a minion skill
+            if by_minions:
+                st = by_minions[0]
             per.append(st)
-            reader = ("combat/deployables.py (opt-in deployables model)" if stat in dep["support_stats"]
+            reader = (by_minions[1] if by_minions else "combat/deployables.py (opt-in deployables model)" if stat in dep["support_stats"]
                       else claims_delivery_support[stat][0] if delivered
                       else TRIGGER_READER if claimed else "support catalog v4")
             units.append({"category": "supports", "entity": s["id"], "group": "support", "stat": stat, "status": st,
-                          "reader": reader if st in ("modeled", "partial") else "",
-                          "reason": "" if st == "modeled" else (f"{st}: counted apart, not applied" if st in SUPPORT_BUCKETS
+                          "reader": reader if st in ("modeled", "modeled_declared", "partial") else "",
+                          "reason": "" if st == "modeled" else by_minions[2] if by_minions else (f"{st}: counted apart, not applied" if st in SUPPORT_BUCKETS
                                                                 else claims_delivery_support[stat][1] if delivered
                                                                 else trig_why if claimed else (why or kind)),
                           "family": family_of(stat, words.get(stat, ""))[0]})
