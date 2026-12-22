@@ -562,6 +562,8 @@ def analyse(data, lex_version=2):
     stun_modeled, stun_partial = stun_claims()
     claims_wrath = wrath_claims()
     claims_trigger = trigger_claims()
+    from pob2opt.combat import triggered_claims
+    tdone = data.get("triggered") or {"skills": {}, "supports": {}, "mods": {}}  # the opt-in triggered skill model (score_triggered)
     keystone = data["keystones"]
     units, entities = [], []
     memo = {}
@@ -575,6 +577,8 @@ def analyse(data, lex_version=2):
                 memo[stat] = ("modeled", claims_elemental[stat], "")
             elif stat in claims_trigger:
                 memo[stat] = ("modeled", claims_trigger[stat], "")
+            elif stat in tdone["mods"]:
+                memo[stat] = (tdone["mods"][stat][0], triggered_claims.READER, tdone["mods"][stat][1])
             elif stat in claims_timing_mod:
                 memo[stat] = ("modeled", claims_timing_mod[stat], "")
             elif stat in claims_timing_partial:
@@ -619,6 +623,8 @@ def analyse(data, lex_version=2):
             kind = "trigger"  # a meta gem the energy trigger model plans (combat.triggers): its stats are read there or not
         elif s["id"] in dep["children"]:
             kind = "hit"  # the opt-in deployables model scores the skill a totem or a trap uses
+        elif kind != "hit" and s["id"] in tdone["skills"]:
+            kind = "triggered"  # scored by the opt-in triggered skill model
         per, first = [], len(units)
         for stat in s["stats"]:
             if kind == "trigger":
@@ -632,6 +638,9 @@ def analyse(data, lex_version=2):
                     st, rd, why = "missing", "", "rule flag: the energy trigger model recognises the rule by it and consumes no number"
                 else:
                     st, rd, why = "missing", "", "not read by the energy trigger model"
+                ufam = fam
+            elif kind == "triggered":
+                st, rd, why = triggered_claims.skill_stat(tdone["skills"][s["id"]], stat, claims_skill, claims_delivery_skill)
                 ufam = fam
             elif s["id"] in dep["deployers"] and stat in dep["stats"]:
                 st, rd, why = "modeled", "combat/deployables.py (opt-in deployables model)", ""
@@ -666,9 +675,9 @@ def analyse(data, lex_version=2):
         if s["id"] in dep["deployers"]:
             status = "modeled" if per and all(p == "modeled" for p in per) else ("partial" if "modeled" in per else "missing")
             reason = "" if status == "modeled" else "stats that only recognise the skill, and movement and defence stats, are not consumed as numbers"
-        elif kind in ("hit", "trigger"):
+        elif kind in ("hit", "trigger", "triggered"):
             status = "modeled" if per and all(p == "modeled" for p in per) else (
-                "partial" if ("modeled" in per or "partial" in per) else "missing")
+                "partial" if {"modeled", "partial", "modeled_declared"} & set(per) else "missing")
             reason = "" if status == "modeled" else next((u["reason"] for u in units[first:] if u["status"] != "modeled"),
                                                          "no damage stat the engine reads")
             if not per:
@@ -699,15 +708,18 @@ def analyse(data, lex_version=2):
                 st = "partial" if trig_why else "modeled"
             if stat in dep["support_stats"]:
                 st = "modeled"
+            trigd = tdone["supports"].get(s["id"], {}).get(stat) if st in ("missing", "ignored") else None
+            if trigd:  # the trigger stat of a support, read by the opt-in triggered skill model
+                st, claimed, trig_why = trigd[0], True, trigd[1]
             delivered = stat in claims_delivery_support and st == "missing"
             if delivered:
                 st = "partial"  # read by the opt-in delivery model through geometry.skill_geometry(supports=), only in a case
             per.append(st)
             reader = ("combat/deployables.py (opt-in deployables model)" if stat in dep["support_stats"]
                       else claims_delivery_support[stat][0] if delivered
-                      else TRIGGER_READER if claimed else "support catalog v4")
+                      else triggered_claims.READER if trigd else TRIGGER_READER if claimed else "support catalog v4")
             units.append({"category": "supports", "entity": s["id"], "group": "support", "stat": stat, "status": st,
-                          "reader": reader if st in ("modeled", "partial") else "",
+                          "reader": reader if st in ("modeled", "partial", "modeled_declared") else "",
                           "reason": "" if st == "modeled" else (f"{st}: counted apart, not applied" if st in SUPPORT_BUCKETS
                                                                 else claims_delivery_support[stat][1] if delivered
                                                                 else trig_why if claimed else (why or kind)),
@@ -870,7 +882,8 @@ def live_pins(install, tools):
 def collect(install, tools):
     """Read the client with the engine's captures and reduce everything `analyse` needs. Returns a JSON-able dict."""
     from pob2opt.catalog import client_stats, gear, hit_supports as hs, keystones, passives
-    from pob2opt.combat import triggers
+    from pob2opt.catalog import triggered_effects
+    from pob2opt.combat import triggered_claims, triggers
     from pob2opt.chayula.client import read_files, read_tables
     import supports_ceiling as sc
 
@@ -995,7 +1008,8 @@ def collect(install, tools):
     text_stats = {s: {"row": client["stats"].get(s), "entry": client_sup["text"].get(s), "base": client["text"].get(s)} for s in wanted}
     return {"schema": SCHEMA, "pins": pins, "excluded_mod_domains": {str(k): v for k, v in sorted(excluded.items())},
             "triggers": triggers.modeled(got["triggers"]), "stats": text_stats, "skills": skills, "supports": supports, "mods": mods,
-            "nodes": nodes, "keystones": ks, "deployables": deployed, "auras": aura_collect(install, tools)}
+            "nodes": nodes, "keystones": ks, "deployables": deployed, "auras": aura_collect(install, tools),
+            "triggered": triggered_claims.modeled(triggered_effects.capture(install, tools))}
 
 
 def pinned(data):

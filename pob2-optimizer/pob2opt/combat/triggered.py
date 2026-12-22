@@ -156,7 +156,9 @@ DURATION, SECONDARY_DURATION = "base_skill_effect_duration", "base_secondary_ski
 # Stats that make one trigger hit repeatedly: the time between hits and the stat that says how long it lasts ("pin": while Pinned).
 TICKS = {"tornado_base_damage_interval_ms": DURATION, "solar_orb_base_pulse_frequency_ms": DURATION,
          "sand_disk_hit_frequency_ms": DURATION, "grounding_shocks_pulse_delay_ms": DURATION, "active_skill_damage_tick_interval_ms": "pin"}
-LIMITS = ("number_of_tornados_allowed", "geyser_base_limit", "base_maximum_number_of_blade_pillars_allowed", "base_number_of_runic_aftershocks_allowed")
+# How many can exist. Read only for a skill that deals its damage over or at the end of its duration: a skill that hits as it appears (a
+# blade pillar) has dealt its hit before a later one replaces it.
+LIMITS = ("number_of_tornados_allowed", "geyser_base_limit", "base_number_of_runic_aftershocks_allowed")
 ONE_PER_TARGET = ("grounding_shocks_pulse_delay_ms",)  # the skill's description: at most one on a target
 FINAL_DAMAGE = "active_skill_damage_+%_final"
 FINAL_VS_UNIQUE = "active_skill_damage_+%_final_vs_unique_enemies"

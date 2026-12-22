@@ -1,0 +1,1546 @@
+{
+ "exe": "PathOfExileSteam.exe",
+ "text_va": "0x1000",
+ "rows": [
+  {
+   "stat": "cast_on_damage_taken_%",
+   "index": 1817,
+   "byte_matches": 27,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "cast_on_any_damage_taken_%",
+   "index": 3308,
+   "byte_matches": 77,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "cast_on_death_%",
+   "index": 1766,
+   "byte_matches": 18,
+   "mov_edx_loads": [
+    "0xa23cb5"
+   ]
+  },
+  {
+   "stat": "chance_to_cast_on_kill_%",
+   "index": 5385,
+   "byte_matches": 3,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "cast_on_stunned_%",
+   "index": 1816,
+   "byte_matches": 4793,
+   "mov_edx_loads": [
+    "0x413c39",
+    "0x41e0b3",
+    "0x4c7159",
+    "0x695539",
+    "0x69dfb8",
+    "0x6ba5f5",
+    "0x749451",
+    "0xa9c7ad",
+    "0xe533eb",
+    "0xe5442b",
+    "0xe74ce1",
+    "0xe75546",
+    "0xe758ae",
+    "0xe98be7",
+    "0x11c52d5",
+    "0x11cc347",
+    "0x17a87e5",
+    "0x17b39a5",
+    "0x17b5da9",
+    "0x17bc548",
+    "0x3208429",
+    "0x3208449",
+    "0x3208c09",
+    "0x3208c39",
+    "0x3208c69"
+   ]
+  },
+  {
+   "stat": "cast_spell_on_linked_attack_crit",
+   "index": 8608,
+   "byte_matches": 14,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "cast_linked_spells_on_attack_hit_%",
+   "index": 1753,
+   "byte_matches": 28,
+   "mov_edx_loads": [
+    "0x1d0e0b6"
+   ]
+  },
+  {
+   "stat": "cast_spell_on_linked_melee_kill",
+   "index": 8609,
+   "byte_matches": 2,
+   "mov_edx_loads": [
+    "0x6ca81b"
+   ]
+  },
+  {
+   "stat": "cast_on_crit_%",
+   "index": 5013,
+   "byte_matches": 18,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "unique_spells_triggered_on_shocked_kill",
+   "index": 5073,
+   "byte_matches": 3,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "unique_mjolner_lightning_spells_triggered",
+   "index": 2409,
+   "byte_matches": 19,
+   "mov_edx_loads": [
+    "0x10d38b0",
+    "0x10d39c0"
+   ]
+  },
+  {
+   "stat": "curse_triggered_by_hextouch",
+   "index": 12342,
+   "byte_matches": 1,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "melee_counterattack_trigger_on_block_%",
+   "index": 2455,
+   "byte_matches": 16,
+   "mov_edx_loads": [
+    "0xecb4c8",
+    "0x279a506"
+   ]
+  },
+  {
+   "stat": "unique_bow_minion_spells_triggered",
+   "index": 2549,
+   "byte_matches": 7,
+   "mov_edx_loads": [
+    "0xf435d6"
+   ]
+  },
+  {
+   "stat": "attack_trigger_when_critically_hit_%",
+   "index": 4265,
+   "byte_matches": 3,
+   "mov_edx_loads": [
+    "0x279a598"
+   ]
+  },
+  {
+   "stat": "cast_when_critically_hit_%",
+   "index": 3180,
+   "byte_matches": 12,
+   "mov_edx_loads": [
+    "0x1f960be"
+   ]
+  },
+  {
+   "stat": "attack_trigger_on_hit_%",
+   "index": 3181,
+   "byte_matches": 7,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "cast_on_hit_%",
+   "index": 3182,
+   "byte_matches": 11,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "trigger_on_hit_against_rare_or_unique_if_no_marked_enemy",
+   "index": 11396,
+   "byte_matches": 4,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "attack_trigger_on_kill_%",
+   "index": 4268,
+   "byte_matches": 14,
+   "mov_edx_loads": [
+    "0x617d3e"
+   ]
+  },
+  {
+   "stat": "attack_trigger_on_hitting_bleeding_enemy_%",
+   "index": 4945,
+   "byte_matches": 2,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "chance_to_counter_strike_when_hit_%",
+   "index": 1963,
+   "byte_matches": 17,
+   "mov_edx_loads": [
+    "0x279a4bb"
+   ]
+  },
+  {
+   "stat": "melee_counterattack_trigger_on_hit_%",
+   "index": 2472,
+   "byte_matches": 198,
+   "mov_edx_loads": [
+    "0x279a551"
+   ]
+  },
+  {
+   "stat": "chance_to_cast_on_rampage_tier_%",
+   "index": 3482,
+   "byte_matches": 4,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "support_cast_on_mana_spent",
+   "index": 4405,
+   "byte_matches": 5,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "chance_to_cast_on_owned_kill_%",
+   "index": 4513,
+   "byte_matches": 18,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "attack_trigger_on_melee_hit_%",
+   "index": 4536,
+   "byte_matches": 1080,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "attack_trigger_on_melee_hit_with_atleast_150_strength_%",
+   "index": 10927,
+   "byte_matches": 5,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "unique_cospris_malice_cold_spells_triggered",
+   "index": 4640,
+   "byte_matches": 64,
+   "mov_edx_loads": [
+    "0x52fb71",
+    "0x5309b1"
+   ]
+  },
+  {
+   "stat": "monster_cast_spell_%_on_attack_hit",
+   "index": 2318,
+   "byte_matches": 12,
+   "mov_edx_loads": [
+    "0x211c916"
+   ]
+  },
+  {
+   "stat": "cast_on_gain_skill",
+   "index": 3886,
+   "byte_matches": 3,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "cast_spell_while_linked_skill_channelling",
+   "index": 8610,
+   "byte_matches": 8,
+   "mov_edx_loads": [
+    "0x6cc00f",
+    "0x6dfa0d",
+    "0x6e224f",
+    "0x70c771",
+    "0x70eafb",
+    "0x73818c",
+    "0xff32b9"
+   ]
+  },
+  {
+   "stat": "cast_on_cyclone_contact_%",
+   "index": 4939,
+   "byte_matches": 5,
+   "mov_edx_loads": [
+    "0x1bf0b79"
+   ]
+  },
+  {
+   "stat": "cast_when_hit_%",
+   "index": 4266,
+   "byte_matches": 5,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "chance_to_cast_on_kill_%_target_self",
+   "index": 3167,
+   "byte_matches": 7,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "avarius_cast_on_charge_contact",
+   "index": 5059,
+   "byte_matches": 4,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "skill_has_trigger_from_unique_item",
+   "index": 5775,
+   "byte_matches": 7,
+   "mov_edx_loads": [
+    "0x2783ed8"
+   ]
+  },
+  {
+   "stat": "cast_when_cast_curse_%",
+   "index": 5908,
+   "byte_matches": 13,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "cast_on_skill_use_%",
+   "index": 5930,
+   "byte_matches": 3,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "cast_on_attack_use_%",
+   "index": 5986,
+   "byte_matches": 1,
+   "mov_edx_loads": [
+    "0x1011dd7"
+   ]
+  },
+  {
+   "stat": "trigger_on_skill_use_%_if_you_have_a_spirit_charge",
+   "index": 6708,
+   "byte_matches": 13,
+   "mov_edx_loads": [
+    "0x66a2dc",
+    "0x66b768"
+   ]
+  },
+  {
+   "stat": "trigger_on_skill_use_from_chest_%",
+   "index": 6766,
+   "byte_matches": 6,
+   "mov_edx_loads": [
+    "0x64d612",
+    "0x64d998"
+   ]
+  },
+  {
+   "stat": "trigger_on_skill_use_%_if_you_have_a_void_arrow",
+   "index": 6804,
+   "byte_matches": 4,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "cast_on_gain_avians_flight_or_avians_might_%",
+   "index": 6891,
+   "byte_matches": 4,
+   "mov_edx_loads": [
+    "0x1f48c5a"
+   ]
+  },
+  {
+   "stat": "cast_on_lose_cats_stealth",
+   "index": 6907,
+   "byte_matches": 4,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "chance_to_trigger_on_animate_guardian_kill_%",
+   "index": 7038,
+   "byte_matches": 4,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "chance_to_trigger_on_animate_weapon_kill_%",
+   "index": 7041,
+   "byte_matches": 1,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "cast_on_hit_if_cursed_%",
+   "index": 7133,
+   "byte_matches": 1,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "trigger_after_spending_200_mana_%_chance",
+   "index": 7926,
+   "byte_matches": 3,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "triggered_by_item_buff",
+   "index": 7907,
+   "byte_matches": 2,
+   "mov_edx_loads": [
+    "0xcf95a6"
+   ]
+  },
+  {
+   "stat": "skill_triggered_when_you_focus_chance_%",
+   "index": 8005,
+   "byte_matches": 30,
+   "mov_edx_loads": [
+    "0x490204"
+   ]
+  },
+  {
+   "stat": "apply_linked_curses_with_dark_ritual",
+   "index": 8191,
+   "byte_matches": 24,
+   "mov_edx_loads": [
+    "0x279b5e2"
+   ]
+  },
+  {
+   "stat": "chance_to_cast_when_your_trap_is_triggered_%",
+   "index": 6038,
+   "byte_matches": 7,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "trigger_on_bow_attack_%",
+   "index": 8914,
+   "byte_matches": 1,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "triggered_by_shockwave_support",
+   "index": 9126,
+   "byte_matches": 3,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "skill_triggered_by_snipe",
+   "index": 10052,
+   "byte_matches": 1,
+   "mov_edx_loads": [
+    "0x27ab88b"
+   ]
+  },
+  {
+   "stat": "triggered_by_brand_support",
+   "index": 10801,
+   "byte_matches": 6,
+   "mov_edx_loads": [
+    "0x1cfebc6",
+    "0x27d7de7",
+    "0x27dae57"
+   ]
+  },
+  {
+   "stat": "cast_on_melee_hit_if_cursed_%",
+   "index": 10817,
+   "byte_matches": 2,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "triggered_by_infernal_cry",
+   "index": 10862,
+   "byte_matches": 1,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "triggered_by_spiritual_cry",
+   "index": 10869,
+   "byte_matches": 1,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "trigger_on_slam_%_chance",
+   "index": 11192,
+   "byte_matches": 106,
+   "mov_edx_loads": [
+    "0x1e745b7"
+   ]
+  },
+  {
+   "stat": "trigger_on_block_%_chance",
+   "index": 12041,
+   "byte_matches": 1,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "triggered_by_divine_cry",
+   "index": 13091,
+   "byte_matches": 4,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "unique_curse_enemies_with_socketed_curse_on_hit_%_chance",
+   "index": 7533,
+   "byte_matches": 1,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "trigger_on_trigger_link_target_hit",
+   "index": 13709,
+   "byte_matches": 2,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "trigger_on_attack_hit_against_rare_or_unique",
+   "index": 14275,
+   "byte_matches": 3,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "triggered_by_manaforged_arrows_support_%_chance",
+   "index": 17035,
+   "byte_matches": 0,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "triggered_prismatic_burst",
+   "index": 17054,
+   "byte_matches": 6,
+   "mov_edx_loads": [
+    "0x27f6c2b",
+    "0x27f6e5b",
+    "0x27f708b"
+   ]
+  },
+  {
+   "stat": "trigger_on_deal_knockback_%_chance",
+   "index": 12826,
+   "byte_matches": 0,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "triggered_by_meta_minion",
+   "index": 13188,
+   "byte_matches": 3,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "skill_triggered_by_bear_warcry",
+   "index": 17516,
+   "byte_matches": 1,
+   "mov_edx_loads": [
+    "0x1dc9676"
+   ]
+  },
+  {
+   "stat": "triggered_by_generic_ongoing_trigger",
+   "index": 17526,
+   "byte_matches": 0,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "triggered_by_charged_staff",
+   "index": 17953,
+   "byte_matches": 1,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "plague_burst_triggered_by_bursting_plague_death",
+   "index": 18108,
+   "byte_matches": 4,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "triggered_by_supported_spell_consuming_ignite_freeze_shock_on_hit",
+   "index": 18189,
+   "byte_matches": 2,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "triggered_by_fiery_death_support_%",
+   "index": 18197,
+   "byte_matches": 2,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "triggered_by_staggering_palm_on_hit_with_other_skill",
+   "index": 18222,
+   "byte_matches": 0,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "trigger_on_stunned_while_performing_supported_skill",
+   "index": 18229,
+   "byte_matches": 3,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "chance_to_trigger_wind_dancer_on_taken_hit_%",
+   "index": 18245,
+   "byte_matches": 9,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "curse_supported_by_blasphemy",
+   "index": 18400,
+   "byte_matches": 12,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "skill_triggered_by_cultural_banner_ezomyte",
+   "index": 28107,
+   "byte_matches": 1,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "trigger_on_armour_break_%_chance",
+   "index": 18567,
+   "byte_matches": 0,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "trigger_on_X_units_travelled",
+   "index": 18584,
+   "byte_matches": 9,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "triggered_by_soulbreaker_support_%",
+   "index": 19113,
+   "byte_matches": 1,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "triggered_by_hand_of_chayula",
+   "index": 19247,
+   "byte_matches": 0,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "triggered_by_cross_slash",
+   "index": 23890,
+   "byte_matches": 0,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "triggered_by_freezing_word_bomb",
+   "index": 19358,
+   "byte_matches": 0,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "triggered_by_frozen_locus_destroy",
+   "index": 19400,
+   "byte_matches": 5,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "triggered_by_burning_runes_support_%",
+   "index": 19691,
+   "byte_matches": 3,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "triggered_by_unique_weapon_main_hand_hit_%",
+   "index": 19721,
+   "byte_matches": 2,
+   "mov_edx_loads": [
+    "0x280360f"
+   ]
+  },
+  {
+   "stat": "triggered_by_unique_weapon_off_hand_hit_%",
+   "index": 19722,
+   "byte_matches": 2,
+   "mov_edx_loads": [
+    "0x280366f"
+   ]
+  },
+  {
+   "stat": "is_triggered_elemental_storm",
+   "index": 18560,
+   "byte_matches": 9,
+   "mov_edx_loads": [
+    "0x2794b80"
+   ]
+  },
+  {
+   "stat": "chance_to_be_trigger_elemental_expression_%",
+   "index": 19184,
+   "byte_matches": 10,
+   "mov_edx_loads": [
+    "0x5deead"
+   ]
+  },
+  {
+   "stat": "triggered_on_spell_cast_%",
+   "index": 20134,
+   "byte_matches": 1,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "triggered_on_killing_shocked_enemy_%_with_enemy_location_as_origin",
+   "index": 20136,
+   "byte_matches": 6,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "triggered_by_bone_shrapnel_support_%",
+   "index": 20561,
+   "byte_matches": 0,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "chance_to_be_triggered_by_amazon_infusion_%",
+   "index": 21181,
+   "byte_matches": 0,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "chance_to_be_triggered_by_chaos_spear_%",
+   "index": 21183,
+   "byte_matches": 0,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "triggered_on_critical_strike_%",
+   "index": 20303,
+   "byte_matches": 2,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "imbue_weapon_combust_trigger_chance_%",
+   "index": 21438,
+   "byte_matches": 1,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "chance_to_trigger_titanic_arrow_on_impact",
+   "index": 20743,
+   "byte_matches": 3,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "stomping_ground_trigger_on_footstep_%_chance",
+   "index": 19171,
+   "byte_matches": 1,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "chance_to_trigger_volcanic_eruption",
+   "index": 20968,
+   "byte_matches": 14,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "triggered_by_spiked_gauntlets_support_%",
+   "index": 20846,
+   "byte_matches": 1,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "spell_has_trigger_from_crafted_item_mod",
+   "index": 12120,
+   "byte_matches": 28,
+   "mov_edx_loads": [
+    "0x2783f24"
+   ]
+  },
+  {
+   "stat": "trigger_toad_spawn_chance_%",
+   "index": 22068,
+   "byte_matches": 1,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "chance_to_trigger_hunters_mark_explosion_%",
+   "index": 21076,
+   "byte_matches": 1,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "chance_to_be_triggered_by_reload_infusion_%",
+   "index": 21974,
+   "byte_matches": 0,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "trigger_on_reaching_maximum_rage_in_presence_of_unique",
+   "index": 18924,
+   "byte_matches": 1,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "trigger_ballistic_ice_chunk_on_hit_frozen_target",
+   "index": 22206,
+   "byte_matches": 0,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "chance_to_trigger_haemocrystals_%",
+   "index": 20781,
+   "byte_matches": 1,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "ancestral_cry_projectile_triggered_by_empowered_skill_on_hit",
+   "index": 22651,
+   "byte_matches": 2,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "triggered_by_flame_pillar_support_%",
+   "index": 22716,
+   "byte_matches": 1,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "triggered_on_death_%",
+   "index": 23397,
+   "byte_matches": 2,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "triggered_by_lingering_mirage",
+   "index": 22114,
+   "byte_matches": 1,
+   "mov_edx_loads": [
+    "0x277d479"
+   ]
+  },
+  {
+   "stat": "triggered_by_lingering_illusion",
+   "index": 17692,
+   "byte_matches": 4,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "triggered_by_void_illusion",
+   "index": 23460,
+   "byte_matches": 1,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "triggered_by_shadow_illusion",
+   "index": 23461,
+   "byte_matches": 0,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "triggered_by_void_illusion_death",
+   "index": 29453,
+   "byte_matches": 0,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "triggered_by_shadow_illusion_death",
+   "index": 29454,
+   "byte_matches": 0,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "mark_supported_by_deadeye_meta_gem",
+   "index": 23406,
+   "byte_matches": 1,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "skill_triggered_manually_by_other_skill",
+   "index": 23652,
+   "byte_matches": 1,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "triggered_by_lich_consuming_power",
+   "index": 23657,
+   "byte_matches": 1,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "triggered_by_flame_pillar_unique_%",
+   "index": 23682,
+   "byte_matches": 2,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "skill_triggered_on_hit_while_have_vivid_stag_wisps",
+   "index": 23904,
+   "byte_matches": 4,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "triggered_by_support_fan_the_flames_%",
+   "index": 24044,
+   "byte_matches": 0,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "triggered_by_unleash_the_elements",
+   "index": 24090,
+   "byte_matches": 1,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "chance_to_trigger_shocked_ground_on_mark_activated_%",
+   "index": 24497,
+   "byte_matches": 0,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "triggered_by_support_electrocute_lineage_%",
+   "index": 24728,
+   "byte_matches": 16,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "triggered_by_curse_zones_are_hazards_%",
+   "index": 22960,
+   "byte_matches": 4,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "dangerous_resolve_explosion_on_receive_hit_chance_%",
+   "index": 24203,
+   "byte_matches": 0,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "skill_triggered_by_support_which_grants_it",
+   "index": 24685,
+   "byte_matches": 0,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "triggered_by_escape_shot_%",
+   "index": 23642,
+   "byte_matches": 0,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "secondary_skill_triggered_by_primary_skill_of_gem",
+   "index": 25823,
+   "byte_matches": 0,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "triggered_by_walking_calamity",
+   "index": 25824,
+   "byte_matches": 5,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "monster_skill_triggered_by_geal",
+   "index": 25825,
+   "byte_matches": 1,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "skill_triggered_when_summoning_totem",
+   "index": 25826,
+   "byte_matches": 0,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "skill_triggered_by_owl_feathers",
+   "index": 25559,
+   "byte_matches": 3,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "skill_triggered_from_minion_death_location_with_context_life_and_size",
+   "index": 3516,
+   "byte_matches": 53,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "triggered_by_chaos_frog_explosion_chance_%",
+   "index": 25839,
+   "byte_matches": 1,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "chance_to_trigger_carried_spectral_bell_shockwave_on_crit_%",
+   "index": 25059,
+   "byte_matches": 0,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "triggered_by_support_rune_forged_blades_%",
+   "index": 26046,
+   "byte_matches": 3,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "triggered_by_frozen_spite_support_%",
+   "index": 22208,
+   "byte_matches": 1,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "triggered_by_fist_of_kalguur_support_%",
+   "index": 26432,
+   "byte_matches": 4,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "triggered_rain_of_blades_%",
+   "index": 26605,
+   "byte_matches": 1,
+   "mov_edx_loads": [
+    "0x27dd4bd"
+   ]
+  },
+  {
+   "stat": "trigger_on_heavy_stun_%",
+   "index": 26820,
+   "byte_matches": 2,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "triggered_by_lightless_eye",
+   "index": 27225,
+   "byte_matches": 0,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "trigger_geyser_chance_%",
+   "index": 27291,
+   "byte_matches": 2,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "trigger_anchor_drop_%",
+   "index": 27352,
+   "byte_matches": 20,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "trigger_frostfire_%",
+   "index": 27357,
+   "byte_matches": 3,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "chance_to_trigger_arctic_tomb_on_taken_hit_%",
+   "index": 27399,
+   "byte_matches": 0,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "triggered_by_shattered_moon_unique_wand",
+   "index": 27766,
+   "byte_matches": 1,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "support_mana_flare_%_of_current_mana_consumed",
+   "index": 18257,
+   "byte_matches": 3,
+   "mov_edx_loads": [
+    "0x1e2a07c"
+   ]
+  },
+  {
+   "stat": "skill_is_triggered_by_trap",
+   "index": 28085,
+   "byte_matches": 24,
+   "mov_edx_loads": [
+    "0x169997b",
+    "0x16e1f3f",
+    "0x16fe058",
+    "0x1cf4503",
+    "0x1cf67ae",
+    "0x1d868ae",
+    "0x1df30e3",
+    "0x1e18d12",
+    "0x1e1928c",
+    "0x1f58081",
+    "0x26af0a1",
+    "0x26b481b",
+    "0x26be84e",
+    "0x27351d4",
+    "0x273cead",
+    "0x2748467",
+    "0x2749d05",
+    "0x274a1e1",
+    "0x2781fb7"
+   ]
+  },
+  {
+   "stat": "skill_is_triggered_after_trap_from_same_weapon_set",
+   "index": 28086,
+   "byte_matches": 2,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "skill_is_triggered_before_trap_from_same_weapon_set",
+   "index": 28087,
+   "byte_matches": 0,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "triggered_on_reaching_max_valour",
+   "index": 28071,
+   "byte_matches": 0,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "triggered_by_reprieve_support_on_skill_use",
+   "index": 28167,
+   "byte_matches": 0,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "trigger_eternal_screams_on_applying_pin_chance_%",
+   "index": 28212,
+   "byte_matches": 2,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "trigger_eternal_mana_tempest_chance_%",
+   "index": 27633,
+   "byte_matches": 0,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "trigger_chargedflame_%",
+   "index": 28542,
+   "byte_matches": 0,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "triggered_by_ascendancy_create_shade_when_hit",
+   "index": 28665,
+   "byte_matches": 0,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "triggered_on_siege_of_time_use",
+   "index": 28686,
+   "byte_matches": 0,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "engulfed_in_darkness_triggered_on_hit_with_chaos_skill",
+   "index": 29103,
+   "byte_matches": 1,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "skill_is_triggered_when_your_hazard_triggers",
+   "index": 29136,
+   "byte_matches": 0,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "triggered_by_fidelio_unique_mark_activation",
+   "index": 29240,
+   "byte_matches": 13,
+   "mov_edx_loads": [
+    "0x17893b3"
+   ]
+  },
+  {
+   "stat": "is_triggered_sand_disk_blood_ground",
+   "index": 29414,
+   "byte_matches": 1,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "charged_bolts_projectile_triggered_by_empowered_skill_on_hit",
+   "index": 29417,
+   "byte_matches": 6,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "skill_into_the_shadows_triggered_when_hit",
+   "index": 29483,
+   "byte_matches": 0,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "weaponmaster_trigger_buried_blade_on_slam",
+   "index": 29821,
+   "byte_matches": 1,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "triggered_on_using_life_flask",
+   "index": 29943,
+   "byte_matches": 0,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "triggered_on_poison",
+   "index": 29944,
+   "byte_matches": 7,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "triggered_elemental_discharge_on_consume_ignite",
+   "index": 29945,
+   "byte_matches": 0,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "triggered_on_pin",
+   "index": 29946,
+   "byte_matches": 0,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "trigger_on_hit_vs_frozen_enemy_%",
+   "index": 7022,
+   "byte_matches": 1,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "triggered_on_drench",
+   "index": 29947,
+   "byte_matches": 1,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "triggered_moonbeam_on_hit_from_power_charge_spent",
+   "index": 29949,
+   "byte_matches": 0,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "triggered_crater_on_slam_landing_from_endurance_charge_spent",
+   "index": 29951,
+   "byte_matches": 4,
+   "mov_edx_loads": [
+    "0x1e7465a",
+    "0x1e747b7"
+   ]
+  },
+  {
+   "stat": "triggered_buried_blade_on_hit_from_frenzy_charge_spent",
+   "index": 29953,
+   "byte_matches": 100,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "weaponmaster_trigger_sand_disk_on_heavy_stun_%_chance",
+   "index": 30102,
+   "byte_matches": 1,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "main_hand_weapon_minimum_physical_damage",
+   "index": 815,
+   "byte_matches": 76,
+   "mov_edx_loads": [
+    "0xf472a7",
+    "0x266f164",
+    "0x2672ef9",
+    "0x2678a7b"
+   ]
+  },
+  {
+   "stat": "main_hand_weapon_maximum_physical_damage",
+   "index": 816,
+   "byte_matches": 5205,
+   "mov_edx_loads": [
+    "0x210357",
+    "0x269c86",
+    "0x27d479",
+    "0x2df5a9",
+    "0x331141",
+    "0x383455",
+    "0x3c56bf",
+    "0x3ce42a",
+    "0x3fc4e0",
+    "0x3ff6de",
+    "0x4a21f1",
+    "0x4bb4ec",
+    "0x5a20bd",
+    "0x64f869",
+    "0x668cf0",
+    "0x6ab035",
+    "0x6e3489",
+    "0x74db74",
+    "0x75e5f8",
+    "0x76bd1e",
+    "0xa2d962",
+    "0xa40245",
+    "0xa9d5f1",
+    "0xaad439",
+    "0xb7a476",
+    "0xb7e1f9",
+    "0xc3522a",
+    "0xc369fa",
+    "0xd30088",
+    "0xdba34b",
+    "0xdcc74b",
+    "0xec88cc",
+    "0xecd2e6",
+    "0xf47f50",
+    "0xfb0738",
+    "0xfb26af",
+    "0xffb935",
+    "0x1000ae2",
+    "0x117cead",
+    "0x117e407",
+    "0x1184f45",
+    "0x11c00bd",
+    "0x11c55d5",
+    "0x12ef9c2",
+    "0x1521dc8",
+    "0x1bc7773",
+    "0x266f5b4",
+    "0x2673079",
+    "0x2679c3b",
+    "0x2c3dfae",
+    "0x2c3dfc5",
+    "0x2c3eb80",
+    "0x2c3f7ed",
+    "0x30022dd",
+    "0x31e8a55",
+    "0x31f8785",
+    "0x33102b9",
+    "0x3311515"
+   ]
+  },
+  {
+   "stat": "main_hand_total_minimum_base_physical_damage",
+   "index": 1539,
+   "byte_matches": 29,
+   "mov_edx_loads": [
+    "0xb5f20",
+    "0x1f4b68f",
+    "0x1f55bd9",
+    "0x26901ae",
+    "0x2691d3a",
+    "0x2693b0b",
+    "0x26958db",
+    "0x269770e"
+   ]
+  },
+  {
+   "stat": "attack_minimum_added_physical_damage",
+   "index": 31,
+   "byte_matches": 639,
+   "mov_edx_loads": [
+    "0x253acb",
+    "0x256250",
+    "0x2ec040",
+    "0x338f59",
+    "0x33c5ec",
+    "0x34492b",
+    "0x3b9d6d",
+    "0x4bf11c",
+    "0x4bf199",
+    "0x4fec20",
+    "0x4ffe90",
+    "0x500250",
+    "0x58076c",
+    "0x587c80",
+    "0x591d91",
+    "0x591ead",
+    "0x592207",
+    "0x5bee4d",
+    "0x5c98e2",
+    "0x5d4d60",
+    "0x5d6f80",
+    "0x62ad7f",
+    "0x6b2f50",
+    "0x7330dd",
+    "0x76797f",
+    "0x771040",
+    "0x87c4ea",
+    "0xa3d330",
+    "0xac8775",
+    "0xb50450",
+    "0xbad35a",
+    "0xbad4df",
+    "0xc05161",
+    "0xc0520e",
+    "0xc0bd31",
+    "0xc0bdde",
+    "0xc21420",
+    "0xdc29b0",
+    "0xdc2d70",
+    "0xe88530",
+    "0xe898a0",
+    "0xe89a80",
+    "0xee1590",
+    "0xef511c",
+    "0xef5169",
+    "0xf3eda0",
+    "0xf86bac",
+    "0xffbef0",
+    "0x1029d53",
+    "0x103c2d2",
+    "0x10ae9d0",
+    "0x115b076",
+    "0x118b100",
+    "0x1290c62",
+    "0x12a602f",
+    "0x12abbaa",
+    "0x1415d8a",
+    "0x1769270",
+    "0x182d301",
+    "0x188cfd0",
+    "0x188dcf0",
+    "0x18f39d0",
+    "0x19ac137",
+    "0x19d12c0",
+    "0x1a8a002",
+    "0x1af2320",
+    "0x1be1630",
+    "0x1c63940",
+    "0x1ded610",
+    "0x209c9b2",
+    "0x2147d00",
+    "0x21dc0c0",
+    "0x22e0b40",
+    "0x22e0d20",
+    "0x2425d00",
+    "0x2458ea0",
+    "0x255a91a",
+    "0x267478b",
+    "0x26795e3",
+    "0x2832720",
+    "0x2832cc0",
+    "0x287c270",
+    "0x28b06e0",
+    "0x28da5c0",
+    "0x28daf20",
+    "0x2904c6a",
+    "0x290f4d0",
+    "0x294e040",
+    "0x297d210",
+    "0x2a17e60",
+    "0x2a7df60",
+    "0x2ac303b",
+    "0x306bcd5",
+    "0x306bcf3",
+    "0x306bd0c",
+    "0x30b657c",
+    "0x30b65ea",
+    "0x30ce8a1",
+    "0x30f7bf1",
+    "0x31280e1"
+   ]
+  },
+  {
+   "stat": "tornado_base_damage_interval_ms",
+   "index": 13589,
+   "byte_matches": 4,
+   "mov_edx_loads": [
+    "0x27ee7cf"
+   ]
+  },
+  {
+   "stat": "solar_orb_base_pulse_frequency_ms",
+   "index": 17964,
+   "byte_matches": 2,
+   "mov_edx_loads": [
+    "0x27f9f8f"
+   ]
+  },
+  {
+   "stat": "sand_disk_hit_frequency_ms",
+   "index": 25064,
+   "byte_matches": 19,
+   "mov_edx_loads": [
+    "0x2026594",
+    "0x20267ea",
+    "0x2026853",
+    "0x2027361"
+   ]
+  },
+  {
+   "stat": "active_skill_damage_tick_interval_ms",
+   "index": 28175,
+   "byte_matches": 0,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "archon_of_chayula_tornado_attack_interval_ms",
+   "index": 26390,
+   "byte_matches": 3,
+   "mov_edx_loads": [
+    "0x1e54c3f",
+    "0x1e552a9",
+    "0x1e552e6"
+   ]
+  },
+  {
+   "stat": "blade_pillar_beam_frequency_ms",
+   "index": 25812,
+   "byte_matches": 5,
+   "mov_edx_loads": [
+    "0x1fbbc11",
+    "0x1fbce8d"
+   ]
+  },
+  {
+   "stat": "blade_pillar_number_of_beams_to_create",
+   "index": 25813,
+   "byte_matches": 2,
+   "mov_edx_loads": [
+    "0x1efd631",
+    "0x1fbbd17"
+   ]
+  },
+  {
+   "stat": "cast_on_damage_taken_threshold",
+   "index": 1818,
+   "byte_matches": 21,
+   "mov_edx_loads": [
+    "0x27dc1af"
+   ]
+  },
+  {
+   "stat": "local_%_chance_to_trigger_molten_shower_on_hit_with_this_weapon_per_25_strength",
+   "index": 26054,
+   "byte_matches": 1,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "unique_kaoms_roots_trigger_mountains_wake_every_X_ms_while_moving",
+   "index": 26949,
+   "byte_matches": 3,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "trigger_elemental_storm_on_crit",
+   "index": 18559,
+   "byte_matches": 0,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "support_trigger_buried_blade_on_hit_base_minimum_interval_ms",
+   "index": 27814,
+   "byte_matches": 2,
+   "mov_edx_loads": [
+    "0x279552c"
+   ]
+  },
+  {
+   "stat": "support_lundaras_gale_base_repeat_interval_ms",
+   "index": 28188,
+   "byte_matches": 4,
+   "mov_edx_loads": [
+    "0x279574f"
+   ]
+  },
+  {
+   "stat": "number_of_tornados_allowed",
+   "index": 13629,
+   "byte_matches": 3,
+   "mov_edx_loads": [
+    "0x1e49fa1",
+    "0x2761a7f"
+   ]
+  },
+  {
+   "stat": "vivid_stag_metres_travled_per_wisp_gain",
+   "index": 22382,
+   "byte_matches": 0,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "vivid_stag_maximum_stag_wisps_allowed",
+   "index": 22383,
+   "byte_matches": 1,
+   "mov_edx_loads": []
+  }
+ ]
+}

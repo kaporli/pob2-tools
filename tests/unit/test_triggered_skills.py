@@ -12,7 +12,7 @@ sys.path[:0] = [str(Path(__file__).resolve().parents[2] / "scripts"), str(Path(_
 import test_client_score as tcs  # noqa: E402
 
 from pob2opt.catalog import triggered_effects as te  # noqa: E402
-from pob2opt.combat import triggered as trd, uptime as up  # noqa: E402
+from pob2opt.combat import triggered as trd, triggered_claims as claims, uptime as up  # noqa: E402
 from pob2opt.evaluation import triggered_score as ts  # noqa: E402
 
 CRIT = "triggered_on_critical_strike_%"
@@ -126,7 +126,8 @@ def test_one_use_waits_for_the_first_success_after_the_cooldown():
 def test_stored_uses_lose_less_and_never_exceed_the_recharge():
     one_use, three = trd.held(stream(4, F(1, 2)), 500000, 1), trd.held(stream(4, F(1, 2)), 500000, 3)
     assert F(3, 2) > one_use and one_use < three < 2
-    assert abs(float(three) - 1.7779) < 0.02 or three > one_use
+    # rare events with uses to spare lose nothing, also when the cooldown is just over one trial
+    assert abs(float(trd.held(stream(F(100, 51), F(1, 10)), 528000, 3)) - 10 / 51) < 1e-3
     assert trd.held(stream(8, 1), 500000, 5) == 2
 
 
@@ -296,3 +297,125 @@ def test_every_rule_names_a_known_event_and_state():
 def test_the_result_is_deterministic():
     snap = snapshot(boom=effect({"cast_when_hit_%": 100}))
     assert one(snap).as_dict() == one(copy.deepcopy(snap)).as_dict()
+
+
+# ---------------------------------------------------------------- what the supports and the modifiers switch on
+
+def supported(stats, implicit=(), allowed=("Attack",), **kw):
+    """A snapshot with one support that grants `boom`."""
+    return snapshot({"Sup": {**part(stats, implicit), "allowed": list(allowed), "excluded": []}},
+                    boom=effect(grants=[{"kind": "support", "id": "Sup", "stats": {}}], **kw))
+
+
+def test_a_switch_and_a_linked_modifier_have_to_be_on_the_build():
+    snap = snapshot(ElementalStormPlayer=effect(implicit=["is_triggered_elemental_storm"]))
+    assert trd.plan(snap, "ElementalStormPlayer", 1, stats=[("node", "trigger_elemental_storm_on_crit", 1)]).rule.event == "crit"
+    land = "unique_trigger_thunderous_impact_on_landing"
+    snap = snapshot(TriggeredThunderousImpactPlayer=effect(grants=[{"kind": "mod", "id": "M", "stats": {"dummy": [1, 1]}}]))
+    assert trd.plan(snap, "TriggeredThunderousImpactPlayer", 1, stats=[("item", land, 1)]).rule.event == "leap"
+    with pytest.raises(ValueError, match="no trigger"):
+        trd.plan(snap, "TriggeredThunderousImpactPlayer", 1)
+
+
+def test_stages_hold_the_rate_to_what_is_gained():
+    own = "dangerous_resolve_explosion_cooldown_ms"
+    gain, most = trd.STAGES[own]
+    snap = supported({own: 300, gain: 1000, most: 3})
+    p = trd.plan(snap, "boom", 1, support="Sup")
+    assert (p.cooldown_us, p.uses, p.stage) == (300000, 1, (1000, 3))
+    fast, slow = trd.Stream(F(50), ""), trd.Stream(F(1, 100), "")
+    assert abs(float(trd.triggers(fast, p)) - 1) < 1e-3  # one stage a second, not one trigger per 0.3 s
+    assert abs(float(trd.triggers(slow, p)) - 0.01) < 1e-3
+
+
+def test_later_uses_trigger_once_each_and_not_more_often_than_the_source_is_used():
+    stat = "support_on_frenzy_charge_gain_next_X_attacks_trigger_empowered_moonbeam_on_use"
+
+    def rate(n, gains):
+        sc = ts.TriggeredScenario("rare", 50, events=up.Scenario(events={"frenzy_charge_gained": gains}), assume_granted=True)
+        out = one(supported({stat: n}), by=("Sup", 1), scenario=sc)
+        assert out.status == "scored", out.reasons
+        return out.skills[0].rate, out.community.rate
+    assert rate(2, 0.25)[0] == F(1, 2)
+    got, uses = rate(2, 50)
+    assert got == uses
+
+
+def test_a_support_of_another_skill_needs_a_declared_event_and_that_skill():
+    snap = supported({}, ["trigger_doom_blast_when_curse_is_removed"], allowed=["Curse"])
+    sc = ts.TriggeredScenario("rare", 50, events=up.Scenario(events={"curse_removed": 0.5}), assume_granted=True)
+    assert "cannot support" in one(snap, by=("Sup", 1), scenario=sc).reasons[0]
+    engine = scorer("boom", "hex", types=("Curse",))
+    out = one(snap, by=("Sup", 1), on="hex", scenario=sc, sc=engine)
+    assert out.status == "scored" and out.skills[0].declared and out.skills[0].rate == F(1, 2), out.reasons
+    assert "event of the source" in one(snapshot(boom=effect({"cast_when_hit_%": 100})), on="hex", sc=engine).reasons[0]
+
+
+def test_a_declared_target_state_replaces_the_derived_one():
+    snap = supported({"support_volcanic_eruption_%_chance_to_trigger_vs_ignited_enemies": 100})
+
+    def rate(share):
+        out = one(snap, by=("Sup", 1), scenario=ts.TriggeredScenario("rare", 50, assume_granted=True, state_uptime={"ignited": share}))
+        assert out.status == "scored" and out.skills[0].declared, out.reasons
+        return out.skills[0].rate
+    assert rate(0.5) * 2 == rate(1) > 0
+    assert "ailments snapshot" in one(snap, by=("Sup", 1)).reasons[0]
+
+
+def test_a_percent_of_a_pool_is_the_base_damage():
+    stat = "support_blood_nova_%_of_current_life_consumed"
+    e = effect({stat: 25})
+    assert trd.own_damage(e, 1, 1, {"Life": 1001, "Mana": 10}) == (("physical", 250, 250),)
+    assert trd.own_damage(effect({"support_mana_flare_%_of_current_mana_consumed": 10}), 1, 1, {"Life": 1, "Mana": 100}) == (("fire", 10, 10),)
+
+
+def test_the_highest_element_and_the_attributes_pick_the_stat_set():
+    class Events:
+        probe = {"totals": {"Str": 30, "Dex": 10, "Int": 0},
+                 "breakdown": type("B", (), {"ranges": (("fire", 1, 3), ("lightning", 1, 9), ("physical", 90, 90))})}
+    spec = ts.TriggeredSkill("ElementalStormPlayer", 1)
+    e = effect(parts=[part(), part(), part()])
+    assert ts._parts(e, spec, Events, 1)[0] == ((3, 1),)
+    assert ts._parts(e, ts.TriggeredSkill("ElementalExpressionTriggeredPlayer", 1), Events, 1)[0] == ((2, F(3, 4)), (4, F(1, 4)))
+    with pytest.raises(ValueError, match="no stat set 9"):
+        ts._parts(e, ts.TriggeredSkill("x", 1, part=9), Events, 1)
+
+
+def test_a_skill_shorter_than_its_first_hit_deals_nothing():
+    out = one(snapshot(boom=effect({"cast_when_hit_%": 100, "tornado_base_damage_interval_ms": 500, trd.DURATION: 100})))
+    assert out.status == "scored" and out.triggered_dps == 0
+
+
+# ---------------------------------------------------------------- coverage claims
+
+def test_claims_follow_what_the_rate_rests_on():
+    assert claims.verdict(trd.Rule("crit"))[0] == "modeled"
+    assert claims.verdict(trd.Rule("life_flask"))[0] == claims.verdict(trd.Rule("hit", other=True))[0] == "modeled_declared"
+    assert claims.verdict(trd.Rule("hit", state="frozen"))[0] == "partial"
+
+
+def test_only_a_verified_skill_is_claimed_and_only_the_stats_read(monkeypatch):
+    stat = "tornado_base_damage_interval_ms"
+    snap = snapshot(boom=effect({CRIT: 100, stat: 250, trd.DURATION: 5000, "number_of_tornados_allowed": 50}, ["display_flag"], cooldown=[3000, 1]))
+    assert claims.modeled(snap)["skills"] == {}
+    monkeypatch.setattr(claims, "VERIFIED", frozenset({"boom"}))
+    got = claims.modeled(snap)["skills"]["boom"]
+    # the limit is out of reach of the cooldown (50 x 3 s against 5 s), so it is not claimed
+    assert got["status"] == "modeled" and got["stats"] == sorted([CRIT, stat, trd.DURATION])
+    hit = {"is_area_damage": "area", "active_skill_base_area_of_effect_radius": "radius", "skill_no_cost_or_reservation": "spirit"}
+    assert claims.skill_stat(got, CRIT, hit, {})[0] == claims.skill_stat(got, "is_area_damage", hit, {})[0] == "modeled"
+    assert claims.skill_stat(got, "display_flag", hit, {})[0] == "missing"
+    assert claims.skill_stat(got, "skill_no_cost_or_reservation", hit, {})[0] == "missing"  # another model's stat
+    radius = "active_skill_base_area_of_effect_radius"
+    assert claims.skill_stat(got, radius, hit, {})[0] == "modeled"
+    assert claims.skill_stat({**got, "geometry": False}, radius, hit, {})[0] == "missing"
+
+
+def test_a_declared_support_trigger_is_claimed_as_declared(monkeypatch):
+    monkeypatch.setattr(claims, "VERIFIED", frozenset({"boom"}))
+    got = claims.modeled(supported({}, ["support_armour_explosion"]))
+    assert got["supports"]["Sup"]["support_armour_explosion"][0] == "modeled_declared" == got["skills"]["boom"]["status"]
+
+
+def test_no_skill_is_both_verified_and_refused():
+    assert not claims.VERIFIED & set(trd.REFUSED) and claims.NO_GEOMETRY <= claims.VERIFIED

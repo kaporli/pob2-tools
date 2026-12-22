@@ -84,12 +84,13 @@ class TriggeredResult:
     parts: tuple  # ((part, share), ...)
     declared: bool  # the event rate is declared, not derived from the build
     notes: tuple = ()
+    all_targets_dps: Fraction | None = None  # hits on every target of the declared layout (`TriggeredScenario.delivery`)
 
     def as_dict(self):
         return {"effect": self.effect, "level": self.level, "trigger": self.trigger, "events": str(self.events), "basis": self.basis,
                 "rate": str(self.rate), "hits": str(self.hits), "damage": str(self.damage), "dps": str(self.dps),
                 "ailment_dps": str(self.ailment_dps), "parts": [[p, str(s)] for p, s in self.parts], "declared": self.declared,
-                "notes": list(self.notes)}
+                "notes": list(self.notes), "all_targets_dps": None if self.all_targets_dps is None else str(self.all_targets_dps)}
 
 
 @dataclass(frozen=True)
@@ -321,7 +322,7 @@ def _score_skill(scorer, snapshot, source, spec, enemy, scenario, events, stats)
     if not rate:
         return TriggeredResult(spec.effect, spec.level, plan.as_dict(), stream.events, stream.basis, Fraction(0), Fraction(0), Fraction(0),
                                Fraction(0), Fraction(0), parts, declared, notes + ("never triggered",))
-    dps = ailment = hit_sum = damage_sum = Fraction(0)
+    dps = ailment = hit_sum = damage_sum = everyone = Fraction(0)
     pools = {k: Fraction(events.probe["totals"][k]) * Fraction(str(scenario.pool_share.get(k, 1))) for k in ("Life", "Mana")}
     pin_s = events.pin()["duration_s"] if rule.event == "pin" else None
     for part, share in parts:
@@ -334,6 +335,9 @@ def _score_skill(scorer, snapshot, source, spec, enemy, scenario, events, stats)
             notes += (f"limit reached: {float(limit):.4g} triggers per second deal damage",)
         conditions = frozenset(source.conditions) | (trd.TRIGGERED_WORDS if "Spell" in types else frozenset())
         landing = dealing * share * hits
+        if not landing:  # shorter than the time to its first hit
+            notes += (basis,)
+            continue
         built = replace(source, skill=spec.effect, skill_level=spec.level, supports=tuple(spec.supports), part=part, charges=None,
                         conditions=conditions, extra_more=tuple(source.extra_more) + _final_damage(entry, spec, scenario, events.probe["totals"]["Armour"]),
                         base_damage=trd.own_damage(entry, spec.level, part, pools),
@@ -352,6 +356,7 @@ def _score_skill(scorer, snapshot, source, spec, enemy, scenario, events, stats)
             got = scorer.score_delivery(built, enemy, scenario.delivery)
             if got.status != "scored":
                 raise ValueError(f"{spec.effect}: delivery refused: " + "; ".join(got.reasons))
+            everyone += landing * got.hits["total"] * out.damage
             landing *= got.hits["primary"]
             basis += f"; {float(got.hits['primary']):.4g} of them land on the primary target of the layout"
         if scenario.with_ailments:
@@ -364,7 +369,7 @@ def _score_skill(scorer, snapshot, source, spec, enemy, scenario, events, stats)
         damage_sum += share * out.damage
         notes += (basis,)
     return TriggeredResult(spec.effect, spec.level, plan.as_dict(), stream.events, stream.basis, rate, hit_sum, damage_sum, dps, ailment,
-                           parts, declared, tuple(dict.fromkeys(notes)))
+                           parts, declared, tuple(dict.fromkeys(notes)), None if scenario.delivery is None else everyone)
 
 
 def _matching(snapshot, effect, support, source_types):
