@@ -92,6 +92,29 @@ One cached collection of the live client, analysed with the code of main 701f1e8
 no longer missing is filed by its description. The penetration units of the family "armour break and enemy debuffs" stay with the debuffs model (#378, #393).
 20 of the modeled units (19 stats) have a rule read off the description text; their reason says so.
 
+### Second part (branch engine/conversion3)
+
+Same method on a collection with #383, against the code of #403. 42 units change status: 11 to modeled, 28 to declared (3 of them a critical damage stat of another family with the
+same Readied wording), 3 to partial. Overall modeled 9720 to 9731 of 28867.
+
+193 units left the family because its search words matched them by accident (8 modeled, 7 declared, 6 partial, 1 neutral, 171 missing). No status changes with the move. **The family's
+percent rises from 65.0% to 91.5% because of the move, not because of new rules.** Units and modeled units, before and after both changes:
+
+| Family | Owner | Before | After |
+|---|---|---|---|
+| penetration and conversion | #376 | 396 of 609 (65.0%) | 388 of 424 (91.5%) |
+| skill timing | #353 | 529 of 1244 (42.5%) | 529 of 1328 (39.8%) |
+| life, mana and energy shield pools | #316 | 1049 of 1592 (65.9%) | 1049 of 1623 (64.6%) |
+| critical strikes | #402 | 342 of 424 (80.7%) | 349 of 446 (78.3%) |
+| projectiles, chain and fork | #361 | 156 of 985 (15.8%) | 157 of 1000 (15.7%) |
+| damage scaling and elemental rules | #402 | 1754 of 2544 (68.9%) | 1754 of 2555 (68.6%) |
+| light, visuals and other utility | #377 | 0 of 1266 | 0 of 1275 |
+| damage taken, reflect and thorns | #316 | 437 of 785 (55.7%) | 437 of 792 (55.2%) |
+| charges and resource economy | #363, #375 | 271 of 1018 (26.6%) | 271 of 1022 (26.5%) |
+
+Other families gain 1 to 3 units: area (#361), accuracy (#381), armour break (#378), movement (#370), item properties (#352), conditions (#343). A stat whose condition is now
+answered also leaves "conditions and enemy states" for the family of its own words.
+
 ## Not computed by the client
 
 Searched by stat id and index in the executable (scan and stat index) and in the dump (`Stats`, stat sets, quality stats, panel stats, descriptions): the 31 stats of
@@ -109,3 +132,18 @@ overrides, seal gain, experience. The rest:
 * penetration from the highest uncapped resistance (0x27a9c70), per 15 Ascendance, per abyss jewel; Holy Flame and devotion conversion
 * 44 conditional units: nothing evaluates the condition yet (Runic Ward, Totem, consumed Frenzy Charge, ground effects, Glory)
 * no client function gives the order of negation and penetration (0x272ddb0 only adds the chance up)
+Missing in the family (8 units):
+* supports kept out by another unread stat (#379): Extraction, Uul-Netol's Embrace, Atalui's Bloodletting, Sandstorm, Fist of Kalguur, Sharpened Blades, Blazing Critical
+* `chayulas_teachings_%_damage_to_gain_as_chaos` (#381): no text and no reader
+
+Still conditional, counted in other families (8 units): Totem (3), Undead Minions (2), Curses on the target (2), Glory (1). Owners are in the spec.
+
+Moved, still missing, owner named above:
+* Life in place of Mana costs (26) and Life or Energy Shield cost gained (3): #353
+* one defence converted to or gained as another (28): #316, formulas in a comment there
+* damage from hits taken as a random element (4): #316; no reader in the executable by stat index (7839, 25113) or name
+
+Not read: penetration from the highest uncapped resistance (0x27a9c70), per 15 Ascendance, per abyss jewel; Holy Flame and devotion conversion.
+
+The enemy debuffs model of #378 (PR #393): a hit with penetration refuses an enemy that carries its state. Its ignored, treated-as and negated resistance rules replace the ones
+here once it is merged; no client function gives the order of negation and penetration (0x272ddb0 only adds the chance up).
