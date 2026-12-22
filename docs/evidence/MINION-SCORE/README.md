@@ -14,5 +14,6 @@ Searches without a result: `global_resummon_time_ms` and `global_companion_resum
 `scripts/exe_stat_loads.py` finds no `mov edx` load of either, so the client does not compute the revive time (the server does). The
 Reviving popup says 8 seconds, the file 7500 ms: the score uses the file.
 
-The check against Path of Building compares 344 fields of 24 scenarios and all are equal. A first run differed on added attack damage in 4
+The check against Path of Building compares 368 fields of 24 scenarios: 356 are equal, 12 are the known evasion
+difference of a type with an evasion ratio (docs/specs/minions.md). A first run differed on added attack damage in 4
 scenarios. The client's formula (0x282a8f0) scales it by the variety's damage percent; the score had left that out and now follows it.

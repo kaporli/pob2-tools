@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT / "scripts"), str(ROOT / "tests")]
 import client_constants_fixture as cc  # noqa: E402
 
-from pob2opt.catalog import minion_stats  # noqa: E402
+from pob2opt.catalog import minion_stats, monster_base  # noqa: E402
 from pob2opt.combat import minions as mn  # noqa: E402
 from pob2opt.combat.mitigation import Enemy  # noqa: E402
 from pob2opt.domain.identity import content_hash  # noqa: E402
@@ -41,7 +41,7 @@ def hit(variety, gem, parents=(), enemy=BARE, skill="RaiseZombiePlayer", **kw):
 
 def test_snapshot_is_pinned_to_the_client_build_and_digest():
     assert SNAPSHOT["sources"]["steam_build"] == "27491293"
-    assert DIGEST == "56118eb513f908cc53b47e78773611616def65ee37784809d570a4894fbcf488"
+    assert DIGEST == "b6deba277d25270b639425d230c0938e483cdb45e5e4d22ad94217968b6b4ffa"
     assert (len(DATA.levels), len(DATA.gem_levels)) == (100, 40)
 
 
@@ -70,9 +70,43 @@ def test_zombie_defences_at_minion_level_20():
     assert dict(d.resistances) == {"fire": 0, "cold": 0, "lightning": 0, "chaos": 0}
 
 
-def test_type_percent_scales_armour_and_evasion_and_a_zero_leaves_the_level_value():
+def test_type_ratio_adds_to_armour_and_evasion():
     d = mn.defences(DATA, RHOA, 20, cc.RULES)
-    assert (d.armour, d.evasion) == (45, 80)  # 50% of 89 (half up) and of 160
+    # level 20: base 37, ratio 50 x 3 = 150% of it is 55, x 2.41 = 221; evasion 138 + 138, x 1.16 = 320
+    assert (d.armour, d.evasion, d.energy_shield) == (221, 320, 0)
+    for level in (1, 20, 50, 82, 100):
+        for value in (DATA.base.armour, DATA.base.evasion):
+            got = [value(level, r) for r in range(0, 101, 5)]
+            assert got == sorted(got) and got[0] < got[10] < got[20]  # more of the ratio never lowers it
+
+
+def test_monster_base_follows_the_client_arithmetic():
+    b = DATA.base
+    assert [b.armour(82, r) for r in (0, 50, 100)] == [5356, 13372, 21425]
+    assert [b.evasion(82, r) for r in (0, 50, 100)] == [938, 1876, 2815]
+    assert b.armour(80, 0) == 3382 * 142 // 100  # 1.045 ^ 80 is 33.8300 in 64 bits, 33.82999 in the client's 32
+    for n, row in DATA.levels.items():  # the table holds the same curves without the dropped fractions
+        assert 0 <= row.armour - b.armour(n, 0) <= 2 + row.armour // 100 and 0 <= row.evasion - b.evasion(n, 0) <= 2 + row.evasion // 100
+
+
+def test_a_type_with_energy_shield_takes_it_out_of_the_life():
+    mage = V + "Skeletons/PlayerSummoned/SkeletonStormMagePlayerSummoned_"
+    v = DATA.variety(mage)
+    whole = DATA.levels[20].ally_life * v.life_multiplier // 100
+    d = mn.defences(DATA, mage, 20, cc.RULES)
+    assert v.es_from_life == 15 and (d.life, d.energy_shield) == (399, 70) and d.life + d.energy_shield == whole
+    more = mn.defences(DATA, mage, 20, cc.RULES, mn.collect(DATA, [("minion_maximum_life_+%", 30)]))
+    assert (more.life, more.energy_shield) == (518, 70)
+    assert DATA.base.pool(1, 50) == (1, 0) and DATA.base.pool(10, 200) == (1, 9)
+    out = mn.damage_taken(d, {"physical": 100}, cc.RULES)
+    assert out["physical"] == 100 * (1 - F(89, 89 + 1000))
+
+
+def test_monster_base_constants_are_checked():
+    with pytest.raises(ValueError, match="lacks"):
+        monster_base.capture([])
+    with pytest.raises(ValueError, match="invalid"):
+        monster_base.load({**SNAPSHOT["monster_base"], "armour_base": [0, 1]})
 
 
 def test_life_rounds_down_before_and_after_the_increase():
@@ -88,18 +122,18 @@ def test_resistances_add_and_cap():
 
 
 def test_base_hit_is_the_level_damage_times_the_variety_percent_and_spread():
-    assert mn.base_hit(DATA, ZOMBIE, 20) == (26, 48)  # floor(50.39) x 75% = 37.5, spread 30%
+    assert mn.base_hit(DATA, ZOMBIE, 20) == (26, 48)  # floor(50.39) x 75% = 37, spread 30% = 11
     assert mn.base_hit(DATA, SPIRIT, 20) == (28, 42)  # 50 x 70% = 35, spread 20%
-    assert mn.base_hit(DATA, ZOMBIE, 2) == (2, 3)
+    assert mn.base_hit(DATA, ZOMBIE, 2) == (3, 3)  # the spread of 3 is 0.9, dropped
 
 
 def test_variety_attack_time_multiplies_the_damage_unless_the_type_ignores_it():
     beetle = V + "Monsters/CorpseBeetlePlayerSummoned"
     v = DATA.variety(beetle)
     assert not v.ignores_attack_speed and DATA.variety(UNEARTH).ignores_attack_speed
-    damage = 50 * F(v.damage_multiplier, 100) * F(v.attack_speed, 1000)
-    spread = v.damage_spread
-    assert mn.base_hit(DATA, beetle, 20) == (floor_(damage * F(100 - spread, 100)), floor_(damage * F(100 + spread, 100)))
+    damage = floor_(DATA.levels[20].minion_damage * F(v.attack_speed, 1000)) * v.damage_multiplier // 100
+    spread = damage * v.damage_spread // 100
+    assert mn.base_hit(DATA, beetle, 20) == (damage - spread, damage + spread)
 
 
 def test_hit_ranges_with_increased_damage_round_half_up_per_end():

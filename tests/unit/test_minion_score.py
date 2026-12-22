@@ -366,6 +366,13 @@ def test_a_companion_gets_evasion_from_its_summoner():
     assert read("RaiseZombiePlayer", supports=(support,)).get("evasion_flat") == 0
 
 
+def test_type_armour_evasion_and_energy_shield_make_a_minion_last_longer():
+    pool = lambda v: ms.pools(DATA, v, 20, read("RaiseZombiePlayer"), SCORER.rules, MODEL["popups"], facts=FACTS)  # noqa: E731
+    warrior, mage = (pool(f"Metadata/Monsters/Skeletons/PlayerSummoned/Skeleton{x}") for x in ("WarriorPlayerSummoned", "StormMagePlayerSummoned_"))
+    assert (warrior.armour, warrior.energy_shield) == (221, 0)  # ratio 50: 2.5 times the 89 of a type without
+    assert (mage.armour, mage.life, mage.energy_shield) == (89, 399, 70)
+
+
 def test_a_companion_takes_its_share_before_the_player():
     out = score("WolfPackPlayer", WOLF)
     held = score("WolfPackPlayer", WOLF, ("companion_takes_%_damage_before_you", 30))

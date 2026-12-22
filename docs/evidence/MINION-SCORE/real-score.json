@@ -23,7 +23,7 @@
   "keystones": "7501e7ae297df0cab7c58714325a978121d65f8fe40679c028ce07903d6bed72",
   "marks": "dc2fcfa66e9c8e1a3dfa6bdf146cc02f6a46dcf29a1999ba8dcd1e4a7dcddff0",
   "minion_model": "5722f27e00a7e11dd82c0a4a34d7b7907de8e5a7b58633defe9a20b5852acf62",
-  "minions": "56118eb513f908cc53b47e78773611616def65ee37784809d570a4894fbcf488",
+  "minions": "b6deba277d25270b639425d230c0938e483cdb45e5e4d22ad94217968b6b4ffa",
   "monsters": "896307cbabff01851c876ebff0f7f535841f89dc0cf50301e47e99c0d6e4e723",
   "passives": "1af67a9861fa7615e5af5a8d416f275c684273ab7659644d992952fd00259a86",
   "profile": "28f6885316bd90f7a37cedb396c44c47c6c057654950bef09e5f0255bb7efb77",
@@ -33,7 +33,7 @@
  "rows": {
   "bare": {
    "default": {
-    "digest": "6cb6f2c590774003a521a063f51ffdbfd6c5b437521f07d5a7a342ca5984e373",
+    "digest": "83d6f1c4b2aa9377ec1d943ce7730238467676f7f5bb50cb0d6050e6356ff150",
     "dps": "14231/48"
    },
    "shades": {
@@ -48,7 +48,7 @@
     ],
     "count": 1,
     "damage_per_summon": null,
-    "digest": "70988ed98d7a938b266b2fa7fceaa1434b70fe70e3ab437bd08e021e5e2b08ad",
+    "digest": "2ad42c42310e555d1aecaebdc176c35b08801ddf3c086fd8fffa8449eab7b5fa",
     "dps": "14231/48",
     "dps_attacked": "14231/48",
     "duration_s": null,
@@ -62,10 +62,10 @@
     "minion": {
      "level": 38,
      "survival": {
-      "armour": 364,
+      "armour": 361,
       "burn_per_s": "0",
       "energy_shield": 0,
-      "evasion": 326,
+      "evasion": 324,
       "hits": 4.166666667,
       "life": 2285,
       "regeneration_per_s": "0",
@@ -111,7 +111,7 @@
      "dps_gain": "0",
      "effect": "GasShotSkeletonSniperMinion",
      "most_uses_per_s": "500/1683",
-     "per_hit": "810679914/13731785",
+     "per_hit": "6524854991/110046720",
      "player_share": "0",
      "use_s": "5/4",
      "uses_per_s": "0"
@@ -130,14 +130,14 @@
     ],
     "count": 6,
     "damage_per_summon": null,
-    "digest": "11e6e461edaaf6bd64ebe8339065f8e783a801d231bc8dce93e8fc31f205fc37",
-    "dps": "5187493003/9428960",
-    "dps_attacked": "261270280039609603/721985131884000",
+    "digest": "d1151b97a139ba7d2281757e33d318eb7fd77bd130653695ea4f08fcf31e8f51",
+    "dps": "374854453837/680056080",
+    "dps_attacked": "1400087376774198107/3866069170706160",
     "duration_s": null,
     "effects": {
      "damage_taken_multiplier": "1",
      "enemy_action_speed": "1",
-     "heavy_stun_share": "4994501845704/2715690939723499",
+     "heavy_stun_share": "1255931956152/680130044326237",
      "immobilised_share": "0"
     },
     "factors": {
@@ -151,30 +151,30 @@
      "crit_multiplier": "2",
      "crit_pct": "5",
      "level": 38,
-     "per_hit": "7176008399/113147520",
+     "per_hit": "1804499937/28335670",
      "ranges": [
       [
        "physical",
-       "144",
+       "145",
        "269"
       ]
      ],
      "survival": {
-      "armour": 364,
+      "armour": 361,
       "burn_per_s": "0",
       "energy_shield": 0,
-      "evasion": 326,
+      "evasion": 324,
       "hits": 2.083333333,
       "life": 1256,
       "regeneration_per_s": "0",
       "resistances": [],
-      "seconds": 1.461020336,
+      "seconds": 1.461031282,
       "taken_per_hit": 728.4320866
      },
-     "uptime_attacked": 0.2577921927,
+     "uptime_attacked": 0.2577939818,
      "variety": "Metadata/Monsters/Skeletons/PlayerSummoned/SkeletonArcherPlayerSummoned"
     },
-    "minion_dps": "7176008399/28286880",
+    "minion_dps": "3608999874/14167835",
     "notes": [
      "the command is not used: it adds no dps",
      "minion spells, area hits, movement, projectiles and pathing: not modeled",
@@ -184,7 +184,7 @@
      "companion_share_pct": 0,
      "increased_damage": 0,
      "survives": false,
-     "time_to_death": 0.7012897613,
+     "time_to_death": 0.7012950153,
      "time_to_death_alone": 0.7,
      "window_s": 10.0
     },
@@ -201,10 +201,10 @@
     "ailments": null,
     "command": {
      "cooldown_s": "1683/500",
-     "dps_gain": "-16985874157644984475/156894384861884736",
+     "dps_gain": "-2840539756691460575/26240053070157696",
      "effect": "GasShotSkeletonSniperMinion",
      "most_uses_per_s": "500/1683",
-     "per_hit": "810679914/13731785",
+     "per_hit": "6524854991/110046720",
      "player_share": "625/1683",
      "use_s": "5/4",
      "uses_per_s": "500/1683"
@@ -223,14 +223,14 @@
     ],
     "count": 6,
     "damage_per_summon": null,
-    "digest": "149a56b9ff79e71d5277447f74fd68896927406e78d560d88df9b117cd1b7037",
-    "dps": "346660392919021788499/784471924309423680",
-    "dps_attacked": "149144990790045189829358716109/591273195466112721102689280",
+    "digest": "84f9a0325d61e20fc242588f843e436c63a282f3db16254ed0f2cce9542b4e6b",
+    "dps": "58116342627567639197/131200265350788480",
+    "dps_attacked": "32404143252326663196670380697/128324874168948128185261440",
     "duration_s": null,
     "effects": {
      "damage_taken_multiplier": "1",
      "enemy_action_speed": "1",
-     "heavy_stun_share": "47312915984353992/27401066098600706027",
+     "heavy_stun_share": "440646052615848/254163917730993263",
      "immobilised_share": "0"
     },
     "factors": {
@@ -244,30 +244,30 @@
      "crit_multiplier": "2",
      "crit_pct": "5",
      "level": 38,
-     "per_hit": "7176008399/113147520",
+     "per_hit": "1804499937/28335670",
      "ranges": [
       [
        "physical",
-       "144",
+       "145",
        "269"
       ]
      ],
      "survival": {
-      "armour": 364,
+      "armour": 361,
       "burn_per_s": "0",
       "energy_shield": 0,
-      "evasion": 326,
+      "evasion": 324,
       "hits": 2.083333333,
       "life": 1256,
       "regeneration_per_s": "0",
       "resistances": [],
-      "seconds": 1.460855766,
+      "seconds": 1.460866049,
       "taken_per_hit": 728.4320866
      },
-     "uptime_attacked": 0.2577652934,
+     "uptime_attacked": 0.2577669741,
      "variety": "Metadata/Monsters/Skeletons/PlayerSummoned/SkeletonArcherPlayerSummoned"
     },
-    "minion_dps": "200451719020371584539/784471924309423680",
+    "minion_dps": "33663438428381154637/131200265350788480",
     "notes": [
      "the command's own hit adds no ailment, shock, freeze or stun: not modeled",
      "minion spells, area hits, movement, projectiles and pathing: not modeled",
@@ -277,7 +277,7 @@
      "companion_share_pct": 0,
      "increased_damage": 0,
      "survives": false,
-     "time_to_death": 0.7012107677,
+     "time_to_death": 0.7012157034,
      "time_to_death_alone": 0.7,
      "window_s": 10.0
     },
@@ -355,14 +355,14 @@
     ],
     "count": 1,
     "damage_per_summon": null,
-    "digest": "5da30777505816ffa465895dafcc1b163e256404a368cf6c3605dce1c5f9223f",
-    "dps": "205124483/605568",
-    "dps_attacked": "7522535615229779/24932563251888",
+    "digest": "3b09e752b6fb6555f8bc6e755258b73c816c3be81a08ea9feb4840943ab77454",
+    "dps": "51373735/151584",
+    "dps_attacked": "22803883825469/75526851162",
     "duration_s": null,
     "effects": {
      "damage_taken_multiplier": "1",
      "enemy_action_speed": "1",
-     "heavy_stun_share": "5935995384/19170077572829",
+     "heavy_stun_share": "1492278984/4798642467179",
      "immobilised_share": "0"
     },
     "factors": {
@@ -376,30 +376,30 @@
      "crit_multiplier": "2",
      "crit_pct": "5",
      "level": 38,
-     "per_hit": "8528729/252320",
+     "per_hit": "2144079/63160",
      "ranges": [
       [
        "physical",
-       "100",
+       "101",
        "151"
       ]
      ],
      "survival": {
-      "armour": 364,
+      "armour": 361,
       "burn_per_s": "0",
       "energy_shield": 0,
-      "evasion": 98,
-      "hits": 3.03030303,
+      "evasion": 518,
+      "hits": 3.157894737,
       "life": 1759,
       "regeneration_per_s": "0",
       "resistances": [],
-      "seconds": 2.121869156,
-      "taken_per_hit": 751.5288287
+      "seconds": 2.211213958,
+      "taken_per_hit": 720.7376606
      },
-     "uptime_attacked": 0.123927425,
+     "uptime_attacked": 0.1284751885,
      "variety": "Metadata/Monsters/Wolves/WolfCompanionPlayerSummoned"
     },
-    "minion_dps": "8528729/201856",
+    "minion_dps": "2144079/50528",
     "notes": [
      "minion spells, area hits, movement, projectiles and pathing: not modeled",
      "the minions always attack the one target in range"
@@ -408,7 +408,7 @@
      "companion_share_pct": 10,
      "increased_damage": 0,
      "survives": false,
-     "time_to_death": 1.400433643,
+     "time_to_death": 1.400435507,
      "time_to_death_alone": 0.7,
      "window_s": 10.0
     },
@@ -426,15 +426,15 @@
     "command": null,
     "consumed": [],
     "count": 10,
-    "damage_per_summon": "188327836389/322600000",
-    "digest": "c43bd8358384f2c01fe82ba7d565de084b00af6c1780622dbbe1cb43b11efefa",
-    "dps": "227594843/387120",
-    "dps_attacked": "294427189467257/627580749360",
+    "damage_per_summon": "3786399837/6460000",
+    "digest": "2873732e8e477e1a480a05ce897645eb73ff6e92e6a8e5ae2e477411c596e1ac",
+    "dps": "9133261/15504",
+    "dps_attacked": "394673576021483/840013030128",
     "duration_s": "20031/1000",
     "effects": {
      "damage_taken_multiplier": "1",
      "enemy_action_speed": "1",
-     "heavy_stun_share": "6543666024/3103100434919",
+     "heavy_stun_share": "131562792/62142673327",
      "immobilised_share": "0"
     },
     "factors": {
@@ -448,30 +448,30 @@
      "crit_multiplier": "2",
      "crit_pct": "5",
      "level": 38,
-     "per_hit": "9401819/258080",
+     "per_hit": "189027/5168",
      "ranges": [
       [
        "physical",
-       "94",
+       "95",
        "175"
       ]
      ],
      "survival": {
-      "armour": 364,
+      "armour": 361,
       "burn_per_s": "0",
       "energy_shield": 0,
-      "evasion": 326,
+      "evasion": 324,
       "hits": 3.125,
       "life": 1599,
       "regeneration_per_s": "0",
       "resistances": [],
-      "seconds": 2.192122641,
+      "seconds": 2.192141001,
       "taken_per_hit": 728.4320866
      },
-     "uptime_attacked": 0.5924642745,
+     "uptime_attacked": 0.5924683991,
      "variety": "Metadata/Monsters/Zombies/PlayerSummoned/PlayerSummonedZombie_"
     },
-    "minion_dps": "9401819/32260",
+    "minion_dps": "189027/646",
     "notes": [
      "minion spells, area hits, movement, projectiles and pathing: not modeled",
      "the minions always attack the one target in range"
@@ -480,7 +480,7 @@
      "companion_share_pct": 0,
      "increased_damage": 0,
      "survives": false,
-     "time_to_death": 0.701479245,
+     "time_to_death": 0.7014851202,
      "time_to_death_alone": 0.7,
      "window_s": 10.0
     },
@@ -496,7 +496,7 @@
   },
   "nodes": {
    "default": {
-    "digest": "2758a9b1c87fdbfe42aae2640415e130fc21af33fa01a97ccb256372d668f1db",
+    "digest": "295aacf41c0fe8f787df9a836d014ecbc974b650d5ee7511f788c29208461abb",
     "dps": "14231/48"
    },
    "shades": {
@@ -551,7 +551,7 @@
     ],
     "count": 1,
     "damage_per_summon": null,
-    "digest": "416f63177ed6a0285b018f73eecbfce129d70812cb1d30cdfc346ba224175e72",
+    "digest": "af3776a19eb65aa76748fba1c0ff3efcade3b1d9f0232a1baead57f5c083bef0",
     "dps": "156541/480",
     "dps_attacked": "156541/480",
     "duration_s": null,
@@ -565,10 +565,10 @@
     "minion": {
      "level": 38,
      "survival": {
-      "armour": 364,
+      "armour": 361,
       "burn_per_s": "0",
       "energy_shield": 0,
-      "evasion": 326,
+      "evasion": 324,
       "hits": 4.166666667,
       "life": 2422,
       "regeneration_per_s": "0",
@@ -652,7 +652,7 @@
      "dps_gain": "0",
      "effect": "GasShotSkeletonSniperMinion",
      "most_uses_per_s": "250/693",
-     "per_hit": "10932300107/128850480",
+     "per_hit": "11041959119/129265920",
      "player_share": "0",
      "use_s": "5/4",
      "uses_per_s": "0"
@@ -711,14 +711,14 @@
     ],
     "count": 6,
     "damage_per_summon": null,
-    "digest": "fe4e4de9de4ba498f1edb0cab4830dfa7c2cbbf5e86d361c882fa094d78a1db2",
-    "dps": "55339098413/80073312",
-    "dps_attacked": "105153024171237257773/245144646873112800",
+    "digest": "3b57a00c76681b8f43d5593886e963c1b9bd6cdb053f77959d4540f8d8e5835a",
+    "dps": "123380215839/178222240",
+    "dps_attacked": "193360186569934030277/450434012324402400",
     "duration_s": null,
     "effects": {
      "damage_taken_multiplier": "1",
      "enemy_action_speed": "1",
-     "heavy_stun_share": "8475256588104/3221307928367899",
+     "heavy_stun_share": "2129013426552/806649423513637",
      "immobilised_share": "0"
     },
     "factors": {
@@ -732,19 +732,19 @@
      "crit_multiplier": "2",
      "crit_pct": "5",
      "level": 38,
-     "per_hit": "12177092799/133455520",
+     "per_hit": "3058927337/33416670",
      "ranges": [
       [
        "physical",
-       "179",
+       "180",
        "334"
       ]
      ],
      "survival": {
-      "armour": 364,
+      "armour": 361,
       "burn_per_s": "0",
       "energy_shield": 0,
-      "evasion": 326,
+      "evasion": 324,
       "hits": 2.083333333,
       "life": 1331,
       "regeneration_per_s": "0",
@@ -762,13 +762,13 @@
         8
        ]
       ],
-      "seconds": 1.462180328,
+      "seconds": 1.462192541,
       "taken_per_hit": 687.1026065
      },
-     "uptime_attacked": 0.2817035501,
+     "uptime_attacked": 0.2817057137,
      "variety": "Metadata/Monsters/Skeletons/PlayerSummoned/SkeletonArcherPlayerSummoned"
     },
-    "minion_dps": "12177092799/33363880",
+    "minion_dps": "6117854674/16708335",
     "notes": [
      "the command is not used: it adds no dps",
      "minion spells, area hits, movement, projectiles and pathing: not modeled",
@@ -778,7 +778,7 @@
      "companion_share_pct": 0,
      "increased_damage": 10,
      "survives": false,
-     "time_to_death": 0.7018465573,
+     "time_to_death": 0.7018524196,
      "time_to_death_alone": 0.7,
      "window_s": 10.0
     },
@@ -820,10 +820,10 @@
     "ailments": null,
     "command": {
      "cooldown_s": "693/250",
-     "dps_gain": "-779382695808367825/5416679460354624",
+     "dps_gain": "-204936326910645425/1425480074992512",
      "effect": "GasShotSkeletonSniperMinion",
      "most_uses_per_s": "250/693",
-     "per_hit": "10932300107/128850480",
+     "per_hit": "11041959119/129265920",
      "player_share": "625/1386",
      "use_s": "5/4",
      "uses_per_s": "250/693"
@@ -882,14 +882,14 @@
     ],
     "count": 6,
     "damage_per_summon": null,
-    "digest": "f8db746dbbcf01704fe6dcfe9f489fd8bf09c1c5a2d2ce4bb98732c57b572f21",
-    "dps": "2964113735664833501/5416679460354624",
-    "dps_attacked": "3850607486180650829686928917/13618118979300862254191040",
+    "digest": "efdf5f8096d956c464e69b97e540ce48700a9e4c2576a0e84543d7b482aa16a9",
+    "dps": "3909496033923222191/7127400374962560",
+    "dps_attacked": "1976852171363669113756703443/6982329502934784427524480",
     "duration_s": null,
     "effects": {
      "damage_taken_multiplier": "1",
      "enemy_action_speed": "1",
-     "heavy_stun_share": "2414192534041032/990781362034352267",
+     "heavy_stun_share": "16374242263611432/6698726729140257167",
      "immobilised_share": "0"
     },
     "factors": {
@@ -903,19 +903,19 @@
      "crit_multiplier": "2",
      "crit_pct": "5",
      "level": 38,
-     "per_hit": "12177092799/133455520",
+     "per_hit": "3058927337/33416670",
      "ranges": [
       [
        "physical",
-       "179",
+       "180",
        "334"
       ]
      ],
      "survival": {
-      "armour": 364,
+      "armour": 361,
       "burn_per_s": "0",
       "energy_shield": 0,
-      "evasion": 326,
+      "evasion": 324,
       "hits": 2.083333333,
       "life": 1331,
       "regeneration_per_s": "0",
@@ -933,13 +933,13 @@
         8
        ]
       ],
-      "seconds": 1.461895468,
+      "seconds": 1.461906791,
       "taken_per_hit": 687.1026065
      },
-     "uptime_attacked": 0.2816530856,
+     "uptime_attacked": 0.2816550914,
      "variety": "Metadata/Monsters/Skeletons/PlayerSummoned/SkeletonArcherPlayerSummoned"
     },
-    "minion_dps": "4985453549246683463/13541698650886560",
+    "minion_dps": "2633235180183702389/7127400374962560",
     "notes": [
      "the command's own hit adds no ailment, shock, freeze or stun: not modeled",
      "minion spells, area hits, movement, projectiles and pathing: not modeled",
@@ -949,7 +949,7 @@
      "companion_share_pct": 0,
      "increased_damage": 10,
      "survives": false,
-     "time_to_death": 0.7017098249,
+     "time_to_death": 0.7017152596,
      "time_to_death_alone": 0.7,
      "window_s": 10.0
     },
@@ -1172,14 +1172,14 @@
     ],
     "count": 1,
     "damage_per_summon": null,
-    "digest": "91b8621d5decd5a3b9ce3730210c327fa91dd6cee8095ba46e594887271f3a83",
-    "dps": "160641501359/412878720",
-    "dps_attacked": "21744442479777603481/64985513994802880",
+    "digest": "9c34785041efc8230c0a49f1e7b9882c6ffc6bb073cc7b209c108197a083ecf1",
+    "dps": "161056946441/413626080",
+    "dps_attacked": "137748010568446375301/411244975703933280",
     "duration_s": null,
     "effects": {
      "damage_taken_multiplier": "1",
      "enemy_action_speed": "1",
-     "heavy_stun_share": "3617887153992/7850518608304027",
+     "heavy_stun_share": "910447322424/1966212796210069",
      "immobilised_share": "0"
     },
     "factors": {
@@ -1193,20 +1193,20 @@
      "crit_multiplier": "2",
      "crit_pct": "5",
      "level": 38,
-     "per_hit": "5198113727/103219680",
+     "per_hit": "1308113969/25851630",
      "ranges": [
       [
        "physical",
-       "144",
+       "145",
        "217"
       ]
      ],
      "survival": {
-      "armour": 364,
+      "armour": 361,
       "burn_per_s": "0",
       "energy_shield": 0,
-      "evasion": 98,
-      "hits": 3.03030303,
+      "evasion": 518,
+      "hits": 3.157894737,
       "life": 2005,
       "regeneration_per_s": "0",
       "resistances": [
@@ -1223,13 +1223,13 @@
         8
        ]
       ],
-      "seconds": 2.122190126,
-      "taken_per_hit": 708.8888951
+      "seconds": 2.211550366,
+      "taken_per_hit": 679.8447437
      },
-     "uptime_attacked": 0.134669092,
+     "uptime_attacked": 0.1395483573,
      "variety": "Metadata/Monsters/Wolves/WolfCompanionPlayerSummoned"
     },
-    "minion_dps": "5198113727/82575744",
+    "minion_dps": "1308113969/20681304",
     "notes": [
      "minion spells, area hits, movement, projectiles and pathing: not modeled",
      "the minions always attack the one target in range"
@@ -1238,7 +1238,7 @@
      "companion_share_pct": 10,
      "increased_damage": 10,
      "survives": false,
-     "time_to_death": 1.400645483,
+     "time_to_death": 1.400648565,
      "time_to_death_alone": 0.7,
      "window_s": 10.0
     },
@@ -1304,15 +1304,15 @@
      ]
     ],
     "count": 10,
-    "damage_per_summon": "42886284199/58100000",
-    "digest": "0fb14a906f0de074a876289ef105d278b872013516b1b99bf0750b2d3cbafd01",
-    "dps": "193718113/278880",
-    "dps_attacked": "11924424366961553/21897725553760",
+    "damage_per_summon": "10338019131/13960000",
+    "digest": "7a46ebea87b1bb55c7aa8ee25a4c8582a304c6cc6e5568b31f30d4bd00b90d80",
+    "dps": "116564929/167520",
+    "dps_attacked": "30829077261471521/56539884432480",
     "duration_s": "20031/1000",
     "effects": {
      "damage_taken_multiplier": "1",
      "enemy_action_speed": "1",
-     "heavy_stun_share": "4470398952/1683180719287",
+     "heavy_stun_share": "359206296/134817163001",
      "immobilised_share": "0"
     },
     "factors": {
@@ -1326,19 +1326,19 @@
      "crit_multiplier": "2",
      "crit_pct": "5",
      "level": 38,
-     "per_hit": "6422987/139440",
+     "per_hit": "516101/11168",
      "ranges": [
       [
        "physical",
-       "117",
+       "118",
        "217"
       ]
      ],
      "survival": {
-      "armour": 364,
+      "armour": 361,
       "burn_per_s": "0",
       "energy_shield": 0,
-      "evasion": 326,
+      "evasion": 324,
       "hits": 3.125,
       "life": 1695,
       "regeneration_per_s": "0",
@@ -1356,13 +1356,13 @@
         8
        ]
       ],
-      "seconds": 2.193325304,
+      "seconds": 2.193343937,
       "taken_per_hit": 687.1026065
      },
-     "uptime_attacked": 0.592734455,
+     "uptime_attacked": 0.5927386408,
      "variety": "Metadata/Monsters/Zombies/PlayerSummoned/PlayerSummonedZombie_"
     },
-    "minion_dps": "6422987/17430",
+    "minion_dps": "516101/1396",
     "notes": [
      "minion spells, area hits, movement, projectiles and pathing: not modeled",
      "the minions always attack the one target in range"
@@ -1371,7 +1371,7 @@
      "companion_share_pct": 0,
      "increased_damage": 10,
      "survives": false,
-     "time_to_death": 0.7018640972,
+     "time_to_death": 0.7018700597,
      "time_to_death_alone": 0.7,
      "window_s": 10.0
     },

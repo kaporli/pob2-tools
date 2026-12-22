@@ -52,6 +52,7 @@ RVAs of the registered formulas; `scripts/exe_minion_formulas.py` lists the stat
 | minion duration 0x276aad0 | the duration rule below with `base_minion_duration_+%`, in whole server ticks |
 | skill effect duration 0x27313e0, finals 0x2732510 | (base + added) x (100 + own increased + V) / 100 x F, rounded; V is the skill effect duration, floored at -99, F the product of its finals. Read with the helpers of `combat/curses.py`. A duration of 0 leaves no minion active |
 
+Base armour, evasion and the Energy Shield a type takes out of its life: `catalog/monster_base.py` (docs/specs/minions.md).
 `minions.defences` rounds life down; the minion score uses the client's rounding. They differ by at most 1.
 
 ## Model choices

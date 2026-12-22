@@ -8,8 +8,8 @@ The scorer path that uses these numbers is `ClientScorer.score_minions` (docs/sp
 
 ## What is client data
 
-Snapshot `catalog.minion_stats/2` (`catalog/minion_stats.py`), steam build 27491293, digest
-`56118eb513f908cc53b47e78773611616def65ee37784809d570a4894fbcf488` (`docs/evidence/MINIONS/snapshot.json`).
+Snapshot `catalog.minion_stats/3` (`catalog/minion_stats.py`), steam build 27491293, digest
+`b6deba277d25270b639425d230c0938e483cdb45e5e4d22ad94217968b6b4ffa` (`docs/evidence/MINIONS/snapshot.json`).
 
 | Item | Source |
 |---|---|
@@ -18,7 +18,8 @@ Snapshot `catalog.minion_stats/2` (`catalog/minion_stats.py`), steam build 27491
 | Variety life percent, damage percent, attack time (ms), base critical chance (`AttackCrit`: 0.05, Hyena 0.08), basic attack effect | `MonsterVarieties` rows whose id has `PlayerSummoned` (69) or that a summon skill's art row names (16 more) |
 | Variety own monster mods (e.g. Raging Spirits +40% attack speed final, `MonsterSummonedSkullFastAttack1`) | `MonsterVarieties` `Mods`, `Mods2`, `Special_Mods`, `Part1_Mods`, `Part2_Mods`, `Endgame_Mods` |
 | Skill-to-variety links the client holds | the rules of the section below; `Data.variety_of` gives the variety of 46 of the 62 player summon skills |
-| Type: armour and evasion percent, damage spread, "base damage ignores attack speed", resistance rows | `MonsterTypes`, `MonsterResistances` |
+| Type: armour and evasion ratio, percent of life that is Energy Shield, damage spread, "base damage ignores attack speed", resistance rows | `MonsterTypes`, `MonsterResistances` |
+| Base armour, evasion and Energy Shield rule (nine constants) | `GameConstants` rows `MonsterArmour*`, `MonsterEvasion*`, `MonsterIntRatioCovertLifeToEnergyShield` (`catalog/monster_base.py`) |
 | Minion intrinsic stats: attack damage bonus 70 (crit), `global_always_hit`, stun duration | `PlayerMinionIntrinsicStats` |
 | Monster critical damage bonus 30 | Monster.ot (`catalog/client_constants`) |
 | Which parent stats reach a minion, and for which minion types | `MinionStats` (422 rows; the column named `MinionStat` is the parent's stat, `PlayerStat` the minion's) |
@@ -30,11 +31,11 @@ Snapshot `catalog.minion_stats/2` (`catalog/minion_stats.py`), steam build 27491
 ## What the model does
 
 1. `minion_level(gem level)`: the client table. `minion_skill_gem_level_+` adds to the gem level first.
-2. `defences`: life = floor(ally life x variety life percent / 100) plus flat life, times the increased life, rounded down. Armour and
-   evasion = level value x type percent / 100, rounded half up (a type percent of 0 leaves the level value). Resistances = type row plus
+2. `defences`: life = floor(ally life x variety life percent / 100), minus the type's Energy Shield share, plus flat life, times the
+   increased life, rounded down. Armour and evasion: "Base armour, evasion and Energy Shield" below. Resistances = type row plus
    modifiers, capped at the Monster.ot maximum (elemental caps plus `minion_maximum_all_elemental_resistances_%`).
-3. `base_hit`: floor(minion damage of the level) x variety damage percent / 100, times the attack time in seconds unless the type ignores
-   it, spread by the type's damage spread both ways, each end rounded down.
+3. `base_hit`: minion damage of the level, times the attack time in seconds unless the type ignores it, times the variety damage percent,
+   minus and plus the type's damage spread; the fraction is dropped at every step (0x28297a0 minimum, 0x2829c60 maximum).
 4. `hit`: the physical range goes through `combat.conversion` (the skill's `minion_skill_<from>_damage_%_to_convert_to_<to>` and the
    parent's gain-as rows), `catalog.hit_supports.scale` (increased damage, physical increased, the skill's more multipliers), each end
    rounded half up, then `combat.typed_hit.expected` (crit chance and damage, `combat.mitigation` for the enemy). A minion attack always
@@ -109,11 +110,23 @@ the variety is among PoB's candidates every time. The other 5 are Ancestral Spir
   the first four).
 * The number of minions and the gem level.
 
+## Base armour, evasion and Energy Shield
+
+`catalog/monster_base.py`, read from the executable (build 27491293). The loader 0x21f4d20 writes the `MonsterTypes` columns `Armour`, `Evasion`
+and `EnergyShieldFromLife` as a strength, dexterity and intelligence ratio.
+
+* Armour 0x282b440, evasion 0x282b0f0: the type's ratio adds to the level's value. Armour is (1 + 3 x ratio%) times and evasion
+  (1 + 2 x ratio%) times the value of a type with 0. At minion level 20: armour 89, 221 with 50, 356 with 100; evasion 160, 320 with 50.
+* Life 0x282aa00, Energy Shield 0x282ad80: the ratio's share of the base life is Energy Shield instead of life (skeletal mages 15%, Demon
+  Magus 50%). Increased life does not raise that part.
+* Up to this change the model read the armour and evasion ratio as a percent of the level's value (a ratio of 50 halved it) and left the
+  Energy Shield out. Path of Building 0.26.0 has the same armour and evasion reading, so its agreement was no evidence.
+* The `Armour` and `Evasion` columns of `DefaultMonsterStats` are the same curves without the dropped fractions (5375 against 5356 armour at level 82).
+
 ## Model choices (for #135)
 
-* Rounding: ally life x life percent rounds down, then the increased life rounds down; armour and evasion round half up; each end of a
+* Rounding: ally life x life percent rounds down, then the increased life rounds down; each end of a
   hit range rounds half up after the modifiers. These came from the oracle runs, not from the client.
-* A type armour or evasion of 0 leaves the level value (oracle: 89 for a zombie, 45 for a Rhoa with 50).
 * The increased critical damage bonus multiplies the bonus (30 + 70), as the client text says "increased Critical Damage Bonus".
 * A stat with a virtual namesake in `MinionStats` (`virtual_minion_damage_+%`) is the total of the real stat and its contributors;
   only the real stat is read. `minion_attack_and_cast_speed_+%` has no map row: the client text applies it to every minion.
@@ -121,15 +134,17 @@ the variety is among PoB's candidates every time. The other 5 are Ancestral Spir
 * Identical minions do not interact: the count multiplies one replay. A pack companion (Wolf Pack) is one companion for the limit
   (keyword `PackCompanion`); its pack size is a level stat and is not read.
 * Not read: companion movement speed and the other companion stats of the map, minion accuracy (attacks always hit), area of effect, movement and resummon speed, command skills, ailments on hit,
-  minion spells and attacks with stats of their own (a variety without a basic attack is refused), block, energy shield from life.
+  minion spells and attacks with stats of their own (a variety without a basic attack is refused), block, Energy Shield recharge.
 
 ## Oracle
 
 `scripts/check_minions_pob.py` runs PoB 0.26.0 headless (`pob2mcp.engine.Pob2Engine` on `runs/p12-dev`, not the MCP server) through
-`scripts/pob_minion_runner.lua` and compares 455 fields over 27 scenarios (Raise Zombie at gem levels 1, 10, 20, Raging Spirits,
-Unearth, Ravenous Swarm, Wolf Pack, Rhoa Mount, and modifier sets): level, life, armour, evasion, four resistances, spirit, duration,
+`scripts/pob_minion_runner.lua` and compares 502 fields over 29 scenarios (Raise Zombie at gem levels 1, 10, 20, Raging Spirits,
+Unearth, Ravenous Swarm, Wolf Pack, Rhoa Mount, Skeletal Storm Mage, and modifier sets): level, life, Energy Shield, armour, evasion, four resistances, spirit, duration,
 limit, attack speed, crit chance and bonus, each damage range before the enemy, and the average hit after the enemy's armour and
-resistance. 0 mismatches, no known differences (the Raging Spirits +40% attack speed is the variety's `Special_Mods` entry). Evidence: `docs/evidence/MINIONS/parity.json`. PoB's minion level, spectre and
+resistance. 0 mismatches, 18 known differences where the client's code decides against PoB: armour and evasion (8, ratio read as a percent, and the table's
+fractions) and the rounding of the base hit (10, at most 1 per end before modifiers). A difference counts as known only when PoB gives exactly the value of that other reading. PoB agrees on
+the Energy Shield split (399 life, 70 Energy Shield for a mage at level 20) (the Raging Spirits +40% attack speed is the variety's `Special_Mods` entry). Evidence: `docs/evidence/MINIONS/parity.json`. PoB's minion level, spectre and
 beast skills (a 25% hidden damage constant) and item-only skills (Skeletal Warriors) are not in the comparison.
 
 ## Coverage map

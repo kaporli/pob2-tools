@@ -9,6 +9,7 @@ import argparse
 import json
 import sys
 from fractions import Fraction
+from functools import partial
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -55,7 +56,7 @@ def engine_side(data, model, rules, name, level, mods, enemy):
     lvl = mn.minion_level(data, level)
     pool = ms.pools(data, variety, lvl, got, rules, model["popups"], facts=facts)
     hit = ms.attack(data, model, variety, lvl, got, enemy, rules, skill=skill, facts=facts, popups=model["popups"])
-    out = {"level": lvl, "life": pool.life, "armour": pool.armour, "evasion": pool.evasion, "spirit": 0, "duration": None, "limit": None, **{f"{k}_resist": dict(pool.resistances).get(k, 0)
+    out = {"level": lvl, "life": pool.life, "energy_shield": pool.energy_shield, "armour": pool.armour, "evasion": pool.evasion, "spirit": 0, "duration": None, "limit": None, **{f"{k}_resist": dict(pool.resistances).get(k, 0)
                                                                          for k in ("fire", "cold", "lightning", "chaos")},
            "speed": Fraction(10 ** 6, hit["use_us"]), "crit_pct": hit["crit_pct"], "crit_multiplier": hit["crit_multiplier"],
            "average_hit": hit["per_hit"]}
@@ -86,20 +87,22 @@ def main():
             raise SystemExit(f"{title}: {pob['error']}")
         e = pob["enemy"]
         enemy = Enemy(armour=int(e["armour"]), resistances=tuple((n, int(e[n])) for n in ("fire", "cold", "lightning", "chaos")))
-        fields = [f for f in base.compare(pob, engine_side(data, model, rules, name, level, mods, enemy)) if f["field"] != "spirit"]
+        side = partial(engine_side, data, model, rules, name, level, mods, enemy)
+        fields = [f for f in base.compare(pob, side(), base.known(data, base.SKILLS[name][1], pob["level"], side)) if f["field"] != "spirit"]
         missing = {"life", "evasion", "fire_resist", "speed", "crit_pct", "physical_min", "average_hit"} - {f["field"] for f in fields}
         if missing:  # a check that compares nothing must not pass
             raise SystemExit(f"{title}: PoB gave no {sorted(missing)}")
-        bad += sum(not f["ok"] for f in fields)
+        bad += sum(not f["ok"] and "known_difference" not in f for f in fields)
         rows.append({"scenario": title, "fields": fields})
     total = sum(len(r["fields"]) for r in rows)
-    args.out.write_text(json.dumps({"schema": "check_minion_score_pob/2", "fields": total, "mismatches": bad, "rows": rows}, indent=1) + "\n",
+    known = sum("known_difference" in f for r in rows for f in r["fields"])
+    args.out.write_text(json.dumps({"schema": "check_minion_score_pob/2", "fields": total, "mismatches": bad, "known_differences": known, "rows": rows}, indent=1) + "\n",
                         encoding="utf-8", newline="\n")
     for r in rows:
         for f in r["fields"]:
-            if not f["ok"]:
+            if not f["ok"] and "known_difference" not in f:
                 print(r["scenario"], f)
-    print(f"{total} fields, {bad} differ")
+    print(f"{total} fields, {bad} differ, {known} known differences")
     return 1 if bad else 0
 
 

@@ -1,7 +1,8 @@
 {
  "schema": "check_minion_score_pob/2",
- "fields": 344,
+ "fields": 368,
  "mismatches": 0,
+ "known_differences": 12,
  "rows": [
   {
    "scenario": "Raise Zombie L10 companion_damage",
@@ -28,6 +29,12 @@
      "field": "evasion",
      "pob": 160.0,
      "engine": 160.0,
+     "ok": true
+    },
+    {
+     "field": "energy_shield",
+     "pob": 0.0,
+     "engine": 0.0,
      "ok": true
     },
     {
@@ -120,6 +127,12 @@
      "ok": true
     },
     {
+     "field": "energy_shield",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
      "field": "fire_resist",
      "pob": 0.0,
      "engine": 0.0,
@@ -206,6 +219,12 @@
      "field": "evasion",
      "pob": 160.0,
      "engine": 160.0,
+     "ok": true
+    },
+    {
+     "field": "energy_shield",
+     "pob": 0.0,
+     "engine": 0.0,
      "ok": true
     },
     {
@@ -298,6 +317,12 @@
      "ok": true
     },
     {
+     "field": "energy_shield",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
      "field": "fire_resist",
      "pob": 0.0,
      "engine": 0.0,
@@ -384,6 +409,12 @@
      "field": "evasion",
      "pob": 160.0,
      "engine": 160.0,
+     "ok": true
+    },
+    {
+     "field": "energy_shield",
+     "pob": 0.0,
+     "engine": 0.0,
      "ok": true
     },
     {
@@ -476,6 +507,12 @@
      "ok": true
     },
     {
+     "field": "energy_shield",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
      "field": "fire_resist",
      "pob": 0.0,
      "engine": 0.0,
@@ -565,6 +602,12 @@
      "ok": true
     },
     {
+     "field": "energy_shield",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
      "field": "fire_resist",
      "pob": 0.0,
      "engine": 0.0,
@@ -651,6 +694,12 @@
      "field": "evasion",
      "pob": 160.0,
      "engine": 160.0,
+     "ok": true
+    },
+    {
+     "field": "energy_shield",
+     "pob": 0.0,
+     "engine": 0.0,
      "ok": true
     },
     {
@@ -755,6 +804,12 @@
      "ok": true
     },
     {
+     "field": "energy_shield",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
      "field": "fire_resist",
      "pob": 12.0,
      "engine": 12.0,
@@ -841,6 +896,12 @@
      "field": "evasion",
      "pob": 160.0,
      "engine": 160.0,
+     "ok": true
+    },
+    {
+     "field": "energy_shield",
+     "pob": 0.0,
+     "engine": 0.0,
      "ok": true
     },
     {
@@ -933,6 +994,12 @@
      "ok": true
     },
     {
+     "field": "energy_shield",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
      "field": "fire_resist",
      "pob": 0.0,
      "engine": 0.0,
@@ -1018,7 +1085,14 @@
     {
      "field": "evasion",
      "pob": 48.0,
-     "engine": 48.0,
+     "engine": 255.0,
+     "ok": false,
+     "known_difference": "PoB multiplies the level table's value by the type's percent; the client adds the type's ratio on top (0x282b440, 0x282b0f0)"
+    },
+    {
+     "field": "energy_shield",
+     "pob": 0.0,
+     "engine": 0.0,
      "ok": true
     },
     {
@@ -1107,7 +1181,14 @@
     {
      "field": "evasion",
      "pob": 48.0,
-     "engine": 48.0,
+     "engine": 255.0,
+     "ok": false,
+     "known_difference": "PoB multiplies the level table's value by the type's percent; the client adds the type's ratio on top (0x282b440, 0x282b0f0)"
+    },
+    {
+     "field": "energy_shield",
+     "pob": 0.0,
+     "engine": 0.0,
      "ok": true
     },
     {
@@ -1196,7 +1277,14 @@
     {
      "field": "evasion",
      "pob": 48.0,
-     "engine": 48.0,
+     "engine": 255.0,
+     "ok": false,
+     "known_difference": "PoB multiplies the level table's value by the type's percent; the client adds the type's ratio on top (0x282b440, 0x282b0f0)"
+    },
+    {
+     "field": "energy_shield",
+     "pob": 0.0,
+     "engine": 0.0,
      "ok": true
     },
     {
@@ -1285,7 +1373,14 @@
     {
      "field": "evasion",
      "pob": 48.0,
-     "engine": 48.0,
+     "engine": 255.0,
+     "ok": false,
+     "known_difference": "PoB multiplies the level table's value by the type's percent; the client adds the type's ratio on top (0x282b440, 0x282b0f0)"
+    },
+    {
+     "field": "energy_shield",
+     "pob": 0.0,
+     "engine": 0.0,
      "ok": true
     },
     {
@@ -1374,7 +1469,14 @@
     {
      "field": "evasion",
      "pob": 48.0,
-     "engine": 48.0,
+     "engine": 255.0,
+     "ok": false,
+     "known_difference": "PoB multiplies the level table's value by the type's percent; the client adds the type's ratio on top (0x282b440, 0x282b0f0)"
+    },
+    {
+     "field": "energy_shield",
+     "pob": 0.0,
+     "engine": 0.0,
      "ok": true
     },
     {
@@ -1463,7 +1565,14 @@
     {
      "field": "evasion",
      "pob": 48.0,
-     "engine": 48.0,
+     "engine": 255.0,
+     "ok": false,
+     "known_difference": "PoB multiplies the level table's value by the type's percent; the client adds the type's ratio on top (0x282b440, 0x282b0f0)"
+    },
+    {
+     "field": "energy_shield",
+     "pob": 0.0,
+     "engine": 0.0,
      "ok": true
     },
     {
@@ -1552,7 +1661,14 @@
     {
      "field": "evasion",
      "pob": 48.0,
-     "engine": 48.0,
+     "engine": 255.0,
+     "ok": false,
+     "known_difference": "PoB multiplies the level table's value by the type's percent; the client adds the type's ratio on top (0x282b440, 0x282b0f0)"
+    },
+    {
+     "field": "energy_shield",
+     "pob": 0.0,
+     "engine": 0.0,
      "ok": true
     },
     {
@@ -1641,7 +1757,14 @@
     {
      "field": "evasion",
      "pob": 48.0,
-     "engine": 48.0,
+     "engine": 255.0,
+     "ok": false,
+     "known_difference": "PoB multiplies the level table's value by the type's percent; the client adds the type's ratio on top (0x282b440, 0x282b0f0)"
+    },
+    {
+     "field": "energy_shield",
+     "pob": 0.0,
+     "engine": 0.0,
      "ok": true
     },
     {
@@ -1742,7 +1865,14 @@
     {
      "field": "evasion",
      "pob": 48.0,
-     "engine": 48.0,
+     "engine": 255.0,
+     "ok": false,
+     "known_difference": "PoB multiplies the level table's value by the type's percent; the client adds the type's ratio on top (0x282b440, 0x282b0f0)"
+    },
+    {
+     "field": "energy_shield",
+     "pob": 0.0,
+     "engine": 0.0,
      "ok": true
     },
     {
@@ -1831,7 +1961,14 @@
     {
      "field": "evasion",
      "pob": 48.0,
-     "engine": 48.0,
+     "engine": 255.0,
+     "ok": false,
+     "known_difference": "PoB multiplies the level table's value by the type's percent; the client adds the type's ratio on top (0x282b440, 0x282b0f0)"
+    },
+    {
+     "field": "energy_shield",
+     "pob": 0.0,
+     "engine": 0.0,
      "ok": true
     },
     {
@@ -1920,7 +2057,14 @@
     {
      "field": "evasion",
      "pob": 48.0,
-     "engine": 48.0,
+     "engine": 255.0,
+     "ok": false,
+     "known_difference": "PoB multiplies the level table's value by the type's percent; the client adds the type's ratio on top (0x282b440, 0x282b0f0)"
+    },
+    {
+     "field": "energy_shield",
+     "pob": 0.0,
+     "engine": 0.0,
      "ok": true
     },
     {
@@ -2009,7 +2153,14 @@
     {
      "field": "evasion",
      "pob": 48.0,
-     "engine": 48.0,
+     "engine": 255.0,
+     "ok": false,
+     "known_difference": "PoB multiplies the level table's value by the type's percent; the client adds the type's ratio on top (0x282b440, 0x282b0f0)"
+    },
+    {
+     "field": "energy_shield",
+     "pob": 0.0,
+     "engine": 0.0,
      "ok": true
     },
     {
@@ -2111,6 +2262,12 @@
      "field": "evasion",
      "pob": 160.0,
      "engine": 160.0,
+     "ok": true
+    },
+    {
+     "field": "energy_shield",
+     "pob": 0.0,
+     "engine": 0.0,
      "ok": true
     },
     {

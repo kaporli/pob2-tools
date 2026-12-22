@@ -161,6 +161,7 @@ def minion_level(data, gem_level):
 class Defences:
     level: int
     life: int
+    energy_shield: int
     armour: int
     evasion: int
     resistances: tuple  # ((element, percent), ...)
@@ -172,21 +173,27 @@ def _level_row(data, level):
     return data.levels[level]
 
 
+def base_pool(data, variety_id, level):
+    """(life, Energy Shield) before modifiers: the level's ally life times the variety's life percent, rounded down; the type's share of it
+    is Energy Shield instead of life."""
+    v = data.variety(variety_id)
+    return data.base.pool(_level_row(data, level).ally_life * v.life_multiplier // 100, v.es_from_life)
+
+
 def defences(data, variety_id, level, rules, collected=None, *, tier=1):
-    """Life, armour, evasion and resistances of a minion. Armour and evasion: the level's value times the type's percent (a type
-    value of 0 leaves the level value as it is), rounded half up. Life: whole ally life of the level times the variety's life percent
-    (rounded down), plus flat life, times the increased life; the result is rounded down. `tier`: the resistance column (the
+    """Life, armour, evasion and resistances of a minion. Armour and evasion: `data.base` (the type's ratio adds to the
+    level's value). Life: `base_pool`, plus flat life, times the increased life; the result is rounded down. `tier`: the resistance column (the
     client does not say what the five columns mean; the minion rows hold the same value in the first four)."""
-    v, row, c = data.variety(variety_id), _level_row(data, level), collected or Collected((), (), ())
-    base = floor(Fraction(row.ally_life * v.life_multiplier, 100)) + c.get("life_base")
+    v, c = data.variety(variety_id), collected or Collected((), (), ())
+    base, shield = base_pool(data, variety_id, level)
+    base += c.get("life_base")
     life = floor(Fraction(base * (100 + c.get("life_inc")), 100))
     cap = rules.monster_max_resist  # Monster.ot base_maximum_all_resistances_%
     res = []
     for name, tiers in v.resistances:
         extra = (c.get("resist_elemental") if name in ELEMENTS else 0) + c.get(f"resist_{name}")
         res.append((name, min(tiers[tier - 1] + extra, cap + (c.get("max_resist_elemental") if name in ELEMENTS else 0))))
-    return Defences(level, life, int(rnd(Fraction(row.armour * (v.armour or 100), 100))),
-                    int(rnd(Fraction(row.evasion * (v.evasion or 100), 100))), tuple(res))
+    return Defences(level, life, shield, data.base.armour(level, v.armour), data.base.evasion(level, v.evasion), tuple(res))
 
 
 def attack_effect(data, variety_id):
@@ -198,14 +205,14 @@ def attack_effect(data, variety_id):
 
 
 def base_hit(data, variety_id, level):
-    """(min, max) of the minion's weapon hit before modifiers: the level's minion damage rounded down, times the variety's damage
-    percent (and its attack time in seconds unless the type's base damage ignores attack speed), spread both ways by the type's
-    damage spread, each end rounded down."""
+    """(min, max) of the minion's weapon hit before modifiers: the level's minion damage (times the attack time in seconds unless the
+    type's base damage ignores attack speed), times the variety's damage percent, minus and plus the type's damage spread. Every step is
+    rounded down, the spread too (0x28297a0, 0x2829c60)."""
     v, row = data.variety(variety_id), _level_row(data, level)
-    damage = floor(row.minion_damage) * Fraction(v.damage_multiplier, 100)
-    if not v.ignores_attack_speed:
-        damage *= Fraction(v.attack_speed, 1000)
-    return (floor(damage * Fraction(100 - v.damage_spread, 100)), floor(damage * Fraction(100 + v.damage_spread, 100)))
+    seconds = 1 if v.ignores_attack_speed else Fraction(v.attack_speed, 1000)
+    damage = floor(row.minion_damage * seconds) * v.damage_multiplier // 100
+    spread = damage * v.damage_spread // 100
+    return damage - spread, damage + spread
 
 
 @dataclass(frozen=True)

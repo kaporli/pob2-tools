@@ -20,8 +20,9 @@ from fractions import Fraction
 
 from ..chayula.client import read_files
 from ..domain.identity import content_hash
+from . import monster_base
 
-SCHEMA = "catalog.minion_stats/2"
+SCHEMA = "catalog.minion_stats/3"
 ELEMENTS = ("Fire", "Cold", "Lightning", "Chaos")
 TIERS = 5
 # Varieties kept: the rows the client marks as player summoned by their id, and those a skill's art row names.
@@ -37,6 +38,7 @@ ART_TABLES = (("SkillArtVariations", ("Id", "ActiveSkill", "MonsterVarieties")),
               ("MonsterVarietiesArtVariations", ("Id", "MonsterVarietiesKeys")))
 TABLES = (
     ("Stats", ("Id",)),
+    ("GameConstants", ("Id", "Value", "Divisor")),
     ("DefaultMonsterStats", ("DisplayLevel", "AllyLife", "MinionDamage", "Armour", "Evasion", "Accuracy")),
     ("DisplayMinionMonsterType", ("Id", "MonsterVarietiesKey")),
     ("MinionGemLevelScaling", ("GemLevel", "MinionLevel")),
@@ -197,7 +199,7 @@ def capture(install, tools):
                         "bundles": raw["bundles"]},
             "level_columns": ["level", "ally_life", "minion_damage", "armour", "evasion", "accuracy"], "levels": levels,
             "gem_levels": gem_levels, "display_types": display, "intrinsic": intrinsic, "stat_map": stat_map, "minion_types": minion_types,
-            "varieties": varieties, "monster_types": mtypes, "resistances": resistances, "effects": effect_out, "skills": skills}
+            "monster_base": monster_base.capture(t["GameConstants"]), "varieties": varieties, "monster_types": mtypes, "resistances": resistances, "effects": effect_out, "skills": skills}
 
 
 @dataclass(frozen=True)
@@ -218,9 +220,9 @@ class Variety:
     damage_multiplier: int  # percent of the level row's minion damage
     attack_speed: int  # milliseconds per attack
     effects: tuple
-    armour: int  # percent of the level row's armour (MonsterTypes.Armour); 0 leaves the level value
+    armour: int  # MonsterTypes.Armour: ratio added on top of the level's armour (`monster_base`)
     evasion: int  # the same for evasion
-    es_from_life: int
+    es_from_life: int  # percent of the life that is Energy Shield instead
     damage_spread: int  # percent: a hit ranges from (100 - spread)% to (100 + spread)% of the base damage
     ignores_attack_speed: bool
     resistances: tuple  # ((element, (five tier values)), ...)
@@ -267,6 +269,7 @@ class Data:
     varieties: dict
     effects: dict
     skills: dict
+    base: monster_base.Rules
 
     def variety(self, id):
         v = self.varieties.get(id)
@@ -345,7 +348,8 @@ def load(snapshot, digest):
         raise ValueError("minion stats: a skill names a variety the snapshot lacks")
     return Data(levels, gem, dict(snapshot["intrinsic"]),
                 tuple((p, tuple(m), tuple(ty), bool(c)) for p, m, ty, c in snapshot["stat_map"]),
-                {i: (a, b) for i, a, b in snapshot["minion_types"]}, {i: v for i, v in snapshot["display_types"]}, varieties, effects, skills)
+                {i: (a, b) for i, a, b in snapshot["minion_types"]}, {i: v for i, v in snapshot["display_types"]}, varieties, effects, skills,
+                monster_base.load(snapshot["monster_base"]))
 
 
 if __name__ == "__main__":

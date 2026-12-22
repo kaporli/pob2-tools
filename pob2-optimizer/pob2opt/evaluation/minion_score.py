@@ -195,13 +195,14 @@ def attack(data, model, variety, level, m, enemy, rules, *, skill, facts, popups
 def pools(data, variety, level, m, rules, popups, *, facts, resist=None):
     """`incoming.Defences` of one minion and its finals. Life: rnd((base + flat) x (100 + increased) / 100 x finals) (0x276d610); its finals
     are rounded together to a whole percent."""
-    v, row = data.variety(variety), data.levels[level]
+    v = data.variety(variety)
     finals = list(m.lists.get("life_final", ())) + ([popups["Gigantic"]["more_life"]] if m.get("gigantic") else [])
-    base = floor(Fraction(row.ally_life * v.life_multiplier, 100)) + m.get("life_base")
+    base, shield = minions.base_pool(data, variety, level)
+    base += m.get("life_base")
     life = max(int(rnd(Fraction(base * max(100 + m.get("life_inc"), 0), 100) * final_percent(finals) / 100)), 1)
-    shield = int(rnd(Fraction(life * m.get("es_from_life"), 100)))
-    armour = int(rnd(Fraction(row.armour * (v.armour or 100), 100)))
-    evasion = rnd(Fraction(row.evasion * (v.evasion or 100), 100)) + m.get("evasion_flat") * (facts["evasion"] // 10)
+    shield += int(rnd(Fraction(life * m.get("es_from_life"), 100)))
+    armour = data.base.armour(level, v.armour)
+    evasion = data.base.evasion(level, v.evasion) + m.get("evasion_flat") * (facts["evasion"] // 10)
     evasion = int(rnd(evasion * max(100 + m.get("evasion_inc"), 0) / 100))
     res = []
     for name, tiers in v.resistances:
