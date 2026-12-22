@@ -168,7 +168,14 @@ def test_lineage_supports_are_limited():
     skills = [("Fireball", [("SupAll", 1)]), ("Slam", [("SupAll", 1)])]
     assert gl.socketing(SNAP, skills, []) == ["SupAll: 2 copies of a lineage support, the limit is 1"]
     assert gl.socketing(SNAP, skills, [("a", gl.LINEAGE, 1)]) == []
-    assert "6 support positions" in gl.socketing(SNAP, [("Slam", [("SupFire", 1)] * 7)], [])[0]
+    assert "6 support positions" in gl.socketing(SNAP, [("Slam", [(f"Sup{i}", 1) for i in range(7)])], [])[0]
+
+
+def test_two_supports_of_one_family_are_refused():
+    snap = {"gems": {"A": {"family": ["Area"]}, "B": {"family": ["Area", "Seal"]}, "C": {"family": []}}}
+    assert gl.socketing(snap, [("Slam", [("A", 1), ("C", 1), ("B", 1)])], []) == ["Slam: A and B are both of the support family Area"]
+    assert gl.socketing(snap, [("Slam", [("C", 1), ("C", 1)])], []) == ["Slam: C twice"]
+    assert gl.socketing(snap, [("Slam", [("A", 1)]), ("Fireball", [("B", 1)])], []) == []
 
 
 # ---------------------------------------------------------------- the score

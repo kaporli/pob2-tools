@@ -23,6 +23,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
+from . import support_families
 from .support_eligibility import matches
 
 RULE = "gem-levels/1"
@@ -279,12 +280,15 @@ def slots(snapshot, gems, raw):
 
 def socketing(snapshot, skills, raw):
     """What stops the build from socketing its supports: a list of reasons (empty when nothing does). skills: [(effect id, supports)]
-    of every skill the build holds. Rules: six support positions, and copies of a lineage support over all skills within
-    1 + `lineage_support_gem_limit_+`."""
+    of every skill the build holds. Rules: six support positions, no two supports of one family in a skill (support_families), and
+    copies of a lineage support over all skills within 1 + `lineage_support_gem_limit_+`."""
     extra = max(0, sum(v for _, st, v in raw if st == LINEAGE))
     out, copies = [], {}
+    families = {s: g.get("family", ()) for s, g in snapshot["gems"].items()}
     for effect, supports in skills:
         names = [s for s, _ in supports]
+        out += [f"{effect}: {a} twice" if family is None else f"{effect}: {a} and {b} are both of the support family {family}"
+                for a, b, family in support_families.conflicts(families, names)]
         if len(names) > POSITIONS:
             out.append(f"{effect}: {len(names)} supports, a gem has {POSITIONS} support positions")
         for s in sorted(set(names)):
