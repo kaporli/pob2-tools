@@ -25,9 +25,9 @@ registered more than once; the last registration counts.
 ## Method
 
 Every function of `.pdata` (chained fragments merged) and every leaf function in the gaps is decoded, 257830 in all. About 95000 of them are
-short jumps that the decompile does not list, by their shape unwind thunks. The gaps have no list of functions: they are cut at padding, where the code of a function ends, and at the function starts of the
-decompile when that is there. Without it the build says so; on this build the index has the same references either way (the code alone finds
-42611 of the decompile's 42616 leaf functions).
+short jumps that the decompile does not list, by their shape unwind thunks. The gaps have no list of functions: they are cut at padding,
+where the code of a function ends, and at the function starts of the decompile when that is there. Without it the build says so; on this
+build the index has the same references either way (the code alone finds 42611 of the decompile's 42616 leaf functions).
 
 Constants are followed through registers, conditional moves, joins, loops and stack slots to each call. A constant counts only at a parameter
 that is a stat index: the getter, the search step of the sorted stat lists, the virtual getters, and every function that passes its own
