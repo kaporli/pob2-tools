@@ -1,6 +1,6 @@
 {
- "fields": 455,
- "known_differences": 0,
+ "fields": 502,
+ "known_differences": 18,
  "mismatches": 0,
  "rows": [
   {
@@ -28,6 +28,12 @@
      "field": "evasion",
      "ok": true,
      "pob": 160.0
+    },
+    {
+     "engine": 0.0,
+     "field": "energy_shield",
+     "ok": true,
+     "pob": 0.0
     },
     {
      "engine": 0.0,
@@ -136,6 +142,12 @@
      "field": "evasion",
      "ok": true,
      "pob": 160.0
+    },
+    {
+     "engine": 0.0,
+     "field": "energy_shield",
+     "ok": true,
+     "pob": 0.0
     },
     {
      "engine": 30.0,
@@ -259,6 +271,12 @@
     },
     {
      "engine": 0.0,
+     "field": "energy_shield",
+     "ok": true,
+     "pob": 0.0
+    },
+    {
+     "engine": 0.0,
      "field": "spirit",
      "ok": true,
      "pob": 0.0
@@ -366,6 +384,12 @@
      "pob": 160.0
     },
     {
+     "engine": 0.0,
+     "field": "energy_shield",
+     "ok": true,
+     "pob": 0.0
+    },
+    {
      "engine": 30.0,
      "field": "spirit",
      "ok": true,
@@ -420,10 +444,17 @@
      "pob": 89.0
     },
     {
-     "engine": 48.0,
+     "engine": 255.0,
      "field": "evasion",
-     "ok": true,
+     "known_difference": "PoB multiplies the level table's value by the type's percent; the client adds the type's ratio on top (0x282b440, 0x282b0f0)",
+     "ok": false,
      "pob": 48.0
+    },
+    {
+     "engine": 0.0,
+     "field": "energy_shield",
+     "ok": true,
+     "pob": 0.0
     },
     {
      "engine": 60.0,
@@ -510,16 +541,24 @@
      "pob": 1772.0
     },
     {
-     "engine": 45.0,
+     "engine": 221.0,
      "field": "armour",
-     "ok": true,
+     "known_difference": "PoB multiplies the level table's value by the type's percent; the client adds the type's ratio on top (0x282b440, 0x282b0f0)",
+     "ok": false,
      "pob": 45.0
     },
     {
-     "engine": 80.0,
+     "engine": 320.0,
      "field": "evasion",
-     "ok": true,
+     "known_difference": "PoB multiplies the level table's value by the type's percent; the client adds the type's ratio on top (0x282b440, 0x282b0f0)",
+     "ok": false,
      "pob": 80.0
+    },
+    {
+     "engine": 0.0,
+     "field": "energy_shield",
+     "ok": true,
+     "pob": 0.0
     },
     {
      "engine": 100.0,
@@ -594,6 +633,72 @@
   {
    "fields": [
     {
+     "engine": 20.0,
+     "field": "level",
+     "ok": true,
+     "pob": 20.0
+    },
+    {
+     "engine": 399.0,
+     "field": "life",
+     "ok": true,
+     "pob": 399.0
+    },
+    {
+     "engine": 89.0,
+     "field": "armour",
+     "ok": true,
+     "pob": 89.0
+    },
+    {
+     "engine": 160.0,
+     "field": "evasion",
+     "ok": true,
+     "pob": 160.0
+    },
+    {
+     "engine": 70.0,
+     "field": "energy_shield",
+     "ok": true,
+     "pob": 70.0
+    },
+    {
+     "engine": 42.0,
+     "field": "spirit",
+     "ok": true,
+     "pob": 42.0
+    },
+    {
+     "engine": 0.0,
+     "field": "fire_resist",
+     "ok": true,
+     "pob": 0.0
+    },
+    {
+     "engine": 0.0,
+     "field": "cold_resist",
+     "ok": true,
+     "pob": 0.0
+    },
+    {
+     "engine": 50.0,
+     "field": "lightning_resist",
+     "ok": true,
+     "pob": 50.0
+    },
+    {
+     "engine": 0.0,
+     "field": "chaos_resist",
+     "ok": true,
+     "pob": 0.0
+    }
+   ],
+   "scenario": "Skeletal Storm Mage L10 base",
+   "type": "RaisedSkeletonStormMage"
+  },
+  {
+   "fields": [
+    {
      "engine": 2.0,
      "field": "level",
      "ok": true,
@@ -606,9 +711,10 @@
      "pob": 58.0
     },
     {
-     "engine": 6.0,
+     "engine": 5.0,
      "field": "armour",
-     "ok": true,
+     "known_difference": "PoB multiplies the level table's value by the type's percent; the client adds the type's ratio on top (0x282b440, 0x282b0f0)",
+     "ok": false,
      "pob": 6.0
     },
     {
@@ -616,6 +722,12 @@
      "field": "evasion",
      "ok": true,
      "pob": 30.0
+    },
+    {
+     "engine": 0.0,
+     "field": "energy_shield",
+     "ok": true,
+     "pob": 0.0
     },
     {
      "engine": 0.0,
@@ -678,9 +790,10 @@
      "pob": 2.0
     },
     {
-     "engine": 2.0,
+     "engine": 3.0,
      "field": "physical_min",
-     "ok": true,
+     "known_difference": "PoB rounds the base hit once per end; the client drops the fraction at every step (0x28297a0, 0x2829c60)",
+     "ok": false,
      "pob": 2.0
     },
     {
@@ -690,9 +803,10 @@
      "pob": 3.0
     },
     {
-     "engine": 0.65625,
+     "engine": 0.7875,
      "field": "average_hit",
-     "ok": true,
+     "known_difference": "PoB rounds the base hit once per end; the client drops the fraction at every step (0x28297a0, 0x2829c60)",
+     "ok": false,
      "pob": 0.65625
     }
    ],
@@ -720,10 +834,17 @@
      "pob": 418.0
     },
     {
-     "engine": 347.0,
+     "engine": 345.0,
      "field": "evasion",
-     "ok": true,
+     "known_difference": "PoB multiplies the level table's value by the type's percent; the client adds the type's ratio on top (0x282b440, 0x282b0f0)",
+     "ok": false,
      "pob": 347.0
+    },
+    {
+     "engine": 0.0,
+     "field": "energy_shield",
+     "ok": true,
+     "pob": 0.0
     },
     {
      "engine": 0.0,
@@ -786,9 +907,10 @@
      "pob": 2.0
     },
     {
-     "engine": 107.0,
+     "engine": 108.0,
      "field": "physical_min",
-     "ok": true,
+     "known_difference": "PoB rounds the base hit once per end; the client drops the fraction at every step (0x28297a0, 0x2829c60)",
+     "ok": false,
      "pob": 107.0
     },
     {
@@ -798,9 +920,10 @@
      "pob": 198.0
     },
     {
-     "engine": 40.40416347970845,
+     "engine": 40.54661624561719,
      "field": "average_hit",
-     "ok": true,
+     "known_difference": "PoB rounds the base hit once per end; the client drops the fraction at every step (0x28297a0, 0x2829c60)",
+     "ok": false,
      "pob": 40.404163479708
     }
    ],
@@ -822,9 +945,10 @@
      "pob": 20.0
     },
     {
-     "engine": 6.0,
+     "engine": 5.0,
      "field": "armour",
-     "ok": true,
+     "known_difference": "PoB multiplies the level table's value by the type's percent; the client adds the type's ratio on top (0x282b440, 0x282b0f0)",
+     "ok": false,
      "pob": 6.0
     },
     {
@@ -832,6 +956,12 @@
      "field": "evasion",
      "ok": true,
      "pob": 30.0
+    },
+    {
+     "engine": 0.0,
+     "field": "energy_shield",
+     "ok": true,
+     "pob": 0.0
     },
     {
      "engine": 30.0,
@@ -912,15 +1042,17 @@
      "pob": 1.0
     },
     {
-     "engine": 2.0,
+     "engine": 1.0,
      "field": "fire_max",
-     "ok": true,
+     "known_difference": "PoB rounds the base hit once per end; the client drops the fraction at every step (0x28297a0, 0x2829c60)",
+     "ok": false,
      "pob": 2.0
     },
     {
-     "engine": 1.05,
+     "engine": 0.7875,
      "field": "average_hit",
-     "ok": true,
+     "known_difference": "PoB rounds the base hit once per end; the client drops the fraction at every step (0x28297a0, 0x2829c60)",
+     "ok": false,
      "pob": 1.05
     }
    ],
@@ -952,6 +1084,12 @@
      "field": "evasion",
      "ok": true,
      "pob": 160.0
+    },
+    {
+     "engine": 0.0,
+     "field": "energy_shield",
+     "ok": true,
+     "pob": 0.0
     },
     {
      "engine": 0.0,
@@ -1063,6 +1201,12 @@
     },
     {
      "engine": 0.0,
+     "field": "energy_shield",
+     "ok": true,
+     "pob": 0.0
+    },
+    {
+     "engine": 0.0,
      "field": "spirit",
      "ok": true,
      "pob": 0.0
@@ -1168,6 +1312,12 @@
      "field": "evasion",
      "ok": true,
      "pob": 160.0
+    },
+    {
+     "engine": 0.0,
+     "field": "energy_shield",
+     "ok": true,
+     "pob": 0.0
     },
     {
      "engine": 0.0,
@@ -1279,6 +1429,12 @@
     },
     {
      "engine": 0.0,
+     "field": "energy_shield",
+     "ok": true,
+     "pob": 0.0
+    },
+    {
+     "engine": 0.0,
      "field": "spirit",
      "ok": true,
      "pob": 0.0
@@ -1384,6 +1540,12 @@
      "field": "evasion",
      "ok": true,
      "pob": 160.0
+    },
+    {
+     "engine": 0.0,
+     "field": "energy_shield",
+     "ok": true,
+     "pob": 0.0
     },
     {
      "engine": 0.0,
@@ -1495,6 +1657,12 @@
     },
     {
      "engine": 0.0,
+     "field": "energy_shield",
+     "ok": true,
+     "pob": 0.0
+    },
+    {
+     "engine": 0.0,
      "field": "spirit",
      "ok": true,
      "pob": 0.0
@@ -1600,6 +1768,12 @@
      "field": "evasion",
      "ok": true,
      "pob": 160.0
+    },
+    {
+     "engine": 0.0,
+     "field": "energy_shield",
+     "ok": true,
+     "pob": 0.0
     },
     {
      "engine": 0.0,
@@ -1711,6 +1885,12 @@
     },
     {
      "engine": 0.0,
+     "field": "energy_shield",
+     "ok": true,
+     "pob": 0.0
+    },
+    {
+     "engine": 0.0,
      "field": "spirit",
      "ok": true,
      "pob": 0.0
@@ -1816,6 +1996,12 @@
      "field": "evasion",
      "ok": true,
      "pob": 160.0
+    },
+    {
+     "engine": 0.0,
+     "field": "energy_shield",
+     "ok": true,
+     "pob": 0.0
     },
     {
      "engine": 0.0,
@@ -1927,6 +2113,12 @@
     },
     {
      "engine": 0.0,
+     "field": "energy_shield",
+     "ok": true,
+     "pob": 0.0
+    },
+    {
+     "engine": 0.0,
      "field": "spirit",
      "ok": true,
      "pob": 0.0
@@ -2032,6 +2224,12 @@
      "field": "evasion",
      "ok": true,
      "pob": 160.0
+    },
+    {
+     "engine": 0.0,
+     "field": "energy_shield",
+     "ok": true,
+     "pob": 0.0
     },
     {
      "engine": 0.0,
@@ -2143,6 +2341,12 @@
     },
     {
      "engine": 0.0,
+     "field": "energy_shield",
+     "ok": true,
+     "pob": 0.0
+    },
+    {
+     "engine": 0.0,
      "field": "spirit",
      "ok": true,
      "pob": 0.0
@@ -2244,10 +2448,17 @@
      "pob": 126.0
     },
     {
-     "engine": 193.0,
+     "engine": 192.0,
      "field": "evasion",
-     "ok": true,
+     "known_difference": "PoB multiplies the level table's value by the type's percent; the client adds the type's ratio on top (0x282b440, 0x282b0f0)",
+     "ok": false,
      "pob": 193.0
+    },
+    {
+     "engine": 0.0,
+     "field": "energy_shield",
+     "ok": true,
+     "pob": 0.0
     },
     {
      "engine": 0.0,
@@ -2316,15 +2527,17 @@
      "pob": 36.0
     },
     {
-     "engine": 67.0,
+     "engine": 66.0,
      "field": "physical_max",
-     "ok": true,
+     "known_difference": "PoB rounds the base hit once per end; the client drops the fraction at every step (0x28297a0, 0x2829c60)",
+     "ok": false,
      "pob": 67.0
     },
     {
-     "engine": 13.51875,
+     "engine": 13.3875,
      "field": "average_hit",
-     "ok": true,
+     "known_difference": "PoB rounds the base hit once per end; the client drops the fraction at every step (0x28297a0, 0x2829c60)",
+     "ok": false,
      "pob": 13.51875
     }
    ],
@@ -2356,6 +2569,12 @@
      "field": "evasion",
      "ok": true,
      "pob": 160.0
+    },
+    {
+     "engine": 0.0,
+     "field": "energy_shield",
+     "ok": true,
+     "pob": 0.0
     },
     {
      "engine": 0.0,
@@ -2460,10 +2679,17 @@
      "pob": 126.0
     },
     {
-     "engine": 193.0,
+     "engine": 192.0,
      "field": "evasion",
-     "ok": true,
+     "known_difference": "PoB multiplies the level table's value by the type's percent; the client adds the type's ratio on top (0x282b440, 0x282b0f0)",
+     "ok": false,
      "pob": 193.0
+    },
+    {
+     "engine": 0.0,
+     "field": "energy_shield",
+     "ok": true,
+     "pob": 0.0
     },
     {
      "engine": 0.0,
@@ -2532,15 +2758,17 @@
      "pob": 65.0
     },
     {
-     "engine": 121.0,
+     "engine": 119.0,
      "field": "physical_max",
-     "ok": true,
+     "known_difference": "PoB rounds the base hit once per end; the client drops the fraction at every step (0x28297a0, 0x2829c60)",
+     "ok": false,
      "pob": 121.0
     },
     {
-     "engine": 25.284375,
+     "engine": 25.0125,
      "field": "average_hit",
-     "ok": true,
+     "known_difference": "PoB rounds the base hit once per end; the client drops the fraction at every step (0x28297a0, 0x2829c60)",
+     "ok": false,
      "pob": 25.284375
     }
    ],
@@ -2572,6 +2800,12 @@
      "field": "evasion",
      "ok": true,
      "pob": 160.0
+    },
+    {
+     "engine": 0.0,
+     "field": "energy_shield",
+     "ok": true,
+     "pob": 0.0
     },
     {
      "engine": 25.0,
@@ -2692,6 +2926,12 @@
      "field": "evasion",
      "ok": true,
      "pob": 160.0
+    },
+    {
+     "engine": 0.0,
+     "field": "energy_shield",
+     "ok": true,
+     "pob": 0.0
     },
     {
      "engine": 30.0,
@@ -2815,6 +3055,12 @@
     },
     {
      "engine": 0.0,
+     "field": "energy_shield",
+     "ok": true,
+     "pob": 0.0
+    },
+    {
+     "engine": 0.0,
      "field": "spirit",
      "ok": true,
      "pob": 0.0
@@ -2894,9 +3140,75 @@
    ],
    "scenario": "Unearth L10 damage+speed+life",
    "type": "UnearthBoneConstruct"
+  },
+  {
+   "fields": [
+    {
+     "engine": 20.0,
+     "field": "level",
+     "ok": true,
+     "pob": 20.0
+    },
+    {
+     "engine": 518.0,
+     "field": "life",
+     "ok": true,
+     "pob": 518.0
+    },
+    {
+     "engine": 89.0,
+     "field": "armour",
+     "ok": true,
+     "pob": 89.0
+    },
+    {
+     "engine": 160.0,
+     "field": "evasion",
+     "ok": true,
+     "pob": 160.0
+    },
+    {
+     "engine": 70.0,
+     "field": "energy_shield",
+     "ok": true,
+     "pob": 70.0
+    },
+    {
+     "engine": 42.0,
+     "field": "spirit",
+     "ok": true,
+     "pob": 42.0
+    },
+    {
+     "engine": 0.0,
+     "field": "fire_resist",
+     "ok": true,
+     "pob": 0.0
+    },
+    {
+     "engine": 0.0,
+     "field": "cold_resist",
+     "ok": true,
+     "pob": 0.0
+    },
+    {
+     "engine": 50.0,
+     "field": "lightning_resist",
+     "ok": true,
+     "pob": 50.0
+    },
+    {
+     "engine": 0.0,
+     "field": "chaos_resist",
+     "ok": true,
+     "pob": 0.0
+    }
+   ],
+   "scenario": "Skeletal Storm Mage L10 life",
+   "type": "RaisedSkeletonStormMage"
   }
  ],
  "schema": "check_minions_pob/1",
- "snapshot_sha256": "143273ade83b45e8a14c2642bc4e083c3272814277c5719ef3e81e1fe12bf22f",
+ "snapshot_sha256": "b6deba277d25270b639425d230c0938e483cdb45e5e4d22ad94217968b6b4ffa",
  "steam_build": "27491293"
 }

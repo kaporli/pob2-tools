@@ -56,7 +56,7 @@ def build(names, snapshot, links):
         rule = links.rule_of(skill) if skill in links.skills else None
         row = {"skill": skill, "pob_minions": minions, "pob_names": {m: names["minions"][m]["name"] for m in minions},
                "candidates": cands, "client_rule": rule, "in_links": skill in links.skills}
-        if rule in ("variety_hash", "display_type"):
+        if rule in ("variety_hash", "display_type", "art_variation"):
             v = links.resolve(skill).variety
             row["client_variety"] = v
             row["agrees"] = any(v in c for c in cands.values())
