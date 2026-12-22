@@ -331,6 +331,16 @@ def elemental_claims():
     return {s: "elemental ailment model (opt-in, score_elemental)" for s in elemental_ailments.VOCAB}
 
 
+ANY_ATTRIBUTE = "display_passive_attribute_text"  # "+5 to any Attribute": the attribute is the player's declared choice
+
+
+def ailment_claims():
+    """{stat id: reader} of the stats that add a damage type to an ailment, read by the opt-in ailment score (`score_ailments`).
+    The other stats of `catalog.ailments.VOCAB` are left to #315."""
+    from pob2opt.catalog import ailments
+    return {s: "ailment model (opt-in, score_ailments)" for s, (role, _, _) in ailments.VOCAB.items() if role == "can"}
+
+
 def timing_claims():
     """({modeled mod stat id: reader}, {partial mod stat id: (reader, reason)}, {skill stat id: (reader, reason)}) of the opt-in timing score
     (`combat.skill_timing_mods`, `ClientScorer.score_timing`, #353). Cooldown recovery and added cooldown uses change the rate and the dps:
@@ -660,6 +670,7 @@ def analyse(data, lex_version=2):
     words = {k: _english(v) for k, v in texts.items()}
     claims_skill, claims_gear = skill_claims(), gear_claims()
     claims_elemental = elemental_claims()
+    claims_ailment = ailment_claims()
     claims_itemprops = itemprop_claims(data["stats"])
     claims_leech, claims_leech_partial = leech_claims()
     claims_charge, claims_charge_partial = charge_claims()
@@ -704,6 +715,8 @@ def analyse(data, lex_version=2):
                 memo[stat] = claims_client[stat]
             elif stat in claims_minion_mod:
                 memo[stat] = minion_row(reach.status, stat, "modeled", claims_minion_mod[stat], "")
+            elif stat in claims_ailment:
+                memo[stat] = ("modeled", claims_ailment[stat], "")
             elif stat in claims_elemental:
                 memo[stat] = ("modeled", claims_elemental[stat], "")
             elif stat in claims_trigger:
@@ -969,7 +982,9 @@ def analyse(data, lex_version=2):
                               "reader": "keystone rules" if st != "missing" else "", "reason": k["reason"],
                               "family": family_of(stat, k["reason"] + " " + words.get(stat, ""))[0]})
                 continue
-            if stat in flask_global:
+            if stat == ANY_ATTRIBUTE:  # round3.choose reads passive sources only
+                st, rd, why = "modeled_declared", "combat/round3.choose (round3; Build.choices names the attribute)", ""
+            elif stat in flask_global:
                 st, rd, why = "modeled", flask_global[stat], ""
             elif stat in flask_part_global:
                 (rd, why), st = flask_part_global[stat], "partial"
@@ -989,7 +1004,7 @@ def analyse(data, lex_version=2):
                claims_delivery_skill, claims_delivery_support, claims_timing_mod, claims_timing_partial, claims_timing_skill,
                claims_elemental, claims_trigger, claims_minion_skill, claims_minion_mod, stun_modeled, stun_partial, flask_own,
                flask_global, flask_part_own, flask_part_global, dep["stats"], dep["mod_stats"], dep["support_stats"],
-               claims_spirit, claims_aura_mod, claims_aura_partial, claims_charge, claims_charge_partial,
+               claims_ailment, claims_cw, claims_cw_partial, claims_cw_support, claims_cw_support_partial, claims_spirit, claims_aura_mod, claims_aura_partial, claims_charge, claims_charge_partial,
                *claims_aura_skill.values(),
                {s for s, v in claims_itemprops.items() if v[0] in stat_status.READ}, *claims_wrath.values()]
     stat_status.apply(units, claimed=set().union(*claimed))
