@@ -88,6 +88,7 @@ class Build:
     reservations: tuple = ()  # #351, opt-in: `combat.spirit.Reserve` values (persistent skills that reserve Spirit); needs the spirit snapshot
     hands: tuple = ()  # opt-in dual wield: the weapon slots a strike alternates between, e.g. ("Weapon 1", "Weapon 2"); see `_score_hands`
     extra_gain: tuple = ()  # #368 (`score_warcry`): ((conversion row name, percent), ...) gain-as rows of the hit, as a buff's gain joins it
+    cost_pct: object = 100  # #378 (`score_debuffs`): cost multiplier (percent) of supports another model reads; 100 changes nothing
 
 
 @dataclass(frozen=True)
@@ -1750,7 +1751,7 @@ class ClientScorer:
                              enemy_states=tuple(build.enemy_states), ascendancy=build.ascendancy, charges=build.charges,
                              distance=build.distance, hand=hand, buffs=buffs, extra_increased=build.extra_increased, extra_more=build.extra_more,
                              speed_pct=build.speed_pct, extra_rows=build.extra_rows,
-                             recovery_pct=build.recovery_pct, stored_add=build.stored_add,
+                             recovery_pct=build.recovery_pct, stored_add=build.stored_add, cost_pct=build.cost_pct,
                              neutral_weapon_stats=((implicits.neutral_for(self.replay.skill_tags(build.skill))
                                                     if build.derive_weapon_neutrals else frozenset()) | build.neutral_weapon_stats))
 

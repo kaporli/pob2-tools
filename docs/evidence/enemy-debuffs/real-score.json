@@ -23,7 +23,7 @@
   "conversions": "9011172d1174756786dd947b866c458e3778b5008fb43b830fba6c6b431bbbc4",
   "cost": "449818cefcbd473b2c59d11bfa110c4af74493e074462e6486812f6a6a5c79d3",
   "damage": "0635adbb69d0a73de4aa0d215b419ee9a7e89af862ca199ca64de6f657702d9b",
-  "debuffs": "9bc30167b4cd12d7b9569afe99301d56092fc507cdfaf00b1791ae4f4e76d6d7",
+  "debuffs": "5a5c78bce15fd116ca77aa4fe1b27f4384d1b43ec7fc94c46fb45d23ff5a83c2",
   "gear": "188fa6d2bc309a14a9ac403fc2868581c096bff8476d9123cda26a1155851af8",
   "jewels": "23184289b9b7305c429ad3b5ed66d5eb3c7cdd02f4e8007f3eb7798a965ebbed",
   "keystones": "7501e7ae297df0cab7c58714325a978121d65f8fe40679c028ce07903d6bed72",
@@ -76,7 +76,7 @@
      "uptime": 0.879396984925
     }
    },
-   "digest": "1570e698023806d136e4ee3cc9f9693aec2f66b25c23c02b9769cc8da1b4c8e0",
+   "digest": "279ce577701aedcb53faa09d68c320444b3bc6377b8f266302dca66eceed1ad3",
    "dps": "358459736111/1000000000",
    "hit_dps": "1121484493787/4962600000",
    "reasons": [],
@@ -249,7 +249,7 @@
      "uptime": 1.0
     }
    },
-   "digest": "2892ce2e0fff289d50637f279b01059707b2b5950ac1644ee001c179a6e3f316",
+   "digest": "5a60c714e7d46d4287038782fa5798ce9a2b096d8e10297dbb76886bded8dd74",
    "dps": "2378416609413/5094875000",
    "hit_dps": "13792784839743/31842968750",
    "reasons": [],
@@ -361,7 +361,7 @@
      "uptime": 0.0
     }
    },
-   "digest": "a3ab348974d7ecad31a6a5537ce446d668a8798d8e24daed6a2b42ae4def79f3",
+   "digest": "944f014735540a5686e6aeac8f683f2a7213bcdc39369618ac0ff2588f524cd3",
    "dps": "40826702941669213/70577106987500",
    "hit_dps": "40826702941669213/70577106987500",
    "reasons": [],
@@ -401,7 +401,11 @@
   "%_chance_to_blind_on_critical_strike": {
    "carrier": "mod ChanceToBlindOnCriticalStrikesUnique__1",
    "consumed": true,
-   "digest": "b98743d5ca7b86440ba71ce8b0777e1f8133c350ea7af34b43ec07c59ae0d8d8",
+   "cost_per_use": [
+    60,
+    60
+   ],
+   "digest": "8829db3fe34d013833df62e83107262214e6464e8132cafa227bb4d6128fe0b9",
    "dps": [
     "11027379351807/36427971875",
     "303534435127/1000000000"
@@ -417,7 +421,11 @@
   "all_exposure_on_hit_for_duration_ms": {
    "carrier": "row of support:SupportExposingCryPlayer",
    "consumed": true,
-   "digest": "9517099ac3f7b98bdf0cd5288e664dc0e2cfec2e351d47d07185b2e8538c5128",
+   "cost_per_use": [
+    60,
+    60
+   ],
+   "digest": "18b3ca85203229d07de73eea92b89a0077c4facd4fe116e74dfd7ef3e717bc29",
    "dps": [
     "11027379351807/36427971875",
     "12750823826504127/35335132718750"
@@ -433,7 +441,11 @@
   "all_exposure_on_hit_magnitude": {
    "carrier": "mod UniqueColdExposureOnHitWithMagnitude1",
    "consumed": true,
-   "digest": "7b7c35b8c5ccd6bb761ef36e7529d7fde850f5ec747ba46446ead5a2d6da39f7",
+   "cost_per_use": [
+    60,
+    60
+   ],
+   "digest": "e41821919ccf5590f45274dc47fb7bd73d8e5c87c668cc31c6c89ce70486f51a",
    "dps": [
     "11027379351807/36427971875",
     "7402544840877732/17667566359375"
@@ -449,7 +461,11 @@
   "apply_X_armour_break_on_hit": {
    "carrier": "row of skill:ArmourBreakerPlayer",
    "consumed": true,
-   "digest": "17f84704ff3d66bcc2eaf3bfc9626139faf046b6b20d228aedf3e02f3a174cfa",
+   "cost_per_use": [
+    60,
+    60
+   ],
+   "digest": "69f7c99be8dacff77225f4b1335400046f10644da13337984207e371701d9a2c",
    "dps": [
     "11027379351807/36427971875",
     "171891338529/500000000"
@@ -465,7 +481,11 @@
   "armour_break_+%_on_critical_strikes": {
    "carrier": "node 19802",
    "consumed": true,
-   "digest": "785bc2826afff4e13a9eb5a35cae9fa81629a241eb261bf9c815f42680489563",
+   "cost_per_use": [
+    60,
+    60
+   ],
+   "digest": "852f612d7e04c0ef77e08da4e863d11a4ef527aa9e6d81ca099e907ec81d454d",
    "dps": [
     "186280615377/500000000",
     "186618095777/500000000"
@@ -481,7 +501,11 @@
   "armour_break_amount_+%": {
    "carrier": "mod ArmourBreak1",
    "consumed": true,
-   "digest": "a0fe477f67f7c4439f6d2c40dfe331c92e5ad4b50010b8a61afea7a20f6e507a",
+   "cost_per_use": [
+    60,
+    60
+   ],
+   "digest": "ec2734fbca5e8a85319dda0004a6c2184614762e18ef291fe7590a7b78ff158c",
    "dps": [
     "186280615377/500000000",
     "193760365561/500000000"
@@ -497,7 +521,11 @@
   "armour_break_and_sundered_armour_duration_+%": {
    "carrier": "mod BerserkInfluenceArmourBreakDuration1",
    "consumed": true,
-   "digest": "f509780133c759f7513c1c3eaace584f9968911060e23ac020fff9ba1116d2fa",
+   "cost_per_use": [
+    60,
+    60
+   ],
+   "digest": "de5ca75d217473772f0dd165d18b4048209678705ec4f1a108231af20e198c4e",
    "dps": [
     "186280615377/500000000",
     "97924863067/250000000"
@@ -513,10 +541,14 @@
   "armour_break_damage_%_dealt_as_armour_break": {
    "carrier": "node 58704",
    "consumed": true,
-   "digest": "0aa470fc1922f013e4acd6348fc1d5e95b2b679cdf97668667e0383c77796117",
+   "cost_per_use": [
+    60,
+    60
+   ],
+   "digest": "1fb14acfa72ae5671f37108fbed748ed9dfadb1430f1ef442d7f9a97b661a8d1",
    "dps": [
     "11027379351807/36427971875",
-    "88088239567/250000000"
+    "351663841339/1000000000"
    ],
    "moved": true,
    "skill": "BoneshatterPlayer",
@@ -529,10 +561,14 @@
   "armour_break_fire_damage_%_dealt_as_armour_break": {
    "carrier": "mod FireDamageArmourPenetrationUnique__1",
    "consumed": true,
-   "digest": "a65f834732fb14906b3e7570cd6d3b463db523ae2928a264d9c81bc0879f1a76",
+   "cost_per_use": [
+    60,
+    60
+   ],
+   "digest": "81b5d783c760c4bf50f03faad8eaae01662ee5712f63c88eb2a725bd7fb0d545",
    "dps": [
     "11027379351807/36427971875",
-    "346945281709/1000000000"
+    "172894646451/500000000"
    ],
    "moved": true,
    "skill": "BoneshatterPlayer",
@@ -545,10 +581,14 @@
   "armour_break_physical_damage_%_dealt_as_armour_break": {
    "carrier": "mod UniqueDomhanZalmarath4",
    "consumed": true,
-   "digest": "d907e71c1f721964558c3db840cc359d2a8701d0850e3920f76f6519df0f1b12",
+   "cost_per_use": [
+    60,
+    60
+   ],
+   "digest": "a690e80c4ad536d04418577dc056b79c8b463805d7d6ba7d1f30bc598284d21a",
    "dps": [
     "11027379351807/36427971875",
-    "67120398111/200000000"
+    "41807217683/125000000"
    ],
    "moved": true,
    "skill": "BoneshatterPlayer",
@@ -561,7 +601,11 @@
   "base_inflict_cold_exposure_on_hit_%_chance": {
    "carrier": "mod CorruptionUpgradeColdExposureOnHit",
    "consumed": true,
-   "digest": "a738be0a17a1c24423384a0638c2e583a4c82103ca4869f745e03aee8238afcf",
+   "cost_per_use": [
+    60,
+    60
+   ],
+   "digest": "dcbf2d0284a200f0cd839951da6df1784066541f7b905eb0321382d1c1cac65f",
    "dps": [
     "11027379351807/36427971875",
     "157826417477/500000000"
@@ -577,7 +621,11 @@
   "base_inflict_fire_exposure_on_hit_%_chance": {
    "carrier": "mod UniqueMutatedVaalFireExposureOnHit",
    "consumed": true,
-   "digest": "45f5102e5e6061530a798fd52e77092af243e2656c109b044dcd02562ac74a8d",
+   "cost_per_use": [
+    60,
+    60
+   ],
+   "digest": "4c86dd79600c028eb6dab401ac8f6c3619083159816cb9a8278e6da36da276a2",
    "dps": [
     "11027379351807/36427971875",
     "159204788123/500000000"
@@ -593,7 +641,11 @@
   "base_inflict_lightning_exposure_on_hit_%_chance": {
    "carrier": "mod UniqueMutatedVaalLightningExposureOnHit",
    "consumed": true,
-   "digest": "9d4a9ac350a142fb3a227c82420482b5cb3eed4a7968fb389302aa082d025be3",
+   "cost_per_use": [
+    60,
+    60
+   ],
+   "digest": "e4b104974e3a5202530146763254a1f1b4abe2a3c06c02d03e076b12f04bab21",
    "dps": [
     "11027379351807/36427971875",
     "46302856484678703/141340530875000"
@@ -609,7 +661,11 @@
   "base_intimidate_effect_+%": {
    "carrier": "node 14865",
    "consumed": true,
-   "digest": "0b9ecc86c6c57ece9ae03a280f806368d57c7e4342562d67abf0a3e5157ecaa9",
+   "cost_per_use": [
+    60,
+    60
+   ],
+   "digest": "82f6ce6b39115f48a793ee96b921ebe377063c08b6f642df762840b2e564bff4",
    "dps": [
     "328776015633/1000000000",
     "166993873721/500000000"
@@ -625,7 +681,11 @@
   "base_reduce_enemy_cold_resistance_%": {
    "carrier": "mod ColdResistancePenetrationEssence1",
    "consumed": false,
-   "digest": "ecf45a1ff1959f029cb91c8a5c2d344b6a81d0a83c004b2cf3b219a3582fc770",
+   "cost_per_use": [
+    60,
+    60
+   ],
+   "digest": "8c3d7123c1a0117e89b5c2485c193afe232040408eeb83f55165bb9a9e003a2f",
    "dps": [
     "11027379351807/36427971875",
     "43089646454430849/141340530875000"
@@ -641,7 +701,11 @@
   "base_reduce_enemy_fire_resistance_%": {
    "carrier": "mod CorruptionFirePenetration1",
    "consumed": false,
-   "digest": "89650b34a8d8513a038d65ed9683fb02094d44e5e499b2fb205ef3d622fc8278",
+   "cost_per_use": [
+    60,
+    60
+   ],
+   "digest": "709b688eb375a6375e5b946e2631f00b4d3c4a5e4548f9cf9b38ba553fa96918",
    "dps": [
     "11027379351807/36427971875",
     "4462661533886829/14134053087500"
@@ -657,7 +721,11 @@
   "base_reduce_enemy_lightning_resistance_%": {
    "carrier": "mod CorruptionLightningPenetration1",
    "consumed": false,
-   "digest": "00545f17cb155ab3d4db48c81d4f44114e026993dc71997708c54312f4144ea3",
+   "cost_per_use": [
+    60,
+    60
+   ],
+   "digest": "28e151ff2bcdabb0b3d1f6c5e2f3c5c9c248055bcf4c9d4caa59790d8fdde282",
    "dps": [
     "11027379351807/36427971875",
     "9059621319811881/28268106175000"
@@ -673,7 +741,11 @@
   "blind_duration_+%": {
    "carrier": "node 53204",
    "consumed": true,
-   "digest": "7e5ce23c52d8b679fae27e12d3a3b9e31004be5147b88c41e2026de2088a7143",
+   "cost_per_use": [
+    60,
+    60
+   ],
+   "digest": "c0d99185c720fb2229e2dc838c7e91cc99ee9c269d77c0775229579422f4a0ad",
    "dps": [
     "12346832051/40000000",
     "77412175773/250000000"
@@ -689,7 +761,11 @@
   "blind_effect_+%": {
    "carrier": "mod CorruptionUpgradeBlindEffect",
    "consumed": true,
-   "digest": "0ea23ef691e0886683374d81b64602b219fea500a04df5b78285bcb196c17fee",
+   "cost_per_use": [
+    60,
+    60
+   ],
+   "digest": "1dd39dcb395697784c7f07af5b3ae93635f6fbc165f915c8211620a1f78e9f3a",
    "dps": [
     "161145901311/500000000",
     "83031770387/250000000"
@@ -705,7 +781,11 @@
   "boosted_skills_%_chance_to_intimidate_on_hit": {
    "carrier": "node 22200",
    "consumed": true,
-   "digest": "9bf510eccd38d74e59c9b1bbbf3f88170a47eb89576c5687457ff86c5c6b7c06",
+   "cost_per_use": [
+    60,
+    60
+   ],
+   "digest": "8affdbd325c5f2cad14a0c1c5b3d83b785ba735d2a767568786364557f8ed234",
    "dps": [
     "11027379351807/36427971875",
     "159867727701/500000000"
@@ -721,7 +801,11 @@
   "broken_armour_and_sundered_armour_debuff_effect_+%": {
    "carrier": "mod BerserkInfluenceArmourBreakMagnitude1",
    "consumed": true,
-   "digest": "b77af0530b28661e2e5fac869400024ec3e1a15c806638359c9d959e3eeda28a",
+   "cost_per_use": [
+    60,
+    60
+   ],
+   "digest": "d6ff11e0773c82985c5004c07c6dfeacf9a40c02e59a8357070d6c59bb09285b",
    "dps": [
     "186280615377/500000000",
     "375164577551/1000000000"
@@ -737,7 +821,11 @@
   "chance_to_crush_on_hit_%": {
    "carrier": "mod CrushOnHitChanceEssence1",
    "consumed": true,
-   "digest": "3a84d0ee982bc9ff64085cf466c369802d6faf4d9e0af07383fe89ac96808fe1",
+   "cost_per_use": [
+    60,
+    60
+   ],
+   "digest": "454eda29982f7e362cb69c392fef753fe5a4382f099410e48af4f35ef4532671",
    "dps": [
     "11027379351807/36427971875",
     "63708907623/200000000"
@@ -753,7 +841,11 @@
   "chance_to_intimidate_on_hit_%": {
    "carrier": "mod UniqueChanceToIntimidateOnHit1",
    "consumed": true,
-   "digest": "d5ff05ecc56000b792ee682945f1acfe2e4f5095595eab432a7eeeb2aa91b44a",
+   "cost_per_use": [
+    60,
+    60
+   ],
+   "digest": "3f18f12ee4511bda7fe4d5db20ff3fd9931cb192d2bcd5bfdd5c86eaf8cc36bb",
    "dps": [
     "11027379351807/36427971875",
     "159867727701/500000000"
@@ -769,10 +861,14 @@
   "chaos_damage_%_dealt_as_armour_break": {
    "carrier": "row of support:declared",
    "consumed": true,
-   "digest": "1b80473d0ad68c6642197f070b4c274ab95422ca2d354209bf84c47f66b105dc",
+   "cost_per_use": [
+    60,
+    60
+   ],
+   "digest": "5dac23408a9f565ef88f4adc416cb8287b3e4981e07aee23dc452cddf4e098f1",
    "dps": [
     "11027379351807/36427971875",
-    "70147531329/200000000"
+    "350737486607/1000000000"
    ],
    "moved": true,
    "skill": "BoneshatterPlayer",
@@ -785,7 +881,11 @@
   "cold_exposure_you_inflict_lowers_cold_resistance_by_extra_%": {
    "carrier": "mod UniqueColdExposureMagnitude1UNUSED",
    "consumed": true,
-   "digest": "6e2c8c2f77036b3600a2a122bec97e50f9f482c9fe420ef629a76eb1d6bcfb25",
+   "cost_per_use": [
+    60,
+    60
+   ],
+   "digest": "8a98b4b70caf1ea77eedf5d53eedc34d3a4b9faca710bec2ee748bb53421a81f",
    "dps": [
     "989434033/3125000",
     "165260212267/500000000"
@@ -801,7 +901,11 @@
   "critical_strike_damage_+%_against_enemies_with_fully_broken_armour": {
    "carrier": "node 2511",
    "consumed": false,
-   "digest": "9bf353c7cfd0e80b206cc2f84dd42b1ff981ee0a23e9f3eb5bf600e898277eb9",
+   "cost_per_use": [
+    60,
+    60
+   ],
+   "digest": "798eedf49d1d69e0f6468c6764cea754cf9fc4c40510304e1eccdf5a8a4615bd",
    "dps": [
     "186280615377/500000000",
     "9375195413/25000000"
@@ -817,10 +921,14 @@
   "crushed_target_%_physical_damage_taken_as_armour_break": {
    "carrier": "row of support:SupportStyrnsFerocity",
    "consumed": true,
-   "digest": "00e266f713b9678eaa3cf82b7e9a8aa6678ec502ff58a2464b38d96193c8ad29",
+   "cost_per_use": [
+    60,
+    60
+   ],
+   "digest": "7c04516dcafe73c61a8c4c16748cc63037f133dc72fa6925738f80d538e1ac6d",
    "dps": [
     "5108631951/15625000",
-    "361633948173/1000000000"
+    "363933987591/1000000000"
    ],
    "moved": true,
    "skill": "BoneshatterPlayer",
@@ -833,7 +941,11 @@
   "damage_+%_against_enemies_with_fully_broken_armour": {
    "carrier": "mod UniqueDomhanZalmarath5",
    "consumed": false,
-   "digest": "12a972c890a571b71261ad619a64cf3d32abdc3203bef3661b83a53363b8bbbc",
+   "cost_per_use": [
+    60,
+    60
+   ],
+   "digest": "3cca7bfe47811481e01538177506b1a2aebd668875de16993afd87d110911b2d",
    "dps": [
     "186280615377/500000000",
     "202763054789/500000000"
@@ -849,7 +961,11 @@
   "effect_of_initimidate_applied_by_boosted_skills_+%": {
    "carrier": "node 16981",
    "consumed": true,
-   "digest": "69d1273bcf244e246d98e3e6411d4ddab6f05faca7ad28373f709de9496bb6e2",
+   "cost_per_use": [
+    60,
+    60
+   ],
+   "digest": "124071791c32178652de6963b8c5a013fb725ff537e50b4f2a64880652183a84",
    "dps": [
     "328776015633/1000000000",
     "1246093866754191/3642797187500"
@@ -865,7 +981,11 @@
   "enemies_in_presence_are_blinded": {
    "carrier": "mod UniqueDomhanSorceress4",
    "consumed": true,
-   "digest": "4fc161f1b5c0303b6f94d14302f8644980360c5ee7333e5fc1157e6c54d76e1d",
+   "cost_per_use": [
+    60,
+    60
+   ],
+   "digest": "f70537419222447b4bc3927df0928935f7a74202ec89dea19b77f683d306a906",
    "dps": [
     "11027379351807/36427971875",
     "1288005577883973/3957534864500"
@@ -881,7 +1001,11 @@
   "enemies_in_presence_have_exposure": {
    "carrier": "mod UniqueEnemiesInPresenceHaveFireExposure1",
    "consumed": true,
-   "digest": "c526c07a9b210859faed39bb9041174341f021896b7cf3b01ef60c9e2624b5dd",
+   "cost_per_use": [
+    60,
+    60
+   ],
+   "digest": "e3aafec3d0da2527d7b7d547b127e50a0fad47b5db10645440226a3fbc6c3d16",
    "dps": [
     "11027379351807/36427971875",
     "12750823826504127/35335132718750"
@@ -897,10 +1021,14 @@
   "exposure_effect_+%": {
    "carrier": "mod AlloyExposureEffect1",
    "consumed": true,
-   "digest": "e8161f4546a8514a63aa47f05408922d6546bf7ab8befc7f796ffc427e4695e3",
+   "cost_per_use": [
+    60,
+    60
+   ],
+   "digest": "5c6ac87635c88dbbf3ad269e611caf5a20ff2573a4c413f3c9198147cc84992c",
    "dps": [
     "63916302511/200000000",
-    "328013590539/1000000000"
+    "164207559031/500000000"
    ],
    "moved": true,
    "skill": "BoneshatterPlayer",
@@ -913,10 +1041,14 @@
   "exposure_you_inflict_lowers_affected_resistance_by_extra_%": {
    "carrier": "node 33922",
    "consumed": true,
-   "digest": "d5206fbd32b2bf02ec55313cd442e309f2e31e00797127aa37ab53ddb9142ba6",
+   "cost_per_use": [
+    60,
+    60
+   ],
+   "digest": "73d90f53556c91ed20fbbd36ffb02e51e76dfde24ca76503b9607ff7f5a6da3d",
    "dps": [
     "63916302511/200000000",
-    "10074756413/31250000"
+    "322793732739/1000000000"
    ],
    "moved": true,
    "skill": "BoneshatterPlayer",
@@ -929,7 +1061,11 @@
   "fire_damage_+%_per_10%_armour_break": {
    "carrier": "mod FireDamagePercentPerArmourBreakUnique__1",
    "consumed": false,
-   "digest": "2c4f7753a3428f7ddf733f2a4491d8af9ab95dd67b524b70697045e880789286",
+   "cost_per_use": [
+    60,
+    60
+   ],
+   "digest": "5180610ae2bdfd3378295551b49750160fae27d2fd86aff8598085f868d9f830",
    "dps": [
     "186280615377/500000000",
     "86358242687/200000000"
@@ -945,7 +1081,11 @@
   "fully_broken_armour_and_sundered_armour_you_inflict_also_applies_to_cold_and_lightning_damage": {
    "carrier": "node 22726",
    "consumed": true,
-   "digest": "370dc5d8fb1e94cb45e52c21b33cfe3151266dbae09b961982582b29395a45bd",
+   "cost_per_use": [
+    60,
+    60
+   ],
+   "digest": "3782fbc0379ee43fd8bd4cba6feac13068f3a036985a11a665f3e86c26f6a59c",
    "dps": [
     "186280615377/500000000",
     "75830190467/200000000"
@@ -961,7 +1101,11 @@
   "fully_broken_armour_and_sundered_armour_you_inflict_also_applies_to_cold_damage": {
    "carrier": "row of support:declared",
    "consumed": true,
-   "digest": "7980c7327626360f618aff5a42b61da6d67d68b0d7d6b6c2758b380671160aa4",
+   "cost_per_use": [
+    60,
+    60
+   ],
+   "digest": "78e057465baa3d4ba6c94c7b7c5f2aac61897baab34155d6b350397fc9214791",
    "dps": [
     "186280615377/500000000",
     "37504254567/100000000"
@@ -977,7 +1121,11 @@
   "fully_broken_armour_and_sundered_armour_you_inflict_also_applies_to_fire_damage": {
    "carrier": "mod UniqueDomhanZalmarath6",
    "consumed": true,
-   "digest": "69da4bcf97007a58479fefa2309edb4fa1cd7981f0c6d6f8923e3ef004c94dea",
+   "cost_per_use": [
+    60,
+    60
+   ],
+   "digest": "586a09463d65db59d00eae8d371b9b62c5c69ccf43ebaad971b91b6179db0b90",
    "dps": [
     "186280615377/500000000",
     "375571350489/1000000000"
@@ -993,7 +1141,11 @@
   "fully_broken_armour_and_sundered_armour_you_inflict_also_applies_to_lightning_damage": {
    "carrier": "row of support:declared",
    "consumed": true,
-   "digest": "4147009096c897cdd8d9fe4ccf7962ded08d656d21703e9cfcdb86e0b4093d4d",
+   "cost_per_use": [
+    60,
+    60
+   ],
+   "digest": "3ec03df9225f4dc0f4bcc12f7a7ebcc74ab3a5043b07bfc3bfd0726f0186b1df",
    "dps": [
     "186280615377/500000000",
     "376669637419/1000000000"
@@ -1009,7 +1161,11 @@
   "fully_broken_armour_and_sundered_armour_you_inflict_applies_to_all_damage": {
    "carrier": "node 36659",
    "consumed": true,
-   "digest": "55be23f48f6af9b19bd0dd56aaf4c52b0f4af4e5cc5001e4f40b77fbff34c066",
+   "cost_per_use": [
+    60,
+    60
+   ],
+   "digest": "37e84ce9f9c9618a1c260b5edfc8c734daaffc58ba3312225eecd93e2f0db3ab",
    "dps": [
     "186280615377/500000000",
     "386472865203/1000000000"
@@ -1025,10 +1181,14 @@
   "global_apply_X_armour_break_on_crit": {
    "carrier": "mod UniqueCriticalHitsBreakArmour1",
    "consumed": true,
-   "digest": "8b4eb3b3de199956fb226758c7f6ea4eee9ab4e86d8cce1f0837e83fb8ab6c60",
+   "cost_per_use": [
+    60,
+    60
+   ],
+   "digest": "132e093475273a5712f2e943b4348251c6960593172ae9d9c595e2765a23ae23",
    "dps": [
     "11027379351807/36427971875",
-    "350709432661/1000000000"
+    "70141879223/200000000"
    ],
    "moved": true,
    "skill": "BoneshatterPlayer",
@@ -1041,7 +1201,11 @@
   "global_chance_to_blind_on_hit_%": {
    "carrier": "mod CorruptionUpgradeGlobalChanceToBlindOnHit",
    "consumed": true,
-   "digest": "2175257342ff7ba561118b2ecb128ec3cc66d39d489b6e01aa1afdb4a041d6b8",
+   "cost_per_use": [
+    60,
+    60
+   ],
+   "digest": "9ceb3d547e62c56c77660db8b3fb6ab7ae670de878157c21d0189d5998ebf4ee",
    "dps": [
     "11027379351807/36427971875",
     "161145901311/500000000"
@@ -1057,7 +1221,11 @@
   "global_maim_on_hit": {
    "carrier": "row of skill:BonespearFieldPlayer",
    "consumed": true,
-   "digest": "0007cd330ba7126820fd131e1f9ff54202577040e4e2a2462516565bbfce444a",
+   "cost_per_use": [
+    60,
+    60
+   ],
+   "digest": "1cb0642e255c270dae557966f3fa04e87181e825fde5f9ca193967681cd17386",
    "dps": [
     "11027379351807/36427971875",
     "7862144302870572/24734592903125"
@@ -1073,7 +1241,11 @@
   "hits_ignore_enemy_fire_resistance": {
    "carrier": "row of support:SupportFirePenetrationPlayerTwo",
    "consumed": true,
-   "digest": "2b039e120a1840ed6547ae0e9541fe81968c3f1dba9da6c45855205366539bfb",
+   "cost_per_use": [
+    60,
+    60
+   ],
+   "digest": "4fad9613c1166fda8736e8f3fe5b7c1fda63cbe25e3b87a2246ea90bef82e6a2",
    "dps": [
     "11027379351807/36427971875",
     "1192348027382421/3533513271875"
@@ -1089,7 +1261,11 @@
   "hits_treat_enemy_cold_resistance_as_x%": {
    "carrier": "mod UniqueHitsTreatColdResistance1",
    "consumed": true,
-   "digest": "c713eb2b8229166c4896fccb8dad43781c64774b1f5cec22b2c6370eb9638caf",
+   "cost_per_use": [
+    60,
+    60
+   ],
+   "digest": "6775d8cecb4d52401ae387d0e2347d944152f56b4bb5b14578d9989a4c5743cf",
    "dps": [
     "11027379351807/36427971875",
     "4379761378307679/14134053087500"
@@ -1105,7 +1281,11 @@
   "hits_treat_enemy_fire_resistance_as_x%": {
    "carrier": "mod UniqueHitsTreatFireResistance1",
    "consumed": true,
-   "digest": "bc26a0557f6e4d7e1ec509861ae04755b1266ee2ef45ac238ca4500416bfa0fa",
+   "cost_per_use": [
+    60,
+    60
+   ],
+   "digest": "f280f32d117cf637763975232709f3643e8abbae1a9e2fed40da8dd117a9ef2d",
    "dps": [
     "11027379351807/36427971875",
     "2200657709379129/7067026543750"
@@ -1121,7 +1301,11 @@
   "hits_treat_enemy_lightning_resistance_as_x%": {
    "carrier": "mod UniqueHitsTreatLightningResistance1",
    "consumed": true,
-   "digest": "2b4a1281f3d98dd5da5d130112d16152928d68625d72a34b8e4b4264cade8348",
+   "cost_per_use": [
+    60,
+    60
+   ],
+   "digest": "98d2f28127fe5b54f8b6c23cc4646e2ce11ac7a9251c2a70b7d83a9245e4998c",
    "dps": [
     "11027379351807/36427971875",
     "4446081502770999/14134053087500"
@@ -1137,7 +1321,11 @@
   "inflict_all_exposure_on_hit": {
    "carrier": "row of skill:ShatteringConcoctionPlayer",
    "consumed": true,
-   "digest": "eaca0566e7f90a0dd02340bc9676d1ad5e6e616216bd0932abed68f3a831de7f",
+   "cost_per_use": [
+    60,
+    60
+   ],
+   "digest": "c7ebae1e4a37356e72eb64997d6d48835228edb23c78fddc59333520c00c554f",
    "dps": [
     "11027379351807/36427971875",
     "12750823826504127/35335132718750"
@@ -1153,7 +1341,11 @@
   "inflict_lightning_exposure_on_crit": {
    "carrier": "mod UniqueLightningExposureOnCrit1",
    "consumed": true,
-   "digest": "e6cb55184e2ed398de6faabd7e80b5575d88f33ef1974249516ed6cbe1d2cbee",
+   "cost_per_use": [
+    60,
+    60
+   ],
+   "digest": "d9c2c870887fc9d17831164f07f914e0311efd77aac6d3fc29f2d4cec4566cc6",
    "dps": [
     "11027379351807/36427971875",
     "305613718793/1000000000"
@@ -1169,7 +1361,11 @@
   "reduce_enemy_elemental_resistance_%": {
    "carrier": "mod AlloyElementalPenetration1",
    "consumed": false,
-   "digest": "482d947a86d54a7b80b846909808dd8f7f6689ad2509baf92ae127f2ff336870",
+   "cost_per_use": [
+    60,
+    60
+   ],
+   "digest": "d24bbc2fe1d5f53b79d0f83902c1716a4477ddae44479869215f9c0bb8c1e9d9",
    "dps": [
     "11027379351807/36427971875",
     "2432778145000749/7067026543750"
@@ -1185,7 +1381,11 @@
   "support_demolisher_physical_damage_taken_+%_on_fully_armour_breaking_up_to_20%": {
    "carrier": "row of support:SupportUruksSmeltingPlayer",
    "consumed": true,
-   "digest": "80b76dc15f5ea80c11584fc302a27ffba33a9cfaea29e7b3c5dd0db6dd64acfc",
+   "cost_per_use": [
+    60,
+    60
+   ],
+   "digest": "d22e9676757880fb9523484ddca31a108b3f9f10a6102292f6d51775c3b8ae7f",
    "dps": [
     "186280615377/500000000",
     "396761816539/1000000000"
@@ -1201,7 +1401,11 @@
   "support_hits_inflict_sundered_armour_on_hit": {
    "carrier": "row of support:declared",
    "consumed": true,
-   "digest": "c40c08f801dd18adf1c70b1fa2b445c237dca8ba981a5651cae6accfaa187401",
+   "cost_per_use": [
+    60,
+    60
+   ],
+   "digest": "0e549938a40b7ef815c6378ddb691abffa835e10f70164ce38b5042fd7e0811e",
    "dps": [
     "186280615377/500000000",
     "382406447117/1000000000"
@@ -1217,7 +1421,11 @@
   "support_increased_armour_break_armour_break_amount_+%_final": {
    "carrier": "row of support:SupportArmourDemolisherPlayer",
    "consumed": true,
-   "digest": "3876291ba77792bfb83b6a69c31831b2af38eac93fb2f037f8b1431471a36189",
+   "cost_per_use": [
+    60,
+    60
+   ],
+   "digest": "80d0c78452f40de46023a16fea815d62f0910ef826482fdfa3f7ee84cf62d908",
    "dps": [
     "186280615377/500000000",
     "191308967811/500000000"
@@ -1233,7 +1441,11 @@
   "support_knights_ferocity_crush_on_hit_ms": {
    "carrier": "row of support:SupportStyrnsFerocity",
    "consumed": true,
-   "digest": "244e8155718c92f36e78a2ad2b6081f4a44a8c61028587455b9e9835ecf1acf2",
+   "cost_per_use": [
+    60,
+    60
+   ],
+   "digest": "e407ac69744223910bc4a61a9f2377440f4fa0080cd01f79942c2dee41d50675",
    "dps": [
     "11027379351807/36427971875",
     "1169135983820259/3533513271875"
@@ -1249,7 +1461,11 @@
   "treat_enemy_resistances_as_negated_on_elemental_damage_hit_%_chance": {
    "carrier": "mod UniqueMutatedVaalTreatResistsAsInvertedChance",
    "consumed": true,
-   "digest": "3f2f51a7daf7fef77fca3777d343c261da9634197d249c0b65a9bf648bf6c23d",
+   "cost_per_use": [
+    60,
+    60
+   ],
+   "digest": "32eecd1c84ac4658f2833171328b8d5d13db2b0eaf50fc8baa074e6631f7445e",
    "dps": [
     "11027379351807/36427971875",
     "369159229741/1000000000"
@@ -1266,7 +1482,11 @@
  "supports": {
   "SupportArmourDemolisherPlayer": {
    "consumed": false,
-   "digest": "d94277882dbf274374d98dd0714ad9575b91883b8d2aa86afaa234b35faa7a46",
+   "cost_per_use": [
+    60,
+    60
+   ],
+   "digest": "9ac94194a5b925c0605f293297e88b6a183d65c75b81a4a84a82188773d7ca0b",
    "dps": [
     "207256178983/500000000",
     "85040728743/200000000"
@@ -1281,7 +1501,11 @@
   },
   "SupportArmourDemolisherPlayerTwo": {
    "consumed": false,
-   "digest": "e121c990ee0e501d11f953443b2d3f8000aaaf313f6fb121176f80d2116d9210",
+   "cost_per_use": [
+    60,
+    60
+   ],
+   "digest": "c091f5346a18b955b42208a21782987f6d5815e2c1d924792d4932bbcd794a94",
    "dps": [
     "207256178983/500000000",
     "430017677459/1000000000"
@@ -1296,7 +1520,11 @@
   },
   "SupportBlindPlayerTwo": {
    "consumed": false,
-   "digest": "07bc8c727332e87735f8b98211e6edae485f9a6a9a1c6efa651941dc17fad47e",
+   "cost_per_use": [
+    60,
+    66
+   ],
+   "digest": "641c3621df15428137974534d9bfa0d535a948d0649688ef6354f002137a6f60",
    "dps": [
     "207256178983/500000000",
     "422908524231/1000000000"
@@ -1311,7 +1539,11 @@
   },
   "SupportColdPenetrationPlayer": {
    "consumed": false,
-   "digest": "6eaf006c3a7efc2c73cf85b5118851f582648c559ed650b0ac1d25fc9c0cf635",
+   "cost_per_use": [
+    60,
+    72
+   ],
+   "digest": "d0666ee792d1ef846815b92c1817a23f96d7f3a9ef9f3fad363b44933cb4c480",
    "dps": [
     "207256178983/500000000",
     "5466952837/12500000"
@@ -1334,7 +1566,11 @@
   },
   "SupportFirePenetrationPlayer": {
    "consumed": false,
-   "digest": "aeb4de96adedc84a9215f4c3c85d8593afb63771cb991962672146a0acf426fe",
+   "cost_per_use": [
+    60,
+    72
+   ],
+   "digest": "bd94aba0a802e7633dd73d5a3854073cd6428f7c61a2532a8f01dea22954c05a",
    "dps": [
     "207256178983/500000000",
     "432824373981/1000000000"
@@ -1349,7 +1585,11 @@
   },
   "SupportFirePenetrationPlayerTwo": {
    "consumed": false,
-   "digest": "730a7156a27ad9f74f8e88c1366e2670ca927e8bc74671fc1125ed8199e5775b",
+   "cost_per_use": [
+    60,
+    72
+   ],
+   "digest": "5de085f1c656daba67b1392ce36a63482795590ba490e3f409ef49c85a2e8c51",
    "dps": [
     "207256178983/500000000",
     "216758066151/500000000"
@@ -1364,7 +1604,11 @@
   },
   "SupportLightningPenetrationPlayer": {
    "consumed": false,
-   "digest": "fce01b78db3dca22aae90533a6c5d057a069d0b28a0c79ac27f3658ded417724",
+   "cost_per_use": [
+    60,
+    72
+   ],
+   "digest": "771934174421fdfce9fb81236387240db6192bf87fa1ff5d6c7f4170e8fe9c43",
    "dps": [
     "207256178983/500000000",
     "226167906593/500000000"
@@ -1379,7 +1623,11 @@
   },
   "SupportMaimPlayer": {
    "consumed": false,
-   "digest": "9f13ba85b3317e478b58efa67de8ff8b7dcec5136f649d2256ff16ecbbd4ff07",
+   "cost_per_use": [
+    60,
+    60
+   ],
+   "digest": "c246261be1d9a7e8ddf753f47b60eb4452655f6e6b6388b994070b068843e8ce",
    "dps": [
     "207256178983/500000000",
     "217011430453/500000000"
@@ -1394,10 +1642,14 @@
   },
   "SupportPotentExposurePlayer": {
    "consumed": false,
-   "digest": "6adc8160eb4cff2af22acb7880381ed3411aaded139017a018350f2a843ce0f8",
+   "cost_per_use": [
+    60,
+    60
+   ],
+   "digest": "6cc94d0fe405e9db4933e3e7a3adb14f606d71b3d4eb129adbcb82dee28c5448",
    "dps": [
     "207256178983/500000000",
-    "26243507467/62500000"
+    "104909937469/250000000"
    ],
    "moved": true,
    "skill": "BoneshatterPlayer",
@@ -1417,7 +1669,11 @@
   },
   "SupportUruksSmeltingPlayer": {
    "consumed": false,
-   "digest": "0ab17c33bfb4f9091e2c81f384776255feadeae8aa48d82a14be442f97fb7aca",
+   "cost_per_use": [
+    60,
+    60
+   ],
+   "digest": "8c03a83049442ca4172bb980649fb41f9a66d8fa70c7ac0ab8922ed1cf5cbc55",
    "dps": [
     "207256178983/500000000",
     "22895430149/50000000"

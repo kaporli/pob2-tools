@@ -11,6 +11,34 @@
   "rare": -30,
   "unique": -50
  },
+ "families": {
+  "ArmourBreak": [
+   "SupportBreachlordsRift",
+   "SupportBrittleArmourPlayer",
+   "SupportStyrnsFerocity"
+  ],
+  "ArmourDemolisher": [
+   "SupportArmourDemolisherPlayer",
+   "SupportArmourDemolisherPlayerTwo",
+   "SupportUruksSmeltingPlayer"
+  ],
+  "Blind": [
+   "SupportBlindPlayer",
+   "SupportBlindPlayerTwo"
+  ],
+  "ExposingCry": [
+   "SupportExposingCryPlayer"
+  ],
+  "FirePenetration": [
+   "SupportFirePenetrationPlayerTwo"
+  ],
+  "Maim": [
+   "SupportMaimPlayer"
+  ],
+  "PotentExposure": [
+   "SupportPotentExposurePlayer"
+  ]
+ },
  "rules": {
   "blind_less": 20,
   "blind_seconds": 4,
@@ -7404,25 +7432,35 @@
  "sources": {
   "bundles": {
    "Folders/data/28/balance.datc64.bundle.bin": "f36eeff2fda59a2f65c42e0d54ca652eac7e98e3e0b333b4891269e145b917f9",
+   "Folders/data/32/balance.datc64.bundle.bin": "5214094f9fcfb6e04c1f0db28ea4bf7582c5b943feb4dfd61df396cb2911800d",
    "Folders/data/38/balance.datc64.bundle.bin": "2e117616681735c48dd680d52f7c35fc063e9eccf213f1d85496e42f71d7cb85",
    "Folders/data/5D/balance.datc64.bundle.bin": "3a61290cfd8fac5f17068c8453c6cc56f7169bbccf6196d649be52d7172b7129",
    "Folders/data/61/balance.datc64.bundle.bin": "d23053dfe5ee4f2ed4bc18ef8dd5a21f4c4d4a8c2fc37c2f75acaebd57ca165f",
    "Folders/data/6F/statdescriptions.bundle.bin": "6077983d49b9df919207fbacf49585cb23e488c6c7006645eb03ab4ca060eeff",
+   "Folders/data/78/balance.datc64.bundle.bin": "c751ec4b6f162c19fadc577a347aaf557ff30af5c95fb1818ba2a9d4525f8293",
    "Folders/data/8D/balance.datc64.bundle.bin": "8c2bfcbdca52021b1cb5f6e3b79ea6e94718d66b85278de22cfeb3fb253b1594",
+   "Folders/data/A0/balance.datc64.bundle.bin": "a8b5341f1b3995ee4995900a51f40bf385c838e33b566c88701ef06058d40f96",
+   "Folders/data/B6/balance.datc64.bundle.bin": "a272c170def7b2bc2a1a4804ef8a5f74f347fca2b942516a713b7e4c12756b4a",
    "Folders/data/C0/balance.datc64.bundle.bin": "3d25a1e6e963454e08c91155af9f39fc0eb70a3faa086fc186cf7637329fded9",
    "Folders/data/D0/balance.datc64.bundle.bin": "51eafc53f6928d9db45daef713e5f3dd996fa535b24aa62f10223a009afdfc5a",
+   "Folders/data/E4/balance.datc64.bundle.bin": "8de01291fe7c06ee5406d2b4a15d09c15cd22907cfd3e932b70541996c3412f9",
    "Tiny.VF.bundle.bin": "1401529e654074e41fc22344734cc7a4e480d1bcece90e839073c8e8569c5e18",
    "_.index.bin": "9602bed98e9179312edc077a0920d33fc4bb345caf34ca7cfb77f8a6d275f983"
   },
   "files": {
    "Data/Balance/ActiveSkillType.datc64": "f7c207a1138c18657ee7ada1a4307bc438030408199fb79bcf558ffb176c5a64",
    "Data/Balance/GameConstants.datc64": "e739efb87e4da9b6e9819d804ac18e258f6c8ec51b383ffcecfab890a7384577",
+   "Data/Balance/GemEffects.datc64": "f3bbbee06eff57d257119554f59d6610b88d843a4992e7173e260079cb7a3e0d",
    "Data/Balance/GrantedEffectStatSets.datc64": "eef245d0f393ed4f9c7e1881923f7d670f1f8b477c11a728ca94e0c8c2abca29",
    "Data/Balance/GrantedEffectStatSetsPerLevel.datc64": "78ed5d623ec682e0c8fe3c604762aa725812ba89a853b18852eaadc030b9a395",
    "Data/Balance/GrantedEffects.datc64": "52e21159f520c95c43254bb711b2c531daebd048b6b388120517ff6c8640ad3f",
+   "Data/Balance/GrantedEffectsPerLevel.datc64": "7c1c8dcf2add4206b4fb27dcc5492cde367e642a048ab64f83386e5f255f2930",
    "Data/Balance/KeywordPopups.datc64": "37a4916835214a09dbbec4568c62bdbfc367a571ce0520b9461a1e126ea29f2c",
    "Data/Balance/Mods.datc64": "f46a2eeaa13b4d2faedbf2fec1f61fd052c1081d86d7cf69cb446b1801b3129a",
+   "Data/Balance/SkillGems.datc64": "c89762fc6e92f8939ff09e06b46e77a1568ac08433adf1d319f10667a8813cc7",
    "Data/Balance/Stats.datc64": "2b4fa19b6a51eb1f2d4611fb33e295c07810be9a64fe1a1edd211cd0b5705091",
+   "Data/Balance/SupportGemFamily.datc64": "95dd92ff0b2a378a4bee033c6f2af599d1efbd9ac2b54b66aa732474605f5af3",
+   "Data/Balance/SupportGems.datc64": "e8547884f42f7d65ba715f179f2bf1a58c6b779100982254640a41c050aeb79d",
    "metadata/characters/character.ot": "00b034ffba1097335eaa0ee370c0aeec4b2f7acea91f8c55ab313788dc30a40b"
   },
   "schema_sha256": "b7b9b258b4eab7631890c5d75814ca0b4b25aaea7470f6549ee0fbad80e0006c",
@@ -7439,6 +7477,12 @@
    "allowed": [
     "Hit"
    ],
+   "cost_pct": [
+    [
+     1,
+     100
+    ]
+   ],
    "excluded": [],
    "stats": {
     "support_increased_armour_break_armour_break_amount_+%_final": 50
@@ -7447,6 +7491,12 @@
   "SupportArmourDemolisherPlayerTwo": {
    "allowed": [
     "Hit"
+   ],
+   "cost_pct": [
+    [
+     1,
+     100
+    ]
    ],
    "excluded": [],
    "stats": {
@@ -7457,6 +7507,12 @@
    "allowed": [
     "Hit"
    ],
+   "cost_pct": [
+    [
+     1,
+     110
+    ]
+   ],
    "excluded": [],
    "stats": {
     "blind_effect_+%": 40
@@ -7465,6 +7521,12 @@
   "SupportColdPenetrationPlayer": {
    "allowed": [
     "Hit"
+   ],
+   "cost_pct": [
+    [
+     1,
+     120
+    ]
    ],
    "excluded": [],
    "stats": {
@@ -7475,6 +7537,12 @@
    "allowed": [
     "Warcry"
    ],
+   "cost_pct": [
+    [
+     1,
+     130
+    ]
+   ],
    "excluded": [],
    "stats": {
     "all_exposure_on_hit_for_duration_ms": 5000
@@ -7483,6 +7551,12 @@
   "SupportFirePenetrationPlayer": {
    "allowed": [
     "Hit"
+   ],
+   "cost_pct": [
+    [
+     1,
+     120
+    ]
    ],
    "excluded": [],
    "stats": {
@@ -7493,6 +7567,12 @@
    "allowed": [
     "Hit"
    ],
+   "cost_pct": [
+    [
+     1,
+     120
+    ]
+   ],
    "excluded": [],
    "stats": {
     "hits_ignore_enemy_fire_resistance": 1
@@ -7501,6 +7581,12 @@
   "SupportLightningPenetrationPlayer": {
    "allowed": [
     "Hit"
+   ],
+   "cost_pct": [
+    [
+     1,
+     120
+    ]
    ],
    "excluded": [],
    "stats": {
@@ -7513,6 +7599,20 @@
     "Hit",
     "AND"
    ],
+   "cost_pct": [
+    [
+     1,
+     100
+    ],
+    [
+     2,
+     100
+    ],
+    [
+     3,
+     100
+    ]
+   ],
    "excluded": [],
    "stats": {
     "maim_on_hit_%": 100
@@ -7524,6 +7624,12 @@
     "Spell",
     "DamageOverTime",
     "Attack"
+   ],
+   "cost_pct": [
+    [
+     1,
+     100
+    ]
    ],
    "excluded": [],
    "stats": {
@@ -7538,6 +7644,12 @@
     "ShieldSkill",
     "AND"
    ],
+   "cost_pct": [
+    [
+     1,
+     100
+    ]
+   ],
    "excluded": [],
    "stats": {
     "crushed_target_%_physical_damage_taken_as_armour_break": 10,
@@ -7546,6 +7658,12 @@
   },
   "SupportUruksSmeltingPlayer": {
    "allowed": [],
+   "cost_pct": [
+    [
+     1,
+     100
+    ]
+   ],
    "excluded": [],
    "stats": {
     "support_demolisher_physical_damage_taken_+%_on_fully_armour_breaking_up_to_20%": 5,

@@ -90,11 +90,11 @@ def run(sc, enemy):
             return {"status": "refused", "reasons": list(a.reasons or b.reasons)}
         ttd = [x.survival["time_to_death"] if x.survival else None for x in (a, b)]
         used = any(c[1] == stat for c in b.consumed)
-        return {"status": "scored", "dps": [str(a.dps), str(b.dps)], "time_to_death": ttd, "consumed": used,
+        return {"status": "scored", "dps": [str(a.dps), str(b.dps)], "time_to_death": ttd, "consumed": used, "cost_per_use": [x.cost["per_use"] for x in (a, b)],
                 "moved": differs(a.dps, b.dps) or differs(*ttd), "digest": b.digest}
 
     out = {"stats": {}, "supports": {}, "skills": {}}
-    for stat in {**model.claims(), **model.declared_claims()}:
+    for stat in {**model.claims(), **model.round3_claims(), **model.declared_claims()}:
         best = {"status": "no carrier"}
         held = [(f"support:{e}", stat, r["stats"][stat]) for e, r in snap["supports"].items() if stat in r["stats"]] + [
             (f"skill:{r['effect_id']}", stat, r["stats"][stat]) for r in snap["skills"] if stat in r["stats"]]

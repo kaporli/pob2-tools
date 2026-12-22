@@ -13,16 +13,17 @@ from fractions import Fraction
 
 from ..catalog.debuffs import CONDITION, CONSUMES, VOCAB
 from . import uptime
-from .mitigation import mitigate
+from .mitigation import for_hit, mitigate
 from .round3 import PenEnemy
 
 SUFFIX = "+debuffs"
 RARITIES = ("normal", "magic", "rare", "unique")
 ELEMENTS = ("cold", "fire", "lightning")
 CONDITIONS = tuple(sorted(set(CONDITION.values())))
-MAX_STEPS = 64       # armour values kept of one fill (longer fills are averaged in groups)
+MAX_STEPS = 64       # armour values kept of one fill (a longer fill is averaged in 64 equal parts)
 MAX_HITS = 20_000    # landing hits simulated before a fill counts as never ending
 MAX_STATES = 1024
+DEMOLISHED_CAP = 20  # the text of the Smelting support's stat: "up to 20%"
 # The game's wording of the rows a state enables (stat lexicon, verbatim).
 WORDS = {
     "broken": ("against Enemies with Fully Broken Armour",),
@@ -32,6 +33,8 @@ WORDS = {
     "hinder": ("against Hindered Enemies",),
 }
 BROKEN_TENTHS = "per 10% of target's Armour that is Broken"
+# Wordings the states give: a build that declares one itself would have it in every state.
+COMPUTED = frozenset(w.casefold() for words in WORDS.values() for w in words) | {BROKEN_TENTHS.casefold()}
 # Rows those words enable that the hit model applies: the score weights them by the state's uptime.
 STATE_STATS = ("damage_+%_against_enemies_with_fully_broken_armour", "critical_strike_damage_+%_against_enemies_with_fully_broken_armour",
                "fire_damage_+%_per_10%_armour_break")
@@ -66,13 +69,15 @@ class DebuffedEnemy(PenEnemy):
     """An enemy in one joint state of the debuffs. armour_steps: the armour values its hits meet, equally likely (the fill of an Armour Break);
     reduction: additional physical damage reduction in percent (Crushed: negative); type_taken: ((type, percent), ...) increased damage taken;
     resist_as: ((type, percent), ...) the resistance the hit uses instead of the enemy's own; unpenetrated: the types of a treated or ignored
-    resistance, which penetration does not lower further (0x2806430)."""
+    resistance, which penetration does not lower further (0x2806430); negated: the types whose final resistance (after exposure, the floor
+    and the maximum) counts negated."""
 
     armour_steps: tuple = ()
     reduction: Fraction = Fraction(0)
     type_taken: tuple = ()
     resist_as: tuple = ()
     unpenetrated: tuple = ()
+    negated: tuple = ()
 
     def physical_reduction(self, amount, cap):
         """min(cap, additional + armour / (armour + 10 x damage)), averaged over the armour values. The cap comes last, as in the client
@@ -152,13 +157,15 @@ def read_stats(stats, attack=False, spell=False, conditions=frozenset(), local_s
 @dataclass(frozen=True)
 class HitFacts:
     """The skill's hit as the hit model has it. average: {type: damage of a non-crit hit before the enemy's mitigation}; crit_multiplier;
-    crit and hit: chances 0..1 (crit: of a landing hit); attempts: hits a second before the hit chance."""
+    crit and hit: chances 0..1 (crit: of a landing hit); attempts: hits a second before the hit chance; own: a `PenEnemy` with the
+    penetration and enemy states of the hit's own rows (`round3.Taken.enemy`), None without."""
 
     average: dict
     crit_multiplier: Fraction
     crit: float
     hit: float
     attempts: float
+    own: object = None
 
     @property
     def landing(self):
@@ -170,62 +177,92 @@ def _round_away(x):
     return int(x + 0.5) if x >= 0 else -int(-x + 0.5)
 
 
-def break_amounts(inp, hit, enemy, rules, snapshot, rarity, crushed=0.0):
-    """(armour broken by a non-crit hit, by a crit) against this enemy as it is. Flat amounts: round(sum x (1 + increased) x more), both
-    factors at least 0 (0x27fd510), and the flat amount of a crit is rounded on its own (0x27fde90). Percent of damage dealt: after the enemy's mitigation, with the same factors, not rounded."""
+def breaker(inp, hit, states, rules, snapshot, rarity):
+    """f(armour left) -> (armour broken by a non-crit hit, by a crit). states: [(probability, `DebuffedEnemy`)] the enemy may be in, apart
+    from its armour. Flat amounts: round(sum x (1 + increased) x more), both factors at least 0 (0x27fd510); the flat amount of a crit is
+    rounded on its own (0x27fde90). Percent of damage dealt: the mean over the states of the damage after the enemy's mitigation, with the
+    same factors, not rounded."""
     if inp.cannot_break:
-        return 0.0, 0.0
+        return lambda armour: (0.0, 0.0)
     more = 1.0
     for v in inp.values("break_more"):
         more *= max(100 + v, 0) / 100
     final = max(100 + snapshot["break_final"][rarity], 0) / 100
-    out = []
+    parts = []  # (armour does not change this much, {what the physical hit meets: [weight, amount, enemy]}) for a hit and for a crit
     for crit in (False, True):
         inc = max(100 + inp["break_inc"] + (inp["break_inc_crit"] if crit else 0), 0) / 100
-        amount = float(_round_away(inp["break_flat"] * inc * more) + (_round_away(inp["break_flat_crit"] * inc * more) if crit else 0))
-        pct = {"physical": inp["break_pct_physical"] + crushed * inp["break_pct_crushed"], "fire": inp["break_pct_fire"],
-               "chaos": inp["break_pct_chaos"]}
-        if any(pct.values()) or inp["break_pct_all"]:
-            dealt = mitigate({t: v * (hit.crit_multiplier if crit else 1) for t, v in hit.average.items()}, enemy, rules)
-            for t, v in dealt.items():
-                amount += float(v) * (pct.get(t, 0) + inp["break_pct_all"]) / 100 * inc * more
-        out.append(amount * final)
-    return tuple(out)
+        fixed_part = float(_round_away(inp["break_flat"] * inc * more) + (_round_away(inp["break_flat_crit"] * inc * more) if crit else 0))
+        damage = {t: v * (hit.crit_multiplier if crit else 1) for t, v in hit.average.items()}
+        pct = {t: inp["break_pct_all"] + (inp["break_pct_" + t] if t in ("fire", "chaos") else 0) for t in damage if t != "physical"}
+        others, physical = {t: damage[t] for t, v in pct.items() if v}, {}
+        for p, foe in states:
+            met = for_hit(foe if hit.own is None else foe.with_hit(hit.own), crit)
+            for t, v in mitigate(others, met, rules).items() if others else ():
+                fixed_part += p * float(v) * pct[t] / 100 * inc * more
+            own = inp["break_pct_all"] + inp["break_pct_physical"] + (inp["break_pct_crushed"] if foe.reduction < 0 else 0)
+            if own and damage.get("physical"):
+                key = met.reduction, met.taken_pct, met.physical_taken_pct, met.type_taken, own
+                physical.setdefault(key, [0.0, damage["physical"], met])[0] += p * own / 100 * inc * more
+        parts.append((fixed_part, list(physical.values())))
+
+    def amounts(armour):
+        out = []
+        for fixed_part, physical in parts:
+            total = fixed_part
+            for weight, amount, met in physical:
+                total += weight * float(mitigate({"physical": amount}, replace(met, armour=int(armour)), rules)["physical"])
+            out.append(total * final)
+        return tuple(out)
+    amounts.by_armour = any(physical for _, physical in parts)
+    return amounts
 
 
-def break_cycle(inp, hit, enemy, rules, snapshot, rarity, crushed=0.0):
+def break_amounts(inp, hit, enemy, rules, snapshot, rarity, states=None):
+    """(armour broken by a non-crit hit, by a crit) at the enemy's full armour. states: as in `breaker`, None for the enemy as it is."""
+    return breaker(inp, hit, states or [(1.0, enemy_in(enemy, ()))], rules, snapshot, rarity)(enemy.armour)
+
+
+def _steps(armour):
+    """At most MAX_STEPS equally likely values with the mean of `armour`: a longer fill is cut in equal parts, a hit on a cut counts in both."""
+    n = len(armour)
+    if n <= MAX_STEPS:
+        return tuple(num(a) for a in armour)
+    before = [0.0]
+    for a in armour:
+        before.append(before[-1] + a)
+
+    def upto(k):  # the armour summed over the first k / MAX_STEPS of the fill
+        whole, rest = divmod(k * n, MAX_STEPS)
+        return before[whole] + (armour[whole] * rest / MAX_STEPS if rest else 0.0)
+    return tuple(num((upto(k + 1) - upto(k)) * MAX_STEPS / n) for k in range(MAX_STEPS))
+
+
+def break_cycle(inp, hit, enemy, rules, snapshot, rarity, states=None):
     """The steady cycle of the enemy's armour: hits break it down to 0, it stays Fully Broken for its duration (a hit does not refresh it),
     then it is whole again. A dict: breaks, hits_to_break, fill_s, broken_s, uptime, steps (armour each filling hit meets), tenths (mean
-    of the whole tenths broken over the fill)."""
+    of the whole tenths broken over the fill). states: as in `breaker`, None for the enemy as it is."""
     out = {"breaks": False, "uptime": 0.0, "hits_to_break": None, "fill_s": None, "steps": (), "tenths": 0.0,
            "broken_s": snapshot["rules"]["broken_seconds"] * max(100 + inp["break_duration"], 0) / 100}
-    first = break_amounts(inp, hit, enemy, rules, snapshot, rarity, crushed)
+    amounts = breaker(inp, hit, states or [(1.0, enemy_in(enemy, ()))], rules, snapshot, rarity)
+    first = amounts(enemy.armour)
     out["per_hit"], out["per_crit"] = first
     if hit.landing <= 0 or (1 - hit.crit) * first[0] + hit.crit * first[1] <= 0:
         out["reason"] = "no Armour Break"
         return out
-    by_damage = any(inp[r] for r in ("break_pct_physical", "break_pct_all", "break_pct_crushed"))
+    by_armour = getattr(amounts, "by_armour", False)
     left, armour, tenths = float(enemy.armour), [], 0.0
     while left > 0 or not armour:
         if len(armour) >= MAX_HITS:
             out["reason"] = f"more than {MAX_HITS} hits to break the armour"
             return out
-        plain, crit = first if not by_damage else break_amounts(inp, hit, replace(enemy, armour=int(left)), rules, snapshot, rarity, crushed)
+        plain, crit = amounts(left) if by_armour else first
         armour.append(left)
         if enemy.armour:
             tenths += math.floor(10 * (1 - left / enemy.armour) + 1e-9)
         left -= (1 - hit.crit) * plain + hit.crit * crit
     n = len(armour)
-    size = math.ceil(n / MAX_STEPS)
-    steps = []
-    for i in range(0, n, size):
-        group = armour[i:i + size]
-        total = 0.0
-        for a in group:
-            total += a
-        steps += [num(total / len(group))] * (len(group) if size == 1 else 1)
     fill = n / hit.landing
-    out.update(breaks=True, hits_to_break=n, fill_s=fill, steps=tuple(steps), tenths=tenths / n,
+    out.update(breaks=True, hits_to_break=n, fill_s=fill, steps=_steps(armour), tenths=tenths / n,
                uptime=out["broken_s"] / (out["broken_s"] + fill))
     return out
 
@@ -272,42 +309,13 @@ def dimensions(inp, hit, enemy, rules, snapshot, rarity, block_rate=0.0):
             miss *= 1 - min(max(p, 0.0), 1.0)
         return uptime.streams_uptime([(trial, 1 - miss)], seconds) if hit.landing > 0 and seconds > 0 else 0.0
 
-    # Crushed: before the break, which can use its uptime
+    # Crushed
     crush_s = max([r["crushed_seconds"] if inp["crush_always"] or inp["crush_chance"] else 0]
                   + [v / 1000 for v in inp.values("crush_ms")])
     crushed = up([1.0 if inp["crush_always"] or inp["crush_ms"] else inp["crush_chance"] / 100], crush_s)
     if crushed:
         dims["crushed"] = _on_off(crushed, reduction=-float(r["crushed_reduction"]))
         report["crushed"] = {"uptime": crushed, "duration_s": crush_s, "reduction": -r["crushed_reduction"]}
-    # Armour Break
-    cyc = break_cycle(inp, hit, enemy, rules, snapshot, rarity, crushed)
-    if cyc["breaks"]:
-        effect = _more(inp["break_effect"])
-        types = {"physical"}
-        for role, t in (("fire", ("fire",)), ("cold", ("cold",)), ("lightning", ("lightning",)), ("cold_lightning", ("cold", "lightning")),
-                        ("all", (*ELEMENTS, "physical", "chaos"))):
-            if inp["break_types_" + role]:
-                types |= set(t)
-        base, extra = r["broken_physical_taken"] * effect, r["sundered_physical_taken"] * effect
-        chance = 1.0 if inp["sunder_always"] else min(inp["sunder_chance"], 100) / 100
-        lam = hit.landing * chance * cyc["broken_s"]
-        sundered = 1 + math.expm1(-lam) / lam if lam > 0 else 0.0  # share of the broken time after the first Sunder
-        broken, share = cyc["uptime"], cyc["tenths"] / 10
-        taken = tuple(sorted((t, num(base)) for t in types))
-        more = tuple(sorted((t, num(base + extra)) for t in types))
-        on = dict(words=frozenset(WORDS["broken"]), armour_zero=True, counts=((BROKEN_TENTHS, 10),))
-        options = [Option((1 - broken) * (1 - share), armour_steps=cyc["steps"]),
-                   Option((1 - broken) * share, armour_steps=cyc["steps"], counts=((BROKEN_TENTHS, 10),)),
-                   Option(broken * (1 - sundered), type_taken=taken, **on), Option(broken * sundered, type_taken=more, **on)]
-        dims["armour"] = [o for o in options if o.p > 0]
-        report["armour_break"] = {k: cyc[k] for k in ("per_hit", "per_crit", "hits_to_break", "fill_s", "broken_s", "uptime")}
-        report["armour_break"].update(taken={t: float(v) for t, v in taken}, sundered_share=sundered)
-        if inp["demolish"]:
-            cap = 20  # the stat's own text: "up to 20%"
-            dims["demolished"] = [Option(1.0, type_taken=(("physical", Fraction(cap)),))]
-            report["demolished"] = {"uptime": 1.0, "physical_taken": cap, "breaks_to_reach_it": math.ceil(cap / inp["demolish"])}
-    else:
-        report["armour_break"] = {k: cyc.get(k) for k in ("per_hit", "per_crit", "uptime", "reason")}
     # Exposure: one dimension per source; the strongest of one kind counts, kinds add (0x271f8d0)
     scale = _more(inp["exposure_effect"]) * _more(snapshot["exposure_final"][rarity])
     seconds = r["exposure_seconds"]
@@ -326,16 +334,17 @@ def dimensions(inp, hit, enemy, rules, snapshot, rarity, block_rate=0.0):
     if inp["exposure_crit_lightning"]:
         sources.append(("lightning on crit", "lightning", r["exposure_points"], hit.crit, seconds))
     timed = [(label, kind, points, up([p], s)) for label, kind, points, p, s in sources]
-    if inp["exposure_on_break"] and cyc["breaks"]:
-        timed.append(("on full Armour Break", "elemental", r["exposure_points"], min(1.0, seconds / (cyc["fill_s"] + cyc["broken_s"]))))
     if inp["exposure_presence"]:
         timed.append(("in Presence (declared)", "elemental", r["exposure_points"], 1.0))
-    for i, (label, kind, points, u) in enumerate(timed):
+
+    def expose(label, kind, points, u):
         extra = inp["exposure_extra"] + (inp["exposure_extra_cold"] if kind == "cold" else 0)
-        value = (points + extra) * scale
+        value = math.floor((points + extra) * scale + 0.5 + 1e-9)  # a whole point, as every resistance the client adds up (0x271f680)
         if u > 0 and value > 0:
-            dims[f"exposure {i}"] = _on_off(u, exposure=((kind, num(value)),), words=frozenset(WORDS["exposure"]))
+            dims[f"exposure {len(dims)} {label}"] = _on_off(u, exposure=((kind, value),), words=frozenset(WORDS["exposure"]))
             report[f"exposure {label}"] = {"uptime": u, "kind": kind, "points": value}
+    for row in timed:
+        expose(*row)
     # Intimidate: on hit, or on the player's blocks
     p = up([inp["intimidate_chance"] / 100], r["intimidate_seconds"])
     if inp["intimidate_block_always"] and block_rate > 0:
@@ -366,6 +375,45 @@ def dimensions(inp, hit, enemy, rules, snapshot, rarity, block_rate=0.0):
         p = min(inp["negate_chance"], 100) / 100
         dims["negated"] = _on_off(p, negated=True)
         report["negated_resistances"] = {"chance": p}
+    # Armour Break: last, its percent of the damage dealt meets the enemy the other debuffs leave
+    pen, as_ = fixed(inp)
+    others = {k: v for k, v in dims.items() if k in ("crushed", "intimidated", "negated") or k.startswith("exposure ")}
+
+    def cycle(more=()):
+        return break_cycle(inp, hit, enemy, rules, snapshot, rarity, [(p, enemy_in(enemy, (*combo, *more), pen, as_)) for p, combo in joint(others)])
+    cyc = cycle()
+    demolished = [Option(1.0, type_taken=(("physical", Fraction(DEMOLISHED_CAP)),))] if inp["demolish"] and cyc["breaks"] else []
+    if demolished:
+        cyc = cycle(demolished)
+    if cyc["breaks"]:
+        effect = _more(inp["break_effect"])
+        types = {"physical"}
+        for role, t in (("fire", ("fire",)), ("cold", ("cold",)), ("lightning", ("lightning",)), ("cold_lightning", ("cold", "lightning")),
+                        ("all", (*ELEMENTS, "physical", "chaos"))):
+            if inp["break_types_" + role]:
+                types |= set(t)
+        base, extra = r["broken_physical_taken"] * effect, r["sundered_physical_taken"] * effect
+        chance = 1.0 if inp["sunder_always"] else min(inp["sunder_chance"], 100) / 100
+        lam = hit.landing * chance * cyc["broken_s"]
+        sundered = 1 + math.expm1(-lam) / lam if lam > 0 else 0.0  # share of the broken time after the first Sunder
+        broken, share = cyc["uptime"], cyc["tenths"] / 10
+        taken = tuple(sorted((t, num(base)) for t in types))
+        more = tuple(sorted((t, num(base + extra)) for t in types))
+        on = dict(words=frozenset(WORDS["broken"]), armour_zero=True, counts=((BROKEN_TENTHS, 10),))
+        options = [Option((1 - broken) * (1 - share), armour_steps=cyc["steps"]),
+                   Option((1 - broken) * share, armour_steps=cyc["steps"], counts=((BROKEN_TENTHS, 10),)),
+                   Option(broken * (1 - sundered), type_taken=taken, **on), Option(broken * sundered, type_taken=more, **on)]
+        dims["armour"] = [o for o in options if o.p > 0]
+        report["armour_break"] = {k: cyc[k] for k in ("per_hit", "per_crit", "hits_to_break", "fill_s", "broken_s", "uptime")}
+        report["armour_break"].update(taken={t: float(v) for t, v in taken}, sundered_share=sundered)
+        if demolished:
+            dims["demolished"] = demolished
+            report["demolished"] = {"uptime": 1.0, "physical_taken": DEMOLISHED_CAP,
+                                    "breaks_to_reach_it": math.ceil(DEMOLISHED_CAP / inp["demolish"])}
+        if inp["exposure_on_break"]:
+            expose("on full Armour Break", "elemental", r["exposure_points"], min(1.0, seconds / (cyc["fill_s"] + cyc["broken_s"])))
+    else:
+        report["armour_break"] = {k: cyc.get(k) for k in ("per_hit", "per_crit", "uptime", "reason")}
     return dims, report
 
 
@@ -393,7 +441,7 @@ def joint(dims):
     return out
 
 
-def enemy_in(enemy, combo, pen=(), resist_as=None, cap=75):
+def enemy_in(enemy, combo, pen=(), resist_as=None):
     """The `DebuffedEnemy` of one joint state."""
     armour, steps, evasion, reduction, taken = enemy.armour, (), 1.0, 0.0, 0.0
     types, exposure, negated = {}, {}, False
@@ -412,14 +460,10 @@ def enemy_in(enemy, combo, pen=(), resist_as=None, cap=75):
     general = exposure.pop("elemental", 0)
     exposed = {t: exposure.get(t, 0) + general for t in ELEMENTS if exposure.get(t, 0) + general}
     as_ = dict(resist_as or {})
-    treated = tuple(sorted(as_))
-    if negated:  # a treated or ignored resistance is not the enemy's: it stays
-        own = dict(enemy.resistances)
-        for t in ELEMENTS:
-            as_.setdefault(t, -max(min(own.get(t, 0) - exposed.get(t, 0), cap), -200))
     return DebuffedEnemy(armour, enemy.resistances, math.floor(enemy.evasion * evasion + 1e-9), penetration=tuple(sorted(pen)),
                          exposure=tuple(sorted(exposed.items())), taken_pct=num(taken), armour_steps=steps, reduction=num(reduction),
-                         type_taken=tuple(sorted(types.items())), resist_as=tuple(sorted(as_.items())), unpenetrated=treated)
+                         type_taken=tuple(sorted(types.items())), resist_as=tuple(sorted(as_.items())), unpenetrated=tuple(sorted(as_)),
+                         negated=ELEMENTS if negated else ())
 
 
 # Which report entry has to be there for a role to have changed anything.
@@ -479,11 +523,16 @@ DECLARED = tuple(CONDITION)
 
 
 def claims():
-    """{stat id: reader} of the mod and passive stats a scoring path consumes as a number (the coverage map imports it)."""
+    """{stat id: reader} of the mod and passive stats `score_debuffs` consumes as a number (the coverage map imports it)."""
     out = {s: READER for s, (_, scope) in VOCAB.items() if s not in PARTIAL and s not in DECLARED and scope != "support"}
     out.update({s: READER for s in STATE_STATS})
-    out.update({s: ROUND3 for s in PENETRATION if s not in PARTIAL})
     return dict(sorted(out.items()))
+
+
+def round3_claims():
+    """{stat id: reader} of the penetration stats of nodes and items. Not read here: round 3 (`score` with round3=True) applies them, this
+    model only names them for the coverage map."""
+    return {s: ROUND3 for s in sorted(PENETRATION) if s not in PARTIAL}
 
 
 def declared_claims():

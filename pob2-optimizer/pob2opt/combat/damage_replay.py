@@ -80,6 +80,8 @@ class HitRequest:
     # tags_required, keywords_required) judged with the character's rows. The deployables model gives the totem and trap damage rows.
     extra_rows: tuple = ()
     stored_add: int = 0  # #353, opt-in: cooldown uses added (`combat.skill_timing_mods`)
+    # #378, opt-in: the cost multiplier, as a percent, of supports another model reads (they are not in `supports`). 100 changes nothing.
+    cost_pct: object = 100
 
 
 @dataclass(frozen=True)
@@ -727,7 +729,7 @@ class DamageReplay:
             weapon_us = 0
         details = before = None
         support_rows = []
-        cost_pct = 100
+        cost_pct = req.cost_pct
         if self._v3:
             dm = None if req.distance is None else Fraction(req.distance) * 10
             if dm is not None and (isinstance(req.distance, bool) or req.distance < 0 or dm.denominator != 1):
@@ -907,6 +909,10 @@ class DamageReplay:
             raise ValueError("an unweighted hit needs a HitRequest with base_damage")
         timed, hit = self._resolve(request, None)
         return hit, timed.speed_pct
+
+    def takes_supports(self, skill, level):
+        """False for a skill no support can support (the client's CannotBeSupported)."""
+        return not (self._typed and self._meta[skill, level]["prohibited"])
 
     def use_time_us(self, skill, level, kind, weapon_us=0, speed_pct=100, recovery_pct=100):
         """(duration_us, cooldown_us, stored uses) of a use from the client timing row (`TimedReplay.use_time_us`)."""

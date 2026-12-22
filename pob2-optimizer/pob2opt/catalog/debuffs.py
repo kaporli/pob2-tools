@@ -6,7 +6,8 @@
 * GameConstants: the duration of broken armour and the damage taken of a fully broken target. Both must equal the popup.
 * Character.ot: `object_inherent_armour_break_amount_+%_final_against_<rarity>_monsters`. Must equal the popup's multipliers.
 * Mods: `exposure_effect_on_self_+%_final_from_rarity` of the monster rarity modifiers. Must equal the popup.
-* Skill stat sets that hold a stat of the vocabulary, and the support effects whose every stat is in it.
+* Skill stat sets that hold a stat of the vocabulary, and the support effects whose every stat is in it, with their cost multiplier per
+  support level and the Support Gem Categories (families) of their gems.
 The formulas of the executable (order, rounding, clamps) and their addresses are in docs/specs/enemy-debuffs.md.
 """
 from __future__ import annotations
@@ -28,7 +29,10 @@ TABLES = (("GameConstants", ("Id", "Value", "Divisor")), ("KeywordPopups", ("Id"
           ("ActiveSkillType", ("Id",)),
           ("GrantedEffects", ("Id", "IsSupport", "StatSet", "AllowedActiveSkillTypes", "ExcludedActiveSkillTypes")),
           ("GrantedEffectStatSets", ("ConstantStats", "ConstantStatsValues", "ImplicitStats")),
-          ("GrantedEffectStatSetsPerLevel", ("StatSet", "FloatStats", "AdditionalStats")))
+          ("GrantedEffectStatSetsPerLevel", ("StatSet", "FloatStats", "AdditionalStats")),
+          ("GrantedEffectsPerLevel", ("GrantedEffect", "Level", "CostMultiplier", "ReservationMultiplier")),
+          ("SupportGemFamily", ("Id",)), ("SupportGems", ("SkillGem", "Family")), ("SkillGems", ("GemEffects",)),
+          ("GemEffects", ("GrantedEffect", "AdditionalGrantedEffects")))
 
 # Engine vocabulary: stat id -> (role, scope). Scopes: "" any hit, "attack" and "spell" the skill's kind, "local" a hit of an attack with the
 # weapon that holds the stat.
@@ -161,23 +165,41 @@ def parse_ot(text):
 
 
 def supports(tables, stat_ids):
-    """{support effect id: {"stats": {id: value}, "allowed", "excluded"}} of the supports whose every stat is in the vocabulary and constant."""
+    """{support effect id: {"stats": {id: value}, "allowed", "excluded", "cost_pct": [[level, percent], ...]}} of the supports whose every
+    stat is in the vocabulary and constant. A support that also changes a reservation is left out."""
     types = [r["Id"] for r in tables["ActiveSkillType"]]
     per_level = {r["StatSet"] for r in tables["GrantedEffectStatSetsPerLevel"] if r["FloatStats"] or r["AdditionalStats"]}
-    out = {}
-    for e in tables["GrantedEffects"]:
+    costs, out = {}, {}
+    for r in tables["GrantedEffectsPerLevel"]:
+        costs.setdefault(r["GrantedEffect"], {})[r["Level"]] = (r["CostMultiplier"], r["ReservationMultiplier"])
+    for i, e in enumerate(tables["GrantedEffects"]):
         if not e["IsSupport"] or type(e["StatSet"]) is not int or not 0 <= e["StatSet"] < len(tables["GrantedEffectStatSets"]):
             continue
         row, stats = tables["GrantedEffectStatSets"][e["StatSet"]], {}
         for s, v in [*zip(row["ConstantStats"], row["ConstantStatsValues"]), *((s, 1) for s in row["ImplicitStats"])]:
             stats[stat_ids[s]] = stats.get(stat_ids[s], 0) + v
-        if stats and set(stats) <= set(VOCAB) and e["StatSet"] not in per_level:
+        cost = sorted(costs.get(i, {}).items())
+        if stats and set(stats) <= set(VOCAB) and e["StatSet"] not in per_level and cost and all(c > 0 and r == 100 for _, (c, r) in cost):
             out[e["Id"]] = {"stats": dict(sorted(stats.items())), "allowed": [types[t] for t in e["AllowedActiveSkillTypes"]],
-                            "excluded": [types[t] for t in e["ExcludedActiveSkillTypes"]]}
+                            "excluded": [types[t] for t in e["ExcludedActiveSkillTypes"]], "cost_pct": [[lv, c] for lv, (c, _) in cost]}
     return dict(sorted(out.items()))
 
 
-def build(constants, popups, ot, rarity, stat_ids, support_rows, skills):
+def families(tables, ids):
+    """{family: [support effect id]}: every support of the Support Gem Categories that hold one of `ids`. The client lets a skill have one
+    support of a category (popup SupportGemCategory). A support effect no gem grants is in none."""
+    out = {}
+    for s in tables["SupportGems"]:
+        for ref in tables["SkillGems"][s["SkillGem"]]["GemEffects"]:
+            gem = tables["GemEffects"][ref]
+            for e in (gem["GrantedEffect"], *gem["AdditionalGrantedEffects"]):
+                if type(e) is int and 0 <= e < len(tables["GrantedEffects"]) and tables["GrantedEffects"][e]["IsSupport"]:
+                    for f in s["Family"]:
+                        out.setdefault(tables["SupportGemFamily"][f]["Id"], set()).add(tables["GrantedEffects"][e]["Id"])
+    return {f: sorted(held) for f, held in sorted(out.items()) if held & set(ids)}
+
+
+def build(constants, popups, ot, rarity, stat_ids, support_rows, skills, support_families):
     """The snapshot body (pure; `capture` reads the client). constants: {id: value}; ot: `parse_ot`; rarity: {rarity: percent}."""
     known = set(stat_ids)
     missing = [s for s in (*STATS, *CONSUMES, RARITY_STAT) if s not in known]
@@ -195,7 +217,7 @@ def build(constants, popups, ot, rarity, stat_ids, support_rows, skills):
         if rarity.get(r) != -rules[f"exposure_less_{r}"]:
             raise ValueError(f"the {r} monster Exposure effect of the popup differs from Mods")
     return {"schema": SCHEMA, "rules": rules, "break_final": ot, "exposure_final": {"normal": 0, **rarity},
-            "supports": support_rows, "skills": skills}
+            "supports": support_rows, "skills": skills, "families": support_families}
 
 
 def project_skills(tables, levels, parts):
@@ -244,7 +266,8 @@ def capture(install, tools):
     data = typed_build(typed, "catalog.typed_damage/3")
     tables = typed[-1]["tables"]
     skills = project_skills(tables, data["levels"], project_parts(tables, data["levels"]))
-    body = build(constants, popups, parse_ot(raw["contents"][CHARACTER_OT]), rarity, ids, supports(t, ids), skills)
+    held = supports(t, ids)
+    body = build(constants, popups, parse_ot(raw["contents"][CHARACTER_OT]), rarity, ids, held, skills, families(t, held))
     return {**body, "sources": {"steam_build": steam, "tools": versions, "schema_sha256": digest, "files": raw["files"],
                                 "bundles": raw["bundles"]}}
 

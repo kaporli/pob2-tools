@@ -16,7 +16,7 @@ from client_constants_fixture import RULES  # noqa: E402
 from test_client_score import attack_engine, build, profile, v3_entry  # noqa: E402
 
 from pob2opt.catalog import debuffs as catalog  # noqa: E402
-from pob2opt.combat import debuffs as model, uptime  # noqa: E402
+from pob2opt.combat import buffs, debuffs as model, uptime  # noqa: E402
 from pob2opt.combat.mitigation import Enemy, mitigate  # noqa: E402
 from pob2opt.domain.identity import content_hash  # noqa: E402
 from pob2opt.evaluation import client_score as cs  # noqa: E402
@@ -91,6 +91,22 @@ def test_percent_break_uses_the_damage_after_the_armour():
     assert model.break_amounts(inp, HIT, ENEMY, RULES, SNAP, "rare")[0] == pytest.approx(dealt / 2)
 
 
+def test_percent_break_meets_the_enemy_the_other_debuffs_leave():
+    hit = replace(HIT, average={"physical": F(100), "fire": F(100)})
+    foe = Enemy(armour=1000, resistances=(("fire", 40),))
+
+    def per_hit(*pairs, hit=hit):
+        rows = [("support:t", s, v) for s, v in (("armour_break_damage_%_dealt_as_armour_break", 100), *pairs)]
+        return model.dimensions(model.read_stats(rows, attack=True), hit, foe, RULES, SNAP, "normal")[1]["armour_break"]["per_hit"] / 3
+    assert per_hit() == pytest.approx(50 + 60)  # half reduced by the armour, 40% resisted
+    assert per_hit(("base_inflict_fire_exposure_on_hit_%_chance", 100)) == pytest.approx(50 + 90, rel=0.01)
+    assert per_hit(("base_reduce_enemy_fire_resistance_%", 30)) == pytest.approx(50 + 90)
+    assert per_hit(("chance_to_crush_on_hit_%", 100)) == pytest.approx(65 + 60, rel=0.01)
+    assert per_hit(("chance_to_intimidate_on_hit_%", 100)) == pytest.approx(1.1 * 110, rel=0.01)
+    own = replace(hit, own=model.DebuffedEnemy(penetration=(("fire", 10),), crit_penetration=(("fire", 20),)))
+    assert per_hit(hit=own) == pytest.approx(50 + 70)
+
+
 def test_the_cycle_is_the_fill_then_the_duration():
     c = cycle(("apply_X_armour_break_on_hit", 100))
     assert c["hits_to_break"] == 10 and c["fill_s"] == pytest.approx(10 / 1.8) and c["broken_s"] == 15
@@ -105,7 +121,10 @@ def test_the_cycle_is_the_fill_then_the_duration():
 def test_a_long_fill_keeps_the_mean_armour():
     c = cycle(("apply_X_armour_break_on_hit", 1))
     assert c["hits_to_break"] == 1000 and len(c["steps"]) <= model.MAX_STEPS
-    assert float(sum(c["steps"]) / len(c["steps"])) == pytest.approx(500.5, rel=0.01)
+    assert float(sum(c["steps"]) / len(c["steps"])) == pytest.approx(500.5)
+    c = cycle(("apply_X_armour_break_on_hit", 100), enemy=Enemy(armour=6500))
+    assert c["hits_to_break"] == 65 and len(c["steps"]) == 64  # the hits do not divide into equal groups
+    assert float(sum(c["steps"]) / len(c["steps"])) == pytest.approx(3300)
 
 
 def test_fully_broken_armour_gives_no_armour_and_25_percent_more_physical_damage():
@@ -175,6 +194,19 @@ def test_a_treated_resistance_is_not_penetrated_and_goes_before_an_ignored_one()
     assert dealt(("hits_ignore_enemy_fire_resistance", 1), dimension=negated) == 100
 
 
+def test_negation_takes_the_final_resistance_and_keeps_the_maximum():
+    hit = {"fire": F(100)}
+
+    def dealt(resistance, points=0, pen=()):
+        foe = model.enemy_in(Enemy(resistances=(("fire", resistance),)), (model.Option(1.0, negated=True),), pen)
+        return mitigate(hit, buffs.apply_enemy(foe, (("fire", points),) if points else ()), RULES)["fire"]
+    assert dealt(-80) == 25 and dealt(-200) == 25  # +75, the maximum
+    assert dealt(40) == 140 and dealt(40, points=30) == 110 and dealt(20, points=30) == 90  # points taken off later count first
+    assert dealt(-80, pen=(("fire", 30),)) == 55  # penetration comes after
+    exposed = (model.Option(1.0, negated=True), model.Option(1.0, exposure=(("elemental", 10),)))
+    assert mitigate(hit, model.enemy_in(Enemy(resistances=(("fire", 40),)), exposed), RULES)["fire"] == 130
+
+
 # ---- the score
 
 def test_it_needs_the_snapshot_and_changes_nothing_else():
@@ -219,6 +251,64 @@ def test_consuming_broken_armour_and_a_declared_state_are_refused():
         model.Scenario("boss")
 
 
+@pytest.mark.parametrize("declared", [{"conditions": frozenset({"against Enemies with Fully Broken Armour"})},
+                                      {"conditions": frozenset({"against Blinded Enemies"})}, {"counts": {model.BROKEN_TENTHS: 10}}])
+def test_a_condition_the_states_give_is_refused_from_the_build(declared):
+    out = scorer().score_debuffs(build(supports=(("SupWorded", 1),), **declared), profile(), scenario(("apply_X_armour_break_on_hit", 100)))
+    assert out.status == "refused" and "condition this model computes" in out.reasons[0]
+
+
+# ---- the supports this model reads
+
+COSTLY = {**v3_entry("SupCostly", ("fire_damage_+%", "Damage", "INC", 1, ("fire",), (), (), None)), "cost_pct": 120}
+
+
+def v4_scorer(cost=100, **kw):
+    engine, costs = attack_engine((COSTLY,), "v4")
+    engine.skill_tags = lambda skill: {"Attack", "Hit"}
+    engine._timed._costs = {k: replace(c, amount=cost) for k, c in engine._timed._costs.items()}
+    s = cs.ClientScorer(engine, costs, None, {"damage": "t"}, cs.THRESHOLD, **kw)
+    s.debuffs = SNAP
+    return s
+
+
+def test_a_support_read_here_costs_what_the_client_states():
+    def cost(*supports, **kw):
+        out = v4_scorer(**kw).score_debuffs(build(supports=tuple((s, 1) for s in supports)), profile())
+        assert out.status == "scored", out.reasons
+        return out.cost
+    pen, blind = "SupportFirePenetrationPlayerTwo", "SupportBlindPlayerTwo"
+    assert cost()["per_use"] == 100
+    assert cost("SupCostly")["per_use"] == cost(pen)["per_use"] == 120  # the hit model's own support and one read here
+    assert cost(pen, blind)["per_use"] == 132 and cost(pen, "SupCostly")["per_use"] == 144
+    assert cost("SupportArmourDemolisherPlayer")["per_use"] == 100
+    assert cost(pen)["per_use_without_supports"] == 100
+    plain, more = cost(mana=True)["mana"], cost(pen, mana=True)["mana"]
+    assert more["cost_per_second"] == pytest.approx(1.2 * plain["cost_per_second"])
+
+
+def test_an_impossible_support_set_is_refused():
+    def reason(*supports, prohibited=False):
+        s = v4_scorer()
+        s.replay.takes_supports = lambda skill, level: not prohibited
+        out = s.score_debuffs(build(supports=supports), profile())
+        assert out.status == "refused"
+        return out.reasons[0]
+    one, two, three = ("SupportArmourDemolisherPlayer", 1), ("SupportArmourDemolisherPlayerTwo", 1), ("SupportUruksSmeltingPlayer", 1)
+    for pair in ((one, two), (one, three), (two, three)):
+        assert "one support of the category ArmourDemolisher" in reason(*pair)
+    assert "category Blind" in reason(("SupportBlindPlayer", 1), ("SupportBlindPlayerTwo", 1))  # the other one is the hit model's
+    assert "cannot be supported" in reason(one, prohibited=True)
+    assert "no level 2" in reason((one[0], 2))
+
+
+def test_the_skill_of_the_engine_says_whether_it_takes_supports():
+    engine = v4_scorer().replay
+    assert engine.takes_supports("fire", 1)
+    engine._meta["fire", 1] = {**engine._meta["fire", 1], "prohibited": True}
+    assert not engine.takes_supports("fire", 1)
+
+
 # ---- every claimed stat moves the score
 
 BASE = (("apply_X_armour_break_on_hit", 40), ("chance_to_crush_on_hit_%", 10), ("base_inflict_cold_exposure_on_hit_%_chance", 10),
@@ -258,7 +348,8 @@ def test_every_claimed_stat_moves_the_score(stat):
 # ---- the coverage claims
 
 def test_the_claims_are_disjoint_and_say_why_they_are_partial():
-    modeled, declared, partial = model.claims(), model.declared_claims(), model.partial_claims()
+    modeled, declared, partial = {**model.claims(), **model.round3_claims()}, model.declared_claims(), model.partial_claims()
+    assert not set(model.claims()) & set(model.PENETRATION)  # round 3 applies them, not this model
     assert not set(modeled) & set(partial) and not set(modeled) & set(declared) and not set(partial) & set(declared)
     assert all(why for _, why in partial.values())
     scoped = {s for s, (_, scope) in catalog.VOCAB.items() if scope in ("attack", "spell", "local")}
@@ -278,7 +369,7 @@ def test_a_skill_the_hit_model_refuses_is_partial():
 
 def test_the_real_client_run_moved_every_claimed_stat():
     real = json.loads((ROOT / "docs" / "evidence" / "enemy-debuffs" / "real-score.json").read_text(encoding="utf-8"))
-    assert set(real["stats"]) == {*model.claims(), *model.declared_claims()} and all(v["moved"] for v in real["stats"].values())
+    assert set(real["stats"]) == {*model.claims(), *model.round3_claims(), *model.declared_claims()} and all(v["moved"] for v in real["stats"].values())
     scored = {e for e, v in real["skills"].items() if v["status"] == "scored" and v["consumed"]}
     assert scored == set(model.SCORED_SKILLS)
     assert {e for e, v in real["supports"].items() if v["status"] != "scored"} == set(model.SUPPORT_PARTIAL)

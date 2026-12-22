@@ -4,7 +4,7 @@ Spec: `docs/specs/enemy-debuffs.md`. Steam build 27491293.
 
 | File | What |
 |---|---|
-| `snapshot.json` | `catalog.debuffs/1`: popup numbers, rarity modifiers, 920 skill rows and 12 supports. Hash `9bc30167b4cd12d7b9569afe99301d56092fc507cdfaf00b1791ae4f4e76d6d7` |
+| `snapshot.json` | `catalog.debuffs/1`: popup numbers, rarity modifiers, 920 skill rows, 12 supports with their cost per level, 7 support categories. Hash `5a5c78bce15fd116ca77aa4fe1b27f4384d1b43ec7fc94c46fb45d23ff5a83c2` |
 | `real-score.json` | `scripts/check_debuffs_score.py`: each claimed stat on a client mod or passive node, each support, each skill |
 | `exe-stats.json` | `scripts/check_debuffs_exe.py`: what the stat index of the executable (#374) holds for 111 stats: index, status, functions that read it |
 
@@ -18,13 +18,14 @@ python scripts/check_debuffs_exe.py --index <stat_index.sqlite> --json docs/evid
 ## Real client run
 
 A level 90 Warrior, Boneshatter level 20 with a mace and the largest added damage of each type, against the natural level 82 monster (5375
-armour, 40% resistances, rare). All 54 stats the model claims as modeled or declared move the score: 41 on a client mod or passive node, 9 as the row of a
+armour, 40% resistances, rare). All 54 stats claimed as modeled or declared move the score (4 of them, penetration, through round 3): 41 on a client mod or passive node, 9 as the row of a
 skill or support that holds them, 4 only as a declared row, because no mod, node or scored support holds them (the cold and the lightning "also
 applies to" stats, the chaos percent break, the support Sunder). Those four count no unit on the coverage map. "Moves" is a relative change above 1e-9 of the dps
 or of the time to death. Examples: the fire exposure chance of a unique mod 5.2%, the crit break of another 15.9%.
 
 Skills that hold one of the stats: 18. The hit model scores three of them (Armour Breaker, Redirection, Sunder); the others are refused with
 every weapon tried and are counted partial. Supports: 10 of 12 are scored; Exposing Cry needs a Warcry and Styrn's Ferocity a shield attack.
+A use of Boneshatter costs 60, 72 with a penetration support and 66 with Blind II (`cost_per_use`).
 
 ## No client code by name
 

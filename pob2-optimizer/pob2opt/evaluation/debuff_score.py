@@ -9,7 +9,6 @@ from dataclasses import dataclass, field, replace
 from fractions import Fraction
 
 from ..combat import debuffs as model, incoming, modifiers, round3, support_eligibility
-from ..combat.mitigation import for_hit, mitigate
 from ..domain.identity import content_hash
 
 NOT_MODELLED = (
@@ -22,9 +21,10 @@ NOT_MODELLED = (
 
 @dataclass(frozen=True)
 class DebuffScore:
-    """community: the `Score` without the debuffs (and without the supports only this model reads, `supports`). dps: the mean over the
+    """community: the `Score` without the debuffs (and without the supports only this model reads, `supports`, and their cost). dps: the mean over the
     joint states. debuffs: what each debuff is and its uptime. survival: time to death with the enemy's weakened hits (None when the
-    profile has no hit rate). states: joint states and distinct scorings. consumed, skipped, moved, coverage: as in `ElementalScore`."""
+    profile has no hit rate). cost: what a use costs with the supports' cost multipliers, and the mana report of a scorer with `mana=True`;
+    no score limits dps by mana. states: joint states and distinct scorings. consumed, skipped, moved, coverage: as in `ElementalScore`."""
 
     community: object
     status: str = "scored"
@@ -43,6 +43,7 @@ class DebuffScore:
     reasons: tuple = ()
     rule: str = ""
     digest: str = ""
+    cost: dict = field(default_factory=dict)
 
     def as_dict(self):
         out = {k: _plain(getattr(self, k)) for k in self.__dataclass_fields__ if k != "community"}
@@ -61,38 +62,58 @@ def _plain(x):
     return x
 
 
-def _own_supports(snapshot, build, tags):
-    """(supports left to the hit model, [(source, stat, value)], ids read here). A support whose every stat is in the vocabulary is read
-    here after its type check (the client's allowed and excluded skill types)."""
-    left, rows, ids = [], [], []
+@dataclass(frozen=True)
+class _Seen(model.DebuffedEnemy):
+    """The enemy as it is, that keeps every version of itself the hit model makes (`log`): the hit's own rows (`with_hit`), then the
+    build's buffs and curses (`buffs.apply_enemy`)."""
+
+    log: list = field(default_factory=list, compare=False, repr=False)
+
+    def __post_init__(self):
+        super().__post_init__()
+        self.log.append(self)
+
+    def own(self):
+        """What the build's own rows do to the enemy (`HitFacts.own`), None when nothing."""
+        log = tuple(self.log)
+        return replace(log[1], exposure=log[-1].exposure) if len(log) > 1 else None
+
+
+def _own_supports(snapshot, build, tags, supportable):
+    """(supports left to the hit model, [(source, stat, value)], ids read here, their cost multiplier in percent). A support whose every
+    stat is in the vocabulary is read here, after the checks the hit model makes of a support: the skill can be supported, and its types
+    are allowed. Two supports of one category (`families`) are refused, whoever reads them."""
+    left, rows, ids, cost = [], [], [], Fraction(100)
+    worn = {sid for sid, _ in build.supports}
+    for family, members in snapshot["families"].items():
+        if len(worn & set(members)) > 1:
+            raise ValueError(f"a skill takes one support of the category {family}: " + ", ".join(sorted(worn & set(members))))
     for sid, level in build.supports:
         entry = snapshot["supports"].get(sid)
         if entry is None:
             left.append((sid, level))
             continue
+        if not supportable:
+            raise ValueError(f"{build.skill} cannot be supported")
         if (entry["excluded"] and support_eligibility.matches(entry["excluded"], tags)
                 or entry["allowed"] and not support_eligibility.matches(entry["allowed"], tags)):
             raise ValueError(f"{sid} cannot support {build.skill}: its skill types do not allow it")
         if sid in ids:
             raise ValueError(f"support {sid} is listed twice")
+        if level not in dict(entry["cost_pct"]):
+            raise ValueError(f"support {sid} has no level {level}")
+        cost = cost * dict(entry["cost_pct"])[level] / 100
         ids.append(sid)
         rows += [(f"support:{sid}", s, v) for s, v in entry["stats"].items()]
-    return tuple(left), rows, tuple(ids)
+    return tuple(left), rows, tuple(ids), cost
 
 
-def _facts(breakdown, enemy, rate, rules):
-    """`HitFacts` of a scored hit. The damage of the other types is scaled to what the replay dealt (penetration of the hit's own rows)."""
-    average = {t: (Fraction(lo) + Fraction(hi)) / 2 for t, lo, hi in breakdown.ranges}
-    crit, hit = Fraction(breakdown.crit_pct) / 100, Fraction(breakdown.hit_pct, 100)
-    mult = Fraction(breakdown.crit_multiplier)
-    if hit:
-        plain = mitigate(average, for_hit(enemy, False), rules)
-        heavy = mitigate({t: v * mult for t, v in average.items()}, for_hit(enemy, True), rules)
-        for t, dealt in breakdown.after:
-            mine = hit * ((1 - crit) * plain.get(t, 0) + crit * heavy.get(t, 0))
-            if t != "physical" and mine:
-                average[t] = model.num(average[t] * Fraction(dealt) / mine)
-    return model.HitFacts(average, mult, float(crit), float(hit), float(rate))
+def _facts(probe, own):
+    """`HitFacts` of a scored hit. own: `_Seen.own`."""
+    b = probe["breakdown"]
+    average = {t: (Fraction(lo) + Fraction(hi)) / 2 for t, lo, hi in b.ranges}
+    return model.HitFacts(average, Fraction(b.crit_multiplier), float(Fraction(b.crit_pct) / 100), float(Fraction(b.hit_pct, 100)),
+                          float(probe["ailment_hit"][4]), own)
 
 
 def _survival(pools, hit, dims, window_s, rules, community):
@@ -120,9 +141,9 @@ def score_debuffs(scorer, build, enemy, scenario=None):
     rule = scorer.rule + model.SUFFIX
     tags = scorer.replay.skill_tags(build.skill)
     attack = "Attack" in tags
-    probe, asked, refused = {}, set(), None
+    probe, asked, refused, cost = {}, set(), None, Fraction(100)
     try:
-        left, support_rows, ids = _own_supports(snap, build, set(tags))
+        left, support_rows, ids, cost = _own_supports(snap, build, set(tags), scorer.replay.takes_supports(build.skill, build.skill_level))
     except ValueError as exc:
         left, support_rows, ids, refused = build.supports, [], (), str(exc)
     build = replace(build, supports=left)
@@ -142,6 +163,9 @@ def score_debuffs(scorer, build, enemy, scenario=None):
     clash = sorted({round3.FULLY_BROKEN, round3.EXPOSURE, round3.INTIMIDATED} & set(stated))
     if clash:
         return refuse("the build declares an enemy state this model computes: " + ", ".join(clash))
+    clash = sorted(w for w in {*build.conditions, *build.counts} if w.casefold() in model.COMPUTED)
+    if clash:
+        return refuse("the build declares a condition this model computes: " + ", ".join(clash))
     skill = snap["skill_stats"].get((build.skill, build.skill_level, build.part), {})
     rows = (list(scorer.raw_stats(build)) + [(f"skill:{build.skill}", s, v) for s, v in skill.items()] + support_rows
             + [tuple(r) for r in scenario.stats])
@@ -149,8 +173,19 @@ def score_debuffs(scorer, build, enemy, scenario=None):
     if inp.refused:
         return refuse(*inp.refused)
     rarity = scenario.rarity or build.rarity.lower()
+    if cost != 100:
+        build = replace(build, cost_pct=build.cost_pct * cost / 100)
+    plain_cost, paid = probe["bound"].amount, community
+    seen_enemy = _Seen(enemy.enemy.armour, enemy.enemy.resistances, enemy.enemy.evasion)
+    if any(role.startswith("break_pct") for role in inp.sums) or cost != 100:  # the hit's own penetration, and the supports' cost
+        probe = {}
+        paid = scorer._score(build, replace(enemy, enemy=seen_enemy), probe)
+        if paid.status != "scored":
+            return refuse("the hit with its supports' cost was not scored", *paid.reasons)
+    cost = {"supports_pct": cost, "per_use": probe["bound"].amount, "per_use_without_supports": plain_cost,
+            **({"mana": paid.survival["mana"]} if "mana" in paid.survival else {})}
     try:
-        hit = _facts(probe["breakdown"], enemy.enemy, probe["ailment_hit"][4], scorer.rules)
+        hit = _facts(probe, seen_enemy.own())
         pools, ehit = probe["pools"], probe["enemy_hit"]
         met = incoming.taken_per_hit(pools, ehit, rules=scorer.rules)
         blocks = (ehit.hit_rate or 0.0) * (1 - met.evade_chance / 100) * met.block_chance / 100
@@ -164,7 +199,7 @@ def score_debuffs(scorer, build, enemy, scenario=None):
     for p, combo in states:
         words = frozenset(w for o in combo for w in o.words if w in asked)
         counts = {k: v for o in combo for k, v in o.counts if k in asked}
-        foe = model.enemy_in(enemy.enemy, combo, pen, as_, scorer.rules.monster_max_resist)
+        foe = model.enemy_in(enemy.enemy, combo, pen, as_)
         key = (foe, words, tuple(sorted(counts.items())))
         if key not in cache:
             got = scorer._score(replace(build, conditions=frozenset(build.conditions) | words, counts={**build.counts, **counts}),
@@ -181,5 +216,5 @@ def score_debuffs(scorer, build, enemy, scenario=None):
     out = DebuffScore(community, "scored", model.num(total) if len(states) > 1 else cache[key], community.dps, report,
                       _survival(pools, ehit, dims, enemy.window_s, scorer.rules, community.survival),
                       {"joint": len(states), "scored": len(cache)}, ids, tuple(consumed), tuple(skipped), moved, coverage,
-                      coverage >= scorer.threshold, NOT_MODELLED, (), rule)
+                      coverage >= scorer.threshold, NOT_MODELLED, (), rule, cost=cost)
     return replace(out, digest=content_hash(out.as_dict()))

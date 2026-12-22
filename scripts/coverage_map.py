@@ -530,7 +530,7 @@ def debuff_claims(kept):
     """({stat id: (status, reader, reason)} of mods and passives, {(skill, stat): ...}, {(support, stat): ...}) of the opt-in enemy debuffs
     (`combat.debuffs`, `ClientScorer.score_debuffs`, #378). `kept` is the collection's "debuffs"."""
     from pob2opt.combat import debuffs
-    own = {s: ("modeled", r, "") for s, r in debuffs.claims().items()}
+    own = {s: ("modeled", r, "") for s, r in {**debuffs.claims(), **debuffs.round3_claims()}.items()}
     own.update({s: ("modeled_declared", r + "; scenario input declared", "") for s, r in debuffs.declared_claims().items()})
     own.update({s: ("partial", *v) for s, v in debuffs.partial_claims().items()})
     return own, debuffs.skill_claims(kept), debuffs.support_claims(kept)
