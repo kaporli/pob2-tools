@@ -138,6 +138,8 @@ class Read:
         if not isinstance(enemy, mitigation.Enemy):
             raise ValueError("penetration needs an Enemy")
         if not isinstance(enemy, DebuffedEnemy):
+            if extra := {f.name for f in fields(enemy)} - {f.name for f in fields(DebuffedEnemy)}:
+                raise ValueError("conversion and penetration model: the enemy's " + ", ".join(sorted(extra)) + " is not combined with it")
             enemy = DebuffedEnemy(**{f.name: getattr(enemy, f.name) for f in fields(enemy)})
 
         def types(role):

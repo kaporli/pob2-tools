@@ -49,7 +49,7 @@ before it halves, so an odd block chance gives a little more there.
 | Critical hits only: Zealotry's penetration. | 0x27c7920 |
 | Ignored elemental and chaos resistance: 0, also when it was negative, which lowers the damage. | 0x27bfdd0, 0x27bfdf0, 0x27bfe10; popup `IgnoreResistances`: the damage "cannot be modified in any way" by the resistance |
 | Exception: the stats that say "non-negative" or "positive" leave a negative resistance as it is (critical hits, Frozen enemies). | their descriptions |
-| Chance to treat resistance as inverted: the chances add up to one chance for fire, cold and lightning together. | 0x272ddb0 |
+| Chance to treat resistance as inverted: the chances add up to one chance. That it holds for fire, cold and lightning together is the rule of the debuffs model (#378). | 0x272ddb0 (the sum only) |
 
 0x2804150 calculates `estimate_mitigated_main_hand_minimum_fire_damage`, a tooltip estimate against an enemy with 0 resistance. It uses the lower of the
 floor (0 or -50) and minus the penetration (compare and conditional move at 0x28042e3), so 30% penetration shows 30% more damage. That contradicts the client's own text for a real enemy; the text is

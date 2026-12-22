@@ -3,7 +3,7 @@
 import copy
 import json
 import sys
-from dataclasses import replace
+from dataclasses import dataclass, replace
 from fractions import Fraction as F
 from pathlib import Path
 
@@ -267,6 +267,12 @@ def test_an_enemy_with_debuffs_keeps_its_state():
     assert mitigation.mitigate({"fire": 100}, got, RULES)["fire"] == 70 * F(135, 100)
     assert read(("non_skill_base_all_damage_%_to_gain_as_fire", 10)).enemy(broken) is broken
 
+    @dataclass(frozen=True)
+    class Other(PenEnemy):
+        unknown: int = 0
+    with pytest.raises(ValueError, match="unknown"):
+        read(("base_reduce_enemy_fire_resistance_%", 15)).enemy(Other())
+
 
 # ---------------------------------------------------------------- the engine
 
@@ -407,6 +413,10 @@ def test_a_stat_both_models_read_counts_once():
     assert both((109, 102)).dps == both(enemy=fire(0)).dps and both((109, 110)).dps == both().dps
     seen = [r[:2] for r in both((105, 106)).consumed + both((105, 106)).community.applied]
     assert sorted(seen) == sorted(set(seen))
+
+
+def test_the_debuff_score_leaves_only_stats_this_model_reads():
+    assert len(debuffs.HIT_RULES) == 5 and set(debuffs.HIT_RULES) <= set(dc.VOCAB)
 
 
 def test_the_negation_is_one_state_of_the_debuffs():
