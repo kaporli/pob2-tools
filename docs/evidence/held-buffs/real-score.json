@@ -1,0 +1,1372 @@
+{
+ "rows": {
+  "arc": {
+   "buffs": [],
+   "community_dps": 305.2,
+   "dps": 305.2,
+   "ehp": 879.485680888,
+   "held_buffs": null,
+   "mana": {},
+   "minion_dps": null,
+   "states": 1,
+   "status": "scored",
+   "using_share": 0.0
+  },
+  "arc ArchmagePlayer": {
+   "buffs": [
+    {
+     "buff": "ArchmagePlayer",
+     "extra_mana_cost": 27,
+     "gain_percent": 16,
+     "uptime": 1
+    }
+   ],
+   "community_dps": 305.2,
+   "dps": 354.032,
+   "ehp": 879.485680888,
+   "held_buffs": null,
+   "mana": {
+    "cost_per_second": "1080/11",
+    "cost_per_use": 108,
+    "extra_base_cost": 27
+   },
+   "minion_dps": null,
+   "states": 1,
+   "status": "scored",
+   "using_share": 0.0
+  },
+  "arc ArchonOfChayulaPlayer": {
+   "buffs": [
+    {
+     "buff": "ArchonOfChayulaPlayer",
+     "left_out": "the hits deal no Chaos damage, so it gathers no Glory"
+    }
+   ],
+   "community_dps": 305.2,
+   "dps": 305.2,
+   "ehp": 879.485680888,
+   "held_buffs": null,
+   "mana": {},
+   "minion_dps": null,
+   "states": 1,
+   "status": "scored",
+   "using_share": 0.0
+  },
+  "arc ArcticTombPlayer": {
+   "buffs": [
+    {
+     "buff": "ArcticTombPlayer",
+     "mean_stages": "202797746403/500000000000",
+     "more": 4
+    }
+   ],
+   "community_dps": 305.2,
+   "dps": 305.2,
+   "ehp": 879.485680888,
+   "held_buffs": null,
+   "mana": {},
+   "minion_dps": null,
+   "states": 1,
+   "status": "scored",
+   "using_share": 0.0
+  },
+  "arc AttritionPlayer": {
+   "buffs": [
+    {
+     "buff": "AttritionPlayer",
+     "mean_more_damage": "2"
+    }
+   ],
+   "community_dps": 305.2,
+   "dps": 311.304,
+   "ehp": 879.485680888,
+   "held_buffs": null,
+   "mana": {},
+   "minion_dps": null,
+   "states": 1,
+   "status": "scored",
+   "using_share": 0.0
+  },
+  "arc BlessingOfLunarisPlayer": {
+   "buffs": [
+    {
+     "buff": "BlessingOfLunarisPlayer",
+     "duration_s": "10",
+     "ready_s": "20",
+     "uptime": "1/2",
+     "use_s": "1"
+    }
+   ],
+   "community_dps": 305.2,
+   "dps": 366.7741,
+   "ehp": 879.485680888,
+   "held_buffs": null,
+   "mana": {},
+   "minion_dps": null,
+   "states": 2,
+   "status": "scored",
+   "using_share": 0.05
+  },
+  "arc ChargeRegulationPlayer": {
+   "buffs": [
+    {
+     "buff": "ChargeRegulationPlayer",
+     "charges": {
+      "endurance": 3,
+      "frenzy": 3,
+      "power": 3
+     },
+     "uptime": 1
+    }
+   ],
+   "community_dps": 305.2,
+   "dps": 372.18429849519134,
+   "ehp": 879.485680888,
+   "held_buffs": null,
+   "mana": {},
+   "minion_dps": null,
+   "states": 1,
+   "status": "scored",
+   "using_share": 0.0
+  },
+  "arc ChargedStaffPlayer": {
+   "buffs": [
+    {
+     "buff": "ChargedStaffPlayer",
+     "duration_s": "18",
+     "left_out": "using it lowers the damage per second",
+     "ready_s": "0",
+     "uptime": "1",
+     "use_s": "3/4"
+    }
+   ],
+   "community_dps": 305.2,
+   "dps": 305.2,
+   "ehp": 879.485680888,
+   "held_buffs": null,
+   "mana": {},
+   "minion_dps": null,
+   "states": 1,
+   "status": "scored",
+   "using_share": 0.0
+  },
+  "arc ElementalConfluxPlayer": {
+   "buffs": [
+    {
+     "buff": "ElementalConfluxPlayer",
+     "more_of_one_element": 59,
+     "uptime": 1
+    }
+   ],
+   "community_dps": 305.2,
+   "dps": 365.22266666666667,
+   "ehp": 879.485680888,
+   "held_buffs": null,
+   "mana": {},
+   "minion_dps": null,
+   "states": 3,
+   "status": "scored",
+   "using_share": 0.0
+  },
+  "arc PinnacleOfPowerPlayer": {
+   "buffs": [
+    {
+     "buff": "PinnacleOfPowerPlayer",
+     "duration_s": "12",
+     "ready_s": "4",
+     "uptime": "1",
+     "use_s": "0"
+    }
+   ],
+   "community_dps": 305.2,
+   "dps": 442.54,
+   "ehp": 879.485680888,
+   "held_buffs": null,
+   "mana": {},
+   "minion_dps": null,
+   "states": 1,
+   "status": "scored",
+   "using_share": 0.0
+  },
+  "arc PyromanticPactPlayer": {
+   "buffs": [
+    {
+     "buff": "PyromanticPactPlayer",
+     "extra_mana_cost": 54,
+     "gain_percent": 32,
+     "uptime": 1
+    }
+   ],
+   "community_dps": 305.2,
+   "dps": 402.864,
+   "ehp": 879.485680888,
+   "held_buffs": null,
+   "mana": {
+    "cost_per_second": "1350/11",
+    "cost_per_use": 135,
+    "extra_base_cost": 54
+   },
+   "minion_dps": null,
+   "states": 1,
+   "status": "scored",
+   "using_share": 0.0
+  },
+  "arc ShockAndAwePlayer": {
+   "buffs": [
+    {
+     "buff": "ShockAndAwePlayer",
+     "duration_s": "10",
+     "left_out": "using it lowers the damage per second",
+     "ready_s": "7137930/763",
+     "uptime": "763/713793",
+     "use_s": "3/4"
+    }
+   ],
+   "community_dps": 305.2,
+   "dps": 305.2,
+   "ehp": 879.485680888,
+   "held_buffs": null,
+   "mana": {},
+   "minion_dps": null,
+   "states": 1,
+   "status": "scored",
+   "using_share": 0.0
+  },
+  "arc SupportArbitersIgnitionPlayer": {
+   "buffs": [
+    {
+     "buff": "archon:elemental",
+     "left_out": "gain_archon_elemental_when_you_ignite_enemy_chance_%: the hits do not Ignite"
+    }
+   ],
+   "community_dps": 305.2,
+   "dps": 305.2,
+   "ehp": 879.485680888,
+   "held_buffs": null,
+   "mana": {},
+   "minion_dps": null,
+   "states": 1,
+   "status": "scored",
+   "using_share": 0.0
+  },
+  "arc SupportArcaneSurgePlayer": {
+   "buffs": [
+    {
+     "buff": "SupportArcaneSurgePlayer",
+     "every_s": "539/225",
+     "uptime": "1"
+    }
+   ],
+   "community_dps": 305.2,
+   "dps": 350.9799042782079,
+   "ehp": 879.485680888,
+   "held_buffs": null,
+   "mana": {},
+   "minion_dps": null,
+   "states": 1,
+   "status": "scored",
+   "using_share": 0.0
+  },
+  "arc SupportCombustionPlayer": {
+   "buffs": [
+    {
+     "basis": "declared",
+     "buff": "SupportCombustionPlayer",
+     "duration_s": "8",
+     "event": "kill_ignited",
+     "event_rate": "1/2",
+     "uptime": "1"
+    }
+   ],
+   "community_dps": 305.2,
+   "dps": 305.2,
+   "ehp": 879.485680888,
+   "held_buffs": null,
+   "mana": {},
+   "minion_dps": null,
+   "states": 1,
+   "status": "scored",
+   "using_share": 0.0
+  },
+  "arc SupportIceBitePlayer": {
+   "buffs": [
+    {
+     "basis": "",
+     "buff": "SupportIceBitePlayer",
+     "duration_s": "9",
+     "event": "freeze",
+     "event_rate": null,
+     "left_out": "no cold damage",
+     "uptime": "0"
+    }
+   ],
+   "community_dps": 305.2,
+   "dps": 305.2,
+   "ehp": 879.485680888,
+   "held_buffs": null,
+   "mana": {},
+   "minion_dps": null,
+   "states": 1,
+   "status": "scored",
+   "using_share": 0.0
+  },
+  "arc SupportIceBitePlayerTwo": {
+   "buffs": [
+    {
+     "basis": "",
+     "buff": "SupportIceBitePlayerTwo",
+     "duration_s": "9",
+     "event": "freeze",
+     "event_rate": null,
+     "left_out": "no cold damage",
+     "uptime": "0"
+    }
+   ],
+   "community_dps": 305.2,
+   "dps": 305.2,
+   "ehp": 879.485680888,
+   "held_buffs": null,
+   "mana": {},
+   "minion_dps": null,
+   "states": 1,
+   "status": "scored",
+   "using_share": 0.0
+  },
+  "arc SupportInnervatePlayer": {
+   "buffs": [
+    {
+     "basis": "elemental ailment model",
+     "buff": "SupportInnervatePlayer",
+     "duration_s": "5",
+     "event": "shock_or_electrocute",
+     "event_rate": "763/713030",
+     "uptime": "533925269/100000000000"
+    }
+   ],
+   "community_dps": 305.2,
+   "dps": 305.607384980247,
+   "ehp": 879.485680888,
+   "held_buffs": null,
+   "mana": {},
+   "minion_dps": null,
+   "states": 2,
+   "status": "scored",
+   "using_share": 0.0
+  },
+  "arc SupportOverpoweringFuryPlayer": {
+   "buffs": [
+    {
+     "basis": "stun model",
+     "buff": "SupportOverpoweringFuryPlayer",
+     "duration_s": "5",
+     "event": "heavy_stun",
+     "event_rate": "50000000/402201771403",
+     "uptime": "250000000/402201771403"
+    }
+   ],
+   "community_dps": 305.2,
+   "dps": 305.2118566111317,
+   "ehp": 879.485680888,
+   "held_buffs": null,
+   "mana": {},
+   "minion_dps": null,
+   "states": 2,
+   "status": "scored",
+   "using_share": 0.0
+  },
+  "arc SupportPracticalMagicPlayer": {
+   "buffs": [
+    {
+     "basis": "stun model",
+     "buff": "SupportPracticalMagicPlayer",
+     "duration_s": "8",
+     "event": "heavy_stun",
+     "event_rate": "50000000/402201771403",
+     "uptime": "400000000/402201771403"
+    }
+   ],
+   "community_dps": 305.2,
+   "dps": 305.24552938674566,
+   "ehp": 879.485680888,
+   "held_buffs": null,
+   "mana": {},
+   "minion_dps": null,
+   "states": 2,
+   "status": "scored",
+   "using_share": 0.0
+  },
+  "arc SupportPracticalMagicPlayerTwo": {
+   "buffs": [
+    {
+     "basis": "stun model",
+     "buff": "SupportPracticalMagicPlayerTwo",
+     "duration_s": "8",
+     "event": "heavy_stun",
+     "event_rate": "50000000/402201771403",
+     "uptime": "400000000/402201771403"
+    }
+   ],
+   "community_dps": 305.2,
+   "dps": 305.3214116979884,
+   "ehp": 879.485680888,
+   "held_buffs": null,
+   "mana": {},
+   "minion_dps": null,
+   "states": 2,
+   "status": "scored",
+   "using_share": 0.0
+  },
+  "arc SupportThrillOfTheKillPlayer": {
+   "buffs": [
+    {
+     "basis": "declared",
+     "buff": "SupportThrillOfTheKillPlayer",
+     "duration_s": "8",
+     "event": "cull_shocked",
+     "event_rate": "1/10",
+     "uptime": "4/5"
+    }
+   ],
+   "community_dps": 305.2,
+   "dps": 366.24,
+   "ehp": 879.485680888,
+   "held_buffs": null,
+   "mana": {},
+   "minion_dps": null,
+   "states": 2,
+   "status": "scored",
+   "using_share": 0.0
+  },
+  "arc SupportThrillOfTheKillPlayerTwo": {
+   "buffs": [
+    {
+     "basis": "declared",
+     "buff": "SupportThrillOfTheKillPlayerTwo",
+     "duration_s": "8",
+     "event": "cull_shocked",
+     "event_rate": "1/10",
+     "uptime": "4/5"
+    }
+   ],
+   "community_dps": 305.2,
+   "dps": 366.24,
+   "ehp": 879.485680888,
+   "held_buffs": null,
+   "mana": {},
+   "minion_dps": null,
+   "states": 2,
+   "status": "scored",
+   "using_share": 0.0
+  },
+  "arc TimeOfNeedPlayer": {
+   "buffs": [
+    {
+     "buff": "TimeOfNeedPlayer",
+     "every_s": "81/10",
+     "life": 628,
+     "life_per_s": "6280/81"
+    }
+   ],
+   "community_dps": 305.2,
+   "dps": 305.2,
+   "ehp": 879.485680888,
+   "held_buffs": {
+    "died_at_s": 1.4,
+    "life_left": 0.0,
+    "life_per_s": 77.5308641975
+   },
+   "mana": {},
+   "minion_dps": null,
+   "states": 1,
+   "status": "scored",
+   "using_share": 0.0
+  },
+  "arc TrinityPlayer": {
+   "buffs": [
+    {
+     "buff": "TrinityPlayer",
+     "mean_affinity": {
+      "lightning": "100"
+     },
+     "mean_steps": "3",
+     "more_elemental": "18"
+    }
+   ],
+   "community_dps": 305.2,
+   "dps": 360.136,
+   "ehp": 879.485680888,
+   "held_buffs": null,
+   "mana": {},
+   "minion_dps": null,
+   "states": 1,
+   "status": "scored",
+   "using_share": 0.0
+  },
+  "arc UnboundAvatarPlayer": {
+   "buffs": [
+    {
+     "buff": "UnboundAvatarPlayer",
+     "duration_s": "99/10",
+     "ready_s": "713105537/7630",
+     "uptime": "75537/713105537",
+     "use_s": "0"
+    }
+   ],
+   "community_dps": 305.2,
+   "dps": 305.2161644323342,
+   "ehp": 879.485680888,
+   "held_buffs": null,
+   "mana": {},
+   "minion_dps": null,
+   "states": 2,
+   "status": "scored",
+   "using_share": 0.0
+  },
+  "arc WindDancerPlayer": {
+   "buffs": [
+    {
+     "buff": "WindDancerPlayer",
+     "mean_stages": "125444234511/500000000000",
+     "more": 3
+    }
+   ],
+   "community_dps": 305.2,
+   "dps": 305.2,
+   "ehp": 879.485680888,
+   "held_buffs": null,
+   "mana": {},
+   "minion_dps": null,
+   "states": 1,
+   "status": "scored",
+   "using_share": 0.0
+  },
+  "arc archon elemental": {
+   "buffs": [
+    {
+     "buff": "archon:elemental",
+     "duration_s": "10",
+     "percent": 25,
+     "recovery_s": "20",
+     "source": "declared",
+     "uptime": "1/3",
+     "wait_s": "0"
+    }
+   ],
+   "community_dps": 305.2,
+   "dps": 330.6333333333333,
+   "ehp": 879.485680888,
+   "held_buffs": null,
+   "mana": {},
+   "minion_dps": "1000",
+   "states": 2,
+   "status": "scored",
+   "using_share": 0.0
+  },
+  "arc archon flame": {
+   "buffs": [
+    {
+     "buff": "archon:flame",
+     "duration_s": "10",
+     "percent": 25,
+     "recovery_s": "20",
+     "source": "declared",
+     "uptime": "1/3",
+     "wait_s": "0"
+    }
+   ],
+   "community_dps": 305.2,
+   "dps": 330.6333333333333,
+   "ehp": 879.485680888,
+   "held_buffs": null,
+   "mana": {},
+   "minion_dps": "1000",
+   "states": 2,
+   "status": "scored",
+   "using_share": 0.0
+  },
+  "arc archon ice": {
+   "buffs": [
+    {
+     "buff": "archon:ice",
+     "duration_s": "10",
+     "percent": 25,
+     "recovery_s": "20",
+     "source": "declared",
+     "uptime": "1/3",
+     "wait_s": "0"
+    }
+   ],
+   "community_dps": 305.2,
+   "dps": 330.6333333333333,
+   "ehp": 879.485680888,
+   "held_buffs": null,
+   "mana": {},
+   "minion_dps": "1000",
+   "states": 2,
+   "status": "scored",
+   "using_share": 0.0
+  },
+  "arc archon lightning": {
+   "buffs": [
+    {
+     "buff": "archon:lightning",
+     "duration_s": "10",
+     "percent": 25,
+     "recovery_s": "20",
+     "source": "declared",
+     "uptime": "1/3",
+     "wait_s": "0"
+    }
+   ],
+   "community_dps": 305.2,
+   "dps": 330.6333333333333,
+   "ehp": 879.485680888,
+   "held_buffs": null,
+   "mana": {},
+   "minion_dps": "1000",
+   "states": 2,
+   "status": "scored",
+   "using_share": 0.0
+  },
+  "arc archon nature": {
+   "buffs": [
+    {
+     "buff": "archon:nature",
+     "duration_s": "10",
+     "percent": 25,
+     "recovery_s": "20",
+     "source": "declared",
+     "uptime": "1/3",
+     "wait_s": "0"
+    }
+   ],
+   "community_dps": 305.2,
+   "dps": 305.2,
+   "ehp": 879.485680888,
+   "held_buffs": null,
+   "mana": {},
+   "minion_dps": "1000",
+   "states": 2,
+   "status": "scored",
+   "using_share": 0.0
+  },
+  "arc archon undeath": {
+   "buffs": [
+    {
+     "buff": "archon:undeath",
+     "duration_s": "10",
+     "percent": 25,
+     "recovery_s": "20",
+     "source": "declared",
+     "uptime": "1/3",
+     "wait_s": "0"
+    }
+   ],
+   "community_dps": 305.2,
+   "dps": 305.2,
+   "ehp": 879.485680888,
+   "held_buffs": null,
+   "mana": {},
+   "minion_dps": "3250/3",
+   "states": 2,
+   "status": "scored",
+   "using_share": 0.0
+  },
+  "staff": {
+   "buffs": [],
+   "community_dps": 121.25440662969746,
+   "dps": 121.25440662969746,
+   "ehp": 879.485680888,
+   "held_buffs": null,
+   "mana": {},
+   "minion_dps": null,
+   "states": 1,
+   "status": "scored",
+   "using_share": 0.0
+  },
+  "staff ArchmagePlayer": {
+   "buffs": [
+    {
+     "buff": "ArchmagePlayer",
+     "left_out": "the skill is not a non-channelling Spell"
+    }
+   ],
+   "community_dps": 121.25440662969746,
+   "dps": 121.25440662969746,
+   "ehp": 879.485680888,
+   "held_buffs": null,
+   "mana": {},
+   "minion_dps": null,
+   "states": 1,
+   "status": "scored",
+   "using_share": 0.0
+  },
+  "staff ArchonOfChayulaPlayer": {
+   "buffs": [
+    {
+     "buff": "ArchonOfChayulaPlayer",
+     "left_out": "the hits deal no Chaos damage, so it gathers no Glory"
+    }
+   ],
+   "community_dps": 121.25440662969746,
+   "dps": 121.25440662969746,
+   "ehp": 879.485680888,
+   "held_buffs": null,
+   "mana": {},
+   "minion_dps": null,
+   "states": 1,
+   "status": "scored",
+   "using_share": 0.0
+  },
+  "staff ArcticTombPlayer": {
+   "buffs": [
+    {
+     "buff": "ArcticTombPlayer",
+     "mean_stages": "202797746403/500000000000",
+     "more": 4
+    }
+   ],
+   "community_dps": 121.25440662969746,
+   "dps": 121.25440662969746,
+   "ehp": 879.485680888,
+   "held_buffs": null,
+   "mana": {},
+   "minion_dps": null,
+   "states": 1,
+   "status": "scored",
+   "using_share": 0.0
+  },
+  "staff AttritionPlayer": {
+   "buffs": [
+    {
+     "buff": "AttritionPlayer",
+     "mean_more_damage": "2"
+    }
+   ],
+   "community_dps": 121.25440662969746,
+   "dps": 123.67949476229141,
+   "ehp": 879.485680888,
+   "held_buffs": null,
+   "mana": {},
+   "minion_dps": null,
+   "states": 1,
+   "status": "scored",
+   "using_share": 0.0
+  },
+  "staff BlessingOfLunarisPlayer": {
+   "buffs": [
+    {
+     "buff": "BlessingOfLunarisPlayer",
+     "duration_s": "10",
+     "left_out": "using it lowers the damage per second",
+     "ready_s": "20",
+     "uptime": "1/2",
+     "use_s": "1"
+    }
+   ],
+   "community_dps": 121.25440662969746,
+   "dps": 121.25440662969746,
+   "ehp": 879.485680888,
+   "held_buffs": null,
+   "mana": {},
+   "minion_dps": null,
+   "states": 1,
+   "status": "scored",
+   "using_share": 0.0
+  },
+  "staff ChargeRegulationPlayer": {
+   "buffs": [
+    {
+     "buff": "ChargeRegulationPlayer",
+     "charges": {
+      "endurance": 3,
+      "frenzy": 3,
+      "power": 3
+     },
+     "uptime": 1
+    }
+   ],
+   "community_dps": 121.25440662969746,
+   "dps": 148.60004636199184,
+   "ehp": 879.485680888,
+   "held_buffs": null,
+   "mana": {},
+   "minion_dps": null,
+   "states": 1,
+   "status": "scored",
+   "using_share": 0.0
+  },
+  "staff ChargedStaffPlayer": {
+   "buffs": [
+    {
+     "buff": "ChargedStaffPlayer",
+     "duration_s": "18",
+     "ready_s": "0",
+     "uptime": "1",
+     "use_s": "3/4"
+    }
+   ],
+   "community_dps": 121.25440662969746,
+   "dps": 195.74527102001508,
+   "ehp": 879.485680888,
+   "held_buffs": null,
+   "mana": {},
+   "minion_dps": null,
+   "states": 1,
+   "status": "scored",
+   "using_share": 0.041666666666666664
+  },
+  "staff ElementalConfluxPlayer": {
+   "buffs": [
+    {
+     "buff": "ElementalConfluxPlayer",
+     "more_of_one_element": 59,
+     "uptime": 1
+    }
+   ],
+   "community_dps": 121.25440662969746,
+   "dps": 141.69443517584645,
+   "ehp": 879.485680888,
+   "held_buffs": null,
+   "mana": {},
+   "minion_dps": null,
+   "states": 3,
+   "status": "scored",
+   "using_share": 0.0
+  },
+  "staff PinnacleOfPowerPlayer": {
+   "buffs": [
+    {
+     "buff": "PinnacleOfPowerPlayer",
+     "duration_s": "12",
+     "ready_s": "4",
+     "uptime": "1",
+     "use_s": "0"
+    }
+   ],
+   "community_dps": 121.25440662969746,
+   "dps": 168.02396347258076,
+   "ehp": 879.485680888,
+   "held_buffs": null,
+   "mana": {},
+   "minion_dps": null,
+   "states": 1,
+   "status": "scored",
+   "using_share": 0.0
+  },
+  "staff PyromanticPactPlayer": {
+   "buffs": [
+    {
+     "buff": "PyromanticPactPlayer",
+     "left_out": "the skill is not a non-channelling Spell"
+    }
+   ],
+   "community_dps": 121.25440662969746,
+   "dps": 121.25440662969746,
+   "ehp": 879.485680888,
+   "held_buffs": null,
+   "mana": {},
+   "minion_dps": null,
+   "states": 1,
+   "status": "scored",
+   "using_share": 0.0
+  },
+  "staff ShockAndAwePlayer": {
+   "buffs": [
+    {
+     "buff": "ShockAndAwePlayer",
+     "duration_s": "10",
+     "ready_s": "20",
+     "uptime": "1/2",
+     "use_s": "3/4"
+    }
+   ],
+   "community_dps": 121.25440662969746,
+   "dps": 145.0737401542639,
+   "ehp": 879.485680888,
+   "held_buffs": null,
+   "mana": {},
+   "minion_dps": null,
+   "states": 2,
+   "status": "scored",
+   "using_share": 0.0375
+  },
+  "staff SupportArcaneSurgePlayer": {
+   "buffs": [
+    {
+     "buff": "SupportArcaneSurgePlayer",
+     "left_out": "only a Spell counts the Mana spent"
+    }
+   ],
+   "community_dps": 121.25440662969746,
+   "dps": 121.25440662969746,
+   "ehp": 879.485680888,
+   "held_buffs": null,
+   "mana": {},
+   "minion_dps": null,
+   "states": 1,
+   "status": "scored",
+   "using_share": 0.0
+  },
+  "staff SupportCombustionPlayer": {
+   "buffs": [
+    {
+     "basis": "declared",
+     "buff": "SupportCombustionPlayer",
+     "duration_s": "8",
+     "event": "kill_ignited",
+     "event_rate": "1/10",
+     "uptime": "4/5"
+    }
+   ],
+   "community_dps": 121.25440662969746,
+   "dps": 126.06608943246323,
+   "ehp": 879.485680888,
+   "held_buffs": null,
+   "mana": {},
+   "minion_dps": null,
+   "states": 2,
+   "status": "scored",
+   "using_share": 0.0
+  },
+  "staff SupportIceBitePlayer": {
+   "buffs": [
+    {
+     "basis": "declared",
+     "buff": "SupportIceBitePlayer",
+     "duration_s": "9",
+     "event": "freeze",
+     "event_rate": "1/10",
+     "uptime": "9/10"
+    }
+   ],
+   "community_dps": 121.25440662969746,
+   "dps": 160.2290373321002,
+   "ehp": 879.485680888,
+   "held_buffs": null,
+   "mana": {},
+   "minion_dps": null,
+   "states": 2,
+   "status": "scored",
+   "using_share": 0.0
+  },
+  "staff SupportIceBitePlayerTwo": {
+   "buffs": [
+    {
+     "basis": "declared",
+     "buff": "SupportIceBitePlayerTwo",
+     "duration_s": "9",
+     "event": "freeze",
+     "event_rate": "1/10",
+     "uptime": "9/10"
+    }
+   ],
+   "community_dps": 121.25440662969746,
+   "dps": 168.02396347258076,
+   "ehp": 879.485680888,
+   "held_buffs": null,
+   "mana": {},
+   "minion_dps": null,
+   "states": 2,
+   "status": "scored",
+   "using_share": 0.0
+  },
+  "staff SupportInnervatePlayer": {
+   "buffs": [
+    {
+     "basis": "declared",
+     "buff": "SupportInnervatePlayer",
+     "duration_s": "5",
+     "event": "shock_or_electrocute",
+     "event_rate": "1/10",
+     "uptime": "1/2"
+    }
+   ],
+   "community_dps": 121.25440662969746,
+   "dps": 142.90697924214345,
+   "ehp": 879.485680888,
+   "held_buffs": null,
+   "mana": {},
+   "minion_dps": null,
+   "states": 2,
+   "status": "scored",
+   "using_share": 0.0
+  },
+  "staff SupportOverpoweringFuryPlayer": {
+   "buffs": [
+    {
+     "basis": "declared",
+     "buff": "SupportOverpoweringFuryPlayer",
+     "duration_s": "5",
+     "event": "heavy_stun",
+     "event_rate": "1/10",
+     "uptime": "1/2"
+    }
+   ],
+   "community_dps": 121.25440662969746,
+   "dps": 126.66754978280896,
+   "ehp": 879.485680888,
+   "held_buffs": null,
+   "mana": {},
+   "minion_dps": null,
+   "states": 2,
+   "status": "scored",
+   "using_share": 0.0
+  },
+  "staff SupportPracticalMagicPlayer": {
+   "buffs": [
+    {
+     "basis": "declared",
+     "buff": "SupportPracticalMagicPlayer",
+     "duration_s": "8",
+     "event": "heavy_stun",
+     "event_rate": "1/10",
+     "uptime": "4/5"
+    }
+   ],
+   "community_dps": 121.25440662969746,
+   "dps": 121.25440662969746,
+   "ehp": 879.485680888,
+   "held_buffs": null,
+   "mana": {},
+   "minion_dps": null,
+   "states": 2,
+   "status": "scored",
+   "using_share": 0.0
+  },
+  "staff SupportPracticalMagicPlayerTwo": {
+   "buffs": [
+    {
+     "basis": "declared",
+     "buff": "SupportPracticalMagicPlayerTwo",
+     "duration_s": "8",
+     "event": "heavy_stun",
+     "event_rate": "1/10",
+     "uptime": "4/5"
+    }
+   ],
+   "community_dps": 121.25440662969746,
+   "dps": 121.25440662969746,
+   "ehp": 879.485680888,
+   "held_buffs": null,
+   "mana": {},
+   "minion_dps": null,
+   "states": 2,
+   "status": "scored",
+   "using_share": 0.0
+  },
+  "staff SupportThrillOfTheKillPlayer": {
+   "buffs": [
+    {
+     "basis": "declared",
+     "buff": "SupportThrillOfTheKillPlayer",
+     "duration_s": "8",
+     "event": "cull_shocked",
+     "event_rate": "1/10",
+     "uptime": "4/5"
+    }
+   ],
+   "community_dps": 121.25440662969746,
+   "dps": 155.89852280961102,
+   "ehp": 879.485680888,
+   "held_buffs": null,
+   "mana": {},
+   "minion_dps": null,
+   "states": 2,
+   "status": "scored",
+   "using_share": 0.0
+  },
+  "staff SupportThrillOfTheKillPlayerTwo": {
+   "buffs": [
+    {
+     "basis": "declared",
+     "buff": "SupportThrillOfTheKillPlayerTwo",
+     "duration_s": "8",
+     "event": "cull_shocked",
+     "event_rate": "1/10",
+     "uptime": "4/5"
+    }
+   ],
+   "community_dps": 121.25440662969746,
+   "dps": 155.89852280961102,
+   "ehp": 879.485680888,
+   "held_buffs": null,
+   "mana": {},
+   "minion_dps": null,
+   "states": 2,
+   "status": "scored",
+   "using_share": 0.0
+  },
+  "staff TimeOfNeedPlayer": {
+   "buffs": [
+    {
+     "buff": "TimeOfNeedPlayer",
+     "every_s": "81/10",
+     "life": 628,
+     "life_per_s": "6280/81"
+    }
+   ],
+   "community_dps": 121.25440662969746,
+   "dps": 121.25440662969746,
+   "ehp": 879.485680888,
+   "held_buffs": {
+    "died_at_s": 1.4,
+    "life_left": 0.0,
+    "life_per_s": 77.5308641975
+   },
+   "mana": {},
+   "minion_dps": null,
+   "states": 1,
+   "status": "scored",
+   "using_share": 0.0
+  },
+  "staff TrinityPlayer": {
+   "buffs": [
+    {
+     "buff": "TrinityPlayer",
+     "mean_affinity": {
+      "lightning": "100"
+     },
+     "mean_steps": "3",
+     "more_elemental": "18"
+    }
+   ],
+   "community_dps": 121.25440662969746,
+   "dps": 139.96222936685078,
+   "ehp": 879.485680888,
+   "held_buffs": null,
+   "mana": {},
+   "minion_dps": null,
+   "states": 1,
+   "status": "scored",
+   "using_share": 0.0
+  },
+  "staff UnboundAvatarPlayer": {
+   "buffs": [
+    {
+     "buff": "UnboundAvatarPlayer",
+     "duration_s": "99/10",
+     "ready_s": "1099/10",
+     "uptime": "99/1099",
+     "use_s": "0"
+    }
+   ],
+   "community_dps": 121.25440662969746,
+   "dps": 125.93561796065029,
+   "ehp": 879.485680888,
+   "held_buffs": null,
+   "mana": {},
+   "minion_dps": null,
+   "states": 2,
+   "status": "scored",
+   "using_share": 0.0
+  },
+  "staff WindDancerPlayer": {
+   "buffs": [
+    {
+     "buff": "WindDancerPlayer",
+     "mean_stages": "125444234511/500000000000",
+     "more": 3
+    }
+   ],
+   "community_dps": 121.25440662969746,
+   "dps": 121.25440662969746,
+   "ehp": 879.485680888,
+   "held_buffs": null,
+   "mana": {},
+   "minion_dps": null,
+   "states": 1,
+   "status": "scored",
+   "using_share": 0.0
+  },
+  "sweep archon_delay_expires_x%_faster: elemental archon": [
+   330.6333333333333,
+   332.2741935483871,
+   334.54615384615386,
+   337.9,
+   343.35,
+   350.98,
+   359.7
+  ],
+  "sweep archon_duration_+%: elemental archon": [
+   330.6333333333333,
+   332.2741935483871,
+   334.54615384615386,
+   337.9,
+   343.35,
+   350.98,
+   359.7
+  ],
+  "sweep archon_effect_on_you_+%: elemental archon": [
+   330.6333333333333,
+   333.68533333333335,
+   336.7373333333333,
+   343.8586666666667,
+   356.06666666666666,
+   381.5,
+   432.3666666666667
+  ],
+  "sweep archon_effect_on_you_+%_final_from_passive: elemental archon": [
+   330.6333333333333,
+   333.68533333333335,
+   336.7373333333333,
+   343.8586666666667,
+   356.06666666666666,
+   381.5,
+   432.3666666666667
+  ],
+  "sweep archon_grants_base_critical_strike_multiplier_+: elemental archon": [
+   330.6333333333333,
+   331.68333333333334,
+   333.2583333333333,
+   335.8833333333333,
+   341.1333333333333,
+   351.6333333333333,
+   372.6333333333333
+  ],
+  "sweep base_cast_speed_+%: BlessingOfLunarisPlayer": [
+   366.7741,
+   368.5289982451,
+   370.63488,
+   373.2087268987,
+   376.42605,
+   379.6433537974,
+   382.21722
+  ],
+  "sweep base_cast_speed_+%: PinnacleOfPowerPlayer": [
+   442.54,
+   442.54,
+   442.54,
+   442.54,
+   442.54,
+   442.54,
+   442.54
+  ],
+  "sweep base_cast_speed_+%: UnboundAvatarPlayer": [
+   305.2161644323342,
+   305.2161644323342,
+   305.2161644323342,
+   305.2161644323342,
+   305.2161644323342,
+   305.2161644323342,
+   305.2161644323342
+  ],
+  "sweep base_cooldown_speed_+%: BlessingOfLunarisPlayer": [
+   366.7741,
+   372.486681,
+   380.90390625,
+   394.528225,
+   420.2604,
+   420.2604,
+   420.2604
+  ],
+  "sweep base_cooldown_speed_+%: PinnacleOfPowerPlayer": [
+   442.54,
+   442.54,
+   442.54,
+   442.54,
+   442.54,
+   442.54,
+   442.54
+  ],
+  "sweep base_cooldown_speed_+%: UnboundAvatarPlayer": [
+   305.2161644323342,
+   305.2161644323342,
+   305.2161644323342,
+   305.2161644323342,
+   305.2161644323342,
+   305.2161644323342,
+   305.2161644323342
+  ],
+  "sweep buff_duration_+%: BlessingOfLunarisPlayer": [
+   366.7741,
+   374.45751,
+   385.982625,
+   405.19115,
+   443.6082,
+   451.3908,
+   457.61688
+  ],
+  "sweep buff_duration_+%: PinnacleOfPowerPlayer": [
+   442.54,
+   442.54,
+   442.54,
+   442.54,
+   442.54,
+   442.54,
+   442.54
+  ],
+  "sweep buff_duration_+%: UnboundAvatarPlayer": [
+   305.2161644323342,
+   305.2177806872225,
+   305.2202050053548,
+   305.2242453643842,
+   305.2323254405374,
+   305.24848302569745,
+   305.2807879312374
+  ],
+  "sweep buff_effect_on_self_+%: BlessingOfLunarisPlayer": [
+   366.7741,
+   374.0226,
+   385.6202,
+   405.916,
+   443.6082,
+   520.4423,
+   674.1105
+  ],
+  "sweep buff_effect_on_self_+%: PinnacleOfPowerPlayer": [
+   442.54,
+   457.8,
+   476.112,
+   512.736,
+   579.88,
+   717.22,
+   991.9
+  ],
+  "sweep buff_effect_on_self_+%: UnboundAvatarPlayer": [
+   305.2161644323342,
+   305.21778087556766,
+   305.2203671847411,
+   305.2242466485013,
+   305.23232886466843,
+   305.2484932970027,
+   305.28082216167115
+  ],
+  "sweep skill_effect_duration_+%: BlessingOfLunarisPlayer": [
+   366.7741,
+   374.45751,
+   385.982625,
+   405.19115,
+   443.6082,
+   451.3908,
+   457.61688
+  ],
+  "sweep skill_effect_duration_+%: PinnacleOfPowerPlayer": [
+   442.54,
+   442.54,
+   442.54,
+   442.54,
+   442.54,
+   442.54,
+   442.54
+  ],
+  "sweep skill_effect_duration_+%: UnboundAvatarPlayer": [
+   305.2161644323342,
+   305.2177806872225,
+   305.2202050053548,
+   305.2242453643842,
+   305.2323254405374,
+   305.24848302569745,
+   305.2807879312374
+  ]
+ },
+ "rule": "client-score/1+round3+options+buffs+leech+held-buffs",
+ "snapshots": {
+  "ailments": "91f155cc4b0f366c4f5d19f6ba0bc4d82502c7e9ab593ed8514a579dcef34edc",
+  "buffs": "635f993d59f4eff61b729397ee4a521e2b8c1ea50c53a88ce0acb73a7f7d62d8",
+  "elemental": "afe95fe06b41b4a56049f3361fa6819e1f391cc0fe85d0a42a72e580ba1af57b",
+  "held_buffs": "c8b6b5cbb90ae4a841f9cd0a018d838885ae87e73b8ceb69596372aea44ffac2",
+  "leech": "75f6f87fa897cd884b74072d86afdb259ef4e2f6468e095d5787b1ecfb9ceaaf",
+  "stun": "32ac52414240e4d5fd4a1741a04ec6979ab4cd3bed1fb26ee59da5cf5003e469"
+ }
+}
