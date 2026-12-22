@@ -43,8 +43,7 @@ def main(argv=None):
         row = db.execute("select idx, status from stats where id=?", (stat,)).fetchone()
         if row is None:
             raise SystemExit(f"{stat} is not in the stat index")
-        functions = [hex(f) for f, in db.execute("select distinct func from refs where stat=? order by 1", (row[0],))]
-        out[stat] = {"index": row[0], "status": row[1], "functions": functions}
+        out[stat] = {"index": row[0], "status": row[1]}
     none = [s for s, v in out.items() if v["status"] == "no reference found"]
     print(f"{len(out)} stats, {len(none)} without a reference, {sum(s.startswith('local_') for s in none)} of them local weapon stats")
     if args.json:

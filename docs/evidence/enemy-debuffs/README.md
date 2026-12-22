@@ -6,7 +6,7 @@ Spec: `docs/specs/enemy-debuffs.md`. Steam build 27491293.
 |---|---|
 | `snapshot.json` | `catalog.debuffs/1`: popup numbers, rarity modifiers, 920 skill rows, 12 supports with their cost per level, 7 support categories. Hash `5a5c78bce15fd116ca77aa4fe1b27f4384d1b43ec7fc94c46fb45d23ff5a83c2` |
 | `real-score.json` | `scripts/check_debuffs_score.py`: each claimed stat on a client mod or passive node, each support, each skill |
-| `exe-stats.json` | `scripts/check_debuffs_exe.py`: what the stat index of the executable (#374) holds for 111 stats: index, status, functions that read it |
+| `exe-stats.json` | `scripts/check_debuffs_exe.py`: what the stat index of the executable (#374) holds for 111 stats: index and status |
 
 ```
 python -m pob2opt.catalog.debuffs --install <PoE2 Steam dir> --tools <client tools> --out docs/evidence/enemy-debuffs/snapshot.json
