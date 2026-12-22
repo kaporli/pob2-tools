@@ -12,7 +12,7 @@ RECORD = Path(__file__).resolve().parents[3] / "docs" / "evidence" / "GEM-LEVELS
 READER = "gem level model (opt-in, score_gems)"
 MINION = "supported_minion_skill_gem_level_+"
 CORRUPTED = {gl.CORRUPTED, gl.CORRUPTED_SPELL}
-SECOND = {"deployed skill": "deployables", "buff skill": "buffs"}
+SECOND = {"deployed skill": "deployables", "buff skill": "buffs, spirit and auras"}
 
 
 def load(path=RECORD):
@@ -30,7 +30,7 @@ def _level(stat, row):
         return ("modeled_declared" if stat in CORRUPTED else "modeled"), ""
     if row["scored"]:
         need = " and ".join(sorted({SECOND[k] for k in row["by"]}))
-        return "partial", f"the gems it reaches are scored only with a second opt-in ({need} snapshot)"
+        return "partial", f"the gems it reaches are scored only with a second opt-in ({need} snapshots)"
     return "partial", f"the level is resolved, but none of the {row['gems']} gems it reaches has a score the level changes"
 
 

@@ -17,7 +17,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import p09_reference_run as ref  # noqa: E402
 
-from pob2opt.catalog import deployables, gem_levels, skill_buffs, spirit_reservation  # noqa: E402
+from pob2opt.catalog import aura_effects, deployables, gem_levels, skill_buffs, spirit_reservation  # noqa: E402
 from pob2opt.combat import enemy_presets, gem_levels as gl  # noqa: E402
 from pob2opt.combat.buffs import BuffSkill  # noqa: E402
 from pob2opt.domain.identity import content_hash  # noqa: E402
@@ -28,10 +28,10 @@ HOSTS = ("FireballPlayer", "EssenceDrainPlayer", "ArcPlayer", "CometPlayer")  # 
 AMULET = "Metadata/Items/Amulets/FourAmulet1"
 
 
-def scorer(install, tools, extra=()):
-    """A scorer with the deployables, buffs, granted and gem levels snapshots (and the names in `extra`), pinned to the live client."""
+def scorer(install, tools):
+    """A scorer with the deployables, buffs, spirit, aura effects and gem levels snapshots, pinned to the live client."""
     snaps = {**{k: v for k, v in deployables.captures(install, tools, "v4").items()}, "buffs": skill_buffs.capture(install, tools),
-             "spirit": spirit_reservation.capture(install, tools)}
+             "spirit": spirit_reservation.capture(install, tools), "auras": aura_effects.capture(install, tools)}
     hashes = {**ref.HASHES, **ref.V4_HASHES, "charges": ref.CHARGES_HASH, "mages_legacy": ref.MAGES_LEGACY_HASH,
               **{k: content_hash(v) for k, v in snaps.items()}, "gems": gem_levels.PINNED_HASH}
     del hashes["item_quality"]
