@@ -545,6 +545,14 @@ class ClientScorer:
     skill_geometry = None  # #361 (opt-in): the catalog.skill_geometry/4 snapshot, set with it (hash "skill_geometry")
     movement = None  # #370 (opt-in): the catalog.movement/1 snapshot, set by `from_client` for a "movement" hash
 
+    minion_model = None  # #330 (opt-in): the catalog.minion_model/2 snapshot, set by `from_client` for a "minion_model" hash
+
+    def score_minions(self, build: Build, enemy: EnemyProfile, scenario):
+        """The score of the build's minions with its own hit (#330, opt-in; needs the minions, minion_model, ailments, elemental and stun
+        snapshots). `scenario` is an `evaluation.minion_score.Scenario`. See `evaluation.minion_score`."""
+        from . import minion_score
+        return minion_score.score_minions(self, build, enemy, scenario)
+
     def score_dreamers_wrath(self, build: Build, enemy: EnemyProfile, scenario):
         """The rotation of the build's main attack and Dreamer's Wrath, with the explosion of the Herald of Chayula (#338, opt-in; needs the
         Dreamer's Wrath, granted skills, ailments and skill_dot snapshots and a links2 scorer). See `evaluation.dreamers_wrath_score`."""
@@ -2215,6 +2223,7 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", cove
              + (("flasks",) if flasks_snap else ()) + (("stun",) if stun_snap else ()) + (("conditions",) if conditions_snap else ())
              + (("leech",) if leech_snap else ()))
     extra += tuple(k for k in ("dreamers_wrath", "granted", "spirit", "minions", "delivery", "skill_geometry", "auras", "dot_rules") if k in hashes)  # #315, #338, #351, #361, opt-in pins
+    extra += (("minion_model",) if "minion_model" in hashes else ())  # #330, opt-in
     extra += ("resources",) if "resources" in hashes else ()  # #375, opt-in pin
     extra += ("curse_warcry",) if "curse_warcry" in hashes else ()  # #368, opt-in pin
     extra += ("debuffs",) if "debuffs" in hashes else ()  # #378, opt-in pin
@@ -2263,6 +2272,11 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", cove
     if "minions" in hashes:  # #351, opt-in: the minion model's count of minions for minion skills that reserve Spirit
         from ..catalog import minion_stats
         scorer.minions = minion_stats.load(minion_stats.capture(install, tools), hashes["minions"])
+    if "minion_model" in hashes:  # #330, opt-in: the score of the minions (`score_minions`)
+        from ..catalog import minion_model
+        if any(k not in hashes for k in ("minions", "ailments", "elemental", "stun")):
+            raise ValueError("the minion score also needs the minions, ailments, elemental and stun hashes")
+        scorer.minion_model = minion_model.load(minion_model.capture(install, tools), hashes["minion_model"])
     if "spirit" in hashes:  # #351, opt-in: the Spirit pool, reservation and legality (`Build.reservations`, persistent buffs)
         from ..catalog import spirit_reservation
         scorer.spirit = spirit_reservation.load(spirit_reservation.capture(install, tools), hashes["spirit"])
