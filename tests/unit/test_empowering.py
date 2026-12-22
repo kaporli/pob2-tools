@@ -165,7 +165,7 @@ def test_every_claimed_stat_is_one_the_rules_name():
     assert got["skills"]["InfernalCryPlayer"] == {s: ["modeled", ""] for s in (FIRE, emp.PER_POWER, emp.POWER_CAP, emp.MINIMUM)}
     assert {v[0] for v in got["skills"]["SeismicCryPlayer"].values()} == {v[0] for v in got["skills"]["ManaTempestPlayer"].values()} == {"modeled_declared"}
     assert "empowered_barrage_maximum_cooldown_ms" not in got["skills"]["BarragePlayer"] and emp.LASTS not in got["skills"]["BarragePlayer"]
-    assert set(got["mods"]) == {*emp.MODS, "empowered_attack_damage_+%"}
+    assert set(got["mods"]) == set(emp.MODS) and {v[0] for v in got["mods"].values()} == {"partial"}
 
 
 # ---------------------------------------------------------------- the client projection

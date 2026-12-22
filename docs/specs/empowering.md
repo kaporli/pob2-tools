@@ -12,7 +12,7 @@ dps = (Empowered uses x Empowered damage + other uses x plain damage) / seconds 
 * Seconds: its cooldown after recovery, held to the server tick. Without a cooldown: the time to build its Combo.
 * Its use time is taken from the source.
 * Empowered uses: the count below, at most what fits before the next use and before the buff ends.
-* "for Empowered Attacks" holds for the Empowered damage, so `empowered_attack_damage_+%` counts for that share of the uses.
+* "for Empowered Attacks" holds for the Empowered damage, so `empowered_attack_damage_+%` counts for that share of the uses (its coverage status is unchanged: declared).
 
 ## Rules
 

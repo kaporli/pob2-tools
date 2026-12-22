@@ -154,7 +154,8 @@ Numbers around the trigger:
 
 `score_triggered` refuses these with the reason in `combat.triggered.REFUSED`. By cause: no hit of its own (34) or damage over time only
 (6); support marked unused by the client (9); damage as a share of a corpse, minion, Totem, Plague, Bleeding or broken Armour (9, plus the gas
-cloud, Thorns and shades); base damage not in the client's stat sets (5); spell damage multiplier other than 100% (3); Surges (3); a rate set by
+cloud, Thorns and shades); no base damage in the stat sets of the skill or its support (4); base damage by the element of a Ground
+Surface (1); spell damage multiplier other than 100% (3); Surges (3); a rate set by
 the primary skill of the same gem or by the Life an Ice Crystal loses (5); Shocking Rift (2); Lundara's Gale (gain from Ground Surfaces);
 Runeforged Blades (cannot hit its source target). `TriggeredCaltropsPlayer` has a rule but no live score yet: the check has no Spear base whose
 implicit it can read, so it is not claimed.

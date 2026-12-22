@@ -184,7 +184,8 @@ CLOUD = "a gas cloud: its explosion needs a Detonator skill and its poison is no
 THORNS = "it deals Thorns damage"
 DOT = "it leaves damage over time and deals no hit"
 POOL = "its base damage is a share of an amount the build does not state: "
-NO_BASE = "its base damage is not in the client's stat sets"
+NO_BASE = "a non-weapon attack whose stat sets and support give no base damage"
+SURFACE = "its damage is that of the element of the Ground Surface that boosts the supported skill, which is not declared here"
 SPELL_MULTIPLIER = "its spell damage multiplier is not 100%, which the hit model refuses"
 UNUSED = "the client marks its support as unused"
 REFUSED = {
@@ -218,7 +219,7 @@ REFUSED = {
     "TriggeredSupportFrozenSpiteIceFragmentPlayer": SPELL_MULTIPLIER, "TriggeredFanTheFlamesSpellPlayer": SPELL_MULTIPLIER,
     "TriggeredFanTheFlamesSpellPlayerTwo": SPELL_MULTIPLIER,
     "TriggeredDeadlyCurrentAttackPlayer": NO_BASE, "TriggeredExplosiveGrowthAttackPlayer": NO_BASE,
-    "TriggeredExplosiveGrowthAttackPlayerTwo": NO_BASE, "TriggeredCatalysingDischargeAttackPlayer": NO_BASE,
+    "TriggeredExplosiveGrowthAttackPlayerTwo": NO_BASE, "TriggeredCatalysingDischargeAttackPlayer": SURFACE,
     "TriggeredLundarasGalePlayer": "the damage it gains from an Elemental Ground Surface has no reader in the hit model",
 }
 NO_HIT = "it has no hit of its own"
