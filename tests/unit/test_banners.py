@@ -130,5 +130,5 @@ def test_score_refuses_what_it_cannot_place():
 
 def test_claims_are_partial_for_mods_and_own_numbers_only_for_the_skill():
     mods, supports, skills = bn.claims()
-    assert "banner_duration_+%" in mods and all(why for _, why in [*mods.values(), *supports.values()])
+    assert "banner_duration_+%" in mods and all(st == "partial" and why for st, _, why in [*mods.values(), *supports.values()])
     assert set(skills) == {"WarBannerPlayer"}

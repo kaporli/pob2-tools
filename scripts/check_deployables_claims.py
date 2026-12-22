@@ -1,12 +1,14 @@
 """Score every stat the deployables model claims with and without it (#333): the numbers behind `combat.deployables` claims.
 
-A stat of SCALING_* must change the dps of a totem, ballista or trap under the default scenario. A stat of LIMITED_* must not, and must
-change it under the scenario its reason names (hazard stats are read for traps, so they change it by default; the stored uses change a
-report field only). The banner rows do the same for `combat.banners`: Earthquake with a mace and War Banner, against each enemy rarity.
+A stat claimed without a declared input must change the dps of a totem, ballista or trap under the default scenario. A stat that needs a
+declared input must not, and must change it under a scenario that declares the input (the stored uses of a trap change a report field
+only). The deployers' own stats are raised in the snapshot itself. The banner rows do the same for `combat.banners`: Earthquake with a mace
+and War Banner, against each enemy rarity.
 
     python scripts/check_deployables_claims.py --install GAME --tools TOOLS --pin cost=H ... --pin deployables=H --pin buffs=H --json out.json
 """
 import argparse
+import copy
 import json
 from fractions import Fraction
 from pathlib import Path
@@ -20,9 +22,14 @@ VALUE = {"number_of_additional_totems_allowed": 1, "additional_ballista_totems_a
          "additional_attacking_totems_allowed": 1, "when_placing_a_ballista_totem_place_totems_equal_to_your_max_totem_count": 1,
          "trap_implicit_trap_rearm_time_override_ms": 4000, "totem_duration_+%": -30, "totem_elemental_resistance_%": -20,
          "totems_regenerate_%_life_per_minute": 300}
-SUBJECTS = (("DarkEffigyPlayer", "Witch", None), ("ShockwaveTotemPlayer", "Warrior", "mace"),
-            ("SiegeBallistaPlayer", "Mercenary", "crossbow"), ("FireTrapThrowPlayer", "Ranger", "trap"))
-ELEMENTAL = ("FlameEffigyPlayer", "Witch", None)  # the only totem scored with an elemental type
+# (deployer, class, weapon, socketed skill)
+SUBJECTS = (("DarkEffigyPlayer", "Witch", None, None), ("ShockwaveTotemPlayer", "Warrior", "mace", None),
+            ("SiegeBallistaPlayer", "Mercenary", "crossbow", None), ("FireTrapThrowPlayer", "Ranger", "trap", None),
+            ("SummonMetaTotemSpellTotemPlayer", "Witch", None, "FireboltPlayer"),
+            ("AncestralWarriorTotemPlayer", "Warrior", "mace", "EarthquakePlayer"),
+            ("MetaMortarCannonPlayer", "Mercenary", "crossbow", "ExplosiveGrenadePlayer"),
+            ("IzarosPrototypePlayer", "Ranger", "trap", "FireTrapThrowPlayer"))
+ELEMENTAL = ("FlameEffigyPlayer", "Witch", None, None)  # the only totem scored with an elemental type
 TOTEM_SPEED_NODE = 24259  # a passive node whose only stat is attack_speed_+%_while_totem_active
 
 
@@ -45,23 +52,24 @@ def main(argv=None):
     raw_stats, buff_raw, extra = scorer.raw_stats, scorer._buff_raw, []
     scorer.raw_stats = lambda build: raw_stats(build) + extra
     scorer._buff_raw = lambda build: buff_raw(build) + extra
-    hurt = dep.Scenario(hits_per_second=2)
-    crowded = {"number_of_additional_totems_allowed": 40}
-    waits = dep.Scenario(wait_us=30 * 10 ** 6)
+    declared = {dep.HITS: dep.Scenario(hits_per_second=2), dep.WAIT: dep.Scenario(wait_us=30 * 10 ** 6), dep.NEAR: dep.Scenario(totems_near=2),
+                dep.RAGE: dep.Scenario(counts={"rage": 20}), dep.CURSES: dep.Scenario(counts={"curses_on_self": 2}),
+                dep.CHARGES: dep.Scenario(charges_per_s={"endurance": 1})}
 
     known = {}
 
     def dps(subject, scenario, stats, supports=(), nodes=()):
-        key = (subject, scenario, tuple(sorted(stats.items())), supports, nodes)
+        key = (subject, repr(scenario), tuple(sorted(stats.items())), supports, nodes)
         if key not in known:
-            known[key] = score(*key)
+            known[key] = score(subject, scenario, key[2], supports, nodes)
         return known[key]
 
     def score(subject, scenario, stats, supports, nodes):
-        eff, cls, weapon = subject
+        eff, cls, weapon, inner = subject
         items = ({"slot": "Weapon 1", "base_id": WEAPONS[weapon][1], "mods": []},) if weapon else ()
         extra[:] = [("probe", s, v) for s, v in stats]
-        r = scorer.score_deployed(cs.Build(cls, 50, eff, LEVEL, nodes, items, supports, None), enemy, scenario)
+        r = scorer.score_deployed(cs.Build(cls, 50, eff, LEVEL, nodes, items, supports, None), enemy, scenario,
+                                  dep.Socketed(inner, LEVEL) if inner else None)
         return r.dps if r.status == "scored" else None
 
     def changed(scenario, base, stats=None, supports=()):
@@ -72,15 +80,8 @@ def main(argv=None):
                 out[subject[0]] = str(round(Fraction(b, a), 6))
         return out
 
-    def case(why):
-        return (waits, {}) if why == dep._WAIT else (hurt, {}) if why == dep._LIFE else (dep.Scenario(), crowded)
-
     rows, bad = [], []
-    for stat in dep.SCALING_MOD_STATS:
-        got = changed(dep.Scenario(), {}, {stat: VALUE.get(stat, 20)})
-        rows.append({"stat": stat, "in": "mods", "default": got})
-        bad += [] if got else [stat]
-    for stat, why in dep.LIMITED_MOD_STATS.items():
+    for stat, (_, why, needs) in dep.MOD_CLAIMS.items():
         if stat == dep.TOTEM_ACTIVE_SPEED:  # applied by the hit model from a worn mod or a node, not by the plan
             pairs = {s[0]: (dps(s, dep.Scenario(), {}), dps(s, dep.Scenario(), {}, nodes=(TOTEM_SPEED_NODE,))) for s in SUBJECTS}
             got = {k: str(round(Fraction(b, a), 6)) for k, (a, b) in pairs.items() if a and b and a != b}
@@ -88,25 +89,47 @@ def main(argv=None):
             bad += [] if got and "FireTrapThrowPlayer" not in got else [stat]
             continue
         add = {stat: VALUE.get(stat, 20)}
-        got = changed(dep.Scenario(), {}, add)
-        scenario, base = case(why)
-        if stat == dep.REARM_TIME[0]:
-            scenario, base = dep.Scenario(wait_us=2 * 10 ** 7), {dep.REARM_CHANCE[0]: 100}  # thrown traps leave some of the limit free
-        if stat == dep.TOTEM_RESIST_MAX[0]:
-            base = {dep.TOTEM_RESIST[0]: 100}  # past the cap: the skill's own resistance is 0 at LEVEL
-        later = changed(scenario, base, add)
-        rows.append({"stat": stat, "in": "mods", "default": got, "limited_case": later, "reason": why})
-        ok = bool(got) if why == dep._HAZARD else not got and bool(later) != (stat in dep.TRAP_USES)
-        bad += [] if ok else [stat]
+        base = {dep.DEVOTION: 50} if stat.endswith("_per_10_devotion") else {}
+        got = changed(dep.Scenario(), base, add)
+        row = {"stat": stat, "in": "mods", "default": got, **({"reason": why} if why else {})}
+        if needs:
+            scenario = declared[needs]
+            if stat == dep.REARM_TIME[0]:
+                scenario, base = dep.Scenario(wait_us=2 * 10 ** 7), {dep.REARM_CHANCE[0]: 100}  # thrown traps leave some of the limit free
+            if stat == dep.TOTEM_RESIST_MAX[0]:
+                base = {dep.TOTEM_RESIST[0]: 100}  # past the cap: the skill's own resistance is 0 at LEVEL
+            row.update(declares=needs, declared=changed(scenario, base, add))
+            bad += [] if row["declared"] and not got else [stat]
+        else:
+            bad += [] if bool(got) != (stat in dep.TRAP_USES) else [stat]
+        rows.append(row)
     for sid, entry in sorted(scorer.deployables["supports"].items()):
         stats = {**{s: 1 for s in entry["implicit"]}, **entry["constants"], **entry["levels"].get("1", {}).get("stats", {})}
-        read = sorted(set(stats) & set(dep.PARTIAL_SUPPORT_STATS))
+        read = sorted(set(stats) & set(dep.SUPPORT_CLAIMS))
         if read:
-            rows.append({"support": sid, "stats": read, "in": "supports", "default": changed(dep.Scenario(), {}, None, ((sid, 1),)),
-                         "with_40_more_totems": changed(dep.Scenario(), crowded, None, ((sid, 1),)),
-                         "hits_on_totem": changed(hurt, {}, None, ((sid, 1),)),
-                         "two_totems_near": changed(dep.Scenario(totems_near=2), {}, None, ((sid, 1),)),
-                         "waiting_traps": changed(waits, {}, None, ((sid, 1),))})
+            row = {"support": sid, "stats": read, "in": "supports", "default": changed(dep.Scenario(), {}, None, ((sid, 1),)),
+                   "with_40_more_totems": changed(dep.Scenario(), {"number_of_additional_totems_allowed": 40}, None, ((sid, 1),))}
+            for needs in sorted({dep.SUPPORT_CLAIMS[s][2] for s in read} - {""}):
+                row[needs] = changed(declared[needs], {}, None, ((sid, 1),))
+            rows.append(row)
+    snapshot = scorer.deployables
+    for stat, needs in dep.DEPLOYER_CLAIMS.items():
+        got, later = {}, {}
+        for subject in SUBJECTS:
+            d = copy.deepcopy(snapshot["deployers"][subject[0]])
+            held = d["constants"] if stat in d["constants"] else d["levels"][str(LEVEL)]["stats"]
+            if d["kind"] == "trap" or stat not in held:
+                continue
+            for out, scenario in ((got, dep.Scenario()), *(((later, declared[needs]),) if needs else ())):
+                before = dps(subject, scenario, {})
+                held[stat] += 1 if held[stat] < 10 and "resistance" not in stat else -held[stat] // 5 if stat == dep.FIXED_LIMIT else 30
+                scorer.deployables = {**snapshot, "deployers": {**snapshot["deployers"], subject[0]: d}}
+                after = score(subject, scenario, (), (), ())
+                scorer.deployables = snapshot
+                if before and after and before != after:
+                    out[subject[0]] = str(round(Fraction(after, before), 6))
+        rows.append({"stat": stat, "in": "deployer", "default": got, **({"declares": needs, "declared": later} if needs else {})})
+        bad += [] if (later and not got if needs else got) else [stat]
     mace = ({"slot": "Weapon 1", "base_id": WEAPONS["mace"][1], "mods": []},)
 
     def banner(rarity, stats, supports=()):
