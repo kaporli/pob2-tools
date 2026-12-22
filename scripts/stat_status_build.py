@@ -4,7 +4,8 @@
 
 `scan.json` comes from scripts/stat_status_scan.py run on the ids of `--list`. The decisions are the lists below, each made from
 the stat description, the dump table that references the stat or the reader functions in the executable. A stat whose only
-support is its name stays out, and so does any stat with a combat effect. With --collection (a coverage_map.py cache) it also
+support is its name stays out, and so does any stat with a combat effect. It then runs
+stat_status_walk.py (needs the stat index). With --collection (a coverage_map.py cache) it also
 writes docs/evidence/STAT-CLASSIFICATION/open.json: the stats of the four families that are still not classified.
 """
 import argparse
@@ -22,12 +23,53 @@ OUT = ROOT / "scripts" / "stat_status.json"
 OPEN = ROOT / "docs" / "evidence" / "STAT-CLASSIFICATION" / "open.json"
 BUILD = "27491293"
 FAMILIES = ("light, visuals and other utility", "other", "skill-specific parameters", "map, atlas and league content")
-# virtual_light_radius_+% readers that turn light radius into a combat number, each behind a converter stat of its own
-LIGHT_CONVERTERS = {
-    "0x26aec40": "light_radius_additive_modifiers_apply_to_damage", "0x2709410": "light_radius_increases_apply_to_accuracy",
-    "0x2734870": "light_radius_increases_apply_to_area_of_effect, light_radius_additive_modifiers_apply_to_area_%_value",
-    "0x2735bf0": "additive_modifiers_to_light_radius_also_apply_to_area_of_effect",
-    "0x2787980": "additive_modifiers_to_light_radius_also_apply_to_ignite_magnitude"}
+# Converters the stat index cannot show as a registration input: each function reads the combined stat beside a converter stat.
+# {name: ((function, (converter stats)), ...)}
+CONVERTERS = {
+    "light radius": (("0x2709410", ("light_radius_increases_apply_to_accuracy",)),
+                     ("0x26aec40", ("light_radius_additive_modifiers_apply_to_damage",)),
+                     ("0x2734870", ("light_radius_increases_apply_to_area_of_effect",
+                                    "light_radius_additive_modifiers_apply_to_area_%_value")),
+                     ("0x2735bf0", ("additive_modifiers_to_light_radius_also_apply_to_area_of_effect",)),
+                     ("0x2787980", ("additive_modifiers_to_light_radius_also_apply_to_ignite_magnitude",))),
+    "item rarity": (("0x26452d0", ("maximum_life_per_2%_increased_item_found_rarity",)),),
+    "item quantity": (("0x26b0100", ("damage_+%_per_1%_increased_item_found_quantity",)),),
+}
+FED = {"light radius": ("virtual_light_radius_+%",), "item rarity": ("item_found_rarity_+%",),
+       "item quantity": ("item_found_quantity_+%",)}
+# Stats that were looked at and stay open: (reason, converter or None, evidence kind, references, stats)
+KEPT_OPEN = [
+    ("feeds virtual_light_radius_+%, which calculations turn into accuracy, damage, area or ignite magnitude through converter stats",
+     "light radius", "executable", None, ["light_radius_+%"]),
+    ("feeds item_found_rarity_+%, half of which maximum_life_per_2%_increased_item_found_rarity turns into life", "item rarity",
+     "executable", None,
+     ["base_item_found_rarity_+%", "cannot_increase_rarity_of_dropped_items", "item_found_rarity_+%_if_wearing_a_normal_item",
+      "item_found_rarity_+%_when_on_low_life", "item_found_rarity_+1%_per_X_rampage_stacks",
+      "unique_body_armour_item_rarity_only_+%", "unique_gloves_item_rarity_only_+%"]),
+    ("feeds item_found_quantity_+%, which damage_+%_per_1%_increased_item_found_quantity turns into damage", "item quantity",
+     "executable", None,
+     ["cannot_increase_quantity_of_dropped_items", "item_found_quantity_+%_if_wearing_a_magic_item",
+      "item_found_quantity_+%_per_chest_opened_recently", "item_found_quantity_+%_when_on_low_life"]),
+    ("0x2b3a400 puts it in the flask's buff, so it raises the character's rarity, which a converter turns into life", "item rarity",
+     "executable", ("0x2b3a400",), ["local_unique_flask_item_rarity_+%_while_healing"]),
+    ("0x2b3a400 puts it in the flask's buff, so it raises the character's quantity, which a converter turns into damage",
+     "item quantity", "executable", ("0x2b3a400",), ["local_unique_flask_item_quantity_+%_while_healing"]),
+    ("0x2b3a400 puts it in the flask's buff, so it raises the character's light radius, which converters turn into combat numbers",
+     "light radius", "executable", ("0x2b3a400",), ["local_unique_flask_light_radius_+%_while_healing"]),
+    ("not shown to feed virtual_light_radius_+% (no registration in the stat index); it is the same quantity, which converters "
+     "read, so it stays open", "light radius", "description", None,
+     ["support_tangmazu_light_radius_+%", "light_radius_scales_with_energy_shield"]),
+    ("not shown to feed item_found_rarity_+% (no reader in the stat index); it is the same quantity, which a converter reads, "
+     "so it stays open", "item rarity", "description", None,
+     ["local_item_found_rarity_+%_per_rune_or_soul_core", "local_display_item_found_rarity_+%_for_you_and_nearby_allies"]),
+    ("no reference in the stat index and no load of its index in the scan; one description entry, covering 133 units of one "
+     "skill, does not show it is panel-only", None, "description", None, ["display_statset_hide_usage_stats"]),
+    ("no reference in the stat index and no load of its index in the scan; its description entries have no text", None,
+     "description", None, ["display_generic_ongoing_trigger_hide_energy_stats"]),
+    ("death handling (0x19b50f0) sets a flag from it; whether the body is destroyed is not established. Its description says "
+     "only extra gore, and it is the one stat of mod UniqueDestroyEnemiesOnKillingBlow1", None, "executable", ("0x19b50f0",),
+     ["extra_gore"]),
+]
 
 # tables that carry a claim; a reference from any other table is not evidence
 VISUAL_TABLES = ("ItemisedVisualEffect", "SkillArtVariations", "DamageWhenHitEffects", "PreloadFromStats",
@@ -35,7 +77,6 @@ VISUAL_TABLES = ("ItemisedVisualEffect", "SkillArtVariations", "DamageWhenHitEff
 PANEL_TABLES = ("CharacterPanelStats",)
 # the reader functions that were read for each stat that rests on the executable; other loads of the index are not evidence
 READERS = {
-    "light_radius_+%": ("0x2732d90",),
     "charge_elder_art_variation": ("0x282d780", "0x282da80", "0x282dee0"),
     "frenzy_charge_blood_coated_art_variation": ("0x282da80",), "frenzy_charge_blood_dance_art_variation": ("0x282da80",),
     "power_charge_redflare_conduit_art_variation": ("0x282dee0",),
@@ -51,6 +92,8 @@ READERS = {
     "play_debeons_dirge_sounds": ("0x194f30",), "play_tempestuous_steel_sounds": ("0x194f30",),
     "sound_on_kill_wolf_call": ("0x194f30",), "sound_on_rare_kill_ice_whisper": ("0x194f30",),
     "play_jack_the_axe_sounds": ("0x193860",), "use_goddess_player_audio": ("0x193860",),
+    "dps_display_statset_index": ("0xbfac00",),
+    "titan_expanded_main_inventory": ("0xa45a90", "0xa54670", "0xa54950", "0x198aed0", "0x22caf40"),
     "cannon_ball_footsteps": ("0x18fdc10",), "footstep_effect_variation": ("0x2315e90",),
     "bluetongue_sword_glows_blue": ("0x18fdc10",), "redbeak_sword_glows_red": ("0x18fdc10",),
     "muzzle_flash_animation_index": ("0x1d004a0",), "local_off_hand_visual_identity_override_hash": ("0x2b86dd0",),
@@ -59,28 +102,18 @@ INDEX = Path(os.environ.get("LOCALAPPDATA", ".")) / "pob2-exe-analysis" / BUILD 
 
 # (reason, evidence kinds that must hold, what the readers do, stats)
 GROUPS = [
-    ("light radius: lighting only. It reaches a combat number only through a separate converter stat, which stays missing",
-     ("description",), "",
-     ["light_radius_+%", "local_unique_flask_light_radius_+%_while_healing", "support_tangmazu_light_radius_+%",
-      "light_radius_scales_with_energy_shield"]),
     ("loot: rarity, quantity, gold, drops and fishing change what drops, not the character. Converters of rarity or quantity "
      "into damage or life are separate stats and stay missing", ("description",), "",
-     ["base_item_found_rarity_+%", "cannot_increase_quantity_of_dropped_items", "cannot_increase_rarity_of_dropped_items",
-      "killed_monster_dropped_item_quantity_+%_when_frozen", "killed_monster_dropped_item_rarity_+%_on_crit",
+     ["killed_monster_dropped_item_quantity_+%_when_frozen", "killed_monster_dropped_item_rarity_+%_on_crit",
       "killed_monster_dropped_item_rarity_+%_when_frozen", "killed_monster_dropped_item_rarity_+%_when_shocked",
-      "item_found_quantity_+%_if_wearing_a_magic_item", "item_found_quantity_+%_per_chest_opened_recently",
-      "item_found_quantity_+%_when_on_low_life", "item_found_rarity_+%_if_wearing_a_normal_item",
-      "item_found_rarity_+%_when_on_low_life", "item_found_rarity_+1%_per_X_rampage_stacks",
-      "local_item_found_rarity_+%_per_rune_or_soul_core", "local_unique_flask_item_quantity_+%_while_healing",
-      "local_unique_flask_item_rarity_+%_while_healing", "magic_monster_dropped_item_rarity_+%",
-      "normal_monster_dropped_item_quantity_+%", "quantity_of_items_dropped_by_maimed_enemies_+%",
-      "rarity_of_items_dropped_by_maimed_enemies_+%", "unique_body_armour_item_rarity_only_+%",
-      "unique_gloves_item_rarity_only_+%", "local_display_aura_allies_have_increased_item_rarity_+%",
-      "local_display_item_found_rarity_+%_for_you_and_nearby_allies", "gold_+%_from_enemies",
+      "magic_monster_dropped_item_rarity_+%", "normal_monster_dropped_item_quantity_+%",
+      "quantity_of_items_dropped_by_maimed_enemies_+%", "rarity_of_items_dropped_by_maimed_enemies_+%",
+      "local_display_aura_allies_have_increased_item_rarity_+%", "gold_+%_from_enemies",
       "additional_scroll_of_wisdom_drop_chance_%", "magic_items_drop_identified", "item_drops_on_death",
       "chance_for_double_items_from_heist_chests_%", "fish_quantity_+%", "fish_rarity_+%", "fishing_hook_type",
-      "fishing_line_strength_+%", "fishing_lure_type", "fishing_pool_consumption_+%", "fishing_range_+%",
-      "titan_expanded_main_inventory"]),
+      "fishing_line_strength_+%", "fishing_lure_type", "fishing_pool_consumption_+%", "fishing_range_+%"]),
+    ("inventory size: its text adds inventory slots through a carried chest; the readers are inventory code", ("description", "executable"),
+     "readers of the inventory window and of item placement in it", ["titan_expanded_main_inventory"]),
     ("map and league content: which content an area holds or what it pays, not a number of the character. Monster life, damage "
      "and power stay missing", ("description",), "",
      ["map_breach_rules", "map_contains_additional_breaches", "map_cowards_trial_extra_ghosts",
@@ -106,13 +139,14 @@ GROUPS = [
       "quality_display_sandstorm_swipe_is_gem", "quality_display_shield_wall_is_gem", "quality_display_spear_puncture_is_gem",
       "quality_display_supercharged_slam_is_gem", "quality_display_tornado_shot_is_gem"]),
     ("skill panel flag: a description lists it beside the stat that carries the number", ("description",), "",
-     ["display_statset_hide_usage_stats", "frozen_locus_crystal_display_stat", "shield_wall_segment_display_stat"]),
-    ("skill panel flag: its description entry is marked as having no text", ("description",), "",
-     ["display_generic_ongoing_trigger_hide_energy_stats", "dps_display_statset_index"]),
+     ["frozen_locus_crystal_display_stat", "shield_wall_segment_display_stat"]),
+    ("skill panel flag: the readers are the skill panel's damage lines, which use it to pick the statset shown",
+     ("description", "executable"), "0xbfac00 picks the statset; its callers build the panel's damage lines",
+     ["dps_display_statset_index"]),
     ("skill panel flag: the character panel table lists it to pick the rows shown", ("table",), "",
      ["quality_hide_display_character_panel"]),
     ("cosmetic line: the text names a look or a glow and nothing else", ("description",), "",
-     ["extra_gore", "unique_loris_lantern_golden_light", "celestial_footprints_from_item", "silver_footprints_from_item",
+     ["unique_loris_lantern_golden_light", "celestial_footprints_from_item", "silver_footprints_from_item",
       "glows_in_area_with_unique_fish"]),
     ("art choice: a dump table maps the stat to visual assets", ("table",), "",
      ["discipline_art_variation", "exposure_art_variation", "ground_oil_art_variation", "disable_visual_hit_effect",
@@ -181,9 +215,6 @@ def build(scan, desc):
                 ev = {"kind": "executable", "ref": used}
                 if readers:
                     ev["note"] = readers
-                if stat == "light_radius_+%":
-                    ev["note"] = ("builds virtual_light_radius_+%; its combat readers are gated: "
-                                  + "; ".join(f"{k} by {v}" for k, v in LIGHT_CONVERTERS.items()))
                 evidence.append(ev)
             missing = [k for k in kinds if not any(e["kind"] == k for e in evidence)]
             if missing:
@@ -211,17 +242,32 @@ QUANTITY = re.compile(r"maximum|max_|_max|number_of|limit|damage|resist|energy_s
                       r"keystone|attribute|added_|cannot_|recover|flicker|projectile|fissure|charge")
 
 
-def open_stats(collection, classified, desc, scan):
+def kept_open(scan, desc, classified):
+    """{stat: {reason, evidence, search}} of the stats that were looked at and stay open."""
+    out = {}
+    for reason, converter, kind, refs, stats in KEPT_OPEN:
+        for stat in stats:
+            if stat in classified or stat in out:
+                raise ValueError(f"{stat}: listed twice")
+            ref = list(refs or (desc[stat][:3] if kind == "description" else [f for f, _ in CONVERTERS[converter]]))
+            out[stat] = {"reason": reason, "evidence": [{"kind": kind, "ref": ref}], "search": {"index": scan[stat]["index"]}}
+    return out
+
+
+def open_stats(collection, classified, desc, scan, kept):
     """{family: {bucket: [stat]}} of the unclassified, unmodeled stats of the four families. `combat` is to be assigned."""
     import coverage_map as cm
     units = cm.analyse(json.loads(collection.read_text(encoding="utf-8")))["units"]
     out = {f: {"combat": set(), "undecided": set()} for f in FAMILIES}
+    feeders = {s for _, converter, _, _, stats in KEPT_OPEN if converter for s in stats}
     for u in units:
         s = u["stat"]
         if u["family"] not in out or s in classified or u["status"] in ("modeled", "modeled_declared"):
             continue
         read = any(x["getter"] for x in scan.get(s, {}).get("exe", ()))
         combat = not UNDECIDED.search(s) and (s in desc or (read and QUANTITY.search(s)))
+        if s in kept:  # decided by hand above: a converter feeds a combat number, the others are not settled
+            combat = s in feeders
         out[u["family"]]["combat" if combat else "undecided"].add(s)
     return {f: {k: sorted(v) for k, v in b.items()} for f, b in out.items()}
 
@@ -234,16 +280,19 @@ def main(argv=None):
     ap.add_argument("--list", action="store_true", help="print the classified stat ids (the scan input)")
     args = ap.parse_args(argv)
     if args.list:
-        print("\n".join(sorted(s for g in GROUPS for s in g[3])))
+        print("\n".join(sorted([s for g in GROUPS for s in g[3]] + [s for g in KEPT_OPEN for s in g[4]])))
         return
     scan = json.loads(args.scan.read_text(encoding="utf-8"))["stats"]
     desc = descriptions(args.dump)
     stats = build(scan, desc)
-    OUT.write_text(json.dumps({"build": BUILD, "stats": stats}, indent=1, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
+    kept = kept_open(scan, desc, stats)
+    OUT.write_text(json.dumps({"build": BUILD, "stats": stats, "open": kept}, indent=1, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     print(len(stats), "stats classified")
+    import stat_status_walk  # the guard reads the downstream walk, so it is rewritten with the data
+    stat_status_walk.main([])
     if args.collection:
         OPEN.parent.mkdir(parents=True, exist_ok=True)
-        OPEN.write_text(json.dumps(open_stats(args.collection, stats, desc, scan), indent=1, sort_keys=True) + "\n",
+        OPEN.write_text(json.dumps(open_stats(args.collection, stats, desc, scan, kept), indent=1, sort_keys=True) + "\n",
                         encoding="utf-8", newline="\n")
 
 

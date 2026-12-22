@@ -16,6 +16,12 @@ animation flags, and names that say nothing. The readers of `should_use_additive
 `precise_cursor_targeting_uses_contact_point_height_offset` (0x1c24190) compute an animation blend and an aim height; neither
 shows that no hit is affected, so they stay missing.
 
+`closure.json` is the downstream walk of every classified stat over the stat index (`scripts/stat_status_walk.py`): derived
+stats over any number of steps, the functions that read the stat or a derived one, and the declared converter stats. Every
+derived stat and function has a verdict (display, inventory, loot, art, sound). `apply` fails when a classified stat feeds a stat a scorer
+claims or one that is still open. A function that reads a classified stat beside a converter stat is not a registration input:
+that link exists only where declared (`CONVERTERS` in `stat_status_build.py`).
+
 Table evidence counts only from tables that map art (or lay out the character panel). Executable evidence is a listed reader
 that was read; `scripts/stat_status_build.py` checks it loads the index, and against the stat index (#374) when that database is
 present.
@@ -23,9 +29,10 @@ present.
 Choices:
 
 - A name alone is not evidence. No description, table mapping or studied reader: the stat stays missing.
-- Light radius is non_scoring although the client has converter stats that turn it into accuracy, damage, area or ignite
-  magnitude. The converters stay missing. Modeling one makes it read `light_radius_+%`, and the map then fails until the entry is
-  removed. The same holds for rarity and quantity.
+- A stat that feeds a converter stays open: light radius, item rarity and item quantity have converter stats that turn them into
+  accuracy, damage, area, ignite magnitude or life. The `open` section of `stat_status.json` records these with the converter
+  functions, and `display_statset_hide_usage_stats`, `display_generic_ongoing_trigger_hide_energy_stats` and `extra_gore`,
+  whose evidence was too thin.
 - `dummy_stat_display_nothing` and `display_passive_attribute_text` stay missing: mods whose only stat is the dummy include
   combat rules, and the second is the +5 attribute of a passive node.
 
@@ -34,7 +41,7 @@ Reproduce (the scan needs a Python with pefile and capstone):
 ```
 python scripts/stat_status_build.py --list > ids.txt
 <venv python> scripts/stat_status_scan.py --stats-file ids.txt --json scan.json
-python scripts/stat_status_build.py --scan scan.json
+python scripts/stat_status_build.py --scan scan.json    # also rewrites closure.json, needs the stat index
 ```
 
 `open.json` also needs the scan of every stat of the four families and `--collection <coverage_map cache>/collection.json`.

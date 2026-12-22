@@ -1,5 +1,320 @@
 {
  "build": "27491293",
+ "open": {
+  "base_item_found_rarity_+%": {
+   "evidence": [
+    {
+     "kind": "executable",
+     "ref": [
+      "0x26452d0"
+     ]
+    }
+   ],
+   "reason": "feeds item_found_rarity_+%, half of which maximum_life_per_2%_increased_item_found_rarity turns into life",
+   "search": {
+    "index": 149
+   }
+  },
+  "cannot_increase_quantity_of_dropped_items": {
+   "evidence": [
+    {
+     "kind": "executable",
+     "ref": [
+      "0x26b0100"
+     ]
+    }
+   ],
+   "reason": "feeds item_found_quantity_+%, which damage_+%_per_1%_increased_item_found_quantity turns into damage",
+   "search": {
+    "index": 1260
+   }
+  },
+  "cannot_increase_rarity_of_dropped_items": {
+   "evidence": [
+    {
+     "kind": "executable",
+     "ref": [
+      "0x26452d0"
+     ]
+    }
+   ],
+   "reason": "feeds item_found_rarity_+%, half of which maximum_life_per_2%_increased_item_found_rarity turns into life",
+   "search": {
+    "index": 1261
+   }
+  },
+  "display_generic_ongoing_trigger_hide_energy_stats": {
+   "evidence": [
+    {
+     "kind": "description",
+     "ref": [
+      "specific_skill_stat_descriptions/cast_fire_spell_on_hit.csd:5",
+      "specific_skill_stat_descriptions/cast_lightning_spell_on_hit.csd:5"
+     ]
+    }
+   ],
+   "reason": "no reference in the stat index and no load of its index in the scan; its description entries have no text",
+   "search": {
+    "index": 17661
+   }
+  },
+  "display_statset_hide_usage_stats": {
+   "evidence": [
+    {
+     "kind": "description",
+     "ref": [
+      "specific_skill_stat_descriptions/vine_arrow/statset_1.csd:203"
+     ]
+    }
+   ],
+   "reason": "no reference in the stat index and no load of its index in the scan; one description entry, covering 133 units of one skill, does not show it is panel-only",
+   "search": {
+    "index": 20053
+   }
+  },
+  "extra_gore": {
+   "evidence": [
+    {
+     "kind": "executable",
+     "ref": [
+      "0x19b50f0"
+     ]
+    }
+   ],
+   "reason": "death handling (0x19b50f0) sets a flag from it; whether the body is destroyed is not established. Its description says only extra gore, and it is the one stat of mod UniqueDestroyEnemiesOnKillingBlow1",
+   "search": {
+    "index": 1058
+   }
+  },
+  "item_found_quantity_+%_if_wearing_a_magic_item": {
+   "evidence": [
+    {
+     "kind": "executable",
+     "ref": [
+      "0x26b0100"
+     ]
+    }
+   ],
+   "reason": "feeds item_found_quantity_+%, which damage_+%_per_1%_increased_item_found_quantity turns into damage",
+   "search": {
+    "index": 4435
+   }
+  },
+  "item_found_quantity_+%_per_chest_opened_recently": {
+   "evidence": [
+    {
+     "kind": "executable",
+     "ref": [
+      "0x26b0100"
+     ]
+    }
+   ],
+   "reason": "feeds item_found_quantity_+%, which damage_+%_per_1%_increased_item_found_quantity turns into damage",
+   "search": {
+    "index": 5076
+   }
+  },
+  "item_found_quantity_+%_when_on_low_life": {
+   "evidence": [
+    {
+     "kind": "executable",
+     "ref": [
+      "0x26b0100"
+     ]
+    }
+   ],
+   "reason": "feeds item_found_quantity_+%, which damage_+%_per_1%_increased_item_found_quantity turns into damage",
+   "search": {
+    "index": 802
+   }
+  },
+  "item_found_rarity_+%_if_wearing_a_normal_item": {
+   "evidence": [
+    {
+     "kind": "executable",
+     "ref": [
+      "0x26452d0"
+     ]
+    }
+   ],
+   "reason": "feeds item_found_rarity_+%, half of which maximum_life_per_2%_increased_item_found_rarity turns into life",
+   "search": {
+    "index": 4436
+   }
+  },
+  "item_found_rarity_+%_when_on_low_life": {
+   "evidence": [
+    {
+     "kind": "executable",
+     "ref": [
+      "0x26452d0"
+     ]
+    }
+   ],
+   "reason": "feeds item_found_rarity_+%, half of which maximum_life_per_2%_increased_item_found_rarity turns into life",
+   "search": {
+    "index": 803
+   }
+  },
+  "item_found_rarity_+1%_per_X_rampage_stacks": {
+   "evidence": [
+    {
+     "kind": "executable",
+     "ref": [
+      "0x26452d0"
+     ]
+    }
+   ],
+   "reason": "feeds item_found_rarity_+%, half of which maximum_life_per_2%_increased_item_found_rarity turns into life",
+   "search": {
+    "index": 5062
+   }
+  },
+  "light_radius_+%": {
+   "evidence": [
+    {
+     "kind": "executable",
+     "ref": [
+      "0x2709410",
+      "0x26aec40",
+      "0x2734870",
+      "0x2735bf0",
+      "0x2787980"
+     ]
+    }
+   ],
+   "reason": "feeds virtual_light_radius_+%, which calculations turn into accuracy, damage, area or ignite magnitude through converter stats",
+   "search": {
+    "index": 1199
+   }
+  },
+  "light_radius_scales_with_energy_shield": {
+   "evidence": [
+    {
+     "kind": "description",
+     "ref": [
+      "stat_descriptions.csd:113743"
+     ]
+    }
+   ],
+   "reason": "not shown to feed virtual_light_radius_+% (no registration in the stat index); it is the same quantity, which converters read, so it stays open",
+   "search": {
+    "index": 1724
+   }
+  },
+  "local_display_item_found_rarity_+%_for_you_and_nearby_allies": {
+   "evidence": [
+    {
+     "kind": "description",
+     "ref": [
+      "stat_descriptions.csd:69194"
+     ]
+    }
+   ],
+   "reason": "not shown to feed item_found_rarity_+% (no reader in the stat index); it is the same quantity, which a converter reads, so it stays open",
+   "search": {
+    "index": 12341
+   }
+  },
+  "local_item_found_rarity_+%_per_rune_or_soul_core": {
+   "evidence": [
+    {
+     "kind": "description",
+     "ref": [
+      "stat_descriptions.csd:340511"
+     ]
+    }
+   ],
+   "reason": "not shown to feed item_found_rarity_+% (no reader in the stat index); it is the same quantity, which a converter reads, so it stays open",
+   "search": {
+    "index": 19520
+   }
+  },
+  "local_unique_flask_item_quantity_+%_while_healing": {
+   "evidence": [
+    {
+     "kind": "executable",
+     "ref": [
+      "0x2b3a400"
+     ]
+    }
+   ],
+   "reason": "0x2b3a400 puts it in the flask's buff, so it raises the character's quantity, which a converter turns into damage",
+   "search": {
+    "index": 1367
+   }
+  },
+  "local_unique_flask_item_rarity_+%_while_healing": {
+   "evidence": [
+    {
+     "kind": "executable",
+     "ref": [
+      "0x2b3a400"
+     ]
+    }
+   ],
+   "reason": "0x2b3a400 puts it in the flask's buff, so it raises the character's rarity, which a converter turns into life",
+   "search": {
+    "index": 1366
+   }
+  },
+  "local_unique_flask_light_radius_+%_while_healing": {
+   "evidence": [
+    {
+     "kind": "executable",
+     "ref": [
+      "0x2b3a400"
+     ]
+    }
+   ],
+   "reason": "0x2b3a400 puts it in the flask's buff, so it raises the character's light radius, which converters turn into combat numbers",
+   "search": {
+    "index": 1368
+   }
+  },
+  "support_tangmazu_light_radius_+%": {
+   "evidence": [
+    {
+     "kind": "description",
+     "ref": [
+      "gem_stat_descriptions.csd:54957"
+     ]
+    }
+   ],
+   "reason": "not shown to feed virtual_light_radius_+% (no registration in the stat index); it is the same quantity, which converters read, so it stays open",
+   "search": {
+    "index": 23816
+   }
+  },
+  "unique_body_armour_item_rarity_only_+%": {
+   "evidence": [
+    {
+     "kind": "executable",
+     "ref": [
+      "0x26452d0"
+     ]
+    }
+   ],
+   "reason": "feeds item_found_rarity_+%, half of which maximum_life_per_2%_increased_item_found_rarity turns into life",
+   "search": {
+    "index": 24978
+   }
+  },
+  "unique_gloves_item_rarity_only_+%": {
+   "evidence": [
+    {
+     "kind": "executable",
+     "ref": [
+      "0x26452d0"
+     ]
+    }
+   ],
+   "reason": "feeds item_found_rarity_+%, half of which maximum_life_per_2%_increased_item_found_rarity turns into life",
+   "search": {
+    "index": 26775
+   }
+  }
+ },
  "stats": {
   "additional_scroll_of_wisdom_drop_chance_%": {
    "evidence": [
@@ -16,24 +331,6 @@
     "exe_mov_edx_functions": 1,
     "exe_other_immediates": 29,
     "index": 1363
-   },
-   "status": "non_scoring"
-  },
-  "base_item_found_rarity_+%": {
-   "evidence": [
-    {
-     "entries": 1,
-     "kind": "description",
-     "ref": [
-      "stat_descriptions.csd:44082"
-     ]
-    }
-   ],
-   "reason": "loot: rarity, quantity, gold, drops and fishing change what drops, not the character. Converters of rarity or quantity into damage or life are separate stats and stay missing",
-   "search": {
-    "exe_mov_edx_functions": 2,
-    "exe_other_immediates": 8,
-    "index": 149
    },
    "status": "non_scoring"
   },
@@ -105,42 +402,6 @@
     "exe_mov_edx_functions": 1,
     "exe_other_immediates": 1,
     "index": 22668
-   },
-   "status": "non_scoring"
-  },
-  "cannot_increase_quantity_of_dropped_items": {
-   "evidence": [
-    {
-     "entries": 1,
-     "kind": "description",
-     "ref": [
-      "stat_descriptions.csd:106495"
-     ]
-    }
-   ],
-   "reason": "loot: rarity, quantity, gold, drops and fishing change what drops, not the character. Converters of rarity or quantity into damage or life are separate stats and stay missing",
-   "search": {
-    "exe_mov_edx_functions": 2,
-    "exe_other_immediates": 3,
-    "index": 1260
-   },
-   "status": "non_scoring"
-  },
-  "cannot_increase_rarity_of_dropped_items": {
-   "evidence": [
-    {
-     "entries": 1,
-     "kind": "description",
-     "ref": [
-      "stat_descriptions.csd:106457"
-     ]
-    }
-   ],
-   "reason": "loot: rarity, quantity, gold, drops and fishing change what drops, not the character. Converters of rarity or quantity into damage or life are separate stats and stay missing",
-   "search": {
-    "exe_mov_edx_functions": 2,
-    "exe_other_immediates": 2,
-    "index": 1261
    },
    "status": "non_scoring"
   },
@@ -270,25 +531,6 @@
    },
    "status": "non_scoring"
   },
-  "display_generic_ongoing_trigger_hide_energy_stats": {
-   "evidence": [
-    {
-     "entries": 2,
-     "kind": "description",
-     "ref": [
-      "specific_skill_stat_descriptions/cast_fire_spell_on_hit.csd:5",
-      "specific_skill_stat_descriptions/cast_lightning_spell_on_hit.csd:5"
-     ]
-    }
-   ],
-   "reason": "skill panel flag: its description entry is marked as having no text",
-   "search": {
-    "exe_mov_edx_functions": 0,
-    "exe_other_immediates": 0,
-    "index": 17661
-   },
-   "status": "non_scoring"
-  },
   "display_heist_contract_lockdown_timer_+%": {
    "evidence": [
     {
@@ -307,24 +549,6 @@
    },
    "status": "non_scoring"
   },
-  "display_statset_hide_usage_stats": {
-   "evidence": [
-    {
-     "entries": 1,
-     "kind": "description",
-     "ref": [
-      "specific_skill_stat_descriptions/vine_arrow/statset_1.csd:203"
-     ]
-    }
-   ],
-   "reason": "skill panel flag: a description lists it beside the stat that carries the number",
-   "search": {
-    "exe_mov_edx_functions": 0,
-    "exe_other_immediates": 0,
-    "index": 20053
-   },
-   "status": "non_scoring"
-  },
   "dps_display_statset_index": {
    "evidence": [
     {
@@ -333,9 +557,16 @@
      "ref": [
       "specific_skill_stat_descriptions/forge_of_the_redblade.csd:3"
      ]
+    },
+    {
+     "kind": "executable",
+     "note": "0xbfac00 picks the statset; its callers build the panel's damage lines",
+     "ref": [
+      "0xbfac00"
+     ]
     }
    ],
-   "reason": "skill panel flag: its description entry is marked as having no text",
+   "reason": "skill panel flag: the readers are the skill panel's damage lines, which use it to pick the statset shown",
    "search": {
     "exe_mov_edx_functions": 1,
     "exe_other_immediates": 0,
@@ -358,24 +589,6 @@
     "exe_mov_edx_functions": 0,
     "exe_other_immediates": 0,
     "index": 13101
-   },
-   "status": "non_scoring"
-  },
-  "extra_gore": {
-   "evidence": [
-    {
-     "entries": 1,
-     "kind": "description",
-     "ref": [
-      "stat_descriptions.csd:467736"
-     ]
-    }
-   ],
-   "reason": "cosmetic line: the text names a look or a glow and nothing else",
-   "search": {
-    "exe_mov_edx_functions": 1,
-    "exe_other_immediates": 3,
-    "index": 1058
    },
    "status": "non_scoring"
   },
@@ -741,114 +954,6 @@
    },
    "status": "non_scoring"
   },
-  "item_found_quantity_+%_if_wearing_a_magic_item": {
-   "evidence": [
-    {
-     "entries": 1,
-     "kind": "description",
-     "ref": [
-      "stat_descriptions.csd:172033"
-     ]
-    }
-   ],
-   "reason": "loot: rarity, quantity, gold, drops and fishing change what drops, not the character. Converters of rarity or quantity into damage or life are separate stats and stay missing",
-   "search": {
-    "exe_mov_edx_functions": 2,
-    "exe_other_immediates": 0,
-    "index": 4435
-   },
-   "status": "non_scoring"
-  },
-  "item_found_quantity_+%_per_chest_opened_recently": {
-   "evidence": [
-    {
-     "entries": 1,
-     "kind": "description",
-     "ref": [
-      "stat_descriptions.csd:325130"
-     ]
-    }
-   ],
-   "reason": "loot: rarity, quantity, gold, drops and fishing change what drops, not the character. Converters of rarity or quantity into damage or life are separate stats and stay missing",
-   "search": {
-    "exe_mov_edx_functions": 2,
-    "exe_other_immediates": 1,
-    "index": 5076
-   },
-   "status": "non_scoring"
-  },
-  "item_found_quantity_+%_when_on_low_life": {
-   "evidence": [
-    {
-     "entries": 1,
-     "kind": "description",
-     "ref": [
-      "stat_descriptions.csd:68998"
-     ]
-    }
-   ],
-   "reason": "loot: rarity, quantity, gold, drops and fishing change what drops, not the character. Converters of rarity or quantity into damage or life are separate stats and stay missing",
-   "search": {
-    "exe_mov_edx_functions": 2,
-    "exe_other_immediates": 28,
-    "index": 802
-   },
-   "status": "non_scoring"
-  },
-  "item_found_rarity_+%_if_wearing_a_normal_item": {
-   "evidence": [
-    {
-     "entries": 1,
-     "kind": "description",
-     "ref": [
-      "stat_descriptions.csd:171983"
-     ]
-    }
-   ],
-   "reason": "loot: rarity, quantity, gold, drops and fishing change what drops, not the character. Converters of rarity or quantity into damage or life are separate stats and stay missing",
-   "search": {
-    "exe_mov_edx_functions": 1,
-    "exe_other_immediates": 1,
-    "index": 4436
-   },
-   "status": "non_scoring"
-  },
-  "item_found_rarity_+%_when_on_low_life": {
-   "evidence": [
-    {
-     "entries": 1,
-     "kind": "description",
-     "ref": [
-      "stat_descriptions.csd:69240"
-     ]
-    }
-   ],
-   "reason": "loot: rarity, quantity, gold, drops and fishing change what drops, not the character. Converters of rarity or quantity into damage or life are separate stats and stay missing",
-   "search": {
-    "exe_mov_edx_functions": 1,
-    "exe_other_immediates": 4,
-    "index": 803
-   },
-   "status": "non_scoring"
-  },
-  "item_found_rarity_+1%_per_X_rampage_stacks": {
-   "evidence": [
-    {
-     "entries": 1,
-     "kind": "description",
-     "ref": [
-      "stat_descriptions.csd:325180"
-     ]
-    }
-   ],
-   "reason": "loot: rarity, quantity, gold, drops and fishing change what drops, not the character. Converters of rarity or quantity into damage or life are separate stats and stay missing",
-   "search": {
-    "exe_mov_edx_functions": 2,
-    "exe_other_immediates": 0,
-    "index": 5062
-   },
-   "status": "non_scoring"
-  },
   "killed_monster_dropped_item_quantity_+%_when_frozen": {
    "evidence": [
     {
@@ -921,49 +1026,6 @@
    },
    "status": "non_scoring"
   },
-  "light_radius_+%": {
-   "evidence": [
-    {
-     "entries": 1,
-     "kind": "description",
-     "ref": [
-      "stat_descriptions.csd:51792"
-     ]
-    },
-    {
-     "kind": "executable",
-     "note": "builds virtual_light_radius_+%; its combat readers are gated: 0x26aec40 by light_radius_additive_modifiers_apply_to_damage; 0x2709410 by light_radius_increases_apply_to_accuracy; 0x2734870 by light_radius_increases_apply_to_area_of_effect, light_radius_additive_modifiers_apply_to_area_%_value; 0x2735bf0 by additive_modifiers_to_light_radius_also_apply_to_area_of_effect; 0x2787980 by additive_modifiers_to_light_radius_also_apply_to_ignite_magnitude",
-     "ref": [
-      "0x2732d90"
-     ]
-    }
-   ],
-   "reason": "light radius: lighting only. It reaches a combat number only through a separate converter stat, which stays missing",
-   "search": {
-    "exe_mov_edx_functions": 3,
-    "exe_other_immediates": 0,
-    "index": 1199
-   },
-   "status": "non_scoring"
-  },
-  "light_radius_scales_with_energy_shield": {
-   "evidence": [
-    {
-     "entries": 1,
-     "kind": "description",
-     "ref": [
-      "stat_descriptions.csd:113743"
-     ]
-    }
-   ],
-   "reason": "light radius: lighting only. It reaches a combat number only through a separate converter stat, which stays missing",
-   "search": {
-    "exe_mov_edx_functions": 0,
-    "exe_other_immediates": 0,
-    "index": 1724
-   },
-   "status": "non_scoring"
-  },
   "local_display_aura_allies_have_increased_item_rarity_+%": {
    "evidence": [
     {
@@ -982,42 +1044,6 @@
    },
    "status": "non_scoring"
   },
-  "local_display_item_found_rarity_+%_for_you_and_nearby_allies": {
-   "evidence": [
-    {
-     "entries": 1,
-     "kind": "description",
-     "ref": [
-      "stat_descriptions.csd:69194"
-     ]
-    }
-   ],
-   "reason": "loot: rarity, quantity, gold, drops and fishing change what drops, not the character. Converters of rarity or quantity into damage or life are separate stats and stay missing",
-   "search": {
-    "exe_mov_edx_functions": 0,
-    "exe_other_immediates": 0,
-    "index": 12341
-   },
-   "status": "non_scoring"
-  },
-  "local_item_found_rarity_+%_per_rune_or_soul_core": {
-   "evidence": [
-    {
-     "entries": 1,
-     "kind": "description",
-     "ref": [
-      "stat_descriptions.csd:340511"
-     ]
-    }
-   ],
-   "reason": "loot: rarity, quantity, gold, drops and fishing change what drops, not the character. Converters of rarity or quantity into damage or life are separate stats and stay missing",
-   "search": {
-    "exe_mov_edx_functions": 0,
-    "exe_other_immediates": 0,
-    "index": 19520
-   },
-   "status": "non_scoring"
-  },
   "local_off_hand_visual_identity_override_hash": {
    "evidence": [
     {
@@ -1033,60 +1059,6 @@
     "exe_mov_edx_functions": 2,
     "exe_other_immediates": 1,
     "index": 1659
-   },
-   "status": "non_scoring"
-  },
-  "local_unique_flask_item_quantity_+%_while_healing": {
-   "evidence": [
-    {
-     "entries": 1,
-     "kind": "description",
-     "ref": [
-      "stat_descriptions.csd:31535"
-     ]
-    }
-   ],
-   "reason": "loot: rarity, quantity, gold, drops and fishing change what drops, not the character. Converters of rarity or quantity into damage or life are separate stats and stay missing",
-   "search": {
-    "exe_mov_edx_functions": 1,
-    "exe_other_immediates": 3,
-    "index": 1367
-   },
-   "status": "non_scoring"
-  },
-  "local_unique_flask_item_rarity_+%_while_healing": {
-   "evidence": [
-    {
-     "entries": 1,
-     "kind": "description",
-     "ref": [
-      "stat_descriptions.csd:31573"
-     ]
-    }
-   ],
-   "reason": "loot: rarity, quantity, gold, drops and fishing change what drops, not the character. Converters of rarity or quantity into damage or life are separate stats and stay missing",
-   "search": {
-    "exe_mov_edx_functions": 1,
-    "exe_other_immediates": 3,
-    "index": 1366
-   },
-   "status": "non_scoring"
-  },
-  "local_unique_flask_light_radius_+%_while_healing": {
-   "evidence": [
-    {
-     "entries": 1,
-     "kind": "description",
-     "ref": [
-      "stat_descriptions.csd:31649"
-     ]
-    }
-   ],
-   "reason": "light radius: lighting only. It reaches a combat number only through a separate converter stat, which stays missing",
-   "search": {
-    "exe_mov_edx_functions": 44,
-    "exe_other_immediates": 97,
-    "index": 1368
    },
    "status": "non_scoring"
   },
@@ -2280,24 +2252,6 @@
    },
    "status": "non_scoring"
   },
-  "support_tangmazu_light_radius_+%": {
-   "evidence": [
-    {
-     "entries": 1,
-     "kind": "description",
-     "ref": [
-      "gem_stat_descriptions.csd:54957"
-     ]
-    }
-   ],
-   "reason": "light radius: lighting only. It reaches a combat number only through a separate converter stat, which stays missing",
-   "search": {
-    "exe_mov_edx_functions": 0,
-    "exe_other_immediates": 0,
-    "index": 23816
-   },
-   "status": "non_scoring"
-  },
   "titan_expanded_main_inventory": {
    "evidence": [
     {
@@ -2306,9 +2260,20 @@
      "ref": [
       "stat_descriptions.csd:447518"
      ]
+    },
+    {
+     "kind": "executable",
+     "note": "readers of the inventory window and of item placement in it",
+     "ref": [
+      "0xa45a90",
+      "0xa54670",
+      "0xa54950",
+      "0x198aed0",
+      "0x22caf40"
+     ]
     }
    ],
-   "reason": "loot: rarity, quantity, gold, drops and fishing change what drops, not the character. Converters of rarity or quantity into damage or life are separate stats and stay missing",
+   "reason": "inventory size: its text adds inventory slots through a carried chest; the readers are inventory code",
    "search": {
     "exe_mov_edx_functions": 5,
     "exe_other_immediates": 2,
@@ -2331,42 +2296,6 @@
     "exe_mov_edx_functions": 1,
     "exe_other_immediates": 1,
     "index": 27001
-   },
-   "status": "non_scoring"
-  },
-  "unique_body_armour_item_rarity_only_+%": {
-   "evidence": [
-    {
-     "entries": 1,
-     "kind": "description",
-     "ref": [
-      "stat_descriptions.csd:44132"
-     ]
-    }
-   ],
-   "reason": "loot: rarity, quantity, gold, drops and fishing change what drops, not the character. Converters of rarity or quantity into damage or life are separate stats and stay missing",
-   "search": {
-    "exe_mov_edx_functions": 2,
-    "exe_other_immediates": 2,
-    "index": 24978
-   },
-   "status": "non_scoring"
-  },
-  "unique_gloves_item_rarity_only_+%": {
-   "evidence": [
-    {
-     "entries": 1,
-     "kind": "description",
-     "ref": [
-      "stat_descriptions.csd:44182"
-     ]
-    }
-   ],
-   "reason": "loot: rarity, quantity, gold, drops and fishing change what drops, not the character. Converters of rarity or quantity into damage or life are separate stats and stay missing",
-   "search": {
-    "exe_mov_edx_functions": 1,
-    "exe_other_immediates": 1,
-    "index": 26775
    },
    "status": "non_scoring"
   },

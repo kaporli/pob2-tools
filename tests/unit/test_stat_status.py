@@ -6,9 +6,10 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "scripts"))
+sys.path[:0] = [str(ROOT / "scripts"), str(Path(__file__).parent)]
 import coverage_map as cm  # noqa: E402
 import stat_status as ss  # noqa: E402
+from test_coverage_map import collection  # noqa: E402
 
 GOOD = {"status": "non_scoring", "reason": "sound", "evidence": [{"kind": "executable", "ref": ["0x1"]}]}
 
@@ -25,13 +26,79 @@ def test_a_stat_cannot_be_classified_without_a_reason_and_evidence(tmp_path, cha
     path = tmp_path / "s.json"
     path.write_text(json.dumps({"stats": {"a": {**GOOD, **change}}}), encoding="utf-8")
     with pytest.raises(ValueError, match="stat_status"):
+        ss.load(path, closure=None)
+
+
+SEARCHES = {"dump": {"terms": ["a"], "result": "no rule"},
+            "executable": {"result": "one reader", "functions": ["0x1"]}}
+
+
+def test_server_side_needs_the_dump_and_the_executable_search_with_their_results():
+    entry = {**GOOD, "status": "server_side"}
+    assert ss.check({"a": entry})
+    assert not ss.check({"a": {**entry, "searches": SEARCHES}})
+    for side, key in (("dump", "terms"), ("dump", "result"), ("executable", "result"), ("executable", "functions")):
+        for blank in (None, "", " ", [], [""]):
+            searches = {**SEARCHES, side: {**SEARCHES[side], key: blank}}
+            assert ss.check({"a": {**entry, "searches": searches}}), (side, key, blank)
+
+
+def test_blank_references_and_duplicate_keys_are_rejected(tmp_path):
+    for ref in ("", "  ", [""], ["0x1", " "]):
+        assert ss.check({"a": {**GOOD, "evidence": [{"kind": "table", "ref": ref}]}})
+    path = tmp_path / "s.json"
+    path.write_text('{"stats": {"a": %s, "a": %s}}' % (json.dumps(GOOD), json.dumps(GOOD)), encoding="utf-8")
+    with pytest.raises(ValueError, match="duplicate"):
+        ss.load(path, closure=None)
+
+
+def test_an_unknown_stat_id_is_rejected(tmp_path):
+    data = ss.read(ss.DATA)
+    data["stats"]["no_such_stat"] = {**GOOD, "search": {"index": 1}}
+    path = tmp_path / "s.json"
+    path.write_text(json.dumps(data), encoding="utf-8")
+    with pytest.raises(ValueError, match="no_such_stat"):
         ss.load(path)
 
 
-def test_server_side_needs_all_three_searches():
-    entry = {**GOOD, "status": "server_side"}
-    assert ss.check({"a": entry})
-    assert not ss.check({"a": {**entry, "searched": list(ss.KINDS)}})
+def test_every_downstream_stat_and_reader_of_a_classified_stat_has_a_verdict():
+    data, closure = ss.read(ss.DATA), ss.read(ss.CLOSURE)
+    assert not ss.check_closure(data, closure)
+    reader = next(x for w in closure["stats"].values() for x in w["readers"])
+    del closure["verdicts"][reader]
+    assert any("verdict" in p for p in ss.check_closure(data, closure))
+
+
+@pytest.mark.parametrize("link", ["derived", "feeds"])
+def test_a_stat_that_feeds_a_read_or_open_stat_cannot_be_classified(link):
+    closure = {"stats": {"a": {"derived": [], "feeds": [], link: ["b"]}}}
+    for units, claimed in (([unit("a", "missing"), unit("b", "missing")], set()),
+                           ([unit("a", "missing"), unit("b", "modeled")], set()),
+                           ([unit("a", "missing")], {"b"})):
+        with pytest.raises(ValueError, match="a -> b"):
+            ss.apply(units, {"a": GOOD}, claimed=claimed, closure=closure)
+    ss.apply([unit("a", "missing"), unit("b", "missing")], {"a": GOOD, "b": GOOD}, closure=closure)
+
+
+def test_a_converter_input_kept_open_cannot_be_moved_back():
+    opened = ss.read(ss.CLOSURE)["open"]
+    fed = {s: w["feeds"] for s, w in opened.items() if w["feeds"]}
+    assert {"light_radius_+%", "item_found_quantity_+%_when_on_low_life", "base_item_found_rarity_+%"} <= set(fed)
+    for stat, targets in fed.items():
+        units = [unit(stat, "missing")] + [unit(t, "missing") for t in targets]
+        with pytest.raises(ValueError, match="feed"):
+            ss.apply(units, {stat: GOOD}, closure={"stats": {stat: {"derived": [], "feeds": targets}}})
+
+
+@pytest.mark.parametrize("claims", ["aura_mod_claims", "aura_partial", "aura_skill_claims", "charge_claims"])
+def test_the_coverage_map_rejects_a_classified_stat_in_an_aura_or_charge_claim(monkeypatch, claims):
+    stat = "sound_on_kill_wolf_call"
+    patched = {"aura_mod_claims": lambda: ({stat: "r"}, {}), "aura_partial": lambda: ({}, {stat: ("r", "why")}),
+               "aura_skill_claims": lambda routes: {"effect": {stat: ("modeled", "r", "")}},
+               "charge_claims": lambda: ({stat: "r"}, {})}[claims]
+    monkeypatch.setattr(cm, "aura_mod_claims" if claims == "aura_partial" else claims, patched)
+    with pytest.raises(ValueError, match=stat):
+        cm.analyse(collection())
 
 
 @pytest.mark.parametrize("status", ss.READ)
@@ -79,10 +146,12 @@ def test_no_coverage_claim_names_a_classified_stat():
     assert not set(ss.load()) & set().union(*claims)
 
 
-def test_the_committed_record_counts_discovered_apart_from_modeled():
-    record = json.loads((ROOT / "docs" / "evidence" / "COVERAGE-MAP" / "coverage-map.json").read_text(encoding="utf-8"))
-    o = record["overall"]
-    assert o["discovered_units"] == sum(o["by_status"][s] for s in ss.DISCOVERED)
-    assert o["discovered_units"] > o["modeled"]
+def test_a_record_counts_discovered_apart_from_modeled():
+    record = cm.aggregate(cm.analyse(collection()))
+    for c in (*record["categories"].values(), record["overall"]):
+        assert c["discovered_units"] >= c["modeled"]
+    pins = {"steam_build": "1", "schema_sha256": "0" * 64, "snapshots": {n: "0" * 64 for n in cm.SNAPSHOT_NAMES}}
+    record.update(schema=cm.SCHEMA, pins=pins)
+    assert not cm.validate_record(record)
     record["overall"]["discovered_units"] += 1
     assert any("discovered" in p for p in cm.validate_record(record))

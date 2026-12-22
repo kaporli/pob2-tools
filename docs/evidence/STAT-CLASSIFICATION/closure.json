@@ -1,0 +1,1146 @@
+{
+ "build": "27491293",
+ "open": {
+  "base_item_found_rarity_+%": {
+   "feeds": [
+    "item_found_rarity_+%",
+    "maximum_life_per_2%_increased_item_found_rarity"
+   ],
+   "index": 149
+  },
+  "cannot_increase_quantity_of_dropped_items": {
+   "feeds": [
+    "damage_+%_per_1%_increased_item_found_quantity",
+    "item_found_quantity_+%"
+   ],
+   "index": 1260
+  },
+  "cannot_increase_rarity_of_dropped_items": {
+   "feeds": [
+    "item_found_rarity_+%",
+    "maximum_life_per_2%_increased_item_found_rarity"
+   ],
+   "index": 1261
+  },
+  "display_generic_ongoing_trigger_hide_energy_stats": {
+   "feeds": [],
+   "index": 17661
+  },
+  "display_statset_hide_usage_stats": {
+   "feeds": [],
+   "index": 20053
+  },
+  "extra_gore": {
+   "feeds": [],
+   "index": 1058
+  },
+  "item_found_quantity_+%_if_wearing_a_magic_item": {
+   "feeds": [
+    "damage_+%_per_1%_increased_item_found_quantity",
+    "item_found_quantity_+%"
+   ],
+   "index": 4435
+  },
+  "item_found_quantity_+%_per_chest_opened_recently": {
+   "feeds": [
+    "damage_+%_per_1%_increased_item_found_quantity",
+    "item_found_quantity_+%"
+   ],
+   "index": 5076
+  },
+  "item_found_quantity_+%_when_on_low_life": {
+   "feeds": [
+    "damage_+%_per_1%_increased_item_found_quantity",
+    "item_found_quantity_+%"
+   ],
+   "index": 802
+  },
+  "item_found_rarity_+%_if_wearing_a_normal_item": {
+   "feeds": [
+    "item_found_rarity_+%",
+    "maximum_life_per_2%_increased_item_found_rarity"
+   ],
+   "index": 4436
+  },
+  "item_found_rarity_+%_when_on_low_life": {
+   "feeds": [
+    "item_found_rarity_+%",
+    "maximum_life_per_2%_increased_item_found_rarity"
+   ],
+   "index": 803
+  },
+  "item_found_rarity_+1%_per_X_rampage_stacks": {
+   "feeds": [
+    "item_found_rarity_+%",
+    "maximum_life_per_2%_increased_item_found_rarity"
+   ],
+   "index": 5062
+  },
+  "light_radius_+%": {
+   "feeds": [
+    "additive_modifiers_to_light_radius_also_apply_to_area_of_effect",
+    "additive_modifiers_to_light_radius_also_apply_to_ignite_magnitude",
+    "light_radius_additive_modifiers_apply_to_area_%_value",
+    "light_radius_additive_modifiers_apply_to_damage",
+    "light_radius_increases_apply_to_accuracy",
+    "light_radius_increases_apply_to_area_of_effect",
+    "virtual_light_radius_+%"
+   ],
+   "index": 1199
+  },
+  "light_radius_scales_with_energy_shield": {
+   "feeds": [
+    "additive_modifiers_to_light_radius_also_apply_to_area_of_effect",
+    "additive_modifiers_to_light_radius_also_apply_to_ignite_magnitude",
+    "light_radius_additive_modifiers_apply_to_area_%_value",
+    "light_radius_additive_modifiers_apply_to_damage",
+    "light_radius_increases_apply_to_accuracy",
+    "light_radius_increases_apply_to_area_of_effect",
+    "virtual_light_radius_+%"
+   ],
+   "index": 1724
+  },
+  "local_display_item_found_rarity_+%_for_you_and_nearby_allies": {
+   "feeds": [
+    "item_found_rarity_+%",
+    "maximum_life_per_2%_increased_item_found_rarity"
+   ],
+   "index": 12341
+  },
+  "local_item_found_rarity_+%_per_rune_or_soul_core": {
+   "feeds": [
+    "item_found_rarity_+%",
+    "maximum_life_per_2%_increased_item_found_rarity"
+   ],
+   "index": 19520
+  },
+  "local_unique_flask_item_quantity_+%_while_healing": {
+   "feeds": [
+    "damage_+%_per_1%_increased_item_found_quantity",
+    "item_found_quantity_+%"
+   ],
+   "index": 1367
+  },
+  "local_unique_flask_item_rarity_+%_while_healing": {
+   "feeds": [
+    "item_found_rarity_+%",
+    "maximum_life_per_2%_increased_item_found_rarity"
+   ],
+   "index": 1366
+  },
+  "local_unique_flask_light_radius_+%_while_healing": {
+   "feeds": [
+    "additive_modifiers_to_light_radius_also_apply_to_area_of_effect",
+    "additive_modifiers_to_light_radius_also_apply_to_ignite_magnitude",
+    "light_radius_additive_modifiers_apply_to_area_%_value",
+    "light_radius_additive_modifiers_apply_to_damage",
+    "light_radius_increases_apply_to_accuracy",
+    "light_radius_increases_apply_to_area_of_effect",
+    "virtual_light_radius_+%"
+   ],
+   "index": 1368
+  },
+  "support_tangmazu_light_radius_+%": {
+   "feeds": [
+    "additive_modifiers_to_light_radius_also_apply_to_area_of_effect",
+    "additive_modifiers_to_light_radius_also_apply_to_ignite_magnitude",
+    "light_radius_additive_modifiers_apply_to_area_%_value",
+    "light_radius_additive_modifiers_apply_to_damage",
+    "light_radius_increases_apply_to_accuracy",
+    "light_radius_increases_apply_to_area_of_effect",
+    "virtual_light_radius_+%"
+   ],
+   "index": 23816
+  },
+  "unique_body_armour_item_rarity_only_+%": {
+   "feeds": [
+    "item_found_rarity_+%",
+    "maximum_life_per_2%_increased_item_found_rarity"
+   ],
+   "index": 24978
+  },
+  "unique_gloves_item_rarity_only_+%": {
+   "feeds": [
+    "item_found_rarity_+%",
+    "maximum_life_per_2%_increased_item_found_rarity"
+   ],
+   "index": 26775
+  }
+ },
+ "stats": {
+  "additional_scroll_of_wisdom_drop_chance_%": {
+   "derived": [],
+   "feeds": [],
+   "index": 1363,
+   "readers": []
+  },
+  "base_pinned_art_variation": {
+   "derived": [
+    "virtual_pinned_art_variation"
+   ],
+   "feeds": [],
+   "index": 18238,
+   "readers": [
+    "0x27dd3f0"
+   ]
+  },
+  "bluetongue_sword_glows_blue": {
+   "derived": [],
+   "feeds": [],
+   "index": 27051,
+   "readers": [
+    "0x18fdc10",
+    "0x1908c00"
+   ]
+  },
+  "broken_armour_consume_art_variation": {
+   "derived": [
+    "virtual_broken_armour_consume_art_variation"
+   ],
+   "feeds": [],
+   "index": 17826,
+   "readers": [
+    "0x1b4b440",
+    "0x27de390"
+   ]
+  },
+  "cannon_ball_footsteps": {
+   "derived": [],
+   "feeds": [],
+   "index": 22668,
+   "readers": [
+    "0x18fdc10",
+    "0x1908c00"
+   ]
+  },
+  "celestial_footprints_from_item": {
+   "derived": [],
+   "feeds": [],
+   "index": 4863,
+   "readers": [
+    "0x2315e90"
+   ]
+  },
+  "chance_for_double_items_from_heist_chests_%": {
+   "derived": [],
+   "feeds": [],
+   "index": 11371,
+   "readers": []
+  },
+  "charge_elder_art_variation": {
+   "derived": [
+    "virtual_endurance_charge_art_variation",
+    "virtual_frenzy_charge_art_variation",
+    "virtual_power_charge_art_variation"
+   ],
+   "feeds": [],
+   "index": 6743,
+   "readers": [
+    "0x282d780",
+    "0x282da80",
+    "0x282dee0"
+   ]
+  },
+  "disable_visual_hit_effect": {
+   "derived": [],
+   "feeds": [],
+   "index": 8620,
+   "readers": []
+  },
+  "discipline_art_variation": {
+   "derived": [],
+   "feeds": [],
+   "index": 25098,
+   "readers": []
+  },
+  "display_cowards_trial_waves_of_monsters": {
+   "derived": [],
+   "feeds": [],
+   "index": 8868,
+   "readers": []
+  },
+  "display_cowards_trial_waves_of_undead_monsters": {
+   "derived": [],
+   "feeds": [],
+   "index": 8869,
+   "readers": []
+  },
+  "display_heist_contract_lockdown_timer_+%": {
+   "derived": [],
+   "feeds": [],
+   "index": 12113,
+   "readers": []
+  },
+  "dps_display_statset_index": {
+   "derived": [],
+   "feeds": [],
+   "index": 18328,
+   "readers": [
+    "0xbfac00"
+   ]
+  },
+  "exposure_art_variation": {
+   "derived": [],
+   "feeds": [],
+   "index": 13101,
+   "readers": []
+  },
+  "fish_quantity_+%": {
+   "derived": [],
+   "feeds": [],
+   "index": 1727,
+   "readers": []
+  },
+  "fish_rarity_+%": {
+   "derived": [],
+   "feeds": [],
+   "index": 1728,
+   "readers": []
+  },
+  "fishing_hook_type": {
+   "derived": [],
+   "feeds": [],
+   "index": 1731,
+   "readers": []
+  },
+  "fishing_line_strength_+%": {
+   "derived": [],
+   "feeds": [],
+   "index": 1726,
+   "readers": []
+  },
+  "fishing_lure_type": {
+   "derived": [],
+   "feeds": [],
+   "index": 1730,
+   "readers": []
+  },
+  "fishing_pool_consumption_+%": {
+   "derived": [],
+   "feeds": [],
+   "index": 1729,
+   "readers": []
+  },
+  "fishing_range_+%": {
+   "derived": [],
+   "feeds": [],
+   "index": 1725,
+   "readers": []
+  },
+  "footstep_effect_variation": {
+   "derived": [],
+   "feeds": [],
+   "index": 1354,
+   "readers": [
+    "0x21f4d20",
+    "0x2315e90"
+   ]
+  },
+  "frenzy_charge_blood_coated_art_variation": {
+   "derived": [
+    "virtual_frenzy_charge_art_variation"
+   ],
+   "feeds": [],
+   "index": 27456,
+   "readers": [
+    "0x282da80"
+   ]
+  },
+  "frenzy_charge_blood_dance_art_variation": {
+   "derived": [
+    "virtual_frenzy_charge_art_variation"
+   ],
+   "feeds": [],
+   "index": 11011,
+   "readers": [
+    "0x282da80"
+   ]
+  },
+  "frozen_locus_crystal_display_stat": {
+   "derived": [],
+   "feeds": [],
+   "index": 18268,
+   "readers": []
+  },
+  "glows_in_area_with_unique_fish": {
+   "derived": [],
+   "feeds": [],
+   "index": 4287,
+   "readers": []
+  },
+  "gold_+%_from_enemies": {
+   "derived": [],
+   "feeds": [],
+   "index": 19396,
+   "readers": []
+  },
+  "ground_blood_art_variation": {
+   "derived": [],
+   "feeds": [],
+   "index": 13512,
+   "readers": [
+    "0x1c29270"
+   ]
+  },
+  "ground_oil_art_variation": {
+   "derived": [],
+   "feeds": [],
+   "index": 14666,
+   "readers": []
+  },
+  "has_gloomform_visuals": {
+   "derived": [
+    "virtual_blind_art_variation",
+    "virtual_dodge_roll_art_variation"
+   ],
+   "feeds": [],
+   "index": 27382,
+   "readers": [
+    "0x16464a0",
+    "0x16f6670",
+    "0x16f6e70",
+    "0x2822920",
+    "0x282cb30"
+   ]
+  },
+  "heist_contract_lockdown_timer_+%": {
+   "derived": [],
+   "feeds": [],
+   "index": 11368,
+   "readers": [
+    "0x2ac1af0"
+   ]
+  },
+  "impale_art_variation": {
+   "derived": [
+    "virtual_impale_art_variation"
+   ],
+   "feeds": [],
+   "index": 22165,
+   "readers": [
+    "0x18a4b70",
+    "0x27de660"
+   ]
+  },
+  "impale_visuals_are_ice": {
+   "derived": [
+    "virtual_impale_art_variation"
+   ],
+   "feeds": [],
+   "index": 22167,
+   "readers": [
+    "0x18a4b70",
+    "0x27de660"
+   ]
+  },
+  "item_drops_on_death": {
+   "derived": [],
+   "feeds": [],
+   "index": 1307,
+   "readers": []
+  },
+  "killed_monster_dropped_item_quantity_+%_when_frozen": {
+   "derived": [],
+   "feeds": [],
+   "index": 1614,
+   "readers": []
+  },
+  "killed_monster_dropped_item_rarity_+%_on_crit": {
+   "derived": [],
+   "feeds": [],
+   "index": 1389,
+   "readers": []
+  },
+  "killed_monster_dropped_item_rarity_+%_when_frozen": {
+   "derived": [],
+   "feeds": [],
+   "index": 2629,
+   "readers": []
+  },
+  "killed_monster_dropped_item_rarity_+%_when_shocked": {
+   "derived": [],
+   "feeds": [],
+   "index": 1615,
+   "readers": []
+  },
+  "local_display_aura_allies_have_increased_item_rarity_+%": {
+   "derived": [],
+   "feeds": [],
+   "index": 2835,
+   "readers": []
+  },
+  "local_off_hand_visual_identity_override_hash": {
+   "derived": [],
+   "feeds": [],
+   "index": 1659,
+   "readers": [
+    "0x2b86dd0"
+   ]
+  },
+  "magic_items_drop_identified": {
+   "derived": [],
+   "feeds": [],
+   "index": 4333,
+   "readers": []
+  },
+  "magic_monster_dropped_item_rarity_+%": {
+   "derived": [],
+   "feeds": [],
+   "index": 4709,
+   "readers": []
+  },
+  "map_boss_surrounded_by_tormented_spirits": {
+   "derived": [],
+   "feeds": [],
+   "index": 11114,
+   "readers": []
+  },
+  "map_breach_rules": {
+   "derived": [],
+   "feeds": [],
+   "index": 4787,
+   "readers": []
+  },
+  "map_chance_to_not_consume_sextant_use_%": {
+   "derived": [],
+   "feeds": [],
+   "index": 16550,
+   "readers": []
+  },
+  "map_contains_additional_breaches": {
+   "derived": [],
+   "feeds": [],
+   "index": 5170,
+   "readers": []
+  },
+  "map_cowards_trial_extra_ghosts": {
+   "derived": [],
+   "feeds": [],
+   "index": 8825,
+   "readers": []
+  },
+  "map_cowards_trial_extra_oriath_citizens": {
+   "derived": [],
+   "feeds": [],
+   "index": 8703,
+   "readers": []
+  },
+  "map_cowards_trial_extra_phantasms": {
+   "derived": [],
+   "feeds": [],
+   "index": 8826,
+   "readers": []
+  },
+  "map_cowards_trial_extra_raging_spirits": {
+   "derived": [],
+   "feeds": [],
+   "index": 8828,
+   "readers": []
+  },
+  "map_cowards_trial_extra_rhoas": {
+   "derived": [],
+   "feeds": [],
+   "index": 8684,
+   "readers": []
+  },
+  "map_cowards_trial_extra_skeleton_cannons": {
+   "derived": [],
+   "feeds": [],
+   "index": 8848,
+   "readers": []
+  },
+  "map_cowards_trial_extra_zombies": {
+   "derived": [],
+   "feeds": [],
+   "index": 8827,
+   "readers": []
+  },
+  "map_desert_biome": {
+   "derived": [],
+   "feeds": [],
+   "index": 25709,
+   "readers": []
+  },
+  "map_doesnt_consume_sextant_use": {
+   "derived": [],
+   "feeds": [],
+   "index": 11112,
+   "readers": []
+  },
+  "map_forest_biome": {
+   "derived": [],
+   "feeds": [],
+   "index": 25707,
+   "readers": []
+  },
+  "map_grass_biome": {
+   "derived": [],
+   "feeds": [],
+   "index": 25706,
+   "readers": []
+  },
+  "map_harbinger_portal_drops_additional_fragments": {
+   "derived": [],
+   "feeds": [],
+   "index": 11115,
+   "readers": []
+  },
+  "map_heist_contract_additional_reveals_granted": {
+   "derived": [],
+   "feeds": [],
+   "index": 14696,
+   "readers": []
+  },
+  "map_heist_contract_chest_no_rewards_%_chance": {
+   "derived": [],
+   "feeds": [],
+   "index": 14695,
+   "readers": []
+  },
+  "map_heist_contract_npc_items_cannot_drop": {
+   "derived": [],
+   "feeds": [],
+   "index": 14697,
+   "readers": []
+  },
+  "map_heist_contract_primary_target_value_+%_final": {
+   "derived": [],
+   "feeds": [],
+   "index": 14694,
+   "readers": []
+  },
+  "map_item_drop_quantity_+%": {
+   "derived": [],
+   "feeds": [],
+   "index": 1035,
+   "readers": [
+    "0x6c83e0"
+   ]
+  },
+  "map_mountain_biome": {
+   "derived": [],
+   "feeds": [],
+   "index": 25705,
+   "readers": []
+  },
+  "map_num_extra_blights_": {
+   "derived": [],
+   "feeds": [],
+   "index": 9274,
+   "readers": []
+  },
+  "map_num_extra_invasion_bosses": {
+   "derived": [],
+   "feeds": [],
+   "index": 2380,
+   "readers": []
+  },
+  "map_num_extra_stone_circles": {
+   "derived": [],
+   "feeds": [],
+   "index": 23885,
+   "readers": []
+  },
+  "map_spawn_bestiary_encounters": {
+   "derived": [],
+   "feeds": [],
+   "index": 6847,
+   "readers": []
+  },
+  "map_spawn_extra_exiles": {
+   "derived": [],
+   "feeds": [],
+   "index": 2174,
+   "readers": []
+  },
+  "map_swamp_biome": {
+   "derived": [],
+   "feeds": [],
+   "index": 25708,
+   "readers": []
+  },
+  "map_water_biome": {
+   "derived": [],
+   "feeds": [],
+   "index": 25704,
+   "readers": []
+  },
+  "monster_projectile_variation": {
+   "derived": [],
+   "feeds": [],
+   "index": 808,
+   "readers": []
+  },
+  "muzzle_flash_animation_index": {
+   "derived": [],
+   "feeds": [],
+   "index": 23624,
+   "readers": [
+    "0x1d004a0"
+   ]
+  },
+  "normal_monster_dropped_item_quantity_+%": {
+   "derived": [],
+   "feeds": [],
+   "index": 4710,
+   "readers": []
+  },
+  "parry_skill_art_variation_from_item": {
+   "derived": [
+    "parry_skill_art_variation"
+   ],
+   "feeds": [],
+   "index": 21941,
+   "readers": [
+    "0x1eee030",
+    "0x27f3190"
+   ]
+  },
+  "play_debeons_dirge_sounds": {
+   "derived": [],
+   "feeds": [],
+   "index": 8166,
+   "readers": [
+    "0x194f30"
+   ]
+  },
+  "play_jack_the_axe_sounds": {
+   "derived": [],
+   "feeds": [],
+   "index": 2240,
+   "readers": [
+    "0x192060",
+    "0x193860"
+   ]
+  },
+  "play_tempestuous_steel_sounds": {
+   "derived": [],
+   "feeds": [],
+   "index": 4232,
+   "readers": [
+    "0x194f30"
+   ]
+  },
+  "power_charge_redflare_conduit_art_variation": {
+   "derived": [
+    "virtual_power_charge_art_variation"
+   ],
+   "feeds": [],
+   "index": 27324,
+   "readers": [
+    "0x282dee0"
+   ]
+  },
+  "power_siphon_unique_elemental_art_variation": {
+   "derived": [
+    "virtual_power_siphon_skill_art_variation"
+   ],
+   "feeds": [],
+   "index": 22244,
+   "readers": [
+    "0x2822c60"
+   ]
+  },
+  "quality_display_active_skill_base_area_of_effect_radius_is_gem": {
+   "derived": [],
+   "feeds": [],
+   "index": 21502,
+   "readers": []
+  },
+  "quality_display_active_skill_base_secondary_area_of_effect_radius_is_gem": {
+   "derived": [],
+   "feeds": [],
+   "index": 21598,
+   "readers": []
+  },
+  "quality_display_active_skill_ground_effect_radius_+%_final_per_second_max_is_gem": {
+   "derived": [],
+   "feeds": [],
+   "index": 20615,
+   "readers": []
+  },
+  "quality_display_active_skill_pins_as_though_dealt_damage_+%_final_is_gem": {
+   "derived": [],
+   "feeds": [],
+   "index": 20616,
+   "readers": []
+  },
+  "quality_display_base_number_of_projectiles_is_gem": {
+   "derived": [],
+   "feeds": [],
+   "index": 20158,
+   "readers": []
+  },
+  "quality_display_base_skill_effect_duration_is_gem": {
+   "derived": [],
+   "feeds": [],
+   "index": 21368,
+   "readers": []
+  },
+  "quality_display_earthshatter_is_gem": {
+   "derived": [],
+   "feeds": [],
+   "index": 21636,
+   "readers": []
+  },
+  "quality_display_ember_fusilade_is_gem": {
+   "derived": [],
+   "feeds": [],
+   "index": 21632,
+   "readers": []
+  },
+  "quality_display_exsanguinate_beam_targets_is_gem": {
+   "derived": [],
+   "feeds": [],
+   "index": 13047,
+   "readers": []
+  },
+  "quality_display_lightning_arrow_is_gem": {
+   "derived": [],
+   "feeds": [],
+   "index": 21501,
+   "readers": []
+  },
+  "quality_display_sandstorm_swipe_is_gem": {
+   "derived": [],
+   "feeds": [],
+   "index": 20726,
+   "readers": []
+  },
+  "quality_display_shield_wall_is_gem": {
+   "derived": [],
+   "feeds": [],
+   "index": 21540,
+   "readers": []
+  },
+  "quality_display_spear_puncture_is_gem": {
+   "derived": [],
+   "feeds": [],
+   "index": 20727,
+   "readers": []
+  },
+  "quality_display_supercharged_slam_is_gem": {
+   "derived": [],
+   "feeds": [],
+   "index": 21637,
+   "readers": []
+  },
+  "quality_display_tornado_shot_is_gem": {
+   "derived": [],
+   "feeds": [],
+   "index": 21596,
+   "readers": []
+  },
+  "quality_hide_display_character_panel": {
+   "derived": [],
+   "feeds": [],
+   "index": 22164,
+   "readers": []
+  },
+  "quantity_of_items_dropped_by_maimed_enemies_+%": {
+   "derived": [],
+   "feeds": [],
+   "index": 4350,
+   "readers": []
+  },
+  "rarity_of_items_dropped_by_maimed_enemies_+%": {
+   "derived": [],
+   "feeds": [],
+   "index": 4351,
+   "readers": []
+  },
+  "redbeak_sword_glows_red": {
+   "derived": [],
+   "feeds": [],
+   "index": 27050,
+   "readers": [
+    "0x18fdc10",
+    "0x1908c00"
+   ]
+  },
+  "shield_wall_segment_display_stat": {
+   "derived": [],
+   "feeds": [],
+   "index": 19188,
+   "readers": []
+  },
+  "silver_footprints_from_item": {
+   "derived": [],
+   "feeds": [],
+   "index": 1626,
+   "readers": [
+    "0x2315e90"
+   ]
+  },
+  "sound_on_kill_wolf_call": {
+   "derived": [],
+   "feeds": [],
+   "index": 2241,
+   "readers": [
+    "0x194f30"
+   ]
+  },
+  "sound_on_rare_kill_ice_whisper": {
+   "derived": [],
+   "feeds": [],
+   "index": 2825,
+   "readers": [
+    "0x194f30"
+   ]
+  },
+  "support_pin_spell_pinned_art_variation": {
+   "derived": [
+    "virtual_pinned_art_variation"
+   ],
+   "feeds": [],
+   "index": 18381,
+   "readers": [
+    "0x27dd3f0"
+   ]
+  },
+  "support_scouring_flame_ignite_art_variation": {
+   "derived": [
+    "virtual_ignite_visual_override"
+   ],
+   "feeds": [],
+   "index": 26305,
+   "readers": [
+    "0x27dd570"
+   ]
+  },
+  "titan_expanded_main_inventory": {
+   "derived": [],
+   "feeds": [],
+   "index": 19507,
+   "readers": [
+    "0x198aed0",
+    "0x22caf40",
+    "0xa42920",
+    "0xa45a90",
+    "0xa48be0",
+    "0xa54670",
+    "0xa54950"
+   ]
+  },
+  "unique_arm_of_saresh_zombie_art_variation": {
+   "derived": [
+    "virtual_raise_zombie_skill_art_variation"
+   ],
+   "feeds": [],
+   "index": 27001,
+   "readers": [
+    "0x276dfd0"
+   ]
+  },
+  "unique_kingsguard_endurance_art_variation": {
+   "derived": [
+    "virtual_endurance_charge_art_variation"
+   ],
+   "feeds": [],
+   "index": 27003,
+   "readers": [
+    "0x282d780"
+   ]
+  },
+  "unique_loris_lantern_golden_light": {
+   "derived": [],
+   "feeds": [],
+   "index": 1292,
+   "readers": [
+    "0x18ce810"
+   ]
+  },
+  "unique_oros_sacrifice_frenzy_art_variation": {
+   "derived": [
+    "virtual_frenzy_charge_art_variation"
+   ],
+   "feeds": [],
+   "index": 27002,
+   "readers": [
+    "0x282da80"
+   ]
+  },
+  "unique_vaal_werewolf_effects_visuals": {
+   "derived": [],
+   "feeds": [],
+   "index": 29504,
+   "readers": []
+  },
+  "use_goddess_player_audio": {
+   "derived": [],
+   "feeds": [],
+   "index": 2676,
+   "readers": [
+    "0x192060",
+    "0x193860"
+   ]
+  },
+  "use_thunderfist_art_variation": {
+   "derived": [
+    "skill_art_variation_charged_strike_thunderfist",
+    "skill_art_variation_flicker_strike_thunderfist",
+    "skill_art_variation_gathering_storm_thunderfist",
+    "skill_art_variation_hand_of_chayula_thunderfist",
+    "skill_art_variation_killing_palm_thunderfist",
+    "skill_art_variation_shattering_palm_thunderfist",
+    "skill_art_variation_wind_palm_thunderfist"
+   ],
+   "feeds": [],
+   "index": 22708,
+   "readers": [
+    "0x162ee60",
+    "0x16c2f80",
+    "0x1d4a7b0",
+    "0x1eb8ad0",
+    "0x1fcfba0",
+    "0x1ff4cb0",
+    "0x1ff6c00",
+    "0x200fde0",
+    "0x203d6d0",
+    "0x27f2f50",
+    "0x27f3010",
+    "0x27f30d0"
+   ]
+  },
+  "visual_hit_effect_physical_is_blood": {
+   "derived": [],
+   "feeds": [],
+   "index": 23892,
+   "readers": [
+    "0x230ca50"
+   ]
+  },
+  "visual_hit_effect_physical_is_wind": {
+   "derived": [],
+   "feeds": [],
+   "index": 17271,
+   "readers": [
+    "0x230ca50"
+   ]
+  },
+  "visual_hit_effect_stone_of_lazhwar_on_block": {
+   "derived": [],
+   "feeds": [],
+   "index": 27677,
+   "readers": []
+  },
+  "visual_use_power_charges_elemental_epk": {
+   "derived": [],
+   "feeds": [],
+   "index": 22245,
+   "readers": [
+    "0x1a61680"
+   ]
+  },
+  "werebear_unique_art_variation": {
+   "derived": [
+    "virtual_bear_art_variation",
+    "werebear_art_variation"
+   ],
+   "feeds": [],
+   "index": 23941,
+   "readers": [
+    "0x2822d10",
+    "0x2827f70"
+   ]
+  },
+  "werewolf_art_variation_from_unique": {
+   "derived": [
+    "virtual_ice_fragment_art_variation",
+    "virtual_werewolf_skill_art_variation",
+    "werewolf_art_variation"
+   ],
+   "feeds": [],
+   "index": 24244,
+   "readers": [
+    "0x2828010",
+    "0x28280b0",
+    "0x2828bf0"
+   ]
+  }
+ },
+ "verdicts": {
+  "0x162ee60": "art",
+  "0x16464a0": "art",
+  "0x16c2f80": "art",
+  "0x16f6670": "art",
+  "0x16f6e70": "art",
+  "0x18a4b70": "art",
+  "0x18ce810": "art",
+  "0x18fdc10": "art",
+  "0x1908c00": "art",
+  "0x192060": "sound",
+  "0x193860": "sound",
+  "0x194f30": "sound",
+  "0x198aed0": "inventory",
+  "0x1a61680": "art",
+  "0x1b4b440": "art",
+  "0x1c29270": "art",
+  "0x1d004a0": "art",
+  "0x1d4a7b0": "art",
+  "0x1eb8ad0": "art",
+  "0x1eee030": "art",
+  "0x1fcfba0": "art",
+  "0x1ff4cb0": "art",
+  "0x1ff6c00": "art",
+  "0x200fde0": "art",
+  "0x203d6d0": "art",
+  "0x21f4d20": "art",
+  "0x22caf40": "inventory",
+  "0x230ca50": "art",
+  "0x2315e90": "art",
+  "0x276dfd0": "art",
+  "0x27dd3f0": "art",
+  "0x27dd570": "art",
+  "0x27de390": "art",
+  "0x27de660": "art",
+  "0x27f2f50": "art",
+  "0x27f3010": "art",
+  "0x27f30d0": "art",
+  "0x27f3190": "art",
+  "0x2822920": "art",
+  "0x2822c60": "art",
+  "0x2822d10": "art",
+  "0x2827f70": "art",
+  "0x2828010": "art",
+  "0x28280b0": "art",
+  "0x2828bf0": "art",
+  "0x282cb30": "art",
+  "0x282d780": "art",
+  "0x282da80": "art",
+  "0x282dee0": "art",
+  "0x2ac1af0": "display",
+  "0x2b86dd0": "art",
+  "0x6c83e0": "display",
+  "0xa42920": "inventory",
+  "0xa45a90": "inventory",
+  "0xa48be0": "inventory",
+  "0xa54670": "inventory",
+  "0xa54950": "inventory",
+  "0xbfac00": "display",
+  "parry_skill_art_variation": "art",
+  "skill_art_variation_charged_strike_thunderfist": "art",
+  "skill_art_variation_flicker_strike_thunderfist": "art",
+  "skill_art_variation_gathering_storm_thunderfist": "art",
+  "skill_art_variation_hand_of_chayula_thunderfist": "art",
+  "skill_art_variation_killing_palm_thunderfist": "art",
+  "skill_art_variation_shattering_palm_thunderfist": "art",
+  "skill_art_variation_wind_palm_thunderfist": "art",
+  "virtual_bear_art_variation": "art",
+  "virtual_blind_art_variation": "art",
+  "virtual_broken_armour_consume_art_variation": "art",
+  "virtual_dodge_roll_art_variation": "art",
+  "virtual_endurance_charge_art_variation": "art",
+  "virtual_frenzy_charge_art_variation": "art",
+  "virtual_ice_fragment_art_variation": "art",
+  "virtual_ignite_visual_override": "art",
+  "virtual_impale_art_variation": "art",
+  "virtual_pinned_art_variation": "art",
+  "virtual_power_charge_art_variation": "art",
+  "virtual_power_siphon_skill_art_variation": "art",
+  "virtual_raise_zombie_skill_art_variation": "art",
+  "virtual_werewolf_skill_art_variation": "art",
+  "werebear_art_variation": "art",
+  "werewolf_art_variation": "art"
+ }
+}

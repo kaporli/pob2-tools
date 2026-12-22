@@ -814,6 +814,8 @@ def analyse(data, lex_version=2):
                claims_delivery_skill, claims_delivery_support, claims_timing_mod, claims_timing_partial, claims_timing_skill,
                claims_elemental, claims_trigger, claims_minion_skill, claims_minion_mod, stun_modeled, stun_partial, flask_own,
                flask_global, flask_part_own, flask_part_global, dep["stats"], dep["mod_stats"], dep["support_stats"],
+               claims_spirit, claims_aura_mod, claims_aura_partial, claims_charge, claims_charge_partial,
+               *claims_aura_skill.values(),
                {s for s, v in claims_itemprops.items() if v[0] in stat_status.READ}, *claims_wrath.values()]
     stat_status.apply(units, claimed=set().union(*claimed))
     return {"units": units, "entities": entities}
@@ -1101,12 +1103,13 @@ def validate_record(rec):
                 bad.append(f"{c}: coverage is not modeled over units")
             if sum(g["units"] for g in v["groups"].values()) != v["units"]:
                 bad.append(f"{c}: group units do not add up")
-            if (v["discovered_units"], v["discovered"]) != stat_status.discovered(by, v["units"]):
+            # a record from before #377 has no discovered numbers; merge regenerates it
+            if "discovered_units" in v and (v["discovered_units"], v["discovered"]) != stat_status.discovered(by, v["units"]):
                 bad.append(f"{c}: discovered does not add up")
             units, modeled = units + v["units"], modeled + v["modeled"]
         o = rec["overall"]
-        if o["discovered_units"] != sum(cats[c]["discovered_units"] for c in CATEGORIES) or abs(
-                o["discovered"] - _share(o["discovered_units"], units)) > 1e-5:
+        if "discovered_units" in o and (o["discovered_units"] != sum(cats[c]["discovered_units"] for c in CATEGORIES)
+                                        or abs(o["discovered"] - _share(o["discovered_units"], units)) > 1e-5):
             bad.append("overall discovered does not equal the categories pooled")
         if o["units"] != units or o["modeled"] != modeled or abs(o["coverage"] - _share(modeled, units)) > 1e-5:
             bad.append("overall does not equal the categories pooled")
