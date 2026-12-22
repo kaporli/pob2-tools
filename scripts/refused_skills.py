@@ -17,7 +17,7 @@ from pathlib import Path
 
 import coverage_map
 from check_trigger_skills import HASHES
-from pob2opt.catalog import (action_profiles, aura_effects, deployables, minion_stats, open_skills as open_catalog, skill_buffs, skill_conversions,
+from pob2opt.catalog import (action_profiles, aura_effects, curse_warcry, deployables, minion_stats, open_skills as open_catalog, skill_buffs, skill_conversions,
                              skill_costs, skill_dot, skill_timing, typed_v3)
 from pob2opt.chayula.client import read_files
 from pob2opt.combat import buffs, incoming
@@ -167,6 +167,11 @@ def layers(scorer, snaps):
         out[s["id"]].append("minion model (combat.minions)")
     for eid in {r["effect_id"] for r in snaps["skill_dot"]["rows"]}:
         out[eid].append("score_ailments dot_skills")
+    for eid, s in snaps["curse_warcry"]["skills"].items():
+        if "AppliesCurse" in s["types"]:
+            out[eid].append("score_curses")
+        if s.get("empowers"):
+            out[eid].append("score_warcry")
     out["EclipsePlayer"].append("score_eclipse")
     return out
 
@@ -180,7 +185,7 @@ def census(install, tools):
     scorer = cs.from_client(install, tools, pins, links2=True)
     replay, opened = scorer.replay, scorer.open_skills
     snaps.update(deployables=deployables.capture(install, tools), minions=minion_stats.capture(install, tools),
-                 skill_dot=skill_dot.capture(install, tools))
+                 skill_dot=skill_dot.capture(install, tools), curse_warcry=curse_warcry.capture(install, tools))
     bases, granted = plain_bases(replay), grants(install, tools)
     levels = defaultdict(list)
     for eid, level in replay._levels:
