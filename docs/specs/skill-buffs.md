@@ -106,7 +106,8 @@ either; now a curse with that support, or every curse of a build that wears the 
 
 * Withered, Herald on-kill effects, Archmage, Berserk, Attrition, Elemental Conflux and the other buff skills whose client text is not a buff
   statement: listed unread; each needs its own rule from the client text.
-* Buffs on allies, minions, and the player's defences (the rows are read, the defences do not consume `buff:` rows).
+* Buffs on allies and minions. The player's defences and regeneration read the `buff:` rows with the opt-in aura effects
+  (`docs/specs/aura-effects.md`, #351).
 * Banner Glory (usage condition) and the rate of banner placements are declared inputs; the client gives the Glory cost (100) but not how often
   the player places. The colour split of the Flames is not in the client data searched (model choice 5).
 * A buff skill's effect on the player of `Triggered` or `Meta` skills.

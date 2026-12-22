@@ -139,8 +139,10 @@ def _text(snap, path, stat):
     return None
 
 
-def _rows(snap, lex, source, path, stats, scale, notes):
-    """(character rows, enemy points {type: Fraction}) of the buff statements in `stats`; `scale` multiplies a magnitude."""
+def _rows(snap, lex, source, path, stats, scale, notes, self_scale=None):
+    """(character rows, enemy points {type: Fraction}) of the buff statements in `stats`; `scale` multiplies a magnitude. self_scale: the
+    factor of the rows on the character when it differs (the effect of buffs on you, #351 opt-in), else `scale`."""
+    own = scale if self_scale is None else self_scale
     rows, enemy = [], {}
     for stat, value in stats.items():
         entry = _text(snap, path, stat)
@@ -167,8 +169,8 @@ def _rows(snap, lex, source, path, stats, scale, notes):
                     notes.append({"source": source, "stat": stat, "value": value, "read": False,
                                   "why": f"enemy effect {row['name']} {row['kind']} is not modelled"})
                 continue
-            if row["kind"] in ("INC", "MORE", "BASE") and scale != 1:
-                row["value"] = int(rnd(Fraction(row["value"]) * scale))
+            if row["kind"] in ("INC", "MORE", "BASE") and own != 1:
+                row["value"] = int(rnd(Fraction(row["value"]) * own))
             if tail:
                 row["uptime_source"] = TAIL_NOTE
             notes.append({"source": source, "stat": stat, "value": value, "read": "unapplied" not in row, "target": "self",
@@ -231,13 +233,14 @@ def flame_supply(snap, b, own, everyone, raw):
             "duplicate": Fraction(duplicate, 100)}
 
 
-def resolve(snap, buffs, raw=(), rarity="Normal", enemy_level=None, curses=()):
+def resolve(snap, buffs, raw=(), rarity="Normal", enemy_level=None, curses=(), effect_on_self=None):
     """The `Applied` of buff skills `buffs` against snapshot `snap`.
 
     raw: [(source, stat id, value)] the build has (`mana_model.raw_stats`): they size remnant and curse effect and the curse limit.
     rarity: the enemy's rarity ("Normal", "Magic", "Rare", "Unique"), which the client says lessens curses. enemy_level: the enemy's
     level, against a curse's level cap. curses: the effect ids of the curses to apply when the build has more than the limit allows
-    (else the strongest by resistance taken off)."""
+    (else the strongest by resistance taken off). effect_on_self: (factor, increase) of "increased effect of Buffs on you" (#351, opt-in
+    `combat.aura_effects`): it multiplies the rows a buff skill that is not a curse gives the character; None leaves them as they were."""
     lex = skill_buffs.lexicon()
     if rarity not in RARITIES:
         raise ValueError(f"rarity must be one of {RARITIES}")
@@ -284,13 +287,18 @@ def resolve(snap, buffs, raw=(), rarity="Normal", enemy_level=None, curses=()):
             inc = parameters(raw, everyone, names)
             scale = Fraction(max(100 + inc, 0), 100)
             entry["aura_effect"] = {"increased": inc, "scale": str(scale)}
-        got, hit = _rows(snap, lex, f"buff:{b.effect}", skill["csd"], own, scale, entry["statements"])
+        mine = None
+        if effect_on_self is not None and "AppliesCurse" not in kinds:
+            mine = scale * effect_on_self[0]
+            entry["effect_on_self"] = {"increased": effect_on_self[1], "scale": str(effect_on_self[0])}
+        got, hit = _rows(snap, lex, f"buff:{b.effect}", skill["csd"], own, scale, entry["statements"], mine)
         flames = flame_supply(snap, b, own, everyone, raw)
         _unread(skill, own, snap, f"buff:{b.effect}", entry["statements"],
                 (snap["flames"]["stat"], lex["flames"]["spawn_rate"], *lex["flames"]["effect"]) if flames else ())
         rows += got
         for sid, st in sup:
-            more_rows, more_hit = _rows(snap, lex, f"buff:{b.effect}:{sid}", skill["csd"], st, Fraction(1), entry["statements"])
+            more_rows, more_hit = _rows(snap, lex, f"buff:{b.effect}:{sid}", skill["csd"], st, Fraction(1), entry["statements"],
+                                        None if mine is None else effect_on_self[0])
             rows += more_rows
             for k, v in more_hit.items():
                 hit[k] = hit.get(k, Fraction(0)) + v
