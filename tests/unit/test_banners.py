@@ -24,6 +24,8 @@ def test_duration_expiry_and_a_lower_cost():
     assert b.duration_ms == 14850 and b.recovered == 25
     half = bn.banner({**OWN, bn.REQUIRED_FINAL: -50}, [("n", bn.ON_EXPIRY, 25)], "Normal")
     assert half.required == 50 and half.recovered == Fraction(25, 2)
+    assert bn.banner(OWN, [("n", bn.REQUIRED_INC, -25)], "Normal").required == 75
+    assert bn.banner({**OWN, bn.REQUIRED: 33, bn.REQUIRED_FINAL: -50}, [], "Normal").required == 16  # cut, not rounded
     with pytest.raises(ValueError):
         bn.banner({bn.BASE_DURATION: 5000}, [], "Normal")
 

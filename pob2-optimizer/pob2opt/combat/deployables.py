@@ -20,6 +20,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from fractions import Fraction
 
+from ..catalog import deployables as catalog
 from . import skill_timing_mods as tm, support_eligibility
 from .timing import _TICK_US, resolve
 
@@ -94,12 +95,12 @@ TOTEM_CONDITION = "while you have a Totem"
 KIND_FLAGS = ("is_hazard", "base_deal_no_damage", "base_skill_summons_ballista_totems", "base_skill_summons_melee_attacking_totems",
               "skill_used_by_totem", "skill_used_by_melee_totem", "base_skill_is_ballistified", "supported_by_spell_totem")
 # Stats of a deployer's own stat set that the model reads for a number.
-DEPLOYER_STATS = ("base_totem_duration", "base_number_of_totems_allowed")
+DEPLOYER_STATS = ("base_totem_duration", "base_number_of_totems_allowed", *TOTEM_RESIST, *TOTEM_CHAOS_RESIST)
 
 # What the coverage map may claim. The deployers are the ones `score_deployed` scores (docs/evidence/DEPLOYABLES/README.md).
 SCORED_DEPLOYERS = ("DarkEffigyPlayer", "FlameEffigyPlayer", "ShockwaveTotemPlayer", "SiegeBallistaPlayer", "ArtilleryBallistaPlayer",
                       "ShrapnelTrapThrowPlayer", "FireTrapThrowPlayer", "ClusterTrapThrowPlayer", "FreezingTrapThrowPlayer",
-                      "ElectrocutionTrapThrowPlayer", "ConcussiveTrapThrowPlayer", "NullTrapThrowPlayer", "PoisonTrapThrowPlayer")
+                      "ElectrocutionTrapThrowPlayer", "ConcussiveTrapThrowPlayer", "NullTrapThrowPlayer")
 # Every mod and support stat below reaches the score only for a skill of the kind it names, so none counts as modeled: each is partial
 # with its reason. `SCALING` are the ones that change the dps under the default scenario, `LIMITED` the ones that need more than that
 # (scripts/check_deployables_claims.py scores each one with and without it).
@@ -133,7 +134,7 @@ LIMITED_SUPPORT_STATS = {
 }
 PARTIAL_MOD_STATS = {**{s: _KIND for s in SCALING_MOD_STATS}, **LIMITED_MOD_STATS}
 PARTIAL_SUPPORT_STATS = {**{s: _KIND for s in SCALING_SUPPORT_STATS}, **LIMITED_SUPPORT_STATS}
-PARTIAL_DEPLOYER_STATS = {"base_totem_duration": _LIMITED}
+PARTIAL_DEPLOYER_STATS = {"base_totem_duration": _LIMITED, **{s: _LIFE for s in TOTEM_RESIST + TOTEM_CHAOS_RESIST}}
 
 
 def claims(info):
@@ -267,8 +268,8 @@ def plan(snapshot, effect, level, timing_row, weapon_us, stats=(), supports=(), 
     if type(level) is not int or str(level) not in d["levels"]:
         raise ValueError(f"{effect}: no level {level}")
     kind = d["kind"]
-    hit = next((c for c in d["children"] if not c["support"] and "Hit" in c["types"]), None)
-    child_attack = hit is not None and "Attack" in hit["types"]
+    child = catalog.scored_child(d)
+    child_attack = any(c["effect"] == child and "Attack" in c["types"] for c in d["children"] if not c["support"])
     sup = support_stats(snapshot, supports)
     allstats = list(stats) + sup
     applied, unapplied, rows = [], [], []
@@ -333,7 +334,9 @@ def plan(snapshot, effect, level, timing_row, weapon_us, stats=(), supports=(), 
         dur_inc = sum(take(TOTEM_DURATION, "totem duration"))
         dur = _ceil_tick(_half_away(Fraction(int(base_dur) * (100 + dur_inc), 100)) * 1000)
         life = totem_life(snapshot, d, level, sum(take(TOTEM_LIFE, "totem life")), take(TOTEM_LIFE_MORE, "totem life (more)"))
-        guard = {"elemental": sum(take(TOTEM_RESIST, "totem resistance")), "chaos": sum(take(TOTEM_CHAOS_RESIST, "totem resistance")),
+        own = d["levels"][str(level)]["stats"]  # the resistances the skill gives its totem at this level
+        guard = {"elemental": own.get(TOTEM_RESIST[0], 0) + sum(take(TOTEM_RESIST, "totem resistance")),
+                 "chaos": own.get(TOTEM_CHAOS_RESIST[0], 0) + sum(take(TOTEM_CHAOS_RESIST, "totem resistance")),
                  "maximum": sum(take(TOTEM_RESIST_MAX, "totem maximum resistance")),
                  "physical": sum(take(TOTEM_PHYS_REDUCTION, "totem physical reduction")),
                  "regen": sum(take(TOTEM_REGEN, "totem regeneration"))}
@@ -372,7 +375,7 @@ def plan(snapshot, effect, level, timing_row, weapon_us, stats=(), supports=(), 
     seen = {(src, st) for src, st, *_ in applied + unapplied}
     unapplied += [(src, st, "support stat the deployables model does not read") for src, st, _ in sup
                   if (src, st) not in seen and st not in KIND_FLAGS]
-    return Plan(effect, kind, level, hit and hit["effect"], duration, cooldown, stored, limit, dur, arming, rearm_pct, rearm_us, manual,
+    return Plan(effect, kind, level, child, duration, cooldown, stored, limit, dur, arming, rearm_pct, rearm_us, manual,
                 throws, life, guard, per_totem, age, near, tuple(rows), tuple(applied), tuple(unapplied))
 
 
@@ -433,7 +436,8 @@ def standing_rows(plan_, out, scenario=Scenario()):
     if plan_.age_speed:
         grow, cap = plan_.age_speed
         seconds = out["lifetime_us"] / 10 ** 6
-        mean = grow * seconds / 2 if grow * seconds <= cap else cap - Fraction(cap * cap) / (2 * grow * seconds)
+        # the client cuts percent x age to a whole number: point v is there from the age v / grow on
+        mean = sum(1 - Fraction(v, grow) / seconds for v in range(1, min(cap, int(grow * seconds)) + 1))
         rows.append(_row("deployed:age", AGE_SPEED, "INC", int(mean), "Speed"))
     if plan_.near and scenario.totems_near:
         src, pct, most = plan_.near

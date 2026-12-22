@@ -186,9 +186,9 @@ def test_escalating_speed_is_the_average_over_the_lifetime(snap):
     grow = [("s", dep.AGE_SPEED, 5), ("s", dep.AGE_SPEED_CAP, 20)]
     p = dep.plan(snap, "TotemPlayer", 1, timing(cast_us=600000), 0, grow)
     row, = dep.standing_rows(p, dep.deployed(p))
-    assert row["value"] == 16  # 20 less 20 x 20 / (2 x 5 x 12.012) = 16.67, cut
+    assert row["value"] == 16  # 20 less (1 + ... + 20) / 5 / 12.012 = 16.50, cut
     short = dep.plan(snap, "TotemPlayer", 1, timing(cast_us=600000), 0, grow + [("s", "totem_duration_+%", -75)])
-    assert dep.standing_rows(short, dep.deployed(short))[0]["value"] == 7  # 5 x 3.003 / 2
+    assert dep.standing_rows(short, dep.deployed(short))[0]["value"] == 7  # 15 points in 3.003 s: 15 less 120 / 5 / 3.003 = 7.01
 
 
 def test_totem_life_and_a_declared_hit_rate_shorten_the_lifetime(snap):
@@ -203,6 +203,17 @@ def test_totem_life_and_a_declared_hit_rate_shorten_the_lifetime(snap):
                       ("n", "totem_additional_physical_damage_reduction_%", 50), ("n", "totems_regenerate_%_life_per_minute", 600)])
     # 50 x 20% + 10 x 50% = 15 a second, less 10% of 65 life
     assert dep.lifetime_us(tough, dep.Scenario(hits_per_second=1), hit) == min(p.duration_us, Fraction(65 * 10 ** 6) / Fraction(17, 2))
+
+
+def test_a_totem_has_the_resistances_of_its_skill(snap):
+    import copy
+    own = copy.deepcopy(snap)
+    own["deployers"]["TotemPlayer"]["levels"]["1"]["stats"] = {"totem_elemental_resistance_%": 75, "totem_chaos_resistance_%": 35}
+    p = dep.plan(own, "TotemPlayer", 1, timing(cast_us=600000), 0, [("n", "totem_elemental_resistance_%", 10)])
+    assert (p.guard["elemental"], p.guard["chaos"]) == (85, 35)
+    one = dep.Scenario(hits_per_second=1)
+    assert dep.lifetime_us(p, one, (("fire", 40),)) == Fraction(65 * 10 ** 6, 10)  # 75% at most
+    assert dep.lifetime_us(p, one, (("chaos", 20),)) == Fraction(65 * 10 ** 6, 13)
 
 
 def test_greatwood_sets_the_limit_and_scales_with_declared_totems(snap):
@@ -229,6 +240,12 @@ def test_trap_damage_row_applies_to_traps_only(snap):
     assert p.rows and p.rows[0]["value"] == 30
     t = dep.plan(snap, "TotemPlayer", 1, timing(cast_us=600000), 0, [("belt", "trap_damage_+%", 30)])
     assert not t.rows and t.unapplied
+
+
+def test_a_skill_that_deals_no_hit_damage_is_not_scored(snap):
+    child = {"effect": "Gas", "support": False, "types": ["Hit"], "implicit": [cat.NO_HIT]}
+    assert cat.scored_child({"children": [child]}) is None
+    assert cat.scored_child({"children": [{**child, "implicit": []}]}) == "Gas"
 
 
 def test_unknown_deployer_and_level_refuse(snap):

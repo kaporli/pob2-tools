@@ -17,6 +17,7 @@ from . import skill_timing_mods as tm
 READER = "combat/banners.py (opt-in banner model, score_banner)"
 REQUIRED = "active_skill_requires_X_glory"
 REQUIRED_FINAL = "support_glory_required_+%_final"
+REQUIRED_INC = "difficulty_of_meeting_conditional_requirement_+%"
 PER_ATTACK_HIT = "active_skill_generates_mp_%_glory_per_attack_hit"
 UNIQUE_FINAL = "glory_generated_from_unique_monsters_+%_final"
 BASE_DURATION = "base_skill_effect_duration"
@@ -74,7 +75,9 @@ def banner(own, raw, rarity):
         applied.extend(got)
         return sum(v for _, _, v in got) + sum(own.get(n, 0) for n in names)
 
-    required = _half_away(Fraction(own[REQUIRED] * (100 + own.get(REQUIRED_FINAL, 0)), 100))
+    required = int(Fraction(own[REQUIRED] * (100 + total((REQUIRED_INC,))) * (100 + own.get(REQUIRED_FINAL, 0)), 10000))  # cut
+    if required <= 0:
+        raise ValueError("the banner costs no Glory")
     increased = total(GENERATION)
     scale = Fraction(max(100 + increased, 0), 100)
     power = Fraction(values["monster_power"][rarity.lower()])

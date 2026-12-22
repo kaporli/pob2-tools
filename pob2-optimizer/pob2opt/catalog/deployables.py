@@ -227,9 +227,14 @@ def load(snapshot, digest):
 # ---------------------------------------------------------------------------------------------------------------------
 
 
+NO_HIT = "display_statset_no_hit_damage"  # the client shows no hit damage for the skill: Poison Trap's gas poisons without a hit
+
+
 def scored_child(deployer):
-    """The effect id of the child the deployables model scores: the first one that is a skill with a direct hit, or None."""
-    return next((c["effect"] for c in deployer["children"] if not c["support"] and "Hit" in c["types"]), None)
+    """The effect id of the child the deployables model scores: the first one that is a skill with a direct hit, or None. A first hit
+    skill whose stat set deals no hit damage (`NO_HIT`) gives None."""
+    first = next((c for c in deployer["children"] if not c["support"] and "Hit" in c["types"]), None)
+    return None if first is None or NO_HIT in first["implicit"] else first["effect"]
 
 
 def children_of(snapshot):
