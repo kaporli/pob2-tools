@@ -30,15 +30,15 @@ with neither a node nor a wearable mod is tried as a declared row.
 
 Measured on a cached live collection; without the claims of this work it gives main's record (9092 modeled, 1325 partial).
 
-Second part (marks, curses on hit and on the player), before is main at 116ce3d:
+Second part (marks, curses on hit and on the player), before is main at 110e5bb:
 
 | | Before | After |
 |---|---|---|
 | Family "curses, marks and warcries" | 120 of 674 (17.80%) | 174 of 674 (25.82%) |
-| Family, partial / modeled_declared / missing | 86 / 7 / 446 | 129 / 37 / 331 |
-| Overall modeled | 9220 of 28867 (31.94%) | 9274 of 28867 (32.13%) |
-| Overall partial / modeled_declared | 1422 / 230 | 1465 / 260 |
-| Balanced | 26.81% | 26.95% |
+| Family, partial / modeled_declared / missing | 86 / 12 / 441 | 129 / 42 / 326 |
+| Overall modeled | 9336 of 28867 (32.34%) | 9390 of 28867 (32.53%) |
+| Overall partial / modeled_declared | 1834 / 256 | 1877 / 286 |
+| Balanced | 27.10% | 27.23% |
 
 * Marks in `real-score.json`: Sniper's Mark lowers the score of the slow mace hit (8.01 to 7.68): one crit in three marks does not pay 0.5 s of use. The other marks
   are scored on a caster with 50 or 100 times its bare damage, which stands for gear: without it the bar never fills, and the mark only costs its use time.
