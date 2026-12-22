@@ -64,7 +64,7 @@ Executable, Steam build 27491293, static analysis. `scripts/exe_movement_scan.py
 | The slow ends when the elapsed time reaches the locked share of the action | 0x2214974 |
 | Blink distance = `blink_travel_distance` units | 0x1cc4bf0 |
 | The start of a charge lasts one use: (base time + added time) x time factor. Overrides exist, and none of the three charges has one | 0x1d7b0a0, 0x1d858a0, 0x1d79a30, 0x1c20330 |
-| Base time of an attack: `active_skill_base_attack_time_override`, else the weapon's; plus the bear's added time | 0x1d85970, 0x27110c0, 0x2711390 |
+| Base time of an attack: `active_skill_base_attack_time_override`, which the level's `AttackTime` also fills, else the weapon's; plus the bear's added time | 0x1d85970, 0x27110c0, 0x2711390, 0x229efd0 |
 | Time factor of an attack = 1 / attack speed; `attack_speed_cannot_be_modified` leaves it at 1 | 0x1d860a0, 0x2710510, 0x2710d70 |
 | The charge moves from its start event or the end of its start animation, with no acceleration time in the player skills | 0x200cda0, 0x200da90, 0x200cf40, 0x1e81e30, 0x1f25860 |
 | Charge speed = the skill's own base speed x (1 + total / 100) x (1 + action speed / 100), same cap (Shield Charge 90, Stampede 70, Rampage 55) | 0x200e760, 0x200c8b0, 0x1f26895 |
@@ -73,11 +73,11 @@ Tables: `ArmourTypes.IncreasedMovementSpeed` in hundredths of a percent (body ar
 ArmourPenalties popup gives the same numbers and calls them "less Movement Speed". `GrantedEffects.CastTime`, cooldown and stored uses of
 the blinks: cast 700 ms; cooldown and distance per level. `CooldownNotRecoverDuringActive` stops the cooldown during a use.
 
-Dodge roll animation: `OneRig.amd` gives every `_01` roll on foot (standing, moving, sprinting; the ones Character.act maps to the dodge roll) a
-length of 1000 ms, and `base_dodge_roll.atl` ends `lock_cancelling` at 0.8 s. A roll with no bonus covers 46 units in one second.
+Dodge roll animation: `OneRig.amd` gives every `_01` roll on foot (standing, moving, sprinting; the ones Character.act maps to the dodge roll)
+a length of 1000 ms, and `base_dodge_roll.atl` ends `lock_cancelling` at 0.8 s. A roll with no bonus covers 46 units in one second.
 
 Attack times of the charges: Shield Charge has its own `AttackTime` of 600 ms, Stampede an override of 270 ms with an attack speed that
-cannot be modified, Rampage the weapon's time plus 500 ms at 30% less attack speed.
+cannot be modified, Rampage the weapon's time plus 500 ms at 30% less attack speed. The 500 ms hold outside the bear's standing stance.
 
 ## Ways to travel
 
@@ -85,9 +85,9 @@ cannot be modified, Rampage the weapon's time plus 500 ms at 30% less attack spe
 * `sprint`: the sprint bonus joins the increases. Refused with "You cannot Sprint".
 * `roll`: one roll after another. The last one is cut when the leg ends, but lasts at least until its lock ends; the rest of the leg is
   walked when that is faster.
-* `blink` (effect id, level): used when ready if faster than walking the distance it covers, walking in between. Cooldown recovery and added uses as in
-  [skill-timing.md](skill-timing.md).
-* `charge` (effect id, level): one attack time to start, then the leg at the charge's speed; together at least its minimum channel time.
+* `blink` (effect id, level): used when ready if faster than walking the distance it covers, walking in between. Cooldown recovery and
+  added uses as in [skill-timing.md](skill-timing.md).
+* `charge` (effect id, level): one attack time to start, then the leg at the charge's speed; at least its minimum channel time together.
   `charge_hits` uses of the skill land on the target, scored for this build without supports: the first on arrival, each further one
   after another attack time. With `charge_delivery`, a `combat.delivery.Scenario`, the hits of one use on its primary target count instead
   ([delivery-model.md](delivery-model.md)).
@@ -109,13 +109,14 @@ cannot be modified, Rampage the weapon's time plus 500 ms at 30% less attack spe
 8. A blink takes its table cast time, with no cast speed. Uses regained in the fight are ready when the leg starts; those left over from
    the leg before are not counted. Between blinks the player walks at the average speed of walking the whole leg, so a recent kill counts
    for no more than it does on foot.
-9. A charge covers at least its minimum channel time, counted from the start of the use. Rampage's extra 650 ms when it also shapeshifts, and the damage bonus
-   over distance, are not added.
+9. A charge covers at least its minimum channel time, counted from the start of the use. Rampage's extra 650 ms when it also
+   shapeshifts, and the damage bonus over distance, are not added.
 10. The end of a charge is not counted, so a charge leg comes out too short by up to that much. Shield Charge slows down over 0.47 s and
     Rampage over 0.51 s, at natural speed; Stampede's slam lasts one attack time (0x1d7b0a0, virtual slots +0x188, +0x190 and +0x870).
 11. How often one use of a charge can hit one target was not traced, so a leg gives one hit and more cost more uses.
 12. Attack speed modifiers shorten the start of a charge where the hit model can time the skill; the report says when they were not read.
-    The time of a Rampage takes the worn weapon's base attack time.
+    A Rampage takes the base attack time of whatever weapon is in the first slot, without the weapon's local attack speed, and always
+    adds the 500 ms. What a shapeshifted character's weapon time is was not traced.
 13. Rolls before the last one run their full length. The moving variant of the roll has no lock event of its own in the timeline; the
     standing one's is used.
 
@@ -130,6 +131,8 @@ cannot be modified, Rampage the weapon's time plus 500 ms at 30% less attack spe
 
 ## Not modeled
 
+* Charge hits on the real client: the hit model refuses Shield Charge, Stampede and Rampage, so a scenario with `charge_hits` or
+  `charge_delivery` is refused for them. Their travel is scored. The rule for hits is covered by tests on the synthetic engine only.
 * Dodge rolls of the bear, demon and wyvern forms and of mounts: they have their own animations.
 * Slows on the player, action speed, rage, poison and chest terms, movement speed of buffs, forms, mounts and minions.
 * Unwavering Stance's halved sprint bonus, and the roll that starts a sprint.

@@ -673,7 +673,7 @@
      "weapons": [
       [
        "Weapon 1",
-       "Two Hand Mace"
+       "Talisman"
       ]
      ]
     },
@@ -692,35 +692,11 @@
      "uptime": 0.0
     }
    ],
-   "consumed": [
-    [
-     "passive:1546",
-     "base_movement_velocity_+%",
-     3
-    ],
-    [
-     "passive:17340",
-     "movement_speed_+%_if_enemy_killed_recently",
-     4
-    ]
-   ],
-   "coverage": "5/18",
-   "digest": "70a0e782f7f4aa436a90b6a63bcb830cbdb6dafaab97b86d070504c50ec2cedc",
+   "consumed": [],
+   "coverage": "1/6",
+   "digest": "f39937c94df7677db49c5b089cfd93696fc3eb9781c1c759220ea485ff81125d",
    "dps": 302.724276762,
-   "moved": [
-    [
-     "passive:1546",
-     "base_movement_velocity_+%",
-     3,
-     "unapplied row MovementSpeed"
-    ],
-    [
-     "passive:17340",
-     "movement_speed_+%_if_enemy_killed_recently",
-     4,
-     "unapplied row MovementSpeed"
-    ]
-   ],
+   "moved": [],
    "not_modelled": [
     "slows, Hinder and Chill on the player: not read",
     "action speed: not read",
@@ -758,9 +734,21 @@
      "changes nothing in this scenario"
     ],
     [
+     "passive:1546",
+     "base_movement_velocity_+%",
+     3,
+     "changes nothing in this scenario"
+    ],
+    [
      "passive:3680",
      "movement_speed_+%_while_in_stealth",
      6,
+     "changes nothing in this scenario"
+    ],
+    [
+     "passive:17340",
+     "movement_speed_+%_if_enemy_killed_recently",
+     4,
      "changes nothing in this scenario"
     ],
     [
@@ -800,14 +788,14 @@
     "attack_speed_basis": "not read",
     "attack_speed_percent": 70,
     "average_units_per_s": 20.0,
-    "base_time_ms": 1333.0,
+    "base_time_ms": 1300.0,
     "base_time_source": "weapon base",
     "base_units_per_s": 55,
     "charge_hits": 0,
     "leg_units": 60,
     "minimum_channel_s": 3.0,
     "mode": "charge",
-    "start_s": 1.90428571429
+    "start_s": 1.85714285714
    }
   },
   "charge_shield": {

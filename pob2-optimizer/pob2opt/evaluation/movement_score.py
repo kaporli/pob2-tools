@@ -234,8 +234,8 @@ class _Run:
         bound = self.probe.get("bound")
         action_s = min(period, bound.duration_us / 1e6) if bound is not None else period
         declared = [(e, 1) for e in self.sc.uptime.supports if e not in {e for e, _ in build.supports}]
-        support = [v for effect, level in (*build.supports, *declared) for s, v in catalog.stats_at(snap, effect, level)[0].items()
-                   if s in catalog.SUPPORT_PENALTY]
+        support = [v for _, v in sorted((catalog.SUPPORT_PENALTY.index(s), v) for effect, level in (*build.supports, *declared)
+                                        for s, v in catalog.stats_at(snap, effect, level)[0].items() if s in catalog.SUPPORT_PENALTY)]
         target, pct = model.action_multiplier(own.get(catalog.ACTION, 0), got, support, self.tags)
         return {"usable_while_moving": True, "skill_percent": own.get(catalog.ACTION, 0), "penalty_change_percent": pct,
                 "target_multiplier": target, "use_s": action_s, "period_s": period,

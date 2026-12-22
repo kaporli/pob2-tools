@@ -183,7 +183,7 @@ def total_percent(got, weights, pools, armour_permyriad=0, sprint_pct=None):
 
 def action_multiplier(own, got, support_values, tags):
     """The target speed multiplier of a skill used while moving, clamped to 0..1. own: the skill's F. support_values: the final penalty
-    percents of the supports. tags: the skill's client types, for the penalties of Fire and Cold skills."""
+    percents of the supports, in the client's order (`catalog.SUPPORT_PENALTY`). tags: the skill's client types, for the penalties of Fire and Cold skills."""
     inc = sum(v for _, stat, v in got.get("penalty", ()) if catalog.VOCAB[stat][1] in ("", *tags))
     pct = combine(inc, final_percent([(v, 100) for v in (*_by_stat(got.get("penalty_more", ())).values(), *support_values)]))
     return min(Fraction(1), max(Fraction(0), 1 + Fraction(own, 100) * (1 + Fraction(pct, 100)))), pct
@@ -251,7 +251,8 @@ def roll_time(leg, got, base_units, roll, pace, total, fresh_first, slow_total=N
     t, left, rolls, first, walked = 0.0, float(leg), 0, None, 0.0
     while left > 0:
         v = 1 + float(total if t < window else slow_total) / 100
-        units = int(_f32(_f32(math.sqrt(_f32(max(0.0, v)))) * (flat + (fresh if rolls == 0 and fresh_first else recent))))
+        root = _f32(math.sqrt(max(0.0, _f32(_f32(_f32((v - 1) * 10_000) / 10_000) + 1))))  # from the permyriad, as the client
+        units = int(_f32(root * (flat + (fresh if rolls == 0 and fresh_first else recent))))
         if units <= 0 or faster <= 0 or rolls >= MAX_EVENTS:
             return math.inf, {"rolls": rolls}
         scale = 1 / 1000 / math.sqrt(v * faster)

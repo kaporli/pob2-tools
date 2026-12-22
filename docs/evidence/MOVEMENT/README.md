@@ -5,7 +5,7 @@ timeline and motion files, and the executable (static analysis only).
 
 | File | What |
 |---|---|
-| `exe-scan.json` | `scripts/exe_movement_scan.py`: the RVA where each listed function loads each stat of its rule |
+| `exe-scan.json` | `scripts/exe_movement_scan.py`: the RVA where each listed function loads each stat of its rule, and the virtual functions of the travel actions |
 | `real-score.json` | `scripts/check_movement_score.py`: route scores of a level 90 Witch on the live client snapshots |
 | `oracle-rows.json` | `scripts/check_movement_pob.py` (check only): the walking speed total against PoB 0.26.0, 9 of 9 rows; PoB rounds to a tenth of a percent, the client rule to a whole one |
 

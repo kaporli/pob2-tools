@@ -6,7 +6,8 @@ stats the rule names.
 A stat is loaded as a 32-bit immediate, its `Stats` data row + 1 (docs/specs/client-executable.md). For each function (start RVA and
 length, with the parts its exception table lists after it, Steam build 27491293) the scan looks for the index of each stat inside it as the immediate of a register move (opcodes
 0xB8 to 0xBF) and reports the RVA of the first one. Read only: the file is opened for reading, nothing is run or written but the
-optional JSON of RVAs. Exit code 1 when a stat is not found, as after a client update.
+optional JSON of RVAs. The virtual functions of the travel actions are read from their vtables. Exit code 1 when a stat or a slot is not
+found, as after a client update.
 """
 import argparse
 import json
@@ -65,12 +66,34 @@ RULES = {
         "active_skill_base_attack_time_override", "bear_skills_additional_base_attack_time_when_performing_from_default_stance",
         "main_hand_base_weapon_attack_duration_ms", "additional_weapon_base_attack_time_ms")),
     "base attack time (off hand)": (0x2711390, 0x2E4, ("active_skill_base_attack_time_override", "off_hand_base_weapon_attack_duration_ms")),
+    "attack time of a skill level fills the override": (0x229EFD0, 0x3F1, ("active_skill_base_attack_time_override",)),
     "attack speed (main hand)": (0x2710510, 0x1BA, ("attack_speed_cannot_be_modified",)),
     "attack speed (off hand)": (0x2710D70, 0x128, ("attack_speed_cannot_be_modified",)),
     "channel start override": (0x1D79A30, 0x178, ("channel_skill_start_animation_duration_override_ms", "channel_start_duration_as_%_of_use_time")),
     "channel start multiplier": (0x1C20330, 0x46, ("channel_skill_start_animation_duration_multiplier_permyriad",)),
     "minimum channel time": (0x1C149F0, 0x8D, ("minimum_channel_time_ms", "shapeshift_minimum_channel_time_ms_+")),
 }
+
+# action: (vtable RVA, {virtual slot: function RVA}). Slot 0x7C0: the time factor. 0x178, 0x180: multiplier and duration of the start.
+# 0x188, 0x190: of the end. 0x868, 0x870: whether the loop and the end play at natural speed (0x155F00 returns 1, 0x12FBE0 returns 0).
+_CHARGE = {0x178: 0x1C20330, 0x180: 0x1D79A30, 0x188: 0x1C203C0, 0x190: 0x1D79BB0, 0x7C0: 0x1D860A0}
+SLOTS = {
+    "dodge roll": (0x39CCF20, {0x1B8: 0x1DF5DB0, 0x7C0: 0x1DF68F0}),
+    "Shield Charge": (0x3A46380, {**_CHARGE, 0x1B8: 0x200C8B0, 0x240: 0x200CDA0, 0x868: 0x155F00, 0x870: 0x155F00}),
+    "Stampede": (0x39E61F0, {**_CHARGE, 0x1B8: 0x1E80C20, 0x250: 0x1E81E30, 0x868: 0x12FBE0, 0x870: 0x12FBE0}),
+    "Rampage": (0x3A01458, {**_CHARGE, 0x1B8: 0x1F25140, 0x240: 0x1F25860, 0x868: 0x155F00, 0x870: 0x155F00}),
+}
+
+
+def pointer(data, rva):
+    """The 64-bit pointer at an RVA, as an RVA."""
+    pe = struct.unpack_from("<I", data, 0x3C)[0]
+    count, size = struct.unpack_from("<H", data, pe + 6)[0], struct.unpack_from("<H", data, pe + 20)[0]
+    for i in range(count):
+        _, va, raw_size, raw = struct.unpack_from("<IIII", data, pe + 24 + size + 40 * i + 8)
+        if va <= rva < va + raw_size:
+            return struct.unpack_from("<Q", data, raw + rva - va)[0] - struct.unpack_from("<Q", data, pe + 24 + 24)[0]
+    raise ValueError(f"RVA {rva:#x} is in no section")
 
 
 def find(text_va, text, start, length, index):
@@ -90,13 +113,19 @@ def main(argv=None):
     ap.add_argument("--stats", type=Path, required=True)
     ap.add_argument("--json", type=Path)
     args = ap.parse_args(argv)
-    va, text = text_section(args.exe.read_bytes())
+    data = args.exe.read_bytes()
+    va, text = text_section(data)
     index, out, missing = stat_indices(args.stats), {}, []
     for rule, (start, length, stats) in RULES.items():
         found = {s: find(va, text, start, length, index[s]) for s in stats}
         missing += [f"{rule}: {s}" for s, at in found.items() if at is None]
         out[rule] = {"function": hex(start), "loads": {s: at and hex(at) for s, at in found.items()}}
         print(rule, hex(start), f"{sum(at is not None for at in found.values())} of {len(found)} stats")
+    for action, (table, slots) in SLOTS.items():
+        bad = [k for k, f in slots.items() if pointer(data, table + k) != f]
+        missing += [f"{action}: virtual slot {k:#x}" for k in bad]
+        out["slots of " + action] = {"vtable": hex(table), "slots": {hex(k): hex(f) for k, f in slots.items() if k not in bad}}
+        print("slots of", action, hex(table), f"{len(slots) - len(bad)} of {len(slots)}")
     for m in missing:
         print("NOT FOUND", m)
     if args.json:

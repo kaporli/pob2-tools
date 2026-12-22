@@ -23,7 +23,6 @@ from pob2opt.domain.identity import content_hash  # noqa: E402
 from pob2opt.evaluation import client_score as cs  # noqa: E402
 
 BODY = "Metadata/Items/Armours/BodyArmours/FourBodyStr1"
-MACE = "Metadata/Items/Weapons/TwoHandWeapons/TwoHandMaces/FourTwoHandMace1"
 WANTED = ("base_movement_velocity_+%", "movement_speed_+%_if_enemy_killed_recently", "movement_velocity_+%_per_frenzy_charge",
           "movement_velocity_+%_when_on_full_life", "movement_speed_+%_while_you_have_energy_shield",
           "movement_speed_penalty_+%_while_performing_action", "sprint_movement_speed_+%", "dodge_roll_base_travel_distance",
@@ -56,7 +55,8 @@ def main(argv=None):
                                                                           "chaos": F(2, 5)}, F(1, 2), crit_chance=5, hit_rate=1 / 0.7)
     found = nodes_of(sc.passives)
     nodes = tuple(sorted(set(found.values())))
-    body, mace = {"slot": "Body Armour", "base_id": BODY, "mods": []}, {"slot": "Weapon 1", "base_id": MACE, "mods": []}
+    body = {"slot": "Body Armour", "base_id": BODY, "mods": []}
+    talisman = {"slot": "Weapon 1", "base_id": min(w["base_id"] for w in sc.weapons if w["class_id"] == "Talisman"), "mods": []}
     build = cs.Build("Witch", 90, "FireballPlayer", 20, nodes=nodes, items=(body,), rewards=None, enemy_level=82)
     route = Scenario(60)
     haste = uptime.Scenario(stats=(("base_movement_velocity_+%", 30, "boots"),))
@@ -70,7 +70,7 @@ def main(argv=None):
             "blink_sand": (build, replace(route, leg_units=200, mode="blink", skill=("BlinkSandPlayer", 20))),
             "charge": (build, replace(route, mode="charge", skill=("StampedePlayer", 20))),
             "charge_shield": (build, replace(route, mode="charge", skill=("ShieldChargePlayer", 20))),
-            "charge_rampage": (replace(build, items=(body, mace)), replace(route, mode="charge", skill=("BearRampagePlayer", 20))),
+            "charge_rampage": (replace(build, items=(body, talisman)), replace(route, mode="charge", skill=("BearRampagePlayer", 20))),
             "charge_no_weapon": (build, replace(route, mode="charge", skill=("BearRampagePlayer", 20))),
             "fight": (build, replace(route, fight_units=6000)), "fight_arc": (replace(build, skill="ArcPlayer"), replace(route, fight_units=6000)),
             "fight_mobility": (build, replace(route, fight_units=6000, uptime=uptime.Scenario(supports=("SupportMobilityPlayer",))))}
