@@ -1,0 +1,203 @@
+{
+ "granted": {
+  "BastionOfLightPlayer": {
+   "base_skill_buff_life_regeneration_rate_per_minute_to_apply": {
+    "buff": "bastion_of_light_buff",
+    "granted": "base_life_regeneration_rate_per_minute"
+   }
+  },
+  "CaltropsOnDodgeRogueExileMonk2": {
+   "skill_buff_grants_caltrops_on_dodge_X_triggers": {
+    "buff": "caltrops_on_dodge_reserve",
+    "granted": "caltrops_on_dodge_X_triggers"
+   },
+   "skill_buff_grants_caltrops_on_dodge_first_trigger_at_%_dodge": {
+    "buff": "caltrops_on_dodge_reserve",
+    "granted": "caltrops_on_dodge_first_trigger_at_%_dodge"
+   },
+   "skill_buff_grants_caltrops_on_dodge_trigger_interval_%_dodge": {
+    "buff": "caltrops_on_dodge_reserve",
+    "granted": "caltrops_on_dodge_trigger_interval_%_dodge"
+   },
+   "skill_buff_grants_caltrops_on_travel_skill_X_triggers": {
+    "buff": "caltrops_on_dodge_reserve",
+    "granted": "caltrops_on_travel_skill_X_triggers"
+   }
+  },
+  "CloakOfDarknessPlayer": {
+   "skill_buff_grants_gain_X_guard_per_darkness_consumed": {
+    "buff": "cloak_of_darkness_reservation",
+    "granted": "gain_X_guard_per_darkness_consumed"
+   },
+   "skill_buff_grants_guard_on_darkness_consumed_duration_ms": {
+    "buff": "cloak_of_darkness_reservation",
+    "granted": "guard_on_darkness_consumed_duration_ms"
+   }
+  },
+  "CovenantOfBeidatPlayer": {
+   "skill_buff_grants_recover_%_maximum_mana_on_kill": {
+    "buff": "covenant_of_beidat_buff",
+    "granted": "recover_%_maximum_mana_on_kill"
+   }
+  },
+  "CovenantOfGhorrPlayer": {
+   "skill_buff_grants_recover_%_maximum_life_on_kill": {
+    "buff": "covenant_of_ghorr_buff",
+    "granted": "recover_%_maximum_life_on_kill"
+   }
+  },
+  "CovenantOfKtashPlayer": {
+   "skill_buff_grants_covenant_of_ktash_grants_soul_eater_to_minions_on_kill": {
+    "buff": "covenant_of_ktash_buff",
+    "granted": "covenant_of_ktash_grants_soul_eater_to_minions_on_kill"
+   },
+   "skill_buff_grants_energy_shield_lost_per_minute_%_without_resetting_shields": {
+    "buff": "covenant_of_ktash_loss",
+    "granted": "energy_shield_lost_per_minute_%_without_resetting_shields"
+   },
+   "skill_buff_grants_recover_energy_shield_%_on_kill": {
+    "buff": "covenant_of_ktash_buff",
+    "granted": "recover_energy_shield_%_on_kill"
+   }
+  },
+  "DespairPlayer": {
+   "base_skill_buff_chaos_damage_resistance_%_to_apply": {
+    "buff": "curse_chaos_weakness",
+    "granted": "base_chaos_damage_resistance_%"
+   }
+  },
+  "DespairRogueExileWitch2": {
+   "base_skill_buff_chaos_damage_resistance_%_to_apply": {
+    "buff": "curse_chaos_weakness",
+    "granted": "base_chaos_damage_resistance_%"
+   }
+  },
+  "DisciplinePlayer": {
+   "base_skill_buff_total_maximum_energy_shield_+_to_apply": {
+    "buff": "player_aura_energy_shield",
+    "granted": "base_total_maximum_energy_shield_+"
+   }
+  },
+  "DreadBannerPlayer": {
+   "base_skill_buff_additional_maximum_all_elemental_resistances_%_to_apply": {
+    "buff": "puresteel_banner_buff_aura",
+    "granted": "additional_maximum_all_elemental_resistances_%"
+   }
+  },
+  "EclipsePlayer": {
+   "darkness_gained_+%_final_from_eclipse_to_grant": {
+    "buff": "eclipse",
+    "granted": "darkness_gained_+%_final_from_eclipse"
+   }
+  },
+  "GrimBargainPlayer": {
+   "skill_buff_grants_base_darkness_regeneration_per_minute_if_have_crit_recently": {
+    "buff": "grim_bargain_reservation",
+    "granted": "base_darkness_regeneration_per_minute_if_have_crit_recently"
+   },
+   "skill_buff_grants_skills_count_as_consuming_darkness_amount_+%": {
+    "buff": "grim_bargain_reservation",
+    "granted": "skills_count_as_consuming_darkness_amount_+%"
+   }
+  },
+  "ImpurityPlayer": {
+   "base_skill_buff_chaos_damage_resistance_%_to_apply": {
+    "buff": "player_aura_chaos_resist",
+    "granted": "base_chaos_damage_resistance_%"
+   }
+  },
+  "JaggedEdgePlayer": {
+   "skill_buff_grants_jagged_edge_base_buff_duration_ms": {
+    "buff": "jagged_edge_reservation",
+    "granted": "jagged_edge_base_buff_duration_ms"
+   },
+   "skill_buff_grants_jagged_edge_melee_attack_maximum_added_physical_damage": {
+    "buff": "jagged_edge_reservation",
+    "granted": "jagged_edge_melee_attack_maximum_added_physical_damage"
+   },
+   "skill_buff_grants_jagged_edge_melee_attack_minimum_added_physical_damage": {
+    "buff": "jagged_edge_reservation",
+    "granted": "jagged_edge_melee_attack_minimum_added_physical_damage"
+   }
+  },
+  "PurityOfFirePlayer": {
+   "base_skill_buff_fire_damage_resistance_%_to_apply": {
+    "buff": "player_aura_fire_resist",
+    "granted": "base_fire_damage_resistance_%"
+   }
+  },
+  "PurityOfIcePlayer": {
+   "base_skill_buff_cold_damage_resistance_%_to_apply": {
+    "buff": "player_aura_cold_resist",
+    "granted": "base_cold_damage_resistance_%"
+   }
+  },
+  "PurityOfLightningPlayer": {
+   "base_skill_buff_lightning_damage_resistance_%_to_apply": {
+    "buff": "player_aura_lightning_resist",
+    "granted": "base_lightning_damage_resistance_%"
+   }
+  },
+  "ScrapCollectorPlayer": {
+   "skill_buff_grants_maximum_ordnance_+": {
+    "buff": "parts_scavenger_reservation",
+    "granted": "maximum_ordnance_+"
+   }
+  },
+  "TrailOfCaltropsPlayer": {
+   "skill_buff_grants_caltrops_on_dodge_X_triggers": {
+    "buff": "caltrops_on_dodge_reserve",
+    "granted": "caltrops_on_dodge_X_triggers"
+   },
+   "skill_buff_grants_caltrops_on_dodge_first_trigger_at_%_dodge": {
+    "buff": "caltrops_on_dodge_reserve",
+    "granted": "caltrops_on_dodge_first_trigger_at_%_dodge"
+   },
+   "skill_buff_grants_caltrops_on_dodge_trigger_interval_%_dodge": {
+    "buff": "caltrops_on_dodge_reserve",
+    "granted": "caltrops_on_dodge_trigger_interval_%_dodge"
+   },
+   "skill_buff_grants_caltrops_on_travel_skill_X_triggers": {
+    "buff": "caltrops_on_dodge_reserve",
+    "granted": "caltrops_on_travel_skill_X_triggers"
+   }
+  },
+  "TrailOfCaltropsRogueExileHuntress1": {
+   "skill_buff_grants_caltrops_on_dodge_X_triggers": {
+    "buff": "caltrops_on_dodge_reserve",
+    "granted": "caltrops_on_dodge_X_triggers"
+   },
+   "skill_buff_grants_caltrops_on_dodge_first_trigger_at_%_dodge": {
+    "buff": "caltrops_on_dodge_reserve",
+    "granted": "caltrops_on_dodge_first_trigger_at_%_dodge"
+   },
+   "skill_buff_grants_caltrops_on_dodge_trigger_interval_%_dodge": {
+    "buff": "caltrops_on_dodge_reserve",
+    "granted": "caltrops_on_dodge_trigger_interval_%_dodge"
+   },
+   "skill_buff_grants_caltrops_on_travel_skill_X_triggers": {
+    "buff": "caltrops_on_dodge_reserve",
+    "granted": "caltrops_on_travel_skill_X_triggers"
+   }
+  },
+  "TransiencePlayer": {
+   "base_skill_aura_buff_skill_speed_+%_to_apply": {
+    "buff": "player_aura_temporal",
+    "granted": "skill_speed_+%"
+   }
+  },
+  "WarmthPlayer": {
+   "base_skill_buff_damage_taken_goes_to_mana_%_to_apply": {
+    "buff": "player_aura_recoup",
+    "granted": "damage_taken_goes_to_mana_%"
+   },
+   "base_skill_buff_life_regeneration_rate_per_minute_to_apply": {
+    "buff": "player_aura_recoup",
+    "granted": "base_life_regeneration_rate_per_minute"
+   }
+  }
+ },
+ "rule": "own buff row by name (no [DNT] prefix, no Aura suffix); base_<X> or <X> listed by that row; docs/specs/aura-effects.md choice 1",
+ "schema": "catalog.aura_effects/2",
+ "steam_build": "27491293"
+}

@@ -118,7 +118,8 @@ def item_defences(base, rows, quality=0, max_quality=None):
 
 def defences(index, class_name, level, nodes, items, passives, gear, resistance_penalty=-60, rewards="all",
              weapons=(), armour=None, conditions=frozenset(), counts=None, jewels=(), jewel_index=None,
-             keystone_index=None, round3=False, choices=(), ascendancy=None, item_quality=None, defence_stats=False, rules=None):
+             keystone_index=None, round3=False, choices=(), ascendancy=None, item_quality=None, defence_stats=False, rules=None,
+             extra_rows=()):
     """Life, Mana, EnergyShield, Spirit, Armour, Evasion, attributes and resistances of a character.
 
     index: the class base index (class_base.load). passives, gear: the passive and gear mod indexes.
@@ -155,6 +156,8 @@ def defences(index, class_name, level, nodes, items, passives, gear, resistance_
     block and recoup rows are read (`combat.defence_taken`); the result gains "mitigation": {"fields": keyword arguments of
     `incoming.Defences`, "sums": the `defence_taken.Mitigation`}. rules: client constants /3 snapshot for the base maximum block and the base
     deflect effect (default: the class index's constants). Without it nothing changes and the key is absent.
+    extra_rows (opt-in, #351): rows of the shape of `client_stats.rows` from another source (the buff rows of persistent skills,
+    `combat.aura_effects.defence_rows`); they count like node rows. Empty: nothing changes.
     """
     counts = {} if counts is None else counts
     modifiers.check_inputs(conditions, counts)
@@ -173,7 +176,7 @@ def defences(index, class_name, level, nodes, items, passives, gear, resistance_
     armour_slots = {it["slot"] for it in items
                     if it["slot"] in BASE_DEFENCE_SLOTS or (it["slot"] == "Weapon 2" and it["base_id"] not in weapon_ids)}
     use, ignored, local, local_rows, applied_local, unsummed = [], [], {}, {}, [], []
-    for r in (dt.rest if dt is not None else got.rows if r3 is None else r3.rest):
+    for r in list(dt.rest if dt is not None else got.rows if r3 is None else r3.rest) + list(extra_rows):
         if (r["source"].startswith("item:") and r["source"].split(":", 2)[1] in armour_slots
                 and r["name"] in LOCAL_NAMES and r["stat"] not in GLOBAL_ON_ITEMS
                 # Only untagged, flag-free mods of these names are local.
