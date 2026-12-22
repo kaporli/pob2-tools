@@ -44,7 +44,7 @@ Same cached collection for both, with the unused skills marked from the client d
 
 * Marks in `real-score.json`: Sniper's Mark is not used on the slow mace hit (8.01, 7.70 with it): one crit in three marks does not pay 0.5 s of use. The other marks
   are scored on a caster with 50 or 100 times its bare damage, which stands for gear: without it the bar never fills, and the mark only costs its use time.
-* 30 units of curses on the player are `modeled` with the scenario input as the reason: which curses the enemy or the map keeps on the player.
+* 37 units of curses on the player are `modeled` with the scenario input as the reason: which curses the enemy or the map keeps on the player.
 * About 85 of the units still missing are movement while acting (`can_perform_skill_while_moving` and three stats of movement speed, 21 each), and about 40 are display and
   rule flags: neither is a rule of this family.
 
