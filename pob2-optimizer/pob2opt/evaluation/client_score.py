@@ -90,6 +90,7 @@ class Build:
     reservations: tuple = ()  # #351, opt-in: `combat.spirit.Reserve` values (persistent skills that reserve Spirit); needs the spirit snapshot
     hands: tuple = ()  # opt-in dual wield: the weapon slots a strike alternates between, e.g. ("Weapon 1", "Weapon 2"); see `_score_hands`
     extra_gain: tuple = ()  # #368 (`score_warcry`): ((conversion row name, percent), ...) gain-as rows of the hit, as a buff's gain joins it
+    cost_pct: object = 100  # #378 (`score_debuffs`): cost multiplier (percent) of supports another model reads; 100 changes nothing
 
 
 @dataclass(frozen=True)
@@ -557,6 +558,14 @@ class ClientScorer:
         from . import dot_score
         return dot_score.score_dot(self, build, enemy, scenario)
 
+    debuffs = None  # #378 (opt-in): the catalog.debuffs/1 snapshot, set by `from_client` for a "debuffs" hash
+
+    def score_debuffs(self, build: Build, enemy: EnemyProfile, scenario=None):
+        """The score of `build` with the Armour Break, Exposure and other debuffs its hits put on the enemy (#378, opt-in; needs the
+        debuffs snapshot). See `evaluation.debuff_score`."""
+        from . import debuff_score
+        return debuff_score.score_debuffs(self, build, enemy, scenario)
+
     def score_deployed(self, build: Build, enemy: EnemyProfile, scenario=None):
         """The score of a totem, ballista or trap skill (#333, opt-in; needs the deployables snapshot): `build.skill` is the deployer's
         effect id. See `evaluation.deployed_score`."""
@@ -587,6 +596,14 @@ class ClientScorer:
         """The score of `build` weighted by its Eclipse uptime (#311, opt-in; needs the darkness snapshot). See `evaluation.eclipse_score`."""
         from . import eclipse_score
         return eclipse_score.score_eclipse(self, build, enemy, scenario)
+
+    resources = None  # #375 (opt-in): the catalog.resources/1 snapshot, set by `from_client` for a "resources" hash
+
+    def score_resources(self, build: Build, enemy: EnemyProfile, scenario):
+        """The score of `build` with Glory, Combo, Infusions or Darkness modelled (#375, opt-in; needs the resources snapshot; a skill
+        that is a buff also the buffs one). See `evaluation.resource_score`."""
+        from . import resource_score
+        return resource_score.score_resources(self, build, enemy, scenario)
 
     def score_movement(self, build: Build, enemy: EnemyProfile, scenario):
         """The damage of `build` over a declared route, with the time it takes to move (#370, opt-in; needs the movement, uptime and
@@ -1780,7 +1797,7 @@ class ClientScorer:
                              enemy_states=tuple(build.enemy_states), ascendancy=build.ascendancy, charges=build.charges,
                              distance=build.distance, hand=hand, buffs=buffs, extra_increased=build.extra_increased, extra_more=build.extra_more,
                              speed_pct=build.speed_pct, extra_rows=build.extra_rows,
-                             recovery_pct=build.recovery_pct, stored_add=build.stored_add,
+                             recovery_pct=build.recovery_pct, stored_add=build.stored_add, cost_pct=build.cost_pct,
                              neutral_weapon_stats=((implicits.neutral_for(self.replay.skill_tags(build.skill))
                                                     if build.derive_weapon_neutrals else frozenset()) | build.neutral_weapon_stats))
 
@@ -2194,7 +2211,9 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", cove
              + (("flasks",) if flasks_snap else ()) + (("stun",) if stun_snap else ()) + (("conditions",) if conditions_snap else ())
              + (("leech",) if leech_snap else ()))
     extra += tuple(k for k in ("dreamers_wrath", "granted", "spirit", "minions", "delivery", "skill_geometry", "auras", "dot_rules") if k in hashes)  # #315, #338, #351, #361, opt-in pins
+    extra += ("resources",) if "resources" in hashes else ()  # #375, opt-in pin
     extra += ("curse_warcry",) if "curse_warcry" in hashes else ()  # #368, opt-in pin
+    extra += ("debuffs",) if "debuffs" in hashes else ()  # #378, opt-in pin
     extra += ("movement",) if "movement" in hashes else ()  # #370, opt-in pin
 
     pins = {k: hashes[k] for k in PIN_KEYS + extra}
@@ -2226,6 +2245,9 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", cove
             raise ValueError("the delivery model also needs the skill geometry /4 hash (hashes['skill_geometry'])")
         scorer.delivery = delivery_catalog.load(delivery_catalog.capture(install, tools), hashes["delivery"])
         scorer.skill_geometry = skill_geometry.load(skill_geometry.capture(install, tools, 4), hashes["skill_geometry"])
+    if "resources" in hashes:  # #375, opt-in: Glory, Combo, Infusions and Darkness (`score_resources`)
+        from ..catalog import resources as resources_catalog
+        scorer.resources = resources_catalog.load(resources_catalog.capture(install, tools), hashes["resources"])
     if "movement" in hashes:  # #370, opt-in: movement speed and travel over a declared route (`score_movement`)
         from ..catalog import movement as movement_catalog
         if not {"uptime", "conditions"} <= set(hashes):
@@ -2249,6 +2271,9 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", cove
     if "curse_warcry" in hashes:  # #368, opt-in: curse and warcry skills (`score_curses`, `score_warcry`)
         from ..catalog import curse_warcry
         scorer.curse_warcry = curse_warcry.load(curse_warcry.capture(install, tools), hashes["curse_warcry"])
+    if "debuffs" in hashes:  # #378, opt-in: Armour Break, Exposure and other debuffs on the enemy (`score_debuffs`)
+        from ..catalog import debuffs as debuffs_catalog
+        scorer.debuffs = debuffs_catalog.load(debuffs_catalog.capture(install, tools), hashes["debuffs"])
     if "elemental" in hashes:  # #344, opt-in: shock, chill, freeze and electrocute (`score_elemental`)
         from ..catalog import elemental_ailments
         scorer.elemental = elemental_ailments.load(elemental_ailments.capture(install, tools), hashes["elemental"])
