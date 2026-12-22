@@ -112,7 +112,9 @@ FLAGS = frozenset({"local_none", "max_to_resistance", "max_if_not_recently", "ca
 WARD_STATS = ("local_ward", "local_ward_+%", "base_maximum_ward", "base_maximum_life_%_to_gain_as_maximum_ward", "maximum_ward_+%",
               "ward_regeneration_rate_+%", "base_ward_regeneration_per_minute")
 WARD_OFF = "damage_cannot_be_taken_from_ward"
-SKILL_STATS = ("global_always_hit", "consume_parried_on_hit")
+SKILL_STATS = {  # stat of the scored skill: why the coverage map counts it as partial
+    "global_always_hit": "read for a skill's first part when it is the scored skill; the Herald parts and the skills the scorer refuses are not",
+    "consume_parried_on_hit": "read for the scored skill; the spear skills that have it are refused with every spear"}
 ELEMENTAL = ("fire", "cold", "lightning")
 ALL_TYPES = ("physical", "lightning", "cold", "fire", "chaos")
 
@@ -458,8 +460,8 @@ def partial_claims():
 
 
 def skill_claims():
-    """{stat id: reader} of the skill stats read for the scored skill's own stat set."""
-    return {s: READER for s in SKILL_STATS}
+    """{stat id: (reader, reason)} of the skill stats read for the scored skill only: partial."""
+    return {s: (READER, why) for s, why in SKILL_STATS.items()}
 
 
 # The names the stat lexicon gives the rows of these stats in a score's unapplied list (the coverage count moves them to applied).

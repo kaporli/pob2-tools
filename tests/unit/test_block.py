@@ -384,3 +384,32 @@ def test_the_count_and_the_row_agree_on_the_multiply_first_wordings():
         for tail in ("", " Attack Damage"):
             for w in (f"per {n}% Chance to Block{tail}", f"per {n}% chance to block{tail}".lower()):
                 assert (conditions.classify(w)[2:] == conditions.MULTIPLY_FIRST_POOL) == bool(modifiers.MULTIPLY_FIRST.match(w)) == (n == 2)
+
+
+def test_skill_stats_that_miss_some_of_their_skills_are_partial():
+    assert set(model.skill_claims()) == {"global_always_hit", "consume_parried_on_hit"} and not set(model.skill_claims()) & set(model.claims())
+    assert all(why for _, why in model.skill_claims().values())
+
+
+SWEEP = {"additional_block_%": 100, "block_chance_+%": 300, "additional_maximum_block_%": 50, "base_deflection_rating_%_of_evasion_rating": 200,
+         "base_deflection_rating_%_of_armour": 200, "deflection_rating_+%": 200, "base_damage_%_deflected": 60, "parried_magnitude_+%": 200,
+         "parry_skill_effect_duration_+%": 300, "parry_duration_ms_+": 4000, "parry_stun_threshold_+%_during_parry": 300,
+         "base_maximum_ward": 1000, "maximum_ward_+%": 300, "ward_regeneration_rate_+%": 300, "life_gained_on_block": 100,
+         "recover_%_of_maximum_life_on_block": 20, "energy_shield_gained_on_block": 100, "base_block_chance_luck": 1,
+         "max_chance_to_block_attacks_if_not_blocked_recently": 1, "additional_maximum_block_%_if_blocked_with_active_block_recently": 50,
+         "parry_heavy_stun_poise_decay_rate_+%_if_youve_successfully_parried_recently": 200}
+
+
+@pytest.mark.parametrize("every", [None, 0, 3])
+def test_more_of_a_helpful_stat_never_lowers_the_score(every):
+    """dps never falls. The hits survived fall only where a longer Parried makes fewer Parries the best dps."""
+    sc, base = scorer(), (("additional_block_%", 30), ("base_deflection_rating_%_of_evasion_rating", 30), ("base_maximum_ward", 100))
+    for stat, top in SWEEP.items():
+        before = None
+        for v in sorted({top * k // 10 for k in range(11)}):
+            got = score(*base, (stat, v), base=BUCKLER, sc=sc, active_every=every)
+            now = (float(got.dps), float(got.survival["total_hits"]), got.active.get("every"))
+            if before:
+                assert now[0] >= before[0] * (1 - 1e-9), (stat, v)
+                assert now[1] >= before[1] * (1 - 1e-9) or (stat.startswith(("parry_skill", "parry_duration")) and now[2] > before[2]), (stat, v)
+            before = now

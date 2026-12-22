@@ -385,7 +385,7 @@ def leech_claims():
 
 
 def block_claims():
-    """(modeled, partial, skill): the stats `ClientScorer.score_block` reads (#372, opt-in): block, deflection, evasion caps, Runic Ward
+    """(modeled, partial, partial skill stats): the stats `ClientScorer.score_block` reads (#372, opt-in): block, deflection, evasion caps, Runic Ward
     and Parry against a declared kind of enemy hit."""
     from pob2opt.combat import block
     return block.claims(), block.partial_claims(), block.skill_claims()
@@ -618,7 +618,7 @@ def analyse(data, lex_version=2):
     claims_aura_skill = aura_skill_claims(data.get("auras"))
     claims_delivery, claims_delivery_partial, claims_delivery_skill, claims_delivery_support = delivery_claims()
     claims_block, claims_block_partial, claims_block_skill = block_claims()
-    claims_skill = {**claims_spirit, **claims_elemental, **claims_block_skill, **claims_skill}
+    claims_skill = {**claims_spirit, **claims_elemental, **claims_skill}
     claims_aura_mod, claims_aura_partial = aura_mod_claims()
     claims_spirit = {**claims_spirit, **claims_aura_mod}  # mods and passives: the aura effects' magnitude and effect on self
     claims_timing_mod, claims_timing_partial, claims_timing_skill = timing_claims()
@@ -721,6 +721,9 @@ def analyse(data, lex_version=2):
                 ufam = family_of(stat, words.get(stat, ""))[0]
             elif kind == "hit" and stat in claims_delivery_skill and stat not in claims_skill:
                 st, (rd, why) = "partial", claims_delivery_skill[stat]
+                ufam = family_of(stat, words.get(stat, ""))[0]
+            elif kind == "hit" and stat in claims_block_skill and stat not in claims_skill:
+                st, (rd, why) = "partial", claims_block_skill[stat]
                 ufam = family_of(stat, words.get(stat, ""))[0]
             elif kind == "hit":
                 st, rd, why = classify_skill_stat(stat, claims_skill)
@@ -884,7 +887,7 @@ def analyse(data, lex_version=2):
                claims_elemental, claims_trigger, claims_minion_skill, claims_minion_mod, stun_modeled, stun_partial, flask_own,
                flask_global, flask_part_own, flask_part_global, dep["stats"], dep["mod_stats"], dep["support_stats"],
                claims_spirit, claims_aura_mod, claims_aura_partial, claims_charge, claims_charge_partial,
-               *claims_aura_skill.values(),
+               claims_block, claims_block_partial, claims_block_skill, *claims_aura_skill.values(),
                {s for s, v in claims_itemprops.items() if v[0] in stat_status.READ}, *claims_wrath.values()]
     stat_status.apply(units, claimed=set().union(*claimed))
     return {"units": units, "entities": entities}

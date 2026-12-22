@@ -56,12 +56,15 @@ One client collection, counted with and without the claims of `combat/block.py`:
 
 | | Before (record of main 116ce3d) | After |
 |---|---|---|
-| Block, parry and active defence | 13 of 478 (2.7%) | 329 of 478 (68.8%) |
-| All units modeled | 9220 of 28867 (31.94%) | 9613 of 28867 (33.30%) |
-| Balanced | 26.81% | 27.89% |
+| Block, parry and active defence | 13 of 478 (2.7%) | 311 of 478 (65.1%) |
+| All units modeled | 9220 of 28867 (31.94%) | 9592 of 28867 (33.23%) |
+| Balanced | 26.81% | 27.82% |
 
-No unit loses its status and none changes family. The other 77 units are block, deflection, Ward and stun threshold stats in the families of
+No unit loses its status and none changes family. The other 74 units are block, deflection, Ward and stun threshold stats in the families of
 recovery, charges, stun and others.
+
+`global_always_hit` (18 units) and `consume_parried_on_hit` (3) are partial: the score reads them for the scored skill, but not for the Herald
+parts or the skills the scorer refuses (every spear skill). They can move to modeled when those are scored.
 
 ## On the real client snapshots
 

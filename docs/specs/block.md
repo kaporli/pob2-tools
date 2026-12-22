@@ -32,7 +32,8 @@ deflects Attacks, and the engine does not guess which one hits. No kind: refused
 ## Model choices
 
 1. The kind of the enemy hit is declared. A projectile-only stat is `partial` for that reason.
-2. Parry is used on every n-th enemy hit with the n that gives the most dps, or never when none gives more. One Parry costs its action time
+2. Parry is used on every n-th enemy hit with the n that gives the most dps, or never when none gives more. A longer Parried can make fewer
+   Parries the best dps, and then fewer hits are blocked: the dps never falls, the hits survived can. `active_every` fixes n. One Parry costs its action time
    (0.75 s) plus `active_wait_s`; the debuff counts for at most the time left to attack. A skill that consumes Parried gets one use of it.
 3. Raise Shield costs dps and gives none, so it is only used when the scenario declares how often (`active_every`).
 4. Buckler, Targe or two one hand swords: Parry. Tower or Crest shield: Raise Shield. The client states this link in KeywordPopups only.
