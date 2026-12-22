@@ -98,6 +98,9 @@ class Facts:
     flasks: tuple | None = None
     declared_counts: dict = field(default_factory=dict)
     dps: float | None = None
+    # the reasons of worn Life flasks the flask model refuses, and the declared most uses per second of a flask (`flasks.Scenario.use_rate_cap`)
+    life_flasks_refused: tuple = ()
+    flask_use_cap: float | None = None
 
 
 def classify(wording):

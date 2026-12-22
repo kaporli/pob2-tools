@@ -42,7 +42,7 @@ The counts in this table are #350's. The counts after #357 are under Not derived
 | skill cost (#357) | "with Spells that cost Life" | 1 when the main skill is a Spell and the mana report pays in Life | `mana_model` cost resource |
 | recent, more (#357) | "if you've Hit an Enemy with a Melee Attack Recently" | the melee hit stream | as "dealt a Melee Hit" |
 | build facts (#357, last round) | "per 1% / 2% / 5% Chance to Block (Attack Damage)", "per Overcapped Block chance", "per 10 Unreserved Spirit", "per Charm", "per allocated Keystone", "per Idol in your Equipment", "per non-Idol Augment in your Equipment", "per N Maximum Life" (a stat whose value is the divisor) | floor(total / N) of the build's block chance, overcapped block, free Spirit, worn charms, allocated keystones and socketed augments (model choices 37, 41, 42) | ShieldTypes.Block, `object_inherent_base_maximum_block_%_from_ot` (Character.ot, 50), KeywordPopups OvercappedBlock, SoulCores.Type, PassiveSkills.IsKeystone (`condition_keywords` /3); the Spirit report (#351); the flask report (#332) |
-| reservation (#357) | "while no Mana is Reserved" | 1: nothing in the client reserves Mana (model choice 41) | the mana reservation stats are referenced by no table row; GrantedEffectsPerLevel.Reservation is Spirit |
+| reservation (#357) | "while no Mana is Reserved" | 1, or 0 with no source when the build has one of the two stats that reserve Mana (model choice 41) | GrantedEffectsPerLevel.Reservation, Mods, PassiveSkills, Stats |
 | ward (#357) | "while on full Runic Ward", "while on Low Runic Ward", "while missing Runic Ward" | the Ward pool (`combat.ward.pool`), what the skill spends and the fatal hit of the survival window (model choice 38) | KeywordPopups Ward (absorbs fatal damage, 5 percent per second), LowWard (35 percent); ArmourTypes.Ward; CostTypes Ward, WardPercent, WardPerMinute |
 | flask (#357) | "while you have no Life Flask uses left" | the worn Life flasks from full over the window (model choice 39) | the flask model (`combat.flasks`, #332) |
 | ailment time (#357) | "for Enemies Ignited by you permanently for each second they have ever been Ignited by you, up to a maximum of 10%" | the ignite state over half a kill, whole seconds (model choice 40) | the ignite state (above); DefaultMonsterStats life |
@@ -120,12 +120,17 @@ A wording whose input is missing has uptime 0 and basis "no source" with the inp
 37. Block (#357), from the executable (Steam build 27491293, static reading as `docs/specs/client-executable.md`): the shield's block is (`ShieldTypes.Block` +
     `local_additional_block_chance_%`) x (100 + `local_block_chance_+%`) / 100 in integers, truncated, and 0 with `local_no_block_chance` (function 0x2b72760); the uncapped chance
     (`uncapped_block_%`, function 0x263b4f0) is the base block (`combined_base_block_%`) times max((100 + the increases) / 100, 0) times max((100 + `block_chance_+%_final`) / 100, 0)
-    in float32, rounded half away from zero; `block_%` = min(uncapped, maximum) (0x263c190) and `overcapped_block_%` = max(0, uncapped - maximum) (0x263c760), which is the
-    KeywordPopups OvercappedBlock text. The maximum is the client base (`object_inherent_base_maximum_block_%_from_ot` in Character.ot: 50) plus `additional_maximum_block_%`.
+    in float32, rounded half away from zero; `block_%` (0x263c250) = `override_block_%_from_bulwark_link` when not 0, else `unique_merit_of_service_block_%_override` when not 0, else
+    min(uncapped, maximum) (0x263c190); `overcapped_block_%` = max(0, uncapped - maximum) (0x263c760), which is the KeywordPopups OvercappedBlock text. The maximum (0x263ca90) is
+    `maximum_block_chance_override` when not 0 (75 on `AscendancyWarrior2Notable9`), else `override_maximum_block_%_from_bulwark_link` when not 0, else the client base
+    (`object_inherent_base_maximum_block_%_from_ot` in Character.ot: 50) plus `additional_maximum_block_%`; with `maximum_block_modifiers_apply_to_maximum_resistances_instead`
+    (`UniqueMaximumBlockToMaximumResistances1`) the base alone (0x263c9c0). `cannot_block` does not enter: 0x263cb80 reads it (with no Energy Shield under
+    `cannot_block_while_no_energy_shield`, and Heavy Stun) and only the chance rolled for a hit (0x263c340, 0x263c5f0) becomes 0; `block_%` and the overcap keep their value.
     Read: the worn shield's base block and local stats, `additional_block_%`, `shield_block_%` with a shield held, `block_chance_+%` and `block_chance_+%_final`. The other increases
     of 0x263b4f0 (sprinting, surrounded, per 10% current mana, after an active block, per 100 armour, tribute) and the other conditional block stats are not read: a floor. "Chance to
-    Block" and "Chance to Block Attack Damage" read `block_%` (the client has one block chance for hits and `projectile_block_%` for projectiles); which stat the executable reads
-    for the `*_per_1%_block_chance` stats was not resolved. The opt-in defence model (`combat.defence_taken`, #316) is unchanged and still counts no shield base.
+    Block" and "Chance to Block Attack Damage" read `block_%` (the client has one block chance for hits and `projectile_block_%` for projectiles); the handlers of
+    the per-block stats read `block_%`: seen in 0x26bf9c0 (spells, per 5%), 0x2673a60 (added physical), 0x265ff70 (gain as fire) and 0x26b0100 (shield skills, per 2%). The last one
+    multiplies before it divides (value x block / 2, truncated); the engine counts whole steps first, so it can be lower by less than one step's value. The opt-in defence model (`combat.defence_taken`, #316) is unchanged and still counts no shield base.
 38. Runic Ward (#357): the pool is round((pieces + `base_maximum_ward` + Life x `base_maximum_life_%_to_gain_as_maximum_ward` / 100) x (1 + `maximum_ward_+%` / 100)), a piece
     being round(its base `ArmourTypes.Ward` plus its `local_ward`, times 1 + its `local_ward_+%` / 100) (the executable sends `local_ward_+%` through the item's local defence
     function, 0x2b5b420, the one its Armour goes through); regeneration is 5 percent of the maximum per second (KeywordPopups Ward) times
@@ -137,8 +142,12 @@ A wording whose input is missing has uptime 0 and basis "no source" with the inp
     (the time to death and EHP stay), so default scores do not move. Not read (listed in the report): Ward per body armour defences, the final more multipliers, overcap, cost
     modifiers.
 39. Life flask uses (#357): each worn Life flask starts the window full and is used whenever it holds the charges of a use and its recovery has ended (the flask model's use
-    rule); its charges come back at the model's gain per second. "No Life Flask uses left" holds while no worn Life flask holds the charges of a use. With no Life flask worn it holds
-    (there is no use to have); without the flask model it has no source. A free use chance lowers the cost of a use to its expected value.
+    rule); its charges come back at the model's gain per second. "No Life Flask uses left" holds while no worn Life flask holds the charges of a use. A use needs its full charges; a
+    free use chance lowers what it removes to the expected value. `flasks.Scenario.use_rate_cap` spaces the uses. With `derive_kills` the flask model runs again with the derived
+    kill rate. No Life flask (no flask at all, or only a Mana flask or charms) and a Life flask the flask model refuses count 0 with no source: the client has no handler of the
+    condition (searched: the one code load of `attack_damage_+%_when_no_remaining_life_flask_uses`, 0x27ac2cc in 0x27aaca0, only asks if the build has a stat of a list; the
+    other byte matches of its index 0x5a48 in the code are offsets, not loads; in the tables only its `Stats` row and the two small passives that carry it, in the
+    executable's strings nothing). The text could also hold with no Life flask at all: the engine gives no credit there, and the caller may declare it.
 40. Seconds ever ignited (#357): the ignite uptime (the enemy state above) times half the time one kill takes (monster life over the unconditioned dps, as model choice 27),
     rounded down: the count at the middle of a kill. The 10 percent cap of the wording stops the row (model choice 34).
 41. Facts of the build (#357): unreserved Spirit is the Spirit report's free Spirit (#351) with the Spirit snapshot. Without it, a build that keeps no persistent skill has
@@ -149,9 +158,14 @@ A wording whose input is missing has uptime 0 and basis "no source" with the inp
     (`AllAttributesPerAssignedKeystoneUniqueJewel32`), as is "while no Mana is Reserved" (`SpellDamageWithNoManaReservedUniqueJewel30`): the readers take the stat and the
     condition is derived, but `catalog.jewels` refuses unique jewels, so no build reaches these two rows yet. The coverage map counts a unit by its stat, not by its carrier
     (all unique jewel mods).
-    "while no Mana is Reserved" is always true: no table row references a mana reservation stat (`base_mana_reservation`, `base_mana_reservation_permyriad`,
-    `mana_reservation_permyriad`, `total_base_mana_reservation`: only their `Stats` rows), the skills' `GrantedEffectsPerLevel.Reservation` is Spirit (#351, Life where a stat
-    says so), and the KeywordPopups Reservation text ("usually Spirit, though it can also be Life or Mana") names no source. "with Weapons" holds for an Attack with a Martial Weapon.
+    "while no Mana is Reserved" holds unless the build has a stat that reserves Mana. The skills' `GrantedEffectsPerLevel.Reservation` is Spirit (#351, Life where a stat says so)
+    and the general reservation stats (`base_mana_reservation`, `base_mana_reservation_permyriad`, `mana_reservation_permyriad`, `total_base_mana_reservation`) are in no table row
+    but `Stats`; the other mana reservation stats in rows scale or switch off a reservation. Two stats on player rows make one: `herald_mana_reservation_override_45%` (mod
+    `HeraldsAlwaysCost45Unique__1`: Heralds reserve 45% Mana) and `reserve_mana_when_taking_damage_to_mana_while_on_low_life_for_x_ms` (passive `AscendancyRanger2Notable2`, of an
+    ascendancy the client flags Disabled: 8 s). With either on the build the condition has no source and counts 0 until declared: how long Mana is reserved is not derived. A third
+    row is a debuff an enemy puts on the player (`BuffDefinitions` `queen_of_mana_filth_reservation`), not a fact of the build. Search: every table reference to a stat or row id
+    with "mana" and "reserv" in it.
+    "with Weapons" holds for an Attack with a Martial Weapon.
 42. A stat whose value is the divisor of its condition ("+1 to Maximum Energy Shield per {0} Maximum Life"): the row adds the amount the text states (1) per that many (the stat
     value goes into the wording: "per 25 Maximum Life"), so the count is a pool count (`client_stats._per_value`). Before, the stat value was read as the amount and the wording kept
     the placeholder.
@@ -227,8 +241,8 @@ PoB models no uptime for the other new wordings: Leeching, Full Mana, Ignited, O
 every wording that classifies also evaluates, with and without facts). A row whose conditions are scenario inputs only is `modeled_declared`, a separate bucket that
 is not in the coverage number. Overall 21.21% to 27.06% (modeled 6122 to 7811, modeled_declared 0 to 107, conditional 2374 to 625).
 #357: overall 30.00% to 30.27% (modeled 8661 to 8739, modeled_declared 107 to 231, partial 911 to 922, conditional 619 to 406; mods 37.94% to 38.20%, passives 41.89% to 42.55%).
-#357, last round: overall 30.69% to 30.76% (modeled 8860 to 8880, modeled_declared 231 to 237, partial 1184 to 1187, conditional 387 to 358; mods 38.32% to 38.44%,
-passives 43.06% to 43.13%). Rows whose condition needs the opt-in flask model are `partial` too.
+#357, last round, on one collection: overall 31.48% to 31.54% (modeled 9086 to 9106, modeled_declared 224 to 230, partial 1324 to 1327, conditional 387 to 358; mods 39.28% to
+39.40%, passives 44.58% to 44.65%). Rows whose condition needs the opt-in flask model are `partial` too.
 Wordings that are derived only with the opt-in mana model (spells that cost Life, Full Mana, not on Low Mana, mana spent recently) make their rows `partial`, not `modeled`.
 With the old collector text the derivations alone give 22.42%. The remainder is a collector fix, not a derivation: the collection read mods and nodes with the gem file's wording
 ("for Supported Skills" on 1310 occurrences, a condition the engine never sees); it now keeps the stat's own text for them (`docs/evidence/COVERAGE-MAP/README.md`).
