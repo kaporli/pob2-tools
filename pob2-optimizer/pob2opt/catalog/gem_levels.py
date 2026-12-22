@@ -56,11 +56,11 @@ def _pairs(ids, stats, values, what):
 
 
 def cap_of(levels, natural):
-    """The last level of the unbroken run of levels that starts at the natural maximum (the natural maximum itself when it has no next)."""
+    """The last level of the unbroken run of levels that starts at the natural maximum (one below it when the effect has no such level)."""
     cap = natural
-    while cap + 1 in levels:
+    while cap in levels:
         cap += 1
-    return cap
+    return cap - 1
 
 
 def build(tables):
@@ -109,7 +109,8 @@ def build(tables):
             have = levels.get(row, set())
             entry = {"type": GEM_TYPES[g["GemType"]], "colour": COLOURS.get(g["GemColour"], str(g["GemColour"])),
                      "tags": sorted(tag_ids[t] for t in ge["GemTags"]), "exp_type": exp, "min_level_req": g["MinLevelReq"],
-                     "natural_max": natural, "cap": cap_of(have, natural),
+                     "natural_max": natural,
+                     "cap": min(cap_of(levels.get(x, ()), natural) for x in (row, *ge["AdditionalGrantedEffects"])),
                      "levels": [min(have), max(have)] if have else None,
                      "own_stat": None if g["GlobalSkillLevelStat"] is None else ids[g["GlobalSkillLevelStat"]],
                      "carries": [effects[a]["Id"] for a in ge["AdditionalGrantedEffects"]]}
