@@ -165,7 +165,8 @@ def score_curses(scorer, build, enemy, scenario=None):
     raw = list(scorer._buff_raw(build)) + [tuple(r) for r in scenario.stats]
     by_hits, used_h = curses_module.on_hit(raw, scenario.on_hit)
     own_buffs = {b.effect for b in build.buffs}
-    hit_curses = curses_module.combined([x for x in by_hits if x[0] not in own_buffs])  # a curse the build also casts is the cast one (choice 5)
+    by_hits = [x for x in by_hits if x[0] not in own_buffs]  # a curse the build also casts is the cast one (choice 5)
+    hit_curses = curses_module.combined(by_hits)
     build = replace(build, curses=tuple(x for x in build.curses if x not in hit_curses))
     community = scorer._score(build, enemy, probe)
 
@@ -187,6 +188,8 @@ def score_curses(scorer, build, enemy, scenario=None):
             if alone.status != "scored" or entry is None or "AppliesCurse" not in entry.get("types", ()):
                 return refuse(f"curses: {name} on hit was not scored", *alone.reasons)
             cursed.append((b, entry, True))
+    capped = {(b.effect, b.level) for b, entry, by_hit in cursed if by_hit and entry.get("applied") is False}  # the enemy is above the level cap of that source
+    hit_curses = curses_module.combined([x for x in by_hits if (x[0], x[1]) not in capped])
     if not cursed:
         return refuse("curses: the build has no curse skill in Build.buffs")
     strange = sorted({st for _, st, _ in map(tuple, scenario.stats) if not curses_module.known(st)})

@@ -228,6 +228,19 @@ def test_every_source_of_a_curse_on_hit_counts_in_any_order():
     assert alone[1] > alone[0] and both.states[-1][2] == alone[0] / 5 + alone[1] * 4 / 5
 
 
+def test_a_source_of_a_curse_on_hit_whose_level_the_enemy_is_above_does_nothing():
+    s, fire = make(), tcw.fire_build(enemy_level=50)
+    s.buffs = copy.deepcopy(s.buffs)
+    levels = s.buffs["skills"]["FlammabilityPlayer"]["sets"][0]["levels"]
+    levels["20"] = dict(levels["18"])
+    levels["18"]["skill_curses_cannot_apply_to_targets_above_level"] = 1
+    low, high = ("FlammabilityPlayer", 18, 50), ("FlammabilityPlayer", 20, 20)
+    only, both, none = (s.score_curses(fire, FIRE60, C.Scenario(on_hit=x)) for x in ((high,), (low, high), (low,)))
+    assert only.status == both.status == none.status == "scored", none.reasons
+    assert both.dps == only.dps and both.states == only.states and both.curses[0]["on_hit_chance"] == 20 and "left_out" in both.curses[1]
+    assert none.dps == s.score(fire, FIRE60).dps and "left_out" in none.curses[0]
+
+
 def simulate(cast, hits, rate, slots, window, runs=4000):
     """The share of the time each set of curses is up when they land one by one. cast: {name: (landings, seconds)}, hits: {name: (chance, delay, seconds)}."""
     rng, got = random.Random(5), {}

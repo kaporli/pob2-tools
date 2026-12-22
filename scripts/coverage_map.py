@@ -1089,7 +1089,7 @@ def collect(install, tools):
     _, _, _, files = read_files(install, tools, (), (
         ("Mods", ("Id", "Domain", "GenerationType") + tuple(f"Stat{n}" for n in range(1, 9))),
         ("BaseItemTypes", ("Id", "ItemClass", "ModDomain", "Implicit_Mods")), ("ItemClasses", ("Id",)),
-        ("ModGrantedSkills", ("Mod", "Skill")),
+        ("ModGrantedSkills", ("Mod", "Skill")), ("ActiveSkills", ("Id", "DisplayedName")),
         ("SoulCoreStats", ("SoulCore", "Stats", "BondedStats")), ("SoulCores", ("BaseItemType", "Type")),
         ("SoulCoreTypes", ("Id",))))
     ft = files["tables"]
@@ -1140,7 +1140,7 @@ def collect(install, tools):
         active = T["ActiveSkills"][e["ActiveSkill"]]
         skills.append({"id": e["Id"], "name": gem_name.get(k, e["Id"]), "source": source_of(gem_effect[k]),
                        "types": sorted(types[t] for t in active["ActiveSkillTypes"]), "stats": sorted(ids),
-                       **({"unused": True} if (active["DisplayedName"] or "").startswith(UNUSED_PREFIX) else {})})
+                       **({"unused": True} if (ft["ActiveSkills"][e["ActiveSkill"]]["DisplayedName"] or "").startswith(UNUSED_PREFIX) else {})})
     from pob2opt.catalog import deployables as dep
     dsnap = dep.capture(install, tools)
     deployed = {"deployers": sorted(dsnap["deployers"]), "children": dep.children_of(dsnap),

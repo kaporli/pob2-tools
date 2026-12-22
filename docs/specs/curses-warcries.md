@@ -84,7 +84,8 @@ Static analysis, build 27491293, RVAs of function starts, stats by Stats row + 1
 15. Critical Weakness adds to the total crit chance: the score is interpolated between the build's own chance and a sure crit.
 16. Curses on the player are a scenario input: effect, level and the time between applications. Magnitude and duration are multiplied by (100 + the stat on self) / 100, magnitude
     rounded half away. Curses are up independently. Over the limit the rule of choice 9: the one that landed last stays. A curse without an interval is put back all the time and keeps its place
-    (of too many, the last declared stay); timed ones share the places left, with even and independent ages. Unaffected: they count without effect. Immune: there is none.
+    (of too many, the last declared stay); timed ones share the places left, with even and independent ages (a later curse that already ran out still counts as later, which matters only from two
+    free places on). Unaffected: they count without effect. Immune: there is none.
 17. Reflected curses are the build's own at the caster's magnitude, without the less effect on rarer enemies, applied each time the curse is recast.
 18. Survival under changing states averages the damage over time: the hits to die are the reciprocal average over the states.
 19. A player does not do what costs dps. A mark is used only when the average over its cycle is more than the score without it (`MarkScore.rotation_dps`, `used`), and each
