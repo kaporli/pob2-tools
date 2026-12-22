@@ -359,6 +359,16 @@ def aura_collect(install, tools):
     return aura_effects.skill_routes(skill_buffs.capture(install, tools), aura_catalog.capture(install, tools), tuple(leech.VOCAB))
 
 
+def jewel_claims(data, status, minion):
+    """{(mod id, stat): (status, reader, reason)} of the opt-in unique jewel model (`combat.unique_jewels`). status: a stat on a passive."""
+    from pob2opt.combat import unique_jewels
+    from pob2opt.evaluation.client_score import ClientScorer
+    if not data.get("jewels"):
+        return {}
+    return unique_jewels.claims(data["jewels"], data["mods"], {s for n in data["nodes"] for s in n["stats"]}, status,
+                                frozenset() if hasattr(ClientScorer, "score_minions") else frozenset(minion))
+
+
 def itemprop_claims(stats):
     """{stat id: (status, reader, reason)} the opt-in item properties (`catalog.item_properties`, #352) consume. `stats` is the
     collection's {stat: {"row", "entry"}}. A stat is modeled when a scorer path reads it (rows applied by a consumer, a local weapon
@@ -721,11 +731,19 @@ def analyse(data, lex_version=2):
         entities.append({"category": "supports", "entity": s["id"], "name": s["name"], "status": status, "reason": reason,
                          "family": ""})
 
+    def on_passive(stat):
+        return (("modeled", flask_global[stat], "") if stat in flask_global else ("partial", *flask_part_global[stat]) if stat in flask_part_global
+                else ("modeled", stun_modeled[stat], "") if stat in stun_modeled else ("partial", *stun_partial[stat]) if stat in stun_partial
+                else derived(stat))
+    claims_jewel = jewel_claims(data, on_passive, claims_minion_mod)  # #380
+
     # mods
     for m in data["mods"]:
         group = f"{m['domain']} {m['kind']}"
         for stat in m["stats"]:
-            if stat in claims_gear:
+            if (m["id"], stat) in claims_jewel:
+                st, rd, why = claims_jewel[m["id"], stat]
+            elif stat in claims_gear:
                 st, rd, why = "modeled", claims_gear[stat], ""
             elif stat in (flask_own if m["domain"] == "flask" else flask_global):
                 st, rd, why = "modeled", (flask_own if m["domain"] == "flask" else flask_global)[stat], ""
@@ -869,7 +887,7 @@ def live_pins(install, tools):
 
 def collect(install, tools):
     """Read the client with the engine's captures and reduce everything `analyse` needs. Returns a JSON-able dict."""
-    from pob2opt.catalog import client_stats, gear, hit_supports as hs, keystones, passives
+    from pob2opt.catalog import client_stats, gear, hit_supports as hs, keystones, passives, unique_jewels as unique_catalog
     from pob2opt.combat import triggers
     from pob2opt.chayula.client import read_files, read_tables
     import supports_ceiling as sc
@@ -995,7 +1013,8 @@ def collect(install, tools):
     text_stats = {s: {"row": client["stats"].get(s), "entry": client_sup["text"].get(s), "base": client["text"].get(s)} for s in wanted}
     return {"schema": SCHEMA, "pins": pins, "excluded_mod_domains": {str(k): v for k, v in sorted(excluded.items())},
             "triggers": triggers.modeled(got["triggers"]), "stats": text_stats, "skills": skills, "supports": supports, "mods": mods,
-            "nodes": nodes, "keystones": ks, "deployables": deployed, "auras": aura_collect(install, tools)}
+            "nodes": nodes, "keystones": ks, "deployables": deployed, "auras": aura_collect(install, tools),
+            "jewels": unique_catalog.claim_tables(install, tools)}
 
 
 def pinned(data):

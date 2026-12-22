@@ -19,7 +19,7 @@ from ..catalog import passives as passives_catalog
 from ..catalog.passives import DEFENCE_NAMES
 from ..combat import spirit as spirit_module, ailments as ailments_module, charges as charges_module, elemental as elemental_module, defence_taken, incoming, leech as leech_module, mana_model, modifiers
 from ..combat import flasks as flask_module, item_requirements
-from ..combat import stun as stun_module
+from ..combat import stun as stun_module, unique_jewels as unique_jewels_module
 from ..combat.damage_replay import DamageReplay, HitRequest
 from ..combat.defences import defences
 from ..combat.encounter import Actor, Target
@@ -522,6 +522,8 @@ class ClientScorer:
     dreamers_wrath = None  # #338 (opt-in): the catalog.dreamers_wrath/1 snapshot (with `rules`), set by `from_client` for a "dreamers_wrath" hash
     granted = None  # #338 (opt-in): the catalog.granted_skills snapshot, set by `from_client` for a "granted" hash
     delivery = None  # #361 (opt-in): the catalog.delivery/1 snapshot, set by `from_client` for a "delivery" hash
+    unique_jewels = None  # #380 (opt-in): the catalog.unique_jewels/1 index, set by `from_client` for a "unique_jewels" hash
+    jewel_refusal, jewel_report = "", None  # #380: set on the copy that scores a build whose jewels are folded into the passives
     skill_geometry = None  # #361 (opt-in): the catalog.skill_geometry/4 snapshot, set with it (hash "skill_geometry")
 
     def score_dreamers_wrath(self, build: Build, enemy: EnemyProfile, scenario):
@@ -1567,6 +1569,8 @@ class ClientScorer:
                                                     if build.derive_weapon_neutrals else frozenset()) | build.neutral_weapon_stats))
 
     def _score_one(self, build: Build, enemy: EnemyProfile, probe=None, hand=None) -> Score:
+        if self.jewel_refusal:
+            return self._finish(self._refused([self.jewel_refusal]))
         counts = dict(build.counts)
         if build.charges is not None:
             # Charges are assumed present, so every "per Power Charge" row counts them; a different count is a contradiction.
@@ -1796,6 +1800,9 @@ def rank(entries, seed=0):
     return ranking, excluded, report
 
 
+unique_jewels_module.install(ClientScorer)
+
+
 def support_wording_hash(wording):
     """SHA-256 of a `hit_supports.game_requires` map."""
     return content_hash({k: list(v) for k, v in sorted(wording.items())})
@@ -1834,6 +1841,8 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", cove
     `score_uptime`, and reserved Life leaves the hits-to-die pool; `Score.auras` reports it; the rule id gains `+auras`) and
     "flasks" (catalog.flasks/1, #332: a build may carry `combat.flasks.Item`s; the flask effects change the pools, the flask recovery the
     survival timeline and `score_uptime` takes the flask uptimes; the rule id gains `+flasks`).
+    "unique_jewels" (catalog.unique_jewels/1, #380, needs "jewels": every jewel of a build, unique and radius jewels included, is folded
+    into the passives; the rule id gains `+unique-jewels` when the build has jewels) and
     "leech" (catalog.leech/1, #354: leech, regeneration, recovery on hit and on kill in `survival["recovery"]`, and the survival timeline with
     them; the rule id gains `+leech`; the scorer's `leech_scenario` or the build's enemy level and rarity give the Leech Resistance).
     links2 (#313): cost, timing, profile and damage snapshots are the /2 captures (`gem_links2`: the additional effects of gems, such as
@@ -1963,7 +1972,7 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", cove
              + (("socketables",) if "socketables" in hashes else ()) + (("item_properties",) if "item_properties" in hashes else ())
              + (("flasks",) if flasks_snap else ()) + (("stun",) if stun_snap else ()) + (("conditions",) if conditions_snap else ())
              + (("leech",) if leech_snap else ()))
-    extra += tuple(k for k in ("dreamers_wrath", "granted", "spirit", "minions", "delivery", "skill_geometry", "auras") if k in hashes)  # #338, #351, #361, opt-in pins
+    extra += tuple(k for k in ("dreamers_wrath", "granted", "spirit", "minions", "delivery", "skill_geometry", "auras", "unique_jewels") if k in hashes)  # #338, #351, #361, opt-in pins
 
     pins = {k: hashes[k] for k in PIN_KEYS + extra}
     if support_wording:
@@ -2006,6 +2015,13 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", cove
         from ..combat import aura_effects
         scorer.auras = aura_catalog.load(aura_catalog.capture(install, tools), hashes["auras"])
         scorer.rule += aura_effects.SUFFIX
+    if "unique_jewels" in hashes:  # #380, opt-in: unique and radius jewels, folded into the passives (`combat.unique_jewels`)
+        from ..catalog import unique_jewels as unique_catalog
+        if jewel_snap is None:
+            raise ValueError("unique jewels need the jewels hash")
+        scorer.unique_jewels = unique_catalog.load(unique_catalog.capture(install, tools), hashes["unique_jewels"],
+                                                  4 if defence_stats else 2 if round3 else 1)
+        unique_catalog.check_pairing(scorer.unique_jewels, replay.jewel_index, scorer.passives)
     if "elemental" in hashes:  # #344, opt-in: shock, chill, freeze and electrocute (`score_elemental`)
         from ..catalog import elemental_ailments
         scorer.elemental = elemental_ailments.load(elemental_ailments.capture(install, tools), hashes["elemental"])
