@@ -80,6 +80,7 @@ class HitRequest:
     # tags_required, keywords_required) judged with the character's rows. The deployables model gives the totem and trap damage rows.
     extra_rows: tuple = ()
     stored_add: int = 0  # #353, opt-in: cooldown uses added (`combat.skill_timing_mods`)
+    action_timing: object = None  # #353, opt-in: a `combat.action_timing.Rules`
 
 
 @dataclass(frozen=True)
@@ -848,7 +849,8 @@ class DamageReplay:
                 raise ValueError("speed must stay a positive whole percent")
             speed = speed * factor // 100
         timed = TimedRequest(action, req.level, "attack" if attack else "cast", weapon_us,
-                             speed, req.recovery_pct, req.drain_during_action, cost_mult, req.charges, cost_pct, req.stored_add)
+                             speed, req.recovery_pct, req.drain_during_action, cost_mult, req.charges, cost_pct, req.stored_add,
+                             req.action_timing)
         return timed, hit
 
     def weapon_implicit_stats(self, weapon_id):

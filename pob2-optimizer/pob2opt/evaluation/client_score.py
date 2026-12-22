@@ -84,6 +84,7 @@ class Build:
     neutral_weapon_stats: frozenset = frozenset()  # #333: weapon implicit stat ids another model reads (the hit skips them)
     recovery_pct: int = 100  # #353 (`score_timing`): cooldown recovery as a whole percent; 100 changes nothing
     stored_add: int = 0  # #353 (`score_timing`): cooldown uses added to a skill that has a cooldown
+    action_timing: object = None  # #353 (`score_timing` with an action_timing.Scenario): a `combat.action_timing.Rules`
     spirit_inputs: tuple = ()  # #351: declared counts the build does not hold, ((name, n), ...) with name in `combat.spirit.DECLARED` (tribute, idols, unique_jewels)
     reservations: tuple = ()  # #351, opt-in: `combat.spirit.Reserve` values (persistent skills that reserve Spirit); needs the spirit snapshot
     hands: tuple = ()  # opt-in dual wield: the weapon slots a strike alternates between, e.g. ("Weapon 1", "Weapon 2"); see `_score_hands`
@@ -1386,7 +1387,9 @@ class ClientScorer:
         declared stats to it too). `score()` and every digest are unchanged. A refused community score refuses this one, and so does a
         dual wield build (`Build.hands`)."""
         from ..catalog import skill_durations
-        from ..combat import skill_timing_mods as tm
+        from ..combat import action_timing, skill_timing_mods as tm
+        if isinstance(scenario, action_timing.Scenario):  # opt-in: the client's own functions
+            return action_timing.score(self, build, enemy, scenario)
         scenario = scenario if scenario is not None else tm.Scenario()
         rule = self.rule + "+timing"
         if build.hands:
@@ -1575,7 +1578,7 @@ class ClientScorer:
                              enemy_states=tuple(build.enemy_states), ascendancy=build.ascendancy, charges=build.charges,
                              distance=build.distance, hand=hand, buffs=buffs, extra_increased=build.extra_increased, extra_more=build.extra_more,
                              speed_pct=build.speed_pct, extra_rows=build.extra_rows,
-                             recovery_pct=build.recovery_pct, stored_add=build.stored_add,
+                             recovery_pct=build.recovery_pct, stored_add=build.stored_add, action_timing=build.action_timing,
                              neutral_weapon_stats=((implicits.neutral_for(self.replay.skill_tags(build.skill))
                                                     if build.derive_weapon_neutrals else frozenset()) | build.neutral_weapon_stats))
 
