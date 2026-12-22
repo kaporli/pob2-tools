@@ -24,9 +24,9 @@ SCHEMA = "catalog.curse_warcry/3"  # 2: #395 (warcry quality); 3: mark skills an
 KINDS = ("AppliesCurse", "Mark", "Warcry")
 POPUPS = ("Warcry", "Power", "Slow", "Intimidate", "CriticalWeakness", "Curse")
 # Keyword text -> ((pattern, names of its numbers), ...). A text that no longer says this refuses the snapshot.
-DEBUFFS = {"Intimidate": ((r"inflicts (\d+)% increased damage taken and (\d+)% reduced damage dealt", ("taken_percent", "dealt_less_percent")),),
-           "CriticalWeakness": ((r"to have \+(\d+)% to .*?Chance, and can stack up to (\d+) times", ("total_crit_percent", "most")),
-                                (r"each stack lasts for (\d+) seconds", ("seconds",)))}
+DEBUFFS = {"Intimidate": ((r"(\d+)% increased damage taken", ("taken_percent",)), (r"(\d+)% reduced damage dealt", ("dealt_less_percent",))),
+           "CriticalWeakness": ((r"\+(\d+)% to .*?Chance", ("total_crit_percent",)), (r"stack up to (\d+)", ("most",)),
+                                (r"lasts for (\d+) seconds", ("seconds",)))}
 RARITIES = ("normal", "magic", "rare", "unique")
 EMPOWER_STAT = "warcry_empowers_per_X_monster_power"
 NO_EMPOWER = "cannot_be_empowered_by_warcries"

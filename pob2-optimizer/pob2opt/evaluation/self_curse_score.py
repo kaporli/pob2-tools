@@ -12,11 +12,11 @@ from fractions import Fraction
 from ..catalog.engine_constants import RESIST_FLOOR
 from ..combat import buffs as buffs_module, curses as curses_module, self_curses as S
 from ..domain.identity import content_hash
-from .curse_warcry_score import _plain, _skill, average_survival
+from .curse_warcry_score import _plain, _skill, average_survival, row
 
 NOT_MODELLED = (
     "Temporal Chains on the player: other effects on it expire slower",
-    "stats of monster curses other than resistance, armour, damage dealt and action speed (reported per curse as unread)",
+    "stats of monster curses other than resistance, armour, damage dealt, action speed, physical damage taken and accuracy (reported per curse as unread)",
     "You are Cursed with Despair (you_are_cursed_with_despair): the client states no level; declare the curse",
     "block, movement speed and echoing strikes that depend on curses on the player",
 )
@@ -133,11 +133,14 @@ def score_cursed(scorer, build, enemy, scenario):
     alone = replace(build, counts={k: v for k, v in build.counts.items() if k != S.WORDS})  # the model counts the curses itself
     total, scored, lives, by_count = Fraction(0), [], [], {}
     for p, up in states:
-        if per_curse or S.WORDS in build.counts:
-            if len(up) not in by_count:
+        accuracy = sum(curses[i]["effects"]["accuracy"] for i in up)
+        if per_curse or accuracy or S.WORDS in build.counts:
+            key = (len(up), accuracy)
+            if key not in by_count:
                 inc = ((per_curse * len(up), None),) if per_curse and up else ()
-                by_count[len(up)] = scorer._score(replace(alone, extra_increased=tuple(build.extra_increased) + inc), enemy)
-            here = by_count[len(up)]
+                worst = (row("curse", S.ACCURACY, "Accuracy", "INC", accuracy),) if accuracy else ()
+                by_count[key] = scorer._score(replace(alone, extra_increased=tuple(build.extra_increased) + inc, extra_rows=tuple(build.extra_rows) + worst), enemy)
+            here = by_count[key]
             if here.status != "scored":
                 return refuse("a state of the curses was not scored: " + "; ".join(here.reasons))
         else:
@@ -151,6 +154,9 @@ def score_cursed(scorer, build, enemy, scenario):
             dps *= Fraction(100 - fx["dealt"], 100) * Fraction(100 - fx["speed"], 100)
         pools = replace(probe["pools"], armour=max(0, probe["pools"].armour - armour), resistances=_lowered(probe, loss))
         hit = probe["enemy_hit"]
+        physical = sum(curses[i]["effects"]["physical"] for i in up)
+        if physical:
+            hit = replace(hit, damage=tuple((k, v * (100 + physical) / 100 if k == "physical" else v) for k, v in hit.damage))
         if up and worse:
             hit = replace(hit, damage=tuple((k, v * (100 + worse) / 100) for k, v in hit.damage))
         total += p * dps

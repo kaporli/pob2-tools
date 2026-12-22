@@ -86,30 +86,33 @@ def test_a_chance_activates_the_mark_after_the_expected_hits():
 
 def test_snipers_mark_adds_the_bonus_of_one_crit_per_cycle():
     s = make()
-    got = s.score_mark(crit_build(), bare(), M.Scenario(("SnipersMarkPlayer", 20)))
+    got = s.score_mark(crit_build(), bare(), M.Scenario(("SnipersMarkPlayer", 20), forced=True))
     assert got.status == "scored", got.reasons
     m = got.mark
     assert got.rule.endswith("+mark") and m["use_s"] == F(1, 2) and m["duration_s"] == 8 and m["cooldown_s"] == F(6006, 1000)
     plain = got.community.dps
     assert m["cycle_s"] == max(m["cooldown_s"], m["use_s"] + m["marked_s"]) and m["extra_damage_per_activation"] > 0
     assert got.dps == (plain * (m["cycle_s"] - m["use_s"]) + m["activations_per_cycle"] * m["extra_damage_per_activation"]) / m["cycle_s"]
-    strong = s.score_mark(crit_build(), bare(), M.Scenario(("SnipersMarkPlayer", 20), stats=(("d", M.EFFECT, 50),)))
+    left = s.score_mark(crit_build(), bare(), M.Scenario(("SnipersMarkPlayer", 20)))
+    assert got.dps < plain and got.used and not left.used and left.dps == plain and left.rotation_dps == got.dps == got.rotation_dps
+    assert left.mark == got.mark and left.states == ((F(1), False, False, plain),) and left.survival["total_hits"] == left.community.survival["total_hits"]
+    strong = s.score_mark(crit_build(), bare(), M.Scenario(("SnipersMarkPlayer", 20), stats=(("d", M.EFFECT, 50),), forced=True))
     assert strong.mark["crit_bonus_more_pct"] == 116 and strong.dps > got.dps and ("d", M.EFFECT, 50) in strong.consumed
-    fast = s.score_mark(crit_build(), bare(), M.Scenario(("SnipersMarkPlayer", 20), stats=(("d", M.USE_SPEED, 100),)))
+    fast = s.score_mark(crit_build(), bare(), M.Scenario(("SnipersMarkPlayer", 20), stats=(("d", M.USE_SPEED, 100),), forced=True))
     assert fast.mark["use_s"] == F(1, 4) and fast.dps > got.dps
 
 
 def test_a_marked_enemy_takes_more_and_hits_less():
     s, sc = make(), ("SnipersMarkPlayer", 20)
-    base = s.score_mark(crit_build(), bare(), M.Scenario(sc))
-    more = s.score_mark(crit_build(), bare(), M.Scenario(sc, stats=(("d", M.TAKEN, 10),)))
+    base = s.score_mark(crit_build(), bare(), M.Scenario(sc, forced=True))
+    more = s.score_mark(crit_build(), bare(), M.Scenario(sc, stats=(("d", M.TAKEN, 10),), forced=True))
     share = base.mark["marked_share"]
     extra = base.community.dps * base.mark["marked_s"] / 10 + base.mark["activations_per_cycle"] * base.mark["extra_damage_per_activation"] / 10
     assert more.dps == base.dps + extra / base.mark["cycle_s"]
-    meek = s.score_mark(crit_build(), bare(), M.Scenario(sc, stats=(("d", M.NO_CRIT, 1),)))
+    meek = s.score_mark(crit_build(), bare(), M.Scenario(sc, stats=(("d", M.NO_CRIT, 1),), forced=True))
     assert meek.survival["total_hits"] > base.survival["total_hits"] and 0 < share < 1
     evasive = replace(bare(), hit=replace(bare().hit, accuracy=20))
-    seen = [s.score_mark(crit_build(), evasive, M.Scenario(sc, stats=(("d", M.ACCURACY, v),))).survival["total_hits"] for v in (0, -90)]
+    seen = [s.score_mark(crit_build(), evasive, M.Scenario(sc, stats=(("d", M.ACCURACY, v),), forced=True)).survival["total_hits"] for v in (0, -90)]
     assert seen[1] > seen[0]
 
 
@@ -132,6 +135,17 @@ def test_freezing_mark_gives_its_buff_once_the_target_freezes():
     weak = s.score_mark(replace(cold, extra_more=((9900, None),)), bare(), M.Scenario(("AssassinsMarkPlayer", 20)))
     assert weak.status == "scored" and weak.mark["critical_weakness_total_crit_pct"] == F(144, 10)  # 10 stacks of 1.44
     assert max(d for *_, d in weak.states) > weak.community.dps
+
+
+def test_more_of_a_helpful_stat_never_lowers_a_mark():
+    s, high = make(), replace(crit_build(), extra_rows=(*crit_build().extra_rows, cw_row("CritMultiplier", "BASE", 600)))
+    for stat in (M.EFFECT, M.USE_SPEED, M.TAKEN, M.CRIT_VS_MARKED, M.DAMAGE_VS_MARKED, M.COOLDOWN, M.OWN_DURATION):
+        last = None
+        for v in (0, 7, 15, 30, 60, 120, 250):
+            got = s.score_mark(high, bare(), M.Scenario(("SnipersMarkPlayer", 20), stats=(("d", stat, v),) if v else ()))
+            assert got.status == "scored" and got.dps >= got.community.dps, (stat, v, got.reasons)
+            assert last is None or got.dps >= last, (stat, v)
+            last = got.dps
 
 
 def test_score_mark_refusals():
@@ -176,7 +190,7 @@ def test_the_area_of_a_curse_decides_whether_it_reaches_the_declared_target():
                 lv["stats"][C.RADIUS] = 30
     b = tcw.fire_build(buffs=(B.BuffSkill("FlammabilityPlayer", 18),))
     layout = G.Layout((G.Place("near", 10, 0, 1), G.Place("boss", 36, 0, 1)))
-    out = s.score_curses(b, FIRE60, C.Scenario(layout=layout, target="boss"))
+    out = s.score_curses(b, FIRE60, C.Scenario(layout=layout, target="boss", forced=True))
     assert out.status == "scored" and out.curses[0]["not_reached"] == "boss" and out.curses[0]["uptime"] == 0 and out.dps == s.score(tcw.fire_build(), FIRE60).dps * F(93, 100)
     wide = s.score_curses(b, FIRE60, C.Scenario(layout=layout, target="boss", stats=(("d", "curse_area_of_effect_+%", 44),)))
     assert wide.curses[0]["radius_units"] == 36 and wide.curses[0]["reached"] == ("near", "boss") and wide.dps > out.dps
@@ -232,6 +246,19 @@ def test_enfeeble_and_temporal_chains_on_the_player_lower_its_damage():
         assert free.status == "scored" and free.dps == free.community.dps
 
 
+def test_physical_damage_taken_and_accuracy_of_a_monster_curse_are_read():
+    s = make()
+    for name, stats in (("CurseA", {"base_skill_effect_duration": 5000, S.PHYSICAL: 30}), ("CurseB", {"base_skill_effect_duration": 5000, S.ACCURACY: -60})):
+        s.curse_warcry["skills"][name] = {**s.curse_warcry["skills"]["MapModEnfeeble"], "levels": {"20": {**s.curse_warcry["skills"]["MapModEnfeeble"]["levels"]["20"],
+                                                                                                        "stats": stats}}}
+    got = s.score_cursed(build(), bare(), curse_me("CurseA"))
+    half = s.score_cursed(build(), bare(), curse_me("CurseA", stats=(("d", S.EFFECT, -50),)))
+    assert got.survival["total_hits"] < half.survival["total_hits"] < got.community.survival["total_hits"] and got.dps == got.community.dps
+    evasive = replace(bare(), enemy=replace(bare().enemy, evasion=2000))
+    blind = s.score_cursed(build(), evasive, curse_me("CurseB"))
+    assert blind.status == "scored" and blind.dps < blind.community.dps
+
+
 def test_the_limit_keeps_the_last_curses_and_an_additional_one_raises_it():
     s, two = make(), ("MapModEnfeeble", "MapModTemporalChains")
     got = s.score_cursed(build(), bare(), curse_me(*two))
@@ -269,11 +296,11 @@ def test_default_scoring_is_unchanged():
 
 # ---------------------------------------------------------------- coverage claims
 
-def test_a_stat_is_claimed_once_and_declared_ones_are_named_so():
+def test_a_stat_is_claimed_once_and_scenario_inputs_are_named_so():
     import coverage_map as cm
-    modeled, partial, sup, sup_partial, declared = cm.curse_warcry_claims()
-    assert not set(modeled) & set(partial) and not set(modeled) & set(declared) and not set(partial) & set(declared) and not set(sup) & set(sup_partial)
-    assert {S.EFFECT, S.DURATION} <= set(declared) and S.REFLECTED in modeled and M.EFFECT in modeled and "warcry_speed_+%" in partial
+    modeled, partial, sup, sup_partial, by_input = cm.curse_warcry_claims()
+    assert not set(modeled) & set(partial) and not set(modeled) & set(by_input) and not set(partial) & set(by_input) and not set(sup) & set(sup_partial)
+    assert {S.EFFECT, S.DURATION} <= set(by_input) and all("scenario input" in why for _, why in by_input.values()) and S.REFLECTED in modeled and M.EFFECT in modeled and "warcry_speed_+%" in partial
     got, part = cm.curse_warcry_skill_claims(["Mark"], [M.DURATION_BASE, M.CRIT_BONUS, "number_of_marks_allowed_per_type"])
     assert set(got) == {M.DURATION_BASE, M.CRIT_BONUS} and not part
     got, part = cm.curse_warcry_skill_claims(["Mark"], [M.DURATION_BASE, M.FREEZE_MORE])

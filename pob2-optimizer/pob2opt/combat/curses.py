@@ -9,8 +9,7 @@ enemy. This module adds what a curse does over time and the effects `combat.buff
 * the curse effects on the enemy that are not a per-type resistance: all elemental resistances (Elemental Weakness), Total Armour
   (Vulnerability), damage dealt (Enfeeble) and action speed (Temporal Chains), each scaled by the curse's effect.
 
-Client data: the curse skills' stats per level (`catalog.curse_warcry`, `catalog.skill_buffs`), the stat texts ("Curse inflicts {0}% to all
-Elemental Resistances", "-{0} to Total Armour", "Curse makes targets deal {0}% less Damage", "Curse Slows targets by {0}%"), the Slow
+Client data: the curse skills' stats per level (`catalog.curse_warcry`, `catalog.skill_buffs`), the stat texts of the four enemy effects, the Slow
 keyword text (less slow on rarer monsters, the 25 percent floor), the cast time (`GrantedEffects.CastTime`).
 
 Executable rules (static analysis of the client at build 27491293; RVAs of function starts; stats by Stats row + 1; no code kept):
@@ -60,6 +59,8 @@ Model choices (also in docs/specs/curses-warcries.md):
 6. A curse zone (`curse_apply_as_curse_zone`) is a curse whose target stays in the zone: the same delay and duration.
 7. A cursed target: the more damage it takes (and Intimidate's, once) multiplies the hit; chaos resistance is taken off before penetration; a spell's gain per curse
    and the damage per curse on the enemy count the curses up in each state.
+8. A player does not cast a curse when that costs dps: each curse is cast as often as gives the most dps, down to never, unless `Scenario.forced` names it (`best_casts`).
+   Enfeeble and Temporal Chains help survival only, so they are cast when forced; from an aura or a hit they cost nothing and always act.
 """
 from __future__ import annotations
 
@@ -170,7 +171,7 @@ MAGNITUDE_FINAL = "coil_of_undoing_curse_magnitude_+%_final"
 class Scenario:
     """What the build does not state. on_hit: ((curse, gem level, chance percent), ...) curses each hit applies, for the stats that name no level. layout,
     centre, target: declared places (`combat.geometry.Layout`, radius units), where the curses are cast, and the name of the scored target: a curse whose radius
-    does not reach it does not act. stats: extra (source, stat id, value) rows. on_low_mana: the player is on Low Mana (for
+    does not reach it does not act. forced: True (every curse) or the effect ids to cast even when that costs dps. stats: extra (source, stat id, value) rows. on_low_mana: the player is on Low Mana (for
     `no_curse_delay_while_on_low_mana`; the condition is declared). cast_speed: extra cast speed increase of the curse casts, declared.
     counts: {count of COUNTS: whole number} for the terms per tribute, attribute or charge; the build's declared tribute and its attributes are
     used when not given. power_charge: each cast of a curse with `support_consume_power_charge_to_gain_curse_duration_+%_final` consumes one."""
@@ -184,8 +185,11 @@ class Scenario:
     layout: object = None
     centre: tuple = (0, 0)
     target: str | None = None
+    forced: object = ()
 
     def __post_init__(self):
+        if self.forced is not True and (type(self.forced) is not tuple or any(type(x) is not str for x in self.forced)):
+            raise ValueError("forced must be True or a tuple of curse effect ids")
         if self.target is not None and (self.layout is None or self.target not in {p.name for p in self.layout.places}):
             raise ValueError("target must be a place of the layout")
         for k, v in (self.counts or {}).items():
@@ -412,8 +416,10 @@ def reached(layout, centre, r_units):
     return tuple(p.name for p in layout.places if (p.x - centre[0]) ** 2 + (p.y - centre[1]) ** 2 <= r_units ** 2)
 
 
-def plan(curses, window_s):
-    """([(curse, first landing seconds, casts, uptime, ((from, to), ...))], casting seconds) of the plan of choice 1 over the window."""
+def plan(curses, window_s, most=None):
+    """([(curse, first landing seconds or None, casts, uptime, ((from, to), ...))], casting seconds) of the plan of choice 1 over the window.
+    most: {curse: the most casts of it}; a curse not in it is cast as often as the plan keeps it up."""
+    most = most or {}
     window = Fraction(window_s).limit_denominator(10 ** 6)
     cast = [(c, Fraction(us, 10 ** 6), Fraction(c.delay_ms, 1000), Fraction(c.duration_ms, 1000)) for c, us in curses]
     lands = [[] for _ in cast]
@@ -423,6 +429,8 @@ def plan(curses, window_s):
         start, i = min(due)
         due.remove((start, i))
         c, use, delay, duration = cast[i]
+        if len(lands[i]) >= most.get(c.effect, INT_MAX):
+            continue
         start = max(start, t)
         land = start + use + delay
         if lands[i] and land >= window:
@@ -446,8 +454,35 @@ def plan(curses, window_s):
                 spans[-1] = (spans[-1][0], b)
             else:
                 spans.append((a, b))
-        out.append((c, landed[0], len(landed), sum((b - a for a, b in spans), Fraction(0)) / window, tuple(spans)))
+        out.append((c, landed[0] if landed else None, len(landed), sum((b - a for a, b in spans), Fraction(0)) / window, tuple(spans)))
     return out, casting
+
+
+def best_casts(curses, window_s, value, forced=()):
+    """{curse: casts} that gives the largest value(most) (choice 8): from the plan that casts none and from the one that keeps every curse up, the casts of one curse
+    at a time are set to their best count until nothing improves; a tie takes fewer casts. forced: curses that stay as the plan keeps them up."""
+    free = [(c, us) for c, us in curses if not c.aura and c.effect not in forced]
+    options = {c.effect: range(plan([(c, us)], window_s)[0][0][2] + 1) for c, us in free}
+    memo = {}
+
+    def worth(most):
+        key = tuple(sorted(most.items()))
+        if key not in memo:
+            memo[key] = value(most)
+        return memo[key]
+
+    best = None
+    for start in (dict.fromkeys(options, 0), {n: r[-1] for n, r in options.items()}):
+        now, better = start, True
+        while better:
+            better = False
+            for name, counts in options.items():
+                n = max(counts, key=lambda k, m=now, e=name: (worth({**m, e: k}), -k))
+                if worth({**now, name: n}) > worth(now):
+                    now, better = {**now, name: n}, True
+        if best is None or worth(now) > worth(best):
+            best = now
+    return best
 
 
 def states(planned, window_s):

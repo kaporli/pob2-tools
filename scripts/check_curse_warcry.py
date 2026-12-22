@@ -3,8 +3,8 @@
     python scripts/check_curse_warcry.py --install <PoE2 Steam dir> --tools <client tools> --json docs/evidence/curses-warcries/real-score.json
 
 Curses: a Witch with Fireball level 20 and each curse gem level 20. Warcries: a Monk with a mace and each warcry level 20 against four rare enemies in range.
-Marks: the mace hit and Ice Nova. Curses on the player: two map curses and a reflected one. Every mod, passive, support and skill stat the
-coverage map claims for these models as modeled or declared must change the result: from a passive node of the client that carries the stat and from a worn client mod
+Marks: the mace hit and Ice Nova. Curses on the player: two map curses, monster curses and a reflected one. Every mod, passive, support and skill stat the
+coverage map claims for these models as modeled must change the result: from a passive node of the client that carries the stat and from a worn client mod
 that carries it, when there is one, else as a declared row. A claimed stat that changes nothing fails the script. Takes a few minutes.
 """
 import argparse
@@ -21,7 +21,7 @@ import p09_reference_run as ref  # noqa: E402
 from pob2opt.catalog import curse_warcry, elemental_ailments, skill_buffs  # noqa: E402
 from pob2opt.combat import buffs, curses, enemy_presets, geometry, marks, self_curses, warcries  # noqa: E402
 from pob2opt.domain.identity import content_hash  # noqa: E402
-from pob2opt.evaluation import client_score as cs  # noqa: E402
+from pob2opt.evaluation import client_score as cs, curse_warcry_score  # noqa: E402
 
 CURSES = ("FlammabilityPlayer", "ElementalWeaknessPlayer", "VulnerabilityPlayer", "EnfeeblePlayer", "TemporalChainsPlayer", "DespairPlayer")
 WARCRIES = ("InfernalCryPlayer", "WhispersOfTheDamnedPlayer", "IntimidatePlayer", "FerociousRoarMetaPlayer", "WolfArcticHowlPlayer", "SeismicCryPlayer",
@@ -82,10 +82,14 @@ def main(argv=None):
 
     for eff in CURSES:
         got = sc.score_curses(caster((eff,)), enemy)
-        d = got.as_dict()
+        d, forced = got.as_dict(), sc.score_curses(caster((eff,)), enemy, curses.Scenario(forced=True)).as_dict()
         out["curses"][eff] = {"status": got.status, "reasons": d["reasons"], "without": str(sc.score(caster(()), enemy).dps), "always_up": str(got.community.dps),
-                              "dps": d["dps"], "curse": d["curses"], "survival": d["survival"], "digest": d["digest"]}
-        print(eff, got.status, *got.reasons, float(got.dps or 0), got.survival.get("time_to_death"))
+                              "dps": d["dps"], "curse": d["curses"], "survival": d["survival"], "digest": d["digest"],
+                              "forced": {k: forced[k] for k in ("dps", "curses", "survival", "digest")}}
+        print(eff, got.status, *got.reasons, "used" if got.curses[0]["used"] else "not used", float(got.without_dps), float(got.rotation_dps), float(got.dps),
+              "forced time to death", forced["survival"]["time_to_death"], "from", got.survival["time_to_death"])
+        if got.dps < max(got.without_dps, got.rotation_dps):
+            failed.append(f"{eff}: the choice is not the best")
 
     def fighter(nodes=(), curse=(), items=armed()):
         return cs.Build("Monk", 90, "Melee1HMacePlayer", 20, items=items, nodes=nodes, rewards=None, enemy_level=82,
@@ -168,8 +172,11 @@ def main(argv=None):
     light = tuple({"slot": slot, "base_id": max((b for b in sc.armour.values() if b["item_class"] == kind), key=lambda b: (b["evasion"], b["id"]))["id"], "mods": []}
                   for slot, kind in (("Body Armour", "Body Armour"), ("Helmet", "Helmet"), ("Gloves", "Gloves"), ("Boots", "Boots")))
 
-    def mark(eff="SnipersMarkPlayer", stats=(), nodes=(), mod=None, base=None):
-        b = replace(fighter(), rewards=None) if base is None else base
+    # Sniper's Mark pays for its use only with a high critical damage bonus: the rows of its stats stand on a mace hit with 600 more of it.
+    crit = (curse_warcry_score.row("gear", "critical damage bonus", "CritMultiplier", "BASE", 600),)
+
+    def mark(eff="SnipersMarkPlayer", stats=(), nodes=(), mod=None, base=None, rows=crit):
+        b = replace(fighter(), rewards=None, extra_rows=rows) if base is None else base
         b = replace(b, nodes=tuple(nodes), items=(*armed(mod), *light) if base is None else b.items)
         return sc.score_mark(b, enemy, marks.Scenario((eff, 20), stats))
 
@@ -177,9 +184,15 @@ def main(argv=None):
     for eff in MARKS:
         got = (mark(eff, shock, base=replace(ice, skill="SparkPlayer")) if eff == "VoltaicMarkPlayer" else mark(eff, base={"SnipersMarkPlayer": None, "AssassinsMarkPlayer": replace(ice, extra_more=((9900, None),))}.get(eff, ice)))
         d = got.as_dict()
-        out["marks"][eff] = {"status": got.status, "reasons": d["reasons"], "without": str(got.community.dps), "dps": d["dps"], "mark": d["mark"], "digest": d["digest"]}
-        print(eff, got.status, *got.reasons, float(got.community.dps), float(got.dps or 0), *(f"{k} {float(got.mark.get(k) or 0):.3f}" for k in
+        out["marks"][eff] = {"status": got.status, "reasons": d["reasons"], "without": str(got.community.dps), "dps": d["dps"], "rotation_dps": d["rotation_dps"],
+                             "used": got.used, "mark": d["mark"], "digest": d["digest"]}
+        print(eff, got.status, *got.reasons, "used" if got.used else "not used", float(got.community.dps), float(got.rotation_dps or 0), float(got.dps or 0), *(f"{k} {float(got.mark.get(k) or 0):.3f}" for k in
               ("activations_per_cycle", "marked_s", "cycle_s", "buff_s")))
+    bare = mark(rows=())
+    out["marks"]["SnipersMarkPlayer, no added critical damage bonus"] = {"without": str(bare.community.dps), "rotation_dps": str(bare.rotation_dps),
+                                                                         "dps": str(bare.dps), "used": bare.used, "digest": bare.digest}
+    print("SnipersMarkPlayer, no added critical damage bonus", "used" if bare.used else "not used", float(bare.community.dps), float(bare.rotation_dps), float(bare.dps))
+    failed += [f"{e}: not used" for e in MARKS[:4] if not out["marks"][e]["used"]]
     failed += [f"{e}: not activated" for e in MARKS[:4] if not F(out["marks"][e]["mark"].get("activations_per_cycle", 0)) > 0]
     for eff, stat in (("SnipersMarkPlayer", marks.CRIT_BONUS), ("SnipersMarkPlayer", marks.DURATION_BASE)):
         lv = sc.curse_warcry["skills"][eff]["levels"]["20"]["stats"]
@@ -193,17 +206,22 @@ def main(argv=None):
         told = tuple((e, max(int(x) for x in sc.curse_warcry["skills"][e]["levels"]), every) for e, _, every in told)
         return sc.score_cursed(caster(own, tuple(nodes), items=armed(mod)), enemy, self_curses.Scenario(told, stats))
 
+    def monster(eff):
+        lv = max(int(x) for x in sc.curse_warcry["skills"][eff]["levels"])
+        return sc.score_cursed(caster((), items=armed()), enemy, self_curses.Scenario(((eff, lv, None),)))
+
     for name, got in (("MapModEnfeeble, MapModTemporalChains", cursed()),
+                      ("ArchnemesisVulnerability", monster("ArchnemesisVulnerability")), ("ArchnemesisEnfeeble", monster("ArchnemesisEnfeeble")),
                       ("EnfeeblePlayer reflected", cursed(stats=(("declared", self_curses.REFLECTED, 1),), own=("EnfeeblePlayer",)))):
         d = got.as_dict()
         out["on_player"][name] = {"status": got.status, "reasons": d["reasons"], "without": str(got.community.dps), "dps": d["dps"], "curses": d["curses"],
                                   "survival": d["survival"], "digest": d["digest"]}
         print("on the player:", name, got.status, *got.reasons, float(got.community.dps), float(got.dps or 0))
 
-    def on_target(stats=(), nodes=(), mod=None, own=("DespairPlayer",)):
+    def on_target(stats=(), nodes=(), mod=None, own=("FlammabilityPlayer",)):
         return sc.score_curses(caster(own, tuple(nodes), items=armed(mod)), enemy, curses.Scenario(stats=stats))
 
-    MORE = [(s, mark) for s in marks.claims()] + [(s, cursed) for s in self_curses.declared_claims()]
+    MORE = [(s, mark) for s in marks.claims()] + [(s, cursed) for s in self_curses.scenario_claims()]
     MORE += [(self_curses.REFLECTED, lambda **k: cursed(own=("EnfeeblePlayer",), **k))]
     MORE += [(s, on_target) for s in (curses.CURSED_TAKEN, curses.CURSED_INTIMIDATED, curses.PER_ENEMY_CURSE, *curses.SPELL_GAIN)]
     MORE += [(s, lambda **k: on_target(own=(), **k)) for s in curses.ON_HIT]

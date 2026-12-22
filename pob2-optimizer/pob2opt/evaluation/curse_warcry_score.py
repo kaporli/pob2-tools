@@ -40,7 +40,7 @@ class CurseScore:
     the casting share. curses: per curse its cast, delay, duration, landing, casts, uptime and enemy effects. states: (probability, curses
     up). survival: the hit count and time to death with the enemy's hit rate and damage scaled by the curses. consumed: (source, stat, value)
     the model read from the build. unread: (curse, source, stat, value, why) the client's delay and duration rules read and this score does not.
-    not_modelled: what the client states and the model leaves out."""
+    rotation_dps: with every curse cast as often as keeps it up; without_dps: with none cast. dps takes the best count of each curse (choice 8). not_modelled: what the client states and the model leaves out."""
 
     community: object
     status: str = "scored"
@@ -56,6 +56,8 @@ class CurseScore:
     reasons: tuple = ()
     rule: str = ""
     digest: str = ""
+    rotation_dps: Fraction | None = None
+    without_dps: Fraction | None = None
 
     def as_dict(self):
         out = {k: _plain(getattr(self, k)) for k in self.__dataclass_fields__ if k != "community"}
@@ -205,6 +207,8 @@ def score_curses(scorer, build, enemy, scenario=None):
             sk, lv = _skill(snap, b.effect, b.level, "AppliesCurse")
             stats = lv["stats"]
             sup_rows = []
+            if len({sid for sid, _ in b.supports}) != len(b.supports):
+                raise ValueError(f"{b.effect}: a support is listed twice")
             for sid, slevel in b.supports:
                 s = scorer.buffs["supports"].get(sid)
                 if s is None:
@@ -252,8 +256,6 @@ def score_curses(scorer, build, enemy, scenario=None):
             built.append((c, cast))
     except ValueError as exc:
         return refuse(str(exc))
-    planned, casting = curses_module.plan([x for x in built if x[0].effect not in hit_up], window)
-    states = curses_module.with_on_hit(curses_module.states(planned, window), sorted(hit_up.items()))
     by = {c.effect: c for c, _ in built}
     on_cursed = {s: curses_module.total(raw, (s,)) for s in (curses_module.CURSED_TAKEN, curses_module.CURSED_CHAOS, curses_module.CURSED_INTIMIDATED,
                                                               curses_module.PER_ENEMY_CURSE)}
@@ -263,8 +265,12 @@ def score_curses(scorer, build, enemy, scenario=None):
     per_curse = on_cursed[curses_module.PER_ENEMY_CURSE][0]
     counts_now = {k: v for k, v in build.counts.items() if k != curses_module.PER_CURSE_WORDS}  # the model counts the curses that are up
     declared = {s[0] for s in build.enemy_states if isinstance(s, tuple) and s}
-    total, rate_f, dmg_f, scored = Fraction(0), Fraction(0), Fraction(0), []
-    for p, up in states:
+    memo, whole = {}, Fraction(window).limit_denominator(10 ** 6)
+
+    def state(up):
+        """(dps, the share of the enemy's hits, of its damage) with these curses up."""
+        if frozenset(up) in memo:
+            return memo[frozenset(up)]
         keep = tuple(x for x in build.buffs if x.effect not in names or x.effect in up)
         b2 = replace(build, buffs=keep, curses=tuple(x for x in build.curses if x not in names or x in up))
         e2, slow, less = enemy.enemy, Fraction(0), Fraction(0)
@@ -291,18 +297,36 @@ def score_curses(scorer, build, enemy, scenario=None):
             less = 1 - (1 - less) * (1 - fx.get("damage_dealt", Fraction(0)) / 100)
         if points:
             e2 = buffs_module.apply_enemy(e2, tuple(sorted(points.items())))
-        try:
-            got = with_taken(scorer, replace(enemy, enemy=e2), taken)(b2)
-        except ValueError as exc:
-            return refuse(str(exc))
+        got = with_taken(scorer, replace(enemy, enemy=e2), taken)(b2)
         if got.status != "scored":
-            return refuse("a curse state was not scored: " + "; ".join(got.reasons))
-        total += p * got.dps
-        rate_f += p * (1 - slow)
-        dmg_f += p * (1 - less)
-        scored.append((p, up, got.dps))
-    share = casting / Fraction(window).limit_denominator(10 ** 6)
-    dps = total * (1 - share)
+            raise ValueError("a curse state was not scored: " + "; ".join(got.reasons))
+        memo[frozenset(up)] = got.dps, 1 - slow, 1 - less
+        return memo[frozenset(up)]
+
+    by_plan = [x for x in built if x[0].effect not in hit_up]
+
+    def planned_with(most):
+        planned, casting = curses_module.plan(by_plan, window, most)
+        return planned, casting, curses_module.with_on_hit(curses_module.states(planned, window), sorted(hit_up.items()))
+
+    def dps_with(most):
+        _, casting, states = planned_with(most)
+        return sum((p * state(up)[0] for p, up in states), Fraction(0)) * (1 - casting / whole)
+
+    unknown = [] if scenario.forced is True else sorted(set(scenario.forced) - names)
+    if unknown:
+        return refuse(f"curses: forced curses the build does not have: {unknown}")
+    try:
+        most = {} if scenario.forced is True else curses_module.best_casts(by_plan, window, dps_with, scenario.forced)
+        planned, casting, states = planned_with(most)
+        dps, uncursed, rotation = dps_with(most), state(())[0], dps_with({})
+        scored = [(p, up, state(up)[0]) for p, up in states]
+        rate_f, dmg_f = (sum((p * state(up)[i] for p, up in states), Fraction(0)) for i in (1, 2))
+    except ValueError as exc:
+        return refuse(str(exc))
+    share = casting / whole
+    for c, _, n, *_ in planned:
+        seen[c.effect]["used"] = c.aura or n > 0
     ehit = probe["enemy_hit"]
     ehit2 = replace(ehit, hit_rate=ehit.hit_rate * float(rate_f),
                     reduced_pct=float(100 - (100 - Fraction(ehit.reduced_pct).limit_denominator(10 ** 9)) * dmg_f))
@@ -312,12 +336,12 @@ def score_curses(scorer, build, enemy, scenario=None):
                 "enemy_reduced_pct": _sig(ehit2.reduced_pct)}
     report = tuple({"curse": c.effect, "level": c.level, "cast_ms": c.cast_ms, "cast_us": cast_, "delay_ms": c.delay_ms,
                     "duration_ms": c.duration_ms, "aura": c.aura, "scale": c.scale, "effects": c.effects, "landing_s": land,
-                    "casts": n, "uptime": up, **seen[c.effect]} for (c, land, n, up, _), (_, cast_) in zip(planned, (x for x in built if x[0].effect not in hit_up)))
+                    "casts": n, "uptime": up, **seen[c.effect]} for (c, land, n, up, _), (_, cast_) in zip(planned, by_plan))
     report += tuple({"curse": n, "level": by[n].level, "on_hit_chance": hit_curses[n][1], "landing_hits_per_s": landing, "delay_ms": by[n].delay_ms,
                      "duration_ms": by[n].duration_ms, "scale": by[n].scale, "effects": by[n].effects, "uptime": u, **seen[n]} for n, u in sorted(hit_up.items()))
     out = CurseScore(community, "scored", dps, share, report + tuple({"curse": x["curse"], "left_out": x["why"]} for x in left_out),
                      tuple((p, list(up), d) for p, up, d in scored), survival, tuple(sorted(set(consumed), key=str)),
-                     tuple(sorted(set(skill_stats))), tuple(sorted(unread, key=str)), CURSE_NOT_MODELLED, (), rule)
+                     tuple(sorted(set(skill_stats))), tuple(sorted(unread, key=str)), CURSE_NOT_MODELLED, (), rule, rotation_dps=rotation, without_dps=uncursed)
     return replace(out, digest=content_hash(out.as_dict()))
 
 

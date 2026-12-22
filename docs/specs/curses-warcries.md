@@ -45,7 +45,6 @@ Static analysis, build 27491293, RVAs of function starts, stats by Stats row + 1
 | Curse cast speed, read by the calculator of `intermediary_combined_cast_speed_+%` | 0x2712150, registered at 0xd5a00 |
 | Warcry speed in place of cast speed | 0x28037d0, 0x275a911 |
 | Warcry cooldown recovery adds to the general one for a warcry; the bypass flag skips the cooldown | 0x2793f50 (`virtual_cooldown_speed_+%`, registered at 0xf8230), 0xf8140; 0x2795940 |
-
 | Mark use speed: a rate in hundredths of a use per second, from `mark_use_speed_+%` alone | 0x275a890 |
 | Mark duration and the buff of an activated mark: the skill effect duration with `mark_skill_duration_+%` for a mark | 0x272e9a0, 0x272ef40, 0x27313e0 |
 | Curse magnitudes: base x increases x finals, rounded half away to a whole number | 0x2817b80 to 0x2818b70, 0x279b510, 0x279b750 |
@@ -73,15 +72,19 @@ Static analysis, build 27491293, RVAs of function starts, stats by Stats row + 1
     curse and the damage per curse on the enemy count the curses up.
 13. Mark effect scales what a mark puts on its target, rounded half away, not the buff its activation gives. No function of the client reads `mark_effect_+%`; Assassin's
     Mark carries a flag that extends it to Critical Weakness, which shows it does not reach that by itself.
-14. A mark is used again when it is gone and off cooldown, or when the buff of its last activation ends, whichever gives more damage; it is not left out when it costs
-    more than it gives. Sniper's Mark activates on the first landing crit ("Next Critical Hit against Marked Enemy has X% increased Critical Damage Bonus"). Its stat is a
+14. A mark is used again when it is gone and off cooldown, or when the buff of its last activation ends, whichever gives more damage. Sniper's Mark
+    activates on the first landing crit. Its stat is a
     term of the target's own sum (0x2707fb0), so it multiplies the bonus instead of joining the attacker's increases. The other marks activate when the main skill
     freezes or electrocutes the target, from an empty bar, in whole hits.
 15. Critical Weakness adds to the total crit chance: the score is interpolated between the build's own chance and a sure crit.
-16. Curses on the player are declared: effect, level and the time between applications. Magnitude and duration are multiplied by (100 + the stat on self) / 100, magnitude
+16. Curses on the player are a scenario input: effect, level and the time between applications. Magnitude and duration are multiplied by (100 + the stat on self) / 100, magnitude
     rounded half away. Curses are up independently. Over the limit, the last declared stay. Unaffected: they count without effect. Immune: there is none.
 17. Reflected curses are the build's own at the caster's magnitude, without the less effect on rarer enemies, applied each time the curse is recast.
 18. Survival under changing states averages the damage over time: the hits to die are the reciprocal average over the states.
+19. A player does not do what costs dps. A mark is used only when the average over its cycle is more than the score without it (`MarkScore.rotation_dps`, `used`), and each
+    curse is cast as often as gives the most dps, down to never (`CurseScore.rotation_dps` with every curse kept up, `without_dps`, `used` per curse).
+    `Scenario.forced` keeps them in: True for a mark, True or a tuple of effect ids for curses. Enfeeble and Temporal Chains give no dps, so a cast one acts only when
+    forced; from an aura or a hit they cost nothing and act.
 
 ## Rows the curse score does not read
 
@@ -92,7 +95,7 @@ declared, no declared Power Charge use, a state or skill kind outside the model)
 
 * `modeled`: a stat that changes the score of any main skill beside a curse or a mark. `scripts/check_curse_warcry.py` has a row for each.
 * Warcries: `score_warcry` scores only a main skill the warcry empowers (a Melee Attack or Slam), so every warcry stat it reads is `partial`.
-* `modeled_declared`: the stats of curses on the player. Their numbers change the score, but the curse is declared, unless the build reflects its own.
+* The stats that change a curse on the player are `modeled` with the scenario input they need as the reason: which curses the enemy or the map keeps on the player.
 * `partial`: a stat read only when declared, only through a declared layout, only when the main skill freezes or electrocutes.
 
 ## Not modeled

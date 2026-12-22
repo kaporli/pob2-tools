@@ -1,8 +1,7 @@
 """Curses on the player: magnitude, duration, uptime and limit (#368, opt-in; `ClientScorer.score_cursed`).
 
-Client data: the curse skills with their stats per level (`catalog.curse_warcry`: the map modifier, monster and player curses), the stat texts ("increased effect of
-Curses on you", "increased Duration of Curses on you", "You are Unaffected by Curses", "Immune to Curses", "An additional Curse can be applied to you", "Curses you
-inflict are reflected back to you") and the Curse keyword text (one curse on a target by default).
+Client data: the curse skills with their stats per level (`catalog.curse_warcry`: the map modifier, monster and player curses), the texts of the stats below,
+and the Curse keyword text (one curse on a target by default).
 
 Executable (static analysis, build 27491293): the client registers the sums `virtual_curse_effect_on_self_+%` (0x27d9150), `virtual_self_curse_duration_+%`
 (0x2734600, with `self_curse_duration_+%_per_10_devotion` per 10 devotion), `virtual_unaffected_by_curses` (0x27f2800) and `virtual_immune_to_curses` (0x27cca70), and
@@ -13,7 +12,9 @@ Model choices (docs/specs/curses-warcries.md):
 2. Magnitude = the curse's stat x (100 + effect on self) / 100, at least 0, rounded half away to a whole number, the form of the client's curse magnitudes.
 3. Duration = the curse's x (100 + duration on self) / 100, at least 0. Uptime = min(1, duration / time between applications); curses are up independently.
 4. Unaffected: the curses count, without effect. Immune: there is no curse.
-5. Over the limit (the keyword text's one plus the additional ones), the curses declared last stay.
+5. The curses are a scenario input. Read of a curse: the stats of `READ` (resistances, armour, damage dealt, action speed, physical damage taken, accuracy); its other
+   stats (Punishment's, the bleed chance, the slower expiry under Temporal Chains) are reported as unread.
+6. Over the limit (the keyword text's one plus the additional ones), the curses declared last stay.
 """
 from __future__ import annotations
 
@@ -41,7 +42,9 @@ RESISTS = {**{f"base_skill_buff_{t}_damage_resistance_%_to_apply": (t,) for t in
 ARMOUR = "base_skill_buff_total_armour_-_to_grant"
 DEALT = "base_skill_buff_damage_+%_final_to_apply"
 SPEED = "base_skill_debuff_action_speed_+%_final_to_inflict"
-READ = (*RESISTS, ARMOUR, DEALT, SPEED)
+PHYSICAL = "physical_damage_taken_+%"
+ACCURACY = "accuracy_rating_+%"
+READ = (*RESISTS, ARMOUR, DEALT, SPEED, PHYSICAL, ACCURACY)
 STATES_MAX = 6  # curses that are up only part of the time: two states each
 
 
@@ -79,8 +82,8 @@ def uptime(duration_ms, on_self, every_s):
 
 
 def effects(stats, effect_on_self, scale=Fraction(1)):
-    """({"resist": {type: points lost}, "armour", "dealt", "speed"}, stats read) of one curse on the player."""
-    out, read = {"resist": {}, "armour": 0, "dealt": 0, "speed": 0}, []
+    """({"resist": {type: points lost}, "armour", "dealt", "speed", "physical", "accuracy"}, stats read) of one curse on the player."""
+    out, read = {"resist": {}, "armour": 0, "dealt": 0, "speed": 0, "physical": 0, "accuracy": 0}, []
     for stat, value in stats.items():
         if stat not in READ:
             continue
@@ -93,6 +96,10 @@ def effects(stats, effect_on_self, scale=Fraction(1)):
             out["armour"] += got
         elif stat == DEALT:
             out["dealt"] = min(100, -got)
+        elif stat == PHYSICAL:
+            out["physical"] += got
+        elif stat == ACCURACY:
+            out["accuracy"] += got
         else:
             out["speed"] = min(100, -got)
     return out, read
@@ -115,12 +122,12 @@ def states(uptimes):
 # ---------------------------------------------------------------------------------------------------------------- coverage claims
 
 READER = "curses on the player (opt-in, score_cursed)"
-WHY = "acts on the curses the scenario declares on the player (or on the build's own reflected curses)"
+INPUT = "scenario input: the curses the enemy or the map keeps on the player (Scenario.curses); the build's own when they are reflected"
 
 
-def declared_claims():
-    """{stat id: (reader, reason)} of the stats that act on declared curses on the player (status modeled_declared)."""
-    return {s: (READER, WHY) for s in (EFFECT, DURATION, UNAFFECTED, IMMUNE, ADDITIONAL, TAKEN_FINAL)}
+def scenario_claims():
+    """{stat id: (reader, the scenario input it needs)} of the stats that change what a curse on the player does (status modeled)."""
+    return {s: (READER, INPUT) for s in (EFFECT, DURATION, UNAFFECTED, IMMUNE, ADDITIONAL, TAKEN_FINAL, PER_CURSE)}
 
 
 def support_claims():
