@@ -17,10 +17,11 @@ oracle). Evidence: `docs/evidence/CHARGES-ECONOMY/`. The charge uptime model its
 | Rage loss delay | 4000 ms after gaining Rage or taking damage | GameConstants `BaseRageLossDelayMs`, KeywordPopups `Rage` |
 | Rage effect | 1% more Attack damage per Rage | KeywordPopups `Rage` |
 | Rage gain gate | one Hit every 0.5 s can grant Rage | KeywordPopups `Rage` |
-| Rage maximum formula | trunc((30 + `maximum_rage` + `maximum_rage_+_while_wielding_axe` with an axe + ...) x 2 for `maximum_rage_is_doubled` x 2 for Druidic Rage) | executable, function 0x27d5fe0 (base from a global field at 0x1cc; axe bonus getter at 0x27d61e1, doubling flag at 0x27d650a; the two doublings read as a multiplicative factor, their x2 from the stat names and the Druidic Rage popup) |
+| Rage maximum formula | trunc((30 + `maximum_rage` + `natures_sustenance_additional_maximum_rage` + `maximum_rage_+_while_wielding_axe` with an axe in either hand + `maximum_rage_+_while_shapeshifted` + `max_rage_+_if_glory_skill_used_in_last_20_seconds` + ...) x 2 for `maximum_rage_is_doubled` (a yes or no, however many sources) x 2 for Druidic Rage) | executable, function 0x27d5fe0 (base from a global field at 0x1cc; axe bonus getter at 0x27d61e1, doubling flag at 0x27d650a; the two doublings read as a multiplicative factor, their x2 from the stat names and the Druidic Rage popup) |
 | Rage loss formula | max(0, trunc(300 x (100 + `virtual_rage_decay_speed_+%`) / 100)), 0 with `no_inherent_rage_loss` | executable, function 0x27d6f10 (base from the global field at 0x1d0) |
 | Rage delay formula | max(0, trunc((4000 + `rage_loss_delay_ms_+`) x 100 / (100 + `rage_loss_delay_recovery_rate_+%`))) ms | executable, function 0x27d6b00 (base from the global field at 0x1d4) |
-| Rage for per-Rage effects | trunc(Rage x max(0, (100 + `rage_effect_+%`) / 100)), 0 with Druidic Rage | executable, function 0x27bdeb0 (100.0f at 0x3bd663c) |
+| Rage for per-Rage effects | trunc(Rage x max(0, ((`rage_effect_+%` + Buried Blades x `rage_effect_+%_per_blade_pillar_in_presence`) x max(0, (100 + `master_at_arms_restraint_rage_effect_+%_final`) / 100) + 100) / 100)) in 32 bit floats, 0 with Druidic Rage | executable, function 0x27bdeb0 (100.0f at 0x3bd663c) |
+| Rage regeneration per minute (#388) | max(0, `base_rage_regeneration_per_minute` + `gain_x_rage_per_minute_while_sprinting` while sprinting + trunc(Rage spent Recently x 0.25 x 60) with Druidic Rage + trunc(`base_rage_regeneration_rate_per_minute_%` / 100 x maximum)) | executable, functions 0x27d6680 and 0x27d6920; their parts from Mana and Life regeneration are not read |
 | Attack damage from Rage | `attack_damage_+%_final_from_rage` = the effective Rage, 0 without a maximum | executable, function 0x27be500 (registrar 0x1046f0) |
 | Rage per Hit | `base_gain_x_rage_on_hit` + `gain_x_rage_on_attack_hit` (Attack) + `gain_x_rage_on_melee_hit` (Melee) | executable, function 0x27be0ea; the axe and the item-local stat from their stat texts |
 
@@ -68,16 +69,22 @@ Rage (`combat.rage`), with the engine choices of the module docstring:
 6. A skill that consumes charges (`Build.charges`) gets the expected Rage multiplier on its weighted dps, Rage from the landed hits of
    its stationary uses; Rage rows keep their declared value on that path, as its other conditions do.
 7. A Rage count declared in the scenario (`Scenario.counts["rage"]`, #357) replaces the derived one.
-8. Druidic Rage (keystone): its Rage regeneration per Rage spent is not modelled; with it Rage is reported and not weighted.
+8. Druidic Rage (keystone): Rage has no effect with it, so Rage is reported and not weighted. Its regeneration reads the declared count
+   `Scenario.counts["rage_spent"]` (Rage spent Recently).
 9. Rage is one more axis of the joint condition states (up to maximum + 1 values). With Rage rows and several charge types read at
    once the states can pass `combat.uptime.MAX_STATES` (512); the score is then refused with the reason, as for charges.
+10. Regeneration (#388) is a lower bound: it lowers the loss per minute, at least 0. When it covers the whole loss, Rage sits at the maximum
+    (unless reaching the maximum empties it). What it would add while the loss is paused is left out, and a regeneration smaller than the
+    loss gives no Rage without another source. The client text does not say whether regenerating Rage pauses the loss.
+11. "while Shapeshifted" holds for a Shapeshift skill or when declared with uptime 1; the Glory and Sprinting states only when declared with
+    uptime 1. Buried Blades in the Presence are the declared count `Scenario.counts["buried_blades"]`.
 
 The Rage wordings are read by `combat.uptime.classify_rage`, which `score_uptime` asks before `classify` when the snapshot has the Rage
 rules; without them (a `/2` or `/3` snapshot) a Rage wording stays the declared count of #357. `combat.conditions` is unchanged.
 
 Weapon scope (partial in the coverage): `local_gain_X_rage_on_hit` counts from Weapon 1 only, for an Attack (the off hand alternation is
-not modelled); `gain_x_rage_on_hit_with_axes` needs a Melee skill and an axe in Weapon 1; `maximum_rage_+_while_wielding_axe` needs an axe
-in Weapon 1. `rage_decay_speed_+%` reaches the loss through `virtual_rage_decay_speed_+%` = `rage_decay_speed_+%` + trunc(Tribute / 10) x
+not modelled); `gain_x_rage_on_hit_with_axes` needs a Melee skill and an axe in Weapon 1. `maximum_rage_+_while_wielding_axe` needs an axe in either
+hand (function 0x27d5fe0). `rage_decay_speed_+%` reaches the loss through `virtual_rage_decay_speed_+%` = `rage_decay_speed_+%` + trunc(Tribute / 10) x
 `rage_decay_speed_+%_per_10_tribute` (executable, registrar 0x10c7a0, function 0x27d6e00).
 
 ## Coverage

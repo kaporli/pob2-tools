@@ -28,6 +28,9 @@ the code with their PoB lines (PoB 2e216b1); `load` refuses a snapshot whose cop
 | `mana_per_intelligence` | 2 | CalcPerform.lua 717 |
 | `accuracy_per_dexterity` | 6 | Data.lua 250 `AccuracyPerDexBase`, CalcPerform.lua 712 |
 
+The executable (build 27491293) has the same three factors: functions 0x281da90, 0x281dc00 and 0x281dd10. The stats that move, remove or
+double an attribute's own bonus are read by `combat.client_rules` (#388).
+
 `strength_per_level`, `dexterity_per_level` and `intelligence_per_level` (Character.ot) are 0 and unread.
 Dexterity gives no Evasion and Strength no Armour in this PoB.
 
