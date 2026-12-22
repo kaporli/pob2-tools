@@ -1,0 +1,298 @@
+"""Triggered skills outside the Energy gems (#329): the client projection, the trigger rules and cooldown, and the scored build.
+Synthetic snapshots only; the client run and the oracle rows are in docs/evidence/TRIGGERED/README.md."""
+import copy
+import sys
+from fractions import Fraction as F
+from pathlib import Path
+from types import MappingProxyType
+
+import pytest
+
+sys.path[:0] = [str(Path(__file__).resolve().parents[2] / "scripts"), str(Path(__file__).resolve().parent)]
+import test_client_score as tcs  # noqa: E402
+
+from pob2opt.catalog import triggered_effects as te  # noqa: E402
+from pob2opt.combat import triggered as trd, uptime as up  # noqa: E402
+from pob2opt.evaluation import triggered_score as ts  # noqa: E402
+
+CRIT = "triggered_on_critical_strike_%"
+SCENARIO = ts.TriggeredScenario("rare", 50, assume_granted=True)
+
+
+def part(constants=None, implicit=(), levels=None, name="set"):
+    return {"set": name, "constants": dict(constants or {}), "implicit": list(implicit), "levels": dict(levels or {})}
+
+
+def effect(constants=None, implicit=(), levels=None, *, types=("Attack", "Hit", "Triggered"), cooldown=None, quality=None, grants=(), parts=()):
+    return {"types": list(types), "cast_ms": 0, "levels": [1, 2], "cooldown": {"1": cooldown, "2": cooldown} if cooldown else {},
+            "quality": quality or {}, "grants": list(grants), "parts": [part(constants, implicit, levels), *parts]}
+
+
+def snapshot(supports=None, **effects):
+    return {"schema": te.SCHEMA, "trigger_stats": [], "text": {}, "supports": supports or {}, "effects": effects}
+
+
+def scorer(*names, types=()):
+    """The synthetic scorer with a copy of its only skill per name, of the client type Triggered."""
+    s = tcs.scorer()
+    for obj in (s.replay, s.replay._timed):
+        for key, value in list(vars(obj).items()):
+            if not hasattr(value, "keys"):
+                continue
+            new = dict(value)
+            for k, v in value.items():
+                for name in names:
+                    if k == "fire":
+                        new[name] = v | {"Triggered", *types} if isinstance(v, frozenset) else (False, v[1] | {"Triggered", *types})
+                    elif isinstance(k, tuple) and k and k[0] == "fire":
+                        new[(name, *k[1:])] = v
+            if len(new) != len(value):
+                setattr(obj, key, MappingProxyType(new) if isinstance(value, MappingProxyType) else new)
+    s._drain = {**s._drain, **{(n, 1): False for n in names}}
+    return s
+
+
+def one(snap, name="boom", source=None, scenario=SCENARIO, sc=None, **spec):
+    return ts.score_triggered(sc or scorer(name), snap, source or tcs.build(), (ts.TriggeredSkill(name, 1, **spec),), tcs.bare(), scenario)
+
+
+# ---------------------------------------------------------------- the client projection
+
+def tables():
+    names = [CRIT, "flag", "spell_minimum_base_fire_damage", "support_trigger", "grant", "base_cooldown_speed_+%"]
+    mod = {f"Stat{n}": None for n in range(1, 9)} | {f"Stat{n}Value": None for n in range(1, 9)}
+    level = {"FloatStats": [], "BaseResolvedValues": [], "AdditionalStats": [], "AdditionalStatsValues": []}
+    ge = {"IsSupport": False, "AdditionalStatSets": [], "CastTime": 0, "AllowedActiveSkillTypes": [], "ExcludedActiveSkillTypes": []}
+    return {"Stats": [{"Id": n} for n in names], "TriggerStats": [{"Stat": 0}],
+            "ActiveSkillType": [{"Id": "Triggered"}, {"Id": "Attack"}],
+            "ActiveSkills": [{"Id": "a", "ActiveSkillTypes": [0, 1]}, {"Id": "b", "ActiveSkillTypes": [1]}],
+            "GrantedEffects": [{**ge, "Id": "Item", "StatSet": 0, "AdditionalStatSets": [2], "ActiveSkill": 0},
+                               {**ge, "Id": "Support", "IsSupport": True, "StatSet": 1, "ActiveSkill": None, "AllowedActiveSkillTypes": [1]},
+                               {**ge, "Id": "BySupport", "StatSet": 3, "ActiveSkill": 0},
+                               {**ge, "Id": "Plain", "StatSet": 3, "ActiveSkill": 1},
+                               {**ge, "Id": "Monster", "StatSet": 3, "ActiveSkill": 0}],
+            "GrantedEffectStatSets": [{"Id": "s0", "ImplicitStats": [1], "ConstantStats": [0], "ConstantStatsValues": [50]},
+                                      {"Id": "s1", "ImplicitStats": [], "ConstantStats": [3], "ConstantStatsValues": [25]},
+                                      {"Id": "s2", "ImplicitStats": [], "ConstantStats": [], "ConstantStatsValues": []},
+                                      {"Id": "s3", "ImplicitStats": [], "ConstantStats": [], "ConstantStatsValues": []}],
+            "GrantedEffectStatSetsPerLevel": [{**level, "StatSet": 0, "GemLevel": 1, "FloatStats": [2], "BaseResolvedValues": [9],
+                                               "AdditionalStats": [1], "AdditionalStatsValues": [4]}],
+            "GrantedEffectsPerLevel": [{"GrantedEffect": 0, "Level": 1, "Cooldown": 500, "StoredUses": 3}],
+            "GrantedEffectQualityStats": [{"GrantedEffect": 0, "Stats": [5], "StatsValuesPermille": [500]}],
+            "GemEffects": [{"Id": "g0", "GrantedEffect": 0, "AdditionalGrantedEffects": []},
+                           {"Id": "g1", "GrantedEffect": 1, "AdditionalGrantedEffects": [2]},
+                           {"Id": "g2", "GrantedEffect": 3, "AdditionalGrantedEffects": []}],
+            "SkillGems": [{"GemEffects": [0]}],
+            "ModGrantedSkills": [{"Mod": 0, "Skill": 0}],
+            "Mods": [{**mod, "Id": "M", "Stat1": 4, "Stat1Value": [1, 2]}],
+            "PassiveSkills": [{"Id": "p", "PassiveSkillGraphId": 77, "GrantedSkill": 0, "Stats": [4], "Stat1Value": 1, "Stat2Value": 0,
+                               "Stat3Value": 0, "Stat4Value": 0}]}
+
+
+def test_projection_keeps_gem_and_support_granted_triggered_effects_with_their_grants():
+    effects, supports, triggers = te.project(tables())
+    assert set(effects) == {"Item", "BySupport"}  # not a plain skill, not one no gem carries
+    item = effects["Item"]
+    assert item["cooldown"] == {"1": [500, 3]} and item["quality"] == {"base_cooldown_speed_+%": 500}
+    assert item["parts"][0]["constants"] == {CRIT: 50} and item["parts"][0]["levels"] == {"flag": {"1": 4}}  # spell damage is not copied
+    assert item["grants"] == [{"kind": "mod", "id": "M", "stats": {"grant": [1, 2]}}, {"kind": "node", "id": 77, "stats": {"grant": 1}}]
+    assert effects["BySupport"]["grants"] == [{"kind": "support", "id": "Support", "stats": {}}]
+    assert supports["Support"]["constants"] == {"support_trigger": 25} and supports["Support"]["allowed"] == ["Attack"]
+    assert triggers == [CRIT]
+
+
+@pytest.mark.parametrize("newline", ["\n", "\r\n"])
+def test_the_english_line_is_the_first_that_is_not_the_table_line(newline):
+    text = ('description\n\t2 a b\n\t2\n\t\t1|100 # table_only "x" \n\t\t1|100 # "{0}% chance" \n\tlang "German"\n\t1\n\t\t# "nein"\n'
+            'description\n\t1 c\n\t1\n\t\t# "C"\n').replace("\n", newline)
+    assert te.english(text, {"a", "c"}) == {"a": "{0}% chance", "c": "C"}
+
+
+# ---------------------------------------------------------------- cooldown and stored uses
+
+def stream(trials, p):
+    return trd.Stream(F(trials) * F(p), "", F(trials), F(p))
+
+
+def test_one_use_waits_for_the_first_success_after_the_cooldown():
+    assert trd.held(stream(4, 1), 0, 1) == 4
+    assert trd.held(stream(2, F(1, 2)), 500000, 1) == 1  # the cooldown is over at the next trial: nothing is lost
+    # 1 s cooldown at 4 trials a second: the 4th trial is the first that can trigger
+    assert trd.held(stream(4, 1), 10 ** 6, 1) == 1
+    assert trd.held(stream(4, F(1, 2)), 10 ** 6, 1) == F(4, 5)
+    assert trd.held(stream(4, 1), 1100000, 1) == F(4, 5)  # not at 1.1 s but at the trial at 1.25 s
+
+
+def test_stored_uses_lose_less_and_never_exceed_the_recharge():
+    one_use, three = trd.held(stream(4, F(1, 2)), 500000, 1), trd.held(stream(4, F(1, 2)), 500000, 3)
+    assert F(3, 2) > one_use and one_use < three < 2
+    assert abs(float(three) - 1.7779) < 0.02 or three > one_use
+    assert trd.held(stream(8, 1), 500000, 5) == 2
+
+
+def test_poisson_events_follow_the_loss_queue():
+    assert abs(float(trd.held(trd.Stream(F(1), ""), 10 ** 6, 1)) - 0.5) < 1e-6  # rate / (1 + rate x cooldown)
+    assert abs(float(trd.held(trd.Stream(F(2), ""), 10 ** 6, 3)) - 0.98760) < 1e-4  # checked by simulation
+
+
+# ---------------------------------------------------------------- the plan
+
+def test_the_plan_reads_chance_cooldown_uses_and_recovery():
+    s = snapshot(boom=effect({CRIT: 40}, cooldown=[500, 3], quality={trd.RECOVERY_QUALITY: 1000}))
+    p = trd.plan(s, "boom", 1)
+    assert (p.stat, p.rule.event, p.chance, p.uses) == (CRIT, "crit", F(2, 5), 3) and p.cooldown_us == 528000  # held to the 33 ms tick
+    faster = trd.plan(s, "boom", 1, quality=20, recovery_increase=5, uses_added=1)
+    assert faster.cooldown_us == 429000 and faster.uses == 4  # 500 / 1.25
+    assert trd.plan(snapshot(boom=effect({CRIT: 250})), "boom", 1).chance == 1
+
+
+def test_what_the_plan_refuses():
+    for snap, kw, why in ((snapshot(boom=effect()), {}, "no trigger"),
+                          (snapshot(boom=effect({CRIT: 1, "cast_when_hit_%": 1})), {}, "several triggers"),
+                          (snapshot(GeminiSurgePlayer=effect({CRIT: 1})), {}, "Surge"),
+                          (snapshot(ElementalStormPlayer=effect(implicit=["is_triggered_elemental_storm"])), {}, "the build has no"),
+                          (snapshot(boom=effect({CRIT: 1})), {"level": 9}, "no gem level"),
+                          (snapshot(boom=effect({CRIT: 1})), {"recovery_increase": -100}, "recovery")):
+        name = next(iter(snap["effects"]))
+        with pytest.raises(ValueError, match=why):
+            trd.plan(snap, name, **{"level": 1, **kw})
+
+
+def test_the_granting_modifier_and_the_support_give_the_trigger():
+    shower = "local_%_chance_to_trigger_molten_shower_on_hit_with_this_weapon_per_25_strength"
+    s = snapshot(boom=effect(grants=[{"kind": "mod", "id": "M", "stats": {shower: [5, 5]}}]))
+    assert trd.plan(s, "boom", 1, stats=[("item", shower, 5)], strength=112).chance == F(20, 100)
+    with pytest.raises(ValueError, match="no trigger"):
+        trd.plan(s, "boom", 1)
+    hit, least = "support_trigger_buried_blade_on_hit_%", "support_trigger_buried_blade_on_hit_base_minimum_interval_ms"
+    s = snapshot({"Sup": {**part({hit: 25, least: 1000}), "allowed": [], "excluded": []}},
+                 boom=effect(grants=[{"kind": "support", "id": "Sup", "stats": {}}]))
+    p = trd.plan(s, "boom", 1, support="Sup")
+    assert (p.origin, p.chance, p.cooldown_us, p.uses) == ("Sup", F(1, 4), 10 ** 6, 1)
+    gale, scales = "support_lundaras_gale_base_repeat_interval_ms", "support_lundaras_gale_cooldown_recovery_modifiers_also_apply_to_repeat_interval"
+    s = snapshot({"Sup": {**part({gale: 1000}, [scales]), "allowed": [], "excluded": []}},
+                 boom=effect(grants=[{"kind": "support", "id": "Sup", "stats": {}}]))
+    assert trd.plan(s, "boom", 1, support="Sup", recovery_increase=25).interval_us == 800000
+
+
+def test_hits_per_trigger_come_from_the_interval_the_duration_and_the_limit():
+    e = effect({"tornado_base_damage_interval_ms": 250, trd.DURATION: 5000, "number_of_tornados_allowed": 10})
+    assert trd.hits_per_trigger(e, 1)[:2] == (20, 2)
+    assert trd.hits_per_trigger(e, 1, duration_increase=10)[0] == 22
+    e = effect({"active_skill_damage_tick_interval_ms": 500})
+    assert trd.hits_per_trigger(e, 1, pin_s=F(3))[0] == 6
+    with pytest.raises(ValueError):
+        trd.hits_per_trigger(e, 1)
+    assert trd.hits_per_trigger(effect(), 1)[:2] == (1, None)
+
+
+# ---------------------------------------------------------------- the scored build
+
+def test_a_hit_trigger_adds_the_skills_hit_at_the_trigger_rate():
+    stat = "support_trigger_blood_nova_on_attack_hit"
+    snap = snapshot({"Sup": {**part({stat: 1}), "allowed": ["Attack"], "excluded": []}},
+                    boom=effect(grants=[{"kind": "support", "id": "Sup", "stats": {}}], cooldown=[4000, 1]))
+    out = one(snap, by=("Sup", 1))
+    assert out.status == "scored", out.reasons
+    got = out.skills[0]
+    # 2 hits a second, 100% to hit: the first hit at or after the 4.026 s cooldown is the 9th
+    assert got.rate == F(2, 9) and got.dps == got.damage * F(2, 9) and got.damage == out.community.damage
+    assert out.total_dps == out.community.dps + got.dps and out.triggered_dps == got.dps and not got.declared
+
+
+def test_each_trigger_number_changes_the_dps():
+    def dps(**kw):
+        base = dict(constants={"triggered_on_spell_cast_%": 50}, cooldown=[250, 1])
+        out = one(snapshot(boom=effect(**{**base, **kw})), source=tcs.build(), sc=scorer("boom"))
+        return out
+    refused = dps()
+    assert refused.status == "refused" and "Spell skills only" in refused.reasons[0]
+    kinds = {"cast_when_hit_%": 100}
+    full, half = dps(constants=kinds), dps(constants={"cast_when_hit_%": 50})
+    assert full.status == "scored", full.reasons
+    assert full.triggered_dps > half.triggered_dps > 0
+    assert dps(constants=kinds, cooldown=[2000, 1]).triggered_dps < dps(constants=kinds, cooldown=[2000, 3]).triggered_dps < full.triggered_dps
+    ticks = dps(constants={**kinds, "tornado_base_damage_interval_ms": 250, trd.DURATION: 1000})
+    assert ticks.triggered_dps == full.triggered_dps * 4
+    capped = dps(constants={**kinds, "tornado_base_damage_interval_ms": 250, trd.DURATION: 100000, "number_of_tornados_allowed": 1})
+    assert capped.triggered_dps == capped.skills[0].damage * 400 / 100
+    vs_unique = {**kinds, trd.FINAL_VS_UNIQUE: 100}
+    assert dps(constants=vs_unique).triggered_dps == full.triggered_dps  # a Rare enemy
+    unique = one(snapshot(boom=effect(vs_unique, cooldown=[250, 1])), scenario=ts.TriggeredScenario("unique", 50, assume_granted=True))
+    assert unique.triggered_dps == full.triggered_dps * 2
+
+
+def test_declared_events_are_marked_and_must_be_declared():
+    snap = snapshot(boom=effect(implicit=["triggered_on_using_life_flask"], cooldown=[4000, 1]))
+    out = one(snap)
+    assert out.status == "refused" and "life_flask" in out.reasons[0]
+    out = one(snap, scenario=ts.TriggeredScenario("rare", 50, events=up.Scenario(events={"life_flask": 0.1}), assume_granted=True))
+    assert out.status == "scored" and out.skills[0].declared
+    assert abs(float(out.skills[0].rate) - 0.1 / (1 + 0.1 * 4.026)) < 1e-6
+
+
+def test_a_trigger_while_moving_needs_the_moving_share():
+    stat = "unique_kaoms_roots_trigger_mountains_wake_every_X_ms_while_moving"
+    snap = snapshot(boom=effect(grants=[{"kind": "mod", "id": "M", "stats": {stat: 200}}]))
+    events = up.Scenario(stats=((stat, 200, "item"),))
+    out = one(snap, scenario=ts.TriggeredScenario("rare", 50, events=events, assume_granted=True))
+    assert out.status == "refused" and "moving_share" in out.reasons[0]
+    out = one(snap, scenario=ts.TriggeredScenario("rare", 50, events=events, moving_share=0.4, assume_granted=True))
+    assert out.skills[0].rate == 2 and out.skills[0].declared
+
+
+def test_a_skill_no_source_of_the_build_grants_is_refused():
+    snap = snapshot(boom=effect({"cast_when_hit_%": 100}, grants=[{"kind": "node", "id": 77, "stats": {}}]))
+    out = one(snap, scenario=ts.TriggeredScenario("rare", 50))
+    assert out.status == "refused" and "grants it" in out.reasons[0]
+
+
+def test_models_a_trigger_needs_are_named():
+    for stat, why in (("trigger_on_heavy_stun_%", "stun snapshot"), ("triggered_on_poison", "ailments snapshot"),
+                      ("trigger_on_hit_vs_frozen_enemy_%", "elemental ailments snapshot")):
+        out = one(snapshot(boom=effect({stat: 100})))
+        assert out.status == "refused" and why in out.reasons[0], out.reasons
+
+
+def test_a_support_with_two_versions_triggers_the_matching_one():
+    stat = "support_trigger_mana_flare_on_crit"
+    grant = [{"kind": "support", "id": "Sup", "stats": {}}]
+    snap = snapshot({"Sup": {**part({stat: 1}), "allowed": [], "excluded": []}}, boom=effect(grants=grant),
+                    bang=effect(grants=grant, types=("Spell", "Hit", "Triggered")))
+    assert "matches the supported skill" in one(snap, "bang", by=("Sup", 1)).reasons[0]
+    snap["supports"]["Sup"]["allowed"] = ["Spell"]
+    assert "cannot support" in one(snap, by=("Sup", 1)).reasons[0]
+
+
+def test_an_attack_without_a_weapon_uses_the_range_of_its_stat_set():
+    low, high = "main_hand_weapon_minimum_physical_damage", "main_hand_weapon_maximum_physical_damage"
+    trigger = {"cast_when_hit_%": 100, trd.ALWAYS_HIT: 1}
+    snap = snapshot(boom=effect(trigger, levels={low: {"1": 10}, high: {"1": 30}}, types=("Attack", "Hit", "NonWeaponAttack", "Triggered")))
+    sc = scorer("boom", types=("NonWeaponAttack",))
+    sc.replay._crits = {**sc.replay._crits, ("boom", 1, 1): {"effect_id": "boom", "level": 1, "part": 1, "attack_raw": 0, "spell_raw": 0,
+                                                             "crit_raw": 0}}
+    out = one(snap, sc=sc)
+    assert out.status == "scored", out.reasons
+    mult = F(sc.replay._levels["boom", 1]["multiplier_bp"], 10000)
+    assert out.skills[0].damage == 20 * mult
+    snap["effects"]["boom"]["parts"][0]["levels"] = {}
+    assert "base damage" in one(snap, sc=sc).reasons[0]
+
+
+def test_the_trigger_period_is_only_for_triggered_skills_and_the_default_still_refuses_them():
+    sc = scorer("boom")
+    assert sc.score(tcs.build(skill="boom"), tcs.bare()).status == "refused"
+    assert sc.score(tcs.build(skill="boom", triggered_us=500000), tcs.bare()).rate == 2
+    assert "Triggered" in " ".join(sc.score(tcs.build(triggered_us=500000), tcs.bare()).reasons)
+    assert sc.score(tcs.build(), tcs.bare()) == tcs.scorer().score(tcs.build(), tcs.bare())
+
+
+def test_every_rule_names_a_known_event_and_state():
+    for stat, rule in trd.RULES.items():
+        assert rule.event in trd.DERIVED + trd.DECLARED, stat
+        assert rule.state in (None, *trd.STATES), stat
+
+
+def test_the_result_is_deterministic():
+    snap = snapshot(boom=effect({"cast_when_hit_%": 100}))
+    assert one(snap).as_dict() == one(copy.deepcopy(snap)).as_dict()
