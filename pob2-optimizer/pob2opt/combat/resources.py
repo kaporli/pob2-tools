@@ -132,12 +132,13 @@ class Use:
 @dataclass(frozen=True)
 class Source:
     """A skill that gives Infusions. infusion: its type ("verisium" too). uses_per_s: None uses it as often as the client's cooldown (or,
-    with none, its duration) allows."""
+    with none, its duration) allows. supports: ((effect id, level), ...) on it."""
 
     skill: str
     level: int
     infusion: str
     uses_per_s: float | None = None
+    supports: tuple = ()
 
 
 @dataclass(frozen=True)
@@ -435,9 +436,42 @@ def darkness_more(expended, per_darkness, count_inc=0, count_final=()):
 
 # ---------------------------------------------------------------- coverage
 
+_DECLARED = "read as a number, at a rate the scenario declares: {}"
+_BANNER = "read for a Banner that spends Glory only"
+_TIME_ONLY = "the score takes the time of its uses, not what the skill does"
+_CONSUMES_ONLY = "the consumption is scored for the bonuses that ask for it, not what the Infusion does to this skill"
+_REMNANTS = "read for the Remnants that give Infusions only (Life, Mana and Ward Remnants are not modelled here)"
+_PARTIAL = {
+    **{s: _DECLARED.format(e.replace("_", " ")) for s, e in {**FLAT_EVENTS, **AMOUNT_EVENTS}.items() if e != "hit_taken"},
+    "active_skill_generates_mp_%_glory_per_armour_break": _DECLARED.format("armour break"),
+    PER_2S_PRESENCE: _DECLARED.format("rare and unique monsters in your Presence"), PER_S_FLASK: _DECLARED.format("Life Flask uses"),
+    PER_S_BANNER: _BANNER, GENERATION_BANNER: _BANNER, EXPIRY_GLORY: _BANNER, WHILE_ACTIVE: _BANNER,
+    COMBO_ANY_HIT: "a flag: it lets an attack that is not a Strike build Combo and holds no number",
+    COMBO_SHARE: "a flag: it only matters for a spender the scenario puts in the other weapon set",
+    KEEP_INFUSION_ARCHON: _DECLARED.format("share of time after losing an Archon"),
+    MANA_FLASK_INFUSION: _DECLARED.format("Mana Flask uses"),
+    MORE_REMNANTS: _REMNANTS, DUPLICATE_REMNANT: _REMNANTS, REAPPEAR_REMNANT: _REMNANTS,
+    DARKNESS_COUNT_FINAL: "read, but not the Darkness cost of the support that has it",
+    DARKNESS_ON_STEALTH: _DECLARED.format("times you enter Stealth"),
+}
+# Skills the scorer was run with on the client (scripts/check_resources.py). Any other skill holding these stats stays open.
+# The skill's own damage, or what its buff does to the main skill's, is in the score:
+SPENDERS = ("HammerOfTheGodsPlayer", "RainOfSteelPlayer", "SandblastPlayer", "TempestBellPlayer", "WarBannerPlayer")
+# Scored, but the hit model reads nothing the skill does: the score holds only the time its uses take
+TIME_ONLY = ("AncestralCryPlayer", "ApocalypsePlayer", "ArchonOfChayulaPlayer", "DefianceBannerPlayer", "DreadBannerPlayer", "EclipsePlayer",
+             "ShockAndAwePlayer", "WalkingCalamityPlayer")
+CONSUMERS = ("ArcPlayer", "FirestormPlayer", "LightningTendrilsPlayer")
+# Consumption is scored for the bonuses that ask for it, not what the Infusion does to the skill itself
+CONSUMES_ONLY = ("ArohonguiBloodMoonPlayer", "CandlemakersIncineratePlayer", "FireballPlayer", "FlameWallPlayer", "IceNovaPlayer",
+                 "ShardOfWinterPlayer")
+SOURCES = {"SiphonElementsPlayer": tuple(SIPHON), "PoweredByVerisiumPlayer": (VERISIUM_GRANT,)}
+UNREACHED_SUPPORTS = ("SupportConcealPlayer",)  # supports a skill that grants Stealth: a scenario has no place for one
+PERSISTENT = {"GrimBargainPlayer": (DARKNESS_REGEN_CRIT, DARKNESS_COUNT[1])}
+
+
 def claims():
     """{stat id: reader} of the mod, passive and support stats a scoring path reads as a number that changes the dps."""
-    return dict.fromkeys(_MODELED, READER)
+    return {s: READER for s in VOCAB if s not in _PARTIAL}
 
 
 def partial_claims():
@@ -445,5 +479,16 @@ def partial_claims():
     return {s: (READER, why) for s, why in _PARTIAL.items()}
 
 
-_PARTIAL = {}
-_MODELED = tuple(s for s in VOCAB if s not in _PARTIAL)
+def skill_claims():
+    """{effect id: {stat id: (status, reader, reason)}} of the skills whose own resource stats the score was run with."""
+    spend = {REQUIRED_GLORY, REQUIRED_COMBO[0], UNIQUE_FINAL, WHILE_ACTIVE, *POWER_EVENTS, *HUNDREDTH_EVENTS, *AMOUNT_EVENTS}
+    out = {}
+    for skills, stats, why in ((SPENDERS, spend, ""), (TIME_ONLY, spend, _TIME_ONLY), (CONSUMERS, {*CONSUMES.values(), *MORE_INFUSED}, ""),
+                               (CONSUMES_ONLY, CONSUMES.values(), _CONSUMES_ONLY)):
+        for skill in skills:
+            out.setdefault(skill, {}).update(dict.fromkeys(stats, why))
+    for table in (SOURCES, PERSISTENT):
+        for skill, stats in table.items():
+            out.setdefault(skill, {}).update(dict.fromkeys(stats, ""))
+    return {skill: {s: ("partial", READER, why or _PARTIAL[s]) if why or s in _PARTIAL else ("modeled", READER, "")
+                    for s, why in stats.items()} for skill, stats in out.items()}

@@ -250,6 +250,14 @@ def wrath_claims():
     return dreamers_wrath.CLAIMS
 
 
+def resource_claims():
+    """(modeled, partial, skill, unreached) of the opt-in resources score (`combat.resources`, `ClientScorer.score_resources`, #375).
+    modeled: {mod, passive or support stat id: reader}; partial: {stat id: (reader, reason)}; skill: {effect id: {skill stat: (status,
+    reader, reason)}}; unreached: supports the score has no place for. A stat that reaches a number only through a declared rate, or for one kind of skill, is partial."""
+    from pob2opt.combat import resources
+    return resources.claims(), resources.partial_claims(), resources.skill_claims(), resources.UNREACHED_SUPPORTS
+
+
 def deployed_claims(info):
     """The deployed-skill claims of the opt-in deployables model (docs/specs/deployables.md): deployers and children it verified
     against the oracle and the stat ids it consumes as numbers on a deployer. `info` is the collection's
@@ -562,6 +570,7 @@ def analyse(data, lex_version=2):
     stun_modeled, stun_partial = stun_claims()
     claims_wrath = wrath_claims()
     claims_trigger = trigger_claims()
+    claims_resource, claims_resource_partial, claims_resource_skill, resources_unreached = resource_claims()
     keystone = data["keystones"]
     units, entities = [], []
     memo = {}
@@ -575,6 +584,10 @@ def analyse(data, lex_version=2):
                 memo[stat] = ("modeled", claims_elemental[stat], "")
             elif stat in claims_trigger:
                 memo[stat] = ("modeled", claims_trigger[stat], "")
+            elif stat in claims_resource:
+                memo[stat] = ("modeled", claims_resource[stat], "")
+            elif stat in claims_resource_partial:
+                memo[stat] = ("partial", *claims_resource_partial[stat])
             elif stat in claims_timing_mod:
                 memo[stat] = ("modeled", claims_timing_mod[stat], "")
             elif stat in claims_timing_partial:
@@ -660,6 +673,8 @@ def analyse(data, lex_version=2):
             else:
                 st, rd, why = "missing", "", f"{fam}: the engine has no {'delivery' if kind == 'delivery' else 'effect'} model"
                 ufam = fam
+            if st == "missing" and stat in claims_resource_skill.get(s["id"], {}):
+                st, rd, why = claims_resource_skill[s["id"]][stat]
             per.append(st)
             units.append({"category": "skills", "entity": s["id"], "group": f"{s.get('source', 'gem')} {kind}", "stat": stat,
                           "status": st, "reader": rd, "reason": why, "family": ufam})
@@ -679,6 +694,8 @@ def analyse(data, lex_version=2):
             status, reason = "partial", f"{fam}: some stats are read by the opt-in aura effects"
         elif s["id"] in claims_wrath and "modeled" in per:
             status, reason = "partial", f"{fam}: some stats are read by the opt-in Dreamer's Wrath score"
+        elif "modeled" in per or "partial" in per:
+            status, reason = "partial", f"{fam}: some stats are read by the opt-in resources score"
         else:
             status, reason = "missing", f"{fam}: no engine model"
         entities.append({"category": "skills", "entity": s["id"], "name": s["name"], "status": status, "reason": reason,
@@ -702,14 +719,19 @@ def analyse(data, lex_version=2):
             delivered = stat in claims_delivery_support and st == "missing"
             if delivered:
                 st = "partial"  # read by the opt-in delivery model through geometry.skill_geometry(supports=), only in a case
+            paid = st == "missing" and s["id"] not in resources_unreached and (stat in claims_resource or stat in claims_resource_partial)
+            if paid:  # read by the opt-in resources score from the support's own stat set
+                st = "modeled" if stat in claims_resource else "partial"
             per.append(st)
             reader = ("combat/deployables.py (opt-in deployables model)" if stat in dep["support_stats"]
                       else claims_delivery_support[stat][0] if delivered
+                      else claims_resource.get(stat) or claims_resource_partial[stat][0] if paid
                       else TRIGGER_READER if claimed else "support catalog v4")
             units.append({"category": "supports", "entity": s["id"], "group": "support", "stat": stat, "status": st,
                           "reader": reader if st in ("modeled", "partial") else "",
                           "reason": "" if st == "modeled" else (f"{st}: counted apart, not applied" if st in SUPPORT_BUCKETS
                                                                 else claims_delivery_support[stat][1] if delivered
+                                                                else claims_resource_partial[stat][1] if paid
                                                                 else trig_why if claimed else (why or kind)),
                           "family": family_of(stat, words.get(stat, ""))[0]})
         if s["modeled"] and all(p == "modeled" for p in per):

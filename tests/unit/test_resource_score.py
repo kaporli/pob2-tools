@@ -137,6 +137,40 @@ def test_a_use_that_gets_no_glory_never_comes(engine, plain):
     assert got.report["uses_per_s"] == 0 and got.dps == pytest.approx(float(plain.dps)) and got.report["no_income"]
 
 
+def test_a_skill_that_needs_glory_through_its_support_only(engine):
+    engine_snap = {**SNAP, "skills": {k: v for k, v in SNAP["skills"].items() if k != "fire"},
+                   "supports": {"Pride": support(**{res.REQUIRED_GLORY: 30, "active_skill_generates_mp_%_glory_per_attack_hit": 50,
+                                                    res.SUPPORT_MORE[0]: 20})}}
+    engine.resources = engine_snap
+    try:
+        got = engine.score_resources(build(), bare(), res.Scenario("glory", res.Use("fire", 1, (("Pride", 1),))))
+    finally:
+        engine.resources = SNAP
+    assert got.status == "scored", got.reasons
+    assert got.report["required"] == 30 and any("duration is not in the snapshot" in n for n in got.report["no_income"])
+    assert got.dps > got.community.dps  # each paid use has 20% more damage
+
+
+def test_penetration_per_glory_skill_needs_the_passive_not_only_the_stat(engine):
+    base = engine.score_resources(build(), bare(), res.Scenario("glory", res.Use("fire", 1)))
+    got = engine.score_resources(build(), bare(), res.Scenario("glory", res.Use("fire", 1), stats=(("node", res.PEN_PER_GLORY, 5),)))
+    assert got.status == "scored" and got.dps == base.dps  # the hit model reads the build's own row, counted by the uses
+
+
+def test_a_support_of_the_source_multiplies_its_remnants(engine):
+    snap = {**SNAP, "skills": {**SNAP["skills"], "orb": skill(["GeneratesInfusion", "GeneratesRemnants"], stat_set(), cooldown=4000)},
+            "supports": {**SNAP["supports"], "More": {"allowed": ["GeneratesRemnants"], "excluded": [], "sets": [stat_set({res.MORE_REMNANTS: 50})]}}}
+    engine.resources = snap
+    try:
+        def pickups(*supports, name="orb"):
+            got = engine.score_resources(build(), bare(), res.Scenario("infusion", sources=(res.Source(name, 1, "fire", None, supports),)))
+            return got.report["supply"][0]["pickups_per_event"] if got.status == "scored" else got.reasons
+        assert (pickups(), pickups(("More", 1))) == (1, F(3, 2))
+        assert "does not support" in pickups(("More", 1), name="bomb")[0]
+    finally:
+        engine.resources = SNAP
+
+
 def test_an_infusion_held_gives_the_support_its_damage(engine, plain):
     scenario = res.Scenario("infusion", supports=(("Hold", 1),), sources=(res.Source("bomb", 1, "cold"),))
     got = engine.score_resources(build(), bare(), scenario)

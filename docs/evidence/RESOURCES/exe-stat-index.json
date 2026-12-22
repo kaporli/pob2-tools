@@ -1,0 +1,1093 @@
+{
+ "stats": 447,
+ "by_status": {
+  "derived": 102,
+  "no reference found": 145,
+  "read in code": 200
+ },
+ "no_reference": [
+  "%_attack_damage_per_glory_consumed_for_6_seconds_up_to_100",
+  "active_skill_requires_atleast_one_elemental_infusion_stack",
+  "add_X_ms_to_energy_shield_recharge_delay_per_combo_spent",
+  "additional_infusion_gain_chance_%",
+  "all_infusions_limit_+",
+  "allies_in_presence_glory_generation_+%",
+  "brequel_reward_chance_to_not_consume_infusion_if_lost_archon_past_6_seconds_crafted_%",
+  "brequel_reward_cold_damage_+%_cold_infusion_collected_last_8_seconds_crafted_%",
+  "brequel_reward_fire_damage_+%_if_fire_infusion_collected_last_8_seconds_crafted_%",
+  "brequel_reward_lightning_damage_+%_if_lightning_infusion_collected_last_8_seconds_crafted_%",
+  "brequel_reward_max_infusions_crafted_modifier_chance_%",
+  "can_only_spawn_blue_flame_of_chayula_remnants",
+  "can_only_spawn_purple_flame_of_chayula_remnants",
+  "can_only_spawn_red_flame_of_chayula_remnants",
+  "cannot_generate_infusion_remnants_from_me",
+  "chance_%_for_extra_infusion_on_infused_remnant_pickup",
+  "chance_%_to_create_additional_remnant",
+  "chance_%_to_gain_a_power_charge_per_combo_spent",
+  "chance_%_to_spawn_another_infusion_remnant",
+  "chance_to_be_triggered_by_amazon_infusion_%",
+  "chance_to_be_triggered_by_reload_infusion_%",
+  "chance_to_not_consume_glory_%",
+  "chance_to_retain_40%_of_glory_on_use_%",
+  "chance_to_start_energy_shield_recharge_%_on_gaining_infusion",
+  "chaos_infuser_base_remnant_duration_ms",
+  "charge_remnant_art_variation",
+  "collect_all_remnants_in_presence_when_losing_stealth",
+  "combo_attack_first_hit_damage_+%_final",
+  "combo_knife_throw_cast_time_multiplier_after_third_combo_index",
+  "combo_spear_break_additional_projectiles_+",
+  "combo_spear_explode_maximum_spears",
+  "combo_spear_explosion_damage_+%_final",
+  "combo_spear_maximum_spears",
+  "combo_spear_recall_damage_+%_final",
+  "combo_spear_recall_maximum_spears",
+  "create_chaos_infusion_instead_of_fire",
+  "create_furious_remnant_when_hitting_bleeding_enemies_once_every_x_ms",
+  "create_life_remnant_on_melee_kill_bleeding_enemy_%",
+  "create_mini_bell_on_expending_combo_per_X_combo_expended",
+  "created_remnants_have_%_chance_to_be_power_charge_remnants",
+  "created_remnants_have_%_chance_to_duplicate_pick_up_results",
+  "daresso_attack_combo_physical_damage_%_to_gain_as_cold",
+  "dark_invocation_gain_1_energy_per_X_darkness_gained",
+  "darkness_art_variation",
+  "darkness_gained_+%",
+  "darkness_gained_+%_final_from_eclipse",
+  "darkness_gained_+%_final_from_eclipse_to_grant",
+  "demon_shade_buff_damage_+%_per_darkness_consumed",
+  "demon_shade_infusion_duration_ms",
+  "dummy_display_expedition_remnant_modifier_selector",
+  "dummy_display_expedition_remnant_modifier_single_pass",
+  "dummy_display_expedition_vs_remnants_bonus_selector",
+  "dummy_expedition_farrow_sells_reroll_remnant_currency",
+  "eclipse_base_darkness_drain_per_minute",
+  "eclipse_darkness_drain_+%",
+  "eclipse_darkness_drain_update_delay_ms",
+  "eclipse_duration_until_darkness_drain_starts_ms",
+  "engulfed_in_darkness",
+  "engulfed_in_darkness_triggered_on_hit_with_chaos_skill",
+  "expedition2_is_near_death_remnant",
+  "expedition_remnant_azmeri_wisp_bonus",
+  "expedition_remnant_devourer_tail_bonus",
+  "expedition_remnant_goblin_totem_bonus",
+  "expedition_remnant_karui_totem_bonus",
+  "expedition_remnant_runic_henge_bouns",
+  "expedition_remnant_sulphite_bonus",
+  "exposure_effect_+%_if_fire_cold_lightning_infusion",
+  "firestorm_damage_+%_final_if_consumed_fire_infusion",
+  "gain_1_verisium_infusion_every_X_seconds",
+  "gain_X_darkness_on_crit",
+  "gain_X_darkness_on_hit_with_chaos_skills",
+  "gain_X_glory_every_second_per_rare_unique_monster_in_presence",
+  "gain_X_guard_per_darkness_consumed",
+  "gain_X_valour_per_10_glory_consumed",
+  "gain_a_power_charge_when_you_consume_an_elemental_infusion",
+  "gain_finality_for_x_ms_per_combo_lost_using_skills",
+  "gain_random_infusion_on_mana_flask_use_%_chance",
+  "gain_tailwind_per_x_combo_lost_using_skills_with_global_persistent_remainder",
+  "glory_generated_from_unique_monsters_+%_final",
+  "glory_skills_generate_X_glory_when_you_warcry",
+  "grim_remnant_chance_to_spawn_orb_on_minion_death_in_presence_%",
+  "grim_remnant_health_stored",
+  "grim_remnant_max_health_stored",
+  "guard_on_darkness_consumed_duration_ms",
+  "has_infusion_remnants",
+  "has_infusion_skill",
+  "has_mana_remnants",
+  "imbued_attacks_additional_x_ms_cooldown_per_infusion_consumed",
+  "imbued_attacks_empowers_1_additional_attack_per_X_infusions_consumed",
+  "incinerate_applies_%_exposure_if_consumed_fire_infusion",
+  "infusion_blast_area_of_effect_+%",
+  "infusion_blast_damage_+%",
+  "infusion_remnants_%_chance_to_spawn_cold_infusion_on_freezing_an_enemy",
+  "infusion_remnants_%_chance_to_spawn_fire_infusion_on_igniting_an_enemy",
+  "infusion_remnants_%_chance_to_spawn_lightning_infusion_on_shocking_an_enemy",
+  "infusions_have_infinite_pickup_range",
+  "is_expedition2_remnant_monster",
+  "leech_bearer_gains_%_of_base_physical_damage_to_deal_per_second_from_life_remnants_life_restored",
+  "life_remnants_chance_to_spawn_orb_on_killing_enemy_%",
+  "life_remnants_spawn_remnant_on_crit_vs_enemy_every_X_ms",
+  "life_remnants_spawn_remnant_on_hit_vs_enemy_every_X_ms",
+  "local_affliction_notable_rapid_infusion",
+  "mana_remnants_chance_to_spawn_orb_on_killing_enemy_with_elemental_ailment_%",
+  "mana_remnants_global_mana_regeneration_rate_granted_+%",
+  "mana_remnants_spawn_remnant_on_crit_vs_elemental_ailment_enemy_every_X_ms",
+  "mtx_darkness_enthroned_create_eyeballs_nearby",
+  "next_X_fire_spells_are_ancestrally_boosted_after_gaining_a_fire_infusion",
+  "on_banner_expiry_recover_%_of_required_glory",
+  "quality_display_active_skill_required_number_of_combo_stacks_is_gem",
+  "recover_%_maximum_life_over_4_seconds_per_combo_lost_using_skills",
+  "recover_%_maximum_life_per_glory_consumed",
+  "recover_%_maximum_life_when_spending_at_least_10_combo",
+  "recover_%_maximum_mana_when_spending_at_least_10_combo",
+  "remnant_delay_X_ms",
+  "remnant_recover_%_life_on_pickup",
+  "remnant_recover_%_mana_on_pickup",
+  "remnants_affect_allies_in_presence",
+  "remnants_affect_allies_in_presence_instead",
+  "remnants_from_enemies_killed_with_abyssal_wasting_have_+%_effect",
+  "remnants_you_create_reappear_X_ms_after_being_collected",
+  "rip_support_life_remnant_creation_radius",
+  "sanguine_revelry_%_change_to_create_remnant_on_killing_bleeding_enemy",
+  "skill_buff_grants_base_darkness_regeneration_per_minute_if_have_crit_recently",
+  "skill_buff_grants_critical_strike_chance_+%_while_not_at_maximum_darkness",
+  "skill_buff_grants_gain_X_darkness_on_crit",
+  "skill_buff_grants_gain_X_guard_per_darkness_consumed",
+  "skill_buff_grants_guard_on_darkness_consumed_duration_ms",
+  "skill_buff_grants_skills_count_as_consuming_darkness_amount_+%",
+  "spell_infusion_duration_+%",
+  "spiritrealm_infusions_spawn_interval_ms",
+  "support_deaths_fury_gain_x%_of_darkness_consumed_as_rage",
+  "support_enter_shadow_gain_darkness_on_entering_stealth",
+  "support_lineage_remnants_grant_cdr_buff_on_collection",
+  "surpassing_chance_%_to_gain_x_scrap_part_remnants_on_grenade_or_trap_detonation",
+  "trigger_engulfed_in_darkness_on_hit_with_chaos_skills",
+  "trigger_reload_infusion_on_reload",
+  "unique_gain_x_guard_for_500_ms_per_combo_lost_using_skills",
+  "verisium_infusion_skill_number_of_verisium_infusion_to_grant",
+  "ward_remnants_chance_to_spawn_orb_on_killing_enemy_%",
+  "ward_remnants_chance_to_spawn_remnant_on_immobilise_%",
+  "ward_remnants_chance_to_spawn_remnant_on_stun_%",
+  "ward_remnants_skill_instance_id",
+  "ward_remnants_spawn_remnant_on_immobilise_cooldown_ms",
+  "ward_remnants_spawn_remnant_on_stun_cooldown_ms",
+  "witchhunter_mark_chance_%_to_create_remnant_on_crit_vs_marked_target"
+ ],
+ "rows": [
+  {
+   "stat": "%_attack_damage_per_glory_consumed_for_6_seconds_up_to_100",
+   "index": 22908,
+   "status": "no reference found",
+   "calc": null,
+   "functions": [],
+   "read_by_the_model": true
+  },
+  {
+   "stat": "active_skill_can_generate_glory_even_if_an_instance_of_this_skill_is_active",
+   "index": 23345,
+   "status": "read in code",
+   "calc": null,
+   "functions": [
+    "0x1c1ee10"
+   ],
+   "read_by_the_model": true
+  },
+  {
+   "stat": "active_skill_consumes_a_cold_infusion",
+   "index": 23141,
+   "status": "read in code",
+   "calc": null,
+   "functions": [
+    "0x278d710"
+   ],
+   "read_by_the_model": true
+  },
+  {
+   "stat": "active_skill_consumes_a_fire_infusion",
+   "index": 23142,
+   "status": "read in code",
+   "calc": null,
+   "functions": [
+    "0x278d7f0"
+   ],
+   "read_by_the_model": true
+  },
+  {
+   "stat": "active_skill_consumes_a_lightning_infusion",
+   "index": 23143,
+   "status": "read in code",
+   "calc": null,
+   "functions": [
+    "0x278d8d0"
+   ],
+   "read_by_the_model": true
+  },
+  {
+   "stat": "active_skill_generates_%_of_darkness_gained_as_glory",
+   "index": 29116,
+   "status": "read in code",
+   "calc": null,
+   "functions": [
+    "0x2824820"
+   ],
+   "read_by_the_model": true
+  },
+  {
+   "stat": "active_skill_generates_%_of_excess_rage_gained_as_glory",
+   "index": 29358,
+   "status": "read in code",
+   "calc": null,
+   "functions": [
+    "0x2824940"
+   ],
+   "read_by_the_model": true
+  },
+  {
+   "stat": "active_skill_generates_%_of_life_spent_as_glory",
+   "index": 24321,
+   "status": "read in code",
+   "calc": null,
+   "functions": [
+    "0x28245f0"
+   ],
+   "read_by_the_model": true
+  },
+  {
+   "stat": "active_skill_generates_%_of_ward_spent_as_glory",
+   "index": 26133,
+   "status": "read in code",
+   "calc": null,
+   "functions": [
+    "0x2824700"
+   ],
+   "read_by_the_model": true
+  },
+  {
+   "stat": "active_skill_generates_X_glory_per_boosted_skill_use",
+   "index": 27977,
+   "status": "read in code",
+   "calc": null,
+   "functions": [
+    "0x2824290"
+   ],
+   "read_by_the_model": true
+  },
+  {
+   "stat": "active_skill_generates_mp_%_glory_per_armour_break",
+   "index": 22447,
+   "status": "read in code",
+   "calc": null,
+   "functions": [
+    "0x28244d0"
+   ],
+   "read_by_the_model": true
+  },
+  {
+   "stat": "active_skill_generates_mp_%_glory_per_attack_hit",
+   "index": 22449,
+   "status": "read in code",
+   "calc": null,
+   "functions": [
+    "0x2824a60"
+   ],
+   "read_by_the_model": true
+  },
+  {
+   "stat": "active_skill_generates_mp_%_glory_per_chaos_hit",
+   "index": 24589,
+   "status": "read in code",
+   "calc": null,
+   "functions": [
+    "0x2824db0"
+   ],
+   "read_by_the_model": true
+  },
+  {
+   "stat": "active_skill_generates_mp_%_glory_per_elemental_hit",
+   "index": 24101,
+   "status": "read in code",
+   "calc": null,
+   "functions": [
+    "0x2824ca0"
+   ],
+   "read_by_the_model": true
+  },
+  {
+   "stat": "active_skill_generates_mp_%_glory_per_freeze",
+   "index": 24433,
+   "status": "read in code",
+   "calc": null,
+   "functions": [
+    "0x2823d20"
+   ],
+   "read_by_the_model": true
+  },
+  {
+   "stat": "active_skill_generates_mp_%_glory_per_heavy_stun",
+   "index": 22443,
+   "status": "read in code",
+   "calc": null,
+   "functions": [
+    "0x2823c00"
+   ],
+   "read_by_the_model": true
+  },
+  {
+   "stat": "active_skill_generates_mp_%_glory_per_ignite",
+   "index": 22445,
+   "status": "read in code",
+   "calc": null,
+   "functions": [
+    "0x2823e40"
+   ],
+   "read_by_the_model": true
+  },
+  {
+   "stat": "active_skill_hundred_times_generates_glory_per_ignite",
+   "index": 24435,
+   "status": "read in code",
+   "calc": null,
+   "functions": [
+    "0x2823f60"
+   ],
+   "read_by_the_model": true
+  },
+  {
+   "stat": "active_skill_hundred_times_generates_glory_per_shock",
+   "index": 24437,
+   "status": "read in code",
+   "calc": null,
+   "functions": [
+    "0x2824070"
+   ],
+   "read_by_the_model": true
+  },
+  {
+   "stat": "active_skill_required_number_of_combo_stacks",
+   "index": 18221,
+   "status": "read in code",
+   "calc": null,
+   "functions": [
+    "0x27c0910"
+   ],
+   "read_by_the_model": true
+  },
+  {
+   "stat": "active_skill_requires_X_glory",
+   "index": 21864,
+   "status": "read in code",
+   "calc": null,
+   "functions": [
+    "0x27c0b70"
+   ],
+   "read_by_the_model": true
+  },
+  {
+   "stat": "additional_combo_gain_chance_%",
+   "index": 20041,
+   "status": "read in code",
+   "calc": null,
+   "functions": [
+    "0x23db3c0"
+   ],
+   "read_by_the_model": true
+  },
+  {
+   "stat": "additional_combo_gain_on_hit",
+   "index": 22410,
+   "status": "read in code",
+   "calc": null,
+   "functions": [
+    "0x23db3c0"
+   ],
+   "read_by_the_model": true
+  },
+  {
+   "stat": "additional_infusion_gain_chance_%",
+   "index": 23451,
+   "status": "no reference found",
+   "calc": null,
+   "functions": [],
+   "read_by_the_model": true
+  },
+  {
+   "stat": "additional_maximum_infusion_stacks",
+   "index": 20945,
+   "status": "read in code",
+   "calc": null,
+   "functions": [
+    "0x278cd80",
+    "0x278cff0",
+    "0x278d250",
+    "0x278d4b0"
+   ],
+   "read_by_the_model": true
+  },
+  {
+   "stat": "arc_damage_+%_final_from_infusion_consumption",
+   "index": 23384,
+   "status": "read in code",
+   "calc": null,
+   "functions": [
+    "0x26be240"
+   ],
+   "read_by_the_model": true
+  },
+  {
+   "stat": "banners_gain_X_glory_per_second",
+   "index": 23150,
+   "status": "read in code",
+   "calc": null,
+   "functions": [
+    "0x2825220"
+   ],
+   "read_by_the_model": true
+  },
+  {
+   "stat": "base_darkness_regeneration_per_minute",
+   "index": 28512,
+   "status": "read in code",
+   "calc": null,
+   "functions": [
+    "0x27bdad0"
+   ],
+   "read_by_the_model": true
+  },
+  {
+   "stat": "body_armour_grants_glory_generation_+%",
+   "index": 23996,
+   "status": "read in code",
+   "calc": null,
+   "functions": [
+    "0x2ac1af0"
+   ],
+   "read_by_the_model": true
+  },
+  {
+   "stat": "can_gain_combo_from_any_attack_hit",
+   "index": 22412,
+   "status": "read in code",
+   "calc": null,
+   "functions": [
+    "0x1d83480",
+    "0x23dc1f0"
+   ],
+   "read_by_the_model": true
+  },
+  {
+   "stat": "cannot_consume_cold_infusions",
+   "index": 22019,
+   "status": "read in code",
+   "calc": null,
+   "functions": [
+    "0x278cfb0"
+   ],
+   "read_by_the_model": true
+  },
+  {
+   "stat": "cannot_consume_fire_infusions",
+   "index": 22018,
+   "status": "read in code",
+   "calc": null,
+   "functions": [
+    "0x278d210"
+   ],
+   "read_by_the_model": true
+  },
+  {
+   "stat": "cannot_consume_infusions",
+   "index": 23470,
+   "status": "read in code",
+   "calc": null,
+   "functions": [
+    "0x20caa50",
+    "0x278cfb0",
+    "0x278d210",
+    "0x278d470",
+    "0x278d6d0",
+    "0x278d9b0",
+    "0x278da70"
+   ],
+   "read_by_the_model": true
+  },
+  {
+   "stat": "cannot_consume_lightning_infusions",
+   "index": 22020,
+   "status": "read in code",
+   "calc": null,
+   "functions": [
+    "0x278d6d0"
+   ],
+   "read_by_the_model": true
+  },
+  {
+   "stat": "chance_%_for_extra_infusion_on_infused_remnant_pickup",
+   "index": 23371,
+   "status": "no reference found",
+   "calc": null,
+   "functions": [],
+   "read_by_the_model": true
+  },
+  {
+   "stat": "chance_%_to_create_additional_remnant",
+   "index": 22686,
+   "status": "no reference found",
+   "calc": null,
+   "functions": [],
+   "read_by_the_model": true
+  },
+  {
+   "stat": "chance_to_not_consume_glory_%",
+   "index": 22779,
+   "status": "no reference found",
+   "calc": null,
+   "functions": [],
+   "read_by_the_model": true
+  },
+  {
+   "stat": "chance_to_not_consume_infusion_%",
+   "index": 23136,
+   "status": "read in code",
+   "calc": null,
+   "functions": [
+    "0x282c910"
+   ],
+   "read_by_the_model": true
+  },
+  {
+   "stat": "chance_to_not_consume_infusion_%_if_lost_archon_in_past_6_seconds",
+   "index": 26176,
+   "status": "read in code",
+   "calc": null,
+   "functions": [
+    "0x282c910",
+    "0x282ca10"
+   ],
+   "read_by_the_model": true
+  },
+  {
+   "stat": "chance_to_retain_40%_of_glory_on_use_%",
+   "index": 21967,
+   "status": "no reference found",
+   "calc": null,
+   "functions": [],
+   "read_by_the_model": true
+  },
+  {
+   "stat": "chaos_damage_+%_per_darkness_spent_in_the_past_8_seconds_up_to_30%",
+   "index": 30115,
+   "status": "read in code",
+   "calc": null,
+   "functions": [
+    "0x26d4c80",
+    "0x27a64d0"
+   ],
+   "read_by_the_model": true
+  },
+  {
+   "stat": "cold_damage_+%_cold_infusion_collected_last_8_seconds",
+   "index": 26482,
+   "status": "read in code",
+   "calc": null,
+   "functions": [
+    "0x26d1080",
+    "0x27a6620"
+   ],
+   "read_by_the_model": true
+  },
+  {
+   "stat": "combo_falloff_speed_+%",
+   "index": 20494,
+   "status": "read in code",
+   "calc": null,
+   "functions": [
+    "0x27c0570"
+   ],
+   "read_by_the_model": true
+  },
+  {
+   "stat": "combo_finisher_damage_+%_up_to_40%",
+   "index": 23533,
+   "status": "read in code",
+   "calc": null,
+   "functions": [
+    "0x26c2e00"
+   ],
+   "read_by_the_model": true
+  },
+  {
+   "stat": "created_remnants_have_%_chance_to_duplicate_pick_up_results",
+   "index": 23427,
+   "status": "no reference found",
+   "calc": null,
+   "functions": [],
+   "read_by_the_model": true
+  },
+  {
+   "stat": "damage_+%_per_combo_consumed",
+   "index": 29811,
+   "status": "read in code",
+   "calc": null,
+   "functions": [
+    "0x26b0100"
+   ],
+   "read_by_the_model": true
+  },
+  {
+   "stat": "damage_penetrates_x%_of_elemental_resistances_per_glory_skill_used_in_last_6_seconds",
+   "index": 24224,
+   "status": "read in code",
+   "calc": null,
+   "functions": [
+    "0x2748390",
+    "0x279dd00"
+   ],
+   "read_by_the_model": true
+  },
+  {
+   "stat": "darkness_gained_+%",
+   "index": 28995,
+   "status": "no reference found",
+   "calc": null,
+   "functions": [],
+   "read_by_the_model": true
+  },
+  {
+   "stat": "difficulty_of_meeting_conditional_requirement_+%",
+   "index": 21000,
+   "status": "read in code",
+   "calc": null,
+   "functions": [
+    "0x1c1ba70",
+    "0x1c1be80",
+    "0x23daf90",
+    "0x27c0820",
+    "0x27c0b70"
+   ],
+   "read_by_the_model": true
+  },
+  {
+   "stat": "fire_damage_+%_if_fire_infusion_collected_last_8_seconds",
+   "index": 26480,
+   "status": "read in code",
+   "calc": null,
+   "functions": [
+    "0x26ceaf0",
+    "0x27a6570"
+   ],
+   "read_by_the_model": true
+  },
+  {
+   "stat": "firestorm_damage_+%_final_if_consumed_fire_infusion",
+   "index": 24399,
+   "status": "no reference found",
+   "calc": null,
+   "functions": [],
+   "read_by_the_model": true
+  },
+  {
+   "stat": "gain_1_verisium_infusion_every_X_seconds",
+   "index": 26598,
+   "status": "no reference found",
+   "calc": null,
+   "functions": [],
+   "read_by_the_model": true
+  },
+  {
+   "stat": "gain_X_darkness_on_hit_with_chaos_skills",
+   "index": 29054,
+   "status": "no reference found",
+   "calc": null,
+   "functions": [],
+   "read_by_the_model": true
+  },
+  {
+   "stat": "gain_X_glory_every_2_seconds_per_rare_unique_monster_in_presence",
+   "index": 22907,
+   "status": "read in code",
+   "calc": null,
+   "functions": [
+    "0x27f2900"
+   ],
+   "read_by_the_model": true
+  },
+  {
+   "stat": "gain_X_glory_when_a_shade_is_created",
+   "index": 28978,
+   "status": "read in code",
+   "calc": null,
+   "functions": [
+    "0x2824fe0"
+   ],
+   "read_by_the_model": true
+  },
+  {
+   "stat": "gain_X_glory_when_an_enemy_is_killed",
+   "index": 27491,
+   "status": "read in code",
+   "calc": null,
+   "functions": [
+    "0x2824ed0"
+   ],
+   "read_by_the_model": true
+  },
+  {
+   "stat": "gain_X_glory_when_hit_by_an_enemy",
+   "index": 29037,
+   "status": "read in code",
+   "calc": null,
+   "functions": [
+    "0x2825100"
+   ],
+   "read_by_the_model": true
+  },
+  {
+   "stat": "gain_random_infusion_on_mana_flask_use_%_chance",
+   "index": 27251,
+   "status": "no reference found",
+   "calc": null,
+   "functions": [],
+   "read_by_the_model": true
+  },
+  {
+   "stat": "glory_generated_from_unique_monsters_+%_final",
+   "index": 29258,
+   "status": "no reference found",
+   "calc": null,
+   "functions": [],
+   "read_by_the_model": true
+  },
+  {
+   "stat": "glory_generation_+%",
+   "index": 22452,
+   "status": "read in code",
+   "calc": null,
+   "functions": [
+    "0x2823a60",
+    "0x2ac1af0"
+   ],
+   "read_by_the_model": true
+  },
+  {
+   "stat": "glory_generation_+%_for_banners",
+   "index": 22453,
+   "status": "read in code",
+   "calc": null,
+   "functions": [
+    "0x2823a60"
+   ],
+   "read_by_the_model": true
+  },
+  {
+   "stat": "glory_skills_generate_X_glory_when_you_warcry",
+   "index": 29997,
+   "status": "no reference found",
+   "calc": null,
+   "functions": [],
+   "read_by_the_model": true
+  },
+  {
+   "stat": "glory_skills_generate_x_glory_per_second_if_you_have_used_a_life_flask_recently",
+   "index": 27314,
+   "status": "read in code",
+   "calc": null,
+   "functions": [
+    "0x27a5790",
+    "0x2825570"
+   ],
+   "read_by_the_model": true
+  },
+  {
+   "stat": "infusion_duration_+%",
+   "index": 20944,
+   "status": "read in code",
+   "calc": null,
+   "functions": [
+    "0x278cc80",
+    "0x278ceb0",
+    "0x278d120",
+    "0x278d380",
+    "0x278d5e0"
+   ],
+   "read_by_the_model": true
+  },
+  {
+   "stat": "infusion_remnants_%_chance_to_spawn_cold_infusion_on_freezing_an_enemy",
+   "index": 23165,
+   "status": "no reference found",
+   "calc": null,
+   "functions": [],
+   "read_by_the_model": true
+  },
+  {
+   "stat": "infusion_remnants_%_chance_to_spawn_fire_infusion_on_igniting_an_enemy",
+   "index": 23166,
+   "status": "no reference found",
+   "calc": null,
+   "functions": [],
+   "read_by_the_model": true
+  },
+  {
+   "stat": "infusion_remnants_%_chance_to_spawn_lightning_infusion_on_shocking_an_enemy",
+   "index": 23167,
+   "status": "no reference found",
+   "calc": null,
+   "functions": [],
+   "read_by_the_model": true
+  },
+  {
+   "stat": "lightning_damage_+%_if_lightning_infusion_collected_last_8_seconds",
+   "index": 26481,
+   "status": "read in code",
+   "calc": null,
+   "functions": [
+    "0x26d3400",
+    "0x27a66d0"
+   ],
+   "read_by_the_model": true
+  },
+  {
+   "stat": "maximum_cold_infusion_stacks",
+   "index": 20686,
+   "status": "read in code",
+   "calc": null,
+   "functions": [
+    "0x278cd80"
+   ],
+   "read_by_the_model": true
+  },
+  {
+   "stat": "maximum_darkness",
+   "index": 28507,
+   "status": "read in code",
+   "calc": null,
+   "functions": [
+    "0x27bd930"
+   ],
+   "read_by_the_model": true
+  },
+  {
+   "stat": "maximum_fire_infusion_stacks",
+   "index": 20687,
+   "status": "read in code",
+   "calc": null,
+   "functions": [
+    "0x278cff0"
+   ],
+   "read_by_the_model": true
+  },
+  {
+   "stat": "maximum_lightning_infusion_stacks",
+   "index": 20688,
+   "status": "read in code",
+   "calc": null,
+   "functions": [
+    "0x278d4b0"
+   ],
+   "read_by_the_model": true
+  },
+  {
+   "stat": "on_banner_expiry_recover_%_of_required_glory",
+   "index": 19219,
+   "status": "no reference found",
+   "calc": null,
+   "functions": [],
+   "read_by_the_model": true
+  },
+  {
+   "stat": "remnants_you_create_reappear_X_ms_after_being_collected",
+   "index": 23370,
+   "status": "no reference found",
+   "calc": null,
+   "functions": [],
+   "read_by_the_model": true
+  },
+  {
+   "stat": "share_combo_across_weapon_sets_and_weapon_types",
+   "index": 22413,
+   "status": "read in code",
+   "calc": null,
+   "functions": [
+    "0x23dbde0",
+    "0x23dbe50",
+    "0x23dc1f0"
+   ],
+   "read_by_the_model": true
+  },
+  {
+   "stat": "skill_buff_grants_base_darkness_regeneration_per_minute_if_have_crit_recently",
+   "index": 29502,
+   "status": "no reference found",
+   "calc": null,
+   "functions": [],
+   "read_by_the_model": true
+  },
+  {
+   "stat": "skill_buff_grants_skills_count_as_consuming_darkness_amount_+%",
+   "index": 28790,
+   "status": "no reference found",
+   "calc": null,
+   "functions": [],
+   "read_by_the_model": true
+  },
+  {
+   "stat": "skill_count_as_consuming_darkness_amount_+%_final",
+   "index": 28794,
+   "status": "read in code",
+   "calc": null,
+   "functions": [
+    "0x27bd820"
+   ],
+   "read_by_the_model": true
+  },
+  {
+   "stat": "skill_glory_gain_per_2_seconds",
+   "index": 24175,
+   "status": "read in code",
+   "calc": null,
+   "functions": [
+    "0x2825450"
+   ],
+   "read_by_the_model": true
+  },
+  {
+   "stat": "skill_maximum_number_of_combo_stacks",
+   "index": 24375,
+   "status": "read in code",
+   "calc": null,
+   "functions": [
+    "0x23dc470",
+    "0x27c09d0"
+   ],
+   "read_by_the_model": true
+  },
+  {
+   "stat": "skills_count_as_consuming_darkness_amount_+%",
+   "index": 28792,
+   "status": "read in code",
+   "calc": null,
+   "functions": [
+    "0x27bd7c0"
+   ],
+   "read_by_the_model": true
+  },
+  {
+   "stat": "skills_maximum_glory_is_double_required_glory",
+   "index": 29788,
+   "status": "read in code",
+   "calc": null,
+   "functions": [
+    "0x27c0ce0"
+   ],
+   "read_by_the_model": true
+  },
+  {
+   "stat": "spell_damage_+%_if_have_consumed_infusion_recently",
+   "index": 23453,
+   "status": "read in code",
+   "calc": null,
+   "functions": [
+    "0x26bf9c0"
+   ],
+   "read_by_the_model": true
+  },
+  {
+   "stat": "support_cold_inhibitor_fire_and_lightning_damage_+%_final_if_you_have_a_cold_infusion",
+   "index": 22013,
+   "status": "read in code",
+   "calc": null,
+   "functions": [
+    "0x26cf5e0",
+    "0x26d3c60"
+   ],
+   "read_by_the_model": true
+  },
+  {
+   "stat": "support_combo_finisher_damage_+%_final",
+   "index": 19061,
+   "status": "read in code",
+   "calc": null,
+   "functions": [
+    "0x26b47a0"
+   ],
+   "read_by_the_model": true
+  },
+  {
+   "stat": "support_combo_finisher_required_number_of_combo_stacks",
+   "index": 19062,
+   "status": "read in code",
+   "calc": null,
+   "functions": [
+    "0x27c0910"
+   ],
+   "read_by_the_model": true
+  },
+  {
+   "stat": "support_culmination_damage_+%_final_per_combo_stack",
+   "index": 20044,
+   "status": "read in code",
+   "calc": null,
+   "functions": [
+    "0x26b76a0"
+   ],
+   "read_by_the_model": true
+  },
+  {
+   "stat": "support_enter_shadow_gain_darkness_on_entering_stealth",
+   "index": 28982,
+   "status": "no reference found",
+   "calc": null,
+   "functions": [],
+   "read_by_the_model": true
+  },
+  {
+   "stat": "support_fire_inhibitor_cold_and_lightning_damage_+%_final_if_you_have_a_fire_infusion",
+   "index": 22012,
+   "status": "read in code",
+   "calc": null,
+   "functions": [
+    "0x26d1d80",
+    "0x26d3c60"
+   ],
+   "read_by_the_model": true
+  },
+  {
+   "stat": "support_glory_required_+%_final",
+   "index": 23174,
+   "status": "read in code",
+   "calc": null,
+   "functions": [
+    "0x27c0b70"
+   ],
+   "read_by_the_model": true
+  },
+  {
+   "stat": "support_infusion_inhibitor_damage_+%_final_if_you_have_infusion",
+   "index": 22011,
+   "status": "read in code",
+   "calc": null,
+   "functions": [
+    "0x26b76a0"
+   ],
+   "read_by_the_model": true
+  },
+  {
+   "stat": "support_lightning_inhibitor_fire_and_cold_damage_+%_final_if_you_have_a_lightning_infusion",
+   "index": 22014,
+   "status": "read in code",
+   "calc": null,
+   "functions": [
+    "0x26cf5e0",
+    "0x26d1d80"
+   ],
+   "read_by_the_model": true
+  },
+  {
+   "stat": "support_meginord_damage_+%_final",
+   "index": 29011,
+   "status": "read in code",
+   "calc": null,
+   "functions": [
+    "0x26b47a0"
+   ],
+   "read_by_the_model": true
+  },
+  {
+   "stat": "support_zerphis_legacy_damage_+%_final",
+   "index": 24319,
+   "status": "read in code",
+   "calc": null,
+   "functions": [
+    "0x26b47a0"
+   ],
+   "read_by_the_model": true
+  },
+  {
+   "stat": "verisium_infusion_skill_number_of_verisium_infusion_to_grant",
+   "index": 26064,
+   "status": "no reference found",
+   "calc": null,
+   "functions": [],
+   "read_by_the_model": true
+  }
+ ]
+}

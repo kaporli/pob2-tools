@@ -277,15 +277,17 @@ def _glory(run, main, probe):
     incomes, notes = _glory_incomes(run, rows, banner, main, probe, generation)
     keep = Fraction(min(100, run.total(res.KEEP_GLORY)), 100)
     retain = Fraction(min(100, run.total(res.RETAIN_GLORY)), 100) * Fraction(res.RETAINED_PCT, 100)
-    entry = run.snap["skills"][use.skill]
-    lasts = catalog.at_level(entry, use.level).get("base_skill_effect_duration", 0)
+    entry = run.snap["skills"].get(use.skill)  # None: a skill that needs Glory only through its support
+    lasts = catalog.at_level(entry, use.level).get("base_skill_effect_duration", 0) if entry else 0
+    if entry is None:
+        notes.append(f"{use.skill}: its duration is not in the snapshot, Glory is taken as gained while it is active")
     active = Fraction(tm.duration_ms(lasts, run.duration_inc(use.skill, "Attack" in tags)), 1000) if lasts else Fraction(0)
     buff = run.scorer.buffs is not None and use.skill in run.scorer.buffs["skills"]
     if buff:
         from ..combat.buffs import BuffSkill
         on = run.score(replace(run.build, buffs=tuple(run.build.buffs) + (BuffSkill(use.skill, use.level),)))
         use_s = Fraction(use.use_s).limit_denominator(10 ** 6) if use.use_s is not None else Fraction(entry["use_ms"], 1000)
-        cooldown = Fraction(entry["cooldown_ms"].get(str(use.level), 0), 1000)
+        cooldown = max(Fraction(entry["cooldown_ms"].get(str(use.level), 0), 1000), use_s + active)  # used again once it has ended
     else:
         more = tuple((v, None) for s in (*res.SUPPORT_MORE, res.COMBO_MORE) for v in run.values(s, rows))
         spend = replace(spend, extra_more=tuple(spend.extra_more) + more)
@@ -310,20 +312,24 @@ def _glory(run, main, probe):
         rest = rest + window * (up.dps - main.dps)
         report["attack_damage_from_glory"] = {"percent": pct, "uptime": window}
     pen = run.total(res.PEN_PER_GLORY)
+    words = _words(run.scorer, res.PEN_PER_GLORY) if pen else ()
+    if any(w in run.build.counts for w in words):
+        raise _Refuse("the build declares a count of Glory skills used: the model gives it")
     if pen and f:
         n = f * 6
         low, share = math.floor(n), n - math.floor(n)
         gain = Fraction(0)
         for count, p in ((low, 1 - share), (low + 1, share)):
             if count and p:
-                row = {"source": "resources:glory", "name": "ElementalPenetration", "op": "BASE", "value": pen * count, "requires": []}
-                gain += p * (run.score(replace(run.build, extra_rows=tuple(run.build.extra_rows) + (tuple(row.items()),))).dps - main.dps)
+                gain += p * (run.score(replace(run.build, counts={**dict(run.build.counts), **dict.fromkeys(words, count)})).dps - main.dps)
         rest += gain
         report["penetration"] = {"per_skill_pct": pen, "mean_uses_in_6_s": n}
     busy = f * use_s
     if buff:
         up = min(Fraction(1), f * active)
         report.update(mode="buff", buff_uptime=up, buffed_dps=on.dps)
+        if on.dps == main.dps:
+            report["effect_not_scored"] = f"{use.skill}: the hit model reads nothing it does for this build, only its use time is charged"
         dps = (1 - busy) * (rest + up * (on.dps - main.dps))
     else:
         report.update(mode="hit", damage_per_use=on.damage, spender_dps=f * on.damage)
@@ -395,8 +401,8 @@ def _infusion_supply(run, main, probe):
     scenario, snap = run.scenario, run.snap
     pairs = {t: [] for t in (*res.TYPES, "verisium")}
     report = []
-    add = run.total(res.MORE_REMNANTS, run.raw, run.main_rows)
-    remnant = res._pct(add) * (2 if run.total(res.REAPPEAR_REMNANT) else 1) * res._pct(run.total(res.DUPLICATE_REMNANT))
+    add = run.total(res.MORE_REMNANTS)
+    remnant = (2 if run.total(res.REAPPEAR_REMNANT) else 1) * res._pct(run.total(res.DUPLICATE_REMNANT))
     remnant *= Fraction(scenario.pickup).limit_denominator(10 ** 6)
     same, other = Fraction(run.total(res.SAME_INFUSION), 100), Fraction(run.total(res.OTHER_INFUSION), 100)
 
@@ -417,7 +423,9 @@ def _infusion_supply(run, main, probe):
         if entry is None or catalog.GENERATES not in entry["types"]:
             raise _Refuse(f"{s.skill}: the client does not list it as a skill that generates Infusions")
         rows = run.skill_rows(s.skill, s.level)
-        through = remnant if "GeneratesRemnants" in entry["types"] else Fraction(1)
+        supports, _ = run._supports(entry["types"], s.supports)
+        through = (remnant * res._pct(add + run.total(res.MORE_REMNANTS, supports) if supports else add)
+                   if "GeneratesRemnants" in entry["types"] else Fraction(1))
         spawn = [(stat, *v) for stat, v in res.SIPHON.items() if any(r[1] == stat for r in rows)]
         if spawn:  # a persistent skill: a chance per ailment inflicted
             for stat, event, kind in spawn:
