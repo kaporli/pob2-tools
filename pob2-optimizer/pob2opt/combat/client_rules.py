@@ -36,7 +36,6 @@ STR_TO_ACCURACY = "strength_inherently_grants_accuracy_instead_of_life"
 DEX_TO_MANA = "dexterity_inherently_grants_mana_instead_of_accuracy"
 INT_TO_LIFE = "intelligence_inherently_grants_life_instead_of_mana"
 DOUBLED = "gemling_double_basic_attribute_bonuses"
-IMPALE_PER_EXTRACTED = "impale_magnitude_+%_per_impale_extracted_last_8_seconds_up_to_40%"
 NONE_FROM = {a: f"gain_no_inherent_bonus_from_{w}" for a, w in (("Str", "strength"), ("Dex", "dexterity"), ("Int", "intelligence"))}
 INHERENT = frozenset({STR_TO_ACCURACY, DEX_TO_MANA, INT_TO_LIFE, DOUBLED, *NONE_FROM.values()})
 STATS = INHERENT | {CRIT_250, NO_CRIT_BONUS, LOCAL_NO_CRIT_BONUS, EVADE_50, CANNOT_EVADE, EVADE_LUCKY_STEALTH, DEFLECT_LUCKY_STEALTH,
@@ -167,7 +166,6 @@ def claims():
     out[EVADE_LUCKY_STEALTH] = ("modeled_declared", READER + "; condition declared: " + STEALTH_BROKEN, "")
     deflect_only = "read only with the opt-in defence stats, for a hit that declares its kind"
     out[DEFLECT_LUCKY_STEALTH] = ("partial", READER, deflect_only + "; condition declared: " + STEALTH_BROKEN)
-    out[IMPALE_PER_EXTRACTED] = ("partial", "combat/impale.py (executable function 0x27b9980)",
-                                 "read only by the opt-in Impale model (evaluation/impale_score.py)")
+    out[NONE_FROM["Int"]] = ("partial", READER, "changes maximum Mana only, which is scored only in the opt-in mana model")
     out[DEFLECT_LUCKY_LOW_LIFE] = ("partial", READER, deflect_only + "; condition declared: while on Low Life")
     return out

@@ -196,8 +196,9 @@ def test_rage_regeneration_counts_against_the_loss():
     hits = raw(("base_gain_x_rage_on_hit", 1))
     assert rage.state(hits + raw((rage.REGEN_PCT, 600)), s, 0.3, 0.0, True, True, False).average > rage.state(
         hits, s, 0.3, 0.0, True, True, False).average
-    # 5 per second equals the loss: Rage sits at the maximum; so does any regeneration without an inherent loss
-    for rows in (raw((rage.REGEN, 300)), raw((rage.REGEN_PCT, 60), ("no_inherent_rage_loss", 1))):
+    # as much as the loss gives nothing by itself; above it Rage sits at the maximum, as with any regeneration without an inherent loss
+    assert rage.state(raw((rage.REGEN, 300)), s, 0.0, 0.0, True, True, False).basis == "no source"
+    for rows in (raw((rage.REGEN, 360)), raw((rage.REGEN_PCT, 60), ("no_inherent_rage_loss", 1))):
         st = rage.state(rows, s, 0.0, 0.0, True, True, False)
         assert st.basis == "sources" and st.dist[-1] == 1.0 and st.expected_multiplier() == pytest.approx(1.3)
     assert rage.state(raw((rage.REGEN_SPRINT, 600)), s, 0.0, 0.0, True, True, False).regen_per_minute == 0
@@ -247,7 +248,7 @@ def test_the_new_rage_stats_change_the_weighted_score():
     assert dps(*full, glory) == pytest.approx(1.3) and dps(*full, glory, declared={rage.GLORY: (1, "x")}) == pytest.approx(1.4)
     assert dps(*full, (rage.MAX_SHAPESHIFTED, 10, "x"), declared={rage.SHAPESHIFTED: (1, "x")}) == pytest.approx(1.4)
     assert dps(*full, (rage.EFFECT_PER_BLADE, 10, "x"), counts={rage.BLADES: (2, "x")}) == pytest.approx(1.36)
-    assert dps((rage.REGEN, 300, "x")) == pytest.approx(1.3)
+    assert dps((rage.REGEN, 360, "x")) == pytest.approx(1.3)
 
 
 def test_a_per_rage_row_and_the_inherent_effect_share_one_rage_axis():

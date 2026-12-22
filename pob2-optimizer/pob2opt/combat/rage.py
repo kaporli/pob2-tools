@@ -36,9 +36,9 @@ Engine choices:
    system over the gains.
 5. Druidic Rage (keystone): Rage has no effect with it (function 0x27bdeb0), so Rage is reported and not weighted.
 6. A Rage count declared in the scenario (`Scenario.counts["rage"]`, #357) replaces the derived one.
-7. Regeneration (#388) is a lower bound: it lowers the loss per minute (net loss = loss - regeneration, at least 0). When it covers the whole
+7. Regeneration (#388) is a lower bound: it lowers the loss per minute (net loss = loss - regeneration, at least 0). When it is above the
    loss, Rage sits at the maximum (unless reaching the maximum empties it). While the loss is paused the regeneration would add Rage; that
-   part is left out, and a regeneration smaller than the loss gives no Rage without another source. The client text does not say
+   part is left out, and a regeneration up to the loss gives no Rage without another source. The client text does not say
    whether regenerating Rage pauses the loss.
 8. A state that changes the maximum or the regeneration (a Glory Skill used, Sprinting) counts only when the scenario declares it with uptime 1;
    Shapeshifted also holds for a Shapeshift skill. Buried Blades and Rage spent Recently are declared counts (`Scenario.counts`).
@@ -349,7 +349,7 @@ def state(stats, snapshot, hit_events_per_s, enemy_hits_per_s, attack, melee, ax
         dist = [0.0] * (maximum + 1)
         dist[k] = 1.0
         basis = "declared"
-    elif regen and regen >= loss and not lose_all and maximum > 0:  # engine choice 7
+    elif regen > loss and not lose_all and maximum > 0:  # engine choice 7
         dist = [0.0] * maximum + [1.0]
         basis = "sources"
     else:

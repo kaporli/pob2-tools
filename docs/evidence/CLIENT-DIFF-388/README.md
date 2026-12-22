@@ -53,11 +53,12 @@ Units of one collection, main a8683c8 against this branch. The record is not reg
 |---|---|---|---|
 | critical strikes | 342 (80.7%) | 349 (82.3%) | 424 |
 | charges and resource economy | 265 (26.0%) | 269 (26.4%) | 1019 |
-| item properties | 288 (51.2%) | 292 (51.9%) | 563 |
+| item properties | 288 (51.2%) | 291 (51.7%) | 563 |
 | block, parry and active defence | 13 (2.7%) | 16 (3.3%) | 478 |
 | map, atlas and league content (the Gemling node) | 131 (26.7%) | 132 (26.9%) | 490 |
 | skill-specific parameters (Nature's Sustenance) | 30 (9.7%) | 31 (10.1%) | 308 |
-| all | 9112 (31.57%) | 9132 (31.63%) | 28867 |
+| all | 9112 (31.57%) | 9131 (31.63%) | 28867 |
 
-Balanced 26.39% to 26.44%, mean of the families 26.20% to 26.31%. Partial 1328 to 1334, declared 230 to 234. Glancing Blows also goes from
+Balanced 26.39% to 26.44%, mean of the families 26.20% to 26.31%. The Impale stat stays missing, as the other Impale stats: only the opt-in Impale
+model reads it. `gain_no_inherent_bonus_from_intelligence` is partial, it changes Mana only. Partial 1328 to 1334, declared 230 to 234. Glancing Blows also goes from
 refused to partial (2 units); the keystone statuses are in the cached collection, so the numbers above do not show it.

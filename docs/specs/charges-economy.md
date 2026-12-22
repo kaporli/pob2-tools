@@ -73,8 +73,8 @@ Rage (`combat.rage`), with the engine choices of the module docstring:
    `Scenario.counts["rage_spent"]` (Rage spent Recently).
 9. Rage is one more axis of the joint condition states (up to maximum + 1 values). With Rage rows and several charge types read at
    once the states can pass `combat.uptime.MAX_STATES` (512); the score is then refused with the reason, as for charges.
-10. Regeneration (#388) is a lower bound: it lowers the loss per minute, at least 0. When it covers the whole loss, Rage sits at the maximum
-    (unless reaching the maximum empties it). What it would add while the loss is paused is left out, and a regeneration smaller than the
+10. Regeneration (#388) is a lower bound: it lowers the loss per minute, at least 0. When it is above the loss, Rage sits at the maximum
+    (unless reaching the maximum empties it). What it would add while the loss is paused is left out, and a regeneration up to the
     loss gives no Rage without another source. The client text does not say whether regenerating Rage pauses the loss.
 11. "while Shapeshifted" holds for a Shapeshift skill or when declared with uptime 1; the Glory and Sprinting states only when declared with
     uptime 1. Buried Blades in the Presence are the declared count `Scenario.counts["buried_blades"]`.

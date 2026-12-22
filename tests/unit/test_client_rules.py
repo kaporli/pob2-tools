@@ -193,7 +193,7 @@ def test_the_score_uses_the_inherent_bonuses(scorer):
 def test_every_claimed_stat_is_applied_and_leaves_no_unread_row(scorer):
     for stat, (status, _, reason) in rules.claims().items():
         assert status in ("modeled", "modeled_declared", "partial") and bool(reason) == (status == "partial")
-        if status == "modeled" and stat != rules.LOCAL_NO_CRIT_BONUS:
+        if (status == "modeled" and stat != rules.LOCAL_NO_CRIT_BONUS) or stat == rules.NONE_FROM["Int"]:
             out = score(scorer, stat, enemy=profile())
             assert stat in [a[1] for a in out.applied] and not out.unapplied, stat
 
