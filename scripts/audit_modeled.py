@@ -2,16 +2,20 @@
 
     python scripts/audit_modeled.py --collection <coverage_map cache>/collection.json --reach <GEM-LEVELS/reach.json> [--json FILE]
 
-reach.json is the per-gem verdict of `check_gem_levels.py` (#404): which gems and granted skills the scorer scores.
+reach.json is the per-gem verdict of `scripts/check_gem_levels.py` on branch engine/gems2 (#404): which gems and granted skills
+the scorer scores with a gem level probe. It does not run `score_curses`, `score_trigger` or the Spirit model.
 
-Flags of a unit (independent):
-  E  a skill unit on a refused skill, read by the default path: fails under any reading
-  A  the stat is of one skill kind by its meaning and part of that kind is refused
-  C  read only by an opt-in model or score, or only with a condition
-  B  a general stat (mods, passives, supports, items): read for the accepted skills while other skills are refused
-  D  none of the above
-Stat kinds come from the stat lexicon's row tags, weapons and condition words and from reach.json (level stats); only a stat
-without lexicon rows is sorted by its id (marked `id`). One group per unit for tables: E, then A, C, B, D.
+One group per unit, first that applies:
+  N  no ClientScorer path reads the stat (the minion model, apart from the summon count Spirit uses)
+  E  a skill unit on a refused skill, read by the hit or by a score that starts from it: fails under any reading
+  A  the stat is of one skill kind and part of that kind is refused (READERS on the hit path only)
+  W  as A, but only for a weapon class: skills are not joined to weapon classes here, so approximate
+  S  strict C: only with a condition, or only reported
+  U  a kind stat read by its own family model, whose accepted skills this script does not check
+  V  a skill unit without a refusal verdict
+  B  a general stat: read for the accepted skills while other skills are refused
+  D  none of the above (a skill unit on a scored skill)
+O (flag, not a group) marks every unit behind one opt-in; BRIEF counts one opt-in as modeled, so it is only the wide reading.
 """
 from __future__ import annotations
 
@@ -35,9 +39,8 @@ KINDS = {
     "bow": ("Bow",), "spear": ("Spear",), "crossbow": ("CrossbowSkill", "CrossbowAmmoSkill"),
     "lightning": ("Lightning",), "cold": ("Cold",), "fire": ("Fire",), "chaos": ("Chaos",), "physical": ("Physical",),
 }
-# weapon classes without a skill type of their own: every refused attack is counted (approximation)
-OTHER_WEAPONS = ("WeaponMelee", "Weapon1H", "Weapon2H", "Dagger", "Staff", "Sword", "Flail", "Axe", "Mace", "Claw", "Wand", "Unarmed")
-KINDS.update({"attacks with a weapon class": ("Attack",)})
+WEAPON = "attacks with a weapon class"
+KINDS[WEAPON] = ("Attack",)
 TAG_KINDS = {"Projectile": "projectile", "Melee": "melee", "Area": "area", "Minion": "minion"}
 # condition words that name a skill kind (not a state of the player or the enemy)
 WORDS = (
@@ -53,20 +56,26 @@ WORDS = (
 )
 ID_WORDS = (  # only for stats without lexicon rows
     ("totem", r"totem"), ("ballista", r"ballista"), ("banner", r"banner"), ("trap", r"(^|_)traps?(_|$)"),
-    ("minion", r"minion"), ("companion", r"companion"), ("warcry", r"warcry"), ("curse", r"curse"), ("mark", r"(^|_)mark(_|$|s_)"),
-    ("herald", r"herald"), ("aura", r"(^|_)aura"), ("projectile", r"projectile|pierce|(^|_)chain|(^|_)fork"),
-    ("area", r"area_of_effect|_radius"), ("melee", r"melee"), ("strike", r"(?<!critical)(^|_)strike(_|$|s_)"), ("slam", r"(^|_)slam"),
+    ("minion", r"minion"), ("companion", r"companion"), ("warcry", r"warcry"), ("curse", r"curse(?!d)"), ("mark", r"(^|_)mark(_|$|s_)"),
+    ("herald", r"herald"), ("aura", r"(^|_)aura"), ("projectile", r"projectile|pierce|(^|_)chain(?!_reaction)|(^|_)fork"),
+    ("area", r"area_of_effect|(?<!_in)_radius"), ("melee", r"melee"), ("strike", r"(?<!critical)(^|_)strike(_|$|s_)"), ("slam", r"(^|_)slam"),
     ("grenade", r"grenade"), ("spear", r"spear"), ("bow", r"(^|_)bow(_|$)"), ("crossbow", r"crossbow"),
     ("channelling", r"channel"), ("meta", r"(^|_)meta_|invocation"), ("triggered", r"trigger"), ("shapeshift", r"shapeshift"),
 )
 DEFENCE = ("combat/defences.py", "gear armour local")
-OPT_IN = re.compile(r"opt-in|skill geometry|skill charges|dreamers_wrath|keystone")
+OPT_IN = re.compile(r"opt-in|skill geometry|skill charges|dreamers_wrath")
+# the stats of `combat.minions.summon` that `combat.spirit` uses for the count of a reserving minion skill
+SUMMON_COUNT = ("skill_desired_amount_override", "skill_desired_initial_amount")
+NO_PATH = "combat/minions.py"
+REPORT_ONLY = ("Spirit and reservation model",)  # report and legality; the life pool only with auras= as well
+OWN_MODEL = ("curse model", "energy trigger model", "combat/deployables.py", "combat.dreamers_wrath", "Spirit and reservation model")
 CONDITION = "conditions by the uptime model"
 
 
 def verdicts(reach, skills):
     """{effect: reason it is refused, or "" when scored}. Gems a player cannot get and effects without a verdict are absent."""
-    scored = lambda how, why: bool(how) or "level changes no" in why
+    # a charge method is a declared input, not a refusal
+    scored = lambda how, why: bool(how) or "level changes no" in why or "charge method" in why
     out = {}
     for effect, how in reach["gems"].items():
         why = reach["why"].get(effect, "")
@@ -80,12 +89,22 @@ def verdicts(reach, skills):
     return {e: w for e, w in out.items() if e in skills and e not in reach["left_out"]}
 
 
+# kinds that are about more than hits: a skill without a damage set still belongs to them
+NOT_ABOUT_HITS = ("curse", "warcry", "herald", "aura", "banner", "mark", "meta", "triggered", "invocation", "movement")
+
+
+def counts(kind, skill, why):
+    """A refusal that says a skill without a Hit type deals no damage is no gap for a damage stat."""
+    no_damage = why == "no stat set deals damage" or "its effect is not damage" in why
+    return bool(why) and (not no_damage or "Hit" in skill["types"] or kind in NOT_ABOUT_HITS)
+
+
 def kind_refusals(skills, refused):
     """{kind: (refused effects of the kind, all judged effects of the kind)}."""
     out = {}
     for kind, types in KINDS.items():
         members = sorted(e for e, s in skills.items() if set(types) & set(s["types"]) and e in refused)
-        out[kind] = ([e for e in members if refused[e]], members)
+        out[kind] = ([e for e in members if counts(kind, skills[e], refused[e])], members)
     return out
 
 
@@ -128,20 +147,34 @@ def audit(collection, reach):
                 how, why = "reach", ([f"level: {level['scored']} of {level['gems']} gems scored"] if level["scored"] < level["gems"] else [])
             memo[stat] = (sorted(found), how, why)
         found, how, why = memo[stat]
-        own = u["category"] == "skills"
-        opt = bool(OPT_IN.search(u["reader"]))
+        own, reader = u["category"] == "skills", u["reader"]
+        summon = stat in SUMMON_COUNT
         flags = set()
-        if own and refused.get(u["entity"]) and not opt:
+        if reader.startswith(NO_PATH) and not summon:
+            flags.add("N")
+        if own and refused.get(u["entity"]) and not reader.startswith(OWN_MODEL) and not summon:
             flags.add("E")
-        if not own and why:
-            flags.add("A")
-        if opt or CONDITION in u["reader"]:
-            flags.add("C")
-        if not own and not found and any(refused.values()):
+        family = reader.startswith(OWN_MODEL) and not reader.startswith(REPORT_ONLY)
+        if family and (not own or refused.get(u["entity"])):
+            flags.add("U")  # its own model decides which skills it scores
+        if not own and why and not family:
+            if how != "reach" and all(w.startswith(WEAPON + ":") for w in why):
+                flags.add("W")
+            else:
+                flags.add("A")
+        if CONDITION in reader or reader == "skill charges" or reader.startswith(REPORT_ONLY) or summon:
+            flags.add("S")
+        if OPT_IN.search(reader):
+            flags.add("O")
+        if own and u["entity"] not in refused:
+            flags.add("V")
+        if not own and not found and not family and any(refused.values()):
             flags.add("B")
-        u.update(flags=flags, kinds=found, how=how, why=why, group=next((g for g in "EACB" if g in flags), "D"),
-                 judged=not own or u["entity"] in refused)
+        u.update(flags=flags, kinds=found, how=how, why=why, group=next((g for g in GROUPS if g in flags), "D"))
     return result, units, refused
+
+
+GROUPS = "NEAWSUVB"
 
 
 def share(n, total):
@@ -158,49 +191,38 @@ def main(argv=None):
     result, units, refused = audit(load(args.collection), load(args.reach))
     total, modeled = len(result["units"]), len(units)
     print("units", total, "modeled", share(modeled, total))
-    print("skills judged", len(refused), "refused", sum(bool(w) for w in refused.values()))
-    print("flag counts (overlapping):", dict(Counter(f for u in units for f in u["flags"])))
-    print("group (one per unit):", dict(Counter(u["group"] for u in units)))
-    print("skill units without a verdict (left in D or C):", sum(not u["judged"] for u in units))
-    for drop in ("E", "A", "AC", "ABC", "EA", "EAC", "EABC"):
-        n = sum(not u["flags"] & set(drop) for u in units)
-        print(f"modeled if {'+'.join(drop)} were partial:", share(n, total))
-    narrow = lambda u: CONDITION in u["reader"] and not OPT_IN.search(u["reader"].split(" (conditions")[0])
-    print("C split: condition-gated", sum(map(narrow, units)), "; opt-in model or score", sum("C" in u["flags"] and not narrow(u) for u in units))
-    print("A without C (rests on the gem probe alone):", sum("A" in u["flags"] and "C" not in u["flags"] for u in units))
-    for name, gone in (("E+A+condition-gated", lambda u: u["flags"] & {"E", "A"} or narrow(u)),
-                       ("E+A+C+offence B", lambda u: u["flags"] & {"E", "A", "C"} or "B" in u["flags"] and not u["reader"].startswith(DEFENCE))):
-        print(f"modeled if {name} were partial:", share(sum(not gone(u) for u in units), total))
-    print("D units by category:", dict(Counter(u["category"] for u in units if u["group"] == "D")),
-          "; without a refusal verdict:", sum(not u["judged"] for u in units if u["group"] == "D"))
     out = {e for e, why in refused.items() if why}
     open_ = {u["entity"] for u in result["units"] if u["category"] == "skills" and u["status"] != "modeled"}
-    print("refused skills:", len(out), "with at least one open unit of their own:", len(out & open_))
-    print("skills scored:", share(len(refused) - len(out), len(refused)))
+    print("skills judged", len(refused), "scored", len(refused) - len(out), "refused", len(out),
+          "; refused with an open unit of their own:", len(out & open_))
+    print("group (one per unit):", {g: sum(u["group"] == g for u in units) for g in GROUPS + "D"})
+    narrow = lambda u: u["flags"] & set("NEAS")
+    readings = {
+        "certain (N+E)": lambda u: u["flags"] & set("NE"),
+        "A (with N+E)": lambda u: u["flags"] & set("NEA"),
+        "A+C (strict C)": narrow,
+        "A+C strict, W too": lambda u: narrow(u) or "W" in u["flags"],
+        "A+C wide (any opt-in), with U and W": lambda u: u["flags"] & set("NEASOUW"),
+        "A+B+C (strict C)": lambda u: narrow(u) or u["flags"] & set("BWUV"),
+        "A+C strict+B, offence B only": lambda u: narrow(u) or "W" in u["flags"] or "B" in u["flags"] and not u["reader"].startswith(DEFENCE),
+    }
+    for name, gone in readings.items():
+        print(f"modeled if {name}:", share(sum(not gone(u) for u in units), total))
     bad = {u["stat"] for u in units if u["group"] == "E"}
-    print("accepted-skill units whose stat also sits on a refused skill:",
-          sum(u["category"] == "skills" and u["group"] != "E" and u["stat"] in bad for u in units))
+    print("D units whose stat also sits on a refused skill:", sum(u["group"] == "D" and u["stat"] in bad for u in units))
     print("B defence / other:", dict(Counter("defence" if u["reader"].startswith(DEFENCE) else "offence or other"
                                             for u in units if u["group"] == "B")))
-    print("A stats sorted by:", dict(Counter(u["how"] for u in units if u["group"] == "A")))
+    print("A and W stats sorted by:", dict(Counter(u["how"] for u in units if u["group"] in "AW")))
     print("A by kind (units, overlapping):", Counter(k for u in units if u["group"] == "A" for k in u["kinds"]).most_common())
     print("\ngroup x category:", sorted(Counter((u["group"], u["category"]) for u in units).items()))
+    print("\ngroup x reader:")
+    for (g, r), n in sorted(Counter((u["group"], u["reader"][:60]) for u in units if u["group"] in "NSU").items()):
+        print(" ", g, n, r)
+    cols = GROUPS + "D"
     families = Counter((u["family"] or "none", u["group"]) for u in units)
-    print("\nfamily | E A C B D")
-    for family in sorted({f for f, _ in families}, key=lambda f: -sum(families[f, g] for g in "EACBD")):
-        print(family, "|", " ".join(str(families[family, g]) for g in "EACBD"))
-    for group in "EACBD":
-        print(f"\n## {group}")
-        pool = sorted((u for u in units if u["group"] == group), key=lambda u: (u["stat"], str(u["entity"])))
-        seen, picked = set(), []
-        for u in pool[:: max(1, len(pool) // 60)]:
-            key = (u["reader"], u["category"])
-            if u["stat"] not in seen and (len(picked) < 6 or key not in seen):
-                seen |= {u["stat"], key}
-                picked.append(u)
-        for u in picked[:10]:
-            print(f"  {u['stat']} | {u['category']} {u['entity']} | {u['reader']} | "
-                  f"{refused.get(u['entity'], '') if group == 'E' else '; '.join(u['why'])[:150]}")
+    print("\nfamily | " + " ".join(cols))
+    for family in sorted({f for f, _ in families}, key=lambda f: -sum(families[f, g] for g in cols)):
+        print(family, "|", " ".join(str(families[family, g]) for g in cols))
     if args.json:
         args.json.write_text(json.dumps([{**{k: u[k] for k in ("category", "entity", "stat", "family", "reader", "group", "why")},
                                           "flags": "".join(sorted(u["flags"]))} for u in units], default=str), encoding="utf-8")
