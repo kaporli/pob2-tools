@@ -97,6 +97,11 @@ Withering Presence (70% increased Attack Damage). Agreement needs the rounding o
 floors the percent of one flame). `tests/unit/test_skill_buffs.py` states the expected values on synthetic tables and runs the buffs through the
 scorer.
 
+## Curse limit exemption (#368)
+
+`curse_ignores_curse_limit` is an implicit stat of the support that carries it (Atziri's Allure) and a stat of one unique mod. It was not read from
+either; now a curse with that support, or every curse of a build that wears the mod, is applied outside the curse limit. Other results are unchanged.
+
 ## What remains
 
 * Withered, Herald on-kill effects, Archmage, Berserk, Attrition, Elemental Conflux and the other buff skills whose client text is not a buff

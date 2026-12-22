@@ -1,0 +1,205 @@
+{
+ "exe": "PathOfExileSteam.exe",
+ "text_va": "0x1000",
+ "rows": [
+  {
+   "stat": "warcry_count_power_from_enemies",
+   "index": 11082,
+   "byte_matches": 1,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "warcries_have_infinite_power",
+   "index": 11136,
+   "byte_matches": 10,
+   "mov_edx_loads": [
+    "0x1d98a58"
+   ]
+  },
+  {
+   "stat": "warcries_have_minimum_10_power",
+   "index": 10072,
+   "byte_matches": 45,
+   "mov_edx_loads": [
+    "0x1d99c8d"
+   ]
+  },
+  {
+   "stat": "warcries_bypass_cooldown",
+   "index": 19437,
+   "byte_matches": 1,
+   "mov_edx_loads": [
+    "0x2795957"
+   ]
+  },
+  {
+   "stat": "chance_for_exerted_attacks_to_not_reduce_count_%",
+   "index": 15275,
+   "byte_matches": 4,
+   "mov_edx_loads": [
+    "0x1c17f49",
+    "0x1dd79e2"
+   ]
+  },
+  {
+   "stat": "curses_never_expire",
+   "index": 704,
+   "byte_matches": 2074,
+   "mov_edx_loads": [
+    "0x1f04c5",
+    "0x27db514",
+    "0x30bf82a",
+    "0x3110d30"
+   ]
+  },
+  {
+   "stat": "curse_effect_+%",
+   "index": 1373,
+   "byte_matches": 39,
+   "mov_edx_loads": [
+    "0x4d4002",
+    "0x279b710"
+   ]
+  },
+  {
+   "stat": "curse_cast_speed_+%",
+   "index": 851,
+   "byte_matches": 103,
+   "mov_edx_loads": [
+    "0xd5714",
+    "0x41aae8",
+    "0x2712d6b"
+   ]
+  },
+  {
+   "stat": "warcry_cooldown_speed_+%",
+   "index": 3402,
+   "byte_matches": 5,
+   "mov_edx_loads": [
+    "0xf8174",
+    "0x27941a0"
+   ]
+  },
+  {
+   "stat": "warcry_speed_+%",
+   "index": 3322,
+   "byte_matches": 8,
+   "mov_edx_loads": [
+    "0x2803817"
+   ]
+  },
+  {
+   "stat": "empowered_attack_damage_+%",
+   "index": 11057,
+   "byte_matches": 3,
+   "mov_edx_loads": [
+    "0xbfc74",
+    "0x26b1c50"
+   ]
+  },
+  {
+   "stat": "mark_effect_+%",
+   "index": 12218,
+   "byte_matches": 62,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "curse_effect_on_self_+%",
+   "index": 1265,
+   "byte_matches": 51,
+   "mov_edx_loads": [
+    "0x27d92b3"
+   ]
+  },
+  {
+   "stat": "curse_area_of_effect_+%",
+   "index": 2040,
+   "byte_matches": 646,
+   "mov_edx_loads": [
+    "0xde754",
+    "0x1653211",
+    "0x165f9b5",
+    "0x1668049",
+    "0x1672cfe",
+    "0x1683558",
+    "0x1762a34",
+    "0x1f5d649",
+    "0x1f5f0c8",
+    "0x1f872a4",
+    "0x22d1c5b",
+    "0x2734dbc",
+    "0x2f6e3a9",
+    "0x3203969",
+    "0x3203989",
+    "0x3203ba9",
+    "0x3205ef9",
+    "0x3205f39",
+    "0x3206359"
+   ]
+  },
+  {
+   "stat": "warcry_skill_area_of_effect_+%",
+   "index": 10078,
+   "byte_matches": 3,
+   "mov_edx_loads": [
+    "0xde5b4",
+    "0x27352cb"
+   ]
+  },
+  {
+   "stat": "number_of_additional_curses_allowed",
+   "index": 747,
+   "byte_matches": 109,
+   "mov_edx_loads": [
+    "0x22c8944",
+    "0x27c396e"
+   ]
+  },
+  {
+   "stat": "curse_ignores_curse_limit",
+   "index": 23176,
+   "byte_matches": 9,
+   "mov_edx_loads": [
+    "0x27c368b",
+    "0x27c373b"
+   ]
+  },
+  {
+   "stat": "warcry_intimidate_for_ms",
+   "index": 23763,
+   "byte_matches": 12,
+   "mov_edx_loads": [
+    "0x15e5459",
+    "0x15e5549",
+    "0x16dd456",
+    "0x16e2ab1",
+    "0x16f790f",
+    "0x16fe859",
+    "0x1703169",
+    "0x1704d29",
+    "0x1706dc6",
+    "0x170b949",
+    "0x174bc20",
+    "0x174c8a4"
+   ]
+  },
+  {
+   "stat": "mark_skill_duration_+%",
+   "index": 11965,
+   "byte_matches": 4,
+   "mov_edx_loads": [
+    "0xdda04",
+    "0x27319e0"
+   ]
+  },
+  {
+   "stat": "mark_use_speed_+%",
+   "index": 11963,
+   "byte_matches": 6,
+   "mov_edx_loads": [
+    "0x275aab0",
+    "0x2802882"
+   ]
+  }
+ ]
+}
