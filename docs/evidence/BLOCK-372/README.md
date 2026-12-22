@@ -54,11 +54,11 @@ The stats per 1% have no order. The engine counted whole steps for all of them; 
 
 One client collection, counted with and without the claims of `combat/block.py`:
 
-| | Before (main with #389) | After |
+| | Before (main with #399) | After |
 |---|---|---|
 | Block, parry and active defence | 16 of 471 (3.4%) | 280 of 471 (59.4%) |
-| All units modeled | 9736 of 28867 (33.73%) | 10058 of 28867 (34.84%) |
-| Balanced | 27.70% | 28.61% |
+| All units modeled | 9751 of 28867 (33.78%) | 10073 of 28867 (34.89%) |
+| Balanced | 27.73% | 28.64% |
 
 322 units become modeled and 104 partial. No unit loses its status and none changes family.
 
