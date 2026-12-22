@@ -248,6 +248,9 @@ def product(rows, names, used):
     return half_away(f32(x * f32(100.0)) - 100)
 
 
+_per, _product, _f32, _factor, _half_away = per_count, product, f32, factor, half_away  # the names other models import them by
+
+
 def delay_ms(base, rows, on_low_mana=False, counts=None):
     """The client's curse activation delay in milliseconds (0x27ddb40) and the rows read."""
     flags = {st for _, st, v in rows if v}
@@ -274,14 +277,14 @@ def skill_duration(rows, types=(), counts=None):
     """(flat ms, fixed, increase, final percent, rows read) of the general skill effect duration (0x27313e0, 0x2732510, 0x2732b30) for a skill
     that is not a curse; `duration_ms` has the curse's own order. fixed: the flat part alone applies."""
     counts = counts or {}
-    extra, used = _per(rows, "B", counts)
+    extra, used = per_count(rows, "B", counts)
     fixed = [r for r in rows if r[1] == FIXED and r[2]]
     if fixed:
         return extra, True, 0, 0, used + fixed
     increase, got = total(rows, tuple(s for s in SKILL_INC if s in DURATION_READ) + ((CHAOS_DURATION,) if "Chaos" in types else ()))
-    more, per = _per(rows, "V", counts)
+    more, per = per_count(rows, "V", counts)
     used += got + per
-    return extra, False, max(increase + more, V_FLOOR), _product(rows, SKILL_FINAL, used), used
+    return extra, False, max(increase + more, V_FLOOR), product(rows, SKILL_FINAL, used), used
 
 
 def duration_ms(base, rows, aura=False, types=(), counts=None, power_charge=False):
