@@ -103,10 +103,10 @@ Magic and rare jewels, Time-Lost bases and radius affixes included, go the same 
 * Conquered (0x22c8dc0): the conqueror's row says per kind whether the passive is replaced and what is added; the conquered passive keeps nothing of any other
   jewel. Keystones, and small passives of all conquerors but Vaal, have one outcome. The others are drawn: the generator is seeded with the passive's id and
   `local_unique_jewel_break_timeless_jewel_calculators` (0x22cf25f), which is 0 in `Mods`: the real value comes from the server. The seed in the text has
-  no other reader than the text (0x9ae894). So a drawn passive is declared in `conquered`, checked against the conqueror's rows and rolls; an
+  no other reader than the text (function 0x9ae5f0). So a drawn passive is declared in `conquered`, checked against the conqueror's rows and rolls; an
   allocated one that is not declared refuses the build.
 * The Adorned (0x22bc4d0): corrupted magic jewels give more. Granted notables count once. Prism of Belief names a row of `SkillGemsForUniqueStat`
-  (0x290d420) and adds to the level of all skills.
+  (0x290d420) and adds to that skill's level: a `SkillLevel` row, which only the round 3 scorer reads (`round3=True`).
 * Limits: `UniqueJewelLimits` by the declared name. Sinister sockets: at most as many as the Voices jewels grant.
 * Tree check: passives allowed without a connection, and Split Personality's other class start, go to `TreeIndex.loose` and `extra_starts`.
 

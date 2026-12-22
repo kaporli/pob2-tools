@@ -1,0 +1,7658 @@
+{
+ "modeled units": {
+  "AccuracyAndCritsJewel | accuracy_rating_+%": [
+   "raw",
+   "combat/modifiers.py (hit model)"
+  ],
+  "AccuracyAndCritsJewel | critical_strike_chance_+%": [
+   "number",
+   "damage, dps"
+  ],
+  "AllAttributesJewel | additional_all_attributes": [
+   "number",
+   "ehp, life, recovery"
+  ],
+  "AllDamageUnique__1 | damage_+%": [
+   "number",
+   "damage, dps"
+  ],
+  "AllResistancePerStackableJewelUnique__1 | elemental_resistance_%_per_stackable_unique_jewel": [
+   "number",
+   "ehp, resistances"
+  ],
+  "AllResistancePerStackableJewelUnique__1 | number_of_stackable_unique_jewels": [
+   "number",
+   "ehp, resistances"
+  ],
+  "AllResistancesJewel | base_resist_all_elements_%": [
+   "number",
+   "ehp, resistances"
+  ],
+  "AreaDamageJewel | area_damage_+%": [
+   "raw",
+   "combat/modifiers.py (hit model)"
+  ],
+  "ArmourEnergyShieldJewel | maximum_energy_shield_+%": [
+   "applied",
+   ""
+  ],
+  "ArmourEnergyShieldJewel | physical_damage_reduction_rating_+%": [
+   "applied",
+   ""
+  ],
+  "ArmourEvasionJewel | evasion_rating_+%": [
+   "number",
+   "evasion"
+  ],
+  "ArmourEvasionJewel | physical_damage_reduction_rating_+%": [
+   "applied",
+   ""
+  ],
+  "AttackAndCastSpeedJewel | attack_and_cast_speed_+%": [
+   "number",
+   "dps"
+  ],
+  "AttackAndCastSpeedJewelUniqueJewel43 | attack_and_cast_speed_+%": [
+   "number",
+   "dps"
+  ],
+  "AttackDamageUniqueJewel42 | attack_damage_+%": [
+   "raw",
+   "combat/modifiers.py (hit model)"
+  ],
+  "AttackSpeedJewel | attack_speed_+%": [
+   "raw",
+   "combat/modifiers.py (hit model)"
+  ],
+  "AvoidStunJewel | base_avoid_stun_%": [
+   "raw",
+   "stun model (opt-in, score_stun)"
+  ],
+  "AxeAttackSpeedJewel | axe_attack_speed_+%": [
+   "raw",
+   "combat/modifiers.py (hit model)"
+  ],
+  "AxeDamageJewel | axe_damage_+%": [
+   "raw",
+   "combat/modifiers.py (hit model)"
+  ],
+  "BowAttackSpeedJewel | bow_attack_speed_+%": [
+   "raw",
+   "combat/modifiers.py (hit model)"
+  ],
+  "BowDamageJewel | bow_damage_+%": [
+   "raw",
+   "combat/modifiers.py (hit model)"
+  ],
+  "CastSpeedJewel | base_cast_speed_+%": [
+   "number",
+   "dps"
+  ],
+  "ChanceToShockJewel | base_chance_to_shock_%": [
+   "raw",
+   "elemental ailment model (opt-in, score_elemental)"
+  ],
+  "ChaosCritChanceJewel | chaos_critical_strike_chance_+%": [
+   "raw",
+   "combat/modifiers.py (hit model) (conditions by the uptime model, opt-in)"
+  ],
+  "ChaosCritMultiplier | chaos_critical_strike_multiplier_+": [
+   "raw",
+   "combat/modifiers.py (hit model) (conditions by the uptime model, opt-in)"
+  ],
+  "ChaosDamageIncreasedPerIntUniqueJewel2 | local_jewel_effect_base_radius": [
+   "applied",
+   ""
+  ],
+  "ChaosDamageIncreasedPerIntUniqueJewel2 | local_unique_jewel_chaos_damage_+%_per_10_int_in_radius": [
+   "applied",
+   ""
+  ],
+  "ChaosDamageJewel | chaos_damage_+%": [
+   "applied",
+   ""
+  ],
+  "ChaosGemCastSpeedJewel | cast_speed_for_chaos_skills_+%": [
+   "raw",
+   "combat/modifiers.py (hit model) (conditions by the uptime model, opt-in)"
+  ],
+  "ChaosResistanceJewel | base_chaos_damage_resistance_%": [
+   "number",
+   "ehp, resistances"
+  ],
+  "ChaosResistancePerPoisonOnSelfUnique__1 | chaos_damage_resistance_%_per_poison_stack": [
+   "raw",
+   "combat/defences.py (survival) (conditions by the uptime model, opt-in); scenario input declared"
+  ],
+  "ClawAttackSpeedJewel | claw_attack_speed_+%": [
+   "raw",
+   "combat/modifiers.py (hit model)"
+  ],
+  "ClawDamageJewel | claw_damage_+%": [
+   "raw",
+   "combat/modifiers.py (hit model)"
+  ],
+  "ClawPhysDamageAndEvasionPerDexUniqueJewel47 | local_jewel_effect_base_radius": [
+   "applied",
+   ""
+  ],
+  "ClawPhysDamageAndEvasionPerDexUniqueJewel47 | local_unique_jewel_evasion_rating_+%_per_X_dex_in_radius": [
+   "applied",
+   ""
+  ],
+  "ClawPhysDamageAndEvasionPerDexUniqueJewel47 | local_unique_jewel_unarmed_damage_+%_per_X_dex_in_radius": [
+   "raw",
+   "combat/unique_jewels.py (opt-in unique jewel model)"
+  ],
+  "ColdAndPhysicalNodesInRadiusSwapPropertiesUniqueJewel48_ | local_jewel_effect_base_radius": [
+   "applied",
+   ""
+  ],
+  "ColdAndPhysicalNodesInRadiusSwapPropertiesUniqueJewel48_ | local_unique_jewel_cold_damage_increases_applies_to_physical_damage": [
+   "number",
+   "damage, dps"
+  ],
+  "ColdCritChanceJewel | cold_critical_strike_chance_+%": [
+   "raw",
+   "combat/modifiers.py (hit model) (conditions by the uptime model, opt-in)"
+  ],
+  "ColdCritMultiplier | cold_critical_strike_multiplier_+": [
+   "raw",
+   "combat/modifiers.py (hit model) (conditions by the uptime model, opt-in)"
+  ],
+  "ColdDamageJewel | cold_damage_+%": [
+   "applied",
+   ""
+  ],
+  "ColdGemCastSpeedJewel | cast_speed_for_cold_skills_+%": [
+   "raw",
+   "combat/modifiers.py (hit model) (conditions by the uptime model, opt-in)"
+  ],
+  "ColdResistanceJewel | base_cold_damage_resistance_%": [
+   "number",
+   "ehp, resistances"
+  ],
+  "CritChanceWithAxeJewel | axe_critical_strike_chance_+%": [
+   "raw",
+   "combat/modifiers.py (hit model)"
+  ],
+  "CritChanceWithBowJewel | bow_critical_strike_chance_+%": [
+   "raw",
+   "combat/modifiers.py (hit model)"
+  ],
+  "CritChanceWithClawJewel | claw_critical_strike_chance_+%": [
+   "raw",
+   "combat/modifiers.py (hit model)"
+  ],
+  "CritChanceWithDaggerJewel | dagger_critical_strike_chance_+%": [
+   "raw",
+   "combat/modifiers.py (hit model)"
+  ],
+  "CritChanceWithMaceJewel | mace_critical_strike_chance_+%": [
+   "raw",
+   "combat/modifiers.py (hit model) (conditions by the uptime model, opt-in)"
+  ],
+  "CritChanceWithStaffJewel | quarterstaff_critical_strike_chance_+%": [
+   "raw",
+   "combat/modifiers.py (hit model)"
+  ],
+  "CritChanceWithSwordJewel | sword_critical_strike_chance_+%": [
+   "raw",
+   "combat/modifiers.py (hit model)"
+  ],
+  "CritChanceWithWandJewel | wand_critical_strike_chance_+%": [
+   "raw",
+   "combat/modifiers.py (hit model)"
+  ],
+  "CritMultiplierWithAxeJewel | axe_critical_strike_multiplier_+": [
+   "raw",
+   "combat/modifiers.py (hit model)"
+  ],
+  "CritMultiplierWithBowJewel | bow_critical_strike_multiplier_+": [
+   "raw",
+   "combat/modifiers.py (hit model)"
+  ],
+  "CritMultiplierWithClawJewel | claw_critical_strike_multiplier_+": [
+   "raw",
+   "combat/modifiers.py (hit model)"
+  ],
+  "CritMultiplierWithDaggerJewel | critical_strike_multiplier_with_dagger_+": [
+   "raw",
+   "combat/modifiers.py (hit model)"
+  ],
+  "CritMultiplierWithMaceJewel | mace_critical_strike_multiplier_+": [
+   "raw",
+   "combat/modifiers.py (hit model) (conditions by the uptime model, opt-in)"
+  ],
+  "CritMultiplierWithStaffJewel | quarterstaff_critical_strike_multiplier_+": [
+   "raw",
+   "combat/modifiers.py (hit model)"
+  ],
+  "CritMultiplierWithSwordJewel | sword_critical_strike_multiplier_+": [
+   "raw",
+   "combat/modifiers.py (hit model)"
+  ],
+  "CritMultiplierWithWandJewel_ | wand_critical_strike_multiplier_+": [
+   "raw",
+   "combat/modifiers.py (hit model)"
+  ],
+  "CriticalStrikeChanceJewel | critical_strike_chance_+%": [
+   "number",
+   "damage, dps"
+  ],
+  "CriticalStrikeChancePerStackableJewelUnique__1 | critical_strike_chance_+%_per_stackable_unique_jewel": [
+   "number",
+   "damage, dps"
+  ],
+  "CriticalStrikeChancePerStackableJewelUnique__1 | number_of_stackable_unique_jewels": [
+   "number",
+   "damage, dps"
+  ],
+  "CriticalStrikeMultiplierJewel | base_critical_strike_multiplier_+": [
+   "number",
+   "damage, dps"
+  ],
+  "CurseCastSpeedJewel_ | curse_cast_speed_+%": [
+   "raw",
+   "combat/modifiers.py (hit model) (conditions by the uptime model, opt-in)"
+  ],
+  "DaggerAttackSpeedJewel | dagger_attack_speed_+%": [
+   "raw",
+   "combat/modifiers.py (hit model)"
+  ],
+  "DaggerDamageJewel | dagger_damage_+%": [
+   "raw",
+   "combat/modifiers.py (hit model)"
+  ],
+  "DamageJewel | damage_+%": [
+   "number",
+   "damage, dps"
+  ],
+  "DexterityIntelligenceJewel | additional_dexterity_and_intelligence": [
+   "number",
+   "recovery"
+  ],
+  "DexterityJewel | additional_dexterity": [
+   "applied",
+   ""
+  ],
+  "DexterityUniqueJewel13 | additional_dexterity": [
+   "applied",
+   ""
+  ],
+  "DexterityUniqueJewel36 | additional_dexterity": [
+   "applied",
+   ""
+  ],
+  "DualWieldingAttackSpeedJewel | attack_speed_while_dual_wielding_+%": [
+   "raw",
+   "combat/modifiers.py (hit model) (conditions by the uptime model, opt-in)"
+  ],
+  "DualWieldingCastSpeedJewel | cast_speed_while_dual_wielding_+%": [
+   "raw",
+   "combat/modifiers.py (hit model) (conditions by the uptime model, opt-in)"
+  ],
+  "DualWieldingCritMultiplierJewel | global_critical_strike_multiplier_while_dual_wielding_+": [
+   "raw",
+   "combat/modifiers.py (hit model) (conditions by the uptime model, opt-in)"
+  ],
+  "DualWieldingMeleeDamageJewel | damage_while_dual_wielding_+%": [
+   "raw",
+   "combat/modifiers.py (hit model) (conditions by the uptime model, opt-in)"
+  ],
+  "DualWieldingSpellDamageJewel_ | spell_damage_+%_while_dual_wielding": [
+   "raw",
+   "combat/modifiers.py (hit model) (conditions by the uptime model, opt-in)"
+  ],
+  "ElementalCritChanceJewel | elemental_critical_strike_chance_+%": [
+   "raw",
+   "combat/modifiers.py (hit model) (conditions by the uptime model, opt-in)"
+  ],
+  "ElementalCritMultiplier | elemental_critical_strike_multiplier_+": [
+   "raw",
+   "combat/modifiers.py (hit model) (conditions by the uptime model, opt-in)"
+  ],
+  "ElementalDamageUniqueJewel10 | elemental_damage_+%": [
+   "number",
+   "damage, dps"
+  ],
+  "ElementalDamageUniqueJewel_1 | elemental_damage_+%": [
+   "number",
+   "damage, dps"
+  ],
+  "EnduranceChargeDurationJewel | endurance_charge_duration_+%": [
+   "raw",
+   "combat/uptime.py (opt-in charge uptime, score_uptime)"
+  ],
+  "EnergyShieldAndManaJewel | maximum_energy_shield_+%": [
+   "applied",
+   ""
+  ],
+  "EnergyShieldDelayJewel | energy_shield_delay_-%": [
+   "number",
+   "recovery"
+  ],
+  "EnergyShieldInRadiusIncreasesArmourUniqueJewel50 | local_jewel_effect_base_radius": [
+   "applied",
+   ""
+  ],
+  "EnergyShieldInRadiusIncreasesArmourUniqueJewel50 | local_unique_jewel_energy_shield_increases_applies_to_armour_doubled": [
+   "applied",
+   ""
+  ],
+  "EnergyShieldJewel | maximum_energy_shield_+%": [
+   "applied",
+   ""
+  ],
+  "EnergyShieldRateJewel | energy_shield_recharge_rate_+%": [
+   "number",
+   "recovery"
+  ],
+  "EvasionEnergyShieldJewel | evasion_rating_+%": [
+   "number",
+   "evasion"
+  ],
+  "EvasionEnergyShieldJewel | maximum_energy_shield_+%": [
+   "applied",
+   ""
+  ],
+  "FireColdResistanceJewel | fire_and_cold_damage_resistance_%": [
+   "number",
+   "ehp, resistances"
+  ],
+  "FireCritChanceJewel | fire_critical_strike_chance_+%": [
+   "raw",
+   "combat/modifiers.py (hit model) (conditions by the uptime model, opt-in)"
+  ],
+  "FireCritMultiplier | fire_critical_strike_multiplier_+": [
+   "raw",
+   "combat/modifiers.py (hit model) (conditions by the uptime model, opt-in)"
+  ],
+  "FireDamageJewel | fire_damage_+%": [
+   "applied",
+   ""
+  ],
+  "FireGemCastSpeedJewel | cast_speed_for_fire_skills_+%": [
+   "raw",
+   "combat/modifiers.py (hit model) (conditions by the uptime model, opt-in)"
+  ],
+  "FireResistanceJewel | base_fire_damage_resistance_%": [
+   "number",
+   "ehp, resistances"
+  ],
+  "FlaskDurationJewel | flask_duration_+%": [
+   "raw",
+   "flask model (combat/flasks.py, ClientScorer flasks=, opt-in)"
+  ],
+  "FlaskLifeRecoveryRateUniqueJewel46 | flask_life_to_recover_+%": [
+   "raw",
+   "flask model (combat/flasks.py, ClientScorer flasks=, opt-in)"
+  ],
+  "FreezeChanceAndDurationJewel | freeze_duration_+%": [
+   "raw",
+   "elemental ailment model (opt-in, score_elemental)"
+  ],
+  "FreezeDurationJewel | chill_and_freeze_duration_+%": [
+   "raw",
+   "elemental ailment model (opt-in, score_elemental)"
+  ],
+  "FrenzyChargeDurationJewel | base_frenzy_charge_duration_+%": [
+   "raw",
+   "combat/uptime.py (opt-in charge uptime, score_uptime)"
+  ],
+  "IncreasedAccuracyJewel | accuracy_rating": [
+   "raw",
+   "combat/modifiers.py (hit model)"
+  ],
+  "IncreasedArmourJewel | physical_damage_reduction_rating_+%": [
+   "applied",
+   ""
+  ],
+  "IncreasedArmourWhileBleedingUnique__1 | armour_+%_while_bleeding": [
+   "raw",
+   "combat/defences.py (survival) (conditions by the uptime model, opt-in); scenario input declared"
+  ],
+  "IncreasedChaosDamageUniqueCorruptedJewel2 | chaos_damage_+%": [
+   "applied",
+   ""
+  ],
+  "IncreasedChaosDamageUnique__3 | chaos_damage_+%": [
+   "applied",
+   ""
+  ],
+  "IncreasedDamagePerCurseOnSelfCorruptedJewel13_ | damage_+%_per_active_curse_on_self": [
+   "raw",
+   "combat/modifiers.py (hit model) (conditions by the uptime model, opt-in); scenario input declared"
+  ],
+  "IncreasedDamagePerCurseOnSelfUniqueCorruptedJewel8 | damage_+%_per_active_curse_on_self": [
+   "raw",
+   "combat/modifiers.py (hit model) (conditions by the uptime model, opt-in); scenario input declared"
+  ],
+  "IncreasedDamagePerStackableJewelUnique__1 | elemental_damage_+%_per_stackable_unique_jewel": [
+   "number",
+   "damage, dps"
+  ],
+  "IncreasedDamagePerStackableJewelUnique__1 | number_of_stackable_unique_jewels": [
+   "number",
+   "damage, dps"
+  ],
+  "IncreasedDamageToChilledEnemies1 | hit_damage_+%_vs_chilled_enemies": [
+   "raw",
+   "combat/modifiers.py (hit model) (conditions by the uptime model, opt-in)"
+  ],
+  "IncreasedDamageWhileLeechingLifeUniqueJewel19 | damage_+%_while_leeching": [
+   "raw",
+   "combat/modifiers.py (hit model) (conditions by the uptime model, opt-in)"
+  ],
+  "IncreasedDefensesJewel | global_armour_evasion_energy_shield_+%": [
+   "applied",
+   ""
+  ],
+  "IncreasedEnergyShieldJewel_ | base_maximum_energy_shield": [
+   "number",
+   "ehp, energy_shield, recovery"
+  ],
+  "IncreasedEvasionJewel | evasion_rating_+%": [
+   "number",
+   "evasion"
+  ],
+  "IncreasedFlaskEffectUniqueJewel45 | flask_effect_+%": [
+   "raw",
+   "flask model (combat/flasks.py, ClientScorer flasks=, opt-in)"
+  ],
+  "IncreasedLifeAndManaJewel | base_maximum_life": [
+   "number",
+   "ehp, life"
+  ],
+  "IncreasedLifeJewel | base_maximum_life": [
+   "number",
+   "ehp, life"
+  ],
+  "IncreasedManaRegenJewel | mana_regeneration_rate_+%": [
+   "number",
+   "recovery"
+  ],
+  "IntelligenceJewel | additional_intelligence": [
+   "number",
+   "recovery"
+  ],
+  "IntelligenceUniqueJewel11 | additional_intelligence": [
+   "number",
+   "recovery"
+  ],
+  "IntelligenceUniqueJewel35 | additional_intelligence": [
+   "number",
+   "recovery"
+  ],
+  "JewelDexToInt | local_jewel_effect_base_radius": [
+   "number",
+   "recovery"
+  ],
+  "JewelDexToInt | local_jewel_nearby_passives_dex_to_int": [
+   "number",
+   "recovery"
+  ],
+  "JewelDexToIntUniqueJewel11 | local_jewel_effect_base_radius": [
+   "number",
+   "recovery"
+  ],
+  "JewelDexToIntUniqueJewel11 | local_jewel_nearby_passives_dex_to_int": [
+   "number",
+   "recovery"
+  ],
+  "JewelDexToStr | local_jewel_effect_base_radius": [
+   "number",
+   "ehp, life"
+  ],
+  "JewelDexToStr | local_jewel_nearby_passives_dex_to_str": [
+   "number",
+   "ehp, life"
+  ],
+  "JewelDexToStrUniqueJewel37 | local_jewel_effect_base_radius": [
+   "number",
+   "ehp, life"
+  ],
+  "JewelDexToStrUniqueJewel37 | local_jewel_nearby_passives_dex_to_str": [
+   "number",
+   "ehp, life"
+  ],
+  "JewelEffectBaseRadiusUnique__1 | local_jewel_effect_base_radius": [
+   "number",
+   "ehp, life"
+  ],
+  "JewelIntToDex | local_jewel_effect_base_radius": [
+   "number",
+   "recovery"
+  ],
+  "JewelIntToDex | local_jewel_nearby_passives_int_to_dex": [
+   "number",
+   "recovery"
+  ],
+  "JewelIntToDexUniqueJewel36 | local_jewel_effect_base_radius": [
+   "number",
+   "recovery"
+  ],
+  "JewelIntToDexUniqueJewel36 | local_jewel_nearby_passives_int_to_dex": [
+   "number",
+   "recovery"
+  ],
+  "JewelIntToStr | local_jewel_effect_base_radius": [
+   "number",
+   "ehp, life, recovery"
+  ],
+  "JewelIntToStr | local_jewel_nearby_passives_int_to_str": [
+   "number",
+   "ehp, life, recovery"
+  ],
+  "JewelIntToStrUniqueJewel34 | local_jewel_effect_base_radius": [
+   "number",
+   "ehp, life, recovery"
+  ],
+  "JewelIntToStrUniqueJewel34 | local_jewel_nearby_passives_int_to_str": [
+   "number",
+   "ehp, life, recovery"
+  ],
+  "JewelRadiusImplicitLarge | local_jewel_effect_base_radius": [
+   "number",
+   "ehp, life"
+  ],
+  "JewelRadiusImplicitMedium | local_jewel_effect_base_radius": [
+   "number",
+   "ehp, life"
+  ],
+  "JewelRingRadiusValuesUnique__1 | local_jewel_variable_ring_radius_value": [
+   "number",
+   "ehp, life"
+  ],
+  "JewelRingRadiusValuesUnique__2 | local_jewel_variable_ring_radius_value": [
+   "number",
+   "ehp, life"
+  ],
+  "JewelStrToDex | local_jewel_effect_base_radius": [
+   "number",
+   "ehp, life"
+  ],
+  "JewelStrToDex | local_jewel_nearby_passives_str_to_dex": [
+   "number",
+   "ehp, life"
+  ],
+  "JewelStrToDexUniqueJewel13 | local_jewel_effect_base_radius": [
+   "number",
+   "ehp, life"
+  ],
+  "JewelStrToDexUniqueJewel13 | local_jewel_nearby_passives_str_to_dex": [
+   "number",
+   "ehp, life"
+  ],
+  "JewelStrToInt | local_jewel_effect_base_radius": [
+   "number",
+   "ehp, life, recovery"
+  ],
+  "JewelStrToInt | local_jewel_nearby_passives_str_to_int": [
+   "number",
+   "ehp, life, recovery"
+  ],
+  "JewelStrToIntUniqueJewel35 | local_jewel_effect_base_radius": [
+   "number",
+   "ehp, life, recovery"
+  ],
+  "JewelStrToIntUniqueJewel35 | local_jewel_nearby_passives_str_to_int": [
+   "number",
+   "ehp, life, recovery"
+  ],
+  "LifeAndEnergyShieldJewel | maximum_energy_shield_+%": [
+   "applied",
+   ""
+  ],
+  "LifeAndEnergyShieldJewel | maximum_life_+%": [
+   "number",
+   "ehp, life"
+  ],
+  "LifePerIntelligenceInRadusUniqueJewel52 | local_jewel_effect_base_radius": [
+   "number",
+   "ehp, life"
+  ],
+  "LifePerIntelligenceInRadusUniqueJewel52 | local_unique_jewel_additional_life_per_X_int_in_radius": [
+   "number",
+   "ehp, life"
+  ],
+  "LifeRegenerationRatePercentageUniqueJewel24 | life_regeneration_rate_per_minute_%": [
+   "number",
+   "recovery"
+  ],
+  "LightningCritChanceJewel | lightning_critical_strike_chance_+%": [
+   "raw",
+   "combat/modifiers.py (hit model) (conditions by the uptime model, opt-in)"
+  ],
+  "LightningCritMultiplier | lightning_critical_strike_multiplier_+": [
+   "raw",
+   "combat/modifiers.py (hit model) (conditions by the uptime model, opt-in)"
+  ],
+  "LightningDamageJewel | lightning_damage_+%": [
+   "number",
+   "damage, dps"
+  ],
+  "LightningGemCastSpeedJewel_ | cast_speed_for_lightning_skills_+%": [
+   "raw",
+   "combat/modifiers.py (hit model) (conditions by the uptime model, opt-in)"
+  ],
+  "LightningResistanceJewel | base_lightning_damage_resistance_%": [
+   "number",
+   "ehp, resistances"
+  ],
+  "MaceAttackSpeedJewel | mace_attack_speed_+%": [
+   "raw",
+   "combat/modifiers.py (hit model) (conditions by the uptime model, opt-in)"
+  ],
+  "MaceDamageJewel | mace_damage_+%": [
+   "raw",
+   "combat/modifiers.py (hit model)"
+  ],
+  "MaximumLifePerStackableJewelUnique__1 | maximum_life_+%_per_stackable_unique_jewel": [
+   "number",
+   "ehp, life"
+  ],
+  "MaximumLifePerStackableJewelUnique__1 | number_of_stackable_unique_jewels": [
+   "number",
+   "ehp, life"
+  ],
+  "MeleeCritMultiplier | melee_weapon_critical_strike_multiplier_+": [
+   "raw",
+   "combat/modifiers.py (hit model)"
+  ],
+  "MeleeDamageJewel_ | melee_damage_+%": [
+   "raw",
+   "combat/modifiers.py (hit model)"
+  ],
+  "OneHandCritMultiplierJewel_ | one_handed_melee_critical_strike_multiplier_+": [
+   "raw",
+   "combat/modifiers.py (hit model)"
+  ],
+  "OneHandedCritChanceJewel | one_handed_melee_critical_strike_chance_+%": [
+   "raw",
+   "combat/modifiers.py (hit model)"
+  ],
+  "OneHandedMeleeAttackSpeedJewel | one_handed_melee_attack_speed_+%": [
+   "raw",
+   "combat/modifiers.py (hit model)"
+  ],
+  "OneHandedMeleeDamageJewel | damage_+%_with_one_handed_weapons": [
+   "raw",
+   "combat/modifiers.py (hit model)"
+  ],
+  "PassiveEffectivenessJewelUnique__1_ | local_jewel_effect_base_radius": [
+   "number",
+   "damage, dps, ehp, life, recovery, resistances"
+  ],
+  "PassiveEffectivenessJewelUnique__1_ | local_unique_jewel_non_keystone_passive_in_radius_effect_+%": [
+   "number",
+   "damage, dps, recovery"
+  ],
+  "PassiveEffectivenessJewelUnique__1_ | local_unique_jewel_notable_passive_in_radius_does_nothing": [
+   "number",
+   "damage, dps, ehp, life, recovery, resistances"
+  ],
+  "PercentIncreasedAccuracyJewel | accuracy_rating_+%": [
+   "raw",
+   "combat/modifiers.py (hit model)"
+  ],
+  "PercentIncreasedAccuracyJewelUnique__1 | accuracy_rating_+%": [
+   "raw",
+   "combat/modifiers.py (hit model)"
+  ],
+  "PercentIncreasedLifeAndManaJewel | maximum_life_+%": [
+   "number",
+   "ehp, life"
+  ],
+  "PercentIncreasedLifeJewel | maximum_life_+%": [
+   "number",
+   "ehp, life"
+  ],
+  "PhysicalDamageJewel | physical_damage_+%": [
+   "number",
+   "damage, dps"
+  ],
+  "PhysicalDamagePercentUnique___1 | physical_damage_+%": [
+   "number",
+   "damage, dps"
+  ],
+  "PhysicalDamageWhileHoldingAShield | attack_damage_+%_while_holding_a_shield": [
+   "raw",
+   "combat/modifiers.py (hit model) (conditions by the uptime model, opt-in)"
+  ],
+  "PowerChargeDurationJewel_ | power_charge_duration_+%": [
+   "raw",
+   "combat/uptime.py (opt-in charge uptime, score_uptime)"
+  ],
+  "ProjectileDamageJewel | projectile_damage_+%": [
+   "number",
+   "damage, dps"
+  ],
+  "ProjectileDamageJewelUniqueJewel41 | projectile_damage_+%": [
+   "number",
+   "damage, dps"
+  ],
+  "ReducedLifeLeechRateUniqueJewel19 | base_life_leech_rate_+%": [
+   "number",
+   "recovery"
+  ],
+  "ReducedMaximumFrenzyChargesUniqueCorruptedJewel16 | max_frenzy_charges": [
+   "raw",
+   "combat/uptime.py (opt-in charge uptime, score_uptime)"
+  ],
+  "ReducedMaximumPowerChargesUniqueCorruptedJewel18 | max_power_charges": [
+   "raw",
+   "combat/uptime.py (opt-in charge uptime, score_uptime)"
+  ],
+  "ReducedTotemDamageUniqueJewel26 | totem_damage_+%": [
+   "raw",
+   "combat/deployables.py (opt-in deployables model)"
+  ],
+  "ShieldAttackSpeedJewel | attack_speed_+%_while_holding_shield": [
+   "raw",
+   "combat/modifiers.py (hit model) (conditions by the uptime model, opt-in)"
+  ],
+  "ShieldCastSpeedJewel | cast_speed_+%_while_holding_shield": [
+   "raw",
+   "combat/modifiers.py (hit model) (conditions by the uptime model, opt-in)"
+  ],
+  "ShieldCritChanceJewel | critical_strike_chance_while_wielding_shield_+%": [
+   "raw",
+   "combat/modifiers.py (hit model) (conditions by the uptime model, opt-in)"
+  ],
+  "ShieldCritMultiplierJewel | melee_critical_strike_multiplier_+_while_wielding_shield": [
+   "raw",
+   "combat/modifiers.py (hit model) (conditions by the uptime model, opt-in)"
+  ],
+  "ShieldSpellDamageJewel | spell_damage_+%_while_holding_shield": [
+   "raw",
+   "combat/modifiers.py (hit model) (conditions by the uptime model, opt-in)"
+  ],
+  "ShockChanceAndDurationJewel | base_chance_to_shock_%": [
+   "raw",
+   "elemental ailment model (opt-in, score_elemental)"
+  ],
+  "ShockChanceAndDurationJewel | shock_duration_+%": [
+   "raw",
+   "elemental ailment model (opt-in, score_elemental)"
+  ],
+  "ShockDurationJewel | shock_duration_+%": [
+   "raw",
+   "elemental ailment model (opt-in, score_elemental)"
+  ],
+  "SpellCritChanceJewel | spell_critical_strike_chance_+%": [
+   "number",
+   "damage, dps"
+  ],
+  "SpellCritMultiplier | base_spell_critical_strike_multiplier_+": [
+   "number",
+   "damage, dps"
+  ],
+  "SpellDamageJewel | spell_damage_+%": [
+   "number",
+   "damage, dps"
+  ],
+  "StaffAttackSpeedJewel | quarterstaff_attack_speed_+%": [
+   "raw",
+   "combat/modifiers.py (hit model)"
+  ],
+  "StaffCastSpeedJewel | cast_speed_+%_while_holding_staff": [
+   "raw",
+   "combat/modifiers.py (hit model) (conditions by the uptime model, opt-in)"
+  ],
+  "StaffDamageJewel | quarterstaff_damage_+%": [
+   "raw",
+   "combat/modifiers.py (hit model)"
+  ],
+  "StaffSpellDamageJewel | spell_staff_damage_+%": [
+   "raw",
+   "combat/modifiers.py (hit model) (conditions by the uptime model, opt-in)"
+  ],
+  "StrengthDexterityJewel | additional_strength_and_dexterity": [
+   "number",
+   "ehp, life"
+  ],
+  "StrengthIntelligenceJewel | additional_strength_and_intelligence": [
+   "number",
+   "ehp, life, recovery"
+  ],
+  "StrengthJewel | additional_strength": [
+   "number",
+   "ehp, life"
+  ],
+  "StrengthUniqueJewel34 | additional_strength": [
+   "number",
+   "ehp, life"
+  ],
+  "StrengthUniqueJewel37 | additional_strength": [
+   "number",
+   "ehp, life"
+  ],
+  "StunRecoveryJewel | base_stun_recovery_+%": [
+   "raw",
+   "stun model (opt-in, score_stun)"
+  ],
+  "SwordAttackSpeedJewel | sword_attack_speed_+%": [
+   "raw",
+   "combat/modifiers.py (hit model)"
+  ],
+  "SwordDamageJewel | sword_damage_+%": [
+   "raw",
+   "combat/modifiers.py (hit model)"
+  ],
+  "TotemDamageJewel | totem_damage_+%": [
+   "raw",
+   "combat/deployables.py (opt-in deployables model)"
+  ],
+  "TwoHandCritMultiplierJewel | two_handed_melee_critical_strike_multiplier_+": [
+   "raw",
+   "combat/modifiers.py (hit model)"
+  ],
+  "TwoHandedCritChanceJewel | two_handed_melee_critical_strike_chance_+%": [
+   "raw",
+   "combat/modifiers.py (hit model)"
+  ],
+  "TwoHandedMeleeAttackSpeedJewel | two_handed_melee_attack_speed_+%": [
+   "raw",
+   "combat/modifiers.py (hit model)"
+  ],
+  "TwoHandedMeleeDamageJewel | damage_+%_with_two_handed_weapons": [
+   "raw",
+   "combat/modifiers.py (hit model)"
+  ],
+  "UnarmedMeleeDamageJewel | unarmed_melee_physical_damage_+%": [
+   "raw",
+   "combat/modifiers.py (hit model) (conditions by the uptime model, opt-in)"
+  ],
+  "UniqueJewelRadiusAllocatedNonNotablesGrantNothing | local_jewel_allocated_non_notable_passives_in_radius_grant_nothing": [
+   "number",
+   "damage, dps, recovery"
+  ],
+  "UniqueJewelRadiusChaosResistance | base_chaos_damage_resistance_%": [
+   "number",
+   "ehp, resistances"
+  ],
+  "UniqueJewelRadiusColdResistance | base_cold_damage_resistance_%": [
+   "number",
+   "ehp, resistances"
+  ],
+  "UniqueJewelRadiusFireResistance | base_fire_damage_resistance_%": [
+   "number",
+   "ehp, resistances"
+  ],
+  "UniqueJewelRadiusGrantStatsFromNonNotables | local_jewel_copy_stats_from_unallocated_non_notable_passives_in_radius": [
+   "number",
+   "damage, dps, recovery"
+  ],
+  "UniqueJewelRadiusGrantStatsFromNonNotables | local_jewel_effect_base_radius": [
+   "number",
+   "ehp, life, recovery"
+  ],
+  "UniqueJewelRadiusIncreasedLife | base_maximum_life": [
+   "number",
+   "ehp, life"
+  ],
+  "UniqueJewelRadiusLife | maximum_life_+%": [
+   "number",
+   "ehp, life"
+  ],
+  "UniqueJewelRadiusLightningResistance | base_lightning_damage_resistance_%": [
+   "number",
+   "ehp, resistances"
+  ],
+  "UniqueJewelRadiusMaxChaosResistance | base_maximum_chaos_damage_resistance_%": [
+   "applied",
+   ""
+  ],
+  "UniqueJewelRadiusMaxColdResistance | base_maximum_cold_damage_resistance_%": [
+   "applied",
+   ""
+  ],
+  "UniqueJewelRadiusMaxFireResistance | base_maximum_fire_damage_resistance_%": [
+   "applied",
+   ""
+  ],
+  "UniqueJewelRadiusMaxLightningResistance | base_maximum_lightning_damage_resistance_%": [
+   "applied",
+   ""
+  ],
+  "UniqueJewelRadiusPercentDexterity | dexterity_+%": [
+   "applied",
+   ""
+  ],
+  "UniqueJewelRadiusPercentIntelligence | intelligence_+%": [
+   "number",
+   "recovery"
+  ],
+  "UniqueJewelRadiusPercentStrenth | strength_+%": [
+   "number",
+   "ehp, life"
+  ],
+  "UniqueJewelRadiusSpirit | base_spirit": [
+   "applied",
+   ""
+  ],
+  "WandAttackSpeedJewel | wand_attack_speed_+%": [
+   "raw",
+   "combat/modifiers.py (hit model)"
+  ],
+  "WandDamageJewel | wand_damage_+%": [
+   "raw",
+   "combat/modifiers.py (hit model)"
+  ]
+ },
+ "pins": {
+  "conditions": "e2406430f9c0f22736ea85b0add54b3913264264a47c62a3a7c4de4828c02106",
+  "leech": "75f6f87fa897cd884b74072d86afdb259ef4e2f6468e095d5787b1ecfb9ceaaf",
+  "unique_jewels": "8ed593a0e49e561d9afd0dfe1ca226a440631615f87bec63c349d4f6da03a72c"
+ },
+ "reach": {
+  "AccuracyAndCritsJewel | accuracy_rating_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "accuracy_rating_+%"
+   ]
+  ],
+  "AccuracyAndCritsJewel | critical_strike_chance_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "critical_strike_chance_+%"
+   ]
+  ],
+  "AddedLightningDamagePerDexInRadiusUniqueJewel53 | attack_maximum_added_lightning_damage": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "attack_maximum_added_lightning_damage"
+   ]
+  ],
+  "AddedLightningDamagePerDexInRadiusUniqueJewel53 | attack_minimum_added_lightning_damage": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "attack_minimum_added_lightning_damage"
+   ]
+  ],
+  "AddedLightningDamagePerDexInRadiusUniqueJewel53 | local_jewel_effect_base_radius": [
+   [
+    6230,
+    "Int",
+    false
+   ],
+   [
+    "attack_maximum_added_lightning_damage"
+   ]
+  ],
+  "AddedLightningDamagePerDexInRadiusUniqueJewel53 | local_unique_jewel_one_additional_maximum_lightning_damage_per_X_dex": [
+   [
+    6230,
+    "Int",
+    false
+   ],
+   [
+    "attack_maximum_added_lightning_damage"
+   ]
+  ],
+  "AdditionalBlockUnique__1 | additional_block_%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "additional_block_%"
+   ]
+  ],
+  "AdditionalCurseOnSelfUniqueCorruptedJewel13 | number_of_additional_curses_allowed_on_self": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "number_of_additional_curses_allowed_on_self"
+   ]
+  ],
+  "AdditionalTotemProjectilesUniqueJewel26 | totem_number_of_additional_projectiles": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "totem_number_of_additional_projectiles"
+   ]
+  ],
+  "AdditionalVaalSoulOnKillUniqueCorruptedJewel4_ | chance_to_gain_vaal_soul_on_kill_%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "chance_to_gain_vaal_soul_on_kill_%"
+   ]
+  ],
+  "AdditionalVaalSoulOnShatterUniqueCorruptedJewel7 | chance_to_gain_vaal_soul_on_enemy_shatter_%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "chance_to_gain_vaal_soul_on_enemy_shatter_%"
+   ]
+  ],
+  "AllAttributesJewel | additional_all_attributes": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "additional_all_attributes"
+   ]
+  ],
+  "AllAttributesPerAssignedKeystoneUniqueJewel32 | all_attributes_+%_per_assigned_keystone": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "all_attributes_+%_per_assigned_keystone"
+   ]
+  ],
+  "AllDamageInRadiusBecomesFireUniqueJewel49 | local_jewel_effect_base_radius": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "fire_damage_+%",
+    "physical_damage_+%",
+    "lightning_damage_+%",
+    "elemental_damage_+%",
+    "chaos_damage_+%",
+    "cold_damage_+%"
+   ]
+  ],
+  "AllDamageInRadiusBecomesFireUniqueJewel49 | local_unique_jewel_damage_increases_applies_to_fire_damage": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "fire_damage_+%",
+    "physical_damage_+%",
+    "lightning_damage_+%",
+    "elemental_damage_+%",
+    "chaos_damage_+%",
+    "cold_damage_+%"
+   ]
+  ],
+  "AllDamageUnique__1 | damage_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "damage_+%"
+   ]
+  ],
+  "AllResistancePerStackableJewelUnique__1 | elemental_resistance_%_per_stackable_unique_jewel": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "elemental_resistance_%_per_stackable_unique_jewel",
+    "count"
+   ]
+  ],
+  "AllResistancePerStackableJewelUnique__1 | number_of_stackable_unique_jewels": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "count",
+    "declared count"
+   ]
+  ],
+  "AllResistancesJewel | base_resist_all_elements_%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "base_resist_all_elements_%"
+   ]
+  ],
+  "AllocateDisconnectedPassivesDonutUnique__1 | local_unique_jewel_nearby_disconnected_passives_can_be_allocated": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "tree rules"
+   ]
+  ],
+  "AreaDamageJewel | area_damage_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "area_damage_+%"
+   ]
+  ],
+  "ArmourEnergyShieldJewel | maximum_energy_shield_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "maximum_energy_shield_+%"
+   ]
+  ],
+  "ArmourEnergyShieldJewel | physical_damage_reduction_rating_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "physical_damage_reduction_rating_+%"
+   ]
+  ],
+  "ArmourEvasionJewel | evasion_rating_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "evasion_rating_+%"
+   ]
+  ],
+  "ArmourEvasionJewel | physical_damage_reduction_rating_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "physical_damage_reduction_rating_+%"
+   ]
+  ],
+  "ArmourPerStackableJewelUnique__1 | X_armour_per_stackable_unique_jewel": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "X_armour_per_stackable_unique_jewel",
+    "count"
+   ]
+  ],
+  "ArmourPerStackableJewelUnique__1 | number_of_stackable_unique_jewels": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "count",
+    "declared count"
+   ]
+  ],
+  "AttackAndCastSpeedJewel | attack_and_cast_speed_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "attack_and_cast_speed_+%"
+   ]
+  ],
+  "AttackAndCastSpeedJewelUniqueJewel43 | attack_and_cast_speed_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "attack_and_cast_speed_+%"
+   ]
+  ],
+  "AttackDamageUniqueJewel42 | attack_damage_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "attack_damage_+%"
+   ]
+  ],
+  "AttackSpeedJewel | attack_speed_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "attack_speed_+%"
+   ]
+  ],
+  "AuraRadiusJewel | base_aura_area_of_effect_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "base_aura_area_of_effect_+%"
+   ]
+  ],
+  "AvoidChillJewel | base_avoid_chill_%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "base_avoid_chill_%"
+   ]
+  ],
+  "AvoidElementalAilmentsPerStackableJewelUnique__1 | avoid_all_elemental_status_%_per_stackable_unique_jewel": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "avoid_all_elemental_status_%_per_stackable_unique_jewel",
+    "count"
+   ]
+  ],
+  "AvoidElementalAilmentsPerStackableJewelUnique__1 | number_of_stackable_unique_jewels": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "count",
+    "declared count"
+   ]
+  ],
+  "AvoidFreezeJewel | base_avoid_freeze_%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "base_avoid_freeze_%"
+   ]
+  ],
+  "AvoidIgniteJewel | base_avoid_ignite_%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "base_avoid_ignite_%"
+   ]
+  ],
+  "AvoidShockJewel | base_avoid_shock_%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "base_avoid_shock_%"
+   ]
+  ],
+  "AvoidStunJewel | base_avoid_stun_%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "base_avoid_stun_%"
+   ]
+  ],
+  "AxeAttackSpeedJewel | axe_attack_speed_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "axe_attack_speed_+%"
+   ]
+  ],
+  "AxeDamageJewel | axe_damage_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "axe_damage_+%"
+   ]
+  ],
+  "BarrageThresholdUnique__1 | dummy_stat_display_nothing": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "dummy_stat_display_nothing"
+   ]
+  ],
+  "BarrageThresholdUnique__1 | local_jewel_effect_base_radius": [
+   null,
+   ""
+  ],
+  "BleedChanceAndDurationForJewel__ | base_bleed_duration_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "base_bleed_duration_+%"
+   ]
+  ],
+  "BleedChanceAndDurationForJewel__ | bleed_on_hit_with_attacks_%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "bleed_on_hit_with_attacks_%"
+   ]
+  ],
+  "BleedDamageForJewel | dummy_stat_display_nothing": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "dummy_stat_display_nothing"
+   ]
+  ],
+  "BleedDurationOnYouJewel | self_bleed_duration_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "self_bleed_duration_+%"
+   ]
+  ],
+  "BlockDualWieldingJewel | block_while_dual_wielding_%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "block_while_dual_wielding_%"
+   ]
+  ],
+  "BlockShieldJewel | shield_block_%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "shield_block_%"
+   ]
+  ],
+  "BlockStaffJewel | additional_staff_block_%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "additional_staff_block_%"
+   ]
+  ],
+  "BowAttackSpeedJewel | bow_attack_speed_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "bow_attack_speed_+%"
+   ]
+  ],
+  "BowDamageJewel | bow_damage_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "bow_damage_+%"
+   ]
+  ],
+  "BreachChaosUniqueJewel1 | dummy_stat_display_nothing": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "dummy_stat_display_nothing"
+   ]
+  ],
+  "BreachChaosUniqueJewelUnleashed1 | dummy_stat_display_nothing": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "dummy_stat_display_nothing"
+   ]
+  ],
+  "BurningArrowThresholdJewelUnique__1 | dummy_stat_display_nothing": [
+   null,
+   ""
+  ],
+  "BurningArrowThresholdJewelUnique__1 | fire_dot_multiplier_+": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "fire_dot_multiplier_+"
+   ]
+  ],
+  "BurningArrowThresholdJewel__3 | dummy_stat_display_nothing": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "dummy_stat_display_nothing"
+   ]
+  ],
+  "BurningDamageForJewel | burn_damage_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "burn_damage_+%"
+   ]
+  ],
+  "CastSpeedJewel | base_cast_speed_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "base_cast_speed_+%"
+   ]
+  ],
+  "ChanceForSpectersToGainSoulEaterOnKillUnique__1 | local_jewel_effect_base_radius": [
+   null,
+   ""
+  ],
+  "ChanceForSpectersToGainSoulEaterOnKillUnique__1 | local_unique_jewel_spectres_gain_soul_eater_on_kill_%_chance_with_50_int_in_radius": [
+   null,
+   ""
+  ],
+  "ChanceToAvoidElementalStatusAilmentsUniqueJewel46 | avoid_all_elemental_status_%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "avoid_all_elemental_status_%"
+   ]
+  ],
+  "ChanceToFreezeJewel | base_chance_to_freeze_%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "base_chance_to_freeze_%"
+   ]
+  ],
+  "ChanceToFreezeUnique__2 | base_chance_to_freeze_%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "base_chance_to_freeze_%"
+   ]
+  ],
+  "ChanceToIgniteJewel_ | base_chance_to_ignite_%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "base_chance_to_ignite_%"
+   ]
+  ],
+  "ChanceToShockJewel | base_chance_to_shock_%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "base_chance_to_shock_%"
+   ]
+  ],
+  "ChaosCritChanceJewel | chaos_critical_strike_chance_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "chaos_critical_strike_chance_+%"
+   ]
+  ],
+  "ChaosCritMultiplier | chaos_critical_strike_multiplier_+": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "chaos_critical_strike_multiplier_+"
+   ]
+  ],
+  "ChaosDamageAsPortionOfColdDamageUnique__1 | non_skill_base_cold_damage_%_to_gain_as_chaos": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "non_skill_base_cold_damage_%_to_gain_as_chaos"
+   ]
+  ],
+  "ChaosDamageAsPortionOfFireDamageUnique__1 | non_skill_base_fire_damage_%_to_gain_as_chaos": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "non_skill_base_fire_damage_%_to_gain_as_chaos"
+   ]
+  ],
+  "ChaosDamageAsPortionOfLightningDamageUnique__1 | non_skill_base_lightning_damage_%_to_gain_as_chaos": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "non_skill_base_lightning_damage_%_to_gain_as_chaos"
+   ]
+  ],
+  "ChaosDamageIncreasedPerIntUniqueJewel2 | local_jewel_effect_base_radius": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "chaos_damage_+%"
+   ]
+  ],
+  "ChaosDamageIncreasedPerIntUniqueJewel2 | local_unique_jewel_chaos_damage_+%_per_10_int_in_radius": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "chaos_damage_+%"
+   ]
+  ],
+  "ChaosDamageJewel | chaos_damage_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "chaos_damage_+%"
+   ]
+  ],
+  "ChaosGemCastSpeedJewel | cast_speed_for_chaos_skills_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "cast_speed_for_chaos_skills_+%"
+   ]
+  ],
+  "ChaosResistanceJewel | base_chaos_damage_resistance_%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "base_chaos_damage_resistance_%"
+   ]
+  ],
+  "ChaosResistancePerPoisonOnSelfUnique__1 | chaos_damage_resistance_%_per_poison_stack": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "chaos_damage_resistance_%_per_poison_stack"
+   ]
+  ],
+  "ChillAndShockEffectOnYouJewel | shocked_chilled_effect_on_self_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "shocked_chilled_effect_on_self_+%"
+   ]
+  ],
+  "ChillEffectOnYouJewel | chill_effectiveness_on_self_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "chill_effectiveness_on_self_+%"
+   ]
+  ],
+  "ClawAttackSpeedJewel | claw_attack_speed_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "claw_attack_speed_+%"
+   ]
+  ],
+  "ClawDamageJewel | claw_damage_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "claw_damage_+%"
+   ]
+  ],
+  "ClawPhysDamageAndEvasionPerDexUniqueJewel47 | local_jewel_effect_base_radius": [
+   [
+    6230,
+    "Int",
+    false
+   ],
+   [
+    "unarmed_melee_physical_damage_+%",
+    "evasion_rating_+%",
+    "physical_claw_damage_+%"
+   ]
+  ],
+  "ClawPhysDamageAndEvasionPerDexUniqueJewel47 | local_unique_jewel_claw_physical_damage_+%_per_X_dex_in_radius": [
+   [
+    6230,
+    "Int",
+    false
+   ],
+   [
+    "physical_claw_damage_+%"
+   ]
+  ],
+  "ClawPhysDamageAndEvasionPerDexUniqueJewel47 | local_unique_jewel_evasion_rating_+%_per_X_dex_in_radius": [
+   [
+    6230,
+    "Int",
+    false
+   ],
+   [
+    "evasion_rating_+%"
+   ]
+  ],
+  "ClawPhysDamageAndEvasionPerDexUniqueJewel47 | local_unique_jewel_unarmed_damage_+%_per_X_dex_in_radius": [
+   [
+    6230,
+    "Int",
+    false
+   ],
+   [
+    "unarmed_melee_physical_damage_+%"
+   ]
+  ],
+  "ColdAndPhysicalNodesInRadiusSwapPropertiesUniqueJewel48_ | local_jewel_effect_base_radius": [
+   [
+    6230,
+    "Int",
+    false
+   ],
+   [
+    "physical_damage_+%",
+    "cold_damage_+%",
+    "cold_attack_damage_+%",
+    "physical_attack_damage_+%"
+   ]
+  ],
+  "ColdAndPhysicalNodesInRadiusSwapPropertiesUniqueJewel48_ | local_unique_jewel_cold_damage_increases_applies_to_physical_damage": [
+   [
+    13511,
+    "Int",
+    false
+   ],
+   [
+    "cold_damage_+%",
+    "physical_damage_+%"
+   ]
+  ],
+  "ColdAndPhysicalNodesInRadiusSwapPropertiesUniqueJewel48_ | local_unique_jewel_physical_damage_increases_applies_to_cold_damage": [
+   [
+    6230,
+    "Int",
+    false
+   ],
+   [
+    "physical_damage_+%",
+    "cold_damage_+%",
+    "cold_attack_damage_+%",
+    "physical_attack_damage_+%"
+   ]
+  ],
+  "ColdCritChanceJewel | cold_critical_strike_chance_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "cold_critical_strike_chance_+%"
+   ]
+  ],
+  "ColdCritMultiplier | cold_critical_strike_multiplier_+": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "cold_critical_strike_multiplier_+"
+   ]
+  ],
+  "ColdDamageJewel | cold_damage_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "cold_damage_+%"
+   ]
+  ],
+  "ColdGemCastSpeedJewel | cast_speed_for_cold_skills_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "cast_speed_for_cold_skills_+%"
+   ]
+  ],
+  "ColdLightningResistanceJewel | cold_and_lightning_damage_resistance_%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "cold_and_lightning_damage_resistance_%"
+   ]
+  ],
+  "ColdResistAlsoGrantsFrenzyChargeOnKillJewelUnique__1 | local_jewel_effect_base_radius": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "add_frenzy_charge_on_kill_%_chance"
+   ]
+  ],
+  "ColdResistAlsoGrantsFrenzyChargeOnKillJewelUnique__1 | local_unique_jewel_cold_resistance_also_grants_frenzy_charge_on_kill_chance": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "add_frenzy_charge_on_kill_%_chance"
+   ]
+  ],
+  "ColdResistConvertedToDodgeChanceScaledJewelUnique__1 | dummy_stat_display_nothing": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "dummy_stat_display_nothing"
+   ]
+  ],
+  "ColdResistanceJewel | base_cold_damage_resistance_%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "base_cold_damage_resistance_%"
+   ]
+  ],
+  "CorruptThresholdLifeLeechUsesChaosDamageUniqueCorruptedJewel10 | dummy_stat_display_nothing": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "dummy_stat_display_nothing"
+   ]
+  ],
+  "CorruptThresholdPhysBypassesESUniqueCorruptedJewel12 | dummy_stat_display_nothing": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "dummy_stat_display_nothing"
+   ]
+  ],
+  "CorruptThresholdSoulEaterOnVaalSkillUseUniqueCorruptedJewel11 | gain_soul_eater_with_equipped_corrupted_items_on_vaal_skill_use_ms": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "gain_soul_eater_with_equipped_corrupted_items_on_vaal_skill_use_ms"
+   ]
+  ],
+  "CorruptedMagicJewelModEffectUnique__1 | local_unique_jewel_passive_jewel_socket_mod_effect_+%_with_corrupted_magic_jewel_socketed": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "attack_damage_+%"
+   ]
+  ],
+  "CritChanceWithAxeJewel | axe_critical_strike_chance_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "axe_critical_strike_chance_+%"
+   ]
+  ],
+  "CritChanceWithBowJewel | bow_critical_strike_chance_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "bow_critical_strike_chance_+%"
+   ]
+  ],
+  "CritChanceWithClawJewel | claw_critical_strike_chance_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "claw_critical_strike_chance_+%"
+   ]
+  ],
+  "CritChanceWithDaggerJewel | dagger_critical_strike_chance_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "dagger_critical_strike_chance_+%"
+   ]
+  ],
+  "CritChanceWithMaceJewel | mace_critical_strike_chance_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "mace_critical_strike_chance_+%"
+   ]
+  ],
+  "CritChanceWithStaffJewel | quarterstaff_critical_strike_chance_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "quarterstaff_critical_strike_chance_+%"
+   ]
+  ],
+  "CritChanceWithSwordJewel | sword_critical_strike_chance_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "sword_critical_strike_chance_+%"
+   ]
+  ],
+  "CritChanceWithWandJewel | wand_critical_strike_chance_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "wand_critical_strike_chance_+%"
+   ]
+  ],
+  "CritMultiplierWithAxeJewel | axe_critical_strike_multiplier_+": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "axe_critical_strike_multiplier_+"
+   ]
+  ],
+  "CritMultiplierWithBowJewel | bow_critical_strike_multiplier_+": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "bow_critical_strike_multiplier_+"
+   ]
+  ],
+  "CritMultiplierWithClawJewel | claw_critical_strike_multiplier_+": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "claw_critical_strike_multiplier_+"
+   ]
+  ],
+  "CritMultiplierWithDaggerJewel | critical_strike_multiplier_with_dagger_+": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "critical_strike_multiplier_with_dagger_+"
+   ]
+  ],
+  "CritMultiplierWithMaceJewel | mace_critical_strike_multiplier_+": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "mace_critical_strike_multiplier_+"
+   ]
+  ],
+  "CritMultiplierWithStaffJewel | quarterstaff_critical_strike_multiplier_+": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "quarterstaff_critical_strike_multiplier_+"
+   ]
+  ],
+  "CritMultiplierWithSwordJewel | sword_critical_strike_multiplier_+": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "sword_critical_strike_multiplier_+"
+   ]
+  ],
+  "CritMultiplierWithWandJewel_ | wand_critical_strike_multiplier_+": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "wand_critical_strike_multiplier_+"
+   ]
+  ],
+  "CriticalStrikeChanceJewel | critical_strike_chance_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "critical_strike_chance_+%"
+   ]
+  ],
+  "CriticalStrikeChancePerStackableJewelUnique__1 | critical_strike_chance_+%_per_stackable_unique_jewel": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "critical_strike_chance_+%_per_stackable_unique_jewel",
+    "count"
+   ]
+  ],
+  "CriticalStrikeChancePerStackableJewelUnique__1 | number_of_stackable_unique_jewels": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "count",
+    "declared count"
+   ]
+  ],
+  "CriticalStrikeMultiplierJewel | base_critical_strike_multiplier_+": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "base_critical_strike_multiplier_+"
+   ]
+  ],
+  "CurseCastSpeedJewel_ | curse_cast_speed_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "curse_cast_speed_+%"
+   ]
+  ],
+  "CurseEffectOnYouJewel | curse_effect_on_self_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "curse_effect_on_self_+%"
+   ]
+  ],
+  "CurseEffectivenessUniqueJewel45 | curse_effect_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "curse_effect_+%"
+   ]
+  ],
+  "CurseRadiusJewel | curse_area_of_effect_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "curse_area_of_effect_+%"
+   ]
+  ],
+  "DaggerAttackSpeedJewel | dagger_attack_speed_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "dagger_attack_speed_+%"
+   ]
+  ],
+  "DaggerDamageJewel | dagger_damage_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "dagger_damage_+%"
+   ]
+  ],
+  "DamageJewel | damage_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "damage_+%"
+   ]
+  ],
+  "DamageOverTimeJewel | damage_over_time_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "damage_over_time_+%"
+   ]
+  ],
+  "DamageOverTimeUnique___1 | damage_over_time_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "damage_over_time_+%"
+   ]
+  ],
+  "DamageTakenOnFullESUniqueCorruptedJewel15 | damage_taken_+%_while_es_full": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "damage_taken_+%_while_es_full"
+   ]
+  ],
+  "DamageTakenUniqueJewel24 | base_damage_taken_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "base_damage_taken_+%"
+   ]
+  ],
+  "DexterityAndIntelligenceGiveStrengthMeleeBonusInRadiusUniqueJewel55 | local_jewel_effect_base_radius": [
+   null,
+   ""
+  ],
+  "DexterityAndIntelligenceGiveStrengthMeleeBonusInRadiusUniqueJewel55 | local_unique_jewel_dex_and_int_apply_to_str_melee_damage_bonus_in_radius": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "local_unique_jewel_dex_and_int_apply_to_str_melee_damage_bonus_in_radius"
+   ]
+  ],
+  "DexterityIntelligenceJewel | additional_dexterity_and_intelligence": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "additional_dexterity_and_intelligence"
+   ]
+  ],
+  "DexterityJewel | additional_dexterity": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "additional_dexterity"
+   ]
+  ],
+  "DexterityUniqueJewel13 | additional_dexterity": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "additional_dexterity"
+   ]
+  ],
+  "DexterityUniqueJewel36 | additional_dexterity": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "additional_dexterity"
+   ]
+  ],
+  "DualWieldingAttackSpeedJewel | attack_speed_while_dual_wielding_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "attack_speed_while_dual_wielding_+%"
+   ]
+  ],
+  "DualWieldingCastSpeedJewel | cast_speed_while_dual_wielding_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "cast_speed_while_dual_wielding_+%"
+   ]
+  ],
+  "DualWieldingCritChanceJewel | critical_strike_chance_while_dual_wielding_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "critical_strike_chance_while_dual_wielding_+%"
+   ]
+  ],
+  "DualWieldingCritMultiplierJewel | global_critical_strike_multiplier_while_dual_wielding_+": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "global_critical_strike_multiplier_while_dual_wielding_+"
+   ]
+  ],
+  "DualWieldingMeleeDamageJewel | damage_while_dual_wielding_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "damage_while_dual_wielding_+%"
+   ]
+  ],
+  "DualWieldingSpellBlockForJewel | dummy_stat_display_nothing": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "dummy_stat_display_nothing"
+   ]
+  ],
+  "DualWieldingSpellDamageJewel_ | spell_damage_+%_while_dual_wielding": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "spell_damage_+%_while_dual_wielding"
+   ]
+  ],
+  "ElementalCritChanceJewel | elemental_critical_strike_chance_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "elemental_critical_strike_chance_+%"
+   ]
+  ],
+  "ElementalCritMultiplier | elemental_critical_strike_multiplier_+": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "elemental_critical_strike_multiplier_+"
+   ]
+  ],
+  "ElementalDamageUniqueJewel10 | elemental_damage_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "elemental_damage_+%"
+   ]
+  ],
+  "ElementalDamageUniqueJewel_1 | elemental_damage_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "elemental_damage_+%"
+   ]
+  ],
+  "ElementalHitDisableColdUniqueJewel_1 | local_jewel_effect_base_radius": [
+   [
+    15484,
+    "Int",
+    false
+   ],
+   [
+    "elemental_hit_deals_50%_less_cold_damage",
+    "elemental_hit_cannot_roll_cold_damage"
+   ]
+  ],
+  "ElementalHitDisableColdUniqueJewel_1 | local_unique_jewel_elemental_hit_50%_less_cold_damage_per_40_str_and_int": [
+   [
+    15484,
+    "Int",
+    false
+   ],
+   [
+    "elemental_hit_deals_50%_less_cold_damage"
+   ]
+  ],
+  "ElementalHitDisableColdUniqueJewel_1 | local_unique_jewel_elemental_hit_cannot_roll_cold_damage_with_40_int_+_str_in_radius": [
+   [
+    15484,
+    "Int",
+    false
+   ],
+   [
+    "elemental_hit_cannot_roll_cold_damage"
+   ]
+  ],
+  "ElementalHitDisableFireUniqueJewel_1 | local_jewel_effect_base_radius": [
+   null,
+   ""
+  ],
+  "ElementalHitDisableFireUniqueJewel_1 | local_unique_jewel_elemental_hit_50%_less_fire_damage_per_40_int_and_dex": [
+   null,
+   ""
+  ],
+  "ElementalHitDisableFireUniqueJewel_1 | local_unique_jewel_elemental_hit_cannot_roll_fire_damage_with_40_int_+_dex_in_radius": [
+   null,
+   ""
+  ],
+  "ElementalHitDisableLightningUniqueJewel_1 | local_jewel_effect_base_radius": [
+   null,
+   ""
+  ],
+  "ElementalHitDisableLightningUniqueJewel_1 | local_unique_jewel_elemental_hit_50%_less_lightning_damage_per_40_str_and_dex": [
+   [
+    15484,
+    "Str",
+    false
+   ],
+   [
+    "elemental_hit_deals_50%_less_lightning_damage"
+   ]
+  ],
+  "ElementalHitDisableLightningUniqueJewel_1 | local_unique_jewel_elemental_hit_cannot_roll_lightning_damage_with_40_dex_+_str_in_radius": [
+   [
+    15484,
+    "Str",
+    false
+   ],
+   [
+    "elemental_hit_cannot_roll_lightning_damage"
+   ]
+  ],
+  "EnduranceChargeDurationJewel | endurance_charge_duration_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "endurance_charge_duration_+%"
+   ]
+  ],
+  "EnergyShieldAndManaJewel | maximum_energy_shield_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "maximum_energy_shield_+%"
+   ]
+  ],
+  "EnergyShieldAndManaJewel | maximum_mana_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "maximum_mana_+%"
+   ]
+  ],
+  "EnergyShieldDelayJewel | energy_shield_delay_-%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "energy_shield_delay_-%"
+   ]
+  ],
+  "EnergyShieldInRadiusIncreasesArmourUniqueJewel50 | local_jewel_effect_base_radius": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "physical_damage_reduction_rating_+%",
+    "maximum_energy_shield_+%"
+   ]
+  ],
+  "EnergyShieldInRadiusIncreasesArmourUniqueJewel50 | local_unique_jewel_energy_shield_increases_applies_to_armour_doubled": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "physical_damage_reduction_rating_+%",
+    "maximum_energy_shield_+%"
+   ]
+  ],
+  "EnergyShieldJewel | maximum_energy_shield_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "maximum_energy_shield_+%"
+   ]
+  ],
+  "EnergyShieldLostOnKillPercentageUniqueCorruptedJewel14 | maximum_energy_shield_%_lost_on_kill": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "maximum_energy_shield_%_lost_on_kill"
+   ]
+  ],
+  "EnergyShieldOnHitJewel | energy_shield_gain_per_target": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "energy_shield_gain_per_target"
+   ]
+  ],
+  "EnergyShieldRateJewel | energy_shield_recharge_rate_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "energy_shield_recharge_rate_+%"
+   ]
+  ],
+  "EvasionEnergyShieldJewel | evasion_rating_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "evasion_rating_+%"
+   ]
+  ],
+  "EvasionEnergyShieldJewel | maximum_energy_shield_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "maximum_energy_shield_+%"
+   ]
+  ],
+  "FasterAilmentDamageJewel | damaging_ailments_deal_damage_+%_faster": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "damaging_ailments_deal_damage_+%_faster"
+   ]
+  ],
+  "FireColdResistanceJewel | fire_and_cold_damage_resistance_%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "fire_and_cold_damage_resistance_%"
+   ]
+  ],
+  "FireCritChanceJewel | fire_critical_strike_chance_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "fire_critical_strike_chance_+%"
+   ]
+  ],
+  "FireCritMultiplier | fire_critical_strike_multiplier_+": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "fire_critical_strike_multiplier_+"
+   ]
+  ],
+  "FireDamageJewel | fire_damage_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "fire_damage_+%"
+   ]
+  ],
+  "FireDamagePerBuffUniqueJewel17 | maximum_added_fire_attack_damage_per_active_buff": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "maximum_added_fire_attack_damage_per_active_buff"
+   ]
+  ],
+  "FireDamagePerBuffUniqueJewel17 | minimum_added_fire_attack_damage_per_active_buff": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "minimum_added_fire_attack_damage_per_active_buff"
+   ]
+  ],
+  "FireGemCastSpeedJewel | cast_speed_for_fire_skills_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "cast_speed_for_fire_skills_+%"
+   ]
+  ],
+  "FireLightningResistanceJewel | fire_and_lightning_damage_resistance_%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "fire_and_lightning_damage_resistance_%"
+   ]
+  ],
+  "FireResistAlsoGrantsEnduranceChargeOnKillJewelUnique__1 | local_jewel_effect_base_radius": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "endurance_charge_on_kill_%"
+   ]
+  ],
+  "FireResistAlsoGrantsEnduranceChargeOnKillJewelUnique__1 | local_unique_jewel_fire_resistance_also_grants_endurance_charge_on_kill_chance": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "endurance_charge_on_kill_%"
+   ]
+  ],
+  "FireResistConvertedToBlockChanceScaledJewelUnique__1_ | local_unique_jewel_fire_resistance_also_grants_block_chance_scaled_%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "monster_base_block_%"
+   ]
+  ],
+  "FireResistanceJewel | base_fire_damage_resistance_%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "base_fire_damage_resistance_%"
+   ]
+  ],
+  "FireSpellDamagePerBuffUniqueJewel17 | maximum_added_fire_spell_damage_per_active_buff": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "maximum_added_fire_spell_damage_per_active_buff"
+   ]
+  ],
+  "FireSpellDamagePerBuffUniqueJewel17 | minimum_added_fire_spell_damage_per_active_buff": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "minimum_added_fire_spell_damage_per_active_buff"
+   ]
+  ],
+  "FlaskDurationJewel | flask_duration_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "flask_duration_+%"
+   ]
+  ],
+  "FlaskLifeRecoveryRateUniqueJewel46 | flask_life_to_recover_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "flask_life_to_recover_+%"
+   ]
+  ],
+  "FortifyOnMeleeHitUniqueJewel22 | chance_to_fortify_on_melee_hit_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "chance_to_fortify_on_melee_hit_+%"
+   ]
+  ],
+  "FreezeChanceAndDurationJewel | base_chance_to_freeze_%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "base_chance_to_freeze_%"
+   ]
+  ],
+  "FreezeChanceAndDurationJewel | freeze_duration_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "freeze_duration_+%"
+   ]
+  ],
+  "FreezeDurationJewel | chill_and_freeze_duration_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "chill_and_freeze_duration_+%"
+   ]
+  ],
+  "FrenzyChargeDurationJewel | base_frenzy_charge_duration_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "base_frenzy_charge_duration_+%"
+   ]
+  ],
+  "GolemArmourRatingUnique__1 | golem_physical_damage_reduction_rating": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "golem_physical_damage_reduction_rating"
+   ]
+  ],
+  "GolemAttackAndCastSpeedUnique__1 | golem_attack_and_cast_speed_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "golem_attack_and_cast_speed_+%"
+   ]
+  ],
+  "GolemBuffEffectUnique__1 | golem_buff_effect_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "golem_buff_effect_+%"
+   ]
+  ],
+  "GolemLargerAggroRadiusUnique__1 | golems_larger_aggro_radius": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "golems_larger_aggro_radius"
+   ]
+  ],
+  "GolemLifeRegenerationUnique__1 | golem_life_regeneration_per_minute_%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "golem_life_regeneration_per_minute_%"
+   ]
+  ],
+  "GolemLifeUnique__1 | golem_maximum_life_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "golem_maximum_life_+%"
+   ]
+  ],
+  "GolemPerPrimordialJewel | number_of_golems_allowed_with_3_primordial_jewels": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "number_of_golems_allowed_with_3_primordial_jewels"
+   ]
+  ],
+  "GolemSkillsCooldownRecoveryUnique__1 | golem_skill_cooldown_recovery_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "golem_skill_cooldown_recovery_+%"
+   ]
+  ],
+  "GolemsSkillsCooldownRecoveryUnique__1_ | golem_cooldown_recovery_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "golem_cooldown_recovery_+%"
+   ]
+  ],
+  "GroundSlamThresholdUnique__1 | local_jewel_effect_base_radius": [
+   null,
+   ""
+  ],
+  "GroundSlamThresholdUnique__1 | local_unique_jewel_ground_slam_angle_+%_with_50_str_in_radius": [
+   [
+    15484,
+    "Str",
+    false
+   ],
+   [
+    "ground_slam_angle_+%"
+   ]
+  ],
+  "GroundSlamThresholdUnique__2 | local_unique_jewel_ground_slam_chance_to_gain_endurance_charge_%_on_stun_with_50_str_in_radius": [
+   [
+    15484,
+    "Str",
+    false
+   ],
+   [
+    "ground_slam_chance_to_gain_endurance_charge_%_on_stun"
+   ]
+  ],
+  "HistoricAbyssJewelAttributesGrantExtraAllAttributes | local_historic_abyss_jewel_conquered_attribute_passives_grant_all_attributes": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "local_historic_abyss_jewel_conquered_attribute_passives_grant_all_attributes"
+   ]
+  ],
+  "HistoricAbyssJewelAttributesGrantExtraDexterity | local_historic_abyss_jewel_conquered_attribute_passives_grant_dexterity": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "local_historic_abyss_jewel_conquered_attribute_passives_grant_dexterity"
+   ]
+  ],
+  "HistoricAbyssJewelAttributesGrantExtraIntelligence | local_historic_abyss_jewel_conquered_attribute_passives_grant_intelligence": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "local_historic_abyss_jewel_conquered_attribute_passives_grant_intelligence"
+   ]
+  ],
+  "HistoricAbyssJewelAttributesGrantExtraStrength | local_historic_abyss_jewel_conquered_attribute_passives_grant_strength": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "local_historic_abyss_jewel_conquered_attribute_passives_grant_strength"
+   ]
+  ],
+  "HistoricAbyssJewelAttributesGrantExtraTribute | local_historic_abyss_jewel_conquered_attribute_passives_grant_tribute": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "local_historic_abyss_jewel_conquered_attribute_passives_grant_tribute"
+   ]
+  ],
+  "HistoricAbyssJewelSmallGrantArmourIncrease | local_historic_abyss_jewel_conquered_small_passives_grant_armour_rating_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "local_historic_abyss_jewel_conquered_small_passives_grant_armour_rating_+%"
+   ]
+  ],
+  "HistoricAbyssJewelSmallGrantAttackDamageIncrease | local_historic_abyss_jewel_conquered_small_passives_grant_attack_damage_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "local_historic_abyss_jewel_conquered_small_passives_grant_attack_damage_+%"
+   ]
+  ],
+  "HistoricAbyssJewelSmallGrantChaosDamageIncrease | local_historic_abyss_jewel_conquered_small_passives_grant_chaos_damage_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "local_historic_abyss_jewel_conquered_small_passives_grant_chaos_damage_+%"
+   ]
+  ],
+  "HistoricAbyssJewelSmallGrantElementalAilmentThresholdIncrease | local_historic_abyss_jewel_conquered_small_passives_grant_ailment_threshold_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "local_historic_abyss_jewel_conquered_small_passives_grant_ailment_threshold_+%"
+   ]
+  ],
+  "HistoricAbyssJewelSmallGrantElementalDamageIncrease | local_historic_abyss_jewel_conquered_small_passives_grant_elemental_damage_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "local_historic_abyss_jewel_conquered_small_passives_grant_elemental_damage_+%"
+   ]
+  ],
+  "HistoricAbyssJewelSmallGrantEnergyShieldIncrease | local_historic_abyss_jewel_conquered_small_passives_grant_energy_shield_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "local_historic_abyss_jewel_conquered_small_passives_grant_energy_shield_+%"
+   ]
+  ],
+  "HistoricAbyssJewelSmallGrantEvasionRatingIncrease | local_historic_abyss_jewel_conquered_small_passives_grant_evasion_rating_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "local_historic_abyss_jewel_conquered_small_passives_grant_evasion_rating_+%"
+   ]
+  ],
+  "HistoricAbyssJewelSmallGrantLifeRegenerationRateIncrease | local_historic_abyss_jewel_conquered_small_passives_grant_life_regen_rate_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "local_historic_abyss_jewel_conquered_small_passives_grant_life_regen_rate_+%"
+   ]
+  ],
+  "HistoricAbyssJewelSmallGrantManaRegenerationRateIncrease | local_historic_abyss_jewel_conquered_small_passives_grant_mana_regen_rate_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "local_historic_abyss_jewel_conquered_small_passives_grant_mana_regen_rate_+%"
+   ]
+  ],
+  "HistoricAbyssJewelSmallGrantMinionDamageIncrease | local_historic_abyss_jewel_conquered_small_passives_grant_minions_deal_increased_damage_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "local_historic_abyss_jewel_conquered_small_passives_grant_minions_deal_increased_damage_+%"
+   ]
+  ],
+  "HistoricAbyssJewelSmallGrantPhysicalDamageIncrease | local_historic_abyss_jewel_conquered_small_passives_grant_physical_damage_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "local_historic_abyss_jewel_conquered_small_passives_grant_physical_damage_+%"
+   ]
+  ],
+  "HistoricAbyssJewelSmallGrantSpellDamageIncrease | local_historic_abyss_jewel_conquered_small_passives_grant_spell_damage_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "local_historic_abyss_jewel_conquered_small_passives_grant_spell_damage_+%"
+   ]
+  ],
+  "HistoricAbyssJewelSmallGrantStunThresholdIncrease | local_historic_abyss_jewel_conquered_small_passives_grant_stun_threshold_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "local_historic_abyss_jewel_conquered_small_passives_grant_stun_threshold_+%"
+   ]
+  ],
+  "IgniteChanceAndDurationJewel | base_chance_to_ignite_%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "base_chance_to_ignite_%"
+   ]
+  ],
+  "IgniteChanceAndDurationJewel | ignite_duration_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "ignite_duration_+%"
+   ]
+  ],
+  "IgniteDurationJewel | ignite_duration_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "ignite_duration_+%"
+   ]
+  ],
+  "IgniteDurationOnYouJewel | base_self_ignite_duration_-%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "base_self_ignite_duration_-%"
+   ]
+  ],
+  "IncreasedAccuracyJewel | accuracy_rating": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "accuracy_rating"
+   ]
+  ],
+  "IncreasedArmourJewel | physical_damage_reduction_rating_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "physical_damage_reduction_rating_+%"
+   ]
+  ],
+  "IncreasedArmourWhileBleedingUnique__1 | armour_+%_while_bleeding": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "armour_+%_while_bleeding"
+   ]
+  ],
+  "IncreasedAuraEffectUniqueJewel45 | non_curse_aura_effect_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "non_curse_aura_effect_+%"
+   ]
+  ],
+  "IncreasedChanceToIgniteUnique__1 | base_chance_to_ignite_%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "base_chance_to_ignite_%"
+   ]
+  ],
+  "IncreasedChaosDamageUniqueCorruptedJewel2 | chaos_damage_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "chaos_damage_+%"
+   ]
+  ],
+  "IncreasedChaosDamageUnique__3 | chaos_damage_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "chaos_damage_+%"
+   ]
+  ],
+  "IncreasedCorruptedGemExperienceUniqueCorruptedJewel9 | corrupted_gem_experience_gain_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "corrupted_gem_experience_gain_+%"
+   ]
+  ],
+  "IncreasedDamageIfGolemSummonedRecently__1 | damage_+%_if_golem_summoned_in_past_8_seconds": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "damage_+%_if_golem_summoned_in_past_8_seconds"
+   ]
+  ],
+  "IncreasedDamagePerCurseOnSelfCorruptedJewel13_ | damage_+%_per_active_curse_on_self": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "damage_+%_per_active_curse_on_self"
+   ]
+  ],
+  "IncreasedDamagePerCurseOnSelfUniqueCorruptedJewel8 | damage_+%_per_active_curse_on_self": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "damage_+%_per_active_curse_on_self"
+   ]
+  ],
+  "IncreasedDamagePerLevelDifferenceAgainstHigherLevelEnemiesUnique___1 | damage_+%_for_each_level_the_enemy_is_higher_than_you": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "damage_+%_for_each_level_the_enemy_is_higher_than_you"
+   ]
+  ],
+  "IncreasedDamagePerMagicItemJewel25 | damage_+%_per_equipped_magic_item": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "damage_+%_per_equipped_magic_item"
+   ]
+  ],
+  "IncreasedDamagePerStackableJewelUnique__1 | elemental_damage_+%_per_stackable_unique_jewel": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "elemental_damage_+%_per_stackable_unique_jewel",
+    "count"
+   ]
+  ],
+  "IncreasedDamagePerStackableJewelUnique__1 | number_of_stackable_unique_jewels": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "count",
+    "declared count"
+   ]
+  ],
+  "IncreasedDamageToChilledEnemies1 | hit_damage_+%_vs_chilled_enemies": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "hit_damage_+%_vs_chilled_enemies"
+   ]
+  ],
+  "IncreasedDamageWhileLeechingLifeUniqueJewel19 | damage_+%_while_leeching": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "damage_+%_while_leeching"
+   ]
+  ],
+  "IncreasedDefensesJewel | global_armour_evasion_energy_shield_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "global_armour_evasion_energy_shield_+%"
+   ]
+  ],
+  "IncreasedEnergyShieldJewel_ | base_maximum_energy_shield": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "base_maximum_energy_shield"
+   ]
+  ],
+  "IncreasedEvasionJewel | evasion_rating_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "evasion_rating_+%"
+   ]
+  ],
+  "IncreasedFlaskEffectUniqueJewel45 | flask_effect_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "flask_effect_+%"
+   ]
+  ],
+  "IncreasedGolemDamageIfGolemSummonedRecentlyUnique__1 | golem_damage_+%_if_summoned_in_past_8_seconds": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "golem_damage_+%_if_summoned_in_past_8_seconds"
+   ]
+  ],
+  "IncreasedGolemDamageIfGolemSummonedRecently__1_ | golem_damage_+%_if_summoned_in_past_8_seconds": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "golem_damage_+%_if_summoned_in_past_8_seconds"
+   ]
+  ],
+  "IncreasedGolemDamagePerGolemUnique__1 | golem_damage_+%_per_active_golem_type": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "golem_damage_+%_per_active_golem_type"
+   ]
+  ],
+  "IncreasedLifeAndManaJewel | base_maximum_life": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "base_maximum_life"
+   ]
+  ],
+  "IncreasedLifeAndManaJewel | base_maximum_mana": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "base_maximum_mana"
+   ]
+  ],
+  "IncreasedLifeJewel | base_maximum_life": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "base_maximum_life"
+   ]
+  ],
+  "IncreasedManaJewel | base_maximum_mana": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "base_maximum_mana"
+   ]
+  ],
+  "IncreasedManaRegenJewel | mana_regeneration_rate_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "mana_regeneration_rate_+%"
+   ]
+  ],
+  "IncreasedMeleeWeaponAndUnarmedRangeUniqueJewel42 | melee_range_+": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "melee_range_+"
+   ]
+  ],
+  "InfernalCryThresholdJewel | dummy_stat_display_nothing": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "dummy_stat_display_nothing"
+   ]
+  ],
+  "InfernalCryThresholdJewel | local_jewel_disable_combust_with_40_strength_in_radius": [
+   [
+    15484,
+    "Str",
+    false
+   ],
+   [
+    "combust_is_disabled"
+   ]
+  ],
+  "InfernalCryThresholdJewel | local_jewel_effect_base_radius": [
+   null,
+   ""
+  ],
+  "IntelligenceJewel | additional_intelligence": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "additional_intelligence"
+   ]
+  ],
+  "IntelligenceUniqueJewel11 | additional_intelligence": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "additional_intelligence"
+   ]
+  ],
+  "IntelligenceUniqueJewel35 | additional_intelligence": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "additional_intelligence"
+   ]
+  ],
+  "ItemLimitUniqueCorruptedJewel10 | dummy_stat_display_nothing": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "dummy_stat_display_nothing"
+   ]
+  ],
+  "ItemLimitUniqueCorruptedJewel11 | dummy_stat_display_nothing": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "dummy_stat_display_nothing"
+   ]
+  ],
+  "ItemLimitUniqueCorruptedJewel12_ | dummy_stat_display_nothing": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "dummy_stat_display_nothing"
+   ]
+  ],
+  "ItemLimitUniqueCorruptedJewel13 | dummy_stat_display_nothing": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "dummy_stat_display_nothing"
+   ]
+  ],
+  "ItemLimitUniqueCorruptedJewel7 | dummy_stat_display_nothing": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "dummy_stat_display_nothing"
+   ]
+  ],
+  "ItemLimitUniqueCorruptedJewel8 | dummy_stat_display_nothing": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "dummy_stat_display_nothing"
+   ]
+  ],
+  "ItemLimitUniqueCorruptedJewel9 | dummy_stat_display_nothing": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "dummy_stat_display_nothing"
+   ]
+  ],
+  "ItemLimitUniqueJewel10 | local_is_survival_jewel": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "local_is_survival_jewel"
+   ]
+  ],
+  "ItemLimitUniqueJewel14 | dummy_stat_display_nothing": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "dummy_stat_display_nothing"
+   ]
+  ],
+  "ItemLimitUniqueJewel15 | dummy_stat_display_nothing": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "dummy_stat_display_nothing"
+   ]
+  ],
+  "ItemLimitUniqueJewel17 | dummy_stat_display_nothing": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "dummy_stat_display_nothing"
+   ]
+  ],
+  "ItemLimitUniqueJewel18 | dummy_stat_display_nothing": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "dummy_stat_display_nothing"
+   ]
+  ],
+  "ItemLimitUniqueJewel20 | dummy_stat_display_nothing": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "dummy_stat_display_nothing"
+   ]
+  ],
+  "ItemLimitUniqueJewel25 | dummy_stat_display_nothing": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "dummy_stat_display_nothing"
+   ]
+  ],
+  "ItemLimitUniqueJewel26 | dummy_stat_display_nothing": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "dummy_stat_display_nothing"
+   ]
+  ],
+  "ItemLimitUniqueJewel30 | dummy_stat_display_nothing": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "dummy_stat_display_nothing"
+   ]
+  ],
+  "ItemLimitUniqueJewel32 | dummy_stat_display_nothing": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "dummy_stat_display_nothing"
+   ]
+  ],
+  "ItemLimitUniqueJewel33 | dummy_stat_display_nothing": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "dummy_stat_display_nothing"
+   ]
+  ],
+  "ItemLimitUniqueJewel4 | dummy_stat_display_nothing": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "dummy_stat_display_nothing"
+   ]
+  ],
+  "ItemLimitUniqueJewel41 | dummy_stat_display_nothing": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "dummy_stat_display_nothing"
+   ]
+  ],
+  "ItemLimitUniqueJewel42 | dummy_stat_display_nothing": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "dummy_stat_display_nothing"
+   ]
+  ],
+  "ItemLimitUniqueJewel43 | dummy_stat_display_nothing": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "dummy_stat_display_nothing"
+   ]
+  ],
+  "ItemLimitUniqueJewel44 | dummy_stat_display_nothing": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "dummy_stat_display_nothing"
+   ]
+  ],
+  "ItemLimitUniqueJewel45 | dummy_stat_display_nothing": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "dummy_stat_display_nothing"
+   ]
+  ],
+  "ItemLimitUniqueJewel46 | dummy_stat_display_nothing": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "dummy_stat_display_nothing"
+   ]
+  ],
+  "ItemLimitUniqueJewel8 | local_is_survival_jewel": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "local_is_survival_jewel"
+   ]
+  ],
+  "ItemLimitUniqueJewel9 | local_is_survival_jewel": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "local_is_survival_jewel"
+   ]
+  ],
+  "ItemLimitUnique_29 | dummy_stat_display_nothing": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "dummy_stat_display_nothing"
+   ]
+  ],
+  "ItemLimitUnique_30 | dummy_stat_display_nothing": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "dummy_stat_display_nothing"
+   ]
+  ],
+  "ItemLimitUnique_31 | dummy_stat_display_nothing": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "dummy_stat_display_nothing"
+   ]
+  ],
+  "ItemLimitUnique_32 | dummy_stat_display_nothing": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "dummy_stat_display_nothing"
+   ]
+  ],
+  "ItemLimitUnique_33 | dummy_stat_display_nothing": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "dummy_stat_display_nothing"
+   ]
+  ],
+  "ItemLimitUnique_34 | dummy_stat_display_nothing": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "dummy_stat_display_nothing"
+   ]
+  ],
+  "ItemLimitUnique_35 | dummy_stat_display_nothing": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "dummy_stat_display_nothing"
+   ]
+  ],
+  "ItemLimitUnique_36 | dummy_stat_display_nothing": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "dummy_stat_display_nothing"
+   ]
+  ],
+  "ItemLimitUnique_37 | dummy_stat_display_nothing": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "dummy_stat_display_nothing"
+   ]
+  ],
+  "ItemLimitUnique_38 | dummy_stat_display_nothing": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "dummy_stat_display_nothing"
+   ]
+  ],
+  "ItemLimitUnique__1 | dummy_stat_display_nothing": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "dummy_stat_display_nothing"
+   ]
+  ],
+  "ItemLimitUnique__10 | dummy_stat_display_nothing": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "dummy_stat_display_nothing"
+   ]
+  ],
+  "ItemLimitUnique__11 | dummy_stat_display_nothing": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "dummy_stat_display_nothing"
+   ]
+  ],
+  "ItemLimitUnique__12 | dummy_stat_display_nothing": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "dummy_stat_display_nothing"
+   ]
+  ],
+  "ItemLimitUnique__13 | dummy_stat_display_nothing": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "dummy_stat_display_nothing"
+   ]
+  ],
+  "ItemLimitUnique__14 | dummy_stat_display_nothing": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "dummy_stat_display_nothing"
+   ]
+  ],
+  "ItemLimitUnique__15 | dummy_stat_display_nothing": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "dummy_stat_display_nothing"
+   ]
+  ],
+  "ItemLimitUnique__16 | dummy_stat_display_nothing": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "dummy_stat_display_nothing"
+   ]
+  ],
+  "ItemLimitUnique__17 | dummy_stat_display_nothing": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "dummy_stat_display_nothing"
+   ]
+  ],
+  "ItemLimitUnique__18 | dummy_stat_display_nothing": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "dummy_stat_display_nothing"
+   ]
+  ],
+  "ItemLimitUnique__2 | dummy_stat_display_nothing": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "dummy_stat_display_nothing"
+   ]
+  ],
+  "ItemLimitUnique__20 | dummy_stat_display_nothing": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "dummy_stat_display_nothing"
+   ]
+  ],
+  "ItemLimitUnique__21 | dummy_stat_display_nothing": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "dummy_stat_display_nothing"
+   ]
+  ],
+  "ItemLimitUnique__22 | dummy_stat_display_nothing": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "dummy_stat_display_nothing"
+   ]
+  ],
+  "ItemLimitUnique__23 | dummy_stat_display_nothing": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "dummy_stat_display_nothing"
+   ]
+  ],
+  "ItemLimitUnique__25 | dummy_stat_display_nothing": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "dummy_stat_display_nothing"
+   ]
+  ],
+  "ItemLimitUnique__26 | dummy_stat_display_nothing": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "dummy_stat_display_nothing"
+   ]
+  ],
+  "ItemLimitUnique__27 | dummy_stat_display_nothing": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "dummy_stat_display_nothing"
+   ]
+  ],
+  "ItemLimitUnique__28 | dummy_stat_display_nothing": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "dummy_stat_display_nothing"
+   ]
+  ],
+  "ItemLimitUnique__3 | dummy_stat_display_nothing": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "dummy_stat_display_nothing"
+   ]
+  ],
+  "ItemLimitUnique__4 | dummy_stat_display_nothing": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "dummy_stat_display_nothing"
+   ]
+  ],
+  "ItemLimitUnique__5 | dummy_stat_display_nothing": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "dummy_stat_display_nothing"
+   ]
+  ],
+  "ItemLimitUnique__6 | dummy_stat_display_nothing": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "dummy_stat_display_nothing"
+   ]
+  ],
+  "ItemLimitUnique__7 | dummy_stat_display_nothing": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "dummy_stat_display_nothing"
+   ]
+  ],
+  "ItemLimitUnique__8 | dummy_stat_display_nothing": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "dummy_stat_display_nothing"
+   ]
+  ],
+  "ItemLimitUnique__9 | dummy_stat_display_nothing": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "dummy_stat_display_nothing"
+   ]
+  ],
+  "ItemLimitUnique___19 | dummy_stat_display_nothing": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "dummy_stat_display_nothing"
+   ]
+  ],
+  "ItemLimitUnique___24 | dummy_stat_display_nothing": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "dummy_stat_display_nothing"
+   ]
+  ],
+  "ItemRarityJewel | base_item_found_rarity_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "base_item_found_rarity_+%"
+   ]
+  ],
+  "JewelDexToInt | local_jewel_effect_base_radius": [
+   [
+    6230,
+    "Int",
+    false
+   ],
+   [
+    "base_dexterity",
+    "base_intelligence"
+   ]
+  ],
+  "JewelDexToInt | local_jewel_nearby_passives_dex_to_int": [
+   [
+    6230,
+    "Int",
+    false
+   ],
+   [
+    "base_dexterity",
+    "base_intelligence"
+   ]
+  ],
+  "JewelDexToIntUniqueJewel11 | local_jewel_effect_base_radius": [
+   [
+    6230,
+    "Int",
+    false
+   ],
+   [
+    "base_dexterity",
+    "base_intelligence"
+   ]
+  ],
+  "JewelDexToIntUniqueJewel11 | local_jewel_nearby_passives_dex_to_int": [
+   [
+    6230,
+    "Int",
+    false
+   ],
+   [
+    "base_dexterity",
+    "base_intelligence"
+   ]
+  ],
+  "JewelDexToStr | local_jewel_effect_base_radius": [
+   [
+    6230,
+    "Int",
+    false
+   ],
+   [
+    "base_dexterity",
+    "base_strength"
+   ]
+  ],
+  "JewelDexToStr | local_jewel_nearby_passives_dex_to_str": [
+   [
+    6230,
+    "Int",
+    false
+   ],
+   [
+    "base_dexterity",
+    "base_strength"
+   ]
+  ],
+  "JewelDexToStrUniqueJewel37 | local_jewel_effect_base_radius": [
+   [
+    6230,
+    "Int",
+    false
+   ],
+   [
+    "base_dexterity",
+    "base_strength"
+   ]
+  ],
+  "JewelDexToStrUniqueJewel37 | local_jewel_nearby_passives_dex_to_str": [
+   [
+    6230,
+    "Int",
+    false
+   ],
+   [
+    "base_dexterity",
+    "base_strength"
+   ]
+  ],
+  "JewelEffectBaseRadiusUnique__1 | local_jewel_effect_base_radius": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "maximum_life_+%"
+   ]
+  ],
+  "JewelIntToDex | local_jewel_effect_base_radius": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "base_dexterity",
+    "display_passive_attribute_text",
+    "base_intelligence"
+   ]
+  ],
+  "JewelIntToDex | local_jewel_nearby_passives_int_to_dex": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "base_dexterity",
+    "display_passive_attribute_text",
+    "base_intelligence"
+   ]
+  ],
+  "JewelIntToDexUniqueJewel36 | local_jewel_effect_base_radius": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "base_dexterity",
+    "display_passive_attribute_text",
+    "base_intelligence"
+   ]
+  ],
+  "JewelIntToDexUniqueJewel36 | local_jewel_nearby_passives_int_to_dex": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "base_dexterity",
+    "display_passive_attribute_text",
+    "base_intelligence"
+   ]
+  ],
+  "JewelIntToStr | local_jewel_effect_base_radius": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "base_strength",
+    "display_passive_attribute_text",
+    "base_intelligence"
+   ]
+  ],
+  "JewelIntToStr | local_jewel_nearby_passives_int_to_str": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "base_strength",
+    "display_passive_attribute_text",
+    "base_intelligence"
+   ]
+  ],
+  "JewelIntToStrUniqueJewel34 | local_jewel_effect_base_radius": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "base_strength",
+    "display_passive_attribute_text",
+    "base_intelligence"
+   ]
+  ],
+  "JewelIntToStrUniqueJewel34 | local_jewel_nearby_passives_int_to_str": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "base_strength",
+    "display_passive_attribute_text",
+    "base_intelligence"
+   ]
+  ],
+  "JewelRadiusImplicit | local_jewel_effect_base_radius": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "maximum_life_+%"
+   ]
+  ],
+  "JewelRadiusImplicitLarge | local_jewel_effect_base_radius": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "maximum_life_+%"
+   ]
+  ],
+  "JewelRadiusImplicitMedium | local_jewel_effect_base_radius": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "maximum_life_+%"
+   ]
+  ],
+  "JewelRingRadiusValuesUnique__1 | local_jewel_variable_ring_radius_value": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "maximum_life_+%"
+   ]
+  ],
+  "JewelRingRadiusValuesUnique__2 | local_jewel_variable_ring_radius_value": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "maximum_life_+%"
+   ]
+  ],
+  "JewelStrToDex | local_jewel_effect_base_radius": [
+   [
+    15484,
+    "Int",
+    false
+   ],
+   [
+    "base_dexterity",
+    "base_strength"
+   ]
+  ],
+  "JewelStrToDex | local_jewel_nearby_passives_str_to_dex": [
+   [
+    15484,
+    "Int",
+    false
+   ],
+   [
+    "base_dexterity",
+    "base_strength"
+   ]
+  ],
+  "JewelStrToDexUniqueJewel13 | local_jewel_effect_base_radius": [
+   [
+    15484,
+    "Int",
+    false
+   ],
+   [
+    "base_dexterity",
+    "base_strength"
+   ]
+  ],
+  "JewelStrToDexUniqueJewel13 | local_jewel_nearby_passives_str_to_dex": [
+   [
+    15484,
+    "Int",
+    false
+   ],
+   [
+    "base_dexterity",
+    "base_strength"
+   ]
+  ],
+  "JewelStrToInt | local_jewel_effect_base_radius": [
+   [
+    15484,
+    "Int",
+    false
+   ],
+   [
+    "base_intelligence",
+    "base_strength"
+   ]
+  ],
+  "JewelStrToInt | local_jewel_nearby_passives_str_to_int": [
+   [
+    15484,
+    "Int",
+    false
+   ],
+   [
+    "base_intelligence",
+    "base_strength"
+   ]
+  ],
+  "JewelStrToIntUniqueJewel35 | local_jewel_effect_base_radius": [
+   [
+    15484,
+    "Int",
+    false
+   ],
+   [
+    "base_intelligence",
+    "base_strength"
+   ]
+  ],
+  "JewelStrToIntUniqueJewel35 | local_jewel_nearby_passives_str_to_int": [
+   [
+    15484,
+    "Int",
+    false
+   ],
+   [
+    "base_intelligence",
+    "base_strength"
+   ]
+  ],
+  "JewelUniqueAllocateDisconnectedPassives | local_jewel_effect_base_radius": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "tree rules"
+   ]
+  ],
+  "JewelUniqueAllocateDisconnectedPassives | local_unique_jewel_nearby_disconnected_passives_can_be_allocated": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "tree rules"
+   ]
+  ],
+  "JewelUniqueAllocateDisconnectedPassivesAroundKeystone | local_jewel_effect_base_radius": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "tree rules"
+   ]
+  ],
+  "JewelUniqueAllocateDisconnectedPassivesAroundKeystone | local_unique_jewel_disconnected_passives_can_be_allocated_around_keystone_hash": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "tree rules"
+   ]
+  ],
+  "KnockbackChanceJewel_ | base_global_chance_to_knockback_%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "base_global_chance_to_knockback_%"
+   ]
+  ],
+  "LegionEternalEmpireJewel_ | dummy_stat_display_nothing": [
+   null,
+   ""
+  ],
+  "LegionKaruiJewel | dummy_stat_display_nothing": [
+   null,
+   ""
+  ],
+  "LegionMarakethJewel__ | dummy_stat_display_nothing": [
+   null,
+   ""
+  ],
+  "LegionTemplarJewel | dummy_stat_display_nothing": [
+   null,
+   ""
+  ],
+  "LegionVaalJewel_ | dummy_stat_display_nothing": [
+   null,
+   ""
+  ],
+  "LifeAndEnergyShieldJewel | maximum_energy_shield_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "maximum_energy_shield_+%"
+   ]
+  ],
+  "LifeAndEnergyShieldJewel | maximum_life_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "maximum_life_+%"
+   ]
+  ],
+  "LifeInRadiusBecomesEnergyShieldAtHalfValueUniqueJewel51 | local_jewel_effect_base_radius": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "minion_maximum_life_+%",
+    "minion_maximum_energy_shield_+%",
+    "totem_life_+%",
+    "totem_energy_shield_+%",
+    "maximum_life_+%",
+    "maximum_energy_shield_+%"
+   ]
+  ],
+  "LifeInRadiusBecomesEnergyShieldAtHalfValueUniqueJewel51 | local_unique_jewel_life_increases_applies_to_energy_shield": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "minion_maximum_life_+%",
+    "minion_maximum_energy_shield_+%",
+    "totem_life_+%",
+    "totem_energy_shield_+%",
+    "maximum_life_+%",
+    "maximum_energy_shield_+%"
+   ]
+  ],
+  "LifeLeechJewel | dummy_stat_display_nothing": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "dummy_stat_display_nothing"
+   ]
+  ],
+  "LifeLeechPermyriadJewel | base_life_leech_from_physical_attack_damage_permyriad": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "base_life_leech_from_physical_attack_damage_permyriad"
+   ]
+  ],
+  "LifeLostOnKillPercentageUniqueCorruptedJewel14 | maximum_life_%_lost_on_kill": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "maximum_life_%_lost_on_kill"
+   ]
+  ],
+  "LifeOnCorpseRemovalUniqueJewel14 | recover_%_maximum_life_when_corpse_destroyed_or_consumed": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "recover_%_maximum_life_when_corpse_destroyed_or_consumed"
+   ]
+  ],
+  "LifeOnHitJewel | base_life_gain_per_target": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "base_life_gain_per_target"
+   ]
+  ],
+  "LifeOnHitPerStatusAilmentOnEnemyUniqueJewel33 | life_gained_on_hit_per_enemy_status_ailment": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "life_gained_on_hit_per_enemy_status_ailment"
+   ]
+  ],
+  "LifeOnSpellHitPerStatusAilmentOnEnemyUniqueJewel33 | life_gained_on_spell_hit_per_enemy_status_ailment": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "life_gained_on_spell_hit_per_enemy_status_ailment"
+   ]
+  ],
+  "LifePassivesBecomeManaPassivesInRadiusUniqueJewel54 | local_jewel_effect_base_radius": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "minion_maximum_mana_+%",
+    "minion_maximum_life_+%",
+    "totem_mana_+%",
+    "totem_life_+%",
+    "maximum_mana_+%",
+    "maximum_life_+%"
+   ]
+  ],
+  "LifePassivesBecomeManaPassivesInRadiusUniqueJewel54 | local_unique_jewel_life_increases_applies_to_mana_doubled": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "minion_maximum_mana_+%",
+    "minion_maximum_life_+%",
+    "totem_mana_+%",
+    "totem_life_+%",
+    "maximum_mana_+%",
+    "maximum_life_+%"
+   ]
+  ],
+  "LifePerIntelligenceInRadusUniqueJewel52 | local_jewel_effect_base_radius": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "base_maximum_life"
+   ]
+  ],
+  "LifePerIntelligenceInRadusUniqueJewel52 | local_unique_jewel_additional_life_per_X_int_in_radius": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "base_maximum_life"
+   ]
+  ],
+  "LifeRecoupJewel | damage_taken_goes_to_life_over_4_seconds_%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "damage_taken_goes_to_life_over_4_seconds_%"
+   ]
+  ],
+  "LifeRegenerationRatePercentageUniqueJewel24 | life_regeneration_rate_per_minute_%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "life_regeneration_rate_per_minute_%"
+   ]
+  ],
+  "LightningCritChanceJewel | lightning_critical_strike_chance_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "lightning_critical_strike_chance_+%"
+   ]
+  ],
+  "LightningCritMultiplier | lightning_critical_strike_multiplier_+": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "lightning_critical_strike_multiplier_+"
+   ]
+  ],
+  "LightningDamageJewel | lightning_damage_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "lightning_damage_+%"
+   ]
+  ],
+  "LightningGemCastSpeedJewel_ | cast_speed_for_lightning_skills_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "cast_speed_for_lightning_skills_+%"
+   ]
+  ],
+  "LightningResistAlsoGrantsPowerChargeOnKillJewelUnique__1 | local_jewel_effect_base_radius": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "add_power_charge_on_kill_%_chance"
+   ]
+  ],
+  "LightningResistAlsoGrantsPowerChargeOnKillJewelUnique__1 | local_unique_jewel_lightning_resistance_also_grants_power_charge_on_kill_chance": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "add_power_charge_on_kill_%_chance"
+   ]
+  ],
+  "LightningResistConvertedToSpellBlockChanceScaledJewelUnique__1 | dummy_stat_display_nothing": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "dummy_stat_display_nothing"
+   ]
+  ],
+  "LightningResistanceJewel | base_lightning_damage_resistance_%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "base_lightning_damage_resistance_%"
+   ]
+  ],
+  "MaceAttackSpeedJewel | mace_attack_speed_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "mace_attack_speed_+%"
+   ]
+  ],
+  "MaceDamageJewel | mace_damage_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "mace_damage_+%"
+   ]
+  ],
+  "ManaCostIncreasedUniqueCorruptedJewel3 | base_mana_cost_-%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "base_mana_cost_-%"
+   ]
+  ],
+  "ManaCostReductionJewel | base_mana_cost_-%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "base_mana_cost_-%"
+   ]
+  ],
+  "ManaCostReductionUniqueJewel44 | base_mana_cost_-%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "base_mana_cost_-%"
+   ]
+  ],
+  "ManaGainedOnKillPercentageUniqueCorruptedJewel14 | maximum_mana_%_gained_on_kill": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "maximum_mana_%_gained_on_kill"
+   ]
+  ],
+  "ManaLeechJewel | dummy_stat_display_nothing": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "dummy_stat_display_nothing"
+   ]
+  ],
+  "ManaLeechPermyriadJewel | base_mana_leech_from_physical_attack_damage_permyriad": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "base_mana_leech_from_physical_attack_damage_permyriad"
+   ]
+  ],
+  "ManaOnHitJewel | mana_gain_per_target": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "mana_gain_per_target"
+   ]
+  ],
+  "ManaPerStackableJewelUnique__1 | X_mana_per_stackable_unique_jewel": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "X_mana_per_stackable_unique_jewel",
+    "count"
+   ]
+  ],
+  "ManaPerStackableJewelUnique__1 | number_of_stackable_unique_jewels": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "count",
+    "declared count"
+   ]
+  ],
+  "ManaReservationEfficiencyJewel | base_mana_reservation_efficiency_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "base_mana_reservation_efficiency_+%"
+   ]
+  ],
+  "ManaReservationEfficiencyUniqueJewel44_ | base_mana_reservation_efficiency_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "base_mana_reservation_efficiency_+%"
+   ]
+  ],
+  "MaximumGolemsUnique__2 | base_number_of_golems_allowed": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "base_number_of_golems_allowed"
+   ]
+  ],
+  "MaximumLifePerStackableJewelUnique__1 | maximum_life_+%_per_stackable_unique_jewel": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "maximum_life_+%_per_stackable_unique_jewel",
+    "count"
+   ]
+  ],
+  "MaximumLifePerStackableJewelUnique__1 | number_of_stackable_unique_jewels": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "count",
+    "declared count"
+   ]
+  ],
+  "MaximumMinionCountUniqueJewel1 | skeleton_attack_speed_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "skeleton_attack_speed_+%"
+   ]
+  ],
+  "MaximumMinionCountUniqueJewel1 | skeleton_cast_speed_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "skeleton_cast_speed_+%"
+   ]
+  ],
+  "MaximumMinionCountUniqueJewel1 | skeleton_movement_speed_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "skeleton_movement_speed_+%"
+   ]
+  ],
+  "MaximumMinionCountUnique__1__ | base_number_of_skeletons_allowed": [
+   null,
+   ""
+  ],
+  "MaximumMinionCountUnique__1__ | base_number_of_spectres_allowed": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "base_number_of_spectres_allowed"
+   ]
+  ],
+  "MaximumMinionCountUnique__1__ | base_number_of_zombies_allowed": [
+   null,
+   ""
+  ],
+  "MeleeCritChanceJewel | melee_critical_strike_chance_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "melee_critical_strike_chance_+%"
+   ]
+  ],
+  "MeleeCritMultiplier | melee_weapon_critical_strike_multiplier_+": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "melee_weapon_critical_strike_multiplier_+"
+   ]
+  ],
+  "MeleeDamageJewel_ | melee_damage_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "melee_damage_+%"
+   ]
+  ],
+  "MinimumEnduranceChargesPerStackableJewelUnique__1 | minimum_endurance_charges_per_stackable_unique_jewel": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "minimum_endurance_charges_per_stackable_unique_jewel",
+    "count"
+   ]
+  ],
+  "MinimumEnduranceChargesPerStackableJewelUnique__1 | number_of_stackable_unique_jewels": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "count",
+    "declared count"
+   ]
+  ],
+  "MinimumFrenzyChargesPerStackableJewelUnique__1 | minimum_frenzy_charges_per_stackable_unique_jewel": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "minimum_frenzy_charges_per_stackable_unique_jewel",
+    "count"
+   ]
+  ],
+  "MinimumFrenzyChargesPerStackableJewelUnique__1 | number_of_stackable_unique_jewels": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "count",
+    "declared count"
+   ]
+  ],
+  "MinimumPowerChargesPerStackableJewelUnique__1 | minimum_power_charges_per_stackable_unique_jewel": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "minimum_power_charges_per_stackable_unique_jewel",
+    "count"
+   ]
+  ],
+  "MinimumPowerChargesPerStackableJewelUnique__1 | number_of_stackable_unique_jewels": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "count",
+    "declared count"
+   ]
+  ],
+  "MinionAccuracyRatingJewel | minion_accuracy_rating_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "minion_accuracy_rating_+%"
+   ]
+  ],
+  "MinionAreaOfEffectUnique__1 | minion_skill_area_of_effect_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "minion_skill_area_of_effect_+%"
+   ]
+  ],
+  "MinionBlockJewel | minion_block_%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "minion_block_%"
+   ]
+  ],
+  "MinionCriticalStrikeMultiplierPerStackableJewelUnique__1 | minion_critical_strike_multiplier_+_per_stackable_unique_jewel": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "minion_critical_strike_multiplier_+_per_stackable_unique_jewel",
+    "count"
+   ]
+  ],
+  "MinionCriticalStrikeMultiplierPerStackableJewelUnique__1 | number_of_stackable_unique_jewels": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "count",
+    "declared count"
+   ]
+  ],
+  "MinionDamageJewel | minion_damage_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "minion_damage_+%"
+   ]
+  ],
+  "MinionDodgeChanceUniqueJewel16 | minion_spell_suppression_chance_%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "minion_spell_suppression_chance_%"
+   ]
+  ],
+  "MinionElementalResistancesJewel | minion_elemental_resistance_%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "minion_elemental_resistance_%"
+   ]
+  ],
+  "MinionElementalResistancesUnique__1 | minion_elemental_resistance_%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "minion_elemental_resistance_%"
+   ]
+  ],
+  "MinionLifeJewel | minion_maximum_life_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "minion_maximum_life_+%"
+   ]
+  ],
+  "MinionLifeRecoveryOnBlockUniqueJewel18 | minion_recover_%_of_maximum_life_on_block": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "minion_recover_%_of_maximum_life_on_block"
+   ]
+  ],
+  "MovementVelocityWhileIgnitedUniqueJewel20 | movement_velocity_+%_while_ignited": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "movement_velocity_+%_while_ignited"
+   ]
+  ],
+  "OneHandCritMultiplierJewel_ | one_handed_melee_critical_strike_multiplier_+": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "one_handed_melee_critical_strike_multiplier_+"
+   ]
+  ],
+  "OneHandedCritChanceJewel | one_handed_melee_critical_strike_chance_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "one_handed_melee_critical_strike_chance_+%"
+   ]
+  ],
+  "OneHandedMeleeAttackSpeedJewel | one_handed_melee_attack_speed_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "one_handed_melee_attack_speed_+%"
+   ]
+  ],
+  "OneHandedMeleeDamageJewel | damage_+%_with_one_handed_weapons": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "damage_+%_with_one_handed_weapons"
+   ]
+  ],
+  "PassiveEffectivenessJewelUnique__1_ | local_jewel_effect_base_radius": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "base_intelligence",
+    "display_passive_attribute_text",
+    "attack_damage_+%",
+    "physical_damage_+%",
+    "energy_shield_delay_-%",
+    "physical_damage_reduction_rating_+%"
+   ]
+  ],
+  "PassiveEffectivenessJewelUnique__1_ | local_unique_jewel_non_keystone_passive_in_radius_effect_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "base_intelligence",
+    "display_passive_attribute_text",
+    "attack_damage_+%",
+    "physical_damage_+%",
+    "lightning_damage_+%",
+    "minion_damage_+%"
+   ]
+  ],
+  "PassiveEffectivenessJewelUnique__1_ | local_unique_jewel_notable_passive_in_radius_does_nothing": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "attack_speed_+%",
+    "attack_area_of_effect_+%",
+    "base_strength",
+    "base_movement_velocity_+%",
+    "armour_%_applies_to_fire_cold_lightning_damage",
+    "physical_damage_+%"
+   ]
+  ],
+  "PassivesApplyToMinionsUniqueJewel7 | local_jewel_effect_base_radius": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "passive_applies_to_minions",
+    "physical_damage_+%",
+    "energy_shield_delay_-%",
+    "elemental_damage_+%",
+    "armour_%_applies_to_fire_cold_lightning_damage",
+    "lightning_damage_+%"
+   ]
+  ],
+  "PassivesApplyToMinionsUniqueJewel7 | local_unique_jewel_passives_in_radius_applied_to_minions_instead": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "passive_applies_to_minions",
+    "physical_damage_+%",
+    "energy_shield_delay_-%",
+    "elemental_damage_+%",
+    "armour_%_applies_to_fire_cold_lightning_damage",
+    "lightning_damage_+%"
+   ]
+  ],
+  "PassivesApplyToMinionsUniqueJewel7 | some_passives_apply_to_minions": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "some_passives_apply_to_minions"
+   ]
+  ],
+  "PercentIncreasedAccuracyJewel | accuracy_rating_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "accuracy_rating_+%"
+   ]
+  ],
+  "PercentIncreasedAccuracyJewelUnique__1 | accuracy_rating_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "accuracy_rating_+%"
+   ]
+  ],
+  "PercentIncreasedLifeAndManaJewel | maximum_life_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "maximum_life_+%"
+   ]
+  ],
+  "PercentIncreasedLifeAndManaJewel | maximum_mana_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "maximum_mana_+%"
+   ]
+  ],
+  "PercentIncreasedLifeJewel | maximum_life_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "maximum_life_+%"
+   ]
+  ],
+  "PercentIncreasedManaJewel | maximum_mana_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "maximum_mana_+%"
+   ]
+  ],
+  "PhysicalDamageJewel | physical_damage_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "physical_damage_+%"
+   ]
+  ],
+  "PhysicalDamagePercentUnique___1 | physical_damage_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "physical_damage_+%"
+   ]
+  ],
+  "PhysicalDamageWhileHoldingAShield | attack_damage_+%_while_holding_a_shield": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "attack_damage_+%_while_holding_a_shield"
+   ]
+  ],
+  "PoisonChanceAndDurationForJewel | base_chance_to_poison_on_hit_%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "base_chance_to_poison_on_hit_%"
+   ]
+  ],
+  "PoisonChanceAndDurationForJewel | base_poison_duration_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "base_poison_duration_+%"
+   ]
+  ],
+  "PoisonDamageForJewel | dummy_stat_display_nothing": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "dummy_stat_display_nothing"
+   ]
+  ],
+  "PoisonDurationOnYouJewel | self_poison_duration_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "self_poison_duration_+%"
+   ]
+  ],
+  "PowerChargeDurationJewel_ | power_charge_duration_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "power_charge_duration_+%"
+   ]
+  ],
+  "PrimordialJewelCountUnique__1 | primordial_jewel_count": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "primordial_jewel_count"
+   ]
+  ],
+  "PrimordialJewelCountUnique__2 | primordial_jewel_count": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "primordial_jewel_count"
+   ]
+  ],
+  "PrimordialJewelCountUnique__3 | primordial_jewel_count": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "primordial_jewel_count"
+   ]
+  ],
+  "ProjectileDamageJewel | projectile_damage_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "projectile_damage_+%"
+   ]
+  ],
+  "ProjectileDamageJewelUniqueJewel41 | projectile_damage_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "projectile_damage_+%"
+   ]
+  ],
+  "ProjectileSpeedJewel | base_projectile_speed_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "base_projectile_speed_+%"
+   ]
+  ],
+  "PunishmentSelfCurseOnKillUniqueCorruptedJewel13 | chance_to_curse_self_with_punishment_on_kill_%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "chance_to_curse_self_with_punishment_on_kill_%"
+   ]
+  ],
+  "RaiseSpectreManaCostUnique__1_ | raise_spectre_mana_cost_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "raise_spectre_mana_cost_+%"
+   ]
+  ],
+  "ReducedLifeLeechRateUniqueJewel19 | base_life_leech_rate_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "base_life_leech_rate_+%"
+   ]
+  ],
+  "ReducedManaReservationsCostUniqueJewel44 | mana_reservation_efficiency_-2%_per_1": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "mana_reservation_efficiency_-2%_per_1"
+   ]
+  ],
+  "ReducedMaximumFrenzyChargesUniqueCorruptedJewel16 | max_frenzy_charges": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "max_frenzy_charges"
+   ]
+  ],
+  "ReducedMaximumPowerChargesUniqueCorruptedJewel18 | max_power_charges": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "max_power_charges"
+   ]
+  ],
+  "ReducedTotemDamageUniqueJewel26 | totem_damage_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "totem_damage_+%"
+   ]
+  ],
+  "ReflectBleedingToSelfUnique__1 | bleeding_reflected_to_self": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "bleeding_reflected_to_self"
+   ]
+  ],
+  "ReflectPoisonsToSelfUnique__1 | poison_reflected_to_self": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "poison_reflected_to_self"
+   ]
+  ],
+  "ShieldAttackSpeedJewel | attack_speed_+%_while_holding_shield": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "attack_speed_+%_while_holding_shield"
+   ]
+  ],
+  "ShieldCastSpeedJewel | cast_speed_+%_while_holding_shield": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "cast_speed_+%_while_holding_shield"
+   ]
+  ],
+  "ShieldCritChanceJewel | critical_strike_chance_while_wielding_shield_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "critical_strike_chance_while_wielding_shield_+%"
+   ]
+  ],
+  "ShieldCritMultiplierJewel | melee_critical_strike_multiplier_+_while_wielding_shield": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "melee_critical_strike_multiplier_+_while_wielding_shield"
+   ]
+  ],
+  "ShieldSpellBlockJewel | dummy_stat_display_nothing": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "dummy_stat_display_nothing"
+   ]
+  ],
+  "ShieldSpellDamageJewel | spell_damage_+%_while_holding_shield": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "spell_damage_+%_while_holding_shield"
+   ]
+  ],
+  "ShockChanceAndDurationJewel | base_chance_to_shock_%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "base_chance_to_shock_%"
+   ]
+  ],
+  "ShockChanceAndDurationJewel | shock_duration_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "shock_duration_+%"
+   ]
+  ],
+  "ShockDurationJewel | shock_duration_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "shock_duration_+%"
+   ]
+  ],
+  "ShockEffectOnYouJewel | shocked_effect_on_self_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "shocked_effect_on_self_+%"
+   ]
+  ],
+  "SkeletonAttackSpeedUniqueJewel1 | skeleton_attack_speed_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "skeleton_attack_speed_+%"
+   ]
+  ],
+  "SkeletonCastSpeedUniqueJewel1 | skeleton_cast_speed_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "skeleton_cast_speed_+%"
+   ]
+  ],
+  "SkeletonDurationUniqueJewel1_ | skeleton_duration_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "skeleton_duration_+%"
+   ]
+  ],
+  "SkeletonMovementSpeedUniqueJewel1 | skeleton_movement_speed_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "skeleton_movement_speed_+%"
+   ]
+  ],
+  "SkillEffectDurationThresholdJewel | spark_skill_effect_duration_+%": [
+   null,
+   ""
+  ],
+  "SkillEffectDurationUniqueJewel44 | skill_effect_duration_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "skill_effect_duration_+%"
+   ]
+  ],
+  "SpellCritChanceJewel | spell_critical_strike_chance_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "spell_critical_strike_chance_+%"
+   ]
+  ],
+  "SpellCritMultiplier | base_spell_critical_strike_multiplier_+": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "base_spell_critical_strike_multiplier_+"
+   ]
+  ],
+  "SpellDamageJewel | spell_damage_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "spell_damage_+%"
+   ]
+  ],
+  "SpellDamageWithNoManaReservedUniqueJewel30 | spell_damage_+%_while_no_mana_reserved": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "spell_damage_+%_while_no_mana_reserved"
+   ]
+  ],
+  "SpellLifeLeechJewel | dummy_stat_display_nothing": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "dummy_stat_display_nothing"
+   ]
+  ],
+  "SpellLifeLeechPermyriadJewel | dummy_stat_display_nothing": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "dummy_stat_display_nothing"
+   ]
+  ],
+  "SpellManaLeechJewel | dummy_stat_display_nothing": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "dummy_stat_display_nothing"
+   ]
+  ],
+  "SpellManaLeechPermyriadJewel | dummy_stat_display_nothing": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "dummy_stat_display_nothing"
+   ]
+  ],
+  "StaffAttackSpeedJewel | quarterstaff_attack_speed_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "quarterstaff_attack_speed_+%"
+   ]
+  ],
+  "StaffCastSpeedJewel | cast_speed_+%_while_holding_staff": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "cast_speed_+%_while_holding_staff"
+   ]
+  ],
+  "StaffDamageJewel | quarterstaff_damage_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "quarterstaff_damage_+%"
+   ]
+  ],
+  "StaffSpellBlockJewel | dummy_stat_display_nothing": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "dummy_stat_display_nothing"
+   ]
+  ],
+  "StaffSpellDamageJewel | spell_staff_damage_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "spell_staff_damage_+%"
+   ]
+  ],
+  "StealRareModUniqueJewel3 | local_jewel_effect_base_radius": [
+   null,
+   ""
+  ],
+  "StealRareModUniqueJewel3 | local_unique_jewel_with_4_notables_gain_X_random_rare_monster_mods_on_kill": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "local_unique_jewel_with_4_notables_gain_X_random_rare_monster_mods_on_kill"
+   ]
+  ],
+  "StrengthDexterityJewel | additional_strength_and_dexterity": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "additional_strength_and_dexterity"
+   ]
+  ],
+  "StrengthIntelligenceJewel | additional_strength_and_intelligence": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "additional_strength_and_intelligence"
+   ]
+  ],
+  "StrengthJewel | additional_strength": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "additional_strength"
+   ]
+  ],
+  "StrengthUniqueJewel34 | additional_strength": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "additional_strength"
+   ]
+  ],
+  "StrengthUniqueJewel37 | additional_strength": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "additional_strength"
+   ]
+  ],
+  "StunDurationJewel | base_stun_duration_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "base_stun_duration_+%"
+   ]
+  ],
+  "StunRecoveryJewel | base_stun_recovery_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "base_stun_recovery_+%"
+   ]
+  ],
+  "SummonSkeletonsCooldownTimeUnique__1 | summon_skeletons_cooldown_modifier_ms": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "summon_skeletons_cooldown_modifier_ms"
+   ]
+  ],
+  "SummonSkeletonsNumberOfSkeletonsToSummonUnique__1 | summon_skeletons_num_additional_warrior_skeletons": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "summon_skeletons_num_additional_warrior_skeletons"
+   ]
+  ],
+  "SummonSkeletonsThresholdUnique__1 | local_jewel_effect_base_radius": [
+   null,
+   ""
+  ],
+  "SummonSkeletonsThresholdUnique__1 | local_unique_jewel_with_50_int_in_radius_summon_X_melee_skeletons_as_mage_skeletons": [
+   null,
+   ""
+  ],
+  "SwordAttackSpeedJewel | sword_attack_speed_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "sword_attack_speed_+%"
+   ]
+  ],
+  "SwordDamageJewel | sword_damage_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "sword_damage_+%"
+   ]
+  ],
+  "TotemDamageJewel | totem_damage_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "totem_damage_+%"
+   ]
+  ],
+  "TotemElementalResistancesJewel | totem_elemental_resistance_%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "totem_elemental_resistance_%"
+   ]
+  ],
+  "TotemLifeJewel | totem_life_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "totem_life_+%"
+   ]
+  ],
+  "TotemLifePerStrengthUniqueJewel15 | local_jewel_effect_base_radius": [
+   [
+    15484,
+    "Int",
+    false
+   ],
+   [
+    "totem_life_+%"
+   ]
+  ],
+  "TotemLifePerStrengthUniqueJewel15 | local_unique_jewel_totem_life_+X%_per_10_str_in_radius": [
+   [
+    15484,
+    "Int",
+    false
+   ],
+   [
+    "totem_life_+%"
+   ]
+  ],
+  "TotemsCannotBeStunnedUniqueJewel15 | totems_cannot_be_stunned": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "totems_cannot_be_stunned"
+   ]
+  ],
+  "TrapCritChanceJewel_ | trap_critical_strike_chance_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "trap_critical_strike_chance_+%"
+   ]
+  ],
+  "TrapCritChanceUnique__1 | trap_critical_strike_chance_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "trap_critical_strike_chance_+%"
+   ]
+  ],
+  "TrapCritMultiplier | trap_critical_strike_multiplier_+": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "trap_critical_strike_multiplier_+"
+   ]
+  ],
+  "TrapDamageJewel | trap_damage_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "trap_damage_+%"
+   ]
+  ],
+  "TrapDamageUnique___1 | trap_damage_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "trap_damage_+%"
+   ]
+  ],
+  "TrapDurationUnique__1 | trap_duration_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "trap_duration_+%"
+   ]
+  ],
+  "TrapThrowSpeedJewel | dummy_stat_display_nothing": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "dummy_stat_display_nothing"
+   ]
+  ],
+  "TrapTriggerRadiusUnique__1 | trap_trigger_radius_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "trap_trigger_radius_+%"
+   ]
+  ],
+  "TwoHandCritMultiplierJewel | two_handed_melee_critical_strike_multiplier_+": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "two_handed_melee_critical_strike_multiplier_+"
+   ]
+  ],
+  "TwoHandedCritChanceJewel | two_handed_melee_critical_strike_chance_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "two_handed_melee_critical_strike_chance_+%"
+   ]
+  ],
+  "TwoHandedMeleeAttackSpeedJewel | two_handed_melee_attack_speed_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "two_handed_melee_attack_speed_+%"
+   ]
+  ],
+  "TwoHandedMeleeDamageJewel | damage_+%_with_two_handed_weapons": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "damage_+%_with_two_handed_weapons"
+   ]
+  ],
+  "UnarmedAreaOfEffectUniqueJewel4 | skill_area_of_effect_when_unarmed_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "skill_area_of_effect_when_unarmed_+%"
+   ]
+  ],
+  "UnarmedAttackSpeedJewel | unarmed_melee_attack_speed_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "unarmed_melee_attack_speed_+%"
+   ]
+  ],
+  "UnarmedMeleeDamageJewel | unarmed_melee_physical_damage_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "unarmed_melee_physical_damage_+%"
+   ]
+  ],
+  "UnarmedStrikeRangeUniqueJewel__1_ | melee_range_+_while_unarmed": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "melee_range_+_while_unarmed"
+   ]
+  ],
+  "UnholyMightOnMeleeKillUniqueJewel28 | dummy_stat_display_nothing": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "dummy_stat_display_nothing"
+   ]
+  ],
+  "UniqueAllResistancePerStackableJewel1 | elemental_resistance_%_per_stackable_unique_jewel": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "elemental_resistance_%_per_stackable_unique_jewel",
+    "count"
+   ]
+  ],
+  "UniqueAllResistancePerStackableJewel1 | number_of_stackable_unique_jewels": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "count",
+    "declared count"
+   ]
+  ],
+  "UniqueConquerorJewelGreaterAffinity1 | unique_jewel_conquerors_demand_greater_affinity_selection": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "unique_jewel_conquerors_demand_greater_affinity_selection"
+   ]
+  ],
+  "UniqueConquerorJewelLesserAffinity1 | unique_jewel_conquerors_demand_lesser_affinity_selection": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "unique_jewel_conquerors_demand_lesser_affinity_selection"
+   ]
+  ],
+  "UniqueConquerorJewelModerateAffinity1 | unique_jewel_conquerors_demand_medium_affinity_selection": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "unique_jewel_conquerors_demand_medium_affinity_selection"
+   ]
+  ],
+  "UniqueJewelAlternateTreeInRadiusAbyssal | local_is_alternate_tree_jewel": [
+   null,
+   ""
+  ],
+  "UniqueJewelAlternateTreeInRadiusAbyssal | local_jewel_effect_base_radius": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "base_tribute",
+    "tribute_+%",
+    "base_intelligence",
+    "display_passive_attribute_text",
+    "attack_damage_+%",
+    "physical_damage_+%"
+   ]
+  ],
+  "UniqueJewelAlternateTreeInRadiusAbyssal | local_unique_jewel_alternate_tree_internal_revision": [
+   null,
+   ""
+  ],
+  "UniqueJewelAlternateTreeInRadiusAbyssal | local_unique_jewel_alternate_tree_keystone": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "refused without it"
+   ]
+  ],
+  "UniqueJewelAlternateTreeInRadiusAbyssal | local_unique_jewel_alternate_tree_seed": [
+   null,
+   ""
+  ],
+  "UniqueJewelAlternateTreeInRadiusAbyssal | local_unique_jewel_alternate_tree_version": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "base_tribute",
+    "tribute_+%",
+    "base_intelligence",
+    "display_passive_attribute_text",
+    "attack_damage_+%",
+    "physical_damage_+%"
+   ]
+  ],
+  "UniqueJewelAlternateTreeInRadiusAbyssal | local_unique_jewel_break_timeless_jewel_calculators": [
+   null,
+   ""
+  ],
+  "UniqueJewelAlternateTreeInRadiusEternal | local_is_alternate_tree_jewel": [
+   null,
+   ""
+  ],
+  "UniqueJewelAlternateTreeInRadiusEternal | local_jewel_effect_base_radius": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "critical_strike_chance_+%",
+    "display_passive_attribute_text",
+    "attack_damage_+%",
+    "physical_damage_+%",
+    "energy_shield_delay_-%",
+    "physical_damage_reduction_rating_+%"
+   ]
+  ],
+  "UniqueJewelAlternateTreeInRadiusEternal | local_unique_jewel_alternate_tree_internal_revision": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "refused without it"
+   ]
+  ],
+  "UniqueJewelAlternateTreeInRadiusEternal | local_unique_jewel_alternate_tree_keystone": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "refused without it"
+   ]
+  ],
+  "UniqueJewelAlternateTreeInRadiusEternal | local_unique_jewel_alternate_tree_seed": [
+   null,
+   ""
+  ],
+  "UniqueJewelAlternateTreeInRadiusEternal | local_unique_jewel_alternate_tree_version": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "critical_strike_chance_+%",
+    "display_passive_attribute_text",
+    "attack_damage_+%",
+    "physical_damage_+%",
+    "energy_shield_delay_-%",
+    "physical_damage_reduction_rating_+%"
+   ]
+  ],
+  "UniqueJewelAlternateTreeInRadiusEternal | local_unique_jewel_break_timeless_jewel_calculators": [
+   null,
+   ""
+  ],
+  "UniqueJewelAlternateTreeInRadiusKalguur | local_is_alternate_tree_jewel": [
+   null,
+   ""
+  ],
+  "UniqueJewelAlternateTreeInRadiusKalguur | local_jewel_effect_base_radius": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "fire_damage_+%",
+    "base_intelligence",
+    "keystone_alternate_intelligence_bonus",
+    "attack_speed_+%",
+    "attack_area_of_effect_+%",
+    "base_strength"
+   ]
+  ],
+  "UniqueJewelAlternateTreeInRadiusKalguur | local_unique_jewel_alternate_tree_internal_revision": [
+   null,
+   ""
+  ],
+  "UniqueJewelAlternateTreeInRadiusKalguur | local_unique_jewel_alternate_tree_keystone": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "refused without it"
+   ]
+  ],
+  "UniqueJewelAlternateTreeInRadiusKalguur | local_unique_jewel_alternate_tree_seed": [
+   null,
+   ""
+  ],
+  "UniqueJewelAlternateTreeInRadiusKalguur | local_unique_jewel_alternate_tree_version": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "fire_damage_+%",
+    "base_intelligence",
+    "keystone_alternate_intelligence_bonus",
+    "attack_speed_+%",
+    "attack_area_of_effect_+%",
+    "base_strength"
+   ]
+  ],
+  "UniqueJewelAlternateTreeInRadiusKalguur | local_unique_jewel_break_timeless_jewel_calculators": [
+   null,
+   ""
+  ],
+  "UniqueJewelAlternateTreeInRadiusKarui | local_is_alternate_tree_jewel": [
+   null,
+   ""
+  ],
+  "UniqueJewelAlternateTreeInRadiusKarui | local_jewel_effect_base_radius": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "base_strength",
+    "display_passive_attribute_text",
+    "base_intelligence",
+    "keystone_focused_rage",
+    "keystone_pain_attunement",
+    "keystone_wildsurge_incantation"
+   ]
+  ],
+  "UniqueJewelAlternateTreeInRadiusKarui | local_unique_jewel_alternate_tree_internal_revision": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "refused without it"
+   ]
+  ],
+  "UniqueJewelAlternateTreeInRadiusKarui | local_unique_jewel_alternate_tree_keystone": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "refused without it"
+   ]
+  ],
+  "UniqueJewelAlternateTreeInRadiusKarui | local_unique_jewel_alternate_tree_seed": [
+   null,
+   ""
+  ],
+  "UniqueJewelAlternateTreeInRadiusKarui | local_unique_jewel_alternate_tree_version": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "base_strength",
+    "display_passive_attribute_text",
+    "base_intelligence",
+    "keystone_focused_rage",
+    "keystone_pain_attunement",
+    "keystone_wildsurge_incantation"
+   ]
+  ],
+  "UniqueJewelAlternateTreeInRadiusKarui | local_unique_jewel_break_timeless_jewel_calculators": [
+   null,
+   ""
+  ],
+  "UniqueJewelAlternateTreeInRadiusMaraketh | local_is_alternate_tree_jewel": [
+   null,
+   ""
+  ],
+  "UniqueJewelAlternateTreeInRadiusMaraketh | local_jewel_effect_base_radius": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "base_dexterity",
+    "display_passive_attribute_text",
+    "base_intelligence",
+    "keystone_blind_monk",
+    "keystone_pain_attunement",
+    "keystone_wildsurge_incantation"
+   ]
+  ],
+  "UniqueJewelAlternateTreeInRadiusMaraketh | local_unique_jewel_alternate_tree_internal_revision": [
+   null,
+   ""
+  ],
+  "UniqueJewelAlternateTreeInRadiusMaraketh | local_unique_jewel_alternate_tree_keystone": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "refused without it"
+   ]
+  ],
+  "UniqueJewelAlternateTreeInRadiusMaraketh | local_unique_jewel_alternate_tree_seed": [
+   null,
+   ""
+  ],
+  "UniqueJewelAlternateTreeInRadiusMaraketh | local_unique_jewel_alternate_tree_version": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "base_dexterity",
+    "display_passive_attribute_text",
+    "base_intelligence",
+    "keystone_blind_monk",
+    "keystone_pain_attunement",
+    "keystone_wildsurge_incantation"
+   ]
+  ],
+  "UniqueJewelAlternateTreeInRadiusMaraketh | local_unique_jewel_break_timeless_jewel_calculators": [
+   null,
+   ""
+  ],
+  "UniqueJewelAlternateTreeInRadiusTemplar | local_is_alternate_tree_jewel": [
+   null,
+   ""
+  ],
+  "UniqueJewelAlternateTreeInRadiusTemplar | local_jewel_effect_base_radius": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "base_devotion",
+    "non_skill_physical_damage_%_to_convert_to_fire_at_devotion_threshold",
+    "display_passive_attribute_text",
+    "keystone_mental_conditioning",
+    "attack_speed_+%",
+    "attack_area_of_effect_+%"
+   ]
+  ],
+  "UniqueJewelAlternateTreeInRadiusTemplar | local_unique_jewel_alternate_tree_internal_revision": [
+   null,
+   ""
+  ],
+  "UniqueJewelAlternateTreeInRadiusTemplar | local_unique_jewel_alternate_tree_keystone": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "refused without it"
+   ]
+  ],
+  "UniqueJewelAlternateTreeInRadiusTemplar | local_unique_jewel_alternate_tree_seed": [
+   null,
+   ""
+  ],
+  "UniqueJewelAlternateTreeInRadiusTemplar | local_unique_jewel_alternate_tree_version": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "base_devotion",
+    "non_skill_physical_damage_%_to_convert_to_fire_at_devotion_threshold",
+    "display_passive_attribute_text",
+    "keystone_mental_conditioning",
+    "attack_speed_+%",
+    "attack_area_of_effect_+%"
+   ]
+  ],
+  "UniqueJewelAlternateTreeInRadiusTemplar | local_unique_jewel_break_timeless_jewel_calculators": [
+   null,
+   ""
+  ],
+  "UniqueJewelAlternateTreeInRadiusVaal | local_is_alternate_tree_jewel": [
+   null,
+   ""
+  ],
+  "UniqueJewelAlternateTreeInRadiusVaal | local_jewel_effect_base_radius": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "fire_damage_+%",
+    "base_reduce_enemy_fire_resistance_%",
+    "display_passive_attribute_text",
+    "attack_damage_+%",
+    "physical_damage_+%",
+    "energy_shield_delay_-%"
+   ]
+  ],
+  "UniqueJewelAlternateTreeInRadiusVaal | local_unique_jewel_alternate_tree_internal_revision": [
+   null,
+   ""
+  ],
+  "UniqueJewelAlternateTreeInRadiusVaal | local_unique_jewel_alternate_tree_keystone": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "refused without it"
+   ]
+  ],
+  "UniqueJewelAlternateTreeInRadiusVaal | local_unique_jewel_alternate_tree_seed": [
+   null,
+   ""
+  ],
+  "UniqueJewelAlternateTreeInRadiusVaal | local_unique_jewel_alternate_tree_version": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "fire_damage_+%",
+    "base_reduce_enemy_fire_resistance_%",
+    "display_passive_attribute_text",
+    "attack_damage_+%",
+    "physical_damage_+%",
+    "energy_shield_delay_-%"
+   ]
+  ],
+  "UniqueJewelAlternateTreeInRadiusVaal | local_unique_jewel_break_timeless_jewel_calculators": [
+   null,
+   ""
+  ],
+  "UniqueJewelGrantedPassive1 | unique_jewel_grants_notable_hash_1": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "damaging_ailments_deal_damage_+%_faster"
+   ]
+  ],
+  "UniqueJewelGrantedPassive2 | unique_jewel_grants_notable_hash_2": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "number_of_additional_curses_allowed",
+    "curses_never_expire"
+   ]
+  ],
+  "UniqueJewelGrantedPassive3 | unique_jewel_grants_notable_hash_3": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "recover_%_maximum_mana_on_kill",
+    "mana_regeneration_rate_+%"
+   ]
+  ],
+  "UniqueJewelGrantsVoicesJewelSockets1 | unique_jewel_grants_x_voices_jewel_sockets": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "refused without it"
+   ]
+  ],
+  "UniqueJewelGrantsVoicesJewelSockets2 | unique_jewel_grants_x_voices_jewel_sockets": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "refused without it"
+   ]
+  ],
+  "UniqueJewelGrantsVoicesJewelSockets3 | unique_jewel_grants_x_voices_jewel_sockets": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "refused without it"
+   ]
+  ],
+  "UniqueJewelMeleeToBow | local_jewel_effect_base_radius": [
+   [
+    2491,
+    "Int",
+    false
+   ],
+   [
+    "bow_damage_+%",
+    "bow_attack_speed_+%",
+    "melee_damage_+%",
+    "bow_critical_strike_multiplier_+",
+    "sword_damage_+%",
+    "quarterstaff_attack_speed_+%"
+   ]
+  ],
+  "UniqueJewelMeleeToBow | local_unique_jewel_melee_applies_to_bow": [
+   [
+    2491,
+    "Int",
+    false
+   ],
+   [
+    "bow_damage_+%",
+    "bow_attack_speed_+%",
+    "melee_damage_+%",
+    "bow_critical_strike_multiplier_+",
+    "sword_damage_+%",
+    "quarterstaff_attack_speed_+%"
+   ]
+  ],
+  "UniqueJewelRadiusAllocatedNonNotablesGrantNothing | local_jewel_allocated_non_notable_passives_in_radius_grant_nothing": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "display_passive_attribute_text",
+    "physical_damage_+%",
+    "attack_damage_+%",
+    "lightning_damage_+%",
+    "elemental_damage_+%",
+    "energy_shield_delay_-%"
+   ]
+  ],
+  "UniqueJewelRadiusChaosResistance | base_chaos_damage_resistance_%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "base_chaos_damage_resistance_%"
+   ]
+  ],
+  "UniqueJewelRadiusColdResistance | base_cold_damage_resistance_%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "base_cold_damage_resistance_%"
+   ]
+  ],
+  "UniqueJewelRadiusDamageAsChaos | non_skill_base_all_damage_%_to_gain_as_chaos": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "non_skill_base_all_damage_%_to_gain_as_chaos"
+   ]
+  ],
+  "UniqueJewelRadiusDamageAsCold | non_skill_base_all_damage_%_to_gain_as_cold": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "non_skill_base_all_damage_%_to_gain_as_cold"
+   ]
+  ],
+  "UniqueJewelRadiusDamageAsFire | non_skill_base_all_damage_%_to_gain_as_fire": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "non_skill_base_all_damage_%_to_gain_as_fire"
+   ]
+  ],
+  "UniqueJewelRadiusDamageAsLightning | non_skill_base_all_damage_%_to_gain_as_lightning": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "non_skill_base_all_damage_%_to_gain_as_lightning"
+   ]
+  ],
+  "UniqueJewelRadiusFireResistance | base_fire_damage_resistance_%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "base_fire_damage_resistance_%"
+   ]
+  ],
+  "UniqueJewelRadiusFreezeDurationOnSelf | base_self_freeze_duration_-%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "base_self_freeze_duration_-%"
+   ]
+  ],
+  "UniqueJewelRadiusGrantStatsFromNonNotables | local_jewel_copy_stats_from_unallocated_non_notable_passives_in_radius": [
+   [
+    344,
+    "Int",
+    true
+   ],
+   [
+    "physical_damage_+%",
+    "lightning_damage_+%",
+    "attack_damage_+%",
+    "maximum_energy_shield_+%",
+    "energy_shield_delay_-%",
+    "evasion_rating_+%"
+   ]
+  ],
+  "UniqueJewelRadiusGrantStatsFromNonNotables | local_jewel_effect_base_radius": [
+   [
+    17788,
+    "Int",
+    false
+   ],
+   [
+    "maximum_mana_+%",
+    "maximum_life_+%",
+    "maximum_energy_shield_+%",
+    "energy_shield_+%_if_consumed_power_charge_recently",
+    "curse_area_of_effect_+%"
+   ]
+  ],
+  "UniqueJewelRadiusIgniteDurationOnSelf | base_self_ignite_duration_-%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "base_self_ignite_duration_-%"
+   ]
+  ],
+  "UniqueJewelRadiusIncreasedLife | base_maximum_life": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "base_maximum_life"
+   ]
+  ],
+  "UniqueJewelRadiusIncreasedMana | base_maximum_mana": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "base_maximum_mana"
+   ]
+  ],
+  "UniqueJewelRadiusLife | maximum_life_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "maximum_life_+%"
+   ]
+  ],
+  "UniqueJewelRadiusLightningResistance | base_lightning_damage_resistance_%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "base_lightning_damage_resistance_%"
+   ]
+  ],
+  "UniqueJewelRadiusMana | maximum_mana_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "maximum_mana_+%"
+   ]
+  ],
+  "UniqueJewelRadiusMaxChaosResistance | base_maximum_chaos_damage_resistance_%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "base_maximum_chaos_damage_resistance_%"
+   ]
+  ],
+  "UniqueJewelRadiusMaxColdResistance | base_maximum_cold_damage_resistance_%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "base_maximum_cold_damage_resistance_%"
+   ]
+  ],
+  "UniqueJewelRadiusMaxFireResistance | base_maximum_fire_damage_resistance_%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "base_maximum_fire_damage_resistance_%"
+   ]
+  ],
+  "UniqueJewelRadiusMaxLightningResistance | base_maximum_lightning_damage_resistance_%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "base_maximum_lightning_damage_resistance_%"
+   ]
+  ],
+  "UniqueJewelRadiusPercentDexterity | dexterity_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "dexterity_+%"
+   ]
+  ],
+  "UniqueJewelRadiusPercentIntelligence | intelligence_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "intelligence_+%"
+   ]
+  ],
+  "UniqueJewelRadiusPercentStrenth | strength_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "strength_+%"
+   ]
+  ],
+  "UniqueJewelRadiusShockDurationOnSelf | base_self_shock_duration_-%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "base_self_shock_duration_-%"
+   ]
+  ],
+  "UniqueJewelRadiusSpirit | base_spirit": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "base_spirit"
+   ]
+  ],
+  "UniqueJewelSpecificSkillLevelBonus1 | unique_jewel_specific_skill_level_+_level": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "all_skill_gem_level_+"
+   ]
+  ],
+  "UniqueJewelSpecificSkillLevelBonus1 | unique_jewel_specific_skill_level_+_skill": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "all_skill_gem_level_+"
+   ]
+  ],
+  "UniqueJewelSpecificSkillLevelBonus2 | unique_jewel_specific_skill_level_+_level": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "all_skill_gem_level_+"
+   ]
+  ],
+  "UniqueJewelSpecificSkillLevelBonus2 | unique_jewel_specific_skill_level_+_skill": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "all_skill_gem_level_+"
+   ]
+  ],
+  "UniqueJewelSplitPersonalityClassStart1 | local_jewel_can_allocate_passives_from_str_start": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "tree rules"
+   ]
+  ],
+  "UniqueJewelSplitPersonalityClassStart2 | local_jewel_can_allocate_passives_from_dex_start": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "tree rules"
+   ]
+  ],
+  "UniqueJewelSplitPersonalityClassStart3 | local_jewel_can_allocate_passives_from_int_start": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "tree rules"
+   ]
+  ],
+  "UniqueJewelSplitPersonalityClassStart4 | local_jewel_can_allocate_passives_from_strdex_start": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "tree rules"
+   ]
+  ],
+  "UniqueJewelSplitPersonalityClassStart5 | local_jewel_can_allocate_passives_from_strint_start": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "tree rules"
+   ]
+  ],
+  "UniqueJewelSplitPersonalityClassStart6 | local_jewel_can_allocate_passives_from_dexint_start": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "tree rules"
+   ]
+  ],
+  "UniqueMaximumLifePerStackableJewel1 | maximum_life_+%_per_stackable_unique_jewel": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "maximum_life_+%_per_stackable_unique_jewel",
+    "count"
+   ]
+  ],
+  "UniqueMaximumLifePerStackableJewel1 | number_of_stackable_unique_jewels": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "count",
+    "declared count"
+   ]
+  ],
+  "UniqueMaximumSpiritPerStackableJewel1 | number_of_stackable_unique_jewels": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "count",
+    "declared count"
+   ]
+  ],
+  "UniqueMaximumSpiritPerStackableJewel1 | spirit_+%_per_stackable_unique_jewel": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "spirit_+%_per_stackable_unique_jewel",
+    "count"
+   ]
+  ],
+  "UniqueMutatedVaalCorruptedRareJewelModEffect | local_unique_jewel_passive_jewel_socket_mod_effect_+%_with_corrupted_rare_jewel_socketed": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "attack_damage_+%"
+   ]
+  ],
+  "VaalSkillCriticalStrikeChanceCorruptedJewel6 | vaal_skill_critical_strike_chance_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "vaal_skill_critical_strike_chance_+%"
+   ]
+  ],
+  "VaalSkillCriticalStrikeMultiplierCorruptedJewel6 | vaal_skill_critical_strike_multiplier_+": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "vaal_skill_critical_strike_multiplier_+"
+   ]
+  ],
+  "VaalSkillDurationUniqueCorruptedJewel5 | vaal_skill_effect_duration_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "vaal_skill_effect_duration_+%"
+   ]
+  ],
+  "VaalSkillRefundChanceUniqueCorruptedJewel5 | vaal_skill_soul_refund_chance_%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "vaal_skill_soul_refund_chance_%"
+   ]
+  ],
+  "WandAttackSpeedJewel | wand_attack_speed_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "wand_attack_speed_+%"
+   ]
+  ],
+  "WandDamageJewel | wand_damage_+%": [
+   [
+    344,
+    "Int",
+    false
+   ],
+   [
+    "wand_damage_+%"
+   ]
+  ]
+ },
+ "spectrum": {
+  "AllResistancePerStackableJewelUnique__1": [
+   {
+    "ehp": 879.485680888,
+    "resistances": [
+     [
+      "fire",
+      -50
+     ],
+     [
+      "cold",
+      -50
+     ],
+     [
+      "lightning",
+      -50
+     ]
+    ]
+   },
+   {
+    "ehp": 911.944730622,
+    "resistances": [
+     [
+      "fire",
+      -43
+     ],
+     [
+      "cold",
+      -43
+     ],
+     [
+      "lightning",
+      -43
+     ]
+    ]
+   },
+   {
+    "ehp": 1025.48725637,
+    "resistances": [
+     [
+      "fire",
+      -22
+     ],
+     [
+      "cold",
+      -22
+     ],
+     [
+      "lightning",
+      -22
+     ]
+    ]
+   },
+   {
+    "ehp": 1294.0063634,
+    "resistances": [
+     [
+      "fire",
+      13
+     ],
+     [
+      "cold",
+      13
+     ],
+     [
+      "lightning",
+      13
+     ]
+    ]
+   }
+  ],
+  "ArmourPerStackableJewelUnique__1": [
+   {},
+   {},
+   {},
+   {}
+  ],
+  "AvoidElementalAilmentsPerStackableJewelUnique__1": [
+   {},
+   {},
+   {},
+   {}
+  ],
+  "CriticalStrikeChancePerStackableJewelUnique__1": [
+   {
+    "damage": 335.72,
+    "dps": 305.2
+   },
+   {
+    "damage": 342.65,
+    "dps": 311.5
+   },
+   {
+    "damage": 363.44,
+    "dps": 330.4
+   },
+   {
+    "damage": 398.09,
+    "dps": 361.9
+   }
+  ],
+  "IncreasedDamagePerStackableJewelUnique__1": [
+   {
+    "damage": 335.72,
+    "dps": 305.2
+   },
+   {
+    "damage": 386.078,
+    "dps": 350.98
+   },
+   {
+    "damage": 537.152,
+    "dps": 488.32
+   },
+   {
+    "damage": 788.942,
+    "dps": 717.22
+   }
+  ],
+  "ManaPerStackableJewelUnique__1": [
+   {},
+   {},
+   {},
+   {}
+  ],
+  "MaximumLifePerStackableJewelUnique__1": [
+   {
+    "ehp": 879.485680888,
+    "life": 1197
+   },
+   {
+    "ehp": 921.365951407,
+    "life": 1254
+   },
+   {
+    "ehp": 1047.00676296,
+    "life": 1425
+   },
+   {
+    "ehp": 1256.40811555,
+    "life": 1710
+   }
+  ],
+  "MinimumEnduranceChargesPerStackableJewelUnique__1": [
+   {},
+   {},
+   {},
+   {}
+  ],
+  "MinimumFrenzyChargesPerStackableJewelUnique__1": [
+   {},
+   {},
+   {},
+   {}
+  ],
+  "MinimumPowerChargesPerStackableJewelUnique__1": [
+   {},
+   {},
+   {},
+   {}
+  ],
+  "MinionCriticalStrikeMultiplierPerStackableJewelUnique__1": [
+   {},
+   {},
+   {},
+   {}
+  ],
+  "UniqueAllResistancePerStackableJewel1": [
+   {
+    "ehp": 879.485680888,
+    "resistances": [
+     [
+      "fire",
+      -50
+     ],
+     [
+      "cold",
+      -50
+     ],
+     [
+      "lightning",
+      -50
+     ]
+    ]
+   },
+   {
+    "ehp": 907.161803714,
+    "resistances": [
+     [
+      "fire",
+      -44
+     ],
+     [
+      "cold",
+      -44
+     ],
+     [
+      "lightning",
+      -44
+     ]
+    ]
+   },
+   {
+    "ehp": 1001.73079483,
+    "resistances": [
+     [
+      "fire",
+      -26
+     ],
+     [
+      "cold",
+      -26
+     ],
+     [
+      "lightning",
+      -26
+     ]
+    ]
+   },
+   {
+    "ehp": 1212.37512085,
+    "resistances": [
+     [
+      "fire",
+      4
+     ],
+     [
+      "cold",
+      4
+     ],
+     [
+      "lightning",
+      4
+     ]
+    ]
+   }
+  ],
+  "UniqueMaximumLifePerStackableJewel1": [
+   {
+    "ehp": 879.485680888,
+    "life": 1197
+   },
+   {
+    "ehp": 896.384737413,
+    "life": 1220
+   },
+   {
+    "ehp": 946.3471654,
+    "life": 1288
+   },
+   {
+    "ehp": 1030.10770644,
+    "life": 1402
+   }
+  ],
+  "UniqueMaximumSpiritPerStackableJewel1": [
+   {},
+   {},
+   {},
+   {}
+  ]
+ }
+}
