@@ -10,7 +10,7 @@ sys.path[:0] = [str(Path(__file__).resolve().parents[2] / "scripts"), str(Path(_
 import test_client_score as TS  # noqa: E402
 
 from pob2opt.catalog import skill_durations as sd  # noqa: E402
-from pob2opt.combat import skill_timing_mods as tm  # noqa: E402
+from pob2opt.combat import action_timing as at, skill_timing_mods as tm  # noqa: E402
 from pob2opt.domain.identity import content_hash  # noqa: E402
 from pob2opt.evaluation import client_score as cs  # noqa: E402
 
@@ -302,9 +302,10 @@ def test_the_coverage_map_claims_scored_stats_modeled_and_report_only_stats_part
     import coverage_map as cm
     modeled, partial, skill = cm.timing_claims()
     assert set(modeled) == {"base_cooldown_speed_+%", "base_spell_cooldown_speed_+%", "added_cooldown_count_if_not_instant"}
-    assert set(modeled) | set(partial) == set(tm.VOCAB) and not set(modeled) & set(partial)
+    more, more_skill = at.partial_claims()
+    assert set(modeled) | set(partial) == set(tm.VOCAB) | set(more) and not set(modeled) & set(partial)
     assert "skill_effect_duration_+%" in partial and "base_mana_cost_-%" in partial
-    assert set(skill) == set(tm.DURATION_STATS)
+    assert set(skill) == set(tm.DURATION_STATS) | set(more_skill)
     # stats that need a state or a skill type the scorer cannot score are not claimed
     for stat in ("grenade_skill_cooldown_speed_+%", "warcry_cooldown_speed_+%", "base_mana_cost_efficiency_+%_while_on_low_mana"):
         assert stat not in modeled and stat not in partial

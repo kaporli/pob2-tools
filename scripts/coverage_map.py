@@ -317,7 +317,8 @@ def timing_claims():
     modeled = {s: reader for s, k in tm.VOCAB.items() if k in tm.SCORED_KINDS}
     partial = {s: (reader, why) for s, k in tm.VOCAB.items() if k in tm.REPORTED_KINDS}
     more, more_skill = action_timing.partial_claims()  # the client's functions (#353), all read only in a case
-    return modeled, {**more, **partial}, {**more_skill, **{s: (reader, why) for s in tm.DURATION_STATS}}
+    partial = {**{s: v for s, v in more.items() if s not in modeled}, **partial}
+    return modeled, partial, {**more_skill, **{s: (reader, why) for s in tm.DURATION_STATS}}
 
 
 def spirit_claims():

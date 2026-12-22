@@ -60,6 +60,8 @@ CHANNEL = ("base_minimum_channel_time_ms", "channel_start_lock_cancelling_of_att
            "channel_start_lock_cancelling_scales_with_attack_speed", "channel_start_lock_cancelling_scales_with_cast_speed",
            "main_channelling_action_sustains_every_%_of_attack_time", "main_channelling_action_sustains_every_%_of_cast_time")
 SCORED = (*RECOVERY, RECOVERY_PER_10_TRIBUTE, *RECOVERY_FINAL, *MODIFIER_MS, UNIQUE_MS, *ADDED, *MULTIPLY)
+# Kinds of skill of which the community score takes none (docs/evidence/action-rules/real-score.json, "kinds"): their stats are not claimed.
+UNSCORED_KINDS = ("AppliesCurse", "CommandableMinion", "Grenade", "Guard", "Mark", "Persistent", "ThrowsTrap", "Warcry")
 REPORTED = (*DURATION, DURATION_PER_10_TRIBUTE, *DURATION_FINAL, SECONDARY_INCREASE, FIXED, *BASE_DURATION, *CHANNEL)
 
 
@@ -290,9 +292,10 @@ def score(scorer, build, enemy, scenario):
 
 def partial_claims():
     """({mod, passive or support stat id: (reader, reason)}, {skill stat id: (reader, reason)}). A stat `skill_timing_mods` already claims
-    keeps its claim (the coverage map asks that model first)."""
+    keeps its claim (the coverage map asks that model first). A stat of a kind of skill that never scores is not claimed."""
     from ..catalog.action_stats import STATS
-    kind = {s: (READER, WHY_KIND) for s in SCORED}
-    report = {s: (READER, WHY_REPORT) for s in REPORTED}
-    skill = {**{s: (READER, "read only in an action_timing scenario of a skill with a cooldown") for s in SCORED}, **report}
+    never = {s for table in (RECOVERY, MODIFIER_MS, ADDED, DURATION) for s, kind in table.items() if kind in UNSCORED_KINDS}
+    kind = {s: (READER, WHY_KIND) for s in SCORED if s not in never}
+    report = {s: (READER, WHY_REPORT) for s in REPORTED if s not in never}
+    skill = {**{s: (READER, "read only in an action_timing scenario of a skill with a cooldown") for s in kind}, **report}
     return {**kind, **report}, {s: v for s, v in skill.items() if s in STATS}  # a skill's own stats come from the snapshot
