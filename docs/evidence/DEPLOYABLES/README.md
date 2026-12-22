@@ -28,17 +28,17 @@ python scripts/check_deployables_claims.py --install $game --tools $tools --json
 
 ## Coverage
 
-One cached collection of the live client, scored with main at 1c38afe and with this change (the first equals the committed record):
+One cached collection of the live client, scored with main at a8cd7c8 and with this change (the first equals the committed record):
 
 | | Before | After |
 |---|---|---|
-| overall modeled | 9092 / 28867 (31.50%) | 9024 (31.26%) |
-| overall partial | 1325 | 1604 |
+| overall modeled | 9112 / 28867 (31.57%) | 9044 (31.33%) |
+| overall partial | 1328 | 1607 |
 | overall missing | 17701 | 17521 |
-| totems, ballistae and banners: modeled, partial of 682 | 45, 1 | 10, 165 of 672 |
+| totems, ballistae and banners: modeled, partial of 683 | 45, 1 | 10, 165 of 673 |
 | traps and mines: modeled, partial of 637 | 2, 0 | 2, 49 |
 
 Modeled falls because a stat scoped to one skill kind counts as partial: 69 units counted before move to partial (`totem_damage_+%` 29,
 `summon_totem_cast_speed_+%` 27, `number_of_additional_totems_allowed` 6, `base_totem_duration` 4, `totem_duration_+%` 3) and one becomes
 modeled. If a stat counted when its whole scope is a kind that is scored and it changes a default score, 156 of the partial units would be
-modeled: 9180 (31.80%). 10 units change family because a conditional unit is filed by its open condition and a partial one by its stat.
+modeled: 9200 (31.87%). 10 units change family because a conditional unit is filed by its open condition and a partial one by its stat.
