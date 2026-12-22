@@ -45,6 +45,9 @@ POPUPS = [
     {"Id": "Power", "Definition": "This value is then multiplied according to the monster's Rarity: Normal: 1 Magic: 2 Rare: 5 Unique monsters always have 20 Power."},
     {"Id": "Leech", "Definition": "Leech recovers an amount of Life over one second."},
     {"Id": "Unarmed", "Definition": "You are considered Unarmed while you have no equipped [MartialWeapon|Martial] or [CasterWeapon|Caster Weapon]."},
+    {"Id": "Ward", "Definition": "Runic Ward is a last line of protection, absorbing fatal damage instead of your Life.\r\n\r\n"
+                                 "Runic Ward constantly regenerates at a default rate of 5% per second."},
+    {"Id": "LowWard", "Definition": "You are on Low [Ward|Runic Ward] if you have 35% of your maximum [Ward|Runic Ward] or less."},
 ]
 STAT_IDS = [s for ids in ck.CHANCE_STATS.values() for s, _ in ids] + [s for ids in ck.ALWAYS_STATS.values() for s in ids]
 CLASS_IDS = sorted({c for cs_ in ck.WEAPON_WORDS.values() for c in cs_})
@@ -112,7 +115,7 @@ DERIVED = {
     "against Unique Enemies": "enemy kind", "against Rare and Unique Enemies": "enemy kind", "against Undead enemies": "enemy kind",
 }
 OTHER = ("for Minions", "for Allies in your Presence", "against Enemies that are", "while not", "if you've Hit an Enemy", "per Curse",
-         "against Enemies", "for Enemies", "per {0} Item Evasion", "while on full Runic Ward", "per Red Socket")
+         "against Enemies", "for Enemies", "per {0} Item Evasion", "while Fortified", "for each Withered you have inflicted on them")
 NEW = {  # #357
     "against Enemies that are on Full Life": "enemy life", "against Enemies that are on Low Life": "enemy life",
     "against Enemies on Low Life": "enemy life", "for Opening Blows": "enemy life",
@@ -136,6 +139,18 @@ NEW = {  # #357
     "against Enemies with Fully Broken Armour": "scenario state", "for Every Rage": "declared count", "for Every 10 Rage": "declared count",
     "per Combo consumed": "declared count", "per Power of target": "count", "against Demons": "enemy kind",
     "for Enemies Pinned by you": "enemy state", "for Enemies you Shock": "enemy state",
+    # #357, remaining: build facts, Ward, flasks
+    "per 1% Chance to Block Attack Damage": "pool", "per 1% Chance to Block": "pool", "per 5% Chance to Block Attack Damage": "pool",
+    "per Overcapped Block chance": "pool", "per 10 Unreserved Spirit": "pool", "per Charm": "pool", "per allocated Keystone": "pool",
+    "per Idol in your Equipment": "pool", "per non-Idol Augment in your Equipment": "pool", "per 25 Maximum Life": "pool",
+    "while no Mana is Reserved": "reservation", "while on full Runic Ward": "ward", "while on Low Runic Ward": "ward",
+    "while missing Runic Ward": "ward", "while you have no Life Flask uses left": "flask", "with Weapons": "gear",
+    "for Enemies for each Elemental Ailment type among your Ailments on them": "recent count",
+    "for Enemies Ignited by you permanently for each second they have ever been Ignited by you, up to a maximum of 10%": "ailment time",
+    "per Grand Spectrum": "declared count", "per Red Socket": "declared count", "per 5% of maximum Life they have missing": "declared count",
+    "for When you Shapeshift to Human form, per second you were Shapeshifted, up to a maximum of 80%, for 8 seconds": "declared count",
+    "for Bone Spells remove 1 Defiler if able to": "scenario state",
+    "for Spells which do not already consume Power Charges consume a Power Charge if able to": "scenario state",
 }
 RECENT = {"if you've dealt a Melee Hit in the past eight seconds": "melee_hit", "if you've dealt a Non-Critical Hit Recently": "non_crit_hit",
           "if you've Cast a Spell Recently": "cast_spell", "if you've Attacked Recently": "attack",

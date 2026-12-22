@@ -1,0 +1,356 @@
+{
+ "rows": [
+  {
+   "shield": "Aegis Buckler",
+   "client_block": 20,
+   "case": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "engine": [
+    20,
+    0
+   ],
+   "pob": {
+    "block": 20,
+    "max": 50,
+    "over": 0,
+    "shield": 20
+   },
+   "agree": true
+  },
+  {
+   "shield": "Aegis Buckler",
+   "client_block": 20,
+   "case": [
+    5,
+    20,
+    0,
+    0,
+    0
+   ],
+   "engine": [
+    30,
+    0
+   ],
+   "pob": {
+    "block": 30,
+    "max": 50,
+    "over": 0,
+    "shield": 30
+   },
+   "agree": true
+  },
+  {
+   "shield": "Aegis Buckler",
+   "client_block": 20,
+   "case": [
+    3,
+    0,
+    10,
+    50,
+    0
+   ],
+   "engine": [
+    50,
+    0
+   ],
+   "pob": {
+    "block": 50,
+    "max": 50,
+    "over": 0,
+    "shield": 23
+   },
+   "agree": true
+  },
+  {
+   "shield": "Aegis Buckler",
+   "client_block": 20,
+   "case": [
+    6,
+    30,
+    15,
+    80,
+    5
+   ],
+   "engine": [
+    55,
+    31
+   ],
+   "pob": {
+    "block": 55,
+    "max": 55,
+    "over": 31,
+    "shield": 33
+   },
+   "agree": true
+  },
+  {
+   "shield": "Glowering Crest Shield",
+   "client_block": 25,
+   "case": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "engine": [
+    25,
+    0
+   ],
+   "pob": {
+    "block": 25,
+    "max": 50,
+    "over": 0,
+    "shield": 25
+   },
+   "agree": true
+  },
+  {
+   "shield": "Glowering Crest Shield",
+   "client_block": 25,
+   "case": [
+    5,
+    20,
+    0,
+    0,
+    0
+   ],
+   "engine": [
+    36,
+    0
+   ],
+   "pob": {
+    "block": 36,
+    "max": 50,
+    "over": 0,
+    "shield": 36
+   },
+   "agree": true
+  },
+  {
+   "shield": "Glowering Crest Shield",
+   "client_block": 25,
+   "case": [
+    3,
+    0,
+    10,
+    50,
+    0
+   ],
+   "engine": [
+    50,
+    7
+   ],
+   "pob": {
+    "block": 50,
+    "max": 50,
+    "over": 7,
+    "shield": 28
+   },
+   "agree": true
+  },
+  {
+   "shield": "Glowering Crest Shield",
+   "client_block": 25,
+   "case": [
+    6,
+    30,
+    15,
+    80,
+    5
+   ],
+   "engine": [
+    55,
+    44
+   ],
+   "pob": {
+    "block": 55,
+    "max": 55,
+    "over": 44,
+    "shield": 40
+   },
+   "agree": true
+  },
+  {
+   "shield": "Sigil Crest Shield",
+   "client_block": 25,
+   "case": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "engine": [
+    25,
+    0
+   ],
+   "pob": {
+    "block": 25,
+    "max": 50,
+    "over": 0,
+    "shield": 25
+   },
+   "agree": true
+  },
+  {
+   "shield": "Sigil Crest Shield",
+   "client_block": 25,
+   "case": [
+    5,
+    20,
+    0,
+    0,
+    0
+   ],
+   "engine": [
+    36,
+    0
+   ],
+   "pob": {
+    "block": 36,
+    "max": 50,
+    "over": 0,
+    "shield": 36
+   },
+   "agree": true
+  },
+  {
+   "shield": "Sigil Crest Shield",
+   "client_block": 25,
+   "case": [
+    3,
+    0,
+    10,
+    50,
+    0
+   ],
+   "engine": [
+    50,
+    7
+   ],
+   "pob": {
+    "block": 50,
+    "max": 50,
+    "over": 7,
+    "shield": 28
+   },
+   "agree": true
+  },
+  {
+   "shield": "Sigil Crest Shield",
+   "client_block": 25,
+   "case": [
+    6,
+    30,
+    15,
+    80,
+    5
+   ],
+   "engine": [
+    55,
+    44
+   ],
+   "pob": {
+    "block": 55,
+    "max": 55,
+    "over": 44,
+    "shield": 40
+   },
+   "agree": true
+  },
+  {
+   "shield": "Venerable Defender",
+   "client_block": 28,
+   "case": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "engine": [
+    28,
+    0
+   ],
+   "pob": {
+    "block": 28,
+    "max": 50,
+    "over": 0,
+    "shield": 28
+   },
+   "agree": true
+  },
+  {
+   "shield": "Venerable Defender",
+   "client_block": 28,
+   "case": [
+    5,
+    20,
+    0,
+    0,
+    0
+   ],
+   "engine": [
+    39,
+    0
+   ],
+   "pob": {
+    "block": 39,
+    "max": 50,
+    "over": 0,
+    "shield": 39
+   },
+   "agree": true
+  },
+  {
+   "shield": "Venerable Defender",
+   "client_block": 28,
+   "case": [
+    3,
+    0,
+    10,
+    50,
+    0
+   ],
+   "engine": [
+    50,
+    12
+   ],
+   "pob": {
+    "block": 50,
+    "max": 50,
+    "over": 12,
+    "shield": 31
+   },
+   "agree": true
+  },
+  {
+   "shield": "Venerable Defender",
+   "client_block": 28,
+   "case": [
+    6,
+    30,
+    15,
+    80,
+    5
+   ],
+   "engine": [
+    55,
+    51
+   ],
+   "pob": {
+    "block": 55,
+    "max": 55,
+    "over": 51,
+    "shield": 44
+   },
+   "agree": true
+  }
+ ]
+}
