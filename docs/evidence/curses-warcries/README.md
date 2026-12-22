@@ -30,15 +30,15 @@ with neither a node nor a wearable mod is tried as a declared row.
 
 Measured on a cached live collection; without the claims of this work it gives main's record (9092 modeled, 1325 partial).
 
-Second part (marks, curses on hit and on the player), before is main at 7d21f0a:
+Second part (marks, curses on hit and on the player), before is main at 9fc0cb0:
 
 | | Before | After |
 |---|---|---|
 | Family "curses, marks and warcries" | 120 of 674 (17.80%) | 172 of 674 (25.52%) |
 | Family, partial / modeled_declared / missing | 90 / 12 / 437 | 172 / 5 / 322 |
-| Overall modeled | 9578 of 28867 (33.18%) | 9630 of 28867 (33.36%) |
-| Overall partial / modeled_declared | 2367 / 250 | 2449 / 243 |
-| Balanced | 27.74% | 27.87% |
+| Overall modeled | 10052 of 28867 (34.82%) | 10104 of 28867 (35.00%) |
+| Overall partial / modeled_declared | 2369 / 250 | 2451 / 243 |
+| Balanced | 28.65% | 28.77% |
 
 Same cached collection for both, with the unused skills marked from the client dump. The stats that act on every mark are partial: 4 of 5 marks are scored.
 
