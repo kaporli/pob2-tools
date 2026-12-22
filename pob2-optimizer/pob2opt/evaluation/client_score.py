@@ -84,6 +84,7 @@ class Build:
     neutral_weapon_stats: frozenset = frozenset()  # #333: weapon implicit stat ids another model reads (the hit skips them)
     recovery_pct: int = 100  # #353 (`score_timing`): cooldown recovery as a whole percent; 100 changes nothing
     stored_add: int = 0  # #353 (`score_timing`): cooldown uses added to a skill that has a cooldown
+    level_final: bool = False  # #373 (`score_gems`): skill_level already holds the gem level stats of the build and its supports
     spirit_inputs: tuple = ()  # #351: declared counts the build does not hold, ((name, n), ...) with name in `combat.spirit.DECLARED` (tribute, idols, unique_jewels)
     reservations: tuple = ()  # #351, opt-in: `combat.spirit.Reserve` values (persistent skills that reserve Spirit); needs the spirit snapshot
     hands: tuple = ()  # opt-in dual wield: the weapon slots a strike alternates between, e.g. ("Weapon 1", "Weapon 2"); see `_score_hands`
@@ -533,6 +534,12 @@ class ClientScorer:
         effect id. See `evaluation.deployed_score`."""
         from . import deployed_score
         return deployed_score.score_deployed(self, build, enemy, scenario)
+
+    def score_gems(self, build: Build, enemy: EnemyProfile, inputs=None, scenario=None):
+        """The score of a build with its gems at the level and quality the client gives them (#373, opt-in; needs the gem levels
+        snapshot). `inputs` is a `combat.gem_levels.Inputs`. See `evaluation.gem_score`."""
+        from . import gem_score
+        return gem_score.score_gems(self, build, enemy, inputs, scenario)
 
     def score_eclipse(self, build: Build, enemy: EnemyProfile, scenario):
         """The score of `build` weighted by its Eclipse uptime (#311, opt-in; needs the darkness snapshot). See `evaluation.eclipse_score`."""
@@ -1522,7 +1529,7 @@ class ClientScorer:
                              enemy_states=tuple(build.enemy_states), ascendancy=build.ascendancy, charges=build.charges,
                              distance=build.distance, hand=hand, buffs=buffs, extra_increased=build.extra_increased, extra_more=build.extra_more,
                              speed_pct=build.speed_pct, extra_rows=build.extra_rows,
-                             recovery_pct=build.recovery_pct, stored_add=build.stored_add,
+                             recovery_pct=build.recovery_pct, stored_add=build.stored_add, level_final=build.level_final,
                              neutral_weapon_stats=((implicits.neutral_for(self.replay.skill_tags(build.skill))
                                                     if build.derive_weapon_neutrals else frozenset()) | build.neutral_weapon_stats))
 
@@ -1898,7 +1905,7 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", cove
              + (("socketables",) if "socketables" in hashes else ()) + (("item_properties",) if "item_properties" in hashes else ())
              + (("flasks",) if flasks_snap else ()) + (("stun",) if stun_snap else ()) + (("conditions",) if conditions_snap else ())
              + (("leech",) if leech_snap else ()))
-    extra += tuple(k for k in ("dreamers_wrath", "granted", "spirit", "minions", "delivery", "skill_geometry") if k in hashes)  # #338, #351, #361, opt-in pins
+    extra += tuple(k for k in ("dreamers_wrath", "granted", "spirit", "minions", "delivery", "skill_geometry", "gems") if k in hashes)  # #338, #351, #361, opt-in pins
 
     pins = {k: hashes[k] for k in PIN_KEYS + extra}
     if support_wording:
@@ -1926,6 +1933,12 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", cove
             raise ValueError("the delivery model also needs the skill geometry /4 hash (hashes['skill_geometry'])")
         scorer.delivery = delivery_catalog.load(delivery_catalog.capture(install, tools), hashes["delivery"])
         scorer.skill_geometry = skill_geometry.load(skill_geometry.capture(install, tools, 4), hashes["skill_geometry"])
+    if "gems" in hashes:  # #373, opt-in: gem levels, quality and supports (`score_gems`)
+        from ..catalog import gem_levels as gem_levels_catalog
+        scorer.gems = gem_levels_catalog.load(gem_levels_catalog.capture(install, tools), hashes["gems"])
+        if getattr(scorer, "granted", None) is None:  # who grants what (`Inputs.granted`), at its own pinned hash
+            from ..catalog import granted_skills
+            scorer.granted = granted_skills.load(granted_skills.capture(install, tools))
     if "durations" in hashes:  # #353, opt-in: skill effect durations (`score_timing`)
         from ..catalog import skill_durations
         scorer.durations = skill_durations.load(skill_durations.capture(install, tools), hashes["durations"])

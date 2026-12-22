@@ -354,6 +354,14 @@ def delivery_claims():
             {x: (delivery.READER, delivery.SUPPORT_ONLY) for x in delivery.SUPPORT_STATS})
 
 
+def gem_claims():
+    """({stat id: (status, reader, reason)}, {support: {stat id: ...}}, {grant source: ...}) of the opt-in gem level model
+    (`combat.gem_levels`, `ClientScorer.score_gems`, #373), from its recorded client run (`evaluation.gem_claims`)."""
+    from pob2opt.evaluation import gem_claims as gc
+    rec = gc.load()
+    return gc.stat_claims(rec), gc.support_claims(rec), gc.grant_claims(rec)
+
+
 def family_of(stat, text=""):
     """(family, package text) of a stat id and its English description."""
     hay = stat + " | " + text
@@ -524,6 +532,7 @@ def analyse(data, lex_version=2):
     stun_modeled, stun_partial = stun_claims()
     claims_wrath = wrath_claims()
     claims_trigger = trigger_claims()
+    claims_gem, claims_gem_support, claims_grant = gem_claims()
     keystone = data["keystones"]
     units, entities = [], []
     memo = {}
@@ -537,6 +546,8 @@ def analyse(data, lex_version=2):
                 memo[stat] = ("modeled", claims_elemental[stat], "")
             elif stat in claims_trigger:
                 memo[stat] = ("modeled", claims_trigger[stat], "")
+            elif stat in claims_gem:
+                memo[stat] = claims_gem[stat]
             elif stat in claims_timing_mod:
                 memo[stat] = ("modeled", claims_timing_mod[stat], "")
             elif stat in claims_timing_partial:
@@ -657,13 +668,16 @@ def analyse(data, lex_version=2):
             delivered = stat in claims_delivery_support and st == "missing"
             if delivered:
                 st = "partial"  # read by the opt-in delivery model through geometry.skill_geometry(supports=), only in a case
+            levels = claims_gem_support.get(s["id"], {}).get(stat) if st == "missing" else None
+            if levels:
+                st = levels[0]
             per.append(st)
-            reader = ("combat/deployables.py (opt-in deployables model)" if stat in dep["support_stats"]
+            reader = (levels[1] if levels else "combat/deployables.py (opt-in deployables model)" if stat in dep["support_stats"]
                       else claims_delivery_support[stat][0] if delivered
                       else TRIGGER_READER if claimed else "support catalog v4")
             units.append({"category": "supports", "entity": s["id"], "group": "support", "stat": stat, "status": st,
                           "reader": reader if st in ("modeled", "partial") else "",
-                          "reason": "" if st == "modeled" else (f"{st}: counted apart, not applied" if st in SUPPORT_BUCKETS
+                          "reason": "" if st == "modeled" else levels[2] if levels else (f"{st}: counted apart, not applied" if st in SUPPORT_BUCKETS
                                                                 else claims_delivery_support[stat][1] if delivered
                                                                 else trig_why if claimed else (why or kind)),
                           "family": family_of(stat, words.get(stat, ""))[0]})
@@ -695,8 +709,9 @@ def analyse(data, lex_version=2):
                 st, rd, why = derived(stat)
             unit("mods", m["id"], group, stat, st, rd, why)
         if m["granted"]:
-            units.append({"category": "mods", "entity": m["id"], "group": group, "stat": "<grants a skill>", "status": "missing",
-                          "reader": "", "reason": "mod grants a skill: gear refuses it", "family": "granted skills and slots"})
+            st, rd, why = claims_grant.get("mod/" + m["id"], ("missing", "", "mod grants a skill: no gem in the client snapshot"))
+            units.append({"category": "mods", "entity": m["id"], "group": group, "stat": "<grants a skill>", "status": st,
+                          "reader": rd, "reason": why, "family": "granted skills and slots"})
 
     # passives
     for n in data["nodes"]:
@@ -721,9 +736,9 @@ def analyse(data, lex_version=2):
                 st, rd, why = derived(stat)
             unit("passives", n["id"], group, stat, st, rd, why)
         if n["granted_skill"]:
-            units.append({"category": "passives", "entity": n["id"], "group": group, "stat": "<grants a skill>",
-                          "status": "missing", "reader": "", "reason": "node grants a skill",
-                          "family": "granted skills and slots"})
+            st, rd, why = claims_grant.get(f"node/{n['graph_id']}", ("missing", "", "node grants a skill: no gem in the client snapshot"))
+            units.append({"category": "passives", "entity": n["id"], "group": group, "stat": "<grants a skill>", "status": st,
+                          "reader": rd, "reason": why, "family": "granted skills and slots"})
     return {"units": units, "entities": entities}
 
 
