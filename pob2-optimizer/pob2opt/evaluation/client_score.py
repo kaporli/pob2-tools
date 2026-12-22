@@ -589,6 +589,14 @@ class ClientScorer:
         from . import eclipse_score
         return eclipse_score.score_eclipse(self, build, enemy, scenario)
 
+    resources = None  # #375 (opt-in): the catalog.resources/1 snapshot, set by `from_client` for a "resources" hash
+
+    def score_resources(self, build: Build, enemy: EnemyProfile, scenario):
+        """The score of `build` with Glory, Combo, Infusions or Darkness modelled (#375, opt-in; needs the resources snapshot; a skill
+        that is a buff also the buffs one). See `evaluation.resource_score`."""
+        from . import resource_score
+        return resource_score.score_resources(self, build, enemy, scenario)
+
     def score_movement(self, build: Build, enemy: EnemyProfile, scenario):
         """The damage of `build` over a declared route, with the time it takes to move (#370, opt-in; needs the movement, uptime and
         conditions snapshots). `scenario` is a `combat.movement.Scenario`. See `evaluation.movement_score`."""
@@ -2190,6 +2198,7 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", cove
              + (("flasks",) if flasks_snap else ()) + (("stun",) if stun_snap else ()) + (("conditions",) if conditions_snap else ())
              + (("leech",) if leech_snap else ()))
     extra += tuple(k for k in ("dreamers_wrath", "granted", "spirit", "minions", "delivery", "skill_geometry", "auras") if k in hashes)  # #338, #351, #361, opt-in pins
+    extra += ("resources",) if "resources" in hashes else ()  # #375, opt-in pin
     extra += ("curse_warcry",) if "curse_warcry" in hashes else ()  # #368, opt-in pin
     extra += ("debuffs",) if "debuffs" in hashes else ()  # #378, opt-in pin
     extra += ("movement",) if "movement" in hashes else ()  # #370, opt-in pin
@@ -2220,6 +2229,9 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", cove
             raise ValueError("the delivery model also needs the skill geometry /4 hash (hashes['skill_geometry'])")
         scorer.delivery = delivery_catalog.load(delivery_catalog.capture(install, tools), hashes["delivery"])
         scorer.skill_geometry = skill_geometry.load(skill_geometry.capture(install, tools, 4), hashes["skill_geometry"])
+    if "resources" in hashes:  # #375, opt-in: Glory, Combo, Infusions and Darkness (`score_resources`)
+        from ..catalog import resources as resources_catalog
+        scorer.resources = resources_catalog.load(resources_catalog.capture(install, tools), hashes["resources"])
     if "movement" in hashes:  # #370, opt-in: movement speed and travel over a declared route (`score_movement`)
         from ..catalog import movement as movement_catalog
         if not {"uptime", "conditions"} <= set(hashes):

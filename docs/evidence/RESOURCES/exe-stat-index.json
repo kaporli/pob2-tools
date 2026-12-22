@@ -1,0 +1,40 @@
+{
+ "stats": 447,
+ "by_status": {
+  "derived": 102,
+  "no reference found": 145,
+  "read in code": 200
+ },
+ "read_by_the_model": {
+  "stats": 96,
+  "by_status": {
+   "no reference found": 23,
+   "read in code": 73
+  },
+  "no_reference": [
+   "%_attack_damage_per_glory_consumed_for_6_seconds_up_to_100",
+   "additional_infusion_gain_chance_%",
+   "chance_%_for_extra_infusion_on_infused_remnant_pickup",
+   "chance_%_to_create_additional_remnant",
+   "chance_to_not_consume_glory_%",
+   "chance_to_retain_40%_of_glory_on_use_%",
+   "created_remnants_have_%_chance_to_duplicate_pick_up_results",
+   "darkness_gained_+%",
+   "firestorm_damage_+%_final_if_consumed_fire_infusion",
+   "gain_1_verisium_infusion_every_X_seconds",
+   "gain_X_darkness_on_hit_with_chaos_skills",
+   "gain_random_infusion_on_mana_flask_use_%_chance",
+   "glory_generated_from_unique_monsters_+%_final",
+   "glory_skills_generate_X_glory_when_you_warcry",
+   "infusion_remnants_%_chance_to_spawn_cold_infusion_on_freezing_an_enemy",
+   "infusion_remnants_%_chance_to_spawn_fire_infusion_on_igniting_an_enemy",
+   "infusion_remnants_%_chance_to_spawn_lightning_infusion_on_shocking_an_enemy",
+   "on_banner_expiry_recover_%_of_required_glory",
+   "remnants_you_create_reappear_X_ms_after_being_collected",
+   "skill_buff_grants_base_darkness_regeneration_per_minute_if_have_crit_recently",
+   "skill_buff_grants_skills_count_as_consuming_darkness_amount_+%",
+   "support_enter_shadow_gain_darkness_on_entering_stealth",
+   "verisium_infusion_skill_number_of_verisium_infusion_to_grant"
+  ]
+ }
+}
