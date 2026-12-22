@@ -130,7 +130,7 @@ def cycle(b, place_s, on, off, every_s=None):
 
 
 def claims():
-    """({mod or passive stat: (reader, reason)}, {support stat: (reader, reason)}, {effect id: {own stat: reader}}) for the coverage map."""
-    return ({s: (READER, why) for s, why in PARTIAL_MOD_STATS.items()},
-            {REQUIRED_FINAL: (READER, "read only on a banner skill, not on the other skills that cost Glory")},
+    """({mod or passive stat: (status, reader, reason)}, the same of the support stats, {effect id: {own stat: reader}}) for the coverage map."""
+    return ({s: ("partial", READER, why) for s, why in PARTIAL_MOD_STATS.items()},
+            {REQUIRED_FINAL: ("partial", READER, "read only on a banner skill, not on the other skills that cost Glory")},
             {eff: {s: READER for s in stats} for eff, stats in SKILL_STATS.items()})

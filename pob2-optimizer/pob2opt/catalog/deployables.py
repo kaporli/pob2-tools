@@ -24,6 +24,7 @@ from ..domain.identity import content_hash
 
 SCHEMA = "catalog.deployables/2"
 TOTEM, TRAP, BALLISTA = "SummonsTotem", "ThrowsTrap", "TotemsAreBallistae"
+BALLISTA_FLAG = "base_skill_summons_ballista_totems"
 DEPLOYER_TYPES = (TOTEM, TRAP)
 # The GameConstants rows of the trap rules: arming time and expiry (ms), the base number of traps and the detection radius.
 GAME = ("TrapBaseArmingTimeMs", "TrapBaseExpirationDurationMs", "TrapBaseLimit", "TrapBaseDetectionRadius")
@@ -238,6 +239,11 @@ def scored_child(deployer):
     skill whose stat set deals no hit damage (`NO_HIT`) gives None."""
     first = next((c for c in deployer["children"] if not c["support"] and "Hit" in c["types"]), None)
     return None if first is None or NO_HIT in first["implicit"] else first["effect"]
+
+
+def kinds_of(snapshot):
+    """{deployer: "totem", "ballista" or "trap"}; a totem whose own stats call it a ballista is one."""
+    return {k: "ballista" if BALLISTA_FLAG in d["implicit"] else d["kind"] for k, d in snapshot["deployers"].items()}
 
 
 def children_of(snapshot):

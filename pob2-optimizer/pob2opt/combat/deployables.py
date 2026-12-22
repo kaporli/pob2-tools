@@ -143,74 +143,82 @@ TOTEM_CONDITION = "while you have a Totem"
 KIND_FLAGS = ("is_hazard", "base_deal_no_damage", "base_skill_summons_ballista_totems", "base_skill_summons_melee_attacking_totems",
               "skill_used_by_totem", "skill_used_by_melee_totem", "base_skill_is_ballistified", "supported_by_spell_totem",
               "skill_disabled_unless_cloned", ADDS_COOLDOWN, "muzzle_flash_animation_index", "ignore_muzzle_flash_animation_name_override")
-# Stats of a deployer's own stat set that the model reads for a number.
-DEPLOYER_STATS = ("base_totem_duration", "base_number_of_totems_allowed", *TOTEM_RESIST, *TOTEM_CHAOS_RESIST)
-
-# What the coverage map may claim. The deployers are the ones `score_deployed` scores (docs/evidence/DEPLOYABLES/README.md).
+# What the coverage map may claim. The deployers `score_deployed` scores (docs/evidence/DEPLOYABLES/README.md). The four from Spell Totem on
+# take the socketed skill as an input.
 SCORED_DEPLOYERS = ("DarkEffigyPlayer", "FlameEffigyPlayer", "ShockwaveTotemPlayer", "SiegeBallistaPlayer", "ArtilleryBallistaPlayer",
                       "ShrapnelTrapThrowPlayer", "FireTrapThrowPlayer", "ClusterTrapThrowPlayer", "FreezingTrapThrowPlayer",
-                      "ElectrocutionTrapThrowPlayer", "ConcussiveTrapThrowPlayer", "NullTrapThrowPlayer")
-# A stat of a kind counts as modeled when every skill of that kind is scored with it. These are refused, so the stats are partial:
-# (the client also has a bow totem with a socketed skill, whose gem it marks unused)
-REFUSED_TOTEMS = ("the totems with a socketed skill are refused: Spell Totem, Mortar Cannon and Ancestral Warrior Totem; so is Izaro's Prototype "
-                  "(its pulse has no hit)")
-REFUSED_BALLISTAE = "Mortar Cannon, a ballista with a socketed skill, is refused"
-REFUSED_TRAPS = "Weaver Trap (a socketed skill) and Poison Trap (no hit damage) are refused"
-_HAZARD = "read for traps only: no scoring path has the other hazards, and " + REFUSED_TRAPS
-_LIFE = "changes the score only with a declared rate of hits on a totem, and " + REFUSED_TOTEMS
-_WAIT = "changes the score only when the declared wait makes the trap limit bind, and " + REFUSED_TRAPS
+                      "ElectrocutionTrapThrowPlayer", "ConcussiveTrapThrowPlayer", "NullTrapThrowPlayer",
+                      "SummonMetaTotemSpellTotemPlayer", "AncestralWarriorTotemPlayer", "MetaMortarCannonPlayer",
+                      "SummonMetaTotemBallistaPlayer", "IzarosPrototypePlayer")
+# A claim: (kind of skill, what else keeps it partial or "", what the scenario must declare or ""). A stat of a kind counts as modeled only
+# when every skill of that kind in the client is scored: `claims` counts them. A ballista is a totem.
+TOTEMS, BALLISTAE, TRAPS = ("totem", "ballista"), ("ballista",), ("trap",)
+_HAZARD = "read for traps only: no scoring path has the other hazards"
 _LIMIT = "read for the limit of totems and traps, not for the other skills with a limit"
 _DURATION = "read for the duration of a totem, not for the other skills with a duration"
-# `SCALING` stats change the dps under the default scenario, `LIMITED` ones need more than that (scripts/check_deployables_claims.py scores
-# each one with and without it).
-SCALING_TOTEM_STATS = (*TOTEM_ATTACK_SPEED, *TOTEM_CAST_SPEED, *ATTACK_SPEED_PER_TOTEM, *CAST_SPEED_PER_TOTEM, *TOTEM_SPEED_MORE,
-                       *TOTEM_LIMIT, *TOTEM_LEVEL, "totem_damage_+%")
-SCALING_BALLISTA_STATS = (*BALLISTA_ATTACK_SPEED, *BALLISTA_LIMIT, "ballista_damage_+%", "ballista_critical_damage_+%")
-SCALING_TRAP_STATS = (*TRAP_COOLDOWN, TRAP_LEVEL[0], REARM_CHANCE[0], "trap_damage_+%", "trap_critical_strike_chance_+%",
-                      "trap_critical_strike_multiplier_+")
-SCALING_MOD_STATS = {**dict.fromkeys(SCALING_TOTEM_STATS, REFUSED_TOTEMS), **dict.fromkeys(SCALING_BALLISTA_STATS, REFUSED_BALLISTAE),
-                     **dict.fromkeys(SCALING_TRAP_STATS, REFUSED_TRAPS), ANY_LIMIT: _LIMIT, "elemental_skill_limit_+": _LIMIT,
-                     MELEE_TOTEM_LIMIT[0]: REFUSED_TOTEMS, ATTACKING_TOTEM_LIMIT[0]: REFUSED_TOTEMS}
-SCALING_SUPPORT_STATS = {**dict.fromkeys((*TOTEM_ATTACK_SPEED, *TOTEM_CAST_SPEED, AGE_SPEED, AGE_SPEED_CAP, *TOTEM_DURATION),
-                                         REFUSED_TOTEMS),
-                         **dict.fromkeys(("support_trap_damage_+%_final", "support_clustertrap_damage_+%_final"), REFUSED_TRAPS),
-                         ANY_LIMIT: _LIMIT, DOUBLE_LIMIT[0]: _LIMIT}
-MODELED_DEPLOYER_STATS = ("base_number_of_totems_allowed", "base_totem_duration")
-LIMITED_MOD_STATS = {
+HITS, WAIT, NEAR = "how often a totem is hit", "how long a trap waits for an enemy", "how many totems stand near the supported one"
+CHARGES, RAGE, CURSES = "the charges per second", "the Rage of the character", "the curses on the character"
+# scripts/check_deployables_claims.py scores each stat with and without it: without a declared input it changes the dps under the default
+# scenario, with one it does so only when the input is given.
+MOD_CLAIMS = {
+    **dict.fromkeys((*TOTEM_ATTACK_SPEED, *TOTEM_CAST_SPEED, *ATTACK_SPEED_PER_TOTEM, *CAST_SPEED_PER_TOTEM, *TOTEM_SPEED_MORE,
+                     *TOTEM_LIMIT, *TOTEM_LEVEL, *PLACEMENT_SPEED, *TOTEM_DURATION, *MELEE_TOTEM_LIMIT, *ATTACKING_TOTEM_LIMIT,
+                     "totem_damage_+%", "totem_damage_+%_per_10_devotion"), (TOTEMS, "", "")),
+    "totem_damage_+%_per_rage": (TOTEMS, "", RAGE), "totem_damage_+%_per_active_curse_on_self": (TOTEMS, "", CURSES),
+    **dict.fromkeys(TOTEM_LIFE + TOTEM_RESIST + TOTEM_RESIST_MAX + TOTEM_PHYS_REDUCTION + TOTEM_REGEN, (TOTEMS, "", HITS)),
+    **dict.fromkeys((*BALLISTA_ATTACK_SPEED, *BALLISTA_LIMIT, *FULL_FORMATION, "ballista_damage_+%", "ballista_critical_damage_+%"),
+                    (BALLISTAE, "", "")),
+    **dict.fromkeys((*TRAP_COOLDOWN, TRAP_LEVEL[0], REARM_CHANCE[0], "trap_damage_+%", "trap_critical_strike_chance_+%",
+                     "trap_critical_strike_multiplier_+"), (TRAPS, "", "")),
+    **dict.fromkeys((TRAP_LIMIT[0], *REARM_TIME), (TRAPS, "", WAIT)),
+    **dict.fromkeys(TRAP_USES, (TRAPS, "reported: stored uses do not change the steady rate", "")),
     **dict.fromkeys(("hazard_damage_+%", "hazard_critical_strike_chance_+%", "hazard_critical_strike_multiplier_+", REARM_CHANCE[1],
-                     TRAP_LEVEL[1]), _HAZARD),
-    **dict.fromkeys(PLACEMENT_SPEED + TOTEM_DURATION, REFUSED_TOTEMS),  # the placements must bind
-    **dict.fromkeys(FULL_FORMATION, REFUSED_BALLISTAE),
-    **dict.fromkeys(TOTEM_LIFE + TOTEM_RESIST + TOTEM_RESIST_MAX + TOTEM_PHYS_REDUCTION + TOTEM_REGEN, _LIFE),
-    **dict.fromkeys((TRAP_LIMIT[0], *REARM_TIME), _WAIT),
-    **dict.fromkeys(TRAP_USES, "reported: stored uses do not change the steady rate"),
-    TOTEM_ACTIVE_SPEED: "read for the skill of a totem only, not for the character's own attacks",
+                     TRAP_LEVEL[1]), (TRAPS, _HAZARD, "")),
+    **dict.fromkeys((ANY_LIMIT, "elemental_skill_limit_+"), (TOTEMS + TRAPS, _LIMIT, "")),
+    TOTEM_ACTIVE_SPEED: (TOTEMS, "read for the skill of a totem only, not for the character's own attacks", ""),
 }
-LIMITED_SUPPORT_STATS = {
-    TOTEM_LIMIT_SET[0]: "changes the score only when the build raises the totem limit, and " + REFUSED_TOTEMS,
-    REARM_CHANCE[1]: _HAZARD, NO_TRIGGER_SECONDS[0]: _WAIT, "skill_detonation_time_+%": _WAIT,
-    **dict.fromkeys(PLACEMENT_SPEED, REFUSED_TOTEMS), **dict.fromkeys(TOTEM_LIFE_MORE, _LIFE),
-    **dict.fromkeys((NEAR_DAMAGE, NEAR_CAP),
-                    "changes the score only with a declared number of totems near the supported one, and " + REFUSED_TOTEMS),
-    **dict.fromkeys(DURATION_FINALS, _DURATION),
-    EXTRA_TRAPS[0]: "every trap thrown spends a cooldown use: changes the score only when the throw time binds, and " + REFUSED_TRAPS,
+SUPPORT_CLAIMS = {
+    **dict.fromkeys((*TOTEM_ATTACK_SPEED, *TOTEM_CAST_SPEED, AGE_SPEED, AGE_SPEED_CAP, *TOTEM_DURATION, *PLACEMENT_SPEED,
+                     *TOTEM_LIMIT_SET), (TOTEMS, "", "")),
+    **dict.fromkeys(TOTEM_LIFE_MORE, (TOTEMS, "", HITS)), **dict.fromkeys((NEAR_DAMAGE, NEAR_CAP), (TOTEMS, "", NEAR)),
+    **dict.fromkeys(("support_trap_damage_+%_final", "support_clustertrap_damage_+%_final"), (TRAPS, "", "")),
+    **dict.fromkeys((NO_TRIGGER_SECONDS[0], "skill_detonation_time_+%"), (TRAPS, "", WAIT)),
+    REARM_CHANCE[1]: (TRAPS, _HAZARD, ""),
+    EXTRA_TRAPS[0]: (TRAPS, "every trap thrown spends a cooldown use: changes the score only when the throw time binds", ""),
+    **dict.fromkeys((ANY_LIMIT, DOUBLE_LIMIT[0]), (TOTEMS + TRAPS, _LIMIT, "")),
+    **dict.fromkeys(DURATION_FINALS, (TOTEMS + TRAPS, _DURATION, "")),
 }
-PARTIAL_MOD_STATS = {**SCALING_MOD_STATS, **LIMITED_MOD_STATS}
-PARTIAL_SUPPORT_STATS = {**SCALING_SUPPORT_STATS, **LIMITED_SUPPORT_STATS}
-PARTIAL_DEPLOYER_STATS = dict.fromkeys(TOTEM_RESIST + TOTEM_CHAOS_RESIST, "changes the score only with a declared rate of hits on a totem")
+# A deployer's own stats.
+DEPLOYER_CLAIMS = {**dict.fromkeys(("base_number_of_totems_allowed", "base_totem_duration", FIXED_LIMIT, IDLE, CHARGES_ANY, CHARGE_DURATION,
+                                    CHARGE_DAMAGE), ""),
+                   CHARGES_ENDURANCE: CHARGES, **dict.fromkeys((*TOTEM_RESIST, *TOTEM_CHAOS_RESIST, CHARGE_LIFE), HITS)}
+
+
+def _claim(kinds, why, needs, of_kind):
+    """(status, reader, reason) of a claim. of_kind: {kind: [(deployer, whether it is scored)]} of the client."""
+    all_ = [x for k in kinds for x in of_kind.get(k, ())]
+    refused = sorted(d for d, scored in all_ if not scored)
+    if refused:
+        why = "; ".join(x for x in (why, f"scored with {len(all_) - len(refused)} of {len(all_)} such skills, not with {', '.join(refused)}") if x)
+    if why or not all_:
+        return "partial", READER, why or "the client has no such skill"
+    return ("modeled_declared", READER, "scenario input declared: " + needs) if needs else ("modeled", READER, "")
+
 
 def claims(info):
-    """What the coverage map may count: {"deployers", "children"} (sets of effect ids), "stats" {stat: (status, reader, reason)} of a
-    deployer's own stats, "mod_stats" and "support_stats" {stat: (reader, reason)}, all partial. `info` is {"deployers": [...], "scored":
-    {deployer: the child the score reads}}; only the scored child of these deployers counts. None gives no claims."""
+    """What the coverage map may count: {"deployers", "children"} (sets of effect ids) and "stats" (a deployer's own), "mod_stats" and
+    "support_stats", {stat: (status, reader, reason)}. `info` is {"deployers": [...], "kinds": {deployer: "totem", "ballista" or "trap"},
+    "scored": {deployer: the child the score reads}}; only the scored child of these deployers counts. None gives no claims."""
     if not info:
         return {"deployers": set(), "children": set(), "stats": {}, "mod_stats": {}, "support_stats": {}}
     deployers = set(SCORED_DEPLOYERS) & set(info["deployers"])
+    of_kind = {}
+    for d in info["deployers"]:
+        of_kind.setdefault(info["kinds"][d], []).append((d, d in deployers))
     return {"deployers": deployers, "children": {info["scored"][d] for d in deployers if info["scored"].get(d)},
-            "stats": {**{s: ("modeled", READER, "") for s in MODELED_DEPLOYER_STATS},
-                      **{s: ("partial", READER, why) for s, why in PARTIAL_DEPLOYER_STATS.items()}},
-            "mod_stats": {s: (READER, why) for s, why in PARTIAL_MOD_STATS.items()},
-            "support_stats": {s: (READER, why) for s, why in PARTIAL_SUPPORT_STATS.items()}}
+            "stats": {s: _claim(TOTEMS, "", needs, of_kind) for s, needs in DEPLOYER_CLAIMS.items()},
+            "mod_stats": {s: _claim(*c, of_kind) for s, c in MOD_CLAIMS.items()},
+            "support_stats": {s: _claim(*c, of_kind) for s, c in SUPPORT_CLAIMS.items()}}
 
 
 @dataclass(frozen=True)
@@ -419,7 +427,7 @@ def plan(snapshot, effect, level, timing_row, weapon_us, stats=(), supports=(), 
         raise ValueError(f"{effect} is not a deployer in the snapshot")
     if type(level) is not int or str(level) not in d["levels"]:
         raise ValueError(f"{effect}: no level {level}")
-    kind = "ballista" if "base_skill_summons_ballista_totems" in d["implicit"] else d["kind"]
+    kind = "ballista" if catalog.BALLISTA_FLAG in d["implicit"] else d["kind"]
     paid = dict(charges)
     if socketed is None:
         child = catalog.scored_child(d)

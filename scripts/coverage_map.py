@@ -660,7 +660,7 @@ def analyse(data, lex_version=2):
             elif stat in claims_itemprops and claims_itemprops[stat][0] == "modeled":
                 memo[stat] = claims_itemprops[stat]
             elif stat in dep["mod_stats"]:
-                memo[stat] = ("partial", *dep["mod_stats"][stat])
+                memo[stat] = dep["mod_stats"][stat]
             elif k:  # a keystone granted by a node, an item or a jewel arrives as a FLAG row read by the keystone rules
                 memo[stat] = (({"modeled": "modeled", "partial": "partial"}.get(k["status"], "missing")),
                               "keystone rules" if k["status"] != "refused" else "", k["reason"])
@@ -785,7 +785,7 @@ def analyse(data, lex_version=2):
             charged = st == "missing" and not deployed and (stat in claims_charge or stat in claims_charge_partial)
             delivered = stat in claims_delivery_support and st == "missing" and not charged and not deployed
             if deployed:
-                st = "partial"
+                st = dep["support_stats"][stat][0]
             elif charged:  # #363: a charge or Rage stat of the support's stat set, read by the opt-in uptime score
                 # Only a support the hit model reads is in `Build.supports`; any other reaches the uptime score only as a declared
                 # `Scenario.supports` entry, which is not checked against the build: partial.
@@ -798,15 +798,15 @@ def analyse(data, lex_version=2):
             else:
                 cursed = False
             per.append(st)
-            reader = (dep["support_stats"][stat][0] if deployed
+            reader = (dep["support_stats"][stat][1] if deployed
                       else (claims_cw_support.get(stat) or claims_cw_support_partial[stat][0]) if cursed
                       else (claims_charge.get(stat) or claims_charge_partial[stat][0]) if charged
                       else claims_delivery_support[stat][0] if delivered
                       else TRIGGER_READER if claimed else "support catalog v4")
             units.append({"category": "supports", "entity": s["id"], "group": "support", "stat": stat, "status": st,
-                          "reader": reader if st in ("modeled", "partial") else "",
+                          "reader": reader if st in ("modeled", "modeled_declared", "partial") else "",
                           "reason": "" if st == "modeled" else (f"{st}: counted apart, not applied" if st in SUPPORT_BUCKETS
-                                                                else dep["support_stats"][stat][1] if deployed
+                                                                else dep["support_stats"][stat][2] if deployed
                                                                 else claims_cw_support_partial[stat][1] if cursed
                                                                 else (claims_charge_partial[stat][1] if stat in claims_charge_partial
                                                                       else DECLARED_SUPPORT) if charged
@@ -1055,7 +1055,7 @@ def collect(install, tools):
                        "types": sorted(types[t] for t in active["ActiveSkillTypes"]), "stats": sorted(ids)})
     from pob2opt.catalog import deployables as dep
     dsnap = dep.capture(install, tools)
-    deployed = {"deployers": sorted(dsnap["deployers"]), "children": dep.children_of(dsnap),
+    deployed = {"deployers": sorted(dsnap["deployers"]), "kinds": dep.kinds_of(dsnap), "children": dep.children_of(dsnap),
                 "scored": {k: dep.scored_child(v) for k, v in sorted(dsnap["deployers"].items())}}
     survey = hs.survey_v3(T, client_sup, "v4")
     supports = []
