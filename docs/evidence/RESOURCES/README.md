@@ -15,7 +15,8 @@ not a build. A row `stat X` is one scenario without and with the client passive 
 the ones scored here. `consumed` lists the stats the model read in the row; the test asks for the claimed one there.
 
 * Spenders whose damage is in the score: Hammer of the Gods, Rain of Steel, Sandblast, Tempest Bell. The spender rows ask for every use
-  (`always_spend`): with these plain weapons most of them cost more than they give, and would not be used.
+  (`always_spend`), also where a use costs more than it gives. Sandblast and Tempest Bell are scored with the stat sets that deal damage: the
+  disk's 66 hits, and the Bell's impact without shockwaves (no hits on the Bell are declared).
 * Spenders scored for their use time only, because the hit model reads nothing they do: Ancestral Cry, Apocalypse, Archon of Chayula,
   Eclipse, Shock and Awe, Walking Calamity. Claimed as partial, never ranked.
 * War, Defiance and Dread Banner: `uses_per_s` from `glory_rate`, no dps (`score_banner`). Claimed as partial.

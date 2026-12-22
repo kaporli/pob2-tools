@@ -33,7 +33,7 @@ def support(**constants):
     return {"allowed": [], "excluded": [], "sets": [stat_set(constants)]}
 
 
-SNAP = {"schema": "catalog.resources/1", "rules": RULES, "game": GAME, "infused": {},
+SNAP = {"schema": "catalog.resources/1", "rules": RULES, "game": GAME, "infused": {}, "no_damage": {},
         "skills": {"fire": skill(["Attack"], stat_set({res.REQUIRED_GLORY: 40, "active_skill_generates_mp_%_glory_per_attack_hit": 50})),
                    "bomb": skill(["GeneratesInfusion"], stat_set(), cooldown=4000), "nothing": skill(["Attack"], stat_set())},
         "supports": {"Finisher": support(**{res.REQUIRED_COMBO[1]: 4, res.COMBO_MORE: 40}),
@@ -130,6 +130,32 @@ def test_glory_from_hits_pays_for_the_spender(engine, plain):
     assert got.report["sources"][0]["glory"] == 10
     assert got.report["uses_per_s"] == pytest.approx(float(1 / (4 * gap + 1 / plain.rate)), rel=0.02)
     assert got.dps == pytest.approx(float(plain.dps), rel=1e-6)  # the spender is the same skill: nothing is gained or lost
+
+
+def test_a_stat_set_that_deals_no_damage_is_never_scored(engine):
+    engine.resources = {**SNAP, "no_damage": {"fire": {"none": [1], "sets": 3}}}
+    glory = res.Scenario("glory", res.Use("fire", 1), always_spend=True)
+    try:
+        # the client does not say which of the other sets a use triggers: refused, with their numbers
+        for scenario in (glory, combo(["Finisher"]), replace(glory, spender=res.Use("fire", 1, part=1))):
+            got = engine.score_resources(build(), bare(), scenario)
+            assert got.status == "refused" and "deals no damage" in got.reasons[0] and "[2, 3]" in got.reasons[0], got.reasons
+    finally:
+        engine.resources = SNAP
+
+
+def test_a_use_takes_every_set_it_triggers_times_its_hits(engine, plain, monkeypatch):
+    monkeypatch.setitem(res.USE_SETS, "fire", {1: "disk"})
+    entry = skill(["Attack"], stat_set({res.REQUIRED_GLORY: 40, "active_skill_generates_mp_%_glory_per_attack_hit": 50,
+                                        "base_skill_effect_duration": 3000, res.DISK_MS: 500}))
+    engine.resources = {**SNAP, "skills": {**SNAP["skills"], "fire": entry}}
+    try:
+        got = engine.score_resources(build(), bare(), res.Scenario("glory", res.Use("fire", 1)))
+        longer = engine.score_resources(build(), bare(), res.Scenario("glory", res.Use("fire", 1), stats=(("n", "skill_effect_duration_+%", 100),)))
+    finally:
+        engine.resources = SNAP
+    assert got.report["hits"][0]["hits"] == 6 and longer.report["hits"][0]["hits"] == 12
+    assert got.report["damage_per_use"] == pytest.approx(float(6 * plain.damage)) and got.dps > plain.dps
 
 
 def test_glory_generation_and_rarity_change_the_rate(engine):

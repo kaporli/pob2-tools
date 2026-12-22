@@ -132,6 +132,10 @@ class _Run:
     # -- scores
 
     def score(self, build, probe=None):
+        flagged = self.snap["no_damage"].get(build.skill)  # to go when the hit model refuses such a set itself (#391)
+        if flagged and build.part in flagged["none"]:
+            others = [n for n in range(1, flagged["sets"] + 1) if n not in flagged["none"]]
+            raise _Refuse(f"{build.skill}: stat set {build.part} deals no damage" + (f", name one that does: {others}" if others else ""))
         out = self.scorer._score(build, self.enemy, probe)
         if out.status != "scored":
             raise _Refuse(f"{build.skill} part {build.part}: " + "; ".join(out.reasons))
@@ -151,8 +155,24 @@ class _Run:
         if tags is None:
             raise _Refuse(f"{use.skill}: not a skill the client snapshots hold")
         rows, hit = self._supports(tags, use.supports)
-        built = replace(self.build, skill=use.skill, skill_level=use.level, supports=hit, part=use.part, charges=None)
+        self.sets = res.USE_SETS.get(use.skill, {1: "use"})
+        if use.part is not None:
+            self.sets = {use.part: self.sets.get(use.part, "use")}
+        built = replace(self.build, skill=use.skill, skill_level=use.level, supports=hit, part=min(self.sets), charges=None)
         return self.skill_rows(use.skill, use.level) + rows, built, frozenset(tags)
+
+    def use_damage(self, build, rows, tags, every_s=None):
+        """(damage of one use, report rows): every stat set the use triggers, times its hits."""
+        entry = self.snap["skills"].get(build.skill)
+        stats = catalog.at_level(entry, build.skill_level) if entry else {}
+        lasts = Fraction(self.duration(res.effect_duration_ms, stats.get("base_skill_effect_duration", 0), rows, tags), 1000)
+        total, report = Fraction(0), []
+        for part, how in self.sets.items():
+            hits = res.set_hits(how, lasts, stats, every_s, self.scenario.events.get("bell_hit", 0))
+            one = self.score(replace(build, part=part)).damage if hits else None
+            total += hits * one if hits else 0
+            report.append({"part": part, "hits": hits, "damage_per_hit": one, "how": how})
+        return total, report
 
     def use_time(self, build, score):
         """Seconds of one use without its cooldown."""
@@ -346,6 +366,7 @@ def _glory(run, main, probe):
         spend = replace(spend, extra_more=tuple(spend.extra_more) + more)
         on = run.score(spend)
         use_s, every = run.use_time(spend, on), 1 / on.rate
+        damage, hits = run.use_damage(spend, rows, tags)
     report = _glory_economy(run, main, probe, rows, tags, use_s, every, active)
     report["no_income"] += notes
     most, required = report["available_per_s"], report["required"]
@@ -378,7 +399,7 @@ def _glory(run, main, probe):
         rest = main.dps + min(Fraction(1), f * res.ATTACK_PER_GLORY_S) * attack + gains[low] + (n - low) * (gains[high] - gains[low])
         if buff:
             return (1 - f * use_s) * (rest + min(Fraction(1), f * active) * (on.dps - main.dps))
-        return (1 - f * use_s) * rest + f * on.damage
+        return (1 - f * use_s) * rest + f * damage
     f, best = (most, dps(most)) if run.scenario.always_spend else res.best_rate(dps, most, breaks)
     report.update(uses_per_s=f, main_dps=main.dps)
     if most and f < most:
@@ -392,7 +413,7 @@ def _glory(run, main, probe):
         if on.dps == main.dps:
             report["effect_not_scored"] = f"{use.skill}: the hit model reads nothing it does for this build"
     else:
-        report.update(mode="hit", damage_per_use=on.damage, spender_dps=f * on.damage)
+        report.update(mode="hit", damage_per_use=damage, spender_dps=f * damage, hits=hits)
     return best, report
 
 
@@ -466,10 +487,11 @@ def _combo(run, main, probe):
             continue
         cycle = max(uses * use_g + use_s, interval)
         build_uses = (cycle - use_s) / use_g
-        dps = (build_uses * main.damage + got.damage) / cycle
+        damage, hits = run.use_damage(built, rows, tags, cycle)
+        dps = (build_uses * main.damage + damage) / cycle
         if best is None or dps > best[0]:
             best = (dps, {"stacks": n, "uses_to_build": uses, "uses_between": build_uses, "cycle_s": cycle, "use_s": use_s,
-                          "spender_damage": got.damage, "spender_uses_per_s": 1 / cycle, "main_dps": main.dps,
+                          "spender_damage": damage, "hits": hits, "spender_uses_per_s": 1 / cycle, "main_dps": main.dps,
                           "gain": {str(k): v for k, v in gain.items()}, "lost_after_s": delay, "count_words": words})
     if best is None:
         raise _Refuse(f"no use of {run.build.skill} keeps the Combo: a use takes {float(use_g):.3g} s, the Combo is lost after {float(delay):.3g} s")
@@ -684,9 +706,11 @@ def _darkness(run, main, probe):
 
 MODELS = {"glory": _glory, "combo": _combo, "infusion": _infusion, "darkness": _darkness}
 NOT_MODELLED = {
-    "glory": ("the Glory several skills build at once: one spender per score",
+    "glory": ("the hits of more than one projectile of a use",
+              "the Glory several skills build at once: one spender per score",
               "a Glory buff on the spender's own hit: the client does not state whether the use that consumes it has it"),
-    "combo": ("Finality, and the bonuses of the spent Combo other than damage (Tailwind, Guard, charges, area)",
+    "combo": ("the extra area and elemental damage of Tempest Bell's shockwaves",
+              "Finality, and the bonuses of the spent Combo other than damage (Tailwind, Guard, charges, area)",
               "the movement between the uses of a rotation"),
     "infusion": ("the infused effects that are not damage of a stat set the hit model scores (ground, chains, area, bolt frequency)",
                  "where a Remnant lands (scenario.pickup)"),

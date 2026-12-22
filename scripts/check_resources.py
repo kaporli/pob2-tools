@@ -31,7 +31,7 @@ HASHES = {**ref.HASHES, "damage": ref.V4_HASHES["damage"], "passives": ref.V4_HA
           "conditions": "19b5090ca82f21d4b37c4233ec79114c228f6d47c6bc9034cd19ce144e9cc9f5",
           "darkness": "a5de946bc3d6b71db6a2d3ee851a2e83f6bb7cb588c3f600ee60ec20605a2360",
           "buffs": "635f993d59f4eff61b729397ee4a521e2b8c1ea50c53a88ce0acb73a7f7d62d8",
-          "resources": "a68da2ebdcfe2e25072bb7efab315989595017853e9b87bfe83ccdc7cf7084c3"}
+          "resources": "36fb232b70e511620087474d40968f0b2e2317e1407abd36de20e026242c49e6"}
 ENEMY_LEVEL = 82
 RING, BODY = "Metadata/Items/Rings/FourRing1", "Metadata/Items/Armours/BodyArmours/FourBodyStr1"
 STAFF, MACE, SWORD, SPEAR = "Warstaff", "Two Hand Mace", "Two Hand Sword", "Spear"
@@ -69,7 +69,7 @@ TOGGLES = {
     res.PEN_PER_GLORY: (SPELL, {**HAMMER, "spender": res.Use("ApocalypsePlayer", 20), "events": {"elemental_hit": 1}}),
     **{s: (MACE_STRIKE, BANNER) for s in (res.PER_S_BANNER, res.GENERATION_BANNER, res.EXPIRY_GLORY)},
     **{s: (MACE_STRIKE, COMBO) for s in (res.COMBO_CHANCE, res.COMBO_EXTRA, res.COMBO_INC, res.COMBO_INC_CAPPED)},
-    res.COMBO_FALLOFF: (("BoneshatterPlayer", MACE), COMBO), res.COMBO_ANY_HIT: (("RollingSlamPlayer", MACE), COMBO),
+    res.COMBO_FALLOFF: (("BoneshatterPlayer", MACE), COMBO), res.COMBO_ANY_HIT: (("RollingSlamPlayer", MACE, 2), COMBO),
     res.COMBO_SHARE: (MACE_STRIKE, {**COMBO, "other_weapon_set": True}),
     # random pickups, so that some wait for a use
     **{s: (("FirestormPlayer", None), BURST) for s in (res.MAX_INFUSION["fire"], res.MAX_INFUSION_ALL, res.INFUSION_DURATION)},
@@ -141,7 +141,7 @@ def run(scorer, enemy):
     rows = {}
 
     def score(main, scenario, on=None):
-        skill, weapon = main
+        skill, weapon, part = (*main, 1)[:3]
         items = [{"slot": "Weapon 1", "base_id": bases[weapon], "mods": []}] if weapon else []
         nodes = ()
         if on == ("node", BODY_NODE):
@@ -150,7 +150,7 @@ def run(scorer, enemy):
             nodes = (on[1],)
         elif on:
             items.append({"slot": "Ring 1", "base_id": RING, "mods": [{"mod_id": on[1], "values": on[2]}]})
-        build = cs.Build("Monk", 90, skill, 20, items=tuple(items), nodes=nodes, rewards=None)
+        build = cs.Build("Monk", 90, skill, 20, items=tuple(items), nodes=nodes, part=part, rewards=None)
         scenario = res.Scenario(enemy_level=ENEMY_LEVEL, **scenario)
         if scenario.spender and scenario.spender.skill in res.BANNERS:
             got = glory_rate(scorer, build, enemy, scenario)  # a banner's row: placements per second, no dps

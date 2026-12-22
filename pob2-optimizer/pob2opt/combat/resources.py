@@ -103,6 +103,12 @@ DARKNESS_COUNT = ("skills_count_as_consuming_darkness_amount_+%", "skill_buff_gr
 DARKNESS_COUNT_FINAL = "skill_count_as_consuming_darkness_amount_+%_final"
 CHAOS_PER_DARKNESS, CHAOS_PER_DARKNESS_CAP, CHAOS_PER_DARKNESS_S = "chaos_damage_+%_per_darkness_spent_in_the_past_8_seconds_up_to_30%", 30, 8
 
+# The stat sets one use triggers, where the first set deals no damage and the client's text says what the others do: {effect: {part: how}}.
+# "use": hits once per use. "disk": hits every `sand_disk_hit_frequency_ms` while the use lasts, first after one interval (0x2026330).
+# "bell": hits each time a skill hits the Bell, at most `bell_hit_limit` times and once per `bell_shockwave_cooldown_ms` (0x1db5920).
+USE_SETS = {"TempestBellPlayer": {2: "use", 3: "bell"}, "SandblastPlayer": {2: "disk"}}
+DISK_MS, BELL_LIMIT, BELL_MS = "sand_disk_hit_frequency_ms", "bell_hit_limit", "bell_shockwave_cooldown_ms"
+
 GENERATORS = {**POWER_EVENTS, **HUNDREDTH_EVENTS, **FLAT_EVENTS, **AMOUNT_EVENTS}
 GLORY_STATS = (DIFFICULTY, *GENERATORS, *PER_2S, PER_2S_PRESENCE, PER_S_FLASK, PER_S_BANNER, *GENERATION, GENERATION_BODY, GENERATION_BANNER,
                GENERATION_TRIBUTE,
@@ -122,13 +128,14 @@ VOCAB = {**dict.fromkeys(GLORY_STATS, "glory"), **dict.fromkeys(COMBO_STATS, "co
 
 @dataclass(frozen=True)
 class Use:
-    """A skill beside the build's own: a client effect id, its gem level, its supports ((effect id, level), ...) and the stat set part.
+    """A skill beside the build's own: a client effect id, its gem level, its supports ((effect id, level), ...) and the stat set part (None:
+    the sets one use triggers).
     use_s: seconds one use takes when the hit model has no time for it (a banner); None reads the client's use time."""
 
     skill: str
     level: int
     supports: tuple = ()
-    part: int = 1
+    part: int | None = None
     use_s: float | None = None
 
 
@@ -151,7 +158,7 @@ class Scenario:
     resource: "glory", "combo", "infusion" or "darkness". spender: the skill the resource pays for (glory, combo). supports: supports on
     the build's own skill that the hit model does not take. rarity: the target's (Monster Power). monsters: how many monsters each use of
     the main skill hits. events: {name: per second} for what no model derives (kill, hit_taken, warcry, ...; an amount per second for
-    life_spent, ward_spent, excess_rage, darkness_gained), which replace a derived rate of the same name. stats: extra (source, stat,
+    life_spent, ward_spent, excess_rage, darkness_gained; bell_hit: hits on your Tempest Bell), which replace a derived rate of the same name. stats: extra (source, stat,
     value) rows. persistent: ((effect id, level), ...) persistent skills whose resource stats hold (Grim Bargain).
     glory: rares_in_presence. combo: stacks spent per use (None: the best count), other_weapon_set: the spender is bound to the other set.
     infusion: sources (`Source` values), pickup: share of the Remnants collected, lost_archon_uptime: share of time within 6 seconds of
@@ -206,6 +213,16 @@ def check(scenario):
         _number(name, getattr(scenario, name), 0.0, 1.0)
     if scenario.stacks is not None and (type(scenario.stacks) is not int or scenario.stacks < 1):
         raise ValueError("stacks: expected an integer from 1")
+
+
+def set_hits(how, lasts_s, stats, every_s=None, bell_hits_per_s=0):
+    """Hits of one stat set per use. lasts_s: how long the use lasts; every_s: time between two uses, when a new one replaces the last."""
+    if how == "use":
+        return Fraction(1)
+    if how == "disk":
+        return Fraction(math.floor(Fraction(lasts_s) * 1000 / stats[DISK_MS]))
+    stands = Fraction(lasts_s) if every_s is None else min(Fraction(lasts_s), Fraction(every_s))
+    return min(Fraction(stats[BELL_LIMIT]), stands * min(Fraction(bell_hits_per_s).limit_denominator(10 ** 6), Fraction(1000, stats[BELL_MS])))
 
 
 def half_away(x):

@@ -304,8 +304,8 @@ VOCAB = ("need", "chance")
 
 def tables(**change):
     names = sorted(cat.INFUSED_SETS)
-    sets = [{"Id": "Support", "ConstantStats": [0, 2], "ConstantStatsValues": [6, 40], "ImplicitStats": []},
-            {"Id": "Bell", "ConstantStats": [0, 2, 3], "ConstantStatsValues": [4, 9, 6000], "ImplicitStats": [1]}]
+    sets = [{"Id": "Support", "ConstantStats": [0, 2], "ConstantStatsValues": [6, 40], "ImplicitStats": [], "IgnoredStats": []},
+            {"Id": "Bell", "ConstantStats": [0, 2, 3], "ConstantStatsValues": [4, 9, 6000], "ImplicitStats": [1], "IgnoredStats": []}]
     effects = [{"Id": "SupportXPlayer", "IsSupport": True, "StatSet": 0, "AdditionalStatSets": [], "ActiveSkill": None, "CastTime": 0,
                 "AllowedActiveSkillTypes": [0], "ExcludedActiveSkillTypes": []},
                {"Id": "BellPlayer", "IsSupport": False, "StatSet": 1, "AdditionalStatSets": [], "ActiveSkill": 0, "CastTime": 800,
@@ -315,14 +315,16 @@ def tables(**change):
     for name in names:
         first = len(sets)
         ids = [name + "Base"] + [set_id for set_id, _ in cat.INFUSED_SETS[name].values()]
-        sets += [{"Id": i, "ConstantStats": [], "ConstantStatsValues": [], "ImplicitStats": []} for i in ids]
+        sets += [{"Id": i, "ConstantStats": [], "ConstantStatsValues": [], "ImplicitStats": [], "IgnoredStats": []} for i in ids]
         effects.append({"Id": name, "IsSupport": False, "StatSet": first, "AdditionalStatSets": list(range(first + 1, len(sets))),
                         "ActiveSkill": 1, "CastTime": 1000, "AllowedActiveSkillTypes": [], "ExcludedActiveSkillTypes": []})
-    out = {"Stats": [{"Id": s} for s in ("need", "chance", "other", "base_skill_effect_duration")],
+    out = {"Stats": [{"Id": s} for s in ("need", "chance", "other", "base_skill_effect_duration", cat.NO_DAMAGE)],
            "ActiveSkillType": [{"Id": "Strike"}, {"Id": cat.CONSUMES}],
            "ActiveSkills": [{"Id": "bell", "ActiveSkillTypes": [0]}, {"Id": "spell", "ActiveSkillTypes": [1]}],
            "GrantedEffects": effects, "GrantedEffectStatSets": sets,
-           "GrantedEffectStatSetsPerLevel": [{"StatSet": 1, "GemLevel": 2, "AdditionalStats": [1, 2], "AdditionalStatsValues": [7, 8]}],
+           "GrantedEffectStatSetsPerLevel": [{"StatSet": 1, "GemLevel": 2, "AdditionalStats": [1, 2], "AdditionalStatsValues": [7, 8],
+                                              "AdditionalFlags": []}],
+           "GrantedEffectQualityStats": [{"GrantedEffect": 1, "Stats": [2], "AltStats": []}],
            "GrantedEffectsPerLevel": [{"GrantedEffect": 1, "Level": 2, "Cooldown": 500}],
            "GameConstants": [{"Id": k, "Value": v, "Divisor": 1} for k, v in GAME.items()],
            "KeywordPopups": [{"Id": k, "Definition": v} for k, v in POPUPS.items()]}
@@ -355,6 +357,37 @@ def test_the_snapshot_refuses_a_client_that_no_longer_says_so():
     game = {**GAME, "BaseMaximumDarkness": 40}
     with pytest.raises(ValueError, match="Darkness maximum"):
         cat.build(tables(GameConstants=[{"Id": k, "Value": v, "Divisor": 1} for k, v in game.items()]), VOCAB, digests=DIGESTS)
+
+
+def test_the_sets_that_deal_no_damage_come_from_the_flag_and_what_a_later_set_ignores():
+    def flags(change):
+        t = tables()
+        change(t)
+        return cat.no_damage(t)
+    assert flags(lambda t: None) == {}
+
+    def first(t, ignored=(), effect="BallLightningPlayer"):
+        e = next(e for e in t["GrantedEffects"] if e["Id"] == effect)
+        t["GrantedEffectStatSets"][e["StatSet"]]["ImplicitStats"] = [4]
+        t["GrantedEffectStatSets"][e["AdditionalStatSets"][0]]["IgnoredStats"] = list(ignored)
+    assert flags(lambda t: first(t, [4])) == {"BallLightningPlayer": {"none": [1], "sets": 2}}
+    assert flags(first) == {"BallLightningPlayer": {"none": [1, 2], "sets": 2}}  # the second set keeps the flag of the first
+    # nowhere else in this client: a gem level, a quality or a support that has it is refused, not passed over
+    for change in (lambda t: t["GrantedEffectStatSetsPerLevel"][0]["AdditionalFlags"].append(4),
+                   lambda t: t["GrantedEffectStatSetsPerLevel"][0]["AdditionalStats"].append(4),
+                   lambda t: t["GrantedEffectQualityStats"][0]["Stats"].append(4),
+                   lambda t: t["GrantedEffectStatSets"][0]["ImplicitStats"].append(4)):
+        with pytest.raises(ValueError, match="on a gem level, a quality or a support"):
+            flags(change)
+
+
+def test_the_hits_of_a_stat_set_per_use():
+    disk, bell = {res.DISK_MS: 150}, {res.BELL_LIMIT: 10, res.BELL_MS: 300}
+    assert res.set_hits("use", 0, {}) == 1
+    assert res.set_hits("disk", 10, disk) == 66 and res.set_hits("disk", F(1, 10), disk) == 0
+    assert res.set_hits("bell", 6, bell) == 0  # nobody hits the Bell unless the scenario says so
+    assert res.set_hits("bell", 6, bell, None, 1) == 6 and res.set_hits("bell", 6, bell, 4, 1) == 4  # a new Bell replaces the last
+    assert res.set_hits("bell", 6, bell, None, 100) == 10 and res.set_hits("bell", F(3, 2), bell, None, 100) == 5  # the limit, the cooldown
 
 
 def test_load_checks_the_pin():

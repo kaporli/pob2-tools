@@ -27,6 +27,23 @@ The formulas also read stats that no passive, mod, skill or support of this buil
 The popups are pinned by the SHA-256 of their text: the capture refuses a client whose text changed, or whose `GameConstants` no longer
 agree with the numbers read from it.
 
+## The hits of a use
+
+A stat set with `base_deal_no_damage` is never scored: not of the main skill, a spender or an infused use. The flag is read from the
+client's stat sets (`no_damage` of the snapshot); a later set has it when the first one has and it does not ignore it. No gem level, quality or
+support holds it in this build, and the capture refuses a client where one does. A skill whose first set has the flag needs the caller to name
+the set (`Use.part`), except where the client's text says which sets a use triggers (`USE_SETS`):
+
+| Skill | Sets | Hits per use |
+|---|---|---|
+| Tempest Bell | 2, the impact | 1 |
+| | 3, the shockwave when a skill hits the Bell | the declared `events["bell_hit"]` per second while the Bell stands, at most one per 300 ms and 10 per Bell (0x1db5920) |
+| Sandblast | 2, the disk | one per 150 ms for its duration, first after one interval (0x2026330): 66 in 10 s |
+
+Model choices: the enemy stays inside the disk; a new Bell replaces the last. Not read: more hits on the Bell from additional uses before
+expiry, the shockwave's extra elemental damage and area. A skill that throws several projectiles (the 15 swords of Rain of Steel) counts one
+hit per use: the client does not state how many reach one enemy, so its score is a lower bound.
+
 ## Glory
 
 * Needed: `active_skill_requires_X_glory` x (100 + `difficulty_of_meeting_conditional_requirement_+%`)% x (100 +
