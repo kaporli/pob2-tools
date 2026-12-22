@@ -507,7 +507,7 @@ def survives(pools, hit, rules, window_s, life_per_s=0.0, mana_per_s=0.0):
         life = min(pools.life, life + life_per_s * dt)
         if mana is not None:
             mana[0] = min(pools.mana, mana[0] + mana_per_s * dt)
-        life, es, _ = incoming._reduce(life, es, dict(taken), mana)
+        life, es, _ = incoming._reduce(life, es, dict(taken), mana, getattr(pools, "bypass", ()))
         if life <= 0:
             return {"survives": False, "died_at_s": t, "life_left": 0.0}
         if any(gain):

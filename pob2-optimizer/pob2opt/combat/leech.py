@@ -319,7 +319,7 @@ def survives(pools, hit, rules, window_s, rates, recharge_per_s=0.0, recharge_de
         if t >= window_s:
             return {"survives": True, "died_at_s": None, "life_left": life, "energy_shield_left": es}
         before = (life, es)
-        life, es, _ = incoming._reduce(life, es, dict(taken), mana)
+        life, es, _ = incoming._reduce(life, es, dict(taken), mana, getattr(pools, "bypass", ()))
         if life <= 0:
             return {"survives": False, "died_at_s": t, "life_left": 0.0, "energy_shield_left": es}
         if (life, es) != before:

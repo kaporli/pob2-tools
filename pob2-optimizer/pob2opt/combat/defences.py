@@ -12,7 +12,7 @@ from ..catalog import armour_bases, class_base, keystones
 from ..catalog.item_quality import PER_QUALITY_PCT
 from ..catalog.engine_constants import MAX_RESIST_CAP, RESIST_FLOOR
 from ..catalog.passives import DEFENCE_NAMES
-from . import client_rules, defence_taken, modifiers, round3 as round3_module
+from . import client_pools, client_rules, defence_taken, modifiers, round3 as round3_module
 
 # Resistance penalties and the base maximum (75) come from the client constants on the class index
 # (HideoutResistPenalties, Character.ot). The cap 90 and floor -200 have no client source: catalog.engine_constants.
@@ -171,7 +171,9 @@ def defences(index, class_name, level, nodes, items, passives, gear, resistance_
     flags = ks.flags if ks is not None else frozenset()
     inherent, client_rows = client_rules.inherent(got, client_rules.INHERENT)  # #388
     rolls, roll_rows = client_rules.rolls(got, flags, conditions, defence_stats)
-    client_rows += roll_rows
+    past, past_rows = client_pools.bypass(got, conditions)
+    rolls = {**rolls, **past}
+    client_rows += roll_rows + past_rows
     r3 = round3_module.defence_rows(got.rows, conditions, counts, choices) if round3 else None
     dt = defence_taken.split(got.rows if r3 is None else r3.rest, conditions, counts) if defence_stats else None
     taken, reward_ignored = class_base.reward_rows(index, rewards)

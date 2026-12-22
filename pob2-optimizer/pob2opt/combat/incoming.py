@@ -164,11 +164,14 @@ class MitigatedDefences(Defences):
     evade_cap: int | None = None
     evade_rolls: int = 0
     deflect_rolls: int = 0
+    # #388 (`client_pools.bypass`): percent of the damage of a type that goes past Energy Shield.
+    bypass: tuple[tuple[str, float], ...] = ()
 
     def __post_init__(self) -> None:
         Defences.__post_init__(self)
         _pairs(self.taken, "taken", TYPES, 0, math.inf, False)
         _pairs(self.block, "block", BLOCK_SOURCES, 0, 100, False)
+        _pairs(self.bypass, "bypass", TYPES, 0, 100, False)
         if not isinstance(self.taken_as, tuple):
             raise TypeError("taken_as must be a tuple")
         for entry in self.taken_as:
@@ -357,6 +360,8 @@ def max_hit(defences: Defences, kind: str, penetration: int = 0, overwhelm: floa
         raise ValueError("armour that applies to elemental damage is not modeled in max_hit")
     if _opt(defences, "taken_as", ()):
         raise ValueError("damage taken as another type is not modeled in max_hit")
+    if _opt(defences, "bypass", ()):
+        raise ValueError("damage that bypasses energy shield is not modeled in max_hit")
     if _int(penetration, "penetration") > 100:
         raise ValueError("penetration must be at most 100")
     if kind == "physical" and penetration:
@@ -386,17 +391,20 @@ def max_hit(defences: Defences, kind: str, penetration: int = 0, overwhelm: floa
     return pob_round(math.floor(max(min(raw, cap), target)))
 
 
-def _reduce(life: float, es: float, damage: dict[str, float], mana: list | None = None) -> tuple[float, float, float]:
+def _reduce(life: float, es: float, damage: dict[str, float], mana: list | None = None,
+            bypass: tuple = ()) -> tuple[float, float, float]:
     """Reduce life and energy shield by the damage: chaos first, energy shield then life.
-    mana: [pool] of a build whose damage is taken from mana before life; the pool is spent in place, after energy shield."""
+    mana: [pool] of a build whose damage is taken from mana before life; the pool is spent in place, after energy shield.
+    bypass: `MitigatedDefences.bypass`, the percent of a type that energy shield does not take."""
     overkill = 0.0
+    past = dict(bypass)
     for kind in reversed(TYPES):
         rest = damage.get(kind)
         if not rest:
             continue
         mult = CHAOS_ES_MULTIPLIER if kind == "chaos" else 1
         if es > 0:
-            used = min(rest, es / mult)
+            used = min(rest * (1 - past[kind] / 100) if kind in past else rest, es / mult)
             es -= used * mult
             rest -= used
         if mana is not None and mana[0] > 0:
@@ -417,7 +425,7 @@ def _reduce(life: float, es: float, damage: dict[str, float], mana: list | None 
 
 def _hits_to_die(life0: float, es0: float, dmg: dict[str, float], cycles: int, counter: list[int], mana0: float = 0,
                  speedup: int = HITS_SPEEDUP, gain: tuple[float, float, float] | None = None,
-                 track: dict[str, float] | None = None) -> float:
+                 track: dict[str, float] | None = None, bypass: tuple = ()) -> float:
     """Hits to die: repeat hits, batching 8x recursively to stay within 50 iterations.
 
     gain: (life, mana, energy shield) a hit gives back on average (from block), capped at the starting pools; a batch of n hits gives n times.
@@ -445,7 +453,7 @@ def _hits_to_die(life0: float, es0: float, dmg: dict[str, float], cycles: int, c
             for k, v in dmg.items():
                 if v > 0:
                     track[k] = track.get(k, 0.0) + v * mult
-        life, es, overkill = _reduce(life, es, {k: v * mult for k, v in dmg.items() if v > 0}, mana)
+        life, es, overkill = _reduce(life, es, {k: v * mult for k, v in dmg.items() if v > 0}, mana, bypass)
         if life > 0 and total >= HITS_MAX_DAMAGE:
             return math.inf
         if gain is not None and life > 0:
@@ -455,7 +463,7 @@ def _hits_to_die(life0: float, es0: float, dmg: dict[str, float], cycles: int, c
                 mana[0] = min(mana[0] + gain[1], mana0)
         mult = 1.0
         if not ran and life > 0 and counter[0] < HITS_MAX_ITERATIONS:
-            batch = _hits_to_die(life0, es0, {k: v * speedup for k, v in dmg.items()}, cycles * speedup, counter, mana0, speedup, gain)
+            batch = _hits_to_die(life0, es0, {k: v * speedup for k, v in dmg.items()}, cycles * speedup, counter, mana0, speedup, gain, None, bypass)
             mult = max((batch - 1) * speedup - 1, 1)
             if mult == math.inf:
                 return math.inf
@@ -507,7 +515,7 @@ def survival(defences: Defences, hit: Hit, duration: float, *, rules: Constants)
     track = {} if tracked else None
     hits = _hits_to_die(defences.life, defences.energy_shield, through, 1, [0],
                         defences.mana if defences.mana_share else 0,
-                        HITS_SPEEDUP_TRACKED if (tracked or gain) else HITS_SPEEDUP, gain, track)
+                        HITS_SPEEDUP_TRACKED if (tracked or gain) else HITS_SPEEDUP, gain, track, _opt(defences, "bypass", ()))
     total_hits = hits / (1 - incoming.evade_chance / 100)
     ehp = total_hits * sum(v for _, v in hit.damage) if hits != math.inf else math.inf
     time_to_death = total_hits / hit.hit_rate
