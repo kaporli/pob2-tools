@@ -1,14 +1,16 @@
-"""Curse and warcry skills read from the client (#368).
+"""Curse, mark and warcry skills read from the client (#368).
 
-A curse skill is a granted effect whose active skill has the client type AppliesCurse, a warcry one with the type Warcry
+A curse skill is a granted effect whose active skill has the client type AppliesCurse, a mark one with the type Mark, a warcry one with the type Warcry
 (`GrantedEffects`, `ActiveSkills`, `ActiveSkillType`). The snapshot keeps, per skill, its types, its cast time (`GrantedEffects.CastTime`,
 milliseconds), and per gem level its stats (every stat set, `GrantedEffectStatSets`, `GrantedEffectStatSetsPerLevel`), its cooldown and
 stored uses (`GrantedEffectsPerLevel`). For a warcry it keeps the kind of skill the warcry empowers, parsed from the English text of
 `warcry_empowers_per_X_monster_power` in the skill's own description file ("Empowers one [Attack] per ...", "one [Slam]"). It keeps the
-skills that carry `cannot_be_empowered_by_warcries`, and parses three keyword texts (`KeywordPopups`): Warcry (what a warcry empowers),
-Power (monster Power by rarity) and Slow (less slow effect by rarity and the floor of a slowed monster's speed).
+skills that carry `cannot_be_empowered_by_warcries`, and parses these keyword texts (`KeywordPopups`): Warcry (what a warcry empowers),
+Power (monster Power by rarity), Slow (less slow effect by rarity and the floor of a slowed monster's speed), Intimidate (damage taken and dealt),
+CriticalWeakness (crit chance per stack, stacks, seconds), DarkWhispers (curse magnitude per stack, stacks), Pacify, Debilitate, Blind, Recently and Curse
+(how many curses one target can have).
 
-`combat.curses` and `combat.warcries` read it. The arithmetic of curse duration, curse activation delay, warcry speed and the empowered
+`combat.curses`, `combat.marks`, `combat.self_curses` and `combat.warcries` read it. The arithmetic of curse duration, curse activation delay, warcry speed and the empowered
 count is in the executable; those rules are written there with their addresses.
 """
 from __future__ import annotations
@@ -17,11 +19,21 @@ import re
 
 from ..chayula.client import read_files
 from ..domain.identity import content_hash
-from . import client_stats, stat_text
+from . import client_stats, skill_buffs, stat_text
 
-SCHEMA = "catalog.curse_warcry/1"
-KINDS = ("AppliesCurse", "Warcry")
-POPUPS = ("Warcry", "Power", "Slow")
+SCHEMA = "catalog.curse_warcry/2"  # 2: mark skills and the keyword texts of `DEBUFFS`
+KINDS = ("AppliesCurse", "Mark", "Warcry")
+POPUPS = ("Warcry", "Power", "Slow", "Intimidate", "CriticalWeakness", "DarkWhispers", "Pacify", "Curse", "Debilitate", "Blind", "Recently")
+# Keyword text -> ((pattern, names of its numbers), ...). A text that no longer says this refuses the snapshot.
+DEBUFFS = {"Intimidate": ((r"inflicts (\d+)% increased damage taken and (\d+)% reduced damage dealt", ("taken_percent", "dealt_less_percent")),),
+           "CriticalWeakness": ((r"to have \+(\d+)% to .*?Chance, and can stack up to (\d+) times", ("total_crit_percent", "most")),
+                                (r"each stack lasts for (\d+) seconds", ("seconds",))),
+           "DarkWhispers": ((r"have (\d+)% increased Curse Magnitudes for each", ("curse_magnitude_percent",)),
+                            (r"maximum of (\d+) Dark Whispers", ("most",))),
+           "Pacify": ((r"Pacified Enemies cannot deal damage", ()),),
+           "Debilitate": ((r"(\d+)% reduced damage dealt\. Unless specified, Debilitate lasts (\d+) second", ("dealt_less_percent", "seconds")),),
+           "Blind": ((r"causes (\d+)% less Accuracy Rating and Evasion Rating, and lasts for (\d+) seconds", ("less_percent", "seconds")),),
+           "Recently": ((r"past (\d+) seconds", ("seconds",)),)}
 RARITIES = ("normal", "magic", "rare", "unique")
 EMPOWER_STAT = "warcry_empowers_per_X_monster_power"
 NO_EMPOWER = "cannot_be_empowered_by_warcries"
@@ -76,6 +88,20 @@ def slow(popups):
     if not m or "multiplicative" not in text:
         raise ValueError("the Slow popup is not the recorded wording")
     out["floor_percent_of_base_speed"] = int(m[1])
+    return out
+
+
+def debuffs(popups):
+    """{keyword: {name: number}} of the texts in `DEBUFFS`."""
+    out = {}
+    for key, parts in DEBUFFS.items():
+        text, got = _plain(popups[key]), {}
+        for pattern, names in parts:
+            m = re.search(pattern, text)
+            if not m:
+                raise ValueError(f"the {key} popup is not the recorded wording")
+            got.update(zip(names, (int(x) for x in m.groups())))
+        out[key] = got
     return out
 
 
@@ -140,7 +166,8 @@ def build(t, texts, popups):
             entry["empowers"] = empowered_kind(text) if has and text else None
         skills[effect["Id"]] = entry
     return {"schema": SCHEMA, "skills": dict(sorted(skills.items())), "cannot_be_empowered": sorted(blocked),
-            "warcry": warcry_rule(popups), "power": power(popups), "slow": slow(popups),
+            "warcry": warcry_rule(popups), "power": power(popups), "slow": slow(popups), "debuffs": debuffs(popups),
+            "curse_limit": skill_buffs.curse_limit(popups),
             "popups": {k: popups[k] for k in POPUPS}}
 
 
@@ -175,5 +202,5 @@ def load(snapshot, digest):
     """The snapshot itself; a changed or hand-edited one is refused."""
     if (not isinstance(snapshot, dict) or snapshot.get("schema") != SCHEMA or content_hash(snapshot) != digest
             or not isinstance(snapshot.get("skills"), dict) or not snapshot["skills"]):
-        raise ValueError("invalid or stale curse and warcry snapshot")
+        raise ValueError("invalid or stale curse, mark and warcry snapshot")
     return snapshot

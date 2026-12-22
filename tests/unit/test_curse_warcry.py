@@ -31,6 +31,16 @@ POPUPS = {
             "Higher [Rarity] enemies are less affected by Slows:\r\n\r\n15% less Slow effect on Magic monsters\r\n30% less Slow effect on Rare "
             "monsters\r\n50% less Slow effect on Unique monsters\r\n\r\nAdditionally, Slows have 10% less effect on all monsters for each player "
             "in the area beyond the first and monsters cannot be slowed below 25% of their base speed.",
+    "Intimidate": "Intimidate is a [Debuff] that inflicts 10% increased damage taken and 10% reduced damage dealt, and has a default duration of 4 seconds.",
+    "Debilitate": "Debilitate is a [Debuff] that inflicts 20% reduced movement speed and 10% reduced damage dealt. Unless specified, Debilitate lasts 1 second.",
+    "Blind": "Being Blinded causes 20% less [Accuracy|Accuracy] Rating and [Evasion|Evasion] Rating, and lasts for 4 seconds unless otherwise specified.",
+    "Recently": "Recently refers to the past 4 seconds.",
+    "Curse": tsb.POPUPS["Curse"],
+    "CriticalWeakness": "Critical Weakness causes hits against affected targets to have +1% to [TotalPlus|Total] [Critical|Critical Hit] Chance, and can stack up "
+                        "to 10 times. If not otherwise specified, each stack lasts for 8 seconds.",
+    "DarkWhispers": "[Curse|Curses] you inflict have 4% increased [Curse] [BuffMagnitude|Magnitudes] for each Dark Whisper you have. You can have a maximum of "
+                    "10 Dark Whispers.\r\n\r\nDark Whispers last for 8 seconds, and this duration is refreshed whenever you gain more.",
+    "Pacify": "Pacified Enemies cannot deal damage.",
 }
 CRY_CSD = '''description
 	2 warcry_empowers_per_X_monster_power warcry_empowers_per_X_monster_power_mp_cap
@@ -133,8 +143,8 @@ def test_enemy_effects_scale_with_the_curse_effect_and_a_slow_with_rarity_and_fl
     fx, read = C.enemy_effects(stats, F(1), "Normal", slow)
     assert fx == {"elemental_resistance": 59, "armour": 19210, "damage_dealt": 29, "action_speed": 59} and len(read) == 4
     half, _ = C.enemy_effects(stats, F(1, 2), "Unique", slow)  # the curse popup's 50% less on a unique, then the slow popup's 50% less
-    assert half["elemental_resistance"] == 30 and half["armour"] == 9605 and half["damage_dealt"] == F(29, 2)
-    assert half["action_speed"] == F(59, 4)
+    assert half["elemental_resistance"] == 30 and half["armour"] == 9605 and half["damage_dealt"] == 15  # 14.5 rounds away
+    assert half["action_speed"] == 15  # 29.5 rounds to 30, then half of it on a unique
     strong, _ = C.enemy_effects({"base_skill_debuff_action_speed_+%_final_to_inflict": -90}, F(1), "Normal", slow)
     assert strong["action_speed"] == 75  # never below a quarter of the speed
 
@@ -232,7 +242,8 @@ def curse_snapshot():
                                                           "active_skill_base_area_of_effect_radius": 40,
                                                           "infernal_cry_exerted_attack_all_damage_%_to_gain_as_fire_%": 49},
                                                 "cooldown_ms": 8000, "stored_uses": 1}}}},
-        "cannot_be_empowered": [], "warcry": {"counts": "Power", "empowers": "Melee"}, "power": cw.power(POPUPS), "slow": cw.slow(POPUPS)}
+        "cannot_be_empowered": [], "warcry": {"counts": "Power", "empowers": "Melee"}, "power": cw.power(POPUPS), "slow": cw.slow(POPUPS),
+        "debuffs": cw.debuffs(POPUPS), "curse_limit": 1}
     return snap
 
 
@@ -310,7 +321,7 @@ def test_flags_a_support_holds_as_implicit_stats_reach_the_curse():
     got = s.score_curses(fire_build(buffs=(B.BuffSkill("FlammabilityPlayer", 18, (("SupportAura", 1),)),)), resist)
     assert got.status == "scored" and got.curses[0]["aura"] and got.curses[0]["uptime"] == 1 and got.casting_share == 0
     got = s.score_curses(fire_build(buffs=(B.BuffSkill("FlammabilityPlayer", 18, (("SupportZone", 1),)),)), resist)
-    assert got.status == "refused" and "curse zone" in got.reasons[0]
+    assert got.status == "scored" and got.curses[0]["zone"] and got.curses[0]["uptime"] == F(78, 100)  # the target stays in the zone
     both = tuple(B.BuffSkill(e, lv, (("SupportNoLimit", 1),)) for e, lv in (("FlammabilityPlayer", 18), ("ElementalWeaknessPlayer", 20)))
     got = s.score_curses(fire_build(buffs=both), resist)
     assert got.status == "scored" and [c["curse"] for c in got.curses] == ["FlammabilityPlayer", "ElementalWeaknessPlayer"]
@@ -465,7 +476,7 @@ def test_a_skill_is_claimed_only_for_the_stats_its_score_reads():
     assert set(got) == {"base_skill_buff_total_armour_-_to_grant", "curse_delay_duration_ms"} and set(part) == {C.LEVEL_CAP}
     assert cm.curse_warcry_skill_claims(["AppliesCurse"], ["curse_delay_duration_ms"]) == ({}, {})  # no enemy effect the model reads
     got, part = cm.curse_warcry_skill_claims(["Warcry"], [PER, W.RADIUS, "warcry_intimidate_for_ms"])
-    assert got == {} and set(part) == {PER, W.RADIUS} and "Melee" in part[PER][1]
+    assert set(got) == {"warcry_intimidate_for_ms"} and set(part) == {PER, W.RADIUS} and "Melee" in part[PER][1]
     assert cm.curse_warcry_skill_claims(["Warcry"], [W.RADIUS]) == ({}, {})  # refused by score_warcry
 
 

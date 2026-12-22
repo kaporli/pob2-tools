@@ -55,6 +55,11 @@ Model choices (also in docs/specs/curses-warcries.md):
 4. Damage: the score is the time average over the states of the curses (each state scored with the curses that are up in it); the
    survival is run once with the enemy's hit rate and damage scaled by the time average of the slow and the less damage (the curses' uptimes
    weight them), not state by state.
+5. A curse applied on hit: every landing hit of the main skill applies it with its chance (`on_hit_uptime`), at the level its stat states, with the curse's own delay and
+   duration and no cast. No function of the client reads these stats, so the rule is the server's. A curse the build also casts is the cast one.
+6. A curse zone (`curse_apply_as_curse_zone`) is a curse whose target stays in the zone: the same delay and duration.
+7. A cursed target: the more damage it takes (and Intimidate's, once) multiplies the hit; chaos resistance is taken off before penetration; a spell's gain per curse
+   and the damage per curse on the enemy count the curses up in each state.
 """
 from __future__ import annotations
 
@@ -62,6 +67,7 @@ import struct
 from dataclasses import dataclass, field
 from fractions import Fraction
 
+from . import geometry_model
 from .modifiers import rnd
 
 SCHEMA = "combat.curses/1"
@@ -76,6 +82,8 @@ DURATION_BASE = "base_skill_effect_duration"
 CHAOS_DURATION = "chaos_skill_effect_duration_+%"
 SKILL_INC = ("skill_effect_duration_+%", "skill_effect_and_damaging_ailment_duration_+%", "malevolence_skill_effect_duration_+%",
              "curse_skill_effect_duration_+%")          # V, floored at V_FLOOR
+OTHER_INC = SKILL_INC[:-1]  # the same sum for a skill that is not a curse
+SECOND_DURATION = "secondary_skill_effect_duration_+%"
 CURSE_INC = ("buff_duration_+%", "base_curse_duration_+%")  # added to V in C
 V_FLOOR = -99
 SKILL_FINAL = ("support_reduced_duration_skill_effect_duration_+%_final", "active_skill_quality_duration_+%_final",
@@ -127,23 +135,42 @@ BUFFS_READ = ("base_skill_buff_fire_damage_resistance_%_to_apply", "base_skill_b
 LEVEL_CAP = "skill_curses_cannot_apply_to_targets_above_level"
 
 
-def _f32(x):
+def f32(x):
     return struct.unpack("<f", struct.pack("<f", float(x)))[0]
 
 
-def _half_away(x):
-    x = _f32(x)
-    return int(_f32(x + (-0.5 if x < 0 else 0.5)))
+def half_away(x):
+    x = f32(x)
+    return int(f32(x + (-0.5 if x < 0 else 0.5)))
 
 
-def _factor(pct):
+def factor(pct):
     """max(0, (100 + pct) / 100) in single precision, as the client's clamp helper does (0x1c1b70)."""
-    return max(_f32(_f32(100 + pct) / _f32(100.0)), 0.0)
+    return max(f32(f32(100 + pct) / f32(100.0)), 0.0)
+
+
+# Curses the build applies by hitting: stat -> (curse, gem level or None when the value is the level, chance percent or None when the value is the chance).
+ON_HIT = {"curse_on_hit_level_10_vulnerability_%": ("VulnerabilityPlayer", 10, None), "curse_on_hit_level_flammability": ("FlammabilityPlayer", None, 100)}
+# The same with no level anywhere in the client: declared in Scenario.on_hit.
+ON_HIT_NO_LEVEL = ("curse_on_hit_%_temporal_chains", "curse_on_hit_%_flammability", "curse_with_enfeeble_on_hit_%_against_uncursed_enemies")
+RADIUS = "active_skill_base_area_of_effect_radius"
+AREA_INC = ("curse_area_of_effect_+%", "base_skill_area_of_effect_+%")
+# What the build does to a cursed target.
+CURSED_TAKEN = "enemies_damage_taken_+%_while_cursed"
+CURSED_CHAOS = "enemies_chaos_resistance_%_while_cursed"
+CURSED_INTIMIDATED = "enemies_you_curse_are_intimidated"
+PER_ENEMY_CURSE = "damage_vs_cursed_enemies_per_enemy_curse_+%"
+SPELL_GAIN = {"spells_gain_%_of_damage_as_extra_chaos_per_curse_on_target": "DamageGainAsChaos",
+              "spells_gain_%_of_damage_as_extra_phys_per_curse_on_target": "DamageGainAsPhysical"}
+PER_CURSE_WORDS = "per Curse on Enemy"
+MAGNITUDE_FINAL = "coil_of_undoing_curse_magnitude_+%_final"
 
 
 @dataclass(frozen=True)
 class Scenario:
-    """What the build does not state. stats: extra (source, stat id, value) rows. on_low_mana: the player is on Low Mana (for
+    """What the build does not state. on_hit: ((curse, gem level, chance percent), ...) curses each hit applies, for the stats that name no level. layout,
+    centre, target: declared places (`combat.geometry.Layout`, radius units), where the curses are cast, and the name of the scored target: a curse whose radius
+    does not reach it does not act. stats: extra (source, stat id, value) rows. on_low_mana: the player is on Low Mana (for
     `no_curse_delay_while_on_low_mana`; the condition is declared). cast_speed: extra cast speed increase of the curse casts, declared.
     counts: {count of COUNTS: whole number} for the terms per tribute, attribute or charge; the build's declared tribute and its attributes are
     used when not given. power_charge: each cast of a curse with `support_consume_power_charge_to_gain_curse_duration_+%_final` consumes one."""
@@ -153,8 +180,14 @@ class Scenario:
     cast_speed: int = 0
     counts: dict | None = None
     power_charge: bool = False
+    on_hit: tuple = ()
+    layout: object = None
+    centre: tuple = (0, 0)
+    target: str | None = None
 
     def __post_init__(self):
+        if self.target is not None and (self.layout is None or self.target not in {p.name for p in self.layout.places}):
+            raise ValueError("target must be a place of the layout")
         for k, v in (self.counts or {}).items():
             if k not in COUNTS or type(v) is not int or v < 0:
                 raise ValueError(f"counts must hold whole numbers of {COUNTS}, got {k!r}: {v!r}")
@@ -179,7 +212,7 @@ def total(rows, names):
     return sum(v for _, _, v in got), got
 
 
-def _per(rows, where, counts):
+def per_count(rows, where, counts):
     """(sum, rows) of the terms per a count that add at `where`. A term whose count is not known is left to `unread`."""
     out, used = 0, []
     for name, (at, count, div, most, cap) in PER.items():
@@ -193,14 +226,14 @@ def _per(rows, where, counts):
     return out, used
 
 
-def _product(rows, names, used):
+def product(rows, names, used):
     """The client's final percent: round half away of 100 x the product of the factors, minus 100."""
-    x = _f32(1.0)
+    x = f32(1.0)
     for name in names:
         v, got = total(rows, (name,))
         used += got
-        x = _f32(x * _factor(v))
-    return _half_away(_f32(x * _f32(100.0)) - 100)
+        x = f32(x * factor(v))
+    return half_away(f32(x * f32(100.0)) - 100)
 
 
 def delay_ms(base, rows, on_low_mana=False, counts=None):
@@ -211,18 +244,18 @@ def delay_ms(base, rows, on_low_mana=False, counts=None):
     if LOW_MANA_DELAY in flags and on_low_mana:
         return 0, [r for r in rows if r[1] == LOW_MANA_DELAY]
     inc, used = total(rows, DELAY_INC)
-    more, got = _per(rows, "I", counts or {})
+    more, got = per_count(rows, "I", counts or {})
     used += got
-    x = _f32(base) * _factor(inc + more)
+    x = f32(base) * factor(inc + more)
     for name in DELAY_FINAL:
         v, got = total(rows, (name,))
         used += got
-        x = _f32(x * _factor(v))
+        x = f32(x * factor(v))
     hex_master = HEX_MASTER in flags
     if hex_master:
         used += [r for r in rows if r[1] == HEX_MASTER]
-    x = _f32(x * _factor(100 if hex_master else 0))
-    return _half_away(x), used
+    x = f32(x * factor(100 if hex_master else 0))
+    return half_away(x), used
 
 
 def duration_ms(base, rows, aura=False, types=(), counts=None, power_charge=False):
@@ -234,29 +267,48 @@ def duration_ms(base, rows, aura=False, types=(), counts=None, power_charge=Fals
     if forever:
         return INT_MAX, forever
     counts = counts or {}
-    extra, used = _per(rows, "B", counts)
+    extra, used = per_count(rows, "B", counts)
     base += extra
     fixed = [r for r in rows if r[1] == FIXED and r[2]]
     if fixed:
         return base, used + fixed
     v, got = total(rows, SKILL_INC + ((CHAOS_DURATION,) if "Chaos" in types else ()))
     used += got
-    more, got = _per(rows, "V", counts)
+    more, got = per_count(rows, "V", counts)
     used += got
     c, got = total(rows, CURSE_INC)
     used += got
-    more_c, got = _per(rows, "C", counts)
+    more_c, got = per_count(rows, "C", counts)
     used += got
     c += max(v + more, V_FLOOR) + more_c
-    charge = _product(rows, (CONSUMED, *((CONSUME,) if power_charge else ())), used)
-    skill = _product(rows, SKILL_FINAL, used)
-    x = _f32(_factor(charge) * _factor(skill))
+    charge = product(rows, (CONSUMED, *((CONSUME,) if power_charge else ())), used)
+    skill = product(rows, SKILL_FINAL, used)
+    x = f32(factor(charge) * factor(skill))
     for name in CURSE_FINAL:
         f, got = total(rows, (name,))
         used += got
-        x = _f32(x * _factor(f))
-    final = _half_away(_f32(x * _f32(100.0)) - 100)
-    return _half_away(_f32(_f32(base) * _factor(c)) * _factor(final)), used
+        x = f32(x * factor(f))
+    final = half_away(f32(x * f32(100.0)) - 100)
+    return half_away(f32(f32(base) * factor(c)) * factor(final)), used
+
+
+def skill_duration_ms(base, rows, own=(), counts=None, types=()):
+    """The client's duration of a skill's effect in milliseconds (0x272e9a0, 0x272ef40) and the rows read. own: the stats of the skill's kind that join
+    the general increases (`mark_skill_duration_+%`, `warcry_duration_+%`), floored together at -99."""
+    counts = counts or {}
+    extra, used = per_count(rows, "B", counts)
+    base += extra
+    fixed = [r for r in rows if r[1] == FIXED and r[2]]
+    if fixed:
+        return base, used + fixed
+    second = tuple(s for s in own if s == SECOND_DURATION)
+    v, got = total(rows, OTHER_INC + tuple(s for s in own if s not in second) + ((CHAOS_DURATION,) if "Chaos" in types else ()))
+    more, got2 = per_count(rows, "V", counts)
+    late, got3 = total(rows, second)
+    used = used + got + got2 + got3
+    final = product(rows, SKILL_FINAL, used)
+    x = f32(f32(base) * factor(max(v + more, V_FLOOR) + late))
+    return half_away(f32(x * factor(final))), used
 
 
 def unread(rows, types=(), counts=None, power_charge=False, on_low_mana=False):
@@ -303,11 +355,61 @@ def enemy_effects(stats, scale, rarity, slow_rules):
         elif what == "armour":
             out[what] = rnd(v * scale)
         elif what == "damage_dealt":
-            out[what] = min(-v * scale, Fraction(100))
+            out[what] = min(Fraction(rnd(-v * scale)), Fraction(100))
         else:
             keep = Fraction(100 - (0 if rarity == "Normal" else slow_rules[f"less_{rarity.lower()}_percent"]), 100)
-            out[what] = min(-v * scale * keep, Fraction(100 - slow_rules["floor_percent_of_base_speed"]))
+            out[what] = min(rnd(-v * scale) * keep, Fraction(100 - slow_rules["floor_percent_of_base_speed"]))
     return out, read
+
+
+def on_hit(rows, declared=()):
+    """([(curse, level, chance percent)], rows read) of the curses the build's hits apply."""
+    out, used = [], []
+    for source, stat, value in rows:
+        if stat in ON_HIT and value:
+            effect, level, chance = ON_HIT[stat]
+            out.append((effect, value if level is None else level, value if chance is None else chance))
+            used.append((source, stat, value))
+    return out + [tuple(d) for d in declared], used
+
+
+def on_hit_uptime(chance, rate, delay_ms, duration_ms, window_s):
+    """The share of the window a curse applied by hits is up (choice 5): hits land at `rate` per second from the start, each applies the curse with `chance` percent,
+    it activates after its delay and lasts its duration. At a moment t it is up unless every hit in the duration before t less the delay failed."""
+    window, p = Fraction(window_s).limit_denominator(10 ** 6), min(max(Fraction(chance, 100), Fraction(0)), Fraction(1))
+    rate, delay, duration = Fraction(rate).limit_denominator(10 ** 6), Fraction(delay_ms, 1000), Fraction(duration_ms, 1000)
+    end = window - delay
+    if not p or rate <= 0 or duration <= 0 or end <= 0:
+        return Fraction(0)
+    duration = min(duration, end)
+    first = [Fraction(k) / rate for k in range(int(end * rate) + 1)]
+    marks = sorted({x for h in first for x in (h, h + duration) if x < end} | {end})
+    up = 0.0 if p < 1 else Fraction(0)
+    for a, b in zip(marks, marks[1:]):
+        hits = int(a * rate) + 1 - (int((a - duration) * rate) + 1 if a >= duration else 0)
+        up += (b - a) if p == 1 and hits else float(b - a) * (1 - float(1 - p) ** hits) if p < 1 else 0
+    return Fraction(up).limit_denominator(10 ** 12) / window
+
+
+def with_on_hit(states_, uptimes):
+    """The states of the plan split by the curses hits apply, each up on its own share of the time, independent of the plan and of each other."""
+    for effect, u in uptimes:
+        states_ = [(p * q, up + extra) for p, up in states_ for q, extra in ((1 - u, ()), (u, (effect,))) if q]
+    return states_
+
+
+def radius(stats, rows):
+    """(radius units or None, rows read): the curse's base radius after the area increases (`geometry_model.scale_radius`)."""
+    base = stats.get(RADIUS)
+    inc, used = total(rows, AREA_INC)
+    if base is None:
+        return None, []
+    return geometry_model.scale_radius(base, [("build", geometry_model.AREA, "INC", inc)] if inc else []), used
+
+
+def reached(layout, centre, r_units):
+    """The names of the declared places within the radius of the curse."""
+    return tuple(p.name for p in layout.places if (p.x - centre[0]) ** 2 + (p.y - centre[1]) ** 2 <= r_units ** 2)
 
 
 def plan(curses, window_s):
@@ -360,7 +462,8 @@ def states(planned, window_s):
 
 
 _KNOWN = {NO_DELAY, LOW_MANA_DELAY, HEX_MASTER, NEVER_EXPIRE, FIXED, CHAOS_DURATION, CONSUME, CONSUMED, *DELAY_INC, *DELAY_FINAL, *SKILL_INC, *CURSE_INC,
-          *SKILL_FINAL, *CURSE_FINAL, *PER, *NOT_READ, *CAST_SPEED}
+          *SKILL_FINAL, *CURSE_FINAL, *PER, *NOT_READ, *CAST_SPEED, *ON_HIT, *AREA_INC, CURSED_TAKEN, CURSED_CHAOS, CURSED_INTIMIDATED, PER_ENEMY_CURSE,
+          *SPELL_GAIN, MAGNITUDE_FINAL}
 
 
 # ---------------------------------------------------------------------------------------------------------------- coverage claims
@@ -371,23 +474,27 @@ SOUL_CORE = "the client gives it only on a bonded soul core, which this model do
 LOW_MANA = "read only with the declared Low Mana state of the scenario"
 CHARGE = "read only when each cast is declared to consume a Power Charge (Scenario.power_charge)"
 OTHER_USE = "the support uses the curse through another skill; the plan casts it by hand"
+IN_RANGE = "changes the score only through a declared layout: whether the radius reaches the target"
+NO_LEVEL = "the client states no level for the curse: read when declared in Scenario.on_hit"
 
 
 def claims():
     """{stat id: reader} of the mod and passive stats `score_curses` consumes for every curse the model casts: each text names curses only."""
     return {s: READER for s in ("curse_effect_+%", "number_of_additional_curses_allowed", "curse_ignores_curse_limit", NEVER_EXPIRE, NO_DELAY, "curse_delay_+%",
-                                "curse_skill_effect_duration_+%", "base_curse_duration_+%")}
+                                "curse_skill_effect_duration_+%", "base_curse_duration_+%", CURSED_TAKEN, CURSED_CHAOS, CURSED_INTIMIDATED, PER_ENEMY_CURSE,
+                                *SPELL_GAIN, *ON_HIT)}
 
 
 def partial_claims():
-    return {LOW_MANA_DELAY: (READER, LOW_MANA), "base_curse_delay_+%": (READER, SOUL_CORE)}
+    return {LOW_MANA_DELAY: (READER, LOW_MANA), "base_curse_delay_+%": (READER, SOUL_CORE), AREA_INC[0]: (READER, IN_RANGE),
+            **{s: (READER, NO_LEVEL) for s in ON_HIT_NO_LEVEL}}
 
 
 def support_claims():
     """({stat id: reader}, {stat id: (reader, reason)}) of the stats of the supports socketed in a curse."""
     return ({s: READER for s in ("curse_effect_+%", "support_blasphemy_curse_effect_+%_final", "curse_ignores_curse_limit", AURA,
                                  "support_impending_doom_curse_duration_+%_final", *DELAY_FINAL)},
-            {"base_curse_duration_+%": (READER, OTHER_USE), CONSUME: (READER, CHARGE)})
+            {"base_curse_duration_+%": (READER, OTHER_USE), CONSUME: (READER, CHARGE), AREA_INC[0]: (READER, IN_RANGE)})
 
 
 def skill_claims(types, stats):
@@ -395,4 +502,4 @@ def skill_claims(types, stats):
     if "AppliesCurse" not in types or not set(stats) & {*EFFECTS, *BUFFS_READ}:
         return {}, {}
     return ({s: READER for s in (*EFFECTS, *BUFFS_READ, DELAY_BASE, DURATION_BASE) if s in stats},
-            {LEVEL_CAP: (READER, LOW_LEVEL)} if LEVEL_CAP in stats else {})
+            {**({LEVEL_CAP: (READER, LOW_LEVEL)} if LEVEL_CAP in stats else {}), **({RADIUS: (READER, IN_RANGE)} if RADIUS in stats else {})})

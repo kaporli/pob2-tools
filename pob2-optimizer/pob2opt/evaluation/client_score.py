@@ -552,7 +552,7 @@ class ClientScorer:
         from . import deployed_score
         return deployed_score.score_deployed(self, build, enemy, scenario)
 
-    curse_warcry = None  # #368 (opt-in): the catalog.curse_warcry/1 snapshot, set by `from_client` for a "curse_warcry" hash
+    curse_warcry = None  # #368 (opt-in): the catalog.curse_warcry/2 snapshot, set by `from_client` for a "curse_warcry" hash
 
     def score_curses(self, build: Build, enemy: EnemyProfile, scenario=None):
         """The score of `build` with the duration, activation delay, casting time and uptime of its curses and their enemy effects (#368, opt-in;
@@ -565,6 +565,16 @@ class ClientScorer:
         rotation (#368, opt-in; needs the curse and warcry snapshot). See `evaluation.curse_warcry_score`."""
         from . import curse_warcry_score
         return curse_warcry_score.score_warcry(self, build, enemy, scenario)
+
+    def score_mark(self, build: Build, enemy: EnemyProfile, scenario):
+        """The score of `build` with a mark it keeps on the target (#368, opt-in; needs the curse and warcry snapshot). See `evaluation.mark_score`."""
+        from . import mark_score
+        return mark_score.score_mark(self, build, enemy, scenario)
+
+    def score_cursed(self, build: Build, enemy: EnemyProfile, scenario):
+        """The score of `build` under curses on the player (#368, opt-in; needs the curse and warcry snapshot). See `evaluation.self_curse_score`."""
+        from . import self_curse_score
+        return self_curse_score.score_cursed(self, build, enemy, scenario)
 
     def score_eclipse(self, build: Build, enemy: EnemyProfile, scenario):
         """The score of `build` weighted by its Eclipse uptime (#311, opt-in; needs the darkness snapshot). See `evaluation.eclipse_score`."""
@@ -1947,7 +1957,7 @@ class ClientScorer:
         if probe is not None:
             probe.update(crit_pct=float(b.crit_pct), melee="Melee" in self.replay.skill_tags(build.skill), breakdown=b, strikes=bound.strikes, bound=bound, flags=flags, rate=rate,
                          totals={**{k: d[k] for k in ("Life", "Mana", "EnergyShield", "Spirit", "Armour", "Evasion")}, **d["attributes"]},
-                         resist={name: v["capped"] for name, v in d["resistances"].items()},
+                         resist={name: v["capped"] for name, v in d["resistances"].items()}, resistances=d["resistances"],
                          survival=survival,
                          ailment_hit=(b.ranges, b.crit_multiplier, b.crit_pct, b.hit_pct, rate * bound.strikes),
                          pools=pools, enemy_hit=hit, spirit=free_spirit)

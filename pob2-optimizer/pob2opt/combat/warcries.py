@@ -41,8 +41,15 @@ Model choices (also in docs/specs/curses-warcries.md):
    E uses of the count E / (1 - p) empowered uses, the mean of the per-attack roll. A chance of 100% and a warcry with no cooldown and no
    empowered use have no cycle and are refused.
 4. Empowered attacks: `empowered_attack_damage_+%` is increased damage of the empowered uses; the warcry's own "Empowered Attacks Gain X% of
-   damage as extra Fire / Chaos damage" is a gain-as row of those uses. Other effects of a warcry (buffs, debuffs, explosions, guard,
-   rage, endurance charges) are not read and are listed.
+   damage as extra Fire / Chaos damage" is a gain-as row of those uses. Explosions, guard, rage and endurance charges are not read and are listed.
+5. What any build gets from a use (`effects`): Intimidate, Lunar Blessing's gain as cold, Debilitate, Blind, the damage per warcry used recently and the Life and
+   Mana recovered. A main skill the warcry does not empower is scored when one of them exists. Each starts as the use ends, on a target in range. When a use
+   empowers nothing and recovers nothing, the next one waits for the longest of them to end: using it earlier would only cost time.
+6. Intimidate and Debilitate are the numbers of their keyword texts; the target takes the percent more on top of its other increases. The duration of
+   Intimidate is the skill's own: no function of the client scales `warcry_intimidate_for_ms` (reader 0x15e5430).
+7. Lunar Blessing: the gain is round half away of the base x (100 + `warcry_buff_effect_+%`) / 100 (0x2828ce0); the duration is the client's skill effect duration with
+   `warcry_duration_+%` in its sum (0x272e9a0, 0x27313e0), plus the declared Rage's. Life and Mana on warcry: trunc(maximum x percent / 100)
+   per use (0x27f0360, 0x27f06e0), as a steady rate.
 """
 from __future__ import annotations
 
@@ -50,7 +57,7 @@ import struct
 from dataclasses import dataclass
 from fractions import Fraction
 
-from . import geometry_model
+from . import curses, geometry_model
 from .timing import _TICK_US
 
 SCHEMA = "combat.warcries/1"
@@ -73,6 +80,18 @@ SPEED = ("warcry_speed_+%", "skill_speed_+%")
 COOLDOWN = "warcry_cooldown_speed_+%"
 GLOBAL_COOLDOWN = "base_cooldown_speed_+%"
 EMPOWERED_INC = "empowered_attack_damage_+%"
+INTIMIDATE = "warcry_intimidate_for_ms"
+LUNAR = "wolf_lunar_blessing_all_damage_%_to_gain_as_cold_damage"
+LUNAR_RAGE = "skill_lunar_blessing_extend_buff_by_X_ms_per_rage"
+DURATION_BASE = "base_skill_effect_duration"
+DURATION_INC = "warcry_duration_+%"
+BUFF_EFFECT = "warcry_buff_effect_+%"
+DEBILITATE = "warcries_debilitate_enemies_for_1_second"
+BLIND = "warcries_inflict_blind"
+PER_WARCRY = "damage_+%_per_warcry_used_recently"
+PER_DIFFERENT = "damage_+%_per_different_warcry_used_recently"
+RECOVER = {"restore_life_on_warcry_%": ("Life",), "restore_life_and_mana_on_warcry_%": ("Life", "Mana")}
+WORDS = "for each time you've Warcried Recently"  # the count of PER_WARCRY's own hit row; the model adds the percent itself
 # The warcry's own gain-as of its empowered uses ("Empowered Attacks Gain {0}% of damage as extra Fire damage") -> conversion row name.
 GAIN = {"infernal_cry_exerted_attack_all_damage_%_to_gain_as_fire_%": "DamageGainAsFire",
         "dark_whispers_cry_gain_all_damage_%_as_chaos": "DamageGainAsChaos"}
@@ -97,13 +116,16 @@ def _trunc(x):
 class Scenario:
     """warcry: (effect id, gem level) of the warcry the build uses. layout: the declared enemies (`combat.geometry.Layout`), positions in radius
     units (ten per metre) with the player at `origin`. rarities: {place name: "normal" | "magic" | "rare" | "unique"} (an unnamed place is
-    normal). stats: extra (source, stat id, value) rows the build has (supports on the warcry, declared)."""
+    normal). stats: extra (source, stat id, value) rows the build has (supports on the warcry, declared). rage: the Rage a use of Lunar Blessing
+    spends on its duration. counts: as `combat.curses.Scenario`."""
 
     warcry: tuple
     layout: object = None
     rarities: dict = None
     origin: tuple = (0, 0)
     stats: tuple = ()
+    rage: int = 0
+    counts: dict | None = None
 
 
 def _sum(rows, name):
@@ -203,8 +225,13 @@ def cooldown_us(cooldown_ms, stored, rows):
     flag, got = _sum(rows, BYPASS)
     if flag:
         return 0, 100, got
+    return cooldown_of(cooldown_ms, stored, rows, (GLOBAL_COOLDOWN, COOLDOWN))
+
+
+def cooldown_of(cooldown_ms, stored, rows, names):
+    """(microseconds, recovery percent, rows read): the cooldown over 100 + the named recovery stats, by the tick rule of `combat.timing`."""
     inc, used = 0, []
-    for name in (GLOBAL_COOLDOWN, COOLDOWN):
+    for name in names:
         v, got = _sum(rows, name)
         inc += v
         used += got
@@ -235,24 +262,84 @@ def rotation(use_s, cooldown_s, count, rate):
             "uses_per_cycle": uses}
 
 
+def effects(stats, rows, debuffs, rage=0, types=(), counts=None):
+    """({"timed": [{name, seconds, what it does}], "recover": {pool: percent of the maximum per use}, "read": skill stats}, rows read): what one use gives
+    besides empowered attacks (choices 5 to 7). debuffs: the keyword texts of the snapshot."""
+    timed, read, used = [], [], []
+    if stats.get(INTIMIDATE):
+        d = debuffs["Intimidate"]
+        timed.append({"name": "Intimidate", "seconds": Fraction(int(stats[INTIMIDATE]), 1000), "taken": d["taken_percent"], "dealt_less": d["dealt_less_percent"]})
+        read.append(INTIMIDATE)
+    if stats.get(LUNAR):
+        inc, got = _sum(rows, BUFF_EFFECT)
+        used += got
+        ms, got = curses.skill_duration_ms(stats[DURATION_BASE], rows, (DURATION_INC,), counts, types)
+        used += got
+        ms += rage * stats.get(LUNAR_RAGE, 0)
+        value = _half_away(_f32(stats[LUNAR]) * _f32(_f32(100 + inc) / _f32(100.0)))
+        timed.append({"name": "Lunar Blessing", "seconds": Fraction(ms, 1000), "gain": (("DamageGainAsCold", value),)})
+        read += [LUNAR, DURATION_BASE, *((LUNAR_RAGE,) if rage else ())]
+    for stat, name in ((DEBILITATE, "Debilitate"), (BLIND, "Blind")):
+        on, got = _sum(rows, stat)
+        if on:
+            d = debuffs[name]
+            what = {"dealt_less": d["dealt_less_percent"]} if name == "Debilitate" else {"accuracy_less": d["less_percent"], "evasion_less": d["less_percent"]}
+            timed.append({"name": name, "seconds": Fraction(d["seconds"]), **what})
+            used += got
+    for stat, name in ((PER_WARCRY, "warcried recently"), (PER_DIFFERENT, "a different warcry used recently")):
+        inc, got = _sum(rows, stat)
+        if inc:
+            timed.append({"name": name, "seconds": Fraction(debuffs["Recently"]["seconds"]), "increased": inc, "stacks": stat == PER_WARCRY})
+            used += got
+    recover = {}
+    for stat, pools in RECOVER.items():
+        v, got = _sum(rows, stat)
+        for pool in pools if v else ():
+            recover[pool] = recover.get(pool, 0) + v
+        used += got
+    return {"timed": timed, "recover": recover, "read": read}, used
+
+
+def spans(timed, start, cycle, cuts=()):
+    """[(from, to, indexes on)] of one steady cycle: every effect starts at `start` (the end of the warcry's use) and lasts its seconds. One that lasts longer
+    than the cycle is refreshed, and one that `stacks` (counts the uses of the last seconds) is listed once per use that still counts."""
+    marks = {Fraction(0), Fraction(start), Fraction(cycle), *(Fraction(c) for c in cuts)}
+    for e in timed:
+        marks.add((start + e["seconds"]) % cycle)
+    marks = sorted(m for m in marks if 0 <= m <= cycle)
+    out = []
+    for a, b in zip(marks, marks[1:]):
+        since = a - start if a >= start else a - start + cycle  # time since the last use ended
+        on = []
+        for i, e in enumerate(timed):
+            left = e["seconds"] - since
+            if left > 0:
+                on += [i] * (-(-left // cycle) if e.get("stacks") else 1)
+        out.append((a, b, tuple(on)))
+    return out
+
+
 # ---------------------------------------------------------------------------------------------------------------- coverage claims
 
 READER = "warcry model (opt-in, score_warcry)"
 MELEE_ONLY = "read only when the main skill is a Melee Attack or Slam, the kind the warcry empowers"
 IN_RANGE = "read only through the declared enemies the radius takes in"
 DECLARED = "a warcry's support: read only when declared in Scenario.stats"
+LUNAR_ONLY = "read for Lunar Blessing only; Ancestral Cry, Fortifying Cry and Dark Whispers have durations the model does not read"
+NO_CRY = "a build that carries it is refused by score_warcry; the default score has no warcry"
+RAGE = "read only with the declared Rage of the scenario"
 
 
 def claims():
-    """No stat is claimed as modeled: `score_warcry` scores only a main skill of the kind the warcry empowers (MELEE_ONLY)."""
-    return {}
+    """{stat id: reader} of the mod and passive stats that change the score of any main skill beside a warcry with an effect of its own (choice 5)."""
+    return {s: READER for s in ("warcry_speed_+%", COOLDOWN, DEBILITATE, BLIND, PER_WARCRY, PER_DIFFERENT, *RECOVER)}
 
 
 def partial_claims():
     """{stat id: (reader, reason)} of the mod and passive stats `score_warcry` consumes. `empowered_attack_damage_+%` is consumed too but keeps
     its status in the coverage map: other skills also empower attacks."""
-    return {**{s: (READER, MELEE_ONLY) for s in (POWER_INC, WARCRY_EMPOWERS, CHANCE_3, KEEP, MIN_POWER, BYPASS, "warcry_speed_+%", COOLDOWN)},
-            "warcry_skill_area_of_effect_+%": (READER, IN_RANGE)}
+    return {**{s: (READER, MELEE_ONLY) for s in (POWER_INC, WARCRY_EMPOWERS, CHANCE_3, KEEP, MIN_POWER, BYPASS)},
+            "warcry_skill_area_of_effect_+%": (READER, IN_RANGE), DURATION_INC: (READER, LUNAR_ONLY), UNUSABLE: (READER, NO_CRY)}
 
 
 def support_claims():
@@ -262,6 +349,11 @@ def support_claims():
 
 def skill_claims(types, stats):
     """({stat id: reader}, {stat id: (reader, reason)}) of a warcry's own stats; empty when its text states no empowered count of Power."""
-    if "Warcry" not in types or PER_X not in stats:
+    if "Warcry" not in types:
         return {}, {}
-    return {}, {s: (READER, IN_RANGE if s == RADIUS else MELEE_ONLY) for s in SKILL_READ if s in stats}
+    if LUNAR in stats:
+        return {s: READER for s in (LUNAR, DURATION_BASE) if s in stats}, {LUNAR_RAGE: (READER, RAGE)} if LUNAR_RAGE in stats else {}
+    own = {INTIMIDATE: READER} if INTIMIDATE in stats else {}
+    if PER_X not in stats:
+        return own, {}
+    return own, {s: (READER, IN_RANGE if s == RADIUS else MELEE_ONLY) for s in SKILL_READ if s in stats}

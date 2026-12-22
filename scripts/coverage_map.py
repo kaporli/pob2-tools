@@ -409,18 +409,22 @@ def delivery_claims():
 
 
 def curse_warcry_claims():
-    """(modeled, partial, support modeled, support partial) stat claims of the opt-in curse and warcry models (`combat.curses`,
-    `combat.warcries`, `ClientScorer.score_curses` / `score_warcry`, #368). A stat is modeled when the model applies it to everything its
-    own text names (curses, warcries); one read for only a part of it, or only when declared, is partial with the reason."""
-    from pob2opt.combat import curses, warcries
-    (cm, cp), (wm, wp) = curses.support_claims(), warcries.support_claims()
-    return ({**curses.claims(), **warcries.claims()}, {**curses.partial_claims(), **warcries.partial_claims()}, {**cm, **wm}, {**cp, **wp})
+    """(modeled, partial, support modeled, support partial, declared) stat claims of the opt-in curse, mark and warcry models (`combat.curses`, `combat.marks`,
+    `combat.self_curses`, `combat.warcries`; `ClientScorer.score_curses`, `score_mark`, `score_cursed`, `score_warcry`, #368). A stat is modeled when the model
+    applies it to everything its own text names; one read for only a part of it, or only when declared, is partial with the reason; one that acts on curses the
+    scenario declares on the player is declared."""
+    from pob2opt.combat import curses, marks, self_curses, warcries
+    (cm, cp), (km, kp), (wm, wp) = curses.support_claims(), marks.support_claims(), warcries.support_claims()
+    return ({**curses.claims(), **marks.claims(), **self_curses.claims(), **warcries.claims()},
+            {**curses.partial_claims(), **self_curses.partial_claims(), **warcries.partial_claims()}, {**cm, **km, **self_curses.claims(), **wm},
+            {**cp, **kp, **wp}, self_curses.declared_claims())
 
 
 def curse_warcry_skill_claims(types, stats):
-    """(modeled, partial) claims of one curse or warcry skill's own stats (#368)."""
-    from pob2opt.combat import curses, warcries
-    (cm, cp), (wm, wp) = curses.skill_claims(types, stats), warcries.skill_claims(types, stats)
+    """(modeled, partial) claims of one curse, mark or warcry skill's own stats (#368)."""
+    from pob2opt.combat import curses, marks, warcries
+    (cm, cp), (km, kp), (wm, wp) = (m.skill_claims(types, stats) for m in (curses, marks, warcries))
+    cm, cp = {**cm, **km}, {**cp, **kp}
     return {**cm, **wm}, {**cp, **wp}
 
 
@@ -611,7 +615,7 @@ def analyse(data, lex_version=2):
     claims_aura_mod, claims_aura_partial = aura_mod_claims()
     claims_spirit = {**claims_spirit, **claims_aura_mod}  # mods and passives: the aura effects' magnitude and effect on self
     claims_timing_mod, claims_timing_partial, claims_timing_skill = timing_claims()
-    claims_cw, claims_cw_partial, claims_cw_support, claims_cw_support_partial = curse_warcry_claims()
+    claims_cw, claims_cw_partial, claims_cw_support, claims_cw_support_partial, claims_cw_declared = curse_warcry_claims()
     dep = deployed_claims(data.get("deployables"))
     flask_own, flask_global, flask_part_own, flask_part_global = flask_claims()
     claims_minion_skill, claims_minion_mod = minion_claims()
@@ -635,6 +639,8 @@ def analyse(data, lex_version=2):
                 memo[stat] = ("modeled", claims_cw[stat], "")
             elif stat in claims_cw_partial:
                 memo[stat] = ("partial", *claims_cw_partial[stat])
+            elif stat in claims_cw_declared:
+                memo[stat] = ("modeled_declared", *claims_cw_declared[stat])
             elif stat in claims_timing_mod:
                 memo[stat] = ("modeled", claims_timing_mod[stat], "")
             elif stat in claims_timing_partial:
@@ -728,8 +734,8 @@ def analyse(data, lex_version=2):
                 else:
                     st, rd, why = "missing", "", f"{fam}: the minion model does not read this stat"
                 ufam = fam
-            elif fam == WARCRY_FAMILY and set(s["types"]) & {"AppliesCurse", "Warcry"}:
-                st, rd, why = "missing", "", f"{fam}: not read by the opt-in curse and warcry models"
+            elif fam == WARCRY_FAMILY and set(s["types"]) & {"AppliesCurse", "Mark", "Warcry"}:
+                st, rd, why = "missing", "", f"{fam}: not read by the opt-in curse, mark and warcry models"
                 ufam = fam
             else:
                 st, rd, why = "missing", "", f"{fam}: the engine has no {'delivery' if kind == 'delivery' else 'effect'} model"
