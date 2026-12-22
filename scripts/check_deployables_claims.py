@@ -76,8 +76,7 @@ def main(argv=None):
         if stat == dep.REARM_TIME[0]:
             base = {dep.REARM_CHANCE[0]: 100}
         if stat == dep.TOTEM_RESIST_MAX[0]:
-            base = {dep.TOTEM_RESIST[0]: 20}
-            scenario = dep.Scenario(hits_per_second=8)  # at 2 hits a second a capped totem already lives its whole duration
+            base = {dep.TOTEM_RESIST[0]: 100}  # past the cap: the skill's own resistance is 0 at LEVEL
         later = changed(scenario, base, add)
         rows.append({"stat": stat, "in": "mods", "default": got, "limited_case": later, "reason": why})
         ok = bool(got) if why == dep._HAZARD else not got and bool(later) != (stat in dep.TRAP_USES)

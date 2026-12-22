@@ -239,7 +239,10 @@
   {
    "default": {},
    "in": "mods",
-   "limited_case": {},
+   "limited_case": {
+    "DarkEffigyPlayer": "687359/500000",
+    "SiegeBallistaPlayer": "2118261/1000000"
+   },
    "reason": "changes the score only with a declared rate of hits on a totem",
    "stat": "totem_maximum_all_elemental_resistances_%"
   },

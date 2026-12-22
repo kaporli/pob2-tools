@@ -14,7 +14,8 @@ Tests: `tests/unit/test_deployables.py`, `tests/unit/test_banners.py`.
 * Totem: `CastTime` of the deployer (placement), stat set constants `base_totem_duration` (ms), `base_number_of_totems_allowed`.
 * A totem is a monster: `ActiveSkills.SkillTotemId` and `SkillTotemVariations` (skin 0) give its `MonsterVarieties` row, whose
   `LifeMultiplier` is 100 (Shockwave, Dark and Flame Effigy, Spell Totem), 65 (ballistae, grenade) or 120 (Ancestral Warrior). The
-  deployer's per-level stats give it 75% elemental and 35% Chaos Resistance. None of these monster types has Energy Shield.
+  deployer's per-level stats give it no resistance up to gem level 12, then 5% to 75% elemental (levels 13 to 20) and 5% to 35% Chaos
+  Resistance (levels 14 to 20), constant above 20. None of these monster types has Energy Shield.
 * Trap: a hazard thrown with the worn trap tool. `GrantedEffectsPerLevel` gives the throw `Cooldown` and `StoredUses`;
   `GameConstants` gives `TrapBaseLimit` (5), `TrapBaseArmingTimeMs` (400), `TrapBaseExpirationDurationMs` (0, no expiry) and
   `TrapBaseDetectionRadius`. The keyword popup says a trap is a two-handed ranged weapon that cannot attack directly.
