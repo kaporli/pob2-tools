@@ -13,8 +13,10 @@ import argparse
 import copyreg
 import json
 import pickle
+import re
 import sys
 from collections import Counter
+from dataclasses import replace
 from fractions import Fraction as F
 from pathlib import Path
 from types import MappingProxyType
@@ -35,15 +37,21 @@ RULES = (0x22BC4D0, 0x22CFA54)  # the jewel code: totals, passives in radius, co
 
 
 def build_scorer(install, tools):
+    """The round 3 scorer with every opt-in a modeled jewel stat is read by, and one for deployed skills; ((scorer, deployed), pins)."""
     import p09_reference_run as ref
-    from pob2opt.catalog import condition_keywords, leech, unique_jewels
+    from pob2opt.catalog import (charge_sources, condition_keywords, deployables, elemental_ailments, flasks, leech, spirit_reservation, stun,
+                                 unique_jewels)
     from pob2opt.domain.identity import content_hash
     from pob2opt.evaluation import client_score as cs
-    snaps = {"unique_jewels": unique_jewels.capture(install, tools), "leech": leech.capture(install, tools),
-             "conditions": condition_keywords.capture(install, tools)}
-    hashes = {**ref.HASHES, **ref.V4_HASHES, **{k: content_hash(v) for k, v in snaps.items()}}
-    del hashes["item_quality"]
-    return cs.from_client(install, tools, hashes, supports="v4", passives="v4", round3=True), {k: hashes[k] for k in snaps}
+    modules = {"unique_jewels": unique_jewels, "leech": leech, "conditions": condition_keywords, "uptime": charge_sources, "stun": stun,
+               "elemental": elemental_ailments, "flasks": flasks, "spirit": spirit_reservation}
+    pins = {k: content_hash(m.capture(install, tools)) for k, m in modules.items()}
+    base = {**ref.HASHES, **ref.V4_HASHES, "charges": ref.CHARGES_HASH, "mages_legacy": ref.MAGES_LEGACY_HASH}
+    del base["item_quality"]
+    scorer = cs.from_client(install, tools, {**base, **pins}, supports="v4", passives="v4", round3=True)
+    pins.update({k: content_hash(v) for k, v in deployables.captures(install, tools, "v4").items()})
+    own = {k: v for k, v in pins.items() if k not in modules or k == "unique_jewels"}
+    return (scorer, cs.from_client(install, tools, {**base, **own}, supports="v4", passives="v4", round3=True, deployables=True)), pins
 
 
 def sockets(sc):
@@ -116,7 +124,7 @@ def every_mod(sc):
     return [m for m in list(base.values()) + list(index.mods.values()) if m.get("generation", "UNIQUE") == "UNIQUE"]
 
 
-def with_and_without(sc, mod, socket, stat, call, attribute="Int", alone=False, most=1300):
+def with_and_without(sc, mod, socket, stat, call, attribute="Int", alone=False, most=1300, skill="ArcPlayer", **extra):
     """[call(build) with the mod in the socket, the same with the mod short of `stat`]; an exception stands for its result."""
     from pob2opt.evaluation.client_score import Build
     index, base, out = sc.unique_jewels, sc.replay.jewel_index, []
@@ -131,8 +139,8 @@ def with_and_without(sc, mod, socket, stat, call, attribute="Int", alone=False, 
             j["conquered"] = declare(sc, mod, values, pick)
         store[mod["id"]] = {**mod, "stats": [mod["stats"][i] for i in held]}
         try:
-            out.append(call(Build("Witch", 90, "ArcPlayer", 20, rewards="all", nodes=(socket, *pick, *(o["node"] for o in others)), jewels=(j, *others),
-                                  choices=tuple((n, attribute) for n in pick if index.kinds[n] == "attribute"), enemy_level=82)))
+            out.append(call(Build("Witch", 90, skill, 20, rewards="all", nodes=(socket, *pick, *(o["node"] for o in others)), jewels=(j, *others),
+                                  choices=tuple((n, attribute) for n in pick if index.kinds[n] == "attribute"), enemy_level=82, **extra)))
         except ValueError as exc:
             out.append(exc)
         finally:
@@ -175,12 +183,16 @@ def reach(sc):
     return out
 
 
-def numbers(sc):
-    """A function of a build: the numbers of its score, the applied rows and the raw stats, on the level 82 enemy."""
+def enemy_of(sc):
     from pob2opt.combat import enemy_presets
     from pob2opt.evaluation import client_score as cs
-    enemy = cs.profile(enemy_presets.natural(sc.monsters, sc.rules, 82), {"physical": 1, "fire": 1, "cold": 1, "lightning": 1, "chaos": F(2, 5)},
-                       F(1, 2), crit_chance=5, hit_rate=1 / 0.7)
+    return cs.profile(enemy_presets.natural(sc.monsters, sc.rules, 82), {"physical": 1, "fire": 1, "cold": 1, "lightning": 1, "chaos": F(2, 5)},
+                      F(1, 2), crit_chance=5, hit_rate=1 / 0.7)
+
+
+def numbers(sc):
+    """A function of a build: the numbers of its score, the applied rows and the raw stats, on the level 82 enemy."""
+    enemy = enemy_of(sc)
 
     def call(build):
         o = sc.score(build, enemy)
@@ -208,8 +220,131 @@ def score_units(sc, units, got):
         elif isinstance(b, Exception):
             out[key] = ["number", "refused without it"]
         else:
-            moved = sorted(k for k in a[0] if a[0][k] != b[0][k])
-            out[key] = ["number", ", ".join(moved)] if moved else ["applied", ""] if a[1] != b[1] else ["raw", unit["reader"]] if a[2] != b[2] else ["nothing", ""]
+            which = moved(a[0], b[0])
+            out[key] = ["number", ", ".join(which)] if which else ["applied", ""] if a[1] != b[1] else ["raw", unit["reader"]] if a[2] != b[2] else ["nothing", ""]
+    return out
+
+
+SKILLS = {"One Hand Axe": "Melee1HAxePlayer", "One Hand Mace": "Melee1HMacePlayer", "One Hand Sword": "Melee1HSwordPlayer",
+          "Two Hand Axe": "Melee2HAxePlayer", "Two Hand Mace": "Melee2HMacePlayer", "Two Hand Sword": "Melee2HSwordPlayer",
+          "Bow": "MeleeBowPlayer", "Claw": "MeleeClawPlayer", "Dagger": "MeleeDaggerPlayer", "Warstaff": "MeleeQuarterstaffPlayer"}
+SPELLS = ("ArcPlayer", "FireballPlayer", "CometPlayer", "EssenceDrainPlayer")
+
+
+def cases(sc):
+    """[(name, build fields)]: spells and the basic attack of every weapon class, each alone, with a shield and with a second weapon."""
+    from pob2opt.evaluation.client_score import Build
+    enemy, held = enemy_of(sc), {}
+    for w in sc.weapons:
+        if w["class_id"] in SKILLS and w["class_id"] not in held:
+            item = {"slot": "Weapon 1", "base_id": w["base_id"], "mods": []}
+            if sc.score(Build("Witch", 90, SKILLS[w["class_id"]], 20, rewards="all", items=(item,), enemy_level=82), enemy).status == "scored":
+                held[w["class_id"]] = item
+    shield = {"slot": "Weapon 2", "base_id": next(b for b, r in sc.armour.items() if r["item_class"] == "TowerShield"), "mods": []}
+    out = [(s, {"skill": s}) for s in SPELLS] + [(c, {"skill": SKILLS[c], "items": (i,)}) for c, i in held.items()]
+    ones = {c: i for c, i in held.items() if c.startswith("One Hand") or c in ("Claw", "Dagger")}
+    out += [(f"{s}, shield", {"skill": s, "items": (shield,)}) for s in SPELLS[:1]]
+    out += [(f"{c}, shield", {"skill": SKILLS[c], "items": (i, shield)}) for c, i in ones.items()]
+    out += [(f"{s}, two weapons", {"skill": s, "items": (i, {**i, "slot": "Weapon 2"}), "hands": ("Weapon 1", "Weapon 2")}) for s in SPELLS[:1] for i in list(ones.values())[:1]]
+    out += [(f"{c}, two weapons", {"skill": SKILLS[c], "items": (i, {**i, "slot": "Weapon 2"}), "hands": ("Weapon 1", "Weapon 2")}) for c, i in ones.items()]
+    return out, sorted(set(SKILLS) - set(held))
+
+
+REPORT = {"consumed", "skipped", "coverage", "moved", "not_modelled", "applied", "unapplied", "refused", "partial", "pins", "ranked", "states",
+          "conditions", "stats", "rows", "reasons"}  # what a score lists beside its numbers
+
+
+def plain(x):
+    """The numbers of a score's dict: no row lists, no digests, at any depth."""
+    if isinstance(x, dict):
+        return {k: plain(v) for k, v in x.items() if k not in REPORT and not str(k).endswith("digest")}
+    return [plain(v) for v in x] if isinstance(x, (list, tuple)) else x
+
+
+def moved(a, b, name=""):
+    """The names of the numbers that differ between two of them."""
+    if isinstance(a, dict) and isinstance(b, dict):
+        return [n for k in sorted({*a, *b}, key=str) for n in moved(a.get(k), b.get(k), f"{name}.{k}" if name else str(k))]
+    return [] if a == b else [name]
+
+
+WORN = re.compile(r"(?!while wielding a Staff$)(.*unarmed|.*wielding|.*holding|.* skills?$|.*weapon)", re.I)  # what the build itself decides is not declared; the catalogs have no Staff base
+
+
+def methods(sc, deployed):
+    """[(name, scorer, call, build fields)]: every score method a modeled jewel stat is read by, as functions of a build that return the
+    numbers of the score. "declared": the states the build's rows ask for hold (never what it wears or uses), and every counted state is 2."""
+    from pob2opt.combat import elemental, flasks, modifiers, stun, uptime
+    enemy, kinds = enemy_of(sc), ("endurance", "frenzy", "power")
+    counts = {k: (2, "audit") for k in ("curses", "poison_on_you")}
+    amulet = {"slot": "Amulet", "base_id": "Metadata/Items/Amulets/FourAmuletB1a", "mods": [
+        {"mod_id": f"ChargeBonusDamagePer{k.capitalize()}Charge", "values": [5]} for k in kinds]}
+
+    def scored(o):
+        if getattr(o, "status", "scored") != "scored" or getattr(o, "weighted_dps", 0) is None:
+            raise ValueError(str(list(o.reasons)[:2]))
+        return plain(o.as_dict())
+
+    def declared(build):
+        inner, folded = uj.view(sc, build)
+        got = modifiers.collect(inner.passives, inner.gear, inner.weapons, folded.nodes, folded.items, scope="all",
+                                **modifiers.options_of(inner.passives, build.class_name, build.ascendancy))
+        asked = {w for r in got.rows for w in r.get("requires") or ()}
+        words = {w for w in asked if not modifiers.is_counted(w) and not WORN.match(w)}
+        return scored(sc.score(replace(build, conditions=frozenset(words), counts={w: 2 for w in asked if modifiers.is_counted(w)}), enemy))
+
+    def weighted(build, **scenario):
+        o = sc.score_uptime(build, enemy, uptime.Scenario(counts=counts, **scenario))
+        scored(o)
+        return o
+
+    def held(build):
+        words = {c["condition"] for c in weighted(build).conditions if c.get("uptime") == 0 and not WORN.match(c["condition"])}
+        return {"dps": weighted(build, declared={w: (1.0, "audit") for w in words}).weighted_dps}
+
+    on_kill = tuple((k, "kill", 50, "audit") for k in kinds)
+    flask = flasks.Item(next(b["id"] for b in sc.flasks.bases.values() if b.get("life")),
+                        (("local_unique_flask_resist_all_elements_%_during_flask_effect", 50),))
+    chest = {"slot": "Body Armour", "base_id": next(b for b, r in sc.armour.items() if r["item_class"] == "Body Armour" and r["armour"]), "mods": []}
+    capped = {"slot": "Amulet", "base_id": amulet["base_id"], "mods": [
+        {"mod_id": m, "values": [200]} for m in ("AllResistances1", "ChaosResist1")]}
+    hits = enemy_of(deployed)
+    return [("score", sc, lambda b: scored(sc.score(b, enemy)), {}),
+            ("score_uptime", sc, lambda b: {"dps": weighted(b).weighted_dps}, {}),
+            ("score, body armour", sc, lambda b: scored(sc.score(b, enemy)), {"items": (chest,)}),
+            ("score, capped resistances", sc, lambda b: scored(sc.score(b, enemy)), {"items": (capped,)}),
+            ("score_uptime, conditions declared", sc, held, {}),
+            ("score, conditions declared", sc, declared, {"items": (chest,)}),
+            ("score_uptime, charges on kill", sc, lambda b: {"dps": weighted(b, kill_rate=0.1, sources=on_kill).weighted_dps}, {"items": (amulet,)}),
+            ("score_uptime, many charges on kill", sc, lambda b: {"dps": weighted(b, kill_rate=5, sources=on_kill).weighted_dps}, {"items": (amulet,)}),
+            ("score_elemental", sc, lambda b: scored(sc.score_elemental(b, enemy, elemental.Scenario(enemy_level=82))), {}),
+            ("score_stun", sc, lambda b: scored(sc.score_stun(b, enemy, stun.Scenario(enemy_level=82))), {}),
+            ("score, life flask", sc, lambda b: scored(sc.score(b, enemy)), {"flasks": (flask,), "flask_scenario": flasks.Scenario(kill_rate=1.0)}),
+            ("score_deployed", deployed, lambda b: scored(deployed.score_deployed(b, hits)), {"totem": True})]
+
+
+def prove(sc, deployed, units, got):
+    """{(mod, stat): [score method, build case, numbers that move]} for units the first build only carries; [] when nothing moves them."""
+    mods, out, (places, _) = {m["id"]: m for m in every_mod(sc)}, {}, cases(sc)
+    totems = [(s, {"skill": s, "items": f.get("items", ())}) for s in deployed.deployables["deployers"] if "Totem" in s for _, f in places]
+    for key in units:
+        socket, attribute, alone = got[key][0]
+        mod = mods[key[0]]
+        local = bool({s for s, _ in mod["stats"]} & uj.READ) or mod["radius"] in (1, 2)
+        out[key] = []
+        for name, scorer, call, extra in methods(sc, deployed):
+            for case, fields in totems if extra.get("totem") else places:
+                fields = {**extra, **fields, "items": (*fields.get("items", ()), *extra.get("items", ()))}
+                fields.pop("totem", None)
+                try:
+                    a, b = with_and_without(scorer, mod, socket, key[1], call, attribute, alone or not local, **fields)
+                except Exception as exc:
+                    a = b = exc
+                if isinstance(a, dict) and isinstance(b, dict) and moved(a, b):
+                    out[key] = [name, case, ", ".join(moved(a, b)[:4])]
+                    break
+            if out[key]:
+                break
     return out
 
 
@@ -249,13 +384,14 @@ def main(argv=None):
     if args.exe:
         return check_exe(args.exe, args.stats, args.json)
     if args.cache and args.cache.exists():
-        sc, pins = pickle.loads(args.cache.read_bytes())
+        (sc, deployed), pins = pickle.loads(args.cache.read_bytes())
     else:
-        sc, pins = build_scorer(args.install.resolve(), args.tools.resolve())
+        (sc, deployed), pins = build_scorer(args.install.resolve(), args.tools.resolve())
         if args.cache:
-            args.cache.write_bytes(pickle.dumps((sc, pins)))
+            args.cache.write_bytes(pickle.dumps(((sc, deployed), pins)))
     got = reach(sc)
-    result = {"pins": pins, "reach": {f"{m} | {s}": [list(first) if first else None, what] for (m, s), (first, what) in got.items()}, "spectrum": spectrum(sc)}
+    result = {"pins": pins, "spectrum": spectrum(sc),
+              "reach": {f"{m} | {s}": [list(first) if first else None, what] for (m, s), (first, what) in got.items()}}
     print("reached", sum(1 for f, _ in got.values() if f), "of", len(got))
     lost = []
     if args.collection:
@@ -264,9 +400,11 @@ def main(argv=None):
         units = [u for u in units if u["group"] == "jewel unique" and u["status"] in ("modeled", "modeled_declared")]
         lost = [(u["entity"], u["stat"]) for u in units if not got[u["entity"], u["stat"]][0]]
         found = score_units(sc, [u for u in units if (u["entity"], u["stat"]) not in lost], got)
-        lost += [k for k, v in found.items() if v[0] in ("nothing", "refused")]
+        second = prove(sc, deployed, [k for k, v in found.items() if v[0] != "number"], got)
+        found = {k: second[k] if k in second else ["score", "ArcPlayer, first build", v[1]] for k, v in found.items()}
+        lost += [k for k, v in found.items() if not v]
         result["modeled units"] = {f"{m} | {s}": v for (m, s), v in sorted(found.items())}
-        print("modeled units", len(units), Counter(v[0] for v in found.values()), "not reached:", lost)
+        print("modeled units", len(units), Counter(v[0] for v in found.values() if v), "no number moves:", lost)
     if args.json:
         args.json.write_text(json.dumps(result, indent=1, sort_keys=True, default=str) + "\n", encoding="utf-8", newline="\n")
     return 1 if lost else 0

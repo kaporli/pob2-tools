@@ -731,6 +731,14 @@ _NEVER = {SEED: "the client reads it for the jewel's text only; the draw uses an
           TIMELESS: "marks the item, no number",
           REVISION: "separates old and new alternate passives; every mod has the same value"}
 
+# Stats the hit model names a reader for that no build satisfies (scripts/check_unique_jewels.py tries every weapon class and score method).
+_NO_WAND = ("partial", "the weapon catalog has no Wand base, so no build counts as holding one")
+_NO_BUILD = {**dict.fromkeys(("wand_damage_+%", "wand_attack_speed_+%", "wand_critical_strike_chance_+%", "wand_critical_strike_multiplier_+"), _NO_WAND),
+             "unarmed_melee_physical_damage_+%": ("partial", "the hit model refuses an attack without a weapon"),
+             "curse_cast_speed_+%": ("partial", "no curse skill is scored: they have no hit"),
+             **dict.fromkeys(("cast_speed_+%_while_holding_staff", "spell_staff_damage_+%"),
+                             ("modeled_declared", ""))}  # the weapon catalog has no Staff base either; the condition can be declared
+
 
 def _combine(stats, status, found="modeled"):
     """The claim of a jewel stat from the claims of the stats it gives."""
@@ -758,6 +766,8 @@ def claims(tables, mods, node_stats, status, no_minion_score=frozenset()):
         got = status(stat)
         if stat in no_minion_score and got[0] == "modeled":
             return "partial", got[1], "no ClientScorer path scores a minion with the build's stats"
+        if stat in _NO_BUILD and got[0] == "modeled":
+            return _NO_BUILD[stat][0], got[1], _NO_BUILD[stat][1]
         if got[0] == "conditional" and stat.endswith("_per_stackable_unique_jewel") and ";" not in got[2]:
             return "modeled", READER, ""  # the count is the number of Grand Spectrum jewels in the build
         return got
