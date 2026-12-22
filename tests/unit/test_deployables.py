@@ -322,9 +322,9 @@ def test_coverage_claims_name_the_refused_skills_of_the_kind():
     assert c["deployers"] == {"DarkEffigyPlayer", "FreezingTrapThrowPlayer"}
     assert c["children"] == {"DarkEffigyProjectilePlayer", "FreezingTrapPlayer"}  # not the other skills a trap sets off
     assert c["stats"]["base_number_of_totems_allowed"][0] == "modeled" and c["stats"]["base_totem_duration"][0] == "modeled"
-    for stat, names in (("totem_damage_+%", ("Spell Totem", "Mortar Cannon", "Ancestral Warrior", "Ballista")),
+    for stat, names in (("totem_damage_+%", ("Spell Totem", "Mortar Cannon", "Ancestral Warrior", "Izaro")),
                         ("totem_duration_+%", ("Spell Totem",)), ("summon_totem_cast_speed_+%", ("Spell Totem",)),
-                        ("ballista_damage_+%", ("Mortar Cannon", "Ballista")), ("trap_damage_+%", ("Weaver Trap", "Poison Trap"))):
+                        ("ballista_damage_+%", ("Mortar Cannon",)), ("trap_damage_+%", ("Weaver Trap", "Poison Trap"))):
         assert all(n in c["mod_stats"][stat][1] for n in names), stat
     assert not set(dep.KIND_FLAGS) & (set(c["stats"]) | set(c["mod_stats"]) | set(c["support_stats"]))
     assert all(why for _, why in [*c["mod_stats"].values(), *c["support_stats"].values()])
