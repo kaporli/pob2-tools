@@ -13,3 +13,6 @@ Spec: `docs/specs/minion-score.md`. Steam build 27491293.
 Searches without a result: `global_resummon_time_ms` and `global_companion_resummon_time_ms` are in Character.ot and in `Stats`, and
 `scripts/exe_stat_loads.py` finds no `mov edx` load of either, so the client does not compute the revive time (the server does). The
 Reviving popup says 8 seconds, the file 7500 ms: the score uses the file.
+
+The check against Path of Building compares 344 fields of 24 scenarios and all are equal. A first run differed on added attack damage in 4
+scenarios. The client's formula (0x282a8f0) scales it by the variety's damage percent; the score had left that out and now follows it.

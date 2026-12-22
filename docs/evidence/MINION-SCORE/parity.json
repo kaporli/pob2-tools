@@ -1,7 +1,7 @@
 {
  "schema": "check_minion_score_pob/2",
  "fields": 344,
- "mismatches": 12,
+ "mismatches": 0,
  "rows": [
   {
    "scenario": "Raise Zombie L10 companion_damage",
@@ -710,20 +710,20 @@
     {
      "field": "fire_min",
      "pob": 8.0,
-     "engine": 10.0,
-     "ok": false
+     "engine": 8.0,
+     "ok": true
     },
     {
      "field": "fire_max",
      "pob": 15.0,
-     "engine": 20.0,
-     "ok": false
+     "engine": 15.0,
+     "ok": true
     },
     {
      "field": "average_hit",
      "pob": 15.75,
-     "engine": 17.5875,
-     "ok": false
+     "engine": 15.75,
+     "ok": true
     }
    ]
   },
@@ -1701,20 +1701,20 @@
     {
      "field": "fire_min",
      "pob": 7.0,
-     "engine": 10.0,
-     "ok": false
+     "engine": 7.0,
+     "ok": true
     },
     {
      "field": "fire_max",
      "pob": 14.0,
-     "engine": 20.0,
-     "ok": false
+     "engine": 14.0,
+     "ok": true
     },
     {
      "field": "average_hit",
      "pob": 14.7,
-     "engine": 17.0625,
-     "ok": false
+     "engine": 14.7,
+     "ok": true
     }
    ]
   },
@@ -2069,20 +2069,20 @@
     {
      "field": "fire_min",
      "pob": 15.0,
-     "engine": 22.0,
-     "ok": false
+     "engine": 15.0,
+     "ok": true
     },
     {
      "field": "fire_max",
      "pob": 31.0,
-     "engine": 44.0,
-     "ok": false
+     "engine": 31.0,
+     "ok": true
     },
     {
      "field": "average_hit",
      "pob": 53.2875,
-     "engine": 60.6375,
-     "ok": false
+     "engine": 53.2875,
+     "ok": true
     }
    ]
   },
@@ -2170,20 +2170,20 @@
     {
      "field": "fire_min",
      "pob": 14.0,
-     "engine": 18.0,
-     "ok": false
+     "engine": 14.0,
+     "ok": true
     },
     {
      "field": "fire_max",
      "pob": 27.0,
-     "engine": 36.0,
-     "ok": false
+     "engine": 27.0,
+     "ok": true
     },
     {
      "field": "average_hit",
      "pob": 29.05859375,
-     "engine": 32.57265625,
-     "ok": false
+     "engine": 29.05859375,
+     "ok": true
     }
    ]
   }
