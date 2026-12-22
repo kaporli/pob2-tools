@@ -42,5 +42,6 @@ One cached collection of the live client, scored with main at MAINSHA and with t
 
 Two units become modeled (`base_number_of_totems_allowed`, `base_totem_duration`) and 65 go from modeled to partial: `totem_damage_+%` 29,
 `summon_totem_cast_speed_+%` 27, `number_of_additional_totems_allowed` 6, `totem_duration_+%` 3. What is missing for them is Spell Totem,
-Mortar Cannon, Ancestral Warrior Totem and Ballista, whose skill is a socketed gem; the scorer refuses these four. 10 units change family because
+Mortar Cannon and Ancestral Warrior Totem, whose skill is a socketed gem, and Izaro's Prototype, whose pulse has no hit: the scorer refuses these.
+The bow totem with a socketed skill is refused too; the client marks its gem unused. 10 units change family because
 a conditional unit is filed by its open condition and a partial one by its stat.

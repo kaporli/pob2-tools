@@ -185,15 +185,17 @@ Not compared, with the reason:
 `combat.deployables.claims` and `combat.banners.claims`. Modeled: `base_number_of_totems_allowed` and `base_totem_duration` of the deployers
 scored. Every other stat is partial, with what is missing as its reason:
 
-* totem stats: the totems with a socketed skill are refused (Spell Totem, Mortar Cannon, Ancestral Warrior Totem, Ballista);
-* ballista stats: Mortar Cannon and Ballista are refused;
+* totem stats: the totems with a socketed skill are refused (Spell Totem, Mortar Cannon, Ancestral Warrior Totem), and so is Izaro's
+  Prototype, whose pulse has no hit of its own. The bow totem (`SummonMetaTotemBallistaPlayer`) is refused too, but its gem is marked unused
+  in the client;
+* ballista stats: Mortar Cannon is refused;
 * trap stats: Weaver Trap (a socketed skill) and Poison Trap (no hit damage) are refused;
 * hazard stats: also the hazards that are not traps;
 * limit and duration stats of every skill: read for totems and traps only;
 * stats that change the score only with a declared input (hits on a totem, a wait, totems near).
 
 65 units that counted as modeled before are partial for the first of these reasons: `totem_damage_+%` 29, `summon_totem_cast_speed_+%` 27,
-`number_of_additional_totems_allowed` 6, `totem_duration_+%` 3. They return when the four totems are scored.
+`number_of_additional_totems_allowed` 6, `totem_duration_+%` 3. They return when those totems are scored.
 Numbers: `docs/evidence/DEPLOYABLES/README.md`.
 
 ## Server-side or open
@@ -205,7 +207,7 @@ Numbers: `docs/evidence/DEPLOYABLES/README.md`.
 * Which targets monsters choose was not searched; the hits on a totem are declared. `trap_repeat_count` has no text, no source and no
   load and is not read.
 * Not modeled: Poison Trap (its first stat set deals no hit damage, `display_statset_no_hit_damage`: the gas poisons without a hit; refused);
-  hazards that are not traps; the meta totems (Spell Totem, Ballista, Mortar Cannon, Ancestral Warrior) and Weaver Trap,
+  hazards that are not traps; the meta totems (Spell Totem, Mortar Cannon, Ancestral Warrior, the unused bow totem) and Weaver Trap,
   whose skill is a socketed gem (Spell Totem and Ancestral Warrior also use charges); Izaro's Prototype (no direct hit); the second skill a
   Freezing or Null Trap sets off; offerings; the banner made permanent by Enduring Legacy; the areas of totems, traps and banners;
   `trap_skill_added_cooldown_count` as an opening burst; the defences the character gains while it has a totem.

@@ -127,8 +127,10 @@ SCORED_DEPLOYERS = ("DarkEffigyPlayer", "FlameEffigyPlayer", "ShockwaveTotemPlay
                       "ShrapnelTrapThrowPlayer", "FireTrapThrowPlayer", "ClusterTrapThrowPlayer", "FreezingTrapThrowPlayer",
                       "ElectrocutionTrapThrowPlayer", "ConcussiveTrapThrowPlayer", "NullTrapThrowPlayer")
 # A stat of a kind counts as modeled when every skill of that kind is scored with it. These are refused, so the stats are partial:
-REFUSED_TOTEMS = "the totems with a socketed skill are refused: Spell Totem, Mortar Cannon, Ancestral Warrior Totem and Ballista"
-REFUSED_BALLISTAE = "the ballistae with a socketed skill are refused: Mortar Cannon and Ballista"
+# (the client also has a bow totem with a socketed skill, whose gem it marks unused)
+REFUSED_TOTEMS = ("the totems with a socketed skill are refused: Spell Totem, Mortar Cannon and Ancestral Warrior Totem; so is Izaro's Prototype "
+                  "(its pulse has no hit)")
+REFUSED_BALLISTAE = "Mortar Cannon, a ballista with a socketed skill, is refused"
 REFUSED_TRAPS = "Weaver Trap (a socketed skill) and Poison Trap (no hit damage) are refused"
 _HAZARD = "read for traps only: no scoring path has the other hazards, and " + REFUSED_TRAPS
 _LIFE = "changes the score only with a declared rate of hits on a totem, and " + REFUSED_TOTEMS
