@@ -19,7 +19,7 @@
      "zone": false
     }
    ],
-   "digest": "a8659146a445838e28df83f2c91efbf17702ff3d7c76ce4454569ab87f5fc0a7",
+   "digest": "23d4de662254674178e0ff73b95c95c22c5886664ad3a61264e2a3c2f27cd49a",
    "dps": "241927/900",
    "reasons": [],
    "status": "scored",
@@ -55,7 +55,7 @@
      "zone": false
     }
    ],
-   "digest": "faa9d3b75be4a58a0b505eac7ee5190666f2046ba17f4d43c99737b266df66e5",
+   "digest": "5c20e8317e09fcac5ad3406076abf14426c6c79db6a387a69c0ca35a784c427c",
    "dps": "5612948327/13500000",
    "reasons": [],
    "status": "scored",
@@ -91,7 +91,7 @@
      "zone": false
     }
    ],
-   "digest": "0b724c310455b46e5c81667a0adc667bfc6a14b2b284d5ec01ac54fabca11798",
+   "digest": "0af2a121067ea3a633b6abe8b01a9261d2ad24fe984a75a082652d9a824725d4",
    "dps": "241927/900",
    "reasons": [],
    "status": "scored",
@@ -125,7 +125,7 @@
      "zone": false
     }
    ],
-   "digest": "60b198314aea1a2748fe3b0fed3ab22537de662284c8853b0c24a354166cc1ee",
+   "digest": "dd274fe43f0c96467b4e0c294b6bf2256885130c08a753e85d305c54e6dcb7db",
    "dps": "4604112737/13500000",
    "reasons": [],
    "status": "scored",
@@ -161,7 +161,7 @@
      "zone": false
     }
    ],
-   "digest": "39697baa12e99ae1f3f5d1a86f5018ecdafba6f6a1bb71aaccd27ffc4ff507b9",
+   "digest": "963b39f464a2734c8bf231a46d34e02368c3e84bb34c5186a209c8ea0867253a",
    "dps": "241927/900",
    "reasons": [],
    "status": "scored",
@@ -197,7 +197,7 @@
      "zone": false
     }
    ],
-   "digest": "c5d9e7aedd9b0578b315ea9d63f8978c85af5f0329e3a0161f0089f06ecc54b3",
+   "digest": "f72e8d464ea4adfc17f8c6c5f6e7e365782df8fc9ed3f9fdfb5209063254c95c",
    "dps": "241927/900",
    "reasons": [],
    "status": "scored",
@@ -232,7 +232,7 @@
      "zone": false
     }
    ],
-   "digest": "bb46f6dbefa97d744db6edc386c07d371ab4167b4a82a6288c85acb0ad72d92b",
+   "digest": "1fd3785f2976ef5239533f700cf3c0f170d187f11aedfcf6c4f3ee4cd664b186",
    "dps": "98700147/3593750",
    "status": "scored",
    "without": "92157/11500"
@@ -240,7 +240,7 @@
  },
  "marks": {
   "AssassinsMarkPlayer": {
-   "digest": "924cd0de498e60c6a9ed68f8acdeede493e29fe16511262dc030e04f8618da06",
+   "digest": "6cfcf1863c5e9a5efb38c9711f07c09b5dc957d5d79136b54830833e6ec39d47",
    "dps": "77499/4",
    "mark": {
     "activated_by": "freeze",
@@ -276,7 +276,7 @@
    "without": "9156"
   },
   "FreezingMarkPlayer": {
-   "digest": "79d34824b208fa1a1f1cfe9a363239f72f9b5ecc5f0ca50fb5c5740513a33f65",
+   "digest": "2acbbf337a184ac232dc77b9a1d5aac710c87b1ea23e84121094cdd0e149df50",
    "dps": "565383/50",
    "mark": {
     "activated_by": "freeze",
@@ -307,7 +307,7 @@
    "without": "9156"
   },
   "SnipersMarkPlayer": {
-   "digest": "851e967e9b39c08b933de34c8502201cb2a5f9205ec5813ac34ed29fb3135e4f",
+   "digest": "1f6b890fd8e2eec8a998ac16a70e0dd0f3961778a65b311d7c17fb52cd688a6a",
    "dps": "461697473121690384167584521174909931101043/60147963790770504145018901370564942798500",
    "mark": {
     "activated_by": "a crit",
@@ -334,7 +334,7 @@
    "without": "92157/11500"
   },
   "VoltaicMarkPlayer": {
-   "digest": "2de6dbffe79178673df6638725132d9ebf512c4225b2bf3c0f6f227242f5271a",
+   "digest": "541dcb856b963566a8ce35964c3404088ada2bc0d9807f31428ea9ba91092db8",
    "dps": "6111521/560",
    "mark": {
     "activated_by": "electrocute",
@@ -391,7 +391,7 @@
      "uptime": "1"
     }
    ],
-   "digest": "610966ec4b9f026c594515078f2daf1b92c2e8d1f04ed9d02004302dd6b3fffd",
+   "digest": "c268d243f6edf9a2f91fd6adc00d6c37dc624584dfceca7c40087fdb414a71ee",
    "dps": "1010401/4800",
    "reasons": [],
    "status": "scored",
@@ -429,7 +429,7 @@
      "left_out": "curse limit 1"
     }
    ],
-   "digest": "a68f5f000d1c4d2830b5462d6744222c6d39f9676326bd263a3d6a6446c9e453",
+   "digest": "112c69bfd51be77b90ad1c14f98e24debcb295a6e4a0fa7f668cad85ab1862dd",
    "dps": "14231/60",
    "reasons": [],
    "status": "scored",
@@ -450,7 +450,7 @@
   "constants": "6eb8b1b7eb8c021a0fcf364441acbaf9d9274976a96a07da3cf2653ddad6ea5b",
   "conversions": "9011172d1174756786dd947b866c458e3778b5008fb43b830fba6c6b431bbbc4",
   "cost": "449818cefcbd473b2c59d11bfa110c4af74493e074462e6486812f6a6a5c79d3",
-  "curse_warcry": "57f110097fc1414c0dc4245ffa09863ce04ffbc88dda2cabfafe2a76dae0fcae",
+  "curse_warcry": "5ef288027a4f7c3829433ccf9d2ab53207d521d57a1f960ac90f4f6920ef745a",
   "damage": "0635adbb69d0a73de4aa0d215b419ee9a7e89af862ca199ca64de6f657702d9b",
   "elemental": "afe95fe06b41b4a56049f3361fa6819e1f391cc0fe85d0a42a72e580ba1af57b",
   "gear": "188fa6d2bc309a14a9ac403fc2868581c096bff8476d9123cda26a1155851af8",
@@ -603,7 +603,7 @@
   "chance_for_exerted_attacks_to_not_reduce_count_%": {
    "after": [
     "scored",
-    "1939689817/153697500",
+    "728117776222140991323/57728168029542146875",
     null,
     []
    ],
@@ -619,7 +619,7 @@
   "chance_for_exerted_attacks_to_not_reduce_count_% [worn UniqueChanceForExertedAttackToNoteReduceCount1]": {
    "after": [
     "scored",
-    "3256214/307395",
+    "4769845793095461/450285777620750",
     null,
     []
    ],
@@ -3450,24 +3450,27 @@
    ]
   }
  },
- "snapshot": "57f110097fc1414c0dc4245ffa09863ce04ffbc88dda2cabfafe2a76dae0fcae",
+ "snapshot": "5ef288027a4f7c3829433ccf9d2ab53207d521d57a1f960ac90f4f6920ef745a",
  "warcries": {
   "AncestralCryPlayer": {
    "digest": "",
    "dps": null,
    "empowered": null,
    "plain": "92157/11500",
+   "quality_20": "None",
    "reasons": [
     "AncestralCryPlayer: the client states no empowered count of Power for this warcry"
    ],
    "status": "refused",
-   "warcry": {}
+   "warcry": {},
+   "worth_a_use": null
   },
   "FerociousRoarMetaPlayer": {
-   "digest": "30e22ebfafb7495e32069abc765b4eaf2a612dfb4aee377cabfc1a4a217e1483",
+   "digest": "85c3c2a03db4d31c7f30f68385714314fc76a2b544b7d73c3cd36e3ecd3d169e",
    "dps": "19322251/2794500",
    "empowered": "92157/11500",
    "plain": "92157/11500",
+   "quality_20": "19322251/2794500",
    "reasons": [],
    "status": "scored",
    "warcry": {
@@ -3493,33 +3496,65 @@
     ],
     "power_hundred": 2000,
     "power_hundred_scaled": 2000,
+    "quality": 0,
     "radius_units": 70,
     "rotation": {
      "cycle_s": "8019/1000",
      "empowered_share": "1380/6919",
+     "empowered_uses": "2",
      "uses_per_cycle": "6919/690",
      "warcry_time_share": "100/729"
     },
     "use_us": 1100000,
     "warcry_speed_pct": 0
-   }
+   },
+   "worth_a_use": false
   },
   "FortifyingCryPlayer": {
    "digest": "",
    "dps": null,
    "empowered": null,
    "plain": "92157/11500",
+   "quality_20": "None",
    "reasons": [
     "FortifyingCryPlayer: the client states no empowered count of Power for this warcry"
    ],
    "status": "refused",
-   "warcry": {}
+   "warcry": {},
+   "worth_a_use": null
   },
   "InfernalCryPlayer": {
-   "digest": "99fc07ecd6d7c7730d64c3bd93934a03379af292694b3bd659ce6b2117274d5e",
+   "claimed_numbers": {
+    "infernal_cry_exerted_attack_all_damage_%_to_gain_as_fire_%": [
+     3,
+     3,
+     3,
+     3
+    ],
+    "warcry_empowers_per_X_monster_power": [
+     3,
+     2,
+     2,
+     2
+    ],
+    "warcry_empowers_per_X_monster_power_mp_cap": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "warcry_minimum_benefit_if_monster_power_present": [
+     1,
+     1,
+     0,
+     0
+    ]
+   },
+   "digest": "4e1e4cd91f26fac008692ff5feba373f689faad04fa293888d1b83089c5dfb43",
    "dps": "1524246061/153697500",
    "empowered": "3409809/143750",
    "plain": "92157/11500",
+   "quality_20": "1609030501/153697500",
    "reasons": [],
    "status": "scored",
    "warcry": {
@@ -3550,22 +3585,34 @@
     ],
     "power_hundred": 2000,
     "power_hundred_scaled": 2000,
+    "quality": 0,
     "radius_units": 40,
     "rotation": {
      "cycle_s": "8019/1000",
      "empowered_share": "1380/7219",
+     "empowered_uses": "2",
      "uses_per_cycle": "7219/690",
      "warcry_time_share": "800/8019"
     },
     "use_us": 800000,
     "warcry_speed_pct": 0
-   }
+   },
+   "worth_a_use": true
+  },
+  "InfernalCryPlayer on a bow attack": {
+   "dps": "None",
+   "plain": "19221/1120",
+   "reasons": [
+    "InfernalCryPlayer empowers Melee Attack skills; LightningArrowPlayer is not one"
+   ],
+   "status": "refused"
   },
   "IntimidatePlayer": {
-   "digest": "2cf4c1fa3132f4a45ef5bfd959c9fd90205f08cb3a3e14e1a6fef3bbc35c4639",
+   "digest": "c8a45656953a7af05b969daf1e310a7b4e0dda71ef494047b88b56ee1154a4e5",
    "dps": "221760461/30739500",
    "empowered": "92157/11500",
    "plain": "92157/11500",
+   "quality_20": "221760461/30739500",
    "reasons": [],
    "status": "scored",
    "warcry": {
@@ -3591,33 +3638,123 @@
     ],
     "power_hundred": 2000,
     "power_hundred_scaled": 2000,
+    "quality": 0,
     "radius_units": 40,
     "rotation": {
      "cycle_s": "8019/1000",
      "empowered_share": "1380/7219",
+     "empowered_uses": "2",
      "uses_per_cycle": "7219/690",
      "warcry_time_share": "800/8019"
     },
     "use_us": 800000,
     "warcry_speed_pct": 0
-   }
+   },
+   "worth_a_use": false
   },
   "SeismicCryPlayer": {
-   "digest": "",
-   "dps": null,
-   "empowered": null,
-   "plain": "92157/11500",
-   "reasons": [
-    "SeismicCryPlayer empowers Melee Slam skills; Melee1HMacePlayer is not one"
-   ],
-   "status": "refused",
-   "warcry": {}
+   "claimed_numbers": {
+    "seismic_cry_slam_skill_additional_aftershocks": [
+     3,
+     3,
+     3,
+     3
+    ],
+    "warcry_empowers_per_X_monster_power": [
+     3,
+     2,
+     2,
+     2
+    ],
+    "warcry_empowers_per_X_monster_power_mp_cap": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "warcry_minimum_benefit_if_monster_power_present": [
+     1,
+     1,
+     0,
+     0
+    ]
+   },
+   "digest": "6be9bdc53bc6c4eb0cd41cfaa4bb78ec9b267d9446c04ecebed4e3b42be0ff42",
+   "dps": "1121201/108000",
+   "empowered": "33303/2000",
+   "plain": "33303/4000",
+   "quality_20": "114084977/10692000",
+   "reasons": [],
+   "status": "scored",
+   "warcry": {
+    "cooldown_recovery_pct": 100,
+    "cooldown_us": 8019000,
+    "effect": "SeismicCryPlayer",
+    "empowered_gain": [],
+    "empowered_increased": 0,
+    "empowered_parts": {
+     "chance_of_3_expected": "0",
+     "power_term": 2,
+     "skill": 0,
+     "warcry_empowers": 0
+    },
+    "empowered_uses": "2",
+    "empowers": "Slam",
+    "level": 20,
+    "places_counted": [
+     "e0",
+     "e1",
+     "e2",
+     "e3"
+    ],
+    "power_hundred": 2000,
+    "power_hundred_scaled": 2000,
+    "quality": 0,
+    "radius_units": 40,
+    "rotation": {
+     "cycle_s": "8019/1000",
+     "empowered_share": "2780/7219",
+     "empowered_uses": "2",
+     "uses_per_cycle": "7219/1390",
+     "warcry_time_share": "800/8019"
+    },
+    "use_us": 800000,
+    "warcry_speed_pct": 0
+   },
+   "worth_a_use": true
   },
   "WhispersOfTheDamnedPlayer": {
-   "digest": "cdecf1672e78f6404bbaa8cfafc66e8447e815eb7dc8e42daef4e6570fb06a60",
+   "claimed_numbers": {
+    "dark_whispers_cry_gain_all_damage_%_as_chaos": [
+     4,
+     4,
+     4,
+     4
+    ],
+    "warcry_empowers_per_X_monster_power": [
+     4,
+     3,
+     3,
+     3
+    ],
+    "warcry_empowers_per_X_monster_power_mp_cap": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "warcry_minimum_benefit_if_monster_power_present": [
+     1,
+     1,
+     0,
+     0
+    ]
+   },
+   "digest": "81556deb28aec36930cc2989ccb91a3f5f833ccb5535fe77db04efcad7c7abe3",
    "dps": "46733051/4427500",
    "empowered": "3409809/143750",
    "plain": "92157/11500",
+   "quality_20": "49993991/4427500",
    "reasons": [],
    "status": "scored",
    "warcry": {
@@ -3648,22 +3785,32 @@
     ],
     "power_hundred": 2000,
     "power_hundred_scaled": 2000,
+    "quality": 0,
     "radius_units": 60,
     "rotation": {
      "cycle_s": "3003/500",
      "empowered_share": "690/2603",
+     "empowered_uses": "2",
      "uses_per_cycle": "2603/345",
      "warcry_time_share": "400/3003"
     },
     "use_us": 800000,
     "warcry_speed_pct": 0
-   }
+   },
+   "worth_a_use": true
+  },
+  "WhispersOfTheDamnedPlayer on a bow attack": {
+   "dps": "12346289/700700",
+   "plain": "19221/1120",
+   "reasons": [],
+   "status": "scored"
   },
   "WolfArcticHowlPlayer": {
-   "digest": "8548032181b91517fbe2406d897971a2c99009c597c61b1d99b7fa9a69345153",
+   "digest": "5c24291a919ca8f165ee9f1f1a83cd976fb78e0dd78f3b95ef14829516ddc43c",
    "dps": "221760461/30739500",
    "empowered": "92157/11500",
    "plain": "92157/11500",
+   "quality_20": "221760461/30739500",
    "reasons": [],
    "status": "scored",
    "warcry": {
@@ -3689,16 +3836,19 @@
     ],
     "power_hundred": 2000,
     "power_hundred_scaled": 2000,
+    "quality": 0,
     "radius_units": 55,
     "rotation": {
      "cycle_s": "8019/1000",
      "empowered_share": "2760/7219",
+     "empowered_uses": "4",
      "uses_per_cycle": "7219/690",
      "warcry_time_share": "800/8019"
     },
     "use_us": 800000,
     "warcry_speed_pct": 0
-   }
+   },
+   "worth_a_use": false
   }
  }
 }

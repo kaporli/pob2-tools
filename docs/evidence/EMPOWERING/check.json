@@ -6,30 +6,12 @@
   "EternalManaTempestPlayer non_skill_base_all_damage_%_to_gain_as_lightning_with_spells_from_buff": true,
   "IceTippedArrowsPlayer shearing_bolts_non_skill_base_physical_damage_%_to_convert_to_cold": true,
   "IceTippedArrowsPlayer shearing_bolts_number_of_empowered_attacks": true,
-  "InfernalCryPlayer infernal_cry_exerted_attack_all_damage_%_to_gain_as_fire_%": true,
-  "InfernalCryPlayer warcry_empowers_per_X_monster_power": true,
-  "InfernalCryPlayer warcry_empowers_per_X_monster_power_mp_cap": true,
-  "InfernalCryPlayer warcry_minimum_benefit_if_monster_power_present": true,
   "ManaTempestPlayer non_skill_base_all_damage_%_to_gain_as_lightning_with_spells_from_buff": true,
   "MantraOfDestructionPlayer active_skill_required_number_of_combo_stacks": true,
   "MantraOfDestructionPlayer mantra_of_destruction_grant_all_damage_%_to_gain_as_chaos_with_attacks": true,
   "MantraOfDestructionPlayer skill_empowers_next_x_melee_attacks": true,
-  "SeismicCryPlayer seismic_cry_slam_skill_additional_aftershocks": true,
-  "SeismicCryPlayer warcry_empowers_per_X_monster_power": true,
-  "SeismicCryPlayer warcry_empowers_per_X_monster_power_mp_cap": true,
-  "SeismicCryPlayer warcry_minimum_benefit_if_monster_power_present": true,
   "UnleashPlayer staff_unleash_cooldown_%_of_cast_time": true,
-  "UnleashPlayer staff_unleash_number_of_seals_for_next_skill": true,
-  "WhispersOfTheDamnedPlayer dark_whispers_cry_gain_all_damage_%_as_chaos": true,
-  "WhispersOfTheDamnedPlayer warcry_empowers_per_X_monster_power": true,
-  "WhispersOfTheDamnedPlayer warcry_empowers_per_X_monster_power_mp_cap": true,
-  "WhispersOfTheDamnedPlayer warcry_minimum_benefit_if_monster_power_present": true,
-  "modifier chance_for_exerted_attacks_to_not_reduce_count_%": "no passive carries it: unit test",
-  "modifier chance_to_gain_3_additional_exerted_attacks_%": true,
-  "modifier warcry_cooldown_speed_+%": true,
-  "modifier warcry_empowers_next_x_melee_attacks": true,
-  "modifier warcry_monster_power_+%": true,
-  "modifier warcry_speed_+%": true
+  "UnleashPlayer staff_unleash_number_of_seals_for_next_skill": true
  },
  "rules": {
   "BarragePlayer": {
@@ -37,64 +19,49 @@
    "declared": false,
    "dps": 20.272653482880756,
    "empowered_share": 0.1786901774030933,
-   "source": "LightningArrowPlayer"
+   "source": "LightningArrowPlayer",
+   "worth_a_use": true
   },
   "EternalManaTempestPlayer": {
    "community_dps": 176.7357142857143,
    "declared": true,
    "dps": 245.66264285714286,
    "empowered_share": 0.5,
-   "source": "SparkPlayer"
+   "source": "SparkPlayer",
+   "worth_a_use": true
   },
   "IceTippedArrowsPlayer": {
    "community_dps": 20.089285714285715,
    "declared": false,
    "dps": 19.901973026973028,
    "empowered_share": 0.29455445544554454,
-   "source": "LightningArrowPlayer"
-  },
-  "InfernalCryPlayer": {
-   "community_dps": 10.215522253768189,
-   "declared": true,
-   "dps": 19.25156442822703,
-   "empowered_share": 0.5776423327330655,
-   "source": "SunderPlayer"
+   "source": "LightningArrowPlayer",
+   "worth_a_use": false
   },
   "ManaTempestPlayer": {
    "community_dps": 176.7357142857143,
    "declared": true,
    "dps": 245.66264285714286,
    "empowered_share": 0.5,
-   "source": "SparkPlayer"
+   "source": "SparkPlayer",
+   "worth_a_use": true
   },
   "MantraOfDestructionPlayer": {
    "community_dps": 32.56916666666667,
    "declared": false,
    "dps": 31.27475106837607,
    "empowered_share": 0.125,
-   "source": "IceStrikePlayer"
-  },
-  "SeismicCryPlayer": {
-   "community_dps": 10.215522253768189,
-   "declared": true,
-   "dps": 14.508614908113968,
-   "empowered_share": 0.5776423327330655,
-   "source": "SunderPlayer"
+   "source": "IceStrikePlayer",
+   "worth_a_use": false
   },
   "UnleashPlayer": {
    "community_dps": 176.7357142857143,
    "declared": false,
    "dps": 189.41434313985334,
    "empowered_share": 0.09635237439779766,
-   "source": "SparkPlayer"
-  },
-  "WhispersOfTheDamnedPlayer": {
-   "community_dps": 10.215522253768189,
-   "declared": true,
-   "dps": 22.280128014172025,
-   "empowered_share": 0.8009988474836727,
-   "source": "SunderPlayer"
+   "source": "SparkPlayer",
+   "worth_a_use": true
   }
  },
- "snapshot": "fb99971f777f6c612a4bbd5eab74536d83ae22b712bbbd1743430951a6aa7fd2"
+ "snapshot": "2f06f96b230e37e7c87e621e9054810959ddd207049ce07cb898f7a7e1283a53"
 }
