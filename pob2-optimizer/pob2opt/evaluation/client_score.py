@@ -18,7 +18,7 @@ from ..catalog import armour_bases, class_base, client_constants, gear, implicit
 from ..catalog import passives as passives_catalog
 from ..catalog.passives import DEFENCE_NAMES
 from ..combat import spirit as spirit_module, ailments as ailments_module, charges as charges_module, elemental as elemental_module, defence_taken, incoming, leech as leech_module, mana_model, modifiers
-from ..combat import client_rules
+from ..combat import client_hits, client_rules
 from ..combat import flasks as flask_module, item_requirements
 from ..combat import stun as stun_module
 from ..combat.damage_replay import DamageReplay, HitRequest
@@ -428,6 +428,7 @@ def coverage_of(hit_lists, defence_lists, reward_ignored, defence_read=False):
     all_refused = sorted({tuple(r) for r in list(refused) + list(d_refused)})
     all_partial = sorted({(s, tuple(st)) for s, st in list(partial) + list(d_partial)})
     all_refused, all_partial = client_rules.settle(applied, all_refused, all_partial)  # #388: read by the other consumer
+    all_refused, all_partial = client_hits.settle(applied, all_refused, all_partial)
     unread = _unread(all_refused, all_partial)
     if defence_read:
         unread = {(src, st) for src, st in unread if not (

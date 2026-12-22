@@ -13,7 +13,7 @@ from .encounter import Action, Result
 from .mitigation import Enemy
 from .typed_hit import Breakdown, CritInput, FollowUp, resolve_hit
 from ..catalog import item_quality as item_quality_catalog
-from . import buffs as buffs_module, client_rules, conversion, modifiers, round3 as round3_module
+from . import buffs as buffs_module, client_hits, client_rules, conversion, modifiers, round3 as round3_module
 from .events import DEFAULT_MAX_EVENTS, EventLimitExceeded
 from .timed_replay import TimedReplay, TimedRequest, TimedReport
 
@@ -511,7 +511,10 @@ class DamageReplay:
         if mods is None:
             return CritInput(hit, Fraction(min(raw, 10000), 100), Fraction(100 + self._rules.player_crit_bonus, 100))
         base = weapon_crit if attack and own is None and weapon_crit is not None else Fraction(raw, 100)
-        return CritInput(hit, mods.crit_chance(base), mods.multiplier(self._rules.player_crit_bonus))
+        chance, double = mods.crit_chance(base), Fraction(0)
+        if mods.crit_twice:
+            chance, double = client_hits.twice(chance)
+        return CritInput(hit, chance, mods.multiplier(self._rules.player_crit_bonus), double, Fraction(mods.double_damage_pct))
 
     def enable_charges(self, snapshot):
         """Opt-in charge-consuming skills (#298): the skill charges snapshot (validated by the caller). Used by `ClientScorer`."""
@@ -755,7 +758,7 @@ class DamageReplay:
             if req.base_damage:
                 raw = _base_damage(req.base_damage)
             else:
-                raw = weapon_ranges(weapon, self._mods, req.neutral_weapon_stats) if attack else spell
+                raw = weapon_ranges(weapon, self._mods, req.neutral_weapon_stats | (client_hits.IMPLICIT if self._v4 else frozenset())) if attack else spell
             mods = character = weapon_crit = None
             if self._v4:
                 local = block is not None and attack
@@ -768,11 +771,17 @@ class DamageReplay:
                 if attack and not req.base_damage and req.character is not None:
                     inherent, more_rows = client_rules.inherent(char, client_rules.ACCURACY_STATS)
                     client_rows += more_rows
+                hand = (block["slot"] if local else "Weapon 1") if attack and not req.base_damage else None
+                crit_twice, twice_rows = client_hits.rolls_twice(char, hand, self.weapon_implicit_stats(weapon_id) if hand else ())
+                strength = (None if req.character is None or not client_hits.reads_strength(char) else class_catalog.attributes(
+                    self._class, req.character[0], list(char.rows) + self._reward_attributes(req))["Str"])
+                double_pct, double_rows = client_hits.double_damage(char, hand, strength, req.conditions)
+                client_rows += twice_rows + double_rows
                 mods = modifiers.bucket(char.rows + support_rows, scope if scope is not None else self._tags[req.skill], attack,
                                         modifiers.local_accuracy_row(block) if local else (),
                                         tuple(char.local), self.weapon_flags(weapon, attack), req.conditions, req.counts,
                                         ks, self._v4_supports)
-                mods.crit_bonus = crit_bonus
+                mods.crit_bonus, mods.crit_twice, mods.double_damage_pct = crit_bonus, crit_twice, double_pct
                 mods.applied += client_rows
                 if r3 is not None:
                     mods.applied += r3.applied
