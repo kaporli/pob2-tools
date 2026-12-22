@@ -28,3 +28,23 @@ python scripts/exe_movement_scan.py --exe <PathOfExileSteam.exe> --stats <client
 Nothing here is recorded as server-side.
 
 ## Coverage
+
+Measured offline with one cached client collection (taken at a168bd1) for both sides: main at 00d4ba2 and this branch on top of it.
+
+| | Before | After |
+|---|---|---|
+| Movement and travel | 7 of 576 (1.22%) | 121 of 576 (21.01%) |
+| Charges and resource economy | 108 modeled | 118 |
+| Damage taken, reflect and thorns | 437 modeled | 438 |
+| Item properties | 284 modeled | 285 |
+| Overall | 8,885 of 28,867 (30.78%) | 9,011 (31.22%) |
+| Balanced | 25.77% | 26.08% |
+| Families mean | 25.34% | 25.95% |
+| Partial | 1,242 | 1,642 |
+| Modeled, declared | 231 | 259 |
+
+The recorded map of main at 00d4ba2 counts 8,891 because its collection is newer than the cached one. `COVERAGE-MAP` is not regenerated here.
+
+## Default unchanged
+
+`scripts/check_client_score.py` records digest: `cdcf70147649642d66773b6749ca41c5430710f19572cf6f9bdd2f78d0c62ce5`, the same as before.
