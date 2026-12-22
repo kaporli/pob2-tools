@@ -121,6 +121,9 @@ and `EnergyShieldFromLife` as a strength, dexterity and intelligence ratio.
   Magus 50%). Increased life does not raise that part.
 * Up to this change the model read the armour and evasion ratio as a percent of the level's value (a ratio of 50 halved it) and left the
   Energy Shield out. Path of Building 0.26.0 has the same armour and evasion reading, so its agreement was no evidence.
+* Inferred, not traced: that a player's minion passes the loader's guard. The guarded block itself writes `monster_base_is_player_summoned`.
+* Not read: `monster_additional_strength_ratio_%_for_armour`, `monster_additional_dexterity_ratio_%_for_evasion` (no variety of the snapshot has
+  them) and the flat armour both formulas add at the end (`companion_base_armour_+`).
 * The `Armour` and `Evasion` columns of `DefaultMonsterStats` are the same curves without the dropped fractions (5375 against 5356 armour at level 82).
 
 ## Model choices (for #135)
