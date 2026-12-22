@@ -61,8 +61,8 @@ HITS_MAX_ITERATIONS = 50
 #   * all KeywordPopups and ClientStrings text: they give the 40 percent and the scope above, no chance formula and no cap.
 BLOCK_CHANCE_CAP = 90  # highest maximum block chance of the reference results; the client has no such clamp (used only with reference_block_cap)
 DEFLECT_CHANCE_CAP = round(client_executable.value("deflect_cap") * 100)  # highest deflect chance (executable)
-# deflect chance = 100 - round(accuracy / (accuracy + rating * DEFLECT_RATING_SCALE) * DEFLECT_ACCURACY_SCALE - DEFLECT_ACCURACY_OFFSET)
-# The executable writes it as 100 * 1.5 * (1 - x); 150 - 150 x equals 100 - (150 x - 50).
+# deflect chance = trunc(100 * min(1.5 * (1 - accuracy / (accuracy + rating * DEFLECT_RATING_SCALE)), 0.95)), in float32: the executable
+# at 0x2b94f10 and 0x2757130 (`combat.client_rules.deflect`). DEFLECT_ACCURACY_OFFSET belongs to the reference's form of it.
 DEFLECT_RATING_SCALE = client_executable.value("deflect_rating_scale")
 DEFLECT_ACCURACY_SCALE = round(client_executable.value("deflect_scale") * 100)
 DEFLECT_ACCURACY_OFFSET = DEFLECT_ACCURACY_SCALE - 100
