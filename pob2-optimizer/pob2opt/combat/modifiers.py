@@ -347,8 +347,10 @@ def bucket(rows, tags, attack, extra=(), weapon_slots=(), weapon_flags=None, con
             if not why:
                 t, end = _FLAT[name]
                 b.flat.setdefault(t, [0, 0])[end] += value
-        elif name in ("Speed", "Accuracy") and kind == "MORE" and support_more and src.startswith("support:"):
+        elif name in ("Speed", "Accuracy") and kind == "MORE" and (support_more and src.startswith("support:")
+                                                                   or src.startswith("deployed:")):
             # Catalog v4: the supports' MORE Speed and MORE Accuracy rows (other sources keep the listed-not-guessed refusal below).
+            # "deployed:" rows are the ones the deployables model (#333) gives the skill a totem uses.
             if name == "Accuracy" and not attack:
                 why = why or "spell hits cannot miss"
             if not why:

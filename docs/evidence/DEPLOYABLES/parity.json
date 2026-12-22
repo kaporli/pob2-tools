@@ -3,7 +3,7 @@
   "conversions": "e03249d4c8c4a4c9b2cf35ff152e83d6a6a6cdfaa5dc68b902c4c359966bddf8",
   "cost": "aad87e09cebaff1d3d155d21732156e5f338643a851f094ce299a92a429c8f34",
   "damage": "8093d1444f094017e5a4b8a586e3a4057028378db7dddee017acbf3120ddf6a1",
-  "deployables": "c7d7e07b9b2a44a93af7fcd1352891c79d42bbf8fa4ef62c9b039aa0551fc3a7",
+  "deployables": "c331f5f35947c60021fa49a67b713a7b776a13d80c299383052998a0930651f9",
   "profile": "44b7d9bec44a4126a43be8ca458904ec7aa1c5b6addb95452ffce9c85916bb0d",
   "timing": "5455ef359fd052f24ce160bc280f57aa5ed5b427f6f4f0e73cba89baa46e435d"
  },
@@ -41,6 +41,13 @@
      "pob": 1
     },
     {
+     "engine": "83",
+     "field": "totem life",
+     "match": true,
+     "note": "",
+     "pob": 83
+    },
+    {
      "engine": "8019/1000",
      "field": "totem duration s",
      "match": true,
@@ -58,15 +65,22 @@
    "level": 1,
    "plan": {
     "arming_us": 0,
-    "child_speed_pct": 100,
     "cooldown_us": 0,
     "duration_us": 8019000,
+    "guard": {
+     "chaos": 0,
+     "elemental": 0,
+     "maximum": 0,
+     "physical": 0,
+     "regen": 0
+    },
+    "level": 1,
+    "life": 83,
     "limit": 1,
     "manual": false,
     "place_us": 1000000,
     "rearm_pct": 0,
     "rearm_us": 0,
-    "repeats": 0,
     "stored_uses": 1,
     "throws": 1
    },
@@ -107,6 +121,13 @@
      "pob": 1
     },
     {
+     "engine": "83",
+     "field": "totem life",
+     "match": true,
+     "note": "",
+     "pob": 83
+    },
+    {
      "engine": "8019/1000",
      "field": "totem duration s",
      "match": true,
@@ -124,15 +145,22 @@
    "level": 1,
    "plan": {
     "arming_us": 0,
-    "child_speed_pct": 100,
     "cooldown_us": 0,
     "duration_us": 8019000,
+    "guard": {
+     "chaos": 0,
+     "elemental": 0,
+     "maximum": 0,
+     "physical": 0,
+     "regen": 0
+    },
+    "level": 1,
+    "life": 83,
     "limit": 1,
     "manual": false,
     "place_us": 1000000,
     "rearm_pct": 0,
     "rearm_us": 0,
-    "repeats": 0,
     "stored_uses": 1,
     "throws": 1
    },
@@ -173,6 +201,13 @@
      "pob": 2
     },
     {
+     "engine": "83",
+     "field": "totem life",
+     "match": true,
+     "note": "",
+     "pob": 83
+    },
+    {
      "engine": "8019/1000",
      "field": "totem duration s",
      "match": true,
@@ -190,15 +225,22 @@
    "level": 1,
    "plan": {
     "arming_us": 0,
-    "child_speed_pct": 100,
     "cooldown_us": 0,
     "duration_us": 8019000,
+    "guard": {
+     "chaos": 0,
+     "elemental": 0,
+     "maximum": 0,
+     "physical": 0,
+     "regen": 0
+    },
+    "level": 1,
+    "life": 83,
     "limit": 2,
     "manual": false,
     "place_us": 1000000,
     "rearm_pct": 0,
     "rearm_us": 0,
-    "repeats": 0,
     "stored_uses": 1,
     "throws": 1
    },
@@ -239,6 +281,13 @@
      "pob": 1
     },
     {
+     "engine": "83",
+     "field": "totem life",
+     "match": true,
+     "note": "",
+     "pob": 83
+    },
+    {
      "engine": "8019/1000",
      "field": "totem duration s",
      "match": true,
@@ -256,15 +305,22 @@
    "level": 1,
    "plan": {
     "arming_us": 0,
-    "child_speed_pct": 100,
     "cooldown_us": 0,
     "duration_us": 8019000,
+    "guard": {
+     "chaos": 0,
+     "elemental": 0,
+     "maximum": 0,
+     "physical": 0,
+     "regen": 0
+    },
+    "level": 1,
+    "life": 83,
     "limit": 1,
     "manual": false,
     "place_us": 826447,
     "rearm_pct": 0,
     "rearm_us": 0,
-    "repeats": 0,
     "stored_uses": 1,
     "throws": 1
    },
@@ -305,6 +361,13 @@
      "pob": 1
     },
     {
+     "engine": "83",
+     "field": "totem life",
+     "match": true,
+     "note": "",
+     "pob": 83
+    },
+    {
      "engine": "2607/250",
      "field": "totem duration s",
      "match": true,
@@ -322,21 +385,104 @@
    "level": 1,
    "plan": {
     "arming_us": 0,
-    "child_speed_pct": 100,
     "cooldown_us": 0,
     "duration_us": 10428000,
+    "guard": {
+     "chaos": 0,
+     "elemental": 0,
+     "maximum": 0,
+     "physical": 0,
+     "regen": 0
+    },
+    "level": 1,
+    "life": 83,
     "limit": 1,
     "manual": false,
     "place_us": 1000000,
     "rearm_pct": 0,
     "rearm_us": 0,
-    "repeats": 0,
     "stored_uses": 1,
     "throws": 1
    },
    "status": "ok",
    "supports": [],
    "variant": "duration"
+  },
+  {
+   "deployer": "DarkEffigyPlayer",
+   "dps": "321/100",
+   "fields": [
+    {
+     "engine": null,
+     "field": "unmapped",
+     "match": null,
+     "note": "PoB does not read this line: no oracle row",
+     "pob": null
+    }
+   ],
+   "level": 1,
+   "plan": {
+    "arming_us": 0,
+    "cooldown_us": 0,
+    "duration_us": 8019000,
+    "guard": {
+     "chaos": 0,
+     "elemental": 0,
+     "maximum": 0,
+     "physical": 0,
+     "regen": 0
+    },
+    "level": 1,
+    "life": 83,
+    "limit": 1,
+    "manual": false,
+    "place_us": 1000000,
+    "rearm_pct": 0,
+    "rearm_us": 0,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "unmapped",
+   "supports": [],
+   "variant": "attack_speed_per_totem"
+  },
+  {
+   "deployer": "DarkEffigyPlayer",
+   "dps": "3210000/952381",
+   "fields": [
+    {
+     "engine": null,
+     "field": "unmapped",
+     "match": null,
+     "note": "PoB does not read this line: no oracle row",
+     "pob": null
+    }
+   ],
+   "level": 1,
+   "plan": {
+    "arming_us": 0,
+    "cooldown_us": 0,
+    "duration_us": 8019000,
+    "guard": {
+     "chaos": 0,
+     "elemental": 0,
+     "maximum": 0,
+     "physical": 0,
+     "regen": 0
+    },
+    "level": 1,
+    "life": 83,
+    "limit": 1,
+    "manual": false,
+    "place_us": 1000000,
+    "rearm_pct": 0,
+    "rearm_us": 0,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "unmapped",
+   "supports": [],
+   "variant": "cast_speed_per_totem"
   },
   {
    "deployer": "DarkEffigyPlayer",
@@ -371,6 +517,93 @@
      "pob": 1
     },
     {
+     "engine": "104",
+     "field": "totem life",
+     "match": true,
+     "note": "",
+     "pob": 104
+    },
+    {
+     "engine": "8019/1000",
+     "field": "totem duration s",
+     "match": true,
+     "note": "",
+     "pob": 8.019
+    },
+    {
+     "engine": "1",
+     "field": "placement time ratio to the base variant",
+     "match": true,
+     "note": "",
+     "pob": 1.0
+    }
+   ],
+   "level": 1,
+   "plan": {
+    "arming_us": 0,
+    "cooldown_us": 0,
+    "duration_us": 8019000,
+    "guard": {
+     "chaos": 0,
+     "elemental": 0,
+     "maximum": 0,
+     "physical": 0,
+     "regen": 0
+    },
+    "level": 1,
+    "life": 104,
+    "limit": 1,
+    "manual": false,
+    "place_us": 1000000,
+    "rearm_pct": 0,
+    "rearm_us": 0,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "ok",
+   "supports": [],
+   "variant": "totem_life"
+  },
+  {
+   "deployer": "DarkEffigyPlayer",
+   "dps": "321/100",
+   "fields": [
+    {
+     "engine": "321/100",
+     "field": "child AverageDamage (one use, hit chance included)",
+     "match": true,
+     "note": "PoB rounds damage range ends",
+     "pob": 3.21
+    },
+    {
+     "engine": "1",
+     "field": "child Speed (uses per second)",
+     "match": true,
+     "note": "",
+     "pob": 1
+    },
+    {
+     "engine": "321/100",
+     "field": "child TotalDPS (one totem)",
+     "match": true,
+     "note": "",
+     "pob": 3.21
+    },
+    {
+     "engine": "1",
+     "field": "totem limit",
+     "match": true,
+     "note": "",
+     "pob": 1
+    },
+    {
+     "engine": "83",
+     "field": "totem life",
+     "match": true,
+     "note": "",
+     "pob": 83
+    },
+    {
      "engine": "8019/1000",
      "field": "totem duration s",
      "match": true,
@@ -388,15 +621,22 @@
    "level": 1,
    "plan": {
     "arming_us": 0,
-    "child_speed_pct": 100,
     "cooldown_us": 0,
     "duration_us": 8019000,
+    "guard": {
+     "chaos": 0,
+     "elemental": 0,
+     "maximum": 0,
+     "physical": 0,
+     "regen": 0
+    },
+    "level": 1,
+    "life": 83,
     "limit": 1,
     "manual": false,
     "place_us": 555556,
     "rearm_pct": 0,
     "rearm_us": 0,
-    "repeats": 0,
     "stored_uses": 1,
     "throws": 1
    },
@@ -443,6 +683,13 @@
      "pob": 1
     },
     {
+     "engine": "886",
+     "field": "totem life",
+     "match": true,
+     "note": "",
+     "pob": 886
+    },
+    {
      "engine": "8019/1000",
      "field": "totem duration s",
      "match": true,
@@ -460,15 +707,22 @@
    "level": 10,
    "plan": {
     "arming_us": 0,
-    "child_speed_pct": 100,
     "cooldown_us": 0,
     "duration_us": 8019000,
+    "guard": {
+     "chaos": 0,
+     "elemental": 0,
+     "maximum": 0,
+     "physical": 0,
+     "regen": 0
+    },
+    "level": 10,
+    "life": 886,
     "limit": 1,
     "manual": false,
     "place_us": 1000000,
     "rearm_pct": 0,
     "rearm_us": 0,
-    "repeats": 0,
     "stored_uses": 1,
     "throws": 1
    },
@@ -509,6 +763,13 @@
      "pob": 1
     },
     {
+     "engine": "886",
+     "field": "totem life",
+     "match": true,
+     "note": "",
+     "pob": 886
+    },
+    {
      "engine": "8019/1000",
      "field": "totem duration s",
      "match": true,
@@ -526,15 +787,22 @@
    "level": 10,
    "plan": {
     "arming_us": 0,
-    "child_speed_pct": 100,
     "cooldown_us": 0,
     "duration_us": 8019000,
+    "guard": {
+     "chaos": 0,
+     "elemental": 0,
+     "maximum": 0,
+     "physical": 0,
+     "regen": 0
+    },
+    "level": 10,
+    "life": 886,
     "limit": 1,
     "manual": false,
     "place_us": 1000000,
     "rearm_pct": 0,
     "rearm_us": 0,
-    "repeats": 0,
     "stored_uses": 1,
     "throws": 1
    },
@@ -575,6 +843,13 @@
      "pob": 2
     },
     {
+     "engine": "886",
+     "field": "totem life",
+     "match": true,
+     "note": "",
+     "pob": 886
+    },
+    {
      "engine": "8019/1000",
      "field": "totem duration s",
      "match": true,
@@ -592,15 +867,22 @@
    "level": 10,
    "plan": {
     "arming_us": 0,
-    "child_speed_pct": 100,
     "cooldown_us": 0,
     "duration_us": 8019000,
+    "guard": {
+     "chaos": 0,
+     "elemental": 0,
+     "maximum": 0,
+     "physical": 0,
+     "regen": 0
+    },
+    "level": 10,
+    "life": 886,
     "limit": 2,
     "manual": false,
     "place_us": 1000000,
     "rearm_pct": 0,
     "rearm_us": 0,
-    "repeats": 0,
     "stored_uses": 1,
     "throws": 1
    },
@@ -641,6 +923,13 @@
      "pob": 1
     },
     {
+     "engine": "886",
+     "field": "totem life",
+     "match": true,
+     "note": "",
+     "pob": 886
+    },
+    {
      "engine": "8019/1000",
      "field": "totem duration s",
      "match": true,
@@ -658,15 +947,22 @@
    "level": 10,
    "plan": {
     "arming_us": 0,
-    "child_speed_pct": 100,
     "cooldown_us": 0,
     "duration_us": 8019000,
+    "guard": {
+     "chaos": 0,
+     "elemental": 0,
+     "maximum": 0,
+     "physical": 0,
+     "regen": 0
+    },
+    "level": 10,
+    "life": 886,
     "limit": 1,
     "manual": false,
     "place_us": 826447,
     "rearm_pct": 0,
     "rearm_us": 0,
-    "repeats": 0,
     "stored_uses": 1,
     "throws": 1
    },
@@ -707,6 +1003,13 @@
      "pob": 1
     },
     {
+     "engine": "886",
+     "field": "totem life",
+     "match": true,
+     "note": "",
+     "pob": 886
+    },
+    {
      "engine": "2607/250",
      "field": "totem duration s",
      "match": true,
@@ -724,21 +1027,104 @@
    "level": 10,
    "plan": {
     "arming_us": 0,
-    "child_speed_pct": 100,
     "cooldown_us": 0,
     "duration_us": 10428000,
+    "guard": {
+     "chaos": 0,
+     "elemental": 0,
+     "maximum": 0,
+     "physical": 0,
+     "regen": 0
+    },
+    "level": 10,
+    "life": 886,
     "limit": 1,
     "manual": false,
     "place_us": 1000000,
     "rearm_pct": 0,
     "rearm_us": 0,
-    "repeats": 0,
     "stored_uses": 1,
     "throws": 1
    },
    "status": "ok",
    "supports": [],
    "variant": "duration"
+  },
+  {
+   "deployer": "DarkEffigyPlayer",
+   "dps": "5243/200",
+   "fields": [
+    {
+     "engine": null,
+     "field": "unmapped",
+     "match": null,
+     "note": "PoB does not read this line: no oracle row",
+     "pob": null
+    }
+   ],
+   "level": 10,
+   "plan": {
+    "arming_us": 0,
+    "cooldown_us": 0,
+    "duration_us": 8019000,
+    "guard": {
+     "chaos": 0,
+     "elemental": 0,
+     "maximum": 0,
+     "physical": 0,
+     "regen": 0
+    },
+    "level": 10,
+    "life": 886,
+    "limit": 1,
+    "manual": false,
+    "place_us": 1000000,
+    "rearm_pct": 0,
+    "rearm_us": 0,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "unmapped",
+   "supports": [],
+   "variant": "attack_speed_per_totem"
+  },
+  {
+   "deployer": "DarkEffigyPlayer",
+   "dps": "26215000/952381",
+   "fields": [
+    {
+     "engine": null,
+     "field": "unmapped",
+     "match": null,
+     "note": "PoB does not read this line: no oracle row",
+     "pob": null
+    }
+   ],
+   "level": 10,
+   "plan": {
+    "arming_us": 0,
+    "cooldown_us": 0,
+    "duration_us": 8019000,
+    "guard": {
+     "chaos": 0,
+     "elemental": 0,
+     "maximum": 0,
+     "physical": 0,
+     "regen": 0
+    },
+    "level": 10,
+    "life": 886,
+    "limit": 1,
+    "manual": false,
+    "place_us": 1000000,
+    "rearm_pct": 0,
+    "rearm_us": 0,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "unmapped",
+   "supports": [],
+   "variant": "cast_speed_per_totem"
   },
   {
    "deployer": "DarkEffigyPlayer",
@@ -773,6 +1159,93 @@
      "pob": 1
     },
     {
+     "engine": "1108",
+     "field": "totem life",
+     "match": true,
+     "note": "",
+     "pob": 1108
+    },
+    {
+     "engine": "8019/1000",
+     "field": "totem duration s",
+     "match": true,
+     "note": "",
+     "pob": 8.019
+    },
+    {
+     "engine": "1",
+     "field": "placement time ratio to the base variant",
+     "match": true,
+     "note": "",
+     "pob": 1.0
+    }
+   ],
+   "level": 10,
+   "plan": {
+    "arming_us": 0,
+    "cooldown_us": 0,
+    "duration_us": 8019000,
+    "guard": {
+     "chaos": 0,
+     "elemental": 0,
+     "maximum": 0,
+     "physical": 0,
+     "regen": 0
+    },
+    "level": 10,
+    "life": 1108,
+    "limit": 1,
+    "manual": false,
+    "place_us": 1000000,
+    "rearm_pct": 0,
+    "rearm_us": 0,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "ok",
+   "supports": [],
+   "variant": "totem_life"
+  },
+  {
+   "deployer": "DarkEffigyPlayer",
+   "dps": "5243/200",
+   "fields": [
+    {
+     "engine": "5243/200",
+     "field": "child AverageDamage (one use, hit chance included)",
+     "match": true,
+     "note": "PoB rounds damage range ends",
+     "pob": 26.215
+    },
+    {
+     "engine": "1",
+     "field": "child Speed (uses per second)",
+     "match": true,
+     "note": "",
+     "pob": 1
+    },
+    {
+     "engine": "5243/200",
+     "field": "child TotalDPS (one totem)",
+     "match": true,
+     "note": "",
+     "pob": 26.215
+    },
+    {
+     "engine": "1",
+     "field": "totem limit",
+     "match": true,
+     "note": "",
+     "pob": 1
+    },
+    {
+     "engine": "886",
+     "field": "totem life",
+     "match": true,
+     "note": "",
+     "pob": 886
+    },
+    {
      "engine": "8019/1000",
      "field": "totem duration s",
      "match": true,
@@ -790,15 +1263,22 @@
    "level": 10,
    "plan": {
     "arming_us": 0,
-    "child_speed_pct": 100,
     "cooldown_us": 0,
     "duration_us": 8019000,
+    "guard": {
+     "chaos": 0,
+     "elemental": 0,
+     "maximum": 0,
+     "physical": 0,
+     "regen": 0
+    },
+    "level": 10,
+    "life": 886,
     "limit": 1,
     "manual": false,
     "place_us": 555556,
     "rearm_pct": 0,
     "rearm_us": 0,
-    "repeats": 0,
     "stored_uses": 1,
     "throws": 1
    },
@@ -845,6 +1325,13 @@
      "pob": 1
     },
     {
+     "engine": "2490",
+     "field": "totem life",
+     "match": true,
+     "note": "",
+     "pob": 2490
+    },
+    {
      "engine": "8019/1000",
      "field": "totem duration s",
      "match": true,
@@ -862,15 +1349,22 @@
    "level": 20,
    "plan": {
     "arming_us": 0,
-    "child_speed_pct": 100,
     "cooldown_us": 0,
     "duration_us": 8019000,
+    "guard": {
+     "chaos": 35,
+     "elemental": 75,
+     "maximum": 0,
+     "physical": 0,
+     "regen": 0
+    },
+    "level": 20,
+    "life": 2490,
     "limit": 1,
     "manual": false,
     "place_us": 1000000,
     "rearm_pct": 0,
     "rearm_us": 0,
-    "repeats": 0,
     "stored_uses": 1,
     "throws": 1
    },
@@ -911,6 +1405,13 @@
      "pob": 1
     },
     {
+     "engine": "2490",
+     "field": "totem life",
+     "match": true,
+     "note": "",
+     "pob": 2490
+    },
+    {
      "engine": "8019/1000",
      "field": "totem duration s",
      "match": true,
@@ -928,15 +1429,22 @@
    "level": 20,
    "plan": {
     "arming_us": 0,
-    "child_speed_pct": 100,
     "cooldown_us": 0,
     "duration_us": 8019000,
+    "guard": {
+     "chaos": 35,
+     "elemental": 75,
+     "maximum": 0,
+     "physical": 0,
+     "regen": 0
+    },
+    "level": 20,
+    "life": 2490,
     "limit": 1,
     "manual": false,
     "place_us": 1000000,
     "rearm_pct": 0,
     "rearm_us": 0,
-    "repeats": 0,
     "stored_uses": 1,
     "throws": 1
    },
@@ -977,6 +1485,13 @@
      "pob": 2
     },
     {
+     "engine": "2490",
+     "field": "totem life",
+     "match": true,
+     "note": "",
+     "pob": 2490
+    },
+    {
      "engine": "8019/1000",
      "field": "totem duration s",
      "match": true,
@@ -994,15 +1509,22 @@
    "level": 20,
    "plan": {
     "arming_us": 0,
-    "child_speed_pct": 100,
     "cooldown_us": 0,
     "duration_us": 8019000,
+    "guard": {
+     "chaos": 35,
+     "elemental": 75,
+     "maximum": 0,
+     "physical": 0,
+     "regen": 0
+    },
+    "level": 20,
+    "life": 2490,
     "limit": 2,
     "manual": false,
     "place_us": 1000000,
     "rearm_pct": 0,
     "rearm_us": 0,
-    "repeats": 0,
     "stored_uses": 1,
     "throws": 1
    },
@@ -1043,6 +1565,13 @@
      "pob": 1
     },
     {
+     "engine": "2490",
+     "field": "totem life",
+     "match": true,
+     "note": "",
+     "pob": 2490
+    },
+    {
      "engine": "8019/1000",
      "field": "totem duration s",
      "match": true,
@@ -1060,15 +1589,22 @@
    "level": 20,
    "plan": {
     "arming_us": 0,
-    "child_speed_pct": 100,
     "cooldown_us": 0,
     "duration_us": 8019000,
+    "guard": {
+     "chaos": 35,
+     "elemental": 75,
+     "maximum": 0,
+     "physical": 0,
+     "regen": 0
+    },
+    "level": 20,
+    "life": 2490,
     "limit": 1,
     "manual": false,
     "place_us": 826447,
     "rearm_pct": 0,
     "rearm_us": 0,
-    "repeats": 0,
     "stored_uses": 1,
     "throws": 1
    },
@@ -1109,6 +1645,13 @@
      "pob": 1
     },
     {
+     "engine": "2490",
+     "field": "totem life",
+     "match": true,
+     "note": "",
+     "pob": 2490
+    },
+    {
      "engine": "2607/250",
      "field": "totem duration s",
      "match": true,
@@ -1126,21 +1669,104 @@
    "level": 20,
    "plan": {
     "arming_us": 0,
-    "child_speed_pct": 100,
     "cooldown_us": 0,
     "duration_us": 10428000,
+    "guard": {
+     "chaos": 35,
+     "elemental": 75,
+     "maximum": 0,
+     "physical": 0,
+     "regen": 0
+    },
+    "level": 20,
+    "life": 2490,
     "limit": 1,
     "manual": false,
     "place_us": 1000000,
     "rearm_pct": 0,
     "rearm_us": 0,
-    "repeats": 0,
     "stored_uses": 1,
     "throws": 1
    },
    "status": "ok",
    "supports": [],
    "variant": "duration"
+  },
+  {
+   "deployer": "DarkEffigyPlayer",
+   "dps": "21079/200",
+   "fields": [
+    {
+     "engine": null,
+     "field": "unmapped",
+     "match": null,
+     "note": "PoB does not read this line: no oracle row",
+     "pob": null
+    }
+   ],
+   "level": 20,
+   "plan": {
+    "arming_us": 0,
+    "cooldown_us": 0,
+    "duration_us": 8019000,
+    "guard": {
+     "chaos": 35,
+     "elemental": 75,
+     "maximum": 0,
+     "physical": 0,
+     "regen": 0
+    },
+    "level": 20,
+    "life": 2490,
+    "limit": 1,
+    "manual": false,
+    "place_us": 1000000,
+    "rearm_pct": 0,
+    "rearm_us": 0,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "unmapped",
+   "supports": [],
+   "variant": "attack_speed_per_totem"
+  },
+  {
+   "deployer": "DarkEffigyPlayer",
+   "dps": "105395000/952381",
+   "fields": [
+    {
+     "engine": null,
+     "field": "unmapped",
+     "match": null,
+     "note": "PoB does not read this line: no oracle row",
+     "pob": null
+    }
+   ],
+   "level": 20,
+   "plan": {
+    "arming_us": 0,
+    "cooldown_us": 0,
+    "duration_us": 8019000,
+    "guard": {
+     "chaos": 35,
+     "elemental": 75,
+     "maximum": 0,
+     "physical": 0,
+     "regen": 0
+    },
+    "level": 20,
+    "life": 2490,
+    "limit": 1,
+    "manual": false,
+    "place_us": 1000000,
+    "rearm_pct": 0,
+    "rearm_us": 0,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "unmapped",
+   "supports": [],
+   "variant": "cast_speed_per_totem"
   },
   {
    "deployer": "DarkEffigyPlayer",
@@ -1175,6 +1801,93 @@
      "pob": 1
     },
     {
+     "engine": "3113",
+     "field": "totem life",
+     "match": true,
+     "note": "",
+     "pob": 3113
+    },
+    {
+     "engine": "8019/1000",
+     "field": "totem duration s",
+     "match": true,
+     "note": "",
+     "pob": 8.019
+    },
+    {
+     "engine": "1",
+     "field": "placement time ratio to the base variant",
+     "match": true,
+     "note": "",
+     "pob": 1.0
+    }
+   ],
+   "level": 20,
+   "plan": {
+    "arming_us": 0,
+    "cooldown_us": 0,
+    "duration_us": 8019000,
+    "guard": {
+     "chaos": 35,
+     "elemental": 75,
+     "maximum": 0,
+     "physical": 0,
+     "regen": 0
+    },
+    "level": 20,
+    "life": 3113,
+    "limit": 1,
+    "manual": false,
+    "place_us": 1000000,
+    "rearm_pct": 0,
+    "rearm_us": 0,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "ok",
+   "supports": [],
+   "variant": "totem_life"
+  },
+  {
+   "deployer": "DarkEffigyPlayer",
+   "dps": "21079/200",
+   "fields": [
+    {
+     "engine": "21079/200",
+     "field": "child AverageDamage (one use, hit chance included)",
+     "match": true,
+     "note": "PoB rounds damage range ends",
+     "pob": 105.395
+    },
+    {
+     "engine": "1",
+     "field": "child Speed (uses per second)",
+     "match": true,
+     "note": "",
+     "pob": 1
+    },
+    {
+     "engine": "21079/200",
+     "field": "child TotalDPS (one totem)",
+     "match": true,
+     "note": "",
+     "pob": 105.395
+    },
+    {
+     "engine": "1",
+     "field": "totem limit",
+     "match": true,
+     "note": "",
+     "pob": 1
+    },
+    {
+     "engine": "2490",
+     "field": "totem life",
+     "match": true,
+     "note": "",
+     "pob": 2490
+    },
+    {
      "engine": "8019/1000",
      "field": "totem duration s",
      "match": true,
@@ -1192,15 +1905,22 @@
    "level": 20,
    "plan": {
     "arming_us": 0,
-    "child_speed_pct": 100,
     "cooldown_us": 0,
     "duration_us": 8019000,
+    "guard": {
+     "chaos": 35,
+     "elemental": 75,
+     "maximum": 0,
+     "physical": 0,
+     "regen": 0
+    },
+    "level": 20,
+    "life": 2490,
     "limit": 1,
     "manual": false,
     "place_us": 555556,
     "rearm_pct": 0,
     "rearm_us": 0,
-    "repeats": 0,
     "stored_uses": 1,
     "throws": 1
    },
@@ -1229,15 +1949,22 @@
    "level": 1,
    "plan": {
     "arming_us": 0,
-    "child_speed_pct": 100,
     "cooldown_us": 0,
     "duration_us": 8019000,
+    "guard": {
+     "chaos": 0,
+     "elemental": 0,
+     "maximum": 0,
+     "physical": 0,
+     "regen": 0
+    },
+    "level": 1,
+    "life": 83,
     "limit": 1,
     "manual": false,
     "place_us": 1000000,
     "rearm_pct": 0,
     "rearm_us": 0,
-    "repeats": 0,
     "stored_uses": 1,
     "throws": 1
    },
@@ -1260,15 +1987,22 @@
    "level": 1,
    "plan": {
     "arming_us": 0,
-    "child_speed_pct": 100,
     "cooldown_us": 0,
     "duration_us": 8019000,
+    "guard": {
+     "chaos": 0,
+     "elemental": 0,
+     "maximum": 0,
+     "physical": 0,
+     "regen": 0
+    },
+    "level": 1,
+    "life": 83,
     "limit": 1,
     "manual": false,
     "place_us": 1000000,
     "rearm_pct": 0,
     "rearm_us": 0,
-    "repeats": 0,
     "stored_uses": 1,
     "throws": 1
    },
@@ -1291,15 +2025,22 @@
    "level": 1,
    "plan": {
     "arming_us": 0,
-    "child_speed_pct": 100,
     "cooldown_us": 0,
     "duration_us": 8019000,
+    "guard": {
+     "chaos": 0,
+     "elemental": 0,
+     "maximum": 0,
+     "physical": 0,
+     "regen": 0
+    },
+    "level": 1,
+    "life": 83,
     "limit": 2,
     "manual": false,
     "place_us": 1000000,
     "rearm_pct": 0,
     "rearm_us": 0,
-    "repeats": 0,
     "stored_uses": 1,
     "throws": 1
    },
@@ -1322,15 +2063,22 @@
    "level": 1,
    "plan": {
     "arming_us": 0,
-    "child_speed_pct": 100,
     "cooldown_us": 0,
     "duration_us": 8019000,
+    "guard": {
+     "chaos": 0,
+     "elemental": 0,
+     "maximum": 0,
+     "physical": 0,
+     "regen": 0
+    },
+    "level": 1,
+    "life": 83,
     "limit": 1,
     "manual": false,
     "place_us": 826447,
     "rearm_pct": 0,
     "rearm_us": 0,
-    "repeats": 0,
     "stored_uses": 1,
     "throws": 1
    },
@@ -1353,15 +2101,22 @@
    "level": 1,
    "plan": {
     "arming_us": 0,
-    "child_speed_pct": 100,
     "cooldown_us": 0,
     "duration_us": 10428000,
+    "guard": {
+     "chaos": 0,
+     "elemental": 0,
+     "maximum": 0,
+     "physical": 0,
+     "regen": 0
+    },
+    "level": 1,
+    "life": 83,
     "limit": 1,
     "manual": false,
     "place_us": 1000000,
     "rearm_pct": 0,
     "rearm_us": 0,
-    "repeats": 0,
     "stored_uses": 1,
     "throws": 1
    },
@@ -1384,15 +2139,136 @@
    "level": 1,
    "plan": {
     "arming_us": 0,
-    "child_speed_pct": 100,
     "cooldown_us": 0,
     "duration_us": 8019000,
+    "guard": {
+     "chaos": 0,
+     "elemental": 0,
+     "maximum": 0,
+     "physical": 0,
+     "regen": 0
+    },
+    "level": 1,
+    "life": 83,
+    "limit": 1,
+    "manual": false,
+    "place_us": 1000000,
+    "rearm_pct": 0,
+    "rearm_us": 0,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "unmapped",
+   "supports": [],
+   "variant": "attack_speed_per_totem"
+  },
+  {
+   "deployer": "FlameEffigyPlayer",
+   "dps": "4815000/952381",
+   "fields": [
+    {
+     "engine": null,
+     "field": "unmapped",
+     "match": null,
+     "note": "PoB has no skill with this id: no oracle row",
+     "pob": null
+    }
+   ],
+   "level": 1,
+   "plan": {
+    "arming_us": 0,
+    "cooldown_us": 0,
+    "duration_us": 8019000,
+    "guard": {
+     "chaos": 0,
+     "elemental": 0,
+     "maximum": 0,
+     "physical": 0,
+     "regen": 0
+    },
+    "level": 1,
+    "life": 83,
+    "limit": 1,
+    "manual": false,
+    "place_us": 1000000,
+    "rearm_pct": 0,
+    "rearm_us": 0,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "unmapped",
+   "supports": [],
+   "variant": "cast_speed_per_totem"
+  },
+  {
+   "deployer": "FlameEffigyPlayer",
+   "dps": "963/200",
+   "fields": [
+    {
+     "engine": null,
+     "field": "unmapped",
+     "match": null,
+     "note": "PoB has no skill with this id: no oracle row",
+     "pob": null
+    }
+   ],
+   "level": 1,
+   "plan": {
+    "arming_us": 0,
+    "cooldown_us": 0,
+    "duration_us": 8019000,
+    "guard": {
+     "chaos": 0,
+     "elemental": 0,
+     "maximum": 0,
+     "physical": 0,
+     "regen": 0
+    },
+    "level": 1,
+    "life": 104,
+    "limit": 1,
+    "manual": false,
+    "place_us": 1000000,
+    "rearm_pct": 0,
+    "rearm_us": 0,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "unmapped",
+   "supports": [],
+   "variant": "totem_life"
+  },
+  {
+   "deployer": "FlameEffigyPlayer",
+   "dps": "963/200",
+   "fields": [
+    {
+     "engine": null,
+     "field": "unmapped",
+     "match": null,
+     "note": "PoB has no skill with this id: no oracle row",
+     "pob": null
+    }
+   ],
+   "level": 1,
+   "plan": {
+    "arming_us": 0,
+    "cooldown_us": 0,
+    "duration_us": 8019000,
+    "guard": {
+     "chaos": 0,
+     "elemental": 0,
+     "maximum": 0,
+     "physical": 0,
+     "regen": 0
+    },
+    "level": 1,
+    "life": 83,
     "limit": 1,
     "manual": false,
     "place_us": 555556,
     "rearm_pct": 0,
     "rearm_us": 0,
-    "repeats": 0,
     "stored_uses": 1,
     "throws": 1
    },
@@ -1421,15 +2297,22 @@
    "level": 10,
    "plan": {
     "arming_us": 0,
-    "child_speed_pct": 100,
     "cooldown_us": 0,
     "duration_us": 8019000,
+    "guard": {
+     "chaos": 0,
+     "elemental": 0,
+     "maximum": 0,
+     "physical": 0,
+     "regen": 0
+    },
+    "level": 10,
+    "life": 886,
     "limit": 1,
     "manual": false,
     "place_us": 1000000,
     "rearm_pct": 0,
     "rearm_us": 0,
-    "repeats": 0,
     "stored_uses": 1,
     "throws": 1
    },
@@ -1452,15 +2335,22 @@
    "level": 10,
    "plan": {
     "arming_us": 0,
-    "child_speed_pct": 100,
     "cooldown_us": 0,
     "duration_us": 8019000,
+    "guard": {
+     "chaos": 0,
+     "elemental": 0,
+     "maximum": 0,
+     "physical": 0,
+     "regen": 0
+    },
+    "level": 10,
+    "life": 886,
     "limit": 1,
     "manual": false,
     "place_us": 1000000,
     "rearm_pct": 0,
     "rearm_us": 0,
-    "repeats": 0,
     "stored_uses": 1,
     "throws": 1
    },
@@ -1483,15 +2373,22 @@
    "level": 10,
    "plan": {
     "arming_us": 0,
-    "child_speed_pct": 100,
     "cooldown_us": 0,
     "duration_us": 8019000,
+    "guard": {
+     "chaos": 0,
+     "elemental": 0,
+     "maximum": 0,
+     "physical": 0,
+     "regen": 0
+    },
+    "level": 10,
+    "life": 886,
     "limit": 2,
     "manual": false,
     "place_us": 1000000,
     "rearm_pct": 0,
     "rearm_us": 0,
-    "repeats": 0,
     "stored_uses": 1,
     "throws": 1
    },
@@ -1514,15 +2411,22 @@
    "level": 10,
    "plan": {
     "arming_us": 0,
-    "child_speed_pct": 100,
     "cooldown_us": 0,
     "duration_us": 8019000,
+    "guard": {
+     "chaos": 0,
+     "elemental": 0,
+     "maximum": 0,
+     "physical": 0,
+     "regen": 0
+    },
+    "level": 10,
+    "life": 886,
     "limit": 1,
     "manual": false,
     "place_us": 826447,
     "rearm_pct": 0,
     "rearm_us": 0,
-    "repeats": 0,
     "stored_uses": 1,
     "throws": 1
    },
@@ -1545,15 +2449,22 @@
    "level": 10,
    "plan": {
     "arming_us": 0,
-    "child_speed_pct": 100,
     "cooldown_us": 0,
     "duration_us": 10428000,
+    "guard": {
+     "chaos": 0,
+     "elemental": 0,
+     "maximum": 0,
+     "physical": 0,
+     "regen": 0
+    },
+    "level": 10,
+    "life": 886,
     "limit": 1,
     "manual": false,
     "place_us": 1000000,
     "rearm_pct": 0,
     "rearm_us": 0,
-    "repeats": 0,
     "stored_uses": 1,
     "throws": 1
    },
@@ -1576,15 +2487,136 @@
    "level": 10,
    "plan": {
     "arming_us": 0,
-    "child_speed_pct": 100,
     "cooldown_us": 0,
     "duration_us": 8019000,
+    "guard": {
+     "chaos": 0,
+     "elemental": 0,
+     "maximum": 0,
+     "physical": 0,
+     "regen": 0
+    },
+    "level": 10,
+    "life": 886,
+    "limit": 1,
+    "manual": false,
+    "place_us": 1000000,
+    "rearm_pct": 0,
+    "rearm_us": 0,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "unmapped",
+   "supports": [],
+   "variant": "attack_speed_per_totem"
+  },
+  {
+   "deployer": "FlameEffigyPlayer",
+   "dps": "36380000/952381",
+   "fields": [
+    {
+     "engine": null,
+     "field": "unmapped",
+     "match": null,
+     "note": "PoB has no skill with this id: no oracle row",
+     "pob": null
+    }
+   ],
+   "level": 10,
+   "plan": {
+    "arming_us": 0,
+    "cooldown_us": 0,
+    "duration_us": 8019000,
+    "guard": {
+     "chaos": 0,
+     "elemental": 0,
+     "maximum": 0,
+     "physical": 0,
+     "regen": 0
+    },
+    "level": 10,
+    "life": 886,
+    "limit": 1,
+    "manual": false,
+    "place_us": 1000000,
+    "rearm_pct": 0,
+    "rearm_us": 0,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "unmapped",
+   "supports": [],
+   "variant": "cast_speed_per_totem"
+  },
+  {
+   "deployer": "FlameEffigyPlayer",
+   "dps": "1819/50",
+   "fields": [
+    {
+     "engine": null,
+     "field": "unmapped",
+     "match": null,
+     "note": "PoB has no skill with this id: no oracle row",
+     "pob": null
+    }
+   ],
+   "level": 10,
+   "plan": {
+    "arming_us": 0,
+    "cooldown_us": 0,
+    "duration_us": 8019000,
+    "guard": {
+     "chaos": 0,
+     "elemental": 0,
+     "maximum": 0,
+     "physical": 0,
+     "regen": 0
+    },
+    "level": 10,
+    "life": 1108,
+    "limit": 1,
+    "manual": false,
+    "place_us": 1000000,
+    "rearm_pct": 0,
+    "rearm_us": 0,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "unmapped",
+   "supports": [],
+   "variant": "totem_life"
+  },
+  {
+   "deployer": "FlameEffigyPlayer",
+   "dps": "1819/50",
+   "fields": [
+    {
+     "engine": null,
+     "field": "unmapped",
+     "match": null,
+     "note": "PoB has no skill with this id: no oracle row",
+     "pob": null
+    }
+   ],
+   "level": 10,
+   "plan": {
+    "arming_us": 0,
+    "cooldown_us": 0,
+    "duration_us": 8019000,
+    "guard": {
+     "chaos": 0,
+     "elemental": 0,
+     "maximum": 0,
+     "physical": 0,
+     "regen": 0
+    },
+    "level": 10,
+    "life": 886,
     "limit": 1,
     "manual": false,
     "place_us": 555556,
     "rearm_pct": 0,
     "rearm_us": 0,
-    "repeats": 0,
     "stored_uses": 1,
     "throws": 1
    },
@@ -1613,15 +2645,22 @@
    "level": 20,
    "plan": {
     "arming_us": 0,
-    "child_speed_pct": 100,
     "cooldown_us": 0,
     "duration_us": 8019000,
+    "guard": {
+     "chaos": 35,
+     "elemental": 75,
+     "maximum": 0,
+     "physical": 0,
+     "regen": 0
+    },
+    "level": 20,
+    "life": 2490,
     "limit": 1,
     "manual": false,
     "place_us": 1000000,
     "rearm_pct": 0,
     "rearm_us": 0,
-    "repeats": 0,
     "stored_uses": 1,
     "throws": 1
    },
@@ -1644,15 +2683,22 @@
    "level": 20,
    "plan": {
     "arming_us": 0,
-    "child_speed_pct": 100,
     "cooldown_us": 0,
     "duration_us": 8019000,
+    "guard": {
+     "chaos": 35,
+     "elemental": 75,
+     "maximum": 0,
+     "physical": 0,
+     "regen": 0
+    },
+    "level": 20,
+    "life": 2490,
     "limit": 1,
     "manual": false,
     "place_us": 1000000,
     "rearm_pct": 0,
     "rearm_us": 0,
-    "repeats": 0,
     "stored_uses": 1,
     "throws": 1
    },
@@ -1675,15 +2721,22 @@
    "level": 20,
    "plan": {
     "arming_us": 0,
-    "child_speed_pct": 100,
     "cooldown_us": 0,
     "duration_us": 8019000,
+    "guard": {
+     "chaos": 35,
+     "elemental": 75,
+     "maximum": 0,
+     "physical": 0,
+     "regen": 0
+    },
+    "level": 20,
+    "life": 2490,
     "limit": 2,
     "manual": false,
     "place_us": 1000000,
     "rearm_pct": 0,
     "rearm_us": 0,
-    "repeats": 0,
     "stored_uses": 1,
     "throws": 1
    },
@@ -1706,15 +2759,22 @@
    "level": 20,
    "plan": {
     "arming_us": 0,
-    "child_speed_pct": 100,
     "cooldown_us": 0,
     "duration_us": 8019000,
+    "guard": {
+     "chaos": 35,
+     "elemental": 75,
+     "maximum": 0,
+     "physical": 0,
+     "regen": 0
+    },
+    "level": 20,
+    "life": 2490,
     "limit": 1,
     "manual": false,
     "place_us": 826447,
     "rearm_pct": 0,
     "rearm_us": 0,
-    "repeats": 0,
     "stored_uses": 1,
     "throws": 1
    },
@@ -1737,15 +2797,22 @@
    "level": 20,
    "plan": {
     "arming_us": 0,
-    "child_speed_pct": 100,
     "cooldown_us": 0,
     "duration_us": 10428000,
+    "guard": {
+     "chaos": 35,
+     "elemental": 75,
+     "maximum": 0,
+     "physical": 0,
+     "regen": 0
+    },
+    "level": 20,
+    "life": 2490,
     "limit": 1,
     "manual": false,
     "place_us": 1000000,
     "rearm_pct": 0,
     "rearm_us": 0,
-    "repeats": 0,
     "stored_uses": 1,
     "throws": 1
    },
@@ -1768,15 +2835,136 @@
    "level": 20,
    "plan": {
     "arming_us": 0,
-    "child_speed_pct": 100,
     "cooldown_us": 0,
     "duration_us": 8019000,
+    "guard": {
+     "chaos": 35,
+     "elemental": 75,
+     "maximum": 0,
+     "physical": 0,
+     "regen": 0
+    },
+    "level": 20,
+    "life": 2490,
+    "limit": 1,
+    "manual": false,
+    "place_us": 1000000,
+    "rearm_pct": 0,
+    "rearm_us": 0,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "unmapped",
+   "supports": [],
+   "variant": "attack_speed_per_totem"
+  },
+  {
+   "deployer": "FlameEffigyPlayer",
+   "dps": "153010000/952381",
+   "fields": [
+    {
+     "engine": null,
+     "field": "unmapped",
+     "match": null,
+     "note": "PoB has no skill with this id: no oracle row",
+     "pob": null
+    }
+   ],
+   "level": 20,
+   "plan": {
+    "arming_us": 0,
+    "cooldown_us": 0,
+    "duration_us": 8019000,
+    "guard": {
+     "chaos": 35,
+     "elemental": 75,
+     "maximum": 0,
+     "physical": 0,
+     "regen": 0
+    },
+    "level": 20,
+    "life": 2490,
+    "limit": 1,
+    "manual": false,
+    "place_us": 1000000,
+    "rearm_pct": 0,
+    "rearm_us": 0,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "unmapped",
+   "supports": [],
+   "variant": "cast_speed_per_totem"
+  },
+  {
+   "deployer": "FlameEffigyPlayer",
+   "dps": "15301/100",
+   "fields": [
+    {
+     "engine": null,
+     "field": "unmapped",
+     "match": null,
+     "note": "PoB has no skill with this id: no oracle row",
+     "pob": null
+    }
+   ],
+   "level": 20,
+   "plan": {
+    "arming_us": 0,
+    "cooldown_us": 0,
+    "duration_us": 8019000,
+    "guard": {
+     "chaos": 35,
+     "elemental": 75,
+     "maximum": 0,
+     "physical": 0,
+     "regen": 0
+    },
+    "level": 20,
+    "life": 3113,
+    "limit": 1,
+    "manual": false,
+    "place_us": 1000000,
+    "rearm_pct": 0,
+    "rearm_us": 0,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "unmapped",
+   "supports": [],
+   "variant": "totem_life"
+  },
+  {
+   "deployer": "FlameEffigyPlayer",
+   "dps": "15301/100",
+   "fields": [
+    {
+     "engine": null,
+     "field": "unmapped",
+     "match": null,
+     "note": "PoB has no skill with this id: no oracle row",
+     "pob": null
+    }
+   ],
+   "level": 20,
+   "plan": {
+    "arming_us": 0,
+    "cooldown_us": 0,
+    "duration_us": 8019000,
+    "guard": {
+     "chaos": 35,
+     "elemental": 75,
+     "maximum": 0,
+     "physical": 0,
+     "regen": 0
+    },
+    "level": 20,
+    "life": 2490,
     "limit": 1,
     "manual": false,
     "place_us": 555556,
     "rearm_pct": 0,
     "rearm_us": 0,
-    "repeats": 0,
     "stored_uses": 1,
     "throws": 1
    },
@@ -1823,6 +3011,13 @@
      "pob": 1
     },
     {
+     "engine": "83",
+     "field": "totem life",
+     "match": true,
+     "note": "",
+     "pob": 83
+    },
+    {
      "engine": "3003/250",
      "field": "totem duration s",
      "match": true,
@@ -1840,15 +3035,22 @@
    "level": 1,
    "plan": {
     "arming_us": 0,
-    "child_speed_pct": 100,
     "cooldown_us": 0,
     "duration_us": 12012000,
+    "guard": {
+     "chaos": 0,
+     "elemental": 0,
+     "maximum": 0,
+     "physical": 0,
+     "regen": 0
+    },
+    "level": 1,
+    "life": 83,
     "limit": 1,
     "manual": false,
     "place_us": 600000,
     "rearm_pct": 0,
     "rearm_us": 0,
-    "repeats": 0,
     "stored_uses": 1,
     "throws": 1
    },
@@ -1889,6 +3091,13 @@
      "pob": 1
     },
     {
+     "engine": "83",
+     "field": "totem life",
+     "match": true,
+     "note": "",
+     "pob": 83
+    },
+    {
      "engine": "3003/250",
      "field": "totem duration s",
      "match": true,
@@ -1906,15 +3115,22 @@
    "level": 1,
    "plan": {
     "arming_us": 0,
-    "child_speed_pct": 100,
     "cooldown_us": 0,
     "duration_us": 12012000,
+    "guard": {
+     "chaos": 0,
+     "elemental": 0,
+     "maximum": 0,
+     "physical": 0,
+     "regen": 0
+    },
+    "level": 1,
+    "life": 83,
     "limit": 1,
     "manual": false,
     "place_us": 600000,
     "rearm_pct": 0,
     "rearm_us": 0,
-    "repeats": 0,
     "stored_uses": 1,
     "throws": 1
    },
@@ -1955,6 +3171,13 @@
      "pob": 2
     },
     {
+     "engine": "83",
+     "field": "totem life",
+     "match": true,
+     "note": "",
+     "pob": 83
+    },
+    {
      "engine": "3003/250",
      "field": "totem duration s",
      "match": true,
@@ -1972,15 +3195,22 @@
    "level": 1,
    "plan": {
     "arming_us": 0,
-    "child_speed_pct": 100,
     "cooldown_us": 0,
     "duration_us": 12012000,
+    "guard": {
+     "chaos": 0,
+     "elemental": 0,
+     "maximum": 0,
+     "physical": 0,
+     "regen": 0
+    },
+    "level": 1,
+    "life": 83,
     "limit": 2,
     "manual": false,
     "place_us": 600000,
     "rearm_pct": 0,
     "rearm_us": 0,
-    "repeats": 0,
     "stored_uses": 1,
     "throws": 1
    },
@@ -2021,6 +3251,13 @@
      "pob": 1
     },
     {
+     "engine": "83",
+     "field": "totem life",
+     "match": true,
+     "note": "",
+     "pob": 83
+    },
+    {
      "engine": "3003/250",
      "field": "totem duration s",
      "match": true,
@@ -2038,15 +3275,22 @@
    "level": 1,
    "plan": {
     "arming_us": 0,
-    "child_speed_pct": 100,
     "cooldown_us": 0,
     "duration_us": 12012000,
+    "guard": {
+     "chaos": 0,
+     "elemental": 0,
+     "maximum": 0,
+     "physical": 0,
+     "regen": 0
+    },
+    "level": 1,
+    "life": 83,
     "limit": 1,
     "manual": false,
     "place_us": 495868,
     "rearm_pct": 0,
     "rearm_us": 0,
-    "repeats": 0,
     "stored_uses": 1,
     "throws": 1
    },
@@ -2087,6 +3331,13 @@
      "pob": 1
     },
     {
+     "engine": "83",
+     "field": "totem life",
+     "match": true,
+     "note": "",
+     "pob": 83
+    },
+    {
      "engine": "15609/1000",
      "field": "totem duration s",
      "match": true,
@@ -2104,21 +3355,104 @@
    "level": 1,
    "plan": {
     "arming_us": 0,
-    "child_speed_pct": 100,
     "cooldown_us": 0,
     "duration_us": 15609000,
+    "guard": {
+     "chaos": 0,
+     "elemental": 0,
+     "maximum": 0,
+     "physical": 0,
+     "regen": 0
+    },
+    "level": 1,
+    "life": 83,
     "limit": 1,
     "manual": false,
     "place_us": 600000,
     "rearm_pct": 0,
     "rearm_us": 0,
-    "repeats": 0,
     "stored_uses": 1,
     "throws": 1
    },
    "status": "ok",
    "supports": [],
    "variant": "duration"
+  },
+  {
+   "deployer": "ShockwaveTotemPlayer",
+   "dps": "1137500/528889",
+   "fields": [
+    {
+     "engine": null,
+     "field": "unmapped",
+     "match": null,
+     "note": "PoB does not read this line: no oracle row",
+     "pob": null
+    }
+   ],
+   "level": 1,
+   "plan": {
+    "arming_us": 0,
+    "cooldown_us": 0,
+    "duration_us": 12012000,
+    "guard": {
+     "chaos": 0,
+     "elemental": 0,
+     "maximum": 0,
+     "physical": 0,
+     "regen": 0
+    },
+    "level": 1,
+    "life": 83,
+    "limit": 1,
+    "manual": false,
+    "place_us": 600000,
+    "rearm_pct": 0,
+    "rearm_us": 0,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "unmapped",
+   "supports": [],
+   "variant": "attack_speed_per_totem"
+  },
+  {
+   "deployer": "ShockwaveTotemPlayer",
+   "dps": "975/476",
+   "fields": [
+    {
+     "engine": null,
+     "field": "unmapped",
+     "match": null,
+     "note": "PoB does not read this line: no oracle row",
+     "pob": null
+    }
+   ],
+   "level": 1,
+   "plan": {
+    "arming_us": 0,
+    "cooldown_us": 0,
+    "duration_us": 12012000,
+    "guard": {
+     "chaos": 0,
+     "elemental": 0,
+     "maximum": 0,
+     "physical": 0,
+     "regen": 0
+    },
+    "level": 1,
+    "life": 83,
+    "limit": 1,
+    "manual": false,
+    "place_us": 600000,
+    "rearm_pct": 0,
+    "rearm_us": 0,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "unmapped",
+   "supports": [],
+   "variant": "cast_speed_per_totem"
   },
   {
    "deployer": "ShockwaveTotemPlayer",
@@ -2153,6 +3487,93 @@
      "pob": 1
     },
     {
+     "engine": "104",
+     "field": "totem life",
+     "match": true,
+     "note": "",
+     "pob": 104
+    },
+    {
+     "engine": "3003/250",
+     "field": "totem duration s",
+     "match": true,
+     "note": "",
+     "pob": 12.012
+    },
+    {
+     "engine": "1",
+     "field": "placement time ratio to the base variant",
+     "match": true,
+     "note": "",
+     "pob": 1.0
+    }
+   ],
+   "level": 1,
+   "plan": {
+    "arming_us": 0,
+    "cooldown_us": 0,
+    "duration_us": 12012000,
+    "guard": {
+     "chaos": 0,
+     "elemental": 0,
+     "maximum": 0,
+     "physical": 0,
+     "regen": 0
+    },
+    "level": 1,
+    "life": 104,
+    "limit": 1,
+    "manual": false,
+    "place_us": 600000,
+    "rearm_pct": 0,
+    "rearm_us": 0,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "ok",
+   "supports": [],
+   "variant": "totem_life"
+  },
+  {
+   "deployer": "ShockwaveTotemPlayer",
+   "dps": "975/476",
+   "fields": [
+    {
+     "engine": "273/80",
+     "field": "child AverageDamage (one use, hit chance included)",
+     "match": true,
+     "note": "PoB rounds damage range ends",
+     "pob": 3.675
+    },
+    {
+     "engine": "500/833",
+     "field": "child Speed (uses per second)",
+     "match": true,
+     "note": "",
+     "pob": 0.6
+    },
+    {
+     "engine": "975/476",
+     "field": "child TotalDPS (one totem)",
+     "match": true,
+     "note": "",
+     "pob": 2.205
+    },
+    {
+     "engine": "1",
+     "field": "totem limit",
+     "match": true,
+     "note": "",
+     "pob": 1
+    },
+    {
+     "engine": "83",
+     "field": "totem life",
+     "match": true,
+     "note": "",
+     "pob": 83
+    },
+    {
      "engine": "3003/250",
      "field": "totem duration s",
      "match": true,
@@ -2170,15 +3591,22 @@
    "level": 1,
    "plan": {
     "arming_us": 0,
-    "child_speed_pct": 100,
     "cooldown_us": 0,
     "duration_us": 12012000,
+    "guard": {
+     "chaos": 0,
+     "elemental": 0,
+     "maximum": 0,
+     "physical": 0,
+     "regen": 0
+    },
+    "level": 1,
+    "life": 83,
     "limit": 1,
     "manual": false,
     "place_us": 333334,
     "rearm_pct": 0,
     "rearm_us": 0,
-    "repeats": 0,
     "stored_uses": 1,
     "throws": 1
    },
@@ -2225,6 +3653,13 @@
      "pob": 1
     },
     {
+     "engine": "886",
+     "field": "totem life",
+     "match": true,
+     "note": "",
+     "pob": 886
+    },
+    {
      "engine": "3003/250",
      "field": "totem duration s",
      "match": true,
@@ -2242,15 +3677,22 @@
    "level": 10,
    "plan": {
     "arming_us": 0,
-    "child_speed_pct": 100,
     "cooldown_us": 0,
     "duration_us": 12012000,
+    "guard": {
+     "chaos": 0,
+     "elemental": 0,
+     "maximum": 0,
+     "physical": 0,
+     "regen": 0
+    },
+    "level": 10,
+    "life": 886,
     "limit": 1,
     "manual": false,
     "place_us": 600000,
     "rearm_pct": 0,
     "rearm_us": 0,
-    "repeats": 0,
     "stored_uses": 1,
     "throws": 1
    },
@@ -2291,6 +3733,13 @@
      "pob": 1
     },
     {
+     "engine": "886",
+     "field": "totem life",
+     "match": true,
+     "note": "",
+     "pob": 886
+    },
+    {
      "engine": "3003/250",
      "field": "totem duration s",
      "match": true,
@@ -2308,15 +3757,22 @@
    "level": 10,
    "plan": {
     "arming_us": 0,
-    "child_speed_pct": 100,
     "cooldown_us": 0,
     "duration_us": 12012000,
+    "guard": {
+     "chaos": 0,
+     "elemental": 0,
+     "maximum": 0,
+     "physical": 0,
+     "regen": 0
+    },
+    "level": 10,
+    "life": 886,
     "limit": 1,
     "manual": false,
     "place_us": 600000,
     "rearm_pct": 0,
     "rearm_us": 0,
-    "repeats": 0,
     "stored_uses": 1,
     "throws": 1
    },
@@ -2357,6 +3813,13 @@
      "pob": 2
     },
     {
+     "engine": "886",
+     "field": "totem life",
+     "match": true,
+     "note": "",
+     "pob": 886
+    },
+    {
      "engine": "3003/250",
      "field": "totem duration s",
      "match": true,
@@ -2374,15 +3837,22 @@
    "level": 10,
    "plan": {
     "arming_us": 0,
-    "child_speed_pct": 100,
     "cooldown_us": 0,
     "duration_us": 12012000,
+    "guard": {
+     "chaos": 0,
+     "elemental": 0,
+     "maximum": 0,
+     "physical": 0,
+     "regen": 0
+    },
+    "level": 10,
+    "life": 886,
     "limit": 2,
     "manual": false,
     "place_us": 600000,
     "rearm_pct": 0,
     "rearm_us": 0,
-    "repeats": 0,
     "stored_uses": 1,
     "throws": 1
    },
@@ -2423,6 +3893,13 @@
      "pob": 1
     },
     {
+     "engine": "886",
+     "field": "totem life",
+     "match": true,
+     "note": "",
+     "pob": 886
+    },
+    {
      "engine": "3003/250",
      "field": "totem duration s",
      "match": true,
@@ -2440,15 +3917,22 @@
    "level": 10,
    "plan": {
     "arming_us": 0,
-    "child_speed_pct": 100,
     "cooldown_us": 0,
     "duration_us": 12012000,
+    "guard": {
+     "chaos": 0,
+     "elemental": 0,
+     "maximum": 0,
+     "physical": 0,
+     "regen": 0
+    },
+    "level": 10,
+    "life": 886,
     "limit": 1,
     "manual": false,
     "place_us": 495868,
     "rearm_pct": 0,
     "rearm_us": 0,
-    "repeats": 0,
     "stored_uses": 1,
     "throws": 1
    },
@@ -2489,6 +3973,13 @@
      "pob": 1
     },
     {
+     "engine": "886",
+     "field": "totem life",
+     "match": true,
+     "note": "",
+     "pob": 886
+    },
+    {
      "engine": "15609/1000",
      "field": "totem duration s",
      "match": true,
@@ -2506,21 +3997,104 @@
    "level": 10,
    "plan": {
     "arming_us": 0,
-    "child_speed_pct": 100,
     "cooldown_us": 0,
     "duration_us": 15609000,
+    "guard": {
+     "chaos": 0,
+     "elemental": 0,
+     "maximum": 0,
+     "physical": 0,
+     "regen": 0
+    },
+    "level": 10,
+    "life": 886,
     "limit": 1,
     "manual": false,
     "place_us": 600000,
     "rearm_pct": 0,
     "rearm_us": 0,
-    "repeats": 0,
     "stored_uses": 1,
     "throws": 1
    },
    "status": "ok",
    "supports": [],
    "variant": "duration"
+  },
+  {
+   "deployer": "ShockwaveTotemPlayer",
+   "dps": "2093000/528889",
+   "fields": [
+    {
+     "engine": null,
+     "field": "unmapped",
+     "match": null,
+     "note": "PoB does not read this line: no oracle row",
+     "pob": null
+    }
+   ],
+   "level": 10,
+   "plan": {
+    "arming_us": 0,
+    "cooldown_us": 0,
+    "duration_us": 12012000,
+    "guard": {
+     "chaos": 0,
+     "elemental": 0,
+     "maximum": 0,
+     "physical": 0,
+     "regen": 0
+    },
+    "level": 10,
+    "life": 886,
+    "limit": 1,
+    "manual": false,
+    "place_us": 600000,
+    "rearm_pct": 0,
+    "rearm_us": 0,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "unmapped",
+   "supports": [],
+   "variant": "attack_speed_per_totem"
+  },
+  {
+   "deployer": "ShockwaveTotemPlayer",
+   "dps": "897/238",
+   "fields": [
+    {
+     "engine": null,
+     "field": "unmapped",
+     "match": null,
+     "note": "PoB does not read this line: no oracle row",
+     "pob": null
+    }
+   ],
+   "level": 10,
+   "plan": {
+    "arming_us": 0,
+    "cooldown_us": 0,
+    "duration_us": 12012000,
+    "guard": {
+     "chaos": 0,
+     "elemental": 0,
+     "maximum": 0,
+     "physical": 0,
+     "regen": 0
+    },
+    "level": 10,
+    "life": 886,
+    "limit": 1,
+    "manual": false,
+    "place_us": 600000,
+    "rearm_pct": 0,
+    "rearm_us": 0,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "unmapped",
+   "supports": [],
+   "variant": "cast_speed_per_totem"
   },
   {
    "deployer": "ShockwaveTotemPlayer",
@@ -2555,6 +4129,93 @@
      "pob": 1
     },
     {
+     "engine": "1108",
+     "field": "totem life",
+     "match": true,
+     "note": "",
+     "pob": 1108
+    },
+    {
+     "engine": "3003/250",
+     "field": "totem duration s",
+     "match": true,
+     "note": "",
+     "pob": 12.012
+    },
+    {
+     "engine": "1",
+     "field": "placement time ratio to the base variant",
+     "match": true,
+     "note": "",
+     "pob": 1.0
+    }
+   ],
+   "level": 10,
+   "plan": {
+    "arming_us": 0,
+    "cooldown_us": 0,
+    "duration_us": 12012000,
+    "guard": {
+     "chaos": 0,
+     "elemental": 0,
+     "maximum": 0,
+     "physical": 0,
+     "regen": 0
+    },
+    "level": 10,
+    "life": 1108,
+    "limit": 1,
+    "manual": false,
+    "place_us": 600000,
+    "rearm_pct": 0,
+    "rearm_us": 0,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "ok",
+   "supports": [],
+   "variant": "totem_life"
+  },
+  {
+   "deployer": "ShockwaveTotemPlayer",
+   "dps": "897/238",
+   "fields": [
+    {
+     "engine": "6279/1000",
+     "field": "child AverageDamage (one use, hit chance included)",
+     "match": true,
+     "note": "PoB rounds damage range ends",
+     "pob": 6.3
+    },
+    {
+     "engine": "500/833",
+     "field": "child Speed (uses per second)",
+     "match": true,
+     "note": "",
+     "pob": 0.6
+    },
+    {
+     "engine": "897/238",
+     "field": "child TotalDPS (one totem)",
+     "match": true,
+     "note": "",
+     "pob": 3.78
+    },
+    {
+     "engine": "1",
+     "field": "totem limit",
+     "match": true,
+     "note": "",
+     "pob": 1
+    },
+    {
+     "engine": "886",
+     "field": "totem life",
+     "match": true,
+     "note": "",
+     "pob": 886
+    },
+    {
      "engine": "3003/250",
      "field": "totem duration s",
      "match": true,
@@ -2572,15 +4233,22 @@
    "level": 10,
    "plan": {
     "arming_us": 0,
-    "child_speed_pct": 100,
     "cooldown_us": 0,
     "duration_us": 12012000,
+    "guard": {
+     "chaos": 0,
+     "elemental": 0,
+     "maximum": 0,
+     "physical": 0,
+     "regen": 0
+    },
+    "level": 10,
+    "life": 886,
     "limit": 1,
     "manual": false,
     "place_us": 333334,
     "rearm_pct": 0,
     "rearm_us": 0,
-    "repeats": 0,
     "stored_uses": 1,
     "throws": 1
    },
@@ -2627,6 +4295,13 @@
      "pob": 1
     },
     {
+     "engine": "2490",
+     "field": "totem life",
+     "match": true,
+     "note": "",
+     "pob": 2490
+    },
+    {
      "engine": "3003/250",
      "field": "totem duration s",
      "match": true,
@@ -2644,15 +4319,22 @@
    "level": 20,
    "plan": {
     "arming_us": 0,
-    "child_speed_pct": 100,
     "cooldown_us": 0,
     "duration_us": 12012000,
+    "guard": {
+     "chaos": 35,
+     "elemental": 75,
+     "maximum": 0,
+     "physical": 0,
+     "regen": 0
+    },
+    "level": 20,
+    "life": 2490,
     "limit": 1,
     "manual": false,
     "place_us": 600000,
     "rearm_pct": 0,
     "rearm_us": 0,
-    "repeats": 0,
     "stored_uses": 1,
     "throws": 1
    },
@@ -2693,6 +4375,13 @@
      "pob": 1
     },
     {
+     "engine": "2490",
+     "field": "totem life",
+     "match": true,
+     "note": "",
+     "pob": 2490
+    },
+    {
      "engine": "3003/250",
      "field": "totem duration s",
      "match": true,
@@ -2710,15 +4399,22 @@
    "level": 20,
    "plan": {
     "arming_us": 0,
-    "child_speed_pct": 100,
     "cooldown_us": 0,
     "duration_us": 12012000,
+    "guard": {
+     "chaos": 35,
+     "elemental": 75,
+     "maximum": 0,
+     "physical": 0,
+     "regen": 0
+    },
+    "level": 20,
+    "life": 2490,
     "limit": 1,
     "manual": false,
     "place_us": 600000,
     "rearm_pct": 0,
     "rearm_us": 0,
-    "repeats": 0,
     "stored_uses": 1,
     "throws": 1
    },
@@ -2759,6 +4455,13 @@
      "pob": 2
     },
     {
+     "engine": "2490",
+     "field": "totem life",
+     "match": true,
+     "note": "",
+     "pob": 2490
+    },
+    {
      "engine": "3003/250",
      "field": "totem duration s",
      "match": true,
@@ -2776,15 +4479,22 @@
    "level": 20,
    "plan": {
     "arming_us": 0,
-    "child_speed_pct": 100,
     "cooldown_us": 0,
     "duration_us": 12012000,
+    "guard": {
+     "chaos": 35,
+     "elemental": 75,
+     "maximum": 0,
+     "physical": 0,
+     "regen": 0
+    },
+    "level": 20,
+    "life": 2490,
     "limit": 2,
     "manual": false,
     "place_us": 600000,
     "rearm_pct": 0,
     "rearm_us": 0,
-    "repeats": 0,
     "stored_uses": 1,
     "throws": 1
    },
@@ -2825,6 +4535,13 @@
      "pob": 1
     },
     {
+     "engine": "2490",
+     "field": "totem life",
+     "match": true,
+     "note": "",
+     "pob": 2490
+    },
+    {
      "engine": "3003/250",
      "field": "totem duration s",
      "match": true,
@@ -2842,15 +4559,22 @@
    "level": 20,
    "plan": {
     "arming_us": 0,
-    "child_speed_pct": 100,
     "cooldown_us": 0,
     "duration_us": 12012000,
+    "guard": {
+     "chaos": 35,
+     "elemental": 75,
+     "maximum": 0,
+     "physical": 0,
+     "regen": 0
+    },
+    "level": 20,
+    "life": 2490,
     "limit": 1,
     "manual": false,
     "place_us": 495868,
     "rearm_pct": 0,
     "rearm_us": 0,
-    "repeats": 0,
     "stored_uses": 1,
     "throws": 1
    },
@@ -2891,6 +4615,13 @@
      "pob": 1
     },
     {
+     "engine": "2490",
+     "field": "totem life",
+     "match": true,
+     "note": "",
+     "pob": 2490
+    },
+    {
      "engine": "15609/1000",
      "field": "totem duration s",
      "match": true,
@@ -2908,21 +4639,104 @@
    "level": 20,
    "plan": {
     "arming_us": 0,
-    "child_speed_pct": 100,
     "cooldown_us": 0,
     "duration_us": 15609000,
+    "guard": {
+     "chaos": 35,
+     "elemental": 75,
+     "maximum": 0,
+     "physical": 0,
+     "regen": 0
+    },
+    "level": 20,
+    "life": 2490,
     "limit": 1,
     "manual": false,
     "place_us": 600000,
     "rearm_pct": 0,
     "rearm_us": 0,
-    "repeats": 0,
     "stored_uses": 1,
     "throws": 1
    },
    "status": "ok",
    "supports": [],
    "variant": "duration"
+  },
+  {
+   "deployer": "ShockwaveTotemPlayer",
+   "dps": "3003000/528889",
+   "fields": [
+    {
+     "engine": null,
+     "field": "unmapped",
+     "match": null,
+     "note": "PoB does not read this line: no oracle row",
+     "pob": null
+    }
+   ],
+   "level": 20,
+   "plan": {
+    "arming_us": 0,
+    "cooldown_us": 0,
+    "duration_us": 12012000,
+    "guard": {
+     "chaos": 35,
+     "elemental": 75,
+     "maximum": 0,
+     "physical": 0,
+     "regen": 0
+    },
+    "level": 20,
+    "life": 2490,
+    "limit": 1,
+    "manual": false,
+    "place_us": 600000,
+    "rearm_pct": 0,
+    "rearm_us": 0,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "unmapped",
+   "supports": [],
+   "variant": "attack_speed_per_totem"
+  },
+  {
+   "deployer": "ShockwaveTotemPlayer",
+   "dps": "1287/238",
+   "fields": [
+    {
+     "engine": null,
+     "field": "unmapped",
+     "match": null,
+     "note": "PoB does not read this line: no oracle row",
+     "pob": null
+    }
+   ],
+   "level": 20,
+   "plan": {
+    "arming_us": 0,
+    "cooldown_us": 0,
+    "duration_us": 12012000,
+    "guard": {
+     "chaos": 35,
+     "elemental": 75,
+     "maximum": 0,
+     "physical": 0,
+     "regen": 0
+    },
+    "level": 20,
+    "life": 2490,
+    "limit": 1,
+    "manual": false,
+    "place_us": 600000,
+    "rearm_pct": 0,
+    "rearm_us": 0,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "unmapped",
+   "supports": [],
+   "variant": "cast_speed_per_totem"
   },
   {
    "deployer": "ShockwaveTotemPlayer",
@@ -2957,6 +4771,93 @@
      "pob": 1
     },
     {
+     "engine": "3113",
+     "field": "totem life",
+     "match": true,
+     "note": "",
+     "pob": 3113
+    },
+    {
+     "engine": "3003/250",
+     "field": "totem duration s",
+     "match": true,
+     "note": "",
+     "pob": 12.012
+    },
+    {
+     "engine": "1",
+     "field": "placement time ratio to the base variant",
+     "match": true,
+     "note": "",
+     "pob": 1.0
+    }
+   ],
+   "level": 20,
+   "plan": {
+    "arming_us": 0,
+    "cooldown_us": 0,
+    "duration_us": 12012000,
+    "guard": {
+     "chaos": 35,
+     "elemental": 75,
+     "maximum": 0,
+     "physical": 0,
+     "regen": 0
+    },
+    "level": 20,
+    "life": 3113,
+    "limit": 1,
+    "manual": false,
+    "place_us": 600000,
+    "rearm_pct": 0,
+    "rearm_us": 0,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "ok",
+   "supports": [],
+   "variant": "totem_life"
+  },
+  {
+   "deployer": "ShockwaveTotemPlayer",
+   "dps": "1287/238",
+   "fields": [
+    {
+     "engine": "9009/1000",
+     "field": "child AverageDamage (one use, hit chance included)",
+     "match": true,
+     "note": "PoB rounds damage range ends",
+     "pob": 8.925
+    },
+    {
+     "engine": "500/833",
+     "field": "child Speed (uses per second)",
+     "match": true,
+     "note": "",
+     "pob": 0.6
+    },
+    {
+     "engine": "1287/238",
+     "field": "child TotalDPS (one totem)",
+     "match": true,
+     "note": "",
+     "pob": 5.355
+    },
+    {
+     "engine": "1",
+     "field": "totem limit",
+     "match": true,
+     "note": "",
+     "pob": 1
+    },
+    {
+     "engine": "2490",
+     "field": "totem life",
+     "match": true,
+     "note": "",
+     "pob": 2490
+    },
+    {
      "engine": "3003/250",
      "field": "totem duration s",
      "match": true,
@@ -2974,15 +4875,22 @@
    "level": 20,
    "plan": {
     "arming_us": 0,
-    "child_speed_pct": 100,
     "cooldown_us": 0,
     "duration_us": 12012000,
+    "guard": {
+     "chaos": 35,
+     "elemental": 75,
+     "maximum": 0,
+     "physical": 0,
+     "regen": 0
+    },
+    "level": 20,
+    "life": 2490,
     "limit": 1,
     "manual": false,
     "place_us": 333334,
     "rearm_pct": 0,
     "rearm_us": 0,
-    "repeats": 0,
     "stored_uses": 1,
     "throws": 1
    },
@@ -3029,6 +4937,13 @@
      "pob": 1
     },
     {
+     "engine": "53",
+     "field": "totem life",
+     "match": true,
+     "note": "",
+     "pob": 53
+    },
+    {
      "engine": "3003/250",
      "field": "totem duration s",
      "match": true,
@@ -3046,15 +4961,22 @@
    "level": 1,
    "plan": {
     "arming_us": 0,
-    "child_speed_pct": 100,
     "cooldown_us": 0,
     "duration_us": 12012000,
+    "guard": {
+     "chaos": 0,
+     "elemental": 0,
+     "maximum": 0,
+     "physical": 0,
+     "regen": 0
+    },
+    "level": 1,
+    "life": 53,
     "limit": 1,
     "manual": false,
     "place_us": 1000000,
     "rearm_pct": 0,
     "rearm_us": 0,
-    "repeats": 0,
     "stored_uses": 1,
     "throws": 1
    },
@@ -3095,6 +5017,13 @@
      "pob": 1
     },
     {
+     "engine": "53",
+     "field": "totem life",
+     "match": true,
+     "note": "",
+     "pob": 53
+    },
+    {
      "engine": "3003/250",
      "field": "totem duration s",
      "match": true,
@@ -3112,15 +5041,22 @@
    "level": 1,
    "plan": {
     "arming_us": 0,
-    "child_speed_pct": 100,
     "cooldown_us": 0,
     "duration_us": 12012000,
+    "guard": {
+     "chaos": 0,
+     "elemental": 0,
+     "maximum": 0,
+     "physical": 0,
+     "regen": 0
+    },
+    "level": 1,
+    "life": 53,
     "limit": 1,
     "manual": false,
     "place_us": 1000000,
     "rearm_pct": 0,
     "rearm_us": 0,
-    "repeats": 0,
     "stored_uses": 1,
     "throws": 1
    },
@@ -3161,6 +5097,13 @@
      "pob": 2
     },
     {
+     "engine": "53",
+     "field": "totem life",
+     "match": true,
+     "note": "",
+     "pob": 53
+    },
+    {
      "engine": "3003/250",
      "field": "totem duration s",
      "match": true,
@@ -3178,15 +5121,22 @@
    "level": 1,
    "plan": {
     "arming_us": 0,
-    "child_speed_pct": 100,
     "cooldown_us": 0,
     "duration_us": 12012000,
+    "guard": {
+     "chaos": 0,
+     "elemental": 0,
+     "maximum": 0,
+     "physical": 0,
+     "regen": 0
+    },
+    "level": 1,
+    "life": 53,
     "limit": 2,
     "manual": false,
     "place_us": 1000000,
     "rearm_pct": 0,
     "rearm_us": 0,
-    "repeats": 0,
     "stored_uses": 1,
     "throws": 1
    },
@@ -3227,6 +5177,13 @@
      "pob": 1
     },
     {
+     "engine": "53",
+     "field": "totem life",
+     "match": true,
+     "note": "",
+     "pob": 53
+    },
+    {
      "engine": "3003/250",
      "field": "totem duration s",
      "match": true,
@@ -3244,15 +5201,22 @@
    "level": 1,
    "plan": {
     "arming_us": 0,
-    "child_speed_pct": 100,
     "cooldown_us": 0,
     "duration_us": 12012000,
+    "guard": {
+     "chaos": 0,
+     "elemental": 0,
+     "maximum": 0,
+     "physical": 0,
+     "regen": 0
+    },
+    "level": 1,
+    "life": 53,
     "limit": 1,
     "manual": false,
     "place_us": 826447,
     "rearm_pct": 0,
     "rearm_us": 0,
-    "repeats": 0,
     "stored_uses": 1,
     "throws": 1
    },
@@ -3293,6 +5257,13 @@
      "pob": 1
     },
     {
+     "engine": "53",
+     "field": "totem life",
+     "match": true,
+     "note": "",
+     "pob": 53
+    },
+    {
      "engine": "15609/1000",
      "field": "totem duration s",
      "match": true,
@@ -3310,21 +5281,184 @@
    "level": 1,
    "plan": {
     "arming_us": 0,
-    "child_speed_pct": 100,
     "cooldown_us": 0,
     "duration_us": 15609000,
+    "guard": {
+     "chaos": 0,
+     "elemental": 0,
+     "maximum": 0,
+     "physical": 0,
+     "regen": 0
+    },
+    "level": 1,
+    "life": 53,
     "limit": 1,
     "manual": false,
     "place_us": 1000000,
     "rearm_pct": 0,
     "rearm_us": 0,
-    "repeats": 0,
     "stored_uses": 1,
     "throws": 1
    },
    "status": "ok",
    "supports": [],
    "variant": "duration"
+  },
+  {
+   "deployer": "SiegeBallistaPlayer",
+   "dps": "1071/500",
+   "fields": [
+    {
+     "engine": "1071/400",
+     "field": "child AverageDamage (one use, hit chance included)",
+     "match": true,
+     "note": "PoB rounds damage range ends",
+     "pob": 2.625
+    },
+    {
+     "engine": "2/5",
+     "field": "child Speed (uses per second)",
+     "match": true,
+     "note": "",
+     "pob": 0.4
+    },
+    {
+     "engine": "1071/1000",
+     "field": "child TotalDPS (one totem)",
+     "match": true,
+     "note": "",
+     "pob": 1.05
+    },
+    {
+     "engine": "2",
+     "field": "totem limit",
+     "match": true,
+     "note": "",
+     "pob": 2
+    },
+    {
+     "engine": "53",
+     "field": "totem life",
+     "match": true,
+     "note": "",
+     "pob": 53
+    },
+    {
+     "engine": "3003/250",
+     "field": "totem duration s",
+     "match": true,
+     "note": "",
+     "pob": 12.012
+    },
+    {
+     "engine": "1",
+     "field": "placement time ratio to the base variant",
+     "match": true,
+     "note": "",
+     "pob": 1.0
+    }
+   ],
+   "level": 1,
+   "plan": {
+    "arming_us": 0,
+    "cooldown_us": 0,
+    "duration_us": 12012000,
+    "guard": {
+     "chaos": 0,
+     "elemental": 0,
+     "maximum": 0,
+     "physical": 0,
+     "regen": 0
+    },
+    "level": 1,
+    "life": 53,
+    "limit": 2,
+    "manual": false,
+    "place_us": 1000000,
+    "rearm_pct": 0,
+    "rearm_us": 0,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "ok",
+   "supports": [],
+   "variant": "ballista_limit"
+  },
+  {
+   "deployer": "SiegeBallistaPlayer",
+   "dps": "892500/793651",
+   "fields": [
+    {
+     "engine": null,
+     "field": "unmapped",
+     "match": null,
+     "note": "PoB does not read this line: no oracle row",
+     "pob": null
+    }
+   ],
+   "level": 1,
+   "plan": {
+    "arming_us": 0,
+    "cooldown_us": 0,
+    "duration_us": 12012000,
+    "guard": {
+     "chaos": 0,
+     "elemental": 0,
+     "maximum": 0,
+     "physical": 0,
+     "regen": 0
+    },
+    "level": 1,
+    "life": 53,
+    "limit": 1,
+    "manual": false,
+    "place_us": 1000000,
+    "rearm_pct": 0,
+    "rearm_us": 0,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "unmapped",
+   "supports": [],
+   "variant": "attack_speed_per_totem"
+  },
+  {
+   "deployer": "SiegeBallistaPlayer",
+   "dps": "1071/1000",
+   "fields": [
+    {
+     "engine": null,
+     "field": "unmapped",
+     "match": null,
+     "note": "PoB does not read this line: no oracle row",
+     "pob": null
+    }
+   ],
+   "level": 1,
+   "plan": {
+    "arming_us": 0,
+    "cooldown_us": 0,
+    "duration_us": 12012000,
+    "guard": {
+     "chaos": 0,
+     "elemental": 0,
+     "maximum": 0,
+     "physical": 0,
+     "regen": 0
+    },
+    "level": 1,
+    "life": 53,
+    "limit": 1,
+    "manual": false,
+    "place_us": 1000000,
+    "rearm_pct": 0,
+    "rearm_us": 0,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "unmapped",
+   "supports": [],
+   "variant": "cast_speed_per_totem"
   },
   {
    "deployer": "SiegeBallistaPlayer",
@@ -3359,6 +5493,93 @@
      "pob": 1
     },
     {
+     "engine": "66",
+     "field": "totem life",
+     "match": true,
+     "note": "",
+     "pob": 66
+    },
+    {
+     "engine": "3003/250",
+     "field": "totem duration s",
+     "match": true,
+     "note": "",
+     "pob": 12.012
+    },
+    {
+     "engine": "1",
+     "field": "placement time ratio to the base variant",
+     "match": true,
+     "note": "",
+     "pob": 1.0
+    }
+   ],
+   "level": 1,
+   "plan": {
+    "arming_us": 0,
+    "cooldown_us": 0,
+    "duration_us": 12012000,
+    "guard": {
+     "chaos": 0,
+     "elemental": 0,
+     "maximum": 0,
+     "physical": 0,
+     "regen": 0
+    },
+    "level": 1,
+    "life": 66,
+    "limit": 1,
+    "manual": false,
+    "place_us": 1000000,
+    "rearm_pct": 0,
+    "rearm_us": 0,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "ok",
+   "supports": [],
+   "variant": "totem_life"
+  },
+  {
+   "deployer": "SiegeBallistaPlayer",
+   "dps": "1071/1000",
+   "fields": [
+    {
+     "engine": "1071/400",
+     "field": "child AverageDamage (one use, hit chance included)",
+     "match": true,
+     "note": "PoB rounds damage range ends",
+     "pob": 2.625
+    },
+    {
+     "engine": "2/5",
+     "field": "child Speed (uses per second)",
+     "match": true,
+     "note": "",
+     "pob": 0.4
+    },
+    {
+     "engine": "1071/1000",
+     "field": "child TotalDPS (one totem)",
+     "match": true,
+     "note": "",
+     "pob": 1.05
+    },
+    {
+     "engine": "1",
+     "field": "totem limit",
+     "match": true,
+     "note": "",
+     "pob": 1
+    },
+    {
+     "engine": "53",
+     "field": "totem life",
+     "match": true,
+     "note": "",
+     "pob": 53
+    },
+    {
      "engine": "3003/250",
      "field": "totem duration s",
      "match": true,
@@ -3376,15 +5597,22 @@
    "level": 1,
    "plan": {
     "arming_us": 0,
-    "child_speed_pct": 100,
     "cooldown_us": 0,
     "duration_us": 12012000,
+    "guard": {
+     "chaos": 0,
+     "elemental": 0,
+     "maximum": 0,
+     "physical": 0,
+     "regen": 0
+    },
+    "level": 1,
+    "life": 53,
     "limit": 1,
     "manual": false,
     "place_us": 555556,
     "rearm_pct": 0,
     "rearm_us": 0,
-    "repeats": 0,
     "stored_uses": 1,
     "throws": 1
    },
@@ -3431,6 +5659,13 @@
      "pob": 1
     },
     {
+     "engine": "575",
+     "field": "totem life",
+     "match": true,
+     "note": "",
+     "pob": 575
+    },
+    {
      "engine": "3003/250",
      "field": "totem duration s",
      "match": true,
@@ -3448,15 +5683,22 @@
    "level": 10,
    "plan": {
     "arming_us": 0,
-    "child_speed_pct": 100,
     "cooldown_us": 0,
     "duration_us": 12012000,
+    "guard": {
+     "chaos": 0,
+     "elemental": 0,
+     "maximum": 0,
+     "physical": 0,
+     "regen": 0
+    },
+    "level": 10,
+    "life": 575,
     "limit": 1,
     "manual": false,
     "place_us": 1000000,
     "rearm_pct": 0,
     "rearm_us": 0,
-    "repeats": 0,
     "stored_uses": 1,
     "throws": 1
    },
@@ -3497,6 +5739,13 @@
      "pob": 1
     },
     {
+     "engine": "575",
+     "field": "totem life",
+     "match": true,
+     "note": "",
+     "pob": 575
+    },
+    {
      "engine": "3003/250",
      "field": "totem duration s",
      "match": true,
@@ -3514,15 +5763,22 @@
    "level": 10,
    "plan": {
     "arming_us": 0,
-    "child_speed_pct": 100,
     "cooldown_us": 0,
     "duration_us": 12012000,
+    "guard": {
+     "chaos": 0,
+     "elemental": 0,
+     "maximum": 0,
+     "physical": 0,
+     "regen": 0
+    },
+    "level": 10,
+    "life": 575,
     "limit": 1,
     "manual": false,
     "place_us": 1000000,
     "rearm_pct": 0,
     "rearm_us": 0,
-    "repeats": 0,
     "stored_uses": 1,
     "throws": 1
    },
@@ -3563,6 +5819,13 @@
      "pob": 2
     },
     {
+     "engine": "575",
+     "field": "totem life",
+     "match": true,
+     "note": "",
+     "pob": 575
+    },
+    {
      "engine": "3003/250",
      "field": "totem duration s",
      "match": true,
@@ -3580,15 +5843,22 @@
    "level": 10,
    "plan": {
     "arming_us": 0,
-    "child_speed_pct": 100,
     "cooldown_us": 0,
     "duration_us": 12012000,
+    "guard": {
+     "chaos": 0,
+     "elemental": 0,
+     "maximum": 0,
+     "physical": 0,
+     "regen": 0
+    },
+    "level": 10,
+    "life": 575,
     "limit": 2,
     "manual": false,
     "place_us": 1000000,
     "rearm_pct": 0,
     "rearm_us": 0,
-    "repeats": 0,
     "stored_uses": 1,
     "throws": 1
    },
@@ -3629,6 +5899,13 @@
      "pob": 1
     },
     {
+     "engine": "575",
+     "field": "totem life",
+     "match": true,
+     "note": "",
+     "pob": 575
+    },
+    {
      "engine": "3003/250",
      "field": "totem duration s",
      "match": true,
@@ -3646,15 +5923,22 @@
    "level": 10,
    "plan": {
     "arming_us": 0,
-    "child_speed_pct": 100,
     "cooldown_us": 0,
     "duration_us": 12012000,
+    "guard": {
+     "chaos": 0,
+     "elemental": 0,
+     "maximum": 0,
+     "physical": 0,
+     "regen": 0
+    },
+    "level": 10,
+    "life": 575,
     "limit": 1,
     "manual": false,
     "place_us": 826447,
     "rearm_pct": 0,
     "rearm_us": 0,
-    "repeats": 0,
     "stored_uses": 1,
     "throws": 1
    },
@@ -3695,6 +5979,13 @@
      "pob": 1
     },
     {
+     "engine": "575",
+     "field": "totem life",
+     "match": true,
+     "note": "",
+     "pob": 575
+    },
+    {
      "engine": "15609/1000",
      "field": "totem duration s",
      "match": true,
@@ -3712,21 +6003,184 @@
    "level": 10,
    "plan": {
     "arming_us": 0,
-    "child_speed_pct": 100,
     "cooldown_us": 0,
     "duration_us": 15609000,
+    "guard": {
+     "chaos": 0,
+     "elemental": 0,
+     "maximum": 0,
+     "physical": 0,
+     "regen": 0
+    },
+    "level": 10,
+    "life": 575,
     "limit": 1,
     "manual": false,
     "place_us": 1000000,
     "rearm_pct": 0,
     "rearm_us": 0,
-    "repeats": 0,
     "stored_uses": 1,
     "throws": 1
    },
    "status": "ok",
    "supports": [],
    "variant": "duration"
+  },
+  {
+   "deployer": "SiegeBallistaPlayer",
+   "dps": "20349/5000",
+   "fields": [
+    {
+     "engine": "20349/4000",
+     "field": "child AverageDamage (one use, hit chance included)",
+     "match": true,
+     "note": "PoB rounds damage range ends",
+     "pob": 5.25
+    },
+    {
+     "engine": "2/5",
+     "field": "child Speed (uses per second)",
+     "match": true,
+     "note": "",
+     "pob": 0.4
+    },
+    {
+     "engine": "20349/10000",
+     "field": "child TotalDPS (one totem)",
+     "match": true,
+     "note": "",
+     "pob": 2.1
+    },
+    {
+     "engine": "2",
+     "field": "totem limit",
+     "match": true,
+     "note": "",
+     "pob": 2
+    },
+    {
+     "engine": "575",
+     "field": "totem life",
+     "match": true,
+     "note": "",
+     "pob": 575
+    },
+    {
+     "engine": "3003/250",
+     "field": "totem duration s",
+     "match": true,
+     "note": "",
+     "pob": 12.012
+    },
+    {
+     "engine": "1",
+     "field": "placement time ratio to the base variant",
+     "match": true,
+     "note": "",
+     "pob": 1.0
+    }
+   ],
+   "level": 10,
+   "plan": {
+    "arming_us": 0,
+    "cooldown_us": 0,
+    "duration_us": 12012000,
+    "guard": {
+     "chaos": 0,
+     "elemental": 0,
+     "maximum": 0,
+     "physical": 0,
+     "regen": 0
+    },
+    "level": 10,
+    "life": 575,
+    "limit": 2,
+    "manual": false,
+    "place_us": 1000000,
+    "rearm_pct": 0,
+    "rearm_us": 0,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "ok",
+   "supports": [],
+   "variant": "ballista_limit"
+  },
+  {
+   "deployer": "SiegeBallistaPlayer",
+   "dps": "1695750/793651",
+   "fields": [
+    {
+     "engine": null,
+     "field": "unmapped",
+     "match": null,
+     "note": "PoB does not read this line: no oracle row",
+     "pob": null
+    }
+   ],
+   "level": 10,
+   "plan": {
+    "arming_us": 0,
+    "cooldown_us": 0,
+    "duration_us": 12012000,
+    "guard": {
+     "chaos": 0,
+     "elemental": 0,
+     "maximum": 0,
+     "physical": 0,
+     "regen": 0
+    },
+    "level": 10,
+    "life": 575,
+    "limit": 1,
+    "manual": false,
+    "place_us": 1000000,
+    "rearm_pct": 0,
+    "rearm_us": 0,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "unmapped",
+   "supports": [],
+   "variant": "attack_speed_per_totem"
+  },
+  {
+   "deployer": "SiegeBallistaPlayer",
+   "dps": "20349/10000",
+   "fields": [
+    {
+     "engine": null,
+     "field": "unmapped",
+     "match": null,
+     "note": "PoB does not read this line: no oracle row",
+     "pob": null
+    }
+   ],
+   "level": 10,
+   "plan": {
+    "arming_us": 0,
+    "cooldown_us": 0,
+    "duration_us": 12012000,
+    "guard": {
+     "chaos": 0,
+     "elemental": 0,
+     "maximum": 0,
+     "physical": 0,
+     "regen": 0
+    },
+    "level": 10,
+    "life": 575,
+    "limit": 1,
+    "manual": false,
+    "place_us": 1000000,
+    "rearm_pct": 0,
+    "rearm_us": 0,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "unmapped",
+   "supports": [],
+   "variant": "cast_speed_per_totem"
   },
   {
    "deployer": "SiegeBallistaPlayer",
@@ -3761,6 +6215,93 @@
      "pob": 1
     },
     {
+     "engine": "719",
+     "field": "totem life",
+     "match": true,
+     "note": "",
+     "pob": 719
+    },
+    {
+     "engine": "3003/250",
+     "field": "totem duration s",
+     "match": true,
+     "note": "",
+     "pob": 12.012
+    },
+    {
+     "engine": "1",
+     "field": "placement time ratio to the base variant",
+     "match": true,
+     "note": "",
+     "pob": 1.0
+    }
+   ],
+   "level": 10,
+   "plan": {
+    "arming_us": 0,
+    "cooldown_us": 0,
+    "duration_us": 12012000,
+    "guard": {
+     "chaos": 0,
+     "elemental": 0,
+     "maximum": 0,
+     "physical": 0,
+     "regen": 0
+    },
+    "level": 10,
+    "life": 719,
+    "limit": 1,
+    "manual": false,
+    "place_us": 1000000,
+    "rearm_pct": 0,
+    "rearm_us": 0,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "ok",
+   "supports": [],
+   "variant": "totem_life"
+  },
+  {
+   "deployer": "SiegeBallistaPlayer",
+   "dps": "20349/10000",
+   "fields": [
+    {
+     "engine": "20349/4000",
+     "field": "child AverageDamage (one use, hit chance included)",
+     "match": true,
+     "note": "PoB rounds damage range ends",
+     "pob": 5.25
+    },
+    {
+     "engine": "2/5",
+     "field": "child Speed (uses per second)",
+     "match": true,
+     "note": "",
+     "pob": 0.4
+    },
+    {
+     "engine": "20349/10000",
+     "field": "child TotalDPS (one totem)",
+     "match": true,
+     "note": "",
+     "pob": 2.1
+    },
+    {
+     "engine": "1",
+     "field": "totem limit",
+     "match": true,
+     "note": "",
+     "pob": 1
+    },
+    {
+     "engine": "575",
+     "field": "totem life",
+     "match": true,
+     "note": "",
+     "pob": 575
+    },
+    {
      "engine": "3003/250",
      "field": "totem duration s",
      "match": true,
@@ -3778,15 +6319,22 @@
    "level": 10,
    "plan": {
     "arming_us": 0,
-    "child_speed_pct": 100,
     "cooldown_us": 0,
     "duration_us": 12012000,
+    "guard": {
+     "chaos": 0,
+     "elemental": 0,
+     "maximum": 0,
+     "physical": 0,
+     "regen": 0
+    },
+    "level": 10,
+    "life": 575,
     "limit": 1,
     "manual": false,
     "place_us": 555556,
     "rearm_pct": 0,
     "rearm_us": 0,
-    "repeats": 0,
     "stored_uses": 1,
     "throws": 1
    },
@@ -3833,6 +6381,13 @@
      "pob": 1
     },
     {
+     "engine": "1618",
+     "field": "totem life",
+     "match": true,
+     "note": "",
+     "pob": 1618
+    },
+    {
      "engine": "3003/250",
      "field": "totem duration s",
      "match": true,
@@ -3850,15 +6405,22 @@
    "level": 20,
    "plan": {
     "arming_us": 0,
-    "child_speed_pct": 100,
     "cooldown_us": 0,
     "duration_us": 12012000,
+    "guard": {
+     "chaos": 35,
+     "elemental": 75,
+     "maximum": 0,
+     "physical": 0,
+     "regen": 0
+    },
+    "level": 20,
+    "life": 1618,
     "limit": 1,
     "manual": false,
     "place_us": 1000000,
     "rearm_pct": 0,
     "rearm_us": 0,
-    "repeats": 0,
     "stored_uses": 1,
     "throws": 1
    },
@@ -3899,6 +6461,13 @@
      "pob": 1
     },
     {
+     "engine": "1618",
+     "field": "totem life",
+     "match": true,
+     "note": "",
+     "pob": 1618
+    },
+    {
      "engine": "3003/250",
      "field": "totem duration s",
      "match": true,
@@ -3916,15 +6485,22 @@
    "level": 20,
    "plan": {
     "arming_us": 0,
-    "child_speed_pct": 100,
     "cooldown_us": 0,
     "duration_us": 12012000,
+    "guard": {
+     "chaos": 35,
+     "elemental": 75,
+     "maximum": 0,
+     "physical": 0,
+     "regen": 0
+    },
+    "level": 20,
+    "life": 1618,
     "limit": 1,
     "manual": false,
     "place_us": 1000000,
     "rearm_pct": 0,
     "rearm_us": 0,
-    "repeats": 0,
     "stored_uses": 1,
     "throws": 1
    },
@@ -3965,6 +6541,13 @@
      "pob": 2
     },
     {
+     "engine": "1618",
+     "field": "totem life",
+     "match": true,
+     "note": "",
+     "pob": 1618
+    },
+    {
      "engine": "3003/250",
      "field": "totem duration s",
      "match": true,
@@ -3982,15 +6565,22 @@
    "level": 20,
    "plan": {
     "arming_us": 0,
-    "child_speed_pct": 100,
     "cooldown_us": 0,
     "duration_us": 12012000,
+    "guard": {
+     "chaos": 35,
+     "elemental": 75,
+     "maximum": 0,
+     "physical": 0,
+     "regen": 0
+    },
+    "level": 20,
+    "life": 1618,
     "limit": 2,
     "manual": false,
     "place_us": 1000000,
     "rearm_pct": 0,
     "rearm_us": 0,
-    "repeats": 0,
     "stored_uses": 1,
     "throws": 1
    },
@@ -4031,6 +6621,13 @@
      "pob": 1
     },
     {
+     "engine": "1618",
+     "field": "totem life",
+     "match": true,
+     "note": "",
+     "pob": 1618
+    },
+    {
      "engine": "3003/250",
      "field": "totem duration s",
      "match": true,
@@ -4048,15 +6645,22 @@
    "level": 20,
    "plan": {
     "arming_us": 0,
-    "child_speed_pct": 100,
     "cooldown_us": 0,
     "duration_us": 12012000,
+    "guard": {
+     "chaos": 35,
+     "elemental": 75,
+     "maximum": 0,
+     "physical": 0,
+     "regen": 0
+    },
+    "level": 20,
+    "life": 1618,
     "limit": 1,
     "manual": false,
     "place_us": 826447,
     "rearm_pct": 0,
     "rearm_us": 0,
-    "repeats": 0,
     "stored_uses": 1,
     "throws": 1
    },
@@ -4097,6 +6701,13 @@
      "pob": 1
     },
     {
+     "engine": "1618",
+     "field": "totem life",
+     "match": true,
+     "note": "",
+     "pob": 1618
+    },
+    {
      "engine": "15609/1000",
      "field": "totem duration s",
      "match": true,
@@ -4114,21 +6725,184 @@
    "level": 20,
    "plan": {
     "arming_us": 0,
-    "child_speed_pct": 100,
     "cooldown_us": 0,
     "duration_us": 15609000,
+    "guard": {
+     "chaos": 35,
+     "elemental": 75,
+     "maximum": 0,
+     "physical": 0,
+     "regen": 0
+    },
+    "level": 20,
+    "life": 1618,
     "limit": 1,
     "manual": false,
     "place_us": 1000000,
     "rearm_pct": 0,
     "rearm_us": 0,
-    "repeats": 0,
     "stored_uses": 1,
     "throws": 1
    },
    "status": "ok",
    "supports": [],
    "variant": "duration"
+  },
+  {
+   "deployer": "SiegeBallistaPlayer",
+   "dps": "31059/5000",
+   "fields": [
+    {
+     "engine": "31059/4000",
+     "field": "child AverageDamage (one use, hit chance included)",
+     "match": true,
+     "note": "PoB rounds damage range ends",
+     "pob": 7.875
+    },
+    {
+     "engine": "2/5",
+     "field": "child Speed (uses per second)",
+     "match": true,
+     "note": "",
+     "pob": 0.4
+    },
+    {
+     "engine": "31059/10000",
+     "field": "child TotalDPS (one totem)",
+     "match": true,
+     "note": "",
+     "pob": 3.15
+    },
+    {
+     "engine": "2",
+     "field": "totem limit",
+     "match": true,
+     "note": "",
+     "pob": 2
+    },
+    {
+     "engine": "1618",
+     "field": "totem life",
+     "match": true,
+     "note": "",
+     "pob": 1618
+    },
+    {
+     "engine": "3003/250",
+     "field": "totem duration s",
+     "match": true,
+     "note": "",
+     "pob": 12.012
+    },
+    {
+     "engine": "1",
+     "field": "placement time ratio to the base variant",
+     "match": true,
+     "note": "",
+     "pob": 1.0
+    }
+   ],
+   "level": 20,
+   "plan": {
+    "arming_us": 0,
+    "cooldown_us": 0,
+    "duration_us": 12012000,
+    "guard": {
+     "chaos": 35,
+     "elemental": 75,
+     "maximum": 0,
+     "physical": 0,
+     "regen": 0
+    },
+    "level": 20,
+    "life": 1618,
+    "limit": 2,
+    "manual": false,
+    "place_us": 1000000,
+    "rearm_pct": 0,
+    "rearm_us": 0,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "ok",
+   "supports": [],
+   "variant": "ballista_limit"
+  },
+  {
+   "deployer": "SiegeBallistaPlayer",
+   "dps": "2588250/793651",
+   "fields": [
+    {
+     "engine": null,
+     "field": "unmapped",
+     "match": null,
+     "note": "PoB does not read this line: no oracle row",
+     "pob": null
+    }
+   ],
+   "level": 20,
+   "plan": {
+    "arming_us": 0,
+    "cooldown_us": 0,
+    "duration_us": 12012000,
+    "guard": {
+     "chaos": 35,
+     "elemental": 75,
+     "maximum": 0,
+     "physical": 0,
+     "regen": 0
+    },
+    "level": 20,
+    "life": 1618,
+    "limit": 1,
+    "manual": false,
+    "place_us": 1000000,
+    "rearm_pct": 0,
+    "rearm_us": 0,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "unmapped",
+   "supports": [],
+   "variant": "attack_speed_per_totem"
+  },
+  {
+   "deployer": "SiegeBallistaPlayer",
+   "dps": "31059/10000",
+   "fields": [
+    {
+     "engine": null,
+     "field": "unmapped",
+     "match": null,
+     "note": "PoB does not read this line: no oracle row",
+     "pob": null
+    }
+   ],
+   "level": 20,
+   "plan": {
+    "arming_us": 0,
+    "cooldown_us": 0,
+    "duration_us": 12012000,
+    "guard": {
+     "chaos": 35,
+     "elemental": 75,
+     "maximum": 0,
+     "physical": 0,
+     "regen": 0
+    },
+    "level": 20,
+    "life": 1618,
+    "limit": 1,
+    "manual": false,
+    "place_us": 1000000,
+    "rearm_pct": 0,
+    "rearm_us": 0,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "unmapped",
+   "supports": [],
+   "variant": "cast_speed_per_totem"
   },
   {
    "deployer": "SiegeBallistaPlayer",
@@ -4163,6 +6937,93 @@
      "pob": 1
     },
     {
+     "engine": "2023",
+     "field": "totem life",
+     "match": true,
+     "note": "",
+     "pob": 2023
+    },
+    {
+     "engine": "3003/250",
+     "field": "totem duration s",
+     "match": true,
+     "note": "",
+     "pob": 12.012
+    },
+    {
+     "engine": "1",
+     "field": "placement time ratio to the base variant",
+     "match": true,
+     "note": "",
+     "pob": 1.0
+    }
+   ],
+   "level": 20,
+   "plan": {
+    "arming_us": 0,
+    "cooldown_us": 0,
+    "duration_us": 12012000,
+    "guard": {
+     "chaos": 35,
+     "elemental": 75,
+     "maximum": 0,
+     "physical": 0,
+     "regen": 0
+    },
+    "level": 20,
+    "life": 2023,
+    "limit": 1,
+    "manual": false,
+    "place_us": 1000000,
+    "rearm_pct": 0,
+    "rearm_us": 0,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "ok",
+   "supports": [],
+   "variant": "totem_life"
+  },
+  {
+   "deployer": "SiegeBallistaPlayer",
+   "dps": "31059/10000",
+   "fields": [
+    {
+     "engine": "31059/4000",
+     "field": "child AverageDamage (one use, hit chance included)",
+     "match": true,
+     "note": "PoB rounds damage range ends",
+     "pob": 7.875
+    },
+    {
+     "engine": "2/5",
+     "field": "child Speed (uses per second)",
+     "match": true,
+     "note": "",
+     "pob": 0.4
+    },
+    {
+     "engine": "31059/10000",
+     "field": "child TotalDPS (one totem)",
+     "match": true,
+     "note": "",
+     "pob": 3.15
+    },
+    {
+     "engine": "1",
+     "field": "totem limit",
+     "match": true,
+     "note": "",
+     "pob": 1
+    },
+    {
+     "engine": "1618",
+     "field": "totem life",
+     "match": true,
+     "note": "",
+     "pob": 1618
+    },
+    {
      "engine": "3003/250",
      "field": "totem duration s",
      "match": true,
@@ -4180,15 +7041,22 @@
    "level": 20,
    "plan": {
     "arming_us": 0,
-    "child_speed_pct": 100,
     "cooldown_us": 0,
     "duration_us": 12012000,
+    "guard": {
+     "chaos": 35,
+     "elemental": 75,
+     "maximum": 0,
+     "physical": 0,
+     "regen": 0
+    },
+    "level": 20,
+    "life": 1618,
     "limit": 1,
     "manual": false,
     "place_us": 555556,
     "rearm_pct": 0,
     "rearm_us": 0,
-    "repeats": 0,
     "stored_uses": 1,
     "throws": 1
    },
@@ -4235,6 +7103,13 @@
      "pob": 1
     },
     {
+     "engine": "53",
+     "field": "totem life",
+     "match": true,
+     "note": "",
+     "pob": 53
+    },
+    {
      "engine": "3003/250",
      "field": "totem duration s",
      "match": true,
@@ -4252,15 +7127,22 @@
    "level": 1,
    "plan": {
     "arming_us": 0,
-    "child_speed_pct": 100,
     "cooldown_us": 0,
     "duration_us": 12012000,
+    "guard": {
+     "chaos": 0,
+     "elemental": 0,
+     "maximum": 0,
+     "physical": 0,
+     "regen": 0
+    },
+    "level": 1,
+    "life": 53,
     "limit": 1,
     "manual": false,
     "place_us": 1000000,
     "rearm_pct": 0,
     "rearm_us": 0,
-    "repeats": 0,
     "stored_uses": 1,
     "throws": 1
    },
@@ -4301,6 +7183,13 @@
      "pob": 1
     },
     {
+     "engine": "53",
+     "field": "totem life",
+     "match": true,
+     "note": "",
+     "pob": 53
+    },
+    {
      "engine": "3003/250",
      "field": "totem duration s",
      "match": true,
@@ -4318,15 +7207,22 @@
    "level": 1,
    "plan": {
     "arming_us": 0,
-    "child_speed_pct": 100,
     "cooldown_us": 0,
     "duration_us": 12012000,
+    "guard": {
+     "chaos": 0,
+     "elemental": 0,
+     "maximum": 0,
+     "physical": 0,
+     "regen": 0
+    },
+    "level": 1,
+    "life": 53,
     "limit": 1,
     "manual": false,
     "place_us": 1000000,
     "rearm_pct": 0,
     "rearm_us": 0,
-    "repeats": 0,
     "stored_uses": 1,
     "throws": 1
    },
@@ -4367,6 +7263,13 @@
      "pob": 2
     },
     {
+     "engine": "53",
+     "field": "totem life",
+     "match": true,
+     "note": "",
+     "pob": 53
+    },
+    {
      "engine": "3003/250",
      "field": "totem duration s",
      "match": true,
@@ -4384,15 +7287,22 @@
    "level": 1,
    "plan": {
     "arming_us": 0,
-    "child_speed_pct": 100,
     "cooldown_us": 0,
     "duration_us": 12012000,
+    "guard": {
+     "chaos": 0,
+     "elemental": 0,
+     "maximum": 0,
+     "physical": 0,
+     "regen": 0
+    },
+    "level": 1,
+    "life": 53,
     "limit": 2,
     "manual": false,
     "place_us": 1000000,
     "rearm_pct": 0,
     "rearm_us": 0,
-    "repeats": 0,
     "stored_uses": 1,
     "throws": 1
    },
@@ -4433,6 +7343,13 @@
      "pob": 1
     },
     {
+     "engine": "53",
+     "field": "totem life",
+     "match": true,
+     "note": "",
+     "pob": 53
+    },
+    {
      "engine": "3003/250",
      "field": "totem duration s",
      "match": true,
@@ -4450,15 +7367,22 @@
    "level": 1,
    "plan": {
     "arming_us": 0,
-    "child_speed_pct": 100,
     "cooldown_us": 0,
     "duration_us": 12012000,
+    "guard": {
+     "chaos": 0,
+     "elemental": 0,
+     "maximum": 0,
+     "physical": 0,
+     "regen": 0
+    },
+    "level": 1,
+    "life": 53,
     "limit": 1,
     "manual": false,
     "place_us": 826447,
     "rearm_pct": 0,
     "rearm_us": 0,
-    "repeats": 0,
     "stored_uses": 1,
     "throws": 1
    },
@@ -4499,6 +7423,13 @@
      "pob": 1
     },
     {
+     "engine": "53",
+     "field": "totem life",
+     "match": true,
+     "note": "",
+     "pob": 53
+    },
+    {
      "engine": "15609/1000",
      "field": "totem duration s",
      "match": true,
@@ -4516,21 +7447,184 @@
    "level": 1,
    "plan": {
     "arming_us": 0,
-    "child_speed_pct": 100,
     "cooldown_us": 0,
     "duration_us": 15609000,
+    "guard": {
+     "chaos": 0,
+     "elemental": 0,
+     "maximum": 0,
+     "physical": 0,
+     "regen": 0
+    },
+    "level": 1,
+    "life": 53,
     "limit": 1,
     "manual": false,
     "place_us": 1000000,
     "rearm_pct": 0,
     "rearm_us": 0,
-    "repeats": 0,
     "stored_uses": 1,
     "throws": 1
    },
    "status": "ok",
    "supports": [],
    "variant": "duration"
+  },
+  {
+   "deployer": "ArtilleryBallistaPlayer",
+   "dps": "3213/2500",
+   "fields": [
+    {
+     "engine": "3213/2000",
+     "field": "child AverageDamage (one use, hit chance included)",
+     "match": true,
+     "note": "PoB rounds damage range ends",
+     "pob": 1.575
+    },
+    {
+     "engine": "2/5",
+     "field": "child Speed (uses per second)",
+     "match": true,
+     "note": "",
+     "pob": 0.4
+    },
+    {
+     "engine": "3213/5000",
+     "field": "child TotalDPS (one totem)",
+     "match": true,
+     "note": "",
+     "pob": 0.63
+    },
+    {
+     "engine": "2",
+     "field": "totem limit",
+     "match": true,
+     "note": "",
+     "pob": 2
+    },
+    {
+     "engine": "53",
+     "field": "totem life",
+     "match": true,
+     "note": "",
+     "pob": 53
+    },
+    {
+     "engine": "3003/250",
+     "field": "totem duration s",
+     "match": true,
+     "note": "",
+     "pob": 12.012
+    },
+    {
+     "engine": "1",
+     "field": "placement time ratio to the base variant",
+     "match": true,
+     "note": "",
+     "pob": 1.0
+    }
+   ],
+   "level": 1,
+   "plan": {
+    "arming_us": 0,
+    "cooldown_us": 0,
+    "duration_us": 12012000,
+    "guard": {
+     "chaos": 0,
+     "elemental": 0,
+     "maximum": 0,
+     "physical": 0,
+     "regen": 0
+    },
+    "level": 1,
+    "life": 53,
+    "limit": 2,
+    "manual": false,
+    "place_us": 1000000,
+    "rearm_pct": 0,
+    "rearm_us": 0,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "ok",
+   "supports": [],
+   "variant": "ballista_limit"
+  },
+  {
+   "deployer": "ArtilleryBallistaPlayer",
+   "dps": "535500/793651",
+   "fields": [
+    {
+     "engine": null,
+     "field": "unmapped",
+     "match": null,
+     "note": "PoB does not read this line: no oracle row",
+     "pob": null
+    }
+   ],
+   "level": 1,
+   "plan": {
+    "arming_us": 0,
+    "cooldown_us": 0,
+    "duration_us": 12012000,
+    "guard": {
+     "chaos": 0,
+     "elemental": 0,
+     "maximum": 0,
+     "physical": 0,
+     "regen": 0
+    },
+    "level": 1,
+    "life": 53,
+    "limit": 1,
+    "manual": false,
+    "place_us": 1000000,
+    "rearm_pct": 0,
+    "rearm_us": 0,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "unmapped",
+   "supports": [],
+   "variant": "attack_speed_per_totem"
+  },
+  {
+   "deployer": "ArtilleryBallistaPlayer",
+   "dps": "3213/5000",
+   "fields": [
+    {
+     "engine": null,
+     "field": "unmapped",
+     "match": null,
+     "note": "PoB does not read this line: no oracle row",
+     "pob": null
+    }
+   ],
+   "level": 1,
+   "plan": {
+    "arming_us": 0,
+    "cooldown_us": 0,
+    "duration_us": 12012000,
+    "guard": {
+     "chaos": 0,
+     "elemental": 0,
+     "maximum": 0,
+     "physical": 0,
+     "regen": 0
+    },
+    "level": 1,
+    "life": 53,
+    "limit": 1,
+    "manual": false,
+    "place_us": 1000000,
+    "rearm_pct": 0,
+    "rearm_us": 0,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "unmapped",
+   "supports": [],
+   "variant": "cast_speed_per_totem"
   },
   {
    "deployer": "ArtilleryBallistaPlayer",
@@ -4565,6 +7659,93 @@
      "pob": 1
     },
     {
+     "engine": "66",
+     "field": "totem life",
+     "match": true,
+     "note": "",
+     "pob": 66
+    },
+    {
+     "engine": "3003/250",
+     "field": "totem duration s",
+     "match": true,
+     "note": "",
+     "pob": 12.012
+    },
+    {
+     "engine": "1",
+     "field": "placement time ratio to the base variant",
+     "match": true,
+     "note": "",
+     "pob": 1.0
+    }
+   ],
+   "level": 1,
+   "plan": {
+    "arming_us": 0,
+    "cooldown_us": 0,
+    "duration_us": 12012000,
+    "guard": {
+     "chaos": 0,
+     "elemental": 0,
+     "maximum": 0,
+     "physical": 0,
+     "regen": 0
+    },
+    "level": 1,
+    "life": 66,
+    "limit": 1,
+    "manual": false,
+    "place_us": 1000000,
+    "rearm_pct": 0,
+    "rearm_us": 0,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "ok",
+   "supports": [],
+   "variant": "totem_life"
+  },
+  {
+   "deployer": "ArtilleryBallistaPlayer",
+   "dps": "3213/5000",
+   "fields": [
+    {
+     "engine": "3213/2000",
+     "field": "child AverageDamage (one use, hit chance included)",
+     "match": true,
+     "note": "PoB rounds damage range ends",
+     "pob": 1.575
+    },
+    {
+     "engine": "2/5",
+     "field": "child Speed (uses per second)",
+     "match": true,
+     "note": "",
+     "pob": 0.4
+    },
+    {
+     "engine": "3213/5000",
+     "field": "child TotalDPS (one totem)",
+     "match": true,
+     "note": "",
+     "pob": 0.63
+    },
+    {
+     "engine": "1",
+     "field": "totem limit",
+     "match": true,
+     "note": "",
+     "pob": 1
+    },
+    {
+     "engine": "53",
+     "field": "totem life",
+     "match": true,
+     "note": "",
+     "pob": 53
+    },
+    {
      "engine": "3003/250",
      "field": "totem duration s",
      "match": true,
@@ -4582,15 +7763,22 @@
    "level": 1,
    "plan": {
     "arming_us": 0,
-    "child_speed_pct": 100,
     "cooldown_us": 0,
     "duration_us": 12012000,
+    "guard": {
+     "chaos": 0,
+     "elemental": 0,
+     "maximum": 0,
+     "physical": 0,
+     "regen": 0
+    },
+    "level": 1,
+    "life": 53,
     "limit": 1,
     "manual": false,
     "place_us": 555556,
     "rearm_pct": 0,
     "rearm_us": 0,
-    "repeats": 0,
     "stored_uses": 1,
     "throws": 1
    },
@@ -4637,6 +7825,13 @@
      "pob": 1
     },
     {
+     "engine": "575",
+     "field": "totem life",
+     "match": true,
+     "note": "",
+     "pob": 575
+    },
+    {
      "engine": "3003/250",
      "field": "totem duration s",
      "match": true,
@@ -4654,15 +7849,22 @@
    "level": 10,
    "plan": {
     "arming_us": 0,
-    "child_speed_pct": 100,
     "cooldown_us": 0,
     "duration_us": 12012000,
+    "guard": {
+     "chaos": 0,
+     "elemental": 0,
+     "maximum": 0,
+     "physical": 0,
+     "regen": 0
+    },
+    "level": 10,
+    "life": 575,
     "limit": 1,
     "manual": false,
     "place_us": 1000000,
     "rearm_pct": 0,
     "rearm_us": 0,
-    "repeats": 0,
     "stored_uses": 1,
     "throws": 1
    },
@@ -4703,6 +7905,13 @@
      "pob": 1
     },
     {
+     "engine": "575",
+     "field": "totem life",
+     "match": true,
+     "note": "",
+     "pob": 575
+    },
+    {
      "engine": "3003/250",
      "field": "totem duration s",
      "match": true,
@@ -4720,15 +7929,22 @@
    "level": 10,
    "plan": {
     "arming_us": 0,
-    "child_speed_pct": 100,
     "cooldown_us": 0,
     "duration_us": 12012000,
+    "guard": {
+     "chaos": 0,
+     "elemental": 0,
+     "maximum": 0,
+     "physical": 0,
+     "regen": 0
+    },
+    "level": 10,
+    "life": 575,
     "limit": 1,
     "manual": false,
     "place_us": 1000000,
     "rearm_pct": 0,
     "rearm_us": 0,
-    "repeats": 0,
     "stored_uses": 1,
     "throws": 1
    },
@@ -4769,6 +7985,13 @@
      "pob": 2
     },
     {
+     "engine": "575",
+     "field": "totem life",
+     "match": true,
+     "note": "",
+     "pob": 575
+    },
+    {
      "engine": "3003/250",
      "field": "totem duration s",
      "match": true,
@@ -4786,15 +8009,22 @@
    "level": 10,
    "plan": {
     "arming_us": 0,
-    "child_speed_pct": 100,
     "cooldown_us": 0,
     "duration_us": 12012000,
+    "guard": {
+     "chaos": 0,
+     "elemental": 0,
+     "maximum": 0,
+     "physical": 0,
+     "regen": 0
+    },
+    "level": 10,
+    "life": 575,
     "limit": 2,
     "manual": false,
     "place_us": 1000000,
     "rearm_pct": 0,
     "rearm_us": 0,
-    "repeats": 0,
     "stored_uses": 1,
     "throws": 1
    },
@@ -4835,6 +8065,13 @@
      "pob": 1
     },
     {
+     "engine": "575",
+     "field": "totem life",
+     "match": true,
+     "note": "",
+     "pob": 575
+    },
+    {
      "engine": "3003/250",
      "field": "totem duration s",
      "match": true,
@@ -4852,15 +8089,22 @@
    "level": 10,
    "plan": {
     "arming_us": 0,
-    "child_speed_pct": 100,
     "cooldown_us": 0,
     "duration_us": 12012000,
+    "guard": {
+     "chaos": 0,
+     "elemental": 0,
+     "maximum": 0,
+     "physical": 0,
+     "regen": 0
+    },
+    "level": 10,
+    "life": 575,
     "limit": 1,
     "manual": false,
     "place_us": 826447,
     "rearm_pct": 0,
     "rearm_us": 0,
-    "repeats": 0,
     "stored_uses": 1,
     "throws": 1
    },
@@ -4901,6 +8145,13 @@
      "pob": 1
     },
     {
+     "engine": "575",
+     "field": "totem life",
+     "match": true,
+     "note": "",
+     "pob": 575
+    },
+    {
      "engine": "15609/1000",
      "field": "totem duration s",
      "match": true,
@@ -4918,21 +8169,184 @@
    "level": 10,
    "plan": {
     "arming_us": 0,
-    "child_speed_pct": 100,
     "cooldown_us": 0,
     "duration_us": 15609000,
+    "guard": {
+     "chaos": 0,
+     "elemental": 0,
+     "maximum": 0,
+     "physical": 0,
+     "regen": 0
+    },
+    "level": 10,
+    "life": 575,
     "limit": 1,
     "manual": false,
     "place_us": 1000000,
     "rearm_pct": 0,
     "rearm_us": 0,
-    "repeats": 0,
     "stored_uses": 1,
     "throws": 1
    },
    "status": "ok",
    "supports": [],
    "variant": "duration"
+  },
+  {
+   "deployer": "ArtilleryBallistaPlayer",
+   "dps": "6069/2500",
+   "fields": [
+    {
+     "engine": "6069/2000",
+     "field": "child AverageDamage (one use, hit chance included)",
+     "match": true,
+     "note": "PoB rounds damage range ends",
+     "pob": 3.15
+    },
+    {
+     "engine": "2/5",
+     "field": "child Speed (uses per second)",
+     "match": true,
+     "note": "",
+     "pob": 0.4
+    },
+    {
+     "engine": "6069/5000",
+     "field": "child TotalDPS (one totem)",
+     "match": true,
+     "note": "",
+     "pob": 1.26
+    },
+    {
+     "engine": "2",
+     "field": "totem limit",
+     "match": true,
+     "note": "",
+     "pob": 2
+    },
+    {
+     "engine": "575",
+     "field": "totem life",
+     "match": true,
+     "note": "",
+     "pob": 575
+    },
+    {
+     "engine": "3003/250",
+     "field": "totem duration s",
+     "match": true,
+     "note": "",
+     "pob": 12.012
+    },
+    {
+     "engine": "1",
+     "field": "placement time ratio to the base variant",
+     "match": true,
+     "note": "",
+     "pob": 1.0
+    }
+   ],
+   "level": 10,
+   "plan": {
+    "arming_us": 0,
+    "cooldown_us": 0,
+    "duration_us": 12012000,
+    "guard": {
+     "chaos": 0,
+     "elemental": 0,
+     "maximum": 0,
+     "physical": 0,
+     "regen": 0
+    },
+    "level": 10,
+    "life": 575,
+    "limit": 2,
+    "manual": false,
+    "place_us": 1000000,
+    "rearm_pct": 0,
+    "rearm_us": 0,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "ok",
+   "supports": [],
+   "variant": "ballista_limit"
+  },
+  {
+   "deployer": "ArtilleryBallistaPlayer",
+   "dps": "1011500/793651",
+   "fields": [
+    {
+     "engine": null,
+     "field": "unmapped",
+     "match": null,
+     "note": "PoB does not read this line: no oracle row",
+     "pob": null
+    }
+   ],
+   "level": 10,
+   "plan": {
+    "arming_us": 0,
+    "cooldown_us": 0,
+    "duration_us": 12012000,
+    "guard": {
+     "chaos": 0,
+     "elemental": 0,
+     "maximum": 0,
+     "physical": 0,
+     "regen": 0
+    },
+    "level": 10,
+    "life": 575,
+    "limit": 1,
+    "manual": false,
+    "place_us": 1000000,
+    "rearm_pct": 0,
+    "rearm_us": 0,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "unmapped",
+   "supports": [],
+   "variant": "attack_speed_per_totem"
+  },
+  {
+   "deployer": "ArtilleryBallistaPlayer",
+   "dps": "6069/5000",
+   "fields": [
+    {
+     "engine": null,
+     "field": "unmapped",
+     "match": null,
+     "note": "PoB does not read this line: no oracle row",
+     "pob": null
+    }
+   ],
+   "level": 10,
+   "plan": {
+    "arming_us": 0,
+    "cooldown_us": 0,
+    "duration_us": 12012000,
+    "guard": {
+     "chaos": 0,
+     "elemental": 0,
+     "maximum": 0,
+     "physical": 0,
+     "regen": 0
+    },
+    "level": 10,
+    "life": 575,
+    "limit": 1,
+    "manual": false,
+    "place_us": 1000000,
+    "rearm_pct": 0,
+    "rearm_us": 0,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "unmapped",
+   "supports": [],
+   "variant": "cast_speed_per_totem"
   },
   {
    "deployer": "ArtilleryBallistaPlayer",
@@ -4967,6 +8381,93 @@
      "pob": 1
     },
     {
+     "engine": "719",
+     "field": "totem life",
+     "match": true,
+     "note": "",
+     "pob": 719
+    },
+    {
+     "engine": "3003/250",
+     "field": "totem duration s",
+     "match": true,
+     "note": "",
+     "pob": 12.012
+    },
+    {
+     "engine": "1",
+     "field": "placement time ratio to the base variant",
+     "match": true,
+     "note": "",
+     "pob": 1.0
+    }
+   ],
+   "level": 10,
+   "plan": {
+    "arming_us": 0,
+    "cooldown_us": 0,
+    "duration_us": 12012000,
+    "guard": {
+     "chaos": 0,
+     "elemental": 0,
+     "maximum": 0,
+     "physical": 0,
+     "regen": 0
+    },
+    "level": 10,
+    "life": 719,
+    "limit": 1,
+    "manual": false,
+    "place_us": 1000000,
+    "rearm_pct": 0,
+    "rearm_us": 0,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "ok",
+   "supports": [],
+   "variant": "totem_life"
+  },
+  {
+   "deployer": "ArtilleryBallistaPlayer",
+   "dps": "6069/5000",
+   "fields": [
+    {
+     "engine": "6069/2000",
+     "field": "child AverageDamage (one use, hit chance included)",
+     "match": true,
+     "note": "PoB rounds damage range ends",
+     "pob": 3.15
+    },
+    {
+     "engine": "2/5",
+     "field": "child Speed (uses per second)",
+     "match": true,
+     "note": "",
+     "pob": 0.4
+    },
+    {
+     "engine": "6069/5000",
+     "field": "child TotalDPS (one totem)",
+     "match": true,
+     "note": "",
+     "pob": 1.26
+    },
+    {
+     "engine": "1",
+     "field": "totem limit",
+     "match": true,
+     "note": "",
+     "pob": 1
+    },
+    {
+     "engine": "575",
+     "field": "totem life",
+     "match": true,
+     "note": "",
+     "pob": 575
+    },
+    {
      "engine": "3003/250",
      "field": "totem duration s",
      "match": true,
@@ -4984,15 +8485,22 @@
    "level": 10,
    "plan": {
     "arming_us": 0,
-    "child_speed_pct": 100,
     "cooldown_us": 0,
     "duration_us": 12012000,
+    "guard": {
+     "chaos": 0,
+     "elemental": 0,
+     "maximum": 0,
+     "physical": 0,
+     "regen": 0
+    },
+    "level": 10,
+    "life": 575,
     "limit": 1,
     "manual": false,
     "place_us": 555556,
     "rearm_pct": 0,
     "rearm_us": 0,
-    "repeats": 0,
     "stored_uses": 1,
     "throws": 1
    },
@@ -5039,6 +8547,13 @@
      "pob": 1
     },
     {
+     "engine": "1618",
+     "field": "totem life",
+     "match": true,
+     "note": "",
+     "pob": 1618
+    },
+    {
      "engine": "3003/250",
      "field": "totem duration s",
      "match": true,
@@ -5056,15 +8571,22 @@
    "level": 20,
    "plan": {
     "arming_us": 0,
-    "child_speed_pct": 100,
     "cooldown_us": 0,
     "duration_us": 12012000,
+    "guard": {
+     "chaos": 35,
+     "elemental": 75,
+     "maximum": 0,
+     "physical": 0,
+     "regen": 0
+    },
+    "level": 20,
+    "life": 1618,
     "limit": 1,
     "manual": false,
     "place_us": 1000000,
     "rearm_pct": 0,
     "rearm_us": 0,
-    "repeats": 0,
     "stored_uses": 1,
     "throws": 1
    },
@@ -5105,6 +8627,13 @@
      "pob": 1
     },
     {
+     "engine": "1618",
+     "field": "totem life",
+     "match": true,
+     "note": "",
+     "pob": 1618
+    },
+    {
      "engine": "3003/250",
      "field": "totem duration s",
      "match": true,
@@ -5122,15 +8651,22 @@
    "level": 20,
    "plan": {
     "arming_us": 0,
-    "child_speed_pct": 100,
     "cooldown_us": 0,
     "duration_us": 12012000,
+    "guard": {
+     "chaos": 35,
+     "elemental": 75,
+     "maximum": 0,
+     "physical": 0,
+     "regen": 0
+    },
+    "level": 20,
+    "life": 1618,
     "limit": 1,
     "manual": false,
     "place_us": 1000000,
     "rearm_pct": 0,
     "rearm_us": 0,
-    "repeats": 0,
     "stored_uses": 1,
     "throws": 1
    },
@@ -5171,6 +8707,13 @@
      "pob": 2
     },
     {
+     "engine": "1618",
+     "field": "totem life",
+     "match": true,
+     "note": "",
+     "pob": 1618
+    },
+    {
      "engine": "3003/250",
      "field": "totem duration s",
      "match": true,
@@ -5188,15 +8731,22 @@
    "level": 20,
    "plan": {
     "arming_us": 0,
-    "child_speed_pct": 100,
     "cooldown_us": 0,
     "duration_us": 12012000,
+    "guard": {
+     "chaos": 35,
+     "elemental": 75,
+     "maximum": 0,
+     "physical": 0,
+     "regen": 0
+    },
+    "level": 20,
+    "life": 1618,
     "limit": 2,
     "manual": false,
     "place_us": 1000000,
     "rearm_pct": 0,
     "rearm_us": 0,
-    "repeats": 0,
     "stored_uses": 1,
     "throws": 1
    },
@@ -5237,6 +8787,13 @@
      "pob": 1
     },
     {
+     "engine": "1618",
+     "field": "totem life",
+     "match": true,
+     "note": "",
+     "pob": 1618
+    },
+    {
      "engine": "3003/250",
      "field": "totem duration s",
      "match": true,
@@ -5254,15 +8811,22 @@
    "level": 20,
    "plan": {
     "arming_us": 0,
-    "child_speed_pct": 100,
     "cooldown_us": 0,
     "duration_us": 12012000,
+    "guard": {
+     "chaos": 35,
+     "elemental": 75,
+     "maximum": 0,
+     "physical": 0,
+     "regen": 0
+    },
+    "level": 20,
+    "life": 1618,
     "limit": 1,
     "manual": false,
     "place_us": 826447,
     "rearm_pct": 0,
     "rearm_us": 0,
-    "repeats": 0,
     "stored_uses": 1,
     "throws": 1
    },
@@ -5303,6 +8867,13 @@
      "pob": 1
     },
     {
+     "engine": "1618",
+     "field": "totem life",
+     "match": true,
+     "note": "",
+     "pob": 1618
+    },
+    {
      "engine": "15609/1000",
      "field": "totem duration s",
      "match": true,
@@ -5320,21 +8891,184 @@
    "level": 20,
    "plan": {
     "arming_us": 0,
-    "child_speed_pct": 100,
     "cooldown_us": 0,
     "duration_us": 15609000,
+    "guard": {
+     "chaos": 35,
+     "elemental": 75,
+     "maximum": 0,
+     "physical": 0,
+     "regen": 0
+    },
+    "level": 20,
+    "life": 1618,
     "limit": 1,
     "manual": false,
     "place_us": 1000000,
     "rearm_pct": 0,
     "rearm_us": 0,
-    "repeats": 0,
     "stored_uses": 1,
     "throws": 1
    },
    "status": "ok",
    "supports": [],
    "variant": "duration"
+  },
+  {
+   "deployer": "ArtilleryBallistaPlayer",
+   "dps": "4641/1250",
+   "fields": [
+    {
+     "engine": "4641/1000",
+     "field": "child AverageDamage (one use, hit chance included)",
+     "match": true,
+     "note": "PoB rounds damage range ends",
+     "pob": 4.725
+    },
+    {
+     "engine": "2/5",
+     "field": "child Speed (uses per second)",
+     "match": true,
+     "note": "",
+     "pob": 0.4
+    },
+    {
+     "engine": "4641/2500",
+     "field": "child TotalDPS (one totem)",
+     "match": true,
+     "note": "",
+     "pob": 1.89
+    },
+    {
+     "engine": "2",
+     "field": "totem limit",
+     "match": true,
+     "note": "",
+     "pob": 2
+    },
+    {
+     "engine": "1618",
+     "field": "totem life",
+     "match": true,
+     "note": "",
+     "pob": 1618
+    },
+    {
+     "engine": "3003/250",
+     "field": "totem duration s",
+     "match": true,
+     "note": "",
+     "pob": 12.012
+    },
+    {
+     "engine": "1",
+     "field": "placement time ratio to the base variant",
+     "match": true,
+     "note": "",
+     "pob": 1.0
+    }
+   ],
+   "level": 20,
+   "plan": {
+    "arming_us": 0,
+    "cooldown_us": 0,
+    "duration_us": 12012000,
+    "guard": {
+     "chaos": 35,
+     "elemental": 75,
+     "maximum": 0,
+     "physical": 0,
+     "regen": 0
+    },
+    "level": 20,
+    "life": 1618,
+    "limit": 2,
+    "manual": false,
+    "place_us": 1000000,
+    "rearm_pct": 0,
+    "rearm_us": 0,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "ok",
+   "supports": [],
+   "variant": "ballista_limit"
+  },
+  {
+   "deployer": "ArtilleryBallistaPlayer",
+   "dps": "1547000/793651",
+   "fields": [
+    {
+     "engine": null,
+     "field": "unmapped",
+     "match": null,
+     "note": "PoB does not read this line: no oracle row",
+     "pob": null
+    }
+   ],
+   "level": 20,
+   "plan": {
+    "arming_us": 0,
+    "cooldown_us": 0,
+    "duration_us": 12012000,
+    "guard": {
+     "chaos": 35,
+     "elemental": 75,
+     "maximum": 0,
+     "physical": 0,
+     "regen": 0
+    },
+    "level": 20,
+    "life": 1618,
+    "limit": 1,
+    "manual": false,
+    "place_us": 1000000,
+    "rearm_pct": 0,
+    "rearm_us": 0,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "unmapped",
+   "supports": [],
+   "variant": "attack_speed_per_totem"
+  },
+  {
+   "deployer": "ArtilleryBallistaPlayer",
+   "dps": "4641/2500",
+   "fields": [
+    {
+     "engine": null,
+     "field": "unmapped",
+     "match": null,
+     "note": "PoB does not read this line: no oracle row",
+     "pob": null
+    }
+   ],
+   "level": 20,
+   "plan": {
+    "arming_us": 0,
+    "cooldown_us": 0,
+    "duration_us": 12012000,
+    "guard": {
+     "chaos": 35,
+     "elemental": 75,
+     "maximum": 0,
+     "physical": 0,
+     "regen": 0
+    },
+    "level": 20,
+    "life": 1618,
+    "limit": 1,
+    "manual": false,
+    "place_us": 1000000,
+    "rearm_pct": 0,
+    "rearm_us": 0,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "unmapped",
+   "supports": [],
+   "variant": "cast_speed_per_totem"
   },
   {
    "deployer": "ArtilleryBallistaPlayer",
@@ -5369,6 +9103,93 @@
      "pob": 1
     },
     {
+     "engine": "2023",
+     "field": "totem life",
+     "match": true,
+     "note": "",
+     "pob": 2023
+    },
+    {
+     "engine": "3003/250",
+     "field": "totem duration s",
+     "match": true,
+     "note": "",
+     "pob": 12.012
+    },
+    {
+     "engine": "1",
+     "field": "placement time ratio to the base variant",
+     "match": true,
+     "note": "",
+     "pob": 1.0
+    }
+   ],
+   "level": 20,
+   "plan": {
+    "arming_us": 0,
+    "cooldown_us": 0,
+    "duration_us": 12012000,
+    "guard": {
+     "chaos": 35,
+     "elemental": 75,
+     "maximum": 0,
+     "physical": 0,
+     "regen": 0
+    },
+    "level": 20,
+    "life": 2023,
+    "limit": 1,
+    "manual": false,
+    "place_us": 1000000,
+    "rearm_pct": 0,
+    "rearm_us": 0,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "ok",
+   "supports": [],
+   "variant": "totem_life"
+  },
+  {
+   "deployer": "ArtilleryBallistaPlayer",
+   "dps": "4641/2500",
+   "fields": [
+    {
+     "engine": "4641/1000",
+     "field": "child AverageDamage (one use, hit chance included)",
+     "match": true,
+     "note": "PoB rounds damage range ends",
+     "pob": 4.725
+    },
+    {
+     "engine": "2/5",
+     "field": "child Speed (uses per second)",
+     "match": true,
+     "note": "",
+     "pob": 0.4
+    },
+    {
+     "engine": "4641/2500",
+     "field": "child TotalDPS (one totem)",
+     "match": true,
+     "note": "",
+     "pob": 1.89
+    },
+    {
+     "engine": "1",
+     "field": "totem limit",
+     "match": true,
+     "note": "",
+     "pob": 1
+    },
+    {
+     "engine": "1618",
+     "field": "totem life",
+     "match": true,
+     "note": "",
+     "pob": 1618
+    },
+    {
      "engine": "3003/250",
      "field": "totem duration s",
      "match": true,
@@ -5386,15 +9207,22 @@
    "level": 20,
    "plan": {
     "arming_us": 0,
-    "child_speed_pct": 100,
     "cooldown_us": 0,
     "duration_us": 12012000,
+    "guard": {
+     "chaos": 35,
+     "elemental": 75,
+     "maximum": 0,
+     "physical": 0,
+     "regen": 0
+    },
+    "level": 20,
+    "life": 1618,
     "limit": 1,
     "manual": false,
     "place_us": 555556,
     "rearm_pct": 0,
     "rearm_us": 0,
-    "repeats": 0,
     "stored_uses": 1,
     "throws": 1
    },
@@ -5423,15 +9251,16 @@
    "level": 1,
    "plan": {
     "arming_us": 400000,
-    "child_speed_pct": 100,
     "cooldown_us": 3000000,
     "duration_us": 0,
+    "guard": null,
+    "level": 1,
+    "life": null,
     "limit": 5,
     "manual": false,
     "place_us": 556000,
     "rearm_pct": 0,
-    "rearm_us": 0,
-    "repeats": 0,
+    "rearm_us": 233000,
     "stored_uses": 4,
     "throws": 1
    },
@@ -5454,21 +9283,86 @@
    "level": 1,
    "plan": {
     "arming_us": 400000,
-    "child_speed_pct": 100,
     "cooldown_us": 3000000,
     "duration_us": 0,
+    "guard": null,
+    "level": 1,
+    "life": null,
     "limit": 5,
     "manual": false,
     "place_us": 556000,
     "rearm_pct": 0,
-    "rearm_us": 0,
-    "repeats": 0,
+    "rearm_us": 233000,
     "stored_uses": 4,
     "throws": 1
    },
    "status": "unmapped",
    "supports": [],
    "variant": "trap_damage"
+  },
+  {
+   "deployer": "ShrapnelTrapThrowPlayer",
+   "dps": "231/200",
+   "fields": [
+    {
+     "engine": null,
+     "field": "unmapped",
+     "match": null,
+     "note": "PoB gives the deployed Shrapnel Trap 6.6 at levels 1, 10 and 20 although its own data scales the multiplier (0.35 at level 1); the cause is unverified, so there is no oracle row",
+     "pob": null
+    }
+   ],
+   "level": 1,
+   "plan": {
+    "arming_us": 400000,
+    "cooldown_us": 2500000,
+    "duration_us": 0,
+    "guard": null,
+    "level": 1,
+    "life": null,
+    "limit": 5,
+    "manual": false,
+    "place_us": 556000,
+    "rearm_pct": 0,
+    "rearm_us": 233000,
+    "stored_uses": 4,
+    "throws": 1
+   },
+   "status": "unmapped",
+   "supports": [],
+   "variant": "trap_cooldown"
+  },
+  {
+   "deployer": "ShrapnelTrapThrowPlayer",
+   "dps": "209/200",
+   "fields": [
+    {
+     "engine": null,
+     "field": "unmapped",
+     "match": null,
+     "note": "PoB gives the deployed Shrapnel Trap 6.6 at levels 1, 10 and 20 although its own data scales the multiplier (0.35 at level 1); the cause is unverified, so there is no oracle row",
+     "pob": null
+    }
+   ],
+   "level": 1,
+   "plan": {
+    "arming_us": 400000,
+    "cooldown_us": 3000000,
+    "duration_us": 0,
+    "guard": null,
+    "level": 2,
+    "life": null,
+    "limit": 5,
+    "manual": false,
+    "place_us": 556000,
+    "rearm_pct": 0,
+    "rearm_us": 233000,
+    "stored_uses": 4,
+    "throws": 1
+   },
+   "status": "unmapped",
+   "supports": [],
+   "variant": "trap_level"
   },
   {
    "deployer": "ShrapnelTrapThrowPlayer",
@@ -5485,15 +9379,16 @@
    "level": 10,
    "plan": {
     "arming_us": 400000,
-    "child_speed_pct": 100,
     "cooldown_us": 3000000,
     "duration_us": 0,
+    "guard": null,
+    "level": 10,
+    "life": null,
     "limit": 5,
     "manual": false,
     "place_us": 556000,
     "rearm_pct": 0,
-    "rearm_us": 0,
-    "repeats": 0,
+    "rearm_us": 233000,
     "stored_uses": 4,
     "throws": 1
    },
@@ -5516,21 +9411,86 @@
    "level": 10,
    "plan": {
     "arming_us": 400000,
-    "child_speed_pct": 100,
     "cooldown_us": 3000000,
     "duration_us": 0,
+    "guard": null,
+    "level": 10,
+    "life": null,
     "limit": 5,
     "manual": false,
     "place_us": 556000,
     "rearm_pct": 0,
-    "rearm_us": 0,
-    "repeats": 0,
+    "rearm_us": 233000,
     "stored_uses": 4,
     "throws": 1
    },
    "status": "unmapped",
    "supports": [],
    "variant": "trap_damage"
+  },
+  {
+   "deployer": "ShrapnelTrapThrowPlayer",
+   "dps": "2277/1000",
+   "fields": [
+    {
+     "engine": null,
+     "field": "unmapped",
+     "match": null,
+     "note": "PoB gives the deployed Shrapnel Trap 6.6 at levels 1, 10 and 20 although its own data scales the multiplier (0.35 at level 1); the cause is unverified, so there is no oracle row",
+     "pob": null
+    }
+   ],
+   "level": 10,
+   "plan": {
+    "arming_us": 400000,
+    "cooldown_us": 2500000,
+    "duration_us": 0,
+    "guard": null,
+    "level": 10,
+    "life": null,
+    "limit": 5,
+    "manual": false,
+    "place_us": 556000,
+    "rearm_pct": 0,
+    "rearm_us": 233000,
+    "stored_uses": 4,
+    "throws": 1
+   },
+   "status": "unmapped",
+   "supports": [],
+   "variant": "trap_cooldown"
+  },
+  {
+   "deployer": "ShrapnelTrapThrowPlayer",
+   "dps": "803/400",
+   "fields": [
+    {
+     "engine": null,
+     "field": "unmapped",
+     "match": null,
+     "note": "PoB gives the deployed Shrapnel Trap 6.6 at levels 1, 10 and 20 although its own data scales the multiplier (0.35 at level 1); the cause is unverified, so there is no oracle row",
+     "pob": null
+    }
+   ],
+   "level": 10,
+   "plan": {
+    "arming_us": 400000,
+    "cooldown_us": 3000000,
+    "duration_us": 0,
+    "guard": null,
+    "level": 11,
+    "life": null,
+    "limit": 5,
+    "manual": false,
+    "place_us": 556000,
+    "rearm_pct": 0,
+    "rearm_us": 233000,
+    "stored_uses": 4,
+    "throws": 1
+   },
+   "status": "unmapped",
+   "supports": [],
+   "variant": "trap_level"
   },
   {
    "deployer": "ShrapnelTrapThrowPlayer",
@@ -5547,15 +9507,16 @@
    "level": 20,
    "plan": {
     "arming_us": 400000,
-    "child_speed_pct": 100,
     "cooldown_us": 3000000,
     "duration_us": 0,
+    "guard": null,
+    "level": 20,
+    "life": null,
     "limit": 5,
     "manual": false,
     "place_us": 556000,
     "rearm_pct": 0,
-    "rearm_us": 0,
-    "repeats": 0,
+    "rearm_us": 233000,
     "stored_uses": 4,
     "throws": 1
    },
@@ -5578,21 +9539,86 @@
    "level": 20,
    "plan": {
     "arming_us": 400000,
-    "child_speed_pct": 100,
     "cooldown_us": 3000000,
     "duration_us": 0,
+    "guard": null,
+    "level": 20,
+    "life": null,
     "limit": 5,
     "manual": false,
     "place_us": 556000,
     "rearm_pct": 0,
-    "rearm_us": 0,
-    "repeats": 0,
+    "rearm_us": 233000,
     "stored_uses": 4,
     "throws": 1
    },
    "status": "unmapped",
    "supports": [],
    "variant": "trap_damage"
+  },
+  {
+   "deployer": "ShrapnelTrapThrowPlayer",
+   "dps": "4191/1000",
+   "fields": [
+    {
+     "engine": null,
+     "field": "unmapped",
+     "match": null,
+     "note": "PoB gives the deployed Shrapnel Trap 6.6 at levels 1, 10 and 20 although its own data scales the multiplier (0.35 at level 1); the cause is unverified, so there is no oracle row",
+     "pob": null
+    }
+   ],
+   "level": 20,
+   "plan": {
+    "arming_us": 400000,
+    "cooldown_us": 2500000,
+    "duration_us": 0,
+    "guard": null,
+    "level": 20,
+    "life": null,
+    "limit": 5,
+    "manual": false,
+    "place_us": 556000,
+    "rearm_pct": 0,
+    "rearm_us": 233000,
+    "stored_uses": 4,
+    "throws": 1
+   },
+   "status": "unmapped",
+   "supports": [],
+   "variant": "trap_cooldown"
+  },
+  {
+   "deployer": "ShrapnelTrapThrowPlayer",
+   "dps": "297/80",
+   "fields": [
+    {
+     "engine": null,
+     "field": "unmapped",
+     "match": null,
+     "note": "PoB gives the deployed Shrapnel Trap 6.6 at levels 1, 10 and 20 although its own data scales the multiplier (0.35 at level 1); the cause is unverified, so there is no oracle row",
+     "pob": null
+    }
+   ],
+   "level": 20,
+   "plan": {
+    "arming_us": 400000,
+    "cooldown_us": 3000000,
+    "duration_us": 0,
+    "guard": null,
+    "level": 21,
+    "life": null,
+    "limit": 5,
+    "manual": false,
+    "place_us": 556000,
+    "rearm_pct": 0,
+    "rearm_us": 233000,
+    "stored_uses": 4,
+    "throws": 1
+   },
+   "status": "unmapped",
+   "supports": [],
+   "variant": "trap_level"
   },
   {
    "deployer": "FireTrapThrowPlayer",
@@ -5623,15 +9649,16 @@
    "level": 1,
    "plan": {
     "arming_us": 400000,
-    "child_speed_pct": 100,
     "cooldown_us": 6000000,
     "duration_us": 0,
+    "guard": null,
+    "level": 1,
+    "life": null,
     "limit": 5,
     "manual": false,
     "place_us": 556000,
     "rearm_pct": 0,
-    "rearm_us": 0,
-    "repeats": 0,
+    "rearm_us": 233000,
     "stored_uses": 2,
     "throws": 1
    },
@@ -5654,21 +9681,100 @@
    "level": 1,
    "plan": {
     "arming_us": 400000,
-    "child_speed_pct": 100,
     "cooldown_us": 6000000,
     "duration_us": 0,
+    "guard": null,
+    "level": 1,
+    "life": null,
     "limit": 5,
     "manual": false,
     "place_us": 556000,
     "rearm_pct": 0,
-    "rearm_us": 0,
-    "repeats": 0,
+    "rearm_us": 233000,
     "stored_uses": 2,
     "throws": 1
    },
    "status": "unmapped",
    "supports": [],
    "variant": "trap_damage"
+  },
+  {
+   "deployer": "FireTrapThrowPlayer",
+   "dps": "363/200",
+   "fields": [
+    {
+     "engine": null,
+     "field": "unmapped",
+     "match": null,
+     "note": "PoB does not apply the cooldown recovery of throwing traps to the throw (it is not flagged as a trap): no oracle row",
+     "pob": null
+    }
+   ],
+   "level": 1,
+   "plan": {
+    "arming_us": 400000,
+    "cooldown_us": 5000000,
+    "duration_us": 0,
+    "guard": null,
+    "level": 1,
+    "life": null,
+    "limit": 5,
+    "manual": false,
+    "place_us": 556000,
+    "rearm_pct": 0,
+    "rearm_us": 233000,
+    "stored_uses": 2,
+    "throws": 1
+   },
+   "status": "unmapped",
+   "supports": [],
+   "variant": "trap_cooldown"
+  },
+  {
+   "deployer": "FireTrapThrowPlayer",
+   "dps": "1331/800",
+   "fields": [
+    {
+     "engine": "3993/400",
+     "field": "child AverageDamage (one use, hit chance included)",
+     "match": true,
+     "note": "PoB rounds damage range ends",
+     "pob": 9.9
+    },
+    {
+     "engine": "6",
+     "field": "throw cooldown s",
+     "match": true,
+     "note": "",
+     "pob": 6
+    },
+    {
+     "engine": "5",
+     "field": "trap limit (not compared: PoB's value is 0 here; the client states TrapBaseLimit)",
+     "match": null,
+     "note": "model difference",
+     "pob": 0
+    }
+   ],
+   "level": 1,
+   "plan": {
+    "arming_us": 400000,
+    "cooldown_us": 6000000,
+    "duration_us": 0,
+    "guard": null,
+    "level": 2,
+    "life": null,
+    "limit": 5,
+    "manual": false,
+    "place_us": 556000,
+    "rearm_pct": 0,
+    "rearm_us": 233000,
+    "stored_uses": 2,
+    "throws": 1
+   },
+   "status": "ok",
+   "supports": [],
+   "variant": "trap_level"
   },
   {
    "deployer": "FireTrapThrowPlayer",
@@ -5699,15 +9805,16 @@
    "level": 10,
    "plan": {
     "arming_us": 400000,
-    "child_speed_pct": 100,
     "cooldown_us": 6000000,
     "duration_us": 0,
+    "guard": null,
+    "level": 10,
+    "life": null,
     "limit": 5,
     "manual": false,
     "place_us": 556000,
     "rearm_pct": 0,
-    "rearm_us": 0,
-    "repeats": 0,
+    "rearm_us": 233000,
     "stored_uses": 2,
     "throws": 1
    },
@@ -5730,21 +9837,100 @@
    "level": 10,
    "plan": {
     "arming_us": 400000,
-    "child_speed_pct": 100,
     "cooldown_us": 6000000,
     "duration_us": 0,
+    "guard": null,
+    "level": 10,
+    "life": null,
     "limit": 5,
     "manual": false,
     "place_us": 556000,
     "rearm_pct": 0,
-    "rearm_us": 0,
-    "repeats": 0,
+    "rearm_us": 233000,
     "stored_uses": 2,
     "throws": 1
    },
    "status": "unmapped",
    "supports": [],
    "variant": "trap_damage"
+  },
+  {
+   "deployer": "FireTrapThrowPlayer",
+   "dps": "7161/2000",
+   "fields": [
+    {
+     "engine": null,
+     "field": "unmapped",
+     "match": null,
+     "note": "PoB does not apply the cooldown recovery of throwing traps to the throw (it is not flagged as a trap): no oracle row",
+     "pob": null
+    }
+   ],
+   "level": 10,
+   "plan": {
+    "arming_us": 400000,
+    "cooldown_us": 5000000,
+    "duration_us": 0,
+    "guard": null,
+    "level": 10,
+    "life": null,
+    "limit": 5,
+    "manual": false,
+    "place_us": 556000,
+    "rearm_pct": 0,
+    "rearm_us": 233000,
+    "stored_uses": 2,
+    "throws": 1
+   },
+   "status": "unmapped",
+   "supports": [],
+   "variant": "trap_cooldown"
+  },
+  {
+   "deployer": "FireTrapThrowPlayer",
+   "dps": "253/80",
+   "fields": [
+    {
+     "engine": "759/40",
+     "field": "child AverageDamage (one use, hit chance included)",
+     "match": true,
+     "note": "PoB rounds damage range ends",
+     "pob": 19.25
+    },
+    {
+     "engine": "6",
+     "field": "throw cooldown s",
+     "match": true,
+     "note": "",
+     "pob": 6
+    },
+    {
+     "engine": "5",
+     "field": "trap limit (not compared: PoB's value is 0 here; the client states TrapBaseLimit)",
+     "match": null,
+     "note": "model difference",
+     "pob": 0
+    }
+   ],
+   "level": 10,
+   "plan": {
+    "arming_us": 400000,
+    "cooldown_us": 6000000,
+    "duration_us": 0,
+    "guard": null,
+    "level": 11,
+    "life": null,
+    "limit": 5,
+    "manual": false,
+    "place_us": 556000,
+    "rearm_pct": 0,
+    "rearm_us": 233000,
+    "stored_uses": 2,
+    "throws": 1
+   },
+   "status": "ok",
+   "supports": [],
+   "variant": "trap_level"
   },
   {
    "deployer": "FireTrapThrowPlayer",
@@ -5775,15 +9961,16 @@
    "level": 20,
    "plan": {
     "arming_us": 400000,
-    "child_speed_pct": 100,
     "cooldown_us": 6000000,
     "duration_us": 0,
+    "guard": null,
+    "level": 20,
+    "life": null,
     "limit": 5,
     "manual": false,
     "place_us": 556000,
     "rearm_pct": 0,
-    "rearm_us": 0,
-    "repeats": 0,
+    "rearm_us": 233000,
     "stored_uses": 2,
     "throws": 1
    },
@@ -5806,21 +9993,100 @@
    "level": 20,
    "plan": {
     "arming_us": 400000,
-    "child_speed_pct": 100,
     "cooldown_us": 6000000,
     "duration_us": 0,
+    "guard": null,
+    "level": 20,
+    "life": null,
     "limit": 5,
     "manual": false,
     "place_us": 556000,
     "rearm_pct": 0,
-    "rearm_us": 0,
-    "repeats": 0,
+    "rearm_us": 233000,
     "stored_uses": 2,
     "throws": 1
    },
    "status": "unmapped",
    "supports": [],
    "variant": "trap_damage"
+  },
+  {
+   "deployer": "FireTrapThrowPlayer",
+   "dps": "6567/1000",
+   "fields": [
+    {
+     "engine": null,
+     "field": "unmapped",
+     "match": null,
+     "note": "PoB does not apply the cooldown recovery of throwing traps to the throw (it is not flagged as a trap): no oracle row",
+     "pob": null
+    }
+   ],
+   "level": 20,
+   "plan": {
+    "arming_us": 400000,
+    "cooldown_us": 5000000,
+    "duration_us": 0,
+    "guard": null,
+    "level": 20,
+    "life": null,
+    "limit": 5,
+    "manual": false,
+    "place_us": 556000,
+    "rearm_pct": 0,
+    "rearm_us": 233000,
+    "stored_uses": 2,
+    "throws": 1
+   },
+   "status": "unmapped",
+   "supports": [],
+   "variant": "trap_cooldown"
+  },
+  {
+   "deployer": "FireTrapThrowPlayer",
+   "dps": "187/32",
+   "fields": [
+    {
+     "engine": "561/16",
+     "field": "child AverageDamage (one use, hit chance included)",
+     "match": true,
+     "note": "PoB rounds damage range ends",
+     "pob": 35.2
+    },
+    {
+     "engine": "6",
+     "field": "throw cooldown s",
+     "match": true,
+     "note": "",
+     "pob": 6
+    },
+    {
+     "engine": "5",
+     "field": "trap limit (not compared: PoB's value is 0 here; the client states TrapBaseLimit)",
+     "match": null,
+     "note": "model difference",
+     "pob": 0
+    }
+   ],
+   "level": 20,
+   "plan": {
+    "arming_us": 400000,
+    "cooldown_us": 6000000,
+    "duration_us": 0,
+    "guard": null,
+    "level": 21,
+    "life": null,
+    "limit": 5,
+    "manual": false,
+    "place_us": 556000,
+    "rearm_pct": 0,
+    "rearm_us": 233000,
+    "stored_uses": 2,
+    "throws": 1
+   },
+   "status": "ok",
+   "supports": [],
+   "variant": "trap_level"
   },
   {
    "deployer": "ClusterTrapThrowPlayer",
@@ -5851,15 +10117,16 @@
    "level": 1,
    "plan": {
     "arming_us": 400000,
-    "child_speed_pct": 100,
     "cooldown_us": 8019000,
     "duration_us": 0,
+    "guard": null,
+    "level": 1,
+    "life": null,
     "limit": 5,
     "manual": false,
     "place_us": 556000,
     "rearm_pct": 0,
-    "rearm_us": 0,
-    "repeats": 0,
+    "rearm_us": 233000,
     "stored_uses": 1,
     "throws": 1
    },
@@ -5882,21 +10149,100 @@
    "level": 1,
    "plan": {
     "arming_us": 400000,
-    "child_speed_pct": 100,
     "cooldown_us": 8019000,
     "duration_us": 0,
+    "guard": null,
+    "level": 1,
+    "life": null,
     "limit": 5,
     "manual": false,
     "place_us": 556000,
     "rearm_pct": 0,
-    "rearm_us": 0,
-    "repeats": 0,
+    "rearm_us": 233000,
     "stored_uses": 1,
     "throws": 1
    },
    "status": "unmapped",
    "supports": [],
    "variant": "trap_damage"
+  },
+  {
+   "deployer": "ClusterTrapThrowPlayer",
+   "dps": "125/203",
+   "fields": [
+    {
+     "engine": null,
+     "field": "unmapped",
+     "match": null,
+     "note": "PoB does not apply the cooldown recovery of throwing traps to the throw (it is not flagged as a trap): no oracle row",
+     "pob": null
+    }
+   ],
+   "level": 1,
+   "plan": {
+    "arming_us": 400000,
+    "cooldown_us": 6699000,
+    "duration_us": 0,
+    "guard": null,
+    "level": 1,
+    "life": null,
+    "limit": 5,
+    "manual": false,
+    "place_us": 556000,
+    "rearm_pct": 0,
+    "rearm_us": 233000,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "unmapped",
+   "supports": [],
+   "variant": "trap_cooldown"
+  },
+  {
+   "deployer": "ClusterTrapThrowPlayer",
+   "dps": "275/486",
+   "fields": [
+    {
+     "engine": "363/80",
+     "field": "child AverageDamage (one use, hit chance included)",
+     "match": true,
+     "note": "PoB rounds damage range ends",
+     "pob": 4.4
+    },
+    {
+     "engine": "8019/1000",
+     "field": "throw cooldown s",
+     "match": true,
+     "note": "",
+     "pob": 8.019
+    },
+    {
+     "engine": "5",
+     "field": "trap limit (not compared: PoB's value is 0 here; the client states TrapBaseLimit)",
+     "match": null,
+     "note": "model difference",
+     "pob": 0
+    }
+   ],
+   "level": 1,
+   "plan": {
+    "arming_us": 400000,
+    "cooldown_us": 8019000,
+    "duration_us": 0,
+    "guard": null,
+    "level": 2,
+    "life": null,
+    "limit": 5,
+    "manual": false,
+    "place_us": 556000,
+    "rearm_pct": 0,
+    "rearm_us": 233000,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "ok",
+   "supports": [],
+   "variant": "trap_level"
   },
   {
    "deployer": "ClusterTrapThrowPlayer",
@@ -5927,15 +10273,16 @@
    "level": 10,
    "plan": {
     "arming_us": 400000,
-    "child_speed_pct": 100,
     "cooldown_us": 8019000,
     "duration_us": 0,
+    "guard": null,
+    "level": 10,
+    "life": null,
     "limit": 5,
     "manual": false,
     "place_us": 556000,
     "rearm_pct": 0,
-    "rearm_us": 0,
-    "repeats": 0,
+    "rearm_us": 233000,
     "stored_uses": 1,
     "throws": 1
    },
@@ -5958,21 +10305,100 @@
    "level": 10,
    "plan": {
     "arming_us": 400000,
-    "child_speed_pct": 100,
     "cooldown_us": 8019000,
     "duration_us": 0,
+    "guard": null,
+    "level": 10,
+    "life": null,
     "limit": 5,
     "manual": false,
     "place_us": 556000,
     "rearm_pct": 0,
-    "rearm_us": 0,
-    "repeats": 0,
+    "rearm_us": 233000,
     "stored_uses": 1,
     "throws": 1
    },
    "status": "unmapped",
    "supports": [],
    "variant": "trap_damage"
+  },
+  {
+   "deployer": "ClusterTrapThrowPlayer",
+   "dps": "495/406",
+   "fields": [
+    {
+     "engine": null,
+     "field": "unmapped",
+     "match": null,
+     "note": "PoB does not apply the cooldown recovery of throwing traps to the throw (it is not flagged as a trap): no oracle row",
+     "pob": null
+    }
+   ],
+   "level": 10,
+   "plan": {
+    "arming_us": 400000,
+    "cooldown_us": 6699000,
+    "duration_us": 0,
+    "guard": null,
+    "level": 10,
+    "life": null,
+    "limit": 5,
+    "manual": false,
+    "place_us": 556000,
+    "rearm_pct": 0,
+    "rearm_us": 233000,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "unmapped",
+   "supports": [],
+   "variant": "trap_cooldown"
+  },
+  {
+   "deployer": "ClusterTrapThrowPlayer",
+   "dps": "175/162",
+   "fields": [
+    {
+     "engine": "693/80",
+     "field": "child AverageDamage (one use, hit chance included)",
+     "match": true,
+     "note": "PoB rounds damage range ends",
+     "pob": 8.25
+    },
+    {
+     "engine": "8019/1000",
+     "field": "throw cooldown s",
+     "match": true,
+     "note": "",
+     "pob": 8.019
+    },
+    {
+     "engine": "5",
+     "field": "trap limit (not compared: PoB's value is 0 here; the client states TrapBaseLimit)",
+     "match": null,
+     "note": "model difference",
+     "pob": 0
+    }
+   ],
+   "level": 10,
+   "plan": {
+    "arming_us": 400000,
+    "cooldown_us": 8019000,
+    "duration_us": 0,
+    "guard": null,
+    "level": 11,
+    "life": null,
+    "limit": 5,
+    "manual": false,
+    "place_us": 556000,
+    "rearm_pct": 0,
+    "rearm_us": 233000,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "ok",
+   "supports": [],
+   "variant": "trap_level"
   },
   {
    "deployer": "ClusterTrapThrowPlayer",
@@ -6003,15 +10429,16 @@
    "level": 20,
    "plan": {
     "arming_us": 400000,
-    "child_speed_pct": 100,
     "cooldown_us": 8019000,
     "duration_us": 0,
+    "guard": null,
+    "level": 20,
+    "life": null,
     "limit": 5,
     "manual": false,
     "place_us": 556000,
     "rearm_pct": 0,
-    "rearm_us": 0,
-    "repeats": 0,
+    "rearm_us": 233000,
     "stored_uses": 1,
     "throws": 1
    },
@@ -6034,21 +10461,100 @@
    "level": 20,
    "plan": {
     "arming_us": 400000,
-    "child_speed_pct": 100,
     "cooldown_us": 8019000,
     "duration_us": 0,
+    "guard": null,
+    "level": 20,
+    "life": null,
     "limit": 5,
     "manual": false,
     "place_us": 556000,
     "rearm_pct": 0,
-    "rearm_us": 0,
-    "repeats": 0,
+    "rearm_us": 233000,
     "stored_uses": 1,
     "throws": 1
    },
    "status": "unmapped",
    "supports": [],
    "variant": "trap_damage"
+  },
+  {
+   "deployer": "ClusterTrapThrowPlayer",
+   "dps": "905/406",
+   "fields": [
+    {
+     "engine": null,
+     "field": "unmapped",
+     "match": null,
+     "note": "PoB does not apply the cooldown recovery of throwing traps to the throw (it is not flagged as a trap): no oracle row",
+     "pob": null
+    }
+   ],
+   "level": 20,
+   "plan": {
+    "arming_us": 400000,
+    "cooldown_us": 6699000,
+    "duration_us": 0,
+    "guard": null,
+    "level": 20,
+    "life": null,
+    "limit": 5,
+    "manual": false,
+    "place_us": 556000,
+    "rearm_pct": 0,
+    "rearm_us": 233000,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "unmapped",
+   "supports": [],
+   "variant": "trap_cooldown"
+  },
+  {
+   "deployer": "ClusterTrapThrowPlayer",
+   "dps": "965/486",
+   "fields": [
+    {
+     "engine": "6369/400",
+     "field": "child AverageDamage (one use, hit chance included)",
+     "match": true,
+     "note": "PoB rounds damage range ends",
+     "pob": 15.95
+    },
+    {
+     "engine": "8019/1000",
+     "field": "throw cooldown s",
+     "match": true,
+     "note": "",
+     "pob": 8.019
+    },
+    {
+     "engine": "5",
+     "field": "trap limit (not compared: PoB's value is 0 here; the client states TrapBaseLimit)",
+     "match": null,
+     "note": "model difference",
+     "pob": 0
+    }
+   ],
+   "level": 20,
+   "plan": {
+    "arming_us": 400000,
+    "cooldown_us": 8019000,
+    "duration_us": 0,
+    "guard": null,
+    "level": 21,
+    "life": null,
+    "limit": 5,
+    "manual": false,
+    "place_us": 556000,
+    "rearm_pct": 0,
+    "rearm_us": 233000,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "ok",
+   "supports": [],
+   "variant": "trap_level"
   },
   {
    "deployer": "FreezingTrapThrowPlayer",
@@ -6079,15 +10585,16 @@
    "level": 1,
    "plan": {
     "arming_us": 400000,
-    "child_speed_pct": 100,
     "cooldown_us": 6000000,
     "duration_us": 0,
+    "guard": null,
+    "level": 1,
+    "life": null,
     "limit": 5,
     "manual": false,
     "place_us": 556000,
     "rearm_pct": 0,
-    "rearm_us": 0,
-    "repeats": 0,
+    "rearm_us": 233000,
     "stored_uses": 2,
     "throws": 1
    },
@@ -6110,21 +10617,100 @@
    "level": 1,
    "plan": {
     "arming_us": 400000,
-    "child_speed_pct": 100,
     "cooldown_us": 6000000,
     "duration_us": 0,
+    "guard": null,
+    "level": 1,
+    "life": null,
     "limit": 5,
     "manual": false,
     "place_us": 556000,
     "rearm_pct": 0,
-    "rearm_us": 0,
-    "repeats": 0,
+    "rearm_us": 233000,
     "stored_uses": 2,
     "throws": 1
    },
    "status": "unmapped",
    "supports": [],
    "variant": "trap_damage"
+  },
+  {
+   "deployer": "FreezingTrapThrowPlayer",
+   "dps": "33/40",
+   "fields": [
+    {
+     "engine": null,
+     "field": "unmapped",
+     "match": null,
+     "note": "PoB does not apply the cooldown recovery of throwing traps to the throw (it is not flagged as a trap): no oracle row",
+     "pob": null
+    }
+   ],
+   "level": 1,
+   "plan": {
+    "arming_us": 400000,
+    "cooldown_us": 5000000,
+    "duration_us": 0,
+    "guard": null,
+    "level": 1,
+    "life": null,
+    "limit": 5,
+    "manual": false,
+    "place_us": 556000,
+    "rearm_pct": 0,
+    "rearm_us": 233000,
+    "stored_uses": 2,
+    "throws": 1
+   },
+   "status": "unmapped",
+   "supports": [],
+   "variant": "trap_cooldown"
+  },
+  {
+   "deployer": "FreezingTrapThrowPlayer",
+   "dps": "121/160",
+   "fields": [
+    {
+     "engine": "363/80",
+     "field": "child AverageDamage (one use, hit chance included)",
+     "match": true,
+     "note": "PoB rounds damage range ends",
+     "pob": 4.4
+    },
+    {
+     "engine": "6",
+     "field": "throw cooldown s",
+     "match": true,
+     "note": "",
+     "pob": 6
+    },
+    {
+     "engine": "5",
+     "field": "trap limit (not compared: PoB's value is 0 here; the client states TrapBaseLimit)",
+     "match": null,
+     "note": "model difference",
+     "pob": 0
+    }
+   ],
+   "level": 1,
+   "plan": {
+    "arming_us": 400000,
+    "cooldown_us": 6000000,
+    "duration_us": 0,
+    "guard": null,
+    "level": 2,
+    "life": null,
+    "limit": 5,
+    "manual": false,
+    "place_us": 556000,
+    "rearm_pct": 0,
+    "rearm_us": 233000,
+    "stored_uses": 2,
+    "throws": 1
+   },
+   "status": "ok",
+   "supports": [],
+   "variant": "trap_level"
   },
   {
    "deployer": "FreezingTrapThrowPlayer",
@@ -6155,15 +10741,16 @@
    "level": 10,
    "plan": {
     "arming_us": 400000,
-    "child_speed_pct": 100,
     "cooldown_us": 6000000,
     "duration_us": 0,
+    "guard": null,
+    "level": 10,
+    "life": null,
     "limit": 5,
     "manual": false,
     "place_us": 556000,
     "rearm_pct": 0,
-    "rearm_us": 0,
-    "repeats": 0,
+    "rearm_us": 233000,
     "stored_uses": 2,
     "throws": 1
    },
@@ -6186,21 +10773,100 @@
    "level": 10,
    "plan": {
     "arming_us": 400000,
-    "child_speed_pct": 100,
     "cooldown_us": 6000000,
     "duration_us": 0,
+    "guard": null,
+    "level": 10,
+    "life": null,
     "limit": 5,
     "manual": false,
     "place_us": 556000,
     "rearm_pct": 0,
-    "rearm_us": 0,
-    "repeats": 0,
+    "rearm_us": 233000,
     "stored_uses": 2,
     "throws": 1
    },
    "status": "unmapped",
    "supports": [],
    "variant": "trap_damage"
+  },
+  {
+   "deployer": "FreezingTrapThrowPlayer",
+   "dps": "3267/2000",
+   "fields": [
+    {
+     "engine": null,
+     "field": "unmapped",
+     "match": null,
+     "note": "PoB does not apply the cooldown recovery of throwing traps to the throw (it is not flagged as a trap): no oracle row",
+     "pob": null
+    }
+   ],
+   "level": 10,
+   "plan": {
+    "arming_us": 400000,
+    "cooldown_us": 5000000,
+    "duration_us": 0,
+    "guard": null,
+    "level": 10,
+    "life": null,
+    "limit": 5,
+    "manual": false,
+    "place_us": 556000,
+    "rearm_pct": 0,
+    "rearm_us": 233000,
+    "stored_uses": 2,
+    "throws": 1
+   },
+   "status": "unmapped",
+   "supports": [],
+   "variant": "trap_cooldown"
+  },
+  {
+   "deployer": "FreezingTrapThrowPlayer",
+   "dps": "231/160",
+   "fields": [
+    {
+     "engine": "693/80",
+     "field": "child AverageDamage (one use, hit chance included)",
+     "match": true,
+     "note": "PoB rounds damage range ends",
+     "pob": 8.25
+    },
+    {
+     "engine": "6",
+     "field": "throw cooldown s",
+     "match": true,
+     "note": "",
+     "pob": 6
+    },
+    {
+     "engine": "5",
+     "field": "trap limit (not compared: PoB's value is 0 here; the client states TrapBaseLimit)",
+     "match": null,
+     "note": "model difference",
+     "pob": 0
+    }
+   ],
+   "level": 10,
+   "plan": {
+    "arming_us": 400000,
+    "cooldown_us": 6000000,
+    "duration_us": 0,
+    "guard": null,
+    "level": 11,
+    "life": null,
+    "limit": 5,
+    "manual": false,
+    "place_us": 556000,
+    "rearm_pct": 0,
+    "rearm_us": 233000,
+    "stored_uses": 2,
+    "throws": 1
+   },
+   "status": "ok",
+   "supports": [],
+   "variant": "trap_level"
   },
   {
    "deployer": "FreezingTrapThrowPlayer",
@@ -6231,15 +10897,16 @@
    "level": 20,
    "plan": {
     "arming_us": 400000,
-    "child_speed_pct": 100,
     "cooldown_us": 6000000,
     "duration_us": 0,
+    "guard": null,
+    "level": 20,
+    "life": null,
     "limit": 5,
     "manual": false,
     "place_us": 556000,
     "rearm_pct": 0,
-    "rearm_us": 0,
-    "repeats": 0,
+    "rearm_us": 233000,
     "stored_uses": 2,
     "throws": 1
    },
@@ -6262,21 +10929,100 @@
    "level": 20,
    "plan": {
     "arming_us": 400000,
-    "child_speed_pct": 100,
     "cooldown_us": 6000000,
     "duration_us": 0,
+    "guard": null,
+    "level": 20,
+    "life": null,
     "limit": 5,
     "manual": false,
     "place_us": 556000,
     "rearm_pct": 0,
-    "rearm_us": 0,
-    "repeats": 0,
+    "rearm_us": 233000,
     "stored_uses": 2,
     "throws": 1
    },
    "status": "unmapped",
    "supports": [],
    "variant": "trap_damage"
+  },
+  {
+   "deployer": "FreezingTrapThrowPlayer",
+   "dps": "5973/2000",
+   "fields": [
+    {
+     "engine": null,
+     "field": "unmapped",
+     "match": null,
+     "note": "PoB does not apply the cooldown recovery of throwing traps to the throw (it is not flagged as a trap): no oracle row",
+     "pob": null
+    }
+   ],
+   "level": 20,
+   "plan": {
+    "arming_us": 400000,
+    "cooldown_us": 5000000,
+    "duration_us": 0,
+    "guard": null,
+    "level": 20,
+    "life": null,
+    "limit": 5,
+    "manual": false,
+    "place_us": 556000,
+    "rearm_pct": 0,
+    "rearm_us": 233000,
+    "stored_uses": 2,
+    "throws": 1
+   },
+   "status": "unmapped",
+   "supports": [],
+   "variant": "trap_cooldown"
+  },
+  {
+   "deployer": "FreezingTrapThrowPlayer",
+   "dps": "2123/800",
+   "fields": [
+    {
+     "engine": "6369/400",
+     "field": "child AverageDamage (one use, hit chance included)",
+     "match": true,
+     "note": "PoB rounds damage range ends",
+     "pob": 15.95
+    },
+    {
+     "engine": "6",
+     "field": "throw cooldown s",
+     "match": true,
+     "note": "",
+     "pob": 6
+    },
+    {
+     "engine": "5",
+     "field": "trap limit (not compared: PoB's value is 0 here; the client states TrapBaseLimit)",
+     "match": null,
+     "note": "model difference",
+     "pob": 0
+    }
+   ],
+   "level": 20,
+   "plan": {
+    "arming_us": 400000,
+    "cooldown_us": 6000000,
+    "duration_us": 0,
+    "guard": null,
+    "level": 21,
+    "life": null,
+    "limit": 5,
+    "manual": false,
+    "place_us": 556000,
+    "rearm_pct": 0,
+    "rearm_us": 233000,
+    "stored_uses": 2,
+    "throws": 1
+   },
+   "status": "ok",
+   "supports": [],
+   "variant": "trap_level"
   },
   {
    "deployer": "ElectrocutionTrapThrowPlayer",
@@ -6307,15 +11053,16 @@
    "level": 1,
    "plan": {
     "arming_us": 400000,
-    "child_speed_pct": 100,
     "cooldown_us": 5000000,
     "duration_us": 0,
+    "guard": null,
+    "level": 1,
+    "life": null,
     "limit": 5,
     "manual": false,
     "place_us": 556000,
     "rearm_pct": 0,
-    "rearm_us": 0,
-    "repeats": 0,
+    "rearm_us": 233000,
     "stored_uses": 2,
     "throws": 1
    },
@@ -6338,21 +11085,100 @@
    "level": 1,
    "plan": {
     "arming_us": 400000,
-    "child_speed_pct": 100,
     "cooldown_us": 5000000,
     "duration_us": 0,
+    "guard": null,
+    "level": 1,
+    "life": null,
     "limit": 5,
     "manual": false,
     "place_us": 556000,
     "rearm_pct": 0,
-    "rearm_us": 0,
-    "repeats": 0,
+    "rearm_us": 233000,
     "stored_uses": 2,
     "throws": 1
    },
    "status": "unmapped",
    "supports": [],
    "variant": "trap_damage"
+  },
+  {
+   "deployer": "ElectrocutionTrapThrowPlayer",
+   "dps": "1787500/1388889",
+   "fields": [
+    {
+     "engine": null,
+     "field": "unmapped",
+     "match": null,
+     "note": "PoB does not apply the cooldown recovery of throwing traps to the throw (it is not flagged as a trap): no oracle row",
+     "pob": null
+    }
+   ],
+   "level": 1,
+   "plan": {
+    "arming_us": 400000,
+    "cooldown_us": 4166667,
+    "duration_us": 0,
+    "guard": null,
+    "level": 1,
+    "life": null,
+    "limit": 5,
+    "manual": false,
+    "place_us": 556000,
+    "rearm_pct": 0,
+    "rearm_us": 233000,
+    "stored_uses": 2,
+    "throws": 1
+   },
+   "status": "unmapped",
+   "supports": [],
+   "variant": "trap_cooldown"
+  },
+  {
+   "deployer": "ElectrocutionTrapThrowPlayer",
+   "dps": "2343/2000",
+   "fields": [
+    {
+     "engine": "2343/400",
+     "field": "child AverageDamage (one use, hit chance included)",
+     "match": true,
+     "note": "PoB rounds damage range ends",
+     "pob": 5.5
+    },
+    {
+     "engine": "5",
+     "field": "throw cooldown s",
+     "match": true,
+     "note": "",
+     "pob": 5
+    },
+    {
+     "engine": "5",
+     "field": "trap limit (not compared: PoB's value is 0 here; the client states TrapBaseLimit)",
+     "match": null,
+     "note": "model difference",
+     "pob": 0
+    }
+   ],
+   "level": 1,
+   "plan": {
+    "arming_us": 400000,
+    "cooldown_us": 5000000,
+    "duration_us": 0,
+    "guard": null,
+    "level": 2,
+    "life": null,
+    "limit": 5,
+    "manual": false,
+    "place_us": 556000,
+    "rearm_pct": 0,
+    "rearm_us": 233000,
+    "stored_uses": 2,
+    "throws": 1
+   },
+   "status": "ok",
+   "supports": [],
+   "variant": "trap_level"
   },
   {
    "deployer": "ElectrocutionTrapThrowPlayer",
@@ -6383,15 +11209,16 @@
    "level": 10,
    "plan": {
     "arming_us": 400000,
-    "child_speed_pct": 100,
     "cooldown_us": 5000000,
     "duration_us": 0,
+    "guard": null,
+    "level": 10,
+    "life": null,
     "limit": 5,
     "manual": false,
     "place_us": 556000,
     "rearm_pct": 0,
-    "rearm_us": 0,
-    "repeats": 0,
+    "rearm_us": 233000,
     "stored_uses": 2,
     "throws": 1
    },
@@ -6414,21 +11241,100 @@
    "level": 10,
    "plan": {
     "arming_us": 400000,
-    "child_speed_pct": 100,
     "cooldown_us": 5000000,
     "duration_us": 0,
+    "guard": null,
+    "level": 10,
+    "life": null,
     "limit": 5,
     "manual": false,
     "place_us": 556000,
     "rearm_pct": 0,
-    "rearm_us": 0,
-    "repeats": 0,
+    "rearm_us": 233000,
     "stored_uses": 2,
     "throws": 1
    },
    "status": "unmapped",
    "supports": [],
    "variant": "trap_damage"
+  },
+  {
+   "deployer": "ElectrocutionTrapThrowPlayer",
+   "dps": "3520000/1388889",
+   "fields": [
+    {
+     "engine": null,
+     "field": "unmapped",
+     "match": null,
+     "note": "PoB does not apply the cooldown recovery of throwing traps to the throw (it is not flagged as a trap): no oracle row",
+     "pob": null
+    }
+   ],
+   "level": 10,
+   "plan": {
+    "arming_us": 400000,
+    "cooldown_us": 4166667,
+    "duration_us": 0,
+    "guard": null,
+    "level": 10,
+    "life": null,
+    "limit": 5,
+    "manual": false,
+    "place_us": 556000,
+    "rearm_pct": 0,
+    "rearm_us": 233000,
+    "stored_uses": 2,
+    "throws": 1
+   },
+   "status": "unmapped",
+   "supports": [],
+   "variant": "trap_cooldown"
+  },
+  {
+   "deployer": "ElectrocutionTrapThrowPlayer",
+   "dps": "561/250",
+   "fields": [
+    {
+     "engine": "561/50",
+     "field": "child AverageDamage (one use, hit chance included)",
+     "match": true,
+     "note": "PoB rounds damage range ends",
+     "pob": 11
+    },
+    {
+     "engine": "5",
+     "field": "throw cooldown s",
+     "match": true,
+     "note": "",
+     "pob": 5
+    },
+    {
+     "engine": "5",
+     "field": "trap limit (not compared: PoB's value is 0 here; the client states TrapBaseLimit)",
+     "match": null,
+     "note": "model difference",
+     "pob": 0
+    }
+   ],
+   "level": 10,
+   "plan": {
+    "arming_us": 400000,
+    "cooldown_us": 5000000,
+    "duration_us": 0,
+    "guard": null,
+    "level": 11,
+    "life": null,
+    "limit": 5,
+    "manual": false,
+    "place_us": 556000,
+    "rearm_pct": 0,
+    "rearm_us": 233000,
+    "stored_uses": 2,
+    "throws": 1
+   },
+   "status": "ok",
+   "supports": [],
+   "variant": "trap_level"
   },
   {
    "deployer": "ElectrocutionTrapThrowPlayer",
@@ -6459,15 +11365,16 @@
    "level": 20,
    "plan": {
     "arming_us": 400000,
-    "child_speed_pct": 100,
     "cooldown_us": 5000000,
     "duration_us": 0,
+    "guard": null,
+    "level": 20,
+    "life": null,
     "limit": 5,
     "manual": false,
     "place_us": 556000,
     "rearm_pct": 0,
-    "rearm_us": 0,
-    "repeats": 0,
+    "rearm_us": 233000,
     "stored_uses": 2,
     "throws": 1
    },
@@ -6490,25 +11397,1000 @@
    "level": 20,
    "plan": {
     "arming_us": 400000,
-    "child_speed_pct": 100,
     "cooldown_us": 5000000,
     "duration_us": 0,
+    "guard": null,
+    "level": 20,
+    "life": null,
     "limit": 5,
     "manual": false,
     "place_us": 556000,
     "rearm_pct": 0,
-    "rearm_us": 0,
-    "repeats": 0,
+    "rearm_us": 233000,
     "stored_uses": 2,
     "throws": 1
    },
    "status": "unmapped",
    "supports": [],
    "variant": "trap_damage"
+  },
+  {
+   "deployer": "ElectrocutionTrapThrowPlayer",
+   "dps": "6462500/1388889",
+   "fields": [
+    {
+     "engine": null,
+     "field": "unmapped",
+     "match": null,
+     "note": "PoB does not apply the cooldown recovery of throwing traps to the throw (it is not flagged as a trap): no oracle row",
+     "pob": null
+    }
+   ],
+   "level": 20,
+   "plan": {
+    "arming_us": 400000,
+    "cooldown_us": 4166667,
+    "duration_us": 0,
+    "guard": null,
+    "level": 20,
+    "life": null,
+    "limit": 5,
+    "manual": false,
+    "place_us": 556000,
+    "rearm_pct": 0,
+    "rearm_us": 233000,
+    "stored_uses": 2,
+    "throws": 1
+   },
+   "status": "unmapped",
+   "supports": [],
+   "variant": "trap_cooldown"
+  },
+  {
+   "deployer": "ElectrocutionTrapThrowPlayer",
+   "dps": "8283/2000",
+   "fields": [
+    {
+     "engine": "8283/400",
+     "field": "child AverageDamage (one use, hit chance included)",
+     "match": true,
+     "note": "PoB rounds damage range ends",
+     "pob": 20.9
+    },
+    {
+     "engine": "5",
+     "field": "throw cooldown s",
+     "match": true,
+     "note": "",
+     "pob": 5
+    },
+    {
+     "engine": "5",
+     "field": "trap limit (not compared: PoB's value is 0 here; the client states TrapBaseLimit)",
+     "match": null,
+     "note": "model difference",
+     "pob": 0
+    }
+   ],
+   "level": 20,
+   "plan": {
+    "arming_us": 400000,
+    "cooldown_us": 5000000,
+    "duration_us": 0,
+    "guard": null,
+    "level": 21,
+    "life": null,
+    "limit": 5,
+    "manual": false,
+    "place_us": 556000,
+    "rearm_pct": 0,
+    "rearm_us": 233000,
+    "stored_uses": 2,
+    "throws": 1
+   },
+   "status": "ok",
+   "supports": [],
+   "variant": "trap_level"
+  },
+  {
+   "deployer": "ConcussiveTrapThrowPlayer",
+   "dps": "77/80",
+   "fields": [
+    {
+     "engine": "231/40",
+     "field": "child AverageDamage (one use, hit chance included)",
+     "match": true,
+     "note": "PoB rounds damage range ends",
+     "pob": 5.5
+    },
+    {
+     "engine": "6",
+     "field": "throw cooldown s",
+     "match": true,
+     "note": "",
+     "pob": 6
+    },
+    {
+     "engine": "5",
+     "field": "trap limit (not compared: PoB's value is 0 here; the client states TrapBaseLimit)",
+     "match": null,
+     "note": "model difference",
+     "pob": 0
+    }
+   ],
+   "level": 1,
+   "plan": {
+    "arming_us": 400000,
+    "cooldown_us": 6000000,
+    "duration_us": 0,
+    "guard": null,
+    "level": 1,
+    "life": null,
+    "limit": 5,
+    "manual": false,
+    "place_us": 556000,
+    "rearm_pct": 0,
+    "rearm_us": 233000,
+    "stored_uses": 3,
+    "throws": 1
+   },
+   "status": "ok",
+   "supports": [],
+   "variant": "base"
+  },
+  {
+   "deployer": "ConcussiveTrapThrowPlayer",
+   "dps": "1001/800",
+   "fields": [
+    {
+     "engine": null,
+     "field": "unmapped",
+     "match": null,
+     "note": "PoB does not apply Trap Damage to the deployed skill (it is not flagged as a trap): no oracle row",
+     "pob": null
+    }
+   ],
+   "level": 1,
+   "plan": {
+    "arming_us": 400000,
+    "cooldown_us": 6000000,
+    "duration_us": 0,
+    "guard": null,
+    "level": 1,
+    "life": null,
+    "limit": 5,
+    "manual": false,
+    "place_us": 556000,
+    "rearm_pct": 0,
+    "rearm_us": 233000,
+    "stored_uses": 3,
+    "throws": 1
+   },
+   "status": "unmapped",
+   "supports": [],
+   "variant": "trap_damage"
+  },
+  {
+   "deployer": "ConcussiveTrapThrowPlayer",
+   "dps": "231/200",
+   "fields": [
+    {
+     "engine": null,
+     "field": "unmapped",
+     "match": null,
+     "note": "PoB does not apply the cooldown recovery of throwing traps to the throw (it is not flagged as a trap): no oracle row",
+     "pob": null
+    }
+   ],
+   "level": 1,
+   "plan": {
+    "arming_us": 400000,
+    "cooldown_us": 5000000,
+    "duration_us": 0,
+    "guard": null,
+    "level": 1,
+    "life": null,
+    "limit": 5,
+    "manual": false,
+    "place_us": 556000,
+    "rearm_pct": 0,
+    "rearm_us": 233000,
+    "stored_uses": 3,
+    "throws": 1
+   },
+   "status": "unmapped",
+   "supports": [],
+   "variant": "trap_cooldown"
+  },
+  {
+   "deployer": "ConcussiveTrapThrowPlayer",
+   "dps": "847/800",
+   "fields": [
+    {
+     "engine": "2541/400",
+     "field": "child AverageDamage (one use, hit chance included)",
+     "match": true,
+     "note": "PoB rounds damage range ends",
+     "pob": 6.6
+    },
+    {
+     "engine": "6",
+     "field": "throw cooldown s",
+     "match": true,
+     "note": "",
+     "pob": 6
+    },
+    {
+     "engine": "5",
+     "field": "trap limit (not compared: PoB's value is 0 here; the client states TrapBaseLimit)",
+     "match": null,
+     "note": "model difference",
+     "pob": 0
+    }
+   ],
+   "level": 1,
+   "plan": {
+    "arming_us": 400000,
+    "cooldown_us": 6000000,
+    "duration_us": 0,
+    "guard": null,
+    "level": 2,
+    "life": null,
+    "limit": 5,
+    "manual": false,
+    "place_us": 556000,
+    "rearm_pct": 0,
+    "rearm_us": 233000,
+    "stored_uses": 3,
+    "throws": 1
+   },
+   "status": "ok",
+   "supports": [],
+   "variant": "trap_level"
+  },
+  {
+   "deployer": "ConcussiveTrapThrowPlayer",
+   "dps": "759/400",
+   "fields": [
+    {
+     "engine": "2277/200",
+     "field": "child AverageDamage (one use, hit chance included)",
+     "match": true,
+     "note": "PoB rounds damage range ends",
+     "pob": 11
+    },
+    {
+     "engine": "6",
+     "field": "throw cooldown s",
+     "match": true,
+     "note": "",
+     "pob": 6
+    },
+    {
+     "engine": "5",
+     "field": "trap limit (not compared: PoB's value is 0 here; the client states TrapBaseLimit)",
+     "match": null,
+     "note": "model difference",
+     "pob": 0
+    }
+   ],
+   "level": 10,
+   "plan": {
+    "arming_us": 400000,
+    "cooldown_us": 6000000,
+    "duration_us": 0,
+    "guard": null,
+    "level": 10,
+    "life": null,
+    "limit": 5,
+    "manual": false,
+    "place_us": 556000,
+    "rearm_pct": 0,
+    "rearm_us": 233000,
+    "stored_uses": 3,
+    "throws": 1
+   },
+   "status": "ok",
+   "supports": [],
+   "variant": "base"
+  },
+  {
+   "deployer": "ConcussiveTrapThrowPlayer",
+   "dps": "9867/4000",
+   "fields": [
+    {
+     "engine": null,
+     "field": "unmapped",
+     "match": null,
+     "note": "PoB does not apply Trap Damage to the deployed skill (it is not flagged as a trap): no oracle row",
+     "pob": null
+    }
+   ],
+   "level": 10,
+   "plan": {
+    "arming_us": 400000,
+    "cooldown_us": 6000000,
+    "duration_us": 0,
+    "guard": null,
+    "level": 10,
+    "life": null,
+    "limit": 5,
+    "manual": false,
+    "place_us": 556000,
+    "rearm_pct": 0,
+    "rearm_us": 233000,
+    "stored_uses": 3,
+    "throws": 1
+   },
+   "status": "unmapped",
+   "supports": [],
+   "variant": "trap_damage"
+  },
+  {
+   "deployer": "ConcussiveTrapThrowPlayer",
+   "dps": "2277/1000",
+   "fields": [
+    {
+     "engine": null,
+     "field": "unmapped",
+     "match": null,
+     "note": "PoB does not apply the cooldown recovery of throwing traps to the throw (it is not flagged as a trap): no oracle row",
+     "pob": null
+    }
+   ],
+   "level": 10,
+   "plan": {
+    "arming_us": 400000,
+    "cooldown_us": 5000000,
+    "duration_us": 0,
+    "guard": null,
+    "level": 10,
+    "life": null,
+    "limit": 5,
+    "manual": false,
+    "place_us": 556000,
+    "rearm_pct": 0,
+    "rearm_us": 233000,
+    "stored_uses": 3,
+    "throws": 1
+   },
+   "status": "unmapped",
+   "supports": [],
+   "variant": "trap_cooldown"
+  },
+  {
+   "deployer": "ConcussiveTrapThrowPlayer",
+   "dps": "803/400",
+   "fields": [
+    {
+     "engine": "2409/200",
+     "field": "child AverageDamage (one use, hit chance included)",
+     "match": true,
+     "note": "PoB rounds damage range ends",
+     "pob": 12.1
+    },
+    {
+     "engine": "6",
+     "field": "throw cooldown s",
+     "match": true,
+     "note": "",
+     "pob": 6
+    },
+    {
+     "engine": "5",
+     "field": "trap limit (not compared: PoB's value is 0 here; the client states TrapBaseLimit)",
+     "match": null,
+     "note": "model difference",
+     "pob": 0
+    }
+   ],
+   "level": 10,
+   "plan": {
+    "arming_us": 400000,
+    "cooldown_us": 6000000,
+    "duration_us": 0,
+    "guard": null,
+    "level": 11,
+    "life": null,
+    "limit": 5,
+    "manual": false,
+    "place_us": 556000,
+    "rearm_pct": 0,
+    "rearm_us": 233000,
+    "stored_uses": 3,
+    "throws": 1
+   },
+   "status": "ok",
+   "supports": [],
+   "variant": "trap_level"
+  },
+  {
+   "deployer": "ConcussiveTrapThrowPlayer",
+   "dps": "1397/400",
+   "fields": [
+    {
+     "engine": "4191/200",
+     "field": "child AverageDamage (one use, hit chance included)",
+     "match": true,
+     "note": "PoB rounds damage range ends",
+     "pob": 20.9
+    },
+    {
+     "engine": "6",
+     "field": "throw cooldown s",
+     "match": true,
+     "note": "",
+     "pob": 6
+    },
+    {
+     "engine": "5",
+     "field": "trap limit (not compared: PoB's value is 0 here; the client states TrapBaseLimit)",
+     "match": null,
+     "note": "model difference",
+     "pob": 0
+    }
+   ],
+   "level": 20,
+   "plan": {
+    "arming_us": 400000,
+    "cooldown_us": 6000000,
+    "duration_us": 0,
+    "guard": null,
+    "level": 20,
+    "life": null,
+    "limit": 5,
+    "manual": false,
+    "place_us": 556000,
+    "rearm_pct": 0,
+    "rearm_us": 233000,
+    "stored_uses": 3,
+    "throws": 1
+   },
+   "status": "ok",
+   "supports": [],
+   "variant": "base"
+  },
+  {
+   "deployer": "ConcussiveTrapThrowPlayer",
+   "dps": "18161/4000",
+   "fields": [
+    {
+     "engine": null,
+     "field": "unmapped",
+     "match": null,
+     "note": "PoB does not apply Trap Damage to the deployed skill (it is not flagged as a trap): no oracle row",
+     "pob": null
+    }
+   ],
+   "level": 20,
+   "plan": {
+    "arming_us": 400000,
+    "cooldown_us": 6000000,
+    "duration_us": 0,
+    "guard": null,
+    "level": 20,
+    "life": null,
+    "limit": 5,
+    "manual": false,
+    "place_us": 556000,
+    "rearm_pct": 0,
+    "rearm_us": 233000,
+    "stored_uses": 3,
+    "throws": 1
+   },
+   "status": "unmapped",
+   "supports": [],
+   "variant": "trap_damage"
+  },
+  {
+   "deployer": "ConcussiveTrapThrowPlayer",
+   "dps": "4191/1000",
+   "fields": [
+    {
+     "engine": null,
+     "field": "unmapped",
+     "match": null,
+     "note": "PoB does not apply the cooldown recovery of throwing traps to the throw (it is not flagged as a trap): no oracle row",
+     "pob": null
+    }
+   ],
+   "level": 20,
+   "plan": {
+    "arming_us": 400000,
+    "cooldown_us": 5000000,
+    "duration_us": 0,
+    "guard": null,
+    "level": 20,
+    "life": null,
+    "limit": 5,
+    "manual": false,
+    "place_us": 556000,
+    "rearm_pct": 0,
+    "rearm_us": 233000,
+    "stored_uses": 3,
+    "throws": 1
+   },
+   "status": "unmapped",
+   "supports": [],
+   "variant": "trap_cooldown"
+  },
+  {
+   "deployer": "ConcussiveTrapThrowPlayer",
+   "dps": "297/80",
+   "fields": [
+    {
+     "engine": "891/40",
+     "field": "child AverageDamage (one use, hit chance included)",
+     "match": true,
+     "note": "PoB rounds damage range ends",
+     "pob": 22
+    },
+    {
+     "engine": "6",
+     "field": "throw cooldown s",
+     "match": true,
+     "note": "",
+     "pob": 6
+    },
+    {
+     "engine": "5",
+     "field": "trap limit (not compared: PoB's value is 0 here; the client states TrapBaseLimit)",
+     "match": null,
+     "note": "model difference",
+     "pob": 0
+    }
+   ],
+   "level": 20,
+   "plan": {
+    "arming_us": 400000,
+    "cooldown_us": 6000000,
+    "duration_us": 0,
+    "guard": null,
+    "level": 21,
+    "life": null,
+    "limit": 5,
+    "manual": false,
+    "place_us": 556000,
+    "rearm_pct": 0,
+    "rearm_us": 233000,
+    "stored_uses": 3,
+    "throws": 1
+   },
+   "status": "ok",
+   "supports": [],
+   "variant": "trap_level"
+  },
+  {
+   "deployer": "NullTrapThrowPlayer",
+   "dps": "625/304",
+   "fields": [
+    {
+     "engine": "165/16",
+     "field": "child AverageDamage (one use, hit chance included)",
+     "match": true,
+     "note": "PoB rounds damage range ends",
+     "pob": 10.45
+    },
+    {
+     "engine": "627/125",
+     "field": "throw cooldown s",
+     "match": true,
+     "note": "",
+     "pob": 5.016
+    },
+    {
+     "engine": "5",
+     "field": "trap limit (not compared: PoB's value is 0 here; the client states TrapBaseLimit)",
+     "match": null,
+     "note": "model difference",
+     "pob": 0
+    }
+   ],
+   "level": 1,
+   "plan": {
+    "arming_us": 400000,
+    "cooldown_us": 5016000,
+    "duration_us": 0,
+    "guard": null,
+    "level": 1,
+    "life": null,
+    "limit": 5,
+    "manual": false,
+    "place_us": 556000,
+    "rearm_pct": 0,
+    "rearm_us": 233000,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "ok",
+   "supports": [],
+   "variant": "base"
+  },
+  {
+   "deployer": "NullTrapThrowPlayer",
+   "dps": "1625/608",
+   "fields": [
+    {
+     "engine": null,
+     "field": "unmapped",
+     "match": null,
+     "note": "PoB does not apply Trap Damage to the deployed skill (it is not flagged as a trap): no oracle row",
+     "pob": null
+    }
+   ],
+   "level": 1,
+   "plan": {
+    "arming_us": 400000,
+    "cooldown_us": 5016000,
+    "duration_us": 0,
+    "guard": null,
+    "level": 1,
+    "life": null,
+    "limit": 5,
+    "manual": false,
+    "place_us": 556000,
+    "rearm_pct": 0,
+    "rearm_us": 233000,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "unmapped",
+   "supports": [],
+   "variant": "trap_damage"
+  },
+  {
+   "deployer": "NullTrapThrowPlayer",
+   "dps": "625/254",
+   "fields": [
+    {
+     "engine": null,
+     "field": "unmapped",
+     "match": null,
+     "note": "PoB does not apply the cooldown recovery of throwing traps to the throw (it is not flagged as a trap): no oracle row",
+     "pob": null
+    }
+   ],
+   "level": 1,
+   "plan": {
+    "arming_us": 400000,
+    "cooldown_us": 4191000,
+    "duration_us": 0,
+    "guard": null,
+    "level": 1,
+    "life": null,
+    "limit": 5,
+    "manual": false,
+    "place_us": 556000,
+    "rearm_pct": 0,
+    "rearm_us": 233000,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "unmapped",
+   "supports": [],
+   "variant": "trap_cooldown"
+  },
+  {
+   "deployer": "NullTrapThrowPlayer",
+   "dps": "345/152",
+   "fields": [
+    {
+     "engine": null,
+     "field": "unmapped",
+     "match": null,
+     "note": "PoB's Null Trap damage falls to a fraction once an amulet is changed in the same process; the base variant agrees; the cause is unverified, so there is no oracle row",
+     "pob": null
+    }
+   ],
+   "level": 1,
+   "plan": {
+    "arming_us": 400000,
+    "cooldown_us": 5016000,
+    "duration_us": 0,
+    "guard": null,
+    "level": 2,
+    "life": null,
+    "limit": 5,
+    "manual": false,
+    "place_us": 556000,
+    "rearm_pct": 0,
+    "rearm_us": 233000,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "unmapped",
+   "supports": [],
+   "variant": "trap_level"
+  },
+  {
+   "deployer": "NullTrapThrowPlayer",
+   "dps": "65/16",
+   "fields": [
+    {
+     "engine": "8151/400",
+     "field": "child AverageDamage (one use, hit chance included)",
+     "match": true,
+     "note": "PoB rounds damage range ends",
+     "pob": 20.35
+    },
+    {
+     "engine": "627/125",
+     "field": "throw cooldown s",
+     "match": true,
+     "note": "",
+     "pob": 5.016
+    },
+    {
+     "engine": "5",
+     "field": "trap limit (not compared: PoB's value is 0 here; the client states TrapBaseLimit)",
+     "match": null,
+     "note": "model difference",
+     "pob": 0
+    }
+   ],
+   "level": 10,
+   "plan": {
+    "arming_us": 400000,
+    "cooldown_us": 5016000,
+    "duration_us": 0,
+    "guard": null,
+    "level": 10,
+    "life": null,
+    "limit": 5,
+    "manual": false,
+    "place_us": 556000,
+    "rearm_pct": 0,
+    "rearm_us": 233000,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "ok",
+   "supports": [],
+   "variant": "base"
+  },
+  {
+   "deployer": "NullTrapThrowPlayer",
+   "dps": "169/32",
+   "fields": [
+    {
+     "engine": null,
+     "field": "unmapped",
+     "match": null,
+     "note": "PoB does not apply Trap Damage to the deployed skill (it is not flagged as a trap): no oracle row",
+     "pob": null
+    }
+   ],
+   "level": 10,
+   "plan": {
+    "arming_us": 400000,
+    "cooldown_us": 5016000,
+    "duration_us": 0,
+    "guard": null,
+    "level": 10,
+    "life": null,
+    "limit": 5,
+    "manual": false,
+    "place_us": 556000,
+    "rearm_pct": 0,
+    "rearm_us": 233000,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "unmapped",
+   "supports": [],
+   "variant": "trap_damage"
+  },
+  {
+   "deployer": "NullTrapThrowPlayer",
+   "dps": "1235/254",
+   "fields": [
+    {
+     "engine": null,
+     "field": "unmapped",
+     "match": null,
+     "note": "PoB does not apply the cooldown recovery of throwing traps to the throw (it is not flagged as a trap): no oracle row",
+     "pob": null
+    }
+   ],
+   "level": 10,
+   "plan": {
+    "arming_us": 400000,
+    "cooldown_us": 4191000,
+    "duration_us": 0,
+    "guard": null,
+    "level": 10,
+    "life": null,
+    "limit": 5,
+    "manual": false,
+    "place_us": 556000,
+    "rearm_pct": 0,
+    "rearm_us": 233000,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "unmapped",
+   "supports": [],
+   "variant": "trap_cooldown"
+  },
+  {
+   "deployer": "NullTrapThrowPlayer",
+   "dps": "1305/304",
+   "fields": [
+    {
+     "engine": null,
+     "field": "unmapped",
+     "match": null,
+     "note": "PoB's Null Trap damage falls to a fraction once an amulet is changed in the same process; the base variant agrees; the cause is unverified, so there is no oracle row",
+     "pob": null
+    }
+   ],
+   "level": 10,
+   "plan": {
+    "arming_us": 400000,
+    "cooldown_us": 5016000,
+    "duration_us": 0,
+    "guard": null,
+    "level": 11,
+    "life": null,
+    "limit": 5,
+    "manual": false,
+    "place_us": 556000,
+    "rearm_pct": 0,
+    "rearm_us": 233000,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "unmapped",
+   "supports": [],
+   "variant": "trap_level"
+  },
+  {
+   "deployer": "NullTrapThrowPlayer",
+   "dps": "2265/304",
+   "fields": [
+    {
+     "engine": "14949/400",
+     "field": "child AverageDamage (one use, hit chance included)",
+     "match": true,
+     "note": "PoB rounds damage range ends",
+     "pob": 37.4
+    },
+    {
+     "engine": "627/125",
+     "field": "throw cooldown s",
+     "match": true,
+     "note": "",
+     "pob": 5.016
+    },
+    {
+     "engine": "5",
+     "field": "trap limit (not compared: PoB's value is 0 here; the client states TrapBaseLimit)",
+     "match": null,
+     "note": "model difference",
+     "pob": 0
+    }
+   ],
+   "level": 20,
+   "plan": {
+    "arming_us": 400000,
+    "cooldown_us": 5016000,
+    "duration_us": 0,
+    "guard": null,
+    "level": 20,
+    "life": null,
+    "limit": 5,
+    "manual": false,
+    "place_us": 556000,
+    "rearm_pct": 0,
+    "rearm_us": 233000,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "ok",
+   "supports": [],
+   "variant": "base"
+  },
+  {
+   "deployer": "NullTrapThrowPlayer",
+   "dps": "5889/608",
+   "fields": [
+    {
+     "engine": null,
+     "field": "unmapped",
+     "match": null,
+     "note": "PoB does not apply Trap Damage to the deployed skill (it is not flagged as a trap): no oracle row",
+     "pob": null
+    }
+   ],
+   "level": 20,
+   "plan": {
+    "arming_us": 400000,
+    "cooldown_us": 5016000,
+    "duration_us": 0,
+    "guard": null,
+    "level": 20,
+    "life": null,
+    "limit": 5,
+    "manual": false,
+    "place_us": 556000,
+    "rearm_pct": 0,
+    "rearm_us": 233000,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "unmapped",
+   "supports": [],
+   "variant": "trap_damage"
+  },
+  {
+   "deployer": "NullTrapThrowPlayer",
+   "dps": "2265/254",
+   "fields": [
+    {
+     "engine": null,
+     "field": "unmapped",
+     "match": null,
+     "note": "PoB does not apply the cooldown recovery of throwing traps to the throw (it is not flagged as a trap): no oracle row",
+     "pob": null
+    }
+   ],
+   "level": 20,
+   "plan": {
+    "arming_us": 400000,
+    "cooldown_us": 4191000,
+    "duration_us": 0,
+    "guard": null,
+    "level": 20,
+    "life": null,
+    "limit": 5,
+    "manual": false,
+    "place_us": 556000,
+    "rearm_pct": 0,
+    "rearm_us": 233000,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "unmapped",
+   "supports": [],
+   "variant": "trap_cooldown"
+  },
+  {
+   "deployer": "NullTrapThrowPlayer",
+   "dps": "2415/304",
+   "fields": [
+    {
+     "engine": null,
+     "field": "unmapped",
+     "match": null,
+     "note": "PoB's Null Trap damage falls to a fraction once an amulet is changed in the same process; the base variant agrees; the cause is unverified, so there is no oracle row",
+     "pob": null
+    }
+   ],
+   "level": 20,
+   "plan": {
+    "arming_us": 400000,
+    "cooldown_us": 5016000,
+    "duration_us": 0,
+    "guard": null,
+    "level": 21,
+    "life": null,
+    "limit": 5,
+    "manual": false,
+    "place_us": 556000,
+    "rearm_pct": 0,
+    "rearm_us": 233000,
+    "stored_uses": 1,
+    "throws": 1
+   },
+   "status": "unmapped",
+   "supports": [],
+   "variant": "trap_level"
   }
  ],
  "summary": {
-  "ok": 84,
-  "unmapped": 36
+  "fields_compared": 684,
+  "fields_different": 0,
+  "ok": 123,
+  "unmapped": 102
  }
 }

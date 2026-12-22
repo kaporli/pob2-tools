@@ -1,0 +1,927 @@
+{
+ "level": 10,
+ "rows": [
+  {
+   "default": {
+    "ShockwaveTotemPlayer": "1199999/1000000",
+    "SiegeBallistaPlayer": "6/5"
+   },
+   "in": "mods",
+   "stat": "totem_skill_attack_speed_+%"
+  },
+  {
+   "default": {
+    "DarkEffigyPlayer": "1199999/1000000"
+   },
+   "in": "mods",
+   "stat": "totem_skill_cast_speed_+%"
+  },
+  {
+   "default": {
+    "ShockwaveTotemPlayer": "1199999/1000000",
+    "SiegeBallistaPlayer": "6/5"
+   },
+   "in": "mods",
+   "stat": "totems_attack_speed_+%_per_active_totem"
+  },
+  {
+   "default": {
+    "DarkEffigyPlayer": "1199999/1000000"
+   },
+   "in": "mods",
+   "stat": "totems_spells_cast_speed_+%_per_active_totem"
+  },
+  {
+   "default": {
+    "DarkEffigyPlayer": "1199999/1000000",
+    "ShockwaveTotemPlayer": "1199999/1000000",
+    "SiegeBallistaPlayer": "6/5"
+   },
+   "in": "mods",
+   "stat": "ascendency_tactician_totem_skill_speed_+%_final"
+  },
+  {
+   "default": {
+    "DarkEffigyPlayer": "2",
+    "ShockwaveTotemPlayer": "2",
+    "SiegeBallistaPlayer": "2"
+   },
+   "in": "mods",
+   "stat": "number_of_additional_totems_allowed"
+  },
+  {
+   "default": {
+    "DarkEffigyPlayer": "232653/200000",
+    "ShockwaveTotemPlayer": "521739/500000",
+    "SiegeBallistaPlayer": "64693/62500"
+   },
+   "in": "mods",
+   "stat": "totem_skill_gem_level_+"
+  },
+  {
+   "default": {
+    "DarkEffigyPlayer": "6/5",
+    "ShockwaveTotemPlayer": "6/5",
+    "SiegeBallistaPlayer": "6/5"
+   },
+   "in": "mods",
+   "stat": "totem_damage_+%"
+  },
+  {
+   "default": {
+    "SiegeBallistaPlayer": "6/5"
+   },
+   "in": "mods",
+   "stat": "ballista_attack_speed_+%"
+  },
+  {
+   "default": {
+    "SiegeBallistaPlayer": "2"
+   },
+   "in": "mods",
+   "stat": "additional_ballista_totems_allowed"
+  },
+  {
+   "default": {
+    "SiegeBallistaPlayer": "6/5"
+   },
+   "in": "mods",
+   "stat": "ballista_damage_+%"
+  },
+  {
+   "default": {
+    "SiegeBallistaPlayer": "252381/250000"
+   },
+   "in": "mods",
+   "stat": "ballista_critical_damage_+%"
+  },
+  {
+   "default": {
+    "FireTrapThrowPlayer": "6/5"
+   },
+   "in": "mods",
+   "stat": "placing_traps_cooldown_recovery_+%"
+  },
+  {
+   "default": {
+    "FireTrapThrowPlayer": "264977/250000"
+   },
+   "in": "mods",
+   "stat": "trap_skill_gem_level_+"
+  },
+  {
+   "default": {
+    "FireTrapThrowPlayer": "6/5"
+   },
+   "in": "mods",
+   "stat": "trap_rearm_surpassing_%_chance"
+  },
+  {
+   "default": {
+    "FireTrapThrowPlayer": "6/5"
+   },
+   "in": "mods",
+   "stat": "trap_damage_+%"
+  },
+  {
+   "default": {
+    "FireTrapThrowPlayer": "509091/500000"
+   },
+   "in": "mods",
+   "stat": "trap_critical_strike_chance_+%"
+  },
+  {
+   "default": {
+    "FireTrapThrowPlayer": "509091/500000"
+   },
+   "in": "mods",
+   "stat": "trap_critical_strike_multiplier_+"
+  },
+  {
+   "default": {
+    "DarkEffigyPlayer": "2",
+    "ShockwaveTotemPlayer": "2",
+    "SiegeBallistaPlayer": "2"
+   },
+   "in": "mods",
+   "stat": "base_limit_+"
+  },
+  {
+   "default": {
+    "FlameEffigyPlayer": "2"
+   },
+   "in": "mods",
+   "stat": "elemental_skill_limit_+"
+  },
+  {
+   "default": {
+    "ShockwaveTotemPlayer": "2"
+   },
+   "in": "mods",
+   "stat": "additional_melee_attacking_totems_allowed"
+  },
+  {
+   "default": {
+    "ShockwaveTotemPlayer": "2",
+    "SiegeBallistaPlayer": "2"
+   },
+   "in": "mods",
+   "stat": "additional_attacking_totems_allowed"
+  },
+  {
+   "default": {
+    "FireTrapThrowPlayer": "6/5"
+   },
+   "in": "mods",
+   "limited_case": {
+    "FireTrapThrowPlayer": "6/5"
+   },
+   "reason": "read for traps only: no scoring path has the other hazards, and Weaver Trap (a socketed skill) and Poison Trap (no hit damage) are refused",
+   "stat": "hazard_damage_+%"
+  },
+  {
+   "default": {
+    "FireTrapThrowPlayer": "509091/500000"
+   },
+   "in": "mods",
+   "limited_case": {
+    "FireTrapThrowPlayer": "509091/500000"
+   },
+   "reason": "read for traps only: no scoring path has the other hazards, and Weaver Trap (a socketed skill) and Poison Trap (no hit damage) are refused",
+   "stat": "hazard_critical_strike_chance_+%"
+  },
+  {
+   "default": {
+    "FireTrapThrowPlayer": "509091/500000"
+   },
+   "in": "mods",
+   "limited_case": {
+    "FireTrapThrowPlayer": "509091/500000"
+   },
+   "reason": "read for traps only: no scoring path has the other hazards, and Weaver Trap (a socketed skill) and Poison Trap (no hit damage) are refused",
+   "stat": "hazard_critical_strike_multiplier_+"
+  },
+  {
+   "default": {
+    "FireTrapThrowPlayer": "6/5"
+   },
+   "in": "mods",
+   "limited_case": {
+    "FireTrapThrowPlayer": "6/5"
+   },
+   "reason": "read for traps only: no scoring path has the other hazards, and Weaver Trap (a socketed skill) and Poison Trap (no hit damage) are refused",
+   "stat": "hazard_rearm_surpassing_%_chance"
+  },
+  {
+   "default": {
+    "FireTrapThrowPlayer": "264977/250000"
+   },
+   "in": "mods",
+   "limited_case": {
+    "FireTrapThrowPlayer": "264977/250000"
+   },
+   "reason": "read for traps only: no scoring path has the other hazards, and Weaver Trap (a socketed skill) and Poison Trap (no hit damage) are refused",
+   "stat": "hazard_skill_gem_level_+"
+  },
+  {
+   "default": {},
+   "in": "mods",
+   "limited_case": {
+    "DarkEffigyPlayer": "1199999/1000000",
+    "ShockwaveTotemPlayer": "6/5",
+    "SiegeBallistaPlayer": "1199999/1000000"
+   },
+   "reason": "the totems with a socketed skill are refused: Spell Totem, Mortar Cannon and Ancestral Warrior Totem; so is Izaro's Prototype (its pulse has no hit)",
+   "stat": "summon_totem_cast_speed_+%"
+  },
+  {
+   "default": {},
+   "in": "mods",
+   "limited_case": {
+    "DarkEffigyPlayer": "174897/250000",
+    "ShockwaveTotemPlayer": "700549/1000000",
+    "SiegeBallistaPlayer": "700549/1000000"
+   },
+   "reason": "the totems with a socketed skill are refused: Spell Totem, Mortar Cannon and Ancestral Warrior Totem; so is Izaro's Prototype (its pulse has no hit)",
+   "stat": "totem_duration_+%"
+  },
+  {
+   "default": {},
+   "in": "mods",
+   "limited_case": {
+    "SiegeBallistaPlayer": "3413253/1000000"
+   },
+   "reason": "Mortar Cannon, a ballista with a socketed skill, is refused",
+   "stat": "when_placing_a_ballista_totem_place_totems_equal_to_your_max_totem_count"
+  },
+  {
+   "default": {},
+   "in": "mods",
+   "limited_case": {
+    "DarkEffigyPlayer": "599887/500000",
+    "ShockwaveTotemPlayer": "599887/500000",
+    "SiegeBallistaPlayer": "6/5"
+   },
+   "reason": "changes the score only with a declared rate of hits on a totem, and the totems with a socketed skill are refused: Spell Totem, Mortar Cannon and Ancestral Warrior Totem; so is Izaro's Prototype (its pulse has no hit)",
+   "stat": "totem_life_+%"
+  },
+  {
+   "default": {},
+   "in": "mods",
+   "limited_case": {
+    "DarkEffigyPlayer": "849057/1000000",
+    "ShockwaveTotemPlayer": "849057/1000000",
+    "SiegeBallistaPlayer": "849057/1000000"
+   },
+   "reason": "changes the score only with a declared rate of hits on a totem, and the totems with a socketed skill are refused: Spell Totem, Mortar Cannon and Ancestral Warrior Totem; so is Izaro's Prototype (its pulse has no hit)",
+   "stat": "totem_elemental_resistance_%"
+  },
+  {
+   "default": {},
+   "in": "mods",
+   "limited_case": {
+    "DarkEffigyPlayer": "687359/500000",
+    "SiegeBallistaPlayer": "2118261/1000000"
+   },
+   "reason": "changes the score only with a declared rate of hits on a totem, and the totems with a socketed skill are refused: Spell Totem, Mortar Cannon and Ancestral Warrior Totem; so is Izaro's Prototype (its pulse has no hit)",
+   "stat": "totem_maximum_all_elemental_resistances_%"
+  },
+  {
+   "default": {},
+   "in": "mods",
+   "limited_case": {
+    "DarkEffigyPlayer": "1022727/1000000",
+    "ShockwaveTotemPlayer": "1022727/1000000",
+    "SiegeBallistaPlayer": "1022727/1000000"
+   },
+   "reason": "changes the score only with a declared rate of hits on a totem, and the totems with a socketed skill are refused: Spell Totem, Mortar Cannon and Ancestral Warrior Totem; so is Izaro's Prototype (its pulse has no hit)",
+   "stat": "totem_additional_physical_damage_reduction_%"
+  },
+  {
+   "default": {},
+   "in": "mods",
+   "limited_case": {
+    "DarkEffigyPlayer": "63267/62500",
+    "ShockwaveTotemPlayer": "63267/62500",
+    "SiegeBallistaPlayer": "100793/100000"
+   },
+   "reason": "changes the score only with a declared rate of hits on a totem, and the totems with a socketed skill are refused: Spell Totem, Mortar Cannon and Ancestral Warrior Totem; so is Izaro's Prototype (its pulse has no hit)",
+   "stat": "totems_regenerate_%_life_per_minute"
+  },
+  {
+   "default": {},
+   "in": "mods",
+   "limited_case": {
+    "FireTrapThrowPlayer": "1013333/1000000"
+   },
+   "reason": "changes the score only when the declared wait makes the trap limit bind, and Weaver Trap (a socketed skill) and Poison Trap (no hit damage) are refused",
+   "stat": "base_number_of_traps_allowed"
+  },
+  {
+   "default": {},
+   "in": "mods",
+   "limited_case": {
+    "FireTrapThrowPlayer": "475549/500000"
+   },
+   "reason": "changes the score only when the declared wait makes the trap limit bind, and Weaver Trap (a socketed skill) and Poison Trap (no hit damage) are refused",
+   "stat": "trap_implicit_trap_rearm_time_override_ms"
+  },
+  {
+   "default": {},
+   "in": "mods",
+   "limited_case": {},
+   "reason": "reported: stored uses do not change the steady rate",
+   "stat": "trap_skill_added_cooldown_count"
+  },
+  {
+   "default": {
+    "ShockwaveTotemPlayer": "1039999/1000000",
+    "SiegeBallistaPlayer": "26/25"
+   },
+   "in": "nodes",
+   "reason": "read for the skill of a totem only, not for the character's own attacks",
+   "stat": "attack_speed_+%_while_totem_active"
+  },
+  {
+   "default": {},
+   "hits_on_totem": {},
+   "in": "supports",
+   "stats": [
+    "support_reduced_duration_skill_effect_duration_+%_final"
+   ],
+   "support": "CompressedDurationSupportPlayer",
+   "two_totems_near": {},
+   "waiting_traps": {},
+   "with_40_more_totems": {
+    "DarkEffigyPlayer": "174897/250000",
+    "ShockwaveTotemPlayer": "700549/1000000",
+    "SiegeBallistaPlayer": "700549/1000000"
+   }
+  },
+  {
+   "default": {},
+   "hits_on_totem": {},
+   "in": "supports",
+   "stats": [
+    "support_reduced_duration_skill_effect_duration_+%_final"
+   ],
+   "support": "CompressedDurationSupportPlayerTwo",
+   "two_totems_near": {},
+   "waiting_traps": {},
+   "with_40_more_totems": {
+    "DarkEffigyPlayer": "325103/500000",
+    "ShockwaveTotemPlayer": "651099/1000000",
+    "SiegeBallistaPlayer": "651099/1000000"
+   }
+  },
+  {
+   "default": {},
+   "hits_on_totem": {},
+   "in": "supports",
+   "stats": [
+    "support_more_duration_skill_effect_duration_+%_final"
+   ],
+   "support": "ProlongedDurationSupportPlayer",
+   "two_totems_near": {},
+   "waiting_traps": {},
+   "with_40_more_totems": {
+    "DarkEffigyPlayer": "325103/250000",
+    "ShockwaveTotemPlayer": "1299451/1000000",
+    "SiegeBallistaPlayer": "1299451/1000000"
+   }
+  },
+  {
+   "default": {},
+   "hits_on_totem": {},
+   "in": "supports",
+   "stats": [
+    "support_more_duration_skill_effect_duration_+%_final"
+   ],
+   "support": "ProlongedDurationSupportPlayerThree",
+   "two_totems_near": {},
+   "waiting_traps": {},
+   "with_40_more_totems": {
+    "DarkEffigyPlayer": "399177/250000",
+    "ShockwaveTotemPlayer": "1598901/1000000",
+    "SiegeBallistaPlayer": "1598901/1000000"
+   }
+  },
+  {
+   "default": {},
+   "hits_on_totem": {},
+   "in": "supports",
+   "stats": [
+    "support_more_duration_skill_effect_duration_+%_final"
+   ],
+   "support": "ProlongedDurationSupportPlayerTwo",
+   "two_totems_near": {},
+   "waiting_traps": {},
+   "with_40_more_totems": {
+    "DarkEffigyPlayer": "674897/500000",
+    "ShockwaveTotemPlayer": "1348901/1000000",
+    "SiegeBallistaPlayer": "1348901/1000000"
+   }
+  },
+  {
+   "default": {
+    "FireTrapThrowPlayer": "23/20"
+   },
+   "hits_on_totem": {
+    "FireTrapThrowPlayer": "23/20"
+   },
+   "in": "supports",
+   "stats": [
+    "support_trap_damage_+%_final"
+   ],
+   "support": "SupportCalculatedTrapsPlayer",
+   "two_totems_near": {
+    "FireTrapThrowPlayer": "23/20"
+   },
+   "waiting_traps": {
+    "FireTrapThrowPlayer": "23/20"
+   },
+   "with_40_more_totems": {
+    "FireTrapThrowPlayer": "23/20"
+   }
+  },
+  {
+   "default": {},
+   "hits_on_totem": {},
+   "in": "supports",
+   "stats": [
+    "damage_+%_final_per_totem_in_radius_from_support_greatwood",
+    "number_of_totems_allowed_is_1",
+    "support_greatwood_maximum_number_of_active_totems_in_radius_for_effects"
+   ],
+   "support": "SupportCirelsCultivationPlayer",
+   "two_totems_near": {
+    "DarkEffigyPlayer": "6/5",
+    "ShockwaveTotemPlayer": "6/5",
+    "SiegeBallistaPlayer": "6/5"
+   },
+   "waiting_traps": {},
+   "with_40_more_totems": {
+    "DarkEffigyPlayer": "3897/31250",
+    "ShockwaveTotemPlayer": "999/20000",
+    "SiegeBallistaPlayer": "333/4000"
+   }
+  },
+  {
+   "default": {},
+   "hits_on_totem": {},
+   "in": "supports",
+   "stats": [
+    "hazards_cant_trigger_x_seconds_after_creation"
+   ],
+   "support": "SupportControlledHazardPlayer",
+   "two_totems_near": {},
+   "waiting_traps": {
+    "FireTrapThrowPlayer": "45509/50000"
+   },
+   "with_40_more_totems": {}
+  },
+  {
+   "default": {
+    "DarkEffigyPlayer": "1149999/1000000",
+    "ShockwaveTotemPlayer": "117/100",
+    "SiegeBallistaPlayer": "117/100"
+   },
+   "hits_on_totem": {},
+   "in": "supports",
+   "stats": [
+    "totem_duration_+%",
+    "totem_skill_skill_speed_+%_from_totem_current_lifetime_cap",
+    "totem_skill_skill_speed_+%_per_second_of_totem_current_lifetime_up_to_cap"
+   ],
+   "support": "SupportEscalatingTotemsPlayer",
+   "two_totems_near": {
+    "DarkEffigyPlayer": "1149999/1000000",
+    "ShockwaveTotemPlayer": "117/100",
+    "SiegeBallistaPlayer": "117/100"
+   },
+   "waiting_traps": {
+    "DarkEffigyPlayer": "1149999/1000000",
+    "ShockwaveTotemPlayer": "117/100",
+    "SiegeBallistaPlayer": "117/100"
+   },
+   "with_40_more_totems": {
+    "DarkEffigyPlayer": "93467/62500",
+    "ShockwaveTotemPlayer": "1520357/1000000",
+    "SiegeBallistaPlayer": "1520357/1000000"
+   }
+  },
+  {
+   "default": {},
+   "hits_on_totem": {
+    "DarkEffigyPlayer": "650113/500000",
+    "ShockwaveTotemPlayer": "650113/500000",
+    "SiegeBallistaPlayer": "130087/100000"
+   },
+   "in": "supports",
+   "stats": [
+    "damage_+%_final_per_totem_in_radius_from_support_greatwood",
+    "number_of_totems_allowed_is_1",
+    "support_greatwood_maximum_life_+%_final",
+    "support_greatwood_maximum_number_of_active_totems_in_radius_for_effects"
+   ],
+   "support": "SupportGreatwoodPlayerTwo",
+   "two_totems_near": {
+    "DarkEffigyPlayer": "28/25",
+    "ShockwaveTotemPlayer": "28/25",
+    "SiegeBallistaPlayer": "28/25"
+   },
+   "waiting_traps": {},
+   "with_40_more_totems": {
+    "DarkEffigyPlayer": "3897/31250",
+    "ShockwaveTotemPlayer": "999/20000",
+    "SiegeBallistaPlayer": "333/4000"
+   }
+  },
+  {
+   "default": {},
+   "hits_on_totem": {
+    "DarkEffigyPlayer": "1399549/1000000",
+    "ShockwaveTotemPlayer": "1399549/1000000",
+    "SiegeBallistaPlayer": "7/5"
+   },
+   "in": "supports",
+   "stats": [
+    "support_totem_life_+%_final"
+   ],
+   "support": "SupportHardyTotemsPlayer",
+   "two_totems_near": {},
+   "waiting_traps": {},
+   "with_40_more_totems": {}
+  },
+  {
+   "default": {},
+   "hits_on_totem": {
+    "DarkEffigyPlayer": "312641/250000",
+    "ShockwaveTotemPlayer": "312641/250000",
+    "SiegeBallistaPlayer": "250087/200000"
+   },
+   "in": "supports",
+   "stats": [
+    "support_totem_life_+%_final"
+   ],
+   "support": "SupportHardyTotemsPlayerThree",
+   "two_totems_near": {},
+   "waiting_traps": {},
+   "with_40_more_totems": {}
+  },
+  {
+   "default": {},
+   "hits_on_totem": {
+    "DarkEffigyPlayer": "3/2",
+    "ShockwaveTotemPlayer": "3/2",
+    "SiegeBallistaPlayer": "150087/100000"
+   },
+   "in": "supports",
+   "stats": [
+    "support_totem_life_+%_final"
+   ],
+   "support": "SupportHardyTotemsPlayerTwo",
+   "two_totems_near": {},
+   "waiting_traps": {},
+   "with_40_more_totems": {}
+  },
+  {
+   "default": {
+    "DarkEffigyPlayer": "2",
+    "ShockwaveTotemPlayer": "2",
+    "SiegeBallistaPlayer": "2"
+   },
+   "hits_on_totem": {},
+   "in": "supports",
+   "stats": [
+    "base_limit_+",
+    "support_limit_skill_effect_duration_+%_final"
+   ],
+   "support": "SupportIncreaseLimitPlayer",
+   "two_totems_near": {
+    "DarkEffigyPlayer": "2",
+    "ShockwaveTotemPlayer": "2",
+    "SiegeBallistaPlayer": "2"
+   },
+   "waiting_traps": {
+    "DarkEffigyPlayer": "2",
+    "FireTrapThrowPlayer": "1013333/1000000",
+    "ShockwaveTotemPlayer": "2",
+    "SiegeBallistaPlayer": "2"
+   },
+   "with_40_more_totems": {
+    "DarkEffigyPlayer": "251029/500000",
+    "ShockwaveTotemPlayer": "1/2",
+    "SiegeBallistaPlayer": "1/2"
+   }
+  },
+  {
+   "default": {
+    "DarkEffigyPlayer": "2",
+    "ShockwaveTotemPlayer": "2",
+    "SiegeBallistaPlayer": "2"
+   },
+   "hits_on_totem": {},
+   "in": "supports",
+   "stats": [
+    "skill_has_double_limit"
+   ],
+   "support": "SupportIncreaseLimitPlayerThree",
+   "two_totems_near": {
+    "DarkEffigyPlayer": "2",
+    "ShockwaveTotemPlayer": "2",
+    "SiegeBallistaPlayer": "2"
+   },
+   "waiting_traps": {
+    "DarkEffigyPlayer": "2",
+    "FireTrapThrowPlayer": "1013333/1000000",
+    "ShockwaveTotemPlayer": "2",
+    "SiegeBallistaPlayer": "2"
+   },
+   "with_40_more_totems": {}
+  },
+  {
+   "default": {
+    "DarkEffigyPlayer": "2",
+    "ShockwaveTotemPlayer": "2",
+    "SiegeBallistaPlayer": "2"
+   },
+   "hits_on_totem": {},
+   "in": "supports",
+   "stats": [
+    "base_limit_+",
+    "support_limit_skill_effect_duration_+%_final"
+   ],
+   "support": "SupportIncreaseLimitPlayerTwo",
+   "two_totems_near": {
+    "DarkEffigyPlayer": "2",
+    "ShockwaveTotemPlayer": "2",
+    "SiegeBallistaPlayer": "2"
+   },
+   "waiting_traps": {
+    "DarkEffigyPlayer": "2",
+    "FireTrapThrowPlayer": "1013333/1000000",
+    "ShockwaveTotemPlayer": "2",
+    "SiegeBallistaPlayer": "2"
+   },
+   "with_40_more_totems": {
+    "DarkEffigyPlayer": "600823/1000000",
+    "ShockwaveTotemPlayer": "37603/62500",
+    "SiegeBallistaPlayer": "37603/62500"
+   }
+  },
+  {
+   "default": {
+    "FireTrapThrowPlayer": "7/10"
+   },
+   "hits_on_totem": {
+    "FireTrapThrowPlayer": "7/10"
+   },
+   "in": "supports",
+   "stats": [
+    "base_number_of_additional_traps_to_attempt_to_throw",
+    "support_clustertrap_damage_+%_final"
+   ],
+   "support": "SupportMultiTrapPlayer",
+   "two_totems_near": {
+    "FireTrapThrowPlayer": "7/10"
+   },
+   "waiting_traps": {
+    "FireTrapThrowPlayer": "7/10"
+   },
+   "with_40_more_totems": {
+    "FireTrapThrowPlayer": "7/10"
+   }
+  },
+  {
+   "default": {
+    "FireTrapThrowPlayer": "5/4"
+   },
+   "hits_on_totem": {
+    "FireTrapThrowPlayer": "5/4"
+   },
+   "in": "supports",
+   "stats": [
+    "hazard_rearm_surpassing_%_chance"
+   ],
+   "support": "SupportRearmPlayer",
+   "two_totems_near": {
+    "FireTrapThrowPlayer": "5/4"
+   },
+   "waiting_traps": {},
+   "with_40_more_totems": {
+    "FireTrapThrowPlayer": "5/4"
+   }
+  },
+  {
+   "default": {
+    "FireTrapThrowPlayer": "27/20"
+   },
+   "hits_on_totem": {
+    "FireTrapThrowPlayer": "27/20"
+   },
+   "in": "supports",
+   "stats": [
+    "hazard_rearm_surpassing_%_chance"
+   ],
+   "support": "SupportRearmPlayerTwo",
+   "two_totems_near": {
+    "FireTrapThrowPlayer": "27/20"
+   },
+   "waiting_traps": {},
+   "with_40_more_totems": {
+    "FireTrapThrowPlayer": "27/20"
+   }
+  },
+  {
+   "default": {},
+   "hits_on_totem": {},
+   "in": "supports",
+   "stats": [
+    "number_of_totems_allowed_is_1"
+   ],
+   "support": "SupportSplinteringTotemPlayer",
+   "two_totems_near": {},
+   "waiting_traps": {},
+   "with_40_more_totems": {}
+  },
+  {
+   "default": {},
+   "hits_on_totem": {},
+   "in": "supports",
+   "stats": [
+    "number_of_totems_allowed_is_1"
+   ],
+   "support": "SupportSplinteringTotemPlayerTwo",
+   "two_totems_near": {},
+   "waiting_traps": {},
+   "with_40_more_totems": {}
+  },
+  {
+   "default": {},
+   "hits_on_totem": {
+    "DarkEffigyPlayer": "1799999/1000000",
+    "ShockwaveTotemPlayer": "449999/250000",
+    "SiegeBallistaPlayer": "1799999/1000000"
+   },
+   "in": "supports",
+   "stats": [
+    "summon_totem_cast_speed_+%"
+   ],
+   "support": "SupportUrgentTotemsPlayer",
+   "two_totems_near": {},
+   "waiting_traps": {},
+   "with_40_more_totems": {
+    "DarkEffigyPlayer": "1799999/1000000",
+    "ShockwaveTotemPlayer": "449999/250000",
+    "SiegeBallistaPlayer": "1799999/1000000"
+   }
+  },
+  {
+   "default": {
+    "DarkEffigyPlayer": "1199999/1000000",
+    "ShockwaveTotemPlayer": "1199999/1000000",
+    "SiegeBallistaPlayer": "6/5"
+   },
+   "hits_on_totem": {
+    "DarkEffigyPlayer": "1199999/500000",
+    "ShockwaveTotemPlayer": "2399999/1000000",
+    "SiegeBallistaPlayer": "2399999/1000000"
+   },
+   "in": "supports",
+   "stats": [
+    "summon_totem_cast_speed_+%",
+    "totem_skill_attack_speed_+%",
+    "totem_skill_cast_speed_+%"
+   ],
+   "support": "SupportUrgentTotemsPlayerThree",
+   "two_totems_near": {
+    "DarkEffigyPlayer": "1199999/1000000",
+    "ShockwaveTotemPlayer": "1199999/1000000",
+    "SiegeBallistaPlayer": "6/5"
+   },
+   "waiting_traps": {
+    "DarkEffigyPlayer": "1199999/1000000",
+    "ShockwaveTotemPlayer": "1199999/1000000",
+    "SiegeBallistaPlayer": "6/5"
+   },
+   "with_40_more_totems": {
+    "DarkEffigyPlayer": "1199999/500000",
+    "ShockwaveTotemPlayer": "2399999/1000000",
+    "SiegeBallistaPlayer": "2399999/1000000"
+   }
+  },
+  {
+   "default": {},
+   "hits_on_totem": {
+    "DarkEffigyPlayer": "2",
+    "ShockwaveTotemPlayer": "2",
+    "SiegeBallistaPlayer": "2"
+   },
+   "in": "supports",
+   "stats": [
+    "summon_totem_cast_speed_+%"
+   ],
+   "support": "SupportUrgentTotemsPlayerTwo",
+   "two_totems_near": {},
+   "waiting_traps": {},
+   "with_40_more_totems": {
+    "DarkEffigyPlayer": "2",
+    "ShockwaveTotemPlayer": "2",
+    "SiegeBallistaPlayer": "2"
+   }
+  },
+  {
+   "banner": "WarBannerPlayer",
+   "dps_over_without": "32831/31250",
+   "glory_per_second_without": "1000/1033",
+   "off_s": "454/5",
+   "rarity": "Normal",
+   "uptime": "98717/1000000",
+   "with_over_without": "25/16"
+  },
+  {
+   "banner": "WarBannerPlayer",
+   "dps_over_without": "1103223/1000000",
+   "glory_per_second_without": "2000/1033",
+   "off_s": "783/20",
+   "rarity": "Magic",
+   "uptime": "20141/100000",
+   "with_over_without": "25/16"
+  },
+  {
+   "banner": "WarBannerPlayer",
+   "dps_over_without": "318663/250000",
+   "glory_per_second_without": "5000/1033",
+   "off_s": "204/25",
+   "rarity": "Rare",
+   "uptime": "267953/500000",
+   "with_over_without": "25/16"
+  },
+  {
+   "banner": "WarBannerPlayer",
+   "dps_over_without": "297619/200000",
+   "glory_per_second_without": "10000/1033",
+   "off_s": "0",
+   "rarity": "Unique",
+   "uptime": "952381/1000000",
+   "with_over_without": "25/16"
+  },
+  {
+   "default": {
+    "EarthquakePlayer": "524379/500000"
+   },
+   "in": "banner",
+   "stat": "glory_generation_+%"
+  },
+  {
+   "default": {
+    "EarthquakePlayer": "524379/500000"
+   },
+   "in": "banner",
+   "stat": "glory_generation_+%_for_banners"
+  },
+  {
+   "default": {
+    "EarthquakePlayer": "291863/250000"
+   },
+   "in": "banner",
+   "stat": "banners_gain_X_glory_per_second"
+  },
+  {
+   "default": {
+    "EarthquakePlayer": "265321/250000"
+   },
+   "in": "banner",
+   "stat": "on_banner_expiry_recover_%_of_required_glory"
+  },
+  {
+   "default": {
+    "EarthquakePlayer": "527267/500000"
+   },
+   "in": "banner",
+   "stat": "banner_duration_+%"
+  },
+  {
+   "default": {
+    "EarthquakePlayer": "1061013/1000000"
+   },
+   "in": "banner",
+   "stat": "banner_aura_effect_+%"
+  },
+  {
+   "default": {
+    "EarthquakePlayer": "1061013/1000000"
+   },
+   "in": "banner",
+   "stat": "war_banner_aura_effect_+%"
+  },
+  {
+   "default": {
+    "EarthquakePlayer": "291863/250000"
+   },
+   "in": "banner",
+   "stat": "support_glory_required_+%_final"
+  }
+ ]
+}
