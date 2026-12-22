@@ -54,11 +54,11 @@ The stats per 1% have no order. The engine counted whole steps for all of them; 
 
 One client collection, counted with and without the claims of `combat/block.py`:
 
-| | Before (record of main a8cd7c8) | After |
+| | Before (record of main 116ce3d) | After |
 |---|---|---|
 | Block, parry and active defence | 13 of 478 (2.7%) | 329 of 478 (68.8%) |
-| All units modeled | 9112 of 28867 (31.57%) | 9505 of 28867 (32.93%) |
-| Balanced | 26.39% | 27.47% |
+| All units modeled | 9220 of 28867 (31.94%) | 9613 of 28867 (33.30%) |
+| Balanced | 26.81% | 27.89% |
 
 No unit loses its status and none changes family. The other 77 units are block, deflection, Ward and stun threshold stats in the families of
 recovery, charges, stun and others.
