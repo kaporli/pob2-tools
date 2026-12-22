@@ -23,8 +23,10 @@ Model choices (also in docs/specs/spirit-reservation.md), each where the client 
 4. The local Spirit increase of a base item rounds half away from zero per item; the function that applies it is not in the code read.
    Body Armour grants X% increased Spirit scales the Spirit of the worn body armour (its base and its Spirit mods), rounded the same way.
 5. One weapon set: all worn items count.
-6. A skill that reserves Life instead of Spirit reserves no Spirit (client); its Life reservation is the permyriad per Spirit times the base,
-   through the same increase, final and efficiency steps (the Life function of the executable was not decoded step by step).
+6. A skill that reserves Life instead of Spirit reserves no Spirit (client); its Life reservation is the client's function 0x27d5550
+   (`catalog.client_executable.LIFE_RESERVATION`): the permyriad per Spirit times the base after the support multiplier, one truncation of
+   the Life and generic increases, the Life final then the generic final, and the generic and Life efficiency only (no Spirit efficiency).
+   `base_spirit_reservation_permyriad`, an unscaled term of that function, is held by no skill or support in the client data.
 7. Minion skills reserve per minion beyond the first `first_X_minions_have_0_base_spirit_reservation`; the minion count is the minion model's
    (`combat.minions.summon`: minions per use) unless declared.
 8. Maximum Life for the conversion and the Life terms is the build's maximum Life; Energy Shield and Evasion on body armour are the base item's.
@@ -54,6 +56,8 @@ POOL_READ = {"base_spirit", "base_spirit_from_equipment", "cannot_gain_spirit_fr
              "spirit_+_if_at_least_200_dexterity", "spirit_+%_if_you_have_at_least_100_tribute", "spirit_+%_per_stackable_unique_jewel",
              "base_spirit_per_socketed_idol"}
 DECLARED = ("tribute", "idols", "unique_jewels")
+TACTICIAN = "tactician_spirit_reservation_+%_final_for_permanent_buffs"
+HALVED = "unique_spirit_reservations_are_halved"
 
 
 def f32(x):
@@ -72,13 +76,16 @@ class Reserve:
 
     effect, level: the client granted effect id and gem level. supports: ((support effect id, level), ...) socketed in it.
     socketed: how many Curses (Blasphemy) or Banners (Enduring Legacy) are socketed in it, declared; needed by those two skills only.
-    minions: minions of a minion skill that reserve, declared; else the minion model's count (minions per use)."""
+    minions: minions of a minion skill that reserve, declared; else the minion model's count (minions per use).
+    quality: the gem's quality. Its reservation stats (`GrantedEffectQualityStats`, permille per point) need the quality table
+    (`catalog.aura_effects`, ClientScorer auras=)."""
 
     effect: str
     level: int
     supports: tuple = ()
     socketed: int = 0
     minions: int | None = None
+    quality: int = 0
 
     def __post_init__(self):
         if not isinstance(self.effect, str) or type(self.level) is not int or self.level < 1:
@@ -90,6 +97,8 @@ class Reserve:
             raise ValueError("socketed must be a nonnegative int")
         if self.minions is not None and (type(self.minions) is not int or self.minions < 0):
             raise ValueError("minions must be a nonnegative int")
+        if type(self.quality) is not int or self.quality < 0:
+            raise ValueError("quality must be a nonnegative int")
 
 
 def from_plan(snap, plan):
@@ -261,16 +270,33 @@ def _flags(types):
     return {flag for flag, kind in FLAG_TYPES.items() if kind in types}
 
 
-def efficiency(snap, raw, types):
-    """(percent of reservation efficiency, [(stat, value)]) of a skill with these skill types: the base stat plus the stats of its kinds."""
+SPIRIT_EFFICIENCY = ("base_spirit_reservation_efficiency_+%", "spirit_reservation_efficiency_+%")
+PER_100_LIFE = "buff_skills_spirit_reservation_efficiency_+%_per_100_maximum_life"
+MINUS_2 = "reservation_efficiency_-2%_per_1"
+
+
+def efficiency(snap, raw, types, life=None, spirit=True):
+    """(percent of reservation efficiency, [(stat, value)]) of a skill with these skill types: the base stat plus the stats of its kinds.
+
+    The generic part is `reservation_efficiency_+%` of the client (function 0x27691b0): the base stats, the kinds, less twice
+    `reservation_efficiency_-2%_per_1` (instruction 0x276975c). spirit: add the Spirit part (`spirit_reservation_efficiency_+%`, function
+    0x2768fe0): its base stats and, for a Buff skill, trunc(maximum Life / 100) x `buff_skills_spirit_reservation_efficiency_+%_per_100_maximum_life`
+    (`life`, the build's maximum Life). The Life chain reads the generic part only (function 0x27d5550)."""
     flags = _flags(set(types))
     kinds = snap["terms"]["efficiency_kinds"]
     used = []
-    for stat in ("base_reservation_efficiency_+%", "reservation_efficiency_+%", "base_spirit_reservation_efficiency_+%",
-                 "spirit_reservation_efficiency_+%"):
+    for stat in ("base_reservation_efficiency_+%", "reservation_efficiency_+%") + (SPIRIT_EFFICIENCY if spirit else ()):
         v = _sum(raw, stat)
         if v:
             used.append((stat, v))
+    minus = _sum(raw, MINUS_2)
+    if minus:
+        used.append((MINUS_2, -2 * minus))
+    per_life = _sum(raw, PER_100_LIFE)
+    if spirit and per_life and "Buff" in set(types):
+        if life is None:
+            raise ValueError(f"{PER_100_LIFE} needs the build's maximum Life")
+        used.append((PER_100_LIFE, _trunc(Fraction(life, 100)) * per_life))
     for stat, flag in kinds.items():
         v = _sum(raw, stat)
         if v and flag in flags:
@@ -290,12 +316,25 @@ def _divide(base, eff_pct, final_eff):
     return max(round_f32(f32(f32(float(base)) * 100.0) / divisor), 0)
 
 
-def reserve_one(snap, r, raw, *, minions=None):
-    """(entry, Spirit reserved, Life reserved in percent) of one persistent skill."""
+def quality_stats(quality_table, r):
+    """[(stat, value)] the gem quality of `r` gives the skill: trunc(permille x quality / 1000) of each reservation stat of
+    `GrantedEffectQualityStats` (the main stats; the alternative ones need a Thaumaturgy stat and are not read)."""
+    if not r.quality:
+        return []
+    if quality_table is None:
+        raise ValueError(f"{r.effect}: gem quality needs the quality table (ClientScorer auras=, catalog.aura_effects)")
+    return [(stat, _trunc(Fraction(permille * r.quality, 1000))) for stat, permille in quality_table.get(r.effect, ())]
+
+
+def reserve_one(snap, r, raw, *, minions=None, max_life=None, quality=None):
+    """(entry, Spirit reserved, Life reserved in percent) of one persistent skill. max_life: the build's maximum Life (a per 100 maximum Life
+    efficiency). quality: {effect: [(stat, permille per quality point)]} (`catalog.aura_effects` "quality")."""
     effects = snap["effects"]
     eff = effects.get(r.effect)
     if eff is None or eff["support"]:
         raise ValueError(f"{r.effect}: not a reserving skill in the client snapshot")
+    q = quality_stats(quality, r)
+    raw = list(raw) + [(f"quality:{r.effect}", st, v) for st, v in q if v]
     levels = eff["levels"]
     if levels and str(r.level) not in levels:
         raise ValueError(f"{r.effect} has no level {r.level}")
@@ -356,10 +395,20 @@ def reserve_one(snap, r, raw, *, minions=None):
     inc = _sum(raw, "reservation_+%")
     base += _trunc(Fraction(base * inc, 100))
     more = _final(raw, "reservation_+%_final")
+    # reservation_+%_final (function 0x27680c0): x max(0, (100 + tactician) / 100) for a persistent buff skill, x 0.5 with
+    # unique_spirit_reservations_are_halved, then round half away from zero.
+    tactician = _sum(raw, TACTICIAN) if {"Buff", "Persistent"} <= types else 0
+    halved = any(s == HALVED and v for _, s, v in raw)
+    if tactician or halved:
+        f = Fraction(100 + more) * max(Fraction(100 + tactician, 100), Fraction(0)) * (Fraction(1, 2) if halved else 1)
+        more = half_away(f - 100)
+        notes.append(["final_terms", {"tactician": tactician, "halved": halved}])
     base += _trunc(Fraction(base * more, 100))
     notes.append(["increase_percent", inc])
     notes.append(["final_percent", more])
-    eff_pct, used = efficiency(snap, raw, types)
+    eff_pct, used = efficiency(snap, raw, types, max_life)
+    if q:
+        entry["quality"] = {"quality": r.quality, "stats": [list(x) for x in q]}
     final_eff = _final(raw, "combined_reservation_efficiency_+%_final")
     entry["efficiency_percent"] = eff_pct
     entry["efficiency_stats"] = [list(u) for u in used]
@@ -369,11 +418,14 @@ def reserve_one(snap, r, raw, *, minions=None):
     if life_instead:
         notes.append(["skill_reserves_life_instead_of_spirit", "no Spirit reserved"])
         if life_per:
+            # Function 0x27d5550 (life_reservation_permyriad): X x the base after the support multiplier, one truncation of the summed
+            # increases, the Life final then the generic final, and the generic and Life efficiency only (no Spirit efficiency).
             lb = life_per * life_base
             lb += _trunc(Fraction(lb * (inc + _sum(raw, "life_reservation_+%")), 100))
-            lb += _trunc(Fraction(lb * _final(raw, "reservation_+%_final"), 100))
             lb += _trunc(Fraction(lb * _final(raw, "life_reservation_+%_final"), 100))
-            life = Fraction(_divide(lb, eff_pct + _sum(raw, "life_reservation_efficiency_+%"), final_eff), 100)
+            lb += _trunc(Fraction(lb * more, 100))
+            generic, _ = efficiency(snap, raw, types, max_life, spirit=False)
+            life = Fraction(_divide(lb, generic + _sum(raw, "base_life_reservation_efficiency_+%"), final_eff), 100)
         entry["reserved_life_percent"] = life
         reserved = 0
     else:
@@ -399,15 +451,16 @@ def reserve_one(snap, r, raw, *, minions=None):
     return entry, reserved, life
 
 
-def resolve(snap, reserves, raw, pool_info, minions=None):
+def resolve(snap, reserves, raw, pool_info, minions=None, *, max_life=None, quality=None):
     """The reservation of the build: {"reserved": total, "pool": Spirit, "free": pool - reserved, "legal": bool, "skills": [...]}.
-    minions: a `catalog.minion_stats.Data` for the count of minions of minion skills."""
+    minions: a `catalog.minion_stats.Data` for the count of minions of minion skills. max_life: the build's maximum Life (efficiency per
+    100 maximum Life). quality: the gem quality table of `catalog.aura_effects` (a `Reserve.quality` needs it)."""
     skills, total, life_total = [], 0, 0
     names = [r.effect for r in reserves]
     if len(set(names)) != len(names):
         raise ValueError("a persistent skill is kept up once: name each skill once")
     for r in reserves:
-        entry, got, life = reserve_one(snap, r, raw, minions=minions)
+        entry, got, life = reserve_one(snap, r, raw, minions=minions, max_life=max_life, quality=quality)
         skills.append(entry)
         total += got
         life_total += life
