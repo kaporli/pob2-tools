@@ -32,12 +32,13 @@ deflects Attacks, and the engine does not guess which one hits. No kind: refused
 ## Model choices
 
 1. The kind of the enemy hit is declared. A projectile-only stat is `partial` for that reason.
-2. Parry is used on every n-th enemy hit with the n that gives the most dps, or never when none gives more. A longer Parried can make fewer
-   Parries the best dps, and then fewer hits are blocked: the dps never falls, the hits survived can. `active_every` fixes n. One Parry costs its action time
+2. Parry is used on every n-th enemy hit with the n that gives the most dps, or never when none gives more. A better Parried can make
+   another n the best dps, with fewer hits blocked or more time Heavy Stunned: the dps never falls, the hits survived can. `active_every` fixes n. One Parry costs its action time
    (0.75 s) plus `active_wait_s`; the debuff counts for at most the time left to attack. A skill that consumes Parried gets one use of it.
 3. Raise Shield costs dps and gives none, so it is only used when the scenario declares how often (`active_every`).
 4. Buckler, Targe or two one hand swords: Parry. Tower or Crest shield: Raise Shield. The client states this link in KeywordPopups only.
-5. The player's Heavy Stun bar is run in steady state, like the enemy's (`stun.cycle`).
+5. The player's Heavy Stun bar is counted block by block from one Stun to the next: the peak right after a block Stuns, however much the bar
+   empties before the next one (`stun.cycle` follows the mean of the enemy's bar).
 6. Runic Ward is counted as Life behind Life. It is full when the fight starts and is not spent on gains or Energy Shield.
 7. Four stats have no function that loads them, so their stat text is the only source: `parry_stun_threshold_+%_during_parry` (added to the
    other increases of the Stun Threshold), `block_%_damage_taken_from_elemental` (added to the percent of all blocked damage),

@@ -305,6 +305,31 @@ def strong_sure(got):
     return ratio
 
 
+def test_the_stun_bar_is_counted_block_by_block():
+    """Against a run of the bar event by event: the peak after a block Stuns, not the mean of the bar."""
+    player = {"modifier": 500, "modifier_s": 14.0, "duration_s": 3.0, "decay_per_s": 50}
+    action = {"active_skill_heavy_stun_decay_after_action_delay_ms": 2000}
+
+    def run(per, gap, events=60_000):
+        bar, last, stunned, until, harder = 0.0, None, 0.0, -1.0, -1.0
+        for k in range(1, events):
+            t = k * gap
+            if t < until - 1e-9:
+                continue
+            if last is not None:
+                bar = max(bar - 50 * max(t - last - 2.0, 0.0), 0.0)
+            bar, last = bar + per / (6.0 if t < harder - 1e-9 else 1.0), t
+            if bar >= 100 - 1e-9:
+                stunned, until, harder, bar, last = stunned + 3.0, t + 3.0, t + 14.0, 0.0, None
+        return stunned / (events * gap)
+    for per in (5, 40, 80, 99, 100, 102.6, 150, 400, 700):
+        for gap in (0.7, 1.4, 2.1, 4.2, 9.0):
+            assert model.stun_bar(player, per, gap, 0, action)["downtime"] == pytest.approx(run(per, gap), abs=2e-3), (per, gap)
+    assert model.stun_bar(player, 102.6, 4.2, 0, action)["downtime"] == pytest.approx(3 / 16.8)  # each block after 14 s Stuns
+    assert model.stun_bar(player, 99, 4.2, 0, action)["cycle_s"] is None                         # empties in the 4.2 s between two
+    assert model.stun_bar(player, 0, 1.0, 0, action)["downtime"] == 0
+
+
 def test_the_stun_bar_limits_parry():
     weak, strong = (score(("stun_threshold_+", n), ("parried_magnitude_+%", 200), base=BUCKLER, active_every=2) for n in (0, 10 ** 6))
     assert weak.active["downtime"] > 10 * strong.active["downtime"] and weak.dps < strong.dps  # parried every 1.4 s the bar never empties
@@ -402,7 +427,7 @@ SWEEP = {"additional_block_%": 100, "block_chance_+%": 300, "additional_maximum_
 
 @pytest.mark.parametrize("every", [None, 0, 3])
 def test_more_of_a_helpful_stat_never_lowers_the_score(every):
-    """dps never falls. The hits survived fall only where a longer Parried makes fewer Parries the best dps."""
+    """dps never falls. The hits survived fall only where a stat of Parry makes another number of Parries the best dps."""
     sc, base = scorer(), (("additional_block_%", 30), ("base_deflection_rating_%_of_evasion_rating", 30), ("base_maximum_ward", 100))
     for stat, top in SWEEP.items():
         before = None
@@ -411,5 +436,5 @@ def test_more_of_a_helpful_stat_never_lowers_the_score(every):
             now = (float(got.dps), float(got.survival["total_hits"]), got.active.get("every"))
             if before:
                 assert now[0] >= before[0] * (1 - 1e-9), (stat, v)
-                assert now[1] >= before[1] * (1 - 1e-9) or (stat.startswith(("parry_skill", "parry_duration")) and now[2] > before[2]), (stat, v)
+                assert now[1] >= before[1] * (1 - 1e-9) or ("parr" in stat and now[2] != before[2]), (stat, v)
             before = now

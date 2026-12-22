@@ -24,7 +24,7 @@
  },
  "pins": {
   "armour": "1b9e2eb9d2b44eb21ca3f4ea8ad4d5d9d4f2b039e932baa1e2f52f0d51f6155b",
-  "block": "ab7dff1b1fea379d74a4993d94e12b536a8350b40292f37a8c3933956842099e",
+  "block": "a3a987ba5ea998fbd04fd70dbc89c03c39c9467059b28a5b05dddb7b284ed49b",
   "charges": "e0faffe6fe6e30f8fe1110fac2c464bd354f27601da1e3c634ea00fa09f19c9a",
   "class_base": "01f0657d11f7ebf2140c910f52878de415a4b5ff0d8cca92c041a7aaf318b0cf",
   "conditions": "19b5090ca82f21d4b37c4233ec79114c228f6d47c6bc9034cd19ce144e9cc9f5",
@@ -48,7 +48,7 @@
    "active": {
     "action": "ParryPlayer"
    },
-   "community_digest": "569ea5a19d8eedbcd98bf96a563303c9f52afa51bfafe2d27cf768e3f0855d14",
+   "community_digest": "05fabab744e05818a3afe237fd2d898507df5261d7d476b1b80ce064347ac16c",
    "community_total_hits": 1.01184137018,
    "consumed": [],
    "coverage": "1",
@@ -95,7 +95,7 @@
     "hit_kind": "strike",
     "passive_block": 0.2
    },
-   "digest": "8e51d7e7450d4ca6cbd495edab01aebaf931033cec73fe0da9488e3c0d90621b",
+   "digest": "24fd4186e774828061077cb9a5d2c432fc6059ad36ab978915fbecd6fee176d7",
    "dps": "238238841743/10000000000",
    "dps_without": "222485711987/11243262500",
    "hit_pct": 84,
@@ -126,7 +126,7 @@
    "active": {
     "action": "ParryPlayer"
    },
-   "community_digest": "57b8844d0277ef8a294fdf57952520db692f8a3c3d1089d78e37742bfc72b9f2",
+   "community_digest": "3dc27e6a33972860d24cca609c265020fb1e1dcf1804350e5badbcc5cbff5277",
    "community_total_hits": 1.01184137018,
    "consumed": [
     [
@@ -179,7 +179,7 @@
     "hit_kind": "strike",
     "passive_block": 0.23
    },
-   "digest": "0d58d6b8aa81c58846d693340bbc91c106b6f0ca6501c4c136a1e53890f2f7ad",
+   "digest": "a17991f54e8ecb61f1015d193028e7f3990cd14b0873826973df409df6653388",
    "dps": "791557565217/100000000000",
    "dps_without": "568932/71875",
    "hit_pct": 84,
@@ -217,7 +217,7 @@
    "active": {
     "action": "ParryPlayer"
    },
-   "community_digest": "566f1737b720629bf16656c1a5a797b535c86a8aa714fbb9b8a9c55180626a25",
+   "community_digest": "0100714a9263eb117fdb29cdd125a8cad7176a946478b40a1ef8b5cc061d2ddc",
    "community_total_hits": 1.01184137018,
    "consumed": [
     [
@@ -300,7 +300,7 @@
     "hit_kind": "strike",
     "passive_block": 0.22
    },
-   "digest": "5d6d619fc9a447c610455fa90361b80e51a96b014853820570cc65bfaaeda05f",
+   "digest": "6887af265aa6395904d8f69f1ab887aee0ce5ba74d1d5d4829e99bf66fb3447d",
    "dps": "791557565217/100000000000",
    "dps_without": "568932/71875",
    "hit_pct": 84,
@@ -376,7 +376,7 @@
    "active": {
     "action": "ParryPlayer"
    },
-   "community_digest": "a4e9edeeabe21722fcb94d48e6deae9ba41fb89b1495d7b4cb2569d2d33efe92",
+   "community_digest": "bb24d1b66166627b6229c0d9fccb3a782d9905b2d3dfe19300b2c97d4dd30eeb",
    "community_total_hits": 1.01184137018,
    "consumed": [],
    "coverage": "1",
@@ -423,7 +423,7 @@
     "hit_kind": "strike",
     "passive_block": 0.2
    },
-   "digest": "388470308b92dfc7677187679ef6227bd0a7b9e0b9bd0de3a5e4f3a43e7b86eb",
+   "digest": "d2054d9d2118a746018e3a8a092b329f40b75305617bd0622ed846bccbcd58bf",
    "dps": "791557565217/100000000000",
    "dps_without": "568932/71875",
    "hit_pct": 84,
@@ -461,7 +461,7 @@
     "per_block_pct": 103.611803952,
     "seconds_to_heavy_stun": null
    },
-   "community_digest": "566f1737b720629bf16656c1a5a797b535c86a8aa714fbb9b8a9c55180626a25",
+   "community_digest": "0100714a9263eb117fdb29cdd125a8cad7176a946478b40a1ef8b5cc061d2ddc",
    "community_total_hits": 1.01184137018,
    "consumed": [
     [
@@ -559,7 +559,7 @@
     "hit_kind": "projectile",
     "passive_block": 0.22
    },
-   "digest": "d5e0f2a8e9bef141713c9468abcccab41bc66f1f6c9e79883cb8bf46702d750e",
+   "digest": "41fafdd81be0bccba403c0f3957500c85c33a1381ffc8b03b24603d95c1bbef1",
    "dps": "31473/3125",
    "dps_without": "568932/71875",
    "hit_pct": 84,
@@ -650,7 +650,7 @@
    "active": {
     "action": null
    },
-   "community_digest": "566f1737b720629bf16656c1a5a797b535c86a8aa714fbb9b8a9c55180626a25",
+   "community_digest": "0100714a9263eb117fdb29cdd125a8cad7176a946478b40a1ef8b5cc061d2ddc",
    "community_total_hits": 1.01184137018,
    "consumed": [
     [
@@ -692,7 +692,7 @@
     "hit_kind": "spell",
     "passive_block": 0.0
    },
-   "digest": "26a0e4050b8e2e9c259aa771bedc686a53c4a504a6da0e5f0d2b137f00e55d44",
+   "digest": "2bb0cc43b64f150b9021eeef1b7f7115f7b228ec8316bcf3c69a6829f09702f0",
    "dps": "791557565217/100000000000",
    "dps_without": "568932/71875",
    "hit_pct": 84,
@@ -738,7 +738,7 @@
     "per_block_pct": 137.803699256,
     "seconds_to_heavy_stun": 18.6059035754
    },
-   "community_digest": "566f1737b720629bf16656c1a5a797b535c86a8aa714fbb9b8a9c55180626a25",
+   "community_digest": "0100714a9263eb117fdb29cdd125a8cad7176a946478b40a1ef8b5cc061d2ddc",
    "community_total_hits": 1.01184137018,
    "consumed": [
     [
@@ -836,7 +836,7 @@
     "hit_kind": "strike",
     "passive_block": 0.189452793414
    },
-   "digest": "62e5935a2a573499a1ae63aa6a99eb577529cda6ee2fa183a7ad506f21cf0818",
+   "digest": "1cb74069c654325e10aba49ab74c0f991b7d9728bf9ea0b7c9ab5a33759d6589",
    "dps": "867294220671/100000000000",
    "dps_without": "568932/71875",
    "hit_pct": 84,
@@ -934,7 +934,7 @@
     "per_block_pct": 102.642080833,
     "seconds_to_heavy_stun": null
    },
-   "community_digest": "2de813cb55d12b6d28f632590f1f7064eecc0fce037babdccaa334ab0832eda8",
+   "community_digest": "f901aa8896195b831e1dd6ccc01ae97a85bfa92712eac5b8c0fd64f11aa070f4",
    "community_total_hits": 1.10219941367,
    "consumed": [
     [
@@ -1052,7 +1052,7 @@
     "hit_kind": "projectile",
     "passive_block": 0.22
    },
-   "digest": "4fa215bad4495dce2781a000d774c36b83c1bf5624bb8bb1e89d6d482169e338",
+   "digest": "822dcb5cb98b44e1202e2609308b98f15bb78fedda894aa73008e8d0b2a45f42",
    "dps": "31473/3125",
    "dps_without": "568932/71875",
    "hit_pct": 84,
@@ -1168,7 +1168,7 @@
     "per_block_pct": 136.513967508,
     "seconds_to_heavy_stun": 19.3407073507
    },
-   "community_digest": "2de813cb55d12b6d28f632590f1f7064eecc0fce037babdccaa334ab0832eda8",
+   "community_digest": "f901aa8896195b831e1dd6ccc01ae97a85bfa92712eac5b8c0fd64f11aa070f4",
    "community_total_hits": 1.10219941367,
    "consumed": [
     [
@@ -1286,7 +1286,7 @@
     "hit_kind": "strike",
     "passive_block": 0.190457515528
    },
-   "digest": "304b57894f5e2cde65b6fdb927914322083296b22f14280b03798132e8102f4d",
+   "digest": "86296ddcf4129e2a17c581a2d2f1ea1094a8615ab341d7a104e926e07ff661e7",
    "dps": "108986716113/12500000000",
    "dps_without": "568932/71875",
    "hit_pct": 84,
@@ -1402,7 +1402,7 @@
     "per_block_pct": 99.2186634645,
     "seconds_to_heavy_stun": 8.22823909928
    },
-   "community_digest": "194a8c5bc707310a88ef0447d6933892eadfc6c5b969d5bdf6f477be83b3343a",
+   "community_digest": "519019792397e9f8b912dbf23b159ca9372091207fcd064a596716dd7c2beb8e",
    "community_total_hits": 1.01184137018,
    "consumed": [
     [
@@ -1490,7 +1490,7 @@
     "hit_kind": "strike",
     "passive_block": 0.197860460323
    },
-   "digest": "b429fa53b9e668f1db17e14bd6fa102d077673ae3de3686464a1e47118f71716",
+   "digest": "739afbdf741273f3404b9691185a06ad89ad2801d93a8b15ed1e37519fc2a595",
    "dps": "466124834007/100000000000",
    "dps_without": "568932/71875",
    "hit_pct": 84,
@@ -1567,7 +1567,7 @@
    "active": {
     "action": "ShieldBlockPlayer"
    },
-   "community_digest": "194a8c5bc707310a88ef0447d6933892eadfc6c5b969d5bdf6f477be83b3343a",
+   "community_digest": "519019792397e9f8b912dbf23b159ca9372091207fcd064a596716dd7c2beb8e",
    "community_total_hits": 1.01184137018,
    "consumed": [
     [
@@ -1650,7 +1650,7 @@
     "hit_kind": "strike",
     "passive_block": 0.27
    },
-   "digest": "7d4163999e1cd412019e231f5aa04ff0f8236e1f76cefffc5d4008712de12e4f",
+   "digest": "8b03990db6b537d0b2b37c709d18861e3510fe71d8f594167195544989742b6d",
    "dps": "791557565217/100000000000",
    "dps_without": "568932/71875",
    "hit_pct": 84,

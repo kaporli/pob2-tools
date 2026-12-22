@@ -302,13 +302,31 @@ def debuff(snapshot, inp):
 
 
 def stun_bar(player, per_block, gap, decay_inc, action):
-    """`stun.cycle` of the player's Heavy Stun bar. player: {"scale", "modifier", "modifier_s", "duration_s", "decay_per_s"} of the client;
-    per_block: percent of the bar one active block builds; gap: seconds between active blocks."""
+    """The player's Heavy Stun bar, block by block: {"downtime", "fill_s", "cycle_s"}. player: {"modifier", "modifier_s", "duration_s",
+    "decay_per_s"} of the client; per_block: percent of the bar one active block builds; gap: seconds between active blocks.
+
+    A Stun starts at a block and empties the bar, so every Stun is followed by the same blocks: the cycle is the time to the next one. The blocks
+    that fall in the Stun do not happen; for modifier_s from its start the threshold is `modifier` percent higher. Between two blocks the bar
+    empties after a delay, but the peak right after a block is what Stuns."""
     from ..catalog.block import ACTION_STATS
-    delay = Fraction(action[ACTION_STATS[0]], 1000)
-    decay = Fraction(player["decay_per_s"]) * max(100 + Fraction(decay_inc), Fraction(0)) / 100
-    return stun.cycle(stun._sig(per_block), 1 / stun._sig(gap), Fraction(player["duration_s"]), Fraction(player["modifier"]),
-                      Fraction(player["modifier_s"]), delay, decay, Fraction(100))
+    out = {"downtime": 0.0, "fill_s": None, "cycle_s": None}
+    duration, harder = float(player["duration_s"]), 1 + float(player["modifier"]) / 100
+    lost = float(player["decay_per_s"]) * max(100 + float(decay_inc), 0.0) / 100 * max(gap - action[ACTION_STATS[0]] / 1000, 0.0)
+    if per_block <= 0:
+        return out
+    bar, k, first = 0.0, max(math.ceil(duration / gap - 1e-9), 1), True
+    while True:
+        late = k * gap >= float(player["modifier_s"]) - 1e-9
+        bar = max(bar - (0.0 if first else lost), 0.0) + per_block / (1.0 if late else harder)
+        if bar < 100 - 1e-9 and late:
+            if per_block <= lost:            # it empties between two blocks, and one block does not fill it
+                return out
+            k += math.ceil((100 - bar) / (per_block - lost) - 1e-9)  # the same step from here on
+            bar = 100.0
+        if bar >= 100 - 1e-9:
+            out.update(cycle_s=k * gap, fill_s=k * gap - duration, downtime=duration / (k * gap))
+            return out
+        k, first = k + 1, False
 
 
 def active_plan(every, hits_per_s, cost_s, more, duration_s, sure, use_s, once):
