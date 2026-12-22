@@ -9,7 +9,7 @@ Spec: `docs/specs/damage-conversion.md`.
 |---|---|
 | `scripts/check_damage_conversion_exe.py` | 215 stats: 184 loaded by the client's conversion, gain or penetration functions (6 through the main hand twin), 16 only tested for presence, 15 by none of them. The stat index of #374 agrees on all 215 |
 | `scripts/check_damage_conversion_formulas.py` | 157 stats equal the client's translated formulas, 5 expected differences (see the spec), 26 read by no formula; 3000 random builds of 66 unconditional stats: 0 differ |
-| `scripts/check_damage_conversion_score.py` | `real-score.json`, snapshot `8546274d...`, 6002 skill rows, 16 supports |
+| `scripts/check_damage_conversion_score.py` | `real-score.json`, snapshot `59f5472b...`, 6002 skill rows, 16 supports, 10 support categories |
 
 `real-score.json`: a Witch (level 90, Arc 20, lightning damage only) against a level 82 enemy with 40% elemental and 10% chaos resistance. `of_bare` is the dps over the
 bare one.
@@ -33,19 +33,30 @@ Same enemy, a Ranger with Lightning Arrow 20 (80% of physical converted to light
 | infinite lightning penetration on Shocked enemies: not declared, declared | 1.0, 1.432 (Ice Shot 1.0, 1.0) |
 | 100% of physical gained as each element | 1.486: only the 20% the skill leaves physical is a source |
 | 30% gained as fire against burning enemies (support): not declared, declared | 1.0, 1.2999 |
+| Soul Core of 25% elemental penetration in the bow | 1.27 (1.27 on Ice Shot) |
+
+A Witch with Fireball 20, 40% fire resistance, with the enemy debuffs (#378) also on; ratios to the plain score:
+
+| Case | Ratio | By hand |
+|---|---|---|
+| Armour Break | 1.0 | no physical damage |
+| Armour Break and 3% penetration of a node | 1.05 | 63 / 60 |
+| Armour Break and Fire Penetration II (ignores, 120% cost), without and with the node | 1.6667 | 100 / 60 |
+| -30% resistance; the same ignored | 2.1667; 1.6667 | 130 / 60; 100 / 60 |
+| Brutality I and II; Esh's Radiance, Tul's Stillness and Xoph's Pyre | refused | one support of a category |
 
 ## Coverage
 
-One collection of the live client on this branch (main a8683c8 merged), analysed with and without this model's claims.
+One cached collection of the live client, analysed with the code of main 415182f (it gives main's own record, 9763 units) and with this branch.
 
-| | without | with |
+| | main | this branch |
 |---|---|---|
-| penetration and conversion, modeled units of 609 | 73 (12.0%) | 396 (65.0%) |
-| overall, modeled units | 9112 (31.57%) | 9612 (33.30%) |
+| penetration and conversion, modeled units | 73 of 617 (11.8%) | 396 of 609 (65.0%) |
+| overall, modeled units of 28867 | 9763 (33.82%) | 10126 (35.08%) |
 
-559 units change: 500 to modeled, 45 to conditional, 11 to partial, 3 to declared. Of the 500, 385 have a stat whose wording an older layer (round 3, opt-in) already
-turned into a conversion, gain or penetration row; the map counted them as missing. 115 had no row at all. 137 of the 500 are penetration units of the family "armour
-break and enemy debuffs" (#378).
+421 units change, all from missing: 363 to modeled (323 in the family), 44 to conditional, 11 to partial, 3 to declared. 8 units leave the family: a unit that is
+no longer missing is filed by its description. The penetration units of the family "armour break and enemy debuffs" stay with the debuffs model (#378, #393).
+20 of the modeled units (19 stats) have a rule read off the description text; their reason says so.
 
 ## Not computed by the client
 
@@ -62,6 +73,5 @@ overrides, seal gain, experience. The rest:
 * `override_maximum_damage_resistance_%` (2)
 * supports with other unread stats (Extraction, Uul-Netol, Atalui, Sandstorm and others): not admitted
 * penetration from the highest uncapped resistance (0x27a9c70), per 15 Ascendance, per abyss jewel; Holy Flame and devotion conversion
-* 45 conditional units: nothing evaluates the condition yet (Runic Ward, Totem, consumed Frenzy Charge, ground effects, Glory)
-* the enemy debuffs model of #378 (PR #393): a hit with penetration refuses an enemy that carries its state. Its ignored, treated-as and negated resistance rules replace
-  the ones here once it is merged; no client function gives the order of negation and penetration (0x272ddb0 only adds the chance up)
+* 44 conditional units: nothing evaluates the condition yet (Runic Ward, Totem, consumed Frenzy Charge, ground effects, Glory)
+* no client function gives the order of negation and penetration (0x272ddb0 only adds the chance up)

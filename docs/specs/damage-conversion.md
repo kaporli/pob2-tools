@@ -41,12 +41,15 @@ before it halves, so an odd block chance gives a little more there.
 |---|---|
 | Penetration of a type is a sum; elemental penetration is added to fire, cold and lightning. | 0x2748390, 0x2748c10, 0x2748f90, 0x2749270; per hand 0x27a6f90 to 0x27a7e60 |
 | Weapon stats (`local_*_penetration_%`) are read through their `main_hand_*` and `off_hand_*` twins (`Stats.MainHandAlias_Stat`), for hits of that weapon only. | per hand functions |
-| Order: "Resisted by" value, cannot penetrate or ignore, ignore, penetration. | 0x2804150 |
+| Order: "Resisted by" value, cannot penetrate or ignore, ignore, penetration. | 0x2804150, 0x2806430; chaos 0x2806fd0 |
+| "Resisted by X%" is the sum of the stat: 20 and 20 give 40. A sum of 0 counts as no such stat. All four types. | the same functions read the total; popup `ResistedBy`: ignore and penetration do not apply to it |
+| "Cannot penetrate or ignore" drops the penetration and the ignored resistances of every source, also the enemy's debuffs and supports. | the same functions skip both |
 | Penetration takes a positive resistance to 0, or to -50 with the stat that allows it, and never raises a resistance already below. | text only: the popups `Penetration` and `ResistedBy`, the description of `elemental_penetration_can_go_down_to_override`. The constant -50 is in 0x2804150 |
 | "for each time you've used a Skill that Requires Glory in the past 6 seconds" counts once, however often. | 0x2748390 reads the count through the yes or no getter 0x2639860 |
 | Critical hits only: Zealotry's penetration. | 0x27c7920 |
-| Ignored elemental and chaos resistance. | 0x27bfdd0, 0x27bfdf0, 0x27bfe10 |
-| Chance to treat resistance as inverted. | 0x272ddb0 |
+| Ignored elemental and chaos resistance: 0, also when it was negative, which lowers the damage. | 0x27bfdd0, 0x27bfdf0, 0x27bfe10; popup `IgnoreResistances`: the damage "cannot be modified in any way" by the resistance |
+| Exception: the stats that say "non-negative" or "positive" leave a negative resistance as it is (critical hits, Frozen enemies). | their descriptions |
+| Chance to treat resistance as inverted: the chances add up to one chance for fire, cold and lightning together. | 0x272ddb0 |
 
 0x2804150 calculates `estimate_mitigated_main_hand_minimum_fire_damage`, a tooltip estimate against an enemy with 0 resistance. It uses the lower of the
 floor (0 or -50) and minus the penetration (compare and conditional move at 0x28042e3), so 30% penetration shows 30% more damage. That contradicts the client's own text for a real enemy; the text is
@@ -71,6 +74,17 @@ already does that, so nothing was added. Hit totals: 0x27ba8c0, 0x27bab00, 0x27b
 by one with their gates on, 26 are read by no formula, and 3000 random builds of unconditional stats give the same 25 cells (0 differ). It lists 5 as different:
 four count in raw units where the model takes whole steps, and in one (Heat) other gated terms of the client are on at the same time.
 
+## With the enemy debuffs (#378)
+
+Both models use one enemy, `debuffs.DebuffedEnemy`, so penetration combines with its Armour Break, Exposure and damage taken. With both options on:
+* the stats both read (`debuffs.HIT_RULES`: treated as, ignored, negated) are applied by the hit's conversion model only; the debuff score adds those of its own supports;
+* the chance of negated resistances is one state of the debuff score's joint states. Without that score the hit takes the mean over negated and not negated.
+
+A skill takes one support of a Support Gem Category (`SupportGems.Family`, popup `SupportGemCategory`). Two of a category that holds a support of this model are refused,
+whoever reads the other one.
+
+Stats of socketed runes and soul cores are read from the core, also where the lexicon has no row for them (Soul Core of 25% Elemental Penetration).
+
 ## Rules from the text
 
 16 stats are read, but not computed with: 15 by the check whether the attacker has a stat that depends on the target (0x27aaca0), one by the check whether
@@ -82,8 +96,7 @@ four count in raw units where the model takes whole steps, and in one (Heat) oth
 | Choice | Status in the coverage map |
 |---|---|
 | "a random Element": a third to each element | partial |
-| Inverted resistance is capped at the monster maximum, penetration applies after it. The client gives no order; the rule of #378 replaces this one | modeled |
-| "Ignore" makes a resistance 0, also a negative one; "ignore non-negative" keeps a negative one | modeled |
+| Inverted resistance is capped at the monster maximum, penetration applies after it, as in the debuff score (#378). The client gives no order | modeled |
 | "Penetrate infinite Resistance" is 1000000 down to the usual floor | modeled |
 | An admitted support uses the cost multiplier of the support catalog v4 | modeled |
 
