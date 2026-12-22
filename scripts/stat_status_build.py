@@ -74,12 +74,20 @@ KEPT_OPEN = [
 # No reader in the stat index, no description entry with a text, and a rule the values in the data imply but nothing states:
 # the server applies it. A stat whose name is a look or a panel flag is not here (a name alone is not evidence either way).
 SERVER_SIDE = [
-    "active_skill_is_ignored_by_staggering_palm", "active_skill_on_start_gain_pushiness_+", "can_create_jagged_ground",
-    "chest_drop_reliquary_items", "electric_spit_maximum_secondary_explosions", "enable_ancient_order_task",
-    "feast_of_entropy_surge", "forge_hammer_maximum_hammers", "item_destroyed_on_death", "local_maximum_edict_declaration",
-    "map_extra_content_weighting", "map_ignore_rogue_exile_rarity_bias", "maximum_chayulas_teachings", "rathpith_surge",
-    "skill_mysticism_lingers_x_ms", "unique_redblade_banner_enemies_in_presence_monster_power_+%_final",
+    "active_skill_on_start_gain_pushiness_+", "chest_drop_reliquary_items", "feast_of_entropy_surge", "item_destroyed_on_death",
+    "map_extra_content_weighting", "map_ignore_rogue_exile_rarity_bias", "rathpith_surge",
 ]
+# the client's own names (popups, buffs, skills): a stat id that holds one is searched by that name too
+NAME_TABLES = (("KeywordPopups", "Term"), ("BuffDefinitions", "Name"), ("ActiveSkills", "DisplayedName"))
+# single words too common to name a mechanic
+NOT_A_NAME = {"skill", "unique", "damage", "life", "mana", "power", "monster", "enemy", "item", "map", "chest", "ground", "active", "local",
+              "maximum", "explosion", "gain", "drop"}
+# server_side stats whose id holds a client name: why that text states no rule for the stat
+NAMED_UNRELATED = {
+    "item_destroyed_on_death": "the buff named Death is a Royale zone debuff",
+    "map_extra_content_weighting": "the Extra Content popup lists the content kinds and states no weighting",
+    "map_ignore_rogue_exile_rarity_bias": "the Rarity and Rogue Exile popups state no spawn rarity bias",
+}
 DUMMY = "dummy_stat_display_nothing"
 # tables that show a placeholder modifier is in use, and the mod type that names no rule
 LIVE_TABLES = (("RogueExileModBonuses", "Mod"), ("Incursion2MutatedUniqueModsClient", "Mods"))
@@ -110,8 +118,7 @@ READERS = {
     "titan_expanded_main_inventory": ("0xa45a90", "0xa54670", "0xa54950", "0x198aed0", "0x22caf40"),
     "item_generation_can_have_multiple_crafted_mods": ("0x212c5e0", "0x22e79d0"),
     "local_can_have_additional_crafted_mods": ("0x212c5e0", "0x22e79d0"), "local_item_can_be_instilled": ("0x2b600b0",),
-    "local_item_can_have_x_additional_enchantments": ("0x55ab60",), "local_maximum_mods_allowed_+": ("0x2ab9bf0",),
-    "local_maximum_prefixes_allowed_+": ("0x2ab9d20",), "local_maximum_suffixes_allowed_+": ("0x2ab9d20",),
+    "local_item_can_have_x_additional_enchantments": ("0x55ab60",),
     "cannon_ball_footsteps": ("0x18fdc10",), "footstep_effect_variation": ("0x2315e90",),
     "bluetongue_sword_glows_blue": ("0x18fdc10",), "redbeak_sword_glows_red": ("0x18fdc10",),
     "muzzle_flash_animation_index": ("0x1d004a0",), "local_off_hand_visual_identity_override_hash": ("0x2b86dd0",),
@@ -144,10 +151,7 @@ GROUPS = [
     ("item crafting: the reader limits how many modifiers, instils or enchantments the item may take",
      ("description", "executable"), "readers of the crafting eligibility and affix limits",
      ["item_generation_can_have_multiple_crafted_mods", "local_can_have_additional_crafted_mods", "local_item_can_be_instilled",
-      "local_item_can_have_x_additional_enchantments", "local_maximum_prefixes_allowed_+",
-      "local_maximum_suffixes_allowed_+"]),
-    ("item crafting: the reader limits how many modifiers the item may take", ("executable",),
-     "reader of the modifier limit", ["local_maximum_mods_allowed_+"]),
+      "local_item_can_have_x_additional_enchantments"]),
     ("map and league content: which content an area holds or what it pays, not a number of the character. Monster life, damage "
      "and power stay missing", ("description",), "",
      ["map_breach_rules", "map_contains_additional_breaches", "map_cowards_trial_extra_ghosts",
@@ -326,6 +330,23 @@ def searches(dump, stat, terms, found):
         "no_reader": {"index_status": status, "unresolved_sites": unresolved, "description_entries": n, "description_text": ""}}
 
 
+def words_of(text):
+    text = re.sub(r"\[(?:[^\]|]*\|)?([^\]]*)\]", r"\1", text).lower().replace("'", "").replace("\u2019", "")
+    return [w[:-1] if len(w) > 3 and w.endswith("s") else w for w in re.findall(r"[a-z0-9]+", text)]
+
+
+def named_in(dump, stat):
+    """"Table: name" of each popup, buff or skill whose name the stat id holds as consecutive words."""
+    words, out = words_of(stat.replace("_", " ")), set()
+    for name, column in NAME_TABLES:
+        for r in table(dump, name):
+            n = words_of(r[column] or "")
+            if n and not (len(n) == 1 and (len(n[0]) < 4 or n[0] in NOT_A_NAME)) and any(
+                    words[i:i + len(n)] == n for i in range(len(words) - len(n) + 1)):
+                out.add(f"{name}: {r[column]}")
+    return sorted(out)
+
+
 def server_side(dump, desc):
     import client_dump
     out = {}
@@ -336,7 +357,13 @@ def server_side(dump, desc):
         found = (f"id: {hits[0]['counts']['table_hits']} table cells ({', '.join(refs) or 'only the Stats row'}), "
                  f"{hits[0]['counts']['file_hits']} text lines; key words: {hits[1]['counts']['table_hits']} table cells, "
                  f"{hits[1]['counts']['file_hits']} text lines")
-        idx, rec = searches(dump, stat, [stat, words], found)
+        named = named_in(dump, stat)
+        if bool(named) != (stat in NAMED_UNRELATED):
+            raise ValueError(f"{stat}: client names in the id {named}; read their text, then list the stat in NAMED_UNRELATED or "
+                             "leave it missing")
+        if named:
+            found += f"; named {', '.join(named)}: {NAMED_UNRELATED[stat]}"
+        idx, rec = searches(dump, stat, [stat, words, *(n.split(": ", 1)[1] for n in named)], found)
         n = rec["no_reader"]["description_entries"]
         evidence = [{"kind": "description", "ref": desc[stat][:3], "entries": n}] if n else []
         evidence.append({"kind": "table", "ref": refs or ["Stats.Id"]})
@@ -352,6 +379,11 @@ def mod_rules(dump):
     granted = {r["Mod"]["id"] for r in table(dump, "ModGrantedSkills")}
     used = {m["id"] for name, col in LIVE_TABLES for r in table(dump, name)
             for m in (r[col] if isinstance(r[col], list) else [r[col]])}
+    # UniqueSoulEntrapment points at Mods by row number (an untyped column): every row it holds is one of the Domhan modifiers
+    held = {mods[x["r"]]["Id"] for r in table(dump, "UniqueSoulEntrapment") for x in r["_col5"]}
+    if not held or not all(m.startswith("UniqueDomhan") for m in held):
+        raise ValueError("UniqueSoulEntrapment._col5 no longer reads as rows of Mods")
+    used |= held
     stats = [r["Id"] for r in table(dump, "Stats")]
     stated = {r["Mod"]["id"] for r in table(dump, "RogueExileModBonuses")  # it says what the modifier does
               if any(stats[s["r"]] != DUMMY for s in r["Stats"])}
@@ -370,12 +402,12 @@ def mod_rules(dump):
                         "description has no text; their mod type is the placeholder's own name")
     index = {"search": {"index": idx}}
     return [
-        {"stat": DUMMY, "status": "non_scoring", "entities": grant, **index,
+        {"stat": DUMMY, "status": "non_scoring", "entities": grant, "needs_unit": "<grants a skill>", **index,
          "reason": "the placeholder of a modifier that grants a skill: the grant is its own unit",
          "evidence": [{"kind": "table", "ref": ["ModGrantedSkills.Mod"]}]},
         {"stat": DUMMY, "status": "server_side", "entities": rest, **index, "searches": rec,
          "reason": "a table shows the modifier in use, its only stat is the placeholder and nothing names a rule for it",
-         "evidence": [{"kind": "table", "ref": [f"{name}.{col}" for name, col in LIVE_TABLES]}]},
+         "evidence": [{"kind": "table", "ref": [*(f"{name}.{col}" for name, col in LIVE_TABLES), "UniqueSoulEntrapment._col5"]}]},
     ]
 
 

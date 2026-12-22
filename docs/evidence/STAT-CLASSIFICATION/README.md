@@ -8,7 +8,8 @@
 - `server_side`: a gameplay effect whose rule was searched and is not in the client. The entry records the dump search terms and
   hits and the stat index result, with the functions read, or, when nothing reads the stat, the index status, the count of
   run-time getter calls the index cannot attribute and the description entries, none with a text. A stat with a rule text can be
-  modeled from the text and is not server_side. Name searches of the dump for `headhunter`, `insanity` and `Demigod` found buff
+  modeled from the text and is not server_side. A stat id that holds the name of a popup, buff or skill is searched by that name
+  too: the build fails until the stat is either listed with why that text states no rule, or left missing. Name searches of the dump for `headhunter`, `insanity` and `Demigod` found buff
   names, art and texts, no rule to record either way.
 
 ## Rules per unit (#385)
@@ -17,7 +18,8 @@
 section of `stat_status.json`).
 
 - Grants a skill (`ModGrantedSkills`): non_scoring. The grant is its own unit, still missing.
-- In use (`RogueExileModBonuses`, `Incursion2MutatedUniqueModsClient`) and of mod type `DummyStatDisplayNothing`: server_side.
+- In use (`RogueExileModBonuses`, `Incursion2MutatedUniqueModsClient`, or a row number in `UniqueSoulEntrapment._col5`, an untyped
+  column whose rows are all `UniqueDomhan` modifiers) and of mod type `DummyStatDisplayNothing`: server_side.
   Searched: the modifier ids in the executable strings and the dumped text files. None found.
 - The rest: missing. Its mod type names a rule, `RogueExileModBonuses` gives it another stat, or no table shows the row in
   use.
@@ -32,8 +34,9 @@ animation flags, and names that say nothing. The readers of `should_use_additive
 `precise_cursor_targeting_uses_contact_point_height_offset` (0x1c24190) compute an animation blend and an aim height; neither
 shows that no hit is affected, so they stay missing.
 
-`closure.json` is the downstream walk of every classified stat over the stat index (`scripts/stat_status_walk.py`): derived
-stats over any number of steps, the functions that read the stat or a derived one, and the declared converter stats. Every
+`scripts/stat_status_walk.py` walks every classified stat downstream in the stat index: derived stats over any number of
+steps, the functions that read the stat or a derived one, and the declared converter stats. The full walk, with index numbers
+and function addresses, stays beside the index (`stat-closure.json`); `closure.json` holds ids only. Every
 derived stat and function has a verdict (display, inventory, loot, art, sound). `apply` fails when a classified stat feeds a stat a scorer
 claims or one that is still open. A function that reads a classified stat beside a converter stat is not a registration input:
 that link exists only where declared (`CONVERTERS` in `stat_status_build.py`).

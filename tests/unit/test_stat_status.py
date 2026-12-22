@@ -61,12 +61,27 @@ def test_an_unknown_stat_id_is_rejected(tmp_path):
         ss.load(path)
 
 
-def test_every_downstream_stat_and_reader_of_a_classified_stat_has_a_verdict():
+def test_the_committed_walk_matches_the_data_and_holds_ids_only():
     data, closure = ss.read(ss.DATA), ss.read(ss.CLOSURE)
     assert not ss.check_closure(data, closure)
-    reader = next(x for w in closure["stats"].values() for x in w["readers"])
-    del closure["verdicts"][reader]
-    assert any("verdict" in p for p in ss.check_closure(data, closure))
+    text = ss.CLOSURE.read_text(encoding="utf-8")
+    assert '"index"' not in text and '"0x' not in text and "verdicts" not in closure
+
+
+def test_a_grant_rule_needs_the_grant_unit_of_its_modifier():
+    rule = {**GOOD, "stat": "a", "entities": ["m1"], "needs_unit": "<grants a skill>"}
+    have = [{**unit(s, "missing"), "entity": "m1"} for s in ("a", "<grants a skill>")]
+    assert ss.apply(have, {}, rules=[rule])[0]["status"] == "non_scoring"
+    with pytest.raises(ValueError, match="rests on"):
+        ss.apply([{**unit("a", "missing"), "entity": "m1"}], {}, rules=[rule])
+
+
+def test_a_client_name_in_a_stat_id_is_found(monkeypatch):
+    import stat_status_build as build
+    rows = {"KeywordPopups": [{"Term": "Widgets Lesson"}], "BuffDefinitions": [{"Name": "Skill"}], "ActiveSkills": [{"DisplayedName": None}]}
+    monkeypatch.setattr(build, "table", lambda dump, name: rows[name])
+    assert build.named_in(None, "maximum_widgets_lessons") == ["KeywordPopups: Widgets Lesson"]
+    assert build.named_in(None, "skill_lesson_of_widgets") == []
 
 
 @pytest.mark.parametrize("link", ["derived", "feeds"])
@@ -175,8 +190,7 @@ def test_no_reader_is_a_search_result_only_without_a_reader_and_without_a_rule_t
                    {"description_text": None}, {"description_entries": None}):
         assert ss.check({"a": server(**change)}), change
     data = {"stats": {"a": {**server(), "search": {"index": 1}}}}
-    walk = {"index": 1, "derived": [], "readers": ["0x1"], "feeds": []}
-    closure = {"stats": {"a": walk}, "open": {}, "verdicts": {"0x1": "art"}}
+    closure = {"stats": {"a": {"derived": [], "feeds": [], "read": True}}, "open": {}}
     assert any("no reader" in p for p in ss.check_closure(data, closure))
 
 
@@ -205,7 +219,9 @@ def test_every_placeholder_modifier_rule_names_what_it_searched():
     assert {r["status"] for r in rules} == set(ss.STATUSES)
     grant, server_rule = sorted(rules, key=lambda r: r["status"])
     assert not set(grant["entities"]) & set(server_rule["entities"])
-    assert server_rule["entities"] == ["UniqueInsanity1", "UniqueMutatedVaalHiddenNonStat", "UniqueMutatedVaalHiddenNonStat1"]
+    held = [x for x in server_rule["entities"] if x.startswith("UniqueDomhan")]  # rows UniqueSoulEntrapment holds
+    assert len(held) == 24 and sorted(set(server_rule["entities"]) - set(held)) == [
+        "UniqueInsanity1", "UniqueMutatedVaalHiddenNonStat", "UniqueMutatedVaalHiddenNonStat1"]
 
 
 def test_the_attribute_choice_is_declared_and_the_ailment_flags_are_modeled():

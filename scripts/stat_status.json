@@ -316,40 +316,6 @@
   }
  },
  "stats": {
-  "active_skill_is_ignored_by_staggering_palm": {
-   "evidence": [
-    {
-     "kind": "table",
-     "ref": [
-      "GrantedEffectStatSets.ImplicitStats"
-     ]
-    }
-   ],
-   "reason": "a value the client's data carries and no client code or text gives a rule for",
-   "search": {
-    "index": 18283
-   },
-   "searches": {
-    "dump": {
-     "result": "id: 2 table cells (GrantedEffectStatSets.ImplicitStats), 0 text lines; key words: 0 table cells, 0 text lines",
-     "terms": [
-      "active_skill_is_ignored_by_staggering_palm",
-      "active skill is ignored by staggering palm"
-     ]
-    },
-    "executable": {
-     "functions": [],
-     "result": "stat index: no reference found; 1109 run-time getter calls take an index no load names, which this search cannot tie to any stat"
-    },
-    "no_reader": {
-     "description_entries": 0,
-     "description_text": "",
-     "index_status": "no reference found",
-     "unresolved_sites": 1109
-    }
-   },
-   "status": "server_side"
-  },
   "active_skill_on_start_gain_pushiness_+": {
    "evidence": [
     {
@@ -381,13 +347,13 @@
     },
     "executable": {
      "functions": [],
-     "result": "stat index: no reference found; 1109 run-time getter calls take an index no load names, which this search cannot tie to any stat"
+     "result": "stat index: no reference found; 316 run-time getter calls take an index no load names, which this search cannot tie to any stat"
     },
     "no_reader": {
      "description_entries": 2,
      "description_text": "",
      "index_status": "no reference found",
-     "unresolved_sites": 1109
+     "unresolved_sites": 316
     }
    },
    "status": "server_side"
@@ -462,40 +428,6 @@
     "index": 17826
    },
    "status": "non_scoring"
-  },
-  "can_create_jagged_ground": {
-   "evidence": [
-    {
-     "kind": "table",
-     "ref": [
-      "GrantedEffectStatSets.ImplicitStats"
-     ]
-    }
-   ],
-   "reason": "a value the client's data carries and no client code or text gives a rule for",
-   "search": {
-    "index": 20139
-   },
-   "searches": {
-    "dump": {
-     "result": "id: 8 table cells (GrantedEffectStatSets.ImplicitStats), 0 text lines; key words: 0 table cells, 0 text lines",
-     "terms": [
-      "can_create_jagged_ground",
-      "can create jagged ground"
-     ]
-    },
-    "executable": {
-     "functions": [],
-     "result": "stat index: no reference found; 1109 run-time getter calls take an index no load names, which this search cannot tie to any stat"
-    },
-    "no_reader": {
-     "description_entries": 0,
-     "description_text": "",
-     "index_status": "no reference found",
-     "unresolved_sites": 1109
-    }
-   },
-   "status": "server_side"
   },
   "cannon_ball_footsteps": {
    "evidence": [
@@ -595,13 +527,13 @@
     },
     "executable": {
      "functions": [],
-     "result": "stat index: no reference found; 1109 run-time getter calls take an index no load names, which this search cannot tie to any stat"
+     "result": "stat index: no reference found; 316 run-time getter calls take an index no load names, which this search cannot tie to any stat"
     },
     "no_reader": {
      "description_entries": 0,
      "description_text": "",
      "index_status": "no reference found",
-     "unresolved_sites": 1109
+     "unresolved_sites": 316
     }
    },
    "status": "server_side"
@@ -863,77 +795,6 @@
    },
    "status": "non_scoring"
   },
-  "electric_spit_maximum_secondary_explosions": {
-   "evidence": [
-    {
-     "kind": "table",
-     "ref": [
-      "GrantedEffectStatSets.ConstantStats",
-      "GrantedEffectStatSets.IgnoredStats"
-     ]
-    }
-   ],
-   "reason": "a value the client's data carries and no client code or text gives a rule for",
-   "search": {
-    "index": 22094
-   },
-   "searches": {
-    "dump": {
-     "result": "id: 3 table cells (GrantedEffectStatSets.ConstantStats, GrantedEffectStatSets.IgnoredStats), 0 text lines; key words: 0 table cells, 0 text lines",
-     "terms": [
-      "electric_spit_maximum_secondary_explosions",
-      "electric spit maximum secondary explosions"
-     ]
-    },
-    "executable": {
-     "functions": [],
-     "result": "stat index: no reference found; 1109 run-time getter calls take an index no load names, which this search cannot tie to any stat"
-    },
-    "no_reader": {
-     "description_entries": 0,
-     "description_text": "",
-     "index_status": "no reference found",
-     "unresolved_sites": 1109
-    }
-   },
-   "status": "server_side"
-  },
-  "enable_ancient_order_task": {
-   "evidence": [
-    {
-     "kind": "table",
-     "ref": [
-      "GameObjectTasksFromStats.Stat",
-      "ModType.Stat",
-      "Mods.Stat2"
-     ]
-    }
-   ],
-   "reason": "a value the client's data carries and no client code or text gives a rule for",
-   "search": {
-    "index": 25639
-   },
-   "searches": {
-    "dump": {
-     "result": "id: 4 table cells (GameObjectTasksFromStats.Stat, ModType.Stat, Mods.Stat2), 0 text lines; key words: 0 table cells, 0 text lines",
-     "terms": [
-      "enable_ancient_order_task",
-      "enable ancient order task"
-     ]
-    },
-    "executable": {
-     "functions": [],
-     "result": "stat index: no reference found; 1109 run-time getter calls take an index no load names, which this search cannot tie to any stat"
-    },
-    "no_reader": {
-     "description_entries": 0,
-     "description_text": "",
-     "index_status": "no reference found",
-     "unresolved_sites": 1109
-    }
-   },
-   "status": "server_side"
-  },
   "essence_abyss_guaranteed_pick": {
    "evidence": [
     {
@@ -994,13 +855,13 @@
     },
     "executable": {
      "functions": [],
-     "result": "stat index: no reference found; 1109 run-time getter calls take an index no load names, which this search cannot tie to any stat"
+     "result": "stat index: no reference found; 316 run-time getter calls take an index no load names, which this search cannot tie to any stat"
     },
     "no_reader": {
      "description_entries": 0,
      "description_text": "",
      "index_status": "no reference found",
-     "unresolved_sites": 1109
+     "unresolved_sites": 316
     }
    },
    "status": "server_side"
@@ -1148,40 +1009,6 @@
     "index": 1354
    },
    "status": "non_scoring"
-  },
-  "forge_hammer_maximum_hammers": {
-   "evidence": [
-    {
-     "kind": "table",
-     "ref": [
-      "GrantedEffectStatSets.ConstantStats"
-     ]
-    }
-   ],
-   "reason": "a value the client's data carries and no client code or text gives a rule for",
-   "search": {
-    "index": 22401
-   },
-   "searches": {
-    "dump": {
-     "result": "id: 2 table cells (GrantedEffectStatSets.ConstantStats), 0 text lines; key words: 0 table cells, 0 text lines",
-     "terms": [
-      "forge_hammer_maximum_hammers",
-      "forge hammer maximum hammers"
-     ]
-    },
-    "executable": {
-     "functions": [],
-     "result": "stat index: no reference found; 1109 run-time getter calls take an index no load names, which this search cannot tie to any stat"
-    },
-    "no_reader": {
-     "description_entries": 0,
-     "description_text": "",
-     "index_status": "no reference found",
-     "unresolved_sites": 1109
-    }
-   },
-   "status": "server_side"
   },
   "frenzy_charge_blood_coated_art_variation": {
    "evidence": [
@@ -1399,21 +1226,22 @@
    },
    "searches": {
     "dump": {
-     "result": "id: 3 table cells (ModType.Stat, Mods.Stat1), 0 text lines; key words: 0 table cells, 0 text lines",
+     "result": "id: 3 table cells (ModType.Stat, Mods.Stat1), 0 text lines; key words: 0 table cells, 0 text lines; named BuffDefinitions: Death: the buff named Death is a Royale zone debuff",
      "terms": [
       "item_destroyed_on_death",
-      "item destroyed on death"
+      "item destroyed on death",
+      "Death"
      ]
     },
     "executable": {
      "functions": [],
-     "result": "stat index: no reference found; 1109 run-time getter calls take an index no load names, which this search cannot tie to any stat"
+     "result": "stat index: no reference found; 316 run-time getter calls take an index no load names, which this search cannot tie to any stat"
     },
     "no_reader": {
      "description_entries": 0,
      "description_text": "",
      "index_status": "no reference found",
-     "unresolved_sites": 1109
+     "unresolved_sites": 316
     }
    },
    "status": "server_side"
@@ -1625,109 +1453,6 @@
     "exe_mov_edx_functions": 1,
     "exe_other_immediates": 2,
     "index": 9480
-   },
-   "status": "non_scoring"
-  },
-  "local_maximum_edict_declaration": {
-   "evidence": [
-    {
-     "kind": "table",
-     "ref": [
-      "ModType.Stat",
-      "Mods.Stat1"
-     ]
-    }
-   ],
-   "reason": "a value the client's data carries and no client code or text gives a rule for",
-   "search": {
-    "index": 23248
-   },
-   "searches": {
-    "dump": {
-     "result": "id: 3 table cells (ModType.Stat, Mods.Stat1), 0 text lines; key words: 0 table cells, 0 text lines",
-     "terms": [
-      "local_maximum_edict_declaration",
-      "local maximum edict declaration"
-     ]
-    },
-    "executable": {
-     "functions": [],
-     "result": "stat index: no reference found; 1109 run-time getter calls take an index no load names, which this search cannot tie to any stat"
-    },
-    "no_reader": {
-     "description_entries": 0,
-     "description_text": "",
-     "index_status": "no reference found",
-     "unresolved_sites": 1109
-    }
-   },
-   "status": "server_side"
-  },
-  "local_maximum_mods_allowed_+": {
-   "evidence": [
-    {
-     "kind": "executable",
-     "note": "reader of the modifier limit",
-     "ref": [
-      "0x2ab9bf0"
-     ]
-    }
-   ],
-   "reason": "item crafting: the reader limits how many modifiers the item may take",
-   "search": {
-    "exe_mov_edx_functions": 1,
-    "exe_other_immediates": 1,
-    "index": 26310
-   },
-   "status": "non_scoring"
-  },
-  "local_maximum_prefixes_allowed_+": {
-   "evidence": [
-    {
-     "entries": 1,
-     "kind": "description",
-     "ref": [
-      "stat_descriptions.csd:1022"
-     ]
-    },
-    {
-     "kind": "executable",
-     "note": "readers of the crafting eligibility and affix limits",
-     "ref": [
-      "0x2ab9d20"
-     ]
-    }
-   ],
-   "reason": "item crafting: the reader limits how many modifiers, instils or enchantments the item may take",
-   "search": {
-    "exe_mov_edx_functions": 2,
-    "exe_other_immediates": 0,
-    "index": 11729
-   },
-   "status": "non_scoring"
-  },
-  "local_maximum_suffixes_allowed_+": {
-   "evidence": [
-    {
-     "entries": 1,
-     "kind": "description",
-     "ref": [
-      "stat_descriptions.csd:1068"
-     ]
-    },
-    {
-     "kind": "executable",
-     "note": "readers of the crafting eligibility and affix limits",
-     "ref": [
-      "0x2ab9d20"
-     ]
-    }
-   ],
-   "reason": "item crafting: the reader limits how many modifiers, instils or enchantments the item may take",
-   "search": {
-    "exe_mov_edx_functions": 2,
-    "exe_other_immediates": 0,
-    "index": 11730
    },
    "status": "non_scoring"
   },
@@ -2038,21 +1763,22 @@
    },
    "searches": {
     "dump": {
-     "result": "id: 366 table cells (ModType.Stat), 0 text lines; key words: 0 table cells, 0 text lines",
+     "result": "id: 366 table cells (ModType.Stat), 0 text lines; key words: 0 table cells, 0 text lines; named KeywordPopups: Extra Content: the Extra Content popup lists the content kinds and states no weighting",
      "terms": [
       "map_extra_content_weighting",
-      "map extra content weighting"
+      "map extra content weighting",
+      "Extra Content"
      ]
     },
     "executable": {
      "functions": [],
-     "result": "stat index: no reference found; 1109 run-time getter calls take an index no load names, which this search cannot tie to any stat"
+     "result": "stat index: no reference found; 316 run-time getter calls take an index no load names, which this search cannot tie to any stat"
     },
     "no_reader": {
      "description_entries": 0,
      "description_text": "",
      "index_status": "no reference found",
-     "unresolved_sites": 1109
+     "unresolved_sites": 316
     }
    },
    "status": "server_side"
@@ -2202,21 +1928,23 @@
    },
    "searches": {
     "dump": {
-     "result": "id: 26 table cells (ModType.Stat, Mods.Stat2, Mods.Stat3, Mods.Stat4, Mods.Stat5), 0 text lines; key words: 0 table cells, 0 text lines",
+     "result": "id: 26 table cells (ModType.Stat, Mods.Stat2, Mods.Stat3, Mods.Stat4, Mods.Stat5), 0 text lines; key words: 0 table cells, 0 text lines; named KeywordPopups: Rarity, KeywordPopups: Rogue Exile: the Rarity and Rogue Exile popups state no spawn rarity bias",
      "terms": [
       "map_ignore_rogue_exile_rarity_bias",
-      "map ignore rogue exile rarity bias"
+      "map ignore rogue exile rarity bias",
+      "Rarity",
+      "Rogue Exile"
      ]
     },
     "executable": {
      "functions": [],
-     "result": "stat index: no reference found; 1109 run-time getter calls take an index no load names, which this search cannot tie to any stat"
+     "result": "stat index: no reference found; 316 run-time getter calls take an index no load names, which this search cannot tie to any stat"
     },
     "no_reader": {
      "description_entries": 0,
      "description_text": "",
      "index_status": "no reference found",
-     "unresolved_sites": 1109
+     "unresolved_sites": 316
     }
    },
    "status": "server_side"
@@ -2391,40 +2119,6 @@
     "index": 25704
    },
    "status": "non_scoring"
-  },
-  "maximum_chayulas_teachings": {
-   "evidence": [
-    {
-     "kind": "table",
-     "ref": [
-      "PassiveSkills.Stats"
-     ]
-    }
-   ],
-   "reason": "a value the client's data carries and no client code or text gives a rule for",
-   "search": {
-    "index": 28008
-   },
-   "searches": {
-    "dump": {
-     "result": "id: 2 table cells (PassiveSkills.Stats), 0 text lines; key words: 0 table cells, 0 text lines",
-     "terms": [
-      "maximum_chayulas_teachings",
-      "maximum chayulas teachings"
-     ]
-    },
-    "executable": {
-     "functions": [],
-     "result": "stat index: no reference found; 1109 run-time getter calls take an index no load names, which this search cannot tie to any stat"
-    },
-    "no_reader": {
-     "description_entries": 0,
-     "description_text": "",
-     "index_status": "no reference found",
-     "unresolved_sites": 1109
-    }
-   },
-   "status": "server_side"
   },
   "monster_projectile_variation": {
    "evidence": [
@@ -2946,13 +2640,13 @@
     },
     "executable": {
      "functions": [],
-     "result": "stat index: no reference found; 1109 run-time getter calls take an index no load names, which this search cannot tie to any stat"
+     "result": "stat index: no reference found; 316 run-time getter calls take an index no load names, which this search cannot tie to any stat"
     },
     "no_reader": {
      "description_entries": 0,
      "description_text": "",
      "index_status": "no reference found",
-     "unresolved_sites": 1109
+     "unresolved_sites": 316
     }
    },
    "status": "server_side"
@@ -3010,40 +2704,6 @@
     "index": 1626
    },
    "status": "non_scoring"
-  },
-  "skill_mysticism_lingers_x_ms": {
-   "evidence": [
-    {
-     "kind": "table",
-     "ref": [
-      "GrantedEffectStatSets.ConstantStats"
-     ]
-    }
-   ],
-   "reason": "a value the client's data carries and no client code or text gives a rule for",
-   "search": {
-    "index": 27762
-   },
-   "searches": {
-    "dump": {
-     "result": "id: 3 table cells (GrantedEffectStatSets.ConstantStats), 0 text lines; key words: 0 table cells, 0 text lines",
-     "terms": [
-      "skill_mysticism_lingers_x_ms",
-      "skill mysticism lingers x ms"
-     ]
-    },
-    "executable": {
-     "functions": [],
-     "result": "stat index: no reference found; 1109 run-time getter calls take an index no load names, which this search cannot tie to any stat"
-    },
-    "no_reader": {
-     "description_entries": 0,
-     "description_text": "",
-     "index_status": "no reference found",
-     "unresolved_sites": 1109
-    }
-   },
-   "status": "server_side"
   },
   "sound_on_kill_wolf_call": {
    "evidence": [
@@ -3217,42 +2877,6 @@
     "index": 27002
    },
    "status": "non_scoring"
-  },
-  "unique_redblade_banner_enemies_in_presence_monster_power_+%_final": {
-   "evidence": [
-    {
-     "kind": "table",
-     "ref": [
-      "ModType.Stat",
-      "Mods.Stat1",
-      "RogueExileModBonuses.Stats"
-     ]
-    }
-   ],
-   "reason": "a value the client's data carries and no client code or text gives a rule for",
-   "search": {
-    "index": 20540
-   },
-   "searches": {
-    "dump": {
-     "result": "id: 4 table cells (ModType.Stat, Mods.Stat1, RogueExileModBonuses.Stats), 0 text lines; key words: 0 table cells, 0 text lines",
-     "terms": [
-      "unique_redblade_banner_enemies_in_presence_monster_power_+%_final",
-      "unique redblade banner enemies in presence monster power  final"
-     ]
-    },
-    "executable": {
-     "functions": [],
-     "result": "stat index: no reference found; 1109 run-time getter calls take an index no load names, which this search cannot tie to any stat"
-    },
-    "no_reader": {
-     "description_entries": 0,
-     "description_text": "",
-     "index_status": "no reference found",
-     "unresolved_sites": 1109
-    }
-   },
-   "status": "server_side"
   },
   "unique_vaal_werewolf_effects_visuals": {
    "evidence": [
@@ -3621,6 +3245,7 @@
      ]
     }
    ],
+   "needs_unit": "<grants a skill>",
    "reason": "the placeholder of a modifier that grants a skill: the grant is its own unit",
    "search": {
     "index": 452
@@ -3630,6 +3255,30 @@
   },
   {
    "entities": [
+    "UniqueDomhanMarauder1",
+    "UniqueDomhanMarauder2",
+    "UniqueDomhanMarauder3",
+    "UniqueDomhanMarauder4",
+    "UniqueDomhanMarauder5",
+    "UniqueDomhanMarauder6",
+    "UniqueDomhanMidwifeEndgame1",
+    "UniqueDomhanMidwifeEndgame2",
+    "UniqueDomhanMidwifeEndgame3",
+    "UniqueDomhanMidwifeEndgame4",
+    "UniqueDomhanMidwifeEndgame5",
+    "UniqueDomhanMidwifeEndgame6",
+    "UniqueDomhanSiroEndgame1",
+    "UniqueDomhanSiroEndgame2",
+    "UniqueDomhanSiroEndgame3",
+    "UniqueDomhanSiroEndgame4",
+    "UniqueDomhanSiroEndgame5",
+    "UniqueDomhanSiroEndgame6",
+    "UniqueDomhanTemplar1",
+    "UniqueDomhanTemplar2",
+    "UniqueDomhanTemplar3",
+    "UniqueDomhanTemplar4",
+    "UniqueDomhanTemplar5",
+    "UniqueDomhanTemplar6",
     "UniqueInsanity1",
     "UniqueMutatedVaalHiddenNonStat",
     "UniqueMutatedVaalHiddenNonStat1"
@@ -3639,7 +3288,8 @@
      "kind": "table",
      "ref": [
       "RogueExileModBonuses.Mod",
-      "Incursion2MutatedUniqueModsClient.Mods"
+      "Incursion2MutatedUniqueModsClient.Mods",
+      "UniqueSoulEntrapment._col5"
      ]
     }
    ],
@@ -3649,7 +3299,7 @@
    },
    "searches": {
     "dump": {
-     "result": "3 modifier ids: none is in a text file or a string of the executable; the placeholder's description has no text; their mod type is the placeholder's own name",
+     "result": "27 modifier ids: none is in a text file or a string of the executable; the placeholder's description has no text; their mod type is the placeholder's own name",
      "terms": [
       "dummy_stat_display_nothing",
       "each modifier id"
@@ -3657,13 +3307,13 @@
     },
     "executable": {
      "functions": [],
-     "result": "stat index: no reference found; 1109 run-time getter calls take an index no load names, which this search cannot tie to any stat"
+     "result": "stat index: no reference found; 316 run-time getter calls take an index no load names, which this search cannot tie to any stat"
     },
     "no_reader": {
      "description_entries": 0,
      "description_text": "",
      "index_status": "no reference found",
-     "unresolved_sites": 1109
+     "unresolved_sites": 316
     }
    },
    "stat": "dummy_stat_display_nothing",

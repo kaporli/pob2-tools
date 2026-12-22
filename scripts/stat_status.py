@@ -20,6 +20,12 @@ HELD = {
     "display_statset_hide_usage_stats": "one description entry for 133 units of one skill does not show it is panel-only",
     "display_generic_ongoing_trigger_hide_energy_stats": "its description entries have no text and nothing reads it",
     "extra_gore": "0x19b50f0 (death handling) sets a flag from it; whether the body is destroyed is not established",
+    **{s: "a client popup, buff or skill text names its mechanic" for s in (
+        "active_skill_is_ignored_by_staggering_palm", "can_create_jagged_ground", "electric_spit_maximum_secondary_explosions",
+        "enable_ancient_order_task", "forge_hammer_maximum_hammers", "local_maximum_edict_declaration", "maximum_chayulas_teachings",
+        "skill_mysticism_lingers_x_ms", "unique_redblade_banner_enemies_in_presence_monster_power_+%_final")},
+    **{s: "it changes what a legal item is, and catalog.jewels takes the limit from rarity alone" for s in (
+        "local_maximum_mods_allowed_+", "local_maximum_prefixes_allowed_+", "local_maximum_suffixes_allowed_+")},
 }
 STATUSES = ("non_scoring", "server_side")
 DISCOVERED = ("modeled",) + STATUSES
@@ -79,22 +85,16 @@ def check(stats):
 
 
 def check_closure(data, closure):
-    """Problems of the data file against the committed downstream walk. The walk only knows ids of the stat index."""
+    """Problems of the data file against the committed downstream walk: stat ids, what they feed and whether anything reads
+    them. The walk only knows ids of the stat index."""
     bad = []
     stats, opened = data["stats"], data.get("open", {})
     for part, entries in (("stats", stats), ("open", opened)):
         walked = closure.get(part, {})
         if set(walked) != set(entries):
             bad.append(f"closure {part} differ: {sorted(set(walked) ^ set(entries))[:5]} (unknown id, or run stat_status_walk.py)")
-        for stat, e in entries.items():
-            if stat in walked and e.get("search", {}).get("index") != walked[stat]["index"]:
-                bad.append(f"{stat}: index does not match the stat index")
-    for stat, walk in closure.get("stats", {}).items():
-        unread = [x for x in walk["derived"] + walk["readers"] if closure["verdicts"].get(x) not in VERDICTS]
-        if unread:
-            bad.append(f"{stat}: downstream without a verdict {unread[:3]}")
     for stat, e in stats.items():
-        if (e.get("searches") or {}).get("no_reader") and closure.get("stats", {}).get(stat, {}).get("readers"):
+        if (e.get("searches") or {}).get("no_reader") and closure.get("stats", {}).get(stat, {}).get("read"):
             bad.append(f"{stat}: recorded as having no reader, the walk finds one")
     both = sorted(set(stats) & set(opened))
     if both:
@@ -154,6 +154,10 @@ def apply(units, stats=None, claimed=(), closure=None, rules=()):
         e = stats.get(u["stat"])
         if e and u["status"] in OPEN:
             u["status"], u["reader"], u["reason"] = e["status"], "", e["reason"]
+    held = {(u["stat"], u.get("entity")) for u in units}
+    lost = sorted(x for (s, x), r in one.items() if r.get("needs_unit") and (s, x) in held and (r["needs_unit"], x) not in held)
+    if lost:
+        raise ValueError("stat_status: these no longer have the unit their rule rests on: " + ", ".join(lost[:10]))
     for u in units:
         r = one.get((u["stat"], u.get("entity")))
         if r and u["status"] in OPEN:
