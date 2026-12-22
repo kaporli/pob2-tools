@@ -1,0 +1,35 @@
+{
+ "build": "27491293",
+ "functions_with_text": 162671,
+ "wrappers": {
+  "known": 92,
+  "missing": []
+ },
+ "calls": {
+  "direct": 29043,
+  "virtual": 11110
+ },
+ "missing": {
+  "direct": [],
+  "virtual": [],
+  "text of other code": [
+   [
+    "active_skill_base_area_of_effect_radius [17077]",
+    "0x1976b80"
+   ],
+   [
+    "active_skill_area_of_effect_radius [17078]",
+    "0x1976b80"
+   ],
+   [
+    "charged_staff_bonus_width [18160]",
+    "0x1976b80"
+   ],
+   [
+    "lineage_support_gem_limit_+ [19709]",
+    "0x7cb390"
+   ]
+  ]
+ },
+ "stats_not_in_the_index_at_all": []
+}

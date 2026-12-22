@@ -15,7 +15,7 @@ _PER_LEVEL = ("FloatStats", "AdditionalStats", "AdditionalFlags")
 TABLES = (("Stats", ("Id",)), ("GrantedEffects", ("Id", "IsSupport", "StatSet", "AdditionalStatSets")),
           ("GrantedEffectStatSets", ("Id", "ImplicitStats", "ConstantStats", "IgnoredStats")),
           ("GrantedEffectStatSetsPerLevel", ("StatSet",) + _PER_LEVEL),
-          ("GrantedEffectQualityStats", ("GrantedEffect", "Stats")))
+          ("GrantedEffectQualityStats", ("GrantedEffect", "Stats", "AltStats")))
 
 
 def project(tables):
@@ -24,11 +24,11 @@ def project(tables):
     sets, effects = tables["GrantedEffectStatSets"], tables["GrantedEffects"]
 
     def has(row, *columns):
-        return any(flag in (row[c] or ()) for c in columns)
+        return any(flag in (row.get(c) or ()) for c in columns)
 
     elsewhere = [r["Id"] for r in sets if has(r, "ConstantStats")]
     elsewhere += [sets[r["StatSet"]]["Id"] for r in tables["GrantedEffectStatSetsPerLevel"] if has(r, *_PER_LEVEL)]
-    elsewhere += [effects[r["GrantedEffect"]]["Id"] for r in tables["GrantedEffectQualityStats"] if has(r, "Stats")]
+    elsewhere += [effects[r["GrantedEffect"]]["Id"] for r in tables["GrantedEffectQualityStats"] if has(r, "Stats", "AltStats")]
     out = {}
     for e in effects:
         own = [sets[s] for s in [e["StatSet"], *(e["AdditionalStatSets"] or ())] if s is not None]
@@ -39,7 +39,7 @@ def project(tables):
         primary = has(own[0], "ImplicitStats")
         out[e["Id"]] = [has(s, "ImplicitStats") or (primary and not has(s, "IgnoredStats")) for s in own]
     if elsewhere:
-        raise ValueError(f"{FLAG} is carried by a constant, a level, a quality or a support, which is not modelled: {sorted(set(elsewhere))[:5]}")
+        raise ValueError(f"{FLAG} is not modelled as a constant or on a gem level, a quality or a support: {sorted(set(elsewhere))[:5]}")
     return dict(sorted(out.items()))
 
 
