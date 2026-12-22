@@ -20,7 +20,7 @@ Hash `97f02ee3c1c2d55c780be56d7eb27b996ee8aab769aa3e9f1690f3bed6912076`.
 * Lookups are strict: `stats_at` and `skill_geometry` refuse an unknown effect id or a gem level the effect does not have (`gem_levels`).
 * A stat that is both a constant and a per-level value of the same effect has no stated combination rule in the files read.
   Those effects (4: `FrostBombPlayer`, `FrostBombExileMonk2`, `EscapeShotIceFragmentPlayer`, `FragmentationRoundsRogueExileMercenary1`) are listed under `conflicts` and refused.
-* `Character.ot` `Pathfinding.base_speed = 37` is recorded. The client files read here do not state its unit, so nothing uses it.
+* `Character.ot` `Pathfinding.base_speed = 37` is recorded, in units per second (docs/specs/movement.md). The route speed here stays declared.
   A route declares its speed in units per second.
 
 ## Client data, third PR (`catalog.skill_geometry/3`)
