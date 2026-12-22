@@ -255,20 +255,16 @@ def wrath_claims():
 
 
 def deployed_claims(info):
-    """The deployed-skill claims of the opt-in deployables model (docs/specs/deployables.md): deployers and children it verified
-    against the oracle and the stat ids it consumes as numbers on a deployer. `info` is the collection's
+    """What the opt-in deployables model reads (`combat.deployables.claims`, docs/specs/deployables.md). `info` is the collection's
     `deployables` (None: no claims)."""
-    out = {"deployers": set(), "children": set(), "stats": set(), "mod_stats": set(), "support_stats": set()}
-    if not info:
-        return out
-    from pob2opt.combat import deployables as d
-    out["deployers"] = set(d.VERIFIED_DEPLOYERS) & set(info["deployers"])
-    out["children"] = {c for c, p in info["children"].items() if p in out["deployers"]}
-    # Only a stat a ClientScorer path consumes as a number counts. The kind flags (`is_hazard`, `skill_used_by_totem`, ...) only
-    # recognise a skill and stay unclaimed.
-    out["stats"] = set(d.DEPLOYER_STATS)
-    out["mod_stats"], out["support_stats"] = set(d.VERIFIED_MOD_STATS), set(d.VERIFIED_SUPPORT_STATS)
-    return out
+    from pob2opt.combat import deployables
+    return deployables.claims(info)
+
+
+def banner_claims():
+    """What the opt-in banner model reads (`combat.banners.claims`, `score_banner`, docs/specs/deployables.md)."""
+    from pob2opt.combat import banners
+    return banners.claims()
 
 
 def gear_claims():
@@ -329,6 +325,13 @@ def timing_claims():
     modeled = {s: reader for s, k in tm.VOCAB.items() if k in tm.SCORED_KINDS}
     partial = {s: (reader, why) for s, k in tm.VOCAB.items() if k in tm.REPORTED_KINDS}
     return modeled, partial, {s: (reader, why) for s in tm.DURATION_STATS}
+
+
+def movement_claims():
+    """({mod stat id: (status, reader, reason)}, {skill stat id: (reader, reason)}, {support stat id: (reader, reason)}, {stat id of a
+    travel skill, which may deal no damage: (reader, reason)}) of the opt-in movement score (`combat.movement`, `score_movement`, #370)."""
+    from pob2opt.combat import movement
+    return movement.claims(), movement.skill_claims(), movement.support_claims(), movement.travel_claims()
 
 
 def spirit_claims():
@@ -419,6 +422,13 @@ def delivery_claims():
     from pob2opt.combat import delivery
     return (delivery.claims(), delivery.partial_claims(), {x: (delivery.READER, delivery.SKILL_ONLY) for x in delivery.SKILL_STATS},
             {x: (delivery.READER, delivery.SUPPORT_ONLY) for x in delivery.SUPPORT_STATS})
+
+
+def client_rule_claims():
+    """{stat id: (status, reader, reason)} of the rules read from the client's functions (`combat.client_rules`, #388) and of the Rage
+    stats that need a declared input (`combat.rage.DECLARED`)."""
+    from pob2opt.combat import client_rules, rage
+    return {**client_rules.claims(), **{s: ("modeled_declared", rage.READER + "; " + why, "") for s, why in rage.DECLARED.items()}}
 
 
 def curse_warcry_claims():
@@ -536,6 +546,23 @@ def classify_derived(stat, stats, texts, lex):
     return "partial", next((v[1] for v in verdicts if v[1]), ""), first[2]
 
 
+def debuff_claims(kept):
+    """({stat id: (status, reader, reason)} of mods and passives, {(skill, stat): ...}, {(support, stat): ...}) of the opt-in enemy debuffs
+    (`combat.debuffs`, `ClientScorer.score_debuffs`, #378). `kept` is the collection's "debuffs"."""
+    from pob2opt.combat import debuffs
+    own = {s: ("modeled", r, "") for s, r in {**debuffs.claims(), **debuffs.round3_claims()}.items()}
+    own.update({s: ("modeled_declared", r + "; scenario input declared", "") for s, r in debuffs.declared_claims().items()})
+    own.update({s: ("partial", *v) for s, v in debuffs.partial_claims().items()})
+    return own, debuffs.skill_claims(kept), debuffs.support_claims(kept)
+
+
+def debuff_collect(install, tools):
+    """The skill and support stats of the enemy debuffs (`catalog.debuffs`) from the live client."""
+    from pob2opt.catalog import debuffs as catalog
+    from pob2opt.combat import debuffs
+    return debuffs.held(catalog.capture(install, tools))
+
+
 def classify_skill_stat(stat, claims):
     reader = claims.get(stat)
     if reader:
@@ -625,13 +652,21 @@ def analyse(data, lex_version=2):
     claims_aura_mod, claims_aura_partial = aura_mod_claims()
     claims_spirit = {**claims_spirit, **claims_aura_mod}  # mods and passives: the aura effects' magnitude and effect on self
     claims_timing_mod, claims_timing_partial, claims_timing_skill = timing_claims()
+    claims_movement, movement_skill, movement_support, movement_travel = movement_claims()
+    claims_timing_skill = {**movement_skill, **claims_timing_skill}  # stats of hit skills that are read only in a case: partial
+    claims_delivery_support = {**movement_support, **claims_delivery_support}
     claims_cw, claims_cw_partial, claims_cw_support, claims_cw_support_partial = curse_warcry_claims()
     dep = deployed_claims(data.get("deployables"))
+    claims_banner_mod, claims_banner_support, claims_banner_skill = banner_claims()
+    dep["mod_stats"].update(claims_banner_mod)
+    dep["support_stats"].update(claims_banner_support)
     flask_own, flask_global, flask_part_own, flask_part_global = flask_claims()
     claims_minion_skill, claims_minion_mod = minion_claims()
     stun_modeled, stun_partial = stun_claims()
     claims_wrath = wrath_claims()
     claims_trigger = trigger_claims()
+    claims_debuff, claims_debuff_skill, claims_debuff_support = debuff_claims(data.get("debuffs"))
+    claims_client = client_rule_claims()
     keystone = data["keystones"]
     units, entities = [], []
     memo = {}
@@ -639,7 +674,9 @@ def analyse(data, lex_version=2):
     def derived(stat):
         if stat not in memo:
             k = keystone.get(stat)
-            if stat in claims_minion_mod:
+            if stat in claims_client:
+                memo[stat] = claims_client[stat]
+            elif stat in claims_minion_mod:
                 memo[stat] = ("modeled", claims_minion_mod[stat], "")
             elif stat in claims_ailment:
                 memo[stat] = ("modeled", claims_ailment[stat], "")
@@ -647,6 +684,8 @@ def analyse(data, lex_version=2):
                 memo[stat] = ("modeled", claims_elemental[stat], "")
             elif stat in claims_trigger:
                 memo[stat] = ("modeled", claims_trigger[stat], "")
+            elif stat in claims_movement:
+                memo[stat] = claims_movement[stat]
             elif stat in claims_cw:
                 memo[stat] = ("modeled", claims_cw[stat], "")
             elif stat in claims_cw_partial:
@@ -671,10 +710,12 @@ def analyse(data, lex_version=2):
                 memo[stat] = ("modeled", claims_delivery[stat], "")
             elif stat in claims_delivery_partial:
                 memo[stat] = ("partial", *claims_delivery_partial[stat])
+            elif stat in claims_debuff:
+                memo[stat] = claims_debuff[stat]
             elif stat in claims_itemprops and claims_itemprops[stat][0] == "modeled":
                 memo[stat] = claims_itemprops[stat]
             elif stat in dep["mod_stats"]:
-                memo[stat] = ("modeled", "combat/deployables.py (opt-in deployables model)", "")
+                memo[stat] = ("partial", *dep["mod_stats"][stat])
             elif k:  # a keystone granted by a node, an item or a jewel arrives as a FLAG row read by the keystone rules
                 memo[stat] = (({"modeled": "modeled", "partial": "partial"}.get(k["status"], "missing")),
                               "keystone rules" if k["status"] != "refused" else "", k["reason"])
@@ -715,13 +756,16 @@ def analyse(data, lex_version=2):
                     st, rd, why = "missing", "", "not read by the energy trigger model"
                 ufam = fam
             elif s["id"] in dep["deployers"] and stat in dep["stats"]:
-                st, rd, why = "modeled", "combat/deployables.py (opt-in deployables model)", ""
+                st, rd, why = dep["stats"][stat]
                 ufam = fam
             elif kind == "hit" and stat in claims_timing_skill and stat not in claims_skill:
                 st, (rd, why) = "partial", claims_timing_skill[stat]
                 ufam = family_of(stat, words.get(stat, ""))[0]
             elif kind == "hit" and stat in claims_delivery_skill and stat not in claims_skill:
                 st, (rd, why) = "partial", claims_delivery_skill[stat]
+                ufam = family_of(stat, words.get(stat, ""))[0]
+            elif kind == "hit" and (s["id"], stat) in claims_debuff_skill and stat not in claims_skill:
+                st, rd, why = claims_debuff_skill[s["id"], stat]
                 ufam = family_of(stat, words.get(stat, ""))[0]
             elif kind == "hit":
                 st, rd, why = classify_skill_stat(stat, claims_skill)
@@ -735,8 +779,14 @@ def analyse(data, lex_version=2):
             elif stat in claims_aura_skill.get(s["id"], {}):
                 st, rd, why = claims_aura_skill[s["id"]][stat]
                 ufam = fam
+            elif stat in claims_banner_skill.get(s["id"], {}):
+                st, rd, why = "modeled", claims_banner_skill[s["id"]][stat], ""
+                ufam = fam
             elif stat in claims_wrath.get(s["id"], {}):
                 st, rd, why = "modeled", claims_wrath[s["id"]][stat], ""
+                ufam = fam
+            elif stat in movement_travel:
+                st, (rd, why) = "partial", movement_travel[stat]
                 ufam = fam
             elif kind == "delivery" and fam == MINION_FAMILY:
                 if stat in claims_minion_skill:
@@ -769,6 +819,8 @@ def analyse(data, lex_version=2):
             status, reason = "partial", f"{fam}: some stats are read by the opt-in curse and warcry models"
         elif s["id"] in claims_aura_skill and ("modeled" in per or "partial" in per):
             status, reason = "partial", f"{fam}: some stats are read by the opt-in aura effects"
+        elif s["id"] in claims_banner_skill and "modeled" in per:
+            status, reason = "partial", f"{fam}: some stats are read by the opt-in banner model"
         elif s["id"] in claims_wrath and "modeled" in per:
             status, reason = "partial", f"{fam}: some stats are read by the opt-in Dreamer's Wrath score"
         else:
@@ -790,23 +842,28 @@ def analyse(data, lex_version=2):
                 # consumed as a number by the opt-in trigger model (score_trigger), as the other opt-in models are; partial with its
                 # reason when the number is not settled for every build
                 st = "partial" if trig_why else "modeled"
-            if stat in dep["support_stats"]:
-                st = "modeled"
-            charged = st == "missing" and (stat in claims_charge or stat in claims_charge_partial)
-            delivered = stat in claims_delivery_support and st == "missing" and not charged
-            if charged:  # #363: a charge or Rage stat of the support's stat set, read by the opt-in uptime score
+            deployed = stat in dep["support_stats"] and st == "missing"
+            charged = st == "missing" and not deployed and (stat in claims_charge or stat in claims_charge_partial)
+            delivered = stat in claims_delivery_support and st == "missing" and not charged and not deployed
+            if deployed:
+                st = "partial"
+            elif charged:  # #363: a charge or Rage stat of the support's stat set, read by the opt-in uptime score
                 # Only a support the hit model reads is in `Build.supports`; any other reaches the uptime score only as a declared
                 # `Scenario.supports` entry, which is not checked against the build: partial.
                 st = "modeled" if stat in claims_charge and in_build else "partial"
             elif delivered:
                 st = "partial"  # read by the opt-in delivery model through geometry.skill_geometry(supports=), only in a case
+            debuffed = claims_debuff_support.get((s["id"], stat)) if st == "missing" else None
+            if debuffed:
+                st = debuffed[0]
             cursed = stat in claims_cw_support or stat in claims_cw_support_partial
             if cursed and st == "missing":
                 st = "modeled" if stat in claims_cw_support else "partial"
             else:
                 cursed = False
             per.append(st)
-            reader = ("combat/deployables.py (opt-in deployables model)" if stat in dep["support_stats"]
+            reader = (dep["support_stats"][stat][0] if deployed
+                      else debuffed[1] if debuffed
                       else (claims_cw_support.get(stat) or claims_cw_support_partial[stat][0]) if cursed
                       else (claims_charge.get(stat) or claims_charge_partial[stat][0]) if charged
                       else claims_delivery_support[stat][0] if delivered
@@ -814,10 +871,12 @@ def analyse(data, lex_version=2):
             units.append({"category": "supports", "entity": s["id"], "group": "support", "stat": stat, "status": st,
                           "reader": reader if st in ("modeled", "partial") else "",
                           "reason": "" if st == "modeled" else (f"{st}: counted apart, not applied" if st in SUPPORT_BUCKETS
+                                                                else dep["support_stats"][stat][1] if deployed
                                                                 else claims_cw_support_partial[stat][1] if cursed
                                                                 else (claims_charge_partial[stat][1] if stat in claims_charge_partial
                                                                       else DECLARED_SUPPORT) if charged
                                                                 else claims_delivery_support[stat][1] if delivered
+                                                                else debuffed[2] if debuffed
                                                                 else trig_why if claimed else (why or kind)),
                           "family": family_of(stat, words.get(stat, ""))[0]})
         if s["modeled"] and all(p == "modeled" for p in per):
@@ -879,7 +938,8 @@ def analyse(data, lex_version=2):
             units.append({"category": "passives", "entity": n["id"], "group": group, "stat": "<grants a skill>",
                           "status": "missing", "reader": "", "reason": "node grants a skill",
                           "family": "granted skills and slots"})
-    claimed = [claims_skill, claims_gear, claims_leech_partial, claims_leech, claims_delivery, claims_delivery_partial,
+    claimed = [claims_client,
+               claims_skill, claims_gear, claims_leech_partial, claims_leech, claims_delivery, claims_delivery_partial,
                claims_delivery_skill, claims_delivery_support, claims_timing_mod, claims_timing_partial, claims_timing_skill,
                claims_elemental, claims_trigger, claims_minion_skill, claims_minion_mod, stun_modeled, stun_partial, flask_own,
                flask_global, flask_part_own, flask_part_global, dep["stats"], dep["mod_stats"], dep["support_stats"],
@@ -1064,7 +1124,8 @@ def collect(install, tools):
                        "types": sorted(types[t] for t in active["ActiveSkillTypes"]), "stats": sorted(ids)})
     from pob2opt.catalog import deployables as dep
     dsnap = dep.capture(install, tools)
-    deployed = {"deployers": sorted(dsnap["deployers"]), "children": dep.children_of(dsnap)}
+    deployed = {"deployers": sorted(dsnap["deployers"]), "children": dep.children_of(dsnap),
+                "scored": {k: dep.scored_child(v) for k, v in sorted(dsnap["deployers"].items())}}
     survey = hs.survey_v3(T, client_sup, "v4")
     supports = []
     for eid, v in sorted(survey.items()):
@@ -1116,7 +1177,8 @@ def collect(install, tools):
     text_stats = {s: {"row": client["stats"].get(s), "entry": client_sup["text"].get(s), "base": client["text"].get(s)} for s in wanted}
     return {"schema": SCHEMA, "pins": pins, "excluded_mod_domains": {str(k): v for k, v in sorted(excluded.items())},
             "triggers": triggers.modeled(got["triggers"]), "stats": text_stats, "skills": skills, "supports": supports, "mods": mods,
-            "nodes": nodes, "keystones": ks, "deployables": deployed, "auras": aura_collect(install, tools)}
+            "nodes": nodes, "keystones": ks, "deployables": deployed, "auras": aura_collect(install, tools),
+            "debuffs": debuff_collect(install, tools)}
 
 
 def pinned(data):

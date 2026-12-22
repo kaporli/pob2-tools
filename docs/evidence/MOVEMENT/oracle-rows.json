@@ -1,0 +1,47 @@
+{
+ "base_floor": {
+  "agrees": true,
+  "engine_percent": 0.0,
+  "pob_percent": 0
+ },
+ "body_armour": {
+  "agrees": true,
+  "engine_percent": -5.0,
+  "pob_percent": -5.0
+ },
+ "ignore_armour": {
+  "agrees": true,
+  "engine_percent": 30.0,
+  "pob_percent": 30.0
+ },
+ "increased": {
+  "agrees": true,
+  "engine_percent": 30.0,
+  "pob_percent": 30.0
+ },
+ "increased_body_armour": {
+  "agrees": true,
+  "engine_percent": 24.0,
+  "pob_percent": 23.5
+ },
+ "increased_body_armour_shield": {
+  "agrees": true,
+  "engine_percent": 20.0,
+  "pob_percent": 19.6
+ },
+ "killed_recently": {
+  "agrees": true,
+  "engine_percent": 20.0,
+  "pob_percent": 20.0
+ },
+ "low_life": {
+  "agrees": true,
+  "engine_percent": 20.0,
+  "pob_percent": 20.0
+ },
+ "plain": {
+  "agrees": true,
+  "engine_percent": 0.0,
+  "pob_percent": 0
+ }
+}

@@ -1,0 +1,21 @@
+{
+ "animation": "detonate_nondestructive_01",
+ "animation_with_legs": "trigger_rearm_02",
+ "milliseconds": {
+  "art/particles/supports/skitterbots/rig.amd": 233,
+  "baseanimations/rig.amd": 233,
+  "baskettrap/rig.amd": 233,
+  "bladedtrap/rig.amd": 233,
+  "braziertrap/rig.amd": 233,
+  "clampingtrap/rig.amd": 233,
+  "claytrap/rig.amd": 233,
+  "clockworktrap/rig.amd": 233,
+  "conduittrap/rig.amd": 233,
+  "leadtrap/rig.amd": 233,
+  "medalliontrap/rig.amd": 1500,
+  "refinedtrap/rig.amd": 1500,
+  "snaretrap/rig.amd": 233,
+  "spikedtrap/rig.amd": 233,
+  "urntrap/rig.amd": 233
+ }
+}
