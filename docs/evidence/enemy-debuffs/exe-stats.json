@@ -11,11 +11,6 @@
   "index": 17744,
   "status": "no reference found"
  },
- "active_skill_show_crush_range": {
-  "functions": [],
-  "index": 18034,
-  "status": "no reference found"
- },
  "all_exposure_on_hit_for_duration_ms": {
   "functions": [],
   "index": 24339,
@@ -217,6 +212,13 @@
   "index": 17594,
   "status": "no reference found"
  },
+ "critical_strike_damage_+%_against_enemies_with_fully_broken_armour": {
+  "functions": [
+   "0x27aaca0"
+  ],
+  "index": 28620,
+  "status": "read in code"
+ },
  "crushed_target_%_physical_damage_taken_as_armour_break": {
   "functions": [],
   "index": 25984,
@@ -229,30 +231,11 @@
   "index": 18035,
   "status": "read in code"
  },
- "crushing_earth_area_of_effect_+%_final_per_stage": {
+ "damage_+%_against_enemies_with_fully_broken_armour": {
   "functions": [
-   "0x1732210"
+   "0x27aaca0"
   ],
-  "index": 26981,
-  "status": "read in code"
- },
- "crushing_earth_automatically_end_channelling_at_max_stats_after_x_ms": {
-  "functions": [
-   "0x1da6f30"
-  ],
-  "index": 27836,
-  "status": "read in code"
- },
- "crushing_earth_damage_+%_final_per_stage": {
-  "functions": [],
-  "index": 26980,
-  "status": "no reference found"
- },
- "crushing_earth_max_stages": {
-  "functions": [
-   "0x1da6f30"
-  ],
-  "index": 26978,
+  "index": 17592,
   "status": "read in code"
  },
  "effect_of_initimidate_applied_by_boosted_skills_+%": {
@@ -307,6 +290,13 @@
    "0x27fd840"
   ],
   "index": 28947,
+  "status": "read in code"
+ },
+ "fire_damage_+%_per_10%_armour_break": {
+  "functions": [
+   "0x27aaca0"
+  ],
+  "index": 22678,
   "status": "read in code"
  },
  "fully_broken_armour_and_sundered_armour_you_inflict_also_applies_to_cold_and_lightning_damage": {
@@ -620,6 +610,13 @@
    "0x27a7ff0"
   ],
   "index": 3705,
+  "status": "read in code"
+ },
+ "reduce_enemy_elemental_resistance_%": {
+  "functions": [
+   "0x2748390"
+  ],
+  "index": 586,
   "status": "read in code"
  },
  "skill_base_oil_exposure_-_to_total_elemental_resistance": {

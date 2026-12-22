@@ -3,7 +3,8 @@
     python scripts/check_debuffs_score.py --install <PoE2 Steam dir> --tools <client tools> --snapshot snapshot.json --json FILE
 
 For each claimed stat the script takes a client mod or passive node that carries it, scores a build without and with it (`score_debuffs`,
-round 3 on) and records both. The prerequisites of a stat (an Armour Break for an Armour Break duration) are declared
+round 3 on) and records both. A stat no mod or node holds is read as the row of a skill or support, else as a declared row (`carrier`
+says which). The prerequisites of a stat (an Armour Break for an Armour Break duration) are declared
 rows, the same in both runs. Each support the snapshot reads is scored on a skill it can support, and each skill that holds one of the stats
 is scored once. A claim that moves nothing ends the run with exit code 1. The snapshot is written by
 `python -m pob2opt.catalog.debuffs --out`. Takes about five minutes.
