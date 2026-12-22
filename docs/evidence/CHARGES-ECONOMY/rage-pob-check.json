@@ -1,0 +1,125 @@
+{
+ "rows": [
+  {
+   "agree": true,
+   "engine": {
+    "MaximumRage": 30,
+    "RageEffect": 0,
+    "dps_ratio": 1.0
+   },
+   "pob": {
+    "MaximumRage": 30,
+    "RageEffect": 0,
+    "dps_ratio": 1.0
+   },
+   "rage": 0,
+   "row": "rage_0"
+  },
+  {
+   "agree": true,
+   "engine": {
+    "MaximumRage": 30,
+    "RageEffect": 10,
+    "dps_ratio": 1.1
+   },
+   "pob": {
+    "MaximumRage": 30,
+    "RageEffect": 10,
+    "dps_ratio": 1.0999975029756208
+   },
+   "rage": 10,
+   "row": "rage_10"
+  },
+  {
+   "agree": true,
+   "engine": {
+    "MaximumRage": 30,
+    "RageEffect": 30,
+    "dps_ratio": 1.3
+   },
+   "pob": {
+    "MaximumRage": 30,
+    "RageEffect": 30,
+    "dps_ratio": 1.300004408960285
+   },
+   "rage": 30,
+   "row": "rage_30"
+  },
+  {
+   "agree": true,
+   "engine": {
+    "MaximumRage": 30,
+    "RageEffect": 30,
+    "dps_ratio": 1.3
+   },
+   "pob": {
+    "MaximumRage": 30,
+    "RageEffect": 30,
+    "dps_ratio": 1.300004408960285
+   },
+   "rage": 50,
+   "row": "rage_above_maximum"
+  },
+  {
+   "agree": true,
+   "engine": {
+    "MaximumRage": 40,
+    "RageEffect": 40,
+    "dps_ratio": 1.4
+   },
+   "pob": {
+    "MaximumRage": 40,
+    "RageEffect": 40,
+    "dps_ratio": 1.4000187572238327
+   },
+   "rage": 40,
+   "row": "maximum_plus_10_at_40"
+  },
+  {
+   "agree": true,
+   "engine": {
+    "MaximumRage": 55,
+    "RageEffect": 10,
+    "dps_ratio": 1.1
+   },
+   "pob": {
+    "MaximumRage": 55,
+    "RageEffect": 10,
+    "dps_ratio": 1.0999975029756208
+   },
+   "rage": 10,
+   "row": "maximum_plus_25_at_10"
+  },
+  {
+   "agree": true,
+   "engine": {
+    "MaximumRage": 30,
+    "RageEffect": 15,
+    "dps_ratio": 1.15
+   },
+   "pob": {
+    "MaximumRage": 30,
+    "RageEffect": 15,
+    "dps_ratio": 1.149996254463431
+   },
+   "rage": 10,
+   "row": "effect_50_at_10"
+  },
+  {
+   "agree": true,
+   "engine": {
+    "MaximumRage": 30,
+    "RageEffect": 10,
+    "dps_ratio": 1.1
+   },
+   "pob": {
+    "MaximumRage": 30,
+    "RageEffect": 10,
+    "dps_ratio": 1.0999975029756208
+   },
+   "rage": 7,
+   "row": "effect_50_at_7"
+  }
+ ],
+ "snapshot": "f2cc9b11c4191e4374695c071c02b0b481af7498ede64479f7da14f74e756f7f"
+}
