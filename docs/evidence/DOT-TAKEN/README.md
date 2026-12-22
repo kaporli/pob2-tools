@@ -35,14 +35,14 @@ The class base snapshot was captured with the defence constants for this check (
 
 ## Coverage
 
-`coverage_map.py --cache` on one collection of build 27491293, before (main a8cd7c8) and after:
+`coverage_map.py --cache` on one collection of build 27491293, before (main 116ce3d, equal to its record) and after:
 
 | | Before | After |
 |---|---:|---:|
-| modeled, all | 9112 (31.57%) | 9120 (31.59%) |
+| modeled, all | 9220 (31.94%) | 9228 (31.97%) |
 | modeled_declared, all | 230 | 353 |
-| partial, all | 1328 | 1371 |
-| missing, all | 17701 | 17527 |
+| partial, all | 1422 | 1465 |
+| missing, all | 17222 | 17048 |
 | family "damage over time" | 26.18% | 28.71% |
 
 Counting rule: modeled is only what the build supplies by itself (Life and Energy Shield lost per second). What acts on a declared source, count or
