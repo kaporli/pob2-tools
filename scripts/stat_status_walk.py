@@ -26,6 +26,8 @@ VERDICTS = {
     "display": "0xbfac00 0x6c83e0 0x2ac1af0",
     # inventory window and placing items in it
     "inventory": "0xa42920 0xa45a90 0xa48be0 0xa54670 0xa54950 0x198aed0 0x22caf40",
+    # which modifiers an item may take and how many
+    "crafting": "0x212c5e0 0x22e79d0 0x2b600b0 0x55ab60 0x2ab9bf0 0x2ab9d20",
     # sound paths and events, talking item voice
     "sound": "0x192060 0x193860 0x194f30",
     # effect, model, animation, footprint and glow selection, and asset preload

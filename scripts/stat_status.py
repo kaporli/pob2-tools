@@ -13,7 +13,14 @@ from pathlib import Path
 DATA = Path(__file__).resolve().parent / "stat_status.json"
 # the downstream walk of each classified stat over the stat index, committed by scripts/stat_status_walk.py
 CLOSURE = Path(__file__).resolve().parents[1] / "docs" / "evidence" / "STAT-CLASSIFICATION" / "closure.json"
-VERDICTS = ("display", "inventory", "loot", "art", "sound")
+VERDICTS = ("display", "inventory", "crafting", "loot", "art", "sound")
+NO_READER = ("no reference found", "input only")  # stat index statuses with no function that reads the stat
+# Stats looked at and left open because the evidence was too thin. None may be classified without removing it here.
+HELD = {
+    "display_statset_hide_usage_stats": "one description entry for 133 units of one skill does not show it is panel-only",
+    "display_generic_ongoing_trigger_hide_energy_stats": "its description entries have no text and nothing reads it",
+    "extra_gore": "0x19b50f0 (death handling) sets a flag from it; whether the body is destroyed is not established",
+}
 STATUSES = ("non_scoring", "server_side")
 DISCOVERED = ("modeled",) + STATUSES
 KINDS = ("description", "table", "executable")
@@ -39,9 +46,17 @@ def _filled(x):
     return bool(items) and all(isinstance(i, str) and i.strip() for i in items)
 
 
+def _no_reader(searches):
+    """A search record that shows nothing to read: the index has no reader, run-time calls were considered, and no description
+    entry states a rule (a stat with a text can be modeled from the text)."""
+    n = searches.get("no_reader") or {}
+    return (n.get("index_status") in NO_READER and isinstance(n.get("unresolved_sites"), int) and n["unresolved_sites"] > 0
+            and isinstance(n.get("description_entries"), int) and n.get("description_text") == "")
+
+
 def check(stats):
     """Problems of the classification entries, as strings."""
-    bad = []
+    bad = [f"{s}: held open: {HELD[s]}" for s in sorted(set(stats) & set(HELD))]
     for stat, e in stats.items():
         if not stat.strip():
             bad.append("blank stat id")
@@ -56,8 +71,10 @@ def check(stats):
         if e.get("status") == "server_side":
             searches = e.get("searches") or {}
             dump, exe = searches.get("dump") or {}, searches.get("executable") or {}
-            if not all(map(_filled, (dump.get("terms"), dump.get("result"), exe.get("result"), exe.get("functions")))):
-                bad.append(f"{stat}: server_side without the dump terms and result and the index result and functions read")
+            read_ = _filled(exe.get("functions")) or (exe.get("functions") == [] and _no_reader(searches))
+            if not all(map(_filled, (dump.get("terms"), dump.get("result"), exe.get("result")))) or not read_:
+                bad.append(f"{stat}: server_side without the dump terms and result and the index result and functions read "
+                           "(or a no-reader record)")
     return bad
 
 
@@ -76,10 +93,34 @@ def check_closure(data, closure):
         unread = [x for x in walk["derived"] + walk["readers"] if closure["verdicts"].get(x) not in VERDICTS]
         if unread:
             bad.append(f"{stat}: downstream without a verdict {unread[:3]}")
+    for stat, e in stats.items():
+        if (e.get("searches") or {}).get("no_reader") and closure.get("stats", {}).get(stat, {}).get("readers"):
+            bad.append(f"{stat}: recorded as having no reader, the walk finds one")
     both = sorted(set(stats) & set(opened))
     if both:
         bad.append(f"classified and kept open: {both[:5]}")
     return bad
+
+
+def check_rules(rules):
+    """Problems of the per-unit rules: one stat on the named entities only. Same evidence as a stat entry."""
+    bad, seen = [], set()
+    for r in rules:
+        stat = r.get("stat", "")
+        bad += check({stat: r})
+        units = {(stat, x) for x in r.get("entities", ())}
+        if not units or not _filled(list(r.get("entities", ()))) or units & seen:
+            bad.append(f"{stat}: no entities, or one listed twice")
+        seen |= units
+    return bad
+
+
+def load_rules(path=DATA):
+    rules = read(path).get("units", [])
+    bad = check_rules(rules)
+    if bad:
+        raise ValueError("stat_status: " + "; ".join(bad[:10]))
+    return rules
 
 
 def load(path=DATA, closure=CLOSURE):
@@ -90,11 +131,11 @@ def load(path=DATA, closure=CLOSURE):
     return data["stats"]
 
 
-def apply(units, stats=None, claimed=(), closure=None):
+def apply(units, stats=None, claimed=(), closure=None, rules=()):
     """Give the units of classified stats their status. Raises when a scoring path reads a classified stat, or when a
     classified stat feeds a stat that a scoring path reads or that is still open."""
     if stats is None:
-        stats, closure = load(), read(CLOSURE)
+        stats, closure, rules = load(), read(CLOSURE), load_rules()
     claimed = set(claimed)
     named = {u["stat"] for u in units}
     bad = sorted({u["stat"] for u in units if u["stat"] in stats and u["status"] in READ} | (set(stats) & claimed))
@@ -109,6 +150,11 @@ def apply(units, stats=None, claimed=(), closure=None):
         e = stats.get(u["stat"])
         if e and u["status"] in OPEN:
             u["status"], u["reader"], u["reason"] = e["status"], "", e["reason"]
+    one = {(r["stat"], x): r for r in rules for x in r["entities"]}
+    for u in units:
+        r = one.get((u["stat"], u.get("entity")))
+        if r and u["status"] in OPEN:
+            u["status"], u["reader"], u["reason"] = r["status"], "", r["reason"]
     return units
 
 

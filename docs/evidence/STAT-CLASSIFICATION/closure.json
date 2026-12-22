@@ -168,6 +168,18 @@
   }
  },
  "stats": {
+  "active_skill_is_ignored_by_staggering_palm": {
+   "derived": [],
+   "feeds": [],
+   "index": 18283,
+   "readers": []
+  },
+  "active_skill_on_start_gain_pushiness_+": {
+   "derived": [],
+   "feeds": [],
+   "index": 24550,
+   "readers": []
+  },
   "additional_scroll_of_wisdom_drop_chance_%": {
    "derived": [],
    "feeds": [],
@@ -203,6 +215,12 @@
     "0x1b4b440",
     "0x27de390"
    ]
+  },
+  "can_create_jagged_ground": {
+   "derived": [],
+   "feeds": [],
+   "index": 20139,
+   "readers": []
   },
   "cannon_ball_footsteps": {
    "derived": [],
@@ -241,6 +259,12 @@
     "0x282dee0"
    ]
   },
+  "chest_drop_reliquary_items": {
+   "derived": [],
+   "feeds": [],
+   "index": 5337,
+   "readers": []
+  },
   "disable_visual_hit_effect": {
    "derived": [],
    "feeds": [],
@@ -271,6 +295,54 @@
    "index": 12113,
    "readers": []
   },
+  "display_item_can_also_roll_ring_mods": {
+   "derived": [],
+   "feeds": [],
+   "index": 24934,
+   "readers": []
+  },
+  "display_reforged_currency_hash_1": {
+   "derived": [],
+   "feeds": [],
+   "index": 28969,
+   "readers": []
+  },
+  "display_reforged_currency_hash_2": {
+   "derived": [],
+   "feeds": [],
+   "index": 28970,
+   "readers": []
+  },
+  "display_reforged_currency_hash_3": {
+   "derived": [],
+   "feeds": [],
+   "index": 28971,
+   "readers": []
+  },
+  "display_reforged_currency_hash_4": {
+   "derived": [],
+   "feeds": [],
+   "index": 28972,
+   "readers": []
+  },
+  "display_reforged_currency_hash_5": {
+   "derived": [],
+   "feeds": [],
+   "index": 28973,
+   "readers": []
+  },
+  "display_reforged_currency_hash_6": {
+   "derived": [],
+   "feeds": [],
+   "index": 28974,
+   "readers": []
+  },
+  "display_reforged_currency_hash_7": {
+   "derived": [],
+   "feeds": [],
+   "index": 28975,
+   "readers": []
+  },
   "dps_display_statset_index": {
    "derived": [],
    "feeds": [],
@@ -279,10 +351,76 @@
     "0xbfac00"
    ]
   },
+  "dummy_display_stat_rune_chaos_convert": {
+   "derived": [],
+   "feeds": [],
+   "index": 26087,
+   "readers": []
+  },
+  "dummy_display_stat_rune_cold_convert": {
+   "derived": [],
+   "feeds": [],
+   "index": 26085,
+   "readers": []
+  },
+  "dummy_display_stat_rune_create_jewel_socket": {
+   "derived": [],
+   "feeds": [],
+   "index": 26089,
+   "readers": []
+  },
+  "dummy_display_stat_rune_fire_convert": {
+   "derived": [],
+   "feeds": [],
+   "index": 26084,
+   "readers": []
+  },
+  "dummy_display_stat_rune_lightning_convert": {
+   "derived": [],
+   "feeds": [],
+   "index": 26086,
+   "readers": []
+  },
+  "dummy_display_stat_rune_olroths_legacy": {
+   "derived": [],
+   "feeds": [],
+   "index": 26088,
+   "readers": []
+  },
+  "dummy_display_stat_rune_upgrade": {
+   "derived": [],
+   "feeds": [],
+   "index": 24854,
+   "readers": []
+  },
+  "electric_spit_maximum_secondary_explosions": {
+   "derived": [],
+   "feeds": [],
+   "index": 22094,
+   "readers": []
+  },
+  "enable_ancient_order_task": {
+   "derived": [],
+   "feeds": [],
+   "index": 25639,
+   "readers": []
+  },
+  "essence_abyss_guaranteed_pick": {
+   "derived": [],
+   "feeds": [],
+   "index": 22559,
+   "readers": []
+  },
   "exposure_art_variation": {
    "derived": [],
    "feeds": [],
    "index": 13101,
+   "readers": []
+  },
+  "feast_of_entropy_surge": {
+   "derived": [],
+   "feeds": [],
+   "index": 19699,
    "readers": []
   },
   "fish_quantity_+%": {
@@ -335,6 +473,12 @@
     "0x21f4d20",
     "0x2315e90"
    ]
+  },
+  "forge_hammer_maximum_hammers": {
+   "derived": [],
+   "feeds": [],
+   "index": 22401,
+   "readers": []
   },
   "frenzy_charge_blood_coated_art_variation": {
    "derived": [
@@ -433,11 +577,26 @@
     "0x27de660"
    ]
   },
+  "item_destroyed_on_death": {
+   "derived": [],
+   "feeds": [],
+   "index": 3176,
+   "readers": []
+  },
   "item_drops_on_death": {
    "derived": [],
    "feeds": [],
    "index": 1307,
    "readers": []
+  },
+  "item_generation_can_have_multiple_crafted_mods": {
+   "derived": [],
+   "feeds": [],
+   "index": 2393,
+   "readers": [
+    "0x212c5e0",
+    "0x22e79d0"
+   ]
   },
   "killed_monster_dropped_item_quantity_+%_when_frozen": {
    "derived": [],
@@ -463,11 +622,66 @@
    "index": 1615,
    "readers": []
   },
+  "local_can_have_additional_crafted_mods": {
+   "derived": [],
+   "feeds": [],
+   "index": 11659,
+   "readers": [
+    "0x212c5e0",
+    "0x22e79d0"
+   ]
+  },
   "local_display_aura_allies_have_increased_item_rarity_+%": {
    "derived": [],
    "feeds": [],
    "index": 2835,
    "readers": []
+  },
+  "local_item_can_be_instilled": {
+   "derived": [],
+   "feeds": [],
+   "index": 26438,
+   "readers": [
+    "0x2b600b0"
+   ]
+  },
+  "local_item_can_have_x_additional_enchantments": {
+   "derived": [],
+   "feeds": [],
+   "index": 9480,
+   "readers": [
+    "0x55ab60"
+   ]
+  },
+  "local_maximum_edict_declaration": {
+   "derived": [],
+   "feeds": [],
+   "index": 23248,
+   "readers": []
+  },
+  "local_maximum_mods_allowed_+": {
+   "derived": [],
+   "feeds": [],
+   "index": 26310,
+   "readers": [
+    "0x2ab9bf0"
+   ]
+  },
+  "local_maximum_prefixes_allowed_+": {
+   "derived": [],
+   "feeds": [],
+   "index": 11729,
+   "readers": [
+    "0x2ab9d20"
+   ]
+  },
+  "local_maximum_suffixes_allowed_+": {
+   "derived": [],
+   "feeds": [],
+   "index": 11730,
+   "readers": [
+    "0x2ab9d20"
+   ]
   },
   "local_off_hand_visual_identity_override_hash": {
    "derived": [],
@@ -567,6 +781,12 @@
    "index": 11112,
    "readers": []
   },
+  "map_extra_content_weighting": {
+   "derived": [],
+   "feeds": [],
+   "index": 11175,
+   "readers": []
+  },
   "map_forest_biome": {
    "derived": [],
    "feeds": [],
@@ -607,6 +827,12 @@
    "derived": [],
    "feeds": [],
    "index": 14694,
+   "readers": []
+  },
+  "map_ignore_rogue_exile_rarity_bias": {
+   "derived": [],
+   "feeds": [],
+   "index": 1639,
    "readers": []
   },
   "map_item_drop_quantity_+%": {
@@ -663,6 +889,12 @@
    "derived": [],
    "feeds": [],
    "index": 25704,
+   "readers": []
+  },
+  "maximum_chayulas_teachings": {
+   "derived": [],
+   "feeds": [],
+   "index": 28008,
    "readers": []
   },
   "monster_projectile_variation": {
@@ -849,6 +1081,12 @@
    "index": 4351,
    "readers": []
   },
+  "rathpith_surge": {
+   "derived": [],
+   "feeds": [],
+   "index": 21858,
+   "readers": []
+  },
   "redbeak_sword_glows_red": {
    "derived": [],
    "feeds": [],
@@ -871,6 +1109,12 @@
    "readers": [
     "0x2315e90"
    ]
+  },
+  "skill_mysticism_lingers_x_ms": {
+   "derived": [],
+   "feeds": [],
+   "index": 27762,
+   "readers": []
   },
   "sound_on_kill_wolf_call": {
    "derived": [],
@@ -960,6 +1204,12 @@
     "0x282da80"
    ]
   },
+  "unique_redblade_banner_enemies_in_presence_monster_power_+%_final": {
+   "derived": [],
+   "feeds": [],
+   "index": 20540,
+   "readers": []
+  },
   "unique_vaal_werewolf_effects_visuals": {
    "derived": [],
    "feeds": [],
@@ -1032,6 +1282,42 @@
     "0x1a61680"
    ]
   },
+  "warping_rune_add_item_tag_1": {
+   "derived": [],
+   "feeds": [],
+   "index": 26167,
+   "readers": []
+  },
+  "warping_rune_add_item_tag_2": {
+   "derived": [],
+   "feeds": [],
+   "index": 26168,
+   "readers": []
+  },
+  "warping_rune_add_item_tag_3": {
+   "derived": [],
+   "feeds": [],
+   "index": 26169,
+   "readers": []
+  },
+  "warping_rune_add_item_tag_4": {
+   "derived": [],
+   "feeds": [],
+   "index": 26170,
+   "readers": []
+  },
+  "warping_rune_add_item_tag_5": {
+   "derived": [],
+   "feeds": [],
+   "index": 26171,
+   "readers": []
+  },
+  "warping_rune_add_item_tag_6": {
+   "derived": [],
+   "feeds": [],
+   "index": 26172,
+   "readers": []
+  },
   "werebear_unique_art_variation": {
    "derived": [
     "virtual_bear_art_variation",
@@ -1085,8 +1371,10 @@
   "0x1ff6c00": "art",
   "0x200fde0": "art",
   "0x203d6d0": "art",
+  "0x212c5e0": "crafting",
   "0x21f4d20": "art",
   "0x22caf40": "inventory",
+  "0x22e79d0": "crafting",
   "0x230ca50": "art",
   "0x2315e90": "art",
   "0x276dfd0": "art",
@@ -1109,8 +1397,12 @@
   "0x282d780": "art",
   "0x282da80": "art",
   "0x282dee0": "art",
+  "0x2ab9bf0": "crafting",
+  "0x2ab9d20": "crafting",
   "0x2ac1af0": "display",
+  "0x2b600b0": "crafting",
   "0x2b86dd0": "art",
+  "0x55ab60": "crafting",
   "0x6c83e0": "display",
   "0xa42920": "inventory",
   "0xa45a90": "inventory",

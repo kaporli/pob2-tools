@@ -71,6 +71,19 @@ KEPT_OPEN = [
      ["extra_gore"]),
 ]
 
+# No reader in the stat index, no description entry with a text, and a rule the values in the data imply but nothing states:
+# the server applies it. A stat whose name is a look or a panel flag is not here (a name alone is not evidence either way).
+SERVER_SIDE = [
+    "active_skill_is_ignored_by_staggering_palm", "active_skill_on_start_gain_pushiness_+", "can_create_jagged_ground",
+    "chest_drop_reliquary_items", "electric_spit_maximum_secondary_explosions", "enable_ancient_order_task",
+    "feast_of_entropy_surge", "forge_hammer_maximum_hammers", "item_destroyed_on_death", "local_maximum_edict_declaration",
+    "map_extra_content_weighting", "map_ignore_rogue_exile_rarity_bias", "maximum_chayulas_teachings", "rathpith_surge",
+    "skill_mysticism_lingers_x_ms", "unique_redblade_banner_enemies_in_presence_monster_power_+%_final",
+]
+DUMMY = "dummy_stat_display_nothing"
+# mod types whose rows stay open: the equip limit is a rule of what can be worn, and no text or code states its number
+OPEN_MOD_TYPES = ("LocalItemLimit",)
+
 # tables that carry a claim; a reference from any other table is not evidence
 VISUAL_TABLES = ("ItemisedVisualEffect", "SkillArtVariations", "DamageWhenHitEffects", "PreloadFromStats",
                  "GameObjectTasksFromStats", "GroundEffectTypes")
@@ -94,10 +107,15 @@ READERS = {
     "play_jack_the_axe_sounds": ("0x193860",), "use_goddess_player_audio": ("0x193860",),
     "dps_display_statset_index": ("0xbfac00",),
     "titan_expanded_main_inventory": ("0xa45a90", "0xa54670", "0xa54950", "0x198aed0", "0x22caf40"),
+    "item_generation_can_have_multiple_crafted_mods": ("0x212c5e0", "0x22e79d0"),
+    "local_can_have_additional_crafted_mods": ("0x212c5e0", "0x22e79d0"), "local_item_can_be_instilled": ("0x2b600b0",),
+    "local_item_can_have_x_additional_enchantments": ("0x55ab60",), "local_maximum_mods_allowed_+": ("0x2ab9bf0",),
+    "local_maximum_prefixes_allowed_+": ("0x2ab9d20",), "local_maximum_suffixes_allowed_+": ("0x2ab9d20",),
     "cannon_ball_footsteps": ("0x18fdc10",), "footstep_effect_variation": ("0x2315e90",),
     "bluetongue_sword_glows_blue": ("0x18fdc10",), "redbeak_sword_glows_red": ("0x18fdc10",),
     "muzzle_flash_animation_index": ("0x1d004a0",), "local_off_hand_visual_identity_override_hash": ("0x2b86dd0",),
 }
+EXE = Path("C:/Program Files (x86)/Steam/steamapps/common/Path of Exile 2/PathOfExileSteam.exe")
 INDEX = Path(os.environ.get("LOCALAPPDATA", ".")) / "pob2-exe-analysis" / BUILD / "index" / "stat_index.sqlite"
 
 # (reason, evidence kinds that must hold, what the readers do, stats)
@@ -114,6 +132,23 @@ GROUPS = [
       "fishing_line_strength_+%", "fishing_lure_type", "fishing_pool_consumption_+%", "fishing_range_+%"]),
     ("inventory size: its text adds inventory slots through a carried chest; the readers are inventory code", ("description", "executable"),
      "readers of the inventory window and of item placement in it", ["titan_expanded_main_inventory"]),
+    ("item crafting: which modifiers an item may take, or a craft that rewrites it; the item's own modifiers carry any effect",
+     ("description",), "",
+     ["display_item_can_also_roll_ring_mods", "display_reforged_currency_hash_1", "display_reforged_currency_hash_2",
+      "display_reforged_currency_hash_3", "display_reforged_currency_hash_4", "display_reforged_currency_hash_5",
+      "display_reforged_currency_hash_6", "display_reforged_currency_hash_7", "dummy_display_stat_rune_chaos_convert",
+      "dummy_display_stat_rune_cold_convert", "dummy_display_stat_rune_create_jewel_socket",
+      "dummy_display_stat_rune_fire_convert", "dummy_display_stat_rune_lightning_convert",
+      "dummy_display_stat_rune_olroths_legacy", "dummy_display_stat_rune_upgrade", "essence_abyss_guaranteed_pick",
+      "warping_rune_add_item_tag_1", "warping_rune_add_item_tag_2", "warping_rune_add_item_tag_3",
+      "warping_rune_add_item_tag_4", "warping_rune_add_item_tag_5", "warping_rune_add_item_tag_6"]),
+    ("item crafting: the reader limits how many modifiers, instils or enchantments the item may take",
+     ("description", "executable"), "readers of the crafting eligibility and affix limits",
+     ["item_generation_can_have_multiple_crafted_mods", "local_can_have_additional_crafted_mods", "local_item_can_be_instilled",
+      "local_item_can_have_x_additional_enchantments", "local_maximum_prefixes_allowed_+",
+      "local_maximum_suffixes_allowed_+"]),
+    ("item crafting: the reader limits how many modifiers the item may take", ("executable",),
+     "reader of the modifier limit", ["local_maximum_mods_allowed_+"]),
     ("map and league content: which content an area holds or what it pays, not a number of the character. Monster life, damage "
      "and power stay missing", ("description",), "",
      ["map_breach_rules", "map_contains_additional_breaches", "map_cowards_trial_extra_ghosts",
@@ -208,7 +243,8 @@ def build(scan, desc):
             if tables:
                 evidence.append({"kind": "table", "ref": tables})
             used = list(READERS.get(stat, ()))
-            absent = [r for r in used if r not in getters] + confirmed(stat, used)
+            # the scan names the unwind chunk, the index the function: with the index present it decides
+            absent = confirmed(stat, used) if INDEX.is_file() else [r for r in used if r not in getters]
             if absent:
                 bad.append(f"{stat}: readers {absent} do not load it")
             if used:
@@ -254,6 +290,98 @@ def kept_open(scan, desc, classified):
     return out
 
 
+def table(dump, name):
+    with open(dump / "tables" / f"{name}.jsonl", encoding="utf-8") as f:
+        cols = [c["name"] for c in json.loads(f.readline())["columns"]]
+        return [dict(zip(cols, json.loads(line))) for line in f]
+
+
+def texts(dump, stat):
+    """(description entries that list the stat, their English text)."""
+    n, text = 0, []
+    with open(dump / "descriptions.jsonl", encoding="utf-8") as f:
+        for line in f:
+            e = json.loads(line)
+            if stat in e.get("stats", []):
+                n += 1
+                text += [v.get("text", "") for v in e.get("variants", []) if v.get("lang") == "English"]
+    return n, "".join(text).strip()
+
+
+def index_search(stat):
+    db = sqlite3.connect(f"file:{INDEX.as_posix()}?mode=ro", uri=True)
+    idx, status = db.execute("select idx, status from stats where id = ?", (stat,)).fetchone()
+    return idx, status, db.execute("select count(*) from unresolved").fetchone()[0]
+
+
+def searches(dump, stat, terms, found):
+    """The server_side record of a stat nothing reads."""
+    n, text = texts(dump, stat)
+    idx, status, unresolved = index_search(stat)
+    if text or status not in ("no reference found", "input only"):
+        raise ValueError(f"{stat}: not a no-reader stat (status {status}, text {bool(text)})")
+    return idx, {
+        "dump": {"terms": terms, "result": found},
+        "executable": {"result": f"stat index: {status}; {unresolved} run-time getter calls take an index no load names, "
+                                 "which this search cannot tie to any stat", "functions": []},
+        "no_reader": {"index_status": status, "unresolved_sites": unresolved, "description_entries": n, "description_text": ""}}
+
+
+def server_side(dump, desc):
+    import client_dump
+    out = {}
+    for stat in SERVER_SIDE:
+        words = stat.replace("_", " ").replace("+%", "").replace("+", "").strip()
+        hits = [client_dump.search(dump, t) for t in (stat, words)]
+        refs = sorted({f"{h['table']}.{h['column']}" for h in hits[0]["tables"] if h["table"] != "Stats"})
+        found = (f"id: {hits[0]['counts']['table_hits']} table cells ({', '.join(refs) or 'only the Stats row'}), "
+                 f"{hits[0]['counts']['file_hits']} text lines; key words: {hits[1]['counts']['table_hits']} table cells, "
+                 f"{hits[1]['counts']['file_hits']} text lines; no rule text among them")
+        idx, rec = searches(dump, stat, [stat, words], found)
+        n = rec["no_reader"]["description_entries"]
+        evidence = [{"kind": "description", "ref": desc[stat][:3], "entries": n}] if n else []
+        evidence.append({"kind": "table", "ref": refs or ["Stats.Id"]})
+        out[stat] = {"status": "server_side", "reason": "a value the client's data carries and no client code or text gives a "
+                     "rule for", "evidence": evidence, "searches": rec, "search": {"index": idx}}
+    return out
+
+
+def mod_rules(dump):
+    """Per-unit rules of the placeholder stat: it says "display nothing", so each modifier that carries only it is decided by
+    that modifier's own table rows."""
+    mods, types = table(dump, "Mods"), table(dump, "ModType")
+    stats = [r["Id"] for r in table(dump, "Stats")]
+    granted = {r["Mod"]["id"] for r in table(dump, "ModGrantedSkills")}
+    exile = {r["Mod"]["id"]: [stats[s["r"]] for s in r["Stats"]] for r in table(dump, "RogueExileModBonuses")}
+    only = [m for m in mods if m["Stat1"] and m["Stat1"]["id"] == DUMMY and not any(m[f"Stat{n}"] for n in range(2, 9))]
+    grant = sorted(m["Id"] for m in only if m["Id"] in granted)
+    rest = []
+    for m in only:
+        kind = types[m["ModType"]["r"]]["Name"] if m["ModType"] else ""
+        stated = [s for s in exile.get(m["Id"], ()) if s != DUMMY]  # a table that says what the modifier does keeps it open
+        if m["Id"] not in granted and kind not in OPEN_MOD_TYPES and not stated:
+            rest.append(m["Id"])
+    exe = EXE.read_bytes()
+    named = [m for m in rest if m.encode() in exe or m.encode("utf-16le") in exe]
+    db = sqlite3.connect(f"file:{(dump / 'index.sqlite').as_posix()}?mode=ro", uri=True)
+    lines = [m for m in rest if db.execute("select 1 from linefts where linefts match ? limit 1", (f'"{m}"',)).fetchone()]
+    if named or lines:
+        raise ValueError(f"mods named in the executable or a text file, read them: {named[:5]} {lines[:5]}")
+    idx, rec = searches(dump, DUMMY, [DUMMY, "each modifier id"],
+                        f"{len(rest)} modifier ids: none is in a text file or a string of the executable; the placeholder's "
+                        "description has no text; no table gives one of them another stat")
+    index = {"search": {"index": idx}}
+    return [
+        {"stat": DUMMY, "status": "non_scoring", "entities": grant, **index,
+         "reason": "the placeholder of a modifier that grants a skill: the grant is its own unit",
+         "evidence": [{"kind": "table", "ref": ["ModGrantedSkills.Mod"]}]},
+        {"stat": DUMMY, "status": "server_side", "entities": sorted(rest), **index, "searches": rec,
+         "reason": "the modifier has only the placeholder stat; no table, text or code gives its rule, so the server applies it "
+                   "(or nothing uses the row)",
+         "evidence": [{"kind": "table", "ref": ["Mods.Stat1"]}]},
+    ]
+
+
 def open_stats(collection, classified, desc, scan, kept):
     """{family: {bucket: [stat]}} of the unclassified, unmodeled stats of the four families. `combat` is to be assigned."""
     import coverage_map as cm
@@ -262,7 +390,7 @@ def open_stats(collection, classified, desc, scan, kept):
     feeders = {s for _, converter, _, _, stats in KEPT_OPEN if converter for s in stats}
     for u in units:
         s = u["stat"]
-        if u["family"] not in out or s in classified or u["status"] in ("modeled", "modeled_declared"):
+        if u["family"] not in out or s in classified or u["status"] not in ("missing", "neutral", "ignored", "gate"):
             continue
         read = any(x["getter"] for x in scan.get(s, {}).get("exe", ()))
         combat = not UNDECIDED.search(s) and (s in desc or (read and QUANTITY.search(s)))
@@ -280,13 +408,13 @@ def main(argv=None):
     ap.add_argument("--list", action="store_true", help="print the classified stat ids (the scan input)")
     args = ap.parse_args(argv)
     if args.list:
-        print("\n".join(sorted([s for g in GROUPS for s in g[3]] + [s for g in KEPT_OPEN for s in g[4]])))
+        print("\n".join(sorted([s for g in GROUPS for s in g[3]] + [s for g in KEPT_OPEN for s in g[4]] + SERVER_SIDE)))
         return
     scan = json.loads(args.scan.read_text(encoding="utf-8"))["stats"]
     desc = descriptions(args.dump)
-    stats = build(scan, desc)
+    stats = {**build(scan, desc), **server_side(args.dump, desc)}
     kept = kept_open(scan, desc, stats)
-    OUT.write_text(json.dumps({"build": BUILD, "stats": stats, "open": kept}, indent=1, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
+    OUT.write_text(json.dumps({"build": BUILD, "stats": stats, "open": kept, "units": mod_rules(args.dump)}, indent=1, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     print(len(stats), "stats classified")
     import stat_status_walk  # the guard reads the downstream walk, so it is rewritten with the data
     stat_status_walk.main([])

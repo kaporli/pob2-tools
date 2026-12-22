@@ -5,9 +5,24 @@
 
 - `non_scoring`: no effect on damage, defence, recovery, resources, speed, area or uptime. Evidence per stat: the description entry
   (file:line, no text), the dump table that maps it, or the reader functions in the executable (RVAs).
-- `server_side`: a gameplay effect whose rule was searched in descriptions, tables and executable and is not there. No entry. No
-  stat was searched exhaustively enough to claim absence. Name searches of the dump for `headhunter`, `insanity` and `Demigod`
-  found buff names, art and texts, no rule to record either way.
+- `server_side`: a gameplay effect whose rule was searched and is not in the client. The entry records the dump search terms and
+  hits and the stat index result, with the functions read, or, when nothing reads the stat, the index status, the count of
+  run-time getter calls the index cannot attribute and the description entries, none with a text. A stat with a rule text can be
+  modeled from the text and is not server_side. Name searches of the dump for `headhunter`, `insanity` and `Demigod` found buff
+  names, art and texts, no rule to record either way.
+
+## Rules per unit (#385)
+
+`dummy_stat_display_nothing` says "display nothing", so each modifier that carries only it is decided by its own rows (the `units`
+section of `stat_status.json`). Unique items are not in the client, and no dummy modifier id is in a string of the executable or a
+text file.
+
+- Grants a skill (`ModGrantedSkills`): non_scoring. The grant is its own unit, still missing.
+- `LocalItemLimit` modifiers: missing. The equip limit is a rule of what can be worn; no text or code states its number.
+- A modifier `RogueExileModBonuses` gives another stat (`UniqueCriticalsCannotConsumeImpale1`): missing, the rule is that stat.
+- The rest: server_side. A row may also be unused; the client does not say.
+
+`display_passive_attribute_text` is `modeled_declared`: the scorer takes the attribute from `Build.choices`.
 
 `open.json` lists the unclassified stats of the four families. `combat`: to be modeled, assign by family. It holds the stats
 with a description entry and the stats whose id states a quantity the client loads; the latter is judged by name, their readers
