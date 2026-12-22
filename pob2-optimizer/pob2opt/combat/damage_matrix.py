@@ -218,7 +218,12 @@ def read(stats, hit, own=()):
                     reasons.append(why)
                     continue
                 if value:
-                    amount = (value if leaf.amount is None else leaf.amount) * (min(factor, 1) if leaf.once else factor)
+                    if leaf.per_value:
+                        amount = factor // value if value > 0 else 0
+                    else:
+                        amount = (value if leaf.amount is None else leaf.amount) * (min(factor, 1) if leaf.once else factor)
+                    if leaf.divide != 1:
+                        amount = int(Fraction(amount, leaf.divide))
                     out._take(leaf, amount if leaf.cap is None else min(amount, leaf.cap))
                 taken.add(cell)
                 done = True

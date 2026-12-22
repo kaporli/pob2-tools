@@ -1412,7 +1412,9 @@ class ClientScorer:
         if ch.get("applies"):
             crit = float(hit.crit)
             share = (1 - crit) * (ch["magnitude_on_hit"] > 0) + crit * (ch["magnitude_on_crit"] > 0)  # a chill below the minimum is ignored
-            out["chill"] = {"chance": share, "duration_s": float(ch["duration_s"]), "basis": basis}
+            shown = [(p, ch[k]) for p, k in ((1 - crit, "magnitude_on_hit"), (crit, "magnitude_on_crit")) if p and ch[k] > 0]
+            out["chill"] = {"chance": share, "duration_s": float(ch["duration_s"]), "basis": basis,
+                            "magnitude_pct": sum(p * float(m) for p, m in shown) / sum(p for p, _ in shown) if shown else 0.0}  # #376
         if fr.get("applies"):
             out["freeze"] = {"uptime": float(fr["downtime"]), "duration_s": float(fr["duration_s"]), "events_per_s": float(fr["events_per_s"]),
                              "basis": basis + ": share of time frozen"}

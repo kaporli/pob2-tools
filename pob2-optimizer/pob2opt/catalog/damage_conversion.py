@@ -32,7 +32,8 @@ class Leaf:
     """role: "convert" and "gain" (cells `sources` x `dests` of a stage), "gain_random" (one element at random), "instead_cold", "pen",
     "crit_pen", "plain_pen", "floor", "ignore", "ignore_positive", "crit_ignore", "crit_ignore_positive", "resisted_as", "negate",
     "no_pen" (types in `dests`). amount: a fixed value in place of the stat's. cap: the most the counted total can be. once: the client only asks
-    whether the count is above 0."""
+    whether the count is above 0. per_value: the stat's value divides the count (1% per N Intelligence). divide: the total is divided by it. Both
+    drop the rest."""
 
     role: str
     dests: tuple = ()
@@ -46,6 +47,8 @@ class Leaf:
     amount: int | None = None
     cap: int | None = None
     once: bool = False
+    per_value: bool = False
+    divide: int = 1
 
 
 _FROZEN, _CHILLED, _SHOCKED = "against Frozen Enemies", "against Chilled Enemies", "against Shocked Enemies"
@@ -66,7 +69,7 @@ _SUFFIX = {
     "_with_strike_skills": {"tags": ("Attack", "Strike")},
     "_with_empowered_attacks": {"tags": ("Attack",), "requires": ("for Empowered Attacks",)},
     "_while_shapeshifted": _needs(_SHAPESHIFTED),
-    "_while_missing_ward": _needs("while you are missing Runic Ward"),
+    "_while_missing_ward": _needs("while missing Runic Ward"),
     "_while_totem_active": _needs("while you have a Totem"),
     "_while_on_ground_fire_burn": _needs("while on Ignited Ground"),
     "_while_on_ground_ice_chill": _needs("while on Chilled Ground"),
@@ -203,6 +206,10 @@ def _vocab():
         put(f"non_skill_all_damage_%_to_gain_as_fire_+_per_{n}%_attack_block_chance",
             Leaf("gain", ("fire",), TYPES, requires=(f"per {n}% Chance to Block",)))
     put("gain_%_of_damage_as_physical_per_20_life_cost_up_to_40_%", Leaf("gain", ("physical",), TYPES, requires=("per 20 Life cost, up to 40%",), cap=40))
+    put("non_skill_unarmed_damage_to_gain_as_fire_1%_per_X_intelligence",
+        Leaf("gain", ("fire",), TYPES, tags=("Attack",), requires=("with Unarmed Attacks", "per 1 Intelligence"), per_value=True))
+    put("non_skill_base_all_damage_%_to_gain_as_physical_per_10%_missing_mana_permyriad",
+        Leaf("gain", ("physical",), TYPES, requires=("per ten percent missing Mana",), divide=100))
     put("spells_gain_%_physical_damage_if_they_cost_life", Leaf("gain", ("physical",), TYPES, tags=("Spell",), requires=("for Spells which cost Life",)))
     for kind, dst in (("chaos", "chaos"), ("phys", "physical")):
         put(f"spells_gain_%_of_damage_as_extra_{kind}_per_curse_on_target",
@@ -325,6 +332,7 @@ TEXT_ONLY = frozenset((
     "windstorm_gain_all_damage_%_as_corresponding_element_if_empowered",
 ))
 FROM_TEXT = "the form comes from the description text: no client function found computes this stat"
+UNARMED = "read, but the hit model has no Unarmed attack: an Attack needs a worn weapon"
 
 
 def settle(refused):
@@ -342,6 +350,8 @@ def _status(stat, evaluated, declared, needs_mana):
             seen.append(("partial", READER, MODEL_CHOICES[leaf.role]))
         elif open_:
             seen.append(("conditional", READER, "needs a condition nothing evaluates: " + "; ".join(open_)))
+        elif "with Unarmed Attacks" in words:
+            seen.append(("partial", READER, UNARMED))
         elif leaf.weapon_skill or set(leaf.tags) & {"Bear", "Wolf", "IceFragment"}:
             seen.append(("partial", READER, SKILL_KIND))
         elif any(needs_mana(w) for w in words):
