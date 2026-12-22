@@ -4596,6 +4596,308 @@
    "scored": 0
   }
  },
+ "sources": {
+  "additional_maximum_all_elemental_resistances_%_if_at_least_5_red_green_blue_supports_socketed": [
+   "node/32151",
+   "FireballPlayer",
+   "moves"
+  ],
+  "all_skill_gem_level_+": [
+   "mod/CorruptionGlobalSkillGemLevel1",
+   "AbyssalLivingBomb",
+   "moves"
+  ],
+  "attack_skill_gem_level_+": [
+   "mod/EssenceAttackSkillLevel1H1",
+   "ArmourBreakerPlayer",
+   "moves"
+  ],
+  "aura_skill_gem_level_+": [
+   "",
+   "",
+   "no item mod, node or socketable carries it"
+  ],
+  "bow_skill_gem_level_+": [
+   "",
+   "",
+   "no item mod, node or socketable carries it"
+  ],
+  "chaos_skill_gem_level_+": [
+   "mod/UniqueMutatedVaalGlobalChaosGemLevel",
+   "CobraLashPlayer",
+   "moves"
+  ],
+  "chaos_spell_skill_gem_level_+": [
+   "mod/CorruptionGlobalChaosSpellGemsLevel1",
+   "CoilingBoltsPlayer",
+   "moves"
+  ],
+  "cold_skill_gem_level_+": [
+   "mod/EventidePetalsVerisiumImplicitColdSkills1",
+   "ArohonguiBloodMoonPlayer",
+   "moves"
+  ],
+  "cold_spell_skill_gem_level_+": [
+   "mod/CorruptionGlobalColdSpellGemsLevel1",
+   "ArohonguiBloodMoonPlayer",
+   "moves"
+  ],
+  "corrupted_skill_gem_level_+": [
+   "mod/BodyArmourImplicitLevelOfAllCorruptedSkillGems1",
+   "AbyssalLivingBomb",
+   "moves"
+  ],
+  "corrupted_spell_skill_gem_level_+": [
+   "mod/UniqueGlobalCorruptedSpellSkillLevel1",
+   "AbyssalLivingBomb",
+   "moves"
+  ],
+  "crossbow_skill_gem_level_+": [
+   "",
+   "",
+   "no item mod, node or socketable carries it"
+  ],
+  "curse_skill_gem_level_+": [
+   "core/Metadata/Items/SoulCores/SoulCoreSpecial17",
+   "FireballPlayer",
+   "no score number moves"
+  ],
+  "despair_gem_level_+": [
+   "mod/UniqueDespairGemLevel1",
+   "FireballPlayer",
+   "no score number moves"
+  ],
+  "dexterity_skill_gem_level_+": [
+   "node/63259",
+   "BladeConduitPlayer",
+   "moves"
+  ],
+  "elemental_skill_gem_level_+": [
+   "mod/CorruptionUpgradeGlobalElementalGemLevel",
+   "ArcPlayer",
+   "moves"
+  ],
+  "elemental_weakness_gem_level_+": [
+   "mod/UniqueHypothermiaGemLevel1",
+   "FireballPlayer",
+   "no score number moves"
+  ],
+  "enfeeble_gem_level_+": [
+   "mod/UniqueEnfeebleGemLevel1",
+   "FireballPlayer",
+   "no score number moves"
+  ],
+  "fire_skill_gem_level_+": [
+   "mod/UniqueAdditionalElementalGemLevels1",
+   "BunkerbusterPlayer",
+   "moves"
+  ],
+  "fire_spell_skill_gem_level_+": [
+   "mod/CorruptionGlobalFireSpellGemsLevel1",
+   "BunkerbusterPlayer",
+   "moves"
+  ],
+  "grenade_skill_gem_level_+": [
+   "core/Metadata/Items/SoulCores/SoulCoreSpecial24",
+   "FireballPlayer",
+   "no score number moves"
+  ],
+  "hazard_skill_gem_level_+": [
+   "core/Metadata/Items/SoulCores/SoulCoreSpecial25",
+   "FireballPlayer",
+   "no score number moves"
+  ],
+  "herald_skill_gem_level_+": [
+   "core/Metadata/Items/SoulCores/SoulCoreSpecial20",
+   "FireballPlayer",
+   "no score number moves"
+  ],
+  "intelligence_skill_gem_level_+": [
+   "node/37397",
+   "AbyssalLivingBomb",
+   "moves"
+  ],
+  "lightning_skill_gem_level_+": [
+   "mod/UniqueAdditionalElementalGemLevels1",
+   "ArcPlayer",
+   "moves"
+  ],
+  "lightning_spell_skill_gem_level_+": [
+   "mod/CorruptionGlobalLightningSpellGemsLevel1",
+   "ArcPlayer",
+   "moves"
+  ],
+  "link_skill_gem_level_+": [
+   "",
+   "",
+   "no item mod, node or socketable carries it"
+  ],
+  "mark_skill_gem_level_+": [
+   "core/Metadata/Items/SoulCores/SoulCoreSpecial18",
+   "FireballPlayer",
+   "no score number moves"
+  ],
+  "maximum_cold_resistance_+%_if_at_least_5_blue_supports_socketed": [
+   "node/4579",
+   "FireballPlayer",
+   "moves"
+  ],
+  "maximum_fire_resistance_+%_if_at_least_5_red_supports_socketed": [
+   "node/4547",
+   "FireballPlayer",
+   "moves"
+  ],
+  "maximum_life_+%_if_10_red_supports_socketed": [
+   "node/32976",
+   "FireballPlayer",
+   "moves"
+  ],
+  "maximum_lightning_resistance_+%_if_at_least_5_green_supports_socketed": [
+   "node/52257",
+   "FireballPlayer",
+   "moves"
+  ],
+  "maximum_mana_+%_if_10_blue_supports_socketed": [
+   "node/32976",
+   "FireballPlayer",
+   "no score number moves"
+  ],
+  "melee_skill_gem_level_+": [
+   "mod/CorruptionGlobalMeleeSkillGemsLevel1",
+   "ArmourBreakerPlayer",
+   "moves"
+  ],
+  "minion_skill_gem_level_+": [
+   "mod/CorruptionGlobalMinionSkillGemsLevel1",
+   "AbyssalPactPlayer",
+   "moves"
+  ],
+  "nova_skill_gem_level_+": [
+   "core/Metadata/Items/SoulCores/SoulCoreSpecial22",
+   "BladeConduitPlayer",
+   "moves"
+  ],
+  "physical_skill_gem_level_+": [
+   "mod/UniqueGlobalPhysicalGemLevel1",
+   "AbyssalLivingBomb",
+   "moves"
+  ],
+  "physical_spell_skill_gem_level_+": [
+   "mod/CorruptionGlobalPhysicalSpellGemsLevel1",
+   "AbyssalLivingBomb",
+   "moves"
+  ],
+  "plant_skill_gem_level_+": [
+   "core/Metadata/Items/SoulCores/SoulCoreSpecial26",
+   "EntanglePlayer",
+   "moves"
+  ],
+  "projectile_skill_gem_level_+": [
+   "mod/GlobalProjectileSkillGemLevel1",
+   "ArcPlayer",
+   "moves"
+  ],
+  "raise_spectre_gem_level_+": [
+   "mod/MaximumMinionCountUniqueBootsInt4",
+   "FireballPlayer",
+   "no score number moves"
+  ],
+  "raise_zombie_gem_level_+": [
+   "mod/MaximumMinionCountUniqueBootsInt4",
+   "FireballPlayer",
+   "no score number moves"
+  ],
+  "skills_gain_critical_strike_chance_+%_per_sockted_or_adjacent_blue_support_gem": [
+   "mod/UniqueDomhanSiro6",
+   "FireballPlayer",
+   "moves"
+  ],
+  "skills_gain_damage_+%_per_sockted_or_adjacent_red_support_gem": [
+   "mod/UniqueDomhanSiro4",
+   "FireballPlayer",
+   "moves"
+  ],
+  "skills_gain_skill_speed_+%_per_sockted_or_adjacent_green_support_gem": [
+   "mod/UniqueDomhanSiro5",
+   "FireballPlayer",
+   "moves"
+  ],
+  "slam_skill_gem_level_+": [
+   "core/Metadata/Items/SoulCores/SoulCoreSpecial23",
+   "ClawRakePlayer",
+   "moves"
+  ],
+  "spell_skill_gem_level_+": [
+   "mod/AlloySpellLevelManaHybrid1",
+   "AbyssalLivingBomb",
+   "moves"
+  ],
+  "storm_skill_gem_level_+": [
+   "core/Metadata/Items/SoulCores/SoulCoreSpecial28",
+   "FirestormPlayer",
+   "moves"
+  ],
+  "strength_skill_gem_level_+": [
+   "node/32952",
+   "ArmourBreakerPlayer",
+   "moves"
+  ],
+  "strike_skill_gem_level_+": [
+   "core/Metadata/Items/SoulCores/SoulCoreSpecial21",
+   "ArmourBreakerPlayer",
+   "moves"
+  ],
+  "summon_skeleton_gem_level_+": [
+   "mod/MaximumMinionCountUniqueBootsInt4",
+   "FireballPlayer",
+   "no score number moves"
+  ],
+  "sword_skill_gem_level_+": [
+   "mod/IterExsiliumSwordSkillGemLevel",
+   "BladeConduitPlayer",
+   "moves"
+  ],
+  "temporal_chains_gem_level_+": [
+   "mod/UniqueTemporalChainsGemLevel1",
+   "FireballPlayer",
+   "no score number moves"
+  ],
+  "totem_skill_gem_level_+": [
+   "core/Metadata/Items/SoulCores/SoulCoreSpecial16",
+   "FireballPlayer",
+   "no score number moves"
+  ],
+  "trap_skill_gem_level_+": [
+   "mod/GlobalTrapSkillGemLevelWeapon2",
+   "FireballPlayer",
+   "no score number moves"
+  ],
+  "unique_jewel_specific_skill_level_+_level": [
+   "",
+   "",
+   "no item mod, node or socketable carries it"
+  ],
+  "vaal_skill_gem_level_+": [
+   "",
+   "",
+   "no item mod, node or socketable carries it"
+  ],
+  "vulnerability_gem_level_+": [
+   "mod/UniqueVulnerabilityGemLevel1",
+   "FireballPlayer",
+   "no score number moves"
+  ],
+  "warcry_skill_gem_level_+": [
+   "core/Metadata/Items/SoulCores/SoulCoreSpecial19",
+   "FireballPlayer",
+   "no score number moves"
+  ],
+  "wind_skill_gem_level_+": [
+   "core/Metadata/Items/SoulCores/SoulCoreSpecial27",
+   "BlazingVortexPlayer",
+   "moves"
+  ]
+ },
  "stats": {
   "all_skill_gem_level_+": {
    "by": {

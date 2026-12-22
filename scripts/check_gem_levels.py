@@ -27,7 +27,7 @@ from pob2opt.evaluation import client_score as cs  # noqa: E402
 
 CLASS, LEVEL, GEM = "Witch", 90, 19
 HOSTS = ("FireballPlayer", "EssenceDrainPlayer", "ArcPlayer", "CometPlayer")  # one spell per damage type, beside a buff skill
-AMULET = "Metadata/Items/Amulets/FourAmulet1"
+AMULET, RING = "Metadata/Items/Amulets/FourAmulet1", "Metadata/Items/Rings/FourRing1"
 
 
 def scorer(install, tools):
@@ -131,7 +131,8 @@ def try_grant(sc, enemy, grant, effect, how):
 
 def carriers(sc, stat):
     """(name, item or None, nodes) of what carries a stat: item mods on an amulet, passive nodes, then runes and soul cores in a base
-    that takes them (with the node that opens Bonded lines when the stat is one)."""
+    that takes them (with the node that opens Bonded lines when the stat is one). A core only weapons take has a "core" and the
+    "classes" instead of an item."""
     for name, e in sorted(sc.gear.items()):
         if any(s == stat for s, _ in e["stats"]):
             yield f"mod/{name}", {"slot": "Amulet", "base_id": AMULET, "mods": ({"mod_id": name, "values": [hi for _, (_, hi) in e["stats"]]},)}, ()
@@ -150,28 +151,65 @@ def carriers(sc, stat):
                     if any(s == stat for s, _ in row[key]):
                         yield f"core/{core}", {"slot": slot, "base_id": base, "mods": (), "soul_cores": (core,)}, (
                             tuple(sorted(soc.gate_nodes))[:1] if key == "bonded" else ())
+    for core in sorted(soc.cores):
+        for key in ("stats", "bonded"):
+            classes = {c for c in {w["class_id"] for w in sc.replay._weapons.values()} if any(
+                s == stat for row in soc.rows_for(core, c) for s, _ in row[key])}
+            if classes:
+                yield f"core/{core}", {"core": core, "classes": classes}, tuple(sorted(soc.gate_nodes))[:1] if key == "bonded" else ()
+
+
+def w_base(sc, base):
+    return any(w["base_id"] == base and w["damage_min"] for w in sc.replay._weapons.values())
+
+
+def armed(sc, items, item):
+    """(items without, items with the source), or None when no weapon of the tuple takes the core."""
+    if not item or "core" not in item:
+        return items, items + ((item,) if item else ())
+    soc = sc.gear.socketables
+    if not items:
+        base = min((b for b, c in soc.bases.items() if c in item["classes"] and w_base(sc, b) and soc.max_sockets(b)), default=None)
+        items = ({"slot": "Weapon 1", "base_id": base, "mods": ()},) if base else ()
+    for i, w in enumerate(items):
+        if soc.bases.get(w["base_id"]) in item["classes"] and soc.max_sockets(w["base_id"]):
+            return items, (*items[:i], {**w, "soul_cores": (item["core"],)}, *items[i + 1:])
+    return None
+
+
+def capped(sc):
+    """A ring with a real mod per element that takes its resistance above the maximum, so that a higher maximum shows."""
+    mods = []
+    for kind in ("fire", "cold", "lightning"):
+        found = [(e["stats"][0][1][1], n) for n, e in sc.gear.items() if len(e["stats"]) == 1 and e["stats"][0][0] == f"base_{kind}_damage_resistance_%"]
+        value, name = max(found)
+        mods.append({"mod_id": name, "values": [value]})
+    return {"slot": "Ring 1", "base_id": RING, "mods": tuple(mods)}
 
 
 def try_source(sc, enemy, stat, how):
     """[source, gem, verdict] of the first real source of the stat that moves the score, or why the last one did not. The build is
     scored with and without the source; for a coloured support threshold, with the source and with or without the declared supports
-    (resistances above their maximum, so that a maximum shows)."""
+    (resistances above their maximum, `capped`)."""
     snap, out = sc.gems, ["", "", "no item mod, node or socketable carries it"]
+    ring = (capped(sc),) if stat in gl.COLOUR_STATS else ()
     colour, need = gl.COLOUR_STATS.get(stat), gl.CONNECTED_STATS.get(stat)
     if colour or need:
         gems = ["FireballPlayer"]
     else:
         gems = [e for e in how if how[e] == "main skill" and stat in gl.reaching(snap, e, True)][:3]
-    supports = [()]
+    found, supports = list(carriers(sc, stat))[:6], [()]
+    if found and not gems:
+        return [found[0][0], "", "no gem it reaches is scored as a main skill"]
     if need:
         supports = [((s, n),) for s, n in sorted(sc.replay._supports) if n == 1 and snap["gems"].get(s, {}).get("colour") == need[1].lower()]
-    for name, item, nodes in list(carriers(sc, stat))[:6]:
-        for gem in gems or ["FireballPlayer"]:
-            for items in weapons(sc, gem):
+    for name, item, nodes in found:
+        for gem in gems:
+            for both in filter(None, (armed(sc, items, item) for items in weapons(sc, gem))):
                 for sup in supports:
-                    base = cs.Build(CLASS, LEVEL, gem, GEM, items=items, rewards=None, supports=sup, derive_weapon_neutrals=True,
-                                    resistance_penalty=100)
-                    held = replace(base, nodes=nodes, items=items + ((item,) if item else ()))
+                    base = cs.Build(CLASS, LEVEL, gem, GEM, items=both[0] + ring, rewards=None, supports=sup, derive_weapon_neutrals=True,
+                                    resistance_penalty=0)
+                    held = replace(base, nodes=nodes, items=both[1] + ring)
                     few = gl.Inputs(corrupted=frozenset({gem}))
                     many = replace(few, other_supports=tuple(colour[1].items())) if colour else few
                     try:
