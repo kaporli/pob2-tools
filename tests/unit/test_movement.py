@@ -293,7 +293,7 @@ def test_moving_while_attacking_matters_only_when_the_fight_asks_for_it():
     assert eased.dps > slow.dps and eased.action["average_multiplier"] > slow.action["average_multiplier"]
     assert [c[1] for c in eased.consumed] == [less[0]]
     helped = run(fight, up=uptime.Scenario(supports=("mobility",)))
-    assert helped.action["penalty_change_percent"] == -25 and helped.dps > slow.dps
+    assert helped.action["penalty_change_percent"] == -25 and helped.action["target_multiplier"] == 1 - F(7, 10) * F(3, 4)
     still = {**SNAP, "effects": {k: v for k, v in SNAP["effects"].items() if k != "fire"}}
     s = scorer(still).score_movement(build(), profile(), fight)
     assert s.dps < slow.dps and s.action["usable_while_moving"] is False
