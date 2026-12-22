@@ -304,3 +304,19 @@ def test_the_colour_words_are_the_ones_the_lexicon_gives():
     stat = "maximum_life_+%_if_10_red_supports_socketed"
     row, = client_stats.rows(stat, 1, "x", client_stats.derive(stat, {"IsLocal": False, "IsWeaponLocal": False, "Semantic": 1, "IsVirtual": False}, text, client_stats.lexicon(2)))
     assert row["requires"] == (gl.COLOUR_STATS[stat][0],)
+
+
+def test_socketed_runes_and_cores_are_read(monkeypatch):
+    found = {"rows": [{"source": "item:Helmet:socket0:core", "stat": gl.ALL, "value": 1}] * 2 + [
+        {"source": "item:Helmet:mod", "stat": gl.ALL, "value": 9}],
+        "refusals": [{"source": "item:Helmet:socket1:core", "stat": "curse_all", "value": 2, "reason": "open subject"},
+                     {"source": "item:Helmet:socket1:core", "stat": gl.ALL, "value": 5, "reason": "effect 150% gives a fractional value"}]}
+    seen = {}
+    monkeypatch.setattr(gem_score.gear, "item_modifiers", lambda *a, bonded: seen.update(bonded=bonded) or found)
+    sc = Fake([("passive:1", "gate", 1)])
+    sc.gear = SimpleNamespace(socketables=SimpleNamespace(gate={"stat": "gate"}))
+    sc.replay = SimpleNamespace(skill_tags=Fake.replay.skill_tags, _weapon_rows=[])
+    build = replace(BUILD, items=({"slot": "Helmet", "base_id": "b", "mods": (), "soul_cores": ("core", "core")},))
+    assert gem_score.socket_stats(sc, build) == [("item:Helmet:socket0:core", gl.ALL, 1), ("item:Helmet:socket1:core", "curse_all", 2)]
+    assert seen == {"bonded": True} and gem_score.score_gems(sc, build, None).dps == 11
+    assert gem_score.socket_stats(sc, BUILD) == []

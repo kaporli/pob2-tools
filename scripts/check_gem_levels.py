@@ -6,18 +6,20 @@ For every active and meta gem: the score of a level 90 character with the gem as
 gem level 19 and with +1, through `ClientScorer.score_gems`. A gem counts when the damage per second or the survival number changes.
 Per level stat of the build and of a support: the gems its tags reach, and those of them that count. Per grant (node, base item, item
 mod): whether a build that holds the source scores the granted skill at the level the client gives it, and whether that level moves
-the score. Weapons are plain bases of a class the skill allows."""
+the score. Weapons are plain bases of a class the skill allows.
+Per stat a real mod or node carries: a build with that source against the same build without it (`sources`)."""
 import argparse
 import json
 import sys
 from collections import Counter
+from dataclasses import replace
 from fractions import Fraction as F
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import p09_reference_run as ref  # noqa: E402
 
-from pob2opt.catalog import aura_effects, deployables, gem_levels, skill_buffs, spirit_reservation  # noqa: E402
+from pob2opt.catalog import aura_effects, deployables, gem_levels, skill_buffs, socketables, spirit_reservation  # noqa: E402
 from pob2opt.combat import enemy_presets, gem_levels as gl  # noqa: E402
 from pob2opt.combat.buffs import BuffSkill  # noqa: E402
 from pob2opt.domain.identity import content_hash  # noqa: E402
@@ -31,7 +33,8 @@ AMULET = "Metadata/Items/Amulets/FourAmulet1"
 def scorer(install, tools):
     """A scorer with the deployables, buffs, spirit, aura effects and gem levels snapshots, pinned to the live client."""
     snaps = {**{k: v for k, v in deployables.captures(install, tools, "v4").items()}, "buffs": skill_buffs.capture(install, tools),
-             "spirit": spirit_reservation.capture(install, tools), "auras": aura_effects.capture(install, tools)}
+             "spirit": spirit_reservation.capture(install, tools), "auras": aura_effects.capture(install, tools),
+             "socketables": socketables.capture(install, tools)}
     hashes = {**ref.HASHES, **ref.V4_HASHES, "charges": ref.CHARGES_HASH, "mages_legacy": ref.MAGES_LEGACY_HASH,
               **{k: content_hash(v) for k, v in snaps.items()}, "gems": gem_levels.PINNED_HASH}
     del hashes["item_quality"]
@@ -126,6 +129,62 @@ def try_grant(sc, enemy, grant, effect, how):
     return "", why
 
 
+def carriers(sc, stat):
+    """(name, item or None, nodes) of what carries a stat: item mods on an amulet, passive nodes, then runes and soul cores in a base
+    that takes them (with the node that opens Bonded lines when the stat is one)."""
+    for name, e in sorted(sc.gear.items()):
+        if any(s == stat for s, _ in e["stats"]):
+            yield f"mod/{name}", {"slot": "Amulet", "base_id": AMULET, "mods": ({"mod_id": name, "values": [hi for _, (_, hi) in e["stats"]]},)}, ()
+    for graph, n in sorted(sc.passives.items()):
+        if any(s == stat for s, _ in n.get("stats") or ()):
+            yield f"node/{graph}", None, (graph,)
+    soc, seen = sc.gear.socketables, set()
+    for base, cls in sorted(soc.bases.items()):
+        slot = {"Shield": "Weapon 2", "Buckler": "Weapon 2", "Focus": "Weapon 2"}.get(cls, cls)
+        if slot not in ("Helmet", "Body Armour", "Gloves", "Boots", "Weapon 2") or soc.max_sockets(base) < 1 or slot in seen:
+            continue
+        seen.add(slot)
+        for core in sorted(soc.cores):
+            for row in soc.rows_for(core, cls):
+                for key in ("stats", "bonded"):
+                    if any(s == stat for s, _ in row[key]):
+                        yield f"core/{core}", {"slot": slot, "base_id": base, "mods": (), "soul_cores": (core,)}, (
+                            tuple(sorted(soc.gate_nodes))[:1] if key == "bonded" else ())
+
+
+def try_source(sc, enemy, stat, how):
+    """[source, gem, verdict] of the first real source of the stat that moves the score, or why the last one did not. The build is
+    scored with and without the source; for a coloured support threshold, with the source and with or without the declared supports
+    (resistances above their maximum, so that a maximum shows)."""
+    snap, out = sc.gems, ["", "", "no item mod, node or socketable carries it"]
+    colour, need = gl.COLOUR_STATS.get(stat), gl.CONNECTED_STATS.get(stat)
+    if colour or need:
+        gems = ["FireballPlayer"]
+    else:
+        gems = [e for e in how if how[e] == "main skill" and stat in gl.reaching(snap, e, True)][:3]
+    supports = [()]
+    if need:
+        supports = [((s, n),) for s, n in sorted(sc.replay._supports) if n == 1 and snap["gems"].get(s, {}).get("colour") == need[1].lower()]
+    for name, item, nodes in list(carriers(sc, stat))[:6]:
+        for gem in gems or ["FireballPlayer"]:
+            for items in weapons(sc, gem):
+                for sup in supports:
+                    base = cs.Build(CLASS, LEVEL, gem, GEM, items=items, rewards=None, supports=sup, derive_weapon_neutrals=True,
+                                    resistance_penalty=100)
+                    held = replace(base, nodes=nodes, items=items + ((item,) if item else ()))
+                    few = gl.Inputs(corrupted=frozenset({gem}))
+                    many = replace(few, other_supports=tuple(colour[1].items())) if colour else few
+                    try:
+                        a, b = sc.score_gems(held if colour else base, enemy, few), sc.score_gems(held, enemy, many)
+                    except (KeyError, ValueError) as exc:
+                        out = [name, gem, f"{type(exc).__name__}: {exc}"]
+                        continue
+                    if a.status == b.status == "scored" and number(a) != number(b) and any(c[1] == stat for c in b.consumed):
+                        return [name, gem, "moves"]
+                    out = [name, gem, next(iter(a.reasons + b.reasons), "no score number moves")]
+    return out
+
+
 def main(argv=None, sc=None):
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--install", type=Path, required=True)
@@ -163,13 +222,17 @@ def main(argv=None, sc=None):
             if e["role"] == "primary":
                 got = try_grant(sc, enemy, g, effect, how[effect]) if how.get(effect) in ("main skill", "deployed skill") else ("", why.get(effect) or "no gem")
                 grants.setdefault(g["source"], []).append([effect, *got])
+    wanted = sorted((gl.level_stats(snap) - {gl.JEWEL_SKILL}) | set(gl.COLOUR_STATS) | set(gl.CONNECTED_STATS))
+    sources = {st: try_source(sc, enemy, st, how) for st in wanted}
     rec = {"pins": {k: dict(sc.pins)[k] for k in ("gems",)}, "gems": how, "why": {k: v for k, v in why.items() if not how[k]},
            "stats": {k: {**v, "by": dict(sorted(v["by"].items()))} for k, v in sorted(stats.items())},
            "supports": {k: sorted(v["level_stats"]) for k, v in sorted(snap["gems"].items()) if v.get("only_level_stats")},
-           "quality": dict(sorted(quality.items())), "grants": dict(sorted(grants.items()))}
+           "sources": sources, "quality": dict(sorted(quality.items())), "grants": dict(sorted(grants.items()))}
     print(Counter(how.values()))
     for st, row in rec["stats"].items():
         print(f"{row['scored']:4d} of {row['gems']:4d}  {st}  {row['by']}")
+    for st, row in sources.items():
+        print(st, *row)
     print("grants", Counter((k.partition("/")[0], x[1]) for k, v in grants.items() for x in v))
     if args.json:
         args.json.write_text(json.dumps(rec, indent=1, sort_keys=True) + "\n", encoding="utf-8", newline="\n")

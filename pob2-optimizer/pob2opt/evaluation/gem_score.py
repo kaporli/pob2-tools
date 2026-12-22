@@ -9,6 +9,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field, replace
 from fractions import Fraction
 
+from ..catalog import gear
 from ..combat import gem_levels as gl
 from ..domain.identity import content_hash
 
@@ -105,6 +106,19 @@ def quality_rows(level):
     return tuple(rows), recovery, unread
 
 
+def socket_stats(scorer, build):
+    """[(source, stat id, value)] of the runes and soul cores socketed in the worn items, as `catalog.gear` gives them (item class, Bonded
+    gate, effect scaling). Empty without the socketables snapshot: `ClientScorer.raw_stats` does not list them."""
+    index = getattr(scorer, "gear", None)
+    soc = getattr(index, "socketables", None)
+    if soc is None or not any(i.get("soul_cores") for i in build.items):
+        return []
+    bonded = any(st == soc.gate["stat"] for src, st, _ in scorer.raw_stats(build) if src.startswith("passive:"))
+    found = gear.item_modifiers(list(build.items), index, scorer.replay._weapon_rows, bonded=bonded)
+    rows = [r for r in found["rows"]] + [r for r in found["refusals"] if not r["reason"].startswith("effect ")]  # a fractional effect
+    return list(dict.fromkeys((r["source"], r["stat"], r["value"]) for r in rows if ":socket" in r["source"]))
+
+
 def resolve(scorer, build, inputs=None):
     """(resolved build, {name: `Level`}, consumed, skipped) of a build. Raises ValueError for a gem the client does not have, a grant the
     build does not hold and supports the client does not let it socket."""
@@ -112,7 +126,7 @@ def resolve(scorer, build, inputs=None):
     if snap is None:
         raise ValueError("the scorer has no gem levels snapshot (hashes={'gems': ...}, catalog.gem_levels)")
     inputs = inputs if inputs is not None else gl.Inputs()
-    raw, quality = scorer.raw_stats(build), dict(inputs.quality)
+    raw, quality = list(scorer.raw_stats(build)) + socket_stats(scorer, build), dict(inputs.quality)
     gem = carrier(snap, build.skill)
     skills = [(gem, build.supports)] + [(b.effect, b.supports) for b in build.buffs]
     skills += [(r.effect, r.supports) for r in build.reservations if r.effect not in {b.effect for b in build.buffs}]
