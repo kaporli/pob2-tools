@@ -850,7 +850,8 @@ class ClientScorer:
             landed = sum(p * o.charges["strikes"] * float(o.hit_pct) / 100 for p, o in zip(used, scored)) / cycle
             declared = scenario.counts.get("rage")
             rs = rage_module.state(stats, snap, landed, float(enemy.hit.hit_rate or 0) if scenario.enemy_hits else 0.0, attack,
-                                   probe["melee"], axe, None if declared is None else declared[0])
+                                   probe["melee"], axe, None if declared is None else declared[0],
+                                   rage_module.facts(build.items, self.weapons, scenario, self.replay.skill_tags(build.skill)))
             effect = attack and not rs.druidic and rs.basis in ("sources", "declared")
             if effect:
                 weighted *= rs.expected_multiplier()
@@ -941,7 +942,8 @@ class ClientScorer:
             axe = weapon is not None and weapon["class_id"] in ("One Hand Axe", "Two Hand Axe")
             declared = scenario.counts.get("rage")
             rage_state = rage_module.state(stats, snap, rates["hit"].events, rates.get("hit_taken", up.NONE).events, attack,
-                                           probe["melee"], axe, None if declared is None else declared[0])
+                                           probe["melee"], axe, None if declared is None else declared[0],
+                                           rage_module.facts(build.items, self.weapons, scenario, self.replay.skill_tags(build.skill)))
             states["rage"] = rage_state
         known = {}
         # Matching is verbatim: a counted row asks for the game's wording ("per Frenzy Charge") or, from a v3 support, its stat id words.

@@ -158,6 +158,56 @@ def test_the_rage_state_reads_the_client_formulas_and_the_scopes():
     assert none.basis == "no source" and none.dist[0] == 1.0 and none.expected_multiplier() == 1.0
 
 
+def test_the_maximum_rage_terms_of_the_client():
+    s = snap4()
+    rows = raw((rage.MAX_PLUS, 5), (rage.MAX_SHAPESHIFTED, 7), (rage.MAX_GLORY, 10), ("maximum_rage_+_while_wielding_axe", 3),
+               (rage.MAX_PER_SWORD, 2))
+    top = lambda extra=(), **f: rage.state(rows + raw(*extra), s, 1.0, 0.0, True, True, False, facts=rage.Facts(**f)).maximum  # noqa: E731
+    assert top() == 35 and top(axe=True) == 38 and top(swords=2) == 39
+    assert top(states=frozenset({rage.SHAPESHIFTED})) == 42 and top(states=frozenset({rage.GLORY})) == 45
+    # "Maximum Rage is Doubled" is a yes or no: two sources double once; Druidic Rage doubles again (function 0x27d5fe0)
+    twice = (("maximum_rage_is_doubled", 1), ("maximum_rage_is_doubled", 1))
+    assert top(twice) == 70 and top((*twice, ("keystone_druidic_rage", 1))) == 140
+
+
+def test_the_facts_come_from_both_hands_the_skill_and_the_declared_states():
+    weapons = [{"base_id": "axe", "class_id": "One Hand Axe"}, {"base_id": "sword", "class_id": "One Hand Sword"}]
+    items = [{"slot": "Weapon 1", "base_id": "sword"}, {"slot": "Weapon 2", "base_id": "axe"}]
+    got = rage.facts(items, weapons, up.Scenario(declared={rage.GLORY: (1, "rotation"), rage.SPRINTING: (0.5, "route")},
+                                                 counts={rage.BLADES: (3, "x"), rage.SPENT: (40, "x")}), {"Shapeshift"})
+    assert got == rage.Facts(True, 1, frozenset({rage.GLORY, rage.SHAPESHIFTED}), 3, 40)
+    assert rage.facts(items[:1], weapons, up.Scenario()) == rage.Facts(swords=1)
+
+
+def test_the_rage_effect_of_the_client():
+    s = snap4()
+    rows = raw(("rage_effect_+%", 20), (rage.EFFECT_FINAL, 50), (rage.EFFECT_PER_BLADE, 5))
+    st = rage.state(rows, s, 1.0, 0.0, True, True, False)
+    assert st.effective(30) == 39  # 30 x (20 x 1.5 + 100) / 100
+    st = rage.state(rows, s, 1.0, 0.0, True, True, False, facts=rage.Facts(blades=4))
+    assert st.effective(30) == 48  # 30 x ((20 + 4 x 5) x 1.5 + 100) / 100
+
+
+def test_rage_regeneration_counts_against_the_loss():
+    s = snap4()
+    # 10% of a maximum of 30 per second is 180 per minute: below the loss of 300 it lowers the loss and gives no Rage by itself
+    part = rage.state(raw((rage.REGEN_PCT, 600)), s, 0.0, 0.0, True, True, False)
+    assert part.regen_per_minute == 180 and part.basis == "no source" and part.dist[0] == 1.0
+    hits = raw(("base_gain_x_rage_on_hit", 1))
+    assert rage.state(hits + raw((rage.REGEN_PCT, 600)), s, 0.3, 0.0, True, True, False).average > rage.state(
+        hits, s, 0.3, 0.0, True, True, False).average
+    # 5 per second equals the loss: Rage sits at the maximum; so does any regeneration without an inherent loss
+    for rows in (raw((rage.REGEN, 300)), raw((rage.REGEN_PCT, 60), ("no_inherent_rage_loss", 1))):
+        st = rage.state(rows, s, 0.0, 0.0, True, True, False)
+        assert st.basis == "sources" and st.dist[-1] == 1.0 and st.expected_multiplier() == pytest.approx(1.3)
+    assert rage.state(raw((rage.REGEN_SPRINT, 600)), s, 0.0, 0.0, True, True, False).regen_per_minute == 0
+    sprint = rage.Facts(states=frozenset({rage.SPRINTING}))
+    assert rage.state(raw((rage.REGEN_SPRINT, 600)), s, 0.0, 0.0, True, True, False, facts=sprint).regen_per_minute == 600
+    # Druidic Rage regenerates a quarter of the Rage spent Recently per second
+    druid = rage.state(raw(("keystone_druidic_rage", 1)), s, 0.0, 0.0, True, True, False, facts=rage.Facts(spent=30))
+    assert druid.regen_per_minute == 450 and "regeneration_per_minute" in druid.as_dict()
+
+
 def test_rage_when_hit_and_no_inherent_loss_fill_the_maximum():
     st = rage.state(raw(("gain_x_rage_when_hit", 5), ("no_inherent_rage_loss", 1)), snap4(), 0.0, 1.0, True, False, False)
     assert st.loss_per_minute == 0 and st.dist[-1] == pytest.approx(1.0) and st.expected_multiplier() == pytest.approx(1.3)
@@ -183,6 +233,21 @@ def test_rage_raises_the_weighted_attack_dps_by_its_expected_multiplier():
     assert out.weighted_dps == pytest.approx(plain * out.rage["expected_attack_multiplier"]) and out.weighted_dps > plain
     none = sc.score_uptime(b, bare(), up.Scenario(enemy_hits=False))
     assert none.weighted_dps == pytest.approx(plain) and none.rage is None
+
+
+def test_the_new_rage_stats_change_the_weighted_score():
+    sc, b = rage_scorer(snap4()), build()
+    plain = float(sc.score(b, bare()).dps)
+    full = (("base_gain_x_rage_on_hit", 10, "x"), ("no_inherent_rage_loss", 1, "x"))
+
+    def dps(*stats, **kw):
+        return sc.score_uptime(b, bare(), up.Scenario(stats=stats, enemy_hits=False, **kw)).weighted_dps / plain
+    assert dps(*full) == pytest.approx(1.3) and dps(*full, (rage.MAX_PLUS, 10, "x")) == pytest.approx(1.4)
+    glory = (rage.MAX_GLORY, 10, "x")
+    assert dps(*full, glory) == pytest.approx(1.3) and dps(*full, glory, declared={rage.GLORY: (1, "x")}) == pytest.approx(1.4)
+    assert dps(*full, (rage.MAX_SHAPESHIFTED, 10, "x"), declared={rage.SHAPESHIFTED: (1, "x")}) == pytest.approx(1.4)
+    assert dps(*full, (rage.EFFECT_PER_BLADE, 10, "x"), counts={rage.BLADES: (2, "x")}) == pytest.approx(1.36)
+    assert dps((rage.REGEN, 300, "x")) == pytest.approx(1.3)
 
 
 def test_a_per_rage_row_and_the_inherent_effect_share_one_rage_axis():
@@ -215,7 +280,7 @@ def test_older_snapshots_do_not_read_rage_and_the_default_score_is_unchanged():
 def test_every_claim_is_a_stat_the_snapshot_reads_and_none_is_both():
     modeled, partial = charge_economy.claims(), charge_economy.partial_claims()
     assert not set(modeled) & set(partial)
-    assert set(modeled) | set(partial) <= set(chs.STATS)
+    assert set(modeled) | set(partial) <= set(chs.STATS) | rage.EXTRA  # EXTRA: read by stat id, not through the snapshot (#388)
     assert modeled["max_power_charges"] == charge_economy.READER and modeled["base_gain_x_rage_on_hit"] == rage.READER
     assert {"gain_x_rage_on_melee_hit", "gain_x_rage_on_attack_hit", "gain_x_rage_on_hit_with_axes"} <= set(partial)
     assert "declared" in partial["chance_to_gain_endurance_charge_on_block_%"][1]

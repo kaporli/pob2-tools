@@ -5,13 +5,21 @@ Client rules (docs/specs/charges-economy.md):
   4000 ms (`BaseRageLossDelayMs`).
 * KeywordPopups `Rage`: 1% more Attack damage per 1 Rage; the loss is paused for the delay upon gaining Rage or after taking damage;
   only one Hit every 0.5 seconds can cause you to gain Rage.
-* Executable (static reading, build 27491293): the maximum is trunc((base + `maximum_rage` + `maximum_rage_+_while_wielding_axe` with an
-  axe + ...) x 2 per doubling (`maximum_rage_is_doubled`, the Druidic Rage keystone)), function 0x27d5fe0 (the doublings read as one
-  multiplicative factor); the base values are global fields 0x1cc, 0x1d0, 0x1d4, taken as the GameConstants rows; the loss per minute is
+* Executable (static reading, build 27491293): the maximum is trunc((base + `maximum_rage` + `natures_sustenance_additional_maximum_rage`
+  + `maximum_rage_+_while_wielding_axe` with an axe in either hand + `maximum_rage_+_while_shapeshifted` when shapeshifted +
+  `max_rage_+_if_glory_skill_used_in_last_20_seconds` when one was used + `maximum_rage_per_equipped_one_handed_sword` per hand)
+  x 2 with `maximum_rage_is_doubled` (a yes or no, however many sources) x 2 with the Druidic Rage keystone), function 0x27d5fe0;
+  its Tribute terms and the per Glory Skill term have no source on the tree, a mod or a gem (#388). The base values are global fields 0x1cc, 0x1d0, 0x1d4, taken as the GameConstants rows; the loss per minute is
   max(0, trunc(base x (100 + `virtual_rage_decay_speed_+%`) / 100)), 0 with `no_inherent_rage_loss`, function 0x27d6f10; the delay is
   max(0, trunc((base + `rage_loss_delay_ms_+`) x 100 / (100 + `rage_loss_delay_recovery_rate_+%`))), function 0x27d6b00; the Rage that
-  per-Rage effects use is trunc(Rage x max(0, (100 + `rage_effect_+%`) / 100)), 0 with the Druidic Rage keystone, function 0x27bdeb0,
-  and `attack_damage_+%_final_from_rage` equals it (function 0x27be500).
+  per-Rage effects use is trunc(Rage x max(0, ((`rage_effect_+%` + `rage_effect_+%_per_blade_pillar_in_presence` x Buried Blades) x
+  max(0, (100 + `master_at_arms_restraint_rage_effect_+%_final`) / 100) + 100) / 100)) in 32 bit floats, 0 with the Druidic Rage
+  keystone, function 0x27bdeb0, and `attack_damage_+%_final_from_rage` equals it (function 0x27be500).
+* Rage regeneration per minute (functions 0x27d6680, 0x27d6920): `base_rage_regeneration_per_minute` + `gain_x_rage_per_minute_while_sprinting`
+  while sprinting + with Druidic Rage trunc(Rage spent Recently x 0.25 x 60) + trunc(maximum Rage x
+  `base_rage_regeneration_rate_per_minute_%` / 100), at least 0. The function also adds the parts of Mana and Life regeneration that are
+  converted to Rage and scales the sum by the Mana regeneration rate with `mana_regeneration_rate_modifiers_apply_to_rage_regeneration`:
+  not read here (reported in the notes).
 * Rage per Hit: `base_gain_x_rage_on_hit` on any Hit, `gain_x_rage_on_attack_hit` on an Attack Hit, `gain_x_rage_on_melee_hit` on a
   Melee Hit (the sum the executable forms in function 0x27be0ea); the stat texts give the axe and main hand weapon ones.
 
@@ -26,17 +34,68 @@ Engine choices:
    "lose all Rage on reaching maximum" empties it on the gain that reaches the maximum.
 4. Under choices 1 to 3 the count is the time average over the gaps, computed in closed form per gap and solved as a float linear
    system over the gains.
-5. Druidic Rage (keystone): its regeneration per Rage spent is not modelled; with it, Rage is reported and not weighted.
+5. Druidic Rage (keystone): Rage has no effect with it (function 0x27bdeb0), so Rage is reported and not weighted.
 6. A Rage count declared in the scenario (`Scenario.counts["rage"]`, #357) replaces the derived one.
+7. Regeneration (#388) is a lower bound: it lowers the loss per minute (net loss = loss - regeneration, at least 0). When it covers the whole
+   loss, Rage sits at the maximum (unless reaching the maximum empties it). While the loss is paused the regeneration would add Rage; that
+   part is left out, and a regeneration smaller than the loss gives no Rage without another source. The client text does not say
+   whether regenerating Rage pauses the loss.
+8. A state that changes the maximum or the regeneration (a Glory Skill used, Sprinting) counts only when the scenario declares it with uptime 1;
+   Shapeshifted also holds for a Shapeshift skill. Buried Blades and Rage spent Recently are declared counts (`Scenario.counts`).
 """
 from __future__ import annotations
 
 import math
 from dataclasses import dataclass, field
 
+from .spirit import f32
+
 SCHEMA = "combat.rage/1"
 READER = "combat/rage.py (opt-in Rage model, score_uptime)"
 MAX_RAGE = 1000  # engine guard on the state count, not a game value
+
+
+# #388: the stats of the client functions that the snapshot's roles do not hold, read by stat id.
+MAX_PLUS = "natures_sustenance_additional_maximum_rage"
+MAX_SHAPESHIFTED = "maximum_rage_+_while_shapeshifted"
+MAX_GLORY = "max_rage_+_if_glory_skill_used_in_last_20_seconds"
+MAX_PER_SWORD = "maximum_rage_per_equipped_one_handed_sword"
+EFFECT_PER_BLADE = "rage_effect_+%_per_blade_pillar_in_presence"
+EFFECT_FINAL = "master_at_arms_restraint_rage_effect_+%_final"
+REGEN = "base_rage_regeneration_per_minute"
+REGEN_PCT = "base_rage_regeneration_rate_per_minute_%"
+REGEN_SPRINT = "gain_x_rage_per_minute_while_sprinting"
+REGEN_MANA_RATE = "mana_regeneration_rate_modifiers_apply_to_rage_regeneration"
+SHAPESHIFTED = "while Shapeshifted"
+GLORY = "if you've used a Skill that Requires Glory in the past 20 seconds"
+SPRINTING = "while Sprinting"
+BLADES, SPENT = "buried_blades", "rage_spent"  # Scenario.counts
+EXTRA = frozenset({MAX_PLUS, MAX_SHAPESHIFTED, MAX_GLORY, MAX_PER_SWORD, EFFECT_PER_BLADE, EFFECT_FINAL, REGEN, REGEN_PCT, REGEN_SPRINT,
+                   REGEN_MANA_RATE})
+AXES = ("One Hand Axe", "Two Hand Axe")
+DRUIDIC_REGEN = 0.25
+
+
+@dataclass(frozen=True)
+class Facts:
+    """What the maximum, the Rage effect and the regeneration read beside the stats (#388). axe: an axe in either hand; swords: one hand
+    swords worn; states: the wordings that hold all the time; blades: Buried Blades in the Presence; spent: Rage spent Recently."""
+    axe: bool = False
+    swords: int = 0
+    states: frozenset = frozenset()
+    blades: int = 0
+    spent: int = 0
+
+
+def facts(items, weapons, scenario, tags=()):
+    """The `Facts` of a build: worn weapons ({slot, base_id}) by the weapon rows' class, the scenario's declared states and counts."""
+    classes = {w["base_id"]: w["class_id"] for w in weapons}
+    worn = [classes.get(i.get("base_id")) for i in items if i.get("slot") in ("Weapon 1", "Weapon 2")]
+    states = {w for w in (SHAPESHIFTED, GLORY, SPRINTING) if scenario.declared.get(w, (0,))[0] == 1}
+    if "Shapeshift" in tags:
+        states.add(SHAPESHIFTED)
+    count = lambda name: scenario.counts.get(name, (0,))[0]  # noqa: E731
+    return Facts(any(c in AXES for c in worn), worn.count("One Hand Sword"), frozenset(states), count(BLADES), count(SPENT))
 
 
 @dataclass
@@ -53,6 +112,8 @@ class RageState:
     more_per_rage_pct: float
     parts: list = field(default_factory=list)
     notes: list = field(default_factory=list)
+    effect_final_pct: int = 0
+    regen_per_minute: int = 0
 
     @property
     def average(self):
@@ -67,8 +128,9 @@ class RageState:
         return 1.0 - self.dist[0]
 
     def effective(self, k):
-        """The Rage per-Rage effects use (executable function 0x27bdeb0): trunc(k x max(0, (100 + effect) / 100))."""
-        return math.trunc(k * max(0.0, (100 + self.effect_pct) / 100) + 1e-9)
+        """The Rage per-Rage effects use (executable function 0x27bdeb0), in 32 bit floats: trunc(k x max(0, (effect x final + 100) / 100))."""
+        inc = f32(f32(self.effect_pct) * f32(max(0.0, (100 + self.effect_final_pct) / 100)))
+        return math.trunc(f32(f32(k) * f32(max(0.0, f32(inc + 100) / 100))))
 
     def more_pct(self, k):
         """The more Attack damage of k Rage, in percent (KeywordPopups `Rage`)."""
@@ -81,7 +143,9 @@ class RageState:
         from .uptime import sig
         return {"schema": SCHEMA, "maximum": self.maximum, "basis": self.basis, "gains_per_s": sig(self.gains_per_s),
                 "rage_per_gain": self.rage_per_gain, "resets_per_s": sig(self.resets_per_s),
-                "loss_per_minute": sig(self.loss_per_minute), "loss_delay_s": sig(self.delay_s), "effect_pct": self.effect_pct,
+                "loss_per_minute": sig(self.loss_per_minute),
+                **({"regeneration_per_minute": self.regen_per_minute} if self.regen_per_minute else {}), "loss_delay_s": sig(self.delay_s), "effect_pct": self.effect_pct,
+                **({"effect_final_pct": self.effect_final_pct} if self.effect_final_pct else {}),
                 "distribution": [sig(p) for p in self.dist], "average": sig(self.average), "at_maximum": sig(self.at_max),
                 "expected_attack_multiplier": sig(self.expected_multiplier()), "parts": [list(p) for p in self.parts],
                 "notes": list(self.notes)}
@@ -209,17 +273,26 @@ def distribution(maximum, hit_rate, gain, to_max, taken_rate, when_hit, loss_per
     return [x / s for x in out]
 
 
-def state(stats, snapshot, hit_events_per_s, enemy_hits_per_s, attack, melee, axe, declared=None):
+def state(stats, snapshot, hit_events_per_s, enemy_hits_per_s, attack, melee, axe, declared=None, facts=None):
     """The `RageState` of a build from its raw stats [(source, stat id, value)] and the event rates.
 
     hit_events_per_s: the skill's landed hits per second; enemy_hits_per_s: hits taken per second. attack, melee: the skill's types;
-    axe: an axe is wielded (Weapon 1). declared: a fixed Rage count (`Scenario.counts["rage"]`), used as stated."""
+    axe: an axe is wielded (Weapon 1), for the Rage per Hit. declared: a fixed Rage count (`Scenario.counts["rage"]`), used as stated.
+    facts: the `Facts` of the build (default: none hold, and the axe of the maximum is the main hand's)."""
+    facts = Facts(axe=axe) if facts is None else facts
     rule = snapshot["rage"]
     roles = rule["stats"]
     base_max, inc_max, doubled, per_hit, when_hit, speed, delay_add, delay_speed, effect, to_max = rule["maximum"], 0, 0, 0, 0, 0, 0, 0, 0, 0
     no_loss = lose_all = druidic = False
     parts, notes = [("GameConstants.BaseMaximumRage", rule["maximum"])], []
+    extra = {}
+    held = {MAX_SHAPESHIFTED: SHAPESHIFTED, MAX_GLORY: GLORY, REGEN_SPRINT: SPRINTING}
     for source, stat, value in stats:
+        if stat in EXTRA and stat not in roles:
+            if held.get(stat) in (None, *facts.states):
+                extra[stat] = extra.get(stat, 0) + value
+                parts.append((source, stat, value))
+            continue
         r = roles.get(stat)
         if not r:
             continue
@@ -234,12 +307,12 @@ def state(stats, snapshot, hit_events_per_s, enemy_hits_per_s, attack, melee, ax
         elif role == "when_hit":
             when_hit += value
         elif role == "maximum":
-            if scope == "axe" and not axe:
+            if scope == "axe" and not facts.axe:
                 used = False
             else:
                 inc_max += value
         elif role == "doubled":
-            doubled += 1 if value else 0
+            doubled = doubled or bool(value)
         elif role == "loss_speed":
             speed += value
         elif role == "no_loss":
@@ -256,12 +329,14 @@ def state(stats, snapshot, hit_events_per_s, enemy_hits_per_s, attack, melee, ax
             lose_all = lose_all or bool(value)
         elif role == "druidic":
             druidic = druidic or bool(value)
-            if druidic:
-                doubled += 1
         if used:
             parts.append((source, stat, value))
-    maximum = math.trunc((base_max + inc_max) * 2 ** doubled)
+    inc_max += sum(extra.get(s, 0) for s in (MAX_PLUS, MAX_SHAPESHIFTED, MAX_GLORY)) + extra.get(MAX_PER_SWORD, 0) * facts.swords
+    maximum = math.trunc((base_max + inc_max) * (2 if doubled else 1) * (2 if druidic else 1))
     maximum = max(0, min(maximum, MAX_RAGE))
+    effect += extra.get(EFFECT_PER_BLADE, 0) * facts.blades
+    regen = (math.trunc(facts.spent * DRUIDIC_REGEN * 60) if druidic else 0) + extra.get(REGEN, 0) + extra.get(REGEN_SPRINT, 0)
+    regen = max(0, math.trunc(regen + math.trunc(extra.get(REGEN_PCT, 0) * maximum / 100)))
     loss = 0.0 if no_loss else max(0, math.trunc(rule["loss_per_minute"] * (100 + speed) / 100))
     delay = max(0, math.trunc((rule["loss_delay_ms"] + delay_add) * 100 / (100 + delay_speed))) / 1000 if delay_speed > -100 else math.inf
     lockout = rule["hit_interval_s"]
@@ -274,18 +349,28 @@ def state(stats, snapshot, hit_events_per_s, enemy_hits_per_s, attack, melee, ax
         dist = [0.0] * (maximum + 1)
         dist[k] = 1.0
         basis = "declared"
+    elif regen and regen >= loss and not lose_all and maximum > 0:  # engine choice 7
+        dist = [0.0] * maximum + [1.0]
+        basis = "sources"
     else:
+        net = max(0, loss - regen)
+        if regen:
+            notes.append("Rage regeneration is counted against the loss only (a lower bound)")
+        loss, gross = net, loss
         if math.isfinite(delay) and loss and delay + 60.0 / loss < lockout:
             notes.append("the loss delay plus one loss interval is shorter than the Rage gate: losses within the gate are not counted")
         dist = distribution(maximum, hits, per_hit, min(1.0, to_max / 100), hits_taken, when_hit, loss,
                             delay if math.isfinite(delay) else 1e12, lockout, lose_all)
         basis = "sources" if dealt + taken > 0 and maximum > 0 else "no source"
+        loss = gross
+    if extra.get(REGEN_MANA_RATE) and regen:
+        notes.append(f"{REGEN_MANA_RATE}: the Mana regeneration rate is not read, the Rage regeneration is unscaled")
     gains = 1.0 / (lockout + 1.0 / (dealt + taken)) if dealt + taken > 0 else 0.0
     if druidic:
-        notes.append("keystone_druidic_rage: No Rage effect and the Rage regeneration per Rage spent are not modelled; Rage is "
-                     "reported, not weighted")
+        notes.append("keystone_druidic_rage: no Rage effect, so Rage is reported and not weighted; its regeneration needs the declared "
+                     "count of Rage spent Recently")
     out = RageState(maximum, dist, basis, gains, per_hit, gains + hits_taken, loss, delay, effect,
-                    rule["more_attack_damage_pct"], parts, notes)
+                    rule["more_attack_damage_pct"], parts, notes, extra.get(EFFECT_FINAL, 0), regen)
     out.druidic = druidic
     return out
 
@@ -293,12 +378,15 @@ def state(stats, snapshot, hit_events_per_s, enemy_hits_per_s, attack, melee, ax
 # Coverage claims (scripts/coverage_map.py): the stats score_uptime reads as numbers that change the score through the Rage count.
 MODELED = ("base_gain_x_rage_on_hit", "gain_x_rage_when_hit", "maximum_rage", "maximum_rage_is_doubled", "rage_decay_speed_+%",
            "no_inherent_rage_loss", "rage_loss_delay_ms_+", "rage_loss_delay_recovery_rate_+%", "rage_effect_+%",
-           "gain_max_rage_on_rage_gain_from_hit_%_chance", "lose_all_rage_on_reaching_maximum_rage")
+           "gain_max_rage_on_rage_gain_from_hit_%_chance", "lose_all_rage_on_reaching_maximum_rage",
+           MAX_PLUS, "maximum_rage_+_while_wielding_axe", MAX_SHAPESHIFTED)
+DECLARED = {MAX_GLORY: "declared: " + GLORY, EFFECT_PER_BLADE: "declared count: " + BLADES}  # {stat id: the input it needs}
+_FLOOR = "a lower bound: counted against the inherent loss only, not while the loss is paused"
 PARTIAL = {"gain_x_rage_on_attack_hit": "read only for an Attack skill",
            "gain_x_rage_on_melee_hit": "read only for a Melee skill",
            "local_gain_X_rage_on_hit": "an item-local stat: read from the main hand weapon (Weapon 1) only, for an Attack",
            "gain_x_rage_on_hit_with_axes": "read only for a Melee skill with an axe in the main hand (Weapon 1)",
-           "maximum_rage_+_while_wielding_axe": "read only with an axe in the main hand (Weapon 1); an off hand axe is not read"}
+           REGEN: _FLOOR, REGEN_PCT: _FLOOR, REGEN_SPRINT: _FLOOR + "; needs " + SPRINTING + " declared"}
 
 
 def claims():
