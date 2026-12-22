@@ -19,6 +19,8 @@ RVAs are of the executable of Steam build 27491293 (method: `client-executable.m
 | Fully Broken Armour | no armour, 25% increased Physical damage taken from hits, 15 s | popup ArmourBreak, GameConstants `BaseBrokenArmourDurationMs` |
 | Armour Break against rarity | x3 normal, x2 magic, x1 rare and unique | popup, `Character.ot` `object_inherent_armour_break_amount_+%_final_against_*` |
 | Flat break of a hit | round(sum x (1 + increased) x more), half away from zero, both factors at least 0 | 0x27fd510 (attack), 0x27fd290 (spell), factors 0x27fd040, 0x27fd140 |
+| Flat break of a crit | the same factors, rounded on its own, added to the hit's | 0x27fde90 |
+| Resistance the hit treats as x% | replaces the enemy's; goes before "ignore"; neither is penetrated further | 0x2806430 and its hand variants |
 | Percent of damage as Armour Break | the percents are summed per damage type | 0x27de0c0 |
 | Remaining armour | max(0, armour - broken) | 0x272d0b9 to 0x272d150 |
 | Break duration | base x (1 + sum of increased) | 0x272eb89 |
@@ -56,8 +58,10 @@ The client does not state these; each is one reading and is named here so that i
 9. **Blind and Intimidate** lower the enemy's accuracy and damage in the survival model: the loss rates of the states are averaged.
 10. **Evasion debuffs** multiply (Blind is "less", Maim "reduced", and no other evasion modifier of the enemy is known).
 11. **Effect stats** ("increased effect of Fully Broken Armour and Sundered Armour", "Exposure Effect") multiply the debuff's number. No code of
-   the client reads either (`exe-immediates.json`: byte matches of the first are unrelated instructions, the second has none), so the
+   the client reads either (`exe-stats.json`: no reference to either in the stat index), so the
    multiplication is applied on the server and its form is read from the text.
+12. **Negated resistances** (a chance per hit): the enemy's resistance after exposure and cap changes sign, then penetration applies. A treated or
+   ignored resistance stays as it is.
 
 ## What the score refuses
 

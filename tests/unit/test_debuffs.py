@@ -79,6 +79,8 @@ def test_flat_break_is_rounded_after_both_factors_and_rarity_multiplies_it():
     assert model.break_amounts(inp, HIT, ENEMY, RULES, SNAP, "magic")[0] == 274.0
     more = inputs(("apply_X_armour_break_on_hit", 100), ("armour_break_+%_on_critical_strikes", 50), ("global_apply_X_armour_break_on_crit", 100))
     assert model.break_amounts(more, HIT, ENEMY, RULES, SNAP, "rare") == (100.0, 300.0)
+    halves = inputs(("apply_X_armour_break_on_hit", 1), ("global_apply_X_armour_break_on_crit", 1), ("armour_break_amount_+%", 50))
+    assert model.break_amounts(halves, HIT, ENEMY, RULES, SNAP, "rare") == (2.0, 4.0)  # each part is rounded
     assert model.break_amounts(inputs(("apply_X_armour_break_on_hit", 100), ("armour_break_amount_+%", -150)),
                                HIT, ENEMY, RULES, SNAP, "rare") == (0.0, 0.0)
 
@@ -156,6 +158,21 @@ def test_a_poisson_window_bounds_the_sundered_share():
     _, rep = dims(("apply_X_armour_break_on_hit", 100), ("support_hits_inflict_sundered_armour_on_hit", 1))
     lam = 1.8 * 15
     assert rep["armour_break"]["sundered_share"] == pytest.approx(1 - (1 - math.exp(-lam)) / lam)
+
+
+def test_a_treated_resistance_is_not_penetrated_and_goes_before_an_ignored_one():
+    foe, hit = Enemy(resistances=(("fire", 50),)), {"fire": F(100)}
+
+    def dealt(*pairs, dimension=()):
+        pen, as_ = model.fixed(model.read_stats([("support:t", s, v) for s, v in pairs]))
+        return mitigate(hit, model.enemy_in(foe, dimension, pen, as_), RULES)["fire"]
+    pen = ("base_reduce_enemy_fire_resistance_%", 30)
+    assert dealt() == 50 and dealt(pen) == 80
+    assert dealt(("hits_ignore_enemy_fire_resistance", 1), pen) == 100
+    assert dealt(("hits_treat_enemy_fire_resistance_as_x%", -10), pen, ("hits_ignore_enemy_fire_resistance", 1)) == 110
+    negated = (model.Option(1.0, negated=True),)
+    assert dealt(dimension=negated) == 150
+    assert dealt(("hits_ignore_enemy_fire_resistance", 1), dimension=negated) == 100
 
 
 # ---- the score

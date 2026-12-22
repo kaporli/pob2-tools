@@ -65,12 +65,14 @@ class Scenario:
 class DebuffedEnemy(PenEnemy):
     """An enemy in one joint state of the debuffs. armour_steps: the armour values its hits meet, equally likely (the fill of an Armour Break);
     reduction: additional physical damage reduction in percent (Crushed: negative); type_taken: ((type, percent), ...) increased damage taken;
-    resist_as: ((type, percent), ...) the resistance the hit uses instead of the enemy's own."""
+    resist_as: ((type, percent), ...) the resistance the hit uses instead of the enemy's own; unpenetrated: the types of a treated or ignored
+    resistance, which penetration does not lower further (0x2806430)."""
 
     armour_steps: tuple = ()
     reduction: Fraction = Fraction(0)
     type_taken: tuple = ()
     resist_as: tuple = ()
+    unpenetrated: tuple = ()
 
     def physical_reduction(self, amount, cap):
         """min(cap, additional + armour / (armour + 10 x damage)), averaged over the armour values. The cap comes last, as in the client
@@ -170,7 +172,7 @@ def _round_away(x):
 
 def break_amounts(inp, hit, enemy, rules, snapshot, rarity, crushed=0.0):
     """(armour broken by a non-crit hit, by a crit) against this enemy as it is. Flat amounts: round(sum x (1 + increased) x more), both
-    factors at least 0 (0x27fd510). Percent of damage dealt: after the enemy's mitigation, with the same factors, not rounded."""
+    factors at least 0 (0x27fd510), and the flat amount of a crit is rounded on its own (0x27fde90). Percent of damage dealt: after the enemy's mitigation, with the same factors, not rounded."""
     if inp.cannot_break:
         return 0.0, 0.0
     more = 1.0
@@ -180,8 +182,7 @@ def break_amounts(inp, hit, enemy, rules, snapshot, rarity, crushed=0.0):
     out = []
     for crit in (False, True):
         inc = max(100 + inp["break_inc"] + (inp["break_inc_crit"] if crit else 0), 0) / 100
-        flat = inp["break_flat"] + (inp["break_flat_crit"] if crit else 0)
-        amount = float(_round_away(flat * inc * more))
+        amount = float(_round_away(inp["break_flat"] * inc * more) + (_round_away(inp["break_flat_crit"] * inc * more) if crit else 0))
         pct = {"physical": inp["break_pct_physical"] + crushed * inp["break_pct_crushed"], "fire": inp["break_pct_fire"],
                "chaos": inp["break_pct_chaos"]}
         if any(pct.values()) or inp["break_pct_all"]:
@@ -369,15 +370,10 @@ def dimensions(inp, hit, enemy, rules, snapshot, rarity, block_rate=0.0):
 
 
 def fixed(inp):
-    """(penetration, resist_as) the supports' and the hit's own resistance rules give in every state."""
+    """(penetration, resist_as) the supports' and the hit's own resistance rules give in every state. A treated resistance (the sum of the
+    stat) goes before an ignored one (0x2806430)."""
     pen = tuple((t, inp["pen_" + t]) for t in ELEMENTS if inp["pen_" + t])
-    as_ = {}
-    for t in ELEMENTS:
-        values = set(inp.values("treat_" + t)) | ({0} if inp["ignore_" + t] else set())
-        if len(values) > 1:
-            raise ValueError(f"different values of the {t} resistance hits use are not modelled")
-        if values:
-            as_[t] = Fraction(values.pop())
+    as_ = {t: Fraction(inp["treat_" + t]) for t in ELEMENTS if inp["treat_" + t] or inp["ignore_" + t]}
     return pen, as_
 
 
@@ -416,13 +412,14 @@ def enemy_in(enemy, combo, pen=(), resist_as=None, cap=75):
     general = exposure.pop("elemental", 0)
     exposed = {t: exposure.get(t, 0) + general for t in ELEMENTS if exposure.get(t, 0) + general}
     as_ = dict(resist_as or {})
-    if negated:
+    treated = tuple(sorted(as_))
+    if negated:  # a treated or ignored resistance is not the enemy's: it stays
         own = dict(enemy.resistances)
         for t in ELEMENTS:
-            as_[t] = -as_[t] if t in as_ else -max(min(own.get(t, 0) - exposed.get(t, 0), cap), -200)
+            as_.setdefault(t, -max(min(own.get(t, 0) - exposed.get(t, 0), cap), -200))
     return DebuffedEnemy(armour, enemy.resistances, math.floor(enemy.evasion * evasion + 1e-9), penetration=tuple(sorted(pen)),
                          exposure=tuple(sorted(exposed.items())), taken_pct=num(taken), armour_steps=steps, reduction=num(reduction),
-                         type_taken=tuple(sorted(types.items())), resist_as=tuple(sorted(as_.items())))
+                         type_taken=tuple(sorted(types.items())), resist_as=tuple(sorted(as_.items())), unpenetrated=treated)
 
 
 # Which report entry has to be there for a role to have changed anything.

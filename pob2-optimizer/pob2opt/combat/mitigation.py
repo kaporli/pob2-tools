@@ -83,8 +83,12 @@ def mitigate(damage: dict[str, Fraction], enemy: Enemy, rules: Constants) -> dic
             res = resist.get(kind, 0) - dict(getattr(enemy, "exposure", ())).get(kind, 0)  # exposure, before penetration and the cap
             res = max(min(res, rules.monster_max_resist), -200)
             res = dict(getattr(enemy, "resist_as", ())).get(kind, res)  # #378: the hit uses this resistance instead of the enemy's
-            more = Fraction(getattr(enemy, "taken_pct", 0)) + typed.get(kind, 0) + (Fraction(getattr(enemy, "chaos_taken_pct", 0)) if kind == "chaos" else 0)
-            out[kind] = amount * Fraction(100 - _effective(res, kind, enemy, rules), 100) * (1 + more / 100)
+            more = Fraction(getattr(enemy, "taken_pct", 0)) + typed.get(kind, 0)
+            if kind == "chaos":
+                more += Fraction(getattr(enemy, "chaos_taken_pct", 0))
+            if kind not in getattr(enemy, "unpenetrated", ()):
+                res = _effective(res, kind, enemy, rules)
+            out[kind] = amount * Fraction(100 - res, 100) * (1 + more / 100)
     return out
 
 
