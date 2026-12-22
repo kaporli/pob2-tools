@@ -25,7 +25,9 @@ whose condition does not hold (body armour grants without a Normal body armour) 
 ## Sources
 
 Build 27491293. "Exe" is the RVA of the code that reads the stat, found statically. "Text" is the client's stat description or keyword
-popup: no code reads the stat by name, so the rule is applied by the server and only its wording is known.
+popup: the wording gives the rule. For 15 of the 77 stats the stat index of the executable (#374) has no reference, so the server applies
+them; the others marked text are read by code that only shows or tests them. Every stat with its index, status and functions:
+`docs/evidence/ASCENDANCY-RULES/stat-reads.json`.
 
 ### Defence totals
 
@@ -45,7 +47,8 @@ popup: no code reads the stat by name, so the rule is applied by the server and 
 | Maximum resistance per X socketed supports of a colour | exe 0x271dfdc: whole division of the count |
 | Elemental resistance per socketed augment that is not an Idol | exe 0x2723bc1 |
 | Increased effect of the Focus | exe 0x264b3c8 |
-| Increased effect of Small Passives, of rings and amulets, of the jewel in the node's socket | text |
+| Increased effect of Small Passives, of rings and amulets | text, no reference in the executable |
+| Increased effect of the jewel in the node's socket | text; read at 0x22c62a0 |
 
 ### The enemy hit
 
@@ -58,7 +61,7 @@ popup: no code reads the stat by name, so the rule is applied by the server and 
 | Accuracy of enemies falls with distance | exe 0x2314f7e: nothing to 2 m, 90% less at 12 m |
 | Damage taken is unlucky; critical chance against you is unlucky | exe 0x277bed9 for damage; "Unlucky" popup: rolled twice, the worse result used |
 | Damage of one type taken as another | text and the existing `taken_as` model |
-| Elemental damage taken per matching Adaptation | exe 0x2774689, "Adaptation" popup |
+| Elemental damage taken per matching Adaptation | exe 0x2774689: one factor of value x count; maximum exe 0x272d9c0; "Adaptation" popup |
 | Jade | "Jade" popup |
 | Glancing Blows | popup: evade is unlucky, deflect lucky |
 | Critical damage bonus against you: Pain Attunement, no bonus while red supports are the most | popup and text |
