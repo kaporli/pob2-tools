@@ -29,6 +29,9 @@ Model choices (numbered as in the spec):
 7. Duration: the client has no base. `impale_lasts_X_ms_instead` is applied when a source has it; otherwise the scenario declares it.
    A stack expires that long after it is inflicted; None means until extracted.
 8. Hits are regular (hit k of a source lands at k / rate); sources are processed in the order given at the same time.
+9. `impale_magnitude_+%_per_impale_extracted_last_8_seconds_up_to_40%` (#388; executable function 0x27b9980, build 27491293) adds
+   min(n x value, 40) to the increased magnitude, n the Impales extracted in the past 8 seconds. n is the expected number the simulated
+   sources extracted in that time; the client takes the minimum per state, so near the cap of 40 the term here is too high.
 """
 from __future__ import annotations
 
@@ -51,6 +54,8 @@ INC_NON_IMPALED = "impale_magnitude_+%_for_impales_inflicted_on_non_impaled_enem
 INC_TWO_HANDED = "impale_inflicted_by_two_handed_weapons_magnitude_+%"
 INC_TWO_HANDED_FRESH = "impale_magnitude_+%_for_impales_inflicted_by_two_handed_weapons_on_non_impaled_enemies"
 INC_SPELL = "spell_impale_magnitude_+%"
+INC_EXTRACTED = "impale_magnitude_+%_per_impale_extracted_last_8_seconds_up_to_40%"
+EXTRACTED_CAP_PCT, EXTRACTED_WINDOW_S = 40, 8  # the function's constant and the window of its count
 INC_PINNED = "pinned_enemies_have_impale_magnitude_on_self_+%"
 MORE = ("active_skill_impale_magnitude_+%_final",)
 STACKS = "number_of_additional_maximum_impale_stacks"
@@ -114,6 +119,7 @@ class Stats:
     flags: frozenset = frozenset()
     duration_ms: int | None = None
     unmodelled: tuple = ()
+    inc_per_extracted_pct: Fraction = Fraction(0)
 
     @property
     def can_impale(self):
@@ -143,7 +149,7 @@ def read_stats(rows, *, spell=False, two_handed=False, pinned=False):
         elif stat in DERIVED or "impale" not in stat.lower():
             continue
         elif stat in (COUNT, COUNT_WEAPON, COUNT_CRIT, COUNT_PLUS, INC, INC_NON_IMPALED, INC_TWO_HANDED, INC_TWO_HANDED_FRESH,
-                      INC_SPELL, INC_PINNED, STACKS, SURPASSING, EXTRACT_ALL, DURATION) or stat in EXTRA_EXTRACT:
+                      INC_SPELL, INC_PINNED, INC_EXTRACTED, STACKS, SURPASSING, EXTRACT_ALL, DURATION) or stat in EXTRA_EXTRACT:
             t[stat] = t.get(stat, 0) + _frac(value)
         else:
             unmodelled.add(stat)
@@ -155,7 +161,7 @@ def read_stats(rows, *, spell=False, two_handed=False, pinned=False):
     return Stats(on_hit + plus, int(t.get(COUNT_CRIT, 0)), Fraction(inc), Fraction(fresh), tuple(more),
                  int(t.get(STACKS, 0)), int(sum(t.get(s, 0) for s in EXTRA_EXTRACT)), Fraction(t.get(SURPASSING, 0)),
                  min(Fraction(100), Fraction(t.get(EXTRACT_ALL, 0))), frozenset(flags),
-                 int(t[DURATION]) if DURATION in t else None, tuple(sorted(unmodelled)))
+                 int(t[DURATION]) if DURATION in t else None, tuple(sorted(unmodelled)), Fraction(t.get(INC_EXTRACTED, 0)))
 
 
 @dataclass(frozen=True)
@@ -211,13 +217,15 @@ class Source:
         return 1 + s.extra_extract + s.surpassing_pct / 100
 
 
-def magnitude(rules, source, none_held=Fraction(1)):
+def magnitude(rules, source, none_held=Fraction(1), extracted=Fraction(0)):
     """Stored damage of one Impale: stored share x Physical of the landed Hit (crit-averaged) x (1 + increased) x more.
-    none_held: probability the target holds no Impale, the share of the "non-impaled enemies" increase that applies."""
+    none_held: probability the target holds no Impale, the share of the "non-impaled enemies" increase that applies.
+    extracted: Impales extracted in the past 8 seconds."""
     s = source.stats
     hit = source.physical * (1 + source.crit * (source.crit_multiplier - 1))
     fresh = s.inc_fresh_pct * none_held
-    out = rules.stored * hit * (1 + (s.inc_pct + fresh) / 100)
+    per = min(s.inc_per_extracted_pct * extracted, Fraction(EXTRACTED_CAP_PCT))
+    out = rules.stored * hit * (1 + (s.inc_pct + fresh + per) / 100)
     for m in s.more_pct:
         out *= 1 + m / 100
     return out
@@ -251,16 +259,16 @@ def none_held(stacks):
     return out
 
 
-def apply_hit(stacks, source, rules, t_us, duration_s, cap=None):
+def apply_hit(stacks, source, rules, t_us, duration_s, cap=None, extracted=Fraction(0)):
     """Add the Impales of one swing of `source` at t_us. Returns the expected number inflicted (before the cap).
-    cap: the target's maximum (default: the base maximum plus this source's extra stacks)."""
+    cap: the target's maximum (default: the base maximum plus this source's extra stacks). extracted: as in `magnitude`."""
     n = source.impales_per_swing()
     if not n:
         return Fraction(0)
     if source.stats.duration_ms is not None:
         duration_s = Fraction(source.stats.duration_ms, 1000)
     expires = None if duration_s is None else t_us + int(round(Fraction(duration_s) * US))
-    stacks.append(Stack(magnitude(rules, source, none_held(stacks)), n, source.stats.kind, expires))
+    stacks.append(Stack(magnitude(rules, source, none_held(stacks), extracted), n, source.stats.kind, expires))
     cap = rules.max_stacks + source.stats.extra_stacks if cap is None else cap
     over = sum((x.weight for x in stacks), Fraction(0)) - cap
     if over > 0:
@@ -420,6 +428,7 @@ def simulate(sources, rules, scenario, enemy=None, constants=None):
     total = steady = others = Fraction(0)
     held_sum, held_max, per_source = Fraction(0), Fraction(0), {}
     bins = {}
+    recent = []  # (time, Impales extracted) within the window of `INC_EXTRACTED`
     for t, i in events:
         s = sources[i]
         stacks[:] = [x for x in stacks if x.expires_us is None or x.expires_us > t]
@@ -431,6 +440,7 @@ def simulate(sources, rules, scenario, enemy=None, constants=None):
                 steady += got + bang
             others += bang
             removed += ex.removed
+            recent.append((t, ex.removed))
             for k, v in ex.stored.items():
                 stored[k] = stored.get(k, Fraction(0)) + v
             for k, v in ex.explosion.items():
@@ -438,7 +448,8 @@ def simulate(sources, rules, scenario, enemy=None, constants=None):
             row = per_source.setdefault(s.name, {"extracted": Fraction(0), "inflicted": Fraction(0), "after_mitigation": Fraction(0)})
             row["extracted"] += ex.removed
             row["after_mitigation"] += got + bang
-        n = apply_hit(stacks, s, rules, t, scenario.duration_s, cap)
+        recent = [x for x in recent if x[0] > t - EXTRACTED_WINDOW_S * US]
+        n = apply_hit(stacks, s, rules, t, scenario.duration_s, cap, sum((x[1] for x in recent), Fraction(0)))
         if n:
             inflicted += n
             per_source.setdefault(s.name, {"extracted": Fraction(0), "inflicted": Fraction(0), "after_mitigation": Fraction(0)})["inflicted"] += n

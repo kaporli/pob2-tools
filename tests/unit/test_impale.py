@@ -142,6 +142,21 @@ def test_a_crit_raises_the_stored_damage_by_its_chance_weighted_multiplier():
     assert imp.magnitude(RULES, s) == 450  # 1000 x (1 + 0.5 x (2 - 1)) x 30%
 
 
+def test_magnitude_per_extracted_impale_is_capped_at_forty_percent():
+    stat = "impale_magnitude_+%_per_impale_extracted_last_8_seconds_up_to_40%"
+    st = imp.read_stats([("n", stat, 5), ("n", "impale_magnitude_+%", 10), ("n", "inflict_impale_X_times_on_hit", 1)])
+    assert st.inc_per_extracted_pct == 5 and st.unmodelled == ()
+    s = src(stats=st)
+    assert imp.magnitude(RULES, s) == 330  # 300 x 1.1
+    assert imp.magnitude(RULES, s, extracted=F(4)) == 390  # + 4 x 5%
+    assert imp.magnitude(RULES, s, extracted=F(10)) == 450  # 50% is cut to 40%
+    # one Impale a second, extracted a second later: after 8 s the past 8 seconds hold eight extractions (40%), so 450 each
+    r = imp.simulate((src("a", stats=imp.Stats()), s), RULES, imp.Scenario(window_s=40))
+    assert r.steady_dps == 450 and r.removed == 39
+    fast = imp.simulate((src("a", stats=imp.Stats()), src(stats=imp.Stats(on_hit=1, inc_per_extracted_pct=F(2)))), RULES, imp.Scenario(window_s=40))
+    assert fast.steady_dps == 300 * F(116, 100)  # eight extractions x 2%
+
+
 def test_increased_magnitude_on_a_fresh_target_applies_in_proportion_to_the_weight_not_held():
     s = src(stats=imp.Stats(on_hit=1, inc_fresh_pct=F(100)))
     assert imp.magnitude(RULES, s, F(1)) == 600 and imp.magnitude(RULES, s, F(3, 4)) == 525 and imp.magnitude(RULES, s, F(0)) == 300
