@@ -293,16 +293,15 @@ def test_claims_are_disjoint_and_known():
 
 def popups():
     text = {
-        "Tailwind": "Tailwind is a stacking [Buff] which grants 1% increased movement speed, 2% increased [SkillSpeed|Skill Speed], 10% increased "
-                    "[Evasion] Rating and prevents 1% of Damage from [Deflect|Deflected] [Hit|Hits] per stack. Maximum 10 stacks.\r\n\r\n"
-                    "Lose all Tailwind stacks when [Hit].",
-        "ArcaneSurge": "Arcane Surge grants 15% increased Cast Speed and 20% more Mana Regeneration Rate.",
-        "Jade": "Jade is a stacking [Buff] which grants 1% additional Physical Damage Reduction per stack. Maximum of 10 Jade stacks.",
-        "PainAttunement": "Deal 20% more Damage for 8 seconds when you are [Hit|Hit] by an Enemy\nHits against you have 50% more [CriticalDamageBonus|x]",
-        "Adaptation": "Unless otherwise specified, you can have 3 Adaptations at a time, and Adaptations do not have a duration.",
-        "InevitableCriticalHits": "Hits have 50% less [CriticalDamageBonus|Critical Damage Bonus] for each time it was re-rolled.",
+        "Tailwind": "x 1% increased movement speed, 2% increased [SkillSpeed|Skill Speed], 10% increased [Evasion] Rating and prevents 1% of "
+                    "Damage from x per stack. Maximum 10 stacks. x Lose all Tailwind stacks when [Hit]",
+        "ArcaneSurge": "x grants 15% increased Cast Speed and 20% more Mana Regeneration Rate.",
+        "Jade": "x grants 1% additional Physical Damage Reduction per stack. Maximum of 10 Jade stacks.",
+        "PainAttunement": "Deal 20% more Damage for 8 seconds when you are x Hits against you have 50% more [CriticalDamageBonus|x]",
+        "Adaptation": "x you can have 3 Adaptations at a time, and Adaptations do not have a duration.",
+        "InevitableCriticalHits": "x 50% less [CriticalDamageBonus|Critical Damage Bonus] for each time x",
         "KeystoneWildsurgeIncantation": "[Storm|Storm] and [Plant|Plant] [Spell|Spells] deal 50% more damage",
-        "Lucky": "Lucky things are rolled twice and the better result used.", "Unlucky": "Unlucky things are rolled twice and the worse result used."}
+        "Lucky": "x rolled twice and the better result used", "Unlucky": "x rolled twice and the worse result used"}
     return [{"Id": k, "Definition": v} for k, v in text.items()]
 
 

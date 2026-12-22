@@ -1,7 +1,14 @@
 {
- "schema": "ascendancy-stat-reads/1",
+ "schema": "ascendancy-stat-reads/2",
  "stats": {
   "%_maximum_life_as_focus": {
+   "dump_files": [
+    "descriptions.jsonl",
+    "index.sqlite",
+    "tables/PassiveSkills.jsonl",
+    "tables/Stats.jsonl",
+    "text/csd.jsonl"
+   ],
    "functions": [],
    "index": 18576,
    "status": "no reference found"
@@ -150,6 +157,14 @@
    "status": "read in code"
   },
   "buildup_jade_every_x_ms": {
+   "dump_files": [
+    "descriptions.jsonl",
+    "index.sqlite",
+    "tables/GameObjectTasksFromStats.jsonl",
+    "tables/PassiveSkills.jsonl",
+    "tables/Stats.jsonl",
+    "text/csd.jsonl"
+   ],
    "functions": [],
    "index": 19449,
    "status": "no reference found"
@@ -178,6 +193,13 @@
    "status": "read in code"
   },
   "chronomancer_take_%_of_hit_damage_4_seconds_after_being_hit": {
+   "dump_files": [
+    "descriptions.jsonl",
+    "index.sqlite",
+    "tables/PassiveSkills.jsonl",
+    "tables/Stats.jsonl",
+    "text/csd.jsonl"
+   ],
    "functions": [],
    "index": 24977,
    "status": "no reference found"
@@ -238,6 +260,13 @@
    "status": "read in code"
   },
   "drain_focus_%_of_damage_dealt_on_hit": {
+   "dump_files": [
+    "descriptions.jsonl",
+    "index.sqlite",
+    "tables/PassiveSkills.jsonl",
+    "tables/Stats.jsonl",
+    "text/csd.jsonl"
+   ],
    "functions": [],
    "index": 18573,
    "status": "no reference found"
@@ -265,6 +294,15 @@
    "status": "read in code"
   },
   "equipped_jewellery_effect_of_bonuses_+%": {
+   "dump_files": [
+    "descriptions.jsonl",
+    "index.sqlite",
+    "tables/Mods.jsonl",
+    "tables/ModType.jsonl",
+    "tables/PassiveSkills.jsonl",
+    "tables/Stats.jsonl",
+    "text/csd.jsonl"
+   ],
    "functions": [],
    "index": 20517,
    "status": "no reference found"
@@ -294,6 +332,15 @@
    "status": "read in code"
   },
   "gain_X_adaptation_matching_type_when_hit_by_elemental_damage": {
+   "dump_files": [
+    "descriptions.jsonl",
+    "index.sqlite",
+    "tables/Mods.jsonl",
+    "tables/ModType.jsonl",
+    "tables/PassiveSkills.jsonl",
+    "tables/Stats.jsonl",
+    "text/csd.jsonl"
+   ],
    "functions": [],
    "index": 22160,
    "status": "no reference found"
@@ -311,6 +358,13 @@
    "status": "read in code"
   },
   "gain_tailwind_stack_on_skill_use": {
+   "dump_files": [
+    "descriptions.jsonl",
+    "index.sqlite",
+    "tables/PassiveSkills.jsonl",
+    "tables/Stats.jsonl",
+    "text/csd.jsonl"
+   ],
    "functions": [],
    "index": 19355,
    "status": "no reference found"
@@ -332,6 +386,13 @@
    "status": "read in code"
   },
   "hit_damage_remove_from_mana_before_life_while_mana_higher_than_life": {
+   "dump_files": [
+    "descriptions.jsonl",
+    "index.sqlite",
+    "tables/PassiveSkills.jsonl",
+    "tables/Stats.jsonl",
+    "text/csd.jsonl"
+   ],
    "functions": [],
    "index": 24133,
    "status": "no reference found"
@@ -379,11 +440,26 @@
    "status": "read in code"
   },
   "lose_%_of_life_loss_over_4_seconds_instead": {
+   "dump_files": [
+    "descriptions.jsonl",
+    "index.sqlite",
+    "tables/Mods.jsonl",
+    "tables/ModType.jsonl",
+    "tables/PassiveSkills.jsonl",
+    "tables/Stats.jsonl",
+    "text/csd.jsonl"
+   ],
    "functions": [],
    "index": 18681,
    "status": "no reference found"
   },
   "max_jade_stacks": {
+   "dump_files": [
+    "index.sqlite",
+    "tables/BuffDefinitions.jsonl",
+    "tables/PassiveSkills.jsonl",
+    "tables/Stats.jsonl"
+   ],
    "functions": [],
    "index": 19448,
    "status": "no reference found"
@@ -468,6 +544,15 @@
    "status": "read in code"
   },
   "physical_damage_is_lucky": {
+   "dump_files": [
+    "descriptions.jsonl",
+    "index.sqlite",
+    "tables/Mods.jsonl",
+    "tables/ModType.jsonl",
+    "tables/PassiveSkills.jsonl",
+    "tables/Stats.jsonl",
+    "text/csd.jsonl"
+   ],
    "functions": [],
    "index": 30100,
    "status": "no reference found"
@@ -522,21 +607,57 @@
    "status": "read in code"
   },
   "skills_gain_critical_strike_chance_+%_per_sockted_or_adjacent_blue_support_gem": {
+   "dump_files": [
+    "descriptions.jsonl",
+    "index.sqlite",
+    "tables/Mods.jsonl",
+    "tables/ModType.jsonl",
+    "tables/PassiveSkills.jsonl",
+    "tables/Stats.jsonl",
+    "text/csd.jsonl"
+   ],
    "functions": [],
    "index": 21812,
    "status": "no reference found"
   },
   "skills_gain_damage_+%_per_sockted_or_adjacent_red_support_gem": {
+   "dump_files": [
+    "descriptions.jsonl",
+    "index.sqlite",
+    "tables/Mods.jsonl",
+    "tables/ModType.jsonl",
+    "tables/PassiveSkills.jsonl",
+    "tables/Stats.jsonl",
+    "text/csd.jsonl"
+   ],
    "functions": [],
    "index": 21810,
    "status": "no reference found"
   },
   "skills_gain_skill_speed_+%_per_sockted_or_adjacent_green_support_gem": {
+   "dump_files": [
+    "descriptions.jsonl",
+    "index.sqlite",
+    "tables/Mods.jsonl",
+    "tables/ModType.jsonl",
+    "tables/PassiveSkills.jsonl",
+    "tables/Stats.jsonl",
+    "text/csd.jsonl"
+   ],
    "functions": [],
    "index": 21811,
    "status": "no reference found"
   },
   "small_passives_effect_+%": {
+   "dump_files": [
+    "descriptions.jsonl",
+    "index.sqlite",
+    "tables/Mods.jsonl",
+    "tables/ModType.jsonl",
+    "tables/PassiveSkills.jsonl",
+    "tables/Stats.jsonl",
+    "text/csd.jsonl"
+   ],
    "functions": [],
    "index": 18259,
    "status": "no reference found"

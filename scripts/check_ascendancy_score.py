@@ -5,7 +5,8 @@
 Every node that holds a stat of `combat.ascendancy.VOCAB` is allocated on synthetic level 90 builds (an attack, a spell with a focus, a
 Storm spell) in Normal armour with resistances near the cap, against a level 82 enemy and a weak, slow one that both hit with every damage
 type. First one node at a time, then, for the stats still without effect, with every such node of its ascendancy, then on builds of Energy
-Shield or Evasion only with low resistances. Each stat is hidden from the rules and the build scored again: the difference is what that
+Shield or Evasion only with low resistances. Then every item mod, jewel mod and augment line that holds a claimed stat, on Ring 2, in a
+jewel socket or in a socket of a worn piece. Each stat is hidden from the rules and the build scored again: the difference is what that
 stat alone does. A stat is left alone after its first difference. One that no build changes is printed as DEAD: it must not be claimed as
 modeled. The builds are made from the client tables, not from a character.
 """
@@ -26,6 +27,7 @@ from pob2opt.evaluation import client_score as cs  # noqa: E402
 
 KEYS = ("dps", "ehp", "time_to_death")
 PHYLACTERY_NODE = 17788
+ETERNAL_NODE = 28431  # Life cannot change while there is Energy Shield
 
 
 def mod_of(sc, stat):
@@ -42,12 +44,12 @@ def base_of(sc, item_class, key):
     return max(rows, key=lambda b: (min(b[k] for k in key), sum(b[k] for k in key), b["id"]))["id"]
 
 
-def jewel_of(sc, index):
-    """A magic jewel with one increased Energy Shield, Life, Armour or Evasion affix, in the Phylactery."""
+def jewel_of(sc, index, keys=None):
+    """A rare jewel with one of the affixes `keys` (default: increased Energy Shield, Armour or Evasion), in the Phylactery."""
     for base in sorted(index.bases):
         for key, m in sorted(index.items()):
-            if [s for s, _ in m["stats"]] in (["maximum_energy_shield_+%"], ["evasion_rating_+%"], ["physical_damage_reduction_rating_+%"]):
-                jewel = {"node": PHYLACTERY_NODE, "base_id": base, "rarity": "Magic", "mods": [{"mod_id": key, "values": [max(m["stats"][0][1])]}]}
+            if key in keys if keys else [s for s, _ in m["stats"]] in (["maximum_energy_shield_+%"], ["evasion_rating_+%"], ["physical_damage_reduction_rating_+%"]):
+                jewel = {"node": PHYLACTERY_NODE, "base_id": base, "rarity": "Rare", "mods": [{"mod_id": key, "values": [max(v) for _, v in m["stats"]]}]}
                 from pob2opt.catalog import jewels
                 try:
                     jewels.resolve((jewel,), index, sc.passives, (PHYLACTERY_NODE,))
@@ -110,9 +112,75 @@ def builds(sc, snap, enemy):
     return out, one
 
 
+def more_builds(sc, made, single):
+    """Builds for the mods that need another weapon, a high chance to evade, or Life that Energy Shield protects."""
+    from dataclasses import replace
+    maul = next(w["base_id"] for w in sorted(sc.weapons, key=lambda w: -w["damage_max"]) if w["class_id"] == "Two Hand Mace")
+    evasion = [mod_of(sc, "base_evasion_rating"), mod_of(sc, "evasion_rating_+%")]
+    return {"maul": swap(made["attack"], "Weapon 1", {"base_id": maul}),
+            "evader": swap(single["evasion"], "Ring 1", {"mods": evasion}),
+            "eternal": replace(single["energy_shield"], nodes=(ETERNAL_NODE,))}
+
+
+def swap(build, slot, change):
+    from dataclasses import replace
+    return replace(build, items=tuple({**it, **change} if it["slot"] == slot else it for it in build.items))
+
+
 def first_core(sc, soc, idols, build, enemy, cores):
     got = first([c for c in sorted(soc.cores) if c not in idols], build, sc, enemy, cores)
     return next(it["soul_cores"][0] for it in got.items if it.get("soul_cores"))
+
+
+SLOTS = ("Ring 2", "Helmet", "Gloves", "Boots", "Body Armour", "Weapon 1", "Weapon 2")
+
+
+def holders(sc, stats):
+    """(label, stat, build -> build or None) for every item mod, jewel mod and augment line that holds one of the stats."""
+    from dataclasses import replace
+    soc, gate = sc.gear.socketables, tuple(sorted(sc.gear.socketables.gate_nodes))[:1]
+
+    def ring(mod):
+        return lambda b: swap(b, "Ring 2", {"mods": [*next(it for it in b.items if it["slot"] == "Ring 2")["mods"], mod]})
+    for key, m in sorted(sc.gear.items()):
+        for stat in {s for s, _ in m["stats"]} & stats:
+            mod = {"mod_id": key, "values": [max(v) for _, v in m["stats"]]}
+            yield f"item mod {key}", stat, ring(mod)
+    for key, m in sorted(sc.replay.jewel_index.items()):
+        for stat in {s for s, _ in m["stats"]} & stats:
+            try:
+                jewel = jewel_of(sc, sc.replay.jewel_index, [key])
+            except ValueError:
+                yield f"jewel mod {key}", stat, None
+                continue
+            yield f"jewel mod {key}", stat, lambda b, j=jewel: replace(b, nodes=(*b.nodes, PHYLACTERY_NODE), jewels=(j,))
+    for core, c in sorted(soc.cores.items()):
+        for part, nodes in (("stats", ()), ("bonded", gate)):
+            for stat in {s for r in c["rows"] for s, _ in r[part]} & stats:
+                def extend(b, core=core, stat=stat, part=part, nodes=nodes):
+                    for it in b.items:
+                        cls = soc.bases.get(it["base_id"])
+                        if cls and it["slot"] in SLOTS and any(s == stat for r in soc.rows_for(core, cls) for s, _ in r[part]):
+                            return replace(swap(b, it["slot"], {"soul_cores": [core]}), nodes=(*b.nodes, *nodes))
+                    return None
+                yield f"augment {part} {core}", stat, extend
+
+
+def bonded_gate(sc, build, enemy):
+    """The numbers of a build with a Bonded line in its Body Armour, without and with the node of `ascendancy.GATE`."""
+    from dataclasses import replace
+    soc = sc.gear.socketables
+    for core, c in sorted(soc.cores.items()):
+        if not any(s in ("base_maximum_life", "maximum_life_+%", "maximum_energy_shield_+%") for r in c["rows"] for s, _ in r["bonded"]):
+            continue
+        b = replace(swap(build, "Body Armour", {"soul_cores": [core]}), resistance_penalty=-60)
+        try:
+            got = [sc.score(replace(b, nodes=n), enemy) for n in ((), tuple(sorted(soc.gate_nodes))[:1])]
+        except ValueError:
+            continue
+        if all(numbers(o) for o in got) and differs(*got):
+            return {"augment": core, "without": numbers(got[0]), "with": numbers(got[1]), "unread_with": sorted({u[1] for u in got[1].refused})}
+    raise ValueError("no Bonded line changes the build")
 
 
 def numbers(o):
@@ -120,6 +188,11 @@ def numbers(o):
         return None
     s = o.survival
     return {"dps": round(float(o.dps), 6), "ehp": s["ehp"], "time_to_death": s["time_to_death"], "coverage": round(float(o.coverage), 6)}
+
+
+def differs(a, b):
+    a, b = numbers(a), numbers(b)
+    return bool(a and b) and any(a[k] != b[k] for k in KEYS)
 
 
 def main(argv=None):
@@ -138,7 +211,7 @@ def main(argv=None):
                "weak": cs.profile(enemy_presets.natural(sc.monsters, sc.rules, 40), shares, F(1, 2), crit_chance=5, hit_rate=0.3, window_s=60.0)}
     made, single = builds(sc, snap, enemies["strong"])
     jewel = jewel_of(sc, sc.replay.jewel_index)
-    known, rows, alive = A._KNOWN, {}, {}
+    known, rows, alive, sources = A._KNOWN, {}, {}, {}
     # Small Passives with increased maximum Life, for the rule on their effect
     small = tuple(g for g in snap["small_passives"] if g in sc.passives and [s for s, _ in sc.passives[g]["stats"]] == ["maximum_life_+%"])[:3]
     nodes = {g: n for g, n in sorted(sc.passives.items(), key=lambda kv: str(kv[0])) if any(s in known for s, _ in n["stats"])}
@@ -185,13 +258,32 @@ def main(argv=None):
         left = [s for s, _ in n["stats"] if s in known and s not in alive]
         if left:
             ablate(f"node {g}", (g,), left, single)
+    claimed = {*A.claims(), *A.declared_claims()}
+    # small hits, for the small share that bypasses Energy Shield: the pool is counted in whole hits
+    enemies["small"] = cs.profile(enemy_presets.natural(sc.monsters, sc.rules, 5), shares, F(1, 2), crit_chance=5, hit_rate=1, window_s=60.0)
+    every = {**made, **single, **more_builds(sc, made, single)}
+    for label, stat, extend in holders(sc, known & claimed):
+        if extend is None:
+            sources[f"{label} {stat}"] = "refused: no jewel the scorer accepts can hold it"
+            continue
+        sources[f"{label} {stat}"] = None
+        for bname, b in every.items():
+            b = extend(b)
+            hit = next((e for e, enemy in enemies.items() if b is not None and differs(score(b, enemy, frozenset({stat})), score(b, enemy))), None)
+            if hit:
+                sources[f"{label} {stat}"] = f"{bname} {hit}"
+                break
+    bonded = bonded_gate(sc, made["spell"], enemies["strong"])
+    print("bonded gate:", bonded)
     dead = sorted(s for s in known if s not in alive)
     for s in sorted(known):
         print(("DEAD " if s in dead else "ok   ") + s, alive.get(s, ""))
-    bad = [s for s in dead if s in A.claims() or s in A.declared_claims()]
+    for label, got in sorted(sources.items()):
+        print("ok   " if got else "DEAD ", label, got or "")
+    bad = [s for s in dead if s in claimed] + [label for label, got in sources.items() if not got]
     if args.json:
         args.json.write_text(json.dumps({"schema": "ascendancy-score-audit/1", "rule": sc.rule, "snapshot": content_hash(snap), "alive": alive, "dead": dead,
-                                         "claimed_without_effect": bad, "scores": rows}, indent=1, sort_keys=True, default=str) + "\n",
+                                         "claimed_without_effect": bad, "mods": sources, "bonded_gate": bonded, "scores": rows}, indent=1, sort_keys=True, default=str) + "\n",
                              encoding="utf-8", newline="\n")
     print("claimed without effect:", bad)
     return 1 if bad else 0

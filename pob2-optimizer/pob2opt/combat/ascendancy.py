@@ -106,15 +106,19 @@ MODELED = (*GRANTS, *ROWS, *TAKEN_AS, RESERVED_LIFE, "ascendancy_beidats_hand_en
            ELEMENTAL_EVASION, PHYSICAL_EVASION, SHIELD_ARMOUR, DOUBLE_ARMOUR, CAP_PHYSICAL, CAP_EVADE, UNLUCKY_DAMAGE, UNLUCKY_CRIT, JADE,
            JADE_MAX, ADAPT, ADAPT_MAX, ADAPT_TIME, ADAPT_DOUBLE, ELEMENTAL_TAKEN, MANA_FIRST, MANA_FIRST_ELEMENTAL,
            MANA_WHILE_HIGHER, BYPASS, ETERNAL, LATER_LESS, LATER, SPREAD, *PER_LINKED, WEAPON_ACCURACY, EXCESS_CRIT, SPELL_CRIT, INEVITABLE,
-           LUCKY_PHYSICAL, TAILWIND, ARCANE_SURGE, FOCUS_MORE, FOCUS_LIFE, FOCUS_DRAIN, GLANCING, PAIN)
+           LUCKY_PHYSICAL, FOCUS_MORE, FOCUS_LIFE, FOCUS_DRAIN)
 DECLARED = {**{s: "the socketed support gems of the other skills are declared (Build.counts '<Colour> Support Gem Socketed')"
                for s in (*MAX_PER_SUPPORT, NO_CRIT_RED)},
-            FALLOFF: "the distance to the enemy is declared (Build.distance)"}
+            FALLOFF: "the distance to the enemy is declared (Build.distance)",
+            PAIN: "its more damage needs the Low Life condition declared; the enemy's critical damage bonus is always read"}
 PARTIAL = {
     "ascendancy_beidats_gaze_mana_+_per_X_maximum_life": "Mana is in the score only when damage is taken from Mana or with the opt-in mana model",
     NORMAL_ONLY: "a legality check: a build with another body armour is refused, no number uses it",
     ADAPT_GAIN: "only turns the adaptation rule on",
     JADE_TIME: "Jade is taken at its maximum, the time to build it up is not in the score",
+    TAILWIND: "skill speed and Evasion are read; movement speed and prevented deflected damage are not",
+    ARCANE_SURGE: "the cast speed is read; the Mana regeneration is not",
+    GLANCING: "the unlucky evade is read; the lucky deflect needs the opt-in defence stats",
     WILDSURGE: "read only for the damage of Storm and Plant spells; their duration and cost are not read",
 }
 GATE = "ascendancy_shaman_gain_additional_socketable_mods"  # not read by a plan: `modifiers.collect` reads it with a socketables snapshot
@@ -239,6 +243,8 @@ class Plan:
         self.refused = []
         self.counts = dict(counts)
         self.sockets = self._sockets()
+        if any(r["source"].endswith(":bonded") for r in got.rows):  # the gate let a Bonded line in: it is read
+            self.consumed += [(src, stat, value) for src, stat, value in self.all_raw if stat == GATE]
         if self.has(NORMAL_ONLY) and "Body Armour" in self.items and not self.normal_body():
             self.refused.append("only a Normal body armour may be worn")
         self.defence_rows = self._defence_rows()

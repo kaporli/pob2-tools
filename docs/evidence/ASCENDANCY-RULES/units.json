@@ -2076,9 +2076,10 @@
    "graph_id": 30,
    "group": "ascendancy notable",
    "node": "AscendancyRanger1Notable3",
-   "reader": "ascendancy rules (opt-in, ClientScorer.ascendancy)",
+   "owner": 381,
+   "reason": "skill speed and Evasion are read; movement speed and prevented deflected damage are not",
    "stat": "gain_tailwind_stack_on_skill_use",
-   "status": "modeled"
+   "status": "partial"
   },
   {
    "graph_id": 5817,
@@ -2465,9 +2466,10 @@
    "graph_id": 8867,
    "group": "ascendancy notable",
    "node": "AscendancySorceress1Notable1",
-   "reader": "ascendancy rules (opt-in, ClientScorer.ascendancy)",
+   "owner": 381,
+   "reason": "the cast speed is read; the Mana regeneration is not",
    "stat": "base_should_have_arcane_surge_from_stat",
-   "status": "modeled"
+   "status": "partial"
   },
   {
    "graph_id": 42522,
@@ -3947,9 +3949,10 @@
    "graph_id": 19288,
    "group": "keystone",
    "node": "passive_keystone_glancing_blows_",
-   "reader": "ascendancy rules (opt-in, ClientScorer.ascendancy)",
+   "owner": 381,
+   "reason": "the unlucky evade is read; the lucky deflect needs the opt-in defence stats",
    "stat": "keystone_glancing_blows",
-   "status": "modeled"
+   "status": "partial"
   },
   {
    "graph_id": 34497,
@@ -4027,7 +4030,7 @@
    "node": "passive_keystone_pain_attunement",
    "reader": "ascendancy rules (opt-in, ClientScorer.ascendancy)",
    "stat": "keystone_pain_attunement",
-   "status": "modeled"
+   "status": "modeled_declared"
   },
   {
    "graph_id": 44017,

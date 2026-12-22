@@ -25,8 +25,8 @@ whose condition does not hold (body armour grants without a Normal body armour) 
 ## Sources
 
 Build 27491293. "Exe" is the RVA of the code that reads the stat, found statically. "Text" is the client's stat description or keyword
-popup: the wording gives the rule. For 15 of the 77 stats the stat index of the executable (#374) has no reference, so the server applies
-them; the others marked text are read by code that only shows or tests them. Every stat with its index, status and functions:
+popup: the wording gives the rule. For 15 of the 77 stats the stat index of the executable (#374) has no reference: no code reads them by name;
+the others marked text are read by code that only shows or tests them. Every stat with its index, status and functions:
 `docs/evidence/ASCENDANCY-RULES/stat-reads.json`.
 
 ### Defence totals
@@ -47,7 +47,7 @@ them; the others marked text are read by code that only shows or tests them. Eve
 | Maximum resistance per X socketed supports of a colour | exe 0x271dfdc: whole division of the count |
 | Elemental resistance per socketed augment that is not an Idol | exe 0x2723bc1 |
 | Increased effect of the Focus | exe 0x264b3c8 |
-| Increased effect of Small Passives, of rings and amulets | text, no reference in the executable |
+| Increased effect of Small Passives, of rings and amulets | text, not read by name |
 | Increased effect of the jewel in the node's socket | text; read at 0x22c62a0 |
 
 ### The enemy hit
@@ -59,12 +59,12 @@ them; the others marked text are read by code that only shows or tests them. Eve
 | Evasion also reduces physical damage; elemental damage reduced from Evasion | exe 0x27581a1, 0x2821285: the armour formula with the rating |
 | Current Energy Shield as Armour | exe 0x2758500 |
 | Accuracy of enemies falls with distance | exe 0x2314f7e: nothing to 2 m, 90% less at 12 m |
-| Damage taken is unlucky; critical chance against you is unlucky | exe 0x277bed9 for damage; "Unlucky" popup: rolled twice, the worse result used |
+| Damage taken is unlucky; critical chance against you is unlucky | exe 0x277bed9 for damage, 0x27ac690 tests the other; "Unlucky" popup: rolled twice, the worse result used |
 | Damage of one type taken as another | text and the existing `taken_as` model |
 | Elemental damage taken per matching Adaptation | exe 0x2774689: one factor of value x count; maximum exe 0x272d9c0; "Adaptation" popup |
 | Jade | exe 0x273a210: percent x stacks joins the other additional physical damage reduction; "Jade" popup |
 | Glancing Blows | popup: evade is unlucky, deflect lucky |
-| Critical damage bonus against you: Pain Attunement, no bonus while red supports are the most | popup and text |
+| Critical damage bonus against you: Pain Attunement, no bonus while red supports are the most | popup and text; the latter tested at 0x27ac690 |
 
 ### Pools and time
 
@@ -84,7 +84,7 @@ them; the others marked text are read by code that only shows or tests them. Eve
 | Physical damage from the accuracy of the weapon | exe 0x2674174 |
 | Critical chance from hit chance above 100% | exe 0x2744cf5: (hit chance - 100) x the stat is added to the base chance, so increases apply |
 | Base critical chance of spells replaced | exe 0x2741b25 |
-| Hits always end up critical, with less bonus per failed roll | "InevitableCriticalHits" popup |
+| Hits always end up critical, with less bonus per failed roll | "InevitableCriticalHits" popup; tested at 0x27449d0, off when a hit cannot crit or be rerolled |
 | Physical damage is lucky | text, "Lucky" popup |
 | Tailwind on skill use, Arcane Surge always on | popups; exe 0x2643016 for Arcane Surge |
 | More damage as the target loses Concentration | text of the three stats |
@@ -104,7 +104,8 @@ them; the others marked text are read by code that only shows or tests them. Eve
 7. Jade is at its maximum: it builds up once a second and its popup names no loss on hit. Its build up time is not in the score.
 8. Adaptations are at their steady state for the type the enemy deals most of: at most the maximum, or the hits landed in their duration.
 9. Tailwind is the mean number of whole stacks between two enemy hits that land, rounded down; it gives skill speed and Evasion. Its movement
-   speed and its deflection part are not read.
+   speed and its deflection part, and the Mana regeneration of Arcane Surge, are not read, so both stats are partial. So is Glancing Blows: its
+   deflect part needs the opt-in defence stats.
 10. Unlucky damage uses the damage spread of monsters, 20% either side of the mean for most `MonsterTypes`: the mean falls to 0.9333.
     Unlucky critical chance is p squared. Lucky physical damage is the mean of the higher of two rolls of a uniform range.
 11. Concentration: 30% of maximum Life, removed by damage dealt, 40% more damage at zero gives a mean of 1.329 over the target's Life. The build
