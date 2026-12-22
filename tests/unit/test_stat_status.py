@@ -1,0 +1,157 @@
+"""Stats classified as non_scoring or server_side (scripts/stat_status.py, #377)."""
+import json
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path[:0] = [str(ROOT / "scripts"), str(Path(__file__).parent)]
+import coverage_map as cm  # noqa: E402
+import stat_status as ss  # noqa: E402
+from test_coverage_map import collection  # noqa: E402
+
+GOOD = {"status": "non_scoring", "reason": "sound", "evidence": [{"kind": "executable", "ref": ["0x1"]}]}
+
+
+def unit(stat, status):
+    return {"stat": stat, "status": status, "reader": "r", "reason": ""}
+
+
+@pytest.mark.parametrize("change", [
+    {"evidence": []}, {"evidence": None}, {"evidence": [{"kind": "name", "ref": ["x"]}]},
+    {"evidence": [{"kind": "table", "ref": []}]}, {"reason": " "}, {"status": "modeled"},
+])
+def test_a_stat_cannot_be_classified_without_a_reason_and_evidence(tmp_path, change):
+    path = tmp_path / "s.json"
+    path.write_text(json.dumps({"stats": {"a": {**GOOD, **change}}}), encoding="utf-8")
+    with pytest.raises(ValueError, match="stat_status"):
+        ss.load(path, closure=None)
+
+
+SEARCHES = {"dump": {"terms": ["a"], "result": "no rule"},
+            "executable": {"result": "one reader", "functions": ["0x1"]}}
+
+
+def test_server_side_needs_the_dump_and_the_executable_search_with_their_results():
+    entry = {**GOOD, "status": "server_side"}
+    assert ss.check({"a": entry})
+    assert not ss.check({"a": {**entry, "searches": SEARCHES}})
+    for side, key in (("dump", "terms"), ("dump", "result"), ("executable", "result"), ("executable", "functions")):
+        for blank in (None, "", " ", [], [""]):
+            searches = {**SEARCHES, side: {**SEARCHES[side], key: blank}}
+            assert ss.check({"a": {**entry, "searches": searches}}), (side, key, blank)
+
+
+def test_blank_references_and_duplicate_keys_are_rejected(tmp_path):
+    for ref in ("", "  ", [""], ["0x1", " "]):
+        assert ss.check({"a": {**GOOD, "evidence": [{"kind": "table", "ref": ref}]}})
+    path = tmp_path / "s.json"
+    path.write_text('{"stats": {"a": %s, "a": %s}}' % (json.dumps(GOOD), json.dumps(GOOD)), encoding="utf-8")
+    with pytest.raises(ValueError, match="duplicate"):
+        ss.load(path, closure=None)
+
+
+def test_an_unknown_stat_id_is_rejected(tmp_path):
+    data = ss.read(ss.DATA)
+    data["stats"]["no_such_stat"] = {**GOOD, "search": {"index": 1}}
+    path = tmp_path / "s.json"
+    path.write_text(json.dumps(data), encoding="utf-8")
+    with pytest.raises(ValueError, match="no_such_stat"):
+        ss.load(path)
+
+
+def test_every_downstream_stat_and_reader_of_a_classified_stat_has_a_verdict():
+    data, closure = ss.read(ss.DATA), ss.read(ss.CLOSURE)
+    assert not ss.check_closure(data, closure)
+    reader = next(x for w in closure["stats"].values() for x in w["readers"])
+    del closure["verdicts"][reader]
+    assert any("verdict" in p for p in ss.check_closure(data, closure))
+
+
+@pytest.mark.parametrize("link", ["derived", "feeds"])
+def test_a_stat_that_feeds_a_read_or_open_stat_cannot_be_classified(link):
+    closure = {"stats": {"a": {"derived": [], "feeds": [], link: ["b"]}}}
+    for units, claimed in (([unit("a", "missing"), unit("b", "missing")], set()),
+                           ([unit("a", "missing"), unit("b", "modeled")], set()),
+                           ([unit("a", "missing")], {"b"})):
+        with pytest.raises(ValueError, match="a -> b"):
+            ss.apply(units, {"a": GOOD}, claimed=claimed, closure=closure)
+    ss.apply([unit("a", "missing"), unit("b", "missing")], {"a": GOOD, "b": GOOD}, closure=closure)
+
+
+def test_a_converter_input_kept_open_cannot_be_moved_back():
+    opened = ss.read(ss.CLOSURE)["open"]
+    fed = {s: w["feeds"] for s, w in opened.items() if w["feeds"]}
+    assert {"light_radius_+%", "item_found_quantity_+%_when_on_low_life", "base_item_found_rarity_+%"} <= set(fed)
+    for stat, targets in fed.items():
+        units = [unit(stat, "missing")] + [unit(t, "missing") for t in targets]
+        with pytest.raises(ValueError, match="feed"):
+            ss.apply(units, {stat: GOOD}, closure={"stats": {stat: {"derived": [], "feeds": targets}}})
+
+
+@pytest.mark.parametrize("claims", ["aura_mod_claims", "aura_partial", "aura_skill_claims", "charge_claims"])
+def test_the_coverage_map_rejects_a_classified_stat_in_an_aura_or_charge_claim(monkeypatch, claims):
+    stat = "sound_on_kill_wolf_call"
+    patched = {"aura_mod_claims": lambda: ({stat: "r"}, {}), "aura_partial": lambda: ({}, {stat: ("r", "why")}),
+               "aura_skill_claims": lambda routes: {"effect": {stat: ("modeled", "r", "")}},
+               "charge_claims": lambda: ({stat: "r"}, {})}[claims]
+    monkeypatch.setattr(cm, "aura_mod_claims" if claims == "aura_partial" else claims, patched)
+    with pytest.raises(ValueError, match=stat):
+        cm.analyse(collection())
+
+
+@pytest.mark.parametrize("status", ss.READ)
+def test_a_stat_a_scorer_reads_cannot_be_classified(status):
+    with pytest.raises(ValueError, match="reads"):
+        ss.apply([unit("a", "missing"), unit("a", status)], {"a": GOOD})
+
+
+def test_a_claimed_stat_cannot_be_classified():
+    with pytest.raises(ValueError, match="reads"):
+        ss.apply([unit("a", "missing")], {"a": GOOD}, claimed={"a"})
+
+
+def test_only_unread_units_of_a_classified_stat_change():
+    units = ss.apply([unit("a", s) for s in ss.OPEN] + [unit("b", "missing")], {"a": GOOD})
+    assert [u["status"] for u in units] == ["non_scoring"] * len(ss.OPEN) + ["missing"]
+
+
+# Ids engine code names without reading a number from them.
+NAMED_NOT_READ = {
+    "impale_art_variation", "impale_visuals_are_ice",  # combat/impale.py lists them among the stats it does not need
+    "local_item_found_rarity_+%_per_rune_or_soul_core",  # catalog/item_properties.py scales it into a rarity row nothing consumes
+}
+
+
+def test_every_committed_entry_has_evidence_and_no_engine_code_names_the_stat():
+    stats = ss.load()
+    assert stats
+    # the engine reads a stat by its quoted id: none of the classified ids may appear in it
+    source = "".join(p.read_text(encoding="utf-8") for p in (ROOT / "pob2-optimizer" / "pob2opt").rglob("*.py"))
+    assert not [s for s in set(stats) - NAMED_NOT_READ if f'"{s}"' in source or f"'{s}'" in source]
+
+
+def test_a_table_is_evidence_only_when_it_maps_art_or_lays_out_the_panel():
+    import stat_status_build as build
+    allowed = set(build.VISUAL_TABLES + build.PANEL_TABLES)
+    refs = [r for e in ss.load().values() for x in e["evidence"] if x["kind"] == "table" for r in x["ref"]]
+    assert refs and not [r for r in refs if r.split(".")[0] not in allowed]
+
+
+def test_no_coverage_claim_names_a_classified_stat():
+    claims = [cm.skill_claims(), cm.gear_claims(), *cm.flask_claims(), *cm.stun_claims(), cm.elemental_claims(),
+              *cm.timing_claims(), cm.spirit_claims(), *cm.leech_claims(), *cm.delivery_claims(), cm.trigger_claims(),
+              *cm.minion_claims(), *cm.wrath_claims().values()]
+    assert not set(ss.load()) & set().union(*claims)
+
+
+def test_a_record_counts_discovered_apart_from_modeled():
+    record = cm.aggregate(cm.analyse(collection()))
+    for c in (*record["categories"].values(), record["overall"]):
+        assert c["discovered_units"] >= c["modeled"]
+    pins = {"steam_build": "1", "schema_sha256": "0" * 64, "snapshots": {n: "0" * 64 for n in cm.SNAPSHOT_NAMES}}
+    record.update(schema=cm.SCHEMA, pins=pins)
+    assert not cm.validate_record(record)
+    record["overall"]["discovered_units"] += 1
+    assert any("discovered" in p for p in cm.validate_record(record))
