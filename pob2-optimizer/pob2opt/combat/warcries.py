@@ -265,6 +265,7 @@ SOME = ("not for every warcry: what Ancestral Cry, Arctic Howl, Ferocious Roar, 
 IN_RANGE = "declared: the enemies in range of the warcry and their rarity"
 STUNNED = "declared: the enemies in range of the warcry, their rarity, and that one is Heavy Stunned"
 DECLARED_REASONS = (IN_RANGE, STUNNED)
+AREA = "read for the enemies counted in range; what the warcry itself does to them (its hit, Destabilise, linked fates) is not scored"
 DECLARED = "a warcry's support: read only when declared in Scenario.stats"
 
 
@@ -291,4 +292,4 @@ def skill_claims(types, stats):
     if "Warcry" not in types or PER_X not in stats:
         return {}, {}
     why = STUNNED if AFTERSHOCKS in stats else IN_RANGE if any(s in stats for s in GAIN) else SOME
-    return {}, {s: (READER, why) for s in SKILL_READ if s in stats}
+    return {}, {s: (READER, AREA if s == RADIUS and why != SOME else why) for s in SKILL_READ if s in stats}

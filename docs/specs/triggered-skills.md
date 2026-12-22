@@ -160,8 +160,9 @@ Numbers around the trigger:
 
 `combat/triggered_claims.py`. Only a skill the live check scores is claimed, and only the stats read as a number. A stat several skills read takes the worst of them.
 
-* A support or modifier that also grants a skill refused here is `partial`, and the reason names the skill: Fan the Flames, Deadly Current, Explosive Growth and
-  Catalysing Elements grant an attack and a spell, and one of the two is refused. A skill the client marks as unused does not count.
+* A support or modifier that also grants a skill refused here is `partial`, and the reason names the skill. Fan the Flames, Deadly Current, Explosive Growth and Catalysing
+  Elements grant an attack and a spell, and one of the two is refused: the chance of Deadly Current is `partial`; the trigger stats of the other three only name
+  the event, so they are flags (below). A skill the client marks as unused does not count.
 * **Flags stay missing**, as in the Energy trigger model: the 9 that switch a trigger on (`SWITCHES`, `LINKED`), and the 36 other trigger stats that only name the event
   (`ON_OFF`: a value above 0 makes the trigger certain, and the number is not read).
 
@@ -176,6 +177,9 @@ Runeforged Blades (cannot hit its source target). `TriggeredCaltropsPlayer` has 
 implicit it can read, so it is not claimed.
 
 ## Not read
+
+* Duration modifiers per Frenzy Charge or per recently Frozen enemy, and those of a state (`combat.curses.PER`, `NOT_READ`): the counts are not declared here.
+  Strength, Intelligence and a declared Tribute are counted.
 
 * Freeze-fed triggers are `partial`: what a Freeze adds to the threshold is not in the client data (`elemental-ailments.md`).
 * The executable also reads modifiers that no released modifier, passive, support or gem in the coverage collection carries:

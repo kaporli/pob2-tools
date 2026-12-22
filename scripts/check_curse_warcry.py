@@ -27,6 +27,7 @@ from pob2opt.evaluation import client_score as cs  # noqa: E402
 CURSES = ("FlammabilityPlayer", "ElementalWeaknessPlayer", "VulnerabilityPlayer", "EnfeeblePlayer", "TemporalChainsPlayer", "DespairPlayer")
 WARCRIES = ("InfernalCryPlayer", "WhispersOfTheDamnedPlayer", "IntimidatePlayer", "FerociousRoarMetaPlayer", "WolfArcticHowlPlayer", "SeismicCryPlayer",
             "AncestralCryPlayer", "FortifyingCryPlayer")
+REFUSED = ("AncestralCryPlayer", "FortifyingCryPlayer")  # no `warcry_empowers_per_X_monster_power`
 VALUE = {"number_of_additional_curses_allowed": 1, "warcry_empowers_next_x_melee_attacks": 1, "curse_delay_+%": -50, "base_curse_delay_+%": -50}
 FLAGS = ("curses_never_expire", "unique_no_curse_delay", "warcries_have_minimum_10_power", "warcries_bypass_cooldown")
 
@@ -110,8 +111,9 @@ def main(argv=None):
         out["warcries"][eff] = {"status": got.status, "reasons": d["reasons"], "plain": str(got.community.dps), "empowered": d["empowered_dps"],
                                 "dps": d["dps"], "worth_a_use": cry(eff, forced=False).used, "quality_20": str(cry(eff, quality=20).dps), "warcry": d["warcry"], "digest": d["digest"]}
         print(eff, got.status, *got.reasons, float(got.community.dps), float(got.empowered_dps or 0), float(got.dps or 0))
-        if got.status != "scored":
+        if (got.status != "scored") != (eff in REFUSED):
             failed.append(eff)
+        if got.status != "scored":
             continue
         own, lone = snap["skills"][eff]["levels"]["20"]["stats"], geometry.Layout((geometry.Place("e0", 45, 0, 1),))
         cases = ({}, {"rarities": {e: "unique" for e in rare}}, {"rarities": {"e0": "normal"}}, {"rarities": {"e0": "unique"}, "where": lone})
@@ -119,7 +121,7 @@ def main(argv=None):
             if why not in warcries.DECLARED_REASONS:
                 continue
             moved = []
-            for new in (0, own[stat] // 2, own[stat] * 2):  # each number of the skill changed in a copy of the snapshot
+            for new in (0, own[stat] // 2, own[stat] * 2, own[stat] + 30):  # each number of the skill changed in a copy of the snapshot
                 other = copy.deepcopy(snap)
                 other["skills"][eff]["levels"]["20"]["stats"][stat] = new
                 plain_dps = [cry(eff, **c).dps for c in cases]
@@ -131,6 +133,18 @@ def main(argv=None):
             out["warcries"][eff].setdefault("claimed_numbers", {})[stat] = moved
             if not any(moved):
                 failed.append(f"{eff} {stat}")
+
+    # What the snapshot adds for #329: the final aftershock damage of slams, quality, and the one warcry that empowers any Attack.
+    if not snap["aftershock_final"] or [e for e in WARCRIES if snap["skills"][e]["any_attack"]] != ["WhispersOfTheDamnedPlayer"]:
+        failed.append(f"aftershock_final or any_attack: {snap['aftershock_final']}")
+    if not any(w.get("quality_20") not in (None, w["dps"]) for w in out["warcries"].values()):
+        failed.append("no warcry gains from quality")
+    bow = cs.Build("Ranger", 90, "LightningArrowPlayer", 20, rewards=None, enemy_level=82, items=({"slot": "Weapon 1", "base_id": bases["Bow"], "mods": []},))
+    for eff, want in (("WhispersOfTheDamnedPlayer", "scored"), ("InfernalCryPlayer", "refused")):
+        got = sc.score_warcry(bow, enemy, warcries.Scenario((eff, 20), layout, rare, forced=True))
+        out["warcries"][f"{eff} on a bow attack"] = {"status": got.status, "reasons": list(got.reasons), "plain": str(got.community.dps), "dps": str(got.dps)}
+        if got.status != want or got.community.status != "scored":
+            failed.append(f"{eff} on a bow attack")
 
     def key(o):
         d = o.as_dict()

@@ -1,7 +1,6 @@
 """Triggered skills outside the Energy gems (#329): the client projection, the trigger rules and cooldown, and the scored build.
 Synthetic snapshots only; the client run and the oracle rows are in docs/evidence/TRIGGERED/README.md."""
 import copy
-import math
 import random
 import sys
 import time
@@ -170,9 +169,10 @@ def test_many_trials_in_a_recharge_are_quick_and_match_a_simulation():
     start = time.perf_counter()
     assert float(trd.held(stream(1000, F(1, 1000)), 10 ** 6, 3)) == pytest.approx(simulated(1000, 3, 0.001, 4 * 10 ** 6 // 8), rel=0.05)
     assert trd.held(stream(10 ** 5, F(1, 2)), 10 ** 6, 6) == pytest.approx(1, abs=1e-6)
-    near = [float(trd.held(stream(t, F(2) / t), 10 ** 6, 3)) for t in (63, 65)]
-    assert near[0] == pytest.approx(near[1], rel=0.02)  # where the Poisson form takes over
-    assert not math.isnan(near[1]) and time.perf_counter() - start < 20
+    for uses in (2, 4):  # where the Poisson form takes over a faster source never triggers less
+        near = [trd.held(stream(t, F(3, 100)), 10 ** 6, uses) for t in (60, 64, F(129, 2), 66, 90)]
+        assert near == sorted(near) and float(near[2]) == pytest.approx(float(near[1]), rel=0.01)
+    assert time.perf_counter() - start < 60
 
 
 # ---------------------------------------------------------------- the plan

@@ -477,7 +477,8 @@ def test_a_skill_is_claimed_only_for_the_stats_its_score_reads():
     assert got == {} and set(part) == {PER, W.RADIUS} and "Intimidating Cry" in part[PER][1]
     for own, why in ((next(iter(W.GAIN)), W.IN_RANGE), (W.AFTERSHOCKS, W.STUNNED)):
         got, part = cm.curse_warcry_skill_claims(["Warcry"], [PER, W.RADIUS, own, "base_skill_effect_duration"])
-        assert got == {} and set(part) == {PER, W.RADIUS, own} and {r[1] for r in part.values()} == {why} <= set(W.DECLARED_REASONS)
+        assert got == {} and set(part) == {PER, W.RADIUS, own} and part.pop(W.RADIUS)[1] == W.AREA
+        assert {r[1] for r in part.values()} == {why} <= set(W.DECLARED_REASONS)
     assert cm.curse_warcry_skill_claims(["Warcry"], [W.RADIUS]) == ({}, {})  # refused by score_warcry
 
 

@@ -418,8 +418,8 @@ def _trial_held(trials, p, cooldown, uses):
         return trials / (math.ceil(ratio) - 1 + 1 / p)
     if p == 1:
         return 1 / cooldown
-    if ratio > 64:  # so many trials in a recharge that their successes are as good as Poisson
-        return min(_poisson_held(trials * p, cooldown, uses), 1 / cooldown)
+    if ratio > 64:  # so many trials in a recharge that their successes are as good as Poisson, which lose a little more: never under 64 trials
+        return max(_poisson_held(trials * p, cooldown, uses), _trial_held(64 / cooldown, p, cooldown, uses))
     # The backlog (time until every use is back) at each trial, on a grid of 1/q trials; a trigger needs backlog <= (uses - 1) cooldowns.
     q = max(1, min(12, int(64 / ratio)))
     step = ratio.limit_denominator(q)

@@ -72,8 +72,8 @@ declared, no declared Power Charge use, a state or skill kind outside the model)
 ## Coverage claims
 
 * Curses: `score_curses` scores any main skill, so a curse stat applied to every curse the build casts is `modeled`. It needs the buffs snapshot too.
-* Infernal Cry, Whispers of the Damned, Seismic Cry: their own Power, cap, radius, gain and aftershock stats are `modeled_declared`. Every kind of skill they empower is
-  scored; the enemies in range, their rarity and (Seismic) that one is Heavy Stunned are declared.
+* Infernal Cry, Whispers of the Damned, Seismic Cry: their own Power, cap, gain and aftershock stats are `modeled_declared`. Every kind of skill they empower is
+  scored; the enemies in range, their rarity and (Seismic) that one is Heavy Stunned are declared. Their radius is `partial`: it is read for the enemies counted, not for what the warcry itself does to them.
 * The other warcries: `partial`. What Intimidating Cry (its shockwave), Arctic Howl (its added cold) and Ferocious Roar (its broken Armour) give the attacks they
   empower is not scored; Ancestral Cry and Fortifying Cry are refused.
 * The modifiers of every warcry (Power, count, chance, speed, cooldown, area): `partial` for the same reason.
