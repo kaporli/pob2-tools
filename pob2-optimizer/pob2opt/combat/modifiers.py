@@ -151,6 +151,7 @@ class Bucket:
     crit_bonus: int | None = None                  # client_rules: the critical damage bonus is this percent, whatever the modifiers say
     crit_twice: bool = False                       # client_hits: the hit rolls its critical chance twice
     double_damage_pct: int = 0                     # client_hits: the chance to deal double damage
+    accuracy_far: object = 1                       # client_hits: the factor on the accuracy at the declared distance
     applied: list = field(default_factory=list)    # (source, name, kind, value)
     unapplied: list = field(default_factory=list)  # (source, name, kind, value, reason)
     enabled: list = field(default_factory=list)    # typed-hit/7: (source, name, kind, value, requires) applied by a condition

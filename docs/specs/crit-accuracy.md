@@ -118,8 +118,8 @@ refused ("accuracy required"). A spell ignores accuracy. `Breakdown` reports
 * Base crit from data only: no increased or more crit chance, no crit damage
   from gear or tree, no enemy crit modifiers.
 * No lucky or inevitable crits, no `NeverCrit` skills. Bifurcating crits of the weapon that hits: `combat/client_hits.py` (#388).
-* Accuracy and evasion are scenario inputs. No accuracy from gear, level or
-  distance, no hit chance modifiers, no `CannotBeEvaded`, no enemy block.
+* Accuracy and evasion are scenario inputs. No accuracy from gear or level. A declared
+  distance lowers the accuracy of an attack (`combat/client_hits.py`, #388). No hit chance modifiers, no `CannotBeEvaded`, no enemy block.
 * Fake-hit stat sets (Ignite, IgnitedGround) are not distinguished.
 * `OffhandCritChance` (PoB `skills.lua` 331, 610) is not read.
 * The crit confirmation roll is PoB behavior for PoE1 hits (forum link in

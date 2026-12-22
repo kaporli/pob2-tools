@@ -29,6 +29,7 @@ words. Code: `combat/client_rules.py`, `combat/rage.py`, `combat/impale.py`, `co
 | Part of the damage bypasses Energy Shield: all types, Chaos, hits while Energy Shield is below half (declared), or none | 0x2791bb0, 0x2791c10, 0x2791dc0, 0x27920a0 | not read | that share goes to Life in the survival run and the hits to die |
 | Accuracy: max(0, round(base x increased x more)), each factor at least 0 | 0x270add0 | rounded down | 126.5: 126 to 127 |
 | "More" product of one stat: product x 100 - 100 rounded half away from zero, each factor at least 0 | 0x26460a0 Life, 0x2648a40 Mana | half up | 5% less and 10% less: 0.86 to 0.85 |
+| Accuracy at a declared distance: x (1 + p x (distance - 2 m) / 10 m) beyond 2 m, p = min(0, round(-90 x (100 + `distance_scaled_accuracy_rating_penalty_+%`) / 100)); off with two stats | 0x270ba20, 0x2755970 | not read | 7 m: x0.55, with 50% reduced penalty x0.775 |
 
 The rounding of the evade and deflect chance, their exponents and the factor 6 of the accuracy were also checked in the disassembly.
 
@@ -50,6 +51,9 @@ The rounding of the evade and deflect chance, their exponents and the factor 6 o
 * Soulless Form lets damage bypass Energy Shield and regenerates Mana. The Mana is not read, so the bypass stays unread there too.
 * The "below half Energy Shield" bypass follows the declared state, the hits-to-die search does not switch it on by itself.
 * The "more" rounding was read for Life and Mana. The engine uses one function for every pool and attribute, so the others follow it unverified.
+* Accuracy at a distance: the client text (KeywordPopups Accuracy) says up to 90% less beyond 9 metres. The sheet functions reach 90% at 12 metres
+  and give 63% at 9; they put no limit on it. The engine follows the functions and stops at 90%. -90 is
+  `accuracy_rating_+%_final_at_max_distance_scaled` in Character.ot. Without a declared distance nothing changes.
 * An explicit `HitRequest.accuracy` keeps its integer floor; the character's own accuracy is rounded.
 * Rage and Impale: see `docs/specs/charges-economy.md` (choices 8, 10 and 11) and `docs/specs/impale.md` (choice 12).
 
@@ -69,6 +73,7 @@ Searched in the client tables (Stats, Mods, PassiveSkills, gem stat sets) and th
   Garukhan's Resolve, one unique mod and a timeless jewel keystone (`keystone_sharp_and_brittle`). Open: the lexicon refuses the cap's text (#379).
 * Bypass stats without a carrier in the tree, mods, skills and supports: `keystone_divine_flesh`, `%_physical_damage_bypasses_energy_shield`,
   `base_elemental_hit_damage_bypass_energy_shield_%`. The stats for damage over time are not read: the survival model takes hits.
+* `accuracy_range_penalty_+%` (0x270ba20) has no source on the tree, a mod or a gem. The accuracy penalty of enemies against the player is not read.
 * The minimum and maximum per damage type stay unrounded: see `ROUNDING.md`.
 
 ## Coverage

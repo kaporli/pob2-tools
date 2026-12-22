@@ -15,7 +15,7 @@ from hit4_fixtures import conversions2, damage, passive_snapshot, wear  # noqa: 
 from test_client_score import bare, build, class_with  # noqa: E402
 from test_typed_hit6 import gear2  # noqa: E402
 
-from pob2opt.combat import client_hits as hits, typed_hit  # noqa: E402
+from pob2opt.combat import client_hits as hits, modifiers, typed_hit  # noqa: E402
 from pob2opt.combat.damage_replay import DamageReplay  # noqa: E402
 from pob2opt.combat.mitigation import Enemy  # noqa: E402
 from pob2opt.domain.identity import content_hash  # noqa: E402
@@ -23,6 +23,7 @@ from pob2opt.evaluation import client_score as cs  # noqa: E402
 
 TEXT = {hits.NO_REROLL: "Your Critical Hit Chance cannot be Rerolled",
         hits.DOUBLE_PER_STR: "{0}% chance to deal Double Damage per 500 Strength",
+        hits.FAR_PENALTY: "{0}% increased penalty to [Accuracy] Rating at range", hits.FAR_NEVER: "You have no [Accuracy] Penalty at Distance",
         hits.DOUBLE_FULL_LIFE: "Deal Double Damage to Enemies that are on Full Life"}
 NODE = {s: 100 + i for i, s in enumerate(TEXT)}
 CRIT, STR = 200, 201
@@ -34,7 +35,7 @@ def scorer():
 
 
 def make(implicit=None):
-    nodes = [(NODE[s], [(s, 20 if s == hits.DOUBLE_PER_STR else 1)]) for s in TEXT] + [
+    nodes = [(NODE[s], [(s, {hits.DOUBLE_PER_STR: 20, hits.FAR_PENALTY: -50}.get(s, 1))]) for s in TEXT] + [
         (CRIT, [("critical_strike_chance_+%", 100), ("base_critical_strike_multiplier_+", 50)]), (STR, [("base_strength", 1000)])]
     pas = passive_snapshot(*nodes, extra={s: entry(s, t, semantic=4) for s, t in TEXT.items()})
     gears = copy.deepcopy(gear2())
@@ -111,3 +112,33 @@ def test_double_damage(scorer):
 def test_the_claims_name_what_is_missing():
     for stat, (status, reader, reason) in hits.claims().items():
         assert status in ("modeled", "modeled_declared", "partial") and bool(reason) == (status == "partial"), stat
+
+
+def test_accuracy_at_a_distance():
+    def far(*rows, dm=70, implicit=(), slot="Weapon 1"):
+        got = modifiers.Collected([{"source": "t", "name": n, "kind": k, "value": v, "stat": n} for n, k, v in rows], {})
+        return hits.accuracy_far(got, slot, dm, implicit)[0]
+    # 90% less at full range, from 2 metres to 12
+    assert far() == F(55, 100) and far(dm=20) == 1 and far(dm=120) == F(10, 100) and far(dm=400) == F(10, 100)
+    assert far(dm=None) == 1 and far(slot=None) == 1
+    # 50% reduced: -45. 25% increased: -112.5 to -113. More than 100% reduced: no penalty
+    assert far((hits.FAR_PENALTY, "INC", -50)) == 1 - F(45, 200) and far((hits.FAR_PENALTY, "INC", 25)) == 1 - F(113, 200)
+    assert far((hits.FAR_PENALTY, "INC", -150)) == 1
+    assert far((hits.FAR_NEVER, "FLAG", 1)) == 1 and far(implicit=((hits.FAR_NEVER_WEAPON, 1),)) == 1
+
+
+def test_the_hit_chance_at_a_distance(scorer):
+    enemy = cs.EnemyProfile("evasive", Enemy(evasion=500), bare().hit, 10.0)
+
+    def chance(s, *stats, distance=None):
+        out = s.score(build(nodes=tuple(NODE[x] for x in stats), items=(wear("Weapon 1", "bow1"),), distance=distance), enemy)
+        assert out.status == "scored", out.reasons
+        return out.hit_pct, out
+    near, _ = chance(scorer)
+    seven, _ = chance(scorer, distance=7)
+    assert chance(scorer, distance=2)[0] == near > seven
+    less, out = chance(scorer, hits.FAR_PENALTY, distance=7)
+    assert seven < less < near and hits.FAR_PENALTY not in {r[1] for r in out.unapplied}
+    assert chance(scorer, hits.FAR_NEVER, distance=7)[0] == near
+    assert chance(make(implicit=hits.FAR_NEVER_WEAPON), distance=7)[0] == near
+    assert chance(scorer, hits.FAR_NEVER)[1].unapplied  # no declared distance: the row stays unread

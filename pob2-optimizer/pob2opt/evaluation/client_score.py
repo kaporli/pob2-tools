@@ -70,7 +70,7 @@ class Build:
     charges: object = None  # #298, opt-in: a combat.charges.ChargeMethod for a skill that consumes charges (needs the charges snapshot)
     extra_increased: tuple = ()  # #329 (opt-in): ((percent, None), ...) extra increased damage of every type, in the build's own pool
     extra_more: tuple = ()  # #329 (opt-in): ((percent, None), ...) extra more damage multipliers
-    distance: object = None  # support catalog v4: metres to the target, for supports whose damage scales with distance
+    distance: object = None  # metres to the target: accuracy at a distance (#388) and, support catalog v4, damage that scales with distance
     buffs: tuple = ()  # #320, opt-in: `combat.buffs.BuffSkill` values (buff and persistent skills the build keeps up); needs the buffs snapshot
     flasks: tuple = ()  # #332, opt-in: worn `combat.flasks.Item`s (flasks and charms); needs `ClientScorer(flasks=)`, the rule id gains `+flasks`
     flask_scenario: object = None  # #332: a `combat.flasks.Scenario` (kills per second, rarity mix, charm trigger events); default Scenario()

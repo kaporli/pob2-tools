@@ -56,8 +56,8 @@ class HitRequest:
     ascendancy: str | None = None
     # #298, opt-in: a combat.charges.ChargeMethod for a skill that consumes charges (needs `enable_charges`). Default None refuses it.
     charges: object = None
-    # Catalog v4: the distance to the target in metres (int or Fraction, whole tenths). A support whose damage scales with distance
-    # (Close Combat) applies only when it is declared. Default None keeps every earlier result.
+    # The distance to the target in metres (int or Fraction, whole tenths). Declared, an attack beyond 2 metres loses accuracy (#388), and
+    # with catalog v4 a support whose damage scales with distance (Close Combat) applies. Default None keeps every earlier result.
     distance: object = None
     # #329 (opt-in): extra damage rows, ((percent, None), ...) for every damage type, joining the build's own increased and more
     # pools (a meta gem's hidden support gives the spells it triggers increased and more damage). Default () changes nothing.
@@ -496,6 +496,8 @@ class DamageReplay:
                     self._class, *req.character, list(rows) + self._reward_attributes(req), inherent))
             else:
                 raise ValueError("accuracy required")
+            if mods is not None and mods.accuracy_far != 1:
+                final = max(int(final * mods.accuracy_far + Fraction(1, 2)), 0)
             hit = hit_chance(final, evasion)
         else:
             hit = 100
@@ -732,10 +734,10 @@ class DamageReplay:
         details = before = None
         support_rows = []
         cost_pct = 100
+        dm = None if req.distance is None else Fraction(req.distance) * 10
+        if dm is not None and (isinstance(req.distance, bool) or req.distance < 0 or dm.denominator != 1):
+            raise ValueError("distance must be a nonnegative number of metres in tenths")
         if self._v3:
-            dm = None if req.distance is None else Fraction(req.distance) * 10
-            if dm is not None and (isinstance(req.distance, bool) or req.distance < 0 or dm.denominator != 1):
-                raise ValueError("distance must be a nonnegative number of metres in tenths")
             for key in req.supports:
                 entry = self._supports.get(key)
                 if entry is not None and is_v3(entry):
@@ -773,15 +775,17 @@ class DamageReplay:
                     client_rows += more_rows
                 hand = (block["slot"] if local else "Weapon 1") if attack and not req.base_damage else None
                 crit_twice, twice_rows = client_hits.rolls_twice(char, hand, self.weapon_implicit_stats(weapon_id) if hand else ())
+                far, far_rows = client_hits.accuracy_far(char, hand, None if dm is None else int(dm),
+                                                         self.weapon_implicit_stats(weapon_id) if hand else ())
                 strength = (None if req.character is None or not client_hits.reads_strength(char) else class_catalog.attributes(
                     self._class, req.character[0], list(char.rows) + self._reward_attributes(req))["Str"])
                 double_pct, double_rows = client_hits.double_damage(char, hand, strength, req.conditions)
-                client_rows += twice_rows + double_rows
+                client_rows += twice_rows + double_rows + far_rows
                 mods = modifiers.bucket(char.rows + support_rows, scope if scope is not None else self._tags[req.skill], attack,
                                         modifiers.local_accuracy_row(block) if local else (),
                                         tuple(char.local), self.weapon_flags(weapon, attack), req.conditions, req.counts,
                                         ks, self._v4_supports)
-                mods.crit_bonus, mods.crit_twice, mods.double_damage_pct = crit_bonus, crit_twice, double_pct
+                mods.crit_bonus, mods.crit_twice, mods.double_damage_pct, mods.accuracy_far = crit_bonus, crit_twice, double_pct, far
                 mods.applied += client_rows
                 if r3 is not None:
                     mods.applied += r3.applied
