@@ -45,6 +45,40 @@ A Witch with Fireball 20, 40% fire resistance, with the enemy debuffs (#378) als
 | -30% resistance; the same ignored | 2.1667; 1.6667 | 130 / 60; 100 / 60 |
 | Brutality I and II; Esh's Radiance, Tul's Stillness and Xoph's Pyre | refused | one support of a category |
 
+## "Up to N%" rows (`combat/modifiers.py`, `resolve`)
+
+The old line stopped at `N // value` whole counts; the client takes `min(count x value, N)`. 17 stats reach the line. Value and cap in the client's data:
+
+| Stat | Value | Cap |
+|---|---|---|
+| Curse magnitude per Impale | 2 | 20 |
+| Bleeding magnitude per hit | 5 | 50 |
+| Life and Mana regeneration per Minion | 5 | 40 |
+| Attack damage per Minion | 5 | 80 |
+| Stun threshold per hit | 10 | 100 |
+| Impale magnitude | 4 | 40 |
+| Spell damage per second shapeshifted | 10 | 80 |
+| Fire damage per second Ignited | 1 | 10 |
+| Life regeneration per Hazard | 10 | 30 |
+| Damage per Hazard | 10 | 50 |
+| Mana regeneration per Hazard | 10 | 30 |
+| Attack speed per 20 Dexterity | 1 | 12 |
+| Faster Ignite | 10 | 200 |
+| Combo finisher | 8 | 40 |
+| Movement speed per 600 Evasion | 1 | 75 |
+| Ward regeneration per 2% | 1 | 100 |
+| Soul Core movement speed per 15 Spirit | 1 | 40 |
+
+Every cap is a whole multiple of its value, so old and new give the same maximum for all 17 and the default digest is `cdcf7014...` with and without the change. The change
+only matters for a value scaled to one that does not divide the cap (15% at 3 steps, cap 40: 30 before, 40 now). The client caps the stat's total over all sources, the engine
+each row: a difference only if two sources carry the same stat.
+
+## The four conversion rules on the default path
+
+`scripts/measure_conversion_digest.py`, result `default-digest.json`: each client rule put into the default conversion alone, then all together. 70 cases run, 45 scored: no
+record changes and the digest stays `cdcf7014...`. The cases do not exercise the rules: their only conversion rows are one 80% physical to cold and one 80% physical to
+lightning, without a gain, a second step or a total above 100%. The default code is unchanged.
+
 ## Coverage
 
 One cached collection of the live client, analysed with the code of main 701f1e8 (it gives main's own record, 10225 units) and with this branch.

@@ -65,7 +65,7 @@ def _more(rows, names, conditions, counts):
             if why:
                 left.append((r["source"], r["name"], why))
             else:
-                out *= 1 + r["value"] * factor / 100
+                out *= 1 + modifiers.times(r["value"], factor) / 100
     return out, left
 
 
