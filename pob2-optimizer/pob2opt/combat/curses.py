@@ -100,6 +100,9 @@ PER = {"skill_effect_duration_+%_per_10_tribute": ("V", "tribute", 10, None, Non
        "skill_effect_duration_per_100_int": ("B", "intelligence", 100, None, None),
        "curse_delay_+%_per_20_tribute": ("I", "tribute", 20, None, None)}
 COUNTS = ("tribute", "strength", "intelligence", "frenzy_charges", "endurance_charges", "enemies_frozen_last_8_seconds")
+# What `skill_duration` reads
+DURATION_READ = (*(s for s in SKILL_INC if s != "curse_skill_effect_duration_+%"), CHAOS_DURATION, *SKILL_FINAL, FIXED,
+                 *(s for s, (where, *_) in PER.items() if where in "BV"))
 # Stats the calculators read for a state or a kind this model does not decide: reported, never dropped in silence.
 NOT_READ = {"hex_skill_duration_+%": "the client asks whether the skill is a Hex; no curse skill of the snapshot has that type",
             "skill_effect_duration_+%_if_killed_maimed_enemy_recently": "a kill of a Maimed enemy is not modelled",
@@ -223,6 +226,20 @@ def delay_ms(base, rows, on_low_mana=False, counts=None):
         used += [r for r in rows if r[1] == HEX_MASTER]
     x = _f32(x * _factor(100 if hex_master else 0))
     return _half_away(x), used
+
+
+def skill_duration(rows, types=(), counts=None):
+    """(flat ms, fixed, increase, final percent, rows read) of the general skill effect duration (0x27313e0, 0x2732510, 0x2732b30) for a skill
+    that is not a curse; `duration_ms` has the curse's own order. fixed: the flat part alone applies."""
+    counts = counts or {}
+    extra, used = _per(rows, "B", counts)
+    fixed = [r for r in rows if r[1] == FIXED and r[2]]
+    if fixed:
+        return extra, True, 0, 0, used + fixed
+    increase, got = total(rows, tuple(s for s in SKILL_INC if s in DURATION_READ) + ((CHAOS_DURATION,) if "Chaos" in types else ()))
+    more, per = _per(rows, "V", counts)
+    used += got + per
+    return extra, False, max(increase + more, V_FLOOR), _product(rows, SKILL_FINAL, used), used
 
 
 def duration_ms(base, rows, aura=False, types=(), counts=None, power_charge=False):
