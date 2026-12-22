@@ -25,9 +25,9 @@ from pob2opt.domain.identity import content_hash  # noqa: E402
 from pob2opt.evaluation import client_score as cs  # noqa: E402
 
 W = "Metadata/Items/Weapons/"
-MACE, SHIELD = W + "OneHandWeapons/OneHandMaces/FourOneHandMace1", "Metadata/Items/Armours/Shields/FourShieldStr1"
+MACE, SHIELD = W + "OneHandWeapons/OneHandMaces/FourOneHandMace10", "Metadata/Items/Armours/Shields/FourShieldStr1"
 WEAPONS = (MACE, W + "TwoHandWeapons/TwoHandMaces/FourTwoHandMace1", W + "TwoHandWeapons/Staves/FourQuarterstaff1",
-           W + "OneHandWeapons/OneHandSpears/FourSpear1", W + "TwoHandWeapons/Crossbows/FourCrossbow1", W + "TwoHandWeapons/Bows/FourBow1", None)
+           W + "OneHandWeapons/OneHandSpears/FourSpear1", W + "OneHandWeapons/Wands/FourWand1", W + "TwoHandWeapons/Crossbows/FourCrossbow1", W + "TwoHandWeapons/Bows/FourBow1", None)
 ATTACK, SPELL = "BoneshatterPlayer", "FireballPlayer"
 RESISTANCES = tuple((t, 40) for t in ("chaos", "cold", "fire", "lightning"))
 BREAK, EXPOSE = ("apply_X_armour_break_on_hit", 150), ("base_inflict_fire_exposure_on_hit_%_chance", 60)
@@ -47,7 +47,7 @@ def needs(stat):
 
 def carriers(sc, stat, limit=12):
     """[("mod", id) or ("node", graph id)] that hold the stat, the ones with the fewest stats first."""
-    mods = [(len(e["stats"]), "mod", m) for m, e in sc.gear.items() if any(k[0] == stat for k, _ in e["stats"])]
+    mods = [(len(e["stats"]), "mod", m) for m, e in sc.gear.items() if any(k == stat for k, _ in e["stats"])]
     nodes = [(len(n["stats"]), "node", g) for g, n in sc.passives.items() if any(s == stat for s, _ in n["stats"])]
     return [c[1:] for c in sorted(mods, key=str)[:limit] + sorted(nodes, key=str)[:limit]]
 
@@ -56,6 +56,11 @@ def scorer(install, tools, snap, **kw):
     hashes = {**ref.HASHES, **ref.V4_HASHES, "charges": ref.CHARGES_HASH, "mages_legacy": ref.MAGES_LEGACY_HASH, "debuffs": content_hash(snap)}
     del hashes["item_quality"]
     return cs.from_client(install, tools, hashes, supports="v4", passives="v4", round3=True, **kw)
+
+
+def differs(a, b):
+    """More than the rounding of the weighted mean (12 digits)."""
+    return a is not None and b is not None and abs(float(a) - float(b)) > 1e-9 * abs(float(a))
 
 
 def rows_of(out):
@@ -67,8 +72,9 @@ def run(sc, enemy):
     top = lambda m: [hi for _, (lo, hi) in sc.gear[m]["stats"]]  # noqa: E731
     snap = sc.debuffs
 
-    added = [min((m for m, e in sc.gear.items() if [k[0] for k, _ in e["stats"]] == [f"local_{x}_added_{t}_damage" for x in ("minimum", "maximum")]),
-                 key=lambda m: (len(m), m)) for t in ("cold", "fire", "lightning")]
+    # The largest added damage of each type, so that the hit is not lost in the armour reduction cap.
+    added = [max((m for m, e in sc.gear.items() if [k for k, _ in e["stats"]] == [f"attack_{x}_added_{t}_damage" for x in ("minimum", "maximum")]),
+                 key=lambda m: (sum(top(m)), m)) for t in ("physical", "cold", "fire", "lightning", "chaos")]
 
     def build(skill, mods=(), nodes=(), supports=(), level=20, weapon=MACE):
         items = [] if weapon is None else [{"slot": "Weapon 1", "base_id": weapon, "mods": [{"mod_id": m, "values": top(m)} for m in (*added, *mods)]}]
@@ -84,7 +90,7 @@ def run(sc, enemy):
         ttd = [x.survival["time_to_death"] if x.survival else None for x in (a, b)]
         used = any(c[1] == stat for c in b.consumed)
         return {"status": "scored", "dps": [str(a.dps), str(b.dps)], "time_to_death": ttd, "consumed": used,
-                "moved": a.dps != b.dps or ttd[0] != ttd[1], "digest": b.digest}
+                "moved": differs(a.dps, b.dps) or differs(*ttd), "digest": b.digest}
 
     out = {"stats": {}, "supports": {}, "skills": {}}
     for stat in {**model.claims(), **model.declared_claims()}:
@@ -104,7 +110,8 @@ def run(sc, enemy):
                     break
             if best.get("moved"):
                 break
-        for row in held[:1] if not best.get("moved") else ():  # only a skill or a support holds it: its own row
+        held += [("support:declared", stat, 30)]
+        for row in held[:1] if not best.get("moved") else ():  # no mod or node holds it: the row of a skill or a support
             for skill in (ATTACK, SPELL):
                 got = {"carrier": f"row of {row[0]}", "skill": skill, **pair(stat, build(skill), build(skill), needs(stat), [row])}
                 if best["status"] == "no carrier" or got.get("moved"):
@@ -125,6 +132,8 @@ def run(sc, enemy):
     for effect in sorted({r["effect_id"] for r in snap["skills"]}):
         tries = [(w, sc.score_debuffs(build(effect, weapon=w), enemy, model.Scenario("rare"))) for w in WEAPONS]
         weapon, got = next((t for t in tries if t[1].status == "scored"), tries[0])
+        if got.status != "scored":  # the reason of each weapon
+            got = replace(got, reasons=tuple(sorted({t[1].reasons[-1] for t in tries})))
         out["skills"][effect] = {**rows_of(got), "weapon": (weapon or "none").rsplit("/", 1)[-1]}
     return out
 
@@ -148,7 +157,7 @@ def main(argv=None):
     for sid, v in out["supports"].items():
         print("support", sid, v.get("skill", ""), v["status"], v.get("moved"), *v.get("reasons", ()))
     for effect, v in out["skills"].items():
-        print("skill", effect, v["status"], [c[1] for c in v["consumed"]], *v["reasons"][-1:])
+        print("skill", effect, v["status"], [c[1] for c in v["consumed"]], *v["reasons"], sep=" | ")
     print(len(out["stats"]) - len(still), "of", len(out["stats"]), "claimed stats move the score")
     if args.json:
         args.json.write_text(json.dumps({"build": {"class": "Warrior", "level": 90, "skills": [ATTACK, SPELL], "enemy_level": 82, "rarity": "rare",

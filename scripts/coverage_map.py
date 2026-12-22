@@ -498,7 +498,7 @@ def classify_derived(stat, stats, texts, lex):
 
 
 def debuff_claims(kept):
-    """({stat id: (status, reader, reason)} of mods and passives, the same of skills, {(support, stat): ...}) of the opt-in enemy debuffs
+    """({stat id: (status, reader, reason)} of mods and passives, {(skill, stat): ...}, {(support, stat): ...}) of the opt-in enemy debuffs
     (`combat.debuffs`, `ClientScorer.score_debuffs`, #378). `kept` is the collection's "debuffs"."""
     from pob2opt.combat import debuffs
     own = {s: ("modeled", r, "") for s, r in debuffs.claims().items()}
@@ -691,8 +691,8 @@ def analyse(data, lex_version=2):
             elif kind == "hit" and stat in claims_delivery_skill and stat not in claims_skill:
                 st, (rd, why) = "partial", claims_delivery_skill[stat]
                 ufam = family_of(stat, words.get(stat, ""))[0]
-            elif kind == "hit" and stat in claims_debuff_skill and stat not in claims_skill:
-                st, rd, why = claims_debuff_skill[stat]
+            elif kind == "hit" and (s["id"], stat) in claims_debuff_skill and stat not in claims_skill:
+                st, rd, why = claims_debuff_skill[s["id"], stat]
                 ufam = family_of(stat, words.get(stat, ""))[0]
             elif kind == "hit":
                 st, rd, why = classify_skill_stat(stat, claims_skill)

@@ -461,12 +461,18 @@ PARTIAL = {
     "physical_damage_taken_+%_while_moving": "read by the defence model only when the build declares 'while moving'",
     "physical_damage_taken_+%_per_rage": "read by the defence model only with a declared Rage count",
 }
+PARTIAL.update({s: "needs the player's block chance, which only the opt-in defence stats give" for s, (role, _) in VOCAB.items()
+                if role.startswith("intimidate_block")})
 PARTIAL.update({s: "damage taken needs two opt-ins (round3 and defence_stats), and from_client cannot build a scorer with both (#378 notes)" for s in DAMAGE_TAKEN})
 PARTIAL.update({s: {"attack": "scoped to one skill kind: attacks", "spell": "scoped to one skill kind: spells",
                     "local": "scoped to one skill kind: attacks with this weapon"}[scope]
                 for s, (_, scope) in VOCAB.items() if scope in ("attack", "spell", "local") and s not in PARTIAL})
 # Supports whose skills the scorer cannot score.
-SUPPORT_PARTIAL = {"SupportExposingCryPlayer": "supports Warcries only, and no Warcry is scored as a hit"}
+SUPPORT_PARTIAL = {"SupportExposingCryPlayer": "supports Warcries only, and no Warcry is scored as a hit",
+                   "SupportStyrnsFerocity": "supports shield attacks only, and the hit model scores no shield skill"}
+# The skills holding these stats that the hit model scores with some weapon (scripts/check_debuffs_score.py). It refuses the others.
+SCORED_SKILLS = ("ArmourBreakerPlayer", "RedirectionPlayer")
+SKILL_REFUSED = "the hit model refuses this skill with every weapon tried (docs/evidence/enemy-debuffs/real-score.json)"
 # Vocabulary only a scenario input turns on.
 DECLARED = tuple(CONDITION)
 # Support effects are scored from the vocabulary when every one of their stats is in it (`catalog.debuffs` snapshot `supports`).
@@ -493,8 +499,11 @@ def partial_claims():
 
 
 def held(snapshot):
-    """What the coverage map keeps of the snapshot: {"skills": stats some skill holds, "supports": {support effect id: its stats}}."""
-    return {"skills": sorted({s for r in snapshot["skills"] for s in r["stats"]}),
+    """What the coverage map keeps of the snapshot: {"skills": {effect id: its stats}, "supports": {support effect id: its stats}}."""
+    skills = {}
+    for r in snapshot["skills"]:
+        skills.setdefault(r["effect_id"], set()).update(r["stats"])
+    return {"skills": {e: sorted(v) for e, v in sorted(skills.items())},
             "supports": {e: sorted(row["stats"]) for e, row in snapshot["supports"].items()}}
 
 
@@ -503,8 +512,9 @@ def _status(stat):
 
 
 def skill_claims(kept):
-    """{stat id: (status, reader, reason)} of the vocabulary stats of skills. A stat that needs a scenario input is not claimed."""
-    return {s: _status(s) for s in (kept or {}).get("skills", ()) if s in VOCAB and s not in DECLARED}
+    """{(effect id, stat id): (status, reader, reason)} of the vocabulary stats of skills. A stat that needs a scenario input is not claimed."""
+    return {(e, s): _status(s) if e in SCORED_SKILLS else ("partial", READER, SKILL_REFUSED)
+            for e, stats in (kept or {}).get("skills", {}).items() for s in stats if s in VOCAB and s not in DECLARED}
 
 
 def support_claims(kept):

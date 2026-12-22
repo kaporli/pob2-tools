@@ -253,3 +253,32 @@ def test_every_claimed_stat_moves_the_score(stat):
         assert "intimidated" in dims((stat, 4000), block=0.3)[0]
         return
     assert moved(stat, role, scope)
+
+
+# ---- the coverage claims
+
+def test_the_claims_are_disjoint_and_say_why_they_are_partial():
+    modeled, declared, partial = model.claims(), model.declared_claims(), model.partial_claims()
+    assert not set(modeled) & set(partial) and not set(modeled) & set(declared) and not set(partial) & set(declared)
+    assert all(why for _, why in partial.values())
+    scoped = {s for s, (_, scope) in catalog.VOCAB.items() if scope in ("attack", "spell", "local")}
+    assert scoped <= set(partial) and {"permanently_intimidate_enemy_on_block", "physical_damage_taken_+%"} <= set(partial)
+
+
+def test_a_skill_the_hit_model_refuses_is_partial():
+    kept = model.held(SNAP)
+    skills, supports = model.skill_claims(kept), model.support_claims(kept)
+    assert skills["ArmourBreakerPlayer", "apply_X_armour_break_on_hit"][0] == "modeled"
+    assert skills["PrimalStrikesPlayer", "all_exposure_on_hit_magnitude"][0] == "partial"
+    assert supports["SupportArmourDemolisherPlayer", "support_increased_armour_break_armour_break_amount_+%_final"][0] == "modeled"
+    assert supports["SupportMaimPlayer", "maim_on_hit_%"][0] == "partial"
+    assert supports["SupportExposingCryPlayer", "all_exposure_on_hit_for_duration_ms"][0] == "partial"
+    assert model.skill_claims(None) == model.support_claims(None) == {}
+
+
+def test_the_real_client_run_moved_every_claimed_stat():
+    real = json.loads((ROOT / "docs" / "evidence" / "enemy-debuffs" / "real-score.json").read_text(encoding="utf-8"))
+    assert set(real["stats"]) == {*model.claims(), *model.declared_claims()} and all(v["moved"] for v in real["stats"].values())
+    scored = {e for e, v in real["skills"].items() if v["status"] == "scored" and v["consumed"]}
+    assert scored == set(model.SCORED_SKILLS)
+    assert {e for e, v in real["supports"].items() if v["status"] != "scored"} == set(model.SUPPORT_PARTIAL)
