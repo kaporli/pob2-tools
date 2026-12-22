@@ -1,0 +1,46 @@
+"""What the coverage map counts for the gem level model (#373)."""
+import json
+
+import pytest
+
+from pob2opt.catalog.gem_levels import PINNED_HASH
+from pob2opt.combat import gem_levels as gl
+from pob2opt.evaluation import gem_claims as gc
+
+REC = {
+    "stats": {"spell": {"gems": 9, "scored": 3, "by": {"main skill": 3}}, "trap": {"gems": 4, "scored": 2, "by": {"deployed skill": 2}},
+              "mark": {"gems": 4, "scored": 0, "by": {}}, "bow": {"gems": 0, "scored": 0, "by": {}},
+              gl.CORRUPTED: {"gems": 9, "scored": 3, "by": {"main skill": 3}}, gl.JEWEL_LEVEL: {"gems": 2, "scored": 1, "by": {"main skill": 1}},
+              "supported_fire": {"gems": 3, "scored": 1, "by": {"main skill": 1}}, gc.MINION: {"gems": 6, "scored": 1, "by": {"main skill": 1}}},
+    "quality": {"a": {"gems": 5, "scored": 2, "read": True}, "b": {"gems": 7, "scored": 6, "read": False}},
+    "supports": {"SupFire": ["supported_fire"], "SupMinion": [gc.MINION], "SupAll": [gl.SUPPORT_QUALITY]},
+    "grants": {"node/1": [["A", "modeled", ""]], "mod/M": [["A", "declared", ""]], "node/2": [["B", "", "no hit"]],
+               "base/x": [["A", "modeled", ""], ["B", "", "no hit"]], "node/3": [["T", "deployed", ""]]}}
+
+
+def test_stats_count_by_how_their_gems_are_scored():
+    got = {k: v[0] for k, v in gc.stat_claims(REC).items()}
+    assert got["spell"] == "modeled" and got["trap"] == got["mark"] == "partial" and "bow" not in got and "supported_fire" not in got
+    assert got[gl.CORRUPTED] == "modeled_declared"  # the build record does not say which gems are corrupted
+    assert got[gl.JEWEL_LEVEL] == got[gl.JEWEL_SKILL] == got[gl.LINEAGE] == "modeled"
+    assert got[gl.QUALITY] == "partial" and "2 scored gems (of 12" in gc.stat_claims(REC)[gl.QUALITY][2]
+
+
+def test_supports_and_grants():
+    sup = gc.support_claims(REC)
+    assert sup["SupFire"]["supported_fire"][0] == "modeled"
+    assert sup["SupMinion"][gc.MINION][0] == sup["SupAll"][gl.SUPPORT_QUALITY][0] == "partial"
+    assert {k: v[0] for k, v in gc.grant_claims(REC).items()} == {
+        "node/1": "modeled", "mod/M": "modeled_declared", "node/2": "missing", "base/x": "partial", "node/3": "partial"}
+
+
+def test_a_record_of_another_snapshot_is_refused(tmp_path):
+    f = tmp_path / "reach.json"
+    f.write_text(json.dumps({"pins": {"gems": "0"}}), encoding="utf-8")
+    with pytest.raises(ValueError):
+        gc.load(f)
+
+
+def test_the_committed_record_is_current():
+    rec = gc.load()
+    assert rec["pins"]["gems"] == PINNED_HASH and gc.stat_claims(rec)["spell_skill_gem_level_+"][0] == "modeled"
