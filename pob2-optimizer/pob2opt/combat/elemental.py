@@ -20,6 +20,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from fractions import Fraction
 
+from . import support_stats
 from .ailments import TYPES, HitInput  # noqa: F401  (HitInput is the hit the scorer builds for every ailment model)
 
 MODEL = ("engine model choice: expected value over the hit and crit chance; hits arrive at a steady rate; the strongest instance of a "
@@ -85,6 +86,7 @@ class Inputs:
         self.consumed = []
         self.feeds = {}
         self.skipped = []
+        support_stats.neutral(self, "elemental")  # #379: what only supports carry
 
 
 def read_stats(rows):
@@ -130,6 +132,7 @@ def read_stats(rows):
             out.can[target[0]].add(target[1])
         out.consumed.append((source, stat, value))
         out.feeds[(source, stat, value)] = ("electrocute",) if role in ("enable", "taken") else names if role != "can" else (target[0],)
+    support_stats.apply("elemental", out, rows)
     return out
 
 
@@ -138,7 +141,7 @@ def used(inp, applied):
     keep, drop = [], list(inp.skipped)
     for row in inp.consumed:
         feeds = inp.feeds[row]
-        if any(f in applied for f in feeds):
+        if any(f in applied or f == support_stats.ALWAYS for f in feeds):
             keep.append(row)
         else:
             drop.append((*row, "feeds " + ", ".join(feeds) + ": not inflicted"))
@@ -198,6 +201,9 @@ def shock(snapshot, inp, hit, scenario):
     types = _types(("lightning",), inp, "shock")
     avg = _average(hit, types)
     always = inp.always["shock"]
+    if "shock" in inp.cannot:
+        out.update(reason="a support stops the skill from inflicting it", chance_per_hit=Fraction(0), damage_taken_multiplier=Fraction(1))
+        return out
     if avg <= 0 and not always:
         out.update(reason="no lightning damage", chance_per_hit=Fraction(0), damage_taken_multiplier=Fraction(1))
         return out
@@ -206,6 +212,7 @@ def shock(snapshot, inp, hit, scenario):
     mult = Fraction(c["ShockChanceMultiplier"])
     base, inc = Fraction(inp.chance_base["shock"]), Fraction(inp.chance_inc["shock"])
     more = 1 + Fraction(r["drenched_shock_more_percent"], 100) if scenario.drenched else Fraction(1)
+    more *= inp.chance_more["shock"]
 
     def chance(dmg):
         return Fraction(100) if always else min(Fraction(100), (dmg * mult / thr + base) * (100 + inc) / 100 * more)
@@ -216,8 +223,8 @@ def shock(snapshot, inp, hit, scenario):
     if p <= 0:
         out.update(reason="no chance to inflict", damage_taken_multiplier=Fraction(1))
         return out
-    duration = Fraction(c["BaseShockDuration"]) * max(Fraction(100 + inp.duration_inc["shock"], 100), Fraction(0))
-    magnitude = max(Fraction(c["BaseShockMagnitude"]) * max(Fraction(100 + inp.effect_inc["shock"], 100), Fraction(0)),
+    duration = Fraction(c["BaseShockDuration"]) * max(Fraction(100 + inp.duration_inc["shock"], 100), Fraction(0)) * inp.duration_more["shock"]
+    magnitude = max(Fraction(c["BaseShockMagnitude"]) * max(Fraction(100 + inp.effect_inc["shock"], 100), Fraction(0)) * inp.effect_more["shock"],
                     Fraction(inp.min_effect["shock"]))
     n = hit.hit * hit.rate * duration
     uptime, _ = strongest([(p, magnitude)], n)
@@ -233,12 +240,15 @@ def chill(snapshot, inp, hit, scenario):
     out = {"ailment": "chill", "applies": False}
     types = _types(("cold",), inp, "chill")
     avg = _average(hit, types)
+    if "chill" in inp.cannot:
+        out.update(reason="a support stops the skill from inflicting it", action_speed_factor=Fraction(1))
+        return out
     if avg <= 0:
         out.update(reason="no cold damage", action_speed_factor=Fraction(1))
         return out
     thr = _threshold(snapshot["ailment_threshold"], scenario.enemy_level, "Ailment Threshold")
     thr = Fraction(thr) * (1 + sum((Fraction(v) for _, v in scenario.threshold_inc), Fraction(0)) / 100)
-    eff = max(Fraction(100 + inp.effect_inc["chill"], 100), Fraction(0))
+    eff = max(Fraction(100 + inp.effect_inc["chill"], 100), Fraction(0)) * inp.effect_more["chill"]
     floor_stat = Fraction(inp.min_effect["chill"])
     minimum = Fraction(r["chill_minimum_percent"])
     maximum = Fraction(c["ChillMaxEffect"])
@@ -254,7 +264,7 @@ def chill(snapshot, inp, hit, scenario):
         out.update(reason="chill smaller than the minimum is ignored", action_speed_factor=Fraction(1),
                    threshold_needed_for_minimum=avg * Fraction(c["ChillEffectMultiplier"]) * eff / minimum)
         return out
-    duration = Fraction(c["BaseChillDuration"]) * max(Fraction(100 + inp.duration_inc["chill"], 100), Fraction(0))
+    duration = Fraction(c["BaseChillDuration"]) * max(Fraction(100 + inp.duration_inc["chill"], 100), Fraction(0)) * inp.duration_more["chill"]
     n = hit.hit * hit.rate * duration
     uptime, average = strongest([(1 - hit.crit, mn), (hit.crit, mc)], n)
     slow, less = slow_effect(snapshot, average, scenario)
@@ -282,6 +292,9 @@ def _buildup(name, snapshot, inp, hit, scenario, chill_uptime):
     """Freeze or electrocute: buildup per hit, hits to fill, duration, time out of action. A dict."""
     c, r = snapshot["constants"], snapshot["rules"]
     out = {"ailment": name, "applies": False}
+    if name in inp.cannot:
+        out.update(reason="a support stops the skill from inflicting it", downtime=Fraction(0))
+        return out
     if name == "freeze":
         types = _types(("cold",), inp, "freeze")
     elif "all" in inp.enable:
@@ -301,7 +314,7 @@ def _buildup(name, snapshot, inp, hit, scenario, chill_uptime):
     cond = Fraction(0)
     if name == "freeze" and inp.cond_buildup["freeze"]:
         cond = inp.cond_buildup["freeze"] * chill_uptime   # while the target is chilled: weighted by the time it is
-    more = Fraction(1)
+    more = inp.chance_more[name]
     for m in (inp.buildup_more["freeze"] if name == "freeze" else ()):
         more *= Fraction(100 + m, 100)
     if name == "freeze" and scenario.drenched:
@@ -317,7 +330,7 @@ def _buildup(name, snapshot, inp, hit, scenario, chill_uptime):
         expl_per_s += buildup * rate
         expl_rows.append({"label": lbl, "damage": dmg, "buildup_percent": buildup, "per_second": rate})
     duration_base = Fraction(c["FreezeDuration"]) if name == "freeze" else Fraction(c["ElectrocuteDuration"], 1000)
-    duration = duration_base * max(Fraction(100 + inp.duration_inc[name], 100), Fraction(0))
+    duration = duration_base * max(Fraction(100 + inp.duration_inc[name], 100), Fraction(0)) * inp.duration_more[name]
     per_s = mean * landing + expl_per_s
     out.update(source_types=list(types), source_average=avg, poise_threshold=poise, scale=scale, buildup_per_hit_percent=mean,
                buildup_on_hit_percent=avg * per_damage, buildup_on_crit_percent=avg * hit.crit_multiplier * per_damage,

@@ -80,6 +80,7 @@ class HitRequest:
     # tags_required, keywords_required) judged with the character's rows. The deployables model gives the totem and trap damage rows.
     extra_rows: tuple = ()
     stored_add: int = 0  # #353, opt-in: cooldown uses added (`combat.skill_timing_mods`)
+    support_effects: object = None  # #379, opt-in: a `combat.support_effects.HitEffects` (needs round3). None changes nothing
 
 
 @dataclass(frozen=True)
@@ -639,6 +640,11 @@ class DamageReplay:
                 ks = keystones_catalog.read(self._keystones, char.rows)
                 char.rows = ks.rows
                 char.partial = list(char.partial) + ks.partial
+            if req.support_effects is not None:
+                if not self._round3 or self._rule not in _V5:
+                    raise ValueError("support effects need round3 and the typed-hit/8 snapshots")
+                char.rows = list(char.rows) + [dict(r) for r in req.support_effects.rows]
+                char.refused = list(char.refused) + list(req.support_effects.unread)
             if self._round3:
                 r3 = round3_module.take(char.rows, self._tags[req.skill], "Attack" in self._tags[req.skill], req.conditions,
                                         req.counts, req.choices, req.enemy_states)
@@ -744,6 +750,9 @@ class DamageReplay:
             if req.buffs.enemy:
                 req = replace(req, enemy=buffs_module.apply_enemy(req.enemy, req.buffs.enemy))
         support_rows = support_rows + [dict(r) for r in req.extra_rows]
+        effects = req.support_effects
+        if effects is not None:
+            cost_pct = cost_pct * Fraction(effects.cost_pct) / 100
         if self._typed:
             key = req.skill, req.level
             meta = self._meta[key]
@@ -765,7 +774,7 @@ class DamageReplay:
                 mods = modifiers.bucket(char.rows + support_rows, scope if scope is not None else self._tags[req.skill], attack,
                                         modifiers.local_accuracy_row(block) if local else (),
                                         tuple(char.local), self.weapon_flags(weapon, attack), req.conditions, req.counts,
-                                        ks, self._v4_supports)
+                                        ks, self._v4_supports or effects is not None, effects is not None)
                 if r3 is not None:
                     mods.applied += r3.applied
                     mods.unapplied += r3.unapplied
@@ -813,6 +822,13 @@ class DamageReplay:
                     if not ranges:
                         raise ValueError("no fire damage after Avatar of Fire")
                 character["conversion"] = tuple(conv_mods)
+            if effects is not None and (effects.no_damage or effects.max_more):
+                ranges = {t: r for t, r in ranges.items() if t not in effects.no_damage}
+                if not ranges:
+                    raise ValueError("a support leaves the skill no damage")
+                for t, more in effects.max_more:
+                    if t in ranges:
+                        ranges[t] = (ranges[t][0], ranges[t][1] * Fraction(100 + more, 100))
             # A base damage hit always hits (client stat global_always_hit): the crit input is the spell one, which has no accuracy.
             crit = (self._crit_input(req, attack and not req.base_damage, weapon, mods, weapon_crit, char.rows if char else ())
                     if self._crit else None)
@@ -848,7 +864,8 @@ class DamageReplay:
                 raise ValueError("speed must stay a positive whole percent")
             speed = speed * factor // 100
         timed = TimedRequest(action, req.level, "attack" if attack else "cast", weapon_us,
-                             speed, req.recovery_pct, req.drain_during_action, cost_mult, req.charges, cost_pct, req.stored_add)
+                             speed, req.recovery_pct, req.drain_during_action, cost_mult, req.charges, cost_pct, req.stored_add,
+                             effects.cooldown if effects is not None else ())
         return timed, hit
 
     def weapon_implicit_stats(self, weapon_id):

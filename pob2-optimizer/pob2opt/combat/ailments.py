@@ -15,6 +15,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from fractions import Fraction
 
+from . import support_stats
+
 AILMENTS = ("ignite", "bleed", "poison")
 TYPES = ("physical", "fire", "cold", "lightning", "chaos")
 DAMAGE_TYPE = {"ignite": "fire", "bleed": "physical", "poison": "chaos"}
@@ -96,6 +98,7 @@ class Inputs:
         self.consumed = []  # (source, stat, value)
         self.feeds = {}     # (source, stat, value) -> the ailments (or "dot") the stat changes
         self.skipped = []   # (source, stat, value, reason): a vocabulary stat that does not apply here
+        support_stats.neutral(self, "ailments")  # #379: what only supports carry
 
 
 def read_stats(snapshot, stats, attack, spell, conditions=frozenset(), melee=False):
@@ -163,6 +166,7 @@ def read_stats(snapshot, stats, attack, spell, conditions=frozenset(), melee=Fal
         out.feeds[(source, stat, value)] = ("dot",) if role.startswith("dot_inc") else (
             (target,) if role == "chance" else
         ("decay",) if role.startswith("decay") else target if role in ("chance_inc", "magnitude_inc", "duration_inc", "faster") else (target[0],))
+    support_stats.apply("ailments", out, stats)
     return out
 
 
@@ -172,7 +176,7 @@ def used(inp, applied, dot):
     keep, drop = [], list(inp.skipped)
     for row in inp.consumed:
         feeds = inp.feeds[row]
-        if any(f == "dot" and dot or f in applied for f in feeds):
+        if any(f == "dot" and dot or f in applied or f == support_stats.ALWAYS for f in feeds):
             keep.append(row)
         else:
             drop.append((*row, "feeds " + ", ".join(feeds) + ": " + ("no damage over time skill" if feeds == ("dot",) else "not inflicted")))
@@ -259,7 +263,11 @@ def ailment(name, snapshot, inp, hit, scenario, enemy, rules):
         out.update(chance_on_hit=Fraction(0), chance_on_crit=Fraction(0), chance_per_hit=Fraction(0), dps=Fraction(0),
                    reason="no source damage")
         return out
-    base, inc = Fraction(inp.chance[name]), Fraction(inp.chance_inc)
+    if name in inp.cannot:
+        out.update(chance_on_hit=Fraction(0), chance_on_crit=Fraction(0), chance_per_hit=Fraction(0), dps=Fraction(0),
+                   reason="a support stops the skill from inflicting it")
+        return out
+    base, inc = Fraction(inp.chance[inp.chance_from.get(name, name)]), Fraction(inp.chance_inc)
     mult = hit.crit_multiplier
     avg, avg_crit = (lo + hi) / 2, (lo + hi) / 2 * mult
     if name == "ignite":
@@ -268,6 +276,7 @@ def ailment(name, snapshot, inp, hit, scenario, enemy, rules):
         threshold = _threshold(snapshot, scenario.enemy_level)
         flam = Fraction(c["IgniteChanceMultiplier"], threshold)
         ch, cr = (avg * flam + base) * (100 + inc) / 100, (avg_crit * flam + base) * (100 + inc) / 100
+        ch, cr = ch * inp.chance_more[name], cr * inp.chance_more[name]
         # Flammability of earlier hits lasts its own duration and adds to the chance of the next hit.
         mean = ch * (1 - hit.crit) + cr * hit.crit
         carry = mean * max(hit.hit * hit.rate * r["flammability_duration"] - 1, Fraction(0))
@@ -275,7 +284,7 @@ def ailment(name, snapshot, inp, hit, scenario, enemy, rules):
         out["flammability_threshold"] = threshold
         out["flammability_carried_percent"] = carry
     else:
-        ch = cr = base * (100 + inc) / 100
+        ch = cr = base * (100 + inc) / 100 * inp.chance_more[name]
     # "Hits can apply Poison more than once" (engine model choice: poison chance above 100 percent applies that many per hit, in expectation)
     cap = Fraction(10 ** 9) if (name == "poison" and inp.multi) else Fraction(100)
     ch, cr = min(ch, cap), min(cr, cap)
@@ -285,7 +294,7 @@ def ailment(name, snapshot, inp, hit, scenario, enemy, rules):
         out.update(reason="no chance to inflict", dps=Fraction(0))
         return out
     faster = Fraction(100 + inp.faster[name], 100)
-    duration = (Fraction(c[DURATION_CONSTANT[name]]) * max(Fraction(100 + inp.duration_inc[name], 100), Fraction(0)) / faster)
+    duration = (Fraction(c[DURATION_CONSTANT[name]]) * max(Fraction(100 + inp.duration_inc[name], 100), Fraction(0)) * inp.duration_more[name] / faster)
     concurrent = hit.hit * p * hit.rate * duration
     limit, limit_basis = _stack_limit(name, inp, scenario)
     if limit is None:
@@ -300,7 +309,7 @@ def ailment(name, snapshot, inp, hit, scenario, enemy, rules):
     fh, fc = ch * (1 - crit_present), cr * crit_present
     lo_v, hi_v = lo + (hi - lo) * roll, (lo + (hi - lo) * roll) * mult
     source = (lo_v * fh + hi_v * fc) / (fh + fc)
-    magnitude = Fraction(100 + inp.magnitude_inc[name], 100)
+    magnitude = Fraction(100 + inp.magnitude_inc[name], 100) * inp.effect_more[name]
     per_s = Fraction(c[PERCENT_CONSTANT[name]], 6000) * magnitude
     moving = name == "bleed" and scenario.moving
     if moving:
@@ -326,7 +335,7 @@ def skill_dot(row, inp, scenario, enemy, rules, spell, snapshot):
         inc = inp.dot_inc[t] + inp.dot_inc["all"] + inp.hit_inc[t] + inp.hit_inc["all"]
         spell_inc = inp.spell_inc if row["spell_modifiers_apply"] and spell else 0
         eff, res = enemy_multiplier(t, enemy, rules, taken)
-        dps = Fraction(per_minute, 60) * Fraction(100 + inc + spell_inc, 100) * eff
+        dps = Fraction(per_minute, 60) * Fraction(100 + inc + spell_inc, 100) * inp.dot_more * eff
         items.append({"effect_id": row["effect_id"], "level": row["level"], "part": row["part"], "type": t,
                       "per_minute": per_minute, "increased_percent": inc, "spell_increased_percent": spell_inc,
                       "resistance": res, "damage_taken_percent": taken, "enemy_multiplier": eff, "dps": dps})

@@ -28,6 +28,7 @@ class TimedRequest:
     charges: object = None  # #298, opt-in: a combat.charges.ChargeMethod; needed by (and only valid for) a ConsumesCharges skill
     cost_pct: object = 100  # support catalog v4: the supports' cost multipliers as a percent (int or Fraction, above 0); 100 changes nothing
     stored_add: int = 0  # #353, opt-in: cooldown uses added to a skill that has a cooldown (`combat.skill_timing_mods`)
+    cooldown: tuple = ()  # #379, opt-in: (ms, stored uses) a support gives to a skill without a cooldown
 
 
 @dataclass(frozen=True)
@@ -194,6 +195,10 @@ class TimedReplay:
         row = self._timing[key]
         if type(request.stored_add) is not int or request.stored_add < 0:
             raise ValueError("invalid added cooldown uses")
+        if request.cooldown:
+            if row["cooldown_us"] > 0:
+                raise ValueError("a support gives a cooldown to a skill that has one")
+            row = {**row, "cooldown_us": request.cooldown[0] * 1000, "stored_uses": request.cooldown[1]}
         if request.stored_add and row["cooldown_us"] > 0:
             row = {**row, "stored_uses": row["stored_uses"] + request.stored_add}
         duration, cooldown, uses = resolve(row, request.kind, request.weapon_us, request.speed_pct, request.recovery_pct)

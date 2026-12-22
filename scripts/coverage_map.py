@@ -359,6 +359,23 @@ def aura_collect(install, tools):
     return aura_effects.skill_routes(skill_buffs.capture(install, tools), aura_catalog.capture(install, tools), tuple(leech.VOCAB))
 
 
+def support_effect_claims(refusals, supports):
+    """(reader, {effect id: {stat: (status, reason)}}) of the supports' stats the opt-in support effects (`combat.support_effects`,
+    `ClientScorer.score_supported`, #379) consume. `refusals` is the collection's "support_effects": {effect id: why the plan refuses a build
+    with the support, or ""}; a refused support claims nothing."""
+    from pob2opt.combat import support_effects
+    refusals = refusals or {}
+    got = {s["id"]: {x: support_effects.claim(s["id"], x, refusals[s["id"]], s["stats"]) for x in s["stats"]} for s in supports if s["id"] in refusals}
+    return support_effects.READER, {k: {x: c for x, c in v.items() if c} for k, v in got.items()}
+
+
+def support_collect(install, tools):
+    """{effect id: why the support effects plan refuses a build with the support, or ""} from the live client."""
+    from pob2opt.catalog import support_effects as support_catalog
+    from pob2opt.combat import support_effects
+    return support_effects.refusals(support_catalog.capture(install, tools))
+
+
 def itemprop_claims(stats):
     """{stat id: (status, reader, reason)} the opt-in item properties (`catalog.item_properties`, #352) consume. `stats` is the
     collection's {stat: {"row", "entry"}}. A stat is modeled when a scorer path reads it (rows applied by a consumer, a local weapon
@@ -587,6 +604,7 @@ def analyse(data, lex_version=2):
     stun_modeled, stun_partial = stun_claims()
     claims_wrath = wrath_claims()
     claims_trigger = trigger_claims()
+    support_reader, claims_support = support_effect_claims(data.get("support_effects"), data["supports"])
     keystone = data["keystones"]
     units, entities = [], []
     memo = {}
@@ -717,6 +735,7 @@ def analyse(data, lex_version=2):
     # buckets and are not modeled: none is claimed provably irrelevant to every scored outcome.
     for s in data["supports"]:
         per = []
+        own_claims = claims_support.get(s["id"], {})
         in_build = s["modeled"] or any(kind == "modeled" for kind, _ in s["stats"].values())
         for stat, (kind, why) in s["stats"].items():
             st = kind if kind in SUPPORT_BUCKETS else "modeled" if kind == "modeled" else "missing"
@@ -737,20 +756,24 @@ def analyse(data, lex_version=2):
                 st = "modeled" if stat in claims_charge and in_build else "partial"
             elif delivered:
                 st = "partial"  # read by the opt-in delivery model through geometry.skill_geometry(supports=), only in a case
+            own = own_claims.get(stat) if st != "modeled" and not claimed else None
+            own = own if st != "partial" or delivered or own and own[0] == "modeled" else None
+            if own:  # read by the opt-in support effects (`score_supported`, #379)
+                (st, own_why), charged, delivered = own, False, False
             per.append(st)
-            reader = ("combat/deployables.py (opt-in deployables model)" if stat in dep["support_stats"]
+            reader = (support_reader if own else "combat/deployables.py (opt-in deployables model)" if stat in dep["support_stats"]
                       else (claims_charge.get(stat) or claims_charge_partial[stat][0]) if charged
                       else claims_delivery_support[stat][0] if delivered
                       else TRIGGER_READER if claimed else "support catalog v4")
             units.append({"category": "supports", "entity": s["id"], "group": "support", "stat": stat, "status": st,
                           "reader": reader if st in ("modeled", "partial") else "",
-                          "reason": "" if st == "modeled" else (f"{st}: counted apart, not applied" if st in SUPPORT_BUCKETS
+                          "reason": "" if st == "modeled" else (own_why if own else f"{st}: counted apart, not applied" if st in SUPPORT_BUCKETS
                                                                 else (claims_charge_partial[stat][1] if stat in claims_charge_partial
                                                                       else DECLARED_SUPPORT) if charged
                                                                 else claims_delivery_support[stat][1] if delivered
                                                                 else trig_why if claimed else (why or kind)),
                           "family": family_of(stat, words.get(stat, ""))[0]})
-        if s["modeled"] and all(p == "modeled" for p in per):
+        if (s["modeled"] or per and own_claims) and all(p == "modeled" for p in per):
             status, reason = "modeled", ""
         else:
             status = "partial" if ("modeled" in per or "partial" in per) else "missing"
@@ -1033,7 +1056,8 @@ def collect(install, tools):
     text_stats = {s: {"row": client["stats"].get(s), "entry": client_sup["text"].get(s), "base": client["text"].get(s)} for s in wanted}
     return {"schema": SCHEMA, "pins": pins, "excluded_mod_domains": {str(k): v for k, v in sorted(excluded.items())},
             "triggers": triggers.modeled(got["triggers"]), "stats": text_stats, "skills": skills, "supports": supports, "mods": mods,
-            "nodes": nodes, "keystones": ks, "deployables": deployed, "auras": aura_collect(install, tools)}
+            "nodes": nodes, "keystones": ks, "deployables": deployed, "auras": aura_collect(install, tools),
+            "support_effects": support_collect(install, tools)}
 
 
 def pinned(data):
