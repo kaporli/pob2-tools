@@ -91,6 +91,7 @@ class Build:
     always_hit: bool = False  # #329, opt-in (`score_triggered`): `HitRequest.always_hit`
     extra_gain: tuple = ()  # #329, opt-in (`score_empowered`): `HitRequest.extra_gain`
     hands: tuple = ()  # opt-in dual wield: the weapon slots a strike alternates between, e.g. ("Weapon 1", "Weapon 2"); see `_score_hands`
+    extra_gain: tuple = ()  # #368 (`score_warcry`): ((conversion row name, percent), ...) gain-as rows of the hit, as a buff's gain joins it
 
 
 @dataclass(frozen=True)
@@ -554,6 +555,20 @@ class ClientScorer:
         effect id. See `evaluation.deployed_score`."""
         from . import deployed_score
         return deployed_score.score_deployed(self, build, enemy, scenario)
+
+    curse_warcry = None  # #368 (opt-in): the catalog.curse_warcry/1 snapshot, set by `from_client` for a "curse_warcry" hash
+
+    def score_curses(self, build: Build, enemy: EnemyProfile, scenario=None):
+        """The score of `build` with the duration, activation delay, casting time and uptime of its curses and their enemy effects (#368, opt-in;
+        needs the curse and warcry and the skill buffs snapshots). See `evaluation.curse_warcry_score`."""
+        from . import curse_warcry_score
+        return curse_warcry_score.score_curses(self, build, enemy, scenario)
+
+    def score_warcry(self, build: Build, enemy: EnemyProfile, scenario):
+        """The score of `build` with a warcry it uses: Power counted in the declared layout, empowered uses, warcry speed and cooldown and the
+        rotation (#368, opt-in; needs the curse and warcry snapshot). See `evaluation.curse_warcry_score`."""
+        from . import curse_warcry_score
+        return curse_warcry_score.score_warcry(self, build, enemy, scenario)
 
     def score_eclipse(self, build: Build, enemy: EnemyProfile, scenario):
         """The score of `build` weighted by its Eclipse uptime (#311, opt-in; needs the darkness snapshot). See `evaluation.eclipse_score`."""
@@ -1780,6 +1795,10 @@ class ClientScorer:
                 aura = aura_effects.resolve(self.auras, self.buffs, applied_buffs, tuple(LEECH_VOCAB), self._buff_uptimes(build))
             except ValueError as exc:
                 return self._finish(self._refused(["auras: " + str(exc)]))
+        if build.extra_gain:  # #368, opt-in: the warcry's gain-as of its empowered uses joins the hit as a buff's gain does
+            from ..combat import buffs as buffs_module
+            applied_buffs = (buffs_module.Applied(gain=tuple(build.extra_gain)) if applied_buffs is None
+                             else replace(applied_buffs, gain=tuple(applied_buffs.gain) + tuple(build.extra_gain)))
         request = self._request(build, enemy, counts, hand, applied_buffs, conditions)
         try:
             res = self.replay.run(Actor(MANA), [Target("target", 10 ** 12)], [request], WINDOW_US)
@@ -2140,6 +2159,7 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", cove
              + (("flasks",) if flasks_snap else ()) + (("stun",) if stun_snap else ()) + (("conditions",) if conditions_snap else ())
              + (("leech",) if leech_snap else ()))
     extra += tuple(k for k in ("dreamers_wrath", "granted", "spirit", "minions", "delivery", "skill_geometry", "auras") if k in hashes)  # #338, #351, #361, opt-in pins
+    extra += ("curse_warcry",) if "curse_warcry" in hashes else ()  # #368, opt-in pin
 
     pins = {k: hashes[k] for k in PIN_KEYS + extra}
     if support_wording:
@@ -2182,6 +2202,9 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", cove
         from ..combat import aura_effects
         scorer.auras = aura_catalog.load(aura_catalog.capture(install, tools), hashes["auras"])
         scorer.rule += aura_effects.SUFFIX
+    if "curse_warcry" in hashes:  # #368, opt-in: curse and warcry skills (`score_curses`, `score_warcry`)
+        from ..catalog import curse_warcry
+        scorer.curse_warcry = curse_warcry.load(curse_warcry.capture(install, tools), hashes["curse_warcry"])
     if "elemental" in hashes:  # #344, opt-in: shock, chill, freeze and electrocute (`score_elemental`)
         from ..catalog import elemental_ailments
         scorer.elemental = elemental_ailments.load(elemental_ailments.capture(install, tools), hashes["elemental"])
