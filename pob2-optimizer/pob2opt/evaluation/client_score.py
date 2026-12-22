@@ -18,6 +18,7 @@ from ..catalog import armour_bases, class_base, client_constants, gear, implicit
 from ..catalog import passives as passives_catalog
 from ..catalog.passives import DEFENCE_NAMES
 from ..combat import spirit as spirit_module, ailments as ailments_module, charges as charges_module, elemental as elemental_module, defence_taken, incoming, leech as leech_module, mana_model, modifiers
+from ..combat import client_rules
 from ..combat import flasks as flask_module, item_requirements
 from ..combat import stun as stun_module
 from ..combat.damage_replay import DamageReplay, HitRequest
@@ -426,6 +427,7 @@ def coverage_of(hit_lists, defence_lists, reward_ignored, defence_read=False):
     unapplied += [(s, st, "", 0, why) for s, st, why in sorted(reward_ignored)]
     all_refused = sorted({tuple(r) for r in list(refused) + list(d_refused)})
     all_partial = sorted({(s, tuple(st)) for s, st in list(partial) + list(d_partial)})
+    all_refused, all_partial = client_rules.settle(applied, all_refused, all_partial)  # #388: read by the other consumer
     unread = _unread(all_refused, all_partial)
     if defence_read:
         unread = {(src, st) for src, st in unread if not (
@@ -883,8 +885,13 @@ class ClientScorer:
             attack = "Attack" in self.replay.skill_tags(build.skill)
             landed = sum(p * o.charges["strikes"] * float(o.hit_pct) / 100 for p, o in zip(used, scored)) / cycle
             declared = scenario.counts.get("rage")
+            rage_facts = rage_module.facts_of(self.replay, self.weapons, build, scenario, stats, 1.0 / cycle)
+            refused = rage_module.refusal(stats, rage_facts)
+            if refused:
+                return UptimeScore(community, None, (), {}, (), (refused,), 0)
             rs = rage_module.state(stats, snap, landed, float(enemy.hit.hit_rate or 0) if scenario.enemy_hits else 0.0, attack,
-                                   probe["melee"], axe, None if declared is None else declared[0])
+                                   probe["melee"], axe, None if declared is None else declared[0],
+                                   rage_facts)
             effect = attack and not rs.druidic and rs.basis in ("sources", "declared")
             if effect:
                 weighted *= rs.expected_multiplier()
@@ -974,8 +981,13 @@ class ClientScorer:
             from ..combat import rage as rage_module
             axe = weapon is not None and weapon["class_id"] in ("One Hand Axe", "Two Hand Axe")
             declared = scenario.counts.get("rage")
+            rage_facts = rage_module.facts_of(self.replay, self.weapons, build, scenario, stats, float(base.rate))
+            refused = rage_module.refusal(stats, rage_facts)
+            if refused:
+                return UptimeScore(community, None, (), {}, (), (refused,), 0)
             rage_state = rage_module.state(stats, snap, rates["hit"].events, rates.get("hit_taken", up.NONE).events, attack,
-                                           probe["melee"], axe, None if declared is None else declared[0])
+                                           probe["melee"], axe, None if declared is None else declared[0],
+                                           rage_facts)
             states["rage"] = rage_state
         known = {}
         # Matching is verbatim: a counted row asks for the game's wording ("per Frenzy Charge") or, from a v3 support, its stat id words.
@@ -1894,7 +1906,7 @@ class ClientScorer:
         flags = d.get("keystones", {}).get("flags", ())
         # Mind Over Matter (#280, engine model choice): all damage left after energy shield is taken from Mana before Life.
         mom = "damage_from_mana_first" in flags
-        extra = d["mitigation"]["fields"] if defence else {}
+        extra = {**(d["mitigation"]["fields"] if defence else {}), **d.get("rolls", {})}
         pools = incoming.mitigated(
             incoming.Defences(life_pool, d["EnergyShield"], d["Armour"], d["Evasion"], resistances,
                               d.get("armour_elemental", 0), mana=d["Mana"] if mom else 0, mana_share=100 if mom else 0), **extra)
@@ -1919,6 +1931,8 @@ class ClientScorer:
                     "evasion": d["Evasion"], "resistances": resistances, "ehp": _sig(s.ehp), "hits": _sig(s.hits),
                     "total_hits": _sig(s.total_hits), "time_to_death": _sig(s.time_to_death), "survives": not s.dies_before,
                     "window_s": enemy.window_s}
+        if d.get("rolls"):  # #388: the evade cap and extra rolls, so a replay of these pools (evaluation.workloads) meets the same chance
+            survival["rolls"] = dict(d["rolls"])
         if flask_rep is not None:
             # #332: the hits-to-die search becomes a timeline with the average flask recovery (the same answer with none).
             rates = flask_rep["rates"]

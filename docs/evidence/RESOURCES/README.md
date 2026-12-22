@@ -37,8 +37,8 @@ Darkness gain stats and Firestorm's infused damage. `no_reference` lists them.
 
 ## Coverage
 
-From one cached collection, with the script of main 116ce3d and of this branch: overall 31.92% to 31.98% (9214 to 9233 of 28867), family
-"charges and resource economy" 26.01% to 27.67% (265 to 282 of 1019). `partial` 1421 to 1597. `modeled_declared` 230 to 218: 12 units whose
+From one cached collection, with the script of main df5cd8c and of this branch: overall 32.17% to 32.24% (9287 to 9306 of 28867), family
+"charges and resource economy" 26.10% to 27.77% (266 to 283 of 1019). `partial` 2138 to 2286. `modeled_declared` 263 to 251: 12 units whose
 Combo count or Infusion condition the user had to declare now get it from the model, 5 of them for every case (`modeled`), 7 only when the
 main skill itself consumes the Infusions (`partial`).
 
