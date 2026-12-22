@@ -1,10 +1,10 @@
 # Curses and warcries (#368)
 
-Spec: `docs/specs/curses-warcries.md`. Steam build 27491293. `catalog.curse_warcry/1` hash: see `snapshot` in `real-score.json`.
+Spec: `docs/specs/curses-warcries.md`. Steam build 27491293. `catalog.curse_warcry/2` hash: see `snapshot` in `real-score.json`.
 
 | File | What |
 |---|---|
-| `real-score.json` | `scripts/check_curse_warcry.py`: each curse and warcry scored on the client snapshots, and one before and after row per stat |
+| `real-score.json` | `scripts/check_curse_warcry.py`: each curse, mark and warcry and two cases of curses on the player scored on the client snapshots, and one before and after row per claimed stat |
 | `exe-stat-loads.json` | `scripts/exe_stat_loads.py`: indices and `mov edx` loads of 20 curse, mark and warcry stats |
 
 ```
@@ -30,6 +30,21 @@ with neither a node nor a wearable mod is tried as a declared row.
 
 Measured on a cached live collection; without the claims of this work it gives main's record (9092 modeled, 1325 partial).
 
+Second part (marks, warcry effects, curses on hit and on the player), before is main at 116ce3d:
+
+| | Before | After |
+|---|---|---|
+| Family "curses, marks and warcries" | 120 of 674 (17.80%) | 220 of 674 (32.64%) |
+| Family, partial / modeled_declared / missing | 86 / 7 / 446 | 98 / 37 / 317 |
+| Overall modeled | 9220 of 28867 (31.94%) | 9320 of 28867 (32.29%) |
+| Overall partial / modeled_declared | 1422 / 230 | 1434 / 260 |
+| Balanced | 26.81% | 27.11% |
+
+* 35 of the 100 units are warcry speed and cooldown, which moved from `partial`: a warcry with an effect of its own is now scored beside any main skill.
+* 30 units of curses on the player are `modeled_declared` and not in the coverage number: the curse is declared by the scenario.
+* About 85 of the units still missing are movement while acting (`can_perform_skill_while_moving` and three stats of movement speed, 21 each), and about 40 are display and
+  rule flags: neither is a rule of this family.
+
 * The units of 7 warcry skills (115) moved here from "triggers and meta skills": they carry `EmpowersOtherSkill` but are used by hand. That lowers this family's
   share from 13/559 to 13/674 before any claim, and raises the triggers family's share with nothing newly modeled there.
 * A stat is `modeled` when `score_curses` applies it for any main skill. Warcry stats are all `partial`: the main skill must be a Melee Attack or Slam.
@@ -42,7 +57,10 @@ Measured on a cached live collection; without the claims of this work it gives m
 |---|---|---|
 | When a player recasts a curse or a warcry | dump search `curse`, `warcry`, KeywordPopups `Curse`, `Warcry`, `Hex` | no rule; engine choices 1 and 5 |
 | `warcry_count_power_from_enemies` | exe index 11082 | one byte match, no `mov edx` load; no effect found, not modeled |
-| `mark_effect_+%` | exe index 12218 | 62 byte matches, no `mov edx` load; the reader may use another form, so this is open, not server-side |
+| `mark_effect_+%` | exe index 12218: references, array items and constants all empty; dump search `mark_effect` | mods, passives, one quality row and the character panel use it; no function of the client reads it, no rule for rounding: engine choice 14 |
+| Curse effect and duration on self, unaffected and immune | exe index: the sums 0x27d9150, 0x2734600, 0x27f2800, 0x27cca70 and their readers | registered, never read by the client: engine choice 17 |
+| The curse on hit stats, `curse_on_block_enfeeble_chance_%` | exe index; dump search `curse_on_hit`, `curse_on_block` | no reference in the executable; two stats state a level, the others none anywhere: declared |
+| `you_are_cursed_with_despair` | dump search `cursed_with_despair` | a flag with no level; not modeled |
 | Curse on Hit support | dump search `curse on hit` | only the tutorial text `metadata/ui/ingamestate/tutorialpanel/curses.ui`; no such support gem in the coverage collection |
 | `warcries_have_infinite_power` | exe index 11136 (load 0x1d98a58); dump: Stats and one ModType row | read by the client, on no mod or node in the collection; not modeled |
 
