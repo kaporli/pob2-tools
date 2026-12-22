@@ -148,6 +148,7 @@ class Bucket:
     speed_more: list = field(default_factory=list)  # catalog v4: MORE Speed values of the supports
     acc_more: list = field(default_factory=list)   # keystone flags (#258): MORE accuracy values
     never_crit: bool = False                       # keystone flag: the hit cannot crit
+    crit_bonus: int | None = None                  # client_rules: the critical damage bonus is this percent, whatever the modifiers say
     applied: list = field(default_factory=list)    # (source, name, kind, value)
     unapplied: list = field(default_factory=list)  # (source, name, kind, value, reason)
     enabled: list = field(default_factory=list)    # typed-hit/7: (source, name, kind, value, requires) applied by a condition
@@ -175,7 +176,9 @@ class Bucket:
 
     def multiplier(self, bonus):
         """extra = (100 + BASE) / 100 * (1 + INC / 100) * product of MORE, then round(extra, 2) (no enemy modifiers)
-        and 1 + max(0, extra)."""
+        and 1 + max(0, extra). A set `crit_bonus` replaces it all (`client_rules.crit_bonus`)."""
+        if self.crit_bonus is not None:
+            return 1 + Fraction(self.crit_bonus, 100)
         extra = Fraction(bonus + self.mult_base, 100) * Fraction(100 + self.mult_inc, 100)
         for v in self.mult_more:
             extra *= Fraction(100 + v, 100)

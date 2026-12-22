@@ -23,12 +23,12 @@ def test_engine_constants_come_from_the_executable():
 
 
 def test_deflect_formula_matches_the_executable_form():
-    # the executable: floor(100 * clamp(1.5 * (1 - a / (a + 0.12 r)), 0, 0.95)); the engine rounds instead of truncating.
+    # the executable: floor(100 * clamp(1.5 * (1 - a / (a + 0.12 r)), 0, 0.95)); the engine truncates too.
     for accuracy in (500, 3000, 12000):
         for rating in (1, 400, 5000, 90000):
             x = accuracy / (accuracy + rating * 0.12)
             client = max(0.0, min(100 * 1.5 * (1 - x), 95.0))
-            assert abs(incoming.deflect_chance(rating, accuracy) - client) <= 0.5 + 1e-9
+            assert incoming.deflect_chance(rating, accuracy) == int(client + 1e-4)  # truncated (#388)
     assert incoming.deflect_chance(0, 1000) == 0
     assert incoming.deflect_chance(10 ** 9, 1000) == 95
 

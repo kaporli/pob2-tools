@@ -371,6 +371,7 @@ class BuildInputs:
         mom = bool(m and m.get("mind_over_matter"))
         d = incoming.Defences(s["life"], s["energy_shield"], s["armour"], s["evasion"], res,
                               mana=m["mana"] if mom else 0, mana_share=100 if mom else 0)
+        d = incoming.mitigated(d, **s.get("rolls", {}))  # #388: the score's evade cap and extra rolls; a plain Defences without them
         mana = None
         if m and not mom and m.get("cost_resource") == "mana":
             mana = ManaInputs(int(m["mana"]), float(m["gain"]), int(m["cost_per_use"]))
