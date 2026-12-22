@@ -12,14 +12,20 @@ Model choices (also in docs/specs/condition-uptime.md):
    readings, declared in the scenario: "independent" (each charge lasts the duration alone: count ~ Poisson(rate x duration),
    capped at the maximum, a floor at the cap because a gain at the cap refreshes the oldest; with an additional-charge chance
    the arrivals are treated as Poisson, which ignores their overdispersion) or "shared" (a gain refreshes the
-   duration of all: count is geometric, P(k) = q^k (1 - q) below the cap, q = 1 - exp(-events x duration)). The client does
-   not state it.
+   duration of all: count is geometric, P(k) = q^k (1 - q) below the cap, q = 1 - exp(-events x duration)). The client states
+   the second: KeywordPopups `Charges`, "refreshing whenever you gain another charge of the same type"; "shared" is the default
+   since #363 (before it, "independent").
 4. "Recently" is the client's four seconds (glossary text); "in the past N seconds" is N. Hits and crits of the skill are
    independent trials at the use rate (n = trials in the window, a regular replay, not a Poisson stream): P(at least once) =
    1 - (1 - p)^n, p the chance per trial (hit chance, or hit chance x crit chance). Kills and declared events have no trial
    structure and are Poisson: 1 - exp(-r x window). Several streams multiply their misses. "haven't" is the complement.
 5. A condition with no source (no generator, no declared event, nothing in the scenario) has uptime 0. A declared value
    is used as stated and labelled "declared".
+6. (#363, a `catalog.charge_sources/4` snapshot) A random-type generator ("a Power, Frenzy, or Endurance Charge") gives each type a
+   third of its chance (the client states no split: an engine choice). "Cannot gain <type> Charges" leaves the type at 0. A support's
+   "cannot generate <type> Charges" drops the generators of the type whose trigger is an event of the skill (hit, crit, kill and
+   the like). Rage is a count of its own (`combat.rage`, `classify_rage`): "for Every N Rage" counts the Rage per-Rage effects use,
+   divided by N.
 """
 from __future__ import annotations
 
@@ -67,7 +73,7 @@ class Scenario:
     sources: tuple = ()
     declared: dict = field(default_factory=dict)
     charges: dict = field(default_factory=dict)
-    expiry: str = "independent"
+    expiry: str = "shared"  # #363: the client's reading (KeywordPopups `Charges`: a gain refreshes the type's charges)
     hits_per_use: int = 1
     enemy_hits: bool = True
     stats: tuple = ()
@@ -212,6 +218,11 @@ HERALD = re.compile(r"\bwhile affected by (?:a |an )?herald\b", re.I)
 FULL_LIFE = re.compile(r"\bwhile on full life\b|\bwhile at full life\b|^(?:when )?on full life$", re.I)
 # Flask and charm effect (#332): "during any Flask Effect", "during any Mana Flask Effect", "while you have an active Charm".
 FLASK_EFFECT = re.compile(r"^during any (?:(life|mana) )?flask effect$|^while you have an active (charm)$", re.I)
+# Rage (#363): a counted wording ("for Every 10 Rage") and the maximum ("while at maximum Rage", "while not at maximum Rage").
+RAGE_COUNT = re.compile(r"^(?:per|for every|for each) (?:(\d+) )?rage$", re.I)
+RAGE_MAX = re.compile(r"^while (?:you are )?(not )?at maximum rage$", re.I)
+# Triggers that are events of the scored skill: a support's "cannot generate" stat removes their charges.
+SKILL_TRIGGERS = ("hit", "crit", "melee_crit", "bow_crit", "kill", "kill_shocked", "stun", "armour_break", "consume_parried")
 RECENT = re.compile(r"\bif you(?:'ve not| have not| haven't|'ve| have)\s+(.+?)\s+(recently|in the past (\w+|\d+) seconds?)$",
                     re.I)
 _NUM = {"two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "eight": 8, "ten": 10}
@@ -227,6 +238,18 @@ EVENTS = ((re.compile(r"^dealt a critical (?:hit|strike)$", re.I), "crit"),
           (re.compile(r"^used a mana flask$", re.I), "use_mana_flask"),
           (re.compile(r"^consumed an? " + _TYPE + r" charge$", re.I), "consume"),
           (re.compile(r"^gained an? " + _TYPE + r" charge$", re.I), "gain"))
+
+
+def classify_rage(wording):
+    """("count", "rage", N), ("max", "rage") or ("below_max", "rage") for a Rage wording, else None (#363). `ClientScorer.score_uptime`
+    reads it before `classify` when the snapshot has the Rage rules; without them the wording stays the declared count of #357."""
+    m = RAGE_COUNT.match(wording.strip())
+    if m:
+        return ("count", "rage", int(m.group(1) or 1))
+    m = RAGE_MAX.match(wording.strip())
+    if m:
+        return ("below_max" if m.group(1) else "max", "rage")
+    return None
 
 
 def classify(wording, recently_s):
@@ -391,10 +414,22 @@ def charge_state(charge, stats, snapshot, rates, scenario):
     """The `ChargeState` of one type from the build's raw stats [(source, stat id, value)] and the trigger rates."""
     gens, more, pairs = [], 0, []
     maximum_parts, duration_inc = [("Character.ot base", snapshot["character_maxima"][charge])], []
+    cannot = [(src, st) for src, st, v in stats if v and snapshot.get("cannot_gain", {}).get(st, {}).get("charge") == charge]
+    blocked = any(v and snapshot.get("no_generate", {}).get(st, {}).get("charge") == charge for _, st, v in stats)
     for source, stat, value in stats:
         g = snapshot["generators"].get(stat)
         per = snapshot["periodic"].get(stat)
-        if g and g["charge"] == charge:
+        rnd = snapshot.get("random", {}).get(stat)
+        if g and blocked and g["trigger"] in SKILL_TRIGGERS:
+            g = None  # the supported skill cannot generate this type
+        if rnd and not (blocked and rnd["trigger"] in SKILL_TRIGGERS):
+            # One charge of a random type per kill: the kill stream is Poisson, so the three per-type streams are independent Poisson
+            # streams of a third each (splitting), not three chances on one kill.
+            chance = (100 if rnd["kind"] == "always" else value) / len(TYPES)
+            r = rates.get(rnd["trigger"], NONE)
+            gens.append((source, stat, rnd["trigger"], chance, r.events * chance / 100, r.basis + "; random type, a third each"))
+            pairs.append((r, chance / 100, 1))
+        elif g and g["charge"] == charge:
             chance = 100 if g["kind"] in ("always", "count") else value
             r = rates.get(g["trigger"], NONE)
             count = value if g["kind"] == "count" else 1
@@ -415,6 +450,8 @@ def charge_state(charge, stats, snapshot, rates, scenario):
             r = rates.get(trig, NONE)
             gens.append(("declared", label, trig, chance, r.events * chance / 100, "declared source; " + r.basis))
             pairs.append((r, chance / 100, 1))
+    if cannot:  # #363: no charge of the type is gained: no generator, no gain stream (the "gained recently" and consume paths read them)
+        gens, pairs, more = [], [], 0
     maximum = sum(v for _, v in maximum_parts)
     inc = sum(v for _, v in duration_inc)
     base, base_label = base_duration(snapshot, scenario)
@@ -427,6 +464,9 @@ def charge_state(charge, stats, snapshot, rates, scenario):
         dist = [0.0] * (maximum + 1)
         dist[k] = 1.0
         basis = "declared"
+    elif cannot:
+        dist = [1.0] + [0.0] * max(0, maximum)
+        basis = "cannot gain: " + ", ".join(f"{st} ({src})" for src, st in cannot)
     else:
         dist = distribution(events, more / 100, duration, maximum, scenario.expiry)
         basis = "sources" if events > 0 else "no source"
@@ -463,10 +503,13 @@ def evaluate_condition(wording, info, charges, rates, scenario, enemy_hit_rate, 
             return Condition(wording, kind, 0.0, "no source", {"family": info[1], "note": "no build facts (score_uptime gives them)"})
         u, basis, detail = conditions.derive(info, facts, rates, scenario, window_s)
         return Condition(wording, kind, u, basis, {"family": info[1], **detail})
-    if kind in ("count", "max", "have", "none"):
+    if kind in ("count", "max", "have", "none", "below_max"):
         st = charges[info[1]]
-        u = None if kind == "count" else (st.at_max if kind == "max" else st.at_least_one if kind == "have" else st.dist[0])
+        u = None if kind == "count" else (st.at_max if kind == "max" else st.at_least_one if kind == "have"
+                                          else 1.0 - st.at_max if kind == "below_max" else st.dist[0])
         detail = {"charge": info[1], "average_charges": sig(st.average), "maximum": st.maximum}
+        if info[1] == "rage" and kind == "count":
+            detail["per"] = info[2]
         return Condition(wording, kind, u, st.basis, detail)
     if kind == "herald":
         return Condition(wording, kind, 0.0, "no source",
@@ -506,7 +549,7 @@ def weighted(evaluate, conditions, charges, base_conditions):
     base_conditions: wordings that hold in every state. Raises ValueError when the states exceed MAX_STATES.
     Returns (value, number of distinct states evaluated)."""
     def charged(info, cond):  # a declared "at maximum" or "have" uptime is a plain yes or no condition
-        return info[0] == "count" or (info[0] in ("max", "have", "none") and cond.basis != "declared")
+        return info[0] == "count" or (info[0] in ("max", "have", "none", "below_max") and cond.basis != "declared")
 
     fixed_counts = {w: c.detail["count"] for w, (info, c) in conditions.items() if info[0] == "derived" and c.uptime is None}
     used = sorted({info[1] for info, c in conditions.values() if charged(info, c)})
@@ -525,13 +568,17 @@ def weighted(evaluate, conditions, charges, base_conditions):
         for w, (info, c) in conditions.items():
             if not charged(info, c):
                 continue
-            if info[0] == "count":
+            if info[0] == "count" and info[1] == "rage":  # the Rage per-Rage effects use, per N (#363)
+                counts[w] = charges["rage"].effective(ks["rage"]) // info[2]
+            elif info[0] == "count":
                 counts[w] = ks[info[1]]
             elif info[0] == "max" and ks[info[1]] == charges[info[1]].maximum > 0:
                 held.add(w)
             elif info[0] == "have" and ks[info[1]] >= 1:
                 held.add(w)
             elif info[0] == "none" and ks[info[1]] == 0:
+                held.add(w)
+            elif info[0] == "below_max" and ks[info[1]] < charges[info[1]].maximum:
                 held.add(w)
         for bits in itertools.product((0, 1), repeat=len(free)):
             p, on = p_charge, set(held)

@@ -42,12 +42,12 @@ frenzy source of 100 percent on kill, base duration 10 s, Herald declared 1.
 
 | Condition | Uptime | Basis |
 |---|---|---|
-| frenzy charges, average count | 2.828 of 3 | sources (Poisson mean 5, capped at 3) |
-| while at maximum frenzy charges | 0.8753 | sources |
+| frenzy charges, average count | 2.960 of 3 | sources (shared expiry; 2.828 with the "independent" reading, the default before #363) |
+| while at maximum frenzy charges | 0.9799 | sources (0.8753 independent) |
 | critical hit recently | 0.3366 | sources (1 - (1 - p)^n over the trials of 4 seconds) |
 | while affected by a herald | 1.0 | declared |
 
-Community score (no condition declared) 47.25 dps; uptime-weighted 116.73 dps.
+Community score (no condition declared) 47.25 dps; uptime-weighted 119.85 dps (116.73 independent).
 
 ## Follow-up: Flicker Strike under uptime, supports, soul cores, periodic generators
 
@@ -67,7 +67,8 @@ The snapshot is `catalog.charge_sources/2` (31 generator stats, 5 periodic, 7 sk
 Client facts for Greentusk on Master at Arms: Master at Arms is the Duelist ascendancy start node (no stats). Greentusk is the unique mod
 `GreentuskUnique` (`local_unique_greentusk`, "All Hits count as Consuming the Parried Debuff while in your Main Hand"). The charges come
 from the support Frenzied Riposte (`consume_parry_debuff_on_hit_to_gain_X_frenzy_charges` = 1, "Consumes Parried on Hit to grant 1 Frenzy Charge").
-The soul core "Legacy of Greentusk" gives only parry duration and area. Real client, a Flicker Strike weapon, 0.70 hits a second, 15 s: frenzy average 2.998 of 3.
+The soul core "Legacy of Greentusk" gives only parry duration and area. Real client, a Flicker Strike weapon, 0.70 hits a second, 15 s: frenzy average 2.9998 of 3
+(shared expiry, the default since #363; 2.998 independent).
 
 Oracle result: 12 of 12 rows agree (no generator = PoB at 0 charges; a charge per strike = PoB at 3 and, with two more maximum charges, at 5).
 The earlier 30 of 30 maximum and duration rows still agree. Partial generation, skip consume and ageing are unit tests with stated values

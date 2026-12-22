@@ -351,3 +351,17 @@ def test_scope_wordings_take_the_family_of_their_entity_and_states_stay_conditio
     assert cm.scope_family(pre + "for Minions; while no Mana is Reserved") == ""  # one open wording is a state: the unit is a condition
     assert cm.scope_family(pre + "for Minions; for Totems") == ""  # two entities: no single family
     assert cm.scope_family("") == ""
+
+
+def test_charge_and_rage_stats_are_claimed_from_the_uptime_model():
+    """The charge and Rage stats `score_uptime` reads (#363) are imported from the engine; a Rage wording on a survival row is partial."""
+    from pob2opt.combat import charge_economy, rage
+    modeled, partial = cm.charge_claims()
+    assert modeled == charge_economy.claims() and partial == charge_economy.partial_claims()
+    assert modeled["max_frenzy_charges"] == charge_economy.READER and modeled["maximum_rage"] == rage.READER
+    assert "declared" in partial["power_charge_on_block_%_chance"][1]
+    root = Path(__file__).resolve().parents[2] / "pob2-optimizer" / "pob2opt"
+    for reader in {*modeled.values(), *(r for r, _ in partial.values())}:
+        assert (root / re.findall(r"[a-z_]+/[a-z_0-9]+\.py", reader)[0]).is_file(), reader
+    assert cm.rage_wording("for Every 10 Rage") and cm.rage_wording("while at maximum Rage")
+    assert not cm.rage_wording("per Frenzy Charge") and not cm.rage_wording("while moving")
