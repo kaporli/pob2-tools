@@ -4,7 +4,7 @@ Spec: `docs/specs/gem-levels.md`. Steam build 27491293. Client data and executab
 
 | File | What |
 |---|---|
-| `reach.json` | recorded client run of `scripts/check_gem_levels.py`: which gems the score moves with a level (`gems`, reasons in `why`), per level stat the gems it reaches (`stats`), a real mod, node, rune or soul core per stat scored with and without it (`sources`), quality stats (`quality`), level supports (`supports`) and every grant (`grants`) |
+| `reach.json` | recorded client run of `scripts/check_gem_levels.py`: which gems the score moves with a level (`gems`, reasons in `why`), per level stat the gems it reaches (`stats`), a real mod, node, rune or soul core per stat scored with and without it (`sources`), quality stats (`quality`), level supports, each scored with and without it (`supports`, `support_sources`), and every grant (`grants`) |
 | `scope.json` | `scripts/check_gem_scopes.py`: gems a level stat reaches by gem tag (this model) and by skill type (the older readers), with the differences |
 
 ```
@@ -12,8 +12,8 @@ python scripts/check_gem_levels.py --install <PoE2 Steam dir> --tools <client to
 python scripts/check_gem_scopes.py --install <PoE2 Steam dir> --tools <client tools> --json docs/evidence/GEM-LEVELS/scope.json
 ```
 
-`evaluation.gem_claims` reads the coverage claims from `reach.json` and refuses a record of another snapshot. A stat no real source of which moves a
-score is `partial`.
+`evaluation.gem_claims` reads the coverage claims from `reach.json` and refuses a record of another snapshot. A stat or support with no real source that
+moves a score is `partial`.
 
 ## Snapshot digest
 
@@ -27,6 +27,7 @@ score is `partial`.
   rest is mostly refused by the hit model, most often because the gem has no direct hit (`why`).
 - Level and support count stats: 37 of 60 move the score from a real source. For the others `sources` says why: no source in the snapshots, or no
   gem they reach is scored as a main skill.
+- Level supports: all 10 that only carry level and quality stats move the score of a gem they fit.
 - Grants (skill per source): nodes 1 modeled, 98 not scored; base items 18 modeled, 1 deployed, 94 not scored; item mods 1 modeled, 17 declared, 1 deployed, 153 not scored. "declared" needs the level
   the item states.
 - Quality: the score reads 6 of 259 quality stats.
@@ -43,7 +44,7 @@ Both sides from one cached collection. "Before" is `scripts/coverage_map.py` of 
 
 ## Searches without a result
 
-By stat id in the stat index of the executable, and by text in the decompiled functions:
+By stat id in the stat index of the executable (#374; `exe_stat_index.py stat <id>`):
 
 | Stats | Found |
 |---|---|

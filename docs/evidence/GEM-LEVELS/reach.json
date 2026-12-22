@@ -5355,6 +5355,48 @@
    "scored": 6
   }
  },
+ "support_sources": {
+  "SupportChaosMasteryPlayer": [
+   "CobraLashPlayer",
+   "moves"
+  ],
+  "SupportColdMasteryPlayer": [
+   "ArohonguiBloodMoonPlayer",
+   "moves"
+  ],
+  "SupportDiallasDesirePlayer": [
+   "AbyssalLivingBomb",
+   "moves"
+  ],
+  "SupportFireMasteryPlayer": [
+   "BunkerbusterPlayer",
+   "moves"
+  ],
+  "SupportLightningMasteryPlayer": [
+   "ArcPlayer",
+   "moves"
+  ],
+  "SupportMinionMasteryPlayer": [
+   "AbyssalPactPlayer",
+   "moves"
+  ],
+  "SupportPhysicalMasteryPlayer": [
+   "AbyssalLivingBomb",
+   "moves"
+  ],
+  "SupportUhtredAuguryPlayer": [
+   "AbyssalLivingBomb",
+   "moves"
+  ],
+  "SupportUhtredExodusPlayer": [
+   "AbyssalLivingBomb",
+   "moves"
+  ],
+  "SupportUhtredOmenPlayer": [
+   "AbyssalLivingBomb",
+   "moves"
+  ]
+ },
  "supports": {
   "SupportChaosMasteryPlayer": [
    "supported_chaos_skill_gem_level_+"

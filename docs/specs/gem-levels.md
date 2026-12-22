@@ -48,6 +48,7 @@ mod grant the client states no level for, coloured supports of skills the record
 | A node's grant follows the player level like a base item's | the function that does it for base items is client code; its use for nodes was not found, so this is an inference |
 | A gem below its own requirement gets level 1 | the client returns the gem's lowest usable level there; that it is 1 for every gem was not checked |
 | A quality stat with an empty stat set list applies to every set | the lists name set positions; an empty list has no other reading, not traced in the code |
+| The main skill, every buff skill and every reservation of the build record takes one skill slot, unless a worn item or an allocated node grants it | the nine slots and the clamp are code; what fills a slot is read from the build record |
 | `skill_level` of the build is the gem's level with its own +1 (`local_gem_level_+`) included | the client adds an item field of the gem there; which stat fills it was not traced |
 
 ## Difference with the other level readers
@@ -62,6 +63,7 @@ also gives `strength_`, `dexterity_` and `intelligence_skill_gem_level_+` to eve
 - Quality stats with no consumer (most of them), and quality of buff, reservation and support gems.
 - The family rule of supports (two supports of one family): the check was not found in the code.
 - The meta gem half of "Connected".
+- `SupportEshsProwess` has a lightning level stat beside other stats. The level is read, but the support itself was not scored: not claimed.
 - The three skill slots after the extra ones (12 to 14) hang on something else the actor has (0x22a49a0); not traced, not counted.
 - Stats of gems socketed in items. Stat index, by id: `local_display_socketed_gems*` 182 ids without a code reference and 1 in a data array only;
   `local_display_grants*` 79 without a reference; `local_socketed_*` 50 without a reference and 2 with one (`local_socketed_items_effect_+%`,

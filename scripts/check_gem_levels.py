@@ -7,7 +7,8 @@ gem level 19 and with +1, through `ClientScorer.score_gems`. A gem counts when t
 Per level stat of the build and of a support: the gems its tags reach, and those of them that count. Per grant (node, base item, item
 mod): whether a build that holds the source scores the granted skill at the level the client gives it, and whether that level moves
 the score. Weapons are plain bases of a class the skill allows.
-Per stat a real mod or node carries: a build with that source against the same build without it (`sources`)."""
+Per stat a real mod or node carries: a build with that source against the same build without it (`sources`).
+Per level support: a gem it fits, with the support and without it, beside the other supports its count stats need (`support_sources`)."""
 import argparse
 import json
 import sys
@@ -223,6 +224,27 @@ def try_source(sc, enemy, stat, how):
     return out
 
 
+def try_support(sc, enemy, support, how):
+    """[gem, verdict] of the first gem whose score a level support moves. A stat for one or two other supports gets that many beside it."""
+    snap, out = sc.gems, ["", "no gem of the main skill model takes it"]
+    stats = set(snap["gems"][support]["level_stats"])
+    others = [s for s, v in sorted(snap["gems"].items()) if v.get("only_level_stats") and s != support and not set(v["level_stats"]) & set(gl.BY_COUNT)]
+    need = max([gl.BY_COUNT[s] for s in stats & set(gl.BY_COUNT)], default=1) - 1
+    for gem in (e for e in how if how[e] == "main skill"):
+        types = [set(sc.replay.skill_tags(e)) for e in (gem, *snap["gems"][gem]["carries"])]
+        beside = [(s, 1) for s in others if not gl.misfits(snap, [(s, 1)], types)][:need]
+        if gl.misfits(snap, [(support, 1)], types) or len(beside) < need:
+            continue
+        for items in weapons(sc, gem):
+            a, b = (sc.score_gems(cs.Build(CLASS, LEVEL, gem, GEM, items=items, rewards=None, supports=tuple(sup), derive_weapon_neutrals=True), enemy)
+                    for sup in (beside, [*beside, (support, 1)]))
+            read = {c[1] for c in b.consumed if c[0] == f"support:{support}"}
+            if a.status == b.status == "scored" and number(a) != number(b) and read:
+                return [gem, "moves"]
+            out = [gem, next(iter(a.reasons + b.reasons), "no score number moves")]
+    return out
+
+
 def main(argv=None, sc=None):
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--install", type=Path, required=True)
@@ -265,7 +287,8 @@ def main(argv=None, sc=None):
     rec = {"pins": {k: dict(sc.pins)[k] for k in ("gems",)}, "gems": how, "why": {k: v for k, v in why.items() if not how[k]},
            "stats": {k: {**v, "by": dict(sorted(v["by"].items()))} for k, v in sorted(stats.items())},
            "supports": {k: sorted(v["level_stats"]) for k, v in sorted(snap["gems"].items()) if v.get("only_level_stats")},
-           "sources": sources, "quality": dict(sorted(quality.items())), "grants": dict(sorted(grants.items()))}
+           "sources": sources, "support_sources": {s: try_support(sc, enemy, s, how) for s, v in sorted(snap["gems"].items()) if v.get("only_level_stats")},
+           "quality": dict(sorted(quality.items())), "grants": dict(sorted(grants.items()))}
     print(Counter(how.values()))
     for st, row in rec["stats"].items():
         print(f"{row['scored']:4d} of {row['gems']:4d}  {st}  {row['by']}")

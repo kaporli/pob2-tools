@@ -10,7 +10,7 @@ from ..combat import gem_levels as gl
 
 RECORD = Path(__file__).resolve().parents[3] / "docs" / "evidence" / "GEM-LEVELS" / "reach.json"
 READER = "gem level model (opt-in, score_gems)"
-MINION = "supported_minion_skill_gem_level_+"
+MINION = {"minion_skill_gem_level_+", "supported_minion_skill_gem_level_+"}
 CORRUPTED = {gl.CORRUPTED, gl.CORRUPTED_SPELL}
 SECOND = {"deployed skill": "deployables", "buff skill": "buffs, spirit and auras"}
 
@@ -24,8 +24,8 @@ def load(path=RECORD):
 
 def _level(stat, row):
     main = row["by"].get("main skill", 0)
-    if stat == MINION:
-        return "partial", f"{main} of the {row['gems']} gems it reaches are scored as a main skill; the minion model does not read it"
+    if stat in MINION:
+        return "partial", f"this model scores {main} of the {row['gems']} gems it reaches, as a main skill, and no minion"
     if main:
         return ("modeled_declared" if stat in CORRUPTED else "modeled"), ""
     if row["scored"]:
@@ -58,8 +58,12 @@ def support_claims(rec):
     """{support effect id: {stat id: (status, reader, reason)}} of the supports that only carry level and quality stats."""
     out = {}
     for support, stats in rec["supports"].items():
-        out[support] = {s: ("partial", READER, "see " + gl.QUALITY) if s == gl.SUPPORT_QUALITY else
-                        (lambda st, why: (st, READER, why))(*_level(s, rec["stats"][s])) for s in stats}
+        gem, verdict = rec["support_sources"].get(support, ("", "the support was not scored"))
+        for s in stats:
+            st, why = ("partial", "see " + gl.QUALITY) if s == gl.SUPPORT_QUALITY else _level(s, rec["stats"][s])
+            if st == "modeled" and verdict != "moves":
+                st, why = "partial", f"the support does not move the score ({gem + ': ' if gem else ''}{verdict})"
+            out.setdefault(support, {})[s] = st, READER, why
     return out
 
 
