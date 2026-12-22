@@ -521,6 +521,7 @@ class ClientScorer:
     conditions = None  # #343 (opt-in): the catalog.condition_keywords/1 snapshot, set by `from_client` when given a "conditions" hash
     dreamers_wrath = None  # #338 (opt-in): the catalog.dreamers_wrath/1 snapshot (with `rules`), set by `from_client` for a "dreamers_wrath" hash
     granted = None  # #338 (opt-in): the catalog.granted_skills snapshot, set by `from_client` for a "granted" hash
+    actions = None  # #345, #353, #361 (opt-in): the catalog.action_stats/1 snapshot, set by `from_client` for an "actions" hash
     delivery = None  # #361 (opt-in): the catalog.delivery/1 snapshot, set by `from_client` for a "delivery" hash
     skill_geometry = None  # #361 (opt-in): the catalog.skill_geometry/4 snapshot, set with it (hash "skill_geometry")
 
@@ -1181,10 +1182,13 @@ class ClientScorer:
         opts = modifiers.options_of(self.passives, build.class_name, build.ascendancy)
         raw = mana_model.raw_stats(self.passives, self.gear, tuple(build.nodes), tuple(build.items), **opts)
         rows = list(raw) + [tuple(r) for r in scenario.stats]
-        from ..combat import delivery as delivery_module
+        from ..combat import delivery as delivery_module, projectile_flight
+        evaluate = delivery_module.evaluate
+        if isinstance(scenario, projectile_flight.Scenario):  # opt-in: the client's own order of flight events
+            rows, rule, evaluate = rows + self._action_rows(build), rule + "+flight", projectile_flight.evaluate
         try:
-            got = delivery_module.evaluate(self.delivery, self.skill_geometry, build.skill, build.skill_level, build.part,
-                                           build.supports, rows, types, scenario)
+            got = evaluate(self.delivery, self.skill_geometry, build.skill, build.skill_level, build.part, build.supports, rows, types,
+                           scenario)
         except ValueError as exc:
             return DeliveryScore(community, "refused", reasons=(str(exc),), rule=rule)
         cov, moved = self._coverage_with_ailments(community, got["consumed"], delivery_module.ROW_NAMES)
@@ -1193,10 +1197,19 @@ class ClientScorer:
                         "projectile speed and travel time: not modelled (no base speed is read)",
                         "final multipliers of the projectile and chain counts (combined_projectile_count_+permyriad_final): not read",
                         "local weapon delivery stats and conditional delivery stats: not read")
+        if evaluate is projectile_flight.evaluate:
+            not_modelled = projectile_flight.NOT_MODELLED + not_modelled[2:]
         out = DeliveryScore(community, "scored", community.dps * hits["primary"], community.dps * hits["total"], got["mode"],
                             hits, got["expected"], got["radius_units"], got["shotgun"], got["consumed"], got["skipped"], moved,
                             cov, cov >= self.threshold, not_modelled, (), rule)
         return replace(out, digest=content_hash(out.as_dict()))
+
+    def _action_rows(self, build: Build):
+        """The skill's and supports' flight, timing and crowd control stats (`catalog.action_stats`) as raw rows."""
+        if self.actions is None:
+            raise ValueError("this scenario needs the action stats snapshot (hashes 'actions')")
+        from ..catalog import action_stats
+        return action_stats.rows(self.actions, build.skill, build.skill_level, build.part, build.supports)
 
     def score_stun(self, build: Build, enemy: EnemyProfile, scenario) -> "StunScore":
         """The community score of `build` with stun dealt and taken (#345, opt-in; needs the stun snapshot).
@@ -1963,7 +1976,7 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", cove
              + (("socketables",) if "socketables" in hashes else ()) + (("item_properties",) if "item_properties" in hashes else ())
              + (("flasks",) if flasks_snap else ()) + (("stun",) if stun_snap else ()) + (("conditions",) if conditions_snap else ())
              + (("leech",) if leech_snap else ()))
-    extra += tuple(k for k in ("dreamers_wrath", "granted", "spirit", "minions", "delivery", "skill_geometry", "auras") if k in hashes)  # #338, #351, #361, opt-in pins
+    extra += tuple(k for k in ("dreamers_wrath", "granted", "spirit", "minions", "delivery", "skill_geometry", "auras", "actions") if k in hashes)  # #338, #351, #361, opt-in pins
 
     pins = {k: hashes[k] for k in PIN_KEYS + extra}
     if support_wording:
@@ -1991,6 +2004,9 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", cove
             raise ValueError("the delivery model also needs the skill geometry /4 hash (hashes['skill_geometry'])")
         scorer.delivery = delivery_catalog.load(delivery_catalog.capture(install, tools), hashes["delivery"])
         scorer.skill_geometry = skill_geometry.load(skill_geometry.capture(install, tools, 4), hashes["skill_geometry"])
+    if "actions" in hashes:  # #345, #353, #361, opt-in: flight, timing and crowd control stats of skills and supports
+        from ..catalog import action_stats
+        scorer.actions = action_stats.load(action_stats.capture(install, tools), hashes["actions"])
     if "durations" in hashes:  # #353, opt-in: skill effect durations (`score_timing`)
         from ..catalog import skill_durations
         scorer.durations = skill_durations.load(skill_durations.capture(install, tools), hashes["durations"])
