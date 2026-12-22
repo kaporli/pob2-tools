@@ -970,7 +970,7 @@
    "status": "refused"
   },
   "RedQueenVisagePlayer": {
-   "reason": "its base damage is not in the client's stat sets",
+   "reason": "a non-weapon attack whose stat sets and support give no base damage",
    "status": "refused"
   },
   "ReleaseDartsPlayer": {
@@ -1210,7 +1210,7 @@
    "status": "refused"
   },
   "TriggeredCatalysingDischargeAttackPlayer": {
-   "reason": "its base damage is not in the client's stat sets",
+   "reason": "its damage is that of the element of the Ground Surface that boosts the supported skill, which is not declared here",
    "status": "refused"
   },
   "TriggeredCatalysingDischargePlayer": {
@@ -1274,7 +1274,7 @@
    "status": "refused"
   },
   "TriggeredDeadlyCurrentAttackPlayer": {
-   "reason": "its base damage is not in the client's stat sets",
+   "reason": "a non-weapon attack whose stat sets and support give no base damage",
    "status": "refused"
   },
   "TriggeredDeadlyCurrentPlayer": {
@@ -1346,11 +1346,11 @@
    "status": "refused"
   },
   "TriggeredExplosiveGrowthAttackPlayer": {
-   "reason": "its base damage is not in the client's stat sets",
+   "reason": "a non-weapon attack whose stat sets and support give no base damage",
    "status": "refused"
   },
   "TriggeredExplosiveGrowthAttackPlayerTwo": {
-   "reason": "its base damage is not in the client's stat sets",
+   "reason": "a non-weapon attack whose stat sets and support give no base damage",
    "status": "refused"
   },
   "TriggeredExplosiveGrowthPlayer": {

@@ -25,7 +25,7 @@
   "WhispersOfTheDamnedPlayer warcry_empowers_per_X_monster_power_mp_cap": true,
   "WhispersOfTheDamnedPlayer warcry_minimum_benefit_if_monster_power_present": true,
   "modifier chance_for_exerted_attacks_to_not_reduce_count_%": "no passive carries it: unit test",
-  "modifier empowered_attack_damage_+%": true,
+  "modifier chance_to_gain_3_additional_exerted_attacks_%": true,
   "modifier warcry_cooldown_speed_+%": true,
   "modifier warcry_empowers_next_x_melee_attacks": true,
   "modifier warcry_monster_power_+%": true,
