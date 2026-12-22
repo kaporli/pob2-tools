@@ -10,6 +10,8 @@ writes docs/evidence/STAT-CLASSIFICATION/open.json: the stats of the four famili
 import argparse
 import json
 import os
+import re
+import sqlite3
 import sys
 from pathlib import Path
 
@@ -26,6 +28,34 @@ LIGHT_CONVERTERS = {
     "0x2734870": "light_radius_increases_apply_to_area_of_effect, light_radius_additive_modifiers_apply_to_area_%_value",
     "0x2735bf0": "additive_modifiers_to_light_radius_also_apply_to_area_of_effect",
     "0x2787980": "additive_modifiers_to_light_radius_also_apply_to_ignite_magnitude"}
+
+# tables that carry a claim; a reference from any other table is not evidence
+VISUAL_TABLES = ("ItemisedVisualEffect", "SkillArtVariations", "DamageWhenHitEffects", "PreloadFromStats",
+                 "GameObjectTasksFromStats", "GroundEffectTypes")
+PANEL_TABLES = ("CharacterPanelStats",)
+# the reader functions that were read for each stat that rests on the executable; other loads of the index are not evidence
+READERS = {
+    "light_radius_+%": ("0x2732d90",),
+    "charge_elder_art_variation": ("0x282d780", "0x282da80", "0x282dee0"),
+    "frenzy_charge_blood_coated_art_variation": ("0x282da80",), "frenzy_charge_blood_dance_art_variation": ("0x282da80",),
+    "power_charge_redflare_conduit_art_variation": ("0x282dee0",),
+    "unique_kingsguard_endurance_art_variation": ("0x282d780",), "unique_oros_sacrifice_frenzy_art_variation": ("0x282da80",),
+    "power_siphon_unique_elemental_art_variation": ("0x2822c60",), "unique_arm_of_saresh_zombie_art_variation": ("0x276dfd0",),
+    "parry_skill_art_variation_from_item": ("0x27f3190",), "werebear_unique_art_variation": ("0x2822d10", "0x2827f70"),
+    "werewolf_art_variation_from_unique": ("0x2828010", "0x28280b0", "0x2828bf0"),
+    "use_thunderfist_art_variation": ("0x27f2f50", "0x27f3010"), "broken_armour_consume_art_variation": ("0x27de390",),
+    "impale_art_variation": ("0x27de660",), "impale_visuals_are_ice": ("0x27de660",),
+    "support_pin_spell_pinned_art_variation": ("0x27dd3f0",), "support_scouring_flame_ignite_art_variation": ("0x27dd570",),
+    "has_gloomform_visuals": ("0x2822920",),
+    "visual_hit_effect_physical_is_blood": ("0x230ca50",), "visual_hit_effect_physical_is_wind": ("0x230ca50",),
+    "play_debeons_dirge_sounds": ("0x194f30",), "play_tempestuous_steel_sounds": ("0x194f30",),
+    "sound_on_kill_wolf_call": ("0x194f30",), "sound_on_rare_kill_ice_whisper": ("0x194f30",),
+    "play_jack_the_axe_sounds": ("0x193860",), "use_goddess_player_audio": ("0x193860",),
+    "cannon_ball_footsteps": ("0x18fdc10",), "footstep_effect_variation": ("0x2315e90",),
+    "bluetongue_sword_glows_blue": ("0x18fdc10",), "redbeak_sword_glows_red": ("0x18fdc10",),
+    "muzzle_flash_animation_index": ("0x1d004a0",), "local_off_hand_visual_identity_override_hash": ("0x2b86dd0",),
+}
+INDEX = Path(os.environ.get("LOCALAPPDATA", ".")) / "pob2-exe-analysis" / BUILD / "index" / "stat_index.sqlite"
 
 # (reason, evidence kinds that must hold, what the readers do, stats)
 GROUPS = [
@@ -87,7 +117,7 @@ GROUPS = [
     ("art choice: a dump table maps the stat to visual assets", ("table",), "",
      ["discipline_art_variation", "exposure_art_variation", "ground_oil_art_variation", "disable_visual_hit_effect",
       "visual_hit_effect_stone_of_lazhwar_on_block", "unique_vaal_werewolf_effects_visuals", "ground_blood_art_variation",
-      "monster_projectile_variation"]),
+      "monster_projectile_variation", "base_pinned_art_variation", "visual_use_power_charges_elemental_epk"]),
     ("art choice", ("executable",), "the readers choose a charge effect from the art variation and cosmetic-item stats",
      ["charge_elder_art_variation", "frenzy_charge_blood_coated_art_variation", "frenzy_charge_blood_dance_art_variation",
       "power_charge_redflare_conduit_art_variation", "unique_kingsguard_endurance_art_variation",
@@ -96,16 +126,14 @@ GROUPS = [
      ["power_siphon_unique_elemental_art_variation", "unique_arm_of_saresh_zombie_art_variation",
       "parry_skill_art_variation_from_item", "werebear_unique_art_variation", "werewolf_art_variation_from_unique",
       "use_thunderfist_art_variation", "broken_armour_consume_art_variation", "impale_art_variation", "impale_visuals_are_ice",
-      "base_pinned_art_variation", "support_pin_spell_pinned_art_variation", "support_scouring_flame_ignite_art_variation",
-      "has_gloomform_visuals", "banished_knight_armour_break_art_variation", "unique_reveal_weakness_art_variation"]),
+      "support_pin_spell_pinned_art_variation", "support_scouring_flame_ignite_art_variation", "has_gloomform_visuals"]),
     ("hit effect look", ("executable",), "the reader picks the hit effect colour or material among the visual_hit_effect stats",
      ["visual_hit_effect_physical_is_blood", "visual_hit_effect_physical_is_wind"]),
     ("sound", ("executable",), "the reader plays audio: it holds sound paths or sound event names, or picks a talking item's voice",
      ["play_debeons_dirge_sounds", "play_jack_the_axe_sounds", "play_tempestuous_steel_sounds", "sound_on_kill_wolf_call",
       "sound_on_rare_kill_ice_whisper", "use_goddess_player_audio"]),
     ("visual effect", ("executable",), "the reader updates a model or effect: footprints, weapon glow, buff visual, projectile art",
-     ["cannon_ball_footsteps", "footstep_effect_variation", "enable_lioneyes_glow_task", "bluetongue_sword_glows_blue",
-      "redbeak_sword_glows_red", "visual_flaming_arrows", "visual_use_power_charges_elemental_epk",
+     ["cannon_ball_footsteps", "footstep_effect_variation", "bluetongue_sword_glows_blue", "redbeak_sword_glows_red",
       "muzzle_flash_animation_index"]),
     ("item look", ("executable",), "the reader loads ItemVisualIdentity",
      ["local_off_hand_visual_identity_override_hash"]),
@@ -123,20 +151,34 @@ def descriptions(dump):
     return out
 
 
+def confirmed(stat, rvas):
+    """With the stat index (#374) present, each recorded reader must be one of its `refs` for the stat."""
+    if not INDEX.is_file():
+        return []
+    db = sqlite3.connect(f"file:{INDEX.as_posix()}?mode=ro", uri=True)
+    funcs = {f for f, in db.execute("select r.func from refs r join stats s on s.idx = r.stat where s.id = ?", (stat,))}
+    return [r for r in rvas if int(r, 16) not in funcs]
+
+
 def build(scan, desc):
     out, bad = {}, []
     for reason, kinds, readers, stats in GROUPS:
         for stat in stats:
             found = scan[stat]
             getters = sorted({u["function"] for u in found["exe"] if u["getter"]})
-            tables = sorted(t for t in found["tables"] if t not in ("Mods.Stat1", "PassiveSkills.Stats"))
+            names = PANEL_TABLES if stat == "quality_hide_display_character_panel" else VISUAL_TABLES if "table" in kinds else ()
+            tables = sorted(t for t in found["tables"] if t.split(".")[0] in names)
             evidence = []
             if stat in desc:
                 evidence.append({"kind": "description", "ref": desc[stat][:3], "entries": len(desc[stat])})
             if tables:
                 evidence.append({"kind": "table", "ref": tables})
-            if getters:
-                ev = {"kind": "executable", "ref": getters[:6], "functions": len(getters)}
+            used = list(READERS.get(stat, ()))
+            absent = [r for r in used if r not in getters] + confirmed(stat, used)
+            if absent:
+                bad.append(f"{stat}: readers {absent} do not load it")
+            if used:
+                ev = {"kind": "executable", "ref": used}
                 if readers:
                     ev["note"] = readers
                 if stat == "light_radius_+%":
@@ -149,24 +191,38 @@ def build(scan, desc):
             if stat in out:
                 bad.append(f"{stat}: listed twice")
             out[stat] = {"status": "non_scoring", "reason": reason, "evidence": evidence,
-                         "search": {"index": found["index"], "exe_getter_functions": len(getters),
+                         "search": {"index": found["index"], "exe_mov_edx_functions": len(getters),
                                     "exe_other_immediates": sum(not u["getter"] for u in found["exe"])}}
     if bad:
         raise ValueError("; ".join(bad))
     return out
 
 
+# unclassified stats that are not clearly a combat effect: item crafting and legality, tree allocation, looks without proof,
+# targeting and animation flags whose readers were read and did not settle them
+UNDECIDED = re.compile(
+    r"prefix|suffix|warping_rune|reforged|item_can|can_also_roll|essence_(abyss|grants)|crafted|instilled|mods_allowed|art_variation|"
+    r"visual|_display_stat_rune|sound|footsteps|glow|actor_scale|used_by_|stat_set|statset|_is_ignored_by|_show_|dynamic_namelock|"
+    r"face_target|animation|precise_cursor|contact_offset|head_control|pathfind|console_|is_spider|insanity|demigods|wisdom|"
+    r"inventory|monster_categories|radiance|_hash|fish|map_heist_npc|sextant|map_extra_content|rogue|conquerors_power|chest_drop|"
+    r"sentinel_tag|item_destroyed|item_tag|is_survival_jewel|zana|synthesis|head_hunt|obliterated|lioneyes|grand_design|ancient_order")
+# without a description, only a name that states a combat quantity counts as combat
+QUANTITY = re.compile(r"maximum|max_|_max|number_of|limit|damage|resist|energy_shield|life|mana|stages|duration|speed|chance|_\+%|"
+                      r"keystone|attribute|added_|cannot_|recover|flicker|projectile|fissure|charge")
+
+
 def open_stats(collection, classified, desc, scan):
-    """{family: {bucket: [stat]}} of the unclassified, unmodeled stats of the four families."""
+    """{family: {bucket: [stat]}} of the unclassified, unmodeled stats of the four families. `combat` is to be assigned."""
     import coverage_map as cm
     units = cm.analyse(json.loads(collection.read_text(encoding="utf-8")))["units"]
-    out = {f: {"described": set(), "read_by_client_without_text": set(), "no_text_no_reader": set()} for f in FAMILIES}
+    out = {f: {"combat": set(), "undecided": set()} for f in FAMILIES}
     for u in units:
         s = u["stat"]
-        if u["family"] not in out or s in classified or u["status"] in ("modeled", "modeled_declared", "non_scoring"):
+        if u["family"] not in out or s in classified or u["status"] in ("modeled", "modeled_declared"):
             continue
         read = any(x["getter"] for x in scan.get(s, {}).get("exe", ()))
-        out[u["family"]]["described" if s in desc else "read_by_client_without_text" if read else "no_text_no_reader"].add(s)
+        combat = not UNDECIDED.search(s) and (s in desc or (read and QUANTITY.search(s)))
+        out[u["family"]]["combat" if combat else "undecided"].add(s)
     return {f: {k: sorted(v) for k, v in b.items()} for f, b in out.items()}
 
 

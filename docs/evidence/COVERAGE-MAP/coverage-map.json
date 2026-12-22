@@ -634,6 +634,43 @@
   },
   {
    "by_category": {
+    "mods": 590,
+    "passives": 334,
+    "skills": 72,
+    "supports": 7
+   },
+   "by_status": {
+    "missing": 1003
+   },
+   "examples": [
+    "additive_modifiers_to_light_radius_also_apply_to_ignite_magnitude",
+    "armour_break_on_self_has_divine_visual_effect",
+    "ascendancy_gemling_charge_generator_buff_display",
+    "ascendancy_oracle_can_allocate_additional_oracle_only_passives_display",
+    "banished_knight_armour_break_art_variation"
+   ],
+   "package": "light, visuals and other utility",
+   "rank": 17,
+   "top_reasons": [
+    [
+     "no description text",
+     409
+    ],
+    [
+     "no consumer for AnyAttribute",
+     305
+    ],
+    [
+     "item-local stat",
+     129
+    ]
+   ],
+   "unlocks_stats": 168,
+   "unlocks_units": 1003,
+   "work": "stats with no effect on a hit or on survival: light, display, art, sound"
+  },
+  {
+   "by_category": {
     "mods": 352,
     "passives": 92,
     "skills": 67,
@@ -653,7 +690,7 @@
     "armour_+%_final_vs_hits_per_1%_current_energy_shield"
    ],
    "package": "penetration and conversion",
-   "rank": 17,
+   "rank": 18,
    "top_reasons": [
     [
      "open subject",
@@ -691,7 +728,7 @@
     "agony_crawler_damage_+%"
    ],
    "package": "damage scaling and elemental rules",
-   "rank": 18,
+   "rank": 19,
    "top_reasons": [
     [
      "no engine reader for this skill stat",
@@ -709,43 +746,6 @@
    "unlocks_stats": 167,
    "unlocks_units": 793,
    "work": "damage modifiers with a scope or condition the engine's hit model does not read"
-  },
-  {
-   "by_category": {
-    "mods": 587,
-    "passives": 334,
-    "skills": 72,
-    "supports": 7
-   },
-   "by_status": {
-    "missing": 1000
-   },
-   "examples": [
-    "additive_modifiers_to_light_radius_also_apply_to_ignite_magnitude",
-    "armour_break_on_self_has_divine_visual_effect",
-    "ascendancy_gemling_charge_generator_buff_display",
-    "ascendancy_oracle_can_allocate_additional_oracle_only_passives_display",
-    "base_physical_damage_reduction_rating_no_display"
-   ],
-   "package": "light, visuals and other utility",
-   "rank": 19,
-   "top_reasons": [
-    [
-     "no description text",
-     407
-    ],
-    [
-     "no consumer for AnyAttribute",
-     305
-    ],
-    [
-     "item-local stat",
-     129
-    ]
-   ],
-   "unlocks_stats": 165,
-   "unlocks_units": 1000,
-   "work": "stats with no effect on a hit or on survival: light, display, art, sound"
   },
   {
    "by_category": {
@@ -1017,13 +1017,13 @@
   },
   {
    "by_category": {
-    "mods": 90,
+    "mods": 91,
     "passives": 55,
     "skills": 168,
     "supports": 26
    },
    "by_status": {
-    "missing": 338,
+    "missing": 339,
     "partial": 1
    },
    "examples": [
@@ -1042,15 +1042,15 @@
     ],
     [
      "open subject",
-     73
+     74
     ],
     [
      "no id grammar: other unmodeled stat",
      24
     ]
    ],
-   "unlocks_stats": 113,
-   "unlocks_units": 339,
+   "unlocks_stats": 114,
+   "unlocks_units": 340,
    "work": "stats whose id and description match no family rule: read the id and add a rule"
   },
   {
@@ -1362,17 +1362,17 @@
     "conditional": 195,
     "gate": 0,
     "ignored": 0,
-    "missing": 6835,
+    "missing": 6839,
     "modeled": 5076,
     "modeled_declared": 54,
     "neutral": 0,
-    "non_scoring": 289,
+    "non_scoring": 285,
     "partial": 768,
     "server_side": 0
    },
    "coverage": 0.384051,
-   "discovered": 0.405917,
-   "discovered_units": 5365,
+   "discovered": 0.405614,
+   "discovered_units": 5361,
    "distinct_stats": 3681,
    "groups": {
     "abyssaleye socketed": {
@@ -1652,11 +1652,11 @@
       "conditional": 67,
       "gate": 0,
       "ignored": 0,
-      "missing": 3875,
+      "missing": 3879,
       "modeled": 2367,
       "modeled_declared": 32,
       "neutral": 0,
-      "non_scoring": 235,
+      "non_scoring": 231,
       "partial": 289,
       "server_side": 0
      },
@@ -2465,8 +2465,8 @@
   },
   "light, visuals and other utility": {
    "coverage": 0.0,
-   "discovered": 0.210111,
-   "discovered_units": 266,
+   "discovered": 0.207741,
+   "discovered_units": 263,
    "modeled": 0,
    "units": 1266
   },
@@ -2493,8 +2493,8 @@
   },
   "other": {
    "coverage": 0.027548,
-   "discovered": 0.066116,
-   "discovered_units": 24,
+   "discovered": 0.063361,
+   "discovered_units": 23,
    "modeled": 10,
    "units": 363
   },
@@ -2575,17 +2575,17 @@
    "conditional": 387,
    "gate": 2,
    "ignored": 101,
-   "missing": 17424,
+   "missing": 17428,
    "modeled": 8891,
    "modeled_declared": 231,
    "neutral": 34,
-   "non_scoring": 554,
+   "non_scoring": 550,
    "partial": 1243,
    "server_side": 0
   },
   "coverage": 0.307999,
-  "discovered": 0.32719,
-  "discovered_units": 9445,
+  "discovered": 0.327052,
+  "discovered_units": 9441,
   "families_mean": 0.253556,
   "modeled": 8891,
   "units": 28867

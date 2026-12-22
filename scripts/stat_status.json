@@ -9,52 +9,13 @@
      "ref": [
       "stat_descriptions.csd:108631"
      ]
-    },
-    {
-     "kind": "table",
-     "ref": [
-      "ModType.Stat"
-     ]
-    },
-    {
-     "functions": 1,
-     "kind": "executable",
-     "ref": [
-      "0x2156400"
-     ]
     }
    ],
    "reason": "loot: rarity, quantity, gold, drops and fishing change what drops, not the character. Converters of rarity or quantity into damage or life are separate stats and stay missing",
    "search": {
-    "exe_getter_functions": 1,
+    "exe_mov_edx_functions": 1,
     "exe_other_immediates": 29,
     "index": 1363
-   },
-   "status": "non_scoring"
-  },
-  "banished_knight_armour_break_art_variation": {
-   "evidence": [
-    {
-     "kind": "table",
-     "ref": [
-      "ModType.Stat",
-      "Mods.Stat2"
-     ]
-    },
-    {
-     "functions": 1,
-     "kind": "executable",
-     "note": "the reader picks an art variation beside skill_art_variation or the cosmetic override",
-     "ref": [
-      "0x9f2960"
-     ]
-    }
-   ],
-   "reason": "art choice",
-   "search": {
-    "exe_getter_functions": 1,
-    "exe_other_immediates": 0,
-    "index": 8822
    },
    "status": "non_scoring"
   },
@@ -66,33 +27,11 @@
      "ref": [
       "stat_descriptions.csd:44082"
      ]
-    },
-    {
-     "kind": "table",
-     "ref": [
-      "AddBuffToTargetVarieties.Stats1Keys",
-      "AlternatePassiveSkills.Stats",
-      "BuffDefinitions.GrantedStats",
-      "BuffDefinitions.Stats",
-      "BuffTemplates.Stats",
-      "ModType.Stat",
-      "SoulCoreStats.Stats",
-      "TieredMicrotransactions._col4",
-      "UniqueMagesLegacy.Stats"
-     ]
-    },
-    {
-     "functions": 2,
-     "kind": "executable",
-     "ref": [
-      "0x276a2ab",
-      "0x2feeb89"
-     ]
     }
    ],
    "reason": "loot: rarity, quantity, gold, drops and fishing change what drops, not the character. Converters of rarity or quantity into damage or life are separate stats and stay missing",
    "search": {
-    "exe_getter_functions": 2,
+    "exe_mov_edx_functions": 2,
     "exe_other_immediates": 8,
     "index": 149
    },
@@ -103,22 +42,13 @@
     {
      "kind": "table",
      "ref": [
-      "GrantedEffectStatSets.ConstantStats",
       "ItemisedVisualEffect.Stats"
-     ]
-    },
-    {
-     "functions": 1,
-     "kind": "executable",
-     "note": "the reader picks an art variation beside skill_art_variation or the cosmetic override",
-     "ref": [
-      "0x27dd3f0"
      ]
     }
    ],
-   "reason": "art choice",
+   "reason": "art choice: a dump table maps the stat to visual assets",
    "search": {
-    "exe_getter_functions": 1,
+    "exe_mov_edx_functions": 1,
     "exe_other_immediates": 0,
     "index": 18238
    },
@@ -127,66 +57,6 @@
   "bluetongue_sword_glows_blue": {
    "evidence": [
     {
-     "kind": "table",
-     "ref": [
-      "ModType.Stat",
-      "Mods.Stat2",
-      "PreloadFromStats.Stat"
-     ]
-    },
-    {
-     "functions": 2,
-     "kind": "executable",
-     "note": "the reader updates a model or effect: footprints, weapon glow, buff visual, projectile art",
-     "ref": [
-      "0x18fdc10",
-      "0x1908c00"
-     ]
-    }
-   ],
-   "reason": "visual effect",
-   "search": {
-    "exe_getter_functions": 2,
-    "exe_other_immediates": 1,
-    "index": 27051
-   },
-   "status": "non_scoring"
-  },
-  "broken_armour_consume_art_variation": {
-   "evidence": [
-    {
-     "kind": "table",
-     "ref": [
-      "GrantedEffectStatSets.ConstantStats"
-     ]
-    },
-    {
-     "functions": 1,
-     "kind": "executable",
-     "note": "the reader picks an art variation beside skill_art_variation or the cosmetic override",
-     "ref": [
-      "0x27de390"
-     ]
-    }
-   ],
-   "reason": "art choice",
-   "search": {
-    "exe_getter_functions": 1,
-    "exe_other_immediates": 1,
-    "index": 17826
-   },
-   "status": "non_scoring"
-  },
-  "cannon_ball_footsteps": {
-   "evidence": [
-    {
-     "kind": "table",
-     "ref": [
-      "ModType.Stat"
-     ]
-    },
-    {
-     "functions": 1,
      "kind": "executable",
      "note": "the reader updates a model or effect: footprints, weapon glow, buff visual, projectile art",
      "ref": [
@@ -196,7 +66,43 @@
    ],
    "reason": "visual effect",
    "search": {
-    "exe_getter_functions": 1,
+    "exe_mov_edx_functions": 2,
+    "exe_other_immediates": 1,
+    "index": 27051
+   },
+   "status": "non_scoring"
+  },
+  "broken_armour_consume_art_variation": {
+   "evidence": [
+    {
+     "kind": "executable",
+     "note": "the reader picks an art variation beside skill_art_variation or the cosmetic override",
+     "ref": [
+      "0x27de390"
+     ]
+    }
+   ],
+   "reason": "art choice",
+   "search": {
+    "exe_mov_edx_functions": 1,
+    "exe_other_immediates": 1,
+    "index": 17826
+   },
+   "status": "non_scoring"
+  },
+  "cannon_ball_footsteps": {
+   "evidence": [
+    {
+     "kind": "executable",
+     "note": "the reader updates a model or effect: footprints, weapon glow, buff visual, projectile art",
+     "ref": [
+      "0x18fdc10"
+     ]
+    }
+   ],
+   "reason": "visual effect",
+   "search": {
+    "exe_mov_edx_functions": 1,
     "exe_other_immediates": 1,
     "index": 22668
    },
@@ -210,25 +116,11 @@
      "ref": [
       "stat_descriptions.csd:106495"
      ]
-    },
-    {
-     "kind": "table",
-     "ref": [
-      "ModType.Stat"
-     ]
-    },
-    {
-     "functions": 2,
-     "kind": "executable",
-     "ref": [
-      "0x276a370",
-      "0x277ba30"
-     ]
     }
    ],
    "reason": "loot: rarity, quantity, gold, drops and fishing change what drops, not the character. Converters of rarity or quantity into damage or life are separate stats and stay missing",
    "search": {
-    "exe_getter_functions": 2,
+    "exe_mov_edx_functions": 2,
     "exe_other_immediates": 3,
     "index": 1260
    },
@@ -242,25 +134,11 @@
      "ref": [
       "stat_descriptions.csd:106457"
      ]
-    },
-    {
-     "kind": "table",
-     "ref": [
-      "ModType.Stat"
-     ]
-    },
-    {
-     "functions": 2,
-     "kind": "executable",
-     "ref": [
-      "0x2769e50",
-      "0x277bad0"
-     ]
     }
    ],
    "reason": "loot: rarity, quantity, gold, drops and fishing change what drops, not the character. Converters of rarity or quantity into damage or life are separate stats and stay missing",
    "search": {
-    "exe_getter_functions": 2,
+    "exe_mov_edx_functions": 2,
     "exe_other_immediates": 2,
     "index": 1261
    },
@@ -274,25 +152,11 @@
      "ref": [
       "stat_descriptions.csd:467628"
      ]
-    },
-    {
-     "kind": "table",
-     "ref": [
-      "ModType.Stat"
-     ]
-    },
-    {
-     "functions": 2,
-     "kind": "executable",
-     "ref": [
-      "0x18bea80",
-      "0x2315e90"
-     ]
     }
    ],
    "reason": "cosmetic line: the text names a look or a glow and nothing else",
    "search": {
-    "exe_getter_functions": 2,
+    "exe_mov_edx_functions": 2,
     "exe_other_immediates": 1,
     "index": 4863
    },
@@ -306,18 +170,11 @@
      "ref": [
       "stat_descriptions.csd:237482"
      ]
-    },
-    {
-     "kind": "table",
-     "ref": [
-      "HeistNPCStats.StatsKey",
-      "ModType.Stat"
-     ]
     }
    ],
    "reason": "loot: rarity, quantity, gold, drops and fishing change what drops, not the character. Converters of rarity or quantity into damage or life are separate stats and stay missing",
    "search": {
-    "exe_getter_functions": 0,
+    "exe_mov_edx_functions": 0,
     "exe_other_immediates": 0,
     "index": 11371
    },
@@ -326,26 +183,18 @@
   "charge_elder_art_variation": {
    "evidence": [
     {
-     "kind": "table",
-     "ref": [
-      "ModType.Stat"
-     ]
-    },
-    {
-     "functions": 4,
      "kind": "executable",
      "note": "the readers choose a charge effect from the art variation and cosmetic-item stats",
      "ref": [
       "0x282d780",
       "0x282da80",
-      "0x282dee0",
-      "0x67d690"
+      "0x282dee0"
      ]
     }
    ],
    "reason": "art choice",
    "search": {
-    "exe_getter_functions": 4,
+    "exe_mov_edx_functions": 4,
     "exe_other_immediates": 0,
     "index": 6743
    },
@@ -356,15 +205,13 @@
     {
      "kind": "table",
      "ref": [
-      "GrantedEffectStatSets.IgnoredStats",
-      "GrantedEffectStatSets.ImplicitStats",
       "ItemisedVisualEffect.Stats"
      ]
     }
    ],
    "reason": "art choice: a dump table maps the stat to visual assets",
    "search": {
-    "exe_getter_functions": 0,
+    "exe_mov_edx_functions": 0,
     "exe_other_immediates": 2,
     "index": 8620
    },
@@ -375,14 +222,13 @@
     {
      "kind": "table",
      "ref": [
-      "ModType.Stat",
       "SkillArtVariations.Stat"
      ]
     }
    ],
    "reason": "art choice: a dump table maps the stat to visual assets",
    "search": {
-    "exe_getter_functions": 0,
+    "exe_mov_edx_functions": 0,
     "exe_other_immediates": 0,
     "index": 25098
    },
@@ -396,24 +242,11 @@
      "ref": [
       "stat_descriptions.csd:270499"
      ]
-    },
-    {
-     "kind": "table",
-     "ref": [
-      "ModType.Stat"
-     ]
-    },
-    {
-     "functions": 1,
-     "kind": "executable",
-     "ref": [
-      "0x4a6b30"
-     ]
     }
    ],
    "reason": "map and league content: which content an area holds or what it pays, not a number of the character. Monster life, damage and power stay missing",
    "search": {
-    "exe_getter_functions": 1,
+    "exe_mov_edx_functions": 1,
     "exe_other_immediates": 0,
     "index": 8868
    },
@@ -427,24 +260,11 @@
      "ref": [
       "stat_descriptions.csd:270537"
      ]
-    },
-    {
-     "kind": "table",
-     "ref": [
-      "ModType.Stat"
-     ]
-    },
-    {
-     "functions": 1,
-     "kind": "executable",
-     "ref": [
-      "0x4a6b30"
-     ]
     }
    ],
    "reason": "map and league content: which content an area holds or what it pays, not a number of the character. Monster life, damage and power stay missing",
    "search": {
-    "exe_getter_functions": 1,
+    "exe_mov_edx_functions": 1,
     "exe_other_immediates": 0,
     "index": 8869
    },
@@ -459,17 +279,11 @@
       "specific_skill_stat_descriptions/cast_fire_spell_on_hit.csd:5",
       "specific_skill_stat_descriptions/cast_lightning_spell_on_hit.csd:5"
      ]
-    },
-    {
-     "kind": "table",
-     "ref": [
-      "GrantedEffectStatSets.ImplicitStats"
-     ]
     }
    ],
    "reason": "skill panel flag: its description entry is marked as having no text",
    "search": {
-    "exe_getter_functions": 0,
+    "exe_mov_edx_functions": 0,
     "exe_other_immediates": 0,
     "index": 17661
    },
@@ -483,19 +297,11 @@
      "ref": [
       "stat_descriptions.csd:270610"
      ]
-    },
-    {
-     "kind": "table",
-     "ref": [
-      "HeistNPCStats.StatsKey",
-      "ModType.Stat",
-      "Mods.Stat3"
-     ]
     }
    ],
    "reason": "map and league content: which content an area holds or what it pays, not a number of the character. Monster life, damage and power stay missing",
    "search": {
-    "exe_getter_functions": 0,
+    "exe_mov_edx_functions": 0,
     "exe_other_immediates": 0,
     "index": 12113
    },
@@ -509,20 +315,11 @@
      "ref": [
       "specific_skill_stat_descriptions/vine_arrow/statset_1.csd:203"
      ]
-    },
-    {
-     "kind": "table",
-     "ref": [
-      "CharacterPanelStats.StatsKeys2",
-      "CharacterPanelStats.StatsKeys3",
-      "GrantedEffectStatSets.IgnoredStats",
-      "GrantedEffectStatSets.ImplicitStats"
-     ]
     }
    ],
    "reason": "skill panel flag: a description lists it beside the stat that carries the number",
    "search": {
-    "exe_getter_functions": 0,
+    "exe_mov_edx_functions": 0,
     "exe_other_immediates": 0,
     "index": 20053
    },
@@ -536,55 +333,13 @@
      "ref": [
       "specific_skill_stat_descriptions/forge_of_the_redblade.csd:3"
      ]
-    },
-    {
-     "kind": "table",
-     "ref": [
-      "GrantedEffectStatSets.ConstantStats"
-     ]
-    },
-    {
-     "functions": 1,
-     "kind": "executable",
-     "ref": [
-      "0xbfac00"
-     ]
     }
    ],
    "reason": "skill panel flag: its description entry is marked as having no text",
    "search": {
-    "exe_getter_functions": 1,
+    "exe_mov_edx_functions": 1,
     "exe_other_immediates": 0,
     "index": 18328
-   },
-   "status": "non_scoring"
-  },
-  "enable_lioneyes_glow_task": {
-   "evidence": [
-    {
-     "kind": "table",
-     "ref": [
-      "ModType.Stat",
-      "Mods.Stat2",
-      "PreloadFromStats.Stat",
-      "RogueExileModBonuses.Stats"
-     ]
-    },
-    {
-     "functions": 2,
-     "kind": "executable",
-     "note": "the reader updates a model or effect: footprints, weapon glow, buff visual, projectile art",
-     "ref": [
-      "0x18fdc10",
-      "0x1908c00"
-     ]
-    }
-   ],
-   "reason": "visual effect",
-   "search": {
-    "exe_getter_functions": 2,
-    "exe_other_immediates": 1,
-    "index": 22289
    },
    "status": "non_scoring"
   },
@@ -594,16 +349,13 @@
      "kind": "table",
      "ref": [
       "ItemisedVisualEffect.Stats",
-      "ModType.Stat",
-      "Mods.Stat2",
-      "RogueExileModBonuses.Stats",
       "SkillArtVariations.Stat"
      ]
     }
    ],
    "reason": "art choice: a dump table maps the stat to visual assets",
    "search": {
-    "exe_getter_functions": 0,
+    "exe_mov_edx_functions": 0,
     "exe_other_immediates": 0,
     "index": 13101
    },
@@ -617,27 +369,11 @@
      "ref": [
       "stat_descriptions.csd:467736"
      ]
-    },
-    {
-     "kind": "table",
-     "ref": [
-      "BuffDefinitions.GrantedStats",
-      "BuffDefinitions.Stats",
-      "ItemisedVisualEffect.Stats",
-      "ModType.Stat"
-     ]
-    },
-    {
-     "functions": 1,
-     "kind": "executable",
-     "ref": [
-      "0x19b50f0"
-     ]
     }
    ],
    "reason": "cosmetic line: the text names a look or a glow and nothing else",
    "search": {
-    "exe_getter_functions": 1,
+    "exe_mov_edx_functions": 1,
     "exe_other_immediates": 3,
     "index": 1058
    },
@@ -651,18 +387,11 @@
      "ref": [
       "stat_descriptions.csd:117745"
      ]
-    },
-    {
-     "kind": "table",
-     "ref": [
-      "CharacterPanelStats.StatsKeys1",
-      "ModType.Stat"
-     ]
     }
    ],
    "reason": "loot: rarity, quantity, gold, drops and fishing change what drops, not the character. Converters of rarity or quantity into damage or life are separate stats and stay missing",
    "search": {
-    "exe_getter_functions": 0,
+    "exe_mov_edx_functions": 0,
     "exe_other_immediates": 0,
     "index": 1727
    },
@@ -676,30 +405,11 @@
      "ref": [
       "stat_descriptions.csd:117795"
      ]
-    },
-    {
-     "kind": "table",
-     "ref": [
-      "CharacterPanelStats.StatsKeys1",
-      "ModType.Stat"
-     ]
-    },
-    {
-     "functions": 12,
-     "kind": "executable",
-     "ref": [
-      "0x1180ca0",
-      "0x11ce830",
-      "0x11cf4d0",
-      "0x11e1b20",
-      "0x190790",
-      "0x2266d0"
-     ]
     }
    ],
    "reason": "loot: rarity, quantity, gold, drops and fishing change what drops, not the character. Converters of rarity or quantity into damage or life are separate stats and stay missing",
    "search": {
-    "exe_getter_functions": 12,
+    "exe_mov_edx_functions": 12,
     "exe_other_immediates": 38,
     "index": 1728
    },
@@ -713,17 +423,11 @@
      "ref": [
       "stat_descriptions.csd:117621"
      ]
-    },
-    {
-     "kind": "table",
-     "ref": [
-      "ModType.Stat"
-     ]
     }
    ],
    "reason": "loot: rarity, quantity, gold, drops and fishing change what drops, not the character. Converters of rarity or quantity into damage or life are separate stats and stay missing",
    "search": {
-    "exe_getter_functions": 0,
+    "exe_mov_edx_functions": 0,
     "exe_other_immediates": 0,
     "index": 1731
    },
@@ -737,20 +441,11 @@
      "ref": [
       "stat_descriptions.csd:117447"
      ]
-    },
-    {
-     "kind": "table",
-     "ref": [
-      "CharacterPanelStats.StatsKeys1",
-      "GrantedEffectQualityStats.Stats",
-      "ModType.Stat",
-      "Mods.Stat2"
-     ]
     }
    ],
    "reason": "loot: rarity, quantity, gold, drops and fishing change what drops, not the character. Converters of rarity or quantity into damage or life are separate stats and stay missing",
    "search": {
-    "exe_getter_functions": 0,
+    "exe_mov_edx_functions": 0,
     "exe_other_immediates": 0,
     "index": 1726
    },
@@ -764,17 +459,11 @@
      "ref": [
       "stat_descriptions.csd:117547"
      ]
-    },
-    {
-     "kind": "table",
-     "ref": [
-      "ModType.Stat"
-     ]
     }
    ],
    "reason": "loot: rarity, quantity, gold, drops and fishing change what drops, not the character. Converters of rarity or quantity into damage or life are separate stats and stay missing",
    "search": {
-    "exe_getter_functions": 0,
+    "exe_mov_edx_functions": 0,
     "exe_other_immediates": 0,
     "index": 1730
    },
@@ -788,18 +477,11 @@
      "ref": [
       "stat_descriptions.csd:117497"
      ]
-    },
-    {
-     "kind": "table",
-     "ref": [
-      "CharacterPanelStats.StatsKeys1",
-      "ModType.Stat"
-     ]
     }
    ],
    "reason": "loot: rarity, quantity, gold, drops and fishing change what drops, not the character. Converters of rarity or quantity into damage or life are separate stats and stay missing",
    "search": {
-    "exe_getter_functions": 0,
+    "exe_mov_edx_functions": 0,
     "exe_other_immediates": 0,
     "index": 1729
    },
@@ -813,18 +495,11 @@
      "ref": [
       "stat_descriptions.csd:117695"
      ]
-    },
-    {
-     "kind": "table",
-     "ref": [
-      "CharacterPanelStats.StatsKeys1",
-      "ModType.Stat"
-     ]
     }
    ],
    "reason": "loot: rarity, quantity, gold, drops and fishing change what drops, not the character. Converters of rarity or quantity into damage or life are separate stats and stay missing",
    "search": {
-    "exe_getter_functions": 0,
+    "exe_mov_edx_functions": 0,
     "exe_other_immediates": 2,
     "index": 1725
    },
@@ -833,28 +508,16 @@
   "footstep_effect_variation": {
    "evidence": [
     {
-     "kind": "table",
-     "ref": [
-      "BuffDefinitions.GrantedStats",
-      "BuffDefinitions.Stats",
-      "ItemisedVisualEffect.Stats",
-      "ModType.Stat",
-      "Mods.Stat2"
-     ]
-    },
-    {
-     "functions": 2,
      "kind": "executable",
      "note": "the reader updates a model or effect: footprints, weapon glow, buff visual, projectile art",
      "ref": [
-      "0x21f4d20",
       "0x2315e90"
      ]
     }
    ],
    "reason": "visual effect",
    "search": {
-    "exe_getter_functions": 2,
+    "exe_mov_edx_functions": 2,
     "exe_other_immediates": 4,
     "index": 1354
    },
@@ -863,13 +526,6 @@
   "frenzy_charge_blood_coated_art_variation": {
    "evidence": [
     {
-     "kind": "table",
-     "ref": [
-      "ModType.Stat"
-     ]
-    },
-    {
-     "functions": 1,
      "kind": "executable",
      "note": "the readers choose a charge effect from the art variation and cosmetic-item stats",
      "ref": [
@@ -879,7 +535,7 @@
    ],
    "reason": "art choice",
    "search": {
-    "exe_getter_functions": 1,
+    "exe_mov_edx_functions": 1,
     "exe_other_immediates": 0,
     "index": 27456
    },
@@ -888,14 +544,6 @@
   "frenzy_charge_blood_dance_art_variation": {
    "evidence": [
     {
-     "kind": "table",
-     "ref": [
-      "ModType.Stat",
-      "Mods.Stat2"
-     ]
-    },
-    {
-     "functions": 1,
      "kind": "executable",
      "note": "the readers choose a charge effect from the art variation and cosmetic-item stats",
      "ref": [
@@ -905,7 +553,7 @@
    ],
    "reason": "art choice",
    "search": {
-    "exe_getter_functions": 1,
+    "exe_mov_edx_functions": 1,
     "exe_other_immediates": 0,
     "index": 11011
    },
@@ -921,17 +569,11 @@
       "specific_skill_stat_descriptions/fangs_of_agnar/statset_1.csd:141",
       "specific_skill_stat_descriptions/frozen_locus/statset_0.csd:123"
      ]
-    },
-    {
-     "kind": "table",
-     "ref": [
-      "GrantedEffectStatSets.ImplicitStats"
-     ]
     }
    ],
    "reason": "skill panel flag: a description lists it beside the stat that carries the number",
    "search": {
-    "exe_getter_functions": 0,
+    "exe_mov_edx_functions": 0,
     "exe_other_immediates": 0,
     "index": 18268
    },
@@ -945,17 +587,11 @@
      "ref": [
       "stat_descriptions.csd:168442"
      ]
-    },
-    {
-     "kind": "table",
-     "ref": [
-      "ModType.Stat"
-     ]
     }
    ],
    "reason": "cosmetic line: the text names a look or a glow and nothing else",
    "search": {
-    "exe_getter_functions": 0,
+    "exe_mov_edx_functions": 0,
     "exe_other_immediates": 0,
     "index": 4287
    },
@@ -969,21 +605,11 @@
      "ref": [
       "stat_descriptions.csd:304950"
      ]
-    },
-    {
-     "kind": "table",
-     "ref": [
-      "BuffDefinitions.GrantedStats",
-      "BuffDefinitions.Stats",
-      "ModType.Stat",
-      "SoulCoreStats.BondedStats",
-      "SoulCoreStats.Stats"
-     ]
     }
    ],
    "reason": "loot: rarity, quantity, gold, drops and fishing change what drops, not the character. Converters of rarity or quantity into damage or life are separate stats and stay missing",
    "search": {
-    "exe_getter_functions": 0,
+    "exe_mov_edx_functions": 0,
     "exe_other_immediates": 0,
     "index": 19396
    },
@@ -994,23 +620,14 @@
     {
      "kind": "table",
      "ref": [
-      "GrantedEffectStatSets.ConstantStats",
-      "GrantedEffectStatSets.IgnoredStats",
       "GroundEffectTypes.Stat",
       "ItemisedVisualEffect.Stats"
-     ]
-    },
-    {
-     "functions": 1,
-     "kind": "executable",
-     "ref": [
-      "0x1c29270"
      ]
     }
    ],
    "reason": "art choice: a dump table maps the stat to visual assets",
    "search": {
-    "exe_getter_functions": 1,
+    "exe_mov_edx_functions": 1,
     "exe_other_immediates": 0,
     "index": 13512
    },
@@ -1021,7 +638,6 @@
     {
      "kind": "table",
      "ref": [
-      "GrantedEffectStatSets.ConstantStats",
       "GroundEffectTypes.Stat",
       "ItemisedVisualEffect.Stats"
      ]
@@ -1029,7 +645,7 @@
    ],
    "reason": "art choice: a dump table maps the stat to visual assets",
    "search": {
-    "exe_getter_functions": 0,
+    "exe_mov_edx_functions": 0,
     "exe_other_immediates": 0,
     "index": 14666
    },
@@ -1038,25 +654,16 @@
   "has_gloomform_visuals": {
    "evidence": [
     {
-     "kind": "table",
-     "ref": [
-      "ModType.Stat",
-      "Mods.Stat2"
-     ]
-    },
-    {
-     "functions": 2,
      "kind": "executable",
      "note": "the reader picks an art variation beside skill_art_variation or the cosmetic override",
      "ref": [
-      "0x2822920",
-      "0x282cb30"
+      "0x2822920"
      ]
     }
    ],
    "reason": "art choice",
    "search": {
-    "exe_getter_functions": 2,
+    "exe_mov_edx_functions": 2,
     "exe_other_immediates": 1,
     "index": 27382
    },
@@ -1070,31 +677,11 @@
      "ref": [
       "heist_equipment_stat_descriptions.csd:1974"
      ]
-    },
-    {
-     "kind": "table",
-     "ref": [
-      "HeistNPCStats.StatsKey",
-      "ModType.Stat",
-      "Mods.Stat2",
-      "Mods.Stat3",
-      "Mods.Stat5",
-      "Mods.Stat6",
-      "Mods.Stat7",
-      "Mods.Stat8"
-     ]
-    },
-    {
-     "functions": 1,
-     "kind": "executable",
-     "ref": [
-      "0x2ac1af0"
-     ]
     }
    ],
    "reason": "map and league content: which content an area holds or what it pays, not a number of the character. Monster life, damage and power stay missing",
    "search": {
-    "exe_getter_functions": 1,
+    "exe_mov_edx_functions": 1,
     "exe_other_immediates": 0,
     "index": 11368
    },
@@ -1103,14 +690,6 @@
   "impale_art_variation": {
    "evidence": [
     {
-     "kind": "table",
-     "ref": [
-      "GrantedEffectStatSets.ConstantStats",
-      "GrantedEffectStatSets.IgnoredStats"
-     ]
-    },
-    {
-     "functions": 1,
      "kind": "executable",
      "note": "the reader picks an art variation beside skill_art_variation or the cosmetic override",
      "ref": [
@@ -1120,7 +699,7 @@
    ],
    "reason": "art choice",
    "search": {
-    "exe_getter_functions": 1,
+    "exe_mov_edx_functions": 1,
     "exe_other_immediates": 1,
     "index": 22165
    },
@@ -1129,13 +708,6 @@
   "impale_visuals_are_ice": {
    "evidence": [
     {
-     "kind": "table",
-     "ref": [
-      "GrantedEffectStatSets.ImplicitStats"
-     ]
-    },
-    {
-     "functions": 1,
      "kind": "executable",
      "note": "the reader picks an art variation beside skill_art_variation or the cosmetic override",
      "ref": [
@@ -1145,7 +717,7 @@
    ],
    "reason": "art choice",
    "search": {
-    "exe_getter_functions": 1,
+    "exe_mov_edx_functions": 1,
     "exe_other_immediates": 1,
     "index": 22167
    },
@@ -1159,17 +731,11 @@
      "ref": [
       "stat_descriptions.csd:106982"
      ]
-    },
-    {
-     "kind": "table",
-     "ref": [
-      "ModType.Stat"
-     ]
     }
    ],
    "reason": "loot: rarity, quantity, gold, drops and fishing change what drops, not the character. Converters of rarity or quantity into damage or life are separate stats and stay missing",
    "search": {
-    "exe_getter_functions": 0,
+    "exe_mov_edx_functions": 0,
     "exe_other_immediates": 0,
     "index": 1307
    },
@@ -1183,25 +749,11 @@
      "ref": [
       "stat_descriptions.csd:172033"
      ]
-    },
-    {
-     "kind": "table",
-     "ref": [
-      "ModType.Stat"
-     ]
-    },
-    {
-     "functions": 2,
-     "kind": "executable",
-     "ref": [
-      "0x1a57f10",
-      "0x276a370"
-     ]
     }
    ],
    "reason": "loot: rarity, quantity, gold, drops and fishing change what drops, not the character. Converters of rarity or quantity into damage or life are separate stats and stay missing",
    "search": {
-    "exe_getter_functions": 2,
+    "exe_mov_edx_functions": 2,
     "exe_other_immediates": 0,
     "index": 4435
    },
@@ -1215,25 +767,11 @@
      "ref": [
       "stat_descriptions.csd:325130"
      ]
-    },
-    {
-     "kind": "table",
-     "ref": [
-      "ModType.Stat"
-     ]
-    },
-    {
-     "functions": 2,
-     "kind": "executable",
-     "ref": [
-      "0x276a370",
-      "0x279fcb0"
-     ]
     }
    ],
    "reason": "loot: rarity, quantity, gold, drops and fishing change what drops, not the character. Converters of rarity or quantity into damage or life are separate stats and stay missing",
    "search": {
-    "exe_getter_functions": 2,
+    "exe_mov_edx_functions": 2,
     "exe_other_immediates": 1,
     "index": 5076
    },
@@ -1247,25 +785,11 @@
      "ref": [
       "stat_descriptions.csd:68998"
      ]
-    },
-    {
-     "kind": "table",
-     "ref": [
-      "ModType.Stat"
-     ]
-    },
-    {
-     "functions": 2,
-     "kind": "executable",
-     "ref": [
-      "0x1dbe30",
-      "0x276a370"
-     ]
     }
    ],
    "reason": "loot: rarity, quantity, gold, drops and fishing change what drops, not the character. Converters of rarity or quantity into damage or life are separate stats and stay missing",
    "search": {
-    "exe_getter_functions": 2,
+    "exe_mov_edx_functions": 2,
     "exe_other_immediates": 28,
     "index": 802
    },
@@ -1279,24 +803,11 @@
      "ref": [
       "stat_descriptions.csd:171983"
      ]
-    },
-    {
-     "kind": "table",
-     "ref": [
-      "ModType.Stat"
-     ]
-    },
-    {
-     "functions": 1,
-     "kind": "executable",
-     "ref": [
-      "0x2769f69"
-     ]
     }
    ],
    "reason": "loot: rarity, quantity, gold, drops and fishing change what drops, not the character. Converters of rarity or quantity into damage or life are separate stats and stay missing",
    "search": {
-    "exe_getter_functions": 1,
+    "exe_mov_edx_functions": 1,
     "exe_other_immediates": 1,
     "index": 4436
    },
@@ -1310,24 +821,11 @@
      "ref": [
       "stat_descriptions.csd:69240"
      ]
-    },
-    {
-     "kind": "table",
-     "ref": [
-      "ModType.Stat"
-     ]
-    },
-    {
-     "functions": 1,
-     "kind": "executable",
-     "ref": [
-      "0x2769f69"
-     ]
     }
    ],
    "reason": "loot: rarity, quantity, gold, drops and fishing change what drops, not the character. Converters of rarity or quantity into damage or life are separate stats and stay missing",
    "search": {
-    "exe_getter_functions": 1,
+    "exe_mov_edx_functions": 1,
     "exe_other_immediates": 4,
     "index": 803
    },
@@ -1341,25 +839,11 @@
      "ref": [
       "stat_descriptions.csd:325180"
      ]
-    },
-    {
-     "kind": "table",
-     "ref": [
-      "ModType.Stat"
-     ]
-    },
-    {
-     "functions": 2,
-     "kind": "executable",
-     "ref": [
-      "0x2769f69",
-      "0x2ae1550"
-     ]
     }
    ],
    "reason": "loot: rarity, quantity, gold, drops and fishing change what drops, not the character. Converters of rarity or quantity into damage or life are separate stats and stay missing",
    "search": {
-    "exe_getter_functions": 2,
+    "exe_mov_edx_functions": 2,
     "exe_other_immediates": 0,
     "index": 5062
    },
@@ -1373,17 +857,11 @@
      "ref": [
       "stat_descriptions.csd:112258"
      ]
-    },
-    {
-     "kind": "table",
-     "ref": [
-      "ModType.Stat"
-     ]
     }
    ],
    "reason": "loot: rarity, quantity, gold, drops and fishing change what drops, not the character. Converters of rarity or quantity into damage or life are separate stats and stay missing",
    "search": {
-    "exe_getter_functions": 0,
+    "exe_mov_edx_functions": 0,
     "exe_other_immediates": 0,
     "index": 1614
    },
@@ -1397,17 +875,11 @@
      "ref": [
       "stat_descriptions.csd:110286"
      ]
-    },
-    {
-     "kind": "table",
-     "ref": [
-      "ModType.Stat"
-     ]
     }
    ],
    "reason": "loot: rarity, quantity, gold, drops and fishing change what drops, not the character. Converters of rarity or quantity into damage or life are separate stats and stay missing",
    "search": {
-    "exe_getter_functions": 0,
+    "exe_mov_edx_functions": 0,
     "exe_other_immediates": 1,
     "index": 1389
    },
@@ -1421,17 +893,11 @@
      "ref": [
       "stat_descriptions.csd:112404"
      ]
-    },
-    {
-     "kind": "table",
-     "ref": [
-      "ModType.Stat"
-     ]
     }
    ],
    "reason": "loot: rarity, quantity, gold, drops and fishing change what drops, not the character. Converters of rarity or quantity into damage or life are separate stats and stay missing",
    "search": {
-    "exe_getter_functions": 0,
+    "exe_mov_edx_functions": 0,
     "exe_other_immediates": 1,
     "index": 2629
    },
@@ -1445,17 +911,11 @@
      "ref": [
       "stat_descriptions.csd:112354"
      ]
-    },
-    {
-     "kind": "table",
-     "ref": [
-      "ModType.Stat"
-     ]
     }
    ],
    "reason": "loot: rarity, quantity, gold, drops and fishing change what drops, not the character. Converters of rarity or quantity into damage or life are separate stats and stay missing",
    "search": {
-    "exe_getter_functions": 0,
+    "exe_mov_edx_functions": 0,
     "exe_other_immediates": 0,
     "index": 1615
    },
@@ -1471,28 +931,16 @@
      ]
     },
     {
-     "kind": "table",
-     "ref": [
-      "BuffDefinitions.GrantedStats",
-      "BuffDefinitions.Stats",
-      "ModType.Stat",
-      "PassiveSkillMasteryEffects.Stats"
-     ]
-    },
-    {
-     "functions": 3,
      "kind": "executable",
      "note": "builds virtual_light_radius_+%; its combat readers are gated: 0x26aec40 by light_radius_additive_modifiers_apply_to_damage; 0x2709410 by light_radius_increases_apply_to_accuracy; 0x2734870 by light_radius_increases_apply_to_area_of_effect, light_radius_additive_modifiers_apply_to_area_%_value; 0x2735bf0 by additive_modifiers_to_light_radius_also_apply_to_area_of_effect; 0x2787980 by additive_modifiers_to_light_radius_also_apply_to_ignite_magnitude",
      "ref": [
-      "0x2732d90",
-      "0x74dbd0",
-      "0x766840"
+      "0x2732d90"
      ]
     }
    ],
    "reason": "light radius: lighting only. It reaches a combat number only through a separate converter stat, which stays missing",
    "search": {
-    "exe_getter_functions": 3,
+    "exe_mov_edx_functions": 3,
     "exe_other_immediates": 0,
     "index": 1199
    },
@@ -1506,18 +954,11 @@
      "ref": [
       "stat_descriptions.csd:113743"
      ]
-    },
-    {
-     "kind": "table",
-     "ref": [
-      "ModType.Stat",
-      "PassiveSkillMasteryEffects.Stats"
-     ]
     }
    ],
    "reason": "light radius: lighting only. It reaches a combat number only through a separate converter stat, which stays missing",
    "search": {
-    "exe_getter_functions": 0,
+    "exe_mov_edx_functions": 0,
     "exe_other_immediates": 0,
     "index": 1724
    },
@@ -1531,17 +972,11 @@
      "ref": [
       "stat_descriptions.csd:69144"
      ]
-    },
-    {
-     "kind": "table",
-     "ref": [
-      "ModType.Stat"
-     ]
     }
    ],
    "reason": "loot: rarity, quantity, gold, drops and fishing change what drops, not the character. Converters of rarity or quantity into damage or life are separate stats and stay missing",
    "search": {
-    "exe_getter_functions": 0,
+    "exe_mov_edx_functions": 0,
     "exe_other_immediates": 2,
     "index": 2835
    },
@@ -1555,18 +990,11 @@
      "ref": [
       "stat_descriptions.csd:69194"
      ]
-    },
-    {
-     "kind": "table",
-     "ref": [
-      "ModType.Stat",
-      "Mods.Stat2"
-     ]
     }
    ],
    "reason": "loot: rarity, quantity, gold, drops and fishing change what drops, not the character. Converters of rarity or quantity into damage or life are separate stats and stay missing",
    "search": {
-    "exe_getter_functions": 0,
+    "exe_mov_edx_functions": 0,
     "exe_other_immediates": 0,
     "index": 12341
    },
@@ -1580,17 +1008,11 @@
      "ref": [
       "stat_descriptions.csd:340511"
      ]
-    },
-    {
-     "kind": "table",
-     "ref": [
-      "ModType.Stat"
-     ]
     }
    ],
    "reason": "loot: rarity, quantity, gold, drops and fishing change what drops, not the character. Converters of rarity or quantity into damage or life are separate stats and stay missing",
    "search": {
-    "exe_getter_functions": 0,
+    "exe_mov_edx_functions": 0,
     "exe_other_immediates": 0,
     "index": 19520
    },
@@ -1599,24 +1021,16 @@
   "local_off_hand_visual_identity_override_hash": {
    "evidence": [
     {
-     "kind": "table",
-     "ref": [
-      "ModType.Stat"
-     ]
-    },
-    {
-     "functions": 2,
      "kind": "executable",
      "note": "the reader loads ItemVisualIdentity",
      "ref": [
-      "0x1d827b0",
       "0x2b86dd0"
      ]
     }
    ],
    "reason": "item look",
    "search": {
-    "exe_getter_functions": 2,
+    "exe_mov_edx_functions": 2,
     "exe_other_immediates": 1,
     "index": 1659
    },
@@ -1630,24 +1044,11 @@
      "ref": [
       "stat_descriptions.csd:31535"
      ]
-    },
-    {
-     "kind": "table",
-     "ref": [
-      "ModType.Stat"
-     ]
-    },
-    {
-     "functions": 1,
-     "kind": "executable",
-     "ref": [
-      "0x2b3a400"
-     ]
     }
    ],
    "reason": "loot: rarity, quantity, gold, drops and fishing change what drops, not the character. Converters of rarity or quantity into damage or life are separate stats and stay missing",
    "search": {
-    "exe_getter_functions": 1,
+    "exe_mov_edx_functions": 1,
     "exe_other_immediates": 3,
     "index": 1367
    },
@@ -1661,24 +1062,11 @@
      "ref": [
       "stat_descriptions.csd:31573"
      ]
-    },
-    {
-     "kind": "table",
-     "ref": [
-      "ModType.Stat"
-     ]
-    },
-    {
-     "functions": 1,
-     "kind": "executable",
-     "ref": [
-      "0x2b3a400"
-     ]
     }
    ],
    "reason": "loot: rarity, quantity, gold, drops and fishing change what drops, not the character. Converters of rarity or quantity into damage or life are separate stats and stay missing",
    "search": {
-    "exe_getter_functions": 1,
+    "exe_mov_edx_functions": 1,
     "exe_other_immediates": 3,
     "index": 1366
    },
@@ -1692,29 +1080,11 @@
      "ref": [
       "stat_descriptions.csd:31649"
      ]
-    },
-    {
-     "kind": "table",
-     "ref": [
-      "ModType.Stat"
-     ]
-    },
-    {
-     "functions": 44,
-     "kind": "executable",
-     "ref": [
-      "0x116c4f0",
-      "0x1183110",
-      "0x15f3b60",
-      "0x15f6860",
-      "0x15f74a0",
-      "0x15f7da0"
-     ]
     }
    ],
    "reason": "light radius: lighting only. It reaches a combat number only through a separate converter stat, which stays missing",
    "search": {
-    "exe_getter_functions": 44,
+    "exe_mov_edx_functions": 44,
     "exe_other_immediates": 97,
     "index": 1368
    },
@@ -1728,25 +1098,11 @@
      "ref": [
       "stat_descriptions.csd:169721"
      ]
-    },
-    {
-     "kind": "table",
-     "ref": [
-      "ModType.Stat"
-     ]
-    },
-    {
-     "functions": 2,
-     "kind": "executable",
-     "ref": [
-      "0x61e190",
-      "0x6215b0"
-     ]
     }
    ],
    "reason": "loot: rarity, quantity, gold, drops and fishing change what drops, not the character. Converters of rarity or quantity into damage or life are separate stats and stay missing",
    "search": {
-    "exe_getter_functions": 2,
+    "exe_mov_edx_functions": 2,
     "exe_other_immediates": 2,
     "index": 4333
    },
@@ -1760,17 +1116,11 @@
      "ref": [
       "stat_descriptions.csd:349281"
      ]
-    },
-    {
-     "kind": "table",
-     "ref": [
-      "ModType.Stat"
-     ]
     }
    ],
    "reason": "loot: rarity, quantity, gold, drops and fishing change what drops, not the character. Converters of rarity or quantity into damage or life are separate stats and stay missing",
    "search": {
-    "exe_getter_functions": 0,
+    "exe_mov_edx_functions": 0,
     "exe_other_immediates": 0,
     "index": 4709
    },
@@ -1784,17 +1134,11 @@
      "ref": [
       "stat_descriptions.csd:357672"
      ]
-    },
-    {
-     "kind": "table",
-     "ref": [
-      "ModType.Stat"
-     ]
     }
    ],
    "reason": "map and league content: which content an area holds or what it pays, not a number of the character. Monster life, damage and power stay missing",
    "search": {
-    "exe_getter_functions": 0,
+    "exe_mov_edx_functions": 0,
     "exe_other_immediates": 1,
     "index": 11114
    },
@@ -1809,18 +1153,11 @@
       "atlas_stat_descriptions.csd:17607",
       "stat_descriptions.csd:109294"
      ]
-    },
-    {
-     "kind": "table",
-     "ref": [
-      "ModType.Stat",
-      "Mods.Stat3"
-     ]
     }
    ],
    "reason": "map and league content: which content an area holds or what it pays, not a number of the character. Monster life, damage and power stay missing",
    "search": {
-    "exe_getter_functions": 0,
+    "exe_mov_edx_functions": 0,
     "exe_other_immediates": 0,
     "index": 4787
    },
@@ -1835,17 +1172,11 @@
       "stat_descriptions.csd:358815",
       "map_stat_descriptions.csd:87"
      ]
-    },
-    {
-     "kind": "table",
-     "ref": [
-      "ModType.Stat"
-     ]
     }
    ],
    "reason": "map and league content: which content an area holds or what it pays, not a number of the character. Monster life, damage and power stay missing",
    "search": {
-    "exe_getter_functions": 0,
+    "exe_mov_edx_functions": 0,
     "exe_other_immediates": 0,
     "index": 16550
    },
@@ -1860,19 +1191,11 @@
       "atlas_stat_descriptions.csd:21103",
       "stat_descriptions.csd:359143"
      ]
-    },
-    {
-     "kind": "table",
-     "ref": [
-      "CoreLeagues._col8",
-      "ModType.Stat",
-      "Mods.Stat2"
-     ]
     }
    ],
    "reason": "map and league content: which content an area holds or what it pays, not a number of the character. Monster life, damage and power stay missing",
    "search": {
-    "exe_getter_functions": 0,
+    "exe_mov_edx_functions": 0,
     "exe_other_immediates": 0,
     "index": 5170
    },
@@ -1886,25 +1209,11 @@
      "ref": [
       "stat_descriptions.csd:360859"
      ]
-    },
-    {
-     "kind": "table",
-     "ref": [
-      "ModType.Stat",
-      "Mods.Stat2"
-     ]
-    },
-    {
-     "functions": 1,
-     "kind": "executable",
-     "ref": [
-      "0x9f2960"
-     ]
     }
    ],
    "reason": "map and league content: which content an area holds or what it pays, not a number of the character. Monster life, damage and power stay missing",
    "search": {
-    "exe_getter_functions": 1,
+    "exe_mov_edx_functions": 1,
     "exe_other_immediates": 0,
     "index": 8825
    },
@@ -1918,26 +1227,11 @@
      "ref": [
       "stat_descriptions.csd:360897"
      ]
-    },
-    {
-     "kind": "table",
-     "ref": [
-      "ModType.Stat",
-      "Mods.Stat4"
-     ]
-    },
-    {
-     "functions": 2,
-     "kind": "executable",
-     "ref": [
-      "0x6dcf50",
-      "0x6eb540"
-     ]
     }
    ],
    "reason": "map and league content: which content an area holds or what it pays, not a number of the character. Monster life, damage and power stay missing",
    "search": {
-    "exe_getter_functions": 2,
+    "exe_mov_edx_functions": 2,
     "exe_other_immediates": 0,
     "index": 8703
    },
@@ -1951,25 +1245,11 @@
      "ref": [
       "stat_descriptions.csd:360935"
      ]
-    },
-    {
-     "kind": "table",
-     "ref": [
-      "ModType.Stat",
-      "Mods.Stat3"
-     ]
-    },
-    {
-     "functions": 1,
-     "kind": "executable",
-     "ref": [
-      "0x9f2960"
-     ]
     }
    ],
    "reason": "map and league content: which content an area holds or what it pays, not a number of the character. Monster life, damage and power stay missing",
    "search": {
-    "exe_getter_functions": 1,
+    "exe_mov_edx_functions": 1,
     "exe_other_immediates": 0,
     "index": 8826
    },
@@ -1983,25 +1263,11 @@
      "ref": [
       "stat_descriptions.csd:360973"
      ]
-    },
-    {
-     "kind": "table",
-     "ref": [
-      "ModType.Stat",
-      "Mods.Stat2"
-     ]
-    },
-    {
-     "functions": 1,
-     "kind": "executable",
-     "ref": [
-      "0x3c3c70"
-     ]
     }
    ],
    "reason": "map and league content: which content an area holds or what it pays, not a number of the character. Monster life, damage and power stay missing",
    "search": {
-    "exe_getter_functions": 1,
+    "exe_mov_edx_functions": 1,
     "exe_other_immediates": 0,
     "index": 8828
    },
@@ -2015,25 +1281,11 @@
      "ref": [
       "stat_descriptions.csd:361011"
      ]
-    },
-    {
-     "kind": "table",
-     "ref": [
-      "ModType.Stat",
-      "Mods.Stat3"
-     ]
-    },
-    {
-     "functions": 1,
-     "kind": "executable",
-     "ref": [
-      "0x7845e0"
-     ]
     }
    ],
    "reason": "map and league content: which content an area holds or what it pays, not a number of the character. Monster life, damage and power stay missing",
    "search": {
-    "exe_getter_functions": 1,
+    "exe_mov_edx_functions": 1,
     "exe_other_immediates": 0,
     "index": 8684
    },
@@ -2047,26 +1299,11 @@
      "ref": [
       "stat_descriptions.csd:361049"
      ]
-    },
-    {
-     "kind": "table",
-     "ref": [
-      "ModType.Stat",
-      "Mods.Stat5"
-     ]
-    },
-    {
-     "functions": 2,
-     "kind": "executable",
-     "ref": [
-      "0x19f50e0",
-      "0x1a44e70"
-     ]
     }
    ],
    "reason": "map and league content: which content an area holds or what it pays, not a number of the character. Monster life, damage and power stay missing",
    "search": {
-    "exe_getter_functions": 2,
+    "exe_mov_edx_functions": 2,
     "exe_other_immediates": 1,
     "index": 8848
    },
@@ -2080,25 +1317,11 @@
      "ref": [
       "stat_descriptions.csd:361087"
      ]
-    },
-    {
-     "kind": "table",
-     "ref": [
-      "ModType.Stat",
-      "Mods.Stat4"
-     ]
-    },
-    {
-     "functions": 1,
-     "kind": "executable",
-     "ref": [
-      "0x9e0a30"
-     ]
     }
    ],
    "reason": "map and league content: which content an area holds or what it pays, not a number of the character. Monster life, damage and power stay missing",
    "search": {
-    "exe_getter_functions": 1,
+    "exe_mov_edx_functions": 1,
     "exe_other_immediates": 0,
     "index": 8827
    },
@@ -2112,27 +1335,11 @@
      "ref": [
       "tablet_stat_descriptions.csd:2031"
      ]
-    },
-    {
-     "kind": "table",
-     "ref": [
-      "EndgameMapBiomes.Stat",
-      "EndgameMapContent.Stats",
-      "MapConditions.RequiredStats",
-      "ModType.Stat"
-     ]
-    },
-    {
-     "functions": 1,
-     "kind": "executable",
-     "ref": [
-      "0xbf45a0"
-     ]
     }
    ],
    "reason": "map and league content: which content an area holds or what it pays, not a number of the character. Monster life, damage and power stay missing",
    "search": {
-    "exe_getter_functions": 1,
+    "exe_mov_edx_functions": 1,
     "exe_other_immediates": 1,
     "index": 25709
    },
@@ -2147,17 +1354,11 @@
       "stat_descriptions.csd:361972",
       "map_stat_descriptions.csd:76"
      ]
-    },
-    {
-     "kind": "table",
-     "ref": [
-      "ModType.Stat"
-     ]
     }
    ],
    "reason": "map and league content: which content an area holds or what it pays, not a number of the character. Monster life, damage and power stay missing",
    "search": {
-    "exe_getter_functions": 0,
+    "exe_mov_edx_functions": 0,
     "exe_other_immediates": 0,
     "index": 11112
    },
@@ -2171,20 +1372,11 @@
      "ref": [
       "tablet_stat_descriptions.csd:3025"
      ]
-    },
-    {
-     "kind": "table",
-     "ref": [
-      "EndgameMapBiomes.Stat",
-      "EndgameMapContent.Stats",
-      "MapConditions.RequiredStats",
-      "ModType.Stat"
-     ]
     }
    ],
    "reason": "map and league content: which content an area holds or what it pays, not a number of the character. Monster life, damage and power stay missing",
    "search": {
-    "exe_getter_functions": 0,
+    "exe_mov_edx_functions": 0,
     "exe_other_immediates": 0,
     "index": 25707
    },
@@ -2198,20 +1390,11 @@
      "ref": [
       "tablet_stat_descriptions.csd:3060"
      ]
-    },
-    {
-     "kind": "table",
-     "ref": [
-      "EndgameMapBiomes.Stat",
-      "EndgameMapContent.Stats",
-      "MapConditions.RequiredStats",
-      "ModType.Stat"
-     ]
     }
    ],
    "reason": "map and league content: which content an area holds or what it pays, not a number of the character. Monster life, damage and power stay missing",
    "search": {
-    "exe_getter_functions": 0,
+    "exe_mov_edx_functions": 0,
     "exe_other_immediates": 0,
     "index": 25706
    },
@@ -2225,17 +1408,11 @@
      "ref": [
       "stat_descriptions.csd:364643"
      ]
-    },
-    {
-     "kind": "table",
-     "ref": [
-      "ModType.Stat"
-     ]
     }
    ],
    "reason": "map and league content: which content an area holds or what it pays, not a number of the character. Monster life, damage and power stay missing",
    "search": {
-    "exe_getter_functions": 0,
+    "exe_mov_edx_functions": 0,
     "exe_other_immediates": 0,
     "index": 11115
    },
@@ -2249,17 +1426,11 @@
      "ref": [
       "stat_descriptions.csd:364977"
      ]
-    },
-    {
-     "kind": "table",
-     "ref": [
-      "ModType.Stat"
-     ]
     }
    ],
    "reason": "map and league content: which content an area holds or what it pays, not a number of the character. Monster life, damage and power stay missing",
    "search": {
-    "exe_getter_functions": 0,
+    "exe_mov_edx_functions": 0,
     "exe_other_immediates": 0,
     "index": 14696
    },
@@ -2273,18 +1444,11 @@
      "ref": [
       "stat_descriptions.csd:365027"
      ]
-    },
-    {
-     "kind": "table",
-     "ref": [
-      "ModType.Stat",
-      "Mods.Stat2"
-     ]
     }
    ],
    "reason": "map and league content: which content an area holds or what it pays, not a number of the character. Monster life, damage and power stay missing",
    "search": {
-    "exe_getter_functions": 0,
+    "exe_mov_edx_functions": 0,
     "exe_other_immediates": 0,
     "index": 14695
    },
@@ -2298,18 +1462,11 @@
      "ref": [
       "stat_descriptions.csd:365065"
      ]
-    },
-    {
-     "kind": "table",
-     "ref": [
-      "ModType.Stat",
-      "Mods.Stat2"
-     ]
     }
    ],
    "reason": "map and league content: which content an area holds or what it pays, not a number of the character. Monster life, damage and power stay missing",
    "search": {
-    "exe_getter_functions": 0,
+    "exe_mov_edx_functions": 0,
     "exe_other_immediates": 1,
     "index": 14697
    },
@@ -2323,17 +1480,11 @@
      "ref": [
       "stat_descriptions.csd:365103"
      ]
-    },
-    {
-     "kind": "table",
-     "ref": [
-      "ModType.Stat"
-     ]
     }
    ],
    "reason": "map and league content: which content an area holds or what it pays, not a number of the character. Monster life, damage and power stay missing",
    "search": {
-    "exe_getter_functions": 0,
+    "exe_mov_edx_functions": 0,
     "exe_other_immediates": 0,
     "index": 14694
    },
@@ -2349,37 +1500,11 @@
       "tablet_stat_descriptions.csd:3",
       "atlas_stat_descriptions.csd:36138"
      ]
-    },
-    {
-     "kind": "table",
-     "ref": [
-      "EndgameMapContent.Stats",
-      "MapCompletionAchievements.StatsKeys",
-      "MapStatConditions.StatsKey",
-      "ModType.Stat",
-      "Mods.Stat2",
-      "Mods.Stat3",
-      "Mods.Stat4",
-      "Mods.Stat5",
-      "Mods.Stat7"
-     ]
-    },
-    {
-     "functions": 8,
-     "kind": "executable",
-     "ref": [
-      "0x164b050",
-      "0x1b1cd20",
-      "0x1cddb80",
-      "0x1d96c40",
-      "0x1d972a0",
-      "0x1f8cc50"
-     ]
     }
    ],
    "reason": "map and league content: which content an area holds or what it pays, not a number of the character. Monster life, damage and power stay missing",
    "search": {
-    "exe_getter_functions": 8,
+    "exe_mov_edx_functions": 8,
     "exe_other_immediates": 10,
     "index": 1035
    },
@@ -2393,20 +1518,11 @@
      "ref": [
       "tablet_stat_descriptions.csd:3570"
      ]
-    },
-    {
-     "kind": "table",
-     "ref": [
-      "EndgameMapBiomes.Stat",
-      "EndgameMapContent.Stats",
-      "MapConditions.RequiredStats",
-      "ModType.Stat"
-     ]
     }
    ],
    "reason": "map and league content: which content an area holds or what it pays, not a number of the character. Monster life, damage and power stay missing",
    "search": {
-    "exe_getter_functions": 0,
+    "exe_mov_edx_functions": 0,
     "exe_other_immediates": 0,
     "index": 25705
    },
@@ -2421,21 +1537,11 @@
       "atlas_stat_descriptions.csd:43210",
       "stat_descriptions.csd:373112"
      ]
-    },
-    {
-     "kind": "table",
-     "ref": [
-      "ModType.Stat",
-      "Mods.Stat2",
-      "Mods.Stat3",
-      "Mods.Stat4",
-      "StatsAffectingGeneration.Stat"
-     ]
     }
    ],
    "reason": "map and league content: which content an area holds or what it pays, not a number of the character. Monster life, damage and power stay missing",
    "search": {
-    "exe_getter_functions": 0,
+    "exe_mov_edx_functions": 0,
     "exe_other_immediates": 0,
     "index": 9274
    },
@@ -2451,18 +1557,11 @@
       "atlas_stat_descriptions.csd:43344",
       "stat_descriptions.csd:109408"
      ]
-    },
-    {
-     "kind": "table",
-     "ref": [
-      "ModType.Stat",
-      "Mods.Stat2"
-     ]
     }
    ],
    "reason": "map and league content: which content an area holds or what it pays, not a number of the character. Monster life, damage and power stay missing",
    "search": {
-    "exe_getter_functions": 0,
+    "exe_mov_edx_functions": 0,
     "exe_other_immediates": 0,
     "index": 2380
    },
@@ -2478,23 +1577,11 @@
       "stat_descriptions.csd:373300",
       "endgame_map_stat_descriptions.csd:3215"
      ]
-    },
-    {
-     "kind": "table",
-     "ref": [
-      "CoreLeagues._col8",
-      "EndgameMapAtlas.Stats",
-      "EndgameMapContent.Stats",
-      "ModType.Stat",
-      "Mods.Stat2",
-      "Mods.Stat3",
-      "StatsAffectingGeneration.Stat"
-     ]
     }
    ],
    "reason": "map and league content: which content an area holds or what it pays, not a number of the character. Monster life, damage and power stay missing",
    "search": {
-    "exe_getter_functions": 0,
+    "exe_mov_edx_functions": 0,
     "exe_other_immediates": 0,
     "index": 23885
    },
@@ -2508,17 +1595,11 @@
      "ref": [
       "stat_descriptions.csd:380548"
      ]
-    },
-    {
-     "kind": "table",
-     "ref": [
-      "ModType.Stat"
-     ]
     }
    ],
    "reason": "map and league content: which content an area holds or what it pays, not a number of the character. Monster life, damage and power stay missing",
    "search": {
-    "exe_getter_functions": 0,
+    "exe_mov_edx_functions": 0,
     "exe_other_immediates": 0,
     "index": 6847
    },
@@ -2534,24 +1615,11 @@
       "atlas_stat_descriptions.csd:52165",
       "stat_descriptions.csd:94258"
      ]
-    },
-    {
-     "kind": "table",
-     "ref": [
-      "CoreLeagues._col8",
-      "EndgameMapAtlas.Stats",
-      "EndgameMapContent.Stats",
-      "ModType.Stat",
-      "Mods.Stat2",
-      "Mods.Stat3",
-      "Mods.Stat4",
-      "Mods.Stat5"
-     ]
     }
    ],
    "reason": "map and league content: which content an area holds or what it pays, not a number of the character. Monster life, damage and power stay missing",
    "search": {
-    "exe_getter_functions": 0,
+    "exe_mov_edx_functions": 0,
     "exe_other_immediates": 0,
     "index": 2174
    },
@@ -2565,20 +1633,11 @@
      "ref": [
       "tablet_stat_descriptions.csd:4689"
      ]
-    },
-    {
-     "kind": "table",
-     "ref": [
-      "EndgameMapBiomes.Stat",
-      "EndgameMapContent.Stats",
-      "MapConditions.RequiredStats",
-      "ModType.Stat"
-     ]
     }
    ],
    "reason": "map and league content: which content an area holds or what it pays, not a number of the character. Monster life, damage and power stay missing",
    "search": {
-    "exe_getter_functions": 0,
+    "exe_mov_edx_functions": 0,
     "exe_other_immediates": 0,
     "index": 25708
    },
@@ -2592,20 +1651,11 @@
      "ref": [
       "tablet_stat_descriptions.csd:4897"
      ]
-    },
-    {
-     "kind": "table",
-     "ref": [
-      "EndgameMapBiomes.Stat",
-      "EndgameMapContent.Stats",
-      "MapConditions.RequiredStats",
-      "ModType.Stat"
-     ]
     }
    ],
    "reason": "map and league content: which content an area holds or what it pays, not a number of the character. Monster life, damage and power stay missing",
    "search": {
-    "exe_getter_functions": 0,
+    "exe_mov_edx_functions": 0,
     "exe_other_immediates": 0,
     "index": 25704
    },
@@ -2616,26 +1666,13 @@
     {
      "kind": "table",
      "ref": [
-      "GrantedEffectStatSets.ConstantStats",
       "SkillArtVariations.Stat"
-     ]
-    },
-    {
-     "functions": 166,
-     "kind": "executable",
-     "ref": [
-      "0x100c3f0",
-      "0x1013170",
-      "0x11337b0",
-      "0x1166c30",
-      "0x117e910",
-      "0x1182a90"
      ]
     }
    ],
    "reason": "art choice: a dump table maps the stat to visual assets",
    "search": {
-    "exe_getter_functions": 166,
+    "exe_mov_edx_functions": 166,
     "exe_other_immediates": 184,
     "index": 808
    },
@@ -2644,13 +1681,6 @@
   "muzzle_flash_animation_index": {
    "evidence": [
     {
-     "kind": "table",
-     "ref": [
-      "GrantedEffectStatSets.ConstantStats"
-     ]
-    },
-    {
-     "functions": 1,
      "kind": "executable",
      "note": "the reader updates a model or effect: footprints, weapon glow, buff visual, projectile art",
      "ref": [
@@ -2660,7 +1690,7 @@
    ],
    "reason": "visual effect",
    "search": {
-    "exe_getter_functions": 1,
+    "exe_mov_edx_functions": 1,
     "exe_other_immediates": 0,
     "index": 23624
    },
@@ -2674,17 +1704,11 @@
      "ref": [
       "stat_descriptions.csd:403803"
      ]
-    },
-    {
-     "kind": "table",
-     "ref": [
-      "ModType.Stat"
-     ]
     }
    ],
    "reason": "loot: rarity, quantity, gold, drops and fishing change what drops, not the character. Converters of rarity or quantity into damage or life are separate stats and stay missing",
    "search": {
-    "exe_getter_functions": 0,
+    "exe_mov_edx_functions": 0,
     "exe_other_immediates": 0,
     "index": 4710
    },
@@ -2693,14 +1717,6 @@
   "parry_skill_art_variation_from_item": {
    "evidence": [
     {
-     "kind": "table",
-     "ref": [
-      "ModType.Stat",
-      "Mods.Stat2"
-     ]
-    },
-    {
-     "functions": 1,
      "kind": "executable",
      "note": "the reader picks an art variation beside skill_art_variation or the cosmetic override",
      "ref": [
@@ -2710,7 +1726,7 @@
    ],
    "reason": "art choice",
    "search": {
-    "exe_getter_functions": 1,
+    "exe_mov_edx_functions": 1,
     "exe_other_immediates": 1,
     "index": 21941
    },
@@ -2719,24 +1735,16 @@
   "play_debeons_dirge_sounds": {
    "evidence": [
     {
-     "kind": "table",
-     "ref": [
-      "ModType.Stat"
-     ]
-    },
-    {
-     "functions": 2,
      "kind": "executable",
      "note": "the reader plays audio: it holds sound paths or sound event names, or picks a talking item's voice",
      "ref": [
-      "0x194f30",
-      "0x357420"
+      "0x194f30"
      ]
     }
    ],
    "reason": "sound",
    "search": {
-    "exe_getter_functions": 2,
+    "exe_mov_edx_functions": 2,
     "exe_other_immediates": 0,
     "index": 8166
    },
@@ -2745,24 +1753,16 @@
   "play_jack_the_axe_sounds": {
    "evidence": [
     {
-     "kind": "table",
-     "ref": [
-      "ModType.Stat"
-     ]
-    },
-    {
-     "functions": 2,
      "kind": "executable",
      "note": "the reader plays audio: it holds sound paths or sound event names, or picks a talking item's voice",
      "ref": [
-      "0x192060",
       "0x193860"
      ]
     }
    ],
    "reason": "sound",
    "search": {
-    "exe_getter_functions": 2,
+    "exe_mov_edx_functions": 2,
     "exe_other_immediates": 3,
     "index": 2240
    },
@@ -2771,26 +1771,16 @@
   "play_tempestuous_steel_sounds": {
    "evidence": [
     {
-     "kind": "table",
-     "ref": [
-      "ModType.Stat"
-     ]
-    },
-    {
-     "functions": 4,
      "kind": "executable",
      "note": "the reader plays audio: it holds sound paths or sound event names, or picks a talking item's voice",
      "ref": [
-      "0x1092940",
-      "0x11900d0",
-      "0x11cfb40",
       "0x194f30"
      ]
     }
    ],
    "reason": "sound",
    "search": {
-    "exe_getter_functions": 4,
+    "exe_mov_edx_functions": 4,
     "exe_other_immediates": 5,
     "index": 4232
    },
@@ -2799,13 +1789,6 @@
   "power_charge_redflare_conduit_art_variation": {
    "evidence": [
     {
-     "kind": "table",
-     "ref": [
-      "ModType.Stat"
-     ]
-    },
-    {
-     "functions": 1,
      "kind": "executable",
      "note": "the readers choose a charge effect from the art variation and cosmetic-item stats",
      "ref": [
@@ -2815,7 +1798,7 @@
    ],
    "reason": "art choice",
    "search": {
-    "exe_getter_functions": 1,
+    "exe_mov_edx_functions": 1,
     "exe_other_immediates": 0,
     "index": 27324
    },
@@ -2824,13 +1807,6 @@
   "power_siphon_unique_elemental_art_variation": {
    "evidence": [
     {
-     "kind": "table",
-     "ref": [
-      "ModType.Stat"
-     ]
-    },
-    {
-     "functions": 1,
      "kind": "executable",
      "note": "the reader picks an art variation beside skill_art_variation or the cosmetic override",
      "ref": [
@@ -2840,7 +1816,7 @@
    ],
    "reason": "art choice",
    "search": {
-    "exe_getter_functions": 1,
+    "exe_mov_edx_functions": 1,
     "exe_other_immediates": 1,
     "index": 22244
    },
@@ -2856,17 +1832,11 @@
       "specific_skill_stat_descriptions/corpse_cloud/statset_0.csd:41",
       "specific_skill_stat_descriptions/detonate_dead.csd:42"
      ]
-    },
-    {
-     "kind": "table",
-     "ref": [
-      "GrantedEffectStatSets.ImplicitStats"
-     ]
     }
    ],
    "reason": "quality wording flag: a description lists it beside the stat that carries the number, to choose the quality line",
    "search": {
-    "exe_getter_functions": 0,
+    "exe_mov_edx_functions": 0,
     "exe_other_immediates": 0,
     "index": 21502
    },
@@ -2880,17 +1850,11 @@
      "ref": [
       "specific_skill_stat_descriptions/storm_wave.csd:98"
      ]
-    },
-    {
-     "kind": "table",
-     "ref": [
-      "GrantedEffectStatSets.ImplicitStats"
-     ]
     }
    ],
    "reason": "quality wording flag: a description lists it beside the stat that carries the number, to choose the quality line",
    "search": {
-    "exe_getter_functions": 0,
+    "exe_mov_edx_functions": 0,
     "exe_other_immediates": 0,
     "index": 21598
    },
@@ -2904,17 +1868,11 @@
      "ref": [
       "skill_stat_descriptions.csd:49141"
      ]
-    },
-    {
-     "kind": "table",
-     "ref": [
-      "GrantedEffectStatSets.ImplicitStats"
-     ]
     }
    ],
    "reason": "quality wording flag: a description lists it beside the stat that carries the number, to choose the quality line",
    "search": {
-    "exe_getter_functions": 0,
+    "exe_mov_edx_functions": 0,
     "exe_other_immediates": 0,
     "index": 20615
    },
@@ -2928,17 +1886,11 @@
      "ref": [
       "skill_stat_descriptions.csd:20136"
      ]
-    },
-    {
-     "kind": "table",
-     "ref": [
-      "GrantedEffectStatSets.ImplicitStats"
-     ]
     }
    ],
    "reason": "quality wording flag: a description lists it beside the stat that carries the number, to choose the quality line",
    "search": {
-    "exe_getter_functions": 0,
+    "exe_mov_edx_functions": 0,
     "exe_other_immediates": 0,
     "index": 20616
    },
@@ -2954,17 +1906,11 @@
       "specific_skill_stat_descriptions/magnetic_salvo/statset_0.csd:2",
       "specific_skill_stat_descriptions/magnetic_salvo/statset_0.csd:91"
      ]
-    },
-    {
-     "kind": "table",
-     "ref": [
-      "GrantedEffectStatSets.ImplicitStats"
-     ]
     }
    ],
    "reason": "quality wording flag: a description lists it beside the stat that carries the number, to choose the quality line",
    "search": {
-    "exe_getter_functions": 0,
+    "exe_mov_edx_functions": 0,
     "exe_other_immediates": 0,
     "index": 20158
    },
@@ -2980,17 +1926,11 @@
       "specific_skill_stat_descriptions/molten_crash/statset_1.csd:7",
       "specific_skill_stat_descriptions/starborn_onslaught/statset_0.csd:91"
      ]
-    },
-    {
-     "kind": "table",
-     "ref": [
-      "GrantedEffectStatSets.ImplicitStats"
-     ]
     }
    ],
    "reason": "quality wording flag: a description lists it beside the stat that carries the number, to choose the quality line",
    "search": {
-    "exe_getter_functions": 0,
+    "exe_mov_edx_functions": 0,
     "exe_other_immediates": 0,
     "index": 21368
    },
@@ -3004,17 +1944,11 @@
      "ref": [
       "specific_skill_stat_descriptions/earthshatter/statset_0.csd:167"
      ]
-    },
-    {
-     "kind": "table",
-     "ref": [
-      "GrantedEffectStatSets.ImplicitStats"
-     ]
     }
    ],
    "reason": "quality wording flag: a description lists it beside the stat that carries the number, to choose the quality line",
    "search": {
-    "exe_getter_functions": 0,
+    "exe_mov_edx_functions": 0,
     "exe_other_immediates": 0,
     "index": 21636
    },
@@ -3029,17 +1963,11 @@
       "specific_skill_stat_descriptions/scattering_calamity/statset_0.csd:153",
       "skill_stat_descriptions.csd:43135"
      ]
-    },
-    {
-     "kind": "table",
-     "ref": [
-      "GrantedEffectStatSets.ImplicitStats"
-     ]
     }
    ],
    "reason": "quality wording flag: a description lists it beside the stat that carries the number, to choose the quality line",
    "search": {
-    "exe_getter_functions": 0,
+    "exe_mov_edx_functions": 0,
     "exe_other_immediates": 0,
     "index": 21632
    },
@@ -3054,18 +1982,11 @@
       "skill_stat_descriptions.csd:27501",
       "specific_skill_stat_descriptions/exsanguinate.csd:53"
      ]
-    },
-    {
-     "kind": "table",
-     "ref": [
-      "GrantedEffectStatSets.IgnoredStats",
-      "GrantedEffectStatSets.ImplicitStats"
-     ]
     }
    ],
    "reason": "quality wording flag: a description lists it beside the stat that carries the number, to choose the quality line",
    "search": {
-    "exe_getter_functions": 0,
+    "exe_mov_edx_functions": 0,
     "exe_other_immediates": 0,
     "index": 13047
    },
@@ -3079,17 +2000,11 @@
      "ref": [
       "specific_skill_stat_descriptions/lightning_arrow/statset_0.csd:91"
      ]
-    },
-    {
-     "kind": "table",
-     "ref": [
-      "GrantedEffectStatSets.ImplicitStats"
-     ]
     }
    ],
    "reason": "quality wording flag: a description lists it beside the stat that carries the number, to choose the quality line",
    "search": {
-    "exe_getter_functions": 0,
+    "exe_mov_edx_functions": 0,
     "exe_other_immediates": 0,
     "index": 21501
    },
@@ -3103,17 +2018,11 @@
      "ref": [
       "skill_stat_descriptions.csd:63943"
      ]
-    },
-    {
-     "kind": "table",
-     "ref": [
-      "GrantedEffectStatSets.ImplicitStats"
-     ]
     }
    ],
    "reason": "quality wording flag: a description lists it beside the stat that carries the number, to choose the quality line",
    "search": {
-    "exe_getter_functions": 0,
+    "exe_mov_edx_functions": 0,
     "exe_other_immediates": 0,
     "index": 20726
    },
@@ -3127,17 +2036,11 @@
      "ref": [
       "specific_skill_stat_descriptions/shield_wall.csd:99"
      ]
-    },
-    {
-     "kind": "table",
-     "ref": [
-      "GrantedEffectStatSets.ImplicitStats"
-     ]
     }
    ],
    "reason": "quality wording flag: a description lists it beside the stat that carries the number, to choose the quality line",
    "search": {
-    "exe_getter_functions": 0,
+    "exe_mov_edx_functions": 0,
     "exe_other_immediates": 0,
     "index": 21540
    },
@@ -3151,17 +2054,11 @@
      "ref": [
       "skill_stat_descriptions.csd:23982"
      ]
-    },
-    {
-     "kind": "table",
-     "ref": [
-      "GrantedEffectStatSets.ImplicitStats"
-     ]
     }
    ],
    "reason": "quality wording flag: a description lists it beside the stat that carries the number, to choose the quality line",
    "search": {
-    "exe_getter_functions": 0,
+    "exe_mov_edx_functions": 0,
     "exe_other_immediates": 0,
     "index": 20727
    },
@@ -3175,17 +2072,11 @@
      "ref": [
       "specific_skill_stat_descriptions/supercharged_slam/statset_0.csd:149"
      ]
-    },
-    {
-     "kind": "table",
-     "ref": [
-      "GrantedEffectStatSets.ImplicitStats"
-     ]
     }
    ],
    "reason": "quality wording flag: a description lists it beside the stat that carries the number, to choose the quality line",
    "search": {
-    "exe_getter_functions": 0,
+    "exe_mov_edx_functions": 0,
     "exe_other_immediates": 0,
     "index": 21637
    },
@@ -3200,17 +2091,11 @@
       "specific_skill_stat_descriptions/tornado_shot/statset_1.csd:259",
       "specific_skill_stat_descriptions/blazing_vortex/statset_1.csd:259"
      ]
-    },
-    {
-     "kind": "table",
-     "ref": [
-      "GrantedEffectStatSets.ImplicitStats"
-     ]
     }
    ],
    "reason": "quality wording flag: a description lists it beside the stat that carries the number, to choose the quality line",
    "search": {
-    "exe_getter_functions": 0,
+    "exe_mov_edx_functions": 0,
     "exe_other_immediates": 0,
     "index": 21596
    },
@@ -3221,15 +2106,13 @@
     {
      "kind": "table",
      "ref": [
-      "CharacterPanelStats.StatsKeys3",
-      "GrantedEffectStatSets.IgnoredStats",
-      "GrantedEffectStatSets.ImplicitStats"
+      "CharacterPanelStats.StatsKeys3"
      ]
     }
    ],
    "reason": "skill panel flag: the character panel table lists it to pick the rows shown",
    "search": {
-    "exe_getter_functions": 0,
+    "exe_mov_edx_functions": 0,
     "exe_other_immediates": 0,
     "index": 22164
    },
@@ -3243,17 +2126,11 @@
      "ref": [
       "stat_descriptions.csd:170365"
      ]
-    },
-    {
-     "kind": "table",
-     "ref": [
-      "ModType.Stat"
-     ]
     }
    ],
    "reason": "loot: rarity, quantity, gold, drops and fishing change what drops, not the character. Converters of rarity or quantity into damage or life are separate stats and stay missing",
    "search": {
-    "exe_getter_functions": 0,
+    "exe_mov_edx_functions": 0,
     "exe_other_immediates": 0,
     "index": 4350
    },
@@ -3267,17 +2144,11 @@
      "ref": [
       "stat_descriptions.csd:170415"
      ]
-    },
-    {
-     "kind": "table",
-     "ref": [
-      "ModType.Stat"
-     ]
     }
    ],
    "reason": "loot: rarity, quantity, gold, drops and fishing change what drops, not the character. Converters of rarity or quantity into damage or life are separate stats and stay missing",
    "search": {
-    "exe_getter_functions": 0,
+    "exe_mov_edx_functions": 0,
     "exe_other_immediates": 0,
     "index": 4351
    },
@@ -3286,26 +2157,16 @@
   "redbeak_sword_glows_red": {
    "evidence": [
     {
-     "kind": "table",
-     "ref": [
-      "ModType.Stat",
-      "Mods.Stat2",
-      "PreloadFromStats.Stat"
-     ]
-    },
-    {
-     "functions": 2,
      "kind": "executable",
      "note": "the reader updates a model or effect: footprints, weapon glow, buff visual, projectile art",
      "ref": [
-      "0x18fdc10",
-      "0x1908c00"
+      "0x18fdc10"
      ]
     }
    ],
    "reason": "visual effect",
    "search": {
-    "exe_getter_functions": 2,
+    "exe_mov_edx_functions": 2,
     "exe_other_immediates": 1,
     "index": 27050
    },
@@ -3319,17 +2180,11 @@
      "ref": [
       "specific_skill_stat_descriptions/shield_wall.csd:249"
      ]
-    },
-    {
-     "kind": "table",
-     "ref": [
-      "GrantedEffectStatSets.ImplicitStats"
-     ]
     }
    ],
    "reason": "skill panel flag: a description lists it beside the stat that carries the number",
    "search": {
-    "exe_getter_functions": 0,
+    "exe_mov_edx_functions": 0,
     "exe_other_immediates": 0,
     "index": 19188
    },
@@ -3343,24 +2198,11 @@
      "ref": [
       "stat_descriptions.csd:467847"
      ]
-    },
-    {
-     "kind": "table",
-     "ref": [
-      "ModType.Stat"
-     ]
-    },
-    {
-     "functions": 1,
-     "kind": "executable",
-     "ref": [
-      "0x2315e90"
-     ]
     }
    ],
    "reason": "cosmetic line: the text names a look or a glow and nothing else",
    "search": {
-    "exe_getter_functions": 1,
+    "exe_mov_edx_functions": 1,
     "exe_other_immediates": 1,
     "index": 1626
    },
@@ -3369,13 +2211,6 @@
   "sound_on_kill_wolf_call": {
    "evidence": [
     {
-     "kind": "table",
-     "ref": [
-      "ModType.Stat"
-     ]
-    },
-    {
-     "functions": 1,
      "kind": "executable",
      "note": "the reader plays audio: it holds sound paths or sound event names, or picks a talking item's voice",
      "ref": [
@@ -3385,7 +2220,7 @@
    ],
    "reason": "sound",
    "search": {
-    "exe_getter_functions": 1,
+    "exe_mov_edx_functions": 1,
     "exe_other_immediates": 0,
     "index": 2241
    },
@@ -3394,14 +2229,6 @@
   "sound_on_rare_kill_ice_whisper": {
    "evidence": [
     {
-     "kind": "table",
-     "ref": [
-      "ModType.Stat",
-      "Mods.Stat2"
-     ]
-    },
-    {
-     "functions": 1,
      "kind": "executable",
      "note": "the reader plays audio: it holds sound paths or sound event names, or picks a talking item's voice",
      "ref": [
@@ -3411,7 +2238,7 @@
    ],
    "reason": "sound",
    "search": {
-    "exe_getter_functions": 1,
+    "exe_mov_edx_functions": 1,
     "exe_other_immediates": 0,
     "index": 2825
    },
@@ -3420,13 +2247,6 @@
   "support_pin_spell_pinned_art_variation": {
    "evidence": [
     {
-     "kind": "table",
-     "ref": [
-      "GrantedEffectStatSets.ConstantStats"
-     ]
-    },
-    {
-     "functions": 1,
      "kind": "executable",
      "note": "the reader picks an art variation beside skill_art_variation or the cosmetic override",
      "ref": [
@@ -3436,7 +2256,7 @@
    ],
    "reason": "art choice",
    "search": {
-    "exe_getter_functions": 1,
+    "exe_mov_edx_functions": 1,
     "exe_other_immediates": 0,
     "index": 18381
    },
@@ -3445,13 +2265,6 @@
   "support_scouring_flame_ignite_art_variation": {
    "evidence": [
     {
-     "kind": "table",
-     "ref": [
-      "GrantedEffectStatSets.ImplicitStats"
-     ]
-    },
-    {
-     "functions": 1,
      "kind": "executable",
      "note": "the reader picks an art variation beside skill_art_variation or the cosmetic override",
      "ref": [
@@ -3461,7 +2274,7 @@
    ],
    "reason": "art choice",
    "search": {
-    "exe_getter_functions": 1,
+    "exe_mov_edx_functions": 1,
     "exe_other_immediates": 0,
     "index": 26305
    },
@@ -3475,17 +2288,11 @@
      "ref": [
       "gem_stat_descriptions.csd:54957"
      ]
-    },
-    {
-     "kind": "table",
-     "ref": [
-      "GrantedEffectStatSets.ConstantStats"
-     ]
     }
    ],
    "reason": "light radius: lighting only. It reaches a combat number only through a separate converter stat, which stays missing",
    "search": {
-    "exe_getter_functions": 0,
+    "exe_mov_edx_functions": 0,
     "exe_other_immediates": 0,
     "index": 23816
    },
@@ -3499,22 +2306,11 @@
      "ref": [
       "stat_descriptions.csd:447518"
      ]
-    },
-    {
-     "functions": 5,
-     "kind": "executable",
-     "ref": [
-      "0x198aed0",
-      "0x22caf40",
-      "0xa45a90",
-      "0xa54670",
-      "0xa54950"
-     ]
     }
    ],
    "reason": "loot: rarity, quantity, gold, drops and fishing change what drops, not the character. Converters of rarity or quantity into damage or life are separate stats and stay missing",
    "search": {
-    "exe_getter_functions": 5,
+    "exe_mov_edx_functions": 5,
     "exe_other_immediates": 2,
     "index": 19507
    },
@@ -3523,13 +2319,6 @@
   "unique_arm_of_saresh_zombie_art_variation": {
    "evidence": [
     {
-     "kind": "table",
-     "ref": [
-      "ModType.Stat"
-     ]
-    },
-    {
-     "functions": 1,
      "kind": "executable",
      "note": "the reader picks an art variation beside skill_art_variation or the cosmetic override",
      "ref": [
@@ -3539,7 +2328,7 @@
    ],
    "reason": "art choice",
    "search": {
-    "exe_getter_functions": 1,
+    "exe_mov_edx_functions": 1,
     "exe_other_immediates": 1,
     "index": 27001
    },
@@ -3553,25 +2342,11 @@
      "ref": [
       "stat_descriptions.csd:44132"
      ]
-    },
-    {
-     "kind": "table",
-     "ref": [
-      "ModType.Stat"
-     ]
-    },
-    {
-     "functions": 2,
-     "kind": "executable",
-     "ref": [
-      "0x2769eac",
-      "0x277bad0"
-     ]
     }
    ],
    "reason": "loot: rarity, quantity, gold, drops and fishing change what drops, not the character. Converters of rarity or quantity into damage or life are separate stats and stay missing",
    "search": {
-    "exe_getter_functions": 2,
+    "exe_mov_edx_functions": 2,
     "exe_other_immediates": 2,
     "index": 24978
    },
@@ -3585,25 +2360,11 @@
      "ref": [
       "stat_descriptions.csd:44182"
      ]
-    },
-    {
-     "kind": "table",
-     "ref": [
-      "ModType.Stat",
-      "Mods.Stat2"
-     ]
-    },
-    {
-     "functions": 1,
-     "kind": "executable",
-     "ref": [
-      "0x2769eac"
-     ]
     }
    ],
    "reason": "loot: rarity, quantity, gold, drops and fishing change what drops, not the character. Converters of rarity or quantity into damage or life are separate stats and stay missing",
    "search": {
-    "exe_getter_functions": 1,
+    "exe_mov_edx_functions": 1,
     "exe_other_immediates": 1,
     "index": 26775
    },
@@ -3612,14 +2373,6 @@
   "unique_kingsguard_endurance_art_variation": {
    "evidence": [
     {
-     "kind": "table",
-     "ref": [
-      "ModType.Stat",
-      "Mods.Stat2"
-     ]
-    },
-    {
-     "functions": 1,
      "kind": "executable",
      "note": "the readers choose a charge effect from the art variation and cosmetic-item stats",
      "ref": [
@@ -3629,7 +2382,7 @@
    ],
    "reason": "art choice",
    "search": {
-    "exe_getter_functions": 1,
+    "exe_mov_edx_functions": 1,
     "exe_other_immediates": 0,
     "index": 27003
    },
@@ -3643,24 +2396,11 @@
      "ref": [
       "stat_descriptions.csd:106859"
      ]
-    },
-    {
-     "kind": "table",
-     "ref": [
-      "ModType.Stat"
-     ]
-    },
-    {
-     "functions": 1,
-     "kind": "executable",
-     "ref": [
-      "0x18ce810"
-     ]
     }
    ],
    "reason": "cosmetic line: the text names a look or a glow and nothing else",
    "search": {
-    "exe_getter_functions": 1,
+    "exe_mov_edx_functions": 1,
     "exe_other_immediates": 1,
     "index": 1292
    },
@@ -3669,14 +2409,6 @@
   "unique_oros_sacrifice_frenzy_art_variation": {
    "evidence": [
     {
-     "kind": "table",
-     "ref": [
-      "ModType.Stat",
-      "Mods.Stat2"
-     ]
-    },
-    {
-     "functions": 1,
      "kind": "executable",
      "note": "the readers choose a charge effect from the art variation and cosmetic-item stats",
      "ref": [
@@ -3686,36 +2418,9 @@
    ],
    "reason": "art choice",
    "search": {
-    "exe_getter_functions": 1,
+    "exe_mov_edx_functions": 1,
     "exe_other_immediates": 1,
     "index": 27002
-   },
-   "status": "non_scoring"
-  },
-  "unique_reveal_weakness_art_variation": {
-   "evidence": [
-    {
-     "kind": "table",
-     "ref": [
-      "ModType.Stat",
-      "Mods.Stat2"
-     ]
-    },
-    {
-     "functions": 2,
-     "kind": "executable",
-     "note": "the reader picks an art variation beside skill_art_variation or the cosmetic override",
-     "ref": [
-      "0x434c60",
-      "0x483df0"
-     ]
-    }
-   ],
-   "reason": "art choice",
-   "search": {
-    "exe_getter_functions": 2,
-    "exe_other_immediates": 0,
-    "index": 27208
    },
    "status": "non_scoring"
   },
@@ -3725,14 +2430,13 @@
      "kind": "table",
      "ref": [
       "GameObjectTasksFromStats.Stat",
-      "ModType.Stat",
       "PreloadFromStats.Stat"
      ]
     }
    ],
    "reason": "art choice: a dump table maps the stat to visual assets",
    "search": {
-    "exe_getter_functions": 0,
+    "exe_mov_edx_functions": 0,
     "exe_other_immediates": 0,
     "index": 29504
    },
@@ -3741,26 +2445,16 @@
   "use_goddess_player_audio": {
    "evidence": [
     {
-     "kind": "table",
-     "ref": [
-      "ModType.Stat"
-     ]
-    },
-    {
-     "functions": 4,
      "kind": "executable",
      "note": "the reader plays audio: it holds sound paths or sound event names, or picks a talking item's voice",
      "ref": [
-      "0x192060",
-      "0x193860",
-      "0xe54830",
-      "0xe8e980"
+      "0x193860"
      ]
     }
    ],
    "reason": "sound",
    "search": {
-    "exe_getter_functions": 4,
+    "exe_mov_edx_functions": 4,
     "exe_other_immediates": 0,
     "index": 2676
    },
@@ -3769,80 +2463,35 @@
   "use_thunderfist_art_variation": {
    "evidence": [
     {
-     "kind": "table",
-     "ref": [
-      "ModType.Stat"
-     ]
-    },
-    {
-     "functions": 5,
      "kind": "executable",
      "note": "the reader picks an art variation beside skill_art_variation or the cosmetic override",
      "ref": [
-      "0x162ee60",
-      "0x16c2f80",
       "0x27f2f50",
-      "0x27f3010",
-      "0x27f30d0"
+      "0x27f3010"
      ]
     }
    ],
    "reason": "art choice",
    "search": {
-    "exe_getter_functions": 5,
+    "exe_mov_edx_functions": 5,
     "exe_other_immediates": 7,
     "index": 22708
-   },
-   "status": "non_scoring"
-  },
-  "visual_flaming_arrows": {
-   "evidence": [
-    {
-     "kind": "table",
-     "ref": [
-      "ModType.Stat",
-      "Mods.Stat2"
-     ]
-    },
-    {
-     "functions": 2,
-     "kind": "executable",
-     "note": "the reader updates a model or effect: footprints, weapon glow, buff visual, projectile art",
-     "ref": [
-      "0x1d09080",
-      "0x1d09bf0"
-     ]
-    }
-   ],
-   "reason": "visual effect",
-   "search": {
-    "exe_getter_functions": 2,
-    "exe_other_immediates": 0,
-    "index": 29899
    },
    "status": "non_scoring"
   },
   "visual_hit_effect_physical_is_blood": {
    "evidence": [
     {
-     "kind": "table",
-     "ref": [
-      "GrantedEffectStatSets.ImplicitStats"
-     ]
-    },
-    {
-     "functions": 2,
      "kind": "executable",
      "note": "the reader picks the hit effect colour or material among the visual_hit_effect stats",
      "ref": [
-      "0x16aef70",
       "0x230ca50"
      ]
     }
    ],
    "reason": "hit effect look",
    "search": {
-    "exe_getter_functions": 2,
+    "exe_mov_edx_functions": 2,
     "exe_other_immediates": 0,
     "index": 23892
    },
@@ -3851,13 +2500,6 @@
   "visual_hit_effect_physical_is_wind": {
    "evidence": [
     {
-     "kind": "table",
-     "ref": [
-      "GrantedEffectStatSets.ImplicitStats"
-     ]
-    },
-    {
-     "functions": 1,
      "kind": "executable",
      "note": "the reader picks the hit effect colour or material among the visual_hit_effect stats",
      "ref": [
@@ -3867,7 +2509,7 @@
    ],
    "reason": "hit effect look",
    "search": {
-    "exe_getter_functions": 1,
+    "exe_mov_edx_functions": 1,
     "exe_other_immediates": 0,
     "index": 17271
    },
@@ -3878,14 +2520,13 @@
     {
      "kind": "table",
      "ref": [
-      "DamageWhenHitEffects.Stat",
-      "ModType.Stat"
+      "DamageWhenHitEffects.Stat"
      ]
     }
    ],
    "reason": "art choice: a dump table maps the stat to visual assets",
    "search": {
-    "exe_getter_functions": 0,
+    "exe_mov_edx_functions": 0,
     "exe_other_immediates": 0,
     "index": 27677
    },
@@ -3896,23 +2537,13 @@
     {
      "kind": "table",
      "ref": [
-      "ModType.Stat",
-      "Mods.Stat2",
       "PreloadFromStats.Stat"
-     ]
-    },
-    {
-     "functions": 1,
-     "kind": "executable",
-     "note": "the reader updates a model or effect: footprints, weapon glow, buff visual, projectile art",
-     "ref": [
-      "0x1a61680"
      ]
     }
    ],
-   "reason": "visual effect",
+   "reason": "art choice: a dump table maps the stat to visual assets",
    "search": {
-    "exe_getter_functions": 1,
+    "exe_mov_edx_functions": 1,
     "exe_other_immediates": 1,
     "index": 22245
    },
@@ -3921,13 +2552,6 @@
   "werebear_unique_art_variation": {
    "evidence": [
     {
-     "kind": "table",
-     "ref": [
-      "ModType.Stat"
-     ]
-    },
-    {
-     "functions": 2,
      "kind": "executable",
      "note": "the reader picks an art variation beside skill_art_variation or the cosmetic override",
      "ref": [
@@ -3938,7 +2562,7 @@
    ],
    "reason": "art choice",
    "search": {
-    "exe_getter_functions": 2,
+    "exe_mov_edx_functions": 2,
     "exe_other_immediates": 2,
     "index": 23941
    },
@@ -3947,13 +2571,6 @@
   "werewolf_art_variation_from_unique": {
    "evidence": [
     {
-     "kind": "table",
-     "ref": [
-      "ModType.Stat"
-     ]
-    },
-    {
-     "functions": 3,
      "kind": "executable",
      "note": "the reader picks an art variation beside skill_art_variation or the cosmetic override",
      "ref": [
@@ -3965,7 +2582,7 @@
    ],
    "reason": "art choice",
    "search": {
-    "exe_getter_functions": 3,
+    "exe_mov_edx_functions": 3,
     "exe_other_immediates": 3,
     "index": 24244
    },

@@ -65,6 +65,13 @@ def test_every_committed_entry_has_evidence_and_no_engine_code_names_the_stat():
     assert not [s for s in set(stats) - NAMED_NOT_READ if f'"{s}"' in source or f"'{s}'" in source]
 
 
+def test_a_table_is_evidence_only_when_it_maps_art_or_lays_out_the_panel():
+    import stat_status_build as build
+    allowed = set(build.VISUAL_TABLES + build.PANEL_TABLES)
+    refs = [r for e in ss.load().values() for x in e["evidence"] if x["kind"] == "table" for r in x["ref"]]
+    assert refs and not [r for r in refs if r.split(".")[0] not in allowed]
+
+
 def test_no_coverage_claim_names_a_classified_stat():
     claims = [cm.skill_claims(), cm.gear_claims(), *cm.flask_claims(), *cm.stun_claims(), cm.elemental_claims(),
               *cm.timing_claims(), cm.spirit_claims(), *cm.leech_claims(), *cm.delivery_claims(), cm.trigger_claims(),

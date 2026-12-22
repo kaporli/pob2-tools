@@ -11,15 +11,15 @@ Steam build 27491293, schema `b7b9b258b4eab7631890c5d75814ca0b4b25aaea7470f6549e
 
 | Category | Coverage | modeled | modeled_declared | partial | conditional | neutral | ignored | gate | missing | non_scoring | server_side | Units |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| overall (pooled) | 30.80% | 8891 | 231 | 1243 | 387 | 34 | 101 | 2 | 17424 | 554 | 0 | 28867 |
+| overall (pooled) | 30.80% | 8891 | 231 | 1243 | 387 | 34 | 101 | 2 | 17428 | 550 | 0 | 28867 |
 | skills | 10.97% | 832 | 0 | 122 | 0 | 0 | 0 | 0 | 6379 | 252 | 0 | 7585 |
 | supports | 10.53% | 163 | 0 | 13 | 0 | 34 | 101 | 2 | 1227 | 8 | 0 | 1548 |
-| mods | 38.41% | 5076 | 54 | 768 | 195 | 0 | 0 | 0 | 6835 | 289 | 0 | 13217 |
+| mods | 38.41% | 5076 | 54 | 768 | 195 | 0 | 0 | 0 | 6839 | 285 | 0 | 13217 |
 | passives | 43.27% | 2820 | 177 | 340 | 192 | 0 | 0 | 0 | 2983 | 5 | 0 | 6517 |
 | balanced (mean of the four) | 25.79% | | | | | | | | | | | |
 | mechanic families (mean) | 25.36% | | | | | | | | | | | |
 
-Discovered (modeled, non_scoring or server_side): 32.72%, 9445 of 28867 units. skills 14.29%, supports 11.05%, mods 40.59%, passives 43.35%.
+Discovered (modeled, non_scoring or server_side): 32.71%, 9441 of 28867 units. skills 14.29%, supports 11.05%, mods 40.56%, passives 43.35%.
 
 ## Entities
 
@@ -91,7 +91,7 @@ Discovered (modeled, non_scoring or server_side): 32.72%, 9445 of 28867 units. s
 | life, mana and energy shield pools | 65.89% | 1049 | 1592 | 65.89% |
 | auras, buffs and reservation | 13.97% | 213 | 1525 | 16.13% |
 | triggers and meta skills | 5.78% | 74 | 1281 | 7.65% |
-| light, visuals and other utility | 0.00% | 0 | 1266 | 21.01% |
+| light, visuals and other utility | 0.00% | 0 | 1266 | 20.77% |
 | skill timing: cooldown, duration, speed, cost | 42.52% | 529 | 1244 | 42.68% |
 | accuracy, hit chance and weapon rules | 71.46% | 854 | 1195 | 71.46% |
 | shock, freeze, chill and electrocute | 28.17% | 313 | 1111 | 28.17% |
@@ -115,7 +115,7 @@ Discovered (modeled, non_scoring or server_side): 32.72%, 9445 of 28867 units. s
 | attributes and requirements | 94.39% | 404 | 428 | 94.39% |
 | critical strikes | 80.66% | 342 | 424 | 80.66% |
 | ignite and burning | 8.38% | 31 | 370 | 8.38% |
-| other | 2.75% | 10 | 363 | 6.61% |
+| other | 2.75% | 10 | 363 | 6.34% |
 | armour break and enemy debuffs | 0.00% | 0 | 353 | 0.00% |
 | damage over time | 26.18% | 83 | 317 | 26.18% |
 | skill-specific parameters | 0.00% | 0 | 308 | 0.65% |
@@ -142,9 +142,9 @@ Discovered (modeled, non_scoring or server_side): 32.72%, 9445 of 28867 units. s
 | 14 | curses, marks and warcries | 196 | 546 | 169 / 47 / 204 / 126 | curses, marks and warcries: the engine has no effect model |
 | 15 | item properties | 196 | 277 | 1 / 34 / 196 / 46 | item-local stat |
 | 16 | area, range and geometry | 186 | 673 | 298 / 42 / 198 / 135 | no engine reader for this skill stat |
-| 17 | penetration and conversion | 168 | 543 | 67 / 32 / 352 / 92 | open subject |
-| 18 | damage scaling and elemental rules | 167 | 793 | 154 / 25 / 524 / 90 | no engine reader for this skill stat |
-| 19 | light, visuals and other utility | 165 | 1000 | 72 / 7 / 587 / 334 | no description text |
+| 17 | light, visuals and other utility | 168 | 1003 | 72 / 7 / 590 / 334 | no description text |
+| 18 | penetration and conversion | 168 | 543 | 67 / 32 / 352 / 92 | open subject |
+| 19 | damage scaling and elemental rules | 167 | 793 | 154 / 25 / 524 / 90 | no engine reader for this skill stat |
 | 20 | granted skills and slots | 142 | 424 | 4 / 2 / 338 / 80 | item-local stat |
 | 21 | block, parry and active defence | 139 | 465 | 36 / 19 / 265 / 145 | item-local stat |
 | 22 | damage taken, reflect and thorns | 131 | 348 | 47 / 11 / 245 / 45 | open subject |
@@ -152,7 +152,7 @@ Discovered (modeled, non_scoring or server_side): 32.72%, 9445 of 28867 units. s
 | 24 | accuracy, hit chance and weapon rules | 129 | 341 | 119 / 7 / 168 / 47 | no engine reader for this skill stat |
 | 25 | damage over time | 121 | 234 | 105 / 9 / 94 / 26 | damage over time: the engine has no effect model |
 | 26 | ignite and burning | 117 | 339 | 35 / 29 / 180 / 95 | no consumer for FlammabilityMagnitude |
-| 27 | other | 113 | 339 | 168 / 26 / 90 / 55 | no engine reader for this skill stat |
+| 27 | other | 114 | 340 | 168 / 26 / 91 / 55 | no engine reader for this skill stat |
 | 28 | map, atlas and league content | 111 | 179 | 9 / 18 / 128 / 24 | open subject |
 | 29 | life, mana and energy shield pools | 101 | 543 | 2 / 13 / 394 / 134 | Mana is scored only in an opt-in model |
 | 30 | armour break and enemy debuffs | 89 | 353 | 22 / 21 / 177 / 133 | open subject |

@@ -5,11 +5,20 @@
 
 - `non_scoring`: no effect on damage, defence, recovery, resources, speed, area or uptime. Evidence per stat: the description entry
   (file:line, no text), the dump table that maps it, or the reader functions in the executable (RVAs).
-- `server_side`: a gameplay effect whose rule was searched in descriptions, tables and executable and is not there. No entry yet:
-  the effects without a model all state their rule in the description, or the client shows nothing to say what the effect is.
+- `server_side`: a gameplay effect whose rule was searched in descriptions, tables and executable and is not there. No entry. No
+  stat was searched exhaustively enough to claim absence. Name searches of the dump for `headhunter`, `insanity` and `Demigod`
+  found buff names, art and texts, no rule to record either way.
 
-`open.json` lists the unclassified stats of the four families: `described` (a description entry exists, mostly combat or item
-rules to assign), `read_by_client_without_text` (the client reads it, the readers are not studied), `no_text_no_reader` (unknown).
+`open.json` lists the unclassified stats of the four families. `combat`: to be modeled, assign by family. It holds the stats
+with a description entry and the stats whose id states a quantity the client loads; the latter is judged by name, their readers
+were not read one by one. `undecided`: item crafting and legality, tree allocation, looks without proof, targeting and
+animation flags, and names that say nothing. The readers of `should_use_additive_aiming_animation` (0x1cfc390) and
+`precise_cursor_targeting_uses_contact_point_height_offset` (0x1c24190) compute an animation blend and an aim height; neither
+shows that no hit is affected, so they stay missing.
+
+Table evidence counts only from tables that map art (or lay out the character panel). Executable evidence is a listed reader
+that was read; `scripts/stat_status_build.py` checks it loads the index, and against the stat index (#374) when that database is
+present.
 
 Choices:
 
