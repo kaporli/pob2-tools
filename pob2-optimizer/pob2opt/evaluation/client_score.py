@@ -539,6 +539,7 @@ class ClientScorer:
     granted = None  # #338 (opt-in): the catalog.granted_skills snapshot, set by `from_client` for a "granted" hash
     delivery = None  # #361 (opt-in): the catalog.delivery/1 snapshot, set by `from_client` for a "delivery" hash
     skill_geometry = None  # #361 (opt-in): the catalog.skill_geometry/4 snapshot, set with it (hash "skill_geometry")
+    movement = None  # #370 (opt-in): the catalog.movement/1 snapshot, set by `from_client` for a "movement" hash
 
     def score_dreamers_wrath(self, build: Build, enemy: EnemyProfile, scenario):
         """The rotation of the build's main attack and Dreamer's Wrath, with the explosion of the Herald of Chayula (#338, opt-in; needs the
@@ -574,10 +575,16 @@ class ClientScorer:
     resources = None  # #375 (opt-in): the catalog.resources/1 snapshot, set by `from_client` for a "resources" hash
 
     def score_resources(self, build: Build, enemy: EnemyProfile, scenario):
-        """The score of `build` with Glory, Combo, Infusions or Darkness modelled (#375, opt-in; needs the resources snapshot; a banner also
-        the buffs one). See `evaluation.resource_score`."""
+        """The score of `build` with Glory, Combo, Infusions or Darkness modelled (#375, opt-in; needs the resources snapshot; a skill
+        that is a buff also the buffs one). See `evaluation.resource_score`."""
         from . import resource_score
         return resource_score.score_resources(self, build, enemy, scenario)
+
+    def score_movement(self, build: Build, enemy: EnemyProfile, scenario):
+        """The damage of `build` over a declared route, with the time it takes to move (#370, opt-in; needs the movement, uptime and
+        conditions snapshots). `scenario` is a `combat.movement.Scenario`. See `evaluation.movement_score`."""
+        from . import movement_score
+        return movement_score.score_movement(self, build, enemy, scenario)
 
     def _refused(self, reasons, **extra):
         return Score("refused", tuple(reasons), False, threshold=self.threshold, rule=self.rule, pins=self.pins, **extra)
@@ -2164,6 +2171,7 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", cove
     extra += tuple(k for k in ("dreamers_wrath", "granted", "spirit", "minions", "delivery", "skill_geometry", "auras") if k in hashes)  # #338, #351, #361, opt-in pins
     extra += ("resources",) if "resources" in hashes else ()  # #375, opt-in pin
     extra += ("curse_warcry",) if "curse_warcry" in hashes else ()  # #368, opt-in pin
+    extra += ("movement",) if "movement" in hashes else ()  # #370, opt-in pin
 
     pins = {k: hashes[k] for k in PIN_KEYS + extra}
     if support_wording:
@@ -2194,6 +2202,11 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", cove
     if "resources" in hashes:  # #375, opt-in: Glory, Combo, Infusions and Darkness (`score_resources`)
         from ..catalog import resources as resources_catalog
         scorer.resources = resources_catalog.load(resources_catalog.capture(install, tools), hashes["resources"])
+    if "movement" in hashes:  # #370, opt-in: movement speed and travel over a declared route (`score_movement`)
+        from ..catalog import movement as movement_catalog
+        if not {"uptime", "conditions"} <= set(hashes):
+            raise ValueError("the movement model also needs the hashes 'uptime' and 'conditions'")
+        scorer.movement = movement_catalog.load(movement_catalog.capture(install, tools), hashes["movement"])
     if "durations" in hashes:  # #353, opt-in: skill effect durations (`score_timing`)
         from ..catalog import skill_durations
         scorer.durations = skill_durations.load(skill_durations.capture(install, tools), hashes["durations"])
