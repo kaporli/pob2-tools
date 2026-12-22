@@ -1,0 +1,287 @@
+{
+ "build": {
+  "class": "Warrior",
+  "enemy_level": 82,
+  "level": 90,
+  "skill_level": 20
+ },
+ "pins": {
+  "actions": "368237095d03793f8c83d67e7531ff88399646c4e59351b969b7c34602902fef",
+  "armour": "1b9e2eb9d2b44eb21ca3f4ea8ad4d5d9d4f2b039e932baa1e2f52f0d51f6155b",
+  "charges": "e0faffe6fe6e30f8fe1110fac2c464bd354f27601da1e3c634ea00fa09f19c9a",
+  "class_base": "01f0657d11f7ebf2140c910f52878de415a4b5ff0d8cca92c041a7aaf318b0cf",
+  "constants": "6eb8b1b7eb8c021a0fcf364441acbaf9d9274976a96a07da3cf2653ddad6ea5b",
+  "conversions": "9011172d1174756786dd947b866c458e3778b5008fb43b830fba6c6b431bbbc4",
+  "cost": "449818cefcbd473b2c59d11bfa110c4af74493e074462e6486812f6a6a5c79d3",
+  "damage": "0635adbb69d0a73de4aa0d215b419ee9a7e89af862ca199ca64de6f657702d9b",
+  "delivery": "3ccd44c8c0ec53b88e1540c3f2c00370f6fe7e546144485c4f0426c5012538cf",
+  "durations": "6b9afab3b4e75339853d8df3ebf4dc25a4f4940c69b6c148511660536aae613b",
+  "gear": "188fa6d2bc309a14a9ac403fc2868581c096bff8476d9123cda26a1155851af8",
+  "jewels": "23184289b9b7305c429ad3b5ed66d5eb3c7cdd02f4e8007f3eb7798a965ebbed",
+  "keystones": "7501e7ae297df0cab7c58714325a978121d65f8fe40679c028ce07903d6bed72",
+  "mages_legacy": "ee8775608e520e345f97bf39d8503db2f0cc277700f84f6c57038bebbf31d653",
+  "marks": "dc2fcfa66e9c8e1a3dfa6bdf146cc02f6a46dcf29a1999ba8dcd1e4a7dcddff0",
+  "monsters": "896307cbabff01851c876ebff0f7f535841f89dc0cf50301e47e99c0d6e4e723",
+  "passives": "1af67a9861fa7615e5af5a8d416f275c684273ab7659644d992952fd00259a86",
+  "profile": "28f6885316bd90f7a37cedb396c44c47c6c057654950bef09e5f0255bb7efb77",
+  "skill_geometry": "e235ab947620371250d93e73fbf23f7069836783d15d52bb88d22852c5918e17",
+  "stun": "32ac52414240e4d5fd4a1741a04ec6979ab4cd3bed1fb26ee59da5cf5003e469",
+  "timing": "d5b9648eb2148c2d5ecf9b455fe4a9f79ec67da413bcd4429b5260136f01b895"
+ },
+ "rows": {
+  "ArcPlayer": {
+   "control": {
+    "consumed": [
+     "base_physical_damage_can_pin",
+     "blind_effect_+%",
+     "chance_to_intimidate_on_hit_%",
+     "global_chance_to_blind_on_hit_%",
+     "hit_damage_immobilisation_multiplier_+%",
+     "hit_damage_pin_multiplier_+%",
+     "stun_threshold_+%_when_not_stunned_recently"
+    ],
+    "coverage": "1",
+    "digest": "e092d837d48d08adb7c3a1006b5fd4a0437ca18cec9ac1b82ccc0f5d1a1df056",
+    "dps": "235838835321/1000000000",
+    "first_dps": "226973507461/1000000000",
+    "reasons": [],
+    "rule": "client-score/1+round3+mages-legacy+options+stun+control",
+    "status": "scored"
+   },
+   "delivery": {
+    "consumed": [
+     "base_chance_to_pierce_%",
+     "projectile_chance_to_fork_%"
+    ],
+    "coverage": "1",
+    "digest": "ae92a9c2608d0e2012eef835e82c16987bdb2db8511512bf14ac1723d9a04c98",
+    "dps": "1526/5",
+    "first_dps": "1526/5",
+    "reasons": [],
+    "rule": "client-score/1+round3+mages-legacy+options+delivery+flight",
+    "status": "scored"
+   },
+   "dps": "1526/5",
+   "reasons": [],
+   "status": "scored",
+   "timing": {
+    "consumed": [],
+    "coverage": "1",
+    "digest": "a9625c04aa951ceea0f48724e969fa3e1a739fbb369b8e8aa34cdd5844d1db83",
+    "dps": "1526/5",
+    "first_dps": "1526/5",
+    "reasons": [],
+    "rule": "client-score/1+round3+mages-legacy+options+timing+client",
+    "status": "scored"
+   }
+  },
+  "BoneshatterPlayer": {
+   "dps": "None",
+   "reasons": [
+    "hit: missing weapon or unsupported requirement"
+   ],
+   "status": "refused"
+  },
+  "ExplosiveGrenadePlayer": {
+   "dps": "None",
+   "reasons": [
+    "hit: missing weapon or unsupported requirement"
+   ],
+   "status": "refused"
+  },
+  "FlameblastPlayer": {
+   "control": {
+    "consumed": [
+     "base_physical_damage_can_pin",
+     "blind_effect_+%",
+     "chance_to_intimidate_on_hit_%",
+     "global_chance_to_blind_on_hit_%",
+     "hit_damage_immobilisation_multiplier_+%",
+     "hit_damage_pin_multiplier_+%",
+     "stun_threshold_+%_when_not_stunned_recently"
+    ],
+    "coverage": "1",
+    "digest": "4ea32b1afbf10de3e761b6518a00f0da7495a8d401bdbc2cf29c25d0cce5bc65",
+    "dps": "1684052947/1562500",
+    "first_dps": "49074468579/50000000",
+    "reasons": [],
+    "rule": "client-score/1+round3+mages-legacy+options+stun+control",
+    "status": "scored"
+   },
+   "delivery": {
+    "consumed": [],
+    "coverage": "0",
+    "digest": "",
+    "dps": "None",
+    "first_dps": "None",
+    "reasons": [
+     "a flight scenario needs a projectile skill"
+    ],
+    "rule": "client-score/1+round3+mages-legacy+options+delivery+flight",
+    "status": "refused"
+   },
+   "dps": "32994/25",
+   "reasons": [],
+   "status": "scored",
+   "timing": {
+    "consumed": [],
+    "coverage": "1",
+    "digest": "8b7ea040fda4b7476cf4d093c8eacb11660d2047b2a7931abe441e1a69d9b36a",
+    "dps": "32994/25",
+    "first_dps": "32994/25",
+    "reasons": [],
+    "rule": "client-score/1+round3+mages-legacy+options+timing+client",
+    "status": "scored"
+   }
+  },
+  "FlashGrenadePlayer": {
+   "dps": "None",
+   "reasons": [
+    "hit: missing weapon or unsupported requirement"
+   ],
+   "status": "refused"
+  },
+  "FreezingMarkPlayer": {
+   "dps": "None",
+   "reasons": [
+    "hit: skill damage conversion refused: freezing_mark_damage_buff_damage_%_to_gain_as_cold (no unconditional engine stat mapping)"
+   ],
+   "status": "refused"
+  },
+  "FrostBombPlayer": {
+   "control": {
+    "consumed": [
+     "base_physical_damage_can_pin",
+     "blind_effect_+%",
+     "chance_to_intimidate_on_hit_%",
+     "global_chance_to_blind_on_hit_%",
+     "hit_damage_immobilisation_multiplier_+%",
+     "hit_damage_pin_multiplier_+%",
+     "stun_threshold_+%_when_not_stunned_recently"
+    ],
+    "coverage": "1",
+    "digest": "1726c85d89126850e6500db3f9b16ecaf5a67567073966ef59b4a75c89d2923a",
+    "dps": "210715306411/5000000000",
+    "first_dps": "20848270041/500000000",
+    "reasons": [],
+    "rule": "client-score/1+round3+mages-legacy+options+stun+control",
+    "status": "scored"
+   },
+   "delivery": {
+    "consumed": [],
+    "coverage": "0",
+    "digest": "",
+    "dps": "None",
+    "first_dps": "None",
+    "reasons": [
+     "a flight scenario needs a projectile skill"
+    ],
+    "rule": "client-score/1+round3+mages-legacy+options+delivery+flight",
+    "status": "refused"
+   },
+   "dps": "168370/3003",
+   "reasons": [],
+   "status": "scored",
+   "timing": {
+    "consumed": [
+     "base_cooldown_speed_+%"
+    ],
+    "coverage": "1",
+    "digest": "e67e689e500bdd0514589802d7f53b2259f69c05fe79e1a4b6e9a4e1610bde55",
+    "dps": "84185/1254",
+    "first_dps": "84185/1254",
+    "reasons": [],
+    "rule": "client-score/1+round3+mages-legacy+options+timing+client",
+    "status": "scored"
+   }
+  },
+  "GasGrenadePlayer": {
+   "dps": "None",
+   "reasons": [
+    "hit: unresolved primary stat level"
+   ],
+   "status": "refused"
+  },
+  "IncineratePlayer": {
+   "dps": "None",
+   "reasons": [
+    "hit: missing payment components"
+   ],
+   "status": "refused"
+  },
+  "InfernalCryPlayer": {
+   "dps": "None",
+   "reasons": [
+    "hit: skill damage conversion refused: infernal_cry_exerted_attack_all_damage_%_to_gain_as_fire_% (no unconditional engine stat mapping)"
+   ],
+   "status": "refused"
+  },
+  "LightningArrowPlayer": {
+   "dps": "None",
+   "reasons": [
+    "hit: missing weapon or unsupported requirement"
+   ],
+   "status": "refused"
+  },
+  "SeismicCryPlayer": {
+   "dps": "None",
+   "reasons": [
+    "hit: no resolved spell damage"
+   ],
+   "status": "refused"
+  },
+  "SnipersMarkPlayer": {
+   "dps": "None",
+   "reasons": [
+    "hit: no direct hit tag"
+   ],
+   "status": "refused"
+  },
+  "SparkPlayer": {
+   "control": {
+    "consumed": [
+     "base_physical_damage_can_pin",
+     "blind_effect_+%",
+     "chance_to_intimidate_on_hit_%",
+     "global_chance_to_blind_on_hit_%",
+     "hit_damage_immobilisation_multiplier_+%",
+     "hit_damage_pin_multiplier_+%",
+     "stun_threshold_+%_when_not_stunned_recently"
+    ],
+    "coverage": "1",
+    "digest": "f3441d93990fe122215a4518e609c350c9e57d8a78304f199ea10360237af146",
+    "dps": "69303440209/500000000",
+    "first_dps": "131436189269/1000000000",
+    "reasons": [],
+    "rule": "client-score/1+round3+mages-legacy+options+stun+control",
+    "status": "scored"
+   },
+   "delivery": {
+    "consumed": [
+     "base_chance_to_pierce_%",
+     "projectile_chance_to_fork_%"
+    ],
+    "coverage": "1",
+    "digest": "9227cf8e99fb07286a7a8e668ef36e51dbb3435f3692556d9759548dec58daeb",
+    "dps": "24743/140",
+    "first_dps": "24743/140",
+    "reasons": [],
+    "rule": "client-score/1+round3+mages-legacy+options+delivery+flight",
+    "status": "scored"
+   },
+   "dps": "24743/140",
+   "reasons": [],
+   "status": "scored",
+   "timing": {
+    "consumed": [],
+    "coverage": "1",
+    "digest": "52e6e3fe401e0c685c0fb15764531e764f82ff7226f94d23b1c6387e842baf2e",
+    "dps": "24743/140",
+    "first_dps": "24743/140",
+    "reasons": [],
+    "rule": "client-score/1+round3+mages-legacy+options+timing+client",
+    "status": "scored"
+   }
+  }
+ }
+}

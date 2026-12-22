@@ -14,7 +14,7 @@ import test_client_score as tcs  # noqa: E402
 from test_client_score import ALL_V3, attack_engine, build, profile, v3_entry  # noqa: E402
 
 from pob2opt.catalog import stun as catalog  # noqa: E402
-from pob2opt.combat import stun as model  # noqa: E402
+from pob2opt.combat import crowd_control as control, stun as model  # noqa: E402
 from pob2opt.domain.identity import content_hash  # noqa: E402
 from pob2opt.evaluation import client_score as cs  # noqa: E402
 
@@ -364,8 +364,9 @@ def test_a_row_with_another_unmet_condition_or_a_declared_state_is_left_alone():
 def test_the_coverage_claims_cover_the_vocabulary_and_name_what_is_only_partial():
     import coverage_map
     modeled, partial = coverage_map.stun_claims()
-    assert set(modeled) | set(partial) == set(catalog.VOCAB) | set(model.STATE_STATS) and not set(modeled) & set(partial)
-    assert "stun_threshold_+%" in modeled and "hit_damage_pin_multiplier_+%" in partial
+    first = set(catalog.VOCAB) | set(model.STATE_STATS)
+    assert set(modeled) | set(partial) == first | set(control.claims()) | set(control.partial_claims()) and not set(modeled) & set(partial)
+    assert "stun_threshold_+%" in modeled and "hit_damage_pin_multiplier_+%" in model.partial_claims()
     assert all(reason for _, reason in partial.values())
 
 

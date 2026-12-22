@@ -3,12 +3,13 @@
     python scripts/check_action_rules.py --install <PoE2 Steam dir> --tools <client tools> --json FILE
 
 Scores level 20 skills of a level 90 character without items against a level 82 enemy three ways, each beside the first model of the same method:
-delivery (`projectile_flight.Scenario`), timing (`action_timing.Scenario`) and stun (`crowd_control.Scenario`). A skill the community score refuses is
-recorded with its reason. The snapshots of the current client are captured first and pinned to their own hashes.
+delivery (`projectile_flight.Scenario`), timing (`action_timing.Scenario`) and stun (`crowd_control.Scenario`). Per kind of skill the stats name
+("kinds"): how many of its skills the community score takes with some weapon. A refused skill is recorded with its reason. The snapshots of the current client are captured first and pinned to their own hashes.
 """
 import argparse
 import json
 import sys
+from collections import Counter
 from fractions import Fraction as F
 from pathlib import Path
 
@@ -35,6 +36,28 @@ CAPTURES = {"actions": action_stats.capture, "stun": stun_catalog.capture, "deli
             "skill_geometry": lambda install, tools: skill_geometry.capture(install, tools, 4)}
 
 
+KINDS = tuple(sorted({k for table in (action_timing.RECOVERY, action_timing.ADDED, action_timing.DURATION, action_timing.MODIFIER_MS)
+                      for k in table.values() if k and k[0].isupper()} | {"Channel", "Projectile"}))
+
+
+def scored(sc, enemy, weapons, skill):
+    """(build, score) of a skill with the first weapon the community score takes (no weapon first), else (None, the first refusal)."""
+    first = None
+    for base in (None, *weapons):
+        items = () if base is None else ({"slot": "Weapon 1", "base_id": base, "mods": []},)
+        build = cs.Build("Warrior", 90, skill, 20, items=items, rewards=None)
+        try:
+            out = sc.score(build, enemy)
+        except (KeyError, ValueError) as exc:
+            return None, f"{type(exc).__name__}: {exc}"
+        if out.status == "scored":
+            return build, out
+        first = first or "; ".join(out.reasons)
+        if "weapon" not in "; ".join(out.reasons):
+            break
+    return None, first
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--install", type=Path, required=True)
@@ -50,31 +73,38 @@ def main(argv=None):
                                                                           "chaos": F(2, 5)}, F(1, 2), crit_chance=5, hit_rate=1 / 0.7)
     pack = (geometry.Place("a", 0, 0, 1), geometry.Place("b", 20, 0, 1), geometry.Place("c", 40, 0, 1))
     rows = {}
+    by_class = {}
+    for w in sc.weapons:
+        by_class.setdefault(w["class_id"], w["base_id"])
+    weapons = tuple(by_class.values())
+    kinds = {}
+    for kind in KINDS:
+        ids = sorted(k for k in sc.replay._tags if kind in sc.replay.skill_tags(k) and k.endswith("Player"))
+        got = {k: scored(sc, enemy, weapons, k) for k in ids}
+        takes = [k for k in ids if got[k][0] is not None]
+        kinds[kind] = {"skills": len(ids), "scored": takes, "refusals": dict(Counter(got[k][1] for k in ids if got[k][0] is None).most_common(3))}
+        print(kind, len(ids), "skills,", len(takes), "scored", takes[:3])
     for skill in SKILLS:
-        build = cs.Build("Warrior", 90, skill, 20, rewards=None)
-        try:
-            plain = sc.score(build, enemy)
-        except (KeyError, ValueError) as exc:
-            rows[skill] = {"status": "error", "reasons": [str(exc)]}
-            print(skill, "error", exc)
+        build, plain = scored(sc, enemy, weapons, skill)
+        if build is None:
+            rows[skill] = {"status": "refused", "reasons": [plain]}
+            print(skill, "refused", plain[:120])
             continue
-        row = {"status": plain.status, "reasons": list(plain.reasons), "dps": str(plain.dps)}
+        row = {"status": plain.status, "dps": str(plain.dps), "weapon": build.items[0]["base_id"] if build.items else None}
         pairs = {
             "delivery": (sc.score_delivery, delivery.Scenario(pack, stats=FLIGHT), projectile_flight.Scenario(pack, stats=FLIGHT)),
             "timing": (sc.score_timing, skill_timing_mods.Scenario(TIMING), action_timing.Scenario(TIMING)),
             "control": (sc.score_stun, stun.Scenario(enemy_level=82, stats=CONTROL), crowd_control.Scenario(enemy_level=82, stats=CONTROL))}
         for name, (method, first, new) in pairs.items():
-            if plain.status != "scored":
-                break
             a, b = method(build, enemy, first), method(build, enemy, new)
             row[name] = {"status": b.status, "reasons": list(b.reasons), "first_dps": str(a.dps), "dps": str(b.dps), "rule": b.rule, "digest": b.digest,
-                         "consumed": sorted({c[1] for c in b.consumed}), "coverage": str(b.coverage)}
+                         "total_dps": str(getattr(b, "total_dps", None)), "consumed": sorted({c[1] for c in b.consumed}), "coverage": str(b.coverage)}
         rows[skill] = row
-        print(skill, plain.status, "; ".join(plain.reasons)[:120],
+        print(skill, plain.status,
               *(f"{n}: {row[n]['status']} {float(F(row[n]['first_dps'] or 0)) if row[n]['first_dps'] != 'None' else None} -> "
                 f"{float(F(row[n]['dps'])) if row[n]['dps'] != 'None' else row[n]['reasons'][:1]}" for n in pairs if n in row))
     if args.json:
-        out = {"build": {"class": "Warrior", "level": 90, "skill_level": 20, "enemy_level": 82}, "pins": dict(sc.pins), "rows": rows}
+        out = {"build": {"class": "Warrior", "level": 90, "skill_level": 20, "enemy_level": 82}, "pins": dict(sc.pins), "kinds": kinds, "rows": rows}
         args.json.write_text(json.dumps(out, indent=1, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     return 0
 
