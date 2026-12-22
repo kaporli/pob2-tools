@@ -12,8 +12,9 @@ python scripts/check_gem_levels.py --install <PoE2 Steam dir> --tools <client to
 python scripts/check_gem_scopes.py --install <PoE2 Steam dir> --tools <client tools> --json docs/evidence/GEM-LEVELS/scope.json
 ```
 
-`evaluation.gem_claims` reads the coverage claims from `reach.json` and refuses a record of another snapshot. A stat or support with no real source that
-moves a score is `partial`.
+`evaluation.gem_claims` reads the coverage claims from `reach.json` and refuses a record of another snapshot. A level stat or level support is
+`modeled` only when a level moves the score of every gem it reaches and a real source of it moves a score. Until then it is `partial`, "scored for n
+of m gems", with both numbers read from the record.
 
 ## Snapshot digest
 
@@ -38,8 +39,8 @@ Both sides from one cached collection. "Before" is `scripts/coverage_map.py` of 
 
 | | Units | Before | After |
 |---|---|---|---|
-| overall | 28867 | 9220 modeled + 230 declared (31.94%, 32.74% with declared) | 9492 + 247 (32.88%, 33.74%) |
-| skill gem levels and support slots | 255 | 1 (0.39%) | 244, 10 partial, 1 missing (95.69%) |
+| overall | 28867 | 9220 modeled + 230 declared (31.94%, 32.74% with declared) | 9232 + 244 (31.98%, 32.83%) |
+| skill gem levels and support slots | 255 | 1 (0.39%) | 1, 253 partial, 1 missing (0.39%) |
 | granted skills and slots | 439 | 15 (3.42%) | 16 + 14 declared, 1 partial, 408 missing (3.64%, 6.83%) |
 
 ## Searches without a result

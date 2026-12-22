@@ -23,15 +23,18 @@ def load(path=RECORD):
 
 
 def _level(stat, row):
-    main = row["by"].get("main skill", 0)
+    """A level stat is modeled when a level moves the score of every gem it reaches (n of m in the record), else partial."""
+    main, (n, m) = row["by"].get("main skill", 0), (row["scored"], row["gems"])
     if stat in MINION:
         return "partial", f"this model scores {main} of the {row['gems']} gems it reaches, as a main skill, and no minion"
-    if main:
+    if main == m:
         return ("modeled_declared" if stat in CORRUPTED else "modeled"), ""
-    if row["scored"]:
+    if main:
+        return "partial", f"scored for {n} of {m} gems"
+    if n:
         need = " and ".join(sorted({SECOND[k] for k in row["by"]}))
-        return "partial", f"the gems it reaches are scored only with a second opt-in ({need} snapshots)"
-    return "partial", f"the level is resolved, but none of the {row['gems']} gems it reaches has a score the level changes"
+        return "partial", f"scored for {n} of {m} gems, only with a second opt-in ({need} snapshots)"
+    return "partial", f"scored for 0 of {m} gems: the level is resolved, but no score reads it"
 
 
 def stat_claims(rec):
